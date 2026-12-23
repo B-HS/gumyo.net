@@ -51,3 +51,26 @@ b-hub `rust-migration` 브랜치의 `tools/compare` 를 쓴다. 원본(`--origin
 - [ ] `browser/environment.ts`: `../bblog/lib/constants.ts` 경로 변경
 - [ ] `consumers/scenarios`: blog, calendar, storage 의 `directory` 변경
 - [ ] 실행할 컴퓨터에 Rust 와 b-hub 원본(`ORIGIN_DIR`) 준비
+
+## 4. Sharpening 적용
+
+순서는 앱마다 분석 → 시안 확인 → 구현이다. 컴포넌트는 `@sharpening/core`, 스타일은 `@sharpening/css` 를 쓴다. React 가 아닌 badge 는 `.sp-*` 클래스를 쓴다.
+
+이미 적용된 앱: blog, calendar, storage
+
+| 앱 | 현재 화면 | 적용 방향 | 상태 |
+| --- | --- | --- | --- |
+| badge | 둥근 카드 두 개, 아이콘은 드롭다운 | 설정과 미리보기 분할, 아이콘 격자, 결과 주소 상시 표시 | 시안 확인 대기 |
+| luck | 가운데 640px 카드 세 개 | 전체 폭 격자, 최근 회차 표와 번호별 출현 추가 | 시안 확인 대기 |
+| trender | 언어별 카드 세 개씩 | 언어별 목록 세 열, 기업 · 리포트 · 키워드 추가 | 시안 확인 대기 |
+| keyboard-studio | 떠 있는 카드와 도구 모음 | 선으로 나눈 작업 공간, 키 속성 상시 표시 | 시안 확인 대기 |
+| resume | 인쇄용 문서 한 장 | 회사 정보와 프로젝트 두 열, 성과 수치 추가. A4 인쇄 유지 | 시안 확인 대기 |
+| scan-cropper | 가는 선 격자, 밝은 바탕 | 배치는 그대로 두고 토큰과 컴포넌트만 교체 | 구현 전 |
+| iidx-rank | 가는 선 격자, 사이드바 | 배치는 그대로 두고 토큰과 컴포넌트만 교체 | 구현 전 |
+| trip | 화면이 가장 많고 자체 디자인 문서(`docs/DESIGN.md`)가 있음 | 대표 화면을 골라 따로 시안 작성 | 분석 필요 |
+
+### 시안대로 만들 때 필요한 데이터
+
+- luck: 여러 회차의 결과를 한 번에 주는 조회
+- trender: 저장 중인 `keywords_extracted` 와 기업별 기사 수를 집계하는 조회
+- resume: b-hub 이력서 데이터에 성과 수치 항목. Rust 버전에 추가하고 비교 · 권한 · 브라우저 시험도 함께 늘린다
