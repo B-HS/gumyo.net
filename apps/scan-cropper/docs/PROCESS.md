@@ -4,6 +4,8 @@
 
 Bun + Next.js 기반 문서 스캐너. 사진을 올리고 네 꼭짓점을 드래그하면 원근을 보정해 평평한 스캔본을 만들고 PNG/JPG로 저장한다.
 
+2026-12-23에 모노레포로 옮기고 Sharpening으로 바꿨다. 이어서 할 때는 저장소 루트의 [docs/HANDOFF.md](../../../docs/HANDOFF.md)와 이 문서의 마지막 절을 본다. 그 위의 2026-12-01 절은 당시 기록이라 저장소·브랜치·컴포넌트 이름이 이전 저장소 기준이다.
+
 초기 구현 기록은 [2026-12-01-initial-scanner.md](./history/2026-12-01-initial-scanner.md)에 있다.
 
 초기 포맷 확장(HEIC/TIFF) 기록은 [2026-12-01-format-expansion.md](./history/2026-12-01-format-expansion.md)에 있다.
@@ -266,3 +268,29 @@ Curves·Color Mixer 기록은 [2026-12-01-curves-color-mixer.md](./history/2026-
 
 - `dev`에 커밋 `12b9d96`을 만들고 `prod`로 fast-forward해 push했다.
 - `photo.hyns.dev`에 배포(`dpl_8q6rghTSquqwJw9oCFYyJvVNpxH1`)했고, 라이브 refinements·flagship·PWA/SEO E2E를 통과했다.
+
+## 모노레포 이전과 Sharpening 적용 (2026-12-23)
+
+상태: 코드 이전과 디자인 교체는 끝났다. Vercel 전환과 배포는 하지 않았다.
+
+### 체크리스트
+
+- [x] 커밋 이력 없이 `B-HS/gumyo.net`의 `apps/scan-cropper`로 이전 (원본 `prod` d451e13, 이전 커밋 e4e33c2)
+- [x] 상대 경로 import를 alias로 통일 (3b6b843). 루트의 `bun run check:imports`가 검사한다
+- [x] shadcn 구성을 `@sharpening/core`·`@sharpening/css`로 교체 (5a70993), `components.json` 삭제 (2f037bc)
+- [ ] Vercel `scan-cropper` 프로젝트의 저장소, Root Directory(`apps/scan-cropper`), 프로덕션 브랜치(`main`) 변경
+- [ ] `src/shared/seo/site.ts`의 `REPOSITORY_URL`을 새 저장소로 변경. 헤더의 GitHub 링크가 이 값을 쓴다
+- [ ] 화면 캡처 갱신. `public/screenshots/*`와 `docs/assets/*`는 디자인 교체 전 화면이다
+
+### 현재 구조
+
+- 작업은 `dev`에 push하고 배포는 `main`에서 한다. 앞 절의 `prod` 브랜치는 이전 저장소 `B-HS/scan-cropper`에만 있다. Vercel을 전환하기 전까지 `photo.hyns.dev`는 이전 저장소에서 배포된다.
+- 설치는 저장소 루트에서 `bun install` 한 번으로 하고, 실행은 `bun run --cwd apps/scan-cropper <script>`로 한다. lock은 루트의 `bun.lock` 하나다.
+- 배치는 그대로 두고 토큰(warm 팔레트, 밝은 테마)과 버튼·토스트·확인 창·묶음 선택만 바꿨다. 자체 `button.tsx`와 `app-toaster.tsx`는 지웠다. 자세한 내용은 [edge-design.md](./memory/edge-design.md)에 있다.
+- 고급 설정을 열면 SCAN RESULT 제목 줄이 눌리던 문제를 함께 고쳤다(5a70993).
+- 로컬에서 `next start`를 띄울 때의 주소 주의점은 루트 [docs/memory/workspace-pitfalls.md](../../../docs/memory/workspace-pitfalls.md)에 있다.
+
+### 검증
+
+- 2026-12-23 `bun test` 54 pass. 타입 검사·lint·빌드와 화면 확인 결과는 루트 [docs/quality-assurance/2026-12-23-migration-checks.md](../../../docs/quality-assurance/2026-12-23-migration-checks.md)에 있다.
+- 디자인 교체 뒤 앞 절의 Playwright E2E(`test-*.ts`)를 다시 실행한 기록은 없다. 이 스크립트는 저장소에 없다.

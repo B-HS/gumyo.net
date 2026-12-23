@@ -1,6 +1,6 @@
 # 구현 규칙 — React Compiler·i18n·리팩터링
 
-> 이 문서는 선택 사항이 아니라 이 저장소의 구현 계약이다. 신규 코드뿐 아니라 기존 코드를 수정하는 모든 리팩터링에 적용한다. `docs/acknowledge/0018-*`와 `0038-*`보다 구체적인 실행 기준이며, 충돌하면 더 엄격한 규칙을 따른다.
+> 이 문서는 선택 사항이 아니라 trip 앱(`apps/trip`)의 구현 계약이다. import 와 의존성 규칙은 루트 `AGENTS.md` 를 따른다. 신규 코드뿐 아니라 기존 코드를 수정하는 모든 리팩터링에 적용한다. `docs/acknowledge/0018-*`와 `0038-*`보다 구체적인 실행 기준이며, 충돌하면 더 엄격한 규칙을 따른다.
 
 ## 1. React Compiler
 
@@ -8,7 +8,7 @@
 
 ### 반드시 지킬 것
 
-- **`useMemo`, `useCallback`, `React.memo`를 사용하지 않는다.** 컴포넌트·훅·vendored shadcn 코드를 포함한다. 계산과 콜백의 메모이제이션은 Compiler에 맡긴다. `eslint.config.mjs`의 `no-restricted-syntax`·`no-restricted-properties`가 이를 오류로 강제한다.
+- **`useMemo`, `useCallback`, `React.memo`를 사용하지 않는다.** 컴포넌트와 훅, `shared/ui` 를 모두 포함한다. 계산과 콜백의 메모이제이션은 Compiler에 맡긴다. `eslint.config.mjs`의 `no-restricted-syntax`·`no-restricted-properties`가 이를 오류로 강제한다.
 - 렌더 중에는 props·state·context를 읽어 값을 계산하기만 한다. **렌더 중 `setState`, store 갱신, DOM 변경, 네트워크 요청 등 부수 효과를 실행하지 않는다.** 무효한 선택값은 state를 지우지 말고 현재 입력에서 유효한 파생값을 계산한다.
 - 이벤트로 발생한 변경은 이벤트 핸들러에서 처리한다. 외부 시스템과 동기화할 때만 `useEffect`를 쓴다. props/state로 계산할 수 있는 값을 effect와 별도 state로 복제하지 않는다.
 - 배열·객체·함수의 참조 동일성을 성능이나 정확성의 전제로 삼지 않는다. 외부 라이브러리가 안정 참조를 요구하면 그 사실을 테스트로 증명한 뒤 최소 범위의 Compiler opt-out을 검토한다.
@@ -56,7 +56,7 @@ const activeId = items.some((item) => item.id === selectedId) ? selectedId : nul
 ### 계층별 규칙
 
 - Client Component는 `useTranslations('<domain>')`, Server Component/metadata는 `getTranslations({locale, namespace})`를 사용한다.
-- repository·schema·server action은 번역문을 반환하지 않는다. 검증은 `validation.*`, API/도메인 오류는 `error.*` 같은 안정 키를 반환하고 표시 경계에서 `translateMessage`로 번역한다.
+- repository·schema·server action은 번역문을 반환하지 않는다. 검증은 `validation.*`, API/도메인 오류는 `error.*` 같은 안정 키를 반환하고 표시 경계에서 `translateMessage`로 번역한다. 폼의 입력 오류는 `shared/ui/translated-field-error.tsx`로 그린다. Sharpening `FieldError`의 `errors`는 메시지를 번역하지 않는다.
 - mutation 성공 메시지도 컴포넌트 언어를 따라야 한다. query hook 안에서 `useTranslations`를 호출해 toast를 만들며 한국어 상수를 두지 않는다.
 - 날짜·요일·기간·국가명·숫자는 현재 locale을 formatter에 명시적으로 전달한다. 전역 `dayjs.locale()`처럼 요청 간 상태가 섞일 수 있는 설정을 사용하지 않는다.
 - 신규 여행처럼 시스템이 생성해 저장하는 기본 데이터도 생성 시점 locale로 만든다. 이미 저장된 사용자 콘텐츠를 화면 locale 변경에 맞춰 강제로 번역하지 않는다.
@@ -81,6 +81,7 @@ const activeId = items.some((item) => item.id === selectedId) ? selectedId : nul
 ## 4. FSD 경계와 코드 구성
 
 - 의존 방향은 `app → widgets → features → entities → shared`다. 아래 계층이 위 계층을 import하지 않는다.
+- 앱 안의 import는 `@/…` alias로만 쓴다. 다른 앱의 코드는 가져오지 않고, 공용 코드는 `@gumyo/*` 패키지를 `package.json`에 선언해 쓴다. 루트의 `bun run check:imports`가 검사한다.
 - 데이터 접근과 서버 액션은 `entities`, 사용자 행위 단위 UI는 `features`, 여러 feature를 조립하는 페이지 블록은 `widgets`, 범용 UI·순수 유틸은 `shared`에 둔다.
 - 같은 포맷·라벨·경로 계산을 화면마다 복제하지 않는다. locale을 인자로 받는 순수 함수로 추출하고 기본 locale은 기존 호출·테스트 호환이 필요한 경우에만 `ko`로 둔다.
 - 상수는 식별자·제약·원본 콘텐츠만 보관한다. 번역 가능한 UI label map은 카탈로그로 이동한다.
@@ -93,12 +94,12 @@ const activeId = items.some((item) => item.id === selectedId) ? selectedId : nul
 1. 변경 전 보장해야 할 동작과 발견한 결함을 먼저 적는다.
 2. UI 문자열·locale 포맷·React Compiler 금지 패턴을 정적 검색한다.
 3. 메시지 카탈로그 JSON 파싱과 ko/en/ja 키 동등성을 확인한다.
-4. `bun run typecheck`, `bun run lint`, `bun test`, `bun run build`를 통과한다.
+4. `apps/trip`에서 `bun run typecheck`, `bun run lint`, `bun test`, `bun run build`를 통과한다.
 5. React Compiler/RHF 변경은 프로덕션 번들에서 저장 → 수정 → 재저장을 확인한다.
 6. 다국어 변경은 세 locale의 공개 페이지와 로그인 사용자 페이지를 브라우저에서 확인한다.
 7. 문서의 완료/GAP 상태를 실제 코드와 일치시킨다. 통과하지 않은 검증을 green으로 기록하지 않는다.
 
-권장 감사 명령:
+권장 감사 명령(`apps/trip`에서 실행):
 
 ```bash
 rg -n "useMemo|useCallback|React\.memo" --glob '*.{ts,tsx}'

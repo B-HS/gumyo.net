@@ -1,5 +1,7 @@
 # storage `shared/ui` → Sharpening 컴포넌트 매핑
 
+> 2026-12-14 기록이다. 그 뒤 패키지 이름이 `@sharpening/shadcn` 에서 `@sharpening/core` 로, 코드 위치가 `apps/storage` 로 바뀌었다. 지금 상태는 [PROCESS.md](../../PROCESS.md) 작업 6 · 7 에 있다.
+
 조사일 2026-12-14. 대상은 `/Users/hyunseokbyun/development/Storage/shared/ui/` 의 19개 파일(1,354줄)과 그 사용처, 그리고 storage 가 `shared/ui` 없이 직접 그린 UI 다. 비교 대상은 `/Users/hyunseokbyun/development/sharpning/packages/shadcn/components/*.tsx`(`@sharpening/shadcn` 0.1.0)다. 코드는 고치지 않았다.
 
 - mail 이 설치한 tarball 의 소스(`/Users/hyunseokbyun/development/mail/node_modules/@sharpening/shadcn/{components,internal,theme.css}`)와 sharpning 저장소 소스를 `diff -rq` 로 비교해 차이가 없음을 확인했다. D-1 의 tarball 은 mail 과 sha256 이 같으므로(합의 문서), 이 문서가 인용한 소스 줄은 storage 가 설치할 패키지와 같다.

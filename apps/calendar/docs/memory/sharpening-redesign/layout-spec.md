@@ -1,5 +1,7 @@
 # bcalendar — Sharpening 화면 배치 설계 (layout-spec)
 
+> 2026-12-15 기록이다. 그 뒤 패키지 이름이 `@sharpening/shadcn` 에서 `@sharpening/core` 로, 코드 위치가 `apps/calendar` 로 바뀌었다. 지금 상태는 [PROCESS.md](../../PROCESS.md) 작업 9 · 10 에 있다.
+
 작성일 2026-12-15. 구현 전 설계 문서다. 근거는 실제로 읽은 파일이고, 확인하지 못한 것은 "미확인"으로 적는다. 앱을 실행하거나 빌드하지 않았다.
 
 약칭

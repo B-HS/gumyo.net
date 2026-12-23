@@ -2,6 +2,7 @@
 
 > 2026-06-23 `drizzle-kit pull` introspection 결과. 원본: `drizzle/schema.ts`, `drizzle/relations.ts`, `drizzle/0000_*.sql`.
 > 9 tables / 57 columns / 7 FK. **기존 데이터를 완전 지원**하고, 신규 요구사항에 필요한 컬럼만 추가한다.
+> 아래 표는 그날의 구조다. 지금 구조는 `entities/db/schema.ts` 에 있고, 그 뒤에 추가한 것은 "추가한 것" 절에 적었다.
 
 ## 테이블 요약
 
@@ -23,11 +24,11 @@
 - **키워드 추출**: `keywords_extracted` + `articles.keywords_extracted_at`(처리 여부 플래그). (gpt-5.4-mini 결과)
 - **리포트(일일/주간)**: `reports`(daily/weekly) + `report_items`(rank). FE 리포트 탭.
 - **북마크 로그인**: `users`(username only) + `sessions` + `favorites`(article/report). FE 북마크.
-- **소스 자동 승격**: `sources.stage`(candidate→active→demoted) + `source_stats`(hit/adoption). 운영 메커니즘 그대로 사용.
+- **소스 자동 승격**: `sources.stage`(candidate→active→demoted) + `source_stats`(hit/adoption). 이 앱은 새 소스를 `active` 로 넣기만 하고 승격 처리와 `source_stats` 는 쓰지 않는다.
 - **dedup**: `articles.uniq_url`. (Zenn ai/llm 중복 등)
 - **증분 처리 인덱스**: idx_keywords_extracted, idx_lang_published 등.
 
-## ⚠️ 신규 요구사항에 필요한 추가 (마이그레이션 예정)
+## 추가한 것 (모두 적용됨)
 
 1. **`sources.vendor`** — nullable enum `('openai','anthropic','google','meta','naver','kakao')`.
    - FE "기업" 탭 = vendor 소스의 기사. vendor 가 null 이면 일반 "기사" 탭.
@@ -39,6 +40,11 @@
    - **vendor 전용 리포트**(기업 탭 사이드바 일일/주간) vs **일반 리포트**(리포트 탭)를 분리.
    - `vendor IS NULL` = 리포트 탭(일반). `vendor = X` = 기업 탭 X 의 일일/주간 리포트.
    - 인덱스 `idx_vendor_kind`(vendor, kind) 추가.
+   - unique 는 `uniq_kind_period_lang` 에서 vendor 를 더한 `uniq_kind_period_lang_vendor` 로 바꿨다(`drizzle/0002`).
+
+3. **`app_locks`** — 크론 중복 실행을 막는 잠금 테이블(`drizzle/0003`).
+
+4. **`article_views`** — 사용자별 읽음 기록(`drizzle/0004`). user, article 조합이 unique 다.
 
 > fetch 전략(feed-full/api/feed+article 등)·셀렉터는 **DB 가 아니라 코드 provider 레지스트리**에 둔다 (소스별 로직). `sources.value` 는 feed URL/tag 만 보관.
 
@@ -52,4 +58,4 @@
 | 기업 / 일일·주간 리포트 | `reports` | `vendor = X` (기업 탭 진입 vendor) |
 
 - 일반 탭(기사/리포트)과 기업 탭은 **데이터가 완전히 분리**(vendor null 여부로). 중복 없음.
-- 기존 운영 데이터 보존 → 컬럼 추가는 `ALTER TABLE ... ADD COLUMN`(nullable, default NULL) 무중단 마이그레이션. 기존 행은 vendor=NULL.
+- 기존 운영 데이터 보존 → 컬럼은 `ALTER TABLE ... ADD COLUMN`(nullable, default NULL)으로 추가했다(`drizzle/0001`). 기존 행은 vendor=NULL.

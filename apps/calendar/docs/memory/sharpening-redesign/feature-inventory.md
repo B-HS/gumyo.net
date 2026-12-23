@@ -1,5 +1,7 @@
 # bcalendar 기능 목록 (재디자인 전 기준선)
 
+> 재디자인 전인 2026-12-14 의 기록이다. 그 뒤 화면은 [decisions.md](./decisions.md) 의 결정대로 바뀌었고, 코드는 `apps/calendar` 로 옮겼다([PROCESS.md](../../PROCESS.md) 작업 10).
+
 작성 기준: 2026-12-14. 브랜치 `feat/sharpening-redesign` 의 작업 트리(재디자인 코드 변경 전). 코드는 읽기만 했고 실행해 재현하지 않았다. 확인하지 못한 것은 "미확인", 코드 읽기 추론은 "추정" 으로 표시한다.
 
 읽은 범위: `app/` 전체, `widgets/` 5개, `features/calendar/` 15개, `features/ai-chat/` 6개, `shared/ui/` 전부, `shared/hooks/use-calendar.ts`, `shared/lib/` 전부, `shared/constant/` 전부, `entities/calendar/*`, `entities/ai/*`, `proxy.ts`, `next.config.mjs`, `tests/` 중 UI 에 닿는 것과 테스트 이름 전체, `docs/bug-hunt-2026-07-10.md`.

@@ -1,5 +1,7 @@
 # 합의 — b-hub 연동 일괄 업데이트 · 보안 · 고도화 (2026-07-10)
 
+> 2026-12-23 에 모노레포로 옮긴 뒤로 레포 · 브랜치 · push 와 커밋 형식(7번 · 12번)은 [모노레포 통합 범위](../../../../docs/acknowledge/2026-12-23-monorepo-scope.md)와 [PROCESS.md](../PROCESS.md) 를 따른다.
+
 대상: hyun-hub(b-hub) + 클라이언트 6개(bblog · mail · bcalendar · Rirekisyo · storage · weather).
 아래 결정은 사용자가 2026-07-10 세션에서 직접 확정했다.
 

@@ -1,5 +1,7 @@
 # bcalendar UI → Sharpening 컴포넌트 대응과 전역 연결 계획
 
+> 2026-12-14 기록이다. 그 뒤 패키지 이름이 `@sharpening/shadcn` 에서 `@sharpening/core` 로, 코드 위치가 `apps/calendar` 로 바뀌었다. 지금 상태는 [PROCESS.md](../../PROCESS.md) 작업 9 · 10 에 있다.
+
 조사일 2026-12-14. 조사 문서이고 코드는 고치지 않았다.
 
 - 대상: `shared/ui/` 12개 파일, `shared/ui` 를 거치지 않고 직접 그린 UI(`features/` · `widgets/`), 전역 연결(`app/globals.css` · `app/layout.tsx` · `shared/ui/theme-provider.tsx`).

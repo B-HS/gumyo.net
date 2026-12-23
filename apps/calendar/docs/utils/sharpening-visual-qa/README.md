@@ -2,7 +2,8 @@
 
 Sharpening 으로 재디자인한 Calendar(bcalendar)를 모의 API + Next 개발 서버 + Playwright(헤드리스 Chromium)로 실제로 그려 재는 도구다. 구조와 안전 규칙은 mail 의 `docs/utils/sharpening-visual-qa` 를 따랐고 화면 · API 는 Calendar 에 맞게 새로 썼다. 2026-12-15 화면 확인과 후속 작업 재측정에 쓴 것을 스크래치 폴더에서 옮겨 보관한다. 결과 기록은 [docs/quality-assurance/2026-12-15-sharpening-redesign.md](../../quality-assurance/2026-12-15-sharpening-redesign.md) 에 있다.
 
-- 저장소 안에서 실행하지 않는다. 저장소 밖 작업 폴더로 복사해 쓴다(아래 "준비"). 저장소의 `package.json` · `bun.lock` 은 건드리지 않는다.
+- 2026-12-23 에 앱을 모노레포 `gumyo.net` 의 `apps/calendar` 로 옮겼다. 이 문서의 "저장소"는 이 앱 폴더를 뜻한다. 옮긴 뒤에 이 도구를 다시 돌린 기록은 없다.
+- 저장소 안에서 실행하지 않는다. 모노레포 밖 작업 폴더로 복사해 쓴다(아래 "준비"). 저장소의 `package.json` · `bun.lock` 은 건드리지 않는다.
 - `mock-api.ts` 는 저장소 `tsconfig.json` 이 `**/*.ts` 를 타입체크 대상으로 잡기 때문에 `.txt` 를 붙여 보관했다.
 - 측정 스크립트는 실행한 판 그대로다. 저장소 eslint 는 `docs/**` 를 보지 않는다(`eslint.config.mjs`).
 - 결과 파일(`*-lines.txt`, `*.json`, 로그), `shots/`, `node_modules/`, pid 파일은 보관하지 않았다.
@@ -13,7 +14,7 @@ Sharpening 으로 재디자인한 Calendar(bcalendar)를 모의 API + Next 개�
 - `node smoke.mjs`(폭 380 · 1280, 테마 dark · light, login · home · about · calendar · calendar-ai) 20장면 모두 콘솔 오류 · 페이지 오류 · 하이드레이션 경고 · 실패 요청 0, 문서 가로 넘침 0. `/calendar` 는 일정 막대 24 · 그룹 행 12 · 더보기 버튼 2.
 - `node selfcheck.mjs` 로 `lib.mjs` 선택자와 도우미를 실제 DOM 에 대조한다(6묶음 45줄 모두 PASS).
 - 개발 서버 첫 이동 때 Next 가 `Route ... is rendering with server caches disabled` 경고를 낸다. 앱 문제가 아니라 개발 모드 안내라 `IGNORED_CONSOLE` 에서 걸러낸다.
-- `next dev` 가 저장소 루트에 `AGENTS.md`(미추적)를 만든다. 커밋하지 않는다.
+- AI 코딩 도구에서 `next dev` 를 실행하면 앱 폴더에 `AGENTS.md`(미추적)가 생긴다. 커밋하지 않는다.
 - 2026-12-15 후속 결정(D-42 ~ D-47) 반영: AI 인라인 기준 1280(`AI_INLINE_MIN_WIDTH`), 모든 막대 조각의 제목, 조회 실패 화면(`app/(app)/calendar/error.tsx`), 한국어 폼 검증 문구, AI 답변 마크다운, 모바일 사이드바 Sheet 의 내보내기를 검사에 넣었다(아래 '후속 검사').
 
 ## 전제와 안전 규칙
@@ -21,32 +22,34 @@ Sharpening 으로 재디자인한 Calendar(bcalendar)를 모의 API + Next 개�
 - 포트: 개발 서버 `3987`, 모의 API `3988`, 둘 다 `localhost` 에만 붙는다. 시작 스크립트는 포트가 점유돼 있으면 아무것도 끝내지 않고 실패한다.
 - 개발 서버의 API 주소는 명령 줄 환경 변수로만 준다(`API_URL`, `NEXT_PUBLIC_API_URL`). `.env` 계열 파일은 읽지도 쓰지도 않는다.
 - 브라우저 컨텍스트(`openContext`)는 `localhost` 밖 요청을 전부 끊고 `context.qa.blocked` 에 기록한다. 서비스 워커는 막는다. 개발 전용 표시(`nextjs-portal` 등)는 CSS 로 숨긴다. 사용자의 Chrome 은 쓰지 않는다.
-- `next dev` 는 저장소 루트에 `AGENTS.md` 를 만들 수 있고 `next-env.d.ts` 를 다시 쓴다. 끝난 뒤 `git status` 로 확인한다.
+- `next dev` 는 앱 폴더에 `AGENTS.md` 를 만들 수 있고 `next-env.d.ts` 를 다시 쓴다. 끝난 뒤 `git status` 로 확인한다.
 - `next dev` 와 `next build` 를 같은 저장소에서 동시에 돌리지 않는다. 빌드 전에 `sh stop-servers.sh`.
 
 ## 준비
 
 ```bash
-cp -R <Calendar 저장소>/docs/utils/sharpening-visual-qa <작업 폴더>/calendar-qa
+cp -R <gumyo.net>/apps/calendar/docs/utils/sharpening-visual-qa <작업 폴더>/calendar-qa
 cd <작업 폴더>/calendar-qa
 mv mock-api.ts.txt mock-api.ts
 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bun install   # Chromium 이 캐시에 없으면 변수 없이 설치
 mkdir -p shots
 ```
 
-- 저장소 위치는 `CALENDAR_REPO` 로 바꾼다(기본 `/Users/hyunseokbyun/development/Calendar`).
+- 모노레포 루트에서 `bun install` 을 먼저 한다.
+- `CALENDAR_REPO` 에 앱 폴더의 절대 경로를 준다. `start-servers.sh` 의 기본값은 옛 레포의 경로라서, 주지 않으면 개발 서버가 뜨지 않는다.
 - 아래 명령은 모두 `<작업 폴더>/calendar-qa` 에서 실행한다.
 
 ## 서버 띄우기 · 끝내기
 
 ```bash
+export CALENDAR_REPO=<gumyo.net>/apps/calendar
 sh start-servers.sh      # 모의 API + 개발 서버. mock.pid / dev.pid, mock.log / dev.log
 sh restart-mock.sh       # 모의 API 만 다시(메모리 상태 초기화)
 sh stop-servers.sh       # 두 pid 와 그 자손만 끝낸다. 인자 mock | dev 로 하나만
 lsof -iTCP:3987 -iTCP:3988 -sTCP:LISTEN -P -n   # 포트 점유 확인
 ```
 
-실제 개발 서버 명령(저장소 루트에서): `API_URL=http://localhost:3988 NEXT_PUBLIC_API_URL=http://localhost:3988 NEXT_TELEMETRY_DISABLED=1 node_modules/.bin/next dev -p 3987 -H localhost`
+실제 개발 서버 명령(앱 폴더에서): `API_URL=http://localhost:3988 NEXT_PUBLIC_API_URL=http://localhost:3988 NEXT_TELEMETRY_DISABLED=1 node_modules/.bin/next dev -p 3987 -H localhost`
 
 준비 확인: `curl -s http://localhost:3988/__mock/health`, `grep 'Ready in' dev.log`, `curl -s -o /dev/null -w '%{http_code}' -H 'Cookie: mock_session=user' http://localhost:3987/calendar` 가 `200`(세션이 없으면 `/login` 으로 307).
 

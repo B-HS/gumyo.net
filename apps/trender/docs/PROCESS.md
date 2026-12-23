@@ -1,15 +1,18 @@
-# PROCESS — ts-trender (AI Trend Bot)
+# PROCESS — trender (AI Trend Bot, 이전 이름 ts-trender)
 
 > 작업 상태·체크리스트 단일 출처. 매 스텝 완료 시 갱신한다.
+> 1~14절은 이전 레포(`B-HS/trender`) 시절의 기록이다. 커밋 해시는 그 레포의 것이고, 지금 없는 경로와 컴포넌트 이름이 나온다. 현재 상태는 15절과 레포 루트의 [docs/HANDOFF.md](../../../docs/HANDOFF.md) 에 있다.
 
 ## 기준 문서
 
-- 컨벤션: `~/.claude/convention/*.md` (FSD, arrow-fn, named export, 주석 금지, bun)
-- 디자인 레퍼런스: `/Users/gkn/BBlog` (Next 16 / React 19 / React Compiler / Tailwind v4 / shadcn new-york / FSD)
+- 컨벤션: 레포 루트 `AGENTS.md` (alias import, `@gumyo/*` 패키지, catalog 버전). 앱 안은 FSD, arrow-fn, named export, 주석 금지, bun
+- 디자인: Sharpening(`@sharpening/core`, `@sharpening/css`). 바꿀 때 주의할 점은 레포 루트 `docs/memory/sharpening-migration.md`
 - 소스 목록: `docs/sources.md`
 - 파싱 방법: `docs/parsing/*.md`
 
 ## 합의된 결정 (2026-06-23)
+
+> shadcn 과 BBlog 디자인은 2026-12-23 에 Sharpening 으로 바꿨다(15절). AI 호출은 2026-07-05 부터 꺼져 있다(13절).
 
 - 패키지매니저/런타임: **bun** (설치/스크립트/런타임, 단위테스트 bun test, 빌드 next build)
 - Meta AI 소스: **보류** — provider 자리만 stub, 피드 확정 시 추가
@@ -102,6 +105,20 @@ DB(데이터, 미커밋): `app_locks` 추가(0003 SQL 직접 적용 — **db:pus
 - [x] 북마크 보강 — `useToggleFavorite` 낙관적 토글+롤백, GET `targetType` zod 검증, `/bookmarks` 해제 시 카드 즉시 제거(`bookmarks-list.tsx`).
 - [x] 문서 갱신 — parsing/geeknews·README·sources 410/`#topic_contents` 반영, memory 함정 추가.
 - [x] 검증 — `bun test` 9/9 · `tsc` 0 · prettier. 빌드 prerender 실패는 로컬 DB 부재(무관). **schema 무변경 → `db:push` 불필요.** 얇게 저장된 기존 geeknews 행 백필은 대기(필요 시 `docs/utils/backfill/` 패턴).
+
+## 15. 모노레포 이전과 Sharpening 적용 (2026-12-23)
+
+> 전체 상태와 남은 일: 레포 루트 [docs/HANDOFF.md](../../../docs/HANDOFF.md). 범위와 결정: [docs/acknowledge/2026-12-23-monorepo-scope.md](../../../docs/acknowledge/2026-12-23-monorepo-scope.md).
+
+- [x] 이전 — `B-HS/trender` b09a17c 의 파일을 커밋 이력 없이 `B-HS/gumyo.net` 의 `apps/trender` 로 옮겼다(`d9c8a60`). 설치는 레포 루트에서 `bun install` 한 번, 실행은 `bun run --cwd apps/trender <script>` 로 한다. 개발 서버 포트는 29992 그대로다.
+- [x] 상대 경로 import 를 alias 로 교체(`3b6b843`). 레포 루트의 `bun run check:imports` 로 검사한다.
+- [x] Sharpening 적용(`4a1770e`, `55d4452`) — `ui/` 와 `components.json` 을 지우고 `@sharpening/core` · `@sharpening/css` 를 쓴다.
+  - 홈: 언어별 기사 세 열(각 7개), 최근 7일 기업별 기사 수, 한국어 일반 리포트 7개, 최근 7일 키워드 10개, 마지막 수집 시각.
+  - 이름이 바뀐 컴포넌트: `article-card` → `article-row`, `article-search` → `article-filter-bar`, `report-card` → `report-row`, `report-filter` → `report-filter-bar`, `page-header` → `page-bar`. `virtual-scroll` 과 `go-to-top` 은 `@sharpening/core` 것을 쓴다.
+  - 13절과 달라진 점: 헤더에 `/report` 메뉴가 다시 있다. 복구용으로 남겨 뒀던 `content-toggle.tsx` 와 `use-translation-preference.ts` 는 지웠다. 번역 컬럼과 번역 제목 검색 조건은 그대로다.
+- [ ] Vercel 프로젝트의 레포와 Root Directory(`apps/trender`) 변경 — 아직 바꾸지 않아 프로덕션은 이전 레포에서 배포된다.
+- [ ] 홈의 키워드 칸과 리포트 칸 — 키워드 추출과 리포트 생성은 13절 이후 꺼져 있다(`workflows/crawl.ts` 는 크롤링만, `vercel.json` 은 crawl 크론만 있다). 키워드는 최근 7일에 수집한 기사만 세므로 추출을 다시 켜거나 백필하기 전에는 빈 안내가 나오고, 리포트는 마지막에 만든 것에서 멈춘다.
+- [x] 홈의 "마지막 수집" 시각 — 화면을 만들 때 KST 로 저장된 `fetched_at` 을 UTC 로 읽어 9시간 늦게 보였다. `getLastFetchedAt` 이 UTC 로 바꿔 돌려주게 고치고 로컬 MySQL 로 확인했다.
 
 ## 검증 필요 시점
 

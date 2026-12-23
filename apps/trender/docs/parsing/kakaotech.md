@@ -1,5 +1,7 @@
 # KakaoTech (tech.kakao.com)
 
+> 2026-06-23 검증 기록이다. 지금 코드는 기사 HTML 의 `__NUXT_DATA__` 에서 본문을 꺼내고, 없으면 아래의 요약을 쓴다(`entities/source/providers/kakaotech.ts`).
+
 ## fetch
 - list feed: https://tech.kakao.com/feed/ — **redirects** (meta-refresh `0; url=/feed`) → use **https://tech.kakao.com/feed** directly. status 200, format **RSS 2.0** (~12KB)
 - body source: article URL `https://tech.kakao.com/posts/{id}` — **but body is NOT reachable from static HTML** (see below)

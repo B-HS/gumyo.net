@@ -1,6 +1,6 @@
 # 파싱 구현 구조 (step 4)
 
-> 라이브 검증 완료(2026-06-23). provider 추상화로 소스 추가 = config 1줄.
+> 라이브 검증 완료(2026-06-23). 소스 추가 = `registry.ts` 에 config 1줄 + `provider-ids.ts` 에 id 1줄. 둘이 다르면 `tests/registry.test.ts` 가 실패한다.
 
 ## 파일
 
@@ -8,30 +8,33 @@
 |------|------|
 | `entities/source/provider.type.ts` | `Provider`/`RawListItem`/`CrawledItem`/`Strategy`/`Lang`/`Vendor` 타입 |
 | `entities/source/registry.ts` | `PROVIDERS[]` 전체 등록 + `getProvider(id)` |
+| `entities/source/provider-ids.ts` | 크롤 워크플로가 도는 id 목록 |
 | `entities/source/providers/zenn.ts` | Zenn API provider (api 전략, body_html 2차 호출) |
 | `entities/source/providers/qiita.ts` | Qiita API provider (api 전략, rendered_body inline, `stocks:>N`) |
+| `entities/source/providers/kakaotech.ts` | KakaoTech provider (feed+article 전략, `__NUXT_DATA__` 에서 본문 추출) |
 | `lib/crawl/fetch.ts` | `fetchText`(UA + charset/cp932 자동 디코드)·`fetchJson` |
 | `lib/crawl/feed.ts` | `parseFeed` — RSS2.0 / Atom / RDF 정규화 → `FeedEntry[]` |
-| `lib/crawl/html.ts` | `extractBySelector`(최장 매치 본문 추출)·`htmlToText` |
+| `lib/crawl/html.ts` | `extractBySelector`(최장 매치 본문 추출)·`extractNuxtBody`·`htmlToText` |
 | `lib/crawl/factories.ts` | 전략별 provider 팩토리 + `normalizeDate` |
-| `lib/crawl/runner.ts` | `runProvider(provider, {limit, skipUrl})` — list→dedup→body |
+| `lib/crawl/runner.ts` | `runProvider(provider, {limit, skipUrl, items})` — list→dedup→body |
 
 ## 전략별 팩토리
 
 - `createFeedFullProvider` — 피드 본문(content:encoded/content/summary). Anthropic·요즘IT·MarkTechPost·Simon Willison·Raschka·Naver D2.
-- `createArticleProvider({selectors})` — 피드 목록 + 기사 셀렉터(최장 매치). AITimes·ITmedia·Publickey·HuggingFace·DeepMind·Google Research·OpenAI.
-- `createMdProvider({mdBase})` — GeekNews `/topic/{id}.md` (id 는 feed guid `?id=` 에서).
-- `createThinFeedProvider` — KakaoTech(피드 요약만).
+- `createArticleProvider({selectors})` — 피드 목록 + 기사 셀렉터(최장 매치). GeekNews·AITimes·ITmedia·Publickey·HuggingFace·DeepMind·Google Research·OpenAI.
+- `createThinFeedProvider` — 피드 요약만. 지금은 쓰는 소스가 없다.
 - `createAggregatorProvider({selectors})` — はてブ(외부 도메인, 실패 시 summary fallback).
-- 커스텀 — Zenn·Qiita(api).
+- 커스텀 — Zenn·Qiita(api), KakaoTech(feed+article).
 
 ## 핵심 동작
 
-- `feed+article`/`feed+md`/`aggregator` 는 `listForceBody` 로 피드 content 를 비워 **항상 전용 본문 fetch**.
+- `feed+article`/`aggregator` 는 `listForceBody` 로 피드 content 를 비워 **항상 전용 본문 fetch**.
 - `extractBySelector` 는 후보 셀렉터 중 **텍스트 최장** 노드 선택(itmedia 처럼 stub 셀렉터 회피).
 - `runProvider` 의 `skipUrl` 로 **이미 DB 에 있는 url 본문 fetch 생략**(step 7 증분 크롤에서 사용), `limit` 로 회당 상한.
 
-## 라이브 검증 결과 (회당 body0 길이)
+## 라이브 검증 결과 (2026-06-23, 회당 body0 길이)
+
+> 그 뒤 바뀐 것: geeknews 는 `feed+article`, kakaotech 는 `__NUXT_DATA__` 추출로 바꿨다.
 
 | id | strategy | items | body 길이 |
 |----|----------|-------|-----------|
@@ -53,5 +56,5 @@
 - **OpenAI**: 기사 본문 CF 403(검증 환경) → article fetch 실패 시 summary fallback. Vercel egress 확인 필요.
 - **HuggingFace**: 간헐 429(rate limit) → 재시도 필요(step 7 retry).
 - **itmedia**: `.l-block__main` 는 관련기사 일부 포함 가능(최장매치). 충분히 본문 위주.
-- **본문 포맷 혼재**: 대부분 HTML, GeekNews 는 markdown(.md). 렌더 단계에서 HTML/markdown 모두 처리 필요(step 9).
+- **본문 포맷 혼재**: 대부분 HTML. `.md` 폐지 전에 모은 GeekNews 기사는 markdown 이다. `lib/render/content.ts` 가 HTML 과 markdown 을 구분해 렌더한다.
 - **Meta**: provider 미등록(피드 확정 후 factory 1줄 추가).

@@ -1,25 +1,26 @@
 # 운영 지식 · 함정 (durable)
 
-> ts-trender 운영/백필에서 반복 적용되는 사실·함정. 새 세션 시작 시 먼저 읽는다.
+> trender(이전 이름 ts-trender) 운영/백필에서 반복 적용되는 사실·함정. 새 세션 시작 시 먼저 읽는다.
+> 번역·키워드 추출·리포트 생성은 2026-07-05 부터 꺼져 있다(`docs/PROCESS.md` 13절). 아래의 AI 관련 내용은 다시 켜거나 백필할 때 쓴다.
 > 출처: 2026-06-24~29 토큰 성능분석 + 번역/리포트 백필 세션. 코드 근거는 `docs/history/2026-06-session.md`.
 
 ## DB / 마이그레이션
 
-- **DB는 `db:push` 기반.** `__drizzle_migrations` 추적 테이블이 없다 → `bun db:migrate` 돌리면 0000부터 재적용 시도 → `table already exists`로 중단. **새 마이그레이션은 `bun db:push` 또는 생성된 `drizzle/000N.sql`을 직접 적용**한다. (0003 `app_locks`는 0003 SQL을 직접 실행해 넣었다.)
+- **DB는 `db:push` 기반.** `__drizzle_migrations` 추적 테이블이 없다 → `bun db:migrate` 돌리면 0000부터 재적용 시도 → `table already exists`로 중단. **새 마이그레이션은 `bun db:push` 또는 생성된 `drizzle/000N.sql`을 직접 적용**한다. (0003 `app_locks`와 0004 `article_views`는 SQL을 직접 실행해 넣었다. 0004는 `drizzle/meta/_journal.json`에도 없다.) 명령은 `apps/trender`에서 실행한다.
 - DB는 **레거시 공유 DB**(`DATABASE_URL`). `reports` 행 **직접 DELETE는 auto-mode classifier가 차단**한다(사용자가 리포트 유실에 민감). 정리는 스크립트 내부 멱등 upsert(특정 키만 delete-then-insert)로, 직접 인라인 DELETE는 금지.
 
 ## 크롤 / 토큰 (이번 세션 핵심)
 
 - **토큰·런타임 폭증의 진짜 원인은 "아카이브 백필 번역"이었다.** OpenAI 피드(1019개, 2015~), HuggingFace(808개, 2020~)가 **전체 아카이브를 노출** → 컷오프 없던 크롤러가 매 런 15건씩 옛날 글을 퍼와 전부 번역. (overlap/중복 URL이 아니라 distinct 옛 기사.)
-- 대응 코드(전부 `vercel` 브랜치 푸시, vercel=프로덕션):
+- 대응 코드:
   - **크롤 14일 컷오프** (`lib/crawl/pipeline.ts` `MAX_AGE_DAYS=14`): `publishedAt` 14일↑ 옛 글은 insert·fetch 전에 skip. publishedAt 없는 건 유지.
   - **크론 중복 락** (`entities/lock/lock.repo.ts` + `app_locks` 테이블): crawlWorkflow 시작 시 `acquireLock('crawl', 90분 TTL)`, 못 얻으면 skip, finally release. `*/30`→`0 * * * *`(1시간).
-  - **enrich 배치화** (`workflows/crawl.ts`): 건당 step(120) → 6건 배치 step(~20). enrichBatch 횟수는 crawlOne(22)과 무관, `남은 미번역/6`.
+  - **enrich 배치화** (`workflows/crawl.ts`): 건당 step(120) → 6건 배치 step(~20). enrichBatch 횟수는 crawlOne(22)과 무관, `남은 미번역/6`. **2026-07-05 에 crawlWorkflow 에서 enrich 스텝을 뺐다.** `enrichArticle`(`lib/crawl/pipeline.ts`)은 남아 있지만 부르는 곳이 없다.
   - **enrich 2026 필터** (`entities/article/article.repo.ts` `listPendingArticleIds`): `coalesce(published_at, fetched_at) >= '2026-01-01'`만 enrich. 옛 아카이브는 enrich/번역 안 함.
 
 ## 번역 (Ollama Cloud 백필)
 
-- 프로덕션은 codex(`CODEX_AUTH`)로 번역하지만, **codex rate limit 시 Ollama Cloud로 백필**한다. → `docs/utils/backfill/`.
+- 번역 코드(`lib/ai/enrich.ts`)는 codex(`CODEX_AUTH`)를 쓰지만 지금은 워크플로가 부르지 않는다. **codex 를 못 쓸 때는 Ollama Cloud로 백필**한다. → `docs/utils/backfill/`.
 - 모델: **번역 = `deepseek-v4-flash:cloud`**, **리포트 = `deepseek-v4-pro:cloud`** (사용자 지정). `https://ollama.com/api/chat`, `think:false`, 번역 `num_ctx:32768`, `AbortSignal.timeout(120000)`.
 - **임시키는 폐기되면 401.** 키는 절대 파일/커밋에 안 넣고 env로만.
 - 거대 본문(예: 20818자) 1건이 반복 타임아웃으로 미번역 남을 수 있음(허용, 재시도/codex로 처리).
@@ -31,8 +32,8 @@
 - **만들 수 있는 리포트는 기사 보유 기간에 묶인다.** 기사 `fetched_at` 하한(현재 **2026-05-16**) 이전은 기사 0 → 빈 리포트 불가. 총량 = 보유기간 × 8조합(일반 ko/ja/en + 벤더 ko 5, meta 제외).
 - **`rank`는 MySQL 예약어** → `report_items` insert에 `` `rank` `` 백틱 필수. 안 하면 행만 생기고 items 실패 = orphan.
 - **리포트 `created_at` = `period_end`로 보정**(일일 23:00, 주간 22:00). 백필 insert는 `created_at=now()`라 정렬이 다 오늘로 뭉치므로, 리포트 백필 직후 `fix-report-created.ts` 필수. `listReports`는 `createdAt desc` 정렬.
-- **프로덕션 리포트가 짧던 원인**: `generateReport`가 `callCodex`를 effort 미지정(=low)로 호출 + 프롬프트가 분량 미강제. → 프롬프트 강화(토픽 3-4·각 2-3문단·기사 전부 커버·구체적) + `effort: 'medium'`로 고침(`lib/ai/report.ts`).
-- 메인(`app/page.tsx`): 일반/기업 각 **6개**. `getDailyVendorReports(6)`.
+- **프로덕션 리포트가 짧던 원인**: `generateReport`가 `callCodex`를 effort 미지정(=low)로 호출 + 프롬프트가 분량 미강제. → 프롬프트 강화(지금은 토픽 4-6·각 3문단 이상·기사 전부 커버·구체적) + `effort: 'medium'`로 고침(`lib/ai/report.ts`).
+- 홈(`app/page.tsx`): 한국어 일반 리포트 **7개**(`listReports`). `getDailyVendorReports` 와 `getLatestDailyReports` 는 쓰는 곳이 없다.
 
 ## 정렬 (게시글 공통)
 
@@ -42,9 +43,9 @@
 
 ## 인프라 / 시크릿
 
-- **Vercel Production Branch = `vercel`**(git 기본 `main` 아님). 크론은 Production에서만 돈다. `vercel` 푸시 → 프로덕션 배포. (`.vercel/project.json`엔 production branch 값 없음 → 셸에서 확인 불가.)
+- **배포**: 2026-12-23 에 코드를 `B-HS/gumyo.net` 의 `apps/trender` 로 옮겼다. 작업은 `dev` 에 push 하고, Vercel 프로젝트의 레포와 Root Directory 를 바꾼 뒤에는 `main` 에서 배포한다. 아직 바꾸지 않아 프로덕션은 이전 레포의 `vercel` 브랜치에서 배포된다(브랜치는 2026-06-29 기록이고 지금 설정은 확인하지 않았다). 크론은 Production에서만 돈다.
 - 도는 Vercel 워크플로는 셸에서 못 멈춤 — 대시보드 Cancel / Cron 일시중지.
-- **codex는 6/30까지 rate limit.** 그전까지 번역/리포트는 Ollama Cloud로.
+- **`CODEX_AUTH` 의 refresh_token 이 무효화돼 2026-07-05 에 AI 기능을 껐다**(`docs/PROCESS.md` 13절). `refreshAccessToken`(`lib/ai/codex.ts`)은 새 토큰을 메모리에만 두고 저장하지 않으므로, 다시 켜기 전에 이 문제부터 해결한다.
 - 커밋: author 단독(`Hyunseok Byun`), **Co-Authored-By/Claude 트레일러 절대 금지**, 요청 전 commit/push 금지, Conventional Commits.
 
 ## 리포트 대량 재생성 (2026-06-29, 상세 `docs/history/2026-06-29-report-depth.md`)
@@ -55,7 +56,7 @@
 
 ## 언어별 리포트 / 타임존 (2026-06-30, 상세 `docs/history/2026-06-30-lang-segmentation-tz.md`)
 - **리포트는 언어별 기사로 분리 종합**: `getArticlesForPeriod`에 `lang` 주면 `a.lang=lang` 필터 + 원문(`title_original`). 일반 리포트(vendor=null)만 적용, **벤더 리포트는 lang 필터 금지**(영어 소스라 ko 필터 시 0건). ko=한국어/ja=일본어/en=영어 기사.
-- **타임존**: 표시는 `lib/date.ts` `formatKstDate`(dayjs utc+timezone, `dayjs.utc(v).tz('Asia/Seoul')`) — Z 없는 naive를 dayjs가 로컬 간주해 변환 안 하던 버그 수정. 리포트 카드는 `periodEnd`(순수 date) 표시. **⚠️ 당시 "published_at=UTC 저장, 두 컬럼 tz 불일치 미해결"이라 적었으나, published_at은 소스별로 UTC/KST 혼재였고 2026-07-01에 근본수정됨 → 아래 "타임존 근본수정" 참조.**
+- **타임존**: 표시는 `lib/date.ts` `formatKstDate`(기사 상세) · `formatKstDateTime`(기사 목록과 홈). 둘 다 dayjs utc+timezone, `dayjs.utc(v).tz('Asia/Seoul')` — Z 없는 naive를 dayjs가 로컬 간주해 변환 안 하던 버그 수정. 리포트 목록은 `periodEnd`(순수 date), 주간은 `periodStart ~ periodEnd` 표시. **⚠️ 당시 "published_at=UTC 저장, 두 컬럼 tz 불일치 미해결"이라 적었으나, published_at은 소스별로 UTC/KST 혼재였고 2026-07-01에 근본수정됨 → 아래 "타임존 근본수정" 참조.**
 - (당시) today 필터 = KST 달력 오늘, published/fetched case-분기. **→ 2026-07-01에 `sortUtc` 단일 기준 `[하한,상한)`으로 대체.**
 - **워크플로 에이전트 프롬프트 언어 편향 주의**: "Korean site"/"## 종합" 같은 한국어 힌트가 있으면 ja/en 에이전트가 입력·지시 무시하고 한국어로 작성. 프롬프트는 언어중립 + "타겟 언어로만" 강제. 재생성 후 Hangul/Kana **글자수 임계**(kana≥15→ja, hangul≥30→ko)로 언어 무결성 검출(존재 test는 인용 오탐).
 - **worklist.json 덮어쓰기 금지(워크플로 실행 중)**: 워크플로 에이전트는 `claude -p` 프로세스로 안 보임 → `pgrep`로 완료 판단 말고 **완료 알림 받은 뒤** worklist 교체. 안 그러면 잘못된 idx 저장(오염).
@@ -70,13 +71,13 @@
 
 ## 콘텐츠 렌더 / prose (2026-07-01)
 
-- **커스텀 `.prose`(`app/globals.css`)는 코드블록/테이블/이미지/긴토큰 가드가 없으면 가로 오버플로** → 전역 `scrollbar-width:none`이라 **조용히 페이지 가로 스크롤**. 필수 가드: 루트 `break-words`, `img{max-w-full h-auto}`, `pre{overflow/줄바꿈+다크박스}`, 인라인 `:not(pre)>code`, `table{block w-max max-w-full overflow-x-auto}`, prose 컨테이너(flex 자식) `min-w-0`.
-- **코드블록 스타일은 CSS로 이식**(BBlog는 `CodeBlock` 컴포넌트/rehype-react지만 ts-trender는 문자열-HTML). `pre code`: `text-2xs lg:text-sm whitespace-pre-wrap break-all`(모바일 10px, 줄바꿈). highlight.js 다크테마와 겹치면 **소스 순서/특이도**로 오버라이드(배경 transparent, 구문색 유지). BBlog `.prose` CSS는 이것 말고는 ts-trender와 동일.
+- **커스텀 `.prose`(`app/globals.css`)는 코드블록/테이블/이미지/긴토큰 가드가 없으면 가로 오버플로** → 전역 `scrollbar-width:none`(지금은 `@sharpening/css/reset`)이라 **조용히 페이지 가로 스크롤**. 필수 가드: 루트 `break-words`, `img{max-w-full h-auto}`, `pre{overflow/줄바꿈+다크박스}`, 인라인 `:not(pre)>code`, `table{block w-max max-w-full overflow-x-auto}`, prose 컨테이너(flex 자식) `min-w-0`.
+- **코드블록 스타일은 CSS로 이식**(BBlog는 `CodeBlock` 컴포넌트/rehype-react지만 trender는 문자열-HTML). `pre code`: `text-xs whitespace-pre-wrap break-all`(줄바꿈). highlight.js 다크테마와 겹치면 **소스 순서/특이도**로 오버라이드(배경 transparent, 구문색 유지). 2026-12-23 에 `.prose` 를 Sharpening 토큰에 맞춰 다시 써서 BBlog 의 것과는 달라졌다.
 - **⚠️ Turbopack `.next` stale CSS**: dev가 `globals.css` 수정 후에도 옛 CSS 청크(같은 이름, 옛 내용)를 계속 서빙 → HMR·재시작으로도 안 되고 **`.next` 비워야** 반영. `rm -rf` 차단 환경이면 `mv .next` 로 레포 밖 이동 후 재기동(`.gitignore`는 `.next`만 무시하니 이동 위치 주의). globals.css 수정이 화면에 안 보이면 이걸 먼저 의심.
 
 ## Next 캐시 / 수동 revalidate (2026-07-02, 상세 `docs/history/2026-07-02-per-page-revalidate-button.md`)
 
-- **Next 16.2.9 캐시 API가 바뀜**: `revalidateTag(tag)` 단일인자는 **deprecated 경고 + tsc 타입에러**(2번째 `profile` 인자 요구). **서버액션에선 `updateTag(tag)`**(단일인자, 즉시 만료 + read-your-own-writes, 경고 없음), 그 외(route handler 등)에선 `revalidateTag(tag,'max')`. `updateTag`는 route handler/비-action에서 throw. `unstable_cache({tags})` 레거시 태그도 `encodeCacheTag` 동일 경로라 함께 purge됨.
+- **Next 16.2.9 캐시 API가 바뀜**(지금 쓰는 16.4.6 도 타입 정의가 같다): `revalidateTag(tag)` 단일인자는 **deprecated 경고 + tsc 타입에러**(2번째 `profile` 인자 요구). **서버액션에선 `updateTag(tag)`**(단일인자, 즉시 만료 + read-your-own-writes, 경고 없음), 그 외(route handler 등)에선 `revalidateTag(tag,'max')`. `updateTag`는 route handler/비-action에서 throw. `unstable_cache({tags})` 레거시 태그도 `encodeCacheTag` 동일 경로라 함께 purge됨.
 - **페이지별 캐시 계층이 다름**(버튼/무효화 시 반드시 구분): 리스트 `/article`·`/vendor/[vendor]`(`loadArticles`)·`/report`(`listReportsCached`)는 **`unstable_cache` 태그**(`articles`/`reports`) → 태그 purge가 핵심. 홈·`/vendor/report/[kind]`·상세(`/article/[id]`·`/report/[id]`)는 **직접 repo + page ISR**(`export const revalidate`) → 경로 purge가 핵심. `/bookmarks`는 `force-dynamic`(캐시 없음).
 - **수동 revalidate 패턴**: 서버액션 `revalidatePageCache({path,tags})`(`lib/revalidate.action.ts`) + 클라 버튼(`features/common/revalidate-button.tsx`) → 액션 후 **`router.refresh()`**로 RSC 재실행·리스트 재하이드레이션. 리스트는 react-query가 서버액션을 queryFn으로 쓰므로 태그 purge 후 refresh면 신선.
 - **`revalidatePath`는 dynamic 문법(`[param]`) 경로를 type 없이 주면 무효+경고** → 해석된 구체 경로(`/article/123`)를 넘긴다.
@@ -84,7 +85,7 @@
 
 ## 리포트 크론 / 수동 생성 (2026-07-02, 상세 `docs/history/2026-07-02-per-page-revalidate-button.md`)
 
-- **Vercel 크론은 UTC.** `vercel.json`: daily `0 20 * * *`(=KST 05:00), weekly `0 16 * * 0`(=KST 월 01:00), crawl `0 * * * *`(매시). KST로 환산할 땐 +9h. 크론은 워크플로를 **트리거만** 하고, 리포트 행 `created_at`은 생성 완료 시각(언어/벤더 8조합 순차라 몇 분 편차).
+- **Vercel 크론은 UTC.** 지금 `vercel.json` 에는 crawl `0 * * * *`(매시)만 있다. 2026-07-05 에 뺀 리포트 크론은 daily `0 20 * * *`(=KST 05:00), weekly `0 16 * * 0`(=KST 월 01:00) 이었다. KST로 환산할 땐 +9h. 크론은 워크플로를 **트리거만** 하고, 리포트 행 `created_at`은 생성 완료 시각(언어/벤더 8조합 순차라 몇 분 편차).
 - **daily 리포트 = 트리거 시점 직전 24h.** `generateReport(kind, vendor, lang, now=new Date())`: `since=now-24h`, period `[toDate(since), toDate(now)]`(UTC 날짜), title `(toDate(now))`. `new Date().toISOString()`은 머신 tz 무관 UTC라 로컬 실행도 프로덕션과 같은 period 산출.
 - **수동 생성**: 워크플로 런타임 안 띄우고 `generateReport('daily'|'weekly', vendor, lang)`를 8조합(general ko/ja/en + vendor{openai,anthropic,google,naver,kakao} ko) 루프로 직접 호출하면 `reportWorkflow`와 동일. `skipIfExists=true`(기본) + `insertReport`의 **scoped delete-then-insert**(같은 kind/lang/vendor/period만) = 멱등, 승인된 경로(레거시 DB raw DELETE 금지와 무관). codex rate-limit은 `isCodexLimit(error)`(`CODEX_LIMIT` prefix)로 감지해 중단.
 - **⚠️ `getArticlesForPeriod` tz 함정**: 필터가 `gte(articles.fetchedAt, since)` — `fetched_at`은 DB 세션 KST인데 `since`는 UTC 유도 문자열 → **9h 어긋난 윈도우**(프로덕션 워크플로도 동일). 벤더 스킵("no articles") 판정·검증은 반드시 **함수와 같은 `fetched_at(KST) >= since`** 로 확인(UTC 기준 `coalesce(published,fetched-9h)`로 짜면 결과 불일치). (리포트 period tz 정합은 별도 미결 과제.)

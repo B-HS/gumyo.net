@@ -1,7 +1,7 @@
 # 파싱 전략 개요 (provider 추상화 입력)
 
 > 2026-06-23 전 소스 라이브 curl 검증 결과 요약. 소스별 상세는 같은 폴더의 `<소스>.md`.
-> 이 문서는 4단계 provider 추상화(`fetch` 전략 분기)의 설계 입력이다.
+> 이 문서는 4단계 provider 추상화(`fetch` 전략 분기)의 설계 입력이다. 구현된 구조는 [IMPLEMENTATION.md](./IMPLEMENTATION.md) 에 있다.
 
 ## fetch 전략 분류 (검증 후 확정)
 
@@ -9,9 +9,10 @@
 |------|------|------|
 | `feed-full` | 피드에 전문 포함 → 본문 추가 fetch 불필요 | Anthropic(`<description>`), 요즘IT(`content:encoded`), MarkTechPost(`content:encoded`), Simon Willison(`<summary type=html>`), Raschka(`content:encoded`, 유료글 truncate), Naver D2(`<content>`) |
 | `api` | 전용 JSON API | Zenn(`/api/articles/{slug}`→`body_html`), Qiita(`/api/v2/items` `rendered_body`/`body` inline) |
-| `feed+article` | 피드는 목록, 본문은 기사 URL 재fetch + 셀렉터 | ITmedia(`#ArticleText`), Publickey(`div.entrybody`), AITimes(`#article-view-content-div`), OpenAI, HuggingFace(`div.blog-content`), DeepMind(`div.rich-text`), Google Research(`div.rich-text`) |
+| `feed+article` | 피드는 목록, 본문은 기사 URL 재fetch + 셀렉터 | ITmedia(`#ArticleText` 등 후보 중 가장 긴 것), Publickey(`div.entrybody`), AITimes(`#article-view-content-div`), OpenAI, HuggingFace(`div.blog-content`), DeepMind(`div.rich-text`), Google Research(`div.rich-text`) |
 | `feed+article` | hada 상세 페이지 SSR (`#topic_contents`) | GeekNews(`/topic?id={id}`) — `.md` 엔드포인트 410 폐지(2026-09-11) |
-| `feed-only(thin)` | 본문 확보 불가 → 피드 요약만 | KakaoTech(SPA, ~258자) |
+| `feed+article` | 기사 HTML 의 `__NUXT_DATA__` 에서 본문을 꺼내고, 없으면 피드 요약(~258자) | KakaoTech(SPA) |
+| `feed-only(thin)` | 본문 확보 불가 → 피드 요약만 | 지금은 쓰는 소스 없음 |
 | `aggregator` | 외부 임의 도메인 → per-domain + readability fallback, 실패 시 skip | はて브 hotentry |
 
 ## ⚠️ 검증으로 드러난 중요 수정 (표와 다름)
@@ -23,17 +24,19 @@
 5. **Simon Willison 본문은 `<content>` 가 아니라 `<summary type="html">`**.
 6. **Raschka 유료글 truncate** — "Read more" teaser 로 끝남 → flag/skip.
 7. **Naver D2 기사 페이지는 Vue SPA** 지만 Atom `<content>` 에 본문 포함 → 페이지 fetch 불필요. 슬라이드/iframe 전용 글은 본문 얇음.
-8. **KakaoTech 확정** — Nuxt SPA, JSON-LD `articleBody` 부재, 정적 HTML 은 chrome 뿐. 사용 가능 본문 = 피드 `description` ~258자. 전문은 headless 또는 내부 API 필요(추후).
+8. **KakaoTech 확정** — Nuxt SPA, JSON-LD `articleBody` 부재, 정적 HTML 은 chrome 뿐. 사용 가능 본문 = 피드 `description` ~258자. 지금 코드는 `__NUXT_DATA__` 에서 본문을 먼저 찾는다(`entities/source/providers/kakaotech.ts`).
 9. **GeekNews 피드는 Atom**, topic id 는 `<id>`/`<link>`의 `?id=` 에서 추출. `.md` 엔드포인트는 **410 폐지** → 본문은 상세 페이지 `#topic_contents` (UA gate: 브라우저 UA 없으면 403).
 10. **요즘IT 피드에 per-item 날짜/저자 없음** → published_at fallback(ingest time).
 
 ## 인코딩/공통 처리
 
 - 한자/일본어 numeric char ref 디코드(はてブ RDF), double-escaped HTML(요즘IT), cp932(ITmedia legacy).
-- 본문은 sanitize(BBlog 의 rehype-sanitize 계열 활용) 후 저장.
-- User-Agent: `Mozilla/5.0 (Macintosh)` 권장. CF 게이트는 UA 만으로 못 뚫리는 경우 있음(OpenAI).
+- 본문은 그대로 저장하고, 렌더할 때 `rehype-sanitize` 로 거른다(`lib/render/content.ts`).
+- User-Agent: 데스크톱 Chrome UA 를 보낸다(`lib/crawl/fetch.ts`). CF 게이트는 UA 만으로 못 뚫리는 경우 있음(OpenAI).
 
 ## provider 인터페이스 초안 (4단계용)
+
+> 확정된 타입은 `entities/source/provider.type.ts` 에 있다. `feed+md` 는 GeekNews `.md` 폐지(2026-09-11) 뒤 지웠다.
 
 각 소스 = 하나의 provider 객체:
 ```

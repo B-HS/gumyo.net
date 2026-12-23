@@ -2,6 +2,8 @@
 
 ## 명령
 
+`apps/scan-cropper`에서 실행한다.
+
 ```bash
 bun run assets
 bun run build
@@ -31,7 +33,7 @@ bun run build
 
 ## PWA 스크린샷
 
-`public/screenshots/home-wide.png`(1200×630)와 `home-mobile.png`(390×844)는 Playwright E2E에서 실제 화면을 캡처해 커밋한다. UI를 크게 바꾸면 두 파일을 다시 캡처하고 manifest의 `sizes`와 일치하는지 확인한다.
+`public/screenshots/home-wide.png`(1200×630)와 `home-mobile.png`(390×844)는 Playwright E2E에서 실제 화면을 캡처해 커밋한다. UI를 크게 바꾸면 두 파일을 다시 캡처하고 manifest의 `sizes`와 일치하는지 확인한다. 현재 두 파일은 2026-12-23 Sharpening 교체 전 화면이다.
 
 ## 확인
 

@@ -1,5 +1,7 @@
 # Sharpening 재디자인 기반 — 결과와 화면 묶음용 메모 (2026-12-15)
 
+> 2026-12-15 기록이다. AI 패널 기준 폭은 [decisions.md](./decisions.md) D-42, 패키지 이름(`@sharpening/core`)과 코드 위치(`apps/calendar`)는 [PROCESS.md](../../PROCESS.md) 작업 9 · 10 이 지금 기준이다.
+
 기반 단계(layout-spec.md 11-1 의 F-1 ~ F-11) 결과다. 커밋 `0c40353`. 화면 묶음(A · B · C1 · C2 · D · E)은 이 위에서 작업한다. 내용은 기반 담당 에이전트의 보고를 그대로 옮긴 것이다.
 
 ## 바뀐 파일

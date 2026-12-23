@@ -21,7 +21,7 @@
 ### 토큰
 
 - 토큰은 Sharpening(`@sharpening/core/theme`)의 warm 팔레트를 쓴다. `html` 에 `data-palette='warm'`, `data-theme='light'`, `data-radius='micro'` 를 지정한다. 이 앱은 밝은 테마만 쓴다.
-- 강조색은 `signal` 이다. 크롭 라인, 워드마크의 앰퍼샌드, 활성 상태, 확대경 테두리, 슬라이더 thumb 에 쓴다. 캔버스에 그리는 크롭 라인과 확대경은 CSS 변수를 읽지 않아 `corner-editor.tsx` 의 `HANDLE_ACCENT` 에 같은 색을 따로 둔다.
+- 강조색은 `signal` 이다. 크롭 라인, 워드마크의 앰퍼샌드, 활성 상태, 확대경 테두리, 슬라이더 thumb 에 쓴다. 캔버스에 그리는 크롭 라인과 확대경은 CSS 변수를 읽지 않아 `corner-editor.tsx` 의 `HANDLE_ACCENT`(`#e4572e`)에 비슷한 색을 따로 둔다.
 - 버튼, 토스트, 확인 창, 묶음 선택은 `@sharpening/core` 컴포넌트를 쓴다. 컨트롤 모서리는 2px, 구조 모서리는 0px 이다.
 - 그림자는 확인 창처럼 떠 있는 면에만 쓴다.
 - 슬라이더 thumb는 10×14px, 1px radius의 사각형이다.
@@ -37,7 +37,7 @@
 
 ### 타이포그래피와 브랜드
 
-- `Photo Scanner & Cropper`를 10px, 0.16em tracking의 uppercase 워드마크로 표시한다. 앰퍼샌드만 accent 색이다.
+- `Photo Scanner & Cropper`를 11px(`text-2xs`), 0.16em tracking(`--sp-tracking-eyebrow`)의 uppercase 워드마크로 표시한다. 앰퍼샌드만 accent 색이다.
 - 태그라인은 `Scan / Crop`을 사용한다.
 - 히어로 제목은 화면 폭에 따라 2rem부터 3.8rem까지 커지며, CJK orphan을 막기 위해 최대 폭을 20ch로 잡는다.
 - 모노스페이스는 파일명·픽셀·용량 같은 수치에 사용한다.
@@ -65,6 +65,6 @@
 - 히어로의 01/02/03 feature는 섹션 패딩 없이 폭 전체의 상단 1px 선과 세로 구분선으로 나눈다. 각 셀 텍스트는 왼쪽 제목과 같은 24px에 정렬하고 카드 배경/그림자는 쓰지 않는다. 드롭존의 포맷·용량 안내는 CTA 아래에 둔다.
 - 사이트 footer는 제거했다. 로컬 처리 문구는 저장 패널과 SEO 콘텐츠에 남기고, 로케일 대체 링크는 head hreflang과 sitemap이 담당한다.
 - 워드마크는 홈 링크다. 사진이 로드된 상태에서 누르면 Sharpening `AlertDialog` 로 만든 `ConfirmDialog`가 뜬다. 확인 시 진행 중 로드·스캔을 무효화하고 홈으로 돌아간다.
-- 헤더 우측에는 GitHub 저장소 아이콘 링크를 두고 새 탭으로 연다(`target='_blank'`, `rel='noopener noreferrer'`). lucide 1.84에 brand 아이콘이 없어 inline SVG를 쓴다.
-- Advanced settings는 Light/Color/Curves/Mixer/Detail/Effects/Output 7탭으로 나눈다. Light 8개, Color 5개, Detail 2개, Effects 3개 슬라이더와 Curves 채널 에디터, Mixer 8색 범위 × 3슬라이더, Output 컨트롤을 둔다. 각 탭에 Reset tab, 하단에 Reset all을 두고 탭 전환으로 세로 스크롤을 줄인다.
+- 헤더 우측에는 GitHub 저장소 아이콘 링크를 두고 새 탭으로 연다(`target='_blank'`, `rel='noopener noreferrer'`). lucide에 brand 아이콘이 없어(1.95 확인) inline SVG를 쓴다.
+- Advanced settings는 Light/Color/Curves/Mixer/Selective/Detail/Effects/Output 8탭으로 나눈다. Light 8개, Color 5개, Detail 2개, Effects 3개 슬라이더와 Curves 채널 에디터, Mixer 8색 범위 × 3슬라이더, Selective 9범위 × 4슬라이더, Output 컨트롤을 둔다. 각 탭에 Reset tab, 하단에 Reset all을 두고 탭 전환으로 세로 스크롤을 줄인다.
 - 색보정은 스캔 결과를 바꾸지 않고 미리보기·저장 Blob에만 적용한다. 톤은 LUT로 처리하고, Output 탭은 기존 회전·반전·파일명을 모은다.

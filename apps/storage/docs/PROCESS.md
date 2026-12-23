@@ -1,7 +1,29 @@
 # PROCESS — storage (의존성 최신화 · 버그 수정 · 보안 · 컨벤션 리팩토링)
 
-> 베이스 룰: `~/.claude/convention/*`. 합의: [docs/acknowledge/2026-07-10-hub-sync-decisions.md](./acknowledge/2026-07-10-hub-sync-decisions.md)
-> 런타임 bun. 커밋: 영어 명령형 평문(하이픈 불릿 본문), 브랜치 vercel.
+> 규칙: 루트 [AGENTS.md](../../../AGENTS.md). 합의: [docs/acknowledge/2026-07-10-hub-sync-decisions.md](./acknowledge/2026-07-10-hub-sync-decisions.md). 모노레포 전체 인계: [docs/HANDOFF.md](../../../docs/HANDOFF.md)
+> 런타임 bun. 2026-12-23 부터 모노레포 `B-HS/gumyo.net` 의 `apps/storage` 에서 작업한다(작업 7). 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 커밋은 한국어 Conventional Commits 다.
+> 작업 1 ~ 6 의 커밋 해시와 `vercel` 브랜치는 옛 레포 `B-HS/Storage` 의 것이다. 커밋 이력은 옮기지 않았다.
+
+## 작업 7 — 모노레포 이전 (2026-12-23)
+
+> 범위와 결정: 루트 [docs/acknowledge/2026-12-23-monorepo-scope.md](../../../docs/acknowledge/2026-12-23-monorepo-scope.md). 전체 진행 상태: 루트 [docs/PROCESS.md](../../../docs/PROCESS.md)
+
+- [x] a. 옛 레포 `B-HS/Storage` 의 `bb0728f` 를 `apps/storage` 로 옮겼다(커밋 `cc8b366`)
+- [x] b. 의존성: 앱의 `bun.lock` 대신 루트 `bun.lock` 하나를 쓰고, 공통 버전은 루트 `package.json` 의 `workspaces.catalog` 에서 정한다. 앱에만 버전을 적은 것은 `@phosphor-icons/react` · `zustand` · `msw` 다. 설치는 루트에서 `bun install` 한 번으로 한다
+- [x] c. 상대 경로 import 를 alias 로 바꿨다(커밋 `3b6b843`). alias 는 `tsconfig.json` 의 `@/*` · `@app/*` · `@widgets/*` · `@features/*` · `@entities/*` · `@shared/*` 이고, 루트의 `bun run check:imports` 가 검사한다
+- [x] d. 디자인: 옮기기 전부터 Sharpening `0.3.0` 을 쓰고 있어 바꾼 것이 없다
+- [x] e. 검증: `bun run typecheck` 오류 0 · `bun run test` 108 pass · `bun run lint` 통과 · 루트 `bun run check:imports` 통과. 빌드 결과는 루트 `docs/PROCESS.md` 2절에 있다
+- [ ] f. Vercel 프로젝트의 레포와 Root Directory(`apps/storage`) 변경. 바꾸기 전까지 운영은 옛 레포에서 배포된다
+
+실행: 루트에서 `bun run --cwd apps/storage dev`. b-hub 와 함께 띄우는 방법은 루트 [docs/utils/local-hub/README.md](../../../docs/utils/local-hub/README.md) 에 있다.
+
+| 환경변수 | 쓰는 곳 | 없을 때 |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_BASE_URL` | `shared/constant/api.ts`, `proxy.ts` 의 CSP | `http://localhost:9999` |
+| `NEXT_PUBLIC_UPLOAD_SERVER_URL` | `shared/constant/api.ts`, `proxy.ts` 의 CSP | 업로드 주소는 API 주소를 쓴다 |
+| `NEXT_PUBLIC_MAX_UPLOAD_SIZE_BYTES` | `entities/drive/upload.ts` | 100 GiB |
+
+값은 레포에 없다.
 
 ## 작업 6 — Sharpening 을 npm 패키지로 전환 (2026-12-19)
 

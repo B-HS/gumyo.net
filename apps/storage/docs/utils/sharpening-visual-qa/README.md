@@ -2,7 +2,8 @@
 
 Sharpening 재디자인 전후의 storage 화면을 모의 API + Next 개발 서버 + Playwright(헤드리스 Chromium)로 실제로 그려 찍고 재는 도구 모음이다. 구조와 측정 방식은 mail 저장소의 `docs/utils/sharpening-visual-qa` 를 따랐고, 화면 · API 는 storage 코드를 읽고 새로 썼다. 2026-12-15 에 재디자인(5b2a4ff) 뒤 DOM 에 맞춰 선택자 · 화면 목록 · 측정 기대값을 바꿨고, 같은 날 리뷰 수정 36건(묶음 G1 ~ G4, `review/fix-G*.json`) 뒤 한 번 더 바꿨다(아래 "리뷰 수정 뒤 바뀐 기대값").
 
-- 저장소의 `docs/utils/sharpening-visual-qa` 는 작업 폴더에서 옮긴 보관본이다(2026-12-15, 리뷰 수정 뒤 상태). 저장소 안에서 실행하지 않고 저장소 밖 폴더로 복사해 쓴다. `mock-api.ts` 는 저장소 `tsconfig.json` 이 `**/*.ts` 를 타입체크 대상으로 잡아 `.txt` 를 붙여 보관했다(복사한 뒤 `mv mock-api.ts.txt mock-api.ts`). 결과 파일 · 캡처 · `node_modules` · pid · 로그 · `review/` · `verify/` 의 결과 폴더는 보관하지 않았다(`verify/probe-a.mjs` · `probe-b.mjs` 만 보관). 아래에서 말하는 결과 경로는 작업 폴더 기준이다.
+- 2026-12-23 에 앱을 모노레포 `gumyo.net` 의 `apps/storage` 로 옮겼다. 이 문서의 "저장소"는 이 앱 폴더를 뜻한다. 옮긴 뒤에 이 도구를 다시 돌린 기록은 없다.
+- 저장소의 `docs/utils/sharpening-visual-qa` 는 작업 폴더에서 옮긴 보관본이다(2026-12-15, 리뷰 수정 뒤 상태). 저장소 안에서 실행하지 않고 모노레포 밖 폴더로 복사해 쓴다. `mock-api.ts` 는 저장소 `tsconfig.json` 이 `**/*.ts` 를 타입체크 대상으로 잡아 `.txt` 를 붙여 보관했다(복사한 뒤 `mv mock-api.ts.txt mock-api.ts`). 결과 파일 · 캡처 · `node_modules` · pid · 로그 · `review/` · `verify/` 의 결과 폴더는 보관하지 않았다(`verify/probe-a.mjs` · `probe-b.mjs` 만 보관). 아래에서 말하는 결과 경로는 작업 폴더 기준이다.
 - 이 폴더는 저장소 밖 작업 폴더다. storage 저장소 안에는 아무것도 쓰지 않는다. `next dev` 가 스스로 만드는 `.next/` · `next-env.d.ts` · `AGENTS.md` 는 예외로 그대로 둔다(커밋 대상 아님).
 - 재디자인 전 기준선: `shots-before/`(81장), `before.json` · `before-lines.txt` · `before-summary.txt`, 굵은 포인터 `shots-before-coarse/`(41장) · `before-coarse*`. 옛 선택자로 찍었으므로 지금 `screens.mjs` 로는 다시 만들 수 없다.
 - 재디자인 뒤(리뷰 전) 결과: `shots-after/` · `after*`, `shots-after-coarse/` · `after-coarse*`, `shots-after-wide/` · `after-wide*`, 픽셀 겹선 `after-linescan.json` · `after-linescan-coarse-wide.json`, 기능 점검 `checks-features.json` · `checks-features-lines.txt`. 도구를 만들며 찍은 시험 결과는 `trial/` · `shots-smoke*/` 에 있다(기준선 아님).
@@ -20,14 +21,17 @@ Sharpening 재디자인 전후의 storage 화면을 모의 API + Next 개발 서
 ## 준비 · 서버
 
 ```bash
-cd /private/tmp/claude-501/s/729188394347/scratchpad/storage-qa
+cp -R <gumyo.net>/apps/storage/docs/utils/sharpening-visual-qa <작업 폴더>/storage-qa
+cd <작업 폴더>/storage-qa
+mv mock-api.ts.txt mock-api.ts
+export STORAGE_REPO=<gumyo.net>/apps/storage
 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bun install   # Chromium 이 캐시에 없으면 변수 없이 설치
 sh start-servers.sh      # 모의 API + 개발 서버. 이미 떠 있으면 건너뛴다. mock.pid / dev.pid, mock.log / dev.log
 sh restart-mock.sh       # 모의 API 만 다시 띄운다(메모리 상태 초기화)
 sh stop-servers.sh       # 두 pid 와 그 자손만 끝낸다. 인자 mock | dev 로 하나만
 ```
 
-- 실제 실행 명령(시작 스크립트 안): 모의 API `MOCK_PORT=3978 nohup bun mock-api.ts`, 개발 서버 `cd <STORAGE_REPO> && NEXT_PUBLIC_API_BASE_URL=http://localhost:3978 NEXT_PUBLIC_UPLOAD_SERVER_URL=http://localhost:3978 NEXT_TELEMETRY_DISABLED=1 nohup node_modules/.bin/next dev --turbopack -p 3977 -H localhost`. 저장소 위치는 `STORAGE_REPO`(기본 `/Users/hyunseokbyun/development/Storage`).
+- 실제 실행 명령(시작 스크립트 안): 모의 API `MOCK_PORT=3978 nohup bun mock-api.ts`, 개발 서버 `cd <STORAGE_REPO> && NEXT_PUBLIC_API_BASE_URL=http://localhost:3978 NEXT_PUBLIC_UPLOAD_SERVER_URL=http://localhost:3978 NEXT_TELEMETRY_DISABLED=1 nohup node_modules/.bin/next dev --turbopack -p 3977 -H localhost`. `STORAGE_REPO` 에는 앱 폴더의 절대 경로를 준다. 스크립트의 기본값은 옛 레포의 경로라서, 주지 않으면 개발 서버가 뜨지 않는다. 모노레포 루트에서 `bun install` 을 먼저 한다.
 - `next dev` 와 `next build` 를 같은 저장소에서 동시에 돌리지 않는다(`.next` 를 같이 쓴다).
 - 준비 확인: `curl -s http://localhost:3978/__mock/health`, `grep 'Ready in' dev.log`, `curl -s -o /dev/null -w '%{http_code}\n' -H 'Cookie: mock_session=user' http://localhost:3977/storage` → `200`. 포트 점유: `lsof -iTCP:3977 -iTCP:3978 -sTCP:LISTEN -P -n`.
 - 쿠키 없이 `/storage` 도 HTTP 는 `200` 이다(`redirect('/login')` 이 Suspense 안에서 일어남). 화면 `storage-anon` 이 최종 경로를 단언한다.

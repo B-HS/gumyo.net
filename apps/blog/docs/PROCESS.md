@@ -1,7 +1,8 @@
 # PROCESS — bblog (b-hub 연동 업데이트 · 보안 · admin 제거 · 리팩토링)
 
-> 베이스 룰: `~/.claude/convention/*`. 합의: [docs/acknowledge/2026-07-10-hub-sync-decisions.md](./acknowledge/2026-07-10-hub-sync-decisions.md)
-> 패키지매니저: **bun** (2026-09-06 pnpm 에서 전환 — [docs/acknowledge/2026-09-06-bun-migration.md](./acknowledge/2026-09-06-bun-migration.md)). 커밋: 영어 명령형 평문, 브랜치 vercel.
+> 규칙: 루트 [AGENTS.md](../../../AGENTS.md). 합의: [docs/acknowledge/2026-07-10-hub-sync-decisions.md](./acknowledge/2026-07-10-hub-sync-decisions.md). 모노레포 전체 인계: [docs/HANDOFF.md](../../../docs/HANDOFF.md)
+> 패키지매니저: **bun** (2026-09-06 pnpm 에서 전환 — [docs/acknowledge/2026-09-06-bun-migration.md](./acknowledge/2026-09-06-bun-migration.md)). 2026-12-23 부터 모노레포 `B-HS/gumyo.net` 의 `apps/blog` 에서 작업한다(작업 12). 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 커밋은 한국어 Conventional Commits 다.
+> 작업 1 ~ 11 의 커밋 해시 · PR · `vercel` 브랜치는 옛 레포 `B-HS/BBlog` 의 것이다. 커밋 이력은 옮기지 않았다. 그 기록에서 '루트 앱' 은 지금의 `apps/blog` 다.
 
 ## 작업 1 — 의존성 최신화 · 기준선 검증 (Phase 1)
 
@@ -104,9 +105,9 @@
 - [x] i-1. b-hub 운영 반영(사용자 승인, dev `f819f50`): 배포 전후 공개 글 23편의 순서와 기존 값 동일, 백필 대상 0
 - [x] i-2. bblog 운영 반영(사용자 지시, 2026-12-17): 이전 버전을 `vercel-v1`(`f1bb162`)로 보존하고 `vercel` 에 병합(`537bf3f`), 배포 성공, 백필 대상 0. blog.gumyo.net 에서 글 23편의 페이지 · OG · `.md` 69개 200, 비공개 경로 404, 화면 5곳 콘솔 오류 0
 - [ ] i-3. 운영에서 사용자 확인: GitHub 로그인, 글쓰기 · 임시저장 · 예약, 공유 카드
-- [ ] j. `mockup/` 제거(계획 6.7)
+- [x] j. `mockup/` 제거(계획 6.7): 모노레포로 옮길 때 뺐다(작업 12). 옛 레포에는 남아 있다
 
-이어 갈 때 로컬 서버: 목 API `cd mockup && bun run mock-api`(4100), 루트 앱 `NEXT_PUBLIC_API_URL=http://localhost:4100 SITE_URL=http://localhost:3000 IMAGE_DEV_ORIGIN=http://localhost:4100 node_modules/.bin/next dev -p 3000`. admin 으로 보기는 http://localhost:4100/__mock/viewer?as=admin 을 먼저 연다.
+이어 갈 때 로컬 서버: 이때 쓴 목 API 는 `mockup/` 에 있어 이 레포에서는 쓸 수 없다. 지금은 루트 [docs/utils/local-hub/README.md](../../../docs/utils/local-hub/README.md) 의 방법으로 b-hub 와 함께 띄우고, 로그인 화면에서 관리자를 고른다.
 
 ## 작업 8 — 코드 블록 가상 스크롤 · 소개와 TOOLS 설정 화면 (2026-12-17)
 
@@ -137,7 +138,7 @@
 
 - [x] a. `bun.lock` 의 `mdast-util-to-hast` 항목(버전 · integrity)과 `remark-rehype` 의 의존 표기만 13.2.2 로 변경. `bun install` 로 다시 풀면 락파일이 v2 로 바뀌므로 항목만 고쳤다. lockfileVersion 1 유지
 - [x] b. 검증(Bun 1.3.14, Vercel 과 같은 버전): `bun install --frozen-lockfile` 통과, `bun audit` 0건(323 패키지), `next build` 컴파일 · TypeScript 통과, 이후 `bunx tsc --noEmit` 0. 정적 페이지 생성은 이 환경에서 `api.gumyo.net` 에 닿지 못해 멈췄다(의존성과 무관). remark-parse → remark-gfm → remark-rehype 로 코드 블록 · 각주 변환 확인
-- [ ] c. 운영 반영(사용자 병합 뒤 Vercel 배포)
+- [x] c. 운영 반영: PR #3 병합(2026-12-18). 2026-12-19 운영 배포 `54fd275` 에 들어 있다
 
 ## 작업 10 — ClaudeBot 크롤링 양 줄이기 (2026-12-18)
 
@@ -146,7 +147,7 @@
 - [x] a. 끝없이 늘어나는 주소 확인 — 글 목록 태그 필터가 선택한 태그에 하나씩 덧붙인 링크를 만들어(최대 10개, 순서 포함) 카테고리 · 페이지와 곱해진다. 모든 페이지의 로그인 링크가 `?next=` 로 주소마다 다르다. `/_next/image` 는 이미지마다 폭 · 품질 조합이 생긴다
 - [x] b. `app/robots.ts` 에 ClaudeBot 그룹 추가 — `Crawl-delay: 10`, 기본 그룹의 `/api/` 반복, 이미지 최적화 · OG · `/md/` 내부 경로 · 로그인 · 에디터 경로, 글 목록의 `tagIds` · `tagId` · `keyword` · `notice` · `status` 조합 차단. 글 본문, `categoryId` · `page` 목록, `.md` 원문, sitemap · feed · llms.txt 는 그대로 허용. 다른 봇 규칙은 그대로
 - [x] c. 검증 — Next 의 `resolveRobots` 로 실제 출력 확인, `next typegen` 뒤 `tsc --noEmit` 0, prettier 통과
-- [ ] d. 운영 반영(사용자 병합 뒤 Vercel 배포). robots.txt 는 크롤러가 다시 받아 갈 때부터 적용된다
+- [x] d. 운영 반영: PR #4 병합(2026-12-18). 2026-12-19 운영 배포 `54fd275` 에 들어 있다. robots.txt 는 크롤러가 다시 받아 갈 때부터 적용된다
 
 ## 작업 11 — 반복 요청에 약한 곳 줄이기 (2026-12-18)
 
@@ -157,7 +158,7 @@
 - [x] c. 목록 `page` 상한 1000(`ARTICLE_LIST_PAGE_MAX`) — 큰 페이지 번호마다 캐시 키가 새로 생기는 것을 막음
 - [x] d. `getServerSession` 은 better-auth 세션 쿠키가 있을 때만 b-hub 세션 조회(분석 쿠키만 있는 방문마다 캐시 없는 조회가 나가던 것)
 - [x] e. 검증 — `next typegen` 뒤 `tsc --noEmit` 0, 바꾼 파일 prettier 통과, Next 의 `resolveRobots` 로 robots.txt 출력 확인. `next build` 는 컴파일 · 타입 검사까지 통과하고 정적 생성에서 이 환경이 `api.gumyo.net` 에 닿지 못해 멈춤(코드 문제 아님, Vercel 미리 보기 빌드로 확인)
-- [ ] f. 운영 반영(사용자 병합 뒤 Vercel 배포)
+- [x] f. 운영 반영: PR #5 병합(2026-12-18). 2026-12-19 운영 배포 `54fd275` 에 들어 있다
 
 ## 작업 10 — Sharpening 을 npm 패키지로 전환 (2026-12-19)
 
@@ -167,8 +168,24 @@
 - [x] b. 의존성: 루트 앱과 `mockup/` 의 tarball 3개(`vendor/sharpening/`) 의존을 지우고 `@sharpening/core` · `@sharpening/css` · `@sharpening/scrollbar-toc` `0.3.0` 을 npm 에서 설치. 루트 `bun.lock` 은 `lockfileVersion` 1 그대로(`mockup/bun.lock` 은 2 그대로). tarball 파일 삭제
 - [x] c. import 경로 `@sharpening/shadcn/*` → `@sharpening/core/*`(코드 258개 파일, 두 `globals.css` 의 테마 import 포함). 쓰던 tarball 과 `0.3.0` 의 패키지 소스는 같다
 - [x] d. 검증: 루트 `bunx tsc --noEmit` 오류 0 · `bun run build` 통과, `mockup` `bun run typecheck` 오류 0 · `bun run build` 통과
-- `docs/memory/redesign-v2/03-sharpening-brief.md` 6절의 tarball 설치 절차는 그때의 기록으로 남긴다. 지금 설치는 `bun add @sharpening/core @sharpening/css @sharpening/scrollbar-toc` 이다
+- `docs/memory/redesign-v2/03-sharpening-brief.md` 6절의 tarball 설치 절차는 그때의 기록으로 남긴다. 지금 버전은 루트 `package.json` 의 `workspaces.catalog` 에서 정한다(작업 12)
 - [x] e. 운영 반영: `vercel` 을 `54fd275` 로 fast-forward push, Vercel 운영 배포 success(2026-12-19)
+
+## 작업 12 — 모노레포 이전 (2026-12-23)
+
+> 범위와 결정: 루트 [docs/acknowledge/2026-12-23-monorepo-scope.md](../../../docs/acknowledge/2026-12-23-monorepo-scope.md). 전체 진행 상태: 루트 [docs/PROCESS.md](../../../docs/PROCESS.md)
+
+- [x] a. 옛 레포 `B-HS/BBlog` 의 `7322291` 을 `apps/blog` 로 옮겼다(커밋 `9bdf218`). `package.json` 말고는 바뀐 파일이 없다. `mockup/` 과 앱의 `bun.lock` 은 옮기지 않았다
+- [x] b. 의존성: 패키지 이름을 `bblog-nextjs16` 에서 `blog` 로 바꿨고, 공통 버전은 루트 `package.json` 의 `workspaces.catalog` 에서 정한다. 설치는 루트에서 `bun install` 한 번으로 한다. `docs/utils/crop-log-banner.ts` 가 선언 없이 쓰던 `sharp` 를 devDependencies 에 추가했다
+- [x] c. 디자인: 옮기기 전부터 Sharpening `0.3.0` 을 쓰고 있어 바꾼 것이 없다
+- [x] d. 검증: `tsc --noEmit` 오류 0 · 루트 `bun run check:imports` 통과. 빌드 결과는 루트 `docs/PROCESS.md` 2절에 있다
+- [ ] e. Vercel 프로젝트의 레포와 Root Directory(`apps/blog`) 변경. 바꾸기 전까지 운영은 옛 레포의 `vercel` 브랜치에서 배포된다
+- [ ] f. 바꾼 뒤 첫 미리 보기 배포에서 설치 로그 확인. 루트 `bun.lock` 은 `lockfileVersion: 2` 이고, 작업 6 에서는 Vercel 의 Bun 1.3.14 가 v2 를 읽지 못해 배포가 실패했다. 지금 Vercel 이 v2 를 읽는지는 이 앱으로 확인하지 않았다. 옛 `iidx-rank` 레포는 v2 락파일로 2026-12-22 운영 배포에 성공했다
+- [ ] g. 같은 배포에서 OG 이미지 확인. 예비 글꼴을 `node_modules/pretendard` 에서 읽는데 격리 설치에서는 이 폴더가 심볼릭 링크다. 로컬 빌드의 추적 목록에는 링크와 실제 파일이 모두 들어 있다
+
+실행 방법과 환경변수는 [README.md](../README.md) 에 있다.
+
+`docs/memory/redesign-v2/` 는 2026-12-15 ~ 17 의 조사 · 계획 · 보고 기록이다. 그 안의 `BB` 와 '루트' 는 지금의 `apps/blog` 이고, `mockup/` 과 `vendor/sharpening/` 은 이 레포에 없다.
 
 ## 진행 로그
 
@@ -194,6 +211,7 @@
 - 2026-12-17: 작업 9 a · b 완료. `mdast-util-to-hast` 13.2.2, `bun audit` 0건. PR 로 올림.
 - 2026-12-18: 작업 10 a ~ c 완료. ClaudeBot 전용 robots 그룹(Crawl-delay 10, 무한 조합 경로 차단). PR 로 올림.
 - 2026-12-18: 작업 11 a ~ e 완료. 모든 크롤러 대상 robots 조합 차단 · 필터 링크 nofollow · 페이지 상한 · 세션 쿠키 없으면 세션 조회 생략. PR 로 올림.
+- 2026-12-23: 작업 12 a ~ d 완료. 모노레포 `apps/blog` 로 이전. 운영은 아직 옛 레포에서 배포된다.
 
 ## 미결·후속 (이번 범위 밖, 선택)
 
@@ -201,5 +219,5 @@
 
 - [ ] BBLOG-3 [low] 보안 헤더/CSP 부재 (next.config.ts headers() 없음, 현재도 미적용) — 하드닝.
 - [x] BBLOG-4 [low] 전이 의존성 취약점 3건(defu·mdast-util-to-hast·postcss) — defu 6.1.5 · postcss 8.5.33 은 이전 갱신으로 해소, mdast-util-to-hast 는 작업 9 에서 13.2.2 로 갱신.
-- [ ] BBLOG-6 [info] user-card 외부 링크 rel='noopener' 누락(현재도 target='_blank'만) — 신뢰 정적 URL이라 실위험 없음.
-- [ ] revalidate 인가를 admin/author role 로 좁히는 강화(현재 로그인 사용자 전원 허용) — 흐름 변경이라 별도 단계.
+- [x] BBLOG-6 [info] user-card 외부 링크 rel='noopener' 누락 — 재디자인(작업 7)에서 user-card 가 없어졌고, 지금 `target='_blank'` 링크에는 모두 `noopener` 또는 `noreferrer` 가 있다.
+- [x] revalidate 인가를 admin/author role 로 좁히는 강화 — 재디자인(작업 7)에서 `/api/revalidate` 라우트를 없앴다. 지금은 b-hub 요청이 성공한 Server Action 만 태그를 무효화한다(`lib/api/run-viewer-action.ts`).

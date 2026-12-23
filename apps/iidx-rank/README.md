@@ -40,8 +40,11 @@ Without the extension, open **Profile settings** and upload a `rank-import` v2 J
 
 ## Development
 
+The app lives in `apps/iidx-rank` of the [gumyo.net](https://github.com/B-HS/gumyo.net) Bun workspace. Install once at the repository root, then run the scripts from the app folder.
+
 ```sh
-bun install --frozen-lockfile
+bun install --frozen-lockfile   # at the repository root
+cd apps/iidx-rank
 bun run db:migrate    # apply Drizzle migrations to the local SQLite file
 bun run source:sync   # fetch the published difficulty table into the database
 bun run dev
@@ -54,7 +57,7 @@ bun test
 bun run build && bun run start
 ```
 
-The public table works without any configuration. Accounts and personal records need `BETTER_AUTH_SECRET`. Set variables in `.env.local` for Next.js; the Bun scripts read the same variables from their environment.
+The public table works without any configuration. Accounts and personal records need `BETTER_AUTH_SECRET`. Set variables in `apps/iidx-rank/.env.local` for Next.js; the Bun scripts read the same variables from their environment.
 
 | Variable                                     | Purpose                                                                                  |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -69,6 +72,6 @@ The public table works without any configuration. Accounts and personal records 
 | `NAVER_CLIENT_ID` · `NAVER_SECRET_KEY`       | Naver sign-in. The button appears only when both are set                                 |
 | `EXTENSION_ORIGINS`                          | Optional comma-separated `chrome-extension://` origins allowed to post imports directly  |
 
-Next.js 16 App Router with Cache Components (`use cache`, partial prerendering), React 19 with React Compiler, Tailwind CSS 4, Sharpening, TanStack Query, next-intl and better-auth, with Bun as the package manager, script runner and test runner. Data goes through Drizzle ORM to SQLite locally and Turso in production. The source table is collected once a day by a Vercel Cron job or by an admin from the table sidebar, never during a build or a page request; a failed fetch or parse keeps the last good snapshot. The code follows a Feature-Sliced layout under `src/` (`app`, `widgets`, `features`, `entities`, `shared`).
+Next.js 16 App Router with Cache Components (`use cache`, partial prerendering), React 19 with React Compiler, Tailwind CSS 4, Sharpening, TanStack Query, next-intl and better-auth, with Bun as the package manager, script runner and test runner. Shared dependency versions come from the catalog in the root `package.json`. Data goes through Drizzle ORM to SQLite locally and Turso in production. The source table is collected once a day by a Vercel Cron job or by an admin from the table sidebar, never during a build or a page request; a failed fetch or parse keeps the last good snapshot. The code follows a Feature-Sliced layout under `src/` (`app`, `widgets`, `features`, `entities`, `shared`).
 
 Contracts and decision records live in [docs/](docs) (Korean): [data and API](docs/ARCHITECTURE.md), [caching](docs/CACHE.md), [e-amusement import](docs/E-AMUSEMENT.md), [community features](docs/COMMUNITY.md) and [deployment](docs/DEPLOYMENT.md).

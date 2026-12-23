@@ -1,5 +1,7 @@
 # 합의 — Sharpening 재디자인 (2026-12-14)
 
+> 설치 방식(A-3)은 [PROCESS.md](../PROCESS.md) 작업 9 로, 브랜치와 병합 방식(A-8)은 [모노레포 통합 범위](../../../../docs/acknowledge/2026-12-23-monorepo-scope.md)로 바뀌었다.
+
 브랜치: `feat/sharpening-redesign`(`vercel` 의 `bcb792d` 에서 분기). 전부 끝나면 운영 브랜치 `vercel` 로 병합한다(사용자 지시 4번).
 
 ## 사용자 지시

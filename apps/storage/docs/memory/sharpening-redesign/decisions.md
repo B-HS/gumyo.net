@@ -1,5 +1,7 @@
 # Sharpening 재디자인 — 세부 결정 (2026-12-15)
 
+> 2026-12-15 기록이다. 그 뒤 패키지 이름이 `@sharpening/shadcn` 에서 `@sharpening/core` 로, 코드 위치가 `apps/storage` 로 바뀌었다. 지금 상태는 [PROCESS.md](../../PROCESS.md) 작업 6 · 7 에 있다.
+
 이 폴더의 조사 문서 4개(`layout-spec.md` 배치안, `component-mapping.md` 컴포넌트 대응, `setup-plan.md` 설치 절차, `feature-inventory.md` 기능 목록) 위에 메인 세션이 내린 결정이다. 문서끼리 다르면 **이 문서 → `layout-spec.md` → `component-mapping.md` → `setup-plan.md`** 순서로 따른다. 사용자 지시와 큰 결정(D-1 ~ D-10)의 정본은 [../../acknowledge/2026-12-14-sharpening-redesign.md](../../acknowledge/2026-12-14-sharpening-redesign.md) 이다.
 
 ## 원칙

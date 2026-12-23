@@ -1,5 +1,7 @@
 # 보안 감사·수정 리포트 — storage (2026-07-10)
 
+> STORAGE-004 의 `shadcn` 의존성은 2026-12-15 재디자인에서 제거했다. 근거: [history/2026-12-15-sharpening-redesign.md](./history/2026-12-15-sharpening-redesign.md)
+
 > Workflow(opus·xhigh) 심층 감사 + medium 이상 적대적 검증 + 근본 수정.
 
 ## 감사 발견

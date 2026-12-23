@@ -47,7 +47,7 @@ curl -X POST https://trip.gumyo.net/api/v1/trips \
 
 성공은 `{ "success": true, "data": ... }`, 오류는 `{ "success": false, "error": { "code", "message" } }`다. 주요 코드: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `PRECONDITION_REQUIRED`(428), `PRECONDITION_FAILED`(412), `PAYLOAD_TOO_LARGE`(413), `RATE_LIMITED`(429), `INTERNAL_ERROR`(500).
 
-목록 응답은 `items`, `page`, `pageSize`, `total`, `pageCount`를 항상 포함한다. `page`는 1~~1,000,000, `page_size`는 1~~100의 십진 양의 정수만 허용한다. JSON 본문은 UTF-8 기준 1 MiB 이하이며, 템플릿의 목적지 20개·일정 100일·일정 항목 200개 같은 중첩 상한은 OpenAPI에 표시한다. 429 응답에는 `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, 필요 시 `Retry-After` 헤더가 있다. 한도 카운터는 DB의 토큰별 읽기·쓰기 윈도에 원자적으로 기록되며 기본 한도는 읽기 60회/분, 쓰기 20회/분이다.
+목록 응답은 `items`, `page`, `pageSize`, `total`, `pageCount`를 항상 포함한다. `page`는 1~~1,000,000, `page_size`는 1~~100의 십진 양의 정수만 허용한다. JSON 본문은 UTF-8 기준 1,000,000바이트 이하이며, 템플릿의 목적지 20개·일정 100일·일정 항목 200개 같은 중첩 상한은 OpenAPI에 표시한다. 429 응답에는 `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, 필요 시 `Retry-After` 헤더가 있다. 한도 카운터는 DB의 토큰별 읽기·쓰기 윈도에 원자적으로 기록되며 기본 한도는 읽기 60회/분, 쓰기 20회/분이다.
 
 전체 교체와 삭제는 파괴적이므로 현재 리소스를 먼저 `GET`해 받은 ETag를 `If-Match`로 보내고, `X-Trip-Confirm: replace` 또는 `X-Trip-Confirm: delete`를 함께 보내야 한다. 오래된 ETag는 거부된다. 같은 Idempotency-Key의 성공 응답은 확인 헤더나 리소스 존재 여부를 다시 검사하지 않고 안전하게 재생된다.
 

@@ -81,9 +81,9 @@
 - `src/app/[locale]/layout.tsx`는 `process.env.VERCEL === '1'`일 때 `<Analytics />`와 `<SpeedInsights />`를 렌더링한다.
 - `src/instrumentation.ts`는 Vercel에서만 `registerOTel({ serviceName: 'photo-scanner' })`를 실행한다.
 - 로컬 프로덕션 E2E에서는 Vercel 스크립트가 없어 `/_vercel/...` 404와 불필요한 콘솔 오류가 생기지 않는다.
-- `vercel.json`은 `framework: nextjs`, `installCommand: bun install`, `buildCommand: bun run build`를 지정한다.
+- `vercel.json`은 `framework: nextjs`, `installCommand: bun install`, `buildCommand: bun run build`를 지정한다. 모노레포에서는 Vercel 프로젝트의 Root Directory가 `apps/scan-cropper`여야 이 파일을 읽는다. 2026-12-23 기준 프로젝트는 아직 이전 저장소에 연결돼 있다.
 
-## 배포 확인
+## 배포 확인 (2026-12-01, 이전 저장소)
 
 - Vercel 프로덕션 URL은 `https://photo.hyns.dev`다. 커스텀 도메인이 연결되어 있고, preview alias `scan-cropper-zeta.vercel.app`는 SSO protection으로 보호된다.
 - `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa`, `/sw.js`, `/manifest.webmanifest`, `/sitemap.xml`, `/robots.txt`, OG, 아이콘, 스크린샷이 200이다.

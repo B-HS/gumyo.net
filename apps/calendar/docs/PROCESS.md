@@ -1,7 +1,8 @@
 # PROCESS — bcalendar (b-hub 연동 업데이트 · 버그 수정 · AI · 버그 헌팅)
 
-> 베이스 룰: `~/.claude/convention/*`. 합의: [docs/acknowledge/2026-07-10-hub-sync-decisions.md](./acknowledge/2026-07-10-hub-sync-decisions.md)
-> 런타임 bun. 커밋: 영어 명령형 평문, 브랜치 vercel.
+> 규칙: 루트 [AGENTS.md](../../../AGENTS.md). 합의: [docs/acknowledge/2026-07-10-hub-sync-decisions.md](./acknowledge/2026-07-10-hub-sync-decisions.md). 모노레포 전체 인계: [docs/HANDOFF.md](../../../docs/HANDOFF.md)
+> 런타임 bun. 2026-12-23 부터 모노레포 `B-HS/gumyo.net` 의 `apps/calendar` 에서 작업한다(작업 10). 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 커밋은 한국어 Conventional Commits 다.
+> 작업 1 ~ 9 의 커밋 해시와 `vercel` 브랜치는 옛 레포 `B-HS/Calendar` 의 것이다. 커밋 이력은 옮기지 않았다.
 
 ## 작업 1 — 의존성 최신화 · 기준선 검증 (Phase 1)
 
@@ -99,3 +100,23 @@
 - [x] c. `0.3.0` 의 `Table` · `CodeBlock` 은 가로 스크롤을 안쪽 `VirtualScroll` 뷰포트가 맡는다(쓰던 tarball 과 다른 파일은 `table.tsx` · `code-block.tsx` · `virtual-scroll.tsx` 3개). 말풍선의 표 · 코드 블록 가로 스크롤 테스트를 새 구조(`[data-slot="virtual-scroll-viewport"]`)에 맞춤
 - [x] d. 검증: `bunx tsc --noEmit` 오류 0 · `bun test` 131 pass · eslint 경고 3건(기존) · `bun run build` 통과
 - 확인하지 못한 것: AI 답변의 표 · 코드 블록 가로 스크롤 막대가 바뀐 모습을 브라우저에서 보지 않았다
+
+## 작업 10 — 모노레포 이전 (2026-12-23)
+
+> 범위와 결정: 루트 [docs/acknowledge/2026-12-23-monorepo-scope.md](../../../docs/acknowledge/2026-12-23-monorepo-scope.md). 전체 진행 상태: 루트 [docs/PROCESS.md](../../../docs/PROCESS.md)
+
+- [x] a. 옛 레포 `B-HS/Calendar` 의 `5549ef5` 를 `apps/calendar` 로 옮겼다(커밋 `3d5068c`)
+- [x] b. 의존성: 앱의 `bun.lock` 대신 루트 `bun.lock` 하나를 쓰고, 공통 버전은 루트 `package.json` 의 `workspaces.catalog` 에서 정한다. 앱에만 버전을 적은 것은 `@hugeicons/core-free-icons` · `@hugeicons/react` 다. 설치는 루트에서 `bun install` 한 번으로 한다
+- [x] c. 상대 경로 import 를 alias 로 바꿨다(커밋 `3b6b843`). alias 는 `tsconfig.json` 의 `@/*` · `@widgets/*` · `@features/*` · `@entities/*` · `@shared/*` 이고, 루트의 `bun run check:imports` 가 검사한다
+- [x] d. 디자인: 옮기기 전부터 Sharpening `0.3.0` 을 쓰고 있어 바꾼 것이 없다
+- [x] e. 검증: `bun run typecheck` 오류 0 · `bun run test` 131 pass · `bun run lint` 경고 3건(기존) · 루트 `bun run check:imports` 통과. 빌드 결과는 루트 `docs/PROCESS.md` 2절에 있다
+- [ ] f. Vercel 프로젝트의 레포와 Root Directory(`apps/calendar`) 변경. 바꾸기 전까지 운영은 옛 레포에서 배포된다
+
+실행: 루트에서 `bun run --cwd apps/calendar dev`. b-hub 와 함께 띄우는 방법은 루트 [docs/utils/local-hub/README.md](../../../docs/utils/local-hub/README.md) 에 있다.
+
+| 환경변수 | 쓰는 곳 | 없을 때 |
+| --- | --- | --- |
+| `API_URL` | `proxy.ts`, `entities/calendar/api.ts`(서버) | `http://localhost:9999` |
+| `NEXT_PUBLIC_API_URL` | `shared/constant/ai.ts`, `shared/lib/auth-client.ts`(브라우저) | `http://localhost:9999` |
+
+값은 레포에 없다.

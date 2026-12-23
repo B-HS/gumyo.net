@@ -6,7 +6,7 @@
 
 **A four-point document scanner that turns a tilted photo into a flat scan — entirely in your browser.**
 
-[Open the app](https://photo.hyns.dev) · [Install guide](https://photo.hyns.dev/pwa) · [Source](https://github.com/B-HS/scan-cropper) · [Features](#features) · [Formats](#formats) · [Development](#development)
+[Open the app](https://photo.hyns.dev) · [Install guide](https://photo.hyns.dev/pwa) · [Source](https://github.com/B-HS/gumyo.net/tree/dev/apps/scan-cropper) · [Features](#features) · [Formats](#formats) · [Development](#development)
 
 </div>
 
@@ -46,8 +46,11 @@ Files are limited to 40 MB, a 3000 px long edge and a 12 MP scan output. HEIC, T
 
 ## Development
 
+The app lives in `apps/scan-cropper` of the [gumyo.net](https://github.com/B-HS/gumyo.net) Bun workspace. Install once at the repository root, then run the scripts from the app folder.
+
 ```sh
-bun install
+bun install             # at the repository root
+cd apps/scan-cropper
 bun run dev
 bun run build
 bun test
@@ -57,4 +60,4 @@ bun run lint
 
 `bun run build` creates the production build and the PWA service-worker asset list. `bun run assets` regenerates the app icons and the 1200×630 Open Graph image.
 
-The project is a Bun + Next.js App Router app with React 19 and Tailwind CSS 4. The scanner is plain TypeScript: corner ordering, a homography solve, inverse resampling with bilinear interpolation, and an adaptive-threshold black-and-white mode.
+The project is a Bun + Next.js App Router app with React 19, Tailwind CSS 4 and the Sharpening design system (`@sharpening/core`, `@sharpening/css`). The scanner is plain TypeScript: corner ordering, a homography solve, inverse resampling with bilinear interpolation, and an adaptive-threshold black-and-white mode.

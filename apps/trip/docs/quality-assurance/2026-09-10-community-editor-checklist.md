@@ -1,5 +1,7 @@
 # QA 체크리스트 — 커뮤니티·프로필·에디터 (2026-09-10, 세션 3 4단계 → 세션 4 마무리)
 
+> 화면 모양 항목은 Sharpening 전환(ADR-0042) 이전 기준이다.
+
 > 개발 서버 `:3000`(세션 3) → **`:7777`(세션 4부터, PROCESS 진행 메모)**, Claude in Chrome(localhost 탭 줌 54%, 확대 캡처로 확인), 로그인 계정 tester. 입력은 페이지 내 스크립트(native setter + input 이벤트, ProseMirror 는 `execCommand('insertText')`, `.click()`)로 넣었다 — 브라우저 자동화의 `type`·`Return` 은 선택 탭·툴바 버튼으로 새어 신뢰할 수 없었다(ADR-0027 실측 메모).
 > 세션 3 의 비로그인 표면은 headless Chrome 이 멈춰 `curl` HTML 로만 확인했고, 세션 4 는 `http://[::1]:7777`(쿠키가 분리된 루프백 호스트)로 시각 확인했다. 백그라운드 탭에서는 motion 페이지 fade·reveal 이 늦게 끝나 옅게 찍히므로 캡처 전 `[style*="opacity"]{opacity:1!important;transform:none!important}` 를 주입했다(측정용).
 

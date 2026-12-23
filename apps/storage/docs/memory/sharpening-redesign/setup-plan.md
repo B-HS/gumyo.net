@@ -1,5 +1,7 @@
 # storage 에 Sharpening 패키지 설치 · 테마 · 전역 프로바이더 연결 계획 (조사 결과, 미실행)
 
+> 2026-12-14 계획이다. tarball 설치는 npm 의 `@sharpening/core` 설치로 대체됐고 코드는 `apps/storage` 로 옮겼다. 지금 상태는 [PROCESS.md](../../PROCESS.md) 작업 6 · 7 에 있다.
+
 작성일 2026-12-14. 대상 저장소 `/Users/hyunseokbyun/development/Storage`, 브랜치 `vercel`(HEAD `e7eadb4`). 선례는 `/Users/hyunseokbyun/development/mail/docs/memory/sharpening-redesign/setup-plan.md` · `foundation-theme.md` 이고, 결정 정본은 [../../acknowledge/2026-12-14-sharpening-redesign.md](../../acknowledge/2026-12-14-sharpening-redesign.md) 의 D-1 ~ D-10 이다.
 
 이 문서는 계획만 담는다. 설치 · 빌드 · 타입체크 · 테스트 · 개발 서버는 한 번도 실행하지 않았다(읽기 전용 조사와 `git grep` · `tar -tzf` · tarball 을 scratchpad 에 풀어 읽기만 함). 확인하지 못한 것은 "미확인"으로 적었고 9절에 모았다.

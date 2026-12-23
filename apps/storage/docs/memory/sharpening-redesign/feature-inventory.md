@@ -1,5 +1,7 @@
 # storage 기능 목록 (재디자인 전 기준선)
 
+> 재디자인 전인 2026-12-14 의 기록이다. 그 뒤 화면은 [decisions.md](./decisions.md) 의 결정대로 바뀌었고, 코드는 `apps/storage` 로 옮겼다([PROCESS.md](../../PROCESS.md) 작업 7).
+
 작성 기준: 2026-12-14. 대상은 /Users/hyunseokbyun/development/Storage 의 `app/`, `widgets/`, `features/`, `entities/`, `shared/`(ui 포함), `proxy.ts`, `tests/msw/handlers.ts` 의 .ts/.tsx/.css 전부와 `next.config.ts`, `package.json` 이다. 코드를 읽고 확인한 것만 적었다. 화면을 직접 띄워 보지는 않았으므로 런타임 동작이 필요한 판단은 "미확인" 으로 표시했다. 재디자인 뒤에 "기존 기능을 전부 쓸 수 있는지" 대조하는 기준 문서다. 코드는 고치지 않았다.
 
 경로 약어: 파일 경로는 저장소 루트 아래의 상대 경로다. `widgets/storage/storage-layout.tsx:283` 은 /Users/hyunseokbyun/development/Storage/widgets/storage/storage-layout.tsx 283줄이다. 줄 번호는 2026-12-14 시점 파일 기준이다.

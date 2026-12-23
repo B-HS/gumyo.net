@@ -14,3 +14,11 @@
 ##### Generate your badge with tailwind or css !
 - https://badge-orcin.vercel.app/
 
+
+##### Development
+- This is `apps/badge` of the `B-HS/gumyo.net` monorepo. Status and remaining work: [docs/HANDOFF.md](../../docs/HANDOFF.md) (Korean).
+- Run `bun install` once at the repository root.
+- Dev server: `bun run --cwd apps/badge dev` (http://localhost:3000). Tests: `bun run --cwd apps/badge test`
+- `build` makes only the CSS and browser scripts in `public/`. `vercel-build` makes the whole deployment in `.vercel/output`.
+- Optional environment variables for the image cache: `CACHE_MAX_SIZE` (bytes), `CACHE_MAX_ITEMS`
+- The page is Hono JSX styled with the `.sp-*` classes of `@sharpening/css`. To add an icon, put `<name>.svg` in `public/icon` and add it to `utils/icon-options.ts`.

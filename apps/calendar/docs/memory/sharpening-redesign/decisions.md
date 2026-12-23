@@ -1,5 +1,7 @@
 # Sharpening 재디자인 — 결정 사항 (2026-12-15)
 
+> 2026-12-15 기록이다. 그 뒤 패키지 이름이 `@sharpening/shadcn` 에서 `@sharpening/core` 로, 코드 위치가 `apps/calendar` 로 바뀌었다. 지금 상태는 [PROCESS.md](../../PROCESS.md) 작업 9 · 10 에 있다.
+
 이 폴더의 조사 문서 3개(`feature-inventory.md` 기능 목록, `component-mapping.md` 컴포넌트 대응 · 전역 연결, `layout-spec.md` 배치안 · 구현 묶음)와 교차 검증 결과(지적 15건, blocker 0) 위에 메인 세션이 내린 결정이다. 문서끼리 다르면 **이 문서 → `layout-spec.md` → `component-mapping.md`** 순서로 따른다. 사용자 지시와 전제의 정본은 [../../acknowledge/2026-12-14-sharpening-redesign.md](../../acknowledge/2026-12-14-sharpening-redesign.md)(A-1 ~ A-9)다.
 
 ## 원칙

@@ -1,5 +1,7 @@
 # Vercel 배포 실패 — bun.lock lockfileVersion 2 를 Vercel 의 bun 1.3.14 가 읽지 못함 (2026-09-06)
 
+> 이 앱의 `bun.lock` 은 2026-12-23 모노레포 이전으로 없어졌다. 지금 쓰는 루트 `bun.lock` 의 상태와 확인할 점은 [PROCESS.md](../PROCESS.md) 작업 12 에 있다.
+
 ## 증상
 
 pnpm → bun 전환 커밋(d43c1b6) 이후 첫 프로덕션 배포(dpl_FKigJdVUP3PeZ7nBCXqUh1CKxty4)가 ERROR. 빌드 로그:

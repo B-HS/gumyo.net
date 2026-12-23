@@ -1,5 +1,7 @@
 # ADR-0012 — shadcn 전 컴포넌트 우선 사용 (2026-09-09)
 
+> 2026-12-23 ADR-0042 로 대체됐다. shadcn 대신 Sharpening 을 먼저 찾는다.
+
 ## 결정
 
 https://ui.shadcn.com/docs/components 의 55개 컴포넌트를 전부 `shared/ui` 에 설치. 새 UI 는 손으로 만들기 전에 해당 컴포넌트가 있는지 먼저 확인해 사용한다(예: 날짜 점프 = Calendar+Popover, 나라 선택 = Combobox, 셸 = Sidebar 후보, 명령 팔레트 = Command).

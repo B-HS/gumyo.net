@@ -1,5 +1,7 @@
 # 에디터 히스토리 훅 재현 하네스 (2026-09-06)
 
+> 비교 대상이던 `features/editor/hooks/use-history.ts` 는 이 레포에 없다. 지금 훅은 `features/editor/use-editor-history.ts` 의 `useEditorHistory` 이고, 옛 파일은 옛 레포 `B-HS/BBlog` 의 이력에 있다.
+
 `features/editor/hooks/use-history.ts` 의 undo/redo 동작을 실제 브라우저의 React 런타임에서 수정 전·후로 비교하기 위해 쓴 일회성 하네스다. 프로젝트 외부(scratch 디렉토리)에서 실행하며 레포에는 이 문서만 남긴다.
 
 ## 절차

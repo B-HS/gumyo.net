@@ -1,5 +1,7 @@
 # 소개 · TOOLS 설정 화면과 DB 이전 (2026-12-17)
 
+> bblog 의 조회와 저장은 [02-profile-contract.md](./02-profile-contract.md) 의 `site-settings` 로 합쳐졌다. 5절의 `getSiteLinks()` 와 `site-links` 태그는 지금 코드에 없다.
+
 사용자 요청: "bblog 관리자일때, tools 설정을 바꾸고 저장하는 페이지도 있어야겠네", "소개 (about)부분도 db화가안되어있나? 확인해서 db 및 crud 가능하면 좋을듯".
 
 ## 1. 현황

@@ -1,13 +1,13 @@
 # e-amusement 가져오기·익스텐션 연동 계약
 
-iidx-rank(이 저장소)와 익스텐션 iidx-data-parser(`/Users/hyunseokbyun/development/iidx-data-parser`, GitHub `B-HS/iidx-rank-data-parser`)가 함께 지키는 계약입니다. 두 저장소의 구현이 이 문서와 다르면 이 문서를 먼저 고칩니다. 결정 근거는 `docs/acknowledge/2026-10-07-eamusement-import-oauth.md`에 있습니다.
+iidx-rank(이 저장소의 `apps/iidx-rank`)와 익스텐션 iidx-data-parser(GitHub `B-HS/iidx-rank-data-parser`)가 함께 지키는 계약입니다. 두 저장소의 구현이 이 문서와 다르면 이 문서를 먼저 고칩니다. 결정 근거는 `docs/acknowledge/2026-10-07-eamusement-import-oauth.md`에 있습니다.
 
 ## 흐름
 
 1. 사용자가 브라우저에서 iidx-rank에 로그인합니다(이메일·GitHub·Naver).
 2. 익스텐션이 `GET /api/extension/session`으로 브라우저의 iidx-rank 세션을 확인합니다.
 3. 익스텐션이 e-amusement에서 데이터를 수집합니다.
-4. 수집이 끝나고 세션이 있으면 익스텐션이 `POST /api/import/records`로 rank-import v2 본문을 보냅니다.
+4. 수집이 끝나면 익스텐션이 iidx-rank의 `/import` 화면을 열고, 그 화면이 `POST /api/import/records`로 rank-import v2 본문을 올립니다(아래 "익스텐션 반영 흐름").
 5. 서버가 세션의 사용자 UUID로 기록을 반영합니다. 요청 본문의 사용자 식별 정보는 신뢰하지 않습니다.
 6. 익스텐션 없이도 설정 화면에서 rank-import v2 파일을 올려 같은 API로 반영할 수 있습니다.
 
@@ -95,7 +95,7 @@ iidx-rank(이 저장소)와 익스텐션 iidx-data-parser(`/Users/hyunseokbyun/d
 }
 ```
 
-- `channel`: 요청 출처가 `EXTENSION_ORIGINS`에 있으면 `extension`, 사이트 출처면 `file`.
+- `channel`: 요청 출처가 `EXTENSION_ORIGINS`에 있으면 `extension`, 사이트 출처면 `file`. 사이트 출처의 요청에 `X-Import-Channel: extension`이 있으면 `extension`.
 - `receivedCount`: 본문 `charts` 수.
 - `matchedCount`: `level === 12`이고 활성 catalog 차트와 `chartId`가 일치하거나 곡명 보정 키로 해석된 수.
 - `changedCount`: 실제로 기록이 바뀌어 이력에 추가된 수.
@@ -128,14 +128,14 @@ e-amusement와 난이도표의 곡명 표기가 달라 `chartId`가 어긋나는
 
 - `normalizeTitleMatchKey`: NFKD 분해 뒤 라틴 문자에 붙은 발음기호를 떼고 NFC로 다시 합칩니다(가나의 탁점은 보존). 물결표 `〜 ～ ∼`는 `~`로, 장식 기호(Unicode `So`, 예: `♥`)는 지우고, 공백은 모두 지운 뒤 대문자로 바꿉니다.
 - `chartMatchKey`: 보정한 곡명과 패턴 종류(`H`·`A`·`L`)를 합친 키입니다.
-- `chartId`를 만드는 `normalizeTitleKey`는 이 보정과 별개입니다. NFKC·물결표 통일·연속 공백 축약만 하며, 이 출력이 바뀌면 기존 `user_record.chart_id`와 호환되지 않습니다.
+- `chartId`를 만드는 `normalizeTitleKey`는 이 보정과 별개입니다. NFKC·물결표 통일·연속 공백 축약과 난이도표 오기 한 건의 교정(`SOURCE_TITLE_ALIASES`)만 하며, 이 출력이 바뀌면 기존 `user_record.chart_id`와 호환되지 않습니다.
 - 글자 자체가 다른 표기는 `TITLE_MATCH_ALIASES`에 원문 제목 쌍으로 넣습니다. 지금은 `火影`(e-amusement) → `焱影`(catalog) 한 쌍입니다.
 
 별칭을 추가하는 방법은 다음과 같습니다.
 
 1. `unmatched` 응답에 같은 곡이 두 표기로 반복되는지 확인합니다.
 2. `TITLE_MATCH_ALIASES`에 `[e-amusement 표기, catalog 표기]` 쌍을 그대로 넣습니다.
-3. `bun test src/entities/eamusement src/entities/catalog`로 확인합니다. 보정 키가 겹치는 catalog 차트가 생기면 그 곡은 미일치로 남으므로, 같은 키가 둘 이상이 되지 않는지 테스트로 고정합니다.
+3. `apps/iidx-rank`에서 `bun test src/entities/eamusement src/entities/catalog`로 확인합니다. 보정 키가 겹치는 catalog 차트가 생기면 그 곡은 미일치로 남으므로, 같은 키가 둘 이상이 되지 않는지 테스트로 고정합니다.
 
 ## DB
 
@@ -215,4 +215,4 @@ e-amusement와 난이도표의 곡명 표기가 달라 `chartId`가 어긋나는
 - 설정 화면의 외부 계정 연결·해제(로그인한 사용자가 직접 연결). 이것이 있어야 이메일로 가입한 기존 계정이 외부 로그인을 함께 쓸 수 있습니다.
 - 익스텐션의 MISS COUNT 수집(곡 상세 페이지 필요).
 - 차트별 이력 조회 화면.
-- 곡명 정규화가 다른 차트의 별칭 표(`unmatched` 응답을 근거로 작성).
+- 별칭 표(`TITLE_MATCH_ALIASES`)에 새 곡 추가(`unmatched` 응답을 근거로 작성).

@@ -1,5 +1,7 @@
 # storage — Sharpening 화면 배치 설계 (layout-spec)
 
+> 2026-12-15 기록이다. 그 뒤 패키지 이름이 `@sharpening/shadcn` 에서 `@sharpening/core` 로, 코드 위치가 `apps/storage` 로 바뀌었다. 지금 상태는 [PROCESS.md](../../PROCESS.md) 작업 6 · 7 에 있다.
+
 작성일 2026-12-15. 구현 전 설계 문서다. 근거는 이 문서를 쓰며 실제로 읽은 파일이며, 확인하지 못한 것은 "미확인"으로 적는다. 코드는 고치지 않았다.
 
 - 사용자 지시와 메인 세션 결정(D-1 ~ D-10)의 정본: [../../acknowledge/2026-12-14-sharpening-redesign.md](../../acknowledge/2026-12-14-sharpening-redesign.md)

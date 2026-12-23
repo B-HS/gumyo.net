@@ -1,5 +1,7 @@
 # 보안 감사·수정 리포트 — bblog (2026-07-10)
 
+> 이 리포트의 `/api/revalidate` 라우트와 user-card 는 재디자인(2026-12-17)에서 없어졌다. 지금 상태는 [PROCESS.md](./PROCESS.md) 의 미결·후속 절을 본다.
+
 > Workflow(opus·xhigh) 심층 감사 + medium 이상 적대적 검증 + 근본 수정.
 
 ## 감사 발견

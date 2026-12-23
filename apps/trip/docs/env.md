@@ -1,7 +1,7 @@
 # ENV — 환경변수 목록과 발급 방법
 
-> 정본은 `shared/lib/env.ts`(런타임 검증 스키마)와 `next.config.ts`(빌드 타임 사용)다. 이 문서는 그 키 목록에 **어디서 발급받아 어디에 넣는지**를 더한 안내다.
-> **값은 이 문서에 적지 않는다.** 시크릿은 로컬 `.env` 와 Vercel 환경변수에만 존재한다(`~/.claude/convention/security.md` §1). AI 는 `.env*` 를 읽지도 쓰지도 못한다.
+> 정본은 `shared/lib/env.ts`(런타임 검증 스키마)와 `next.config.ts`(빌드 타임 사용)다. `AI_PROVIDER_MOCK` 만 `entities/ai/ai.provider.ts` 가 직접 읽는다. 경로는 모두 `apps/trip` 기준이다. 이 문서는 그 키 목록에 **어디서 발급받아 어디에 넣는지**를 더한 안내다.
+> **값은 이 문서에 적지 않는다.** 시크릿은 로컬 `apps/trip/.env` 와 Vercel 환경변수에만 존재한다. `.env` 는 레포에 없으므로 새 컴퓨터에서는 다시 만든다. AI 는 `.env*` 를 읽지도 쓰지도 못한다.
 
 ## 1. 전체 키
 
@@ -19,8 +19,8 @@
 | `R2_PUBLIC_BASE_URL`                        | 선택(5개 묶음)  | 업로드 결과를 읽는 공개 URL. `next/image` 원격 패턴이 여기서 만들어진다                           | 버킷에 **커스텀 도메인**을 연결해 그 주소를 쓴다(`r2.dev` 는 개발용, ADR-0026) | O           | O                 | **O**     |
 | `APP_ENCRYPTION_KEY`                        | AI 사용 시 필수 | AI 프로바이더 키를 AES-256-GCM 으로 암호화·복호화. 유효한 키가 없으면 AI capability 전체가 꺼진다 | `openssl rand -base64 32`(base64 32바이트)                                     | O           | O                 | X         |
 | `VERCEL_QUEUE_REGION`                       | 선택(7단계)     | Vercel Queues SDK/REST 지역                                                                       | Vercel Queues 프로젝트 지역(예: `iad1`)                                        | O           | O                 | X         |
-| `VERCEL_QUEUE_TOKEN`                        | 선택(7단계)     | SDK가 없는 로컬·REST queue publish bearer 토큰                                                    | Vercel OIDC/Queues 설정에서 발급한 토큰                                        | O           | O                 | X         |
-| `VERCEL_QUEUE_URL`                          | 선택(7단계)     | `@vercel/queue` SDK가 없는 로컬·REST fallback endpoint                                            | region-specific `https://<region>.vercel-queue.com`                            | O           | O                 | X         |
+| `VERCEL_QUEUE_TOKEN`                        | 선택(7단계)     | Vercel 밖에서 REST 로 발행할 때의 bearer 토큰                                                     | Vercel OIDC/Queues 설정에서 발급한 토큰                                        | O           | O                 | X         |
+| `VERCEL_QUEUE_URL`                          | 선택(7단계)     | Vercel 밖에서 REST 로 발행할 때의 endpoint. 토큰과 함께 비우면 같은 프로세스에서 바로 처리한다    | region-specific `https://<region>.vercel-queue.com`                            | O           | O                 | X         |
 | `CRON_SECRET`                               | 선택(7단계)     | AI outbox retry 및 idempotency cleanup cron 인증                                                  | 운영용 난수 secret을 Vercel 환경변수에 설정                                    | O           | O                 | X         |
 | `AI_PROVIDER_MOCK`                          | 테스트 전용     | provider 네트워크 호출을 하지 않는 결정적 fake 응답                                               | 테스트 실행 시에만 `1`; 운영에는 설정하지 않음                                 | O           | X                 | X         |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | 선택(6단계)     | GitHub 소셜 로그인. 두 값을 모두 넣을 때만 로그인 화면에 표시                                     | GitHub Settings → Developer settings → OAuth Apps                              | O           | O                 | X         |
@@ -28,6 +28,7 @@
 | `EMAIL_WORKER_URL`                          | 선택(6단계)     | 인증 메일을 전달할 Cloudflare Worker HTTPS URL                                                    | `cloudflare/mail-worker` 배포 URL                                              | O           | O                 | X         |
 | `EMAIL_WORKER_TOKEN`                        | 선택(6단계)     | Worker `SEND_SECRET`과 같은 Bearer 토큰                                                           | Worker secret으로 생성한 난수                                                  | O           | O                 | X         |
 | `EMAIL_FROM`                                | 선택(6단계)     | 인증 메일 발신 주소. Worker 설정의 `EMAIL_FROM`과 같아야 한다                                     | Cloudflare Email Service에 온보딩한 `trip.gumyo.net` 주소                      | O           | O                 | X         |
+| `VERCEL_ENV`                                | 자동            | Vercel 안에서 실행 중인지 판별한다. 있으면 큐를 SDK 로 발행한다                                   | **직접 넣지 않는다.** Vercel 이 넣는다                                         | X           | X                 | X         |
 | `NODE_ENV`                                  | 자동            | 실행 모드. `env.ts` 가 기본값 `development` 로 검증만 한다                                        | **직접 넣지 않는다.** Next 가 `dev`/`build` 에 맞춰 설정한다                   | X           | X                 | X         |
 
 - 빌드 타임 **O**: `next build` 가 값을 읽어 결과물에 고정한다. 값을 바꾸면 **재배포(재빌드)** 해야 반영된다.
@@ -107,20 +108,21 @@ EMAIL_FROM=
 
 ## 4. 6단계 인증 확장 설정
 
-| 단계              | 키                                                       | 발급처                                              | 비고                                                                            |
-| ----------------- | -------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 6단계 인증 확장   | `GITHUB_CLIENT_ID` · `GITHUB_CLIENT_SECRET`              | GitHub → Settings → Developer settings → OAuth Apps | 콜백 URL 은 `{BETTER_AUTH_URL}/api/auth/callback/github`                        |
-| 6단계 인증 확장   | `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET`                | 네이버 개발자센터 → 애플리케이션 등록               | 콜백 URL 은 `{BETTER_AUTH_URL}/api/auth/callback/naver`(better-auth 1.7.3 기준) |
-| 6단계 이메일 인증 | `EMAIL_WORKER_URL` · `EMAIL_WORKER_TOKEN` · `EMAIL_FROM` | Cloudflare Workers(Email Service, Workers Paid)     | Worker `SEND_SECRET`과 `EMAIL_FROM`을 각각 같은 값으로 맞춘다                   |
-| 7단계 AI          | `APP_ENCRYPTION_KEY`                                     | 직접 생성                                           | 위 3절 참고                                                                     |
+| 단계              | 키                                                       | 발급처                                              | 비고                                                                             |
+| ----------------- | -------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- |
+| 6단계 인증 확장   | `GITHUB_CLIENT_ID` · `GITHUB_CLIENT_SECRET`              | GitHub → Settings → Developer settings → OAuth Apps | 콜백 URL 은 `{BETTER_AUTH_URL}/api/auth/callback/github`                         |
+| 6단계 인증 확장   | `NAVER_CLIENT_ID` · `NAVER_CLIENT_SECRET`                | 네이버 개발자센터 → 애플리케이션 등록               | 콜백 URL 은 `{BETTER_AUTH_URL}/api/auth/callback/naver`(better-auth 1.7.31 기준) |
+| 6단계 이메일 인증 | `EMAIL_WORKER_URL` · `EMAIL_WORKER_TOKEN` · `EMAIL_FROM` | Cloudflare Workers(Email Service, Workers Paid)     | Worker `SEND_SECRET`과 `EMAIL_FROM`을 각각 같은 값으로 맞춘다                    |
+| 7단계 AI          | `APP_ENCRYPTION_KEY`                                     | 직접 생성                                           | 위 3절 참고                                                                      |
 
 출처: ADR-0033 §2, `docs/memory/research-2026-09-10-mail-i18n-auth.md`. 리서치 메모의 `[미확인]` 항목(임의 수신자 발송 가능 여부 등)은 착수 시 실제 발송으로 검증한다.
 
 ## 5. 로컬 dev 서버는 7777 포트
 
-- trip 의 dev 서버는 **`bun run dev -p 7777`** 이다. `:3000` 은 다른 프로젝트가 쓴다(세션 4 결정).
+- trip 의 dev 서버는 `apps/trip` 에서 **`bun run dev -p 7777`**, 레포 루트에서는 `bun run --cwd apps/trip dev -p 7777` 이다. `:3000` 은 다른 프로젝트가 쓴다(세션 4 결정).
 - 그래서 로컬 `.env` 의 `BETTER_AUTH_URL` 과 `NEXT_PUBLIC_APP_URL` 이 **둘 다 `http://localhost:7777`** 을 가리켜야 한다. 포트가 어긋나면 로그인·로그아웃과 공개 헤더의 `useSession` 이 조용히 실패한다.
 - 비로그인 화면을 볼 때는 쿠키를 분리하려고 `http://[::1]:7777` 을 쓴다(`next.config.ts` 의 `allowedDevOrigins`).
+- 빌드 결과를 로컬에서 볼 때는 `bun run start --hostname localhost -p 7777` 로 띄우고 `http://localhost:7777` 로 연다. `127.0.0.1` 로 띄우면 자기 주소로 계속 이동한다.
 
 ## 6. 취급 규칙
 

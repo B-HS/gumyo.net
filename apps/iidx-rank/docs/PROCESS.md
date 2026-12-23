@@ -1,11 +1,11 @@
 # IIDX Rank 구현
 
-현재 상태: 구현·화면·수집 정책·관리자 역할 검증 완료, GitHub main 및 Production 반영 완료
+현재 상태: 운영 중. 2026-12-23에 모노레포로 옮기고 Sharpening으로 바꿨으며 이 변경은 아직 배포하지 않았습니다. 이어서 할 때는 저장소 루트의 [docs/HANDOFF.md](../../../docs/HANDOFF.md)와 이 문서 맨 아래의 "모노레포 이전과 Sharpening 적용"을 봅니다. 그 위의 절은 시간순 기록이고 경로·저장소·브랜치·컴포넌트 이름은 당시 기준입니다.
 
 ## 요청과 범위
 
-- 기준 경로: /Users/hyunseokbyun/development/iidx-rank
-- 디자인: 기존 docs:/DESIGN.md를 보존하고 docs/DESIGN.md에 복사하여 참조합니다. 문서의 시각 규칙을 적용하며, 그 안의 원본 제품·스택·외부 경로는 구현 명령으로 취급하지 않습니다.
+- 기준 경로: 저장소의 apps/iidx-rank (2026-12-23 이전에는 별도 저장소)
+- 디자인(2026-12-23에 이 문서를 삭제하고 Sharpening으로 바꿨습니다): 기존 docs:/DESIGN.md를 보존하고 docs/DESIGN.md에 복사하여 참조합니다. 문서의 시각 규칙을 적용하며, 그 안의 원본 제품·스택·외부 경로는 구현 명령으로 취급하지 않습니다.
 - Next.js App Router와 /api Route Handlers, Bun, React Compiler, Tailwind + shadcn, better-auth, Drizzle + local SQLite(libSQL)를 사용합니다. 최초 구현은 로컬 SQLite였으며 이후 사용자 배포 지시에 따라 Production Turso와 Vercel을 적용했습니다.
 - 최신 공개 Google Sheets HTML에서 노말/하드 랭크, 개인차, 패턴 종류, 수록 버전, 원본 갱신 정보를 수집합니다.
 - 인증 사용자별 기록 저장·필터·달성률과 사용자 UUID로 분리한 서버 캐시 및 TanStack Query 캐시를 구현합니다.
@@ -432,3 +432,25 @@ main의 기본값: README는 참고 문서와 같은 영어로 씁니다(공개 
 결과: `normalizeTitleKey`·`canonicalChartId`는 `entities/catalog/chart-title.ts`로 옮겼고 출력이 바뀌지 않는 것을 운영 catalog 673곡의 `chartId`를 다시 계산해 전부 일치하는 것으로 확인했습니다. `planImport`는 가져온 `chartId`가 활성 catalog에 있으면 그대로 쓰고, 없으면 `chartMatchKey`로 찾습니다. 같은 보정 키의 catalog 차트가 둘 이상이면 `null`로 두어 미일치로 남깁니다. 같은 차트로 해석되는 항목이 여럿이면 마지막이 이기고 변경 목록 순서는 처음 나온 차트 순서입니다. 보정 규칙과 별칭 추가 방법은 docs/E-AMUSEMENT.md, 원인 분류표는 docs/acknowledge/2026-11-03-eamusement-title-matching.md에 있습니다.
 
 검증: `bun test src/entities/eamusement src/entities/catalog` 71 pass, `tsc --noEmit` 오류 0, 변경 파일 ESLint 오류 0, Prettier 차이 0. 운영 catalog 673곡(updatedAt 2026-10-29)을 내려받아 보정 키+난이도 충돌 0건과 여섯 곡의 e-amusement 표기가 각각 catalog chartId 하나로 해석되는 것을 확인했습니다.
+
+## 모노레포 이전과 Sharpening 적용
+
+현재 상태: 코드 이전과 디자인 교체 완료 (2026-12-23), Vercel 전환과 배포는 남음
+
+- [x] a. 커밋 이력 없이 B-HS/gumyo.net의 apps/iidx-rank로 이전 (6ed66be). 선언 없이 쓰던 domhandler를 의존성에 추가하고 공통 버전은 루트 catalog로 옮김
+- [x] b. 상대 경로 import를 alias로 통일 (3b6b843). 루트의 `bun run check:imports`가 검사
+- [x] c. shadcn을 빼고 `@sharpening/core`·`@sharpening/css`로 교체 (a7e5dd8). 배치는 그대로 두고 자체 ui 컴포넌트 34개와 components.json을 삭제. src/shared/ui에는 sidebar·scroll-container·scroll-indicator·localized-dialog-content만 둠
+- [x] d. 다른 제품의 명세였던 docs/DESIGN.md 삭제 (df863e4)
+- [ ] e. Vercel 프로젝트의 저장소와 Root Directory(apps/iidx-rank) 전환. 그 전까지 운영은 이전 저장소에서 배포됩니다(docs/DEPLOYMENT.md)
+- [ ] f. src/shared/constants/site.ts의 SITE_ISSUES_URL이 이전 저장소를 가리킵니다. 이전 저장소를 닫기 전에 바꿀 주소를 정합니다
+- [ ] g. README의 docs/assets/screenshot.png는 디자인 교체 전 화면입니다. 배포 뒤 다시 찍습니다
+
+실행: 저장소 루트에서 `bun install`을 한 번 하고 `bun run --cwd apps/iidx-rank <script>`로 실행합니다. 로컬 DB(data/)와 .env.local은 커밋하지 않으므로 다른 컴퓨터에서는 README의 Development 순서대로 db:migrate와 source:sync부터 실행합니다. 로컬에서 next start를 띄울 때의 주소 주의점은 루트 [docs/memory/workspace-pitfalls.md](../../../docs/memory/workspace-pitfalls.md)에 있습니다.
+
+검증: 2026-12-23 `bun test` 242 pass. 타입 검사·lint·빌드와 화면 확인 결과, 원본부터 있던 hydration 오류는 루트 [docs/quality-assurance/2026-12-23-migration-checks.md](../../../docs/quality-assurance/2026-12-23-migration-checks.md)에 있습니다.
+
+디자인을 바꾸면서 빠졌던 동작 세 가지를 같은 날 고치고 화면에서 확인했습니다.
+
+- 전역 스크롤바 숨김 규칙을 다시 넣었습니다(src/app/globals.css).
+- 터치 기기에서 난이도표 툴바 아이콘 버튼의 터치 영역이 한쪽으로 치우치던 문제를 고쳤습니다. 이웃 버튼과 겹치지 않도록 너비를 32px로 줄였습니다.
+- 다이얼로그의 닫기 버튼 이름을 언어별로 읽습니다. Sharpening의 DialogContent는 "닫기"로 고정돼 있어 src/shared/ui/localized-dialog-content.tsx를 씁니다.

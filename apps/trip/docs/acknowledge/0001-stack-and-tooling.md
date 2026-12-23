@@ -1,5 +1,7 @@
 # ADR-0001 — 스택·도구 (2026-09-09)
 
+> 디자인 시스템은 2026-12-23 에 ADR-0042 로 바뀌었고, 현재 패키지 버전은 `docs/ARCHITECTURE.md` 1절에 있다.
+
 ## 배경
 
 `docs/osaka-trip-interactive.html`(정적 페이지)을 로그인 기반 다중 트립 앱으로 재구현. Vercel 배포, 도메인 trip.gumyo.net.
