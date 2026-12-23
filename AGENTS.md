@@ -1,6 +1,6 @@
 # gumyo.net 모노레포
 
-Bun workspace 하나에 앱 11개(`apps/*`)와 공용 패키지(`packages/*`)를 둔다. 앱마다 Vercel 프로젝트가 따로 있다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 진행 상황은 `docs/PROCESS.md` 에 있다.
+Bun workspace 하나에 앱 11개(`apps/*`)와 공용 패키지(`packages/*`)를 둔다. 앱마다 Vercel 프로젝트가 따로 있다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md` 에 있다.
 
 ## import
 

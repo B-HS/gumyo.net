@@ -26,3 +26,8 @@ keyboard-studio, trender, scan-cropper, iidx-rank, trip 을 바꾸면서 타입 
 - `Button` 은 안의 아이콘에 `display: block` 을 준다. 아이콘을 숨기려면 `hidden!` 처럼 우선순위를 올린다.
 - `DropdownMenuLabel` 은 영문을 대문자로 바꾼다. 이메일이나 사용자 이름을 넣을 때는 `normal-case` 를 준다.
 - `Combobox` 와 `Calendar` 의 문구와 요일은 한국어로 고정돼 있다. trip 은 base-ui 와 react-day-picker 로 직접 만들었다.
+- `FieldError` 의 `errors` 는 메시지를 번역하지 않고 그대로 그린다. 오류를 번역 키로 넘기는 앱은 번역한 문장을 자식으로 넘긴다.
+- `Button` 의 아이콘 크기는 44px 터치 영역을 `left-1/2` 와 `-translate-1/2` 로 가운데에 둔다. `after:-inset-x-1` 처럼 위치를 덮으면 치우친다. 너비는 `pointer-coarse:after:w-8` 로 줄인다.
+- `ToggleGroup` 은 `overflow-hidden` 이라 항목 밖으로 넓힌 터치 영역이 잘린다. 터치 기기에서만 `overflow-visible` 로 둔다.
+- 이전 전역 CSS 의 스크롤바 숨김, 모션, 글자 크기 규칙은 Sharpening 에 없다. 지우기 전에 줄마다 옮길 것이 있는지 확인한다.
+- 바꾼 뒤에는 이전 `shared/ui` 파일을 하나씩 열어 앱이 덧붙인 동작(번역, 라벨, 터치 영역)을 찾는다. 타입 검사와 빌드로는 빠진 것이 드러나지 않는다.
