@@ -1,6 +1,6 @@
 import { describe, expect, test, mock } from 'bun:test'
-import { createOgRouter } from '../../router/og'
-import { createLruCache } from '../../lib/lru-cache'
+import { createOgRouter } from '@router/og'
+import { createLruCache } from '@lib/lru-cache'
 
 const makeMockResult = (episodeId: number) => ({
     id: 1,
@@ -41,10 +41,13 @@ const makeMockResult = (episodeId: number) => ({
 const createMockDeps = (result: ReturnType<typeof makeMockResult> | null) => ({
     lottoService: {
         getResult: mock(() => Promise.resolve(result)),
+        getResultsUntil: mock(() => Promise.resolve({ results: result ? [result] : [], isComplete: true })),
     },
     episodeService: {
         getLatestEpisodeNumber: mock(() => 1210),
-        syncEpisodes: mock(() => Promise.resolve()),
+        getLatestDrawnEpisode: mock(() => Promise.resolve(undefined)),
+        getEpisodes: mock(() => Promise.resolve([])),
+        ensureEpisodeExists: mock(() => Promise.resolve()),
     },
 })
 

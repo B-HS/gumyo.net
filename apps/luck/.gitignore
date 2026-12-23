@@ -5,6 +5,7 @@ node_modules
 out
 dist
 public/globals.css
+public/theme.js
 *.tgz
 
 # code coverage

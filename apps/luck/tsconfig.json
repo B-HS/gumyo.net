@@ -17,6 +17,15 @@
         "noImplicitOverride": true,
         "noUnusedLocals": false,
         "noUnusedParameters": false,
-        "noPropertyAccessFromIndexSignature": false
+        "noPropertyAccessFromIndexSignature": false,
+        "paths": {
+            "@/*": ["./*"],
+            "@db/*": ["./db/*"],
+            "@lib/*": ["./lib/*"],
+            "@repository/*": ["./repository/*"],
+            "@router/*": ["./router/*"],
+            "@services/*": ["./services/*"],
+            "@ui/*": ["./ui/*"]
+        }
     }
 }

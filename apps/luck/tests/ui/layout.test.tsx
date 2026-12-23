@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { renderToString } from 'react-dom/server'
-import { Layout } from '../../ui/layout'
+import { Layout } from '@ui/layout'
 
 describe('Layout SEO', () => {
     test('기본 타이틀 렌더링', () => {

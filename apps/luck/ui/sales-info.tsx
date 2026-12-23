@@ -1,28 +1,44 @@
-import { formatMoney } from '../lib/format'
+import type { FC } from 'react'
+import { formatCount, formatMoney } from '@lib/format'
+import { cn } from '@lib/utils'
 
-export const SalesInfo = ({
-    totalSales,
-    winType1,
-    winType2,
-    winType3,
-}: {
-    totalSales: number
-    winType1?: number | null
-    winType2?: number | null
-    winType3?: number | null
-}) => (
-    <div className='grid grid-cols-2 gap-4 text-sm'>
-        <div>
-            <span className='text-muted-foreground'>총 판매금액</span>
-            <p className='font-semibold'>{formatMoney(totalSales)}</p>
-        </div>
-        {(winType1 != null || winType2 != null || winType3 != null) && (
-            <div>
-                <span className='text-muted-foreground'>1등 당첨 유형</span>
-                <p className='font-semibold'>
-                    자동 {winType1 ?? 0} / 수동 {winType2 ?? 0} / 반자동 {winType3 ?? 0}
-                </p>
+const WIN_TYPES = [
+    { label: '자동', barClassName: 'bg-foreground' },
+    { label: '수동', barClassName: 'bg-foreground/50' },
+    { label: '반자동', barClassName: 'bg-foreground/25' },
+] as const
+
+type SalesInfoProps = { totalSales: number; winTypeCounts: (number | null)[] }
+
+export const SalesInfo: FC<SalesInfoProps> = ({ totalSales, winTypeCounts }) => {
+    const hasWinTypes = winTypeCounts.some((count) => count !== null)
+    const winTypes = WIN_TYPES.map((winType, index) => ({ ...winType, count: winTypeCounts[index] ?? 0 }))
+
+    return (
+        <>
+            <div className='p-3'>
+                <p className='text-muted-foreground'>총 판매금액</p>
+                <p className='text-2xl font-medium tracking-tight tabular-nums'>{formatMoney(totalSales)}</p>
             </div>
-        )}
-    </div>
-)
+            {hasWinTypes && (
+                <div className='border-t border-border'>
+                    <div aria-hidden className='mx-3 mt-3 mb-2 flex h-2 gap-px'>
+                        {winTypes
+                            .filter(({ count }) => count > 0)
+                            .map(({ label, barClassName, count }) => (
+                                <span key={label} className={barClassName} style={{ flexGrow: count }} />
+                            ))}
+                    </div>
+                    <dl>
+                        {winTypes.map(({ label, count }) => (
+                            <div key={label} className='flex h-9 items-center justify-between border-b border-border px-3 last:border-b-0'>
+                                <dt className='text-muted-foreground'>1등 {label}</dt>
+                                <dd className={cn('font-mono tabular-nums', count === 0 && 'text-muted-foreground')}>{formatCount(count)}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+            )}
+        </>
+    )
+}

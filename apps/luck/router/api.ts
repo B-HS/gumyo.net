@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
-import type { LottoService } from '../services/lotto-service'
-import type { EpisodeService } from '../services/episode-service'
-import { getCacheHeader } from '../lib/cache-header'
+import type { LottoService } from '@services/lotto-service'
+import type { EpisodeService } from '@services/episode-service'
+import { getCacheHeader } from '@lib/cache-header'
 
 const MAX_EPISODE = 9999
 const MAX_LIMIT = 100

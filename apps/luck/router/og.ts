@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
-import type { LottoService } from '../services/lotto-service'
-import type { EpisodeService } from '../services/episode-service'
-import { generateOgImage } from '../services/og-image'
+import type { LottoService } from '@services/lotto-service'
+import type { EpisodeService } from '@services/episode-service'
+import { generateOgImage } from '@services/og-image'
 
 export const createOgRouter = (deps: { lottoService: LottoService; episodeService: EpisodeService }) => {
     const og = new Hono()
@@ -26,7 +26,7 @@ export const createOgRouter = (deps: { lottoService: LottoService; episodeServic
 
         c.header('Content-Type', 'image/png')
         c.header('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400')
-        return c.body(buffer)
+        return c.body(new Uint8Array(buffer))
     })
 
     return og

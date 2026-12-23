@@ -1,5 +1,5 @@
 import { describe, expect, test, mock } from 'bun:test'
-import { createPagesRouter } from '../../router/pages'
+import { createPagesRouter } from '@router/pages'
 
 const makeMockResult = (episodeId: number) => ({
     id: 1,
@@ -40,10 +40,13 @@ const makeMockResult = (episodeId: number) => ({
 const createMockDeps = (result: ReturnType<typeof makeMockResult> | null) => ({
     lottoService: {
         getResult: mock(() => Promise.resolve(result)),
+        getResultsUntil: mock(() => Promise.resolve({ results: result ? [result] : [], isComplete: true })),
     },
     episodeService: {
         getLatestEpisodeNumber: mock(() => 1210),
-        syncEpisodes: mock(() => Promise.resolve()),
+        getLatestDrawnEpisode: mock(() => Promise.resolve(undefined)),
+        getEpisodes: mock(() => Promise.resolve([])),
+        ensureEpisodeExists: mock(() => Promise.resolve()),
     },
 })
 
@@ -124,5 +127,22 @@ describe('Pages Router SEO', () => {
         const html = await res.text()
         expect(html).toContain('제 1209회 추첨결과 - 로또 6/45')
         expect(html).toContain('/og/1209')
+    })
+
+    test('/episode/:id 는 최근 회차와 번호별 출현을 함께 그린다', async () => {
+        const deps = createMockDeps(makeMockResult(1209))
+        const res = await createPagesRouter(deps).request('/episode/1209')
+        const html = await res.text()
+        expect(html).toContain('id="recent"')
+        expect(html).toContain('id="frequency"')
+        expect(html).toContain('href="/episode/1209"')
+        expect(res.headers.get('Cache-Control')).toContain('s-maxage=604800')
+    })
+
+    test('최근 회차가 덜 채워졌으면 오래 캐시하지 않는다', async () => {
+        const deps = createMockDeps(makeMockResult(1209))
+        deps.lottoService.getResultsUntil.mockResolvedValue({ results: [makeMockResult(1209)], isComplete: false })
+        const res = await createPagesRouter(deps).request('/episode/1209')
+        expect(res.headers.get('Cache-Control')).toContain('s-maxage=300')
     })
 })

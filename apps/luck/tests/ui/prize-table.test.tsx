@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
-import { PrizeTable } from '../../ui/prize-table'
+import { PrizeTable } from '@ui/prize-table'
 
 describe('PrizeTable', () => {
     const rows = [

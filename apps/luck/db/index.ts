@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/libsql/http'
 import { createClient } from '@libsql/client/http'
-import * as schema from './schema'
+import * as schema from '@db/schema'
 
 export type DrizzleDb = ReturnType<typeof createDb>
 

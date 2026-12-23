@@ -1,5 +1,5 @@
-import { createDb } from './index'
-import { episodes } from './schema'
+import { createDb } from '@db/index'
+import { episodes } from '@db/schema'
 import { sql } from 'drizzle-orm'
 
 const FIRST_DRAW_DATE = new Date('2002-12-07')

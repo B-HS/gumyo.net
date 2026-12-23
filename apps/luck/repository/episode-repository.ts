@@ -1,6 +1,6 @@
 import { eq, desc } from 'drizzle-orm'
-import { episodes } from '../db/schema'
-import type { DrizzleDb } from '../db/index'
+import { episodes } from '@db/schema'
+import type { DrizzleDb } from '@db/index'
 
 type EpisodeRow = typeof episodes.$inferSelect
 

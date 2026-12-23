@@ -1,35 +1,39 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../ui/components/table'
-import { formatMoney, formatCount } from '../lib/format'
+import type { FC } from 'react'
+import { formatCount, formatMoney } from '@lib/format'
 
-interface PrizeRow {
-    rank: number
-    matchDesc: string
-    winners: number
-    prize: number
-    totalPrize: number
-}
+type PrizeRow = { rank: number; matchDesc: string; winners: number; prize: number; totalPrize: number }
 
-export const PrizeTable = ({ rows }: { rows: PrizeRow[] }) => (
-    <Table>
-        <TableHeader>
-            <TableRow>
-                <TableHead className='text-center'>등위</TableHead>
-                <TableHead className='text-center'>당첨 조건</TableHead>
-                <TableHead className='text-center'>당첨자 수</TableHead>
-                <TableHead className='text-right'>1인당 당첨금</TableHead>
-                <TableHead className='text-right'>등위별 총 당첨금</TableHead>
-            </TableRow>
-        </TableHeader>
-        <TableBody>
-            {rows.map((row) => (
-                <TableRow key={row.rank}>
-                    <TableCell className='text-center font-medium'>{row.rank}등</TableCell>
-                    <TableCell className='text-center'>{row.matchDesc}</TableCell>
-                    <TableCell className='text-center'>{formatCount(row.winners)}</TableCell>
-                    <TableCell className='text-right'>{formatMoney(row.prize)}</TableCell>
-                    <TableCell className='text-right'>{formatMoney(row.totalPrize)}</TableCell>
-                </TableRow>
-            ))}
-        </TableBody>
-    </Table>
+type PrizeTableProps = { rows: PrizeRow[] }
+
+export const PrizeTable: FC<PrizeTableProps> = ({ rows }) => (
+    <div className='sp-table-wrap'>
+        <table className='sp-table whitespace-nowrap [&_tbody_tr:last-child_td]:border-b-0'>
+            <thead>
+                <tr>
+                    <th scope='col'>등위</th>
+                    <th scope='col'>당첨 조건</th>
+                    <th scope='col' className='text-end!'>
+                        당첨자 수
+                    </th>
+                    <th scope='col' className='text-end!'>
+                        1인당 당첨금
+                    </th>
+                    <th scope='col' className='text-end!'>
+                        등위별 총 당첨금
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {rows.map(({ rank, matchDesc, winners, prize, totalPrize }) => (
+                    <tr key={rank}>
+                        <td className='font-semibold'>{rank}등</td>
+                        <td className='text-muted-foreground'>{matchDesc}</td>
+                        <td className='text-end font-mono'>{formatCount(winners)}</td>
+                        <td className='text-end font-mono'>{formatMoney(prize)}</td>
+                        <td className='text-end font-mono text-muted-foreground'>{formatMoney(totalPrize)}</td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
 )

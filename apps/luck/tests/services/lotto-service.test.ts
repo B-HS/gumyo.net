@@ -1,6 +1,6 @@
 import { describe, expect, test, mock } from 'bun:test'
-import { createLottoService } from '../../services/lotto-service'
-import { createLruCache } from '../../lib/lru-cache'
+import { createLottoService } from '@services/lotto-service'
+import { createLruCache } from '@lib/lru-cache'
 
 const makeMockResult = (episodeId: number) => ({
     id: 1,
@@ -43,6 +43,7 @@ describe('LottoService', () => {
         const cached = makeMockResult(1210)
         const mockRepo = {
             findByEpisode: mock(() => Promise.resolve(cached)),
+            findRange: mock(() => Promise.resolve([])),
             insert: mock(() => Promise.resolve()),
         }
         const mockEpisodeRepo = {
@@ -107,6 +108,7 @@ describe('LottoService', () => {
 
         let callCount = 0
         const mockRepo = {
+            findRange: mock(() => Promise.resolve([])),
             findByEpisode: mock(() => {
                 callCount++
                 if (callCount === 1) return Promise.resolve(undefined)
@@ -138,5 +140,51 @@ describe('LottoService', () => {
         expect(mockRepo.insert).toHaveBeenCalled()
         expect(mockEpisodeRepo.markDrawn).toHaveBeenCalledWith(1209, '20260214')
         expect(result?.episodeId).toBe(1209)
+    })
+
+    const createServiceWithStored = (storedEpisodes: number[], fetchableEpisodes: number[] = []) => {
+        const fetchResult = mock((episode: number) => Promise.resolve(fetchableEpisodes.includes(episode) ? makeMockResult(episode) : null))
+        const savedEpisodes = new Set<number>()
+        const service = createLottoService({
+            lottoResultRepo: {
+                findByEpisode: (episode) => Promise.resolve(savedEpisodes.has(episode) ? makeMockResult(episode) : undefined),
+                findRange: (from, to) => Promise.resolve(storedEpisodes.filter((episode) => episode >= from && episode <= to).map(makeMockResult)),
+                insert: (data) => Promise.resolve(savedEpisodes.add(data.episodeId)),
+            },
+            episodeRepo: {
+                findById: () => Promise.resolve(undefined),
+                findLatest: () => Promise.resolve(undefined),
+                findAll: () => Promise.resolve([]),
+                insert: () => Promise.resolve(),
+                markDrawn: () => Promise.resolve(),
+                insertMany: () => Promise.resolve(),
+            },
+            dhlotteryClient: { fetchResult },
+            lruCache: createLruCache(30),
+        })
+        return { service, fetchResult }
+    }
+
+    test('저장된 회차를 최신순으로 주고 외부 API 를 부르지 않는다', async () => {
+        const { service, fetchResult } = createServiceWithStored([8, 10, 9])
+        const { results, isComplete } = await service.getResultsUntil(10, 3)
+        expect(results.map(({ episodeId }) => episodeId)).toEqual([10, 9, 8])
+        expect(isComplete).toBe(true)
+        expect(fetchResult).not.toHaveBeenCalled()
+    })
+
+    test('빠진 회차는 한 번에 5개까지만 외부 API 로 채운다', async () => {
+        const { service, fetchResult } = createServiceWithStored([100], [99, 98, 97, 96, 95, 94, 93])
+        const { results, isComplete } = await service.getResultsUntil(100, 8)
+        expect(results.map(({ episodeId }) => episodeId)).toEqual([100, 99, 98, 97, 96, 95])
+        expect(isComplete).toBe(false)
+        expect(fetchResult).toHaveBeenCalledTimes(5)
+    })
+
+    test('1회보다 앞의 회차는 찾지 않는다', async () => {
+        const { service } = createServiceWithStored([1, 2])
+        const { results, isComplete } = await service.getResultsUntil(2, 20)
+        expect(results).toHaveLength(2)
+        expect(isComplete).toBe(true)
     })
 })

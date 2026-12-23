@@ -2,8 +2,8 @@ import { describe, expect, test, beforeEach } from 'bun:test'
 import { drizzle } from 'drizzle-orm/libsql'
 import { createClient } from '@libsql/client'
 import { sql } from 'drizzle-orm'
-import * as schema from '../../db/schema'
-import { createLottoResultRepository } from '../../repository/lotto-result-repository'
+import * as schema from '@db/schema'
+import { createLottoResultRepository } from '@repository/lotto-result-repository'
 
 const createTestDb = async () => {
     const client = createClient({ url: 'file::memory:' })

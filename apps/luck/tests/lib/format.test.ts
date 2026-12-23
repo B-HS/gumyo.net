@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { formatMoney, formatDate, formatCount } from '../../lib/format'
+import { formatMoney, formatDate, formatCount } from '@lib/format'
 
 describe('formatMoney', () => {
     test('금액을 한국 형식으로 포맷', () => {
@@ -10,8 +10,8 @@ describe('formatMoney', () => {
 
 describe('formatDate', () => {
     test('YYYYMMDD를 한국어 날짜로 변환', () => {
-        expect(formatDate('20260221')).toBe('2026년 02월 21일')
-        expect(formatDate('20021207')).toBe('2002년 12월 07일')
+        expect(formatDate('20260221')).toBe('2026.02.21')
+        expect(formatDate('20021207')).toBe('2002.12.07')
     })
 })
 
