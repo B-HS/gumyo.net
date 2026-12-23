@@ -24,12 +24,10 @@
 - [ ] 점검에서 찾은 문제 처리. 무엇부터 고칠지 사용자와 정한다
 - [ ] b-hub 의 MySQL 접속 문제([bug 기록](./bug/2026-12-23-hub-mysql-auth.md)). b-hub 레포에서 처리한다
 
-b-hub 의 `tools/compare` 로 원본과 Rust 를 비교하는 시험은 아직 원본 앱 레포를 가리킨다. 원본 앱 레포를 보관하기 전에 b-hub 에서 아래를 바꾼다.
+b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에서 읽는다. 이 레포를 b-hub 원본 폴더의 옆에 `gumyo.net` 이름으로 두고 `bun install` 을 해 두어야 한다.
 
-- [ ] `browser/apps.ts`: 네 앱의 `directory` 와 `workspace` 를 이 레포로 변경
-- [ ] `browser/frontends.ts`: `node_modules` 를 찾는 경로가 `app/*` 로 고정돼 있어 `apps/*` 추가. 복사본과 `.built-from` 이 `directory` 단위라 앱마다 분리
-- [ ] `browser/environment.ts`: `../bblog/lib/constants.ts` 경로 변경
-- [ ] `consumers/scenarios`: blog, calendar, storage 의 `directory` 변경
+- [x] `tools/compare` 의 네 앱 경로를 이 레포로 변경
+- [x] 이 레포의 앱으로 b-hub 의 연동 검사와 브라우저 시험 통과
 
 ## 4. 배포 전환 (다음 작업, 사용자 확인 필요)
 
