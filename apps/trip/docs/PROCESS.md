@@ -1,7 +1,7 @@
 # PROCESS — trip
 
 > 최종 갱신: 2026-09-12 · 인증 확장 6단계 구현: 조건부 GitHub·Naver OAuth, Cloudflare Email Worker 이메일 인증, 가입 필수 약관 동의·법적 페이지, `trip_user_consent` 마이그레이션 0010 생성. 검증 결과는 `docs/HANDOFF.md` 기준.
-> 기준 문서: `~/.claude/convention/*.md`, `~/personal-llm/*.md`, `docs/HANDOFF.md`(세션 진입점), `docs/ARCHITECTURE.md`, `docs/acknowledge/README.md`, `docs/DESIGN.md`
+> 기준 문서: `~/.claude/convention/*.md`, `~/personal-llm/*.md`, `docs/HANDOFF.md`(세션 진입점), `docs/ARCHITECTURE.md`, `docs/acknowledge/README.md`
 
 ## 완료 — 초기 구축 (2026-09-09, Phase 1~3)
 

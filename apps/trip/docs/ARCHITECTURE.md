@@ -47,7 +47,7 @@ shared/
 tests/    bun test 미러 구조(entities · features · shared · widgets) + setup.ts(happy-dom 전역 등록, `server-only` 를 빈 모듈로 mock, 자식 프레임 네비게이션 비활성)
 scripts/  migrate.ts · seed.ts · set-admin.ts(`bun run admin:set <email>`)
 drizzle/  0000(초기 20 테이블) · 0001(destination·favorite) · 0002(nights·days) · 0003(sidebar_link·sidebar_note) · 0004(schedule_kind + 데이터 이관, kind 컬럼 삭제) · 0005(upload·booking_attachment) · 0006(board·post·comment·post_like·like·point_ledger + user role/ban/bio/banner, session impersonated_by, trip like_count, 게시판 3행 시드) · 0007(trip departure_airport_code, ALTER 1개) · 0008(report·user_block 테이블 + post/comment deleted_at + point_ledger reason + revoked, 추가 전용) · 0010(user_consent) → 0011(ai key/conversation/message/job/usage/proposal + lease/output uniqueness) → 0012(developer API token + durable idempotency/rate-limit), 모두 **운영 DB 적용 완료(이력 12행)** + meta snapshots/journal
-docs/     ARCHITECTURE · HANDOFF · PROCESS · roadmap · env(환경변수 키·발급 안내) · acknowledge/ · memory/ · history/ · feedback/ · quality-assurance/ · DESIGN.md · osaka-trip-interactive.html
+docs/     ARCHITECTURE · HANDOFF · PROCESS · roadmap · env(환경변수 키·발급 안내) · acknowledge/ · memory/ · history/ · feedback/ · quality-assurance/ · osaka-trip-interactive.html
 ```
 
 - import 는 `@/…` 절대경로, barrel 금지, 의존은 `app → widgets → features → entities → shared` 방향만.
