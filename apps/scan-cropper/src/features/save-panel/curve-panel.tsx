@@ -62,7 +62,7 @@ export const CurvePanel: FC<CurvePanelProps> = ({
 
     return (
         <div className='space-y-2'>
-            <div role='group' aria-label={t('adjust.curve.mode')} className='grid grid-cols-2 overflow-hidden rounded-[2px] border border-border'>
+            <div role='group' aria-label={t('adjust.curve.mode')} className='grid grid-cols-2 overflow-hidden rounded-sm border border-border'>
                 {MODE_OPTIONS.map((option) => (
                     <button
                         key={option.value}
@@ -70,7 +70,7 @@ export const CurvePanel: FC<CurvePanelProps> = ({
                         aria-pressed={mode === option.value}
                         onClick={() => onModeChange(option.value)}
                         className={cn(
-                            'h-7 border-r border-border text-[9px] font-medium tracking-[0.06em] uppercase transition-colors last:border-r-0',
+                            'h-7 border-r border-border text-3xs font-medium tracking-[0.06em] uppercase transition-colors last:border-r-0',
                             mode === option.value ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                         )}>
                         {t(option.labelKey)}
@@ -83,7 +83,7 @@ export const CurvePanel: FC<CurvePanelProps> = ({
                     <div
                         role='group'
                         aria-label={t('adjust.curve.channel')}
-                        className='grid grid-cols-4 overflow-hidden rounded-[2px] border border-border'>
+                        className='grid grid-cols-4 overflow-hidden rounded-sm border border-border'>
                         {CHANNEL_OPTIONS.map((option) => (
                             <button
                                 key={option.value}
@@ -91,7 +91,7 @@ export const CurvePanel: FC<CurvePanelProps> = ({
                                 aria-pressed={channel === option.value}
                                 onClick={() => onChannelChange(option.value)}
                                 className={cn(
-                                    'flex h-7 items-center justify-center gap-1.5 border-r border-border text-[9px] font-medium tracking-[0.06em] uppercase transition-colors last:border-r-0',
+                                    'flex h-7 items-center justify-center gap-1.5 border-r border-border text-3xs font-medium tracking-[0.06em] uppercase transition-colors last:border-r-0',
                                     channel === option.value
                                         ? 'bg-foreground text-background'
                                         : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -110,7 +110,7 @@ export const CurvePanel: FC<CurvePanelProps> = ({
                         onChange={(points) => onChange(channel, points)}
                     />
 
-                    <p className='text-[9px] leading-3 text-muted-foreground'>{t('adjust.curve.hint')}</p>
+                    <p className='text-3xs leading-3 text-muted-foreground'>{t('adjust.curve.hint')}</p>
                 </>
             ) : (
                 <>
@@ -138,7 +138,7 @@ export const CurvePanel: FC<CurvePanelProps> = ({
                         ))}
                     </div>
 
-                    <p className='text-[9px] leading-3 text-muted-foreground'>{t('adjust.curve.parametricHint')}</p>
+                    <p className='text-3xs leading-3 text-muted-foreground'>{t('adjust.curve.parametricHint')}</p>
                 </>
             )}
         </div>

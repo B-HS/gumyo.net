@@ -48,7 +48,7 @@ export const SelectivePanel: FC<SelectivePanelProps> = ({ selective, range, mode
     return (
         <div className='space-y-3'>
             <div>
-                <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                <span className='mb-1 block text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                     {t('adjust.selective.mode')}
                 </span>
                 <SegmentedControl options={modeOptions} value={mode} onChange={onModeChange} ariaLabel={t('adjust.selective.mode')} />
@@ -57,7 +57,7 @@ export const SelectivePanel: FC<SelectivePanelProps> = ({ selective, range, mode
             <div
                 role='group'
                 aria-label={t('adjust.selective.rangeLabel')}
-                className='grid grid-cols-3 gap-px overflow-hidden rounded-[2px] border border-border bg-border'>
+                className='grid grid-cols-3 gap-px overflow-hidden rounded-sm border border-border bg-border'>
                 {RANGE_OPTIONS.map((option) => (
                     <button
                         key={option.value}
@@ -65,7 +65,7 @@ export const SelectivePanel: FC<SelectivePanelProps> = ({ selective, range, mode
                         aria-pressed={range === option.value}
                         onClick={() => onRangeChange(option.value)}
                         className={cn(
-                            'flex h-7 items-center justify-center gap-1 text-[8px] font-medium tracking-[0.02em] uppercase transition-colors',
+                            'flex h-7 items-center justify-center gap-1 text-3xs font-medium tracking-[0.02em] uppercase transition-colors',
                             range === option.value
                                 ? 'bg-foreground text-background'
                                 : 'bg-background text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -91,7 +91,7 @@ export const SelectivePanel: FC<SelectivePanelProps> = ({ selective, range, mode
                 ))}
             </div>
 
-            <p className='text-[9px] leading-3 text-muted-foreground'>{t('adjust.selective.hint')}</p>
+            <p className='text-3xs leading-3 text-muted-foreground'>{t('adjust.selective.hint')}</p>
         </div>
     )
 }

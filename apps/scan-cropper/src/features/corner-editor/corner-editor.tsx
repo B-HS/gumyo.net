@@ -430,7 +430,7 @@ export const CornerEditor: FC<CornerEditorProps> = ({ image, imageWidth, imageHe
                             aria-label={t('editor.canvasAria')}
                             className={cn(
                                 'relative cursor-crosshair touch-none outline-none select-none',
-                                'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-scan',
+                                'focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal',
                             )}
                             onPointerDown={handlePointerDown}
                             onPointerMove={handlePointerMove}

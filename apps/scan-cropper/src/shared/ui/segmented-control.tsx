@@ -1,3 +1,4 @@
+import { ToggleGroup, ToggleGroupItem } from '@sharpening/core/components/toggle-group'
 import { cn } from '@shared/lib/utils'
 
 type SegmentedControlProps<T extends string> = {
@@ -16,21 +17,26 @@ export const SegmentedControl = <T extends string>({
     ariaLabel,
     disabled = false,
     className,
-}: SegmentedControlProps<T>) => (
-    <div role='group' aria-label={ariaLabel} className={cn('flex w-full overflow-hidden rounded-[2px] border border-border', className)}>
-        {options.map((option) => (
-            <button
-                key={option.value}
-                type='button'
-                aria-pressed={option.value === value}
-                disabled={disabled}
-                onClick={() => onChange(option.value)}
-                className={cn(
-                    'h-7 min-w-0 flex-1 px-2 text-[10px] font-medium whitespace-nowrap transition-colors disabled:opacity-40',
-                    option.value === value ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                )}>
-                {option.label}
-            </button>
-        ))}
-    </div>
-)
+}: SegmentedControlProps<T>) => {
+    const handleValueChange = (nextValue: string) => {
+        const selected = options.find((option) => option.value === nextValue)
+        if (selected) onChange(selected.value)
+    }
+
+    return (
+        <ToggleGroup
+            type='single'
+            size='sm'
+            value={value}
+            onValueChange={handleValueChange}
+            aria-label={ariaLabel}
+            disabled={disabled}
+            className={cn('flex w-full bg-transparent', className)}>
+            {options.map((option) => (
+                <ToggleGroupItem key={option.value} value={option.value} className='min-w-0 flex-1 border-e-0 px-2 whitespace-nowrap'>
+                    {option.label}
+                </ToggleGroupItem>
+            ))}
+        </ToggleGroup>
+    )
+}

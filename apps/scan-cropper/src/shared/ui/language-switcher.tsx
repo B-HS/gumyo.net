@@ -22,9 +22,9 @@ export const LanguageSwitcher: FC<LanguageSwitcherProps> = ({ onLocaleChange }) 
                     aria-pressed={value === locale}
                     onClick={() => (onLocaleChange ? onLocaleChange(value) : setLocale(value))}
                     className={cn(
-                        'px-1.5 py-1 text-[10px] font-medium tracking-[0.14em] uppercase transition-colors',
+                        'px-1.5 py-1 text-2xs font-medium tracking-[0.14em] uppercase transition-colors',
                         value === locale
-                            ? 'text-foreground underline decoration-scan decoration-2 underline-offset-4'
+                            ? 'text-foreground underline decoration-signal decoration-2 underline-offset-4'
                             : 'text-muted-foreground hover:text-foreground',
                     )}>
                     {LOCALE_LABEL[value]}

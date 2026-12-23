@@ -19,7 +19,7 @@ import { IMAGE_FILE_ACCEPT } from '@shared/lib/image-format'
 import { scanImage } from '@shared/lib/scan'
 import type { LoadedImage, RgbaImage } from '@shared/types/image'
 import { BrandMark } from '@shared/ui/brand-mark'
-import { Button } from '@shared/ui/button'
+import { Button } from '@sharpening/core/components/button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { GitHubLink } from '@shared/ui/github-link'
 import { LanguageSwitcher } from '@shared/ui/language-switcher'
@@ -262,13 +262,13 @@ export const DocumentScanner: FC = () => {
                         <section className='flex min-w-0 flex-col border-b border-border lg:border-r lg:border-b-0'>
                             <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 lg:h-11 lg:py-0'>
                                 <div className='flex min-w-0 items-center gap-2'>
-                                    <span className='max-w-[44vw] truncate font-mono text-[11px] sm:max-w-none'>{source.fileName}</span>
-                                    <span className='shrink-0 font-mono text-[10px] text-muted-foreground'>
+                                    <span className='max-w-[44vw] truncate font-mono text-2xs sm:max-w-none'>{source.fileName}</span>
+                                    <span className='shrink-0 font-mono text-2xs text-muted-foreground'>
                                         {source.width} × {source.height}
                                     </span>
                                 </div>
                                 <div className='flex flex-wrap items-center gap-2'>
-                                    <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                    <span className='text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                         {t('editor.modeLabel')}
                                     </span>
                                     <SegmentedControl
@@ -310,8 +310,8 @@ export const DocumentScanner: FC = () => {
                                 />
                             </div>
 
-                            <div className='flex items-start gap-2 border-t border-border px-3 py-2 text-[10px] leading-4 text-muted-foreground'>
-                                <span aria-hidden='true' className='mt-1.5 size-1 shrink-0 bg-scan' />
+                            <div className='flex items-start gap-2 border-t border-border px-3 py-2 text-2xs leading-4 text-muted-foreground'>
+                                <span aria-hidden='true' className='mt-1.5 size-1 shrink-0 bg-signal' />
                                 <span>
                                     {t('editor.hint')} <span className='hidden sm:inline'>{t('editor.hintKeyboard')}</span>
                                 </span>
@@ -335,21 +335,21 @@ export const DocumentScanner: FC = () => {
                     <div className='grid w-full lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[1.06fr_0.94fr]'>
                         <section className='flex flex-col justify-between border-b border-border lg:border-r lg:border-b-0'>
                             <div className='p-4 sm:p-6'>
-                                <span className='inline-flex items-center gap-2 text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase'>
-                                    <span aria-hidden='true' className='size-1.5 bg-scan' />
+                                <span className='inline-flex items-center gap-2 text-3xs font-medium tracking-(--sp-tracking-eyebrow) text-muted-foreground uppercase'>
+                                    <span aria-hidden='true' className='size-1.5 bg-signal' />
                                     {t('hero.badge')}
                                 </span>
                                 <h1 className='mt-8 max-w-[20ch] text-[2rem] leading-[1.02] font-medium tracking-[-0.045em] text-foreground sm:text-5xl lg:text-[2.8rem] xl:text-[3.8rem]'>
                                     <span className='block'>{t('hero.titleLine1')}</span>
                                     <span className='block'>
-                                        <span className='text-scan'>{t('hero.titleAccent')}</span>
+                                        <span className='text-signal'>{t('hero.titleAccent')}</span>
                                         {t('hero.titleRest')}
                                     </span>
                                 </h1>
-                                <p className='mt-6 max-w-[48ch] text-[13px] leading-6 text-muted-foreground'>{t('hero.description')}</p>
+                                <p className='mt-6 max-w-[48ch] text-sm leading-6 text-muted-foreground'>{t('hero.description')}</p>
                                 <a
                                     href={localizedPath(locale, '/pwa')}
-                                    className='mt-4 inline-flex items-center gap-1.5 text-[10px] tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground'>
+                                    className='mt-4 inline-flex items-center gap-1.5 text-2xs tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground'>
                                     <Download className='size-3' />
                                     {t('pwa.guideLink')}
                                 </a>
@@ -360,9 +360,9 @@ export const DocumentScanner: FC = () => {
                                     <li
                                         key={feature.titleKey}
                                         className='flex flex-col gap-2 border-b border-border px-4 py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0'>
-                                        <span className='font-mono text-[9px] text-scan'>0{index + 1}</span>
-                                        <span className='text-[11px] font-medium'>{t(feature.titleKey)}</span>
-                                        <span className='text-[10px] leading-4 text-muted-foreground'>{t(feature.bodyKey)}</span>
+                                        <span className='font-mono text-3xs text-signal'>0{index + 1}</span>
+                                        <span className='text-2xs font-medium'>{t(feature.titleKey)}</span>
+                                        <span className='text-2xs leading-4 text-muted-foreground'>{t(feature.bodyKey)}</span>
                                     </li>
                                 ))}
                             </ul>

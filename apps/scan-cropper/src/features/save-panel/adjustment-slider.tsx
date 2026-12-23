@@ -20,8 +20,8 @@ export const AdjustmentSlider: FC<AdjustmentSliderProps> = ({ label, value, min,
     return (
         <div>
             <div className='mb-1 flex items-center justify-between gap-2'>
-                <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>{label}</span>
-                <span className='font-mono text-[9px] text-muted-foreground'>{display}</span>
+                <span className='text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>{label}</span>
+                <span className='font-mono text-3xs text-muted-foreground'>{display}</span>
             </div>
             <input
                 type='range'

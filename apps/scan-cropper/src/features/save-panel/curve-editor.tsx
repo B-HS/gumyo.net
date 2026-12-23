@@ -196,7 +196,7 @@ export const CurveEditor: FC<CurveEditorProps> = ({ points, color, label, getPoi
                         aria-valuemax={100}
                         aria-valuenow={Math.round(point.y * 100)}
                         aria-orientation='vertical'
-                        className='cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-scan active:cursor-grabbing'
+                        className='cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal active:cursor-grabbing'
                         onPointerDown={(event) => handlePointPointerDown(event, index)}
                         onKeyDown={(event) => handlePointKeyDown(event, index)}>
                         <circle cx={point.x * VIEW_SIZE} cy={(1 - point.y) * VIEW_SIZE} r={HANDLE_HIT_RADIUS} fill='transparent' />

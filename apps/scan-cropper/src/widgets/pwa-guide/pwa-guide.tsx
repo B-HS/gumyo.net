@@ -59,7 +59,7 @@ export const PwaGuide: FC = () => {
                         <a
                             href={LOCALE_PATH[locale]}
                             aria-label={t('pwa.open')}
-                            className='inline-flex h-7 items-center gap-1.5 rounded-[2px] border border-border px-2 text-[10px] font-medium transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-scan'>
+                            className='inline-flex h-7 items-center gap-1.5 rounded-sm border border-border px-2 text-2xs font-medium transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal'>
                             <ScanLine className='size-3' />
                             <span className='hidden sm:inline'>{t('pwa.open')}</span>
                         </a>
@@ -70,19 +70,19 @@ export const PwaGuide: FC = () => {
             <main className='mx-auto flex w-full max-w-[1600px] flex-1 flex-col border-x border-border'>
                 <section className='grid gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-8 lg:py-14'>
                     <div>
-                        <p className='text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase'>{t('pwa.eyebrow')}</p>
+                        <p className='text-3xs font-medium tracking-(--sp-tracking-eyebrow) text-muted-foreground uppercase'>{t('pwa.eyebrow')}</p>
                         <h1 className='mt-3 max-w-[18ch] text-[2rem] leading-[1.02] font-medium tracking-[-0.045em] sm:text-5xl lg:text-[2.8rem]'>
                             {t('pwa.title')}
                         </h1>
-                        <p className='mt-5 max-w-[52ch] text-[13px] leading-6 text-muted-foreground'>{t('pwa.intro')}</p>
+                        <p className='mt-5 max-w-[52ch] text-sm leading-6 text-muted-foreground'>{t('pwa.intro')}</p>
                         <div className='mt-6 flex flex-wrap items-center gap-4'>
                             <a
                                 href={LOCALE_PATH[locale]}
-                                className='inline-flex h-9 items-center gap-2 border border-foreground bg-foreground px-4 text-[11px] font-medium text-background transition-opacity hover:opacity-80'>
+                                className='inline-flex h-9 items-center gap-2 border border-foreground bg-foreground px-4 text-2xs font-medium text-background transition-opacity hover:opacity-80'>
                                 <ScanLine className='size-3.5' />
                                 {t('pwa.open')}
                             </a>
-                            <span className='text-[10px] text-muted-foreground'>{t('seo.updated')}</span>
+                            <span className='text-2xs text-muted-foreground'>{t('seo.updated')}</span>
                         </div>
                     </div>
 
@@ -100,23 +100,23 @@ export const PwaGuide: FC = () => {
 
                 <section aria-labelledby='install-title' className='border-t border-border'>
                     <div className='px-4 py-10 sm:px-6 lg:px-8'>
-                        <h2 id='install-title' className='text-[10px] font-medium tracking-[0.16em] uppercase'>
+                        <h2 id='install-title' className='text-2xs font-medium tracking-(--sp-tracking-eyebrow) uppercase'>
                             {t('pwa.installTitle')}
                         </h2>
                         <div className='mt-6 grid gap-8 lg:grid-cols-3'>
                             {INSTALL_CARDS.map((card) => (
                                 <article key={card.titleKey} className='border-t border-border pt-4'>
-                                    <span className='font-mono text-[9px] text-scan'>{card.number}</span>
+                                    <span className='font-mono text-3xs text-signal'>{card.number}</span>
                                     <h3 className='mt-2 text-sm font-medium'>{t(card.titleKey)}</h3>
                                     <ol className='mt-3 space-y-2'>
                                         {card.stepKeys.map((stepKey, index) => (
-                                            <li key={stepKey} className='flex gap-2 text-[11px] leading-5 text-muted-foreground'>
-                                                <span className='font-mono text-[9px] text-scan'>{index + 1}</span>
+                                            <li key={stepKey} className='flex gap-2 text-2xs leading-5 text-muted-foreground'>
+                                                <span className='font-mono text-3xs text-signal'>{index + 1}</span>
                                                 <span>{t(stepKey)}</span>
                                             </li>
                                         ))}
                                     </ol>
-                                    <p className='mt-3 text-[10px] leading-4 text-muted-foreground'>{t(card.noteKey)}</p>
+                                    <p className='mt-3 text-2xs leading-4 text-muted-foreground'>{t(card.noteKey)}</p>
                                 </article>
                             ))}
                         </div>
@@ -127,22 +127,22 @@ export const PwaGuide: FC = () => {
                     <div className='grid gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8'>
                         <article>
                             <h2 className='text-sm font-medium'>{t('pwa.offline.title')}</h2>
-                            <p className='mt-2 text-[11px] leading-5 text-muted-foreground'>{t('pwa.offline.body')}</p>
+                            <p className='mt-2 text-2xs leading-5 text-muted-foreground'>{t('pwa.offline.body')}</p>
                         </article>
                         <article>
                             <h2 className='text-sm font-medium'>{t('pwa.privacy.title')}</h2>
-                            <p className='mt-2 text-[11px] leading-5 text-muted-foreground'>{t('pwa.privacy.body')}</p>
+                            <p className='mt-2 text-2xs leading-5 text-muted-foreground'>{t('pwa.privacy.body')}</p>
                         </article>
                     </div>
                 </section>
 
                 <div className='border-t border-border px-4 py-8 sm:px-6 lg:px-8'>
                     <h2 className='text-sm font-medium'>{t('pwa.photos.title')}</h2>
-                    <p className='mt-2 max-w-[70ch] text-[11px] leading-5 text-muted-foreground'>{t('pwa.photos.body')}</p>
-                    <p className='mt-4 text-[10px] leading-5 text-muted-foreground'>{t('pwa.note')}</p>
+                    <p className='mt-2 max-w-[70ch] text-2xs leading-5 text-muted-foreground'>{t('pwa.photos.body')}</p>
+                    <p className='mt-4 text-2xs leading-5 text-muted-foreground'>{t('pwa.note')}</p>
                     <a
                         href={LOCALE_PATH[locale]}
-                        className='mt-4 inline-flex items-center gap-1.5 text-[10px] tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground'>
+                        className='mt-4 inline-flex items-center gap-1.5 text-2xs tracking-[0.08em] text-muted-foreground uppercase transition-colors hover:text-foreground'>
                         <ArrowLeft className='size-3' />
                         {t('pwa.back')}
                     </a>

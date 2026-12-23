@@ -14,10 +14,11 @@
         "assets": "bun run scripts/generate-assets.ts"
     },
     "dependencies": {
+        "@sharpening/core": "catalog:",
+        "@sharpening/css": "catalog:",
         "@vercel/analytics": "catalog:",
         "@vercel/otel": "^2.3.0",
         "@vercel/speed-insights": "catalog:",
-        "class-variance-authority": "catalog:",
         "clsx": "catalog:",
         "heic2any": "^0.0.4",
         "lucide-react": "catalog:",

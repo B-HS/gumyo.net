@@ -41,7 +41,7 @@ export const MixerPanel: FC<MixerPanelProps> = ({ mixer, range, onRangeChange, o
             <div
                 role='group'
                 aria-label={t('adjust.mixer.rangeLabel')}
-                className='grid grid-cols-4 gap-px overflow-hidden rounded-[2px] border border-border bg-border'>
+                className='grid grid-cols-4 gap-px overflow-hidden rounded-sm border border-border bg-border'>
                 {RANGE_OPTIONS.map((option) => (
                     <button
                         key={option.value}
@@ -49,7 +49,7 @@ export const MixerPanel: FC<MixerPanelProps> = ({ mixer, range, onRangeChange, o
                         aria-pressed={range === option.value}
                         onClick={() => onRangeChange(option.value)}
                         className={cn(
-                            'flex h-7 items-center justify-center gap-1 text-[8px] font-medium tracking-[0.02em] uppercase transition-colors',
+                            'flex h-7 items-center justify-center gap-1 text-3xs font-medium tracking-[0.02em] uppercase transition-colors',
                             range === option.value
                                 ? 'bg-foreground text-background'
                                 : 'bg-background text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -75,7 +75,7 @@ export const MixerPanel: FC<MixerPanelProps> = ({ mixer, range, onRangeChange, o
                 ))}
             </div>
 
-            <p className='text-[9px] leading-3 text-muted-foreground'>{t('adjust.mixer.hint')}</p>
+            <p className='text-3xs leading-3 text-muted-foreground'>{t('adjust.mixer.hint')}</p>
         </div>
     )
 }

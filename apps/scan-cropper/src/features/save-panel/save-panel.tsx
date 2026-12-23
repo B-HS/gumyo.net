@@ -41,7 +41,7 @@ import { shareImage } from '@shared/lib/share-image'
 import { useShareCapability } from '@shared/lib/use-share-capability'
 import { cn } from '@shared/lib/utils'
 import type { RgbaImage } from '@shared/types/image'
-import { Button } from '@shared/ui/button'
+import { Button } from '@sharpening/core/components/button'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { AdjustmentSlider } from '@features/save-panel/adjustment-slider'
 import {
@@ -381,16 +381,16 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
     return (
         <aside className='flex min-h-0 flex-col bg-background lg:sticky lg:top-12 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto'>
-            <div className='flex items-center justify-between gap-2 border-b border-border px-3 py-2 lg:h-11 lg:py-0'>
-                <h2 className='text-[10px] font-medium tracking-[0.16em] uppercase'>{t('result.title')}</h2>
+            <div className='flex items-center justify-between gap-2 border-b border-border px-3 py-2 lg:h-11 lg:shrink-0 lg:py-0'>
+                <h2 className='text-2xs font-medium tracking-(--sp-tracking-eyebrow) uppercase'>{t('result.title')}</h2>
                 {result &&
                     (isStale ? (
-                        <span className='inline-flex items-center gap-1.5 text-[9px] tracking-[0.1em] text-scan uppercase'>
-                            <span className='size-1.5 bg-scan' />
+                        <span className='inline-flex items-center gap-1.5 text-3xs tracking-[0.1em] text-signal uppercase'>
+                            <span className='size-1.5 bg-signal' />
                             {t('result.changed')}
                         </span>
                     ) : (
-                        <span className='inline-flex items-center gap-1.5 text-[9px] tracking-[0.1em] text-muted-foreground uppercase'>
+                        <span className='inline-flex items-center gap-1.5 text-3xs tracking-[0.1em] text-muted-foreground uppercase'>
                             <span className='size-1.5 bg-foreground' />
                             {t('result.latest')}
                         </span>
@@ -410,8 +410,8 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                     {!result && !isProcessing && (
                         <div className='absolute inset-0 flex flex-col items-center justify-center p-4 text-center'>
                             <ScanLine className='size-5 text-muted-foreground' />
-                            <p className='mt-3 text-[11px] font-medium'>{t('result.emptyTitle')}</p>
-                            <p className='mt-1 max-w-[24ch] text-[10px] leading-4 text-muted-foreground'>{t('result.emptyBody')}</p>
+                            <p className='mt-3 text-2xs font-medium'>{t('result.emptyTitle')}</p>
+                            <p className='mt-1 max-w-[24ch] text-2xs leading-4 text-muted-foreground'>{t('result.emptyBody')}</p>
                             <Button variant='outline' size='sm' className='mt-3' onClick={onScan} disabled={isProcessing || isSourceLoading}>
                                 {t('result.scanCta')}
                             </Button>
@@ -419,8 +419,8 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                     )}
                     {isProcessing && (
                         <div className='absolute inset-0 z-10 flex items-center justify-center bg-background/80'>
-                            <span role='status' className='flex items-center gap-1.5 text-[10px] font-medium tracking-[0.12em] uppercase'>
-                                <Loader2 className='size-3.5 animate-spin text-scan' />
+                            <span role='status' className='flex items-center gap-1.5 text-2xs font-medium tracking-[0.12em] uppercase'>
+                                <Loader2 className='size-3.5 animate-spin text-signal' />
                                 {t('result.scanning')}
                             </span>
                         </div>
@@ -428,7 +428,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                 </div>
 
                 {result && (
-                    <div className='mt-2 flex items-center justify-between gap-2 text-[9px] tracking-[0.1em] text-muted-foreground uppercase'>
+                    <div className='mt-2 flex items-center justify-between gap-2 text-3xs tracking-[0.1em] text-muted-foreground uppercase'>
                         <span>{t('save.previewNote')}</span>
                         {outputSize && (
                             <span className='font-mono'>{t('save.outputSize', { width: outputSize.width, height: outputSize.height })}</span>
@@ -437,20 +437,20 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                 )}
 
                 {result && (
-                    <div className='mt-2 flex items-center justify-between gap-2 border-t border-border pt-2 text-[10px] text-muted-foreground'>
+                    <div className='mt-2 flex items-center justify-between gap-2 border-t border-border pt-2 text-2xs text-muted-foreground'>
                         <span>{t('result.meta', { mode: t(SCAN_MODE_KEY[mode]), width: result.width, height: result.height })}</span>
                         <span>{t('result.processed')}</span>
                     </div>
                 )}
 
-                {result && isStale && <p className='mt-2 text-[10px] leading-4 text-scan'>{t('save.staleNote')}</p>}
+                {result && isStale && <p className='mt-2 text-2xs leading-4 text-signal'>{t('save.staleNote')}</p>}
             </div>
 
             <div className='p-3'>
                 <div className='flex items-baseline justify-between gap-2'>
-                    <h3 className='text-[10px] font-medium tracking-[0.16em] uppercase'>{t('save.heading')}</h3>
+                    <h3 className='text-2xs font-medium tracking-(--sp-tracking-eyebrow) uppercase'>{t('save.heading')}</h3>
                     {outputSize && (
-                        <span className='font-mono text-[9px] text-muted-foreground'>
+                        <span className='font-mono text-3xs text-muted-foreground'>
                             {t('save.outputSize', { width: outputSize.width, height: outputSize.height })}
                         </span>
                     )}
@@ -459,9 +459,9 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                 <div className='mt-3 space-y-3'>
                     <div>
                         <div className='mb-1 flex items-center justify-between'>
-                            <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>{t('save.resolution')}</span>
+                            <span className='text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>{t('save.resolution')}</span>
                             {customWidth.trim() !== '' && (
-                                <span className='text-[9px] tracking-[0.08em] text-scan uppercase'>{t('save.customWidth')}</span>
+                                <span className='text-3xs tracking-[0.08em] text-signal uppercase'>{t('save.customWidth')}</span>
                             )}
                         </div>
                         <SegmentedControl
@@ -475,7 +475,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
                     <div className={cn('grid gap-2', format === 'jpeg' ? 'grid-cols-2' : 'grid-cols-1')}>
                         <div>
-                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                            <span className='mb-1 block text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                 {t('save.format')}
                             </span>
                             <SegmentedControl
@@ -489,10 +489,10 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                         {format === 'jpeg' && (
                             <div>
                                 <div className='mb-1 flex items-center justify-between'>
-                                    <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                    <span className='text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                         {t('save.quality')}
                                     </span>
-                                    <span className='font-mono text-[9px] text-muted-foreground'>{qualityPercent}%</span>
+                                    <span className='font-mono text-3xs text-muted-foreground'>{qualityPercent}%</span>
                                 </div>
                                 <input
                                     type='range'
@@ -511,15 +511,13 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
                     <div className='flex items-baseline justify-between gap-2 border-t border-border pt-3'>
                         <div>
-                            <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
-                                {t('save.estimatedSize')}
-                            </span>
+                            <span className='text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>{t('save.estimatedSize')}</span>
                             <p className='mt-1 font-mono text-lg leading-none'>{estimatedLabel}</p>
                         </div>
-                        <span className='font-mono text-[9px] text-muted-foreground'>{formatLabel}</span>
+                        <span className='font-mono text-3xs text-muted-foreground'>{formatLabel}</span>
                     </div>
 
-                    {hasExportError && <p className='text-[10px] leading-4 text-scan'>{t('errors.saveFailed')}</p>}
+                    {hasExportError && <p className='text-2xs leading-4 text-signal'>{t('errors.saveFailed')}</p>}
 
                     {isMobileShare ? (
                         <>
@@ -531,7 +529,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                 <Download className='size-3.5' />
                                 {t('save.downloadFile')}
                             </Button>
-                            <p className='text-center text-[9px] leading-4 text-muted-foreground'>{t('save.shareHint')}</p>
+                            <p className='text-center text-3xs leading-4 text-muted-foreground'>{t('save.shareHint')}</p>
                         </>
                     ) : (
                         <>
@@ -550,14 +548,14 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                     {t('save.share')}
                                 </Button>
                             )}
-                            <p className='text-center text-[9px] leading-4 text-muted-foreground'>{t('save.localNote')}</p>
+                            <p className='text-center text-3xs leading-4 text-muted-foreground'>{t('save.localNote')}</p>
                         </>
                     )}
 
                     <details className='group border-t border-border pt-2'>
-                        <summary className='flex cursor-pointer list-none items-center justify-between py-1 text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase [&::-webkit-details-marker]:hidden'>
+                        <summary className='flex cursor-pointer list-none items-center justify-between py-1 text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase [&::-webkit-details-marker]:hidden'>
                             <span className='inline-flex items-center gap-1.5'>
-                                <span className={cn('size-1', hasAdvanced ? 'bg-scan' : 'bg-border')} />
+                                <span className={cn('size-1', hasAdvanced ? 'bg-signal' : 'bg-border')} />
                                 {t('save.advanced')}
                             </span>
                             <ChevronDown className='size-3 transition-transform group-open:rotate-180' />
@@ -567,7 +565,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                             <div
                                 role='tablist'
                                 aria-label={t('save.adjustments')}
-                                className='grid grid-cols-4 gap-px overflow-hidden rounded-[2px] border border-border bg-border'>
+                                className='grid grid-cols-4 gap-px overflow-hidden rounded-sm border border-border bg-border'>
                                 {ADJUSTMENT_TABS.map((tab) => (
                                     <button
                                         key={tab.value}
@@ -578,7 +576,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                         aria-controls='adjustment-panel'
                                         onClick={() => setActiveAdjustmentTab(tab.value)}
                                         className={cn(
-                                            'h-7 px-0.5 text-[8px] font-medium tracking-[0.02em] whitespace-nowrap uppercase transition-colors',
+                                            'h-7 px-0.5 text-3xs font-medium tracking-[0.02em] whitespace-nowrap uppercase transition-colors',
                                             activeAdjustmentTab === tab.value
                                                 ? 'bg-foreground text-background'
                                                 : 'bg-background text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -590,14 +588,14 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
 
                             <div role='tabpanel' id='adjustment-panel' aria-labelledby={`adjust-tab-${activeAdjustmentTab}`} className='pt-3'>
                                 <div className='mb-2 flex items-center justify-between gap-2'>
-                                    <span className='text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                    <span className='text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                         {t(activeAdjustmentTabInfo.labelKey)}
                                     </span>
                                     <button
                                         type='button'
                                         onClick={handleResetTab}
                                         disabled={!hasActiveTabAdjustments}
-                                        className='inline-flex items-center gap-1 text-[9px] tracking-[0.06em] text-muted-foreground uppercase transition-colors hover:text-foreground disabled:opacity-40'>
+                                        className='inline-flex items-center gap-1 text-3xs tracking-[0.06em] text-muted-foreground uppercase transition-colors hover:text-foreground disabled:opacity-40'>
                                         <RotateCcw className='size-2.5' />
                                         {t('save.resetTab')}
                                     </button>
@@ -606,7 +604,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                 {activeAdjustmentTab === 'output' && (
                                     <div className='space-y-3'>
                                         <div>
-                                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                            <span className='mb-1 block text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                                 {t('save.customWidth')}
                                             </span>
                                             <input
@@ -618,18 +616,18 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                                 onChange={handleCustomWidthChange}
                                                 placeholder={t('save.auto')}
                                                 disabled={!result}
-                                                className='h-8 w-full rounded-[2px] border border-border bg-transparent px-2 font-mono text-[11px] text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground disabled:opacity-40'
+                                                className='h-8 w-full rounded-sm border border-border bg-transparent px-2 font-mono text-2xs text-foreground outline-none placeholder:text-muted-foreground focus:border-foreground disabled:opacity-40'
                                             />
-                                            <p className='mt-1 text-[9px] leading-3 text-muted-foreground'>
+                                            <p className='mt-1 text-3xs leading-3 text-muted-foreground'>
                                                 {t('save.customWidthHint', { max: rotatedSize?.width ?? 0 })}
                                             </p>
                                         </div>
 
                                         <div>
-                                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                            <span className='mb-1 block text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                                 {t('save.rotation')}
                                             </span>
-                                            <div className='grid grid-cols-4 overflow-hidden rounded-[2px] border border-border'>
+                                            <div className='grid grid-cols-4 overflow-hidden rounded-sm border border-border'>
                                                 {ROTATIONS.map((degrees) => (
                                                     <button
                                                         key={degrees}
@@ -638,7 +636,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                                         disabled={!result}
                                                         onClick={() => setRotation(degrees)}
                                                         className={cn(
-                                                            'h-7 border-r border-border font-mono text-[10px] transition-colors last:border-r-0 disabled:opacity-40',
+                                                            'h-7 border-r border-border font-mono text-2xs transition-colors last:border-r-0 disabled:opacity-40',
                                                             rotation === degrees
                                                                 ? 'bg-foreground text-background'
                                                                 : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -650,7 +648,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                         </div>
 
                                         <div>
-                                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                            <span className='mb-1 block text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                                 {t('save.flip')}
                                             </span>
                                             <div className='grid grid-cols-2 gap-1'>
@@ -660,7 +658,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                                     disabled={!result}
                                                     onClick={() => setFlipX((value) => !value)}
                                                     className={cn(
-                                                        'flex h-7 items-center justify-center gap-1 rounded-[2px] border text-[10px] transition-colors disabled:opacity-40',
+                                                        'flex h-7 items-center justify-center gap-1 rounded-sm border text-2xs transition-colors disabled:opacity-40',
                                                         flipX
                                                             ? 'border-foreground bg-foreground text-background'
                                                             : 'border-border text-muted-foreground hover:text-foreground',
@@ -674,7 +672,7 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                                     disabled={!result}
                                                     onClick={() => setFlipY((value) => !value)}
                                                     className={cn(
-                                                        'flex h-7 items-center justify-center gap-1 rounded-[2px] border text-[10px] transition-colors disabled:opacity-40',
+                                                        'flex h-7 items-center justify-center gap-1 rounded-sm border text-2xs transition-colors disabled:opacity-40',
                                                         flipY
                                                             ? 'border-foreground bg-foreground text-background'
                                                             : 'border-border text-muted-foreground hover:text-foreground',
@@ -686,19 +684,19 @@ export const SavePanel: FC<SavePanelProps> = ({ result, resultVersion, mode, sou
                                         </div>
 
                                         <div>
-                                            <span className='mb-1 block text-[9px] font-medium tracking-[0.12em] text-muted-foreground uppercase'>
+                                            <span className='mb-1 block text-3xs font-medium tracking-[0.12em] text-muted-foreground uppercase'>
                                                 {t('save.fileName')}
                                             </span>
-                                            <div className='flex items-center rounded-[2px] border border-border focus-within:border-foreground'>
+                                            <div className='flex items-center rounded-sm border border-border focus-within:border-foreground'>
                                                 <input
                                                     type='text'
                                                     value={fileName}
                                                     onChange={handleFileNameChange}
                                                     placeholder={defaultBase}
                                                     disabled={!result}
-                                                    className='h-8 min-w-0 flex-1 bg-transparent px-2 font-mono text-[11px] text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-40'
+                                                    className='h-8 min-w-0 flex-1 bg-transparent px-2 font-mono text-2xs text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-40'
                                                 />
-                                                <span className='border-l border-border px-2 font-mono text-[10px] text-muted-foreground'>
+                                                <span className='border-l border-border px-2 font-mono text-2xs text-muted-foreground'>
                                                     .{format === 'jpeg' ? 'jpg' : 'png'}
                                                 </span>
                                             </div>

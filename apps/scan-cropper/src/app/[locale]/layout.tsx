@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import type { Metadata, Viewport } from 'next'
+import { Toaster } from '@sharpening/core/components/toast'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { LOCALES, resolveLocale } from '@shared/i18n/locale'
 import { buildMetadata, buildViewport } from '@shared/seo/metadata'
-import { AppToaster } from '@shared/ui/app-toaster'
 import { PwaRegistration } from '@shared/ui/pwa-registration'
 import '@app/globals.css'
 
@@ -28,10 +28,10 @@ const LocaleLayout = async ({ children, params }: LocaleLayoutProps) => {
     const isVercel = process.env.VERCEL === '1'
 
     return (
-        <html lang={resolvedLocale}>
+        <html lang={resolvedLocale} data-scroll-behavior='smooth' data-theme='light' data-palette='warm' data-radius='micro'>
             <body className='min-h-dvh'>
                 {children}
-                <AppToaster />
+                <Toaster position='top-center' />
                 <PwaRegistration />
                 {isVercel && (
                     <>

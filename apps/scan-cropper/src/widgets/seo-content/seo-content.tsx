@@ -25,13 +25,13 @@ export const SeoContent: FC = () => {
         <section aria-labelledby='about-title' className='border-t border-border'>
             <div className='mx-auto grid w-full max-w-[1600px] gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16 lg:px-8 lg:py-16'>
                 <div>
-                    <p className='text-[9px] font-medium tracking-[0.16em] text-muted-foreground uppercase'>{t('seo.howItWorks')}</p>
+                    <p className='text-3xs font-medium tracking-(--sp-tracking-eyebrow) text-muted-foreground uppercase'>{t('seo.howItWorks')}</p>
                     <h2 id='about-title' className='mt-3 max-w-[24ch] text-2xl leading-tight font-medium tracking-[-0.035em] sm:text-3xl'>
                         {t('seo.heading')}
                     </h2>
-                    <p className='mt-5 max-w-[54ch] text-[13px] leading-6 text-muted-foreground'>{t('seo.intro')}</p>
-                    <p className='mt-3 max-w-[54ch] text-[13px] leading-6 text-muted-foreground'>{t('seo.introSecondary')}</p>
-                    <p className='mt-5 text-[10px] leading-5 text-muted-foreground'>
+                    <p className='mt-5 max-w-[54ch] text-sm leading-6 text-muted-foreground'>{t('seo.intro')}</p>
+                    <p className='mt-3 max-w-[54ch] text-sm leading-6 text-muted-foreground'>{t('seo.introSecondary')}</p>
+                    <p className='mt-5 text-2xs leading-5 text-muted-foreground'>
                         {t('seo.byline')} ·{' '}
                         <a
                             href={`mailto:${AUTHOR_EMAIL}`}
@@ -45,9 +45,9 @@ export const SeoContent: FC = () => {
                 <div className='grid gap-x-8 gap-y-6 sm:grid-cols-2'>
                     {STEPS.map((step) => (
                         <article key={step.titleKey} className='border-t border-border pt-3'>
-                            <span className='font-mono text-[9px] text-scan'>{step.number}</span>
+                            <span className='font-mono text-3xs text-signal'>{step.number}</span>
                             <h3 className='mt-2 text-sm font-medium'>{t(step.titleKey)}</h3>
-                            <p className='mt-1.5 text-[11px] leading-5 text-muted-foreground'>{t(step.bodyKey)}</p>
+                            <p className='mt-1.5 text-2xs leading-5 text-muted-foreground'>{t(step.bodyKey)}</p>
                         </article>
                     ))}
                 </div>
@@ -57,8 +57,8 @@ export const SeoContent: FC = () => {
                 <div className='mx-auto grid w-full max-w-[1600px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-3 lg:px-8'>
                     {DETAILS.map((detail) => (
                         <article key={detail.titleKey}>
-                            <h3 className='text-[11px] font-medium tracking-[0.02em]'>{t(detail.titleKey)}</h3>
-                            <p className='mt-2 text-[11px] leading-5 text-muted-foreground'>{t(detail.bodyKey)}</p>
+                            <h3 className='text-2xs font-medium tracking-[0.02em]'>{t(detail.titleKey)}</h3>
+                            <p className='mt-2 text-2xs leading-5 text-muted-foreground'>{t(detail.bodyKey)}</p>
                         </article>
                     ))}
                 </div>
@@ -68,14 +68,14 @@ export const SeoContent: FC = () => {
                 <div className='mx-auto grid w-full max-w-[1600px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8'>
                     <article>
                         <h3 className='text-sm font-medium'>{t('seo.whyTitle')}</h3>
-                        <p className='mt-2 text-[11px] leading-5 text-muted-foreground'>{t('seo.whyBody')}</p>
+                        <p className='mt-2 text-2xs leading-5 text-muted-foreground'>{t('seo.whyBody')}</p>
                     </article>
                     <article>
                         <h3 className='text-sm font-medium'>{t('seo.tipsTitle')}</h3>
-                        <p className='mt-2 text-[11px] leading-5 text-muted-foreground'>{t('seo.tipsBody')}</p>
-                        <h3 className='mt-6 text-[11px] font-medium tracking-[0.02em]'>{t('seo.formatsTitle')}</h3>
-                        <p className='mt-2 text-[11px] leading-5 text-muted-foreground'>{t('seo.formatsBody')}</p>
-                        <p className='mt-4 text-[10px] leading-5 text-muted-foreground'>
+                        <p className='mt-2 text-2xs leading-5 text-muted-foreground'>{t('seo.tipsBody')}</p>
+                        <h3 className='mt-6 text-2xs font-medium tracking-[0.02em]'>{t('seo.formatsTitle')}</h3>
+                        <p className='mt-2 text-2xs leading-5 text-muted-foreground'>{t('seo.formatsBody')}</p>
+                        <p className='mt-4 text-2xs leading-5 text-muted-foreground'>
                             {t('seo.contact')}{' '}
                             <a
                                 href={`mailto:${AUTHOR_EMAIL}`}
