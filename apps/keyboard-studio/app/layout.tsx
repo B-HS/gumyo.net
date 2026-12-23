@@ -2,7 +2,7 @@ import { ThemeProvider } from '@lib/providers/theme-provider'
 import { Toaster } from '@ui/sonner'
 import { Metadata } from 'next'
 import { FC, PropsWithChildren } from 'react'
-import './globals.css'
+import '@app/globals.css'
 
 const APP_NAME = 'Keyboard Studio'
 const APP_DESCRIPTION =

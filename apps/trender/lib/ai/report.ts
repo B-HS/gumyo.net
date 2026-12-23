@@ -1,7 +1,7 @@
 import { getArticlesForPeriod, insertReport, reportExists, type ReportKind } from '@entities/report/report.repo'
 import type { Lang, Vendor } from '@entities/source/provider.type'
 import { getEnv } from '@lib/env'
-import { callCodex } from './codex'
+import { callCodex } from '@lib/ai/codex'
 
 const VENDOR_LABEL: Record<Vendor, string> = {
     openai: 'OpenAI',

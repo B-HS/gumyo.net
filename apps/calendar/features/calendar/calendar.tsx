@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib/utils'
 import type { FC, PropsWithChildren } from 'react'
 import type { CalendarEvent, CalendarGroup, CalendarLocale } from '@/entities/calendar/types'
 import { CalendarContext, useCalendarProvider } from '@/shared/hooks/use-calendar'
-import { CalendarErrorBoundary } from './calendar-error-boundary'
+import { CalendarErrorBoundary } from '@features/calendar/calendar-error-boundary'
 
 type CalendarProviderProps = PropsWithChildren<{
     events: CalendarEvent[]

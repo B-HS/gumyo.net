@@ -1,7 +1,7 @@
 'use client'
 
 import { ko } from '@/shared/lib/i18n'
-import type { CalendarEvent, CalendarGroup } from './types'
+import type { CalendarEvent, CalendarGroup } from '@entities/calendar/types'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -16,7 +16,7 @@ import {
     regenerateTokenAction,
     updateEventAction,
     updateGroupAction,
-} from './api'
+} from '@entities/calendar/api'
 
 export const CALENDAR_QUERY_KEY = {
     EVENTS: {

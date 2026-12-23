@@ -2,9 +2,9 @@ import { describe, expect, test } from 'vitest'
 import { getKeyboardBoundsU, getKeyCenterMm, KEY_UNIT_MM, Point } from '@entities/kle/geometry'
 import { parseKle } from '@entities/kle/parse'
 import { KLE_PRESETS } from '@entities/kle/presets'
-import { buildPlate, getUsableKeys, isKeyStabilized } from './generate'
-import { ANSI_60_DEFAULT_GEOMETRY, MIXED_DEFAULT_GEOMETRY, MX_OPEN_DEFAULT_GEOMETRY } from './generate.fixtures'
-import { DEFAULT_PLATE_OPTIONS } from './types'
+import { buildPlate, getUsableKeys, isKeyStabilized } from '@entities/plate/generate'
+import { ANSI_60_DEFAULT_GEOMETRY, MIXED_DEFAULT_GEOMETRY, MX_OPEN_DEFAULT_GEOMETRY } from '@entities/plate/generate.fixtures'
+import { DEFAULT_PLATE_OPTIONS } from '@entities/plate/types'
 
 const ansi60Raw = KLE_PRESETS.find((preset) => preset.id === 'ansi-60')?.raw ?? []
 

@@ -1,7 +1,17 @@
 import type { Metadata, Viewport } from 'next'
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@shared/i18n/locale'
 import { MESSAGES } from '@shared/i18n/messages'
-import { AUTHOR_NAME, localePageUrl, OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH, OG_LOCALE, SEO_KEYWORDS, SITE_NAME, SITE_URL } from './site'
+import {
+    AUTHOR_NAME,
+    localePageUrl,
+    OG_IMAGE_HEIGHT,
+    OG_IMAGE_PATH,
+    OG_IMAGE_WIDTH,
+    OG_LOCALE,
+    SEO_KEYWORDS,
+    SITE_NAME,
+    SITE_URL,
+} from '@shared/seo/site'
 
 const buildPageMetadata = (locale: Locale, path: string, title: string, description: string): Metadata => {
     const messages = MESSAGES[locale]

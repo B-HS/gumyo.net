@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { parseKle } from './parse'
-import { KLE_PRESETS } from './presets'
+import { parseKle } from '@entities/kle/parse'
+import { KLE_PRESETS } from '@entities/kle/presets'
 
 describe('KLE_PRESETS registry', () => {
     test('exposes the known preset ids with no duplicates', () => {

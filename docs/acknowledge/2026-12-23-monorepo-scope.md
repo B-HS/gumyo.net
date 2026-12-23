@@ -9,6 +9,7 @@
 - 자체 모노레포인 `R-BMS` 와 `LazyEnvironment`, Rust 로 포팅해 Lightsail 로 옮기는 `b-hub` 는 제외한다.
 - 커밋 이력은 가져오지 않고 현재 파일만 옮긴다.
 - 레포는 `B-HS/gumyo.net` 을 쓴다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다.
+- Sharpening 시안(badge, luck, trender, keyboard-studio)을 승인했다. resume 은 제출용 이력서라서 기존 레이아웃을 유지하고 토큰만 바꾼다.
 
 ## 대상 11개
 

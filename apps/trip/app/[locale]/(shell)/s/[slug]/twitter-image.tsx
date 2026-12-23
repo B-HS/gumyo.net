@@ -1,4 +1,4 @@
-import OpenGraphImage, { contentType, size } from './opengraph-image'
+import OpenGraphImage, { contentType, size } from '@/app/[locale]/(shell)/s/[slug]/opengraph-image'
 
 export const runtime = 'nodejs'
 export { contentType, size }

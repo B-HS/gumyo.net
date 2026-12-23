@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { parseKle } from '@entities/kle/parse'
-import { buildPlate } from './generate'
-import { plateToStl } from './export-stl'
-import { DEFAULT_PLATE_OPTIONS } from './types'
-import { plateToMesh } from './to-mesh'
+import { buildPlate } from '@entities/plate/generate'
+import { plateToStl } from '@entities/plate/export-stl'
+import { DEFAULT_PLATE_OPTIONS } from '@entities/plate/types'
+import { plateToMesh } from '@entities/plate/to-mesh'
 
 const STL_HEADER_BYTES = 80
 const COORDS_PER_TRIANGLE = 9

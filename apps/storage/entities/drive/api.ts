@@ -13,7 +13,7 @@ import type {
     DriveQuota,
     DriveSortField,
     DriveSortOrder,
-} from './type'
+} from '@entities/drive/type'
 
 export const createFolder = async (input: DriveFolderCreateInput) => {
     return serverFetch<DriveFolder>(DRIVE_API_PATH.FOLDERS, {

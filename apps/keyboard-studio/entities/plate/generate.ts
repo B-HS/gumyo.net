@@ -1,7 +1,7 @@
 import { isEncoderKey } from '@entities/kle/encoder'
 import { getKeyboardBoundsU, getKeyCenterMm, KEY_UNIT_MM, Point, rotatePoint, roundCoordinate } from '@entities/kle/geometry'
 import { KleKey } from '@entities/kle/types'
-import { PlateGeometry, PlateOptions, STABILIZER_STYLES, SWITCH_CUTOUT_DEFAULTS } from './types'
+import { PlateGeometry, PlateOptions, STABILIZER_STYLES, SWITCH_CUTOUT_DEFAULTS } from '@entities/plate/types'
 
 const MX_OPEN_NOTCH_DEPTH_MM = 0.8
 const MX_OPEN_NOTCH_HEIGHT_MM = 3.5

@@ -4,7 +4,7 @@ import type { FC } from 'react'
 import type { ColorMixerAdjustments, ColorMixerRange, ColorMixerValue } from '@shared/lib/color-adjustments'
 import { useI18n } from '@shared/i18n/use-i18n'
 import { cn } from '@shared/lib/utils'
-import { AdjustmentSlider } from './adjustment-slider'
+import { AdjustmentSlider } from '@features/save-panel/adjustment-slider'
 
 type MixerPanelProps = {
     mixer: ColorMixerAdjustments

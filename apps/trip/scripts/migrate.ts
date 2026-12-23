@@ -1,7 +1,7 @@
 import { drizzle } from 'drizzle-orm/mysql2'
 import { migrate } from 'drizzle-orm/mysql2/migrator'
 import mysql from 'mysql2'
-import { getEnv } from '../shared/lib/env'
+import { getEnv } from '@/shared/lib/env'
 
 const MIGRATIONS_FOLDER = './drizzle'
 const MIGRATIONS_TABLE = 'trip___drizzle_migrations'

@@ -1,8 +1,8 @@
-import type { Provider } from './provider.type'
+import type { Provider } from '@entities/source/provider.type'
 import { createAggregatorProvider, createArticleProvider, createFeedFullProvider } from '@lib/crawl/factories'
-import { createZennProvider } from './providers/zenn'
-import { createQiitaProvider } from './providers/qiita'
-import { createKakaoProvider } from './providers/kakaotech'
+import { createZennProvider } from '@entities/source/providers/zenn'
+import { createQiitaProvider } from '@entities/source/providers/qiita'
+import { createKakaoProvider } from '@entities/source/providers/kakaotech'
 
 export const PROVIDERS: Provider[] = [
     createZennProvider('ai'),

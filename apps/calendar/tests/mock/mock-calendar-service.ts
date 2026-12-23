@@ -1,5 +1,5 @@
 import type { CalendarEvent, CalendarGroup } from '@/entities/calendar/types'
-import type { CalendarService, CalendarServiceResult } from './calendar-service'
+import type { CalendarService, CalendarServiceResult } from '@/tests/mock/calendar-service'
 
 const ok = <T>(data: T): CalendarServiceResult<T> => ({ success: true, data })
 const err = (code: string, message: string): CalendarServiceResult<never> => ({ success: false, error: { code, message } })

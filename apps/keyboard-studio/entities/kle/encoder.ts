@@ -1,4 +1,4 @@
-import type { KleKey } from './types'
+import type { KleKey } from '@entities/kle/types'
 
 export const ROTARY_ENCODER_SM = 'rot_ec11'
 

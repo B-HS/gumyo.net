@@ -15,7 +15,7 @@ import { MotionProvider } from '@/shared/ui/motion-provider'
 import { Toaster } from '@/shared/ui/sonner'
 import { ThemeProvider } from '@/shared/ui/theme-provider'
 import { TooltipProvider } from '@/shared/ui/tooltip'
-import '../globals.css'
+import '@/app/globals.css'
 
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }))
 

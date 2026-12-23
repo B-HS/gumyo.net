@@ -1,5 +1,5 @@
-import { plateToStl } from './export-stl'
-import { PlateGeometry } from './types'
+import { plateToStl } from '@entities/plate/export-stl'
+import { PlateGeometry } from '@entities/plate/types'
 
 const STL_HEADER_BYTES = 80
 const STL_COUNT_BYTES = 4

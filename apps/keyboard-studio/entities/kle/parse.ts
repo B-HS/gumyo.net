@@ -1,4 +1,4 @@
-import { KleKey, KleKeyboard, KleMetadata } from './types'
+import { KleKey, KleKeyboard, KleMetadata } from '@entities/kle/types'
 
 const LABEL_COUNT = 12
 const DEFAULT_ALIGNMENT = 4

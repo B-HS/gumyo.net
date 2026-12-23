@@ -6,7 +6,7 @@ import { LOCALES, resolveLocale } from '@shared/i18n/locale'
 import { buildMetadata, buildViewport } from '@shared/seo/metadata'
 import { AppToaster } from '@shared/ui/app-toaster'
 import { PwaRegistration } from '@shared/ui/pwa-registration'
-import '../globals.css'
+import '@app/globals.css'
 
 type LocaleLayoutProps = {
     children: ReactNode

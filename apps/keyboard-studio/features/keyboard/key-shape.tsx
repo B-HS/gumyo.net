@@ -2,8 +2,8 @@ import { useState, type FC, type MouseEvent as ReactMouseEvent } from 'react'
 import { isEncoderKey } from '@entities/kle/encoder'
 import type { KleKey } from '@entities/kle/types'
 import { getKeyPolygonU, type Point } from '@entities/kle/geometry'
-import { darken, lighten } from './cap-colors'
-import { KeyLegends } from './key-legends'
+import { darken, lighten } from '@features/keyboard/cap-colors'
+import { KeyLegends } from '@features/keyboard/key-legends'
 
 const KEY_UNIT_PX = 54
 const CAP_FOOTPRINT_GAP_PX = 1

@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import type { KleKey } from '@entities/kle/types'
 import { fitFontSize, wrapAndFit } from '@lib/legend-fit'
-import { readableTextFallback } from './cap-colors'
+import { readableTextFallback } from '@features/keyboard/cap-colors'
 
 const KEY_UNIT_PX = 54
 const CAP_TOP_INSET_X = 6

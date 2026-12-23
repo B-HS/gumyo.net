@@ -7,7 +7,7 @@ import { LayoutHeader } from '@widgets/layout/header'
 import { Analytics } from '@vercel/analytics/next'
 import { Metadata } from 'next'
 import { FC, PropsWithChildren } from 'react'
-import './globals.css'
+import '@app/globals.css'
 
 export const metadata: Metadata = {
     title: {

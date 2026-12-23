@@ -1,7 +1,7 @@
 'use client'
 
 import { useContext } from 'react'
-import { I18nContext } from './i18n-context'
+import { I18nContext } from '@shared/i18n/i18n-context'
 
 export const useI18n = () => {
     const value = useContext(I18nContext)

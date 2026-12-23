@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { decodeHdr } from './decode-hdr'
+import { decodeHdr } from '@shared/lib/decode-hdr'
 
 const ascii = (value: string) => new TextEncoder().encode(value)
 

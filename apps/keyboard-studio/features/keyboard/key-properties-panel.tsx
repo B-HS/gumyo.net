@@ -2,12 +2,12 @@
 
 import type { FC, ReactNode } from 'react'
 import type { KleKey } from '@entities/kle/types'
-import { KeyAppearanceFields } from './key-appearance-fields'
-import { KeyFlagsFields } from './key-flags-fields'
-import { KeyLegendGrid } from './key-legend-grid'
-import { KeyManufacturingFields } from './key-manufacturing-fields'
-import { KeyPositionFields } from './key-position-fields'
-import { KeyRotationFields } from './key-rotation-fields'
+import { KeyAppearanceFields } from '@features/keyboard/key-appearance-fields'
+import { KeyFlagsFields } from '@features/keyboard/key-flags-fields'
+import { KeyLegendGrid } from '@features/keyboard/key-legend-grid'
+import { KeyManufacturingFields } from '@features/keyboard/key-manufacturing-fields'
+import { KeyPositionFields } from '@features/keyboard/key-position-fields'
+import { KeyRotationFields } from '@features/keyboard/key-rotation-fields'
 
 export type KeyPropertiesPanelProps = {
     selectedKeys: KleKey[]

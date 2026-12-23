@@ -1,5 +1,5 @@
 import type { ImageLoadErrorCode, ScanErrorCode } from '@shared/lib/errors'
-import type { TranslationKey } from './messages/en'
+import type { TranslationKey } from '@shared/i18n/messages/en'
 
 export const IMAGE_LOAD_ERROR_KEY: Record<ImageLoadErrorCode, TranslationKey> = {
     'unsupported-format': 'errors.loadUnsupported',

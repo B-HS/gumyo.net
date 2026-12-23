@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import type { FC, PropsWithChildren } from 'react'
 import { PERSON_NAME, SITE_NAME, SITE_URL } from '@shared/constants/seo'
-import './globals.css'
+import '@app/globals.css'
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),

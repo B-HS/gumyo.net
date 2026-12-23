@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import type { Point } from './geometry'
-import { ScanError } from './errors'
-import { scanImage } from './scan'
+import type { Point } from '@shared/lib/geometry'
+import { ScanError } from '@shared/lib/errors'
+import { scanImage } from '@shared/lib/scan'
 import type { RgbaImage } from '@shared/types/image'
 
 const createImage = (width: number, height: number, colorAt: (x: number, y: number) => [number, number, number, number]): RgbaImage => {

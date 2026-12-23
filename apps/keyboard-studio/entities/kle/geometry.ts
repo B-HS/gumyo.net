@@ -1,4 +1,4 @@
-import { KleKey } from './types'
+import { KleKey } from '@entities/kle/types'
 
 export const KEY_UNIT_MM = 19.05
 

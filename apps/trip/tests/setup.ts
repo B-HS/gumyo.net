@@ -1,7 +1,7 @@
 import { mock } from 'bun:test'
 import { createElement, type ReactNode } from 'react'
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
-import messages from '../messages/ko.json'
+import messages from '@/messages/ko.json'
 
 const TEST_URL = 'http://localhost:3000/'
 

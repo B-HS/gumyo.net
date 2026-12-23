@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { formatKleJson, tryParseKleRows } from './format'
+import { formatKleJson, tryParseKleRows } from '@entities/kle/format'
 
 describe('formatKleJson', () => {
     test('prints one indented row per line and stays JSON-parseable', () => {

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { parseKle } from '@entities/kle/parse'
-import { buildPlate } from './generate'
-import { plateToDxf } from './export-dxf'
-import { DEFAULT_PLATE_OPTIONS } from './types'
+import { buildPlate } from '@entities/plate/generate'
+import { plateToDxf } from '@entities/plate/export-dxf'
+import { DEFAULT_PLATE_OPTIONS } from '@entities/plate/types'
 
 const countLines = (dxf: string, value: string) => dxf.split('\n').filter((line) => line === value).length
 

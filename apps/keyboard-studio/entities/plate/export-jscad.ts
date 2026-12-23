@@ -1,6 +1,6 @@
 import { Point } from '@entities/kle/geometry'
-import { toCounterClockwise } from './generate'
-import { PlateGeometry } from './types'
+import { toCounterClockwise } from '@entities/plate/generate'
+import { PlateGeometry } from '@entities/plate/types'
 
 const COORDINATE_PRECISION = 4
 

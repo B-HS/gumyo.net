@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import * as modeling from '@jscad/modeling'
 import { parseKle } from '@entities/kle/parse'
-import { buildPlate } from './generate'
-import { plateToJscadScript } from './export-jscad'
-import { DEFAULT_PLATE_OPTIONS } from './types'
+import { buildPlate } from '@entities/plate/generate'
+import { plateToJscadScript } from '@entities/plate/export-jscad'
+import { DEFAULT_PLATE_OPTIONS } from '@entities/plate/types'
 
 const runJscadScript = (script: string) => {
     const scriptModule: { exports: { main?: () => ReturnType<typeof modeling.extrusions.extrudeLinear> } } = { exports: {} }

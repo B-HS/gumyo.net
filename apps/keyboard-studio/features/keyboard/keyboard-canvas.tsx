@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FC, type KeyboardEvent as ReactKeyboa
 import type { KleKeyboard } from '@entities/kle/types'
 import { getKeyboardBoundsU, getKeyPolygonU, roundCoordinate, type Point } from '@entities/kle/geometry'
 import { cn } from '@lib/utils'
-import { KeyShape } from './key-shape'
+import { KeyShape } from '@features/keyboard/key-shape'
 
 const KEY_UNIT_PX = 54
 const VIEWBOX_PADDING_PX = 44

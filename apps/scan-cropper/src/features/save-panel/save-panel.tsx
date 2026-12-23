@@ -43,11 +43,17 @@ import { cn } from '@shared/lib/utils'
 import type { RgbaImage } from '@shared/types/image'
 import { Button } from '@shared/ui/button'
 import { SegmentedControl } from '@shared/ui/segmented-control'
-import { AdjustmentSlider } from './adjustment-slider'
-import { ADJUSTMENT_CONTROLS, ADJUSTMENT_TABS, formatAdjustmentValue, type AdjustmentControlTab, type AdjustmentTab } from './adjustment-controls'
-import { CurvePanel } from './curve-panel'
-import { MixerPanel } from './mixer-panel'
-import { SelectivePanel } from './selective-panel'
+import { AdjustmentSlider } from '@features/save-panel/adjustment-slider'
+import {
+    ADJUSTMENT_CONTROLS,
+    ADJUSTMENT_TABS,
+    formatAdjustmentValue,
+    type AdjustmentControlTab,
+    type AdjustmentTab,
+} from '@features/save-panel/adjustment-controls'
+import { CurvePanel } from '@features/save-panel/curve-panel'
+import { MixerPanel } from '@features/save-panel/mixer-panel'
+import { SelectivePanel } from '@features/save-panel/selective-panel'
 
 type SavePanelProps = {
     result: RgbaImage | null

@@ -1,7 +1,7 @@
 import { getEnv } from '@lib/env'
 import { htmlToText } from '@lib/crawl/html'
-import { callCodex } from './codex'
-import { KEYWORD_BODY_CHAR_LIMIT } from './enrich'
+import { callCodex } from '@lib/ai/codex'
+import { KEYWORD_BODY_CHAR_LIMIT } from '@lib/ai/enrich'
 
 const INSTRUCTION =
     'You are a precision keyword-extraction engine for tech and AI news articles.\n' +

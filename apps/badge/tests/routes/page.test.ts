@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test'
 import { ICON_OPTIONS } from '@utils/icon-options'
-import app from '../../dev-server'
+import app from '@/dev-server'
 
 describe('GET /', () => {
     test('returns HTML page', async () => {

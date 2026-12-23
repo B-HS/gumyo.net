@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { parseKle } from '@entities/kle/parse'
-import { buildPlate } from './generate'
-import { plateToStl } from './export-stl'
-import { DEFAULT_PLATE_OPTIONS } from './types'
+import { buildPlate } from '@entities/plate/generate'
+import { plateToStl } from '@entities/plate/export-stl'
+import { DEFAULT_PLATE_OPTIONS } from '@entities/plate/types'
 
 const BINARY_STL_TRIANGLE_COUNT_BUFFER_INDEX = 1
 

@@ -4,7 +4,14 @@ import { FC, useEffect, useRef, useState } from 'react'
 import { Box3, GridHelper, Material, Mesh, Object3D, Sphere, Texture, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { cn } from '@lib/utils'
-import { createSubtleGrid, createThreeScene, disposeGrid, fitCameraToBoundingSphere, GRID_SIZE_RATIO, ThreeScene } from './three-scene'
+import {
+    createSubtleGrid,
+    createThreeScene,
+    disposeGrid,
+    fitCameraToBoundingSphere,
+    GRID_SIZE_RATIO,
+    ThreeScene,
+} from '@features/viewer3d/three-scene'
 
 type GltfViewerProps = {
     url: string

@@ -1,7 +1,7 @@
 'use server'
 
 import { unstable_cache } from 'next/cache'
-import { listArticles } from './article.repo'
+import { listArticles } from '@entities/article/article.repo'
 import type { Lang, Vendor } from '@entities/source/provider.type'
 
 const listCached = unstable_cache(

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { parseKle } from '@entities/kle/parse'
-import { buildPlate } from './generate'
-import { plateToSvg } from './export-svg'
-import { DEFAULT_PLATE_OPTIONS } from './types'
+import { buildPlate } from '@entities/plate/generate'
+import { plateToSvg } from '@entities/plate/export-svg'
+import { DEFAULT_PLATE_OPTIONS } from '@entities/plate/types'
 
 const SELF_CLOSING_TAG = /<([a-z]+)(?:\s[^>]*?)?\/>/gi
 const PAIRED_TAG = /<(\/?)([a-z]+)(?:\s[^>]*?)?>/gi

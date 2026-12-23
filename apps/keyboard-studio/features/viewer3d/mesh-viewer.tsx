@@ -4,7 +4,14 @@ import { FC, useEffect, useRef } from 'react'
 import { useTheme } from 'next-themes'
 import { BufferAttribute, BufferGeometry, GridHelper, Group, Mesh, MeshStandardMaterial, Sphere, Vector3 } from 'three'
 import { cn } from '@lib/utils'
-import { createSubtleGrid, createThreeScene, disposeGrid, fitCameraToBoundingSphere, GRID_SIZE_RATIO, ThreeScene } from './three-scene'
+import {
+    createSubtleGrid,
+    createThreeScene,
+    disposeGrid,
+    fitCameraToBoundingSphere,
+    GRID_SIZE_RATIO,
+    ThreeScene,
+} from '@features/viewer3d/three-scene'
 
 type MeshViewerProps = {
     positions: Float32Array

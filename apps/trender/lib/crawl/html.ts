@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio'
-import { fetchText } from './fetch'
+import { fetchText } from '@lib/crawl/fetch'
 
 export const extractBySelector = async (url: string, selectors: string[]) => {
     const html = await fetchText(url)

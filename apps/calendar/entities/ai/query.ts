@@ -3,8 +3,8 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import type { AiChatMessage } from './types'
-import { getAiModels, getAiProviders, refreshAiModels, streamAiChat } from './api'
+import type { AiChatMessage } from '@entities/ai/types'
+import { getAiModels, getAiProviders, refreshAiModels, streamAiChat } from '@entities/ai/api'
 
 export const AI_QUERY_KEY = {
     PROVIDERS: ['ai', 'providers'] as const,

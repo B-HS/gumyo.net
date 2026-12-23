@@ -1,6 +1,6 @@
 import { assignMatrix } from '@entities/pcb/matrix'
-import { getKeyboardBoundsU, roundCoordinate } from './geometry'
-import { KleKey } from './types'
+import { getKeyboardBoundsU, roundCoordinate } from '@entities/kle/geometry'
+import { KleKey } from '@entities/kle/types'
 
 const LABEL_COUNT = 12
 

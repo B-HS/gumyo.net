@@ -1,7 +1,7 @@
 'use client'
 
-import type { AiChatMessage } from './types'
-import { aiChatDeltaSchema, aiChatErrorSchema, aiErrorResponseSchema, parseAiModels, parseAiProviders } from './types'
+import type { AiChatMessage } from '@entities/ai/types'
+import { aiChatDeltaSchema, aiChatErrorSchema, aiErrorResponseSchema, parseAiModels, parseAiProviders } from '@entities/ai/types'
 import { AI_API_PATH, AI_BASE_URL } from '@/shared/constant/ai'
 
 export type AiChatError = Error & { code: string }

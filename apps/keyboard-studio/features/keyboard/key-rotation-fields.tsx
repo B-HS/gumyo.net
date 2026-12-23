@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import type { KleKey } from '@entities/kle/types'
 import { formatNumeric } from '@lib/kle-field'
-import { NumberField } from './key-position-fields'
+import { NumberField } from '@features/keyboard/key-position-fields'
 
 const ROTATION_STEP = 1
 const ROTATION_MIN = -180

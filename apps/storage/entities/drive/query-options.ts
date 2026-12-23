@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import * as api from './api'
-import type { AssetListParams } from './api'
+import * as api from '@entities/drive/api'
+import type { AssetListParams } from '@entities/drive/api'
 
 export const DRIVE_QUERY_KEY = {
     all: (userId: string) => ['drive', userId] as const,

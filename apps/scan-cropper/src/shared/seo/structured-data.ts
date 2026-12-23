@@ -11,7 +11,7 @@ import {
     SITE_NAME,
     SITE_UPDATED_AT,
     SITE_URL,
-} from './site'
+} from '@shared/seo/site'
 
 export const buildStructuredData = (locale: Locale) => {
     const messages = MESSAGES[locale]

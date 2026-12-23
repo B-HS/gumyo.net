@@ -1,5 +1,5 @@
 import { Point, roundCoordinate } from '@entities/kle/geometry'
-import { PlateGeometry } from './types'
+import { PlateGeometry } from '@entities/plate/types'
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 const OUTLINE_COLOR = '#000000'

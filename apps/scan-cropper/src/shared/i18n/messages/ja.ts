@@ -1,4 +1,4 @@
-import type { TranslationKey } from './en'
+import type { TranslationKey } from '@shared/i18n/messages/en'
 
 export const ja: Record<TranslationKey, string> = {
     'brand.name': 'Photo Scanner & Cropper',

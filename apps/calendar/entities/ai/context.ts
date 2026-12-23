@@ -1,5 +1,5 @@
 import type { CalendarEvent, CalendarGroup, EventStatus } from '@/entities/calendar/types'
-import type { AiChatMessage } from './types'
+import type { AiChatMessage } from '@entities/ai/types'
 import { AI_CONTEXT_INTRO, AI_SYSTEM_PROMPT } from '@/shared/constant/ai'
 
 const STATUS_TEXT: Record<EventStatus, string> = {

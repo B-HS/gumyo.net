@@ -9,10 +9,10 @@ import { type FC, type PointerEvent, useEffect, useRef } from 'react'
 import type { AiChatMessage as AiChatMessageType, AiModel, AiProvider } from '@/entities/ai/types'
 import { AI_LABEL } from '@/shared/constant/ai'
 import { cn } from '@/shared/lib/utils'
-import { AiChatInput } from './ai-chat-input'
-import { AiChatMessage } from './ai-chat-message'
-import { AiChatModelSelect } from './ai-chat-model-select'
-import { AiChatProviderSelect } from './ai-chat-provider-select'
+import { AiChatInput } from '@features/ai-chat/ai-chat-input'
+import { AiChatMessage } from '@features/ai-chat/ai-chat-message'
+import { AiChatModelSelect } from '@features/ai-chat/ai-chat-model-select'
+import { AiChatProviderSelect } from '@features/ai-chat/ai-chat-provider-select'
 
 type AiChatPanelProps = {
     width: number

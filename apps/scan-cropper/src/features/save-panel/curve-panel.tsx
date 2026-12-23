@@ -11,8 +11,8 @@ import {
 } from '@shared/lib/color-adjustments'
 import { useI18n } from '@shared/i18n/use-i18n'
 import { cn } from '@shared/lib/utils'
-import { AdjustmentSlider } from './adjustment-slider'
-import { CurveEditor } from './curve-editor'
+import { AdjustmentSlider } from '@features/save-panel/adjustment-slider'
+import { CurveEditor } from '@features/save-panel/curve-editor'
 
 type CurvePanelProps = {
     curves: CurveAdjustments

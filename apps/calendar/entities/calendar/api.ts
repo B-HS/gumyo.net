@@ -1,11 +1,11 @@
 'use server'
 
 import { cookies, headers } from 'next/headers'
-import type { CalendarEvent } from './types'
+import type { CalendarEvent } from '@entities/calendar/types'
 import { API_PATH, ERROR_CODE } from '@/shared/constant/api'
-import type { ApiResponse, CalendarEventResponse, CalendarGroupResponse, SubscriptionResponse } from './types'
-import { toCalendarEvent, toCalendarGroup } from './types'
-import { dateRangeSchema, eventFormSchema, groupFormSchema, groupUpdateSchema, uidSchema } from './validate'
+import type { ApiResponse, CalendarEventResponse, CalendarGroupResponse, SubscriptionResponse } from '@entities/calendar/types'
+import { toCalendarEvent, toCalendarGroup } from '@entities/calendar/types'
+import { dateRangeSchema, eventFormSchema, groupFormSchema, groupUpdateSchema, uidSchema } from '@entities/calendar/validate'
 import dayjs from 'dayjs'
 
 const toExclusiveEndDate = (endDate: string) => dayjs(endDate).add(1, 'day').format('YYYY-MM-DD')

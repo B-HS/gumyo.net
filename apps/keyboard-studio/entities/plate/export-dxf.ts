@@ -1,5 +1,5 @@
 import { Point } from '@entities/kle/geometry'
-import { PlateGeometry } from './types'
+import { PlateGeometry } from '@entities/plate/types'
 
 const DXF_UNIT_MILLIMETERS = 4
 const CLOSED_POLYLINE_FLAG = 1

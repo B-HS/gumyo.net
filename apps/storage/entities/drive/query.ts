@@ -6,11 +6,18 @@ import { useRouter } from 'next/navigation'
 import { useT } from '@shared/provider/i18n-provider'
 import type { TranslationKeys } from '@shared/i18n/type'
 import type { QueryClient } from '@tanstack/react-query'
-import * as api from './api'
-import type { AssetListParams } from './api'
-import type { DriveFolder, DriveFolderCreateInput, DriveFolderUpdateInput, DriveAssetUpdateInput } from './type'
-import { getDriveErrorMessage, isUnauthorizedError } from './error'
-import { DRIVE_QUERY_KEY, folderListOptions, folderDetailOptions, assetListOptions, assetDetailOptions, quotaOptions } from './query-options'
+import * as api from '@entities/drive/api'
+import type { AssetListParams } from '@entities/drive/api'
+import type { DriveFolder, DriveFolderCreateInput, DriveFolderUpdateInput, DriveAssetUpdateInput } from '@entities/drive/type'
+import { getDriveErrorMessage, isUnauthorizedError } from '@entities/drive/error'
+import {
+    DRIVE_QUERY_KEY,
+    folderListOptions,
+    folderDetailOptions,
+    assetListOptions,
+    assetDetailOptions,
+    quotaOptions,
+} from '@entities/drive/query-options'
 
 export { DRIVE_QUERY_KEY, folderListOptions, folderDetailOptions, assetListOptions, assetDetailOptions, quotaOptions }
 

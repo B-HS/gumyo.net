@@ -1,6 +1,6 @@
 import { unstable_cache } from 'next/cache'
 import type { Lang, Vendor } from '@entities/source/provider.type'
-import { listReports, type ReportKind } from './report.repo'
+import { listReports, type ReportKind } from '@entities/report/report.repo'
 
 const cached = unstable_cache(
     (vendor: string, kind: string, lang: string) =>

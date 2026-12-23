@@ -1,8 +1,8 @@
 import { booleans, extrusions, geometries } from '@jscad/modeling'
 import { serialize } from '@jscad/stl-serializer'
 import { Point } from '@entities/kle/geometry'
-import { toCounterClockwise } from './generate'
-import { PlateGeometry } from './types'
+import { toCounterClockwise } from '@entities/plate/generate'
+import { PlateGeometry } from '@entities/plate/types'
 
 const toVec2List = (points: Point[]) => toCounterClockwise(points).map((point): [number, number] => [point.x, point.y])
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { estimateTextWidthEm, fitFontSize, wrapAndFit } from './legend-fit'
+import { estimateTextWidthEm, fitFontSize, wrapAndFit } from '@lib/legend-fit'
 
 describe('estimateTextWidthEm', () => {
     test('returns zero for an empty string', () => {

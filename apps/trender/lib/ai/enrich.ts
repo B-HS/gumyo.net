@@ -1,5 +1,5 @@
 import { getEnv } from '@lib/env'
-import { callCodex } from './codex'
+import { callCodex } from '@lib/ai/codex'
 
 export const TRANSLATE_BODY_CHAR_LIMIT = 16000
 export const KEYWORD_BODY_CHAR_LIMIT = 8000

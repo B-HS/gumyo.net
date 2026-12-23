@@ -5,7 +5,7 @@ import type { SelectiveAdjustments, SelectiveMode, SelectiveRange, SelectiveValu
 import { useI18n } from '@shared/i18n/use-i18n'
 import { cn } from '@shared/lib/utils'
 import { SegmentedControl } from '@shared/ui/segmented-control'
-import { AdjustmentSlider } from './adjustment-slider'
+import { AdjustmentSlider } from '@features/save-panel/adjustment-slider'
 
 type SelectivePanelProps = {
     selective: SelectiveAdjustments

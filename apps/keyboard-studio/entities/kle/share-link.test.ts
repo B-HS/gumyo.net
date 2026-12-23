@@ -1,9 +1,9 @@
 import { compressToEncodedURIComponent } from 'lz-string'
 import { describe, expect, test } from 'vitest'
-import { parseKle } from './parse'
-import { serializeKle, sortKleKeys } from './serialize'
-import { KLE_PRESETS } from './presets'
-import { decodeShareFragment, encodeShareFragment, SHARE_FRAGMENT_PREFIX } from './share-link'
+import { parseKle } from '@entities/kle/parse'
+import { serializeKle, sortKleKeys } from '@entities/kle/serialize'
+import { KLE_PRESETS } from '@entities/kle/presets'
+import { decodeShareFragment, encodeShareFragment, SHARE_FRAGMENT_PREFIX } from '@entities/kle/share-link'
 
 const KLE_NG_DOCS_FRAGMENT =
     'NrDeCIENwLgdgL4BpwB4CWBbA5gAgM4BOAxgLwDkAFgC7UAO+MA9E4ZAO4B0261lArgCN++AKYkA9gDtqomZ2ITMTSABNImdviYBrADaiAtFOytRAM22VRa7Zkj5ZhJnSF70xJuuqQmH6dr6opx0JuS47OiqfKQAzABMuNbo2DRx8QB84AC62UA'

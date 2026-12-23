@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { parseKle } from './parse'
-import { serializeKle, sortKleKeys } from './serialize'
-import { KLE_PRESETS } from './presets'
-import type { KleKeyboard } from './types'
+import { parseKle } from '@entities/kle/parse'
+import { serializeKle, sortKleKeys } from '@entities/kle/serialize'
+import { KLE_PRESETS } from '@entities/kle/presets'
+import type { KleKeyboard } from '@entities/kle/types'
 
 const roundTrip = (raw: unknown[]) => parseKle(serializeKle(parseKle(raw)))
 

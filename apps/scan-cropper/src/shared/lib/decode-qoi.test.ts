@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { decodeQoi } from './decode-qoi'
+import { decodeQoi } from '@shared/lib/decode-qoi'
 
 const qoiHeader = (width: number, height: number, channels = 4) => {
     const bytes = new Uint8Array(14)

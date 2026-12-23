@@ -1,5 +1,5 @@
 import { API_BASE_URL, UPLOAD_SERVER_URL, DRIVE_API_PATH } from '@shared/constant/api'
-import type { ApiErrorResponse } from './type'
+import type { ApiErrorResponse } from '@entities/drive/type'
 
 const MAX_FILE_SIZE = Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_SIZE_BYTES ?? 100 * 1024 * 1024 * 1024)
 
@@ -87,7 +87,10 @@ export const uploadFileWithProgress = async (file: File, folderId: string | null
             try {
                 if (xhr.status < 200 || xhr.status >= 300) {
                     const json = JSON.parse(xhr.responseText) as { error?: string }
-                    reject({ success: false, error: { code: 'UPLOAD_FAILED', message: json.error ?? `Upload failed with status ${xhr.status}` } } satisfies ApiErrorResponse)
+                    reject({
+                        success: false,
+                        error: { code: 'UPLOAD_FAILED', message: json.error ?? `Upload failed with status ${xhr.status}` },
+                    } satisfies ApiErrorResponse)
                     return
                 }
                 const json = JSON.parse(xhr.responseText) as { success: boolean; error?: string }

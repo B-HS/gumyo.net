@@ -1,7 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm'
 import { db } from '@entities/db/client'
 import { sources } from '@entities/db/schema'
-import type { Provider } from './provider.type'
+import type { Provider } from '@entities/source/provider.type'
 
 export const ensureSource = async (provider: Provider) => {
     await db

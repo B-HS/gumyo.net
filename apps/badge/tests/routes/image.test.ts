@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test'
-import app from '../../dev-server'
+import app from '@/dev-server'
 
 describe('GET /api/image', () => {
     test('returns 400 when width is missing', async () => {

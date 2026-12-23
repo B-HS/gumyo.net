@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { isEncoderKey, ROTARY_ENCODER_SM } from './encoder'
-import { parseKle } from './parse'
+import { isEncoderKey, ROTARY_ENCODER_SM } from '@entities/kle/encoder'
+import { parseKle } from '@entities/kle/parse'
 
 describe('ROTARY_ENCODER_SM', () => {
     test('is the kle-ng switch-mount sentinel for a rotary encoder', () => {

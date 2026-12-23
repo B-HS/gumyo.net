@@ -17,7 +17,7 @@ import {
     type CurveAdjustments,
     type ParametricAdjustments,
     type SelectiveAdjustments,
-} from './color-adjustments'
+} from '@shared/lib/color-adjustments'
 
 const withAdjustments = (overrides: Partial<ColorAdjustments>): ColorAdjustments => ({ ...DEFAULT_COLOR_ADJUSTMENTS, ...overrides })
 

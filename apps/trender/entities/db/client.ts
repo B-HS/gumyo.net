@@ -1,7 +1,7 @@
 import { drizzle } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
 import { getEnv } from '@lib/env'
-import * as schema from './schema'
+import * as schema from '@entities/db/schema'
 
 const globalForDb = globalThis as unknown as { __dbPool?: mysql.Pool }
 

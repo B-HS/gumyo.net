@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import type { Locale } from '@shared/i18n/locale'
-import { buildStructuredData } from './structured-data'
+import { buildStructuredData } from '@shared/seo/structured-data'
 
 type StructuredDataScriptProps = {
     locale: Locale

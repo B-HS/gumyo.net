@@ -11,7 +11,7 @@ import { ensureSource } from '@entities/source/source.repo'
 import { isCodexLimit } from '@lib/ai/codex'
 import { extractAndTranslate } from '@lib/ai/enrich'
 import { extractKeywords } from '@lib/ai/keywords'
-import { runProvider } from './runner'
+import { runProvider } from '@lib/crawl/runner'
 
 const PER_PROVIDER_LIMIT = 15
 const MAX_AGE_DAYS = 14

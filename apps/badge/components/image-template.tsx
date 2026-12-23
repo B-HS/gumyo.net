@@ -1,4 +1,4 @@
-import type { ImageRequest } from '../types'
+import type { ImageRequest } from '@/types'
 
 type ImageTemplateProps = {
     request: ImageRequest

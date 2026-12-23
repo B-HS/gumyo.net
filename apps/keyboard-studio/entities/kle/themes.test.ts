@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { parseKle } from './parse'
-import { applyColorTheme, COLOR_THEMES } from './themes'
+import { parseKle } from '@entities/kle/parse'
+import { applyColorTheme, COLOR_THEMES } from '@entities/kle/themes'
 
 const HEX = /^#[0-9a-f]{6}$/
 const [FIRST_THEME] = COLOR_THEMES

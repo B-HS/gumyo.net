@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { clampToRange, formatNumeric, LABEL_SLOT_COUNT, normalizeHexColor, parseNumericInput, setLabelSlot, sharedValue } from './kle-field'
+import { clampToRange, formatNumeric, LABEL_SLOT_COUNT, normalizeHexColor, parseNumericInput, setLabelSlot, sharedValue } from '@lib/kle-field'
 
 describe('parseNumericInput', () => {
     test('parses valid numbers including negatives and decimals', () => {

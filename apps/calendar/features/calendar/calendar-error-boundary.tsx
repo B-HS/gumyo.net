@@ -3,7 +3,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { ko } from '@/shared/lib/i18n'
 import type { CalendarLocale } from '@/entities/calendar/types'
-import { CalendarError } from './calendar-error'
+import { CalendarError } from '@features/calendar/calendar-error'
 
 type Props = { children: ReactNode; fallbackMessage?: string; locale?: CalendarLocale }
 type State = { hasError: boolean }

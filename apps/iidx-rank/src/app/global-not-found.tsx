@@ -7,7 +7,7 @@ import { getLocalizedPath, NO_INDEX_ROBOTS } from '@shared/lib/seo'
 import ko from '@shared/messages/ko.json'
 import ja from '@shared/messages/ja.json'
 import en from '@shared/messages/en.json'
-import './globals.css'
+import '@app/globals.css'
 
 const CATALOGS = { ko, ja, en }
 const NOT_FOUND_STATUS_LABEL = '404'

@@ -1,4 +1,4 @@
-import type { TranslationKey } from './messages/en'
+import type { TranslationKey } from '@shared/i18n/messages/en'
 
 export type TranslationParams = Record<string, string | number>
 export type Translator = (key: TranslationKey, params?: TranslationParams) => string

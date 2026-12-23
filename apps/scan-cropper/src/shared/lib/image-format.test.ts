@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { detectImageFormat, IMAGE_FILE_ACCEPT, isSupportedImageFormat, type ImageFormat } from './image-format'
+import { detectImageFormat, IMAGE_FILE_ACCEPT, isSupportedImageFormat, type ImageFormat } from '@shared/lib/image-format'
 
 const file = (name: string, type: string) => ({ name, type })
 

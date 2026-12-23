@@ -5,7 +5,7 @@ import { Button } from '@ui/button'
 import { Input } from '@ui/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select'
-import { HexColorInput } from './key-appearance-fields'
+import { HexColorInput } from '@features/keyboard/key-appearance-fields'
 
 const TOP_FACE_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 const FRONT_FACE_SLOTS = [9, 10, 11]

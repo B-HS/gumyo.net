@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
-import { healthRoute } from './routes/health'
-import { imageRoute } from './routes/image'
-import { fontsRoute } from './routes/fonts'
-import { pageRoute } from './routes/page'
+import { healthRoute } from '@routes/health'
+import { imageRoute } from '@routes/image'
+import { fontsRoute } from '@routes/fonts'
+import { pageRoute } from '@routes/page'
 
 const app = new Hono()
 

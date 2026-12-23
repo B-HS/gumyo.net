@@ -5,7 +5,7 @@ import { AppUiProvider } from '@shared/provider/app-ui-provider'
 import { LocaleResolver } from '@shared/provider/locale-resolver'
 import { QueryProvider } from '@shared/provider/query-provider'
 import { ThemeProvider } from '@shared/provider/theme-provider'
-import './globals.css'
+import '@app/globals.css'
 
 export const metadata: Metadata = {
     title: { default: BRAND_NAME, template: `%s | ${BRAND_NAME}` },

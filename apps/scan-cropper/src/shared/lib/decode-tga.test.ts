@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { decodeTga } from './decode-tga'
+import { decodeTga } from '@shared/lib/decode-tga'
 
 const createHeader = (width: number, height: number, imageDescriptor: number) => {
     const header = new Uint8Array(18)

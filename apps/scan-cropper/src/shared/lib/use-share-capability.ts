@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { isFileShareSupported, isMobileShareContext } from './share-image'
+import { isFileShareSupported, isMobileShareContext } from '@shared/lib/share-image'
 
 export type ShareCapability = {
     supported: boolean

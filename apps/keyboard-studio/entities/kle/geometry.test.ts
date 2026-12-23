@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { parseKle } from './parse'
-import { getKeyboardBoundsU, getKeyCenterMm, getKeyCenterU, getKeyPolygonU, KEY_UNIT_MM, rotatePoint, roundCoordinate } from './geometry'
+import { parseKle } from '@entities/kle/parse'
+import { getKeyboardBoundsU, getKeyCenterMm, getKeyCenterU, getKeyPolygonU, KEY_UNIT_MM, rotatePoint, roundCoordinate } from '@entities/kle/geometry'
 
 describe('roundCoordinate', () => {
     test('quantizes to six decimal places for stable SSR attribute strings', () => {

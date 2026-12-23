@@ -83,7 +83,8 @@
         "build": "bun run --filter './apps/*' build",
         "lint": "bun run --filter './apps/*' lint",
         "test": "bun run --filter './apps/*' test",
-        "typecheck": "bun run --filter './apps/*' typecheck"
+        "typecheck": "bun run --filter './apps/*' typecheck",
+        "check:imports": "bun scripts/check-imports.ts"
     },
     "devDependencies": {
         "prettier": "catalog:"

@@ -2,9 +2,9 @@ import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
 import type { Lang, Provider, RawListItem, Vendor } from '@entities/source/provider.type'
-import { extractBySelector } from './html'
-import { fetchText } from './fetch'
-import { parseFeed } from './feed'
+import { extractBySelector } from '@lib/crawl/html'
+import { fetchText } from '@lib/crawl/fetch'
+import { parseFeed } from '@lib/crawl/feed'
 
 dayjs.extend(utc)
 dayjs.extend(timezone)

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { getKeyboardBoundsU, getKeyCenterU, getKeyPolygonU, Point } from './geometry'
-import { parseKle } from './parse'
-import { KLE_PRESETS } from './presets'
-import { addMatrixCoordinateLegends, mirrorKeys, moveKeysBy, removeAllLegends } from './tools'
+import { getKeyboardBoundsU, getKeyCenterU, getKeyPolygonU, Point } from '@entities/kle/geometry'
+import { parseKle } from '@entities/kle/parse'
+import { KLE_PRESETS } from '@entities/kle/presets'
+import { addMatrixCoordinateLegends, mirrorKeys, moveKeysBy, removeAllLegends } from '@entities/kle/tools'
 
 const orthoKeys = () => parseKle(KLE_PRESETS.find((preset) => preset.id === 'ortho-40')!.raw).keys
 

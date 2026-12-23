@@ -1,7 +1,7 @@
 import { GlobalRegistrator } from '@happy-dom/global-registrator'
 import { afterAll, afterEach, beforeAll } from 'bun:test'
 
-import { server } from './msw/server'
+import { server } from '@/tests/msw/server'
 
 GlobalRegistrator.register()
 

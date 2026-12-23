@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { ImageLoadError } from './errors'
-import { decodePnm } from './decode-pnm'
+import { ImageLoadError } from '@shared/lib/errors'
+import { decodePnm } from '@shared/lib/decode-pnm'
 
 const ascii = (value: string) => new TextEncoder().encode(value)
 

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test'
-import app from '../../dev-server'
+import app from '@/dev-server'
 
 describe('Concurrent Request Handling', () => {
     test('handles 100+ concurrent requests', async () => {

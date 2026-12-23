@@ -2,7 +2,7 @@
 
 import { AUTH_API_PATH } from '@shared/constant/api'
 import { baseFetch } from '@shared/api/fetch'
-import type { User } from './type'
+import type { User } from '@entities/auth/type'
 
 type SessionResponse = {
     session: { id: string; userId: string; expiresAt: string }

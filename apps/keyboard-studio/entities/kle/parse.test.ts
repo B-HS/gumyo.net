@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { parseKle, parseKleText } from './parse'
-import { KLE_PRESETS } from './presets'
+import { parseKle, parseKleText } from '@entities/kle/parse'
+import { KLE_PRESETS } from '@entities/kle/presets'
 
 describe('parseKle geometry accumulation', () => {
     test('parses sequential keys across rows', () => {

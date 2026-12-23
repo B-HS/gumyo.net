@@ -1,5 +1,5 @@
 import { z } from 'zod/v4'
-import type { CalendarLocale } from './types'
+import type { CalendarLocale } from '@entities/calendar/types'
 
 export { EVENT_COLORS, type EventColor } from '@/shared/constant/color'
 

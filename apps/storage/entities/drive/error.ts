@@ -1,5 +1,5 @@
 import type { TranslationKeys } from '@shared/i18n/type'
-import type { ApiErrorResponse, DriveErrorCode } from './type'
+import type { ApiErrorResponse, DriveErrorCode } from '@entities/drive/type'
 
 type ErrorMessageMap = Partial<Record<DriveErrorCode, keyof TranslationKeys>>
 

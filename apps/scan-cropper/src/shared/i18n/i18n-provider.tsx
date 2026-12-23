@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useState, type FC, type PropsWithChildren } from 'react'
-import { I18nContext } from './i18n-context'
-import { DEFAULT_LOCALE, isLocale, LOCALE_PATH, LOCALE_STORAGE_KEY, type Locale } from './locale'
-import { MESSAGES } from './messages'
-import type { TranslationKey } from './messages/en'
-import { translate, type TranslationParams } from './translator'
+import { I18nContext } from '@shared/i18n/i18n-context'
+import { DEFAULT_LOCALE, isLocale, LOCALE_PATH, LOCALE_STORAGE_KEY, type Locale } from '@shared/i18n/locale'
+import { MESSAGES } from '@shared/i18n/messages'
+import type { TranslationKey } from '@shared/i18n/messages/en'
+import { translate, type TranslationParams } from '@shared/i18n/translator'
 
 type I18nProviderProps = PropsWithChildren<{
     initialLocale?: Locale

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { DIODE_SYMBOL, SW_PUSH_SYMBOL } from './symbol-data'
+import { DIODE_SYMBOL, SW_PUSH_SYMBOL } from '@entities/sch/symbol-data'
 
 const parensAreBalanced = (document: string) => {
     let depth = 0

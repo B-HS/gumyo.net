@@ -1,7 +1,7 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
-import { parseKle } from './parse'
-import { serializeKle } from './serialize'
-import type { KleKeyboard } from './types'
+import { parseKle } from '@entities/kle/parse'
+import { serializeKle } from '@entities/kle/serialize'
+import type { KleKeyboard } from '@entities/kle/types'
 
 const MAX_DECOMPRESSED_SIZE = 1_000_000
 

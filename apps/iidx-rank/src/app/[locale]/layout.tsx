@@ -10,7 +10,7 @@ import { OPEN_GRAPH_LOCALE } from '@shared/lib/seo'
 import { AppProviders } from '@shared/providers/app-providers'
 import { SocialProvidersProvider } from '@shared/providers/social-providers-provider'
 import { getEnabledSocialProviders } from '@shared/server/social-providers'
-import '../globals.css'
+import '@app/globals.css'
 
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }))
 export const generateMetadata = async ({ params }: Pick<LayoutProps<'/[locale]'>, 'params'>) => {

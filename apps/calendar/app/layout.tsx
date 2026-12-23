@@ -3,7 +3,7 @@ import type { FC, PropsWithChildren } from 'react'
 import { Toaster } from '@sharpening/core/components/toast'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { ThemeProvider } from '@/shared/ui/theme-provider'
-import './globals.css'
+import '@/app/globals.css'
 
 const SITE_NAME = 'BCalendar'
 const SITE_DESCRIPTION = 'CalDAV 기반 캘린더 애플리케이션'
