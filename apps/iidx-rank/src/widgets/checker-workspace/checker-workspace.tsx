@@ -3,6 +3,13 @@ import { type CSSProperties, type FC, useState } from 'react'
 import { RefreshCw, Settings, SlidersHorizontal } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { Alert, AlertDescription, AlertTitle } from '@sharpening/core/components/alert'
+import { Button } from '@sharpening/core/components/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
+import { Empty } from '@sharpening/core/components/empty'
+import { Input } from '@sharpening/core/components/input'
+import { Progress } from '@sharpening/core/components/progress'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { DisplayPreferencesInput } from '@entities/preferences/preferences.dto'
 import { authClient } from '@entities/auth/auth.api'
 import { type Chart, DIFFICULTIES, RANKS } from '@entities/catalog/catalog.dto'
@@ -26,15 +33,8 @@ import { dismissCheckerTouchHint, useIsCheckerTouchHintVisible } from '@entities
 import { groupChartsByRank } from '@entities/catalog/catalog-ranks'
 import { compareSeriesVersions } from '@entities/catalog/catalog-series'
 import { ShellSidebarPortal } from '@widgets/app-shell/shell-sidebar-portal'
-import { Alert, AlertDescription, AlertTitle } from '@shared/ui/alert'
-import { Button } from '@shared/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@shared/ui/dialog'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@shared/ui/empty'
-import { Input } from '@shared/ui/input'
-import { Progress } from '@shared/ui/progress'
 import { ScrollContainer } from '@shared/ui/scroll-container'
 import { SidebarTrigger } from '@shared/ui/sidebar'
-import { Skeleton } from '@shared/ui/skeleton'
 
 const LAMP_LOCKED_TOAST_ID = 'checker-lamp-locked'
 const TOOLBAR_ICON_BUTTON_CLASS_NAME = 'pointer-coarse:after:-inset-x-1'
@@ -233,7 +233,7 @@ export const CheckerWorkspace: FC<Props> = ({ initialUserId, initialIsAdmin, ini
             <section className='grid min-w-0 gap-3 bg-sidebar p-3'>
                 <div className='flex min-w-0 items-center justify-between gap-2'>
                     <h2 className='checker-micro-label'>{t('checker.sourceTitle')}</h2>
-                    {catalog.source.status === 'ready' && <span className='size-1.5 shrink-0 rounded-full bg-emerald-600' aria-hidden='true' />}
+                    {catalog.source.status === 'ready' && <span className='size-1.5 shrink-0 rounded-full bg-success' aria-hidden='true' />}
                 </div>
                 <p className='h-8 text-xs text-muted-foreground'>
                     {catalog.source.status === 'ready' ? t('checker.sourceReady') : t('checker.sourceEmpty')}
@@ -322,30 +322,32 @@ export const CheckerWorkspace: FC<Props> = ({ initialUserId, initialIsAdmin, ini
         }
         if (catalog.charts.length === 0) {
             return (
-                <Empty className='checker-empty min-h-64 border-0'>
-                    <EmptyHeader>
-                        <EmptyTitle>{t('checker.emptyCatalogTitle')}</EmptyTitle>
-                        <EmptyDescription>{t('checker.emptyCatalogDescription')}</EmptyDescription>
-                    </EmptyHeader>
-                    {canSyncCatalog && (
-                        <Button size='sm' variant='outline' disabled={syncCatalog.isPending} onClick={() => void handleCatalogSync()}>
-                            {syncCatalog.isPending ? t('checker.sourceSyncing') : t('checker.sourceSync')}
-                        </Button>
-                    )}
-                </Empty>
+                <Empty
+                    className='checker-empty min-h-64 flex-1 bg-transparent'
+                    title={t('checker.emptyCatalogTitle')}
+                    description={t('checker.emptyCatalogDescription')}
+                    action={
+                        canSyncCatalog && (
+                            <Button size='sm' variant='outline' disabled={syncCatalog.isPending} onClick={() => void handleCatalogSync()}>
+                                {syncCatalog.isPending ? t('checker.sourceSyncing') : t('checker.sourceSync')}
+                            </Button>
+                        )
+                    }
+                />
             )
         }
         if (filteredCharts.length === 0) {
             return (
-                <Empty className='checker-empty min-h-64 border-0'>
-                    <EmptyHeader>
-                        <EmptyTitle>{t('checker.emptyFilterTitle')}</EmptyTitle>
-                        <EmptyDescription>{t('checker.emptyFilterDescription')}</EmptyDescription>
-                    </EmptyHeader>
-                    <Button size='sm' variant='outline' onClick={handleResetFilters}>
-                        {t('checker.resetFilters')}
-                    </Button>
-                </Empty>
+                <Empty
+                    className='checker-empty min-h-64 flex-1 bg-transparent'
+                    title={t('checker.emptyFilterTitle')}
+                    description={t('checker.emptyFilterDescription')}
+                    action={
+                        <Button size='sm' variant='outline' onClick={handleResetFilters}>
+                            {t('checker.resetFilters')}
+                        </Button>
+                    }
+                />
             )
         }
         return (
@@ -480,23 +482,23 @@ export const CheckerWorkspace: FC<Props> = ({ initialUserId, initialIsAdmin, ini
                     />
                 )}
                 <Dialog open={isFiltersOpen} onOpenChange={setIsFiltersOpen}>
-                    <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md'>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>{t('checker.filtersTitle')}</DialogTitle>
+                            <DialogDescription>{t('checker.filtersDescription')}</DialogDescription>
+                        </DialogHeader>
                         <ScrollContainer variant='always' className='grid content-start gap-4 p-4'>
-                            <DialogHeader>
-                                <DialogTitle>{t('checker.filtersTitle')}</DialogTitle>
-                                <DialogDescription>{t('checker.filtersDescription')}</DialogDescription>
-                            </DialogHeader>
                             {renderFilters()}
                         </ScrollContainer>
                     </DialogContent>
                 </Dialog>
                 <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-                    <DialogContent className='flex max-h-[calc(100dvh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md'>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>{t('display.title')}</DialogTitle>
+                            <DialogDescription>{t('display.description')}</DialogDescription>
+                        </DialogHeader>
                         <ScrollContainer variant='always' className='grid content-start gap-4 p-4'>
-                            <DialogHeader>
-                                <DialogTitle>{t('display.title')}</DialogTitle>
-                                <DialogDescription>{t('display.description')}</DialogDescription>
-                            </DialogHeader>
                             {isPreferencesLoadFailed ? (
                                 <Alert>
                                     <AlertDescription>{t('display.loadError')}</AlertDescription>

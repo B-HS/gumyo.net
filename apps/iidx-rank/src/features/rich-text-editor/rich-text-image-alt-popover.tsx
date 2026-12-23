@@ -3,10 +3,10 @@ import type { ComponentProps, FC } from 'react'
 import { Captions } from 'lucide-react'
 import { Toolbar } from 'radix-ui'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 import { RichTextImageAltForm } from '@features/rich-text-editor/rich-text-image-alt-form'
-import { Button } from '@shared/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/ui/tooltip'
 
 type RichTextImageAltPopoverProps = {
     currentAlt: string
@@ -33,7 +33,7 @@ export const RichTextImageAltPopover: FC<RichTextImageAltPopoverProps> = ({ curr
                 </TooltipTrigger>
                 <TooltipContent>{t('editorImageAlt')}</TooltipContent>
             </Tooltip>
-            <PopoverContent align='start' className='w-80 max-w-[calc(100vw-2rem)]'>
+            <PopoverContent align='start' className='flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 p-3'>
                 <RichTextImageAltForm defaultAlt={currentAlt} onApply={onApply} />
             </PopoverContent>
         </Popover>

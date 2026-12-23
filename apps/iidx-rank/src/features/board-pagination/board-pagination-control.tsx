@@ -1,6 +1,6 @@
 import type { FC, PropsWithChildren } from 'react'
+import { Button } from '@sharpening/core/components/button'
 import { Link } from '@shared/i18n/navigation'
-import { Button } from '@shared/ui/button'
 
 type BoardPaginationControlProps = PropsWithChildren<{
     target: { href: string } | { onSelect: () => void }

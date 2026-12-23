@@ -2,9 +2,9 @@
 import type { FC } from 'react'
 import { PenLine } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
 import { AuthDialogWidget } from '@features/auth-dialog/auth-dialog'
 import { Link } from '@shared/i18n/navigation'
-import { Button } from '@shared/ui/button'
 
 type BoardWriteButtonProps = {
     isSignedIn: boolean

@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Skeleton } from '@shared/ui/skeleton'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 
 type EamusementHandoffProgressProps = {
     title: string

@@ -1,12 +1,12 @@
 import type { FC } from 'react'
 import { CornerDownRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
 import { getBoardPostPathname } from '@entities/board/board-page'
 import type { MyPostComment } from '@entities/board/board.dto'
 import { BoardTimestamp } from '@features/board-timestamp/board-timestamp'
 import { Link } from '@shared/i18n/navigation'
 import { cn } from '@shared/lib/utils'
-import { Badge } from '@shared/ui/badge'
 
 type DashboardCommentRowProps = {
     comment: MyPostComment

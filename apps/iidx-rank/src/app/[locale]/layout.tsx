@@ -31,7 +31,7 @@ const RootLayout = async ({ children, params }: LayoutProps<'/[locale]'>) => {
     const { locale } = await params
     if (!hasLocale(routing.locales, locale)) notFound()
     return (
-        <html lang={locale} suppressHydrationWarning>
+        <html lang={locale} data-scroll-behavior='smooth' data-palette='neutral' data-radius='micro' suppressHydrationWarning>
             <body className='min-h-dvh bg-background md:h-dvh md:overflow-hidden font-sans text-foreground antialiased'>
                 <NextIntlClientProvider>
                     <AppProviders>

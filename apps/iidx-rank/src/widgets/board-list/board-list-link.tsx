@@ -1,8 +1,8 @@
 import type { FC } from 'react'
 import { List } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
 import { Link } from '@shared/i18n/navigation'
-import { Button } from '@shared/ui/button'
 
 export const BoardListLink: FC = () => {
     const t = useTranslations('board')

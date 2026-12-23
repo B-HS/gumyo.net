@@ -22,7 +22,7 @@ export const RecentRecordRow: FC<RecentRecordRowProps> = ({ record }) => {
                 style={{
                     width: CHART_LAMP_WIDTH_PX,
                     background: LAMP_STATIC_BACKGROUNDS[record.lamp],
-                    boxShadow: '1px 0 0 0 color-mix(in oklch, var(--foreground) 45%, transparent)',
+                    boxShadow: '1px 0 0 0 color-mix(in oklch, var(--sp-foreground) 45%, transparent)',
                 }}
             />
             <div className='grid min-w-0 flex-1 content-center'>

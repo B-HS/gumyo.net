@@ -1,14 +1,14 @@
 'use client'
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Empty } from '@sharpening/core/components/empty'
 import { getProfilePathname, getUserListPathname, USERS_PATHNAME } from '@entities/profile/profile-page'
 import { useUserList } from '@entities/profile/profile.query'
 import { BoardPagination } from '@features/board-pagination/board-pagination'
 import { BoardTimestamp } from '@features/board-timestamp/board-timestamp'
 import { UserAvatar } from '@features/user-avatar/user-avatar'
 import { Link } from '@shared/i18n/navigation'
-import { Button } from '@shared/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@shared/ui/empty'
 import { BoardFrame } from '@widgets/board-list/board-frame'
 import { UserListSkeleton } from '@widgets/user-list/user-list-skeleton'
 
@@ -27,15 +27,16 @@ export const UserList: FC<UserListProps> = ({ page }) => {
         <BoardFrame title={t('navigation.users')}>
             <p className='border-b border-border px-3 py-2 text-xs text-muted-foreground'>{t('social.usersDescription')}</p>
             {!userList && userListQuery.isError && (
-                <Empty className='min-h-64 border-0'>
-                    <EmptyHeader>
-                        <EmptyTitle>{t('social.usersLoadErrorTitle')}</EmptyTitle>
-                        <EmptyDescription>{t('social.usersLoadErrorDescription')}</EmptyDescription>
-                    </EmptyHeader>
-                    <Button variant='outline' size='sm' disabled={userListQuery.isFetching} onClick={() => void userListQuery.refetch()}>
-                        {t('common.retry')}
-                    </Button>
-                </Empty>
+                <Empty
+                    className='min-h-64 flex-1 bg-transparent'
+                    title={t('social.usersLoadErrorTitle')}
+                    description={t('social.usersLoadErrorDescription')}
+                    action={
+                        <Button variant='outline' size='sm' disabled={userListQuery.isFetching} onClick={() => void userListQuery.refetch()}>
+                            {t('common.retry')}
+                        </Button>
+                    }
+                />
             )}
             {!userList && !userListQuery.isError && <UserListSkeleton />}
             {userList && userList.users.length > 0 && (
@@ -60,19 +61,18 @@ export const UserList: FC<UserListProps> = ({ page }) => {
                 </ul>
             )}
             {userList && userList.users.length === 0 && (
-                <Empty className='min-h-48 flex-none border-0'>
-                    <EmptyHeader>
-                        <EmptyTitle>{page > FIRST_PAGE ? t('social.usersPageEmptyTitle') : t('social.usersEmptyTitle')}</EmptyTitle>
-                        <EmptyDescription>
-                            {page > FIRST_PAGE ? t('social.usersPageEmptyDescription') : t('social.usersEmptyDescription')}
-                        </EmptyDescription>
-                    </EmptyHeader>
-                    {page > FIRST_PAGE && (
-                        <Button variant='outline' size='sm' asChild>
-                            <Link href={USERS_PATHNAME}>{t('social.usersFirstPage')}</Link>
-                        </Button>
-                    )}
-                </Empty>
+                <Empty
+                    className='min-h-48 bg-transparent'
+                    title={page > FIRST_PAGE ? t('social.usersPageEmptyTitle') : t('social.usersEmptyTitle')}
+                    description={page > FIRST_PAGE ? t('social.usersPageEmptyDescription') : t('social.usersEmptyDescription')}
+                    action={
+                        page > FIRST_PAGE && (
+                            <Button variant='outline' size='sm' asChild>
+                                <Link href={USERS_PATHNAME}>{t('social.usersFirstPage')}</Link>
+                            </Button>
+                        )
+                    }
+                />
             )}
             {userList && (
                 <BoardPagination

@@ -1,16 +1,16 @@
 import { useTranslations } from 'next-intl'
 import { Settings, SlidersHorizontal } from 'lucide-react'
 import type { FC } from 'react'
+import { Button } from '@sharpening/core/components/button'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { Catalog } from '@entities/catalog/catalog.dto'
 import type { DisplayPreferencesInput } from '@entities/preferences/preferences.dto'
 import { groupChartsByRank } from '@entities/catalog/catalog-ranks'
 import { CheckerModeToggle } from '@features/checker-mode-toggle/checker-mode-toggle'
 import { ChartRankSkeleton } from '@features/checker-skeleton/chart-rank-skeleton'
 import { CheckerSidebarSkeleton } from '@features/checker-skeleton/checker-sidebar-skeleton'
-import { Button } from '@shared/ui/button'
 import { ScrollContainer } from '@shared/ui/scroll-container'
 import { SidebarTrigger } from '@shared/ui/sidebar'
-import { Skeleton } from '@shared/ui/skeleton'
 import { ShellSidebarPortal } from '@widgets/app-shell/shell-sidebar-portal'
 
 type Props = { catalog?: Catalog; versionDisplay?: DisplayPreferencesInput['versionDisplay'] }

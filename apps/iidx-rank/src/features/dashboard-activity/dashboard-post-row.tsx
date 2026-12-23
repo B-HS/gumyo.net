@@ -1,11 +1,11 @@
 import type { FC } from 'react'
 import { MessageSquare } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
 import { getBoardPostPathname } from '@entities/board/board-page'
 import { BOARD_POST_KIND, type PostSummary } from '@entities/board/board.dto'
 import { BoardTimestamp } from '@features/board-timestamp/board-timestamp'
 import { Link } from '@shared/i18n/navigation'
-import { Badge } from '@shared/ui/badge'
 
 type DashboardPostRowProps = {
     post: Pick<PostSummary, 'id' | 'kind' | 'title' | 'commentCount' | 'createdAt'>

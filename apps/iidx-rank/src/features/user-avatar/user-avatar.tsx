@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from '@shared/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
 type UserAvatarProps = {
     name: string
     avatarUrl: string | null

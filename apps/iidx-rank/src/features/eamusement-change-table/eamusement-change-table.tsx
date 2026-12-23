@@ -1,10 +1,10 @@
 import type { FC } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/core/components/table'
 import type { ImportChangeRow } from '@entities/eamusement/eamusement-change-rows'
 import { EMPTY_VALUE_PLACEHOLDER } from '@shared/constants/eamusement-display'
 import { formatChartTitle } from '@shared/lib/chart-title'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@shared/ui/table'
 
 type EamusementChangeTableProps = {
     rows: readonly ImportChangeRow[]

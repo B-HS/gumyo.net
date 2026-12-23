@@ -2,6 +2,7 @@
 import type { FC } from 'react'
 import { CircleUserRound, UserRoundPen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
 import { useImportStatus } from '@entities/eamusement/eamusement.query'
 import { getProfilePathname } from '@entities/profile/profile-page'
 import { useMyProfile, useProfile } from '@entities/profile/profile.query'
@@ -14,7 +15,6 @@ import { DashboardIdentity } from '@features/dashboard-profile/dashboard-identit
 import { DashboardImportSummary } from '@features/dashboard-profile/dashboard-import-summary'
 import { DashboardPlayerInfo } from '@features/dashboard-profile/dashboard-player-info'
 import { ExtensionStoreLink } from '@features/extension-store-link/extension-store-link'
-import { Button } from '@shared/ui/button'
 
 type HomeProfilePanelProps = {
     userId: string

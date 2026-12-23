@@ -1,12 +1,12 @@
 'use client'
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { useImportStatus } from '@entities/eamusement/eamusement.query'
 import { EamusementImportStatus } from '@features/eamusement-import-status/eamusement-import-status'
 import { EamusementPlayerInfo } from '@features/eamusement-player-info/eamusement-player-info'
 import { NotesRadarList } from '@features/notes-radar-list/notes-radar-list'
-import { Button } from '@shared/ui/button'
-import { Skeleton } from '@shared/ui/skeleton'
 
 export const EamusementImportLatest: FC = () => {
     const t = useTranslations('settings')

@@ -1,7 +1,6 @@
 'use client'
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
-import { Link, useRouter } from '@shared/i18n/navigation'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -12,8 +11,9 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@shared/ui/alert-dialog'
-import { Button } from '@shared/ui/button'
+} from '@sharpening/core/components/alert-dialog'
+import { Button } from '@sharpening/core/components/button'
+import { Link, useRouter } from '@shared/i18n/navigation'
 
 type BoardCancelButtonProps = {
     href: string
@@ -46,9 +46,7 @@ export const BoardCancelButton: FC<BoardCancelButtonProps> = ({ href, hasUnsaved
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>{t('board.discardCancel')}</AlertDialogCancel>
-                    <AlertDialogAction variant='destructive' onClick={() => router.push(href)}>
-                        {t('board.discardConfirm')}
-                    </AlertDialogAction>
+                    <AlertDialogAction onClick={() => router.push(href)}>{t('board.discardConfirm')}</AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>

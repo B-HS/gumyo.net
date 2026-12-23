@@ -12,8 +12,8 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from '@shared/ui/alert-dialog'
-import { Button } from '@shared/ui/button'
+} from '@sharpening/core/components/alert-dialog'
+import { Button } from '@sharpening/core/components/button'
 
 type BoardDeleteButtonProps = {
     label: string
@@ -57,9 +57,7 @@ export const BoardDeleteButton: FC<BoardDeleteButtonProps> = ({
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-                    <AlertDialogAction variant='destructive' onClick={onConfirm}>
-                        {label}
-                    </AlertDialogAction>
+                    <AlertDialogAction onClick={onConfirm}>{label}</AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>

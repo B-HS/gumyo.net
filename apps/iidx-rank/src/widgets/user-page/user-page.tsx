@@ -2,15 +2,15 @@
 import { type FC, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Empty } from '@sharpening/core/components/empty'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/core/components/tabs'
 import { useViewerIdentity } from '@entities/auth/use-viewer-identity'
 import { useProfile, useToggleFollow } from '@entities/profile/profile.query'
 import { AuthDialogWidget } from '@features/auth-dialog/auth-dialog'
 import { FollowButton } from '@features/follow-button/follow-button'
 import { ProfileHeader } from '@features/profile-header/profile-header'
 import { Link } from '@shared/i18n/navigation'
-import { Button } from '@shared/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@shared/ui/empty'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/ui/tabs'
 import { USER_PAGE_TAB_QUERY_PARAM, USER_PAGE_TABS } from '@widgets/user-page/user-page-tabs'
 import { UserPageSkeleton } from '@widgets/user-page/user-page-skeleton'
 
@@ -33,21 +33,22 @@ export const UserPage: FC<UserPageProps> = ({ handle, initialUserId, isAvailable
 
     if (!isAvailable || profileQuery.isError) {
         return (
-            <Empty className='min-h-64 border-0'>
-                <EmptyHeader>
-                    <EmptyTitle>{isAvailable ? t('profile.loadErrorTitle') : t('profile.unavailableTitle')}</EmptyTitle>
-                    <EmptyDescription>{isAvailable ? t('profile.loadErrorDescription') : t('profile.unavailableDescription')}</EmptyDescription>
-                </EmptyHeader>
-                {isAvailable ? (
-                    <Button variant='outline' size='sm' disabled={profileQuery.isFetching} onClick={() => void profileQuery.refetch()}>
-                        {t('common.retry')}
-                    </Button>
-                ) : (
-                    <Button variant='outline' size='sm' asChild>
-                        <Link href='/'>{t('navigation.home')}</Link>
-                    </Button>
-                )}
-            </Empty>
+            <Empty
+                className='min-h-64 flex-1 bg-transparent'
+                title={isAvailable ? t('profile.loadErrorTitle') : t('profile.unavailableTitle')}
+                description={isAvailable ? t('profile.loadErrorDescription') : t('profile.unavailableDescription')}
+                action={
+                    isAvailable ? (
+                        <Button variant='outline' size='sm' disabled={profileQuery.isFetching} onClick={() => void profileQuery.refetch()}>
+                            {t('common.retry')}
+                        </Button>
+                    ) : (
+                        <Button variant='outline' size='sm' asChild>
+                            <Link href='/'>{t('navigation.home')}</Link>
+                        </Button>
+                    )
+                }
+            />
         )
     }
 
@@ -88,16 +89,14 @@ export const UserPage: FC<UserPageProps> = ({ handle, initialUserId, isAvailable
                     )
                 }
             />
-            <Tabs value={activeTab.id} onValueChange={handleTabChange} className='min-w-0 gap-0'>
-                <div className='min-w-0 overflow-x-auto border-b border-border px-3 py-2'>
-                    <TabsList variant='line' aria-label={t('profile.tabsLabel')}>
-                        {USER_PAGE_TABS.map((tab) => (
-                            <TabsTrigger key={tab.id} value={tab.id} className='flex-none px-2'>
-                                {t(`profile.${tab.labelKey}`)}
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
-                </div>
+            <Tabs value={activeTab.id} onValueChange={handleTabChange} className='min-w-0'>
+                <TabsList className='h-sub-bar' aria-label={t('profile.tabsLabel')}>
+                    {USER_PAGE_TABS.map((tab) => (
+                        <TabsTrigger key={tab.id} value={tab.id}>
+                            {t(`profile.${tab.labelKey}`)}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
                 {USER_PAGE_TABS.map(({ id, component: TabComponent }) => (
                     <TabsContent key={id} value={id} className='min-w-0'>
                         <TabComponent handle={handle} />

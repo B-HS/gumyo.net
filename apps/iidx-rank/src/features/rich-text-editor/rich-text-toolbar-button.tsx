@@ -2,9 +2,9 @@
 import type { FC } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { Toolbar } from 'radix-ui'
-import { Button } from '@shared/ui/button'
-import { Toggle } from '@shared/ui/toggle'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/ui/tooltip'
+import { Button } from '@sharpening/core/components/button'
+import { Toggle } from '@sharpening/core/components/toggle'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 
 type RichTextToolbarButtonProps = {
     label: string
@@ -23,7 +23,7 @@ export const RichTextToolbarButton: FC<RichTextToolbarButtonProps> = ({ label, i
                         <Icon aria-hidden='true' />
                     </Button>
                 ) : (
-                    <Toggle size='sm' aria-label={label} pressed={isActive} onPressedChange={onSelect} className='px-1.5'>
+                    <Toggle variant='default' size='sm' aria-label={label} pressed={isActive} onPressedChange={onSelect} className='px-1.5'>
                         <Icon aria-hidden='true' />
                     </Toggle>
                 )}

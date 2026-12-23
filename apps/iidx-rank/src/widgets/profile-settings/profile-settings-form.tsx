@@ -5,6 +5,11 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'next-intl'
 import type { z } from 'zod'
+import { Button } from '@sharpening/core/components/button'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
+import { Switch } from '@sharpening/core/components/switch'
+import { Textarea } from '@sharpening/core/components/textarea'
 import { authClient } from '@entities/auth/auth.api'
 import { uploadImage } from '@entities/file/file.api'
 import { FILE_UPLOAD_RULES, getFileUrl } from '@entities/file/file.dto'
@@ -20,11 +25,6 @@ import { ProfileSettingsSection } from '@features/profile-settings-section/profi
 import { UserAvatar } from '@features/user-avatar/user-avatar'
 import { getApiErrorCode } from '@shared/lib/api-client'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
-import { Button } from '@shared/ui/button'
-import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@shared/ui/field'
-import { Input } from '@shared/ui/input'
-import { Switch } from '@shared/ui/switch'
-import { Textarea } from '@shared/ui/textarea'
 
 type ProfileSettingsFormProps = {
     profile: MyProfile
@@ -186,13 +186,13 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile }) =
                 </FieldGroup>
             </ProfileSettingsSection>
             <ProfileSettingsSection title={t('settings.visibilitySection')} description={t('settings.visibilitySectionDescription')}>
-                <Field orientation='horizontal' className='max-w-xl'>
-                    <FieldContent>
+                <Field className='max-w-xl flex-row items-start justify-between gap-3'>
+                    <div className='flex min-w-0 flex-col gap-1.5'>
                         <FieldLabel htmlFor={`${fieldId}-public`}>{t('settings.publicLabel')}</FieldLabel>
                         <FieldDescription id={`${fieldId}-public-hint`} className='text-xs'>
                             {t('settings.publicDescription')}
                         </FieldDescription>
-                    </FieldContent>
+                    </div>
                     <Controller
                         control={form.control}
                         name='isPublic'

@@ -1,6 +1,8 @@
 'use client'
 import { type FC, useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Empty } from '@sharpening/core/components/empty'
 import { useViewerIdentity } from '@entities/auth/use-viewer-identity'
 import { sendHandoffResult } from '@entities/eamusement/eamusement-handoff'
 import { EXTENSION_IMPORT_CHANNEL, type ImportInput } from '@entities/eamusement/eamusement.dto'
@@ -9,8 +11,6 @@ import { AuthDialogWidget } from '@features/auth-dialog/auth-dialog'
 import { EamusementHandoffFailure } from '@features/eamusement-handoff-failure/eamusement-handoff-failure'
 import { EamusementHandoffProgress } from '@features/eamusement-handoff-progress/eamusement-handoff-progress'
 import { getApiErrorCode } from '@shared/lib/api-client'
-import { Button } from '@shared/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@shared/ui/empty'
 import { EamusementHandoffResult } from '@widgets/eamusement-handoff/eamusement-handoff-result'
 
 type EamusementHandoffUploadProps = {
@@ -50,17 +50,18 @@ export const EamusementHandoffUpload: FC<EamusementHandoffUploadProps> = ({ hand
 
     if (isAligned && viewerId === null) {
         return (
-            <Empty className='min-h-64 border-0'>
-                <EmptyHeader>
-                    <EmptyTitle>{t('import.signInTitle')}</EmptyTitle>
-                    <EmptyDescription>{t('import.signInDescription')}</EmptyDescription>
-                </EmptyHeader>
-                <AuthDialogWidget>
-                    <Button variant='outline' size='sm'>
-                        {t('navigation.signIn')}
-                    </Button>
-                </AuthDialogWidget>
-            </Empty>
+            <Empty
+                className='min-h-64 flex-1 bg-transparent'
+                title={t('import.signInTitle')}
+                description={t('import.signInDescription')}
+                action={
+                    <AuthDialogWidget>
+                        <Button variant='outline' size='sm'>
+                            {t('navigation.signIn')}
+                        </Button>
+                    </AuthDialogWidget>
+                }
+            />
         )
     }
 

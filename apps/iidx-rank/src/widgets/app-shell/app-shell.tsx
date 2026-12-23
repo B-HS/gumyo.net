@@ -4,6 +4,18 @@ import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
 import { CircleUserRound, Languages, LogIn, LogOut, Moon, Sun, UserRound, UserRoundPen } from 'lucide-react'
 import { hasLocale, useLocale, useTranslations } from 'next-intl'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@sharpening/core/components/dropdown-menu'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { Link, usePathname, useRouter } from '@shared/i18n/navigation'
 import { routing } from '@shared/i18n/routing'
 import { authClient } from '@entities/auth/auth.api'
@@ -21,16 +33,6 @@ import {
 import { useIdentityTransition } from '@shared/hooks/use-identity-transition'
 import { ShellSidebarSlotContext } from '@shared/providers/shell-sidebar-slot-context'
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@shared/ui/dropdown-menu'
-import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
@@ -44,8 +46,6 @@ import {
     useSidebar,
 } from '@shared/ui/sidebar'
 import { ScrollIndicator } from '@shared/ui/scroll-indicator'
-import { Skeleton } from '@shared/ui/skeleton'
-import { TooltipProvider } from '@shared/ui/tooltip'
 import { SHELL_NAV_ITEMS } from '@widgets/app-shell/shell-nav'
 import { ShellNavMenu } from '@widgets/app-shell/shell-nav-menu'
 type LanguageMenuProps = {

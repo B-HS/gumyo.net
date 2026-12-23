@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { CheckerRecordsSkeleton } from '@features/checker-skeleton/checker-records-skeleton'
-import { Skeleton } from '@shared/ui/skeleton'
 
 const SOURCE_FIELD_IDS = ['updated', 'fetched', 'count'] as const
 export const CheckerSidebarSkeleton: FC = () => {

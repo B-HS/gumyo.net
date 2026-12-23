@@ -1,8 +1,8 @@
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
 import { ExtensionStoreLink } from '@features/extension-store-link/extension-store-link'
 import { ProfileSettingsSection } from '@features/profile-settings-section/profile-settings-section'
-import { Button } from '@shared/ui/button'
 import { EamusementImportLatest } from '@widgets/eamusement-import/eamusement-import-latest'
 import { EamusementImportUpload } from '@widgets/eamusement-import/eamusement-import-upload'
 

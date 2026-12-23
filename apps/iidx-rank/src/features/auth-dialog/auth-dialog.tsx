@@ -5,6 +5,11 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@sharpening/core/components/dialog'
+import { FieldError } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
 import { getAuthErrorKey } from '@entities/auth/auth-error'
 import { authClient } from '@entities/auth/auth.api'
 import { SocialSignInButtons } from '@features/auth-dialog/social-sign-in-buttons'
@@ -12,11 +17,6 @@ import { AUTH_PASSWORD_MIN_LENGTH, AUTH_PASSWORD_MAX_LENGTH } from '@shared/cons
 import { PRIVACY_PATHNAME } from '@shared/constants/site'
 import { useSocialProviders } from '@shared/hooks/use-social-providers'
 import { Link } from '@shared/i18n/navigation'
-import { Button } from '@shared/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@shared/ui/dialog'
-import { FieldError } from '@shared/ui/field'
-import { Input } from '@shared/ui/input'
-import { Label } from '@shared/ui/label'
 type AuthFormProps = {
     onSuccess: () => void
     onSwitch: () => void
@@ -176,20 +176,22 @@ export const AuthDialogWidget: FC<Props> = ({ children, open, onOpenChange }) =>
     return (
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
             {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-            <DialogContent className='sm:max-w-md'>
+            <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{isSigningUp ? t('auth.signUpTitle') : t('auth.signInTitle')}</DialogTitle>
                     <DialogDescription>{isSigningUp ? t('auth.signUpDescription') : t('auth.signInDescription')}</DialogDescription>
                 </DialogHeader>
-                <SocialSignInButtons providers={socialProviders} />
-                {isSigningUp ? (
-                    <SignUpForm onSuccess={() => handleOpenChange(false)} onSwitch={() => setMode('sign-in')} />
-                ) : (
-                    <SignInForm onSuccess={() => handleOpenChange(false)} onSwitch={() => setMode('sign-up')} />
-                )}
-                <Link href={PRIVACY_PATHNAME} target='_blank' className='justify-self-center text-xs text-muted-foreground hover:underline'>
-                    {t('auth.privacyLink')}
-                </Link>
+                <div className='grid min-h-0 gap-4 overflow-y-auto p-4'>
+                    <SocialSignInButtons providers={socialProviders} />
+                    {isSigningUp ? (
+                        <SignUpForm onSuccess={() => handleOpenChange(false)} onSwitch={() => setMode('sign-in')} />
+                    ) : (
+                        <SignInForm onSuccess={() => handleOpenChange(false)} onSwitch={() => setMode('sign-up')} />
+                    )}
+                    <Link href={PRIVACY_PATHNAME} target='_blank' className='justify-self-center text-xs text-muted-foreground hover:underline'>
+                        {t('auth.privacyLink')}
+                    </Link>
+                </div>
             </DialogContent>
         </Dialog>
     )

@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Button } from '@shared/ui/button'
+import { Button } from '@sharpening/core/components/button'
 
 type DashboardPanelErrorProps = {
     message: string

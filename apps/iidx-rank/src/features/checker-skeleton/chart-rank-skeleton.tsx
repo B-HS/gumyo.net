@@ -1,19 +1,19 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
+import { Card, CardContent, CardHeader } from '@sharpening/core/components/card'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { DisplayPreferencesInput } from '@entities/preferences/preferences.dto'
 import { CHART_CARD_GRID_CLASS_NAME, CHART_EMPTY_CELL_LAYOUTS } from '@shared/constants/checker'
 import { CHART_CARD_BODY_CLASS_NAMES } from '@shared/constants/display'
 import { cn } from '@shared/lib/utils'
-import { Card, CardContent, CardHeader } from '@shared/ui/card'
-import { Skeleton } from '@shared/ui/skeleton'
 
 type Props = { label: string; standardCount: number; personalCount: number; versionDisplay: DisplayPreferencesInput['versionDisplay'] }
 export const ChartRankSkeleton: FC<Props> = ({ label, standardCount, personalCount, versionDisplay }) => {
     const t = useTranslations()
     return (
         <section aria-label={label} className='min-w-0'>
-            <Card aria-hidden='true' className='min-w-0 gap-px overflow-visible rounded-none bg-border p-0 shadow-none ring-0'>
-                <CardHeader className='checker-rank-header flex h-12 flex-row items-center justify-between bg-muted px-3 py-0'>
+            <Card aria-hidden='true' className='min-w-0 gap-px overflow-visible border-0 bg-border'>
+                <CardHeader className='checker-rank-header flex h-12 border-b-0 flex-row items-center justify-between bg-muted px-3 py-0'>
                     <Skeleton className='h-5 w-12' />
                     <Skeleton className='h-4 w-20' />
                 </CardHeader>
@@ -31,7 +31,7 @@ export const ChartRankSkeleton: FC<Props> = ({ label, standardCount, personalCou
                                 </div>
                                 <div className={CHART_CARD_GRID_CLASS_NAME}>
                                     {Array.from({ length: group.count }, (_, index) => group.id + '-' + index).map((id) => (
-                                        <Card key={id} size='sm' className='checker-chart-empty min-w-0 rounded-none bg-card p-0 shadow-none ring-0'>
+                                        <Card key={id} className='checker-chart-empty min-w-0'>
                                             <CardContent className='p-0'>
                                                 <div
                                                     className={cn(
@@ -50,9 +50,7 @@ export const ChartRankSkeleton: FC<Props> = ({ label, standardCount, personalCou
                                             className: layout.className,
                                         })),
                                     ).map((cell) => (
-                                        <Card
-                                            key={cell.id}
-                                            className={cn(cell.className, 'checker-chart-empty min-w-0 rounded-none bg-card p-0 shadow-none ring-0')}>
+                                        <Card key={cell.id} className={cn(cell.className, 'checker-chart-empty min-w-0')}>
                                             <CardContent className='p-0'>
                                                 <div className={CHART_CARD_BODY_CLASS_NAMES[versionDisplay]} />
                                             </CardContent>

@@ -1,11 +1,11 @@
 'use client'
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { authClient } from '@entities/auth/auth.api'
 import { useBlockedUsers, useUnblockUser } from '@entities/block/block.query'
 import { UserAvatar } from '@features/user-avatar/user-avatar'
-import { Button } from '@shared/ui/button'
-import { Skeleton } from '@shared/ui/skeleton'
 
 const SKELETON_ROW_IDS = ['first', 'second'] as const
 

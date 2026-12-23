@@ -2,7 +2,7 @@
 import type { FC } from 'react'
 import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Button } from '@shared/ui/button'
+import { Button } from '@sharpening/core/components/button'
 
 type Props = { onDismiss: () => void }
 export const CheckerTouchHint: FC<Props> = ({ onDismiss }) => {

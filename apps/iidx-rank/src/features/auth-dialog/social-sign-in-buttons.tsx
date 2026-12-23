@@ -1,12 +1,12 @@
 'use client'
 import { type FC, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { FieldError } from '@sharpening/core/components/field'
+import { Separator } from '@sharpening/core/components/separator'
 import { getAuthErrorKey } from '@entities/auth/auth-error'
 import { authClient } from '@entities/auth/auth.api'
 import type { SocialProvider } from '@shared/constants/auth'
-import { Button } from '@shared/ui/button'
-import { FieldError } from '@shared/ui/field'
-import { Separator } from '@shared/ui/separator'
 
 type SocialSignInButtonsProps = {
     providers: readonly SocialProvider[]

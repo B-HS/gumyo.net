@@ -15,10 +15,10 @@ const NOT_FOUND_STATUS_LABEL = '404'
 export const metadata: Metadata = { title: `${NOT_FOUND_STATUS_LABEL} | ${ko.app.name}`, robots: NO_INDEX_ROBOTS }
 
 const GlobalNotFound = () => (
-    <html lang={routing.defaultLocale} suppressHydrationWarning>
+    <html lang={routing.defaultLocale} data-scroll-behavior='smooth' data-palette='neutral' data-radius='micro' suppressHydrationWarning>
         <body className='min-h-dvh bg-background font-sans text-foreground antialiased'>
             <ThemeProvider
-                attribute='class'
+                attribute={['class', 'data-theme']}
                 defaultTheme={DEFAULT_THEME}
                 enableSystem={false}
                 storageKey={THEME_STORAGE_KEY}

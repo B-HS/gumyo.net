@@ -2,6 +2,9 @@
 import type { FC, PropsWithChildren } from 'react'
 import { Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
+import { Button } from '@sharpening/core/components/button'
+import { Empty } from '@sharpening/core/components/empty'
 import { useViewerIdentity } from '@entities/auth/use-viewer-identity'
 import { BOARD_POST_KIND } from '@entities/board/board.dto'
 import { useBoardPost, useDeletePost } from '@entities/board/board.query'
@@ -9,9 +12,6 @@ import { BoardDeleteButton } from '@features/board-delete-button/board-delete-bu
 import { BoardTimestamp } from '@features/board-timestamp/board-timestamp'
 import { UserAvatar } from '@features/user-avatar/user-avatar'
 import { Link, useRouter } from '@shared/i18n/navigation'
-import { Badge } from '@shared/ui/badge'
-import { Button } from '@shared/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@shared/ui/empty'
 import { BoardAuthorMenu } from '@widgets/board-list/board-author-menu'
 import { BoardComments } from '@widgets/board-post/board-comments'
 import { BoardPostSkeleton } from '@widgets/board-post/board-post-skeleton'
@@ -33,15 +33,16 @@ export const BoardPost: FC<BoardPostProps> = ({ postId, initialUserId, children 
 
     if (!post && postQuery.isError) {
         return (
-            <Empty className='min-h-64 border-0'>
-                <EmptyHeader>
-                    <EmptyTitle>{t('board.postLoadErrorTitle')}</EmptyTitle>
-                    <EmptyDescription>{t('board.loadErrorDescription')}</EmptyDescription>
-                </EmptyHeader>
-                <Button variant='outline' size='sm' disabled={postQuery.isFetching} onClick={() => void postQuery.refetch()}>
-                    {t('common.retry')}
-                </Button>
-            </Empty>
+            <Empty
+                className='min-h-64 flex-1 bg-transparent'
+                title={t('board.postLoadErrorTitle')}
+                description={t('board.loadErrorDescription')}
+                action={
+                    <Button variant='outline' size='sm' disabled={postQuery.isFetching} onClick={() => void postQuery.refetch()}>
+                        {t('common.retry')}
+                    </Button>
+                }
+            />
         )
     }
 

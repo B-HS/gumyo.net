@@ -3,14 +3,14 @@ import { type FC, type KeyboardEvent, useState } from 'react'
 import { Link as LinkIcon } from 'lucide-react'
 import { Toolbar } from 'radix-ui'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { FieldError } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
+import { Toggle } from '@sharpening/core/components/toggle'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 import { RICH_TEXT_LINK_HREF_PATTERN } from '@entities/board/rich-text.extensions'
-import { Button } from '@shared/ui/button'
-import { FieldError } from '@shared/ui/field'
-import { Input } from '@shared/ui/input'
-import { Label } from '@shared/ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from '@shared/ui/popover'
-import { Toggle } from '@shared/ui/toggle'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@shared/ui/tooltip'
 
 type RichTextLinkPopoverProps = {
     currentHref: string | null
@@ -59,7 +59,7 @@ export const RichTextLinkPopover: FC<RichTextLinkPopoverProps> = ({ currentHref,
                 <TooltipTrigger asChild>
                     <PopoverTrigger asChild>
                         <Toolbar.Button asChild disabled={isDisabled}>
-                            <Toggle size='sm' aria-label={t('editorLink')} pressed={currentHref !== null} className='px-1.5'>
+                            <Toggle variant='default' size='sm' aria-label={t('editorLink')} pressed={currentHref !== null} className='px-1.5'>
                                 <LinkIcon aria-hidden='true' />
                             </Toggle>
                         </Toolbar.Button>
@@ -67,7 +67,7 @@ export const RichTextLinkPopover: FC<RichTextLinkPopoverProps> = ({ currentHref,
                 </TooltipTrigger>
                 <TooltipContent>{t('editorLink')}</TooltipContent>
             </Tooltip>
-            <PopoverContent align='start' className='w-80 max-w-[calc(100vw-2rem)]'>
+            <PopoverContent align='start' className='flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2 p-3'>
                 <Label htmlFor={HREF_FIELD_ID}>{t('editorLinkLabel')}</Label>
                 <Input
                     id={HREF_FIELD_ID}

@@ -2,9 +2,9 @@
 import type { FC } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem } from '@sharpening/core/components/pagination'
 import { BoardPaginationControl } from '@features/board-pagination/board-pagination-control'
 import { getPaginationItems } from '@features/board-pagination/get-pagination-items'
-import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem } from '@shared/ui/pagination'
 
 type BoardPaginationProps = {
     page: number

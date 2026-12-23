@@ -1,9 +1,9 @@
 import type { FC, ReactNode } from 'react'
 import { Lock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
 import type { Profile } from '@entities/profile/profile.dto'
 import { UserAvatar } from '@features/user-avatar/user-avatar'
-import { Badge } from '@shared/ui/badge'
 
 type ProfileHeaderProps = {
     profile: Pick<Profile, 'handle' | 'name' | 'bio' | 'avatarUrl' | 'isPublic' | 'followerCount' | 'playedCount'>

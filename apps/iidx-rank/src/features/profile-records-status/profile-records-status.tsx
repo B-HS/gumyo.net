@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
-import { Button } from '@shared/ui/button'
-import { Skeleton } from '@shared/ui/skeleton'
+import { Button } from '@sharpening/core/components/button'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 
 type ProfileRecordsStatusProps = {
     isError: boolean

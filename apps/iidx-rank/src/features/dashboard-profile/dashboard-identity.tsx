@@ -1,9 +1,9 @@
 import type { FC } from 'react'
 import { Globe, Lock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
 import type { Profile } from '@entities/profile/profile.dto'
 import { UserAvatar } from '@features/user-avatar/user-avatar'
-import { Badge } from '@shared/ui/badge'
 
 type DashboardIdentityProps = Pick<Profile, 'name' | 'handle' | 'avatarUrl' | 'isPublic'> & {
     counts: Pick<Profile, 'followerCount' | 'followingCount' | 'playedCount'> | null

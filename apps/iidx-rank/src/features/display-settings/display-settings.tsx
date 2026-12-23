@@ -1,12 +1,12 @@
 'use client'
 import { type FC, useId } from 'react'
 import { useTranslations } from 'next-intl'
+import { Label } from '@sharpening/core/components/label'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { Slider } from '@sharpening/core/components/slider'
+import { ToggleGroup, ToggleGroupItem } from '@sharpening/core/components/toggle-group'
 import type { DisplayPreferencesInput } from '@entities/preferences/preferences.dto'
 import { MIN_LOGO_OPACITY, MAX_LOGO_OPACITY, LOGO_OPACITY_STEP, VERSION_DISPLAYS } from '@shared/constants/display'
-import { Label } from '@shared/ui/label'
-import { Skeleton } from '@shared/ui/skeleton'
-import { Slider } from '@shared/ui/slider'
-import { ToggleGroup, ToggleGroupItem } from '@shared/ui/toggle-group'
 type Props = {
     value: DisplayPreferencesInput
     isLoading: boolean
@@ -35,9 +35,7 @@ export const DisplaySettings: FC<Props> = ({ value, isLoading, isSaving, isAuthe
                         }}
                         disabled={isLoading || isSaving}
                         className='w-full'
-                        variant='outline'
                         size='sm'
-                        spacing={0}
                         aria-labelledby={versionDisplayLabelId}>
                         <ToggleGroupItem value='logo' className='flex-1'>
                             {t('display.logo')}

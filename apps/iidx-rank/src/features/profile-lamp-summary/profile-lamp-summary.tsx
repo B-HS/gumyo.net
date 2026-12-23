@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { Progress } from '@sharpening/core/components/progress'
 import type { ProfileRecord } from '@entities/profile/profile.dto'
-import { Progress } from '@shared/ui/progress'
 
 type ProfileLampSummaryProps = {
     items: readonly { lamp: ProfileRecord['lamp']; count: number }[]

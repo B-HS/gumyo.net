@@ -1,10 +1,10 @@
 'use client'
 import { type FC, type KeyboardEvent, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
 import { RICH_TEXT_IMAGE_ALT_MAX_LENGTH } from '@entities/board/board.dto'
-import { Button } from '@shared/ui/button'
-import { Input } from '@shared/ui/input'
-import { Label } from '@shared/ui/label'
 
 type RichTextImageAltFormProps = {
     defaultAlt: string

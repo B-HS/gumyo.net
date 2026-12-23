@@ -2,6 +2,8 @@
 import type { FC } from 'react'
 import { CheckCheck, List, PenLine } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
+import { Button } from '@sharpening/core/components/button'
 import { BOARD_PATHNAME } from '@entities/board/board-page'
 import type { MyPostComment } from '@entities/board/board.dto'
 import { useMyBoardActivity } from '@entities/board/board.query'
@@ -16,8 +18,6 @@ import { DashboardPanelLink } from '@features/dashboard-panel/dashboard-panel-li
 import { DashboardPanelLoading } from '@features/dashboard-panel/dashboard-panel-loading'
 import { FittedRowList } from '@features/fitted-row-list/fitted-row-list'
 import { DASHBOARD_SPLIT_CLASS_NAME, DASHBOARD_SPLIT_SECTION_CLASS_NAMES, DASHBOARD_WIDE_PANEL_CLASS_NAME } from '@shared/constants/dashboard'
-import { Badge } from '@shared/ui/badge'
-import { Button } from '@shared/ui/button'
 
 type HomeBoardPanelProps = {
     userId: string

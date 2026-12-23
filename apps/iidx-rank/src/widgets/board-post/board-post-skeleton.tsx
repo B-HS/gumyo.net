@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
-import { Skeleton } from '@shared/ui/skeleton'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 
 export const BoardPostSkeleton: FC = () => {
     const t = useTranslations('board')

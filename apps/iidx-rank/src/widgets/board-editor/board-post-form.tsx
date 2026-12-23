@@ -5,6 +5,12 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import type { z } from 'zod'
 import { useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
+import { Button } from '@sharpening/core/components/button'
+import { FieldError } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { ToggleGroup, ToggleGroupItem } from '@sharpening/core/components/toggle-group'
 import {
     BOARD_POST_KIND,
     BOARD_POST_TITLE_MAX_LENGTH,
@@ -21,12 +27,6 @@ import { getRichTextImageSources, isRichTextEmpty } from '@features/rich-text-ed
 import { RichTextEditor } from '@features/rich-text-editor/rich-text-editor'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { getApiErrorCode } from '@shared/lib/api-client'
-import { Badge } from '@shared/ui/badge'
-import { Button } from '@shared/ui/button'
-import { FieldError } from '@shared/ui/field'
-import { Input } from '@shared/ui/input'
-import { Label } from '@shared/ui/label'
-import { ToggleGroup, ToggleGroupItem } from '@shared/ui/toggle-group'
 
 type BoardPostFormProps = {
     defaultValues: PostCreateInput
@@ -134,9 +134,7 @@ export const BoardPostForm: FC<BoardPostFormProps> = ({
                             render={({ field }) => (
                                 <ToggleGroup
                                     type='single'
-                                    variant='outline'
                                     size='sm'
-                                    spacing={0}
                                     aria-labelledby={KIND_LABEL_ID}
                                     value={field.value}
                                     disabled={isSubmitting}

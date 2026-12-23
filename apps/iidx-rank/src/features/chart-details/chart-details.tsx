@@ -1,16 +1,16 @@
 'use client'
 import { type FC, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
+import { Button } from '@sharpening/core/components/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
+import { Label } from '@sharpening/core/components/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
+import { Textarea } from '@sharpening/core/components/textarea'
 import { type Record as ChartRecord, LAMPS, SCORE_GRADES, MAX_MEMO_LENGTH, type RecordInput } from '@entities/checker/checker.dto'
 import { type Chart } from '@entities/catalog/catalog.dto'
 import { CHART_MEMO_TEXTAREA_ROWS } from '@shared/constants/checker'
 import { formatChartTitle } from '@shared/lib/chart-title'
-import { Badge } from '@shared/ui/badge'
-import { Button } from '@shared/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@shared/ui/dialog'
-import { Label } from '@shared/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select'
-import { Textarea } from '@shared/ui/textarea'
 type Props = {
     chart: Chart
     record: ChartRecord | undefined
@@ -48,13 +48,13 @@ export const ChartDetails: FC<Props> = ({
         <Dialog open={Boolean(chart)} onOpenChange={onOpenChange}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle className='pr-8 leading-snug break-words'>{formatChartTitle(chart.title, chart.difficulty)}</DialogTitle>
+                    <DialogTitle className='leading-snug break-words'>{formatChartTitle(chart.title, chart.difficulty)}</DialogTitle>
                     <DialogDescription>
                         {t(`difficulty.${chart.difficulty}`)} · {chart.version}
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className='flex items-center gap-2 border-y border-border py-3'>
+                <div className='flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5'>
                     <Badge variant='outline'>{mode === 'normal' ? t('checker.normalMode') : t('checker.hardMode')}</Badge>
                     {rank ? (
                         <Badge variant='outline'>{t(`rank.${rank}`)}</Badge>
@@ -64,7 +64,7 @@ export const ChartDetails: FC<Props> = ({
                     {isPersonal && <Badge variant='secondary'>{t('checker.personalBadge')}</Badge>}
                 </div>
 
-                <div className='grid gap-4'>
+                <div className='grid min-h-0 gap-4 overflow-y-auto p-4'>
                     <div className='grid gap-1.5'>
                         <Label htmlFor='chart-score-grade'>{t('checker.detailScoreGrade')}</Label>
                         <Select

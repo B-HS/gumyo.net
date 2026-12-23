@@ -22,12 +22,12 @@ import {
 import { Toolbar } from 'radix-ui'
 import { useTranslations, type Messages } from 'next-intl'
 import type { ChainedCommands } from '@tiptap/core'
+import { Separator } from '@sharpening/core/components/separator'
 import { RICH_TEXT_HEADING_LEVELS } from '@entities/board/rich-text.extensions'
 import { IMAGE_NODE_TYPE } from '@features/rich-text-editor/rich-text-document'
 import { RichTextImageAltPopover } from '@features/rich-text-editor/rich-text-image-alt-popover'
 import { RichTextLinkPopover } from '@features/rich-text-editor/rich-text-link-popover'
 import { RichTextToolbarButton } from '@features/rich-text-editor/rich-text-toolbar-button'
-import { Separator } from '@shared/ui/separator'
 
 type RichTextToolbarProps = {
     editor: Editor
@@ -124,7 +124,7 @@ const TOGGLE_ACTION_GROUPS: readonly { id: string; actions: readonly ToggleActio
     },
 ]
 
-const TOOLBAR_SEPARATOR_CLASS_NAME = 'mx-1 h-5 data-vertical:self-center'
+const TOOLBAR_SEPARATOR_CLASS_NAME = 'mx-1 self-center data-[orientation=vertical]:h-5'
 
 export const RichTextToolbar: FC<RichTextToolbarProps> = ({ editor, isDisabled, imageAccept, onImageFiles }) => {
     const fileInputRef = useRef<HTMLInputElement>(null)

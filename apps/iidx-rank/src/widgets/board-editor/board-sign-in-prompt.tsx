@@ -1,24 +1,25 @@
 'use client'
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Empty } from '@sharpening/core/components/empty'
 import { AuthDialogWidget } from '@features/auth-dialog/auth-dialog'
-import { Button } from '@shared/ui/button'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@shared/ui/empty'
 
 export const BoardSignInPrompt: FC = () => {
     const t = useTranslations()
 
     return (
-        <Empty className='min-h-64 border-0'>
-            <EmptyHeader>
-                <EmptyTitle>{t('board.signInTitle')}</EmptyTitle>
-                <EmptyDescription>{t('board.signInDescription')}</EmptyDescription>
-            </EmptyHeader>
-            <AuthDialogWidget>
-                <Button variant='outline' size='sm'>
-                    {t('navigation.signIn')}
-                </Button>
-            </AuthDialogWidget>
-        </Empty>
+        <Empty
+            className='min-h-64 flex-1 bg-transparent'
+            title={t('board.signInTitle')}
+            description={t('board.signInDescription')}
+            action={
+                <AuthDialogWidget>
+                    <Button variant='outline' size='sm'>
+                        {t('navigation.signIn')}
+                    </Button>
+                </AuthDialogWidget>
+            }
+        />
     )
 }

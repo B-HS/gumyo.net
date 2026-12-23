@@ -1,13 +1,13 @@
 'use client'
 import { type FC } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Checkbox } from '@sharpening/core/components/checkbox'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { DIFFICULTIES, RANKS } from '@entities/catalog/catalog.dto'
-import { Button } from '@shared/ui/button'
-import { Checkbox } from '@shared/ui/checkbox'
-import { Input } from '@shared/ui/input'
-import { Label } from '@shared/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/ui/select'
-import { Skeleton } from '@shared/ui/skeleton'
 type Props = {
     search: string
     onSearchChange: (value: string) => void

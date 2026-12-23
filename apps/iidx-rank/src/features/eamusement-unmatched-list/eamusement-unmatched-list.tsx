@@ -2,14 +2,14 @@
 import { type FC, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Collapsible } from '@sharpening/core/components/collapsible'
+import { CollapsibleContent } from '@sharpening/core/components/collapsible'
+import { CollapsibleTrigger } from '@sharpening/core/components/collapsible'
 import type { ImportResult } from '@entities/eamusement/eamusement.dto'
 import { IMPORT_UNMATCHED_LIMIT } from '@shared/constants/eamusement'
 import { IMPORT_DIFFICULTY_LABELS } from '@shared/constants/eamusement-display'
 import { formatChartTitle } from '@shared/lib/chart-title'
-import { Button } from '@shared/ui/button'
-import { Collapsible } from '@shared/ui/collapsible'
-import { CollapsibleContent } from '@shared/ui/collapsible-content'
-import { CollapsibleTrigger } from '@shared/ui/collapsible-trigger'
 
 type EamusementUnmatchedListProps = {
     unmatched: ImportResult['unmatched']

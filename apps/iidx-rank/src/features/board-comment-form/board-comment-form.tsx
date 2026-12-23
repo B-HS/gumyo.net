@@ -3,12 +3,12 @@ import type { FC } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { FieldError } from '@sharpening/core/components/field'
+import { Label } from '@sharpening/core/components/label'
+import { Textarea } from '@sharpening/core/components/textarea'
 import { BOARD_COMMENT_MAX_LENGTH, CommentCreateInputSchema, type CommentCreateInput } from '@entities/board/board.dto'
 import { cn } from '@shared/lib/utils'
-import { Button } from '@shared/ui/button'
-import { FieldError } from '@shared/ui/field'
-import { Label } from '@shared/ui/label'
-import { Textarea } from '@shared/ui/textarea'
 
 type BoardCommentFormProps = {
     isSubmitting: boolean

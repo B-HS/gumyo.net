@@ -2,6 +2,8 @@
 import { type FC, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { Card, CardContent } from '@sharpening/core/components/card'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { Chart } from '@entities/catalog/catalog.dto'
 import type { Record as ChartRecord } from '@entities/checker/checker.dto'
 import type { DisplayPreferencesInput } from '@entities/preferences/preferences.dto'
@@ -10,8 +12,6 @@ import { CHART_LONG_PRESS_MS, CHART_PRESS_MOVE_TOLERANCE_PX, CHART_LAMP_WIDTH_PX
 import { CHART_CARD_BODY_CLASS_NAMES } from '@shared/constants/display'
 import { formatChartTitle } from '@shared/lib/chart-title'
 import { cn } from '@shared/lib/utils'
-import { Card, CardContent } from '@shared/ui/card'
-import { Skeleton } from '@shared/ui/skeleton'
 type Props = {
     chart: Chart
     record: ChartRecord | undefined
@@ -65,7 +65,7 @@ export const ChartCard: FC<Props> = ({
         }
     }, [isDisabled])
     return (
-        <Card size='sm' className='checker-chart-card relative h-full min-w-0 overflow-hidden rounded-none bg-card p-0 shadow-none ring-0'>
+        <Card className='checker-chart-card relative h-full min-w-0 overflow-hidden'>
             {logo && (
                 <Image
                     src={logo}
@@ -149,14 +149,14 @@ export const ChartCard: FC<Props> = ({
                     }}>
                     <span
                         className={cn(
-                            'line-clamp-2 min-w-0 break-words text-3xs leading-tight font-medium md:text-2xs',
+                            'line-clamp-2 min-w-0 break-words text-(length:--chart-card-text-mobile) leading-tight font-medium md:text-2xs',
                             versionDisplay === 'logo' && 'md:pr-8',
                         )}>
                         {chartTitle}
                     </span>
                     <span
                         className={cn(
-                            'flex min-w-0 items-center justify-between gap-1 text-3xs leading-tight text-muted-foreground md:text-2xs',
+                            'flex min-w-0 items-center justify-between gap-1 text-(length:--chart-card-text-mobile) leading-tight text-muted-foreground md:text-2xs',
                             logo && 'absolute right-1.5 bottom-1',
                         )}>
                         <span className='min-w-0 flex-1 truncate'>{logo ? <span className='sr-only'>{chart.version}</span> : chart.version}</span>

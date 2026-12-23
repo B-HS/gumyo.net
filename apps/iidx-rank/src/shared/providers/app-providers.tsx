@@ -22,7 +22,12 @@ export const AppProviders: FC<PropsWithChildren> = ({ children }) => {
     const [queryClient] = useState(createQueryClient)
 
     return (
-        <ThemeProvider attribute='class' defaultTheme={DEFAULT_THEME} enableSystem={false} storageKey={THEME_STORAGE_KEY} disableTransitionOnChange>
+        <ThemeProvider
+            attribute={['class', 'data-theme']}
+            defaultTheme={DEFAULT_THEME}
+            enableSystem={false}
+            storageKey={THEME_STORAGE_KEY}
+            disableTransitionOnChange>
             <QueryClientProvider client={queryClient}>
                 <IdentityTransitionProvider>
                     {children}

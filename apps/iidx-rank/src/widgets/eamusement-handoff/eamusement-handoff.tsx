@@ -1,13 +1,13 @@
 'use client'
 import { type FC, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Empty } from '@sharpening/core/components/empty'
 import { parseHandoffPayload, readHandoffMessage, sendHandoffReady, sendHandoffResult } from '@entities/eamusement/eamusement-handoff'
 import { EamusementHandoffFailure } from '@features/eamusement-handoff-failure/eamusement-handoff-failure'
 import { ExtensionStoreLink } from '@features/extension-store-link/extension-store-link'
 import { IMPORT_HANDOFF_WAIT_MS } from '@shared/constants/eamusement'
 import { Link } from '@shared/i18n/navigation'
-import { Button } from '@shared/ui/button'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '@shared/ui/empty'
 import { EamusementHandoffPending } from '@widgets/eamusement-handoff/eamusement-handoff-pending'
 import { EamusementHandoffUpload } from '@widgets/eamusement-handoff/eamusement-handoff-upload'
 
@@ -78,34 +78,27 @@ export const EamusementHandoff: FC<EamusementHandoffProps> = ({ initialUserId })
 
     if (handoff === null && isExtensionSilent && !hasExtensionResponded) {
         return (
-            <Empty className='min-h-64 border-0'>
-                <EmptyHeader>
-                    <EmptyTitle>{t('missingTitle')}</EmptyTitle>
-                    <EmptyDescription>{t('missingDescription')}</EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                    <div className='flex min-w-0 flex-wrap items-center justify-center gap-2'>
-                        <Button size='sm' asChild>
-                            <ExtensionStoreLink>{tExtension('storeInstall')}</ExtensionStoreLink>
-                        </Button>
-                        {settingsLink}
+            <Empty
+                className='min-h-64 flex-1 bg-transparent'
+                title={t('missingTitle')}
+                description={t('missingDescription')}
+                action={
+                    <div className='grid justify-items-center gap-3'>
+                        <div className='flex min-w-0 flex-wrap items-center justify-center gap-2'>
+                            <Button size='sm' asChild>
+                                <ExtensionStoreLink>{tExtension('storeInstall')}</ExtensionStoreLink>
+                            </Button>
+                            {settingsLink}
+                        </div>
+                        <p className='text-xs text-muted-foreground'>{tExtension('browserHint')}</p>
                     </div>
-                    <p className='text-xs text-muted-foreground'>{tExtension('browserHint')}</p>
-                </EmptyContent>
-            </Empty>
+                }
+            />
         )
     }
 
     if (handoff === null && isExtensionSilent) {
-        return (
-            <Empty className='min-h-64 border-0'>
-                <EmptyHeader>
-                    <EmptyTitle>{t('guideTitle')}</EmptyTitle>
-                    <EmptyDescription>{t('guideDescription')}</EmptyDescription>
-                </EmptyHeader>
-                {settingsLink}
-            </Empty>
-        )
+        return <Empty className='min-h-64 flex-1 bg-transparent' title={t('guideTitle')} description={t('guideDescription')} action={settingsLink} />
     }
 
     if (handoff === null) return <EamusementHandoffPending />

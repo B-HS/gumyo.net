@@ -1,11 +1,11 @@
 import { type FC, Suspense } from 'react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { ImportResult } from '@entities/eamusement/eamusement.dto'
 import { EamusementImportCounts } from '@features/eamusement-import-counts/eamusement-import-counts'
 import { EamusementUnmatchedList } from '@features/eamusement-unmatched-list/eamusement-unmatched-list'
 import { Link } from '@shared/i18n/navigation'
-import { Button } from '@shared/ui/button'
-import { Skeleton } from '@shared/ui/skeleton'
 import { EamusementHandoffChanges } from '@widgets/eamusement-handoff/eamusement-handoff-changes'
 
 type EamusementHandoffResultProps = {

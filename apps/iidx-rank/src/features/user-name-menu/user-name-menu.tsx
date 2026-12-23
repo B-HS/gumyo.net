@@ -2,9 +2,6 @@
 import { type FC, useState } from 'react'
 import { Ban, CircleUserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { Author } from '@entities/board/board.dto'
-import { Link } from '@shared/i18n/navigation'
-import { cn } from '@shared/lib/utils'
 import {
     AlertDialog,
     AlertDialogAction,
@@ -14,8 +11,11 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@shared/ui/alert-dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@shared/ui/dropdown-menu'
+} from '@sharpening/core/components/alert-dialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
+import type { Author } from '@entities/board/board.dto'
+import { Link } from '@shared/i18n/navigation'
+import { cn } from '@shared/lib/utils'
 
 type UserNameMenuProps = {
     author: Author
@@ -57,7 +57,10 @@ export const UserNameMenu: FC<UserNameMenuProps> = ({ author, canBlock, onBlock,
                         </DropdownMenuItem>
                     )}
                     {canBlock && (
-                        <DropdownMenuItem variant='destructive' disabled={isBlocking} onSelect={() => setIsBlockConfirmOpen(true)}>
+                        <DropdownMenuItem
+                            className='text-destructive focus:text-destructive'
+                            disabled={isBlocking}
+                            onSelect={() => setIsBlockConfirmOpen(true)}>
                             <Ban aria-hidden='true' />
                             {t('board.block')}
                         </DropdownMenuItem>
@@ -72,9 +75,7 @@ export const UserNameMenu: FC<UserNameMenuProps> = ({ author, canBlock, onBlock,
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                        <AlertDialogAction variant='destructive' onClick={onBlock}>
-                            {t('board.block')}
-                        </AlertDialogAction>
+                        <AlertDialogAction onClick={onBlock}>{t('board.block')}</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>

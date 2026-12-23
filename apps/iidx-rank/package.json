@@ -16,8 +16,11 @@
     },
     "dependencies": {
         "@better-auth/drizzle-adapter": "^1.7.25",
+        "@gumyo/mobile-input": "workspace:*",
         "@hookform/resolvers": "^5.9.1",
         "@libsql/client": "^0.18.0",
+        "@sharpening/core": "catalog:",
+        "@sharpening/css": "catalog:",
         "@tailwindcss/typography": "^0.5.20",
         "@tanstack/react-query": "catalog:",
         "@tiptap/core": "catalog:",
@@ -35,7 +38,6 @@
         "cheerio": "catalog:",
         "class-variance-authority": "catalog:",
         "clsx": "catalog:",
-        "cmdk": "catalog:",
         "domhandler": "^5.0.3",
         "drizzle-orm": "catalog:",
         "lucide-react": "catalog:",
@@ -46,7 +48,6 @@
         "react": "catalog:",
         "react-dom": "catalog:",
         "react-hook-form": "catalog:",
-        "shadcn": "catalog:",
         "sonner": "catalog:",
         "tailwind-merge": "catalog:",
         "zod": "catalog:"
@@ -63,7 +64,6 @@
         "eslint-config-next": "catalog:",
         "prettier": "catalog:",
         "tailwindcss": "catalog:",
-        "tw-animate-css": "catalog:",
         "typescript": "catalog:"
     }
 }

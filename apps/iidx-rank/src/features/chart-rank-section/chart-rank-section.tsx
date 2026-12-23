@@ -2,14 +2,14 @@
 import { type ComponentProps, type FC } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Badge } from '@sharpening/core/components/badge'
+import { Card, CardContent, CardHeader } from '@sharpening/core/components/card'
+import { Collapsible } from '@sharpening/core/components/collapsible'
+import { CollapsibleContent } from '@sharpening/core/components/collapsible'
+import { CollapsibleTrigger } from '@sharpening/core/components/collapsible'
 import { type Chart } from '@entities/catalog/catalog.dto'
 import { type Record as ChartRecord } from '@entities/checker/checker.dto'
 import { ChartCardGrid } from '@features/chart-card-grid/chart-card-grid'
-import { Badge } from '@shared/ui/badge'
-import { Card, CardContent, CardHeader } from '@shared/ui/card'
-import { Collapsible } from '@shared/ui/collapsible'
-import { CollapsibleContent } from '@shared/ui/collapsible-content'
-import { CollapsibleTrigger } from '@shared/ui/collapsible-trigger'
 type Props = Pick<
     ComponentProps<typeof ChartCardGrid>,
     'mode' | 'versionDisplay' | 'isDisabled' | 'onAdvanceLamp' | 'pendingChartId' | 'pendingLamp'
@@ -36,8 +36,8 @@ export const ChartRankSection: FC<Props> = ({
     return (
         <Collapsible defaultOpen asChild>
             <section aria-label={label} className='min-w-0'>
-                <Card className='min-w-0 gap-px overflow-visible rounded-none bg-border p-0 shadow-none ring-0'>
-                    <CardHeader className='checker-rank-header block bg-muted p-0'>
+                <Card className='min-w-0 gap-px overflow-visible border-0 bg-border'>
+                    <CardHeader className='checker-rank-header block border-b-0 bg-muted p-0'>
                         <h2>
                             <CollapsibleTrigger
                                 className='group flex h-12 w-full items-center justify-between gap-2 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'

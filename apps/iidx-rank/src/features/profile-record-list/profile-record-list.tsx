@@ -1,8 +1,8 @@
 import type { FC } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { Empty } from '@sharpening/core/components/empty'
 import type { ProfileRecord } from '@entities/profile/profile.dto'
 import { formatChartTitle } from '@shared/lib/chart-title'
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@shared/ui/empty'
 
 type ProfileRecordListProps = {
     records: readonly ProfileRecord[]
@@ -15,12 +15,11 @@ export const ProfileRecordList: FC<ProfileRecordListProps> = ({ records }) => {
 
     if (records.length === 0) {
         return (
-            <Empty className='min-h-48 border-0'>
-                <EmptyHeader>
-                    <EmptyTitle>{t('profile.recordsEmptyTitle')}</EmptyTitle>
-                    <EmptyDescription>{t('profile.recordsEmptyDescription')}</EmptyDescription>
-                </EmptyHeader>
-            </Empty>
+            <Empty
+                className='min-h-48 flex-1 bg-transparent'
+                title={t('profile.recordsEmptyTitle')}
+                description={t('profile.recordsEmptyDescription')}
+            />
         )
     }
 

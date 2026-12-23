@@ -1,8 +1,8 @@
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { DASHBOARD_GRID_CLASS_NAME, DASHBOARD_PANEL_SKELETON_CLASS_NAME, DASHBOARD_WIDE_PANEL_CLASS_NAME } from '@shared/constants/dashboard'
 import { cn } from '@shared/lib/utils'
-import { Skeleton } from '@shared/ui/skeleton'
 
 const SKELETON_PANELS = [
     { id: 'profile', isWide: false },

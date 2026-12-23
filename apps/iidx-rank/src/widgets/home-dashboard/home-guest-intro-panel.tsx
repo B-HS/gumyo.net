@@ -2,11 +2,11 @@
 import type { FC } from 'react'
 import { LogIn } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Button } from '@sharpening/core/components/button'
 import { AuthDialogWidget } from '@features/auth-dialog/auth-dialog'
 import { DashboardPanel } from '@features/dashboard-panel/dashboard-panel'
 import { DashboardPanelLink } from '@features/dashboard-panel/dashboard-panel-link'
 import { ExtensionStoreLink } from '@features/extension-store-link/extension-store-link'
-import { Button } from '@shared/ui/button'
 
 const FEATURE_KEYS = ['guestFeatureTable', 'guestFeatureRecords', 'guestFeatureImport'] as const
 const STORE_LINK_CLASS_NAME =

@@ -1,6 +1,6 @@
 import type { FC } from 'react'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { cn } from '@shared/lib/utils'
-import { Skeleton } from '@shared/ui/skeleton'
 
 type DashboardPanelLoadingProps = {
     label: string
