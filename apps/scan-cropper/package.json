@@ -16,7 +16,7 @@
     "dependencies": {
         "@vercel/analytics": "catalog:",
         "@vercel/otel": "^2.3.0",
-        "@vercel/speed-insights": "^2.1.1",
+        "@vercel/speed-insights": "catalog:",
         "class-variance-authority": "catalog:",
         "clsx": "catalog:",
         "heic2any": "^0.0.4",
