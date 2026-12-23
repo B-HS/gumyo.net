@@ -1,7 +1,7 @@
 import { loadArticles } from '@entities/article/article.action'
 import { VENDOR_LABEL, VENDOR_ORDER, QUERY_KEY } from '@lib/constants'
-import { ArticleSearch } from '@features/article/article-search'
-import { PageHeader } from '@features/common/page-header'
+import { ArticleFilterBar } from '@features/article/article-filter-bar'
+import { PageBar } from '@features/common/page-bar'
 import { ArticleList } from '@widgets/article/article-list'
 import { getQueryClient } from '@lib/get-query-client'
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
@@ -24,19 +24,16 @@ const Page = async ({ params, searchParams }: { params: Promise<{ vendor: string
     })
 
     return (
-        <div className='flex flex-col gap-3'>
-            <PageHeader
-                title={VENDOR_LABEL[vendor as keyof typeof VENDOR_LABEL]}
-                revalidatePath={`/vendor/${vendor}`}
-                revalidateTags={['articles']}
-            />
-            <Suspense>
-                <ArticleSearch showLang={false} />
-            </Suspense>
+        <>
+            <PageBar title={VENDOR_LABEL[vendor as keyof typeof VENDOR_LABEL]} revalidatePath={`/vendor/${vendor}`} revalidateTags={['articles']}>
+                <Suspense>
+                    <ArticleFilterBar path={`/vendor/${vendor}`} hasLang={false} />
+                </Suspense>
+            </PageBar>
             <HydrationBoundary state={dehydrate(queryClient)}>
                 <ArticleList vendor={vendor} q={q} lang='' source='' period={period} />
             </HydrationBoundary>
-        </div>
+        </>
     )
 }
 

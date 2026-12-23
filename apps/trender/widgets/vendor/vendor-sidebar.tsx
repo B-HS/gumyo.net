@@ -1,35 +1,32 @@
 'use client'
 
-import { cn } from '@lib/utils'
-import { VENDOR_LABEL, VENDOR_ORDER } from '@lib/constants'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import type { FC } from 'react'
+import { VENDOR_LABEL, VENDOR_ORDER } from '@lib/constants'
 
-const REPORT_LINKS = [
+const LINKS = [
     { href: '/vendor/report/daily', label: '일일 리포트' },
     { href: '/vendor/report/weekly', label: '주간 리포트' },
+    ...VENDOR_ORDER.map((vendor) => ({ href: `/vendor/${vendor}`, label: VENDOR_LABEL[vendor] })),
 ]
 
-export const VendorSidebar = () => {
+export const VendorSidebar: FC = () => {
     const pathname = usePathname()
 
-    const item = (href: string, label: string) => (
-        <Link
-            key={href}
-            href={href}
-            className={cn(
-                'shrink-0 rounded px-3 py-2 text-sm font-medium hover:bg-accent transition-colors whitespace-nowrap',
-                pathname === href && 'bg-accent text-accent-foreground',
-            )}>
-            {label}
-        </Link>
-    )
-
     return (
-        <nav className='flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible border-b lg:border-b-0 lg:border-r pb-2 lg:pb-0 lg:pr-4 lg:w-44 lg:shrink-0'>
-            {REPORT_LINKS.map((l) => item(l.href, l.label))}
-            <div className='hidden lg:block h-px bg-border my-1' />
-            {VENDOR_ORDER.map((v) => item(`/vendor/${v}`, VENDOR_LABEL[v]))}
+        <nav
+            aria-label='기업'
+            className='flex shrink-0 overflow-x-auto overflow-y-hidden border-b border-border bg-sidebar text-sidebar-foreground max-lg:h-sub-bar lg:w-44 lg:flex-col lg:overflow-visible lg:border-e lg:border-b-0'>
+            {LINKS.map(({ href, label }) => (
+                <Link
+                    key={href}
+                    href={href}
+                    aria-current={pathname === href ? 'page' : undefined}
+                    className='flex shrink-0 items-center px-3 text-xs font-medium whitespace-nowrap transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset aria-[current]:bg-sidebar-accent aria-[current]:font-semibold aria-[current]:text-sidebar-accent-foreground max-lg:h-full lg:h-9'>
+                    {label}
+                </Link>
+            ))}
         </nav>
     )
 }

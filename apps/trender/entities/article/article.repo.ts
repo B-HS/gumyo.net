@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNull, sql } from 'drizzle-orm'
+import { and, count, countDistinct, desc, eq, gte, inArray, isNotNull, isNull, max, sql } from 'drizzle-orm'
 import { db } from '@entities/db/client'
 import { articles, keywordsExtracted, sources } from '@entities/db/schema'
 import type { CrawledItem, Lang, Vendor } from '@entities/source/provider.type'
@@ -97,6 +97,35 @@ export const listSourceOptions = async (vendor: Vendor | 'none' | 'any', lang?: 
         .where(and(...[vendorWhere, langWhere].filter(Boolean)))
         .orderBy(sources.value)
     return rows
+}
+
+const isWithinDays = (days: number) => gte(articles.fetchedAt, sql`(now() - interval ${sql.raw(String(days))} day)`)
+
+export const countVendorArticles = async (days: number) => {
+    const rows = await db
+        .select({ vendor: sources.vendor, count: count() })
+        .from(articles)
+        .innerJoin(sources, eq(articles.sourceId, sources.id))
+        .where(and(isNotNull(sources.vendor), isWithinDays(days)))
+        .groupBy(sources.vendor)
+    return new Map(rows.map((row) => [row.vendor, row.count]))
+}
+
+export const listTopKeywords = async (days: number, limit: number) => {
+    const articleCount = countDistinct(keywordsExtracted.articleId)
+    return db
+        .select({ keyword: keywordsExtracted.keyword, count: articleCount })
+        .from(keywordsExtracted)
+        .innerJoin(articles, eq(keywordsExtracted.articleId, articles.id))
+        .where(isWithinDays(days))
+        .groupBy(keywordsExtracted.keyword)
+        .orderBy(desc(articleCount), keywordsExtracted.keyword)
+        .limit(limit)
+}
+
+export const getLastFetchedAt = async () => {
+    const [row] = await db.select({ fetchedAt: max(articles.fetchedAt) }).from(articles)
+    return row?.fetchedAt ?? null
 }
 
 export const getArticle = async (id: number) => {

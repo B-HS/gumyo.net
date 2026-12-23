@@ -1,8 +1,8 @@
 'use client'
 
+import { Button } from '@sharpening/core/components/button'
 import { revalidatePageCache } from '@lib/revalidate.action'
 import { cn } from '@lib/utils'
-import { Button } from '@ui/button'
 import { RotateCw } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { FC, useState } from 'react'
@@ -11,10 +11,9 @@ import { toast } from 'sonner'
 type RevalidateButtonProps = {
     path: string
     tags?: string[]
-    className?: string
 }
 
-export const RevalidateButton: FC<RevalidateButtonProps> = ({ path, tags, className }) => {
+export const RevalidateButton: FC<RevalidateButtonProps> = ({ path, tags }) => {
     const [pending, setPending] = useState(false)
     const router = useRouter()
 
@@ -32,14 +31,7 @@ export const RevalidateButton: FC<RevalidateButtonProps> = ({ path, tags, classN
     }
 
     return (
-        <Button
-            type='button'
-            variant='ghost'
-            size='icon'
-            className={cn('size-7 text-muted-foreground', className)}
-            aria-label='캐시 갱신'
-            disabled={pending}
-            onClick={handleClick}>
+        <Button type='button' variant='ghost' size='bar-icon' aria-label='캐시 갱신' disabled={pending} onClick={handleClick}>
             <RotateCw className={cn('size-4', pending && 'animate-spin')} />
         </Button>
     )

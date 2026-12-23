@@ -1,13 +1,14 @@
-export const revalidate = 600
-
+import { Badge } from '@sharpening/core/components/badge'
 import { getReport, getReportItems } from '@entities/report/report.repo'
 import { BookmarkButton } from '@features/common/bookmark-button'
 import { ContentView } from '@features/common/content-view'
+import { Document } from '@features/common/document'
 import { RevalidateButton } from '@features/common/revalidate-button'
 import { linkifyCitations } from '@lib/citations'
 import { VENDOR_LABEL } from '@lib/constants'
-import { Badge } from '@ui/badge'
 import { notFound } from 'next/navigation'
+
+export const revalidate = 600
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
     const { id } = await params
@@ -19,27 +20,25 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
     const markdown = linkifyCitations(report.markdown, rankToId)
 
     return (
-        <article className='flex flex-col gap-4 py-2 max-w-3xl mx-auto'>
-            <header className='flex flex-col gap-2'>
-                <div className='flex items-center gap-1.5'>
-                    <Badge variant='secondary' className='rounded-xs px-1'>
-                        {report.kind === 'daily' ? '일일' : '주간'}
-                    </Badge>
-                    {report.vendor && <Badge className='rounded-xs px-1'>{VENDOR_LABEL[report.vendor]}</Badge>}
-                    <span className='text-sm text-muted-foreground'>
+        <Document
+            title={report.title}
+            meta={
+                <>
+                    <Badge>{report.kind === 'daily' ? '일일' : '주간'}</Badge>
+                    {report.vendor && <span className='font-medium text-foreground'>{VENDOR_LABEL[report.vendor]}</span>}
+                    <time className='font-mono tabular-nums'>
                         {report.kind === 'weekly' ? `${report.periodStart} ~ ${report.periodEnd}` : report.periodEnd}
-                    </span>
-                </div>
-                <div className='flex items-start justify-between gap-2'>
-                    <h1 className='text-2xl font-extrabold tracking-tight'>{report.title}</h1>
-                    <div className='mt-1 flex shrink-0 items-center'>
-                        <RevalidateButton path={`/report/${report.id}`} />
-                        <BookmarkButton targetType='report' targetId={report.id} />
-                    </div>
-                </div>
-            </header>
+                    </time>
+                </>
+            }
+            actions={
+                <>
+                    <BookmarkButton targetType='report' targetId={report.id} />
+                    <RevalidateButton path={`/report/${report.id}`} />
+                </>
+            }>
             <ContentView content={markdown} />
-        </article>
+        </Document>
     )
 }
 

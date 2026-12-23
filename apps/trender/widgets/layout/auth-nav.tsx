@@ -1,27 +1,29 @@
 'use client'
 
-import { useLogin, useLogout, useMe } from '@entities/auth/auth.client'
-import { Button } from '@ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@ui/dialog'
-import { Input } from '@ui/input'
+import { Button } from '@sharpening/core/components/button'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@sharpening/core/components/dialog'
+import { Input } from '@sharpening/core/components/input'
 import { Bookmark, LogIn, LogOut } from 'lucide-react'
 import Link from 'next/link'
+import type { FC, FormEvent } from 'react'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { useLogin, useLogout, useMe } from '@entities/auth/auth.client'
 
-export const AuthNav = () => {
-    const [open, setOpen] = useState(false)
+export const AuthNav: FC = () => {
+    const [isOpen, setIsOpen] = useState(false)
     const [username, setUsername] = useState('')
     const { data: me } = useMe()
     const login = useLogin()
     const logout = useLogout()
 
-    const handleLogin = () => {
+    const handleLogin = (event: FormEvent) => {
+        event.preventDefault()
         const trimmed = username.trim()
         if (!trimmed) return
         login.mutate(trimmed, {
             onSuccess: () => {
-                setOpen(false)
+                setIsOpen(false)
                 setUsername('')
                 toast.success(`${trimmed} 님 환영합니다`)
             },
@@ -31,39 +33,41 @@ export const AuthNav = () => {
 
     if (me?.user)
         return (
-            <div className='flex items-center gap-1'>
-                <Link href='/bookmarks' className='text-sm font-medium px-2 flex items-center gap-1'>
-                    <Bookmark className='size-4' />
-                    <span className='hidden sm:inline'>{me.user.username}</span>
-                </Link>
-                <Button variant='ghost' size='icon' aria-label='로그아웃' onClick={() => logout.mutate()}>
-                    <LogOut />
+            <>
+                <Button asChild variant='ghost' size='bar'>
+                    <Link href='/bookmarks'>
+                        <Bookmark />
+                        <span className='max-sm:sr-only'>{me.user.username}</span>
+                    </Link>
                 </Button>
-            </div>
+                <Button variant='ghost' size='bar-icon' aria-label='로그아웃' onClick={() => logout.mutate()}>
+                    <LogOut className='size-4' />
+                </Button>
+            </>
         )
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button variant='ghost' size='icon' aria-label='로그인'>
+                <Button variant='ghost' size='bar'>
                     <LogIn />
+                    로그인
                 </Button>
             </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>로그인</DialogTitle>
-                </DialogHeader>
-                <Input
-                    placeholder='유저이름'
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-                />
-                <DialogFooter>
-                    <Button onClick={handleLogin} disabled={login.isPending}>
-                        시작하기
-                    </Button>
-                </DialogFooter>
+            <DialogContent aria-describedby={undefined}>
+                <form onSubmit={handleLogin}>
+                    <DialogHeader>
+                        <DialogTitle>로그인</DialogTitle>
+                    </DialogHeader>
+                    <div className='p-4'>
+                        <Input placeholder='유저이름' aria-label='유저이름' value={username} onChange={(event) => setUsername(event.target.value)} />
+                    </div>
+                    <DialogFooter>
+                        <Button type='submit' disabled={login.isPending}>
+                            시작하기
+                        </Button>
+                    </DialogFooter>
+                </form>
             </DialogContent>
         </Dialog>
     )

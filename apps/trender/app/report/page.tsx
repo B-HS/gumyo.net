@@ -1,11 +1,11 @@
+import { Empty } from '@sharpening/core/components/empty'
 import { listReportsCached } from '@entities/report/report.cache'
-import { PageHeader } from '@features/common/page-header'
-import { ReportCard } from '@features/report/report-card'
-import { ReportFilter } from '@features/report/report-filter'
-import { CARD_GRID } from '@lib/constants'
+import { PageBar } from '@features/common/page-bar'
+import { ReportFilterBar } from '@features/report/report-filter-bar'
+import { ReportRow } from '@features/report/report-row'
+import { ROW_GRID } from '@lib/constants'
 import type { Lang } from '@entities/source/provider.type'
 import type { ReportKind } from '@entities/report/report.repo'
-import { Suspense } from 'react'
 
 const Page = async ({ searchParams }: { searchParams: Promise<{ kind?: string; lang?: string }> }) => {
     const sp = await searchParams
@@ -14,21 +14,20 @@ const Page = async ({ searchParams }: { searchParams: Promise<{ kind?: string; l
     const reports = await listReportsCached('none', kind, lang)
 
     return (
-        <div className='flex flex-col gap-3 py-2'>
-            <PageHeader title='리포트' revalidatePath='/report' revalidateTags={['reports']} />
-            <Suspense>
-                <ReportFilter />
-            </Suspense>
+        <>
+            <PageBar title='리포트' revalidatePath='/report' revalidateTags={['reports']}>
+                <ReportFilterBar kind={kind} lang={lang} />
+            </PageBar>
             {reports.length > 0 ? (
-                <div className={CARD_GRID}>
-                    {reports.map((r) => (
-                        <ReportCard key={r.id} report={r} />
+                <div className={ROW_GRID}>
+                    {reports.map((report) => (
+                        <ReportRow key={report.id} report={report} />
                     ))}
                 </div>
             ) : (
-                <p className='text-muted-foreground py-16 text-center'>조건에 맞는 리포트가 없습니다.</p>
+                <Empty title='조건에 맞는 리포트가 없습니다' className='flex-1' />
             )}
-        </div>
+        </>
     )
 }
 

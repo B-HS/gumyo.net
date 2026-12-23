@@ -1,9 +1,9 @@
 'use client'
 
+import { Button } from '@sharpening/core/components/button'
 import { useFavoriteIds, useToggleFavorite } from '@entities/article/article.client'
 import { useMe } from '@entities/auth/auth.client'
 import { cn } from '@lib/utils'
-import { Button } from '@ui/button'
 import { Bookmark } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { FC } from 'react'
@@ -16,7 +16,7 @@ type BookmarkButtonProps = {
 }
 
 const BookmarkPlaceholder: FC<{ className?: string }> = ({ className }) => (
-    <span className={cn('inline-flex size-7 items-center justify-center', className)} aria-hidden>
+    <span className={cn('inline-flex h-full w-10 items-center justify-center', className)} aria-hidden>
         <Bookmark className='size-4 text-muted-foreground/40' />
     </span>
 )
@@ -33,8 +33,8 @@ const BookmarkButtonInner: FC<BookmarkButtonProps> = ({ targetType, targetId, cl
     return (
         <Button
             variant='ghost'
-            size='icon'
-            className={cn('size-7', className)}
+            size='bar-icon'
+            className={className}
             aria-label={active ? '북마크 해제' : '북마크'}
             onClick={(e) => {
                 e.preventDefault()

@@ -35,4 +35,5 @@ export const PERIOD_OPTIONS = [
     { value: '7d', label: '7일' },
 ] as const
 
-export const CARD_GRID = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3'
+export const ROW_GRID =
+    'grid grid-cols-1 overflow-x-clip bg-card md:grid-cols-2 xl:grid-cols-3 [&>*]:-me-px [&>*]:border-e [&>*]:border-b [&>*]:border-border'

@@ -1,21 +1,24 @@
 'use client'
 
+import { Empty } from '@sharpening/core/components/empty'
+import type { FC } from 'react'
 import { useFavoriteIds } from '@entities/article/article.client'
 import type { ArticleListItem } from '@entities/article/article.repo'
-import { ArticleCard } from '@features/article/article-card'
-import { CARD_GRID } from '@lib/constants'
-import { FC, useMemo } from 'react'
+import { ArticleRow } from '@features/article/article-row'
+import { ROW_GRID } from '@lib/constants'
 
-export const BookmarksList: FC<{ initial: ArticleListItem[] }> = ({ initial }) => {
+type BookmarksListProps = { initial: ArticleListItem[] }
+
+export const BookmarksList: FC<BookmarksListProps> = ({ initial }) => {
     const { data: ids } = useFavoriteIds('article')
-    const items = useMemo(() => (ids ? initial.filter((a) => ids.includes(a.id)) : initial), [initial, ids])
+    const items = ids ? initial.filter(({ id }) => ids.includes(id)) : initial
 
-    if (items.length === 0) return <p className='text-muted-foreground py-16 text-center'>북마크한 기사가 없습니다.</p>
+    if (items.length === 0) return <Empty title='북마크한 기사가 없습니다' className='flex-1' />
 
     return (
-        <section className={CARD_GRID}>
-            {items.map((a) => (
-                <ArticleCard key={a.id} article={a} />
+        <section className={ROW_GRID}>
+            {items.map((article) => (
+                <ArticleRow key={article.id} article={article} />
             ))}
         </section>
     )

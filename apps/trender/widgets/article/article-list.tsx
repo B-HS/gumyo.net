@@ -1,9 +1,10 @@
 'use client'
 
+import { Empty } from '@sharpening/core/components/empty'
+import { Spinner } from '@sharpening/core/components/spinner'
 import { useArticles } from '@entities/article/article.client'
-import { ArticleCard } from '@features/article/article-card'
-import { CARD_GRID } from '@lib/constants'
-import { Spinner } from '@ui/spinner'
+import { ArticleRow } from '@features/article/article-row'
+import { ROW_GRID } from '@lib/constants'
 import { FC, useEffect, useRef } from 'react'
 
 type ArticleListProps = {
@@ -36,16 +37,18 @@ export const ArticleList: FC<ArticleListProps> = ({ vendor, q, lang, source, per
         )
 
     const items = data?.pages.flatMap((p) => p.items) ?? []
-    if (items.length === 0) return <p className='text-center text-muted-foreground py-16'>조건에 맞는 기사가 없습니다.</p>
+    if (items.length === 0) return <Empty title='조건에 맞는 기사가 없습니다' className='flex-1' />
 
     return (
-        <section className={CARD_GRID}>
-            {items.map((article) => (
-                <ArticleCard key={article.id} article={article} />
-            ))}
-            <div ref={sentinelRef} className='col-span-full h-10 flex items-center justify-center'>
+        <>
+            <section className={ROW_GRID}>
+                {items.map((article) => (
+                    <ArticleRow key={article.id} article={article} />
+                ))}
+            </section>
+            <div ref={sentinelRef} className='flex h-10 items-center justify-center'>
                 {isFetchingNextPage && <Spinner />}
             </div>
-        </section>
+        </>
     )
 }

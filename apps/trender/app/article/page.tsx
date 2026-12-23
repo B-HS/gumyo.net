@@ -1,7 +1,7 @@
 import { loadArticles } from '@entities/article/article.action'
 import { listSourceOptions } from '@entities/article/article.repo'
-import { ArticleSearch } from '@features/article/article-search'
-import { PageHeader } from '@features/common/page-header'
+import { ArticleFilterBar } from '@features/article/article-filter-bar'
+import { PageBar } from '@features/common/page-bar'
 import { ArticleList } from '@widgets/article/article-list'
 import { QUERY_KEY } from '@lib/constants'
 import { getQueryClient } from '@lib/get-query-client'
@@ -36,15 +36,16 @@ const Page = async ({ searchParams }: { searchParams: Promise<{ q?: string; lang
     const sources = [...grouped.entries()].map(([label, ids]) => ({ value: ids.join(','), label }))
 
     return (
-        <div className='flex flex-col gap-3 py-2'>
-            <PageHeader title='기사' revalidatePath='/article' revalidateTags={['articles']} />
-            <Suspense>
-                <ArticleSearch sources={sources} />
-            </Suspense>
+        <>
+            <PageBar title='기사' revalidatePath='/article' revalidateTags={['articles']}>
+                <Suspense>
+                    <ArticleFilterBar path='/article' lang={lang} sources={sources} />
+                </Suspense>
+            </PageBar>
             <HydrationBoundary state={dehydrate(queryClient)}>
                 <ArticleList vendor='none' q={q} lang={lang} source={source} period={period} />
             </HydrationBoundary>
-        </div>
+        </>
     )
 }
 

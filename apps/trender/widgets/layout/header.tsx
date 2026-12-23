@@ -1,50 +1,36 @@
 'use client'
 
-import { ThemeChanger } from '@features/theme/theme-changer'
-import { cn } from '@lib/utils'
-import { buttonVariants } from '@ui/button'
-import { AuthNav } from '@widgets/layout/auth-nav'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { FC } from 'react'
+import type { FC } from 'react'
+import { BarLink } from '@features/common/bar-link'
+import { ThemeChanger } from '@features/theme/theme-changer'
+import { AuthNav } from '@widgets/layout/auth-nav'
 
 const NAVS = [
     { href: '/article', label: '기사' },
     { href: '/vendor', label: '기업' },
+    { href: '/report', label: '리포트' },
 ] as const
 
-interface LayoutHeaderProps {
-    className?: string
-}
-
-export const LayoutHeader: FC<LayoutHeaderProps> = ({ className }) => {
+export const LayoutHeader: FC = () => {
     const pathname = usePathname()
 
     return (
         <header
-            className={cn(
-                'sticky top-0 z-50 h-12 px-3 lg:px-6 flex items-center justify-between backdrop-blur-xs bg-background/60 border-b',
-                className,
-            )}>
-            <div className='flex items-center gap-3'>
-                <Link href='/'>
-                    <h1 className='font-extrabold text-lg tracking-tighter'>Trender</h1>
-                </Link>
-                <nav className='flex items-center gap-1'>
-                    {NAVS.map((nav) => (
-                        <Link
-                            key={nav.href}
-                            href={nav.href}
-                            className={cn(
-                                buttonVariants({ variant: 'ghost', size: 'sm' }),
-                                pathname.startsWith(nav.href) && 'bg-accent text-accent-foreground',
-                            )}>
-                            {nav.label}
-                        </Link>
-                    ))}
-                </nav>
-            </div>
-            <div className='flex items-center gap-1'>
+            data-sticky-chrome='header'
+            className='sticky top-0 z-30 flex h-header-mobile shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-border bg-background md:h-header'>
+            <Link href='/' className='flex shrink-0 items-center border-e border-border px-3 text-sm font-semibold tracking-tight'>
+                Trender
+            </Link>
+            <nav aria-label='주 메뉴' className='flex shrink-0'>
+                {NAVS.map(({ href, label }) => (
+                    <BarLink key={href} href={href} isActive={pathname.startsWith(href)}>
+                        {label}
+                    </BarLink>
+                ))}
+            </nav>
+            <div className='ms-auto flex shrink-0 divide-x divide-border border-s border-border'>
                 <AuthNav />
                 <ThemeChanger />
             </div>

@@ -1,12 +1,12 @@
-import { VirtualScroll } from '@features/theme/virtual-scroll'
+import { GoToTop } from '@sharpening/core/components/go-to-top'
+import { Toaster } from '@sharpening/core/components/toast'
+import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
+import { Analytics } from '@vercel/analytics/next'
+import type { Metadata } from 'next'
+import type { FC, PropsWithChildren } from 'react'
 import { TanstackQueryProvider } from '@lib/providers/tanstack-query-provider'
 import { ThemeProvider } from '@lib/providers/theme-provider'
-import { Toaster } from '@ui/sonner'
-import { GoToTop } from '@widgets/layout/go-to-top'
 import { LayoutHeader } from '@widgets/layout/header'
-import { Analytics } from '@vercel/analytics/next'
-import { Metadata } from 'next'
-import { FC, PropsWithChildren } from 'react'
 import '@app/globals.css'
 
 export const metadata: Metadata = {
@@ -23,23 +23,21 @@ export const metadata: Metadata = {
     },
 }
 
-const Layout: FC<PropsWithChildren> = ({ children }) => {
-    return (
-        <html lang='ko' data-scroll-behavior='smooth' suppressHydrationWarning>
-            <body className='antialiased relative'>
-                <ThemeProvider attribute='class' defaultTheme='system' enableSystem disableTransitionOnChange>
-                    <TanstackQueryProvider>
-                        <LayoutHeader />
-                        <main className='mx-auto w-full max-w-5xl px-4 lg:px-6 py-6'>{children}</main>
-                    </TanstackQueryProvider>
-                </ThemeProvider>
-                <VirtualScroll />
-                <Toaster />
+const Layout: FC<PropsWithChildren> = ({ children }) => (
+    <html lang='ko' data-scroll-behavior='smooth' data-palette='neutral' data-radius='micro' suppressHydrationWarning>
+        <body className='flex min-h-dvh flex-col'>
+            <ThemeProvider attribute={['class', 'data-theme']} defaultTheme='system' enableSystem disableTransitionOnChange>
+                <TanstackQueryProvider>
+                    <LayoutHeader />
+                    <main className='flex flex-1 flex-col'>{children}</main>
+                </TanstackQueryProvider>
+                <VirtualScroll mode='window' orientation='vertical' />
                 <GoToTop />
-                <Analytics />
-            </body>
-        </html>
-    )
-}
+                <Toaster position='top-center' />
+            </ThemeProvider>
+            <Analytics />
+        </body>
+    </html>
+)
 
 export default Layout

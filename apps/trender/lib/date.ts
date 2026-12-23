@@ -5,4 +5,6 @@ import utc from 'dayjs/plugin/utc'
 dayjs.extend(utc)
 dayjs.extend(timezone)
 
+export const formatKstDateTime = (value?: string | null) => (value ? dayjs.utc(value).tz('Asia/Seoul').format('MM-DD HH:mm') : '')
+
 export const formatKstDate = (value?: string | null) => (value ? dayjs.utc(value).tz('Asia/Seoul').format('YYYY-MM-DD') : '')
