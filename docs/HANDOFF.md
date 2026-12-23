@@ -16,7 +16,10 @@
 
 ## 3. 다음 작업
 
-1. **배포 전환**: scan-cropper 부터 시작한다. 순서와 앱별 확인할 점은 [PROCESS.md 4절](./PROCESS.md) 에 있다. `main` 병합과 Vercel 변경은 사용자 확인을 받고 한다.
+1. **배포 전환**: scan-cropper 부터 시작한다. 순서와 앱별 확인할 점은 [PROCESS.md 4절](./PROCESS.md) 에 있다. `main` 병합과 Vercel 변경은 사용자 확인을 받고 한다. 사용자가 2026-12-24 에 앱을 모두 Vercel 에서 다시 배포하기로 했다. b-hub 앱을 awsdev 에 컨테이너로 올리는 방법은 쓰지 않는다.
+    - Rust hub 의 시험 서버 `https://api.hyns.dev` 가 떠 있다. 데이터는 운영 DB 의 복사본(2026-12-23)이고 파일 업로드와 metrics 는 꺼져 있다.
+    - **운영 도메인의 앱은 계속 `https://api.gumyo.net` 을 쓴다.** 시험 서버를 연결하면 방문자가 쓴 글과 댓글이 복사본 DB 에만 남는다.
+    - Rust hub 와 함께 시험할 앱은 `*.hyns.dev` 주소로 따로 배포한다. 로그인 쿠키가 `.hyns.dev` 용이라 `localhost` 와 `*.vercel.app` 에서는 로그인되지 않는다. blog 는 `NEXT_PUBLIC_API_URL=https://api.hyns.dev`, `SITE_URL=https://blog.hyns.dev` 만 주면 되고, 로컬 운영 빌드로 확인했다.
 2. **점검에서 찾은 문제 처리**: [연동 점검 결과](./quality-assurance/2026-12-23-local-hub-integration.md) 의 "먼저 고칠 것" 부터 본다. resume 의 인쇄 문제(resume-03)가 가장 간단하고 효과가 크다. 어디까지 고칠지는 사용자가 정한다.
 3. **기능 비교**: 디자인을 바꾼 앱 가운데 keyboard-studio, luck, badge, scan-cropper, trender 를 이전 화면과 비교한다. trip 과 iidx-rank 에서 빠진 동작이 나와 고친 적이 있다. [점검 기록](./quality-assurance/2026-12-23-migration-checks.md)
 
