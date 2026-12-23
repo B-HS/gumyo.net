@@ -1,6 +1,6 @@
 'use client'
 
-import { FC, PropsWithChildren, useEffect, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { DownloadIcon, PackageIcon } from 'lucide-react'
 import { formatKleJson } from '@entities/kle/format'
@@ -20,12 +20,11 @@ import { DEFAULT_PLATE_OPTIONS } from '@entities/plate/types'
 import { generateKicadPro, generateKicadSch } from '@entities/sch/generate-kicad-sch'
 import { downloadBinaryFile, downloadTextFile } from '@lib/download'
 import { createZip, ZipEntry } from '@lib/zip'
-import { Button } from '@ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card'
-import { Input } from '@ui/input'
-import { Label } from '@ui/label'
-import { Separator } from '@ui/separator'
-import { Textarea } from '@ui/textarea'
+import { PanelSection } from '@features/common/panel-section'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { Textarea } from '@sharpening/core/components/textarea'
 
 type BuildPanelProps = {
     keyboard: KleKeyboard
@@ -68,19 +67,15 @@ const concatArrayBuffers = (buffers: ArrayBuffer[]) => {
     return out
 }
 
-const SectionHeading: FC<PropsWithChildren> = ({ children }) => (
-    <p className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>{children}</p>
-)
-
 type StatTileProps = {
     label: string
     value: string
 }
 
 const StatTile: FC<StatTileProps> = ({ label, value }) => (
-    <div className='flex flex-col gap-1 rounded-lg border bg-card p-4'>
-        <span className='text-xs text-muted-foreground'>{label}</span>
-        <span className='text-lg font-medium tabular-nums'>{value}</span>
+    <div className='flex flex-col gap-3 border-e border-b border-border p-3'>
+        <span className='text-2xs text-muted-foreground'>{label}</span>
+        <span className='text-lg leading-none font-medium whitespace-nowrap tabular-nums'>{value}</span>
     </div>
 )
 
@@ -91,23 +86,24 @@ type InventoryTableProps = {
 }
 
 const InventoryTable: FC<InventoryTableProps> = ({ caption, rows, emptyLabel }) => (
-    <div className='flex flex-col gap-3'>
-        <SectionHeading>{caption}</SectionHeading>
+    <div className='sp-table-wrap border-b border-border last:border-b-0'>
         {rows.length === 0 ? (
-            <p className='text-sm text-muted-foreground'>{emptyLabel}</p>
+            <p className='p-3 text-xs text-muted-foreground'>{emptyLabel}</p>
         ) : (
-            <table className='w-full text-sm'>
+            <table className='sp-table [&_tbody_tr:last-child_td]:border-b-0'>
                 <thead>
-                    <tr className='border-b text-left text-xs uppercase tracking-wide text-muted-foreground'>
-                        <th className='pb-2 font-medium'>Size</th>
-                        <th className='pb-2 text-right font-medium'>Qty</th>
+                    <tr>
+                        <th scope='col'>{caption}</th>
+                        <th scope='col' className='text-end!'>
+                            Qty
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
                     {rows.map((row) => (
-                        <tr key={row.label} className='border-b border-border/60 last:border-0'>
-                            <td className='py-1.5 tabular-nums'>{row.label}</td>
-                            <td className='py-1.5 text-right tabular-nums'>{row.count}</td>
+                        <tr key={row.label}>
+                            <td className='tabular-nums'>{row.label}</td>
+                            <td className='text-end font-mono tabular-nums'>{row.count}</td>
                         </tr>
                     ))}
                 </tbody>
@@ -171,227 +167,198 @@ export const BuildPanel: FC<BuildPanelProps> = ({ keyboard, onApplyMeta }) => {
     }, [keyboard.meta.name, keyboard.meta.author, keyboard.meta.notes])
 
     return (
-        <div className='flex flex-col gap-4'>
-            <div className='grid gap-4 lg:grid-cols-2'>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Build summary</CardTitle>
-                        <CardDescription>Everything the layout needs to become a physical keyboard.</CardDescription>
-                    </CardHeader>
-                    <CardContent className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
-                        <StatTile label='Total keys' value={String(summary.totalKeys)} />
-                        <StatTile label='Switches' value={String(summary.switchCount)} />
-                        <StatTile label='Encoders' value={String(summary.encoderCount)} />
-                        <StatTile label='Diodes' value={String(summary.diodeCount)} />
-                        <StatTile label='Matrix' value={`${summary.rows} × ${summary.cols}`} />
-                        <StatTile label='Stabilizers' value={String(summary.stabilizers.reduce((sum, stab) => sum + stab.count, 0))} />
-                        <StatTile label='Size (u)' value={`${summary.widthU} × ${summary.heightU}`} />
-                        <StatTile label='Size (mm)' value={`${summary.widthMm.toFixed(1)} × ${summary.heightMm.toFixed(1)}`} />
-                    </CardContent>
-                </Card>
+        <div className='flex flex-col'>
+            <div className='grid lg:grid-cols-2'>
+                <PanelSection
+                    title='Build summary'
+                    className='lg:border-e'
+                    contentClassName='grid flex-1 grid-cols-2 gap-0 overflow-hidden p-0 *:-me-px *:-mb-px 2xl:grid-cols-4'>
+                    <StatTile label='Total keys' value={String(summary.totalKeys)} />
+                    <StatTile label='Switches' value={String(summary.switchCount)} />
+                    <StatTile label='Encoders' value={String(summary.encoderCount)} />
+                    <StatTile label='Diodes' value={String(summary.diodeCount)} />
+                    <StatTile label='Matrix' value={`${summary.rows} × ${summary.cols}`} />
+                    <StatTile label='Stabilizers' value={String(summary.stabilizers.reduce((sum, stab) => sum + stab.count, 0))} />
+                    <StatTile label='Size (u)' value={`${summary.widthU} × ${summary.heightU}`} />
+                    <StatTile label='Size (mm)' value={`${summary.widthMm.toFixed(1)} × ${summary.heightMm.toFixed(1)}`} />
+                </PanelSection>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Bill of materials</CardTitle>
-                        <CardDescription>Keycap and stabilizer inventory by size.</CardDescription>
-                    </CardHeader>
-                    <CardContent className='flex flex-col gap-6'>
-                        <InventoryTable
-                            caption='Keycaps'
-                            emptyLabel='No keycaps in this layout'
-                            rows={summary.keycaps.map((cap) => ({ label: `${cap.widthU}u × ${cap.heightU}u`, count: cap.count }))}
-                        />
-                        <InventoryTable
-                            caption='Stabilizers'
-                            emptyLabel='No stabilizers required'
-                            rows={summary.stabilizers.map((stab) => ({ label: stab.label, count: stab.count }))}
-                        />
-                    </CardContent>
-                </Card>
+                <PanelSection title='Bill of materials' contentClassName='gap-0 p-0 sm:flex-row sm:divide-x sm:divide-border'>
+                    <InventoryTable
+                        caption='Keycaps'
+                        emptyLabel='No keycaps in this layout'
+                        rows={summary.keycaps.map((cap) => ({ label: `${cap.widthU}u × ${cap.heightU}u`, count: cap.count }))}
+                    />
+                    <InventoryTable
+                        caption='Stabilizers'
+                        emptyLabel='No stabilizers required'
+                        rows={summary.stabilizers.map((stab) => ({ label: stab.label, count: stab.count }))}
+                    />
+                </PanelSection>
             </div>
 
-            <Card>
-                <CardHeader className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-                    <div className='flex flex-col gap-1'>
-                        <CardTitle>Handwire wiring diagram</CardTitle>
-                        <CardDescription>Row and column wires through each switch center for point-to-point wiring.</CardDescription>
-                    </div>
-                    <Button variant='outline' size='sm' onClick={handleDownloadWiring} disabled={!buildable} className='self-start sm:self-auto'>
+            <PanelSection
+                title='Handwire wiring diagram'
+                contentClassName='gap-0 p-0'
+                action={
+                    <Button variant='ghost' size='bar' className='h-auto border-s border-border' onClick={handleDownloadWiring} disabled={!buildable}>
                         <DownloadIcon />
                         {WIRING_FILE_NAME}
                     </Button>
-                </CardHeader>
-                <CardContent className='flex flex-col gap-4'>
-                    {buildable ? (
-                        <div className='overflow-hidden rounded-lg border bg-card p-4'>
-                            <svg viewBox={viewBox} className='max-h-[60vh] w-full' role='img' aria-label='Handwire wiring diagram'>
-                                {diagram.nodes.map((node) => (
-                                    <path
-                                        key={`outline-${node.keyIndex}`}
-                                        d={`${node.polygon.map((point, index) => `${index === 0 ? 'M' : 'L'}${roundCoordinate(point.x)} ${roundCoordinate(point.y)}`).join(' ')} Z`}
-                                        strokeWidth={OUTLINE_STROKE_MM}
-                                        className='fill-muted/50 stroke-border'
-                                    />
-                                ))}
-                                {diagram.cols.map((line) => (
-                                    <polyline
-                                        key={`col-${line.index}`}
-                                        points={polygonPoints(line.points)}
-                                        fill='none'
-                                        stroke={wiringColColor(line.index, diagram.colCount)}
-                                        strokeWidth={WIRE_STROKE_MM}
-                                        strokeLinecap='round'
-                                        strokeLinejoin='round'
-                                    />
-                                ))}
-                                {diagram.rows.map((line) => (
-                                    <polyline
-                                        key={`row-${line.index}`}
-                                        points={polygonPoints(line.points)}
-                                        fill='none'
-                                        stroke={wiringRowColor(line.index, diagram.rowCount)}
-                                        strokeWidth={WIRE_STROKE_MM}
-                                        strokeLinecap='round'
-                                        strokeLinejoin='round'
-                                    />
-                                ))}
-                                {diagram.nodes.map((node) => (
+                }>
+                {buildable ? (
+                    <div className='overflow-hidden bg-background p-4'>
+                        <svg viewBox={viewBox} className='max-h-[60vh] w-full' role='img' aria-label='Handwire wiring diagram'>
+                            {diagram.nodes.map((node) => (
+                                <path
+                                    key={`outline-${node.keyIndex}`}
+                                    d={`${node.polygon.map((point, index) => `${index === 0 ? 'M' : 'L'}${roundCoordinate(point.x)} ${roundCoordinate(point.y)}`).join(' ')} Z`}
+                                    strokeWidth={OUTLINE_STROKE_MM}
+                                    className='fill-muted/50 stroke-border'
+                                />
+                            ))}
+                            {diagram.cols.map((line) => (
+                                <polyline
+                                    key={`col-${line.index}`}
+                                    points={polygonPoints(line.points)}
+                                    fill='none'
+                                    stroke={wiringColColor(line.index, diagram.colCount)}
+                                    strokeWidth={WIRE_STROKE_MM}
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            ))}
+                            {diagram.rows.map((line) => (
+                                <polyline
+                                    key={`row-${line.index}`}
+                                    points={polygonPoints(line.points)}
+                                    fill='none'
+                                    stroke={wiringRowColor(line.index, diagram.rowCount)}
+                                    strokeWidth={WIRE_STROKE_MM}
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            ))}
+                            {diagram.nodes.map((node) => (
+                                <circle
+                                    key={`node-${node.keyIndex}`}
+                                    cx={roundCoordinate(node.center.x)}
+                                    cy={roundCoordinate(node.center.y)}
+                                    r={NODE_RADIUS_MM}
+                                    className='fill-muted-foreground'
+                                />
+                            ))}
+                            {diagram.nodes
+                                .filter((node) => node.isEncoder)
+                                .map((node) => (
                                     <circle
-                                        key={`node-${node.keyIndex}`}
+                                        key={`encoder-${node.keyIndex}`}
                                         cx={roundCoordinate(node.center.x)}
                                         cy={roundCoordinate(node.center.y)}
-                                        r={NODE_RADIUS_MM}
-                                        className='fill-muted-foreground'
+                                        r={ENCODER_RADIUS_MM}
+                                        fill='none'
+                                        strokeWidth={ENCODER_STROKE_MM}
+                                        className='stroke-primary'
                                     />
                                 ))}
-                                {diagram.nodes
-                                    .filter((node) => node.isEncoder)
-                                    .map((node) => (
-                                        <circle
-                                            key={`encoder-${node.keyIndex}`}
-                                            cx={roundCoordinate(node.center.x)}
-                                            cy={roundCoordinate(node.center.y)}
-                                            r={ENCODER_RADIUS_MM}
-                                            fill='none'
-                                            strokeWidth={ENCODER_STROKE_MM}
-                                            className='stroke-primary'
-                                        />
-                                    ))}
-                                {diagram.rows.map((line) => {
-                                    const last = line.points[line.points.length - 1]
-                                    return (
-                                        <text
-                                            key={`row-label-${line.index}`}
-                                            x={roundCoordinate(last.x + LABEL_OFFSET_MM)}
-                                            y={roundCoordinate(last.y)}
-                                            fontSize={LABEL_FONT_MM}
-                                            dominantBaseline='central'
-                                            className='fill-muted-foreground'>
-                                            R{line.index}
-                                        </text>
-                                    )
-                                })}
-                                {diagram.cols.map((line) => {
-                                    const last = line.points[line.points.length - 1]
-                                    return (
-                                        <text
-                                            key={`col-label-${line.index}`}
-                                            x={roundCoordinate(last.x)}
-                                            y={roundCoordinate(last.y + LABEL_OFFSET_MM + LABEL_FONT_MM)}
-                                            fontSize={LABEL_FONT_MM}
-                                            textAnchor='middle'
-                                            className='fill-muted-foreground'>
-                                            C{line.index}
-                                        </text>
-                                    )
-                                })}
-                            </svg>
-                        </div>
-                    ) : (
-                        <div className='flex h-40 items-center justify-center rounded-lg border bg-muted/40 text-sm text-muted-foreground'>
-                            Add keys to generate a wiring diagram
-                        </div>
-                    )}
-                    <div className='flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground'>
-                        <span className='flex items-center gap-2'>
-                            <span className='h-0.5 w-6 rounded-full' style={{ backgroundColor: wiringRowColor(0, 1) }} />
-                            Rows (R0–R{Math.max(0, diagram.rowCount - 1)})
-                        </span>
-                        <span className='flex items-center gap-2'>
-                            <span className='h-0.5 w-6 rounded-full' style={{ backgroundColor: wiringColColor(0, 1) }} />
-                            Columns (C0–C{Math.max(0, diagram.colCount - 1)})
-                        </span>
-                        <span className='flex items-center gap-2'>
-                            <span className='h-3 w-3 rounded-full border-2 border-primary' />
-                            Rotary encoder
-                        </span>
+                            {diagram.rows.map((line) => {
+                                const last = line.points[line.points.length - 1]
+                                return (
+                                    <text
+                                        key={`row-label-${line.index}`}
+                                        x={roundCoordinate(last.x + LABEL_OFFSET_MM)}
+                                        y={roundCoordinate(last.y)}
+                                        fontSize={LABEL_FONT_MM}
+                                        dominantBaseline='central'
+                                        className='fill-muted-foreground'>
+                                        R{line.index}
+                                    </text>
+                                )
+                            })}
+                            {diagram.cols.map((line) => {
+                                const last = line.points[line.points.length - 1]
+                                return (
+                                    <text
+                                        key={`col-label-${line.index}`}
+                                        x={roundCoordinate(last.x)}
+                                        y={roundCoordinate(last.y + LABEL_OFFSET_MM + LABEL_FONT_MM)}
+                                        fontSize={LABEL_FONT_MM}
+                                        textAnchor='middle'
+                                        className='fill-muted-foreground'>
+                                        C{line.index}
+                                    </text>
+                                )
+                            })}
+                        </svg>
                     </div>
-                </CardContent>
-            </Card>
+                ) : (
+                    <div className='flex h-40 items-center justify-center text-xs text-muted-foreground'>Add keys to generate a wiring diagram</div>
+                )}
+                <div className='flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border p-3 text-2xs text-muted-foreground'>
+                    <span className='flex items-center gap-2'>
+                        <span className='h-0.5 w-6' style={{ backgroundColor: wiringRowColor(0, 1) }} />
+                        Rows (R0–R{Math.max(0, diagram.rowCount - 1)})
+                    </span>
+                    <span className='flex items-center gap-2'>
+                        <span className='h-0.5 w-6' style={{ backgroundColor: wiringColColor(0, 1) }} />
+                        Columns (C0–C{Math.max(0, diagram.colCount - 1)})
+                    </span>
+                    <span className='flex items-center gap-2'>
+                        <span className='size-3 rounded-full border border-primary' />
+                        Rotary encoder
+                    </span>
+                </div>
+            </PanelSection>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Project bundle</CardTitle>
-                    <CardDescription>Metadata plus every export packaged into a single archive.</CardDescription>
-                </CardHeader>
-                <CardContent className='flex flex-col gap-6'>
-                    <div className='flex flex-col gap-4'>
-                        <SectionHeading>Keyboard metadata</SectionHeading>
-                        <div className='grid gap-4 sm:grid-cols-2'>
-                            <div className='flex flex-col gap-1.5'>
-                                <Label htmlFor='build-meta-name' className='text-xs font-normal text-muted-foreground'>
-                                    Name
-                                </Label>
-                                <Input
-                                    id='build-meta-name'
-                                    value={name}
-                                    placeholder='My keyboard'
-                                    onChange={(event) => setName(event.target.value)}
-                                />
-                            </div>
-                            <div className='flex flex-col gap-1.5'>
-                                <Label htmlFor='build-meta-author' className='text-xs font-normal text-muted-foreground'>
-                                    Author
-                                </Label>
-                                <Input
-                                    id='build-meta-author'
-                                    value={author}
-                                    placeholder='Your name'
-                                    onChange={(event) => setAuthor(event.target.value)}
-                                />
-                            </div>
+            <div className='grid lg:grid-cols-2'>
+                <PanelSection title='Keyboard metadata' className='lg:border-e'>
+                    <div className='grid gap-3 sm:grid-cols-2'>
+                        <div className='flex flex-col gap-1.5'>
+                            <Label htmlFor='build-meta-name' className='text-2xs font-normal text-muted-foreground'>
+                                Name
+                            </Label>
+                            <Input id='build-meta-name' value={name} placeholder='My keyboard' onChange={(event) => setName(event.target.value)} />
                         </div>
                         <div className='flex flex-col gap-1.5'>
-                            <Label htmlFor='build-meta-notes' className='text-xs font-normal text-muted-foreground'>
-                                Notes
+                            <Label htmlFor='build-meta-author' className='text-2xs font-normal text-muted-foreground'>
+                                Author
                             </Label>
-                            <Textarea
-                                id='build-meta-notes'
-                                value={notes}
-                                placeholder='Build notes, firmware, plate material…'
-                                rows={3}
-                                onChange={(event) => setNotes(event.target.value)}
+                            <Input
+                                id='build-meta-author'
+                                value={author}
+                                placeholder='Your name'
+                                onChange={(event) => setAuthor(event.target.value)}
                             />
                         </div>
-                        <div className='flex justify-end'>
-                            <Button variant='outline' size='sm' onClick={applyMeta} disabled={!metaDirty}>
-                                Save metadata
-                            </Button>
-                        </div>
                     </div>
-
-                    <Separator />
-
-                    <div className='flex flex-col gap-4'>
-                        <SectionHeading>Download</SectionHeading>
-                        <p className='text-sm text-muted-foreground'>Bundles {BUNDLE_CONTENTS.join(', ')} using the default plate and PCB options.</p>
-                        <Button onClick={handleDownloadBundle} disabled={!buildable} className='self-start'>
-                            <PackageIcon />
-                            Download project bundle (.zip)
+                    <div className='flex flex-col gap-1.5'>
+                        <Label htmlFor='build-meta-notes' className='text-2xs font-normal text-muted-foreground'>
+                            Notes
+                        </Label>
+                        <Textarea
+                            id='build-meta-notes'
+                            value={notes}
+                            placeholder='Build notes, firmware, plate material…'
+                            rows={3}
+                            onChange={(event) => setNotes(event.target.value)}
+                        />
+                    </div>
+                    <div className='flex justify-end'>
+                        <Button variant='outline' size='sm' onClick={applyMeta} disabled={!metaDirty}>
+                            Save metadata
                         </Button>
                     </div>
-                </CardContent>
-            </Card>
+                </PanelSection>
+                <PanelSection title='Project bundle'>
+                    <p className='text-xs leading-relaxed text-muted-foreground'>
+                        Bundles {BUNDLE_CONTENTS.join(', ')} using the default plate and PCB options.
+                    </p>
+                    <Button onClick={handleDownloadBundle} disabled={!buildable} className='self-start'>
+                        <PackageIcon />
+                        Download project bundle (.zip)
+                    </Button>
+                </PanelSection>
+            </div>
         </div>
     )
 }

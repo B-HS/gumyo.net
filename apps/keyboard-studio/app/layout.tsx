@@ -1,5 +1,5 @@
 import { ThemeProvider } from '@lib/providers/theme-provider'
-import { Toaster } from '@ui/sonner'
+import { Toaster } from '@sharpening/core/components/toast'
 import { Metadata } from 'next'
 import { FC, PropsWithChildren } from 'react'
 import '@app/globals.css'
@@ -40,9 +40,9 @@ const jsonLd = JSON.stringify({
 
 const Layout: FC<PropsWithChildren> = ({ children }) => {
     return (
-        <html lang='en' suppressHydrationWarning>
-            <body className='antialiased relative'>
-                <ThemeProvider attribute='class' defaultTheme='system' enableSystem disableTransitionOnChange>
+        <html lang='en' data-scroll-behavior='smooth' data-palette='neutral' data-radius='micro' suppressHydrationWarning>
+            <body>
+                <ThemeProvider attribute={['class', 'data-theme']} defaultTheme='system' enableSystem disableTransitionOnChange>
                     {children}
                 </ThemeProvider>
                 <Toaster />

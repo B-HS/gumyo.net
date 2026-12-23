@@ -8,10 +8,9 @@ import { parseKleText } from '@entities/kle/parse'
 import { KLE_PRESETS } from '@entities/kle/presets'
 import { encodeShareFragment, SHARE_FRAGMENT_PREFIX } from '@entities/kle/share-link'
 import { downloadTextFile } from '@lib/download'
-import { Button } from '@ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@ui/dropdown-menu'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select'
-import { Separator } from '@ui/separator'
+import { Button } from '@sharpening/core/components/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 import { ThemeChanger } from '@features/theme/theme-changer'
 
 const LAYOUT_FILE_NAME = 'layout.json'
@@ -74,14 +73,14 @@ export const StudioHeader: FC<StudioHeaderProps> = ({ rawJson, onLoadRaw }) => {
     }
 
     return (
-        <header className='flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4'>
-            <div className='flex min-w-0 items-center'>
-                <span className='truncate text-sm font-semibold tracking-tight'>Keyboard Studio</span>
-            </div>
+        <header className='flex h-header-mobile shrink-0 items-stretch justify-between overflow-x-auto overflow-y-hidden border-b border-border bg-background md:h-header'>
+            <h1 className='flex shrink-0 items-center border-e border-border px-3 text-sm font-semibold tracking-tight'>Keyboard Studio</h1>
 
-            <div className='flex shrink-0 items-center gap-2'>
+            <div className='flex shrink-0 border-s border-border [&>button+button]:border-s [&>button]:border-border'>
                 <Select value={presetId} onValueChange={handleSelectPreset}>
-                    <SelectTrigger size='sm' className='w-36'>
+                    <SelectTrigger
+                        aria-label='Load preset'
+                        className='h-full w-36 rounded-none max-sm:w-28 border-y-0 border-s-0 px-3 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
                         <SelectValue placeholder='Load preset...' />
                     </SelectTrigger>
                     <SelectContent align='end'>
@@ -94,36 +93,35 @@ export const StudioHeader: FC<StudioHeaderProps> = ({ rawJson, onLoadRaw }) => {
                 </Select>
 
                 <input ref={fileInputRef} type='file' accept='.json,application/json' className='hidden' onChange={handleImportFile} />
-                <Button variant='outline' size='sm' onClick={() => fileInputRef.current?.click()}>
-                    <Upload className='size-4' />
-                    <span className='hidden sm:inline'>Import</span>
+                <Button variant='ghost' size='bar' onClick={() => fileInputRef.current?.click()}>
+                    <Upload />
+                    <span className='max-sm:sr-only'>Import</span>
                 </Button>
 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant='outline' size='sm'>
-                            <Download className='size-4' />
-                            <span className='hidden sm:inline'>Export</span>
-                            <ChevronDown className='size-3.5 text-muted-foreground' />
+                        <Button variant='ghost' size='bar'>
+                            <Download />
+                            <span className='max-sm:sr-only'>Export</span>
+                            <ChevronDown className='text-muted-foreground' />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align='end' className='min-w-52'>
                         <DropdownMenuItem onSelect={handleDownloadJson}>
-                            <Download className='size-4' />
+                            <Download className='size-3.5' />
                             Download layout .json
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={handleCopyJson}>
-                            <Copy className='size-4' />
+                            <Copy className='size-3.5' />
                             Copy JSON to clipboard
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={handleCopyShareLink}>
-                            <Link2 className='size-4' />
+                            <Link2 className='size-3.5' />
                             Copy share link
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
 
-                <Separator orientation='vertical' className='h-6' />
                 <ThemeChanger />
             </div>
         </header>

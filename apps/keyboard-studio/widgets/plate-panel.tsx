@@ -1,6 +1,6 @@
 'use client'
 
-import { FC, PropsWithChildren, useState } from 'react'
+import { FC, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { toast } from 'sonner'
 import { DownloadIcon } from 'lucide-react'
@@ -13,16 +13,15 @@ import { plateToSvg } from '@entities/plate/export-svg'
 import { plateToJscadScript } from '@entities/plate/export-jscad'
 import { plateToMesh } from '@entities/plate/to-mesh'
 import { DEFAULT_PLATE_OPTIONS, PlateCutout, PlateOptions, PlateStabilizer, SWITCH_CUTOUT_DEFAULTS } from '@entities/plate/types'
+import { PanelSection } from '@features/common/panel-section'
 import { downloadBinaryFile, downloadTextFile } from '@lib/download'
 import { useDebounce } from '@lib/hooks/use-debounce'
-import { Button } from '@ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@ui/card'
-import { Input } from '@ui/input'
-import { Label } from '@ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select'
-import { Separator } from '@ui/separator'
-import { Skeleton } from '@ui/skeleton'
-import { ToggleGroup, ToggleGroupItem } from '@ui/toggle-group'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { ToggleGroup, ToggleGroupItem } from '@sharpening/core/components/toggle-group'
 
 type PlatePanelProps = {
     keyboard: KleKeyboard
@@ -68,10 +67,6 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 
 const polygonToPath = (polygon: Point[]) => `${polygon.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x} ${point.y}`).join(' ')} Z`
 
-const SectionHeading: FC<PropsWithChildren> = ({ children }) => (
-    <p className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>{children}</p>
-)
-
 type NumberFieldProps = {
     label: string
     value: number
@@ -97,7 +92,7 @@ const NumberField: FC<NumberFieldProps> = ({ label, value, unit, min, max, step,
 
     return (
         <div className='flex flex-col gap-1.5'>
-            <Label className='text-xs font-normal text-muted-foreground'>{label}</Label>
+            <Label className='text-2xs font-normal text-muted-foreground'>{label}</Label>
             <div className='relative'>
                 <Input
                     type='number'
@@ -109,9 +104,9 @@ const NumberField: FC<NumberFieldProps> = ({ label, value, unit, min, max, step,
                     onChange={(event) => setDraft(event.target.value)}
                     onBlur={commit}
                     onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                    className='pr-9 tabular-nums'
+                    className='pe-9 font-mono tabular-nums'
                 />
-                <span className='pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs text-muted-foreground'>{unit}</span>
+                <span className='pointer-events-none absolute inset-y-0 inset-e-2.5 flex items-center text-2xs text-muted-foreground'>{unit}</span>
             </div>
         </div>
     )
@@ -144,7 +139,7 @@ const OverrideField: FC<OverrideFieldProps> = ({ label, value, placeholder, unit
 
     return (
         <div className='flex flex-col gap-1.5'>
-            <Label className='text-xs font-normal text-muted-foreground'>{label}</Label>
+            <Label className='text-2xs font-normal text-muted-foreground'>{label}</Label>
             <div className='relative'>
                 <Input
                     type='number'
@@ -157,9 +152,9 @@ const OverrideField: FC<OverrideFieldProps> = ({ label, value, placeholder, unit
                     onChange={(event) => setDraft(event.target.value)}
                     onBlur={commit}
                     onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                    className='pr-9 tabular-nums'
+                    className='pe-9 font-mono tabular-nums'
                 />
-                <span className='pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-xs text-muted-foreground'>{unit}</span>
+                <span className='pointer-events-none absolute inset-y-0 inset-e-2.5 flex items-center text-2xs text-muted-foreground'>{unit}</span>
             </div>
         </div>
     )
@@ -218,16 +213,11 @@ export const PlatePanel: FC<PlatePanelProps> = ({ keyboard }) => {
     }
 
     return (
-        <div className='flex flex-col gap-4 lg:flex-row'>
-            <div className='flex min-w-0 flex-1 flex-col gap-4'>
-                <div className='flex h-8 items-center justify-between'>
-                    <span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>Preview</span>
-                    <ToggleGroup
-                        type='single'
-                        value={viewMode}
-                        variant='outline'
-                        size='sm'
-                        onValueChange={(value) => value && setViewMode(value as ViewMode)}>
+        <div className='flex min-h-full flex-col lg:h-full lg:flex-row'>
+            <div className='flex min-w-0 flex-1 flex-col'>
+                <div className='flex h-sub-bar shrink-0 items-stretch justify-between border-b border-border bg-card'>
+                    <h2 className='flex items-center px-3 text-xs font-semibold'>Preview</h2>
+                    <ToggleGroup type='single' value={viewMode} variant='flush' onValueChange={(value) => value && setViewMode(value as ViewMode)}>
                         <ToggleGroupItem value='2d' aria-label='2D preview'>
                             2D
                         </ToggleGroupItem>
@@ -238,8 +228,8 @@ export const PlatePanel: FC<PlatePanelProps> = ({ keyboard }) => {
                 </div>
 
                 {viewMode === '2d' && (
-                    <div className='flex items-center justify-center rounded-xl border bg-card p-6'>
-                        <svg viewBox={viewBox} className='max-h-[60vh] w-full' role='img' aria-label='Switch plate preview'>
+                    <div className='flex min-h-72 flex-1 items-center justify-center bg-background p-6'>
+                        <svg viewBox={viewBox} className='max-h-full w-full' role='img' aria-label='Switch plate preview'>
                             <path
                                 d={platePath}
                                 fillRule='evenodd'
@@ -269,168 +259,149 @@ export const PlatePanel: FC<PlatePanelProps> = ({ keyboard }) => {
                 )}
 
                 {viewMode === '3d' && (
-                    <div className='flex h-[60vh] items-center justify-center overflow-hidden rounded-xl border bg-card'>
+                    <div className='relative min-h-72 flex-1 overflow-hidden bg-background'>
                         {meshData ? (
-                            <MeshViewer positions={meshData.positions} normals={meshData.normals} className='h-full w-full' />
+                            <MeshViewer positions={meshData.positions} normals={meshData.normals} className='absolute inset-0' />
                         ) : (
-                            <Skeleton className='h-full w-full' />
+                            <Skeleton className='absolute inset-0 rounded-none' />
                         )}
                     </div>
                 )}
             </div>
 
-            <Card className='w-full shrink-0 lg:w-80'>
-                <CardHeader>
-                    <CardTitle>Plate options</CardTitle>
-                </CardHeader>
-                <CardContent className='flex flex-col gap-5'>
-                    <div className='flex flex-col gap-2 text-sm'>
+            <aside aria-label='Plate options' className='shrink-0 border-border bg-card max-lg:border-t lg:w-80 lg:overflow-y-auto lg:border-s'>
+                <PanelSection title='Summary'>
+                    <div className='flex flex-col gap-2 text-xs'>
                         <div className='flex items-center justify-between gap-3'>
                             <span className='text-muted-foreground'>Size</span>
-                            <span className='font-medium tabular-nums'>
+                            <span className='font-mono tabular-nums'>
                                 {plate.widthMm.toFixed(1)} × {plate.heightMm.toFixed(1)} mm
                             </span>
                         </div>
                         <div className='flex items-center justify-between gap-3'>
                             <span className='text-muted-foreground'>Cutouts</span>
-                            <span className='font-medium tabular-nums'>{usableKeys.length}</span>
+                            <span className='font-mono tabular-nums'>{usableKeys.length}</span>
                         </div>
                         <div className='flex items-center justify-between gap-3'>
                             <span className='text-muted-foreground'>Stabilizer pairs</span>
-                            <span className='font-medium tabular-nums'>{stabilizerPairCount}</span>
+                            <span className='font-mono tabular-nums'>{stabilizerPairCount}</span>
                         </div>
                     </div>
+                </PanelSection>
+                <PanelSection title='Cutout'>
+                    <div className='flex flex-col gap-1.5'>
+                        <Label className='text-2xs font-normal text-muted-foreground'>Switch type</Label>
+                        <Select value={options.cutout} onValueChange={(value) => updateOption('cutout', value as PlateCutout)}>
+                            <SelectTrigger className='w-full'>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {CUTOUT_OPTIONS.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                    <div className='grid grid-cols-2 gap-3'>
+                        <OverrideField
+                            label='Width'
+                            value={options.switchCutoutWidth}
+                            placeholder={switchDefaults.width}
+                            unit='mm'
+                            onCommit={(value) => updateOption('switchCutoutWidth', value)}
+                            {...SIZE_FIELD}
+                        />
+                        <OverrideField
+                            label='Height'
+                            value={options.switchCutoutHeight}
+                            placeholder={switchDefaults.height}
+                            unit='mm'
+                            onCommit={(value) => updateOption('switchCutoutHeight', value)}
+                            {...SIZE_FIELD}
+                        />
+                        <NumberField label='Kerf' value={options.kerf} unit='mm' onCommit={(value) => updateOption('kerf', value)} {...KERF_FIELD} />
+                    </div>
+                </PanelSection>
 
-                    <Separator />
+                <PanelSection title='Stabilizer'>
+                    <div className='flex flex-col gap-1.5'>
+                        <Label className='text-2xs font-normal text-muted-foreground'>Style</Label>
+                        <Select value={options.stabilizer} onValueChange={(value) => updateOption('stabilizer', value as PlateStabilizer)}>
+                            <SelectTrigger className='w-full'>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {STABILIZER_OPTIONS.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </PanelSection>
 
-                    <section className='flex flex-col gap-3'>
-                        <SectionHeading>Cutout</SectionHeading>
-                        <div className='flex flex-col gap-1.5'>
-                            <Label className='text-xs font-normal text-muted-foreground'>Switch type</Label>
-                            <Select value={options.cutout} onValueChange={(value) => updateOption('cutout', value as PlateCutout)}>
-                                <SelectTrigger className='w-full'>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {CUTOUT_OPTIONS.map((option) => (
-                                        <SelectItem key={option.value} value={option.value}>
-                                            {option.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                        <div className='grid grid-cols-2 gap-3'>
-                            <OverrideField
-                                label='Width'
-                                value={options.switchCutoutWidth}
-                                placeholder={switchDefaults.width}
-                                unit='mm'
-                                onCommit={(value) => updateOption('switchCutoutWidth', value)}
-                                {...SIZE_FIELD}
-                            />
-                            <OverrideField
-                                label='Height'
-                                value={options.switchCutoutHeight}
-                                placeholder={switchDefaults.height}
-                                unit='mm'
-                                onCommit={(value) => updateOption('switchCutoutHeight', value)}
-                                {...SIZE_FIELD}
-                            />
-                            <NumberField
-                                label='Kerf'
-                                value={options.kerf}
-                                unit='mm'
-                                onCommit={(value) => updateOption('kerf', value)}
-                                {...KERF_FIELD}
-                            />
-                        </div>
-                    </section>
+                <PanelSection title='Outline'>
+                    <div className='grid grid-cols-2 gap-3'>
+                        <NumberField
+                            label='Edge margin X'
+                            value={options.edgeMarginX}
+                            unit='mm'
+                            onCommit={(value) => updateOption('edgeMarginX', value)}
+                            {...MARGIN_FIELD}
+                        />
+                        <NumberField
+                            label='Edge margin Y'
+                            value={options.edgeMarginY}
+                            unit='mm'
+                            onCommit={(value) => updateOption('edgeMarginY', value)}
+                            {...MARGIN_FIELD}
+                        />
+                        <NumberField
+                            label='Corner radius'
+                            value={options.cornerRadius}
+                            unit='mm'
+                            onCommit={(value) => updateOption('cornerRadius', value)}
+                            {...RADIUS_FIELD}
+                        />
+                    </div>
+                </PanelSection>
 
-                    <section className='flex flex-col gap-3'>
-                        <SectionHeading>Stabilizer</SectionHeading>
-                        <div className='flex flex-col gap-1.5'>
-                            <Label className='text-xs font-normal text-muted-foreground'>Style</Label>
-                            <Select value={options.stabilizer} onValueChange={(value) => updateOption('stabilizer', value as PlateStabilizer)}>
-                                <SelectTrigger className='w-full'>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {STABILIZER_OPTIONS.map((option) => (
-                                        <SelectItem key={option.value} value={option.value}>
-                                            {option.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </section>
+                <PanelSection title='Material'>
+                    <div className='grid grid-cols-2 gap-3'>
+                        <NumberField
+                            label='Thickness'
+                            value={options.thickness}
+                            unit='mm'
+                            onCommit={(value) => updateOption('thickness', value)}
+                            {...THICKNESS_FIELD}
+                        />
+                    </div>
+                </PanelSection>
 
-                    <section className='flex flex-col gap-3'>
-                        <SectionHeading>Outline</SectionHeading>
-                        <div className='grid grid-cols-2 gap-3'>
-                            <NumberField
-                                label='Edge margin X'
-                                value={options.edgeMarginX}
-                                unit='mm'
-                                onCommit={(value) => updateOption('edgeMarginX', value)}
-                                {...MARGIN_FIELD}
-                            />
-                            <NumberField
-                                label='Edge margin Y'
-                                value={options.edgeMarginY}
-                                unit='mm'
-                                onCommit={(value) => updateOption('edgeMarginY', value)}
-                                {...MARGIN_FIELD}
-                            />
-                            <NumberField
-                                label='Corner radius'
-                                value={options.cornerRadius}
-                                unit='mm'
-                                onCommit={(value) => updateOption('cornerRadius', value)}
-                                {...RADIUS_FIELD}
-                            />
-                        </div>
-                    </section>
-
-                    <section className='flex flex-col gap-3'>
-                        <SectionHeading>Material</SectionHeading>
-                        <div className='grid grid-cols-2 gap-3'>
-                            <NumberField
-                                label='Thickness'
-                                value={options.thickness}
-                                unit='mm'
-                                onCommit={(value) => updateOption('thickness', value)}
-                                {...THICKNESS_FIELD}
-                            />
-                        </div>
-                    </section>
-
-                    <Separator />
-
-                    <section className='flex flex-col gap-3'>
-                        <SectionHeading>Download</SectionHeading>
-                        <div className='flex flex-col gap-2'>
-                            <Button onClick={handleDownloadStl}>
-                                <DownloadIcon />
-                                plate.stl
-                            </Button>
-                            <Button variant='outline' size='sm' onClick={handleDownloadDxf}>
-                                <DownloadIcon />
-                                plate.dxf
-                            </Button>
-                            <Button variant='outline' size='sm' onClick={handleDownloadSvg}>
-                                <DownloadIcon />
-                                plate.svg
-                            </Button>
-                            <Button variant='outline' size='sm' onClick={handleDownloadJscad}>
-                                <DownloadIcon />
-                                plate.jscad
-                            </Button>
-                        </div>
-                    </section>
-                </CardContent>
-            </Card>
+                <PanelSection title='Download' className='border-b-0'>
+                    <div className='flex flex-col gap-2'>
+                        <Button onClick={handleDownloadStl}>
+                            <DownloadIcon />
+                            plate.stl
+                        </Button>
+                        <Button variant='outline' size='sm' onClick={handleDownloadDxf}>
+                            <DownloadIcon />
+                            plate.dxf
+                        </Button>
+                        <Button variant='outline' size='sm' onClick={handleDownloadSvg}>
+                            <DownloadIcon />
+                            plate.svg
+                        </Button>
+                        <Button variant='outline' size='sm' onClick={handleDownloadJscad}>
+                            <DownloadIcon />
+                            plate.jscad
+                        </Button>
+                    </div>
+                </PanelSection>
+            </aside>
         </div>
     )
 }

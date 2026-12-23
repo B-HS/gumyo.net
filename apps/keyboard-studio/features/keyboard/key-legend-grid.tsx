@@ -1,10 +1,10 @@
 import type { FC } from 'react'
 import type { KleKey } from '@entities/kle/types'
 import { setLabelSlot } from '@lib/kle-field'
-import { Button } from '@ui/button'
-import { Input } from '@ui/input'
-import { Popover, PopoverContent, PopoverTrigger } from '@ui/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 import { HexColorInput } from '@features/keyboard/key-appearance-fields'
 
 const TOP_FACE_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8]
@@ -30,7 +30,7 @@ const LegendCell: FC<LegendCellProps> = ({ kleKey, slot, onUpdateSelected }) => 
     }
 
     return (
-        <div className='flex flex-col gap-1 rounded-md border border-input/60 bg-background/40 p-1'>
+        <div className='flex min-w-0 flex-col border-e border-b border-border'>
             <Input
                 key={label}
                 defaultValue={label}
@@ -38,19 +38,19 @@ const LegendCell: FC<LegendCellProps> = ({ kleKey, slot, onUpdateSelected }) => 
                 aria-label={`Legend ${slot}`}
                 onBlur={(event) => commitLabel(event.target.value)}
                 onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                className='h-7 px-1 text-center text-xs'
+                className='rounded-none border-0 px-1 text-center focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'
             />
-            <div className='flex items-center gap-1'>
+            <div className='flex items-center gap-1 px-1.5 pb-1.5'>
                 <Popover>
                     <PopoverTrigger asChild>
                         <button
                             type='button'
                             aria-label={`Legend ${slot} color`}
-                            className='size-6 shrink-0 rounded-[4px] border border-border'
+                            className='size-5 shrink-0 rounded-sm border border-border outline-none focus-visible:border-ring'
                             style={{ backgroundColor: effectiveColor }}
                         />
                     </PopoverTrigger>
-                    <PopoverContent align='start' className='flex w-52 flex-col gap-2'>
+                    <PopoverContent align='start' className='flex w-52 flex-col gap-2 p-2'>
                         <HexColorInput
                             value={effectiveColor}
                             onCommit={(hex) => onUpdateSelected((key) => ({ ...key, textColor: setLabelSlot(key.textColor, slot, hex) }))}
@@ -60,7 +60,7 @@ const LegendCell: FC<LegendCellProps> = ({ kleKey, slot, onUpdateSelected }) => 
                                 type='button'
                                 variant='ghost'
                                 size='xs'
-                                className='w-full text-2xs font-normal text-muted-foreground'
+                                className='w-full font-normal text-muted-foreground'
                                 onClick={() => onUpdateSelected((key) => ({ ...key, textColor: setLabelSlot(key.textColor, slot, null) }))}>
                                 Reset to default
                             </Button>
@@ -75,7 +75,7 @@ const LegendCell: FC<LegendCellProps> = ({ kleKey, slot, onUpdateSelected }) => 
                             textSize: setLabelSlot(key.textSize, slot, next === INHERIT_VALUE ? null : Number(next)),
                         }))
                     }>
-                    <SelectTrigger size='sm' className='h-6 flex-1 gap-0.5 px-1.5 text-2xs [&_svg]:size-3'>
+                    <SelectTrigger className='h-5 min-w-0 flex-1 gap-0.5 px-1 text-2xs [&_svg]:size-3'>
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -114,38 +114,38 @@ export const KeyLegendGrid: FC<KeyLegendGridProps> = ({ kleKey, onUpdateSelected
         })
 
     return (
-        <div className='flex flex-col gap-3'>
-            <div className='flex flex-col gap-2'>
-                <div className='flex items-center justify-between'>
-                    <span className='text-2xs font-medium text-muted-foreground'>Top face</span>
+        <div className='overflow-hidden'>
+            <div>
+                <div className='flex h-8 items-center justify-between border-b border-border ps-3 pe-1'>
+                    <span className='text-2xs text-muted-foreground'>Top face</span>
                     <Button
                         type='button'
                         variant='ghost'
                         size='xs'
-                        className='px-1 text-2xs font-normal text-muted-foreground'
+                        className='font-normal text-muted-foreground'
                         onClick={() => clearFace(TOP_FACE_SLOTS)}>
                         Clear all
                     </Button>
                 </div>
-                <div className='grid grid-cols-3 gap-1.5'>
+                <div className='-me-px grid grid-cols-3'>
                     {TOP_FACE_SLOTS.map((slot) => (
                         <LegendCell key={slot} kleKey={kleKey} slot={slot} onUpdateSelected={onUpdateSelected} />
                     ))}
                 </div>
             </div>
-            <div className='flex flex-col gap-2'>
-                <div className='flex items-center justify-between'>
-                    <span className='text-2xs font-medium text-muted-foreground'>Front face</span>
+            <div>
+                <div className='flex h-8 items-center justify-between border-b border-border ps-3 pe-1'>
+                    <span className='text-2xs text-muted-foreground'>Front face</span>
                     <Button
                         type='button'
                         variant='ghost'
                         size='xs'
-                        className='px-1 text-2xs font-normal text-muted-foreground'
+                        className='font-normal text-muted-foreground'
                         onClick={() => clearFace(FRONT_FACE_SLOTS)}>
                         Clear all
                     </Button>
                 </div>
-                <div className='grid grid-cols-3 gap-1.5'>
+                <div className='-me-px grid grid-cols-3'>
                     {FRONT_FACE_SLOTS.map((slot) => (
                         <LegendCell key={slot} kleKey={kleKey} slot={slot} onUpdateSelected={onUpdateSelected} />
                     ))}

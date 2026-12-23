@@ -1,7 +1,8 @@
 'use client'
 
-import type { FC, ReactNode } from 'react'
+import type { FC } from 'react'
 import type { KleKey } from '@entities/kle/types'
+import { PanelSection } from '@features/common/panel-section'
 import { KeyAppearanceFields } from '@features/keyboard/key-appearance-fields'
 import { KeyFlagsFields } from '@features/keyboard/key-flags-fields'
 import { KeyLegendGrid } from '@features/keyboard/key-legend-grid'
@@ -14,50 +15,33 @@ export type KeyPropertiesPanelProps = {
     onUpdateSelected: (updater: (key: KleKey) => KleKey) => void
 }
 
-type PanelSectionProps = {
-    title: string
-    children: ReactNode
-}
-
-const PanelSection: FC<PanelSectionProps> = ({ title, children }) => (
-    <section className='flex flex-col gap-2'>
-        <h3 className='text-2xs font-semibold uppercase tracking-wide text-muted-foreground'>{title}</h3>
-        {children}
-    </section>
-)
-
 export const KeyPropertiesPanel: FC<KeyPropertiesPanelProps> = ({ selectedKeys, onUpdateSelected }) => {
-    if (selectedKeys.length === 0) return null
-
     const singleKey = selectedKeys.length === 1 ? selectedKeys[0] : null
 
     return (
-        <div className='flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-3 text-xs'>
-            {!singleKey && <div className='text-2xs font-medium text-muted-foreground'>{selectedKeys.length} keys selected</div>}
+        <>
             {singleKey && (
-                <PanelSection title='Position & size'>
-                    <KeyPositionFields kleKey={singleKey} onUpdateSelected={onUpdateSelected} />
-                </PanelSection>
+                <>
+                    <PanelSection title='Legends' contentClassName='p-0'>
+                        <KeyLegendGrid kleKey={singleKey} onUpdateSelected={onUpdateSelected} />
+                    </PanelSection>
+                    <PanelSection title='Position and size'>
+                        <KeyPositionFields kleKey={singleKey} onUpdateSelected={onUpdateSelected} />
+                    </PanelSection>
+                    <PanelSection title='Rotation'>
+                        <KeyRotationFields kleKey={singleKey} onUpdateSelected={onUpdateSelected} />
+                    </PanelSection>
+                </>
             )}
-            {singleKey && (
-                <PanelSection title='Rotation'>
-                    <KeyRotationFields kleKey={singleKey} onUpdateSelected={onUpdateSelected} />
-                </PanelSection>
-            )}
-            {singleKey && (
-                <PanelSection title='Legends'>
-                    <KeyLegendGrid kleKey={singleKey} onUpdateSelected={onUpdateSelected} />
-                </PanelSection>
-            )}
-            <PanelSection title='Appearance'>
+            <PanelSection title='Appearance' description={singleKey ? undefined : `${selectedKeys.length} keys`}>
                 <KeyAppearanceFields selectedKeys={selectedKeys} onUpdateSelected={onUpdateSelected} />
             </PanelSection>
             <PanelSection title='Flags'>
                 <KeyFlagsFields selectedKeys={selectedKeys} onUpdateSelected={onUpdateSelected} />
             </PanelSection>
-            <PanelSection title='Manufacturing'>
+            <PanelSection title='Manufacturing' className='border-b-0'>
                 <KeyManufacturingFields selectedKeys={selectedKeys} onUpdateSelected={onUpdateSelected} />
             </PanelSection>
-        </div>
+        </>
     )
 }

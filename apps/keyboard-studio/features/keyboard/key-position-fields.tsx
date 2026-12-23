@@ -3,8 +3,8 @@ import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { isEncoderKey } from '@entities/kle/encoder'
 import type { KleKey } from '@entities/kle/types'
 import { clampToRange, formatNumeric, parseNumericInput } from '@lib/kle-field'
-import { Button } from '@ui/button'
-import { Input } from '@ui/input'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
 
 const SIZE_MIN = 0.25
 const POSITION_STEP = 0.25
@@ -34,8 +34,8 @@ export const NumberField: FC<NumberFieldProps> = ({ label, value, step, min, max
     }
 
     return (
-        <label className='flex flex-col gap-1'>
-            <span className='text-2xs font-medium text-muted-foreground'>{label}</span>
+        <label className='flex min-w-0 flex-col gap-1.5'>
+            <span className='text-2xs text-muted-foreground'>{label}</span>
             <Input
                 value={text}
                 inputMode='decimal'
@@ -45,7 +45,7 @@ export const NumberField: FC<NumberFieldProps> = ({ label, value, step, min, max
                 onChange={(event) => setText(event.target.value)}
                 onBlur={commit}
                 onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                className='h-7 px-2 text-xs tabular-nums'
+                className='font-mono tabular-nums'
             />
         </label>
     )
@@ -101,7 +101,7 @@ export const KeyPositionFields: FC<KeyPositionFieldsProps> = ({ kleKey, onUpdate
                 type='button'
                 variant='ghost'
                 size='xs'
-                className='w-fit gap-1 px-1 text-2xs font-normal text-muted-foreground'
+                className='-ms-1 w-fit gap-1 px-1 font-normal text-muted-foreground'
                 onClick={() => setShowAdvanced((previous) => !previous)}>
                 {showAdvanced ? <ChevronDownIcon /> : <ChevronRightIcon />}
                 Advanced size

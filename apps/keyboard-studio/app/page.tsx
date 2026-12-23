@@ -2,13 +2,13 @@
 
 import dynamic from 'next/dynamic'
 import { cn } from '@lib/utils'
-import { Skeleton } from '@ui/skeleton'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 
 const EDITOR_SKELETON_LINES = ['w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-1/3', 'w-3/5', 'w-1/2', 'w-2/5', 'w-4/6', 'w-1/2', 'w-3/5', 'w-2/5']
 
 const StudioSkeleton = () => (
     <div className='flex h-dvh flex-col overflow-hidden bg-background text-foreground'>
-        <header className='flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4'>
+        <header className='flex h-header-mobile shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-3 md:h-header'>
             <Skeleton className='h-4 w-32' />
             <div className='flex shrink-0 items-center gap-2'>
                 <Skeleton className='h-8 w-36' />
@@ -20,7 +20,7 @@ const StudioSkeleton = () => (
 
         <div className='flex min-h-0 flex-1 flex-col lg:flex-row'>
             <div className='flex min-h-0 flex-col border-border bg-card max-lg:h-[40%] max-lg:border-b lg:w-[32%] lg:border-r'>
-                <div className='flex h-11 shrink-0 items-center justify-between border-b border-border px-3'>
+                <div className='flex h-sub-bar shrink-0 items-center justify-between border-b border-border px-3'>
                     <Skeleton className='h-3 w-20' />
                     <Skeleton className='h-5 w-16' />
                 </div>
@@ -36,18 +36,16 @@ const StudioSkeleton = () => (
                         ))}
                     </div>
                 </div>
-                <div className='h-8 shrink-0 border-t border-border' />
+                <div className='h-7 shrink-0 border-t border-border' />
             </div>
 
             <div className='flex min-h-0 flex-1 flex-col'>
-                <div className='flex h-11 shrink-0 items-center justify-between border-b border-border px-3'>
+                <div className='flex h-sub-bar shrink-0 items-center justify-between border-b border-border px-3'>
                     <Skeleton className='h-8 w-56' />
                     <Skeleton className='h-3 w-40' />
                 </div>
-                <div className='flex min-h-0 flex-1 flex-col gap-4 p-4'>
-                    <Skeleton className='h-11 w-full rounded-lg' />
-                    <Skeleton className='min-h-0 w-full flex-1 rounded-lg' />
-                </div>
+                <div className='h-sub-bar shrink-0 border-b border-border bg-card' />
+                <Skeleton className='min-h-0 w-full flex-1 rounded-none' />
             </div>
         </div>
     </div>

@@ -9,7 +9,7 @@ import { KeyShape } from '@features/keyboard/key-shape'
 const KEY_UNIT_PX = 54
 const VIEWBOX_PADDING_PX = 44
 const PLATE_PADDING_PX = 14
-const PLATE_RADIUS_PX = 14
+const PLATE_RADIUS_PX = 2
 const MIN_ZOOM = 0.4
 const MAX_ZOOM = 4
 const ZOOM_STEP = 1.1
@@ -435,11 +435,6 @@ export const KeyboardCanvas: FC<KeyboardCanvasProps> = ({
             onKeyUp={handleKeyUp}
             onBlur={handleBlur}
             className={cn('h-full w-full touch-none select-none bg-muted/20 outline-none', cursorClass, className)}>
-            <defs>
-                <filter id='keebforge-plate-shadow' x='-20%' y='-20%' width='140%' height='140%'>
-                    <feDropShadow dx='0' dy='2' stdDeviation='6' floodColor='#000000' floodOpacity='0.2' />
-                </filter>
-            </defs>
             <g transform={`translate(${view.tx} ${view.ty}) scale(${view.k})`}>
                 {keyboard.meta.backcolor && (
                     <rect
@@ -449,10 +444,9 @@ export const KeyboardCanvas: FC<KeyboardCanvasProps> = ({
                         height={contentHeight + PLATE_PADDING_PX * 2}
                         rx={PLATE_RADIUS_PX}
                         fill={keyboard.meta.backcolor}
-                        className='stroke-black/10'
+                        className='stroke-border'
                         strokeWidth={1}
                         vectorEffect='non-scaling-stroke'
-                        filter='url(#keebforge-plate-shadow)'
                     />
                 )}
                 {keyboard.keys.map((key, keyIndex) => {

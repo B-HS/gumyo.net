@@ -2,8 +2,8 @@ import type { FC } from 'react'
 import { ROTARY_ENCODER_SM } from '@entities/kle/encoder'
 import type { KleKey } from '@entities/kle/types'
 import { sharedValue } from '@lib/kle-field'
-import { Label } from '@ui/label'
-import { Switch } from '@ui/switch'
+import { Label } from '@sharpening/core/components/label'
+import { Switch } from '@sharpening/core/components/switch'
 
 const FLAG_FIELDS = [
     { id: 'ghost', label: 'Ghost', get: (key: KleKey) => key.ghost, set: (key: KleKey, value: boolean) => ({ ...key, ghost: value }) },
@@ -33,7 +33,7 @@ export const KeyFlagsFields: FC<KeyFlagsFieldsProps> = ({ selectedKeys, onUpdate
                         {field.label}
                         {shared === null && <span className='text-2xs text-muted-foreground'>mixed</span>}
                     </Label>
-                    <Switch size='sm' checked={shared === true} onCheckedChange={(next) => onUpdateSelected((key) => field.set(key, next))} />
+                    <Switch checked={shared === true} onCheckedChange={(next) => onUpdateSelected((key) => field.set(key, next))} />
                 </div>
             )
         })}

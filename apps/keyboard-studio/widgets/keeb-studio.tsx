@@ -13,7 +13,7 @@ import { getUsableKeys } from '@entities/plate/generate'
 import { assignMatrix } from '@entities/pcb/matrix'
 import { useDebounce } from '@lib/hooks/use-debounce'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@ui/resizable'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/core/components/tabs'
 import { BuildPanel } from '@widgets/build-panel'
 import { JsonEditorPanel } from '@widgets/json-editor-panel'
 import { LayoutPanel } from '@widgets/layout-panel'
@@ -178,7 +178,7 @@ const describeTabStats = (tab: StudioTab, keyboard: KleKeyboard | null) => {
     return `${keyCount} keys · ${bounds.width.toFixed(2)} × ${bounds.height.toFixed(2)} u`
 }
 
-const WaitingState = () => <div className='flex h-full items-center justify-center text-2xs text-muted-foreground'>Waiting for a valid layout</div>
+const WaitingState = () => <div className='flex h-full items-center justify-center text-xs text-muted-foreground'>Waiting for a valid layout</div>
 
 export const KeebStudio = () => {
     const rawJsonRef = useRef(INITIAL_JSON)
@@ -457,22 +457,24 @@ export const KeebStudio = () => {
                         <JsonEditorPanel value={rawJson} onChange={handleEditorChange} keyboard={keyboard} error={error} />
                     </ResizablePanel>
 
-                    <ResizableHandle withHandle />
+                    <ResizableHandle />
 
                     <ResizablePanel defaultSize={100 - editorSize} minSize={40} className='min-h-0 min-w-0'>
                         <Tabs
                             value={activeTab}
                             onValueChange={(value) => setActiveTab(value as StudioTab)}
                             className='flex h-full min-h-0 flex-col gap-0 bg-background'>
-                            <div className='flex h-11 shrink-0 items-center justify-between gap-3 border-b border-border px-3'>
-                                <TabsList className='h-8'>
+                            <div className='flex h-sub-bar shrink-0 items-stretch border-b border-border'>
+                                <TabsList className='h-full border-b-0 bg-transparent'>
                                     {STUDIO_TABS.map((tab) => (
-                                        <TabsTrigger key={tab.value} value={tab.value} className='px-3 text-xs'>
+                                        <TabsTrigger key={tab.value} value={tab.value}>
                                             {tab.label}
                                         </TabsTrigger>
                                     ))}
                                 </TabsList>
-                                <span className='truncate font-mono text-2xs tabular-nums text-muted-foreground'>{quickStats}</span>
+                                <span className='ms-auto flex min-w-0 items-center px-3 font-mono text-2xs whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden'>
+                                    {quickStats}
+                                </span>
                             </div>
 
                             <div className='min-h-0 flex-1'>
@@ -501,13 +503,13 @@ export const KeebStudio = () => {
                                         <WaitingState />
                                     )}
                                 </TabsContent>
-                                <TabsContent forceMount value='plate' className='h-full overflow-auto p-4 data-[state=inactive]:hidden'>
+                                <TabsContent forceMount value='plate' className='h-full overflow-auto data-[state=inactive]:hidden'>
                                     {keyboard ? <PlatePanel keyboard={keyboard} /> : <WaitingState />}
                                 </TabsContent>
-                                <TabsContent forceMount value='pcb' className='h-full overflow-auto p-4 data-[state=inactive]:hidden'>
+                                <TabsContent forceMount value='pcb' className='h-full overflow-auto data-[state=inactive]:hidden'>
                                     {keyboard ? <PcbPanel keyboard={keyboard} /> : <WaitingState />}
                                 </TabsContent>
-                                <TabsContent forceMount value='build' className='h-full overflow-auto p-4 data-[state=inactive]:hidden'>
+                                <TabsContent forceMount value='build' className='h-full overflow-auto data-[state=inactive]:hidden'>
                                     {keyboard ? <BuildPanel keyboard={keyboard} onApplyMeta={applyMetaEdit} /> : <WaitingState />}
                                 </TabsContent>
                             </div>

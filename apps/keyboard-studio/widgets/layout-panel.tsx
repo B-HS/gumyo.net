@@ -8,26 +8,23 @@ import { addMatrixCoordinateLegends, mirrorKeys, moveKeysBy, removeAllLegends } 
 import type { KleKey, KleKeyboard } from '@entities/kle/types'
 import { KeyboardCanvas } from '@features/keyboard/keyboard-canvas'
 import { KeyPropertiesPanel } from '@features/keyboard/key-properties-panel'
-import { Badge } from '@ui/badge'
-import { Button } from '@ui/button'
+import { Empty } from '@sharpening/core/components/empty'
+import { Button } from '@sharpening/core/components/button'
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
-    DropdownMenuSub,
-    DropdownMenuSubContent,
-    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
-} from '@ui/dropdown-menu'
-import { Input } from '@ui/input'
-import { Label } from '@ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from '@ui/popover'
-import { Separator } from '@ui/separator'
-import { Switch } from '@ui/switch'
+} from '@sharpening/core/components/dropdown-menu'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@ui/dropdown-submenu'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
+import { Switch } from '@sharpening/core/components/switch'
 
 const DOT_BACKDROP_STYLE: CSSProperties = {
-    backgroundImage: 'radial-gradient(color-mix(in oklab, var(--muted-foreground) 22%, transparent) 1px, transparent 1px)',
+    backgroundImage: 'radial-gradient(var(--sp-border) 1px, transparent 1px)',
     backgroundSize: '16px 16px',
     backgroundPosition: '-1px -1px',
 }
@@ -75,7 +72,6 @@ export const LayoutPanel: FC<LayoutPanelProps> = ({
     const [moveDeltaX, setMoveDeltaX] = useState('0')
     const [moveDeltaY, setMoveDeltaY] = useState('0')
     const [moveInMm, setMoveInMm] = useState(false)
-    const [bulkColor, setBulkColor] = useState('#cccccc')
 
     const keyCount = keyboard.keys.length
     const selectionCount = selectedIndices.length
@@ -111,49 +107,37 @@ export const LayoutPanel: FC<LayoutPanelProps> = ({
         )
     }
 
-    const handleApplyBulkColor = () => {
-        const selected = new Set(selectedIndices)
-        onApplyKeys(
-            keyboard.keys.map((key, index) => (selected.has(index) ? { ...key, color: bulkColor } : key)),
-            selectedIndices,
-        )
-    }
-
-    const selectionBounds = getKeyboardBoundsU(selectedKeys)
+    const visibleBounds = hasSelection ? getKeyboardBoundsU(selectedKeys) : bounds
 
     return (
-        <div className='flex h-full min-h-0 flex-col gap-4 p-4'>
-            <div className='flex shrink-0 flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1.5'>
-                <Button variant='ghost' size='sm' onClick={onAddKey}>
-                    <Plus className='size-4' />
+        <div className='flex h-full min-h-0 flex-col'>
+            <div className='flex h-sub-bar shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b border-border bg-card *:shrink-0 *:border-e *:border-border'>
+                <Button variant='ghost' size='bar' onClick={onAddKey}>
+                    <Plus />
                     Add key
                 </Button>
-                <Button variant='ghost' size='sm' disabled={!hasSelection} onClick={onDuplicate}>
-                    <Copy className='size-4' />
+                <Button variant='ghost' size='bar' disabled={!hasSelection} onClick={onDuplicate}>
+                    <Copy />
                     Duplicate
                 </Button>
-                <Button variant='ghost' size='sm' disabled={!hasSelection} onClick={onDeleteSelection}>
-                    <Trash2 className='size-4' />
+                <Button variant='ghost' size='bar' disabled={!hasSelection} onClick={onDeleteSelection}>
+                    <Trash2 />
                     Delete
                 </Button>
 
-                <Separator orientation='vertical' className='mx-1 h-5' />
-
-                <Button variant='ghost' size='icon-sm' disabled={!canUndo} onClick={onUndo} aria-label='Undo'>
+                <Button variant='ghost' size='bar-icon' disabled={!canUndo} onClick={onUndo} aria-label='Undo'>
                     <Undo2 className='size-4' />
                 </Button>
-                <Button variant='ghost' size='icon-sm' disabled={!canRedo} onClick={onRedo} aria-label='Redo'>
+                <Button variant='ghost' size='bar-icon' disabled={!canRedo} onClick={onRedo} aria-label='Redo'>
                     <Redo2 className='size-4' />
                 </Button>
 
-                <Separator orientation='vertical' className='mx-1 h-5' />
-
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant='ghost' size='sm'>
-                            <Wand2 className='size-4' />
+                        <Button variant='ghost' size='bar'>
+                            <Wand2 />
                             Tools
-                            <ChevronDown className='size-3.5 text-muted-foreground' />
+                            <ChevronDown className='text-muted-foreground' />
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align='start' className='min-w-56'>
@@ -177,11 +161,11 @@ export const LayoutPanel: FC<LayoutPanelProps> = ({
                                         key={theme.id}
                                         onSelect={() => onApplyKeys(applyColorTheme(keyboard.keys, theme), selectedIndices)}>
                                         <span>{theme.name}</span>
-                                        <span className='ml-auto flex items-center gap-0.5'>
+                                        <span className='ms-auto flex items-center gap-0.5'>
                                             {[theme.alpha.cap, theme.modifier.cap, theme.accent.cap].map((swatch, index) => (
                                                 <span
                                                     key={index}
-                                                    className='size-3 rounded-[3px] border border-border/60'
+                                                    className='size-3 rounded-xs border border-border'
                                                     style={{ backgroundColor: swatch }}
                                                 />
                                             ))}
@@ -195,13 +179,13 @@ export const LayoutPanel: FC<LayoutPanelProps> = ({
 
                 <Popover open={moveOpen} onOpenChange={setMoveOpen}>
                     <PopoverTrigger asChild>
-                        <Button variant='ghost' size='sm' disabled={!hasSelection}>
-                            <Move className='size-4' />
+                        <Button variant='ghost' size='bar' disabled={!hasSelection}>
+                            <Move />
                             Move
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent align='start' className='w-64 space-y-3'>
-                        <p className='text-xs font-medium text-foreground'>Move selection</p>
+                    <PopoverContent align='start' className='w-64 space-y-3 p-3'>
+                        <p className='text-xs font-semibold'>Move selection</p>
                         <div className='grid grid-cols-2 gap-2'>
                             <div className='space-y-1'>
                                 <Label htmlFor='move-dx' className='text-2xs text-muted-foreground'>
@@ -227,70 +211,45 @@ export const LayoutPanel: FC<LayoutPanelProps> = ({
                         </Button>
                     </PopoverContent>
                 </Popover>
-
-                <div className='ml-auto'>
-                    {hasSelection ? <Badge variant='default'>{selectionCount} selected</Badge> : <Badge variant='secondary'>{keyCount} keys</Badge>}
-                </div>
             </div>
 
-            <div className='relative min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-muted/30' style={DOT_BACKDROP_STYLE}>
-                <KeyboardCanvas
-                    keyboard={keyboard}
-                    selectedIndices={selectedIndices}
-                    resetViewToken={resetViewToken}
-                    onSelectionChange={onSelectionChange}
-                    onMoveSelection={onMoveSelection}
-                    onResizeSelection={onResizeSelection}
-                    onDeleteSelection={onDeleteSelection}
-                    onAddKey={onAddKey}
-                    onCopySelection={onCopySelection}
-                    onCutSelection={onCutSelection}
-                    onPaste={onPaste}
-                    className='absolute inset-0 bg-transparent'
-                />
-                <div className='pointer-events-none absolute right-2 top-2 rounded-md border border-border/60 bg-background/70 px-2 py-1 text-2xs text-muted-foreground backdrop-blur-sm'>
-                    drag to select · space or middle-drag to pan · scroll to zoom
+            <div className='flex min-h-0 flex-1 flex-col lg:flex-row'>
+                <div className='relative min-h-48 min-w-0 flex-1 overflow-hidden bg-background' style={DOT_BACKDROP_STYLE}>
+                    <KeyboardCanvas
+                        keyboard={keyboard}
+                        selectedIndices={selectedIndices}
+                        resetViewToken={resetViewToken}
+                        onSelectionChange={onSelectionChange}
+                        onMoveSelection={onMoveSelection}
+                        onResizeSelection={onResizeSelection}
+                        onDeleteSelection={onDeleteSelection}
+                        onAddKey={onAddKey}
+                        onCopySelection={onCopySelection}
+                        onCutSelection={onCutSelection}
+                        onPaste={onPaste}
+                        className='absolute inset-0 bg-transparent'
+                    />
                 </div>
+                <aside
+                    aria-label='Key properties'
+                    className='shrink-0 overflow-y-auto border-border bg-card max-lg:max-h-72 max-lg:border-t lg:w-72 lg:border-s'>
+                    {hasSelection ? (
+                        <KeyPropertiesPanel selectedKeys={selectedKeys} onUpdateSelected={handleUpdateSelected} />
+                    ) : (
+                        <Empty title='No key selected' description='Click a key or drag across keys to edit them.' />
+                    )}
+                </aside>
             </div>
 
-            <div className='max-h-80 shrink-0 overflow-y-auto'>
-                {selectionCount === 1 ? (
-                    <KeyPropertiesPanel selectedKeys={selectedKeys} onUpdateSelected={handleUpdateSelected} />
-                ) : selectionCount > 1 ? (
-                    <div className='flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-border bg-card px-3 py-2 text-2xs text-muted-foreground'>
-                        <span className='font-sans font-medium uppercase tracking-wide text-foreground/60'>{selectionCount} keys</span>
-                        <span className='font-mono'>
-                            {selectionBounds.width.toFixed(2)} × {selectionBounds.height.toFixed(2)} u
-                        </span>
-                        <span className='ml-auto flex items-center gap-2'>
-                            <Label htmlFor='bulk-color' className='text-2xs text-muted-foreground'>
-                                Cap color
-                            </Label>
-                            <input
-                                id='bulk-color'
-                                type='color'
-                                value={bulkColor}
-                                onChange={(event) => setBulkColor(event.target.value)}
-                                className='size-7 cursor-pointer rounded-md border border-border bg-transparent p-0.5'
-                            />
-                            <Button size='xs' variant='outline' onClick={handleApplyBulkColor}>
-                                Apply
-                            </Button>
-                        </span>
-                    </div>
-                ) : (
-                    <div className='flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border bg-card px-3 py-2 font-mono text-2xs text-muted-foreground'>
-                        <span className='font-sans font-medium uppercase tracking-wide text-foreground/60'>Layout</span>
-                        <span className='text-foreground'>{keyCount} keys</span>
-                        <span>
-                            {bounds.width.toFixed(2)} × {bounds.height.toFixed(2)} u
-                        </span>
-                        <span>
-                            {(bounds.width * KEY_UNIT_MM).toFixed(1)} × {(bounds.height * KEY_UNIT_MM).toFixed(1)} mm
-                        </span>
-                        <span className='ml-auto font-sans'>Click a key or drag to select</span>
-                    </div>
-                )}
+            <div className='flex h-7 shrink-0 items-center gap-4 border-t border-border bg-background px-3 font-mono text-2xs whitespace-nowrap text-muted-foreground tabular-nums'>
+                <span className='font-medium text-foreground'>{hasSelection ? `${selectionCount} of ${keyCount} keys` : `${keyCount} keys`}</span>
+                <span>
+                    {visibleBounds.width.toFixed(2)} × {visibleBounds.height.toFixed(2)} u
+                </span>
+                <span className='max-sm:hidden'>
+                    {(visibleBounds.width * KEY_UNIT_MM).toFixed(1)} × {(visibleBounds.height * KEY_UNIT_MM).toFixed(1)} mm
+                </span>
+                <span className='ms-auto truncate font-sans'>Drag to select. Space to pan. Scroll to zoom.</span>
             </div>
         </div>
     )

@@ -37,17 +37,16 @@ import { generateKicadPcb } from '@entities/pcb/generate-kicad'
 import { computePcbLayout } from '@entities/pcb/layout'
 import { DEFAULT_PCB_OPTIONS, DiodeKind, PcbOptions, SwitchMount } from '@entities/pcb/types'
 import { generateKicadPro, generateKicadSch } from '@entities/sch/generate-kicad-sch'
+import { PanelSection } from '@features/common/panel-section'
 import { downloadTextFile } from '@lib/download'
-import { Badge } from '@ui/badge'
-import { Button } from '@ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@ui/card'
-import { Input } from '@ui/input'
-import { Label } from '@ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select'
-import { Separator } from '@ui/separator'
-import { Skeleton } from '@ui/skeleton'
-import { Switch } from '@ui/switch'
-import { ToggleGroup, ToggleGroupItem } from '@ui/toggle-group'
+import { Badge } from '@sharpening/core/components/badge'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { Switch } from '@sharpening/core/components/switch'
+import { ToggleGroup, ToggleGroupItem } from '@sharpening/core/components/toggle-group'
 import { BoxIcon, DownloadIcon, ExternalLinkIcon, Loader2Icon } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { FC, useState } from 'react'
@@ -395,9 +394,9 @@ export const PcbPanel: FC<PcbPanelProps> = ({ keyboard }) => {
     }
 
     return (
-        <div className='flex h-full w-full flex-col gap-4'>
-            <div className='flex w-full flex-1 flex-col gap-4 lg:flex-row'>
-                <div className='relative min-h-80 flex-1 overflow-hidden rounded-xl border border-border bg-muted/40'>
+        <div className='flex min-h-full flex-col'>
+            <div className='flex min-h-0 flex-1 flex-col lg:flex-row'>
+                <div className='relative min-h-80 flex-1 overflow-hidden bg-background p-4'>
                     <svg viewBox={viewBox} className='h-full w-full' preserveAspectRatio='xMidYMid meet' role='img' aria-label='PCB preview'>
                         <rect
                             x={roundCoordinate(substrate.left)}
@@ -593,24 +592,13 @@ export const PcbPanel: FC<PcbPanelProps> = ({ keyboard }) => {
                     </svg>
                 </div>
 
-                <Card className='w-full shrink-0 lg:w-80'>
-                    <CardHeader>
-                        <CardTitle>PCB generator</CardTitle>
-                        <CardDescription>Handwire-grade footprints with matrix nets for KiCad.</CardDescription>
-                    </CardHeader>
-                    <CardContent className='flex flex-col gap-4'>
-                        <div className='flex items-center justify-between gap-3'>
-                            <div className='flex flex-col'>
-                                <span className='text-sm font-medium text-foreground'>Matrix</span>
-                                <span className='text-sm text-muted-foreground'>
-                                    {matrix.rows} x {matrix.cols} · {physicalKeys.length} keys
-                                </span>
-                            </div>
-                            <Badge variant='secondary'>{sourceLabel}</Badge>
-                        </div>
-
-                        <Separator />
-
+                <aside aria-label='PCB options' className='shrink-0 border-border bg-card max-lg:border-t lg:w-80 lg:border-s'>
+                    <PanelSection title='Matrix' action={<Badge className='me-3 self-center'>{sourceLabel}</Badge>}>
+                        <p className='font-mono text-xs tabular-nums'>
+                            {matrix.rows} x {matrix.cols} · {physicalKeys.length} keys
+                        </p>
+                    </PanelSection>
+                    <PanelSection title='Footprints'>
                         <div className='flex items-center justify-between gap-3'>
                             <Label htmlFor='pcb-switch-mount'>Switch mount</Label>
                             <Select value={switchMount} onValueChange={(value) => setSwitchMount(value as SwitchMount)}>
@@ -692,7 +680,8 @@ export const PcbPanel: FC<PcbPanelProps> = ({ keyboard }) => {
                                 </SelectContent>
                             </Select>
                         </div>
-
+                    </PanelSection>
+                    <PanelSection title='Preview layers'>
                         <div className='flex items-center justify-between gap-3'>
                             <Label htmlFor='pcb-show-ratsnest'>Show ratsnest</Label>
                             <Switch id='pcb-show-ratsnest' checked={showRatsnest} onCheckedChange={setShowRatsnest} />
@@ -707,9 +696,8 @@ export const PcbPanel: FC<PcbPanelProps> = ({ keyboard }) => {
                             <Label htmlFor='pcb-show-matrix'>Show matrix</Label>
                             <Switch id='pcb-show-matrix' checked={showMatrix} onCheckedChange={setShowMatrix} />
                         </div>
-
-                        <Separator />
-
+                    </PanelSection>
+                    <PanelSection title='KiCad render'>
                         <div className='flex items-center justify-between gap-3'>
                             <Label htmlFor='pcb-switch-models'>Include switch models in 3D</Label>
                             <Switch id='pcb-switch-models' checked={includeSwitchModels} onCheckedChange={handleToggleSwitchModels} />
@@ -719,39 +707,36 @@ export const PcbPanel: FC<PcbPanelProps> = ({ keyboard }) => {
                             {rendering ? <Loader2Icon className='animate-spin' /> : <BoxIcon />}
                             {rendering ? 'Rendering…' : 'Render with KiCad'}
                         </Button>
-
-                        <div className='flex flex-col gap-2'>
-                            <span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>Download KiCad project</span>
-                            <Button variant='outline' size='sm' onClick={handleDownloadPcb} disabled={physicalKeys.length === 0}>
-                                <DownloadIcon />
-                                keyboard.kicad_pcb
-                            </Button>
-                            <Button variant='outline' size='sm' onClick={handleDownloadSch} disabled={physicalKeys.length === 0}>
-                                <DownloadIcon />
-                                keyboard.kicad_sch
-                            </Button>
-                            <Button variant='outline' size='sm' onClick={handleDownloadPro}>
-                                <DownloadIcon />
-                                keyboard.kicad_pro
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
+                    </PanelSection>
+                    <PanelSection title='Download KiCad project' className='border-b-0' contentClassName='gap-2'>
+                        <Button variant='outline' size='sm' onClick={handleDownloadPcb} disabled={physicalKeys.length === 0}>
+                            <DownloadIcon />
+                            keyboard.kicad_pcb
+                        </Button>
+                        <Button variant='outline' size='sm' onClick={handleDownloadSch} disabled={physicalKeys.length === 0}>
+                            <DownloadIcon />
+                            keyboard.kicad_sch
+                        </Button>
+                        <Button variant='outline' size='sm' onClick={handleDownloadPro}>
+                            <DownloadIcon />
+                            keyboard.kicad_pro
+                        </Button>
+                    </PanelSection>
+                </aside>
             </div>
 
             {manifest && (
-                <Card className='w-full'>
-                    <CardHeader className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-                        <div className='flex flex-col gap-1'>
-                            <CardTitle>KiCad render</CardTitle>
-                            <CardDescription>Rendered locally with kicad-cli.</CardDescription>
-                        </div>
+                <PanelSection
+                    title='KiCad render'
+                    description='Rendered locally with kicad-cli.'
+                    className='border-t border-b-0'
+                    contentClassName='p-0'
+                    action={
                         <ToggleGroup
                             type='single'
                             value={viewerTab}
                             onValueChange={(value) => value && setViewerTab(value as ViewerTab)}
-                            variant='outline'
-                            className='self-start sm:self-auto'>
+                            variant='flush'>
                             {VIEWER_TABS.map((tab) => {
                                 const artifact = manifest.artifacts.find((entry) => entry.name === tab.value)
                                 return (
@@ -761,35 +746,33 @@ export const PcbPanel: FC<PcbPanelProps> = ({ keyboard }) => {
                                 )
                             })}
                         </ToggleGroup>
-                    </CardHeader>
-                    <CardContent>
-                        {activeArtifact?.ok ? (
-                            <div className='relative flex h-[32rem] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-neutral-900'>
-                                {viewerTab === 'board.glb' ? (
-                                    <GltfViewer url={activeUrl} className='h-full w-full' />
-                                ) : (
-                                    <img src={activeUrl} alt={activeLabel} className='h-full w-full object-contain p-4' />
-                                )}
-                                {viewerTab !== 'board.glb' && (
-                                    <Button
-                                        asChild
-                                        variant='ghost'
-                                        size='sm'
-                                        className='absolute right-3 top-3 gap-1.5 bg-neutral-900/70 text-neutral-100 hover:bg-neutral-800 hover:text-white'>
-                                        <a href={activeUrl} target='_blank' rel='noopener noreferrer'>
-                                            <ExternalLinkIcon />
-                                            Open
-                                        </a>
-                                    </Button>
-                                )}
-                            </div>
-                        ) : (
-                            <div className='flex h-[32rem] w-full items-center justify-center rounded-xl border border-border bg-muted/40 text-sm text-muted-foreground'>
-                                {activeLabel} is unavailable.
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+                    }>
+                    {activeArtifact?.ok ? (
+                        <div className='relative flex h-[32rem] w-full items-center justify-center overflow-hidden bg-neutral-900'>
+                            {viewerTab === 'board.glb' ? (
+                                <GltfViewer url={activeUrl} className='h-full w-full' />
+                            ) : (
+                                <img src={activeUrl} alt={activeLabel} className='h-full w-full object-contain p-4' />
+                            )}
+                            {viewerTab !== 'board.glb' && (
+                                <Button
+                                    asChild
+                                    variant='ghost'
+                                    size='sm'
+                                    className='absolute inset-e-3 top-3 bg-neutral-900/70 text-neutral-100 hover:bg-neutral-800 hover:text-white'>
+                                    <a href={activeUrl} target='_blank' rel='noopener noreferrer'>
+                                        <ExternalLinkIcon />
+                                        Open
+                                    </a>
+                                </Button>
+                            )}
+                        </div>
+                    ) : (
+                        <div className='flex h-[32rem] w-full items-center justify-center bg-background text-xs text-muted-foreground'>
+                            {activeLabel} is unavailable.
+                        </div>
+                    )}
+                </PanelSection>
             )}
         </div>
     )

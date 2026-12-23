@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import type { KleKey } from '@entities/kle/types'
 import { sharedValue } from '@lib/kle-field'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 
 const ORIENTATION_OPTIONS = [0, 90, 180, 270]
 
@@ -30,12 +30,12 @@ export const KeyManufacturingFields: FC<KeyManufacturingFieldsProps> = ({ select
         {MANUFACTURING_FIELDS.map((field) => {
             const shared = sharedValue(selectedKeys.map(field.get))
             return (
-                <label key={field.id} className='flex flex-col gap-1'>
-                    <span className='text-2xs font-medium text-muted-foreground'>{field.label}</span>
+                <label key={field.id} className='flex min-w-0 flex-col gap-1.5'>
+                    <span className='text-2xs text-muted-foreground'>{field.label}</span>
                     <Select
                         value={shared === null ? '' : String(shared)}
                         onValueChange={(next) => onUpdateSelected((key) => field.set(key, Number(next)))}>
-                        <SelectTrigger size='sm' className='h-7 w-full text-xs'>
+                        <SelectTrigger className='w-full'>
                             <SelectValue placeholder='mixed' />
                         </SelectTrigger>
                         <SelectContent>

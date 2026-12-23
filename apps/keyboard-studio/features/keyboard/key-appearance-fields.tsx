@@ -2,8 +2,8 @@ import { useEffect, useState, type FC } from 'react'
 import type { KleKey } from '@entities/kle/types'
 import { normalizeHexColor, sharedValue } from '@lib/kle-field'
 import { cn } from '@lib/utils'
-import { Input } from '@ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/select'
+import { Input } from '@sharpening/core/components/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 
 const DEFAULT_PICKER_COLOR = '#000000'
 const TEXT_SIZE_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -37,7 +37,7 @@ export const HexColorInput: FC<HexColorInputProps> = ({ value, placeholder, onCo
                 value={nativeValue}
                 aria-label='Color picker'
                 onChange={(event) => onCommit(event.target.value)}
-                className='h-7 w-8 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5'
+                className='size-8 shrink-0 cursor-pointer rounded-sm border border-input bg-transparent p-1 outline-none focus-visible:border-ring'
             />
             <Input
                 value={text}
@@ -46,7 +46,7 @@ export const HexColorInput: FC<HexColorInputProps> = ({ value, placeholder, onCo
                 onChange={(event) => setText(event.target.value)}
                 onBlur={commit}
                 onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                className='h-7 flex-1 px-2 font-mono text-xs'
+                className='flex-1 font-mono'
             />
         </div>
     )
@@ -70,16 +70,16 @@ export const KeyAppearanceFields: FC<KeyAppearanceFieldsProps> = ({ selectedKeys
 
     return (
         <div className='flex flex-col gap-2'>
-            <label className='flex flex-col gap-1'>
-                <span className='text-2xs font-medium text-muted-foreground'>Key color</span>
+            <label className='flex min-w-0 flex-col gap-1.5'>
+                <span className='text-2xs text-muted-foreground'>Key color</span>
                 <HexColorInput
                     value={color ?? ''}
                     placeholder={color === null ? 'mixed' : undefined}
                     onCommit={(hex) => onUpdateSelected((key) => ({ ...key, color: hex }))}
                 />
             </label>
-            <label className='flex flex-col gap-1'>
-                <span className='text-2xs font-medium text-muted-foreground'>Default text color</span>
+            <label className='flex min-w-0 flex-col gap-1.5'>
+                <span className='text-2xs text-muted-foreground'>Default text color</span>
                 <HexColorInput
                     value={defaultTextColor ?? ''}
                     placeholder={defaultTextColor === null ? 'mixed' : undefined}
@@ -87,12 +87,12 @@ export const KeyAppearanceFields: FC<KeyAppearanceFieldsProps> = ({ selectedKeys
                 />
             </label>
             <div className='grid grid-cols-2 gap-2'>
-                <label className='flex flex-col gap-1'>
-                    <span className='text-2xs font-medium text-muted-foreground'>Default text size</span>
+                <label className='flex min-w-0 flex-col gap-1.5'>
+                    <span className='text-2xs text-muted-foreground'>Default text size</span>
                     <Select
                         value={defaultTextSize === null ? '' : String(defaultTextSize)}
                         onValueChange={(next) => onUpdateSelected((key) => ({ ...key, defaults: { ...key.defaults, textSize: Number(next) } }))}>
-                        <SelectTrigger size='sm' className='h-7 w-full text-xs'>
+                        <SelectTrigger className='w-full'>
                             <SelectValue placeholder='mixed' />
                         </SelectTrigger>
                         <SelectContent>
@@ -104,8 +104,8 @@ export const KeyAppearanceFields: FC<KeyAppearanceFieldsProps> = ({ selectedKeys
                         </SelectContent>
                     </Select>
                 </label>
-                <label className='flex flex-col gap-1'>
-                    <span className='text-2xs font-medium text-muted-foreground'>Profile</span>
+                <label className='flex min-w-0 flex-col gap-1.5'>
+                    <span className='text-2xs text-muted-foreground'>Profile</span>
                     <Input
                         key={profile ?? 'mixed'}
                         defaultValue={profile ?? ''}
@@ -113,7 +113,6 @@ export const KeyAppearanceFields: FC<KeyAppearanceFieldsProps> = ({ selectedKeys
                         spellCheck={false}
                         onBlur={(event) => commitProfile(event.target.value)}
                         onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                        className='h-7 px-2 text-xs'
                     />
                 </label>
             </div>
