@@ -5,8 +5,11 @@ import { useState, type FC } from 'react'
 import { Link } from '@/i18n/navigation'
 import { clientFetch } from '@/shared/lib/fetch'
 import { DEVELOPERS_PATH } from '@/shared/constant/route'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
+import { CellButton } from '@/shared/ui/cell-button'
+import { PageBar } from '@/shared/ui/page-bar'
+import { Button } from '@sharpening/core/components/button'
+import { Checkbox } from '@sharpening/core/components/checkbox'
+import { Input } from '@sharpening/core/components/input'
 import type { ApiTokenScope } from '@/shared/constant/developer-api'
 
 type Token = {
@@ -68,23 +71,19 @@ export const DeveloperApiSettings: FC<Props> = ({ initialTokens }) => {
     }
 
     return (
-        <div className='flex flex-1 flex-col gap-px'>
-            <section className='flex flex-col gap-1 bg-card p-3'>
-                <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>API</p>
-                <h1 className='text-2xl font-semibold tracking-tight'>{t('title')}</h1>
-                <p className='text-xs text-muted-foreground'>{t('description')}</p>
-            </section>
-            <section className='flex flex-col gap-px bg-background'>
-                <Button variant='cell' size='cell' asChild>
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
+            <PageBar title={t('title')} description={t('description')}>
+                <CellButton asChild>
                     <Link href={DEVELOPERS_PATH}>{t('viewDocs')}</Link>
-                </Button>
-            </section>
-            <form className='flex flex-col gap-3 bg-card p-3' onSubmit={create}>
+                </CellButton>
+            </PageBar>
+            <form className='flex flex-col gap-4 bg-card px-3 py-4' onSubmit={create}>
                 <label className='flex flex-col gap-1 text-xs font-medium' htmlFor='api-token-label'>
                     {t('label')}
                     <Input
                         id='api-token-label'
                         required
+                        className='max-w-sm'
                         maxLength={80}
                         value={label}
                         placeholder={t('labelPlaceholder')}
@@ -93,21 +92,30 @@ export const DeveloperApiSettings: FC<Props> = ({ initialTokens }) => {
                 </label>
                 <fieldset className='flex flex-col gap-2 text-xs'>
                     <legend className='font-medium'>{t('scopes')}</legend>
-                    <label>
-                        <input type='checkbox' checked={read} onChange={(event) => setRead(event.target.checked)} /> {t('read')}
+                    <label className='flex w-fit items-center gap-2'>
+                        <Checkbox checked={read} onCheckedChange={(checked) => setRead(checked === true)} />
+                        {t('read')}
                     </label>
-                    <label>
-                        <input type='checkbox' checked={write} onChange={(event) => setWrite(event.target.checked)} /> {t('write')}
+                    <label className='flex w-fit items-center gap-2'>
+                        <Checkbox checked={write} onCheckedChange={(checked) => setWrite(checked === true)} />
+                        {t('write')}
                     </label>
-                    <label>
-                        <input type='checkbox' checked={inspect} onChange={(event) => setInspect(event.target.checked)} /> {t('inspect')}
+                    <label className='flex w-fit items-center gap-2'>
+                        <Checkbox checked={inspect} onCheckedChange={(checked) => setInspect(checked === true)} />
+                        {t('inspect')}
                     </label>
                 </fieldset>
                 <label className='flex flex-col gap-1 text-xs font-medium' htmlFor='api-token-expiry'>
                     {t('expires')}
-                    <Input id='api-token-expiry' type='date' value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} />
+                    <Input
+                        id='api-token-expiry'
+                        className='max-w-sm'
+                        type='date'
+                        value={expiresAt}
+                        onChange={(event) => setExpiresAt(event.target.value)}
+                    />
                 </label>
-                <Button type='submit' variant='cellPrimary' size='cell' disabled={pending || (!read && !write && !inspect)}>
+                <Button className='w-fit' type='submit' disabled={pending || (!read && !write && !inspect)}>
                     {t('create')}
                 </Button>
                 {error ? (
@@ -117,20 +125,20 @@ export const DeveloperApiSettings: FC<Props> = ({ initialTokens }) => {
                 ) : null}
             </form>
             {issued ? (
-                <section className='flex flex-col gap-2 bg-primary/10 p-3'>
+                <section className='flex flex-col gap-2 bg-card p-3'>
                     <strong className='text-sm'>{t('created')}</strong>
                     <p className='text-xs'>{t('copyWarning')}</p>
                     <code className='text-xs break-all'>{issued}</code>
                     <Button
+                        className='w-fit'
                         type='button'
-                        variant='cell'
-                        size='cell'
+                        variant='outline'
                         onClick={() => void navigator.clipboard.writeText(issued).then(() => setIssued(null))}>
                         {t('copy')}
                     </Button>
                 </section>
             ) : null}
-            <section className='flex flex-col gap-px bg-background'>
+            <section className='flex flex-col gap-px bg-seam'>
                 {tokens.length === 0 ? (
                     <p className='bg-card p-3 text-xs text-muted-foreground'>{t('empty')}</p>
                 ) : (
@@ -144,7 +152,7 @@ export const DeveloperApiSettings: FC<Props> = ({ initialTokens }) => {
                             </div>
                             <span>{token.revokedAt ? t('revoked') : t('active')}</span>
                             {!token.revokedAt ? (
-                                <Button type='button' variant='cellDestructive' size='cell' onClick={() => void revoke(token.id)}>
+                                <Button type='button' variant='destructive' size='sm' onClick={() => void revoke(token.id)}>
                                     {t('revoke')}
                                 </Button>
                             ) : null}
@@ -152,7 +160,7 @@ export const DeveloperApiSettings: FC<Props> = ({ initialTokens }) => {
                     ))
                 )}
             </section>
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

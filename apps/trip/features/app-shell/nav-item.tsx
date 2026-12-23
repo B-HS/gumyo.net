@@ -32,7 +32,7 @@ type NavItemProps = Omit<NavItemLink, 'matchPrefix' | 'children'> & {
 export const NavItem: FC<NavItemProps> = ({ href, label, icon: Icon, isActive, isCollapsed, onNavigate }) => (
     <Link
         className={cn(
-            'relative flex h-9 w-full shrink-0 items-center gap-3 rounded-none px-3 text-sm font-medium text-sidebar-foreground outline-none',
+            'relative flex h-9 w-full shrink-0 items-center gap-3 px-3 text-sm font-medium text-sidebar-foreground outline-none',
             'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring',
             isActive && 'text-sidebar-accent-foreground',
             isCollapsed && 'justify-center px-0',

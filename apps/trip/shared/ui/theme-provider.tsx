@@ -26,7 +26,7 @@ const ThemeHotkey: FC = () => {
 }
 
 export const ThemeProvider: FC<ComponentProps<typeof NextThemesProvider>> = ({ children, ...props }) => (
-    <NextThemesProvider attribute='class' defaultTheme='system' enableSystem disableTransitionOnChange {...props}>
+    <NextThemesProvider attribute={['class', 'data-theme']} defaultTheme='system' enableSystem disableTransitionOnChange {...props}>
         <ThemeHotkey />
         {children}
     </NextThemesProvider>

@@ -12,9 +12,9 @@ import { EditorField } from '@/features/trip-editor/editor-field'
 import { EDITOR_INPUT_CLASS, type EditorSubmit } from '@/features/trip-editor/editor-form'
 import { POST_TITLE_MAX_LENGTH } from '@/shared/constant/community'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 
 const TITLE_FIELD_ID = 'post-title'
 const TRIP_FIELD_ID = 'post-trip'
@@ -61,7 +61,7 @@ export const PostForm = <T extends string>({
     useUnsavedChanges(isDirty)
 
     return (
-        <form className='flex flex-col gap-px bg-background' onSubmit={handleSubmit} noValidate>
+        <form className='flex flex-col gap-px bg-seam' onSubmit={handleSubmit} noValidate>
             <div className='flex flex-col gap-3 bg-card p-3'>
                 <EditorField label={t('titleLabel')} htmlFor={TITLE_FIELD_ID} error={errors.title?.message}>
                     <Input
@@ -80,7 +80,7 @@ export const PostForm = <T extends string>({
                             <Select
                                 value={field.value ?? NO_TRIP_VALUE}
                                 onValueChange={(value) => field.onChange(value === NO_TRIP_VALUE ? null : value)}>
-                                <SelectTrigger id={TRIP_FIELD_ID} className='w-full rounded-none'>
+                                <SelectTrigger id={TRIP_FIELD_ID} className='w-full'>
                                     <SelectValue placeholder={t('tripPlaceholder')} />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -118,14 +118,14 @@ export const PostForm = <T extends string>({
                 </p>
             )}
             {!isUploadEnabled && <p className='bg-card p-3 text-xs text-muted-foreground'>{tError('uploadDisabled')}</p>}
-            <div className='flex flex-wrap items-stretch gap-px bg-background'>
-                <Button variant='cell' size='cell' asChild>
+            <div className='flex flex-wrap items-stretch gap-px bg-seam'>
+                <CellButton asChild>
                     <Link href={cancelHref}>{t('cancel')}</Link>
-                </Button>
-                <Button type='submit' variant='cellPrimary' size='cell' disabled={isPending}>
+                </CellButton>
+                <CellButton type='submit' tone='primary' disabled={isPending}>
                     {isPending ? t('submitting') : t('submit')}
-                </Button>
-                <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                </CellButton>
+                <div aria-hidden className='min-w-0 flex-1 bg-background' />
             </div>
         </form>
     )

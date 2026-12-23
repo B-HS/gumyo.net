@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import type { BookingInput, BookingValues } from '@/entities/trip/trip.validate'
 import type { UploadedImage } from '@/entities/upload/upload.type'
 import { BookingsForm } from '@/features/trip-editor/bookings-form'
-import { TooltipProvider } from '@/shared/ui/tooltip'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 
 const UPLOAD_ID = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 const UPLOADED_URL = 'https://cdn.example.com/uploads/booking/2026/photo.jpg'

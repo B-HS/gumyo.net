@@ -14,8 +14,8 @@ import { lodgingsFormSchema, type LodgingsFormInput, type LodgingsFormValues } f
 import { EditorToolbar } from '@/features/trip-editor/editor-toolbar'
 import { SortableRow } from '@/features/trip-editor/sortable-row'
 import { SortableRows } from '@/features/trip-editor/sortable-rows'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
 
 const EMPTY_LODGING = {
     name: '',
@@ -63,10 +63,10 @@ export const LodgingsForm: FC<LodgingsFormProps> = ({ defaultValues, onSubmit, i
                 description={t('description')}
                 count={rows.fields.length}
                 action={
-                    <Button type='button' variant='cell' size='cell' onClick={() => rows.append(EMPTY_LODGING)}>
+                    <CellButton type='button' onClick={() => rows.append(EMPTY_LODGING)}>
                         <PlusIcon />
                         {t('add')}
-                    </Button>
+                    </CellButton>
                 }
             />
             {rows.fields.length === 0 ? (

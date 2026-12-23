@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useRef, type ChangeEvent, type FC } from 'react'
 import { UPLOAD_IMAGE_ACCEPT } from '@/shared/constant/upload'
-import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
-import { Button } from '@/shared/ui/button'
+import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
+import { Button } from '@sharpening/core/components/button'
 
 const BANNER_SIZES = '(max-width: 1024px) 100vw, 640px'
 
@@ -36,7 +36,7 @@ export const ProfileImageField: FC<ProfileImageFieldProps> = ({ label, shape, pr
         <div className='flex flex-col gap-2'>
             <p className='text-xs font-medium text-muted-foreground'>{label}</p>
             {shape === 'avatar' ? (
-                <Avatar className='size-16' size='lg'>
+                <Avatar className='size-16'>
                     {previewUrl !== null && <AvatarImage src={previewUrl} alt='' />}
                     <AvatarFallback>
                         <UserIcon className='size-6' aria-hidden />
@@ -47,19 +47,13 @@ export const ProfileImageField: FC<ProfileImageFieldProps> = ({ label, shape, pr
                     {previewUrl !== null && <Image className='object-cover' src={previewUrl} alt='' sizes={BANNER_SIZES} fill />}
                 </div>
             )}
-            <div className='flex flex-wrap items-stretch gap-px bg-background'>
-                <Button
-                    type='button'
-                    variant='cell'
-                    size='cell'
-                    disabled={!isUploadEnabled || isUploading}
-                    onClick={() => fileInputRef.current?.click()}>
+            <div className='flex flex-wrap gap-2'>
+                <Button variant='outline' type='button' disabled={!isUploadEnabled || isUploading} onClick={() => fileInputRef.current?.click()}>
                     {isUploading ? t('uploading') : t('upload')}
                 </Button>
-                <Button type='button' variant='cell' size='cell' disabled={previewUrl === null} onClick={onRemove}>
+                <Button variant='outline' type='button' disabled={previewUrl === null} onClick={onRemove}>
                     {t('remove')}
                 </Button>
-                <div aria-hidden className='min-w-0 flex-1 bg-card' />
             </div>
             {!isUploadEnabled && <p className='text-xs text-muted-foreground'>{tError('uploadDisabled')}</p>}
             <input ref={fileInputRef} className='hidden' type='file' accept={UPLOAD_IMAGE_ACCEPT} aria-label={label} onChange={handleFileChange} />

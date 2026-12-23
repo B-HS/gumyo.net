@@ -27,10 +27,10 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
+} from '@sharpening/core/components/alert-dialog'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 
 const NO_USAGE_COUNT = 0
 
@@ -100,10 +100,10 @@ export const KindsForm: FC<KindsFormProps> = ({ defaultValues, usageByKindId, on
                 description={t('description')}
                 count={rows.fields.length}
                 action={
-                    <Button type='button' variant='cell' size='cell' onClick={() => rows.append(toEmptyKind())}>
+                    <CellButton type='button' onClick={() => rows.append(toEmptyKind())}>
                         <PlusIcon />
                         {t('add')}
-                    </Button>
+                    </CellButton>
                 }
             />
             {itemErrors?.root?.message !== undefined && (
@@ -142,7 +142,7 @@ export const KindsForm: FC<KindsFormProps> = ({ defaultValues, usageByKindId, on
                                     name={`items.${index}.colorToken`}
                                     render={({ field }) => (
                                         <Select value={field.value} onValueChange={field.onChange}>
-                                            <SelectTrigger id={`kind-${index}-color`} className='w-full' size='sm'>
+                                            <SelectTrigger id={`kind-${index}-color`} className='w-full'>
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -194,15 +194,9 @@ export const KindsForm: FC<KindsFormProps> = ({ defaultValues, usageByKindId, on
                             </SelectContent>
                         </Select>
                     )}
-                    <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <AlertDialogCancel variant='cell' size='cell'>
-                            {t('cancel')}
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            variant='cellDestructive'
-                            size='cell'
-                            disabled={removeUsage > NO_USAGE_COUNT && replacementId === null}
-                            onClick={handleConfirmRemove}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                        <AlertDialogAction disabled={removeUsage > NO_USAGE_COUNT && replacementId === null} onClick={handleConfirmRemove}>
                             {t('delete')}
                         </AlertDialogAction>
                     </AlertDialogFooter>

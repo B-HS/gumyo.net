@@ -16,9 +16,9 @@ import { SortableRow } from '@/features/trip-editor/sortable-row'
 import { SortableRows } from '@/features/trip-editor/sortable-rows'
 import { AIRPORTS } from '@/shared/constant/airports'
 import { FLIGHT_DIRECTIONS } from '@/shared/constant/trip'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { NativeSelect } from '@sharpening/core/components/native-select'
 
 const AIRPORT_DATALIST_ID = 'trip-editor-airport-codes'
 
@@ -71,10 +71,10 @@ export const FlightsForm: FC<FlightsFormProps> = ({ defaultValues, onSubmit, isP
                 description={t('description')}
                 count={rows.fields.length}
                 action={
-                    <Button type='button' variant='cell' size='cell' onClick={() => rows.append(EMPTY_FLIGHT)}>
+                    <CellButton type='button' onClick={() => rows.append(EMPTY_FLIGHT)}>
                         <PlusIcon />
                         {t('add')}
-                    </Button>
+                    </CellButton>
                 }
             />
             {rows.fields.length === 0 ? (
@@ -91,13 +91,12 @@ export const FlightsForm: FC<FlightsFormProps> = ({ defaultValues, onSubmit, isP
                                     <NativeSelect
                                         id={`flight-${index}-direction`}
                                         className='w-full'
-                                        size='sm'
                                         aria-invalid={!!itemErrors?.[index]?.direction}
                                         {...form.register(`items.${index}.direction`)}>
                                         {FLIGHT_DIRECTIONS.map((direction) => (
-                                            <NativeSelectOption key={direction} value={direction}>
+                                            <option key={direction} value={direction}>
                                                 {t(`directions.${direction}`)}
-                                            </NativeSelectOption>
+                                            </option>
                                         ))}
                                     </NativeSelect>
                                 </EditorField>

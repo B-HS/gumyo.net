@@ -10,8 +10,9 @@ import { EditorField } from '@/features/trip-editor/editor-field'
 import { EDITOR_INPUT_CLASS, EMPTY_TO_NULL } from '@/features/trip-editor/editor-form'
 import type { BookingsFormInput, BookingsFormValues } from '@/features/trip-editor/editor-schema'
 import { UPLOAD_IMAGE_ACCEPT } from '@/shared/constant/upload'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
+import { Button } from '@sharpening/core/components/button'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
 
 const EMPTY_LINK_ATTACHMENT = { kind: 'link', url: '', label: null, uploadId: null } as const
 
@@ -43,20 +44,15 @@ export const BookingAttachmentsField: FC<BookingAttachmentsFieldProps> = ({ book
         <div className='flex flex-col gap-2'>
             <div className='flex flex-wrap items-center justify-between gap-2'>
                 <span className='text-xs font-medium text-muted-foreground'>{t('count', { count: attachments.fields.length })}</span>
-                <div className='flex gap-px bg-background'>
-                    <Button type='button' variant='cell' size='cell' onClick={() => attachments.append({ ...EMPTY_LINK_ATTACHMENT })}>
+                <div className='flex gap-px bg-seam'>
+                    <CellButton type='button' onClick={() => attachments.append({ ...EMPTY_LINK_ATTACHMENT })}>
                         <LinkIcon />
                         {t('addLink')}
-                    </Button>
-                    <Button
-                        type='button'
-                        variant='cell'
-                        size='cell'
-                        disabled={!isUploadEnabled || isUploading}
-                        onClick={() => fileInputRef.current?.click()}>
+                    </CellButton>
+                    <CellButton type='button' disabled={!isUploadEnabled || isUploading} onClick={() => fileInputRef.current?.click()}>
                         <ImagePlusIcon />
                         {t('uploadImage')}
-                    </Button>
+                    </CellButton>
                 </div>
             </div>
             {!isUploadEnabled && <p className='text-xs text-muted-foreground'>{t('uploadDisabled')}</p>}

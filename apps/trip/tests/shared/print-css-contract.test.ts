@@ -10,7 +10,7 @@ describe('dedicated print CSS contract', () => {
         expect(globalStyles).toContain('--trip-print-ink: #171717')
         expect(globalStyles).toContain('--trip-print-muted: #6b6b6b')
         expect(globalStyles).toContain('--trip-print-line: #d6d4cf')
-        expect(globalStyles).toContain('--muted-foreground: var(--trip-print-muted)')
+        expect(globalStyles).toContain('--sp-muted-foreground: var(--trip-print-muted)')
     })
 
     test('reveals the stable page-transition ancestor during print', () => {

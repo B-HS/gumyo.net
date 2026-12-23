@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { DEVELOPERS_PATH, DEVELOPER_API_SETTINGS_PATH, LOGIN_PATH } from '@/shared/constant/route'
 import { createPageMetadata } from '@/shared/lib/metadata'
+import { Button } from '@sharpening/core/components/button'
 
 type Props = { params: Promise<{ locale: string }> }
 
@@ -15,28 +16,24 @@ export const generateMetadata = async ({ params }: Props): Promise<Metadata> => 
 export default async function DevelopersPage() {
     const t = await getTranslations('developerPortal')
     return (
-        <main className='mx-auto flex w-full max-w-6xl flex-col gap-px bg-background px-4 py-8 sm:px-8'>
+        <main className='mx-auto flex w-full max-w-6xl flex-1 flex-col gap-px border-x border-seam bg-seam'>
             <section className='flex flex-col gap-4 bg-card p-6 sm:p-10'>
                 <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>TRIP / API V1</p>
                 <h1 className='max-w-3xl text-4xl font-semibold tracking-tight sm:text-6xl'>{t('title')}</h1>
                 <p className='max-w-2xl text-base text-muted-foreground'>{t('description')}</p>
-                <div className='flex flex-wrap gap-px bg-background'>
-                    <a
-                        href='/api/v1/openapi.json'
-                        className='bg-primary px-4 py-3 text-sm text-primary-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
-                        {t('openapi')}
-                    </a>
-                    <Link href={LOGIN_PATH} className='bg-card px-4 py-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
-                        {t('getStarted')}
-                    </Link>
-                    <Link
-                        href={DEVELOPER_API_SETTINGS_PATH}
-                        className='bg-card px-4 py-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50'>
-                        {t('manageTokens')}
-                    </Link>
+                <div className='flex flex-wrap gap-2'>
+                    <Button asChild size='lg'>
+                        <a href='/api/v1/openapi.json'>{t('openapi')}</a>
+                    </Button>
+                    <Button asChild size='lg' variant='outline'>
+                        <Link href={LOGIN_PATH}>{t('getStarted')}</Link>
+                    </Button>
+                    <Button asChild size='lg' variant='outline'>
+                        <Link href={DEVELOPER_API_SETTINGS_PATH}>{t('manageTokens')}</Link>
+                    </Button>
                 </div>
             </section>
-            <div className='grid gap-px bg-background md:grid-cols-3'>
+            <div className='grid gap-px bg-seam md:grid-cols-3'>
                 <section className='flex flex-col gap-2 bg-card p-6'>
                     <h2 className='text-lg font-semibold'>{t('authenticationTitle')}</h2>
                     <p className='text-sm text-muted-foreground'>{t('authentication')}</p>
@@ -59,7 +56,7 @@ export default async function DevelopersPage() {
                     <code>{`curl https://trip.gumyo.net/api/v1/trips \\\n  -H 'Authorization: Bearer trip_pat_REDACTED'`}</code>
                 </pre>
             </section>
-            <section className='grid gap-px bg-background md:grid-cols-2'>
+            <section className='grid gap-px bg-seam md:grid-cols-2'>
                 <div className='bg-card p-6'>
                     <h2 className='text-lg font-semibold'>{t('safetyTitle')}</h2>
                     <p className='mt-2 text-sm text-muted-foreground'>{t('safety')}</p>
@@ -69,6 +66,7 @@ export default async function DevelopersPage() {
                     <p className='mt-2 text-sm text-muted-foreground'>{t('limits')}</p>
                 </div>
             </section>
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </main>
     )
 }

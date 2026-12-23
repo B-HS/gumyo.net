@@ -8,14 +8,13 @@ import { isNavItemActive, type NavActiveTarget } from '@/features/app-shell/nav-
 import { DEFAULT_BOARDS } from '@/shared/constant/community'
 import { BOARDS_PATH, EXPLORE_PATH, HOME_PATH, LOGIN_PATH, SIGNUP_PATH } from '@/shared/constant/route'
 import { useSession } from '@/shared/lib/auth-client'
-import { Button } from '@/shared/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu'
+import { CellButton } from '@/shared/ui/cell-button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import { LocaleSwitcher } from '@/widgets/app-shell/locale-switcher'
 import { ThemeToggle } from '@/shared/ui/theme-toggle'
 
-const BOARD_MENU_CONTENT_CLASS = 'flex min-w-36 flex-col gap-px rounded-none bg-background p-px shadow-none ring-0'
-const BOARD_MENU_ITEM_CLASS =
-    'rounded-none bg-card px-4 py-2.5 text-xs font-medium focus:bg-muted focus:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground'
+const BOARD_MENU_CONTENT_CLASS = 'min-w-36'
+const BOARD_MENU_ITEM_CLASS = 'aria-[current=page]:bg-muted aria-[current=page]:font-medium'
 
 type BoardMenuHref = typeof BOARDS_PATH | `${typeof BOARDS_PATH}/${(typeof DEFAULT_BOARDS)[number]['key']}`
 
@@ -34,20 +33,25 @@ export const PublicHeaderActions: FC = () => {
 
     return (
         <>
-            <ThemeToggle />
+            <div className='flex items-center bg-background sm:px-1'>
+                <ThemeToggle />
+            </div>
             <LocaleSwitcher />
-            <div className='flex items-stretch gap-px bg-background'>
-                <Button variant='cell' size='cell' asChild>
+            <div className='flex items-stretch gap-px bg-seam'>
+                <CellButton className='max-sm:hidden' asChild>
                     <Link href={EXPLORE_PATH}>{t('nav.explore')}</Link>
-                </Button>
+                </CellButton>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant='cell' size='cell'>
+                        <CellButton>
                             {t('nav.boards')}
-                            <ChevronDownIcon aria-hidden />
-                        </Button>
+                            <ChevronDownIcon className='max-sm:hidden!' aria-hidden />
+                        </CellButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className={BOARD_MENU_CONTENT_CLASS}>
+                        <DropdownMenuItem className='sm:hidden' asChild>
+                            <Link href={EXPLORE_PATH}>{t('nav.explore')}</Link>
+                        </DropdownMenuItem>
                         {boardMenuItems.map((item) => (
                             <DropdownMenuItem className={BOARD_MENU_ITEM_CLASS} key={item.href} asChild>
                                 <Link href={item.href} aria-current={isNavItemActive(pathname, item) ? 'page' : undefined}>
@@ -59,17 +63,17 @@ export const PublicHeaderActions: FC = () => {
                 </DropdownMenu>
                 {!isPending &&
                     (session ? (
-                        <Button variant='cell' size='cell' asChild>
+                        <CellButton asChild>
                             <Link href={HOME_PATH}>{t('actions.home')}</Link>
-                        </Button>
+                        </CellButton>
                     ) : (
                         <>
-                            <Button variant='cell' size='cell' asChild>
+                            <CellButton asChild>
                                 <Link href={LOGIN_PATH}>{t('actions.login')}</Link>
-                            </Button>
-                            <Button variant='cellPrimary' size='cell' asChild>
+                            </CellButton>
+                            <CellButton tone='primary' asChild>
                                 <Link href={SIGNUP_PATH}>{t('actions.start')}</Link>
-                            </Button>
+                            </CellButton>
                         </>
                     ))}
             </div>

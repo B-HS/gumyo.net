@@ -19,6 +19,7 @@ const PENDING_SESSION: SessionSnapshot = { data: null, isPending: true }
 const GUEST_SESSION: SessionSnapshot = { data: null, isPending: false }
 const SIGNED_IN_SESSION: SessionSnapshot = { data: { user: { id: 'user-1' } }, isPending: false }
 
+const EXPLORE_LINK_HREFS = ['/explore', '/explore']
 const BOARD_MENU_HREFS = ['/boards', '/boards/free', '/boards/qna', '/boards/review']
 
 let sessionSnapshot: SessionSnapshot = PENDING_SESSION
@@ -40,7 +41,7 @@ mock.module('@/i18n/navigation', () => ({
     useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {}, back: () => {}, forward: () => {}, refresh: () => {} }),
 }))
 mock.module('@/shared/lib/auth-client', () => ({ useSession: () => sessionSnapshot }))
-mock.module('@/shared/ui/dropdown-menu', () => ({
+mock.module('@sharpening/core/components/dropdown-menu', () => ({
     DropdownMenu: Passthrough,
     DropdownMenuTrigger: Passthrough,
     DropdownMenuContent: Passthrough,
@@ -62,6 +63,8 @@ const boardMenuHrefs = () =>
         .map((link) => link.getAttribute('href'))
         .filter((href) => href !== null && href.startsWith('/boards'))
 
+const exploreHrefs = () => screen.getAllByRole('link', { name: '탐색' }).map((link) => link.getAttribute('href'))
+
 const currentLinkNames = () =>
     screen
         .getAllByRole('link')
@@ -71,13 +74,12 @@ const currentLinkNames = () =>
 afterEach(cleanup)
 
 describe('PublicHeaderActions', () => {
-    test('세션을 기다리는 동안에도 탐색 셀과 게시판 메뉴 트리거를 그린다', () => {
+    test('세션을 기다리는 동안에도 탐색 링크를 머리글과 좁은 화면용 메뉴에 그리고 게시판 메뉴 트리거를 그린다', () => {
         renderActions(PENDING_SESSION)
         const trigger = screen.getByRole('button', { name: '게시판' })
 
-        expect(screen.getByRole('link', { name: '탐색' }).getAttribute('href')).toBe('/explore')
-        expect(trigger.getAttribute('data-variant')).toBe('cell')
-        expect(trigger.getAttribute('data-size')).toBe('cell')
+        expect(exploreHrefs()).toEqual(EXPLORE_LINK_HREFS)
+        expect(trigger).toBeDefined()
     })
 
     test('세션을 기다리는 동안에는 로그인과 홈 어느 쪽도 그리지 않는다', () => {
@@ -91,7 +93,7 @@ describe('PublicHeaderActions', () => {
     test('비로그인이면 로그인과 시작하기를 함께 그린다', () => {
         renderActions(GUEST_SESSION)
 
-        expect(screen.getByRole('link', { name: '탐색' })).toBeDefined()
+        expect(exploreHrefs()).toEqual(EXPLORE_LINK_HREFS)
         expect(screen.getByRole('button', { name: '게시판' })).toBeDefined()
         expect(screen.getByRole('link', { name: '로그인' }).getAttribute('href')).toBe('/login')
         expect(screen.getByRole('link', { name: '시작하기' }).getAttribute('href')).toBe('/signup')
@@ -100,7 +102,7 @@ describe('PublicHeaderActions', () => {
     test('로그인 상태면 로그인 대신 홈으로 바꾼다', () => {
         renderActions(SIGNED_IN_SESSION)
 
-        expect(screen.getByRole('link', { name: '탐색' })).toBeDefined()
+        expect(exploreHrefs()).toEqual(EXPLORE_LINK_HREFS)
         expect(screen.getByRole('button', { name: '게시판' })).toBeDefined()
         expect(screen.getByRole('link', { name: '홈' }).getAttribute('href')).toBe('/')
         expect(screen.queryByRole('link', { name: '로그인' })).toBeNull()

@@ -14,7 +14,7 @@ export const IntroHowItWorks: FC = () => {
     return (
         <section className='mx-auto w-full max-w-7xl px-6 py-16'>
             <IntroSectionHeading eyebrow={t('eyebrow')} title={t('title')} description={t('description')} />
-            <StaggerList as='ol' className='mt-10 flex flex-col gap-px overflow-hidden rounded-md border border-border bg-border shadow-sm'>
+            <StaggerList as='ol' className='mt-10 flex flex-col gap-px overflow-hidden border border-border bg-seam'>
                 {INTRO_STEPS.map((step, index) => (
                     <StaggerItem key={step.id} as='li' className='flex items-start gap-4 bg-card p-5'>
                         <span className='flex size-6 shrink-0 items-center justify-center rounded-sm bg-muted text-2xs font-medium text-muted-foreground tabular-nums'>

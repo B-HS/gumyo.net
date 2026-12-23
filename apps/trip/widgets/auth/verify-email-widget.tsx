@@ -3,9 +3,9 @@
 import { useTranslations } from 'next-intl'
 import { useState, type FC } from 'react'
 import { sendVerificationEmail } from '@/shared/lib/auth-client'
-import { Button } from '@/shared/ui/button'
-import { Field, FieldLabel } from '@/shared/ui/field'
-import { Input } from '@/shared/ui/input'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Field, FieldLabel } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
 
 export const VerifyEmailWidget: FC = () => {
     const t = useTranslations('verification')
@@ -34,9 +34,9 @@ export const VerifyEmailWidget: FC = () => {
                     required
                 />
             </Field>
-            <Button type='submit' variant='cellPrimary' size='cell' disabled={isPending}>
+            <CellButton type='submit' tone='primary' disabled={isPending}>
                 {isPending ? t('sending') : t('resend')}
-            </Button>
+            </CellButton>
             {isSent && (
                 <p className='text-sm text-muted-foreground' role='status'>
                     {t('sent')}

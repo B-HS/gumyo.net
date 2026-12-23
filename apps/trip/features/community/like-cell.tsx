@@ -2,7 +2,7 @@ import { HeartIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import type { FC } from 'react'
-import { Button } from '@/shared/ui/button'
+import { CellButton } from '@/shared/ui/cell-button'
 
 export type LikeCellProps = {
     count: number
@@ -24,14 +24,14 @@ export const LikeCell: FC<LikeCellProps> = ({ count, isLiked, isPending, loginHr
 
     if (loginHref !== null)
         return (
-            <Button variant='cell' size='cell' asChild>
+            <CellButton asChild>
                 <Link href={loginHref}>{label}</Link>
-            </Button>
+            </CellButton>
         )
 
     return (
-        <Button type='button' variant='cell' size='cell' aria-pressed={isLiked} disabled={isPending} onClick={onToggle}>
+        <CellButton type='button' aria-pressed={isLiked} disabled={isPending} onClick={onToggle}>
             {label}
-        </Button>
+        </CellButton>
     )
 }

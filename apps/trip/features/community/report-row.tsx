@@ -5,8 +5,8 @@ import type { ReportView } from '@/entities/community/community.type'
 import { AuthorChip } from '@/features/community/author-chip'
 import { POST_DATE_FORMAT } from '@/features/community/community.constant'
 import { translateMessage } from '@/shared/lib/message-key'
-import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
+import { Badge } from '@sharpening/core/components/badge'
+import { CellButton } from '@/shared/ui/cell-button'
 
 export type ReportRowProps = {
     report: ReportView
@@ -22,7 +22,7 @@ export const ReportRow: FC<ReportRowProps> = ({ report, isPending, onHide, onDis
     const t = useTranslations('community')
 
     return (
-        <article className='flex flex-col gap-px'>
+        <article className='flex flex-col gap-px bg-seam'>
             <div className='flex flex-col gap-1 bg-card p-3'>
                 <div className='flex flex-wrap items-center gap-1.5 font-mono text-2xs text-muted-foreground'>
                     <Badge variant='secondary'>{t(`report.kinds.${report.kind}`)}</Badge>
@@ -38,29 +38,29 @@ export const ReportRow: FC<ReportRowProps> = ({ report, isPending, onHide, onDis
                     <AuthorChip author={report.reporter} />
                 </div>
             </div>
-            <div className='flex flex-wrap items-stretch gap-px bg-background'>
+            <div className='flex flex-wrap items-stretch gap-px bg-seam'>
                 {report.kind !== 'user' && (
-                    <Button type='button' variant='cellDestructive' size='cell' disabled={isPending} onClick={onHide}>
+                    <CellButton type='button' tone='destructive' disabled={isPending} onClick={onHide}>
                         {t('moderation.hide')}
-                    </Button>
+                    </CellButton>
                 )}
-                <Button type='button' variant='cell' size='cell' disabled={isPending} onClick={onDismiss}>
+                <CellButton type='button' disabled={isPending} onClick={onDismiss}>
                     {t('moderation.dismiss')}
-                </Button>
-                <Button type='button' variant='cellDestructive' size='cell' disabled={isPending} onClick={onBan}>
+                </CellButton>
+                <CellButton type='button' tone='destructive' disabled={isPending} onClick={onBan}>
                     {t('moderation.block')}
-                </Button>
+                </CellButton>
                 {report.kind === 'user' && (
-                    <Button type='button' variant='cell' size='cell' disabled={isPending} onClick={onUnban}>
+                    <CellButton type='button' disabled={isPending} onClick={onUnban}>
                         {t('moderation.unban')}
-                    </Button>
+                    </CellButton>
                 )}
                 {report.kind === 'post' && (
-                    <Button type='button' variant='cell' size='cell' disabled={isPending} onClick={onRestore}>
+                    <CellButton type='button' disabled={isPending} onClick={onRestore}>
                         {t('moderation.restore')}
-                    </Button>
+                    </CellButton>
                 )}
-                <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                <div aria-hidden className='min-w-0 flex-1 bg-background' />
             </div>
         </article>
     )

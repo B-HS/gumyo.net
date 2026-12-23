@@ -14,7 +14,7 @@ import { useIsMobile } from '@/shared/hooks/use-mobile'
 import { DEFAULT_BOARDS } from '@/shared/constant/community'
 import { BOARDS_PATH, EXPLORE_PATH, HOME_PATH, LOGIN_PATH, NEW_TRIP_PATH, TRIPS_PATH } from '@/shared/constant/route'
 import { signOut } from '@/shared/lib/auth-client'
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/shared/ui/sheet'
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@sharpening/core/components/sheet'
 import {
     SIDEBAR_COLLAPSE_DURATION,
     SIDEBAR_COOKIE_MAX_AGE_SECONDS,
@@ -110,7 +110,8 @@ export const AppShell: FC<AppShellProps> = ({ user, isAiEnabled, defaultCollapse
                     </div>
                     <Sheet open={isNavOpen} onOpenChange={setIsNavOpen}>
                         <SheetContent
-                            className='max-w-none gap-0 border-0 bg-sidebar p-0 text-sidebar-foreground sm:max-w-none'
+                            className='bg-sidebar p-0 text-sidebar-foreground'
+                            hasCloseButton={false}
                             style={{ width: SIDEBAR_WIDTH_MOBILE }}
                             side='left'>
                             <SheetTitle className='sr-only'>{t('nav.navigationMenu')}</SheetTitle>
@@ -122,6 +123,7 @@ export const AppShell: FC<AppShellProps> = ({ user, isAiEnabled, defaultCollapse
                                 isCollapsed={false}
                                 user={user}
                                 isAiEnabled={isAiEnabled}
+                                onToggleCollapsed={() => setIsNavOpen(false)}
                                 onNavigate={() => setIsNavOpen(false)}
                                 onSignOut={handleSignOut}
                             />
@@ -130,7 +132,7 @@ export const AppShell: FC<AppShellProps> = ({ user, isAiEnabled, defaultCollapse
                 </>
             ) : (
                 <motion.aside
-                    className='shrink-0 overflow-hidden bg-sidebar text-sidebar-foreground print:hidden'
+                    className='shrink-0 overflow-hidden border-e border-sidebar-border bg-sidebar text-sidebar-foreground print:hidden'
                     initial={false}
                     animate={{ width: isCollapsed ? SIDEBAR_WIDTH_ICON : SIDEBAR_WIDTH }}
                     transition={{ duration: SIDEBAR_COLLAPSE_DURATION, ease: 'linear' }}>
@@ -146,11 +148,9 @@ export const AppShell: FC<AppShellProps> = ({ user, isAiEnabled, defaultCollapse
                     />
                 </motion.aside>
             )}
-            <div className='flex min-h-0 min-w-0 flex-1 flex-col gap-px bg-background'>
-                <main className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto print:overflow-visible'>
-                    <div className='flex flex-1 flex-col'>{children}</div>
-                </main>
-            </div>
+            <main className='flex min-h-0 min-w-0 flex-1 flex-col overflow-auto print:overflow-visible'>
+                <div className='flex flex-1 flex-col'>{children}</div>
+            </main>
         </div>
     )
 }

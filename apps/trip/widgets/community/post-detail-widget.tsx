@@ -24,8 +24,8 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
-import { Button } from '@/shared/ui/button'
+} from '@sharpening/core/components/alert-dialog'
+import { CellButton } from '@/shared/ui/cell-button'
 
 export type PostDetailWidgetProps = {
     post: PostDetailView
@@ -71,10 +71,10 @@ export const PostDetailWidget: FC<PostDetailWidgetProps> = ({ post, html, viewer
     }
 
     return (
-        <article className='flex flex-col gap-px'>
+        <article className='flex flex-col gap-px bg-seam'>
             <PostHeader post={post} likeCount={likeCount} commentCount={commentCount} />
             <RichTextContent className='bg-card p-3' html={html} />
-            <div className='flex flex-wrap items-stretch gap-px bg-background'>
+            <div className='flex flex-wrap items-stretch gap-px bg-seam'>
                 <LikeCell
                     count={likeCount}
                     isLiked={isLiked}
@@ -83,41 +83,39 @@ export const PostDetailWidget: FC<PostDetailWidgetProps> = ({ post, html, viewer
                     onToggle={() => togglePostLike.mutate(!isLiked)}
                 />
                 {canEditPost(viewer, post.author.id) && (
-                    <Button variant='cell' size='cell' asChild>
+                    <CellButton asChild>
                         <Link href={`/boards/${post.boardKey}/${post.id}/edit`}>{t('edit')}</Link>
-                    </Button>
+                    </CellButton>
                 )}
                 {canManagePost(viewer, post.author.id) && (
-                    <Button type='button' variant='cellDestructive' size='cell' onClick={() => setIsDeleteOpen(true)}>
+                    <CellButton type='button' tone='destructive' onClick={() => setIsDeleteOpen(true)}>
                         {t('delete')}
-                    </Button>
+                    </CellButton>
                 )}
                 {canModerate && (
-                    <Button type='button' variant='cell' size='cell' onClick={() => setIsReportOpen(true)}>
+                    <CellButton type='button' onClick={() => setIsReportOpen(true)}>
                         {tMod('report')}
-                    </Button>
+                    </CellButton>
                 )}
                 {canModerate && (
-                    <Button type='button' variant='cell' size='cell' onClick={() => setIsBlockOpen(true)}>
+                    <CellButton type='button' onClick={() => setIsBlockOpen(true)}>
                         {tMod('block')}
-                    </Button>
+                    </CellButton>
                 )}
-                <Button variant='cell' size='cell' asChild>
+                <CellButton asChild>
                     <Link href={`/boards/${post.boardKey}`}>{t('list')}</Link>
-                </Button>
-                <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                </CellButton>
+                <div aria-hidden className='min-w-0 flex-1 bg-background' />
             </div>
             <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>
-                <AlertDialogContent className='rounded-none'>
+                <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t('deleteTitle')}</AlertDialogTitle>
                         <AlertDialogDescription>{t('deleteDescription')}</AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <AlertDialogCancel variant='cell' size='cell' disabled={deletePost.isPending}>
-                            {t('cancel')}
-                        </AlertDialogCancel>
-                        <AlertDialogAction variant='cellDestructive' size='cell' disabled={deletePost.isPending} onClick={handleDelete}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={deletePost.isPending}>{t('cancel')}</AlertDialogCancel>
+                        <AlertDialogAction disabled={deletePost.isPending} onClick={handleDelete}>
                             {deletePost.isPending ? t('deleting') : t('delete')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
@@ -125,16 +123,14 @@ export const PostDetailWidget: FC<PostDetailWidgetProps> = ({ post, html, viewer
             </AlertDialog>
             <ReportDialog open={isReportOpen} isPending={submitReport.isPending} onClose={() => setIsReportOpen(false)} onSubmit={handleReport} />
             <AlertDialog open={isBlockOpen} onOpenChange={setIsBlockOpen}>
-                <AlertDialogContent className='rounded-none'>
+                <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t('blockTitle')}</AlertDialogTitle>
                         <AlertDialogDescription>{t('blockDescription')}</AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <AlertDialogCancel variant='cell' size='cell' disabled={blockUser.isPending}>
-                            {t('cancel')}
-                        </AlertDialogCancel>
-                        <AlertDialogAction variant='cellDestructive' size='cell' disabled={blockUser.isPending} onClick={handleBlock}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={blockUser.isPending}>{t('cancel')}</AlertDialogCancel>
+                        <AlertDialogAction disabled={blockUser.isPending} onClick={handleBlock}>
                             {blockUser.isPending ? tMod('blocking') : tMod('block')}
                         </AlertDialogAction>
                     </AlertDialogFooter>

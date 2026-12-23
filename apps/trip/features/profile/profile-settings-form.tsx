@@ -12,9 +12,9 @@ import { EditorField } from '@/features/trip-editor/editor-field'
 import { EDITOR_INPUT_CLASS, EMPTY_TO_NULL, type EditorSubmit } from '@/features/trip-editor/editor-form'
 import { PROFILE_BIO_MAX_LENGTH, PROFILE_NAME_MAX_LENGTH } from '@/shared/constant/community'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Textarea } from '@/shared/ui/textarea'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { Textarea } from '@sharpening/core/components/textarea'
 
 const NAME_FIELD_ID = 'profile-name'
 const BIO_FIELD_ID = 'profile-bio'
@@ -50,7 +50,7 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ defaultValue
     useUnsavedChanges(isDirty)
 
     return (
-        <form className='flex flex-col gap-px bg-background' onSubmit={handleSubmit} noValidate>
+        <form className='flex flex-col gap-px bg-seam' onSubmit={handleSubmit} noValidate>
             <div className='flex flex-col gap-3 bg-card p-3'>
                 <EditorField label={t('name')} htmlFor={NAME_FIELD_ID} error={errors.name?.message}>
                     <Input
@@ -75,11 +75,11 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ defaultValue
                 <ProfileImageField label={t('avatar')} shape='avatar' {...avatar} />
                 <ProfileImageField label={t('banner')} shape='banner' {...banner} />
             </div>
-            <div className='flex flex-wrap items-stretch gap-px bg-background'>
-                <Button type='submit' variant='cellPrimary' size='cell' disabled={isPending}>
+            <div className='flex flex-wrap items-stretch gap-px bg-seam'>
+                <CellButton type='submit' tone='primary' disabled={isPending}>
                     {isPending ? t('submitting') : t('submit')}
-                </Button>
-                <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                </CellButton>
+                <div aria-hidden className='min-w-0 flex-1 bg-background' />
             </div>
         </form>
     )

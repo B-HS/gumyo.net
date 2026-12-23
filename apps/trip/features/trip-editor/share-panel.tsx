@@ -22,11 +22,11 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
-import { Switch } from '@/shared/ui/switch'
+} from '@sharpening/core/components/alert-dialog'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { Switch } from '@sharpening/core/components/switch'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? ''
 const SHARE_PATH = '/s/'
@@ -103,7 +103,7 @@ export const SharePanel: FC<SharePanelProps> = ({
     }, [defaultValues, form])
 
     return (
-        <div className='flex flex-col gap-px bg-background'>
+        <div className='flex flex-col gap-px bg-seam'>
             {canManage && (
                 <EditorFormShell isDirty={isDirty} isPending={isPending} onSubmit={handleSubmit} onReset={() => form.reset()} hint={t('saveHint')}>
                     <EditorPanel title={t('publicLink')} description={t('publicLinkDescription')}>
@@ -129,18 +129,18 @@ export const SharePanel: FC<SharePanelProps> = ({
                         <p className='font-mono text-xs break-all text-muted-foreground'>
                             {previewSlug === null || previewSlug === '' ? t('slugAfterSave') : `${APP_URL}${SHARE_PATH}${previewSlug}`}
                         </p>
-                        <div className='flex w-fit flex-wrap items-stretch gap-px bg-background'>
-                            <Button type='button' variant='cell' size='cell' disabled={savedUrl === null} onClick={handleCopy}>
+                        <div className='flex flex-wrap gap-2'>
+                            <Button variant='outline' type='button' disabled={savedUrl === null} onClick={handleCopy}>
                                 <CopyIcon />
                                 {t('copyLink')}
                             </Button>
                             {savedUrl === null ? (
-                                <Button type='button' variant='cell' size='cell' disabled>
+                                <Button variant='outline' type='button' disabled>
                                     <ExternalLinkIcon />
                                     {t('openNewTab')}
                                 </Button>
                             ) : (
-                                <Button variant='cell' size='cell' asChild>
+                                <Button variant='outline' asChild>
                                     <a href={savedUrl} target='_blank' rel='noopener noreferrer'>
                                         <ExternalLinkIcon />
                                         {t('openNewTab')}
@@ -152,12 +152,12 @@ export const SharePanel: FC<SharePanelProps> = ({
                 </EditorFormShell>
             )}
             <EditorPanel title={t('transferTitle')} description={t('transferDescription')}>
-                <div className='flex w-fit flex-wrap items-stretch gap-px bg-background'>
-                    <Button type='button' variant='cell' size='cell' disabled={isExporting} onClick={onExport}>
+                <div className='flex flex-wrap gap-2'>
+                    <Button variant='outline' type='button' disabled={isExporting} onClick={onExport}>
                         <DownloadIcon />
                         {isExporting ? t('exporting') : t('export')}
                     </Button>
-                    <Button type='button' variant='cell' size='cell' disabled={isImporting} onClick={() => fileInputRef.current?.click()}>
+                    <Button variant='outline' type='button' disabled={isImporting} onClick={() => fileInputRef.current?.click()}>
                         <UploadIcon />
                         {isImporting ? t('importing') : t('import')}
                     </Button>
@@ -165,7 +165,7 @@ export const SharePanel: FC<SharePanelProps> = ({
                 </div>
             </EditorPanel>
             <AlertDialog open={pendingTemplate !== null} onOpenChange={() => setPendingTemplate(null)}>
-                <AlertDialogContent className='rounded-none'>
+                <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t('confirmTitle')}</AlertDialogTitle>
                         <AlertDialogDescription>
@@ -179,11 +179,9 @@ export const SharePanel: FC<SharePanelProps> = ({
                             <span className='mt-1 block'>{t('replaceWarning')}</span>
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <AlertDialogCancel variant='cell' size='cell' disabled={isImporting}>
-                            {t('cancel')}
-                        </AlertDialogCancel>
-                        <AlertDialogAction variant='cellPrimary' size='cell' disabled={isImporting} onClick={handleImport}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={isImporting}>{t('cancel')}</AlertDialogCancel>
+                        <AlertDialogAction disabled={isImporting} onClick={handleImport}>
                             {isImporting ? t('importing') : t('confirmImport')}
                         </AlertDialogAction>
                     </AlertDialogFooter>

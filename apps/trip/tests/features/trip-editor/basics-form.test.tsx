@@ -2,7 +2,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { TripBasicsFormInput, TripBasicsFormValues } from '@/entities/trip/trip.validate'
 import { BasicsForm } from '@/features/trip-editor/basics-form'
-import { TooltipProvider } from '@/shared/ui/tooltip'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 
 const DEFAULT_VALUES = {
     title: '오사카 여행 노트',

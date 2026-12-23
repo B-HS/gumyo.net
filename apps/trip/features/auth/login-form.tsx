@@ -10,9 +10,10 @@ import { useForm } from 'react-hook-form'
 import { loginSchema, type LoginValues } from '@/entities/auth/auth.validate'
 import type { SocialProvider } from '@/shared/constant/auth'
 import { translateMessage } from '@/shared/lib/message-key'
-import { Button } from '@/shared/ui/button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/shared/ui/field'
-import { Input } from '@/shared/ui/input'
+import { Button } from '@sharpening/core/components/button'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Field, FieldError, FieldGroup, FieldLabel } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
 
 type LoginFormProps = {
     onSubmit: (values: LoginValues) => Promise<string | null>
@@ -77,17 +78,17 @@ export const LoginForm: FC<LoginFormProps> = ({ onSubmit, onSocialSubmit, social
                     {translateMessage(tMessage, errorMessage)}
                 </p>
             )}
-            <div className='flex gap-px bg-background'>
-                <Button className='flex-1' type='submit' variant='cellPrimary' size='cell' disabled={isPending}>
+            <div className='flex gap-px bg-seam'>
+                <CellButton className='flex-1' type='submit' tone='primary' disabled={isPending}>
                     {isPending ? t('submitting') : t('submit')}
-                </Button>
+                </CellButton>
             </div>
             <div className='flex flex-col gap-2'>
                 {socialProviders.length > 0 && <p className='text-center text-xs text-muted-foreground'>{t('socialDescription')}</p>}
                 {socialProviders.map((provider) => (
-                    <Button key={provider} type='button' variant='cell' size='cell' disabled={isPending} onClick={() => handleSocialSubmit(provider)}>
+                    <CellButton key={provider} type='button' disabled={isPending} onClick={() => handleSocialSubmit(provider)}>
                         {t(`social.${provider}`)}
-                    </Button>
+                    </CellButton>
                 ))}
                 {socialProviders.length === 0 && <p className='text-center text-xs text-muted-foreground'>{t('socialUnavailable')}</p>}
             </div>

@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { findBoards, findLatestPostsByBoard } from '@/entities/community/community.repository'
 import { PostList } from '@/features/community/post-list'
 import { SectionHeading } from '@/features/community/section-heading'
+import { PageBar } from '@/shared/ui/page-bar'
 
 const BOARD_PREVIEW_LIMIT = 5
 
@@ -18,14 +19,10 @@ export const BoardsIndex = async ({ viewerId = null }: BoardsIndexProps) => {
     )
 
     return (
-        <div className='flex flex-1 flex-col gap-px'>
-            <section className='flex flex-col gap-1 bg-muted p-3'>
-                <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>BOARDS</p>
-                <h1 className='text-2xl font-semibold tracking-tight'>{t('title')}</h1>
-                <p className='text-xs text-muted-foreground'>{t('description')}</p>
-            </section>
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
+            <PageBar title={t('title')} description={t('description')} />
             {previews.map(({ board, posts }) => (
-                <section key={board.id} className='flex flex-col gap-px'>
+                <section key={board.id} className='flex flex-col gap-px bg-seam'>
                     <SectionHeading
                         title={board.name}
                         description={board.description ?? undefined}
@@ -35,7 +32,7 @@ export const BoardsIndex = async ({ viewerId = null }: BoardsIndexProps) => {
                     <PostList posts={posts} emptyLabel={tEmpty('post')} />
                 </section>
             ))}
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

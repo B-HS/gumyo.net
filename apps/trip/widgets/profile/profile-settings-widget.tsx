@@ -12,6 +12,7 @@ import type { UploadedImage } from '@/entities/upload/upload.type'
 import { BlockedUsersSection } from '@/features/profile/blocked-users-section'
 import { ProfileSettingsForm, type ProfileSettingsFormValues } from '@/features/profile/profile-settings-form'
 import { UsernameChangeWidget } from '@/widgets/profile/username-change-widget'
+import { PageBar } from '@/shared/ui/page-bar'
 
 const AVATAR_KIND = 'avatar'
 const BANNER_KIND = 'banner'
@@ -59,12 +60,8 @@ export const ProfileSettingsWidget: FC<ProfileSettingsWidgetProps> = ({ settings
     }
 
     return (
-        <div className='flex flex-1 flex-col gap-px'>
-            <section className='flex flex-col gap-1 bg-card p-3'>
-                <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>PROFILE</p>
-                <h1 className='text-2xl font-semibold tracking-tight'>{t('title')}</h1>
-                <p className='text-xs text-muted-foreground'>{t('description')}</p>
-            </section>
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
+            <PageBar title={t('title')} description={t('description')} />
             <ProfileSettingsForm
                 defaultValues={{ name: settings.name, bio: settings.bio }}
                 avatar={{
@@ -90,7 +87,7 @@ export const ProfileSettingsWidget: FC<ProfileSettingsWidgetProps> = ({ settings
                 isPending={unblockUser.isPending}
                 onUnblock={(userId) => unblockUser.mutate(userId, { onSuccess: () => router.refresh() })}
             />
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

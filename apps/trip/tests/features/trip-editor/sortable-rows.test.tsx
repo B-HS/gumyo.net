@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { reorderItems, resolveReorder } from '@/features/trip-editor/reorder'
 import { SortableRow } from '@/features/trip-editor/sortable-row'
 import { SortableRows } from '@/features/trip-editor/sortable-rows'
-import { TooltipProvider } from '@/shared/ui/tooltip'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 
 const ROWS = [
     { id: 'row-a', label: '첫 행' },

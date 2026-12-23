@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
-import { Button } from '@/shared/ui/button'
+import { CellButton } from '@/shared/ui/cell-button'
+import { SectionBar } from '@/shared/ui/section-bar'
 
 export type SectionHeadingProps<T extends string> = {
     title: string
@@ -13,16 +14,12 @@ export const SectionHeading = <T extends string>({ title, description, moreHref,
     const t = useTranslations('community.pagination')
 
     return (
-        <div className='flex gap-px bg-background'>
-            <div className='flex min-w-0 flex-1 flex-col gap-1 bg-muted p-3'>
-                <h2 className='text-sm font-medium'>{title}</h2>
-                {description !== undefined && <p className='text-xs text-muted-foreground'>{description}</p>}
-            </div>
+        <SectionBar title={title} description={description}>
             {moreHref !== undefined && (
-                <Button variant='cell' size='cell' asChild>
+                <CellButton className='min-h-9 text-muted-foreground' asChild>
                     <Link href={moreHref}>{moreLabel ?? t('more')}</Link>
-                </Button>
+                </CellButton>
             )}
-        </div>
+        </SectionBar>
     )
 }

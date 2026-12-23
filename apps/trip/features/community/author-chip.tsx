@@ -3,7 +3,7 @@ import { Link } from '@/i18n/navigation'
 import type { FC } from 'react'
 import type { PostAuthor } from '@/entities/community/community.type'
 import { POST_DATE_FORMAT } from '@/features/community/community.constant'
-import { Avatar, AvatarFallback, AvatarImage } from '@/shared/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
 
 export type AuthorChipProps = {
     author: PostAuthor
@@ -12,7 +12,7 @@ export type AuthorChipProps = {
 
 export const AuthorChip: FC<AuthorChipProps> = ({ author, createdAt }) => (
     <span className='flex min-w-0 items-center gap-1.5'>
-        <Avatar size='sm'>
+        <Avatar className='size-6'>
             {author.image !== null && <AvatarImage src={author.image} alt='' />}
             <AvatarFallback>{author.name.slice(0, 1)}</AvatarFallback>
         </Avatar>

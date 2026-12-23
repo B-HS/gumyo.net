@@ -8,9 +8,9 @@ const THEME_ATTRIBUTES = ['class', 'data-theme']
 const readGlobeTheme = () => {
     const styles = getComputedStyle(document.documentElement)
     return {
-        foreground: resolveCssColor(styles.getPropertyValue('--foreground')),
-        mutedForeground: resolveCssColor(styles.getPropertyValue('--muted-foreground')),
-        border: resolveCssColor(styles.getPropertyValue('--border')),
+        foreground: resolveCssColor(styles.getPropertyValue('--sp-foreground')),
+        mutedForeground: resolveCssColor(styles.getPropertyValue('--sp-muted-foreground')),
+        border: resolveCssColor(styles.getPropertyValue('--sp-border')),
     }
 }
 

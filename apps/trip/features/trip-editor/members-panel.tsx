@@ -20,13 +20,14 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
-import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
-import { Skeleton } from '@/shared/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+} from '@sharpening/core/components/alert-dialog'
+import { Badge } from '@sharpening/core/components/badge'
+import { Button } from '@sharpening/core/components/button'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { NativeSelect } from '@sharpening/core/components/native-select'
+import { Skeleton } from '@sharpening/core/components/skeleton'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/core/components/table'
 
 const ASSIGNABLE_ROLES = ['editor', 'viewer'] as const satisfies MemberRoleInput[]
 const SKELETON_ROWS = [0, 1, 2]
@@ -72,7 +73,7 @@ export const MembersPanel: FC<MembersPanelProps> = ({
     }
 
     return (
-        <div className='flex flex-col gap-px bg-background'>
+        <div className='flex flex-col gap-px bg-seam'>
             <EditorPanel title={t('title')} description={t('description')} count={members.length}>
                 {isLoading ? (
                     <div className='flex flex-col gap-2'>
@@ -101,7 +102,6 @@ export const MembersPanel: FC<MembersPanelProps> = ({
                                         ) : (
                                             <NativeSelect
                                                 className='w-full'
-                                                size='sm'
                                                 aria-label={t('roleAria', { name: member.name })}
                                                 value={member.role}
                                                 disabled={isPending}
@@ -109,9 +109,9 @@ export const MembersPanel: FC<MembersPanelProps> = ({
                                                     onChangeRole(member.userId, event.target.value === 'viewer' ? 'viewer' : 'editor')
                                                 }>
                                                 {ASSIGNABLE_ROLES.map((role) => (
-                                                    <NativeSelectOption key={role} value={role}>
+                                                    <option key={role} value={role}>
                                                         {t(`roles.${role}`)}
-                                                    </NativeSelectOption>
+                                                    </option>
                                                 ))}
                                             </NativeSelect>
                                         )}
@@ -150,16 +150,16 @@ export const MembersPanel: FC<MembersPanelProps> = ({
                         />
                     </EditorField>
                     <EditorField label={t('role')} htmlFor='invite-role' error={errors.role?.message} className='w-32 flex-none'>
-                        <NativeSelect id='invite-role' className='w-full' size='sm' aria-invalid={!!errors.role} {...form.register('role')}>
+                        <NativeSelect id='invite-role' className='w-full' aria-invalid={!!errors.role} {...form.register('role')}>
                             {ASSIGNABLE_ROLES.map((role) => (
-                                <NativeSelectOption key={role} value={role}>
+                                <option key={role} value={role}>
                                     {t(`roles.${role}`)}
-                                </NativeSelectOption>
+                                </option>
                             ))}
                         </NativeSelect>
                     </EditorField>
-                    <div className='flex gap-px bg-background'>
-                        <Button type='submit' variant='cellPrimary' size='cell' disabled={isPending}>
+                    <div className='flex flex-wrap gap-2'>
+                        <Button type='submit' disabled={isPending}>
                             <UserPlusIcon />
                             {isPending ? t('saving') : t('invite')}
                         </Button>
@@ -189,20 +189,18 @@ export const MembersPanel: FC<MembersPanelProps> = ({
                 )}
             </EditorPanel>
             <AlertDialog open={removingUserId !== null} onOpenChange={(isOpen) => !isOpen && setRemovingUserId(null)}>
-                <AlertDialogContent size='sm'>
+                <AlertDialogContent className='max-w-sm'>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t('removeTitle')}</AlertDialogTitle>
                         <AlertDialogDescription>
                             {removingMember === undefined ? t('removeDefault') : t('removeDescription', { name: removingMember.name })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background'>
-                        <AlertDialogCancel variant='cell' size='cell'>
-                            {t('cancel')}
-                        </AlertDialogCancel>
-                        <Button type='button' variant='cellDestructive' size='cell' disabled={isPending} onClick={handleRemove}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                        <CellButton type='button' tone='destructive' disabled={isPending} onClick={handleRemove}>
                             {t('remove')}
-                        </Button>
+                        </CellButton>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>

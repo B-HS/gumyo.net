@@ -27,15 +27,8 @@ describe('IntroCommunitySections', () => {
         BOARD_CELL_LINKS.forEach(({ name, href }) => expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(href))
     })
 
-    test('섹션 헤더는 muted 스트립으로 올린다', async () => {
+    test('섹션 제목을 제목 요소로 둔다', async () => {
         await renderSections()
-
-        expect(screen.getByRole('heading', { name: '커뮤니티 최신 글' }).parentElement?.className).toContain('bg-muted')
-    })
-
-    test('공개 표면에서는 심을 border 로 그린다', async () => {
-        const { container } = await renderSections()
-
-        expect(container.querySelector('nav')?.className).toContain('bg-border')
+        expect(screen.getByRole('heading', { name: '커뮤니티 최신 글' })).toBeDefined()
     })
 })

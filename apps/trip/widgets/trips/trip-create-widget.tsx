@@ -9,6 +9,8 @@ import { TripCreateForm } from '@/features/trips/trip-create-form'
 import { TripTemplateCard } from '@/features/trips/trip-template-card'
 import { MODEL_EXAMPLE_TRIP_TEMPLATE } from '@/shared/constant/template/model-example'
 import { FadeIn } from '@/shared/ui/motion/fade-in'
+import { PageBar } from '@/shared/ui/page-bar'
+import { SectionBar } from '@/shared/ui/section-bar'
 
 const TEMPLATE_DELAY = 0.06
 
@@ -30,28 +32,29 @@ export const TripCreateWidget: FC = () => {
         createFromTemplate.mutate(MODEL_EXAMPLE_TRIP_TEMPLATE, { onSuccess: (created) => router.push(`/trips/${created.id}`) })
 
     return (
-        <div className='flex flex-col gap-px'>
-            <FadeIn as='section' className='flex flex-col gap-1 bg-card p-3'>
-                <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>NEW TRIP</p>
-                <h1 className='text-2xl font-semibold tracking-tight'>{t('title')}</h1>
-                <p className='text-xs text-muted-foreground'>{t('description')}</p>
-            </FadeIn>
-            <div className='grid gap-px lg:grid-cols-2'>
-                <FadeIn as='section' className='flex flex-col gap-3 bg-card p-3'>
-                    <h2 className='text-sm font-medium text-card-foreground'>{t('blank')}</h2>
-                    <TripCreateForm isPending={createTrip.isPending} onSubmit={handleCreate} />
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
+            <PageBar title={t('title')} description={t('description')} />
+            <div className='grid gap-px bg-seam lg:grid-cols-2'>
+                <FadeIn as='section' className='flex flex-col gap-px bg-seam'>
+                    <SectionBar title={t('blank')} />
+                    <div className='flex-1 bg-card px-3 py-4'>
+                        <TripCreateForm isPending={createTrip.isPending} onSubmit={handleCreate} />
+                    </div>
                 </FadeIn>
-                <FadeIn as='section' className='flex flex-col gap-3 bg-card p-3' delay={TEMPLATE_DELAY}>
-                    <h2 className='text-sm font-medium text-card-foreground'>{t('templateTitle')}</h2>
-                    <TripTemplateCard
-                        title={MODEL_EXAMPLE_TRIP_TEMPLATE.title}
-                        description={t('templateDescription')}
-                        highlights={templateHighlights}
-                        isPending={createFromTemplate.isPending}
-                        onCreate={handleCreateFromTemplate}
-                    />
+                <FadeIn as='section' className='flex flex-col gap-px bg-seam' delay={TEMPLATE_DELAY}>
+                    <SectionBar title={t('templateTitle')} />
+                    <div className='flex-1 bg-card px-3 py-4'>
+                        <TripTemplateCard
+                            title={MODEL_EXAMPLE_TRIP_TEMPLATE.title}
+                            description={t('templateDescription')}
+                            highlights={templateHighlights}
+                            isPending={createFromTemplate.isPending}
+                            onCreate={handleCreateFromTemplate}
+                        />
+                    </div>
                 </FadeIn>
             </div>
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

@@ -18,9 +18,9 @@ import type { DayFactInput, DayNoteInput, RouteInput, ScheduleItemInput } from '
 import { EditorToolbar } from '@/features/trip-editor/editor-toolbar'
 import { SortableRow } from '@/features/trip-editor/sortable-row'
 import { SortableRows } from '@/features/trip-editor/sortable-rows'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Textarea } from '@/shared/ui/textarea'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { Textarea } from '@sharpening/core/components/textarea'
 
 const EMPTY_FACT = { label: '', value: '' } satisfies DayFactInput
 const EMPTY_ROUTE = { origin: '', destination: '', minutes: 0, pathText: null, formula: null } satisfies RouteInput
@@ -160,10 +160,10 @@ export const DayForm: FC<DayFormProps> = ({ heading, scheduleKinds, defaultValue
                     title={t('factsTitle')}
                     count={facts.fields.length}
                     action={
-                        <Button type='button' variant='cell' size='cell' onClick={() => facts.append(EMPTY_FACT)}>
+                        <CellButton type='button' onClick={() => facts.append(EMPTY_FACT)}>
                             <PlusIcon />
                             {t('addFact')}
-                        </Button>
+                        </CellButton>
                     }
                 />
                 {facts.fields.length > 0 && (
@@ -201,10 +201,10 @@ export const DayForm: FC<DayFormProps> = ({ heading, scheduleKinds, defaultValue
                     title={t('routesTitle')}
                     count={routes.fields.length}
                     action={
-                        <Button type='button' variant='cell' size='cell' onClick={() => routes.append(EMPTY_ROUTE)}>
+                        <CellButton type='button' onClick={() => routes.append(EMPTY_ROUTE)}>
                             <PlusIcon />
                             {t('addRoute')}
-                        </Button>
+                        </CellButton>
                     }
                 />
                 {routes.fields.length > 0 && (
@@ -286,10 +286,10 @@ export const DayForm: FC<DayFormProps> = ({ heading, scheduleKinds, defaultValue
                     title={t('timelineTitle')}
                     count={scheduleItems.fields.length}
                     action={
-                        <Button type='button' variant='cell' size='cell' onClick={() => scheduleItems.append(toEmptySchedule(firstKindId))}>
+                        <CellButton type='button' onClick={() => scheduleItems.append(toEmptySchedule(firstKindId))}>
                             <PlusIcon />
                             {t('addSchedule')}
-                        </Button>
+                        </CellButton>
                     }
                 />
                 {scheduleItems.fields.length > 0 && (
@@ -310,10 +310,10 @@ export const DayForm: FC<DayFormProps> = ({ heading, scheduleKinds, defaultValue
                     title={t('notesTitle')}
                     count={notes.fields.length}
                     action={
-                        <Button type='button' variant='cell' size='cell' onClick={() => notes.append(EMPTY_NOTE)}>
+                        <CellButton type='button' onClick={() => notes.append(EMPTY_NOTE)}>
                             <PlusIcon />
                             {t('addNote')}
-                        </Button>
+                        </CellButton>
                     }
                 />
                 {notes.fields.length > 0 && (

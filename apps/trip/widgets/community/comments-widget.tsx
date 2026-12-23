@@ -30,8 +30,9 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
-import { Button } from '@/shared/ui/button'
+} from '@sharpening/core/components/alert-dialog'
+import { CellButton } from '@/shared/ui/cell-button'
+import { SectionBar } from '@/shared/ui/section-bar'
 
 const FIRST_FORM_KEY = 0
 const FORM_KEY_STEP = 1
@@ -91,8 +92,8 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ postId, post, viewer }
     const ACCEPT_DESCRIPTION = t('comments.acceptDescription')
     const BLOCK_LABEL = t('moderation.block')
     const BLOCKING_LABEL = t('moderation.blocking')
-    const BLOCK_TITLE = t('moderation.blockTitle')
-    const BLOCK_DESCRIPTION = t('moderation.blockDescription')
+    const BLOCK_TITLE = t('post.blockTitle')
+    const BLOCK_DESCRIPTION = t('post.blockDescription')
     const [replyTargetId, setReplyTargetId] = useState<string | null>(null)
     const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
     const [acceptTargetId, setAcceptTargetId] = useState<string | null>(null)
@@ -141,16 +142,14 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ postId, post, viewer }
     }
 
     return (
-        <section className='flex flex-col gap-px'>
-            <h2 className='bg-card p-3 text-sm font-medium'>
-                {t('counts.comment')} <span className='font-mono tabular-nums'>{visibleCount}</span>
-            </h2>
+        <section className='flex flex-col gap-px bg-seam'>
+            <SectionBar title={t('counts.comment')} count={visibleCount} />
             {comments.isError ? (
-                <div className='flex flex-wrap items-stretch gap-px bg-background'>
+                <div className='flex flex-wrap items-stretch gap-px bg-seam'>
                     <p className='flex min-h-10 min-w-0 flex-1 items-center bg-card px-4 text-xs text-destructive'>{ERROR_COMMENT_LABEL}</p>
-                    <Button type='button' variant='cell' size='cell' onClick={() => comments.refetch()}>
+                    <CellButton type='button' onClick={() => comments.refetch()}>
                         {RETRY_LABEL}
-                    </Button>
+                    </CellButton>
                 </div>
             ) : (
                 <CommentList
@@ -171,58 +170,52 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ postId, post, viewer }
                 />
             )}
             {viewer === null ? (
-                <div className='flex flex-wrap items-stretch gap-px bg-background'>
-                    <Button variant='cell' size='cell' asChild>
+                <div className='flex flex-wrap items-stretch gap-px bg-seam'>
+                    <CellButton asChild>
                         <Link href={`${LOGIN_PATH}?next=/boards/${post.boardKey}/${postId}`}>{SIGNED_OUT_LABEL}</Link>
-                    </Button>
-                    <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                    </CellButton>
+                    <div aria-hidden className='min-w-0 flex-1 bg-background' />
                 </div>
             ) : (
                 <CommentForm key={formKey} placeholder={COMMENT_PLACEHOLDER} isPending={createComment.isPending} onSubmit={handleCreate} />
             )}
             <AlertDialog open={deleteTargetId !== null} onOpenChange={(open) => !open && setDeleteTargetId(null)}>
-                <AlertDialogContent className='rounded-none'>
+                <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{DELETE_TITLE}</AlertDialogTitle>
                         <AlertDialogDescription>{DELETE_DESCRIPTION}</AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <AlertDialogCancel variant='cell' size='cell' disabled={deleteComment.isPending}>
-                            {CANCEL_LABEL}
-                        </AlertDialogCancel>
-                        <AlertDialogAction variant='cellDestructive' size='cell' disabled={deleteComment.isPending} onClick={handleDelete}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={deleteComment.isPending}>{CANCEL_LABEL}</AlertDialogCancel>
+                        <AlertDialogAction disabled={deleteComment.isPending} onClick={handleDelete}>
                             {deleteComment.isPending ? DELETING_LABEL : DELETE_LABEL}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
             <AlertDialog open={acceptTargetId !== null} onOpenChange={(open) => !open && setAcceptTargetId(null)}>
-                <AlertDialogContent className='rounded-none'>
+                <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{ACCEPT_TITLE}</AlertDialogTitle>
                         <AlertDialogDescription>{ACCEPT_DESCRIPTION}</AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <AlertDialogCancel variant='cell' size='cell' disabled={acceptComment.isPending}>
-                            {CANCEL_LABEL}
-                        </AlertDialogCancel>
-                        <AlertDialogAction variant='cellPrimary' size='cell' disabled={acceptComment.isPending} onClick={handleAccept}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={acceptComment.isPending}>{CANCEL_LABEL}</AlertDialogCancel>
+                        <AlertDialogAction disabled={acceptComment.isPending} onClick={handleAccept}>
                             {acceptComment.isPending ? ACCEPTING_LABEL : ACCEPT_LABEL}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
             <AlertDialog open={blockTargetId !== null} onOpenChange={(open) => !open && setBlockTargetId(null)}>
-                <AlertDialogContent className='rounded-none'>
+                <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{BLOCK_TITLE}</AlertDialogTitle>
                         <AlertDialogDescription>{BLOCK_DESCRIPTION}</AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <AlertDialogCancel variant='cell' size='cell' disabled={blockUser.isPending}>
-                            {CANCEL_LABEL}
-                        </AlertDialogCancel>
-                        <AlertDialogAction variant='cellDestructive' size='cell' disabled={blockUser.isPending} onClick={handleBlock}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={blockUser.isPending}>{CANCEL_LABEL}</AlertDialogCancel>
+                        <AlertDialogAction disabled={blockUser.isPending} onClick={handleBlock}>
                             {blockUser.isPending ? BLOCKING_LABEL : BLOCK_LABEL}
                         </AlertDialogAction>
                     </AlertDialogFooter>

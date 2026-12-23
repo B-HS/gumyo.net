@@ -14,8 +14,8 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
-import { Button } from '@/shared/ui/button'
+} from '@sharpening/core/components/alert-dialog'
+import { CellButton } from '@/shared/ui/cell-button'
 
 export type ProfileModerationWidgetProps = {
     userId: string
@@ -51,37 +51,33 @@ export const ProfileModerationWidget: FC<ProfileModerationWidgetProps> = ({ user
 
     return (
         <>
-            <div className='flex flex-wrap items-stretch gap-px bg-background'>
+            <div className='flex flex-wrap items-stretch gap-px bg-seam'>
                 {isBlocked ? (
-                    <Button
+                    <CellButton
                         type='button'
-                        variant='cell'
-                        size='cell'
                         disabled={unblockUser.isPending}
                         onClick={() => unblockUser.mutate(userId, { onSuccess: () => router.refresh() })}>
                         {t('unblock')}
-                    </Button>
+                    </CellButton>
                 ) : (
-                    <Button type='button' variant='cell' size='cell' onClick={() => setIsBlockOpen(true)}>
+                    <CellButton type='button' onClick={() => setIsBlockOpen(true)}>
                         {t('block')}
-                    </Button>
+                    </CellButton>
                 )}
-                <Button type='button' variant='cell' size='cell' onClick={() => setIsReportOpen(true)}>
+                <CellButton type='button' onClick={() => setIsReportOpen(true)}>
                     {t('report')}
-                </Button>
-                <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                </CellButton>
+                <div aria-hidden className='min-w-0 flex-1 bg-background' />
             </div>
             <AlertDialog open={isBlockOpen} onOpenChange={setIsBlockOpen}>
-                <AlertDialogContent className='rounded-none'>
+                <AlertDialogContent>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{BLOCK_TITLE}</AlertDialogTitle>
                         <AlertDialogDescription>{BLOCK_DESCRIPTION}</AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <AlertDialogCancel variant='cell' size='cell' disabled={blockUser.isPending}>
-                            {CANCEL_LABEL}
-                        </AlertDialogCancel>
-                        <AlertDialogAction variant='cellDestructive' size='cell' disabled={blockUser.isPending} onClick={handleBlock}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel disabled={blockUser.isPending}>{CANCEL_LABEL}</AlertDialogCancel>
+                        <AlertDialogAction disabled={blockUser.isPending} onClick={handleBlock}>
                             {blockUser.isPending ? BLOCKING_LABEL : t('block')}
                         </AlertDialogAction>
                     </AlertDialogFooter>

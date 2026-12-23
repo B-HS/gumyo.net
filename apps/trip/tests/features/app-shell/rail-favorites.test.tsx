@@ -11,7 +11,7 @@ const LinkStub = ({ href, children, ...props }: PropsWithChildren<{ href: string
 mock.module('next/link', () => ({ default: LinkStub }))
 
 const { RailFavorites } = await import('@/features/app-shell/rail-favorites')
-const { TooltipProvider } = await import('@/shared/ui/tooltip')
+const { TooltipProvider } = await import('@sharpening/core/components/tooltip')
 
 const FAVORITES = [
     { id: 'trip-1', title: '오사카 여행 노트', code: 'JP' },

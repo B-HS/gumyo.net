@@ -10,11 +10,14 @@ type TripStatTilesProps = {
 }
 
 export const TripStatTiles: FC<TripStatTilesProps> = ({ tiles }) => (
-    <div className='grid grid-cols-2 gap-px bg-background lg:grid-cols-4'>
+    <div className='grid h-full grid-cols-2 gap-px bg-seam'>
         {tiles.map((tile) => (
-            <article key={tile.label} className='flex h-full flex-col items-start gap-1 bg-card p-3'>
-                <p className='text-2xs tracking-wide text-muted-foreground uppercase'>{tile.label}</p>
-                <AnimatedNumber className='text-2xl font-semibold tracking-tight' value={tile.value} />
+            <article key={tile.label} className='flex h-full flex-col items-start justify-between gap-5 bg-card p-3'>
+                <p className='text-xs text-muted-foreground'>{tile.label}</p>
+                <AnimatedNumber
+                    className={tile.value === 0 ? 'text-2xl leading-none font-medium text-muted-foreground' : 'text-2xl leading-none font-medium'}
+                    value={tile.value}
+                />
             </article>
         ))}
     </div>

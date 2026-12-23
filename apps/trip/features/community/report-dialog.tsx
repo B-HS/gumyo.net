@@ -3,10 +3,10 @@
 import { useTranslations } from 'next-intl'
 import { useState, type FC, type FormEvent } from 'react'
 import { REPORT_MEMO_MAX_LENGTH, REPORT_REASONS, type ReportReason } from '@/shared/constant/community'
-import { Button } from '@/shared/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
-import { Textarea } from '@/shared/ui/textarea'
+import { Button } from '@sharpening/core/components/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
+import { Textarea } from '@sharpening/core/components/textarea'
 
 export type ReportFormValues = {
     reason: ReportReason
@@ -42,13 +42,13 @@ export const ReportDialog: FC<ReportDialogProps> = ({ open, isPending, onClose, 
 
     return (
         <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-            <DialogContent className='rounded-none'>
+            <DialogContent hasCloseButton={false}>
                 <form onSubmit={handleSubmit} noValidate>
                     <DialogHeader>
                         <DialogTitle>{tMod('title')}</DialogTitle>
                         <DialogDescription>{tMod('description')}</DialogDescription>
                     </DialogHeader>
-                    <div className='flex flex-col gap-2 py-2'>
+                    <div className='flex flex-col gap-2 p-4'>
                         <label className='text-xs font-medium' htmlFor='report-reason'>
                             {t('reasonLabel')}
                         </label>
@@ -82,11 +82,11 @@ export const ReportDialog: FC<ReportDialogProps> = ({ open, isPending, onClose, 
                             onChange={(event) => setMemo(event.target.value)}
                         />
                     </div>
-                    <DialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                        <Button type='button' variant='cell' size='cell' disabled={isPending} onClick={onClose}>
+                    <DialogFooter>
+                        <Button type='button' variant='ghost' disabled={isPending} onClick={onClose}>
                             {tMod('cancel')}
                         </Button>
-                        <Button type='submit' variant='cellDestructive' size='cell' disabled={isPending}>
+                        <Button type='submit' variant='destructive' disabled={isPending}>
                             {isPending ? tMod('reporting') : tMod('report')}
                         </Button>
                     </DialogFooter>

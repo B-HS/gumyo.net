@@ -12,7 +12,8 @@ import {
 } from '@/entities/community/community.query'
 import { ReportRow } from '@/features/community/report-row'
 
-import { Button } from '@/shared/ui/button'
+import { CellButton } from '@/shared/ui/cell-button'
+import { PageBar } from '@/shared/ui/page-bar'
 
 const FIRST_PAGE = 1
 const PAGE_STEP = 1
@@ -38,27 +39,21 @@ export const AdminReportsWidget: FC<AdminReportsWidgetProps> = ({ initialPage })
     const pageCount = data?.pageCount ?? 1
 
     return (
-        <div className='flex flex-1 flex-col gap-px'>
-            <section className='flex flex-col gap-1 bg-muted p-3'>
-                <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>ADMIN</p>
-                <h1 className='text-2xl font-semibold tracking-tight'>{t('title')}</h1>
-                <p className='text-xs text-muted-foreground'>
-                    {t('description')} <span className='font-mono tabular-nums'>{t('total', { count: data?.total ?? 0 })}</span>
-                </p>
-            </section>
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
+            <PageBar title={t('title')} description={`${t('description')} ${t('total', { count: data?.total ?? 0 })}`} />
             {reports.isError ? (
-                <div className='flex flex-wrap items-stretch gap-px bg-background'>
+                <div className='flex flex-wrap items-stretch gap-px bg-seam'>
                     <p className='flex min-h-10 min-w-0 flex-1 items-center bg-card px-4 text-xs text-destructive'>{t('error')}</p>
-                    <Button type='button' variant='cell' size='cell' onClick={() => reports.refetch()}>
+                    <CellButton type='button' onClick={() => reports.refetch()}>
                         {t('retry')}
-                    </Button>
+                    </CellButton>
                 </div>
             ) : reports.isPending ? (
                 <p className='bg-card p-6 text-center text-xs text-muted-foreground'>{t('loading')}</p>
             ) : items.length === 0 ? (
                 <p className='bg-card p-6 text-center text-xs text-muted-foreground'>{t('empty')}</p>
             ) : (
-                <ul className='flex flex-col gap-px bg-background'>
+                <ul className='flex flex-col gap-px bg-seam'>
                     {items.map((report) => (
                         <li key={report.id}>
                             <ReportRow
@@ -75,30 +70,20 @@ export const AdminReportsWidget: FC<AdminReportsWidgetProps> = ({ initialPage })
                 </ul>
             )}
             {pageCount > 1 && (
-                <nav className='flex gap-px bg-background' aria-label={tPagination('aria')}>
-                    <Button
-                        type='button'
-                        variant='cell'
-                        size='cell'
-                        disabled={page <= FIRST_PAGE || reports.isPending}
-                        onClick={() => setPage((p) => p - PAGE_STEP)}>
+                <nav className='flex gap-px bg-seam' aria-label={tPagination('aria')}>
+                    <CellButton type='button' disabled={page <= FIRST_PAGE || reports.isPending} onClick={() => setPage((p) => p - PAGE_STEP)}>
                         {tPagination('prev')}
-                    </Button>
+                    </CellButton>
                     <p className='flex min-h-10 items-center bg-card px-4 font-mono text-xs text-muted-foreground tabular-nums'>
                         {page} / {pageCount}
                     </p>
-                    <Button
-                        type='button'
-                        variant='cell'
-                        size='cell'
-                        disabled={page >= pageCount || reports.isPending}
-                        onClick={() => setPage((p) => p + PAGE_STEP)}>
+                    <CellButton type='button' disabled={page >= pageCount || reports.isPending} onClick={() => setPage((p) => p + PAGE_STEP)}>
                         {tPagination('next')}
-                    </Button>
-                    <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                    </CellButton>
+                    <div aria-hidden className='min-w-0 flex-1 bg-background' />
                 </nav>
             )}
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

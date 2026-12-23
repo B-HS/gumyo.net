@@ -6,10 +6,10 @@ import { PostList } from '@/features/community/post-list'
 import { PublicTripGrid } from '@/features/community/public-trip-grid'
 import { IntroSectionHeading } from '@/features/intro/intro-section-heading'
 import { INTRO_POST_LIMIT, INTRO_TRIP_LIMIT } from '@/shared/constant/community'
+import { SubBar } from '@/shared/ui/sub-bar'
 
-const PUBLIC_SEAM_CLASS = 'bg-border'
-const PUBLIC_PANEL_CLASS = 'flex flex-col gap-px bg-border'
-const PUBLIC_STRIP_CLASS = 'bg-muted p-6'
+const PUBLIC_PANEL_CLASS = 'flex flex-col gap-px border border-seam bg-seam'
+const PUBLIC_STRIP_CLASS = 'bg-background p-6'
 
 export const IntroCommunitySections = async () => {
     const t = await getTranslations('intro.community')
@@ -26,7 +26,7 @@ export const IntroCommunitySections = async () => {
                         description={t('tripsDescription')}
                         className={PUBLIC_STRIP_CLASS}
                     />
-                    <PublicTripGrid trips={trips} emptyLabel={t('tripsEmpty')} className={PUBLIC_SEAM_CLASS} />
+                    <PublicTripGrid trips={trips} emptyLabel={t('tripsEmpty')} />
                 </div>
             </section>
             <section className='mx-auto w-full max-w-7xl px-6 pb-20'>
@@ -37,8 +37,10 @@ export const IntroCommunitySections = async () => {
                         description={t('postsDescription')}
                         className={PUBLIC_STRIP_CLASS}
                     />
-                    <BoardCells className={PUBLIC_SEAM_CLASS} />
-                    <PostList posts={posts} showBoard emptyLabel={t('postsEmpty')} className={PUBLIC_SEAM_CLASS} />
+                    <SubBar>
+                        <BoardCells />
+                    </SubBar>
+                    <PostList posts={posts} showBoard emptyLabel={t('postsEmpty')} />
                 </div>
             </section>
         </div>

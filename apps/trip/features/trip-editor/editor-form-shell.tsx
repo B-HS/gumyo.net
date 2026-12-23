@@ -20,7 +20,7 @@ export const EditorFormShell: FC<EditorFormShellProps> = ({ isDirty, isPending, 
     useSubmitShortcut(() => formRef.current?.requestSubmit())
 
     return (
-        <form ref={formRef} className='flex flex-col gap-px bg-background' onSubmit={onSubmit} noValidate>
+        <form ref={formRef} className='flex flex-col gap-px bg-seam' onSubmit={onSubmit} noValidate>
             {children}
             <EditorSaveBar isDirty={isDirty} isPending={isPending} onReset={onReset} hint={hint} />
         </form>

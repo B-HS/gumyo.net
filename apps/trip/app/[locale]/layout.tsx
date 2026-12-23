@@ -12,9 +12,9 @@ import { localizedAlternates, localizedUrl } from '@/shared/lib/seo'
 import { SITE_NAME, SITE_URL } from '@/shared/constant/site'
 import { QueryProvider } from '@/shared/lib/query-provider'
 import { MotionProvider } from '@/shared/ui/motion-provider'
-import { Toaster } from '@/shared/ui/sonner'
+import { Toaster } from '@sharpening/core/components/toast'
 import { ThemeProvider } from '@/shared/ui/theme-provider'
-import { TooltipProvider } from '@/shared/ui/tooltip'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import '@/app/globals.css'
 
 export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }))
@@ -58,7 +58,7 @@ const RootLayout: FC<LocaleLayoutProps> = async ({ children, params }) => {
     setRequestLocale(locale)
 
     return (
-        <html lang={locale} suppressHydrationWarning>
+        <html lang={locale} data-scroll-behavior='smooth' data-palette='neutral' data-radius='micro' suppressHydrationWarning>
             <body className='flex min-h-dvh flex-col'>
                 <NextIntlClientProvider>
                     <ThemeProvider>

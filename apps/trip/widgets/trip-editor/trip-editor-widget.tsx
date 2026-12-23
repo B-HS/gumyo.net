@@ -1,7 +1,7 @@
 'use client'
 
 import dayjs from 'dayjs'
-import { ExternalLinkIcon, TriangleAlertIcon } from 'lucide-react'
+import { EyeIcon, TriangleAlertIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
@@ -11,8 +11,9 @@ import { useState, type FC } from 'react'
 import { useTripDetail } from '@/entities/trip/trip.query'
 import { TripEditorSkeleton } from '@/features/trip-editor/trip-editor-skeleton'
 import { FADE } from '@/shared/lib/motion'
-import { Button } from '@/shared/ui/button'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
+import { CellButton } from '@/shared/ui/cell-button'
+import { PageBar } from '@/shared/ui/page-bar'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/core/components/tabs'
 import { BasicsTab } from '@/widgets/trip-editor/basics-tab'
 import { BookingsTab } from '@/widgets/trip-editor/bookings-tab'
 import { DaysTab } from '@/widgets/trip-editor/days-tab'
@@ -80,27 +81,20 @@ export const TripEditorWidget: FC<TripEditorWidgetProps> = ({ tripId, isUploadEn
 
     return (
         <Tabs
-            className='flex-1 gap-px bg-background'
+            className='flex-1 gap-px bg-seam'
             value={activeTab}
             onValueChange={(value) => router.replace(`/trips/${tripId}/edit?${EDITOR_TAB_PARAM}=${value}`, { scroll: false })}>
-            <div className='flex flex-wrap items-stretch justify-between gap-px bg-background'>
-                <div className='flex min-w-0 flex-1 flex-col justify-center gap-0.5 bg-card p-3'>
-                    <h1 className='truncate text-sm font-semibold tracking-tight'>{detail.title}</h1>
-                    <p className='text-xs text-muted-foreground'>{savedAt === null ? t('savePerTab') : t('recentSaved', { time: savedAt })}</p>
-                </div>
-                <Button variant='cell' size='cell' asChild>
+            <PageBar title={detail.title} description={savedAt === null ? t('savePerTab') : t('recentSaved', { time: savedAt })}>
+                <CellButton asChild>
                     <Link href={`/trips/${tripId}`}>
-                        <ExternalLinkIcon />
+                        <EyeIcon aria-hidden />
                         {t('view')}
                     </Link>
-                </Button>
-            </div>
-            <TabsList className='flex h-12 w-full items-stretch justify-start gap-0 rounded-none bg-background p-0'>
+                </CellButton>
+            </PageBar>
+            <TabsList className='h-sub-bar border-b-0 bg-background'>
                 {EDITOR_TABS.map((tab) => (
-                    <TabsTrigger
-                        key={tab}
-                        className='h-full flex-none rounded-none border-0 px-4 py-0 text-sm shadow-none after:hidden data-active:bg-card data-active:shadow-none dark:data-active:border-0 dark:data-active:bg-card'
-                        value={tab}>
+                    <TabsTrigger key={tab} value={tab}>
                         {tab === 'share' && !isOwner ? t('tabs.export') : t(`tabs.${tab}`)}
                         {tabCount[tab] !== undefined && <span className='font-mono text-muted-foreground tabular-nums'>{tabCount[tab]}</span>}
                     </TabsTrigger>
@@ -118,7 +112,7 @@ export const TripEditorWidget: FC<TripEditorWidgetProps> = ({ tripId, isUploadEn
                     </motion.div>
                 </AnimatePresence>
             </TabsContent>
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </Tabs>
     )
 }

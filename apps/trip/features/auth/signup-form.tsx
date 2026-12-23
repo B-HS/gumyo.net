@@ -11,10 +11,11 @@ import { Controller, useForm } from 'react-hook-form'
 import { signupWithConsentSchema, type SignupFormValues } from '@/entities/auth/auth.validate'
 import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from '@/shared/constant/auth'
 import { translateMessage } from '@/shared/lib/message-key'
-import { Checkbox } from '@/shared/ui/checkbox'
-import { Button } from '@/shared/ui/button'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/shared/ui/field'
-import { Input } from '@/shared/ui/input'
+import { Checkbox } from '@sharpening/core/components/checkbox'
+import { Button } from '@sharpening/core/components/button'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
 
 type SignupFormProps = {
     onSubmit: (values: SignupFormValues) => Promise<string | null>
@@ -104,7 +105,7 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                     />
                     <FieldError errors={[errors.passwordConfirm]} />
                 </Field>
-                <Field data-invalid={!!errors.acceptTerms} orientation='horizontal' className='items-start gap-2'>
+                <Field data-invalid={!!errors.acceptTerms} className='flex-row items-start gap-2'>
                     <Controller
                         control={form.control}
                         name='acceptTerms'
@@ -130,7 +131,7 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                         <FieldError errors={[errors.acceptTerms]} />
                     </div>
                 </Field>
-                <Field data-invalid={!!errors.acceptPrivacy} orientation='horizontal' className='items-start gap-2'>
+                <Field data-invalid={!!errors.acceptPrivacy} className='flex-row items-start gap-2'>
                     <Controller
                         control={form.control}
                         name='acceptPrivacy'
@@ -162,10 +163,10 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                     {translateMessage(tMessage, errorMessage)}
                 </p>
             )}
-            <div className='flex gap-px bg-background'>
-                <Button className='flex-1' type='submit' variant='cellPrimary' size='cell' disabled={isPending}>
+            <div className='flex gap-px bg-seam'>
+                <CellButton className='flex-1' type='submit' tone='primary' disabled={isPending}>
                     {isPending ? t('submitting') : t('submit')}
-                </Button>
+                </CellButton>
             </div>
         </form>
     )

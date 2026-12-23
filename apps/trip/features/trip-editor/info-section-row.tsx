@@ -12,14 +12,12 @@ import { InfoBlockRow } from '@/features/trip-editor/info-block-row'
 import { SortableRow } from '@/features/trip-editor/sortable-row'
 import { SortableRows } from '@/features/trip-editor/sortable-rows'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
-import { Switch } from '@/shared/ui/switch'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
+import { Switch } from '@sharpening/core/components/switch'
 
 const EMPTY_BLOCK = { kind: 'paragraph', emphasis: null, text: null, linkLabel: null, linkUrl: null } satisfies InfoBlockInput
-
-const CELL_CLASS = 'flex min-h-10 items-center gap-2 bg-card px-4'
 
 type InfoSectionRowProps = {
     sectionIndex: number
@@ -44,8 +42,8 @@ export const InfoSectionRow: FC<InfoSectionRowProps> = ({ sectionIndex, onRemove
                     {...register(`items.${sectionIndex}.title`)}
                 />
             </EditorField>
-            <div className='flex flex-wrap items-stretch gap-px bg-background'>
-                <div className={CELL_CLASS}>
+            <div className='flex flex-wrap items-center gap-2'>
+                <div className='me-auto flex items-center gap-2'>
                     <Controller
                         control={control}
                         name={`items.${sectionIndex}.isDefaultOpen`}
@@ -57,11 +55,11 @@ export const InfoSectionRow: FC<InfoSectionRowProps> = ({ sectionIndex, onRemove
                         {t('defaultOpen')}
                     </Label>
                 </div>
-                <Button type='button' variant='cell' size='cell' onClick={() => blocks.append(EMPTY_BLOCK)}>
+                <Button type='button' variant='outline' size='sm' onClick={() => blocks.append(EMPTY_BLOCK)}>
                     <PlusIcon />
                     {t('addBlock')}
                 </Button>
-                <Button type='button' variant='cellDestructive' size='cell' onClick={onRemove}>
+                <Button type='button' variant='destructive' size='sm' onClick={onRemove}>
                     <Trash2Icon />
                     {t('removeSection')}
                 </Button>

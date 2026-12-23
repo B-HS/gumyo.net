@@ -1,20 +1,16 @@
-import { ExternalLinkIcon } from 'lucide-react'
+'use client'
+
+import { ExternalLinkIcon, PlaneIcon } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
-import type { FC } from 'react'
+import type { FC, PropsWithChildren } from 'react'
 import type { TripDestinationView, TripFlight, TripLodging, TripSidebarLink } from '@/entities/trip/trip.type'
-import { formatPeriodLabel, formatRatio, formatVerifiedOn, toPercent } from '@/features/trip-viewer/trip-viewer-format'
+import { formatRatio, formatVerifiedOn, toPercent } from '@/features/trip-viewer/trip-viewer-format'
+import { ViewerSection } from '@/features/trip-viewer/viewer-section'
 import { countryName } from '@/shared/constant/countries'
-import { formatTripLength } from '@/shared/lib/trip-length'
-import { cn } from '@/shared/lib/utils'
 import { AnimatedProgress } from '@/shared/ui/motion/animated-progress'
 
-type TripSidebarProps = {
+type TripSidebarProps = PropsWithChildren<{
     eyebrow: string | null
-    title: string
-    startDate: string
-    endDate: string
-    customNights: number | null
-    customDays: number | null
     periodNote: string | null
     sidebarNote: string | null
     completedCount: number
@@ -25,19 +21,10 @@ type TripSidebarProps = {
     sidebarLinks: readonly TripSidebarLink[]
     disclaimer: string | null
     verifiedOn: string | null
-    isPrintLayout?: boolean
-}
-
-const FLIGHT_TERMINAL_FALLBACK = '—'
-const LENGTH_SEPARATOR = ' · '
+}>
 
 export const TripSidebar: FC<TripSidebarProps> = ({
     eyebrow,
-    title,
-    startDate,
-    endDate,
-    customNights,
-    customDays,
     periodNote,
     sidebarNote,
     completedCount,
@@ -48,79 +35,52 @@ export const TripSidebar: FC<TripSidebarProps> = ({
     sidebarLinks,
     disclaimer,
     verifiedOn,
-    isPrintLayout = false,
+    children,
 }) => {
     const locale = useLocale()
     const t = useTranslations('tripViewer')
+
     return (
-        <aside className={cn('flex flex-col gap-3 p-3 text-foreground', isPrintLayout && 'break-inside-avoid')}>
-            <div>
-                {eyebrow && <p className='text-2xs font-medium tracking-wide text-muted-foreground'>{eyebrow}</p>}
-                <h1 className='mt-2 text-2xl leading-tight font-semibold tracking-tight break-keep text-foreground'>{title}</h1>
-            </div>
-            <div className='text-sm text-foreground'>
-                <p className='font-mono tabular-nums'>
-                    {formatPeriodLabel(startDate, endDate, locale)}
-                    {LENGTH_SEPARATOR}
-                    {formatTripLength({ startDate, endDate, nights: customNights, days: customDays }, locale)}
-                </p>
-                {periodNote && <p className='mt-1 text-xs text-muted-foreground'>{periodNote}</p>}
-                {sidebarNote && <p className='mt-1 text-xs break-keep text-muted-foreground'>{sidebarNote}</p>}
-            </div>
-            <div className='flex flex-col gap-1'>
-                <span aria-live='polite' className='text-xs text-muted-foreground'>
-                    {t('sidebarCompleted', { ratio: formatRatio(completedCount, totalCount) })}
-                </span>
-                <AnimatedProgress value={toPercent(completedCount, totalCount)} label={t('sidebarProgressAria')} />
-            </div>
-            {destinations.length > 0 && (
-                <section className='flex flex-col gap-2'>
-                    <h2 className='text-sm font-medium text-foreground'>{t('sidebarDestinations')}</h2>
-                    <ol className='flex flex-col gap-1'>
-                        {destinations.map((destination, index) => (
-                            <li key={`${index}-${destination.countryCode}`} className='flex items-baseline gap-2 text-sm'>
-                                <span className='font-mono text-2xs tracking-widest text-muted-foreground'>{destination.countryCode}</span>
-                                <span className='truncate'>{destination.city ?? countryName(destination.countryCode, locale)}</span>
-                            </li>
-                        ))}
-                    </ol>
-                </section>
-            )}
+        <aside className='flex min-w-0 flex-col gap-px bg-seam'>
+            {children}
             {flights.length > 0 && (
-                <section className='flex flex-col gap-2'>
-                    <h2 className='text-sm font-medium text-foreground'>{t('sidebarConfirmedFlights')}</h2>
+                <ViewerSection title={t('sidebarConfirmedFlights')}>
                     {flights.map((flight) => (
-                        <div key={flight.id} className='flex flex-col gap-1 bg-muted pt-2'>
-                            <span className='text-xs text-muted-foreground'>{flight.label}</span>
-                            <div className='flex items-baseline justify-between gap-2'>
-                                <strong className='font-mono text-sm font-medium tabular-nums'>
-                                    {flight.departCode} {flight.departTime}
-                                </strong>
-                                <span className='text-xs text-muted-foreground'>{flight.departTerminal ?? FLIGHT_TERMINAL_FALLBACK}</span>
+                        <div key={flight.id} className='flex flex-col gap-2 bg-card p-3'>
+                            <p className='flex justify-between gap-2 text-2xs text-muted-foreground'>
+                                <span>{flight.label}</span>
+                                {flight.flightNumber && <span className='font-mono'>{flight.flightNumber}</span>}
+                            </p>
+                            <div className='grid grid-cols-[1fr_auto_1fr] items-center gap-2'>
+                                <p>
+                                    <strong className='block font-mono text-base leading-tight font-medium tabular-nums'>
+                                        {flight.departCode} {flight.departTime}
+                                    </strong>
+                                    <span className='text-2xs text-muted-foreground'>{flight.departTerminal}</span>
+                                </p>
+                                <PlaneIcon aria-hidden className='size-4 text-muted-foreground' />
+                                <p className='text-end'>
+                                    <strong className='block font-mono text-base leading-tight font-medium tabular-nums'>
+                                        {flight.arriveCode} {flight.arriveTime}
+                                    </strong>
+                                    <span className='text-2xs text-muted-foreground'>{flight.arriveTerminal}</span>
+                                </p>
                             </div>
-                            <div className='flex items-baseline justify-between gap-2'>
-                                <strong className='font-mono text-sm font-medium tabular-nums'>
-                                    {flight.arriveCode} {flight.arriveTime}
-                                </strong>
-                                <span className='text-xs text-muted-foreground'>{flight.arriveTerminal ?? FLIGHT_TERMINAL_FALLBACK}</span>
-                            </div>
-                            {flight.flightNumber && <span className='font-mono text-2xs text-muted-foreground'>{flight.flightNumber}</span>}
-                            {flight.note && <span className='text-xs text-muted-foreground'>{flight.note}</span>}
+                            {flight.note && <p className='text-2xs break-keep text-muted-foreground'>{flight.note}</p>}
                         </div>
                     ))}
-                </section>
+                </ViewerSection>
             )}
             {lodgings.length > 0 && (
-                <section className='flex flex-col gap-2'>
-                    <h2 className='text-sm font-medium text-foreground'>{t('sidebarDepartures')}</h2>
+                <ViewerSection title={t('sidebarDepartures')}>
                     {lodgings.map((lodging) => (
-                        <div key={lodging.id} className='flex flex-col gap-1 bg-muted pt-2'>
+                        <div key={lodging.id} className='flex flex-col gap-1 bg-card p-3'>
                             <strong className='text-sm leading-snug font-medium break-keep'>{lodging.name}</strong>
                             {lodging.nameLocal && <span className='text-xs text-muted-foreground'>{lodging.nameLocal}</span>}
-                            {lodging.accessNote && <span className='text-xs text-muted-foreground'>{lodging.accessNote}</span>}
+                            {lodging.accessNote && <span className='text-xs break-keep text-muted-foreground'>{lodging.accessNote}</span>}
                             {lodging.url && (
                                 <a
-                                    className='inline-flex w-fit items-center gap-1 text-xs font-medium underline'
+                                    className='mt-1 inline-flex w-fit items-center gap-1 text-xs font-medium underline'
                                     href={lodging.url}
                                     target='_blank'
                                     rel='noopener noreferrer'>
@@ -130,33 +90,49 @@ export const TripSidebar: FC<TripSidebarProps> = ({
                             )}
                         </div>
                     ))}
-                </section>
+                </ViewerSection>
+            )}
+            {destinations.length > 0 && (
+                <ViewerSection title={t('sidebarDestinations')}>
+                    <ol className='flex flex-col gap-1.5 bg-card p-3 text-xs'>
+                        {destinations.map((destination, index) => (
+                            <li key={`${index}-${destination.countryCode}`} className='flex items-baseline gap-2'>
+                                <span className='font-mono text-2xs tracking-widest text-muted-foreground'>{destination.countryCode}</span>
+                                <span className='truncate'>{destination.city ?? countryName(destination.countryCode, locale)}</span>
+                            </li>
+                        ))}
+                    </ol>
+                </ViewerSection>
             )}
             {sidebarLinks.length > 0 && (
-                <section className='flex flex-col gap-2'>
-                    <h2 className='text-sm font-medium text-foreground'>{t('sidebarLinks')}</h2>
+                <ViewerSection title={t('sidebarLinks')}>
                     {sidebarLinks.map((link) => (
-                        <div key={link.id} className='flex flex-col gap-1 bg-muted pt-2'>
-                            <a
-                                className='inline-flex w-fit items-center gap-1 text-sm leading-snug font-medium break-keep underline'
-                                href={link.url}
-                                target='_blank'
-                                rel='noopener noreferrer'>
-                                {link.label}
-                                <ExternalLinkIcon aria-hidden className='size-3' />
-                            </a>
-                            {link.description && <span className='text-xs text-muted-foreground'>{link.description}</span>}
-                        </div>
+                        <a
+                            key={link.id}
+                            className='flex items-center justify-between gap-3 bg-card px-3 py-2.5 text-xs outline-none hover:bg-muted focus-visible:bg-muted'
+                            href={link.url}
+                            target='_blank'
+                            rel='noopener noreferrer'>
+                            <span className='flex min-w-0 flex-col gap-0.5'>
+                                <span className='font-medium break-keep'>{link.label}</span>
+                                {link.description && <span className='text-2xs text-muted-foreground'>{link.description}</span>}
+                            </span>
+                            <ExternalLinkIcon aria-hidden className='size-3.5 shrink-0 text-muted-foreground' />
+                        </a>
                     ))}
-                </section>
+                </ViewerSection>
             )}
-            {(disclaimer || verifiedOn) && (
-                <p className='text-xs text-muted-foreground'>
-                    {disclaimer}
-                    {disclaimer && verifiedOn && <br />}
-                    {verifiedOn && t('sidebarVerifiedOn', { date: formatVerifiedOn(verifiedOn) })}
-                </p>
-            )}
+            <div className='flex flex-1 flex-col gap-2 bg-card p-3 text-2xs break-keep text-muted-foreground'>
+                {eyebrow && <p className='tracking-wide'>{eyebrow}</p>}
+                <span aria-live='polite' className='font-mono tabular-nums'>
+                    {t('sidebarCompleted', { ratio: formatRatio(completedCount, totalCount) })}
+                </span>
+                <AnimatedProgress value={toPercent(completedCount, totalCount)} label={t('sidebarProgressAria')} />
+                {periodNote && <p>{periodNote}</p>}
+                {sidebarNote && <p>{sidebarNote}</p>}
+                {disclaimer && <p>{disclaimer}</p>}
+                {verifiedOn && <p>{t('sidebarVerifiedOn', { date: formatVerifiedOn(verifiedOn) })}</p>}
+            </div>
         </aside>
     )
 }

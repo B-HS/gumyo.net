@@ -58,7 +58,7 @@ const PostPage = async ({ params }: PostPageProps) => {
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
             <JsonLdScript data={jsonLd} />
-            <div className={cn('flex flex-1 flex-col gap-px', !session?.user.id && 'mx-auto max-w-7xl')}>
+            <div className={cn('flex flex-1 flex-col gap-px bg-seam', !session?.user.id && 'mx-auto w-full max-w-7xl border-x border-seam')}>
                 <PostDetailWidget post={postView} html={html} viewer={viewer} />
                 <CommentsWidget
                     postId={post.id}
@@ -70,7 +70,7 @@ const PostPage = async ({ params }: PostPageProps) => {
                     }}
                     viewer={viewer}
                 />
-                <div aria-hidden className='min-h-0 flex-1 bg-card' />
+                <div aria-hidden className='min-h-0 flex-1 bg-background' />
             </div>
         </HydrationBoundary>
     )

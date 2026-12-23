@@ -18,24 +18,17 @@ const renderIndex = async () => render(await BoardsIndex({ viewerId: null }))
 afterEach(cleanup)
 
 describe('BoardsIndex', () => {
-    test('게시판별 헤더 스트립을 muted 계층으로 그린다', async () => {
+    test('페이지 제목과 게시판별 섹션 제목을 그린다', async () => {
         await renderIndex()
-
-        expect(screen.getByRole('heading', { name: MOCK_BOARD.name }).parentElement?.className).toContain('bg-muted')
+        expect(screen.getByRole('heading', { level: 1, name: '게시판' })).toBeDefined()
+        expect(screen.getByRole('heading', { level: 2, name: MOCK_BOARD.name })).toBeDefined()
     })
 
-    test('페이지 대문도 muted 스트립으로 올린다', async () => {
-        await renderIndex()
-
-        expect(screen.getByRole('heading', { name: '게시판' }).parentElement?.className).toContain('bg-muted')
-    })
-
-    test('게시판 열기 셀은 muted 스트립 위에서 카드 톤으로 남는다', async () => {
+    test('게시판 열기 셀은 게시판 주소를 가리킨다', async () => {
         await renderIndex()
 
         const cell = screen.getByRole('link', { name: '게시판 열기' })
 
         expect(cell.getAttribute('href')).toBe(`/boards/${MOCK_BOARD.key}`)
-        expect(cell.className).toContain('bg-card')
     })
 })

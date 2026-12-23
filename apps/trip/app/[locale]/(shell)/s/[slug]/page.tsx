@@ -50,7 +50,11 @@ const SharedTripPage = async ({ params }: SharedTripPageProps) => {
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
             <JsonLdScript data={buildTouristTripJsonLd(trip, tripUrl, trip.periodNote ?? trip.destination)} />
-            <div className={cn('flex flex-1 flex-col gap-px', session === null && 'mx-auto w-full max-w-(--content-max-width) p-3')}>
+            <div
+                className={cn(
+                    'flex flex-1 flex-col gap-px bg-seam',
+                    session === null && 'mx-auto w-full max-w-(--content-max-width) border-x border-seam',
+                )}>
                 <PublicTripActions trip={trip} slug={slug} isSignedIn={session !== null} />
                 <TripPublicSummary trip={trip} />
                 <TripViewerWidget mode='public' isAiEnabled={false} initialTrip={trip} printHref={`/s/${encodeURIComponent(slug)}/print`} />

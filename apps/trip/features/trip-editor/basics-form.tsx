@@ -25,9 +25,9 @@ import { SortableRows } from '@/features/trip-editor/sortable-rows'
 import { CountryCombobox } from '@/features/trips/country-combobox'
 import { DEFAULT_COUNTRY_CODE } from '@/shared/constant/countries'
 import { TRIP_LENGTH_MAX, TRIP_LENGTH_MIN } from '@/shared/constant/trip'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Textarea } from '@/shared/ui/textarea'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { Textarea } from '@sharpening/core/components/textarea'
 
 type BasicsFormProps = {
     defaultValues: TripBasicsFormInput
@@ -170,10 +170,10 @@ export const BasicsForm: FC<BasicsFormProps> = ({ defaultValues, onSubmit, isPen
                 description={t('destinationsDescription')}
                 count={rows.fields.length}
                 action={
-                    <Button type='button' variant='cell' size='cell' onClick={() => rows.append({ countryCode: DEFAULT_COUNTRY_CODE, city: null })}>
+                    <CellButton type='button' onClick={() => rows.append({ countryCode: DEFAULT_COUNTRY_CODE, city: null })}>
                         <PlusIcon />
                         {t('addCountry')}
-                    </Button>
+                    </CellButton>
                 }
             />
             {rows.fields.length === 0 ? (

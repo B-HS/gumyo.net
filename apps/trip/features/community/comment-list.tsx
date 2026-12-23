@@ -44,9 +44,9 @@ export const CommentList: FC<CommentListProps> = ({
     const canModerateTarget = (comment: CommentItemView) => viewerId !== null && viewerId !== comment.author.id && !comment.isDeleted
 
     return (
-        <ul className='flex flex-col gap-px bg-background'>
+        <ul className='flex flex-col gap-px bg-seam'>
             {nodes.map((node) => (
-                <li key={node.id} className='flex flex-col gap-px'>
+                <li key={node.id} className='flex flex-col gap-px bg-seam'>
                     <CommentItem
                         comment={node}
                         onDelete={() => onDelete(node.id)}
@@ -64,7 +64,7 @@ export const CommentList: FC<CommentListProps> = ({
                         />
                     )}
                     {node.replies.length > 0 && (
-                        <ul className='flex flex-col gap-px'>
+                        <ul className='flex flex-col gap-px bg-seam'>
                             {node.replies.map((reply) => (
                                 <li key={reply.id} className='pl-3 sm:pl-6'>
                                     <CommentItem

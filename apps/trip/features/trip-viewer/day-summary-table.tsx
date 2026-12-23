@@ -2,7 +2,7 @@ import type { FC } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { TripDayDetail } from '@/entities/trip/trip.type'
 import { formatDateWithWeekday, formatSummary } from '@/features/trip-viewer/trip-viewer-format'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/core/components/table'
 
 export type DaySummaryRow = Pick<TripDayDetail, 'id' | 'date' | 'morningSummary' | 'afternoonSummary' | 'eveningSummary'>
 

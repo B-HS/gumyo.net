@@ -17,8 +17,8 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
-import { Button } from '@/shared/ui/button'
+} from '@sharpening/core/components/alert-dialog'
+import { CellButton } from '@/shared/ui/cell-button'
 
 const DAY_SHORT_LABEL_WIDTH_CLASS = 'min-w-20 max-w-32'
 
@@ -53,15 +53,15 @@ export const DayList: FC<DayListProps> = ({ days, selectedDayId, onSelect, onCre
     }
 
     return (
-        <div className='flex flex-col gap-px bg-background'>
+        <div className='flex flex-col gap-px bg-seam'>
             <EditorToolbar
                 title={t('title')}
                 count={days.length}
                 action={
-                    <Button type='button' variant='cell' size='cell' disabled={isPending} onClick={onCreate}>
+                    <CellButton type='button' disabled={isPending} onClick={onCreate}>
                         <PlusIcon />
                         {t('add')}
-                    </Button>
+                    </CellButton>
                 }
             />
             {days.length === 0 ? (
@@ -93,8 +93,9 @@ export const DayList: FC<DayListProps> = ({ days, selectedDayId, onSelect, onCre
                     ))}
                 </SortableRows>
             )}
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
             <AlertDialog open={deletingDayId !== null} onOpenChange={(isOpen) => !isOpen && setDeletingDayId(null)}>
-                <AlertDialogContent size='sm'>
+                <AlertDialogContent className='max-w-sm'>
                     <AlertDialogHeader>
                         <AlertDialogTitle>{t('deleteTitle')}</AlertDialogTitle>
                         <AlertDialogDescription>
@@ -103,13 +104,11 @@ export const DayList: FC<DayListProps> = ({ days, selectedDayId, onSelect, onCre
                                 : t('deleteDescription', { day: `${deletingDay.shortLabel} ${deletingDay.title}` })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className='gap-px bg-background'>
-                        <AlertDialogCancel variant='cell' size='cell'>
-                            {t('cancel')}
-                        </AlertDialogCancel>
-                        <Button type='button' variant='cellDestructive' size='cell' disabled={isPending} onClick={handleDelete}>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                        <CellButton type='button' tone='destructive' disabled={isPending} onClick={handleDelete}>
                             {t('delete')}
-                        </Button>
+                        </CellButton>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>

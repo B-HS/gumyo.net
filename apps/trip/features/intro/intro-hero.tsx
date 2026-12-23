@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Link } from '@/i18n/navigation'
 import { type FC, useRef } from 'react'
 import { INTRO_HERO } from '@/shared/constant/marketing'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@sharpening/core/components/button'
 import { FadeIn } from '@/shared/ui/motion/fade-in'
 import { TextReveal } from '@/shared/ui/motion/text-reveal'
 import { TripGlobeLazy } from '@/shared/ui/three/trip-globe-lazy'
@@ -33,7 +33,7 @@ export const IntroHero: FC = () => {
                     <FadeIn as='span' className='text-2xs font-medium tracking-wide text-muted-foreground'>
                         {t('eyebrow')}
                     </FadeIn>
-                    <TextReveal as='h1' text={t('title')} className='text-7xl font-extrabold tracking-tight text-balance' />
+                    <TextReveal as='h1' text={t('title')} className='text-7xl font-semibold tracking-tight text-balance' />
                     <FadeIn as='p' delay={DESCRIPTION_DELAY} className='max-w-prose text-sm leading-7 text-muted-foreground'>
                         {t('description')}
                     </FadeIn>

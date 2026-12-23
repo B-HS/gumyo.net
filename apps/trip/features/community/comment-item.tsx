@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { CommentView } from '@/entities/community/community.type'
 import { AuthorChip } from '@/features/community/author-chip'
-import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
+import { Badge } from '@sharpening/core/components/badge'
+import { CellButton } from '@/shared/ui/cell-button'
 
 export type CommentItemView = CommentView & {
     canManage: boolean
@@ -25,7 +25,7 @@ export const CommentItem: FC<CommentItemProps> = ({ comment, onDelete, onAccept,
         !comment.isDeleted && (onReply !== undefined || comment.canAccept || comment.canManage || onReport !== undefined || onBlock !== undefined)
 
     return (
-        <article className='flex flex-col gap-px'>
+        <article className='flex flex-col gap-px bg-seam'>
             <div className='flex flex-col gap-1 bg-card p-3'>
                 <div className='flex flex-wrap items-center gap-1.5 font-mono text-2xs text-muted-foreground'>
                     <AuthorChip author={comment.author} createdAt={comment.createdAt} />
@@ -38,33 +38,33 @@ export const CommentItem: FC<CommentItemProps> = ({ comment, onDelete, onAccept,
                 )}
             </div>
             {hasActions && (
-                <div className='flex flex-wrap items-stretch gap-px bg-background'>
+                <div className='flex flex-wrap items-stretch gap-px bg-seam'>
                     {onReply !== undefined && (
-                        <Button type='button' variant='cell' size='cell' onClick={onReply}>
+                        <CellButton type='button' onClick={onReply}>
                             {t('comments.reply')}
-                        </Button>
+                        </CellButton>
                     )}
                     {comment.canAccept && (
-                        <Button type='button' variant='cellPrimary' size='cell' onClick={onAccept}>
+                        <CellButton type='button' tone='primary' onClick={onAccept}>
                             {t('comments.accept')}
-                        </Button>
+                        </CellButton>
                     )}
                     {onReport !== undefined && (
-                        <Button type='button' variant='cell' size='cell' onClick={onReport}>
+                        <CellButton type='button' onClick={onReport}>
                             {t('moderation.report')}
-                        </Button>
+                        </CellButton>
                     )}
                     {onBlock !== undefined && (
-                        <Button type='button' variant='cell' size='cell' onClick={onBlock}>
+                        <CellButton type='button' onClick={onBlock}>
                             {t('moderation.block')}
-                        </Button>
+                        </CellButton>
                     )}
                     {comment.canManage && (
-                        <Button type='button' variant='cellDestructive' size='cell' onClick={onDelete}>
+                        <CellButton type='button' tone='destructive' onClick={onDelete}>
                             {t('comments.delete')}
-                        </Button>
+                        </CellButton>
                     )}
-                    <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                    <div aria-hidden className='min-w-0 flex-1 bg-background' />
                 </div>
             )}
         </article>

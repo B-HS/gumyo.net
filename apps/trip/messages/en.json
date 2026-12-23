@@ -83,6 +83,8 @@
             "usernameHint": "{min}–{max} characters: lowercase letters, numbers, underscore (_) and period (.).",
             "emailLabel": "Email",
             "passwordLabel": "Password",
+            "showPassword": "Show password",
+            "hidePassword": "Hide password",
             "passwordConfirmLabel": "Confirm password",
             "termsAgreement": "I agree to the Terms of Service.",
             "privacyAgreement": "I agree to the Privacy Policy and confirm that I am at least 14 years old.",
@@ -1150,12 +1152,9 @@
         "mapOpenAria": "Open {title} in Google Maps",
         "openMap": "Open map",
         "minutesUnit": "{minutes} min",
-        "completedCount": "{ratio} done",
-        "dayProgressAria": "{title} schedule completion",
         "showCompleted": "Show done",
         "hideCompleted": "Hide done",
         "resetChecks": "Reset checks",
-        "itemLabel": "Item",
         "verifiedLabel": "Verified",
         "travelTimeCalc": "Travel time calculation",
         "emptyDayTitle": "No schedules registered",
@@ -1230,7 +1229,7 @@
     "trips": {
         "list": {
             "title": "My trips",
-            "description": "Browse the trips you are part of. Open a card to jump to the itinerary and booking checklist.",
+            "description": "Browse the trips you are part of. Open a trip to jump to the itinerary and booking checklist.",
             "globeHint": "Register destinations or flights and the full route appears on the globe.",
             "newTrip": "New trip",
             "creating": "Creating…",
@@ -1241,6 +1240,14 @@
                 "schedules": "Schedules",
                 "bookings": "Bookings",
                 "ongoing": "Ongoing"
+            },
+            "filter": {
+                "aria": "Filter by status",
+                "all": "All",
+                "upcoming": "Upcoming",
+                "ongoing": "Ongoing",
+                "done": "Done",
+                "empty": "No trips match this filter."
             }
         },
         "create": {
@@ -1293,6 +1300,8 @@
             "retrying": "Reloading…"
         },
         "card": {
+            "trip": "Trip",
+            "status": "Status",
             "favoriteAdd": "Add to favorites",
             "favoriteRemove": "Remove from favorites",
             "menuAria": "Open menu for {title}",

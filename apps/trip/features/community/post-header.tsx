@@ -5,7 +5,7 @@ import type { FC } from 'react'
 import type { PostDetailView } from '@/entities/community/community.type'
 import { AuthorChip } from '@/features/community/author-chip'
 import { BoardBadge } from '@/features/community/board-badge'
-import { Button } from '@/shared/ui/button'
+import { CellButton } from '@/shared/ui/cell-button'
 
 export type PostHeaderProps = {
     post: PostDetailView
@@ -17,7 +17,7 @@ export const PostHeader: FC<PostHeaderProps> = ({ post, likeCount, commentCount 
     const t = useTranslations('community')
 
     return (
-        <header className='flex flex-col gap-px'>
+        <header className='flex flex-col gap-px bg-seam'>
             <div className='flex flex-col gap-2 bg-card p-3'>
                 <BoardBadge kind={post.boardKind} />
                 <h1 className='text-2xl font-semibold tracking-tight break-keep'>{post.title}</h1>
@@ -30,7 +30,7 @@ export const PostHeader: FC<PostHeaderProps> = ({ post, likeCount, commentCount 
                 </div>
             </div>
             {post.trip !== null && (
-                <div className='flex flex-wrap items-stretch gap-px bg-background'>
+                <div className='flex flex-wrap items-stretch gap-px bg-seam'>
                     {post.trip.shareSlug === null ? (
                         <p className='flex min-h-10 min-w-0 items-center gap-1.5 bg-card px-4 text-xs text-muted-foreground'>
                             <MapIcon className='size-4 shrink-0' aria-hidden />
@@ -38,15 +38,15 @@ export const PostHeader: FC<PostHeaderProps> = ({ post, likeCount, commentCount 
                             <span className='truncate'>{post.trip.title}</span>
                         </p>
                     ) : (
-                        <Button variant='cell' size='cell' asChild>
+                        <CellButton asChild>
                             <Link href={`/s/${post.trip.shareSlug}`}>
                                 <MapIcon aria-hidden />
                                 <span className='sr-only'>{t('post.linkedTrip')}</span>
                                 <span className='truncate'>{post.trip.title}</span>
                             </Link>
-                        </Button>
+                        </CellButton>
                     )}
-                    <div aria-hidden className='min-w-0 flex-1 bg-card' />
+                    <div aria-hidden className='min-w-0 flex-1 bg-background' />
                 </div>
             )}
         </header>

@@ -2,7 +2,7 @@
 
 import type { FC } from 'react'
 import { useTranslations } from 'next-intl'
-import { Switch } from '@/shared/ui/switch'
+import { Switch } from '@sharpening/core/components/switch'
 
 type TripVisibilityToggleProps = {
     isPublic: boolean
@@ -15,16 +15,15 @@ export const TripVisibilityToggle: FC<TripVisibilityToggleProps> = ({ isPublic, 
     const state = t(isPublic ? 'visibilityPublic' : 'visibilityPrivate')
 
     return (
-        <div className='flex min-h-10 items-center gap-2 bg-card px-3' data-visibility={isPublic ? 'public' : 'private'}>
+        <div className='flex items-center gap-2 bg-background px-3' data-visibility={isPublic ? 'public' : 'private'}>
             <Switch
                 id='trip-visibility-toggle'
-                size='sm'
                 checked={isPublic}
                 disabled={isPending}
                 aria-label={t('visibilityToggleAria', { state })}
                 onCheckedChange={onChange}
             />
-            <span aria-live='polite' className='text-xs font-medium whitespace-nowrap'>
+            <span aria-live='polite' className='text-xs font-medium whitespace-nowrap max-sm:sr-only'>
                 {t('visibilityLabel')}: {state}
             </span>
         </div>

@@ -88,7 +88,7 @@ export const RichEditor: FC<RichEditorProps> = ({
     }
 
     return (
-        <div className={cn('flex flex-col gap-px bg-background', className)}>
+        <div className={cn('flex flex-col gap-px bg-seam', className)}>
             {editor !== null && (
                 <RichEditorToolbar
                     editor={editor}

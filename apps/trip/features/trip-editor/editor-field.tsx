@@ -5,7 +5,7 @@ import type { FC, PropsWithChildren } from 'react'
 import { EDITOR_LABEL_LINE_CLASS } from '@/features/trip-editor/editor-form'
 import { translateMessage } from '@/shared/lib/message-key'
 import { cn } from '@/shared/lib/utils'
-import { Field, FieldError, FieldLabel } from '@/shared/ui/field'
+import { Field, FieldError, FieldLabel } from '@sharpening/core/components/field'
 
 type EditorFieldProps = PropsWithChildren<{
     label: string

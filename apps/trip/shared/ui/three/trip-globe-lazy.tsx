@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic'
 import type { ComponentType, FC } from 'react'
 import { cn } from '@/shared/lib/utils'
 import { GLOBE_VARIANT_CONFIG, type GlobeVariant } from '@/shared/ui/three/globe-variant'
-import { Skeleton } from '@/shared/ui/skeleton'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { TripGlobeProps } from '@/shared/ui/three/trip-globe'
 
 const createLazyGlobe = (variant: GlobeVariant) => {

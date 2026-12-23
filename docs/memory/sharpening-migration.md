@@ -7,7 +7,7 @@
 
 ## 리포트
 
-keyboard-studio, trender, scan-cropper, iidx-rank 를 바꾸면서 타입 검사와 빌드로는 드러나지 않은 차이를 모았다. 모두 화면을 띄워 보고 찾았다.
+keyboard-studio, trender, scan-cropper, iidx-rank, trip 을 바꾸면서 타입 검사와 빌드로는 드러나지 않은 차이를 모았다. 모두 화면을 띄워 보고 찾았다.
 
 ## 상세
 
@@ -19,3 +19,10 @@ keyboard-studio, trender, scan-cropper, iidx-rank 를 바꾸면서 타입 검사
 - `Toggle` 의 기본 모양은 테두리가 있는 `outline` 이다. 도구 모음에서는 `variant='default'` 를 쓴다.
 - `Empty` 는 제목 · 설명 · 버튼을 속성으로 받고 제목이 `p` 다. 페이지 제목이면 `h1` 을 직접 쓴다.
 - `Sheet` · `Dialog` 의 닫기 버튼과 `Sidebar` 의 이름은 한국어로 고정돼 있다. 여러 언어를 쓰는 앱에서는 `hasCloseButton={false}` 로 끄고 직접 두거나 Sharpening 쪽에 속성을 추가해야 한다.
+- `--sp-border` 는 어두운 테마에서 반투명이다. `gap-px` 격자를 겹쳐 쓰면 겹친 선이 진해진다. trip 은 배경에 섞은 불투명 색 `--seam` 을 따로 둔다.
+- `gap-px` 격자에서 칸이 모자라면 바탕색이 그대로 보인다. 줄은 채움 칸으로 막고, 개수가 바뀌는 격자는 바탕을 카드 색으로 두고 칸의 그림자로 선을 그린다.
+- `@sharpening/css/reset` 은 OS 의 모션 줄이기 설정에서 전환을 모두 끈다. 모션을 앱 설정으로 다루는 앱에서는 가져오지 않는다.
+- `Badge` 는 `flex` 세로 묶음 안에서 가로로 늘어난다. `w-fit` 을 준다.
+- `Button` 은 안의 아이콘에 `display: block` 을 준다. 아이콘을 숨기려면 `hidden!` 처럼 우선순위를 올린다.
+- `DropdownMenuLabel` 은 영문을 대문자로 바꾼다. 이메일이나 사용자 이름을 넣을 때는 `normal-case` 를 준다.
+- `Combobox` 와 `Calendar` 의 문구와 요일은 한국어로 고정돼 있다. trip 은 base-ui 와 react-day-picker 로 직접 만들었다.

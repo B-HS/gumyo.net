@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { cleanup, render, screen } from '@testing-library/react'
 import type { TripDayDetail, TripScheduleKind } from '@/entities/trip/trip.type'
 import { DayPanel } from '@/features/trip-viewer/day-panel'
+import { DayReference } from '@/features/trip-viewer/day-reference'
 
 const SCHEDULE_KINDS: TripScheduleKind[] = [
     {
@@ -89,11 +90,7 @@ describe('DayPanel', () => {
 
         expect(screen.getByRole('heading', { name: '히메지 · 키린 · 코베' })).toBeDefined()
         expect(screen.getByText('01')).toBeDefined()
-        expect(screen.getByRole('button', { name: '이동시간 계산' })).toBeDefined()
-        expect(screen.getByText('1 / 1 완료')).toBeDefined()
-        expect(screen.getByRole('button', { name: '완료 숨기기' })).toBeDefined()
         expect(screen.getByLabelText('이날 메모')).toBeDefined()
-        expect(screen.getByText('확인된 내용')).toBeDefined()
     })
 
     test('완료 숨기기 상태면 완료된 행을 숨긴다', () => {
@@ -110,10 +107,9 @@ describe('DayPanel', () => {
         )
 
         expect(screen.queryByRole('checkbox')).toBeNull()
-        expect(screen.getByText('1 / 1 완료')).toBeDefined()
     })
 
-    test('인쇄 레이아웃에서는 도구와 메모를 감춘다', () => {
+    test('체크할 수 없으면 메모와 체크박스를 감춘다', () => {
         render(
             <DayPanel
                 day={DAY}
@@ -122,13 +118,26 @@ describe('DayPanel', () => {
                 panelId='panel'
                 checkedItemIds={[]}
                 isHideCompleted={false}
-                isCheckable
-                isPrintLayout
+                isCheckable={false}
             />,
         )
-
-        expect(screen.queryByRole('button', { name: '완료 숨기기' })).toBeNull()
+        expect(screen.queryByRole('checkbox')).toBeNull()
         expect(screen.queryByLabelText('이날 메모')).toBeNull()
+    })
+})
+
+describe('DayReference', () => {
+    test('확인된 내용과 이동시간 합계를 보여준다', () => {
+        render(<DayReference day={DAY} />)
+        expect(screen.getByRole('heading', { name: '확인된 내용' })).toBeDefined()
+        expect(screen.getByText('ICN')).toBeDefined()
         expect(screen.getByRole('heading', { name: '이동시간 계산' })).toBeDefined()
+        expect(screen.getAllByText('110분')).toHaveLength(2)
+        expect(screen.getByText('승차 70분 + 도보 30분')).toBeDefined()
+    })
+
+    test('내용이 없으면 아무것도 그리지 않는다', () => {
+        const { container } = render(<DayReference day={{ facts: [], routes: [] }} />)
+        expect(container.childElementCount).toBe(0)
     })
 })

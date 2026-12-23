@@ -10,9 +10,9 @@ import type { DayInput, DayValues } from '@/entities/trip/trip.validate'
 import { EditorField } from '@/features/trip-editor/editor-field'
 import { EDITOR_INPUT_CLASS, EMPTY_TO_NULL } from '@/features/trip-editor/editor-form'
 import { buildMapUrl } from '@/shared/constant/trip'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { NativeSelect } from '@sharpening/core/components/native-select'
 
 type DayScheduleRowProps = {
     index: number
@@ -52,13 +52,12 @@ export const DayScheduleRow: FC<DayScheduleRowProps> = ({ index, kinds }) => {
                 <NativeSelect
                     id={`${fieldId}-kind`}
                     className='w-full'
-                    size='sm'
                     aria-invalid={!!errors?.kindId}
                     {...register(`scheduleItems.${index}.kindId`)}>
                     {kinds.map((kind) => (
-                        <NativeSelectOption key={kind.id} value={kind.id}>
+                        <option key={kind.id} value={kind.id}>
                             {kind.label}
-                        </NativeSelectOption>
+                        </option>
                     ))}
                 </NativeSelect>
             </EditorField>

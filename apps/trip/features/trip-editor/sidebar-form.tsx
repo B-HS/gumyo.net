@@ -14,9 +14,9 @@ import { EditorPanel } from '@/features/trip-editor/editor-panel'
 import { EditorToolbar } from '@/features/trip-editor/editor-toolbar'
 import { SortableRow } from '@/features/trip-editor/sortable-row'
 import { SortableRows } from '@/features/trip-editor/sortable-rows'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Textarea } from '@/shared/ui/textarea'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { Textarea } from '@sharpening/core/components/textarea'
 
 const EMPTY_LINK = { label: '', url: '', description: null } satisfies SidebarLinkInput
 
@@ -62,10 +62,10 @@ export const SidebarForm: FC<SidebarFormProps> = ({ defaultValues, onSubmit, isP
                 description={t('linksDescription')}
                 count={rows.fields.length}
                 action={
-                    <Button type='button' variant='cell' size='cell' onClick={() => rows.append(EMPTY_LINK)}>
+                    <CellButton type='button' onClick={() => rows.append(EMPTY_LINK)}>
                         <PlusIcon />
                         {t('add')}
-                    </Button>
+                    </CellButton>
                 }
             />
             {rows.fields.length === 0 ? (

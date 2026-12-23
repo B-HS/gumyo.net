@@ -3,11 +3,13 @@ import { getTranslations } from 'next-intl/server'
 import { findLatestPosts } from '@/entities/community/community.repository'
 import { findPublicTripsForHome } from '@/entities/trip/trip.repository.explore'
 import { BoardCells } from '@/features/community/board-cells'
-import { PostList } from '@/features/community/post-list'
-import { PublicTripGrid } from '@/features/community/public-trip-grid'
+import { PostLines } from '@/features/community/post-lines'
+import { PublicTripLines } from '@/features/community/public-trip-lines'
 import { SectionHeading } from '@/features/community/section-heading'
 import { HOME_POST_LIMIT, HOME_REVIEW_LIMIT, SORT_PARAM, type BoardKind } from '@/shared/constant/community'
 import { BOARDS_PATH, EXPLORE_PATH } from '@/shared/constant/route'
+import { PageBar } from '@/shared/ui/page-bar'
+import { SubBar } from '@/shared/ui/sub-bar'
 
 const TODAY_FORMAT = 'YYYY-MM-DD'
 const REVIEW_BOARD_KIND: BoardKind = 'review'
@@ -28,38 +30,44 @@ export const CommunityHome = async ({ viewerId = null }: CommunityHomeProps) => 
     ])
 
     return (
-        <div className='flex flex-1 flex-col gap-px'>
-            <section className='flex flex-col gap-1 bg-muted p-3'>
-                <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>COMMUNITY</p>
-                <h1 className='text-2xl font-semibold tracking-tight'>{t('title')}</h1>
-                <p className='text-xs text-muted-foreground'>{t('description')}</p>
-            </section>
-            <section className='flex flex-col gap-px'>
-                <SectionHeading title={t('weekTitle')} description={t('weekDesc')} />
-                <PublicTripGrid trips={trips.thisWeek} emptyLabel={tEmpty('trip')} />
-            </section>
-            <section className='flex flex-col gap-px'>
-                <SectionHeading title={t('monthTitle')} description={t('monthDesc')} />
-                <PublicTripGrid trips={trips.thisMonth} emptyLabel={tEmpty('trip')} />
-            </section>
-            <section className='flex flex-col gap-px'>
-                <SectionHeading title={t('recentTitle')} description={t('recentDesc')} moreHref={EXPLORE_PATH} />
-                <PublicTripGrid trips={trips.recent} emptyLabel={tEmpty('trip')} />
-            </section>
-            <section className='flex flex-col gap-px'>
-                <SectionHeading title={t('popularTitle')} description={t('popularDesc')} moreHref={`${EXPLORE_PATH}?${SORT_PARAM}=popular`} />
-                <PublicTripGrid trips={trips.popular} emptyLabel={tEmpty('trip')} />
-            </section>
-            <section className='flex flex-col gap-px'>
-                <SectionHeading title={t('latestTitle')} description={t('latestDesc')} moreHref={BOARDS_PATH} />
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
+            <PageBar title={t('title')} description={t('description')} />
+            <SubBar>
                 <BoardCells />
-                <PostList posts={posts} showBoard emptyLabel={tEmpty('post')} />
-            </section>
-            <section className='flex flex-col gap-px'>
-                <SectionHeading title={t('reviewTitle')} description={t('reviewDesc')} moreHref={REVIEW_BOARD_PATH} />
-                <PostList posts={reviews} emptyLabel={tEmpty('post')} />
-            </section>
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            </SubBar>
+            <div className='grid gap-px bg-seam lg:grid-cols-2'>
+                <section className='flex flex-col gap-px bg-seam'>
+                    <SectionHeading title={t('weekTitle')} description={t('weekDesc')} />
+                    <PublicTripLines trips={trips.thisWeek} emptyLabel={tEmpty('trip')} />
+                    <div aria-hidden className='-mt-px min-h-0 flex-1 bg-card' />
+                </section>
+                <section className='flex flex-col gap-px bg-seam'>
+                    <SectionHeading title={t('monthTitle')} description={t('monthDesc')} />
+                    <PublicTripLines trips={trips.thisMonth} emptyLabel={tEmpty('trip')} />
+                    <div aria-hidden className='-mt-px min-h-0 flex-1 bg-card' />
+                </section>
+                <section className='flex flex-col gap-px bg-seam'>
+                    <SectionHeading title={t('latestTitle')} description={t('latestDesc')} moreHref={BOARDS_PATH} />
+                    <PostLines posts={posts} showBoard emptyLabel={tEmpty('post')} />
+                    <div aria-hidden className='-mt-px min-h-0 flex-1 bg-card' />
+                </section>
+                <section className='flex flex-col gap-px bg-seam'>
+                    <SectionHeading title={t('reviewTitle')} description={t('reviewDesc')} moreHref={REVIEW_BOARD_PATH} />
+                    <PostLines posts={reviews} emptyLabel={tEmpty('post')} />
+                    <div aria-hidden className='-mt-px min-h-0 flex-1 bg-card' />
+                </section>
+                <section className='flex flex-col gap-px bg-seam'>
+                    <SectionHeading title={t('recentTitle')} description={t('recentDesc')} moreHref={EXPLORE_PATH} />
+                    <PublicTripLines trips={trips.recent} emptyLabel={tEmpty('trip')} />
+                    <div aria-hidden className='-mt-px min-h-0 flex-1 bg-card' />
+                </section>
+                <section className='flex flex-col gap-px bg-seam'>
+                    <SectionHeading title={t('popularTitle')} description={t('popularDesc')} moreHref={`${EXPLORE_PATH}?${SORT_PARAM}=popular`} />
+                    <PublicTripLines trips={trips.popular} emptyLabel={tEmpty('trip')} />
+                    <div aria-hidden className='-mt-px min-h-0 flex-1 bg-card' />
+                </section>
+            </div>
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

@@ -5,11 +5,10 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { usePathname, useRouter } from '@/i18n/navigation'
 import { routing, type AppLocale } from '@/i18n/routing'
-import { Button } from '@/shared/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/shared/ui/dropdown-menu'
+import { CellButton } from '@/shared/ui/cell-button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 
-const LOCALE_MENU_CONTENT_CLASS = 'flex min-w-32 flex-col gap-px rounded-none bg-background p-px shadow-none ring-0'
-const LOCALE_MENU_ITEM_CLASS = 'rounded-none bg-card px-4 py-2.5 text-xs font-medium focus:bg-muted focus:text-foreground'
+const LOCALE_MENU_CONTENT_CLASS = 'min-w-32'
 
 export const LocaleSwitcher: FC = () => {
     const t = useTranslations('common.localeSwitcher')
@@ -24,15 +23,15 @@ export const LocaleSwitcher: FC = () => {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant='cell' size='cell' aria-label={t('menuAria')}>
+                <CellButton className='max-sm:w-11 max-sm:px-0' aria-label={t('menuAria')}>
                     <LanguagesIcon aria-hidden />
-                    {t(`names.${locale}`)}
-                    <ChevronDownIcon aria-hidden />
-                </Button>
+                    <span className='max-sm:hidden'>{t(`names.${locale}`)}</span>
+                    <ChevronDownIcon className='max-sm:hidden!' aria-hidden />
+                </CellButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent className={LOCALE_MENU_CONTENT_CLASS}>
                 {routing.locales.map((item) => (
-                    <DropdownMenuItem className={LOCALE_MENU_ITEM_CLASS} key={item} onSelect={() => switchLocale(item)}>
+                    <DropdownMenuItem key={item} onSelect={() => switchLocale(item)}>
                         {t(`names.${item}`)}
                     </DropdownMenuItem>
                 ))}

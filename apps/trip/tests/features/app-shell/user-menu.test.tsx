@@ -7,15 +7,14 @@ const Passthrough = ({ children }: PropsWithChildren) => <div>{children}</div>
 const DropdownMenuItem = ({ children, asChild, onSelect }: PropsWithChildren<{ asChild?: boolean; onSelect?: () => void }>) =>
     asChild ? <div>{children}</div> : <button onClick={onSelect}>{children}</button>
 
-mock.module('@/shared/ui/dropdown-menu', () => ({
+mock.module('@sharpening/core/components/dropdown-menu', () => ({
     DropdownMenu: Passthrough,
     DropdownMenuContent: Passthrough,
     DropdownMenuItem,
     DropdownMenuLabel: Passthrough,
     DropdownMenuSeparator: () => null,
-    DropdownMenuSub: Passthrough,
-    DropdownMenuSubContent: Passthrough,
-    DropdownMenuSubTrigger: Passthrough,
+    DropdownMenuRadioGroup: Passthrough,
+    DropdownMenuRadioItem: Passthrough,
     DropdownMenuTrigger: ({ children, ...props }: PropsWithChildren<ComponentProps<'button'>>) => <button {...props}>{children}</button>,
 }))
 mock.module('@/shared/ui/theme-toggle', () => ({ ThemeToggle: () => null }))

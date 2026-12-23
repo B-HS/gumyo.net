@@ -4,7 +4,7 @@ import { StarIcon } from 'lucide-react'
 import { Link } from '@/i18n/navigation'
 import type { FC } from 'react'
 import { cn } from '@/shared/lib/utils'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 
 export type RailFavorite = { id: string; title: string; code: string | null }
 
@@ -18,7 +18,7 @@ export const RailFavoriteItem: FC<RailFavoriteItemProps> = ({ id, title, code, i
     const link = (
         <Link
             className={cn(
-                'flex h-9 w-full shrink-0 items-center gap-3 rounded-none px-3 text-sm font-normal text-sidebar-foreground outline-none',
+                'flex h-9 w-full shrink-0 items-center gap-3 px-3 text-sm font-normal text-sidebar-foreground outline-none',
                 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring',
                 isActive && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground',
                 isCollapsed && 'justify-center px-0',

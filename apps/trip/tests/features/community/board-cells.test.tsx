@@ -33,7 +33,7 @@ describe('BoardCells', () => {
         const row = container.querySelector('nav')
 
         expect(row?.className).toContain('gap-px')
-        expect(row?.className).toContain('bg-background')
+        expect(row?.className).toContain('bg-seam')
     })
 
     test('심 색을 바꿔 공개 표면에서도 쓸 수 있다', () => {

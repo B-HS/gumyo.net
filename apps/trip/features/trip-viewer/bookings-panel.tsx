@@ -7,7 +7,7 @@ import type { FC } from 'react'
 import type { TripBookingDetail } from '@/entities/trip/trip.type'
 import { formatRatio, toPercent } from '@/features/trip-viewer/trip-viewer-format'
 import { cn } from '@/shared/lib/utils'
-import { Checkbox } from '@/shared/ui/checkbox'
+import { Checkbox } from '@sharpening/core/components/checkbox'
 import { AnimatedProgress } from '@/shared/ui/motion/animated-progress'
 import { StaggerItem, StaggerList } from '@/shared/ui/motion/stagger-list'
 
@@ -30,7 +30,7 @@ export const BookingsPanel: FC<BookingsPanelProps> = ({ bookings, bookingNote, c
     const completedCount = bookings.filter((booking) => checkedSet.has(booking.id)).length
 
     return (
-        <section className={cn('trip-print-panel flex flex-col gap-px', isPrintLayout && 'print:gap-px')}>
+        <section className={cn('trip-print-panel flex flex-col gap-px bg-seam', isPrintLayout && 'print:gap-px')}>
             <h2 className='bg-card p-3 text-base font-semibold tracking-tight'>{t('bookingsTitle')}</h2>
             {bookingNote && <p className='bg-card p-3 text-sm leading-relaxed break-keep'>{bookingNote}</p>}
             <div className='flex flex-col gap-1 bg-card p-3'>
@@ -40,7 +40,7 @@ export const BookingsPanel: FC<BookingsPanelProps> = ({ bookings, bookingNote, c
                 <AnimatedProgress value={toPercent(completedCount, bookings.length)} label={t('completedRatioAria')} />
             </div>
             {isCheckable && !isPrintLayout && <p className='bg-card p-3 text-xs break-keep text-muted-foreground print:hidden'>{t('storageHint')}</p>}
-            <StaggerList as='div' className='grid gap-px sm:grid-cols-2 xl:grid-cols-3'>
+            <StaggerList as='div' className='grid gap-px overflow-hidden bg-card *:shadow-[0_0_0_1px_var(--seam)] sm:grid-cols-2 xl:grid-cols-3'>
                 {bookings.map((booking) => (
                     <StaggerItem
                         key={booking.id}
@@ -49,7 +49,7 @@ export const BookingsPanel: FC<BookingsPanelProps> = ({ bookings, bookingNote, c
                             {isCheckable && !isPrintLayout && (
                                 <Checkbox
                                     id={`booking-check-${booking.id}`}
-                                    className='mt-0.5 rounded-none'
+                                    className='mt-0.5'
                                     checked={checkedSet.has(booking.id)}
                                     aria-label={t('bookingCheckAria', { title: booking.title })}
                                     onCheckedChange={(checked) => onToggle?.(booking.id, checked === true)}

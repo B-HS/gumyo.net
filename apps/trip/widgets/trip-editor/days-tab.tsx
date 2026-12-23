@@ -47,7 +47,7 @@ export const DaysTab: FC<TripEditorTabProps> = ({ tripId, detail, onSaved }) => 
     }
 
     return (
-        <div className='grid gap-px bg-background lg:grid-cols-[18rem_minmax(0,1fr)]'>
+        <div className='grid gap-px bg-seam lg:grid-cols-[18rem_minmax(0,1fr)]'>
             <DayList
                 days={detail.days}
                 selectedDayId={editingDayId}

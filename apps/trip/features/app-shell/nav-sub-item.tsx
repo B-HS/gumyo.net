@@ -16,7 +16,7 @@ type NavSubItemProps<T extends string> = Omit<NavChildLink<T>, 'matchPrefix'> & 
 export const NavSubItem = <T extends string>({ href, label, isActive, onNavigate }: NavSubItemProps<T>) => (
     <Link
         className={cn(
-            'relative flex w-full shrink-0 items-center rounded-none px-3 text-sm text-sidebar-foreground outline-none',
+            'relative flex w-full shrink-0 items-center px-3 text-sm text-sidebar-foreground outline-none',
             'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-3 focus-visible:ring-sidebar-ring',
             NAV_SUB_ITEM_HEIGHT,
             isActive && 'text-sidebar-accent-foreground',

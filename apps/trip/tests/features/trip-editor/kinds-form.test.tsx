@@ -2,7 +2,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { CSSProperties, PropsWithChildren, Ref } from 'react'
 import type { ScheduleKindInput, ScheduleKindsSaveValues } from '@/entities/trip/trip.validate'
-import { TooltipProvider } from '@/shared/ui/tooltip'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 
 type MotionStubProps = PropsWithChildren<{ className?: string; style?: CSSProperties; ref?: Ref<HTMLDivElement> }>
 

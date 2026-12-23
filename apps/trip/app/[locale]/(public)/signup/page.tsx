@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { Suspense } from 'react'
 import { AuthCard } from '@/features/auth/auth-card'
-import { Skeleton } from '@/shared/ui/skeleton'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { SignupWidget } from '@/widgets/auth/signup-widget'
 import { createPageMetadata } from '@/shared/lib/metadata'
 
@@ -34,7 +34,7 @@ const SignupPage = () => {
                         </Link>
                     </>
                 }>
-                <Suspense fallback={<Skeleton className='h-96 w-full rounded-md' />}>
+                <Suspense fallback={<Skeleton className='h-96 w-full' />}>
                     <SignupWidget />
                 </Suspense>
             </AuthCard>

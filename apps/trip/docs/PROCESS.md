@@ -1,6 +1,6 @@
 # PROCESS — trip
 
-> 최종 갱신: 2026-09-12 · 인증 확장 6단계 구현: 조건부 GitHub·Naver OAuth, Cloudflare Email Worker 이메일 인증, 가입 필수 약관 동의·법적 페이지, `trip_user_consent` 마이그레이션 0010 생성. 검증 결과는 `docs/HANDOFF.md` 기준.
+> 최종 갱신: 2026-12-23 · 디자인 시스템을 Sharpening 으로 교체(ADR-0042).
 > 기준 문서: `~/.claude/convention/*.md`, `~/personal-llm/*.md`, `docs/HANDOFF.md`(세션 진입점), `docs/ARCHITECTURE.md`, `docs/acknowledge/README.md`
 
 ## 완료 — 초기 구축 (2026-09-09, Phase 1~3)
@@ -64,6 +64,8 @@
 - [x] 8단계. 로드맵 10 SEO·GEO·JSON-LD·Analytics·Speed Insights(ADR-0030, hreflang·locale 별 sitemap 포함). 운영 지표 확인은 배포 후 작업.
 - [x] 9단계. 개발자 API: ADR-0041, bearer token lifecycle, `/api/v1` owner-scoped endpoints, OpenAPI JSON, docs, rate-limit and auth tests. Migration 0012 follows 0010 consent and 0011 AI.
 
+- [x] 10단계. Sharpening 전환(ADR-0042): shadcn 파일 52개 삭제, 머리줄·선·표 모양 목록으로 재구성, 정보 열 이동, 인쇄 문서는 이전 배치 유지. 원본에 있던 결함 세 가지도 함께 고쳤다: 회원가입의 비밀번호 보기 라벨과 댓글 차단 대화상자의 번역 누락, 좁은 화면의 공개 머리글 넘침.
+
 ## 미착수
 
 - [ ] QA 잔여: 모바일 Sheet 닫힘 포커스 복귀, 편집기 검증 오류 문구 한국어화(사용자가 직접 본 뒤 결정), 일정 종류 `key` 입력란 노출 여부, R2 설정 후 이미지 업로드
@@ -86,6 +88,5 @@
 - 지구본 히트 테스트(ADR-0035): 포인터 핸들러는 **이미 그리는 글로우 튜브**에 붙인다. 별도의 보이지 않는 히트 mesh 를 겹치면 "보이는 선 ≠ 잡히는 선" 이 되어 이웃 호를 잡는다(실측으로 확인·되돌림). 호를 굵게 잡고 싶으면 `GLOBE_ARC_STYLE` 의 `radiusScale` 로 조절한다.
 - 검증 횟수(사용자 지시 2026-09-10, ADR-0036 §6): **검증은 한 번만 한다.** 구현 에이전트가 typecheck·lint·prettier·`bun test`(필요하면 자체 브라우저 확인)까지 끝내면 별도의 리뷰·실측·재확인 단계를 두지 않고 문서 → 배포로 간다. 라이트·다크 전수 실측·리뷰 렌즈는 사용자가 따로 요청할 때만 넣는다. 4-4d·4-4e 처럼 "구현 → 리뷰 → 수정 → 실측 → 수정 → 재확인" 5단계로 도는 것은 과하다는 지적이다.
 - 환경변수(ADR-0036 §5): 키 목록·용도·발급 방법·로컬/Vercel/빌드 타임 여부는 **`docs/env.md` 가 정본**이다(코드 정본은 `shared/lib/env.ts`·`next.config.ts`). `.env.example` 은 AI 가 읽지도 쓰지도 못하므로 붙여 넣을 블록을 그 문서 §2 에 둔다. 새 키가 생기면 이름만 문서와 `.env.example` 에 더한다.
-- 섹션 배경 계층(ADR-0036): 새 화면을 만들 때 페이지 대문·섹션 제목 스트립은 `bg-muted`, 그 아래 목록·카드 블록은 `bg-card` 다. 스트립과 블록을 둘 다 `bg-card` 로 두면 1px 심만 남아 계층이 무너진다.
+- 화면 규칙(ADR-0042): 새 화면은 `PageBar` → `SubBar` → `SectionBar` → `bg-card` 내용 순서로 쌓고 선은 `gap-px bg-seam` 으로 만든다.
 - 게시판 진입 경로(ADR-0036): 레일 tree · 공개 헤더 드롭다운 · `BoardCells`(홈·인트로) · `/boards` 인덱스 넷이 전부 `DEFAULT_BOARDS` 를 읽는다. 게시판을 추가하면 마이그레이션 시드와 이 상수만 고치면 넷이 따라온다.
-- 문서 드리프트(알고 있음): 라이트 `--sidebar-border` 를 `--palette-neutral-708` 로 올려 `docs/DESIGN.md` 139·235 행(`neutral-900` = sidebar-border light)과 어긋난다. DESIGN 은 외부 원본이라 팔레트 표는 고치지 않는다(ADR-0034 §6).

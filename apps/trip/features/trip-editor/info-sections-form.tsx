@@ -13,7 +13,7 @@ import { EditorToolbar } from '@/features/trip-editor/editor-toolbar'
 import { InfoSectionRow } from '@/features/trip-editor/info-section-row'
 import { SortableRow } from '@/features/trip-editor/sortable-row'
 import { SortableRows } from '@/features/trip-editor/sortable-rows'
-import { Button } from '@/shared/ui/button'
+import { CellButton } from '@/shared/ui/cell-button'
 
 const EMPTY_SECTION = { title: '', isDefaultOpen: false, blocks: [] } satisfies InfoSectionInput
 
@@ -52,10 +52,10 @@ export const InfoSectionsForm: FC<InfoSectionsFormProps> = ({ defaultValues, onS
                     description={t('description')}
                     count={rows.fields.length}
                     action={
-                        <Button type='button' variant='cell' size='cell' onClick={() => rows.append(EMPTY_SECTION)}>
+                        <CellButton type='button' onClick={() => rows.append(EMPTY_SECTION)}>
                             <PlusIcon />
                             {t('add')}
-                        </Button>
+                        </CellButton>
                     }
                 />
                 {rows.fields.length === 0 ? (

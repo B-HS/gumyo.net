@@ -26,7 +26,7 @@ export const PublicTripCard: FC<PublicTripCardProps> = ({ trip }) => {
     return (
         <article className='relative flex h-full w-full min-w-0 flex-col gap-2 bg-card p-3 transition-colors focus-within:bg-accent hover:bg-accent'>
             {trip.eyebrow !== null && <p className='truncate font-mono text-2xs tracking-widest text-muted-foreground uppercase'>{trip.eyebrow}</p>}
-            <Link className='min-w-0 rounded-none outline-none before:absolute before:inset-0 before:content-[""]' href={`/s/${trip.shareSlug}`}>
+            <Link className='min-w-0 outline-none before:absolute before:inset-0 before:content-[""]' href={`/s/${trip.shareSlug}`}>
                 <h3 className='truncate text-sm font-medium text-card-foreground'>{trip.title}</h3>
             </Link>
             {trip.destinations.length > 0 && (

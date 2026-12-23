@@ -20,15 +20,10 @@ const renderList = async () => render(await ExploreList({ sort: 'recent', page: 
 afterEach(cleanup)
 
 describe('ExploreList', () => {
-    test('페이지 헤더를 muted 스트립으로 올린다', async () => {
+    test('페이지 제목과 정렬 링크를 그리고 현재 정렬을 표시한다', async () => {
         await renderList()
-
-        expect(screen.getByRole('heading', { name: '탐색' }).parentElement?.className).toContain('bg-muted')
-    })
-
-    test('정렬 스트립은 기존 background 심을 유지한다', async () => {
-        const { container } = await renderList()
-
-        expect(container.querySelector('nav')?.className).toContain('bg-background')
+        expect(screen.getByRole('heading', { level: 1, name: '탐색' })).toBeDefined()
+        expect(screen.getByRole('link', { name: '최신순' }).getAttribute('aria-current')).toBe('page')
+        expect(screen.getByRole('link', { name: '인기순' }).getAttribute('aria-current')).toBeNull()
     })
 })

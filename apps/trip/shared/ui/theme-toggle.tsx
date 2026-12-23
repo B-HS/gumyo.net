@@ -4,7 +4,7 @@ import { MoonIcon, SunIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import { useSyncExternalStore, type ComponentProps, type FC } from 'react'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@sharpening/core/components/button'
 
 const subscribeToNothing = () => () => {}
 const getMountedSnapshot = () => true

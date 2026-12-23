@@ -87,7 +87,7 @@
 
 ## 9. 문서 지도
 
-`docs/CONVENTIONS.md`(React Compiler·i18n·리팩터링 강제 규칙)·`docs/PROCESS.md`(작업 체크리스트)·`docs/ARCHITECTURE.md`(구조)·`docs/roadmap.md`(진행 표)·`docs/acknowledge/`(ADR 0001~0041)·`docs/memory/`(data-model·research 메모)·`docs/history/`(세션 로그)·`docs/DESIGN.md`(비주얼 SSOT)·`docs/env.md`(env 발급).
+`docs/CONVENTIONS.md`(React Compiler·i18n·리팩터링 강제 규칙)·`docs/PROCESS.md`(작업 체크리스트)·`docs/ARCHITECTURE.md`(구조)·`docs/roadmap.md`(진행 표)·`docs/acknowledge/`(ADR 0001~0042)·`docs/memory/`(data-model·research 메모)·`docs/history/`(세션 로그)·`docs/acknowledge/0042-sharpening-design-system.md`(화면 규칙)·`docs/env.md`(env 발급).
 
 ## 10. 전용 인쇄 문서 (2026-09-13)
 

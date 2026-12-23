@@ -10,9 +10,9 @@ import { tripCreateSchema, type TripCreateInput, type TripCreateValues } from '@
 import { CountryCombobox } from '@/features/trips/country-combobox'
 import { DEFAULT_COUNTRY_CODE } from '@/shared/constant/countries'
 import { TRIP_DESTINATION_CITY_MAX_LENGTH, TRIP_DESTINATION_MIN_COUNT } from '@/shared/constant/trip'
-import { Button } from '@/shared/ui/button'
-import { Field, FieldDescription, FieldError as FieldErrorMessage, FieldGroup, FieldLabel } from '@/shared/ui/field'
-import { Input } from '@/shared/ui/input'
+import { Button } from '@sharpening/core/components/button'
+import { Field, FieldDescription, FieldError as FieldErrorMessage, FieldGroup, FieldLabel } from '@sharpening/core/components/field'
+import { Input } from '@sharpening/core/components/input'
 
 const CUSTOM_ISSUE_TYPE = 'custom'
 const ROW_NUMBER_PAD = 2
@@ -122,16 +122,15 @@ export const TripCreateForm: FC<TripCreateFormProps> = ({ isPending, onSubmit })
                                 </Button>
                             </div>
                         ))}
-                        <div className='flex w-fit gap-px bg-background'>
-                            <Button
-                                type='button'
-                                variant='cell'
-                                size='cell'
-                                onClick={() => rows.append({ countryCode: DEFAULT_COUNTRY_CODE, city: null })}>
-                                <PlusIcon aria-hidden />
-                                {t('labels.addCountry')}
-                            </Button>
-                        </div>
+                        <Button
+                            className='w-fit'
+                            type='button'
+                            variant='outline'
+                            size='sm'
+                            onClick={() => rows.append({ countryCode: DEFAULT_COUNTRY_CODE, city: null })}>
+                            <PlusIcon aria-hidden />
+                            {t('labels.addCountry')}
+                        </Button>
                     </div>
                     <FieldErrorMessage>{destinationsError}</FieldErrorMessage>
                 </Field>
@@ -164,11 +163,9 @@ export const TripCreateForm: FC<TripCreateFormProps> = ({ isPending, onSubmit })
                     <FieldErrorMessage>{periodNoteError}</FieldErrorMessage>
                 </Field>
             </FieldGroup>
-            <div className='flex w-fit gap-px self-end bg-background'>
-                <Button type='submit' variant='cellPrimary' size='cell' disabled={isPending}>
-                    {isPending ? t('labels.submitting') : t('labels.submit')}
-                </Button>
-            </div>
+            <Button className='self-end' type='submit' disabled={isPending}>
+                {isPending ? t('labels.submitting') : t('labels.submit')}
+            </Button>
         </form>
     )
 }

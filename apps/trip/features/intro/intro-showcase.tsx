@@ -57,7 +57,7 @@ export const IntroShowcase: FC = () => {
     return (
         <section className='mx-auto w-full max-w-7xl px-6 py-16'>
             <IntroSectionHeading eyebrow={t('eyebrow')} title={t('title')} description={t('description')} />
-            <Reveal className='mt-10 flex flex-col gap-px overflow-hidden rounded-md border border-border bg-border shadow-sm'>
+            <Reveal className='mt-10 flex flex-col gap-px overflow-hidden border border-border bg-seam'>
                 <div className='flex flex-col gap-3 bg-card p-5'>
                     <div className='flex items-baseline justify-between gap-4'>
                         <div className='flex items-baseline gap-2'>
@@ -71,7 +71,7 @@ export const IntroShowcase: FC = () => {
                     <AnimatedProgress value={completedPercent} label={t('progressLabel')} />
                 </div>
                 <motion.ul
-                    className='flex flex-col gap-px bg-border'
+                    className='flex flex-col gap-px bg-seam'
                     variants={LIST_VARIANTS}
                     initial={REST}
                     whileInView={DONE}
@@ -80,7 +80,7 @@ export const IntroShowcase: FC = () => {
                         <motion.li key={item.id} variants={ROW_VARIANTS} className='flex items-start gap-3 bg-card p-4'>
                             <span
                                 className={cn(
-                                    'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-none',
+                                    'mt-0.5 flex size-4 shrink-0 items-center justify-center',
                                     item.isCompleted ? 'bg-primary text-primary-foreground' : 'bg-muted',
                                 )}>
                                 {item.isCompleted && (

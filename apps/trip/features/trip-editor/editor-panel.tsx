@@ -1,28 +1,21 @@
-'use client'
-
 import type { FC, PropsWithChildren, ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
+import { SectionBar, type SectionBarProps } from '@/shared/ui/section-bar'
 
-type EditorPanelProps = PropsWithChildren<{
-    title: string
-    description?: string
-    count?: number
-    action?: ReactNode
-    contentClassName?: string
-}>
+type EditorPanelProps = PropsWithChildren<
+    Pick<SectionBarProps, 'title' | 'description' | 'count'> & {
+        action?: ReactNode
+        contentClassName?: string
+    }
+>
 
 export const EditorPanel: FC<EditorPanelProps> = ({ title, description, count, action, contentClassName, children }) => (
-    <section className='flex flex-col gap-3 bg-card p-3'>
-        <header className='flex flex-wrap items-center justify-between gap-2'>
-            <div className='flex min-w-0 flex-col gap-0.5'>
-                <h2 className='flex items-center gap-2 text-sm font-medium'>
-                    {title}
-                    {count !== undefined && <span className='font-mono text-xs text-muted-foreground tabular-nums'>{count}</span>}
-                </h2>
-                {description !== undefined && <p className='text-xs text-muted-foreground'>{description}</p>}
-            </div>
+    <section className='flex flex-col gap-px bg-seam'>
+        <SectionBar title={title} description={description} count={count}>
             {action}
-        </header>
-        <div className={cn('flex flex-col gap-3', contentClassName)}>{children}</div>
+        </SectionBar>
+        <div className='bg-card px-3 py-4'>
+            <div className={cn('flex flex-col gap-4', contentClassName)}>{children}</div>
+        </div>
     </section>
 )

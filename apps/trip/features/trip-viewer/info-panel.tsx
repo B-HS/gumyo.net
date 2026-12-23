@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { TripInfoBlock, TripInfoSectionDetail } from '@/entities/trip/trip.type'
 import { DaySummaryTable, type DaySummaryRow } from '@/features/trip-viewer/day-summary-table'
 import { cn } from '@/shared/lib/utils'
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/ui/accordion'
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@sharpening/core/components/accordion'
 
 type InfoBlockGroup = { key: string; kind: 'bullet-list'; blocks: TripInfoBlock[] } | { key: string; kind: 'single'; block: TripInfoBlock }
 
@@ -66,7 +66,7 @@ export const InfoPanel: FC<InfoPanelProps> = ({ sections, days, isPrintLayout = 
         })
 
     return (
-        <section className={cn('trip-print-panel flex flex-col gap-px', isPrintLayout && 'print:gap-px')}>
+        <section className={cn('trip-print-panel flex flex-col gap-px bg-seam', isPrintLayout && 'print:gap-px')}>
             <h2 className='bg-card p-3 text-base font-semibold tracking-tight'>{t('infoTitle')}</h2>
             {isPrintLayout ? (
                 sections.map((section) => (
@@ -78,12 +78,14 @@ export const InfoPanel: FC<InfoPanelProps> = ({ sections, days, isPrintLayout = 
             ) : (
                 <Accordion
                     type='multiple'
-                    className='gap-px bg-background bg-card px-3'
+                    className='flex flex-col gap-px bg-seam'
                     defaultValue={sections.filter((section) => section.isDefaultOpen).map((section) => section.id)}>
                     {sections.map((section) => (
                         <AccordionItem key={section.id} value={section.id} className='border-b-0 bg-card'>
-                            <AccordionTrigger className='px-3 py-3 text-sm font-medium hover:no-underline'>{section.title}</AccordionTrigger>
-                            <AccordionContent className='flex flex-col gap-3 px-3 pb-3'>{renderBlocks(section.blocks)}</AccordionContent>
+                            <AccordionTrigger className='px-3 py-3 text-sm'>{section.title}</AccordionTrigger>
+                            <AccordionContent className='flex flex-col gap-3 px-3 pb-4 text-foreground'>
+                                {renderBlocks(section.blocks)}
+                            </AccordionContent>
                         </AccordionItem>
                     ))}
                 </Accordion>

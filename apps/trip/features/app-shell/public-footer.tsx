@@ -15,9 +15,9 @@ export const PublicFooter: FC<PublicFooterProps> = ({ year }) => {
             <div className='mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-6 text-sm text-muted-foreground'>
                 <p className='font-medium text-foreground'>Trip</p>
                 <p>{t('footer.tagline')}</p>
-                <nav className='mt-2 flex flex-wrap gap-px bg-background' aria-label={t('footer.navigation')}>
+                <nav className='my-1 flex flex-wrap gap-4' aria-label={t('footer.navigation')}>
                     <Link
-                        className='bg-card px-3 py-2 text-xs font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50'
+                        className='text-xs font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50'
                         href={DEVELOPERS_PATH}>
                         {t('nav.developers')}
                     </Link>

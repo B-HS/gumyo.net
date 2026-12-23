@@ -6,10 +6,10 @@ import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-reac
 import { useLocale, useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import type { TripDayDetail } from '@/entities/trip/trip.type'
-import { formatMonthDay, formatRatio } from '@/features/trip-viewer/trip-viewer-format'
+import { formatMonthDay, formatRatio, toPercent } from '@/features/trip-viewer/trip-viewer-format'
 import { cn } from '@/shared/lib/utils'
 import { Calendar } from '@/shared/ui/calendar'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
+import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
 
 export type DayPickerItem = Pick<TripDayDetail, 'id' | 'date' | 'shortLabel'> & {
     completedCount: number
@@ -102,18 +102,18 @@ export const DayPicker: FC<DayPickerProps> = ({ days, activeDayIndex, panelId, o
 
     return (
         <nav className='flex flex-col bg-background' aria-label={t('dayNavAria')} onKeyDown={handleKeyDown}>
-            <div className='flex items-stretch gap-px'>
+            <div className='flex items-stretch gap-px bg-seam'>
                 {isOverflowing && (
                     <button
                         type='button'
                         aria-label={t('prevDayAria')}
                         disabled={!scrollState.canScrollPrev}
-                        className='flex w-9 shrink-0 items-center justify-center bg-card text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-card'
+                        className='flex w-9 shrink-0 items-center justify-center bg-background text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:text-muted-foreground/40 disabled:hover:bg-background'
                         onClick={() => scrollByPage(-1)}>
                         <ChevronLeftIcon aria-hidden className='size-4' />
                     </button>
                 )}
-                <div ref={scrollRef} className='flex min-w-0 flex-1 snap-x snap-proximity [scrollbar-width:none] gap-px overflow-x-auto'>
+                <div ref={scrollRef} className='flex min-w-0 flex-1 snap-x snap-proximity [scrollbar-width:none] gap-px overflow-x-auto bg-seam'>
                     {days.map((day, dayIndex) => (
                         <button
                             key={day.id}
@@ -123,20 +123,23 @@ export const DayPicker: FC<DayPickerProps> = ({ days, activeDayIndex, panelId, o
                             aria-controls={panelId}
                             onClick={() => onSelect(dayIndex)}
                             className={cn(
-                                'flex min-h-16 flex-1 shrink-0 snap-start flex-col justify-center gap-0.5 rounded-none px-3 py-2 text-left outline-none',
+                                'relative flex min-h-20 flex-1 shrink-0 snap-start flex-col justify-center gap-1 px-3 py-2 text-start outline-none',
                                 DAY_CELL_WIDTH_CLASS,
-                                'focus-visible:ring-3 focus-visible:ring-ring/50',
-                                dayIndex === activeDayIndex ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground hover:bg-muted',
+                                'focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+                                dayIndex === activeDayIndex
+                                    ? 'bg-card shadow-[inset_0_-1px_0_0_var(--sp-foreground)]'
+                                    : 'bg-background hover:bg-muted',
                             )}>
-                            <strong className='block font-mono text-xs font-medium tabular-nums'>{formatMonthDay(day.date)}</strong>
-                            <span className='block truncate text-xs'>{day.shortLabel}</span>
-                            <small
-                                className={cn(
-                                    'block font-mono text-2xs tabular-nums',
-                                    dayIndex === activeDayIndex ? 'text-primary-foreground' : 'text-muted-foreground',
-                                )}>
+                            <span className='block truncate font-mono text-2xs text-muted-foreground tabular-nums'>{formatMonthDay(day.date)}</span>
+                            <strong className='block truncate text-sm font-semibold'>{day.shortLabel}</strong>
+                            <small className='block font-mono text-2xs text-muted-foreground tabular-nums'>
                                 {formatRatio(day.completedCount, day.totalCount)}
                             </small>
+                            <span
+                                aria-hidden
+                                className='absolute bottom-0 left-0 h-0.5 bg-foreground transition-[width] duration-240 ease-standard'
+                                style={{ width: `${toPercent(day.completedCount, day.totalCount)}%` }}
+                            />
                         </button>
                     ))}
                 </div>
@@ -145,7 +148,7 @@ export const DayPicker: FC<DayPickerProps> = ({ days, activeDayIndex, panelId, o
                         type='button'
                         aria-label={t('nextDayAria')}
                         disabled={!scrollState.canScrollNext}
-                        className='flex w-9 shrink-0 items-center justify-center bg-card text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-40 disabled:hover:bg-card'
+                        className='flex w-9 shrink-0 items-center justify-center bg-background text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:text-muted-foreground/40 disabled:hover:bg-background'
                         onClick={() => scrollByPage(1)}>
                         <ChevronRightIcon aria-hidden className='size-4' />
                     </button>
@@ -155,14 +158,14 @@ export const DayPicker: FC<DayPickerProps> = ({ days, activeDayIndex, panelId, o
                         <button
                             type='button'
                             aria-label={t('pickDateAria')}
-                            className='flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 bg-card text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50'>
+                            className='flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 bg-background text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
                             <CalendarDaysIcon aria-hidden className='size-4' />
                             <span className='font-mono text-2xs tabular-nums'>
                                 {activeDayIndex + 1}/{days.length}
                             </span>
                         </button>
                     </PopoverTrigger>
-                    <PopoverContent align='end' className='w-auto rounded-none p-0'>
+                    <PopoverContent align='end' className='w-auto p-0'>
                         <Calendar
                             mode='single'
                             locale={calendarLocale}
@@ -177,7 +180,7 @@ export const DayPicker: FC<DayPickerProps> = ({ days, activeDayIndex, panelId, o
             {isOverflowing && (
                 <div aria-hidden className='relative h-0.5 bg-card'>
                     <div
-                        className='absolute inset-y-0 bg-foreground/40 transition-[left,width] duration-(--motion-bar-duration) ease-(--motion-ease-standard)'
+                        className='absolute inset-y-0 bg-foreground/40 transition-[left,width] duration-240 ease-standard'
                         style={{ left: `${scrollState.thumbStart * 100}%`, width: `${scrollState.thumbSize * 100}%` }}
                     />
                 </div>

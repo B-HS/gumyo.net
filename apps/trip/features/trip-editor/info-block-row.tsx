@@ -8,9 +8,9 @@ import { EditorField } from '@/features/trip-editor/editor-field'
 import { EDITOR_INPUT_CLASS, EDITOR_TEXTAREA_CLASS, EMPTY_TO_NULL } from '@/features/trip-editor/editor-form'
 import type { InfoSectionsFormInput, InfoSectionsFormValues } from '@/features/trip-editor/editor-schema'
 import { INFO_BLOCK_KINDS } from '@/shared/constant/trip'
-import { Input } from '@/shared/ui/input'
-import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
-import { Textarea } from '@/shared/ui/textarea'
+import { Input } from '@sharpening/core/components/input'
+import { NativeSelect } from '@sharpening/core/components/native-select'
+import { Textarea } from '@sharpening/core/components/textarea'
 
 type InfoBlockRowProps = {
     sectionIndex: number
@@ -32,13 +32,12 @@ export const InfoBlockRow: FC<InfoBlockRowProps> = ({ sectionIndex, blockIndex }
                 <NativeSelect
                     id={`${fieldId}-kind`}
                     className='w-full'
-                    size='sm'
                     aria-invalid={!!errors?.kind}
                     {...register(`items.${sectionIndex}.blocks.${blockIndex}.kind`)}>
                     {INFO_BLOCK_KINDS.map((blockKind) => (
-                        <NativeSelectOption key={blockKind} value={blockKind}>
+                        <option key={blockKind} value={blockKind}>
                             {t(`kinds.${blockKind}`)}
-                        </NativeSelectOption>
+                        </option>
                     ))}
                 </NativeSelect>
             </EditorField>

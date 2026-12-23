@@ -14,7 +14,7 @@ export const PostList: FC<PostListProps> = ({ posts, showBoard, emptyLabel, clas
     if (posts.length === 0) return <p className='bg-card p-6 text-center text-xs text-muted-foreground'>{emptyLabel}</p>
 
     return (
-        <ul className={cn('flex flex-col gap-px bg-background', className)}>
+        <ul className={cn('flex flex-col gap-px bg-seam', className)}>
             {posts.map((post) => (
                 <li key={post.id}>
                     <PostRow post={post} showBoard={showBoard} />

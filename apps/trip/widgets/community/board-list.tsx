@@ -8,7 +8,8 @@ import { PostList } from '@/features/community/post-list'
 import { SearchForm } from '@/features/community/search-form'
 import { PAGE_PARAM, SEARCH_QUERY_PARAM } from '@/shared/constant/community'
 import { LOGIN_PATH } from '@/shared/constant/route'
-import { Button } from '@/shared/ui/button'
+import { CellButton } from '@/shared/ui/cell-button'
+import { PageBar } from '@/shared/ui/page-bar'
 
 export type BoardListProps = {
     board: Board
@@ -19,31 +20,26 @@ export type BoardListProps = {
 
 export const BoardList: FC<BoardListProps> = ({ board, posts, query, isSignedIn }) => {
     const t = useTranslations('community.board')
-    const tKinds = useTranslations('community.boardKind')
     const tEmpty = useTranslations('community.empty')
 
     return (
-        <div className='flex flex-1 flex-col gap-px'>
-            <section className='flex flex-col gap-1 bg-card p-3'>
-                <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>{tKinds(board.kind)}</p>
-                <h1 className='text-2xl font-semibold tracking-tight'>{board.name}</h1>
-                {board.description !== null && <p className='text-xs text-muted-foreground'>{board.description}</p>}
-                <p className='font-mono text-2xs text-muted-foreground tabular-nums'>{t('total', { count: posts.total })}</p>
-            </section>
-            <div className='flex flex-wrap items-stretch gap-px bg-background'>
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
+            <PageBar title={board.name} description={board.description ?? undefined}>
+                <p className='hidden items-center bg-background px-3 font-mono text-2xs text-muted-foreground tabular-nums sm:flex'>
+                    {t('total', { count: posts.total })}
+                </p>
+
                 {isSignedIn ? (
-                    <Button variant='cellPrimary' size='cell' asChild>
+                    <CellButton tone='primary' asChild>
                         <Link href={`/boards/${board.key}/new`}>{t('write')}</Link>
-                    </Button>
+                    </CellButton>
                 ) : (
-                    <Button variant='cell' size='cell' asChild>
+                    <CellButton asChild>
                         <Link href={`${LOGIN_PATH}?next=/boards/${board.key}/new`}>{t('writeSignedOut')}</Link>
-                    </Button>
+                    </CellButton>
                 )}
-                <div className='flex min-w-0 flex-1 flex-col'>
-                    <SearchForm action={`/boards/${board.key}`} defaultQuery={query} />
-                </div>
-            </div>
+            </PageBar>
+            <SearchForm action={`/boards/${board.key}`} defaultQuery={query} />
             <PostList posts={posts.items} emptyLabel={query.length > 0 ? tEmpty('search') : tEmpty('post')} />
             <PaginationCells
                 page={posts.page}
@@ -52,7 +48,7 @@ export const BoardList: FC<BoardListProps> = ({ board, posts, query, isSignedIn 
                     query.length > 0 ? `?${SEARCH_QUERY_PARAM}=${encodeURIComponent(query)}&${PAGE_PARAM}=${nextPage}` : `?${PAGE_PARAM}=${nextPage}`
                 }
             />
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

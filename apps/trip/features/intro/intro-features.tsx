@@ -18,7 +18,7 @@ export const IntroFeatures: FC = () => {
                         key={feature.id}
                         as='li'
                         delay={index * MOTION_STAGGER}
-                        className='flex h-full flex-col gap-3 rounded-md border border-border bg-card p-5 shadow-sm'>
+                        className='flex h-full flex-col gap-3 border border-border bg-card p-5'>
                         <feature.icon aria-hidden className='size-5 text-muted-foreground' />
                         <h3 className='text-sm font-medium'>{t(`items.${feature.id}.title`)}</h3>
                         <p className='text-sm leading-7 text-muted-foreground'>{t(`items.${feature.id}.description`)}</p>

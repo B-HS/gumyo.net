@@ -20,8 +20,8 @@ import {
 import { useTranslations } from 'next-intl'
 import type { FC, ReactNode } from 'react'
 import { RICH_TEXT_HEADING_LEVELS } from '@/shared/constant/rich-text'
-import { Button } from '@/shared/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 
 const [HEADING_2_LEVEL, HEADING_3_LEVEL] = RICH_TEXT_HEADING_LEVELS
 
@@ -180,26 +180,26 @@ export const RichEditorToolbar: FC<RichEditorToolbarProps> = ({ editor, isUpload
     ]
 
     return (
-        <div className='flex flex-wrap gap-px bg-background'>
+        <div className='flex flex-wrap gap-px bg-seam'>
             {cells.map((cell) => (
                 <Tooltip key={cell.label}>
                     <TooltipTrigger asChild>
                         <span className='flex'>
-                            <Button
+                            <CellButton
                                 type='button'
-                                variant='cell'
-                                size='cellIcon'
+                                isIcon
                                 aria-label={cell.label}
                                 aria-pressed={cell.isActive}
                                 disabled={cell.isDisabled}
                                 onClick={cell.onSelect}>
                                 {cell.icon}
-                            </Button>
+                            </CellButton>
                         </span>
                     </TooltipTrigger>
                     <TooltipContent>{cell.hint ?? cell.label}</TooltipContent>
                 </Tooltip>
             ))}
+            <div aria-hidden className='min-w-0 flex-1 bg-background' />
         </div>
     )
 }

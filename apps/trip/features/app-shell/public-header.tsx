@@ -11,12 +11,12 @@ export const PublicHeader: FC<PublicHeaderProps> = ({ actions }) => {
     const t = useTranslations('common')
 
     return (
-        <header className='sticky top-0 z-50 h-12 w-full border-b border-border bg-background/60 supports-backdrop-filter:backdrop-blur-xs'>
-            <div className='mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-4 px-4'>
-                <Link className='text-sm font-extrabold tracking-tight' href='/'>
+        <header className='sticky top-0 z-50 h-header-mobile w-full border-b border-border bg-background md:h-header'>
+            <div className='mx-auto flex h-full w-full max-w-7xl items-stretch justify-between gap-4 ps-4'>
+                <Link className='flex shrink-0 items-center text-sm font-semibold tracking-tight' href='/'>
                     {SITE_NAME}
                 </Link>
-                <nav className='flex items-center gap-1' aria-label={t('nav.mainMenu')}>
+                <nav className='flex items-stretch gap-px bg-seam ps-px' aria-label={t('nav.mainMenu')}>
                     {actions}
                 </nav>
             </div>

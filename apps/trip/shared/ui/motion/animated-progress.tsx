@@ -24,9 +24,9 @@ export const AnimatedProgress: FC<AnimatedProgressProps> = ({ value, label, clas
             aria-valuemin={MIN_PERCENT}
             aria-valuemax={MAX_PERCENT}
             aria-valuenow={Math.round(percent)}
-            className={cn('h-1 w-full rounded-none bg-muted', className)}>
+            className={cn('h-1 w-full bg-muted', className)}>
             <motion.div
-                className='h-full rounded-none bg-foreground'
+                className='h-full bg-foreground'
                 initial={{ width: `${MIN_PERCENT}%` }}
                 whileInView={{ width: `${percent}%` }}
                 viewport={{ once: true }}

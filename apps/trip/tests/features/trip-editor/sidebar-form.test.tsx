@@ -2,7 +2,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { SidebarInput, SidebarValues } from '@/entities/trip/trip.validate'
 import { SidebarForm } from '@/features/trip-editor/sidebar-form'
-import { TooltipProvider } from '@/shared/ui/tooltip'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 
 const DEFAULT_VALUES = { sidebarNote: null, links: [] } satisfies SidebarInput
 

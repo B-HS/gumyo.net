@@ -8,8 +8,9 @@ import { useTranslations } from 'next-intl'
 import type { FC, PropsWithChildren } from 'react'
 import { MOTION_EASE_STANDARD, MOTION_FADE_DURATION } from '@/shared/lib/motion'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/tooltip'
+import { Button } from '@sharpening/core/components/button'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 
 const ROW_NUMBER_PAD = 2
 const ROW_NUMBER_OFFSET = 1
@@ -30,7 +31,7 @@ export const SortableRow: FC<SortableRowProps> = ({ id, index, removeLabel, onRe
     return (
         <motion.div
             ref={setNodeRef}
-            className={cn('flex items-stretch gap-px bg-background', isDragging && 'relative z-20 opacity-80', className)}
+            className={cn('flex items-stretch gap-px bg-seam', isDragging && 'relative z-20 opacity-80', className)}
             style={{ transform: CSS.Transform.toString(transform), transition }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -57,15 +58,14 @@ export const SortableRow: FC<SortableRowProps> = ({ id, index, removeLabel, onRe
             {onRemove !== undefined && removeLabel !== undefined && (
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button
-                            className={cn('text-muted-foreground', isActive && 'bg-accent hover:bg-accent')}
+                        <CellButton
+                            className={cn('bg-card text-muted-foreground hover:text-destructive', isActive && 'bg-accent hover:bg-accent')}
                             type='button'
-                            variant='cell'
-                            size='cellIcon'
+                            isIcon
                             aria-label={removeLabel}
                             onClick={onRemove}>
                             <Trash2Icon />
-                        </Button>
+                        </CellButton>
                     </TooltipTrigger>
                     <TooltipContent>{removeLabel}</TooltipContent>
                 </Tooltip>

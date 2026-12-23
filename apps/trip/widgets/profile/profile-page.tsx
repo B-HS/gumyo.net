@@ -40,11 +40,11 @@ export const ProfilePage = async ({ profile, username, tab, page, isOwner, viewe
     const isBlocked = viewerId === null ? false : (await getBlockedIds(viewerId)).includes(profile.id)
 
     return (
-        <div className='flex flex-1 flex-col gap-px'>
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
             <ProfileHeader profile={profile} username={username} isOwner={isOwner} />
             {canModerate && <ProfileModerationWidget userId={profile.id} isBlocked={isBlocked} />}
             <ProfileTabs activeTab={tab} />
-            <section className='flex flex-col gap-px'>
+            <section className='flex flex-col gap-px bg-seam'>
                 <SectionHeading title={t(`sections.${tab}`)} />
                 {posts !== null && <PostList posts={posts.items} showBoard emptyLabel={tEmpty('post')} />}
                 {trips !== null && <PublicTripGrid trips={trips.items} emptyLabel={tab === 'likes' ? tEmpty('likedTrip') : tEmpty('trip')} />}
@@ -56,7 +56,7 @@ export const ProfilePage = async ({ profile, username, tab, page, isOwner, viewe
                     buildHref={(nextPage) => `?${PROFILE_TAB_PARAM}=${tab}&${PAGE_PARAM}=${nextPage}`}
                 />
             )}
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

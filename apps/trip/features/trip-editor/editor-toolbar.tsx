@@ -1,23 +1,8 @@
-'use client'
-
 import type { FC, ReactNode } from 'react'
+import { SectionBar, type SectionBarProps } from '@/shared/ui/section-bar'
 
-type EditorToolbarProps = {
-    title: string
-    description?: string
-    count?: number
+type EditorToolbarProps = Pick<SectionBarProps, 'title' | 'description' | 'count'> & {
     action?: ReactNode
 }
 
-export const EditorToolbar: FC<EditorToolbarProps> = ({ title, description, count, action }) => (
-    <div className='flex flex-wrap items-stretch justify-between gap-px bg-background'>
-        <div className='flex min-w-0 flex-1 flex-col justify-center gap-0.5 bg-card p-3'>
-            <h2 className='flex items-center gap-2 text-sm font-medium'>
-                {title}
-                {count !== undefined && <span className='font-mono text-xs text-muted-foreground tabular-nums'>{count}</span>}
-            </h2>
-            {description !== undefined && <p className='text-xs text-muted-foreground'>{description}</p>}
-        </div>
-        {action}
-    </div>
-)
+export const EditorToolbar: FC<EditorToolbarProps> = ({ action, ...props }) => <SectionBar {...props}>{action}</SectionBar>

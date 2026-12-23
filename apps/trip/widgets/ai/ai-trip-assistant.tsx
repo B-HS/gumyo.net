@@ -7,9 +7,9 @@ import type { AiJob, AiMessage, AiModel, AiProposal } from '@/entities/ai/ai.typ
 import { AI_PROVIDERS, AI_PROVIDER_LABELS, type AiProvider } from '@/shared/constant/ai'
 import { unwrapActionResult } from '@/shared/lib/action-result'
 import { translateMessage } from '@/shared/lib/message-key'
-import { Button } from '@/shared/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
-import { Textarea } from '@/shared/ui/textarea'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
+import { Textarea } from '@sharpening/core/components/textarea'
 import { ANALYTICS_EVENT, trackEvent } from '@/shared/lib/analytics'
 
 type AiTripAssistantProps = { tripId: string }
@@ -100,14 +100,14 @@ export const AiTripAssistant: FC<AiTripAssistantProps> = ({ tripId }) => {
     }
 
     return (
-        <section className='flex flex-col gap-px bg-background'>
+        <section className='flex flex-col gap-px bg-seam'>
             <div className='flex flex-col gap-1 bg-card p-3'>
                 <h2 className='text-lg font-semibold'>{t('title')}</h2>
                 <p className='text-xs text-muted-foreground'>{t('description')}</p>
             </div>
-            <div className='grid gap-px bg-background md:grid-cols-3'>
+            <div className='grid gap-px bg-seam md:grid-cols-3'>
                 <Select value={provider} onValueChange={(value) => setProvider(value as AiProvider)}>
-                    <SelectTrigger className='h-10 rounded-none bg-card' aria-label={t('provider')}>
+                    <SelectTrigger className='h-10' aria-label={t('provider')}>
                         <SelectValue placeholder={t('provider')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -119,7 +119,7 @@ export const AiTripAssistant: FC<AiTripAssistantProps> = ({ tripId }) => {
                     </SelectContent>
                 </Select>
                 <Select value={model} onValueChange={setModel}>
-                    <SelectTrigger className='h-10 rounded-none bg-card' aria-label={t('model')}>
+                    <SelectTrigger className='h-10' aria-label={t('model')}>
                         <SelectValue placeholder={t('model')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -134,7 +134,7 @@ export const AiTripAssistant: FC<AiTripAssistantProps> = ({ tripId }) => {
                     value={reasoningEffort}
                     onValueChange={setReasoningEffort}
                     disabled={!selectedModel || selectedModel.reasoningEfforts.length === 0}>
-                    <SelectTrigger className='h-10 rounded-none bg-card' aria-label={t('reasoning')}>
+                    <SelectTrigger className='h-10' aria-label={t('reasoning')}>
                         <SelectValue placeholder={t('reasoning')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -158,24 +158,19 @@ export const AiTripAssistant: FC<AiTripAssistantProps> = ({ tripId }) => {
                     placeholder={t('promptPlaceholder')}
                     onChange={(event) => setPrompt(event.target.value)}
                 />
-                <div className='flex flex-wrap gap-px bg-background'>
-                    <Button
-                        type='button'
-                        variant='cellPrimary'
-                        size='cell'
-                        disabled={!model || prompt.trim() === ''}
-                        onClick={() => submit('question')}>
+                <div className='flex flex-wrap gap-px bg-seam'>
+                    <CellButton type='button' tone='primary' disabled={!model || prompt.trim() === ''} onClick={() => submit('question')}>
                         {t('ask')}
-                    </Button>
-                    <Button type='button' variant='cell' size='cell' disabled={!model || prompt.trim() === ''} onClick={() => submit('proposal')}>
+                    </CellButton>
+                    <CellButton type='button' disabled={!model || prompt.trim() === ''} onClick={() => submit('proposal')}>
                         {t('propose')}
-                    </Button>
+                    </CellButton>
                     {job && <span className='flex items-center bg-card px-3 text-xs text-muted-foreground'>{t(job.status)}</span>}
                 </div>
                 {error && <p className='text-xs text-destructive'>{error}</p>}
             </div>
             {messages.length > 0 && (
-                <div className='flex flex-col gap-px bg-background'>
+                <div className='flex flex-col gap-px bg-seam'>
                     {messages.map((message) => (
                         <div className='bg-card p-3 text-sm whitespace-pre-wrap' key={message.id}>
                             <p className='mb-1 text-2xs font-medium text-muted-foreground'>
@@ -198,26 +193,16 @@ export const AiTripAssistant: FC<AiTripAssistantProps> = ({ tripId }) => {
                             </li>
                         ))}
                     </ul>
-                    <div className='flex flex-wrap gap-px bg-background'>
-                        <Button
-                            type='button'
-                            variant='cellPrimary'
-                            size='cell'
-                            disabled={proposal.status !== 'pending'}
-                            onClick={() => decide('approve')}>
+                    <div className='flex flex-wrap gap-px bg-seam'>
+                        <CellButton type='button' tone='primary' disabled={proposal.status !== 'pending'} onClick={() => decide('approve')}>
                             {t('approve')}
-                        </Button>
-                        <Button
-                            type='button'
-                            variant='cellDestructive'
-                            size='cell'
-                            disabled={proposal.status !== 'pending'}
-                            onClick={() => decide('reject')}>
+                        </CellButton>
+                        <CellButton type='button' tone='destructive' disabled={proposal.status !== 'pending'} onClick={() => decide('reject')}>
                             {t('reject')}
-                        </Button>
-                        <Button type='button' variant='cell' size='cell' disabled={proposal.status !== 'approved'} onClick={apply}>
+                        </CellButton>
+                        <CellButton type='button' disabled={proposal.status !== 'approved'} onClick={apply}>
                             {t('apply')}
-                        </Button>
+                        </CellButton>
                     </div>
                 </div>
             )}

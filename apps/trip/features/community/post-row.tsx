@@ -5,7 +5,7 @@ import type { PostListItem } from '@/entities/community/community.type'
 import { AuthorChip } from '@/features/community/author-chip'
 import { BoardBadge } from '@/features/community/board-badge'
 import { QNA_BOARD_KIND } from '@/shared/constant/community'
-import { Badge } from '@/shared/ui/badge'
+import { Badge } from '@sharpening/core/components/badge'
 
 export type PostRowProps = {
     post: PostListItem

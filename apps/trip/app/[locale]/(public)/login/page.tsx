@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import { Link } from '@/i18n/navigation'
 import { Suspense } from 'react'
 import { AuthCard } from '@/features/auth/auth-card'
-import { Skeleton } from '@/shared/ui/skeleton'
+import { Skeleton } from '@sharpening/core/components/skeleton'
 import { LoginWidget } from '@/widgets/auth/login-widget'
 import type { SocialProvider } from '@/shared/constant/auth'
 import { getAuthCapabilities } from '@/shared/lib/auth-capabilities'
@@ -38,7 +38,7 @@ const LoginPage = () => {
                         </Link>
                     </>
                 }>
-                <Suspense fallback={<Skeleton className='h-56 w-full rounded-md' />}>
+                <Suspense fallback={<Skeleton className='h-56 w-full' />}>
                     <LoginWidget socialProviders={socialProviders} />
                 </Suspense>
             </AuthCard>

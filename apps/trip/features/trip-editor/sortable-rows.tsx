@@ -32,7 +32,7 @@ export const SortableRows: FC<SortableRowsProps> = ({ ids, onReorder, className,
     return (
         <DndContext id={dndContextId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-                <div className={cn('flex flex-col gap-px bg-background', className)}>{children}</div>
+                <div className={cn('flex flex-col gap-px bg-seam', className)}>{children}</div>
             </SortableContext>
         </DndContext>
     )

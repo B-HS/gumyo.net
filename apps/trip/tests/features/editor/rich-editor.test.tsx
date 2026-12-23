@@ -4,7 +4,7 @@ import type { UploadedImage } from '@/entities/upload/upload.type'
 import { RichEditor } from '@/features/editor/rich-editor'
 import messages from '@/messages/ko.json'
 import type { RichTextDocument } from '@/shared/lib/rich-text-document'
-import { TooltipProvider } from '@/shared/ui/tooltip'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 
 const EDITOR_LABEL = '본문'
 const UPLOAD_ID = 'upload-1'

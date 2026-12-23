@@ -17,9 +17,9 @@ import { EditorToolbar } from '@/features/trip-editor/editor-toolbar'
 import { SortableRow } from '@/features/trip-editor/sortable-row'
 import { SortableRows } from '@/features/trip-editor/sortable-rows'
 import { BOOKING_PRIORITIES } from '@/shared/constant/trip'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { NativeSelect, NativeSelectOption } from '@/shared/ui/native-select'
+import { CellButton } from '@/shared/ui/cell-button'
+import { Input } from '@sharpening/core/components/input'
+import { NativeSelect } from '@sharpening/core/components/native-select'
 
 const EMPTY_BOOKING = {
     title: '',
@@ -71,10 +71,10 @@ export const BookingsForm: FC<BookingsFormProps> = ({ defaultValues, onSubmit, i
                     description={t('description')}
                     count={rows.fields.length}
                     action={
-                        <Button type='button' variant='cell' size='cell' onClick={() => rows.append(EMPTY_BOOKING)}>
+                        <CellButton type='button' onClick={() => rows.append(EMPTY_BOOKING)}>
                             <PlusIcon />
                             {t('add')}
-                        </Button>
+                        </CellButton>
                     }
                 />
                 {rows.fields.length === 0 ? (
@@ -121,13 +121,12 @@ export const BookingsForm: FC<BookingsFormProps> = ({ defaultValues, onSubmit, i
                                             <NativeSelect
                                                 id={`booking-${index}-priority`}
                                                 className='w-full'
-                                                size='sm'
                                                 aria-invalid={!!itemErrors?.[index]?.priority}
                                                 {...form.register(`items.${index}.priority`)}>
                                                 {BOOKING_PRIORITIES.map((priority) => (
-                                                    <NativeSelectOption key={priority} value={priority}>
+                                                    <option key={priority} value={priority}>
                                                         {t(`priorities.${priority}`)}
-                                                    </NativeSelectOption>
+                                                    </option>
                                                 ))}
                                             </NativeSelect>
                                         </EditorField>

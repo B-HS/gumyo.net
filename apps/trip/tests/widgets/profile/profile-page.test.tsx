@@ -38,16 +38,16 @@ const renderProfile = async (tab: ProfileTab) =>
 afterEach(cleanup)
 
 describe('ProfilePage', () => {
-    test('탭 본문 섹션 헤더를 muted 스트립으로 올린다', async () => {
+    test('탭 본문에 섹션 제목을 둔다', async () => {
         await renderProfile('posts')
 
-        expect(screen.getByRole('heading', { name: '작성한 글' }).parentElement?.className).toContain('bg-muted')
+        expect(screen.getByRole('heading', { name: '작성한 글' })).toBeDefined()
     })
 
     test('탭마다 본문 섹션 제목을 바꾼다', async () => {
         await renderProfile('likes')
 
         expect(screen.getByRole('heading', { name: '좋아요한 트립' })).toBeDefined()
-        expect(screen.getByText('아직 좋아요한 트립이 없습니다.').className).toContain('bg-card')
+        expect(screen.getByText('아직 좋아요한 트립이 없습니다.')).toBeDefined()
     })
 })

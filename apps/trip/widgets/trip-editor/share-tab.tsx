@@ -76,7 +76,7 @@ export const ShareTab: FC<TripEditorTabProps> = ({ tripId, detail, onSaved }) =>
     }
 
     return (
-        <div className='flex flex-col gap-px bg-background'>
+        <div className='flex flex-col gap-px bg-seam'>
             <SharePanel
                 canManage={isOwner}
                 defaultValues={toShareDefaults(detail)}

@@ -10,6 +10,7 @@ import { useUploadImage } from '@/entities/upload/upload.query'
 import { PostForm } from '@/features/community/post-form'
 import type { PostFormInput, PostFormValues } from '@/features/community/post-form.schema'
 import { EMPTY_RICH_TEXT_DOCUMENT } from '@/shared/lib/rich-text-document'
+import { PageBar } from '@/shared/ui/page-bar'
 
 const UPLOAD_KIND = 'post'
 const NO_POST_ID = ''
@@ -52,12 +53,8 @@ export const PostFormWidget: FC<PostFormWidgetProps> = (props) => {
     }
 
     return (
-        <div className='flex flex-1 flex-col gap-px'>
-            <section className='flex flex-col gap-1 bg-card p-3'>
-                <p className='font-mono text-2xs tracking-widest text-muted-foreground uppercase'>{board.name}</p>
-                <h1 className='text-2xl font-semibold tracking-tight'>{props.mode === 'edit' ? t('formEditTitle') : t('formCreateTitle')}</h1>
-                <p className='text-xs text-muted-foreground'>{t('formDescription')}</p>
-            </section>
+        <div className='flex flex-1 flex-col gap-px bg-seam'>
+            <PageBar title={props.mode === 'edit' ? t('formEditTitle') : t('formCreateTitle')} description={t('formDescription')} />
             <PostForm
                 defaultValues={defaultValues}
                 trips={trips}
@@ -68,7 +65,7 @@ export const PostFormWidget: FC<PostFormWidgetProps> = (props) => {
                 onUploadImage={handleUploadImage}
                 onSubmit={handleSubmit}
             />
-            <div aria-hidden className='min-h-0 flex-1 bg-card' />
+            <div aria-hidden className='min-h-0 flex-1 bg-background' />
         </div>
     )
 }

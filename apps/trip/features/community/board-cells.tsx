@@ -4,7 +4,7 @@ import type { FC } from 'react'
 import { DEFAULT_BOARDS } from '@/shared/constant/community'
 import { BOARDS_PATH } from '@/shared/constant/route'
 import { cn } from '@/shared/lib/utils'
-import { Button } from '@/shared/ui/button'
+import { CellButton } from '@/shared/ui/cell-button'
 
 export type BoardCellsProps = {
     className?: string
@@ -15,13 +15,12 @@ export const BoardCells: FC<BoardCellsProps> = ({ className }) => {
     const tBoards = useTranslations('community.boards')
 
     return (
-        <nav className={cn('flex flex-wrap items-stretch gap-px bg-background', className)} aria-label={t('aria')}>
+        <nav className={cn('flex items-stretch gap-px bg-seam', className)} aria-label={t('aria')}>
             {DEFAULT_BOARDS.map((board) => (
-                <Button key={board.id} variant='cell' size='cell' asChild>
+                <CellButton key={board.id} asChild>
                     <Link href={`${BOARDS_PATH}/${board.key}`}>{tBoards(`${board.key}.name`)}</Link>
-                </Button>
+                </CellButton>
             ))}
-            <div aria-hidden className='min-w-0 flex-1 bg-card' />
         </nav>
     )
 }

@@ -2,10 +2,10 @@
 
 import { useState, type FC, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
-import { Button } from '@/shared/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
+import { Button } from '@sharpening/core/components/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
+import { Input } from '@sharpening/core/components/input'
+import { Label } from '@sharpening/core/components/label'
 
 type RichEditorUrlDialogProps = {
     kind: 'link' | 'youtube'
@@ -34,12 +34,12 @@ export const RichEditorUrlDialog: FC<RichEditorUrlDialogProps> = ({ kind, inputI
 
     return (
         <Dialog open onOpenChange={(isOpen) => !isOpen && onClose()}>
-            <DialogContent className='rounded-none'>
+            <DialogContent hasCloseButton={false}>
                 <DialogHeader>
                     <DialogTitle>{t(`${kind}.title`)}</DialogTitle>
                     <DialogDescription>{t(`${kind}.description`)}</DialogDescription>
                 </DialogHeader>
-                <form className='flex flex-col gap-6' onSubmit={handleSubmit}>
+                <form className='flex flex-col gap-4 p-4' onSubmit={handleSubmit}>
                     <div className='flex flex-col gap-1.5'>
                         <Label className='text-xs font-medium text-muted-foreground' htmlFor={inputId}>
                             {t(`${kind}.label`)}
@@ -53,13 +53,11 @@ export const RichEditorUrlDialog: FC<RichEditorUrlDialogProps> = ({ kind, inputI
                         />
                         {isInvalid && <p className='text-xs text-destructive'>{t(`${kind}.invalid`)}</p>}
                     </div>
-                    <div className='flex gap-px bg-background'>
-                        <Button type='button' variant='cell' size='cell' onClick={onClose}>
+                    <div className='flex flex-wrap justify-end gap-2'>
+                        <Button variant='outline' type='button' onClick={onClose}>
                             {t('cancel')}
                         </Button>
-                        <Button type='submit' variant='cellPrimary' size='cell'>
-                            {t('confirm')}
-                        </Button>
+                        <Button type='submit'>{t('confirm')}</Button>
                     </div>
                 </form>
             </DialogContent>

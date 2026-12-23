@@ -32,7 +32,7 @@ export const TravelTab: FC<TripEditorTabProps> = ({ tripId, detail, onSaved }) =
     }
 
     return (
-        <div className='flex flex-col gap-px bg-background'>
+        <div className='flex flex-col gap-px bg-seam'>
             <FlightsForm defaultValues={toFlightDefaults(detail)} onSubmit={handleSaveFlights} isPending={saveFlights.isPending} />
             <LodgingsForm defaultValues={toLodgingDefaults(detail)} onSubmit={handleSaveLodgings} isPending={saveLodgings.isPending} />
         </div>

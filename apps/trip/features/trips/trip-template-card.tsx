@@ -3,7 +3,7 @@
 import { SparklesIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { Button } from '@/shared/ui/button'
+import { Button } from '@sharpening/core/components/button'
 
 type TripTemplateCardProps = {
     title: string
@@ -26,12 +26,10 @@ export const TripTemplateCard: FC<TripTemplateCardProps> = ({ title, description
                     <li key={highlight}>{highlight}</li>
                 ))}
             </ul>
-            <div className='mt-auto flex w-fit gap-px self-end bg-background'>
-                <Button variant='cell' size='cell' disabled={isPending} onClick={onCreate}>
-                    <SparklesIcon aria-hidden />
-                    {isPending ? t('list.creating') : t('create.templateTitle')}
-                </Button>
-            </div>
+            <Button className='mt-auto self-end' variant='outline' disabled={isPending} onClick={onCreate}>
+                <SparklesIcon aria-hidden />
+                {isPending ? t('list.creating') : t('create.templateTitle')}
+            </Button>
         </div>
     )
 }

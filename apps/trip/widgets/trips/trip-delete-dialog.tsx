@@ -12,7 +12,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-} from '@/shared/ui/alert-dialog'
+} from '@sharpening/core/components/alert-dialog'
 
 export type TripDeleteTarget = { id: string; title: string }
 
@@ -33,16 +33,14 @@ export const TripDeleteDialog: FC<TripDeleteDialogProps> = ({ target, onOpenChan
 
     return (
         <AlertDialog open={target !== null} onOpenChange={onOpenChange}>
-            <AlertDialogContent className='rounded-none'>
+            <AlertDialogContent>
                 <AlertDialogHeader>
                     <AlertDialogTitle>{t('title')}</AlertDialogTitle>
                     <AlertDialogDescription>{t('description', { title: target?.title ?? '' })}</AlertDialogDescription>
                 </AlertDialogHeader>
-                <AlertDialogFooter className='gap-px bg-background sm:ml-auto sm:w-fit'>
-                    <AlertDialogCancel variant='cell' size='cell' disabled={deleteTrip.isPending}>
-                        {t('cancel')}
-                    </AlertDialogCancel>
-                    <AlertDialogAction variant='cellDestructive' size='cell' disabled={deleteTrip.isPending} onClick={handleConfirm}>
+                <AlertDialogFooter>
+                    <AlertDialogCancel disabled={deleteTrip.isPending}>{t('cancel')}</AlertDialogCancel>
+                    <AlertDialogAction disabled={deleteTrip.isPending} onClick={handleConfirm}>
                         {deleteTrip.isPending ? t('deleting') : t('delete')}
                     </AlertDialogAction>
                 </AlertDialogFooter>

@@ -15,7 +15,7 @@ export const PublicTripGrid: FC<PublicTripGridProps> = ({ trips, emptyLabel, cla
     if (trips.length === 0) return <p className='bg-card p-6 text-center text-xs text-muted-foreground'>{emptyLabel}</p>
 
     return (
-        <ul className={cn('grid gap-px bg-background', AUTO_FIT_COLUMNS_CLASS, className)}>
+        <ul className={cn('grid gap-px overflow-hidden bg-card *:shadow-[0_0_0_1px_var(--seam)]', AUTO_FIT_COLUMNS_CLASS, className)}>
             {trips.map((trip) => (
                 <li key={trip.id} className='flex min-w-0'>
                     <PublicTripCard trip={trip} />
