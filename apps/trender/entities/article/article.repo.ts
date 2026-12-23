@@ -1,4 +1,4 @@
-import { and, count, countDistinct, desc, eq, gte, inArray, isNotNull, isNull, max, sql } from 'drizzle-orm'
+import { and, count, countDistinct, desc, eq, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import { db } from '@entities/db/client'
 import { articles, keywordsExtracted, sources } from '@entities/db/schema'
 import type { CrawledItem, Lang, Vendor } from '@entities/source/provider.type'
@@ -124,7 +124,7 @@ export const listTopKeywords = async (days: number, limit: number) => {
 }
 
 export const getLastFetchedAt = async () => {
-    const [row] = await db.select({ fetchedAt: max(articles.fetchedAt) }).from(articles)
+    const [row] = await db.select({ fetchedAt: sql<string | null>`max(${articles.fetchedAt}) - interval 9 hour` }).from(articles)
     return row?.fetchedAt ?? null
 }
 
