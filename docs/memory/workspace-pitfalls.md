@@ -32,4 +32,3 @@
 ### b-hub
 
 - Homebrew 로 설치한 `rustup` 은 `cargo` 를 PATH 에 넣지 않는다. `export PATH="$(brew --prefix rustup)/bin:$PATH"` 를 먼저 실행한다.
-- 새 MySQL 계정으로는 접속하지 못한다. [bug 기록](../bug/2026-12-23-hub-mysql-auth.md) 을 본다.

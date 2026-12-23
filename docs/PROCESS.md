@@ -22,7 +22,8 @@
 - [x] 로컬에서 Rust hub 와 네 앱을 함께 띄우는 [스크립트](./utils/local-hub/README.md)
 - [x] 네 앱과 hub 화면을 직접 조작해 [점검](./quality-assurance/2026-12-23-local-hub-integration.md). 문제 67건을 찾았고 이전부터 있던 것으로 판정했다
 - [ ] 점검에서 찾은 문제 처리. 무엇부터 고칠지 사용자와 정한다
-- [ ] b-hub 의 MySQL 접속 문제([bug 기록](./bug/2026-12-23-hub-mysql-auth.md)). b-hub 레포에서 처리한다
+- [x] b-hub 의 MySQL 접속 문제([bug 기록](./bug/2026-12-23-hub-mysql-auth.md))
+- [x] CalDAV 로 오갈 때 반복 일정의 종료 시각이 밀리는 문제(calendar-07). b-hub 에서 수정
 
 b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에서 읽는다. 이 레포를 b-hub 원본 폴더의 옆에 `gumyo.net` 이름으로 두고 `bun install` 을 해 두어야 한다.
 

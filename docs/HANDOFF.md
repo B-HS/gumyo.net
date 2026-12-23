@@ -19,13 +19,11 @@
 1. **배포 전환**: scan-cropper 부터 시작한다. 순서와 앱별 확인할 점은 [PROCESS.md 4절](./PROCESS.md) 에 있다. `main` 병합과 Vercel 변경은 사용자 확인을 받고 한다.
 2. **점검에서 찾은 문제 처리**: [연동 점검 결과](./quality-assurance/2026-12-23-local-hub-integration.md) 의 "먼저 고칠 것" 부터 본다. resume 의 인쇄 문제(resume-03)가 가장 간단하고 효과가 크다. 어디까지 고칠지는 사용자가 정한다.
 3. **기능 비교**: 디자인을 바꾼 앱 가운데 keyboard-studio, luck, badge, scan-cropper, trender 를 이전 화면과 비교한다. trip 과 iidx-rank 에서 빠진 동작이 나와 고친 적이 있다. [점검 기록](./quality-assurance/2026-12-23-migration-checks.md)
-4. **b-hub 의 MySQL 접속 문제**: b-hub 레포의 `docs/PROCESS.md` 0단계에서 처리한다.
 
 ## 4. 사용자에게 물어볼 것
 
 - `dev` 를 `main` 에 병합하고 scan-cropper 의 Vercel 프로젝트를 바꿔도 되는가
 - 앱 문제 47건을 어디까지, 어떤 순서로 고칠 것인가
-- hub 의 MySQL 접속을 TLS 와 `mysql-rsa` 중 무엇으로 고칠 것인가
 - trender 홈의 키워드와 리포트 칸을 둘 것인가. 내용을 만드는 작업이 꺼져 있다
 - trender 의 로그인 방식을 바꿀 것인가
 

@@ -99,10 +99,6 @@ const prepareDatabase = async () => {
         CREATE USER IF NOT EXISTS ${database} IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
         GRANT ALL ON ${database}.* TO ${database};
     `)
-    await run(
-        ['docker', 'compose', 'exec', '-T', 'mysql', 'mysqladmin', 'ping', '-h', '127.0.0.1', `-u${database}`, `-p${MYSQL_ROOT_PASSWORD}`],
-        HUB_DIR,
-    )
     const localSeed = seed.replaceAll('compare-user-admin', ownerId).replaceAll('https://blogimg.gumyo.net', `${STORAGE_URL}/compare-bucket`)
     await runMysql(
         [
