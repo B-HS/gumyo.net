@@ -80,7 +80,7 @@ export const StudioHeader: FC<StudioHeaderProps> = ({ rawJson, onLoadRaw }) => {
                 <Select value={presetId} onValueChange={handleSelectPreset}>
                     <SelectTrigger
                         aria-label='Load preset'
-                        className='h-full w-36 rounded-none max-sm:w-28 border-y-0 border-s-0 px-3 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
+                        className='h-full w-36 rounded-none border-y-0 border-s-0 px-3 whitespace-nowrap max-sm:w-28 focus-visible:ring-1 [&>span]:truncate focus-visible:ring-ring focus-visible:ring-inset'>
                         <SelectValue placeholder='Load preset...' />
                     </SelectTrigger>
                     <SelectContent align='end'>
