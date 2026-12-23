@@ -7,6 +7,7 @@ import { useChangeUsername } from '@/entities/profile/profile.query'
 import { usernameChangeSchema } from '@/entities/profile/profile.validate'
 import { USERNAME_MAX_LENGTH } from '@/shared/constant/auth'
 import { SectionBar } from '@/shared/ui/section-bar'
+import { TranslatedFieldError } from '@/shared/ui/translated-field-error'
 import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
 
@@ -57,7 +58,7 @@ export const UsernameChangeWidget: FC<UsernameChangeWidgetProps> = ({ currentUse
                     }}
                     aria-invalid={error !== null}
                 />
-                {error !== null && <p className='text-xs text-destructive'>{error}</p>}
+                <TranslatedFieldError message={error ?? undefined} />
                 <Button className='w-fit' type='submit' disabled={changeUsername.isPending}>
                     {changeUsername.isPending ? t('submitting') : t('submit')}
                 </Button>

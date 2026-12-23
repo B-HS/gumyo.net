@@ -12,7 +12,8 @@ import type { SocialProvider } from '@/shared/constant/auth'
 import { translateMessage } from '@/shared/lib/message-key'
 import { Button } from '@sharpening/core/components/button'
 import { CellButton } from '@/shared/ui/cell-button'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@sharpening/core/components/field'
+import { TranslatedFieldError } from '@/shared/ui/translated-field-error'
+import { Field, FieldGroup, FieldLabel } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
 
 type LoginFormProps = {
@@ -46,7 +47,7 @@ export const LoginForm: FC<LoginFormProps> = ({ onSubmit, onSocialSubmit, social
                         aria-invalid={!!errors.identifier}
                         {...form.register('identifier')}
                     />
-                    <FieldError errors={[errors.identifier]} />
+                    <TranslatedFieldError message={errors.identifier?.message} />
                 </Field>
                 <Field data-invalid={!!errors.password}>
                     <FieldLabel htmlFor='login-password'>{t('passwordLabel')}</FieldLabel>
@@ -70,7 +71,7 @@ export const LoginForm: FC<LoginFormProps> = ({ onSubmit, onSocialSubmit, social
                             {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
                         </Button>
                     </div>
-                    <FieldError errors={[errors.password]} />
+                    <TranslatedFieldError message={errors.password?.message} />
                 </Field>
             </FieldGroup>
             {errorMessage && (

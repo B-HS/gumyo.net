@@ -14,7 +14,8 @@ import { translateMessage } from '@/shared/lib/message-key'
 import { Checkbox } from '@sharpening/core/components/checkbox'
 import { Button } from '@sharpening/core/components/button'
 import { CellButton } from '@/shared/ui/cell-button'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@sharpening/core/components/field'
+import { TranslatedFieldError } from '@/shared/ui/translated-field-error'
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
 
 type SignupFormProps = {
@@ -56,7 +57,7 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                         {...form.register('username')}
                     />
                     <FieldDescription>{t('usernameHint', { min: USERNAME_MIN_LENGTH, max: USERNAME_MAX_LENGTH })}</FieldDescription>
-                    <FieldError errors={[errors.username]} />
+                    <TranslatedFieldError message={errors.username?.message} />
                 </Field>
                 <Field data-invalid={!!errors.email}>
                     <FieldLabel htmlFor='signup-email'>{t('emailLabel')}</FieldLabel>
@@ -68,7 +69,7 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                         aria-invalid={!!errors.email}
                         {...form.register('email')}
                     />
-                    <FieldError errors={[errors.email]} />
+                    <TranslatedFieldError message={errors.email?.message} />
                 </Field>
                 <Field data-invalid={!!errors.password}>
                     <FieldLabel htmlFor='signup-password'>{t('passwordLabel')}</FieldLabel>
@@ -92,7 +93,7 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                             {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
                         </Button>
                     </div>
-                    <FieldError errors={[errors.password]} />
+                    <TranslatedFieldError message={errors.password?.message} />
                 </Field>
                 <Field data-invalid={!!errors.passwordConfirm}>
                     <FieldLabel htmlFor='signup-password-confirm'>{t('passwordConfirmLabel')}</FieldLabel>
@@ -103,7 +104,7 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                         aria-invalid={!!errors.passwordConfirm}
                         {...form.register('passwordConfirm')}
                     />
-                    <FieldError errors={[errors.passwordConfirm]} />
+                    <TranslatedFieldError message={errors.passwordConfirm?.message} />
                 </Field>
                 <Field data-invalid={!!errors.acceptTerms} className='flex-row items-start gap-2'>
                     <Controller
@@ -128,7 +129,7 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                                 {t('termsLink')}
                             </Link>
                         </FieldDescription>
-                        <FieldError errors={[errors.acceptTerms]} />
+                        <TranslatedFieldError message={errors.acceptTerms?.message} />
                     </div>
                 </Field>
                 <Field data-invalid={!!errors.acceptPrivacy} className='flex-row items-start gap-2'>
@@ -154,7 +155,7 @@ export const SignupForm: FC<SignupFormProps> = ({ onSubmit, isPending }) => {
                                 {t('privacyLink')}
                             </Link>
                         </FieldDescription>
-                        <FieldError errors={[errors.acceptPrivacy]} />
+                        <TranslatedFieldError message={errors.acceptPrivacy?.message} />
                     </div>
                 </Field>
             </FieldGroup>
