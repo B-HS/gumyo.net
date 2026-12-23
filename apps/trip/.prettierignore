@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+build
+bun.lock
+docs/osaka-trip-interactive.html
+docs/DESIGN.md
+drizzle
+.claude
+.omo
