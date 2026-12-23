@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { useTranslations } from 'next-intl'
 import { Button } from '@sharpening/core/components/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@sharpening/core/components/dialog'
+import { Dialog, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@sharpening/core/components/dialog'
 import { FieldError } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
 import { Label } from '@sharpening/core/components/label'
@@ -17,6 +17,7 @@ import { AUTH_PASSWORD_MIN_LENGTH, AUTH_PASSWORD_MAX_LENGTH } from '@shared/cons
 import { PRIVACY_PATHNAME } from '@shared/constants/site'
 import { useSocialProviders } from '@shared/hooks/use-social-providers'
 import { Link } from '@shared/i18n/navigation'
+import { LocalizedDialogContent } from '@shared/ui/localized-dialog-content'
 type AuthFormProps = {
     onSuccess: () => void
     onSwitch: () => void
@@ -176,7 +177,7 @@ export const AuthDialogWidget: FC<Props> = ({ children, open, onOpenChange }) =>
     return (
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
             {children && <DialogTrigger asChild>{children}</DialogTrigger>}
-            <DialogContent>
+            <LocalizedDialogContent>
                 <DialogHeader>
                     <DialogTitle>{isSigningUp ? t('auth.signUpTitle') : t('auth.signInTitle')}</DialogTitle>
                     <DialogDescription>{isSigningUp ? t('auth.signUpDescription') : t('auth.signInDescription')}</DialogDescription>
@@ -192,7 +193,7 @@ export const AuthDialogWidget: FC<Props> = ({ children, open, onOpenChange }) =>
                         {t('auth.privacyLink')}
                     </Link>
                 </div>
-            </DialogContent>
+            </LocalizedDialogContent>
         </Dialog>
     )
 }

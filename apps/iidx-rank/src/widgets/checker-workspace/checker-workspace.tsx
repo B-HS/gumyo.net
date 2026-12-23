@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { Alert, AlertDescription, AlertTitle } from '@sharpening/core/components/alert'
 import { Button } from '@sharpening/core/components/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import { Empty } from '@sharpening/core/components/empty'
 import { Input } from '@sharpening/core/components/input'
 import { Progress } from '@sharpening/core/components/progress'
@@ -35,9 +35,10 @@ import { compareSeriesVersions } from '@entities/catalog/catalog-series'
 import { ShellSidebarPortal } from '@widgets/app-shell/shell-sidebar-portal'
 import { ScrollContainer } from '@shared/ui/scroll-container'
 import { SidebarTrigger } from '@shared/ui/sidebar'
+import { LocalizedDialogContent } from '@shared/ui/localized-dialog-content'
 
 const LAMP_LOCKED_TOAST_ID = 'checker-lamp-locked'
-const TOOLBAR_ICON_BUTTON_CLASS_NAME = 'pointer-coarse:after:-inset-x-1'
+const TOOLBAR_ICON_BUTTON_CLASS_NAME = 'pointer-coarse:after:w-8'
 
 type Props = {
     initialUserId: string | null
@@ -482,7 +483,7 @@ export const CheckerWorkspace: FC<Props> = ({ initialUserId, initialIsAdmin, ini
                     />
                 )}
                 <Dialog open={isFiltersOpen} onOpenChange={setIsFiltersOpen}>
-                    <DialogContent>
+                    <LocalizedDialogContent>
                         <DialogHeader>
                             <DialogTitle>{t('checker.filtersTitle')}</DialogTitle>
                             <DialogDescription>{t('checker.filtersDescription')}</DialogDescription>
@@ -490,10 +491,10 @@ export const CheckerWorkspace: FC<Props> = ({ initialUserId, initialIsAdmin, ini
                         <ScrollContainer variant='always' className='grid content-start gap-4 p-4'>
                             {renderFilters()}
                         </ScrollContainer>
-                    </DialogContent>
+                    </LocalizedDialogContent>
                 </Dialog>
                 <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
-                    <DialogContent>
+                    <LocalizedDialogContent>
                         <DialogHeader>
                             <DialogTitle>{t('display.title')}</DialogTitle>
                             <DialogDescription>{t('display.description')}</DialogDescription>
@@ -517,7 +518,7 @@ export const CheckerWorkspace: FC<Props> = ({ initialUserId, initialIsAdmin, ini
                                 />
                             )}
                         </ScrollContainer>
-                    </DialogContent>
+                    </LocalizedDialogContent>
                 </Dialog>
                 <AuthDialogWidget open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen} />
             </section>

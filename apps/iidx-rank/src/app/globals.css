@@ -58,12 +58,17 @@
     scroll-padding-block-start: var(--rail-chrome-height);
 }
 
-html {
-    scroll-padding-block-start: calc(var(--rail-chrome-height) * 2);
+html,
+body {
+    scrollbar-width: none;
 }
 
-.checker-list-scroll::-webkit-scrollbar {
+::-webkit-scrollbar {
     display: none;
+}
+
+html {
+    scroll-padding-block-start: calc(var(--rail-chrome-height) * 2);
 }
 
 :root {

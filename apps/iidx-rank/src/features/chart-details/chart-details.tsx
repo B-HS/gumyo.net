@@ -3,7 +3,7 @@ import { type FC, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Badge } from '@sharpening/core/components/badge'
 import { Button } from '@sharpening/core/components/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import { Label } from '@sharpening/core/components/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 import { Textarea } from '@sharpening/core/components/textarea'
@@ -11,6 +11,7 @@ import { type Record as ChartRecord, LAMPS, SCORE_GRADES, MAX_MEMO_LENGTH, type 
 import { type Chart } from '@entities/catalog/catalog.dto'
 import { CHART_MEMO_TEXTAREA_ROWS } from '@shared/constants/checker'
 import { formatChartTitle } from '@shared/lib/chart-title'
+import { LocalizedDialogContent } from '@shared/ui/localized-dialog-content'
 type Props = {
     chart: Chart
     record: ChartRecord | undefined
@@ -46,7 +47,7 @@ export const ChartDetails: FC<Props> = ({
     const handleSave = () => onSave({ chartId: chart.id, lamp, memo, scoreGrade })
     return (
         <Dialog open={Boolean(chart)} onOpenChange={onOpenChange}>
-            <DialogContent>
+            <LocalizedDialogContent>
                 <DialogHeader>
                     <DialogTitle className='leading-snug break-words'>{formatChartTitle(chart.title, chart.difficulty)}</DialogTitle>
                     <DialogDescription>
@@ -162,7 +163,7 @@ export const ChartDetails: FC<Props> = ({
                         </div>
                     )}
                 </DialogFooter>
-            </DialogContent>
+            </LocalizedDialogContent>
         </Dialog>
     )
 }

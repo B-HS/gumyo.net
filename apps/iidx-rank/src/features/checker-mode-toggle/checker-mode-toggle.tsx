@@ -23,7 +23,7 @@ export const CheckerModeToggle: FC<Props> = ({ value, isDisabled = false, onValu
             onValueChange={handleValueChange}
             size='sm'
             aria-label={t('checker.modeLabel')}
-            className='shrink-0'>
+            className='shrink-0 pointer-coarse:overflow-visible'>
             <ToggleGroupItem value='normal' className={MODE_ITEM_CLASS_NAME}>
                 {t('checker.normalModeShort')}
             </ToggleGroupItem>
