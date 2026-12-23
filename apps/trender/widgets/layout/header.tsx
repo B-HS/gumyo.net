@@ -30,7 +30,7 @@ export const LayoutHeader: FC = () => {
                     </BarLink>
                 ))}
             </nav>
-            <div className='ms-auto flex shrink-0 divide-x divide-border border-s border-border'>
+            <div className='ms-auto flex shrink-0 border-s border-border [&>*+*]:border-s [&>*]:border-border'>
                 <AuthNav />
                 <ThemeChanger />
             </div>
