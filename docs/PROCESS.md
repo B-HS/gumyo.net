@@ -21,10 +21,26 @@
 
 - `next start` 로 띄우면 `/` 와 `/pwa` 가 자기 주소로 308 을 반복한다. 원본 레포도 같고 운영(Vercel)은 200 이다.
 
-## 2. 나머지 10개
+## 2. 나머지 10개 이전 (완료)
 
-- [ ] b-hub 를 쓰지 않는 앱: keyboard-studio, trip, trender, iidx-rank, badge, luck
-- [ ] b-hub 를 쓰는 앱: blog, calendar, storage, resume
+디자인을 바꾸기 전에 원래 모습 그대로 옮겼다. 디자인 변경은 4절에서 앱마다 따로 커밋한다.
+
+- [x] keyboard-studio, trip, trender, iidx-rank, badge, luck, blog, calendar, storage, resume
+- [x] 앱마다 있는 타입 검사 · lint · 테스트와 빌드 통과. 빌드에 필요한 환경변수는 더미 값, DB 는 로컬 임시 DB 로 확인
+- [ ] 앱마다 Vercel 프로젝트의 레포와 Root Directory 변경 (`main` 병합 뒤)
+
+### 이전하면서 바꾼 것
+
+- 공통 의존성을 루트 catalog 로 모으고 가장 높은 버전에 맞췄다. 앱의 `overrides` 는 루트로 옮겼다. trender 의 TypeScript 6 과 resume 의 TypeScript 7, 주 버전이 다른 `@hookform/resolvers` · `@libsql/client` · `three` 는 앱에 남겼다.
+- 패키지 이름을 폴더 이름과 맞췄다.
+- iidx-rank 에 `domhandler`, blog 에 `sharp` 를 추가했다. 선언하지 않고 쓰던 의존성이라 Bun workspace 의 격리 설치에서 찾지 못했다.
+- trender 의 `prefetchInfiniteQuery` 두 곳에 `getNextPageParam` 을 추가했다. 새 TanStack Query 의 타입이 요구한다.
+- badge 의 Vercel 산출물 복사에 `dereference` 를 켰다. 켜지 않으면 심볼릭 링크만 복사돼 글꼴과 wasm 이 빠진다. 고친 산출물을 Node 로 실행해 이미지 응답이 원본과 같은 크기인 것을 확인했다.
+- 옮기지 않은 것: blog 의 `mockup/`(의존성이 따로인 시안 앱), luck 의 `scraper_log_*.txt`
+
+### 원본부터 있던 문제
+
+- badge 와 luck 은 `tsc` 오류가 각각 13개, 10개다. 원본과 같고 빌드에는 영향이 없다.
 
 ## 3. b-hub Rust 버전과 연동 테스트
 
