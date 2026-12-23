@@ -9,7 +9,7 @@ const STATIC_DIR = join(OUTPUT_DIR, 'static')
 const buildClient = async () => {
     console.log('[build] Building client...')
     const result = await Bun.build({
-        entrypoints: ['./public/client.tsx'],
+        entrypoints: ['./public/client.ts', './public/theme.ts'],
         outdir: './public',
         minify: true,
     })
@@ -67,7 +67,7 @@ const createVercelOutput = async () => {
     await writeFile(join(FUNC_DIR, '.vc-config.json'), JSON.stringify(vcConfig, null, 2))
 
     await mkdir(join(STATIC_DIR, 'static'), { recursive: true })
-    const publicFiles = ['client.js', 'styles.built.css']
+    const publicFiles = ['client.js', 'theme.js', 'styles.built.css']
     for (const file of publicFiles) {
         await cp(join('./public', file), join(STATIC_DIR, 'static', file))
     }
@@ -75,6 +75,7 @@ const createVercelOutput = async () => {
     await cp('./node_modules/@resvg/resvg-wasm', join(FUNC_DIR, 'node_modules/@resvg/resvg-wasm'), { recursive: true, dereference: true })
     await cp('./node_modules/@fontsource', join(FUNC_DIR, 'node_modules/@fontsource'), { recursive: true, dereference: true })
     await cp('./public/icon', join(FUNC_DIR, 'public/icon'), { recursive: true })
+    await cp('./public/icon', join(STATIC_DIR, 'static/icon'), { recursive: true })
 }
 
 const createDirectories = async () => {

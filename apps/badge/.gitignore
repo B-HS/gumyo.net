@@ -30,4 +30,5 @@ lerna-debug.log*
 
 # build output
 public/client.js
+public/theme.js
 public/styles.built.css

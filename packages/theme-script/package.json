@@ -1,0 +1,8 @@
+{
+    "name": "@gumyo/theme-script",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./theme-script": "./theme-script.ts"
+    }
+}

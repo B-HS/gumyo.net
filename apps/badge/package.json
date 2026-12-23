@@ -4,10 +4,11 @@
   "scripts": {
     "dev": "bun scripts/dev.ts",
     "dev:server": "bun --hot dev-server.ts",
-    "build:client": "bun build public/client.tsx --outdir public --minify",
+    "build:client": "bun build public/client.ts public/theme.ts --outdir public --minify",
     "build:css": "bunx @tailwindcss/cli -i ./public/styles.css -o ./public/styles.built.css --minify",
     "build": "bun run build:css && bun run build:client",
-    "vercel-build": "bun scripts/vercel-build.ts"
+    "vercel-build": "bun scripts/vercel-build.ts",
+    "test": "bun test"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.8",
@@ -21,16 +22,17 @@
     "tw-to-css": "^0.0.12"
   },
   "devDependencies": {
+    "@gumyo/theme-script": "workspace:*",
+    "@sharpening/core": "catalog:",
+    "@sharpening/css": "catalog:",
     "@tailwindcss/cli": "catalog:",
     "@types/node": "catalog:",
     "autoprefixer": "^10.4.24",
     "bun-types": "^1.3.8",
     "feconfig-bhs": "catalog:",
-    "highlight.js": "catalog:",
     "postcss": "catalog:",
     "tailwindcss": "catalog:",
     "tsx": "^4.23.15",
-    "tw-animate-css": "catalog:",
     "typescript": "catalog:"
   }
 }

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test'
-import app from '../../server'
+import app from '../../dev-server'
 
 describe('Cache Performance', () => {
     test('cache hit responds under 100ms', async () => {

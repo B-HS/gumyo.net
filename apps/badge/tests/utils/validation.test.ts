@@ -91,7 +91,7 @@ describe('parseQueryParams', () => {
         const result = parseQueryParams({ width: '400', height: '200' })
         expect(result.text).toBe('')
         expect(result.font).toBe('sans-serif')
-        expect(result.fontSize).toBe(32)
+        expect(result.fontSize).toBeUndefined()
         expect(result.fontWeight).toBe(400)
         expect(result.color).toBe('#000000')
         expect(result.backgroundColor).toBe('#ffffff')

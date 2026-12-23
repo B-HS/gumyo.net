@@ -1,16 +1,17 @@
 import type { FC, PropsWithChildren } from 'hono/jsx'
 
 export const Layout: FC<PropsWithChildren> = ({ children }) => (
-    <html lang="ko">
+    <html lang='en' data-scroll-behavior='smooth' data-palette='neutral' data-radius='micro'>
         <head>
-            <meta charset="UTF-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <meta charset='UTF-8' />
+            <meta name='viewport' content='width=device-width, initial-scale=1.0' />
             <title>Icon Generator</title>
-            <link rel="stylesheet" href="/static/styles.built.css" />
-            <script type="module" src="/static/client.js"></script>
+            <script src='/static/theme.js'></script>
+            <link rel='stylesheet' href='/static/styles.built.css' />
+            <script type='module' src='/static/client.js'></script>
         </head>
-        <body class="bg-gray-100 min-h-screen">
-            <div id="app" class="container mx-auto px-4 py-8">
+        <body>
+            <div id='app' class='flex min-h-dvh flex-col'>
                 {children}
             </div>
         </body>

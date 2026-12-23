@@ -85,13 +85,16 @@
         "test": "bun run --filter './apps/*' test",
         "typecheck": "bun run --filter './apps/*' typecheck"
     },
+    "devDependencies": {
+        "prettier": "catalog:"
+    },
+    "overrides": {
+        "postcss": "catalog:",
+        "zod": "catalog:"
+    },
     "trustedDependencies": [
         "esbuild",
         "sharp",
         "unrs-resolver"
-    ],
-    "overrides": {
-        "postcss": "catalog:",
-        "zod": "catalog:"
-    }
+    ]
 }

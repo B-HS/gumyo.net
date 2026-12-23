@@ -10,7 +10,7 @@ describe('Layout', () => {
     test('contains html lang attribute', () => {
         const element = Layout({ children: null })
         const html = element.toString()
-        expect(html).toContain('lang="ko"')
+        expect(html).toContain('lang="en"')
     })
 
     test('contains meta viewport', () => {

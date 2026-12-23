@@ -17,8 +17,8 @@ describe('IconGenerator', () => {
     test('has default values', () => {
         const element = IconGenerator()
         const html = element.toString()
-        expect(html).toContain('value="100"')
-        expect(html).toContain('value="Hello"')
+        expect(html).toContain('value="800"')
+        expect(html).toContain('value="Badge"')
         expect(html).toContain('value="32"')
     })
 

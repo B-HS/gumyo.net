@@ -35,7 +35,8 @@ const DEFAULT_CONFIG: ImageConfig = {
     css: '',
 }
 
-const AVAILABLE_ICONS = ['ts', 'js', 'react', 'vue', 'svelte', 'next', 'nuxt', 'node', 'express', 'java', 'spring', 'docker', 'git', 'github', 'linux', 'sass', 'tailwind', 'jenkins']
+const COPY_LABEL = 'Copy'
+const FEEDBACK_DURATION_MS = 1500
 
 const debounce = <T extends (...args: Parameters<T>) => void>(fn: T, delay: number) => {
     let timeoutId: ReturnType<typeof setTimeout>
@@ -57,15 +58,15 @@ const validate = (config: ImageConfig): ValidationError[] => {
     if (config.text.length > 1000) {
         errors.push({ field: 'text', message: 'Text must be 1000 characters or less' })
     }
-    if (config.fontSize < 8 || config.fontSize > 500) {
-        errors.push({ field: 'fontSize', message: 'Font size must be between 8 and 500' })
+    if (config.fontSize !== 0 && (config.fontSize < 8 || config.fontSize > 500)) {
+        errors.push({ field: 'fontSize', message: 'Font size must be empty (auto) or between 8 and 500' })
     }
 
     if (config.css) {
         try {
             JSON.parse(config.css)
         } catch {
-            errors.push({ field: 'css', message: 'Invalid JSON format' })
+            errors.push({ field: 'css', message: 'Custom CSS must be valid JSON' })
         }
     }
 
@@ -90,15 +91,22 @@ const buildQueryParams = (config: ImageConfig) => {
     return params
 }
 
-const buildApiUrl = (config: ImageConfig) => `/api/image?${buildQueryParams(config).toString()}&_t=${Date.now()}`
+const buildPreviewUrl = (config: ImageConfig) => `/api/image?${buildQueryParams(config)}&_t=${Date.now()}`
 
-const buildFullUrl = (config: ImageConfig) => `${window.location.origin}${buildApiUrl(config)}`
+const buildFullUrl = (config: ImageConfig) => `${window.location.origin}/api/image?${buildQueryParams(config)}`
 
-const setupColorPicker = (
-    id: string,
-    initialValue: string,
-    onChange: (color: string) => void
-) => {
+const OUTPUT_BUILDERS: Record<string, (config: ImageConfig) => string> = {
+    url: buildFullUrl,
+    markdown: (config) => `![${config.text}](${buildFullUrl(config)})`,
+    html: (config) => {
+        const image = document.createElement('img')
+        image.src = buildFullUrl(config)
+        image.alt = config.text
+        return image.outerHTML
+    },
+}
+
+const setupColorPicker = (id: string, initialValue: string, onChange: (color: string) => void) => {
     const trigger = document.getElementById(`${id}-trigger`) as HTMLButtonElement
     const preview = document.getElementById(`${id}-preview`) as HTMLDivElement
     const valueDisplay = document.getElementById(`${id}-value`) as HTMLSpanElement
@@ -122,11 +130,13 @@ const setupColorPicker = (
 
     const openPopover = () => {
         popover.classList.remove('hidden')
+        trigger.setAttribute('aria-expanded', 'true')
         isOpen = true
     }
 
     const closePopover = () => {
         popover.classList.add('hidden')
+        trigger.setAttribute('aria-expanded', 'false')
         isOpen = false
     }
 
@@ -140,6 +150,12 @@ const setupColorPicker = (
     }
 
     popover.onclick = (e) => e.stopPropagation()
+
+    popover.onkeydown = (e) => {
+        if (e.key !== 'Escape') return
+        closePopover()
+        trigger.focus()
+    }
 
     swatches.forEach((swatch) => {
         swatch.onclick = () => {
@@ -191,193 +207,145 @@ const init = () => {
     const fontSizeInput = document.getElementById('fontSize') as HTMLInputElement
     const fontSelect = document.getElementById('font') as HTMLSelectElement
     const googleFontInput = document.getElementById('googleFont') as HTMLInputElement
-    const fontMessage = document.getElementById('fontMessage') as HTMLParagraphElement
     const fontWeightSelect = document.getElementById('fontWeight') as HTMLSelectElement
-    const iconSelect = document.getElementById('icon') as HTMLSelectElement
+    const iconGroup = document.getElementById('icon') as HTMLDivElement
     const iconUrlInput = document.getElementById('iconUrl') as HTMLInputElement
     const iconSizeInput = document.getElementById('iconSize') as HTMLInputElement
     const tailwindInput = document.getElementById('tailwind') as HTMLInputElement
     const cssTextarea = document.getElementById('css') as HTMLTextAreaElement
-    const cssError = document.getElementById('cssError') as HTMLParagraphElement
-    const validationErrors = document.getElementById('validationErrors') as HTMLDivElement
+    const validationErrors = document.getElementById('validationErrors') as HTMLUListElement
+    const sizeLabel = document.getElementById('size-label') as HTMLSpanElement
     const previewImage = document.getElementById('preview-image') as HTMLImageElement
     const loadingSpinner = document.getElementById('loading-spinner') as HTMLDivElement
     const errorContainer = document.getElementById('error-container') as HTMLDivElement
     const retryButton = document.getElementById('retry-button') as HTMLButtonElement
     const downloadButton = document.getElementById('download-button') as HTMLButtonElement
-    const copyUrlButton = document.getElementById('copy-url-button') as HTMLButtonElement
-    const copyMarkdownButton = document.getElementById('copy-markdown-button') as HTMLButtonElement
-    const copyFeedback = document.getElementById('copy-feedback') as HTMLParagraphElement
+    const outputCode = document.getElementById('output-code') as HTMLOutputElement
+    const copyButton = document.getElementById('copy-button') as HTMLButtonElement
+    const copyFeedback = document.getElementById('copy-feedback') as HTMLSpanElement
+    const outputInputs = document.querySelectorAll<HTMLInputElement>('input[name=output]')
 
     let config: ImageConfig = { ...DEFAULT_CONFIG }
-    let useGoogleFont = false
+    let previewObjectUrl = ''
 
-    const showLoading = () => {
-        loadingSpinner.classList.remove('hidden')
-        previewImage.classList.add('hidden')
-        errorContainer.classList.add('hidden')
-    }
+    const getCheckedValue = (name: string) => document.querySelector<HTMLInputElement>(`input[name=${name}]:checked`)?.value ?? ''
 
-    const showImage = () => {
-        loadingSpinner.classList.add('hidden')
-        previewImage.classList.remove('hidden')
-        errorContainer.classList.add('hidden')
-    }
-
-    const showError = () => {
-        loadingSpinner.classList.add('hidden')
-        previewImage.classList.add('hidden')
-        errorContainer.classList.remove('hidden')
+    const showOnly = (visible: HTMLElement) => {
+        const elements = [loadingSpinner, previewImage, errorContainer]
+        elements.forEach((element) => element.classList.toggle('hidden', element !== visible))
     }
 
     const showValidationErrors = (errors: ValidationError[]) => {
-        if (errors.length === 0) {
-            validationErrors.classList.add('hidden')
-            return
-        }
-        validationErrors.classList.remove('hidden')
-        validationErrors.querySelector('div')!.innerHTML = errors.map((e) => `<p>${e.message}</p>`).join('')
+        validationErrors.classList.toggle('hidden', errors.length === 0)
+        validationErrors.replaceChildren(
+            ...errors.map(({ message }) => {
+                const item = document.createElement('li')
+                item.textContent = message
+                return item
+            }),
+        )
     }
 
-    const showCssFeedback = (error: boolean) => {
-        if (error) {
-            cssError.textContent = 'Invalid JSON format'
-            cssError.classList.remove('hidden')
-        } else {
-            cssError.classList.add('hidden')
-        }
+    const updateOutput = () => {
+        outputCode.textContent = OUTPUT_BUILDERS[getCheckedValue('output')]?.(config) ?? ''
+        sizeLabel.textContent = `${config.width} × ${config.height} px`
     }
 
     const updatePreview = async () => {
         const errors = validate(config)
         showValidationErrors(errors)
-        showCssFeedback(config.css !== '' && errors.some((e) => e.field === 'css'))
-
         if (errors.length > 0) return
 
-        showLoading()
+        showOnly(loadingSpinner)
 
-        const url = buildApiUrl(config)
         try {
-            const response = await fetch(url)
+            const response = await fetch(buildPreviewUrl(config))
             if (!response.ok) {
-                showError()
+                showOnly(errorContainer)
                 return
             }
-            const blob = await response.blob()
-            previewImage.src = URL.createObjectURL(blob)
-            showImage()
+            URL.revokeObjectURL(previewObjectUrl)
+            previewObjectUrl = URL.createObjectURL(await response.blob())
+            previewImage.src = previewObjectUrl
+            showOnly(previewImage)
         } catch {
-            showError()
+            showOnly(errorContainer)
         }
     }
 
     const debouncedUpdatePreview = debounce(updatePreview, 300)
 
-    retryButton.onclick = updatePreview
-
-    const syncConfig = () => {
-        config = {
-            ...config,
-            width: parseInt(widthInput.value) || 100,
-            height: parseInt(heightInput.value) || 100,
-            text: textInput.value,
-            font: useGoogleFont && googleFontInput.value ? googleFontInput.value : fontSelect.value,
-            fontSize: fontSizeInput.value ? parseInt(fontSizeInput.value) : 0,
-            fontWeight: parseInt(fontWeightSelect.value) || 400,
-            icon: iconUrlInput.value ? '' : iconSelect.value,
-            iconUrl: iconUrlInput.value,
-            iconSize: iconSizeInput.value ? parseInt(iconSizeInput.value) : 0,
-            tailwind: tailwindInput.value,
-            css: cssTextarea.value,
-        }
+    const applyConfig = (next: Partial<ImageConfig>) => {
+        config = { ...config, ...next }
+        updateOutput()
         debouncedUpdatePreview()
     }
 
-    const colorPicker = setupColorPicker('color', '#000000', (color) => {
-        config.color = color
-        debouncedUpdatePreview()
-    })
+    const syncConfig = () =>
+        applyConfig({
+            width: parseInt(widthInput.value) || 100,
+            height: parseInt(heightInput.value) || 100,
+            text: textInput.value,
+            font: googleFontInput.value || fontSelect.value,
+            fontSize: parseInt(fontSizeInput.value) || 0,
+            fontWeight: parseInt(fontWeightSelect.value) || 400,
+            icon: iconUrlInput.value ? '' : getCheckedValue('icon'),
+            iconUrl: iconUrlInput.value,
+            iconSize: parseInt(iconSizeInput.value) || 0,
+            tailwind: tailwindInput.value,
+            css: cssTextarea.value,
+        })
 
-    const bgColorPicker = setupColorPicker('backgroundColor', '#ffffff', (color) => {
-        config.backgroundColor = color
-        debouncedUpdatePreview()
-    })
+    const showFeedback = (message: string) => {
+        copyFeedback.textContent = message
+        setTimeout(() => {
+            copyFeedback.textContent = COPY_LABEL
+        }, FEEDBACK_DURATION_MS)
+    }
+
+    const colorPicker = setupColorPicker('color', DEFAULT_CONFIG.color, (color) => applyConfig({ color }))
+    const bgColorPicker = setupColorPicker('backgroundColor', DEFAULT_CONFIG.backgroundColor, (backgroundColor) => applyConfig({ backgroundColor }))
 
     document.addEventListener('click', () => {
         colorPicker.close()
         bgColorPicker.close()
     })
 
-    widthInput.oninput = syncConfig
-    heightInput.oninput = syncConfig
-    textInput.oninput = syncConfig
-    fontSizeInput.oninput = syncConfig
-    tailwindInput.oninput = syncConfig
-    cssTextarea.oninput = syncConfig
+    const textFields = [widthInput, heightInput, textInput, fontSizeInput, googleFontInput, iconUrlInput, iconSizeInput, tailwindInput, cssTextarea]
+    textFields.forEach((field) => field.addEventListener('input', syncConfig))
     fontWeightSelect.onchange = syncConfig
-    iconSelect.onchange = syncConfig
-    iconUrlInput.oninput = syncConfig
-    iconSizeInput.oninput = syncConfig
+    iconGroup.onchange = syncConfig
+    outputInputs.forEach((input) => input.addEventListener('change', updateOutput))
+    retryButton.onclick = updatePreview
 
     fontSelect.onchange = () => {
-        useGoogleFont = false
         googleFontInput.value = ''
-        fontMessage.classList.add('hidden')
         syncConfig()
-    }
-
-    googleFontInput.oninput = () => {
-        if (googleFontInput.value) {
-            useGoogleFont = true
-            fontMessage.textContent = `Using Google Font: ${googleFontInput.value}`
-            fontMessage.classList.remove('hidden')
-            fontMessage.className = 'mt-1.5 text-sm text-primary'
-        } else {
-            useGoogleFont = false
-            fontMessage.classList.add('hidden')
-        }
-        syncConfig()
-    }
-
-    const showFeedback = (message: string, success: boolean) => {
-        copyFeedback.textContent = message
-        copyFeedback.className = `mt-2 text-sm ${success ? 'text-green-600' : 'text-destructive'}`
-        copyFeedback.classList.remove('hidden')
-        setTimeout(() => copyFeedback.classList.add('hidden'), 2000)
     }
 
     downloadButton.onclick = async () => {
         try {
-            const response = await fetch(buildApiUrl(config))
-            const blob = await response.blob()
-            const a = document.createElement('a')
-            a.href = URL.createObjectURL(blob)
-            a.download = 'icon.png'
-            a.click()
-            URL.revokeObjectURL(a.href)
+            const response = await fetch(buildPreviewUrl(config))
+            const link = document.createElement('a')
+            link.href = URL.createObjectURL(await response.blob())
+            link.download = 'icon.png'
+            link.click()
+            URL.revokeObjectURL(link.href)
         } catch {
-            showFeedback('Failed to download', false)
+            showOnly(errorContainer)
         }
     }
 
-    copyUrlButton.onclick = async () => {
+    copyButton.onclick = async () => {
         try {
-            await navigator.clipboard.writeText(buildFullUrl(config))
-            showFeedback('API URL copied!', true)
+            await navigator.clipboard.writeText(outputCode.textContent ?? '')
+            showFeedback('Copied')
         } catch {
-            showFeedback('Failed to copy', false)
+            showFeedback('Failed')
         }
     }
 
-    copyMarkdownButton.onclick = async () => {
-        try {
-            await navigator.clipboard.writeText(`![badge](${buildFullUrl(config)})`)
-            showFeedback('Markdown copied!', true)
-        } catch {
-            showFeedback('Failed to copy', false)
-        }
-    }
+    updateOutput()
 }
 
 document.addEventListener('DOMContentLoaded', init)

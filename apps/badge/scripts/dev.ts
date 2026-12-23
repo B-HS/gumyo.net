@@ -12,7 +12,7 @@ const debounce = <T extends (...args: Parameters<T>) => void>(fn: T, delay: numb
 const buildClient = async () => {
     console.log('[build] Building client...')
     const result = await Bun.build({
-        entrypoints: ['./public/client.tsx'],
+        entrypoints: ['./public/client.ts', './public/theme.ts'],
         outdir: './public',
         minify: true,
     })
@@ -52,7 +52,7 @@ const main = async () => {
     const debouncedBuildClient = debounce(buildClient, 100)
 
     const clientWatcher = watch('./public', { recursive: false }, (event, filename) => {
-        if (filename === 'client.tsx') {
+        if (filename === 'client.ts') {
             debouncedBuildClient()
         }
     })

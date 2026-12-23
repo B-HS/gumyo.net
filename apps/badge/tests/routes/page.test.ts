@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'bun:test'
-import app from '../../server'
+import { ICON_OPTIONS } from '@utils/icon-options'
+import app from '../../dev-server'
 
 describe('GET /', () => {
     test('returns HTML page', async () => {
@@ -34,8 +35,16 @@ describe('GET /', () => {
         const res = await app.request('/')
         const html = await res.text()
         expect(html).toContain('id="download-button"')
-        expect(html).toContain('id="copy-url-button"')
-        expect(html).toContain('id="copy-markdown-button"')
+        expect(html).toContain('id="copy-button"')
+        expect(html).toContain('name="output"')
+    })
+
+    test('아이콘을 라디오 버튼으로 고를 수 있다', async () => {
+        const res = await app.request('/')
+        const html = await res.text()
+        expect(html).toContain('role="radiogroup"')
+        expect(html).toContain('name="icon" value="next"')
+        expect(html).toContain('src="/static/icon/next.svg"')
     })
 
     test('contains font selection', async () => {
@@ -86,12 +95,17 @@ describe('GET /', () => {
     test('has default preview image URL', async () => {
         const res = await app.request('/')
         const html = await res.text()
-        expect(html).toContain('/api/image?width=100')
-        expect(html).toContain('text=Hello')
+        expect(html).toContain('/api/image?width=800')
+        expect(html).toContain('text=Badge')
     })
 })
 
 describe('GET /static/*', () => {
+    test('화면에 그리는 아이콘 파일이 모두 있다', async () => {
+        const statuses = await Promise.all(ICON_OPTIONS.map(async ({ value }) => (await app.request(`/static/icon/${value}.svg`)).status))
+        expect(statuses.every((status) => status === 200)).toBe(true)
+    })
+
     test('serves client.js', async () => {
         const res = await app.request('/static/client.js')
         expect(res.status).toBe(200)
