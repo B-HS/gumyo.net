@@ -263,6 +263,7 @@
     "apps/resume": {
       "name": "resume",
       "dependencies": {
+        "@sharpening/css": "catalog:",
         "@tanstack/react-query": "catalog:",
         "@vercel/analytics": "catalog:",
         "@vercel/speed-insights": "catalog:",

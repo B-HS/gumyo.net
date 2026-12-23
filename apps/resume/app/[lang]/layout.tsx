@@ -78,7 +78,13 @@ const Layout: FC<PropsWithChildren<LayoutProps>> = async ({ params, children }) 
     if (!isSupportedLanguage(lang)) notFound()
 
     return (
-        <html lang={LANGUAGE_CONFIG[lang].htmlLang} className={notoSans.variable}>
+        <html
+            lang={LANGUAGE_CONFIG[lang].htmlLang}
+            data-scroll-behavior='smooth'
+            data-palette='neutral'
+            data-theme='light'
+            data-radius='micro'
+            className={notoSans.variable}>
             <body className='max-w-3xl mx-auto min-h-dvh w-full antialiased'>
                 <TanstackQueryProvider>{children}</TanstackQueryProvider>
                 <VirtualScroll />

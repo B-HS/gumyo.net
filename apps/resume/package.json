@@ -9,6 +9,7 @@
         "format": "prettier --check ."
     },
     "dependencies": {
+        "@sharpening/css": "catalog:",
         "@tanstack/react-query": "catalog:",
         "@vercel/analytics": "catalog:",
         "@vercel/speed-insights": "catalog:",
