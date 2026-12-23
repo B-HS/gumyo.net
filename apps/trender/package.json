@@ -15,6 +15,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
+        "@gumyo/mobile-input": "workspace:*",
         "@sharpening/core": "catalog:",
         "@sharpening/css": "catalog:",
         "@tanstack/react-query": "catalog:",

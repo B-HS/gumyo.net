@@ -1,0 +1,8 @@
+{
+    "name": "@gumyo/mobile-input",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./mobile-input.css": "./mobile-input.css"
+    }
+}

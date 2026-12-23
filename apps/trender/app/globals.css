@@ -3,6 +3,7 @@
 @import '@sharpening/css/reset';
 @import '@sharpening/css/layout';
 @import '@sharpening/css/components';
+@import '@gumyo/mobile-input/mobile-input.css';
 @import 'highlight.js/styles/stackoverflow-dark.min.css';
 
 .prose {

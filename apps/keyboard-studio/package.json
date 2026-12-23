@@ -12,6 +12,7 @@
     "dependencies": {
         "@codemirror/lang-json": "^6.0.2",
         "@codemirror/lint": "^6.9.1",
+        "@gumyo/mobile-input": "workspace:*",
         "@jscad/dxf-serializer": "^2.1.23",
         "@jscad/modeling": "^2.13.0",
         "@jscad/stl-serializer": "^2.1.23",

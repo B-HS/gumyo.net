@@ -197,6 +197,7 @@
       "dependencies": {
         "@codemirror/lang-json": "^6.0.2",
         "@codemirror/lint": "^6.9.1",
+        "@gumyo/mobile-input": "workspace:*",
         "@jscad/dxf-serializer": "^2.1.23",
         "@jscad/modeling": "^2.13.0",
         "@jscad/stl-serializer": "^2.1.23",
@@ -381,6 +382,7 @@
       "name": "trender",
       "version": "0.1.0",
       "dependencies": {
+        "@gumyo/mobile-input": "workspace:*",
         "@sharpening/core": "catalog:",
         "@sharpening/css": "catalog:",
         "@tanstack/react-query": "catalog:",
@@ -517,6 +519,9 @@
         "tailwindcss": "catalog:",
         "typescript": "catalog:",
       },
+    },
+    "packages/mobile-input": {
+      "name": "@gumyo/mobile-input",
     },
     "packages/theme-script": {
       "name": "@gumyo/theme-script",
@@ -912,6 +917,8 @@
     "@formatjs/icu-skeleton-parser": ["@formatjs/icu-skeleton-parser@2.1.13", "", {}, "sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ=="],
 
     "@formatjs/intl-localematcher": ["@formatjs/intl-localematcher@0.10.4", "", { "dependencies": { "@formatjs/fast-memoize": "3.1.8" } }, "sha512-G8uaHxciSKWiKRuBsB/kXd1401ZFXn9OB6N6wXH831b5ffJAnTUOH0dNOvPbMojAntwzvIohGoB8Av+D/yiB+A=="],
+
+    "@gumyo/mobile-input": ["@gumyo/mobile-input@workspace:packages/mobile-input"],
 
     "@gumyo/theme-script": ["@gumyo/theme-script@workspace:packages/theme-script"],
 
