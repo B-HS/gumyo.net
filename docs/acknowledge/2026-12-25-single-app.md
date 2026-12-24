@@ -1,0 +1,80 @@
+# Next.js 앱 하나로 병합
+
+기록일: 2026-12-25. [모노레포 통합 범위](./2026-12-23-monorepo-scope.md) 의 "앱 하나로 합치지 않고 앱마다 Vercel 프로젝트를 유지한다" 를 대신한다.
+
+## 사용자 결정
+
+- 앱 11개를 Next.js 앱 하나로 합치고 Vercel 을 쓰지 않는다. Lightsail 서버 한 대에서 실행한다.
+- 도메인은 지금처럼 사이트마다 따로 둔다. 주소는 nginx 와 `proxy.ts` 에서 처리한다.
+- `cacheComponents` 를 쓰지 않는다.
+- trender 의 수집은 외부에서 실행하고, 수집한 기사 데이터를 webhook 으로 보낸다. 서버는 받아서 저장만 한다.
+- badge 와 luck 은 Next.js 로 다시 작성하고 화면도 새로 디자인한다. 2026-12-23 에 승인한 시안은 쓰지 않는다.
+- 서버에 함께 올릴 다른 서비스는 별도 세션에서 정한다. 이 작업의 범위가 아니다.
+
+## 구현 방침
+
+### 구조
+
+- 사이트 코드는 `src/sites/<사이트>/{widgets,features,entities,shared}`, 라우트는 `src/app/sites/<사이트>/` 에 둔다. 사이트마다 root layout 을 따로 둔다.
+- alias 는 사이트마다 하나다. 예: `@trip/entities/ai/ai.action`. 개인 컨벤션은 레이어마다 alias 를 두지만, 11개 사이트의 레이어 이름이 서로 겹쳐 그대로 쓸 수 없다. 레이어는 경로의 두 번째 칸에 드러난다.
+- 사이트끼리는 서로 가져오지 않는다. 함께 쓰는 코드는 `src/shared` 에 둔다.
+
+### 주소
+
+- nginx 는 TLS, 압축, 본문 크기와 요청 수 제한을 맡고 `Host` 를 그대로 넘긴다. 경로를 바꾸는 일은 `proxy.ts` 한 곳에서만 한다.
+- `proxy.ts` 는 `Host` 를 보고 `/sites/<사이트>` 를 앞에 붙인다. calendar 의 `/calendar` 와 storage 의 `/storage` 처럼 사이트 이름과 같은 주소가 있어 `/<사이트>` 만으로는 구분되지 않는다.
+- 정적 페이지에서 `usePathname` 은 서버에서 내부 경로, 브라우저에서 공개 경로를 돌려준다. `/sites/<사이트>` 를 떼는 공용 hook 으로 바꾼다. 대상은 18개 파일이다(trip 7, blog 4, iidx-rank 3, resume 2, trender 2).
+- `revalidatePath` 에는 내부 경로를 넘긴다. 대상은 trip 10곳, trender 1곳이다.
+- `robots`, `manifest`, `favicon.ico` 는 Next 가 `app` 최상위에서만 인식한다. 사이트마다 route handler 나 `public/sites/<사이트>` 파일로 바꾼다.
+
+### 캐시
+
+- `'use cache'` 는 iidx-rank 의 함수 7개에만 있다. `unstable_cache` 로 바꾸고 태그는 유지한다.
+- calendar, storage, scan-cropper 에는 `'use cache'` 가 없다. 설정을 끄고 동작을 확인한다. scan-cropper 의 `partialPrefetching` 은 `cacheComponents` 가 있어야 동작하므로 함께 뺀다.
+
+### 환경변수
+
+여러 앱이 같은 이름으로 다른 값을 쓴다. 사이트 이름을 앞에 붙인다. 예: `TRIP_DATABASE_URL`, `TRENDER_DATABASE_URL`, `IIDX_DATABASE_URL`.
+
+### 기사 수신 webhook (초안)
+
+- 주소: `POST /api/webhooks/articles` (trender 도메인)
+- 본문: `{ providerId, items: [{ url, titleOriginal, lang, publishedAt, contentOriginal }] }`. 지금 수집기의 `CrawledItem` 과 같은 항목이다.
+- 인증: 시각과 본문을 묶은 HMAC-SHA256 서명. 5분이 지난 요청은 거절한다.
+- 검증: Zod 로 검사하고, 등록된 `providerId` 만 받는다. `publishedAt` 은 시간대가 있는 ISO 8601 만 받아 UTC 로 저장한다.
+- 중복: `articles.url` 이 이미 유일 키다. 있는 주소는 건너뛰고 추가한 수와 건너뛴 수를 돌려준다.
+- 수신 뒤 기사 목록과 홈의 캐시를 갱신한다.
+- 수집이 끊긴 것을 알 수 있게 마지막 수신 시각을 확인하는 방법을 둔다.
+
+## Vercel 기능의 대체
+
+| 쓰던 것 | 앱 | 바꿀 방법 |
+| --- | --- | --- |
+| Workflow | trender | 수집은 webhook. 꺼져 있는 리포트 생성도 서버에서 실행하지 않는다 |
+| Queue | trip | 이미 있는 `trip_ai_dispatch` 대기열 테이블로 서버 안에서 처리 |
+| Cron | iidx-rank, trip | 서버의 cron 이 기존 주소를 호출 |
+| Build Output API | badge, luck | Next.js 로 재작성하면서 삭제 |
+| Analytics, Speed Insights | blog, iidx-rank, resume, scan-cropper, trender, trip | 삭제 |
+| OpenTelemetry | scan-cropper | 삭제 |
+
+trip 은 Vercel 밖에서 대기열을 `queueMicrotask` 로 대신하는데, 실행 전에 `sent` 로 기록해 프로세스가 죽으면 작업을 잃는다. 끝난 뒤에 완료로 기록하도록 바꾼다.
+
+## 근거
+
+2026-12-25 에 임시 복사본에서 앱을 빌드해 동시에 띄우고 쟀다. macOS 에서 잰 값이다. luck 은 로컬 파일 DB 를 지원하지 않아 빠졌다.
+
+- 앱 10개를 따로 띄우면 유휴 약 1.2GB, 앱마다 차례로 요청을 보낸 직후 약 2.7GB 다. Next 앱 하나의 유휴 메모리는 약 110MB 다.
+- trip 빌드는 메모리를 최대 4.2GB 쓴다. 병합한 앱은 더 쓸 수 있으므로 운영 서버에서 빌드하지 않는다. 밖에서 이미지를 만들고 서버는 실행만 한다.
+
+## 감수하는 것
+
+- 앱 하나의 빌드 실패나 메모리 초과가 모든 사이트에 영향을 준다. 자동 재시작과 메모리 상한을 둔다.
+- 사이트 하나만 고쳐도 전체를 다시 배포한다.
+- `images`, `htmlLimitedBots` 같은 설정이 모든 사이트에 함께 적용된다. trender 의 이미지 허용 주소 `**` 는 병합할 때 좁힌다.
+
+## 기각한 방법
+
+- **앱을 나눠 두고 서버 한 대에서 함께 실행하기**: 장애가 앱마다 나뉘고 고칠 코드가 적다. 사용자가 앱 하나로 합치기로 했다.
+- **`cacheComponents` 를 모든 사이트에 켜기**: `dynamic`, `revalidate`, `dynamicParams`, `runtime` 을 쓰는 다섯 앱을 고쳐야 한다. 끄면 고칠 코드가 iidx-rank 에 모인다.
+- **webhook 은 신호만 보내고 수집은 서버가 하기**: 수집 부하가 운영 서버에 남는다.
+- **nginx 에서도 경로 바꾸기**: 같은 규칙을 두 곳에서 관리하게 된다.

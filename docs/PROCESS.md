@@ -1,6 +1,6 @@
 # 진행 상황
 
-최종 갱신: 2026-12-23. 이어서 작업할 때는 [HANDOFF.md](./HANDOFF.md) 를 먼저 읽는다. 지난 일은 [history](./history/2026-12-23-monorepo-migration.md) 에 있다.
+최종 갱신: 2026-12-25. 이어서 작업할 때는 [HANDOFF.md](./HANDOFF.md) 를 먼저 읽는다. 지난 일은 [history](./history/2026-12-23-monorepo-migration.md) 에 있다.
 
 ## 1. 앱 이전 (완료)
 
@@ -15,7 +15,7 @@
 - [x] resume: 배치를 유지하고 토큰만 교체
 - [x] blog, calendar, storage: 원본에서 이미 적용됨
 - [x] 바꾸면서 생긴 결함 여섯 건 수정. [목록](./quality-assurance/2026-12-23-migration-checks.md)
-- [ ] keyboard-studio, luck, badge, scan-cropper, trender 를 이전 화면과 기능별로 비교
+- [ ] keyboard-studio, scan-cropper, trender 를 이전 화면과 기능별로 비교. badge 와 luck 은 새로 디자인하므로 뺀다
 
 ## 3. b-hub Rust 버전과 연동
 
@@ -30,41 +30,42 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 - [x] `tools/compare` 의 네 앱 경로를 이 레포로 변경
 - [x] 이 레포의 앱으로 b-hub 의 연동 검사와 브라우저 시험 통과
 
-## 4. 배포 전환 (다음 작업, 사용자 확인 필요)
+## 4. 앱 하나로 병합 (계획 확정, 구현 전)
 
-운영은 아직 원본 레포에서 배포된다. Vercel 프로젝트는 하나도 바꾸지 않았고, `main` 은 비어 있다.
+앱 11개를 Next.js 앱 하나로 합치고 Vercel 대신 서버 한 대에서 실행한다. 결정과 구현 방침은 [2026-12-25-single-app.md](./acknowledge/2026-12-25-single-app.md) 에 있다. 전에 세운 앱별 Vercel 전환 계획은 쓰지 않는다. 운영은 아직 원본 레포에서 배포되고, 도메인을 옮기기 전까지 그대로 둔다.
 
 ### 순서
 
-- [ ] `dev` 를 `main` 에 병합
-- [ ] scan-cropper 하나를 먼저 전환해 확인. DB 와 외부 서버를 쓰지 않아 되돌리기 쉽다
-- [ ] 나머지 앱 전환. DB 가 없는 앱(keyboard-studio, badge), 읽기 위주인 앱(resume, blog, luck), 나머지 순서를 제안한다
-- [ ] 원본 레포 보관
+- [ ] 1단계. 루트에 단일 앱의 뼈대를 만들고 keyboard-studio 로 확인: `proxy.ts`, 공용 경로 hook, alias, import 검사
+- [ ] 2단계. badge 와 luck 의 새 시안을 만들어 확인받기. 다른 단계와 함께 진행할 수 있다
+- [ ] 3단계. 아래 표의 순서대로 사이트를 하나씩 옮기기
+- [ ] 4단계. `apps/`, `packages/`, workspace 설정, `vercel.json` 을 지우고 `AGENTS.md` 와 문서 갱신
+- [ ] 5단계. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron
+- [ ] 6단계. 병합한 앱의 메모리를 다시 재고 상한 정하기
+- [ ] 7단계. 도메인을 하나씩 전환하고 원본 레포 보관. 사용자 확인을 받고 한다
 
-### 앱마다 바꿀 것
+사이트를 옮길 때마다 빌드와 화면을 확인하고 커밋한다. 옮기지 않은 앱은 `apps/` 에 그대로 두어 언제든 멈출 수 있게 한다.
 
-1. Vercel 프로젝트의 Git 레포를 `B-HS/gumyo.net` 으로 바꾼다.
-2. Root Directory 를 `apps/<앱>` 으로 지정한다.
-3. Production Branch 를 `main` 으로 바꾼다. 아래 표는 원본의 기본 브랜치다.
-4. 환경변수는 프로젝트에 그대로 남는다. 값을 옮길 필요는 없다.
+### 사이트별 확인할 점
 
-| 앱 | 원본의 기본 브랜치 | 확인할 점 |
+| 순서 | 사이트 | 확인할 점 |
 | --- | --- | --- |
-| scan-cropper | `prod` | `src/shared/seo/site.ts` 의 소스 링크를 새 레포로 변경 |
-| keyboard-studio | `prod` | |
-| trip | `prod` | 큐와 5분 간격 작업이 계속 도는지 |
-| trender | `vercel` | 매시간 수집이 계속 도는지 |
-| iidx-rank | `main` | 빌드가 운영 DB 에 마이그레이션을 실행한다. `src/shared/constants/site.ts` 의 이슈 주소가 원본 레포를 가리킨다 |
-| badge | `dev` | 글꼴과 wasm 이 배포 산출물에 들어가는지 |
-| luck | `vercel` | |
-| blog | `vercel` | |
-| calendar | `vercel` | 로그인 쿠키가 하위 도메인끼리 나뉘는지 |
-| storage | `vercel` | 업로드 서버 주소 |
-| resume | `2026/resume` | 운영 커밋은 9c8f00c 다. 이 레포에 옮긴 것은 그 뒤의 커밋 두 개까지이고 차이는 lock 뿐이다 |
+| 1 | keyboard-studio | 환경변수와 로그인이 없다. 뼈대를 확인하는 용도 |
+| 2 | resume | robots, sitemap, 경로 hook 을 처음 쓴다. 배치를 바꾸지 않는다 |
+| 3 | scan-cropper | manifest 와 service worker. 미리 저장하는 파일에 다른 사이트의 산출물이 섞이지 않는지. CSP 헤더. `src/shared/seo/site.ts` 의 소스 링크 |
+| 4 | calendar | 로그인 확인과 쿠키. 보안 헤더 |
+| 5 | storage | 업로드 서버 주소. CSP 헤더. 언어 쿠키 |
+| 6 | blog | 주기적 재생성, OG 이미지의 글꼴 파일, `/api/auth` 와 `.md` 주소 연결 |
+| 7 | trender | webhook 수신으로 교체, Workflow 삭제. 외부에서 온 본문 HTML 의 정화 |
+| 8 | iidx-rank | `'use cache'` 교체, 언어 설정 합치기. 빌드할 때 돌던 DB 마이그레이션을 배포 단계로 분리. `src/shared/constants/site.ts` 의 이슈 주소 |
+| 9 | trip | 언어 설정 합치기, AI 대기열, `revalidatePath` 10곳. `typedRoutes` 는 내부 경로 기준이라 끈다 |
+| 10 | badge | 새 시안으로 재작성. `/api/image` 의 주소와 파라미터 유지 |
+| 11 | luck | 새 시안으로 재작성. `/api` 와 `/og` 주소, 분당 60회 요청 제한 유지 |
 
 ### 확인되지 않은 점
 
-- Vercel 이 루트의 `packageManager`(`bun@1.4.5`)를 따르는지. 원본 trip 에서는 Vercel 의 Bun 1.3.14 가 지금과 같은 형식의 lock 을 읽지 못했다. 원본 iidx-rank 는 같은 형식의 lock 과 `bun@1.4.2` 지정으로 2026-12-22 에 배포에 성공했다. 실패하면 앱의 `vercel.json` 에 `installCommand` 로 `bunx bun@1.4.5 install` 을 지정한다. Vercel 문서가 안내하는 방법이다.
+- trender 의 외부 수집기를 어디에서 실행할지. 지금 수집 코드는 `apps/trender/lib/crawl` 과 `entities/source/providers` 에 있다. 7번 사이트를 옮기기 전에 정한다.
+- iidx-rank 의 곡 목록 동기화도 외부로 옮길지. 정하기 전에는 서버 cron 으로 부른다.
 - 원본 레포에 `chore/cve-deps-<날짜>` 브랜치로 올라오던 의존성 보안 갱신. 이 레포에는 아직 없다. 만드는 쪽의 대상을 바꿔야 한다.
 
 ## 5. 나중에 정할 것
