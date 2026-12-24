@@ -53,6 +53,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 - [ ] U13. hub 는 API 만 맡는다. 기준: hub 에 화면을 그리는 코드가 없고, 옮긴 화면이 운영에서 동작한 뒤에 지웠다
 - [ ] U14. `gumyo.net` 의 루트는 비워 둔다. 홈페이지는 사용자가 새로 기획한다. 기준: 루트에 임시 화면을 만들지 않았다
 - [ ] U15. 새로 만드는 화면은 시안을 아티팩트로 올려 보여 준다. 대상: admin, manage, badge, luck. 기준: 구현 전에 승인받았다
+- [ ] U16. badge 는 디자인만 옮기지 않고 이미지 생성의 정확도, 해상도, 속도, 외부 호출을 고친다. 기준: [점검 결과](./quality-assurance/2026-12-25-badge-rendering.md) 의 항목을 모두 확인했다
 
 서버에 함께 올릴 MySQL 과 hub 의 배포는 다른 세션이 맡는다. 이 작업에서 바꾸지 않는다.
 
@@ -74,16 +75,16 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 
 - [ ] B1. admin 과 manage 시안을 아티팩트로 올리고 승인받기 (U12, U15)
 - [ ] B2. badge 시안 (U5, U15). 2026-12-25 에 올렸고 승인을 기다린다. README 위에서 배지 묶음을 편집하는 화면
-- [ ] B3. luck 시안 (U5, U15). 2026-12-25 에 올렸고 승인을 기다린다. 로또 용지 번호판과 최근 20회 표를 잇는 화면
+- [ ] B3. luck 시안 (U5, U15). 2026-12-25 에 올렸고 승인을 기다린다. 당첨번호를 가장 크게 두고 그 아래에 로또 용지와 최근 20회 표를 잇는 화면
 
 구현:
 
 - [ ] C1. 단일 앱의 뼈대: `proxy.ts`, 사이트 경로 hook, 레이어 alias, import 검사 (U1, U2, U3)
 - [ ] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
 - [ ] C3. 사이트를 하나씩 옮기기. 순서는 아래 표 (U1, U6, U7)
-- [ ] C4. badge 와 luck 재작성 (U5)
+- [ ] C4. badge 와 luck 재작성 (U5). badge 의 그림은 hub 가 그린다 (U16)
 - [ ] C5. hub: trender 테이블, 조회 API, 수집 webhook (U4, U9)
-- [ ] C6. hub: 채택한 추가 API 와 관리 화면용 API (U11, U12)
+- [ ] C6. hub: 채택한 추가 API, 관리 화면용 API, 배지 이미지 개선 (U11, U12, U16)
 - [ ] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
 - [ ] C9. 문서 통합 (U10)
@@ -111,7 +112,7 @@ hub 작업은 `~/hub` (`B-HS/b-hub` 의 `rust-migration` 브랜치)에서 갈라
 | 7 | trender | DB 를 hub 로 옮기고 화면은 hub API 를 쓴다. 수집 코드와 Workflow 삭제. 외부에서 온 본문 HTML 의 정화 |
 | 8 | iidx-rank | `'use cache'` 교체, 언어 설정 합치기. 빌드할 때 돌던 DB 마이그레이션을 배포 단계로 분리. `src/shared/constants/site.ts` 의 이슈 주소 |
 | 9 | trip | 언어 설정 합치기, AI 대기열, `revalidatePath` 10곳. `typedRoutes` 는 내부 경로 기준이라 끈다 |
-| 10 | badge | 새 시안으로 재작성. `/api/image` 의 주소와 파라미터 유지. README 들이 예전 `vercel.app` 주소로 이미지를 부르므로 Vercel 프로젝트를 지우기 전에 주소를 바꾼다. hub 에도 배지 이미지 기능이 있어 하나로 합칠지 정한다 |
+| 10 | badge | 새 시안으로 재작성. `/api/image` 의 주소와 파라미터 유지. README 들이 예전 `vercel.app` 주소로 이미지를 부르므로 Vercel 프로젝트를 지우기 전에 주소를 바꾼다. 그림은 hub 의 배지 기능이 그린다 |
 | 11 | luck | 새 시안으로 재작성. `/api` 와 `/og` 주소, 분당 60회 요청 제한 유지 |
 
 ### 확인되지 않은 점
