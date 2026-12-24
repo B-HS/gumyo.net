@@ -49,7 +49,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 - [ ] U9. trender 의 DB 를 hub 로 옮기는 스키마 스펙을 만든다. 기준: 백엔드가 문서만 보고 구현할 수 있다
 - [ ] U10. 앱별 `docs/` 를 하나의 프로젝트 문서로 합치고 다듬는다. 기준: 앱별 문서 폴더가 없고, 유지하기로 한 결정과 함정이 모두 남아 있다
 - [ ] U11. Sharpening 으로 바꾸면서 필요한 API 와 있으면 좋은 API 를 hub 에 구현한다. 기준: 채택한 API 마다 권한 시험과 쓰는 화면이 있다
-- [ ] U12. hub 의 admin 과 manage 화면을 `gumyo.net/admin`, `gumyo.net/manage` 에 만든다. 기준: hub 화면의 모든 경로에 대응하는 화면이 있다
+- [ ] U12. hub 의 admin 과 manage 화면을 `gumyo.net/admin`, `gumyo.net/manage` 에 만든다. 기준: hub 화면의 모든 경로에 대응하는 화면이 있다. hub 가 그리는 `/policy`(개인정보처리방침과 약관)도 `gumyo.net/policy` 로 옮긴다
 - [ ] U13. hub 는 API 만 맡는다. 기준: hub 에 화면을 그리는 코드가 없고, 옮긴 화면이 운영에서 동작한 뒤에 지웠다
 - [ ] U14. `gumyo.net` 의 루트는 비워 둔다. 홈페이지는 사용자가 새로 기획한다. 기준: 루트에 임시 화면을 만들지 않았다
 - [ ] U15. 새로 만드는 화면은 시안을 아티팩트로 올려 보여 준다. 대상: admin, manage, badge, luck. 기준: 구현 전에 승인받았다
@@ -73,8 +73,8 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 시안:
 
 - [ ] B1. admin 과 manage 시안을 아티팩트로 올리고 승인받기 (U12, U15)
-- [ ] B2. badge 시안 (U5, U15)
-- [ ] B3. luck 시안 (U5, U15)
+- [ ] B2. badge 시안 (U5, U15). 2026-12-25 에 올렸고 승인을 기다린다. README 위에서 배지 묶음을 편집하는 화면
+- [ ] B3. luck 시안 (U5, U15). 2026-12-25 에 올렸고 승인을 기다린다. 로또 용지 번호판과 최근 20회 표를 잇는 화면
 
 구현:
 
@@ -111,7 +111,7 @@ hub 작업은 `~/hub` (`B-HS/b-hub` 의 `rust-migration` 브랜치)에서 갈라
 | 7 | trender | DB 를 hub 로 옮기고 화면은 hub API 를 쓴다. 수집 코드와 Workflow 삭제. 외부에서 온 본문 HTML 의 정화 |
 | 8 | iidx-rank | `'use cache'` 교체, 언어 설정 합치기. 빌드할 때 돌던 DB 마이그레이션을 배포 단계로 분리. `src/shared/constants/site.ts` 의 이슈 주소 |
 | 9 | trip | 언어 설정 합치기, AI 대기열, `revalidatePath` 10곳. `typedRoutes` 는 내부 경로 기준이라 끈다 |
-| 10 | badge | 새 시안으로 재작성. `/api/image` 의 주소와 파라미터 유지 |
+| 10 | badge | 새 시안으로 재작성. `/api/image` 의 주소와 파라미터 유지. README 들이 예전 `vercel.app` 주소로 이미지를 부르므로 Vercel 프로젝트를 지우기 전에 주소를 바꾼다. hub 에도 배지 이미지 기능이 있어 하나로 합칠지 정한다 |
 | 11 | luck | 새 시안으로 재작성. `/api` 와 `/og` 주소, 분당 60회 요청 제한 유지 |
 
 ### 확인되지 않은 점
