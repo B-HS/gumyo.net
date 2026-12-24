@@ -8,6 +8,14 @@
 - 도메인은 지금처럼 사이트마다 따로 둔다. 주소는 nginx 와 `proxy.ts` 에서 처리한다.
 - `cacheComponents` 를 쓰지 않는다.
 - trender 의 수집은 외부에서 실행하고, 수집한 기사 데이터를 webhook 으로 보낸다. 서버는 받아서 저장만 한다.
+- trender 의 DB 를 hub 로 옮긴다. 화면은 hub API 를 쓴다.
+- 화면만 옮기지 않는다. `features` 와 `entities` 까지 모든 파일을 읽고 합칠 수 있는 것은 공통으로 만든다.
+- Sharpening 을 전체에 적용한다.
+- 앱별 `docs/` 를 하나의 프로젝트 문서로 합친다.
+- 백엔드는 `B-HS/b-hub` 의 `rust-migration` 브랜치(hub)다. hub 는 API 만 맡고, hub 가 그리던 화면은 `gumyo.net/admin` 과 `gumyo.net/manage` 로 옮긴다.
+- Sharpening 으로 바꾸면서 필요한 API 와 있으면 좋은 API 도 hub 에 구현한다.
+- `gumyo.net` 의 루트는 비워 둔다. 홈페이지는 사용자가 새로 기획한다.
+- 새로 만드는 화면은 시안을 아티팩트로 올려 승인받은 뒤 구현한다.
 - badge 와 luck 은 Next.js 로 다시 작성하고 화면도 새로 디자인한다. 2026-12-23 에 승인한 시안은 쓰지 않는다.
 - 서버에 함께 올릴 다른 서비스는 별도 세션에서 정한다. 이 작업의 범위가 아니다.
 
@@ -15,9 +23,10 @@
 
 ### 구조
 
-- 사이트 코드는 `src/sites/<사이트>/{widgets,features,entities,shared}`, 라우트는 `src/app/sites/<사이트>/` 에 둔다. 사이트마다 root layout 을 따로 둔다.
-- alias 는 사이트마다 하나다. 예: `@trip/entities/ai/ai.action`. 개인 컨벤션은 레이어마다 alias 를 두지만, 11개 사이트의 레이어 이름이 서로 겹쳐 그대로 쓸 수 없다. 레이어는 경로의 두 번째 칸에 드러난다.
-- 사이트끼리는 서로 가져오지 않는다. 함께 쓰는 코드는 `src/shared` 에 둔다.
+- 전체가 `src/{app,widgets,features,entities,shared}` 를 함께 쓴다. 여러 사이트가 쓰는 것은 레이어 바로 아래(`src/features/comment`), 한 사이트만 쓰는 것은 레이어 안의 사이트 폴더(`src/features/trip/day-list`)에 둔다.
+- alias 는 개인 컨벤션대로 레이어마다 하나다. 예: `@features/comment/comment-form`.
+- 라우트는 `src/app/sites/<사이트>/` 에 두고 사이트마다 root layout 을 따로 둔다.
+- 사이트 폴더끼리는 서로 가져오지 않는다.
 
 ### 주소
 
@@ -34,11 +43,12 @@
 
 ### 환경변수
 
-여러 앱이 같은 이름으로 다른 값을 쓴다. 사이트 이름을 앞에 붙인다. 예: `TRIP_DATABASE_URL`, `TRENDER_DATABASE_URL`, `IIDX_DATABASE_URL`.
+여러 앱이 같은 이름으로 다른 값을 쓴다. 사이트 이름을 앞에 붙인다. 예: `TRIP_DATABASE_URL`, `IIDX_DATABASE_URL`.
 
 ### 기사 수신 webhook (초안)
 
-- 주소: `POST /api/webhooks/articles` (trender 도메인)
+DB 를 hub 가 가지므로 webhook 도 hub 가 받는다. 주소와 테이블은 스키마 스펙에서 정한다.
+
 - 본문: `{ providerId, items: [{ url, titleOriginal, lang, publishedAt, contentOriginal }] }`. 지금 수집기의 `CrawledItem` 과 같은 항목이다.
 - 인증: 시각과 본문을 묶은 HMAC-SHA256 서명. 5분이 지난 요청은 거절한다.
 - 검증: Zod 로 검사하고, 등록된 `providerId` 만 받는다. `publishedAt` 은 시간대가 있는 ISO 8601 만 받아 UTC 로 저장한다.

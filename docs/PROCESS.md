@@ -30,21 +30,73 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 - [x] `tools/compare` 의 네 앱 경로를 이 레포로 변경
 - [x] 이 레포의 앱으로 b-hub 의 연동 검사와 브라우저 시험 통과
 
-## 4. 앱 하나로 병합 (계획 확정, 구현 전)
+## 4. 앱 하나로 병합 (진행 중: 전체 조사)
 
-앱 11개를 Next.js 앱 하나로 합치고 Vercel 대신 서버 한 대에서 실행한다. 결정과 구현 방침은 [2026-12-25-single-app.md](./acknowledge/2026-12-25-single-app.md) 에 있다. 전에 세운 앱별 Vercel 전환 계획은 쓰지 않는다. 운영은 아직 원본 레포에서 배포되고, 도메인을 옮기기 전까지 그대로 둔다.
+앱 11개를 Next.js 앱 하나로 합치고 Vercel 대신 서버 한 대에서 실행한다. 결정과 구현 방침은 [2026-12-25-single-app.md](./acknowledge/2026-12-25-single-app.md) 에 있다. 운영은 아직 원본 레포에서 배포되고, 도메인을 옮기기 전까지 그대로 둔다.
 
-### 순서
+### 사용자 지시와 완료 기준
 
-- [ ] 1단계. 루트에 단일 앱의 뼈대를 만들고 keyboard-studio 로 확인: `proxy.ts`, 공용 경로 hook, alias, import 검사
-- [ ] 2단계. badge 와 luck 의 새 시안을 만들어 확인받기. 다른 단계와 함께 진행할 수 있다
-- [ ] 3단계. 아래 표의 순서대로 사이트를 하나씩 옮기기
-- [ ] 4단계. `apps/`, `packages/`, workspace 설정, `vercel.json` 을 지우고 `AGENTS.md` 와 문서 갱신
-- [ ] 5단계. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron
-- [ ] 6단계. 병합한 앱의 메모리를 다시 재고 상한 정하기
-- [ ] 7단계. 도메인을 하나씩 전환하고 원본 레포 보관. 사용자 확인을 받고 한다
+지시마다 번호를 붙였다. 아래 작업 목록은 이 번호를 가리킨다. 완료 기준을 확인한 것만 체크한다.
 
-사이트를 옮길 때마다 빌드와 화면을 확인하고 커밋한다. 옮기지 않은 앱은 `apps/` 에 그대로 두어 언제든 멈출 수 있게 한다.
+- [ ] U1. 앱 11개를 앱 하나로 합치고 Vercel 을 없앤다. 기준: `apps/` 와 `vercel.json` 이 없고, 컨테이너 하나로 모든 사이트가 뜬다
+- [ ] U2. `cacheComponents` 를 없앤다. 기준: 설정과 `'use cache'` 가 없고 iidx-rank 의 캐시 갱신이 그대로 동작한다
+- [ ] U3. 주소는 nginx 와 `proxy.ts` 로 나눈다. 기준: 도메인마다 맞는 사이트가 나오고 다른 사이트의 내부 경로는 열리지 않는다
+- [ ] U4. trender 의 수집은 외부에서 하고 기사 데이터를 webhook 으로 보낸다. 기준: 서버에 수집 코드와 Workflow 가 없고, 서명한 요청으로 넣은 기사가 화면에 나온다
+- [ ] U5. badge 와 luck 을 Next.js 로 다시 작성하고 새로 디자인한다. 기준: 승인받은 새 시안대로이고 `/api/image`, `/api`, `/og` 주소가 유지된다
+- [ ] U6. 화면만 옮기지 않고 `features` 와 `entities` 까지 합칠 수 있는 것은 모두 공통으로 만든다. 기준: 조사에서 합치기로 한 묶음이 모두 반영되고, 남긴 것은 이유가 적혀 있다
+- [ ] U7. Sharpening 을 전체에 적용한다. 기준: 조사에서 확인한 미적용 항목이 0개이거나 제약으로 기록돼 있다
+- [ ] U8. 모든 파일을 빠짐없이 읽고 파악한다. 기준: Git 의 텍스트 파일 목록과 읽은 목록이 같다
+- [ ] U9. trender 의 DB 를 hub 로 옮기는 스키마 스펙을 만든다. 기준: 백엔드가 문서만 보고 구현할 수 있다
+- [ ] U10. 앱별 `docs/` 를 하나의 프로젝트 문서로 합치고 다듬는다. 기준: 앱별 문서 폴더가 없고, 유지하기로 한 결정과 함정이 모두 남아 있다
+- [ ] U11. Sharpening 으로 바꾸면서 필요한 API 와 있으면 좋은 API 를 hub 에 구현한다. 기준: 채택한 API 마다 권한 시험과 쓰는 화면이 있다
+- [ ] U12. hub 의 admin 과 manage 화면을 `gumyo.net/admin`, `gumyo.net/manage` 에 만든다. 기준: hub 화면의 모든 경로에 대응하는 화면이 있다
+- [ ] U13. hub 는 API 만 맡는다. 기준: hub 에 화면을 그리는 코드가 없고, 옮긴 화면이 운영에서 동작한 뒤에 지웠다
+- [ ] U14. `gumyo.net` 의 루트는 비워 둔다. 홈페이지는 사용자가 새로 기획한다. 기준: 루트에 임시 화면을 만들지 않았다
+- [ ] U15. 새로 만드는 화면은 시안을 아티팩트로 올려 보여 준다. 대상: admin, manage, badge, luck. 기준: 구현 전에 승인받았다
+
+서버에 함께 올릴 MySQL 과 hub 의 배포는 다른 세션이 맡는다. 이 작업에서 바꾸지 않는다.
+
+### 작업 목록
+
+조사:
+
+- [ ] A1. Git 의 텍스트 파일 2,399개를 모두 읽고 분류 (U8). 코드 1,592개, 테스트와 CSS 와 설정 548개, 문서 259개. 이미지와 글꼴 65개, `.env.example` 2개, `bun.lock` 은 내용을 읽지 않는다
+- [ ] A2. 도메인별 공통화 대상 비교와 반박 검증 (U6)
+- [ ] A3. Sharpening 미적용 목록과 검증 (U7)
+- [ ] A4. 문서 통합 계획과 검증 (U10)
+- [ ] A5. hub 화면의 경로, 권한, 동작 목록과 모자란 API (U12, U13)
+- [ ] A6. 추가할 hub API 목록 (U11)
+- [ ] A7. trender 스키마 스펙 초안과 검증 (U9)
+- [ ] A8. 읽은 파일 목록을 Git 목록과 대조하고 빠진 파일을 다시 읽기 (U8)
+- [ ] A9. 조사 결과를 `docs/` 에 정리하고 아래 구현 목록을 묶음 단위로 나누기
+
+시안:
+
+- [ ] B1. admin 과 manage 시안을 아티팩트로 올리고 승인받기 (U12, U15)
+- [ ] B2. badge 시안 (U5, U15)
+- [ ] B3. luck 시안 (U5, U15)
+
+구현:
+
+- [ ] C1. 단일 앱의 뼈대: `proxy.ts`, 사이트 경로 hook, 레이어 alias, import 검사 (U1, U2, U3)
+- [ ] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
+- [ ] C3. 사이트를 하나씩 옮기기. 순서는 아래 표 (U1, U6, U7)
+- [ ] C4. badge 와 luck 재작성 (U5)
+- [ ] C5. hub: trender 테이블, 조회 API, 수집 webhook (U4, U9)
+- [ ] C6. hub: 채택한 추가 API 와 관리 화면용 API (U11, U12)
+- [ ] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
+- [ ] C8. hub 의 화면 코드 삭제 (U13)
+- [ ] C9. 문서 통합 (U10)
+- [ ] C10. `apps/`, `packages/`, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
+- [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3)
+
+확인과 전환:
+
+- [ ] D1. 사이트별 화면과 동작을 병합 전과 비교
+- [ ] D2. 병합한 앱의 메모리를 재고 상한 정하기
+- [ ] D3. 도메인을 하나씩 전환하고 원본 레포 보관. 사용자 확인을 받고 한다
+
+hub 작업은 `~/hub` (`B-HS/b-hub` 의 `rust-migration` 브랜치)에서 갈라 낸 별도 worktree 에서 한다. 그 폴더에서 다른 세션이 작업 중이다. 운영 DB 의 스키마 변경과 데이터 이전은 사용자 확인을 받고 한다.
 
 ### 사이트별 확인할 점
 
@@ -56,7 +108,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 | 4 | calendar | 로그인 확인과 쿠키. 보안 헤더 |
 | 5 | storage | 업로드 서버 주소. CSP 헤더. 언어 쿠키 |
 | 6 | blog | 주기적 재생성, OG 이미지의 글꼴 파일, `/api/auth` 와 `.md` 주소 연결 |
-| 7 | trender | webhook 수신으로 교체, Workflow 삭제. 외부에서 온 본문 HTML 의 정화 |
+| 7 | trender | DB 를 hub 로 옮기고 화면은 hub API 를 쓴다. 수집 코드와 Workflow 삭제. 외부에서 온 본문 HTML 의 정화 |
 | 8 | iidx-rank | `'use cache'` 교체, 언어 설정 합치기. 빌드할 때 돌던 DB 마이그레이션을 배포 단계로 분리. `src/shared/constants/site.ts` 의 이슈 주소 |
 | 9 | trip | 언어 설정 합치기, AI 대기열, `revalidatePath` 10곳. `typedRoutes` 는 내부 경로 기준이라 끈다 |
 | 10 | badge | 새 시안으로 재작성. `/api/image` 의 주소와 파라미터 유지 |
