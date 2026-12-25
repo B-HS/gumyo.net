@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
+import { BLOG_IMAGE_HOST } from '@shared/constants/remote-image-hosts'
 import { type SiteId, SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
@@ -24,7 +25,7 @@ const INLINE = "'unsafe-inline'"
 const EVAL = "'unsafe-eval'"
 const PAGE_SCRIPT_SOURCES = process.env.NODE_ENV === 'production' ? [INLINE] : [INLINE, EVAL]
 
-const STORAGE_FILE_HOSTS = ['https://blogimg.gumyo.net', 'https://*.r2.cloudflarestorage.com']
+const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, 'https://*.r2.cloudflarestorage.com']
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
 
 const SCAN_CROPPER_FILE_HEADERS: Readonly<Record<string, Record<string, string>>> = {

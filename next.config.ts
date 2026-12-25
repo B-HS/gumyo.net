@@ -1,7 +1,12 @@
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
+import { BLOG_IMAGE_HOST } from './src/shared/constants/remote-image-hosts'
 
+const { IMAGE_DEV_ORIGIN, TRIP_R2_PUBLIC_BASE_URL } = process.env
 const DEV_LOOPBACK_ORIGINS = ['127.0.0.1', '[::1]']
+const TRAILING_SLASHES = /\/+$/
+
+const toImagePatterns = (baseUrl: string | undefined) => (baseUrl ? [new URL(`${baseUrl.replace(TRAILING_SLASHES, '')}/**`)] : [])
 
 const nextConfig: NextConfig = {
     reactCompiler: true,
@@ -11,7 +16,12 @@ const nextConfig: NextConfig = {
     skipTrailingSlashRedirect: true,
     allowedDevOrigins: DEV_LOOPBACK_ORIGINS,
     htmlLimitedBots: /.*/,
+    outputFileTracingIncludes: {
+        '/sites/*/og/**': ['./assets/og/**', './node_modules/pretendard/dist/web/static/woff/Pretendard-SemiBold.woff'],
+    },
     images: {
+        remotePatterns: [`https://${BLOG_IMAGE_HOST}`, TRIP_R2_PUBLIC_BASE_URL, IMAGE_DEV_ORIGIN].flatMap(toImagePatterns),
+        dangerouslyAllowLocalIP: Boolean(IMAGE_DEV_ORIGIN),
         deviceSizes: [640, 750, 828, 960, 1080, 1200, 1440, 1600, 1920, 2048, 2560, 3840],
         imageSizes: [32, 48, 64, 96, 128, 192, 256, 384],
         qualities: [75],

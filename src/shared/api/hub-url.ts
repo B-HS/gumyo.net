@@ -1,7 +1,16 @@
 const DEVELOPMENT_HUB_URL = 'http://localhost:9999'
 const TRAILING_SLASHES = /\/+$/
 
+export type HubQuery = Record<string, string | number | boolean | undefined>
+
 const readUrl = (value: string | undefined) => value?.trim().replace(TRAILING_SLASHES, '') || null
+
+const createSearch = (query: HubQuery) => {
+    const params = new URLSearchParams(
+        Object.entries(query).flatMap(([name, value]) => (value === undefined || value === '' ? [] : [[name, String(value)]])),
+    ).toString()
+    return params === '' ? '' : `?${params}`
+}
 
 export const getHubUrl = () => {
     const url = readUrl(process.env.NEXT_PUBLIC_HUB_API_URL)
@@ -12,4 +21,7 @@ export const getHubUrl = () => {
 
 export const getHubUploadUrl = () => readUrl(process.env.NEXT_PUBLIC_HUB_UPLOAD_URL) ?? getHubUrl()
 
-export const createServerHubUrl = (path: string) => `${readUrl(process.env.HUB_API_URL) ?? getHubUrl()}${path}`
+export const createHubUrl = (path: string, query: HubQuery = {}) => `${getHubUrl()}${path}${createSearch(query)}`
+
+export const createServerHubUrl = (path: string, query: HubQuery = {}) =>
+    `${readUrl(process.env.HUB_API_URL) ?? getHubUrl()}${path}${createSearch(query)}`

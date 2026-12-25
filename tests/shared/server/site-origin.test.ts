@@ -9,7 +9,7 @@ Object.assign(process.env, {
     TRIP_SITE_URL: 'http://trip-test.example.test:3000',
 })
 
-const { findSiteByHost, getSiteOrigin, isProductionHost } = await import('@shared/server/site-origin')
+const { findSiteByHost, getSiteOrigin, getTrustedOrigins, isProductionHost } = await import('@shared/server/site-origin')
 
 describe('환경변수로 덮어쓴 주소', () => {
     test('경로와 끝 슬래시를 뗀 출처를 쓴다', () => {
@@ -28,6 +28,13 @@ describe('환경변수로 덮어쓴 주소', () => {
 
     test('trip 은 개발에서만 덮어쓴다', () => {
         expect(getSiteOrigin('trip')).toBe('http://trip-test.example.test:3000')
+    })
+})
+
+describe('쓰기 요청을 받을 출처', () => {
+    test('개발에서는 덮어쓴 주소와 개발 주소를 받는다', () => {
+        expect(getTrustedOrigins('trip')).toEqual(['http://trip-test.example.test:3000', 'http://trip.localhost:3000'])
+        expect(getTrustedOrigins('iidx-rank')).toEqual(['https://iidx.hyns.dev', 'http://iidx-rank.localhost:3000'])
     })
 })
 

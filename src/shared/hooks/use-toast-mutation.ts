@@ -1,0 +1,45 @@
+'use client'
+
+import { type QueryKey, useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+
+type ToastMutationOptions<Input, Output> = {
+    mutationFn: (input: Input) => Promise<Output>
+    successMessage: string | ((output: Output) => string)
+    toErrorMessage?: (error: Error) => string
+    invalidate?: readonly QueryKey[]
+    refetchType?: 'active' | 'none'
+    scope?: { id: string }
+    onSuccess?: (output: Output, input: Input) => void | Promise<void>
+}
+
+/**
+ * Runs the request, then refetches `invalidate`, then `onSuccess`, then shows the success toast, each after the previous one ends.
+ * While offline the request fails at once instead of waiting for the connection.
+ * Without `toErrorMessage` a failure shows no toast, so the caller has to show it in the form.
+ */
+export const useToastMutation = <Input = void, Output = unknown>({
+    mutationFn,
+    successMessage,
+    toErrorMessage,
+    invalidate = [],
+    refetchType = 'active',
+    scope,
+    onSuccess,
+}: ToastMutationOptions<Input, Output>) => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (input: Input) => mutationFn(input),
+        networkMode: 'always',
+        scope,
+        onSuccess: async (output, input) => {
+            await Promise.all(invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey, refetchType })))
+            await onSuccess?.(output, input)
+            toast.success(typeof successMessage === 'function' ? successMessage(output) : successMessage)
+        },
+        onError: (error) => {
+            if (toErrorMessage) toast.error(toErrorMessage(error))
+        },
+    })
+}

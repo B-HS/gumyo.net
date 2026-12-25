@@ -18,7 +18,7 @@ const isEditable = (target: EventTarget | null) =>
 
 export const useKeyboardShortcut = (shortcuts: readonly KeyboardShortcut[]) => {
     const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-        if (event.defaultPrevented || event.altKey) return
+        if (!(event instanceof KeyboardEvent) || event.defaultPrevented || event.altKey) return
 
         const shortcut = shortcuts.find(
             ({ key, hasModifier = false, hasShift = false, isAllowedInEditable = false }) =>

@@ -5,6 +5,7 @@ import { createEnv } from '@shared/server/create-env'
 
 const WEB_PROTOCOL = /^https?$/
 const PORT_SUFFIX = /:\d+$/
+const DEVELOPMENT_PORT = 3000
 
 const getRuntimeEnv = createEnv('', { NODE_ENV: z.string().optional() })
 
@@ -16,11 +17,14 @@ const SITE_ENV_SHAPE = {
         .catch(undefined),
 }
 
+const isDevelopment = () => getRuntimeEnv().NODE_ENV === 'development'
+
 const canOverrideOrigin = (site: SiteId) => {
     const { originOverride } = getSiteConfig(site)
-    if (originOverride === 'development') return getRuntimeEnv().NODE_ENV === 'development'
-    return originOverride === 'always'
+    return originOverride === 'development' ? isDevelopment() : originOverride === 'always'
 }
+
+const getDevelopmentHostname = (site: SiteId) => `${site}.localhost`
 
 const toHostname = (host: string) => host.toLowerCase().replace(PORT_SUFFIX, '')
 
@@ -30,9 +34,14 @@ export const getSiteOrigin = (site: SiteId) => {
     return createEnv(envPrefix, SITE_ENV_SHAPE)().SITE_URL ?? origin
 }
 
+export const getTrustedOrigins = (site: SiteId) => [
+    getSiteOrigin(site),
+    ...(isDevelopment() ? [`http://${getDevelopmentHostname(site)}:${DEVELOPMENT_PORT}`] : []),
+]
+
 const SITE_BY_HOSTNAME = new Map([
     ...SITE_IDS.map((site) => [new URL(getSiteOrigin(site)).hostname, site] as const),
-    ...SITE_IDS.map((site) => [`${site}.localhost`, site] as const),
+    ...SITE_IDS.map((site) => [getDevelopmentHostname(site), site] as const),
     ...SITE_IDS.map((site) => [new URL(SITES[site].origin).hostname, site] as const),
 ])
 
