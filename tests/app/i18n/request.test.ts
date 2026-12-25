@@ -32,6 +32,14 @@ describe('번역 요청 설정', () => {
         expect((await read({ 'x-site': 'trip' })).locale).toBe('ko')
     })
 
+    test('mail 은 한국어와 영어만 있어 일본어를 청하면 한국어다', async () => {
+        const english = await read({ 'x-site': 'mail', 'x-locale': 'en' })
+
+        expect([english.locale, english.timeZone]).toEqual(['en', 'Asia/Seoul'])
+        expect(english.messages).toHaveProperty('auth.logout', 'Logout')
+        expect((await read({ 'x-site': 'mail', 'x-locale': 'ja' })).locale).toBe('ko')
+    })
+
     test.each([undefined, 'blog', 'toString'])('문구가 없는 사이트 %p 는 다른 문구로 대신하지 않는다', (site) => {
         expect(async () => read(site === undefined ? {} : { 'x-site': site })).toThrow('번역 문구가 없는 사이트다')
     })

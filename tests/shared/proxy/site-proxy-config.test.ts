@@ -25,6 +25,12 @@ describe('운영의 CSP', () => {
         )
     })
 
+    test('mail 은 메일 본문의 그림과 hub 를 허용하고 http 그림을 https 로 바꾸지 않는다', () => {
+        expect(readPolicy('mail')).toBe(
+            `${FIXED_POLICY}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; font-src 'self' data: https:; img-src 'self' data: blob: https: http:; media-src 'self' data: blob: https: http:; connect-src 'self' https://hub.example.test; worker-src 'self' blob:; frame-src 'self'`,
+        )
+    })
+
     test('scan-cropper 는 사진 해석에 필요한 eval 과 blob 을 허용한다', () => {
         expect(readPolicy('scan-cropper')).toBe(
             `${FIXED_POLICY}; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests`,

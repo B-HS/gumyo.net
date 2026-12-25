@@ -5,6 +5,8 @@ import iidxRankJa from '@shared/iidx-rank/messages/ja.json'
 import iidxRankKo from '@shared/iidx-rank/messages/ko.json'
 import { SCAN_CROPPER_CATALOGS } from '@shared/scan-cropper/i18n/catalogs'
 import { STORAGE_CATALOGS } from '@shared/storage/i18n/catalogs'
+import mailEn from '@shared/mail/messages/en.json'
+import mailKo from '@shared/mail/messages/ko.json'
 import scanCropperKo from '@shared/scan-cropper/messages/ko.json'
 import storageKo from '@shared/storage/messages/ko.json'
 import tripEn from '@shared/trip/messages/en.json'
@@ -16,6 +18,7 @@ const HANGUL = /[가-힣]/
 const CATALOGS = [
     ['common', COMMON_MESSAGES],
     ['iidx-rank', { ko: iidxRankKo, ja: iidxRankJa, en: iidxRankEn }],
+    ['mail', { ko: mailKo, en: mailEn }],
     ['scan-cropper', SCAN_CROPPER_CATALOGS],
     ['storage', STORAGE_CATALOGS],
     ['trip', { ko: tripKo, ja: tripJa, en: tripEn }],
@@ -31,20 +34,19 @@ const listKeys = (messages: object) =>
         .map(([key]) => key)
         .toSorted()
 
-test.each(CATALOGS)('%s 의 세 언어에 같은 키가 있다', (_name, { ko, ja, en }) => {
-    expect(listKeys(ja)).toEqual(listKeys(ko))
-    expect(listKeys(en)).toEqual(listKeys(ko))
+test.each(CATALOGS)('%s 의 모든 언어에 같은 키가 있다', (_name, { ko, ...translations }) => {
+    Object.values(translations).forEach((messages) => expect(listKeys(messages)).toEqual(listKeys(ko)))
 })
 
-test.each(CATALOGS)('%s 에 빈 문구가 없고 영어와 일본어에 한글이 섞이지 않는다', (_name, { ko, ja, en }) => {
+test.each(CATALOGS)('%s 에 빈 문구가 없고 영어와 일본어에 한글이 섞이지 않는다', (_name, { ko, ...translations }) => {
     const isBroken = ([, text]: [string, unknown]) => typeof text !== 'string' || text.trim() === ''
     const isMixed = ([, text]: [string, unknown]) => HANGUL.test(String(text))
 
-    expect([ko, ja, en].flatMap((messages) => listMessages(messages).filter(isBroken))).toEqual([])
-    expect([ja, en].flatMap((messages) => listMessages(messages).filter(isMixed))).toEqual([])
+    expect([ko, ...Object.values(translations)].flatMap((messages) => listMessages(messages).filter(isBroken))).toEqual([])
+    expect(Object.values(translations).flatMap((messages) => listMessages(messages).filter(isMixed))).toEqual([])
 })
 
-const SITE_MESSAGES = [iidxRankKo, scanCropperKo, storageKo, tripKo]
+const SITE_MESSAGES = [iidxRankKo, mailKo, scanCropperKo, storageKo, tripKo]
 
 const listGroups = (messages: object) =>
     listMessages(messages).flatMap(([key]) => {

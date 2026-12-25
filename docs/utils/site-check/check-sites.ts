@@ -3,10 +3,12 @@ import { Glob } from 'bun'
 import { getSiteConfig, getSiteRoot, SITE_IDS, SITES, type SiteId } from '@shared/constants/site'
 import type { SiteTheme } from '@shared/constants/site-theme'
 import { type Locale, LOCALES } from '@shared/i18n/locale'
+import { getSiteLocales } from '@shared/lib/seo/localized-url'
 
 const DEFAULT_BASE_URL = 'http://localhost:3000'
 const PUBLIC_DIR = resolve(import.meta.dir, '../../../public')
 const SHARED_DIR = resolve(import.meta.dir, '../../../src/shared')
+const GLOBAL_NOT_FOUND_TITLE = '페이지를 찾을 수 없습니다'
 const MISSING_PATH = '/site-check-missing'
 const MISSING_PATHS = [MISSING_PATH, `${MISSING_PATH}.png`, `${MISSING_PATH}/a.png`]
 const BROKEN_PATHS = ['/100%', '/%E9']
@@ -26,13 +28,14 @@ const COMMON_HEADERS = {
     'referrer-policy': 'strict-origin-when-cross-origin',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 }
-const SITES_WITH_CSP: readonly SiteId[] = ['luck', 'scan-cropper', 'storage', 'trender']
+const SITES_WITH_CSP: readonly SiteId[] = ['luck', 'mail', 'scan-cropper', 'storage', 'trender']
 const SITES_WITHOUT_SUBDOMAIN_HSTS: readonly SiteId[] = ['gumyo']
-const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['trender']
+const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['mail', 'trender']
 const SITES_WITH_COOKIE_LOCALE: readonly SiteId[] = ['storage']
+const SITES_WITH_REQUIRED_PREFIX: readonly SiteId[] = ['mail']
 const DEFAULT_ICON_COUNT = 1
 const SITE_ICON_COUNTS: Partial<Record<SiteId, number>> = { 'scan-cropper': 3 }
-const TRANSLATED_SITES: readonly SiteId[] = ['iidx-rank', 'trip']
+const TRANSLATED_SITES: readonly SiteId[] = ['iidx-rank', 'mail', 'trip']
 
 type SiteDocument = { palette: string; fixedTheme: string; theme: SiteTheme | null }
 
@@ -103,7 +106,8 @@ const checkHost = async (site: SiteId, host: string) => {
     check(html.includes(robotsMeta), `${host}${missingPath}: ${robotsMeta} 가 없다`)
     checkHeaders(site, isProduction, `${host}${missingPath}`, missing)
 
-    for (const path of MISSING_PATHS) {
+    const isMoved = (path: string) => SITES_WITH_REQUIRED_PREFIX.includes(site) && !path.includes('.')
+    for (const path of MISSING_PATHS.filter((path) => !isMoved(path))) {
         const response = await send(host, path)
         check(response.status === 404 && readTitle(await response.text()) !== '', `${host}${path}: ${response.status}, 제목이 없거나 404 가 아니다`)
         check(!response.headers.get('cache-control')?.includes('s-maxage'), `${host}${path}: 404 를 저장한다`)
@@ -147,7 +151,7 @@ const checkDocument = async (site: SiteId) => {
     const { palette, fixedTheme, theme } = { ...DEFAULT_DOCUMENT, ...SITE_DOCUMENTS[site] }
     const host = `${site}.localhost`
 
-    for (const locale of LOCALES) {
+    for (const locale of Object.keys(localePathPrefix).length === 0 ? LOCALES : getSiteLocales(site)) {
         const prefix = localePathPrefix[locale]
         const path = `${prefix ?? ''}${MISSING_PATH}`
         const language = prefix !== undefined || SITES_WITH_COOKIE_LOCALE.includes(site) ? locale : defaultLocale
@@ -221,7 +225,7 @@ const readCatalog = async (site: SiteId, locale: Locale): Promise<Catalog> => ({
 })
 
 const checkMessages = async () => {
-    const catalogs = await Promise.all(TRANSLATED_SITES.flatMap((site) => LOCALES.map((locale) => readCatalog(site, locale))))
+    const catalogs = await Promise.all(TRANSLATED_SITES.flatMap((site) => getSiteLocales(site).map((locale) => readCatalog(site, locale))))
 
     for (const { site, locale, messages } of catalogs) {
         const path = `${getSiteConfig(site).localePathPrefix[locale]}${MISSING_PATH}`
@@ -230,7 +234,7 @@ const checkMessages = async () => {
         const isComparable = (text: string) => text.length >= MIN_MESSAGE_LENGTH && !/["\\&<{]/.test(text)
         const mixed = catalogs
             .flatMap((catalog) => catalog.messages)
-            .filter((text) => isComparable(text) && !messages.includes(text))
+            .filter((text) => isComparable(text) && !messages.includes(text) && text !== GLOBAL_NOT_FOUND_TITLE)
             .filter(hasText)
 
         check(messages.filter(isComparable).some(hasText), `${site}${path}: 자기 문구가 없다`)

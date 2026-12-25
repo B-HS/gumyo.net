@@ -1,7 +1,7 @@
 import { hasLocale } from 'next-intl'
 import createMiddleware from 'next-intl/middleware'
 import { type NextRequest, NextResponse } from 'next/server'
-import { type Locale, LOCALES } from '@shared/i18n/locale'
+import type { Locale } from '@shared/i18n/locale'
 import type { createLocaleRouting } from '@shared/i18n/routing'
 
 export type LocaleStepResult =
@@ -17,6 +17,7 @@ export const listPublicHeaders = (headers: Headers) => [...headers].filter(([nam
 
 export const createLocaleRewriter = ({ routing, redirectStatus }: LocaleRewriterOptions) => {
     const handleLocale = createMiddleware(routing)
+    const isPrefixHidden = (locale: Locale) => locale === routing.defaultLocale && routing.localePrefix !== 'always'
 
     return (request: NextRequest): LocaleStepResult => {
         const response = handleLocale(request)
@@ -27,14 +28,14 @@ export const createLocaleRewriter = ({ routing, redirectStatus }: LocaleRewriter
 
         const { pathname } = new URL(response.headers.get(REWRITE_HEADER) ?? request.url)
         const segment = pathname.split('/')[1]
-        const locale = hasLocale(LOCALES, segment) ? segment : routing.defaultLocale
+        const locale = hasLocale(routing.locales, segment) ? segment : routing.defaultLocale
         const localeSegment = `/${locale}`
 
         return {
             kind: 'continue',
             locale,
             pathname: (segment === locale ? pathname.slice(localeSegment.length) : pathname) || '/',
-            localePrefix: locale === routing.defaultLocale ? '' : localeSegment,
+            localePrefix: isPrefixHidden(locale) ? '' : localeSegment,
             localeSegment,
             responseHeaders: listPublicHeaders(response.headers),
         }

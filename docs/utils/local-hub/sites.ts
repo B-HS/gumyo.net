@@ -258,6 +258,7 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
         listDatabases: () => [],
         prepare: prepareLuck,
     },
+    'mail': { ...createHubStack(() => ({})), old: null },
     'resume': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub })),
     'scan-cropper': APP_ONLY,
     'storage': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_BASE_URL: origins.hub, NEXT_PUBLIC_UPLOAD_SERVER_URL: origins.upload }), {

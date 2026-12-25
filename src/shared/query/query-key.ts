@@ -6,6 +6,9 @@ const createDriveKey = (userId: string) => ['drive', userId] as const
 const createDriveFolderKey = (userId: string) => [...createDriveKey(userId), 'folders'] as const
 const createDriveAssetKey = (userId: string) => [...createDriveKey(userId), 'assets'] as const
 
+const MAILBOX_FOLDER_KEY = ['mailbox', 'folders'] as const
+const MAILBOX_MESSAGE_KEY = ['mailbox', 'messages'] as const
+
 export const QUERY_KEY = {
     AUTH: { SESSION: ['auth', 'session'] },
     VIEWER: {
@@ -46,6 +49,29 @@ export const QUERY_KEY = {
         ASSET_LIST: (userId: string, query: HubQuery) => [...createDriveAssetKey(userId), 'list', query] as const,
         ASSET_DETAIL: (userId: string, assetId: number) => [...createDriveAssetKey(userId), 'detail', assetId] as const,
         QUOTA: (userId: string) => [...createDriveKey(userId), 'quota'] as const,
+    },
+    MAILBOX: {
+        ACCOUNTS: ['mailbox', 'accounts'],
+        FOLDERS: {
+            ALL: MAILBOX_FOLDER_KEY,
+            LIST: (accountId: number | undefined) => [...MAILBOX_FOLDER_KEY, accountId] as const,
+        },
+        MESSAGES: {
+            ALL: MAILBOX_MESSAGE_KEY,
+            LISTS: [...MAILBOX_MESSAGE_KEY, 'list'],
+            LIST: (query: HubQuery) => [...MAILBOX_MESSAGE_KEY, 'list', query] as const,
+            SEARCHES: [...MAILBOX_MESSAGE_KEY, 'search'],
+            SEARCH: (query: HubQuery) => [...MAILBOX_MESSAGE_KEY, 'search', query] as const,
+            DETAILS: [...MAILBOX_MESSAGE_KEY, 'detail'],
+            DETAIL: (messageId: number | undefined) => [...MAILBOX_MESSAGE_KEY, 'detail', messageId] as const,
+            BODY: (messageId: number | undefined) => [...MAILBOX_MESSAGE_KEY, 'body', messageId] as const,
+            THREADS: [...MAILBOX_MESSAGE_KEY, 'thread'],
+            THREAD: (accountId: number | undefined, threadId: string | null | undefined) =>
+                [...MAILBOX_MESSAGE_KEY, 'thread', accountId, threadId] as const,
+            SENDERS: [...MAILBOX_MESSAGE_KEY, 'senders'],
+            SENDER_DOMAIN: (query: HubQuery) => [...MAILBOX_MESSAGE_KEY, 'sender-domain', query] as const,
+        },
+        SYNC_STATUS: (accountId: number | undefined) => ['mailbox', 'sync-status', accountId] as const,
     },
     WEB_RESUME: { DETAIL: ['web-resume', 'detail'] },
 } as const

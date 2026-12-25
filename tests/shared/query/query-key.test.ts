@@ -76,6 +76,30 @@ describe('앞부분으로 한 번에 다루기', () => {
         expect(queryKeys.filter((queryKey) => !isPrefixOf(prefix, queryKey))).toEqual([])
     })
 
+    test('메일은 목록, 검색, 상세, 대화를 따로 다루고 걸러 보는 값 하나로도 목록을 찾는다', () => {
+        const { ALL, LISTS, LIST, SEARCHES, SEARCH, DETAILS, DETAIL, BODY, THREADS, THREAD, SENDERS, SENDER_DOMAIN } = QUERY_KEY.MAILBOX.MESSAGES
+        const unreadList = LIST({ accountId: 1, folderId: 2, isRead: false })
+        const queryKeys = [unreadList, SEARCH({ q: 'report' }), DETAIL(3), BODY(3), THREAD(1, 'thread-1'), SENDERS, SENDER_DOMAIN({ limit: 20 })]
+
+        expect(queryKeys.filter((queryKey) => !isPrefixOf(ALL, queryKey))).toEqual([])
+        expect([LISTS, SEARCHES, DETAILS, THREADS].map((prefix) => queryKeys.filter((queryKey) => isPrefixOf(prefix, queryKey)))).toEqual([
+            [unreadList],
+            [SEARCH({ q: 'report' })],
+            [DETAIL(3)],
+            [THREAD(1, 'thread-1')],
+        ])
+        expect(isPrefixOf(LIST({ isRead: false }), unreadList)).toBe(true)
+        expect(isPrefixOf(LIST({ isRead: true }), unreadList)).toBe(false)
+    })
+
+    test('메일을 새로 읽을 때 계정, 폴더, 동기화 상태는 걸리지 않는다', () => {
+        const { ACCOUNTS, FOLDERS, MESSAGES, SYNC_STATUS } = QUERY_KEY.MAILBOX
+
+        expect([ACCOUNTS, FOLDERS.LIST(1), SYNC_STATUS(1)].filter((queryKey) => isPrefixOf(MESSAGES.ALL, queryKey))).toEqual([])
+        expect(isPrefixOf(FOLDERS.ALL, FOLDERS.LIST(1))).toBe(true)
+        expect(isPrefixOf(['mailbox'], SYNC_STATUS(1))).toBe(true)
+    })
+
     test('로그아웃은 모든 사용자의 보관함을 지우고, 사용자 키는 다른 사용자를 건드리지 않는다', () => {
         expect(isPrefixOf(QUERY_KEY.DRIVE.ALL, QUERY_KEY.DRIVE.QUOTA('user-2'))).toBe(true)
         expect(isPrefixOf(QUERY_KEY.DRIVE.USER(USER_ID), QUERY_KEY.DRIVE.QUOTA('user-2'))).toBe(false)
