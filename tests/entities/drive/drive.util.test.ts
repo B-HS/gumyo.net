@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { DriveItem } from '@entities/drive/drive.type'
-import { getItemId, getItemName, isImageAsset } from '@entities/drive/drive.util'
+import { getItemId, getItemName, isImageAsset, splitDriveSelection, toDriveSelection } from '@entities/drive/drive.util'
 import { createDriveAsset, createDriveFolder } from '@tests/support/create-drive-item'
 
 const folderItem: DriveItem = { kind: 'folder', data: createDriveFolder() }
@@ -18,5 +18,26 @@ describe('보관함 항목', () => {
 
     test('이미지 파일만 이미지로 본다', () => {
         expect([folderItem, imageItem, textItem].map(isImageAsset)).toEqual([false, true, false])
+    })
+})
+
+describe('고른 항목', () => {
+    const selection = { assetIds: [1, 2, 3], folderIds: ['a', 'b', 'c'] }
+
+    test('폴더와 파일의 ID 를 나눈다', () => {
+        expect(toDriveSelection([imageItem, folderItem, textItem])).toEqual({ assetIds: [42, 99], folderIds: ['folder-1'] })
+    })
+
+    test('폴더를 먼저 담고 폴더와 파일을 합쳐 상한까지 나눈다', () => {
+        expect(splitDriveSelection(selection, 2)).toEqual([
+            { assetIds: [], folderIds: ['a', 'b'] },
+            { assetIds: [1], folderIds: ['c'] },
+            { assetIds: [2, 3], folderIds: [] },
+        ])
+    })
+
+    test('상한 안이면 한 번에 보내고 비었으면 보낼 것이 없다', () => {
+        expect(splitDriveSelection(selection, 6)).toEqual([selection])
+        expect(splitDriveSelection({ assetIds: [], folderIds: [] }, 6)).toEqual([])
     })
 })

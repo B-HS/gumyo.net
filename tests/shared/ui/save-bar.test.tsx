@@ -108,6 +108,12 @@ describe('SaveBar', () => {
         expect([readStatus(), getReset().disabled, getSave().disabled]).toEqual(['저장 충돌', true, true])
     })
 
+    test('저장만 막으면 되돌리기는 쓸 수 있다', () => {
+        renderBar({ status: 'invalid', isSaveBlocked: true })
+
+        expect([readStatus(), getReset().disabled, getSave().disabled]).toEqual(['입력 확인 필요', false, true])
+    })
+
     test('저장 버튼을 찾을 이름을 바꿀 수 있다', () => {
         renderBar({ status: 'dirty', saveSlot: 'site-settings-save' })
 

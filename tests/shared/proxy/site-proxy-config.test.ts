@@ -36,6 +36,12 @@ describe('운영의 CSP', () => {
             `${FIXED_POLICY}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://hub.example.test https://upload.example.test https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com; font-src 'self'; frame-src 'self' https://hub.example.test https://*.r2.cloudflarestorage.com`,
         )
     })
+
+    test('gumyo 는 nonce 가 있는 스크립트만 실행하고 hub 와 파일의 주소를 허용한다', () => {
+        expect(readPolicy('gumyo')).toBe(
+            `${FIXED_POLICY}; script-src 'self' 'nonce-abc' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hub.example.test https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com https://i.scdn.co; connect-src 'self' https://hub.example.test; font-src 'self'; frame-src 'self' https://hub.example.test https://*.r2.cloudflarestorage.com`,
+        )
+    })
 })
 
 test('운영에서 storage 의 언어 쿠키는 HTTPS 로만 보낸다', () => {

@@ -2,7 +2,7 @@ import { constants } from 'node:fs'
 import { copyFile, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import sharp from 'sharp'
-import { AUTH_SECRET } from './accounts'
+import { AUTH_SECRET, HUB_ONLY_ACCOUNTS, type HubOnlyAccount } from './accounts'
 import { type ProcessGroup, run } from './commands'
 import { createDatabase, createDatabaseUrl, runSql, toSqlText } from './database'
 import { getFileUrl } from './gateway'
@@ -13,7 +13,6 @@ import type { Slot } from './slot'
 const COMPARE_DIRECTORY = 'tools/compare/src'
 const SEED_ADMIN_ID = 'compare-user-admin'
 const SEED_PICTURE_ORIGIN = 'https://blogimg.gumyo.net'
-const EDITOR = { code: 'editor', githubId: 9100, email: 'editor@example.test' }
 const BUCKET = 'compare-bucket'
 const UNREACHABLE_MONGO_URL = 'mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200&connectTimeoutMS=200'
 const PICTURE_PATH = 'public/icon/bicon.png'
@@ -53,18 +52,18 @@ const TOOL_PATHS = {
 const loadTool = async <Name extends keyof CompareTools>(hubDirectory: string, name: Name): Promise<CompareTools[Name]> =>
     import(resolve(hubDirectory, COMPARE_DIRECTORY, TOOL_PATHS[name]))
 
-const createEditorFixtures = ({ code, githubId, email }: typeof EDITOR): Fixture[] => [
+const createGithubFixtures = ({ role, name, githubId, email }: HubOnlyAccount): Fixture[] => [
     {
-        match: new RegExp(`github\\.com/login/oauth/access_token .*code=${code}&`),
-        body: JSON.stringify({ access_token: `token-${code}`, token_type: 'bearer', scope: 'read:user,user:email' }),
+        match: new RegExp(`github\\.com/login/oauth/access_token .*code=${role}&`),
+        body: JSON.stringify({ access_token: `token-${role}`, token_type: 'bearer', scope: 'read:user,user:email' }),
     },
     {
-        match: new RegExp(`api\\.github\\.com/user/emails#token-${code}$`),
+        match: new RegExp(`api\\.github\\.com/user/emails#token-${role}$`),
         body: JSON.stringify([{ email, primary: true, verified: true }]),
     },
     {
-        match: new RegExp(`api\\.github\\.com/user#token-${code}$`),
-        body: JSON.stringify({ id: githubId, login: code, name: '편집자', email, avatar_url: null }),
+        match: new RegExp(`api\\.github\\.com/user#token-${role}$`),
+        body: JSON.stringify({ id: githubId, login: role, name, email, avatar_url: null }),
     },
 ]
 
@@ -79,7 +78,7 @@ export const startServices = async (slot: Slot, hubDirectory: string, extraFixtu
     ])
     upstream.createUpstreamServerAt(slot.ports.services, [
         ...extraFixtures,
-        ...createEditorFixtures(EDITOR),
+        ...HUB_ONLY_ACCOUNTS.flatMap(createGithubFixtures),
         ...auth.AUTH_UPSTREAM,
         ...mail.MAIL_UPSTREAM,
         ...ai.AI_UPSTREAM,

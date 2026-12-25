@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { type ComponentProps, type FC, useState } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -12,6 +12,7 @@ const { ActionMenu } = await import('@shared/ui/action-menu')
 const { BarSheet } = await import('@shared/ui/bar-sheet')
 const { LocaleDropdown } = await import('@shared/ui/locale-dropdown')
 const { requestLeave } = await import('@shared/ui/request-leave')
+const { installHistoryGate } = await import('@shared/lib/history-gate')
 const { UnsavedChangesGuard } = await import('@shared/ui/unsaved-changes-guard')
 
 const FOCUS_SETTLE_MS = 20
@@ -59,6 +60,12 @@ const pressLink = (link: HTMLElement) =>
         fireEvent.click(link)
         await Bun.sleep(FOCUS_SETTLE_MS)
     })
+const moveHistoryTo = (path: string) => {
+    window.history.replaceState(null, '', path)
+    act(() => {
+        window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+}
 const warnsBeforeUnload = () => !fireEvent(window, new Event('beforeunload', { cancelable: true }))
 
 afterEach(() => {
@@ -178,6 +185,50 @@ describe('UnsavedChangesGuard', () => {
 
         unmount()
         expect(warnsBeforeUnload()).toBe(false)
+    })
+
+    test('뒤로 가기를 막고 물으며, 머물면 쓰던 것이 남고 나가기를 고르면 뒤로 간다', () => {
+        const [onRouterPop, go] = [mock(), spyOn(window.history, 'go').mockImplementation(() => {})]
+        window.history.replaceState(null, '', '/events/1')
+        installHistoryGate()
+        window.addEventListener('popstate', onRouterPop)
+        render(
+            <>
+                <input aria-label='제목' defaultValue='휴가' />
+                <UnsavedChangesGuard isDirty isHistoryGuarded labels={LABELS} />
+            </>,
+        )
+        fireEvent.change(screen.getByLabelText('제목'), { target: { value: '고친 제목' } })
+
+        moveHistoryTo('/events')
+        moveHistoryTo('/events/1')
+        expect([isAsked(), go.mock.calls, onRouterPop.mock.calls.length]).toEqual([true, [[1]], 0])
+
+        press(LABELS.cancel)
+        expect([isAsked(), screen.getByLabelText<HTMLInputElement>('제목').value]).toEqual([false, '고친 제목'])
+
+        moveHistoryTo('/events')
+        moveHistoryTo('/events/1')
+        press(LABELS.confirm)
+        expect(go.mock.calls).toEqual([[1], [1], [-1]])
+
+        moveHistoryTo('/events')
+        expect([isAsked(), onRouterPop.mock.calls.length]).toEqual([false, 1])
+
+        window.removeEventListener('popstate', onRouterPop)
+        go.mockRestore()
+    })
+
+    test.each([
+        ['켜지 않은 화면', { isHistoryGuarded: false }],
+        ['바뀐 것이 없는 화면', { isHistoryGuarded: true, isDirty: false }],
+    ])('%s 의 뒤로 가기는 막지 않는다', (_, props) => {
+        const onRouterPop = mock()
+        window.addEventListener('popstate', onRouterPop, { once: true })
+        renderGuard(props)
+
+        moveHistoryTo('/events')
+        expect([isAsked(), onRouterPop.mock.calls.length]).toEqual([false, 1])
     })
 
     test('넘겨받은 일은 확인한 뒤에만 하고 어느 쪽을 골라도 비운다', () => {

@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FileWarning, RotateCw, Upload } from 'lucide-react'
-import { type FC, type SubmitEvent, useId, useRef, useState } from 'react'
+import { type FC, type ReactNode, type SubmitEvent, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useForm, useFormState, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -51,6 +51,13 @@ export type SiteSettingsFormProps = {
     initial: AdminSiteSettings
     labels: SiteSettingsFormLabels
     pageBar?: Pick<PageBarProps, 'lead' | 'isSticky'>
+    /** Row below the title bar, such as the tabs of the menu. */
+    toolbar?: ReactNode
+    /** Drawn above the first section, inside the scroll area. */
+    notice?: ReactNode
+    /** Address of the link list. Each saved link gets a cell that opens `{linkDetailPath}/{id}`, named by `links.row.detail`. */
+    linkDetailPath?: string
+    onDirtyChange?: (isDirty: boolean) => void
     onSave: (request: SiteSettingsSaveRequest) => Promise<SiteSettingsSaveResult>
     onReload: () => Promise<AdminSiteSettings>
 }
@@ -68,7 +75,17 @@ const toPayloadKey = (values: SiteSettingsFormValues) => JSON.stringify(toSiteSe
  * `onSave` may be the Server Action itself: a rejected call counts as a failed save, and the input stays.
  * A conflict takes the focus, because on a phone its notice is far above the save button. Closing the notice hands the focus to the first section.
  */
-export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial, labels, pageBar, onSave, onReload }) => {
+export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
+    initial,
+    labels,
+    pageBar,
+    toolbar,
+    notice,
+    linkDetailPath,
+    onDirtyChange,
+    onSave,
+    onReload,
+}) => {
     const formRef = useRef<HTMLFormElement>(null)
     const conflictRef = useRef<HTMLDivElement>(null)
 
@@ -191,9 +208,14 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial, labels, p
         return problem ?? 'dirty'
     }
 
+    const reportDirty = useEffectEvent((nextIsDirty: boolean) => onDirtyChange?.(nextIsDirty))
+
+    useEffect(() => reportDirty(isDirty), [isDirty])
+
     return (
         <div data-slot='site-settings-form' className='flex min-h-0 flex-1 flex-col'>
             <PageBar {...pageBar} eyebrow={labels.eyebrow} title={labels.title} />
+            {toolbar}
             {problem === 'conflict' ? (
                 <div
                     ref={conflictRef}
@@ -235,6 +257,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial, labels, p
             ) : null}
             <VirtualScroll className='flex min-h-0 flex-1 flex-col' viewportClassName='relative flex min-h-0 flex-1 flex-col'>
                 <div className='flex shrink-0 flex-col overflow-clip'>
+                    {notice}
                     <form ref={formRef} id={formId} noValidate onSubmit={handleFormSubmit} className='@container/settings -mb-px'>
                         <div className='grid items-start @min-[96rem]/settings:grid-cols-2'>
                             <SiteProfileSectionEditor control={control} labels={labels.profile} errorLabels={labels.errors} />
@@ -243,6 +266,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial, labels, p
                                     {...labels.about}
                                     control={control}
                                     section='about'
+                                    linkDetailPath={linkDetailPath}
                                     labels={labels.links}
                                     errorLabels={labels.errors}
                                 />
@@ -250,6 +274,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial, labels, p
                                     {...labels.tools}
                                     control={control}
                                     section='tools'
+                                    linkDetailPath={linkDetailPath}
                                     labels={labels.links}
                                     errorLabels={labels.errors}
                                 />
@@ -271,7 +296,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({ initial, labels, p
                 saveSlot='site-settings-save'
                 onReset={handleReset}
             />
-            <UnsavedChangesGuard isDirty={isDirty} labels={labels.leave} />
+            <UnsavedChangesGuard isDirty={isDirty} labels={labels.leave} isHistoryGuarded />
         </div>
     )
 }

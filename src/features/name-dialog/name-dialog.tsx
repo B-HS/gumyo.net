@@ -13,6 +13,8 @@ export type NameDialogProps = {
     placeholder?: string
     maxLength?: number
     error?: string
+    /** Lets an empty name through, which `onSubmit` receives as `''`. For a name that can be taken away. */
+    isEmptyAllowed?: boolean
     shouldSelectText?: boolean
     submitLabel: string
     cancelLabel: string

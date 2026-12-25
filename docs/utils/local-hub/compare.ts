@@ -26,7 +26,7 @@ const MIN_REGION_RATIO = 0.4
 const UNSAFE_NAME = /[^\p{L}\p{N}._-]+/gu
 const MAX_NAME_LENGTH = 80
 const USAGE = `사용법
-  bun --no-env-file docs/utils/local-hub/compare.ts --slot <번호> [--as guest|user|editor|admin] [--width 1440,390] [--theme light,dark] [--locale ko-KR] [--viewport] [--before <파일>] [--name <이름>] <주소>...
+  bun --no-env-file docs/utils/local-hub/compare.ts --slot <번호> [--as guest|user|editor|operator|staff|admin] [--width 1440,390] [--theme light,dark] [--locale ko-KR] [--viewport] [--before <파일>] [--name <이름>] <주소>...
 
 두 앱의 주소가 다르면 /옛-주소${PAIR_SEPARATOR}/새-주소 로 적는다`
 

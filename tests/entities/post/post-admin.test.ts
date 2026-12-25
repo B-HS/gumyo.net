@@ -56,10 +56,12 @@ describe('관리용 글 조회', () => {
             isPublished: 'false',
             isHide: 'true',
             status: 'scheduled',
+            sort: 'views',
+            order: 'asc',
         })
 
         expect(hub.requests[0]?.url).toBe(
-            '/api/blog/posts?page=2&limit=24&view=summary&keyword=bun&categoryId=5&tagId=9&tagIds=1%2C2&tagMatch=all&isNotice=true&isPublished=false&isHide=true&status=scheduled',
+            '/api/blog/posts?page=2&limit=24&view=summary&keyword=bun&categoryId=5&tagId=9&tagIds=1%2C2&tagMatch=all&isNotice=true&isPublished=false&isHide=true&status=scheduled&sort=views&order=asc',
         )
     })
 

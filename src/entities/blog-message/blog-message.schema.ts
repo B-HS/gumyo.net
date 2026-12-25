@@ -56,6 +56,7 @@ const adminMessageDetailSchema = adminMessageRecordSchema.extend({
     likes: z.array(messageReactionSchema),
     bookmarks: z.array(messageReactionSchema),
     original: messageUserSchema
+        .omit({ userEmail: true })
         .extend({ id: z.string(), body: z.string(), createdAt: isoDateStringSchema, deletedAt: isoDateStringSchema.nullable() })
         .nullable(),
 })

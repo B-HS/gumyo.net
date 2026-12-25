@@ -1,7 +1,9 @@
 import 'server-only'
 import { adminPostCountsApiSchema, adminPostListApiSchema, postEditorApiSchema } from '@entities/post/post-admin.schema'
-import type { PostListQuery, PostListStatus } from '@entities/post/post.schema'
+import type { PostListOrder, PostListQuery, PostListSort, PostListStatus } from '@entities/post/post.schema'
 import { fetchAsViewer, fetchAsViewerOrNull } from '@shared/api/hub-server-fetch'
+
+type AdminPostListQuery = PostListQuery & { status: PostListStatus; sort?: PostListSort; order?: PostListOrder }
 
 /** Lists posts of any status for the signed-in editor. Each item has a `revision` once the hub sends it. */
 export const getAdminPostList = async ({
@@ -16,7 +18,9 @@ export const getAdminPostList = async ({
     isPublished,
     isHide,
     status,
-}: PostListQuery & { status: PostListStatus }) =>
+    sort,
+    order,
+}: AdminPostListQuery) =>
     fetchAsViewer('/api/blog/posts', adminPostListApiSchema, {
         page,
         limit,
@@ -30,6 +34,8 @@ export const getAdminPostList = async ({
         isPublished,
         isHide,
         status,
+        sort,
+        order,
     })
 
 export const getPostEditorState = async (postId: number) => fetchAsViewerOrNull(`/api/blog/admin/posts/${postId}`, postEditorApiSchema)

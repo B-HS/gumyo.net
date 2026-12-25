@@ -13,6 +13,13 @@ export const ACCOUNTS = {
     user: { name: '일반 사용자', email: 'user@example.test', username: 'local_user' },
 } as const
 
+export const HUB_ONLY_ACCOUNTS = [
+    { role: 'editor', name: '편집자', email: 'editor@example.test', githubId: 9100 },
+    { role: 'operator', name: '운영자', email: 'operator@example.test', githubId: 9101 },
+    { role: 'staff', name: '편집자 겸 운영자', email: 'staff@example.test', githubId: 9102 },
+] as const satisfies { role: SignedInRole; name: string; email: string; githubId: number }[]
+export type HubOnlyAccount = (typeof HUB_ONLY_ACCOUNTS)[number]
+
 export const HUB_SESSION_COOKIE = 'better-auth.session_token'
 const TRIP_SESSION_COOKIE = 'trip.session_token'
 const TRENDER_SESSION_COOKIE = 'tt_session'
@@ -32,7 +39,7 @@ const createOwnCookies = (slot: Slot, name: string, value: string): Cookie[] =>
     [slot.origins.old, slot.origins.new].map((origin) => ({ name, value, domain: new URL(origin).hostname }))
 
 const createSignedOwnCookies = (name: string) => (slot: Slot, role: SignedInRole) =>
-    role === 'editor' ? null : createOwnCookies(slot, name, signCookie(getSessionToken(role)))
+    HUB_ONLY_ACCOUNTS.some((account) => account.role === role) ? null : createOwnCookies(slot, name, signCookie(getSessionToken(role)))
 
 const createTrenderCookies = (slot: Slot, role: SignedInRole): Cookie[] => [
     ...createHubCookies(slot, role),

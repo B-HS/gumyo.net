@@ -36,3 +36,17 @@ test('트리 순서로 놓고 옮기는 폴더의 안쪽과 이미 들어 있는
         ]),
     ).toEqual([])
 })
+
+test('5단 폴더의 가운데를 옮기면 그 아래와 지금 있는 곳만 막는다', () => {
+    const folders = ['1', '2', '3', '4', '5'].map((id, index) => createDriveFolder({ id, parentId: index === 0 ? null : String(index), name: id }))
+    const items = createFolderPickerItems(folders, { rootName: '홈', movedItems: [{ kind: 'folder', data: folders[2] }] })
+
+    expect(items.map(({ id, depth, isDisabled }) => [id, depth, isDisabled])).toEqual([
+        [null, 0, false],
+        ['1', 1, false],
+        ['2', 2, true],
+        ['3', 3, true],
+        ['4', 4, true],
+        ['5', 5, true],
+    ])
+})

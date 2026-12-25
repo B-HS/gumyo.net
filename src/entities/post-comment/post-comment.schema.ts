@@ -23,6 +23,8 @@ const adminCommentRecordSchema = commentRecordSchema.omit({ userImage: true }).e
     postTitle: z.string().nullable(),
     userName: z.string().nullable(),
     userEmail: z.string().nullable(),
+    isModerated: z.boolean().default(false),
+    isSecret: z.boolean().default(false),
 })
 
 export type AdminCommentRecord = z.infer<typeof adminCommentRecordSchema>
@@ -45,6 +47,8 @@ export const commentCreateApiSchema = createApiDataSchema(z.object({ commentId: 
 
 export const commentMutationApiSchema = createApiDataSchema(z.object({ success: z.literal(true), postId: entityIdSchema }))
 
-export const adminCommentHideApiSchema = createApiDataSchema(z.object({ commentId: entityIdSchema, isHide: z.boolean() }))
+export const adminCommentHideApiSchema = createApiDataSchema(
+    z.object({ commentId: entityIdSchema, isHide: z.boolean(), isModerated: z.boolean().optional() }),
+)
 
 export const adminCommentDeleteApiSchema = createApiDataSchema(z.object({ commentId: entityIdSchema }))

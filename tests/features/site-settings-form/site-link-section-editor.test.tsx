@@ -8,12 +8,12 @@ import { SiteLinkSectionEditor } from '@features/site-settings-form/site-link-se
 import { siteSettingsFormSchema, type SiteSettingsFormValues, toSiteSettingsFormValues } from '@features/site-settings-form/site-settings-form.schema'
 import { SITE_SETTINGS, SITE_SETTINGS_LABELS } from '@tests/support/site-settings-form'
 
-type SectionSampleProps = { about?: SiteSettingsFormValues['about'] }
+type SectionSampleProps = { about?: SiteSettingsFormValues['about']; linkDetailPath?: string }
 
 const VALUES = toSiteSettingsFormValues(SITE_SETTINGS)
 const { errors, links } = SITE_SETTINGS_LABELS
 
-const SectionSample: FC<SectionSampleProps> = ({ about = VALUES.about }) => {
+const SectionSample: FC<SectionSampleProps> = ({ about = VALUES.about, linkDetailPath }) => {
     const { control, handleSubmit } = useForm<SiteSettingsFormValues>({
         resolver: zodResolver(siteSettingsFormSchema),
         defaultValues: { ...VALUES, about },
@@ -22,7 +22,15 @@ const SectionSample: FC<SectionSampleProps> = ({ about = VALUES.about }) => {
 
     return (
         <TooltipProvider>
-            <SiteLinkSectionEditor control={control} section='about' eyebrow='ABOUT' title='소개' labels={links} errorLabels={errors} />
+            <SiteLinkSectionEditor
+                control={control}
+                section='about'
+                eyebrow='ABOUT'
+                title='소개'
+                labels={links}
+                errorLabels={errors}
+                linkDetailPath={linkDetailPath}
+            />
             <button type='button' onClick={handleSubmit(() => undefined)}>
                 검사
             </button>
@@ -112,6 +120,20 @@ describe('SiteLinkSectionEditor', () => {
 
         await press('소개 1번 삭제')
         expect([readAlerts(), document.querySelectorAll('[aria-invalid]').length]).toEqual([[], 0])
+    })
+
+    test('상세 주소를 주면 저장된 줄에만 상세로 가는 칸이 있다', async () => {
+        const readDetails = () => screen.queryAllByRole('link').map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')])
+        const { unmount } = render(<SectionSample />)
+        expect(readDetails()).toEqual([])
+        unmount()
+
+        render(<SectionSample linkDetailPath='/links' />)
+        await press('소개 링크 추가')
+        expect(readDetails()).toEqual([
+            ['소개 1번 상세', '/links/1'],
+            ['소개 2번 상세', '/links/2'],
+        ])
     })
 
     test('링크가 없으면 안내를 보인다', () => {

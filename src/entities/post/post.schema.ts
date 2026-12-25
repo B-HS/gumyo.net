@@ -59,6 +59,10 @@ const feedPostSchema = postListItemSchema
     .pick({ postId: true, title: true, excerpt: true, categoryId: true, categoryName: true, tags: true, updatedAt: true })
     .extend({ publishedAt: isoDateStringSchema })
 
+export type PostListSort = 'createdAt' | 'publishedAt' | 'updatedAt' | 'views'
+
+export type PostListOrder = 'asc' | 'desc'
+
 export type PostListStatus = 'all' | 'published' | 'scheduled' | 'draft' | 'hidden' | 'revising'
 
 type BooleanQueryValue = 'true' | 'false'

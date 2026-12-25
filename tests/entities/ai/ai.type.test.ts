@@ -17,6 +17,10 @@ describe('aiProviderSchema', () => {
         expect(aiProviderSchema.parse({ ...provider, extra: true })).toEqual(aiProviderSchema.parse(provider))
     })
 
+    test('갱신 시각이 없으면 null 로 읽는다', () => {
+        expect(aiProviderSchema.parse(provider)).toMatchObject({ lastRefreshedAt: null, modelsFetchedAt: null, updatedAt: null })
+    })
+
     test.each(['active', 'reauth_required', 'disabled'])('상태 %s 를 받는다', (status) => {
         expect(aiProviderSchema.safeParse({ ...provider, status }).success).toBe(true)
     })

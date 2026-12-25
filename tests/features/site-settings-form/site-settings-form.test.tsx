@@ -85,6 +85,18 @@ describe('SiteSettingsForm', () => {
         expect([readStatus(), getButton('저장').disabled]).toEqual(['', true])
     })
 
+    test('받은 막대와 안내를 그리고 바뀐 것이 생기고 없어질 때 알린다', () => {
+        const onDirtyChange = mock()
+        renderForm({ toolbar: <nav aria-label='탭' />, notice: <p>안내</p>, onDirtyChange })
+
+        type('이름', '김하늘')
+        type('핸들', '@sky')
+        type('이름', 'Haneul Kim')
+        type('핸들', '@haneul')
+        expect([screen.queryAllByRole('navigation').length, screen.queryAllByText('안내').length]).toEqual([1, 1])
+        expect(onDirtyChange.mock.calls).toEqual([[false], [true], [false]])
+    })
+
     test('읽은 버전과 함께 저장하고 다음 저장은 새 버전을 보낸다', async () => {
         const { onSave } = renderForm()
 

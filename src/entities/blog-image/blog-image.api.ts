@@ -6,6 +6,7 @@ import { clientFetch, fetchHub } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 
 const BLOG_IMAGE_LIST_PATH = '/api/blog/images'
+const ADMIN_BLOG_IMAGE_PATH = '/api/blog/admin/images'
 const IMAGE_ID_MAX_LENGTH = 255
 
 const imageIdSchema = createPathIdSchema(IMAGE_ID_MAX_LENGTH)
@@ -34,8 +35,11 @@ export const uploadBlogImages = async (files: readonly File[]) => {
     }
 }
 
-export const deleteBlogImage = async (id: string) => {
-    await clientFetch(createHubUrl(`${BLOG_IMAGE_LIST_PATH}/${encodeURIComponent(imageIdSchema.parse(id))}`), blogImageDeleteApiSchema, {
-        method: 'DELETE',
-    })
+/**
+ * Deletes an image. One that a post or a message shows is refused with `BLOG_IMAGE_IN_USE` and status 409.
+ * @param options - set `force` to delete it anyway, after the visitor confirmed
+ */
+export const deleteBlogImage = async (id: string, { force = false }: { force?: boolean } = {}) => {
+    const path = `${ADMIN_BLOG_IMAGE_PATH}/${encodeURIComponent(imageIdSchema.parse(id))}`
+    await clientFetch(createHubUrl(path, force ? { force } : {}), blogImageDeleteApiSchema, { method: 'DELETE' })
 }

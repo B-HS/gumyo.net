@@ -1,4 +1,4 @@
-import { HUB_SESSION_COOKIE, getSessionToken, signCookie, SIGNED_IN_ROLES } from './accounts'
+import { HUB_ONLY_ACCOUNTS, HUB_SESSION_COOKIE, getSessionToken, signCookie, SIGNED_IN_ROLES } from './accounts'
 import { LOOPBACK_ADDRESSES } from './commands'
 import { createMailbox, MAIL_PATH } from './mailbox'
 import type { Slot } from './slot'
@@ -19,7 +19,7 @@ const PROVIDER_PAGES = [
 const PROVIDER_ACCOUNTS: Record<string, { code: string; label: string }[]> = {
     github: [
         { code: 'admin', label: '관리자' },
-        { code: 'editor', label: '편집자' },
+        ...HUB_ONLY_ACCOUNTS.map(({ role, name }) => ({ code: role, label: name })),
         { code: 'link', label: '일반 사용자' },
     ],
     google: [{ code: 'google', label: '관리자' }],

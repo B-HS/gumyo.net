@@ -16,7 +16,7 @@ export type AppSide = (typeof APP_SIDES)[number]
 export const APP_MODES = ['dev', 'start', 'off'] as const
 export type AppMode = (typeof APP_MODES)[number]
 
-export const ROLES = ['admin', 'editor', 'user', 'guest'] as const
+export const ROLES = ['admin', 'editor', 'operator', 'staff', 'user', 'guest'] as const
 export type Role = (typeof ROLES)[number]
 
 const reportSchema = z.object({

@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { countSchema, createApiDataSchema, entityIdSchema } from '@shared/api/api-envelope'
 
+export const TAG_ERROR_CODE = { DUPLICATE: 'BLOG_TAG_DUPLICATE' } as const
+
 export const TAG_NAME_MAX_LENGTH = 255
 
 const tagItemSchema = z.object({ tagId: entityIdSchema, tag: z.string(), postCount: countSchema })

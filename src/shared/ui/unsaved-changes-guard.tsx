@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { type FC, useEffect, useEffectEvent, useRef, useState, useTransition } from 'react'
+import { useHistoryGuard } from '@shared/hooks/use-history-guard'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { LEAVE_REQUEST_EVENT } from '@shared/ui/request-leave'
@@ -9,6 +10,8 @@ import { LEAVE_REQUEST_EVENT } from '@shared/ui/request-leave'
 export type UnsavedChangesGuardProps = {
     isDirty: boolean
     labels: { title: string; description: string; confirm: string; cancel: string }
+    /** Also asks when the back or forward button of the browser leaves the screen. */
+    isHistoryGuarded?: boolean
     pendingAction?: (() => void) | null
     onPendingActionChange?: (action: (() => void) | null) => void
 }
@@ -35,7 +38,13 @@ const findMenuButton = (item: Element) => document.getElementById(item.closest('
  * A screen that switches tabs or dates without a link passes what it was about to do as `pendingAction` to ask with the same dialog.
  * Staying returns focus to the pressed element, or to what opened the menu or sheet it was in when that has closed.
  */
-export const UnsavedChangesGuard: FC<UnsavedChangesGuardProps> = ({ isDirty, labels, pendingAction = null, onPendingActionChange }) => {
+export const UnsavedChangesGuard: FC<UnsavedChangesGuardProps> = ({
+    isDirty,
+    labels,
+    isHistoryGuarded = false,
+    pendingAction = null,
+    onPendingActionChange,
+}) => {
     const pressedRef = useRef<Element>(null)
     const overlayOpenerRef = useRef<HTMLElement>(null)
 
@@ -91,6 +100,10 @@ export const UnsavedChangesGuard: FC<UnsavedChangesGuardProps> = ({ isDirty, lab
     })
 
     useUnsavedChangesWarning(isGuarding)
+    useHistoryGuard({
+        isEnabled: isHistoryGuarded && isDirty,
+        onBlock: (proceed) => askToLeave(document.activeElement, proceed),
+    })
 
     useEffect(() => {
         if (!isGuarding) return

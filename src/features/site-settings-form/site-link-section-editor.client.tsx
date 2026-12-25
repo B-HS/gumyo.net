@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react'
 import { type FC, useId } from 'react'
 import { type Control, useFieldArray, useWatch } from 'react-hook-form'
+import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { SITE_LINK_LIMIT, type SiteLinkSection } from '@entities/site-settings/site-link.schema'
 import { SiteLinkRowEditor, type SiteLinkRowLabels } from '@features/site-settings-form/site-link-row-editor.client'
@@ -31,12 +32,13 @@ export type SiteLinkSectionEditorProps = {
     title: string
     labels: SiteLinkSectionLabels
     errorLabels: SiteSettingsErrorLabels
+    linkDetailPath?: string
 }
 
 /**
  * Links of one section. `list` and `add` are templates that get the section title as `{section}`.
  */
-export const SiteLinkSectionEditor: FC<SiteLinkSectionEditorProps> = ({ control, section, eyebrow, title, labels, errorLabels }) => {
+export const SiteLinkSectionEditor: FC<SiteLinkSectionEditorProps> = ({ control, section, eyebrow, title, labels, errorLabels, linkDetailPath }) => {
     const titleId = useId()
     const { fields, append, move } = useFieldArray({ control, name: section })
     const rows = useWatch({ control, name: section })
@@ -71,7 +73,9 @@ export const SiteLinkSectionEditor: FC<SiteLinkSectionEditorProps> = ({ control,
                 </p>
             ) : null}
             {fields.length > 0 ? (
-                <ul aria-label={formatLabel(labels.list, { section: title })} className='grid grid-cols-[minmax(0,1fr)_auto_auto]'>
+                <ul
+                    aria-label={formatLabel(labels.list, { section: title })}
+                    className={cn('grid', linkDetailPath ? 'grid-cols-[minmax(0,1fr)_auto_auto_auto]' : 'grid-cols-[minmax(0,1fr)_auto_auto]')}>
                     {fields.map((field, index) => (
                         <SiteLinkRowEditor
                             key={field.rowKey}
@@ -83,6 +87,7 @@ export const SiteLinkSectionEditor: FC<SiteLinkSectionEditorProps> = ({ control,
                             isLast={index === fields.length - 1}
                             labels={labels.row}
                             errorLabels={errorLabels}
+                            detailHref={linkDetailPath && field.linkId !== null ? `${linkDetailPath}/${field.linkId}` : undefined}
                             onMove={(to) => move(index, to)}
                         />
                     ))}

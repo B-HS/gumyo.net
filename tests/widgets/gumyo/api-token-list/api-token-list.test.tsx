@@ -1,0 +1,76 @@
+import { afterEach, expect, mock, test } from 'bun:test'
+import { QueryClient } from '@tanstack/react-query'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
+import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createTestAuthClient } from '@tests/support/create-test-auth-client'
+import { setUpFakeToast } from '@tests/support/fake-toast'
+import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
+
+mock.module('next/navigation', () => ({ usePathname: () => '/admin/api-tokens', useRouter: () => ({ push: mock(), replace: mock() }) }))
+mock.module('@entities/auth/auth-client', () => ({ authClient: createTestAuthClient(async () => Response.json({})) }))
+
+const { ApiTokenList } = await import('@widgets/gumyo/api-token-list/api-token-list.client')
+
+const { showSuccess, showError } = setUpFakeToast()
+
+const TOKEN = {
+    id: 7,
+    userId: 'user-1',
+    userEmail: 'member@example.com',
+    name: '백업 스크립트',
+    expiresAt: null,
+    lastUsedAt: '2026-01-01T15:30:00.000Z',
+    createdAt: '2026-01-01T00:00:00.000Z',
+}
+const EXPIRED = { ...TOKEN, id: 8, name: null, expiresAt: '2020-01-01T00:00:00.000Z', lastUsedAt: null }
+
+const createPage = (tokens: readonly (typeof TOKEN | typeof EXPIRED)[]) =>
+    Response.json({ success: true, data: tokens, pagination: { page: 1, limit: 20, total: tokens.length, totalPages: 1 } })
+
+const renderList = (canRevoke = true) =>
+    render(
+        <TooltipProvider>
+            <ApiTokenList query={{ page: 1 }} canRevoke={canRevoke} canOpenUsers />
+        </TooltipProvider>,
+        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+    )
+
+afterEach(() => mock.restore())
+
+test('만료와 사용이 없는 토큰을 글자로 보인다', async () => {
+    stubHub(() => createPage([TOKEN, EXPIRED]))
+    renderList(false)
+
+    expect(await screen.findByText('만료 없음')).toBeTruthy()
+    expect(screen.getByText('만료됨')).toBeTruthy()
+    expect(screen.getByText('쓴 적 없음')).toBeTruthy()
+    expect(screen.getByText('이름 없는 토큰')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /폐기$/ })).toBeNull()
+})
+
+test('이름과 마지막 사용을 적어 묻고, 고른 토큰만 폐기한다', async () => {
+    const calls = stubHub(({ method }) => (method === 'DELETE' ? createDataResponse({ id: TOKEN.id }) : createPage([TOKEN, EXPIRED])))
+    renderList()
+
+    fireEvent.click(await screen.findByRole('button', { name: '백업 스크립트 폐기' }))
+    const dialog = within(screen.getByRole('alertdialog'))
+    expect(dialog.getByText("'백업 스크립트' 토큰을 폐기할까요?")).toBeTruthy()
+    expect(dialog.getByText(/마지막 사용 2026.*00:30/)).toBeTruthy()
+    expect(calls.some(({ method }) => method === 'DELETE')).toBe(false)
+
+    fireEvent.click(dialog.getByRole('button', { name: '폐기' }))
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith('토큰을 폐기했습니다.'))
+    expect(calls.filter(({ method }) => method === 'DELETE').map(({ path }) => path)).toEqual(['/api/admin/api-tokens/7'])
+    await waitFor(() => expect(screen.queryAllByRole('alertdialog')).toHaveLength(0))
+})
+
+test('폐기가 거절되면 알리고 창이 남는다', async () => {
+    stubHub(({ method }) => (method === 'DELETE' ? createErrorResponse(403, 'FORBIDDEN', 'no') : createPage([TOKEN])))
+    renderList()
+
+    fireEvent.click(await screen.findByRole('button', { name: '백업 스크립트 폐기' }))
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: '폐기' }))
+    await waitFor(() => expect(showError).toHaveBeenCalledWith('권한이 없습니다.'))
+    expect(screen.getByRole('alertdialog')).toBeTruthy()
+})

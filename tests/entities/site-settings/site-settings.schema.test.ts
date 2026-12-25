@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { SITE_LINK_ICONS, SITE_LINK_INPUT_SCHEMA, type SiteLinkSection } from '@entities/site-settings/site-link.schema'
 import { DEFAULT_SITE_PROFILE } from '@entities/site-settings/site-settings.constant'
-import { hasControlCharacter, siteSettingsSaveRequestSchema } from '@entities/site-settings/site-settings.schema'
+import { adminSiteSettingsApiSchema, hasControlCharacter, siteSettingsSaveRequestSchema } from '@entities/site-settings/site-settings.schema'
 
 const LINK = { id: null, label: '링크', href: 'https://example.com', icon: 'link', isHide: false }
 const REQUEST = { version: 'v1', profile: DEFAULT_SITE_PROFILE, about: [], tools: [] }
@@ -86,5 +86,26 @@ describe('프로필 입력', () => {
 
         expect(hasControlCharacter(value)).toBe(true)
         expect(isProfileAccepted({ tagline: value })).toBe(false)
+    })
+})
+
+describe('관리자용 설정', () => {
+    test('규칙에 어긋난 링크의 slug, 순서, 숨김을 버리지 않는다', () => {
+        const invalid = [
+            {
+                id: 4,
+                slug: 'old',
+                section: 'etc',
+                label: '옛 링크',
+                href: 'ftp://example.com',
+                icon: 'rocket',
+                sortOrder: 2,
+                isHide: true,
+                reason: 'section',
+            },
+        ]
+        const data = { version: 'v1', profile: null, about: [], tools: [], invalid }
+
+        expect(adminSiteSettingsApiSchema.parse({ success: true, data })).toEqual(data)
     })
 })

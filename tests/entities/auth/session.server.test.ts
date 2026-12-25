@@ -25,7 +25,7 @@ mock.module('next/headers', () => ({
     headers: async () => new Headers({ 'X-Forwarded-For': '203.0.113.7' }),
 }))
 
-const { getHubSession } = await import('@entities/auth/session.server')
+const { getHubSession, readHubSession } = await import('@entities/auth/session.server')
 
 const respond = mock<(request: { path: string; cookie: string | null }) => Response | Promise<Response>>()
 const server = Bun.serve({
@@ -158,5 +158,36 @@ describe('실패', () => {
 
         await expect(getHubSession()).rejects.toBe(signal)
         fetchSpy.mockRestore()
+    })
+})
+
+describe('readHubSession', () => {
+    test('쿠키가 없거나 hub 가 null 을 주면 null 이다', async () => {
+        respond.mockImplementation(() => Response.json(null))
+        expect(await readHubSession()).toBeNull()
+
+        rememberedResults.clear()
+        cookieList = []
+        expect(await readHubSession()).toBeNull()
+        expect(respond).toHaveBeenCalledTimes(1)
+    })
+
+    test('hub 의 오류 응답은 비로그인으로 다루지 않고 던진다', async () => {
+        respond.mockImplementation(() => new Response(null, { status: 500 }))
+
+        await expect(readHubSession()).rejects.toMatchObject({ name: 'ApiError', status: 500 })
+    })
+
+    test('hub 가 제한 시간 안에 답하지 않으면 던진다', async () => {
+        const timeoutSpy = spyOn(AbortSignal, 'timeout').mockImplementation(() => createTimeoutSignal(SHORT_TIMEOUT_MS))
+        respond.mockImplementation(() => new Promise<Response>(() => undefined))
+
+        await expect(readHubSession()).rejects.toMatchObject({ name: 'ApiError', code: 'NETWORK' })
+        timeoutSpy.mockRestore()
+    })
+
+    test('getHubSession 과 함께 불러도 hub 요청은 한 번이다', async () => {
+        expect(await readHubSession()).toEqual(await getHubSession())
+        expect(respond).toHaveBeenCalledTimes(1)
     })
 })

@@ -76,7 +76,19 @@ describe('공개 설정', () => {
 
 describe('관리자 설정', () => {
     test('서버와 브라우저가 같은 주소에서 규칙에 어긋난 링크까지 받는다', async () => {
-        const invalid = [{ id: 9, section: 'tools', label: '옛 링크', href: 'http://example.com', icon: 'rocket', reason: 'href' }]
+        const invalid = [
+            {
+                id: 9,
+                slug: 'old',
+                section: 'tools',
+                label: '옛 링크',
+                href: 'http://example.com',
+                icon: 'rocket',
+                sortOrder: 40,
+                isHide: true,
+                reason: 'href',
+            },
+        ]
         hub.answer({ ...ADMIN_SETTINGS, invalid })
 
         expect(await getAdminSiteSettings()).toEqual({ ...ADMIN_SETTINGS, invalid })

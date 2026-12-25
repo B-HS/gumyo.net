@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test'
+import { TAG_ERROR_CODE } from '@entities/tag/tag.schema'
 import { LOGIN_COOKIE, setUpFakeHub } from '@tests/support/fake-hub'
 
 const { getAdminTagList, getTagList } = await import('@entities/tag/tag')
-const { createTagAction, deleteTagAction } = await import('@entities/tag/tag.action')
+const { createTagAction, deleteTagAction, renameTagAction } = await import('@entities/tag/tag.action')
 
 const hub = setUpFakeHub()
 
@@ -41,6 +42,21 @@ describe('태그 변경', () => {
     test.each(['', 'a'.repeat(256)])('비었거나 긴 이름은 보내지 않는다', async (name) => {
         expect(await createTagAction(name)).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
         expect(hub.requests).toEqual([])
+    })
+
+    test('이름은 글에도 붙어 나오므로 바꾸면 글 캐시까지 비운다', async () => {
+        hub.answer({ tagId: 3, tag: 'deno' })
+
+        expect(await renameTagAction(3, ' deno ')).toEqual({ success: true, data: { tagId: 3, tag: 'deno' } })
+        expect(hub.requests[0]).toMatchObject({ method: 'PATCH', url: '/api/blog/admin/tags/3', body: { tag: 'deno' } })
+        expect(hub.readExpiredTags()).toEqual(['tags', 'posts'])
+    })
+
+    test('이미 있는 이름으로 바꾸면 코드를 돌려주고 캐시를 비우지 않는다', async () => {
+        hub.reject('BLOG_TAG_DUPLICATE', 409)
+
+        expect(await renameTagAction(3, 'deno')).toMatchObject({ success: false, error: { code: TAG_ERROR_CODE.DUPLICATE } })
+        expect(hub.readExpiredTags()).toEqual([])
     })
 
     test('지우면 글에서도 빠지므로 글 캐시까지 비운다', async () => {
