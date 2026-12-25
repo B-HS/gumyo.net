@@ -193,7 +193,7 @@ createServerHubUrl(path: string, query?: HubQuery): string
 
 - [x] `process.env.NEXT_PUBLIC_HUB_API_URL` 을 코드에 그대로 적었다. 변수 이름을 조립하면 브라우저 코드에 값이 들어가지 않는다
 - [x] hub 주소 없이 띄운 운영 서버는 hub 를 부르는 순간 이름을 알리는 오류를 낸다. 빌드는 끝나므로 배포 전에 막는 일은 `check:env` 가 맡는다
-- [x] 환경변수 없이 blog 와 resume 를 개발로 띄워도 운영 API 를 부르지 않는다. 지금은 운영 주소가 기본값이다. `docs/HANDOFF.md`, `docs/ARCHITECTURE.md`, `docs/memory/workspace-pitfalls.md` 의 안내를 함께 고친다. 새 앱은 `http://localhost:9999` 가 기본값이다. `HANDOFF.md` 와 `workspace-pitfalls.md` 에 남은 안내는 옛 앱을 따로 띄울 때의 것이다
+- [x] 환경변수 없이 blog 와 resume 를 개발로 띄워도 운영 API 를 부르지 않는다. 지금은 운영 주소가 기본값이다. `docs/HANDOFF.md`, `docs/ARCHITECTURE.md`, `docs/memory/development-pitfalls.md` 의 안내를 함께 고친다. 새 앱은 `http://localhost:9999` 가 기본값이다. `HANDOFF.md` 와 `development-pitfalls.md` 에 남은 안내는 옛 앱을 따로 띄울 때의 것이다
 - [x] storage 의 CSP `connect-src` 가 새 환경변수의 hub 주소와 업로드 주소를 담는다. 이름만 바꾸고 CSP 를 놓치면 브라우저 요청이 막힌다
 - [x] storage 내려받기에서 `/api/` 로 시작하는 주소 앞에 hub 주소가 붙는다
 - [x] 글 목록의 `isNotice`, `tagIds` 같은 조건이 이전과 같은 쿼리로 나간다

@@ -1,6 +1,6 @@
 # gumyo.net 관리 화면
 
-기준일: 2026-12-25. hub 저장소의 `rust-migration` 브랜치 `21d223b` 의 코드와 대조했다.
+기준일: 2026-12-25. hub 저장소의 `rust-migration` 브랜치의 코드와 대조했다.
 
 hub 가 그리던 화면을 `gumyo.net/admin`, `gumyo.net/manage`, `gumyo.net/policy` 로 옮길 때 만들 화면과 hub 에 더할 API, 지울 코드를 적는다. 결정은 `docs/acknowledge/2026-12-25-single-app.md`, 폴더와 공통 파일의 이름은 [구조 문서](./structure.md)를 따른다. 할 일 번호는 `docs/PROCESS.md` 4절의 것이다.
 
@@ -215,7 +215,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - `Sheet` 의 폭은 320px 이다.
 - `LogInfoList` 의 값은 글자만 된다. 배지나 버튼이 들어가면 다른 속성 목록을 쓴다.
 - 받는 사람 입력과 코드 편집기는 없다. 각각 `InputGroup` 과 `Badge`, 고정폭 `Textarea` 로 만든다.
-- `docs/memory/sharpening-migration.md` 의 `Badge`, `Dialog` 여백, 이메일 대문자, 모바일 입력 문제도 확인한다.
+- `docs/memory/sharpening-components.md` 의 `Badge`, `Dialog` 여백, 이메일 대문자, 모바일 입력 문제도 확인한다.
 
 ## 화면 목록
 

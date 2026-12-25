@@ -17,7 +17,8 @@
 ## 디자인과 인쇄
 
 - 본문의 배치, 글자, 색, 굵기는 옛 앱 그대로다. 제출용이라 사용자가 정한 예외다. 떠 있는 버튼, 스크롤 표시, 알림, 404, 오류 화면만 Sharpening 컴포넌트를 쓴다. 테마는 밝은 것 하나다.
-- CSS 는 `@sharpening/core/theme` 과 `@sharpening/css/components` 를 가져오고 reset 은 가져오지 않는다. 글꼴은 `--sp-font-sans` 만 다시 정의한다.
+- CSS 는 `@sharpening/core/theme` 과 `@sharpening/css/components` 를 가져오고 reset 은 가져오지 않는다. 글꼴은 `--sp-font-sans` 만 다시 정의한다. 다른 사이트와 달리 Noto Sans KR 을 쓴다.
+- 알림은 다른 사이트처럼 위 가운데에 나온다. 머리글이 없어 위에서 24px 자리에 둔다.
 - 435px 이하에서 `html` 글자가 14px 로 준다. 떠 있는 요소와 404, 오류 화면은 `FIXED_SIZE_CLASS` 로 크기를 고정한다.
 - 네 구역의 `<section>` 에 있는 `print:contents` 를 지우지 않는다. 지우면 쪽 경계 뒤의 줄이 1px 밀리고 드물게 쪽 수가 바뀐다.
 - 기술 배지는 768px 미만의 화면에서 자리가 모자랄 때만 줄을 바꾼다. 클래스의 `not-print:` 을 지우지 않는다. A5 나 큰 배율의 인쇄 폭도 768px 보다 좁아 쪽 수가 늘어난다.

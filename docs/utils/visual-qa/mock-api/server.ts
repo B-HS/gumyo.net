@@ -2,10 +2,11 @@ import { z } from 'zod'
 import { SITE_IDS } from '@shared/constants/site'
 import { aiApi } from './ai'
 import { calendarApi } from './calendar'
+import { answerUpload, driveApi, UPLOAD_PATH } from './drive'
 import { respondError } from './mock-route'
-import { answerSession, readSwitches } from './session'
+import { accountStates, answerSession, readSwitches } from './session'
 
-const APIS = [calendarApi, aiApi]
+const APIS = [calendarApi, aiApi, driveApi]
 const AUTH_ROUTE_NAMES = [[/^\/api\/auth\/get-session$/, 'session']] as const
 const STREAM_ROUTE_NAME = 'ai-stream'
 const MAX_LOG_LENGTH = 5000
@@ -18,7 +19,7 @@ const HEALTH_PATH = '/__mock/health'
 const { MOCK_PORT: port, APP_PORT: appPort } = z.object({ MOCK_PORT: z.coerce.number(), APP_PORT: z.coerce.number() }).parse(process.env)
 const allowedOrigins = SITE_IDS.map((site) => `http://${site}.localhost:${appPort}`)
 
-type LogEntry = { scope: string; method: string; path: string; search: string; body: unknown; status: number | null }
+type LogEntry = { at: string; scope: string; method: string; path: string; search: string; body: unknown; status: number | null }
 
 const log: LogEntry[] = []
 
@@ -38,7 +39,7 @@ const readBody = async (request: Request): Promise<unknown> => {
 const answerControl = ({ method }: Request, { pathname, searchParams }: URL) => {
     if (pathname === HEALTH_PATH) return Response.json({ isReady: true, port, requests: log.length })
     if (pathname === RESET_PATH && method === 'POST') {
-        APIS.forEach(({ reset }) => reset(searchParams.get('scope')))
+        ;[...APIS, accountStates].forEach(({ reset }) => reset(searchParams.get('scope')))
         return Response.json({ isReset: true })
     }
     if (pathname !== LOG_PATH) return null
@@ -50,14 +51,26 @@ const answerControl = ({ method }: Request, { pathname, searchParams }: URL) => 
     return Response.json({ requests: requests.slice(-Number(searchParams.get('limit') ?? DEFAULT_LOG_LIMIT)) })
 }
 
+const addToLog = (entry: Omit<LogEntry, 'at' | 'status'>) => {
+    const logged: LogEntry = { ...entry, at: new Date().toISOString(), status: null }
+    log.push(logged)
+    if (log.length > MAX_LOG_LENGTH) log.shift()
+    return logged
+}
+
+const logUpload = async (request: Request, { pathname: path, search }: URL) => {
+    const entry = addToLog({ scope: '', method: request.method, path, search, body: null })
+    const { scope, response } = await answerUpload(request)
+    Object.assign(entry, { scope: scope ?? '', status: response.status })
+    return response
+}
+
 const answerApi = async (request: Request, url: URL) => {
     const { method } = request
     const { pathname: path, search, searchParams: query } = url
     const switches = readSwitches(request)
     const body = method === 'GET' ? null : await readBody(request)
-    const entry: LogEntry = { scope: switches.scope, method, path, search, body, status: null }
-    log.push(entry)
-    if (log.length > MAX_LOG_LENGTH) log.shift()
+    const entry = addToLog({ scope: switches.scope, method, path, search, body })
 
     const name = findRouteName(path)
     const isListed = (names: readonly string[]) => name !== undefined && names.includes(name)
@@ -66,7 +79,7 @@ const answerApi = async (request: Request, url: URL) => {
     const answer = () => {
         if (isListed(switches.failed) && name !== STREAM_ROUTE_NAME) return respondError(500, 'MOCK_FAIL')
         if (isListed(switches.unauthorized)) return respondError(401, 'UNAUTHORIZED')
-        const session = answerSession(path, switches)
+        const session = answerSession(path, switches, body)
         if (session !== null) return session
         if (!switches.isSignedIn) return respondError(401, 'UNAUTHORIZED')
 
@@ -100,6 +113,7 @@ const withCors = (request: Request, response: Response) => {
 const handle = async (request: Request) => {
     const url = new URL(request.url)
     if (request.method === 'OPTIONS') return new Response(null, { status: 204 })
+    if (url.pathname === UPLOAD_PATH && request.method === 'POST') return logUpload(request, url)
     return answerControl(request, url) ?? answerApi(request, url)
 }
 

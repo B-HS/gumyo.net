@@ -49,7 +49,7 @@
 
 - [x] 5행. phosphor HardDrivesIcon, SignOutIcon, UserIcon.
     - 바꿀 것: lucide-react HardDrive, LogOut, User
-- [x] 47행. 제약: DropdownMenuLabel 이 영문을 대문자로 바꿔 이름과 이메일 머리를 div 로 직접 만들었다(docs/memory/sharpening-migration.md).
+- [x] 47행. 제약: DropdownMenuLabel 이 영문을 대문자로 바꿔 이름과 이메일 머리를 div 로 직접 만들었다(docs/memory/sharpening-components.md).
     - 바꿀 것: DropdownMenuLabel className='flex items-center gap-2.5 py-1.5 font-normal tracking-normal text-foreground normal-case' 로 바꾼다.
 
 ## `apps/storage/features/landing/cta-section.tsx`

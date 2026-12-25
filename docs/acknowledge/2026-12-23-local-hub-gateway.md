@@ -8,14 +8,13 @@ b-hub Rust 버전은 `gumyo.net` 과 `hyns.dev` 에서 온 브라우저 요청�
 
 ## 결정
 
-- b-hub 코드는 바꾸지 않고 `http://localhost:9999` 에 중계(`docs/utils/local-hub/gateway.ts`)를 둔다.
-- 중계는 네 앱의 주소에만 CORS 헤더를 붙이고, GitHub 와 Google 로그인 화면을 계정 선택 화면으로 바꾼다.
+- b-hub 코드는 바꾸지 않고 앞에 중계(`docs/utils/local-hub/gateway.ts`)를 둔다.
+- 중계는 함께 띄운 사이트의 주소에만 CORS 헤더를 붙이고, GitHub 와 Google 로그인 화면을 계정 선택 화면으로 바꾼다.
 - 시험 데이터와 외부 서비스의 가짜 응답은 b-hub 의 `tools/compare` 를 그대로 쓴다.
-- 포트는 중계 9999, 앱 4101~4104, 업로드 서버 19405 다. 3000 번대는 다른 프로젝트가 써서 피했다.
 
 ## 2026-12-25 에 바뀐 것
 
-사이트를 나누어 동시에 옮기면서 포트와 주소를 slot 과 사이트마다 나눴다. 중계의 주소는 `http://hub.<사이트>.localhost:<포트>` 이고 9999 는 쓰지 않는다. [쓰는 법](../utils/local-hub/README.md)
+앱을 하나로 합치면서 네 앱의 포트를 없앴다. 사이트는 `http://<사이트>.localhost:<포트>` 로 열고 `gumyo.net` 의 관리 화면도 같은 방법으로 띄운다. 여러 작업을 동시에 할 수 있게 포트를 slot 과 사이트마다 나눴다. 중계의 주소는 `http://hub.<사이트>.localhost:<포트>` 이고 9999 는 쓰지 않는다. [쓰는 법](../utils/local-hub/README.md)
 
 ## 기각한 방법
 
