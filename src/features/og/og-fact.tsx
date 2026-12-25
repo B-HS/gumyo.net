@@ -1,9 +1,16 @@
 import type { FC, PropsWithChildren } from 'react'
 import { OG_THEME } from '@shared/lib/og/og-theme.constant'
 
-export type OgFactProps = PropsWithChildren<{ label: string; width?: number; isFirst?: boolean; isSans?: boolean }>
+export type OgFactProps = PropsWithChildren<{ label: string; width?: number; isFirst?: boolean; isSans?: boolean; valueFontSize?: number }>
 
-export const OgFact: FC<OgFactProps> = ({ label, children, width, isFirst = false, isSans = false }) => (
+export const OgFact: FC<OgFactProps> = ({
+    label,
+    children,
+    width,
+    isFirst = false,
+    isSans = false,
+    valueFontSize = OG_THEME.FACT_VALUE_FONT_SIZE,
+}) => (
     <div
         style={{
             display: 'flex',
@@ -33,7 +40,7 @@ export const OgFact: FC<OgFactProps> = ({ label, children, width, isFirst = fals
                 height: OG_THEME.FACT_VALUE_HEIGHT,
                 gap: OG_THEME.TAG_GAP,
                 fontFamily: isSans ? OG_THEME.FONT_FAMILY.SANS : OG_THEME.FONT_FAMILY.MONO,
-                fontSize: OG_THEME.FACT_VALUE_FONT_SIZE,
+                fontSize: valueFontSize,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
             }}>

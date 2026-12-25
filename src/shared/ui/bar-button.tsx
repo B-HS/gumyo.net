@@ -13,6 +13,8 @@ export type BarButtonProps = Omit<ComponentProps<typeof Button>, 'variant' | 'si
     LinkTargetProps & {
         label: string
         icon?: ReactNode
+        /** 12px icon after the text, such as the arrow of a cell that opens a menu. */
+        trailing?: ReactNode
         tone?: 'default' | 'primary' | 'signal'
         line?: BarLine
         isCollapsible?: boolean
@@ -41,6 +43,7 @@ const getStateClass = ({ isActive, hasSelection, isCollapsible }: Pick<BarButton
 export const BarButton: FC<BarButtonProps> = ({
     label,
     icon,
+    trailing,
     tone = 'default',
     line = 'start',
     isCollapsible = false,
@@ -71,6 +74,11 @@ export const BarButton: FC<BarButtonProps> = ({
         <>
             {isBusy ? <Spinner aria-hidden={busyLabel === undefined} label={busyLabel} className='size-3.5 text-current' /> : iconSlot}
             <span className={cn(isCollapsible && 'max-sm:hidden')}>{label}</span>
+            {trailing ? (
+                <span aria-hidden='true' className={cn('flex [&_svg]:size-3!', isCollapsible && 'max-sm:hidden')}>
+                    {trailing}
+                </span>
+            ) : null}
         </>
     )
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { type FC, type Ref, useId, useState } from 'react'
+import { type ChangeEvent, type FC, type Ref, useId, useState } from 'react'
 import { Input } from '@sharpening/core/components/input'
 import { DialogForm, type DialogFormProps } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
@@ -11,19 +11,36 @@ export type NameFormProps = Omit<DialogFormProps, 'canSubmit' | 'children' | 'on
     initialName?: string
     placeholder?: string
     maxLength?: number
+    error?: string
     onSubmit: (name: string) => void
+    onNameChange?: () => void
 }
 
-export const NameForm: FC<NameFormProps> = ({ inputRef, label, initialName = '', placeholder, maxLength, onSubmit, ...formProps }) => {
+export const NameForm: FC<NameFormProps> = ({
+    inputRef,
+    label,
+    initialName = '',
+    placeholder,
+    maxLength,
+    error,
+    onSubmit,
+    onNameChange,
+    ...formProps
+}) => {
     const [name, setName] = useState(initialName)
     const inputId = useId()
 
     const trimmedName = name.trim()
 
+    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+        setName(event.target.value)
+        onNameChange?.()
+    }
+
     return (
         <DialogForm {...formProps} canSubmit={trimmedName !== ''} onSubmit={() => onSubmit(trimmedName)}>
             <div className='min-h-0 overflow-y-auto p-4'>
-                <FormField label={label} htmlFor={inputId}>
+                <FormField label={label} htmlFor={inputId} error={error}>
                     <Input
                         ref={inputRef}
                         id={inputId}
@@ -31,7 +48,9 @@ export const NameForm: FC<NameFormProps> = ({ inputRef, label, initialName = '',
                         value={name}
                         placeholder={placeholder}
                         maxLength={maxLength}
-                        onChange={(event) => setName(event.target.value)}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? `${inputId}-error` : undefined}
+                        onChange={handleChange}
                     />
                 </FormField>
             </div>

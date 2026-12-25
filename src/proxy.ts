@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { createServerHubUrl } from '@shared/api/hub-url'
-import { getSiteRoot, SITE_REQUEST_HEADER, type SiteId, SITES_ROOT } from '@shared/constants/site'
+import { getSiteRoot, NONCE_REQUEST_HEADER, REQUEST_PATH_HEADER, SITE_REQUEST_HEADER, type SiteId, SITES_ROOT } from '@shared/constants/site'
 import { LOCALE_REQUEST_HEADER } from '@shared/i18n/locale'
-import { COMMON_SECURITY_HEADERS, createStrictTransportSecurity } from '@shared/proxy/security-headers'
+import { COMMON_SECURITY_HEADERS, CONTENT_SECURITY_POLICY_HEADER, createStrictTransportSecurity } from '@shared/proxy/security-headers'
 import { SITE_PROXY_CONFIG } from '@shared/proxy/site-proxy-config'
 import { redirectToLogin } from '@shared/proxy/session-step'
 import { findSiteByHost, isProductionHost } from '@shared/server/site-origin'
@@ -35,7 +35,9 @@ const withHeaders = (response: NextResponse, headers: Record<string, string>) =>
     return response
 }
 
-const getSiteHeaders = (request: NextRequest, site: SiteId, host: string) => {
+const createNonce = () => btoa(crypto.randomUUID())
+
+const getSiteHeaders = (request: NextRequest, site: SiteId, host: string, nonce: string) => {
     const { getResponseHeaders, hasSubdomainsOutsideApp = false } = SITE_PROXY_CONFIG[site]
     const isProduction = isProductionHost(site, host)
 
@@ -44,13 +46,13 @@ const getSiteHeaders = (request: NextRequest, site: SiteId, host: string) => {
         ...(isProduction
             ? { 'Strict-Transport-Security': createStrictTransportSecurity({ shouldIncludeSubDomains: !hasSubdomainsOutsideApp }) }
             : {}),
-        ...getResponseHeaders?.({ pathname: request.nextUrl.pathname, isProductionHost: isProduction }),
+        ...getResponseHeaders?.({ pathname: request.nextUrl.pathname, isProductionHost: isProduction, nonce }),
     }
 }
 
-const routeToSite = (request: NextRequest, site: SiteId) => {
+const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHeaders: Record<string, string>) => {
     const { pathname, search } = request.nextUrl
-    const { dottedPagePattern, isHubAuthForwarded = false, resolveLocale, rewrites = [], session } = SITE_PROXY_CONFIG[site]
+    const { dottedPagePattern, hasNonce = false, isHubAuthForwarded = false, resolveLocale, rewrites = [], session } = SITE_PROXY_CONFIG[site]
 
     if (pathname === SITES_ROOT || pathname.startsWith(`${SITES_ROOT}/`) || !isDecodable(pathname)) return rewriteToNotFound(request)
     if (pathname !== '/' && pathname.endsWith('/')) {
@@ -69,8 +71,13 @@ const routeToSite = (request: NextRequest, site: SiteId) => {
 
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set(SITE_REQUEST_HEADER, site)
-    requestHeaders.delete(LOCALE_REQUEST_HEADER)
+    requestHeaders.set(REQUEST_PATH_HEADER, `${pathname}${search}`)
+    ;[LOCALE_REQUEST_HEADER, NONCE_REQUEST_HEADER, CONTENT_SECURITY_POLICY_HEADER].forEach((name) => requestHeaders.delete(name))
     if (localeStep !== undefined) requestHeaders.set(LOCALE_REQUEST_HEADER, localeStep.locale)
+    if (hasNonce) {
+        requestHeaders.set(NONCE_REQUEST_HEADER, nonce)
+        requestHeaders.set(CONTENT_SECURITY_POLICY_HEADER, siteHeaders[CONTENT_SECURITY_POLICY_HEADER] ?? '')
+    }
 
     const rewrite = rewrites.find(({ pattern }) => pattern.test(page.pathname))
     const routePath = rewrite === undefined ? page.pathname : page.pathname.replace(rewrite.pattern, rewrite.destination)
@@ -90,7 +97,9 @@ export const proxy = (request: NextRequest) => {
     const site = host === null ? null : findSiteByHost(host)
     if (host === null || site === null) return withHeaders(rewriteToNotFound(request), COMMON_SECURITY_HEADERS)
 
-    return withHeaders(routeToSite(request, site), getSiteHeaders(request, site, host))
+    const nonce = createNonce()
+    const siteHeaders = getSiteHeaders(request, site, host, nonce)
+    return withHeaders(routeToSite(request, site, nonce, siteHeaders), siteHeaders)
 }
 
 export const config = { matcher: ['/((?!_next/static|_next/image).*)'] }

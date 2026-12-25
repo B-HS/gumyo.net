@@ -15,13 +15,20 @@ describe('parseSessionOrNull', () => {
     test('사용자만 남기고 세션 토큰 같은 나머지는 버린다', () => {
         const response = { session: { id: 'session-1', token: 'secret' }, user: { ...USER, emailVerified: true }, permissions: {} }
 
-        expect(parseSessionOrNull(response)).toEqual({ user: USER })
+        expect(parseSessionOrNull(response)).toEqual({ user: USER, permissions: {} })
     })
 
     test('이미지와 역할은 없어도 된다', () => {
         const { id, name, email } = USER
 
-        expect(parseSessionOrNull({ user: { id, name, email } })).toEqual({ user: { id, name, email } })
+        expect(parseSessionOrNull({ user: { id, name, email } })).toEqual({ user: { id, name, email }, permissions: {} })
+    })
+
+    test('시간대와 권한을 남기고 시간대가 글자가 아니어도 로그인을 유지한다', () => {
+        const permissions = { user: ['list', 'ban'] }
+
+        expect(parseSessionOrNull({ user: USER, timezone: 'Asia/Tokyo', permissions })).toEqual({ user: USER, timezone: 'Asia/Tokyo', permissions })
+        expect(parseSessionOrNull({ user: USER, timezone: null })).toEqual({ user: USER, permissions: {} })
     })
 
     test('로그인하지 않은 응답은 기록 없이 null 이다', () => {

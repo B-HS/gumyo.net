@@ -26,10 +26,12 @@ const COMMON_HEADERS = {
     'referrer-policy': 'strict-origin-when-cross-origin',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 }
-const SITES_WITH_CSP: readonly SiteId[] = ['luck', 'scan-cropper', 'storage']
+const SITES_WITH_CSP: readonly SiteId[] = ['luck', 'scan-cropper', 'storage', 'trender']
 const SITES_WITHOUT_SUBDOMAIN_HSTS: readonly SiteId[] = ['gumyo']
 const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['trender']
 const SITES_WITH_COOKIE_LOCALE: readonly SiteId[] = ['storage']
+const DEFAULT_ICON_COUNT = 1
+const SITE_ICON_COUNTS: Partial<Record<SiteId, number>> = { 'scan-cropper': 3 }
 const TRANSLATED_SITES: readonly SiteId[] = ['iidx-rank', 'trip']
 
 type SiteDocument = { palette: string; fixedTheme: string; theme: SiteTheme | null }
@@ -157,7 +159,10 @@ const checkDocument = async (site: SiteId) => {
         check(actual === expected, `${host}${path} (${locale}): layout 이 ${actual}, 기대한 값은 ${expected}`)
 
         const icons = [...html.matchAll(ICON_LINK)].map(([, href = '']) => href)
-        check(icons.length === 1 && icons.every((href) => href.startsWith('/')), `${host}${path}: 아이콘 링크가 ${icons.join(', ')}`)
+        check(
+            icons.length === (SITE_ICON_COUNTS[site] ?? DEFAULT_ICON_COUNT) && icons.every((href) => href.startsWith('/')),
+            `${host}${path}: 아이콘 링크가 ${icons.join(', ')}`,
+        )
         for (const icon of icons.filter((href) => href.startsWith('/'))) {
             const response = await send(host, icon)
             check(response.status === 200, `${host}${path}: 아이콘 ${icon} 이 ${response.status}`)

@@ -154,4 +154,14 @@ describe('useToastMutation', () => {
         await waitFor(() => expect(result.current.isSuccess).toBe(true))
         expect(showSuccess).toHaveBeenCalledTimes(2)
     })
+
+    test('성공 문구를 넘기지 않으면 알리지 않고 onSuccess 만 부른다', async () => {
+        const onSuccess = mock()
+        const result = renderMutation({ mutationFn: async () => null, onSuccess })
+
+        await act(() => result.current.mutateAsync(undefined))
+
+        expect(onSuccess).toHaveBeenCalledTimes(1)
+        expect(showSuccess).not.toHaveBeenCalled()
+    })
 })

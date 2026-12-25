@@ -16,6 +16,7 @@ import { BusyButton } from '@shared/ui/busy-button'
 export type ConfirmDialogProps = {
     title: string
     description: ReactNode
+    children?: ReactNode
     cancelLabel: string
     confirmLabel: string
     pendingLabel?: string
@@ -27,11 +28,12 @@ export type ConfirmDialogProps = {
 
 /**
  * Asks before an action. It closes at once when `onConfirm` is synchronous, and stays locked until a returned promise settles.
- * Returning `false` or rejecting keeps it open. `confirmSlot` is the `data-slot` of the confirm button, for tests that look it up. A navigation started by `onConfirm` keeps it locked until the next screen is shown.
+ * Returning `false` or rejecting keeps it open. `children` is drawn between the description and the buttons. `confirmSlot` is the `data-slot` of the confirm button, for tests that look it up. A navigation started by `onConfirm` keeps it locked until the next screen is shown.
  */
 export const ConfirmDialog: FC<ConfirmDialogProps> = ({
     title,
     description,
+    children,
     cancelLabel,
     confirmLabel,
     pendingLabel,
@@ -74,10 +76,11 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
         <AlertDialog open={isOpen} onOpenChange={(nextIsOpen) => !isPending && setIsOpen(nextIsOpen)}>
             {hasTrigger ? <AlertDialogTrigger asChild>{control.trigger}</AlertDialogTrigger> : null}
             <AlertDialogContent data-slot='confirm-dialog' onCloseAutoFocus={onCloseAutoFocus}>
-                <AlertDialogHeader className='border-b-0'>
+                <AlertDialogHeader className={children ? undefined : 'border-b-0'}>
                     <AlertDialogTitle>{title}</AlertDialogTitle>
                     <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
+                {children ? <div className='min-h-0 overflow-y-auto p-4'>{children}</div> : null}
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
                     <BusyButton

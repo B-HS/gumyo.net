@@ -5,7 +5,15 @@ import { BarLink, type BarLinkProps } from '@shared/ui/bar-link'
 import { BarStrip } from '@shared/ui/bar-strip'
 import { LinkPending } from '@shared/ui/link-pending'
 
-export type BarLinkGroupItem = { value: string; label: string; href: string; count?: number; lang?: string }
+export type BarLinkGroupItem = {
+    value: string
+    label: string
+    href: string
+    count?: number
+    lang?: string
+    /** Replaces the `rel` of the group for this item. */
+    rel?: string
+}
 export type BarLinkGroupProps = {
     label: string
     items: readonly BarLinkGroupItem[]
@@ -34,7 +42,7 @@ export const BarLinkGroup: FC<BarLinkGroupProps> = ({
         <BarStrip className='flex-1'>
             {items.map((item) => (
                 <BarLink key={item.value} isActive={item.value === value} variant={variant} className={cn('border-e border-border', itemClassName)}>
-                    <LinkComponent href={item.href} rel={rel} lang={item.lang} scroll={false} prefetch={false}>
+                    <LinkComponent href={item.href} rel={item.rel ?? rel} lang={item.lang} scroll={false} prefetch={false}>
                         {item.label}
                         {item.count === undefined ? null : (
                             <>

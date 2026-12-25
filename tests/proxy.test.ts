@@ -175,17 +175,19 @@ describe('파일과 API', () => {
 })
 
 describe('로그인 API', () => {
-    test.each(['blog.gumyo.net', 'calendar.gumyo.net', 'gumyo.net', 'resume.gumyo.net', 'storage.gumyo.net'])('%s 는 hub 로 넘긴다', (host) => {
-        const response = send(host, '/api/auth/get-session?disableCookieCache=true')
+    test.each(['blog.gumyo.net', 'calendar.gumyo.net', 'gumyo.net', 'resume.gumyo.net', 'storage.gumyo.net', 'trend.gumyo.net'])(
+        '%s 는 hub 로 넘긴다',
+        (host) => {
+            const response = send(host, '/api/auth/get-session?disableCookieCache=true')
 
-        expect(getRewrittenUrl(response)).toBe('http://hub.internal.test:9000/api/auth/get-session?disableCookieCache=true')
-        expectCommonHeaders(response)
-    })
+            expect(getRewrittenUrl(response)).toBe('http://hub.internal.test:9000/api/auth/get-session?disableCookieCache=true')
+            expectCommonHeaders(response)
+        },
+    )
 
     test.each([
         ['iidx.hyns.dev', '/sites/iidx-rank/api/auth/get-session'],
         ['trip.gumyo.net', '/sites/trip/api/auth/get-session'],
-        ['trend.gumyo.net', '/sites/trender/api/auth/get-session'],
         ['badge.hyns.dev', '/sites/badge/api/auth/get-session'],
     ])('%s 는 자기 라우트로 간다', (host, expected) => {
         expect(getRewrittenPath(send(host, '/api/auth/get-session'))).toBe(expected)
@@ -356,7 +358,23 @@ describe('머리글', () => {
     test('CSP 는 정해 둔 사이트에만 있다', () => {
         const hosts = Object.keys(HOME_PATHS).filter((host) => send(host, '/').headers.has('content-security-policy'))
 
-        expect(hosts).toEqual(['luck.gumyo.net', 'photo.hyns.dev', 'storage.gumyo.net'])
+        expect(hosts).toEqual(['luck.gumyo.net', 'photo.hyns.dev', 'storage.gumyo.net', 'trend.gumyo.net'])
+    })
+
+    test('nonce 는 요청마다 새로 만들고 방문자가 보낸 값은 쓰지 않는다', () => {
+        const forged = { 'x-nonce': 'forged', 'content-security-policy': "script-src 'nonce-forged'", 'x-request-path': '/forged' }
+        const responses = [send('trend.gumyo.net', '/article?q=a', forged), send('trend.gumyo.net', '/article?q=a', forged)]
+        const nonces = responses.map((response) => getForwardedHeader(response, 'x-nonce'))
+        const other = send('blog.gumyo.net', '/', forged)
+
+        expect(new Set([...nonces, 'forged']).size).toBe(3)
+        responses.forEach((response, index) => {
+            const policy = response.headers.get('content-security-policy')
+            expect(policy).toContain(`'nonce-${nonces[index]}'`)
+            expect(getForwardedHeader(response, 'content-security-policy')).toBe(policy)
+            expect(getForwardedHeader(response, 'x-request-path')).toBe('/article?q=a')
+        })
+        expect(['x-nonce', 'content-security-policy', 'x-request-path'].map((name) => getForwardedHeader(other, name))).toEqual([null, null, '/'])
     })
 
     test('storage 의 CSP 는 hub 와 업로드 서버의 출처를 허용한다', () => {

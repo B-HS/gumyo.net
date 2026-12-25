@@ -44,6 +44,8 @@ export const CalendarEventDateRow: FC<CalendarEventDateRowProps> = ({ control, s
                     id={id}
                     ariaLabel={label}
                     value={date.field.value}
+                    aria-invalid={dateError ? true : undefined}
+                    aria-describedby={dateError ? `${id}-error` : undefined}
                     onChange={date.field.onChange}
                     className='min-w-0 flex-1 basis-34 md:basis-29'
                 />

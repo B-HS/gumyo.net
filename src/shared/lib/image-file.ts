@@ -18,7 +18,8 @@ export const IMAGE_MIME_BY_EXTENSION = {
     avif: 'image/avif',
 } as const satisfies Record<ImageExtension, ImageMime>
 
-export type ImageFileRule = { maxBytes: number; mimeTypes: readonly ImageMime[] }
+/** `maxPixels` is checked only on the server, because the browser does not know the pixels before it opens the file. */
+export type ImageFileRule = { maxBytes: number; mimeTypes: readonly ImageMime[]; maxPixels?: number }
 
 type ImageSignature = { mime: ImageMime; parts: readonly { offset: number; bytes: readonly number[] }[] }
 

@@ -12,6 +12,7 @@ import { QueryProvider } from '@shared/query/query-provider'
 
 export type SiteProvidersProps = PropsWithChildren<{
     theme: SiteTheme | null
+    nonce?: string
     hasQuery?: boolean
     hasTooltip?: boolean
     toaster?: ComponentProps<typeof Toaster>
@@ -25,7 +26,7 @@ const TOASTER_POSITION = {
     mobileOffset: { top: 'calc(var(--sp-dim-header-height-mobile) + 0.5rem)' },
 } as const
 
-export const SiteProviders: FC<SiteProvidersProps> = ({ theme, hasQuery = false, hasTooltip = false, toaster, sharpening, children }) => {
+export const SiteProviders: FC<SiteProvidersProps> = ({ theme, nonce, hasQuery = false, hasTooltip = false, toaster, sharpening, children }) => {
     const content = (
         <LocaleProvider {...sharpening}>
             {children}
@@ -43,6 +44,7 @@ export const SiteProviders: FC<SiteProvidersProps> = ({ theme, hasQuery = false,
             storageKey={theme.storageKey}
             defaultTheme={theme.defaultTheme}
             enableSystem
+            nonce={nonce}
             disableTransitionOnChange>
             {theme.hasHotkey ? <ThemeHotkey /> : null}
             {withQuery}

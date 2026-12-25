@@ -38,6 +38,16 @@ describe('ConfirmDialog', () => {
         expect([trigger.getAttribute('aria-haspopup'), trigger.getAttribute('aria-expanded')]).toEqual(['dialog', 'true'])
     })
 
+    test('본문은 설명과 버튼 사이에 나온다', () => {
+        render(
+            <ConfirmDialog {...TEXT} open onOpenChange={mock()} onConfirm={mock()}>
+                범위 고르기
+            </ConfirmDialog>,
+        )
+
+        expect(screen.getByRole('alertdialog').textContent).toBe(`${TEXT.title}${TEXT.description}범위 고르기${TEXT.cancelLabel}${TEXT.confirmLabel}`)
+    })
+
     test('바로 끝나는 일은 바로 닫고 초점을 여는 버튼으로 돌려준다', async () => {
         const onConfirm = mock()
         const trigger = openDialog(onConfirm)

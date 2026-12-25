@@ -94,7 +94,7 @@ export const SITES = {
         name: 'Trender',
         origin: 'https://trend.gumyo.net',
         envPrefix: 'TRENDER_',
-        originOverride: null,
+        originOverride: 'always',
         defaultLocale: 'ko',
         localePathPrefix: {},
     },
@@ -119,6 +119,10 @@ export const getSiteConfig = (site: SiteId): SiteConfig => SITES[site]
 export const OWNER = { name: 'Hyunseok Byun', url: SITES.blog.origin } as const
 
 export const SITE_REQUEST_HEADER = 'x-site'
+
+export const REQUEST_PATH_HEADER = 'x-request-path'
+
+export const NONCE_REQUEST_HEADER = 'x-nonce'
 
 export const SITES_ROOT = '/sites'
 

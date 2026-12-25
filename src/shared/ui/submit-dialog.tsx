@@ -9,7 +9,9 @@ export type SubmitDialogProps = {
     title: string
     description?: string
     initialFocusRef: RefObject<HTMLElement | null>
+    shouldSelectText?: boolean
     onOpenChange: (open: boolean) => void
+    onCloseAutoFocus?: (event: Event) => void
     children: (form: { isPending: boolean; submit: (request: Promise<boolean>) => void }) => ReactNode
 }
 
@@ -25,9 +27,20 @@ const settle = async (request: Promise<boolean>) => {
 /**
  * Dialog that stays open and locked until the request given to `submit` settles. It closes only when the request resolves to `true`.
  * The lock is not a transition, because React ends an async transition only together with every other one that is still running.
+ * `shouldSelectText` selects the text of the input that gets the first focus.
  * Keep the form state in a component rendered by `children`, so that it is gone once the dialog has closed.
  */
-export const SubmitDialog: FC<SubmitDialogProps> = ({ slot, open, title, description, initialFocusRef, onOpenChange, children }) => {
+export const SubmitDialog: FC<SubmitDialogProps> = ({
+    slot,
+    open,
+    title,
+    description,
+    initialFocusRef,
+    shouldSelectText = false,
+    onOpenChange,
+    onCloseAutoFocus,
+    children,
+}) => {
     const [isPending, setIsPending] = useState(false)
 
     const submit = async (request: Promise<boolean>) => {
@@ -42,11 +55,12 @@ export const SubmitDialog: FC<SubmitDialogProps> = ({ slot, open, title, descrip
 
         event.preventDefault()
         initialFocusRef.current.focus()
+        if (shouldSelectText && initialFocusRef.current instanceof HTMLInputElement) initialFocusRef.current.select()
     }
 
     return (
         <Dialog open={open} onOpenChange={(nextOpen) => !isPending && onOpenChange(nextOpen)}>
-            <DialogContent data-slot={slot} onOpenAutoFocus={handleOpenAutoFocus}>
+            <DialogContent data-slot={slot} onOpenAutoFocus={handleOpenAutoFocus} onCloseAutoFocus={onCloseAutoFocus}>
                 <DialogHeader>
                     <DialogTitle>{title}</DialogTitle>
                     {description ? <DialogDescription>{description}</DialogDescription> : null}

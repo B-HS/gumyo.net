@@ -15,12 +15,27 @@ export type DateInputProps = Omit<DatePickerProps, 'value' | 'onChange' | 'ariaL
     onClear?: () => void
 }
 
-export const DateInput: FC<DateInputProps> = ({ value, clearLabel, onChange, onClear, disabled = false, className, ...props }) => (
+export const DateInput: FC<DateInputProps> = ({
+    value,
+    clearLabel,
+    dateFormat = 'YYYY.MM.DD',
+    hasDateInput = true,
+    hasTodayMark = true,
+    onChange,
+    onClear,
+    disabled = false,
+    className,
+    ...props
+}) => (
     <div data-slot='date-input' className={cn('flex min-w-0 items-center gap-1 pointer-coarse:gap-2', className)}>
         <DatePicker
             {...props}
             value={fromDateOnly(value)}
+            dateFormat={dateFormat}
+            hasDateInput={hasDateInput}
+            hasTodayMark={hasTodayMark}
             onChange={(date) => onChange(toDateOnly(date))}
+            onClear={onClear}
             disabled={disabled}
             className='min-w-0 flex-1 border-input px-2.5 font-normal max-md:pe-1 [&>span]:truncate [&>span]:leading-normal'
         />

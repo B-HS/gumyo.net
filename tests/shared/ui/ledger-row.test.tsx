@@ -103,4 +103,17 @@ describe('LedgerRow', () => {
         expect(onOpen).toHaveBeenCalledTimes(1)
         expect(screen.getByRole('link', { name: POST.title }).dataset.prefetch).toBe('false')
     })
+
+    test('시각이 없거나 날짜만 있거나 날짜 칸을 바꾼 행은 링크 설명에 시각을 붙이지 않는다', () => {
+        const { container, rerender } = render(<LedgerRow {...POST} publishedAt={null} />)
+        const readLinkTitle = () => screen.getByRole('link', { name: POST.title }).getAttribute('title')
+        expect([container.querySelector('time') === null, readLinkTitle()]).toEqual([true, POST.title])
+
+        rerender(<LedgerRow {...POST} publishedAt='2026-12-25' />)
+        expect([screen.getByText('2026.12.25').tagName, readLinkTitle()]).toEqual(['TIME', POST.title])
+
+        rerender(<LedgerRow {...POST} dateSlot='2026.12.19 – 12.25' />)
+        expect(screen.getByText('2026.12.19 – 12.25').classList.contains('w-32')).toBe(true)
+        expect([container.querySelector('time') === null, readLinkTitle()]).toEqual([true, POST.title])
+    })
 })

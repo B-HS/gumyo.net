@@ -7,7 +7,10 @@ const TEXT = { title: '폴더 생성', label: '폴더 이름', submitLabel: '저
 const OPEN_LABEL = '열기'
 const warnings = [spyOn(console, 'error'), spyOn(console, 'warn')]
 
-type SampleProps = Partial<Pick<NameDialogProps, 'initialName' | 'description' | 'maxLength'>> & Pick<NameDialogProps, 'onSubmit'>
+type SampleProps = Partial<
+    Pick<NameDialogProps, 'initialName' | 'description' | 'maxLength' | 'error' | 'shouldSelectText' | 'onNameChange' | 'onCloseAutoFocus'>
+> &
+    Pick<NameDialogProps, 'onSubmit'>
 
 const Sample: FC<SampleProps> = (props) => {
     const [isOpen, setIsOpen] = useState(false)
@@ -51,6 +54,28 @@ describe('NameDialog', () => {
         fireEvent.click(screen.getByRole('button', { name: TEXT.cancelLabel }))
         await waitFor(() => expect(document.activeElement === opener).toBe(true))
         expect(isOpen()).toBe(false)
+    })
+
+    test('켜면 이름을 모두 고른 채 열고 닫을 때 넘긴 함수가 초점을 정한다', async () => {
+        const onCloseAutoFocus = mock((event: Event) => event.preventDefault())
+        render(<Sample initialName='겨울' shouldSelectText onCloseAutoFocus={onCloseAutoFocus} onSubmit={async () => true} />)
+        const opener = openDialog()
+        expect([getInput().selectionStart, getInput().selectionEnd]).toEqual([0, 2])
+
+        fireEvent.click(screen.getByRole('button', { name: TEXT.cancelLabel }))
+        await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalledTimes(1))
+        expect(document.activeElement === opener).toBe(false)
+    })
+
+    test('오류를 입력에 잇고 이름을 고치면 알린다', () => {
+        const onNameChange = mock()
+        render(<Sample error='같은 이름이 있습니다' onNameChange={onNameChange} onSubmit={async () => true} />)
+        openDialog()
+        expect(getInput().getAttribute('aria-invalid')).toBe('true')
+        expect(document.getElementById(getInput().getAttribute('aria-describedby') ?? '')?.textContent).toBe('같은 이름이 있습니다')
+
+        write('봄')
+        expect(onNameChange).toHaveBeenCalledTimes(1)
     })
 
     test('설명을 넘기면 창의 설명이 된다', () => {

@@ -2,6 +2,7 @@
     "cancel": "キャンセル",
     "close": "閉じる",
     "goHome": "ホームへ",
+    "goToTop": "ページの先頭へ移動",
     "home": "ホーム",
     "language": "言語",
     "loading": "読み込み中",
@@ -9,5 +10,9 @@
     "notifications": "通知",
     "pagination": "ページ移動",
     "save": "保存",
-    "theme": "テーマ"
+    "theme": "テーマ",
+    "themeAction": "テーマ: {current}、押すと{next}",
+    "themeDark": "ダーク",
+    "themeLight": "ライト",
+    "themeSystem": "システム"
 }

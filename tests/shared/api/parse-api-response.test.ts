@@ -56,6 +56,12 @@ describe('성공 응답', () => {
 })
 
 describe('실패 응답', () => {
+    test('429 의 Retry-After 를 details.retryAfterSeconds 로 넘긴다', async () => {
+        const response = Response.json({ success: false, error: { code: 'RATE_LIMITED' } }, { status: 429, headers: { 'Retry-After': '30' } })
+
+        await expect(parseApiResponse(response, dataSchema)).rejects.toMatchObject({ code: 'RATE_LIMITED', details: { retryAfterSeconds: 30 } })
+    })
+
     test('서버의 코드, 문구, 상태를 그대로 넘긴다', async () => {
         const response = createFailure({ code: 'DRIVE_QUOTA_EXCEEDED', message: '용량을 넘었습니다' }, 413)
 

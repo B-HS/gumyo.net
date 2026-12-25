@@ -80,7 +80,7 @@ describe('세션 쿠키', () => {
     test.each(['better-auth.session_token', '__Secure-better-auth.session_token'])('%s 가 있으면 그 쿠키로 읽는다', async (name) => {
         cookieList = [{ name, value: 'token' }]
 
-        expect(await getHubSession()).toEqual({ user: USER })
+        expect(await getHubSession()).toEqual({ user: USER, permissions: {} })
         expect(respond.mock.lastCall?.[0].cookie).toBe(`${name}=token`)
     })
 })
@@ -93,8 +93,11 @@ describe('hub 요청', () => {
     })
 
     test('한 요청에서 여러 번 불러도 hub 요청은 한 번이다', async () => {
-        expect(await Promise.all([getHubSession(), getHubSession()])).toEqual([{ user: USER }, { user: USER }])
-        expect(await getHubSession()).toEqual({ user: USER })
+        expect(await Promise.all([getHubSession(), getHubSession()])).toEqual([
+            { user: USER, permissions: {} },
+            { user: USER, permissions: {} },
+        ])
+        expect(await getHubSession()).toEqual({ user: USER, permissions: {} })
         expect(respond).toHaveBeenCalledTimes(1)
     })
 

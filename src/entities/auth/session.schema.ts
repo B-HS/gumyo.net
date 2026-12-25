@@ -10,7 +10,13 @@ export const sessionUserSchema = z.object({
 
 export type SessionUser = z.infer<typeof sessionUserSchema>
 
-export const sessionSchema = z.object({ user: sessionUserSchema }).nullable()
+export const sessionSchema = z
+    .object({
+        user: sessionUserSchema,
+        timezone: z.string().optional().catch(undefined),
+        permissions: z.record(z.string(), z.array(z.string())).default({}),
+    })
+    .nullable()
 
 export const parseSessionOrNull = (value: unknown) => {
     const parsed = sessionSchema.safeParse(value)

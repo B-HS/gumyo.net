@@ -69,4 +69,14 @@ describe('OgFrame', () => {
         expect(renderToStaticMarkup(createFrame('card', '제목', ''))).toContain('justify-content:flex-end')
         expect(renderToStaticMarkup(createFrame('card', '제목', '요약'))).toContain('justify-content:space-between')
     })
+
+    test('정보 칸의 값 크기를 바꾼다', () => {
+        const markup = renderToStaticMarkup(
+            <OgFact label='SITE' valueFontSize={13}>
+                example.com
+            </OgFact>,
+        )
+
+        expect(markup).toContain('font-size:13px')
+    })
 })

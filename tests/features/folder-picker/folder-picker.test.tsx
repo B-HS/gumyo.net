@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { FolderPicker, type FolderPickerProps } from '@features/folder-picker/folder-picker'
 import { FolderPickerSkeleton } from '@features/folder-picker/folder-picker-skeleton'
 
@@ -43,6 +43,14 @@ describe('FolderPicker', () => {
         expect(getChosenNames()).toEqual([])
         expect(screen.getByRole<HTMLButtonElement>('button', { name: TEXT.submitLabel }).disabled).toBe(true)
         expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    test('닫을 때 넘긴 함수를 부른다', async () => {
+        const onCloseAutoFocus = mock()
+        const { update } = renderPicker({ onCloseAutoFocus })
+        update({ open: false })
+
+        await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalledTimes(1))
     })
 
     test('화살표는 막힌 폴더를 건너뛰고 고른 폴더를 보조기기에 알린다', () => {

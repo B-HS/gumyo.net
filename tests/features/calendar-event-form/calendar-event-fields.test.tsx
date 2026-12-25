@@ -195,7 +195,11 @@ describe('CalendarEventFields 의 오류', () => {
         await submit()
 
         expect(screen.getAllByRole('alert').map((alert) => alert.textContent)).toEqual([DATE_ORDER])
-        expect(document.activeElement?.getAttribute('aria-label')).toBe('종료, 2026-12-20')
+        const dateButton = screen.getByRole('button', { name: '종료, 2026.12.20' })
+        expect(document.activeElement === dateButton).toBe(true)
+        expect(dateButton.getAttribute('aria-invalid')).toBe('true')
+        expect(document.getElementById(dateButton.getAttribute('aria-describedby') ?? '')?.textContent).toBe(DATE_ORDER)
+        expect(getSelect('종료 시').hasAttribute('aria-invalid')).toBe(false)
     })
 })
 

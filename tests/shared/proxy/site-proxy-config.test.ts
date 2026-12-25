@@ -16,7 +16,7 @@ const { SITE_PROXY_CONFIG } = await import('@shared/proxy/site-proxy-config')
 const FIXED_POLICY = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
 
 const readPolicy = (site: SiteId) =>
-    SITE_PROXY_CONFIG[site].getResponseHeaders?.({ pathname: '/', isProductionHost: true })['Content-Security-Policy']
+    SITE_PROXY_CONFIG[site].getResponseHeaders?.({ pathname: '/', isProductionHost: true, nonce: 'abc' })['Content-Security-Policy']
 
 describe('운영의 CSP', () => {
     test('luck 은 인라인만 더 허용한다', () => {
@@ -33,7 +33,7 @@ describe('운영의 CSP', () => {
 
     test('storage 는 파일과 아바타의 주소를 허용한다', () => {
         expect(readPolicy('storage')).toBe(
-            `${FIXED_POLICY}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://hub.example.test https://upload.example.test https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com; font-src 'self'`,
+            `${FIXED_POLICY}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://hub.example.test https://upload.example.test https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com; font-src 'self'; frame-src 'self' https://hub.example.test https://*.r2.cloudflarestorage.com`,
         )
     })
 })

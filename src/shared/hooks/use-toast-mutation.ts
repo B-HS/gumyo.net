@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 
 type ToastMutationOptions<Input, Output> = {
     mutationFn: (input: Input) => Promise<Output>
-    successMessage: string | ((output: Output) => string)
+    successMessage?: string | ((output: Output) => string)
     toErrorMessage?: (error: Error) => string
     invalidate?: readonly QueryKey[]
     refetchType?: 'active' | 'none'
@@ -16,6 +16,7 @@ type ToastMutationOptions<Input, Output> = {
 /**
  * Runs the request, then refetches `invalidate`, then `onSuccess`, then shows the success toast, each after the previous one ends.
  * While offline the request fails at once instead of waiting for the connection.
+ * Without `successMessage` a success shows no toast.
  * Without `toErrorMessage` a failure shows no toast, so the caller has to show it in the form.
  */
 export const useToastMutation = <Input = void, Output = unknown>({
@@ -36,6 +37,7 @@ export const useToastMutation = <Input = void, Output = unknown>({
         onSuccess: async (output, input) => {
             await Promise.all(invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey, refetchType })))
             await onSuccess?.(output, input)
+            if (successMessage === undefined) return
             toast.success(typeof successMessage === 'function' ? successMessage(output) : successMessage)
         },
         onError: (error) => {

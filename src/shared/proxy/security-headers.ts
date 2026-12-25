@@ -1,8 +1,10 @@
-type CspSource = 'script' | 'style' | 'img' | 'connect' | 'font' | 'media' | 'worker' | 'child' | 'manifest'
+type CspSource = 'script' | 'style' | 'img' | 'connect' | 'font' | 'media' | 'worker' | 'child' | 'frame' | 'manifest'
 
 const FIXED_DIRECTIVES = ["default-src 'self'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "object-src 'none'"]
 
 const HSTS_MAX_AGE_SECONDS = 31_536_000
+
+export const CONTENT_SECURITY_POLICY_HEADER = 'Content-Security-Policy'
 
 export const COMMON_SECURITY_HEADERS = {
     'X-Frame-Options': 'DENY',

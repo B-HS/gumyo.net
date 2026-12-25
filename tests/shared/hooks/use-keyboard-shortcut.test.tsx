@@ -127,6 +127,27 @@ describe('useKeyboardShortcut', () => {
         expect(onSave).toHaveBeenCalledTimes(1)
     })
 
+    test.each(['dialog', 'alertdialog', 'menu'])('%s 안에서는 isIgnoredInOverlay 를 켠 것만 무시한다', (role) => {
+        const [onDelete, onTheme] = [mock(), mock()]
+        const { getByRole } = render(
+            <div role={role}>
+                <button />
+            </div>,
+        )
+        renderHook(() =>
+            useKeyboardShortcut([
+                { key: 'Delete', isIgnoredInOverlay: true, onTrigger: onDelete },
+                { key: 'd', onTrigger: onTheme },
+            ]),
+        )
+        press(getByRole('button'), { key: 'Delete' })
+        press(getByRole('button'), { key: 'd' })
+        expect([onDelete.mock.calls.length, onTheme.mock.calls.length]).toEqual([0, 1])
+
+        press(window, { key: 'Delete' })
+        expect(onDelete).toHaveBeenCalledTimes(1)
+    })
+
     test('다른 코드가 이미 처리한 키는 무시한다', () => {
         const onTrigger = mock()
         const { getByRole } = render(<button onKeyDown={(event) => event.preventDefault()} />)

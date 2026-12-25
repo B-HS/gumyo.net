@@ -12,21 +12,43 @@ export type NameDialogProps = {
     initialName?: string
     placeholder?: string
     maxLength?: number
+    error?: string
+    shouldSelectText?: boolean
     submitLabel: string
     cancelLabel: string
     busyLabel?: string
     onSubmit: (name: string) => Promise<boolean>
+    onNameChange?: () => void
     onOpenChange: (open: boolean) => void
+    onCloseAutoFocus?: (event: Event) => void
 }
 
 /**
  * Asks for one name. `onSubmit` receives it without surrounding spaces and resolves to `true` when the dialog may close.
+ * `error` is shown below the input. Clear it in `onNameChange`, which runs on every edit.
  */
-export const NameDialog: FC<NameDialogProps> = ({ open, title, description, onSubmit, onOpenChange, ...formProps }) => {
+export const NameDialog: FC<NameDialogProps> = ({
+    open,
+    title,
+    description,
+    shouldSelectText,
+    onSubmit,
+    onOpenChange,
+    onCloseAutoFocus,
+    ...formProps
+}) => {
     const inputRef = useRef<HTMLInputElement>(null)
 
     return (
-        <SubmitDialog slot='name-dialog' open={open} title={title} description={description} initialFocusRef={inputRef} onOpenChange={onOpenChange}>
+        <SubmitDialog
+            slot='name-dialog'
+            open={open}
+            title={title}
+            description={description}
+            initialFocusRef={inputRef}
+            shouldSelectText={shouldSelectText}
+            onOpenChange={onOpenChange}
+            onCloseAutoFocus={onCloseAutoFocus}>
             {({ isPending, submit }) => (
                 <NameForm {...formProps} inputRef={inputRef} isPending={isPending} onSubmit={(name) => submit(onSubmit(name))} />
             )}

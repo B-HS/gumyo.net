@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import sharp from 'sharp'
 import { storeUploadedImage } from '@entities/upload/store-uploaded-image.server'
 import type { ImageFileRule } from '@shared/lib/image-file'
 import type { ObjectStorage } from '@shared/server/object-storage'
@@ -99,6 +100,19 @@ describe('거절', () => {
         expect(await store(file, { shouldMatchDeclaredType: true })).toEqual({ ok: false, reason: 'UNSUPPORTED_TYPE' })
         expect(read).not.toHaveBeenCalled()
         expect(put).not.toHaveBeenCalled()
+    })
+
+    test('화소가 상한보다 많으면 횟수를 세기 전에 거절하고 상한과 같으면 받는다', async () => {
+        const png = await sharp({ create: { width: 3, height: 2, channels: 3, background: 'white' } })
+            .png()
+            .toBuffer()
+        const file = createFile(new Uint8Array(png), 'image/png')
+        const storeWithin = (maxPixels: number) =>
+            storeUploadedImage({ file, rule: { ...RULE, maxBytes: file.size, maxPixels }, storage, createKey, isRateLimited, insertRecord })
+
+        expect(await storeWithin(5)).toEqual({ ok: false, reason: 'TOO_MANY_PIXELS' })
+        expect(isRateLimited).not.toHaveBeenCalled()
+        expect(await storeWithin(6)).toMatchObject({ ok: true })
     })
 
     test('개수 제한에 걸리면 저장하지 않는다', async () => {

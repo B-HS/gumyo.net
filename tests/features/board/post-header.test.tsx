@@ -22,4 +22,11 @@ describe('PostHeader', () => {
 
         expect(screen.getByText('조회 12').parentElement?.dataset.slot).toBe('post-facts')
     })
+
+    test('제목과 정보 줄에 클래스를 따로 넘긴다', () => {
+        render(<PostHeader title='제목' author='김하늘' facts={<span>조회 12</span>} titleClassName='opacity-40' factsClassName='xl:hidden' />)
+
+        expect(screen.getByRole('heading').classList.contains('opacity-40')).toBe(true)
+        expect(screen.getByText('김하늘').classList.contains('xl:hidden')).toBe(true)
+    })
 })

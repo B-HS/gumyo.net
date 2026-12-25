@@ -110,4 +110,12 @@ describe('BarButton', () => {
 
         expect(fireEvent.click(screen.getByRole('link', { name: LABEL }))).toBe(false)
     })
+
+    test('글자 뒤 그림은 이름에 들지 않고 그림만 남는 폭에서 숨는다', () => {
+        render(<BarButton label={LABEL} isCollapsible trailing={<svg data-testid='arrow' />} />)
+        const slot = screen.getByTestId('arrow').parentElement
+
+        expect(screen.getByRole('button', { name: LABEL }).lastElementChild).toBe(slot)
+        expect([slot?.getAttribute('aria-hidden'), slot?.classList.contains('max-sm:hidden')]).toEqual(['true', true])
+    })
 })

@@ -12,17 +12,18 @@ import type { MarkdownLabels } from '@features/markdown/markdown.type'
 import { createRehypeBodySteps } from '@features/markdown/rehype-body-steps'
 import { rehypeFlattenBlocks } from '@features/markdown/rehype-flatten-blocks'
 import { rehypeNormalizeSource } from '@features/markdown/rehype-normalize-source'
+import { rehypeResolveSourceUrls } from '@features/markdown/rehype-resolve-source-urls'
 import { rehypeSplitInlineWrappers } from '@features/markdown/rehype-split-inline-wrappers'
 import type { TocItem } from '@features/markdown/toc.type'
 
-type RenderHtmlOptions = { labels: MarkdownLabels }
+type RenderHtmlOptions = { labels: MarkdownLabels; baseUrl?: string }
 
 /**
  * Sanitizes HTML written elsewhere and returns React nodes with the heading outline.
  * @param html - raw body from the source site
- * @param options - `labels`: texts of the body
+ * @param options - `labels`: texts of the body. `baseUrl`: address of the source page, for its relative links and images
  */
-export const renderHtml = (html: string, { labels }: RenderHtmlOptions) => {
+export const renderHtml = (html: string, { labels, baseUrl }: RenderHtmlOptions) => {
     let toc: TocItem[] = []
 
     const file = unified()
@@ -31,6 +32,7 @@ export const renderHtml = (html: string, { labels }: RenderHtmlOptions) => {
         .use(rehypeSplitInlineWrappers)
         .use(rehypeFlattenBlocks)
         .use(rehypeSlug)
+        .use(rehypeResolveSourceUrls, baseUrl)
         .use(rehypeExternalLinks, EXTERNAL_LINK_OPTIONS)
         .use(rehypeSanitize, MARKDOWN_SANITIZE_SCHEMA)
         .use(

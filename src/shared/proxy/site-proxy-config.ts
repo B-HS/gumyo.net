@@ -9,13 +9,14 @@ import { createCookieLocaleReader } from '@shared/proxy/locale-step'
 import { createContentSecurityPolicy } from '@shared/proxy/security-headers'
 import type { SessionStepConfig } from '@shared/proxy/session-step'
 
-type SiteResponseContext = { pathname: string; isProductionHost: boolean }
+type SiteResponseContext = { pathname: string; isProductionHost: boolean; nonce: string }
 
 export type SiteProxyConfig = {
     resolveLocale?: (request: NextRequest) => LocaleStepResult
     dottedPagePattern?: RegExp
     session?: SessionStepConfig
     isHubAuthForwarded?: boolean
+    hasNonce?: boolean
     hasSubdomainsOutsideApp?: boolean
     rewrites?: readonly { pattern: RegExp; destination: string }[]
     getResponseHeaders?: (context: SiteResponseContext) => Record<string, string>
@@ -23,10 +24,16 @@ export type SiteProxyConfig = {
 
 const INLINE = "'unsafe-inline'"
 const EVAL = "'unsafe-eval'"
-const PAGE_SCRIPT_SOURCES = process.env.NODE_ENV === 'production' ? [INLINE] : [INLINE, EVAL]
+const DEVELOPMENT_SCRIPT_SOURCES = process.env.NODE_ENV === 'production' ? [] : [EVAL]
+const PAGE_SCRIPT_SOURCES = [INLINE, ...DEVELOPMENT_SCRIPT_SOURCES]
 
-const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, 'https://*.r2.cloudflarestorage.com']
+const SIGNED_FILE_HOST = 'https://*.r2.cloudflarestorage.com'
+const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, SIGNED_FILE_HOST]
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
+
+const getHubOrigin = () => new URL(getHubUrl()).origin
+
+export const getDriveDownloadSources = () => [getHubOrigin(), SIGNED_FILE_HOST]
 
 const SCAN_CROPPER_FILE_HEADERS: Readonly<Record<string, Record<string, string>>> = {
     '/sw.js': { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Service-Worker-Allowed': '/' },
@@ -100,10 +107,23 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                 img: ['blob:', 'data:', ...STORAGE_FILE_HOSTS, ...STORAGE_AVATAR_HOSTS],
                 connect: [...new Set([getHubUrl(), getHubUploadUrl()].map((url) => new URL(url).origin)), ...STORAGE_FILE_HOSTS],
                 font: [],
+                frame: getDriveDownloadSources(),
             }),
         }),
     },
-    'trender': {},
+    'trender': {
+        isHubAuthForwarded: true,
+        hasNonce: true,
+        getResponseHeaders: ({ nonce }) => ({
+            'Content-Security-Policy': createContentSecurityPolicy({
+                script: [`'nonce-${nonce}'`, ...DEVELOPMENT_SCRIPT_SOURCES],
+                style: [INLINE],
+                img: ['https:', 'data:'],
+                connect: [getHubOrigin()],
+                font: [],
+            }),
+        }),
+    },
     'trip': {
         resolveLocale: createLocaleRewriter({ routing }),
         dottedPagePattern: new RegExp(`^(?:/(?:${LOCALES.join('|')}))?/u/[^/]+$`),

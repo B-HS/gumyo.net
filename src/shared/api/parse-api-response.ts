@@ -12,6 +12,8 @@ const ERROR_CODE_BY_STATUS = new Map<number, CommonErrorCode>([
     [HTTP_STATUS.TOO_MANY_REQUESTS, 'RATE_LIMITED'],
 ])
 
+const WHOLE_SECONDS = /^\d+$/
+
 const failureBodySchema = z.object({ success: z.literal(false) })
 
 const errorBodySchema = z.object({
@@ -45,16 +47,25 @@ const readBody = async (response: Response): Promise<unknown> => {
     }
 }
 
-const createResponseError = (body: unknown, status: number) => {
+const readRetryAfter = ({ status, headers }: Response) => {
+    const retryAfter = headers.get('Retry-After')
+    return status === HTTP_STATUS.TOO_MANY_REQUESTS && retryAfter !== null && WHOLE_SECONDS.test(retryAfter)
+        ? { retryAfterSeconds: Number(retryAfter) }
+        : undefined
+}
+
+const createResponseError = (body: unknown, response: Response) => {
+    const { status } = response
+    const retryAfter = readRetryAfter(response)
     const parsed = errorBodySchema.safeParse(body)
     if (parsed.success) {
         const { code, message, details, ...fields } = parsed.data.error
-        const mergedDetails = { ...fields, ...details }
+        const mergedDetails = { ...fields, ...details, ...retryAfter }
         return new ApiError(code, message, { status, details: Object.keys(mergedDetails).length > 0 ? mergedDetails : undefined })
     }
 
     const code = legacyValidationBodySchema.safeParse(body).success ? 'VALIDATION_ERROR' : (ERROR_CODE_BY_STATUS.get(status) ?? 'INVALID_RESPONSE')
-    return new ApiError(code, undefined, { status })
+    return new ApiError(code, undefined, { status, details: retryAfter })
 }
 
 /**
@@ -64,7 +75,7 @@ const createResponseError = (body: unknown, status: number) => {
  */
 export const parseApiResponse = async <Schema extends z.ZodType>(response: Response, schema: Schema) => {
     const body = await readBody(response)
-    if (!response.ok || failureBodySchema.safeParse(body).success) throw createResponseError(body, response.status)
+    if (!response.ok || failureBodySchema.safeParse(body).success) throw createResponseError(body, response)
 
     const parsed = schema.safeParse(body)
     if (parsed.success) return parsed.data

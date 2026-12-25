@@ -8,7 +8,7 @@
 bun docs/utils/site-check/check-sites.ts http://localhost:3000
 ```
 
-운영 빌드를 볼 때는 서버를 `NEXT_PUBLIC_HUB_API_URL` 에 hub 주소를 넣고 띄운다. 없으면 storage 의 모든 주소가 500 이라 문제로 나온다. 이 검사는 hub 를 부르지 않으므로 `https://hub.invalid` 같은 가짜 주소도 된다.
+운영 빌드를 볼 때는 서버를 `NEXT_PUBLIC_HUB_API_URL` 에 hub 주소를 넣고 띄운다. 없으면 storage 와 trender 의 모든 주소가 500 이라 문제로 나온다. 이 검사는 hub 를 부르지 않으므로 `https://hub.invalid` 같은 가짜 주소도 된다.
 
 404 와 제목, 404 를 저장하지 않는지, 검색 노출 설정, root layout 의 언어와 팔레트와 고정 테마와 테마 설정, 아이콘 링크, 인코딩이 깨진 주소, `/sites/*` 와 등록되지 않은 Host, robots, 아이콘 파일, 보안 헤더, 끝 슬래시, 언어 이동, trip 과 iidx-rank 의 문구, 로컬 그림의 최적화를 본다. 문제가 있으면 1 로 끝난다.
 

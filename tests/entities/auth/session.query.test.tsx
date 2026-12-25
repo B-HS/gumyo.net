@@ -51,7 +51,7 @@ describe('useViewer 의 상태', () => {
 
     test('응답이 먼저 와 있어도 hydration 이 끝난 뒤에 바뀐다', () => {
         const queryClient = createQueryClient()
-        queryClient.setQueryData(sessionQueryOptions().queryKey, { user: USER })
+        queryClient.setQueryData(sessionQueryOptions().queryKey, { user: USER, permissions: {} })
         const statuses: string[] = []
 
         renderHook(() => statuses.push(useViewer().status), { wrapper: createQueryWrapper(queryClient), hydrate: true })

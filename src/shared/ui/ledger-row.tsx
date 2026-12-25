@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ElementType, FC, ReactNode } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatKstDateTime } from '@shared/lib/date'
+import { isDateOnly } from '@shared/lib/date-only'
 import { LIST_ROW_HEIGHT } from '@shared/ui/list-row-height.constant'
 import { LIST_ROW_LINK_CLASS, LIST_ROW_LINK_TITLE_SEPARATOR, LIST_ROW_SLOT_CLASS } from '@shared/ui/list-row-link.constant'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -9,7 +10,10 @@ import { Timestamp } from '@shared/ui/timestamp'
 export type LedgerRowProps = {
     href: string
     title: string
-    publishedAt: string
+    /** `null` keeps the date column empty. */
+    publishedAt: string | null
+    /** Replaces the date, for a row such as a period. The column is 128px in a narrow row and 160px in a wide one. */
+    dateSlot?: ReactNode
     hasTime?: boolean
     excerpt?: string
     /** Keeps the row 56px in a wide column. Set it on every row of a list that has excerpts, also on rows without one. */
@@ -35,10 +39,22 @@ const META_PLACEMENT_CLASS = {
     'after-title': '@min-[48rem]/ledger:w-28',
 } as const
 
+const DATE_COLUMN = {
+    DATE: { grid: 'grid-cols-[minmax(0,1fr)_--spacing(20)]', width: 'w-20' },
+    DATE_TIME: { grid: 'grid-cols-[minmax(0,1fr)_--spacing(28)]', width: 'w-28' },
+    SLOT: { grid: 'grid-cols-[minmax(0,1fr)_--spacing(32)]', width: 'w-32 @min-[48rem]/ledger:w-40' },
+} as const
+
+const getDateColumn = ({ dateSlot, hasTime }: Pick<LedgerRowProps, 'dateSlot' | 'hasTime'>) => {
+    if (dateSlot) return DATE_COLUMN.SLOT
+    return hasTime ? DATE_COLUMN.DATE_TIME : DATE_COLUMN.DATE
+}
+
 export const LedgerRow: FC<LedgerRowProps> = ({
     href,
     title,
     publishedAt,
+    dateSlot,
     hasTime = false,
     excerpt,
     hasExcerptLine = false,
@@ -56,7 +72,16 @@ export const LedgerRow: FC<LedgerRowProps> = ({
     linkComponent: LinkComponent = Link,
     className,
 }) => {
-    const hiddenTime = hasTime ? undefined : formatKstDateTime(publishedAt)
+    const dateColumn = getDateColumn({ dateSlot, hasTime })
+    const hasHiddenTime = publishedAt !== null && !dateSlot && !hasTime && !isDateOnly(publishedAt)
+    const hiddenTime = hasHiddenTime ? formatKstDateTime(publishedAt) : undefined
+    const dateCellClass = cn('col-start-2 row-start-1 text-end @min-[48rem]/ledger:text-start', dateColumn.width, !meta && 'row-span-2')
+    const dateCell =
+        publishedAt === null ? (
+            <div aria-hidden='true' className={cn('hidden shrink-0 @min-[48rem]/ledger:block', dateColumn.width)} />
+        ) : (
+            <Timestamp value={publishedAt} format={hasTime ? 'dateTime' : 'date'} className={dateCellClass} />
+        )
     const emptyMetaCell =
         meta === null ? (
             <div aria-hidden='true' className={cn('hidden shrink-0 @min-[48rem]/ledger:block', META_PLACEMENT_CLASS['before-title'])} />
@@ -85,17 +110,13 @@ export const LedgerRow: FC<LedgerRowProps> = ({
                 <div
                     className={cn(
                         'grid min-w-0 flex-1 items-center gap-x-3 @min-[48rem]/ledger:flex @min-[48rem]/ledger:items-baseline @min-[48rem]/ledger:gap-x-4',
-                        hasTime ? 'grid-cols-[minmax(0,1fr)_--spacing(28)]' : 'grid-cols-[minmax(0,1fr)_--spacing(20)]',
+                        dateColumn.grid,
                     )}>
-                    <Timestamp
-                        value={publishedAt}
-                        format={hasTime ? 'dateTime' : 'date'}
-                        className={cn(
-                            'col-start-2 row-start-1 text-end @min-[48rem]/ledger:text-start',
-                            hasTime ? 'w-28' : 'w-20',
-                            !meta && 'row-span-2',
-                        )}
-                    />
+                    {dateSlot ? (
+                        <div className={cn('shrink-0 font-mono text-2xs text-muted-foreground tabular-nums', dateCellClass)}>{dateSlot}</div>
+                    ) : (
+                        dateCell
+                    )}
                     {metaPlacement === 'before-title' && (metaCell ?? emptyMetaCell)}
                     <div
                         className={cn(

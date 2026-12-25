@@ -2,6 +2,7 @@
     "cancel": "Cancel",
     "close": "Close",
     "goHome": "Go home",
+    "goToTop": "Back to top",
     "home": "Home",
     "language": "Language",
     "loading": "Loading",
@@ -9,5 +10,9 @@
     "notifications": "Notifications",
     "pagination": "Pagination",
     "save": "Save",
-    "theme": "Theme"
+    "theme": "Theme",
+    "themeAction": "Theme: {current}, press for {next}",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "themeSystem": "System"
 }

@@ -27,7 +27,8 @@ const sendHubRequest = async (url: string, init: RequestInit) => {
 const parseResponseOrNull = <Schema extends z.ZodType>(response: Response, schema: Schema) =>
     response.status === HTTP_STATUS.NOT_FOUND ? null : parseApiResponse(response, schema)
 
-const requestPerVisitor = async (path: string, { query, ...init }: HubRequestInit) => {
+/** Sends an uncached request to the hub with the visitor address and no login cookies, and returns the response as it is. */
+export const requestPerVisitor = async (path: string, { query, ...init }: HubRequestInit) => {
     const requestInit = createRequestInit(init)
     const forwardedFor = (await headers()).get(FORWARDED_FOR_HEADER)
     if (forwardedFor !== null) requestInit.headers.set(FORWARDED_FOR_HEADER, forwardedFor)

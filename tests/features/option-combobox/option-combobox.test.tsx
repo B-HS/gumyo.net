@@ -104,6 +104,15 @@ describe('하나만 고르는 OptionCombobox', () => {
         expect(isOpen()).toBe(false)
     })
 
+    test('열 때 빈 글자를, 글자가 바뀌면 그 글자를 알린다', async () => {
+        const onQueryChange = mock()
+        render(<OptionCombobox {...AIRPORT_TEXT} options={AIRPORTS} value={null} onChange={mock()} onQueryChange={onQueryChange} />)
+        await open(getTrigger(AIRPORT_TEXT.label))
+        search('공항 검색', '부산')
+
+        expect(onQueryChange.mock.calls).toEqual([[''], ['부산']])
+    })
+
     test('이름과 코드로도 찾고 없으면 안내를 보인다', async () => {
         const { trigger } = renderAirports(null)
         await open(trigger)

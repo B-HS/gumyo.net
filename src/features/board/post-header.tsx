@@ -10,19 +10,32 @@ export type PostHeaderProps = {
     author?: ReactNode
     facts?: ReactNode
     className?: string
+    titleClassName?: string
+    /** Reaches the row that holds both `author` and `facts`. */
+    factsClassName?: string
 }
 
 /**
  * Head of a post. Each direct child of `facts` is one item: the header draws the dots between them and brings `CountText` and `Timestamp` to 12px.
  */
-export const PostHeader: FC<PostHeaderProps> = ({ title, titleId, titleTag: TitleTag = 'h1', badges, author, facts, className }) => (
+export const PostHeader: FC<PostHeaderProps> = ({
+    title,
+    titleId,
+    titleTag: TitleTag = 'h1',
+    badges,
+    author,
+    facts,
+    className,
+    titleClassName,
+    factsClassName,
+}) => (
     <header data-slot='post-header' className={cn('flex min-w-0 flex-col gap-4 bg-card p-4 sm:p-6', className)}>
         {badges ? <div className='flex min-w-0 flex-wrap items-center gap-2'>{badges}</div> : null}
-        <Typography asChild variant='display' className='min-w-0 wrap-anywhere'>
+        <Typography asChild variant='display' className={cn('min-w-0 wrap-anywhere', titleClassName)}>
             <TitleTag id={titleId}>{title}</TitleTag>
         </Typography>
         {author || facts ? (
-            <div className='flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3'>
+            <div className={cn('flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3', factsClassName)}>
                 {author}
                 {facts ? (
                     <div

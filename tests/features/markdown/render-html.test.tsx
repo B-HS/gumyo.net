@@ -256,3 +256,18 @@ describe('그림과 코드', () => {
         expect([...container.querySelectorAll('.whitespace-pre')].map(({ textContent }) => textContent?.trim())).toEqual(['a', '', 'b'])
     })
 })
+
+test('원문 주소를 넘기면 상대 주소를 절대 주소로 바꾸고 쪽 안의 링크는 그대로 둔다', () => {
+    const { content } = renderHtml('<a href="../b">글</a><a href="#c">쪽 안</a><a href="http://[">깨짐</a><img src="/a.png">', {
+        labels: LABELS,
+        baseUrl: 'https://source.example.test/posts/1/',
+    })
+    const { container } = render(<div>{content}</div>)
+
+    expect([...container.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual([
+        'https://source.example.test/posts/b',
+        '#c',
+        'http://[',
+    ])
+    expect(container.querySelector('img')?.getAttribute('src')).toContain('https://source.example.test/a.png')
+})

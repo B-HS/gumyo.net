@@ -23,7 +23,7 @@ const [onSignedOut, onError] = [mock(), mock()]
 
 const createSignedInClient = () => {
     const queryClient = new QueryClient()
-    queryClient.setQueryData(sessionQueryOptions().queryKey, { user: USER })
+    queryClient.setQueryData(sessionQueryOptions().queryKey, { user: USER, permissions: {} })
     queryClient.setQueryData(QUERY_KEY.VIEWER.IMAGES, ['image'])
     queryClient.setQueryData(QUERY_KEY.VIEWER.ADMIN_POST_COUNTS, { draft: 1 })
     queryClient.setQueryData(PUBLIC_KEY, ['post'])
@@ -135,7 +135,7 @@ describe('로그아웃 실패', () => {
         await waitFor(() => expect(onError).toHaveBeenCalledTimes(1))
         expect(onError).toHaveBeenCalledWith()
         expect(onSignedOut).not.toHaveBeenCalled()
-        expect(queryClient.getQueryData(sessionQueryOptions().queryKey)).toEqual({ user: USER })
+        expect(queryClient.getQueryData(sessionQueryOptions().queryKey)).toEqual({ user: USER, permissions: {} })
         expect(queryClient.getQueryData<string[]>(QUERY_KEY.VIEWER.IMAGES)).toEqual(['image'])
     }
 

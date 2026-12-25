@@ -47,4 +47,10 @@ describe('BarLinkGroup', () => {
 
         expect(readCurrent()).toEqual([null, null, null])
     })
+
+    test('항목의 rel 은 그 항목에만 붙는다', () => {
+        render(<BarLinkGroup label='카테고리' items={ITEMS.map((item) => (item.value === 'trips' ? { ...item, rel: 'nofollow' } : item))} />)
+
+        expect(screen.getAllByRole('link').map((link) => link.getAttribute('rel'))).toEqual([null, 'nofollow', null])
+    })
 })

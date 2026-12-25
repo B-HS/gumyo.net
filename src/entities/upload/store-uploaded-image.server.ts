@@ -1,4 +1,5 @@
 import 'server-only'
+import sharp from 'sharp'
 import { detectImageMime, type ImageFileRule, type ImageMime } from '@shared/lib/image-file'
 import type { ObjectStorage } from '@shared/server/object-storage'
 
@@ -15,11 +16,21 @@ type StoreUploadedImageInput<Row> = {
     insertRecord: (object: StoredObject) => Promise<Row>
 }
 
-export type UploadFailureReason = 'EMPTY' | 'TOO_LARGE' | 'UNSUPPORTED_TYPE' | 'CONTENT_MISMATCH' | 'RATE_LIMITED' | 'STORAGE_UNAVAILABLE'
+export type UploadFailureReason =
+    'EMPTY' | 'TOO_LARGE' | 'TOO_MANY_PIXELS' | 'UNSUPPORTED_TYPE' | 'CONTENT_MISMATCH' | 'RATE_LIMITED' | 'STORAGE_UNAVAILABLE'
 
 const failure = (reason: UploadFailureReason) => ({ ok: false as const, reason })
 
 const isAllowedMime = ({ mimeTypes }: ImageFileRule, type: string) => mimeTypes.some((mime) => mime === type)
+
+const findPixelIssue = async (body: ArrayBuffer, maxPixels: number) => {
+    try {
+        const { width, height, pages = 1 } = await sharp(body, { limitInputPixels: false }).metadata()
+        return width * height * pages > maxPixels ? 'TOO_MANY_PIXELS' : null
+    } catch {
+        return 'CONTENT_MISMATCH'
+    }
+}
 
 const deleteUnrecordedObject = async (storage: ObjectStorage, key: string) => {
     try {
@@ -52,6 +63,9 @@ export const storeUploadedImage = async <Row>({
     const mime = detectImageMime(new Uint8Array(body))
     if (shouldMatchDeclaredType && mime !== file.type) return failure('CONTENT_MISMATCH')
     if (mime === null || !isAllowedMime(rule, mime)) return failure('UNSUPPORTED_TYPE')
+
+    const pixelIssue = rule.maxPixels === undefined ? null : await findPixelIssue(body, rule.maxPixels)
+    if (pixelIssue !== null) return failure(pixelIssue)
     if (await isRateLimited()) return failure('RATE_LIMITED')
 
     const key = createKey(mime)

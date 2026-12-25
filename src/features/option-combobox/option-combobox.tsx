@@ -30,6 +30,7 @@ export type OptionComboboxProps = {
     'aria-invalid'?: boolean
     'aria-describedby'?: string
     'onCreate'?: (label: string) => void
+    'onQueryChange'?: (query: string) => void
 } & (
     | { isMultiple?: false; value: string | null; onChange: (value: string) => void }
     | { isMultiple: true; value: readonly string[]; maxSelected?: number; onChange: (value: string[]) => void }
@@ -46,6 +47,7 @@ const TRIGGER_PROPS = {
 /**
  * Box that opens a searchable list. A letter typed on the closed box starts the search, except one that an input method still has to compose.
  * The search looks at `label`, `code` and `keywords`. `labels.create` shows the typed text at `{label}` and needs `onCreate`.
+ * `onQueryChange` receives the search text when the list opens and whenever the text changes.
  * `bar` is a cell of a 36px bar with a line at its end. It shows how many options are chosen in a badge, so put the count in `label` too.
  */
 export const OptionCombobox: FC<OptionComboboxProps> = ({
@@ -64,6 +66,7 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
     'aria-invalid': isInvalid,
     'aria-describedby': describedBy,
     onCreate,
+    onQueryChange,
     ...selection
 }) => {
     const searchRef = useRef<HTMLInputElement>(null)
@@ -96,8 +99,13 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
     const valueText = triggerText ?? selectedOption?.label
     const badgeCount = variant === 'bar' && selection.isMultiple ? selection.value.length : 0
 
+    const changeQuery = (nextQuery: string) => {
+        setQuery(nextQuery)
+        onQueryChange?.(nextQuery)
+    }
+
     const openList = (firstQuery = '') => {
-        setQuery(firstQuery)
+        changeQuery(firstQuery)
         setActiveIndex(firstQuery === '' && !selection.isMultiple ? options.findIndex(({ value }) => value === selection.value) : 0)
         setIsOpen(true)
     }
@@ -123,7 +131,7 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
         }
 
         if (isQueryKept || query === '') return
-        setQuery('')
+        changeQuery('')
         setActiveIndex(0)
     }
 
@@ -138,7 +146,7 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
     }
 
     const handleQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
-        setQuery(event.target.value)
+        changeQuery(event.target.value)
         setActiveIndex(0)
     }
 

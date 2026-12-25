@@ -18,4 +18,10 @@ describe('TagBadges', () => {
         expect(getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['#react', '#latency'])
         expect(getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['/tag/react'])
     })
+
+    test('개수는 태그와 띄어 읽힌다', () => {
+        const { getByRole } = render(<TagBadges label='태그' tags={[{ id: '1', label: 'react', href: '/tag/react', count: 0 }]} />)
+
+        expect(getByRole('link', { name: '#react 0' })).toBeDefined()
+    })
 })
