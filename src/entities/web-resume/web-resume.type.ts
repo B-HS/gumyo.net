@@ -1,5 +1,9 @@
 import { z } from 'zod'
 
+const WEB_PROTOCOL = /^https?$/
+
+export const WEB_RESUME_ERROR_CODE = { CONFLICT: 'RESUME_CONFLICT' } as const
+
 export const localizedTextSchema = z.object({
     ko: z.string(),
     en: z.string(),
@@ -73,9 +77,34 @@ export const webResumeDataSchema = z.object({
     customSections: z.array(webResumeCustomSectionSchema).default([]),
 })
 
+const emptyInputSchema = z.literal('')
+const webAddressInputSchema = z.union([emptyInputSchema, z.url({ protocol: WEB_PROTOCOL })])
+
+const webResumeCompanyInputSchema = webResumeCompanySchema.extend({
+    projects: z.array(webResumeProjectSchema.extend({ site: webAddressInputSchema.optional() })),
+})
+
+/**
+ * Checks a resume before it is saved. Addresses must be http or https and the email must be valid, but both may be empty.
+ * Reading uses `webResumeDataSchema`, so a resume saved before this check still opens.
+ */
+export const webResumeInputSchema = webResumeDataSchema.extend({
+    profile: webResumeProfileSchema.extend({
+        email: z.union([emptyInputSchema, z.email()]),
+        github: webAddressInputSchema,
+        blog: webAddressInputSchema,
+    }),
+    workExperiences: z.array(webResumeCompanyInputSchema),
+    personalProjects: webResumeCompanyInputSchema,
+})
+
+/** The body of a save. With the `revision` that the edit started from, the hub refuses to replace a newer version. */
+export const webResumeUpdateSchema = webResumeInputSchema.extend({ revision: z.string().optional() })
+
 export const webResumeResponseSchema = z.object({
     webResume: webResumeDataSchema,
     updatedAt: z.string(),
+    revision: z.string().optional(),
 })
 
 export type LocalizedText = z.infer<typeof localizedTextSchema>

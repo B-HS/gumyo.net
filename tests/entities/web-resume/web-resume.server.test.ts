@@ -10,7 +10,7 @@ const hub = setUpFakeHub()
 const webResume = createWebResume()
 
 test('공개 이력서를 쿠키 없이 읽고 web-resume 태그로 60초 저장한다', async () => {
-    const resume = { webResume, updatedAt: TIMESTAMP }
+    const resume = { webResume, updatedAt: TIMESTAMP, revision: '1.1' }
     hub.answer(resume)
 
     expect(await getWebResume()).toEqual(resume)
@@ -28,9 +28,28 @@ describe('updateWebResumeAction', () => {
         expect(hub.readExpiredTags()).toEqual([WEB_RESUME_CACHE_TAG])
     })
 
+    test('편집을 시작한 revision 을 함께 보내고, hub 가 충돌로 거절하면 태그를 비우지 않는다', async () => {
+        hub.reject('RESUME_CONFLICT', 409)
+
+        expect(await updateWebResumeAction({ ...webResume, revision: '1.1' })).toMatchObject({
+            success: false,
+            error: { code: 'RESUME_CONFLICT', status: 409 },
+        })
+        expect(hub.requests[0]?.body).toEqual({ ...webResume, revision: '1.1' })
+        expect(hub.readExpiredTags()).toEqual([])
+    })
+
     test('형식이 틀리면 보내지 않는다', async () => {
         expect(await updateWebResumeAction({ ...webResume, labels: {} })).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
         expect(hub.requests).toEqual([])
+    })
+
+    test.each([{ blog: 'javascript:alert(1)' }, { github: 'example.com/a' }, { email: 'user@' }])('%j 는 보내지 않는다', async (changes) => {
+        const input = createWebResume({ profile: { ...webResume.profile, ...changes } })
+
+        expect(await updateWebResumeAction(input)).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
+        expect(hub.requests).toEqual([])
+        expect(hub.readExpiredTags()).toEqual([])
     })
 
     test('hub 가 거절하면 태그를 비우지 않는다', async () => {

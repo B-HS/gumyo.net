@@ -29,7 +29,7 @@ export const Skills: FC<SkillsProps> = ({ label, groups, lang, labels, edit }) =
         edit?.onGroupsChange(groups.with(index, { ...groups[index], ...partial }))
 
     return (
-        <section data-slot='skills' aria-labelledby={titleId}>
+        <section data-slot='skills' aria-labelledby={titleId} className='print:contents'>
             <SectionHeader title={label} titleId={titleId} labels={labels.header} edit={edit && { onTitleChange: edit.onLabelChange }} />
             <div className='grid gap-x-3 gap-y-1 p-1.5 sm:grid-cols-[7.5rem_minmax(0,1fr)]'>
                 {groups.map((group, index) => (

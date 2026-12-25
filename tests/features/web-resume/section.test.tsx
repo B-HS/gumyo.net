@@ -34,6 +34,24 @@ describe('ResumeSection', () => {
         ])
     })
 
+    test.each([
+        ['보는 동안', undefined],
+        ['편집하는 동안', { onCompanyChange: () => undefined }],
+    ] as const)('%s 좁은 화면의 줄 배치는 인쇄에 걸리지 않는다', (_, edit) => {
+        const { container } = render(<ResumeSection company={RESUME_COMPANY} lang='ko' labels={BLOCK_LABELS} edit={edit} />)
+        const rows = [...container.querySelectorAll('li.list-disc > div')]
+        const narrowClasses = [...container.querySelectorAll('*')]
+            .flatMap(({ classList }) => [...classList])
+            .filter((name) => name.includes('max-md:'))
+
+        expect(rows).toHaveLength(2)
+        rows.forEach((row) => {
+            expect(row.classList.contains('not-print:max-md:inline-grid')).toBe(true)
+            expect(row.firstElementChild?.classList.contains('not-print:max-md:justify-self-start')).toBe(true)
+        })
+        expect(narrowClasses.filter((name) => !name.startsWith('not-print:max-md:'))).toEqual([])
+    })
+
     test('편집하는 동안에는 링크 대신 주소를 고치고, 비우면 주소를 없앤다', () => {
         const onCompanyChange = renderEditing()
         expect(screen.queryAllByRole('link')).toHaveLength(0)

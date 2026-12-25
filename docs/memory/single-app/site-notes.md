@@ -395,31 +395,31 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 | `entities/session/` | 없음. `src/entities/auth/` 를 쓴다 |
 | `widgets/` 의 나머지 | `src/widgets/resume/` |
 
-`features/resume/` 의 일곱 파일이 `features/edit/` 의 `editable-text.tsx` 나 `edit-icon-button.tsx` 를 가져온다. 공통 폴더가 사이트 폴더를 가져오지 않게 한 폴더로 함께 옮긴다. `src/features/resume/` 에는 언어 링크만 둔다.
+`features/resume/` 의 일곱 파일이 `features/edit/` 의 `editable-text.tsx` 나 `edit-icon-button.tsx` 를 가져온다. 공통 폴더가 사이트 폴더를 가져오지 않게 한 폴더로 함께 옮긴다. `src/features/resume/` 에는 언어 링크, 공유 그림, 구조화 데이터만 둔다.
 
 지울 것: `components.json`, `app/tanstack-query-provider.tsx`, `shared/ui/{button,separator}.tsx`, `features/theme/virtual-scroll.tsx`(공통 스크롤 표시를 쓴다), Vercel 통계 패키지와 그 태그.
 
-테스트가 없다. 편집과 저장, 세 언어 화면은 브라우저로 확인한다.
+옛 앱에는 테스트가 없다. 결정과 확인한 결과는 [resume 문서](../sites/resume.md)에 있다.
 
 확인할 것:
 
-- [ ] `html` 과 `body` 를 그리는 layout 이 하나다. 지금은 바깥 layout 에 `html` 이 없어 404 화면이 깨진다
-- [ ] `/` 를 열면 `src/app/sites/resume/route.ts` 가 `/ko` 로 영구 이동시킨다. route handler 는 root layout 이 필요 없어 `[lang]` 밖에 둘 수 있다. 페이지로 두면 root layout 이 하나 더 필요하다
-- [ ] `[lang]/not-found.tsx` 의 홈 링크 문구는 새로 적은 것이다. 이력서의 문구와 맞는지 본다. 설명 문구는 없다
-- [ ] 이동할 주소에 `/sites/` 가 없다. 영구 이동은 브라우저에 오래 남으므로 resume 의 Host 에서만 나간다
-- [ ] `html` 의 팔레트, 밝은 테마, 모서리 속성을 유지했다. Sharpening 토큰은 테마가 없으면 어두운 값이라 하나라도 빠지면 이력서가 어둡게 보인다
-- [ ] 테마 전환과 테마 provider 를 넣지 않았다
-- [ ] `globals.css` 에서 `tokens.css` 만 가져온다. `reset` 이 들어오면 본문이 12px 이 되고 줄바꿈 규칙이 바뀐다
-- [ ] 글꼴 변수는 `--sp-font-sans` 로 다시 정의했다. `@sharpening/core/theme` 으로 바꾸면 `--font-sans` 만 바꾼 값은 듣지 않아 Pretendard 로 바뀐다
-- [ ] 435px 이하에서 글자를 줄이는 규칙이 resume 의 문서에만 걸린다
-- [ ] 언어 링크와 맨 위로 버튼은 현재 언어를 속성으로 받는다. 주소의 첫 칸을 읽으면 서버에서는 `sites` 가 나온다
-- [ ] 편집 화면의 공통 조각이 견본과 같은 모양이다. 견본은 `@sharpening/core/theme` 과 `@sharpening/css/components` 를 함께 가져온다. 지금 `globals.css` 에는 둘 다 없다
-- [ ] 세 언어 화면, layout, sitemap 이 빌드 중에 hub 를 부르지 않는다. 지금은 hub 에 닿지 않으면 빌드가 실패한다
-- [ ] layout 의 `generateStaticParams` 와 `dynamicParams` 를 옮기지 않았다. 화면은 요청마다 그리고 hub 에서 읽은 데이터만 60초 저장한다. `generateStaticParams` 가 빈 배열이면 화면도 첫 요청에서 저장되지만 `/xx` 처럼 모르는 언어의 404 가 주소마다 1년 저장된다. 세 언어를 적으면 빌드 중에 hub 를 부른다
+- [x] `html` 과 `body` 를 그리는 layout 이 하나다. 지금은 바깥 layout 에 `html` 이 없어 404 화면이 깨진다
+- [x] `/` 를 열면 `src/app/sites/resume/route.ts` 가 `/ko` 로 영구 이동시킨다. route handler 는 root layout 이 필요 없어 `[lang]` 밖에 둘 수 있다. 페이지로 두면 root layout 이 하나 더 필요하다
+- [x] `[lang]/not-found.tsx` 의 홈 링크 문구는 새로 적은 것이다. 이력서의 문구와 맞는지 본다. 설명 문구는 없다
+- [x] 이동할 주소에 `/sites/` 가 없다. 영구 이동은 브라우저에 오래 남으므로 resume 의 Host 에서만 나간다
+- [x] `html` 의 팔레트, 밝은 테마, 모서리 속성을 유지했다. Sharpening 토큰은 테마가 없으면 어두운 값이라 하나라도 빠지면 이력서가 어둡게 보인다
+- [x] 테마 전환과 테마 provider 를 넣지 않았다
+- [x] `globals.css` 에서 `@sharpening/core/theme` 과 `@sharpening/css/components` 를 가져오고 `reset` 은 가져오지 않는다. `reset` 이 들어오면 본문이 12px 이 되고 줄바꿈 규칙이 바뀐다
+- [x] 글꼴 변수는 `--sp-font-sans` 로 다시 정의했다. `@sharpening/core/theme` 으로 바꾸면 `--font-sans` 만 바꾼 값은 듣지 않아 Pretendard 로 바뀐다
+- [x] 435px 이하에서 글자를 줄이는 규칙이 resume 의 문서에만 걸린다
+- [x] 언어 링크와 맨 위로 버튼은 현재 언어를 속성으로 받는다. 주소의 첫 칸을 읽으면 서버에서는 `sites` 가 나온다
+- [ ] 편집 화면의 공통 조각이 견본과 같은 모양이다.
+- [x] 세 언어 화면, layout, sitemap 이 빌드 중에 hub 를 부르지 않는다. 지금은 hub 에 닿지 않으면 빌드가 실패한다
+- [x] layout 의 `generateStaticParams` 와 `dynamicParams` 를 옮기지 않았다. 화면은 요청마다 그리고 hub 에서 읽은 데이터만 60초 저장한다. `generateStaticParams` 가 빈 배열이면 화면도 첫 요청에서 저장되지만 `/xx` 처럼 모르는 언어의 404 가 주소마다 1년 저장된다. 세 언어를 적으면 빌드 중에 hub 를 부른다
 - [ ] 관리 화면에서 이력서를 저장하면 `web-resume` 태그를 비운다. 지금은 최대 60초 늦게 바뀐다
-- [ ] 저장한 직후 이전 값이 보이지 않고, 입력하는 동안 포커스가 유지된다. 편집 중인 값을 React `key` 에 넣는 파일이 여섯 개다: `additional-experience.tsx`, `introduce.tsx`, `section.tsx`, `skills.tsx`, `work-experience.tsx`, `widgets/resume.tsx`
-- [ ] 이전과 새 앱에서 세 언어의 PDF 를 만들어 쪽 나눔과 줄바꿈을 비교했다
-- [ ] 저장된 데이터의 키와 주소 `/jp` 를 그대로 뒀다
+- [x] 저장한 직후 이전 값이 보이지 않고, 입력하는 동안 포커스가 유지된다. 편집 중인 값을 React `key` 에 넣는 파일이 여섯 개다: `additional-experience.tsx`, `introduce.tsx`, `section.tsx`, `skills.tsx`, `work-experience.tsx`, `widgets/resume.tsx`
+- [x] 이전과 새 앱에서 세 언어의 PDF 를 만들어 쪽 나눔과 줄바꿈을 비교했다
+- [x] 저장된 데이터의 키와 주소 `/jp` 를 그대로 뒀다
 
 ## scan-cropper
 

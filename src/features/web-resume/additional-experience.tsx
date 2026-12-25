@@ -32,7 +32,7 @@ export const AdditionalExperience: FC<AdditionalExperienceProps> = ({ label, ite
         edit?.onItemsChange(items.with(index, { ...items[index], ...partial }))
 
     return (
-        <section data-slot='additional-experience' aria-labelledby={titleId}>
+        <section data-slot='additional-experience' aria-labelledby={titleId} className='print:contents'>
             <SectionHeader
                 title={label}
                 titleId={titleId}

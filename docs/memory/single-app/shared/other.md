@@ -314,6 +314,7 @@ trip 화면에 남기는 것과 함께 고칠 것:
 ```ts
 export const localizedTextSchema // z.object({ ko, en, jp })
 export const webResumeDataSchema // z.object({ profile, seo, labels, workExperiences, personalProjects, skillGroups, additionalExperiences, customSections })
+export const webResumeInputSchema // webResumeDataSchema 에 메일과 주소 검사를 더한 것
 export const webResumeResponseSchema // z.object({ webResume: webResumeDataSchema, updatedAt: z.string() })
 export type LocalizedText = z.infer<typeof localizedTextSchema>
 export type WebResumeData = z.infer<typeof webResumeDataSchema>
@@ -324,7 +325,7 @@ export type WebResumeResponse = z.infer<typeof webResumeResponseSchema>
 
 - `apps/resume/entities/web-resume/web-resume.type.ts`
 
-그대로 옮기고 `localizedTextSchema` 와 `webResumeDataSchema` 에 `export` 를 붙인다. 타입 두 개(`LocalizedText`, `WebResumeResponse`)를 더한다. 원본에 있던 나머지 타입도 그대로 내보낸다. 스키마 변수에 `z.ZodType<WebResumeData>` 같은 타입을 적지 않는다. `WebResumeData` 를 이 스키마에서 구하므로 자기 자신을 가리키는 타입 오류가 난다. 조회와 저장은 다음 절을, 언어별 문자열은 [언어 문서](./theme-locale.md)를 따른다.
+그대로 옮기고 `localizedTextSchema` 와 `webResumeDataSchema` 에 `export` 를 붙인다. 타입 두 개(`LocalizedText`, `WebResumeResponse`)를 더한다. 원본에 있던 나머지 타입도 그대로 내보낸다. 스키마 변수에 `z.ZodType<WebResumeData>` 같은 타입을 적지 않는다. `WebResumeData` 를 이 스키마에서 구하므로 자기 자신을 가리키는 타입 오류가 난다. 저장은 `webResumeInputSchema` 로 메일과 `http`, `https` 주소를 검사하고, 읽기는 `webResumeDataSchema` 를 써서 검사 전에 저장한 이력서도 열린다. 조회와 저장은 다음 절을, 언어별 문자열은 [언어 문서](./theme-locale.md)를 따른다.
 
 사이트마다 다른 것:
 
@@ -391,7 +392,7 @@ useUpdateWebResume()
 저장:
 
 1. `useUpdateWebResume` 이 `runServerAction` 으로 action 을 부르고 `unwrapActionResult` 로 결과를 푼다. 지금처럼 브라우저가 hub 에 `PATCH` 를 바로 보내지 않는다.
-2. action 은 `runHubAction` 을 쓴다. 입력을 `webResumeDataSchema` 로 다시 검사하고 `PATCH /api/resume/web` 을 보낸다. 권한은 hub 가 `resume:write` 로 확인한다.
+2. action 은 `runHubAction` 을 쓴다. 입력을 `webResumeInputSchema` 로 다시 검사하고 `PATCH /api/resume/web` 을 보낸다. 권한은 hub 가 `resume:write` 로 확인한다.
 3. hub 가 성공을 답하면 action 이 `web-resume` 태그를 비운다.
 4. hook 의 `onSuccess` 가 저장한 값을 캐시에 먼저 넣고, `QUERY_KEY.WEB_RESUME.DETAIL` 의 무효화를 `await` 로 기다린 뒤 성공을 알린다. 다시 받기가 실패해도 저장한 값이 화면에 남는다. 화면은 그다음에 편집 상태를 끝낸다.
 5. 실패하면 hook 의 `onError` 가 알린다. 두 알림의 문구는 원본과 같다.
@@ -402,14 +403,14 @@ useUpdateWebResume()
 
 - `updateWebResumeAction` 과 `web-resume.query.ts` 의 hook 은 resume 만 쓴다.
 - gumyo 는 부르는 주소와 권한이 다르므로 이력서 action 을 `src/entities/gumyo/` 아래에 따로 둔다. web 이력서를 만들거나, 내용을 고치거나, 지울 때 `web-resume.server.ts` 의 `WEB_RESUME_CACHE_TAG` 를 비운다. 사이트는 가장 최근에 고친 web 이력서를 보이므로 세 경우 모두 공개 이력서가 바뀔 수 있다.
-- hub 가 `revision` 을 주기 시작하면 응답 스키마와 저장 입력에 더한다. 모양과 충돌 코드는 [hub API 문서](../hub-api.md)의 "사이트에 표시하는 이력서" 를 따른다.
+- 조회 응답의 `revision` 은 선택이고, 저장할 때 `updateWebResumeAction` 의 입력에 함께 보낸다. 모양과 충돌 코드는 [hub API 문서](../hub-api.md)의 "사이트에 표시하는 이력서" 를 따른다.
 
 확인할 것:
 
 - [x] `web-resume.api.ts` 에 `'use client'` 가 없고, 이 파일이 `web-resume.server.ts` 를 가져오지 않는다. 가져오면 브라우저 빌드가 실패한다
 - [ ] 두 화면 가운데 어디에서 저장해도 공개 이력서가 바로 바뀐다. 새로 고쳐도 고친 내용이 나온다
-- [ ] 저장한 직후 이전 값이 잠깐 보이지 않는다(점검 resume-06)
-- [ ] 저장하고 바로 새로 고친 뒤 다시 편집해도 앞서 저장한 내용이 남는다(점검 resume-01)
+- [x] 저장한 직후 이전 값이 잠깐 보이지 않는다(점검 resume-06)
+- [x] 저장하고 바로 새로 고친 뒤 다시 편집해도 앞서 저장한 내용이 남는다(점검 resume-01)
 - [ ] 저장에 실패하면 고치던 내용이 화면에 남고 실패를 알린다. 이때 태그를 비우지 않는다
 - [ ] 저장하는 동안 저장 버튼이 잠기고, 연결이 끊겨도 다시 풀린다
 
@@ -529,10 +530,10 @@ decodeHtmlEntities: (text: string) => string
 
 ## resume 의 버튼과 구분선
 
-새 파일은 없다. Sharpening 컴포넌트를 바로 쓴다.
+새 파일은 없다. Sharpening 컴포넌트를 바로 쓴다. 버튼은 32px 이고 저장만 `signal`, 나머지는 `outline` 이다. 인쇄 숨김과 고정 크기는 버튼 묶음의 `FLOATING_CLASS` 가 맡는다.
 
 ```tsx
-<Button variant='secondary' size='icon-lg' aria-label={label} className='border-primary/10 print:hidden' />
+<Button variant='outline' size='icon' aria-label={label} className='bg-popover hover:bg-muted' />
 <Separator />
 ```
 
@@ -547,26 +548,20 @@ decodeHtmlEntities: (text: string) => string
 - `apps/resume/widgets/layout/go-to-top.tsx` 의 맨 위로 버튼. `src/shared/ui/page-scroll-tools.tsx` 로 바꾸고 언어 전환은 따로 남긴다. [셸 문서](./shell-navigation.md)를 따른다
 - `apps/resume/features/common/section-header.tsx` 의 구분선. import 만 바꾼다
 
-Tailwind 가 컴포넌트의 클래스를 찾으려면 `src/app/sites/resume/globals.css` 가 `@sharpening/core/theme` 을 가져와야 한다. 이 파일은 색, 글꼴, 모서리도 정하므로 그 뒤의 `@theme inline` 에서 resume 의 값을 다시 적는다.
-
-| 값 | resume 이 유지할 값 |
-| --- | --- |
-| `--color-background` | `var(--sp-card)` |
-| `--font-sans` | Noto Sans KR 로 시작하는 지금 목록 |
-| `--radius-xs` | `var(--sp-radius-control)` |
+Tailwind 가 컴포넌트의 클래스를 찾으려면 `src/app/sites/resume/globals.css` 가 `@sharpening/core/theme` 을 가져와야 한다. 그 뒤에서 `--sp-font-sans` 만 Noto Sans KR 로 시작하는 목록으로 다시 정의한다. 바탕은 `html` 과 `body` 의 `bg-card`, 배지 모서리는 `rounded-sm` 으로 맞춘다.
 
 `--breakpoint-xs` 는 쓰는 클래스가 없다. 435px 이하에서 글자를 줄이는 규칙은 미디어 질의라 그대로 남는다.
 
 확인할 것:
 
-- [ ] 본문 글꼴이 Noto Sans KR 이다. 지금처럼 `:root` 에 `--font-sans` 를 적으면 적용되지 않는다. theme 이 글꼴을 클래스에 직접 넣는다
-- [ ] 바탕이 카드 색이고 기술 배지의 모서리가 2px 다
-- [ ] 바꾸기 전과 후의 인쇄 PDF 가 같다. 쪽수와 줄바꿈을 세 언어에서 비교한다
-- [ ] 인쇄에 편집 버튼, 언어 전환, 맨 위로 버튼이 나오지 않는다
-- [ ] 편집 버튼은 36px 그대로다. 아이콘은 16px 에서 14px 로 준다
+- [x] 본문 글꼴이 Noto Sans KR 이다. 옛 앱처럼 `:root` 에 `--font-sans` 를 적으면 적용되지 않는다. theme 이 글꼴을 클래스에 직접 넣는다
+- [x] 바탕이 카드 색이고 기술 배지의 모서리가 2px 다
+- [x] 바꾸기 전과 후의 인쇄 PDF 가 같다. 쪽수와 줄바꿈을 세 언어에서 비교한다
+- [x] 인쇄에 편집 버튼, 언어 전환, 맨 위로 버튼이 나오지 않는다
+- [x] 편집 버튼은 32px 다
 - [ ] 키보드로 이동했을 때 초점이 보인다. 3px 링이 테두리 색 변화로 바뀐다. 잘 보이지 않으면 `focus-visible:ring-1 focus-visible:ring-ring` 을 더한다
-- [ ] 저장하는 동안 저장과 취소 버튼이 잠긴다
-- [ ] 맨 위로 버튼이 숨어 있을 때 Tab 으로 초점이 가지 않는다
+- [x] 저장하는 동안 저장과 취소 버튼이 잠긴다
+- [x] 맨 위로 버튼이 숨어 있을 때 Tab 으로 초점이 가지 않는다
 - [ ] 글자를 선택했을 때의 배경색이 바뀐다. theme 이 정하는 색이다. 그대로 둘지 화면을 보고 정한다
 
 ## trip 의 진행 막대

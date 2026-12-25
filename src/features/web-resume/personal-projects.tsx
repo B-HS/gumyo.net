@@ -17,7 +17,7 @@ export const PersonalProjects: FC<PersonalProjectsProps> = ({ label, block, lang
     const titleId = useId()
 
     return (
-        <section data-slot='personal-projects' aria-labelledby={titleId}>
+        <section data-slot='personal-projects' aria-labelledby={titleId} className='print:contents'>
             <SectionHeader title={label} titleId={titleId} labels={labels.header} edit={edit && { onTitleChange: edit.onLabelChange }} />
             <ResumeSection company={block} lang={lang} labels={labels.block} edit={edit && { onCompanyChange: edit.onBlockChange }} />
         </section>

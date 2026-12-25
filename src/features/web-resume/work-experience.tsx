@@ -25,7 +25,7 @@ export const WorkExperience: FC<WorkExperienceProps> = ({ label, companies, lang
         ])
 
     return (
-        <section data-slot='work-experience' aria-labelledby={titleId}>
+        <section data-slot='work-experience' aria-labelledby={titleId} className='print:contents'>
             <SectionHeader title={label} titleId={titleId} labels={labels.header} edit={edit && { onTitleChange: edit.onLabelChange }} />
             {companies.map((company, index) => (
                 <ResumeSection
