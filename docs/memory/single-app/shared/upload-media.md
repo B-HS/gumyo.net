@@ -286,7 +286,7 @@ route 는 `src/app/sites/iidx-rank/api/uploads/route.ts` 와 `src/app/sites/trip
 - [ ] 규칙을 10MB 가까이 올릴 때는 `proxyClientMaxBodySize` 도 올린다. proxy 를 거친 본문은 기본 10MB 까지만 전달되고 나머지는 오류 없이 잘린다
 - [ ] iidx-rank 의 `isOwnedFile` 과 `deleteUploadedFile` 은 `src/entities/iidx-rank/file/file.server.ts` 에 남아 있다
 
-옮기기 전에 고칠 것이 하나 있다. trip 의 정리 작업(`purgeOrphanedUploads`, `apps/trip/entities/trip/trip.repository.ts`)은 24시간이 지난 업로드 가운데 예약 첨부와 프로필이 쓰지 않는 것을 지운다. 게시글 본문의 이미지는 본문에 주소만 있어 쓰는 중으로 세지 않는다.
+trip 의 정리 작업(`purgeOrphanedUploads`, `apps/trip/entities/trip/trip.repository.ts`)은 24시간이 지난 업로드 가운데 쓰이지 않는 것을 지운다. 쓰는 곳은 `apps/trip/entities/trip/trip.upload-reference.ts` 한 곳에서 판단한다. 게시글 본문을 세지 않던 결함은 2026-12-25 에 고쳤다. 옮길 때 이 조건과 테스트를 함께 옮긴다. [기록](../../../../apps/trip/docs/bug/2026-12-25-upload-purge-deletes-post-images.md)
 
 - [ ] 게시글 본문에 있는 이미지는 24시간이 지나도 지워지지 않는다. 본문의 주소를 확인하거나 `post` 종류를 후보에서 뺀다
 - [ ] 이미 사라진 본문 이미지가 있는지 확인했다

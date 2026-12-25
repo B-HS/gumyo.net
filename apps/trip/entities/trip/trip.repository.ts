@@ -1,9 +1,10 @@
 import 'server-only'
-import { count, eq, inArray, lt, or, sql, type SQL } from 'drizzle-orm'
+import { and, count, eq, inArray, lt, sql, type SQL } from 'drizzle-orm'
 import { getTripRole } from '@/entities/trip/trip.access'
 import { insertTemplateDays, lockTrip, removableIds, touchTrip } from '@/entities/trip/trip.repository.days'
 import { resolveTripRole } from '@/entities/trip/trip.role'
 import type { CreatedTrip, PublicTrip, ShareSettings, TripDetail, TripSummary, TripTransaction } from '@/entities/trip/trip.type'
+import { isUnreferencedUpload } from '@/entities/trip/trip.upload-reference'
 import type {
     BookingAttachmentValues,
     BookingValues,
@@ -21,7 +22,6 @@ import { asAirportCode } from '@/shared/constant/airports'
 import { isCountryCode } from '@/shared/constant/countries'
 import { DEFAULT_SCHEDULE_KIND_KEY, getDefaultScheduleKinds } from '@/shared/constant/trip'
 import { getDb } from '@/shared/db/client'
-import { user } from '@/shared/db/schema/auth'
 import {
     trip,
     tripBooking,
@@ -46,14 +46,15 @@ const SHARE_SLUG_SUFFIX_LENGTH = 8
 const SHARE_SLUG_ATTEMPTS = 5
 const BASE36_RADIX = 36
 const FALLBACK_SLUG_BASE = 'trip'
+const ORPHANED_UPLOAD_AGE_MS = 24 * 60 * 60 * 1000
 
 type ReconcilableAttachment = Omit<BookingAttachmentValues, 'id' | 'uploadId'> & { id?: string; uploadId?: string | null }
 type ReconcilableBooking = Omit<BookingValues, 'attachments'> & { attachments: ReconcilableAttachment[] }
 
 /**
- * Delete only uploads that are no longer referenced by a booking or profile.
+ * Delete only uploads that are no longer referenced by a booking, profile or post.
  * The object deletion runs while the upload row is locked so a concurrent
- * attachment cannot race the purge. A failed object deletion rolls back the
+ * attachment that stores the upload id cannot race the purge. A failed object deletion rolls back the
  * row deletion and the secured maintenance job can retry it later.
  */
 export const purgeTripUploadObjects = async (keys: string[]) => {
@@ -61,25 +62,13 @@ export const purgeTripUploadObjects = async (keys: string[]) => {
     for (const key of [...new Set(keys)]) {
         try {
             await getDb().transaction(async (tx) => {
-                const uploads = await tx
-                    .select({ id: tripUpload.id, key: tripUpload.key, url: tripUpload.url })
-                    .from(tripUpload)
-                    .where(eq(tripUpload.key, key))
-                    .for('update')
+                const uploads = await tx.select({ id: tripUpload.id }).from(tripUpload).where(eq(tripUpload.key, key)).for('update')
                 if (uploads.length === 0) return
-                for (const upload of uploads) {
-                    const [attachment] = await tx
-                        .select({ id: tripBookingAttachment.id })
-                        .from(tripBookingAttachment)
-                        .where(eq(tripBookingAttachment.uploadId, upload.id))
-                        .limit(1)
-                    const [profile] = await tx
-                        .select({ id: user.id })
-                        .from(user)
-                        .where(or(eq(user.bannerUploadId, upload.id), eq(user.image, upload.url)))
-                        .limit(1)
-                    if (attachment || profile) return
-                }
+                const unreferenced = await tx
+                    .select({ id: tripUpload.id })
+                    .from(tripUpload)
+                    .where(and(eq(tripUpload.key, key), isUnreferencedUpload(tx)))
+                if (unreferenced.length < uploads.length) return
                 await deleteObject(key)
                 await tx.delete(tripUpload).where(
                     inArray(
@@ -97,10 +86,11 @@ export const purgeTripUploadObjects = async (keys: string[]) => {
 /** Retry old rows left by a post-commit deletion or an interrupted upload flow. */
 export const purgeOrphanedUploads = async (limit = 100) => {
     if (getUploadConfig() === null) return { scanned: 0 }
-    const candidates = await getDb()
+    const db = getDb()
+    const candidates = await db
         .select({ key: tripUpload.key })
         .from(tripUpload)
-        .where(lt(tripUpload.createdAt, new Date(Date.now() - 24 * 60 * 60 * 1000)))
+        .where(and(lt(tripUpload.createdAt, new Date(Date.now() - ORPHANED_UPLOAD_AGE_MS)), isUnreferencedUpload(db)))
         .limit(limit)
     await purgeTripUploadObjects(candidates.map((row) => row.key))
     return { scanned: candidates.length }

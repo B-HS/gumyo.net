@@ -14,7 +14,7 @@
 - 생성·교체·삭제에는 `Idempotency-Key`가 필요하다. 토큰·키 복합 primary key와 request hash/status/claim nonce/응답·응답 헤더를 0012에 저장해 멀티 인스턴스에서도 원자적으로 claim한다. 완료·해제는 현재 claim nonce까지 일치해야 하며, processing lease는 10분이 지나면 회수할 수 있다. abandoned processing 행은 20분 후 정리하고, completed replay 행은 30일 동안 재생할 수 있도록 보존한다.
 - 토큰별 고정 윈도우 rate limit(읽기 60회/분, 쓰기 20회/분)을 0012 DB 행 잠금/트랜잭션으로 원자적으로 적용하고 `X-RateLimit-*` 헤더와 429를 반환한다. 이는 기본 애플리케이션 경계이며 운영 edge/WAF 한도를 대체하지 않는다.
 - `/settings/api`에서 토큰을 생성·목록·폐기한다. 기본 만료는 관리 UI가 선택하도록 두고, 운영 권장값은 365일 이내다.
-- 트립 교체·삭제가 제거한 첨부 업로드는 다른 booking/profile에서 참조되지 않을 때만 private R2와 DB에서 정리한다. 커밋 후 정리 실패나 중단은 보호된 cron이 24시간 이상 된 orphan upload 행을 재시도하며, 다른 곳에서 참조되는 업로드는 보존한다.
+- 트립 교체·삭제가 제거한 첨부 업로드는 다른 booking/profile/post에서 참조되지 않을 때만 private R2와 DB에서 정리한다. 커밋 후 정리 실패나 중단은 보호된 cron이 24시간 이상 된 orphan upload 행을 재시도하며, 다른 곳에서 참조되는 업로드는 보존한다.
 
 ## 이유와 보안 근거
 
