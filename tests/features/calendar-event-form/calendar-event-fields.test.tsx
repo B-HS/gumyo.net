@@ -1,5 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { FC } from 'react'
 import { useForm, type FieldErrors, type Resolver } from 'react-hook-form'
 import type { CalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.validate'
@@ -81,6 +81,19 @@ const pickOption = async (name: string) => {
 }
 
 describe('CalendarEventFields 의 값', () => {
+    test('달력에 글자로 친 날짜를 저장한다', async () => {
+        const onSave = mock()
+        render(<SampleForm onSave={onSave} />)
+
+        fireEvent.click(screen.getByRole('button', { name: '종료, 2026.12.25' }))
+        const input = within(screen.getByRole('dialog')).getByRole('textbox')
+        await change(input, '2027.03.02')
+        await act(async () => fireEvent.blur(input))
+        await submit()
+
+        expect(onSave.mock.calls).toEqual([[{ ...VALUES, endDate: '2027-03-02' }]])
+    })
+
     test('설명과 장소가 없는 일정을 고쳐 저장한다', async () => {
         const onSave = mock()
         render(<SampleForm onSave={onSave} />)

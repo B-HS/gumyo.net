@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { type CalendarEventFormValues, EVENT_PERIOD_FIELDS, EVENT_STATUSES, isSameFieldValue } from '@entities/hub-calendar/hub-calendar.validate'
-import { addDaysToDateOnly, isDateOnly } from '@shared/lib/date-only'
+import { countSchema, isoDateStringSchema } from '@shared/api/api-envelope'
+import { addDaysToDateOnly, countDaysBetweenDateOnly, isDateOnly } from '@shared/lib/date-only'
 
 const optionalOf = <Schema extends z.ZodType>(schema: Schema) => z.preprocess((value) => value ?? undefined, schema.optional())
 
@@ -51,6 +52,31 @@ export const calendarEventSchema = z
 
 export type CalendarEvent = z.output<typeof calendarEventSchema>
 
+/**
+ * Reads one occurrence out of a period. The hub names each by `occurrenceId`, and `occurrenceDate` tells it which one to change.
+ * An answer without them is refused, because a change of one occurrence would otherwise reach the whole recurring event.
+ */
+export const calendarOccurrenceSchema = calendarEventSchema.and(z.object({ occurrenceId: z.string(), occurrenceDate: dateOnlySchema }))
+
+export type CalendarOccurrence = z.output<typeof calendarOccurrenceSchema>
+
+/** Reads a stored event found by a search. Its dates are those of the first occurrence, and `nextOccurrence` is `null` when all of them are over. */
+export const calendarEventListItemSchema = calendarEventSchema.and(z.object({ nextOccurrence: dateOnlySchema.nullable() }))
+
+export type CalendarEventListItem = z.output<typeof calendarEventListItemSchema>
+
+/**
+ * Turns a stored event into its occurrence of one day. The end moves by as many days as the start.
+ * @param date - a day on which the event begins
+ */
+export const toOccurrence = (event: CalendarEvent, date: string) => ({
+    ...event,
+    startDate: date,
+    endDate: addDaysToDateOnly(date, countDaysBetweenDateOnly(event.startDate, event.endDate)),
+    occurrenceId: `${event.id}:${date}`,
+    occurrenceDate: date,
+})
+
 export type CalendarEventPeriod = Pick<CalendarEvent, (typeof EVENT_PERIOD_FIELDS)[number]>
 
 export type CalendarEventChanges = Partial<Pick<CalendarEvent, 'title' | 'description' | 'location' | 'groupId' | 'color' | 'status'>> &
@@ -62,6 +88,7 @@ export const calendarGroupSchema = z.object({
     color: z.string(),
     sortOrder: z.number().int(),
     isVisible: z.boolean(),
+    eventCount: countSchema.optional(),
 })
 
 export type CalendarGroup = z.output<typeof calendarGroupSchema>
@@ -72,6 +99,9 @@ export const calendarSubscriptionSchema = z.object({
     name: z.string().nullable(),
     caldavUrl: z.string(),
     icsUrl: z.string(),
+    isActive: z.boolean(),
+    lastAccessedAt: isoDateStringSchema.nullable(),
+    createdAt: isoDateStringSchema,
 })
 
 export type CalendarSubscription = z.output<typeof calendarSubscriptionSchema>

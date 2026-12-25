@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import {
     createEvent,
     createGroup,
@@ -6,6 +6,7 @@ import {
     deleteEvent,
     deleteGroup,
     getEvent,
+    getEventList,
     getEvents,
     getGroups,
     getSubscription,
@@ -14,7 +15,8 @@ import {
     updateEvent,
     updateGroup,
 } from '@entities/hub-calendar/hub-calendar.api'
-import type { CalendarEventChanges } from '@entities/hub-calendar/hub-calendar.type'
+import { type CalendarEventChanges, toOccurrence } from '@entities/hub-calendar/hub-calendar.type'
+import { type OccurrenceTarget, UNGROUPED } from '@entities/hub-calendar/hub-calendar.validate'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -31,9 +33,29 @@ const eventResponse = {
     sequence: 0,
 }
 
+const createOccurrenceResponse = (uid: string, startDate: string, endDate: string) => ({
+    ...eventResponse,
+    uid,
+    startDate,
+    endDate,
+    occurrenceId: `${uid}:${startDate}`,
+    occurrenceDate: startDate,
+})
+
+const occurrenceResponse = createOccurrenceResponse('e1', '2026-03-16', '2026-03-17')
+
 const groupResponse = { id: 'work', userId: 'u1', name: '업무', color: 'bg-blue-500', sortOrder: 0, isVisible: true }
 const group = { id: 'work', name: '업무', color: 'bg-blue-500', sortOrder: 0, isVisible: true }
-const subscription = { token: 't', icsToken: 'i', name: null, caldavUrl: 'https://hub.test/caldav/t/', icsUrl: 'https://hub.test/api/calendar/i' }
+const subscription = {
+    token: 't',
+    icsToken: 'i',
+    name: null,
+    caldavUrl: 'https://hub.test/caldav/t/',
+    icsUrl: 'https://hub.test/api/calendar/i',
+    isActive: true,
+    lastAccessedAt: null,
+    createdAt: '2026-03-01T00:00:00.000Z',
+}
 
 afterEach(() => {
     mock.restore()
@@ -41,7 +63,7 @@ afterEach(() => {
 
 describe('일정 조회', () => {
     test('기간을 쿼리로 보내고 쿠키를 함께 보낸다', async () => {
-        const calls = stubHub(() => createDataResponse([eventResponse]))
+        const calls = stubHub(() => createDataResponse([occurrenceResponse]))
 
         expect(await getEvents({ startDate: '2026-03-01', endDate: '2026-04-11' })).toMatchObject([{ id: 'e1', endDate: '2026-03-16' }])
         expect(calls.map(({ method, path }) => [method, path])).toEqual([
@@ -68,10 +90,11 @@ describe('일정 조회', () => {
     })
 
     test('25개월을 나눠 받고, 경계에 걸친 일정은 하나만, 반복 일정의 회차는 모두 남긴다', async () => {
-        const crossing = { ...eventResponse, uid: 'crossing', startDate: '2026-11-30', endDate: '2026-12-04' }
-        const calls = stubHub(({ path }) =>
-            createDataResponse([crossing, { ...eventResponse, uid: 'weekly', startDate: new URLSearchParams(path.split('?')[1]).get('startDate') }]),
-        )
+        const crossing = createOccurrenceResponse('crossing', '2026-11-30', '2026-12-04')
+        const calls = stubHub(({ path }) => {
+            const startDate = new URLSearchParams(path.split('?')[1]).get('startDate') ?? ''
+            return createDataResponse([crossing, createOccurrenceResponse('weekly', startDate, startDate)])
+        })
 
         const events = await getEvents({ startDate: '2025-12-01', endDate: '2027-12-31' })
         expect(calls.map(({ path }) => path.split('?')[1])).toEqual([
@@ -89,10 +112,20 @@ describe('일정 조회', () => {
 
     test('나눈 요청 하나라도 실패하면 일부만 돌려주지 않는다', async () => {
         stubHub(({ path }) =>
-            path.includes('startDate=2025-12-01') ? createDataResponse([eventResponse]) : createErrorResponse(500, 'INTERNAL_ERROR', '서버 오류'),
+            path.includes('startDate=2025-12-01')
+                ? createDataResponse([occurrenceResponse])
+                : createErrorResponse(500, 'INTERNAL_ERROR', '서버 오류'),
         )
 
         await expect(getEvents({ startDate: '2025-12-01', endDate: '2027-12-31' })).rejects.toMatchObject({ code: 'INTERNAL_ERROR' })
+    })
+
+    test('회차 정보가 없는 응답은 실패다', async () => {
+        const logError = spyOn(console, 'error').mockImplementation(() => undefined)
+        stubHub(() => createDataResponse([eventResponse]))
+
+        await expect(getEvents({ startDate: '2026-03-01', endDate: '2026-03-31' })).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+        expect(logError).toHaveBeenCalledTimes(1)
     })
 
     test('틀린 기간은 보내지 않는다', async () => {
@@ -123,6 +156,65 @@ describe('일정 조회', () => {
         expect(calls[0]?.path).toBe('/api/calendar/events/detail/a%2Fb%3Fc%40example.com')
         await expect(getEvent('..')).rejects.toThrow()
         expect(calls).toHaveLength(1)
+    })
+})
+
+describe('일정 검색', () => {
+    test('조건을 쿼리로 보내고 원본, 다음 회차, 쪽을 돌려준다', async () => {
+        const pagination = { page: 2, limit: 20, total: 21, totalPages: 2 }
+        const calls = stubHub(() => Response.json({ success: true, data: [{ ...eventResponse, nextOccurrence: null }], pagination }))
+
+        const query = { q: '회의 & 점심', groupId: UNGROUPED, isRecurring: false, sort: 'start', order: 'asc', page: 2, limit: 20 } as const
+        expect(await getEventList(query)).toMatchObject({ data: [{ id: 'e1', endDate: '2026-03-16', nextOccurrence: null }], pagination })
+        const url = new URL(calls[0]?.path ?? '', 'https://hub.test')
+        expect(url.pathname).toBe('/api/calendar/events/search')
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+            q: '회의 & 점심',
+            groupId: 'none',
+            isRecurring: 'false',
+            sort: 'start',
+            order: 'asc',
+            page: '2',
+            limit: '20',
+        })
+    })
+})
+
+describe('반복 범위', () => {
+    const changes = { startDate: '2026-04-07', endDate: '2026-04-07', isAllDay: true }
+
+    test.each(['one', 'following', 'all'] as const)('%s 와 회차의 날짜를 수정은 본문, 삭제는 쿼리로 보낸다', async (scope) => {
+        const calls = stubHub(({ method }) => (method === 'DELETE' ? new Response(null, { status: 204 }) : createDataResponse(eventResponse)))
+        const target = { scope, occurrenceDate: '2026-04-06' }
+
+        await updateEvent('e1', changes, target)
+        await deleteEvent('e1', target)
+        expect(calls.map(({ method, path, body }) => [method, path, body])).toEqual([
+            ['PATCH', '/api/calendar/events/e1', { ...changes, endDate: '2026-04-08', ...target }],
+            ['DELETE', `/api/calendar/events/e1?scope=${scope}&occurrenceDate=2026-04-06`, undefined],
+        ])
+    })
+
+    test('검색으로 찾은 반복 일정은 첫 회차가 아니라 다음 회차를 가리킨다', async () => {
+        const pagination = { page: 1, limit: 20, total: 1, totalPages: 1 }
+        const found = { ...eventResponse, rrule: { freq: 'WEEKLY' }, nextOccurrence: '2026-04-06' }
+        const calls = stubHub(({ method }) =>
+            method === 'GET' ? Response.json({ success: true, data: [found], pagination }) : createDataResponse(eventResponse),
+        )
+
+        const { data } = await getEventList({ q: '회의' })
+        const [occurrence] = data.map((event) => toOccurrence(event, event.nextOccurrence ?? event.startDate))
+        await updateEvent('e1', { title: '새 회의' }, { scope: 'one', occurrenceDate: occurrence?.occurrenceDate ?? '' })
+        expect(calls[1]?.body).toEqual({ title: '새 회의', scope: 'one', occurrenceDate: '2026-04-06' })
+    })
+
+    test('날짜가 틀린 범위는 전체를 바꾸는 요청으로 나가지 않는다', async () => {
+        const calls = stubHub(() => createDataResponse(eventResponse))
+        const target: OccurrenceTarget = { scope: 'one', occurrenceDate: '' }
+
+        await expect(updateEvent('e1', changes, target)).rejects.toThrow()
+        await expect(deleteEvent('e1', target)).rejects.toThrow()
+        expect(calls).toEqual([])
     })
 })
 
@@ -218,6 +310,15 @@ describe('삭제', () => {
         ])
     })
 
+    test('그룹의 일정을 옮길 곳을 함께 보낸다', async () => {
+        const calls = stubHub(() => new Response(null, { status: 204 }))
+
+        await deleteGroup('work', 'home')
+        await deleteGroup('work', UNGROUPED)
+        await expect(deleteGroup('work', '')).rejects.toThrow()
+        expect(calls.map(({ path }) => path)).toEqual(['/api/calendar/groups/work?moveTo=home', '/api/calendar/groups/work?moveTo=none'])
+    })
+
     test('일정이 든 그룹의 삭제 거절은 실패다', async () => {
         stubHub(() => createErrorResponse(409, 'CALENDAR_GROUP_HAS_EVENTS', '이벤트가 있는 그룹은 삭제할 수 없습니다'))
 
@@ -230,6 +331,12 @@ describe('그룹', () => {
         stubHub(() => createDataResponse([groupResponse]))
 
         expect(await getGroups()).toEqual([group])
+    })
+
+    test('일정 수가 오면 남긴다', async () => {
+        stubHub(() => createDataResponse([{ ...groupResponse, eventCount: 3 }]))
+
+        expect(await getGroups()).toEqual([{ ...group, eventCount: 3 }])
     })
 
     test('만들 때와 고칠 때 검사한 값을 보낸다', async () => {
@@ -252,6 +359,13 @@ describe('구독', () => {
         stubHub(() => createDataResponse(subscription))
 
         expect(await getSubscription()).toEqual(subscription)
+    })
+
+    test('꺼진 구독과 마지막으로 읽은 때를 받는다', async () => {
+        const inactive = { ...subscription, isActive: false, lastAccessedAt: '2026-03-02T00:00:00.000Z' }
+        stubHub(() => createDataResponse(inactive))
+
+        expect(await getSubscription()).toEqual(inactive)
     })
 
     test('구독이 없다는 코드만 null 로 바꾼다', async () => {

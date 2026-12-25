@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { calendarEventSchema, toCalendarEventChanges, toCalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.type'
+import {
+    calendarEventListItemSchema,
+    calendarEventSchema,
+    calendarOccurrenceSchema,
+    toCalendarEventChanges,
+    toCalendarEventFormValues,
+    toOccurrence,
+} from '@entities/hub-calendar/hub-calendar.type'
 import type { CalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.validate'
 
 const hubEvent = {
@@ -79,6 +86,38 @@ describe('calendarEventSchema', () => {
             expect(calendarEventSchema.safeParse({ ...hubEvent, ...change }).success).toBe(false)
         },
     )
+})
+
+describe('회차', () => {
+    test('회차의 키와 날짜를 남긴다', () => {
+        const occurrence = { occurrenceId: 'uid-1:2026-03-16', occurrenceDate: '2026-03-16' }
+
+        expect(calendarOccurrenceSchema.parse({ ...hubEvent, ...occurrence })).toEqual({ ...calendarEventSchema.parse(hubEvent), ...occurrence })
+    })
+
+    test.each([{}, { occurrenceId: 'uid-1:2026-03-16' }, { occurrenceDate: '2026-03-16' }])('회차 정보가 모자라면 거절한다: %p', (occurrence) => {
+        expect(calendarOccurrenceSchema.safeParse({ ...hubEvent, ...occurrence }).success).toBe(false)
+    })
+
+    test('검색한 이틀짜리 반복 일정을 다음 회차로 바꾸면 시작과 끝이 같은 날수만큼 밀리고 시각은 그대로다', () => {
+        const found = calendarEventListItemSchema.parse({
+            ...hubEvent,
+            isAllDay: false,
+            startTime: '22:00',
+            endTime: '06:00',
+            rrule: { freq: 'WEEKLY' },
+            nextOccurrence: '2026-04-06',
+        })
+
+        expect(toOccurrence(found, found.nextOccurrence ?? '')).toMatchObject({
+            startDate: '2026-04-06',
+            endDate: '2026-04-07',
+            startTime: '22:00',
+            endTime: '06:00',
+            occurrenceId: 'uid-1:2026-04-06',
+            occurrenceDate: '2026-04-06',
+        })
+    })
 })
 
 describe('toCalendarEventFormValues', () => {

@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, onlineManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager, onlineManager, QueryClient, useInfiniteQuery } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { z } from 'zod'
-import type { CalendarEvent, CalendarEventChanges, CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
-import { calendarIdSchema } from '@entities/hub-calendar/hub-calendar.validate'
+import type { CalendarEventChanges, CalendarGroup, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
+import { calendarIdSchema, type OccurrenceTarget } from '@entities/hub-calendar/hub-calendar.validate'
 import { ApiError } from '@shared/api/api-error'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -11,6 +11,7 @@ import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
 const {
+    calendarEventListInfiniteQueryOptions,
     calendarEventsQueryOptions,
     calendarGroupsQueryOptions,
     getCalendarErrorMessage,
@@ -38,8 +39,10 @@ const { EVENTS, GROUPS, SOURCE_EVENTS, SUBSCRIPTION } = QUERY_KEY.HUB_CALENDAR
 const MARCH = EVENTS.RANGE('2026-03-01', '2026-04-11')
 const APRIL = EVENTS.RANGE('2026-03-29', '2026-05-09')
 
-const createEventItem = (id: string, changes: Partial<CalendarEvent> = {}): CalendarEvent => ({
+const createEventItem = (id: string, changes: Partial<CalendarOccurrence> = {}): CalendarOccurrence => ({
     id,
+    occurrenceId: `${id}:${changes.startDate ?? '2026-03-30'}`,
+    occurrenceDate: changes.startDate ?? '2026-03-30',
     title: id,
     startDate: '2026-03-30',
     endDate: '2026-03-30',
@@ -49,14 +52,24 @@ const createEventItem = (id: string, changes: Partial<CalendarEvent> = {}): Cale
 })
 
 const eventResponse = { uid: 'e1', title: 'e1', startDate: '2026-03-30', endDate: '2026-03-31', isAllDay: true, groupId: null }
+const occurrenceResponse = { ...eventResponse, occurrenceId: 'e1:2026-03-30', occurrenceDate: '2026-03-30' }
 const work: CalendarGroup = { id: 'work', name: '업무', color: 'bg-blue-500', sortOrder: 0, isVisible: true }
-const subscription = { token: 't', icsToken: 'i', name: null, caldavUrl: 'https://hub.test/caldav/t/', icsUrl: 'https://hub.test/api/calendar/i' }
+const subscription = {
+    token: 't',
+    icsToken: 'i',
+    name: null,
+    caldavUrl: 'https://hub.test/caldav/t/',
+    icsUrl: 'https://hub.test/api/calendar/i',
+    isActive: true,
+    lastAccessedAt: null,
+    createdAt: '2026-03-01T00:00:00.000Z',
+}
 
 let queryClient: QueryClient
 
 const render = <Result,>(hook: () => Result) => renderHook(hook, { wrapper: createQueryWrapper(queryClient) }).result
 
-const readEvents = (queryKey: readonly string[]) => queryClient.getQueryData<CalendarEvent[]>(queryKey)
+const readEvents = (queryKey: readonly string[]) => queryClient.getQueryData<CalendarOccurrence[]>(queryKey)
 
 const isInvalidated = (queryKey: readonly string[]) => queryClient.getQueryState(queryKey)?.isInvalidated
 
@@ -70,14 +83,14 @@ afterEach(() => {
 })
 
 describe('일정 수정', () => {
-    const startUpdate = async (events: CalendarEvent[], changes: CalendarEventChanges, id = 'e1') => {
+    const startUpdate = async (events: CalendarOccurrence[], changes: CalendarEventChanges, target?: OccurrenceTarget) => {
         const response = Promise.withResolvers<Response>()
         stubHub(() => response.promise)
         queryClient.setQueryData(MARCH, events)
         queryClient.setQueryData(APRIL, events)
         queryClient.setQueryData(SOURCE_EVENTS.DETAIL('e1'), events[0])
         const result = render(() => useUpdateEvent())
-        await act(async () => result.current.mutate({ id, changes }))
+        await act(async () => result.current.mutate({ id: 'e1', changes, target }))
 
         return { response, result }
     }
@@ -141,6 +154,54 @@ describe('일정 수정', () => {
         ])
     })
 
+    describe('반복 범위', () => {
+        const dates = ['2026-03-30', '2026-04-06', '2026-04-13']
+        const weekly = dates.map((date) => createEventItem('e1', { startDate: date, endDate: date, rrule: { freq: 'WEEKLY' } }))
+        const moved = { title: '옮긴 회의', startDate: '2026-04-07', endDate: '2026-04-08', isAllDay: true }
+        const readPeriods = () => readEvents(MARCH)?.map(({ title, startDate, endDate }) => [title, startDate, endDate])
+        const kept = dates.map((date) => ['e1', date, date])
+
+        test.each([
+            ['one', [kept[0], ['옮긴 회의', '2026-04-07', '2026-04-08'], kept[2]]],
+            ['following', [kept[0], ['옮긴 회의', '2026-04-07', '2026-04-08'], ['옮긴 회의', '2026-04-14', '2026-04-15']]],
+            [
+                'all',
+                [
+                    ['옮긴 회의', '2026-03-31', '2026-04-01'],
+                    ['옮긴 회의', '2026-04-07', '2026-04-08'],
+                    ['옮긴 회의', '2026-04-14', '2026-04-15'],
+                ],
+            ],
+        ] as const)('%s 에 든 회차만 같은 날수만큼 옮기고, 실패하면 되돌린다', async (scope, expected) => {
+            const { response, result } = await startUpdate(weekly, moved, { scope, occurrenceDate: '2026-04-06' })
+
+            expect(readPeriods()).toEqual(expected.map((period) => [...(period ?? [])]))
+            expect(readEvents(MARCH)?.map(({ occurrenceId }) => occurrenceId)).toEqual(weekly.map(({ occurrenceId }) => occurrenceId))
+
+            await act(async () => response.resolve(createErrorResponse(500, 'INTERNAL_ERROR', '서버 오류')))
+            await waitFor(() => expect(result.current.isError).toBe(true))
+            expect(readEvents(MARCH)).toEqual(weekly)
+        })
+
+        test.each([
+            ['one', ['2026-03-30', '2026-04-13']],
+            ['following', ['2026-03-30']],
+            ['all', []],
+        ] as const)('%s 에 든 회차만 지우고, 실패하면 되돌린다', async (scope, remaining) => {
+            const response = Promise.withResolvers<Response>()
+            stubHub(() => response.promise)
+            queryClient.setQueryData(MARCH, weekly)
+            const result = render(() => useDeleteEvent())
+
+            await act(async () => result.current.mutate({ id: 'e1', target: { scope, occurrenceDate: '2026-04-06' } }))
+            expect(readEvents(MARCH)?.map(({ startDate }) => startDate)).toEqual([...remaining])
+
+            await act(async () => response.resolve(createErrorResponse(500, 'INTERNAL_ERROR', '서버 오류')))
+            await waitFor(() => expect(result.current.isError).toBe(true))
+            expect(readEvents(MARCH)).toEqual(weekly)
+        })
+    })
+
     test('오프라인이면 기다리지 않고 되돌리고 알린다', async () => {
         const events = [createEventItem('e1')]
         stubHub(() => Promise.reject(new TypeError('Failed to fetch')))
@@ -190,7 +251,7 @@ describe('같은 순간에 끝난 두 변경', () => {
     ])('일정: 둘 다 %s하면 한 번 다시 읽는다', async (_name, respond) => {
         const settled = Promise.withResolvers<void>()
         const calls = stubHub(async ({ method }) => {
-            if (method === 'GET') return createDataResponse([eventResponse])
+            if (method === 'GET') return createDataResponse([occurrenceResponse])
             await settled.promise
             return respond()
         })
@@ -280,7 +341,7 @@ describe('일정 만들기와 삭제', () => {
         queryClient.setQueryData(MARCH, events)
         const result = render(() => useDeleteEvent())
 
-        await act(async () => result.current.mutate('e1'))
+        await act(async () => result.current.mutate({ id: 'e1' }))
         expect(readEvents(MARCH)?.map(({ id }) => id)).toEqual(['e2'])
 
         await act(async () => response.resolve(createErrorResponse(500, 'INTERNAL_ERROR', '서버 내부 오류가 발생했습니다')))
@@ -291,17 +352,38 @@ describe('일정 만들기와 삭제', () => {
     })
 })
 
-test('일정과 그룹을 지우면 성공을 알리고 다시 읽는다', async () => {
+test('일정이나 그룹을 지우면 성공을 알리고 일정과 그룹을 모두 다시 읽는다', async () => {
     stubHub(() => new Response(null, { status: 204 }))
-    ;[MARCH, GROUPS].forEach((queryKey) => queryClient.setQueryData<unknown>(queryKey, []))
+    const reset = () => [MARCH, GROUPS].forEach((queryKey) => queryClient.setQueryData<unknown>(queryKey, []))
+    reset()
     const result = render(() => ({ event: useDeleteEvent(), group: useDeleteGroup() }))
 
-    await act(() => result.current.event.mutateAsync('e1'))
-    expect([MARCH, GROUPS].map(isInvalidated)).toEqual([true, false])
+    await act(() => result.current.event.mutateAsync({ id: 'e1' }))
+    expect([MARCH, GROUPS].map(isInvalidated)).toEqual([true, true])
 
-    await act(() => result.current.group.mutateAsync('work'))
+    reset()
+    await act(() => result.current.group.mutateAsync({ id: 'work', moveTo: 'none' }))
     expect([MARCH, GROUPS].map(isInvalidated)).toEqual([true, true])
     expect(showSuccess.mock.calls).toEqual([['일정이 삭제되었습니다.'], ['그룹이 삭제되었습니다.']])
+})
+
+test('일정을 저장해도 아직 저장되지 않은 그룹 수정을 옛 값으로 덮지 않는다', async () => {
+    const groupResponse = Promise.withResolvers<Response>()
+    const calls = stubHub(({ method, path }) => {
+        if (method === 'GET') return createDataResponse([work])
+        return path.includes('/groups/') ? groupResponse.promise : createDataResponse(eventResponse)
+    })
+    const countReads = () => calls.filter(({ method }) => method === 'GET').length
+    const result = render(() => ({ groups: useCalendarGroups(), group: useUpdateGroup(), event: useUpdateEvent() }))
+    await waitFor(() => expect(result.current.groups.isSuccess).toBe(true))
+
+    await act(async () => result.current.group.mutate({ id: 'work', changes: { isVisible: false } }))
+    await act(() => result.current.event.mutateAsync({ id: 'e1', changes: { title: '새 제목' } }))
+    expect(result.current.groups.data).toEqual([{ ...work, isVisible: false }])
+    expect(countReads()).toBe(1)
+
+    await act(async () => groupResponse.resolve(createDataResponse(work)))
+    await waitFor(() => expect(countReads()).toBe(2))
 })
 
 describe('그룹', () => {
@@ -347,10 +429,10 @@ describe('그룹', () => {
         expect(isInvalidated(GROUPS)).toBe(true)
 
         queryClient.setQueryData(GROUPS, [work])
-        await act(async () => result.current.remove.mutate('work'))
+        await act(async () => result.current.remove.mutate({ id: 'work' }))
         await waitFor(() => expect(result.current.remove.isError).toBe(true))
         expect(showSuccess).toHaveBeenCalledTimes(1)
-        expect(showError.mock.calls).toEqual([['그룹 삭제 실패: 이벤트가 있는 그룹은 삭제할 수 없습니다']])
+        expect(showError.mock.calls).toEqual([['그룹 삭제 실패: 일정이 있는 그룹입니다. 옮길 그룹을 고르세요.']])
         expect(isInvalidated(GROUPS)).toBe(true)
     })
 })
@@ -406,12 +488,27 @@ describe('조회', () => {
         expect(result.current.event.data?.endDate).toBe('2026-03-30')
     })
 
+    test('검색 결과를 마지막 쪽까지 이어 읽는다', async () => {
+        const calls = stubHub(({ path }) => {
+            const page = Number(new URLSearchParams(path.split('?')[1]).get('page'))
+            const data = [{ ...eventResponse, uid: `e${page}`, nextOccurrence: null }]
+            return Response.json({ success: true, data, pagination: { page, limit: 1, total: 2, totalPages: 2 } })
+        })
+        const result = render(() => useInfiniteQuery(calendarEventListInfiniteQueryOptions({ q: 'e', limit: 1 })))
+
+        await waitFor(() => expect(result.current.hasNextPage).toBe(true))
+        await act(() => result.current.fetchNextPage())
+        await waitFor(() => expect(result.current.hasNextPage).toBe(false))
+        expect(result.current.data?.pages.flatMap(({ data }) => data.map(({ id }) => id))).toEqual(['e1', 'e2'])
+        expect(calls).toHaveLength(2)
+    })
+
     test('서버가 채운 기간과 그룹을 브라우저의 hook 이 그대로 쓴다', async () => {
         const range = { startDate: '2026-03-01', endDate: '2026-04-11' }
         const calls = stubHub(() => createDataResponse([]))
         queryClient.setDefaultOptions({ queries: { staleTime: Infinity } })
         await queryClient.prefetchQuery(
-            calendarEventsQueryOptions(range, async (_path, schema) => schema.parse({ success: true, data: [eventResponse] })),
+            calendarEventsQueryOptions(range, async (_path, schema) => schema.parse({ success: true, data: [occurrenceResponse] })),
         )
         await queryClient.prefetchQuery(calendarGroupsQueryOptions(async (_path, schema) => schema.parse({ success: true, data: [work] })))
         const result = render(() => ({ events: useCalendarEvents(range), groups: useCalendarGroups() }))
@@ -423,6 +520,9 @@ describe('조회', () => {
 })
 
 describe('getCalendarErrorMessage', () => {
+    const createFieldError = (path: string) =>
+        new ApiError('VALIDATION_ERROR', '요청 데이터가 유효하지 않습니다', { details: { fields: [{ path, reason: 'invalid_value' }] } })
+
     test.each([
         [new ApiError('UNAUTHORIZED', '인증이 필요합니다'), '로그인이 끊겼습니다. 다시 로그인하세요.'],
         [new ApiError('AI_REAUTH_REQUIRED', '재인증이 필요합니다', { status: 401 }), '재인증이 필요합니다'],
@@ -432,6 +532,11 @@ describe('getCalendarErrorMessage', () => {
         [new Error('Cannot read properties of undefined'), '잠시 후 다시 시도하세요.'],
         [new z.ZodError([]), '잠시 후 다시 시도하세요.'],
         [calendarIdSchema.safeParse('').error, '입력값을 확인하세요.'],
+        [new ApiError('CALENDAR_GROUP_HAS_EVENTS', '이벤트가 있다'), '일정이 있는 그룹입니다. 옮길 그룹을 고르세요.'],
+        [createFieldError('title'), '요청 데이터가 유효하지 않습니다'],
+        [createFieldError('scope'), '이 반복 규칙은 한 번에 다른 날로 옮길 수 없습니다. 이 일정만 옮기세요.'],
+        [createFieldError('occurrenceDate'), '이미 바뀐 일정입니다. 다시 불러온 뒤 시도하세요.'],
+        [createFieldError('endDate'), '종료일은 시작일과 같거나 이후여야 합니다.'],
     ])('오류 코드를 보이지 않는다: %p', (error, message) => {
         expect(getCalendarErrorMessage(error)).toBe(message)
     })
