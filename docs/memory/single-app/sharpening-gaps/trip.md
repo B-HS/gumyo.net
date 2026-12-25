@@ -56,12 +56,12 @@
 
 - [ ] 15행. 작은 제목을 span 과 text-2xs 로 직접 꾸몄다
     - 바꿀 것: Typography variant='micro'
-- [ ] 16행. 제목과 설명을 h1, p 와 클래스로 직접 꾸몄다. Empty 는 제목이 p 라 페이지 제목에 쓸 수 없는 제약이 있다(sharpening-migration.md)
+- [ ] 16행. 제목과 설명을 h1, p 와 클래스로 직접 꾸몄다. Empty 는 제목이 p 라 페이지 제목에 쓸 수 없는 제약이 있다(sharpening-components.md)
     - 바꿀 것: Typography variant='h1' className='text-balance' 와 Typography variant='doc' className='text-muted-foreground' (16, 17행)
 
 ## `apps/trip/app/globals.css`
 
-- [ ] 14행. 제약: --seam 을 직접 만들었다. --sp-border 는 어두운 테마에서 반투명이라 gap-px 격자가 겹치면 선이 진해진다(docs/memory/sharpening-migration.md)
+- [ ] 14행. 제약: --seam 을 직접 만들었다. --sp-border 는 어두운 테마에서 반투명이라 gap-px 격자가 겹치면 선이 진해진다(docs/memory/sharpening-components.md)
     - 바꿀 것: 유지한다. 같은 격자를 쓰는 사이트가 늘면 공통 토큰으로 올린다
 - [ ] 15행. --content-max-width: 80rem 은 app/[locale]/(shell)/s/[slug]/page.tsx:56 한 곳만 쓴다. 나머지 화면은 같은 값인 max-w-7xl 을 쓴다
     - 바꿀 것: 변수를 지우고 그 화면도 max-w-7xl 로 바꾼다
@@ -380,7 +380,7 @@
 
 ## `apps/trip/features/trip-editor/airport-combobox.tsx`
 
-- [ ] 35행. 제약: @base-ui/react 로 직접 만든 shared/ui/combobox 를 쓴다. Sharpening Combobox 는 문구가 한국어로 고정이고 항목을 value 와 label 로만 받는다(docs/memory/sharpening-migration.md).
+- [ ] 35행. 제약: @base-ui/react 로 직접 만든 shared/ui/combobox 를 쓴다. Sharpening Combobox 는 문구가 한국어로 고정이고 항목을 value 와 label 로만 받는다(docs/memory/sharpening-components.md).
     - 바꿀 것: 그대로 둔다. 여러 사이트가 쓰면 src/shared/ui 의 공통 Combobox 로 옮긴다.
 
 ## `apps/trip/features/trip-editor/basics-form.tsx`
@@ -445,7 +445,7 @@
     - 바꿀 것: TranslatedFieldError(Sharpening FieldError)를 p-3 bg-card 로 감싼다
 - [x] 151행. 색 선택 항목의 색 점이 보이지 않는다. Sharpening SelectItem 은 자식을 Radix ItemText(span)로 감싸기만 해서(select.js 13행) 빈 span 이 인라인이 되고 size-2 가 적용되지 않는다. 고른 값을 보여 주는 SelectValue 에도 같은 자식이 그대로 옮겨져 색 점이 없다.
     - 바꿀 것: 점과 이름을 <span className='inline-flex items-center gap-2'> 로 감싼다.
-- [x] 182행. AlertDialogContent 바로 아래에 Select 를 여백 없이 두었다. Content 에는 안쪽 여백이 없고 Header 와 Footer 에만 있어 선택 상자가 대화상자 가장자리에 붙는다(sharpening-migration.md 의 본문 p-4 규칙).
+- [x] 182행. AlertDialogContent 바로 아래에 Select 를 여백 없이 두었다. Content 에는 안쪽 여백이 없고 Header 와 Footer 에만 있어 선택 상자가 대화상자 가장자리에 붙는다(sharpening-components.md 의 본문 p-4 규칙).
     - 바꿀 것: <div className='p-4'> 로 Select 를 감싼다.
 
 ## `apps/trip/features/trip-editor/members-panel.tsx`
@@ -506,7 +506,7 @@
     - 바꿀 것: Progress(value, aria-hidden, className='absolute inset-x-0 bottom-0 h-0.5 bg-transparent'). button 안에 div 를 두지 않으려면 span 을 유지하고 duration-200 으로만 맞춘다.
 - [ ] 158행. PopoverTrigger 안의 달력 열기 버튼을 button 으로 직접 만들었다.
     - 바꿀 것: PopoverTrigger asChild 안에 CellButton isIcon className='flex-col gap-0.5 text-muted-foreground hover:text-foreground'
-- [ ] 169행. 제약: @/shared/ui/calendar(react-day-picker) 를 쓴다. Sharpening Calendar 는 요일이 한국어로 고정이고 locale 과 disabled 속성이 없다(calendar.d.ts 2-7행, sharpening-migration.md).
+- [ ] 169행. 제약: @/shared/ui/calendar(react-day-picker) 를 쓴다. Sharpening Calendar 는 요일이 한국어로 고정이고 locale 과 disabled 속성이 없다(calendar.d.ts 2-7행, sharpening-components.md).
     - 바꿀 것: 그대로 둔다(제약). Sharpening Calendar 에 locale 과 disabled 가 생기면 바꾼다.
 - [ ] 181행. 가로 스크롤 위치 표시선과 측정 코드(39-48, 86-97행)를 직접 만들었다. 183행도 duration-240 이다.
     - 바꿀 것: 181-187행만 VirtualScroll(mode='container', orientation='horizontal', isAlwaysVisible, targetRef=scrollRef)로 바꾼다. 스크롤 요소는 지금처럼 직접 두고 targetRef 로 넘긴다. canScrollPrev, canScrollNext 측정은 남기고 thumbStart, thumbSize 만 지운다.
@@ -572,7 +572,7 @@
 
 ## `apps/trip/features/trips/trip-stat-tiles.tsx`
 
-- [ ] 13행. 제약: gap-px 와 trip 전용 색 bg-seam 으로 칸 선을 그린다(trip-status-filter.tsx:17 도 같다). --sp-border 가 어두운 테마에서 반투명이라 겹친 선이 진해지는 문제로 직접 만든 토큰이다(sharpening-migration.md).
+- [ ] 13행. 제약: gap-px 와 trip 전용 색 bg-seam 으로 칸 선을 그린다(trip-status-filter.tsx:17 도 같다). --sp-border 가 어두운 테마에서 반투명이라 겹친 선이 진해지는 문제로 직접 만든 토큰이다(sharpening-components.md).
     - 바꿀 것: 제약으로 유지한다. --seam 과 --color-seam(apps/trip/app/globals.css:14·24)을 합친 앱의 공용 전역 CSS 로 옮겨 토큰 하나로 쓰거나, Sharpening 에 불투명 선 토큰을 추가한다. --sp-background 를 바꾸는 요소(data-theme·data-palette 가 붙는 html)와 같은 곳에서 계산되게 둔다.
 - [ ] 15행. 타일 상자를 article 에 bg-card p-3 으로 직접 그리고 라벨과 숫자의 글자 class 를 손으로 적었다(15~20행). 숫자는 font-medium 이라 Sharpening 의 지표 글자(font-semibold tracking-tight)와 다르다.
     - 바꿀 것: card 의 Card className='h-full items-start justify-between gap-5 border-0 p-3', 라벨은 Typography variant='muted', 숫자는 Typography variant='metric' asChild 로 AnimatedNumber 를 감싼다. 값이 0 이면 Typography 에 className='text-muted-foreground' 를 넘겨 지금의 흐린 색을 유지한다.
@@ -599,7 +599,7 @@
 
 ## `apps/trip/shared/ui/calendar.tsx`
 
-- [ ] 26행. react-day-picker 로 달력을 직접 만들었다. 제약: Sharpening Calendar 는 요일과 라벨이 한국어 고정이고 props 가 selected, defaultMonth, onSelect, className 뿐이라 locale 과 disabled 를 줄 수 없다(docs/memory/sharpening-migration.md). day-picker.tsx 가 둘 다 쓴다.
+- [ ] 26행. react-day-picker 로 달력을 직접 만들었다. 제약: Sharpening Calendar 는 요일과 라벨이 한국어 고정이고 props 가 selected, defaultMonth, onSelect, className 뿐이라 locale 과 disabled 를 줄 수 없다(docs/memory/sharpening-components.md). day-picker.tsx 가 둘 다 쓴다.
     - 바꿀 것: 제약. 지금은 유지. Sharpening Calendar 에 locale, disabled(날짜 판정 함수), 라벨 속성이 생기면 교체한다.
 - [ ] 46행. 이전 달 버튼(45-49행)과 다음 달 버튼(50-54행)이 buttonVariants 의 기본 크기에 size-(--cell-size) p-0 을 덮어 아이콘 버튼을 만든다. icon 크기에 들어 있는 44px 터치 영역이 빠지고, 비활성 투명도도 50% 로 Sharpening 의 40% 와 다르다.
     - 바꿀 것: buttonVariants({ variant: buttonVariant, size: 'icon' }) 로 바꾸고 size-(--cell-size) p-0 을 지운다. icon 은 size-8 이라 크기가 같다. aria-disabled:opacity-50 은 aria-disabled:opacity-40 으로 맞춘다.
@@ -625,7 +625,7 @@
 
 ## `apps/trip/shared/ui/combobox.tsx`
 
-- [ ] 17행. base-ui 로 콤보박스를 직접 만들었다. 제약: Sharpening Combobox 는 빈 결과 문구가 한국어 고정이고 옵션이 value 와 label 뿐이다(docs/memory/sharpening-migration.md).
+- [ ] 17행. base-ui 로 콤보박스를 직접 만들었다. 제약: Sharpening Combobox 는 빈 결과 문구가 한국어 고정이고 옵션이 value 와 label 뿐이다(docs/memory/sharpening-components.md).
     - 바꿀 것: 제약. 지금은 유지. Sharpening Combobox 에 빈 결과 문구, 항목 렌더, filter, id 와 aria-invalid, 값 지우기 속성이 생기면 교체한다.
 - [ ] 19행. Sharpening InputGroup 안의 입력칸을 직접 꾸몄다. 22행의 클래스가 Sharpening Input 의 배경, 여백, 글자 크기, placeholder, 비활성 모양을 손으로 옮긴 것이다. 같은 파일의 Trigger(27행)와 Clear(35행)는 render 로 Sharpening Button 을 쓴다.
     - 바꿀 것: ComboboxPrimitive.Input 에 render={<Input className='flex-1' />}(@sharpening/core/components/input)를 넘기고 22행의 className 과 20행의 data-slot 을 지운다. 테두리와 높이는 InputGroup 이 [data-slot=input] 으로 맞춘다.
@@ -661,13 +661,13 @@
 
 ## `apps/trip/tests/features/community/board-cells.test.tsx`
 
-- [ ] 36행. gap-px 와 bg-seam class 문자열을 검사해 직접 만든 격자선 토큰에 테스트가 묶여 있다. --seam 은 --sp-border 가 어두운 테마에서 반투명이라 둔 것으로 docs/memory/sharpening-migration.md 에 적힌 제약이다
+- [ ] 36행. gap-px 와 bg-seam class 문자열을 검사해 직접 만든 격자선 토큰에 테스트가 묶여 있다. --seam 은 --sp-border 가 어두운 테마에서 반투명이라 둔 것으로 docs/memory/sharpening-components.md 에 적힌 제약이다
     - 바꿀 것: class 대신 navigation 역할과 링크 개수만 검사한다. --seam 은 제약으로 남기고 전역 토큰 한 곳에 정의해 모든 사이트가 같이 쓴다
 
 ## `apps/trip/tests/features/trip-editor/airport-combobox.test.tsx`
 
 - [ ] 6행. base-ui 로 만든 shared/ui/combobox 를 전제로 한다
-    - 바꿀 것: 제약. Sharpening Combobox 는 문구가 한국어로 고정돼 있고(docs/memory/sharpening-migration.md) 비우기 버튼과 항목 렌더 함수가 타입에 없다. Sharpening 에 번역 문구와 비우기 속성이 추가되면 바꾼다
+    - 바꿀 것: 제약. Sharpening Combobox 는 문구가 한국어로 고정돼 있고(docs/memory/sharpening-components.md) 비우기 버튼과 항목 렌더 함수가 타입에 없다. Sharpening 에 번역 문구와 비우기 속성이 추가되면 바꾼다
 
 ## `apps/trip/widgets/ai/ai-settings-widget.tsx`
 
@@ -698,7 +698,7 @@
 
 ## `apps/trip/widgets/app-shell/app-shell.tsx`
 
-- [ ] 134행. 제약: 사이드바를 motion.aside 와 NavRail 로 직접 만들었다. Sharpening Sidebar 는 접기 버튼 · nav · 모바일 메뉴의 이름이 한국어로 고정돼 있어 ja · en 에서 쓸 수 없다(docs/memory/sharpening-migration.md).
+- [ ] 134행. 제약: 사이드바를 motion.aside 와 NavRail 로 직접 만들었다. Sharpening Sidebar 는 접기 버튼 · nav · 모바일 메뉴의 이름이 한국어로 고정돼 있어 ja · en 에서 쓸 수 없다(docs/memory/sharpening-components.md).
     - 바꿀 것: 제약: Sharpening Sidebar 에 이름 속성을 추가한 뒤 바꾼다. 그전까지는 공통 셸 하나로 모으고 한국어 전용 사이트만 sidebar 의 Sidebar 를 쓴다. 메뉴 항목은 지금도 SidebarNavItem asChild 로 바꿀 수 있다.
 
 ## `apps/trip/widgets/app-shell/locale-switcher.tsx`

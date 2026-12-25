@@ -60,6 +60,7 @@ const isLocalHost = (hostname) => /^(?:(?:.+\.)?localhost|127\.0\.0\.1|\[::1\])$
  * Opens an isolated browser context for one site.
  * - Requests to other hosts than `localhost` are aborted and recorded in `context.qa.blocked`.
  * - `cookies` are the switches of the mock hub. The scope keeps the changes of one context away from the others.
+ * - `locale` is the language of the browser. `siteCookies` replaces the cookies of the site itself, such as its language.
  * - The theme is stored before any script of the page runs.
  * - `context.qa` collects failed requests and answers of 400 and above. Statuses in `allowStatus` and console messages in `expectedErrors` are not reported.
  */
@@ -77,6 +78,8 @@ export const openContext = async (
         allowStatus = [],
         expectedErrors = [],
         deviceScaleFactor = 1,
+        locale = site.locale,
+        siteCookies = site.cookies ?? {},
     } = {},
 ) => {
     const viewport = { ...(site.viewports[width] ?? { width, height: DEFAULT_HEIGHT }), ...(height ? { height } : {}) }
@@ -87,19 +90,19 @@ export const openContext = async (
         hasTouch: coarse,
         isMobile: coarse,
         deviceScaleFactor,
-        locale: site.locale,
+        locale,
         timezoneId: 'Asia/Seoul',
         serviceWorkers: 'block',
         acceptDownloads: true,
     })
     const scope = crypto.randomUUID()
-    context.qa = { scope, blocked: [], failedRequests: [], badResponses: [], allowStatus, expectedErrors }
+    context.qa = { site, scope, blocked: [], failedRequests: [], badResponses: [], allowStatus, expectedErrors }
 
     const switches = { ...(isSignedIn ? { session_token: 'user' } : {}), mock_scope: scope, ...cookies }
     const domain = `.${site.id}.localhost`
     await context.addCookies([
         ...Object.entries(switches).map(([name, value]) => ({ name: `${COOKIE_PREFIX}${name}`, value: String(value), domain, path: '/' })),
-        ...Object.entries(site.cookies ?? {}).map(([name, value]) => ({ name, value, domain, path: '/' })),
+        ...Object.entries(siteCookies).map(([name, value]) => ({ name, value, domain, path: '/' })),
     ])
     await context.addInitScript(
         ({ entries, css }) => {
@@ -115,7 +118,7 @@ export const openContext = async (
         (url) => /^https?:$/.test(url.protocol) && !isLocalHost(url.hostname),
         async (route) => {
             const { host, pathname } = new URL(route.request().url())
-            context.qa.blocked.push({ host, path: pathname })
+            context.qa.blocked.push({ host, path: pathname, type: route.request().resourceType() })
             await route.abort('blockedbyclient')
         },
     )
@@ -129,6 +132,14 @@ export const openContext = async (
             context.qa.badResponses.push(`${status} ${response.request().method()} ${response.url()}`)
     })
     return context
+}
+
+/** Turns switches of the mock hub on after the page has opened. */
+export const setSwitches = async (context, switches) => {
+    const domain = `.${context.qa.site.id}.localhost`
+    await context.addCookies(
+        Object.entries(switches).map(([name, value]) => ({ name: `${COOKIE_PREFIX}${name}`, value: String(value), domain, path: '/' })),
+    )
 }
 
 /** Removes switches of the mock hub, so that the next requests are answered normally. */
@@ -183,13 +194,19 @@ const isVisible = (page, selector, timeout) =>
         .catch(() => false)
 
 /**
- * Opens a screen of the site and waits until `ready` is visible and the network is quiet. `prepare` is run last.
+ * Opens a screen of the site and waits until `ready` is visible and the network is quiet. `ready` is a selector or a function that
+ * gets the page and the timeout and tells whether the screen is there. `setup` is run before the page opens, and `prepare` last.
  */
-export const openScreen = async (page, { path, ready = 'main', timeout = 60_000, prepare }) => {
-    const response = await page.goto(path, { waitUntil: 'domcontentloaded', timeout })
-    const isReady = await isVisible(page, ready, timeout)
-    await settle(page)
-    const prepareError = await prepare?.(page).then(
+export const openScreen = async (
+    page,
+    { path, ready = 'main', timeout = 60_000, waitUntil = 'domcontentloaded', networkTimeout, setup, prepare },
+) => {
+    const context = page.context()
+    await setup?.(context)
+    const response = await page.goto(path, { waitUntil, timeout })
+    const isReady = typeof ready === 'function' ? await ready(page, timeout) : await isVisible(page, ready, timeout)
+    await settle(page, undefined, networkTimeout)
+    const prepareError = await prepare?.(page, context).then(
         () => null,
         (error) => String(error).split('\n')[0],
     )
@@ -262,8 +279,13 @@ export const waitFor = async (read, { timeout = 5000, interval = 100 } = {}) => 
 }
 
 /** Reads what the mock hub received from one context. */
-export const listRequests = async (context, { method, path } = {}) => {
-    const query = new URLSearchParams({ scope: context.qa.scope, ...(method ? { method } : {}), ...(path ? { path } : {}) })
+export const listRequests = async (context, { method, path, limit } = {}) => {
+    const query = new URLSearchParams({
+        scope: context.qa.scope,
+        ...(method ? { method } : {}),
+        ...(path ? { path } : {}),
+        ...(limit ? { limit } : {}),
+    })
     const { requests } = await (await fetch(`${MOCK}/__mock/requests?${query}`)).json()
     return requests
 }

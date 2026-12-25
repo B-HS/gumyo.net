@@ -7,7 +7,7 @@
 - 작업 폴더의 루트에서 `bun install --frozen-lockfile` 을 한다.
 - Docker, Node.js, Bun
 - hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. keyboard-studio, luck, scan-cropper 만 띄울 때는 없어도 된다.
-- 옛 앱의 폴더. 작업 폴더의 `apps/` 는 쓰지 못한다. [이유](../../memory/workspace-pitfalls.md)
+- 옛 앱의 폴더. 작업 폴더의 `apps/` 는 쓰지 못한다. [이유](../../memory/development-pitfalls.md)
 
 ```sh
 git worktree add --detach ../gumyo.net-apps 3ceb6e3

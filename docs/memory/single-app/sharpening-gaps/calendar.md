@@ -14,7 +14,7 @@
 
 ## `apps/calendar/app/globals.css`
 
-- [x] 5행. 직접 만든 CSS 규칙은 없고 Sharpening 은 모두 적용돼 있다. 빠진 것은 모바일 입력 크기 하나다. Sharpening Input 과 Textarea 는 text-xs(12px)라 iPhone 에서 누르면 화면이 확대된다(docs/memory/sharpening-migration.md 의 제약). calendar 는 일정 폼, 편집 팝오버, 그룹 이름, CalDAV, AI 입력창에서 이 컴포넌트를 쓰지만 mobile-input 을 가져오지 않고, 16px 로 올리는 클래스도 없다. trip, trender, iidx-rank, keyboard-studio 는 가져온다.
+- [x] 5행. 직접 만든 CSS 규칙은 없고 Sharpening 은 모두 적용돼 있다. 빠진 것은 모바일 입력 크기 하나다. Sharpening Input 과 Textarea 는 text-xs(12px)라 iPhone 에서 누르면 화면이 확대된다(docs/memory/sharpening-components.md 의 제약). calendar 는 일정 폼, 편집 팝오버, 그룹 이름, CalDAV, AI 입력창에서 이 컴포넌트를 쓰지만 mobile-input 을 가져오지 않고, 16px 로 올리는 클래스도 없다. trip, trender, iidx-rank, keyboard-studio 는 가져온다.
     - 바꿀 것: 공통 CSS 에 @import '@gumyo/mobile-input/mobile-input.css' 를 넣는다(병합 뒤에는 src/shared/styles 로 옮긴 파일). 지금 규칙은 input 과 textarea 만 다루므로, 일정 폼의 그룹 선택이 쓰는 NativeSelect(select, 12px)도 대상에 추가한다.
 
 ## `apps/calendar/app/layout.tsx`
@@ -129,7 +129,7 @@
 
 - [x] 3행. hugeicons 의 ArrowLeft01Icon, ArrowRight01Icon 을 쓴다(30, 38행).
     - 바꿀 것: lucide-react 의 ChevronLeft, ChevronRight.
-- [x] 42행. Sharpening Calendar 가 있는데 월 격자를 직접 그린다(42-68행). 제약: Calendar 는 월 이동을 밖으로 알리는 prop 이 없고 요일과 라벨이 한국어 고정이며 오늘 표시가 없다(calendar.d.ts, calendar.js). docs/memory/sharpening-migration.md 에도 문구 고정이 한계로 적혀 있다.
+- [x] 42행. Sharpening Calendar 가 있는데 월 격자를 직접 그린다(42-68행). 제약: Calendar 는 월 이동을 밖으로 알리는 prop 이 없고 요일과 라벨이 한국어 고정이며 오늘 표시가 없다(calendar.d.ts, calendar.js). docs/memory/sharpening-components.md 에도 문구 고정이 한계로 적혀 있다.
     - 바꿀 것: 제약으로 직접 만든 것을 유지하고 src/features/calendar 에 둔다. 공용으로 만들려면 격자를 새로 짜지 말고 apps/trip/shared/ui/calendar.tsx(react-day-picker 래퍼)를 Sharpening 토큰으로 정리해 src/shared/ui 로 올린 뒤 month, onMonthChange, showOutsideDays, fixedWeeks, hideNavigation 으로 쓴다.
 
 ## `apps/calendar/features/calendar/calendar-sidebar.tsx`
@@ -138,7 +138,7 @@
     - 바꿀 것: lucide-react 의 Plus.
 - [x] 107행. h2 에 Typography micro 와 같은 class 를 손으로 적었다.
     - 바꿀 것: Typography variant='micro' asChild 로 h2 를 감싼 calendar 구역 제목. calendar-export.tsx:24 와 함께 쓴다.
-- [x] 133행. 그룹 이름 Input 에 보이는 라벨과 오류 자리가 없고(aria-label 만 있음), 이름이 비면 아무 안내 없이 멈춘다(72행). 또 calendar 의 globals.css 가 @gumyo/mobile-input 을 가져오지 않아 iPhone 에서 누르면 화면이 확대된다(sharpening-migration.md 의 알려진 문제).
+- [x] 133행. 그룹 이름 Input 에 보이는 라벨과 오류 자리가 없고(aria-label 만 있음), 이름이 비면 아무 안내 없이 멈춘다(72행). 또 calendar 의 globals.css 가 @gumyo/mobile-input 을 가져오지 않아 iPhone 에서 누르면 화면이 확대된다(sharpening-components.md 의 알려진 문제).
     - 바꿀 것: Field, FieldLabel(htmlFor, data-invalid), Input(id, aria-invalid, aria-describedby), FieldError(id) 로 묶고, 빈 이름으로 저장하면 locale 에 새로 넣을 그룹 이름 오류 문구를 보인다. 141행 ColorPicker 도 Field 로 감싸 라벨을 보인다. 합친 앱의 공용 CSS 에서 @gumyo/mobile-input/mobile-input.css 를 가져온다.
 
 ## `apps/calendar/package.json`

@@ -90,7 +90,7 @@
 
 ## `apps/keyboard-studio/ui/dropdown-submenu.tsx`
 
-- [x] 14행. Sharpening 에 하위 메뉴가 없어 직접 만들었다. 이 이유는 sharpening-migration.md 에 적혀 있지 않다. 규격도 DropdownMenuItem 과 다르다. 높이가 h-8(항목은 h-7)이고 leading-none 과 비활성 모양이 없으며, 29행 내용 상자에는 collisionPadding 과 text-xs 가 없다.
+- [x] 14행. Sharpening 에 하위 메뉴가 없어 직접 만들었다. 이 이유는 sharpening-components.md 에 적혀 있지 않다. 규격도 DropdownMenuItem 과 다르다. 높이가 h-8(항목은 h-7)이고 leading-none 과 비활성 모양이 없으며, 29행 내용 상자에는 collisionPadding 과 text-xs 가 없다.
     - 바꿀 것: 1안: 하위 메뉴를 없앤다. layout-panel.tsx:156-176 을 같은 메뉴 안의 DropdownMenuLabel 'Apply color theme' + DropdownMenuItem 6개로 펼치고, DropdownMenuContent 에 max-h-(--radix-dropdown-menu-content-available-height) overflow-y-auto 를 준다. 직접 만든 파일이 사라진다. 2안: 하위 메뉴를 유지하면 Sharpening dropdown-menu 에 Sub, SubTrigger, SubContent 를 추가한다. 그 전까지는 src/shared 안의 keyboard-studio 폴더에 두고 h-7, leading-none, focus:text-foreground, data-[disabled]:pointer-events-none data-[disabled]:opacity-40, collisionPadding 8, text-xs 로 맞춘 뒤 제약으로 기록
 
 ## `apps/keyboard-studio/ui/resizable.tsx`

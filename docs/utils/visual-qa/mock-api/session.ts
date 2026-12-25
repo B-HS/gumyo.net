@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { KST_TIME_ZONE } from '@shared/lib/date'
+import { createScopedState } from './mock-route'
 
 export const COOKIE_PREFIX = 'better-auth.'
 
@@ -31,6 +32,7 @@ const switchesSchema = z
         mock_ai_reply: z.enum(['markdown', 'html']).default('markdown'),
         mock_stream_delay: z.coerce.number().default(DEFAULT_STREAM_DELAY_MS),
         mock_subscription: z.enum(['active', 'inactive']).default('active'),
+        mock_quota: z.coerce.number().optional(),
     })
     .transform((cookies) => ({
         isSignedIn: Boolean(cookies[SESSION_COOKIE]),
@@ -44,6 +46,7 @@ const switchesSchema = z
         aiReply: cookies.mock_ai_reply,
         streamDelay: cookies.mock_stream_delay,
         isSubscriptionActive: cookies.mock_subscription === 'active',
+        quotaPercent: cookies.mock_quota ?? null,
     }))
 
 export type MockSwitches = z.output<typeof switchesSchema>
@@ -60,21 +63,31 @@ export const readSwitches = (request: Request) =>
         ),
     )
 
-const createSessionBody = () => ({
+const updateUserSchema = z.object({ name: z.string().min(1) })
+
+export const accountStates = createScopedState(() => ({ name: '홍길동' }))
+
+const createSessionBody = (scope: string) => ({
     session: {
         id: 'mock-session',
         userId: 'mock-user',
         token: 'mock-token',
         expiresAt: new Date(Date.now() + SESSION_DAYS * MS_PER_DAY).toISOString(),
     },
-    user: { id: 'mock-user', name: '홍길동', email: 'user@example.com', emailVerified: true, image: null, role: 'user' },
+    user: { id: 'mock-user', name: accountStates.get(scope).name, email: 'user@example.com', emailVerified: true, image: null, role: 'user' },
     timezone: KST_TIME_ZONE,
     permissions: {},
 })
 
 /** Answers the login paths. A social login goes nowhere, so the button can be pressed without leaving the page. */
-export const answerSession = (path: string, { isSignedIn }: MockSwitches) => {
-    if (path === '/api/auth/get-session') return Response.json(isSignedIn ? createSessionBody() : null)
+export const answerSession = (path: string, { isSignedIn, scope }: MockSwitches, body: unknown) => {
+    if (path === '/api/auth/get-session') return Response.json(isSignedIn ? createSessionBody(scope) : null)
+    if (path === '/api/auth/update-user') {
+        const { data: changes } = updateUserSchema.safeParse(body)
+        if (!isSignedIn || changes === undefined) return Response.json({ code: 'UNAUTHORIZED', message: 'mock failure' }, { status: 401 })
+        accountStates.get(scope).name = changes.name
+        return Response.json({ status: true })
+    }
     if (path === '/api/auth/sign-out')
         return Response.json({ success: true }, { headers: { 'Set-Cookie': `${COOKIE_PREFIX}${SESSION_COOKIE}=; Path=/; Max-Age=0` } })
     return path.startsWith('/api/auth/') ? Response.json({ url: '', redirect: false }) : null

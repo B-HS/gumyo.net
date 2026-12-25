@@ -1,7 +1,12 @@
 import { SCREENS as CALENDAR_SCREENS } from './calendar/screens.mjs'
 import { SITE as CALENDAR } from './calendar/lib.mjs'
+import { SCREENS as STORAGE_SCREENS } from './storage/screens.mjs'
+import { SITE as STORAGE } from './storage/lib.mjs'
 
-const SITES = [{ site: CALENDAR, screens: CALENDAR_SCREENS }]
+const SITES = [
+    { site: CALENDAR, screens: CALENDAR_SCREENS },
+    { site: STORAGE, screens: STORAGE_SCREENS },
+]
 
 /** Finds the settings and the screens of a site by its name. */
 export const getSite = (id) => {

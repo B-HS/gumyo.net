@@ -511,7 +511,7 @@ GET(): Response // { status: 'ok', timestamp: string }
 
 - [x] 서버 코드는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다. 실행할 때 값을 바꿀 수 있다
 - [x] 개발 기본값은 `http://localhost:9999` 다. 운영에서 값이 없으면 hub 를 쓰는 요청이 이유를 기록하고 실패한다. 빌드를 막는 일은 `check:env` 에서 한다
-- [ ] blog 와 resume 이 값 없이 운영 API 를 읽던 동작은 없어진다. `docs/ARCHITECTURE.md` 와 `docs/memory/workspace-pitfalls.md` 의 안내를 함께 고친다
+- [ ] blog 와 resume 이 값 없이 운영 API 를 읽던 동작은 없어진다. `docs/ARCHITECTURE.md` 와 `docs/memory/development-pitfalls.md` 의 안내를 함께 고친다
 - [x] 업로드 주소가 비어 있으면 hub 주소를 쓴다
 
 ## 공개 데이터의 재검증 주기

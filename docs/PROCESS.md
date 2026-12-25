@@ -1,38 +1,12 @@
 # 진행 상황
 
-최종 갱신: 2026-12-25. 이어서 작업할 때는 [HANDOFF.md](./HANDOFF.md) 를 먼저 읽는다. 지난 일은 [history](./history/2026-12-23-monorepo-migration.md) 에 있다.
+최종 갱신: 2026-12-25. 이어서 작업할 때는 [HANDOFF.md](./HANDOFF.md) 를 먼저 읽는다. 고칠 문제는 [알려진 문제](./quality-assurance/known-issues.md), 배포 전후에 볼 것은 [검증 문서](./quality-assurance/verification.md)에 있다.
 
-## 1. 앱 이전 (완료)
+앱을 이 레포로 옮긴 일, Sharpening 적용, hub 와 로컬에서 연동한 일(1~3절)은 끝나서 [이력](./history/2026-12-23-monorepo-migration.md)으로 옮겼다. 남은 항목은 아래 "확인과 전환" 에 있다.
 
-- [x] Bun workspace 와 catalog 구성
-- [x] 앱 11개를 커밋 이력 없이 이전하고 빌드 확인
-- [x] 상대 경로 import 를 alias 로 통일하고 `check:imports` 추가
+## 4. 앱 하나로 병합 (진행 중: 사이트 13개를 옮겼고 정리와 전환이 남았다)
 
-## 2. Sharpening 적용 (기능 비교 남음)
-
-- [x] badge, luck, trender, keyboard-studio, trip: 시안 확인 뒤 화면 개편
-- [x] scan-cropper, iidx-rank: 배치를 유지하고 토큰과 컴포넌트 교체
-- [x] resume: 배치를 유지하고 토큰만 교체
-- [x] blog, calendar, storage: 원본에서 이미 적용됨
-- [x] 바꾸면서 생긴 결함 여섯 건 수정. [목록](./quality-assurance/2026-12-23-migration-checks.md)
-- [ ] keyboard-studio, scan-cropper, trender 를 이전 화면과 기능별로 비교. badge 와 luck 은 새로 디자인하므로 뺀다
-
-## 3. b-hub Rust 버전과 연동
-
-- [x] 로컬에서 Rust hub 와 네 앱을 함께 띄우는 [스크립트](./utils/local-hub/README.md)
-- [x] 네 앱과 hub 화면을 직접 조작해 [점검](./quality-assurance/2026-12-23-local-hub-integration.md). 문제 67건을 찾았고 이전부터 있던 것으로 판정했다
-- [ ] 점검에서 찾은 문제를 모두 처리. 2026-12-25 에 모두 고치기로 했고, 사이트를 합칠 때 그 사이트의 것을 함께 고친다
-- [x] b-hub 의 MySQL 접속 문제([bug 기록](./bug/2026-12-23-hub-mysql-auth.md))
-- [x] CalDAV 로 오갈 때 반복 일정의 종료 시각이 밀리는 문제(calendar-07). b-hub 에서 수정
-
-b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 폴더의 옆에 있는 `gumyo.net` 폴더의 HEAD 에서 읽는다. 루트에 `src/proxy.ts` 가 생긴 뒤의 커밋에서는 blog 와 resume 이 뜨지 않으므로 커밋 `3ceb6e3` 을 받아 `bun install` 한 폴더를 읽게 한다. 작업 폴더가 그 자리에 있으면 따로 받은 폴더의 이름을 `tools/compare/src/browser/apps.ts` 의 `MONOREPO` 에 적는다. [이유](./memory/workspace-pitfalls.md)
-
-- [x] `tools/compare` 의 네 앱 경로를 이 레포로 변경
-- [x] 이 레포의 앱으로 b-hub 의 연동 검사와 브라우저 시험 통과
-
-## 4. 앱 하나로 병합 (진행 중: 공통 화면 시안과 뼈대)
-
-앱 11개를 Next.js 앱 하나로 합치고 Vercel 대신 서버 한 대에서 실행한다. 결정과 구현 방침은 [2026-12-25-single-app.md](./acknowledge/2026-12-25-single-app.md) 에 있다. 운영은 아직 원본 레포에서 배포되고, 도메인을 옮기기 전까지 그대로 둔다.
+앱 11개에 gumyo 와 mail 을 더해 Next.js 앱 하나로 합치고 Vercel 대신 서버 한 대에서 실행한다. 결정과 구현 방침은 [2026-12-25-single-app.md](./acknowledge/2026-12-25-single-app.md) 에 있다. 운영은 아직 원본 레포에서 배포되고, 도메인을 옮기기 전까지 그대로 둔다.
 
 ### 사용자 지시와 완료 기준
 
@@ -42,7 +16,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 - [ ] U2. `cacheComponents` 를 없앤다. 기준: 설정과 `'use cache'` 가 없고 iidx-rank 의 캐시 갱신이 그대로 동작한다
 - [ ] U3. 주소는 nginx 와 `proxy.ts` 로 나눈다. 기준: 도메인마다 맞는 사이트가 나오고 다른 사이트의 내부 경로는 열리지 않는다
 - [ ] U4. trender 의 수집은 외부에서 하고 기사 데이터를 webhook 으로 보낸다. 기준: 서버에 수집 코드와 Workflow 가 없고, 서명한 요청으로 넣은 기사가 화면에 나온다
-- [ ] U5. badge 와 luck 을 Next.js 로 다시 작성하고 새로 디자인한다. 기준: 승인받은 새 시안대로이고 `/api/image`, `/api`, `/og` 주소가 유지된다
+- [ ] U5. badge 와 luck 을 Next.js 로 다시 작성하고 새로 디자인한다. 기준: 승인받은 새 시안대로이고 badge 의 `/api/image`, luck 의 `/episode/:id`, `/api`, `/og` 주소가 유지된다
 - [ ] U6. 화면만 옮기지 않고 `features` 와 `entities` 까지 합칠 수 있는 것은 모두 공통으로 만든다. 기준: 조사에서 합치기로 한 묶음이 모두 반영되고, 남긴 것은 이유가 적혀 있다
 - [ ] U7. Sharpening 을 전체에 적용한다. 기준: 조사에서 확인한 미적용 항목이 0개이거나 제약으로 기록돼 있다
 - [x] U8. 모든 파일을 빠짐없이 읽고 파악한다. 기준: Git 의 텍스트 파일 목록과 읽은 목록이 같다
@@ -55,7 +29,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 - [ ] U15. 새로 만드는 화면은 시안을 아티팩트로 올려 보여 준다. 대상: admin, manage, badge, luck. 기준: 구현 전에 승인받았다
 - [ ] U16. badge 는 디자인만 옮기지 않고 이미지 생성의 정확도, 해상도, 속도, 외부 호출을 고친다. 기준: [점검 결과](./quality-assurance/2026-12-25-badge-rendering.md) 의 항목을 모두 확인했다
 
-서버에 함께 올릴 MySQL 과 hub 의 배포는 다른 세션이 맡는다. 이 작업에서 바꾸지 않는다.
+서버에 함께 올릴 다른 서비스와 hub 의 배포는 이 작업의 범위가 아니다. 이 작업에서 바꾸지 않는다.
 
 ### 작업 목록
 
@@ -75,7 +49,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 
 - [ ] B1. admin 과 manage 시안 승인받기 (U12, U15). hub 메뉴 53개(admin 37, manage 16)를 19개로 묶은 구성은 그대로 두고, [지적받은 점](./feedback/2026-12-25-read-design-rules-to-the-end.md)을 고친다
     - [x] Sharpening 에 상세 화면 예시(운영 관리 콘솔: 개요, 목록, 레코드 상세, 나누어 보기, 편집 상세) 제작. 규칙 문서에 나란한 행의 높이, 사이드바 푸터와 하단 바, 상세 방식 선택을 더했다
-    - [x] 사용자 확인 뒤 기준 이미지를 만들고 전체 E2E 4,028건을 통과시킨 다음 Sharpening 에 커밋(`caf27e7`)
+    - [x] 사용자 확인 뒤 기준 이미지를 만들고 전체 E2E 4,028건을 통과시킨 다음 Sharpening 에 커밋
     - [ ] hub 에 있던 상세 화면 8개(회원, 메시지, 이력서 2개, 블로그 도구, 일정, 파일, 메일)를 새 예시의 화면 종류에 대응시키고 제품에 적용
 - [x] B2. badge 시안 (U5, U15). 2026-12-25 승인. README 위에서 배지 묶음을 편집하는 화면
 - [x] B3. luck 시안 (U5, U15). 2026-12-25 승인. 당첨번호를 가장 크게 두고 그 아래에 로또 용지와 최근 20회 표를 잇는 화면
@@ -86,7 +60,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 앱을 합치기 전에 끝낼 것:
 
 - [x] S1. Sharpening 에 언어별 문구 속성 추가 (U7). `LocaleProvider` 와 `labels` 를 넣어 `1.0.0` 으로 게시했다. `^0.3.0` 범위로는 받지 못하므로 버전을 직접 바꾼다
-- [x] S2. 운영 중인 trender 의 로그인 정리. 원본 레포에 배포했다(`69a1976`). 이미 로그인한 세션과 저장한 북마크는 그대로다
+- [x] S2. 운영 중인 trender 의 로그인 정리. 원본 레포에 배포했다. 이미 로그인한 세션과 저장한 북마크는 그대로다
 - [x] S3. trender 의 기존 북마크를 hub 계정에 하나씩 연결하는 도구 (U9). 기준: 시험용 DB 에서 목록 보기, 연결, 되돌리기를 확인했다. hub 의 `feat/trender` 브랜치에 있다
 - [x] S4. KiCad 의 설치 여부와 필요한 이유를 hub 레포의 문서에 기록
 
@@ -96,48 +70,62 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
     - [x] 1단계. 루트 설정, 테스트 준비 파일, 사이트 표, 다시 쓴 `check:imports` 와 시험, `AGENTS.md`
     - [x] 2단계. 주소와 화면 뼈대. 사이트마다 root layout, 404, robots, 아이콘까지 있다. 첫 화면은 사이트를 옮길 때 만든다. badge, luck, gumyo 의 이름은 임시다. 시험 화면으로 [점검](./quality-assurance/2026-12-25-single-app-skeleton.md)해 결함 다섯 건을 고쳤다
     - [x] 3단계. 컨테이너 빌드 시험. 번들러는 Turbopack 으로 정했다. 시험 화면을 넣은 이미지로 [점검](./quality-assurance/2026-12-25-container.md)하고 검토를 두 번 받아 지적을 반영했다. 그림을 한꺼번에 줄일 때의 메모리 여유가 작아 15단계에서 상한을 다시 정한다. GitHub Actions 에서는 아직 실행하지 않았다
-- [ ] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
+- [x] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
     - [x] 4단계. 화면이 없는 공통 코드와 원래 앱의 테스트
-    - [x] 6단계 가운데 `src/entities` 의 hub 데이터. 가짜 hub 로 확인했다. 실제 hub 로 하는 확인은 blog, calendar, storage 를 옮길 때 한다
-    - [ ] 5단계. 공통 UI
-    - [ ] 6단계의 로그인 화면과 나머지 `features`, `widgets`
-- [ ] C3. 사이트를 하나씩 옮기기. 순서는 아래 표 (U1, U6, U7)
-- [ ] C4. badge 와 luck 재작성 (U5). badge 의 그림은 hub 가 그린다 (U16)
+    - [x] 6단계 가운데 `src/entities` 의 hub 데이터. 가짜 hub 로 확인했다
+    - [x] 5단계. 공통 UI
+    - [x] 6단계의 로그인 화면과 나머지 `features`, `widgets`
+- [x] C3. 사이트를 옮기기 (U1, U6, U7). 13개가 모두 `src/app/sites` 에 있다. 병합 전과의 비교는 D1 에서 한다
+- [x] C4. badge 와 luck 재작성 (U5). badge 의 그림은 hub 가 그린다 (U16)
 - [x] C5. hub: trender 테이블, 조회 API, 수집 webhook (U4, U9). hub 의 `feat/trender` 브랜치에 있다. 합치기 전에 테이블을 먼저 만든다
 - [ ] C6. hub: 채택한 추가 API, 관리 화면용 API, 배지 이미지 개선 (U11, U12, U16)
-- [ ] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
+- [x] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
-- [ ] C9. 문서 통합 (U10)
+- [ ] C9. 문서 통합 (U10). 새 문서는 썼다. 큰 원본 몇 개를 마저 대조한 뒤 `apps/` 의 문서를 지운다. [남은 기준](./memory/single-app/docs-merge.md)
 - [ ] C10. `apps/`, `packages/`, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
-- [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3). `Dockerfile`, nginx 예시, 수동 실행 워크플로까지 있다. 남은 것은 실제 도메인의 설정, 이미지를 받을 곳, 이전 정적 파일을 남기는 배포 단계, cron 이다
+- [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3). `Dockerfile`, nginx 예시, 수동 실행 워크플로까지 있다. cron 의 설정은 `deploy/crontab` 에 있다. 남은 것은 실제 도메인의 설정, 이미지를 받을 곳, 이전 정적 파일을 남기는 배포 단계, 서버에서 cron 을 켜는 일이다
 
 확인과 전환:
 
-- [ ] D1. 사이트별 화면과 동작을 병합 전과 비교
+- [ ] D1. 사이트별 화면과 동작을 병합 전과 비교. keyboard-studio, scan-cropper, trender 는 모노레포로 옮기기 전과도 기능별로 비교하지 않았다. badge 와 luck 은 새로 디자인해서 뺀다
+- [ ] 연동 점검에서 찾은 앱의 문제 47건이 새 앱에서 고쳐졌는지 확인. [점검 결과](./quality-assurance/2026-12-23-local-hub-integration.md)
 - [ ] D2. 병합한 앱의 메모리를 재고 상한 정하기
-- [ ] D3. 도메인을 하나씩 전환하고 원본 레포 보관. 사용자 확인을 받고 한다
+- [ ] D3. 도메인을 하나씩 전환하고 원본 레포 보관. 사용자 확인을 받고 [아래 절차](#도메인-전환-절차)로 한다
 
-hub 작업은 `~/hub` (`B-HS/b-hub` 의 `rust-migration` 브랜치)에서 갈라 낸 별도 worktree 에서 한다. 그 폴더에서 다른 세션이 작업 중이다. 운영 DB 의 스키마 변경과 데이터 이전은 사용자 확인을 받고 한다.
+hub 작업은 `B-HS/b-hub` 의 `rust-migration` 브랜치에서 갈라 낸 별도 worktree 에서 한다. 운영 DB 의 스키마 변경과 데이터 이전은 사용자 확인을 받고 한다.
 
-### 사이트별 확인할 점
+hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더에서 읽는다. 루트에 `src/proxy.ts` 가 있으면 blog 와 resume 이 뜨지 않으므로 커밋 `3ceb6e3` 을 따로 받아 `bun install` 한 폴더를 읽게 한다. 그 폴더의 이름은 hub 의 `tools/compare/src/browser/apps.ts` 에 있는 `MONOREPO` 에 적는다. [이유](./memory/development-pitfalls.md)
 
-| 순서 | 사이트 | 확인할 점 |
-| --- | --- | --- |
-| 1 | keyboard-studio | 환경변수와 로그인이 없다. 뼈대를 확인하는 용도 |
-| 2 | resume | robots, sitemap, 경로 hook 을 처음 쓴다. 배치를 바꾸지 않는다 |
-| 3 | scan-cropper | manifest 와 service worker. 미리 저장하는 파일에 다른 사이트의 산출물이 섞이지 않는지. CSP 헤더. `src/shared/seo/site.ts` 의 소스 링크 |
-| 4 | calendar | 로그인 확인과 쿠키. 보안 헤더 |
-| 5 | storage | 업로드 서버 주소. CSP 헤더. 언어 쿠키 |
-| 6 | blog | 주기적 재생성, OG 이미지의 글꼴 파일, `/api/auth` 와 `.md` 주소 연결 |
-| 7 | iidx-rank | `'use cache'` 교체, 언어 설정 합치기. 빌드할 때 돌던 DB 마이그레이션을 배포 단계로 분리. `src/shared/constants/site.ts` 의 이슈 주소 |
-| 8 | trip | 언어 설정 합치기, AI 대기열, `revalidatePath` 10곳. `typedRoutes` 는 내부 경로 기준이라 끈다 |
-| 9 | trender | DB 를 hub 로 옮기고 화면은 hub API 를 쓴다. 수집 코드와 Workflow 삭제. 외부에서 온 본문 HTML 의 정화 |
-| 10 | badge | 새 시안으로 재작성. `/api/image` 의 주소와 파라미터 유지. README 들이 예전 `vercel.app` 주소로 이미지를 부르므로 Vercel 프로젝트를 지우기 전에 주소를 바꾼다. 그림은 hub 의 배지 기능이 그린다 |
-| 11 | luck | 새 시안으로 재작성. `/api` 와 `/og` 주소, 분당 60회 요청 제한 유지 |
+### 사이트에서 옮긴 할 일
+
+옛 앱의 문서에 있던 것 가운데 아직 하지 않은 일이다. 범위를 바꾸는 것은 먼저 묻는다.
+
+- [ ] iidx-rank: `board_post` 의 글쓴이 색인
+- [ ] iidx-rank: 글에 쓰이지 않는 그림의 정리. trip 에만 있다
+- [ ] iidx-rank: 개인정보처리방침에서 Vercel 과 방문 통계를 빼고 세 언어의 시행일을 함께 고치기. 도메인을 옮기는 날에 맞춘다
+- [ ] scan-cropper: 검색 엔진 소유 확인, 한국어와 일본어 문구의 원어민 검토, 실제 iPhone 확인
+- [ ] trip: 댓글 수정. 사용자가 받아들인 기능이다
+- [ ] trip: 약관이 바뀌었을 때의 재동의, 후기의 평점, 포인터 없이 지구본의 노선을 고르는 방법, 같은 이메일의 소셜 계정 연결
+- [ ] trip: 휴대폰의 메뉴 시트를 닫은 뒤의 초점, 일정 종류의 `key` 입력란을 보일지, 편집기의 검증 문구. 옛 기록이라 새 앱에 남아 있는지 먼저 본다
+- [ ] trip: 시험 데이터 정리. 사용자가 나중에 한꺼번에 지우기로 했다. 실행하기 전에 사용자 확인을 받는다
+- [ ] calendar: AI 답변의 표와 코드 블록이 가로로 스크롤되는지 확인
+- [ ] trender: 요약만 저장된 GeekNews 기사 다시 수집
+- [ ] trender: 옛 DB 의 기사, 리포트, 북마크를 hub 로 옮기기. [스펙](./memory/single-app/trender-hub-spec.md)
+
+### 도메인 전환 절차
+
+사이트마다 하나씩 한다. 설정과 확인 항목은 [검증 문서](./quality-assurance/verification.md)의 "배포하기 전" 과 "배포한 뒤" 에 있다.
+
+1. 이 레포로 옮긴 뒤 원본 레포에 들어간 변경이 있는지 [원본 커밋 표](./history/2026-12-23-monorepo-migration.md)로 확인하고 옮긴다.
+2. hub 를 먼저 배포한다. 새 도메인이 hub 의 신뢰 출처와 로그인 뒤 돌아갈 주소에 있는지 본다.
+3. iidx-rank 와 trip 은 로그인 제공자의 콘솔에 콜백 주소를 등록하고 better-auth 의 기준 주소와 허용 출처를 확인한다. [로그인 문서](./memory/auth.md)
+4. badge 는 옛 `vercel.app` 주소로 그림을 부르는 README 를 먼저 바꾼다. 그 전에는 Vercel 프로젝트를 지우지 않는다.
+5. iidx-rank 는 개인정보처리방침의 문구와 시행일을 같은 날 바꾼다.
+6. 도메인을 옮기고 실제 로그인, 공유 카드, trip 의 인증 메일, 검색 엔진 등록을 확인한다.
+7. 관리 화면이 운영에서 동작하면 hub 의 화면 코드를 지운다(C8). 원본 레포는 보관한다.
 
 ### 확인되지 않은 점
 
-- trender 의 외부 수집기는 GitHub Actions 에서 한 시간마다 실행한다. 지금 수집 코드는 `apps/trender/lib/crawl` 과 `entities/source/providers` 에 있다.
 - iidx-rank 의 곡 목록 동기화도 외부로 옮길지. 정하기 전에는 서버 cron 으로 부른다.
 - 원본 레포에 `chore/cve-deps-<날짜>` 브랜치로 올라오던 의존성 보안 갱신. 이 레포에는 아직 없다. 만드는 쪽의 대상을 바꿔야 한다.
 

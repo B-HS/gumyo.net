@@ -11,7 +11,7 @@
 ## `apps/trender/app/article/[id]/page.tsx`
 
 - [x] 19행. notFound() 를 네 화면에서 부르지만(report/[id] 16행, vendor/[vendor] 13행, vendor/report/[kind] 12행) trender 에 not-found.tsx 가 없다. Sharpening 이 적용되지 않은 Next.js 기본 404 가 나온다.
-    - 바꿀 것: blog 의 NotFoundPanel(Typography, Button)을 공용으로 올려 not-found.tsx 에서 쓴다. Empty 의 제목은 p 라서 페이지 제목에는 h1 을 직접 둔다(sharpening-migration.md).
+    - 바꿀 것: blog 의 NotFoundPanel(Typography, Button)을 공용으로 올려 not-found.tsx 에서 쓴다. Empty 의 제목은 p 라서 페이지 제목에는 h1 을 직접 둔다(sharpening-components.md).
 - [x] 48행. 본문을 전역 .prose 로 꾸민다. 같은 코드가 ContentView 에 있다.
     - 바꿀 것: blog 의 마크다운 렌더러(features/markdown)를 공용으로 올리고 HTML 입력을 받게 한다. content.ts 의 rehype-stringify 를 rehype-react 로 바꾸고 MARKDOWN_COMPONENTS 를 연결한 뒤 sp-prose 로 감싼다.
 - [x] 50행. 본문이 없을 때 p 한 줄로 표시한다.

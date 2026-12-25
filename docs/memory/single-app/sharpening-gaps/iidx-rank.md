@@ -95,7 +95,7 @@
 
 ## `apps/iidx-rank/src/features/chart-card-grid/chart-card-grid.tsx`
 
-- [x] 15행. 격자가 gap-0 이고(shared/constants/checker.ts 3행) 칸마다 Card 테두리가 있어 이웃한 칸의 선이 2px 로 겹친다. 바깥 구역은 gap-px 와 배경색으로 1px 선을 만들어(chart-rank-section.tsx 39, 56, 63행) 같은 화면 안에서 선 굵기가 다르다. docs/memory/sharpening-migration.md 는 gap-px 격자 안의 Card 에 border-0 을 주라고 적고, trip 의 ADR-0042 는 칸마다 테두리를 두는 방식을 기각했다.
+- [x] 15행. 격자가 gap-0 이고(shared/constants/checker.ts 3행) 칸마다 Card 테두리가 있어 이웃한 칸의 선이 2px 로 겹친다. 바깥 구역은 gap-px 와 배경색으로 1px 선을 만들어(chart-rank-section.tsx 39, 56, 63행) 같은 화면 안에서 선 굵기가 다르다. docs/memory/sharpening-components.md 는 gap-px 격자 안의 Card 에 border-0 을 주라고 적고, trip 의 ADR-0042 는 칸마다 테두리를 두는 방식을 기각했다.
     - 바꿀 것: CHART_CARD_GRID_CLASS_NAME 을 gap-px 와 불투명한 선 색 배경(trip 의 --seam 을 공통으로 올린 값)으로 바꾸고, chart-card.tsx 68행, chart-card-grid.tsx 28행, chart-rank-skeleton.tsx 34행과 53행의 Card 에 border-0 을 준다. --sp-border 는 어두운 테마에서 15% 반투명이라 격자를 겹치면 진해지므로 쓰지 않는다. 남는 칸은 이미 빈 Card 로 채운다. 카드 높이가 42px 에서 40px 로 줄어드니 화면으로 확인한다.
 - [x] 28행. 빈칸 Card 의 전역 클래스 checker-chart-empty 가 Card 의 테두리와 같은 값을 다시 선언한다(globals.css 92-94행)
     - 바꿀 것: className 에서 checker-chart-empty 를 뺀다. checker-skeleton/chart-rank-skeleton.tsx 34행과 53행에서도 뺀 뒤 globals.css 92-94행을 지운다.
@@ -230,7 +230,7 @@
 
 ## `apps/iidx-rank/src/features/page-notice/page-notice.tsx`
 
-- [x] 9행. 제약: Empty 와 같은 모양을 직접 만들었다. 페이지 제목이라 h1 이 필요한데 Empty 의 제목은 p 로 고정돼 있다(sharpening-migration.md 에 적힌 이유).
+- [x] 9행. 제약: Empty 와 같은 모양을 직접 만들었다. 페이지 제목이라 h1 이 필요한데 Empty 의 제목은 p 로 고정돼 있다(sharpening-components.md 에 적힌 이유).
     - 바꿀 것: 구조는 유지하고 글자만 Typography variant='h3' asChild 안에 h1, 설명은 Typography variant='body' className='max-w-xs text-muted-foreground' 로 바꾼다.
 
 ## `apps/iidx-rank/src/features/privacy-document/privacy-list.tsx`
@@ -333,7 +333,7 @@
 
 ## `apps/iidx-rank/src/shared/ui/localized-dialog-content.tsx`
 
-- [x] 13행. 닫기 버튼을 직접 넣는다. 제약: DialogContent 의 닫기 이름이 한국어로 고정돼 있다(docs/memory/sharpening-migration.md)
+- [x] 13행. 닫기 버튼을 직접 넣는다. 제약: DialogContent 의 닫기 이름이 한국어로 고정돼 있다(docs/memory/sharpening-components.md)
     - 바꿀 것: 제약으로 유지한다. Sharpening DialogContent 에 닫기 문구 속성이 생기기 전까지 공용 래퍼로 두고, 닫기 문구는 props 로 받는다
 
 ## `apps/iidx-rank/src/shared/ui/scroll-container.tsx`
@@ -348,7 +348,7 @@
 
 ## `apps/iidx-rank/src/shared/ui/sidebar.tsx`
 
-- [x] 110행. shadcn 사이드바를 직접 유지한다. 제약: Sharpening Sidebar 는 펼치기, 접기, 주 메뉴, 닫기 문구가 한국어로 고정이라 세 언어를 쓰는 이 앱에서 쓸 수 없다(docs/memory/sharpening-migration.md, apps/iidx-rank/docs/acknowledge.md 5줄)
+- [x] 110행. shadcn 사이드바를 직접 유지한다. 제약: Sharpening Sidebar 는 펼치기, 접기, 주 메뉴, 닫기 문구가 한국어로 고정이라 세 언어를 쓰는 이 앱에서 쓸 수 없다(docs/memory/sharpening-components.md, apps/iidx-rank/docs/acknowledge.md 5줄)
     - 바꿀 것: 제약으로 유지한다. 공용 셸(src/widgets 또는 src/features 의 app-shell) 하나로 모아 trip 과 함께 쓰고, 안쪽 부품만 Sharpening(Sheet, Button, SidebarNavItem, Tooltip)으로 바꾼다. Sharpening Sidebar 로 바꾸려면 문구 속성(펼치기, 접기, 주 메뉴, 닫기, 모바일 설명)과 접힘 상태의 세로 footer 를 먼저 추가하고, isCollapsed, onToggle, isMobileOpen, onMobileOpenChange, hasKeyboardShortcut, brand, footer 를 넘긴다
 - [ ] 143행. 모바일 Sheet 의 닫기 버튼을 [&>button]:hidden 선택자로 숨긴다. hasCloseButton 속성이 있는데 쓰지 않았고, 한국어로 고정된 버튼이 DOM 에 남는다. 보이는 닫기 버튼도 없다
     - 바꿀 것: SheetContent hasCloseButton={false}. 머리글에 SheetClose asChild 와 Button variant='ghost' size='bar-icon' aria-label={t('common.close')} 를 둔다

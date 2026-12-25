@@ -1,6 +1,6 @@
 # Next.js 앱 하나로 병합
 
-기록일: 2026-12-25. [모노레포 통합 범위](./2026-12-23-monorepo-scope.md) 의 "앱 하나로 합치지 않고 앱마다 Vercel 프로젝트를 유지한다" 를 대신한다.
+기록일: 2026-12-25. 앱마다 Vercel 프로젝트를 유지하려던 2026-12-23 의 [모노레포 통합 범위](./2026-12-23-monorepo-scope.md)를 대신한다. 그 문서에서 계속 유효한 결정은 아래에 옮겼다.
 
 ## 사용자 결정
 
@@ -19,6 +19,16 @@
 - badge 와 luck 은 Next.js 로 다시 작성하고 화면도 새로 디자인한다. 2026-12-23 에 승인한 시안은 쓰지 않는다.
 - 서버에 함께 올릴 다른 서비스는 별도 세션에서 정한다. 이 작업의 범위가 아니다.
 
+### 레포와 공개 범위 (2026-12-23)
+
+- 공개한 웹 프로젝트를 이 레포에서 관리하고, 레포도 공개로 운영한다. 도메인은 사이트마다 따로 둔다.
+- 커밋 이력은 옮기지 않고 파일만 옮긴다. 원본의 커밋 번호는 [이전 기록](../history/2026-12-23-monorepo-migration.md)에 있다.
+- 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다.
+
+### 첫 화면 (2026-09-09)
+
+- 첫 화면은 스켈레톤 없이 서버가 완성한 HTML 로 보낸다. trip 에서 정했고 blog 도 같다. 공개 내용은 모두 이렇게 하고, 보는 사람에 따라 달라지는 조각에만 같은 크기의 자리를 둔다.
+
 ### 시안 확인 뒤의 결정 (2026-12-25)
 
 - badge 와 luck 은 올린 시안대로 구현한다.
@@ -31,6 +41,14 @@
 - trender 의 기존 북마크는 주인과 연결하지 않은 채로 옮긴다. 나중에 사용자가 목록을 보고 하나씩 답하면 hub 계정에 연결하는 도구를 준비한다.
 - KiCad 는 운영 서버에 설치하지 않는다. 서버에 필요한 프로그램이므로 설치 여부와 방법은 hub 레포의 문서에 적는다.
 - 이전부터 있던 결함은 모두 고친다. 사이트를 옮길 때 그 사이트의 것을 함께 고친다.
+
+## 뒤에 정한 것
+
+- 사이트는 13개다. 합치기 전의 앱 11개에 `gumyo.net` 과 웹메일(`mail.gumyo.net`)을 더했다.
+- badge 의 그림은 hub 가 그린다. `/api/image` 의 주소와 파라미터는 유지한다.
+- hub 가 그리던 정책 화면은 `gumyo.net/policy` 로 옮긴다.
+- 전역 CSS 는 사이트마다 따로 둔다. trip 은 reset 을 쓰지 않고 resume 은 인쇄 배치를 지켜야 해서 하나로 묶을 수 없다.
+- hub 주소의 환경변수는 서버용과 브라우저용 하나씩으로 합친다. 이름은 [환경변수 문서](../memory/environment.md)에 있다.
 
 ## 구현 방침
 
@@ -56,17 +74,17 @@
 
 ### 환경변수
 
-여러 앱이 같은 이름으로 다른 값을 쓴다. 사이트 이름을 앞에 붙인다. 예: `TRIP_DATABASE_URL`, `IIDX_DATABASE_URL`.
+여러 앱이 같은 이름으로 다른 값을 썼다. 사이트 이름을 앞에 붙인다. 예: `TRIP_DATABASE_URL`, `IIDX_DATABASE_URL`.
 
 ### 기사 수신 webhook
 
 DB 를 hub 가 가지므로 webhook 도 hub 가 받는다. 주소, 테이블, 오류 응답은 [스키마와 API 스펙](../memory/single-app/trender-hub-spec.md)에 있다.
 
-- 본문: `{ providerId, items: [{ url, titleOriginal, lang, publishedAt, contentOriginal }] }`. 지금 수집기의 `CrawledItem` 과 같은 항목이다.
+- 본문: `{ providerId, items: [{ url, titleOriginal, lang, publishedAt, contentOriginal }] }`. 옛 수집기의 `CrawledItem` 과 항목은 같지만 시각의 형식이 다르다. 옛 수집기는 시간대가 없는 UTC 문자열을 만들었다.
 - 인증: 시각과 본문 해시를 묶은 HMAC-SHA256 서명. 본문을 읽기 전에 헤더만으로 확인한다. 5분이 지난 요청은 거절한다.
-- 검증: 항목마다 검사하고, 등록된 `providerId` 만 받는다. `publishedAt` 은 시간대가 있는 ISO 8601 만 받아 UTC 로 저장한다.
+- 검증: 항목마다 검사하고, 등록된 `providerId` 만 받는다. `publishedAt` 은 시간대가 있는 ISO 8601 만 받아 UTC 로 저장한다. 날짜가 없는 소스가 있어 빈 값도 받는다.
 - 중복: `articles.url` 이 이미 유일 키다. 있는 주소는 건너뛰고 추가한 수와 건너뛴 수를 돌려준다.
-- 수신 뒤 기사 목록과 홈의 캐시를 갱신한다.
+- 수신한 뒤 화면 서버에 갱신을 요청하지 않는다. 목록의 캐시가 60초라 저절로 바뀐다.
 - 수집이 끊긴 것을 알 수 있게 마지막 수신 시각을 확인하는 방법을 둔다.
 
 ## Vercel 기능의 대체
@@ -80,7 +98,7 @@ DB 를 hub 가 가지므로 webhook 도 hub 가 받는다. 주소, 테이블, �
 | Analytics, Speed Insights | blog, iidx-rank, resume, scan-cropper, trender, trip | 삭제 |
 | OpenTelemetry | scan-cropper | 삭제 |
 
-trip 은 Vercel 밖에서 대기열을 `queueMicrotask` 로 대신하는데, 실행 전에 `sent` 로 기록해 프로세스가 죽으면 작업을 잃는다. 끝난 뒤에 완료로 기록하도록 바꾼다.
+trip 은 Vercel 밖에서 대기열을 `queueMicrotask` 로 대신하는데, 실행 전에 `sent` 로 기록해 프로세스가 죽으면 작업을 잃는다. 끝난 뒤에 완료로 기록하도록 바꾼다. 지금의 방식은 [trip 문서](../memory/sites/trip.md)에 있다.
 
 ## 근거
 

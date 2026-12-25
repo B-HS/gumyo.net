@@ -2,7 +2,7 @@
 
 기술 기사를 모아 보여 주는 사이트다. 한국어, 일본어, 영어 기사와 기업별 소식, 전에 만든 리포트를 본다. 주소는 trend.gumyo.net 이고 화면의 언어는 한국어 하나다.
 
-옛 앱의 결정과 함정 가운데 지금도 유효한 것만 모았다. 수집하는 곳은 [소스 문서](./trender-sources.md), DB 와 API 는 [스키마와 API 스펙](../single-app/trender-hub-spec.md), 지난 일은 [연표](../../history/trender.md)에 있다. 코드와 이 문서가 다르면 코드를 확인하고 이 문서를 고친다.
+옛 앱의 결정과 함정 가운데 지금도 유효한 것만 모았다. 수집하는 곳은 [소스 문서](./trender-sources.md), 테이블의 뜻은 [hub 데이터 문서](./trender-hub-schema.md), API 와 이전 방법은 [스펙](../single-app/trender-hub-spec.md), 지난 일은 [연표](../../history/trender.md)에 있다. 코드와 이 문서가 다르면 코드를 확인하고 이 문서를 고친다.
 
 ## 구조
 
@@ -63,7 +63,7 @@
 
 ## 함정
 
-- **갱신 API**: Server Action 에서는 `updateTag` 를 쓴다. 바로 지우고 다음 조회가 새 값을 받는다. route 에서는 부를 수 없어 `revalidateTag(tag, 'max')` 를 쓴다. 인자가 하나인 `revalidateTag` 는 타입 오류다. action 뒤에는 `router.refresh()` 를 부른다.
+- **갱신 API**: Server Action 에서는 `updateTag` 를 쓴다. 바로 지우고 다음 조회가 새 값을 받는다. route 에서는 부를 수 없다. 규칙은 [Next.js 문서](../nextjs.md)의 "캐시 비우기" 에 있다. action 뒤에는 `router.refresh()` 를 부른다.
 - **본문의 형식**: 저장된 본문은 HTML 과 마크다운이 섞여 있고 형식을 적은 값이 없다. `looks-like-html.ts` 가 본문 전체를 보고 정한다. 앞부분만 보거나 태그가 하나 있다고 HTML 로 보면 틀린다.
 - **두 번 이스케이프된 본문**: 태그가 글자로 보이거나 본문이 비면 `unwrap-escaped-html.ts` 를 본다. hub 는 저장한 글을 고치지 않으므로 수집할 때와 그릴 때 모두 부른다.
 - **외부 HTML**: 원문 그대로 저장하고 그릴 때 정화한다. 정화하지 않은 본문을 화면에 넣지 않는다.

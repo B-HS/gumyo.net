@@ -1,6 +1,6 @@
 # 로컬 hub 연동 점검 결과
 
-기록일: 2026-12-23. 대상: gumyo.net `b5906ac`, b-hub `rust-migration` `63a5d2e`.
+기록일: 2026-12-23. 대상: gumyo.net `b5906ac`, b-hub `rust-migration`.
 
 ## 방법
 

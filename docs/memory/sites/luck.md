@@ -56,6 +56,7 @@
 
 ## DB
 
+- 환경변수는 `LUCK_TURSO_DATABASE_URL`, `LUCK_TURSO_AUTH_TOKEN`(선택), `LUCK_ALLOWED_ORIGIN` 이다. 마지막 것은 CORS 로 허용할 주소이고, 없으면 `https://luck.gumyo.net` 이다.
 - Turso(libSQL)를 쓴다. 로컬은 `file:` 주소로 뜬다. 스키마는 `src/shared/luck/server/db/schema.ts`, 마이그레이션은 `drizzle/luck` 이다.
 - 새 DB 는 `bun run db:migrate:luck` 으로 표를, `bun run db:seed:luck` 으로 회차 목록을 만든다. 스키마를 바꾸면 `bun run db:generate:luck` 으로 파일을 만든다. 생성에는 DB 가 필요 없다.
 - 금액 칸은 64비트 정수다. DB 를 바꾸게 되면 32비트 칸에 총 당첨금이 들어가지 않는다.

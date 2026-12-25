@@ -92,7 +92,7 @@
 
 ## `apps/blog/features/editor/editor-title-field.client.tsx`
 
-- [x] 50행. Input 을 text-sm 으로 키웠지만 16px 보다 작아 iPhone 에서 누르면 화면이 확대된다(docs/memory/sharpening-migration.md 의 Input, Textarea 항목). blog 의 app/globals.css 는 mobile-input.css 를 가져오지 않는다
+- [x] 50행. Input 을 text-sm 으로 키웠지만 16px 보다 작아 iPhone 에서 누르면 화면이 확대된다(docs/memory/sharpening-components.md 의 Input, Textarea 항목). blog 의 app/globals.css 는 mobile-input.css 를 가져오지 않는다
     - 바꿀 것: 병합한 앱의 전역 CSS 에서 mobile-input.css 를 한 번 가져온다. 50행의 h-9 text-sm 은 그대로 둔다
 
 ## `apps/blog/features/editor/editor-toolbar-button.client.tsx`
@@ -309,7 +309,7 @@
 
 ## `apps/blog/widgets/not-found/not-found-panel.tsx`
 
-- [x] 10행. 제약. Empty 와 같은 구성을 직접 만들었다(10-37). Empty 는 제목이 p 라 페이지 제목으로 쓸 수 없다고 docs/memory/sharpening-migration.md 에 적혀 있다.
+- [x] 10행. 제약. Empty 와 같은 구성을 직접 만들었다(10-37). Empty 는 제목이 p 라 페이지 제목으로 쓸 수 없다고 docs/memory/sharpening-components.md 에 적혀 있다.
     - 바꿀 것: h1 을 유지한 공통 화면으로 만들고 제목, 설명, 버튼(주소)을 props 로 받는다.
 - [ ] 23행. 설명 문단에 text-xs leading-relaxed 를 직접 줬다. Typography body 와 같은 값이다.
     - 바꿀 것: Typography variant='body' className='max-w-xs text-muted-foreground sm:max-w-sm sm:text-sm' 로 바꾼다.

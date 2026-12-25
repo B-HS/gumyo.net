@@ -8,7 +8,8 @@ MOCK_PORT="${MOCK_PORT:-3988}"
 
 case "$SITE" in
     calendar) SITE_ENV_PREFIX=CALENDAR ;;
-    *) echo "사용법: sh start-servers.sh calendar" >&2; exit 1 ;;
+    storage) SITE_ENV_PREFIX=STORAGE ;;
+    *) echo "사용법: sh start-servers.sh calendar|storage" >&2; exit 1 ;;
 esac
 
 is_alive() { [ -f "$1" ] && kill -0 "$(cat "$1")" 2>/dev/null; }

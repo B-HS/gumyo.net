@@ -26,7 +26,7 @@
 
 ## `apps/scan-cropper/src/app/globals.css`
 
-- [x] 5행. .range-edge 는 직접 만든 range 입력이다. 쓰는 곳은 adjustment-slider.tsx:26-35 와 save-panel.tsx:497-507 두 곳이다. docs/memory/sharpening-migration.md 에 Slider 를 못 쓰는 이유가 없으므로 제약이 아니라 빠진 것이다. iidx-rank 는 이미 Sharpening Slider 를 쓴다(display-settings.tsx:58).
+- [x] 5행. .range-edge 는 직접 만든 range 입력이다. 쓰는 곳은 adjustment-slider.tsx:26-35 와 save-panel.tsx:497-507 두 곳이다. docs/memory/sharpening-components.md 에 Slider 를 못 쓰는 이유가 없으므로 제약이 아니라 빠진 것이다. iidx-rank 는 이미 Sharpening Slider 를 쓴다(display-settings.tsx:58).
     - 바꿀 것: @sharpening/core/components/slider 의 Slider 로 바꾼다. value={[value]}, onValueChange={([next]) => onChange(next ?? value)}, aria-label 을 준다. 선 두께가 2px 에서 1px 로 바뀌고 채워진 구간이 signal 색으로 보인다. Slider 루트는 touch-none 이라 휴대폰에서 슬라이더가 이어진 보정 패널을 세로로 밀 수 없으므로 className='touch-pan-y' 를 준다(tailwind-merge 가 touch-none 을 지우는 것을 확인했다). 이름, 값, 슬라이더 묶음이 scan-cropper 두 곳과 iidx-rank display-settings.tsx 에 반복되므로 src/features/labeled-slider 로 공통화할 수 있다.
 - [x] 9행. outline: none 이 레이어 밖에 있어 @sharpening/css/reset 의 :focus-visible 외곽선(@layer base)을 이긴다. 대신할 초점 표시도 없어 키보드로 옮겨 가면 어느 슬라이더인지 보이지 않는다.
     - 바꿀 것: Slider 로 바꾸고 `LabeledSlider` 에서 손잡이에 1px, 간격 2px 의 ring 색 초점선을 더한다. thumb 의 focus-visible:border-ring 만으로는 부족하다. warm 팔레트에서 ring 과 signal 이 같은 색이라 테두리가 바뀌어도 보이지 않는다. input 을 남겨야 하면 @sharpening/css/components 의 .sp-range 를 쓴다. components.css:392-398 에 초점 링이 있다.
