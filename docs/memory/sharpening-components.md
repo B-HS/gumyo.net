@@ -21,10 +21,14 @@
 - CSS 는 `tailwindcss` 다음에 `base.css` 를 가져온다. 그 안의 순서는 theme, reset, layout, components, 본문 글, 모바일 입력이다.
 - trip 은 reset 을 쓰지 않는다. reset 은 OS 의 움직임 줄이기 설정에서 전환을 모두 끄는데, trip 은 앱의 설정으로만 줄인다. 줄바꿈, 초점선, 스크롤 여백은 trip 의 `globals.css` 에 따로 있다. resume 은 theme 과 components 만 쓴다.
 - 색은 `html` 의 `data-theme` 과 `data-palette`, 모서리는 `data-radius` 로 정한다. `dark:` 변형은 클래스와 `data-theme` 을 모두 본다. 그래서 next-themes 의 `attribute` 는 `['class', 'data-theme']` 이다. 속성이 없으면 어두운 토큰이 나온다.
+- 화면의 일부만 어둡게 하려면 그 요소에 `data-palette` 와 `data-theme='dark'` 를 함께 준다. `data-theme` 만 주면 `dark:` 변형만 바뀌고 토큰은 바깥 테마의 값이다. 밝게 할 때는 `data-theme='light'` 만으로 된다. 예: `src/features/keyboard-studio/kicad-render/kicad-render-section.tsx`.
+- 위에 붙는 막대에는 `data-sticky-chrome` 을 준다. 머리말은 `header`, 768px 이상에서 그 아래에 함께 붙는 막대는 `sub-bar` 다. 없으면 막대 안의 버튼에 초점이 갈 때 문서가 움직이고, `sub-bar` 가 없으면 `#` 주소로 옮긴 제목이 둘째 막대에 가린다. 머리말 높이의 스크롤 여백은 reset 이 이미 주므로 제목에 `scroll-mt-*` 를 더하지 않는다.
 - reset 이 `scroll-behavior: smooth` 를 걸므로 `html` 에 `data-scroll-behavior='smooth'` 가 필요하다. 없으면 Next 가 화면을 옮길 때 경고한다.
 - reset 을 쓰면 글자 기본 크기가 12px 이고 문서의 스크롤 막대가 숨는다. 창이 스크롤되는 화면에는 `src/shared/ui/page-scroll-tools.tsx` 를 한 번 둔다. 문서 끝의 버튼 자리는 `GoToTopRail` 이 맡는다. 세로 flex 의 마지막 자식으로 둔다.
-- 토큰은 글꼴의 이름만 정하고 파일을 싣지 않는다. 글꼴은 `src/shared/styles/fonts.css` 와 사이트의 layout 이 싣는다.
+- 토큰은 글꼴의 이름만 정하고 파일을 싣지 않는다. 글꼴은 `src/shared/styles/fonts.css` 와 사이트의 layout 이 싣는다. Pretendard 는 화면에 쓰인 글자의 조각만 받는 CSS 다. `next/font/local` 로 바꾸면 2MB 짜리 파일 하나를 통째로 받는다.
 - `TooltipProvider`, `Toaster`, `LocaleProvider` 는 `SiteProviders` 에 한 번만 둔다.
+- `SiteProviders` 는 사이트에 한 번만 둔다. next-themes 는 바깥에 provider 가 있으면 안쪽의 저장 키와 기본 테마를 무시한다.
+- `Toaster` 의 기본 자리는 오른쪽 아래라 맨 위로 버튼을 덮는다. `SiteProviders` 가 위 가운데, 머리말 아래로 옮긴다.
 
 ## 문구와 언어
 
@@ -48,6 +52,7 @@
 ### 창과 메뉴
 
 - `DialogContent`, `AlertDialogContent`, `PopoverContent` 에는 안쪽 여백이 없다. 머리와 바닥 밖의 본문은 `p-4` 로 감싸고, 길어질 수 있으면 `min-h-0 overflow-y-auto` 를 함께 준다.
+- 창과 시트의 닫기 버튼에는 툴팁을 달지 않는다. 열리자마자 툴팁이 뜨고 Esc 를 두 번 눌러야 닫힌다. `src/shared/ui/close-bar-button.tsx` 를 쓴다.
 - 본문이 없는 `AlertDialog` 는 머리의 아래 선과 바닥의 위 선이 겹쳐 2px 이 된다. `src/shared/ui/confirm-dialog.tsx` 가 머리의 선을 뺀다.
 - `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이다. 요청이 끝날 때까지 기다리려면 `ConfirmDialog` 를 쓴다.
 - 창과 메뉴는 `body` 에 붙는다. 화면 안쪽 요소에 준 CSS 변수와 클래스를 물려받지 못하므로 함께 쓸 값은 `:root` 나 `body` 에 둔다.
@@ -60,24 +65,32 @@
 ### 버튼과 고르기
 
 - `Button` 은 안의 그림에 `display: block` 과 14px 를 준다. 숨기려면 `hidden!`, 크기를 바꾸려면 `size-*` 클래스를 쓴다. 그림의 `size` 속성은 듣지 않는다. 메뉴 항목, 툴팁, `Toggle`, `Badge` 는 클래스를 줘도 정해진 크기다.
+- 막대용이 아닌 `Button` 은 누를 때 `translate-y` 로 1px 내려간다. `top-1/2 -translate-y-1/2` 로 가운데에 놓으면 누르는 순간 그 값이 덮여 버튼이 튄다. `inset-y-0 my-auto` 로 놓는다.
 - 작은 그림 버튼은 터치 화면에서 누르는 영역이 가운데 44px 로 넓어진다. `after:-inset-x-1` 처럼 위치를 덮으면 치우친다. 이웃과 겹치면 간격을 벌리거나 너비만 줄인다. 같은 영역이 필요한 다른 요소는 `src/shared/constants/touch-target.ts` 와 `relative` 를 함께 쓴다.
 - `ToggleGroup` 은 `overflow-hidden` 이다. 넓힌 터치 영역과 줄어든 뒤쪽 항목이 잘린다. 고른 항목을 다시 누르면 빈 문자열이 온다.
 - `Toggle` 의 기본 모양은 테두리가 있는 `outline` 이다. 도구 모음에서는 `variant='default'` 를 쓴다.
+- `Tooltip` 안에서는 `Toggle` 의 눌린 모양이 나오지 않는다. 툴팁이 넘긴 `data-state` 가 값을 덮는다. 툴팁이 있는 켜고 끄는 버튼은 `src/shared/ui/bar-icon-button.tsx` 의 `isActive` 로 만든다.
+- 막힌 이유를 툴팁으로 보일 버튼은 `disabled` 가 아니라 `bar-icon-button.tsx` 의 `hint` 로 막는다. `disabled` 면 툴팁과 초점이 함께 사라진다.
 - `Combobox` 는 받은 항목만 거르고 `value` 와 `label` 만 받는다. 여러 개 고르기, 새로 만들기, 개수가 필요하면 `src/features/option-combobox/option-combobox.tsx` 를 쓴다.
 - `PaginationPrevious` 와 `PaginationNext` 는 자식이 둘이라 `asChild` 를 받지 못한다. `Paginator` 의 링크는 `a` 라서 문서를 새로 연다. 쪽 이동은 `src/shared/ui/page-nav.tsx` 를 쓴다.
 - `Slider` 는 세로 스크롤을 막는다. `src/shared/ui/labeled-slider.tsx` 가 풀어 준다.
+- `Select` 의 항목은 빈 글자를 값으로 쓰지 못한다. 고르지 않은 상태로 다룬다. "없음" 은 다른 값을 쓰고 저장할 때 `null` 로 바꾼다. `SelectItem` 은 자식을 `span` 에 넣으므로 색 견본과 이름은 flex 인 `span` 으로 한 번 더 감싼다. `src/shared/ui/swatch-select.tsx` 가 그렇다.
+- 색 견본의 두 색짜리 배경은 `style.background` 로 준다. 반대로 누르는 견본(`src/shared/ui/swatch-radio-item.tsx`)에는 `backgroundColor` 만 쓴다. `background` 는 `bg-clip-content` 를 풀어 초점 테두리와의 틈을 없앤다.
 
 ### 표시
 
 - `Card` 에는 테두리, `CardHeader` 에는 아래 선이 있다. 선을 나누는 격자 안에서는 `border-0`, `border-b-0` 을 준다.
 - `Badge` 는 세로 flex 안에서 가로로 늘어난다. `w-fit` 을 준다. `asChild` 가 없으므로 링크에는 `badgeVariants` 를 쓴다.
 - `Empty` 와 `Item` 의 제목은 문자열만 받는다. `Empty` 의 제목은 `p` 라 화면 제목이 될 수 없다. 화면 전체의 안내는 `src/shared/ui/page-notice.tsx` 를 쓴다.
+- `AlertTitle` 의 태그는 `h5` 로 고정돼 있다. 화면이나 구역의 제목으로 쓰면 제목 단계가 어긋난다.
 - `Spinner` 는 스스로 `role='status'` 와 이름을 가진다. 이름이 있는 버튼 안에서는 `aria-hidden` 을 준다. 채운 버튼에서는 `text-current` 로 색을 맞춘다.
 - `Toaster` 에 `toastOptions` 를 넘기면 Sharpening 의 모양이 통째로 사라진다. `richColors` 도 배경색을 덮으므로 쓰지 않는다.
 - `MediaImage` 는 불러오기 전과 JavaScript 가 돌기 전에 투명하다. 서버 HTML 에서 바로 보여야 하는 그림에는 `img` 나 `next/image` 를 쓴다. 감싼 요소가 `div` 라 문단 안에 넣지 못한다. 비율은 `containerClassName` 으로 잡는다.
+- `AvatarImage` 는 브라우저가 `src` 를 다 받은 뒤에야 그려서 서버 HTML 에 없다. `srcSet` 을 함께 주면 다른 크기를 한 번 더 받을 수 있으므로 알맞은 크기의 `src` 하나만 넘긴다. 예: `src/shared/blog/lib/image/create-avatar-image-src.ts`.
 - `ImageLightbox` 는 `srcSet` 을 받지 않고 밀어서 넘기지 못한다. 작은 그림을 먼저 보이려면 `previewUrl`, 불러오는 중과 실패는 `status` 를 넘긴다.
 - `VirtualScroll` 은 다시 그릴 때마다 막대를 숨기는 타이머를 지운다. 막대가 뜬 순간 화면이 다시 그려지면 다음 스크롤까지 남을 수 있다. 길이는 첫 자식의 크기로 재므로 늦게 오는 내용은 요소 하나로 감싼다. 가로 목록을 마우스로 끌면 바로 다음 클릭 한 번을 막는다.
 - `ScrollArea` 의 안쪽은 `display: table` 이라 말줄임이 되지 않는다. 말줄임이 있는 목록은 `overflow-y-auto` 나 `VirtualScroll` 을 쓴다.
+- `ScrollbarToc` 는 창의 스크롤 막대 자리에 목차를 겹쳐 그린다. 본문 오른쪽에 `data-slot='scrollbar-toc-rail'` 인 빈 칸을 두고 그 칸에는 아무것도 넣지 않는다. 이 칸에 포인터를 올리면 목차가 펼쳐진다. `scrollOffset` 을 넘기면 스크롤 막대와 자리가 어긋난다. 1024px 미만과 터치 기기에서는 숨으므로 다른 목차를 함께 둔다. 예: `src/widgets/blog/post-detail/post-detail.tsx`.
 - 말줄임하는 글자에 `leading-none` 을 주면 g, p, y 의 아래가 잘린다.
 - 고정폭 글꼴에 한글을 넣으면 글자가 넓게 벌어진다. 숫자와 식별자에만 쓴다.
 
@@ -98,6 +111,7 @@
 
 - 상태 변형은 값까지 쓴다. `data-active:` 는 속성이 있기만 하면 맞아서 `data-active="false"` 도 켜진 모양이 된다. `data-[active=true]:`, `data-[state=open]:` 처럼 쓴다.
 - `rounded-xs` 는 1px 이다. 컨트롤의 모서리는 `rounded-[var(--sp-radius-control)]` 이다. `shadow-2xs` 부터 `shadow` 까지는 그림자가 없다.
+- 공유 그림과 `theme-color` 태그는 CSS 변수를 읽지 못해 neutral 토큰의 값을 hex 로 옮겨 적었다. `src/shared/lib/og/og-theme.constant.ts` 와 `src/shared/lib/seo/root-viewport.constant.ts` 다. Sharpening 의 색이 바뀌면 함께 고친다.
 - neutral 팔레트의 `primary` 는 밝은 테마에서 거의 검정, 어두운 테마에서 흰색이다. 강조색은 `signal` 이다.
 - 다른 패키지의 화면을 Sharpening 으로 바꿀 때는 이전 파일을 하나씩 열어 번역, 이름, 터치 영역, 스크롤 막대, 움직임을 옮겼는지 본다. 빠져도 타입 검사와 빌드는 통과한다.
 

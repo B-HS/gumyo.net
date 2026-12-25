@@ -15,6 +15,8 @@
 - 저장하는 것은 편집기의 JSON 이다. 브라우저가 만든 HTML 을 저장하면 그 HTML 을 믿어야 한다.
 - 화면에는 `@tiptap/static-renderer` 로 React 요소를 만든다. trip 은 전에 서버에서 HTML 로 바꾸고 `jsdom` 과 `dompurify` 로 정화했다. 이 결정은 대체됐다. `jsdom` 이 실행 환경과 맞지 않아 글 상세가 500 이 된 적이 있고, HTML 문자열을 만들지 않으면 둘 다 필요 없다.
 - 확장과 검사 규칙은 사이트마다 `createRichTextPolicy` 로 한 번 만든다. 편집기, 서버 검사, 표시가 같은 것을 쓴다. 한쪽만 고치면 저장한 글이 보이지 않는다.
+- 규칙에는 함수와 확장이 들어 있어 서버 컴포넌트에서 브라우저 컴포넌트로 넘길 수 없다. 편집기를 쓰는 폼이 규칙 파일을 직접 가져온다. 그래서 규칙 파일에 `server-only` 를 넣지 않고, 서버의 검사에서도 부르는 `resolveImageSource` 는 `window` 를 읽지 않는다.
+- 새 노드나 서식을 받으려면 규칙의 확장과 함께 `parse-rich-text-document.ts` 의 속성 표, `rich-text-content.tsx` 의 그리는 표에 더한다. 속성이 있는데 속성 표에 없으면 그것이 든 글이 모두 거절된다. 그림이나 영상처럼 글자가 없는 노드는 `RICH_TEXT_MEDIA_NODE_TYPES` 에도 더한다. 빠지면 그것만 든 글을 빈 글로 본다.
 
 | 규칙 | iidx-rank | trip |
 | --- | --- | --- |
@@ -38,6 +40,8 @@
 
 저장할 때 거절하는 것과 별도로 표시할 때도 그림, 유튜브, 링크의 주소를 다시 확인한다. 맞지 않는 것만 빼고 나머지는 그린다. 편집기로 옛 글을 열 때는 `omitDisallowedRichText` 가 지금 받지 않는 그림과 링크를 뺀다.
 
+유튜브는 `watch?v=` 같은 원래 주소로 저장한다. `get-youtube-embed-source.ts` 가 재생기 주소로 바꾼 뒤에 허용하는 주소인지 본다. 바꾸기 전에 보면 영상이 모두 빠진다.
+
 ### 편집기의 함정
 
 - **`toPlainDocument`**: 편집기의 값은 서버로 보내기 전에 일반 객체로 복사한다. ProseMirror 의 속성 객체에는 프로토타입이 없어 Server Action 이 제대로 보내지 못한다. 시험에서 일반 객체만 쓰면 드러나지 않는다.
@@ -55,6 +59,8 @@
 - 외부 HTML 을 바꾸는 곳은 `render-html.ts` 하나다. 마크다운과 같은 허용 목록(`src/features/markdown/markdown-sanitize-schema.constant.ts`)을 쓴다.
 - 허용 목록은 주소와 그림을 고친 뒤에 적용한다. 순서를 바꾸면 고치면서 넣은 값이 검사를 거치지 않는다. 새 단계를 정화 뒤에 넣을 때는 외부 값을 그대로 속성에 넣지 않는다.
 - 마크다운에 섞인 HTML 태그는 그리지 않는다.
+- `render-markdown.ts` 는 blog 편집기의 미리보기처럼 브라우저에서도 돈다. 이 파일과 `rehype-body-steps.ts` 처럼 함께 쓰는 단계에 `rehype-parse` 나 `server-only` 를 넣지 않는다. 외부 HTML 을 읽는 코드는 `render-html.ts` 에만 둔다.
+- 외부 HTML 의 링크는 `/` 로 시작해도 `next/link` 로 그리지 않는다. 원문 사이트의 경로라 이 앱에 없는 주소를 미리 부른다. 그림의 대체 글에 적는 크기 문법도 마크다운에서만 읽는다.
 - trender 의 저장된 본문은 HTML 과 마크다운이 섞여 있다. 고르는 방법은 [trender 문서](./sites/trender.md)의 함정에 있다.
 - calendar 와 trip 의 AI 답변에서는 그림 구문을 뺀다(`src/features/ai-chat/ai-chat-message.tsx`). 일정 내용이 그림 주소에 실려 밖으로 나갈 수 있다. 마크다운 출력을 합칠 때 빠뜨리지 않는다.
 
@@ -63,5 +69,7 @@
 긴 코드, 넓은 표, 큰 그림, 긴 주소는 페이지를 가로로 민다. 스크롤바를 숨긴 화면에서는 눈에 띄지 않으므로 문서 폭과 화면 폭을 견준다.
 
 - 모양은 공통 `Prose`(`src/shared/ui/prose.tsx`)와 `src/shared/styles/prose.css` 가 맡는다. 긴 단어는 줄을 바꾸고 코드와 표는 자기 안에서 가로로 스크롤한다.
+- `prose.css` 의 규칙은 `@layer components` 안에 둔다. 밖에 두면 본문 조각이 가진 Tailwind 클래스를 덮는다. `CodeBlock`, 본문 그림, 표를 감싼 칸처럼 테두리를 스스로 그리는 조각은 규칙에서 뺀다. 빼지 않으면 테두리가 두 겹이 된다.
+- 본문 제목의 크기는 태그가 아니라 `data-level` 로 정한다. 사이트마다 제목의 태그가 다르다. 제목을 그리는 새 조각에도 이 속성을 붙인다.
 - flex 안의 본문에는 `min-w-0` 이 필요하다. `PROSE_CLASS_NAME` 에 들어 있다. 바깥에 감싼 칸이 더 있으면 그 칸에도 준다.
 - 크기를 모르는 그림은 불러오기 전에 자리를 잡아 둔다.

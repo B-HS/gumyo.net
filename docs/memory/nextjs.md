@@ -21,6 +21,7 @@
 - iidx-rank, mail, trip 의 화면에는 `generateStaticParams` 를 두지 않는다. 요청 머리글로 문구를 고르므로 실행할 때 500 이 난다.
 - 저장하는 화면에 `dynamic = 'error'` 를 두면 누군가 쿠키나 머리글을 읽는 코드를 넣었을 때 바로 실패한다.
 - `export const revalidate` 는 숫자를 그대로 적는다. 상수나 계산식은 읽지 못한다.
+- 저장하는 화면의 갱신 주기는 화면, layout, 안에서 부른 `fetch` 의 `revalidate` 가운데 가장 짧은 값이다. 화면에 3600을 적어도 `fetchPublic` 의 기본값 300이 이긴다.
 - 저장하는 화면에서 `useSearchParams` 를 쓰면 가장 가까운 `Suspense` 까지 서버 HTML 에서 빠진다.
 - 캐시는 개발 서버로 확인할 수 없다. 빌드한 서버로 확인한다.
 
@@ -48,6 +49,12 @@
 - 서버의 캐시를 비워도 브라우저의 조회 결과는 남는다. 조회 키도 함께 비우거나 `router.refresh()` 를 부른다.
 - 한 브라우저의 Server Action 은 하나씩 차례로 간다. `Promise.all` 로 묶어도 동시에 가지 않는다.
 
+## Server Action 과 주소의 함정
+
+- Server Action 이 던진 오류의 문구와 코드는 운영 빌드에서 브라우저로 가지 않는다. 던지지 않고 `runAction` 이나 `runHubAction` 으로 결과 객체를 돌려준다. 브라우저에서는 `runServerAction` 으로 부르고 `unwrapActionResult` 로 푼다. 연결 실패도 같은 모양이 된다.
+- `request.url` 의 출처는 방문한 도메인이 아니라 `localhost` 와 포트다. 경로와 쿼리만 읽는다. 출처를 비교하거나 절대 주소를 만들 때는 `src/shared/server/site-origin.ts` 를 쓴다.
+- proxy 가 hub 로 넘긴 응답에는 Next 가 hub 의 내부 주소를 머리글에 적는다. 앱에서 지울 수 없어 nginx 가 `x-middleware-rewrite` 와 `x-nextjs-rewrite` 를 지우고 `/_next/data/` 를 404 로 막는다. nginx 설정을 바꿀 때 빼지 않는다.
+
 ## 404 와 오류
 
 - `notFound()` 는 응답을 보내기 시작하기 전에 불러야 404 가 된다. `loading.tsx` 나 `Suspense` 안에서 부르면 화면은 404 여도 상태는 200 이다.
@@ -59,7 +66,7 @@
 
 ## 검색 엔진과 메타데이터
 
-- 요청 때 그리는 화면의 메타데이터는 기본값이면 본문 뒤에 붙어 올 수 있다. Next 가 따로 다루는 봇 목록에 AI 크롤러가 없어서 `htmlLimitedBots: /.*/` 로 늘 `head` 에 넣는다.
+- 요청 때 그리는 화면의 메타데이터는 기본값이면 본문 뒤에 붙어 올 수 있다. Next 가 따로 다루는 봇 목록에 AI 크롤러가 없어서 `htmlLimitedBots: /.*/` 로 늘 `head` 에 넣는다. 이 값은 기본 목록에 더해지지 않고 목록을 통째로 바꾼다. 봇 이름 몇 개만 적으면 기본 목록의 메신저와 검색 엔진이 빠진다.
 - 요청 때 그리는 공개 화면에는 `loading.tsx` 를 두지 않는다. 크롤러가 뼈대를 먼저 받는다. 이동 중 표시는 `src/shared/ui/link-pending.tsx` 를 쓴다.
 - `src/app/sites` 아래에는 `robots`, `manifest`, `icon`, `opengraph-image` 파일을 두지 않는다. 내부 경로가 주소에 들어가거나 인식되지 않는다.
 
@@ -73,6 +80,7 @@
 - `deviceSizes` 와 `imageSizes` 는 blog 본문과 작은 그림의 폭에 맞춰 늘린 값이다.
 - 형식은 WebP 하나다. AVIF 는 만드는 데 오래 걸리고 형식마다 캐시가 따로 생긴다.
 - `minimumCacheTTL` 은 기본값 4시간을 쓴다. 저장된 그림을 비우는 방법이 없어 길게 두면 지운 그림이 그만큼 남는다.
+- `next/image` 의 `priority` 는 Next 16 에서 없어질 예정으로 바뀌었다. 새로 쓰지 않는다. 본문의 첫 그림처럼 먼저 받을 것은 `loading='eager'` 로 둔다. `preload` 는 첫 화면에 꼭 보이는 한 장에만 쓴다.
 - 로컬 그림은 import 한다. 문자열 경로로 쓰면 내용을 바꿔도 만료까지 옛 그림이 나온다.
 - 허용하지 않은 호스트의 주소를 `next/image` 에 넘기면 화면 전체가 오류가 난다. 사용자가 쓴 주소는 `src/shared/lib/image/get-image-source.ts` 로 확인하고 나머지는 `img` 로 그린다. 허용 주소에 `**` 를 쓰지 않는다.
 - trip 의 그림 주소는 빌드할 때 `TRIP_R2_PUBLIC_BASE_URL` 에서 읽는다. 실행할 때만 넣으면 그림이 나오지 않는다.
@@ -92,5 +100,6 @@
 
 - 타입 검사 전에 `next typegen` 을 실행한다. `.next/types` 에 옛 라우트의 타입이 남으면 없는 화면 때문에 실패한다. `bun run typecheck` 가 함께 실행한다.
 - `server-only` 를 가져온 파일을 브라우저 코드가 가져오면 빌드가 실패한다. 타입만 필요하면 `import type` 을 쓴다.
+- `next.config.ts` 의 `agentRules: false` 를 지우지 않는다. 지우면 `next dev` 가 루트 `AGENTS.md` 에 안내문을 써 넣는다.
 - Server Action 의 본문 상한은 앱 전체에 2MB 다. blog 의 긴 글 때문이다.
 - 서버 HTML 과 브라우저의 언어, 날짜, 저장된 값이 다르면 hydration 오류가 난다. 피하는 방법은 [frontend-pitfalls.md](./frontend-pitfalls.md)에 있다.

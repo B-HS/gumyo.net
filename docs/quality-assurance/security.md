@@ -51,10 +51,12 @@
 - 공통 머리글은 모든 사이트에 같다. `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` 이고 운영 주소에는 HSTS 를 더한다. 값은 `src/shared/proxy/security-headers.ts` 에 있다.
 - CSP 는 사이트마다 다르고 `src/shared/proxy/site-proxy-config.ts` 에 있다. 브라우저가 hub 를 부르는 사이트는 `connect-src` 에 hub 가 있어야 한다. 빠지면 자료를 하나도 읽지 못한다.
 - `'unsafe-eval'` 은 개발 서버와 HEIC 해석기를 쓰는 scan-cropper 에만 둔다.
+- HSTS 와 `upgrade-insecure-requests` 는 운영 주소에만 붙인다. 로컬이나 시험 호스트에 붙이면 http 로 화면이 열리지 않는다. `gumyo.net` 의 HSTS 에는 `includeSubDomains` 를 넣지 않는다. 이 앱 밖의 하위 도메인까지 1년 동안 HTTPS 로만 열린다.
 - 사이트에 CSP 를 더하거나 고치면 화면을 열어 위반이 없는지 보고, [응답 검사](../utils/site-check/README.md)의 기대값도 고친다.
 
 ## 비밀 값과 의존성
 
 - 비밀 값은 환경변수로만 받고 레포와 이미지에 넣지 않는다. 새 이름만 문서에 적는다.
 - 사용자가 맡긴 키는 암호화해 저장하고 끝 네 자리만 보인다. 발급한 토큰의 원문은 한 번만 보이고 해시만 저장한다.
+- 문서와 예시 자료에도 이메일, 개인 컴퓨터의 경로, 비공개 프로젝트의 이름, 서버의 제품과 주소, 운영 DB 의 식별자, 시험 계정, 배포 주소를 적지 않는다.
 - 실행에 쓰지 않는 도구는 개발 의존성에 둔다. 취약점은 `bun audit` 으로 보고, 실제로 실행되는 패키지부터 올린다.

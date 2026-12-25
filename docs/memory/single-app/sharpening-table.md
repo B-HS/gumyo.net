@@ -1,10 +1,10 @@
 # Sharpening 대조표
 
-`src/shared/ui`, `src/features`, `src/widgets` 의 공통 화면 조각마다 가장 가까운 Sharpening 컴포넌트, 안에서 쓰는 것, 직접 만든 이유를 적는다. 기준은 `@sharpening/core` 와 `@sharpening/css` 1.0.0 이다.
+`src/shared/ui`, `src/features`, `src/widgets` 의 공통 화면 조각마다 가장 가까운 Sharpening 컴포넌트, 안에서 쓰는 것, 직접 만든 이유를 적는다. 기준은 `@sharpening/core` 와 `@sharpening/css` 1.1.0 이다. 함정과 문구를 넘기는 방법은 [Sharpening 문서](../sharpening-components.md), 모양과 값은 [화면 기준](./ui-spec.md)에 있다.
 
 - 새 조각을 만들면 그 묶음의 표에 한 줄을 더한다. 이유를 적을 수 없으면 Sharpening 의 것을 쓴다.
 - 화면을 그리지 않는 파일(`*.constant.ts`, 타입, 계산 함수)은 적지 않는다.
-- Sharpening 에 속성이 생기면 그 줄의 조각을 줄이거나 지운다. 기다리는 속성은 `DatePicker` 의 직접 입력과 `aria-invalid`, `ImageLightbox` 의 불러오는 중과 실패, `MediaImage` 의 실패 문구, `SidebarNavItem` 의 오른쪽 값이다.
+- 버전을 올리면 "직접 만든 이유" 가 아직 맞는지 보고, 속성이 생겼으면 그 줄의 조각을 줄이거나 지운다. 1.1.0 에 생겼지만 아직 쓰지 않는 것은 `SidebarNavItem` 의 `trailing` 이다.
 
 ## 막대의 칸과 머리말
 
@@ -48,6 +48,7 @@
 | `src/shared/ui/condition-bar.tsx` | `ArticleFilter` | `Badge`, `Button`, `Typography` | `ArticleFilter` 의 조건 줄은 따로 쓸 수 없고 링크로 뺄 수 없다 |
 | `src/shared/ui/page-nav.tsx` | `Paginator` | `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationEllipsis`, `BottomBar`, `RatioText` | `Paginator` 는 링크 컴포넌트를 받지 않고, 갈 수 없는 쪽도 링크로 남고, 칸의 폭에 따라 번호를 숨기지 못한다 |
 | `src/shared/ui/page-nav-link.tsx` | `PaginationLink` | `PaginationItem`, `PaginationLink`, `LinkPending` | 링크와 버튼을 함께 받는다. flush 링크는 초점에서 시작 쪽 테두리 색과 바깥 표시가 겹쳐 안쪽 1px 한 줄로 바꾼다 |
+| `src/shared/ui/page-nav-item.client.tsx` | `PaginationItem` | `PaginationItem` | 링크가 없어질 때 초점을 옆 칸으로 넘긴다 |
 | `src/shared/ui/infinite-list-end.tsx` | `LogFeed` | `Spinner`, `BarButton`, `ActionAlert`, `RetryButton` | `LogFeed` 의 더 보기는 목록과 묶여 있어 따로 쓸 수 없다 |
 
 ## 목록의 행과 사람
@@ -77,6 +78,7 @@
 | `src/shared/ui/character-count.tsx` | 없음 | 없음 | 한도를 넘으면 빨개지는 글자 수가 따로 없다. `LogFeed` 와 `Editor` 안에만 있다 |
 | `src/shared/ui/timestamp.tsx` | 없음 | 없음 | 한국 시각으로 그리는 `time` 이 없다 |
 | `src/shared/ui/labeled-progress.tsx` | `Progress` | `Progress` | `Progress` 는 막대만 그린다. 이름과 백분율을 옆이나 위에 붙이고, 색은 `[data-slot=progress-indicator]` 로 바꾼다 |
+| `src/features/quota-bar/quota-bar.tsx` | `Progress` | `LabeledProgress` | 쓴 용량과 한도의 글자, 80% 와 95% 에서 바뀌는 색을 정한다 |
 | `src/shared/ui/fact-list.tsx` | `LogInfoList` | `Typography` eyebrow | `LogInfoList` 는 `ul` 이고 값이 문자열뿐이며 늘 자른다. `time`, 스위치, 여러 줄, 두 열을 넣지 못한다 |
 | `src/shared/ui/fact-tiles.tsx` | `UserCard` 의 `stats` | `typographyVariants` 의 metric, submetric | `UserCard` 의 수치 칸은 따로 내보내지 않는다 |
 | `src/shared/ui/tag-badges.tsx` | `Badge` | `Badge`, `badgeVariants` | `Badge` 에는 `asChild` 가 없어 링크 태그는 `badgeVariants` 를 쓴다 |
@@ -96,13 +98,14 @@
 | `src/shared/ui/password-input.tsx` | `InputGroup` | `InputGroup`, `InputGroupAddon`, `Input`, `Button`(`bar-icon`) | 보기 버튼과 상태가 없다. 보기 버튼에 초점이 있으면 묶음의 초점 테두리를 꺼서 한 줄만 남긴다 |
 | `src/shared/ui/switch-field.tsx` | `Switch` | `Switch`, `FieldLabel`, `FieldDescription` | `Switch` 에는 이름표와 설명 자리가 없다 |
 | `src/shared/ui/checkbox-field.tsx` | `Checkbox` | `Checkbox`, `Label`, `FieldDescription`, `FieldError` | `Checkbox` 에는 이름표 자리와 `aria-invalid` 의 모양이 없다. 오류 테두리와 그때의 초점 색을 클래스로 더한다 |
-| `src/shared/ui/labeled-slider.tsx` | `Slider` | `Slider`, `Field`, `FieldLabel` | 이름과 값을 보이는 자리가 없다. Radix 가 `touch-action: none` 을 style 로 주어 클래스로는 바뀌지 않으므로 `style` 로 `pan-y` 를 준다. 채움은 `[data-slot=slider-range]` 로 숨긴다. 손잡이에 `aria-valuetext` 를 넘길 수 없다 |
+| `src/shared/ui/labeled-slider.tsx` | `Slider` | `Slider`, `Field`, `FieldLabel` | 이름과 값을 보이는 자리가 없다. Radix 가 `touch-action: none` 을 style 로 주어 클래스로는 바뀌지 않으므로 `style` 로 `pan-y` 를 준다. 채움은 `[data-slot=slider-range]` 로 숨긴다. 손잡이에 이름은 넘어가지만 `aria-valuetext` 는 넘길 수 없다 |
 | `src/shared/ui/option-select.tsx` | `NativeSelect` | `NativeSelect` | 값의 타입, 고르기 전 상태, 막대 모양이 없다. `className` 이 바깥 칸에만 붙어 안쪽은 `[&>select]` 로 바꾼다. 바깥 칸에 `data-slot` 을 줄 수 없어 `option-select` 는 `select` 에 있다 |
 | `src/shared/ui/swatch-select.tsx` | `Select` | `Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `ColorSwatch` | 항목에 견본과 말줄임을 넣는다. `SelectContent` 에 최대 폭이 없고 항목의 글자 칸이 줄어들지 않아 클래스로 더한다. 목록에 없는 값을 주면 안내 문구도 없이 비므로 빈 값으로 바꿔 넘기고, 폼을 초기화할 때 오는 빈 값은 무시한다 |
 | `src/shared/ui/segmented-control.tsx` | `ToggleGroup` | `ToggleGroup`, `ToggleGroupItem` | 고른 칸을 다시 누르면 빈 값이 온다. 폭 채우기, 여러 줄 격자, 말줄임이 없다. 묶음이 `overflow-hidden` 이라 막대 안에서 줄어들며 뒤쪽 항목이 잘린다. `flush` 이고 `isFullWidth` 가 아니면 `shrink-0` 을 준다 |
 | `src/shared/ui/swatch-radio-item.tsx` | `RadioGroupItem` | `RadioGroupItem` | 색 고르기 컴포넌트가 없다. 가운데 점을 숨기고 바깥 1px 링으로 고른 것을 보인다 |
 | `src/shared/ui/color-picker.tsx` | `RadioGroup` | `RadioGroup`, `SwatchRadioItem` | 색 고르기 컴포넌트가 없다 |
-| `src/shared/ui/date-input.tsx` | `DatePicker` | `DatePicker`, `Button`(`icon-sm`) | `Date` 대신 `YYYY-MM-DD` 를 주고받고 비우기 버튼을 둔다. 768px 미만에서는 16px 날짜가 135px 칸에 들어가도록 끝 여백을 4px 로 줄인다. 1.0.0 에는 `2026.12.25` 표기, 직접 입력, 오늘 표시, 막힌 날, `aria-invalid`, `aria-describedby`, `ref` 가 없다 |
+| `src/shared/ui/hex-color-input.tsx` | `Input` | `Input` | hex 글자와 색 고르기를 묶은 입력이 없다. 확정한 때만 값을 알린다 |
+| `src/shared/ui/date-input.tsx` | `DatePicker` | `DatePicker`, `Button`(`icon-sm`) | `Date` 대신 `YYYY-MM-DD` 를 주고받고 비우기 버튼을 둔다. 768px 미만에서는 16px 날짜가 135px 칸에 들어가도록 끝 여백을 4px 로 줄인다. `2026.12.25` 표기, 직접 입력, 오늘 표시는 `DatePicker` 에서 기본으로 꺼져 있어 여기서 켠다 |
 | `src/shared/ui/time-select.tsx` | `NativeSelect` | `OptionSelect` | 시각을 고르는 컴포넌트가 없다 |
 | `src/shared/ui/file-picker-input.tsx` | 없음 | 없음 | 파일을 고르는 컴포넌트가 없다. `Input` 은 보이는 입력이라 숨긴 입력에 맞지 않는다 |
 | `src/shared/styles/mobile-input.css` | 없음 | 없음 | 768px 미만에서 입력 글자를 16px 로 키우는 규칙이 없다 |
@@ -120,6 +123,7 @@
 | `src/shared/ui/action-alert.tsx` | `Alert` | `Alert`, `AlertDescription` | `Alert` 에 버튼 자리가 없다. `AlertTitle` 은 `h5` 라 제목 단계를 건너뛰고 줄 높이가 글자 크기와 같아 두 줄이 붙는다 |
 | `src/shared/ui/load-error.tsx` | `Alert` | `ActionAlert`, `RetryButton` | 조회 실패의 두 모양(구역, 화면 전체)을 한 곳에 둔다 |
 | `src/shared/ui/page-notice.tsx` | `Empty` | `Typography` | `Empty` 의 제목은 `p` 라 화면 제목으로 쓸 수 없다 |
+| `src/shared/ui/not-found-notice.tsx` | `Empty` | `PageNotice` | 404 의 그림과 `ERROR 404` 표식을 고정한다 |
 | `src/shared/ui/empty-state.tsx` | `Empty` | `Empty` | 세 크기와 그림을 그리는 조건을 한 곳에 둔다 |
 | `src/shared/ui/loading-region.tsx` | `Skeleton` | 없음 | 뼈대 묶음의 이름과 `aria-busy` 를 맡는 컴포넌트가 없다 |
 | `src/shared/ui/refresh-region.tsx` | 없음 | 없음 | 이전 결과를 흐리게 남기는 컴포넌트가 없다 |
@@ -141,7 +145,7 @@
 | `src/features/option-combobox/option-combobox.tsx` | `Combobox` | `Popover`, `Button`, `Input`, `Badge`, `CountText` | `Combobox` 는 36px 막대의 칸 모양과 고른 수 배지, 고정폭 항목, 여러 개 고르기, 상한, 새로 만들기, 개수, 코드, 찾을 말(`keywords`), 맺음 줄, `id`, `ref`, `aria-invalid`, `aria-describedby` 를 받지 않는다. 한글 조합 중의 Enter 도 막지 않는다 |
 | `src/features/option-combobox/option-row.tsx` | `Combobox` 의 항목 | 없음 | 항목만 따로 내보내지 않는다. 막힌 항목과 눌러도 검색칸에 남는 초점이 필요하다 |
 | `src/features/image-tile/image-tile.tsx` | `MediaImage` | `MediaImage` | 그림을 누르는 버튼과 메뉴가 열린 표시가 없다. `srcSet` 과 `sizes` 는 `MediaImage` 가 `img` 로 넘기므로 그대로 쓴다. 실패한 자리의 안쪽 여백 12px 은 작은 타일에 커서 4px 로 줄인다 |
-| `src/features/attachment-images/attachment-images.tsx` | `LogFeed` 의 첨부 그림 | `MediaImage`, `ImageLightbox` | `LogFeed` 의 첨부 그림은 따로 내보내지 않는다. `ImageLightbox` 1.0.0 은 불러오는 중을 받지 않고, 실패하면 문구 대신 `alt` 를 보인다 |
+| `src/features/attachment-images/attachment-images.tsx` | `LogFeed` 의 첨부 그림 | `MediaImage`, `ImageLightbox` | `LogFeed` 의 첨부 그림은 따로 내보내지 않는다. 작은 그림의 격자, 원본 링크, 인쇄할 때의 이름과 주소를 더한다 |
 | `src/features/issued-secret/issued-secret.tsx` | `Alert` | `CopyButton`, `Button` | `Alert` 는 전체를 읽어 비밀 값까지 읽힌다. 알리는 글과 값을 나눈다. `CodeBlock` 은 줄을 바꾸지 않는다 |
 
 ## 셸과 메뉴
@@ -154,7 +158,7 @@
 | `src/features/app-shell/page-frame-bar.tsx` | 없음 | `PageBar` | 셸 안에서만 휴대폰에서 막대를 위에 붙인다. 공개 틀에는 붙는 머리말이 따로 있다 |
 | `src/features/app-shell/page-frame.tsx` | 없음 | `VirtualScroll`, `PageFrameBar`, `PageBarBack` | 제목 막대, 도구 줄, 스크롤 본문, 하단 바를 묶는 화면 틀이 없다. 본문 끝의 1px 를 잘라 하단 바의 위 선과 겹치지 않게 한다 |
 | `src/features/app-shell/sidebar-nav.tsx` | `Sidebar` | `SidebarNavLink` | 이름 있는 `nav` 와 하위 메뉴의 켜짐 판정을 더한다 |
-| `src/features/app-shell/sidebar-nav-link.tsx` | `SidebarNavItem` | `SidebarNavItem`, `Tooltip`, `CountText` | 접힌 항목의 `title` 은 초점에서 보이지 않아 비우고 `Tooltip` 을 쓴다. 오른쪽 값의 자리가 없어 개수는 이름 칸 안에 넣는다. 자리가 생기면 바꾼다 |
+| `src/features/app-shell/sidebar-nav-link.tsx` | `SidebarNavItem` | `SidebarNavItem`, `Tooltip`, `CountText` | 접힌 항목의 `title` 은 초점에서 보이지 않아 비우고 `Tooltip` 을 쓴다. 개수는 0 을 흐리게 하고 천 단위를 끊으려고 `CountText` 로 이름 칸 안에 넣는다. `trailing` 으로 옮길 수 있다 |
 | `src/features/app-shell/sidebar-footer.tsx` | `Sidebar` 의 `footer` | `ThemeButton`, `LocaleDropdown` | `footer` 는 자리만 준다. 접으면 40px 칸을 세로로 쌓는다 |
 | `src/features/account-menu/account-menu.tsx` | `DropdownMenu` | `DropdownMenu`, `Button` `bar-sm`, `Spinner`, `UserAvatar` | 계정 메뉴 컴포넌트가 없다 |
 | `src/features/account-menu/account-summary.tsx` | `DropdownMenuLabel` | `UserAvatar` | `DropdownMenuLabel` 은 이름과 이메일을 대문자로 바꾼다 |
@@ -191,6 +195,7 @@
 | `src/features/comment/comment-manage-menu.client.tsx` | `DropdownMenu` | `ActionMenu`, `BusyButton` | 비밀과 삭제 항목을 고르는 규칙을 한 곳에 둔다. `DropdownMenuTrigger` 의 `disabled` 는 초점을 잃어 처리 중에는 여는 글쇠와 누름만 막는다 |
 | `src/features/reaction-toggle/reaction-toggle.tsx` | `Toggle` | `Button`, `BarIconButton`, `CountText` | `Toggle` 은 켜지면 배경이 바뀌고, 로그인하지 않은 사람의 링크로 그릴 수 없다. 수가 없는 칸은 툴팁이 있는 `BarIconButton` 으로 그리고, 배경을 반전하는 `isActive` 대신 `aria-pressed` 를 넘긴다 |
 | `src/features/post-flags/post-flags.tsx` | `DropdownMenu` | `ActionMenu`, `BarIconButton`, `Spinner` | 글의 세 상태를 바꾸는 항목과 저장 중 표시를 한 곳에 둔다 |
+| `src/widgets/post/post-admin-menu.client.tsx` | `DropdownMenu` | `PostFlags`, `ConfirmDialog` | 글 관리 메뉴에 저장, 삭제, 충돌 안내를 잇는다 |
 
 ## 리치 텍스트와 글쓰기
 
@@ -202,7 +207,7 @@
 | `src/features/rich-text/rich-text-url-popover.tsx` | `Popover` | `Popover`, `EditorToolbarButton`, `RichTextPopoverField` | 적용한 뒤 초점을 본문에 두는 규칙을 한 곳에 둔다 |
 | `src/features/rich-text/rich-text-image-alt-popover.tsx` | `Popover` | `Popover`, `EditorToolbarButton`, `RichTextPopoverField` | 그림을 올린 뒤 저절로 열리는 신호를 받는다 |
 | `src/features/rich-text/rich-text-status-bar.tsx` | `Editor` 의 상태 줄 | `CountText`, `RatioText` | `Editor` 의 상태 줄은 따로 내보내지 않는다 |
-| `src/features/rich-text/rich-text-content.tsx` | `Markdown` | `Prose`, `MediaImage`, `CodeBlock` | `Markdown` 은 마크다운 원문만 받는다. `MediaImage` 는 실패하면 문구 대신 `alt` 를 보인다. 실패 문구 속성이 생기면 넘긴다 |
+| `src/features/rich-text/rich-text-content.tsx` | `Markdown` | `Prose`, `MediaImage`, `CodeBlock` | `Markdown` 은 마크다운 원문만 받는다. 그림이 실패하면 `alt` 를 문구보다 먼저 보인다. 이유를 알리려면 `failureMessage` 를 넘긴다 |
 | `src/features/board/post-form.tsx` | `Field` | `FormField`, `Input`, `FieldDescription`, `FieldError`, `Marker`, `ActionAlert`, `BottomBar`, `BarButton`, `CharacterCount`, `UnsavedChangesGuard` | 글쓰기 화면의 구역, 검증, 잠금을 묶는 컴포넌트가 없다 |
 | `src/features/board/post-option-field.tsx` | `ToggleGroup`, `NativeSelect` | `Field`, `FieldLabel`, `FormField`, `SegmentedControl`, `OptionSelect` | 값의 수에 따라 나란한 버튼과 선택 상자를 고른다. `FormField` 의 이름표는 `label` 이라 버튼 묶음의 이름으로 쓸 수 없어 그때만 `FieldLabel asChild` 를 쓴다 |
 
@@ -213,13 +218,13 @@
 | `src/features/markdown/render-markdown.ts` | `Markdown` | `CodeBlock`, `Table` | `Markdown` 은 중첩 목록을 한 단계로 펴고 각주, 제목 내리기, `srcSet` 이 없다 |
 | `src/features/markdown/render-html.ts` | 없음 | `CodeBlock`, `Table` | `Markdown` 은 HTML 을 받지 않는다 |
 | `src/features/markdown/markdown-components.tsx` | `Table` | `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell` | `tfoot` 과 `caption` 에 맞는 것이 없어 태그를 그대로 쓴다. 머리의 대문자는 `normal-case` 로 끈다 |
-| `src/features/markdown/markdown-code-block.tsx` | `CodeBlock` | `CodeBlock` | 문구는 `LocaleProvider` 가 준다. 따옴표 밖 주소의 `//` 뒤가 주석 색이 된다 |
+| `src/features/markdown/markdown-code-block.tsx` | `CodeBlock` | `CodeBlock` | 문구는 `LocaleProvider` 가 준다. |
 | `src/features/markdown/markdown-heading.tsx` | `Markdown` 의 제목 | 없음 | 제목만 따로 내보내지 않는다. 크기는 `prose.css` 가 정한다 |
 | `src/features/markdown/markdown-link.tsx` | `Markdown` 의 링크 | 없음 | `next/link`, 제목 링크, 각주에서 돌아가는 링크가 필요하다 |
 | `src/features/markdown/markdown-list-item.tsx` | `Markdown` 의 목록 | 없음 | 문단이나 목록이 든 항목과 체크 항목을 함께 그려야 한다 |
 | `src/features/markdown/markdown-task-checkbox.tsx` | `Checkbox` | 없음 | `Checkbox` 는 누르는 컨트롤이다. 여기서는 상태만 보인다 |
 | `src/features/markdown/markdown-image-element.tsx` | `MediaImage` | `MarkdownImage` | 본문의 `img` 가 가진 크기와 클래스를 읽어 그림 조각에 넘긴다 |
-| `src/features/markdown/markdown-image.client.tsx` | `MediaImage` | 없음 | `MediaImage` 는 1.0.0 에서 대체 텍스트를 실패 문구보다 먼저 보이고, 불러오기 전에 그림을 숨기며, 설명과 맞춘 폭이 없다. `MediaImage` 와 `Skeleton` 은 `div` 라 문단 안에 넣지 못한다. 같은 모양의 `span` 을 쓴다 |
+| `src/features/markdown/markdown-image.client.tsx` | `MediaImage` | 없음 | `MediaImage` 는 불러오기 전에 그림을 숨기고 설명과 맞춘 폭이 없다. `MediaImage` 와 `Skeleton` 은 `div` 라 문단 안에 넣지 못한다. 같은 모양의 `span` 을 쓴다 |
 
 ## 소개, 약관, 공유 이미지
 
@@ -247,7 +252,7 @@
 | `src/features/ai-chat/ai-chat-cancel-button.tsx` | `Button` | `BarButton` | 답변이 끝나면 사라지는 칸이라, 키보드 초점이 있었으면 입력칸으로 옮긴다. 사라지는 버튼의 초점을 옮기는 컴포넌트가 없다 |
 | `src/features/ai-chat/ai-chat-model-bar.tsx` | `NativeSelect` | `OptionSelect`(`bar`) | 여러 선택 상자가 폭을 나누는 막대가 없다. 막대 폭이 768px 이상이면 칸마다 232px 다. 옆 패널에도 들어가므로 화면이 아니라 막대의 폭으로 나눈다 |
 | `src/features/calendar-event-form/calendar-event-fields.tsx` | `Field` | `FormField`, `CheckboxField`, `SwatchSelect`, `Textarea` | 일정 폼이 없다. 칸의 폭이 288px 보다 좁으면 간격이 12px 이고 종일 일정의 두 날짜를 나란히 둔다 |
-| `src/features/calendar-event-form/calendar-event-date-row.tsx` | `DatePicker` | `FormField`, `DateInput`, `TimeSelect` | 날짜와 시각을 한 줄에 두는 컴포넌트가 없다. 1.0.0 의 `DatePicker` 는 `aria-invalid`, `aria-describedby` 를 받지 않아 날짜 오류는 이름표와 문구로만 보인다 |
+| `src/features/calendar-event-form/calendar-event-date-row.tsx` | `DatePicker` | `FormField`, `DateInput`, `TimeSelect` | 날짜와 시각을 한 줄에 두는 컴포넌트가 없다. 두 칸이 오류 하나를 함께 쓴다 |
 | `src/features/calendar-event-form/calendar-text-field.tsx` | `Input` | `FormField`, `Input` | 오류를 잇고 글자를 조합하는 중의 Enter 를 막는다 |
 | `src/features/calendar-event-form/calendar-color-field.tsx` | `Field` | `Field`, `FieldLabel`, `FieldError`, `ColorPicker` | 입력 하나가 아닌 묶음이라 `FormField` 의 `htmlFor` 를 쓸 수 없다 |
 | `src/features/calendar-group-form/calendar-group-fields.tsx` | `Field` | `CalendarTextField`, `CalendarColorField` | 그룹 폼이 없다 |
@@ -259,7 +264,7 @@
 | 파일 | 가장 가까운 Sharpening | 안에서 쓰는 것 | 직접 만든 이유와 못 쓰는 속성 |
 | --- | --- | --- | --- |
 | `src/features/site-settings-form/site-settings-form.client.tsx` | 없음 | `VirtualScroll`, `PageBar`, `SaveBar`, `ActionAlert`, `BusyButton`, `UnsavedChangesGuard` | 폼의 값, 저장, 충돌을 묶는다 |
-| `src/features/site-settings-form/site-profile-section-editor.client.tsx` | `Field` | `SectionBar`, `SettingsRow`, `DateInput` | 이름표, 입력, 설명을 한 줄에 놓는 행은 `SettingsRow` 를 쓴다. `DatePicker` 에 `aria-invalid` 와 `aria-describedby` 가 없어 시작일의 설명과 오류를 입력에 잇지 못한다 |
+| `src/features/site-settings-form/site-profile-section-editor.client.tsx` | `Field` | `SectionBar`, `SettingsRow`, `DateInput` | 이름표, 입력, 설명을 한 줄에 놓는 행은 `SettingsRow` 를 쓴다. |
 | `src/features/site-settings-form/site-profile-text-field.client.tsx` | `Field` | `SettingsRow`, `Input` | 위와 같다. 같은 행이 여섯 번 나온다 |
 | `src/features/site-settings-form/site-link-section-editor.client.tsx` | 없음 | `SectionBar`, `BarButton` | 줄마다 끝 칸의 폭이 같도록 `ul` 이 격자의 열을 정한다 |
 | `src/features/site-settings-form/site-link-row-editor.client.tsx` | `Item` | `Button`(`icon-xs`, `bar-sm`), `Badge`, `BarIconButton` | `Item` 은 문자열만 받아 입력을 넣지 못한다. `icon-xs` 의 터치 영역(44px)이 겹치지 않게 터치 화면에서 간격을 20px 로 벌린다. 순서 버튼은 끝에 닿아도 초점이 남도록 `disabled` 대신 `aria-disabled` 를 쓴다 |
@@ -273,7 +278,7 @@
 
 ## gumyo 관리 화면
 
-기준은 `@sharpening/core` 1.1.0 이다. 같은 이유로 만든 조각은 한 줄에 묶었다. 모양은 Sharpening 의 운영 관리 콘솔 예시를 따른다.
+같은 이유로 만든 조각은 한 줄에 묶었다. 모양은 Sharpening 의 운영 관리 콘솔 예시를 따른다.
 
 ### 조각
 

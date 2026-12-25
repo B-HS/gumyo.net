@@ -8,7 +8,7 @@
 - 코드는 `src/{app,widgets,features,entities,shared}` 에 있다. 폴더와 파일의 이름은 [구조 문서](./memory/single-app/structure.md)에 있다.
 - 결과물은 컨테이너 하나이고 서버 한 대에서 nginx 뒤에 띄운다. 이미지는 서버 밖에서 만든다.
 - 디자인은 npm 에 배포된 Sharpening(`@sharpening/core`, `@sharpening/css`)을 쓴다. Sharpening 의 코드는 이 레포에 없다. [적용 방향](./acknowledge/2026-12-23-sharpening-direction.md)
-- 합치기 전의 앱 11개(`apps/*`)와 공용 패키지 2개(`packages/*`)는 비교가 끝날 때까지 남긴다. 고치지 않는다.
+- 합치기 전의 앱 11개는 지웠다. 비교할 때는 이 레포의 커밋 `3ceb6e3` 을 [따로 받아](./memory/development-pitfalls.md) 띄운다.
 
 ## 사이트
 
@@ -39,11 +39,12 @@
 - 사이트마다 다른 언어 처리, 로그인이 필요한 주소, CSP 는 `src/shared/proxy/site-proxy-config.ts`, 모든 사이트에 같은 보안 헤더는 `src/shared/proxy/security-headers.ts` 에 있다. `next.config.ts` 에 헤더와 rewrite 를 두지 않는다.
 - hub 로그인을 쓰는 사이트의 `/api/auth/*` 는 proxy 가 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다.
 - `/api/health` 는 Host 와 관계없이 답한다. 컨테이너의 상태 확인이 쓴다.
+  DB 와 hub 를 확인하게 바꾸지 않는다. 한 사이트의 장애가 모든 사이트가 든 컨테이너의 장애로 보인다.
 - 주소 규칙의 자세한 내용과 이유는 [구조 문서](./memory/single-app/structure.md)의 "주소와 proxy" 에 있다.
 
 ## hub 와의 관계
 
-hub(b-hub)는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 메일, 이력서, 기사 데이터를 가지고 배지 그림을 그린다. 원본은 TypeScript(`dev`)이고 Rust 로 옮긴 버전이 `rust-migration` 브랜치에 있다. 새 화면은 Rust 버전의 API 를 쓴다. 운영에서는 Rust 버전을 아직 쓰지 않으므로 도메인을 옮기기 전에 hub 를 먼저 배포한다.
+hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 메일, 이력서, 기사 데이터를 가지고 배지 그림을 그린다. 원본은 TypeScript(`dev`)이고 Rust 로 옮긴 버전이 `rust-migration` 브랜치에 있다. 새 화면은 Rust 버전의 API 를 쓴다. 운영에서는 Rust 버전을 아직 쓰지 않으므로 도메인을 옮기기 전에 hub 를 먼저 배포한다.
 
 - 화면은 hub 가 그리지 않는다. 관리 화면은 `gumyo.net/admin` 과 `gumyo.net/manage` 다.
 - 서버와 브라우저가 부르는 주소가 다를 수 있다. 이름과 기본값은 [환경변수](./memory/environment.md)에 있다.
@@ -57,9 +58,9 @@ hub(b-hub)는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, �
 
 ## 의존성
 
-- 패키지는 루트 `package.json` 에 적는다. `apps/` 와 함께 쓰는 버전은 `workspaces.catalog` 에 있다.
+- 패키지와 버전은 루트 `package.json` 에 바로 적는다.
 - lock 은 루트 `bun.lock` 하나다. 형식은 2 이고 Bun 1.4 이상이 필요하다. `packageManager` 를 `bun@1.4.5` 로 고정했다.
-- 격리 설치라서 `package.json` 에 선언하지 않은 패키지는 가져올 수 없다. workspace 를 없앤 뒤에도 같도록 `bunfig.toml` 에 `linker` 를 적었다.
+- 격리 설치라서 `package.json` 에 선언하지 않은 패키지는 가져올 수 없다. `bunfig.toml` 의 `linker` 가 정한다.
 
 ## 명령
 
@@ -77,7 +78,7 @@ hub(b-hub)는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, �
 | 컨테이너로 띄우기 | `docker compose -f deploy/compose.example.yaml up --build --wait`. 키를 먼저 넣는다. 파일 위의 설명을 따른다. 주소는 `http://<사이트>.localhost:3600` |
 | 이미지 만들기 | GitHub Actions 의 "컨테이너 이미지" 를 손으로 실행한다. 만들고 검사만 한다. 올리거나 배포하지 않는다 |
 
-루트 명령은 `src`, `tests`, `scripts` 와 루트 설정 파일만 다룬다. `apps/`, `packages/`, `cloudflare/` 는 읽지 않는다.
+루트 명령은 `src`, `tests`, `scripts` 와 루트 설정 파일만 다룬다. `cloudflare/` 는 읽지 않는다.
 
 DB 와 자료:
 
@@ -101,7 +102,7 @@ DB 와 자료:
 | 가짜 API 로 mail 의 화면을 찍고 재기 | `node docs/utils/visual-qa/mail/matrix.mjs`. [설명](./utils/visual-qa/mail/README.md) |
 | 옛 앱과 새 앱을 같은 자료로 띄우고 비교 | `bun --no-env-file docs/utils/local-hub/stack.ts start <사이트> --slot <번호>`. [설명](./utils/local-hub/README.md) |
 
-옛 앱은 작업 폴더의 `apps/` 가 아니라 커밋 `3ceb6e3` 을 따로 받은 폴더에서 띄운다. [이유](./memory/development-pitfalls.md)
+옛 앱은 커밋 `3ceb6e3` 을 따로 받은 폴더에서 띄운다. [방법](./memory/development-pitfalls.md)
 
 ## 배포
 

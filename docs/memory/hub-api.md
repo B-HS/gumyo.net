@@ -1,6 +1,6 @@
 # hub API
 
-이 앱이 부르는 hub API 의 약속이다. 새로 더할 API 와 화면마다의 입력, 출력은 [hub 에 추가할 API](./single-app/hub-api.md)에 있다. 여기에는 부르는 쪽이 알아야 할 규칙만 적는다.
+이 앱이 부르는 hub API 의 약속이다. 화면마다 부르는 API 의 입력과 출력은 [따로](./single-app/hub-api.md) 있다. 여기에는 부르는 쪽이 알아야 할 규칙만 적는다.
 
 - 이 문서와 hub 의 코드가 다르면 hub 의 코드를 따른다. 응답의 모양은 `src/entities` 의 `*.schema.ts` 가 검사한다.
 - 권한은 적지 않는다. hub 저장소의 `docs/memory/endpoint-permissions.md` 가 정본이다. hub 가 코드에서 만들어 내는 표다. 블로그의 관리용 주소는 전에 admin 만 썼지만 지금은 editor 도 쓴다. blog 의 화면은 admin 만 관리자로 본다.
@@ -36,6 +36,8 @@
 - 블로그의 옛 로그 목록은 쪽 정보가 `data` 안에 있다: `{ content, totalElements, totalPages, prev, next }`.
 - 시각은 UTC 의 ISO 8601 이고 블로그의 시각은 초 단위로 내린다. 입력에 시간대가 없으면 UTC 로 읽는다. 블로그의 발행 시각은 앱의 스키마가 시간대를 요구한다.
 - `parse-api-response.ts` 는 오류 본문에서 `code` 와 `message` 를 뺀 나머지를 `details` 에 담는다.
+- 한도 초과는 코드가 아니라 상태 429 로 가린다. hub 의 코드는 `RATE_LIMIT_EXCEEDED` 이고 iidx-rank 와 trip 의 자체 API 는 `RATE_LIMITED` 다.
+- AI 답변은 SSE 로 온다. `done` 이벤트가 와야 끝난 답이다. 오지 않고 끊기면 오류로 다룬다. 앞에 둔 프록시가 응답을 모으면 답이 한꺼번에 나온다. nginx 예시는 `proxy_buffering off` 다.
 
 세션(`GET /api/auth/get-session`)은 `user` 옆에 `permissions` 와 `timezone` 을 준다. `permissions` 는 `{ post: ['read', 'write'] }` 모양이고 권한이 없으면 `{}` 다. gumyo 는 역할의 이름이 아니라 이 값으로 화면을 정한다.
 
@@ -97,6 +99,7 @@
 - 서버의 조회에는 `track=false` 를 붙인다. 조회수는 브라우저가 따로 보고한다.
 - `/api/blog/posts/feed` 는 공개한 글을 본문 없이 5,000편까지 한 번에 준다. 사이트맵, 피드, `llms.txt` 가 쓴다.
 - 카테고리와 태그의 글 수는 공개한 글만 센다. 관리자가 아니면 공개한 글이 있는 태그만 온다. 관리 화면의 목록은 쿠키를 싣는 조회로 받는다.
+- 카테고리를 숨겨도 그 카테고리의 글은 계속 공개된다. 글을 감추려면 글마다 숨긴다.
 - hub 가 그리는 글 썸네일은 3600초 저장된다. blog 는 쓰지 않고 공유 그림을 직접 그린다.
 
 ## 댓글과 로그
