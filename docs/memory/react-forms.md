@@ -4,7 +4,7 @@
 
 - `useForm` 을 쓰는 `src/features`, `src/widgets` 의 폼
 - `src/shared/ui/form-field.tsx`, `dialog-form.tsx`, `unsaved-changes-guard.tsx`, `prevent-composing-enter.ts`
-- `src/features/trip/sortable-rows/`
+- `src/features/sortable-rows/`, `src/features/trip/sortable-rows/`, `src/features/rirekisyo/document-form/`
 - `src/shared/styles/mobile-input.css`
 
 ## 리포트

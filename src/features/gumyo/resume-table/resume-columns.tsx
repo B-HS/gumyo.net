@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { OwnResumeSummary } from '@entities/gumyo/resume-document/resume-document.schema'
+import type { OwnResumeSummary } from '@entities/japanese-resume/own-resume.schema'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { RESUME_TYPE_LABEL, SHOWN_ON_SITE_LABEL } from '@features/gumyo/resume-label/resume-label.constant'
 import { RESUME_VISIBILITY_LABEL } from '@features/gumyo/resume-label/resume-visibility-label.constant'

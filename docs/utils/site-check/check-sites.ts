@@ -32,7 +32,7 @@ const COMMON_HEADERS = {
 }
 const SITES_WITH_CSP: readonly SiteId[] = ['gumyo', 'luck', 'mail', 'scan-cropper', 'storage', 'trender']
 const SITES_WITHOUT_SUBDOMAIN_HSTS: readonly SiteId[] = ['gumyo']
-const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['mail', 'trender']
+const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['mail', 'rirekisyo', 'trender']
 const SITES_WITH_COOKIE_LOCALE: readonly SiteId[] = ['storage']
 const SITES_WITH_REQUIRED_PREFIX: readonly SiteId[] = ['mail']
 const DEFAULT_ICON_COUNT = 1

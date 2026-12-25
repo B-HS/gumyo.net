@@ -65,7 +65,8 @@
 - `render-markdown.ts` 는 blog 편집기의 미리보기처럼 브라우저에서도 돈다. 이 파일과 `rehype-body-steps.ts` 처럼 함께 쓰는 단계에 `rehype-parse` 나 `server-only` 를 넣지 않는다. 외부 HTML 을 읽는 코드는 `render-html.ts` 에만 둔다.
 - 외부 HTML 의 링크는 `/` 로 시작해도 `next/link` 로 그리지 않는다. 원문 사이트의 경로라 이 앱에 없는 주소를 미리 부른다. 그림의 대체 글에 적는 크기 문법도 마크다운에서만 읽는다.
 - trender 의 저장된 본문은 HTML 과 마크다운이 섞여 있다. 고르는 방법은 [trender 문서](./sites/trender.md)의 함정에 있다.
-- calendar 와 trip 의 AI 답변에서는 그림 구문을 뺀다(`src/features/ai-chat/ai-chat-message.tsx`). 일정 내용이 그림 주소에 실려 밖으로 나갈 수 있다. 마크다운 출력을 합칠 때 빠뜨리지 않는다.
+- calendar, trip, rirekisyo 의 AI 답변은 목록만 `src/features/ai-chat/ai-chat-markdown.tsx` 가 그리고 나머지는 Sharpening 의 `Markdown` 이 그린다. `Markdown` 은 중첩 목록을 풀고 번호를 늘 1 부터 매긴다.
+- calendar, trip, rirekisyo 의 AI 답변에서는 그림 구문을 뺀다(`src/features/ai-chat/ai-chat-message.tsx`). 일정 내용이 그림 주소에 실려 밖으로 나갈 수 있다. 마크다운 출력을 합칠 때 빠뜨리지 않는다.
 
 ## 넘치는 본문
 

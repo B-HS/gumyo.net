@@ -13,6 +13,8 @@ export type BarSheetProps = PropsWithChildren<{
     accessibleTitle?: string
     description: string
     closeLabel: string
+    /** Cells in front of the close button. */
+    headerActions?: ReactNode
     footer?: ReactNode
     contentClassName?: string
     /** Takes the focus when the sheet opens, in place of its first button. */
@@ -45,6 +47,7 @@ export const BarSheet: FC<BarSheetProps> = ({
     accessibleTitle,
     description,
     closeLabel,
+    headerActions,
     footer,
     contentClassName,
     initialFocusRef,
@@ -78,9 +81,12 @@ export const BarSheet: FC<BarSheetProps> = ({
                     variant={variant}
                     title={accessibleTitle ? title : <SheetTitle className='truncate text-xs leading-normal'>{title}</SheetTitle>}
                     end={
-                        <SheetClose asChild>
-                            <CloseBarButton label={closeLabel} className={line} />
-                        </SheetClose>
+                        <>
+                            {headerActions}
+                            <SheetClose asChild>
+                                <CloseBarButton label={closeLabel} className={line} />
+                            </SheetClose>
+                        </>
                     }
                 />
                 <div tabIndex={0} className='relative flex min-h-0 flex-1 flex-col overflow-y-auto focus-visible:-outline-offset-1'>

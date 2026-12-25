@@ -5,4 +5,4 @@
 
 @source '.';
 @source '../../../{widgets,features,entities,shared}';
-@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,iidx-rank,keyboard-studio,luck,mail,resume,scan-cropper,storage,trender,trip}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,iidx-rank,keyboard-studio,luck,mail,resume,rirekisyo,scan-cropper,storage,trender,trip}';

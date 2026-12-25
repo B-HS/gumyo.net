@@ -68,6 +68,12 @@ describe('사이트', () => {
         ])
     })
 
+    test('일본식 이력서의 공통 데이터는 japanese-resume 에 두라고 알려 준다', () => {
+        expect(check(importing('features/photo-field/photo', 'entities/rirekisyo/document/document'))).toEqual([
+            'src/features/photo-field/photo.ts: @entities/rirekisyo/document/document: 공통 코드가 사이트 폴더를 가져온다. 여러 사이트가 쓰는 데이터는 src/entities/japanese-resume 에 둔다',
+        ])
+    })
+
     test('자기 사이트, 공통 코드, 문구를 고르는 파일은 통과한다', () => {
         expect(check(importing('app/sites/trip/page', 'widgets/trip/app-shell/app-shell'))).toEqual([])
         expect(check(importing('features/trip/day-list/day-list', 'features/comment/comment-form'))).toEqual([])

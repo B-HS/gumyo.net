@@ -1,6 +1,6 @@
 # gumyo.net
 
-사이트 13개를 Next.js 앱 하나로 합쳤다. 코드는 레포 루트의 `src/` 에 쓴다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md`, 환경변수는 `docs/memory/environment.md`, 사이트마다의 규칙은 `docs/memory/sites/`, 폴더와 파일의 이름은 `docs/memory/single-app/structure.md` 에 있다.
+사이트 14개를 Next.js 앱 하나로 합쳤다. 코드는 레포 루트의 `src/` 에 쓴다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md`, 환경변수는 `docs/memory/environment.md`, 사이트마다의 규칙은 `docs/memory/sites/`, 폴더와 파일의 이름은 `docs/memory/single-app/structure.md` 에 있다.
 
 ## 레이어
 
@@ -35,4 +35,4 @@
 ## 디자인
 
 - Sharpening(`@sharpening/core`, `@sharpening/css`)을 쓴다. 직접 만들기 전에 Sharpening 과 공통 조각에 있는지 먼저 찾는다.
-- resume 은 제출용 이력서다. 본문은 레이아웃과 글자를 유지하고 떠 있는 버튼과 알림만 Sharpening 컴포넌트를 쓴다.
+- resume 은 제출용 이력서다. 본문은 레이아웃과 글자를 유지하고 떠 있는 버튼과 알림만 Sharpening 컴포넌트를 쓴다. rirekisyo 의 인쇄 본문도 배치를 바꾸지 않는다.

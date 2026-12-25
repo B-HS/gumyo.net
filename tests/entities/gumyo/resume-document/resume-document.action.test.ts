@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { createEmptyResumeContent, RESUME_TYPES } from '@entities/gumyo/resume-document/resume-content.schema'
+import { createEmptyResumeContent } from '@entities/gumyo/resume-document/resume-content.schema'
+import { RESUME_TYPES } from '@entities/japanese-resume/own-resume.schema'
 import { LOGIN_COOKIE, setUpFakeHub, TIMESTAMP } from '@tests/support/fake-hub'
 
 const { createResumeAction, deleteAnyResumeAction, deleteResumeAction, setResumeVisibilityAction, updateResumeAction } =

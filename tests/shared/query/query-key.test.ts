@@ -47,6 +47,11 @@ test('모든 글쓴이의 로그는 이어 읽는 위치마다 다른 키를 쓴
 describe('앞부분으로 한 번에 다루기', () => {
     test.each<[string, QueryKey, readonly QueryKey[]]>([
         ['관리자용 조회', QUERY_KEY.VIEWER.ALL, [QUERY_KEY.VIEWER.ADMIN_POST_COUNTS, QUERY_KEY.VIEWER.IMAGES, QUERY_KEY.VIEWER.COMMENTS(3)]],
+        [
+            '보는 사람의 일본식 이력서',
+            QUERY_KEY.VIEWER.ALL,
+            [QUERY_KEY.JAPANESE_RESUME.LIST, QUERY_KEY.JAPANESE_RESUME.CONTENTS, QUERY_KEY.JAPANESE_RESUME.DETAIL(7)],
+        ],
         ['AI', QUERY_KEY.AI.ALL, [QUERY_KEY.AI.PROVIDERS, QUERY_KEY.AI.MODELS('ollama')]],
         [
             '일정 전체',

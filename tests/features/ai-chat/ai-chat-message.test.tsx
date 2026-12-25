@@ -110,6 +110,39 @@ describe('AiChatMessage', () => {
         })
     })
 
+    test('목록의 중첩과 시작 번호를 지킨다', () => {
+        const { container } = renderAnswer('1. 가\n   - 설계\n   - **구현**\n2. 나\n\n   이어진 글\n   - 운영\n3. 다\n\n본문\n\n4. 라\n- 마')
+        const lists = [...container.querySelectorAll('ol')]
+
+        expect(lists.map((list) => [list.start, list.children.length])).toEqual([
+            [1, 3],
+            [4, 1],
+        ])
+        expect([...container.querySelectorAll('ol > li > ul > li')].map(({ textContent }) => textContent)).toEqual(['설계', '구현', '운영'])
+        expect(container.querySelector('ol > li > ul strong')?.textContent).toBe('구현')
+        expect(lists[0]?.children[1]?.textContent).toBe('나이어진 글운영')
+    })
+
+    test('목록 안의 코드 묶음은 들여쓰기를 빼고, 그림과 위험한 링크와 HTML 은 목록 안에서도 막는다', () => {
+        const { container } = renderAnswer(
+            [
+                '1. 코드',
+                '   ```ts',
+                '   if (a) {',
+                '     b()',
+                '   }',
+                '   ```',
+                '   - ![그림](https://evil.test/x)',
+                '   - [y](javascript:alert(1))',
+                '   - <img src=x onerror=alert(1)>',
+            ].join('\n'),
+        )
+
+        expect(container.querySelector('[data-slot=code-block]')?.textContent).toContain('if (a) {2  b()3}')
+        expect(container.querySelector('img, [src], [href], [onerror]')).toBeNull()
+        expect(container.textContent).toContain('<img src=x onerror=alert(1)>')
+    })
+
     test('체크리스트를 넘긴 문구로 읽는다', () => {
         const { container } = renderAnswer('- [x] first\n- [ ] second')
 

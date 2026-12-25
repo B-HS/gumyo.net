@@ -17,6 +17,7 @@
 | `luck` | luck.gumyo.net | luck.localhost:3000 | `LUCK_` |
 | `mail` | mail.gumyo.net | mail.localhost:3000 | `MAIL_` |
 | `resume` | resume.gumyo.net | resume.localhost:3000 | `RESUME_` |
+| `rirekisyo` | rirekisyo.gumyo.net | rirekisyo.localhost:3000 | `RIREKISYO_` |
 | `scan-cropper` | photo.hyns.dev | scan-cropper.localhost:3000 | `SCAN_` |
 | `storage` | storage.gumyo.net | storage.localhost:3000 | `STORAGE_` |
 | `trender` | trend.gumyo.net | trender.localhost:3000 | `TRENDER_` |
@@ -29,7 +30,7 @@
 - 코드의 표에는 이름, 기본 언어, 언어별 접두사 칸도 있다.
 - mail 의 언어는 한국어와 영어 둘이고 주소는 늘 `/ko` 나 `/en` 으로 시작한다. 다른 사이트와 달리 기본 언어도 주소에서 숨기지 않는다.
 - 표에는 운영 주소만 상수로 두고, 환경변수로 주소를 덮어쓰는 일은 서버 전용 파일 `src/shared/server/site-origin.ts` 로 나눈다.
-- 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, mail, resume, storage, trender 는 `always`, trip 은 `development`, 나머지는 `null` 이다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
+- 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, mail, resume, rirekisyo, storage, trender 는 `always`, trip 은 `development`, 나머지는 `null` 이다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
 - hub 로그인을 시험하는 사이트는 운영 주소와 겹치지 않는 시험 호스트를 쓴다. 시험 호스트는 위 환경변수로 넣는다. 시험 호스트와 쿠키 범위는 문서와 사이트 표에 적지 않는다.
 
 ## 루트 폴더
@@ -99,7 +100,7 @@
 
 ## 공통 데이터 이름
 
-badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 이름이다. 레이어 바로 아래에서 사이트 이름 13개는 사이트 폴더로만 쓴다. 여러 사이트가 쓰는 데이터에는 아래 이름을 쓴다. 이 규칙은 `check:imports` 가 검사한다.
+badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 이름이다. 레이어 바로 아래에서 사이트 이름 14개는 사이트 폴더로만 쓴다. 여러 사이트가 쓰는 데이터에는 아래 이름을 쓴다. 이 규칙은 `check:imports` 가 검사한다.
 
 | 데이터 | 폴더 | 쓰지 않는 이름 |
 | --- | --- | --- |
@@ -108,6 +109,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | 보관함의 파일과 폴더 | `src/entities/drive` | `storage` |
 | 메일함 | `src/entities/mailbox` | `mail` |
 | 웹 이력서 | `src/entities/web-resume` | `resume` |
+| 履歴書와 職務経歴書, 이력서 기록의 공통 규격 | `src/entities/japanese-resume` | `rirekisyo`, `resume` |
 | hub AI | `src/entities/ai` | `calendar/ai` |
 | 블로그 글 | `src/entities/post` | `article` |
 | 블로그 댓글 | `src/entities/post-comment` | `comment` |
@@ -153,6 +155,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/features/quota-bar/quota-bar.tsx` | 용량 막대 |
 | `src/features/rich-text/` | Tiptap 편집기와 저장된 본문의 표시. 시작은 `rich-text-editor.tsx` 와 `rich-text-content.tsx` 다 |
 | `src/features/site-settings-form/*.{ts,tsx}` | 블로그 사이트 설정 폼 |
+| `src/features/sortable-rows/sortable-rows.tsx` | 끌거나 키보드로 순서를 바꾸는 목록 |
 | `src/features/web-resume/*.{ts,tsx}` | 웹 이력서 화면과 편집 조각 |
 | `src/entities/ai/ai.query-options.ts` | 서버와 브라우저가 함께 쓰는 AI 조회 옵션 |
 | `src/entities/ai/ai.{api,query,type}.ts` | hub AI 연결, 모델, 대화 |
@@ -171,6 +174,9 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/category/category{,.schema,.action}.ts` | 글 카테고리 |
 | `src/entities/drive/drive.*.ts` | 파일 보관함의 파일과 폴더 |
 | `src/entities/hub-calendar/hub-calendar.{api,query,type,validate}.ts` | 일정, 그룹, 구독 |
+| `src/entities/japanese-resume/japanese-resume-content.schema.ts` | 履歴書와 職務経歴書의 칸, 빈 내용, 저장된 문서를 읽는 규칙 |
+| `src/entities/japanese-resume/japanese-resume.{schema,api,query}.ts` | 履歴書와 職務経歴書의 목록, 상세, 만들기, 고치기, 삭제 |
+| `src/entities/japanese-resume/own-resume.schema.ts` | 내 이력서 기록(웹 이력서 포함)의 종류, 주소, 오류 코드, 응답 규격 |
 | `src/entities/mailbox/*.ts` | 메일의 계정, 폴더, 글, 임시보관, 동기화 |
 | `src/entities/post-comment/post-comment{,.schema,.action,.client}.ts` | 블로그 댓글 |
 | `src/entities/post/post-admin{,.schema}.ts` | 관리용 글 조회 |

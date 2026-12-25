@@ -1,14 +1,14 @@
 import type { FC } from 'react'
 import { Bubble } from '@sharpening/core/components/bubble'
-import { Markdown, type MarkdownProps } from '@sharpening/core/components/markdown'
 import { cn } from '@sharpening/core/lib/cn'
+import { AiChatMarkdown, type AiChatMarkdownProps } from '@features/ai-chat/ai-chat-markdown'
 
 export type AiChatMessageItem = { id: string; role: 'user' | 'assistant'; content: string }
 
 export type AiChatMessageProps = {
     message: AiChatMessageItem
     roleLabel: string
-    markdownLabels: Required<Pick<NonNullable<MarkdownProps['labels']>, 'checked' | 'unchecked'>>
+    markdownLabels: AiChatMarkdownProps['labels']
 }
 
 const MARKDOWN_IMAGE_PATTERN = /!\[([^\]]*)\]\([^)]*\)/g
@@ -27,7 +27,7 @@ const stripMarkdownImages = (content: string): string => {
 
 /**
  * One chat bubble. Questions keep their text as typed, and answers are Markdown without images, because an image address could carry private data out.
- * `markdownLabels` is required, because `Markdown` does not read the `LocaleProvider` and falls back to Korean.
+ * `markdownLabels` is required, because the `Markdown` of Sharpening does not read the `LocaleProvider` and falls back to Korean.
  */
 export const AiChatMessage: FC<AiChatMessageProps> = ({ message: { role, content }, roleLabel, markdownLabels }) => {
     const isQuestion = role === 'user'
@@ -35,7 +35,7 @@ export const AiChatMessage: FC<AiChatMessageProps> = ({ message: { role, content
     return (
         <Bubble data-slot='ai-chat-message' roleVariant={role} className={cn(BUBBLE_CLASS, isQuestion && 'ms-auto whitespace-pre-wrap')}>
             <span className='sr-only'>{roleLabel}</span>
-            {isQuestion ? content : <Markdown content={stripMarkdownImages(content)} labels={markdownLabels} className={cn(MARKDOWN_CLASS)} />}
+            {isQuestion ? content : <AiChatMarkdown content={stripMarkdownImages(content)} labels={markdownLabels} className={cn(MARKDOWN_CLASS)} />}
         </Bubble>
     )
 }

@@ -5,12 +5,13 @@ import {
     resumeListApiSchema,
     type ResumeScope,
 } from '@entities/gumyo/resume-document/resume-document.schema'
+import { OWN_RESUME_PATH } from '@entities/japanese-resume/own-resume.schema'
 import { entityIdSchema } from '@shared/api/api-envelope'
 import { fetchHub, type HubRequest } from '@shared/api/client-fetch'
 
 export type ResumeListQuery<Scope extends ResumeScope> = Scope extends 'all' ? AnyResumeListQuery : OwnResumeListQuery
 
-const RESUME_PATH = { own: '/api/resume', all: '/api/resume/admin' } as const satisfies Record<ResumeScope, string>
+const RESUME_PATH = { own: OWN_RESUME_PATH, all: `${OWN_RESUME_PATH}/admin` } as const satisfies Record<ResumeScope, string>
 const LIST_VIEW = { own: 'summary', all: undefined } as const satisfies Record<ResumeScope, string | undefined>
 
 /** Reads one page of resumes without their contents. `q` searches the title only. */

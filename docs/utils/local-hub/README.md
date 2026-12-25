@@ -67,7 +67,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | 사이트 | 함께 뜨는 것 | 자료 |
 | --- | --- | --- |
 | blog, gumyo, storage | hub, 중계, 업로드 서버 | hub 의 시험 자료 하나를 두 앱이 함께 쓴다 |
-| calendar, resume | hub, 중계 | 위와 같다 |
+| calendar, resume, rirekisyo | hub, 중계 | 위와 같다 |
 | badge | hub, 중계 | 없음. 새 앱의 그림은 hub 가 그린다 |
 | trender | hub, 중계 | 옛 앱의 DB 는 hub 의 trender 자료를 옮겨 따로 만든다 |
 | trip | 가짜 파일 저장소 | MySQL. 두 앱이 같은 내용의 DB 를 하나씩 쓴다 |
@@ -75,7 +75,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | luck | 없음 | libsql 파일. 위와 같다 |
 | keyboard-studio, scan-cropper | 없음 | 없음 |
 
-gumyo 는 옛 앱이 없다. `old` 는 hub 가 직접 그리는 `/admin` 과 `/manage` 의 주소다.
+gumyo, mail, rirekisyo 는 옛 앱이 없다. `old` 는 hub 가 직접 그리는 `/admin` 과 `/manage` 의 주소다.
 
 ## 로그인
 

@@ -1,4 +1,5 @@
-import { getResumeContentSchema, type ResumeType } from '@entities/gumyo/resume-document/resume-content.schema'
+import { getResumeContentSchema } from '@entities/gumyo/resume-document/resume-content.schema'
+import type { ResumeType } from '@entities/japanese-resume/own-resume.schema'
 
 export const MASKED_VALUE = '가려짐'
 

@@ -8,6 +8,7 @@ import { GET as getKeyboardStudio } from '@app/sites/keyboard-studio/robots.txt/
 import { GET as getLuck } from '@app/sites/luck/robots.txt/route'
 import { GET as getMail } from '@app/sites/mail/robots.txt/route'
 import { GET as getResume } from '@app/sites/resume/robots.txt/route'
+import { GET as getRirekisyo } from '@app/sites/rirekisyo/robots.txt/route'
 import { GET as getScanCropper } from '@app/sites/scan-cropper/robots.txt/route'
 import { GET as getStorage } from '@app/sites/storage/robots.txt/route'
 import { GET as getTrender } from '@app/sites/trender/robots.txt/route'
@@ -36,6 +37,7 @@ describe('사이트의 robots.txt', () => {
         ['keyboard-studio', getKeyboardStudio],
         ['luck', getLuck],
         ['mail', getMail],
+        ['rirekisyo', getRirekisyo],
         ['trender', getTrender],
     ])('sitemap 이 없는 %s 에는 Sitemap 줄이 없다', async (_site, get) => {
         expect(await get().text()).not.toContain('Sitemap')
@@ -67,6 +69,7 @@ describe('사이트의 robots.txt', () => {
 
     test.each([
         ['mail', getMail],
+        ['rirekisyo', getRirekisyo],
         ['trender', getTrender],
     ])('%s 는 전체를 막고 Allow 를 적지 않는다', async (_site, get) => {
         expect(await get().text()).toBe('User-Agent: *\nDisallow: /\n')

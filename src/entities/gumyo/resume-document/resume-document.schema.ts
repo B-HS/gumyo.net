@@ -1,42 +1,25 @@
 import { z } from 'zod'
-import { RESUME_CONTENT_SCHEMA, RESUME_TYPES, type ResumeType } from '@entities/gumyo/resume-document/resume-content.schema'
-import { createApiDataSchema, createApiPageSchema, entityIdSchema, isoDateStringSchema, type Paginated } from '@shared/api/api-envelope'
-
-export const RESUME_ERROR_CODE = {
-    NOT_FOUND: 'RESUME_NOT_FOUND',
-    CONFLICT: 'RESUME_CONFLICT',
-    SHOWN_ON_SITE: 'RESUME_SHOWN_ON_SITE',
-} as const
-
-export const RESUME_TITLE_MAX_LENGTH = 255
+import { RESUME_CONTENT_SCHEMA } from '@entities/gumyo/resume-document/resume-content.schema'
+import {
+    type OwnResume,
+    ownResumeApiSchema,
+    ownResumePageApiSchema,
+    type OwnResumeSummary,
+    ownResumeSummarySchema,
+    resumeTitleSchema,
+    type ResumeType,
+} from '@entities/japanese-resume/own-resume.schema'
+import { createApiDataSchema, createApiPageSchema, entityIdSchema, type Paginated } from '@shared/api/api-envelope'
 
 export type ResumeScope = 'own' | 'all'
 
 export type OwnResumeListQuery = { q?: string; type?: ResumeType; page: number; limit?: number }
 export type AnyResumeListQuery = OwnResumeListQuery & { isPublic?: boolean; userId?: string }
 
-export const resumeTypeSchema = z.enum(RESUME_TYPES)
-
-export const resumeTitleSchema = z.string().trim().min(1).max(RESUME_TITLE_MAX_LENGTH)
-
-const resumeSummarySchema = z.object({
-    id: entityIdSchema,
-    userId: z.string(),
-    type: resumeTypeSchema,
-    title: z.string(),
-    isPublic: z.boolean(),
-    isShownOnSite: z.boolean(),
-    createdAt: isoDateStringSchema,
-    updatedAt: isoDateStringSchema,
-})
-
-const anyResumeSummarySchema = resumeSummarySchema.extend({ userEmail: z.string() })
-
-const ownResumeSchema = resumeSummarySchema.extend({ data: z.unknown(), revision: z.string() })
+const anyResumeSummarySchema = ownResumeSummarySchema.extend({ userEmail: z.string() })
 
 const anyResumeSchema = anyResumeSummarySchema.extend({ data: z.unknown() })
 
-export type OwnResumeSummary = z.infer<typeof resumeSummarySchema>
 export type AnyResumeSummary = z.infer<typeof anyResumeSummarySchema>
 export type OwnResume = z.infer<typeof ownResumeSchema>
 type AnyResume = z.infer<typeof anyResumeSchema>
@@ -45,12 +28,12 @@ export type ResumePageByScope = { own: Paginated<OwnResumeSummary>; all: Paginat
 export type ResumeByScope = { own: OwnResume; all: AnyResume }
 
 export const resumeListApiSchema: { [Scope in ResumeScope]: z.ZodType<ResumePageByScope[Scope]> } = {
-    own: createApiPageSchema(resumeSummarySchema),
+    own: ownResumePageApiSchema,
     all: createApiPageSchema(anyResumeSummarySchema),
 }
 
 export const resumeApiSchema: { [Scope in ResumeScope]: z.ZodType<ResumeByScope[Scope]> } = {
-    own: createApiDataSchema(ownResumeSchema),
+    own: ownResumeApiSchema,
     all: createApiDataSchema(anyResumeSchema),
 }
 
@@ -79,12 +62,6 @@ export const resumeUpdateRequestSchema = z.discriminatedUnion('type', [
 export type ResumeUpdateInput = z.input<typeof resumeUpdateBaseSchema> & { type: ResumeType; data?: unknown }
 
 export type ResumeCreateInput = z.input<typeof resumeCreateBaseSchema> & { type: ResumeType; data: unknown }
-
-export const resumeCreateApiSchema = createApiDataSchema(z.object({ id: entityIdSchema }))
-
-export const resumeUpdateApiSchema = createApiDataSchema(z.object({ success: z.literal(true), updatedAt: isoDateStringSchema, revision: z.string() }))
-
-export const resumeDeleteApiSchema = createApiDataSchema(z.object({ success: z.literal(true) }))
 
 export const resumeVisibilityApiSchema = createApiDataSchema(anyResumeSummarySchema)
 
