@@ -89,7 +89,7 @@ b-hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 이력
 | 띄운 서버의 사이트별 응답과 화면 검사 | `bun docs/utils/site-check/check-sites.ts <주소>`. [설명](./utils/site-check/README.md) |
 | 합치기 전의 앱 개발 | `bun run --cwd apps/<앱> dev` |
 | 합치기 전의 앱 빌드 · 테스트 | `bun run --cwd apps/<앱> build` · `test` |
-| b-hub 와 함께 띄우기 | `bun --no-env-file docs/utils/local-hub/stack.ts`. [준비](./utils/local-hub/README.md) |
+| 옛 앱과 새 앱을 같은 자료로 띄우고 비교 | `bun --no-env-file docs/utils/local-hub/stack.ts start <사이트> --slot <번호>`. [설명](./utils/local-hub/README.md) |
 
 blog, keyboard-studio, resume, trender 는 작업 폴더의 `apps/` 에서 뜨지 않는다. 개발, 빌드, b-hub 와 함께 띄우기 모두 커밋 `3ceb6e3` 을 따로 받은 폴더에서 한다. [이유](./memory/workspace-pitfalls.md)
 

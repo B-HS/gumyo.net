@@ -81,6 +81,6 @@ DB 를 쓰는 앱(trip, trender, iidx-rank, luck)에 필요한 환경변수 이�
 | [memory/workspace-pitfalls.md](./memory/workspace-pitfalls.md) | 모노레포에서 막혔던 점 |
 | [memory/sharpening-migration.md](./memory/sharpening-migration.md) | shadcn 을 Sharpening 으로 바꿀 때 달라지는 점 |
 | [feedback](./feedback/2026-12-23-import-alias.md) | 사용자 지적 |
-| [utils/local-hub](./utils/local-hub/README.md) | b-hub 와 네 앱을 로컬에서 띄우는 스크립트 |
+| [utils/local-hub](./utils/local-hub/README.md) | 옛 앱과 새 앱을 같은 자료로 띄우고 화면을 비교하는 도구 |
 
 앱마다 있는 문서는 `apps/<앱>/docs` 와 `apps/<앱>/README.md` 에 있다.

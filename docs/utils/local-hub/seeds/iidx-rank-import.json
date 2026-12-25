@@ -1,0 +1,36 @@
+{
+    "version": 2,
+    "kind": "iidx-rank-import",
+    "generatedAt": "2036-01-01T00:00:00.000Z",
+    "gameVersion": 34,
+    "style": 0,
+    "player": {
+        "djName": "IMPORT",
+        "iidxId": "8765-4321",
+        "danRank": "皆伝",
+        "djPoint": 6234.5,
+        "playCountSp": 2345,
+        "playCountDp": 6
+    },
+    "notesRadar": {
+        "NOTES": 130.5,
+        "CHORD": 101.2,
+        "PEAK": 115,
+        "CHARGE": 80,
+        "SCRATCH": 92.5,
+        "SOF-LAN": 75
+    },
+    "charts": [
+        { "chartId": "chart-6e0192f7fd637a7494c5954eebcf7a37", "title": "A", "difficulty": "A", "level": 12, "lamp": "FULL_COMBO", "scoreGrade": "AAA", "exScore": 2400, "missCount": 0 },
+        { "chartId": "chart-349d7c926b3f70cea388284411c03db3", "title": "snow storm", "difficulty": "L", "level": 12, "lamp": "EX_HARD", "scoreGrade": "AA", "exScore": 2407, "missCount": 1 },
+        { "chartId": "chart-7600af5499366178157f710205d2e1f1", "title": "Ristaccia", "difficulty": "A", "level": 12, "lamp": "HARD", "scoreGrade": "AAA", "exScore": 2414, "missCount": 2 },
+        { "chartId": "chart-2a0cbbb84f6495b389b21e4e5008b52b", "title": "SPECIAL SUMMER CAMPAIGN!", "difficulty": "A", "level": 12, "lamp": "CLEAR", "scoreGrade": "AA", "exScore": 2421, "missCount": 3 },
+        { "chartId": "chart-df77bdb2f0170c02ab36d14467edb239", "title": "sakura storm", "difficulty": "A", "level": 12, "lamp": "FULL_COMBO", "scoreGrade": "AAA", "exScore": 2428, "missCount": 4 },
+        { "chartId": "chart-a2194882a4449bcef1640bdc549c2c40", "title": "Primitive Vibes", "difficulty": "A", "level": 12, "lamp": "EX_HARD", "scoreGrade": "AA", "exScore": 2435, "missCount": 5 },
+        { "chartId": "chart-45cb5ed27ab4119fca6b455e4262df58", "title": "CUE CUE RESCUE", "difficulty": "L", "level": 12, "lamp": "HARD", "scoreGrade": "AAA", "exScore": 2442, "missCount": 6 },
+        { "chartId": "chart-d34e7c16e33b632b18c0d57ce0511c3c", "title": "残像ニ繋ガレタ追憶ノHIDEAWAY", "difficulty": "A", "level": 12, "lamp": "CLEAR", "scoreGrade": "AA", "exScore": 2449, "missCount": 7 },
+        { "chartId": "chart-00000000000000000000000000000001", "title": "서열표에 없는 곡 하나", "difficulty": "A", "level": 12, "lamp": "CLEAR", "scoreGrade": "A", "exScore": 1500, "missCount": 20 },
+        { "chartId": "chart-00000000000000000000000000000002", "title": "서열표에 없는 곡 둘", "difficulty": "L", "level": 12, "lamp": "HARD", "scoreGrade": "AA", "exScore": 1700, "missCount": 9 },
+        { "chartId": "chart-00000000000000000000000000000003", "title": "레벨 11 곡", "difficulty": "H", "level": 11, "lamp": "CLEAR", "scoreGrade": "A", "exScore": 1200, "missCount": 12 }
+    ]
+}

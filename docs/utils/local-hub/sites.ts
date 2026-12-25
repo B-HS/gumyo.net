@@ -1,0 +1,238 @@
+import { copyFile, exists } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { getSiteConfig, type SiteId } from '@shared/constants/site'
+import { AUTH_SECRET } from './accounts'
+import { run } from './commands'
+import { copyDatabase, createAppDatabaseUrl, createDatabase } from './database'
+import { getFileUrl } from './gateway'
+import { type Fixture, storeFile } from './hub'
+import { MAIL_PATH } from './mailbox'
+import { type AppSide, getSqlitePath, type Slot } from './slot'
+import { createOldTrenderDatabase } from './trender'
+
+const SEED_DIRECTORY = resolve(import.meta.dir, 'seeds')
+const LAUNCHER_DIRECTORY = resolve(import.meta.dir, 'old-apps')
+const SIGNED_FILE_URL = 'https://local-hub.r2.cloudflarestorage.com'
+const CRON_SECRET = 'local-hub-only-cron-secret-0123456789'
+const ENCRYPTION_KEY = Buffer.from('local-hub-only-encryption-key-32').toString('base64')
+const SOCIAL_CREDENTIALS = { github: 'local-github', naver: 'local-naver' }
+
+const BADGE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e11d48"/></svg>'
+
+const IIDX_BUCKET = 'iidx-files'
+const IIDX_AVATAR_KEY = 'avatar/00000000-0000-4000-8000-0000000000a1.png'
+const IIDX_FIXTURE_DIRECTORY = 'apps/iidx-rank/src/entities/catalog/__tests__/fixtures'
+const IIDX_SHEETS = { normal: '1873149697', hard: '0', intro: '1525735813' }
+const TRIP_BUCKET = 'trip-files'
+const TRIP_AVATAR_KEY = 'uploads/avatar/2026/12/local.png'
+
+type Environment = Record<string, string>
+
+export type Directories = { hub: string; hubSource: string; old: string; new: string }
+
+type Preparation = { slot: Slot; directories: Directories; ownerId: string | null }
+
+export type SiteStack = {
+    hub?: { hasUpload?: boolean; hasConsole?: boolean; signedFileUrl?: string }
+    needsServices: boolean
+    hasMail?: boolean
+    old: { createEnvironment: (slot: Slot) => Environment; launcher?: string } | null
+    createNewEnvironment: (slot: Slot) => Environment
+    createFixtures?: (directories: Directories) => Promise<Fixture[]>
+    listDatabases: (slot: Slot) => string[]
+    prepare?: (preparation: Preparation) => Promise<void>
+}
+
+const addPrefix = (site: SiteId, environment: Environment, renamed: Record<string, string> = {}): Environment =>
+    Object.fromEntries(Object.entries(environment).map(([name, value]) => [`${getSiteConfig(site).envPrefix}${renamed[name] ?? name}`, value]))
+
+const createHubEnvironment = ({ origins, internalHubUrl, site }: Slot): Environment => ({
+    NEXT_PUBLIC_HUB_API_URL: origins.hub,
+    HUB_API_URL: internalHubUrl,
+    NEXT_PUBLIC_HUB_UPLOAD_URL: origins.upload,
+    IMAGE_DEV_ORIGIN: origins.hub,
+    [`${getSiteConfig(site).envPrefix}SITE_URL`]: origins.new,
+})
+
+const createSqliteUrl = (slot: Slot, side: AppSide) => `file:${getSqlitePath(slot, side)}`
+
+const migrateNewDatabase = async ({ slot, directories }: Preparation, environment: Environment) => {
+    const script = `scripts/${slot.site}/migrate.ts`
+    if (!(await exists(resolve(directories.new, script)))) return
+    await run(['bun', '--no-env-file', '--conditions=react-server', script], { cwd: directories.new, environment })
+}
+
+const storePicture = async (slot: Slot, { hub }: Directories, path: string) =>
+    storeFile(slot, path, Bun.file(resolve(hub, 'public/icon/bicon.png')), 'image/png')
+
+const createIidxEnvironment = (slot: Slot, side: AppSide): Environment => ({
+    DATABASE_URL: createSqliteUrl(slot, side),
+    BETTER_AUTH_URL: slot.origins[side],
+    BETTER_AUTH_SECRET: AUTH_SECRET,
+    CRON_SECRET,
+    R2_ACCESS_KEY: 'local-r2-id',
+    R2_SECRET_KEY: 'local-r2-secret',
+    R2_URL: `${slot.servicesUrl}/r2/${IIDX_BUCKET}`,
+    GITHUB_CLIENT_ID: SOCIAL_CREDENTIALS.github,
+    GITHUB_SECRET_KEY: SOCIAL_CREDENTIALS.github,
+    NAVER_CLIENT_ID: SOCIAL_CREDENTIALS.naver,
+    NAVER_SECRET_KEY: SOCIAL_CREDENTIALS.naver,
+})
+const createNewIidxEnvironment = (slot: Slot) => ({
+    ...createHubEnvironment(slot),
+    ...addPrefix('iidx-rank', createIidxEnvironment(slot, 'new')),
+})
+
+const prepareIidx = async (preparation: Preparation) => {
+    const { slot, directories } = preparation
+    const cwd = resolve(directories.old, 'apps/iidx-rank')
+    const [oldPath, newPath] = [getSqlitePath(slot, 'old'), getSqlitePath(slot, 'new')]
+    await run(['bun', '--no-env-file', 'scripts/migrate.ts'], { cwd, environment: createIidxEnvironment(slot, 'old') })
+    await Promise.all([
+        run(['bun', '--no-env-file', '--conditions=react-server', resolve(SEED_DIRECTORY, 'iidx-rank.ts'), oldPath], { cwd }),
+        storePicture(slot, directories, `${IIDX_BUCKET}/${IIDX_AVATAR_KEY}`),
+    ])
+    await copyFile(oldPath, newPath)
+    await migrateNewDatabase(preparation, createNewIidxEnvironment(slot))
+}
+
+const createIidxFixtures = async ({ old }: Directories): Promise<Fixture[]> =>
+    Promise.all(
+        Object.entries(IIDX_SHEETS).map(async ([name, sheet]) => ({
+            match: new RegExp(`docs\\.google\\.com/spreadsheets/.*[?&]gid=${sheet}(?:&|$)`),
+            headers: { 'content-type': 'text/html; charset=utf-8' },
+            body: await Bun.file(resolve(old, IIDX_FIXTURE_DIRECTORY, `catalog-${name}.html`)).text(),
+        })),
+    )
+
+const createLuckEnvironment = (slot: Slot, side: AppSide): Environment => ({
+    TURSO_DATABASE_URL: createSqliteUrl(slot, side),
+    TURSO_AUTH_TOKEN: 'local-token',
+    ALLOWED_ORIGIN: slot.origins[side],
+})
+const createNewLuckEnvironment = (slot: Slot) => ({
+    ...createHubEnvironment(slot),
+    ...addPrefix('luck', createLuckEnvironment(slot, 'new')),
+})
+
+const prepareLuck = async (preparation: Preparation) => {
+    const { slot, directories } = preparation
+    const cwd = resolve(directories.old, 'apps/luck')
+    const [oldPath, newPath, schemaPath] = [getSqlitePath(slot, 'old'), getSqlitePath(slot, 'new'), resolve(slot.data, 'schema.sql')]
+    const schema = await run(['node_modules/.bin/drizzle-kit', 'export', '--dialect', 'turso', '--schema', './db/schema.ts'], { cwd })
+    await Bun.write(schemaPath, schema)
+    await run(['bun', '--no-env-file', resolve(SEED_DIRECTORY, 'luck.ts'), oldPath, schemaPath])
+    await copyFile(oldPath, newPath)
+    await migrateNewDatabase(preparation, createNewLuckEnvironment(slot))
+}
+
+const createTripEnvironment = (slot: Slot, side: AppSide): Environment => ({
+    DATABASE_URL: createAppDatabaseUrl(slot.databases[side]),
+    BETTER_AUTH_URL: slot.origins[side],
+    BETTER_AUTH_SECRET: AUTH_SECRET,
+    NEXT_PUBLIC_APP_URL: slot.origins[side],
+    R2_ACCOUNT_ID: 'local-account',
+    R2_ACCESS_KEY_ID: 'local-r2-id',
+    R2_SECRET_ACCESS_KEY: 'local-r2-secret',
+    R2_BUCKET: TRIP_BUCKET,
+    R2_PUBLIC_BASE_URL: getFileUrl(slot, TRIP_BUCKET),
+    GITHUB_CLIENT_ID: SOCIAL_CREDENTIALS.github,
+    GITHUB_CLIENT_SECRET: SOCIAL_CREDENTIALS.github,
+    NAVER_CLIENT_ID: SOCIAL_CREDENTIALS.naver,
+    NAVER_CLIENT_SECRET: SOCIAL_CREDENTIALS.naver,
+    EMAIL_WORKER_URL: `${slot.internalHubUrl}${MAIL_PATH}`,
+    EMAIL_WORKER_TOKEN: 'local-mail',
+    EMAIL_FROM: 'noreply@example.test',
+    APP_ENCRYPTION_KEY: ENCRYPTION_KEY,
+    AI_PROVIDER_MOCK: '1',
+    CRON_SECRET,
+})
+const createNewTripEnvironment = (slot: Slot) => ({
+    ...createHubEnvironment(slot),
+    ...addPrefix('trip', createTripEnvironment(slot, 'new'), { NEXT_PUBLIC_APP_URL: 'SITE_URL' }),
+})
+
+const prepareTrip = async (preparation: Preparation) => {
+    const { slot, directories } = preparation
+    const cwd = resolve(directories.old, 'apps/trip')
+    const environment = createTripEnvironment(slot, 'old')
+    await createDatabase(slot.databases.old)
+    await run(['bun', '--no-env-file', 'scripts/migrate.ts'], { cwd, environment })
+    const pictureUrl = `${getFileUrl(slot, TRIP_BUCKET)}/${TRIP_AVATAR_KEY}`
+    await Promise.all([
+        run(['bun', '--no-env-file', '--conditions=react-server', resolve(SEED_DIRECTORY, 'trip.ts'), pictureUrl], { cwd, environment }),
+        storePicture(slot, directories, `${TRIP_BUCKET}/${TRIP_AVATAR_KEY}`),
+    ])
+    await copyDatabase(slot.databases.old, slot.databases.new)
+    await migrateNewDatabase(preparation, createNewTripEnvironment(slot))
+}
+
+const APP_ONLY = {
+    needsServices: false,
+    old: { createEnvironment: () => ({}) },
+    createNewEnvironment: createHubEnvironment,
+    listDatabases: () => [],
+} satisfies SiteStack
+
+const createHubStack = (createEnvironment: (slot: Slot) => Environment, hub: NonNullable<SiteStack['hub']> = {}): SiteStack => ({
+    hub,
+    needsServices: true,
+    old: { createEnvironment },
+    createNewEnvironment: createHubEnvironment,
+    listDatabases: ({ databases }) => [databases.hub],
+})
+
+const createBadgeFixtures = async (): Promise<Fixture[]> => [
+    { match: /example\.com\/icon\.svg$/, headers: { 'content-type': 'image/svg+xml' }, body: BADGE_ICON },
+]
+
+export const SITE_STACKS: Record<SiteId, SiteStack> = {
+    'badge': {
+        ...createHubStack(() => ({})),
+        old: { createEnvironment: () => ({}), launcher: resolve(LAUNCHER_DIRECTORY, 'badge.ts') },
+        createFixtures: createBadgeFixtures,
+    },
+    'blog': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub, SITE_URL: origins.old, IMAGE_DEV_ORIGIN: origins.hub }), {
+        hasUpload: true,
+    }),
+    'calendar': createHubStack(({ origins, internalHubUrl }) => ({ NEXT_PUBLIC_API_URL: origins.hub, API_URL: internalHubUrl })),
+    'gumyo': { ...createHubStack(() => ({}), { hasUpload: true, hasConsole: true }), old: null },
+    'iidx-rank': {
+        needsServices: true,
+        old: { createEnvironment: (slot) => createIidxEnvironment(slot, 'old') },
+        createNewEnvironment: createNewIidxEnvironment,
+        createFixtures: createIidxFixtures,
+        listDatabases: () => [],
+        prepare: prepareIidx,
+    },
+    'keyboard-studio': APP_ONLY,
+    'luck': {
+        needsServices: false,
+        old: { createEnvironment: (slot) => createLuckEnvironment(slot, 'old'), launcher: resolve(LAUNCHER_DIRECTORY, 'luck.ts') },
+        createNewEnvironment: createNewLuckEnvironment,
+        listDatabases: () => [],
+        prepare: prepareLuck,
+    },
+    'resume': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub })),
+    'scan-cropper': APP_ONLY,
+    'storage': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_BASE_URL: origins.hub, NEXT_PUBLIC_UPLOAD_SERVER_URL: origins.upload }), {
+        hasUpload: true,
+        signedFileUrl: SIGNED_FILE_URL,
+    }),
+    'trender': {
+        ...createHubStack(({ databases }) => ({ DATABASE_URL: createAppDatabaseUrl(databases.old) })),
+        listDatabases: ({ databases }) => [databases.hub, databases.old],
+        prepare: async ({ slot, directories, ownerId }) => {
+            if (ownerId === null) throw new Error('trender 의 자료는 hub 를 띄운 뒤에 만든다')
+            await createOldTrenderDatabase(slot, resolve(directories.old, 'apps/trender'), ownerId)
+        },
+    },
+    'trip': {
+        needsServices: true,
+        hasMail: true,
+        old: { createEnvironment: (slot) => createTripEnvironment(slot, 'old') },
+        createNewEnvironment: createNewTripEnvironment,
+        listDatabases: ({ databases }) => [databases.old, databases.new],
+        prepare: prepareTrip,
+    },
+}
