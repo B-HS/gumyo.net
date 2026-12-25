@@ -1,0 +1,58 @@
+{
+    "metadata": {
+        "description": "Hyunseok Byun (변현석) 의 포트폴리오. Flunti 의 멀티테넌트 LMS · 클래스 매니지먼트 · 디자인 시스템부터 BBlog · scrollbar-toc 등 개인 토이 / OSS 프로젝트까지, 프론트엔드 엔지니어의 작업 모음입니다."
+    },
+    "site": {
+        "ownerName": "변현석"
+    },
+    "header": {
+        "navigation": "메인 내비게이션",
+        "github": "github",
+        "exportPdf": "PDF 내보내기"
+    },
+    "home": {
+        "product": "Product",
+        "toy": "Toy",
+        "read": "read",
+        "scroll": "scroll",
+        "swipe": "swipe"
+    },
+    "project": {
+        "backToIndex": "index",
+        "backToTop": "top",
+        "why": "만든 이유",
+        "highlights": "주요 특징",
+        "roles": "맡은 역할",
+        "pride": "코멘트",
+        "notes": "비고",
+        "stack": "기술 스택",
+        "ongoing": "진행중",
+        "private": "공개 불가"
+    },
+    "projectStatus": {
+        "active": "운영 중",
+        "paused": "휴면",
+        "wip": "개발 중",
+        "archived": "아카이브"
+    },
+    "projectLink": {
+        "live": "라이브",
+        "source": "레포지토리",
+        "npm": "npm",
+        "store": "스토어",
+        "doc": "문서",
+        "other": "링크"
+    },
+    "carousel": {
+        "role": "캐러셀",
+        "slide": "Slide {number}"
+    },
+    "cover": {
+        "eyebrow": "Portfolio",
+        "role": "Frontend Engineer / AI Engineer"
+    },
+    "notFound": {
+        "title": "페이지를 찾을 수 없습니다",
+        "description": "목록에서 프로젝트를 다시 골라 주세요."
+    }
+}

@@ -25,6 +25,13 @@ const SITE_INTL = {
             en: () => import('@shared/mail/messages/en.json'),
         },
     },
+    'portfolio': {
+        timeZone: 'Asia/Seoul',
+        messages: {
+            ko: () => import('@shared/portfolio/messages/ko.json'),
+            ja: () => import('@shared/portfolio/messages/ja.json'),
+        },
+    },
     'trip': {
         timeZone: 'UTC',
         messages: {

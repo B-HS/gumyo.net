@@ -1,0 +1,75 @@
+{
+    "slug": "04-naver-webtoon-bookmarker",
+    "kind": "toy",
+    "order": 5,
+    "category": "Utils",
+    "since": "2023-03",
+    "status": "active",
+    "stack": ["Chrome MV3", "Bun", "React 18", "shadcn/ui", "Tailwind"],
+    "links": [
+        {
+            "kind": "store",
+            "label": "Chrome Web Store",
+            "href": "https://chromewebstore.google.com/detail/cnfglfaobnkgkcnagfbaeilbpkcjcanh"
+        },
+        {
+            "kind": "source",
+            "label": "Naver_Webtoon_Bookmarker",
+            "href": "https://github.com/B-HS/Naver_Webtoon_Bookmarker"
+        },
+        {
+            "kind": "doc",
+            "label": "v2 retro",
+            "href": "https://blog.gumyo.net/article/19"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "popup.png",
+            "width": 2053,
+            "height": 1073
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "Webtoon Bookmarker",
+            "subtitle": "네이버 웹툰 북마크 크롬 익스텐션",
+            "tagline": "네이버 웹툰 메인에 \"북마크\" 탭을 동적으로 주입해 사전 등록한 웹툰만 필터링합니다.\nv1 출시 후 1년 운영하다 v2로 재구축한 사례입니다.",
+            "why": "네이버 웹툰을 즐겨 보다 보니 항상 보던 작품을 매번 찾아 들어가는 것이 번거롭고, 즐겨찾기 페이지도 별도로 진입해야 하는 불편함이 있었습니다.\n이를 해결하기 위해 크롬 익스텐션을 작성하여 메인에 새로운 탭을 삽입하고, 파싱한 웹툰 중 체크된 것만 표시하는 기능을 만들어 Chrome Extension Store 에 배포했습니다.",
+            "highlights": [
+                "Chrome Manifest V3 + chrome.storage.local: Content Script (DOM 조작) + Popup (React) 구성",
+                "v1 → v2 재구축: Chakra UI → shadcn 마이그레이션, Vite/CRXJS → Bun 자체 빌드 파이프라인",
+                "Proxy 객체로 라이브러리 없이 반응형 상태관리 (Vanilla 패턴, 회고하면 MutationObserver만으로 충분)",
+                "권한 최소화: host_permissions 1개(comic.naver.com), permissions 1개(storage)",
+                "Bun 빌드 + adm-zip으로 스토어 업로드 zip 자동 생성, Vite/Webpack 의존 0",
+                "사용자 30명 실사용, 1년 5개월 무업데이트에도 정상 동작 (네이버 마크업 안정)"
+            ],
+            "pride": "MV2 → MV3 마이그레이션, Chakra → shadcn 전환, Bun 자체 빌드 파이프라인까지 세 가지를 한 번에 정리했습니다.\n한국 웹툰 도메인에서 실제로 사용되고 있는 익스텐션입니다.",
+            "notes": [
+                "더 이상 고도화할 게 없는 완성 상태: 동결 운영 중",
+                "Manifest V2 deprecated 로 V3 마이그레이션",
+                "v1 Tistory 6편 시리즈 + v2 BBlog article/19 회고로 2년 운영 스토리 기록"
+            ]
+        },
+        "ja": {
+            "title": "Webtoon Bookmarker",
+            "subtitle": "NAVERウェブトゥーン ブックマーク Chrome 拡張機能",
+            "tagline": "NAVER ウェブトゥーンのトップに「ブックマーク」タブを動的注入し、事前登録した作品のみをフィルタします。\nv1 リリース後 1 年運用し、v2 として再構築した事例です。",
+            "why": "NAVER ウェブトゥーンを愛読する中で、いつも読んでいる作品を毎回探して開くのが煩雑で、ブックマークページも別途遷移しなければならない不便さがありました。\nこれを解決するため、Chrome 拡張機能を作成してメインに新しいタブを差し込み、パースした作品データの中からチェックしたものだけを表示する機能を作り、Chrome Extension Store に公開しました。",
+            "highlights": [
+                "Chrome Manifest V3 + chrome.storage.local: Content Script (DOM 操作) + Popup (React) 構成",
+                "v1 → v2 再構築: Chakra UI → shadcn 移行、Vite/CRXJS → Bun 自前ビルドパイプライン",
+                "Proxy オブジェクトでライブラリなしのリアクティブ状態管理 (Vanilla パターン)",
+                "権限最小化: host_permissions 1 個 (comic.naver.com)、permissions 1 個 (storage)",
+                "Bun ビルド + adm-zip でストア提出用 zip 自動生成、Vite/Webpack 依存ゼロ",
+                "実ユーザー 30 名、1 年 5 ヶ月の無更新でも正常動作 (NAVER マークアップ安定)"
+            ],
+            "pride": "MV2 → MV3 マイグレーション、Chakra → shadcn 移行、Bun 自前ビルドパイプラインの 3 つを一度に整理しました。\n韓国のウェブトゥーンドメインで実際に利用されている拡張機能です。",
+            "notes": [
+                "拡張の余地がない完成形: 凍結運用中",
+                "Manifest V2 deprecated に伴い V3 へマイグレーション",
+                "v1 Tistory 6 編シリーズ + v2 BBlog article/19 振り返りで 2 年運用ストーリーを記録"
+            ]
+        }
+    }
+}

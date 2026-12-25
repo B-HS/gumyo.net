@@ -32,7 +32,7 @@ const FILE_IN_SITE_FOLDER = /^src\/(?:widgets|features)\/([^/]+)\/[^/]+$/
 const BARREL_FILE = /^src\/(?:.+\/)?index\.[jt]sx?$/
 const SERVER_ACTION_FILE = /^src\/entities\/.+\.action\.ts$/
 const METADATA_FILE = /^(?:(?:opengraph-image|twitter-image|icon|apple-icon)\d*(?:\.alt)?|manifest|robots|favicon)\.[a-z]+$/
-const SITES_WITH_REQUEST_MESSAGES: readonly SiteId[] = ['iidx-rank', 'mail', 'trip']
+const SITES_WITH_REQUEST_MESSAGES: readonly SiteId[] = ['iidx-rank', 'mail', 'portfolio', 'trip']
 
 const SHARED_DATA_FOLDERS: Partial<Record<SiteId, string>> = {
     calendar: 'src/entities/hub-calendar',

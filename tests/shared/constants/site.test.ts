@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { getSiteConfig, getSiteRoot, isSiteId, SITE_IDS, SITES, toPublicPathname } from '@shared/constants/site'
 import { createLocaleRouting, routing } from '@shared/i18n/routing'
 
-const SITE_COUNT = 13
+const SITE_COUNT = 14
 
 describe('사이트 표', () => {
     test('사이트가 모두 있다', () => {

@@ -74,6 +74,14 @@ export const SITES = {
         defaultLocale: 'ko',
         localePathPrefix: { ko: '/ko', en: '/en' },
     },
+    'portfolio': {
+        name: 'Hyunseok Byun · Portfolio',
+        origin: 'https://pf.hyns.dev',
+        envPrefix: 'PORTFOLIO_',
+        originOverride: null,
+        defaultLocale: 'ko',
+        localePathPrefix: { ko: '/ko', ja: '/ja' },
+    },
     'resume': {
         name: 'Hyunseok Byun Resume',
         origin: 'https://resume.gumyo.net',

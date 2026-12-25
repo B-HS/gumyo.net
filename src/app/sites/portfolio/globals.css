@@ -1,0 +1,101 @@
+@import 'tailwindcss' source(none);
+@import '../../../shared/styles/base.css';
+@import '../../../shared/styles/fonts.css';
+
+@source '.';
+@source '../../../{widgets,features,entities,shared}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,mail,resume,scan-cropper,storage,trender,trip}';
+
+@theme {
+    --animate-card-enter: card-enter 0.5s var(--sp-motion-ease-standard) both;
+
+    @keyframes card-enter {
+        from {
+            opacity: 0;
+            transform: translateY(75px);
+        }
+    }
+}
+
+@layer components {
+    .a4-page {
+        display: grid;
+        width: 100%;
+        max-width: 1123px;
+        margin-inline: auto;
+        background: var(--sp-card);
+        color: var(--sp-card-foreground);
+        box-shadow: inset 0 0 0 1px var(--sp-border);
+    }
+
+    .a4-page::before {
+        grid-area: 1 / 1;
+        align-self: start;
+        aspect-ratio: 297 / 210;
+        content: '';
+    }
+
+    .a4-content {
+        grid-area: 1 / 1;
+        min-width: 0;
+        padding: 5mm;
+    }
+
+    @media screen and (max-width: 1023px) {
+        .a4-page::before {
+            display: none;
+        }
+
+        .a4-content {
+            padding: 16px 14px;
+        }
+    }
+
+    @media print {
+        .a4-page {
+            width: 297mm;
+            max-width: none;
+            height: 210mm;
+            overflow: hidden;
+            margin: 0;
+            box-shadow: none;
+            break-after: page;
+        }
+
+        .a4-page::before {
+            display: none;
+        }
+
+        .a4-page:last-of-type {
+            break-after: auto;
+        }
+
+        .a4-content {
+            height: 210mm;
+        }
+    }
+}
+
+@page {
+    size: A4 landscape;
+    margin: 0;
+}
+
+@media print {
+    html[data-palette][data-theme] {
+        color-scheme: light;
+        --sp-background: oklch(1 0 0);
+        --sp-card: oklch(1 0 0);
+        --sp-foreground: oklch(0.145 0 0);
+        --sp-card-foreground: oklch(0.145 0 0);
+        --sp-muted: oklch(0.97 0 0);
+        --sp-muted-foreground: oklch(0.48 0 0);
+        --sp-border: oklch(0.83 0 0);
+    }
+
+    *,
+    *::before,
+    *::after {
+        transition-property: none !important;
+    }
+}

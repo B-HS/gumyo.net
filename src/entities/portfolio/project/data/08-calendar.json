@@ -1,0 +1,67 @@
+{
+    "slug": "08-calendar",
+    "kind": "toy",
+    "order": 10,
+    "category": "AI",
+    "since": "2026-01",
+    "status": "active",
+    "stack": ["Next.js 16", "React 19", "React Compiler", "CalDAV", "shadcn/ui", "Vercel"],
+    "links": [
+        {
+            "kind": "live",
+            "label": "calendar.gumyo.net",
+            "href": "https://calendar.gumyo.net"
+        },
+        {
+            "kind": "source",
+            "label": "B-HS/Calendar",
+            "href": "https://github.com/B-HS/Calendar"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "macoscalendar.png",
+            "width": 1192,
+            "height": 609
+        },
+        {
+            "file": "main.png",
+            "width": 1506,
+            "height": 793
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "Calendar",
+            "subtitle": "CalDAV 캘린더 + iOS 등록 지원",
+            "tagline": "본인 메인 캘린더로 매일 사용하고 있으며, iPhone · MBP · Android 모두에 연결되어 있습니다.\nCalDAV 양방향 동기화와, 브라우저에서 iOS `.mobileconfig` 를 자동 생성해 1-click 으로 등록할 수 있습니다.",
+            "why": "Android 기기를 들였는데 iCloud 캘린더가 Android에 잘 맞지 않았습니다.\niPhone · Mac · Android 어디서나 동일하게 쓸 캘린더를 만들기로 했고, CalDAV 표준만 지원하면 모든 앱에서 그대로 사용할 수 있습니다.",
+            "highlights": [
+                "CalDAV 양방향 동기화",
+                "iOS .mobileconfig 브라우저에서 직접 생성: plist XML download, 1-click iOS/macOS CalDAV 등록 가능",
+                "Next.js 16 + React 19 + React Compiler 활성, shadcn + Radix + Tailwind 4",
+                "@dnd-kit 드래그/리사이즈: EventLayout/ResizePreview/MovePreview로 multi-week span 충돌 회피",
+                "proxy.ts로 Vercel WAF 우회: CalDAV PROPFIND / REPORT 등 비표준 메서드를 caldav.hyns.dev 경유",
+                "Server Action 인증 forward + CSRF (Origin/Host), Nanum Gothic + M+ 1 Code CJK 폰트 직접 호스팅"
+            ],
+            "pride": "본인 삶의 향상을 위해 직접 만들고 통합했습니다: 모든 디바이스에서 동일 캘린더, 한 번의 `.mobileconfig` 다운로드로 iPhone 등록 가능.\n현재 모든 일정을 이곳에서 관리하고 있습니다.",
+            "notes": ["CalDAV 서버 로직은 b-hub에 구현: 표준 클라이언트가 b-hub 직접 호출", "ko / en / jp 다국어, macOS Calendar UI 영감"]
+        },
+        "ja": {
+            "title": "Calendar",
+            "subtitle": "CalDAV カレンダー + iOS 登録対応",
+            "tagline": "自身のメインカレンダーとして毎日使用しており、iPhone · MBP · Android すべてに接続しています。\nCalDAV 双方向同期と、ブラウザで iOS `.mobileconfig` を自動生成してワンクリックで登録できます。",
+            "why": "Android 端末を導入したのですが、iCloud カレンダーが Android に馴染みませんでした。\niPhone · Mac · Android どこでも同じカレンダーを使いたく、CalDAV 標準をサポートすればあらゆるアプリでそのまま利用できます。",
+            "highlights": [
+                "CalDAV 双方向同期",
+                "iOS .mobileconfig をブラウザで直接生成: plist XML を download、ワンクリックで iOS/macOS に CalDAV 登録可能",
+                "Next.js 16 + React 19 + React Compiler 有効、shadcn + Radix + Tailwind 4",
+                "@dnd-kit ドラッグ/リサイズ: EventLayout/ResizePreview/MovePreview で複数週 span 衝突を回避",
+                "proxy.ts で Vercel WAF を回避: CalDAV の PROPFIND / REPORT など非標準メソッドを caldav.hyns.dev 経由",
+                "Server Action 認証 forward + CSRF (Origin/Host)、Nanum Gothic + M+ 1 Code の CJK フォントを直接ホスト"
+            ],
+            "pride": "自身の生活向上のために作り、統合しました: 全デバイスで同じカレンダー、一度の `.mobileconfig` ダウンロードで iPhone 登録可能。\n現在すべての予定をここで管理しています。",
+            "notes": ["CalDAV サーバロジックは b-hub に実装: 標準クライアントが b-hub を直接呼出", "ko / en / jp 多言語、macOS Calendar の UI に着想"]
+        }
+    }
+}

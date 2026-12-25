@@ -6,7 +6,7 @@
 
 - 작업 폴더의 루트에서 `bun install --frozen-lockfile` 을 한다.
 - Docker, Node.js, Bun
-- hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. keyboard-studio, luck, scan-cropper 만 띄울 때는 없어도 된다.
+- hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. keyboard-studio, luck, portfolio, scan-cropper 만 띄울 때는 없어도 된다.
 - 옛 앱의 폴더. 작업 폴더의 `apps/` 는 쓰지 못한다. [이유](../../memory/development-pitfalls.md)
 
 ```sh
@@ -73,9 +73,9 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | trip | 가짜 파일 저장소 | MySQL. 두 앱이 같은 내용의 DB 를 하나씩 쓴다 |
 | iidx-rank | 가짜 파일 저장소 | libsql 파일. 위와 같다 |
 | luck | 없음 | libsql 파일. 위와 같다 |
-| keyboard-studio, scan-cropper | 없음 | 없음 |
+| keyboard-studio, portfolio, scan-cropper | 없음 | 없음 |
 
-gumyo 는 옛 앱이 없다. `old` 는 hub 가 직접 그리는 `/admin` 과 `/manage` 의 주소다.
+portfolio 는 비교할 옛 앱이 `3ceb6e3` 에 없어 새 앱만 뜬다. gumyo 는 옛 앱이 없다. `old` 는 hub 가 직접 그리는 `/admin` 과 `/manage` 의 주소다.
 
 ## 로그인
 

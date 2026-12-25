@@ -1,6 +1,6 @@
 # 단일 앱의 이름과 구조
 
-기준일: 2026-12-25. 앱 11개를 Next.js 앱 하나로 합치고 `gumyo.net` 과 mail 을 더해 사이트는 13개다. 여기에 쓰는 폴더 이름, 파일 이름, 공통 규칙, 작업 순서를 고정한다. 결정은 `docs/acknowledge/2026-12-25-single-app.md`, 할 일은 `docs/PROCESS.md` 4절에 있다. 이 문서와 결정 문서가 다르면 결정 문서를 따른다.
+기준일: 2026-12-25. 앱 11개를 Next.js 앱 하나로 합치고 `gumyo.net`, mail, portfolio 를 더해 사이트는 14개다. 여기에 쓰는 폴더 이름, 파일 이름, 공통 규칙, 작업 순서를 고정한다. 결정은 `docs/acknowledge/2026-12-25-single-app.md`, 할 일은 `docs/PROCESS.md` 4절에 있다. 이 문서와 결정 문서가 다르면 결정 문서를 따른다.
 
 앱 전체를 조사한 결과에서 겹치는 이름을 하나로 정한 것이다. 코드로 확인할 수 있는 내용은 레포에서 확인했다. 빌드와 화면은 실행하지 않았으므로 실행해서 정할 것은 그렇게 적었다.
 
@@ -18,6 +18,7 @@
 | `keyboard-studio` | keyboard.gumyo.net | keyboard-studio.localhost:3000 | `KEYBOARD_` |
 | `luck` | luck.gumyo.net | luck.localhost:3000 | `LUCK_` |
 | `mail` | mail.gumyo.net | mail.localhost:3000 | `MAIL_` |
+| `portfolio` | pf.hyns.dev | portfolio.localhost:3000 | `PORTFOLIO_` |
 | `resume` | resume.gumyo.net | resume.localhost:3000 | `RESUME_` |
 | `scan-cropper` | photo.hyns.dev | scan-cropper.localhost:3000 | `SCAN_` |
 | `storage` | storage.gumyo.net | storage.localhost:3000 | `STORAGE_` |
@@ -29,7 +30,7 @@
 - 접두사는 폴더 이름의 첫 낱말이다. `IIDX_` 와 `TRIP_` 은 결정 문서에 이미 적혀 있다.
 - 브라우저에 보이는 값은 `NEXT_PUBLIC_` 이 앞에 온다. 예: `NEXT_PUBLIC_HUB_API_URL`.
 - 코드의 표에는 이름, 기본 언어, 언어별 접두사 칸도 있다.
-- mail 의 언어는 한국어와 영어 둘이고 주소는 늘 `/ko` 나 `/en` 으로 시작한다. 다른 사이트와 달리 기본 언어도 주소에서 숨기지 않는다.
+- mail 의 언어는 한국어와 영어 둘이고 주소는 늘 `/ko` 나 `/en` 으로 시작한다. portfolio 는 한국어와 일본어 둘이고 늘 `/ko` 나 `/ja` 로 시작한다. 두 사이트는 기본 언어도 주소에서 숨기지 않는다.
 - 표에는 운영 주소만 상수로 두고, 환경변수로 주소를 덮어쓰는 일은 서버 전용 파일 `src/shared/server/site-origin.ts` 로 나눈다.
 - 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, mail, resume, storage, trender 는 `always`, trip 은 `development`, 나머지는 `null` 이다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
 - hub 로그인을 시험하는 사이트는 운영 주소와 겹치지 않는 시험 호스트를 쓴다. 시험 호스트는 위 환경변수로 넣는다. 시험 호스트와 쿠키 범위는 문서와 사이트 표에 적지 않는다.
@@ -103,7 +104,7 @@
 
 ## 공통 데이터 이름
 
-badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 이름이다. 레이어 바로 아래에서 사이트 이름 13개는 사이트 폴더로만 쓴다. 여러 사이트가 쓰는 데이터에는 아래 이름을 쓴다. 이 규칙은 `check:imports` 가 검사한다.
+badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 이름이다. 레이어 바로 아래에서 사이트 이름 14개는 사이트 폴더로만 쓴다. 여러 사이트가 쓰는 데이터에는 아래 이름을 쓴다. 이 규칙은 `check:imports` 가 검사한다.
 
 | 데이터 | 폴더 | 쓰지 않는 이름 |
 | --- | --- | --- |
@@ -144,8 +145,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/app/global-error.tsx` | root layout 까지 실패했을 때의 최소 화면 | 모두 |
 | `src/app/global-fallback.css` | 위 두 화면만 쓰는 CSS | 모두 |
 | `src/app/api/health/route.ts` | 컨테이너 상태 확인 | 모두 |
-| `src/app/i18n/request.ts` | 사이트별 문구와 시간대 선택 | iidx-rank, mail, trip |
-| `src/app/i18n/next-intl.d.ts` | 다섯 사이트를 모두 받는 문구 타입 | iidx-rank, mail, scan-cropper, storage, trip |
+| `src/app/i18n/request.ts` | 사이트별 문구와 시간대 선택 | iidx-rank, mail, portfolio, trip |
+| `src/app/i18n/next-intl.d.ts` | 여섯 사이트를 모두 받는 문구 타입 | iidx-rank, mail, portfolio, scan-cropper, storage, trip |
 | `src/widgets/login/login-provider-param.constant.ts` | 실패한 로그인 제공자를 싣는 주소 값의 이름 | blog, calendar, gumyo, storage, trender |
 | `src/widgets/login/social-login-panel.tsx` | hub 계정 소셜 로그인 화면 | blog, calendar, gumyo, storage, trender |
 | `src/widgets/post/post-admin-menu.client.tsx` | 글 관리 메뉴와 데이터 연결 | blog, gumyo |
@@ -314,7 +315,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-is-mac-platform.ts` | Mac 여부 | blog, iidx-rank, trip |
 | `src/shared/hooks/use-keyboard-shortcut.ts` | 전역 단축키 | calendar, iidx-rank, keyboard-studio, storage, trip |
 | `src/shared/hooks/use-load-more-sentinel.ts` | 화면 끝에서 다음 목록 요청 | blog, trender |
-| `src/shared/hooks/use-media-query.ts` | useMediaQuery 와 useIsMobile | blog, calendar, iidx-rank, keyboard-studio, mail, storage, trender, trip |
+| `src/shared/hooks/use-media-query.ts` | useMediaQuery 와 useIsMobile | blog, calendar, iidx-rank, keyboard-studio, mail, portfolio, storage, trender, trip |
 | `src/shared/hooks/use-search-navigation.ts` | 필터 이동과 대기 상태 | blog, trender |
 | `src/shared/hooks/use-site-pathname.ts` | 공개 경로를 돌려주는 경로 hook | blog, iidx-rank, mail, resume, trender, trip |
 | `src/shared/hooks/use-stored-value.ts` | 브라우저 저장소 구독 | badge, blog, iidx-rank, luck, mail, scan-cropper, storage, trip |
@@ -323,12 +324,12 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-today.ts` | 오늘 날짜 | calendar, trip |
 | `src/shared/hooks/use-unsaved-changes-warning.ts` | 저장하지 않은 변경 경고 | blog, gumyo, iidx-rank, trip |
 | `src/shared/i18n/client-locale-provider.tsx` | 화면에서 언어를 바꾸는 provider | scan-cropper, storage |
-| `src/shared/i18n/common-messages.ts` | 공통 문구의 언어별 묶음 | iidx-rank, mail, scan-cropper, storage, trip |
-| `src/shared/i18n/locale.ts` | 언어 코드, 이름, Open Graph 표기 | iidx-rank, mail, resume, scan-cropper, storage, trip |
-| `src/shared/i18n/navigation.ts` | next-intl 링크와 이동 | iidx-rank, mail, trip |
-| `src/shared/i18n/rewrite-locale.ts` | 주소로 정하는 언어 | iidx-rank, mail, scan-cropper, trip |
-| `src/shared/i18n/routing.ts` | 사이트별 언어 경로 설정 | iidx-rank, mail, scan-cropper, trip |
-| `src/shared/i18n/sharpening-labels.ts` | Sharpening 컴포넌트의 언어별 문구 | badge, gumyo, iidx-rank, keyboard-studio, mail, scan-cropper, storage, trender, trip |
+| `src/shared/i18n/common-messages.ts` | 공통 문구의 언어별 묶음 | iidx-rank, mail, portfolio, scan-cropper, storage, trip |
+| `src/shared/i18n/locale.ts` | 언어 코드, 이름, Open Graph 표기 | iidx-rank, mail, portfolio, resume, scan-cropper, storage, trip |
+| `src/shared/i18n/navigation.ts` | next-intl 링크와 이동 | iidx-rank, mail, portfolio, trip |
+| `src/shared/i18n/rewrite-locale.ts` | 주소로 정하는 언어 | iidx-rank, mail, portfolio, scan-cropper, trip |
+| `src/shared/i18n/routing.ts` | 사이트별 언어 경로 설정 | iidx-rank, mail, portfolio, scan-cropper, trip |
+| `src/shared/i18n/sharpening-labels.ts` | Sharpening 컴포넌트의 언어별 문구 | badge, gumyo, iidx-rank, keyboard-studio, mail, portfolio, scan-cropper, storage, trender, trip |
 | `src/shared/i18n/use-set-locale.ts` | 화면 언어 변경 | scan-cropper, storage |
 | `src/shared/i18n/use-switch-locale.ts` | 언어 주소로 이동 | iidx-rank, trip |
 | `src/shared/lib/commit-focused-input.ts` | 단축키로 저장하기 전에 입력 중인 값을 확정하기 | trip |
@@ -355,10 +356,10 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/login-path.ts` | 돌아올 주소 검사와 로그인 링크 | blog, calendar, gumyo, storage, trip |
 | `src/shared/lib/math.ts` | clamp 와 toPercent | calendar, iidx-rank, keyboard-studio, luck, scan-cropper, storage, trip |
 | `src/shared/lib/nav-active.ts` | 현재 메뉴 판정 | blog, gumyo, iidx-rank, trender, trip |
-| `src/shared/lib/og/create-og-image-response.ts` | OG 이미지 응답 | blog, calendar, luck, resume, trip |
-| `src/shared/lib/og/og-fonts.ts` | OG 글꼴 읽기 | blog, calendar, luck, resume, trip |
-| `src/shared/lib/og/og-image-size.constant.ts` | OG 크기 | blog, calendar, luck, resume, trip |
-| `src/shared/lib/og/og-theme.constant.ts` | OG 색과 글꼴 이름 | blog, calendar, luck, resume, trip |
+| `src/shared/lib/og/create-og-image-response.ts` | OG 이미지 응답 | blog, calendar, luck, portfolio, resume, trip |
+| `src/shared/lib/og/og-fonts.ts` | OG 글꼴 읽기 | blog, calendar, luck, portfolio, resume, trip |
+| `src/shared/lib/og/og-image-size.constant.ts` | OG 크기 | blog, calendar, luck, portfolio, resume, trip |
+| `src/shared/lib/og/og-theme.constant.ts` | OG 색과 글꼴 이름 | blog, calendar, luck, portfolio, resume, trip |
 | `src/shared/lib/pagination.ts` | 쪽 계산과 번호 목록 | blog, iidx-rank, storage, trip |
 | `src/shared/lib/parse-positive-int.ts` | 주소의 숫자 id 해석 | blog, mail, trender, trip |
 | `src/shared/lib/parse-stored-json.ts` | 저장된 JSON 검사 | badge, blog, iidx-rank, luck, mail, trip |
@@ -366,20 +367,20 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/rich-text/*.ts` | Tiptap 문서 규칙과 추출 | iidx-rank, trip |
 | `src/shared/lib/search-params.ts` | 주소 쿼리 읽기와 바꾸기 | blog, iidx-rank, mail, trender, trip |
 | `src/shared/lib/seo/create-llms-txt-response.ts` | llms.txt 응답 | blog, trip |
-| `src/shared/lib/seo/create-page-metadata.ts` | 페이지 메타데이터 | blog, calendar, iidx-rank, luck, resume, scan-cropper, trip |
-| `src/shared/lib/seo/create-robots-response.ts` | robots.txt 응답 | blog, gumyo, iidx-rank, mail, resume, scan-cropper, storage, trender, trip |
-| `src/shared/lib/seo/create-root-metadata.ts` | 루트 메타데이터 | blog, calendar, iidx-rank, keyboard-studio, mail, resume, scan-cropper, storage, trender, trip |
-| `src/shared/lib/seo/create-sitemap-entries.ts` | sitemap 항목 | blog, iidx-rank, resume, scan-cropper, storage, trip |
-| `src/shared/lib/seo/json-ld-nodes.ts` | JSON-LD 공통 노드 | blog, iidx-rank, keyboard-studio, resume, scan-cropper, trip |
-| `src/shared/lib/seo/localized-url.ts` | 절대 주소, 언어별 주소와 hreflang | blog, iidx-rank, luck, mail, resume, scan-cropper, storage, trip |
-| `src/shared/lib/seo/root-viewport.constant.ts` | 기본 viewport | blog, calendar, keyboard-studio, mail, storage, trender, trip |
+| `src/shared/lib/seo/create-page-metadata.ts` | 페이지 메타데이터 | blog, calendar, iidx-rank, luck, portfolio, resume, scan-cropper, trip |
+| `src/shared/lib/seo/create-robots-response.ts` | robots.txt 응답 | blog, gumyo, iidx-rank, mail, portfolio, resume, scan-cropper, storage, trender, trip |
+| `src/shared/lib/seo/create-root-metadata.ts` | 루트 메타데이터 | blog, calendar, iidx-rank, keyboard-studio, mail, portfolio, resume, scan-cropper, storage, trender, trip |
+| `src/shared/lib/seo/create-sitemap-entries.ts` | sitemap 항목 | blog, iidx-rank, portfolio, resume, scan-cropper, storage, trip |
+| `src/shared/lib/seo/json-ld-nodes.ts` | JSON-LD 공통 노드 | blog, iidx-rank, keyboard-studio, portfolio, resume, scan-cropper, trip |
+| `src/shared/lib/seo/localized-url.ts` | 절대 주소, 언어별 주소와 hreflang | blog, iidx-rank, luck, mail, portfolio, resume, scan-cropper, storage, trip |
+| `src/shared/lib/seo/root-viewport.constant.ts` | 기본 viewport | blog, calendar, keyboard-studio, mail, portfolio, storage, trender, trip |
 | `src/shared/lib/seo/serialize-json-ld.ts` | JSON-LD 직렬화 | blog, iidx-rank, keyboard-studio, resume, scan-cropper, trip |
 | `src/shared/lib/sidebar-state-cookie.ts` | 사이드바 상태 쿠키 | gumyo, iidx-rank, trip |
 | `src/shared/lib/truncate-text.ts` | 글자 수로 자르기 | blog, iidx-rank, trip |
 | `src/shared/lib/write-browser-cookie.ts` | 브라우저 쿠키 쓰기 | iidx-rank, storage, trip |
-| `src/shared/messages/common/{ko,ja,en}.json` | 뜻이 같은 공통 문구 | iidx-rank, scan-cropper, storage, trip |
+| `src/shared/messages/common/{ko,ja,en}.json` | 뜻이 같은 공통 문구 | iidx-rank, portfolio, scan-cropper, storage, trip |
 | `src/shared/providers/site-providers.client.tsx` | 테마, 조회, 툴팁, 알림, 단축키 | 모두 |
-| `src/shared/providers/theme-hotkey.client.tsx` | 테마 단축키 d | calendar, trip |
+| `src/shared/providers/theme-hotkey.client.tsx` | 테마 단축키 d | calendar, portfolio, trip |
 | `src/shared/proxy/locale-step.ts` | 쿠키로 정하는 언어 | storage |
 | `src/shared/proxy/security-headers.ts` | 보안 헤더 공통 묶음 | 모두 |
 | `src/shared/proxy/session-step.ts` | 세션 쿠키가 없을 때의 이동 | calendar, trip |
@@ -404,24 +405,24 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소, 쓰기 요청을 받을 출처 목록, Host 로 사이트 찾기 | 모두 |
 | `src/shared/server/trusted-origin.ts` | 요청 출처 검사 | iidx-rank, trip |
 | `src/shared/server/with-session.ts` | route 의 세션 확인 HOF | iidx-rank, trip |
-| `src/shared/styles/base.css` | 테마, reset, layout, components, 모바일 입력 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, scan-cropper, storage, trender |
-| `src/shared/styles/fonts.css` | 본문 글꼴 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, scan-cropper, storage, trender, trip |
-| `src/shared/styles/mobile-input.css` | 좁은 화면의 입력창 글자 크기 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, scan-cropper, storage, trender, trip |
+| `src/shared/styles/base.css` | 테마, reset, layout, components, 모바일 입력 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, portfolio, scan-cropper, storage, trender |
+| `src/shared/styles/fonts.css` | 본문 글꼴 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, portfolio, scan-cropper, storage, trender, trip |
+| `src/shared/styles/mobile-input.css` | 좁은 화면의 입력창 글자 크기 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, portfolio, scan-cropper, storage, trender, trip |
 | `src/shared/styles/prose.css` | 본문 글 스타일 | blog, iidx-rank, trender, trip |
 | `src/shared/styles/shell.css` | 머리글을 뺀 화면 높이 | blog, mail, scan-cropper, storage, trip |
 | `src/shared/ui/action-alert.tsx` | 제목과 버튼이 있는 알림 | blog, calendar, gumyo, iidx-rank, trender |
 | `src/shared/ui/action-menu.tsx` | 더보기 메뉴 | blog, gumyo, iidx-rank, trip |
 | `src/shared/ui/author-chip.tsx` | 24px 아바타와 이름 한 줄 | trip |
 | `src/shared/ui/banner-frame.tsx` | 대문 띠 128px 과 자르기 | iidx-rank, trip |
-| `src/shared/ui/bar-button.tsx` | 막대를 채우는 글자 칸 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
+| `src/shared/ui/bar-button.tsx` | 막대를 채우는 글자 칸 | blog, calendar, gumyo, iidx-rank, keyboard-studio, portfolio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/bar-cell-class.constant.ts` | 막대 칸의 선, 상태, 스크롤 클래스 | blog, calendar, gumyo, iidx-rank, keyboard-studio, mail, scan-cropper, storage, trender, trip |
-| `src/shared/ui/bar-icon-button.tsx` | 막대의 그림 칸과 툴팁 | blog, calendar, gumyo, iidx-rank, keyboard-studio, mail, scan-cropper, storage, trender, trip |
+| `src/shared/ui/bar-icon-button.tsx` | 막대의 그림 칸과 툴팁 | blog, calendar, gumyo, iidx-rank, keyboard-studio, mail, portfolio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/bar-link-group.tsx` | 주소로 고르는 링크 묶음 | trender, trip |
-| `src/shared/ui/bar-link.tsx` | 막대 안의 링크 한 칸 | blog, trender, trip |
+| `src/shared/ui/bar-link.tsx` | 막대 안의 링크 한 칸 | blog, portfolio, trender, trip |
 | `src/shared/ui/bar-sheet.tsx` | 제목 막대가 있는 시트 | calendar, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/bar-strip.tsx` | 가로로 스크롤되고 켜진 칸을 보이게 하는 묶음 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/bottom-bar.tsx` | 화면 아래 막대 틀 | blog, gumyo, iidx-rank, storage, trip |
-| `src/shared/ui/brand-link.tsx` | 사이트 이름 링크 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
+| `src/shared/ui/brand-link.tsx` | 사이트 이름 링크 | blog, calendar, gumyo, iidx-rank, keyboard-studio, portfolio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/busy-button.tsx` | 처리 중을 보이는 버튼 | blog, calendar, iidx-rank, keyboard-studio, mail, resume, scan-cropper, storage, trender, trip |
 | `src/shared/ui/cell-focus.ts` | 키보드 초점 판별과 잘린 칸 보이기 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/character-count.tsx` | 글자 수 표시 | blog, calendar, iidx-rank, trip |
@@ -444,15 +445,15 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/ui/file-drop-overlay.tsx` | 파일을 끄는 동안 덮는 안내 | gumyo, scan-cropper, storage |
 | `src/shared/ui/file-picker-input.tsx` | 숨긴 파일 선택 입력 | blog, iidx-rank, keyboard-studio, mail, scan-cropper, storage, trip |
 | `src/shared/ui/filter-bar.tsx` | 거르기 막대 틀 | blog, gumyo, iidx-rank, storage, trender, trip |
-| `src/shared/ui/fonts.ts` | 고정폭 글꼴 불러오기 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, scan-cropper, storage, trender, trip |
+| `src/shared/ui/fonts.ts` | 고정폭 글꼴 불러오기 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, portfolio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/form-field.tsx` | 라벨, 도움말, 오류가 있는 필드 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, mail, storage, trip |
 | `src/shared/ui/format-count.ts` | 수의 천 단위 구분 | blog, iidx-rank, luck, trender, trip |
-| `src/shared/ui/github-icon.ts` | GitHub 아이콘 | blog, calendar, iidx-rank, mail, scan-cropper, storage, trip |
+| `src/shared/ui/github-icon.ts` | GitHub 아이콘 | blog, calendar, iidx-rank, mail, portfolio, scan-cropper, storage, trip |
 | `src/shared/ui/hex-color-input.tsx` | hex 색 입력칸 | badge, keyboard-studio |
 | `src/shared/ui/icon-count.tsx` | 그림과 수 | blog, iidx-rank, trip |
 | `src/shared/ui/infinite-list-end.tsx` | 이어 불러오는 목록의 끝 | blog, calendar, trender |
 | `src/shared/ui/join-ids.ts` | `aria-describedby` 에 넣을 id 묶기 | badge, gumyo, iidx-rank, trip |
-| `src/shared/ui/json-ld-script.tsx` | JSON-LD script 태그 | blog, iidx-rank, keyboard-studio, resume, scan-cropper, trip |
+| `src/shared/ui/json-ld-script.tsx` | JSON-LD script 태그 | blog, iidx-rank, keyboard-studio, portfolio, resume, scan-cropper, trip |
 | `src/shared/ui/labeled-progress.tsx` | 이름과 백분율이 있는 진행 막대 | iidx-rank, storage, trip |
 | `src/shared/ui/labeled-slider.tsx` | 이름과 값이 있는 슬라이더 | iidx-rank, scan-cropper |
 | `src/shared/ui/ledger-row.tsx` | 글과 기사 목록의 행 | blog, iidx-rank, trender, trip |
@@ -478,7 +479,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/ui/page-nav-link.tsx` | 쪽 이동 막대의 링크나 버튼 한 칸 | blog, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/page-nav.tsx` | 쪽 이동 막대 | blog, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/page-notice.tsx` | 오류와 404 의 전체 안내 | 모두 |
-| `src/shared/ui/page-scroll-tools.tsx` | 스크롤 표시와 맨 위로 | blog, calendar, iidx-rank, resume, scan-cropper, storage, trender, trip |
+| `src/shared/ui/page-scroll-tools.tsx` | 스크롤 표시와 맨 위로 | blog, calendar, iidx-rank, portfolio, resume, scan-cropper, storage, trender, trip |
 | `src/shared/ui/password-input.tsx` | 비밀번호 입력 | iidx-rank, trip |
 | `src/shared/ui/percent-text.tsx` | 백분율 표시 | iidx-rank, storage, trip |
 | `src/shared/ui/plain-text.tsx` | 사용자가 쓴 평문 출력 | blog, calendar, iidx-rank, trip |
@@ -500,14 +501,14 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/ui/settings-row.tsx` | 설정 화면의 행 | blog, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/shortcut-kbd.tsx` | 단축키 표기 | blog, iidx-rank, storage, trip |
 | `src/shared/ui/site-document.tsx` | html 과 body 틀 | 모두 |
-| `src/shared/ui/site-header.tsx` | 사이트 머리글 틀 | badge, blog, calendar, keyboard-studio, luck, scan-cropper, storage, trender, trip |
+| `src/shared/ui/site-header.tsx` | 사이트 머리글 틀 | badge, blog, calendar, keyboard-studio, luck, portfolio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/site-main.tsx` | 공개 화면 본문 틀 | blog, storage, trip |
 | `src/shared/ui/submit-dialog.tsx` | 요청이 끝날 때까지 닫히지 않는 대화상자 | calendar, gumyo, storage |
 | `src/shared/ui/swatch-radio-item.tsx` | 누르는 색 견본 | badge, calendar, gumyo |
 | `src/shared/ui/swatch-select.tsx` | 색 견본이 있는 선택 상자 | calendar, gumyo, trip |
 | `src/shared/ui/switch-field.tsx` | 라벨이 있는 스위치 | blog, iidx-rank, keyboard-studio, mail, trip |
 | `src/shared/ui/tag-badges.tsx` | 본문 끝의 태그 묶음 | blog, trender |
-| `src/shared/ui/theme-button.tsx` | 테마 칸 | blog, calendar, gumyo, iidx-rank, keyboard-studio, storage, trender, trip |
+| `src/shared/ui/theme-button.tsx` | 테마 칸 | blog, calendar, gumyo, iidx-rank, keyboard-studio, portfolio, storage, trender, trip |
 | `src/shared/ui/theme-mode.constant.ts` | 테마 세 단계의 순서 | blog, calendar, gumyo, iidx-rank, keyboard-studio, mail, storage, trender, trip |
 | `src/shared/ui/time-select.tsx` | 시와 분 고르기 | blog, calendar, gumyo |
 | `src/shared/ui/timestamp.tsx` | time 요소로 한국 시각 표시 | blog, calendar, gumyo, iidx-rank, trender, trip |
@@ -675,9 +676,9 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 뜻이 같은 문구만 `src/shared/messages/common` 에 두고 `ui` 이름 아래에 넣는다.
 - 로그인 오류 문구는 사이트 문구에 남기고 키 접두사 `auth.errors.` 를 유지한다. 공통 `auth-error.ts` 는 오류를 키로 바꾸는 일만 한다.
 - 공통 컴포넌트는 번역 함수를 부르지 않고 문구를 속성으로 받는다. 한국어만 쓰는 사이트끼리 함께 쓰는 `features` 와 `entities` 는 문구를 그 폴더에 한국어로 둔다. calendar 와 gumyo 의 일정, blog 와 trender 의 마크다운이 여기에 든다. `src/shared/ui` 에는 이 예외가 없다.
-- next-intl 의 요청 설정은 앱에 하나다. proxy 가 사이트 이름을 요청 머리글 `x-site` 에 넣고 `src/app/i18n/request.ts` 가 그 값으로 문구와 시간대를 고른다. 머리글 이름은 `src/shared/constants/site.ts` 의 `SITE_REQUEST_HEADER` 하나를 함께 쓴다. 언어도 proxy 가 `x-locale`(`src/shared/i18n/locale.ts` 의 `LOCALE_REQUEST_HEADER`)에 넣는다. 언어를 proxy 에서 정하는 사이트가 모두 같은 이름을 쓴다. 이 설정으로 문구를 고르는 사이트는 iidx-rank, mail, trip 이고 mail 에는 한국어와 영어만 있다. 브라우저가 보낸 같은 이름의 머리글은 proxy 가 덮어쓰거나 지운다. 시간대는 iidx-rank 가 Asia/Tokyo, mail 이 Asia/Seoul, trip 이 UTC 다.
+- next-intl 의 요청 설정은 앱에 하나다. proxy 가 사이트 이름을 요청 머리글 `x-site` 에 넣고 `src/app/i18n/request.ts` 가 그 값으로 문구와 시간대를 고른다. 머리글 이름은 `src/shared/constants/site.ts` 의 `SITE_REQUEST_HEADER` 하나를 함께 쓴다. 언어도 proxy 가 `x-locale`(`src/shared/i18n/locale.ts` 의 `LOCALE_REQUEST_HEADER`)에 넣는다. 언어를 proxy 에서 정하는 사이트가 모두 같은 이름을 쓴다. 이 설정으로 문구를 고르는 사이트는 iidx-rank, mail, portfolio, trip 이다. mail 에는 한국어와 영어만, portfolio 에는 한국어와 일본어만 있다. 브라우저가 보낸 같은 이름의 머리글은 proxy 가 덮어쓰거나 지운다. 시간대는 iidx-rank 가 Asia/Tokyo, mail 과 portfolio 가 Asia/Seoul, trip 이 UTC 다.
 - 요청 머리글을 읽으면 그 화면은 정적으로 만들어지지 않는다. 약관처럼 정적으로 둘 화면은 뼈대의 빌드 결과를 보고 정한다. `next/root-params` 는 Route Handler 와 Server Action 에서 쓸 수 없다.
-- 전역 문구 타입은 iidx-rank, mail, scan-cropper, storage, trip 을 모두 받는다.
+- 전역 문구 타입은 iidx-rank, mail, portfolio, scan-cropper, storage, trip 을 모두 받는다.
 
 ## CSS, 글꼴, 아이콘
 
@@ -829,7 +830,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - TypeScript 는 5.9.3 하나로 맞춘다. resume 은 7, trender 는 6 을 쓰고 있다. `baseUrl` 없이 `paths` 만 쓴다. `typedRoutes` 는 내부 경로 기준이라 끈다.
 - Tailwind 는 `@tailwindcss/postcss` 하나로 처리한다.
 - ESLint 는 trip 의 메모 금지 규칙을 전체에 적용한다. lint 를 하지 않던 badge, blog, keyboard-studio, luck, resume, trender 의 오류는 사이트를 옮길 때 고친다.
-- `check:imports` 는 레이어 방향, 사이트끼리의 import, 공통 코드의 사이트 import, 순환, 상대 경로, 사이트 이름과 같은 공통 폴더, `'use server'` 의 위치를 검사한다. 없는 파일을 가리키는 경로, 조합한 동적 import, `index` 파일, 사이트 폴더 바로 아래의 파일, 쓸 수 없는 메타데이터 파일, iidx-rank, mail, trip 의 `generateStaticParams` 도 잡는다. 검사 대상은 `src`, `tests`, `scripts` 다.
+- `check:imports` 는 레이어 방향, 사이트끼리의 import, 공통 코드의 사이트 import, 순환, 상대 경로, 사이트 이름과 같은 공통 폴더, `'use server'` 의 위치를 검사한다. 없는 파일을 가리키는 경로, 조합한 동적 import, `index` 파일, 사이트 폴더 바로 아래의 파일, 쓸 수 없는 메타데이터 파일, iidx-rank, mail, portfolio, trip 의 `generateStaticParams` 도 잡는다. 검사 대상은 `src`, `tests`, `scripts` 다.
 - `.gitignore` 는 필요한 줄만 옮긴다. luck 의 `api/` 와 keyboard-studio 의 `/docs` 는 옮기지 않는다.
 - 버전이 갈린 것은 높은 쪽으로 맞추고 폼, 3D, 편집기를 확인한다: `@hookform/resolvers` 7, `@libsql/client` 0.18, `three` 0.186, TipTap 3.35.3. TipTap 은 모든 패키지를 같은 버전으로 고정한다. 4단계에서 catalog 의 TipTap 을 3.35.3 으로 고정하고 `@libsql/client` 0.18 을 루트에 넣었다. `@next/third-parties` 는 `next` 와 같은 버전으로 둔다.
 - trip 의 `jsdom` 26.1.0 고정은 Vercel 실행 환경 때문이다. 컨테이너에서 최신판이 동작하는지 확인한 뒤 푼다.

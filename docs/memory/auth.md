@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | hub 세션 | blog, calendar, gumyo, mail, resume, storage, trender | proxy 가 hub 로 넘긴다 | hub |
 | 자체 better-auth | iidx-rank, trip | 이 앱의 route | 사이트의 DB |
-| 없음 | badge, keyboard-studio, luck, scan-cropper | 없음 | 없음 |
+| 없음 | badge, keyboard-studio, luck, portfolio, scan-cropper | 없음 | 없음 |
 
 공통 코드는 `src/entities/auth` 와 `src/shared/server` 에 있다. 자체 인증은 `src/entities/iidx-rank/auth` 와 `src/entities/trip/auth` 에 있다. 사이트에서 누가 무엇을 할 수 있는지는 사이트 문서에 적는다.
 

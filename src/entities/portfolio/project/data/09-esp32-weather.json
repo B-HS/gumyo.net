@@ -1,0 +1,63 @@
+{
+    "slug": "09-esp32-weather",
+    "kind": "toy",
+    "order": 11,
+    "category": "AI · Hardware",
+    "since": "2026-05",
+    "status": "active",
+    "stack": ["ESP32", "C++", "PlatformIO", "Arduino", "KMA API"],
+    "links": [
+        {
+            "kind": "source",
+            "label": "ESP32-Weather-API",
+            "href": "https://github.com/B-HS/ESP32-Weather-API"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "real.png",
+            "width": 958,
+            "height": 474
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "ESP32 Weather",
+            "subtitle": "날씨 디스플레이 펌웨어",
+            "tagline": "매일 아침 Siri 를 부르는 루틴을 간소화하고, 날씨를 시각적으로 확실하게 확인하기 위해 ESP32 로 만든 ambient 대시보드입니다.\n화장실에 설치해 두었고, 집에 있는 동안에는 항상 가동되고 있습니다.",
+            "why": "매일 아침 샤워 후 Siri 를 부르는 루틴을 간소화하고, 날씨를 시각적으로 확실하게 확인하기 위해 ESP32 로 대시보드를 작성했습니다.\n마침 손에 ESP32 가 있어, 한 번 직접 만들어 보기로 했습니다.",
+            "highlights": [
+                "ESP32-D0WD-V3 + ILI9341 2.8\" TFT (320×240) + XPT2046 저항식 터치: \"Cheap Yellow Display\"",
+                "State machine: BOOT → WIFI_SETUP → LOCATION_SEARCH → WEATHER ⇄ SETTINGS / DISPLAY_SETTINGS",
+                "두벌식 한글 키보드 직접 구현 (위치 검색용): 라이브러리 없이 작성, 재사용 가능하게 분리",
+                "u8g2 unifont 한글 + drawJamoGlyph()로 호환 자모 픽셀 작도",
+                "자기 복원: 60초 heap 모니터, KST 00/12시 자발적 reboot, fetch all-or-nothing (stale 유지)",
+                "b-hub /weather/* 프록시: KMA API 키 미노출, 격자좌표 변환 위임, weatherApiKey quota 관리"
+            ],
+            "pride": "임베디드를 실제로 구현하고, 체험하고, 사용하고 있습니다.\n펌웨어 (C++) → b-hub (TypeScript) → MySQL → KMA 로 이어지는 풀스택 흐름을 완성했으며, 책상이 아닌 기계 단에서 메모리 · 화면 buffer · 폰트 렌더링을 다시 생각해 보는 계기가 되었습니다.",
+            "notes": [
+                "ILI9341 표준 드라이버의 색 반전 / 축 교환 버그: ILI9341_2_DRIVER + setRotation(1) + invertDisplay(1)로 회피 (3~4시간 삽질)",
+                "WiFi 늦은 연결 시 백그라운드 자동 재연결 기능 추가 예정"
+            ]
+        },
+        "ja": {
+            "title": "ESP32 Weather",
+            "subtitle": "天気ディスプレイ ファームウェア",
+            "tagline": "毎朝 Siri を呼ぶルーティンを簡素化し、天気を視覚的にはっきり確認するために ESP32 で作った ambient ダッシュボードです。\n浴室に設置しており、在宅中は常時稼働しています。",
+            "why": "毎朝シャワー後に Siri を呼ぶルーティンを簡素化し、天気を視覚的にはっきり確認するために ESP32 でダッシュボードを作成しました。\nちょうど手元に ESP32 があったため、一度自分で組んでみることにしました。",
+            "highlights": [
+                "ESP32-D0WD-V3 + ILI9341 2.8\" TFT (320×210) + XPT2046 抵抗膜タッチ: \"Cheap Yellow Display\"",
+                "State machine: BOOT → WIFI_SETUP → LOCATION_SEARCH → WEATHER ⇄ SETTINGS / DISPLAY_SETTINGS",
+                "2 ボル式ハングルキーボードを自前実装 (位置検索用): ライブラリなしで作成、再利用可能に分離",
+                "u8g2 unifont ハングル + drawJamoGlyph() で互換字母をピクセル描画",
+                "自己復旧: 60 秒 heap 監視、KST 00 / 12 時に自発 reboot、fetch all-or-nothing (stale 維持)",
+                "b-hub /weather/* proxy: KMA API キー非露出、格子座標変換を委任、weatherApiKey でクォータ管理"
+            ],
+            "pride": "組み込みを実際に構築・体験・利用しています。\nファームウェア (C++) → b-hub (TypeScript) → MySQL → KMA のフルスタックの流れを完成させ、Web では当然視していたメモリ・画面バッファ・フォント描画を機械側から再考する契機になりました。",
+            "notes": [
+                "ILI9341 標準ドライバの色反転 / 軸入替バグ: ILI9341_2_DRIVER + setRotation(1) + invertDisplay(1) で回避 (3〜4 時間の試行錯誤)",
+                "WiFi の遅延接続時のバックグラウンド自動再接続を追加予定"
+            ]
+        }
+    }
+}

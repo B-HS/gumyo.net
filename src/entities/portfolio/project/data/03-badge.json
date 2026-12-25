@@ -1,0 +1,64 @@
+{
+    "slug": "03-badge",
+    "kind": "toy",
+    "order": 4,
+    "category": "Utils",
+    "since": "2026-02",
+    "status": "active",
+    "stack": ["Hono", "Bun", "Satori", "WASM", "Vercel"],
+    "links": [
+        {
+            "kind": "live",
+            "label": "badge.hyns.dev",
+            "href": "https://badge.hyns.dev"
+        },
+        {
+            "kind": "source",
+            "label": "B-HS/Badge",
+            "href": "https://github.com/B-HS/Badge"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "01-main.png",
+            "width": 1038,
+            "height": 567
+        },
+        {
+            "file": "02-example.png",
+            "width": 1265,
+            "height": 638
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "Badge",
+            "subtitle": "동적 PNG 뱃지 생성기",
+            "tagline": "URL 쿼리만으로 텍스트·색·아이콘·Tailwind 클래스를 받아 PNG 뱃지를 즉시 생성합니다.",
+            "why": "shields.io는 알고 있었지만 언제 내려갈지 모르는 외부 서비스에 종속되고 싶지 않았습니다.\n과거 Next.js의 `@vercel/og`가 Satori를 사용한다는 점이 기억나, \"나도 Satori로 만들어 보자\"는 동기로 출발했습니다.",
+            "highlights": [
+                "URL 쿼리만으로 모든 커스터마이즈: Tailwind 클래스를 URL에 그대로 전달 (tw-to-css)",
+                "내장 아이콘 슬러그 + 임의 favicon 로딩 (icojs로 .ico 동적 디코드)",
+                "한글 폰트 (Noto Sans KR) 내장으로 한국어 뱃지 생성 가능"
+            ],
+            "pride": "가장 작은 코드로 가장 자주 쓰이는 도구입니다.\nREADME 한 줄 뱃지가 매일 떠야 하는 상황에서, 외부 서비스 의존 없이 직접 컨트롤하고 있습니다.",
+            "notes": ["단발 개발 (하루): 필요한 기능만 만들기로 결심 (YAGNI)", "향후 b-hub 통합 시 사용자별 뱃지 리스트·즐겨찾기·history 추가 예정"]
+        },
+        "ja": {
+            "title": "Badge",
+            "subtitle": "動的PNGバッジ生成サービス",
+            "tagline": "URL クエリだけでテキスト・色・アイコン・Tailwind クラスを受け取り、PNG バッジを即時生成します。",
+            "why": "shields.io の存在は知っていましたが、いつサービス終了するかわからない外部サービスに依存したくありませんでした。\n過去に Next.js の `@vercel/og` が Satori を使っていたことを思い出し、「自分も Satori で作ってみよう」と動機づけられました。",
+            "highlights": [
+                "URL クエリだけで全てカスタマイズ: Tailwind クラスを URL にそのまま渡せる (tw-to-css)",
+                "内蔵アイコンスラッグ + 任意の favicon を読込 (icojs で .ico 動的デコード)",
+                "韓国語フォント (Noto Sans KR) 内蔵で韓国語バッジ生成可"
+            ],
+            "pride": "最小のコードで最も頻繁に使われるツールです。\nREADME 1 行のバッジが毎日表示される状況で、外部サービスに依存せず自身でコントロールしています。",
+            "notes": [
+                "単発開発 (1日): 必要な機能だけを作ると決めて実装 (YAGNI)",
+                "将来的に b-hub 統合時、ユーザー別バッジリスト・お気に入り・履歴を追加予定"
+            ]
+        }
+    }
+}

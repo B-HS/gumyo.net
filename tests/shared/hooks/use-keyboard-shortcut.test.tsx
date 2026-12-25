@@ -41,6 +41,18 @@ describe('useKeyboardShortcut', () => {
         expect([onUndo.mock.calls.length, onRedo.mock.calls.length]).toEqual([1, 1])
     })
 
+    test('한글 입력 상태에서는 글쇠의 자리로 찾는다', () => {
+        const onTrigger = mock()
+        renderHook(() => useKeyboardShortcut([{ key: 'd', onTrigger }]))
+
+        press(window, { key: 'ㄴ', code: 'KeyS' })
+        press(window, { key: 'e', code: 'KeyD' })
+        expect(onTrigger).not.toHaveBeenCalled()
+
+        press(window, { key: 'ㅇ', code: 'KeyD' })
+        expect(onTrigger).toHaveBeenCalledTimes(1)
+    })
+
     test('목록이 바뀌면 최신 함수를 부르고 화면을 떠나면 부르지 않는다', () => {
         const [onFirst, onLatest] = [mock(), mock()]
         const { rerender, unmount } = renderHook((onTrigger: () => void) => useKeyboardShortcut([{ key: 'd', onTrigger }]), {

@@ -1,0 +1,85 @@
+{
+    "slug": "18-logispro",
+    "kind": "product",
+    "order": 3,
+    "category": "Logistics",
+    "since": "2023-02",
+    "until": "2024-02",
+    "status": "active",
+    "stack": ["Vue", "TypeScript", "Spring Boot"],
+    "links": [
+        {
+            "kind": "doc",
+            "label": "pro-soft.co.kr",
+            "href": "https://pro-soft.co.kr/product/logis-pro-wms"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "inventory-1.Dds3HnvE.png",
+            "width": 600,
+            "height": 368
+        },
+        {
+            "file": "inventory-2.B1Tc4b0w.png",
+            "width": 600,
+            "height": 368
+        },
+        {
+            "file": "inventory-3.m8ewVSyP.png",
+            "width": 600,
+            "height": 368
+        },
+        {
+            "file": "inventory-4.Dp51MOop.png",
+            "width": 600,
+            "height": 368
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "Logispro",
+            "subtitle": "WMS / 3PL 물류 솔루션",
+            "tagline": "기존의 수동적·반응적 재고 관리 방식을 데이터 기반 워크플로로 전환해, 재고 수준·상품 위치·출하 예정 상품 등의 정보를 실시간으로 수집·분석하여 한눈에 파악할 수 있도록 합니다.",
+            "why": "필요한 재고 유지 비용을 줄이고 주문 충족 시간을 단축해, 전반적인 물류 효율성을 끌어올리기 위해 작성했습니다.",
+            "highlights": [
+                "의뢰 기업의 요구에 맞춰 튜닝 가능",
+                "기본적인 Warehouse Management flow 내장",
+                "삼자 물류 (3PLA) 지원",
+                "Vue 3 + TypeScript + Spring Boot 기반"
+            ],
+            "roles": [
+                "레거시 nexacro 를 Vue 3 + TypeScript + Spring Boot 로 마이그레이션",
+                "중복 API 호출 제거 · 비동기 최적화로 응답 속도 최대 2배 개선",
+                "폼 / 그리드 / 검색 조건 등 핵심 기능 모듈화 및 샘플 코드 작성",
+                "검색 조건 동적 생성 로직 리팩터링 (재사용성 / 유지보수성 강화)",
+                "WS 기반 알림 시스템 구현 (실시간 알람 + 메시지)",
+                "PDF.js + Fabric.js 로 도면 기능 구현"
+            ],
+            "pride": "엔지니어로서 처음으로 주도적으로 맡게 된 프로젝트입니다.\nFE 아키텍처 전반을 담당하고 BE 는 보조로 참여했으며, 공통 함수와 샘플 페이지, 기능 모듈 작성 및 리팩토링을 맡았습니다.",
+            "notes": []
+        },
+        "ja": {
+            "title": "Logispro",
+            "subtitle": "WMS / 3PL 物流ソリューション",
+            "tagline": "従来の手動的·受動的な在庫管理を、データドリブンなワークフローへと転換し、在庫水準·商品位置·出荷予定などの情報をリアルタイムに収集·分析して一目で把握できるようにします。",
+            "why": "必要な在庫維持コストを削減し、注文充足までの時間を短縮することで、物流全体の効率を引き上げるために作成しました。",
+            "highlights": [
+                "依頼企業の要件に合わせたチューニングが可能",
+                "基本的な Warehouse Management フローを内蔵",
+                "三者物流 (3PLA) に対応",
+                "Vue 3 + TypeScript + Spring Boot ベース"
+            ],
+            "roles": [
+                "レガシー nexacro を Vue 3 + TypeScript + Spring Boot へマイグレーション",
+                "重複 API 呼び出しの排除 · 非同期化でレスポンス速度を最大 2 倍改善",
+                "フォーム / グリッド / 検索条件など主要機能のモジュール化およびサンプルコード作成",
+                "検索条件の動的生成ロジックをリファクタリング (再利用性 / 保守性の向上)",
+                "WS ベースの通知システム実装 (リアルタイム通知 + メッセージ)",
+                "PDF.js + Fabric.js による図面機能の実装"
+            ],
+            "pride": "エンジニアとして初めて主導的に担当したプロジェクトです。\nFE アーキテクチャ全般を担当し BE は補助として参加、共通関数 · サンプルページ · 機能モジュールの作成およびリファクタリングを担いました。",
+            "notes": []
+        }
+    }
+}

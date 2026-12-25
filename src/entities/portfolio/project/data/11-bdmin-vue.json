@@ -1,0 +1,76 @@
+{
+    "slug": "11-bdmin-vue",
+    "kind": "toy",
+    "order": 6,
+    "category": "Backend",
+    "since": "2023-10",
+    "until": "2023-11",
+    "status": "archived",
+    "stack": ["Vue 3.2", "Vite 4", "Spring Boot", "Java 17", "JWT", "MySQL"],
+    "links": [
+        {
+            "kind": "source",
+            "label": "B-HS/BDMIN_VUE",
+            "href": "https://github.com/B-HS/BDMIN_VUE"
+        },
+        {
+            "kind": "doc",
+            "label": "Tistory #255",
+            "href": "https://hbyun.tistory.com/255"
+        },
+        {
+            "kind": "doc",
+            "label": "Tistory #257",
+            "href": "https://hbyun.tistory.com/257"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "main.png",
+            "width": 1497,
+            "height": 728
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "BDMIN_VUE",
+            "subtitle": "Vue 3 + Spring Boot 어드민 학습 (B_CMS)",
+            "tagline": "\"아무리 React 를 좋아한다 해도, 실무에서 자주 쓰는 Vue 로도 개인 프로젝트 기록을 남겨보자\" 는 마음으로 시작했습니다.\n첫 회사의 스택을 사이드 프로젝트로 정리한 사례입니다.",
+            "why": "회사에서 AMS / WMS 를 만들었었는데, 그 근간이 되는 사용자별 언어 · 탭 · 커스터마이징 가능한 ADMIN 코어 기능을 사이드로 구현하는 데 집중했습니다.",
+            "highlights": [
+                "Vue 3.2 + Vite 4 + Pinia (persistedstate) + vue-i18n 9 (서버사이드: DB Locale 엔티티 fetch)",
+                "Spring Boot 3.2.2 + Java 17 + Spring Data JPA + Spring Security + JJWT 0.11 + Redis Reactive",
+                "JWT 필터 추상화: AbstAuthProcessFilterImpl로 공통부 분리, JwtAuthFilter로 확장 (한 단계 더 추상화)",
+                "탭 시스템 (keep-alive + Pinia): addCache/getCacheList/removeCache/refreshCurrentTab 4 함수로 동기",
+                "메뉴-역할 동적 권한: Menubyrole · RoleByUser 별도 엔티티 + 복합키로 사용자 역할별 메뉴 결정",
+                "DaisyUI 테마 프리셋 + 자작 그리드 (CRUD · 마스킹 · 행 스타일링): ag-grid 점진 교체 중"
+            ],
+            "pride": "2024년 시점의 풀스택 구성 (Vite 4 + Vue 3.2 + Spring Boot 3.2 + JWT)을 갖추었습니다.",
+            "notes": [
+                "인증 / 인가 구현이 가장 아쉬운 부분으로, 추후 고도화를 진행한다면 처음부터 다시 설계해 작성하고 싶음",
+                "다시 한다면 Nuxt로 변경하고 최적화에 더 신경. 언어 본진(React) 변경과 본업으로 휴면",
+                "Tistory #255 (keep-alive feat. vue-router) + #257 (탭 + 캐싱 동적 구현) 시리즈로 정리"
+            ]
+        },
+        "ja": {
+            "title": "BDMIN_VUE",
+            "subtitle": "Vue 3 + Spring Boot 管理画面学習 (B_CMS)",
+            "tagline": "「いくら React が好きでも、実務で頻繁に使う Vue でも個人プロジェクトの記録を残そう」という思いで始めました。\n最初の会社のスタックをサイドプロジェクトで整理した事例です。",
+            "why": "会社で AMS / WMS を作っていた経験があり、その根幹となるユーザー別言語 · タブ · カスタマイズ可能な ADMIN コア機能を、自身のサイドで実装することに集中しました。",
+            "highlights": [
+                "Vue 3.2 + Vite 4 + Pinia (persistedstate) + vue-i18n 9 (サーバサイド: DB の Locale エンティティから fetch)",
+                "Spring Boot 3.2.2 + Java 17 + Spring Data JPA + Spring Security + JJWT 0.11 + Redis Reactive",
+                "JWT フィルタの抽象化: AbstAuthProcessFilterImpl で共通部を分離、JwtAuthFilter で拡張 (もう 1 段抽象化)",
+                "タブシステム (keep-alive + Pinia): addCache/getCacheList/removeCache/refreshCurrentTab の 4 関数で同期",
+                "メニュー-ロール動的権限: Menubyrole · RoleByUser の独立エンティティ + 複合キーでロール別メニュー決定",
+                "DaisyUI テーマプリセット + 自作グリッド (CRUD · マスキング · 行スタイル): ag-grid を段階的に置換中"
+            ],
+            "pride": "2024 年時点のフルスタック構成 (Vite 4 + Vue 3.2 + Spring Boot 3.2 + JWT) を備えました。",
+            "notes": [
+                "認証 / 認可の出来が最も心残りで、今後再着手するなら設計から作り直したい",
+                "やり直すなら Nuxt に変更し最適化に注力。言語本拠 (React) 変更と本業多忙で休止",
+                "Tistory #255 (keep-alive feat. vue-router) + #257 (タブ + キャッシュ動的実装) シリーズで記録"
+            ]
+        }
+    }
+}
