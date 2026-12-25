@@ -654,8 +654,8 @@ const server = Bun.serve({
         },
         user: {
           id: "mock-user",
-          name: "변현석",
-          email: "hyunseok.dev@gmail.com",
+          name: "홍길동",
+          email: "user@example.com",
           emailVerified: true,
           image: null,
           createdAt: iso(400 * DAY),
