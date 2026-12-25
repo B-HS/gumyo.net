@@ -29,6 +29,9 @@ export const fromDateOnly = (value: string | null | undefined) => (value && isDa
 export const addDaysToDateOnly = (value: string, days: number) =>
     new Date(toUtcDate(value).getTime() + days * MS_PER_DAY).toISOString().slice(0, DATE_ONLY_LENGTH)
 
+/** Counts the days from one day to another. The result is negative when `to` is the earlier one. */
+export const countDaysBetweenDateOnly = (from: string, to: string) => (toUtcDate(to).getTime() - toUtcDate(from).getTime()) / MS_PER_DAY
+
 export const getTodayDateOnly = (timeZone: string) => {
     const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts()
     const { year, month, day } = Object.fromEntries(parts.map(({ type, value }) => [type, value]))

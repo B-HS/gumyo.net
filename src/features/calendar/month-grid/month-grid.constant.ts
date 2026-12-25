@@ -1,0 +1,12 @@
+export const WEEKS_IN_GRID = 6
+export const DAYS_IN_WEEK = 7
+export const COLUMN_WIDTH_PERCENT = 14.2857
+export const MAX_VISIBLE_LANES = 4
+export const EVENT_HEIGHT_PX = 24
+export const EVENT_GAP_PX = 4
+export const WEEK_HEADER_HEIGHT_PX = 28
+export const MIN_WEEK_HEIGHT_PX = 120
+export const EVENT_TINT_OPACITY_CLASS = 'opacity-15'
+export const POINTER_SENSOR_DISTANCE_PX = 5
+export const TOUCH_SENSOR_DELAY_MS = 200
+export const TOUCH_SENSOR_TOLERANCE_PX = 5

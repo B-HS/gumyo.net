@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, setSystemTime, test } from 'bun:test'
 import {
     addDaysToDateOnly,
+    countDaysBetweenDateOnly,
     formatDateOnly,
     formatDateOnlyMonthDay,
     formatDateOnlyRange,
@@ -72,6 +73,13 @@ describe.each([
         expect(addDaysToDateOnly('2026-03-08', 1)).toBe('2026-03-09')
         expect(addDaysToDateOnly('2026-11-01', 1)).toBe('2026-11-02')
         expect(addDaysToDateOnly('2026-11-01', 0)).toBe('2026-11-01')
+    })
+
+    test('두 날짜 사이의 날수를 월말, 연말, 서머타임과 관계없이 센다', () => {
+        expect(countDaysBetweenDateOnly('2026-03-07', '2026-03-09')).toBe(2)
+        expect(countDaysBetweenDateOnly('2026-12-31', '2027-01-01')).toBe(1)
+        expect(countDaysBetweenDateOnly('2028-03-01', '2028-02-28')).toBe(-2)
+        expect(countDaysBetweenDateOnly('2026-11-01', '2026-11-01')).toBe(0)
     })
 })
 

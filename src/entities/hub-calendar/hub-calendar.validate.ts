@@ -7,6 +7,12 @@ export const EVENT_STATUSES = ['confirmed', 'tentative', 'cancelled'] as const
 /** The fields that say when an event happens. A change to one of them is checked and sent together with the others. */
 export const EVENT_PERIOD_FIELDS = ['startDate', 'endDate', 'startTime', 'endTime', 'isAllDay'] as const
 
+/** How far a change of a recurring event reaches: one occurrence, that one and the later ones, or the whole event. */
+export const RECURRENCE_SCOPES = ['one', 'following', 'all'] as const
+
+/** The hub's word for "no group", for finding events and for moving them out of a deleted group. */
+export const UNGROUPED = 'none'
+
 const ID_MAX_LENGTH = 255
 const TITLE_MAX_LENGTH = 500
 const DESCRIPTION_MAX_LENGTH = 5000
@@ -15,7 +21,7 @@ const GROUP_NAME_MAX_LENGTH = 255
 const COLOR_MAX_LENGTH = 50
 const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/
 
-const VALIDATION_MESSAGE = {
+export const VALIDATION_MESSAGE = {
     titleRequired: '제목을 입력하세요.',
     groupNameRequired: '그룹 이름을 입력하세요.',
     invalidDate: '날짜를 올바르게 입력하세요.',
@@ -37,6 +43,15 @@ export const calendarIdSchema = createPathIdSchema(ID_MAX_LENGTH, VALIDATION_MES
 export const dateRangeSchema = z
     .object({ startDate: dateSchema, endDate: dateSchema })
     .refine(({ startDate, endDate }) => startDate <= endDate, { message: VALIDATION_MESSAGE.endDateBeforeStartDate, path: ['endDate'] })
+
+export const occurrenceTargetSchema = z.object({
+    scope: z.enum(RECURRENCE_SCOPES, VALIDATION_MESSAGE.invalidValue),
+    occurrenceDate: dateSchema,
+})
+
+export type OccurrenceTarget = z.infer<typeof occurrenceTargetSchema>
+
+export type RecurrenceScope = OccurrenceTarget['scope']
 
 const calendarEventFieldsSchema = z.object({
     title: createTextSchema(TITLE_MAX_LENGTH).min(1, VALIDATION_MESSAGE.titleRequired),

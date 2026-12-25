@@ -1,6 +1,6 @@
 'use client'
 
-import type { FC, MouseEvent, PropsWithChildren, ReactNode } from 'react'
+import type { FC, MouseEvent, PropsWithChildren, ReactNode, RefObject } from 'react'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@sharpening/core/components/sheet'
 import { cn } from '@sharpening/core/lib/cn'
 import { CloseBarButton } from '@shared/ui/close-bar-button'
@@ -15,6 +15,8 @@ export type BarSheetProps = PropsWithChildren<{
     closeLabel: string
     footer?: ReactNode
     contentClassName?: string
+    /** Takes the focus when the sheet opens, in place of its first button. */
+    initialFocusRef?: RefObject<HTMLElement | null>
     onOpenChange: (isOpen: boolean) => void
     onCloseAutoFocus?: (event: Event) => void
     /** Gets every click inside the sheet, also those in the menus and dialogs that were opened from it. */
@@ -45,12 +47,20 @@ export const BarSheet: FC<BarSheetProps> = ({
     closeLabel,
     footer,
     contentClassName,
+    initialFocusRef,
     onOpenChange,
     onCloseAutoFocus,
     onContentClick,
     children,
 }) => {
     const { side, variant, className, line } = SIZE_STYLE[size]
+
+    const handleOpenAutoFocus = (event: Event) => {
+        if (!initialFocusRef?.current) return
+
+        event.preventDefault()
+        initialFocusRef.current.focus()
+    }
 
     return (
         <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -59,6 +69,7 @@ export const BarSheet: FC<BarSheetProps> = ({
                 side={side}
                 hasCloseButton={false}
                 className={cn(className, contentClassName)}
+                onOpenAutoFocus={handleOpenAutoFocus}
                 onCloseAutoFocus={onCloseAutoFocus}
                 onClick={onContentClick}>
                 {accessibleTitle ? <SheetTitle className='sr-only'>{accessibleTitle}</SheetTitle> : null}
