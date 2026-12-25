@@ -41,6 +41,7 @@ export const QUERY_KEY = {
         USER: createDriveKey,
         FOLDERS: createDriveFolderKey,
         FOLDER_LIST: (userId: string, parentId: string = DEFAULT_FOLDER_KEY) => [...createDriveFolderKey(userId), 'list', parentId] as const,
+        FOLDER_TREE: (userId: string) => [...createDriveFolderKey(userId), 'tree'] as const,
         FOLDER_DETAIL: (userId: string, folderId: string) => [...createDriveFolderKey(userId), 'detail', folderId] as const,
         ASSETS: createDriveAssetKey,
         ASSET_LIST: (userId: string, query: HubQuery) => [...createDriveAssetKey(userId), 'list', query] as const,

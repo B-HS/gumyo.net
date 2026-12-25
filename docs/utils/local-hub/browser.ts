@@ -11,6 +11,7 @@ const LOCAL_ADDRESS = /^(?:https?|wss?):\/\/(?:(?:[^/:]+\.)?localhost|127\.0\.0\
 const NETWORK_ADDRESS = /^(?:https?|wss?):/
 const SIGNED_FILE_HOST = /\.r2\.cloudflarestorage\.com$/
 const FILE_PATH = '/__files'
+const SIGNED_DISPOSITION = 'response-content-disposition'
 const STATISTICS = /va\.vercel-scripts\.com\/|\/_vercel\//
 const THEME_KEYS = ['theme', 'iidx-rank-theme']
 const THEME_COOKIES = ['admin_theme', 'manage_theme']
@@ -50,9 +51,14 @@ const guardContext = async (context: BrowserContext, hubOrigin: string, getProbl
                 return route.abort('blockedbyclient')
             }
             const response = await fetch(`${hubOrigin}${FILE_PATH}${url.pathname}`)
+            const disposition = url.searchParams.get(SIGNED_DISPOSITION)
             return route.fulfill({
                 status: response.status,
-                headers: { ...Object.fromEntries(response.headers), 'access-control-allow-origin': '*' },
+                headers: {
+                    ...Object.fromEntries(response.headers),
+                    'access-control-allow-origin': '*',
+                    ...(disposition !== null && { 'content-disposition': disposition }),
+                },
                 body: Buffer.from(await response.arrayBuffer()),
             })
         },

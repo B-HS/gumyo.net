@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ApiError } from '@shared/api/api-error'
+import { ApiError, type CommonErrorCode } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { toPercent } from '@shared/lib/math'
 
@@ -13,13 +13,16 @@ type UploadRequest = {
 export type UploadServerResult =
     | { ok: true; url?: string }
     | { ok: false; reason: 'network' | 'invalidResponse' }
-    | { ok: false; reason: 'rejected'; status: number; message?: string }
+    | { ok: false; reason: 'rejected'; status: number; code?: string; message?: string }
 
 const FIRST_REDIRECT_STATUS = 300
+const UPLOAD_FAILED_CODE = 'UPLOAD_FAILED'
+const UNAUTHORIZED_CODE: CommonErrorCode = 'UNAUTHORIZED'
 
 const successBodySchema = z.object({ success: z.literal(true), url: z.string().optional() })
 const failureBodySchema = z.object({ success: z.literal(false) })
 const errorBodySchema = z.object({ error: z.string().min(1) })
+const errorCodeBodySchema = z.object({ code: z.string().min(1) })
 
 const parseJson = (text: string): unknown => {
     try {
@@ -35,17 +38,27 @@ const readResult = ({ status, responseText }: XMLHttpRequest): UploadServerResul
     const body = parseJson(responseText)
     const isSuccessStatus = status >= HTTP_STATUS.OK && status < FIRST_REDIRECT_STATUS
     if (!isSuccessStatus || failureBodySchema.safeParse(body).success)
-        return { ok: false, reason: 'rejected', status, message: errorBodySchema.safeParse(body).data?.error }
+        return {
+            ok: false,
+            reason: 'rejected',
+            status,
+            code: errorCodeBodySchema.safeParse(body).data?.code,
+            message: errorBodySchema.safeParse(body).data?.error,
+        }
 
     const parsed = successBodySchema.safeParse(body)
     return parsed.success ? { ok: true, url: parsed.data.url } : { ok: false, reason: 'invalidResponse' }
 }
 
+const getRejectionCode = ({ status, code = UPLOAD_FAILED_CODE }: { status: number; code?: string }) =>
+    status === HTTP_STATUS.UNAUTHORIZED || code === UNAUTHORIZED_CODE ? UPLOAD_FAILED_CODE : code
+
 /**
- * Turns a failed upload into an `ApiError`. A refusal always has the code `UPLOAD_FAILED`, because a 401 of the upload server means a bad ticket and not an ended login.
+ * Turns a failed upload into an `ApiError`. A refusal has the code of the upload server, or `UPLOAD_FAILED` when it sent none.
+ * It is never `UNAUTHORIZED`, because a 401 of the upload server means a bad ticket and not an ended login.
  */
 export const toUploadError = (failure: Exclude<UploadServerResult, { ok: true }>) => {
-    if (failure.reason === 'rejected') return new ApiError('UPLOAD_FAILED', failure.message, { status: failure.status })
+    if (failure.reason === 'rejected') return new ApiError(getRejectionCode(failure), failure.message, { status: failure.status })
     return new ApiError(failure.reason === 'network' ? 'NETWORK' : 'INVALID_RESPONSE')
 }
 

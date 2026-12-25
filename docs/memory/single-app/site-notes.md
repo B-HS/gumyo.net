@@ -543,7 +543,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 | `shared/hook/use-double-click.ts` | `src/features/storage/use-double-click/` |
 | `shared/i18n/{ko,en,jp}.ts` | `src/shared/storage/messages/{ko,en,ja}.json` |
 
-`auth-sidebar.tsx` 를 쓰는 `(auth)` 의 2열 layout 은 `app/` 줄을 따라 `src/app/sites/storage/(auth)/layout.tsx` 로 옮긴다.
+옮기면서 표와 달라진 것: 머리말을 모든 화면에 두어 `(auth)`, `(main)` 묶음과 `features/storage/auth/` 를 만들지 않았다. 로그인은 `src/widgets/storage/login/`, 언어와 provider 는 `src/shared/storage/providers/` 에 있다. 결정은 [storage 문서](../sites/storage.md)에 있다.
 
 | 지금 시험 | 새 자리 |
 | --- | --- |
@@ -558,27 +558,27 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 확인할 것:
 
-- [ ] hub 를 부르는 공통 fetch 는 서버 전용 파일에 둔다. Server Action 은 화면이 쓰는 동작만 내보낸다
-- [ ] 저장과 삭제의 오류가 운영 빌드에서도 원래 문구로 나온다. Server Action 에서 던진 오류는 내용이 지워지므로 결과 값으로 돌려준다
-- [ ] 로그인이 풀리면 로그인 화면으로 보낸다. 이동할 주소는 `entities` 가 아니라 화면이 정한다
-- [ ] `/storage` 와 `/mypage` 는 서버에서 세션을 확인하고, 없으면 로그인 화면으로 보낸다
-- [ ] CSP 의 `connect-src` 에 hub 와 업로드 서버가 있다. 환경변수 이름을 바꾸면서 빠지면 업로드가 막힌다
-- [ ] CSP 는 storage 의 Host 에만 붙는다. 다른 사이트의 외부 이미지와 통계를 막는다
-- [ ] 언어를 화면 안에서 바꾸므로 Sharpening 의 `LocaleProvider` 를 클라이언트의 언어 provider 안에 둔다. `SiteProviders` 의 `sharpening` 만 넘기면 언어를 바꿔도 기본 문구가 처음 언어로 남는다
-- [ ] 쿠키 `storage-locale` 의 `jp` 를 읽어 `ja` 로 바꾼다. 이름을 직접 적은 곳이 세 군데였다
-- [ ] 문구 `home`, `save`, `language` 를 옮기지 않았다. `ui.home`, `ui.save`, `ui.language` 를 쓴다. 이유는 [테마와 언어](./shared/theme-locale.md) 의 "번역 문구 파일" 에 있다
-- [ ] 언어 쿠키를 읽고 쓰는 코드가 storage 화면에서만 실행된다. 지금은 파일을 불러오는 순간 쿠키를 만든다
-- [ ] 루트 layout 에서 쿠키를 읽으면 그 아래가 모두 요청마다 그려진다. 소개 화면을 정적으로 둘지 정했다
-- [ ] 저장된 확대 단계(`storage-zoom-level`)가 3이 아닌 브라우저에서 첫 화면이 어긋나지 않는다
-- [ ] 로그아웃하거나 계정을 바꾸면 폴더, 선택, 업로드 대기열이 비워진다. 전역 저장소라 저절로 지워지지 않는다
-- [ ] 미리보기의 조회 키에 사용자가 들어 있다. 계정을 바꿔도 이전 그림이 나오지 않는다
-- [ ] `/api/` 로 시작하는 내려받기 주소는 hub 주소로 해석한다. 합친 앱에도 `/api` 가 생겨 상대 주소로 쓰면 다른 곳으로 간다
-- [ ] 업로드 상한은 함수의 인자로 받는다. 지금 시험은 100MB 가 넘는 버퍼를 실제로 만든다
-- [ ] 작업 화면의 높이가 머리글 높이와 맞는다. `100dvh` 에서 머리글을 뺀 값이라 머리글이 두 줄이 되면 잘린다
-- [ ] `/storage` 에서 `/mypage` 에 다녀왔을 때 폴더 트리의 펼침 상태를 이전과 비교했다. `tree-node.tsx` 안의 상태이고, 지금은 `cacheComponents` 가 이전 화면을 남겨 둔다
-- [ ] 폴더로 끌어 옮기기, 더블클릭, F2, Delete, 전체 선택이 이전과 같다. 단축키는 입력 중과 대화상자 안에서 동작하지 않는다
-- [ ] 저장소 시험 두 개를 합치면서 초기화를 하나로 만들었다. 지금은 되돌리는 값이 서로 다르다
-- [ ] sitemap 의 수정 시각이 빌드 시각으로 굳지 않는다
+- [x] hub 를 부르는 공통 fetch 는 서버 전용 파일에 둔다. Server Action 은 화면이 쓰는 동작만 내보낸다
+- [x] 저장과 삭제의 오류가 운영 빌드에서도 원래 문구로 나온다. Server Action 에서 던진 오류는 내용이 지워지므로 결과 값으로 돌려준다
+- [x] 로그인이 풀리면 로그인 화면으로 보낸다. 이동할 주소는 `entities` 가 아니라 화면이 정한다
+- [x] `/storage` 와 `/mypage` 는 서버에서 세션을 확인하고, 없으면 로그인 화면으로 보낸다
+- [x] CSP 의 `connect-src` 에 hub 와 업로드 서버가 있다. 환경변수 이름을 바꾸면서 빠지면 업로드가 막힌다
+- [x] CSP 는 storage 의 Host 에만 붙는다. 다른 사이트의 외부 이미지와 통계를 막는다
+- [x] 언어를 화면 안에서 바꾸므로 Sharpening 의 `LocaleProvider` 를 클라이언트의 언어 provider 안에 둔다. `SiteProviders` 의 `sharpening` 만 넘기면 언어를 바꿔도 기본 문구가 처음 언어로 남는다
+- [x] 쿠키 `storage-locale` 의 `jp` 를 읽어 `ja` 로 바꾼다. 이름을 직접 적은 곳이 세 군데였다
+- [x] 문구 `home`, `save`, `language` 를 옮기지 않았다. `ui.home`, `ui.save`, `ui.language` 를 쓴다. 이유는 [테마와 언어](./shared/theme-locale.md) 의 "번역 문구 파일" 에 있다
+- [x] 언어 쿠키를 읽고 쓰는 코드가 storage 화면에서만 실행된다. 지금은 파일을 불러오는 순간 쿠키를 만든다
+- [x] 루트 layout 에서 쿠키를 읽으면 그 아래가 모두 요청마다 그려진다. 소개 화면을 정적으로 둘지 정했다
+- [x] 저장된 확대 단계(`storage-zoom-level`)가 3이 아닌 브라우저에서 첫 화면이 어긋나지 않는다
+- [x] 로그아웃하거나 계정을 바꾸면 폴더, 선택, 업로드 대기열이 비워진다. 전역 저장소라 저절로 지워지지 않는다
+- [x] 미리보기의 조회 키에 사용자가 들어 있다. 계정을 바꿔도 이전 그림이 나오지 않는다
+- [x] `/api/` 로 시작하는 내려받기 주소는 hub 주소로 해석한다. 합친 앱에도 `/api` 가 생겨 상대 주소로 쓰면 다른 곳으로 간다
+- [x] 업로드 상한은 함수의 인자로 받는다. 지금 시험은 100MB 가 넘는 버퍼를 실제로 만든다
+- [x] 작업 화면의 높이가 머리글 높이와 맞는다. `100dvh` 에서 머리글을 뺀 값이라 머리글이 두 줄이 되면 잘린다
+- [x] `/storage` 에서 `/mypage` 에 다녀왔을 때 폴더 트리의 펼침 상태를 이전과 비교했다. `tree-node.tsx` 안의 상태이고, 지금은 `cacheComponents` 가 이전 화면을 남겨 둔다
+- [x] 폴더로 끌어 옮기기, 더블클릭, F2, Delete, 전체 선택이 이전과 같다. 단축키는 입력 중과 대화상자 안에서 동작하지 않는다
+- [x] 저장소 시험 두 개를 합치면서 초기화를 하나로 만들었다. 지금은 되돌리는 값이 서로 다르다
+- [x] sitemap 의 수정 시각이 빌드 시각으로 굳지 않는다
 
 ## blog
 
