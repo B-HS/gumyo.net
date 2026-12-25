@@ -204,7 +204,7 @@ for (const app of ['old', 'new'] as const) {
 - 옛 luck 은 1분에 60번까지만 답한다. 도구가 요청마다 다른 방문자로 바꿔 막히지 않는다. 제한을 시험할 때는 `x-forwarded-for` 머리글에 같은 값을 넣어 보낸다.
 - hub 의 메일 서버(IMAP, SMTP)와 MongoDB 는 연결하지 않았다. AI 답변은 정해진 문장이다. 올린 파일은 메모리에만 있다.
 - trip 의 `/trips` 는 지구본이 움직여 같은 앱끼리 비교해도 픽셀이 조금 다르다.
-- 새 badge 가 부를 그림 주소는 `<hub 주소>/api/badge/image?text=Badge` 다. 아이콘 주소는 `https://example.com/icon.svg` 만 그림을 준다. 내장하지 않은 글꼴은 가짜 외부 서버에 없어서 hub 가 Inter 로 그린다. `HUB_DIR` 의 hub 가 배지를 고치기 전 것이면 `BADGE_HUB_DIR` 에 고친 hub 의 폴더를 준다.
+- 새 badge 의 그림 주소는 `/api/image?width=250&height=50&icon=ts` 다. 아이콘 주소는 `https://hono.dev/favicon.ico` 와 `https://example.com/` 의 `icon.svg`, `http.svg`, `no-xmlns.svg`, `no-viewbox.svg`, `png-inside.ico` 만 그림을 준다. 옛 앱과의 비교는 [badge-compare](../badge-compare/README.md) 로 한다. 내장하지 않은 글꼴은 가짜 외부 서버에 없어서 hub 가 Inter 로 그린다. `HUB_DIR` 의 hub 가 배지를 고치기 전 것이면 `BADGE_HUB_DIR` 에 고친 hub 의 폴더를 준다.
 - `*.localhost` 를 이 컴퓨터로 해석하지 않는 운영체제에서는 옛 blog 와 resume 의 서버가 hub 를 찾지 못한다. macOS 27 에서 확인했다.
 
 ## 옛 앱이 원래 내는 오류
@@ -213,7 +213,7 @@ for (const app of ['old', 'new'] as const) {
 
 | 사이트 | 나오는 곳 | 오류 |
 | --- | --- | --- |
-| badge | `/api/image` 에 내장하지 않은 글꼴을 줄 때 | 500. Google 이 주는 woff2 를 읽지 못한다 |
+| badge | `/api/image` 에 내장하지 않은 글꼴 가운데 Google 이 woff2 로 주는 것을 적을 때 | 500. woff2 를 읽지 못한다. JetBrains Mono 와 Roboto 는 200 이다 |
 | calendar | AI 창을 열 때 | 500 두 번. 2년치 일정을 묻는데 hub 는 366일까지만 받는다. 옮길 때 기간을 확인한다 |
 | iidx-rank | 로그인한 `/`, `/settings` | 운영 빌드에서 React 오류 #418. 서버와 브라우저가 그린 내용이 다르다 |
 | resume | 저장한 뒤 새로고침할 때 | 개발 서버에서 hydration 오류. 서버는 60초 동안 옛 내용을 그린다 |
