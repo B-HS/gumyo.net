@@ -18,7 +18,7 @@
 - `openGraph`, `twitter`, `alternates` 는 통째로 바뀐다. 화면이 하나라도 정하면 layout 의 같은 묶음은 남지 않는다.
 - route handler 는 기본으로 저장되지 않는다. `robots.ts` 와 `manifest.ts` 는 저장됐으므로, route 로 바꿀 때 `export const dynamic = 'force-static'` 을 적는다.
 - route 에 `revalidate` 를 양수로 적거나 `generateStaticParams` 를 두면 저장 대상이 된다. 동적 구간이 없는 route 는 빌드할 때 한 번 실행된다. blog 의 `sitemap.xml`, `feed.xml`, `llms.txt`, `/og/site` 와 resume 의 `sitemap.xml` 이 이때 hub 를 부른다.
-- 저장 대상인 route 는 404 응답도 같은 시간 동안 저장한다.
+- 저장 대상인 route 는 404 응답도 같은 시간 동안 저장한다. `generateStaticParams` 를 둔 화면도 같다. 받을 값이 정해져 있으면 `dynamicParams = false` 로 막는다.
 - `revalidate` 에는 숫자를 직접 적는다. 상수나 계산식은 인식되지 않는다.
 
 hub 를 끈 상태에서 빌드가 끝나야 하므로, 위에 적은 텍스트 route 는 `connection()` 을 부르고 조회 결과만 저장한다. blog 의 조회 함수는 이미 300초 동안 저장한다. 이 route 의 `revalidate` 는 지운다. `/og/site` 도 같은 방법으로 빌드에서 빼고, 그린 이미지는 nginx 가 저장한다.
@@ -92,9 +92,9 @@ storage 는 언어가 셋이지만 주소가 하나라 접두사가 없다. badg
 
 잃기 쉬운 동작:
 
-- [ ] `SITES` 에는 운영 주소만 있다. 브라우저 코드도 이 파일을 가져오므로 환경변수를 읽지 않는다
-- [ ] http 나 https 가 아니거나 잘못된 주소를 환경변수에 넣으면 운영 주소를 쓴다
-- [ ] 환경변수의 끝 슬래시가 결과에 남지 않는다
+- [x] `SITES` 에는 운영 주소만 있다. 브라우저 코드도 이 파일을 가져오므로 환경변수를 읽지 않는다
+- [x] http 나 https 가 아니거나 잘못된 주소를 환경변수에 넣으면 운영 주소를 쓴다
+- [x] 환경변수의 끝 슬래시가 결과에 남지 않는다
 - [ ] 시험용 blog 이미지는 빌드할 때 `BLOG_SITE_URL` 을 넣는다. 저장되는 route 와 화면에는 빌드 때의 주소가 남는다
 - [ ] trip 의 `NEXT_PUBLIC_APP_URL` 은 `apps/trip/shared/lib/auth-client.ts` 와 `apps/trip/features/trip-editor/share-panel.tsx` 가 브라우저에서도 읽는다. 서버 전용 이름으로 바꾸면 값이 없다. 인증 클라이언트는 주소를 빼고 같은 출처를 부르고, 공유 주소는 서버에서 `getSiteOrigin('trip')` 으로 만들어 속성으로 넘긴다
 - [ ] iidx-rank 의 이름은 세 언어 문구에서 모두 같다. 표의 `name` 하나로 바꾸고 화면의 이름이 그대로인지 본다
@@ -156,6 +156,7 @@ getLanguageAlternates(site: SiteId, path: string, options?: { origin?: string })
 - `apps/scan-cropper/src/shared/seo/metadata.ts`
 - `apps/resume/app/[lang]/layout.tsx`
 - `apps/luck/ui/layout.tsx`, `apps/luck/router/pages.tsx`
+- `apps/calendar/app/layout.tsx` 의 `openGraph.url`
 
 모양:
 
@@ -175,6 +176,7 @@ const NO_INDEX_FOLLOW_ROBOTS: { index: false; follow: true }
 사이트에서 받는 값:
 
 - blog: RSS 주소를 `types` 로 모든 화면에 넘긴다. 글은 `text/markdown` 주소를 더 넘긴다. 홈의 제목은 `{ absolute: 사이트 이름 }` 이다.
+- calendar: `/` 와 `/about` 이 `path` 를 넘긴다. 지금은 layout 의 `openGraph.url` 하나를 모든 화면이 물려받는다. 뼈대의 layout 에는 이 값이 없다.
 - iidx-rank: 홈의 제목은 absolute 다. 프로필은 이미지가 있어도 `summary` 를 넘긴다.
 - scan-cropper: 두 화면의 제목이 모두 absolute 다. 이미지의 `type` 과 언어별 `alt` 를 넘긴다.
 - resume: 제목이 absolute 다. `profile` 에 이름, 성, 사용자 이름을 넘긴다.
@@ -193,6 +195,7 @@ const NO_INDEX_FOLLOW_ROBOTS: { index: false; follow: true }
 - [ ] iidx-rank 의 2쪽 이후 목록은 canonical 에 쪽 번호가 있다
 - [ ] trip 의 공유 이미지를 route 로 옮기는 변경과 `apps/trip/app/[locale]/(shell)/s/[slug]/page.tsx` 가 `image` 를 넘기는 변경을 같은 커밋에 둔다. 하나만 바꾸면 여행의 이미지가 사라진다
 - [ ] trip 의 공개 여행은 큰 카드로 나온다. 지금은 이미지가 있어도 작은 카드다
+- [ ] calendar 의 `/` 와 `/about` 에 `og:url` 이 있고 각각 자기 주소다
 - [ ] luck 의 홈 canonical 은 `/` 가 아니라 최신 회차의 주소다. 결과가 아직 없으면 바로 앞 회차를 쓴다
 - [ ] luck 에서 결과가 없는 화면에는 canonical, 설명, 이미지가 없다. 이 화면은 이 함수를 쓰지 않고 제목만 정한다
 - [ ] `alternateLocale` 에 현재 언어가 들어 있지 않다. trip 에는 새로 생긴다
@@ -226,9 +229,10 @@ const INDEXABLE_ROBOTS: { index: true; follow: true; googleBot: { index: true; f
 const ROOT_VIEWPORT: { themeColor: { media: string; color: string }[] }
 ```
 
+- 2단계에서는 `image` 를 뺀 나머지를 만들었다. 이미지는 그것을 쓰는 사이트를 옮길 때 더한다. 시안이나 데이터에서 정할 badge, gumyo, luck, resume 의 설명은 비어 있어 `description` 을 선택 인자로 두었다.
 - 채우는 것: `metadataBase`, 제목과 `%s | 사이트 이름` 틀, 설명, `applicationName`, 작성자, `robots`, `icons`, 기본 Open Graph 와 Twitter 카드.
 - `overrides` 는 최상위 키 단위로 덮는다. `openGraph` 를 넘기면 그 묶음 전체를 적는다.
-- canonical 은 넣지 않는다. layout 에 두면 canonical 을 정하지 않은 화면과 404 가 홈을 가리킨다.
+- canonical 과 `openGraph.url` 은 넣지 않는다. layout 에 두면 이 값을 정하지 않은 화면과 404 가 홈을 가리킨다.
 - `ROOT_VIEWPORT` 의 색은 Sharpening 의 neutral 배경색이다. 밝은 테마 `#f0f0f0`, 어두운 테마 `#0e0e0e` 다. trip 의 `oklch` 값과 같은 색이다.
 
 `ROOT_VIEWPORT` 를 쓰는 사이트는 시스템 테마를 따르는 blog, calendar, keyboard-studio, storage, trender, trip 이다. 쓰지 않는 사이트는 다음과 같다.
@@ -253,9 +257,9 @@ const ROOT_VIEWPORT: { themeColor: { media: string; color: string }[] }
 - [ ] blog 의 `authors`, `creator`, `publisher` 는 `OWNER` 가 아니라 설정 화면에서 바꾸는 이름이다. 설정을 바꾸면 메타데이터도 바뀐다
 - [ ] iidx-rank 의 Google 소유 확인 파일 `apps/iidx-rank/public/google19f71cd33313e675.html` 이 같은 주소에서 열린다. 다른 사이트의 주소에서는 404 다
 - [ ] blog 의 Google, Naver, Bing 소유 확인 값이 나온다. 값이 비어 있으면 태그를 만들지 않는다
-- [ ] trender 의 모든 화면에 `noindex, nofollow, nocache` 가 있다
+- [x] trender 의 모든 화면에 `noindex, nofollow, nocache` 가 있다
 - [ ] scan-cropper 를 설치해 열었을 때 화면 가장자리 여백이 그대로다. `viewportFit` 과 `colorScheme` 이 남아 있다
-- [ ] resume, iidx-rank 의 `head` 에 시스템 설정으로 나눈 `theme-color` 가 없다
+- [x] resume, iidx-rank 의 `head` 에 시스템 설정으로 나눈 `theme-color` 가 없다
 - [ ] scan-cropper 홈의 canonical 과 hreflang 은 지금 layout 에 있다. 홈 `page.tsx` 에 `generateMetadata` 를 새로 만들어 옮겼다. trip 의 layout 에 있던 canonical 은 지운다
 - [ ] keyboard-studio, storage, trender 에 `metadataBase` 가 새로 생긴다. 상대 주소가 localhost 로 나가지 않는다
 - [ ] calendar 의 공유 이미지가 favicon 이 아니라 `/og` 다. 사이트 이름과 설명을 공통 `og-frame.tsx` 에 그린 한 장이다
@@ -410,7 +414,7 @@ const CollectionJsonLd: FC<{ pathname: string; title: string; description: strin
 새 파일:
 
 - `src/shared/lib/seo/create-robots-response.ts`
-- `src/app/sites/<사이트>/robots.txt/route.ts` (blog, gumyo, iidx-rank, resume, scan-cropper, storage, trender, trip)
+- `src/app/sites/<사이트>/robots.txt/route.ts` (12개 사이트 모두)
 
 원본:
 
@@ -439,16 +443,18 @@ createRobotsResponse(robots: MetadataRoute.Robots): Response
 - trender: 전체를 막는다
 - gumyo: `/admin`, `/manage` 를 막고 `/policy` 는 연다. 새로 만든다
 - scan-cropper: `host` 를 그대로 넘긴다
+- calendar: `/calendar`, `/login` 을 막는다. 새로 만들었다
+- badge, keyboard-studio, luck: 전체를 연다. 전에는 robots.txt 가 없었다
 
 잃기 쉬운 동작:
 
-- [ ] trender 의 응답에 `Disallow: /` 만 있고 `Allow` 줄이 없다. 둘이 함께 있으면 검색 엔진이 허용으로 읽는다
-- [ ] trender 의 응답에 `Sitemap` 줄이 없다. sitemap 이 없는 사이트다
-- [ ] blog 의 ClaudeBot 규칙에 `Crawl-delay: 10` 이 있다
-- [ ] scan-cropper 의 `Host` 줄이 남아 있다
-- [ ] iidx-rank 의 `/board/*/edit` 에서 별표가 바뀌지 않는다
-- [ ] storage 에는 sitemap 이 있으므로 `Sitemap` 줄을 새로 넣는다
-- [ ] route 마다 `dynamic = 'force-static'` 이 있고 응답 형식은 `text/plain; charset=utf-8` 이다
+- [x] trender 의 응답에 `Disallow: /` 만 있고 `Allow` 줄이 없다. 둘이 함께 있으면 검색 엔진이 허용으로 읽는다
+- [x] trender 의 응답에 `Sitemap` 줄이 없다. sitemap 이 없는 사이트다
+- [x] blog 의 ClaudeBot 규칙에 `Crawl-delay: 10` 이 있다
+- [x] scan-cropper 의 `Host` 줄이 남아 있다
+- [x] iidx-rank 의 `/board/*/edit` 에서 별표가 바뀌지 않는다
+- [x] storage 에는 sitemap 이 있으므로 `Sitemap` 줄을 새로 넣는다
+- [x] route 마다 `dynamic = 'force-static'` 이 있고 응답 형식은 `text/plain; charset=utf-8` 이다
 
 옮길 테스트: `apps/iidx-rank/src/app/__tests__/robots.test.ts`. route 파일은 규칙 객체를 내보낼 수 없으므로 응답의 글자를 검사하게 고친다. trender 의 전체 차단도 테스트로 만든다.
 
@@ -658,11 +664,11 @@ favicon 8개는 지금 내용이 모두 같다. 결정 문서대로 사이트마
 
 잃기 쉬운 동작:
 
-- [ ] `public` 으로 옮기면 Next 가 아이콘 `link` 태그를 만들지 않는다. 모든 사이트의 `head` 에 태그가 있다
-- [ ] iidx-rank 의 태그에 `type: 'image/svg+xml'` 과 `sizes: 'any'` 가 있다
+- [x] `public` 으로 옮기면 Next 가 아이콘 `link` 태그를 만들지 않는다. 모든 사이트의 `head` 에 태그가 있다
+- [x] iidx-rank 의 태그에 `type: 'image/svg+xml'` 과 `sizes: 'any'` 가 있다
 - [ ] scan-cropper 의 `/icon.svg`, `/apple-touch-icon.png`, `/icons/*` 주소가 그대로 열린다. 서비스 워커가 이 주소를 저장한다
 - [ ] `apps/scan-cropper/scripts/generate-assets.ts` 가 새 자리에 아이콘을 쓴다
-- [ ] luck 이 다른 사이트의 아이콘 주소를 쓰지 않는다
+- [x] luck 이 다른 사이트의 아이콘 주소를 쓰지 않는다
 
 ## 404 화면의 메타데이터
 
@@ -679,17 +685,17 @@ favicon 8개는 지금 내용이 모두 같다. 결정 문서대로 사이트마
 - `apps/trip/app/[locale]/not-found.tsx`
 - `apps/scan-cropper/src/app/[locale]/not-found.tsx`
 
-모양: 두 파일 모두 속성을 받지 않는다. 메타데이터는 `{ title: string }` 하나면 된다. 상태 코드가 404 면 Next 가 `noindex` 를 넣는다.
+모양: 두 파일 모두 속성을 받지 않는다. 메타데이터는 `{ title: string }` 하나면 된다. `[...rest]/page.tsx` 도 같은 메타데이터를 다시 내보낸다. 그러지 않으면 브라우저가 화면을 그린 뒤 탭의 제목이 사이트 이름으로 바뀐다. 상태 코드가 404 면 Next 가 `noindex` 를 넣는다.
 
 사이트에서 받는 값: 사이트의 `not-found.tsx` 가 제목, 문구, 돌아갈 주소를 가진다. 전역 파일은 사이트를 알 수 없는 요청에만 쓰므로 사이트 이름, 링크, 테마 설정을 넣지 않는다.
 
 잃기 쉬운 동작:
 
-- [ ] iidx-rank 의 없는 주소는 주소의 언어에 맞는 문구로 나온다. 세 언어를 함께 싣던 화면은 필요 없어진다
-- [ ] 다른 사이트의 없는 주소에 iidx-rank 의 이름이나 홈 링크가 나오지 않는다
-- [ ] 응답 상태가 200 이 아니라 404 다. 화면만 보지 말고 상태 코드를 확인한다
-- [ ] 404 화면에 canonical 과 hreflang 이 없다
-- [ ] blog 의 404 제목은 `페이지를 찾을 수 없습니다` 뒤에 사이트 이름이 붙는다
+- [x] iidx-rank 의 없는 주소는 주소의 언어에 맞는 문구로 나온다. 세 언어를 함께 싣던 화면은 필요 없어진다
+- [x] 다른 사이트의 없는 주소에 iidx-rank 의 이름이나 홈 링크가 나오지 않는다
+- [x] 응답 상태가 200 이 아니라 404 다. 화면만 보지 말고 상태 코드를 확인한다
+- [x] 404 화면의 HTML 에 canonical 과 hreflang 이 없다. iidx-rank 와 trip 의 응답 머리글에는 next-intl 이 넣은 언어별 `Link` 가 404 에도 있다
+- [x] blog 의 404 제목은 `페이지를 찾을 수 없습니다` 뒤에 사이트 이름이 붙는다
 
 ## 먼저 정할 것
 

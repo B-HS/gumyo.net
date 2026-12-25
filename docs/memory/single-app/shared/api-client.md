@@ -167,15 +167,16 @@ HTTP_STATUS = { NETWORK_FAILURE: 0, OK: 200, BAD_REQUEST: 400, ... } as const
 
 ```ts
 type HubQuery = Record<string, string | number | boolean | undefined>
-HUB_URL: string
-HUB_UPLOAD_URL: string
+getHubUrl(): string
+getHubUploadUrl(): string
 createHubUrl(path: string, query?: HubQuery): string
 createServerHubUrl(path: string, query?: HubQuery): string
 ```
 
 - 브라우저 주소는 `NEXT_PUBLIC_HUB_API_URL` 하나다. 서버는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다. 이미지는 서버 밖에서 만들고 `NEXT_PUBLIC_` 값은 빌드할 때 고정되므로, 실행할 때 바꿀 수 있는 서버 값을 남긴다.
 - 업로드 서버 주소는 `NEXT_PUBLIC_HUB_UPLOAD_URL` 이고 비어 있으면 hub 주소를 쓴다.
-- 개발 기본값은 `http://localhost:9999` 다. 운영 빌드에서 hub 주소가 없으면 실패한다.
+- 개발 기본값은 `http://localhost:9999` 다. 운영에서 hub 주소가 없으면 부르는 순간 오류를 던진다. 상수로 두면 파일을 불러올 때 던지게 되고, proxy 가 이 파일을 가져오므로 hub 를 쓰지 않는 사이트까지 멈춘다.
+- 2단계에서는 proxy 와 storage 의 CSP 가 쓰는 `getHubUrl`, `getHubUploadUrl`, `createServerHubUrl(path)` 만 만들었다. 쿼리 인자와 `createHubUrl` 은 4단계에서 더한다.
 - 빈 문자열과 `undefined` 인 쿼리는 주소에 넣지 않는다.
 - 경로에 넣는 식별자는 형식을 검사하고 `encodeURIComponent` 로 감싼다.
 - API 경로 상수는 이 파일에 모으지 않는다. 데이터마다 `src/entities` 에 둔다.
@@ -184,10 +185,10 @@ createServerHubUrl(path: string, query?: HubQuery): string
 
 확인할 것:
 
-- [ ] `process.env.NEXT_PUBLIC_HUB_API_URL` 을 코드에 그대로 적었다. 변수 이름을 조립하면 브라우저 코드에 값이 들어가지 않는다
+- [x] `process.env.NEXT_PUBLIC_HUB_API_URL` 을 코드에 그대로 적었다. 변수 이름을 조립하면 브라우저 코드에 값이 들어가지 않는다
 - [ ] hub 주소 없이 운영 빌드를 하면 이유를 알 수 있는 오류로 멈춘다
 - [ ] 환경변수 없이 blog 와 resume 를 개발로 띄워도 운영 API 를 부르지 않는다. 지금은 운영 주소가 기본값이다. `docs/HANDOFF.md`, `docs/ARCHITECTURE.md`, `docs/memory/workspace-pitfalls.md` 의 안내를 함께 고친다
-- [ ] storage 의 CSP `connect-src` 가 새 환경변수의 hub 주소와 업로드 주소를 담는다. 이름만 바꾸고 CSP 를 놓치면 브라우저 요청이 막힌다
+- [x] storage 의 CSP `connect-src` 가 새 환경변수의 hub 주소와 업로드 주소를 담는다. 이름만 바꾸고 CSP 를 놓치면 브라우저 요청이 막힌다
 - [ ] storage 내려받기에서 `/api/` 로 시작하는 주소 앞에 hub 주소가 붙는다
 - [ ] 글 목록의 `isNotice`, `tagIds` 같은 조건이 이전과 같은 쿼리로 나간다
 - [ ] `docs/utils/local-hub/stack.ts` 의 환경변수 이름을 바꿨다
@@ -533,7 +534,7 @@ type UploadServerResult = { ok: true; url?: string } | { ok: false; reason: 'net
 
 사이트마다 다른 것:
 
-- 보낼 주소: blog 는 준비 응답의 `uploadUrl`, storage 는 `HUB_UPLOAD_URL` 에 `/upload` 를 붙인 주소다.
+- 보낼 주소: blog 는 준비 응답의 `uploadUrl`, storage 는 `getHubUploadUrl()` 에 `/upload` 를 붙인 주소다.
 - 준비 요청: blog 는 본문 없이 `/api/blog/images/prepare`, storage 는 파일 정보와 폴더와 해시를 담아 `/api/drive/assets/prepare` 를 부른다. 어댑터는 각각 `src/entities/blog-image/blog-image.api.ts` 와 `src/entities/drive/drive.upload.ts` 다.
 - 진행률: storage 만 쓴다.
 

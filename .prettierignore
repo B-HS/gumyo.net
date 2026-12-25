@@ -1,0 +1,17 @@
+node_modules
+.next
+next-env.d.ts
+bun.lock
+/out
+/build
+/dist
+/coverage
+/apps
+/packages
+/docs
+/drizzle
+/vendor
+/tests/fixtures
+/public/sites/scan-cropper/icon.svg
+/public/sites/scan-cropper/sw.js
+/public/sites/scan-cropper/sw-assets.json

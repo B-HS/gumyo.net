@@ -29,7 +29,7 @@ Next 16.4.6 으로 작은 시험 앱을 만들어 `next build` 와 `next start` 
 - `request.url` 의 출처는 방문한 도메인이 아니라 `localhost:<포트>` 다. proxy 와 route handler 가 같다. 출처를 비교하거나 절대 주소를 만들 때 `request.url` 을 쓰지 않고 사이트 표를 쓴다.
 - `NextResponse.redirect(new URL('/login', request.url))` 의 `Location` 은 상대 경로로 나간다. 방문한 도메인이 유지된다.
 - proxy 가 다른 서버 주소로 rewrite 하면 본문, 쿠키, `Origin`, `X-Forwarded-For` 가 그대로 전달된다. 여러 개의 `Set-Cookie` 와 302 `Location` 도 그대로 돌아온다.
-- 이때 응답에 `x-middleware-rewrite` 머리글이 붙고 값에 hub 주소가 들어간다. nginx 에서 이 머리글을 지운다.
+- 이때 응답에 `x-middleware-rewrite` 머리글이 붙고 값에 hub 주소가 들어간다. `/_next/data/<아무 값>/api/auth/get-session.json` 으로 부르면 `x-nextjs-rewrite` 에도 같은 주소가 나온다. 앞의 것은 Next 가 다시 쓸 주소로 읽고 뒤의 것은 proxy 가 끝난 뒤에 Next 가 붙이므로 코드에서 지울 수 없다. nginx 에서 두 머리글을 지우고 `/_next/data/` 를 404 로 막는다. App Router 만 쓰는 앱에는 필요 없는 주소다.
 
 ## 사이트별 proxy
 
@@ -54,41 +54,43 @@ Next 16.4.6 으로 작은 시험 앱을 만들어 `next build` 와 `next start` 
 ### 모양
 
 ```ts
-type LocaleStepResult = { kind: 'redirect'; response: NextResponse } | { kind: 'continue'; pathname: string; localePrefix: string; requestHeaders: Headers; responseHeaders: Headers }
-type SessionStepConfig = { cookiePrefix?: string; protectedPatterns: readonly RegExp[]; guestOnlyPaths?: readonly string[]; loginPath: string; homePath: string }
-type SiteProxyConfig = { resolveLocale?: (request: NextRequest) => LocaleStepResult; session?: SessionStepConfig; isHubAuthForwarded?: boolean; rewrites?: readonly { pattern: RegExp; toPath: (match: RegExpMatchArray) => string }[]; getResponseHeaders?: (pathname: string) => Record<string, string> }
+type LocaleStepResult = { kind: 'redirect'; response: NextResponse } | { kind: 'continue'; locale: Locale; pathname: string; localePrefix: string; localeSegment: string; responseHeaders: [string, string][] }
+type SessionStepConfig = { cookiePrefix?: string; protectedPatterns: readonly RegExp[]; loginPath: string }
+type SiteProxyConfig = { resolveLocale?: (request: NextRequest) => LocaleStepResult; dottedPagePattern?: RegExp; session?: SessionStepConfig; isHubAuthForwarded?: boolean; hasSubdomainsOutsideApp?: boolean; rewrites?: readonly { pattern: RegExp; destination: string }[]; getResponseHeaders?: (context: { pathname: string; isProductionHost: boolean }) => Record<string, string> }
 export const proxy = (request: NextRequest) => NextResponse
 ```
 
-처리 순서는 Host 확인, hub 전달, 언어, 로그인 이동, 내부 경로 붙이기, 보안 머리글이다. 호스트 이름은 `src/shared/constants/site.ts` 에서 읽고 이 표에 다시 적지 않는다.
+처리 순서는 Host 확인, `/sites` 와 인코딩이 깨진 주소 막기, 끝 슬래시 떼기, hub 전달, 언어, 로그인 이동, 내부 경로 붙이기, 보안 머리글이다. `pathname` 은 언어를 뗀 공개 경로, `localePrefix` 는 공개 주소의 접두사(기본 언어면 빈 문자열), `localeSegment` 는 내부 경로에 넣을 `/ko` 같은 칸이다. 호스트 이름은 `src/shared/constants/site.ts` 에서 읽고 이 표에 다시 적지 않는다.
 
 ### 사이트마다 다른 것
 
 - 언어: iidx-rank 와 trip 은 next-intl 의 처리를 쓴다. 기본 언어는 `ko` 이고 `ko`, `ja`, `en` 을 쓴다. scan-cropper 는 기본이 `en` 이고 `/en` 으로 오면 접두사를 뗀 주소로 308 이동한다. storage 는 주소가 아니라 쿠키 `storage-locale` 과 요청 머리글 `x-locale` 을 쓴다.
+- 점이 있는 화면: 점이 있는 주소는 파일로 보고 언어와 로그인 처리를 건너뛴다. trip 의 `/u/<이름>` 은 이름에 점을 쓸 수 있어 `dottedPagePattern` 에 적어 화면으로 다룬다.
 - 로그인 이동: calendar 는 `/calendar` 아래, trip 은 여행, 설정, 글쓰기, 글 수정 주소다. trip 의 쿠키 접두사는 `trip` 이고 calendar 는 기본값이다.
-- 로그인한 사용자를 로그인과 가입 화면에서 돌려보내는 `guestOnlyPaths` 는 trip 에만 준다.
+- 로그인한 사용자를 로그인과 가입 화면에서 돌려보내는 일은 proxy 에서 하지 않는다. proxy 는 쿠키가 있는지만 알아서, 만료된 쿠키를 가진 사람이 로그인 화면을 열 수 없게 된다. 지금 trip 이 그렇다. trip 의 두 화면을 옮길 때 서버 코드에서 세션을 확인하고 돌려보낸다.
 - hub 전달: `/api/auth/*` 를 hub 로 넘기는 사이트는 blog, calendar, gumyo, resume, storage 다. iidx-rank 와 trip 은 자기 route 가 답한다.
 - 주소 연결: blog 는 `/article/<번호>.md` 를 `/md/article/<번호>` 로 잇는다.
 
 ### 확인할 것
 
-- [ ] `/api` 와 점이 있는 경로에는 언어 처리를 하지 않지만 사이트 경로는 붙는다
-- [ ] next-intl 이 넣은 언어 요청 머리글, 언어 쿠키, `Link` 머리글이 마지막 응답에도 있다
-- [ ] `Link` 머리글의 언어별 주소가 공개 주소다. `localhost` 나 `/sites/` 가 들어 있지 않다
-- [ ] iidx-rank 와 trip 에서 `/ko/...` 로 열면 접두사 없는 주소로 한 번만 이동한다
-- [ ] scan-cropper 의 `/en` 이동은 308 이고 쿼리가 남는다
-- [ ] scan-cropper 는 브라우저 언어를 보고 이동하지 않는다
+- [x] `/api` 와 점이 있는 경로에는 언어 처리를 하지 않지만 사이트 경로는 붙는다. trip 의 `/u/<이름>` 은 예외다
+- [x] 언어 쿠키와 `Link` 머리글이 마지막 응답에도 있다. 언어 요청 머리글은 next-intl 의 것 대신 `x-locale` 을 쓴다
+- [x] `Link` 머리글의 언어별 주소가 공개 주소다. `localhost` 나 `/sites/` 가 들어 있지 않다
+- [x] iidx-rank 와 trip 에서 `/ko/...` 로 열면 접두사 없는 주소로 한 번만 이동한다
+- [x] scan-cropper 의 `/en` 이동은 308 이고 쿼리가 남는다
+- [x] scan-cropper 는 브라우저 언어를 보고 이동하지 않는다
 - [ ] storage 에 처음 들어온 방문자는 브라우저 언어에 맞는 화면을 보고 쿠키가 1년으로 저장된다
-- [ ] storage 의 언어 쿠키는 운영에서만 `Secure` 다
-- [ ] trip 의 보호된 주소를 비로그인으로 열면 언어 접두사와 쿼리가 든 `next` 를 가지고 로그인 화면으로 간다
-- [ ] calendar 의 `/calendar` 를 비로그인으로 열면 `next` 를 가지고 로그인 화면으로 간다
+- [x] storage 의 언어 쿠키는 운영에서만 `Secure` 다
+- [x] trip 의 보호된 주소를 비로그인으로 열면 언어 접두사와 쿼리가 든 `next` 를 가지고 로그인 화면으로 간다
+- [x] calendar 의 `/calendar` 를 비로그인으로 열면 `next` 를 가지고 로그인 화면으로 간다
 - [ ] hub 사이트에서 만료된 쿠키를 가진 채 `/login` 을 열면 로그인 화면이 나온다
 - [ ] trip 에서 만료된 쿠키를 가진 사용자가 다시 로그인할 수 있다
-- [ ] proxy 는 hub 를 부르지 않는다. 세션이 살아 있는지는 화면의 서버 코드가 확인한다
+- [x] proxy 는 hub 를 부르지 않는다. 세션이 살아 있는지는 화면의 서버 코드가 확인한다
 - [ ] blog 의 `/api/auth/*` 와 `.md` 주소가 이전과 같이 답한다. `next.config` 의 `rewrites` 에는 남아 있지 않다
 - [ ] hub 의 요청 수 제한이 방문자마다 따로 센다. `X-Forwarded-For` 는 nginx 가 실제 접속 주소로 새로 쓰고 앱은 그대로 넘긴다
-- [ ] 브라우저가 받은 응답에 `x-middleware-rewrite` 가 없다
-- [ ] 등록되지 않은 Host 는 404 다
+- [ ] 브라우저가 받은 응답에 `x-middleware-rewrite` 와 `x-nextjs-rewrite` 가 없고 `/_next/data/` 는 404 다. 14단계의 nginx 설정에서 확인한다
+- [x] 등록되지 않은 Host 는 404 다
+- [x] `/100%` 처럼 인코딩이 깨진 주소는 보안 헤더가 있는 404 다. 막지 않으면 Next 가 동적 라우트의 주소를 풀다가 헤더도 기록도 없는 500 을 보낸다
 
 ## 보안 응답 머리글
 
@@ -127,13 +129,13 @@ export const createContentSecurityPolicy = (sources: Partial<Record<CspSource, r
 
 ### 확인할 것
 
-- [ ] 사이트마다 받은 머리글이 표와 같고 다른 사이트의 CSP 가 섞이지 않는다
-- [ ] 이동 응답에도 공통 묶음이 붙는다
-- [ ] HSTS 와 scan-cropper 의 `upgrade-insecure-requests` 가 운영 호스트에서만 켜진다. 조건에 `VERCEL` 을 쓰지 않는다
-- [ ] `/sw.js` 는 `max-age=0, must-revalidate`, `/sw-assets.json` 은 `no-store` 다
+- [x] 사이트마다 받은 머리글이 표와 같고 다른 사이트의 CSP 가 섞이지 않는다
+- [x] 이동 응답에도 공통 묶음이 붙는다
+- [x] HSTS 와 scan-cropper 의 `upgrade-insecure-requests` 가 운영 호스트에서만 켜진다. 조건에 `VERCEL` 을 쓰지 않는다
+- [x] `/sw.js` 는 `max-age=0, must-revalidate`, `/sw-assets.json` 은 `no-store` 다
 - [ ] storage 에서 아바타, 미리보기, 업로드가 CSP 에 막히지 않는다
 - [ ] `_next/static` 과 `_next/image` 는 proxy 를 거치지 않는다. 이 응답의 `X-Content-Type-Options` 와 HSTS 는 nginx 에서 붙인다
-- [ ] `next.config` 의 `headers` 에 사이트 머리글이 남아 있지 않다
+- [x] `next.config` 의 `headers` 에 사이트 머리글이 남아 있지 않다
 
 ## hub 세션의 서버 조회와 스키마
 

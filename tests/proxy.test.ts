@@ -1,0 +1,385 @@
+import { describe, expect, test } from 'bun:test'
+import type { NextResponse } from 'next/server'
+import { withoutDom } from '@tests/support/without-dom'
+
+await withoutDom()
+
+Object.assign(process.env, {
+    HUB_API_URL: 'http://hub.internal.test:9000/',
+    NEXT_PUBLIC_HUB_API_URL: 'https://hub.example.test',
+    NEXT_PUBLIC_HUB_UPLOAD_URL: 'https://upload.example.test/files',
+    BLOG_SITE_URL: 'https://blog-test.example.test:8443/',
+    CALENDAR_SITE_URL: 'https://trip.gumyo.net',
+    LUCK_SITE_URL: 'https://luck-test.example.test',
+    TRIP_SITE_URL: 'https://trip-test.example.test',
+})
+
+const { getRedirectUrl, getRewrittenUrl, isRewrite, unstable_doesMiddlewareMatch } = await import('next/experimental/testing/server')
+const { NextRequest } = await import('next/server')
+const { config, proxy } = await import('@proxy')
+
+const SERVER_ORIGIN = 'http://localhost:3000'
+const NOT_FOUND_PATH = '/sites'
+
+const HOME_PATHS = {
+    'badge.hyns.dev': '/sites/badge',
+    'blog.gumyo.net': '/sites/blog',
+    'calendar.gumyo.net': '/sites/calendar',
+    'gumyo.net': '/sites/gumyo',
+    'iidx.hyns.dev': '/sites/iidx-rank/ko',
+    'keyboard.gumyo.net': '/sites/keyboard-studio',
+    'luck.gumyo.net': '/sites/luck',
+    'resume.gumyo.net': '/sites/resume',
+    'photo.hyns.dev': '/sites/scan-cropper/en',
+    'storage.gumyo.net': '/sites/storage',
+    'trend.gumyo.net': '/sites/trender',
+    'trip.gumyo.net': '/sites/trip/ko',
+}
+
+const LOCAL_HOME_PATHS = {
+    'badge.localhost:3000': '/sites/badge',
+    'blog.localhost:3000': '/sites/blog',
+    'calendar.localhost:3000': '/sites/calendar',
+    'gumyo.localhost:3000': '/sites/gumyo',
+    'iidx-rank.localhost:3000': '/sites/iidx-rank/ko',
+    'keyboard-studio.localhost:3000': '/sites/keyboard-studio',
+    'luck.localhost:3000': '/sites/luck',
+    'resume.localhost:3000': '/sites/resume',
+    'scan-cropper.localhost:3000': '/sites/scan-cropper/en',
+    'storage.localhost:3000': '/sites/storage',
+    'trender.localhost:3000': '/sites/trender',
+    'trip.localhost:3000': '/sites/trip/ko',
+}
+
+const COMMON_HEADERS = {
+    'x-frame-options': 'DENY',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-dns-prefetch-control': 'on',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+}
+
+const send = (host: string | null, path: string, headers: Record<string, string> = {}) =>
+    proxy(new NextRequest(`${SERVER_ORIGIN}${path}`, { headers: { ...headers, ...(host === null ? {} : { host }) } }))
+
+const getRewrittenPath = (response: NextResponse) => getRewrittenUrl(response)?.replace(SERVER_ORIGIN, '')
+const getRedirectPath = (response: NextResponse) => getRedirectUrl(response)?.replace(SERVER_ORIGIN, '')
+const getForwardedHeader = (response: Response, name: string) => response.headers.get(`x-middleware-request-${name}`)
+
+const expectCommonHeaders = (response: Response) => expect(Object.fromEntries(response.headers)).toMatchObject(COMMON_HEADERS)
+
+describe('Host 로 사이트를 고른다', () => {
+    test.each(Object.entries({ ...HOME_PATHS, ...LOCAL_HOME_PATHS }))('%s 의 첫 화면은 %s 다', (host, path) => {
+        const response = send(host, '/')
+
+        expect(getRewrittenPath(response)).toBe(path)
+        expect(getForwardedHeader(response, 'x-site')).toBe(path.split('/')[2] ?? '')
+        expectCommonHeaders(response)
+    })
+
+    test('대문자와 포트가 있어도 같은 사이트다', () => {
+        expect(getRewrittenPath(send('Badge.Hyns.Dev:443', '/a'))).toBe('/sites/badge/a')
+    })
+
+    test('쿼리와 인코딩한 글자를 유지한다', () => {
+        expect(getRewrittenPath(send('blog.gumyo.net', '/article?keyword=%EA%B0%80&page=2'))).toBe('/sites/blog/article?keyword=%EA%B0%80&page=2')
+        expect(getRewrittenPath(send('trip.gumyo.net', '/u/%EA%B0%80'))).toBe('/sites/trip/ko/u/%EA%B0%80')
+        expect(getRewrittenPath(send('blog.gumyo.net', '/100%25'))).toBe('/sites/blog/100%25')
+    })
+
+    test.each([
+        ['blog.gumyo.net', '/%E9'],
+        ['blog.gumyo.net', '/api/auth/%E9'],
+        ['resume.gumyo.net', '/ko/%E9'],
+        ['trip.gumyo.net', '/100%'],
+        ['trip.gumyo.net', '/u/%ED%95'],
+    ])('인코딩이 깨진 주소는 404 다: %s%s', (host, path) => {
+        const response = send(host, path)
+
+        expect(getRewrittenPath(response)).toBe(NOT_FOUND_PATH)
+        expect(response.headers.has('strict-transport-security')).toBe(true)
+        expectCommonHeaders(response)
+    })
+
+    test('환경변수로 넣은 시험 호스트는 덮어쓸 수 있는 사이트에서만 받는다', () => {
+        expect(getRewrittenPath(send('blog-test.example.test', '/'))).toBe('/sites/blog')
+        expect(getRewrittenPath(send('blog.gumyo.net', '/'))).toBe('/sites/blog')
+        expect(getRewrittenPath(send('luck-test.example.test', '/'))).toBe(NOT_FOUND_PATH)
+        expect(getRewrittenPath(send('trip-test.example.test', '/'))).toBe(NOT_FOUND_PATH)
+    })
+
+    test('시험 호스트가 다른 사이트의 운영 주소와 겹치면 운영 주소를 따른다', () => {
+        expect(getRewrittenPath(send('trip.gumyo.net', '/about'))).toBe('/sites/trip/ko/about')
+    })
+
+    test.each(['example.com', 'localhost:3000', 'blog.gumyo.net.example.com', 'www.gumyo.net', 'sites', ''])(
+        '등록되지 않은 Host %p 는 404 다',
+        (host) => {
+            const response = send(host, '/')
+
+            expect(getRewrittenPath(response)).toBe(NOT_FOUND_PATH)
+            expect(response.headers.has('strict-transport-security')).toBe(false)
+            expectCommonHeaders(response)
+        },
+    )
+})
+
+describe('내부 경로', () => {
+    test.each(['/sites', '/sites/', '/sites/blog', '/sites/trip/ko/trips', '/sites/iidx-rank/icon.svg'])('%s 를 직접 부르면 404 다', (path) => {
+        expect(getRewrittenPath(send('blog.gumyo.net', path))).toBe(NOT_FOUND_PATH)
+        expect(getRewrittenPath(send('trip.gumyo.net', path, { 'accept-language': 'ja' }))).toBe(NOT_FOUND_PATH)
+    })
+
+    test('sites 로 시작하는 다른 주소는 막지 않는다', () => {
+        expect(getRewrittenPath(send('blog.gumyo.net', '/sitesmap'))).toBe('/sites/blog/sitesmap')
+    })
+
+    test('Host 가 없는 요청은 파일만 그대로 넘긴다', () => {
+        expect(isRewrite(send(null, '/sites/iidx-rank/iidx-logo/1.webp'))).toBe(false)
+        expect(getRewrittenPath(send(null, '/sites/gumyo/admin'))).toBe(NOT_FOUND_PATH)
+        expect(getRewrittenPath(send(null, '/'))).toBe(NOT_FOUND_PATH)
+    })
+})
+
+describe('파일과 API', () => {
+    test.each([
+        ['blog.gumyo.net', '/favicon.ico', '/sites/blog/favicon.ico'],
+        ['iidx.hyns.dev', '/icon.svg', '/sites/iidx-rank/icon.svg'],
+        ['trip.gumyo.net', '/robots.txt', '/sites/trip/robots.txt'],
+        ['trip.gumyo.net', '/api/v1/trips', '/sites/trip/api/v1/trips'],
+        ['photo.hyns.dev', '/manifest.webmanifest', '/sites/scan-cropper/manifest.webmanifest'],
+        ['storage.gumyo.net', '/sitemap.xml', '/sites/storage/sitemap.xml'],
+        ['iidx.hyns.dev', '/u/a.b', '/sites/iidx-rank/u/a.b'],
+    ])('%s%s 에는 언어 처리 없이 사이트만 붙인다', (host, path, expected) => {
+        const response = send(host, path, { 'accept-language': 'ja' })
+
+        expect(getRewrittenPath(response)).toBe(expected)
+        expect(response.headers.has('set-cookie')).toBe(false)
+        expect(getForwardedHeader(response, 'x-locale')).toBeNull()
+    })
+
+    test('상태 확인은 Host 와 관계없이 다시 쓰지 않는다', () => {
+        ;['blog.gumyo.net', 'badge.hyns.dev', 'example.com', null].forEach((host) => {
+            const response = send(host, '/api/health')
+            expect(response.headers.get('x-middleware-next')).toBe('1')
+            expectCommonHeaders(response)
+        })
+    })
+
+    test('정적 산출물만 proxy 를 거치지 않는다', () => {
+        const isMatched = (url: string) => unstable_doesMiddlewareMatch({ config, url })
+
+        expect(['/', '/api/x', '/favicon.ico', '/sites/blog', '/sw.js', '/_next/other'].map(isMatched)).not.toContain(false)
+        expect(['/_next/static/chunks/a.js', '/_next/image?url=a'].map(isMatched)).not.toContain(true)
+    })
+})
+
+describe('로그인 API', () => {
+    test.each(['blog.gumyo.net', 'calendar.gumyo.net', 'gumyo.net', 'resume.gumyo.net', 'storage.gumyo.net'])('%s 는 hub 로 넘긴다', (host) => {
+        const response = send(host, '/api/auth/get-session?disableCookieCache=true')
+
+        expect(getRewrittenUrl(response)).toBe('http://hub.internal.test:9000/api/auth/get-session?disableCookieCache=true')
+        expectCommonHeaders(response)
+    })
+
+    test.each([
+        ['iidx.hyns.dev', '/sites/iidx-rank/api/auth/get-session'],
+        ['trip.gumyo.net', '/sites/trip/api/auth/get-session'],
+        ['trend.gumyo.net', '/sites/trender/api/auth/get-session'],
+        ['badge.hyns.dev', '/sites/badge/api/auth/get-session'],
+    ])('%s 는 자기 라우트로 간다', (host, expected) => {
+        expect(getRewrittenPath(send(host, '/api/auth/get-session'))).toBe(expected)
+    })
+
+    test('이름이 비슷한 주소는 넘기지 않는다', () => {
+        expect(getRewrittenPath(send('blog.gumyo.net', '/api/authors'))).toBe('/sites/blog/api/authors')
+        expect(getRewrittenPath(send('blog.gumyo.net', '/x/api/auth/y'))).toBe('/sites/blog/x/api/auth/y')
+    })
+})
+
+describe('마크다운 주소', () => {
+    test('blog 의 글 번호 뒤에 .md 가 있으면 원문 라우트로 잇는다', () => {
+        expect(getRewrittenPath(send('blog.gumyo.net', '/article/12.md?v=1'))).toBe('/sites/blog/md/article/12?v=1')
+    })
+
+    test('숫자가 아닌 글과 다른 사이트에는 걸리지 않는다', () => {
+        expect(getRewrittenPath(send('blog.gumyo.net', '/article/a.md'))).toBe('/sites/blog/article/a.md')
+        expect(getRewrittenPath(send('trend.gumyo.net', '/article/12.md'))).toBe('/sites/trender/article/12.md')
+    })
+})
+
+describe('주소에 있는 언어', () => {
+    test.each([
+        ['trip.gumyo.net', '/ja/boards', '/sites/trip/ja/boards', 'ja'],
+        ['trip.gumyo.net', '/boards', '/sites/trip/ko/boards', 'ko'],
+        ['iidx.hyns.dev', '/en', '/sites/iidx-rank/en', 'en'],
+        ['photo.hyns.dev', '/pwa', '/sites/scan-cropper/en/pwa', 'en'],
+        ['photo.hyns.dev', '/ja/pwa', '/sites/scan-cropper/ja/pwa', 'ja'],
+        ['trip.gumyo.net', '/u/a.b', '/sites/trip/ko/u/a.b', 'ko'],
+        ['trip.gumyo.net', '/en/u/a.b', '/sites/trip/en/u/a.b', 'en'],
+    ])('%s%s', (host, path, expected, locale) => {
+        const response = send(host, path)
+
+        expect(getRewrittenPath(response)).toBe(expected)
+        expect(getForwardedHeader(response, 'x-locale')).toBe(locale)
+    })
+
+    test('처음 온 방문자를 브라우저 언어로 보내는 것은 trip 과 iidx-rank 뿐이다', () => {
+        const japanese = { 'accept-language': 'ja,en;q=0.8' }
+
+        expect(getRedirectPath(send('trip.gumyo.net', '/', japanese))).toBe('/ja')
+        expect(getRedirectPath(send('iidx.hyns.dev', '/', japanese))).toBe('/ja')
+        expect(getRewrittenPath(send('photo.hyns.dev', '/', japanese))).toBe('/sites/scan-cropper/en')
+    })
+
+    test('고른 언어의 쿠키와 언어별 주소가 응답에 있다', () => {
+        const { headers } = send('trip.gumyo.net', '/en/boards', { 'x-forwarded-proto': 'https' })
+
+        expect(headers.getSetCookie()).toEqual([expect.stringContaining('NEXT_LOCALE=en')])
+        expect(headers.get('link')).toContain('<https://trip.gumyo.net/ja/boards>; rel="alternate"; hreflang="ja"')
+        expect(headers.get('link')).not.toContain('/sites/')
+    })
+
+    test('scan-cropper 는 언어 쿠키와 언어별 주소를 보내지 않는다', () => {
+        const { headers } = send('photo.hyns.dev', '/ja')
+
+        expect(headers.getSetCookie()).toEqual([])
+        expect(headers.has('link')).toBe(false)
+    })
+
+    test('기본 언어의 접두사는 한 번에 떼고 쿼리를 남긴다', () => {
+        const trip = send('trip.gumyo.net', '/ko/boards?q=1')
+        const scanCropper = send('photo.hyns.dev', '/en/pwa?x=1')
+
+        expect([trip.status, getRedirectPath(trip)]).toEqual([307, '/boards?q=1'])
+        expect([scanCropper.status, getRedirectPath(scanCropper)]).toEqual([308, '/pwa?x=1'])
+    })
+})
+
+describe('storage 의 언어 쿠키', () => {
+    const readLocale = (headers: Record<string, string>) => {
+        const response = send('storage.gumyo.net', '/', headers)
+        return [getForwardedHeader(response, 'x-locale'), response.headers.getSetCookie().map((cookie) => cookie.split(';')[0])]
+    }
+
+    test('저장한 언어가 있으면 다시 쓰지 않는다', () => {
+        expect(readLocale({ 'cookie': 'storage-locale=en', 'accept-language': 'ja' })).toEqual(['en', []])
+    })
+
+    test('예전 값 jp 는 ja 로 바꿔 저장한다', () => {
+        expect(readLocale({ 'cookie': 'storage-locale=jp', 'accept-language': 'en' })).toEqual(['ja', ['storage-locale=ja']])
+    })
+
+    test('값이 없거나 모르는 값이면 브라우저 언어를 쓰고 없으면 한국어다', () => {
+        expect(readLocale({ 'accept-language': 'en-US,en;q=0.9' })).toEqual(['en', ['storage-locale=en']])
+        expect(readLocale({ 'cookie': 'storage-locale=toString', 'accept-language': 'fr' })).toEqual(['ko', ['storage-locale=ko']])
+        expect(readLocale({})).toEqual(['ko', ['storage-locale=ko']])
+    })
+
+    test('쿠키는 1년 동안 전체 경로에서 쓴다', () => {
+        const [cookie] = send('storage.gumyo.net', '/').headers.getSetCookie()
+
+        expect(cookie).toContain('Path=/;')
+        expect(cookie).toContain('Max-Age=31536000')
+        expect(cookie).toContain('SameSite=lax')
+        expect(cookie).not.toContain('Secure')
+    })
+})
+
+describe('로그인이 필요한 화면', () => {
+    test.each([
+        ['calendar.gumyo.net', '/calendar?month=2', '/login?next=%2Fcalendar%3Fmonth%3D2'],
+        ['calendar.gumyo.net', '/calendar/x', '/login?next=%2Fcalendar%2Fx'],
+        ['trip.gumyo.net', '/trips/3?tab=a', '/login?next=%2Ftrips%2F3%3Ftab%3Da'],
+        ['trip.gumyo.net', '/settings', '/login?next=%2Fsettings'],
+        ['trip.gumyo.net', '/en/settings/ai', '/en/login?next=%2Fen%2Fsettings%2Fai'],
+        ['trip.gumyo.net', '/boards/free/new', '/login?next=%2Fboards%2Ffree%2Fnew'],
+        ['trip.gumyo.net', '/boards/tips/new', '/login?next=%2Fboards%2Ftips%2Fnew'],
+        ['trip.gumyo.net', '/boards/free/3/edit', '/login?next=%2Fboards%2Ffree%2F3%2Fedit'],
+    ])('%s%s 를 비로그인으로 열면 로그인 화면으로 보낸다', (host, path, expected) => {
+        const response = send(host, path)
+
+        expect(getRedirectPath(response)).toBe(expected)
+        expectCommonHeaders(response)
+        expect(response.headers.has('strict-transport-security')).toBe(true)
+    })
+
+    test('그 사이트의 세션 쿠키가 있으면 연다', () => {
+        expect(getRewrittenPath(send('trip.gumyo.net', '/trips', { cookie: '__Secure-trip.session_token=a' }))).toBe('/sites/trip/ko/trips')
+        expect(getRewrittenPath(send('calendar.gumyo.net', '/calendar', { cookie: 'better-auth.session_token=a' }))).toBe('/sites/calendar/calendar')
+        expect(getRedirectPath(send('trip.gumyo.net', '/trips', { cookie: 'better-auth.session_token=a' }))).toStartWith('/login')
+    })
+
+    test('쿠키가 있어도 로그인 화면을 연다', () => {
+        expect(getRewrittenPath(send('trip.gumyo.net', '/login', { cookie: 'trip.session_token=expired' }))).toBe('/sites/trip/ko/login')
+        expect(getRewrittenPath(send('calendar.gumyo.net', '/login', { cookie: 'better-auth.session_token=expired' }))).toBe('/sites/calendar/login')
+    })
+
+    test('나머지 화면은 막지 않는다', () => {
+        expect(getRewrittenPath(send('trip.gumyo.net', '/boards/free/1'))).toBe('/sites/trip/ko/boards/free/1')
+        expect(getRewrittenPath(send('calendar.gumyo.net', '/calendars'))).toBe('/sites/calendar/calendars')
+    })
+})
+
+describe('끝 슬래시', () => {
+    test('떼고 영구 이동시킨다', () => {
+        const response = send('badge.hyns.dev', '/about/?a=1')
+
+        expect([response.status, getRedirectPath(response)]).toEqual([308, '/about?a=1'])
+        expectCommonHeaders(response)
+    })
+
+    test('다른 도메인으로 보내지 않는다', () => {
+        expect(getRedirectPath(send('badge.hyns.dev', '//example.com//'))).toBe('/example.com')
+    })
+})
+
+describe('머리글', () => {
+    test('브라우저가 보낸 내부 머리글을 믿지 않는다', () => {
+        const page = send('blog.gumyo.net', '/', { 'x-site': 'gumyo', 'x-locale': 'ja' })
+        const api = send('trip.gumyo.net', '/api/v1/trips', { 'x-site': 'gumyo', 'x-locale': 'ja' })
+
+        expect([getForwardedHeader(page, 'x-site'), getForwardedHeader(page, 'x-locale')]).toEqual(['blog', null])
+        expect([getForwardedHeader(api, 'x-site'), getForwardedHeader(api, 'x-locale')]).toEqual(['trip', null])
+    })
+
+    test('HSTS 는 운영 주소에만 있고 gumyo.net 은 하위 도메인을 넣지 않는다', () => {
+        const readHsts = (host: string) => send(host, '/').headers.get('strict-transport-security')
+
+        Object.keys(HOME_PATHS).forEach((host) => {
+            expect(readHsts(host)).toBe(host === 'gumyo.net' ? 'max-age=31536000' : 'max-age=31536000; includeSubDomains')
+        })
+        expect(readHsts('trip.localhost:3000')).toBeNull()
+        expect(readHsts('blog-test.example.test')).toBeNull()
+    })
+
+    test('CSP 는 정해 둔 사이트에만 있다', () => {
+        const hosts = Object.keys(HOME_PATHS).filter((host) => send(host, '/').headers.has('content-security-policy'))
+
+        expect(hosts).toEqual(['luck.gumyo.net', 'photo.hyns.dev', 'storage.gumyo.net'])
+    })
+
+    test('storage 의 CSP 는 hub 와 업로드 서버의 출처를 허용한다', () => {
+        const policy = send('storage.gumyo.net', '/').headers.get('content-security-policy')
+
+        expect(policy).toContain("connect-src 'self' https://hub.example.test https://upload.example.test https://blogimg.gumyo.net")
+        expect(policy).toContain("frame-ancestors 'none'")
+    })
+
+    test('scan-cropper 는 운영에서만 https 로 올리고 이동 응답에도 CSP 가 있다', () => {
+        const readPolicy = (host: string, path: string) => send(host, path).headers.get('content-security-policy')
+
+        expect(readPolicy('photo.hyns.dev', '/')).toEndWith('; upgrade-insecure-requests')
+        expect(readPolicy('photo.hyns.dev', '/en')).toContain("worker-src 'self' blob:")
+        expect(readPolicy('scan-cropper.localhost', '/')).not.toContain('upgrade-insecure-requests')
+    })
+
+    test('서비스 워커의 캐시 머리글은 scan-cropper 에만 있다', () => {
+        const worker = send('photo.hyns.dev', '/sw.js').headers
+
+        expect(worker.get('cache-control')).toBe('public, max-age=0, must-revalidate')
+        expect(worker.get('service-worker-allowed')).toBe('/')
+        expect(send('photo.hyns.dev', '/sw-assets.json').headers.get('cache-control')).toBe('no-store')
+        expect(send('blog.gumyo.net', '/sw.js').headers.has('service-worker-allowed')).toBe(false)
+    })
+})

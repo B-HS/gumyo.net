@@ -1,0 +1,7 @@
+@import 'tailwindcss' source(none);
+@import '../../../shared/styles/base.css';
+@import '../../../shared/styles/fonts.css';
+
+@source '.';
+@source '../../../{widgets,features,entities,shared}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,iidx-rank,keyboard-studio,luck,resume,scan-cropper,storage,trender,trip}';

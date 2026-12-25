@@ -1,0 +1,13 @@
+{
+    "app": {
+        "title": "IIDX Rank | beatmania IIDX 難易度表",
+        "description": "beatmania IIDXのノーマル・ハード難易度と個人のクリア状況を確認できます。"
+    },
+    "errors": {
+        "notFoundTitle": "ページが見つかりません。",
+        "notFoundDescription": "指定されたページは存在しません。"
+    },
+    "navigation": {
+        "home": "ホーム"
+    }
+}

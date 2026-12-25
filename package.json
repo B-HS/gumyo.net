@@ -1,6 +1,7 @@
 {
     "name": "gumyo-net",
     "private": true,
+    "type": "module",
     "packageManager": "bun@1.4.5",
     "workspaces": {
         "packages": [
@@ -77,14 +78,51 @@
         }
     },
     "scripts": {
-        "build": "bun run --filter './apps/*' build",
-        "lint": "bun run --filter './apps/*' lint",
-        "test": "bun run --filter './apps/*' test",
-        "typecheck": "bun run --filter './apps/*' typecheck",
+        "dev": "next dev",
+        "build": "next build",
+        "lint": "eslint .",
+        "typecheck": "next typegen && tsc --noEmit",
+        "test": "bun test --parallel",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
         "check:imports": "bun scripts/check-imports.ts"
     },
+    "dependencies": {
+        "@sharpening/core": "1.0.0",
+        "@sharpening/css": "1.0.0",
+        "@sharpening/scrollbar-toc": "1.0.0",
+        "@tanstack/react-query": "catalog:",
+        "better-auth": "catalog:",
+        "class-variance-authority": "catalog:",
+        "clsx": "catalog:",
+        "lucide-react": "catalog:",
+        "next": "catalog:",
+        "next-intl": "catalog:",
+        "next-themes": "catalog:",
+        "pretendard": "^1.3.9",
+        "radix-ui": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "server-only": "^0.0.1",
+        "sharp": "catalog:",
+        "sonner": "catalog:",
+        "tailwind-merge": "catalog:",
+        "zod": "catalog:"
+    },
     "devDependencies": {
-        "prettier": "catalog:"
+        "@happy-dom/global-registrator": "catalog:",
+        "@tailwindcss/postcss": "catalog:",
+        "@testing-library/react": "catalog:",
+        "@types/bun": "catalog:",
+        "@types/node": "catalog:",
+        "@types/react": "catalog:",
+        "@types/react-dom": "catalog:",
+        "babel-plugin-react-compiler": "catalog:",
+        "eslint": "catalog:",
+        "eslint-config-next": "catalog:",
+        "prettier": "catalog:",
+        "tailwindcss": "catalog:",
+        "typescript": "catalog:"
     },
     "overrides": {
         "postcss": "catalog:",

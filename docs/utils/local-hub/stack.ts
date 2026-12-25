@@ -7,6 +7,8 @@ import { GATEWAY_URL, STORAGE_URL, startGateway } from './gateway'
 
 const ROOT = resolve(import.meta.dir, '../../..')
 const HUB_DIR = process.env.HUB_DIR ?? resolve(homedir(), 'personal-repo/b-hub')
+const APPS_REPO_DIR = process.env.APPS_REPO_DIR ?? resolve(ROOT, '../gumyo.net-apps')
+const APPS_DIR = resolve(APPS_REPO_DIR, 'apps')
 const COMPARE_DIR = resolve(HUB_DIR, 'tools/compare/src')
 const WORK_DIR = resolve(tmpdir(), 'gumyo-local-hub')
 const UPLOAD_DIR = resolve(WORK_DIR, 'upload-server')
@@ -71,6 +73,12 @@ const stop = async () => {
     await Promise.all(children.map(({ process: child }) => child.exited))
 }
 
+const checkAppsRepo = async () => {
+    const hasRootProxy = await Bun.file(resolve(APPS_REPO_DIR, 'src/proxy.ts')).exists()
+    const isInstalled = await Bun.file(resolve(APPS_DIR, 'blog/node_modules/.bin/next')).exists()
+    if (hasRootProxy || !isInstalled) throw new Error(`앱을 띄울 수 없는 폴더다: ${APPS_REPO_DIR}. README 의 준비를 따른다`)
+}
+
 const createLocalData = (ownerId: string) => `
     UPDATE user SET image = NULL, timezone = 'Asia/Seoul', storage_quota_bytes = ${LOCAL_QUOTA_BYTES};
     INSERT INTO calendar_event (id, user_id, uid, summary, location, dtstart, dtend, is_all_day, rrule, group_id, dtstamp) VALUES
@@ -85,7 +93,7 @@ const prepareDatabase = async () => {
         import(resolve(COMPARE_DIR, 'database.ts')),
         import(resolve(COMPARE_DIR, 'config.ts')),
         import(resolve(COMPARE_DIR, 'browser/web-resume.ts')),
-        Bun.file(resolve(ROOT, 'apps/blog/lib/constants.ts')).text(),
+        Bun.file(resolve(APPS_DIR, 'blog/lib/constants.ts')).text(),
         Bun.file(resolve(HUB_DIR, 'database/schema.sql')).text(),
         Bun.file(resolve(HUB_DIR, 'database/seed.sql')).text(),
     ])
@@ -142,6 +150,7 @@ const prepareUploadServer = async () => {
 }
 
 const main = async () => {
+    await checkAppsRepo()
     await mkdir(WORK_DIR, { recursive: true })
     await run(['docker', 'compose', 'up', '-d', '--wait', 'mysql', 'mongo-rust'], HUB_DIR)
     const [{ RUST_BINARY, SIDE_CONFIG, CRON_SECRET, createServerEnv }, { createUpstreamServer }, { authSuite }, { AI_UPSTREAM }] = await Promise.all([
@@ -185,7 +194,7 @@ const main = async () => {
 
     await Promise.all(
         Object.entries(APPS).map(([name, { port: appPort, environment }]) => {
-            const directory = resolve(ROOT, 'apps', name)
+            const directory = resolve(APPS_DIR, name)
             start(name, [resolve(directory, 'node_modules/.bin/next'), 'dev', '-p', String(appPort), '-H', 'localhost'], directory, {
                 NEXT_TELEMETRY_DISABLED: '1',
                 ...environment,

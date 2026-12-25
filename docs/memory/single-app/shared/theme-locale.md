@@ -24,7 +24,7 @@
 
 새 파일: `src/shared/providers/site-providers.client.tsx`
 
-이 파일은 조회, 툴팁, 토스트도 함께 감싼다. 사이트별 설정 표와 나머지 확인 항목은 [화면 틀 문서](./shell-navigation.md) 의 "화면 도구 provider" 절에 있다. 여기에는 테마에 관한 것만 적는다. 테마만 담은 provider 파일을 따로 만들지 않는다.
+이 파일은 조회, 툴팁, 토스트도 함께 감싼다. `SiteTheme` 타입과 기본값(`theme`, system)은 서버의 layout 도 읽으므로 `src/shared/constants/site-theme.ts` 에 둔다. `'use client'` 파일에서 내보낸 상수는 서버에서 값으로 읽을 수 없다. 사이트별 설정 표와 나머지 확인 항목은 [화면 틀 문서](./shell-navigation.md) 의 "화면 도구 provider" 절에 있다. 여기에는 테마에 관한 것만 적는다. 테마만 담은 provider 파일을 따로 만들지 않는다.
 
 원본:
 
@@ -74,15 +74,15 @@ SiteProviders: FC<PropsWithChildren<{ theme: SiteTheme | null; hasQuery?: boolea
 
 모양: `ThemeHotkey: FC`
 
-두 파일의 동작이 같다. `SiteProviders` 가 `hasHotkey` 일 때만 그린다. 안에서 `src/shared/hooks/use-keyboard-shortcut.ts` 와 `src/shared/hooks/use-theme-cycle.ts` 를 쓴다. 순환 단계는 light 와 dark 둘이다. 사이트에서 받을 것은 없다.
+두 파일의 동작이 같다. `SiteProviders` 가 `hasHotkey` 일 때만 그린다. 안에서 `src/shared/hooks/use-keyboard-shortcut.ts` 를 쓴다. 단계가 light 와 dark 둘뿐이라 `use-theme-cycle.ts` 는 쓰지 않는다. 사이트에서 받을 것은 없다.
 
 확인할 것:
 
 - [ ] `input`, `textarea`, `select`, 편집 가능한 요소에서 d 를 눌러도 테마가 바뀌지 않는다
-- [ ] Ctrl, Alt, Command 와 함께 누르면 무시한다
-- [ ] d 를 누르고 있어도 한 번만 바뀐다
-- [ ] 다른 코드가 이미 처리한 키 입력(`defaultPrevented`)은 무시한다
-- [ ] Caps Lock 이 켜져 있어도 동작한다
+- [x] Ctrl, Alt, Command 와 함께 누르면 무시한다
+- [x] d 를 누르고 있어도 한 번만 바뀐다
+- [x] 다른 코드가 이미 처리한 키 입력(`defaultPrevented`)은 무시한다
+- [x] Caps Lock 이 켜져 있어도 동작한다
 - [ ] Shift 와 함께 누르면 바뀌지 않는다. 지금은 바뀐다. 공통 단축키 hook 의 규칙을 따르는 변경이다
 - [ ] keyboard-studio 에서 켜지 않았다. 캔버스는 입력 요소가 아니라서 d 를 누를 때마다 테마가 바뀐다
 
@@ -184,7 +184,7 @@ OPEN_GRAPH_LOCALE: Record<Locale, string>
 확인할 것:
 
 - [ ] storage 에 `LOCALE_HTML_LANG`, `LOCALE_TO_LANG` 같은 변환표가 남아 있지 않다. 코드가 `ja` 이므로 필요 없다
-- [ ] trip 에서 모르는 언어의 주소를 열면 404 다. `openGraphLocale` 은 모르는 값에 `ko_KR` 을 줬지만 표로 바꾸면 `undefined` 가 된다. `generateMetadata` 에서도 `hasLocale` 과 `notFound` 를 먼저 부른다
+- [ ] trip 에서 모르는 언어의 주소를 열면 404 다. `openGraphLocale` 은 모르는 값에 `ko_KR` 을 줬지만 표로 바꾸면 `undefined` 가 된다. root layout 의 `generateMetadata` 에서는 `notFound()` 를 부르지 않고 `getLocale()` 의 값을 쓴다. 이유는 [구조 문서](../structure.md)의 "주소와 proxy" 에 있다
 - [ ] trip 의 `createPageMetadata` 가 `locale` 을 `string` 이 아니라 `Locale` 로 받는다
 - [ ] trip 의 문구 `common.localeSwitcher.names` 를 지우고 `LOCALE_NAME` 을 쓴다. 세 언어 모두 글자가 같다
 - [ ] iidx-rank 가 `Intl.DisplayNames` 로 구하던 현재 언어 이름도 `LOCALE_NAME` 과 같다
@@ -244,7 +244,7 @@ getLanguageAlternates(site: SiteId, path: string, options?: { origin?: string })
 
 ```ts
 createLocaleRouting(options: { defaultLocale: Locale; localeDetection?: boolean; localeCookie?: boolean; alternateLinks?: boolean }): ReturnType<typeof defineRouting>
-routing = createLocaleRouting({ defaultLocale: 'ko' })
+routing = createLocaleRouting({ defaultLocale: SITES.trip.defaultLocale })
 { Link, redirect, usePathname, useRouter, getPathname } // navigation.ts
 ```
 
@@ -252,7 +252,7 @@ routing = createLocaleRouting({ defaultLocale: 'ko' })
 - iidx-rank 와 trip 은 설정값이 같아 `routing` 과 `navigation.ts` 를 함께 쓴다.
 - scan-cropper 는 기본 언어가 en 이다. 브라우저 언어 감지, 언어 쿠키, `Link` 머리글을 지금 쓰지 않으므로 셋을 모두 끈다. 이 설정은 `src/shared/proxy/site-proxy-config.ts` 에서 만든다. `navigation.ts` 는 쓰지 않는다.
 
-next-intl 의 `usePathname` 은 경로 맨 앞의 언어 접두어만 뗀다. 서버에서는 `/sites/<사이트>/ko/...` 가 오므로 아무것도 떼지 못하고 브라우저와 값이 달라진다. `navigation.ts` 에서 `src/shared/hooks/use-site-pathname.ts` 로 사이트 경로를 먼저 떼고 그다음 언어 접두어를 뗀 값을 돌려준다. 서버에서는 기본 언어에도 `/ko` 가 붙어 있으므로 기본 언어의 접두어도 뗀다.
+next-intl 의 `usePathname` 은 경로 맨 앞의 언어 접두어만 뗀다. 서버에서는 `/sites/<사이트>/ko/...` 가 오므로 아무것도 떼지 못하고 브라우저와 값이 달라진다. `navigation.ts` 에서 `src/shared/hooks/use-site-pathname.ts` 로 사이트 경로와 숨긴 기본 언어를 먼저 떼고 그다음 언어 접두어를 뗀 값을 돌려준다.
 
 확인할 것:
 
@@ -268,7 +268,7 @@ next-intl 의 `usePathname` 은 경로 맨 앞의 언어 접두어만 뗀다. �
 - `src/shared/i18n/rewrite-locale.ts`
 - `src/shared/proxy/locale-step.ts`
 
-`rewrite-locale.ts` 는 언어가 주소에 있는 사이트의 처리다. `locale-step.ts` 는 사이트 설정을 보고 이것이나 쿠키 방식을 고른다. proxy 전체의 순서는 [인증 문서](./auth-session.md) 의 "사이트별 proxy" 절에 있다.
+`rewrite-locale.ts` 는 언어가 주소에 있는 사이트, `locale-step.ts` 는 쿠키에 있는 storage 의 처리다. 어느 것을 쓸지는 `site-proxy-config.ts` 의 `resolveLocale` 칸이 정한다. proxy 전체의 순서는 [인증 문서](./auth-session.md) 의 "사이트별 proxy" 절에 있다.
 
 원본:
 
@@ -281,8 +281,8 @@ next-intl 의 `usePathname` 은 경로 맨 앞의 언어 접두어만 뗀다. �
 모양:
 
 ```ts
-type LocaleStepResult = { kind: 'redirect'; response: NextResponse } | { kind: 'continue'; pathname: string; localePrefix: string; requestHeaders: Headers; responseHeaders: Headers }
-rewriteLocale(request: NextRequest, options: { routing: ReturnType<typeof createLocaleRouting>; redirectStatus?: 307 | 308 }): LocaleStepResult
+createLocaleRewriter(options: { routing: ReturnType<typeof createLocaleRouting>; redirectStatus?: 307 | 308 }): (request: NextRequest) => LocaleStepResult
+createCookieLocaleReader(options: { cookieName: string; defaultLocale: Locale; renamedValues?: Record<string, Locale> }): (request: NextRequest) => LocaleStepResult
 ```
 
 처리 순서:
@@ -290,8 +290,8 @@ rewriteLocale(request: NextRequest, options: { routing: ReturnType<typeof create
 1. 공개 주소가 담긴 요청을 바꾸지 않고 next-intl 의 middleware 에 넘긴다. `Link` 머리글을 이 주소로 만들기 때문이다.
 2. 결과가 이동이면 `redirect` 로 돌려준다. `redirectStatus` 를 받았으면 상태 코드만 바꾼다.
 3. 결과에 rewrite 주소가 있으면 그 경로를, 없으면 요청의 경로를 `pathname` 에 담는다. next-intl 은 `/en` 처럼 접두어가 있는 주소에 rewrite 가 아니라 통과 응답을 준다. rewrite 주소만 보면 영어와 일본어 화면이 열리지 않는다.
-4. 언어 요청 머리글(`X-NEXT-INTL-LOCALE`)은 `requestHeaders` 에, `Link` 머리글과 `NEXT_LOCALE` 쿠키는 `responseHeaders` 에 담는다.
-5. `proxy.ts` 가 `pathname` 앞에 사이트 경로를 붙여 마지막 응답을 만들고 두 머리글을 옮긴다.
+4. 경로의 첫 칸에서 언어를 읽는다. `Link` 머리글과 `NEXT_LOCALE` 쿠키는 `responseHeaders` 에 담는다. `x-middleware-` 로 시작하는 Next 의 내부 머리글은 버린다.
+5. `proxy.ts` 가 언어를 `x-locale` 요청 머리글에 넣고, 경로 앞에 사이트와 언어를 붙여 마지막 응답을 만든 뒤 `responseHeaders` 를 옮긴다.
 
 사이트에서 받을 것:
 
@@ -301,20 +301,20 @@ rewriteLocale(request: NextRequest, options: { routing: ReturnType<typeof create
 
 확인할 것:
 
-- [ ] trip 과 iidx-rank 에서 `/`, `/en`, `/ja` 와 그 아래 화면이 모두 열린다
-- [ ] `/ko/...` 를 열면 접두어 없는 주소로 이동하고 쿼리가 남는다
-- [ ] 브라우저 언어가 일본어면 trip 과 iidx-rank 의 첫 방문이 `/ja` 로 간다. scan-cropper 는 이동하지 않는다
+- [x] trip 과 iidx-rank 에서 `/`, `/en`, `/ja` 와 그 아래 화면이 모두 열린다
+- [x] `/ko/...` 를 열면 접두어 없는 주소로 이동하고 쿼리가 남는다
+- [x] 브라우저 언어가 일본어면 trip 과 iidx-rank 의 첫 방문이 `/ja` 로 간다. scan-cropper 는 이동하지 않는다
 - [ ] 응답에 hreflang `Link` 머리글이 있고 주소가 `https` 인 공개 주소다. nginx 가 `X-Forwarded-Proto` 를 넘겨야 한다. scan-cropper 에는 이 머리글이 없다
-- [ ] `NEXT_LOCALE` 쿠키가 마지막 응답에도 있다
+- [x] `NEXT_LOCALE` 쿠키가 마지막 응답에도 있다
 - [ ] 서버 코드는 언어를 `cookies()` 가 아니라 요청 머리글에서 읽는다. `Set-Cookie` 머리글만 옮긴 응답에서는 같은 요청의 `cookies()` 에 새 값이 보이지 않는다
-- [ ] `/api` 와 점이 있는 파일 주소는 언어 처리를 건너뛴다
-- [ ] Server Action 요청에도 언어 요청 머리글이 있다. trip 은 여행을 만들 때 이 언어로 기본 일정 종류를 저장한다. 영어와 일본어 화면에서 만들어 확인한다
+- [x] `/api` 와 점이 있는 파일 주소는 언어 처리를 건너뛴다. trip 의 `/u/<이름>` 은 점이 있어도 언어를 처리한다
+- [ ] Server Action 요청에도 언어 요청 머리글이 있다. 시험용 action 은 세 언어에서 화면과 같은 언어로 답했다. trip 은 여행을 만들 때 이 언어로 기본 일정 종류를 저장한다. 영어와 일본어 화면에서 만들어 확인한다
 - [ ] trip 에서 언어 이동이 로그인 이동보다 먼저다. 로그인 주소와 돌아올 주소에 언어 접두어가 붙는다
 - [ ] trip 의 `/en` 게시판에서 검색해도 영어 화면이 유지된다. 검색 폼의 주소에는 언어 접두어가 없다
-- [ ] scan-cropper 의 `/en` 과 `/en/pwa?x=1` 이 308 로 이동하고 쿼리가 남는다
+- [x] scan-cropper 의 `/en` 과 `/en/pwa?x=1` 이 308 로 이동하고 쿼리가 남는다
 - [ ] scan-cropper 의 서비스 워커가 미리 저장하는 `/`, `/ko`, `/ja`, `/pwa`, `/ko/pwa`, `/ja/pwa` 가 이동 없이 열린다
-- [ ] storage 는 쿠키의 `jp` 를 `ja` 로 바꾸는 일을 유효성 검사보다 먼저 한다. 순서가 바뀌면 저장한 언어가 브라우저 언어로 덮인다
-- [ ] storage 의 쿠키는 1년, 경로 `/`, `SameSite=Lax`, 운영에서 `Secure` 다
+- [x] storage 는 쿠키의 `jp` 를 `ja` 로 바꾸는 일을 유효성 검사보다 먼저 한다. 순서가 바뀌면 저장한 언어가 브라우저 언어로 덮인다
+- [x] storage 의 쿠키는 1년, 경로 `/`, `SameSite=Lax`, 운영에서 `Secure` 다
 - [ ] storage 의 언어 판정이 proxy 한 곳에만 있다. 쿠키가 없으면 브라우저의 첫 번째 언어를 보고 ja 와 en 이 아니면 ko 다
 
 ## 번역 요청 설정과 문구 타입
@@ -339,7 +339,8 @@ interface AppConfig { Locale: Locale; Messages: typeof iidxRank & typeof trip & 
 
 - next-intl 의 요청 설정은 앱에 하나다. proxy 가 넣은 사이트 이름 머리글 `x-site` 로 문구와 시간대를 고른다. 이름은 `src/shared/constants/site.ts` 의 `SITE_REQUEST_HEADER` 를 proxy 와 함께 쓴다. 사이트 폴더를 여러 개 가져오므로 `shared` 가 아니라 `app` 에 둔다.
 - 사이트마다 문구의 최상위 모양을 유지한다. 사이트 이름을 한 겹 씌우지 않는다. 이름 없이 부르는 번역 함수가 trip 에 51곳, iidx-rank 에 91곳 있다.
-- 언어는 넘겨받은 `locale`, `next/root-params` 의 `locale`, `requestLocale`, 기본 언어 순서로 정한다. `next/root-params` 는 Server Action 과 Route Handler 에서 오류를 던지므로 `try` 로 감싸고, 값이 없을 수 있는 것으로 다룬다.
+- 언어는 넘겨받은 `locale`, 요청 머리글 `x-locale`, 기본 언어 순서로 정한다. proxy 가 주소의 언어를 `x-locale` 에 넣는다. `requestLocale` 은 next-intl 4.17 에서 사용 중단 표시가 있고, `next/root-params` 는 Server Action 과 Route Handler 에서 오류를 던져 둘 다 쓰지 않는다.
+- `/api` 에는 `x-locale` 이 없어 기본 언어가 된다. route 가 다른 언어를 써야 하면 `getTranslations({ locale })` 로 직접 넘긴다.
 - 모르는 언어는 기본 언어로 둔다. 404 는 두 사이트의 레이아웃이 처리한다.
 - 문구 타입은 네 사이트를 모두 넣어야 한다. 전역 선언이라 storage 와 scan-cropper 가 next-intl 로 바뀌면 두 사이트의 키도 이 타입으로 검사된다.
 - 지금 문구 파일 네 벌을 TypeScript 5.9.3 으로 묶어 확인했다. 네 사이트의 키를 모두 쓸 수 있고 없는 키는 오류가 난다. 다른 사이트의 키를 쓰는 실수는 잡지 못한다.
@@ -351,14 +352,14 @@ interface AppConfig { Locale: Locale; Messages: typeof iidxRank & typeof trip & 
 확인할 것:
 
 - [ ] iidx-rank 개인정보처리방침의 시행일이 세 언어에서 이전과 같다. 문구 `{date, date, long}` 이 이 설정의 시간대로 날짜를 그린다
-- [ ] 화면의 HTML 에 다른 사이트의 문구가 실리지 않는다
-- [ ] 사이트 이름 머리글이 없거나 모르는 값이면 오류를 낸다. 다른 사이트의 문구로 대신하지 않는다
-- [ ] 브라우저가 보낸 같은 이름의 머리글을 proxy 가 덮어쓴다
-- [ ] 문구 파일은 고른 사이트와 언어의 것만 불러온다
+- [x] 화면의 HTML 에 다른 사이트의 문구가 실리지 않는다
+- [x] 사이트 이름 머리글이 없거나 모르는 값이면 오류를 낸다. 다른 사이트의 문구로 대신하지 않는다
+- [x] 브라우저가 보낸 같은 이름의 머리글을 proxy 가 덮어쓴다
+- [x] 문구 파일은 고른 사이트와 언어의 것만 불러온다
 - [ ] trip 의 `setRequestLocale` 세 곳을 지웠다. 레이아웃과 인쇄 화면 두 곳(`apps/trip/app/[locale]/(print)/trips/[tripId]/print/page.tsx`, `apps/trip/app/[locale]/(print)/s/[slug]/print/page.tsx`)이다
 - [ ] `apps/trip/shared/lib/session.ts` 의 `getLocale().catch(...)` 는 남긴다
 - [ ] trip 은 문구 키의 타입 검사를 처음 받는다. 번역 함수의 타입을 직접 적은 `apps/trip/shared/lib/message-key.ts`, `apps/trip/widgets/app-shell/app-shell.tsx`, `apps/trip/features/trip-print/trip-print-document.tsx` 를 고쳤다
-- [ ] `next.config` 에 next-intl plugin 이 하나이고 경로가 `./src/app/i18n/request.ts` 다
+- [x] `next.config` 에 next-intl plugin 이 하나이고 경로가 `./src/app/i18n/request.ts` 다
 
 ## 번역 문구 파일
 
@@ -390,9 +391,12 @@ interface AppConfig { Locale: Locale; Messages: typeof iidxRank & typeof trip & 
 | `language` | 언어 | 言語 | Language | iidx-rank, scan-cropper, storage |
 | `loading` | 불러오는 중 | 読み込み中 | Loading | scan-cropper, storage |
 | `next` | 다음 | 次へ | Next | storage, trip |
+| `notifications` | 알림 | 通知 | Notifications | iidx-rank |
 | `pagination` | 페이지 이동 | ページ移動 | Pagination | storage, trip |
 | `save` | 저장 | 保存 | Save | iidx-rank, storage, trip |
 | `theme` | 테마 | テーマ | Theme | storage, trip |
+
+`notifications` 는 네 사이트의 알림 영역 이름으로 함께 쓴다. iidx-rank 의 `common.notifications` 는 옮기지 않는다.
 
 "다시 시도", "이전", "로그인", "로그아웃", "삭제" 는 한국어가 같아도 영어가 사이트마다 다르다. 표기를 억지로 맞추지 않고 사이트 문구에 둔다. 네 사이트의 최상위 이름에 `ui` 는 없다.
 
@@ -549,18 +553,18 @@ GlobalErrorPage: FC<{ error: unknown; retry: () => void }>
 
 Next 는 두 파일을 앱 최상위에서만 찾는다. 그래서 하나씩만 두고 특정 사이트의 이름, 문구, 글꼴, 테마 설정을 넣지 않는다. 사이트별 404 와 나머지 확인 항목은 [화면 틀 문서](./shell-navigation.md) 와 [폼과 안내 문서](./forms-feedback.md) 에 있다. 여기에는 테마와 언어에 관한 것만 적는다.
 
-`global-error.tsx` 는 레이아웃 없이 그려지므로 next-themes 의 `ThemeProvider` 를 안에서 직접 쓴다. 저장 키는 기본값인 `theme`, 기본 테마는 system 이다.
+두 파일은 레이아웃 없이 그려지므로 `SiteDocument` 와 `SiteProviders` 를 직접 쓴다. 저장 키는 기본값인 `theme`, 기본 테마는 system 이다.
 
 사이트에서 받을 것은 없다.
 
 확인할 것:
 
-- [ ] 두 파일에 iidx-rank 의 저장 키와 dark 기본값이 없다
-- [ ] 시스템이 어두운 테마일 때 두 화면의 글자가 읽힌다. resume 과 scan-cropper 에서 난 오류도 이 화면으로 나온다
+- [x] 두 파일에 iidx-rank 의 저장 키와 dark 기본값이 없다
+- [x] 시스템이 어두운 테마일 때 두 화면의 글자가 읽힌다. resume 과 scan-cropper 에서 난 오류도 이 화면으로 나온다
 - [ ] iidx-rank 의 없는 주소가 그 언어의 문구와 dark 테마로 나온다. 세 언어를 함께 싣던 `not-found-notice.tsx` 는 지운다
 - [ ] iidx-rank 404 의 제목이 남아 있다. `[locale]/not-found.tsx` 로 옮긴다
 - [ ] resume 에서 목록에 없는 언어 주소도 404 다. `apps/resume/app/[lang]/layout.tsx` 는 `dynamicParams` 가 꺼져 있어 `[...rest]` 까지 오지 않을 수 있다
-- [ ] `next.config` 에 `experimental.globalNotFound` 가 있다
+- [x] `next.config` 에 `experimental.globalNotFound` 가 있다
 
 ## 따로 두면서 고칠 것
 

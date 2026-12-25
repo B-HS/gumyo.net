@@ -41,25 +41,25 @@
 
 확인할 것:
 
-- [ ] luck 의 `api/` 를 옮기지 않았다. 앞에 `/` 가 없어 `src/app` 아래의 모든 `api` 폴더가 Git 에서 빠지고 오류도 나지 않는다
-- [ ] keyboard-studio 의 `/docs` 를 옮기지 않았다. 합친 `docs/` 전체가 빠진다
-- [ ] blog 의 `/db/migrations/*` 를 옮기지 않았다
-- [ ] luck 과 trender 의 `out`, `dist`, `build`, `coverage` 는 앞에 `/` 를 붙였다
-- [ ] badge 와 luck 의 빌드 산출물 줄(`public/client.js`, `public/theme.js`, `public/globals.css`, `public/styles.built.css`)은 버렸다
-- [ ] `.env*` 다음에 `!.env.example` 이 오는 순서를 지켰다
+- [x] luck 의 `api/` 를 옮기지 않았다. 앞에 `/` 가 없어 `src/app` 아래의 모든 `api` 폴더가 Git 에서 빠지고 오류도 나지 않는다
+- [x] keyboard-studio 의 `/docs` 를 옮기지 않았다. 합친 `docs/` 전체가 빠진다
+- [x] blog 의 `/db/migrations/*` 를 옮기지 않았다
+- [x] luck 과 trender 의 `out`, `dist`, `build`, `coverage` 는 앞에 `/` 를 붙였다
+- [x] badge 와 luck 의 빌드 산출물 줄(`public/client.js`, `public/theme.js`, `public/globals.css`, `public/styles.built.css`)은 버렸다
+- [x] `.env*` 다음에 `!.env.example` 이 오는 순서를 지켰다
 - [ ] 앱 폴더를 지운 뒤 `git status` 에 생성 파일이나 로컬 DB 가 나오지 않는다
 
 `.prettierignore` 에 넣을 것: `node_modules`, `.next`, `out`, `build`, `dist`, `coverage`, `bun.lock`, `next-env.d.ts`, `drizzle`, `vendor`, `tests/fixtures`, `public/sites/scan-cropper/` 의 `icon.svg` 와 서비스 워커 산출물.
 
-- [ ] `drizzle` 이 들어 있다. 빠지면 스냅샷과 journal 이 다시 포맷된다. iidx-rank 의 `0002_snapshot.json` 은 이미 한 번 다시 포맷된 것으로 보인다
-- [ ] `tests/fixtures` 가 들어 있다. iidx-rank 의 HTML 시험 자료가 다시 포맷되면 원본과 다른 입력이 된다
+- [x] `drizzle` 이 들어 있다. 빠지면 스냅샷과 journal 이 다시 포맷된다. iidx-rank 의 `0002_snapshot.json` 은 이미 한 번 다시 포맷된 것으로 보인다
+- [x] `tests/fixtures` 가 들어 있다. iidx-rank 의 HTML 시험 자료가 다시 포맷되면 원본과 다른 입력이 된다
 
 `.dockerignore` 에 넣을 것: `.env*`, `.git`, `**/node_modules`, `**/.next`, `data`, `**/*.db*`, `docs`, `tests`.
 
 - [ ] `drizzle` 과 `scripts` 를 빼지 않았다. 배포 전 작업이 쓴다
 - [ ] iidx-rank 의 `.vercelignore` 에 있는 `docs:` 줄은 콜론이 붙은 오타라 옮기지 않았다
 
-`.env.example` 은 iidx-rank 와 trip 에만 있다. 루트에 하나를 새로 만들고 앱의 파일은 지운다. 이름만 사이트별로 묶어 적고 값은 비워 둔다. 이름은 [structure.md](./structure.md) 의 "환경변수" 를 따른다. 값은 사용자가 넣는다.
+`.env.example` 은 iidx-rank 와 trip 에만 있다. 루트에 하나를 새로 만들었다. 지금은 뼈대가 읽는 이름 아홉 개가 있다. 앱의 파일은 지운다. 이름만 사이트별로 묶어 적고 값은 비워 둔다. 이름은 [structure.md](./structure.md) 의 "환경변수" 를 따른다. 값은 사용자가 넣는다.
 
 - [ ] 사이트를 옮기는 커밋에서 그 사이트의 이름을 더했다. 예시 파일이 없던 사이트의 이름도 들어 있다
 - [ ] 사이트별 환경변수 스키마와 `.env.example` 의 이름이 같다. `check:env` 가 검사하는 이름과도 같다
@@ -67,32 +67,33 @@
 
 Prettier:
 
-- [ ] 루트의 `quoteProps` 는 `consistent` 다. `feconfig-bhs` 를 쓰는 badge, blog, calendar, keyboard-studio, luck, storage, trip 이 이 값이라 바뀌는 줄이 적다
+- [x] 루트의 `quoteProps` 는 `consistent` 다. `feconfig-bhs` 를 쓰는 badge, blog, calendar, keyboard-studio, luck, storage, trip 이 이 값이라 바뀌는 줄이 적다
 - [ ] trip 만 쓰는 Tailwind 클래스 정렬 플러그인은 옮기지 않는다. `tailwindStylesheet` 는 파일 하나만 가리키므로 `bg-seam` 처럼 한 사이트에만 있는 클래스의 순서가 흔들린다
 - [ ] 포맷만 바꾸는 커밋을 파일 이동과 나눴다
 - [ ] CommonJS 로 쓴 설정 파일(blog, keyboard-studio, resume)이 남지 않았다. 루트가 `type: module` 이면 동작하지 않는다
 
 ESLint:
 
-- [ ] trip 의 메모 금지 규칙에 `React.useMemo` 와 `React.useCallback` 도 넣었다. 지금은 이름으로 가져오는 것과 `React.memo` 만 막는다. 이 세 API 를 쓰는 코드는 없다
-- [ ] `docs/**`, `cloudflare/**`, 생성한 `sw.js` 를 검사에서 뺐다
+- [x] trip 의 메모 금지 규칙에 `React.useMemo` 와 `React.useCallback` 도 넣었다. 지금은 이름으로 가져오는 것과 `React.memo` 만 막는다. 이 세 API 를 쓰는 코드는 없다
+- [x] `docs/**`, `cloudflare/**`, 생성한 `sw.js` 를 검사에서 뺐다
 - [ ] 처음 lint 를 받는 badge, blog, keyboard-studio, luck, resume, trender 의 오류는 그 사이트를 옮길 때 고친다
 
 TypeScript:
 
-- [ ] `include` 는 `src`, `tests`, `scripts` 다. `docs` 와 `cloudflare` 는 넣지 않는다. Bun 전용 코드와 다른 저장소를 읽는 코드가 있다
+- [x] `include` 는 `src`, `tests`, `scripts`, `next.config.ts` 다. `docs` 와 `cloudflare` 는 넣지 않는다. Bun 전용 코드와 다른 저장소를 읽는 코드가 있다
+- [x] `exclude` 에 `.next/dev` 를 넣었다. 개발 서버가 만든 라우트 타입은 라우트를 지워도 남아 있어, 빼면 `typecheck` 와 `build` 가 없는 파일을 찾다가 실패한다. Next 가 `include` 에 넣는 줄은 그대로 둔다
 - [ ] 전역 선언 파일이 `include` 안에 있다: keyboard-studio 의 `jscad.d.ts`, trip 의 `world-atlas.d.ts`, `src/app/i18n/next-intl.d.ts`
-- [ ] `typecheck` 는 `next typegen` 을 먼저 실행한다. 새로 받은 저장소에는 라우트 타입이 없다
+- [x] `typecheck` 는 `next typegen` 을 먼저 실행한다. 새로 받은 저장소에는 라우트 타입이 없다
 - [ ] `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noImplicitOverride` 는 luck 만 켜고 있다. 처음부터 전체에 켜면 calendar, keyboard-studio, trip 에서 오류가 난다. 켤지는 병합이 끝난 뒤 정한다
 - [ ] `PageProps`, `LayoutProps`, `RouteContext` 에 적은 경로를 `/sites/<사이트>/...` 로 고쳤다. blog 와 iidx-rank 가 쓴다
 - [ ] badge 의 `jsxImportSource`(`hono/jsx`)가 남지 않았다
 
 `check-imports.ts`:
 
-- [ ] `apps/` 와 `packages/` 를 지우는 커밋보다 먼저 고쳤다. 지금 코드는 workspace 가 0개면 검사할 파일이 없어 통과한다
-- [ ] 건너뛰는 폴더를 루트의 `vendor/` 와 `public/` 으로 좁혔다. 지금은 경로 중간의 `vendor` 도 건너뛰어 trender 의 `app/vendor/` 와 `widgets/vendor/` 를 검사하지 않는다
-- [ ] `mock.module` 안의 경로도 계속 검사한다
-- [ ] `.mjs` 와 `.mts` 파일도 검사한다
+- [x] `apps/` 와 `packages/` 를 지우는 커밋보다 먼저 고쳤다. 지금 코드는 workspace 가 0개면 검사할 파일이 없어 통과한다
+- [x] 건너뛰는 폴더를 없애고 `src`, `tests`, `scripts` 만 모두 읽는다. 전에는 경로 중간의 `vendor` 도 건너뛰어 trender 의 `app/vendor/` 와 `widgets/vendor/` 를 검사하지 않았다
+- [x] `mock.module` 안의 경로도 계속 검사한다
+- [x] `.mjs` 와 `.mts` 파일도 검사한다
 
 ## 모든 사이트: 패키지와 명령
 
@@ -102,7 +103,7 @@ TypeScript:
 | --- | --- |
 | `build` | `next build` 다음에 `scripts/scan-cropper/build-pwa.ts` |
 | `typecheck` | `next typegen` 다음에 `tsc --noEmit` |
-| `test` | `bun test --isolate` |
+| `test` | `bun test --parallel` |
 | `format`, `format:check` | 쓰기와 검사를 나눈다 |
 | `db:generate:<사이트>`, `db:migrate:<사이트>` | `drizzle/<사이트>` 만 다룬다 |
 | `db:seed:<사이트>`, `admin:set:trip`, `db:seed-admins:iidx-rank` | 사이트 이름을 붙인다 |
@@ -115,8 +116,8 @@ TypeScript:
 - [ ] trender 의 `db:push`, `db:pull` 과 luck 의 `db:push` 는 옮기지 않는다
 - [ ] 코드에서 쓰지 않아 지울 후보: `@dnd-kit/utilities`(calendar, storage), `@dnd-kit/sortable`(storage), `@eslint/eslintrc`(calendar, storage), `@testing-library/jest-dom`(calendar, luck, storage, trip), `@testing-library/user-event` 와 `@tiptap/extension-link`(trip), `rehype-raw`(trender), `@jscad/dxf-serializer`(keyboard-studio). 지우기 전에 한 번 더 검색한다
 - [ ] 쓰지 않아 보여도 남길 것: `@codemirror/lint`(편집기 묶음의 peer), `@tiptap/extension-text-style`(file-handler 의 peer), `@sharpening/scrollbar-toc`(`@sharpening/core` 의 peer), `babel-plugin-react-compiler`
-- [ ] `server-only` 를 루트에 선언했다. iidx-rank 는 선언 없이 쓰고 있다
-- [ ] `pretendard` 를 루트에 선언했다. 지금은 blog 에만 있고, 없으면 OG 이미지에서 드문 한글만 조용히 빠진다
+- [x] `server-only` 를 루트에 선언했다. iidx-rank 는 선언 없이 쓰고 있다
+- [x] `pretendard` 를 루트에 선언했다. 지금은 blog 에만 있고, 없으면 OG 이미지에서 드문 한글만 조용히 빠진다
 - [ ] `radix-ui` 가 한 벌만 설치된다. keyboard-studio 의 하위 메뉴는 Sharpening 의 메뉴와 같은 context 를 써야 동작한다
 
 ## 모든 사이트: 테스트
@@ -146,10 +147,10 @@ TypeScript:
 
 확인할 것:
 
-- [ ] `tests/setup.ts` 는 happy-dom 을 한 번만 등록한다. 앱의 setup 두 개를 이어 붙이면 두 번째 등록에서 모든 테스트가 실패한다
-- [ ] 등록할 때 trip 의 옵션을 쓴다: 주소 `http://localhost:3000/`, `disableChildFrameNavigation`
+- [x] `tests/setup.ts` 는 happy-dom 을 한 번만 등록한다. 앱의 setup 두 개를 이어 붙이면 두 번째 등록에서 모든 테스트가 실패한다
+- [x] 등록할 때 trip 의 옵션을 쓴다: 주소 `http://localhost:3000/`, `disableChildFrameNavigation`
 - [ ] `server-only` 대체를 공통 setup 에 두고, 테스트 파일에 따로 적은 것(iidx-rank 의 `profile.dto.test.ts`)을 지웠다
-- [ ] `afterEach(cleanup)` 이 공통 setup 에 있다. luck 의 표와 번호 시험, trip 의 개발자 안내 시험에는 없다. Bun 에서는 Testing Library 의 자동 정리가 처음 가져온 파일에서만 동작했다
+- [x] `afterEach(cleanup)` 이 공통 setup 에 있다. luck 의 표와 번호 시험, trip 의 개발자 안내 시험에는 없다. Bun 에서는 Testing Library 의 자동 정리가 처음 가져온 파일에서만 동작했다
 - [ ] DOM 없이 돌던 badge, iidx-rank, keyboard-studio, scan-cropper, trender 의 시험을 새 preload 로 모두 다시 돌렸다. `fetch`, `Request`, `Response`, `Blob` 이 happy-dom 것으로 바뀐다
 - [ ] next-intl 모의는 부르는 사이트의 문구를 읽고 실제 `createTranslator` 로 치환한다. 지금 trip 의 모의는 `{이름}` 만 바꿔서 따옴표 오류를 잡지 못하고, iidx-rank 의 `{count, number}` 를 그대로 내보낸다
 - [ ] `mock.module` 의 경로 문자열을 새 alias 로 바꿨다. 놓치면 모의가 걸리지 않고 실제 DB 모듈을 부른다. 대상은 33개 파일이고 trip 이 31개다
@@ -206,10 +207,10 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 | trip 인쇄 | `@page`, `html`, `body`, `a` 규칙 | resume 의 인쇄 여백과 링크 색이 바뀐다 |
 | trender | 없음. `.prose` 는 공통 본문 스타일로 바꾼다 | iidx-rank 의 게시글 모양을 덮는다 |
 
-- [ ] 사이트마다 root layout 이 자기 `globals.css` 하나만 가져온다. 다른 사이트의 CSS 가 같은 문서에 실리지 않는다
-- [ ] `source(none)` 과 `@source` 를 넣었다. 넣지 않으면 Tailwind 가 `docs`, `vendor`, 다른 사이트의 코드까지 읽는다. calendar 의 개발 CSS 에 점검 도구에만 있는 클래스가 들어간 것을 확인했다
+- [x] 사이트마다 root layout 이 자기 `globals.css` 하나만 가져온다. 다른 사이트의 CSS 가 같은 문서에 실리지 않는다
+- [x] `source(none)` 과 `@source` 를 넣었다. 넣지 않으면 Tailwind 가 `docs`, `vendor`, 다른 사이트의 코드까지 읽는다. calendar 의 개발 CSS 에 점검 도구에만 있는 클래스가 들어간 것을 확인했다
 - [ ] `@source` 에 저장된 클래스 이름을 담은 파일이 들어 있다. calendar 의 그룹 색은 `bg-red-500` 같은 문자열로 hub 에 저장돼 있어 `src/shared/constants/event-color.ts` 가 빠지면 색이 사라진다
-- [ ] `--sp-font-mono` 를 바꾸는 규칙에는 글꼴 변수의 대체값이 있다. 변수를 붙이지 않은 화면에서 고정폭 글자가 본문 글꼴로 보이지 않는다
+- [x] `--sp-font-mono` 를 바꾸는 규칙에는 글꼴 변수의 대체값이 있다. 변수를 붙이지 않은 화면에서 고정폭 글자가 본문 글꼴로 보이지 않는다
 - [ ] 옮긴 뒤 CSS 가 바뀌지 않으면 `.next` 를 지우고 다시 본다. trender 에서 개발 서버가 옛 CSS 를 계속 내보낸 적이 있다
 - [ ] 이름이 같은 정적 파일을 `public` 최상위에 두지 않았다. `next.svg` 는 badge 와 iidx-rank, trip 의 내용이 다르다
 - [ ] blog 의 고정폭 글꼴 세 개(`apps/blog/assets/fonts/*.woff2`)는 `assets/fonts/`, OG 글꼴 두 개는 `assets/og/` 로 옮겼다. 라이선스 파일은 글꼴과 같은 폴더에 하나씩 둔다. 배포할 때 함께 들어가야 한다
@@ -404,6 +405,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 - [ ] `html` 과 `body` 를 그리는 layout 이 하나다. 지금은 바깥 layout 에 `html` 이 없어 404 화면이 깨진다
 - [ ] `/` 를 열면 `src/app/sites/resume/route.ts` 가 `/ko` 로 영구 이동시킨다. route handler 는 root layout 이 필요 없어 `[lang]` 밖에 둘 수 있다. 페이지로 두면 root layout 이 하나 더 필요하다
+- [ ] `[lang]/not-found.tsx` 의 홈 링크 문구는 새로 적은 것이다. 이력서의 문구와 맞는지 본다
 - [ ] 이동할 주소에 `/sites/` 가 없다. 영구 이동은 브라우저에 오래 남으므로 resume 의 Host 에서만 나간다
 - [ ] `html` 의 팔레트, 밝은 테마, 모서리 속성을 유지했다. Sharpening 토큰은 테마가 없으면 어두운 값이라 하나라도 빠지면 이력서가 어둡게 보인다
 - [ ] 테마 전환과 테마 provider 를 넣지 않았다
@@ -412,6 +414,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 - [ ] 435px 이하에서 글자를 줄이는 규칙이 resume 의 문서에만 걸린다
 - [ ] 언어 링크와 맨 위로 버튼은 현재 언어를 속성으로 받는다. 주소의 첫 칸을 읽으면 서버에서는 `sites` 가 나온다
 - [ ] 세 언어 화면, layout, sitemap 이 빌드 중에 hub 를 부르지 않는다. 지금은 hub 에 닿지 않으면 빌드가 실패한다
+- [ ] layout 의 `generateStaticParams` 와 `dynamicParams` 를 옮기지 않았다. 화면은 요청마다 그리고 hub 에서 읽은 데이터만 60초 저장한다. `generateStaticParams` 가 빈 배열이면 화면도 첫 요청에서 저장되지만 `/xx` 처럼 모르는 언어의 404 가 주소마다 1년 저장된다. 세 언어를 적으면 빌드 중에 hub 를 부른다
 - [ ] 관리 화면에서 이력서를 저장하면 `web-resume` 태그를 비운다. 지금은 최대 60초 늦게 바뀐다
 - [ ] 저장한 직후 이전 값이 보이지 않고, 입력하는 동안 포커스가 유지된다. 편집 중인 값을 React `key` 에 넣는 파일이 여섯 개다: `additional-experience.tsx`, `introduce.tsx`, `section.tsx`, `skills.tsx`, `work-experience.tsx`, `widgets/resume.tsx`
 - [ ] 이전과 새 앱에서 세 언어의 PDF 를 만들어 쪽 나눔과 줄바꿈을 비교했다
@@ -466,6 +469,8 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 - [ ] 설치 안내 문구에 적힌 도메인이 세 언어에서 맞다
 - [ ] `html` 의 warm 팔레트와 밝은 테마를 유지했다. 이 사이트만 값이 다르다
 - [ ] `[locale]` 폴더가 사이트 폴더 안에 있다. `app` 최상위에 두면 다른 사이트의 첫 경로를 언어로 받는다
+- [x] layout 에 `generateStaticParams` 와 `dynamicParams = false` 가 있다. 앞의 것이 없으면 정적이던 화면을 요청마다 그린다. 뒤의 것이 없으면 `/x.png` 같은 없는 파일의 404 가 주소마다 1년 저장된다
+- [ ] 옮긴 `/`, `/ko`, `/ja` 와 `/pwa` 의 응답이 `x-nextjs-cache: HIT` 다
 
 ## calendar
 
@@ -567,6 +572,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 - [ ] `/api/` 로 시작하는 내려받기 주소는 hub 주소로 해석한다. 합친 앱에도 `/api` 가 생겨 상대 주소로 쓰면 다른 곳으로 간다
 - [ ] 업로드 상한은 함수의 인자로 받는다. 지금 시험은 100MB 가 넘는 버퍼를 실제로 만든다
 - [ ] 작업 화면의 높이가 머리글 높이와 맞는다. `100dvh` 에서 머리글을 뺀 값이라 머리글이 두 줄이 되면 잘린다
+- [ ] `/storage` 에서 `/mypage` 에 다녀왔을 때 폴더 트리의 펼침 상태를 이전과 비교했다. `tree-node.tsx` 안의 상태이고, 지금은 `cacheComponents` 가 이전 화면을 남겨 둔다
 - [ ] 폴더로 끌어 옮기기, 더블클릭, F2, Delete, 전체 선택이 이전과 같다. 단축키는 입력 중과 대화상자 안에서 동작하지 않는다
 - [ ] 저장소 시험 두 개를 합치면서 초기화를 하나로 만들었다. 지금은 되돌리는 값이 서로 다르다
 - [ ] sitemap 의 수정 시각이 빌드 시각으로 굳지 않는다
@@ -700,6 +706,7 @@ DB 와 배포에서 확인할 것:
 - [ ] `body` 의 높이와 넘침 규칙을 이 사이트의 layout 에 유지했다. 홈, 설정, 프로필, 방침 화면이 이 값에 기대어 안쪽만 스크롤한다
 - [ ] 램프 색(`--iidx-*`), `--rail-chrome-height`, `--z-*`, `--checker-logo-opacity` 가 이 사이트의 CSS 에 있다. 빠지면 색과 고정 위치가 사라진다
 - [ ] `checker-*` 클래스를 바꾸면서 빈 화면의 높이와 배경을 다시 봤다. 레이어 밖 규칙이라 지금 Tailwind 클래스를 이기고 있다
+- [ ] 난이도표에서 모드와 필터를 바꾸고 다른 메뉴에 다녀와도 그대로다. 지금은 `cacheComponents` 가 이전 화면을 남겨 둬서 유지되고, 끄면 처음 값으로 돌아간다. 유지하는 방법(주소의 쿼리나 `(shell)` layout 위의 상태)은 9단계에서 정한다
 - [ ] 로고 34개가 나온다. `next/image` 에는 `/sites/iidx-rank/iidx-logo/...` 를 넘긴다
 - [ ] 메뉴의 현재 표시와 언어 전환이 공개 주소로 동작한다
 - [ ] 사용자가 바뀌면 조회 캐시를 비우는 처리와 `IdentityTransitionProvider` 를 layout 에 유지했다. 없으면 여러 화면이 예외를 던진다
@@ -796,6 +803,7 @@ DB 에서 확인할 것:
 - [ ] `trips` 편집 화면의 종류 삭제 제목에 이름이 나온다. `deleteTitle` 의 한국어와 영어는 작은따옴표가 중괄호를 글자로 바꿔 `{name}` 이 그대로 보인다. 둥근 따옴표로 바꾼다
 - [ ] 일본어 문구의 잘못된 낱말을 고쳤다: "フリース"(세 곳, "フリー" 가 맞다), "今月开始まる"("今月始まる" 가 맞다)
 - [ ] 비어 있는 최상위 이름 `trip` 과 `admin` 을 지웠다
+- [ ] 조합한 키가 문구 타입을 통과한다. trip 에는 문구 타입이 없었다. `legal-document.tsx` 는 키 배열이 `string[]` 이라 오류가 났고 배열에 `as const` 를 붙이고 종류별로 나누면 통과했다
 - [ ] 쓰지 않는 문구는 세 언어에서 함께 지운다. 키를 변수로 만드는 곳이 있어 지우기 전에 한 번 더 찾는다
 - [ ] 영어가 같다는 이유로 키를 합치지 않았다. 같은 영어 문장 묶음 120개 가운데 27개는 한국어나 일본어가 다르다
 - [ ] 검증과 서버 오류의 문구 키가 화면에 그대로 나오지 않는다. `message-key.ts` 의 접두사 목록에 있는 `trip.toast.` 와 `userState.toast.` 는 맞는 문구가 없고, 실제로 쓰는 `toasts.` 는 목록에 없다. 앞의 두 접두사를 목록에서 뺀다. `toasts.` 는 번역 함수를 바로 부르는 자리에서만 쓰므로 넣지 않는다
@@ -811,6 +819,7 @@ DB 에서 확인할 것:
 - [ ] 저장 단축키는 초점이 그 폼 안에 있을 때만 동작한다. 한 화면에 폼이 둘이면 둘 다 저장된다
 - [ ] 두 메뉴가 한 화면에 있어도 현재 항목의 배경이 서로 오가지 않는다. 애니메이션 이름을 메뉴마다 다르게 준다
 - [ ] 로그아웃하면 조회 캐시를 비운다. 즐겨찾기의 조회 키에 사용자가 없다
+- [ ] 점이 든 사용자 이름의 프로필(`/u/a.b`)이 세 언어에서 열린다. proxy 는 고쳤고 시험 화면으로 확인했다
 - [ ] 언어 접두사가 있는 화면(`/en`, `/ja`)에서 게시판을 검색해도 언어가 유지된다. 폼의 주소에 접두사가 붙지 않는다
 - [ ] 글 상세를 캐시하지 않는다. 그릴 때마다 조회 수를 올린다
 - [ ] three 와 motion 이 다른 사이트의 번들에 없다
@@ -823,6 +832,7 @@ DB 에서 확인할 것:
 - [ ] 로그인 쿠키의 접두사 `trip` 과 암호화 키의 값을 바꾸지 않았다. 바꾸면 모두 로그아웃되거나 저장된 AI 키를 풀 수 없다
 - [ ] 저장된 파일의 주소 규칙(`uploads/<종류>/<연도>/...`)을 바꾸지 않았다
 - [ ] 공유 링크의 앞부분을 사이트 표에서 만든다. 환경변수 하나로 만들면 다른 도메인이 복사될 수 있다
+- [ ] 로그인과 가입 화면은 서버에서 세션을 확인하고, 이미 로그인한 사용자를 언어별 홈으로 보낸다. proxy 는 이 일을 하지 않는다. 이유는 [인증 문서](./shared/auth-session.md)에 있다
 - [ ] 로그인 화면은 요청마다 그린다. 소셜 로그인 제공자를 환경변수로 정하므로 빌드할 때의 값으로 굳으면 안 된다
 - [ ] sitemap 과 `llms.txt` 가 빌드할 때 DB 를 읽지 않는다. DB 에 닿지 않으면 고정 주소만 든 결과가 첫 갱신까지 나간다
 - [ ] AI 시험용 가짜 응답을 켜는 환경변수도 사이트 스키마에서 검사하고, 운영에서는 켤 수 없다

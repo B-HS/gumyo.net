@@ -1,0 +1,13 @@
+{
+    "app": {
+        "title": "IIDX Rank | beatmania IIDX 난이도표",
+        "description": "beatmania IIDX의 노멀·하드 랭크와 개인 기록을 확인하는 체커입니다."
+    },
+    "errors": {
+        "notFoundTitle": "페이지를 찾을 수 없습니다.",
+        "notFoundDescription": "요청한 페이지가 존재하지 않습니다."
+    },
+    "navigation": {
+        "home": "홈"
+    }
+}

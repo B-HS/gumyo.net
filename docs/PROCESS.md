@@ -25,7 +25,7 @@
 - [x] b-hub 의 MySQL 접속 문제([bug 기록](./bug/2026-12-23-hub-mysql-auth.md))
 - [x] CalDAV 로 오갈 때 반복 일정의 종료 시각이 밀리는 문제(calendar-07). b-hub 에서 수정
 
-b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에서 읽는다. 이 레포를 b-hub 원본 폴더의 옆에 `gumyo.net` 이름으로 두고 `bun install` 을 해 두어야 한다.
+b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 폴더의 옆에 있는 `gumyo.net` 폴더의 HEAD 에서 읽는다. 루트에 `src/proxy.ts` 가 생긴 뒤의 커밋에서는 blog 와 resume 이 뜨지 않으므로 커밋 `3ceb6e3` 을 받아 `bun install` 한 폴더를 읽게 한다. 작업 폴더가 그 자리에 있으면 따로 받은 폴더의 이름을 `tools/compare/src/browser/apps.ts` 의 `MONOREPO` 에 적는다. [이유](./memory/workspace-pitfalls.md)
 
 - [x] `tools/compare` 의 네 앱 경로를 이 레포로 변경
 - [x] 이 레포의 앱으로 b-hub 의 연동 검사와 브라우저 시험 통과
@@ -91,7 +91,10 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 
 구현:
 
-- [ ] C1. 단일 앱의 뼈대: `proxy.ts`, 사이트 경로 hook, 레이어 alias, import 검사 (U1, U2, U3)
+- [x] C1. 단일 앱의 뼈대: `proxy.ts`, 사이트 경로 hook, 레이어 alias, import 검사 (U1, U2, U3)
+    - [x] 1단계. 루트 설정, 테스트 준비 파일, 사이트 표, 다시 쓴 `check:imports` 와 시험, `AGENTS.md`
+    - [x] 2단계. 주소와 화면 뼈대. 사이트마다 root layout, 404, robots, 아이콘까지 있다. 첫 화면은 사이트를 옮길 때 만든다. badge, luck, gumyo 의 이름은 임시다. 시험 화면으로 [점검](./quality-assurance/2026-12-25-single-app-skeleton.md)해 결함 다섯 건을 고쳤다
+    - [ ] 3단계. 컨테이너 빌드 시험
 - [ ] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
 - [ ] C3. 사이트를 하나씩 옮기기. 순서는 아래 표 (U1, U6, U7)
 - [ ] C4. badge 와 luck 재작성 (U5). badge 의 그림은 hub 가 그린다 (U16)

@@ -61,6 +61,8 @@ html 과 body 의 공통 속성을 한 곳에서 정한다. 메타데이터, 글
 type SiteDocument = FC<PropsWithChildren<{ lang: string; palette?: 'neutral' | 'warm'; fixedTheme?: 'light'; className?: string; bodyClassName?: string }>>
 ```
 
+badge, gumyo, luck 의 값은 시안 전의 것이다. badge 의 언어는 지금 화면처럼 `en` 으로 두었다.
+
 안에서 정하는 것은 `data-scroll-behavior='smooth'`, `data-radius='micro'`, `suppressHydrationWarning` 이다. `palette` 의 기본값은 `neutral` 이다.
 
 사이트에서 받는 것:
@@ -83,12 +85,12 @@ type SiteDocument = FC<PropsWithChildren<{ lang: string; palette?: 'neutral' | '
 
 확인할 동작:
 
-- [ ] scan-cropper 는 `warm` 과 밝은 테마, resume 은 밝은 테마로 고정돼 있다
-- [ ] 테마를 켜는 사이트에서 hydration 경고가 나오지 않는다
+- [x] scan-cropper 는 `warm` 과 밝은 테마, resume 은 밝은 테마로 고정돼 있다
+- [x] 테마를 켜는 사이트에서 hydration 경고가 나오지 않는다
 - [ ] storage 에서 언어를 바꾸면 html 의 `lang` 도 바뀐다
 - [ ] calendar 의 숫자가 고정폭으로 나온다
 - [ ] iidx-rank 는 `md` 이상에서 창이 아니라 화면 안쪽이 스크롤된다
-- [ ] resume 의 `metadataBase`, `robots`, `referrer`, `formatDetection` 이 새 root layout 에 있다. 지금은 `apps/resume/app/layout.tsx` 에 따로 있다
+- [x] resume 의 `metadataBase`, `robots`, `referrer`, `formatDetection` 이 새 root layout 에 있다. 지금은 `apps/resume/app/layout.tsx` 에 따로 있다
 - [ ] trip 의 `themeColor`, trip 과 keyboard-studio 의 JSON-LD, scan-cropper 의 `PwaRegistration` 이 남아 있다
 - [ ] blog 의 GTM 과 GA 태그가 body 안에 있다. 지금은 body 밖에 있는데 이 컴포넌트는 자식을 body 안에만 넣는다
 - [ ] GTM 과 GA 를 켜는 조건이 `VERCEL` 이 아니라 `BLOG_ANALYTICS_ENABLED` 이고, 운영의 blog 에서만 켜진다
@@ -130,19 +132,20 @@ type SiteRestPage = () => never
 
 - `not-found.tsx` 를 새로 만들 사이트: badge, calendar, gumyo, keyboard-studio, luck, resume, trender.
 - `next.config` 에 `experimental.globalNotFound` 가 필요하다. 지금은 iidx-rank 에만 있다.
-- 사이트의 `globals.css` 를 가져오지 않는다. 가져오면 그 사이트의 전역 규칙이 다른 사이트에 섞인다. 두 파일은 `src/app/global-fallback.css` 만 가져온다. 이 파일은 `src/shared/styles/base.css` 를 가져오고 두 화면과 `src/shared/ui` 만 `@source` 로 읽는다.
+- 사이트의 `globals.css` 를 가져오지 않는다. 가져오면 그 사이트의 전역 규칙이 다른 사이트에 섞인다. 두 파일은 `src/app/global-fallback.css` 만 가져온다. 이 파일은 Sharpening 의 토큰과 reset, 두 화면이 쓰는 색만 담는다. 모든 화면이 이 CSS 를 미리 받으므로 `base.css` 를 넣지 않는다. 넣으면 157KB, 빼면 37KB 다(압축 전).
+- root layout 이 부른 `notFound()` 를 위해 `src/app/not-found.tsx` 를 둔다. 없으면 Next 의 기본 404 가 나온다. 내용은 `global-not-found.tsx` 를 다시 내보내는 한 줄이다.
 - `not-found-notice.tsx` 는 브라우저에서 주소를 보고 언어를 고르던 컴포넌트다. 사이트의 `[locale]/not-found.tsx` 가 언어를 알게 되므로 지운다.
 
 확인할 동작:
 
-- [ ] iidx-rank 의 없는 주소가 한국어, 일본어, 영어 주소에서 각 언어로 나오고 기본 테마가 어둡다
+- [x] iidx-rank 의 없는 주소가 한국어, 일본어, 영어 주소에서 각 언어로 나오고 기본 테마가 어둡다
 - [ ] 언어 경로가 없는 잘못된 주소는 기본 언어로 나온다
 - [ ] trip 의 없는 주소에 지구본과 버튼 두 개가 나온다
-- [ ] 없는 주소의 응답 상태가 404 이고 `noindex` 가 있다
+- [x] 없는 주소의 응답 상태가 404 이고 `noindex` 가 있다
 - [ ] root layout 이 실패하면 다시 시도 버튼이 나온다
 - [ ] 전역 오류 화면의 홈 링크는 클라이언트 이동이 아니라 전체 새로고침이다. blog 의 `isHardHomeNavigation` 과 같은 동작이다
-- [ ] 두 전역 화면이 밝은 테마로 고정된 resume 과 scan-cropper 에서도 읽힌다
-- [ ] 두 전역 화면의 CSS 가 다른 화면에 섞이지 않는다
+- [x] 두 전역 화면이 밝은 테마로 고정된 resume 과 scan-cropper 에서도 읽힌다
+- [x] 두 전역 화면의 CSS 가 다른 화면에 섞이지 않는다
 
 ## 화면 도구 provider
 
@@ -201,7 +204,7 @@ type ThemeHotkey = FC
 확인할 동작:
 
 - [ ] iidx-rank 에서 전에 고른 테마가 유지되고, 처음 온 사람에게는 어두운 테마가 나온다
-- [ ] iidx-rank 는 OS 의 테마 설정을 따르지 않는다
+- [x] iidx-rank 는 OS 의 테마 설정을 따르지 않는다
 - [ ] badge 와 luck 에서 전에 고른 테마가 유지된다. 지금 스크립트도 `theme` 키에 `dark` 와 `light` 를 저장한다
 - [ ] calendar 와 trip 에서 `d` 를 누르면 테마가 바뀐다
 - [ ] 입력창, 여러 줄 입력창, 선택 상자, 편집기 안에서는 `d` 가 글자로 들어간다

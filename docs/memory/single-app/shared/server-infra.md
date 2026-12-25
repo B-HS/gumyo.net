@@ -194,10 +194,10 @@ export const getEnv = createEnv('TRIP_', { DATABASE_URL: z.string().min(1) })
 
 확인할 것:
 
-- [ ] 처음 부를 때 검사하고 결과를 보관한다. 한 사이트의 값이 빠져도 다른 사이트는 동작한다
-- [ ] 오류 문구에 빠진 이름을 접두사까지 붙여 모두 적는다. 값은 적지 않는다
-- [ ] 빈 문자열은 없는 값으로 본다
-- [ ] 공통 함수는 앞뒤 공백을 지우지 않는다. 인증 비밀 값이 달라지면 로그인이 풀리고, iidx-rank 는 암호화해 둔 OAuth 토큰도 읽지 못한다
+- [x] 처음 부를 때 검사하고 결과를 보관한다. 한 사이트의 값이 빠져도 다른 사이트는 동작한다
+- [x] 오류 문구에 빠진 이름을 접두사까지 붙여 모두 적는다. 값은 적지 않는다
+- [x] 빈 문자열은 없는 값으로 본다
+- [x] 공통 함수는 앞뒤 공백을 지우지 않는다. 인증 비밀 값이 달라지면 로그인이 풀리고, iidx-rank 는 암호화해 둔 OAuth 토큰도 읽지 못한다
 - [ ] `NODE_ENV` 에는 접두사를 붙이지 않는다. trip 스키마의 `NODE_ENV` 는 읽는 곳이 없으므로 뺀다
 - [ ] `NEXT_PUBLIC_` 값은 이 함수로 읽지 않는다. 이름을 그대로 적어야 빌드할 때 브라우저 코드에 들어간다
 - [ ] trip 의 인증 route(`apps/trip/app/api/auth/[...all]/route.ts`)는 요청 안에서 인증 서버를 만든다. 모듈을 불러올 때 만들면 비밀 값 없이 컨테이너 이미지를 만들 수 없다. iidx-rank 의 같은 route 를 따른다
@@ -303,12 +303,13 @@ revalidateSitePath(site: SiteId, routePath: string, type?: 'page' | 'layout'): v
 
 확인할 것:
 
+- [x] 정적 화면을 `/sites/<사이트>/...` 로 부르면 그 화면만 갱신된다. 경로 형식과 `page` 를 넘기면 그 라우트의 모든 화면이 갱신된다. 임시 화면으로 확인했다
 - [ ] `(shell)` 처럼 괄호로 묶은 폴더 이름까지 적는다. Next 는 라우트 파일의 폴더 경로로 화면을 찾는다. 빠뜨리면 오류 없이 아무것도 갱신되지 않는다
-- [ ] 대괄호가 든 경로에는 `page` 나 `layout` 을 넘긴다. 없으면 경고만 남고 갱신되지 않는다
+- [x] 대괄호가 든 경로에는 `page` 나 `layout` 을 넘긴다. 없으면 경고만 남고 갱신되지 않는다
 - [ ] 글을 고친 뒤 세 언어 화면이 모두 바뀌는지 실행해서 확인한다
 - [ ] 경로 형식으로 부르면 같은 라우트의 모든 화면이 갱신된다. 부담이 되면 언어마다 실제 경로를 넘기는 방식으로 바꾼다
 - [ ] trip 의 공유 화면은 `updateTag` 도 함께 부른다
-- [ ] `next/cache` 의 `revalidatePath` 를 이 파일 밖에서 가져오면 ESLint 오류가 난다
+- [x] `next/cache` 의 `revalidatePath` 를 이 파일 밖에서 가져오면 ESLint 오류가 난다
 
 ## 보안 헤더와 CSP
 
@@ -341,7 +342,7 @@ createContentSecurityPolicy(sources: Partial<Record<'script' | 'style' | 'img' |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
 | `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` |
 
-`default-src`, `base-uri`, `form-action` 은 `'self'`, `object-src` 와 `frame-ancestors` 는 `'none'` 으로 함수 안에 둔다.
+`default-src`, `base-uri`, `form-action` 은 `'self'`, `object-src` 와 `frame-ancestors` 는 `'none'` 으로 함수 안에 둔다. 넘긴 항목에는 `'self'` 를 항상 먼저 넣는다. 빈 배열을 넘기면 `'self'` 만 남는다.
 
 사이트마다 다른 CSP:
 
@@ -352,17 +353,18 @@ createContentSecurityPolicy(sources: Partial<Record<'script' | 'style' | 'img' |
 
 확인할 것:
 
-- [ ] 이동 응답, 404, `/api` 응답에도 헤더가 붙는다
-- [ ] `next.config.ts` 에는 헤더를 두지 않는다. 다른 사이트에 scan-cropper 의 CSP 가 붙지 않는다
-- [ ] HSTS 와 `upgrade-insecure-requests` 는 운영 호스트에서만 붙인다. `VERCEL` 로 갈리던 조건을 바꾼 것이다. 로컬에서 운영 모드로 띄웠을 때는 붙지 않아야 화면이 열린다
-- [ ] `upgrade-insecure-requests` 는 지금처럼 scan-cropper 에만 있다
-- [ ] `gumyo.net` 의 HSTS 에는 `includeSubDomains` 가 없다. 넣으면 이 앱 밖의 하위 도메인까지 1년 동안 HTTPS 로만 열린다
+- [x] 이동 응답, 404, `/api` 응답에도 헤더가 붙는다. hub 로 넘긴 응답에도 붙는다
+- [x] `next.config.ts` 에는 헤더를 두지 않는다. 다른 사이트에 scan-cropper 의 CSP 가 붙지 않는다
+- [x] HSTS 와 `upgrade-insecure-requests` 는 운영 호스트에서만 붙인다. `VERCEL` 로 갈리던 조건을 바꾼 것이다. 로컬에서 운영 모드로 띄웠을 때는 붙지 않아야 화면이 열린다. 환경변수로 넣은 시험 호스트에도 붙지 않는다
+- [x] `upgrade-insecure-requests` 는 지금처럼 scan-cropper 에만 있다
+- [x] `gumyo.net` 의 HSTS 에는 `includeSubDomains` 가 없다. 넣으면 이 앱 밖의 하위 도메인까지 1년 동안 HTTPS 로만 열린다
 - [ ] storage 의 CSP 주소는 빌드할 때 정해진다. `NEXT_PUBLIC_HUB_API_URL` 과 `NEXT_PUBLIC_HUB_UPLOAD_URL` 이 컨테이너 이미지를 만드는 환경에 있다. 이름을 함께 바꾸지 않으면 브라우저 요청이 막힌다
-- [ ] scan-cropper 의 `/sw.js` 에 `Cache-Control: public, max-age=0, must-revalidate` 와 `Service-Worker-Allowed: /`, `/sw-assets.json` 에 `Cache-Control: no-store` 가 붙는다. 다른 사이트에는 붙지 않는다
+- [x] scan-cropper 의 `/sw.js` 에 `Cache-Control: public, max-age=0, must-revalidate` 와 `Service-Worker-Allowed: /`, `/sw-assets.json` 에 `Cache-Control: no-store` 가 붙는다. 다른 사이트에는 붙지 않는다
 - [ ] `/_next/static` 과 `/_next/image` 는 proxy 를 거치지 않는다. `X-Content-Type-Options` 와 HSTS 를 nginx 가 붙인다
 - [ ] luck 의 `/api` 와 `/og` 는 `LUCK_ALLOWED_ORIGIN` 의 출처에 `GET` 만 허용하는 CORS 헤더를 유지한다. 기본값은 `https://luck.gumyo.net` 이다
 - [ ] luck 의 응답 헤더는 공통 여섯 개로 맞춘다. 이전 응답과 비교할 때 의도한 차이로 적는다
-- [ ] scan-cropper 의 `interest-cohort=()` 는 뺀다
+- [x] scan-cropper 의 `interest-cohort=()` 는 뺀다
+- [ ] gumyo 와 trender 의 CSP 를 화면과 함께 넣는다. 지금은 공통 헤더만 있다
 
 ## 이미지 허용 호스트
 
@@ -421,27 +423,27 @@ BLOG_IMAGE_HOST: string
 | `poweredByHeader` | `false` | scan-cropper |
 | `agentRules` | `false` | trip |
 | `allowedDevOrigins` | `127.0.0.1`, `[::1]` | trip |
-| `serverExternalPackages` | `mysql2` | trip |
+| `serverExternalPackages` | `mysql2`. trip 을 옮길 때 넣는다 | trip |
 | `htmlLimitedBots` | `/.*/` | blog |
 | `experimental.globalNotFound` | `true` | iidx-rank |
 | `experimental.serverActions.bodySizeLimit` | `'2mb'` | blog |
-| `experimental.proxyClientMaxBodySize` | `'24mb'` | 새로 넣음 |
-| `images` | blog 의 크기와 형식. 보관 시간은 기본값 | blog |
-| `outputFileTracingIncludes` | 새 경로 | blog |
+| `skipTrailingSlashRedirect` | `true`. 끝 슬래시는 proxy 가 처리한다 | 새로 넣음 |
+| `images` | blog 의 크기와 형식. 보관 시간은 기본값. 허용 호스트는 쓰는 사이트를 옮길 때 넣는다 | blog |
+| `outputFileTracingIncludes` | 새 경로. 쓰는 사이트를 옮길 때 넣는다 | blog |
 
-넣지 않는 것: `cacheComponents`, `partialPrefetching`, `typedRoutes`, `withWorkflow`, scan-cropper 의 `turbopack` CSS 규칙, `headers`, `rewrites`.
+넣지 않는 것: `experimental.proxyClientMaxBodySize`, `cacheComponents`, `partialPrefetching`, `typedRoutes`, `withWorkflow`, scan-cropper 의 `turbopack` CSS 규칙, `headers`, `rewrites`.
 
 확인할 것:
 
 - [ ] `agentRules` 를 빼면 `next dev` 가 루트 `AGENTS.md` 에 안내문을 써 넣는다. `apps/iidx-rank/AGENTS.md` 에 그 예가 있다
-- [ ] `<사이트>.localhost` 는 `allowedDevOrigins` 에 적지 않아도 열린다. Next 가 `localhost` 와 그 아래 이름을 이미 허용한다
-- [ ] `proxyClientMaxBodySize` 의 기본값은 10MB 다. 운영 서버에 KiCad 를 설치하지 않으면 이 설정을 뺀다. proxy 를 거친 요청의 본문이 이보다 크면 오류 없이 잘린 채 route 로 간다. 가장 큰 route 상한보다 크게 둔다. 지금은 KiCad 렌더의 20MB 다
-- [ ] nginx 의 본문 크기 제한도 이 값에 맞춘다
+- [x] `<사이트>.localhost` 는 `allowedDevOrigins` 에 적지 않아도 열린다. Next 가 `localhost` 와 그 아래 이름을 이미 허용한다
+- [ ] `proxyClientMaxBodySize` 의 기본값은 10MB 다. proxy 를 거친 요청의 본문이 이보다 크면 오류 없이 잘린 채 route 로 간다. 10MB 를 넘는 본문은 KiCad 렌더에만 있고 운영 서버에 KiCad 를 설치하지 않으므로 설정하지 않는다
+- [ ] nginx 의 본문 크기 제한은 10MB 를 넘지 않는다
 - [ ] Server Action 의 본문 제한 2MB 와 `htmlLimitedBots` 는 모든 사이트에 걸린다. 첫 화면이 늦어지는 사이트가 없는지 본다
 - [ ] `outputFileTracingIncludes` 의 키를 `/sites/<사이트>/...` 로 고친다. OG 글꼴 파일이 컨테이너 이미지 안에 있다
 - [ ] keyboard-studio 의 렌더 route 에 `vendor/keyboard-studio/3dmodels` 가 들어 있다. `process.cwd()` 로 읽는 경로도 함께 고친다
 - [ ] luck 의 OG 이미지는 공통 OG 글꼴로 그린다. 글꼴을 읽지 못하면 실패한다. 지금은 글꼴 없이 그린 그림이 정상 응답으로 나간다(`apps/luck/services/og-image.tsx`)
-- [ ] blog 의 `/api/auth/*` 와 `.md` 주소 연결은 `src/proxy.ts` 로 옮긴다. iidx-rank 와 trip 의 `/api/auth` 가 hub 로 가지 않는다
+- [x] blog 의 `/api/auth/*` 와 `.md` 주소 연결은 `src/proxy.ts` 로 옮긴다. iidx-rank 와 trip 의 `/api/auth` 가 hub 로 가지 않는다
 - [ ] 설정 파일은 공통 상수를 상대 경로로 가져온다
 
 ## 상태 확인 주소
@@ -461,11 +463,11 @@ GET(): Response // { status: 'ok', timestamp: string }
 
 확인할 것:
 
-- [ ] 모든 호스트와 등록되지 않은 Host 에서 200 이다. 컨테이너 안에서 부르는 검사도 통과한다
-- [ ] `timestamp` 가 요청마다 바뀐다. 빌드할 때의 값으로 굳지 않는다
-- [ ] 응답에 `Cache-Control: no-store` 가 있다
-- [ ] DB 와 hub 를 확인하지 않는다. 한 사이트의 DB 장애로 컨테이너가 다시 시작되면 모든 사이트가 멈춘다. DB 장애는 다른 방법으로 확인한다
-- [ ] badge 응답에 있던 `cache` 항목은 뺀다. 그림 캐시는 hub 가 가진다
+- [x] 모든 호스트와 등록되지 않은 Host 에서 200 이다. Host 가 없는 요청도 같다
+- [x] `timestamp` 가 요청마다 바뀐다. 빌드할 때의 값으로 굳지 않는다
+- [x] 응답에 `Cache-Control: no-store` 가 있다
+- [x] DB 와 hub 를 확인하지 않는다. 한 사이트의 DB 장애로 컨테이너가 다시 시작되면 모든 사이트가 멈춘다. DB 장애는 다른 방법으로 확인한다
+- [x] badge 응답에 있던 `cache` 항목은 뺀다. 그림 캐시는 hub 가 가진다
 - [ ] `apps/badge/tests/routes/image.test.ts` 의 상태 확인 시험을 옮긴다
 
 ## hub 주소
@@ -496,7 +498,7 @@ GET(): Response // { status: 'ok', timestamp: string }
 확인할 것:
 
 - [ ] 서버 코드는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다. 실행할 때 값을 바꿀 수 있다
-- [ ] 개발 기본값은 `http://localhost:9999` 다. 운영 빌드에서 값이 없으면 실패한다
+- [ ] 개발 기본값은 `http://localhost:9999` 다. 운영에서 값이 없으면 hub 를 쓰는 요청이 이유를 기록하고 실패한다. 빌드를 막는 일은 `check:env` 에서 한다
 - [ ] blog 와 resume 이 값 없이 운영 API 를 읽던 동작은 없어진다. `docs/ARCHITECTURE.md` 와 `docs/memory/workspace-pitfalls.md` 의 안내를 함께 고친다
 - [ ] 업로드 주소가 비어 있으면 hub 주소를 쓴다
 

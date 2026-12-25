@@ -1,0 +1,9 @@
+@import 'tailwindcss' source(none);
+@import '@sharpening/core/theme';
+@import '../../../shared/styles/mobile-input.css';
+@import '../../../shared/styles/fonts.css';
+@import '../../../shared/styles/shell.css';
+
+@source '.';
+@source '../../../{widgets,features,entities,shared}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,resume,scan-cropper,storage,trender}';

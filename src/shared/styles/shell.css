@@ -1,0 +1,15 @@
+@utility h-viewport-body {
+    height: calc(100dvh - var(--sp-dim-header-height-mobile));
+
+    @variant md {
+        height: calc(100dvh - var(--sp-dim-header-height));
+    }
+}
+
+@utility min-h-viewport-body {
+    min-height: calc(100svh - var(--sp-dim-header-height-mobile));
+
+    @variant md {
+        min-height: calc(100svh - var(--sp-dim-header-height));
+    }
+}

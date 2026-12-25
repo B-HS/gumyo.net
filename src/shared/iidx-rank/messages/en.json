@@ -1,0 +1,13 @@
+{
+    "app": {
+        "title": "IIDX Rank | beatmania IIDX difficulty table",
+        "description": "Check normal and hard gauge ranks and track your personal clears in beatmania IIDX."
+    },
+    "errors": {
+        "notFoundTitle": "Page not found.",
+        "notFoundDescription": "The requested page does not exist."
+    },
+    "navigation": {
+        "home": "Home"
+    }
+}

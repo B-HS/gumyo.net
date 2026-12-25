@@ -1,0 +1,22 @@
+@import 'tailwindcss' source(none);
+@import '@sharpening/css/tokens.css';
+@import '@sharpening/css/reset.css';
+
+@source './global-*.tsx';
+@source '../shared/ui/page-notice.tsx';
+@source '../../node_modules/@sharpening/core/components/button.tsx';
+@source '../../node_modules/@sharpening/core/components/typography.tsx';
+
+@theme inline {
+    --color-background: var(--sp-background);
+    --color-foreground: var(--sp-foreground);
+    --color-primary: var(--sp-primary);
+    --color-primary-foreground: var(--sp-primary-foreground);
+    --color-muted: var(--sp-muted);
+    --color-muted-foreground: var(--sp-muted-foreground);
+    --color-border: var(--sp-border);
+    --color-ring: var(--sp-ring);
+    --font-sans: var(--sp-font-sans);
+    --text-xs: var(--sp-text-xs);
+    --text-lg: var(--sp-text-lg);
+}

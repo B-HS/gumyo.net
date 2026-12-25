@@ -1,12 +1,13 @@
 # 구조
 
-최종 갱신: 2026-12-23. 규칙은 루트 [AGENTS.md](../AGENTS.md) 가 단일 출처이고, 이 문서는 무엇이 어디에 있는지를 적는다.
+최종 갱신: 2026-12-25. 규칙은 루트 [AGENTS.md](../AGENTS.md) 가 단일 출처이고, 이 문서는 무엇이 어디에 있는지를 적는다.
 
 ## 한눈에 보기
 
-- Bun workspace 하나에 앱 11개(`apps/*`)와 공용 패키지 2개(`packages/*`)가 있다.
-- 앱을 하나로 합치지 않는다. 앱마다 Vercel 프로젝트와 도메인이 따로 있다.
-- 앱끼리는 서로 가져오지 않는다. 함께 쓰는 코드는 `packages/` 에 둔다.
+- 앱 11개를 레포 루트의 Next.js 앱 하나로 합치는 중이다. 도메인은 사이트마다 따로 둔다. [결정](./acknowledge/2026-12-25-single-app.md)
+- 새 앱은 `src/{app,widgets,features,entities,shared}` 에 있다. 지금은 주소 처리(`src/proxy.ts`), 사이트마다의 root layout, 404, robots, 아이콘까지 있고 사이트의 화면은 없다. 폴더와 파일의 이름은 [구조 문서](./memory/single-app/structure.md)에 있다.
+- 요청은 `src/proxy.ts` 가 `Host` 를 보고 `/sites/<사이트>` 로 다시 쓴다. 사이트의 이름과 주소는 `src/shared/constants/site.ts`, 사이트별 언어와 로그인 이동과 CSP 는 `src/shared/proxy/site-proxy-config.ts` 에 있다.
+- 합치기 전의 앱 11개(`apps/*`)와 공용 패키지 2개(`packages/*`)는 비교가 끝날 때까지 Bun workspace 로 남긴다. 아래의 표는 이 앱들의 것이다.
 - 디자인은 npm 에 배포된 Sharpening(`@sharpening/core`, `@sharpening/css`)을 쓴다. Sharpening 의 코드는 이 레포에 없다.
 
 ## 앱
@@ -44,26 +45,43 @@ b-hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 이력
 | calendar | `API_URL`(서버), `NEXT_PUBLIC_API_URL`(브라우저) | `http://localhost:9999` |
 | storage | `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_UPLOAD_SERVER_URL` | `http://localhost:9999` |
 
-blog 와 resume 는 환경변수 없이 띄우면 운영 서버를 읽는다. 로컬에서 함께 띄울 때는 [local-hub](./utils/local-hub/README.md) 를 쓴다.
+합친 앱은 아래 이름을 쓴다. 값은 `.env` 에 사용자가 넣는다.
+
+| 이름 | 쓰는 곳 | 비웠을 때 |
+| --- | --- | --- |
+| `HUB_API_URL` | 서버가 hub 를 부를 때 | 아래의 공개 주소 |
+| `NEXT_PUBLIC_HUB_API_URL` | 브라우저, storage 의 CSP | 개발은 `http://localhost:9999`, 운영은 그 요청이 500 |
+| `NEXT_PUBLIC_HUB_UPLOAD_URL` | storage 의 업로드와 CSP | hub 주소 |
+| `<접두사>_SITE_URL` | blog, calendar, gumyo, resume, storage 의 시험 호스트. trip 은 개발에서만 | 운영 주소 |
+
+테스트는 이 값들을 지우고 시작하므로 `.env` 에 넣어도 결과가 같다.
+
+합치기 전의 blog 와 resume 는 환경변수 없이 띄우면 운영 서버를 읽는다. 로컬에서 함께 띄울 때는 [local-hub](./utils/local-hub/README.md) 를 쓴다.
 
 ## 의존성
 
-- 버전은 루트 `package.json` 의 `workspaces.catalog` 한 곳에서 정한다. 한 앱만 쓰는 패키지는 그 앱에 적는다.
+- 버전은 루트 `package.json` 의 `workspaces.catalog` 한 곳에서 정한다. 새 앱의 패키지는 루트에 적고, `apps/` 에서 한 앱만 쓰는 패키지는 그 앱에 적혀 있다.
 - lock 은 루트 `bun.lock` 하나다. 형식은 2 이고 Bun 1.4 이상이 필요하다. `packageManager` 를 `bun@1.4.5` 로 고정했다.
-- 격리 설치라서 앱의 `package.json` 에 선언하지 않은 패키지는 가져올 수 없다.
+- 격리 설치라서 자기 `package.json` 에 선언하지 않은 패키지는 가져올 수 없다. workspace 를 없앤 뒤에도 같도록 `bunfig.toml` 에 `linker` 를 적었다.
 
 ## 명령
 
 | 할 일 | 명령(루트에서) |
 | --- | --- |
 | 설치 | `bun install` |
-| 앱 하나 개발 | `bun run --cwd apps/<앱> dev` |
-| 앱 하나 빌드 · 테스트 | `bun run --cwd apps/<앱> build` · `test` |
-| 전체 빌드 · lint · 타입 검사 · 테스트 | `bun run build` · `lint` · `typecheck` · `test` |
+| 타입 검사 · lint · 테스트 | `bun run typecheck` · `lint` · `test` |
 | import 규칙 검사 | `bun run check:imports` |
-| b-hub 와 함께 띄우기 | `bun --no-env-file docs/utils/local-hub/stack.ts` |
+| 포맷 검사 · 쓰기 | `bun run format:check` · `format` |
+| 개발 · 빌드 | `bun run dev` · `build`. 사이트는 `http://<사이트>.localhost:3000` 으로 연다 |
+| 빌드한 서버 실행 | `.next/standalone` 에 `public` 과 `.next/static` 을 복사하고 `HOSTNAME=localhost node server.js`. `NEXT_PUBLIC_HUB_API_URL` 에 hub 주소를 넣고 띄운다. 없으면 storage 가 모두 500 이다 |
+| 띄운 서버의 사이트별 응답과 화면 검사 | `bun docs/utils/site-check/check-sites.ts <주소>`. [설명](./utils/site-check/README.md) |
+| 합치기 전의 앱 개발 | `bun run --cwd apps/<앱> dev` |
+| 합치기 전의 앱 빌드 · 테스트 | `bun run --cwd apps/<앱> build` · `test` |
+| b-hub 와 함께 띄우기 | `bun --no-env-file docs/utils/local-hub/stack.ts`. [준비](./utils/local-hub/README.md) |
 
-앱마다 있는 스크립트가 다르다. 예를 들어 blog 에는 테스트와 lint 가 없다.
+blog, keyboard-studio, resume, trender 는 작업 폴더의 `apps/` 에서 뜨지 않는다. 개발, 빌드, b-hub 와 함께 띄우기 모두 커밋 `3ceb6e3` 을 따로 받은 폴더에서 한다. [이유](./memory/workspace-pitfalls.md)
+
+루트 명령은 `src`, `tests`, `scripts` 와 루트 설정 파일만 다루고 `apps/` 와 `packages/` 를 읽지 않는다. `apps/` 전체를 한 번에 돌리던 명령은 없앴다. 앱마다 있는 스크립트가 다르다. 예를 들어 blog 에는 테스트와 lint 가 없다.
 
 ## 배포에 쓰이는 설정
 

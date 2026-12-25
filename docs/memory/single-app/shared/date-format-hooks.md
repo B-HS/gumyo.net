@@ -194,6 +194,8 @@ useKeyboardShortcut(shortcuts: readonly KeyboardShortcut[]): void
 
 - 사이드바 단축키는 `src/features/app-shell/use-app-sidebar.tsx` 가, 테마 단축키는 `src/shared/providers/theme-hotkey.client.tsx` 가 등록한다.
 
+2단계에서 테마 단축키와 함께 만들었다. 시험은 `tests/shared/hooks/use-keyboard-shortcut.test.tsx` 에 있다.
+
 지킬 동작:
 
 - [ ] iidx-rank 에서 Ctrl+Shift+B 를 가로채지 않는다. 브라우저의 북마크 막대가 열린다

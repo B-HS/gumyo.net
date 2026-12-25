@@ -27,6 +27,7 @@
 - `gumyo.net` 은 `gumyo` 하나다. admin, manage, policy 는 그 아래의 라우트로 나누고 사이트로 세지 않는다.
 - 접두사는 폴더 이름의 첫 낱말이다. `IIDX_` 와 `TRIP_` 은 결정 문서에 이미 적혀 있다.
 - 브라우저에 보이는 값은 `NEXT_PUBLIC_` 이 앞에 온다. 예: `NEXT_PUBLIC_STORAGE_MAX_UPLOAD_SIZE_BYTES`.
+- 코드의 표에는 이름, 기본 언어, 언어별 접두사 칸도 있다. badge, luck, gumyo 의 이름은 정해진 문서가 없어 임시로 적었다. 그 사이트를 만들 때 시안과 맞춘다.
 - 표에는 운영 주소만 상수로 두고, 환경변수로 주소를 덮어쓰는 일은 서버 전용 파일 `src/shared/server/site-origin.ts` 로 나눈다.
 - 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, resume, storage 는 `always`, trip 은 `development`, 나머지는 `null` 이다. trender 는 로그인 방식이 정해지면 맞춘다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
 - hub 로그인을 시험하는 사이트는 운영 주소와 겹치지 않는 시험 호스트를 쓴다. 시험 호스트는 위 환경변수로 넣는다. 시험 호스트와 쿠키 범위는 문서와 사이트 표에 적지 않는다.
@@ -51,10 +52,12 @@
 | `deploy/` | 서버 cron 일정과 nginx 설정. 이미지를 만드는 `Dockerfile` 은 레포 루트에 둔다 |
 | `tests/setup.ts` | 모든 테스트의 준비 파일 |
 | `tests/<레이어>/<사이트 또는 공통 이름>/` | 테스트 |
+| `tests/scripts/` | `scripts/` 의 시험 |
 | `tests/app/<사이트>/` | 라우트와 메타데이터 시험 |
 | `tests/fixtures/`, `tests/support/` | 시험 자료와 도우미. 사이트 것은 그 아래의 `<사이트>/` |
 | `docs/assets/` | README 에 넣는 그림 |
 | `docs/utils/visual-qa/` | 화면 점검 도구 |
+| `docs/utils/site-check/` | 띄운 서버의 사이트별 응답과 브라우저 오류 검사 |
 
 - 사이트 하나만 다루는 명령은 뒤에 사이트 이름을 붙인다. 예: `db:migrate:trip`. 공통 명령은 `check:imports`, `check:env`, `prepare:deploy` 처럼 사이트 이름이 없다.
 - 번역 모의 함수는 `tests/support/next-intl.ts` 에 둔다.
@@ -70,7 +73,7 @@
 - 의존은 `app → widgets → features → entities → shared` 순서로 아래로만 향한다. 같은 레이어끼리는 가져올 수 있지만 순환은 만들지 않는다.
 - 사이트 폴더끼리는 서로 가져오지 않는다. 레이어 바로 아래의 공통 코드도 사이트 폴더를 가져오지 않는다. 사이트마다 다른 값은 속성이나 인자로 받는다.
 - `features` 는 데이터를 직접 읽지 않는다. 여러 `features` 가 함께 쓰는 표시 조각은 `src/shared/ui` 에 둔다. 아바타와 작성자 한 줄이 여기에 든다.
-- alias 는 레이어마다 하나다: `@app/*`, `@widgets/*`, `@features/*`, `@entities/*`, `@shared/*`. `@/*`, `@lib/*`, `@ui/*` 는 없앤다.
+- alias 는 레이어마다 하나다: `@app/*`, `@widgets/*`, `@features/*`, `@entities/*`, `@shared/*`. `@/*`, `@lib/*`, `@ui/*` 는 없앤다. 레이어 밖은 `@proxy`(`src/proxy.ts`), `@tests/*`, `@scripts/*` 셋이고 시험과 스크립트만 쓴다. `src` 에서 가져오면 `check:imports` 가 잡는다.
 - 폴더를 묶어 다시 내보내는 `index.ts` 를 만들지 않는다. 파일 경로로 바로 가져온다.
 - `src/shared` 안은 사이트, 종류 순서로 둔다. 예: `src/shared/trip/constants/legal.ts`, `src/shared/iidx-rank/server/db/`.
 - 종류 이름은 `api`, `constants`, `hooks`, `i18n`, `lib`, `messages`, `providers`, `proxy`, `query`, `server`, `styles`, `ui` 로 정한다. `constant`, `hook`, `provider`, `util`, `config` 는 쓰지 않는다.
@@ -130,6 +133,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | --- | --- | --- |
 | `src/proxy.ts` | Host 로 사이트를 고르고 내부 경로로 바꾼다 | 모두 |
 | `src/app/global-not-found.tsx` | 사이트를 알 수 없는 요청의 404 | 모두 |
+| `src/app/not-found.tsx` | root layout 이 부른 `notFound()` 의 404. 위 화면을 그대로 쓴다 | 모두 |
 | `src/app/global-error.tsx` | root layout 까지 실패했을 때의 최소 화면 | 모두 |
 | `src/app/global-fallback.css` | 위 두 화면만 쓰는 CSS | 모두 |
 | `src/app/api/health/route.ts` | 컨테이너 상태 확인 | 모두 |
@@ -244,6 +248,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/constants/prose-class-name.ts` | 본문 글 클래스 | blog, iidx-rank, trender, trip |
 | `src/shared/constants/remote-image-hosts.ts` | 이미지 허용 호스트 가운데 상수로 두는 것 | blog, gumyo |
 | `src/shared/constants/site-track.ts` | 머리글과 막대의 칸 폭 | blog, calendar, storage, trip |
+| `src/shared/constants/site-theme.ts` | 테마 설정의 타입과 기본값 | 모두 |
 | `src/shared/constants/site.ts` | 사이트 표 | 모두 |
 | `src/shared/constants/sitemap.ts` | sitemap 상한과 주기 | blog, iidx-rank, resume, scan-cropper, storage, trip |
 | `src/shared/constants/touch-target.ts` | 터치 영역 클래스 | blog, trender |
@@ -262,9 +267,10 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/hooks/use-today.ts` | 오늘 날짜 | calendar, trip |
 | `src/shared/hooks/use-unsaved-changes-warning.ts` | 저장하지 않은 변경 경고 | blog, gumyo, iidx-rank, trip |
 | `src/shared/i18n/client-locale-provider.tsx` | 화면에서 언어를 바꾸는 provider | scan-cropper, storage |
+| `src/shared/i18n/common-messages.ts` | 공통 문구의 언어별 묶음 | iidx-rank, scan-cropper, storage, trip |
 | `src/shared/i18n/locale.ts` | 언어 코드, 이름, Open Graph 표기 | iidx-rank, resume, scan-cropper, storage, trip |
 | `src/shared/i18n/navigation.ts` | next-intl 링크와 이동 | iidx-rank, trip |
-| `src/shared/i18n/rewrite-locale.ts` | 기본 언어 접두어 숨기기 | iidx-rank, scan-cropper, trip |
+| `src/shared/i18n/rewrite-locale.ts` | 주소로 정하는 언어 | iidx-rank, scan-cropper, trip |
 | `src/shared/i18n/routing.ts` | 사이트별 언어 경로 설정 | iidx-rank, scan-cropper, trip |
 | `src/shared/i18n/use-set-locale.ts` | 화면 언어 변경 | scan-cropper, storage |
 | `src/shared/i18n/use-switch-locale.ts` | 언어 주소로 이동 | iidx-rank, trip |
@@ -300,7 +306,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/lib/rich-text/*.ts` | Tiptap 문서 규칙과 추출 | iidx-rank, trip |
 | `src/shared/lib/search-params.ts` | 주소 쿼리 읽기와 바꾸기 | blog, iidx-rank, trender, trip |
 | `src/shared/lib/seo/create-llms-txt-response.ts` | llms.txt 응답 | blog, trip |
-| `src/shared/lib/seo/create-page-metadata.ts` | 페이지 메타데이터 | blog, iidx-rank, luck, resume, scan-cropper, trip |
+| `src/shared/lib/seo/create-page-metadata.ts` | 페이지 메타데이터 | blog, calendar, iidx-rank, luck, resume, scan-cropper, trip |
 | `src/shared/lib/seo/create-robots-response.ts` | robots.txt 응답 | blog, gumyo, iidx-rank, resume, scan-cropper, storage, trender, trip |
 | `src/shared/lib/seo/create-root-metadata.ts` | 루트 메타데이터 | blog, calendar, iidx-rank, keyboard-studio, resume, scan-cropper, storage, trender, trip |
 | `src/shared/lib/seo/create-sitemap-entries.ts` | sitemap 항목 | blog, iidx-rank, resume, scan-cropper, storage, trip |
@@ -314,7 +320,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/messages/common/{ko,ja,en}.json` | 뜻이 같은 공통 문구 | iidx-rank, scan-cropper, storage, trip |
 | `src/shared/providers/site-providers.client.tsx` | 테마, 조회, 툴팁, 알림, 단축키 | 모두 |
 | `src/shared/providers/theme-hotkey.client.tsx` | 테마 단축키 d | calendar, trip |
-| `src/shared/proxy/locale-step.ts` | 언어 처리 | iidx-rank, scan-cropper, storage, trip |
+| `src/shared/proxy/locale-step.ts` | 쿠키로 정하는 언어 | storage |
 | `src/shared/proxy/security-headers.ts` | 보안 헤더 공통 묶음 | 모두 |
 | `src/shared/proxy/session-step.ts` | 세션 쿠키가 없을 때의 이동 | calendar, trip |
 | `src/shared/proxy/site-proxy-config.ts` | 사이트별 proxy 설정과 CSP | 모두 |
@@ -323,7 +329,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/query/query-key.ts` | 공통 조회 키(세션과 레이어 바로 아래의 공통 데이터) | blog, calendar, gumyo, resume, storage, trender |
 | `src/shared/query/query-provider.tsx` | QueryClientProvider | blog, calendar, gumyo, iidx-rank, resume, storage, trender, trip |
 | `src/shared/server/create-auth-route.ts` | 자체 인증 route 틀 | iidx-rank, trip |
-| `src/shared/server/create-env.ts` | 환경변수 읽기와 검사 | iidx-rank, keyboard-studio, luck, trip |
+| `src/shared/server/create-env.ts` | 환경변수 읽기와 검사 | 모두 |
 | `src/shared/server/create-session-reader.ts` | 자체 세션 읽기 | iidx-rank, trip |
 | `src/shared/server/cron-auth.ts` | cron 요청 확인 | iidx-rank, trip |
 | `src/shared/server/db/create-libsql-db.ts` | libSQL 연결 | iidx-rank, luck |
@@ -332,7 +338,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/server/read-json-body.ts` | 크기를 제한한 JSON 본문 읽기 | iidx-rank, trip |
 | `src/shared/server/revalidate-site-path.ts` | 내부 경로로 바꿔 재검증 | trender, trip |
 | `src/shared/server/route-handler.ts` | route 의 오류를 응답으로 바꾸기 | iidx-rank, keyboard-studio, trip |
-| `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소 | blog, calendar, gumyo, resume, storage, trip |
+| `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소, Host 로 사이트 찾기 | 모두 |
 | `src/shared/server/trusted-origin.ts` | 요청 출처 검사 | iidx-rank, trip |
 | `src/shared/server/with-session.ts` | route 의 세션 확인 HOF | iidx-rank, trip |
 | `src/shared/styles/base.css` | 테마, reset, layout, components, 모바일 입력 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, scan-cropper, storage, trender |
@@ -499,9 +505,12 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 ## 주소와 proxy
 
 - `proxy.ts` 의 matcher 는 `_next/static` 과 `_next/image` 만 뺀다. 점이 있는 파일 주소와 `/api` 도 사이트를 골라야 하므로 proxy 를 거친다.
-- 등록된 Host 는 `/sites/<폴더>` 를 앞에 붙여 다시 쓴다. 환경변수로 넣은 시험 호스트도 등록된 Host 로 다룬다. 등록되지 않은 Host 는 404 다. 브라우저가 `/sites/*` 를 직접 부르면 404 다.
-- nginx 는 등록된 도메인의 요청만 앱으로 넘기고 `Host` 를 그대로 전달한다.
-- `next/image` 가 로컬 파일을 읽을 때는 앱이 자기 자신에게 머리글 없는 요청을 보낸다. Host 가 없는 이 내부 요청은 다시 쓰지 않는다. `next/image` 에 넘기는 로컬 경로는 `/sites/iidx-rank/iidx-logo/...` 처럼 실제 파일 경로로 쓴다. 뼈대에서 로고 한 장으로 확인한다.
+- 점이 있는 주소는 파일로 보고 언어와 로그인 처리를 건너뛴다. trip 은 사용자 이름에 점을 쓸 수 있어 `/u/<이름>` 만 화면으로 다룬다. 이런 주소는 `site-proxy-config.ts` 의 `dottedPagePattern` 에 적는다.
+- 등록된 Host 는 `/sites/<폴더>` 를 앞에 붙여 다시 쓴다. 대소문자와 포트는 보지 않는다. 환경변수로 넣은 시험 호스트도 등록된 Host 로 다룬다. 등록되지 않은 Host, 브라우저가 직접 부른 `/sites/*`, `/100%` 처럼 인코딩이 깨진 주소는 라우트가 없는 `/sites` 로 다시 써서 전역 404 를 보낸다.
+- nginx 는 등록된 도메인의 요청만 앱으로 넘기고 `Host` 를 그대로 전달한다. `X-Forwarded-Host` 는 `Host` 와 같은 값으로 덮어쓴다. next-intl 의 `Link` 머리글과 Server Action 의 출처 검사가 이 값을 먼저 읽는다. 응답에서는 hub 의 내부 주소가 든 `x-middleware-rewrite` 와 `x-nextjs-rewrite` 를 지우고, 쓰지 않는 `/_next/data/` 는 404 로 막는다.
+- 서버의 `HOSTNAME` 은 `0.0.0.0` 이나 `localhost` 로 둔다. `127.0.0.1` 이면 Next 가 다시 쓴 주소를 다른 서버로 보고 자기 자신을 계속 불러 모든 화면이 멈춘다.
+- 끝 슬래시는 proxy 가 떼고 308 로 보낸다. `//` 와 역슬래시가 든 주소는 Next 가 proxy 보다 먼저 정리해 보내므로 그 응답에는 보안 헤더가 없다.
+- `next/image` 가 로컬 파일을 읽을 때는 앱이 자기 자신에게 머리글 없는 요청을 보낸다. Host 가 없는 요청은 점이 있는 파일 주소일 때만 다시 쓰지 않고 통과시킨다. 나머지는 404 다. `next/image` 에 넘기는 로컬 경로는 `/sites/iidx-rank/iidx-logo/...` 처럼 실제 파일 경로로 쓴다. 로고 한 장으로 확인했다. `next/image` 는 svg 를 최적화하지 않고 주소를 그대로 내보내므로 svg 에는 공개 주소를 쓴다.
 - `/api/health` 는 Host 와 관계없이 답한다. badge 가 쓰던 같은 주소도 이 응답으로 유지한다.
 - blog, calendar, gumyo, resume, storage 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다. trender 는 로그인 방식이 정해지면 맞춘다.
 - blog 는 `.md` 로 끝나는 주소를 마크다운 원문 라우트로 잇는다.
@@ -510,11 +519,14 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - HSTS 는 운영에서 모든 사이트에 켠다. `gumyo.net` 에서는 `includeSubDomains` 를 빼고 시작하고, 모든 하위 도메인이 HTTPS 인지 확인한 뒤 켠다.
 - proxy 의 로그인 확인은 화면 이동을 위한 것이다. 권한은 화면, route, action 의 서버 코드에서 반드시 확인한다. hub 사이트에서는 쿠키가 있다는 이유만으로 로그인 화면에서 다른 곳으로 보내지 않는다.
 - 화면 코드는 `use-site-pathname.ts` 를 쓴다. 바꿀 곳은 `usePathname` 이 나오는 18개 파일이고 그 가운데 2개는 trip 의 테스트다. next-intl 의 `usePathname` 도 언어만 떼므로 `navigation.ts` 에서 같은 처리를 거친다.
+- `use-site-pathname.ts` 는 사이트 경로와 함께 주소에서 숨기는 기본 언어도 뗀다. 정적 화면의 서버 경로는 `/sites/scan-cropper/en/...` 이고 브라우저의 주소에는 `/en` 이 없다. 사이트 경로만 떼면 hydration 오류가 난다.
 - 서버 코드는 `revalidate-site-path.ts` 를 쓴다. 언어 경로가 있는 사이트는 `/sites/trip/[locale]/(shell)/...` 같은 경로 형식과 `page` 를 넘겨 모든 언어를 함께 갱신한다. 괄호로 묶은 폴더 이름도 적는다. 빠뜨리면 오류 없이 갱신되지 않는다. 바꿀 곳은 trip 10곳, trender 1곳이다.
 - `next/navigation` 의 `usePathname` 과 `next/cache` 의 `revalidatePath` 를 위 두 파일 밖에서 가져오면 ESLint 오류로 막는다.
-- 없는 주소는 사이트의 `[...rest]/page.tsx` 가 `notFound()` 를 부르고 그 사이트의 `not-found.tsx` 가 그린다. 언어 경로가 있으면 `[locale]/[...rest]` 다. `not-found.tsx` 가 없는 사이트에는 새로 만든다.
-- `global-not-found.tsx` 는 `next.config` 의 `experimental.globalNotFound` 가 필요하다. 이 파일과 `global-error.tsx` 에는 특정 사이트의 이름, 문구, 테마를 넣지 않는다.
-- 기본 언어를 주소에서 숨기는 사이트는 서버 주소와 여는 주소가 다르면 이동이 반복된 적이 있다. `<사이트>.localhost` 로 열어 반복되지 않는지 확인한다.
+- 없는 주소는 사이트의 `[...rest]/page.tsx` 가 `notFound()` 를 부르고 그 사이트의 `not-found.tsx` 가 그린다. 언어 경로가 있으면 `[locale]/[...rest]` 다. `[...rest]` 는 첫 화면을 받지 않으므로 첫 화면이 없는 사이트의 `/` 는 전역 404 다.
+- `notFound()` 로 나온 404 는 상태와 제목만 서버에서 오고 본문은 브라우저가 그린다. Next 의 동작이다. 브라우저가 그릴 때는 `not-found.tsx` 의 제목을 쓰지 않으므로 `[...rest]/page.tsx` 가 같은 메타데이터를 다시 내보낸다.
+- root layout 이 부른 `notFound()` 는 사이트의 `not-found.tsx` 까지 오지 않고 `src/app/not-found.tsx` 가 그린다. 언어 처리를 건너뛰는 점이 있는 주소와 resume 의 모르는 언어가 여기에 든다. root layout 의 `generateMetadata` 에서는 `notFound()` 를 부르지 않는다. 부르면 이 404 의 제목이 빈다. 제목은 `check-sites.ts` 가 검사한다.
+- `global-not-found.tsx` 는 `next.config` 의 `experimental.globalNotFound` 가 필요하다. `src/app` 바로 아래의 세 파일에는 특정 사이트의 이름, 문구, 테마를 넣지 않는다.
+- 기본 언어를 주소에서 숨기는 사이트는 서버 주소와 여는 주소가 다르면 이동이 반복된 적이 있다. `<사이트>.localhost` 로 열어 세 사이트 모두 반복되지 않는 것을 확인했다. 브라우저 언어 세 가지와 쿠키가 있고 없는 경우를 `check-sites.ts` 가 검사한다.
 
 ## 메타데이터 파일과 정적 파일
 
@@ -535,15 +547,17 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - 뜻이 같은 문구만 `src/shared/messages/common` 에 두고 `ui` 이름 아래에 넣는다.
 - 로그인 오류 문구는 사이트 문구에 남기고 키 접두사 `auth.errors.` 를 유지한다. 공통 `auth-error.ts` 는 오류를 키로 바꾸는 일만 한다.
 - 공통 컴포넌트는 번역 함수를 부르지 않고 문구를 속성으로 받는다. 한국어만 쓰는 사이트끼리 함께 쓰는 `features` 와 `entities` 는 문구를 그 폴더에 한국어로 둔다. calendar 와 gumyo 의 일정, blog 와 trender 의 마크다운이 여기에 든다. `src/shared/ui` 에는 이 예외가 없다.
-- next-intl 의 요청 설정은 앱에 하나다. proxy 가 사이트 이름을 요청 머리글 `x-site` 에 넣고 `src/app/i18n/request.ts` 가 그 값으로 문구와 시간대를 고른다. 머리글 이름은 `src/shared/constants/site.ts` 의 `SITE_REQUEST_HEADER` 하나를 함께 쓴다. 브라우저가 보낸 같은 이름의 머리글은 proxy 가 덮어쓴다. iidx-rank 의 시간대는 Asia/Tokyo 다.
+- next-intl 의 요청 설정은 앱에 하나다. proxy 가 사이트 이름을 요청 머리글 `x-site` 에 넣고 `src/app/i18n/request.ts` 가 그 값으로 문구와 시간대를 고른다. 머리글 이름은 `src/shared/constants/site.ts` 의 `SITE_REQUEST_HEADER` 하나를 함께 쓴다. 언어도 proxy 가 `x-locale`(`src/shared/i18n/locale.ts` 의 `LOCALE_REQUEST_HEADER`)에 넣는다. 네 사이트가 같은 이름을 쓴다. 브라우저가 보낸 같은 이름의 머리글은 proxy 가 덮어쓰거나 지운다. iidx-rank 의 시간대는 Asia/Tokyo 다.
 - 요청 머리글을 읽으면 그 화면은 정적으로 만들어지지 않는다. 약관처럼 정적으로 둘 화면은 뼈대의 빌드 결과를 보고 정한다. `next/root-params` 는 Route Handler 와 Server Action 에서 쓸 수 없다.
 - 전역 문구 타입은 iidx-rank, scan-cropper, storage, trip 을 모두 받게 바꾼다.
 
 ## CSS, 글꼴, 아이콘
 
-- `base.css` 는 Sharpening 의 theme, reset, layout, components 와 `mobile-input.css` 를 묶는다. 사이트의 `globals.css` 가 이것을 가져온다.
+- `base.css` 는 Sharpening 의 theme, reset, layout, components 와 `mobile-input.css` 를 묶는다. 사이트의 `globals.css` 가 이것을 가져온다. CSS 의 `@import` 와 `@source` 는 alias 를 모르므로 상대 경로로 적는다.
+- 지금 `globals.css` 에는 공통 묶음과 `@source` 만 있다. [사이트별 주의점](./site-notes.md)의 표에 적은 사이트 고유 규칙은 그 사이트를 옮길 때 더한다. resume 은 공통 묶음을 쓰지 않아 규칙을 모두 옮겼다.
 - trip 은 reset 을 쓰지 않으므로 `base.css` 대신 필요한 파일을 따로 가져온다. resume 은 토큰만 쓴다.
-- 사이트의 `globals.css` 는 Tailwind 의 자동 탐색을 끄고(`source(none)`) 공통 레이어와 자기 사이트 폴더만 `@source` 로 읽는다.
+- 사이트의 `globals.css` 는 Tailwind 의 자동 탐색을 끄고(`source(none)`) 공통 레이어와 자기 사이트 폴더만 `@source` 로 읽는다. 뺄 사이트는 `@source not` 에 하나씩 적는다. 공통 파일 하나에 모든 사이트를 빼 두고 자기 폴더를 다시 넣는 방법은 `@source not` 이 이겨서 되지 않는다. `@source` 의 경로와 목록이 맞는지, 사이트의 CSS 와 공통 CSS 가 다른 사이트의 CSS 를 `@import` 하지 않는지는 `tests/app/site-files.test.ts` 가 검사한다.
+- `global-fallback.css` 는 `base.css` 를 쓰지 않고 토큰과 필요한 색만 가져온다. Next 가 `global-error.tsx` 의 CSS 를 모든 화면에서 미리 받으므로 작게 둔다. 미리 받기만 하고 적용하지는 않는다. 브라우저 콘솔에 쓰지 않은 preload 경고가 하나 남는다.
 - iidx-rank 와 scan-cropper 는 layout 과 components CSS 를 새로 받고, badge, blog, calendar, luck, scan-cropper, storage 는 모바일 입력 규칙을 새로 받는다. 옮길 때 390px 화면을 확인한다.
 - trip 의 인쇄 CSS 는 인쇄 라우트에서만 가져온다. iidx-rank 의 스크롤바 숨김과 trip 의 dark 변형처럼 전역에 걸리는 규칙은 그 사이트의 `globals.css` 에만 둔다.
 - 본문 글꼴은 Pretendard, 고정폭 글꼴은 JetBrains Mono 다. Sharpening 토큰은 글꼴 이름만 정하고 파일을 불러오지 않는다. `fonts.css` 와 `fonts.ts` 로 옮겨 resume 을 뺀 모든 사이트가 쓴다. 글자 폭이 바뀌므로 사이트마다 줄바꿈을 확인한다.
@@ -598,9 +612,10 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - `IMAGE_DEV_ORIGIN` 은 앱 전체의 이미지 설정이 읽으므로 접두사를 붙이지 않는다.
 - `BLOG_ANALYTICS_ENABLED` 는 운영 이미지를 만들 때만 `1` 로 넣는다. 빠지면 통계가 오류 없이 꺼지므로 `check:env` 가 확인한다.
 - `TRIP_R2_PUBLIC_BASE_URL` 은 빌드할 때도 필요하다. `next.config.ts` 가 이미지 허용 주소를 여기서 읽는다.
+- 사이트 주소를 덮어쓰는 이름은 `BLOG_SITE_URL`, `CALENDAR_SITE_URL`, `GUMYO_SITE_URL`, `RESUME_SITE_URL`, `STORAGE_SITE_URL`, `TRIP_SITE_URL` 여섯 개다. proxy 는 서버를 띄울 때 한 번 읽는다. robots 처럼 빌드할 때 만드는 응답에는 빌드할 때의 값이 들어간다.
 - hub 주소는 모든 사이트가 같은 값을 쓰므로 사이트 접두사를 붙이지 않는다. 서버는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다.
 - better-auth 는 `BETTER_AUTH_URL` 과 `BETTER_AUTH_SECRET` 을 스스로 읽는다. 접두사 없는 이름을 두지 않고 사이트마다 설정에 직접 넘긴다.
-- 운영 빌드에서 hub 주소가 없으면 실패하게 한다. 개발 기본값은 `http://localhost:9999` 다.
+- 운영에서 hub 주소가 없으면 그 주소를 쓰는 요청만 이유를 기록하고 500 이 된다. storage 의 모든 주소와 hub 로 넘기는 `/api/auth` 다. 다른 사이트는 동작한다. 배포 전에 막는 일은 `check:env` 가 맡는다. 개발 기본값은 `http://localhost:9999` 다.
 - `NEXT_PUBLIC_` 값은 빌드할 때 코드에 들어간다. 시험용 hub 를 쓰는 이미지는 따로 만든다.
 - `VERCEL` 로 갈리는 조건은 모두 찾아 사이트 환경변수나 `NODE_ENV` 로 바꾼다. badge, blog, luck, scan-cropper, trip 에 있다. 조건이 거짓이 되면 오류 없이 꺼지는 기능이 있으므로 blog 의 통계와 scan-cropper 의 보안 헤더를 옮긴 뒤 확인한다.
 - 스키마는 사이트마다 두고 그 사이트의 코드가 처음 쓸 때 검사한다. 한 사이트의 누락이 전체를 막지 않게 한다. 배포 전에 모두 검사하는 `bun run check:env` 를 둔다.
@@ -619,7 +634,8 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 - 결과물은 `output: 'standalone'` 이다. OG 글꼴, `vendor/keyboard-studio`, libsql 과 sharp 의 네이티브 파일이 빠지지 않는지 뼈대에서 확인하고 `outputFileTracingIncludes` 에 새 경로를 적는다. 격리 설치의 심볼릭 링크 때문에 글꼴이 빠진 적이 있다.
 - 글꼴과 원본 파일을 `process.cwd()` 로 읽는 코드는 새 경로로 고친다.
-- 빌드 중에 hub 나 DB 를 부르는 화면을 목록으로 만든다. blog 홈, resume 의 세 언어 화면, trender 홈이 해당한다. 첫 요청에서 만들게 바꾸거나 빌드용 대체 응답을 둔다. hub 를 끈 상태에서 빌드가 끝나야 한다.
+- 빌드 중에 hub 나 DB 를 부르는 화면을 목록으로 만든다. blog 홈, resume 의 세 언어 화면, trender 홈이 해당한다. 첫 요청에서 만들게 바꾸거나 빌드용 대체 응답을 둔다. resume 은 요청마다 그리고 조회 결과만 저장한다. hub 를 끈 상태에서 빌드가 끝나야 한다.
+- 화면에 `generateStaticParams` 를 두면 빌드 때 만들지 않은 값의 응답도 저장된다. 404 도 주소마다 디스크에 쌓이므로 값이 정해져 있으면 `dynamicParams = false` 를 함께 둔다. scan-cropper 의 layout 이 그렇다.
 - `.next/cache` 는 볼륨에 두고 배포할 때 비울지 정한다. `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 를 고정하고 `deploymentId` 를 넣는다.
 - 시간대는 `TZ=UTC` 로 고정한다. 이미지는 서버와 같은 CPU 종류로 만든다.
 - 번들러는 하나로 정한다. trip 은 Turbopack 빌드가 멈춰 webpack 을 쓰고 scan-cropper 는 `turbopack.rules` 로 Tailwind 를 처리한다. 두 사이트의 무거운 화면을 넣은 뼈대에서 Turbopack 을 먼저 시험하고 멈추면 webpack 으로 정한다.
@@ -640,7 +656,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - TypeScript 는 5.9.3 하나로 맞춘다. resume 은 7, trender 는 6 을 쓰고 있다. `baseUrl` 없이 `paths` 만 쓴다. `typedRoutes` 는 내부 경로 기준이라 끈다.
 - Tailwind 는 `@tailwindcss/postcss` 하나로 처리한다.
 - ESLint 는 trip 의 메모 금지 규칙을 전체에 적용한다. lint 를 하지 않던 badge, blog, keyboard-studio, luck, resume, trender 의 오류는 사이트를 옮길 때 고친다.
-- `check:imports` 는 레이어 방향, 사이트끼리의 import, 공통 코드의 사이트 import, 순환, 상대 경로, 사이트 이름과 같은 공통 폴더, `'use server'` 의 위치를 검사하게 다시 쓴다. `AGENTS.md` 의 앱과 패키지 규칙도 이때 바꾼다.
+- `check:imports` 는 레이어 방향, 사이트끼리의 import, 공통 코드의 사이트 import, 순환, 상대 경로, 사이트 이름과 같은 공통 폴더, `'use server'` 의 위치를 검사한다. 없는 파일을 가리키는 경로, 조합한 동적 import, `index` 파일, 사이트 폴더 바로 아래의 파일, 쓸 수 없는 메타데이터 파일, iidx-rank 와 trip 의 `generateStaticParams` 도 잡는다. 검사 대상은 `src`, `tests`, `scripts` 다.
 - `.gitignore` 는 필요한 줄만 옮긴다. luck 의 `api/` 와 keyboard-studio 의 `/docs` 는 옮기지 않는다.
 - 버전이 갈린 것은 높은 쪽으로 맞추고 폼, 3D, 편집기를 확인한다: `@hookform/resolvers` 7, `@libsql/client` 0.18, `three` 0.186, TipTap 3.35.3. TipTap 은 모든 패키지를 같은 버전으로 고정한다. `@next/third-parties` 는 `next` 와 같은 버전으로 둔다.
 - trip 의 `jsdom` 26.1.0 고정은 Vercel 실행 환경 때문이다. 컨테이너에서 최신판이 동작하는지 확인한 뒤 푼다.
@@ -650,9 +666,10 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 ## 테스트
 
 - 러너는 `bun test` 하나다. keyboard-studio 의 vitest 파일은 import 를 `bun:test` 로 바꾼다.
-- 루트 preload 는 happy-dom 등록과 `server-only` 대체만 한다. 지금은 네 앱에 나뉘어 있고 두 번 등록하면 실패한다.
+- 루트 preload 는 주소 환경변수 지우기, happy-dom 등록, `server-only` 대체, 시험마다 화면을 지우는 `afterEach(cleanup)` 만 한다. Bun 은 시험에서도 `.env` 를 읽으므로 hub 주소와 시험 호스트를 지우지 않으면 개발자의 `.env` 에 따라 결과가 달라진다. 앱의 preload 를 이어 붙여 두 번 등록하면 실패한다.
+- happy-dom 을 등록하면 `Request` 에서 `Host` 와 `Cookie` 가 사라진다. 요청을 다루는 시험은 `tests/support/without-dom.ts` 의 `withoutDom()` 을 먼저 부르고 대상을 나중에 가져온다.
 - 번역 모의는 `tests/support` 의 함수로 옮기고 필요한 파일이 부른다. 치환은 실제 next-intl 의 번역 함수로 한다.
-- `mock.module` 을 쓰는 파일이 30개가 넘는다. `bun test --isolate` 로 실행한다. 모의 대상의 경로 문자열도 새 alias 로 바꾼다.
+- `mock.module` 을 쓰는 파일이 30개가 넘는다. `bun test --parallel` 로 실행한다. 파일마다 격리된다. 여러 작업을 함께 돌릴 때는 `--parallel=4` 처럼 수를 줄인다. 모의 대상의 경로 문자열도 새 alias 로 바꾼다.
 - DOM 이 필요 없는 테스트를 따로 실행할지는 첫 통합 실행의 시간과 결과를 보고 정한다.
 
 ## gumyo.net
@@ -679,7 +696,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - 옮긴 사이트의 `apps/<앱>` 은 비교가 끝날 때까지 남기고 고치지 않는다. 운영은 원본 레포에서 나가므로 배포에 영향이 없다.
 - 원본 레포에 수정이 생기면 옮긴 쪽에 반영할 목록을 `docs/PROCESS.md` 에 적는다.
 - 파일을 옮기는 커밋과 포맷만 바꾸는 커밋을 나눈다.
-- hub 저장소의 `tools/compare` 와 이 레포의 `docs/utils/local-hub/stack.ts` 는 blog, calendar, resume, storage 를 `apps/` 경로로 읽는다. `apps/` 를 지우기 전에 앱 하나와 Host 기준으로 바꾼다. hub 쪽은 별도 worktree 에서 고친다.
+- hub 저장소의 `tools/compare` 와 이 레포의 `docs/utils/local-hub/stack.ts` 는 blog, calendar, resume, storage 를 `apps/` 경로로 읽는다. 루트에 `src/proxy.ts` 가 있는 동안에는 커밋 `3ceb6e3` 을 따로 받은 폴더를 읽게 한다. `apps/` 를 지우기 전에 앱 하나와 Host 기준으로 바꾼다. hub 쪽은 별도 worktree 에서 고친다.
 - 개발 주소가 바뀌므로 `allowedDevOrigins`, better-auth 주소, storage 와 calendar 의 화면 점검 도구, `local-hub` 의 허용 주소를 함께 바꾼다.
 
 ## 구현 순서
@@ -699,27 +716,31 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 ## 1단계. 루트 설정과 검사
 
-- 단일 `package.json`, `tsconfig.json`, ESLint, Prettier, `.gitignore`, `bunfig.toml`, 다시 쓴 `check:imports`, 갱신한 `AGENTS.md` 를 만든다. PROCESS 의 C1 이다.
+- 단일 `package.json`, `tsconfig.json`, `next.config.ts`, ESLint, Prettier, PostCSS, `.gitignore`, `bunfig.toml`, 다시 쓴 `check:imports`, 갱신한 `AGENTS.md` 를 만든다. PROCESS 의 C1 이다.
+- 검사기가 읽는 `src/shared/constants/site.ts` 도 이때 만든다. 이름과 언어 칸은 2단계에서 더한다.
+- `typecheck` 는 `tsc --noEmit` 만 돌린다. `app` 폴더가 없으면 `next typegen` 이 실패하므로 2단계에서 앞에 붙인다. `check:env` 는 환경변수 스키마가 처음 생길 때 만든다.
 
 완료 기준:
 
-- [ ] 빈 `src` 에서 타입 검사, lint, 테스트 명령이 돈다
-- [ ] 일부러 넣은 역방향 import, 다른 사이트 import, 순환 import 를 `check:imports` 가 잡는다
-- [ ] `apps/` 는 이 명령의 대상이 아니다
+- [x] 화면이 없는 `src` 에서 타입 검사, lint, 테스트 명령이 돈다
+- [x] 일부러 넣은 역방향 import, 다른 사이트 import, 순환 import 를 `check:imports` 가 잡는다
+- [x] `apps/` 는 이 명령의 대상이 아니다
 
 ## 2단계. 주소와 화면 뼈대
 
 - 사이트 표, `proxy.ts`, 경로 hook, 재검증 함수, next-intl 요청 설정, 공통 CSS 와 글꼴, `site-document.tsx`, `site-providers.client.tsx`, 전역 404 와 오류 화면을 만든다.
-- 시험용으로 keyboard-studio 첫 화면, 번역을 쓰는 trip 과 iidx-rank 화면 하나씩, iidx-rank 로고 한 장을 넣는다.
+- 환경변수의 이름만 적은 `.env.example` 을 루트에 만든다. 사이트를 옮길 때 그 사이트의 이름을 더한다.
+- 시험용 화면은 레포에 넣지 않았다. 임시 복사본에 keyboard-studio 첫 화면, trip 의 개발자 안내와 방침, iidx-rank 의 방침과 로고를 넣어 운영 빌드로 확인했다. [점검 기록](../../quality-assurance/2026-12-25-single-app-skeleton.md) 사이트를 옮기기 전까지 첫 화면은 전역 404, 나머지 주소는 그 사이트의 404 다.
+- 사이트의 문구 파일에는 404 화면과 메타데이터가 쓰는 키만 있다. 키 이름과 글자는 원본과 같으므로 사이트를 옮길 때 원본 전체로 바꾼다.
 
 완료 기준:
 
-- [ ] `<사이트>.localhost` 마다 맞는 화면과 404 가 나온다
-- [ ] `/sites/*` 직접 요청과 등록되지 않은 Host 는 404 다
-- [ ] `robots.txt`, `favicon.ico`, `icon.svg`, `next/image` 로컬 파일이 사이트별로 나온다
-- [ ] trip 과 iidx-rank 의 문구가 섞이지 않는다
-- [ ] 사이트 CSS 에 다른 사이트의 클래스가 없다
-- [ ] 보안 헤더가 사이트별로 맞고 이동 응답에도 있다
+- [x] `<사이트>.localhost` 마다 맞는 화면과 404 가 나온다
+- [x] `/sites/*` 직접 요청과 등록되지 않은 Host 는 404 다
+- [x] `robots.txt`, `favicon.ico`, `icon.svg`, `next/image` 로컬 파일이 사이트별로 나온다
+- [x] trip 과 iidx-rank 의 문구가 섞이지 않는다
+- [x] 사이트 CSS 에 다른 사이트의 클래스가 없다
+- [x] 보안 헤더가 사이트별로 맞고 이동 응답에도 있다
 
 ## 3단계. 컨테이너 빌드 시험
 
@@ -858,6 +879,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - [ ] hub 의 연동 검사가 통과한다
 - [ ] 공통 파일 이름표와 Sharpening 대조표에 빈칸이 없다
 - [ ] 서버 cron 이 사이트별 Host 와 비밀 값으로 주소를 불러 성공한다
+- [ ] nginx 를 거친 응답에 `x-middleware-rewrite` 와 `x-nextjs-rewrite` 가 없고 `/_next/data/` 는 404 다
 
 ## 15단계. 비교와 전환
 

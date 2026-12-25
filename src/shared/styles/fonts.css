@@ -1,0 +1,6 @@
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css' layer(base);
+
+:root {
+    --sp-font-mono:
+        var(--font-jetbrains-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+}

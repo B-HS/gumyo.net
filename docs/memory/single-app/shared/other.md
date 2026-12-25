@@ -83,7 +83,14 @@ import { cn } from '@sharpening/core/lib/cn' // (...inputs: ClassValue[]) => str
 새 파일: `src/shared/constants/site.ts`
 
 ```ts
-type SiteConfig = { name: string; origin: string; devHost: string; envPrefix: string; originOverride: 'always' | 'development' | null }
+type SiteConfig = {
+    name: string
+    origin: string
+    envPrefix: string
+    originOverride: 'always' | 'development' | null
+    defaultLocale: Locale
+    localePathPrefix: Partial<Record<Locale, string>>
+}
 export type SiteId = keyof typeof SITES
 ```
 
@@ -607,7 +614,7 @@ AnimatedProgress: FC<{ value: number; label: string; className?: string }>
 새 파일. 구조 문서의 1단계에서 만든다.
 
 - `bunfig.toml`: 준비 파일을 지정한다
-- `tests/setup.ts`: happy-dom 등록과 `server-only` 대체만 한다
+- `tests/setup.ts`: 주소 환경변수 지우기, happy-dom 등록, `server-only` 대체, `afterEach(cleanup)` 만 한다
 - `tests/support/`: 필요한 파일이 부르는 함수. 번역 모의는 `tests/support/next-intl.ts` 다
 
 ```ts

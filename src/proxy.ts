@@ -1,0 +1,96 @@
+import { type NextRequest, NextResponse } from 'next/server'
+import { createServerHubUrl } from '@shared/api/hub-url'
+import { getSiteRoot, SITE_REQUEST_HEADER, type SiteId, SITES_ROOT } from '@shared/constants/site'
+import { LOCALE_REQUEST_HEADER } from '@shared/i18n/locale'
+import { COMMON_SECURITY_HEADERS, createStrictTransportSecurity } from '@shared/proxy/security-headers'
+import { SITE_PROXY_CONFIG } from '@shared/proxy/site-proxy-config'
+import { redirectToLogin } from '@shared/proxy/session-step'
+import { findSiteByHost, isProductionHost } from '@shared/server/site-origin'
+
+const HEALTH_PATH = '/api/health'
+const API_PATH = /^\/api(?:\/|$)/
+const HUB_AUTH_PATH = /^\/api\/auth(?:\/|$)/
+const OUTER_SLASHES = /^\/+|\/+$/g
+const PERMANENT_REDIRECT = 308
+
+const createUrl = (request: NextRequest, pathname: string) => {
+    const url = new URL(request.url)
+    url.pathname = pathname
+    return url
+}
+
+const isDecodable = (pathname: string) => {
+    try {
+        decodeURIComponent(pathname)
+        return true
+    } catch {
+        return false
+    }
+}
+
+const rewriteToNotFound = (request: NextRequest) => NextResponse.rewrite(createUrl(request, SITES_ROOT))
+
+const withHeaders = (response: NextResponse, headers: Record<string, string>) => {
+    Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value))
+    return response
+}
+
+const getSiteHeaders = (request: NextRequest, site: SiteId, host: string) => {
+    const { getResponseHeaders, hasSubdomainsOutsideApp = false } = SITE_PROXY_CONFIG[site]
+    const isProduction = isProductionHost(site, host)
+
+    return {
+        ...COMMON_SECURITY_HEADERS,
+        ...(isProduction
+            ? { 'Strict-Transport-Security': createStrictTransportSecurity({ shouldIncludeSubDomains: !hasSubdomainsOutsideApp }) }
+            : {}),
+        ...getResponseHeaders?.({ pathname: request.nextUrl.pathname, isProductionHost: isProduction }),
+    }
+}
+
+const routeToSite = (request: NextRequest, site: SiteId) => {
+    const { pathname, search } = request.nextUrl
+    const { dottedPagePattern, isHubAuthForwarded = false, resolveLocale, rewrites = [], session } = SITE_PROXY_CONFIG[site]
+
+    if (pathname === SITES_ROOT || pathname.startsWith(`${SITES_ROOT}/`) || !isDecodable(pathname)) return rewriteToNotFound(request)
+    if (pathname !== '/' && pathname.endsWith('/')) {
+        return NextResponse.redirect(createUrl(request, `/${pathname.replace(OUTER_SLASHES, '')}`), PERMANENT_REDIRECT)
+    }
+    if (isHubAuthForwarded && HUB_AUTH_PATH.test(pathname)) return NextResponse.rewrite(createServerHubUrl(`${pathname}${search}`))
+
+    const isFile = pathname.includes('.') && !dottedPagePattern?.test(pathname)
+    const isPage = !isFile && !API_PATH.test(pathname)
+    const localeStep = isPage ? resolveLocale?.(request) : undefined
+    if (localeStep?.kind === 'redirect') return localeStep.response
+
+    const page = localeStep ?? { pathname, localePrefix: '', localeSegment: '', responseHeaders: [] }
+    const loginRedirect = isPage && session !== undefined ? redirectToLogin(request, session, page) : null
+    if (loginRedirect !== null) return loginRedirect
+
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set(SITE_REQUEST_HEADER, site)
+    requestHeaders.delete(LOCALE_REQUEST_HEADER)
+    if (localeStep !== undefined) requestHeaders.set(LOCALE_REQUEST_HEADER, localeStep.locale)
+
+    const rewrite = rewrites.find(({ pattern }) => pattern.test(page.pathname))
+    const routePath = rewrite === undefined ? page.pathname : page.pathname.replace(rewrite.pattern, rewrite.destination)
+    const response = NextResponse.rewrite(createUrl(request, `${getSiteRoot(site)}${page.localeSegment}${routePath === '/' ? '' : routePath}`), {
+        request: { headers: requestHeaders },
+    })
+    page.responseHeaders.forEach(([name, value]) => response.headers.append(name, value))
+    return response
+}
+
+export const proxy = (request: NextRequest) => {
+    const { pathname } = request.nextUrl
+    const host = request.headers.get('host')
+    const isInternalFileRequest = host === null && pathname.includes('.')
+    if (pathname === HEALTH_PATH || isInternalFileRequest) return withHeaders(NextResponse.next(), COMMON_SECURITY_HEADERS)
+
+    const site = host === null ? null : findSiteByHost(host)
+    if (host === null || site === null) return withHeaders(rewriteToNotFound(request), COMMON_SECURITY_HEADERS)
+
+    return withHeaders(routeToSite(request, site), getSiteHeaders(request, site, host))
+}
+
+export const config = { matcher: ['/((?!_next/static|_next/image).*)'] }

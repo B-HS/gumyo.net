@@ -265,6 +265,7 @@ type PageNoticeProps = PropsWithChildren<{ title: ReactNode; description?: React
 
 사이트마다 다른 것:
 
+- 2단계에서는 404 와 전역 오류가 쓰는 `title`, `description`, `role`, `children` 만 가장 단순한 모양으로 만들었다. 모양과 나머지 속성은 시안이 정해지면 맞춘다.
 - `section` 과 `h1` 만 그린다. `main` 과 화면 높이는 라우트 파일이 정한다. blog 는 `site-main.tsx` 안에 넣는다.
 - 버튼은 `children`, 그림은 `media` 로 넘긴다. `media` 의 크기는 부르는 쪽이 정한다. blog 는 64px 칸, trip 은 지구본이다.
 - 오류 화면은 blog 와 storage 의 카드 모양을 버리고 가운데 정렬로 맞춘다. 경고 아이콘을 `media` 에 넣고 `retry-button.tsx` 를 쓴다.

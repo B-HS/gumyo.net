@@ -1,0 +1,10 @@
+{
+    "seo": {
+        "title": "Document Scanner & Cropper — Free Online Scan",
+        "description": "Turn a phone photo into a flat, clean scan. Drag four corners, correct perspective, and download PNG or JPG. All processing stays in your browser — no upload."
+    },
+    "notFound": {
+        "title": "Page not found",
+        "description": "This path does not exist. The scanner is available on the home page."
+    }
+}

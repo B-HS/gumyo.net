@@ -1,11 +1,17 @@
 # b-hub 와 앱을 로컬에서 함께 띄우기
 
-b-hub `rust-migration` 브랜치의 Rust 서버와 이 레포의 blog, calendar, storage, resume 를 한 번에 띄운다. 운영 서버와 운영 데이터는 쓰지 않는다.
+b-hub `rust-migration` 브랜치의 Rust 서버와 합치기 전의 blog, calendar, storage, resume 를 한 번에 띄운다. 운영 서버와 운영 데이터는 쓰지 않는다.
 
 ## 준비
 
 - Docker 와 Rust(`rustup`)
 - b-hub 를 `~/personal-repo/b-hub` 에 `rust-migration` 브랜치로 받는다. 다른 위치면 `HUB_DIR` 로 알린다.
+- 이 레포의 커밋 `3ceb6e3` 을 옆 폴더 `gumyo.net-apps` 에 따로 받는다. 다른 위치면 `APPS_REPO_DIR` 로 알린다. 작업 폴더의 `apps/` 에서는 루트의 `src/proxy.ts` 가 걸려 blog 와 resume 이 뜨지 않는다. [이유](../../memory/workspace-pitfalls.md)
+
+```sh
+git worktree add --detach ../gumyo.net-apps 3ceb6e3
+cd ../gumyo.net-apps && bun install --frozen-lockfile
+```
 
 처음 한 번, 그리고 b-hub 코드가 바뀔 때 서버를 빌드한다. SQL 을 컴파일할 때 확인하므로 DB 가 먼저 떠 있어야 한다. Homebrew 로 `rustup` 을 설치했다면 `export PATH="$(brew --prefix rustup)/bin:$PATH"` 를 먼저 실행한다.
 

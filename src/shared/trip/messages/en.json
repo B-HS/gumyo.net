@@ -1,0 +1,13 @@
+{
+    "metadata": {
+        "home": {
+            "description": "Day-by-day itineraries, travel times, booking checklists and trip info — organized in one place with your travel companions."
+        },
+        "notFound": {
+            "title": "We couldn't find that page",
+            "description": "The address may have changed or the page may have been deleted. Choose where to go next below.",
+            "goHome": "Go home",
+            "myTrips": "My trips"
+        }
+    }
+}

@@ -1,0 +1,45 @@
+import { describe, expect, test } from 'bun:test'
+import type { SiteId } from '@shared/constants/site'
+import { withoutDom } from '@tests/support/without-dom'
+
+await withoutDom()
+
+Object.assign(process.env, {
+    NODE_ENV: 'production',
+    NEXT_PUBLIC_HUB_API_URL: 'https://hub.example.test',
+    NEXT_PUBLIC_HUB_UPLOAD_URL: 'https://upload.example.test/files',
+})
+
+const { NextRequest } = await import('next/server')
+const { SITE_PROXY_CONFIG } = await import('@shared/proxy/site-proxy-config')
+
+const FIXED_POLICY = "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+
+const readPolicy = (site: SiteId) =>
+    SITE_PROXY_CONFIG[site].getResponseHeaders?.({ pathname: '/', isProductionHost: true })['Content-Security-Policy']
+
+describe('운영의 CSP', () => {
+    test('luck 은 인라인만 더 허용한다', () => {
+        expect(readPolicy('luck')).toBe(
+            `${FIXED_POLICY}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'`,
+        )
+    })
+
+    test('scan-cropper 는 사진 해석에 필요한 eval 과 blob 을 허용한다', () => {
+        expect(readPolicy('scan-cropper')).toBe(
+            `${FIXED_POLICY}; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests`,
+        )
+    })
+
+    test('storage 는 파일과 아바타의 주소를 허용한다', () => {
+        expect(readPolicy('storage')).toBe(
+            `${FIXED_POLICY}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://hub.example.test https://upload.example.test https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com; font-src 'self'`,
+        )
+    })
+})
+
+test('운영에서 storage 의 언어 쿠키는 HTTPS 로만 보낸다', () => {
+    const step = SITE_PROXY_CONFIG.storage.resolveLocale?.(new NextRequest('https://storage.gumyo.net/'))
+
+    expect(step).toMatchObject({ responseHeaders: [['set-cookie', expect.stringContaining('; Secure')]] })
+})

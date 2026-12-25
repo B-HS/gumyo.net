@@ -38,7 +38,7 @@ b-hub 와 함께 시험할 때:
 | hub 는 API 만 맡고 관리 화면은 `gumyo.net/admin`, `gumyo.net/manage` 에 둔다 | |
 | 커밋 이력은 옮기지 않는다 | 이력 보존: 사용자가 원하지 않았다. 원본 커밋 번호만 기록했다 |
 | 작업은 `dev`, 배포는 `main` | |
-| 앱 안에서는 alias, 앱 밖은 `@gumyo/*` 패키지로만 가져온다 | `tsconfig` 로 다른 workspace 를 가리키기: Vercel 이 다시 배포할 앱을 고르지 못한다 |
+| alias 는 레이어마다 하나로 두고, 사이트 폴더끼리는 서로 가져오지 않는다. 함께 쓰는 코드는 레이어 바로 아래에 둔다 | |
 | 화면이 크게 바뀌는 앱은 시안을 먼저 확인받는다 | |
 | resume 는 배치를 바꾸지 않는다 | 다른 앱처럼 개편: 제출용 문서라 맞지 않는다 |
 | 로컬에서는 b-hub 앞에 중계를 둔다 | b-hub 가 `localhost` 를 허용하게 하기: 배포용과 동작이 갈라진다 |
@@ -63,8 +63,8 @@ git 에 없는 것은 Docker, Bun, Rust, 그리고 `.env` 파일의 값이다. �
 1. Bun 1.4.5 이상과 Docker 를 설치한다.
 2. `git clone -b dev https://github.com/B-HS/gumyo.net` 으로 받고 `bun install` 을 실행한다.
 3. `bun run check:imports` 가 통과하면 설치가 끝난 것이다.
-4. 앱 하나만 볼 때는 `bun run --cwd apps/<앱> dev` 를 실행한다. blog 와 resume 는 환경변수가 없으면 운영 API 를 읽는다.
-5. b-hub 와 함께 볼 때는 [local-hub](./utils/local-hub/README.md) 를 따른다. b-hub 는 `rust-migration` 브랜치로 받는다.
+4. 합치기 전의 앱 하나만 볼 때는 `bun run --cwd apps/<앱> dev` 를 실행한다. blog, keyboard-studio, resume, trender 는 [커밋 `3ceb6e3` 을 따로 받은 폴더](./memory/workspace-pitfalls.md)에서 실행한다. blog 와 resume 는 환경변수가 없으면 운영 API 를 읽는다.
+5. b-hub 와 함께 볼 때는 [local-hub](./utils/local-hub/README.md) 를 따른다. b-hub 는 `rust-migration` 브랜치로, 앱은 커밋 `3ceb6e3` 으로 따로 받는다.
 
 DB 를 쓰는 앱(trip, trender, iidx-rank, luck)에 필요한 환경변수 이름은 앱의 문서나 코드에 있다. 기존 `.env` 를 그대로 옮기면 운영 DB 에 연결될 수 있으므로 띄우기 전에 주소를 확인한다.
 

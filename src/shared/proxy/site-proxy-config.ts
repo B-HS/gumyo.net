@@ -1,0 +1,115 @@
+import type { NextRequest } from 'next/server'
+import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
+import { type SiteId, SITES } from '@shared/constants/site'
+import { LOCALES } from '@shared/i18n/locale'
+import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
+import { createLocaleRouting, routing } from '@shared/i18n/routing'
+import { createCookieLocaleReader } from '@shared/proxy/locale-step'
+import { createContentSecurityPolicy } from '@shared/proxy/security-headers'
+import type { SessionStepConfig } from '@shared/proxy/session-step'
+
+type SiteResponseContext = { pathname: string; isProductionHost: boolean }
+
+export type SiteProxyConfig = {
+    resolveLocale?: (request: NextRequest) => LocaleStepResult
+    dottedPagePattern?: RegExp
+    session?: SessionStepConfig
+    isHubAuthForwarded?: boolean
+    hasSubdomainsOutsideApp?: boolean
+    rewrites?: readonly { pattern: RegExp; destination: string }[]
+    getResponseHeaders?: (context: SiteResponseContext) => Record<string, string>
+}
+
+const INLINE = "'unsafe-inline'"
+const EVAL = "'unsafe-eval'"
+const PAGE_SCRIPT_SOURCES = process.env.NODE_ENV === 'production' ? [INLINE] : [INLINE, EVAL]
+
+const STORAGE_FILE_HOSTS = ['https://blogimg.gumyo.net', 'https://*.r2.cloudflarestorage.com']
+const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
+
+const SCAN_CROPPER_FILE_HEADERS: Readonly<Record<string, Record<string, string>>> = {
+    '/sw.js': { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Service-Worker-Allowed': '/' },
+    '/sw-assets.json': { 'Cache-Control': 'no-store' },
+}
+
+export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
+    'badge': {},
+    'blog': {
+        isHubAuthForwarded: true,
+        rewrites: [{ pattern: /^\/article\/(\d+)\.md$/, destination: '/md/article/$1' }],
+    },
+    'calendar': {
+        isHubAuthForwarded: true,
+        session: { protectedPatterns: [/^\/calendar(?:\/|$)/], loginPath: '/login' },
+    },
+    'gumyo': { isHubAuthForwarded: true, hasSubdomainsOutsideApp: true },
+    'iidx-rank': { resolveLocale: createLocaleRewriter({ routing }) },
+    'keyboard-studio': {},
+    'luck': {
+        getResponseHeaders: () => ({
+            'Content-Security-Policy': createContentSecurityPolicy({
+                script: PAGE_SCRIPT_SOURCES,
+                style: [INLINE],
+                img: ['data:'],
+                connect: [],
+                font: [],
+            }),
+        }),
+    },
+    'resume': { isHubAuthForwarded: true },
+    'scan-cropper': {
+        resolveLocale: createLocaleRewriter({
+            routing: createLocaleRouting({
+                defaultLocale: SITES['scan-cropper'].defaultLocale,
+                localeDetection: false,
+                localeCookie: false,
+                alternateLinks: false,
+            }),
+            redirectStatus: 308,
+        }),
+        getResponseHeaders: ({ pathname, isProductionHost }) => ({
+            'Content-Security-Policy': createContentSecurityPolicy(
+                {
+                    script: [INLINE, EVAL],
+                    style: [INLINE],
+                    img: ['data:', 'blob:'],
+                    connect: [],
+                    font: ['data:'],
+                    media: ['blob:'],
+                    worker: ['blob:'],
+                    child: ['blob:'],
+                    manifest: [],
+                },
+                { shouldUpgradeInsecureRequests: isProductionHost },
+            ),
+            ...SCAN_CROPPER_FILE_HEADERS[pathname],
+        }),
+    },
+    'storage': {
+        isHubAuthForwarded: true,
+        resolveLocale: createCookieLocaleReader({
+            cookieName: 'storage-locale',
+            defaultLocale: SITES.storage.defaultLocale,
+            renamedValues: { jp: 'ja' },
+        }),
+        getResponseHeaders: () => ({
+            'Content-Security-Policy': createContentSecurityPolicy({
+                script: PAGE_SCRIPT_SOURCES,
+                style: [INLINE],
+                img: ['blob:', 'data:', ...STORAGE_FILE_HOSTS, ...STORAGE_AVATAR_HOSTS],
+                connect: [...new Set([getHubUrl(), getHubUploadUrl()].map((url) => new URL(url).origin)), ...STORAGE_FILE_HOSTS],
+                font: [],
+            }),
+        }),
+    },
+    'trender': {},
+    'trip': {
+        resolveLocale: createLocaleRewriter({ routing }),
+        dottedPagePattern: new RegExp(`^(?:/(?:${LOCALES.join('|')}))?/u/[^/]+$`),
+        session: {
+            cookiePrefix: 'trip',
+            protectedPatterns: [/^\/trips(?:\/|$)/, /^\/settings(?:\/|$)/, /^\/boards\/[^/]+\/new$/, /^\/boards\/[^/]+\/[^/]+\/edit$/],
+            loginPath: '/login',
+        },
+    },
+}
