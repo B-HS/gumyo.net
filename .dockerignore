@@ -29,9 +29,3 @@ Dockerfile
 .dockerignore
 deploy/*
 !deploy/container
-
-# 합치기 전의 앱은 설치 목록만 넘긴다. bun.lock 이 workspace 의 package.json 을 모두 확인한다
-apps/*/*
-!apps/*/package.json
-packages/*/*
-!packages/*/package.json

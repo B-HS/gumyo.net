@@ -56,8 +56,6 @@ const eslintConfig = defineConfig([
         rules: restrictImports(RESTRICTED_IMPORTS.filter((restriction) => restriction !== allowed)),
     })),
     globalIgnores([
-        'apps/**',
-        'packages/**',
         'docs/**',
         'cloudflare/**',
         'vendor/**',

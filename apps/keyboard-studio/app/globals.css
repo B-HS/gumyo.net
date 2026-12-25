@@ -1,6 +1,0 @@
-@import 'tailwindcss';
-@import '@sharpening/core/theme';
-@import '@sharpening/css/reset';
-@import '@sharpening/css/layout';
-@import '@sharpening/css/components';
-@import '@gumyo/mobile-input/mobile-input.css';

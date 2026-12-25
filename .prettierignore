@@ -6,8 +6,6 @@ bun.lock
 /build
 /dist
 /coverage
-/apps
-/packages
 /docs
 /drizzle
 /vendor

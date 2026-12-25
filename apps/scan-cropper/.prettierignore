@@ -1,8 +1,0 @@
-node_modules
-.next
-bun.lock
-next-env.d.ts
-.agents
-src/app/icon.svg
-public/sw.js
-public/sw-assets.json

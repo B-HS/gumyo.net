@@ -1,6 +1,6 @@
 # gumyo.net
 
-사이트 13개를 Next.js 앱 하나로 합쳤다. 코드는 레포 루트의 `src/` 에 쓴다. `apps/*` 와 `packages/*` 는 합치기 전의 앱 11개와 공용 패키지다. 옮긴 사이트와 비교하려고 남겨 두었으므로 고치지 않는다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md`, 환경변수는 `docs/memory/environment.md`, 사이트마다의 규칙은 `docs/memory/sites/`, 폴더와 파일의 이름은 `docs/memory/single-app/structure.md` 에 있다.
+사이트 13개를 Next.js 앱 하나로 합쳤다. 코드는 레포 루트의 `src/` 에 쓴다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md`, 환경변수는 `docs/memory/environment.md`, 사이트마다의 규칙은 `docs/memory/sites/`, 폴더와 파일의 이름은 `docs/memory/single-app/structure.md` 에 있다.
 
 ## 레이어
 
@@ -24,7 +24,6 @@
 ## 의존성
 
 - 코드에서 가져오는 패키지는 루트 `package.json` 에 모두 선언한다. 격리 설치라서 선언하지 않으면 찾지 못한다. 쓰는 코드와 함께 넣고, 쓰지 않게 되면 함께 뺀다.
-- 버전이 `workspaces.catalog` 에 있으면 `catalog:` 로 쓴다.
 
 ## 화면
 

@@ -1,9 +1,0 @@
-import type ko from '@shared/messages/ko.json'
-import type { routing } from '@shared/i18n/routing'
-
-declare module 'next-intl' {
-    interface AppConfig {
-        Locale: (typeof routing.locales)[number]
-        Messages: typeof ko
-    }
-}
