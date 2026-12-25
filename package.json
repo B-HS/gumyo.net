@@ -89,9 +89,9 @@
     },
     "dependencies": {
         "@libsql/client": "^0.18.0",
-        "@sharpening/core": "1.0.0",
-        "@sharpening/css": "1.0.0",
-        "@sharpening/scrollbar-toc": "1.0.0",
+        "@sharpening/core": "1.1.0",
+        "@sharpening/css": "1.1.0",
+        "@sharpening/scrollbar-toc": "1.1.0",
         "@tanstack/react-query": "catalog:",
         "@tiptap/core": "catalog:",
         "@tiptap/pm": "catalog:",

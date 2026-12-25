@@ -81,11 +81,11 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 - [x] B3. luck 시안 (U5, U15). 2026-12-25 승인. 당첨번호를 가장 크게 두고 그 아래에 로또 용지와 최근 20회 표를 잇는 화면
 
 - [x] B4. 합치면서 모양이 달라지는 공통 조각을 blog 기준으로 맞추고, 달라지는 곳을 시안으로 보여 주기 (U6, U7, U15). 기준: 사이트마다 달라지는 곳이 지금과 바뀐 뒤로 모두 나와 있고 승인받았다. 2026-12-25 승인. [기준](./memory/single-app/ui-spec.md)
-- [ ] S5. 시안에 필요한 Sharpening 보강: `DatePicker` 직접 입력, `ImageLightbox` 의 불러오는 중과 실패, `MediaImage` 실패 문구, `SidebarNavItem` 오른쪽 값, `CodeBlock` 의 주소 색 결함 (U7)
+- [x] S5. 시안에 필요한 Sharpening 보강: `DatePicker` 직접 입력, `ImageLightbox` 의 불러오는 중과 실패, `MediaImage` 실패 문구, `SidebarNavItem` 오른쪽 값, `CodeBlock` 의 주소 색 결함 (U7). `1.1.0` 으로 게시했고 새 앱이 쓴다. 단축키로 저장하는 화면은 저장하기 전에 날짜 입력을 먼저 확정해야 한다
 
 앱을 합치기 전에 끝낼 것:
 
-- [x] S1. Sharpening 에 언어별 문구 속성 추가 (U7). `LocaleProvider` 와 `labels` 를 넣어 `1.0.0` 으로 게시했다. 새 앱은 `1.0.0` 을 쓴다. `^0.3.0` 범위로는 받지 못하므로 버전을 직접 바꾼다
+- [x] S1. Sharpening 에 언어별 문구 속성 추가 (U7). `LocaleProvider` 와 `labels` 를 넣어 `1.0.0` 으로 게시했다. `^0.3.0` 범위로는 받지 못하므로 버전을 직접 바꾼다
 - [x] S2. 운영 중인 trender 의 로그인 정리. 원본 레포에 배포했다(`69a1976`). 이미 로그인한 세션과 저장한 북마크는 그대로다
 - [x] S3. trender 의 기존 북마크를 hub 계정에 하나씩 연결하는 도구 (U9). 기준: 시험용 DB 에서 목록 보기, 연결, 되돌리기를 확인했다. hub 의 `feat/trender` 브랜치에 있다
 - [x] S4. KiCad 의 설치 여부와 필요한 이유를 hub 레포의 문서에 기록
