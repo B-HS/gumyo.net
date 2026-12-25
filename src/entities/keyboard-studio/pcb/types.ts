@@ -1,0 +1,53 @@
+import { DIODE_OFFSET_BELOW_SWITCH_MM } from '@entities/keyboard-studio/pcb/constants'
+
+export type MatrixAssignment = {
+    rows: number
+    cols: number
+    perKey: { row: number; col: number }[]
+    source: 'labels' | 'positional'
+    warnings?: string[]
+}
+
+export type DiodeKind = 'do-35' | 'sod-123'
+
+export type SwitchMount = 'solder' | 'hotswap'
+
+export type PcbOptions = {
+    diodesOnBack: boolean
+    diode: DiodeKind
+    switchMount: SwitchMount
+    diodeOffsetXMm: number
+    diodeOffsetYMm: number
+    stabFootprints: boolean
+    switchRotation: 0 | 90 | 180 | 270
+}
+
+export const DEFAULT_PCB_OPTIONS: PcbOptions = {
+    diodesOnBack: true,
+    diode: 'do-35',
+    switchMount: 'solder',
+    diodeOffsetXMm: 0,
+    diodeOffsetYMm: DIODE_OFFSET_BELOW_SWITCH_MM,
+    stabFootprints: true,
+    switchRotation: 0,
+}
+
+export type SwitchNetAssignment = {
+    colNet: number
+    junctionNet: number
+    rowNet: number
+}
+
+export type EncoderNetAssignment = {
+    encoderIndex: number
+    aNet: number
+    bNet: number
+    gndNet: number
+}
+
+export type Netlist = {
+    nets: string[]
+    switchNets: SwitchNetAssignment[]
+    encoderNets: (EncoderNetAssignment | null)[]
+    gndNet: number
+}

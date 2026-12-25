@@ -20,11 +20,12 @@ export type HexColorInputProps = {
 const DEFAULT_PICKER_COLOR = '#000000'
 
 /**
- * Hex text input with the native color input. The text is committed on Enter, on blur and when the input is removed, the native color once its picker is done.
+ * Hex text input with the native color input. The text is committed on Enter, on blur and when the input is removed, the native color once its picker is done, on a press elsewhere on the page and when the input is removed.
  * `onPreview` receives the colors passed on the way. A wrong text goes back to `value`.
  */
 export const HexColorInput: FC<HexColorInputProps> = ({ id, value, label, pickerLabel, placeholder, onCommit, onPreview, className }) => {
     const pickerRef = useRef<HTMLInputElement>(null)
+    const isPickerSettledRef = useRef(false)
     const [draft, setDraft] = useState<{ text: string; baseValue: string } | null>(null)
     const [pickerColor, setPickerColor] = useState<string | null>(null)
 
@@ -47,13 +48,20 @@ export const HexColorInput: FC<HexColorInputProps> = ({ id, value, label, picker
     }
 
     const previewColor = (color: string) => {
+        isPickerSettledRef.current = false
         setPickerColor(color)
         onPreview?.(color)
     }
 
     const commitPickerColor = useEffectEvent((color: string) => {
+        if (isPickerSettledRef.current) return
+
+        isPickerSettledRef.current = true
         setPickerColor(null)
         onCommit(color)
+    })
+    const commitPreviewedColor = useEffectEvent(() => {
+        if (pickerColor !== null) commitPickerColor(pickerColor)
     })
     const commitRemovedText = useEffectEvent(commitText)
 
@@ -66,7 +74,19 @@ export const HexColorInput: FC<HexColorInputProps> = ({ id, value, label, picker
         return () => picker.removeEventListener('change', handleChange)
     }, [])
 
-    useEffect(() => () => commitRemovedText(), [])
+    useEffect(() => {
+        const handlePointerDown = () => commitPreviewedColor()
+        window.addEventListener('pointerdown', handlePointerDown, { capture: true })
+        return () => window.removeEventListener('pointerdown', handlePointerDown, { capture: true })
+    }, [])
+
+    useEffect(
+        () => () => {
+            commitPreviewedColor()
+            commitRemovedText()
+        },
+        [],
+    )
 
     return (
         <div data-slot='hex-color-input' className={cn('flex min-w-0 items-center gap-1.5', className)}>

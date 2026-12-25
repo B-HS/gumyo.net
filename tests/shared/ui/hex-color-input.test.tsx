@@ -51,3 +51,19 @@ test('색을 끄는 동안은 미리 보이고 고르기를 마치면 한 번 �
     fireEvent(picker, new Event('change', { bubbles: true }))
     expect(onCommit.mock.calls).toEqual([['#222222']])
 })
+
+test('고르던 색은 다른 곳을 누르거나 사라질 때 확정하고 뒤에 오는 change 는 버린다', () => {
+    const onCommit = mock()
+    const { unmount } = render(<Sample value='#000000' onCommit={onCommit} />)
+    const picker = screen.getByLabelText(LABELS.pickerLabel)
+
+    fireEvent.input(picker, { target: { value: '#111111' } })
+    fireEvent.pointerDown(document.body)
+    fireEvent(picker, new Event('change', { bubbles: true }))
+    fireEvent.pointerDown(document.body)
+    expect(onCommit.mock.calls).toEqual([['#111111']])
+
+    fireEvent.input(picker, { target: { value: '#222222' } })
+    unmount()
+    expect(onCommit.mock.calls).toEqual([['#111111'], ['#222222']])
+})
