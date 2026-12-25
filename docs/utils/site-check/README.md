@@ -24,3 +24,14 @@ bun check-pages.ts http://localhost:3000 trip/ trip/ja/nope keyboard-studio/
 ```
 
 화면마다 상태, 주소, 언어, 제목을 적고 hydration 오류, 콘솔의 오류와 경고, 실패한 요청을 모은다. 첫 화면이 없는 사이트의 404 에서는 홈 링크를 미리 받는 요청이 404 로 나온다. `global-error.tsx` 의 CSS 를 미리 받았다는 경고는 알려진 것이라 세지 않는다.
+
+## scan-cropper 의 오프라인 검사
+
+운영 빌드에서만 된다. 개발 서버는 서비스 워커를 켜지 않는다. Next 를 올리거나 `scripts/scan-cropper` 를 고친 뒤에 돌린다.
+
+```sh
+cd docs/utils/site-check
+bun check-scan-cropper-offline.ts http://scan-cropper.localhost:3000
+```
+
+저장 목록의 모든 주소가 200 인지, 목록이 너무 크지 않은지, 여섯 화면이 오프라인에서 온라인과 같은 그림인지, HEIC 와 TIFF 를 오프라인에서 열어 스캔하고 저장하는지 본다. 두 번째 인자로 폴더를 주면 화면 그림을 둔다.

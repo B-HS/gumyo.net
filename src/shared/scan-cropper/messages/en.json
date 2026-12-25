@@ -1,7 +1,322 @@
 {
+    "home": {
+        "dialogTitle": "Leave scan",
+        "dialogBody": "Your current photo, corners, and scan result will be lost.",
+        "dialogCancel": "Keep editing",
+        "dialogConfirm": "Go home"
+    },
+    "header": {
+        "replacePhoto": "Replace",
+        "repository": "GitHub repository"
+    },
+    "pwa": {
+        "metaTitle": "Install the app — Photo Scanner & Cropper",
+        "metaDescription": "Install Photo Scanner & Cropper on iPhone, Android, or desktop. It opens like an app, works offline after the first visit, and keeps every photo on your device.",
+        "eyebrow": "Install",
+        "title": "Use the scanner like an app.",
+        "intro": "Add Photo Scanner & Cropper to your home screen or desktop. It opens without browser chrome, keeps working offline after the first visit, and still processes every photo on your device.",
+        "installTitle": "Choose your device",
+        "ios": {
+            "title": "iPhone and iPad",
+            "step1": "Open photo.hyns.dev in Safari.",
+            "step2": "Tap the Share button.",
+            "step3": "Choose Add to Home Screen, then Add.",
+            "note": "On iOS, Add to Home Screen is available in Safari. Other iOS browsers may not show it."
+        },
+        "android": {
+            "title": "Android",
+            "step1": "Open photo.hyns.dev in Chrome.",
+            "step2": "Tap the three-dot menu.",
+            "step3": "Choose Install app or Add to Home screen.",
+            "note": "If the install banner appears, tap Install."
+        },
+        "desktop": {
+            "title": "Desktop",
+            "step1": "Open photo.hyns.dev in Chrome or Edge.",
+            "step2": "Click the install icon in the address bar.",
+            "step3": "Choose Install.",
+            "note": "Firefox and Safari on desktop do not install this PWA. The app still works in a normal tab."
+        },
+        "offline": {
+            "title": "Offline and updates",
+            "body": "The first visit stores the app in the browser cache. Once that finishes, scanning works without a network. A new deployment is picked up on the next online visit."
+        },
+        "privacy": {
+            "title": "Private by design",
+            "body": "Decoding, perspective correction, enhancement and encoding run in the tab. There is no upload endpoint and no cloud processing."
+        },
+        "photos": {
+            "title": "Saving to Photos",
+            "body": "Use Save to Photos in the save panel. On iPhone, choose Save Image in the share sheet. A web app cannot write to the photo library without that confirmation."
+        },
+        "open": "Open the scanner",
+        "back": "Back to the scanner",
+        "guideLink": "Install app",
+        "note": "The install prompt is provided by the browser. Labels can differ by browser and version.",
+        "screenshotAlt": "Photo Scanner & Cropper home screen on a phone"
+    },
+    "hero": {
+        "badge": "100% in-browser · no upload",
+        "description": "Drop a photo and drag the four corners of the document. Perspective is corrected into a flat scan you can download as PNG or JPG. Everything stays on your device.",
+        "feature1": {
+            "title": "4-point perspective",
+            "body": "The document scanner transform, ported to TypeScript."
+        },
+        "feature2": {
+            "title": "Color · gray · B&W",
+            "body": "B&W uses an adaptive threshold to clean up paper and text."
+        },
+        "feature3": {
+            "title": "On-device only",
+            "body": "Images never leave this browser."
+        },
+        "title": "Even a tilted document, four points make it flat."
+    },
+    "dropzone": {
+        "title": "Drop a photo to scan",
+        "eyebrow": "Drop / Select",
+        "subtitle": "Drag a file here or choose one from your device.",
+        "select": "Choose photo",
+        "preparing": "Preparing photo",
+        "preparingTitle": "Preparing your photo",
+        "preparingHint": "HEIC and TIFF files can take a moment to decode.",
+        "maxSize": "Up to {size} MB"
+    },
+    "editor": {
+        "title": "Align the four corners",
+        "reset": "Reset",
+        "scan": "Scan",
+        "preparingScan": "Preparing photo",
+        "scanAgain": "Scan again",
+        "modeLabel": "Mode",
+        "hint": "Drag each handle to a document corner.",
+        "hintKeyboard": "Use arrow keys for fine adjustment.",
+        "canvasAria": "Document corner editor. Drag the handles, or press Enter to switch corners and use the arrow keys to move them.",
+        "corner": "Corner {index} of {count}: {x}, {y}"
+    },
+    "mode": {
+        "color": "Color",
+        "grayscale": "Gray",
+        "bw": "B&W"
+    },
+    "result": {
+        "title": "Scan result",
+        "latest": "Up to date",
+        "changed": "Needs rescan",
+        "emptyTitle": "No scan yet",
+        "emptyBody": "Align the corners, then run a scan.",
+        "scanCta": "Scan",
+        "scanning": "Scanning",
+        "processed": "Processed locally",
+        "meta": "{mode} · <n>{width} × {height}</n> px",
+        "previewAria": "Scan result preview"
+    },
+    "save": {
+        "heading": "Save",
+        "resolution": "Resolution",
+        "format": "Format",
+        "quality": "Quality",
+        "estimatedSize": "Estimated size",
+        "calculating": "Calculating",
+        "outputSize": "<n>{width} × {height}</n> px",
+        "download": "Download {format}",
+        "saveToPhotos": "Save to Photos",
+        "downloadFile": "Download file",
+        "share": "Share",
+        "shareTitle": "Save scan",
+        "shareHint": "In the share sheet, choose Save Image or Photos to add the scan to your library. Download file keeps a copy in Files.",
+        "advanced": "Advanced settings",
+        "adjustments": "Color adjustments",
+        "resetTab": "Reset tab",
+        "resetAll": "Reset all",
+        "rotation": "Rotation",
+        "flip": "Flip",
+        "flipHorizontal": "Horizontal",
+        "flipVertical": "Vertical",
+        "fileName": "File name",
+        "customWidth": "Custom width",
+        "customWidthHint": "Up to <n>{max}</n> px",
+        "auto": "Auto",
+        "localNote": "Files are generated in your browser.",
+        "staleNote": "Corners changed. Rescan to refresh the result.",
+        "previewNote": "Preview at output size"
+    },
+    "adjust": {
+        "tab": {
+            "light": "Light",
+            "color": "Color",
+            "detail": "Detail",
+            "effects": "Effects",
+            "output": "Output",
+            "selective": "Selective",
+            "curve": "Curves",
+            "mixer": "Mixer"
+        },
+        "exposure": "Exposure",
+        "contrast": "Contrast",
+        "highlights": "Highlights",
+        "shadows": "Shadows",
+        "whites": "Whites",
+        "blacks": "Blacks",
+        "brightness": "Brightness",
+        "gamma": "Gamma",
+        "temperature": "Temperature",
+        "tint": "Tint",
+        "vibrance": "Vibrance",
+        "saturation": "Saturation",
+        "hue": "Hue",
+        "sharpen": "Sharpen",
+        "clarity": "Clarity",
+        "vignette": "Vignette",
+        "grain": "Grain",
+        "fade": "Fade",
+        "curve": {
+            "mode": "Curve mode",
+            "points": "Points",
+            "parametric": "Parametric",
+            "parametricHint": "Adjust the four tonal regions to shape the composite curve.",
+            "channel": "Curve channel",
+            "rgb": "RGB",
+            "red": "Red",
+            "green": "Green",
+            "blue": "Blue",
+            "graph": "curve",
+            "point": "Point {index}",
+            "hint": "Drag points, click to add, and double-click or press Delete to remove."
+        },
+        "parametric": {
+            "highlights": "Highlights",
+            "lights": "Lights",
+            "darks": "Darks",
+            "shadows": "Shadows"
+        },
+        "selective": {
+            "mode": "Blend mode",
+            "relative": "Relative",
+            "absolute": "Absolute",
+            "rangeLabel": "Selective range",
+            "range": {
+                "reds": "Reds",
+                "yellows": "Yellows",
+                "greens": "Greens",
+                "cyans": "Cyans",
+                "blues": "Blues",
+                "magentas": "Magentas",
+                "whites": "Whites",
+                "neutrals": "Neutrals",
+                "blacks": "Blacks"
+            },
+            "cyan": "Cyan",
+            "magenta": "Magenta",
+            "yellow": "Yellow",
+            "black": "Black",
+            "hint": "Add or reduce ink in the selected color range."
+        },
+        "mixer": {
+            "rangeLabel": "Color range",
+            "range": {
+                "red": "Red",
+                "orange": "Orange",
+                "yellow": "Yellow",
+                "green": "Green",
+                "aqua": "Aqua",
+                "blue": "Blue",
+                "purple": "Purple",
+                "magenta": "Magenta"
+            },
+            "hue": "Hue",
+            "saturation": "Saturation",
+            "luminance": "Luminance",
+            "hint": "Pick a range, then shift hue, saturation and luminance."
+        }
+    },
+    "resolution": {
+        "25": "25%",
+        "50": "50%",
+        "75": "75%",
+        "original": "Original"
+    },
     "seo": {
         "title": "Document Scanner & Cropper — Free Online Scan",
-        "description": "Turn a phone photo into a flat, clean scan. Drag four corners, correct perspective, and download PNG or JPG. All processing stays in your browser — no upload."
+        "description": "Turn a phone photo into a flat, clean scan. Drag four corners, correct perspective, and download PNG or JPG. All processing stays in your browser — no upload.",
+        "ogAlt": "Photo Scanner & Cropper: a document photo with four draggable corner handles and a flat scan preview.",
+        "heading": "A flat scan from any angle, without sending your photo anywhere.",
+        "updated": "Updated {date, date, long}",
+        "byline": "Built by Hyunseok Byun",
+        "howItWorks": "How it works",
+        "intro": "Photo Scanner & Cropper is a free browser tool for turning a photo of a page into a straight, readable scan. It runs entirely on your device, so the photo never leaves your browser.",
+        "introSecondary": "Use it for receipts, contracts, book pages, whiteboards, or any document photographed at an angle. The four-point perspective transform removes the tilt and produces an image you can keep as PNG or JPG.",
+        "step1": {
+            "title": "Drop a photo",
+            "body": "Choose a JPG, PNG, WEBP, AVIF, HEIC, TIFF, SVG, TGA, PNM, QOI, HDR, JXL, JP2, BMP, GIF, or ICO file, or drag it onto the page. Files up to 40 MB are supported."
+        },
+        "step2": {
+            "title": "Place four corners",
+            "body": "Drag a handle to each corner of the document. The 3× loupe shows the exact pixels while you drag, and the arrow keys make fine adjustments."
+        },
+        "step3": {
+            "title": "Correct perspective",
+            "body": "The scanner solves a homography and resamples the selection into a flat rectangle. Color, grayscale, and adaptive black-and-white modes are available."
+        },
+        "step4": {
+            "title": "Save the scan",
+            "body": "Pick a resolution, rotate or flip if needed, check the exact output size, and download a PNG or JPG. The estimated size comes from the same encoded file."
+        },
+        "detail1": {
+            "title": "Private by design",
+            "body": "There is no upload endpoint and no cloud processing. Images are decoded, warped, enhanced, and encoded in the browser tab. The app also works offline after the first visit."
+        },
+        "detail2": {
+            "title": "Formats and output",
+            "body": "Native browser decoding covers the common formats. HEIC, TIFF, SVG, TGA, PNM, QOI, HDR and SVGZ are handled by the bundled decoders or rasterizer when needed. Output is a clean PNG or a quality-controlled JPG at the resolution you choose."
+        },
+        "detail3": {
+            "title": "Built for readable pages",
+            "body": "The black-and-white mode uses a Gaussian adaptive threshold to separate paper from ink. It is designed for text documents, not for artistic filters or photo retouching."
+        },
+        "whyTitle": "Why four-point correction?",
+        "whyBody": "A photo taken at an angle turns a rectangle into a trapezoid. Four corner points are enough to estimate the perspective transform. Mapping that quadrilateral back to a rectangle removes the tilt and keeps the page proportions, so the result reads like a scan instead of a photo.",
+        "tipsTitle": "Tips for a clean scan",
+        "tipsBody": "Fill the frame with the page, avoid harsh shadows, and keep the four handles just inside the paper edge. If a corner is hard to see, drag the loupe over it and use the arrow keys for a one-pixel adjustment. Rescan after changing the corners so the export matches the preview.",
+        "formatsTitle": "Supported input formats",
+        "formatsBody": "JPG, PNG, WEBP, AVIF, HEIC/HEIF, TIFF, SVG/SVGZ, TGA, PNM/PAM, QOI, HDR, JXL, JP2, BMP, GIF, and ICO. RAW, PSD, and PDF are not supported as inputs.",
+        "contact": "Questions or feedback:"
+    },
+    "errors": {
+        "loadDecodeTooLarge": "The image is too large to decode.",
+        "loadSvgFailed": "Could not render this SVG. Convert it to PNG and try again.",
+        "loadSvgzFailed": "Could not decompress this SVGZ file. Convert it to SVG or PNG.",
+        "loadTgaFailed": "Could not decode this TGA image. Convert it to PNG.",
+        "loadPnmFailed": "Could not decode this PNM image. Convert it to PNG.",
+        "loadQoiFailed": "Could not decode this QOI image. Convert it to PNG.",
+        "loadHdrFailed": "Could not decode this HDR image. Convert it to PNG.",
+        "loadJxlFailed": "This browser cannot open JPEG XL. Convert it to PNG or JPG.",
+        "loadJp2Failed": "This browser cannot open JPEG 2000. Convert it to PNG or JPG.",
+        "loadUnsupported": "Unsupported image format. Use JPG, PNG, WEBP, AVIF, HEIC, TIFF, SVG, TGA, PNM, QOI, HDR, JXL, JP2, BMP, GIF, or ICO.",
+        "loadTooLarge": "This file is too large. Use a file under {size} MB.",
+        "loadUnreadable": "This browser could not open the image. Convert it to JPG or PNG and try again.",
+        "loadHeicFailed": "Could not convert the HEIC/HEIF image. Convert it to JPG and try again.",
+        "loadTiffFailed": "Could not decode the TIFF image. Convert it to JPG or PNG and try again.",
+        "loadCanvas": "Could not prepare the image.",
+        "loadEmpty": "The image has no readable pixels.",
+        "scanTooSmall": "The selection is too small. Widen the corners.",
+        "scanNotConvex": "The corners cross each other. Rearrange the handles.",
+        "scanInvalid": "The crop is invalid. Adjust the corners and try again.",
+        "scanFailed": "Scan failed. Adjust the corners and try again.",
+        "saveFailed": "Could not prepare the file. Try another format or setting.",
+        "shareFailed": "Could not open the share sheet. Use Download file instead.",
+        "fileLoad": "Could not load the photo."
+    },
+    "toast": {
+        "saved": "Scan saved"
+    },
+    "language": {
+        "current": "Language: {current}"
+    },
+    "pageError": {
+        "title": "Could not load this page",
+        "description": "Please try again in a moment.",
+        "retry": "Try again"
     },
     "notFound": {
         "title": "Page not found",
