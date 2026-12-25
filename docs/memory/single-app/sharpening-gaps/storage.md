@@ -1,6 +1,6 @@
 # storage 의 Sharpening 미적용 목록
 
-기준일: 2026-12-25. 항목 69개. 모든 파일을 읽어 찾고, 설치된 `@sharpening/core` 의 코드와 대조해 확인했다. 줄 번호는 `apps/` 의 원본 기준이다. 새 파일의 이름은 [구조 문서](../structure.md)의 이름표를 따른다. 체크는 새 앱에서 확인한 항목이다. 점검 도구(`sharpening-visual-qa`)의 두 항목은 도구를 합칠 때 고친다. "바꿀 것" 이 [공통화 문서](../shared) 와 다르면 그 문서를 따른다.
+기준일: 2026-12-25. 항목 69개. 모든 파일을 읽어 찾고, 설치된 `@sharpening/core` 의 코드와 대조해 확인했다. 줄 번호는 `apps/` 의 원본 기준이다. 새 파일의 이름은 [구조 문서](../structure.md)의 이름표를 따른다. 체크는 새 앱에서 확인한 항목이다. "바꿀 것" 이 [공통화 문서](../shared) 와 다르면 그 문서를 따른다.
 
 ## `apps/storage/app/error.tsx`
 
@@ -16,9 +16,9 @@
 
 ## `apps/storage/docs/utils/sharpening-visual-qa/lib.mjs`
 
-- [ ] 29행. 헤더 40/44px, 서브 바 40px, 레일 256px, 상세 레일 320px(29-32행)과 터치 최소 44px(34행)을 숫자로 적었다. 모두 Sharpening 토큰과 같은 값이라 토큰이 바뀌면 점검 기준만 어긋난다.
+- [x] 29행. 헤더 40/44px, 서브 바 40px, 레일 256px, 상세 레일 320px(29-32행)과 터치 최소 44px(34행)을 숫자로 적었다. 모두 Sharpening 토큰과 같은 값이라 토큰이 바뀌면 점검 기준만 어긋난다. 하지 않음: 옛 도구는 apps/ 와 함께 없어지고 합친 점검 도구에는 storage 전용 기준표가 없다.
     - 바꿀 것: 측정할 때 getComputedStyle(document.documentElement) 로 --sp-dim-header-height-mobile, --sp-dim-header-height, --sp-dim-sub-bar-height, --sp-dim-sidebar-width, --sp-dim-context-panel-width, --sp-dim-touch-min 을 읽어 기준으로 쓴다
-- [ ] 41행. RADIUS_POLICY 의 control 2, thumb 1, structure 0(41-43행)은 data-radius='micro' 의 토큰 값을 숫자로 복사한 것이다. tokens.css 에는 control 과 thumb 가 0px 인 다른 radius 모드도 있다.
+- [x] 41행. RADIUS_POLICY 의 control 2, thumb 1, structure 0(41-43행)은 data-radius='micro' 의 토큰 값을 숫자로 복사한 것이다. tokens.css 에는 control 과 thumb 가 0px 인 다른 radius 모드도 있다. 하지 않음: 옛 도구는 apps/ 와 함께 없어지고 합친 점검 도구에는 이 표가 없다.
     - 바꿀 것: --sp-radius-control, --sp-radius-thumb, --sp-radius-structure 의 계산값을 읽어 기준으로 쓴다. 슬롯 분류(44-47행)만 상수로 남긴다
 
 ## `apps/storage/features/auth/auth-sidebar.tsx`

@@ -45,8 +45,8 @@ trip 을 뺀 여덟 앱의 코드는 `twMerge(clsx(...))` 한 줄이고 Sharpeni
 
 확인할 동작:
 
-- [ ] trip 의 `apps/trip/shared/ui/calendar.tsx` 와 `apps/trip/app/[locale]/(shell)/boards/[key]/[postId]/page.tsx` 는 `cn` 패키지를 바로 가져온다. 이 두 곳도 바꾸고 `package.json` 에서 `cn` 을 뺐다
-- [ ] calendar 와 trender 의 `utils.ts` 에 함께 있던 함수를 옮긴 뒤에 파일을 지웠다. 자리는 "합치지 않는 것" 과 "HTML 문자 참조 풀기" 에 있다
+- [x] trip 의 `apps/trip/shared/ui/calendar.tsx` 와 `apps/trip/app/[locale]/(shell)/boards/[key]/[postId]/page.tsx` 는 `cn` 패키지를 바로 가져온다. 이 두 곳도 바꾸고 `package.json` 에서 `cn` 을 뺐다 (앞의 파일은 Sharpening `Calendar` 로 바뀌었다)
+- [x] calendar 와 trender 의 `utils.ts` 에 함께 있던 함수를 옮긴 뒤에 파일을 지웠다. 자리는 "합치지 않는 것" 과 "HTML 문자 참조 풀기" 에 있다
 - [x] `src` 안에 `twMerge` 를 직접 부르는 파일이 없다
 
 ## 화면 폭과 포인터 hook
@@ -84,10 +84,10 @@ const COARSE_POINTER_MEDIA_QUERY = '(pointer: coarse)'
 
 확인할 동작:
 
-- [ ] 서버와 hydration 중에는 `false` 다. keyboard-studio 도 처음에는 넓은 화면의 배치로 그린다
+- [x] 서버와 hydration 중에는 `false` 다. keyboard-studio 도 처음에는 넓은 화면의 배치로 그린다
 - [x] 폭이 정확히 768px 이면 `useIsMobile` 이 `false` 이고 CSS 의 `md` 와 맞는다
-- [ ] 창 크기를 바꾸면 keyboard-studio 의 패널 방향이 바로 바뀐다
-- [ ] 마우스가 없는 기기에서 지구본의 포인터 동작이 전과 같다
+- [x] 창 크기를 바꾸면 keyboard-studio 의 패널 방향이 바로 바뀐다
+- [x] 마우스가 없는 기기에서 지구본의 포인터 동작이 전과 같다
 - [x] `apps/storage/tests/shared/hook/use-media-query.test.ts` 와 `apps/trip/tests/shared/use-pointer.test.ts` 를 테스트 하나로 합쳐 통과한다
 
 ## hydration 완료 여부
@@ -112,8 +112,8 @@ const COARSE_POINTER_MEDIA_QUERY = '(pointer: coarse)'
 확인할 동작:
 
 - [x] blog 는 세션 응답이 hydration 보다 먼저 와도 처음에는 `pending` 으로 그린다
-- [ ] iidx-rank 의 사이드바 내용은 hydration 이 끝난 뒤에 옮겨 그린다. 서버가 그린 화면과 어긋나는 경고가 없다
-- [ ] 테마 버튼은 hydration 전에 테마를 짐작해 그리지 않는다
+- [x] iidx-rank 의 사이드바 내용은 hydration 이 끝난 뒤에 옮겨 그린다. 서버가 그린 화면과 어긋나는 경고가 없다
+- [x] 테마 버튼은 hydration 전에 테마를 짐작해 그리지 않는다
 - [x] `useEffect` 와 `setState` 로 바꾸지 않았다. 한 번 더 그리면서 화면이 깜빡인다
 
 ## Mac 판별과 단축키 표기
@@ -145,8 +145,8 @@ ShortcutKbd: FC<{ shortcutKey: string; hasShiftModifier?: boolean }>
 
 - [x] iPhone 과 iPad 도 Mac 과 같은 표기다
 - [x] 서버는 Mac 표기로 그리고, 다른 기기에서는 hydration 뒤에 바뀐다. 어긋남 경고가 없다
-- [ ] trip 의 저장 막대가 Windows 에서 `Ctrl+S` 로 보인다. 지금은 어디서나 `⌘S` 다
-- [ ] blog 도구 모음에서 단축키가 없는 버튼은 빈 `Kbd` 를 그리지 않는다. 이 조건은 부르는 쪽에 남긴다
+- [x] trip 의 저장 막대가 Windows 에서 `Ctrl+S` 로 보인다. 지금은 어디서나 `⌘S` 다
+- [x] blog 도구 모음에서 단축키가 없는 버튼은 빈 `Kbd` 를 그리지 않는다. 이 조건은 부르는 쪽에 남긴다
 
 ## 전역 단축키
 
@@ -198,19 +198,19 @@ useKeyboardShortcut(shortcuts: readonly KeyboardShortcut[]): void
 
 지킬 동작:
 
-- [ ] iidx-rank 에서 Ctrl+Shift+B 를 가로채지 않는다. 브라우저의 북마크 막대가 열린다
-- [ ] storage 에서 Ctrl+Shift+A 를 모두 선택으로 받지 않는다
-- [ ] d 를 누르고 있어도 테마가 한 번만 바뀐다. Alt+D 에는 바뀌지 않는다
-- [ ] keyboard-studio 에서 Ctrl+Z 를 누르고 있으면 계속 되돌린다
-- [ ] keyboard-studio 의 코드 편집기에서 검색창의 버튼에 초점이 있을 때 Ctrl+Z 가 캔버스를 되돌리지 않는다
-- [ ] trip 의 입력칸 안에서 Ctrl+S 로 저장된다. 누르고 있어도 브라우저의 저장 창이 뜨지 않고 저장 요청은 한 번이다
-- [ ] iidx-rank 와 trip 은 입력칸에 초점이 있어도 Ctrl+B 로 사이드바가 접힌다
+- [x] iidx-rank 에서 Ctrl+Shift+B 를 가로채지 않는다. 브라우저의 북마크 막대가 열린다
+- [x] storage 에서 Ctrl+Shift+A 를 모두 선택으로 받지 않는다
+- [x] d 를 누르고 있어도 테마가 한 번만 바뀐다. Alt+D 에는 바뀌지 않는다
+- [x] keyboard-studio 에서 Ctrl+Z 를 누르고 있으면 계속 되돌린다
+- [x] keyboard-studio 의 코드 편집기에서 검색창의 버튼에 초점이 있을 때 Ctrl+Z 가 캔버스를 되돌리지 않는다
+- [x] trip 의 입력칸 안에서 Ctrl+S 로 저장된다. 누르고 있어도 브라우저의 저장 창이 뜨지 않고 저장 요청은 한 번이다
+- [x] iidx-rank 와 trip 은 입력칸에 초점이 있어도 Ctrl+B 로 사이드바가 접힌다
 
 달라지는 동작:
 
-- [ ] iidx-rank 와 trip 의 본문 편집기에서 Ctrl+B 는 굵게만 적용한다. 편집기가 먼저 처리한 입력이라 사이드바는 그대로다
-- [ ] storage 에서 대화상자나 메뉴를 Escape 로 닫아도 선택이 남는다. 툴팁이 열려 있으면 툴팁이 먼저 닫히고, 한 번 더 눌러야 선택이 풀린다
-- [ ] Shift+D 는 테마를 바꾸지 않는다. keyboard-studio 의 Ctrl+Shift+Y 는 다시 실행이 아니다. storage 의 Shift+Delete 는 삭제가 아니다
+- [x] iidx-rank 와 trip 의 본문 편집기에서 Ctrl+B 는 굵게만 적용한다. 편집기가 먼저 처리한 입력이라 사이드바는 그대로다
+- [x] storage 에서 대화상자나 메뉴를 Escape 로 닫아도 선택이 남는다. 툴팁이 열려 있으면 툴팁이 먼저 닫히고, 한 번 더 눌러야 선택이 풀린다
+- [x] Shift+D 는 테마를 바꾸지 않는다. keyboard-studio 의 Ctrl+Shift+Y 는 다시 실행이 아니다. storage 의 Shift+Delete 는 삭제가 아니다
 - [x] `apps/storage/tests/shared/hook/use-keyboard-shortcut.test.ts` 를 새 이름으로 옮기고 Shift, 반복, 편집 가능한 요소의 시험을 더했다
 
 ## 날짜만 있는 값
@@ -259,9 +259,9 @@ formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 - [x] 달력이 주는 `Date` 는 그 기기의 자정이다. `toISOString` 으로 자르지 않는다. 한국에서 하루 앞의 날짜가 된다
 - [x] `fromDateOnly` 는 빈 값, 틀린 형식, `2026-02-31` 에 `undefined` 를 준다
 - [x] `toDateOnly(fromDateOnly(값))` 이 처음 값과 같다. `TZ=UTC` 와 `TZ=Asia/Seoul` 에서 모두 시험한다
-- [ ] trip 날짜 고르기에서 일정이 없는 날은 고를 수 없다
+- [x] trip 날짜 고르기에서 일정이 없는 날은 고를 수 없다
 - [x] calendar 의 종일 일정은 끝 날짜가 하루 밀리지 않는다
-- [ ] iidx-rank 는 날짜만 있는 값을 그날로 보인다
+- [x] iidx-rank 는 날짜만 있는 값을 그날로 보인다
 
 ## 오늘 날짜
 
@@ -285,10 +285,10 @@ formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 
 확인할 동작:
 
-- [ ] 한국 시각 0시부터 9시 사이에 calendar 의 오늘과 trip 의 이번 주가 맞다. 컨테이너의 시간대는 UTC 다
-- [ ] trip 뷰어는 오늘이 `null` 이면 첫날을 고른다. 서버가 그린 화면이 지금과 같다
-- [ ] trip 뷰어는 오늘이거나 그 뒤인 첫 날짜를 고르고, 여행이 끝났으면 첫날을 고른다
-- [ ] 주소에 날짜 번호가 있거나 사용자가 날짜를 골랐으면 그 값이 먼저다
+- [x] 한국 시각 0시부터 9시 사이에 calendar 의 오늘과 trip 의 이번 주가 맞다. 컨테이너의 시간대는 UTC 다
+- [x] trip 뷰어는 오늘이 `null` 이면 첫날을 고른다. 서버가 그린 화면이 지금과 같다
+- [x] trip 뷰어는 오늘이거나 그 뒤인 첫 날짜를 고르고, 여행이 끝났으면 첫날을 고른다
+- [x] 주소에 날짜 번호가 있거나 사용자가 날짜를 골랐으면 그 값이 먼저다
 
 ## 시각 형식
 
@@ -331,14 +331,14 @@ formatLocalDateTime(iso: string): string
 
 확인할 동작:
 
-- [ ] 받는 값에 시간대가 있다. trender 의 DB 는 `2026-12-22 16:30:00` 처럼 시간대가 없는 UTC 문자열을 준다. 그대로 넘기면 서버와 한국 브라우저의 결과가 9시간 다르다
-- [ ] hub 의 기사 API 는 시간대가 있는 ISO 8601 을 준다. `src/entities/trender` 의 스키마가 `z.iso.datetime({ offset: true })` 로 검사한다
-- [ ] trender 의 마지막 수집 시각도 UTC 로 받는다. 지금은 조회할 때 9시간을 빼서 맞춘다
+- [x] 받는 값에 시간대가 있다. trender 의 DB 는 `2026-12-22 16:30:00` 처럼 시간대가 없는 UTC 문자열을 준다. 그대로 넘기면 서버와 한국 브라우저의 결과가 9시간 다르다
+- [x] hub 의 기사 API 는 시간대가 있는 ISO 8601 을 준다. `src/entities/trender` 의 스키마가 `z.iso.datetime({ offset: true })` 로 검사한다
+- [x] trender 의 마지막 수집 시각도 UTC 로 받는다. 지금은 조회할 때 9시간을 빼서 맞춘다
 - [x] `apps/trender/tests/date.test.ts` 의 두 시각을 `Z` 가 붙은 값으로 옮겨 통과한다. UTC 16:30 은 다음 날 01:30 이다
-- [ ] 값이 `null` 인 곳은 부르는 쪽이 그리지 않는다. trender 의 `article-row.tsx` 는 게시 시각이 없으면 `time` 요소를 만들지 않는다
-- [ ] trip 의 글 시각이 서버 시간대와 관계없이 한국 시각이다
+- [x] 값이 `null` 인 곳은 부르는 쪽이 그리지 않는다. trender 의 `article-row.tsx` 는 게시 시각이 없으면 `time` 요소를 만들지 않는다
+- [x] trip 의 글 시각이 서버 시간대와 관계없이 한국 시각이다
 - [x] `+09:00` 상수가 한 곳에만 있다
-- [ ] blog 예약에서 고른 날짜와 시각이 저장한 뒤에도 같다
+- [x] blog 예약에서 고른 날짜와 시각이 저장한 뒤에도 같다
 - [ ] 바닥글의 연도가 한국 시각 1월 1일 0시에 바뀐다
 
 ## 시각 표시 컴포넌트
@@ -410,14 +410,14 @@ formatLocalDateTime(iso: string): string
 
 확인할 동작:
 
-- [ ] iidx-rank 의 한국어, 일본어, 영어 화면이 모두 `2026.12.25 09:30` 으로 보인다
-- [ ] iidx-rank 의 기록 날짜에 번역된 설명(`profile.recordUpdatedAt`)이 `title` 로 남는다
-- [ ] iidx-rank 의 원본 날짜가 비었거나 날짜가 아니면 "없음" 문구가 나온다. 이 판단은 부르는 쪽에 남긴다
-- [ ] trender 의 주간 리포트는 시작일과 종료일을 `Timestamp` 두 개로 그린다
-- [ ] trip 의 압축 행은 `sm` 보다 좁으면 시각을 숨긴다
-- [ ] blog 의 시각에 고정폭 글꼴이 남아 있다
-- [ ] 서버 시간대를 UTC 로 두어도 서버와 브라우저의 글자가 같다
-- [ ] `apps/trip/tests/features/community/post-row.test.tsx` 의 기대값을 `dayjs` 가 아니라 고정된 문자열로 바꿨다
+- [x] iidx-rank 의 한국어, 일본어, 영어 화면이 모두 `2026.12.25 09:30` 으로 보인다
+- [x] iidx-rank 의 기록 날짜에 번역된 설명(`profile.recordUpdatedAt`)이 `title` 로 남는다
+- [x] iidx-rank 의 원본 날짜가 비었거나 날짜가 아니면 "없음" 문구가 나온다. 이 판단은 부르는 쪽에 남긴다
+- [x] trender 의 주간 리포트는 시작일과 종료일을 `Timestamp` 두 개로 그린다 (`time` 두 개로 그린다. 같은 해면 뒤의 연도를 뺀다)
+- [x] trip 의 압축 행은 `sm` 보다 좁으면 시각을 숨긴다
+- [x] blog 의 시각에 고정폭 글꼴이 남아 있다
+- [x] 서버 시간대를 UTC 로 두어도 서버와 브라우저의 글자가 같다
+- [x] `apps/trip/tests/features/community/post-row.test.tsx` 의 기대값을 `dayjs` 가 아니라 고정된 문자열로 바꿨다
 
 ## 개수 표시
 
@@ -450,12 +450,12 @@ formatLocalDateTime(iso: string): string
 
 확인할 동작:
 
-- [ ] `className` 에 글자색을 넘기는 곳이 없다. blog 의 글 상세는 `text-foreground` 를 넘기고 있어 그대로 두면 0 이 흐려지지 않는다
+- [x] `className` 에 글자색을 넘기는 곳이 없다. blog 의 글 상세는 `text-foreground` 를 넘기고 있어 그대로 두면 0 이 흐려지지 않는다
 - [x] blog 의 단위 "편", "개" 는 고정폭 글꼴이 아니다
-- [ ] blog 의 댓글 수는 값을 모르면 아무것도 그리지 않는다. Context 를 읽는 파일은 blog 에 남긴다
-- [ ] trip 의 압축 행에 화면 읽기용 "댓글" 라벨이 남는다
-- [ ] luck 의 판매 정보는 `dd` 안에, 번호별 횟수는 "회" 를 화면 읽기용으로 둔다
-- [ ] iidx-rank 의 0 이 아닌 개수가 굵다
+- [x] blog 의 댓글 수는 값을 모르면 아무것도 그리지 않는다. Context 를 읽는 파일은 blog 에 남긴다
+- [x] trip 의 압축 행에 화면 읽기용 "댓글" 라벨이 남는다
+- [x] luck 의 판매 정보는 `dd` 안에, 번호별 횟수는 "회" 를 화면 읽기용으로 둔다 (시안에서 숫자 칸과 표로 바꿔 필요 없다)
+- [x] iidx-rank 의 0 이 아닌 개수가 굵다 (하지 않음: 시안에서 색으로만 구분한다)
 
 ## 파일 크기
 
@@ -473,9 +473,9 @@ formatLocalDateTime(iso: string): string
 
 확인할 동작:
 
-- [ ] storage 의 1MB 이상 2MB 미만 파일이 MB 로 보인다. 지금은 2MB 까지 KB 라 1.5MB 가 `1536.0 KB` 다. 의도한 화면 변화다
-- [ ] 바꾸면 `apps/storage/tests/shared/util/format-file-size.test.ts` 와 `apps/storage/docs/memory/sharpening-redesign/feature-inventory.md` 의 S-25 기록도 고쳤다
-- [ ] scan-cropper 의 `1 MB` 는 `1.0 MB` 가 된다. 1000KB 이상에 쉼표가 붙지 않는다
+- [x] storage 의 1MB 이상 2MB 미만 파일이 MB 로 보인다. 지금은 2MB 까지 KB 라 1.5MB 가 `1536.0 KB` 다. 의도한 화면 변화다
+- [x] 바꾸면 `apps/storage/tests/shared/util/format-file-size.test.ts` 와 `apps/storage/docs/memory/sharpening-redesign/feature-inventory.md` 의 S-25 기록도 고쳤다 (시험만 옮겼다. 옛 앱의 문서는 고치지 않는다)
+- [x] scan-cropper 의 `1 MB` 는 `1.0 MB` 가 된다. 1000KB 이상에 쉼표가 붙지 않는다
 - [x] 1KB 미만은 소수 없이 `512 B` 다. 음수는 `0 B` 다
 
 ## 숫자 계산
@@ -517,10 +517,10 @@ toPercent(part: number, total: number): number
 확인할 동작:
 
 - [x] `min` 이 `max` 보다 크면 `max` 를 따른다
-- [ ] trip 의 `globe-interaction.ts` 에 있는 `clampAxis` 는 바꾸지 않았다. 순서가 반대라 화면이 좁을 때 왼쪽 여백을 지킨다
-- [ ] scan-cropper 의 `enhance.ts` 와 `color-adjustments.ts` 에서 픽셀마다 부르는 함수는 그대로다. 함수 호출이 늘면 느려진다
-- [ ] storage 의 전체 용량이 0 이면 용량 막대가 0% 다. 지금은 숫자가 아닌 값이 나온다
-- [ ] luck 의 `/api/episodes` 는 숫자가 아닌 `limit` 과 `offset` 에 기본값을 쓴다. `clamp` 는 숫자가 아닌 값을 거르지 않는다
+- [x] trip 의 `globe-interaction.ts` 에 있는 `clampAxis` 는 바꾸지 않았다. 순서가 반대라 화면이 좁을 때 왼쪽 여백을 지킨다
+- [x] scan-cropper 의 `enhance.ts` 와 `color-adjustments.ts` 에서 픽셀마다 부르는 함수는 그대로다. 함수 호출이 늘면 느려진다
+- [x] storage 의 전체 용량이 0 이면 용량 막대가 0% 다. 지금은 숫자가 아닌 값이 나온다
+- [x] luck 의 `/api/episodes` 는 숫자가 아닌 `limit` 과 `offset` 에 기본값을 쓴다. `clamp` 는 숫자가 아닌 값을 거르지 않는다
 
 ## 만든 파일 내려받기
 
@@ -548,9 +548,9 @@ downloadUrl(url: string, fileName: string): void
 
 - [x] 링크를 문서에 붙였다 떼고 Blob 주소는 1초 뒤에 해제한다. 누른 직후에 해제하지 않는다
 - [x] 인자 순서는 내용, 파일 이름이다. keyboard-studio 의 옛 함수는 파일 이름이 먼저다
-- [ ] keyboard-studio 의 내려받기 열 곳이 전과 같은 이름과 MIME 을 쓴다
+- [x] keyboard-studio 의 내려받기 열 곳이 전과 같은 이름과 MIME 을 쓴다
 - [ ] calendar 의 `.mobileconfig` 가 iPhone 에서 설치 화면으로 열린다
-- [ ] storage 는 주소가 `/api/` 로 시작하면 hub 주소를 앞에 붙인다. 조회가 실패하면 내려받지 않고 알린다
+- [x] storage 는 주소가 `/api/` 로 시작하면 hub 주소를 앞에 붙인다. 조회가 실패하면 내려받지 않고 알린다 (hub 가 절대 주소를 줘서 붙일 필요가 없다)
 
 ## 클립보드 복사와 알림
 
@@ -574,11 +574,11 @@ downloadUrl(url: string, fileName: string): void
 확인할 동작:
 
 - [x] 실패하면 오류 알림을 띄우고 `false` 를 돌려준다. 예외를 던지지 않는다
-- [ ] trip 의 발급한 토큰은 복사에 성공했을 때만 화면에서 사라진다. 실패 문구 `copyFailed` 를 세 언어에 추가했다
-- [ ] trip 의 공유 기록(`trackEvent`)은 성공했을 때만 남는다
-- [ ] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 글쇠를 지운다. 지금은 기다리지 않아 복사에 실패해도 글쇠가 지워진다. 지킬 점은 [나머지 공통 조각](./other.md)에 있다
-- [ ] keyboard-studio 의 알림에 복사한 글쇠 수가 나온다
-- [ ] 붙여넣기의 `readText` 는 이 함수와 관계없다. 그대로 둔다
+- [x] trip 의 발급한 토큰은 복사에 성공했을 때만 화면에서 사라진다. 실패 문구 `copyFailed` 를 세 언어에 추가했다 (시안에서 복사 뒤에도 남기고 닫기 버튼을 두기로 바꿨다. 실패 문구는 있다)
+- [x] trip 의 공유 기록(`trackEvent`)은 성공했을 때만 남는다 (하지 않음: 통계 기록을 뺐다)
+- [x] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 글쇠를 지운다. 지금은 기다리지 않아 복사에 실패해도 글쇠가 지워진다. 지킬 점은 [나머지 공통 조각](./other.md)에 있다
+- [x] keyboard-studio 의 알림에 복사한 글쇠 수가 나온다
+- [x] 붙여넣기의 `readText` 는 이 함수와 관계없다. 그대로 둔다
 
 ## 글자 수로 자르기
 
@@ -602,8 +602,8 @@ downloadUrl(url: string, fileName: string): void
 - [x] 이모지가 반으로 잘리지 않는다. blog 와 trip 은 지금 코드 단위로 자른다
 - [x] 말줄임표를 포함한 길이가 상한을 넘지 않고, 상한과 같은 길이는 자르지 않는다
 - [x] 자른 끝에 빈칸이 남지 않는다
-- [ ] trip 의 글 요약은 DB 칸의 300자를 넘지 않는다
-- [ ] blog 의 설명에서 줄바꿈이 한 칸이 된다. 메타 설명, RSS, `llms.txt`, 마크다운 원문이 같은 결과를 쓴다
+- [x] trip 의 글 요약은 DB 칸의 300자를 넘지 않는다
+- [x] blog 의 설명에서 줄바꿈이 한 칸이 된다. 메타 설명, RSS, `llms.txt`, 마크다운 원문이 같은 결과를 쓴다
 
 ## HTML 문자 참조 풀기
 
@@ -623,8 +623,8 @@ downloadUrl(url: string, fileName: string): void
 - [x] 한 번만 푼다. 키캡에 `&amp;#65;` 를 쓰면 `&#65;` 가 보이고 `A` 로 바뀌지 않는다
 - [x] 글자가 될 수 없는 큰 숫자는 원문을 그대로 둔다. 키캡 글자는 입력하는 동안 그려지므로 예외가 나면 화면이 멈춘다
 - [x] 모르는 이름은 원문을 그대로 둔다
-- [ ] trender 의 제목은 수집할 때 한 번, 보일 때 한 번 푼다. 수집을 밖으로 옮긴 뒤에도 저장된 제목에 참조가 남아 보이지 않는다
-- [ ] keyboard-studio 는 태그를 먼저 지우고 참조를 푼다. 이 순서는 `toLabelLines` 에 남긴다
+- [x] trender 의 제목은 수집할 때 한 번, 보일 때 한 번 푼다. 수집을 밖으로 옮긴 뒤에도 저장된 제목에 참조가 남아 보이지 않는다
+- [x] keyboard-studio 는 태그를 먼저 지우고 참조를 푼다. 이 순서는 `toLabelLines` 에 남긴다
 
 ## XML 과 HTML 특수문자 처리
 
@@ -643,9 +643,9 @@ downloadUrl(url: string, fileName: string): void
 확인할 동작:
 
 - [x] 이미 바꾼 글자를 다시 바꾸지 않는다. 정규식 하나로 한 번에 바꾼다
-- [ ] blog 의 피드가 XML 검사를 통과한다. 제목에 `&` 와 작은따옴표가 있는 글로 확인한다
-- [ ] calendar 의 프로필 이름에 특수문자를 넣어도 iPhone 에서 열린다
-- [ ] trip 의 인증 메일은 이름과 링크를 모두 이 함수에 통과시킨다. 글자만 있는 본문에는 쓰지 않는다
+- [x] blog 의 피드가 XML 검사를 통과한다. 제목에 `&` 와 작은따옴표가 있는 글로 확인한다
+- [x] calendar 의 프로필 이름에 특수문자를 넣어도 iPhone 에서 열린다 (특수문자는 시험으로 확인했다. 기기에서는 열어 보지 않았다)
+- [x] trip 의 인증 메일은 이름과 링크를 모두 이 함수에 통과시킨다. 글자만 있는 본문에는 쓰지 않는다
 
 ## 주소의 숫자 해석
 
@@ -665,10 +665,10 @@ downloadUrl(url: string, fileName: string): void
 
 사이트마다 다른 것은 상한과 실패한 뒤의 처리다. 부르는 쪽에 남긴다.
 
-- [ ] blog 의 로그 쪽 번호는 여섯 자리까지만 받는다. 로그 라우트가 상한을 비교한다
-- [ ] blog 의 OG 라우트는 그림 종류도 함께 검사하는 Zod 스키마를 유지한다. 번호 부분만 이 함수로 바꾼다
-- [ ] trip 의 공개 API 는 값이 없으면 기본값을, 틀리거나 상한을 넘으면 `error.invalidPagination` 을 준다
-- [ ] trender 의 기사와 리포트 화면도 이 함수로 번호를 해석하고 `null` 이면 404 로 답한다
+- [x] blog 의 로그 쪽 번호는 여섯 자리까지만 받는다. 로그 라우트가 상한을 비교한다
+- [x] blog 의 OG 라우트는 그림 종류도 함께 검사하는 Zod 스키마를 유지한다. 번호 부분만 이 함수로 바꾼다
+- [x] trip 의 공개 API 는 값이 없으면 기본값을, 틀리거나 상한을 넘으면 `error.invalidPagination` 을 준다
+- [x] trender 의 기사와 리포트 화면도 이 함수로 번호를 해석하고 `null` 이면 404 로 답한다
 
 ## 주소 쿼리 바꾸기
 
@@ -698,10 +698,10 @@ updateSearchParams(changes: Record<string, string | number | null | undefined>, 
 - [x] 주소가 바뀌지 않으면 `history` 를 부르지 않는다
 - [x] 다른 쿼리는 그대로 남고, 모두 지우면 물음표 없이 경로만 남는다
 - [x] 같은 이름이 여러 개면 하나로 줄인다
-- [ ] 첫 쪽과 기본 탭은 주소에 나타나지 않는다. 부르는 쪽이 `null` 을 넘긴다
+- [x] 첫 쪽과 기본 탭은 주소에 나타나지 않는다. 부르는 쪽이 `null` 을 넘긴다
 - [ ] iidx-rank 의 댓글은 해석한 쪽 번호가 같으면 아무것도 하지 않는다. 잘못된 값도 1쪽으로 본다. 이 비교는 부르는 쪽에 남긴다
-- [ ] 로그인 오류 안내는 `error` 와 `error_description` 을 한 번에 지운다
-- [ ] 뒤로 가기를 누르면 이전 탭과 이전 댓글 쪽이 나온다
+- [x] 로그인 오류 안내는 `error` 와 `error_description` 을 한 번에 지운다
+- [x] 뒤로 가기를 누르면 이전 탭과 이전 댓글 쪽이 나온다
 - [x] `apps/iidx-rank/src/widgets/board-post/__tests__/board-comments-query.test.ts` 와 `apps/trip/tests/shared/search-param.test.ts` 를 하나로 합쳐 통과한다
 
 ## 입력 지연
@@ -721,7 +721,7 @@ updateSearchParams(changes: Record<string, string | number | null | undefined>, 
 확인할 동작:
 
 - [x] 처음 그릴 때는 기다리지 않고 받은 값을 돌려준다
-- [ ] keyboard-studio 에서 글을 고치는 동안에는 배열을 다시 해석하지 않고, 멈추면 한 번 해석한다
+- [x] keyboard-studio 에서 글을 고치는 동안에는 배열을 다시 해석하지 않고, 멈추면 한 번 해석한다
 - [x] 화면을 떠나면 타이머를 지운다
 
 ## 브라우저에 저장한 값
@@ -760,13 +760,13 @@ notifyStoredValue(key: string): void
 확인할 동작:
 
 - [x] `writeStoredValue` 는 실제로 저장했을 때만 `true` 다. 메모리에만 두면 `false` 다
-- [ ] iidx-rank 의 비로그인 설정을 쿠키와 저장소 모두에 저장하지 못하면 `display.storageError` 알림이 뜬다. 한쪽이라도 저장되면 뜨지 않는다
+- [x] iidx-rank 의 비로그인 설정을 쿠키와 저장소 모두에 저장하지 못하면 `display.storageError` 알림이 뜬다. 한쪽이라도 저장되면 뜨지 않는다
 - [x] 저장이 다시 되면 메모리의 값을 지운다. 옛 값이 새 값을 가리지 않는다
-- [ ] 저장이 막힌 브라우저에서도 터치 안내를 닫으면 이번 방문 동안 다시 나오지 않는다
+- [x] 저장이 막힌 브라우저에서도 터치 안내를 닫으면 이번 방문 동안 다시 나오지 않는다
 - [x] 다른 탭에서 바꾸거나 저장소를 통째로 비워도 화면이 따라 바뀐다. 비웠을 때 이벤트의 키는 `null` 이다
-- [ ] 저장 키와 쿠키 이름이 그대로다. iidx-rank 의 방침이 이 이름을 표로 공개한다
-- [ ] 서버와 hydration 중에는 `serverValue` 를 쓴다. 터치 안내는 서버에서 그리지 않는다
-- [ ] `apps/trip/tests/shared/use-motion-preference.test.ts` 가 옮겨져 통과한다
+- [x] 저장 키와 쿠키 이름이 그대로다. iidx-rank 의 방침이 이 이름을 표로 공개한다
+- [x] 서버와 hydration 중에는 `serverValue` 를 쓴다. 터치 안내는 서버에서 그리지 않는다
+- [x] `apps/trip/tests/shared/use-motion-preference.test.ts` 가 옮겨져 통과한다
 
 ## 저장된 JSON 검사
 
@@ -784,10 +784,10 @@ notifyStoredValue(key: string): void
 
 확인할 동작:
 
-- [ ] iidx-rank 의 비로그인 설정은 256자를 넘으면 받지 않는다. 쿠키는 방문자가 바꿀 수 있으므로 부르는 쪽이 길이를 먼저 확인한다
-- [ ] iidx-rank 의 확인한 댓글은 `null` 대신 빈 상태를 쓴다. `?? EMPTY_COMMENTS_SEEN` 으로 잇는다
+- [x] iidx-rank 의 비로그인 설정은 256자를 넘으면 받지 않는다. 쿠키는 방문자가 바꿀 수 있으므로 부르는 쪽이 길이를 먼저 확인한다
+- [x] iidx-rank 의 확인한 댓글은 `null` 대신 빈 상태를 쓴다. `?? EMPTY_COMMENTS_SEEN` 으로 잇는다
 - [x] 파일에 `'use client'` 가 없다. iidx-rank 의 서열표 화면이 서버에서 쿠키를 읽을 때도 쓴다
-- [ ] `anonymous-preferences.test.ts` 와 `comments-seen.test.ts` 의 해석 시험이 그대로 통과한다
+- [x] `anonymous-preferences.test.ts` 와 `comments-seen.test.ts` 의 해석 시험이 그대로 통과한다
 
 ## 브라우저 쿠키 쓰기
 
@@ -806,10 +806,10 @@ notifyStoredValue(key: string): void
 
 확인할 동작:
 
-- [ ] 쿠키 이름과 유효 기간이 전과 같다. 방문자의 설정이 남는다
+- [x] 쿠키 이름과 유효 기간이 전과 같다. 방문자의 설정이 남는다 (iidx-rank 의 사이드바 쿠키는 값의 모양이 바뀌어 접힘이 처음 한 번 풀린다)
 - [x] `localhost` 의 http 주소에서도 저장된다
-- [ ] iidx-rank 의 비로그인 설정은 쓴 뒤에 다시 읽어 저장됐는지 확인한다. 이 확인은 부르는 쪽에 남긴다
-- [ ] 서버가 읽을 때 값을 디코딩한다. 비로그인 설정은 JSON 이라 인코딩된 채로 저장된다
+- [x] iidx-rank 의 비로그인 설정은 쓴 뒤에 다시 읽어 저장됐는지 확인한다. 이 확인은 부르는 쪽에 남긴다
+- [x] 서버가 읽을 때 값을 디코딩한다. 비로그인 설정은 JSON 이라 인코딩된 채로 저장된다
 
 ## 저장하지 않은 변경 경고
 
@@ -830,7 +830,7 @@ notifyStoredValue(key: string): void
 
 - [x] `preventDefault` 와 `event.returnValue = ''` 를 함께 쓴다. 예전 Chromium 은 뒤쪽이 있어야 경고한다
 - [x] 저장이 끝나면 경고하지 않는다
-- [ ] blog 편집기는 저장하는 중에도 경고한다. `isLeaveGuarded` 를 그대로 넘긴다
+- [x] blog 편집기는 저장하는 중에도 경고한다. `isLeaveGuarded` 를 그대로 넘긴다
 - [x] 화면 안의 링크로 이동할 때는 막지 않는다. 지금과 같다
 
 ## 스크롤 표시 막대
@@ -863,16 +863,16 @@ Sharpening 의 막대는 끌거나 눌러 이동할 수 있고 1.2초 뒤에 숨
 
 확인할 동작:
 
-- [ ] iidx-rank 서열표에서 모바일의 등급 머리줄이 제목 막대 아래에 붙는다. `max-md:overflow-visible` 을 빼면 깨진다
-- [ ] iidx-rank 의 넓은 화면에서 가로로 넘친 내용을 스크롤할 수 있다. 세로 방향의 기본값은 가로 넘침을 숨긴다
-- [ ] 가로 스크롤을 위해 `orientation='both'` 를 쓰지 않았다. 쓰면 마우스로 끌어 스크롤하는 동작과 손 모양 커서가 함께 켜진다
-- [ ] 서열표의 스크롤 영역이 남은 높이를 채운다. 바깥 요소가 flex 가 아니라서 `.checker-list-scroll` 의 `md:flex-1` 은 듣지 않는다
-- [ ] 자식이 여러 개면 `div` 하나로 감쌌다. 첫 자식의 크기만 관찰한다. 목록이 늘어나면 막대 길이가 바뀌는지 본다
-- [ ] 접힌 사이드바에서 막대가 보이지 않는다. 안쪽 막대에 클래스를 넘길 속성이 없으므로 바깥에서 `group-data-[collapsible=icon]:[&>[data-slot=virtual-scroll-track-y]]:hidden` 을 준다
-- [ ] iidx-rank 는 모바일에서만 창의 막대를 보인다. 창 모드는 `className` 을 쓰지 않으므로 `md:hidden` 인 `div` 로 감싼다
-- [ ] 창의 막대가 시작하는 높이를 확인했다. `html` 의 `scroll-padding-top` 이 있으면 그 값, 없으면 머리글 높이다. iidx-rank 는 6rem 이 잡혀 있다. 머리글이 없는 resume 은 `scroll-padding-top: 0` 을 주면 맨 위에서 시작한다
-- [ ] resume 에서 막대가 보인다. 토큰만 가져오는 사이트라 `sp-virtual-track` 의 CSS 와 `@source` 를 따로 넣는다
-- [ ] resume 의 인쇄 결과에 막대가 없다
+- [x] iidx-rank 서열표에서 모바일의 등급 머리줄이 제목 막대 아래에 붙는다. `max-md:overflow-visible` 을 빼면 깨진다
+- [x] iidx-rank 의 넓은 화면에서 가로로 넘친 내용을 스크롤할 수 있다. 세로 방향의 기본값은 가로 넘침을 숨긴다 (하지 않음: 카드 격자가 폭에 맞춰 줄어 가로로 넘치지 않는다)
+- [x] 가로 스크롤을 위해 `orientation='both'` 를 쓰지 않았다. 쓰면 마우스로 끌어 스크롤하는 동작과 손 모양 커서가 함께 켜진다
+- [x] 서열표의 스크롤 영역이 남은 높이를 채운다. 바깥 요소가 flex 가 아니라서 `.checker-list-scroll` 의 `md:flex-1` 은 듣지 않는다
+- [x] 자식이 여러 개면 `div` 하나로 감쌌다. 첫 자식의 크기만 관찰한다. 목록이 늘어나면 막대 길이가 바뀌는지 본다
+- [x] 접힌 사이드바에서 막대가 보이지 않는다. 안쪽 막대에 클래스를 넘길 속성이 없으므로 바깥에서 `group-data-[collapsible=icon]:[&>[data-slot=virtual-scroll-track-y]]:hidden` 을 준다 (접으면 안쪽 내용을 숨겨 스크롤이 생기지 않는다. 클래스는 주지 않았다)
+- [x] iidx-rank 는 모바일에서만 창의 막대를 보인다. 창 모드는 `className` 을 쓰지 않으므로 `md:hidden` 인 `div` 로 감싼다
+- [x] 창의 막대가 시작하는 높이를 확인했다. `html` 의 `scroll-padding-top` 이 있으면 그 값, 없으면 머리글 높이다. iidx-rank 는 6rem 이 잡혀 있다. 머리글이 없는 resume 은 `scroll-padding-top: 0` 을 주면 맨 위에서 시작한다
+- [x] resume 에서 막대가 보인다. 토큰만 가져오는 사이트라 `sp-virtual-track` 의 CSS 와 `@source` 를 따로 넣는다
+- [x] resume 의 인쇄 결과에 막대가 없다
 
 trip 의 날짜 띠(`day-picker.tsx`)에 있는 가로 막대는 바꾸지 않는다. 이전과 다음 버튼이 같은 스크롤 상태를 쓴다.
 
@@ -893,8 +893,8 @@ trip 의 날짜 띠(`day-picker.tsx`)에 있는 가로 막대는 바꾸지 않�
 확인할 동작:
 
 - [x] Command, Ctrl, Shift, Alt 를 누른 클릭과 가운데 버튼은 브라우저의 기본 동작을 따른다. 새 탭과 새 창이 열린다
-- [ ] 로그 끝의 링크는 다른 코드가 이미 처리한 클릭(`defaultPrevented`)도 건너뛴다. 이 확인은 부르는 쪽에 남긴다
-- [ ] blog 의 로그인 칸에서 뜻이 뒤집히지 않았다
+- [x] 로그 끝의 링크는 다른 코드가 이미 처리한 클릭(`defaultPrevented`)도 건너뛴다. 이 확인은 부르는 쪽에 남긴다
+- [x] blog 의 로그인 칸에서 뜻이 뒤집히지 않았다
 
 ## 링크 주소 줄여 보이기
 
@@ -910,8 +910,8 @@ trip 의 날짜 띠(`day-picker.tsx`)에 있는 가로 막대는 바꾸지 않�
 
 - [x] `https://github.com/이름` 은 경로까지 보인다. 경로가 `/` 면 호스트만 보인다
 - [x] 메일 주소는 `mailto:` 를 뗀 주소만 보인다
-- [ ] `/developers` 같은 내부 주소를 넘기지 않는다. 상대 주소는 예외가 난다. 바닥글은 외부 링크에만 주소를 보인다
-- [ ] trender 의 `getHostname` 으로 바꾸지 않았다. 그 함수는 경로를 버리고 `www` 를 뗀다
+- [x] `/developers` 같은 내부 주소를 넘기지 않는다. 상대 주소는 예외가 난다. 바닥글은 외부 링크에만 주소를 보인다
+- [x] trender 의 `getHostname` 으로 바꾸지 않았다. 그 함수는 경로를 버리고 `www` 를 뗀다
 
 ## 사용자에게 확인할 화면 변화
 

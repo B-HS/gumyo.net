@@ -1,6 +1,6 @@
 # resume 의 Sharpening 미적용 목록
 
-기준일: 2026-12-25. 항목 41개. 모든 파일을 읽어 찾고, 설치된 `@sharpening/core` 의 코드와 대조해 확인했다. 줄 번호는 `apps/` 의 원본 기준이다. 새 파일의 이름은 [구조 문서](../structure.md)의 이름표를 따른다. "바꿀 것" 이 [공통화 문서](../shared) 와 다르면 그 문서를 따른다. 체크가 없는 항목은 적용하지 않기로 한 것이다.
+기준일: 2026-12-25. 항목 41개. 모든 파일을 읽어 찾고, 설치된 `@sharpening/core` 의 코드와 대조해 확인했다. 줄 번호는 `apps/` 의 원본 기준이다. 새 파일의 이름은 [구조 문서](../structure.md)의 이름표를 따른다. "바꿀 것" 이 [공통화 문서](../shared) 와 다르면 그 문서를 따른다. "적용하지 않음" 이 붙은 항목은 적용하지 않기로 한 것이다.
 
 ## `apps/resume/app/[lang]/layout.tsx`
 
@@ -58,14 +58,14 @@
 
 ## `apps/resume/features/common/section-badge.tsx`
 
-- [ ] 10행. 기술 이름 글자색이 text-primary/50 이다. 흰 바탕 대비가 계산상 약 3.4:1 로 12px 글자 기준 4.5:1 에 못 미친다. 투명도로 만든 색이라 보조 글자 토큰도 아니다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
+- [x] 10행. 기술 이름 글자색이 text-primary/50 이다. 흰 바탕 대비가 계산상 약 3.4:1 로 12px 글자 기준 4.5:1 에 못 미친다. 투명도로 만든 색이라 보조 글자 토큰도 아니다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
     - 바꿀 것: text-muted-foreground 로 바꾼다. 크기가 그대로라 배치는 바뀌지 않고 인쇄 색만 진해진다.
-- [ ] 12행. 배지를 span 과 테두리 클래스로 직접 만들었다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
+- [x] 12행. 배지를 span 과 테두리 클래스로 직접 만들었다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
     - 바꿀 것: 제약: Badge 로 바꾸지 않고 span 을 유지한다. 14행의 border-secondary 는 border-border 로, rounded-xs 는 rounded-[var(--sp-radius-control)] 로 바꾸고 hover:bg-accent 는 지운다.
 
 ## `apps/resume/features/common/section-header.tsx`
 
-- [ ] 13행. 제목에 font-extrabold(800)를 쓴다. Sharpening 의 굵기 토큰은 600 까지다. introduce.tsx 39행의 h1 과 section.tsx 35행의 font-bold 도 같다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
+- [x] 13행. 제목에 font-extrabold(800)를 쓴다. Sharpening 의 굵기 토큰은 600 까지다. introduce.tsx 39행의 h1 과 section.tsx 35행의 font-bold 도 같다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
     - 바꿀 것: 제약: 크기는 유지하고 굵기만 font-semibold 로 바꾼다. 대상은 section-header.tsx 13행, introduce.tsx 39행, section.tsx 35행이다. Typography 는 쓰지 않는다.
 
 ## `apps/resume/features/edit/edit-icon-button.tsx`
@@ -80,12 +80,12 @@
 
 ## `apps/resume/features/resume/additional-experience.tsx`
 
-- [ ] 31행. 보조 글자를 text-foreground/75 로 만든다. Sharpening 은 명도를 foreground 와 muted-foreground 두 토큰으로 나눈다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
+- [x] 31행. 보조 글자를 text-foreground/75 로 만든다. Sharpening 은 명도를 foreground 와 muted-foreground 두 토큰으로 나눈다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
     - 바꿀 것: text-muted-foreground 로 바꾼다.
 
 ## `apps/resume/features/resume/header-list.tsx`
 
-- [ ] 21행. 토큰이 아닌 text-blue-950 을 링크 색으로 쓴다(29행도 같다). 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
+- [x] 21행. 토큰이 아닌 text-blue-950 을 링크 색으로 쓴다(29행도 같다). 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
     - 바꿀 것: 29행은 text-blue-950 을 text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground 로 바꾼다. 21행(편집 상태)은 text-foreground 로 바꾼다.
 
 ## `apps/resume/features/resume/introduce.tsx`
@@ -97,14 +97,14 @@
 
 - [x] 35행. text-md 는 Tailwind 에 없는 글자 크기라 적용되지 않는다. 크기만 바꿨다. 굵기는 유지한다.
     - 바꿀 것: text-md 를 text-base 로 바꾼다. 굵기는 font-semibold 로 바꾼다.
-- [ ] 44행. 직무 줄(h4)의 색이 text-foreground/75 다. 보조 글자 토큰이 아니다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
+- [x] 44행. 직무 줄(h4)의 색이 text-foreground/75 다. 보조 글자 토큰이 아니다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
     - 바꿀 것: text-muted-foreground 로 바꾼다. text-sm font-medium 은 유지한다.
-- [ ] 85행. 프로젝트 링크에 토큰이 아닌 text-blue-950 을 쓴다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
+- [x] 85행. 프로젝트 링크에 토큰이 아닌 text-blue-950 을 쓴다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
     - 바꿀 것: header-list.tsx 29행과 같은 클래스를 쓴다: text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground. inline-flex items-center 는 유지한다.
 
 ## `apps/resume/features/resume/skill-list.tsx`
 
-- [ ] 12행. 기술 목록의 색이 text-foreground/75 다. 보조 글자 토큰이 아니다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
+- [x] 12행. 기술 목록의 색이 text-foreground/75 다. 보조 글자 토큰이 아니다. 적용하지 않음: 본문의 배치와 색, 굵기를 유지하기로 했다.
     - 바꿀 것: text-muted-foreground 로 바꾼다.
 
 ## `apps/resume/features/theme/virtual-scroll.tsx`

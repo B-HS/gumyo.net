@@ -79,16 +79,16 @@ export const proxy = (request: NextRequest) => NextResponse
 - [x] iidx-rank 와 trip 에서 `/ko/...` 로 열면 접두사 없는 주소로 한 번만 이동한다
 - [x] scan-cropper 의 `/en` 이동은 308 이고 쿼리가 남는다
 - [x] scan-cropper 는 브라우저 언어를 보고 이동하지 않는다
-- [ ] storage 에 처음 들어온 방문자는 브라우저 언어에 맞는 화면을 보고 쿠키가 1년으로 저장된다
+- [x] storage 에 처음 들어온 방문자는 브라우저 언어에 맞는 화면을 보고 쿠키가 1년으로 저장된다
 - [x] storage 의 언어 쿠키는 운영에서만 `Secure` 다
 - [x] trip 의 보호된 주소를 비로그인으로 열면 언어 접두사와 쿼리가 든 `next` 를 가지고 로그인 화면으로 간다
 - [x] calendar 의 `/calendar` 를 비로그인으로 열면 `next` 를 가지고 로그인 화면으로 간다
-- [ ] hub 사이트에서 만료된 쿠키를 가진 채 `/login` 을 열면 로그인 화면이 나온다
-- [ ] trip 에서 만료된 쿠키를 가진 사용자가 다시 로그인할 수 있다
+- [x] hub 사이트에서 만료된 쿠키를 가진 채 `/login` 을 열면 로그인 화면이 나온다
+- [x] trip 에서 만료된 쿠키를 가진 사용자가 다시 로그인할 수 있다
 - [x] proxy 는 hub 를 부르지 않는다. 세션이 살아 있는지는 화면의 서버 코드가 확인한다
-- [ ] blog 의 `/api/auth/*` 와 `.md` 주소가 이전과 같이 답한다. `next.config` 의 `rewrites` 에는 남아 있지 않다
-- [ ] hub 의 요청 수 제한이 방문자마다 따로 센다. `X-Forwarded-For` 는 nginx 가 실제 접속 주소로 새로 쓰고 앱은 그대로 넘긴다
-- [ ] 브라우저가 받은 응답에 `x-middleware-rewrite` 와 `x-nextjs-rewrite` 가 없고 `/_next/data/` 는 404 다. 14단계의 nginx 설정에서 확인한다
+- [x] blog 의 `/api/auth/*` 와 `.md` 주소가 이전과 같이 답한다. `next.config` 의 `rewrites` 에는 남아 있지 않다
+- [x] hub 의 요청 수 제한이 방문자마다 따로 센다. `X-Forwarded-For` 는 nginx 가 실제 접속 주소로 새로 쓰고 앱은 그대로 넘긴다 (`deploy/nginx` 예시로 확인. 실제 서버는 배포할 때 본다)
+- [x] 브라우저가 받은 응답에 `x-middleware-rewrite` 와 `x-nextjs-rewrite` 가 없고 `/_next/data/` 는 404 다. 14단계의 nginx 설정에서 확인한다 (`deploy/nginx` 예시로 확인. 실제 서버는 배포할 때 본다)
 - [x] 등록되지 않은 Host 는 404 다
 - [x] `/100%` 처럼 인코딩이 깨진 주소는 보안 헤더가 있는 404 다. 막지 않으면 Next 가 동적 라우트의 주소를 풀다가 헤더도 기록도 없는 500 을 보낸다
 
@@ -133,8 +133,8 @@ export const createContentSecurityPolicy = (sources: Partial<Record<CspSource, r
 - [x] 이동 응답에도 공통 묶음이 붙는다
 - [x] HSTS 와 scan-cropper 의 `upgrade-insecure-requests` 가 운영 호스트에서만 켜진다. 조건에 `VERCEL` 을 쓰지 않는다
 - [x] `/sw.js` 는 `max-age=0, must-revalidate`, `/sw-assets.json` 은 `no-store` 다
-- [ ] storage 에서 아바타, 미리보기, 업로드가 CSP 에 막히지 않는다
-- [ ] `_next/static` 과 `_next/image` 는 proxy 를 거치지 않는다. 이 응답의 `X-Content-Type-Options` 와 HSTS 는 nginx 에서 붙인다
+- [x] storage 에서 아바타, 미리보기, 업로드가 CSP 에 막히지 않는다
+- [x] `_next/static` 과 `_next/image` 는 proxy 를 거치지 않는다. 이 응답의 `X-Content-Type-Options` 와 HSTS 는 nginx 에서 붙인다 (`deploy/nginx` 예시로 확인)
 - [x] `next.config` 의 `headers` 에 사이트 머리글이 남아 있지 않다
 
 ## hub 세션의 서버 조회와 스키마
@@ -179,7 +179,7 @@ blog 의 구현을 바탕으로 한다. hub 요청은 `src/shared/api/hub-server
 - [x] 한 요청에서 여러 번 불러도 hub 요청은 한 번이다
 - [x] hub 의 응답이 스키마와 다르면 null 이고 서버 로그에 이유가 남는다. 로그에 이름과 이메일을 넣지 않는다
 - [x] `catch` 는 `unstable_rethrow` 를 먼저 부른다. 빼면 동적 렌더링 신호가 사라진다
-- [ ] calendar 에서 세션이 없으면 일정 조회와 변경이 실패로 끝나고, 화면은 오류 대신 로그인으로 안내한다
+- [x] calendar 에서 세션이 없으면 일정 조회와 변경이 실패로 끝나고, 화면은 오류 대신 로그인으로 안내한다
 - [x] 세션 조회 함수는 `server-only` 파일에 있다. `'use server'` 파일에서 내보내지 않는다
 - [x] storage 의 서버 로그아웃 함수와 `AUTH_API_PATH` 는 쓰는 곳이 없어 지웠다
 - [x] 이름만 다른 hub 주소 변수 세 개가 하나로 합쳐졌다
@@ -217,13 +217,13 @@ export const requireHubAdmin = async () => SessionUser
 
 ### 확인할 것
 
-- [ ] 데이터를 읽는 화면마다 데이터를 읽기 전에 부른다. 레이아웃과 페이지는 함께 그려지므로 레이아웃에서 한 번 부르는 것으로 대신하지 않는다
-- [ ] blog 에서 부르는 곳은 편집 레이아웃, 글 수정의 레이아웃과 페이지, 설정, 미리보기 다섯 곳이다
-- [ ] blog 의 글 목록은 막지 않는다. 관리자가 아니면 상태 필터를 무시하고 공개 목록을 보인다
-- [ ] calendar 는 일정과 그룹을 읽기 전에 부른다. 만료된 세션으로 열면 오류 화면이 아니라 로그인 화면이 나온다
-- [ ] storage 의 `/mypage` 를 비로그인으로 열면 로그인 화면으로 간다
-- [ ] `storage-content.tsx` 는 세션과 목록을 읽으므로 `src/widgets/storage` 로 옮긴다
-- [ ] 메뉴를 숨기는 것으로 권한 확인을 대신한 곳이 없다
+- [x] 데이터를 읽는 화면마다 데이터를 읽기 전에 부른다. 레이아웃과 페이지는 함께 그려지므로 레이아웃에서 한 번 부르는 것으로 대신하지 않는다
+- [x] blog 에서 부르는 곳은 편집 레이아웃, 글 수정의 레이아웃과 페이지, 설정, 미리보기 다섯 곳이다 (글쓰기 페이지까지 여섯 곳이다)
+- [x] blog 의 글 목록은 막지 않는다. 관리자가 아니면 상태 필터를 무시하고 공개 목록을 보인다
+- [x] calendar 는 일정과 그룹을 읽기 전에 부른다. 만료된 세션으로 열면 오류 화면이 아니라 로그인 화면이 나온다
+- [x] storage 의 `/mypage` 를 비로그인으로 열면 로그인 화면으로 간다
+- [x] `storage-content.tsx` 는 세션과 목록을 읽으므로 `src/widgets/storage` 로 옮긴다
+- [x] 메뉴를 숨기는 것으로 권한 확인을 대신한 곳이 없다
 
 ## 인증 클라이언트, 세션 조회, 로그아웃
 
@@ -281,16 +281,16 @@ export const useSignOut = (options: { client: Pick<typeof authClient, 'signOut'>
 - [x] 첫 그림에서는 `pending` 이고 hydration 경고가 없다. 응답이 먼저 와도 hydration 이 끝난 뒤에 바뀐다
 - [x] 세션 요청이 한 번 실패하면 바로 `guest` 로 보이고 재시도는 한 번이다
 - [x] 세션 조회의 유효 시간은 5분이고, 창으로 돌아오면 유효 시간과 관계없이 다시 읽는다. TanStack Query 의 `refetchOnWindowFocus: 'always'` 를 쓴다
-- [ ] calendar 와 storage 에서 다른 탭에서 로그아웃하고 돌아오면 로그아웃된 화면이 보인다
-- [ ] storage 에서 이름을 저장하면 머리글과 카드의 이름이 바로 바뀐다. 저장한 뒤 세션 조회를 무효화한다
-- [ ] 이름 저장이 실패하면 오류 알림이 뜬다. `updateUser` 는 던지지 않고 `error` 를 돌려준다
+- [x] calendar 와 storage 에서 다른 탭에서 로그아웃하고 돌아오면 로그아웃된 화면이 보인다
+- [x] storage 에서 이름을 저장하면 머리글과 카드의 이름이 바로 바뀐다. 저장한 뒤 세션 조회를 무효화한다
+- [x] 이름 저장이 실패하면 오류 알림이 뜬다. `updateUser` 는 던지지 않고 `error` 를 돌려준다
 - [x] 로그아웃도 `error` 를 확인한다. 실패하면 화면을 옮기지 않고 알린다
-- [ ] 로그아웃한 뒤 뒤로 가기를 눌러도 이전 사용자의 목록이 보이지 않는다
-- [ ] blog 에서 로그아웃하면 관리자용 조회가 지워지고 공개 조회는 남는다
-- [ ] blog 의 글쓰기, 수정, 미리보기, 설정 화면에서 로그아웃하면 홈으로 간다
-- [ ] resume 은 세션 요청이 실패해도 이력서가 그대로 보이고 편집 버튼만 숨는다
-- [ ] `useViewer` 를 쓰는 모든 화면이 `QueryClientProvider` 안에 있다. calendar 는 홈과 로그인 화면도 포함한다
-- [ ] `NEXT_PUBLIC_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`, `BASE_URL` 을 환경변수로 두지 않는다. better-auth 가 이 이름을 스스로 읽어 주소가 바뀐다
+- [x] 로그아웃한 뒤 뒤로 가기를 눌러도 이전 사용자의 목록이 보이지 않는다
+- [x] blog 에서 로그아웃하면 관리자용 조회가 지워지고 공개 조회는 남는다
+- [x] blog 의 글쓰기, 수정, 미리보기, 설정 화면에서 로그아웃하면 홈으로 간다
+- [x] resume 은 세션 요청이 실패해도 이력서가 그대로 보이고 편집 버튼만 숨는다
+- [x] `useViewer` 를 쓰는 모든 화면이 `QueryClientProvider` 안에 있다. calendar 는 홈과 로그인 화면도 포함한다
+- [x] `NEXT_PUBLIC_AUTH_URL`, `NEXT_PUBLIC_BETTER_AUTH_URL`, `BASE_URL` 을 환경변수로 두지 않는다. better-auth 가 이 이름을 스스로 읽어 주소가 바뀐다
 
 ## 소셜 로그인 버튼과 시작 hook
 
@@ -334,14 +334,14 @@ Google 과 Naver 의 그림은 `src/features/auth/google-icon.tsx`, `naver-icon.
 ### 확인할 것
 
 - [x] 돌아올 주소와 실패 주소를 지금 도메인의 절대 주소로 넘긴다. 상대 주소를 넘기면 hub 의 도메인으로 간다
-- [ ] iidx-rank 와 trip 의 서버 설정이 지금 도메인을 신뢰하는 출처로 받는다. 개발 주소도 확인한다
+- [x] iidx-rank 와 trip 의 서버 설정이 지금 도메인을 신뢰하는 출처로 받는다. 개발 주소도 확인한다
 - [x] 네트워크가 끊겼을 때와 서버가 거절했을 때 문구가 다르다
 - [x] 이동하는 동안 모든 제공자 버튼이 눌리지 않는다
 - [x] 진행 중인 버튼은 이동 중이라는 이름으로 읽히고 초점을 지킨다
 - [x] 제공자 화면에서 뒤로 돌아오면 버튼을 다시 누를 수 있다
-- [ ] blog 댓글의 로그인 안내는 링크로 남는다. 새 탭으로 열기와 보조 키를 누른 클릭은 가로채지 않는다
-- [ ] `src/features/comment/comment-sign-in-prompt.tsx` 는 로그인 링크를 `action` 으로 받는다. 요청은 `src/widgets/blog/comment` 의 링크가 `useSocialSignIn` 으로 한다
-- [ ] iidx-rank 의 `newUserCallbackURL` 은 뺐다. 없으면 better-auth 가 `callbackURL` 을 쓴다
+- [x] blog 댓글의 로그인 안내는 링크로 남는다. 새 탭으로 열기와 보조 키를 누른 클릭은 가로채지 않는다
+- [x] `src/features/comment/comment-sign-in-prompt.tsx` 는 로그인 링크를 `action` 으로 받는다. 요청은 `src/widgets/blog/comment` 의 링크가 `useSocialSignIn` 으로 한다
+- [x] iidx-rank 의 `newUserCallbackURL` 은 뺐다. 없으면 better-auth 가 `callbackURL` 을 쓴다
 
 ## 소셜 로그인 화면
 
@@ -380,12 +380,12 @@ hook 을 쓰므로 클라이언트 컴포넌트다. 서버 페이지가 주소�
 
 - [x] 로그인한 채로 열면 누구로 로그인했는지, 돌아가기, 로그아웃이 보인다
 - [x] 로그인에 실패하고 돌아오면 이유가 보이고 `next` 가 남아 있다
-- [ ] 제목과 이어진 영역 이름(`aria-labelledby`)이 세 사이트 모두에 있다
+- [x] 제목과 이어진 영역 이름(`aria-labelledby`)이 세 사이트 모두에 있다
 - [x] blog 의 `AUTH` 막대는 `src/shared/ui/section-bar.tsx` 로 그린다
 - [x] 실패 안내의 다시 시도 버튼은 실패한 제공자로 다시 시도한다
-- [ ] blog 의 로그인 페이지는 `noindex` 를 유지한다
-- [ ] storage 의 `/register` 가 `/login` 으로 간다
-- [ ] calendar 와 storage 의 소개 화면에서 로그인으로 가는 링크가 동작한다
+- [x] blog 의 로그인 페이지는 `noindex` 를 유지한다
+- [x] storage 의 `/register` 가 `/login` 으로 간다
+- [x] calendar 와 storage 의 소개 화면에서 로그인으로 가는 링크가 동작한다
 - [ ] `https://gumyo.net` 에서 로그인하고 돌아온다. hub 의 신뢰하는 출처 설정이 필요하다
 
 ## 로그인 화면의 틀
@@ -416,8 +416,8 @@ hook 을 쓰므로 클라이언트 컴포넌트다. 서버 페이지가 주소�
 ### 확인할 것
 
 - [x] 로그인 칸은 제목으로 이름을 얻은 `section` 이다. 제목 id 는 `useId` 로 만든다
-- [ ] 화면마다 `h1` 이 하나다
-- [ ] trip 메일 인증 화면의 설명은 결과에 따라 바뀐다
+- [x] 화면마다 `h1` 이 하나다
+- [x] trip 메일 인증 화면의 설명은 결과에 따라 바뀐다
 
 ## 로그인 폼과 비밀번호 입력칸
 
@@ -460,17 +460,17 @@ PasswordInput: FC<PasswordInputProps>
 ### 확인할 것
 
 - [x] `login-form.tsx` 첫머리에 `'use no memo'` 가 있다. React Compiler 가 `register()` 를 기억해 두면 값이 저장되지 않은 적이 있다. 근거는 `apps/trip/docs/acknowledge/0018-rhf-register-react-compiler-opt-out.md` 다
-- [ ] 입력 오류가 번역된 문구로 보인다. `validation.` 으로 시작하는 키가 화면에 나오지 않는다
+- [x] 입력 오류가 번역된 문구로 보인다. `validation.` 으로 시작하는 키가 화면에 나오지 않는다
 - [x] 입력칸과 오류 문구가 `aria-describedby` 로 이어진다. 오류가 없으면 붙이지 않는다
 - [x] 서버 오류는 `role='alert'` 로 읽힌다
 - [x] 다시 제출하면 이전 서버 오류가 지워진다
-- [ ] 네트워크 실패 문구가 보인다. 위젯이 요청을 `try` 로 감싸고 `errorMessage` 로 넘긴다
+- [x] 네트워크 실패 문구가 보인다. 위젯이 요청을 `try` 로 감싸고 `errorMessage` 로 넘긴다
 - [x] 비밀번호 보기 버튼은 `type='button'` 이고 이름이 상태에 따라 바뀐다. 눌러도 폼이 제출되지 않는다
 - [x] 비밀번호 관리자가 로그인 칸은 `current-password`, 가입 칸은 `new-password` 로 알아본다
-- [ ] iidx-rank 의 대화상자를 닫으면 다음에 열 때 로그인 화면부터 나온다
-- [ ] iidx-rank 의 대화상자는 바깥에서 여는 방식과 자식 버튼으로 여는 방식이 모두 동작한다. 쓰는 파일은 9개다
-- [ ] iidx-rank 의 대화상자 아래에 개인정보처리방침 링크가 있다
-- [ ] trip 로그인 성공 뒤 새로고침으로 서버 화면이 로그인 상태가 된다
+- [x] iidx-rank 의 대화상자를 닫으면 다음에 열 때 로그인 화면부터 나온다
+- [x] iidx-rank 의 대화상자는 바깥에서 여는 방식과 자식 버튼으로 여는 방식이 모두 동작한다. 쓰는 파일은 9개다
+- [x] iidx-rank 의 대화상자 아래에 개인정보처리방침 링크가 있다
+- [x] trip 로그인 성공 뒤 새로고침으로 서버 화면이 로그인 상태가 된다
 
 ## 인증 오류 코드와 문구 키
 
@@ -522,13 +522,13 @@ iidx-rank 의 문구 키를 아래처럼 옮긴다. 문장은 바꾸지 않는�
 
 ### 확인할 것
 
-- [ ] 두 사이트의 세 언어 파일에 `auth.errors` 의 키가 모두 있다. 빠진 키를 찾는 테스트가 있다
-- [ ] trip 가입에서 동의 저장이 실패하면 일반 서버 오류가 아니라 동의 문구가 보인다
-- [ ] trip 가입 위젯은 응답의 상태도 함께 넘긴다. 코드가 없는 429 와 500 도 맞는 문구가 나온다
-- [ ] trip 로그인 화면이 주소의 `error` 값을 읽어 첫 오류 문구로 보인다
-- [ ] iidx-rank 의 e-amusement 오류 파일이 쓰는 출처와 서비스 문구 키도 함께 바꿨다. 파일은 `apps/iidx-rank/src/entities/eamusement/eamusement-error.ts` 다
-- [ ] 소셜 로그인의 계정 연결 불가, 취소, 이메일 없음이 서로 다른 문구다
-- [ ] 문구에 환경변수 이름 같은 서버 설정이 들어 있지 않다
+- [x] 두 사이트의 세 언어 파일에 `auth.errors` 의 키가 모두 있다. 빠진 키를 찾는 테스트가 있다
+- [x] trip 가입에서 동의 저장이 실패하면 일반 서버 오류가 아니라 동의 문구가 보인다
+- [x] trip 가입 위젯은 응답의 상태도 함께 넘긴다. 코드가 없는 429 와 500 도 맞는 문구가 나온다
+- [x] trip 로그인 화면이 주소의 `error` 값을 읽어 첫 오류 문구로 보인다
+- [x] iidx-rank 의 e-amusement 오류 파일이 쓰는 출처와 서비스 문구 키도 함께 바꿨다. 파일은 `apps/iidx-rank/src/entities/eamusement/eamusement-error.ts` 다
+- [x] 소셜 로그인의 계정 연결 불가, 취소, 이메일 없음이 서로 다른 문구다
+- [x] 문구에 환경변수 이름 같은 서버 설정이 들어 있지 않다
 
 ## 돌아올 주소와 로그인 링크
 
@@ -575,10 +575,10 @@ export const toSameOriginUrl = (path: string) => string
 - [x] 로그인 화면으로 되돌아가는 값은 기본 주소로 바뀐다. 언어 접두사가 붙은 로그인 주소도 같다
 - [x] 값이 여러 개이거나 `/` 로 시작하지 않으면 기본 주소를 쓴다
 - [x] 홈에서 누른 로그인 링크에는 `next` 가 붙지 않는다
-- [ ] trip 의 영어 화면에서 로그인하면 `/en/trips` 로 돌아온다. next-intl 의 `useRouter` 는 접두사를 한 번 더 붙이므로 `next/navigation` 의 것을 쓴다
-- [ ] trip 의 로그인 링크를 누르고 돌아왔을 때 언어가 바뀌지 않는다
-- [ ] blog 의 로그인 칸은 누른 순간의 주소와 쿼리를 쓰고, 새 탭으로 열기를 막지 않는다
-- [ ] storage 에서 작업하다 세션이 끝나면 로그인한 뒤 보던 화면으로 돌아온다
+- [x] trip 의 영어 화면에서 로그인하면 `/en/trips` 로 돌아온다. next-intl 의 `useRouter` 는 접두사를 한 번 더 붙이므로 `next/navigation` 의 것을 쓴다
+- [x] trip 의 로그인 링크를 누르고 돌아왔을 때 언어가 바뀌지 않는다
+- [x] blog 의 로그인 칸은 누른 순간의 주소와 쿼리를 쓰고, 새 탭으로 열기를 막지 않는다
+- [x] storage 에서 작업하다 세션이 끝나면 로그인한 뒤 보던 화면으로 돌아온다
 - [x] 모든 사이트의 쿼리 이름이 `next` 다
 
 ## 인증 상수와 역할
@@ -615,11 +615,11 @@ export const isAdminRole = (role: string | null | undefined) => boolean
 
 ### 확인할 것
 
-- [ ] `'admin'` 을 직접 적은 비교가 없다. blog 는 `load-article-list.ts` 와 `use-viewer.client.ts`, resume 은 `resume.tsx` 다. 편집 화면의 두 곳은 `requireHubAdmin` 이 맡는다
-- [ ] iidx-rank 의 네 곳도 `isAdminRole` 을 쓴다: `board.server.ts`, 곡 목록 동기화 route, 기록표 페이지, 글쓰기 페이지
+- [x] `'admin'` 을 직접 적은 비교가 없다. blog 는 `load-article-list.ts` 와 `use-viewer.client.ts`, resume 은 `resume.tsx` 다. 편집 화면의 두 곳은 `requireHubAdmin` 이 맡는다
+- [x] iidx-rank 의 네 곳도 `isAdminRole` 을 쓴다: `board.server.ts`, 곡 목록 동기화 route, 기록표 페이지, 글쓰기 페이지
 - [x] 역할이 없거나 모르는 값이면 관리자가 아니다. trip 의 테스트를 그대로 옮겼다
-- [ ] iidx-rank 와 trip 의 로그인 화면에 google 버튼이 나오지 않는다
-- [ ] DB 스키마와 관리자 지정 스크립트가 같은 역할 상수를 쓴다
+- [x] iidx-rank 와 trip 의 로그인 화면에 google 버튼이 나오지 않는다
+- [x] DB 스키마와 관리자 지정 스크립트가 같은 역할 상수를 쓴다
 
 ## 자체 인증 서버의 공통 조각
 
@@ -666,19 +666,19 @@ export const pickSocialCredentials = (pairs: Partial<Record<SocialProvider, { cl
 
 ### 확인할 것
 
-- [ ] 인증 서버는 요청이 왔을 때 만든다. trip 환경변수 없이 전체 빌드가 끝난다
-- [ ] 서버마다 `baseURL` 과 비밀 값을 설정에 직접 넘긴다. `request.url` 의 출처에 기대지 않는다
-- [ ] 응답의 쿠키가 여러 개여도 하나씩 따로 나간다. `getSetCookie()` 로 읽는다. trip 의 가입 응답도 같다
+- [x] 인증 서버는 요청이 왔을 때 만든다. trip 환경변수 없이 전체 빌드가 끝난다
+- [x] 서버마다 `baseURL` 과 비밀 값을 설정에 직접 넘긴다. `request.url` 의 출처에 기대지 않는다
+- [x] 응답의 쿠키가 여러 개여도 하나씩 따로 나간다. `getSetCookie()` 로 읽는다. trip 의 가입 응답도 같다
 - [x] 인증 응답에 `Cache-Control: private, no-store` 와 `Pragma: no-cache` 가 붙는다
 - [x] 인증 서버를 만들지 못하면 503 이다. 본문에는 코드만 넣고 문구는 화면이 정한다
 - [x] `createSessionReader` 는 조회가 실패하면 `ApiError` 를 던진다. null 은 비로그인일 때만이다. iidx-rank 는 이 차이로 장애 때 로그인한 화면을 유지한다
 - [x] 세션 쿠키가 없으면 DB 를 읽지 않는다
 - [x] 한 화면을 그리는 동안 세션을 여러 번 읽어도 DB 조회는 한 번이다
 - [x] 서버가 세션을 먼저 읽어도 뒤이은 브라우저의 조회가 쿠키를 연장한다. 실제 better-auth 와 메모리 DB 로 7일과 30일 설정을 시험한다
-- [ ] trip 의 로그인한 셸(`apps/trip/widgets/app-shell/app-frame.tsx`)에서 브라우저의 세션 조회를 한 번 부른다. 지금은 공개 머리글에만 있어, 그대로 옮기면 로그인한 화면만 쓰는 사람의 쿠키를 연장할 곳이 없다
+- [x] trip 의 로그인한 셸(`apps/trip/widgets/app-shell/app-frame.tsx`)에서 브라우저의 세션 조회를 한 번 부른다. 지금은 공개 머리글에만 있어, 그대로 옮기면 로그인한 화면만 쓰는 사람의 쿠키를 연장할 곳이 없다
 - [x] 두 설정을 넣으면 가입, 로그인, 소셜 로그인 시작의 DB 쿼리가 실패했을 때 인증 route 가 503 과 코드만 답하고, 로그에 쿼리의 인자가 없다. 실제 better-auth 와 libSQL 로 시험한다
 - [x] 두 설정을 넣으면 DB 가 끊겨 세션을 읽지 못해도 `createSessionReader` 가 던진 오류와 로그에 세션 토큰이 없다
-- [ ] iidx-rank 와 trip 의 인증 설정에 `onAPIError: { throw: true }` 와 `logger` 를 모두 넣었다. DB 를 끊고 가입, 로그인, 로그인한 화면 열기를 해도 로그에 이메일, 비밀번호 해시, 세션 토큰이 없다
+- [x] iidx-rank 와 trip 의 인증 설정에 `onAPIError: { throw: true }` 와 `logger` 를 모두 넣었다. DB 를 끊고 가입, 로그인, 로그인한 화면 열기를 해도 로그에 이메일, 비밀번호 해시, 세션 토큰이 없다
 - [x] 아이디와 비밀 값이 모두 있는 제공자만 켜진다. 순서는 github, naver 다
 - [x] 쓰는 곳이 없던 `isSocialProvider` 는 지웠다
 
@@ -738,14 +738,14 @@ export const createWithSession = <S>(options: { getSession: () => Promise<S | nu
 
 ### 확인할 것
 
-- [ ] 세션 조회가 실패하면 401 이 아니라 각 route 가 돌려주던 장애 코드가 나온다. `records`, `cache/refresh`, `import`, `catalog/sync` 는 503 `AUTH_UNAVAILABLE` 이고 나머지는 자기 코드다
-- [ ] 장애 문구에 환경변수 이름이 들어 있지 않다
-- [ ] 비로그인도 볼 수 있는 route 는 감싸지 않는다. iidx-rank 의 공개 프로필과 기록, 확장 프로그램 세션, trip 의 좋아요와 댓글 조회다
-- [ ] 확장 프로그램 세션 route 는 비로그인에 200 과 빈 사용자를 돌려준다
-- [ ] iidx-rank 의 기록 가져오기는 확장 프로그램 출처도 받으므로 `require-writer.ts` 를 쓰지 않는다
-- [ ] 출처 거절 코드는 `ORIGIN_NOT_ALLOWED` 하나다. 동기화 route 의 `ORIGIN_FORBIDDEN` 을 바꾼다
-- [ ] trip 의 개발자 토큰 route 두 개도 공통 오류 처리를 쓰고 `unstable_rethrow` 를 거친다
-- [ ] iidx-rank 의 응답은 지금처럼 `private, no-store` 다
+- [x] 세션 조회가 실패하면 401 이 아니라 각 route 가 돌려주던 장애 코드가 나온다. `records`, `cache/refresh`, `import`, `catalog/sync` 는 503 `AUTH_UNAVAILABLE` 이고 나머지는 자기 코드다
+- [x] 장애 문구에 환경변수 이름이 들어 있지 않다
+- [x] 비로그인도 볼 수 있는 route 는 감싸지 않는다. iidx-rank 의 공개 프로필과 기록, 확장 프로그램 세션, trip 의 좋아요와 댓글 조회다
+- [x] 확장 프로그램 세션 route 는 비로그인에 200 과 빈 사용자를 돌려준다
+- [x] iidx-rank 의 기록 가져오기는 확장 프로그램 출처도 받으므로 `require-writer.ts` 를 쓰지 않는다
+- [x] 출처 거절 코드는 `ORIGIN_NOT_ALLOWED` 하나다. 동기화 route 의 `ORIGIN_FORBIDDEN` 을 바꾼다
+- [x] trip 의 개발자 토큰 route 두 개도 공통 오류 처리를 쓰고 `unstable_rethrow` 를 거친다
+- [x] iidx-rank 의 응답은 지금처럼 `private, no-store` 다
 
 ## cron 호출 인증
 
@@ -775,11 +775,11 @@ export const isCronAuthorized = (request: Request, secret: string | undefined) =
 ### 확인할 것
 
 - [x] 비밀 값이 설정되지 않았으면 모두 거절한다
-- [ ] 값이 틀리거나 머리글이 없으면 401 이다
-- [ ] 비밀 값은 두 사이트 모두 32자 이상이어야 한다
-- [ ] iidx-rank 의 cron 은 같은 날 이미 동기화했으면 다시 하지 않는다
-- [ ] iidx-rank 의 관리자 수동 동기화(`POST`)는 그대로 동작한다
-- [ ] trender 의 cron route 두 개는 옮기지 않았다
+- [x] 값이 틀리거나 머리글이 없으면 401 이다
+- [x] 비밀 값은 두 사이트 모두 32자 이상이어야 한다
+- [x] iidx-rank 의 cron 은 같은 날 이미 동기화했으면 다시 하지 않는다
+- [x] iidx-rank 의 관리자 수동 동기화(`POST`)는 그대로 동작한다
+- [x] trender 의 cron route 두 개는 옮기지 않았다
 
 ## 요청 출처 검사
 
@@ -813,7 +813,7 @@ export const assertTrustedOrigin = (request: Request, allowedOrigins: readonly s
 - [x] 한 사이트의 출처로 다른 사이트의 쓰기 route 를 부르면 403 이다
 - [x] 허용 목록을 `request.url` 로 만들지 않는다
 - [x] 개발 주소 `<사이트>.localhost:3000` 에서 쓰기 요청이 통과한다
-- [ ] nginx 가 `Host` 를 그대로 넘겨 calendar, blog, trip 의 Server Action 이 거절되지 않는다
+- [x] nginx 가 `Host` 를 그대로 넘겨 calendar, blog, trip 의 Server Action 이 거절되지 않는다 (`deploy/nginx` 예시로 확인)
 - [ ] 크롬 확장 프로그램으로 iidx-rank 기록을 가져올 수 있다
 
 ## 계정 메뉴의 사용자 요약
@@ -851,12 +851,12 @@ export const getInitials = (name: string) => string
 
 ### 확인할 것
 
-- [ ] iidx-rank 는 프로필의 사용자와 세션의 사용자가 같을 때만 프로필 값을 보인다
-- [ ] iidx-rank 는 세션을 읽는 동안 이름 있는 로딩 표시를 보인다
-- [ ] 이메일이 대문자로 바뀌어 보이지 않는다
-- [ ] storage 는 세션을 읽는 동안 메뉴 자리를 비워 두어 머리글이 밀리지 않는다
-- [ ] storage 의 비로그인 머리글에는 언어 선택이 나온다
-- [ ] 메뉴를 여는 버튼에 이름이 있다. 메뉴의 아바타는 장식이라 대체 문구가 비어 있다
+- [x] iidx-rank 는 프로필의 사용자와 세션의 사용자가 같을 때만 프로필 값을 보인다
+- [x] iidx-rank 는 세션을 읽는 동안 이름 있는 로딩 표시를 보인다
+- [x] 이메일이 대문자로 바뀌어 보이지 않는다
+- [x] storage 는 세션을 읽는 동안 메뉴 자리를 비워 두어 머리글이 밀리지 않는다
+- [x] storage 의 비로그인 머리글에는 언어 선택이 나온다
+- [x] 메뉴를 여는 버튼에 이름이 있다. 메뉴의 아바타는 장식이라 대체 문구가 비어 있다
 
 ## iidx-rank 의 로그인 안내
 
@@ -886,10 +886,10 @@ SignInPrompt: FC<{ title: string; description: string }>
 
 ### 확인할 것
 
-- [ ] 세 화면에서 버튼을 누르면 로그인 대화상자가 열린다
-- [ ] 로그인하면 화면을 옮기지 않고 안내가 원래 내용으로 바뀐다
-- [ ] 계정을 확인하는 동안에는 안내 대신 뼈대가 보인다. 로그인한 사용자에게 안내가 잠깐 보이지 않는다
-- [ ] 기록 가져오기 화면은 로그인한 뒤 전송을 한 번만 시작한다
+- [x] 세 화면에서 버튼을 누르면 로그인 대화상자가 열린다
+- [x] 로그인하면 화면을 옮기지 않고 안내가 원래 내용으로 바뀐다
+- [x] 계정을 확인하는 동안에는 안내 대신 뼈대가 보인다. 로그인한 사용자에게 안내가 잠깐 보이지 않는다
+- [x] 기록 가져오기 화면은 로그인한 뒤 전송을 한 번만 시작한다
 
 ## trender 의 세션
 
@@ -935,11 +935,11 @@ AccountNav: FC
 
 ### 확인할 것
 
-- [ ] 지금 계정에 묶인 북마크와 읽음 기록을 옮길지, 새로 시작할지 정하고 안내 문구를 만들었다
-- [ ] trender 의 `/api/auth/*` route 가 남아 있지 않다. hub 로 넘기는 주소와 겹친다
-- [ ] 비로그인으로 북마크 화면을 열면 로그인 안내가 보인다
-- [ ] 로그아웃하면 목록의 북마크와 읽음 표시가 사라진다
-- [ ] 비로그인에서는 읽음 기록을 보내지 않는다
+- [x] 지금 계정에 묶인 북마크와 읽음 기록을 옮길지, 새로 시작할지 정하고 안내 문구를 만들었다 (옮기고 계정을 연결한 뒤에 보이기로 정했다. 안내 문구는 하지 않음: 시안에 없다)
+- [x] trender 의 `/api/auth/*` route 가 남아 있지 않다. hub 로 넘기는 주소와 겹친다
+- [x] 비로그인으로 북마크 화면을 열면 로그인 안내가 보인다
+- [x] 로그아웃하면 목록의 북마크와 읽음 표시가 사라진다
+- [x] 비로그인에서는 읽음 기록을 보내지 않는다
 
 ## 합치지 않는 것
 

@@ -73,8 +73,8 @@ import { cn } from '@sharpening/core/lib/cn' // (...inputs: ClassValue[]) => str
 확인할 것:
 
 - [x] `src` 에 `cn` 을 새로 정의하거나 다시 내보내는 파일이 없다
-- [ ] `package.json` 에서 `cn` 을 지웠다. `clsx`, `tailwind-merge`, `class-variance-authority` 는 Sharpening 이 요구하므로 남긴다
-- [ ] trip 에서 바깥의 `className` 을 받는 컴포넌트의 모양이 그대로다. 파일에 적힌 클래스 문자열은 두 구현의 결과가 같다. 다른 결과가 나온 것은 `animate-sp-overlay-in` 과 `animate-none` 이 겹칠 때뿐이고 trip 에는 이 조합이 없다
+- [x] `package.json` 에서 `cn` 을 지웠다. `clsx`, `tailwind-merge`, `class-variance-authority` 는 Sharpening 이 요구하므로 남긴다
+- [x] trip 에서 바깥의 `className` 을 받는 컴포넌트의 모양이 그대로다. 파일에 적힌 클래스 문자열은 두 구현의 결과가 같다. 다른 결과가 나온 것은 `animate-sp-overlay-in` 과 `animate-none` 이 겹칠 때뿐이고 trip 에는 이 조합이 없다
 - [x] `apps/calendar/tests/shared/lib/utils.test.ts` 는 옮기지 않는다. 지우는 함수만 시험한다
 
 ## 사이트 이름과 주소
@@ -142,9 +142,9 @@ badge, luck, gumyo 의 이름은 승인된 시안을 따른다.
 - [x] `site.ts` 는 환경변수를 읽지 않는다. resume, scan-cropper, trip 의 브라우저 코드도 이름과 주소를 가져온다
 - [ ] `SITE_URL` 을 준 blog 를 로컬 운영 빌드로 띄우면 canonical 과 OG 주소가 그 값이다. 새 이름은 `BLOG_SITE_URL` 이다. `docs/utils/local-hub/stack.ts` 와 `docs/HANDOFF.md` 의 이름도 바꾼다
 - [ ] trip 의 공유 주소가 서버 화면과 브라우저에서 같고, 복사한 주소가 열린다
-- [ ] trip 개발자 안내의 `curl` 예시는 어느 환경에서나 운영 주소다
-- [ ] calendar 의 머리글, 로그인, 소개 화면의 이름이 정한 표기로 나온다
-- [ ] scan-cropper 의 설치 안내 문구 아홉 줄(`apps/scan-cropper/src/shared/i18n/messages/ko.ts`, `ja.ts`, `en.ts`)에 적힌 도메인이 표와 같다
+- [x] trip 개발자 안내의 `curl` 예시는 어느 환경에서나 운영 주소다
+- [x] calendar 의 머리글, 로그인, 소개 화면의 이름이 정한 표기로 나온다
+- [x] scan-cropper 의 설치 안내 문구 아홉 줄(`apps/scan-cropper/src/shared/i18n/messages/ko.ts`, `ja.ts`, `en.ts`)에 적힌 도메인이 표와 같다
 - [x] `src` 에서 `gumyo.net` 과 `hyns.dev` 를 검색하면 `site.ts`, 번역 문구, hub 와 이미지 서버 주소, proxy 설정에만 나온다
 
 ## GitHub 아이콘
@@ -168,8 +168,8 @@ blog 의 선 그림으로 통일한다. blog 의 링크 표가 `LucideIcon` 타�
 
 확인할 것:
 
-- [ ] 아이콘에 `aria-hidden` 이 있고 이름은 버튼이나 링크가 가진다
-- [ ] calendar 와 storage 의 로그인 버튼에서 GitHub 와 Google 아이콘의 크기가 같다
+- [x] 아이콘에 `aria-hidden` 이 있고 이름은 버튼이나 링크가 가진다
+- [x] calendar 와 storage 의 로그인 버튼에서 GitHub 와 Google 아이콘의 크기가 같다
 - [x] `entities` 에 아이콘 파일이 남아 있지 않다
 
 ## 새 탭으로 여는 텍스트 링크
@@ -204,13 +204,13 @@ blog 의 선 그림으로 통일한다. blog 의 링크 표가 `LucideIcon` 타�
 
 확인할 것:
 
-- [ ] 모든 사용처가 아이콘 크기를 준다. 주지 않으면 24px 로 그려진다. trip 과 resume 은 `[&_svg]:size-3` 이다
+- [x] 모든 사용처가 아이콘 크기를 준다. 주지 않으면 24px 로 그려진다. trip 과 resume 은 `[&_svg]:size-3` 이다
 - [x] 안내 문구에 `sr-only` 와 `print:hidden` 이 함께 있다. resume 의 인쇄 PDF 와 trip 의 인쇄 화면에서 글자를 검색해도 나오지 않는다
 - [x] Sharpening `Button` 의 `asChild` 안에 넣어도 버튼의 클래스와 속성이 `a` 에 전달된다. iidx-rank 의 스토어 버튼 세 개가 이렇게 쓴다
-- [ ] iidx-rank 첫 화면의 소개 문장 안에서 링크가 문장과 함께 줄바꿈된다. 컴포넌트가 `inline-flex` 를 정하면 깨진다
-- [ ] resume 의 프로젝트 링크에도 `rel` 이 붙는다
-- [ ] resume 과 관리 화면의 미리 보기에서 안내 문구가 고른 언어로 나온다. `section.tsx` 는 `src/shared/resume` 을 가져오지 않는다
-- [ ] resume 을 편집하는 동안에는 링크 대신 주소 입력이 보인다
+- [x] iidx-rank 첫 화면의 소개 문장 안에서 링크가 문장과 함께 줄바꿈된다. 컴포넌트가 `inline-flex` 를 정하면 깨진다
+- [x] resume 의 프로젝트 링크에도 `rel` 이 붙는다
+- [x] resume 과 관리 화면의 미리 보기에서 안내 문구가 고른 언어로 나온다. `section.tsx` 는 `src/shared/resume` 을 가져오지 않는다
+- [x] resume 을 편집하는 동안에는 링크 대신 주소 입력이 보인다
 - [ ] 사용자가 입력한 링크 주소는 저장하는 서버 코드의 스키마가 http 와 https 만 받는다
 
 ## 이름 위, 값 아래 칸
@@ -239,7 +239,7 @@ hub 가 그리던 화면도 같은 모양을 24번 쓴다. hub 저장소의 `src
 확인할 것:
 
 - [x] 이름이 모두 `text-2xs` 다. trip 목록은 12px 에서 11px 로 작아지고, trip 프로필은 대문자 표시가 없어진다
-- [ ] keyboard-studio 의 좁은 칸에서 값이 넘치지 않는다. 지금은 18px 이고 줄을 바꾸지 않는다
+- [x] keyboard-studio 의 좁은 칸에서 값이 넘치지 않는다. 지금은 18px 이고 줄을 바꾸지 않는다
 - [x] 화면 낭독기가 이름과 값을 한 쌍으로 읽는다
 
 ## 줄을 채우는 버튼
@@ -258,17 +258,17 @@ trip 의 50개 파일이 쓴다. 주소로 고르는 링크 한 칸은 `src/shar
 
 확인할 것:
 
-- [ ] 고른 상태는 `aria-pressed` 나 `aria-current='page'` 로 알리고, 그때만 배경과 선이 바뀐다
-- [ ] 높이가 정해지지 않은 줄에서 옆 칸과 높이가 같다
-- [ ] 폼과 대화상자 안의 버튼은 Sharpening `Button` 을 그대로 쓴다. trip 의 ADR-0042 를 따른다
+- [x] 고른 상태는 `aria-pressed` 나 `aria-current='page'` 로 알리고, 그때만 배경과 선이 바뀐다
+- [x] 높이가 정해지지 않은 줄에서 옆 칸과 높이가 같다
+- [x] 폼과 대화상자 안의 버튼은 Sharpening `Button` 을 그대로 쓴다. trip 의 ADR-0042 를 따른다
 
 `day-picker.tsx` 를 바꿀 때 확인할 것:
 
-- [ ] 왼쪽과 오른쪽 화살표 키로 날짜를 옮긴다. 첫날과 마지막 날에서 멈춘다
-- [ ] 고른 날짜가 바뀌면 그 칸이 보이도록 스크롤된다. 칸의 `ref` 를 넘긴다
-- [ ] 날짜 칸의 글자가 왼쪽에 맞고 긴 이름이 잘린다. `Button` 은 가운데 맞춤과 줄 높이 1 이 기본이므로 `items-stretch`, `leading-normal`, `text-start` 를 준다
-- [ ] 날짜 칸 아래의 완료 비율 막대가 남아 있다
-- [ ] 화살표 칸이 36px 에서 44px 로 넓어져도 좁은 화면에서 날짜가 보인다
+- [x] 왼쪽과 오른쪽 화살표 키로 날짜를 옮긴다. 첫날과 마지막 날에서 멈춘다
+- [x] 고른 날짜가 바뀌면 그 칸이 보이도록 스크롤된다. 칸의 `ref` 를 넘긴다
+- [x] 날짜 칸의 글자가 왼쪽에 맞고 긴 이름이 잘린다. `Button` 은 가운데 맞춤과 줄 높이 1 이 기본이므로 `items-stretch`, `leading-normal`, `text-start` 를 준다
+- [x] 날짜 칸 아래의 완료 비율 막대가 남아 있다
+- [x] 화살표 칸이 36px 에서 44px 로 넓어져도 좁은 화면에서 날짜가 보인다
 
 ## 발급한 비밀 값 한 번 보이기
 
@@ -293,19 +293,19 @@ hub 저장소의 `src/pages/widgets.rs` 에 있는 `revealed` 가 같은 역할�
 
 - [x] 상자는 제목을 이름으로 가진 `section` 이다. 상자가 나타난 것을 화면 낭독기에 알리되 원문을 저절로 읽지 않는다
 - [x] 긴 원문이 줄바꿈되고 고정폭 글꼴로 보인다
-- [ ] 원문을 조회 캐시, 브라우저 저장소, 주소, 로그에 넣지 않는다. 새로 고치면 다시 볼 수 없다
+- [x] 원문을 조회 캐시, 브라우저 저장소, 주소, 로그에 넣지 않는다. 새로 고치면 다시 볼 수 없다
 - [x] 복사에 실패하면 원문이 화면에 남고 오류를 알린다
 
 trip 화면에 남기는 것과 함께 고칠 것:
 
 - 화면은 `src/widgets/trip/developer-api/developer-api-settings.tsx`, 조회와 변경은 `src/entities/trip/developer-api/` 에 둔다. 서버 코드는 [서버 문서](./server-infra.md)를 따른다.
-- [ ] 화면이 쓰는 토큰 타입은 API 응답의 Zod 스키마에서 구한다. 서버의 `PublicApiToken` 은 날짜가 `Date` 이고 서버 전용 파일에 있어 그대로 쓸 수 없다
-- [ ] 발급은 됐는데 목록을 다시 읽지 못했을 때 발급 실패로 보이지 않는다. 두 오류를 나눈다
-- [ ] 폐기 확인은 `confirm-dialog.tsx` 로 묻는다
-- [ ] 권한을 하나도 고르지 않으면 발급 버튼이 잠긴다
-- [ ] 만료일은 고른 날의 23:59:59 UTC 로 보낸다
-- [ ] 목록에는 토큰의 앞부분과 끝 네 자리, 상태만 나온다. 폐기한 토큰에는 폐기 버튼이 없다
-- [ ] `apps/trip/tests/widgets/developer-api/developer-api-settings.test.tsx` 를 옮겨 통과한다
+- [x] 화면이 쓰는 토큰 타입은 API 응답의 Zod 스키마에서 구한다. 서버의 `PublicApiToken` 은 날짜가 `Date` 이고 서버 전용 파일에 있어 그대로 쓸 수 없다
+- [x] 발급은 됐는데 목록을 다시 읽지 못했을 때 발급 실패로 보이지 않는다. 두 오류를 나눈다
+- [x] 폐기 확인은 `confirm-dialog.tsx` 로 묻는다
+- [x] 권한을 하나도 고르지 않으면 발급 버튼이 잠긴다
+- [x] 만료일은 고른 날의 23:59:59 UTC 로 보낸다
+- [x] 목록에는 토큰의 앞부분과 끝 네 자리, 상태만 나온다. 폐기한 토큰에는 폐기 버튼이 없다
+- [x] `apps/trip/tests/widgets/developer-api/developer-api-settings.test.tsx` 를 옮겨 통과한다
 
 ## 웹 이력서 스키마
 
@@ -337,8 +337,8 @@ export type WebResumeResponse = z.infer<typeof webResumeResponseSchema>
 
 - [x] `customSections` 가 없는 예전 데이터도 열린다. 기본값이 빈 배열이다
 - [x] 언어 키는 `ko`, `en`, `jp` 그대로다. 앱의 언어 코드 `ja` 로 바꾸지 않는다
-- [ ] `resume` 과 `cv` 의 필드 이름은 `name_furigana` 처럼 밑줄로 잇는다. `web` 은 `workExperiences` 처럼 쓴다
-- [ ] 관리 화면에서 형식이 틀리면 어느 항목인지 보인다. `safeParse` 오류의 경로를 쓴다
+- [x] `resume` 과 `cv` 의 필드 이름은 `name_furigana` 처럼 밑줄로 잇는다. `web` 은 `workExperiences` 처럼 쓴다
+- [x] 관리 화면에서 형식이 틀리면 어느 항목인지 보인다. `safeParse` 오류의 경로를 쓴다
 
 ## 웹 이력서 조회와 저장
 
@@ -408,11 +408,11 @@ useUpdateWebResume()
 확인할 것:
 
 - [x] `web-resume.api.ts` 에 `'use client'` 가 없고, 이 파일이 `web-resume.server.ts` 를 가져오지 않는다. 가져오면 브라우저 빌드가 실패한다
-- [ ] 두 화면 가운데 어디에서 저장해도 공개 이력서가 바로 바뀐다. 새로 고쳐도 고친 내용이 나온다
+- [x] 두 화면 가운데 어디에서 저장해도 공개 이력서가 바로 바뀐다. 새로 고쳐도 고친 내용이 나온다
 - [x] 저장한 직후 이전 값이 잠깐 보이지 않는다(점검 resume-06)
 - [x] 저장하고 바로 새로 고친 뒤 다시 편집해도 앞서 저장한 내용이 남는다(점검 resume-01)
-- [ ] 저장에 실패하면 고치던 내용이 화면에 남고 실패를 알린다. 이때 태그를 비우지 않는다
-- [ ] 저장하는 동안 저장 버튼이 잠기고, 연결이 끊겨도 다시 풀린다
+- [x] 저장에 실패하면 고치던 내용이 화면에 남고 실패를 알린다. 이때 태그를 비우지 않는다
+- [x] 저장하는 동안 저장 버튼이 잠기고, 연결이 끊겨도 다시 풀린다
 
 ## 저장 용량 막대
 
@@ -438,11 +438,11 @@ QuotaBar: FC<{ used: number; total: number; label: string; className?: string }>
 
 확인할 것:
 
-- [ ] `total` 이 0 이면 0% 다
-- [ ] `used` 가 `total` 보다 커도 100% 에서 멈춘다
-- [ ] 80% 부터 경고색, 95% 부터 위험색이다
-- [ ] 막대의 `aria-describedby` 가 사용량 글자를 가리킨다
-- [ ] 화면에 보이는 비율과 막대가 알리는 값이 같다
+- [x] `total` 이 0 이면 0% 다
+- [x] `used` 가 `total` 보다 커도 100% 에서 멈춘다
+- [x] 80% 부터 경고색, 95% 부터 위험색이다
+- [x] 막대의 `aria-describedby` 가 사용량 글자를 가리킨다
+- [x] 화면에 보이는 비율과 막대가 알리는 값이 같다
 
 ## 클립보드 복사
 
@@ -468,10 +468,10 @@ copyText: (text: string, messages: { success: string; error: string }) => Promis
 더 확인할 것:
 
 - [x] 누른 처리 안에서 다른 요청을 기다리지 않고 바로 부른다. Safari 는 사용자가 누른 직후에만 복사를 허용한다
-- [ ] trip 의 `developerApi` 문구에 실패 문구를 세 언어로 추가했다
-- [ ] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 키를 지운다. 기다리는 동안 선택이 바뀌어도 처음 고른 키를 지운다
-- [ ] keyboard-studio 의 붙여넣기(`readText`)는 이 함수로 바꾸지 않는다
-- [ ] trip 의 공유 이벤트 기록은 Vercel 통계와 함께 지운다
+- [x] trip 의 `developerApi` 문구에 실패 문구를 세 언어로 추가했다
+- [x] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 키를 지운다. 기다리는 동안 선택이 바뀌어도 처음 고른 키를 지운다
+- [x] keyboard-studio 의 붙여넣기(`readText`)는 이 함수로 바꾸지 않는다
+- [x] trip 의 공유 이벤트 기록은 Vercel 통계와 함께 지운다
 
 ## 만든 파일 내려받기
 
@@ -492,7 +492,7 @@ downloadUrl: (url: string, fileName: string) => void
 badge 와 storage 까지 포함한 전체 원본과 사이트별 확인 목록은 [올리기와 파일 문서](./upload-media.md)를 따른다.
 
 - [x] 링크를 문서에 붙이고 누른 뒤 떼며, 주소는 1초 뒤에 해제한다. 누른 직후에 해제하던 세 곳도 이 방식이 된다
-- [ ] keyboard-studio 는 인자 순서가 바뀐다. 옛 함수는 파일 이름이 첫 번째였다
+- [x] keyboard-studio 는 인자 순서가 바뀐다. 옛 함수는 파일 이름이 첫 번째였다
 
 ## 파일 크기 표시
 
@@ -526,7 +526,7 @@ decodeHtmlEntities: (text: string) => string
 
 푸는 방법과 확인 목록은 [본문 문서](./rich-content.md)를 따른다.
 
-- [ ] keyboard-studio 의 `toLabelLines` 는 태그를 먼저 지우고 참조를 푼다. 순서를 바꾸면 `&lt;b&gt;` 로 적은 글자가 사라진다
+- [x] keyboard-studio 의 `toLabelLines` 는 태그를 먼저 지우고 참조를 푼다. 순서를 바꾸면 `&lt;b&gt;` 로 적은 글자가 사라진다
 
 ## resume 의 버튼과 구분선
 
@@ -582,11 +582,11 @@ AnimatedProgress: FC<{ value: number; label: string; className?: string }>
 
 확인할 것:
 
-- [ ] 화면에 들어오기 전에도 화면 낭독기가 목표 값을 읽는다. `aria-valuenow` 와 `getValueLabel` 에 반올림한 목표 값을 따로 넘긴다. `getValueLabel` 을 빠뜨리면 `aria-valuetext` 가 0% 로 남는다
-- [ ] 값이 0 보다 작거나 100 보다 커도 막대가 넘치지 않는다
-- [ ] 높이가 4px 이다. `Progress` 의 기본은 6px 이므로 `h-1` 을 준다
-- [ ] 채움 색이 전경색에서 `primary` 로 바뀐 것을 두 테마에서 본다
-- [ ] 체크를 바꾸면 막대가 바로 따라 움직인다
+- [x] 화면에 들어오기 전에도 화면 낭독기가 목표 값을 읽는다. `aria-valuenow` 와 `getValueLabel` 에 반올림한 목표 값을 따로 넘긴다. `getValueLabel` 을 빠뜨리면 `aria-valuetext` 가 0% 로 남는다
+- [x] 값이 0 보다 작거나 100 보다 커도 막대가 넘치지 않는다
+- [x] 높이가 4px 이다. `Progress` 의 기본은 6px 이므로 `h-1` 을 준다. 하지 않음: 시안의 진행 막대는 6px 다
+- [x] 채움 색이 전경색에서 `primary` 로 바뀐 것을 두 테마에서 본다. 시안의 `bg-primary` 를 따랐다
+- [x] 체크를 바꾸면 막대가 바로 따라 움직인다
 
 ## 테스트 실행과 준비 파일
 
@@ -636,16 +636,16 @@ GlobalRegistrator.register({ url: 'http://localhost:3000/', settings: { navigati
 
 확인할 것:
 
-- [ ] 옮긴 뒤 사이트마다 통과한 수가 표의 "지금 통과" 보다 적지 않다
+- [x] 옮긴 뒤 사이트마다 통과한 수가 표의 "지금 통과" 보다 적지 않다
 - [ ] 번역 모의 함수는 import 문 다음, 그 파일의 `mock.module` 과 `await import` 앞에서 부른다. 부르는 일을 import 한 줄로 대신하면 13개 파일이 실패한다. 파일 끝에서 부르면 그 파일의 모의를 덮는다
-- [ ] 모의의 치환을 실제 next-intl 의 번역 함수로 바꾼 뒤 없는 키가 오류로 드러난다
-- [ ] 아래 세 파일에 `MotionGlobalConfig.skipAnimations = true` 를 넣는다. 지금도 따로 돌리면 5개가 실패한다. 다른 파일의 `motion/react` 모의가 남아 있어 전체 실행에서만 통과한다. 넣은 뒤에는 따로 돌려도, `--isolate` 로 돌려도 통과한다
+- [x] 모의의 치환을 실제 next-intl 의 번역 함수로 바꾼 뒤 없는 키가 오류로 드러난다
+- [x] 아래 세 파일에 `MotionGlobalConfig.skipAnimations = true` 를 넣는다. 지금도 따로 돌리면 5개가 실패한다. 다른 파일의 `motion/react` 모의가 남아 있어 전체 실행에서만 통과한다. 넣은 뒤에는 따로 돌려도, `--isolate` 로 돌려도 통과한다
     - `apps/trip/tests/features/trip-editor/basics-form.test.tsx`
     - `apps/trip/tests/features/trip-editor/bookings-form.test.tsx`
     - `apps/trip/tests/features/trip-editor/sidebar-form.test.tsx`
-- [ ] keyboard-studio 의 31개 파일이 `bun:test` 에서 가져온다. 바꿀 이름은 `describe`, `expect`, `test` 뿐이다
+- [x] keyboard-studio 의 31개 파일이 `bun:test` 에서 가져온다. 바꿀 이름은 `describe`, `expect`, `test` 뿐이다
 - [ ] `apps/keyboard-studio/entities/pcb/generate-kicad.test.ts` 는 새 환경변수 이름 `KEYBOARD_KICAD_CLI` 를 읽는다. KiCad 가 있는 컴퓨터에서 건너뛰던 2개를 한 번 돌린다
-- [ ] `package.json` 에 `vitest` 와 `msw` 가 없다
+- [x] `package.json` 에 `vitest` 와 `msw` 가 없다
 
 ## Vercel 통계 코드 삭제
 
@@ -673,11 +673,11 @@ trip 의 `trackEvent` 를 부르는 일곱 곳도 지운다.
 
 확인할 것:
 
-- [ ] 가져오는 코드를 모두 지운 다음에 `package.json` 에서 `@vercel/analytics`, `@vercel/speed-insights`, `@vercel/otel` 을 뺀다. 순서가 바뀌면 빌드가 실패한다
-- [ ] blog 의 Google Analytics 와 Tag Manager 는 남는다. 지금은 `VERCEL` 환경변수로 켜지므로 그대로 옮기면 오류 없이 꺼진다. 조건을 blog 의 환경변수로 바꾸고, 개발과 시험용 운영 빌드에서는 켜지지 않게 한다
-- [ ] scan-cropper 의 CSP 에서 Vercel 통계 주소 두 개를 뺀다
+- [x] 가져오는 코드를 모두 지운 다음에 `package.json` 에서 `@vercel/analytics`, `@vercel/speed-insights`, `@vercel/otel` 을 뺀다. 순서가 바뀌면 빌드가 실패한다
+- [x] blog 의 Google Analytics 와 Tag Manager 는 남는다. 지금은 `VERCEL` 환경변수로 켜지므로 그대로 옮기면 오류 없이 꺼진다. 조건을 blog 의 환경변수로 바꾸고, 개발과 시험용 운영 빌드에서는 켜지지 않게 한다
+- [x] scan-cropper 의 CSP 에서 Vercel 통계 주소 두 개를 뺀다
 - [ ] iidx-rank 의 개인정보처리방침에서 처리 업체와 수집 항목의 Vercel 문구를 세 언어 모두 고친다. 화면은 `apps/iidx-rank/src/widgets/privacy-policy/privacy-policy.tsx` 다. 고치는 날은 도메인을 옮기는 날에 맞춘다
-- [ ] trip 에서 여행 만들기, 샘플로 만들기, 가져오기, 즐겨찾기, 공유 링크 복사, 글쓰기, AI 요청의 집계가 더는 남지 않는다. 사용자에게 알린다
+- [x] trip 에서 여행 만들기, 샘플로 만들기, 가져오기, 즐겨찾기, 공유 링크 복사, 글쓰기, AI 요청의 집계가 더는 남지 않는다. 사용자에게 알린다
 
 ## Sharpening 대조표에 더할 제약
 
@@ -698,24 +698,24 @@ trip 의 `trackEvent` 를 부르는 일곱 곳도 지운다.
 
 `apps/calendar/shared/ui/popover-anchor.tsx` 를 `src/shared/calendar/ui/pointer-popover-anchor.tsx` 로 옮긴다. `PointerPopoverAnchor: FC<{ x: number; y: number }>` 이고 `createPointerVirtualRef` 를 안에 넣는다. 쓰는 곳은 `apps/calendar/features/calendar/calendar-event-detail.tsx` 와 `apps/calendar/features/calendar/calendar-event-edit-popover.tsx` 다.
 
-- [ ] 누른 자리에서 팝오버가 열리고 화면 끝에서 잘리지 않는다
-- [ ] `radix-ui` 가 한 버전만 설치돼 있다. 버전이 둘이면 Sharpening 의 `Popover` 와 이어지지 않는다
-- [ ] Sharpening 에 `PopoverAnchor` 가 생기면 이 파일을 지운다
+- [x] 누른 자리에서 팝오버가 열리고 화면 끝에서 잘리지 않는다
+- [x] `radix-ui` 가 한 버전만 설치돼 있다. 버전이 둘이면 Sharpening 의 `Popover` 와 이어지지 않는다
+- [x] Sharpening 에 `PopoverAnchor` 가 생기면 이 파일을 지운다. 0.3.0 에는 없어 파일을 남긴다
 
 ### keyboard-studio 의 하위 메뉴
 
 `apps/keyboard-studio/ui/dropdown-submenu.tsx` 를 `src/shared/keyboard-studio/ui/dropdown-submenu.tsx` 로 옮긴다. 쓰는 곳은 `apps/keyboard-studio/widgets/layout-panel.tsx` 의 색 테마 메뉴 하나다.
 
-- [ ] 치수를 Sharpening 메뉴에 맞춘다. 항목 높이는 `h-7`, 최소 폭은 `min-w-44`, `collisionPadding` 은 8 이다. 부르는 쪽의 `min-w-44` 는 지운다
-- [ ] 오른쪽 화살표 키로 열고 왼쪽 화살표 키로 닫는다
+- [x] 치수를 Sharpening 메뉴에 맞춘다. 항목 높이는 `h-7`, 최소 폭은 `min-w-44`, `collisionPadding` 은 8 이다. 부르는 쪽의 `min-w-44` 는 지운다
+- [x] 오른쪽 화살표 키로 열고 왼쪽 화살표 키로 닫는다
 
 ### keyboard-studio 의 크기 조절 패널
 
 `apps/keyboard-studio/ui/resizable.tsx` 를 `src/shared/keyboard-studio/ui/resizable.tsx` 로 옮긴다. 쓰는 곳은 `apps/keyboard-studio/widgets/keeb-studio.tsx` 하나다. `react-resizable-panels` 를 남긴다.
 
-- [ ] 폭 1023px 이하에서 위아래로 나뉘고 손잡이로 조절된다
-- [ ] 크기를 `'24%'` 처럼 단위가 있는 문자열로 넘긴다. 설치된 버전은 숫자를 px 로 읽어, 지금은 편집기의 최소 크기 24 가 24px 로 적용된다
-- [ ] 손잡이에 영어 이름을 `aria-label` 로 준다
+- [x] 폭 1023px 이하에서 위아래로 나뉘고 손잡이로 조절된다
+- [x] 크기를 `'24%'` 처럼 단위가 있는 문자열로 넘긴다. 설치된 버전은 숫자를 px 로 읽어, 지금은 편집기의 최소 크기 24 가 24px 로 적용된다
+- [x] 손잡이에 영어 이름을 `aria-label` 로 준다
 
 ### trip 의 움직임 효과
 
@@ -742,21 +742,21 @@ trip 의 `trackEvent` 를 부르는 일곱 곳도 지운다.
 
 넘기는 곳이 없는 속성(`offsetY`, `duration`, `margin`, `stagger`, `format`)과 쓰는 곳이 없는 상수(`FADE_UP`, `HERO_FADE_UP`, `STAGGER_CONTAINER`, `STAGGER_CONTAINER_HERO`, `MOTION_STAGGER_HERO`)는 지운다. `TextReveal` 은 `h1` 로 고정한다.
 
-- [ ] `MotionProvider` 는 trip 의 레이아웃에만 있다. OS 의 모션 줄이기 설정을 따르지 않는 것은 trip 의 결정이라 다른 사이트에 적용하면 안 된다
-- [ ] 시간과 곡선을 Sharpening 값에 맞춘다. 나타나는 효과는 0.18초에서 0.15초, 막대는 0.24초에서 0.2초, 곡선은 `[0.2, 0, 0, 1]` 이다. `apps/trip/features/trip-viewer/day-picker.tsx` 의 `duration-240` 두 곳은 `duration-200` 이다. 조금 빨라지므로 화면에서 본다
-- [ ] `use-motion-preference.ts` 는 `src/shared/hooks/use-stored-value.ts` 로 읽고 쓴다. 저장 키 `trip-motion` 을 바꾸지 않는다. 방문자의 설정이 남는다
-- [ ] 앱의 모션 줄이기를 켜면 숫자가 바로 목표 값으로 나온다
-- [ ] `StaggerList` 의 상태 이름을 `motion.ts` 의 상수로 내보내고 `apps/trip/widgets/trips/trip-list-widget.tsx` 가 그것을 쓴다. 지금은 `hidden` 과 `visible` 을 따로 적어 맞춘다
-- [ ] `TextReveal` 의 `h1` 에 `aria-label` 이 있고 안쪽 글자는 `aria-hidden` 이다. 단어가 따로 읽히지 않는다
-- [ ] `PageTransition` 의 `data-page-transition` 을 유지한다. 인쇄 규칙이 이 속성을 고른다
-- [ ] `apps/trip/tests/shared/page-transition.test.tsx` 와 `apps/trip/tests/shared/use-motion-preference.test.ts` 를 옮겨 통과한다
+- [x] `MotionProvider` 는 trip 의 레이아웃에만 있다. OS 의 모션 줄이기 설정을 따르지 않는 것은 trip 의 결정이라 다른 사이트에 적용하면 안 된다
+- [x] 시간과 곡선을 Sharpening 값에 맞춘다. 나타나는 효과는 0.18초에서 0.15초, 막대는 0.24초에서 0.2초, 곡선은 `[0.2, 0, 0, 1]` 이다. `apps/trip/features/trip-viewer/day-picker.tsx` 의 `duration-240` 두 곳은 `duration-200` 이다. 조금 빨라지므로 화면에서 본다
+- [x] `use-motion-preference.ts` 는 `src/shared/hooks/use-stored-value.ts` 로 읽고 쓴다. 저장 키 `trip-motion` 을 바꾸지 않는다. 방문자의 설정이 남는다
+- [x] 앱의 모션 줄이기를 켜면 숫자가 바로 목표 값으로 나온다
+- [x] `StaggerList` 의 상태 이름을 `motion.ts` 의 상수로 내보내고 `apps/trip/widgets/trips/trip-list-widget.tsx` 가 그것을 쓴다. 지금은 `hidden` 과 `visible` 을 따로 적어 맞춘다
+- [x] `TextReveal` 의 `h1` 에 `aria-label` 이 있고 안쪽 글자는 `aria-hidden` 이다. 단어가 따로 읽히지 않는다
+- [x] `PageTransition` 의 `data-page-transition` 을 유지한다. 인쇄 규칙이 이 속성을 고른다
+- [x] `apps/trip/tests/shared/page-transition.test.tsx` 와 `apps/trip/tests/shared/use-motion-preference.test.ts` 를 옮겨 통과한다
 
 ### iidx-rank 의 램프 요약
 
 `apps/iidx-rank/src/features/profile-lamp-summary/profile-lamp-summary.tsx` 를 `src/features/iidx-rank/profile-lamp-summary/profile-lamp-summary.tsx` 로 옮긴다. 이미 Sharpening `Progress` 를 쓴다.
 
-- [ ] 비율 계산은 `src/shared/lib/math.ts` 의 `toPercent` 를 쓰고 파일 안의 `PERCENT_SCALE` 을 지운다
-- [ ] `checker-micro-label` 은 Sharpening `Typography` 의 `micro` 로 바꾼다. iidx-rank 의 열 파일이 쓴다. `Label` 에는 `typographyVariants({ variant: 'micro' })` 를 `className` 으로 넘긴다. `sp-micro-label` 클래스는 레이어 안에 있어 `Label` 의 글자 크기와 색에 진다
+- [x] 비율 계산은 `src/shared/lib/math.ts` 의 `toPercent` 를 쓰고 파일 안의 `PERCENT_SCALE` 을 지운다
+- [x] `checker-micro-label` 은 Sharpening `Typography` 의 `micro` 로 바꾼다. iidx-rank 의 열 파일이 쓴다. `Label` 에는 `typographyVariants({ variant: 'micro' })` 를 `className` 으로 넘긴다. `sp-micro-label` 클래스는 레이어 안에 있어 `Label` 의 글자 크기와 색에 진다
 
 ## 합치지 않는 것
 

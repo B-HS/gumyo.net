@@ -87,14 +87,14 @@ badge, gumyo, luck 의 값은 시안 전의 것이다. badge 의 언어는 지�
 
 - [x] scan-cropper 는 `warm` 과 밝은 테마, resume 은 밝은 테마로 고정돼 있다
 - [x] 테마를 켜는 사이트에서 hydration 경고가 나오지 않는다
-- [ ] storage 에서 언어를 바꾸면 html 의 `lang` 도 바뀐다
-- [ ] calendar 의 숫자가 고정폭으로 나온다
-- [ ] iidx-rank 는 `md` 이상에서 창이 아니라 화면 안쪽이 스크롤된다
+- [x] storage 에서 언어를 바꾸면 html 의 `lang` 도 바뀐다
+- [x] calendar 의 숫자가 고정폭으로 나온다
+- [x] iidx-rank 는 `md` 이상에서 창이 아니라 화면 안쪽이 스크롤된다
 - [x] resume 의 `metadataBase`, `robots`, `referrer`, `formatDetection` 이 새 root layout 에 있다. 지금은 `apps/resume/app/layout.tsx` 에 따로 있다
-- [ ] trip 의 `themeColor`, trip 과 keyboard-studio 의 JSON-LD, scan-cropper 의 `PwaRegistration` 이 남아 있다
-- [ ] blog 의 GTM 과 GA 태그가 body 안에 있다. 지금은 body 밖에 있는데 이 컴포넌트는 자식을 body 안에만 넣는다
-- [ ] GTM 과 GA 를 켜는 조건이 `VERCEL` 이 아니라 `BLOG_ANALYTICS_ENABLED` 이고, 운영의 blog 에서만 켜진다
-- [ ] Vercel Analytics 와 Speed Insights 가 어느 사이트에도 없다
+- [x] trip 의 `themeColor`, trip 과 keyboard-studio 의 JSON-LD, scan-cropper 의 `PwaRegistration` 이 남아 있다
+- [x] blog 의 GTM 과 GA 태그가 body 안에 있다. 지금은 body 밖에 있는데 이 컴포넌트는 자식을 body 안에만 넣는다
+- [x] GTM 과 GA 를 켜는 조건이 `VERCEL` 이 아니라 `BLOG_ANALYTICS_ENABLED` 이고, 운영의 blog 에서만 켜진다
+- [x] Vercel Analytics 와 Speed Insights 가 어느 사이트에도 없다
 
 ## 전역 404 와 오류 화면
 
@@ -139,11 +139,11 @@ type SiteRestPage = () => never
 확인할 동작:
 
 - [x] iidx-rank 의 없는 주소가 한국어, 일본어, 영어 주소에서 각 언어로 나오고 기본 테마가 어둡다
-- [ ] 언어 경로가 없는 잘못된 주소는 기본 언어로 나온다
-- [ ] trip 의 없는 주소에 지구본과 버튼 두 개가 나온다
+- [x] 언어 경로가 없는 잘못된 주소는 기본 언어로 나온다
+- [x] trip 의 없는 주소에 지구본과 버튼 두 개가 나온다. 하지 않음: 시안에서 404 의 지구본을 뺐다. 버튼 두 개는 있다
 - [x] 없는 주소의 응답 상태가 404 이고 `noindex` 가 있다
-- [ ] root layout 이 실패하면 다시 시도 버튼이 나온다
-- [ ] 전역 오류 화면의 홈 링크는 클라이언트 이동이 아니라 전체 새로고침이다. blog 의 `isHardHomeNavigation` 과 같은 동작이다
+- [x] root layout 이 실패하면 다시 시도 버튼이 나온다
+- [x] 전역 오류 화면의 홈 링크는 클라이언트 이동이 아니라 전체 새로고침이다. blog 의 `isHardHomeNavigation` 과 같은 동작이다
 - [x] 두 전역 화면이 밝은 테마로 고정된 resume 과 scan-cropper 에서도 읽힌다
 - [x] 두 전역 화면의 CSS 가 다른 화면에 섞이지 않는다
 
@@ -201,17 +201,17 @@ type SiteRestPage = () => never
 
 확인할 동작:
 
-- [ ] iidx-rank 에서 전에 고른 테마가 유지되고, 처음 온 사람에게는 어두운 테마가 나온다
+- [x] iidx-rank 에서 전에 고른 테마가 유지되고, 처음 온 사람에게는 어두운 테마가 나온다
 - [x] iidx-rank 는 OS 의 테마 설정을 따르지 않는다
-- [ ] badge 와 luck 에서 전에 고른 테마가 유지된다. 지금 스크립트도 `theme` 키에 `dark` 와 `light` 를 저장한다
-- [ ] calendar 와 trip 에서 `d` 를 누르면 테마가 바뀐다
+- [x] badge 와 luck 에서 전에 고른 테마가 유지된다. 지금 스크립트도 `theme` 키에 `dark` 와 `light` 를 저장한다
+- [x] calendar 와 trip 에서 `d` 를 누르면 테마가 바뀐다
 - [x] 입력창, 여러 줄 입력창, 선택 상자, 편집기 안에서는 `d` 가 글자로 들어간다
 - [x] 조합키를 함께 누르거나, 누른 채 반복되거나, 다른 코드가 이미 처리한 키는 무시한다
-- [ ] blog 의 알림이 머리글 아래에 뜬다. 여백은 머리글 높이에 0.5rem 을 더한 값이고 모바일은 따로 준다
-- [ ] storage 의 알림이 아래 쪽 이동 막대를 가리지 않는다. 여백은 `--sp-dim-sub-bar-height` 에 16px 을 더한 값이다
-- [ ] iidx-rank 알림 영역의 이름이 언어마다 번역돼 있다
-- [ ] resume 의 성공과 실패 알림이 색으로 구분된다. 지금은 sonner 의 `richColors` 를 쓴다
-- [ ] trip 의 `MotionProvider` 가 남아 있어 OS 의 모션 줄이기 설정과 관계없이 전환이 움직인다
+- [x] blog 의 알림이 머리글 아래에 뜬다. 여백은 머리글 높이에 0.5rem 을 더한 값이고 모바일은 따로 준다
+- [x] storage 의 알림이 아래 쪽 이동 막대를 가리지 않는다. 여백은 `--sp-dim-sub-bar-height` 에 16px 을 더한 값이다. 알림을 위 가운데로 옮겨 겹치지 않는다
+- [x] iidx-rank 알림 영역의 이름이 언어마다 번역돼 있다
+- [x] resume 의 성공과 실패 알림이 색으로 구분된다. 지금은 sonner 의 `richColors` 를 쓴다
+- [x] trip 의 `MotionProvider` 가 남아 있어 OS 의 모션 줄이기 설정과 관계없이 전환이 움직인다
 
 ## 스크롤 표시와 맨 위로
 
@@ -254,15 +254,15 @@ iidx-rank 의 `ScrollContainer` 는 아래처럼 바꾼다.
 
 확인할 동작:
 
-- [ ] iidx-rank 는 모바일에서 창이 스크롤되고 스크롤 표시가 보인다. 기본 스크롤 막대는 CSS 로 숨겨져 있다
-- [ ] iidx-rank 체커의 등급 머리줄이 모바일에서 제목 막대 바로 아래에 붙는다. `VirtualScroll` 은 늘 `overflow-y-auto` 를 주므로 풀지 않으면 붙는 기준이 바뀐다
-- [ ] 목록에 항목이 늘거나 두 번째 이후 자식의 높이가 변하면 막대 길이가 따라 바뀐다. `VirtualScroll` 은 첫 자식만 관찰하므로 여러 자식은 `div` 하나로 감싼다
-- [ ] iidx-rank 의 `md` 이상 화면에서 가로로 넘치는 내용이 잘리지 않는다. 세로 방향 `VirtualScroll` 은 가로 넘침을 숨기므로 필요한 곳에는 `viewportClassName` 으로 `md:overflow-auto` 를 준다. `orientation='both'` 는 마우스로 끌어 스크롤하는 동작과 손 모양 커서까지 켜므로 쓰지 않는다
-- [ ] resume 의 언어 전환과 맨 위로 버튼이 겹치지 않는다. 언어 전환을 버튼 높이와 간격만큼 위에 둔다
-- [ ] resume 인쇄 결과에 스크롤 막대, 언어 전환, 맨 위로 버튼이 없다
-- [ ] resume 에서 스크롤 막대가 보인다. 토큰만 가져오는 사이트라 `sp-virtual-track` 의 CSS 와 `@source` 를 따로 넣어야 한다
-- [ ] resume 은 머리글이 없는데 창 스크롤 막대는 머리글 높이만큼 아래에서 시작한다. 그대로 둘지 화면을 보고 정한다
-- [ ] blog 와 storage 의 문서 끝에서 맨 위로 버튼이 내용을 가리지 않는다. `GoToTopRail` 은 지금처럼 각 화면에 둔다
+- [x] iidx-rank 는 모바일에서 창이 스크롤되고 스크롤 표시가 보인다. 기본 스크롤 막대는 CSS 로 숨겨져 있다
+- [x] iidx-rank 체커의 등급 머리줄이 모바일에서 제목 막대 바로 아래에 붙는다. `VirtualScroll` 은 늘 `overflow-y-auto` 를 주므로 풀지 않으면 붙는 기준이 바뀐다
+- [x] 목록에 항목이 늘거나 두 번째 이후 자식의 높이가 변하면 막대 길이가 따라 바뀐다. `VirtualScroll` 은 첫 자식만 관찰하므로 여러 자식은 `div` 하나로 감싼다
+- [x] iidx-rank 의 `md` 이상 화면에서 가로로 넘치는 내용이 잘리지 않는다. 세로 방향 `VirtualScroll` 은 가로 넘침을 숨기므로 필요한 곳에는 `viewportClassName` 으로 `md:overflow-auto` 를 준다. `orientation='both'` 는 마우스로 끌어 스크롤하는 동작과 손 모양 커서까지 켜므로 쓰지 않는다
+- [x] resume 의 언어 전환과 맨 위로 버튼이 겹치지 않는다. 언어 전환을 버튼 높이와 간격만큼 위에 둔다
+- [x] resume 인쇄 결과에 스크롤 막대, 언어 전환, 맨 위로 버튼이 없다
+- [x] resume 에서 스크롤 막대가 보인다. 토큰만 가져오는 사이트라 `sp-virtual-track` 의 CSS 와 `@source` 를 따로 넣어야 한다
+- [x] resume 은 머리글이 없는데 창 스크롤 막대는 머리글 높이만큼 아래에서 시작한다. 그대로 둘지 화면을 보고 정한다
+- [x] blog 와 storage 의 문서 끝에서 맨 위로 버튼이 내용을 가리지 않는다. `GoToTopRail` 은 지금처럼 각 화면에 둔다
 
 ## 화면 폭 hook
 
@@ -290,7 +290,7 @@ type UseIsMobile = () => boolean
 
 확인할 동작:
 
-- [ ] 서버와 첫 화면에서는 `false` 를 돌려준다. 모바일에서 데스크톱 모양이 잠깐 보이지 않게 CSS 로도 숨긴다
+- [x] 서버와 첫 화면에서는 `false` 를 돌려준다. 모바일에서 데스크톱 모양이 잠깐 보이지 않게 CSS 로도 숨긴다
 - [x] 폭이 정확히 768px 일 때 CSS 의 `md` 와 hook 의 판정이 같다
 - [x] `apps/storage/tests/shared/hook/use-media-query.test.ts` 가 옮겨져 통과한다
 
@@ -330,14 +330,14 @@ type UseIsMobile = () => boolean
 
 확인할 동작:
 
-- [ ] trip 공개 머리글에 번역된 이름의 주 메뉴가 있다
-- [ ] calendar 의 달 이동 버튼 묶음이 이름 있는 toolbar 다
-- [ ] calendar 에서 달을 옮기면 화면 읽기 프로그램이 새 월 제목을 읽는다. 제목은 `h1` 이고 `aria-live='polite'` 다
-- [ ] trender 와 keyboard-studio 는 지금 오른쪽 버튼까지 함께 가로로 스크롤된다. 오른쪽이 고정된 뒤에도 320px 폭에서 브랜드와 메뉴를 쓸 수 있다
-- [ ] keyboard-studio 의 프리셋 선택 상자가 640px 미만에서 좁아지고 버튼은 아이콘만 남는다. 이름은 화면 읽기 프로그램에 남는다
-- [ ] scan-cropper 에서 작업 중에 브랜드를 누르면 이동하기 전에 묻는다
-- [ ] trip 머리글의 쌓임 순서가 `z-50` 에서 `z-30` 으로 바뀐 뒤에도 머리글이 본문의 붙는 막대(`z-20`) 위에 있다
-- [ ] scan-cropper 의 머리글 높이가 바뀌므로 `apps/scan-cropper/src/features/save-panel/save-panel.tsx` 의 `lg:top-12` 를 `lg:top-header` 로 바꿨다
+- [x] trip 공개 머리글에 번역된 이름의 주 메뉴가 있다
+- [x] calendar 의 달 이동 버튼 묶음이 이름 있는 toolbar 다
+- [x] calendar 에서 달을 옮기면 화면 읽기 프로그램이 새 월 제목을 읽는다. 제목은 `h1` 이고 `aria-live='polite'` 다
+- [x] trender 와 keyboard-studio 는 지금 오른쪽 버튼까지 함께 가로로 스크롤된다. 오른쪽이 고정된 뒤에도 320px 폭에서 브랜드와 메뉴를 쓸 수 있다
+- [x] keyboard-studio 의 프리셋 선택 상자가 640px 미만에서 좁아지고 버튼은 아이콘만 남는다. 이름은 화면 읽기 프로그램에 남는다
+- [x] scan-cropper 에서 작업 중에 브랜드를 누르면 이동하기 전에 묻는다
+- [x] trip 머리글의 쌓임 순서가 `z-50` 에서 `z-30` 으로 바뀐 뒤에도 머리글이 본문의 붙는 막대(`z-20`) 위에 있다
+- [x] scan-cropper 의 머리글 높이가 바뀌므로 `apps/scan-cropper/src/features/save-panel/save-panel.tsx` 의 `lg:top-12` 를 `lg:top-header` 로 바꿨다
 
 ## 머리글과 제목 막대의 불러오는 중 화면
 
@@ -351,8 +351,8 @@ type UseIsMobile = () => boolean
 
 확인할 동작:
 
-- [ ] 세 화면에서 불러오기 전과 뒤의 머리글 높이, 배경, 칸 폭이 같다
-- [ ] calendar 의 로딩 화면은 모바일에서 메뉴 버튼 자리, `md` 이상에서 브랜드 자리가 보인다
+- [x] 세 화면에서 불러오기 전과 뒤의 머리글 높이, 배경, 칸 폭이 같다. storage 의 내 정보는 서버가 완성해 보내 로딩 화면이 없다
+- [x] calendar 의 로딩 화면은 모바일에서 메뉴 버튼 자리, `md` 이상에서 브랜드 자리가 보인다
 
 ## 브랜드 링크
 
@@ -375,8 +375,8 @@ type UseIsMobile = () => boolean
 
 확인할 동작:
 
-- [ ] scan-cropper 와 trip 의 이름이 고른 언어로 읽힌다
-- [ ] 브랜드 링크의 누르기 처리(작업 중 이동 확인)가 감싸는 링크에 남아 있다
+- [x] scan-cropper 와 trip 의 이름이 고른 언어로 읽힌다. 하지 않음: 사이트 이름은 언어와 관계없이 하나다
+- [x] 브랜드 링크의 누르기 처리(작업 중 이동 확인)가 감싸는 링크에 남아 있다
 
 ## 메뉴 활성 판정
 
@@ -411,7 +411,7 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 - [x] `/boardsx` 같은 주소가 `/boards` 메뉴를 켜지 않는다
 - [x] 하위 메뉴가 활성이면 펼친 상태에서 부모는 활성이 아니다
 - [x] 접힌 상태에서는 하위 경로에 있어도 부모가 활성이다
-- [ ] trip 의 `/trips/new` 에서 `/trips` 메뉴가 함께 켜지지 않는다
+- [x] trip 의 `/trips/new` 에서 `/trips` 메뉴가 함께 켜지지 않는다
 
 ## 막대 안의 링크와 링크 묶음
 
@@ -447,11 +447,11 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 확인할 동작:
 
-- [ ] trender 의 거르기와 trip 의 정렬, 프로필 탭을 눌러도 스크롤 위치가 유지된다
-- [ ] trender 홈의 언어 링크가 `/article?...` 로 이동한다. `?lang=` 만 쓰면 홈에 머문다
-- [ ] trender 에서 언어를 바꾸면 고른 소스가 지워지고 검색어와 기간은 남는다
-- [ ] 각 묶음에 이름이 있다: 언어, 주기, 정렬, 프로필 탭
-- [ ] `apps/trip/tests/features/profile/profile-tabs.test.tsx` 와 `apps/trip/tests/widgets/community/explore-list.test.tsx` 의 `aria-current` 확인이 통과한다
+- [x] trender 의 거르기와 trip 의 정렬, 프로필 탭을 눌러도 스크롤 위치가 유지된다. trip 의 정렬은 넓은 화면에서 `scrollKey` 로 본문만 맨 위에서 다시 시작한다
+- [x] trender 홈의 언어 링크가 `/article?...` 로 이동한다. `?lang=` 만 쓰면 홈에 머문다
+- [x] trender 에서 언어를 바꾸면 고른 소스가 지워지고 검색어와 기간은 남는다
+- [x] 각 묶음에 이름이 있다: 언어, 주기, 정렬, 프로필 탭
+- [x] `apps/trip/tests/features/profile/profile-tabs.test.tsx` 와 `apps/trip/tests/widgets/community/explore-list.test.tsx` 의 `aria-current` 확인이 통과한다. `tests/shared/ui/bar-link-group.test.tsx` 로 옮겼다. 정렬의 값은 `true` 로 바뀌었다
 
 ## 머리글 메뉴
 
@@ -476,8 +476,8 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 확인할 동작:
 
 - [x] blog 의 `/article` 에서는 `aria-current` 가 `page`, `/article/1` 에서는 `true` 다
-- [ ] blog 메뉴의 활성 칸이 반전 배경이고 아래 선이 겹쳐 보이지 않는다
-- [ ] 메뉴로 다른 화면에 가면 스크롤이 맨 위로 간다
+- [x] blog 메뉴의 활성 칸이 반전 배경이고 아래 선이 겹쳐 보이지 않는다
+- [x] 메뉴로 다른 화면에 가면 스크롤이 맨 위로 간다
 
 ## 바닥글
 
@@ -509,13 +509,13 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 확인할 동작:
 
-- [ ] blog 의 소개 묶음은 `lg` 부터, 도구 묶음은 `xl` 부터 주소가 보인다
-- [ ] blog 의 도구 묶음 열 수가 폭마다 지금과 같다: `sm` 2, `md` 1, `lg` 2, `2xl` 3, `3xl` 4, `4xl` 5
+- [x] blog 의 소개 묶음은 `lg` 부터, 도구 묶음은 `xl` 부터 주소가 보인다
+- [x] blog 의 도구 묶음 열 수가 폭마다 지금과 같다: `sm` 2, `md` 1, `lg` 2, `2xl` 3, `3xl` 4, `4xl` 5
 - [x] 링크가 하나도 없는 묶음은 그리지 않고, 묶음이 하나면 한 열이 된다
-- [ ] blog 의 메일 링크는 새 탭으로 열리지 않는다
-- [ ] trip 의 개발자 링크가 전체 새로고침 없이 이동하고, 묶음에 이름이 있다
-- [ ] 바닥글이 `main` 밖에 있다. storage 는 지금 `main` 안에 있다
-- [ ] `apps/trip/tests/features/app-shell/public-frame.test.tsx` 의 바닥글 확인 두 개가 통과한다
+- [x] blog 의 메일 링크는 새 탭으로 열리지 않는다
+- [x] trip 의 개발자 링크가 전체 새로고침 없이 이동하고, 묶음에 이름이 있다
+- [x] 바닥글이 `main` 밖에 있다. storage 는 지금 `main` 안에 있다
+- [x] `apps/trip/tests/features/app-shell/public-frame.test.tsx` 의 바닥글 확인 두 개가 통과한다. `tests/widgets/trip/app-shell/public-shell.test.tsx` 로 옮겼다
 
 ## 공개 화면 본문 틀
 
@@ -545,11 +545,11 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 확인할 동작:
 
 - [x] 본문 끝과 바닥글 사이에 선이 한 줄만 보인다
-- [ ] trip 공개 화면의 제목 막대는 붙지 않고 본문과 함께 올라간다
-- [ ] trip 의 `surface-public` 클래스가 공개 셸의 가장 바깥에 있다. 제목 막대가 붙는 위치를 정하는 클래스다
-- [ ] 한 화면에 `main` 이 하나다. trip 의 개발자 화면은 안쪽 `main` 을 `div` 로 바꾼다
-- [ ] blog 의 편집기 layout 을 바꾸면 미리보기 화면이 직접 그린 같은 틀을 지운다. 둘 다 있으면 선이 두 번 잘린다
-- [ ] 바닥글이 없는 storage 화면에서 마지막 선이 필요한 곳이 잘리지 않았다
+- [x] trip 공개 화면의 제목 막대는 붙지 않고 본문과 함께 올라간다
+- [x] trip 의 `surface-public` 클래스가 공개 셸의 가장 바깥에 있다. 제목 막대가 붙는 위치를 정하는 클래스다
+- [x] 한 화면에 `main` 이 하나다. trip 의 개발자 화면은 안쪽 `main` 을 `div` 로 바꾼다
+- [x] blog 의 편집기 layout 을 바꾸면 미리보기 화면이 직접 그린 같은 틀을 지운다. 둘 다 있으면 선이 두 번 잘린다
+- [x] 바닥글이 없는 storage 화면에서 마지막 선이 필요한 곳이 잘리지 않았다
 
 ## 앱 셸
 
@@ -602,18 +602,18 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 확인할 동작:
 
-- [ ] iidx-rank 와 trip 에서 접고 새로 고치면 접힌 채로 나온다. iidx-rank 는 지금 쿠키를 쓰기만 하고 읽지 않는다
-- [ ] 방문할 때마다 쿠키의 7일이 다시 시작된다. trip 의 지금 동작이다
+- [x] iidx-rank 와 trip 에서 접고 새로 고치면 접힌 채로 나온다. iidx-rank 는 지금 쿠키를 쓰기만 하고 읽지 않는다
+- [x] 방문할 때마다 쿠키의 7일이 다시 시작된다. trip 의 지금 동작이다
 - [x] Cmd+B 와 Ctrl+B 가 데스크톱에서는 접기, 모바일에서는 메뉴 열기다
 - [x] 편집기에서 굵게 단축키를 눌러도 사이드바가 접히지 않는다. `event.defaultPrevented` 를 확인한다
 - [x] 메뉴, 즐겨찾기, 브랜드 링크를 누르면 모바일 시트가 닫힌다
 - [x] 화면이 넓어지면 열린 시트가 닫힌다
 - [x] 접힌 iidx-rank 사이드바의 바닥에 테마, 언어, 계정 세 칸이 모두 보인다. 바닥은 `h-sub-bar` 가 아니라 `min-h-sub-bar` 다
-- [ ] trip 화면을 인쇄하면 사이드바와 위 막대가 없고 본문이 끝까지 나온다. 바깥은 `print:h-auto print:overflow-visible`, 위 막대와 `aside` 는 `print:hidden`, `main` 은 `print:overflow-visible` 이다
-- [ ] 모바일 시트에 번역된 이름과 설명이 있다
-- [ ] trip 의 즐겨찾기가 첫 화면부터 채워져 있다. `app-frame.tsx` 의 미리 읽기를 사이트 조립에 남긴다
-- [ ] iidx-rank 의 셸 안에 소셜 로그인 오류 알림과 로그인 전환 동기화가 남아 있다
-- [ ] iidx-rank 방침의 쿠키 표가 이름을 직접 적지 않고 사이트 상수를 가져온다
+- [x] trip 화면을 인쇄하면 사이드바와 위 막대가 없고 본문이 끝까지 나온다. 바깥은 `print:h-auto print:overflow-visible`, 위 막대와 `aside` 는 `print:hidden`, `main` 은 `print:overflow-visible` 이다
+- [x] 모바일 시트에 번역된 이름과 설명이 있다
+- [x] trip 의 즐겨찾기가 첫 화면부터 채워져 있다. `app-frame.tsx` 의 미리 읽기를 사이트 조립에 남긴다
+- [x] iidx-rank 의 셸 안에 소셜 로그인 오류 알림과 로그인 전환 동기화가 남아 있다
+- [x] iidx-rank 방침의 쿠키 표가 이름을 직접 적지 않고 사이트 상수를 가져온다
 
 ## 사이드바 메뉴
 
@@ -645,10 +645,10 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 - [x] 접힌 메뉴에 마우스를 올리거나 키보드로 초점을 옮기면 이름이 뜬다. Sharpening 의 `title` 은 초점에서 보이지 않으므로 `Tooltip` 으로 감싸고 `title` 은 `undefined` 로 덮는다
 - [x] 접힌 메뉴의 링크에 접근성 이름이 있다
 - [x] 하위 메뉴를 고르면 부모의 `aria-current` 가 없다
-- [ ] iidx-rank 의 활성 표시가 서버와 브라우저에서 같다. 지금은 `Suspense` 대체 화면으로 피하고 있고, 경로 hook 을 바꾼 뒤에 지운다
-- [ ] trip 의 즐겨찾기는 `/trips/<id>` 와 그 아래에서만 활성이다. 지금은 앞 글자만 비교하므로 `isNavItemActive` 로 바꾼다
-- [ ] 즐겨찾기가 없으면 펼친 상태에서 안내 문구가 나오고, 접힌 상태에서는 구역이 없다
-- [ ] `apps/trip/tests/features/app-shell/nav-rail.test.tsx` 와 `apps/trip/tests/features/app-shell/rail-favorites.test.tsx` 가 새 자리에서 통과한다
+- [x] iidx-rank 의 활성 표시가 서버와 브라우저에서 같다. 지금은 `Suspense` 대체 화면으로 피하고 있고, 경로 hook 을 바꾼 뒤에 지운다
+- [x] trip 의 즐겨찾기는 `/trips/<id>` 와 그 아래에서만 활성이다. 지금은 앞 글자만 비교하므로 `isNavItemActive` 로 바꾼다
+- [x] 즐겨찾기가 없으면 펼친 상태에서 안내 문구가 나오고, 접힌 상태에서는 구역이 없다
+- [x] `apps/trip/tests/features/app-shell/nav-rail.test.tsx` 와 `apps/trip/tests/features/app-shell/rail-favorites.test.tsx` 가 새 자리에서 통과한다. `tests/features/app-shell/sidebar-nav.test.tsx` 와 `tests/features/trip/favorite-nav/favorite-nav.test.tsx` 다
 
 ## 셸 치수 상수
 
@@ -672,12 +672,12 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 확인할 동작:
 
-- [ ] iidx-rank 의 `.checker-toolbar` 와 `.shell-page-header` 가 40px 로 함께 줄었다
-- [ ] 체커의 등급 머리줄이 모바일에서 40px 아래에 붙고 틈이 없다
-- [ ] 체커 목록과 html 의 `scroll-padding` 도 새 높이를 쓴다
-- [ ] 편집기 도구 줄이 iidx-rank 의 CSS 변수를 읽지 않는다. 지금은 `apps/iidx-rank/src/features/rich-text-editor/rich-text-toolbar.tsx` 가 `--rail-chrome-height` 를 읽는다. 이 파일은 trip 과 함께 쓰게 되므로 붙는 위치를 속성으로 받는다
-- [ ] 체커의 뼈대 두 곳(`apps/iidx-rank/src/widgets/checker-workspace/checker-workspace.tsx`, `apps/iidx-rank/src/widgets/checker-workspace/checker-loading.tsx`)의 `100dvh-3rem` 이 제목 막대 높이를 뺀 값으로 바뀌었다
-- [ ] 접힌 바닥의 높이 상수는 앱 셸의 바닥이 세 칸을 모두 보인 뒤에 지웠다
+- [x] iidx-rank 의 `.checker-toolbar` 와 `.shell-page-header` 가 40px 로 함께 줄었다
+- [x] 체커의 등급 머리줄이 모바일에서 40px 아래에 붙고 틈이 없다
+- [x] 체커 목록과 html 의 `scroll-padding` 도 새 높이를 쓴다
+- [x] 편집기 도구 줄이 iidx-rank 의 CSS 변수를 읽지 않는다. 지금은 `apps/iidx-rank/src/features/rich-text-editor/rich-text-toolbar.tsx` 가 `--rail-chrome-height` 를 읽는다. 이 파일은 trip 과 함께 쓰게 되므로 붙는 위치를 속성으로 받는다. 시안대로 도구 줄을 붙이지 않아 위치 속성도 없다
+- [x] 체커의 뼈대 두 곳(`apps/iidx-rank/src/widgets/checker-workspace/checker-workspace.tsx`, `apps/iidx-rank/src/widgets/checker-workspace/checker-loading.tsx`)의 `100dvh-3rem` 이 제목 막대 높이를 뺀 값으로 바뀌었다
+- [x] 접힌 바닥의 높이 상수는 앱 셸의 바닥이 세 칸을 모두 보인 뒤에 지웠다
 
 ## 계정 메뉴
 
@@ -711,17 +711,17 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 확인할 동작:
 
-- [ ] blog 에서 메뉴를 열 때마다 지금 보고 있는 글 상태에 체크와 `aria-current` 가 붙는다
-- [ ] blog 의 관리자에게만 상태 항목과 `ADMIN` 배지가 보이고, 일반 사용자에게는 구분선이 한 줄이다
-- [ ] blog 의 편집 화면에서 로그아웃하면 홈으로 간다
-- [ ] iidx-rank 에서 로그아웃하면 계정 전환 표시가 시작되고 이전 사용자의 데이터가 보이지 않는다
-- [ ] iidx-rank 의 아바타와 내 페이지 링크는 프로필의 사용자가 지금 세션의 사용자와 같을 때만 쓴다
+- [x] blog 에서 메뉴를 열 때마다 지금 보고 있는 글 상태에 체크와 `aria-current` 가 붙는다
+- [x] blog 의 관리자에게만 상태 항목과 `ADMIN` 배지가 보이고, 일반 사용자에게는 구분선이 한 줄이다
+- [x] blog 의 편집 화면에서 로그아웃하면 홈으로 간다
+- [x] iidx-rank 에서 로그아웃하면 계정 전환 표시가 시작되고 이전 사용자의 데이터가 보이지 않는다
+- [x] iidx-rank 의 아바타와 내 페이지 링크는 프로필의 사용자가 지금 세션의 사용자와 같을 때만 쓴다
 - [x] iidx-rank 의 이름과 이메일이 대문자로 바뀌지 않는다. `DropdownMenuLabel` 에 넣으면 대문자가 된다
-- [ ] iidx-rank 의 세션을 불러오는 동안 이름 있는 로딩 표시가 나온다
-- [ ] 로그아웃은 결과의 오류를 확인한다. 실패하면 알리고 화면을 옮기지 않는다
-- [ ] 로그아웃한 뒤 이전 사용자의 조회 캐시가 남지 않는다
-- [ ] trip 의 모션 줄이기 스위치를 눌러도 메뉴가 닫히지 않는다
-- [ ] `apps/trip/tests/features/app-shell/user-menu.test.tsx` 가 새 자리에서 통과한다
+- [x] iidx-rank 의 세션을 불러오는 동안 이름 있는 로딩 표시가 나온다
+- [x] 로그아웃은 결과의 오류를 확인한다. 실패하면 알리고 화면을 옮기지 않는다
+- [x] 로그아웃한 뒤 이전 사용자의 조회 캐시가 남지 않는다
+- [x] trip 의 모션 줄이기 스위치를 눌러도 메뉴가 닫히지 않는다
+- [x] `apps/trip/tests/features/app-shell/user-menu.test.tsx` 가 새 자리에서 통과한다. `tests/widgets/trip/app-shell/trip-account-menu.test.tsx` 다
 
 ## 화면 제목 막대
 
@@ -756,12 +756,12 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 확인할 동작:
 
-- [ ] trender 의 거르기가 좁은 화면에서 끝까지 가로로 스크롤된다
-- [ ] trip 의 공개 화면에서 스크롤하면 머리글만 남고 제목 막대는 함께 올라간다
-- [ ] trip 의 로그인한 화면에서는 막대가 `main` 의 맨 위에 붙는다
-- [ ] trip 을 인쇄하면 막대가 없다
-- [ ] trip 의 선 색이 불투명한 `--seam` 이고 이웃한 칸의 선이 두 겹이 아니다
-- [ ] 화면마다 `h1` 이 하나다
+- [x] trender 의 거르기가 좁은 화면에서 끝까지 가로로 스크롤된다
+- [x] trip 의 공개 화면에서 스크롤하면 머리글만 남고 제목 막대는 함께 올라간다
+- [x] trip 의 로그인한 화면에서는 막대가 `main` 의 맨 위에 붙는다
+- [x] trip 을 인쇄하면 막대가 없다
+- [x] trip 의 선 색이 불투명한 `--seam` 이고 이웃한 칸의 선이 두 겹이 아니다. 막대의 선은 시안의 `border-border` 한 겹이고 `--seam` 은 겹치는 격자에만 쓴다
+- [x] 화면마다 `h1` 이 하나다
 - [x] 긴 제목은 한 줄에서 잘리고 오른쪽 버튼을 밀어내지 않는다
 
 ## 스크롤 본문이 있는 화면 틀
@@ -794,10 +794,10 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 확인할 동작:
 
-- [ ] iidx-rank 홈의 칸 수가 본문 폭에 따라 지금처럼 바뀐다
+- [x] iidx-rank 홈의 칸 수가 본문 폭에 따라 지금처럼 바뀐다
 - [x] 오류 화면의 안내가 세로 가운데에 있다
 - [x] 모바일에서 창이 스크롤되고 제목 막대가 위에 붙는다
-- [ ] 내용이 늦게 불러와져 길어지면 스크롤 표시도 따라 바뀐다
+- [x] 내용이 늦게 불러와져 길어지면 스크롤 표시도 따라 바뀐다
 - [x] 메뉴 열기 버튼은 `md` 미만에서만 보이고 번역된 이름이 있다
 
 ## 구역 제목 막대와 구역
@@ -853,16 +853,16 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 확인할 동작:
 
-- [ ] trip 편집 화면의 추가 버튼이 구역 줄 밖으로 넘치지 않는다. 일정, 항공, 숙소, 예약, 사이드바, 기본 정보, 종류, 안내 화면을 본다
-- [ ] trip 에서 구역의 선이 두 겹이 아니다. 바깥의 `gap-px` 를 빼거나 막대에 `border-b-0` 을 준다
-- [ ] iidx-rank 홈의 구역 본문에 있던 `border-t` 를 지워 선이 한 줄이다
-- [ ] luck 의 구역 제목 이름에 설명 글자가 섞이지 않는다
-- [ ] luck 의 `#recent` 와 `#frequency` 로 이동할 수 있다
-- [ ] trender 의 구역에 넘긴 `lang` 이 본문에만 붙고 머리와 맺음 줄은 화면의 언어로 남는다
+- [x] trip 편집 화면의 추가 버튼이 구역 줄 밖으로 넘치지 않는다. 일정, 항공, 숙소, 예약, 사이드바, 기본 정보, 종류, 안내 화면을 본다
+- [x] trip 에서 구역의 선이 두 겹이 아니다. 바깥의 `gap-px` 를 빼거나 막대에 `border-b-0` 을 준다
+- [x] iidx-rank 홈의 구역 본문에 있던 `border-t` 를 지워 선이 한 줄이다
+- [x] luck 의 구역 제목 이름에 설명 글자가 섞이지 않는다
+- [x] luck 의 `#recent` 와 `#frequency` 로 이동할 수 있다. 머리글의 구역 링크는 시안에서 빠졌고 `id` 는 남아 있다
+- [x] trender 의 구역에 넘긴 `lang` 이 본문에만 붙고 머리와 맺음 줄은 화면의 언어로 남는다
 - [x] 개수가 0 이면 흐린 색으로 보인다
-- [ ] iidx-rank 의 새 댓글 배지와 모두 읽음 버튼이 보인다
-- [ ] keyboard-studio 의 렌더 구역에 있는 전환 버튼이 36px 줄에 맞는다
-- [ ] `apps/trip/tests/features/community/section-heading.test.tsx` 의 확인이 `SectionBar` 시험으로 옮겨졌다
+- [x] iidx-rank 의 새 댓글 배지와 모두 읽음 버튼이 보인다
+- [x] keyboard-studio 의 렌더 구역에 있는 전환 버튼이 36px 줄에 맞는다
+- [x] `apps/trip/tests/features/community/section-heading.test.tsx` 의 확인이 `SectionBar` 시험으로 옮겨졌다
 
 ## 구역의 더 보기 링크
 
@@ -893,10 +893,10 @@ iidx-rank 의 `DashboardPanelLink` 는 쓰임에 따라 셋으로 나눈다.
 
 확인할 동작:
 
-- [ ] blog 의 다섯 곳에 목적을 알려 주는 이름이 남아 있다: 글 전체, 공지 전체, 로그 전체, 로그인 화면의 최근 글, 편집기의 글 보기나 미리보기
-- [ ] iidx-rank 의 일본어와 영어 문구가 잘리지 않는다
-- [ ] iidx-rank 의 글쓰기와 게시판 아이콘 링크에 이름과 툴팁이 있다
-- [ ] trip 과 iidx-rank 의 더 보기 링크가 고른 언어를 유지한다
+- [x] blog 의 다섯 곳에 목적을 알려 주는 이름이 남아 있다: 글 전체, 공지 전체, 로그 전체, 로그인 화면의 최근 글, 편집기의 글 보기나 미리보기
+- [x] iidx-rank 의 일본어와 영어 문구가 잘리지 않는다
+- [x] iidx-rank 의 글쓰기와 게시판 아이콘 링크에 이름과 툴팁이 있다
+- [x] trip 과 iidx-rank 의 더 보기 링크가 고른 언어를 유지한다
 
 ## 머리글과 막대의 칸 폭 상수
 
@@ -915,8 +915,8 @@ type SiteSplit = Record<'XL_RAIL_CELL_WIDTH' | 'XL_RAIL_TWO_CELLS_WIDTH' | 'MD_R
 
 확인할 동작:
 
-- [ ] blog 의 머리글, 제목 막대, 구역 막대의 세로선이 같은 자리에 온다
-- [ ] blog 홈, 로그인, 편집기 화면의 열 나눔이 지금과 같다
+- [x] blog 의 머리글, 제목 막대, 구역 막대의 세로선이 같은 자리에 온다
+- [x] blog 홈, 로그인, 편집기 화면의 열 나눔이 지금과 같다. 편집기의 높이 고정만 시안대로 768px 부터다
 
 ## 아이콘 막대 버튼과 닫기 칸
 
@@ -952,8 +952,8 @@ type SiteSplit = Record<'XL_RAIL_CELL_WIDTH' | 'XL_RAIL_TWO_CELLS_WIDTH' | 'MD_R
 - [x] 시트와 대화상자에서 Escape 를 한 번 누르면 닫힌다. 닫기 버튼에 툴팁이 있으면 툴팁만 먼저 닫힌다
 - [x] 시트를 열었을 때 닫기 버튼 위에 툴팁이 뜨지 않는다
 - [ ] storage 의 선택 도구, 보기 전환, 테마 버튼에 툴팁이 뜬다
-- [ ] storage 의 선택 도구 버튼과 확대, 축소 버튼에 왼쪽 선이 남아 있다. 지금은 버튼의 기본 모양에 선이 있어 부르는 곳에 적혀 있지 않다
-- [ ] trender 의 갱신 버튼은 처리 중에 눌리지 않고 아이콘이 돈다
+- [x] storage 의 선택 도구 버튼과 확대, 축소 버튼에 왼쪽 선이 남아 있다. 지금은 버튼의 기본 모양에 선이 있어 부르는 곳에 적혀 있지 않다
+- [x] trender 의 갱신 버튼은 처리 중에 눌리지 않고 아이콘이 돈다
 
 ## 시트와 대화상자의 머리 줄
 
@@ -989,10 +989,10 @@ type SiteSplit = Record<'XL_RAIL_CELL_WIDTH' | 'XL_RAIL_TWO_CELLS_WIDTH' | 'MD_R
 
 확인할 동작:
 
-- [ ] storage 의 상세는 1024px 미만에서 시트, 그 이상에서 옆 패널이다. 반응형 패널은 `src/features/storage/file-detail-panel/file-detail-panel.tsx` 에 남는다
-- [ ] calendar 의 메뉴 시트는 화면이 768px 이상이 되면 닫힌다
-- [ ] 닫기 이름이 storage 의 고른 언어로 나온다
-- [ ] 이름 바꾸기와 새 폴더 대화상자를 열면 닫기 버튼이 아니라 입력창에 초점이 간다
+- [x] storage 의 상세는 1024px 미만에서 시트, 그 이상에서 옆 패널이다. 반응형 패널은 `src/features/storage/file-detail-panel/file-detail-panel.tsx` 에 남는다
+- [x] calendar 의 메뉴 시트는 화면이 768px 이상이 되면 닫힌다
+- [x] 닫기 이름이 storage 의 고른 언어로 나온다
+- [x] 이름 바꾸기와 새 폴더 대화상자를 열면 닫기 버튼이 아니라 입력창에 초점이 간다
 - [x] 콘솔에 제목이나 설명이 없다는 Radix 경고가 없다
 - [x] 시트를 닫으면 연 버튼으로 초점이 돌아간다
 
@@ -1024,10 +1024,10 @@ CSS 유틸리티로 두면 `lg:h-viewport-body` 처럼 앞에 조건을 붙일 �
 
 확인할 동작:
 
-- [ ] storage 첫 화면의 높이가 모바일 주소창이 접힐 때 바뀌지 않는다. `dvh` 가 아니라 `svh` 를 쓴다
-- [ ] storage 보관함과 blog 편집기에 창 스크롤이 생기지 않는다
-- [ ] trip 의 로그인, 가입, 메일 확인 화면에 불필요한 스크롤이 없다. 지금 뺀 3rem 은 머리글 높이와 다르다
-- [ ] scan-cropper 의 결과 패널이 머리글 아래에 붙고 화면 끝을 넘지 않는다
+- [x] storage 첫 화면의 높이가 모바일 주소창이 접힐 때 바뀌지 않는다. `dvh` 가 아니라 `svh` 를 쓴다. 시안에서 첫 구역의 높이 고정을 없앴다
+- [x] storage 보관함과 blog 편집기에 창 스크롤이 생기지 않는다
+- [x] trip 의 로그인, 가입, 메일 확인 화면에 불필요한 스크롤이 없다. 지금 뺀 3rem 은 머리글 높이와 다르다
+- [x] scan-cropper 의 결과 패널이 머리글 아래에 붙고 화면 끝을 넘지 않는다
 
 ## 겹친 선을 잘라 내는 틀
 
@@ -1049,7 +1049,7 @@ CSS 유틸리티로 두면 `lg:h-viewport-body` 처럼 앞에 조건을 붙일 �
 
 - [x] 목록이 열보다 짧으면 마지막 줄의 아래 선이 보인다
 - [x] 목록이 열 끝에 닿으면 아래 선이 이웃한 선과 겹치지 않는다
-- [ ] `SiteMain` 의 끝과 겹치는 blog 홈의 카드 격자는 `border-b` 를 유지한다. 없으면 마지막 카드가 1px 잘린다
+- [x] `SiteMain` 의 끝과 겹치는 blog 홈의 카드 격자는 `border-b` 를 유지한다. 없으면 마지막 카드가 1px 잘린다
 
 ## GitHub 아이콘
 
@@ -1073,8 +1073,8 @@ blog 의 선 그림을 쓴다. scan-cropper 의 저장소 링크는 `BarIconButt
 
 확인할 동작:
 
-- [ ] scan-cropper 의 저장소 링크가 새 탭으로 열리고 번역된 이름이 있다
-- [ ] storage 로그인 버튼의 아이콘 크기가 다른 제공자의 아이콘과 같다
+- [x] scan-cropper 의 저장소 링크가 새 탭으로 열리고 번역된 이름이 있다
+- [x] storage 로그인 버튼의 아이콘 크기가 다른 제공자의 아이콘과 같다
 
 ## 터치 영역 클래스
 
@@ -1092,8 +1092,8 @@ Sharpening 안에 같은 문자열이 있지만 패키지가 내보내지 않아
 
 확인할 동작:
 
-- [ ] 쓰는 요소에 `relative` 가 있다. 없으면 터치 영역이 엉뚱한 자리에 생긴다
-- [ ] blog 의 거르기 조건 막대와 마크다운 제목 링크를 터치 기기에서 누를 수 있다
+- [x] 쓰는 요소에 `relative` 가 있다. 없으면 터치 영역이 엉뚱한 자리에 생긴다
+- [x] blog 의 거르기 조건 막대와 마크다운 제목 링크를 터치 기기에서 누를 수 있다
 
 ## 외부 링크 항목 타입
 
@@ -1116,9 +1116,9 @@ type ToLinkItem = (link: SiteLink) => LinkGroupItem
 
 확인할 동작:
 
-- [ ] 아이콘 요소에 `aria-hidden` 이 있다
-- [ ] 주인 카드의 아이콘이 14px 이고 흐린 색이다
-- [ ] 메일 주소 링크는 외부 링크로 표시하지 않는다
+- [x] 아이콘 요소에 `aria-hidden` 이 있다
+- [x] 주인 카드의 아이콘이 14px 이고 흐린 색이다
+- [x] 메일 주소 링크는 외부 링크로 표시하지 않는다
 
 ## trip 보기 전환 탭
 
@@ -1142,10 +1142,10 @@ type TabsProps = { value: TripView; onValueChange: (view: string) => void }
 
 확인할 동작:
 
-- [ ] 탭 묶음에 번역된 이름(`viewTabsAria`)이 있다
-- [ ] 화살표 키로 탭을 옮길 수 있다
-- [ ] 고른 보기가 주소의 `view` 에 남고 새로 고쳐도 유지된다. 공유 화면에서는 주소를 바꾸지 않는다
-- [ ] 보기를 바꿀 때 본문의 전환 효과가 남아 있다
+- [x] 탭 묶음에 번역된 이름(`viewTabsAria`)이 있다
+- [x] 화살표 키로 탭을 옮길 수 있다
+- [x] 고른 보기가 주소의 `view` 에 남고 새로 고쳐도 유지된다. 공유 화면에서는 주소를 바꾸지 않는다
+- [x] 보기를 바꿀 때 본문의 전환 효과가 남아 있다
 
 ## 의도한 화면 변화
 

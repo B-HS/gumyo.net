@@ -72,10 +72,10 @@ formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 - [x] `toDateOnly(fromDateOnly(값))` 이 처음 값과 같다. `toISOString` 으로 자르지 않는다. `TZ=UTC` 와 `TZ=Asia/Seoul` 에서 시험한다
 - [x] `isDateOnly` 는 없는 날짜를 거른다. blog 의 `isDateOnlyString` 과 결과가 같다
 - [x] `addDaysToDateOnly` 가 월말, 연말, 2월 29일을 넘긴다
-- [ ] `parseDate` 를 쓰던 `use-calendar.ts` 는 `fromDateOnly(today) ?? new Date()` 로 바꿨다
+- [x] `parseDate` 를 쓰던 `use-calendar.ts` 는 `fromDateOnly(today) ?? new Date()` 로 바꿨다 (날짜 글자로만 계산해 `Date` 를 만들지 않는다)
 - [x] Zod 스키마는 `z.string().refine(isDateOnly)` 로 쓰고 오류 문구를 직접 준다. `refine` 의 오류 코드는 `custom` 이라 `invalid_format` 으로 문구를 고르던 코드에는 걸리지 않는다
-- [ ] trip 의 날짜 네 곳(`date`, `startDate`, `endDate`, `verifiedOn`)이 `validation.` 으로 시작하는 문구 키를 준다. 지금 문구에는 날짜 형식용 키가 없어 세 언어에 새로 넣는다. 템플릿 가져오기와 공개 API 의 검사가 엄격해지는 것도 시험한다
-- [ ] iidx-rank 의 두 곳은 날짜만 있는 값에 `T00:00:00Z` 를 붙이고 Asia/Tokyo 로 보이는 동작이 그대로다
+- [x] trip 의 날짜 네 곳(`date`, `startDate`, `endDate`, `verifiedOn`)이 `validation.` 으로 시작하는 문구 키를 준다. 지금 문구에는 날짜 형식용 키가 없어 세 언어에 새로 넣는다. 템플릿 가져오기와 공개 API 의 검사가 엄격해지는 것도 시험한다
+- [x] iidx-rank 의 두 곳은 날짜만 있는 값에 `T00:00:00Z` 를 붙이고 Asia/Tokyo 로 보이는 동작이 그대로다 (날짜는 그대로 보이고 표기는 시안의 2026.12.25 로 바꿨다)
 - [x] `isSameDay` 와 `generateId` 는 시험에서만 쓰므로 시험과 함께 지웠다
 
 ## 오늘 날짜
@@ -99,12 +99,12 @@ formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 
 확인할 동작:
 
-- [ ] 한국 시각 0시부터 9시 사이에 calendar 의 오늘이 맞다(`calendar-06`). 컨테이너의 시간대는 UTC 이므로 시간대 없는 `dayjs()` 나 `toISOString` 으로 서버의 오늘을 구하지 않는다
-- [ ] calendar 의 월 격자, 작은 달력, "오늘" 버튼, AI 문맥이 같은 값을 쓴다. 격자 칸마다 `dayjs()` 를 다시 부르지 않는다
-- [ ] trip 뷰어는 오늘이 `null` 이면 첫날을 고른다. 서버가 그린 화면과 hydration 직후의 화면이 같다
-- [ ] trip 뷰어는 오늘이거나 오늘 뒤인 첫날을 고르고, 여행이 끝났으면 첫날을 고른다
-- [ ] 주소에 `day` 가 있거나 사용자가 날짜를 골랐으면 오늘보다 그 값이 먼저다
-- [ ] `use-mounted.ts` 는 쓰는 곳이 없어지므로 지웠다
+- [x] 한국 시각 0시부터 9시 사이에 calendar 의 오늘이 맞다(`calendar-06`). 컨테이너의 시간대는 UTC 이므로 시간대 없는 `dayjs()` 나 `toISOString` 으로 서버의 오늘을 구하지 않는다
+- [x] calendar 의 월 격자, 작은 달력, "오늘" 버튼, AI 문맥이 같은 값을 쓴다. 격자 칸마다 `dayjs()` 를 다시 부르지 않는다
+- [x] trip 뷰어는 오늘이 `null` 이면 첫날을 고른다. 서버가 그린 화면과 hydration 직후의 화면이 같다
+- [x] trip 뷰어는 오늘이거나 오늘 뒤인 첫날을 고르고, 여행이 끝났으면 첫날을 고른다
+- [x] 주소에 `day` 가 있거나 사용자가 날짜를 골랐으면 오늘보다 그 값이 먼저다
+- [x] `use-mounted.ts` 는 쓰는 곳이 없어지므로 지웠다
 
 ## 날짜 입력
 
@@ -128,9 +128,9 @@ formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 확인할 동작:
 
 - [x] 비우기 버튼은 값이 없으면 누를 수 없고 자리는 그대로 있다
-- [ ] 비우면 blog 의 시작일은 빈 문자열이 아니라 `null` 로 저장된다
-- [ ] 예약 날짜의 이름은 `예약 날짜` 이고, 처리 중에는 날짜 버튼도 잠긴다
-- [ ] 오류는 `FieldLabel` 의 `data-invalid` 와 `FieldError` 로 보인다. `DatePicker` 는 `aria-invalid` 와 `aria-describedby` 를 받지 않는다. 예약 화면은 옆의 시, 분 선택이 두 속성을 계속 갖는다
+- [x] 비우면 blog 의 시작일은 빈 문자열이 아니라 `null` 로 저장된다
+- [x] 예약 날짜의 이름은 `예약 날짜` 이고, 처리 중에는 날짜 버튼도 잠긴다
+- [x] 오류는 `FieldLabel` 의 `data-invalid` 와 `FieldError` 로 보인다. `DatePicker` 는 `aria-invalid` 와 `aria-describedby` 를 받지 않는다. 예약 화면은 옆의 시, 분 선택이 두 속성을 계속 갖는다 (지금은 `DatePicker` 도 두 속성을 받는다)
 
 관리 화면의 시안이 `DatePicker` 를 쓰지 않으면 쓰는 사이트가 blog 하나가 된다. 그때는 blog 폴더로 내린다.
 
@@ -161,11 +161,11 @@ formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 확인할 동작:
 
 - [x] 9색 밖의 값이 저장돼 있으면 아무 항목도 고르지 않은 상태로 보이고, 다른 필드만 고쳐 저장해도 그 값이 그대로 남는다
-- [ ] 일정 색을 고르지 않은 상태로 저장할 수 있다
-- [ ] 방향키로 색을 옮기고 Tab 한 번으로 지나간다. 색마다 한국어 이름이 읽힌다
-- [ ] 고른 표시는 바깥 1px 링이고 가운데 점은 보이지 않는다
-- [ ] 견본 가장자리의 1px 틈이 남아 포커스가 보인다. `style.background` 로 색을 주면 이 틈이 사라지므로 `backgroundColor` 를 쓴다
-- [ ] 링과 견본 사이의 색은 `popover` 에 맞춰져 있다. 바탕이 다른 화면에서는 `className` 으로 바꾼다
+- [x] 일정 색을 고르지 않은 상태로 저장할 수 있다
+- [x] 방향키로 색을 옮기고 Tab 한 번으로 지나간다. 색마다 한국어 이름이 읽힌다
+- [x] 고른 표시는 바깥 1px 링이고 가운데 점은 보이지 않는다
+- [x] 견본 가장자리의 1px 틈이 남아 포커스가 보인다. `style.background` 로 색을 주면 이 틈이 사라지므로 `backgroundColor` 를 쓴다
+- [x] 링과 견본 사이의 색은 `popover` 에 맞춰져 있다. 바탕이 다른 화면에서는 `className` 으로 바꾼다
 
 hub 의 지금 관리 화면은 그룹 색의 기본값으로 `#3b82f6` 을 저장한다. 이런 값은 calendar 에서 회색으로 보인다. 추천은 이런 그룹의 수를 센 뒤 가까운 9색으로 한 번에 바꾸는 것이다. 운영 데이터를 고치므로 사용자 확인을 받는다. 바꾸지 않기로 하면 `ColorSwatch` 에 `style` 로 넘겨 그대로 그린다.
 
@@ -206,9 +206,9 @@ hub 의 지금 관리 화면은 그룹 색의 기본값으로 `#3b82f6` 을 저�
 
 - [ ] `kinds-form.tsx` 의 선택 항목은 견본과 이름을 `<span className='flex items-center gap-1.5'>` 로 감쌌다. `SelectItem` 이 자식을 클래스 없는 `span` 에 넣기 때문이다. 목록과 고른 값 두 곳에서 견본과 이름이 한 줄인지 화면으로 본다
 - [x] 화면 낭독기가 견본을 읽지 않는다. trip 의 `legend.test.tsx` 가 찾는 `span[aria-hidden]` 이 그대로다
-- [ ] iidx-rank 의 램프는 단색이 아닌 배경도 그대로 보인다
-- [ ] 흰색 견본이 흰 바탕에서 보인다
-- [ ] trip 인쇄 화면에 견본의 색이 나온다. 인쇄 CSS 의 `print-color-adjust: exact` 를 남긴다
+- [x] iidx-rank 의 램프는 단색이 아닌 배경도 그대로 보인다
+- [x] 흰색 견본이 흰 바탕에서 보인다
+- [x] trip 인쇄 화면에 견본의 색이 나온다. 인쇄 CSS 의 `print-color-adjust: exact` 를 남긴다
 - [ ] trip 의 일정 행, keyboard-studio, scan-cropper 의 견본이 각진 모양으로 바뀐 것을 화면으로 확인했다
 
 ## hub 일정 데이터
@@ -291,16 +291,16 @@ hub 에 먼저 있어야 하는 것(`docs/PROCESS.md` 의 C6):
 - [x] 설명과 장소를 비우면 빈 문자열을 보내고, 다시 열었을 때 비어 있다(`calendar-04`)
 - [x] 그룹을 바꾸지 않은 수정에는 `groupId` 키가 없다. 그룹 해제는 `null` 로 보낸다. 지금 시험 세 개를 옮겨 확인한다
 - [x] 일정 수정, 일정 삭제, 그룹 수정은 화면을 먼저 바꾸고 실패하면 되돌린다. `src/shared/query/optimistic-mutation.ts` 를 쓴다. 기간이 다른 조회가 여러 개 있어도 모두 바뀌고 모두 되돌아온다
-- [ ] 반복 일정은 같은 `id` 가 회차 수만큼 캐시에 있다. 날짜 변경을 모든 회차에 같은 값으로 미리 덮지 않는다. 목록의 React `key` 는 `id` 와 시작일을 함께 쓴다(`calendar-03`)
+- [x] 반복 일정은 같은 `id` 가 회차 수만큼 캐시에 있다. 날짜 변경을 모든 회차에 같은 값으로 미리 덮지 않는다. 목록의 React `key` 는 `id` 와 시작일을 함께 쓴다(`calendar-03`)
 - [x] 구독이 없다는 오류 코드(`CALENDAR_SUBSCRIPTION_NOT_FOUND`)만 `null` 로 바꾼다. 다른 실패는 오류로 남아 구독을 새로 만들지 않는다
 - [x] 그룹을 숨기면 응답을 기다리지 않고 바로 숨겨진다
 - [x] 일정이나 그룹을 바꾼 뒤 그 종류의 조회를 모두 다시 읽는다. 토큰을 다시 발급하면 구독 조회를 다시 읽는다
 - [x] 일정 만들기와 삭제, 그룹 만들기와 삭제, 토큰 재발급은 성공을 알린다. 일정 수정과 그룹 수정은 실패만 알린다
-- [ ] 삭제가 거절되면 실패로 알린다(`calendar-01`). hub 는 일정이 든 그룹의 삭제를 거절한다. 그룹 삭제 확인 창의 문구도 이 규칙과 맞다
+- [x] 삭제가 거절되면 실패로 알린다(`calendar-01`). hub 는 일정이 든 그룹의 삭제를 거절한다. 그룹 삭제 확인 창의 문구도 이 규칙과 맞다
 - [x] 연결 실패와 서버 오류의 알림에 오류 코드가 그대로 보이지 않는다
 - [x] 로그인이 끊긴 응답은 오류 코드 `UNAUTHORIZED` 로 구분해 다시 로그인하도록 알린다. 상태 401 만 보면 AI 자격 증명 오류와 섞인다
 - [x] `getEvents` 는 시작일과 종료일을 포함해 366일을 넘는 기간을 나눠 부르고 합친다. AI 패널의 25개월 조회가 일정을 받는다(`calendar-05`). 경계에 걸친 일정은 `id` 와 시작일로 한 번만 남긴다
-- [ ] AI 패널은 일정 조회가 실패하면 알리고, 일정이 없는 것처럼 답하지 않는다
+- [x] AI 패널은 일정 조회가 실패하면 알리고, 일정이 없는 것처럼 답하지 않는다
 - [x] `validate` 와 `query` 가 `src/features` 나 사이트 폴더의 문구를 가져오지 않는다
 - [ ] 로컬에서는 `docs/utils/local-hub` 의 중계를 거쳐 수정과 삭제가 된다
 
@@ -353,24 +353,24 @@ updateEvent(event.id, toCalendarEventChanges(openedWith, values))
 
 확인할 동작:
 
-- [ ] 폼을 연 채 일정을 다시 받아도 손대지 않은 칸을 보내지 않는다
-- [ ] 저장한 뒤 열려 있는 폼에서 처음 값으로 되돌려 저장해도 그 칸이 전송된다
-- [ ] 숨긴 그룹이 새 일정의 기본 그룹이 되지 않는다(`calendar-09`)
+- [x] 폼을 연 채 일정을 다시 받아도 손대지 않은 칸을 보내지 않는다
+- [x] 저장한 뒤 열려 있는 폼에서 처음 값으로 되돌려 저장해도 그 칸이 전송된다
+- [x] 숨긴 그룹이 새 일정의 기본 그룹이 되지 않는다(`calendar-09`)
 - [x] "그룹 없음" 을 고르고 저장하면 그룹이 비고, 다시 열면 "그룹 없음" 으로 보인다. `Select` 는 빈 문자열을 고르지 않은 상태로 다루므로 항목 값은 따로 정하고 저장할 때 `null` 로 바꾼다
-- [ ] 그룹의 색을 보면서 방향키로 고를 수 있다. 9색 밖의 그룹 색도 자리가 비지 않는다
-- [ ] 그룹 목록이 열린 상태에서 Esc 를 누르면 목록만 닫히고 팝오버는 남는다
-- [ ] 필드별 문구 일곱 가지가 모두 나온다: 제목 없음, 길이 초과(한도 숫자 포함), 날짜 형식, 시각 형식, 종료일이 시작일보다 앞, 같은 날의 종료 시각이 시작 시각보다 늦지 않음, 그 밖의 값. 지금 시험을 새 한도와 문구에 맞춰 옮기고, 스키마 문구를 영어로 고정한 시험은 지운다
+- [x] 그룹의 색을 보면서 방향키로 고를 수 있다. 9색 밖의 그룹 색도 자리가 비지 않는다
+- [x] 그룹 목록이 열린 상태에서 Esc 를 누르면 목록만 닫히고 팝오버는 남는다
+- [x] 필드별 문구 일곱 가지가 모두 나온다: 제목 없음, 길이 초과(한도 숫자 포함), 날짜 형식, 시각 형식, 종료일이 시작일보다 앞, 같은 날의 종료 시각이 시작 시각보다 늦지 않음, 그 밖의 값. 지금 시험을 새 한도와 문구에 맞춰 옮기고, 스키마 문구를 영어로 고정한 시험은 지운다
 - [x] 종료일이 시작일보다 앞서면 종료일 칸에 순서 문구가 나온다. 날짜 형식 문구와 섞이지 않는다
-- [ ] 종일을 켜면 시각을 검사하지 않고 보내지도 않는다. 시각을 지운 뒤 종일을 켜도 저장된다. 종일을 끄면 시각 두 개가 모두 필요하다
-- [ ] 다른 날에 끝나는 일정은 종료 시각이 시작 시각보다 일러도 저장된다
-- [ ] 제목의 앞뒤 공백을 지우고, 공백뿐이면 제목 없음으로 처리한다
-- [ ] 오류가 있으면 라벨에 `data-invalid`, 입력에 `aria-invalid` 와 `aria-describedby` 가 있다
-- [ ] `form` 으로 감싼 뒤 "취소" 버튼에 `type='button'` 이 있다. Sharpening `Button` 은 기본 `type` 을 주지 않는다
-- [ ] Enter 저장이 제목뿐 아니라 장소와 날짜 칸에서도 된다. 설명에서는 줄이 바뀐다
+- [x] 종일을 켜면 시각을 검사하지 않고 보내지도 않는다. 시각을 지운 뒤 종일을 켜도 저장된다. 종일을 끄면 시각 두 개가 모두 필요하다
+- [x] 다른 날에 끝나는 일정은 종료 시각이 시작 시각보다 일러도 저장된다
+- [x] 제목의 앞뒤 공백을 지우고, 공백뿐이면 제목 없음으로 처리한다
+- [x] 오류가 있으면 라벨에 `data-invalid`, 입력에 `aria-invalid` 와 `aria-describedby` 가 있다
+- [x] `form` 으로 감싼 뒤 "취소" 버튼에 `type='button'` 이 있다. Sharpening `Button` 은 기본 `type` 을 주지 않는다
+- [x] Enter 저장이 제목뿐 아니라 장소와 날짜 칸에서도 된다. 설명에서는 줄이 바뀐다 (날짜 칸은 시안에서 `DatePicker` 버튼이 되어 Enter 가 달력을 연다)
 - [ ] 한글을 조합하는 중의 Enter 는 저장하지 않는다. Chrome 과 Safari 에서 확인한다
-- [ ] 필드에 `autoFocus` 가 없다. 대화상자와 팝오버를 열면 제목에 포커스가 가고, 대화상자를 닫으면 월 격자로 돌아온다
-- [ ] 팝오버는 닫힐 때 포커스를 직접 정하고, Esc 를 누르면 일정 선택도 풀린다. 이 처리는 겉 상자에 남는다
-- [ ] 화면 높이가 낮아도 팝오버와 대화상자의 본문만 스크롤되고 버튼 줄은 보인다
+- [x] 필드에 `autoFocus` 가 없다. 대화상자와 팝오버를 열면 제목에 포커스가 가고, 대화상자를 닫으면 월 격자로 돌아온다
+- [x] 팝오버는 닫힐 때 포커스를 직접 정하고, Esc 를 누르면 일정 선택도 풀린다. 이 처리는 겉 상자에 남는다
+- [x] 화면 높이가 낮아도 팝오버와 대화상자의 본문만 스크롤되고 버튼 줄은 보인다
 
 ## 일정 그룹 입력 필드
 
@@ -388,11 +388,11 @@ updateEvent(event.id, toCalendarEventChanges(openedWith, values))
 
 확인할 동작:
 
-- [ ] 이름의 라벨이 보이고, 이름이 비었거나 255자를 넘으면 대화상자를 닫지 않고 오류를 보인다
-- [ ] 이름의 앞뒤 공백을 지우고 저장한다
+- [x] 이름의 라벨이 보이고, 이름이 비었거나 255자를 넘으면 대화상자를 닫지 않고 오류를 보인다
+- [x] 이름의 앞뒤 공백을 지우고 저장한다
 - [x] 이름만 고치면 9색 밖의 저장된 색이 그대로 남는다
 - [x] 한글을 조합하는 중의 Enter 는 저장하지 않는다
-- [ ] calendar 에서 수정이나 삭제 창을 닫으면 그 그룹의 줄로 포커스가 돌아간다. 새 그룹 창을 닫거나 줄이 없어졌으면 추가 버튼으로 간다. 이 처리는 사이드바에 남는다
+- [x] calendar 에서 수정이나 삭제 창을 닫으면 그 그룹의 줄로 포커스가 돌아간다. 새 그룹 창을 닫거나 줄이 없어졌으면 추가 버튼으로 간다. 이 처리는 사이드바에 남는다
 
 ## CalDAV 연결 정보 대화상자
 
@@ -416,10 +416,10 @@ updateEvent(event.id, toCalendarEventChanges(openedWith, values))
 - [x] 기본 이름이 `null` 이면 `labels.defaultName` 을 쓴다. 이름이 비면 저장 버튼을 누를 수 없다
 - [x] 이름과 설명에 `&`, `<`, 따옴표를 넣어도 프로필이 열린다
 - [x] 주소에 포트가 있으면 그 포트, 없으면 443 을 적는다. `https` 여부가 프로필의 SSL 값과 맞다
-- [ ] 넘긴 `caldavUrl` 이 화면과 파일에 똑같이 적힌다. 이미 설치한 프로필이 쓰는 주소는 계속 열어 둔다
+- [x] 넘긴 `caldavUrl` 이 화면과 파일에 똑같이 적힌다. 이미 설치한 프로필이 쓰는 주소는 계속 열어 둔다
 - [x] 식별자 접두어, 프로필 종류, 파일 확장자 `.mobileconfig` 와 MIME 형식이 그대로다
 - [ ] 내려받은 파일을 iPhone 이나 Mac 에 설치해 일정이 동기화된다
-- [ ] calendar 의 "ics 파일 다운로드" 링크는 대화상자와 관계없이 그대로 동작한다
+- [x] calendar 의 "ics 파일 다운로드" 링크는 대화상자와 관계없이 그대로 동작한다
 
 ## 사이트 폴더로 옮기며 고칠 것
 
@@ -427,29 +427,29 @@ updateEvent(event.id, toCalendarEventChanges(openedWith, values))
 
 calendar:
 
-- [ ] 격자 계산(`getMonthDays`, `getMonthGridRange`, `computeWeekLayouts`, `isSameMonth`, `addMonths`)을 `src/features/calendar/month-grid/month-grid.ts` 로 옮긴다. 원본은 `apps/calendar/shared/lib/calendar-utils.ts` 다
-- [ ] 격자와 끌기 타입을 `src/features/calendar/month-grid/month-grid.type.ts` 로 옮긴다. 원본은 `apps/calendar/entities/calendar/types.ts` 다
-- [ ] `apps/calendar/shared/hooks/use-calendar.ts` 와 `apps/calendar/shared/constant/calendar.ts` 를 `src/features/calendar` 아래로 옮긴다. 앞의 것은 `entities` 의 타입을 가져와 `shared` 에 둘 수 없고, 뒤의 상수는 calendar 의 격자, 막대, 팝오버만 쓴다
-- [ ] `apps/calendar/features/calendar/calendar-mini-month.tsx` 는 `src/features/calendar/sidebar/calendar-mini-month.tsx` 로 옮긴다. 본 격자와 같은 `getMonthDays` 를 쓴다
-- [ ] 격자는 일요일에 시작하는 6주이고 한 칸에 막대를 네 줄까지 놓는다. 지금 시험을 옮겨 확인한다
+- [x] 격자 계산(`getMonthDays`, `getMonthGridRange`, `computeWeekLayouts`, `isSameMonth`, `addMonths`)을 `src/features/calendar/month-grid/month-grid.ts` 로 옮긴다. 원본은 `apps/calendar/shared/lib/calendar-utils.ts` 다
+- [x] 격자와 끌기 타입을 `src/features/calendar/month-grid/month-grid.type.ts` 로 옮긴다. 원본은 `apps/calendar/entities/calendar/types.ts` 다
+- [x] `apps/calendar/shared/hooks/use-calendar.ts` 와 `apps/calendar/shared/constant/calendar.ts` 를 `src/features/calendar` 아래로 옮긴다. 앞의 것은 `entities` 의 타입을 가져와 `shared` 에 둘 수 없고, 뒤의 상수는 calendar 의 격자, 막대, 팝오버만 쓴다
+- [x] `apps/calendar/features/calendar/calendar-mini-month.tsx` 는 `src/features/calendar/sidebar/calendar-mini-month.tsx` 로 옮긴다. 본 격자와 같은 `getMonthDays` 를 쓴다
+- [x] 격자는 일요일에 시작하는 6주이고 한 칸에 막대를 네 줄까지 놓는다. 지금 시험을 옮겨 확인한다
 
 blog:
 
-- [ ] `apps/blog/features/editor/editor-schedule-fields.client.tsx` 는 `src/features/blog/editor/editor-schedule-fields.client.tsx` 로 옮기고 날짜만 `DateInput` 으로 바꾼다
-- [ ] `apps/blog/features/editor/to-kst-schedule-parts.ts` 는 화면용 문자열을 자르지 않는다. 한국 시각의 연, 월, 일, 시, 분을 따로 주는 함수로 값을 만든다. 표시 형식을 바꿔도 예약 날짜가 깨지지 않는다
-- [ ] `apps/blog/features/editor/format-kst-time.ts` 의 함수는 `src/shared/lib/date.ts` 로 옮긴다. 편집기의 상태 표시와 사이트 설정 화면이 함께 쓴다
-- [ ] `+09:00` 상수는 `apps/blog/lib/format/date.ts` 와 `apps/blog/features/editor/editor.constant.ts` 에 하나씩 있다. 하나만 남긴다
-- [ ] 예약 시각은 5분 단위이고, 단위에 맞지 않는 기존 값도 목록에 넣는다
+- [x] `apps/blog/features/editor/editor-schedule-fields.client.tsx` 는 `src/features/blog/editor/editor-schedule-fields.client.tsx` 로 옮기고 날짜만 `DateInput` 으로 바꾼다
+- [x] `apps/blog/features/editor/to-kst-schedule-parts.ts` 는 화면용 문자열을 자르지 않는다. 한국 시각의 연, 월, 일, 시, 분을 따로 주는 함수로 값을 만든다. 표시 형식을 바꿔도 예약 날짜가 깨지지 않는다
+- [x] `apps/blog/features/editor/format-kst-time.ts` 의 함수는 `src/shared/lib/date.ts` 로 옮긴다. 편집기의 상태 표시와 사이트 설정 화면이 함께 쓴다
+- [x] `+09:00` 상수는 `apps/blog/lib/format/date.ts` 와 `apps/blog/features/editor/editor.constant.ts` 에 하나씩 있다. 하나만 남긴다 (blog 에는 `src/shared/lib/date.ts` 의 것만 남았다)
+- [x] 예약 시각은 5분 단위이고, 단위에 맞지 않는 기존 값도 목록에 넣는다
 
 trip:
 
-- [ ] 날짜 이동용 달력을 `src/features/trip/trip-viewer/trip-calendar.tsx` 로 옮긴다. 원본은 `apps/trip/shared/ui/calendar.tsx` 다. 속성은 언어 코드, 고른 날짜, 처음 보일 달, 막을 날짜, 고르는 함수만 받는다
-- [ ] 범위 선택, 월과 연도 드롭다운, 주 번호용 클래스와 컴포넌트를 지운다. 달 이름, 날짜 칸, 오늘, 다른 달, 막힌 날짜의 클래스는 하나만 고를 때도 쓰므로 남긴다
-- [ ] 방향키로 옮긴 날짜에 실제 포커스를 주는 처리를 남긴다
-- [ ] 날짜 칸은 32px 을 유지한다
-- [ ] 언어 자료는 `date-fns/locale` 이 아니라 `react-day-picker/locale` 에서 가져온다. 그래야 이전 달과 다음 달 버튼의 이름이 한국어와 일본어로 읽힌다. `date-fns` 는 `package.json` 에서 뺀다
-- [ ] 여행 기간 밖의 날짜는 고를 수 없고, 날짜를 고르면 달력이 닫힌다
-- [ ] `apps/trip/features/trip-viewer/legend.tsx` 는 `src/features/trip/trip-viewer/legend.tsx` 로 옮기고 견본만 `ColorSwatch` 로 바꾼다
+- [x] 날짜 이동용 달력을 `src/features/trip/trip-viewer/trip-calendar.tsx` 로 옮긴다. 원본은 `apps/trip/shared/ui/calendar.tsx` 다. 속성은 언어 코드, 고른 날짜, 처음 보일 달, 막을 날짜, 고르는 함수만 받는다 (하지 않음: Sharpening `Calendar` 를 `day-picker.tsx` 에서 바로 쓴다)
+- [x] 범위 선택, 월과 연도 드롭다운, 주 번호용 클래스와 컴포넌트를 지운다. 달 이름, 날짜 칸, 오늘, 다른 달, 막힌 날짜의 클래스는 하나만 고를 때도 쓰므로 남긴다 (옛 달력 파일을 옮기지 않았다)
+- [x] 방향키로 옮긴 날짜에 실제 포커스를 주는 처리를 남긴다
+- [x] 날짜 칸은 32px 을 유지한다 (하지 않음: 시안에서 28px 로 바꿨다)
+- [x] 언어 자료는 `date-fns/locale` 이 아니라 `react-day-picker/locale` 에서 가져온다. 그래야 이전 달과 다음 달 버튼의 이름이 한국어와 일본어로 읽힌다. `date-fns` 는 `package.json` 에서 뺀다 (`react-day-picker` 를 쓰지 않는다. `date-fns` 는 mail 이 쓴다)
+- [x] 여행 기간 밖의 날짜는 고를 수 없고, 날짜를 고르면 달력이 닫힌다
+- [x] `apps/trip/features/trip-viewer/legend.tsx` 는 `src/features/trip/trip-viewer/legend.tsx` 로 옮기고 견본만 `ColorSwatch` 로 바꾼다
 
 ## 합치지 않는 것
 

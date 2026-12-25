@@ -26,13 +26,13 @@
 
 hub 저장소의 `tools/compare` 는 화면의 역할과 이름으로 요소를 찾는다. 합치면서 아래 이름이 바뀌면 검사가 실패한다. 이름을 바꿔야 하면 검사도 함께 고친다.
 
-- [ ] 확인 대화상자는 `alertdialog` 이고 버튼 이름이 "삭제", "예약 취소", "작업본 버리기" 와 정확히 같다
-- [ ] storage 의 이름 대화상자는 입력 이름이 "폴더 이름" 과 "새 이름", 버튼이 "저장" 이다
-- [ ] storage 의 보기 전환과 blog 의 발행 시점은 `radio` 이고 이름이 "목록 보기" 와 "예약" 이다
-- [ ] blog 의 선택 상자는 여는 버튼이 `combobox` "카테고리", "태그" 이고 검색창이 `combobox` "카테고리 검색", "태그 검색" 이다. 항목은 `option` 이다
-- [ ] blog 편집기의 이미지 입력은 이름이 "올릴 이미지 선택" 이다. 로그 작성의 파일 입력은 `data-slot='log-attach-input'` 을 유지한다
-- [ ] blog 댓글의 체크박스 이름은 "비밀 댓글", calendar 일정 폼의 체크박스 이름은 "종일" 이다
-- [ ] blog 설정 화면의 "저장" 버튼은 바뀐 것이 없으면 비활성으로 읽힌다
+- [x] 확인 대화상자는 `alertdialog` 이고 버튼 이름이 "삭제", "예약 취소", "작업본 버리기" 와 정확히 같다
+- [x] storage 의 이름 대화상자는 입력 이름이 "폴더 이름" 과 "새 이름", 버튼이 "저장" 이다
+- [x] storage 의 보기 전환과 blog 의 발행 시점은 `radio` 이고 이름이 "목록 보기" 와 "예약" 이다
+- [x] blog 의 선택 상자는 여는 버튼이 `combobox` "카테고리", "태그" 이고 검색창이 `combobox` "카테고리 검색", "태그 검색" 이다. 항목은 `option` 이다
+- [x] blog 편집기의 이미지 입력은 이름이 "올릴 이미지 선택" 이다. 로그 작성의 파일 입력은 `data-slot='log-attach-input'` 을 유지한다
+- [x] blog 댓글의 체크박스 이름은 "비밀 댓글", calendar 일정 폼의 체크박스 이름은 "종일" 이다
+- [x] blog 설정 화면의 "저장" 버튼은 바뀐 것이 없으면 비활성으로 읽힌다
 
 ## 확인 대화상자
 
@@ -85,14 +85,14 @@ hub 저장소의 `tools/compare` 는 화면의 역할과 이름으로 요소를 
 - [x] 동기 `onConfirm` 은 `preventDefault` 를 부르지 않고 바로 닫힌다
 - [x] `onConfirm` 이 reject 되면 열린 채로 있고 잠금이 풀린다
 - [ ] 글을 지우면 목록 화면이 나올 때까지 잠금이 유지된다. `onConfirm` 을 기다리는 일과 닫는 일을 같은 `useTransition` 안에서 한다. blog 와 trip 의 글 삭제에서 실행해 확인한다
-- [ ] blog 편집기에서 다른 작업이 진행 중이면 글 삭제 버튼이 눌리지 않는다
-- [ ] blog 편집기에서 글을 지우면 `markDeleted` 가 불려 자동 저장이 멈추고 브라우저 백업이 지워진다
-- [ ] blog 의 로그 삭제 버튼은 관리자에게만 보이고, 성공하면 목록에서 바로 빠진다. 권한은 서버의 action 에서도 확인한다
-- [ ] calendar 에서 그룹을 지우거나 취소하면 포커스가 그룹 줄로, 줄이 없으면 추가 버튼으로 간다. `onCloseAutoFocus` 로 넘긴다
+- [x] blog 편집기에서 다른 작업이 진행 중이면 글 삭제 버튼이 눌리지 않는다
+- [x] blog 편집기에서 글을 지우면 `markDeleted` 가 불려 자동 저장이 멈추고 브라우저 백업이 지워진다
+- [x] blog 의 로그 삭제 버튼은 관리자에게만 보이고, 성공하면 목록에서 바로 빠진다. 권한은 서버의 action 에서도 확인한다
+- [x] calendar 에서 그룹을 지우거나 취소하면 포커스가 그룹 줄로, 줄이 없으면 추가 버튼으로 간다. `onCloseAutoFocus` 로 넘긴다
 - [x] `trigger` 로 여는 곳은 `AlertDialogTrigger` 를 쓴다. 여는 버튼에 `aria-haspopup` 과 `aria-expanded` 가 남는다
-- [ ] `pendingLabel` 이 있으면 진행 중에 읽힌다. blog 의 "삭제 중", trip 의 삭제, 차단, 채택, 가져오기 진행 문구를 옮긴다
-- [ ] trip 의 `mutate` 는 `async () => { await mutation.mutateAsync(id) }` 로 바꾼다. 오류 알림은 mutation 훅이 이미 띄우므로 두 번 띄우지 않는다
-- [ ] `description` 은 `p` 안에 들어간다. 블록 요소를 넣지 않는다
+- [x] `pendingLabel` 이 있으면 진행 중에 읽힌다. blog 의 "삭제 중", trip 의 삭제, 차단, 채택, 가져오기 진행 문구를 옮긴다
+- [x] trip 의 `mutate` 는 `async () => { await mutation.mutateAsync(id) }` 로 바꾼다. 오류 알림은 mutation 훅이 이미 띄우므로 두 번 띄우지 않는다
+- [x] `description` 은 `p` 안에 들어간다. 블록 요소를 넣지 않는다
 
 `board-cancel-button` 은 공통 글 작성 폼 `src/features/board/post-form.tsx` 에 들어가므로 지운다. "바뀐 것이 없으면 링크, 있으면 확인" 분기도 그 폼이 맡는다. `board-delete-button` 은 버튼 모양만 가진 iidx-rank 파일로 남기고 안쪽을 바꾼다. `editor-confirm-dialog` 를 쓰던 `apps/blog/features/editor/editor-publish-actions.client.tsx` 와 `apps/blog/features/editor/editor-discard-draft-dialog.client.tsx` 는 `ConfirmDialog` 를 바로 쓴다. `apps/trip/features/trip-editor/kinds-form.tsx` 는 본문에 대체 항목 선택 상자가 있어 `AlertDialog` 를 직접 쓴다.
 
@@ -117,13 +117,13 @@ hub 저장소의 `tools/compare` 는 화면의 역할과 이름으로 요소를 
 확인할 동작:
 
 - [x] 입력 상태는 `DialogContent` 안쪽의 폼 컴포넌트에 둔다. 닫으면 사라지고 다시 열면 `initialName` 으로 시작한다. 대화상자 전체에 `key` 를 주지 않는다
-- [ ] 대상이 없어져도 닫히는 애니메이션이 나온다
+- [x] 대상이 없어져도 닫히는 애니메이션이 나온다
 - [x] 열리면 입력창에 포커스가 간다
 - [x] 앞뒤 공백을 자르고 보낸다. 이름 변경은 자르지 않고 보냈다
 - [x] 빈 이름이거나 처리 중이면 제출되지 않는다
 - [x] `form` 의 submit 으로 받아 한글을 조합하는 중의 Enter 로 제출되지 않는다
 - [x] 성공할 때만 닫힌다. 원본은 요청을 보내고 바로 닫혀 실패를 알기 어려웠다
-- [ ] `onSubmit` 은 `mutateAsync` 의 실패를 잡아 `false` 를 돌려준다. 오류 알림과 로그인 화면 이동은 `apps/storage/entities/drive/query.ts` 의 공통 처리에 있다
+- [x] `onSubmit` 은 `mutateAsync` 의 실패를 잡아 `false` 를 돌려준다. 오류 알림과 로그인 화면 이동은 `apps/storage/entities/drive/query.ts` 의 공통 처리에 있다
 - [x] 고정 id `folder-name-input` 과 `rename-input` 은 `useId` 로 바꾼다
 
 ## 옮길 폴더 고르기
@@ -141,11 +141,11 @@ hub 저장소의 `tools/compare` 는 화면의 역할과 이름으로 요소를 
 
 확인할 동작:
 
-- [ ] 지금 있는 폴더, 옮기려는 폴더 자신과 그 아래 폴더는 고를 수 없다
+- [x] 지금 있는 폴더, 옮기려는 폴더 자신과 그 아래 폴더는 고를 수 없다
 - [x] 방향키로 폴더를 고르고 Enter 로 옮긴다. 고른 항목을 보조기기가 알 수 있다
 - [x] 성공할 때만 닫힌다. 실패하면 고른 폴더가 남는다
-- [ ] 여러 개를 옮길 때 일부만 실패하면 실패한 수를 알린다
-- [ ] 끌어서 옮기는 동작이 그대로 남아 있다
+- [x] 여러 개를 옮길 때 일부만 실패하면 실패한 수를 알린다
+- [x] 끌어서 옮기는 동작이 그대로 남아 있다
 
 ## 닫기 문구를 받는 대화상자
 
@@ -163,8 +163,8 @@ hub 저장소의 `tools/compare` 는 화면의 역할과 이름으로 요소를 
 
 확인할 동작:
 
-- [ ] iidx-rank 의 세 언어에서 닫기 이름이 화면의 언어로 읽힌다
-- [ ] 제목이 길어도 닫기 버튼과 겹치지 않는다
+- [x] iidx-rank 의 세 언어에서 닫기 이름이 화면의 언어로 읽힌다
+- [x] 제목이 길어도 닫기 버튼과 겹치지 않는다
 
 ## 머리 줄의 닫기 칸
 
@@ -217,7 +217,7 @@ export const useUnsavedChangesWarning: (isEnabled: boolean) => void
 
 - [x] `preventDefault` 와 `event.returnValue = ''` 를 함께 쓴다. trip 에만 있던 처리이고 예전 브라우저에 필요하다
 - [x] 꺼지면 `beforeunload` 처리를 떼어 낸다
-- [ ] blog 편집기는 저장이 끝나기 전에 창을 닫아도 경고한다
+- [x] blog 편집기는 저장이 끝나기 전에 창을 닫아도 경고한다
 
 `next/link` 로 이동할 때는 원본 네 곳 모두 막지 않는다. 지금 동작을 유지한다.
 
@@ -260,12 +260,12 @@ export const useUnsavedChangesWarning: (isEnabled: boolean) => void
 
 - [x] 오류 화면에만 `role='alert'` 를 준다. 404 에는 주지 않는다
 - [x] `section` 이 `aria-labelledby` 로 제목과 이어진다. id 는 `useId` 로 만든다
-- [ ] `error.tsx` 는 `reset` 이 아니라 데이터를 다시 가져오는 `retry` 를 쓴다. storage 만 `reset` 을 썼다
-- [ ] 오류 화면은 정해 둔 문구만 보인다. 오류 객체의 메시지를 화면에 넣지 않는다
-- [ ] storage 의 404 문구는 서버에서 언어 쿠키를 읽어 넘긴다. `not-found.tsx` 가 가져온 클라이언트 코드는 그 아래 모든 화면에 실린다
-- [ ] scan-cropper 의 404 는 번역한 문구를 쓰고, 홈으로 가도 언어가 유지된다. 링크는 Sharpening `Button` 으로 바꾼다
+- [x] `error.tsx` 는 `reset` 이 아니라 데이터를 다시 가져오는 `retry` 를 쓴다. storage 만 `reset` 을 썼다
+- [x] 오류 화면은 정해 둔 문구만 보인다. 오류 객체의 메시지를 화면에 넣지 않는다
+- [x] storage 의 404 문구는 서버에서 언어 쿠키를 읽어 넘긴다. `not-found.tsx` 가 가져온 클라이언트 코드는 그 아래 모든 화면에 실린다. (서버가 정한 언어의 공급자에서 문구를 읽는다)
+- [x] scan-cropper 의 404 는 번역한 문구를 쓰고, 홈으로 가도 언어가 유지된다. 링크는 Sharpening `Button` 으로 바꾼다
 - [x] blog 와 trip 의 버튼 두 개가 그대로 있다
-- [ ] blog 의 404 문서 제목을 유지한다
+- [x] blog 의 404 문서 제목을 유지한다
 
 `not-found.tsx` 를 새로 만들 사이트: badge, calendar, gumyo, keyboard-studio, luck, resume, trender. `error.tsx` 를 새로 만들 사이트: badge, gumyo, keyboard-studio, luck, resume, scan-cropper, trender, trip. 사이트의 `error.tsx` 가 없으면 오류가 사이트 이름도 없는 `global-error.tsx` 까지 올라간다.
 
@@ -315,12 +315,12 @@ Sharpening `Empty` 는 제목이 `p` 라 페이지 제목에 쓸 수 없다.
 
 - [x] 두 모양 모두 `role='alert'` 가 있다
 - [x] 다시 시도하는 동안 버튼이 잠긴다. trip 의 `comments-widget` 과 `admin-reports-widget` 은 잠그지 않았다
-- [ ] 진행 이름을 `busyLabel` 로 옮긴다. storage 의 `loadingLabel`, trip 의 `retrying`, blog 의 "다시 불러오는 중" 이다
-- [ ] 재조회에 실패해도 이미 보이던 내용이 있으면 오류로 바꾸지 않는다. 조건은 `!data && isError` 다. `profile-settings`, `user-page`, trip 의 `comments-widget`, `admin-reports-widget`, `trip-list-widget` 은 `isError` 만 보았으므로 맞춘다
-- [ ] `user-page` 의 "볼 수 없는 프로필" 은 오류가 아니다. 홈 링크가 있는 `Empty` 로 남긴다
-- [ ] `trip-editor-widget` 과 `trip-viewer-widget` 의 오류에 다시 시도 버튼이 생긴다
-- [ ] trender 목록은 빈 화면을 판단하기 전에 `isError` 를 먼저 본다. 원본은 조회에 실패해도 "조건에 맞는 기사가 없습니다" 가 나왔다
-- [ ] `apps/iidx-rank/src/widgets/eamusement-handoff/eamusement-handoff-upload.tsx` 의 다시 시도는 조회가 아니라 업로드다. `RetryButton` 만 쓴다
+- [x] 진행 이름을 `busyLabel` 로 옮긴다. storage 의 `loadingLabel`, trip 의 `retrying`, blog 의 "다시 불러오는 중" 이다
+- [x] 재조회에 실패해도 이미 보이던 내용이 있으면 오류로 바꾸지 않는다. 조건은 `!data && isError` 다. `profile-settings`, `user-page`, trip 의 `comments-widget`, `admin-reports-widget`, `trip-list-widget` 은 `isError` 만 보았으므로 맞춘다
+- [x] `user-page` 의 "볼 수 없는 프로필" 은 오류가 아니다. 홈 링크가 있는 `Empty` 로 남긴다
+- [x] `trip-editor-widget` 과 `trip-viewer-widget` 의 오류에 다시 시도 버튼이 생긴다
+- [x] trender 목록은 빈 화면을 판단하기 전에 `isError` 를 먼저 본다. 원본은 조회에 실패해도 "조건에 맞는 기사가 없습니다" 가 나왔다
+- [x] `apps/iidx-rank/src/widgets/eamusement-handoff/eamusement-handoff-upload.tsx` 의 다시 시도는 조회가 아니라 업로드다. `RetryButton` 만 쓴다
 
 `profile-records-status` 는 둘로 나눈다. 오류는 `LoadError` 로 바꾸고 뼈대는 `src/features/iidx-rank/profile-records-skeleton/profile-records-skeleton.tsx` 에 남긴다. blog `RetryButton` 의 기본 동작인 `router.refresh` 는 쓰는 곳이 없어 뺀다. `apps/blog/features/login/login-retry-button.client.tsx` 는 [로그인 문서](./auth-session.md)에 따라 지운다. 바로 아래의 로그인 버튼과 같은 동작이다.
 
@@ -347,13 +347,13 @@ const CatchAllPage = () => { notFound() }
 
 확인할 동작:
 
-- [ ] 없는 주소의 HTTP 상태가 404 다. 스트리밍이 시작된 뒤에는 200 이 되므로 사이트마다 실제 응답을 확인한다
-- [ ] iidx-rank 의 세 언어에서 그 언어의 404 가 나온다. 문서 제목은 `not-found.tsx` 의 `metadata` 로 옮긴다
-- [ ] resume 은 `[lang]` 의 `dynamicParams` 가 `false` 다. 목록에 없는 언어 값에서도 resume 의 404 가 나오는지 확인하고, 안 되면 이 설정을 빼고 `notFound()` 로 처리한다
-- [ ] `global-error.tsx` 는 어두운 테마를 따른다. 루트 layout 이 없으므로 안에서 `ThemeProvider` 를 직접 쓰고 기본값을 `system` 으로 둔다
-- [ ] `global-error.tsx` 에 `title` 과 `main` 이 있다
-- [ ] `global-error.tsx` 의 홈 링크는 `next/link` 가 아니라 `a` 다. 화면을 새로 불러온다
-- [ ] 두 전역 파일에 특정 사이트의 이름, 문구, 글꼴이 없다
+- [x] 없는 주소의 HTTP 상태가 404 다. 스트리밍이 시작된 뒤에는 200 이 되므로 사이트마다 실제 응답을 확인한다. (근거는 `docs/quality-assurance/2026-12-25-single-app-skeleton.md`)
+- [x] iidx-rank 의 세 언어에서 그 언어의 404 가 나온다. 문서 제목은 `not-found.tsx` 의 `metadata` 로 옮긴다
+- [x] resume 은 `[lang]` 의 `dynamicParams` 가 `false` 다. 목록에 없는 언어 값에서도 resume 의 404 가 나오는지 확인하고, 안 되면 이 설정을 빼고 `notFound()` 로 처리한다
+- [x] `global-error.tsx` 는 어두운 테마를 따른다. 루트 layout 이 없으므로 안에서 `ThemeProvider` 를 직접 쓰고 기본값을 `system` 으로 둔다
+- [x] `global-error.tsx` 에 `title` 과 `main` 이 있다
+- [x] `global-error.tsx` 의 홈 링크는 `next/link` 가 아니라 `a` 다. 화면을 새로 불러온다
+- [x] 두 전역 파일에 특정 사이트의 이름, 문구, 글꼴이 없다
 
 ## 로딩 구역
 
@@ -395,8 +395,8 @@ const CatchAllPage = () => { notFound() }
 확인할 동작:
 
 - [x] `role='status'`, `aria-label`, `aria-busy='true'` 가 모두 있다
-- [ ] trip 의 편집기 뼈대, trender 의 목록, storage 의 두 목록에 빠져 있던 이름이나 `aria-busy` 가 생긴다
-- [ ] 안에 `Spinner` 를 넣으면 숨긴다. `status` 가 겹치면 두 번 읽힌다
+- [x] trip 의 편집기 뼈대, trender 의 목록, storage 의 두 목록에 빠져 있던 이름이나 `aria-busy` 가 생긴다
+- [x] 안에 `Spinner` 를 넣으면 숨긴다. `status` 가 겹치면 두 번 읽힌다
 
 ## 버튼이 있는 알림 띠
 
@@ -423,7 +423,7 @@ const CatchAllPage = () => { notFound() }
 
 - [x] 제목은 `p` 로 그린다. Sharpening `AlertTitle` 은 `h5` 라 제목 단계가 건너뛴다
 - [x] 넓은 화면에서는 글이 왼쪽, 버튼이 오른쪽이다. 좁은 화면에서는 버튼이 아래로 내려간다
-- [ ] `description` 은 `p` 안에 들어간다. 예약 글의 `time` 요소는 그대로 넣을 수 있다
+- [x] `description` 은 `p` 안에 들어간다. 예약 글의 `time` 요소는 그대로 넣을 수 있다
 
 `editor-notice` 는 blog 편집기의 다섯 파일과 사이트 설정 폼이 쓴다. 편집기에는 띠의 여백만 가진 얇은 파일로 `src/features/blog/editor/editor-notice.tsx` 에 남긴다. 사이트 설정 폼은 관리 화면과 함께 쓰는 공통 폴더에 있어 blog 파일을 가져올 수 없으므로 `ActionAlert` 를 바로 쓴다.
 
@@ -475,17 +475,17 @@ const CatchAllPage = () => { notFound() }
 확인할 동작:
 
 - [x] 도움말과 오류의 id 는 `${htmlFor}-hint`, `${htmlFor}-error` 다. 입력의 `aria-describedby` 에는 화면에 있는 id 만 넣는다
-- [ ] 오류가 있으면 `FieldLabel` 에 `data-invalid` 를 준다. 이 값이 있어야 라벨이 빨갛게 바뀐다. blog 와 calendar 의 지금 동작이다
-- [ ] trip 과 calendar 의 입력에도 오류와 `aria-describedby` 가 이어진다
-- [ ] 도움말은 입력 아래에 둔다. `trip-create-form` 의 나라 선택은 위에 있었으므로 `Field` 를 직접 쓰거나 아래로 옮긴다
-- [ ] 입력이 여러 개인 묶음의 제목에는 쓰지 않는다. `board-post-form` 의 본문, `display-settings`, `editor-publish-fields` 는 `aria-labelledby` 를 유지한다
-- [ ] blog 제목 입력에서 Enter 를 누르면 본문으로 간다. 한글을 조합하는 중에는 움직이지 않는다
-- [ ] blog 의 태그와 카테고리는 오류일 때 여는 버튼으로 포커스가 간다. `ref` 를 유지한다
-- [ ] `report-dialog` 의 오류는 번역한 문장으로 나온다. 원본은 번역 키가 그대로 보였다
-- [ ] `username-change-widget` 은 지금 이름이 입력창에 보인다. `defaultValue` 와 `value` 를 함께 주던 것을 `value` 하나로 바꾼다
-- [ ] calendar 일정 폼의 날짜는 `date-input.tsx` 를 쓴다
-- [ ] 폼 파일 첫머리의 `'use no memo'` 를 지우지 않는다. React Compiler 와 `register()` 를 함께 쓰면 값이 저장되지 않은 적이 있다. 근거는 `apps/trip/docs/acknowledge/0018-rhf-register-react-compiler-opt-out.md` 다
-- [ ] `apps/trip/tests/features/auth/auth-form-errors.test.tsx` 를 옮겨 통과시킨다
+- [x] 오류가 있으면 `FieldLabel` 에 `data-invalid` 를 준다. 이 값이 있어야 라벨이 빨갛게 바뀐다. blog 와 calendar 의 지금 동작이다
+- [x] trip 과 calendar 의 입력에도 오류와 `aria-describedby` 가 이어진다
+- [x] 도움말은 입력 아래에 둔다. `trip-create-form` 의 나라 선택은 위에 있었으므로 `Field` 를 직접 쓰거나 아래로 옮긴다
+- [x] 입력이 여러 개인 묶음의 제목에는 쓰지 않는다. `board-post-form` 의 본문, `display-settings`, `editor-publish-fields` 는 `aria-labelledby` 를 유지한다
+- [x] blog 제목 입력에서 Enter 를 누르면 본문으로 간다. 한글을 조합하는 중에는 움직이지 않는다
+- [x] blog 의 태그와 카테고리는 오류일 때 여는 버튼으로 포커스가 간다. `ref` 를 유지한다
+- [x] `report-dialog` 의 오류는 번역한 문장으로 나온다. 원본은 번역 키가 그대로 보였다
+- [x] `username-change-widget` 은 지금 이름이 입력창에 보인다. `defaultValue` 와 `value` 를 함께 주던 것을 `value` 하나로 바꾼다
+- [x] calendar 일정 폼의 날짜는 `date-input.tsx` 를 쓴다
+- [x] 폼 파일 첫머리의 `'use no memo'` 를 지우지 않는다. React Compiler 와 `register()` 를 함께 쓰면 값이 저장되지 않은 적이 있다. 근거는 `apps/trip/docs/acknowledge/0018-rhf-register-react-compiler-opt-out.md` 다
+- [x] `apps/trip/tests/features/auth/auth-form-errors.test.tsx` 를 옮겨 통과시킨다
 
 ## 비밀번호 입력
 
@@ -509,9 +509,9 @@ const CatchAllPage = () => { notFound() }
 
 - [x] 버튼을 눌러도 폼이 제출되지 않는다
 - [x] 버튼의 이름이 상태에 따라 보이기와 숨기기로 바뀐다
-- [ ] 입력한 글이 버튼 밑으로 들어가지 않는다
+- [x] 입력한 글이 버튼 밑으로 들어가지 않는다
 - [x] `autoComplete` 와 `aria-invalid`, `ref` 가 입력까지 전달된다
-- [ ] trip 가입 폼의 확인 칸에도 보이기 버튼이 있다
+- [x] trip 가입 폼의 확인 칸에도 보이기 버튼이 있다
 
 `apps/trip/widgets/ai/ai-settings-widget.tsx` 의 키 입력은 비밀번호가 아니므로 넣지 않는다.
 
@@ -544,10 +544,10 @@ const CatchAllPage = () => { notFound() }
 확인할 동작:
 
 - [x] `description` 이 있을 때만 `aria-describedby` 가 붙는다
-- [ ] 라벨을 누르면 스위치가 바뀐다. `key-flags-fields` 의 스위치에도 이름이 생긴다
-- [ ] 여러 키의 값이 다르면 보이는 "mixed" 를 `label` 로 넘긴다
+- [x] 라벨을 누르면 스위치가 바뀐다. `key-flags-fields` 의 스위치에도 이름이 생긴다
+- [x] 여러 키의 값이 다르면 보이는 "mixed" 를 `label` 로 넘긴다
 - [x] `ref`, `onBlur`, `data-slot` 이 `Switch` 까지 전달된다
-- [ ] `apps/trip/tests/features/app-shell/user-menu.test.tsx` 를 옮겨 통과시킨다
+- [x] `apps/trip/tests/features/app-shell/user-menu.test.tsx` 를 옮겨 통과시킨다. (`trip-account-menu.test.tsx` 로 옮겼다. 모션 설정은 메뉴의 체크 항목이다)
 
 `key-flags-fields` 와 `editor-visibility-fields` 는 항목 목록만 가진 사이트 파일로 남는다.
 
@@ -601,8 +601,8 @@ const CatchAllPage = () => { notFound() }
 
 - [x] 한 글자라도 있으면 숫자가 진해진다. blog 세 곳의 지금 동작이다
 - [x] 한도를 넘으면 위험 색이 된다
-- [ ] 로그 작성의 바깥 칸과 `data-slot` 은 남기고 안쪽만 바꾼다
-- [ ] iidx-rank 의 번역 키 `characterCount` 를 세 언어에서 지운다. 값이 모두 같다
+- [x] 로그 작성의 바깥 칸과 `data-slot` 은 남기고 안쪽만 바꾼다
+- [x] iidx-rank 의 번역 키 `characterCount` 를 세 언어에서 지운다. 값이 모두 같다
 
 `apps/blog/features/editor/markdown-editor.client.tsx` 의 줄 수와 글자 수는 한도가 없어 넣지 않는다.
 
@@ -639,10 +639,10 @@ const CatchAllPage = () => { notFound() }
 
 - [x] 고른 항목을 다시 누르면 빈 값이 오는데 무시한다
 - [x] `as` 로 타입을 단언하지 않는다. `options` 에서 찾은 값을 넘긴다
-- [ ] 보이는 라벨이 있으면 `aria-labelledby` 로 잇는다
-- [ ] pcb 화면은 만들지 못한 그림의 항목이 비활성이다
+- [x] 보이는 라벨이 있으면 `aria-labelledby` 로 잇는다
+- [x] pcb 화면은 만들지 못한 그림의 항목이 비활성이다
 - [ ] scan-cropper 의 직접 만든 버튼 두 곳은 화살표 키로 옮겨 다니는 `radio` 가 된다. 배치와 색이 유지되는지 화면으로 확인한다
-- [ ] 결과가 없으면 scan-cropper 의 회전 버튼이 비활성이다
+- [x] 결과가 없으면 scan-cropper 의 회전 버튼이 비활성이다
 
 주소가 바뀌는 선택은 `bar-link-group.tsx`, 드롭다운 안은 `radio-menu-group.tsx`, 선택 상자는 `option-select.tsx` 를 쓴다. scan-cropper 의 색 고르기는 `columns` 로 여러 줄 격자를 만든다. iidx-rank 의 글 종류도 여기에 넣지 않는다. [게시판 문서](./community.md)의 작성 폼에서 선택 상자가 된다.
 
@@ -700,11 +700,11 @@ const CatchAllPage = () => { notFound() }
 
 - [x] 처리 중에도 버튼이 포커스를 잃지 않는다. `disabled` 대신 `aria-disabled` 와 `aria-busy` 를 쓴다
 - [x] 처리 중에는 눌러도 `onClick` 이 불리지 않고 폼이 제출되지 않는다
-- [ ] 폼의 `onSubmit` 도 처리 중이면 바로 끝낸다. 버튼만 막으면 Enter 와 `requestSubmit()` 을 막지 못한다
-- [ ] 처리 중과 다른 이유의 비활성을 나눠 넘긴다. `disabled={!isDirty || isSaving}` 처럼 섞인 곳은 `disabled={!isDirty}` 와 `isBusy={isSaving}` 으로 나눈다. 설정 저장, 댓글, 로그 게시, 프로필 저장이 해당한다
+- [x] 폼의 `onSubmit` 도 처리 중이면 바로 끝낸다. 버튼만 막으면 Enter 와 `requestSubmit()` 을 막지 못한다
+- [x] 처리 중과 다른 이유의 비활성을 나눠 넘긴다. `disabled={!isDirty || isSaving}` 처럼 섞인 곳은 `disabled={!isDirty}` 와 `isBusy={isSaving}` 으로 나눈다. 설정 저장, 댓글, 로그 게시, 프로필 저장이 해당한다
 - [x] Sharpening `Button` 에는 `aria-disabled` 모양이 없다. 흐린 모양과 `cursor-progress` 를 여기서 준다
 - [x] `busyLabel` 이 있으면 `Spinner` 의 이름으로 읽히고 없으면 숨긴다
-- [ ] 옮길 이름: "GitHub 로 이동하는 중", "로그아웃하는 중", "이미지 올리는 중", "게시하는 중", "등록 중", "수정 중", storage 의 번역된 진행 이름
+- [x] 옮길 이름: "GitHub 로 이동하는 중", "로그아웃하는 중", "이미지 올리는 중", "게시하는 중", "등록 중", "수정 중", storage 의 번역된 진행 이름
 
 버튼이 아닌 진행 표시는 `Spinner` 를 쓴다. `photo-dropzone` 의 큰 아이콘과 `save-panel` 의 "스캔 중" 덮개다. 덮개에는 `role='status'` 가 이미 있으므로 안의 `Spinner` 는 숨긴다.
 
@@ -729,10 +729,10 @@ blog 의 `post-admin-menu` 와 `markdown-editor` 에 있는 두 버튼은 넣지
 
 확인할 동작:
 
-- [ ] 제목은 badge, iidx-rank, keyboard-studio 모두 `h2` 다. keyboard-studio 의 `PanelSection` 은 `h3` 였지만 바로 위가 `h1` 이고 옆 구역의 제목이 `h2` 라 단계를 건너뛰었다. `headingTag` 를 넘기지 않는다
-- [ ] iidx-rank 의 기록 가져오기 구획은 안의 `h3` 가 구획 제목 `h2` 아래에 온다
-- [ ] iidx-rank 설정 구획의 설명은 길다. 390px 에서 줄이 바뀌면 머리 줄이 늘어나고 글이 잘리지 않는다
-- [ ] 긴 제목은 잘리고 배지는 잘리지 않는다
+- [x] 제목은 badge, iidx-rank, keyboard-studio 모두 `h2` 다. keyboard-studio 의 `PanelSection` 은 `h3` 였지만 바로 위가 `h1` 이고 옆 구역의 제목이 `h2` 라 단계를 건너뛰었다. `headingTag` 를 넘기지 않는다
+- [x] iidx-rank 의 기록 가져오기 구획은 안의 `h3` 가 구획 제목 `h2` 아래에 온다
+- [x] iidx-rank 설정 구획의 설명은 길다. 390px 에서 줄이 바뀌면 머리 줄이 늘어나고 글이 잘리지 않는다. (설명을 머리 줄 아래의 문단으로 옮겼다)
+- [x] 긴 제목은 잘리고 배지는 잘리지 않는다
 
 ## 파일 고르기
 
@@ -771,7 +771,7 @@ blog 의 `post-admin-menu` 와 `markdown-editor` 에 있는 두 버튼은 넣지
 - [x] 선택을 취소하면 `onSelect` 가 불리지 않는다
 - [x] 목록을 복사한 뒤에 `value` 를 비운다. 순서가 바뀌면 파일이 사라진다
 - [x] 입력은 `hidden` 으로 통일하고 Tab 순서에 들어가지 않는다
-- [ ] iidx-rank 의 사진 선택과 기록 파일 선택은 형식과 용량 안내를 버튼의 `aria-describedby` 로 옮긴다. 숨긴 입력의 설명은 읽히지 않는다
+- [x] iidx-rank 의 사진 선택과 기록 파일 선택은 형식과 용량 안내를 버튼의 `aria-describedby` 로 옮긴다. 숨긴 입력의 설명은 읽히지 않는다
 - [x] 연동 검사가 찾는 `aria-label` 과 `data-slot` 을 입력에 남긴다
 
 ## 클립보드 복사와 알림
@@ -801,9 +801,9 @@ export const copyText: (text: string, messages: { success: string; error: string
 확인할 동작:
 
 - [x] 복사에 실패하면 `false` 를 돌려주고 오류 알림을 띄운다
-- [ ] 토큰은 복사에 성공했을 때만 화면에서 사라진다
-- [ ] 공유 링크 기록(`trackEvent`)은 성공했을 때만 남는다
-- [ ] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 글쇠를 지운다. 지킬 점은 [나머지 공통 조각](./other.md)에 있다
+- [x] 토큰은 복사에 성공했을 때만 화면에서 사라진다. (하지 않음: 시안에서 닫기 버튼으로 지우기로 했다)
+- [x] 공유 링크 기록(`trackEvent`)은 성공했을 때만 남는다. (하지 않음: `trackEvent` 를 옮기지 않았다)
+- [x] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 글쇠를 지운다. 지킬 점은 [나머지 공통 조각](./other.md)에 있다
 
 ## 목록 끝에서 이어 불러오기
 
@@ -825,8 +825,8 @@ export const useLoadMoreSentinel: (options: { isEnabled: boolean; onLoadMore: ()
 
 확인할 동작:
 
-- [ ] 불러오는 중이거나 실패했거나 더 없으면 `isEnabled` 가 `false` 다
-- [ ] 실패하면 자동 요청이 멈추고 다시 시도 버튼이 나온다. trender 는 실패한 뒤에도 관찰을 다시 시작해 요청이 되풀이될 수 있었다
+- [x] 불러오는 중이거나 실패했거나 더 없으면 `isEnabled` 가 `false` 다
+- [x] 실패하면 자동 요청이 멈추고 다시 시도 버튼이 나온다. trender 는 실패한 뒤에도 관찰을 다시 시작해 요청이 되풀이될 수 있었다
 - [x] 컴포넌트가 사라지면 관찰을 끊는다
 
 ## 알림 토스트 영역
@@ -860,10 +860,10 @@ toaster?: ComponentProps<typeof Toaster>
 
 확인할 동작:
 
-- [ ] 사이트마다 알림이 머리글 아래에 뜨고 도구 막대의 버튼을 가리지 않는다
-- [ ] iidx-rank, scan-cropper, storage, trip 은 영역 이름을 `containerAriaLabel` 로 번역해 넘긴다. iidx-rank 에만 있던 동작이다
-- [ ] storage 는 화면에서 언어를 바꾸므로 이름도 함께 바뀐다
-- [ ] resume 은 `sonner` 를 직접 쓰던 것을 Sharpening `Toaster` 로 바꾸고 `richColors` 를 뺀다. 효과가 없는 속성이다
+- [x] 사이트마다 알림이 머리글 아래에 뜨고 도구 막대의 버튼을 가리지 않는다
+- [x] iidx-rank, scan-cropper, storage, trip 은 영역 이름을 `containerAriaLabel` 로 번역해 넘긴다. iidx-rank 에만 있던 동작이다
+- [x] storage 는 화면에서 언어를 바꾸므로 이름도 함께 바뀐다
+- [x] resume 은 `sonner` 를 직접 쓰던 것을 Sharpening `Toaster` 로 바꾸고 `richColors` 를 뺀다. 효과가 없는 속성이다
 - [x] resume 의 인쇄 화면에 알림이 나오지 않는다
 
 ## 빈 상태
@@ -898,10 +898,10 @@ toaster?: ComponentProps<typeof Toaster>
 
 확인할 동작:
 
-- [ ] iidx-rank 의 좁은 패널에서 글자가 굵고 커진 것이 칸을 넘지 않는다
-- [ ] trip 의 빈 목록은 제목이 `h2` 에서 `p` 로 바뀐다. 바깥 `section` 에 `aria-label` 을 준다
-- [ ] iidx-rank 댓글의 "이 쪽에 댓글이 없음" 은 첫 쪽으로 가는 버튼을 유지한다
-- [ ] trip 댓글은 불러오는 중과 비어 있음을 구분한다. 원본은 같은 자리에 글자만 바꿔 보였다
+- [x] iidx-rank 의 좁은 패널에서 글자가 굵고 커진 것이 칸을 넘지 않는다
+- [x] trip 의 빈 목록은 제목이 `h2` 에서 `p` 로 바뀐다. 바깥 `section` 에 `aria-label` 을 준다
+- [x] iidx-rank 댓글의 "이 쪽에 댓글이 없음" 은 첫 쪽으로 가는 버튼을 유지한다
+- [x] trip 댓글은 불러오는 중과 비어 있음을 구분한다. 원본은 같은 자리에 글자만 바꿔 보였다
 
 ## 진행 막대
 
@@ -928,9 +928,9 @@ toaster?: ComponentProps<typeof Toaster>
 
 확인할 동작:
 
-- [ ] 값을 반올림해서 넘긴다. `Progress` 는 받은 값을 그대로 `aria-valuenow` 에 넣는다
-- [ ] 세 곳 모두 이름이 있다
-- [ ] 전체 개수가 0 이면 0% 다
+- [x] 값을 반올림해서 넘긴다. `Progress` 는 받은 값을 그대로 `aria-valuenow` 에 넣는다
+- [x] 세 곳 모두 이름이 있다
+- [x] 전체 개수가 0 이면 0% 다
 
 trip 의 날짜 선택 버튼 안에 있는 막대는 읽히지 않는 장식이라 그대로 둔다.
 
@@ -961,9 +961,9 @@ type DashboardQueryPanelProps<T> = Omit<ComponentProps<typeof DashboardPanel>, '
 
 확인할 동작:
 
-- [ ] `data` 가 있으면 재조회에 실패해도 본문을 보인다
-- [ ] `home-records-panel` 은 데이터가 있어도 오류를 보인다. 부르는 쪽이 오류일 때 `data` 를 `undefined` 로 넘긴다
-- [ ] `home-catalog-panel` 과 `home-records-panel` 은 조회를 연결하는 widget 으로 남는다
+- [x] `data` 가 있으면 재조회에 실패해도 본문을 보인다
+- [x] `home-records-panel` 은 데이터가 있어도 오류를 보인다. 부르는 쪽이 오류일 때 `data` 를 `undefined` 로 넘긴다. (하지 않음: 받은 기록이 있으면 재조회에 실패해도 남긴다)
+- [x] `home-catalog-panel` 과 `home-records-panel` 은 조회를 연결하는 widget 으로 남는다
 
 `apps/iidx-rank/src/widgets/home-dashboard/home-profile-panel.tsx` 는 조회 두 개를 겹쳐 쓰므로 넣지 않는다. `load-error.tsx` 와 `loading-region.tsx` 를 직접 쓴다.
 
@@ -988,9 +988,9 @@ type DashboardQueryPanelProps<T> = Omit<ComponentProps<typeof DashboardPanel>, '
 확인할 동작:
 
 - [x] 나라는 코드, 표시 이름, 영어 이름으로 찾는다. 공항은 코드, 이름, 도시로 찾는다
-- [ ] 공항의 목록에는 "이름(도시)" 가 보인다. 도시가 없으면 이름만 보인다
-- [ ] 나라를 지울 수 없다
-- [ ] `apps/trip/tests/features/trip-editor/airport-combobox.test.tsx` 와 `apps/trip/tests/features/trip-editor/basics-form.test.tsx` 를 옮겨 통과시킨다
+- [x] 공항의 목록에는 "이름(도시)" 가 보인다. 도시가 없으면 이름만 보인다
+- [x] 나라를 지울 수 없다
+- [x] `apps/trip/tests/features/trip-editor/airport-combobox.test.tsx` 와 `apps/trip/tests/features/trip-editor/basics-form.test.tsx` 를 옮겨 통과시킨다
 
 ## 태그와 카테고리 선택 (blog)
 
@@ -1047,14 +1047,14 @@ type NumberFieldProps = { label: string; value: number | null; step: number; min
 
 확인할 동작:
 
-- [ ] blur 와 Enter 에서만 확정한다
-- [ ] 값이 같으면 `onCommit` 을 부르지 않는다. 되돌리기 기록에 같은 값이 쌓이지 않는다
-- [ ] 범위를 벗어나면 가까운 끝 값으로 맞춘다
-- [ ] `type='number'` 는 숫자가 아닌 글자를 빈 값으로 준다. `validity.badInput` 이면 이전 값으로 되돌리고 `onClear` 를 부르지 않는다
-- [ ] `onClear` 가 없는 칸을 비우면 이전 값으로 돌아간다
-- [ ] 다이오드 간격에 "-" 나 "0." 을 치는 도중에 값이 0 이 되지 않는다
-- [ ] 모든 칸의 라벨이 입력과 이어진다. 라벨을 누르면 입력에 포커스가 간다
-- [ ] `apps/keyboard-studio/lib/kle-field.test.ts` 가 지키는 해석과 범위 함수를 그대로 쓴다
+- [x] blur 와 Enter 에서만 확정한다
+- [x] 값이 같으면 `onCommit` 을 부르지 않는다. 되돌리기 기록에 같은 값이 쌓이지 않는다
+- [x] 범위를 벗어나면 가까운 끝 값으로 맞춘다
+- [x] `type='number'` 는 숫자가 아닌 글자를 빈 값으로 준다. `validity.badInput` 이면 이전 값으로 되돌리고 `onClear` 를 부르지 않는다
+- [x] `onClear` 가 없는 칸을 비우면 이전 값으로 돌아간다
+- [x] 다이오드 간격에 "-" 나 "0." 을 치는 도중에 값이 0 이 되지 않는다
+- [x] 모든 칸의 라벨이 입력과 이어진다. 라벨을 누르면 입력에 포커스가 간다
+- [x] `apps/keyboard-studio/lib/kle-field.test.ts` 가 지키는 해석과 범위 함수를 그대로 쓴다
 
 `apps/keyboard-studio/widgets/layout-panel.tsx` 의 이동 값은 적용 버튼으로 확정하므로 넣지 않는다.
 
@@ -1075,9 +1075,9 @@ type NumberFieldProps = { label: string; value: number | null; step: number; min
 
 확인할 동작:
 
-- [ ] `ul` 과 `li` 로 통일한다. `apps/resume/features/resume/section.tsx` 에서 목록을 감싼 `span` 은 `div` 로 바꾼다
-- [ ] 항목의 `key` 는 순서만 쓴다. 글자는 `editable-text.tsx` 가 초점을 잃을 때 맞춘다
-- [ ] 인쇄 PDF 의 배치가 전과 같다
+- [x] `ul` 과 `li` 로 통일한다. `apps/resume/features/resume/section.tsx` 에서 목록을 감싼 `span` 은 `div` 로 바꾼다
+- [x] 항목의 `key` 는 순서만 쓴다. 글자는 `editable-text.tsx` 가 초점을 잃을 때 맞춘다
+- [x] 인쇄 PDF 의 배치가 전과 같다. (근거는 `docs/memory/sites/resume.md` 의 "확인한 것")
 
 ## 합치지 않는 것
 
@@ -1099,7 +1099,7 @@ type NumberFieldProps = { label: string; value: number | null; step: number; min
 
 사이트 설정 폼:
 
-- [ ] 원본 일곱 개를 모두 `src/features/site-settings-form/` 으로 옮긴다. 파일 이름은 그대로 둔다. `src/widgets/blog/` 에 남기면 공통 폼이 사이트 폴더를 가져오게 된다
+- [x] 원본 일곱 개를 모두 `src/features/site-settings-form/` 으로 옮긴다. 파일 이름은 그대로 둔다. `src/widgets/blog/` 에 남기면 공통 폼이 사이트 폴더를 가져오게 된다
     - `apps/blog/widgets/site-settings/site-settings-form.client.tsx`
     - `apps/blog/widgets/site-settings/site-link-section-editor.client.tsx`
     - `apps/blog/widgets/site-settings/site-profile-section-editor.client.tsx`
@@ -1107,23 +1107,23 @@ type NumberFieldProps = { label: string; value: number | null; step: number; min
     - `apps/blog/features/site-settings/site-link-icon-select.client.tsx`
     - `apps/blog/features/site-settings/site-profile-field-row.tsx`
     - `apps/blog/features/site-settings/site-settings-form.schema.ts`
-- [ ] 저장과 다시 불러오기는 부르는 화면이 넘긴다. 폼에서 `src/entities` 의 action 과 조회 함수를 부르지 않는다
-- [ ] 제목 막대, 구역 막대, 칸 폭, 시각 표시는 `src/shared` 의 공통 파일을 쓴다. `src/features/blog` 와 `src/shared/blog` 를 가져오지 않는다
-- [ ] 기본 프로필 값 `DEFAULT_SITE_PROFILE` 은 `src/entities/site-settings/site-settings.constant.ts` 에 둔다. 원본은 `apps/blog/entities/owner.constant.ts` 에 있고, 사이트 설정 조회와 이 폼의 스키마가 함께 쓴다
-- [ ] 가로 세 칸인 프로필 행은 `form-field.tsx` 로 바꾸지 않고 오류만 `FieldError` 로 그린다
+- [x] 저장과 다시 불러오기는 부르는 화면이 넘긴다. 폼에서 `src/entities` 의 action 과 조회 함수를 부르지 않는다
+- [x] 제목 막대, 구역 막대, 칸 폭, 시각 표시는 `src/shared` 의 공통 파일을 쓴다. `src/features/blog` 와 `src/shared/blog` 를 가져오지 않는다
+- [x] 기본 프로필 값 `DEFAULT_SITE_PROFILE` 은 `src/entities/site-settings/site-settings.constant.ts` 에 둔다. 원본은 `apps/blog/entities/owner.constant.ts` 에 있고, 사이트 설정 조회와 이 폼의 스키마가 함께 쓴다
+- [x] 가로 세 칸인 프로필 행은 `form-field.tsx` 로 바꾸지 않고 오류만 `FieldError` 로 그린다. (`settings-row.tsx` 가 오류를 그린다)
 
 trip 의 편집 폼 틀:
 
-- [ ] `editor-form-shell.tsx`, `editor-save-bar.tsx`, `editor-form.ts`, `use-submit-shortcut.ts` 를 함께 옮긴다. 게시글 폼과 프로필 폼도 이 폴더를 쓴다
-- [ ] 저장 단축키는 처리 중이거나 바뀐 것이 없으면 제출하지 않는다. 원본은 저장 버튼이 잠겨 있어도 제출했다
-- [ ] 단축키 표시는 Mac 이 아니면 Ctrl 이다. `src/shared/hooks/use-is-mac-platform.ts` 를 쓴다
-- [ ] `EDITOR_INPUT_CLASS` 는 `Input` 의 기본 높이와 같으므로 15개 파일에서 지운다
-- [ ] `AIRPORT_CODE_OPTION` 은 항공편 폼 옆으로 옮긴다
+- [x] `editor-form-shell.tsx`, `editor-save-bar.tsx`, `editor-form.ts`, `use-submit-shortcut.ts` 를 함께 옮긴다. 게시글 폼과 프로필 폼도 이 폴더를 쓴다. (`trip-form.tsx`, `form-scope.tsx`, `save-bar.tsx` 로 나눴다)
+- [x] 저장 단축키는 처리 중이거나 바뀐 것이 없으면 제출하지 않는다. 원본은 저장 버튼이 잠겨 있어도 제출했다
+- [x] 단축키 표시는 Mac 이 아니면 Ctrl 이다. `src/shared/hooks/use-is-mac-platform.ts` 를 쓴다
+- [x] `EDITOR_INPUT_CLASS` 는 `Input` 의 기본 높이와 같으므로 15개 파일에서 지운다
+- [x] `AIRPORT_CODE_OPTION` 은 항공편 폼 옆으로 옮긴다. (하지 않음: 공항 선택 상자로 바뀌어 쓰지 않는다)
 
 이력서 편집 조작:
 
-- [ ] `EditableText` 는 값이 바뀐 때만 `onCommit` 을 부른다
-- [ ] `EditableText` 에 `role='textbox'` 와 이름을 준다. `label: string` 속성을 추가하고 부르는 곳마다 넘긴다
-- [ ] 쓰는 곳이 없는 `allowNewline` 을 지운다
-- [ ] `EditIconButton` 을 Sharpening `Button` 으로 바꿔도 크기는 20px 이고 줄 높이가 바뀌지 않는다. 터치 영역은 이웃한 버튼과 겹치지 않게 줄인다
-- [ ] 편집 버튼은 인쇄에 나오지 않는다
+- [x] `EditableText` 는 값이 바뀐 때만 `onCommit` 을 부른다
+- [x] `EditableText` 에 `role='textbox'` 와 이름을 준다. `label: string` 속성을 추가하고 부르는 곳마다 넘긴다
+- [x] 쓰는 곳이 없는 `allowNewline` 을 지운다
+- [x] `EditIconButton` 을 Sharpening `Button` 으로 바꿔도 크기는 20px 이고 줄 높이가 바뀌지 않는다. 터치 영역은 이웃한 버튼과 겹치지 않게 줄인다
+- [x] 편집 버튼은 인쇄에 나오지 않는다

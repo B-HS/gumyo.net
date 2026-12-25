@@ -71,14 +71,14 @@ getPaginationItems(page: number, totalPages: number): ({ kind: 'page'; page: num
 
 - [x] `clampPage(page, 0)` 은 1 이다. 0 을 돌려주면 `getPageOffset` 이 음수가 된다
 - [x] `clampPage` 는 숫자가 아니면 1, 소수는 버린 값, 0 이하는 1 을 준다
-- [ ] trip 의 공개 API `/api/v1/trips` 는 `items`, `page`, `pageSize`, `total`, `pageCount` 이름 그대로 답한다
-- [ ] 같은 API 에서 여행이 0건이어도 `pageCount` 는 1 이다. `apps/trip/shared/api/openapi.ts` 가 최솟값 1 을 약속하므로 `Math.max(totalPages, 1)` 로 내보낸다
+- [x] trip 의 공개 API `/api/v1/trips` 는 `items`, `page`, `pageSize`, `total`, `pageCount` 이름 그대로 답한다
+- [x] 같은 API 에서 여행이 0건이어도 `pageCount` 는 1 이다. `apps/trip/shared/api/openapi.ts` 가 최솟값 1 을 약속하므로 `Math.max(totalPages, 1)` 로 내보낸다
 - [ ] 같은 API 의 응답에 약속에 없는 `offset` 이 들어가지 않는다. 지금은 함께 나가므로 공개 API 의 변경 기록에 적는다
-- [ ] trip 의 공개 API 에서 `page_size` 가 없으면 20, 100 을 넘으면 400 이다. 기본값이 달라 `parsePageParam` 으로 바꾸지 않는다
-- [ ] `/api/users` 와 iidx-rank 게시판 API 는 `page` 가 없으면 1쪽, 잘못되면 400 이다
-- [ ] blog 의 글 목록은 1000 을 넘는 쪽을 1000 으로 줄인다. 이곳은 `max` 없이 읽고 `Math.min` 을 유지한다
+- [x] trip 의 공개 API 에서 `page_size` 가 없으면 20, 100 을 넘으면 400 이다. 기본값이 달라 `parsePageParam` 으로 바꾸지 않는다
+- [x] `/api/users` 와 iidx-rank 게시판 API 는 `page` 가 없으면 1쪽, 잘못되면 400 이다
+- [x] blog 의 글 목록은 1000 을 넘는 쪽을 1000 으로 줄인다. 이곳은 `max` 없이 읽고 `Math.min` 을 유지한다
 - [ ] trip 의 `pageSchema` 는 다른 Zod 객체의 필드로도 쓰인다. `parsePageParam` 을 감싼 `transform` 으로 바꾸고 이름을 유지한다
-- [ ] 서버 함수가 숫자 인자를 검사하는 iidx-rank 의 `BoardPageQuerySchema` 와 `UserListPageQuerySchema` 는 남아 있다
+- [x] 서버 함수가 숫자 인자를 검사하는 iidx-rank 의 `BoardPageQuerySchema` 와 `UserListPageQuerySchema` 는 남아 있다 (하지 않음: 이제 부르는 쪽이 모두 `parsePageParam` 으로 검사한 값만 넘긴다)
 - [x] 번호 목록에서 한 쪽만 건너뛰면 줄임표 대신 그 번호가 나온다
 
 옮길 테스트: `apps/iidx-rank/src/shared/lib/__tests__/pagination.test.ts`, `apps/iidx-rank/src/features/board-pagination/__tests__/get-pagination-items.test.ts`, `apps/trip/tests/shared/pagination.test.ts`.
@@ -125,11 +125,11 @@ readFirstParam(value: string | string[] | undefined): string | undefined
 - [x] 결과 주소가 지금과 같으면 `history` 를 부르지 않는다
 - [x] 이름이 같은 값이 여러 개면 하나로 줄인다
 - [x] 값을 모두 지우면 물음표 없이 경로만 남는다
-- [ ] blog 의 글 목록 주소는 카테고리, 태그, 검색어, 공지, 상태, 쪽 순서다. 이 주소가 canonical 로 나간다
-- [ ] blog 의 주소에서 공백은 `%20`, 태그 사이의 쉼표는 `,` 다
-- [ ] iidx-rank 의 댓글은 해석한 쪽 번호가 같으면 아무것도 하지 않는다. 잘못된 값도 1쪽으로 보므로 이 비교는 `board-comments.tsx` 에 남긴다
-- [ ] iidx-rank 의 로그인 오류 안내는 `error` 와 `error_description` 을 함께 지운다
-- [ ] trender 의 기사 언어를 바꾸면 고른 소스가 풀린다
+- [x] blog 의 글 목록 주소는 카테고리, 태그, 검색어, 공지, 상태, 쪽 순서다. 이 주소가 canonical 로 나간다
+- [x] blog 의 주소에서 공백은 `%20`, 태그 사이의 쉼표는 `,` 다
+- [x] iidx-rank 의 댓글은 해석한 쪽 번호가 같으면 아무것도 하지 않는다. 잘못된 값도 1쪽으로 보므로 이 비교는 `board-comments.tsx` 에 남긴다
+- [x] iidx-rank 의 로그인 오류 안내는 `error` 와 `error_description` 을 함께 지운다
+- [x] trender 의 기사 언어를 바꾸면 고른 소스가 풀린다
 
 옮길 테스트: `apps/trip/tests/shared/search-param.test.ts`, `apps/iidx-rank/src/widgets/board-post/__tests__/board-comments-query.test.ts`. 옮긴 뒤 `board-comments-query.ts` 는 지운다.
 
@@ -161,10 +161,10 @@ LinkPending: FC
 
 확인할 것:
 
-- [ ] blog 의 선택자를 `data-article-link-pending` 에서 `data-nav-pending` 으로 바꿨다. 쓰는 곳은 필터 레일, 조건 막대, 빈 화면이다
-- [ ] `aria-busy=true` 를 읽는 선택자도 남아 있다. 필터, 상태 메뉴, 검색 폼이 이것으로 목록을 흐린다
-- [ ] trender 에서 필터를 바꾸면 목록이 흐려진다. 기사 페이지는 지금 막대와 목록을 감싸는 요소가 없으므로 group 클래스를 줄 요소를 만들고 높이 배치가 그대로인지 본다
-- [ ] 미리 불러온 주소에서는 대기 표시가 나오지 않는다. 필터 링크는 `prefetch={false}` 를 유지한다
+- [x] blog 의 선택자를 `data-article-link-pending` 에서 `data-nav-pending` 으로 바꿨다. 쓰는 곳은 필터 레일, 조건 막대, 빈 화면이다
+- [x] `aria-busy=true` 를 읽는 선택자도 남아 있다. 필터, 상태 메뉴, 검색 폼이 이것으로 목록을 흐린다
+- [x] trender 에서 필터를 바꾸면 목록이 흐려진다. 기사 페이지는 지금 막대와 목록을 감싸는 요소가 없으므로 group 클래스를 줄 요소를 만들고 높이 배치가 그대로인지 본다
+- [x] 미리 불러온 주소에서는 대기 표시가 나오지 않는다. 필터 링크는 `prefetch={false}` 를 유지한다
 
 ## 쪽 이동 막대
 
@@ -201,16 +201,16 @@ LinkPending: FC
 확인할 것:
 
 - [x] 이전과 다음 링크에 `rel='prev'` 와 `rel='next'` 가 있다
-- [ ] blog 는 `prefetch={false}` 를 넘긴다. 지금은 일반 `a` 태그라 미리 불러오지 않는다
-- [ ] blog 의 글 목록에서 Ctrl 이나 Cmd 를 누르고 쪽 번호를 누르면 새 탭이 열린다
-- [ ] blog 의 로그 마지막 쪽에서 다음 버튼의 이름이 "다음 쪽 없음" 이다
-- [ ] blog 의 로그 마지막 쪽에 가장 오래된 로그의 날짜와 끝 표시가 나온다
+- [x] blog 는 `prefetch={false}` 를 넘긴다. 지금은 일반 `a` 태그라 미리 불러오지 않는다
+- [x] blog 의 글 목록에서 Ctrl 이나 Cmd 를 누르고 쪽 번호를 누르면 새 탭이 열린다
+- [x] blog 의 로그 마지막 쪽에서 다음 버튼의 이름이 "다음 쪽 없음" 이다
+- [x] blog 의 로그 마지막 쪽에 가장 오래된 로그의 날짜와 끝 표시가 나온다
 - [x] 검색 결과가 0편이면 "총 0편" 만 나오고 `1 / 0` 이 나오지 않는다
 - [x] 640px 부터 1023px 사이에서도 첫 쪽과 끝 쪽으로 갈 수 있다
 - [x] iidx-rank 에서 범위를 넘은 쪽을 열면 현재로 표시된 번호가 없고 이전 버튼은 눌린다
-- [ ] iidx-rank 의 영어와 일본어 화면에서 쪽을 옮겨도 언어가 유지된다
+- [x] iidx-rank 의 영어와 일본어 화면에서 쪽을 옮겨도 언어가 유지된다
 - [x] storage 에서 마지막 쪽의 파일을 모두 지워도 막대가 남아 이전 쪽으로 돌아갈 수 있다
-- [ ] trip 의 신고 목록을 불러오는 동안 두 버튼이 모두 비활성이다
+- [x] trip 의 신고 목록을 불러오는 동안 두 버튼이 모두 비활성이다
 - [x] 현재 번호에 `aria-current='page'` 가 있다
 
 옮길 테스트: `apps/trip/tests/features/community/pagination-cells.test.tsx`. `apps/trip/tests/widgets/community/explore-list.test.tsx` 도 함께 확인한다.
@@ -244,14 +244,14 @@ LinkPending: FC
 
 확인할 것:
 
-- [ ] 이동하는 동안 폼에 `aria-busy` 가 켜진다. blog 의 목록이 이것으로 흐려진다
-- [ ] 폼 이름과 입력칸 이름이 다르다. blog 는 "글 검색" 과 "글 검색어" 다
+- [x] 이동하는 동안 폼에 `aria-busy` 가 켜진다. blog 의 목록이 이것으로 흐려진다
+- [x] 폼 이름과 입력칸 이름이 다르다. blog 는 "글 검색" 과 "글 검색어" 다
 - [x] 앞뒤 공백을 자르고, 빈 검색어면 매개변수를 뺀다
-- [ ] 검색하면 1쪽으로 돌아간다
+- [x] 검색하면 1쪽으로 돌아간다
 - [x] 뒤로 가면 입력칸의 글자도 이전 검색어로 바뀐다. 입력칸에 `key={defaultValue}` 를 준다
-- [ ] blog 의 주소에서 검색어가 태그 뒤, 공지 앞에 온다
-- [ ] trip 의 영어 게시판에서 검색해도 영어 화면에 머문다
-- [ ] trender 홈에서 검색하면 기사 목록으로 이동한다
+- [x] blog 의 주소에서 검색어가 태그 뒤, 공지 앞에 온다
+- [x] trip 의 영어 게시판에서 검색해도 영어 화면에 머문다
+- [x] trender 홈에서 검색하면 기사 목록으로 이동한다
 - [x] JavaScript 를 끄고 검색해도 다른 필터가 유지된다
 
 옮길 테스트: `apps/trip/tests/features/community/search-form.test.tsx`.
@@ -285,10 +285,10 @@ LinkPending: FC
 
 확인할 것:
 
-- [ ] trender 의 주 메뉴는 이 묶음을 쓰지 않는다. `src/features/site-header/site-nav.client.tsx` 가 그리고, 다른 화면으로 가면 맨 위로 올라간다
-- [ ] trender 홈의 언어 링크는 홈에 머물지 않고 `/article` 로 이동하며 켜진 항목이 없다
-- [ ] 리포트에서 주기를 바꿔도 언어가, 언어를 바꿔도 주기가 유지된다
-- [ ] trip 의 정렬과 프로필 탭을 눌러도 언어가 유지된다
+- [x] trender 의 주 메뉴는 이 묶음을 쓰지 않는다. `src/features/site-header/site-nav.client.tsx` 가 그리고, 다른 화면으로 가면 맨 위로 올라간다
+- [x] trender 홈의 언어 링크는 홈에 머물지 않고 `/article` 로 이동하며 켜진 항목이 없다
+- [x] 리포트에서 주기를 바꿔도 언어가, 언어를 바꿔도 주기가 유지된다
+- [x] trip 의 정렬과 프로필 탭을 눌러도 언어가 유지된다
 
 옮길 테스트: `apps/trip/tests/features/profile/profile-tabs.test.tsx`. `apps/trip/tests/widgets/community/explore-list.test.tsx` 도 `aria-current` 를 확인한다.
 
@@ -332,10 +332,10 @@ LinkPending: FC
 확인할 것:
 
 - [x] 고른 항목을 다시 눌러도 값이 비지 않는다
-- [ ] blog 의 발행 시점, iidx-rank 의 버전 표시가 보이는 라벨과 `aria-labelledby` 로 이어져 있다
-- [ ] storage 의 격자와 목록 버튼은 아이콘만 있어도 이름이 읽힌다
-- [ ] keyboard-studio 에서 만들지 못한 산출물의 탭만 비활성이다
-- [ ] keyboard-studio 의 `as` 타입 단언이 없어졌다
+- [x] blog 의 발행 시점, iidx-rank 의 버전 표시가 보이는 라벨과 `aria-labelledby` 로 이어져 있다
+- [x] storage 의 격자와 목록 버튼은 아이콘만 있어도 이름이 읽힌다
+- [x] keyboard-studio 에서 만들지 못한 산출물의 탭만 비활성이다
+- [x] keyboard-studio 의 `as` 타입 단언이 없어졌다
 
 ## 드롭다운 안의 단일 선택
 
@@ -369,9 +369,9 @@ LinkPending: FC
 
 - [x] 이미 고른 값을 다시 눌러도 `onChange` 를 부르지 않는다. 이 검사는 `RadioMenuGroup` 안에 한 번만 둔다
 - [x] 언어 항목마다 `lang` 속성이 있다
-- [ ] trip 의 언어 메뉴에 현재 언어가 표시된다. 지금은 일반 항목이라 표시가 없다
-- [ ] iidx-rank 와 trip 에서 언어를 바꿔도 검색 조건이 유지된다. 값이 여러 개인 매개변수도 유지한다
-- [ ] storage 의 계정 메뉴에서 언어 묶음이 보이는 제목과 이어져 있다
+- [x] trip 의 언어 메뉴에 현재 언어가 표시된다. 지금은 일반 항목이라 표시가 없다
+- [x] iidx-rank 와 trip 에서 언어를 바꿔도 검색 조건이 유지된다. 값이 여러 개인 매개변수도 유지한다
+- [x] storage 의 계정 메뉴에서 언어 묶음이 보이는 제목과 이어져 있다 (하지 않음: 시안에서 언어를 계정 메뉴 밖의 `LocaleDropdown` 으로 뺐다)
 
 ## 행 전체가 링크인 목록 행
 
@@ -413,15 +413,15 @@ LinkPending: FC
 
 확인할 것:
 
-- [ ] trender 의 행은 `prefetch={false}` 다. 빠지면 이어 불러오는 목록에서 보이는 기사마다 미리 불러온다
+- [x] trender 의 행은 `prefetch={false}` 다. 빠지면 이어 불러오는 목록에서 보이는 기사마다 미리 불러온다
 - [x] 오른쪽 칸의 글자를 눌러도 행의 링크가 열리고, 그 안의 버튼과 링크는 따로 눌린다
-- [ ] trender 의 북마크는 로그인하지 않으면 자리만 차지하고, 누르면 바로 바뀌며, 실패하면 되돌리고 알림을 띄운다
-- [ ] trender 의 기사를 누르면 로그인한 사람에게 읽음 표시가 남는다
-- [ ] iidx-rank 의 영어와 일본어 화면에서 사용자를 눌러도 언어가 유지된다
-- [ ] 키보드로 행에 초점을 두면 행 전체에 표시가 보인다
+- [x] trender 의 북마크는 로그인하지 않으면 자리만 차지하고, 누르면 바로 바뀌며, 실패하면 되돌리고 알림을 띄운다
+- [x] trender 의 기사를 누르면 로그인한 사람에게 읽음 표시가 남는다
+- [x] iidx-rank 의 영어와 일본어 화면에서 사용자를 눌러도 언어가 유지된다
+- [x] 키보드로 행에 초점을 두면 행 전체에 표시가 보인다
 - [x] 링크가 없는 행에는 호버 색이 없다
-- [ ] trender 홈에서 행을 감싸는 `div` 를 `ul` 로 바꿨다
-- [ ] blog 의 외부 링크는 새 탭으로 열리고 현재 글에는 `aria-current` 가 있다
+- [x] trender 홈에서 행을 감싸는 `div` 를 `ul` 로 바꿨다
+- [x] blog 의 외부 링크는 새 탭으로 열리고 현재 글에는 `aria-current` 가 있다
 
 blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card`, `home-notice-section`, `home-log-section`, `home-topic-section` 여섯 파일이다.
 
@@ -452,11 +452,11 @@ blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card
 
 확인할 것:
 
-- [ ] `3xl` 과 `4xl` 구간이 합친 앱의 Tailwind 테마에 있다. 지금은 Sharpening 의 `theme.css` 가 정한다
-- [ ] blog 홈의 최근 글 아래 테두리가 나온다
-- [ ] trender 의 목록이 화면보다 짧을 때 아래 선이 있다. 지금 방식은 아래 선이 남으므로 `frameClassName` 으로 준다
-- [ ] trender 의 네 곳에서 `section` 과 `div` 를 `ul` 로, 행을 `li` 로 바꿨다
-- [ ] 어두운 테마에서 겹친 선이 진해지지 않는다
+- [x] `3xl` 과 `4xl` 구간이 합친 앱의 Tailwind 테마에 있다. 지금은 Sharpening 의 `theme.css` 가 정한다
+- [x] blog 홈의 최근 글 아래 테두리가 나온다
+- [x] trender 의 목록이 화면보다 짧을 때 아래 선이 있다. 지금 방식은 아래 선이 남으므로 `frameClassName` 으로 준다
+- [x] trender 의 네 곳에서 `section` 과 `div` 를 `ul` 로, 행을 `li` 로 바꿨다
+- [x] 어두운 테마에서 겹친 선이 진해지지 않는다
 
 ## 목록 로딩 뼈대
 
@@ -488,8 +488,8 @@ blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card
 확인할 것:
 
 - [x] `role='status'`, `aria-busy`, 번역된 이름이 있다
-- [ ] 사용자 목록과 차단 목록에서 불러온 뒤 오른쪽 칸 때문에 글자가 밀리지 않는다
-- [ ] 게시판과 사용자 목록의 로딩 화면에 제목 막대가 그대로 나온다
+- [x] 사용자 목록과 차단 목록에서 불러온 뒤 오른쪽 칸 때문에 글자가 밀리지 않는다
+- [x] 게시판과 사용자 목록의 로딩 화면에 제목 막대가 그대로 나온다
 
 ## 이어 불러오는 목록의 끝
 
@@ -521,12 +521,12 @@ blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card
 확인할 것:
 
 - [x] 자동 불러오기는 `status` 가 `idle` 이고 `hasMore` 일 때만 건다. 오류 뒤에는 사람이 눌러야 다시 요청한다
-- [ ] trender 의 첫 조회가 실패하면 "조건에 맞는 기사가 없습니다" 가 아니라 `LoadError` 가 나온다. 빈 화면을 판단하기 전에, 오류이면서 받은 데이터가 없는 경우를 먼저 가린다
-- [ ] trender 의 다음 쪽이 실패해도 이미 불러온 기사가 남고 요청이 되풀이되지 않는다
-- [ ] blog 는 JavaScript 없이도 다음 쪽 링크로 넘어간다. 수정 키를 누르면 새 탭으로 열린다
+- [x] trender 의 첫 조회가 실패하면 "조건에 맞는 기사가 없습니다" 가 아니라 `LoadError` 가 나온다. 빈 화면을 판단하기 전에, 오류이면서 받은 데이터가 없는 경우를 먼저 가린다
+- [x] trender 의 다음 쪽이 실패해도 이미 불러온 기사가 남고 요청이 되풀이되지 않는다
+- [x] blog 는 JavaScript 없이도 다음 쪽 링크로 넘어간다. 수정 키를 누르면 새 탭으로 열린다
 - [x] 다시 시도하는 동안 버튼이 잠기고 회전 표시가 나온다
-- [ ] blog 에서 로그를 올리면 덧붙인 목록이 비고, 지우면 바로 사라진다
-- [ ] blog 에서 이어 붙인 로그가 서버가 그린 첫 쪽과 겹치지 않는다
+- [x] blog 에서 로그를 올리면 덧붙인 목록이 비고, 지우면 바로 사라진다
+- [x] blog 에서 이어 붙인 로그가 서버가 그린 첫 쪽과 겹치지 않는다
 
 ## 조회 실패 안내와 다시 시도
 
@@ -571,11 +571,11 @@ blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card
 
 확인할 것:
 
-- [ ] `role='alert'` 가 모든 곳에 있다
-- [ ] trip 의 신고 목록과 댓글에서 다시 불러오는 동안 버튼이 잠긴다. 지금은 잠기지 않는다
+- [x] `role='alert'` 가 모든 곳에 있다
+- [x] trip 의 신고 목록과 댓글에서 다시 불러오는 동안 버튼이 잠긴다. 지금은 잠기지 않는다
 - [x] Sharpening `Spinner` 의 기본 이름은 한국어다. `busyLabel` 이 없을 때 이 이름이 읽히지 않고, 영어와 일본어 화면에 한국어가 섞이지 않는다
-- [ ] iidx-rank 의 목록과 글은 받은 데이터가 있으면 재조회가 실패해도 내용을 지우지 않는다
-- [ ] blog 의 최상위 오류 화면(`apps/blog/app/error.tsx`, `apps/blog/app/global-error.tsx`)의 다시 시도가 동작한다. 로그인 화면의 다시 시도 버튼은 [로그인 문서](./auth-session.md)에 따라 지운다
+- [x] iidx-rank 의 목록과 글은 받은 데이터가 있으면 재조회가 실패해도 내용을 지우지 않는다
+- [x] blog 의 최상위 오류 화면(`apps/blog/app/error.tsx`, `apps/blog/app/global-error.tsx`)의 다시 시도가 동작한다. 로그인 화면의 다시 시도 버튼은 [로그인 문서](./auth-session.md)에 따라 지운다
 
 ## 이름 왼쪽, 값 오른쪽 목록
 
@@ -614,10 +614,10 @@ blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card
 
 확인할 것:
 
-- [ ] storage 의 MIME 과 ID 처럼 긴 값이 잘리지 않고 줄바꿈된다
-- [ ] storage 에서 공개 여부의 이름을 눌러도 스위치가 바뀐다
-- [ ] blog 에디터의 날짜가 `time` 요소로 남아 있다
-- [ ] 0 이거나 값이 없는 항목의 흐린 표시가 유지된다
+- [x] storage 의 MIME 과 ID 처럼 긴 값이 잘리지 않고 줄바꿈된다
+- [x] storage 에서 공개 여부의 이름을 눌러도 스위치가 바뀐다
+- [x] blog 에디터의 날짜가 `time` 요소로 남아 있다
+- [x] 0 이거나 값이 없는 항목의 흐린 표시가 유지된다
 
 ## 이름 위, 값 아래 칸
 
@@ -651,12 +651,12 @@ blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card
 
 확인할 것:
 
-- [ ] blog 의 글 상세에서 태그가 여러 줄로 이어진다. 말줄임을 공통에 넣으면 잘린다
-- [ ] blog 의 로그 프로필에서 긴 값은 한 줄로 잘리고 이름은 원래 대소문자다
-- [ ] blog 의 댓글 수를 밖에서 받는 `commentCountValue` 가 유지된다
-- [ ] blog 의 글 미리보기에서 태그에 링크가 없다
-- [ ] trip 의 숫자가 올라가는 모션과 앱의 모션 줄이기 설정이 유지된다
-- [ ] trip 의 여행 수와 keyboard-studio 의 칸이 `dl`, `dt`, `dd` 로 바뀌었다
+- [x] blog 의 글 상세에서 태그가 여러 줄로 이어진다. 말줄임을 공통에 넣으면 잘린다
+- [x] blog 의 로그 프로필에서 긴 값은 한 줄로 잘리고 이름은 원래 대소문자다
+- [x] blog 의 댓글 수를 밖에서 받는 `commentCountValue` 가 유지된다
+- [x] blog 의 글 미리보기에서 태그에 링크가 없다
+- [x] trip 의 숫자가 올라가는 모션과 앱의 모션 줄이기 설정이 유지된다
+- [x] trip 의 여행 수와 keyboard-studio 의 칸이 `dl`, `dt`, `dd` 로 바뀌었다
 
 옮길 테스트: `apps/trip/tests/features/profile/profile-header.test.tsx` 가 이 칸을 확인한다.
 
@@ -689,7 +689,7 @@ blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card
 - [x] 태그 필터는 고른 뒤에도 검색어가 남아 같은 결과에서 여러 개를 고를 수 있다. 에디터는 검색어를 지운다
 - [x] 10개를 고르면 고르지 않은 행이 `aria-disabled` 가 되고 화살표와 Enter 가 건너뛴다
 - [x] `onCreate` 가 없으면 추가 행이 나오지 않는다. 같은 이름이 있어도 나오지 않는다
-- [ ] 에디터에서 필수 항목이 비면 그 버튼으로 초점이 가고 `aria-invalid` 와 `aria-describedby` 가 붙는다
+- [x] 에디터에서 필수 항목이 비면 그 버튼으로 초점이 가고 `aria-invalid` 와 `aria-describedby` 가 붙는다
 - [x] 라벨을 누르면 버튼으로 초점이 간다. 버튼의 `id` 를 유지한다
 
 ## 블로그 태그 링크 목록
@@ -714,10 +714,10 @@ TagList: FC<{ tags: readonly { tagId: number; tag: string; postCount?: number }[
 
 확인할 것:
 
-- [ ] 글 목록 행에서 태그를 누르면 글이 아니라 태그로 이동한다. 덮개 링크 위로 올리는 `relative z-10` 을 `className` 으로 넘긴다
-- [ ] 미리보기에서는 링크 없이 글자만 나온다
-- [ ] 홈에서는 태그마다 글 수가 보이고 초점 테두리가 있다
-- [ ] 카드의 태그도 `ul` 과 `li` 로 그린다
+- [x] 글 목록 행에서 태그를 누르면 글이 아니라 태그로 이동한다. 덮개 링크 위로 올리는 `relative z-10` 을 `className` 으로 넘긴다
+- [x] 미리보기에서는 링크 없이 글자만 나온다
+- [x] 홈에서는 태그마다 글 수가 보이고 초점 테두리가 있다
+- [x] 카드의 태그도 `ul` 과 `li` 로 그린다
 
 ## 순위와 비율 막대
 
@@ -741,26 +741,26 @@ BarCountList: FC<{ items: readonly { id: string; label: string; ratio: number; v
 
 확인할 것:
 
-- [ ] 비율이 0 보다 작거나 1 보다 커도 막대가 칸을 벗어나지 않는다
-- [ ] 막대는 `aria-hidden` 이고 값은 글자로 읽힌다
-- [ ] iidx-rank 홈의 두 패널에서 네 목록의 행 높이가 패널에 맞춰 늘어난다
-- [ ] trender 는 순위 번호와 막대, 개수가 한 줄에 나온다
+- [x] 비율이 0 보다 작거나 1 보다 커도 막대가 칸을 벗어나지 않는다
+- [x] 막대는 `aria-hidden` 이고 값은 글자로 읽힌다
+- [x] iidx-rank 홈의 두 패널에서 네 목록의 행 높이가 패널에 맞춰 늘어난다
+- [x] trender 는 순위 번호와 막대, 개수가 한 줄에 나온다 (하지 않음: 홈의 키워드 칸을 뺐다)
 
 ## 화면이 달라지는 곳
 
 병합 전 화면과 비교할 때 의도한 차이로 적는다.
 
-- [ ] iidx-rank 와 trip 의 쪽 이동 막대가 테두리로 나뉜 막대형이 된다
-- [ ] blog 의 모바일 검색 폼이 막대형이 된다
-- [ ] trip 의 게시판 검색이 전체 새로고침 대신 화면 안에서 이동한다
-- [ ] trip 의 정렬과 프로필 탭을 눌러도 맨 위로 올라가지 않는다
-- [ ] trip 의 여행 상태 필터에서 고른 항목이 반전 색으로 보인다
-- [ ] trender 의 기사와 리포트, iidx-rank 의 사용자 행의 제목 크기와 여백이 `Item` 값으로 바뀐다
-- [ ] storage 상세의 값이 오른쪽으로 정렬된다
-- [ ] storage 의 조회 실패 안내가 `Alert` 에서 `LoadError` 모양으로 바뀐다
-- [ ] trip 의 여행 목록에서 다시 시도하는 동안 버튼 글자가 바뀌는 대신 회전 표시가 나온다
-- [ ] trip 의 여행 수와 keyboard-studio 의 칸에서 이름 크기가 `text-2xs` 로 맞춰진다
-- [ ] scan-cropper 저장 패널의 직접 만든 버튼 묶음이 `ToggleGroup` 모양이 된다
+- [x] iidx-rank 와 trip 의 쪽 이동 막대가 테두리로 나뉜 막대형이 된다
+- [x] blog 의 모바일 검색 폼이 막대형이 된다
+- [x] trip 의 게시판 검색이 전체 새로고침 대신 화면 안에서 이동한다
+- [x] trip 의 정렬과 프로필 탭을 눌러도 맨 위로 올라가지 않는다
+- [x] trip 의 여행 상태 필터에서 고른 항목이 반전 색으로 보인다
+- [x] trender 의 기사와 리포트, iidx-rank 의 사용자 행의 제목 크기와 여백이 `Item` 값으로 바뀐다 (시안에 따라 trender 는 `LedgerRow`, iidx-rank 는 `UserRow` 의 값이다)
+- [x] storage 상세의 값이 오른쪽으로 정렬된다
+- [x] storage 의 조회 실패 안내가 `Alert` 에서 `LoadError` 모양으로 바뀐다
+- [x] trip 의 여행 목록에서 다시 시도하는 동안 버튼 글자가 바뀌는 대신 회전 표시가 나온다
+- [x] trip 의 여행 수와 keyboard-studio 의 칸에서 이름 크기가 `text-2xs` 로 맞춰진다
+- [x] scan-cropper 저장 패널의 직접 만든 버튼 묶음이 `ToggleGroup` 모양이 된다
 
 ## Sharpening 대조표에 더할 제약
 
@@ -791,14 +791,14 @@ BarCountList: FC<{ items: readonly { id: string; label: string; ratio: number; v
 
 따로 두는 파일을 옮길 때 확인할 것:
 
-- [ ] blog 의 필터 레일은 `SectionBar` 와 `CountText` 가 `src/shared/ui` 로 내려간 뒤에 features 로 옮긴다. 그 전에 옮기면 features 가 widgets 를 가져온다
-- [ ] 검색 결과에 넣을 주소인지 정하는 `isArticleListIndexable` 은 `article-list-metadata.ts` 와 함께 `src/features/blog/seo/` 로 옮긴다. `article-filter-rail.tsx` 가 거기서 가져오고, 필터 링크의 `rel='nofollow'` 가 유지된다
-- [ ] blog 의 카테고리 칩을 링크로 바꾸면 고른 칩을 화면 안으로 밀어 넣는 선택자도 `aria-pressed` 에서 `aria-current` 로 바꾼다
-- [ ] blog 의 글 목록 행과 `post-card.tsx` 가 따로 적은 바탕색 상수를 blog 안에서 하나로 모은다
-- [ ] iidx-rank 의 사용자 목록에 JSON-LD, 쪽 번호가 든 제목, 서버의 미리 조회가 남아 있다
-- [ ] iidx-rank 의 사용자 목록 캐시를 `unstable_cache` 로 바꾸면 60초 재검증과 태그만 남는다. 지금의 만료 300초와 브라우저 쪽 60초는 없어진다. 오래 비어 있던 목록의 첫 방문자는 이전 값을 볼 수 있다. 기록과 프로필을 저장할 때 태그를 비우므로 받아들인다
-- [ ] iidx-rank 의 첫 쪽과 범위를 넘은 쪽의 빈 화면 문구가 다르다
-- [ ] storage 의 이름 바꾸기는 하나를 골랐을 때만 보인다. 내려받기 실패 알림은 widgets 의 `onDownload` 로 옮긴다
-- [ ] iidx-rank 의 난이도표 필터에서 랭크의 "없음" 항목과 결과 수 알림(`aria-live`)이 남아 있다. 좁은 화면의 검색 입력은 같은 상태를 쓴다
-- [ ] iidx-rank 의 높이에 맞는 목록은 가려진 행을 `inert` 로 막는다. 행 높이는 모두 같아야 한다
-- [ ] trip 의 순서 바꾸기는 키보드로도 된다. 행이 사라질 때의 애니메이션은 넣지 않는다. `apps/trip/features/trip-editor/reorder.ts` 와 `apps/trip/tests/features/trip-editor/sortable-rows.test.tsx` 를 함께 옮긴다
+- [x] blog 의 필터 레일은 `SectionBar` 와 `CountText` 가 `src/shared/ui` 로 내려간 뒤에 features 로 옮긴다. 그 전에 옮기면 features 가 widgets 를 가져온다
+- [x] 검색 결과에 넣을 주소인지 정하는 `isArticleListIndexable` 은 `article-list-metadata.ts` 와 함께 `src/features/blog/seo/` 로 옮긴다. `article-filter-rail.tsx` 가 거기서 가져오고, 필터 링크의 `rel='nofollow'` 가 유지된다
+- [x] blog 의 카테고리 칩을 링크로 바꾸면 고른 칩을 화면 안으로 밀어 넣는 선택자도 `aria-pressed` 에서 `aria-current` 로 바꾼다
+- [x] blog 의 글 목록 행과 `post-card.tsx` 가 따로 적은 바탕색 상수를 blog 안에서 하나로 모은다 (글 목록 행은 공통 `LedgerRow` 가 그려 blog 에는 `post-card.tsx` 만 남았다)
+- [x] iidx-rank 의 사용자 목록에 JSON-LD, 쪽 번호가 든 제목, 서버의 미리 조회가 남아 있다
+- [x] iidx-rank 의 사용자 목록 캐시를 `unstable_cache` 로 바꾸면 60초 재검증과 태그만 남는다. 지금의 만료 300초와 브라우저 쪽 60초는 없어진다. 오래 비어 있던 목록의 첫 방문자는 이전 값을 볼 수 있다. 기록과 프로필을 저장할 때 태그를 비우므로 받아들인다
+- [x] iidx-rank 의 첫 쪽과 범위를 넘은 쪽의 빈 화면 문구가 다르다
+- [x] storage 의 이름 바꾸기는 하나를 골랐을 때만 보인다. 내려받기 실패 알림은 widgets 의 `onDownload` 로 옮긴다
+- [x] iidx-rank 의 난이도표 필터에서 랭크의 "없음" 항목과 결과 수 알림(`aria-live`)이 남아 있다. 좁은 화면의 검색 입력은 같은 상태를 쓴다
+- [x] iidx-rank 의 높이에 맞는 목록은 가려진 행을 `inert` 로 막는다. 행 높이는 모두 같아야 한다
+- [x] trip 의 순서 바꾸기는 키보드로도 된다. 행이 사라질 때의 애니메이션은 넣지 않는다. `apps/trip/features/trip-editor/reorder.ts` 와 `apps/trip/tests/features/trip-editor/sortable-rows.test.tsx` 를 함께 옮긴다

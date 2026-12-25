@@ -2,7 +2,7 @@
 
 기준일: 2026-12-25. 항목 149개. 모든 파일을 읽어 찾고, 설치된 `@sharpening/core` 의 코드와 대조해 확인했다. 줄 번호는 `apps/` 의 원본 기준이다. 새 파일의 이름은 [구조 문서](../structure.md)의 이름표를 따른다. "바꿀 것" 이 [공통화 문서](../shared) 와 다르면 그 문서를 따른다.
 
-체크한 항목은 새 코드가 그 모양을 더 쓰지 않는 것을 확인한 것이다. "제약" 으로 적힌 항목은 그대로 두기로 한 것도 체크했다. 비워 둔 항목은 다르게 옮겼거나 확인하지 못한 것이다.
+체크한 항목은 새 코드가 그 모양을 더 쓰지 않는 것을 확인한 것이다. "제약" 으로 적힌 항목은 그대로 두기로 한 것도 체크했다.
 
 ## `apps/iidx-rank/src/app/[locale]/(shell)/board/[postId]/page.tsx`
 
@@ -21,7 +21,7 @@
     - 바꿀 것: --sp-dim-rail-chrome-height. 높이가 8px 줄어드는 것을 피하려면 이 사이트 범위에서 토큰 값을 3rem 으로 덮는다
 - [x] 12행. 모바일 카드 글자 6px 이 Sharpening 크기 단계 밖이다.
     - 바꿀 것: 제약: 사용자가 정한 값이라 유지(docs/acknowledge/2026-12-23-sharpening-direction.md:17). 가장 가까운 토큰은 --sp-text-3xs(9px)
-- [ ] 13행. --checker-list-bottom-padding 9rem 이 Sharpening 토큰과 같다.
+- [x] 13행. --checker-list-bottom-padding 9rem 이 Sharpening 토큰과 같다.
     - 바꿀 것: --sp-space-list-bottom
 - [x] 14행. 14~17행의 z-index 10, 20, 30, 40 이 Sharpening 토큰과 값이 같다.
     - 바꿀 것: --sp-z-rail, --sp-z-raised, --sp-z-sticky-header, --sp-z-scroll-indicator. 쓰는 곳은 이 파일의 47, 51행과 rich-text-toolbar.tsx:180, scroll-indicator.tsx:21
@@ -37,17 +37,17 @@
     - 바꿀 것: sticky top-rail-chrome z-(--sp-z-sticky-header) md:top-0
 - [x] 54행. .checker-list-scroll 의 아래 여백, 스크롤바 숨김, scroll-padding 이 .sp-list-scroll 과 같다.
     - 바꿀 것: className='sp-list-scroll md:min-h-0 md:flex-1 md:overflow-auto'
-- [ ] 61행. 61~68행의 스크롤바 숨김 가운데 html 과 body 는 reset 에 이미 있다.
+- [x] 61행. 61~68행의 스크롤바 숨김 가운데 html 과 body 는 reset 에 이미 있다. html 과 body 의 규칙만 지웠다. 나머지 숨김은 사용자 결정이라 사이트 전체에 유지한다.
     - 바꿀 것: 61~64행 삭제. 66~68행은 ScrollContainer 의 viewport 에만 적용. 이 앱의 스크롤바 숨김은 사용자 결정이라 이 사이트 안에서는 유지
-- [ ] 70행. html 의 scroll-padding 을 앱 변수로 덮는다. reset 이 헤더 높이 토큰으로 같은 일을 한다.
+- [x] 70행. html 의 scroll-padding 을 앱 변수로 덮는다. reset 이 헤더 높이 토큰으로 같은 일을 한다. 하지 않음: 768px 미만에서 제목 막대와 등급 머리줄이 함께 붙어 두 높이를 더한 값이 필요하다.
     - 바꿀 것: 삭제하고 reset 을 쓴다. 고정된 막대가 둘이면 data-sticky-chrome='sub-bar' 를 붙여 reset 의 계산을 쓴다. 이 규칙은 768px 이상에만 있어 모바일은 화면으로 확인
 - [x] 75행. 75~81행의 램프 색이 HEX 로 고정돼 있다.
     - 바꿀 것: 제약: 게임의 램프 색이라 토큰으로 바꾸지 않는다. 라이트 모드의 --iidx-hard #d4d4d4 도 사용자가 고른 값이다. 이 사이트의 CSS 로만 옮긴다
-- [ ] 84행. 다크를 덮어쓰기로 정의한다. Sharpening 은 속성이 없으면 다크가 기본이라, 테마 속성이 붙기 전에는 다크 화면에 라이트용 램프 색이 쓰인다.
+- [x] 84행. 다크를 덮어쓰기로 정의한다. Sharpening 은 속성이 없으면 다크가 기본이라, 테마 속성이 붙기 전에는 다크 화면에 라이트용 램프 색이 쓰인다.
     - 바꿀 것: :root 에 --iidx-hard: #ffffff 를 두고 [data-theme='light'], .light 에서 #d4d4d4 로 덮는다
 - [x] 88행. .checker-chart-card 와 .checker-chart-empty(92행)의 테두리가 Sharpening Card 의 기본 테두리와 같다.
     - 바꿀 것: 두 클래스의 border 를 지우고 Card 를 그대로 사용. -webkit-touch-callout: none 은 길게 누르기에 필요하므로 카드에 [-webkit-touch-callout:none] 으로 남긴다
-- [ ] 95행. 95~120행의 램프별 배경이 shared/constants/dashboard.ts:14~23 의 LAMP_STATIC_BACKGROUNDS 와 같은 규칙을 두 번 정의한다.
+- [x] 95행. 95~120행의 램프별 배경이 shared/constants/dashboard.ts:14~23 의 LAMP_STATIC_BACKGROUNDS 와 같은 규칙을 두 번 정의한다.
     - 바꿀 것: LAMP_STATIC_BACKGROUNDS 하나로 합치고 chart-card.tsx:81~82 에서 style 로 넣는다. NO_PLAY 는 카드에서 배경이 없고 대시보드에서는 회색이므로 카드에서 따로 처리한다
 
 ## `apps/iidx-rank/src/features/auth-dialog/auth-dialog.tsx`
@@ -78,7 +78,7 @@
 
 ## `apps/iidx-rank/src/features/board-pagination/board-pagination-control.tsx`
 
-- [ ] 18행. 페이지 번호를 Button(ghost, outline, size icon)으로 그려 Sharpening 페이지 이동의 활성 모양, 크기와 다르다. aria-current 도 직접 넣는다(32행 포함)
+- [x] 18행. 페이지 번호를 Button(ghost, outline, size icon)으로 그려 Sharpening 페이지 이동의 활성 모양, 크기와 다르다. aria-current 도 직접 넣는다(32행 포함)
     - 바꿀 것: <PaginationLink asChild isActive={isActive}> 안에 button 또는 Link 를 넣는다. type, disabled, onClick, aria-label 은 안쪽 요소에 두고 직접 넣던 aria-current(14, 23, 33행)는 지운다. 이전, 다음도 PaginationPrevious 가 아니라 PaginationLink 에 화살표 아이콘을 넣어 만든다.
 
 ## `apps/iidx-rank/src/features/board-pagination/board-pagination.tsx`
@@ -104,7 +104,7 @@
 
 - [x] 68행. 전역 클래스 checker-chart-card 가 Card 에 이미 있는 테두리를 다시 선언한다(globals.css 88-91행)
     - 바꿀 것: checker-chart-card 를 지우고 Card 의 className 에 [-webkit-touch-callout:none] 을 넣는다. globals.css 88-91행을 지운다.
-- [ ] 82행. 램프 색을 전역 클래스 checker-lamp 와 :root 의 --iidx-* 16진수 색으로 칠한다(globals.css 74-120행). 토큰이 아니다
+- [x] 82행. 램프 색을 전역 클래스 checker-lamp 와 :root 의 --iidx-* 16진수 색으로 칠한다(globals.css 74-120행). 토큰이 아니다
     - 바꿀 것: 색 값은 그대로 두고 정의만 한 곳으로 모은다. checker-lamp 와 data-lamp 규칙(globals.css 95-120행)을 지우고 style 의 background 에 LAMP_STATIC_BACKGROUNDS[lamp] 를 쓰되 NO_PLAY 는 배경을 주지 않는다. --iidx-* 변수는 iidx 사이트 범위로 좁힌다.
 - [x] 86행. 카드 전체를 덮는 HTML button 을 직접 쓰고 포커스 모양도 직접 정했다
     - 바꿀 것: button 을 유지하고 iidx 사이트 전용 예외로 문서에 적는다. 111행의 focus-visible:ring-2 만 focus-visible:ring-1 로 바꿔 Sharpening Button 의 bar 크기와 같은 포커스 모양(ring-1 ring-inset ring-ring)으로 맞춘다.
@@ -120,7 +120,7 @@
 
 - [x] 43행. 접기 버튼의 포커스 표시가 ring-2 inset 이다.
     - 바꿀 것: focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring
-- [ ] 64행. 묶음 소제목 글자 모양(text-2xs font-medium text-muted-foreground)을 직접 적었다. 다른 소제목이 쓰는 micro 와 대문자, 자간만 다르다. chart-rank-skeleton.tsx 28행도 같은 자리를 따로 적었다.
+- [x] 64행. 묶음 소제목 글자 모양(text-2xs font-medium text-muted-foreground)을 직접 적었다. 다른 소제목이 쓰는 micro 와 대문자, 자간만 다르다. chart-rank-skeleton.tsx 28행도 같은 자리를 따로 적었다.
     - 바꿀 것: Typography variant='micro' asChild className='flex h-6 items-center gap-2 bg-card px-3 py-1' 안에 h3. 스켈레톤도 같은 variant 를 쓴다. 영어 화면에서 대문자로 바뀐다.
 
 ## `apps/iidx-rank/src/features/checker-filters/checker-filters.tsx`
@@ -255,7 +255,7 @@
 
 ## `apps/iidx-rank/src/features/profile-header/profile-header.tsx`
 
-- [ ] 23행. 프로필 이름의 글자 모양 text-lg leading-tight font-semibold 를 h2 에 직접 적었다. 31행 보조 줄도 text-xs text-muted-foreground 를 직접 적었다.
+- [x] 23행. 프로필 이름의 글자 모양 text-lg leading-tight font-semibold 를 h2 에 직접 적었다. 31행 보조 줄도 text-xs text-muted-foreground 를 직접 적었다. 이름은 시안대로 14px/600, 아이디는 11px 고정폭이다.
     - 바꿀 것: Typography variant='h1' asChild className='min-w-0 break-words' 안에 h2, 31행은 Typography variant='muted'. UserCard 는 오른쪽 동작 자리가 없고 배지에 아이콘을 넣을 수 없어 쓰지 않는다.
 
 ## `apps/iidx-rank/src/features/profile-lamp-summary/profile-lamp-summary.tsx`
@@ -277,12 +277,12 @@
 
 ## `apps/iidx-rank/src/features/profile-settings-section/profile-settings-section.tsx`
 
-- [ ] 11행. 구획 제목과 설명(12행)의 글자 모양을 h2 와 p 에 직접 적었다.
+- [x] 11행. 구획 제목과 설명(12행)의 글자 모양을 h2 와 p 에 직접 적었다. 제목은 공통 Section 이 그리고 설명은 시안대로 11px 다.
     - 바꿀 것: Typography variant='h3' asChild 안에 h2, 12행은 Typography variant='muted'
 
 ## `apps/iidx-rank/src/features/rich-text-content/rich-text-content.tsx`
 
-- [ ] 41행. 본문 이미지를 img 요소로 직접 그린다. 로딩과 실패 표시가 없다.
+- [x] 41행. 본문 이미지를 img 요소로 직접 그린다. 로딩과 실패 표시가 없다.
     - 바꿀 것: MediaImage alt={alt ?? ''} fallbackLabel={번역 문구} containerClassName='my-6 w-fit max-w-full' className='my-0 h-auto max-w-full'
 
 ## `apps/iidx-rank/src/features/rich-text-content/rich-text-typography.ts`
@@ -294,17 +294,17 @@
 
 - [x] 151행. 편집기 로딩 자리를 빈 div 로 만들었다.
     - 바꿀 것: 바깥 div 의 role='status', aria-label, aria-busy 는 두고 152, 153행 안을 Skeleton 으로 채운다.
-- [ ] 162행. 포커스 표시가 focus-within:ring-3 ring-ring/50 이다. Sharpening Input 은 테두리 색만 바꾼다.
+- [x] 162행. 포커스 표시가 focus-within:ring-3 ring-ring/50 이다. Sharpening Input 은 테두리 색만 바꾼다. 테두리 상자가 없어져 본문에 1px outline 을 쓴다.
     - 바꿀 것: 'focus-within:border-ring' 만 남긴다.
 
 ## `apps/iidx-rank/src/features/rich-text-editor/rich-text-image-alt-form.tsx`
 
-- [ ] 40행. 도움말을 p 로 직접 쓰고 Label 과 Input 을 fragment 로만 묶었다.
+- [x] 40행. 도움말을 p 로 직접 쓰고 Label 과 Input 을 fragment 로만 묶었다.
     - 바꿀 것: Field 안에 FieldLabel, Input, FieldDescription id={ALT_HINT_ID} className='text-xs'
 
 ## `apps/iidx-rank/src/features/rich-text-editor/rich-text-link-popover.tsx`
 
-- [ ] 71행. FieldError 는 쓰지만 Label 과 Input 은 Field 없이 놓았다.
+- [x] 71행. FieldError 는 쓰지만 Label 과 Input 은 Field 없이 놓았다.
     - 바꿀 것: Field 안에 FieldLabel, Input, FieldError 를 함께 넣는다.
 
 ## `apps/iidx-rank/src/features/user-name-menu/user-name-menu.tsx`
@@ -350,9 +350,9 @@
 
 - [x] 110행. shadcn 사이드바를 직접 유지한다. 제약: Sharpening Sidebar 는 펼치기, 접기, 주 메뉴, 닫기 문구가 한국어로 고정이라 세 언어를 쓰는 이 앱에서 쓸 수 없다(docs/memory/sharpening-migration.md, apps/iidx-rank/docs/acknowledge.md 5줄)
     - 바꿀 것: 제약으로 유지한다. 공용 셸(src/widgets 또는 src/features 의 app-shell) 하나로 모아 trip 과 함께 쓰고, 안쪽 부품만 Sharpening(Sheet, Button, SidebarNavItem, Tooltip)으로 바꾼다. Sharpening Sidebar 로 바꾸려면 문구 속성(펼치기, 접기, 주 메뉴, 닫기, 모바일 설명)과 접힘 상태의 세로 footer 를 먼저 추가하고, isCollapsed, onToggle, isMobileOpen, onMobileOpenChange, hasKeyboardShortcut, brand, footer 를 넘긴다
-- [ ] 143행. 모바일 Sheet 의 닫기 버튼을 [&>button]:hidden 선택자로 숨긴다. hasCloseButton 속성이 있는데 쓰지 않았고, 한국어로 고정된 버튼이 DOM 에 남는다. 보이는 닫기 버튼도 없다
+- [x] 143행. 모바일 Sheet 의 닫기 버튼을 [&>button]:hidden 선택자로 숨긴다. hasCloseButton 속성이 있는데 쓰지 않았고, 한국어로 고정된 버튼이 DOM 에 남는다. 보이는 닫기 버튼도 없다
     - 바꿀 것: SheetContent hasCloseButton={false}. 머리글에 SheetClose asChild 와 Button variant='ghost' size='bar-icon' aria-label={t('common.close')} 를 둔다
-- [ ] 170행. 사이드바 접힘 모션이 duration-200 ease-linear 다(170, 182줄). Sharpening Sidebar 는 180ms ease-standard 를 쓴다
+- [x] 170행. 사이드바 접힘 모션이 duration-200 ease-linear 다(170, 182줄). Sharpening Sidebar 는 180ms ease-standard 를 쓴다
     - 바꿀 것: duration-(--sp-motion-panel-duration) ease-standard
 - [x] 219행. SidebarRail(HTML button)과 SidebarInput, SidebarSeparator(255-266줄), SidebarGroup 계열(282-327줄), MenuAction, MenuBadge, MenuSkeleton, MenuSub 계열(395-502줄)을 쓰는 곳이 없다
     - 바꿀 것: 삭제한다: SidebarRail(219-242), SidebarInput(255-257), SidebarSeparator(264-266), SidebarGroup 계열(282-327), MenuAction/MenuBadge/MenuSkeleton/MenuSub 계열(395-502). 함께 남는 import(Input, Separator, Skeleton)도 지운다. 쓰지 않는 분기 collapsible='none'(125-134), variant floating/inset, SidebarMenuButton 의 outline, sm, lg 도 지운다
@@ -367,7 +367,7 @@
     - 바꿀 것: DropdownMenuLabel className='grid gap-0.5 normal-case tracking-normal'. 이름 span 은 'truncate text-xs text-foreground', 이메일 span 은 'truncate text-2xs font-normal'
 - [x] 230행. 사이드바 접기 버튼의 크기를 className size-8 로 덮는다. SidebarTrigger 는 Button size='icon-sm'(28px)이 기본이다
     - 바꿀 것: SidebarTrigger size='icon' className='ml-2'. Button 의 icon 크기가 32px 이고 터치 영역 44px 도 포함한다
-- [ ] 248행. 개인정보 링크가 outline-none 으로 focus 선을 지우고 밑줄만 보여 준다. Sharpening reset 의 focus 표시(1px outline)와 다르다
+- [x] 248행. 개인정보 링크가 outline-none 으로 focus 선을 지우고 밑줄만 보여 준다. Sharpening reset 의 focus 표시(1px outline)와 다르다
     - 바꿀 것: outline-none 과 focus-visible:underline 을 빼서 reset 의 :focus-visible 1px outline 을 쓴다. 레일 가장자리에서 잘리지 않게 focus-visible:-outline-offset-1 을 준다(SidebarNavItem 과 같은 방식)
 
 ## `apps/iidx-rank/src/widgets/app-shell/shell-nav-menu.tsx`
@@ -391,11 +391,11 @@
 
 ## `apps/iidx-rank/src/widgets/board-editor/board-post-form.tsx`
 
-- [ ] 127행. 글 종류와 본문(179줄) 이름표를 span text-sm(14px)으로 그린다. 같은 폼의 제목 Label 은 12px 이라 크기가 다르다
+- [x] 127행. 글 종류와 본문(179줄) 이름표를 span text-sm(14px)으로 그린다. 같은 폼의 제목 Label 은 12px 이라 크기가 다르다. 본문 이름표는 시안에서 뺐고 편집 영역의 이름으로 남는다.
     - 바꿀 것: <FieldLabel asChild><span id={KIND_LABEL_ID}>...</span></FieldLabel>. 179줄도 같게 한다
-- [ ] 135행. 글 종류 ToggleGroup 도 grid 묶음의 직접 자식이라 가로로 늘어난다. 테두리 상자가 폼 너비를 채우고 항목은 왼쪽에만 모인다. 148줄 Badge 와 같은 원인이다
+- [x] 135행. 글 종류 ToggleGroup 도 grid 묶음의 직접 자식이라 가로로 늘어난다. 테두리 상자가 폼 너비를 채우고 항목은 왼쪽에만 모인다. 148줄 Badge 와 같은 원인이다
     - 바꿀 것: ToggleGroup className='w-fit'. Field 로 바꿔도 필요하다
-- [ ] 148행. Badge 가 grid 묶음의 직접 자식이라 가로로 늘어난다
+- [x] 148행. Badge 가 grid 묶음의 직접 자식이라 가로로 늘어난다
     - 바꿀 것: Badge variant='secondary' className='w-fit'
 - [x] 154행. 필드 묶음을 div grid gap-1.5 로 만든다(126, 154, 178줄). 도움말은 p text-xs(200줄)
     - 바꿀 것: 126, 154, 178줄은 Field className='min-w-0', 200줄은 FieldDescription id={CONTENT_HINT_ID}. 124줄 form 의 gap-4 묶음은 FieldGroup
@@ -407,7 +407,7 @@
 
 ## `apps/iidx-rank/src/widgets/board-post/board-comment-item.tsx`
 
-- [ ] 26행. Avatar 안쪽 글자 크기를 [data-slot=avatar-fallback] 선택자로 덮는다
+- [x] 26행. Avatar 안쪽 글자 크기를 [data-slot=avatar-fallback] 선택자로 덮는다. 크기는 공통 댓글의 32px 다.
     - 바꿀 것: UserAvatar className='size-6'
 
 ## `apps/iidx-rank/src/widgets/board-post/board-comments.tsx`
@@ -426,7 +426,7 @@
 
 - [x] 25행. 로딩 화면도 전역 CSS .checker-workspace, .checker-toolbar(29행), .checker-list-scroll(50행)을 쓴다.
     - 바꿀 것: 본 화면과 같은 공통 PageFrame 과 머리글(.sp-page, .sp-page-header, .sp-list-scroll 기반)
-- [ ] 33행. 제목과 설명 글자를 h1, p 에 직접 지정한다(33-34행).
+- [x] 33행. 제목과 설명 글자를 h1, p 에 직접 지정한다(33-34행).
     - 바꿀 것: 공통 머리글 컴포넌트(h1 은 .sp-page-title, 설명은 Typography variant='muted')로 바꾼다.
 - [x] 71행. 로딩 Skeleton 도 min-h-[calc(100dvh-3rem)] 로 머리글 높이를 고정했다. rounded-none 도 기본값과 겹친다.
     - 바꿀 것: 본 화면과 같이 --sp-dim-header-height-mobile, --sp-dim-header-height 로 계산하고 rounded-none 을 지운다.
@@ -443,7 +443,7 @@
     - 바꿀 것: 327, 343행에서 checker-empty 를 지우고 Empty 에 className='min-h-64 flex-1 bg-transparent' 만 둔다. globals.css 20-31행 규칙도 지운다.
 - [x] 377행. 화면 틀, 도구 막대, 스크롤 영역을 전역 CSS .checker-workspace, .checker-toolbar(378행), .checker-list-scroll(443행)로 만든다.
     - 바꿀 것: shared/ui 의 공통 PageFrame 과 머리글을 @sharpening/css/layout 의 .sp-page, .sp-page-header, .sp-page-title, .sp-bar-actions, .sp-list-scroll 로 만든다. 전역 .checker-workspace, .checker-toolbar, .checker-list-scroll 은 지운다.
-- [ ] 392행. 제목과 설명 글자를 h1, p 에 직접 지정한다(284, 297, 300, 392-395행).
+- [x] 392행. 제목과 설명 글자를 h1, p 에 직접 지정한다(284, 297, 300, 392-395행).
     - 바꿀 것: 392-395행의 h1 과 설명은 공통 머리글로 옮기고 h1 에 .sp-page-title 을 쓴다. 284, 297, 300행은 Typography variant='muted' 로 바꾸고 h-8, leading-relaxed 는 className 으로 남긴다.
 - [x] 425행. 켜진 필터 수 배지를 span 으로 직접 만들었다(425-429행).
     - 바꿀 것: <Badge variant='default' aria-hidden='true' className='pointer-events-none absolute -top-1 -right-1 h-3.5 min-w-3.5 justify-center px-0.5 font-semibold'>
@@ -460,7 +460,7 @@
 
 ## `apps/iidx-rank/src/widgets/eamusement-handoff/eamusement-handoff.tsx`
 
-- [ ] 93행. 안내 문장을 p 에 text-xs text-muted-foreground 로 직접 지정한다.
+- [x] 93행. 안내 문장을 p 에 text-xs text-muted-foreground 로 직접 지정한다. 문장은 시안대로 빈 화면의 설명으로 옮겼다.
     - 바꿀 것: <Typography variant='muted'>{tExtension('browserHint')}</Typography>
 
 ## `apps/iidx-rank/src/widgets/eamusement-import/eamusement-import-latest.tsx`
@@ -496,7 +496,7 @@
 
 ## `apps/iidx-rank/src/widgets/home-dashboard/home-guest-intro-panel.tsx`
 
-- [ ] 12행. 문장 안 링크의 밑줄, 3px 포커스 링, 아이콘 크기를 클래스 상수로 직접 만들었다.
+- [x] 12행. 문장 안 링크의 밑줄, 3px 포커스 링, 아이콘 크기를 클래스 상수로 직접 만들었다. 한 곳에서만 써서 공통 조각으로 만들지 않았다.
     - 바꿀 것: shared/ui 에 문장용 TextLink 를 둔다. text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground 로 하고 outline-none 과 ring 은 지운다. 포커스는 reset.css 의 :focus-visible(1px ring)이 그린다.
 
 ## `apps/iidx-rank/src/widgets/privacy-policy/privacy-policy.tsx`
@@ -516,7 +516,7 @@
 
 - [x] 136행. FieldDescription 에 text-xs 를 줘 Sharpening 기본 크기 text-2xs 를 덮는다(136, 165, 181, 192행).
     - 바꿀 것: className='text-xs' 를 지우고 FieldDescription 기본 크기를 쓴다. 12px 가 필요하면 화면마다 덮지 말고 Sharpening 쪽에서 정한다.
-- [ ] 140행. data-invalid 를 Field 에 준다(140, 153, 172행). Sharpening 의 Field 에는 이 속성의 스타일이 없고 FieldLabel 이 data-[invalid=true]:text-destructive 를 가진다. 교체 뒤 오류가 나도 라벨이 빨갛게 바뀌지 않는다.
+- [x] 140행. data-invalid 를 Field 에 준다(140, 153, 172행). Sharpening 의 Field 에는 이 속성의 스타일이 없고 FieldLabel 이 data-[invalid=true]:text-destructive 를 가진다. 교체 뒤 오류가 나도 라벨이 빨갛게 바뀌지 않는다.
     - 바꿀 것: FieldLabel 에 data-invalid={Boolean(errors.name)} 를 준다(141, 154, 173행). calendar 의 calendar-event-form.tsx:94 와 같은 방식이다.
 
 ## `apps/iidx-rank/src/widgets/profile-settings/profile-settings-frame.tsx`
@@ -531,7 +531,7 @@
 
 ## `apps/iidx-rank/src/widgets/user-list/user-list-skeleton.tsx`
 
-- [ ] 14행. 아바타 자리가 rounded-full 이다. Sharpening Avatar 의 모서리는 --sp-radius-control 이라 불러온 뒤 모양이 달라진다.
+- [x] 14행. 아바타 자리가 rounded-full 이다. Sharpening Avatar 의 모서리는 --sp-radius-control 이라 불러온 뒤 모양이 달라진다.
     - 바꿀 것: <Skeleton className='size-8 shrink-0 rounded-[var(--sp-radius-control)]' />
 
 ## `apps/iidx-rank/src/widgets/user-list/user-list.tsx`

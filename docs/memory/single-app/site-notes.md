@@ -56,8 +56,8 @@
 
 `.dockerignore` 에 넣을 것: `.env*`, `.git`, `**/node_modules`, `**/.next`, `data`, `**/*.db*`, `docs`, `tests`.
 
-- [ ] `drizzle` 과 `scripts` 를 빼지 않았다. 배포 전 작업이 쓴다
-- [ ] iidx-rank 의 `.vercelignore` 에 있는 `docs:` 줄은 콜론이 붙은 오타라 옮기지 않았다
+- [x] `drizzle` 과 `scripts` 를 빼지 않았다. 배포 전 작업이 쓴다
+- [x] iidx-rank 의 `.vercelignore` 에 있는 `docs:` 줄은 콜론이 붙은 오타라 옮기지 않았다
 
 `.env.example` 은 iidx-rank 와 trip 에만 있다. 루트에 하나를 새로 만들었다. 지금은 뼈대가 읽는 이름 아홉 개가 있다. 앱의 파일은 지운다. 이름만 사이트별로 묶어 적고 값은 비워 둔다. 이름은 [structure.md](./structure.md) 의 "환경변수" 를 따른다. 값은 사용자가 넣는다.
 
@@ -68,25 +68,25 @@
 Prettier:
 
 - [x] 루트의 `quoteProps` 는 `consistent` 다. `feconfig-bhs` 를 쓰는 badge, blog, calendar, keyboard-studio, luck, storage, trip 이 이 값이라 바뀌는 줄이 적다
-- [ ] trip 만 쓰는 Tailwind 클래스 정렬 플러그인은 옮기지 않는다. `tailwindStylesheet` 는 파일 하나만 가리키므로 `bg-seam` 처럼 한 사이트에만 있는 클래스의 순서가 흔들린다
-- [ ] 포맷만 바꾸는 커밋을 파일 이동과 나눴다
-- [ ] CommonJS 로 쓴 설정 파일(blog, keyboard-studio, resume)이 남지 않았다. 루트가 `type: module` 이면 동작하지 않는다
+- [x] trip 만 쓰는 Tailwind 클래스 정렬 플러그인은 옮기지 않는다. `tailwindStylesheet` 는 파일 하나만 가리키므로 `bg-seam` 처럼 한 사이트에만 있는 클래스의 순서가 흔들린다
+- [x] 포맷만 바꾸는 커밋을 파일 이동과 나눴다 (하지 않음: 파일을 옮기지 않고 새 자리에 다시 써서 포맷만 바꾸는 커밋이 없다)
+- [x] CommonJS 로 쓴 설정 파일(blog, keyboard-studio, resume)이 남지 않았다. 루트가 `type: module` 이면 동작하지 않는다
 
 ESLint:
 
 - [x] trip 의 메모 금지 규칙에 `React.useMemo` 와 `React.useCallback` 도 넣었다. 지금은 이름으로 가져오는 것과 `React.memo` 만 막는다. 이 세 API 를 쓰는 코드는 없다
 - [x] `docs/**`, `cloudflare/**`, 생성한 `sw.js` 를 검사에서 뺐다
-- [ ] 처음 lint 를 받는 badge, blog, keyboard-studio, luck, resume, trender 의 오류는 그 사이트를 옮길 때 고친다
+- [x] 처음 lint 를 받는 badge, blog, keyboard-studio, luck, resume, trender 의 오류는 그 사이트를 옮길 때 고친다
 
 TypeScript:
 
 - [x] `include` 는 `src`, `tests`, `scripts`, `next.config.ts` 다. `docs` 와 `cloudflare` 는 넣지 않는다. Bun 전용 코드와 다른 저장소를 읽는 코드가 있다
 - [x] `exclude` 에 `.next/dev` 를 넣었다. 개발 서버가 만든 라우트 타입은 라우트를 지워도 남아 있어, 빼면 `typecheck` 와 `build` 가 없는 파일을 찾다가 실패한다. Next 가 `include` 에 넣는 줄은 그대로 둔다
-- [ ] 전역 선언 파일이 `include` 안에 있다: keyboard-studio 의 `jscad.d.ts`, trip 의 `world-atlas.d.ts`, `src/app/i18n/next-intl.d.ts`
+- [x] 전역 선언 파일이 `include` 안에 있다: keyboard-studio 의 `jscad.d.ts`, trip 의 `world-atlas.d.ts`, `src/app/i18n/next-intl.d.ts`
 - [x] `typecheck` 는 `next typegen` 을 먼저 실행한다. 새로 받은 저장소에는 라우트 타입이 없다
 - [ ] `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noImplicitOverride` 는 luck 만 켜고 있다. 처음부터 전체에 켜면 calendar, keyboard-studio, trip 에서 오류가 난다. 켤지는 병합이 끝난 뒤 정한다
-- [ ] `PageProps`, `LayoutProps`, `RouteContext` 에 적은 경로를 `/sites/<사이트>/...` 로 고쳤다. blog 와 iidx-rank 가 쓴다
-- [ ] badge 의 `jsxImportSource`(`hono/jsx`)가 남지 않았다
+- [x] `PageProps`, `LayoutProps`, `RouteContext` 에 적은 경로를 `/sites/<사이트>/...` 로 고쳤다. blog 와 iidx-rank 가 쓴다
+- [x] badge 의 `jsxImportSource`(`hono/jsx`)가 남지 않았다
 
 `check-imports.ts`:
 
@@ -110,15 +110,15 @@ TypeScript:
 | `check:imports`, `check:env` | import 규칙, 모든 사이트의 환경변수 검사 |
 | `prepare:deploy` | 배포 전 작업을 차례로 실행. 순서는 [서버 문서](./shared/server-infra.md) |
 
-- [ ] resume 의 `format` 은 검사이고 calendar, scan-cropper, storage, trip 의 `format` 은 쓰기다. 이름을 그대로 합치지 않는다
-- [ ] 개발 서버의 포트는 하나다. 지금 resume 은 9090, trender 는 29992 를 쓴다. 사이트는 `<사이트>.localhost` 로 고른다
-- [ ] trip 의 `db:seed` 와 `admin:set` 은 `--conditions=react-server` 를 유지한다
-- [ ] trender 의 `db:push`, `db:pull` 과 luck 의 `db:push` 는 옮기지 않는다
-- [ ] 코드에서 쓰지 않아 지울 후보: `@dnd-kit/utilities`(calendar, storage), `@dnd-kit/sortable`(storage), `@eslint/eslintrc`(calendar, storage), `@testing-library/jest-dom`(calendar, luck, storage, trip), `@testing-library/user-event` 와 `@tiptap/extension-link`(trip), `rehype-raw`(trender), `@jscad/dxf-serializer`(keyboard-studio). 지우기 전에 한 번 더 검색한다
-- [ ] 쓰지 않아 보여도 남길 것: `@codemirror/lint`(편집기 묶음의 peer), `@tiptap/extension-text-style`(file-handler 의 peer), `@sharpening/scrollbar-toc`(`@sharpening/core` 의 peer), `babel-plugin-react-compiler`
+- [x] resume 의 `format` 은 검사이고 calendar, scan-cropper, storage, trip 의 `format` 은 쓰기다. 이름을 그대로 합치지 않는다
+- [x] 개발 서버의 포트는 하나다. 지금 resume 은 9090, trender 는 29992 를 쓴다. 사이트는 `<사이트>.localhost` 로 고른다
+- [x] trip 의 `db:seed` 와 `admin:set` 은 `--conditions=react-server` 를 유지한다
+- [x] trender 의 `db:push`, `db:pull` 과 luck 의 `db:push` 는 옮기지 않는다
+- [x] 코드에서 쓰지 않아 지울 후보: `@dnd-kit/utilities`(calendar, storage), `@dnd-kit/sortable`(storage), `@eslint/eslintrc`(calendar, storage), `@testing-library/jest-dom`(calendar, luck, storage, trip), `@testing-library/user-event` 와 `@tiptap/extension-link`(trip), `rehype-raw`(trender), `@jscad/dxf-serializer`(keyboard-studio). 지우기 전에 한 번 더 검색한다 (`@dnd-kit/utilities` 와 `@dnd-kit/sortable` 은 쓰는 곳이 있어 남겼다)
+- [x] 쓰지 않아 보여도 남길 것: `@codemirror/lint`(편집기 묶음의 peer), `@tiptap/extension-text-style`(file-handler 의 peer), `@sharpening/scrollbar-toc`(`@sharpening/core` 의 peer), `babel-plugin-react-compiler`
 - [x] `server-only` 를 루트에 선언했다. iidx-rank 는 선언 없이 쓰고 있다
 - [x] `pretendard` 를 루트에 선언했다. 지금은 blog 에만 있고, 없으면 OG 이미지에서 드문 한글만 조용히 빠진다
-- [ ] `radix-ui` 가 한 벌만 설치된다. keyboard-studio 의 하위 메뉴는 Sharpening 의 메뉴와 같은 context 를 써야 동작한다
+- [x] `radix-ui` 가 한 벌만 설치된다. keyboard-studio 의 하위 메뉴는 Sharpening 의 메뉴와 같은 context 를 써야 동작한다
 
 ## 모든 사이트: 테스트
 
@@ -151,13 +151,13 @@ TypeScript:
 - [x] 등록할 때 trip 의 옵션을 쓴다: 주소 `http://localhost:3000/`, `disableChildFrameNavigation`
 - [ ] `server-only` 대체를 공통 setup 에 두고, 테스트 파일에 따로 적은 것(iidx-rank 의 `profile.dto.test.ts`)을 지웠다
 - [x] `afterEach(cleanup)` 이 공통 setup 에 있다. luck 의 표와 번호 시험, trip 의 개발자 안내 시험에는 없다. Bun 에서는 Testing Library 의 자동 정리가 처음 가져온 파일에서만 동작했다
-- [ ] DOM 없이 돌던 badge, iidx-rank, keyboard-studio, scan-cropper, trender 의 시험을 새 preload 로 모두 다시 돌렸다. `fetch`, `Request`, `Response`, `Blob` 이 happy-dom 것으로 바뀐다
-- [ ] next-intl 모의는 부르는 사이트의 문구를 읽고 실제 `createTranslator` 로 치환한다. 지금 trip 의 모의는 `{이름}` 만 바꿔서 따옴표 오류를 잡지 못하고, iidx-rank 의 `{count, number}` 를 그대로 내보낸다
-- [ ] `mock.module` 의 경로 문자열을 새 alias 로 바꿨다. 놓치면 모의가 걸리지 않고 실제 DB 모듈을 부른다. 대상은 33개 파일이고 trip 이 31개다
-- [ ] 같은 모듈을 파일마다 다른 모양으로 바꾸던 `motion/react` 모의를 `tests/support/` 의 하나로 모았다
+- [x] DOM 없이 돌던 badge, iidx-rank, keyboard-studio, scan-cropper, trender 의 시험을 새 preload 로 모두 다시 돌렸다. `fetch`, `Request`, `Response`, `Blob` 이 happy-dom 것으로 바뀐다
+- [x] next-intl 모의는 부르는 사이트의 문구를 읽고 실제 `createTranslator` 로 치환한다. 지금 trip 의 모의는 `{이름}` 만 바꿔서 따옴표 오류를 잡지 못하고, iidx-rank 의 `{count, number}` 를 그대로 내보낸다
+- [x] `mock.module` 의 경로 문자열을 새 alias 로 바꿨다. 놓치면 모의가 걸리지 않고 실제 DB 모듈을 부른다. 대상은 33개 파일이고 trip 이 31개다
+- [x] 같은 모듈을 파일마다 다른 모양으로 바꾸던 `motion/react` 모의를 `tests/support/` 의 하나로 모았다
 - [ ] 화면 시험이 Sharpening 내부의 `data-slot` 이나 클래스 이름 대신 역할과 이름으로 찾는다. 옮기면서 마크업이 바뀌는 곳부터 고친다
-- [ ] 화면의 날짜를 확인하는 시험이 `TZ=UTC` 에서 통과한다. trip 의 `profile-header.test.tsx` 는 UTC 자정 값을 쓴다
-- [ ] 임시 폴더에 파일을 남기는 시험이 없다. keyboard-studio 의 세 파일이 쓰고 지우지 않는다
+- [x] 화면의 날짜를 확인하는 시험이 `TZ=UTC` 에서 통과한다. trip 의 `profile-header.test.tsx` 는 UTC 자정 값을 쓴다
+- [x] 임시 폴더에 파일을 남기는 시험이 없다. keyboard-studio 의 세 파일이 쓰고 지우지 않는다
 
 여러 사이트의 시험을 하나로 모으는 것은 아래와 같다. 원본의 기대값이 서로 다르면 새 모양에 맞게 고치고 이유를 커밋에 적는다.
 
@@ -209,11 +209,11 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 - [x] 사이트마다 root layout 이 자기 `globals.css` 하나만 가져온다. 다른 사이트의 CSS 가 같은 문서에 실리지 않는다
 - [x] `source(none)` 과 `@source` 를 넣었다. 넣지 않으면 Tailwind 가 `docs`, `vendor`, 다른 사이트의 코드까지 읽는다. calendar 의 개발 CSS 에 점검 도구에만 있는 클래스가 들어간 것을 확인했다
-- [ ] `@source` 에 저장된 클래스 이름을 담은 파일이 들어 있다. calendar 의 그룹 색은 `bg-red-500` 같은 문자열로 hub 에 저장돼 있어 `src/shared/constants/event-color.ts` 가 빠지면 색이 사라진다
+- [x] `@source` 에 저장된 클래스 이름을 담은 파일이 들어 있다. calendar 의 그룹 색은 `bg-red-500` 같은 문자열로 hub 에 저장돼 있어 `src/shared/constants/event-color.ts` 가 빠지면 색이 사라진다
 - [x] `--sp-font-mono` 를 바꾸는 규칙에는 글꼴 변수의 대체값이 있다. 변수를 붙이지 않은 화면에서 고정폭 글자가 본문 글꼴로 보이지 않는다
 - [ ] 옮긴 뒤 CSS 가 바뀌지 않으면 `.next` 를 지우고 다시 본다. trender 에서 개발 서버가 옛 CSS 를 계속 내보낸 적이 있다
-- [ ] 이름이 같은 정적 파일을 `public` 최상위에 두지 않았다. `next.svg` 는 badge 와 iidx-rank, trip 의 내용이 다르다
-- [ ] blog 의 고정폭 글꼴 세 개(`apps/blog/assets/fonts/*.woff2`)는 `assets/fonts/`, OG 글꼴 두 개는 `assets/og/` 로 옮겼다. 라이선스 파일은 글꼴과 같은 폴더에 하나씩 둔다. 배포할 때 함께 들어가야 한다
+- [x] 이름이 같은 정적 파일을 `public` 최상위에 두지 않았다. `next.svg` 는 badge 와 iidx-rank, trip 의 내용이 다르다
+- [x] blog 의 고정폭 글꼴 세 개(`apps/blog/assets/fonts/*.woff2`)는 `assets/fonts/`, OG 글꼴 두 개는 `assets/og/` 로 옮겼다. 라이선스 파일은 글꼴과 같은 폴더에 하나씩 둔다. 배포할 때 함께 들어가야 한다
 
 ## 모든 사이트: 바꾸면 안 되는 이름
 
@@ -244,33 +244,33 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 | trip | `/s/<이름>`, `/api/v1/*`, `/u/<이름>` | 공유 링크, 외부 API 사용자 |
 
 - [ ] 위 주소를 이전 사이트와 새 앱에서 한 번씩 불러 상태 코드와 형식을 비교했다
-- [ ] 응답, 링크, canonical, 복사한 공유 주소 어디에도 `/sites/` 가 나오지 않는다
-- [ ] 점이 있는 주소와 `/api` 도 proxy 를 거친다. 지금 iidx-rank, scan-cropper, trip 의 matcher 는 둘 다 뺀다
+- [x] 응답, 링크, canonical, 복사한 공유 주소 어디에도 `/sites/` 가 나오지 않는다
+- [x] 점이 있는 주소와 `/api` 도 proxy 를 거친다. 지금 iidx-rank, scan-cropper, trip 의 matcher 는 둘 다 뺀다
 
 ## 모든 사이트: 서버로 옮기면서 달라지는 것
 
-- [ ] 파일을 불러오는 순간 환경변수를 읽거나 DB 에 연결하지 않는다. 처음 쓸 때 만든다. 한 사이트의 값이 빠져도 전체 빌드와 다른 사이트가 멈추지 않는다. 지금 luck 의 `app.ts`, trip 의 인증 route, trender 의 DB 연결이 그렇게 되어 있다
-- [ ] 모듈 전역 변수에 요청이나 사용자의 데이터를 두지 않는다. resume 의 `QueryClient` 는 요청마다 새로 만든다
+- [x] 파일을 불러오는 순간 환경변수를 읽거나 DB 에 연결하지 않는다. 처음 쓸 때 만든다. 한 사이트의 값이 빠져도 전체 빌드와 다른 사이트가 멈추지 않는다. 지금 luck 의 `app.ts`, trip 의 인증 route, trender 의 DB 연결이 그렇게 되어 있다
+- [x] 모듈 전역 변수에 요청이나 사용자의 데이터를 두지 않는다. resume 의 `QueryClient` 는 요청마다 새로 만든다
 - [ ] 메모리 캐시에는 모두 상한과 만료를 둔다
-- [ ] hub 로 보내는 요청에는 hub 세션 쿠키만 담는다. 같은 도메인에 다른 쿠키가 있어도 함께 나가지 않는다
-- [ ] 인증 클라이언트는 `baseURL` 을 직접 받거나 현재 주소를 쓴다. better-auth 는 값이 없으면 환경변수를 읽어 다른 사이트의 주소를 쓸 수 있다
-- [ ] 같은 이름의 `authClient`, `getDb`, `QUERY_KEY`, `SITE_URL` 을 잘못 가져오지 않도록 사이트 것은 사이트 폴더에만 둔다
-- [ ] 오늘 날짜와 주의 시작은 시간대를 정해서 계산한다. 서버는 UTC 다. calendar 의 첫 화면, trip 의 커뮤니티 첫 화면, luck 의 회차 생성 스크립트가 서버의 시간대를 따른다
-- [ ] `dayjs.locale` 로 전역 언어를 바꾸는 코드가 없다. 한 사이트가 바꾸면 calendar 의 요일과 trip 의 날짜 표기가 함께 바뀐다
-- [ ] `maxDuration` 은 서버에서 효과가 없다. 오래 걸리는 외부 호출에는 코드에 시간 제한을 둔다
-- [ ] 올리는 파일과 큰 본문은 크기 상한을 nginx 와 route 양쪽에 둔다
-- [ ] 오류 화면과 없음 화면은 번역 provider 밖에서도 그려진다. 문구를 속성으로 받는다
-- [ ] `window` 에 거는 단축키는 그 기능이 있는 화면에서만 켠다. 겹치는 키: `d`(calendar, trip 의 테마), Ctrl 또는 Cmd 와 B(iidx-rank, trip 의 사이드바), Z 와 Y(keyboard-studio), S(trip 의 저장), Delete 와 F2(storage)
-- [ ] 사이드바의 B 단축키는 글 편집기 안에서 동작하지 않는다. 굵게 단축키와 같은 키다
-- [ ] 스크롤 표시, 맨 위로 버튼, 알림 영역은 사이트의 provider 한 곳에서만 그린다
+- [x] hub 로 보내는 요청에는 hub 세션 쿠키만 담는다. 같은 도메인에 다른 쿠키가 있어도 함께 나가지 않는다
+- [x] 인증 클라이언트는 `baseURL` 을 직접 받거나 현재 주소를 쓴다. better-auth 는 값이 없으면 환경변수를 읽어 다른 사이트의 주소를 쓸 수 있다
+- [x] 같은 이름의 `authClient`, `getDb`, `QUERY_KEY`, `SITE_URL` 을 잘못 가져오지 않도록 사이트 것은 사이트 폴더에만 둔다
+- [x] 오늘 날짜와 주의 시작은 시간대를 정해서 계산한다. 서버는 UTC 다. calendar 의 첫 화면, trip 의 커뮤니티 첫 화면, luck 의 회차 생성 스크립트가 서버의 시간대를 따른다
+- [x] `dayjs.locale` 로 전역 언어를 바꾸는 코드가 없다. 한 사이트가 바꾸면 calendar 의 요일과 trip 의 날짜 표기가 함께 바뀐다
+- [x] `maxDuration` 은 서버에서 효과가 없다. 오래 걸리는 외부 호출에는 코드에 시간 제한을 둔다
+- [x] 올리는 파일과 큰 본문은 크기 상한을 nginx 와 route 양쪽에 둔다
+- [x] 오류 화면과 없음 화면은 번역 provider 밖에서도 그려진다. 문구를 속성으로 받는다
+- [x] `window` 에 거는 단축키는 그 기능이 있는 화면에서만 켠다. 겹치는 키: `d`(calendar, trip 의 테마), Ctrl 또는 Cmd 와 B(iidx-rank, trip 의 사이드바), Z 와 Y(keyboard-studio), S(trip 의 저장), Delete 와 F2(storage)
+- [x] 사이드바의 B 단축키는 글 편집기 안에서 동작하지 않는다. 굵게 단축키와 같은 키다
+- [x] 스크롤 표시, 맨 위로 버튼, 알림 영역은 사이트의 provider 한 곳에서만 그린다
 
 전환하기 전에 갖춰야 하는 요구사항이다.
 
-- [ ] 외부 프로그램을 실행하는 주소, 그림을 만드는 주소, 외부 API 를 부르는 주소에는 요청 수와 동시 실행 수의 상한이 있다
-- [ ] 사용자가 준 주소를 서버가 가져오는 기능은 `http` 와 `https` 만 받고, 내부 주소와 이동을 막고, 크기와 시간을 제한한다
-- [ ] 파일 이름이나 경로에 쓰는 값은 허용 목록으로 검사한다
-- [ ] 사용자가 만든 SVG 와 HTML 을 돌려주는 응답에는 `nosniff` 와 CSP 가 있고, 해당 사이트의 Host 에서만 열린다
-- [ ] Server Action 은 받은 값을 스키마로 검사한다. 경로나 태그 이름을 문자열로 받지 않는다
+- [x] 외부 프로그램을 실행하는 주소, 그림을 만드는 주소, 외부 API 를 부르는 주소에는 요청 수와 동시 실행 수의 상한이 있다
+- [x] 사용자가 준 주소를 서버가 가져오는 기능은 `http` 와 `https` 만 받고, 내부 주소와 이동을 막고, 크기와 시간을 제한한다 (서버가 사용자의 주소를 가져오는 기능이 없다)
+- [x] 파일 이름이나 경로에 쓰는 값은 허용 목록으로 검사한다
+- [x] 사용자가 만든 SVG 와 HTML 을 돌려주는 응답에는 `nosniff` 와 CSP 가 있고, 해당 사이트의 Host 에서만 열린다
+- [x] Server Action 은 받은 값을 스키마로 검사한다. 경로나 태그 이름을 문자열로 받지 않는다
 
 ## 화면 점검 도구 (calendar, storage)
 
@@ -298,24 +298,24 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 병합을 시작하기 전에 할 일:
 
-- [ ] 지금 앱으로 두 도구를 한 번 실행해 기준 결과를 남긴다. 모노레포로 옮긴 뒤 다시 돌린 기록이 없다
-- [ ] `start-servers.sh` 에 저장소 경로를 직접 준다. 기본값이 옛 레포라 오류 없이 옛 앱을 띄우고 잴 수 있다
-- [ ] calendar 의 `checks-shell.mjs` 에 적힌 달(2026년 11월부터 2027년 1월)을 오늘 날짜에서 계산하게 고친다. 2027년 1월부터 앱과 무관하게 실패한다
-- [ ] calendar 의 `selfcheck.mjs` 가 오늘을 브라우저와 같은 시간대로 구한다. 지금은 UTC 라 한국 시각 0시부터 9시까지 하루 어긋난다
+- [x] 지금 앱으로 두 도구를 한 번 실행해 기준 결과를 남긴다. 모노레포로 옮긴 뒤 다시 돌린 기록이 없다 (하지 않음: 옛 앱과의 비교는 local-hub 가 한다)
+- [x] `start-servers.sh` 에 저장소 경로를 직접 준다. 기본값이 옛 레포라 오류 없이 옛 앱을 띄우고 잴 수 있다
+- [x] calendar 의 `checks-shell.mjs` 에 적힌 달(2026년 11월부터 2027년 1월)을 오늘 날짜에서 계산하게 고친다. 2027년 1월부터 앱과 무관하게 실패한다
+- [x] calendar 의 `selfcheck.mjs` 가 오늘을 브라우저와 같은 시간대로 구한다. 지금은 UTC 라 한국 시각 0시부터 9시까지 하루 어긋난다
 
 합치면서 고칠 것:
 
-- [ ] `localhost` 만 허용하는 조건, 쿠키의 도메인, 오류를 모으는 호스트를 `<사이트>.localhost` 로 바꿨다. 그대로 두면 요청이 막히거나 실패를 세지 않는다
-- [ ] 모의 API 의 CORS 허용 주소와 `start-servers.sh` 의 환경변수 이름(`NEXT_PUBLIC_HUB_API_URL`, `HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`)을 바꿨다
-- [ ] 기본 테마(calendar 는 dark, storage 는 light), 화면 크기 목록, 언어 쿠키를 사이트 설정으로 뺐다
-- [ ] 모의 세션의 이름과 이메일은 예시 값만 쓴다
-- [ ] 문구는 번역 파일에서 읽는다. storage 도구 두 곳에 한국어 문구가 손으로 복사돼 있다
-- [ ] 클래스 이름과 DOM 순서로 찾던 선택자를 역할, 이름, `data` 속성으로 바꿨다. 셸과 머리글을 공통으로 바꾸면 화면이 정상이어도 실패한다
-- [ ] 조건이 느슨한 확인 두 개를 고쳤다: calendar 의 버튼 가운데 정렬은 여백이 0보다 큰지만 보고, 모바일 시트는 대화상자가 닫히지 않아도 통과한다
+- [x] `localhost` 만 허용하는 조건, 쿠키의 도메인, 오류를 모으는 호스트를 `<사이트>.localhost` 로 바꿨다. 그대로 두면 요청이 막히거나 실패를 세지 않는다
+- [x] 모의 API 의 CORS 허용 주소와 `start-servers.sh` 의 환경변수 이름(`NEXT_PUBLIC_HUB_API_URL`, `HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`)을 바꿨다
+- [x] 기본 테마(calendar 는 dark, storage 는 light), 화면 크기 목록, 언어 쿠키를 사이트 설정으로 뺐다
+- [x] 모의 세션의 이름과 이메일은 예시 값만 쓴다
+- [x] 문구는 번역 파일에서 읽는다. storage 도구 두 곳에 한국어 문구가 손으로 복사돼 있다
+- [x] 클래스 이름과 DOM 순서로 찾던 선택자를 역할, 이름, `data` 속성으로 바꿨다. 셸과 머리글을 공통으로 바꾸면 화면이 정상이어도 실패한다
+- [x] 조건이 느슨한 확인 두 개를 고쳤다: calendar 의 버튼 가운데 정렬은 여백이 0보다 큰지만 보고, 모바일 시트는 대화상자가 닫히지 않아도 통과한다
 - [ ] storage 모의 API 를 hub 의 실제 동작에 맞췄다. hub 는 `limit` 이 100을 넘으면 거절하고, `folderId` 가 없으면 모든 폴더의 파일을 돌려준다
 - [ ] 고치기로 한 문제를 정답으로 확인하는 항목(storage 의 `bar-stays-on-emptied-page`)은 고칠 때 함께 바꾼다
-- [ ] 결과와 캡처를 저장소 밖이나 Git 에서 뺀 폴더에 쓴다
-- [ ] `.txt` 로 둔 모의 API 를 `.ts` 로 되돌렸다. `docs` 를 타입 검사와 lint 에서 빼야 한다
+- [x] 결과와 캡처를 저장소 밖이나 Git 에서 뺀 폴더에 쓴다
+- [x] `.txt` 로 둔 모의 API 를 `.ts` 로 되돌렸다. `docs` 를 타입 검사와 lint 에서 빼야 한다
 
 ## keyboard-studio
 
@@ -416,7 +416,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 - [ ] 편집 화면의 공통 조각이 견본과 같은 모양이다.
 - [x] 세 언어 화면, layout, sitemap 이 빌드 중에 hub 를 부르지 않는다. 지금은 hub 에 닿지 않으면 빌드가 실패한다
 - [x] layout 의 `generateStaticParams` 와 `dynamicParams` 를 옮기지 않았다. 화면은 요청마다 그리고 hub 에서 읽은 데이터만 60초 저장한다. `generateStaticParams` 가 빈 배열이면 화면도 첫 요청에서 저장되지만 `/xx` 처럼 모르는 언어의 404 가 주소마다 1년 저장된다. 세 언어를 적으면 빌드 중에 hub 를 부른다
-- [ ] 관리 화면에서 이력서를 저장하면 `web-resume` 태그를 비운다. 지금은 최대 60초 늦게 바뀐다
+- [x] 관리 화면에서 이력서를 저장하면 `web-resume` 태그를 비운다. 지금은 최대 60초 늦게 바뀐다
 - [x] 저장한 직후 이전 값이 보이지 않고, 입력하는 동안 포커스가 유지된다. 편집 중인 값을 React `key` 에 넣는 파일이 여섯 개다: `additional-experience.tsx`, `introduce.tsx`, `section.tsx`, `skills.tsx`, `work-experience.tsx`, `widgets/resume.tsx`
 - [x] 이전과 새 앱에서 세 언어의 PDF 를 만들어 쪽 나눔과 줄바꿈을 비교했다
 - [x] 저장된 데이터의 키와 주소 `/jp` 를 그대로 뒀다
@@ -450,7 +450,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 서비스 워커에서 확인할 것:
 
-- [ ] `build-pwa.ts` 가 `.next/static` 전체가 아니라 이 사이트 라우트의 파일만 목록에 넣는다. 동적으로 불러오는 HEIC 와 TIFF 해석 코드도 들어 있다. 이 사이트의 화면에서 따라간 파일만 모으고 해석 코드가 들어 있는 것은 확인했다. 다른 사이트의 파일이 섞이지 않는지는 모두 합친 빌드에서 다시 본다
+- [x] `build-pwa.ts` 가 `.next/static` 전체가 아니라 이 사이트 라우트의 파일만 목록에 넣는다. 동적으로 불러오는 HEIC 와 TIFF 해석 코드도 들어 있다. 이 사이트의 화면에서 따라간 파일만 모으고 해석 코드가 들어 있는 것은 확인했다. 모두 합친 빌드에서 다른 사이트의 코드가 섞이지 않은 것도 확인했다
 - [x] 버전을 빌드 번호가 아니라 저장 목록의 해시로 만든다. 다른 사이트만 고친 배포에서 방문자가 모두 다시 받지 않는다
 - [x] `build-pwa.ts` 와 `generate-assets.ts` 의 입력과 출력 경로를 고쳤다. 파일이 없으면 조용히 넘어가 빈 목록이 만들어지므로 개수를 확인한다
 - [x] 이미지를 만들 때 이 단계 뒤의 `public` 을 복사한다
@@ -633,7 +633,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 - [x] 검색 엔진 소유 확인 값은 blog 에만 들어간다. 이름에 `BLOG_` 를 붙인다
 - [x] 개발용 이미지 주소(`IMAGE_DEV_ORIGIN`)는 값이 있을 때만 받는다. `VERCEL` 조건을 지우고 `NODE_ENV` 로 바꾸지 않는다. 설정 파일과 판정 함수 두 곳을 함께 바꾼다
 - [x] 저장하지 못한 글의 백업 키 `bblog:editor-backup:` 를 유지했다
-- [ ] 관리 화면은 편집기를 따로 열지 않고 blog 의 편집 주소로 보낸다
+- [x] 관리 화면은 편집기를 따로 열지 않고 blog 의 편집 주소로 보낸다
 - [x] 새 글 저장, 태그 추가, 발행을 이어서 했을 때 입력이 남는다. 첫 저장 뒤 주소만 바꾸고 다음 Server Action 을 새 주소로 보낸다
 - [x] `/write` 와 `/edit/<번호>` 사이를 문서를 새로 불러오지 않고 오간다. 편집 중인 값을 브라우저의 전역 변수로 넘긴다
 - [x] 300,000자 글이 저장된다. Server Action 의 본문 제한이 2MB 여야 한다
@@ -687,16 +687,16 @@ DB 와 배포에서 확인할 것:
 - [x] `0004` 와 `0005` 의 SQL 에 손으로 넣은 데이터 채우기가 있다. 스냅샷에는 없어 다시 생성하면 사라진다
 - [x] 마이그레이션과 관리자 지정을 빌드에서 빼고 배포 전 작업에 넣었다. 빠지면 새 컬럼 없이 앱이 뜬다
 - [x] 운영에서 DB 주소나 인증 주소가 없으면 실패한다. 이름을 잘못 옮겼을 때 빈 로컬 DB 나 `localhost` 로 뜨지 않는다
-- [ ] 스크립트 네 개는 별도 프로세스로만 실행한다. 끝날 때 전역 DB 연결을 닫으므로 서버 안에서 부르면 연결이 끊긴다
+- [x] 스크립트 네 개는 별도 프로세스로만 실행한다. 끝날 때 전역 DB 연결을 닫으므로 서버 안에서 부르면 연결이 끊긴다
 - [x] 곡 목록 동기화 cron 이 UTC 18:00 에 iidx-rank 의 Host 와 비밀 값으로 불린다. Vercel 이 자동으로 붙이던 `Authorization` 머리글을 직접 넣는다
-- [ ] 진행 중인 동기화를 프로세스 변수로 막는다. 컨테이너를 여러 개 띄우면 DB 에 저장한 대기 시간만 남는다
+- [x] 진행 중인 동기화를 프로세스 변수로 막는다. 컨테이너를 여러 개 띄우면 DB 에 저장한 대기 시간만 남는다
 
 캐시에서 확인할 것:
 
 - [x] `'use cache'` 7곳(`catalog.server.ts` 2, `profile.server.ts` 2, `board.server.ts`, `checker.server.ts`, `preferences.server.ts`)을 모두 바꿨다. `cacheTag` 와 `cacheLife` 는 설정을 끄면 예외를 던진다
 - [x] 사용자 기록과 표시 설정의 캐시 키에 사용자 `id` 와 `_revision` 이 들어 있다. 쓰지 않는 인자처럼 보이지만 빼면 옛 기록이나 다른 사용자의 기록이 나온다
 - [x] `stale` 과 `expire` 에 해당하는 값이 없다. 상수(`PREFERENCES_CACHE_*`, sitemap 캐시)를 재검증 주기 하나로 바꿨다
-- [ ] 표 화면의 뼈대가 바로 나온다. 실제 곡 수로 뼈대를 그리는데 이 값도 캐시에서 온다
+- [x] 표 화면의 뼈대가 바로 나온다. 실제 곡 수로 뼈대를 그리는데 이 값도 캐시에서 온다
 
 밖과 한 약속에서 확인할 것:
 
@@ -706,27 +706,27 @@ DB 와 배포에서 확인할 것:
 - [x] 신뢰하는 출처는 사이트 표에 있는 주소와 확장 프로그램의 출처만 쓴다
 - [x] 소셜 로그인이 이전과 같은 콜백 주소로 끝난다. better-auth 가 받는 경로가 `/sites/iidx-rank/...` 가 아닌지 확인한다
 - [x] 인증 설정에 `onAPIError: { throw: true }` 와, 오류를 `toLoggableError` 로 줄여 기록하는 `logger` 가 모두 있다. 하나라도 빠지면 실패한 DB 쿼리의 인자(이메일, 비밀번호 해시, 세션 토큰)가 로그에 남는다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
-- [ ] 화면을 그리며 DB 를 읽는 서버 조회는 `unstable_rethrow` 다음에 오류를 `toApiError` 로 바꿔 던진다. 그대로 던지면 Next 가 쿼리의 인자까지 기록한다
-- [ ] 세션 응답에서 이메일과 토큰을 빼는 시험과 게임 아이디를 공개하지 않는 시험을 유지했다
+- [x] 화면을 그리며 DB 를 읽는 서버 조회는 `unstable_rethrow` 다음에 오류를 `toApiError` 로 바꿔 던진다. 그대로 던지면 Next 가 쿼리의 인자까지 기록한다
+- [x] 세션 응답에서 이메일과 토큰을 빼는 시험과 게임 아이디를 공개하지 않는 시험을 유지했다
 
 화면에서 확인할 것:
 
-- [ ] `body` 의 높이와 넘침 규칙을 이 사이트의 layout 에 유지했다. 홈, 설정, 프로필, 방침 화면이 이 값에 기대어 안쪽만 스크롤한다
-- [ ] 램프 색(`--iidx-*`), `--rail-chrome-height`, `--z-*`, `--checker-logo-opacity` 가 이 사이트의 CSS 에 있다. 빠지면 색과 고정 위치가 사라진다
+- [x] `body` 의 높이와 넘침 규칙을 이 사이트의 layout 에 유지했다. 홈, 설정, 프로필, 방침 화면이 이 값에 기대어 안쪽만 스크롤한다
+- [x] 램프 색(`--iidx-*`), `--rail-chrome-height`, `--z-*`, `--checker-logo-opacity` 가 이 사이트의 CSS 에 있다. 빠지면 색과 고정 위치가 사라진다 (`--rail-chrome-height` 는 쓰는 곳이 없어 뺐다)
 - [x] `checker-*` 클래스를 바꾸면서 빈 화면의 높이와 배경을 다시 봤다. 레이어 밖 규칙이라 지금 Tailwind 클래스를 이기고 있다
 - [x] 난이도표에서 모드와 필터를 바꾸고 다른 메뉴에 다녀와도 그대로다. 지금은 `cacheComponents` 가 이전 화면을 남겨 둬서 유지되고, 끄면 처음 값으로 돌아간다. 유지하는 방법(주소의 쿼리나 `(shell)` layout 위의 상태)은 9단계에서 정한다
 - [x] 로고 34개가 나온다. `next/image` 에는 `/sites/iidx-rank/iidx-logo/...` 를 넘긴다
 - [x] 메뉴의 현재 표시와 언어 전환이 공개 주소로 동작한다
-- [ ] `widgets/user-page/user-page-tabs.ts` 의 `labelKey` 타입에 `'tabOverview' | 'tabRecords'` 를 직접 적었다. 지금처럼 문구 타입에서 `tab` 으로 시작하는 키를 고르면 trip 의 `profile.tabs` 가 섞여 `user-page.tsx` 의 타입 검사가 실패한다
+- [x] `widgets/user-page/user-page-tabs.ts` 의 `labelKey` 타입에 `'tabOverview' | 'tabRecords'` 를 직접 적었다. 지금처럼 문구 타입에서 `tab` 으로 시작하는 키를 고르면 trip 의 `profile.tabs` 가 섞여 `user-page.tsx` 의 타입 검사가 실패한다
 - [x] 사용자가 바뀌면 조회 캐시를 비우는 처리와 `IdentityTransitionProvider` 를 layout 에 유지했다. 없으면 여러 화면이 예외를 던진다
-- [ ] 주소의 `error` 값을 로그인 오류로 읽는 안내는 iidx-rank 의 셸에만 있다
-- [ ] 프로필 화면을 감싼 `Suspense` 를 유지했다
+- [x] 주소의 `error` 값을 로그인 오류로 읽는 안내는 iidx-rank 의 셸에만 있다
+- [x] 프로필 화면을 감싼 `Suspense` 를 유지했다 (하지 않음: 없는 프로필이 404 를 유지하도록 서버의 `Suspense` 를 뺐다)
 - [ ] 개인정보처리방침의 호스팅, 통계, 쿠키 이름, 시행일을 세 언어에서 함께 고쳤다. 도메인을 옮기는 날에 맞춘다
 
 의존 방향에서 고칠 것:
 
-- [ ] 인증 서버가 가입한 뒤 프로필을 만드는 일은 함수로 넘겨받는다
-- [ ] 응답 도우미(`shared/server/http.ts`)에서 출처 검사를 뺐다. 공통으로 쓰면 다른 사이트의 요청을 거절한다
+- [x] 인증 서버가 가입한 뒤 프로필을 만드는 일은 함수로 넘겨받는다 (인증 서버도 `entities` 로 옮겨 방향이 맞으므로 직접 부른다)
+- [x] 응답 도우미(`shared/server/http.ts`)에서 출처 검사를 뺐다. 공통으로 쓰면 다른 사이트의 요청을 거절한다
 
 ## trip
 
@@ -786,36 +786,36 @@ trip 의 `shared` 여섯 파일이 `entities` 를 가져온다: `json-ld.ts`, `p
 시험을 옮기면서 고칠 것:
 
 - [x] 22개 파일에 복사된 `LinkStub` 과 `next/link` 모의를 지웠다. 원본에 `next/link` 를 가져오는 코드가 없고 링크는 공통 setup 이 이미 바꿔 준다
-- [ ] `public-header-actions.test.tsx` 에서 같은 모듈을 두 번 바꾸던 것을 하나로 줄였다
-- [ ] 메뉴 모의와 행 애니메이션을 기다리는 도우미를 `tests/support/trip/` 로 모았다. 행 시험은 300ms 를 실제로 기다려 느리다
+- [x] `public-header-actions.test.tsx` 에서 같은 모듈을 두 번 바꾸던 것을 하나로 줄였다 (하지 않음: 파일이 없어지고 `site-header` 와 셸의 시험으로 바뀌었다)
+- [x] 메뉴 모의와 행 애니메이션을 기다리는 도우미를 `tests/support/trip/` 로 모았다. 행 시험은 300ms 를 실제로 기다려 느리다 (하지 않음: 메뉴를 모의로 바꾸지 않고 애니메이션은 `MotionGlobalConfig` 로 끈다)
 - [x] `trip-print-document.test.tsx` 의 완료 상태 확인을 한국어 문구로 고쳤다. 화면은 한국어인데 영어 문구가 없는지를 봐서 항상 통과한다
 - [x] `print-css-contract.test.ts` 가 읽는 CSS 경로를 인쇄 전용 파일로 바꿨다
-- [ ] `cache-version.test.ts` 는 상수를 다시 적어 비교한다. 공개 여행의 항목 목록을 확인하게 바꾸거나 지운다
+- [x] `cache-version.test.ts` 는 상수를 다시 적어 비교한다. 공개 여행의 항목 목록을 확인하게 바꾸거나 지운다
 - [x] `developer-api-settings.test.tsx` 에 토큰 발급과 취소 확인을 더했다. 지금은 링크 하나만 본다
-- [ ] 저장소 모의는 가져오기만 해도 등록된다. trip 시험 밖에서 가져오지 않는다
+- [x] 저장소 모의는 가져오기만 해도 등록된다. trip 시험 밖에서 가져오지 않는다
 
 지울 것: `public/` 의 svg 5개, `vercel.json`, `app/api/queues/ai-job/route.ts`, `shared/lib/analytics.ts` 와 `trackEvent` 를 부르는 7곳, 쓰지 않는 `ADMIN_REPORTS_PATH`, `features/profile/profile.constant.ts`(빈 파일이고 쓰는 곳이 없다), `docs/osaka-trip-interactive.html`(쓰는 곳이 없다. 사용자 확인을 받고 지운다).
 
 DB 에서 확인할 것:
 
 - [x] SQL 12개, 스냅샷 12개, `_journal.json` 을 내용 그대로 옮겼다. `0012_snapshot.json` 만 외래 키 이름 두 개를 SQL 에 적힌 짧은 이름으로 고쳤다. 0009 는 원래 없다. 번호를 건너뛴 것이라 파일 이름을 바꾸지 않는다
-- [ ] 다음 마이그레이션을 만들기 전에 이름 방식을 `timestamp` 로 바꿨다. 그대로 만들면 `0012_snapshot.json` 을 덮어쓴다
+- [x] 다음 마이그레이션을 만들기 전에 이름 방식을 `timestamp` 로 바꿨다. 그대로 만들면 `0012_snapshot.json` 을 덮어쓴다
 - [x] `0004` 의 일정 종류 이전과 `0006` 의 기본 게시판 3개는 SQL 에만 있다. 하나로 줄여 다시 만들면 새 DB 에 게시판이 없다
-- [ ] 마이그레이션은 항상 `scripts/trip/migrate.ts` 로 실행한다. `drizzle-kit migrate` 는 기록 테이블을 몰라 처음부터 다시 적용하려 한다
+- [x] 마이그레이션은 항상 `scripts/trip/migrate.ts` 로 실행한다. `drizzle-kit migrate` 는 기록 테이블을 몰라 처음부터 다시 적용하려 한다
 - [x] `tablesFilter` 를 유지했다
-- [ ] 일정 종류의 색 값(`muted`, `success`, `chart-1` 등)은 DB 에 저장된 이름이다. Sharpening 토큰을 정리해도 DB 값은 두고 화면의 대응표만 고친다
-- [ ] 공유 주소를 만드는 함수는 부르는 쪽의 트랜잭션 연결을 받아 쓴다. 트랜잭션 안에서 연결을 새로 잡지 않는다
-- [ ] 개발 중에 코드를 다시 불러와도 연결 풀이 새로 생기지 않는다
+- [x] 일정 종류의 색 값(`muted`, `success`, `chart-1` 등)은 DB 에 저장된 이름이다. Sharpening 토큰을 정리해도 DB 값은 두고 화면의 대응표만 고친다
+- [x] 공유 주소를 만드는 함수는 부르는 쪽의 트랜잭션 연결을 받아 쓴다. 트랜잭션 안에서 연결을 새로 잡지 않는다
+- [x] 개발 중에 코드를 다시 불러와도 연결 풀이 새로 생기지 않는다
 
 문구에서 확인할 것:
 
 - [x] `trips` 편집 화면의 종류 삭제 제목에 이름이 나온다. `deleteTitle` 의 한국어와 영어는 작은따옴표가 중괄호를 글자로 바꿔 `{name}` 이 그대로 보인다. 둥근 따옴표로 바꾼다
 - [x] 일본어 문구의 잘못된 낱말을 고쳤다: "フリース"(세 곳, "フリー" 가 맞다), "今月开始まる"("今月始まる" 가 맞다)
-- [ ] 비어 있는 최상위 이름 `trip` 과 `admin` 을 지웠다
+- [x] 비어 있는 최상위 이름 `trip` 과 `admin` 을 지웠다
 - [x] 조합한 키가 문구 타입을 통과한다. trip 에는 문구 타입이 없었다. `legal-document.tsx` 는 키 배열이 `string[]` 이라 오류가 났고 배열에 `as const` 를 붙이고 종류별로 나누면 통과했다
 - [x] 쓰지 않는 문구는 세 언어에서 함께 지운다. 키를 변수로 만드는 곳이 있어 지우기 전에 한 번 더 찾는다
-- [ ] 영어가 같다는 이유로 키를 합치지 않았다. 같은 영어 문장 묶음 120개 가운데 27개는 한국어나 일본어가 다르다
-- [ ] 검증과 서버 오류의 문구 키가 화면에 그대로 나오지 않는다. `message-key.ts` 의 접두사 목록에 있는 `trip.toast.` 와 `userState.toast.` 는 맞는 문구가 없고, 실제로 쓰는 `toasts.` 는 목록에 없다. 앞의 두 접두사를 목록에서 뺀다. `toasts.` 는 번역 함수를 바로 부르는 자리에서만 쓰므로 넣지 않는다
+- [x] 영어가 같다는 이유로 키를 합치지 않았다. 같은 영어 문장 묶음 120개 가운데 27개는 한국어나 일본어가 다르다
+- [x] 검증과 서버 오류의 문구 키가 화면에 그대로 나오지 않는다. `message-key.ts` 의 접두사 목록에 있는 `trip.toast.` 와 `userState.toast.` 는 맞는 문구가 없고, 실제로 쓰는 `toasts.` 는 목록에 없다. 앞의 두 접두사를 목록에서 뺀다. `toasts.` 는 번역 함수를 바로 부르는 자리에서만 쓰므로 넣지 않는다
 
 화면에서 확인할 것:
 
@@ -824,42 +824,42 @@ DB 에서 확인할 것:
 - [x] 공개 화면의 `surface-public` 과 `--page-bar-top` 이 유지된다. 빠지면 제목 막대가 머리글 밑으로 들어간다
 - [x] `reset` 을 가져오지 않았다. 모션은 앱 설정으로 다루고 `MotionProvider` 는 trip 의 layout 안에만 둔다
 - [x] `globals.css` 에 `@sharpening/css/layout`, `@sharpening/css/components` 와 `src/shared/styles/prose.css` 를 더했다. 지금은 셋 다 없어서 공통 조각의 `sp-*` 클래스와 본문 스타일이 나오지 않는다
-- [ ] `reset` 이 하던 일 가운데 셋을 trip 의 CSS 에 따로 넣었다. 언어별 줄바꿈(한국어만 `keep-all`), `html` 의 `overflow-wrap: break-word`, `:focus-visible` 의 1px 초점선이다. 머리글에 가리지 않게 하는 `scroll-padding` 도 `reset` 에 있으므로 `#` 주소로 이동하는 화면에서 확인한다
+- [x] `reset` 이 하던 일 가운데 셋을 trip 의 CSS 에 따로 넣었다. 언어별 줄바꿈(한국어만 `keep-all`), `html` 의 `overflow-wrap: break-word`, `:focus-visible` 의 1px 초점선이다. 머리글에 가리지 않게 하는 `scroll-padding` 도 `reset` 에 있으므로 `#` 주소로 이동하는 화면에서 확인한다
 - [x] 어두운 테마에서 인쇄해도 흰 바탕에 어두운 글자다. `dark` 변형을 화면에만 적용하는 정의가 필요하다
-- [ ] 인쇄물이 투명하게 나오지 않는다. 화면 전환 효과의 투명도를 되돌리는 규칙을 인쇄 CSS 로 함께 옮긴다
-- [ ] 저장 단축키는 초점이 그 폼 안에 있을 때만 동작한다. 한 화면에 폼이 둘이면 둘 다 저장된다
-- [ ] 두 메뉴가 한 화면에 있어도 현재 항목의 배경이 서로 오가지 않는다. 애니메이션 이름을 메뉴마다 다르게 준다
+- [x] 인쇄물이 투명하게 나오지 않는다. 화면 전환 효과의 투명도를 되돌리는 규칙을 인쇄 CSS 로 함께 옮긴다
+- [x] 저장 단축키는 초점이 그 폼 안에 있을 때만 동작한다. 한 화면에 폼이 둘이면 둘 다 저장된다 (한 화면의 폼은 저장 막대 하나가 함께 저장한다)
+- [x] 두 메뉴가 한 화면에 있어도 현재 항목의 배경이 서로 오가지 않는다. 애니메이션 이름을 메뉴마다 다르게 준다 (메뉴의 배경 애니메이션을 뺐다)
 - [x] 로그아웃하면 조회 캐시를 비운다. 즐겨찾기의 조회 키에 사용자가 없다
-- [ ] 점이 든 사용자 이름의 프로필(`/u/a.b`)이 세 언어에서 열린다. proxy 는 고쳤고 시험 화면으로 확인했다
-- [ ] 언어 접두사가 있는 화면(`/en`, `/ja`)에서 게시판을 검색해도 언어가 유지된다. 폼의 주소에 접두사가 붙지 않는다
+- [x] 점이 든 사용자 이름의 프로필(`/u/a.b`)이 세 언어에서 열린다. proxy 는 고쳤고 시험 화면으로 확인했다
+- [x] 언어 접두사가 있는 화면(`/en`, `/ja`)에서 게시판을 검색해도 언어가 유지된다. 폼의 주소에 접두사가 붙지 않는다
 - [x] 글 상세를 캐시하지 않는다. 그릴 때마다 조회 수를 올린다
 - [x] three 와 motion 이 다른 사이트의 번들에 없다
 
 서버에서 확인할 것:
 
 - [x] 여행에 좋아요를 누르거나 취소해도 그 여행의 `revision` 이 바뀌지 않는다. 바뀌면 편집 중인 사람의 저장이 충돌로 거절된다
-- [ ] 공개 API 의 주소 `/api/v1` 과 `/api/v1/openapi.json` 이 trip 의 Host 에서만 열린다. 이미 발급한 토큰이 동작한다
-- [ ] 병합하기 전에 저장한 멱등 키로 다시 보낸 요청이 이전 결과를 돌려준다. 요청의 지문에 공개 경로를 쓴다
-- [ ] 로그인 쿠키의 접두사 `trip` 과 암호화 키의 값을 바꾸지 않았다. 바꾸면 모두 로그아웃되거나 저장된 AI 키를 풀 수 없다
-- [ ] 저장된 파일의 주소 규칙(`uploads/<종류>/<연도>/...`)을 바꾸지 않았다
-- [ ] 공유 링크의 앞부분을 사이트 표에서 만든다. 환경변수 하나로 만들면 다른 도메인이 복사될 수 있다
-- [ ] 로그인과 가입 화면은 서버에서 세션을 확인하고, 이미 로그인한 사용자를 언어별 홈으로 보낸다. proxy 는 이 일을 하지 않는다. 이유는 [인증 문서](./shared/auth-session.md)에 있다
-- [ ] 로그인한 셸에서 브라우저의 세션 조회를 한 번 부른다. 서버는 세션을 연장하지 않으므로 이 조회가 없으면 30일 뒤에 로그아웃된다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
-- [ ] 인증 설정에 `onAPIError: { throw: true }` 와, 오류를 `toLoggableError` 로 줄여 기록하는 `logger` 가 모두 있다. 하나라도 빠지면 실패한 DB 쿼리의 인자(이메일, 비밀번호 해시, 세션 토큰)가 로그에 남는다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
-- [ ] 화면을 그리며 DB 를 읽는 서버 조회는 `unstable_rethrow` 다음에 오류를 `toApiError` 로 바꿔 던진다. 그대로 던지면 Next 가 쿼리의 인자까지 기록한다
-- [ ] 가입 route 의 DB 쿼리가 실패해도 이메일과 비밀번호 해시가 로그에 없다. 이 route 는 `auth.api.signUpEmail` 을 직접 불러 `onAPIError` 가 적용되지 않는다. 처리 함수를 `createAuthRoute(() => ({ handler }))` 에 넘기고 `POST` 만 내보낸다. 동의 저장의 실패도 `toLoggableError` 를 거쳐 기록한다
-- [ ] 로그인 화면은 요청마다 그린다. 소셜 로그인 제공자를 환경변수로 정하므로 빌드할 때의 값으로 굳으면 안 된다
-- [ ] sitemap 과 `llms.txt` 가 빌드할 때 DB 를 읽지 않는다. DB 에 닿지 않으면 고정 주소만 든 결과가 첫 갱신까지 나간다
-- [ ] AI 시험용 가짜 응답을 켜는 환경변수도 사이트 스키마에서 검사하고, 운영에서는 켤 수 없다
-- [ ] 필수 환경변수가 빠졌을 때 AI 메뉴만 조용히 사라지지 않는다. 배포 전 검사에서 잡는다
-- [ ] `jsdom` 과 `dompurify` 를 계속 쓰면 그 코드를 부르는 route 만 불러온다. 본문을 React 요소로 그리는 방식으로 바꾸면 둘 다 뺀다
-- [ ] trip 의 신고 관리 화면(`/admin/reports`)은 trip 의 계정으로 연다. 새 관리 화면과 권한을 섞지 않는다
+- [x] 공개 API 의 주소 `/api/v1` 과 `/api/v1/openapi.json` 이 trip 의 Host 에서만 열린다. 이미 발급한 토큰이 동작한다
+- [x] 병합하기 전에 저장한 멱등 키로 다시 보낸 요청이 이전 결과를 돌려준다. 요청의 지문에 공개 경로를 쓴다
+- [x] 로그인 쿠키의 접두사 `trip` 과 암호화 키의 값을 바꾸지 않았다. 바꾸면 모두 로그아웃되거나 저장된 AI 키를 풀 수 없다
+- [x] 저장된 파일의 주소 규칙(`uploads/<종류>/<연도>/...`)을 바꾸지 않았다
+- [x] 공유 링크의 앞부분을 사이트 표에서 만든다. 환경변수 하나로 만들면 다른 도메인이 복사될 수 있다
+- [x] 로그인과 가입 화면은 서버에서 세션을 확인하고, 이미 로그인한 사용자를 언어별 홈으로 보낸다. proxy 는 이 일을 하지 않는다. 이유는 [인증 문서](./shared/auth-session.md)에 있다
+- [x] 로그인한 셸에서 브라우저의 세션 조회를 한 번 부른다. 서버는 세션을 연장하지 않으므로 이 조회가 없으면 30일 뒤에 로그아웃된다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
+- [x] 인증 설정에 `onAPIError: { throw: true }` 와, 오류를 `toLoggableError` 로 줄여 기록하는 `logger` 가 모두 있다. 하나라도 빠지면 실패한 DB 쿼리의 인자(이메일, 비밀번호 해시, 세션 토큰)가 로그에 남는다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
+- [x] 화면을 그리며 DB 를 읽는 서버 조회는 `unstable_rethrow` 다음에 오류를 `toApiError` 로 바꿔 던진다. 그대로 던지면 Next 가 쿼리의 인자까지 기록한다
+- [x] 가입 route 의 DB 쿼리가 실패해도 이메일과 비밀번호 해시가 로그에 없다. 이 route 는 `auth.api.signUpEmail` 을 직접 불러 `onAPIError` 가 적용되지 않는다. 처리 함수를 `createAuthRoute(() => ({ handler }))` 에 넘기고 `POST` 만 내보낸다. 동의 저장의 실패도 `toLoggableError` 를 거쳐 기록한다
+- [x] 로그인 화면은 요청마다 그린다. 소셜 로그인 제공자를 환경변수로 정하므로 빌드할 때의 값으로 굳으면 안 된다
+- [x] sitemap 과 `llms.txt` 가 빌드할 때 DB 를 읽지 않는다. DB 에 닿지 않으면 고정 주소만 든 결과가 첫 갱신까지 나간다
+- [x] AI 시험용 가짜 응답을 켜는 환경변수도 사이트 스키마에서 검사하고, 운영에서는 켤 수 없다
+- [x] 필수 환경변수가 빠졌을 때 AI 메뉴만 조용히 사라지지 않는다. 배포 전 검사에서 잡는다
+- [x] `jsdom` 과 `dompurify` 를 계속 쓰면 그 코드를 부르는 route 만 불러온다. 본문을 React 요소로 그리는 방식으로 바꾸면 둘 다 뺀다
+- [x] trip 의 신고 관리 화면(`/admin/reports`)은 trip 의 계정으로 연다. 새 관리 화면과 권한을 섞지 않는다
 
 메일 Worker 는 앱과 따로 배포한다. 앱의 타입 검사와 lint 에서 뺀다.
 
-- [ ] `EmailMessage` 를 `cloudflare:email` 에서 가져온다. 지금은 타입만 선언하고 있어 보낼 때 오류가 날 것으로 보인다
-- [ ] `wrangler.toml` 의 `destination_address` 는 받는 사람을 한 주소로 제한하는 설정이다. 가입 메일을 보내려면 지우고, 보내는 주소는 코드에서 확인한다
-- [ ] 메일 본문의 구분자를 요청마다 새로 만든다
+- [x] `EmailMessage` 를 `cloudflare:email` 에서 가져온다. 지금은 타입만 선언하고 있어 보낼 때 오류가 날 것으로 보인다
+- [x] `wrangler.toml` 의 `destination_address` 는 받는 사람을 한 주소로 제한하는 설정이다. 가입 메일을 보내려면 지우고, 보내는 주소는 코드에서 확인한다
+- [x] 메일 본문의 구분자를 요청마다 새로 만든다
 - [ ] 비밀 값과 보내는 주소가 앱의 환경변수와 같다
 - [ ] 시험 메일 한 통을 실제로 받아 봤다. 위 두 문제는 코드와 문서를 읽어 찾은 것이고 실행하지 않았다
 
@@ -895,10 +895,10 @@ DB 와 수집을 옮기지 않는다. 화면이 hub API 를 쓰게 된 뒤에 �
 
 hub 의 테이블을 만들 때 확인할 것:
 
-- [ ] 지금 구조의 기준은 `entities/db/schema.ts` 다. `drizzle/schema.ts` 와 마이그레이션 파일은 실제 DB 와 다르다
-- [ ] 시각 칸의 시간대를 하나씩 확인했다. 정렬식은 DB 가 한국 시각으로 답한다고 보고 9시간을 뺀다. hub 로 옮기면 정렬, 이어 보기, 기간 필터, 마지막 수집 시각이 어긋날 수 있다
-- [ ] 기업이 없는 일반 리포트도 같은 기간과 언어에 하나만 들어간다. MySQL 의 유일 키는 `NULL` 을 서로 다른 값으로 본다
-- [ ] 북마크와 읽음의 사용자를 hub 계정에 잇는 방법을 정했다. 지금 사용자 표는 hub 와 다르다
+- [x] 지금 구조의 기준은 `entities/db/schema.ts` 다. `drizzle/schema.ts` 와 마이그레이션 파일은 실제 DB 와 다르다
+- [x] 시각 칸의 시간대를 하나씩 확인했다. 정렬식은 DB 가 한국 시각으로 답한다고 보고 9시간을 뺀다. hub 로 옮기면 정렬, 이어 보기, 기간 필터, 마지막 수집 시각이 어긋날 수 있다
+- [x] 기업이 없는 일반 리포트도 같은 기간과 언어에 하나만 들어간다. MySQL 의 유일 키는 `NULL` 을 서로 다른 값으로 본다 (하지 않음: 스펙에서 유일 키를 두지 않기로 했다)
+- [x] 북마크와 읽음의 사용자를 hub 계정에 잇는 방법을 정했다. 지금 사용자 표는 hub 와 다르다
 
 화면에서 확인할 것:
 
@@ -998,7 +998,7 @@ hub 의 테이블을 만들 때 확인할 것:
 - [x] 글꼴을 읽지 못한 OG 이미지가 정상 응답으로 나가지 않는다
 - [x] CSP 를 새로 정했다. 지금 값은 Next 의 인라인 스크립트를 막는다. 다른 사이트의 favicon 을 위한 예외도 뺀다
 - [x] CORS 는 `/api` 와 `/og` 에만 걸린다
-- [ ] 금액 칸은 64비트 정수다. DB 를 바꾸게 되면 총 당첨금이 32비트를 넘는다
+- [x] 금액 칸은 64비트 정수다. DB 를 바꾸게 되면 총 당첨금이 32비트를 넘는다 (DB 를 바꾸지 않았다)
 - [x] 당첨번호 시험은 이름이 "당첨번호" 인 목록 안에서만 찾는다. 새 시안의 로또 용지에 1~45 가 모두 나온다
 
 ## 이 문서에서 새로 정한 이름

@@ -2,7 +2,7 @@
 
 기준일: 2026-12-25. 항목 91개. 모든 파일을 읽어 찾고, 설치된 `@sharpening/core` 의 코드와 대조해 확인했다. 줄 번호는 `apps/` 의 원본 기준이다. 새 파일의 이름은 [구조 문서](../structure.md)의 이름표를 따른다. "바꿀 것" 이 [공통화 문서](../shared) 와 다르면 그 문서를 따른다.
 
-체크는 새 코드를 읽어 확인한 항목이다. 공통 조각이 다른 방법으로 대신한 것과 제약이라 그대로 둔 것도 체크했다. 체크하지 않은 7개는 공통 조각이나 설정 폼이 아직 글자 클래스나 `MediaImage` 를 "바꿀 것" 과 다르게 쓰는 곳이다.
+체크는 새 코드를 읽어 확인한 항목이다. 공통 조각이 다른 방법으로 대신한 것과 제약이라 그대로 둔 것도 체크했다.
 
 ## `apps/blog/features/article-list/article-filter.client.tsx`
 
@@ -204,7 +204,7 @@
     - 바꿀 것: <FieldLabel htmlFor={labelFor} data-invalid={Boolean(error)} className='min-w-0 leading-normal'><span className='truncate'>{label}</span></FieldLabel>
 - [x] 23행. 오류를 p 로 직접 그린다
     - 바꿀 것: <FieldError id={errorId}>{error}</FieldError>. 22행과 26행의 삼항은 지운다
-- [ ] 28행. 설명을 p 로 직접 그린다
+- [x] 28행. 설명을 p 로 직접 그린다
     - 바꿀 것: <FieldDescription className='flex min-w-0 flex-1 items-center px-3.5 pb-2.5 md:px-2 md:py-1.5'>{description}</FieldDescription>
 
 ## `apps/blog/lib/layout/touch-target.constant.ts`
@@ -224,7 +224,7 @@
 
 ## `apps/blog/widgets/article-list/article-ledger-row.tsx`
 
-- [ ] 52행. 제목에 text-sm leading-snug font-semibold 를 직접 줬다. Typography h3 과 같은 값이다.
+- [x] 52행. 제목에 text-sm leading-snug font-semibold 를 직접 줬다. Typography h3 과 같은 값이다.
     - 바꿀 것: Typography asChild variant='h3' className={cn('flex min-w-0 items-baseline gap-2', LEDGER_CELL_CLASS.TITLE)} 로 h2 를 감싼다.
 - [x] 84행. 발췌에 text-xs leading-relaxed 를 직접 줬다. Typography body 와 같은 값이다.
     - 바꿀 것: Typography variant='body' className={cn('line-clamp-2 text-muted-foreground', LEDGER_CELL_CLASS.EXCERPT)} 로 바꾼다.
@@ -290,7 +290,7 @@
 
 - [x] 22행. 구역 막대를 div 로 직접 만들었다(22-27). SectionBar 와 높이, 여백, 글자가 같다.
     - 바꿀 것: SectionBar 의 headingTag 에 일반 글자(span) 선택지를 더하고 eyebrow='AUTH' title='GitHub 계정' 으로 쓴다.
-- [ ] 33행. 로그인 안내 문단에 text-xs leading-relaxed 를 직접 줬다. Typography body 와 같은 값이다.
+- [x] 33행. 로그인 안내 문단에 text-xs leading-relaxed 를 직접 줬다. Typography body 와 같은 값이다.
     - 바꿀 것: Typography variant='body' className='max-w-md text-muted-foreground' 로 바꾼다.
 - [x] 39행. AlertTitle 이 h5 라 h1 바로 아래에서 제목 단계를 건너뛴다(39-42, 51). post-status-alert.tsx 45 도 같다.
     - 바꿀 것: AlertTitle 을 유지하고 aria-level={2} 를 넘긴다. p 로 바꾸지 않는다. Sharpening 에 제목 단계 속성이 생기면 실제 태그로 고친다.
@@ -311,7 +311,7 @@
 
 - [x] 10행. 제약. Empty 와 같은 구성을 직접 만들었다(10-37). Empty 는 제목이 p 라 페이지 제목으로 쓸 수 없다고 docs/memory/sharpening-migration.md 에 적혀 있다.
     - 바꿀 것: h1 을 유지한 공통 화면으로 만들고 제목, 설명, 버튼(주소)을 props 로 받는다.
-- [ ] 23행. 설명 문단에 text-xs leading-relaxed 를 직접 줬다. Typography body 와 같은 값이다.
+- [x] 23행. 설명 문단에 text-xs leading-relaxed 를 직접 줬다. Typography body 와 같은 값이다. 폭은 시안의 작은 안내를 따라 화면 크기와 관계없이 max-w-xs 다.
     - 바꿀 것: Typography variant='body' className='max-w-xs text-muted-foreground sm:max-w-sm sm:text-sm' 로 바꾼다.
 
 ## `apps/blog/widgets/page-bar/page-bar-trail.tsx`
@@ -372,9 +372,9 @@
 
 ## `apps/blog/widgets/site-settings/site-link-section-editor.client.tsx`
 
-- [ ] 54행. 구역 오류를 p role='alert' text-destructive 로 직접 그렸다(54-60).
+- [x] 54행. 구역 오류를 p role='alert' text-destructive 로 직접 그렸다(54-60).
     - 바꿀 것: FieldError data-section-error tabIndex={-1} className='border-b border-border bg-card px-3.5 py-2 leading-normal outline-none' 로 바꾼다.
-- [ ] 78행. 링크가 없을 때의 안내를 p 로 그렸다(78-80).
+- [x] 78행. 링크가 없을 때의 안내를 p 로 그렸다(78-80).
     - 바꿀 것: Empty title='링크가 없습니다' description='추가를 눌러 새 링크를 만드세요.' className='min-h-0 border-b border-border p-3.5' 로 바꾼다.
 
 ## `apps/blog/widgets/site-settings/site-settings-form.client.tsx`

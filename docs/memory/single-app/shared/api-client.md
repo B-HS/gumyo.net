@@ -66,12 +66,12 @@ parseApiResponse<S extends z.ZodType>(response: Response, schema: S): Promise<z.
 
 - [x] 로그인하지 않은 세션 조회(200 에 본문 `null`)를 오류로 읽지 않는다
 - [x] 상태가 200 이어도 `success` 가 `false` 면 오류다
-- [ ] hub 의 오류 코드와 문구가 화면까지 온다. blog 는 모르는 코드를 상태별 코드로 바꾸고 문구를 버렸다
+- [x] hub 의 오류 코드와 문구가 화면까지 온다. blog 는 모르는 코드를 상태별 코드로 바꾸고 문구를 버렸다
 - [x] 일정과 일정 그룹 삭제는 204 라서 `z.void()` 를 쓴다
 - [x] 파일과 폴더 삭제, 파일 수정, AI 모델 갱신은 `data` 가 있는 200 이다. `z.void()` 를 넘기면 실패하므로 데이터 스키마나 `createApiDataSchema(z.unknown())` 를 쓴다
-- [ ] 쪽 정보의 `totalPages` 를 필수로 두고 storage 화면의 직접 계산을 지웠다
+- [x] 쪽 정보의 `totalPages` 를 필수로 두고 storage 화면의 직접 계산을 지웠다
 - [x] 봉투가 없는 AI 응답을 통과시키지 않는다. calendar 는 통과시켰다
-- [ ] trip 의 `AiMessage`, `AiJob` 은 타입이 `Date` 지만 JSON 으로 받으면 문자열이다. 스키마에서 변환하거나 타입을 문자열로 고쳤다
+- [x] trip 의 `AiMessage`, `AiJob` 은 타입이 `Date` 지만 JSON 으로 받으면 문자열이다. 스키마에서 변환하거나 타입을 문자열로 고쳤다
 - [x] JSON 이 아닌 오류 응답(예: 게이트웨이의 HTML)에서 해석 오류가 그대로 나오지 않는다
 
 ## 오류 클래스와 공통 코드
@@ -138,18 +138,18 @@ HTTP_STATUS = { NETWORK_FAILURE: 0, OK: 200, BAD_REQUEST: 400, ... } as const
 
 확인할 것:
 
-- [ ] trip 공개 API 가 412, 428 을, 이미지 업로드가 503 을 그대로 돌려준다. 던지는 곳은 `apps/trip/entities/trip/trip.repository.ts` 5곳, `apps/trip/entities/ai/ai.repository.ts` 1곳, `apps/trip/shared/lib/developer-api-handler.ts` 2곳, `apps/trip/app/api/uploads/route.ts` 1곳, `apps/trip/shared/lib/r2.ts` 1곳이다
-- [ ] `apps/trip/shared/lib/api-rate-limit.ts` 의 셋째 인자를 `{ details }` 로 바꿨다
-- [ ] trip 에서 문구 없이 던진 오류가 코드 문자열이 아니라 번역된 문구로 보인다. 지금은 `message` 의 기본값이 번역 키다. `translateMessage` 가 코드도 번역 키 표에서 찾게 한다
-- [ ] iidx-rank 의 `getApiErrorCode` 를 남겼다. `ApiError` 가 아닌 오류, `NETWORK`, `INVALID_RESPONSE` 는 `REQUEST_FAILED` 로 바꾼다. 크롬 확장 프로그램과의 계약(`apps/iidx-rank/docs/E-AMUSEMENT.md`)이다
-- [ ] iidx-rank 서버가 보낸 `INTERNAL_ERROR` 는 `REQUEST_FAILED` 로 바꾸지 않는다
-- [ ] blog 에서 새 글 저장이 상태 0 이나 500 이상으로 실패하면 "저장 여부를 확인하지 못함" 으로 멈춘다. 코드로만 가리면 502, 503 에서 자동 저장이 다시 돌아 글이 두 번 만들어진다. 대상은 `apps/blog/features/editor/use-editor-controller.ts` 의 `UNCONFIRMED_CREATE_CODES` 다
-- [ ] blog 편집기가 코드 없는 409(`CONFLICT`)도 글 충돌로 다룬다. 지금은 409 를 `BLOG_POST_CONFLICT` 로 바꾼다
-- [ ] blog 의 문구 표에 없는 코드가 와도 기본 문구가 나온다. `EDITOR_ERROR_MESSAGE` 는 모든 코드가 있다고 가정한다
-- [ ] blog 에서 `ApiFailureCode` 를 쓰던 타입을 `string` 으로 고쳤다. 댓글, 로그, 글 관리, 사이트 설정, 편집기에 있다
-- [ ] blog 미리보기(`apps/blog/app/(editor)/preview/[id]/page.tsx`)가 401 과 403 을 상태로 가려 404 를 보인다
-- [ ] storage 는 `ApiError` 가 아닌 오류에 `errorUnknown` 을, `NETWORK` 에 `errorNetwork` 를 보인다. `apps/storage/app/error.tsx` 도 코드를 그대로 보이지 않는다
-- [ ] calendar 의 토스트에 `NETWORK` 같은 코드가 나오지 않는다. `apps/calendar/entities/calendar/query.ts` 8곳, `apps/calendar/entities/ai/query.ts`, `apps/calendar/widgets/ai-chat/ai-chat-widget.tsx` 가 `error.message` 를 그대로 쓴다
+- [x] trip 공개 API 가 412, 428 을, 이미지 업로드가 503 을 그대로 돌려준다. 던지는 곳은 `apps/trip/entities/trip/trip.repository.ts` 5곳, `apps/trip/entities/ai/ai.repository.ts` 1곳, `apps/trip/shared/lib/developer-api-handler.ts` 2곳, `apps/trip/app/api/uploads/route.ts` 1곳, `apps/trip/shared/lib/r2.ts` 1곳이다
+- [x] `apps/trip/shared/lib/api-rate-limit.ts` 의 셋째 인자를 `{ details }` 로 바꿨다
+- [x] trip 에서 문구 없이 던진 오류가 코드 문자열이 아니라 번역된 문구로 보인다. 지금은 `message` 의 기본값이 번역 키다. `translateMessage` 가 코드도 번역 키 표에서 찾게 한다
+- [x] iidx-rank 의 `getApiErrorCode` 를 남겼다. `ApiError` 가 아닌 오류, `NETWORK`, `INVALID_RESPONSE` 는 `REQUEST_FAILED` 로 바꾼다. 크롬 확장 프로그램과의 계약(`apps/iidx-rank/docs/E-AMUSEMENT.md`)이다
+- [x] iidx-rank 서버가 보낸 `INTERNAL_ERROR` 는 `REQUEST_FAILED` 로 바꾸지 않는다
+- [x] blog 에서 새 글 저장이 상태 0 이나 500 이상으로 실패하면 "저장 여부를 확인하지 못함" 으로 멈춘다. 코드로만 가리면 502, 503 에서 자동 저장이 다시 돌아 글이 두 번 만들어진다. 대상은 `apps/blog/features/editor/use-editor-controller.ts` 의 `UNCONFIRMED_CREATE_CODES` 다
+- [x] blog 편집기가 코드 없는 409(`CONFLICT`)도 글 충돌로 다룬다. 지금은 409 를 `BLOG_POST_CONFLICT` 로 바꾼다
+- [x] blog 의 문구 표에 없는 코드가 와도 기본 문구가 나온다. `EDITOR_ERROR_MESSAGE` 는 모든 코드가 있다고 가정한다
+- [x] blog 에서 `ApiFailureCode` 를 쓰던 타입을 `string` 으로 고쳤다. 댓글, 로그, 글 관리, 사이트 설정, 편집기에 있다
+- [x] blog 미리보기(`apps/blog/app/(editor)/preview/[id]/page.tsx`)가 401 과 403 을 상태로 가려 404 를 보인다
+- [x] storage 는 `ApiError` 가 아닌 오류에 `errorUnknown` 을, `NETWORK` 에 `errorNetwork` 를 보인다. `apps/storage/app/error.tsx` 도 코드를 그대로 보이지 않는다
+- [x] calendar 의 토스트에 `NETWORK` 같은 코드가 나오지 않는다. `apps/calendar/entities/calendar/query.ts` 8곳, `apps/calendar/entities/ai/query.ts`, `apps/calendar/widgets/ai-chat/ai-chat-widget.tsx` 가 `error.message` 를 그대로 쓴다
 
 ## hub 주소와 쿼리 조립
 
@@ -193,11 +193,11 @@ createServerHubUrl(path: string, query?: HubQuery): string
 
 - [x] `process.env.NEXT_PUBLIC_HUB_API_URL` 을 코드에 그대로 적었다. 변수 이름을 조립하면 브라우저 코드에 값이 들어가지 않는다
 - [x] hub 주소 없이 띄운 운영 서버는 hub 를 부르는 순간 이름을 알리는 오류를 낸다. 빌드는 끝나므로 배포 전에 막는 일은 `check:env` 가 맡는다
-- [ ] 환경변수 없이 blog 와 resume 를 개발로 띄워도 운영 API 를 부르지 않는다. 지금은 운영 주소가 기본값이다. `docs/HANDOFF.md`, `docs/ARCHITECTURE.md`, `docs/memory/workspace-pitfalls.md` 의 안내를 함께 고친다
+- [x] 환경변수 없이 blog 와 resume 를 개발로 띄워도 운영 API 를 부르지 않는다. 지금은 운영 주소가 기본값이다. `docs/HANDOFF.md`, `docs/ARCHITECTURE.md`, `docs/memory/workspace-pitfalls.md` 의 안내를 함께 고친다. 새 앱은 `http://localhost:9999` 가 기본값이다. `HANDOFF.md` 와 `workspace-pitfalls.md` 에 남은 안내는 옛 앱을 따로 띄울 때의 것이다
 - [x] storage 의 CSP `connect-src` 가 새 환경변수의 hub 주소와 업로드 주소를 담는다. 이름만 바꾸고 CSP 를 놓치면 브라우저 요청이 막힌다
 - [x] storage 내려받기에서 `/api/` 로 시작하는 주소 앞에 hub 주소가 붙는다
 - [x] 글 목록의 `isNotice`, `tagIds` 같은 조건이 이전과 같은 쿼리로 나간다
-- [ ] `docs/utils/local-hub/stack.ts` 의 환경변수 이름을 바꿨다
+- [x] `docs/utils/local-hub/stack.ts` 의 환경변수 이름을 바꿨다. 이름은 `sites.ts` 에 있다
 
 ## 브라우저에서 부르는 fetch
 
@@ -248,18 +248,18 @@ fetchHub: HubRequest
 
 확인할 것:
 
-- [ ] iidx-rank 확장 프로그램 가져오기가 `X-Import-Channel: extension` 을 보내고 기록의 경로가 `extension` 으로 남는다
-- [ ] calendar AI 답변을 중지하거나 답변 중에 새 질문을 보내도 오류 토스트가 뜨지 않는다. 화면은 `error.name === 'AbortError'` 로 중지를 가린다
+- [x] iidx-rank 확장 프로그램 가져오기가 `X-Import-Channel: extension` 을 보내고 기록의 경로가 `extension` 으로 남는다
+- [x] calendar AI 답변을 중지하거나 답변 중에 새 질문을 보내도 오류 토스트가 뜨지 않는다. 화면은 `error.name === 'AbortError'` 로 중지를 가린다
 - [x] 연결 중일 때와 본문을 읽는 중일 때 취소해도 `AbortError` 가 남는다
-- [ ] 이미지 업로드(`FormData`)가 iidx-rank 와 trip 에서 된다
-- [ ] iidx-rank 의 `cache: 'no-store'` 를 뺐고, 서버 응답의 `private, no-store` 는 남아 있다
-- [ ] trip 의 `clientFetch` 호출 13곳과 AI 화면의 fetch 세 곳에 응답 스키마가 있다
+- [x] 이미지 업로드(`FormData`)가 iidx-rank 와 trip 에서 된다
+- [x] iidx-rank 의 `cache: 'no-store'` 를 뺐고, 서버 응답의 `private, no-store` 는 남아 있다
+- [x] trip 의 `clientFetch` 호출 13곳과 AI 화면의 fetch 세 곳에 응답 스키마가 있다
 - [x] calendar 의 요청 변환을 옮겼다: 종일 일정의 종료일 하루 더하기와 빼기, 그룹 해제를 `null` 로 보내기, 넘기지 않은 `groupId` 를 본문에서 빼기, 상태를 대문자로 보내기, 보내기 전 입력 검사
 - [x] calendar 구독이 없으면(`CALENDAR_SUBSCRIPTION_NOT_FOUND`) 새로 만든다
 - [x] calendar 의 AI 제공자와 모델 조회는 재시도하지 않고, 제공자가 없으면 모델을 조회하지 않는다
-- [ ] storage 에서 세션이 만료된 채 변경하면 로그인 화면으로 간다
-- [ ] storage 여러 개 삭제에서 일부만 실패하면 실패한 수가 나온다
-- [ ] 로컬에서는 `docs/utils/local-hub` 의 중계를 거친다. hub 는 localhost 출처를 받지 않는다. 새 개발 주소를 중계의 허용 목록에 넣었다
+- [x] storage 에서 세션이 만료된 채 변경하면 로그인 화면으로 간다
+- [x] storage 여러 개 삭제에서 일부만 실패하면 실패한 수가 나온다
+- [x] 로컬에서는 `docs/utils/local-hub` 의 중계를 거친다. hub 는 localhost 출처를 받지 않는다. 새 개발 주소를 중계의 허용 목록에 넣었다
 
 예외로 두는 요청:
 
@@ -312,15 +312,15 @@ fetchAsViewerOrNull<S extends z.ZodType>(path: string, schema: S, query?: HubQue
 확인할 것:
 
 - [x] 조회 옵션 파일이 `hub-server-fetch.ts` 를 가져오지 않는다. 가져오면 브라우저 빌드가 실패한다
-- [ ] resume 의 서버 조회를 `src/entities/web-resume/web-resume.server.ts` 로 나눴다. 쓰는 곳은 언어별 화면, 언어별 레이아웃, sitemap 이다
-- [ ] resume 화면은 `prefetchQuery` 가 아니라 `fetchQuery` 로 받는다. 조회가 실패하면 빈 화면을 캐시하지 않고 오류가 난다
-- [ ] storage 첫 화면의 폴더, 파일, 용량과 calendar 첫 화면의 일정, 그룹이 서버에서 온다
-- [ ] 없는 글은 `fetchPublicOrNull` 이 `null` 을 돌려줘 404 화면이 된다
+- [x] resume 의 서버 조회를 `src/entities/web-resume/web-resume.server.ts` 로 나눴다. 쓰는 곳은 언어별 화면, 언어별 레이아웃, sitemap 이다
+- [x] resume 화면은 `prefetchQuery` 가 아니라 `fetchQuery` 로 받는다. 조회가 실패하면 빈 화면을 캐시하지 않고 오류가 난다
+- [x] storage 첫 화면의 폴더, 파일, 용량과 calendar 첫 화면의 일정, 그룹이 서버에서 온다
+- [x] 없는 글은 `fetchPublicOrNull` 이 `null` 을 돌려줘 404 화면이 된다
 - [x] 서버의 조회와 action 에서는 다른 이름의 쿠키(테마, 언어, 사이드바)가 hub 로 가지 않는다. proxy 가 넘기는 `/api/auth` 는 브라우저가 보낸 쿠키를 그대로 전달한다
-- [ ] 쿠키 이름 앞에 `__Secure-` 가 붙은 운영에서도 로그인이 유지된다
-- [ ] 세션이 만료된 채 calendar 를 열면 오류 화면이 아니라 로그인 화면으로 간다
-- [ ] 글 검색에서 hub 의 방문자별 한도가 방문자마다 따로 계산된다. 검색 요청에만 방문자 주소를 `X-Forwarded-For` 로 넘기고 그 요청은 캐시하지 않는다
-- [ ] 검색이 429 를 받으면 목록을 유지하고 다시 시도하라고 안내한다(점검 blog-01)
+- [x] 쿠키 이름 앞에 `__Secure-` 가 붙은 운영에서도 로그인이 유지된다
+- [x] 세션이 만료된 채 calendar 를 열면 오류 화면이 아니라 로그인 화면으로 간다
+- [x] 글 검색에서 hub 의 방문자별 한도가 방문자마다 따로 계산된다. 검색 요청에만 방문자 주소를 `X-Forwarded-For` 로 넘기고 그 요청은 캐시하지 않는다
+- [x] 검색이 429 를 받으면 목록을 유지하고 다시 시도하라고 안내한다(점검 blog-01)
 
 ## Server Action 실행기와 결과
 
@@ -367,10 +367,10 @@ runHubAction<I extends z.ZodType, R extends z.ZodType>(options: { input: unknown
 - [x] hub 와 연결이 끊기면 `INTERNAL_ERROR` 가 아니라 `NETWORK` 다. blog 는 `TypeError` 를 바꿨으므로 `requestAsViewer` 가 먼저 바꿔야 한다
 - [x] hub 응답을 `schema.parse` 로 검사하지 않는다. `ZodError` 가 사용자의 입력 오류로 바뀐다. `parseApiResponse` 를 쓴다
 - [x] trip 의 입력 오류는 첫 번째 문구(번역 키)가 그대로 온다
-- [ ] trip 의 알 수 없는 오류와 문구 없는 오류가 번역된 문장으로 보인다
+- [x] trip 의 알 수 없는 오류와 문구 없는 오류가 번역된 문장으로 보인다
 - [x] `unwrapActionResult` 가 던지는 오류에 코드와 상태가 있다
-- [ ] blog 에서 `result.ok` 와 `result.code` 를 쓰던 파일 8개를 `success` 와 `error.code` 로 바꿨다. 글 관리 메뉴, 댓글, 편집기 세 파일, 로그 두 파일, 사이트 설정이다
-- [ ] 오래된 화면에서 배포 뒤 action 을 불러도 처리 중 상태가 풀리고 연결 오류로 안내한다
+- [x] blog 에서 `result.ok` 와 `result.code` 를 쓰던 파일 8개를 `success` 와 `error.code` 로 바꿨다. 글 관리 메뉴, 댓글, 편집기 세 파일, 로그 두 파일, 사이트 설정이다
+- [x] 오래된 화면에서 배포 뒤 action 을 불러도 처리 중 상태가 풀리고 연결 오류로 안내한다
 - [x] 이력서를 저장한 뒤 새로 고치면 고친 내용이 나온다. 저장할 때 `web-resume` 태그를 비운다
 
 ## route handler 의 응답과 오류 변환
@@ -406,13 +406,13 @@ createRouteErrorHandler(options: { messages: Record<string, string> }): <C>(hand
 
 확인할 것:
 
-- [ ] 상태를 넘기지 않던 iidx-rank 다섯 곳이 400 을 준다. `apps/iidx-rank/src/app/api/profiles/me/route.ts`, `apps/iidx-rank/src/app/api/profiles/[handle]/follow/route.ts` 한 곳씩과 `apps/iidx-rank/src/shared/server/parse-json-input.ts` 세 곳이다
+- [x] 상태를 넘기지 않던 iidx-rank 다섯 곳이 400 을 준다. `apps/iidx-rank/src/app/api/profiles/me/route.ts`, `apps/iidx-rank/src/app/api/profiles/[handle]/follow/route.ts` 한 곳씩과 `apps/iidx-rank/src/shared/server/parse-json-input.ts` 세 곳이다
 - [x] 오류 응답에도 `private, no-store` 가 붙는다
 - [x] route 안의 `notFound` 와 `redirect` 가 오류 응답으로 바뀌지 않는다
-- [ ] trip 공개 API 의 429 에 `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After` 가 붙는다
-- [ ] trip 공개 API 본문의 `code`, `message`, `details` 가 이전과 같고 `status` 칸이 새로 생기지 않는다
-- [ ] trip 의 `/api/v1/openapi.json` 은 `public, max-age=300` 을 유지한다
-- [ ] `try/catch` 를 반복하던 trip 의 route 11개를 감싸는 함수로 바꿨다
+- [x] trip 공개 API 의 429 에 `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After` 가 붙는다
+- [x] trip 공개 API 본문의 `code`, `message`, `details` 가 이전과 같고 `status` 칸이 새로 생기지 않는다
+- [x] trip 의 `/api/v1/openapi.json` 은 `public, max-age=300` 을 유지한다
+- [x] `try/catch` 를 반복하던 trip 의 route 11개를 감싸는 함수로 바꿨다
 
 ## QueryClient 와 QueryProvider
 
@@ -462,11 +462,11 @@ QueryProvider: FC<PropsWithChildren>
 확인할 것:
 
 - [x] resume 에서 두 요청이 같은 `QueryClient` 를 쓰지 않는다. 이력서를 고친 뒤 새로 고쳐도 hydration 오류가 없다(점검 resume-02)
-- [ ] 화면 파일에 `new QueryClient` 가 없다. iidx-rank 화면 9개, `apps/resume/app/[lang]/page.tsx`, `apps/storage/features/storage/storage-content.tsx` 를 `getQueryClient()` 로 바꿨다
+- [x] 화면 파일에 `new QueryClient` 가 없다. iidx-rank 화면 9개, `apps/resume/app/[lang]/page.tsx`, `apps/storage/features/storage/storage-content.tsx` 를 `getQueryClient()` 로 바꿨다
 - [x] calendar 의 첫 화면과 로그인 화면도 provider 안에 있다. 지금은 `(app)` 아래만 감싼다
 - [ ] trender 창으로 돌아올 때 네 조회가 다시 나가지 않는다
-- [ ] blog, iidx-rank, resume, trender 의 재시도가 3회에서 1회로 줄어 오류 안내가 빨라진다. 의도한 변경이다
-- [ ] trip 은 보관 시간이 10분에서 5분으로 줄어, 그 사이에 떠난 화면으로 돌아오면 다시 조회한다. 의도한 변경이다
+- [x] blog, iidx-rank, resume, trender 의 재시도가 3회에서 1회로 줄어 오류 안내가 빨라진다. 의도한 변경이다
+- [x] trip 은 보관 시간이 10분에서 5분으로 줄어, 그 사이에 떠난 화면으로 돌아오면 다시 조회한다. 의도한 변경이다
 
 ## 공통 조회 키
 
@@ -495,11 +495,11 @@ QUERY_KEY = { AUTH: { SESSION: ['auth', 'session'] }, VIEWER, BLOG_MESSAGE, AI, 
 확인할 것:
 
 - [x] blog 의 관리자 전용 조회(글 수, 이미지, 댓글)는 키가 모두 `viewer` 로 시작한다. 데이터별로 키를 나누더라도 이 앞부분을 유지한다. 로그아웃할 때 앞부분으로 한 번에 지운다
-- [ ] blog 에서 로그아웃하면 관리자용 캐시가 지워지고 세션이 비로그인으로 바뀐다. 세션을 다시 읽지 않고 바로 `null` 을 넣는다
+- [x] blog 에서 로그아웃하면 관리자용 캐시가 지워지고 세션이 비로그인으로 바뀐다. 세션을 다시 읽지 않고 바로 `null` 을 넣는다
 - [x] storage 의 키는 사용자 ID 를 앞에 둔 채로 유지한다. 계정을 바꿔도 이전 사용자의 목록이 보이지 않는다
-- [ ] storage 의 이미지 미리보기가 상세 조회와 같은 키를 쓴다. 지금은 키를 직접 적어 무효화에서 빠진다. 조회를 widget 으로 올리고 상세 데이터를 props 로 넘긴다
-- [ ] trender 의 `['auth', 'me']` 는 hub 세션이 아니다. 로그인 방식이 정해질 때까지 합치지 않는다
-- [ ] storage 와 calendar 의 세션도 공통 세션 조회로 옮겼다. 옮기지 않으면 키를 합쳐도 두 사이트의 로그아웃에는 영향이 없다
+- [x] storage 의 이미지 미리보기가 상세 조회와 같은 키를 쓴다. 지금은 키를 직접 적어 무효화에서 빠진다. 조회를 widget 으로 올리고 상세 데이터를 props 로 넘긴다. 미리보기가 widget 이 되어 같은 조회 `useAssetDetail` 을 쓴다
+- [x] trender 의 `['auth', 'me']` 는 hub 세션이 아니다. 로그인 방식이 정해질 때까지 합치지 않는다. 로그인을 hub 로 정해 이 키를 없애고 공통 세션 조회를 쓴다
+- [x] storage 와 calendar 의 세션도 공통 세션 조회로 옮겼다. 옮기지 않으면 키를 합쳐도 두 사이트의 로그아웃에는 영향이 없다
 
 ## 사이트 전체를 감싸는 provider
 
@@ -515,15 +515,15 @@ QUERY_KEY = { AUTH: { SESSION: ['auth', 'session'] }, VIEWER, BLOG_MESSAGE, AI, 
 
 확인할 것:
 
-- [ ] iidx-rank 의 저장 키와 dark 기본값이 그대로여서 방문자가 고른 테마가 유지된다
-- [ ] calendar 와 trip 에서 d 를 누르면 테마가 바뀌고, 입력창에서나 다른 조합키와 함께 누르면 바뀌지 않는다. calendar 에는 테마 버튼이 없어 유일한 방법이다
-- [ ] d 단축키가 다른 사이트에 생기지 않는다
-- [ ] iidx-rank 의 `apps/iidx-rank/src/widgets/app-shell/app-shell.tsx` 안에 있던 `TooltipProvider` 를 지웠다. 남기면 안쪽의 기본값 700ms 가 쓰인다
-- [ ] trip 과 iidx-rank 의 툴팁이 200ms 로 빨라진다. 의도한 변경이다
-- [ ] blog 의 토스트가 머리글을, storage 의 토스트가 아래 막대를 가리지 않는다. 데스크톱과 모바일의 간격 값이 따로 있다
-- [ ] iidx-rank 토스트 영역의 이름이 언어에 맞게 나온다
-- [ ] storage 의 맨 위로 버튼 이름이 언어를 바꾸면 바로 바뀐다
-- [ ] resume 과 scan-cropper 는 시스템이 어두운 테마여도 밝게 나온다
+- [x] iidx-rank 의 저장 키와 dark 기본값이 그대로여서 방문자가 고른 테마가 유지된다
+- [x] calendar 와 trip 에서 d 를 누르면 테마가 바뀌고, 입력창에서나 다른 조합키와 함께 누르면 바뀌지 않는다. calendar 에는 테마 버튼이 없어 유일한 방법이다
+- [x] d 단축키가 다른 사이트에 생기지 않는다
+- [x] iidx-rank 의 `apps/iidx-rank/src/widgets/app-shell/app-shell.tsx` 안에 있던 `TooltipProvider` 를 지웠다. 남기면 안쪽의 기본값 700ms 가 쓰인다
+- [x] trip 과 iidx-rank 의 툴팁이 200ms 로 빨라진다. 의도한 변경이다
+- [x] blog 의 토스트가 머리글을, storage 의 토스트가 아래 막대를 가리지 않는다. 데스크톱과 모바일의 간격 값이 따로 있다
+- [x] iidx-rank 토스트 영역의 이름이 언어에 맞게 나온다
+- [x] storage 의 맨 위로 버튼 이름이 언어를 바꾸면 바로 바뀐다
+- [x] resume 과 scan-cropper 는 시스템이 어두운 테마여도 밝게 나온다
 
 ## 업로드 서버로 파일 보내기
 
@@ -553,14 +553,14 @@ type UploadServerResult = { ok: true; url?: string } | { ok: false; reason: 'net
 
 확인할 것:
 
-- [ ] storage 가 파일의 SHA-256 해시를 보내고, 같은 파일을 다시 올리면 중복 안내가 나온다
-- [ ] storage 의 진행률이 0에서 100까지 오른다
-- [ ] 업로드 서버가 준 실패 문구가 storage 화면에 나온다
-- [ ] blog 는 연결 실패와 로그인 만료를 다른 문구로 안내한다
+- [x] storage 가 파일의 SHA-256 해시를 보내고, 같은 파일을 다시 올리면 중복 안내가 나온다
+- [x] storage 의 진행률이 0에서 100까지 오른다
+- [x] 업로드 서버가 준 실패 문구가 storage 화면에 나온다. 하지 않음: 코드를 번역한 문구를 보이고 서버의 문장은 콘솔에만 남긴다(`sites/storage.md`)
+- [x] blog 는 연결 실패와 로그인 만료를 다른 문구로 안내한다
 - [x] 업로드 서버의 401 은 업로드 토큰 문제다. 로그인 만료로 안내하지 않는다
 - [x] blog 는 업로드 뒤 목록을 다시 받아 이미지를 찾던 단계를 없앤다. 대신 성공 응답에 `url` 이 없으면 실패로 다룬다
 - [x] 브라우저가 종류를 모르는 파일은 `application/octet-stream` 으로 보낸다(점검 storage-02)
-- [ ] storage 의 동시 업로드 수 제한과 대기열이 그대로 동작한다
+- [x] storage 의 동시 업로드 수 제한과 대기열이 그대로 동작한다
 
 ## 낙관적 갱신과 되돌리기
 
@@ -596,14 +596,14 @@ optimisticMutationOptions<Data, Input>(options: { queryClient: QueryClient; quer
 확인할 것:
 
 - [x] 연속으로 눌러도 먼저 출발한 조회가 새 값을 덮지 않는다. trender 두 곳은 조회를 취소하지 않았다
-- [ ] 좋아요 수가 0 아래로 내려가지 않고, 이미 같은 상태면 수가 바뀌지 않는다
+- [x] 좋아요 수가 0 아래로 내려가지 않고, 이미 같은 상태면 수가 바뀌지 않는다
 - [x] 받아 둔 값이 없으면 미리 고치지 않는다. trender 는 빈 목록에서 새로 만들었으므로, 목록이 오기 전에 누른 북마크가 요청이 끝난 뒤 보이는지 확인한다
 - [x] 실패하면 화면이 이전 값으로 돌아가고 안내가 나온다
 - [x] 로그아웃한 뒤에 변경이 실패해도 지운 조회가 되살아나지 않고, 다음 사용자가 같은 키로 받은 값을 덮지 않는다
 - [x] calendar 는 받아 둔 모든 기간의 일정이 함께 바뀌고 함께 되돌아간다
 - [x] calendar 그룹의 표시 여부가 응답 전에 바뀐다. 이름은 화면과 요청 모두 `isVisible` 이다
-- [ ] trip 의 즐겨찾기는 전체 목록과 즐겨찾기 목록이 함께 바뀐다
-- [ ] trender 의 저장 목록에서 북마크를 풀면 바로 사라진다
+- [x] trip 의 즐겨찾기는 전체 목록과 즐겨찾기 목록이 함께 바뀐다
+- [x] trender 의 저장 목록에서 북마크를 풀면 바로 사라진다
 
 ## KiCad 렌더 요청
 
@@ -622,11 +622,11 @@ renderKicad(input: { pcb: string; sch: string; pro: string; includeSwitchModels:
 
 확인할 것:
 
-- [ ] KiCad 가 없을 때 503 과 설치 안내 문구가 화면에 나온다
-- [ ] 일부 산출물만 실패하면 요청은 성공이고 산출물마다 실패 이유가 나온다
-- [ ] 본문이 8MB 를 넘으면 413 이다
-- [ ] 연결이 끊기면 코드가 아니라 문장으로 안내하고 처리 중 상태가 풀린다
-- [ ] 변환이 오래 걸려도 브라우저 쪽에서 먼저 끊지 않는다
+- [x] KiCad 가 없을 때 503 과 설치 안내 문구가 화면에 나온다. 화면에는 서버에서 쓸 수 없다는 안내가 나오고, 설정 방법은 서버 로그에 남긴다
+- [x] 일부 산출물만 실패하면 요청은 성공이고 산출물마다 실패 이유가 나온다
+- [x] 본문이 8MB 를 넘으면 413 이다
+- [x] 연결이 끊기면 코드가 아니라 문장으로 안내하고 처리 중 상태가 풀린다
+- [x] 변환이 오래 걸려도 브라우저 쪽에서 먼저 끊지 않는다
 
 ## hub 로그인 클라이언트
 
@@ -652,12 +652,12 @@ authClient = createAuthClient() // better-auth/react
 
 확인할 것:
 
-- [ ] blog, calendar, storage 에서 로그인, 로그아웃, 원래 주소로 돌아가기가 된다
-- [ ] calendar 와 storage 의 로그인, 세션, 로그아웃 요청이 hub 주소가 아니라 현재 도메인의 `/api/auth` 로 나간다
+- [x] blog, calendar, storage 에서 로그인, 로그아웃, 원래 주소로 돌아가기가 된다
+- [x] calendar 와 storage 의 로그인, 세션, 로그아웃 요청이 hub 주소가 아니라 현재 도메인의 `/api/auth` 로 나간다
 - [x] `/api/auth` 를 hub 로 넘기는 규칙이 iidx-rank 와 trip 의 자체 인증 주소에 걸리지 않는다
-- [ ] storage 에서 이름을 바꾸면 화면의 이름이 바로 바뀐다
-- [ ] calendar 와 storage 에서 다른 탭에서 로그아웃하고 돌아오면 로그아웃된 화면이 보인다. 두 사이트가 쓰던 better-auth 의 `useSession` 은 탭끼리 바로 맞췄지만, 공통 세션 조회는 창으로 돌아올 때 다시 읽는다
-- [ ] 로그아웃한 뒤 뒤로 가기를 눌러도 이전 목록이 보이지 않는다(점검 storage-08)
+- [x] storage 에서 이름을 바꾸면 화면의 이름이 바로 바뀐다
+- [x] calendar 와 storage 에서 다른 탭에서 로그아웃하고 돌아오면 로그아웃된 화면이 보인다. 두 사이트가 쓰던 better-auth 의 `useSession` 은 탭끼리 바로 맞췄지만, 공통 세션 조회는 창으로 돌아올 때 다시 읽는다. 두 사이트 모두 로그인 화면으로 간다
+- [x] 로그아웃한 뒤 뒤로 가기를 눌러도 이전 목록이 보이지 않는다(점검 storage-08)
 
 ## 합치지 않는 것
 

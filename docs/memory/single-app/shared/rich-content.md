@@ -100,14 +100,14 @@ ContentView: FC<{ content: string | null; isMarkdown?: boolean }>
 - [x] 기사 그림의 alt 에 중괄호가 있어도 글자가 빠지지 않는다
 - [x] 기사 안의 `section` 이 각주 모양으로 바뀌지 않는다. 각주 모양은 `dataFootnotes` 가 있을 때만 준다
 - [x] 제목 안에 원래 있던 글자 없는 `#` 링크를 지워 제목 링크가 둘이 되지 않는다. class 이름은 정화에서 사라지므로 정화하기 전에 지운다
-- [ ] 외부 HTML 안의 `/` 로 시작하는 링크를 `next/link` 로 그리지 않는다. 원문 사이트의 경로라서 미리 불러오면 없는 주소를 요청한다
-- [ ] 리포트의 `[#1]` 인용이 `/article/<번호>` 로 이동한다
-- [ ] 리포트와 기사 모두 본문이 없으면 `본문이 없습니다.` 가 나온다
+- [x] 외부 HTML 안의 `/` 로 시작하는 링크를 `next/link` 로 그리지 않는다. 원문 사이트의 경로라서 미리 불러오면 없는 주소를 요청한다
+- [x] 리포트의 `[#1]` 인용이 `/article/<번호>` 로 이동한다
+- [x] 리포트와 기사 모두 본문이 없으면 `본문이 없습니다.` 가 나온다
 - [x] blog 의 첫 그림은 `eager`, 나머지는 `lazy` 다
 - [x] blog 의 그림에 `srcSet` 과 `sizes` 가 있고, 불러오기 전에도 투명하지 않다
 - [x] blog 의 각주, 되돌아가기 링크, 체크리스트, 표 정렬, 코드 블록의 파일 이름이 나온다
 - [x] 같은 제목이 두 번 있어도 목차 링크가 맞는 곳으로 간다
-- [ ] 로컬에서 운영 모드로 빌드해도 개발용 그림 주소(`IMAGE_DEV_ORIGIN`)가 허용된다. `VERCEL` 조건은 `NODE_ENV` 로 바꾸지 말고 지운다. 운영 서버에는 이 환경변수를 넣지 않는다
+- [x] 로컬에서 운영 모드로 빌드해도 개발용 그림 주소(`IMAGE_DEV_ORIGIN`)가 허용된다. `VERCEL` 조건은 `NODE_ENV` 로 바꾸지 말고 지운다. 운영 서버에는 이 환경변수를 넣지 않는다
 - [x] 브라우저 묶음에 `rehype-parse` 가 들어 있지 않다
 
 사용자에게 보일 화면 변화:
@@ -157,13 +157,13 @@ Prose: FC<ComponentProps<'div'>>
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 목차로 이동했을 때 제목이 머리글에 가리지 않는다. 여백은 html 의 `scroll-padding-top` 이 정한다
+- [x] 목차로 이동했을 때 제목이 머리글에 가리지 않는다. 여백은 html 의 `scroll-padding-top` 이 정한다
 - [x] 띄어쓰기 없는 긴 글자와 긴 링크가 390px 화면에서 줄이 바뀐다
 - [x] 넓은 표는 표만 가로로 스크롤되고 페이지는 넘치지 않는다
 - [x] 그림이 본문 폭을 넘지 않고 비율을 유지한다
 - [x] trip 의 유튜브 영상이 16:9 이고 폭이 640px 을 넘지 않는다
-- [ ] 목록의 점과 번호가 본문 글자색으로 보인다
-- [ ] `pre`, `img`, `table` 규칙이 `[data-slot='code-block']`, `[data-slot='markdown-image']`, `.table-wrapper` 안에는 걸리지 않는다. 걸리면 테두리와 배경이 두 겹이 된다
+- [x] 목록의 점과 번호가 본문 글자색으로 보인다
+- [x] `pre`, `img`, `table` 규칙이 `[data-slot='code-block']`, `[data-slot='markdown-image']`, `.table-wrapper` 안에는 걸리지 않는다. 걸리면 테두리와 배경이 두 겹이 된다
 - [ ] blog 글의 제목, 목록, 인용 간격이 옮기기 전과 같다
 - [ ] 두 테마 모두에서 인용과 코드의 글자가 읽힌다
 
@@ -210,13 +210,13 @@ Prose: FC<ComponentProps<'div'>>
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] blog 편집기에서 버튼을 눌러도 본문 선택이 풀리지 않는다. blog 가 `onMouseDown` 에 `preventDefault` 를 넘긴다. 공통 버튼에는 넣지 않는다
+- [x] blog 편집기에서 버튼을 눌러도 본문 선택이 풀리지 않는다. blog 가 `onMouseDown` 에 `preventDefault` 를 넘긴다. 공통 버튼에는 넣지 않는다
 - [x] 이유가 있는 막힘은 `aria-disabled` 로 막고 툴팁에 이유를 보인다. `disabled` 를 주면 툴팁과 포커스가 사라진다
 - [x] `aria-disabled` 인 버튼은 눌러도 동작하지 않는다
 - [x] 그 밖의 막힘은 `Toolbar.Button` 에 `disabled` 를 준다. 화살표 키로 이동할 때 막힌 버튼을 건너뛴다
 - [x] 켜지고 꺼지는 버튼만 `aria-pressed` 를 가진다
 - [x] Mac 과 다른 기기에서 단축키 표기가 맞다
-- [ ] 쓰는 사이트 모두에 `TooltipProvider` 가 있다
+- [x] 쓰는 사이트 모두에 `TooltipProvider` 가 있다
 
 대화상자와 시트의 닫기 버튼은 툴팁이 없는 `src/shared/ui/close-bar-button.tsx` 를 쓴다. 툴팁이 있으면 열리자마자 툴팁이 뜨고 Escape 를 두 번 눌러야 닫힌다.
 
@@ -288,14 +288,14 @@ export const EMPTY_RICH_TEXT_DOCUMENT: RichTextDocument
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 유튜브만 든 trip 글이 저장된다
-- [ ] 그림만 든 글이 두 사이트에서 저장된다
-- [ ] 빈칸만 있는 글은 저장되지 않고 본문을 넣으라는 문구가 나온다
-- [ ] trip 은 글을 보여 줄 때 글 전체를 거절하지 않는다. 허용하지 않는 그림이나 링크는 본문 출력이 그 부분만 뺀다
-- [ ] iidx-rank 는 지금처럼 보여 줄 때도 검증하고, 실패하면 `contentUnavailable` 문구를 보인다
+- [x] 유튜브만 든 trip 글이 저장된다
+- [x] 그림만 든 글이 두 사이트에서 저장된다
+- [x] 빈칸만 있는 글은 저장되지 않고 본문을 넣으라는 문구가 나온다
+- [x] trip 은 글을 보여 줄 때 글 전체를 거절하지 않는다. 허용하지 않는 그림이나 링크는 본문 출력이 그 부분만 뺀다
+- [x] iidx-rank 는 지금처럼 보여 줄 때도 검증하고, 실패하면 `contentUnavailable` 문구를 보인다
 - [ ] 저장된 trip 글 전체를 새 검증에 넣어 거절되는 글이 있는지 센다. 있어도 저장된 값은 고치지 않는다. 보여 줄 때와 편집기로 불러올 때 허용하지 않는 부분만 빼고, 글쓴이가 고쳐 저장하면 빠진 채 저장한다
-- [ ] 서버 액션으로 보내는 문서가 `toPlainDocument` 를 거친다. ProseMirror 의 속성 객체에는 프로토타입이 없어 그대로 보내면 속성이 깨진다
-- [ ] trip 의 요약이 300자를 넘지 않는다. DB 칸의 길이와 같다
+- [x] 서버 액션으로 보내는 문서가 `toPlainDocument` 를 거친다. ProseMirror 의 속성 객체에는 프로토타입이 없어 그대로 보내면 속성이 깨진다
+- [x] trip 의 요약이 300자를 넘지 않는다. DB 칸의 길이와 같다
 - [x] 코드 블록의 언어, 번호 목록의 시작 번호, 그림 크기가 저장 뒤에도 남는다
 - [ ] 두 사이트의 기존 테스트가 새 모양으로 통과한다: `rich-text.test.ts` 14개, `rich-text-document.test.ts` 7개와 16개, `rich-text-summary.test.ts` 6개
 
@@ -335,12 +335,12 @@ export const EMPTY_RICH_TEXT_DOCUMENT: RichTextDocument
 
 - [x] 유튜브가 `youtube-nocookie.com` 의 영상으로 나온다. 크기는 640×360 이고 전체 화면이 된다
 - [x] 유튜브 `iframe` 에 `title` 이 있다. 세 언어에서 같은 `YouTube` 로 둔다
-- [ ] 유튜브를 그릴 때 React 경고가 없다. `iframe` 의 속성은 필요한 것만 적는다
+- [x] 유튜브를 그릴 때 React 경고가 없다. `iframe` 의 속성은 필요한 것만 적는다
 - [x] 허용한 유튜브 주소가 아니면 `iframe` 을 그리지 않는다
 - [x] 그림은 `policy.resolveImageSource` 를 거치고 `null` 이면 그리지 않는다
 - [x] 그림에 `loading='lazy'` 와 alt 가 있다
 - [x] http(s) 링크에만 `href`, `target`, `rel` 이 있다. 나머지는 속성 없는 `a` 나 글자로 그린다. 빈 `href` 를 남기지 않는다
-- [ ] 대문자로 쓴 `HTTPS://` 주소도 허용한다
+- [x] 대문자로 쓴 `HTTPS://` 주소도 허용한다
 - [x] 코드 블록과 링크에 문서에서 온 class 를 남기지 않는다
 - [x] 제목에 `data-level` 이 있다
 - [x] 허용하지 않은 제목 단계는 첫 단계의 태그로 그린다
@@ -412,13 +412,13 @@ export const EMPTY_RICH_TEXT_DOCUMENT: RichTextDocument
 - [x] 다른 iidx-rank 글에서 복사한 그림을 붙여넣으면 남는다. `pasted-html.ts` 가 같은 출처의 전체 주소를 경로로 바꾼 뒤 `resolveImageSource` 에 넘긴다
 - [x] trip 에 외부 http(s) 그림을 붙여넣으면 남는다. 이 주소는 경로로 바꾸지 않는다
 - [x] 글자와 그림을 함께 붙여넣으면 글자가 들어가고 그림 파일을 따로 올리지 않는다
-- [ ] 끌어 놓은 그림이 놓은 자리에 들어간다
-- [ ] 그림을 두 번에 나눠 올려도 먼저 올린 그림이 남는다. 붙여넣기, 끌어 놓기, 유튜브 뒤에 이어 써도 넣은 것이 남는다
+- [x] 끌어 놓은 그림이 놓은 자리에 들어간다
+- [x] 그림을 두 번에 나눠 올려도 먼저 올린 그림이 남는다. 붙여넣기, 끌어 놓기, 유튜브 뒤에 이어 써도 넣은 것이 남는다
 - [x] 버튼으로 여러 장을 고르면 차례로 올라가고 마지막 그림이 선택된 채 대체 텍스트 입력이 열린다
 - [x] 올리기에 실패하면 본문이 바뀌지 않고 `onChange` 도 불리지 않는다
 - [x] 올리는 동안 화면을 떠나도 오류가 나지 않는다
 - [x] `onChange` 가 항상 `toPlainDocument` 를 거친 문서를 넘긴다
-- [ ] 링크와 유튜브 입력에 설명 문구와 잘못된 주소 문구가 있다
+- [x] 링크와 유튜브 입력에 설명 문구와 잘못된 주소 문구가 있다
 - [x] 한글을 조합하는 중의 Enter 로 링크나 대체 텍스트가 적용되지 않는다
 - [x] 대문자로 쓴 `HTTPS://` 주소를 받는다
 - [x] 편집기의 제목이 본문 출력과 같은 태그와 `data-level` 을 쓴다. 저장되는 단계는 바뀌지 않는다
@@ -459,10 +459,10 @@ export const EMPTY_RICH_TEXT_DOCUMENT: RichTextDocument
 합칠 때 잃기 쉬운 동작:
 
 - [x] 줄바꿈과 이어진 빈칸이 그대로 보인다
-- [ ] 띄어쓰기 없는 긴 주소가 390px 화면에서 넘치지 않는다
-- [ ] trip 의 한국어 낱말이 줄 끝에서 나뉘지 않는다
-- [ ] 값이 없으면 빈 `p` 를 그리지 않는다. 확인은 부르는 곳에 남긴다
-- [ ] blog 의 가려진 댓글은 대신 보이는 문구와 흐린 색을 유지한다
+- [x] 띄어쓰기 없는 긴 주소가 390px 화면에서 넘치지 않는다
+- [x] trip 의 한국어 낱말이 줄 끝에서 나뉘지 않는다
+- [x] 값이 없으면 빈 `p` 를 그리지 않는다. 확인은 부르는 곳에 남긴다
+- [x] blog 의 가려진 댓글은 대신 보이는 문구와 흐린 색을 유지한다
 
 ## 글자 수로 자르기
 
@@ -501,7 +501,7 @@ truncateText(text: string, maxLength: number, options?: { ellipsis?: string }): 
 - [x] 길이가 상한과 같으면 자르지 않고 말줄임표도 붙이지 않는다
 - [x] 말줄임표를 포함한 길이가 상한을 넘지 않는다
 - [x] iidx-rank 의 `comment-excerpt.test.ts` 와 `seo.test.ts` 의 기대값이 그대로 통과한다
-- [ ] blog 의 메타데이터, RSS, JSON-LD, `llms.txt`, 마크다운 원문의 설명이 모두 같은 함수를 쓴다. 줄바꿈이 한 칸으로 바뀌는 것은 의도한 변화다
+- [x] blog 의 메타데이터, RSS, JSON-LD, `llms.txt`, 마크다운 원문의 설명이 모두 같은 함수를 쓴다. 줄바꿈이 한 칸으로 바뀌는 것은 의도한 변화다
 
 ## HTML 문자 참조 풀기
 
@@ -555,8 +555,8 @@ decodeHtmlEntities(text: string): string
 - [x] 답변의 그림 문법을 지워 외부 그림을 불러오지 않는다. trip 에도 같이 적용한다
 - [x] 겹쳐 쓴 그림 문법도 남지 않을 때까지 지운다
 - [x] 질문의 줄바꿈이 보이고 긴 주소가 말풍선을 넘지 않는다
-- [ ] 답변의 제목 옆에 섹션 링크가 보이지 않는다
-- [ ] trip 의 역할 이름이 세 언어로 읽힌다
+- [x] 답변의 제목 옆에 섹션 링크가 보이지 않는다
+- [x] trip 의 역할 이름이 세 언어로 읽힌다
 
 제약: `Markdown` 안의 코드 복사 버튼과 체크리스트 문구는 한국어로 고정돼 있다. trip 의 영어와 일본어 화면에도 한국어로 나온다. Sharpening 에 문구 속성을 추가할지 정하면 함께 고친다.
 
@@ -575,9 +575,9 @@ decodeHtmlEntities(text: string): string
 
 위의 것을 옮길 때 함께 고칠 것:
 
-- [ ] blog 편집기에서 그림 앞뒤에 빈 줄이 들어간다. 지금은 윗줄 글과 한 문단이 된다(`apps/blog/features/editor/create-block-insertion.ts`)
-- [ ] blog 편집기의 도구 모음을 화살표 키로 이동할 수 있다
-- [ ] 폭이 1024px 이상인 터치 기기에서 접이식 목차가 보인다. Sharpening 의 `ScrollbarToc` 는 터치 기기에서 숨겨진다
-- [ ] badge 의 형식 고르기에 이름이 있는 하나 고르기 의미가 남는다. `Tabs` 를 쓰면 형식마다 `TabsContent` 를 둔다
-- [ ] badge 의 복사 결과가 화면 읽기 프로그램에 전해진다
-- [ ] keyboard-studio 의 줄 모양 자리 표시(`json-editor-panel.tsx` 와 `apps/keyboard-studio/app/page.tsx`)를 한 컴포넌트로 만든다. 줄만 그리고 배치는 감싸는 쪽이 정한다. 편집기 위에 겹치는 쪽은 `pointer-events-none` 을 유지한다
+- [x] blog 편집기에서 그림 앞뒤에 빈 줄이 들어간다. 지금은 윗줄 글과 한 문단이 된다(`apps/blog/features/editor/create-block-insertion.ts`)
+- [x] blog 편집기의 도구 모음을 화살표 키로 이동할 수 있다
+- [x] 폭이 1024px 이상인 터치 기기에서 접이식 목차가 보인다. Sharpening 의 `ScrollbarToc` 는 터치 기기에서 숨겨진다
+- [x] badge 의 형식 고르기에 이름이 있는 하나 고르기 의미가 남는다. `Tabs` 를 쓰면 형식마다 `TabsContent` 를 둔다
+- [x] badge 의 복사 결과가 화면 읽기 프로그램에 전해진다
+- [x] keyboard-studio 의 줄 모양 자리 표시(`json-editor-panel.tsx` 와 `apps/keyboard-studio/app/page.tsx`)를 한 컴포넌트로 만든다. 줄만 그리고 배치는 감싸는 쪽이 정한다. 편집기 위에 겹치는 쪽은 `pointer-events-none` 을 유지한다

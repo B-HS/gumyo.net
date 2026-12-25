@@ -23,9 +23,9 @@
 
 hub 를 끈 상태에서 빌드가 끝나야 하므로, 위에 적은 텍스트 route 는 `connection()` 을 부르고 조회 결과만 저장한다. blog 의 조회 함수는 이미 300초 동안 저장한다. 이 route 의 `revalidate` 는 지운다. `/og/site` 도 같은 방법으로 빌드에서 빼고, 그린 이미지는 nginx 가 저장한다.
 
-- [ ] hub 와 DB 를 끈 상태에서 빌드가 끝난다
-- [ ] `robots.txt`, `sitemap.xml`, `llms.txt`, `feed.xml`, `manifest.webmanifest`, `favicon.ico`, `icon.svg` 가 사이트마다 다르게 나온다
-- [ ] 어떤 응답에도 `/sites/` 로 시작하는 주소가 없다. HTML 의 `head`, sitemap, llms.txt, 피드를 모두 본다
+- [x] hub 와 DB 를 끈 상태에서 빌드가 끝난다
+- [x] `robots.txt`, `sitemap.xml`, `llms.txt`, `feed.xml`, `manifest.webmanifest`, `favicon.ico`, `icon.svg` 가 사이트마다 다르게 나온다
+- [x] 어떤 응답에도 `/sites/` 로 시작하는 주소가 없다. HTML 의 `head`, sitemap, llms.txt, 피드를 모두 본다
 
 ## 사이트 이름, 주소, 언어
 
@@ -96,8 +96,8 @@ storage 는 언어가 셋이지만 주소가 하나라 접두사가 없다. badg
 - [x] http 나 https 가 아니거나 잘못된 주소를 환경변수에 넣으면 운영 주소를 쓴다
 - [x] 환경변수의 끝 슬래시가 결과에 남지 않는다
 - [ ] 시험용 blog 이미지는 빌드할 때 `BLOG_SITE_URL` 을 넣는다. 저장되는 route 와 화면에는 빌드 때의 주소가 남는다
-- [ ] trip 의 `NEXT_PUBLIC_APP_URL` 은 `apps/trip/shared/lib/auth-client.ts` 와 `apps/trip/features/trip-editor/share-panel.tsx` 가 브라우저에서도 읽는다. 서버 전용 이름으로 바꾸면 값이 없다. 인증 클라이언트는 주소를 빼고 같은 출처를 부르고, 공유 주소는 서버에서 `getSiteOrigin('trip')` 으로 만들어 속성으로 넘긴다
-- [ ] iidx-rank 의 이름은 세 언어 문구에서 모두 같다. 표의 `name` 하나로 바꾸고 화면의 이름이 그대로인지 본다
+- [x] trip 의 `NEXT_PUBLIC_APP_URL` 은 `apps/trip/shared/lib/auth-client.ts` 와 `apps/trip/features/trip-editor/share-panel.tsx` 가 브라우저에서도 읽는다. 서버 전용 이름으로 바꾸면 값이 없다. 인증 클라이언트는 주소를 빼고 같은 출처를 부르고, 공유 주소는 서버에서 `getSiteOrigin('trip')` 으로 만들어 속성으로 넘긴다. 편집 화면의 공유 주소는 사이트 표의 운영 주소를 쓴다
+- [x] iidx-rank 의 이름은 세 언어 문구에서 모두 같다. 표의 `name` 하나로 바꾸고 화면의 이름이 그대로인지 본다
 
 ## 언어별 경로와 절대 주소
 
@@ -134,8 +134,8 @@ getLanguageAlternates(site: SiteId, path: string, options?: { origin?: string })
 잃기 쉬운 동작:
 
 - [x] 루트 주소는 끝 슬래시 없이 나온다. 기본 언어는 `https://trip.gumyo.net`, 영어는 `https://trip.gumyo.net/en` 이다
-- [ ] trip 의 영어와 일본어 홈이 `/en/`, `/ja/` 에서 `/en`, `/ja` 로 바뀐다. canonical, hreflang, sitemap, JSON-LD 가 모두 같은 표기다
-- [ ] blog 의 루트도 끝 슬래시를 뗀다. Next 가 만드는 canonical 은 지금도 슬래시가 없고 sitemap 과 JSON-LD 에만 있다
+- [x] trip 의 영어와 일본어 홈이 `/en/`, `/ja/` 에서 `/en`, `/ja` 로 바뀐다. canonical, hreflang, sitemap, JSON-LD 가 모두 같은 표기다
+- [x] blog 의 루트도 끝 슬래시를 뗀다. Next 가 만드는 canonical 은 지금도 슬래시가 없고 sitemap 과 JSON-LD 에만 있다
 - [x] `getAbsoluteUrl` 은 언어를 붙이지 않는다. 파일 주소와 `/sitemap.xml` 에 쓴다. resume 에서 `/ko/sitemap.xml` 이 되지 않는다
 - [x] `getAbsoluteUrl` 은 이미 완성된 주소를 그대로 돌려준다. blog 로그의 이미지가 이 동작을 쓴다
 - [x] 쿼리가 있는 경로도 된다. 예: `/board?page=2` 는 `/en/board?page=2` 가 된다
@@ -193,13 +193,13 @@ const NO_INDEX_FOLLOW_ROBOTS: { index: false; follow: true }
 - [x] 색인할 화면에는 `robots` 키가 없다. blog 의 큰 이미지 미리보기 설정이 글과 목록에 그대로 나온다
 - [x] 언어가 하나인 사이트에는 `alternates.languages` 키가 없다
 - [x] `openGraph.title` 과 `twitter.title` 은 absolute 여부와 관계없이 문자열이다. 사이트 이름이 두 번 붙지 않는다
-- [ ] blog 의 모든 화면에 RSS 링크가 남아 있다
-- [ ] iidx-rank 의 2쪽 이후 목록은 canonical 에 쪽 번호가 있다
-- [ ] trip 의 공유 이미지를 route 로 옮기는 변경과 `apps/trip/app/[locale]/(shell)/s/[slug]/page.tsx` 가 `image` 를 넘기는 변경을 같은 커밋에 둔다. 하나만 바꾸면 여행의 이미지가 사라진다
-- [ ] trip 의 공개 여행은 큰 카드로 나온다. 지금은 이미지가 있어도 작은 카드다
-- [ ] calendar 의 `/` 와 `/about` 에 `og:url` 이 있고 각각 자기 주소다
-- [ ] luck 의 홈 canonical 은 `/` 가 아니라 최신 회차의 주소다. 결과가 아직 없으면 바로 앞 회차를 쓴다
-- [ ] luck 에서 결과가 없는 화면에는 canonical, 설명, 이미지가 없다. 이 화면은 이 함수를 쓰지 않고 제목만 정한다
+- [x] blog 의 모든 화면에 RSS 링크가 남아 있다
+- [x] iidx-rank 의 2쪽 이후 목록은 canonical 에 쪽 번호가 있다
+- [x] trip 의 공유 이미지를 route 로 옮기는 변경과 `apps/trip/app/[locale]/(shell)/s/[slug]/page.tsx` 가 `image` 를 넘기는 변경을 같은 커밋에 둔다. 하나만 바꾸면 여행의 이미지가 사라진다
+- [x] trip 의 공개 여행은 큰 카드로 나온다. 지금은 이미지가 있어도 작은 카드다
+- [x] calendar 의 `/` 와 `/about` 에 `og:url` 이 있고 각각 자기 주소다
+- [x] luck 의 홈 canonical 은 `/` 가 아니라 최신 회차의 주소다. 결과가 아직 없으면 바로 앞 회차를 쓴다
+- [x] luck 에서 결과가 없는 화면에는 canonical, 설명, 이미지가 없다. 이 화면은 이 함수를 쓰지 않고 제목만 정한다
 - [x] `alternateLocale` 에 현재 언어가 들어 있지 않다. trip 에는 새로 생긴다
 
 옮길 테스트: `apps/iidx-rank/src/shared/lib/__tests__/seo.test.ts` 의 메타데이터 부분, `apps/luck/tests/router/pages.test.tsx` 와 `apps/luck/tests/ui/layout.test.tsx` 의 메타 태그 검사.
@@ -255,16 +255,16 @@ const ROOT_VIEWPORT: { themeColor: { media: string; color: string }[] }
 
 잃기 쉬운 동작:
 
-- [ ] resume 의 `apps/resume/app/layout.tsx` 를 지울 때 `globals.css` import 를 `[lang]/layout.tsx` 로 옮겼다. 옮기지 않으면 스타일이 모두 빠진다
-- [ ] blog 의 `authors`, `creator`, `publisher` 는 `OWNER` 가 아니라 설정 화면에서 바꾸는 이름이다. 설정을 바꾸면 메타데이터도 바뀐다
-- [ ] iidx-rank 의 Google 소유 확인 파일 `apps/iidx-rank/public/google19f71cd33313e675.html` 이 같은 주소에서 열린다. 다른 사이트의 주소에서는 404 다
-- [ ] blog 의 Google, Naver, Bing 소유 확인 값이 나온다. 값이 비어 있으면 태그를 만들지 않는다
+- [x] resume 의 `apps/resume/app/layout.tsx` 를 지울 때 `globals.css` import 를 `[lang]/layout.tsx` 로 옮겼다. 옮기지 않으면 스타일이 모두 빠진다
+- [x] blog 의 `authors`, `creator`, `publisher` 는 `OWNER` 가 아니라 설정 화면에서 바꾸는 이름이다. 설정을 바꾸면 메타데이터도 바뀐다
+- [x] iidx-rank 의 Google 소유 확인 파일 `apps/iidx-rank/public/google19f71cd33313e675.html` 이 같은 주소에서 열린다. 다른 사이트의 주소에서는 404 다
+- [x] blog 의 Google, Naver, Bing 소유 확인 값이 나온다. 값이 비어 있으면 태그를 만들지 않는다
 - [x] trender 의 모든 화면에 `noindex, nofollow, nocache` 가 있다
-- [ ] scan-cropper 를 설치해 열었을 때 화면 가장자리 여백이 그대로다. `viewportFit` 과 `colorScheme` 이 남아 있다
+- [x] scan-cropper 를 설치해 열었을 때 화면 가장자리 여백이 그대로다. `viewportFit` 과 `colorScheme` 이 남아 있다
 - [x] resume, iidx-rank 의 `head` 에 시스템 설정으로 나눈 `theme-color` 가 없다
-- [ ] scan-cropper 홈의 canonical 과 hreflang 은 지금 layout 에 있다. 홈 `page.tsx` 에 `generateMetadata` 를 새로 만들어 옮겼다. trip 의 layout 에 있던 canonical 은 지운다
+- [x] scan-cropper 홈의 canonical 과 hreflang 은 지금 layout 에 있다. 홈 `page.tsx` 에 `generateMetadata` 를 새로 만들어 옮겼다. trip 의 layout 에 있던 canonical 은 지운다
 - [x] keyboard-studio, storage, trender 에 `metadataBase` 가 새로 생긴다. 상대 주소가 localhost 로 나가지 않는다
-- [ ] calendar 의 공유 이미지가 favicon 이 아니라 `/og` 다. 사이트 이름과 설명을 공통 `og-frame.tsx` 에 그린 한 장이다
+- [x] calendar 의 공유 이미지가 favicon 이 아니라 `/og` 다. 사이트 이름과 설명을 공통 `og-frame.tsx` 에 그린 한 장이다
 
 ## 검색 설명문 정리와 자르기
 
@@ -284,10 +284,10 @@ const ROOT_VIEWPORT: { themeColor: { media: string; color: string }[] }
 
 - [x] 길이는 코드 포인트로 센다. 이모지가 반으로 잘리지 않는다. blog 는 지금 코드 단위로 자른다
 - [x] 줄임표를 포함한 길이가 최대 길이를 넘지 않는다
-- [ ] 줄바꿈과 연속 공백이 한 칸이 된다. blog 의 llms.txt 에서 따로 하던 줄바꿈 처리를 지웠다
-- [ ] blog 에서 부르는 다섯 곳(메타데이터, RSS, JSON-LD, 마크다운 원문, llms.txt)을 모두 바꿨다
-- [ ] iidx-rank 의 댓글 발췌는 지금 줄임표가 없다. 줄임표를 넘기지 않아 기존 테스트가 그대로 통과한다
-- [ ] 정리한 결과가 빈 문자열이면 iidx-rank 는 대신 쓰는 문구를 넣는다. 이 분기는 화면에 남긴다
+- [x] 줄바꿈과 연속 공백이 한 칸이 된다. blog 의 llms.txt 에서 따로 하던 줄바꿈 처리를 지웠다
+- [x] blog 에서 부르는 다섯 곳(메타데이터, RSS, JSON-LD, 마크다운 원문, llms.txt)을 모두 바꿨다
+- [x] iidx-rank 의 댓글 발췌는 지금 줄임표가 없다. 줄임표를 넘기지 않아 기존 테스트가 그대로 통과한다
+- [x] 정리한 결과가 빈 문자열이면 iidx-rank 는 대신 쓰는 문구를 넣는다. 이 분기는 화면에 남긴다
 
 옮길 테스트: `apps/iidx-rank/src/shared/lib/__tests__/seo.test.ts` 의 설명 문구 부분.
 
@@ -324,9 +324,9 @@ const JsonLdScript: FC<{ graph: readonly JsonLdNode[] }>
 
 - [x] `</script>` 가 든 글을 넣어도 태그가 닫히지 않고, `JSON.parse` 로 읽으면 원래 글과 같다
 - [x] 값이 `undefined` 인 속성은 출력되지 않는다
-- [ ] trip 의 노드에서 `@context` 를 뺐다. 노드 하나를 넘기던 곳도 배열로 넘긴다
-- [ ] trip 의 `TouristTrip` 안에 있던 `@graph` 를 꺼내, 항공편과 숙소를 바깥 배열의 독립된 노드로 넣었다. `TouristTrip` 과 관계로 잇지 않는다
-- [ ] keyboard-studio 와 resume 의 인라인 `script` 를 이 컴포넌트로 바꿨다
+- [x] trip 의 노드에서 `@context` 를 뺐다. 노드 하나를 넘기던 곳도 배열로 넘긴다
+- [x] trip 의 `TouristTrip` 안에 있던 `@graph` 를 꺼내, 항공편과 숙소를 바깥 배열의 독립된 노드로 넣었다. `TouristTrip` 과 관계로 잇지 않는다
+- [x] keyboard-studio 와 resume 의 인라인 `script` 를 이 컴포넌트로 바꿨다
 
 옮길 테스트: `apps/iidx-rank/src/features/json-ld/__tests__/json-ld-nodes.test.ts` 와 `apps/trip/tests/shared/json-ld.test.ts` 의 직렬화 부분을 하나로 합친다. trip 의 항공편과 숙소 테스트는 바깥 배열을 보게 고친다.
 
@@ -377,11 +377,11 @@ createWebApplicationNode(input: { url: string; name: string; description: string
 - [x] iidx-rank 의 홈이 아닌 화면에도 `isPartOf` 안에 사이트 이름과 주소가 있다. WebSite 노드는 홈에만 있어서 `@id` 만 남기면 가리키는 것이 없다
 - [x] `description` 이 없으면 칸을 만들지 않는다. blog 의 글 목록에는 설명이 없다
 - [x] `items` 가 없으면 `mainEntity` 를 만들지 않는다. blog 의 로그는 CollectionPage 이지만 `hasPart` 를 쓴다
-- [ ] blog 의 목록은 2쪽의 첫 글 번호가 앞 쪽에서 이어진다
-- [ ] blog 에서 숨긴 댓글과 지운 로그를 거르는 일은 blog 코드에 남아 있다. 공통 함수는 거르지 않는다
-- [ ] iidx-rank 에서 비공개 프로필인 작성자는 이름만 나오고 주소가 없다. 비공개 프로필 화면에는 JSON-LD 가 없다
+- [x] blog 의 목록은 2쪽의 첫 글 번호가 앞 쪽에서 이어진다
+- [x] blog 에서 숨긴 댓글과 지운 로그를 거르는 일은 blog 코드에 남아 있다. 공통 함수는 거르지 않는다
+- [x] iidx-rank 에서 비공개 프로필인 작성자는 이름만 나오고 주소가 없다. 비공개 프로필 화면에는 JSON-LD 가 없다
 - [x] 무료 `offers` 는 공통 함수가 채운다. 가격은 숫자 0, 통화는 USD 다
-- [ ] blog 의 주인 Person 노드는 설정에서 만들므로 blog 에 남긴다
+- [x] blog 의 주인 Person 노드는 설정에서 만들므로 blog 에 남긴다
 - [x] iidx-rank 기본 언어의 WebSite `@id` 는 `#website` 앞에 `/` 가 붙는다. 다른 사이트의 값은 그대로다
 
 옮길 테스트: `apps/iidx-rank/src/features/json-ld/__tests__/json-ld-nodes.test.ts`. 게시글과 팔로워 통계 테스트는 iidx-rank 의 테스트로 남긴다.
@@ -405,11 +405,11 @@ const CollectionJsonLd: FC<{ pathname: string; title: string; description: strin
 
 잃기 쉬운 동작:
 
-- [ ] 제목에 쪽 번호가 붙지 않는다. 메타데이터의 제목과 다르다
-- [ ] 주소에는 쪽 번호가 있다
-- [ ] 게시판은 공지와 글을 이어서 넘긴다
-- [ ] 사용자 이름은 `getProfilePageTitle` 로 만든 값이다
-- [ ] 홈과 목록을 잇는 BreadcrumbList 가 함께 나온다
+- [x] 제목에 쪽 번호가 붙지 않는다. 메타데이터의 제목과 다르다
+- [x] 주소에는 쪽 번호가 있다
+- [x] 게시판은 공지와 글을 이어서 넘긴다
+- [x] 사용자 이름은 `getProfilePageTitle` 로 만든 값이다
+- [x] 홈과 목록을 잇는 BreadcrumbList 가 함께 나온다
 
 ## robots.txt
 
@@ -493,17 +493,17 @@ const SITEMAP_REVALIDATE_SECONDS = 3600
 
 잃기 쉬운 동작:
 
-- [ ] iidx-rank 와 trip 은 `connection()` 을 불러 빌드할 때 DB 를 읽지 않는다. iidx-rank 에는 이미 있고 trip 에는 새로 넣는다
-- [ ] trip 의 DB 오류를 빈 목록으로 바꾸는 처리는 저장 함수 바깥에 둔다. 안에 두면 빈 목록이 한 시간 저장된다. 오류가 나도 고정 주소 여섯 개는 나온다
-- [ ] trip 의 여행, 게시글, 프로필 조회에 상한 2000 을 넣는다. 프로필은 지금 오래된 순서라 내림차순으로 바꾼 뒤 자른다. 바꾸지 않으면 최근 프로필이 빠진다. 대상은 `apps/trip/entities/profile/profile.repository.ts` 의 `findPublicProfilesForSitemap` 이다
-- [ ] trip 의 수정 시각은 ISO 문자열로 바꿔 저장한다. `unstable_cache` 에 저장된 날짜 객체는 문자열로 돌아온다
-- [ ] trip 은 기본 언어만 넣던 것이 언어별 항목으로 바뀌어 주소가 세 배가 된다
-- [ ] blog 의 글 상한은 5000 이다. 2000 으로 줄이지 않는다. 조회 주기 300초도 유지한다
-- [ ] blog 는 글이 없는 카테고리를 넣지 않고, 로그는 2쪽부터 마지막 쪽까지 넣는다
-- [ ] iidx-rank 의 프로필은 주소 규칙에 맞는 것만 넣고, 수정 시각은 프로필과 기록 가운데 늦은 쪽이다
-- [ ] storage 의 `lastModified` 는 요청 시각이라 뺐다
-- [ ] scan-cropper 는 `SITE_UPDATED_AT` 을 쓴다
-- [ ] resume 의 주소 셋이 `/ko`, `/en`, `/jp` 다
+- [x] iidx-rank 와 trip 은 `connection()` 을 불러 빌드할 때 DB 를 읽지 않는다. iidx-rank 에는 이미 있고 trip 에는 새로 넣는다
+- [x] trip 의 DB 오류를 빈 목록으로 바꾸는 처리는 저장 함수 바깥에 둔다. 안에 두면 빈 목록이 한 시간 저장된다. 오류가 나도 고정 주소 여섯 개는 나온다
+- [x] trip 의 여행, 게시글, 프로필 조회에 상한 2000 을 넣는다. 프로필은 지금 오래된 순서라 내림차순으로 바꾼 뒤 자른다. 바꾸지 않으면 최근 프로필이 빠진다. 대상은 `apps/trip/entities/profile/profile.repository.ts` 의 `findPublicProfilesForSitemap` 이다
+- [x] trip 의 수정 시각은 ISO 문자열로 바꿔 저장한다. `unstable_cache` 에 저장된 날짜 객체는 문자열로 돌아온다
+- [x] trip 은 기본 언어만 넣던 것이 언어별 항목으로 바뀌어 주소가 세 배가 된다
+- [x] blog 의 글 상한은 5000 이다. 2000 으로 줄이지 않는다. 조회 주기 300초도 유지한다
+- [x] blog 는 글이 없는 카테고리를 넣지 않고, 로그는 2쪽부터 마지막 쪽까지 넣는다
+- [x] iidx-rank 의 프로필은 주소 규칙에 맞는 것만 넣고, 수정 시각은 프로필과 기록 가운데 늦은 쪽이다
+- [x] storage 의 `lastModified` 는 요청 시각이라 뺐다
+- [x] scan-cropper 는 `SITE_UPDATED_AT` 을 쓴다
+- [x] resume 의 주소 셋이 `/ko`, `/en`, `/jp` 다
 
 ## llms.txt
 
@@ -532,10 +532,10 @@ createLlmsTxtResponse(input: { title: string; summary: string; details?: string;
 잃기 쉬운 동작:
 
 - [x] 링크 글자와 설명의 대괄호는 지우지 않고 역슬래시로 이스케이프한다. `[번역] 제목` 같은 글 제목이 그대로 보이고, 설명에 든 링크 문법이 링크가 되지 않는다
-- [ ] 줄바꿈 정리를 링크 글자와 설명에 모두 한다. trip 의 목적지도 포함한다
+- [x] 줄바꿈 정리를 링크 글자와 설명에 모두 한다. trip 의 목적지도 포함한다
 - [x] 항목이 없는 묶음은 제목도 출력하지 않는다
-- [ ] trip 은 DB 오류일 때 고정 소개만 내보낸다. 이 처리는 trip 의 route 에 남기고, 오류 결과를 저장하지 않는다
-- [ ] 조회 주기는 blog 300초, trip 3600초다
+- [x] trip 은 DB 오류일 때 고정 소개만 내보낸다. 이 처리는 trip 의 route 에 남기고, 오류 결과를 저장하지 않는다
+- [x] 조회 주기는 blog 300초, trip 3600초다
 - [x] 응답 형식은 `text/plain; charset=utf-8` 이다
 
 ## OG 이미지 응답과 글꼴
@@ -578,17 +578,17 @@ createOgImageResponse(element: ReactElement, options?: { size?: OgImageSize; cac
 
 잃기 쉬운 동작:
 
-- [ ] luck 은 한 번 그린 회차를 다시 그리지 않는다. 메모리에 쌓는 대신 route 에 `revalidate` 와 `generateStaticParams = () => []` 를 적어 서버에 저장한다
-- [ ] luck 은 1에서 9999 사이의 정수가 아니거나 결과가 없으면 404 다
-- [ ] luck 에서 결과가 나오기 전에 404 를 받은 회차도 결과가 들어온 뒤에는 그림이 나온다. 404 가 그림과 같은 시간 동안 저장되지 않게 한다
-- [ ] luck 의 공 색 구간과 `apps/luck/lib/number-range.ts` 의 구간이 표 하나에서 나온다
-- [ ] 배포 이미지에 글꼴 세 개가 들어 있다. 앞의 두 글꼴이 없으면 이미지 route 가 모두 실패한다. `next.config.ts` 의 `outputFileTracingIncludes` 에 `/sites/*/og/**` 를 적어 두었다. 임시 route 로 확인하니 이 설정이 없으면 격리 설치의 심볼릭 링크가 빠져 전체 Pretendard 를 찾지 못한다
+- [x] luck 은 한 번 그린 회차를 다시 그리지 않는다. 메모리에 쌓는 대신 route 에 `revalidate` 와 `generateStaticParams = () => []` 를 적어 서버에 저장한다. 하지 않음: 404 까지 저장되어 `force-dynamic` 과 `unstable_cache` 로 바꿨다
+- [x] luck 은 1에서 9999 사이의 정수가 아니거나 결과가 없으면 404 다
+- [x] luck 에서 결과가 나오기 전에 404 를 받은 회차도 결과가 들어온 뒤에는 그림이 나온다. 404 가 그림과 같은 시간 동안 저장되지 않게 한다
+- [x] luck 의 공 색 구간과 `apps/luck/lib/number-range.ts` 의 구간이 표 하나에서 나온다. 하지 않음: 공 색을 쓰지 않는다
+- [x] 배포 이미지에 글꼴 세 개가 들어 있다. 앞의 두 글꼴이 없으면 이미지 route 가 모두 실패한다. `next.config.ts` 의 `outputFileTracingIncludes` 에 `/sites/*/og/**` 를 적어 두었다. 임시 route 로 확인하니 이 설정이 없으면 격리 설치의 심볼릭 링크가 빠져 전체 Pretendard 를 찾지 못한다
 - [x] 세 번째 글꼴인 전체 Pretendard 는 없어도 오류가 나지 않는다. 부분 글꼴에 없는 한글 한 글자로 그려 직접 확인한다
 - [ ] 글꼴에 없는 한자와 이모지는 외부에서 받는다. 외부 접속이 안 될 때 한자가 든 그림은 나오지만 이모지가 든 그림은 실패한다. `src/features/og` 를 만들 때 제목과 요약에서 이모지를 뺄지 서버의 외부 접속을 허용할지 정한다
-- [ ] 공통 글꼴은 굵기가 600 하나다. resume 의 굵은 이름과 보통 글자의 구분이 사라지지 않는지 본다
-- [ ] resume 의 이미지 주소가 `/ko/opengraph-image` 에서 `/og/ko` 로 바뀐다. 메타데이터의 주소도 함께 바꾼다. 예전 주소는 잇지 않는다. 공유 미리보기는 화면을 다시 읽을 때 새 주소로 바뀐다. trip 의 예전 이미지 주소도 같다
-- [ ] `s-maxage` 는 앞에서 저장하는 서버가 있어야 효과가 있다. nginx 는 `/og/` 이미지 응답만 저장하고 화면과 API 응답은 저장하지 않는다
-- [ ] `satori`, `@resvg/resvg-wasm`, `@fontsource/noto-sans-kr` 은 badge 의 생성 코드까지 지운 뒤에 뺀다
+- [x] 공통 글꼴은 굵기가 600 하나다. resume 의 굵은 이름과 보통 글자의 구분이 사라지지 않는지 본다. 이름은 크기와 색으로 구분한다
+- [x] resume 의 이미지 주소가 `/ko/opengraph-image` 에서 `/og/ko` 로 바뀐다. 메타데이터의 주소도 함께 바꾼다. 예전 주소는 잇지 않는다. 공유 미리보기는 화면을 다시 읽을 때 새 주소로 바뀐다. trip 의 예전 이미지 주소도 같다
+- [x] `s-maxage` 는 앞에서 저장하는 서버가 있어야 효과가 있다. nginx 는 `/og/` 이미지 응답만 저장하고 화면과 API 응답은 저장하지 않는다. badge 의 그림도 저장하기로 했다
+- [x] `satori`, `@resvg/resvg-wasm`, `@fontsource/noto-sans-kr` 은 badge 의 생성 코드까지 지운 뒤에 뺀다. 목록에 남은 것은 옛 앱이 쓴다
 
 Next 16.4.6 의 `ImageResponse` 는 운영에서 `public, max-age=0, must-revalidate` 를 기본으로 보낸다. 저장이 필요한 이미지는 캐시 머리글을 직접 정한다.
 
@@ -634,15 +634,15 @@ trip 의 이미지 주소는 `/og/trip/<slug>?v=<수정 시각>` 이다. `v` 는
 
 잃기 쉬운 동작:
 
-- [ ] trip 은 DB 오류이거나 공개되지 않은 여행일 때 404 대신 기본 이미지를 200 으로 내보낸다
-- [ ] DB 오류로 만든 기본 이미지가 오래 저장되지 않는다. 복구되면 여행 제목이 나온다
-- [ ] 여행을 비공개로 바꾸거나 제목을 고치면 이전 이미지가 나오지 않는다. 서버와 nginx 에 저장된 것을 모두 확인한다
-- [ ] `proxy.ts` 가 trip 의 `/og/` 를 언어 처리에서 뺀다. 빼지 않으면 `/ko/og/...` 로 바뀌어 404 가 된다
-- [ ] trip 의 이미지 route 에도 blog 와 같은 저장 설정이 있다
-- [ ] `twitter-image.tsx` 를 지우고 같은 주소를 Twitter 카드에도 넣었다
-- [ ] 한자와 가나의 폭을 1em 으로 잰다. 지금 표는 한글 기준 0.87em 이라 일본어 제목이 칸을 넘칠 수 있다
-- [ ] 요약이 비어 있으면 제목이 아래쪽에 붙는다
-- [ ] 긴 제목은 글자 크기를 줄이고, 그래도 넘치면 줄임표로 자른다
+- [x] trip 은 DB 오류이거나 공개되지 않은 여행일 때 404 대신 기본 이미지를 200 으로 내보낸다
+- [x] DB 오류로 만든 기본 이미지가 오래 저장되지 않는다. 복구되면 여행 제목이 나온다
+- [x] 여행을 비공개로 바꾸거나 제목을 고치면 이전 이미지가 나오지 않는다. 서버와 nginx 에 저장된 것을 모두 확인한다. 이미지를 저장하는 시간을 1분으로 줄였다
+- [x] `proxy.ts` 가 trip 의 `/og/` 를 언어 처리에서 뺀다. 빼지 않으면 `/ko/og/...` 로 바뀌어 404 가 된다
+- [x] trip 의 이미지 route 에도 blog 와 같은 저장 설정이 있다. 저장 시간은 위의 이유로 1분이다
+- [x] `twitter-image.tsx` 를 지우고 같은 주소를 Twitter 카드에도 넣었다
+- [x] 한자와 가나의 폭을 1em 으로 잰다. 지금 표는 한글 기준 0.87em 이라 일본어 제목이 칸을 넘칠 수 있다
+- [x] 요약이 비어 있으면 제목이 아래쪽에 붙는다
+- [x] 긴 제목은 글자 크기를 줄이고, 그래도 넘치면 줄임표로 자른다
 
 trip 의 공유 이미지는 밝은 배경에서 어두운 틀로 바뀐다. 사용자 확인을 받고 바꾼다.
 
@@ -668,8 +668,8 @@ favicon 8개는 지금 내용이 모두 같다. 결정 문서대로 사이트마
 
 - [x] `public` 으로 옮기면 Next 가 아이콘 `link` 태그를 만들지 않는다. 모든 사이트의 `head` 에 태그가 있다
 - [x] iidx-rank 의 태그에 `type: 'image/svg+xml'` 과 `sizes: 'any'` 가 있다
-- [ ] scan-cropper 의 `/icon.svg`, `/apple-touch-icon.png`, `/icons/*` 주소가 그대로 열린다. 서비스 워커가 이 주소를 저장한다
-- [ ] `apps/scan-cropper/scripts/generate-assets.ts` 가 새 자리에 아이콘을 쓴다
+- [x] scan-cropper 의 `/icon.svg`, `/apple-touch-icon.png`, `/icons/*` 주소가 그대로 열린다. 서비스 워커가 이 주소를 저장한다
+- [x] `apps/scan-cropper/scripts/generate-assets.ts` 가 새 자리에 아이콘을 쓴다
 - [x] luck 이 다른 사이트의 아이콘 주소를 쓰지 않는다
 
 ## 404 화면의 메타데이터
@@ -726,15 +726,15 @@ favicon 8개는 지금 내용이 모두 같다. 결정 문서대로 사이트마
 
 옮길 때 확인할 것:
 
-- [ ] blog 의 최신 수정일 계산이 피드와 sitemap 에 두 번 있다. `src/features/blog/seo/` 의 함수 하나로 모은다. 목록 항목에는 작성일이 없으므로 발행일로 대신한다
-- [ ] blog 의 `isArticleListIndexable` 은 필터 링크의 `nofollow` 에도 쓰인다. `apps/blog/widgets/article-list/article-filter-rail.tsx` 가 새 자리에서 가져온다
-- [ ] blog 의 피드에 카테고리와 자기 주소를 가리키는 `atom:link` 가 있고 본문이 XML 로 이스케이프된다. 이스케이프는 `src/shared/lib/escape-markup.ts` 를 쓴다
-- [ ] blog 의 `/og/article/<번호>/<종류>` 와 `/og/site` 주소가 그대로다. 공개되지 않았거나 숨긴 글은 404 다
-- [ ] 글 번호 해석은 `src/shared/lib/parse-positive-int.ts` 를 쓴다. `041` 과 `1.0` 은 404 다
-- [ ] blog 의 `/article/<번호>.md` 에 `X-Robots-Tag: noindex` 와 글을 가리키는 canonical `Link` 머리글이 있다. 없는 글의 404 에도 `noindex` 가 있다
-- [ ] trip 의 게시글은 `Article`, 질문 게시판은 `QAPage` 다. 채택된 답변이 없으면 만들어 넣지 않는다
-- [ ] trip 의 JSON-LD 가 `src/features/trip/json-ld/` 로 옮겨져 `shared` 가 `entities` 를 가져오는 곳이 없다
-- [ ] scan-cropper 의 `/manifest.webmanifest` 가 `application/manifest+json` 형식으로 나오고 `force-static` 이 있다
-- [ ] scan-cropper 의 `/icons`, `/screenshots`, `/og`, `/sw.js`, `/sw-assets.json` 이 그대로 열린다
-- [ ] `/sw.js` 에는 `Service-Worker-Allowed` 와 매번 확인하는 캐시 머리글, `/sw-assets.json` 에는 `no-store` 가 있다. 두 주소에만 붙인다
-- [ ] badge 의 `/api/image` 는 파라미터의 다른 이름(`bgColor`, `textColor`, `cIcon`)과 기본값을 유지한다
+- [x] blog 의 최신 수정일 계산이 피드와 sitemap 에 두 번 있다. `src/features/blog/seo/` 의 함수 하나로 모은다. 목록 항목에는 작성일이 없으므로 발행일로 대신한다
+- [x] blog 의 `isArticleListIndexable` 은 필터 링크의 `nofollow` 에도 쓰인다. `apps/blog/widgets/article-list/article-filter-rail.tsx` 가 새 자리에서 가져온다
+- [x] blog 의 피드에 카테고리와 자기 주소를 가리키는 `atom:link` 가 있고 본문이 XML 로 이스케이프된다. 이스케이프는 `src/shared/lib/escape-markup.ts` 를 쓴다
+- [x] blog 의 `/og/article/<번호>/<종류>` 와 `/og/site` 주소가 그대로다. 공개되지 않았거나 숨긴 글은 404 다
+- [x] 글 번호 해석은 `src/shared/lib/parse-positive-int.ts` 를 쓴다. `041` 과 `1.0` 은 404 다
+- [x] blog 의 `/article/<번호>.md` 에 `X-Robots-Tag: noindex` 와 글을 가리키는 canonical `Link` 머리글이 있다. 없는 글의 404 에도 `noindex` 가 있다
+- [x] trip 의 게시글은 `Article`, 질문 게시판은 `QAPage` 다. 채택된 답변이 없으면 만들어 넣지 않는다
+- [x] trip 의 JSON-LD 가 `src/features/trip/json-ld/` 로 옮겨져 `shared` 가 `entities` 를 가져오는 곳이 없다
+- [x] scan-cropper 의 `/manifest.webmanifest` 가 `application/manifest+json` 형식으로 나오고 `force-static` 이 있다
+- [x] scan-cropper 의 `/icons`, `/screenshots`, `/og`, `/sw.js`, `/sw-assets.json` 이 그대로 열린다
+- [x] `/sw.js` 에는 `Service-Worker-Allowed` 와 매번 확인하는 캐시 머리글, `/sw-assets.json` 에는 `no-store` 가 있다. 두 주소에만 붙인다
+- [x] badge 의 `/api/image` 는 파라미터의 다른 이름(`bgColor`, `textColor`, `cIcon`)과 기본값을 유지한다

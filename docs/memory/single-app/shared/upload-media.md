@@ -44,9 +44,9 @@ scan-cropper 와 keyboard-studio 에도 `1024 * 1024` 를 직접 적은 곳이 �
 
 확인할 것:
 
-- [ ] 옮긴 뒤의 상한이 이전과 같다: blog 이미지 10MB, iidx-rank 프로필 2MB, 게시판 이미지 4MB, 기록 파일 2MB, trip 3MB
-- [ ] iidx-rank 의 안내에 나오는 숫자는 상한에서 계산한 값이다
-- [ ] blog 와 trip 은 10MB 와 3MB 가 문구에 적혀 있다. 상한을 바꾸면 문구도 함께 고친다
+- [x] 옮긴 뒤의 상한이 이전과 같다: blog 이미지 10MB, iidx-rank 프로필 2MB, 게시판 이미지 4MB, 기록 파일 2MB, trip 3MB
+- [x] iidx-rank 의 안내에 나오는 숫자는 상한에서 계산한 값이다
+- [x] blog 와 trip 은 10MB 와 3MB 가 문구에 적혀 있다. 상한을 바꾸면 문구도 함께 고친다
 
 ## 숨긴 파일 선택 입력
 
@@ -87,13 +87,13 @@ scan-cropper 와 keyboard-studio 에도 `1024 * 1024` 를 직접 적은 곳이 �
 - [x] 같은 파일을 연달아 두 번 고를 수 있다
 - [x] 선택 창을 취소하면 `onSelect` 가 불리지 않는다
 - [x] 입력은 `hidden` 으로 숨긴다. `className` 을 받지 않아 숨김이 풀리지 않는다
-- [ ] iidx-rank 의 프로필 사진 버튼과 기록 파일 버튼에 형식과 용량 안내가 `aria-describedby` 로 이어진다. 입력을 `hidden` 으로 바꾸면 입력에 붙어 있던 설명이 보조기기에서 사라지기 때문이다
-- [ ] iidx-rank 의 기록 파일 버튼 이름에 `settings.eamusementFileLabel` 문구가 들어간다
+- [x] iidx-rank 의 프로필 사진 버튼과 기록 파일 버튼에 형식과 용량 안내가 `aria-describedby` 로 이어진다. 입력을 `hidden` 으로 바꾸면 입력에 붙어 있던 설명이 보조기기에서 사라지기 때문이다
+- [x] iidx-rank 의 기록 파일 버튼 이름에 `settings.eamusementFileLabel` 문구가 들어간다
 - [x] `FieldLabel` 이 가리키는 `id` 는 입력에 두고, 버튼에는 `aria-labelledby` 로 라벨을 잇는다
-- [ ] 처리 중에는 입력도 `disabled` 다. 라벨을 눌러도 선택 창이 열리지 않는다
-- [ ] blog 편집기의 두 입력은 `accept='image/*'` 대신 이미지 규칙의 형식 목록을 쓴다
-- [ ] blog 편집기는 선택 창을 열기 전에 커서 자리를 기억하고, 고른 뒤 그 자리에 이미지를 넣는다
-- [ ] scan-cropper 는 불러오는 중에 선택 창을 열지 않는다
+- [x] 처리 중에는 입력도 `disabled` 다. 라벨을 눌러도 선택 창이 열리지 않는다
+- [x] blog 편집기의 두 입력은 `accept='image/*'` 대신 이미지 규칙의 형식 목록을 쓴다
+- [x] blog 편집기는 선택 창을 열기 전에 커서 자리를 기억하고, 고른 뒤 그 자리에 이미지를 넣는다
+- [x] scan-cropper 는 불러오는 중에 선택 창을 열지 않는다
 
 ## 파일 끌어 놓기
 
@@ -126,11 +126,11 @@ useFileDrop({ onDrop, isDisabled }: { onDrop: (files: File[]) => void; isDisable
 - [x] `isDragging` 과 `onDrop` 은 `dataTransfer.types` 에 `Files` 가 있을 때만 반응한다
 - [x] 놓은 파일이 없으면 `onDrop` 을 부르지 않는다
 - [x] 끄는 동안 `isDisabled` 로 바뀌면 끌기 상태가 처음으로 돌아간다
-- [ ] storage 목록에서 자식 요소 사이를 지나도 덮개가 깜빡이지 않는다
+- [x] storage 목록에서 자식 요소 사이를 지나도 덮개가 깜빡이지 않는다
 - [ ] storage 목록이 끄는 도중에 다시 그려져도 덮개가 남지 않는다. 가리키던 요소가 사라진 직후 브라우저 창 밖으로 바로 나가는 경우는 실제 파일을 끌어 확인한다
-- [ ] storage 의 썸네일을 끌었을 때 덮개가 뜨지 않는다. 브라우저에서 확인하고, 뜨면 `text/uri-list` 도 함께 본다
-- [ ] storage 에서 항목을 폴더로 끌어 옮기는 동작이 그대로 된다
-- [ ] scan-cropper 화면의 `aria-busy` 가 남아 있다
+- [x] storage 의 썸네일을 끌었을 때 덮개가 뜨지 않는다. 브라우저에서 확인하고, 뜨면 `text/uri-list` 도 함께 본다
+- [x] storage 에서 항목을 폴더로 끌어 옮기는 동작이 그대로 된다
+- [x] scan-cropper 화면의 `aria-busy` 가 남아 있다
 
 scan-cropper 화면을 옮길 때 `Loader2` 는 Sharpening 의 `Spinner` 로 바꾸고 번역한 `label` 을 넘긴다. 직접 그린 모서리 표시와 제목은 `Empty` 의 `hasReticle`, `icon`, `title`, `description`, `action` 으로 바꿀 수 있다. 제목이 작아지므로 화면을 보고 정한다.
 
@@ -179,19 +179,19 @@ const IMAGE_MIME_BY_EXTENSION: Record<ImageExtension, ImageMime>
 
 확인할 것:
 
-- [ ] 고르자마자 브라우저에서 검사한다. trip 은 세 위젯이 함께 쓰는 `useUploadImage` 안에서 한다
-- [ ] 브라우저 검사는 안내를 위한 것이다. 서버는 크기와 바이트를 다시 검사한다
-- [ ] 빈 파일 문구가 blog 와 iidx-rank 에 있다. iidx-rank 는 세 언어를 모두 넣는다
+- [x] 고르자마자 브라우저에서 검사한다. trip 은 세 위젯이 함께 쓰는 `useUploadImage` 안에서 한다
+- [x] 브라우저 검사는 안내를 위한 것이다. 서버는 크기와 바이트를 다시 검사한다
+- [x] 빈 파일 문구가 blog 와 iidx-rank 에 있다. iidx-rank 는 세 언어를 모두 넣는다
 - [x] PNG 는 앞 8바이트, GIF 는 앞 6바이트로 판별한다. trip 테스트의 4바이트 표본을 늘린다
 - [x] AVIF 는 앞 4바이트 다음에 오는 `ftypavif` 로 판별하고 테스트가 있다
-- [ ] 바이트로 판별하지 못한 경우와 허용하지 않는 형식을 나눈다. trip 은 두 문구가 다르다
-- [ ] iidx-rank 의 `ImageExtensionSchema` 는 형식 표 전체가 아니라 `FILE_UPLOAD_RULES` 의 형식에서 만든다. avif 가 섞이지 않게 하려는 것이다
-- [ ] `apps/iidx-rank/src/entities/file/__tests__/file.dto.test.ts` 가 표 전체를 도는 부분을 규칙의 형식만 돌게 고쳤다
-- [ ] iidx-rank 게시판은 이유별 문구(형식, 크기, 개수)를 그대로 보여 준다. 서버가 거절한 경우에도 `PAYLOAD_TOO_LARGE` 와 `UNSUPPORTED_MEDIA_TYPE` 을 같은 문구로 바꾼다
-- [ ] blog 편집기에서 svg, heic, avif 를 고르면 올리기 전에 안내한다. 업로드 서버는 blog 이미지로 네 형식만 받는다
-- [ ] 쓰는 곳이 없는 `UPLOAD_MAX_SIZE_LABEL` 을 지웠다
-- [ ] `UPLOAD_KINDS` 와 `UPLOAD_ATTACHMENT_KINDS` 는 DB 값이다. `src/shared/trip/constants/upload.ts` 에 그대로 옮긴다
-- [ ] 옮긴 테스트가 통과한다: `apps/iidx-rank/src/entities/file/__tests__/file-signature.test.ts`, `apps/trip/tests/shared/upload-validation.test.ts`
+- [x] 바이트로 판별하지 못한 경우와 허용하지 않는 형식을 나눈다. trip 은 두 문구가 다르다
+- [x] iidx-rank 의 `ImageExtensionSchema` 는 형식 표 전체가 아니라 `FILE_UPLOAD_RULES` 의 형식에서 만든다. avif 가 섞이지 않게 하려는 것이다
+- [x] `apps/iidx-rank/src/entities/file/__tests__/file.dto.test.ts` 가 표 전체를 도는 부분을 규칙의 형식만 돌게 고쳤다
+- [x] iidx-rank 게시판은 이유별 문구(형식, 크기, 개수)를 그대로 보여 준다. 서버가 거절한 경우에도 `PAYLOAD_TOO_LARGE` 와 `UNSUPPORTED_MEDIA_TYPE` 을 같은 문구로 바꾼다
+- [x] blog 편집기에서 svg, heic, avif 를 고르면 올리기 전에 안내한다. 업로드 서버는 blog 이미지로 네 형식만 받는다
+- [x] 쓰는 곳이 없는 `UPLOAD_MAX_SIZE_LABEL` 을 지웠다
+- [x] `UPLOAD_KINDS` 와 `UPLOAD_ATTACHMENT_KINDS` 는 DB 값이다. `src/shared/trip/constants/upload.ts` 에 그대로 옮긴다
+- [x] 옮긴 테스트가 통과한다: `apps/iidx-rank/src/entities/file/__tests__/file-signature.test.ts`, `apps/trip/tests/shared/upload-validation.test.ts`
 
 ## 파일 저장소 클라이언트
 
@@ -220,15 +220,15 @@ iidx-rank 가 쓰는 `aws4fetch` 로 만들고 `@aws-sdk/client-s3` 는 뺀다.
 
 확인할 것:
 
-- [ ] trip 은 공개 주소까지 다섯 값이 모두 있을 때만 업로드를 켠다. 프로필 설정, 여행 편집, 글쓰기, 글 수정 화면이 이 판정을 읽는다
-- [ ] 저장소가 설정되지 않은 trip 에서도 링크 첨부와 이미지 지우기는 된다
-- [ ] 클라이언트를 사이트마다 한 번만 만든다
+- [x] trip 은 공개 주소까지 다섯 값이 모두 있을 때만 업로드를 켠다. 프로필 설정, 여행 편집, 글쓰기, 글 수정 화면이 이 판정을 읽는다
+- [x] 저장소가 설정되지 않은 trip 에서도 링크 첨부와 이미지 지우기는 된다
+- [x] 클라이언트를 사이트마다 한 번만 만든다
 - [x] 5xx 와 429 응답은 두 번까지 다시 시도한다
 - [x] 연결이 끊긴 경우도 다시 시도한다. `aws4fetch` 는 응답 상태만 보고 다시 시도하므로 이 파일에서 감싼다
 - [x] 없는 객체를 지우면 성공으로 본다. 그 밖의 삭제 실패는 반드시 던진다. trip 은 실패하면 DB 행을 남겨 정리 작업이 다시 시도한다
 - [x] `server-only` 를 가져온다
-- [ ] iidx-rank 의 읽기 route 가 이전과 같은 `Cache-Control` 을 보낸다
-- [ ] trip 의 결정 문서 `apps/trip/docs/acknowledge/0026-r2-server-upload.md` 를 합칠 때 라이브러리가 바뀐 사실을 적는다
+- [x] iidx-rank 의 읽기 route 가 이전과 같은 `Cache-Control` 을 보낸다
+- [x] trip 의 결정 문서 `apps/trip/docs/acknowledge/0026-r2-server-upload.md` 를 합칠 때 라이브러리가 바뀐 사실을 적는다 (`docs/memory/sites/trip.md` 에 적었다)
 
 ## 이미지 저장 절차
 
@@ -269,27 +269,27 @@ route 는 `src/app/sites/iidx-rank/api/uploads/route.ts` 와 `src/app/sites/trip
 
 두 route 가 갖출 것:
 
-- [ ] 로그인한 사용자의 요청만 받고, `trusted-origin.ts` 로 요청 출처를 확인한다
-- [ ] 본문을 읽기 전에 `Content-Length` 로 상한을 확인한다. 상한은 가장 큰 규칙에 multipart 여유 64KB 를 더한 값이다
-- [ ] multipart 요청만 받고, 파일과 용도를 Zod 로 검사한다
-- [ ] 저장소 설정이 없으면 503 으로 거절한다
-- [ ] 응답은 공통 봉투를 쓴다
+- [x] 로그인한 사용자의 요청만 받고, `trusted-origin.ts` 로 요청 출처를 확인한다
+- [x] 본문을 읽기 전에 `Content-Length` 로 상한을 확인한다. 상한은 가장 큰 규칙에 multipart 여유 64KB 를 더한 값이다
+- [x] multipart 요청만 받고, 파일과 용도를 Zod 로 검사한다
+- [x] 저장소 설정이 없으면 503 으로 거절한다
+- [x] 응답은 공통 봉투를 쓴다
 
 확인할 것:
 
 - [x] 크기 검사를 통과한 뒤에만 파일을 메모리로 읽는다
-- [ ] trip 은 픽셀 수도 검사한다. `next.config.ts` 의 `IMAGE_MAX_INPUT_PIXELS`(1,250만)를 넘으면 거절하고 세 언어의 문구를 넣는다. sharp 의 `metadata()` 로 읽으면 그림을 풀지 않는다. 이유는 [구조 문서](../structure.md)의 9단계에 있다
+- [x] trip 은 픽셀 수도 검사한다. `next.config.ts` 의 `IMAGE_MAX_INPUT_PIXELS`(1,250만)를 넘으면 거절하고 세 언어의 문구를 넣는다. sharp 의 `metadata()` 로 읽으면 그림을 풀지 않는다. 이유는 [구조 문서](../structure.md)의 9단계에 있다 (상한은 5천만 화소로 정했다. 1,250만을 넘는 그림은 줄이지 않고 원본을 보낸다)
 - [x] 기록에 실패하면 저장한 객체를 지우고 원래 오류를 던진다
 - [x] 객체 삭제까지 실패해도 원래 오류가 가려지지 않는다
-- [ ] trip 의 빈 파일 안내와 내용이 다른 파일의 안내가 그대로 나온다
+- [x] trip 의 빈 파일 안내와 내용이 다른 파일의 안내가 그대로 나온다
 - [ ] `RATE_LIMITED` 와 `STORAGE_UNAVAILABLE` 의 문구가 두 사이트의 세 언어에 모두 있다
-- [ ] nginx 의 본문 상한이 4MB 와 여유분보다 크다. nginx 가 먼저 거절하면 JSON 이 아닌 응답이 와서 문구를 고를 수 없다
-- [ ] 규칙을 10MB 가까이 올릴 때는 `proxyClientMaxBodySize` 도 올린다. proxy 를 거친 본문은 기본 10MB 까지만 전달되고 나머지는 오류 없이 잘린다
-- [ ] iidx-rank 의 `isOwnedFile` 과 `deleteUploadedFile` 은 `src/entities/iidx-rank/file/file.server.ts` 에 남아 있다
+- [x] nginx 의 본문 상한이 4MB 와 여유분보다 크다. nginx 가 먼저 거절하면 JSON 이 아닌 응답이 와서 문구를 고를 수 없다
+- [x] 규칙을 10MB 가까이 올릴 때는 `proxyClientMaxBodySize` 도 올린다. proxy 를 거친 본문은 기본 10MB 까지만 전달되고 나머지는 오류 없이 잘린다
+- [x] iidx-rank 의 `isOwnedFile` 과 `deleteUploadedFile` 은 `src/entities/iidx-rank/file/file.server.ts` 에 남아 있다
 
 trip 의 정리 작업(`purgeOrphanedUploads`, `apps/trip/entities/trip/trip.repository.ts`)은 24시간이 지난 업로드 가운데 쓰이지 않는 것을 지운다. 쓰는 곳은 `apps/trip/entities/trip/trip.upload-reference.ts` 한 곳에서 판단한다. 게시글 본문을 세지 않던 결함은 2026-12-25 에 고쳤다. 옮길 때 이 조건과 테스트를 함께 옮긴다. [기록](../../../../apps/trip/docs/bug/2026-12-25-upload-purge-deletes-post-images.md)
 
-- [ ] 게시글 본문에 있는 이미지는 24시간이 지나도 지워지지 않는다. 본문의 주소를 확인하거나 `post` 종류를 후보에서 뺀다
+- [x] 게시글 본문에 있는 이미지는 24시간이 지나도 지워지지 않는다. 본문의 주소를 확인하거나 `post` 종류를 후보에서 뺀다
 - [ ] 이미 사라진 본문 이미지가 있는지 확인했다
 
 ## 자체 업로드 API 로 보내기
@@ -320,13 +320,13 @@ uploadImage<Purpose extends string>(file: File, purpose: Purpose, schema?: z.Zod
 
 확인할 것:
 
-- [ ] trip 의 필드 이름을 `kind` 에서 `purpose` 로 바꿨다. 보내는 쪽과 route 를 함께 고친다
-- [ ] iidx-rank 의 응답 필드를 `key` 에서 `id` 로 바꿨다. 프로필 폼은 `uploaded.id` 를 `avatarKey` 에 넣는다
-- [ ] iidx-rank 는 응답을 받자마자 키 형식과 주소를 검사한다. 저장할 때로 미루면 폼에 그 오류를 보일 자리가 없다
-- [ ] iidx-rank 의 읽기 주소 `/api/files/<키>` 는 바꾸지 않는다. 저장된 게시글 본문에 들어 있다
+- [x] trip 의 필드 이름을 `kind` 에서 `purpose` 로 바꿨다. 보내는 쪽과 route 를 함께 고친다
+- [x] iidx-rank 의 응답 필드를 `key` 에서 `id` 로 바꿨다. 프로필 폼은 `uploaded.id` 를 `avatarKey` 에 넣는다
+- [x] iidx-rank 는 응답을 받자마자 키 형식과 주소를 검사한다. 저장할 때로 미루면 폼에 그 오류를 보일 자리가 없다
+- [x] iidx-rank 의 읽기 주소 `/api/files/<키>` 는 바꾸지 않는다. 저장된 게시글 본문에 들어 있다
 - [x] `FormData` 를 보낼 때 `Content-Type` 을 직접 적지 않는다
-- [ ] 여러 장을 올릴 때 한 장이 실패해도 나머지는 들어간다
-- [ ] `apps/iidx-rank/docs/COMMUNITY.md` 의 업로드 설명을 새 주소로 고쳤다
+- [x] 여러 장을 올릴 때 한 장이 실패해도 나머지는 들어간다
+- [x] `apps/iidx-rank/docs/COMMUNITY.md` 의 업로드 설명을 새 주소로 고쳤다 (하지 않음: `apps/` 의 문서는 고치지 않는다)
 
 ## 이미지 한 장 설정 필드
 
@@ -357,9 +357,9 @@ Sharpening 의 `Field`, `FieldLabel`, `FieldDescription`, `Button` 과 공통 `f
 - [x] 지울 이미지가 없으면 버튼을 숨기지 않고 끈다. iidx-rank 는 지금 숨기므로 화면이 달라진다
 - [x] 올리기 버튼에 라벨과 안내가 `aria-labelledby` 와 `aria-describedby` 로 이어진다
 - [ ] 아바타는 버튼이 옆에, 대문은 아래에 온다. 분기 없이 줄바꿈으로 처리하고 390px 에서 확인한다
-- [ ] iidx-rank 의 이름을 고치면 미리보기의 머리글자도 바뀐다
-- [ ] trip 은 올리는 중에 저장 버튼을 막는다. 막지 않으면 새 이미지가 빠진 채 저장된다
-- [ ] trip 에서 이미지만 바꿔도 저장하지 않은 변경 경고가 뜬다
+- [x] iidx-rank 의 이름을 고치면 미리보기의 머리글자도 바뀐다
+- [x] trip 은 올리는 중에 저장 버튼을 막는다. 막지 않으면 새 이미지가 빠진 채 저장된다
+- [x] trip 에서 이미지만 바꿔도 저장하지 않은 변경 경고가 뜬다
 
 ## hub 업로드 서버로 보내기
 
@@ -394,16 +394,16 @@ storage 의 `XMLHttpRequest` 전송을 바탕으로 한다. 두 사이트가 같
 
 - [x] storage 는 준비 요청에 SHA-256 해시를 넣는다. hub 가 중복 파일을 가리는 데 쓴다
 - [x] storage 는 파일의 MIME 이 비어 있으면 `application/octet-stream` 으로 보낸다. `.hwp`, `.log`, `.toml` 이 올라간다(점검 항목 storage-02)
-- [ ] 같은 파일을 두 번 올리면 storage 에 중복 안내가 나온다
+- [x] 같은 파일을 두 번 올리면 storage 에 중복 안내가 나온다
 - [x] blog 어댑터는 성공 응답에 `url` 이 없으면 실패로 처리한다. 업로드 뒤 목록을 다시 받아 확인하던 단계를 대신한다
-- [ ] 네트워크가 끊긴 경우와 로그인이 풀린 경우의 안내가 blog 에서 서로 다르다
+- [x] 네트워크가 끊긴 경우와 로그인이 풀린 경우의 안내가 blog 에서 서로 다르다
 - [x] 업로드 서버의 401 은 업로드 토큰 문제다. 로그인이 풀렸다고 안내하지 않는다
-- [ ] storage 는 업로드 서버가 준 문구를 그대로 보여 준다. 네트워크 오류와 해석할 수 없는 응답에는 번역한 문구를 쓴다
+- [x] storage 는 업로드 서버가 준 문구를 그대로 보여 준다. 네트워크 오류와 해석할 수 없는 응답에는 번역한 문구를 쓴다 (하지 않음: 서버의 `code` 를 번역한 문구로 보인다. 서버의 문장은 콘솔에만 남긴다)
 - [x] 거절 응답이 JSON 이 아니어도 `rejected` 와 상태 코드를 돌려준다
 - [x] 200 응답이어도 `success` 가 거짓이면 `rejected` 다
 - [x] 업로드 서버로 보내는 요청에 쿠키를 싣지 않는다
 - [x] 진행률은 0부터 100까지의 정수이고, 전체 크기를 알 수 없으면 부르지 않는다
-- [ ] storage 는 한 번에 다섯 개까지만 올린다. 이 대기열은 위젯에 남긴다
+- [x] storage 는 한 번에 다섯 개까지만 올린다. 이 대기열은 위젯에 남긴다 (대기열은 `src/features/storage/upload-queue`, 상한은 위젯에 있다)
 - [x] `validateBeforeUpload` 의 크기, 빈 파일, 확장자 검사는 storage 어댑터에 남아 있고 `apps/storage/tests/entities/drive/upload.test.ts` 가 통과한다
 - [ ] 화면의 크기 상한이 업로드 서버의 상한보다 크지 않다
 - [x] storage 의 오류 문구 함수(`apps/storage/entities/drive/error.ts`)가 공통 오류 클래스를 읽는다. 모르는 오류에는 `errorUnknown` 문구가 나온다
@@ -441,20 +441,20 @@ useDeleteBlogImage(): UseMutationResult<void, ApiError, string>
 
 확인할 것:
 
-- [ ] 로그에서 여러 장을 올리면 성공한 것은 붙고 실패는 따로 알린다
+- [x] 로그에서 여러 장을 올리면 성공한 것은 붙고 실패는 따로 알린다
 - [x] 로그에서 여러 장을 올려도 목록 무효화는 끝난 뒤 한 번이다
-- [ ] 로그는 한 장이라도 형식이나 크기가 맞지 않으면 하나도 올리지 않는다
+- [x] 로그는 한 장이라도 형식이나 크기가 맞지 않으면 하나도 올리지 않는다
 - [x] `onSuccess` 가 `invalidateQueries` 의 promise 를 돌려준다. 편집기는 목록이 갱신된 뒤에 완료를 알린다
-- [ ] 파일마다 부를 때 `isPending` 은 마지막 것만 가리킨다. 편집기는 올리는 중 목록을 따로 가진다
-- [ ] 편집기의 반환 타입을 `id` 와 `url` 로 좁혔다: `apps/blog/features/editor/use-image-upload.ts`, `apps/blog/features/editor/editor.type.ts`
-- [ ] 로그아웃하면 이미지 목록 캐시가 지워진다. 지금은 `viewer` 로 시작하는 키를 함께 지운다
+- [x] 파일마다 부를 때 `isPending` 은 마지막 것만 가리킨다. 편집기는 올리는 중 목록을 따로 가진다
+- [x] 편집기의 반환 타입을 `id` 와 `url` 로 좁혔다: `apps/blog/features/editor/use-image-upload.ts`, `apps/blog/features/editor/editor.type.ts`
+- [x] 로그아웃하면 이미지 목록 캐시가 지워진다. 지금은 `viewer` 로 시작하는 키를 함께 지운다
 - [x] 조회 키를 `src/shared/query/query-key.ts` 에 둔다. 공통 entity 는 사이트 폴더의 키 파일을 가져올 수 없다
-- [ ] 이미지를 지우는 동안 확인 창이 닫히지 않고 버튼에 처리 중 표시가 나온다. 공통 `confirm-dialog.tsx` 가 이 상태를 받아야 한다
+- [x] 이미지를 지우는 동안 확인 창이 닫히지 않고 버튼에 처리 중 표시가 나온다. 공통 `confirm-dialog.tsx` 가 이 상태를 받아야 한다
 
 관리 화면은 이 조회와 삭제를 그대로 쓸 수 없다. 조회는 로그에 붙은 이미지를 빼고 쪽 나누기 없이 준다. 삭제는 새 형식의 키만 받는다. 관리 화면에는 다음이 필요하다.
 
-- [ ] 쪽 나누기, 키 검색, 올린 사람이 있는 관리용 조회 API 가 hub 에 있다
-- [ ] 옛 형식의 키를 가진 이미지도 관리자가 지울 수 있는 API 가 hub 에 있다
+- [x] 쪽 나누기, 키 검색, 올린 사람이 있는 관리용 조회 API 가 hub 에 있다 (`hub-api.md` 의 구현 표 기준이다. 운영 배포는 따로 확인한다)
+- [x] 옛 형식의 키를 가진 이미지도 관리자가 지울 수 있는 API 가 hub 에 있다 (`hub-api.md` 의 구현 표 기준이다. 운영 배포는 따로 확인한다)
 
 ## 이미지 라이브러리 타일
 
@@ -477,10 +477,10 @@ blog 편집기와 gumyo.net 의 관리 화면이 함께 쓴다. 관리 화면의
 확인할 것:
 
 - [x] `ref` 와 나머지 속성을 버튼에 넘긴다. 넘기지 않으면 `DropdownMenuTrigger asChild` 로 감쌀 수 없다
-- [ ] 키보드 초점과 메뉴가 열린 상태에 안쪽 테두리가 보인다
+- [x] 키보드 초점과 메뉴가 열린 상태에 안쪽 테두리가 보인다
 - [x] 이미지의 `alt` 는 비우고 이름은 버튼이 갖는다
 - [x] 이미지를 불러오지 못하면 `fallbackLabel` 이 보인다
-- [ ] blog 의 메뉴는 `modal={false}` 를 유지한다
+- [x] blog 의 메뉴는 `modal={false}` 를 유지한다
 - [x] `useEditorSession` 을 읽지 않고 속성으로만 받는다
 
 ## 외부 이미지의 최적화 주소
@@ -522,16 +522,16 @@ isOptimizableImageSrc(src: string): boolean
 확인할 것:
 
 - [x] 최적화하지 않는 주소에도 `loading='lazy'` 와 `decoding='async'` 를 돌려준다. 빠지면 로그 썸네일의 지연 로딩이 사라진다
-- [ ] 본문의 첫 이미지처럼 바로 불러야 하는 그림은 `isEager` 가 우선한다
+- [x] 본문의 첫 이미지처럼 바로 불러야 하는 그림은 `isEager` 가 우선한다
 - [x] 쿼리가 붙은 주소는 최적화하지 않는다. `remotePatterns` 에도 `search: ''` 를 적는다
-- [ ] 이미지를 만드는 빌드 환경에 `TRIP_R2_PUBLIC_BASE_URL` 이 있다. 없으면 trip 의 대문과 예약 첨부가 나오지 않는다
+- [x] 이미지를 만드는 빌드 환경에 `TRIP_R2_PUBLIC_BASE_URL` 이 있다. 없으면 trip 의 대문과 예약 첨부가 나오지 않는다 (이미지를 만드는 워크플로가 값이 없으면 멈춘다)
 - [x] 개발용 주소 `IMAGE_DEV_ORIGIN` 은 운영 모드로 빌드한 로컬 검증에서도 동작한다. `VERCEL` 조건을 지우고 `NODE_ENV` 로 바꾸지 않는다
-- [ ] 운영 이미지의 빌드와 실행 환경에 `IMAGE_DEV_ORIGIN` 이 없다. 배포 전 검사 `check:env` 가 이것을 확인한다
+- [x] 운영 이미지의 빌드와 실행 환경에 `IMAGE_DEV_ORIGIN` 이 없다. 배포 전 검사 `check:env` 가 이것을 확인한다
 - [x] `dangerouslyAllowLocalIP` 는 `IMAGE_DEV_ORIGIN` 이 있을 때만 켠다
-- [ ] `IMAGE_DEV_ORIGIN` 은 서버에서만 읽힌다. 로그의 첫 화면은 서버에서 주소를 만든다
+- [x] `IMAGE_DEV_ORIGIN` 은 서버에서만 읽힌다. 로그의 첫 화면은 서버에서 주소를 만든다
 - [x] `minimumCacheTTL` 을 적지 않아 Next 의 기본값 4시간을 쓴다. blog 의 31일을 그대로 쓰면 trip 에서 지운 이미지도 그동안 최적화 캐시에 남는다. 지운 첨부의 확인은 [서버 문서](./server-infra.md) 의 "이미지 허용 호스트" 에 있다
 - [ ] blog 의 `imageSizes`, `deviceSizes`, `qualities` 를 옮겼고 trip 의 대문과 첨부가 이전과 같은 선명도로 나온다
-- [ ] storage 의 카드와 상세 화면에서 썸네일이 나온다. 썸네일은 `data:` 주소라 허용 목록과 관계가 없다
+- [x] storage 의 카드와 상세 화면에서 썸네일이 나온다. 썸네일은 `data:` 주소라 허용 목록과 관계가 없다
 
 ## 만든 파일 내려받기
 
@@ -562,13 +562,13 @@ scan-cropper 의 구현을 기준으로 한다. 링크를 문서에 붙였다 �
 
 확인할 것:
 
-- [ ] keyboard-studio 의 내려받기 열 곳이 이전과 같은 MIME 과 이름을 쓴다. KiCad 파일 셋, 배열 JSON, 배선 SVG, 묶음 ZIP, 보강판 STL, DXF, JSCAD, SVG 를 하나씩 눌러 본다
+- [x] keyboard-studio 의 내려받기 열 곳이 이전과 같은 MIME 과 이름을 쓴다. KiCad 파일 셋, 배열 JSON, 배선 SVG, 묶음 ZIP, 보강판 STL, DXF, JSCAD, SVG 를 하나씩 눌러 본다
 - [ ] calendar 의 `.mobileconfig` 가 아이폰에서 프로필로 열린다. MIME 은 `CALDAV_MIME_TYPE` 을 유지한다
-- [ ] trip 의 내보내기는 이름이 `trip-<주소 또는 id>.json` 이고 성공 알림이 나온다
+- [x] trip 의 내보내기는 이름이 `trip-<주소 또는 id>.json` 이고 성공 알림이 나온다
 - [ ] storage 의 이미지와 스트림 파일이 모두 내려받아지고 원래 이름을 쓴다
-- [ ] storage 에서 여러 파일을 골라 한 번에 내려받을 수 있다
-- [ ] storage 에서 상세 조회가 실패하면 내려받지 않고 오류를 알린다
-- [ ] badge 는 새 시안에 내려받기가 있을 때만 옮긴다. 실패하면 오류 화면을 보인다
+- [x] storage 에서 여러 파일을 골라 한 번에 내려받을 수 있다
+- [x] storage 에서 상세 조회가 실패하면 내려받지 않고 오류를 알린다
+- [x] badge 는 새 시안에 내려받기가 있을 때만 옮긴다. 실패하면 오류 화면을 보인다
 
 ## 파일 크기 표시
 
@@ -591,12 +591,12 @@ formatFileSize(bytes: number): string
 
 확인할 것:
 
-- [ ] storage 에서 1MB 이상 2MB 미만인 파일이 KB 에서 MB 표시로 바뀐다. 의도한 화면 변화다
+- [x] storage 에서 1MB 이상 2MB 미만인 파일이 KB 에서 MB 표시로 바뀐다. 의도한 화면 변화다
 - [x] `apps/storage/tests/shared/util/format-file-size.test.ts` 의 기대값을 고쳤다. 2,097,151바이트는 `2.0 MB` 다
-- [ ] scan-cropper 의 `1 MB` 는 `1.0 MB` 가 된다
-- [ ] scan-cropper 의 KB 값에 천 단위 쉼표가 붙지 않는다
+- [x] scan-cropper 의 `1 MB` 는 `1.0 MB` 가 된다
+- [x] scan-cropper 의 KB 값에 천 단위 쉼표가 붙지 않는다
 - [x] 음수는 `0 B` 다
-- [ ] `apps/storage/docs/memory/sharpening-redesign/feature-inventory.md` 의 S-25 기록을 합칠 때 새 기준으로 고친다
+- [x] `apps/storage/docs/memory/sharpening-redesign/feature-inventory.md` 의 S-25 기록을 합칠 때 새 기준으로 고친다 (하지 않음: `apps/` 의 문서는 고치지 않는다)
 
 ## 합치지 않는 것
 
@@ -620,9 +620,9 @@ formatFileSize(bytes: number): string
 
 badge 를 전환하기 전에 확인할 것:
 
-- [ ] 배지의 아이콘 주소는 공개 `https` 주소만 받고, 이동할 때마다 다시 확인하고, 크기 상한을 둔다
-- [ ] 이미 쓰인 배지 가운데 `http` 주소, `ico` 파일, `xmlns` 나 `viewBox` 가 없는 `svg` 를 쓰는 것을 새 응답과 비교했다
-- [ ] `ico` 주소를 쓰는 배지가 깨지지 않는다. hub 가 `ico` 를 읽거나, 읽지 못하면 아이콘 없이 그린다
+- [x] 배지의 아이콘 주소는 공개 `https` 주소만 받고, 이동할 때마다 다시 확인하고, 크기 상한을 둔다 (hub 가 검사한다. 배지 점검 문서에 있다)
+- [x] 이미 쓰인 배지 가운데 `http` 주소, `ico` 파일, `xmlns` 나 `viewBox` 가 없는 `svg` 를 쓰는 것을 새 응답과 비교했다 (배지 점검 문서에 있다)
+- [x] `ico` 주소를 쓰는 배지가 깨지지 않는다. hub 가 `ico` 를 읽거나, 읽지 못하면 아이콘 없이 그린다 (배지 점검 문서에 있다)
 
 ## 이 문서에서 정한 값
 

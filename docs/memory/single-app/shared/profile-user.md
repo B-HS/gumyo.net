@@ -62,9 +62,9 @@
 
 - [x] 주소가 `null` 이거나 빈 문자열이면 `AvatarImage` 를 그리지 않는다. 세션의 `image` 는 `undefined` 일 수 있으므로 `?? null` 로 넘긴다
 - [x] 이미지의 `alt` 는 빈 값이고 대체 글자는 `aria-hidden` 이다. 이름은 옆의 글자가 읽어 준다
-- [ ] `log-composer.client.tsx` 의 작은 아바타는 `xl` 보다 좁을 때 이름 글자가 숨는다. `sr-only` 이름을 함께 둔다
+- [x] `log-composer.client.tsx` 의 작은 아바타는 `xl` 보다 좁을 때 이름 글자가 숨는다. `sr-only` 이름을 함께 둔다
 - [x] `size-6` 의 대체 글자는 `text-3xs` 다. iidx-rank 가 쓰던 `text-xs` 로 두면 한글이나 일본어 두 글자가 칸을 넘는다
-- [ ] 서버 컴포넌트와 클라이언트 컴포넌트에서 모두 쓸 수 있다. trip 의 프로필과 글 목록은 서버에서 그린다
+- [x] 서버 컴포넌트와 클라이언트 컴포넌트에서 모두 쓸 수 있다. trip 의 프로필과 글 목록은 서버에서 그린다
 
 ## 아바타, 이름, 보조 줄
 
@@ -95,13 +95,13 @@
 - [x] `description` 을 공통에서 자르지 않는다. 로그 소개는 여러 줄로 이어진다. 이메일과 아이디는 넘기는 쪽이 `truncate` 를 붙인다
 - [x] 이름과 보조 줄을 감싼 칸에 `min-w-0` 이 있어 긴 이름이 옆의 버튼을 밀지 않는다
 - [x] 컴포넌트의 바깥과 `title` 자리에 `relative` 가 없다. 사용자 목록은 링크의 `after:absolute after:inset-0` 이 `li` 까지 넓어져 행 전체를 누르게 한다
-- [ ] 사용자 목록의 초점 표시가 이름 크기가 아니라 행 전체에 나온다
-- [ ] 팔로워 수와 팔로잉 수는 프로필 조회가 끝나기 전에는 숨긴다
-- [ ] 로그 소개에 가나가 있으면 `lang='ja'` 를 붙인다. 이 판정은 blog 에 둔다
-- [ ] 로그 소개가 비면 문단을 만들지 않는다
-- [ ] 로그 한 건의 머리글은 높이가 `h-8` 이다. 두 줄의 높이가 그 안에 들어간다
-- [ ] 로그 아바타 주소 `LOG_AVATAR_SRC` 는 blog 의 `log-profile.tsx` 가 `avatarUrl` 로 넘긴다
-- [ ] `dashboard-identity.tsx` 의 `counts` 타입에서 그리지 않는 `playedCount` 를 뺀다
+- [x] 사용자 목록의 초점 표시가 이름 크기가 아니라 행 전체에 나온다
+- [x] 팔로워 수와 팔로잉 수는 프로필 조회가 끝나기 전에는 숨긴다
+- [x] 로그 소개에 가나가 있으면 `lang='ja'` 를 붙인다. 이 판정은 blog 에 둔다
+- [x] 로그 소개가 비면 문단을 만들지 않는다
+- [x] 로그 한 건의 머리글은 높이가 `h-8` 이다. 두 줄의 높이가 그 안에 들어간다
+- [x] 로그 아바타 주소 `LOG_AVATAR_SRC` 는 blog 의 `log-profile.tsx` 가 `avatarUrl` 로 넘긴다
+- [x] `dashboard-identity.tsx` 의 `counts` 타입에서 그리지 않는 `playedCount` 를 뺀다 (`counts` 는 팔로워와 팔로잉 수만 받는다)
 
 ## 작성자 한 줄
 
@@ -132,11 +132,11 @@ trip 은 `PostAuthor` 를 받아 `title` 과 `meta` 를 채우는 얇은 컴포�
 
 trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이 컴포넌트를 쓰지 않는다. `apps/trip/features/community/comment-item.tsx` 와 `apps/iidx-rank/src/widgets/board-post/board-comment-item.tsx` 는 `src/features/comment/comment-item.tsx` 의 아바타, 이름, 시각 자리에 따로 넘긴다. `apps/trip/features/profile/blocked-users-section.tsx` 는 `src/features/blocked-user-list/blocked-user-list.tsx` 를 쓴다.
 
-- [ ] trip 의 아이디가 `null` 이면 링크 없이 이름만 그린다
+- [x] trip 의 아이디가 `null` 이면 링크 없이 이름만 그린다
 - [x] 글꼴과 글자 크기를 정하지 않고 부모 것을 물려받는다. trip 은 자리마다 `text-2xs` 와 `text-xs` 가 다르다
-- [ ] iidx-rank 의 글 상세에서 `meta` 에는 작성 시각만 넣는다. 수정 시각과 버튼은 바깥 `flex-wrap` 줄의 형제로 둔다. 함께 넣으면 좁은 화면에서 가로로 넘친다
-- [ ] iidx-rank 의 이름 메뉴에 주던 `font-medium text-foreground` 를 유지한다
-- [ ] 여행 카드는 카드 전체가 링크다. 작성자를 감싼 `relative z-10` 요소를 지우지 않아야 프로필 링크를 누를 수 있다
+- [x] iidx-rank 의 글 상세에서 `meta` 에는 작성 시각만 넣는다. 수정 시각과 버튼은 바깥 `flex-wrap` 줄의 형제로 둔다. 함께 넣으면 좁은 화면에서 가로로 넘친다
+- [x] iidx-rank 의 이름 메뉴에 주던 `font-medium text-foreground` 를 유지한다 (하지 않음: 시안에서 글 상세의 이름이 메뉴가 아니라 프로필 링크가 됐다. 굵기는 `UserIdentity` 가 정한다)
+- [x] 여행 카드는 카드 전체가 링크다. 작성자를 감싼 `relative z-10` 요소를 지우지 않아야 프로필 링크를 누를 수 있다 (작성자를 카드 링크의 영역 밖인 `footer` 로 옮겼다)
 - [x] 바깥 요소는 `span` 이다. 문장이나 `span` 안에서도 쓴다
 - [x] 시각은 줄어들지 않고 이름만 잘린다
 
@@ -163,11 +163,11 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 - [x] 소개는 빈 값이면 그리지 않는다. iidx-rank 는 비면 `''`, trip 은 `null` 이다
 - [x] 소개의 줄바꿈이 보인다(`whitespace-pre-wrap`)
 - [x] 긴 이름과 아이디는 자르지 않고 줄을 바꾼다
-- [ ] 수치는 언어에 맞춘 숫자 형식을 거친 값을 넘긴다. iidx-rank 는 지금 번역 문구가 천 단위를 나눈다
-- [ ] iidx-rank 의 세 언어 문구에 이름만 있는 "팔로워" 와 "플레이한 보면" 을 추가한다
-- [ ] trip 프로필의 `h1` 은 사용자 이름이다
-- [ ] 비공개 배지는 비공개 프로필에만 나온다
-- [ ] `apps/trip/tests/features/profile/profile-header.test.tsx` 를 나눈다. 이름, 아이디, 소개 시험은 공통으로, 포인트와 가입일과 설정 링크 시험은 trip 프로필 화면 시험(`apps/trip/tests/widgets/profile/profile-page.test.tsx`)으로 옮긴다
+- [x] 수치는 언어에 맞춘 숫자 형식을 거친 값을 넘긴다. iidx-rank 는 지금 번역 문구가 천 단위를 나눈다
+- [x] iidx-rank 의 세 언어 문구에 이름만 있는 "팔로워" 와 "플레이한 보면" 을 추가한다
+- [x] trip 프로필의 `h1` 은 사용자 이름이다
+- [x] 비공개 배지는 비공개 프로필에만 나온다
+- [x] `apps/trip/tests/features/profile/profile-header.test.tsx` 를 나눈다. 이름, 아이디, 소개 시험은 공통으로, 포인트와 가입일과 설정 링크 시험은 trip 프로필 화면 시험(`apps/trip/tests/widgets/profile/profile-page.test.tsx`)으로 옮긴다
 
 ## 프로필 이미지 올리기
 
@@ -197,8 +197,8 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 - [x] 지울 이미지가 없으면 제거 버튼을 숨기지 않고 끈다. 버튼의 자리가 움직이지 않는다
 - [x] 업로드를 쓸 수 없어도 trip 에서 기존 이미지를 지울 수 있다
 - [x] 올리는 중에는 두 사이트 모두 제거를 막는다. 늦게 끝난 업로드가 제거를 덮어쓰지 않게 하려는 것이다
-- [ ] 고른 즉시 형식과 크기를 검사하고, 서버에서도 같은 규칙으로 검사한다. 허용 형식은 사이트마다 다르다
-- [ ] trip 의 `validateUploadMeta` 는 번역 키를 돌려준다. 번역한 문장을 보인다
+- [x] 고른 즉시 형식과 크기를 검사하고, 서버에서도 같은 규칙으로 검사한다. 허용 형식은 사이트마다 다르다
+- [x] trip 의 `validateUploadMeta` 는 번역 키를 돌려준다. 번역한 문장을 보인다
 - [x] 배너 미리보기는 줄 전체를 쓰고 버튼이 그 아래로 내려간다
 
 ## 계정 메뉴
@@ -230,15 +230,15 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 - [x] 항목이 없으면 로그아웃 위의 구분선을 그리지 않는다. blog 의 일반 사용자는 항목이 없어 두 줄이 겹칠 수 있다
 - [x] 이메일과 이름이 대문자로 바뀌지 않는다
-- [ ] trip 에서 아이디를 보여도 아바타 글자는 이름에서 계산한다
-- [ ] iidx-rank 의 아바타 주소는 프로필 조회 결과에서 가져온다. 프로필의 `userId` 가 세션의 사용자와 같을 때만 쓴다. 계정을 바꾼 직후 다른 사람의 사진이 보이지 않게 하려는 것이다
-- [ ] iidx-rank 의 표시 이름은 이름, 이메일, 기본 문구 순서로 고른다
-- [ ] iidx-rank 는 내 프로필을 불러오기 전에 "내 페이지" 를 끈다. 세션을 확인하는 동안의 뼈대와 로그인 대화상자는 조립하는 쪽에 남긴다
-- [ ] 로그아웃 결과의 `error` 를 확인한다. 실패하면 화면을 옮기지 않고 알린다
-- [ ] 로그아웃한 뒤 이동은 사이트마다 다르다. blog 는 편집 화면이면 홈으로 보내고 나머지는 새로 고친다. storage 와 trip 은 로그인 화면으로 간다. iidx-rank 는 계정 전환 표시를 시작한다
+- [x] trip 에서 아이디를 보여도 아바타 글자는 이름에서 계산한다
+- [x] iidx-rank 의 아바타 주소는 프로필 조회 결과에서 가져온다. 프로필의 `userId` 가 세션의 사용자와 같을 때만 쓴다. 계정을 바꾼 직후 다른 사람의 사진이 보이지 않게 하려는 것이다
+- [x] iidx-rank 의 표시 이름은 이름, 이메일, 기본 문구 순서로 고른다 (하지 않음: 세션의 이름은 늘 있는 값이라 이름만 쓴다)
+- [x] iidx-rank 는 내 프로필을 불러오기 전에 "내 페이지" 를 끈다. 세션을 확인하는 동안의 뼈대와 로그인 대화상자는 조립하는 쪽에 남긴다
+- [x] 로그아웃 결과의 `error` 를 확인한다. 실패하면 화면을 옮기지 않고 알린다
+- [x] 로그아웃한 뒤 이동은 사이트마다 다르다. blog 는 편집 화면이면 홈으로 보내고 나머지는 새로 고친다. storage 와 trip 은 로그인 화면으로 간다. iidx-rank 는 계정 전환 표시를 시작한다
 - [x] 로그아웃은 `onSelect` 로 처리한다
-- [ ] blog 메뉴의 현재 상태 표시(`aria-current` 와 체크)가 유지된다
-- [ ] trip 의 AI 설정 링크는 AI 기능이 켜졌을 때만 나온다. `apps/trip/tests/features/app-shell/user-menu.test.tsx` 의 두 시험을 trip 조립 시험으로 옮긴다
+- [x] blog 메뉴의 현재 상태 표시(`aria-current` 와 체크)가 유지된다
+- [x] trip 의 AI 설정 링크는 AI 기능이 켜졌을 때만 나온다. `apps/trip/tests/features/app-shell/user-menu.test.tsx` 의 두 시험을 trip 조립 시험으로 옮긴다
 - [x] 사이드바가 접혀도 여는 버튼의 이름이 읽힌다
 
 ## 주소로 고르는 링크 묶음
@@ -264,12 +264,12 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 - [x] 이름이 있는 `nav` 안에 링크를 두고 현재 항목에만 `aria-current` 를 준다. 거르기는 `true`, 화면을 바꾸는 탭은 `page` 다
 - [x] `value` 가 없으면 아무 항목도 켜지 않는다. trender 홈의 언어 줄이 그렇다
-- [ ] trender 기사 필터의 주소는 `/article?...` 로 유지한다. 홈에서도 같은 줄을 쓰며 누르면 기사 목록으로 이동한다. `?...` 로 줄이면 홈에 머문다
-- [ ] 언어를 바꾸면 소스 조건을 지우고 검색어와 기간은 남긴다
-- [ ] 누른 뒤 스크롤 위치를 유지한다(`scroll={false}`). trender 의 주 메뉴는 다른 화면으로 가므로 맨 위로 올라간다
-- [ ] trip 의 주소는 `?tab=posts` 처럼 쿼리만 적는다. 일본어와 영어 화면에서 눌러도 언어가 유지된다
-- [ ] trip 의 줄은 좁은 화면에서 가로로 밀리고 인쇄에서 빠진다
-- [ ] `apps/trip/tests/features/profile/profile-tabs.test.tsx` 를 공통 시험으로 옮긴다. `apps/trip/tests/widgets/community/explore-list.test.tsx` 의 현재 항목 시험은 화면 시험으로 남긴다
+- [x] trender 기사 필터의 주소는 `/article?...` 로 유지한다. 홈에서도 같은 줄을 쓰며 누르면 기사 목록으로 이동한다. `?...` 로 줄이면 홈에 머문다
+- [x] 언어를 바꾸면 소스 조건을 지우고 검색어와 기간은 남긴다
+- [x] 누른 뒤 스크롤 위치를 유지한다(`scroll={false}`). trender 의 주 메뉴는 다른 화면으로 가므로 맨 위로 올라간다
+- [x] trip 의 주소는 `?tab=posts` 처럼 쿼리만 적는다. 일본어와 영어 화면에서 눌러도 언어가 유지된다
+- [x] trip 의 줄은 좁은 화면에서 가로로 밀리고 인쇄에서 빠진다
+- [x] `apps/trip/tests/features/profile/profile-tabs.test.tsx` 를 공통 시험으로 옮긴다. `apps/trip/tests/widgets/community/explore-list.test.tsx` 의 현재 항목 시험은 화면 시험으로 남긴다
 
 ## 주소 쿼리 바꾸기
 
@@ -295,11 +295,11 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 - [x] 결과가 지금 주소와 같으면 `history` 를 부르지 않는다
 - [x] 같은 이름의 값이 여러 개면 하나로 줄인다
 - [x] 관계없는 값은 그대로 남는다
-- [ ] 댓글은 주소 문자열이 아니라 해석한 쪽 번호로 같은지 비교한다. 이 검사는 부르는 쪽에 남긴다
-- [ ] 로그인 오류 안내는 `error` 와 `error_description` 을 한 번에 지우고, 알림이 두 번 뜨지 않는다
+- [x] 댓글은 주소 문자열이 아니라 해석한 쪽 번호로 같은지 비교한다. 이 검사는 부르는 쪽에 남긴다
+- [x] 로그인 오류 안내는 `error` 와 `error_description` 을 한 번에 지우고, 알림이 두 번 뜨지 않는다
 - [x] trender 는 조건을 풀 때 빈 문자열을 넘긴다. 이때 그 값이 주소에서 빠진다
-- [ ] trip 의 공개 여행 화면은 여행 구성원일 때만 주소를 바꾼다
-- [ ] trip 편집기는 서버에 다시 요청해야 하므로 `router.replace` 를 유지한다
+- [x] trip 의 공개 여행 화면은 여행 구성원일 때만 주소를 바꾼다
+- [x] trip 편집기는 서버에 다시 요청해야 하므로 `router.replace` 를 유지한다
 - [x] `apps/trip/tests/shared/search-param.test.ts` 와 `apps/iidx-rank/src/widgets/board-post/__tests__/board-comments-query.test.ts` 를 공통 시험 하나로 모은다
 
 ## 이름 위, 값 아래 칸
@@ -326,14 +326,14 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 - [x] 이름을 기본으로 `eyebrow` 로 만들지 않는다. `eyebrow` 는 9px 대문자라 한글과 일본어가 작아지고 영문 이름이 모두 대문자가 된다. 영문 이름을 쓰는 글 상세와 글 머리만 `label` 에 넣는다
 - [x] 값을 기본으로 자르지 않는다. 글 상세의 태그 칸은 여러 줄이다. 로그의 값은 한 줄로 자른다
-- [ ] 로그 칸은 두 열이고 `xl` 이상에서 가로 띠가 된다. 아이콘과 외부 링크를 유지한다
-- [ ] 글 상세의 칸은 사이트의 열 너비에 맞고 마지막 칸이 남는 폭을 채운다
-- [ ] 글 상세의 댓글 수를 바깥에서 바꿔 넣을 수 있다(`commentCountValue`)
-- [ ] 글 머리의 미리보기에서는 태그에 링크가 없다
-- [ ] 값이 없는 항목은 항목을 만드는 화면에서 뺀다. 수정일과 읽는 시간이 해당한다
-- [ ] 날짜 값은 `time` 요소로 남는다
-- [ ] trip 의 여행 통계는 숫자 애니메이션을 유지하고 0 을 흐리게 그린다. 칸이 세로로 늘어나면 이름은 위, 숫자는 아래에 붙는다
-- [ ] `trip-stat-tiles.tsx` 와 `build-panel.tsx` 는 `dl` 구조가 아니었다. 바깥을 `dl` 로 바꾼다. keyboard-studio 의 `PanelSection` 은 내용을 `div` 로 감싸므로 격자를 가진 `dl` 을 그 안에 둔다
+- [x] 로그 칸은 두 열이고 `xl` 이상에서 가로 띠가 된다. 아이콘과 외부 링크를 유지한다
+- [x] 글 상세의 칸은 사이트의 열 너비에 맞고 마지막 칸이 남는 폭을 채운다
+- [x] 글 상세의 댓글 수를 바깥에서 바꿔 넣을 수 있다(`commentCountValue`)
+- [x] 글 머리의 미리보기에서는 태그에 링크가 없다 (글 머리에서 태그를 뺐다. 편집기 미리보기의 태그에는 링크가 없다)
+- [x] 값이 없는 항목은 항목을 만드는 화면에서 뺀다. 수정일과 읽는 시간이 해당한다
+- [x] 날짜 값은 `time` 요소로 남는다
+- [x] trip 의 여행 통계는 숫자 애니메이션을 유지하고 0 을 흐리게 그린다. 칸이 세로로 늘어나면 이름은 위, 숫자는 아래에 붙는다
+- [x] `trip-stat-tiles.tsx` 와 `build-panel.tsx` 는 `dl` 구조가 아니었다. 바깥을 `dl` 로 바꾼다. keyboard-studio 의 `PanelSection` 은 내용을 `div` 로 감싸므로 격자를 가진 `dl` 을 그 안에 둔다
 - [ ] 겹치는 `gap-px` 격자에는 불투명한 선 색을 쓴다. 어두운 테마에서 겹친 선이 진해진다
 
 ## 이름 왼쪽, 값 오른쪽 목록
@@ -364,12 +364,12 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 - [x] 이름은 줄어들지 않고 긴 값은 줄을 바꾼다. 한 줄로 자를 곳은 값으로 넘긴 요소가 정한다
 - [x] storage 의 MIME, ID, 파일 이름처럼 띄어쓰기가 없는 긴 값도 줄을 바꾼다(`wrap-anywhere`)
 - [x] storage 의 공개 여부는 `label` 에 `Label`, `value` 에 `Switch` 를 넣고 `htmlFor` 로 잇는다. 라벨을 눌러도 바뀐다
-- [ ] storage 의 폴더에는 크기, MIME, 공개 여부가 나오지 않는다
-- [ ] blog 의 글 정보는 `time` 의 `dateTime` 을 유지하고, 글 상태에 따라 이름이 `SCHEDULED` 와 `PUBLISHED` 로 바뀐다
-- [ ] 플레이 횟수와 마지막 동기화 시각은 두 열을 모두 쓴다
-- [ ] 노트 레이더는 한 열, 두 열, 세 열로 쓰인다. 값이 없으면 `-` 를 그린다
-- [ ] 곡 목록 정보의 행 높이(`h-8`)를 유지한다. 두 줄이 되어도 아래 내용이 밀리지 않는다
-- [ ] 곡 목록의 날짜는 Asia/Tokyo 로 표시하고, 해석할 수 없으면 안내 문구를 보인다
+- [x] storage 의 폴더에는 크기, MIME, 공개 여부가 나오지 않는다
+- [x] blog 의 글 정보는 `time` 의 `dateTime` 을 유지하고, 글 상태에 따라 이름이 `SCHEDULED` 와 `PUBLISHED` 로 바뀐다
+- [x] 플레이 횟수와 마지막 동기화 시각은 두 열을 모두 쓴다
+- [x] 노트 레이더는 한 열, 두 열, 세 열로 쓰인다. 값이 없으면 `-` 를 그린다
+- [x] 곡 목록 정보의 행 높이(`h-8`)를 유지한다. 두 줄이 되어도 아래 내용이 밀리지 않는다
+- [x] 곡 목록의 날짜는 Asia/Tokyo 로 표시하고, 해석할 수 없으면 안내 문구를 보인다 (`Timestamp` 의 KST 는 Asia/Tokyo 와 시차가 같다)
 
 ## 프로필 주소
 
@@ -400,9 +400,9 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 - `apps/iidx-rank/src/app/sitemap.ts`
 - `apps/iidx-rank/src/app/[locale]/(shell)/u/[handle]/page.tsx`
 
-- [ ] 부르는 쪽에 있던 `encodeURIComponent` 를 지워 두 번 바꾸지 않는다. trip 의 화면, sitemap, JSON-LD 에 있다
-- [ ] trip 의 재검증에는 이 함수를 쓰지 않는다. `src/shared/server/revalidate-site-path.ts` 에 내부 경로 형식을 넘긴다
-- [ ] `getProfilePageTitle`, `USERS_PATHNAME`, `getUserListPathname` 은 iidx-rank 만 쓰므로 `src/entities/iidx-rank/profile/profile-page.ts` 에 남긴다
+- [x] 부르는 쪽에 있던 `encodeURIComponent` 를 지워 두 번 바꾸지 않는다. trip 의 화면, sitemap, JSON-LD 에 있다
+- [x] trip 의 재검증에는 이 함수를 쓰지 않는다. `src/shared/server/revalidate-site-path.ts` 에 내부 경로 형식을 넘긴다
+- [x] `getProfilePageTitle`, `USERS_PATHNAME`, `getUserListPathname` 은 iidx-rank 만 쓰므로 `src/entities/iidx-rank/profile/profile-page.ts` 에 남긴다
 
 ## iidx-rank 의 플레이어 정보
 
@@ -420,12 +420,12 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 다섯 행을 만드는 코드가 같다. 다른 것은 격자 간격, 긴 값의 처리, 플레이 횟수 칸의 너비다. 간격은 `className` 으로 받고 나머지는 아래처럼 통일한다.
 
-- [ ] 긴 값은 줄을 바꾼다
-- [ ] 플레이 횟수는 두 열을 모두 쓴다
-- [ ] 값이 없으면 `-` 를 그리고, DJ POINT 는 소수 두 자리다
-- [ ] 숫자는 화면 언어의 형식을 따른다
-- [ ] 홈에서는 좁은 화면에서도 두 열이고, 기록 가져오기에서는 `sm` 미만에서 한 열이다
-- [ ] 가져온 방법(확장 프로그램, 파일)의 이름표 `CHANNEL_LABEL_KEYS` 를 같은 사이트 폴더의 한 곳에 둔다. 지금 `apps/iidx-rank/src/features/dashboard-profile/dashboard-import-summary.tsx` 와 `apps/iidx-rank/src/features/eamusement-import-status/eamusement-import-status.tsx` 에 같은 것이 있다. 방법이 늘면 타입 오류가 나는 `satisfies` 를 유지한다
+- [x] 긴 값은 줄을 바꾼다
+- [x] 플레이 횟수는 두 열을 모두 쓴다
+- [x] 값이 없으면 `-` 를 그리고, DJ POINT 는 소수 두 자리다
+- [x] 숫자는 화면 언어의 형식을 따른다
+- [x] 홈에서는 좁은 화면에서도 두 열이고, 기록 가져오기에서는 `sm` 미만에서 한 열이다
+- [x] 가져온 방법(확장 프로그램, 파일)의 이름표 `CHANNEL_LABEL_KEYS` 를 같은 사이트 폴더의 한 곳에 둔다. 지금 `apps/iidx-rank/src/features/dashboard-profile/dashboard-import-summary.tsx` 와 `apps/iidx-rank/src/features/eamusement-import-status/eamusement-import-status.tsx` 에 같은 것이 있다. 방법이 늘면 타입 오류가 나는 `satisfies` 를 유지한다
 
 ## 사이트에 남기는 파일을 옮길 때 지킬 것
 
@@ -433,29 +433,29 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 iidx-rank 의 프로필 설정. 원본은 `apps/iidx-rank/src/widgets/profile-settings/profile-settings.tsx` 와 `apps/iidx-rank/src/widgets/profile-settings/profile-settings-form.tsx`, 새 자리는 `src/widgets/iidx-rank/profile-settings/` 다.
 
-- [ ] 아이디가 이미 쓰이면 그 칸의 오류로 보이고 초점을 옮긴다. 폼 아래의 저장 오류로 겹쳐 보이지 않는다
-- [ ] 저장한 뒤 세션을 다시 읽어 메뉴의 이름이 바뀐다
-- [ ] 사진만 바꿔도 저장 버튼이 켜지고, 나갈 때 경고가 뜬다
+- [x] 아이디가 이미 쓰이면 그 칸의 오류로 보이고 초점을 옮긴다. 폼 아래의 저장 오류로 겹쳐 보이지 않는다
+- [x] 저장한 뒤 세션을 다시 읽어 메뉴의 이름이 바뀐다
+- [x] 사진만 바꿔도 저장 버튼이 켜지고, 나갈 때 경고가 뜬다
 
 trip 의 프로필 설정. 원본은 `apps/trip/widgets/profile/profile-settings-widget.tsx`, `apps/trip/features/profile/profile-settings-form.tsx`, `apps/trip/widgets/profile/username-change-widget.tsx`, 새 자리는 `src/widgets/trip/profile-settings/` 다.
 
-- [ ] 사진이나 대문을 올리는 동안 저장을 막는다. 새 이미지가 빠진 채 저장되지 않는다
-- [ ] 사진이나 대문만 바꿔도 저장하지 않은 변경 경고가 뜨고, 저장한 뒤에는 뜨지 않는다
-- [ ] 아이디 입력에 현재 아이디가 보인다. `defaultValue` 와 `value` 를 함께 쓰지 않는다
-- [ ] 두 사람이 같은 아이디를 동시에 저장하면 늦은 쪽에 이미 쓰는 아이디라고 알린다
+- [x] 사진이나 대문을 올리는 동안 저장을 막는다. 새 이미지가 빠진 채 저장되지 않는다
+- [x] 사진이나 대문만 바꿔도 저장하지 않은 변경 경고가 뜨고, 저장한 뒤에는 뜨지 않는다
+- [x] 아이디 입력에 현재 아이디가 보인다. `defaultValue` 와 `value` 를 함께 쓰지 않는다
+- [x] 두 사람이 같은 아이디를 동시에 저장하면 늦은 쪽에 이미 쓰는 아이디라고 알린다
 
 storage 의 내 정보. 원본은 `apps/storage/widgets/mypage/mypage-layout.tsx` 와 `apps/storage/features/mypage/profile-card.tsx`, 새 자리는 `src/widgets/storage/my-page/` 다.
 
-- [ ] 왼쪽 요약은 Sharpening `UserCard` 를 바로 쓴다. `border-0` 을 줘 격자의 선과 겹치지 않게 한다
-- [ ] `UserCard` 는 제목의 `id` 와 `aria` 속성을 받지 않는다. 바깥에 `role='region'` 과 사용자 이름의 `aria-label` 을 가진 `div` 를 둔다
-- [ ] 이름 저장은 결과의 `error` 를 확인한 뒤 성공을 알린다. 문구는 파일 이름 변경과 따로 둔다
-- [ ] 로그인하지 않았으면 로그인 화면으로 보낸다. 확인은 서버에서 한다
+- [x] 왼쪽 요약은 Sharpening `UserCard` 를 바로 쓴다. `border-0` 을 줘 격자의 선과 겹치지 않게 한다 (하지 않음: 시안에서 64px 띠의 `UserIdentity` 로 바꿨다)
+- [x] `UserCard` 는 제목의 `id` 와 `aria` 속성을 받지 않는다. 바깥에 `role='region'` 과 사용자 이름의 `aria-label` 을 가진 `div` 를 둔다 (하지 않음: `UserCard` 를 쓰지 않는다)
+- [x] 이름 저장은 결과의 `error` 를 확인한 뒤 성공을 알린다. 문구는 파일 이름 변경과 따로 둔다
+- [x] 로그인하지 않았으면 로그인 화면으로 보낸다. 확인은 서버에서 한다
 
 blog 의 사이트 프로필 편집. 원본은 `apps/blog/widgets/site-settings/site-profile-section-editor.client.tsx` 와 `apps/blog/features/site-settings/site-profile-field-row.tsx` 다. gumyo 의 관리 화면도 쓰므로 새 자리는 `src/features/site-settings-form/` 이다.
 
-- [ ] 날짜 변환은 `src/shared/lib/date-only.ts` 를 쓴다. `null`, 빈 값, 틀린 문자열은 모두 `undefined` 가 된다. 로컬 날짜를 그대로 쓰고 다른 시간대로 바꾸지 않는다
-- [ ] 라벨과 오류를 `FieldLabel` 과 `FieldError` 로 바꾼다. 오류가 `role='alert'` 로 읽힌다
-- [ ] 시작일을 비우는 버튼을 유지한다. `DatePicker` 에는 비우는 기능이 없다
+- [x] 날짜 변환은 `src/shared/lib/date-only.ts` 를 쓴다. `null`, 빈 값, 틀린 문자열은 모두 `undefined` 가 된다. 로컬 날짜를 그대로 쓰고 다른 시간대로 바꾸지 않는다
+- [x] 라벨과 오류를 `FieldLabel` 과 `FieldError` 로 바꾼다. 오류가 `role='alert'` 로 읽힌다
+- [x] 시작일을 비우는 버튼을 유지한다. `DatePicker` 에는 비우는 기능이 없다
 
 로딩 뼈대. 원본은 아래와 같다.
 
@@ -464,34 +464,34 @@ blog 의 사이트 프로필 편집. 원본은 `apps/blog/widgets/site-settings/
 - `apps/iidx-rank/src/widgets/user-list/user-list-skeleton.tsx`
 - `apps/storage/features/mypage/mypage-loading.tsx`
 
-- [ ] 아바타 뼈대에서 `rounded-full` 을 뺀다. Sharpening 의 아바타는 사각형이다. `apps/iidx-rank/src/widgets/blocked-users/blocked-users.tsx` 도 같다
-- [ ] 공개 프로필과 내 정보의 뼈대를 새 배치에 맞춘다
-- [ ] 뼈대는 `src/shared/ui/loading-region.tsx` 로 감싸 이름을 붙인다. storage 는 서버의 `Suspense` 대체 화면으로도 쓰므로 번역을 읽을 수 있는 자리인지 확인한다
+- [x] 아바타 뼈대에서 `rounded-full` 을 뺀다. Sharpening 의 아바타는 사각형이다. `apps/iidx-rank/src/widgets/blocked-users/blocked-users.tsx` 도 같다
+- [x] 공개 프로필과 내 정보의 뼈대를 새 배치에 맞춘다
+- [x] 뼈대는 `src/shared/ui/loading-region.tsx` 로 감싸 이름을 붙인다. storage 는 서버의 `Suspense` 대체 화면으로도 쓰므로 번역을 읽을 수 있는 자리인지 확인한다 (storage 의 내 정보는 서버에서 사용자를 읽어 그려 뼈대가 없다)
 
 프로필 저장과 조회. 원본은 `apps/iidx-rank/src/entities/profile/` 과 `apps/trip/entities/profile/`, 새 자리는 `src/entities/iidx-rank/profile/` 과 `src/entities/trip/profile/` 이다.
 
-- [ ] `apps/iidx-rank/src/entities/profile/profile.server.ts` 의 `'use cache'` 두 곳을 `unstable_cache` 로 바꾼다. 사용자 목록은 `RECENT_USERS_TAG` 를 유지하고 쪽 번호를 인자로 넘겨 쪽마다 따로 저장한다
-- [ ] `unstable_cache` 에는 만료 시간이 없다. 오래 비어 있던 사용자 목록의 첫 요청이 이전 값을 받을 수 있다. 프로필 저장, 기록 저장, 기록 가져오기가 태그를 바로 비우는지 확인한다
-- [ ] `NO_PLAY_LAMP` 를 `src/entities/iidx-rank/checker/` 의 dto 로 옮긴다. checker 와 eamusement 도 쓴다
-- [ ] trip 의 재검증은 `/sites/trip/[locale]/(shell)/u/[username]` 같은 경로 형식과 `page` 를 넘긴다. 세 언어가 함께 갱신된다
+- [x] `apps/iidx-rank/src/entities/profile/profile.server.ts` 의 `'use cache'` 두 곳을 `unstable_cache` 로 바꾼다. 사용자 목록은 `RECENT_USERS_TAG` 를 유지하고 쪽 번호를 인자로 넘겨 쪽마다 따로 저장한다
+- [x] `unstable_cache` 에는 만료 시간이 없다. 오래 비어 있던 사용자 목록의 첫 요청이 이전 값을 받을 수 있다. 프로필 저장, 기록 저장, 기록 가져오기가 태그를 바로 비우는지 확인한다
+- [x] `NO_PLAY_LAMP` 를 `src/entities/iidx-rank/checker/` 의 dto 로 옮긴다. checker 와 eamusement 도 쓴다
+- [x] trip 의 재검증은 `/sites/trip/[locale]/(shell)/u/[username]` 같은 경로 형식과 `page` 를 넘긴다. 세 언어가 함께 갱신된다
 
 iidx-rank 의 프로필 API. 원본은 `apps/iidx-rank/src/app/api/profiles/` 아래 네 파일(`me`, `[handle]`, `[handle]/follow`, `[handle]/records`)이고 새 자리는 `src/app/sites/iidx-rank/api/profiles/` 다.
 
-- [ ] 아이디 검증과 "찾을 수 없음" 응답을 `src/app/sites/iidx-rank/api/profiles/profile-http.ts` 한 곳에 모은다
-- [ ] 팔로우 요청은 출처, 로그인, 아이디 순서로 확인한다
-- [ ] 공개 주소 `/api/profiles/...` 를 유지한다
+- [x] 아이디 검증과 "찾을 수 없음" 응답을 `src/app/sites/iidx-rank/api/profiles/profile-http.ts` 한 곳에 모은다
+- [x] 팔로우 요청은 출처, 로그인, 아이디 순서로 확인한다
+- [x] 공개 주소 `/api/profiles/...` 를 유지한다
 
 공개 프로필과 설정 라우트. 새 자리는 `src/app/sites/iidx-rank/[locale]/(shell)/` 과 `src/app/sites/trip/[locale]/(shell)/` 이다.
 
-- [ ] iidx-rank 는 볼 수 없는 프로필에 안내 화면을 그리고 noindex 를 붙인다. trip 은 404 다
-- [ ] iidx-rank 설정은 로그인하지 않아도 열려 로그인 안내를 보이고, trip 은 로그인 화면으로 보낸다
-- [ ] iidx-rank 의 `PageProps` 경로 타입을 새 내부 경로에 맞춘다
-- [ ] iidx-rank 의 `Suspense` 뼈대를 지우지 않는다
+- [x] iidx-rank 는 볼 수 없는 프로필에 안내 화면을 그리고 noindex 를 붙인다. trip 은 404 다 (iidx-rank 도 404 다. 안내 화면은 `not-found.tsx` 가 그린다)
+- [x] iidx-rank 설정은 로그인하지 않아도 열려 로그인 안내를 보이고, trip 은 로그인 화면으로 보낸다
+- [x] iidx-rank 의 `PageProps` 경로 타입을 새 내부 경로에 맞춘다
+- [x] iidx-rank 의 `Suspense` 뼈대를 지우지 않는다 (공개 프로필은 404 상태를 지키려고 서버의 `Suspense` 를 쓰지 않는다)
 
 trip 의 여행 구성원. 원본은 `apps/trip/features/trip-editor/members-panel.tsx`, 새 자리는 `src/features/trip/members-panel/members-panel.tsx` 다.
 
-- [ ] 제거 확인을 `src/shared/ui/confirm-dialog.tsx` 로 바꾼다. 진행 중에는 버튼을 끄고, 이름을 찾지 못하면 기본 문구를 쓴다
-- [ ] 소유자의 역할은 바꾸거나 제거할 수 없다
+- [x] 제거 확인을 `src/shared/ui/confirm-dialog.tsx` 로 바꾼다. 진행 중에는 버튼을 끄고, 이름을 찾지 못하면 기본 문구를 쓴다 (이름은 누른 행에서 받으므로 찾지 못하는 경우가 없다)
+- [x] 소유자의 역할은 바꾸거나 제거할 수 없다
 
 ## 사용자에게 확인할 화면 변화
 
