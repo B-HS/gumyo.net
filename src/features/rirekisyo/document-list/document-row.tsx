@@ -9,6 +9,7 @@ import { SidebarNavItem } from '@sharpening/core/components/sidebar'
 import type { JapaneseResumeSummary } from '@entities/japanese-resume/japanese-resume.schema'
 import { SidebarNavLink } from '@features/app-shell/sidebar-nav-link'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
+import { useIsMobile } from '@shared/hooks/use-media-query'
 import { RIREKISYO_MESSAGES } from '@shared/rirekisyo/messages/ja'
 import { ActionMenu } from '@shared/ui/action-menu'
 
@@ -18,7 +19,8 @@ const { types, menu, view, edit, remove } = RIREKISYO_MESSAGES.shell
 
 /** One document of the sidebar. A collapsed sidebar shows only its icon. */
 export const DocumentRow: FC<DocumentRowProps> = ({ document: { id, type, title }, isActive, onDelete }) => {
-    const { isCollapsed, isMobile } = useAppSidebar()
+    const { isCollapsed } = useAppSidebar()
+    const isMobile = useIsMobile()
     const href = `/resume/${id}`
 
     if (isCollapsed)

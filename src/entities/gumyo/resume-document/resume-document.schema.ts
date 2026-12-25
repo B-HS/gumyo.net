@@ -21,7 +21,6 @@ const anyResumeSummarySchema = ownResumeSummarySchema.extend({ userEmail: z.stri
 const anyResumeSchema = anyResumeSummarySchema.extend({ data: z.unknown() })
 
 export type AnyResumeSummary = z.infer<typeof anyResumeSummarySchema>
-export type OwnResume = z.infer<typeof ownResumeSchema>
 type AnyResume = z.infer<typeof anyResumeSchema>
 
 export type ResumePageByScope = { own: Paginated<OwnResumeSummary>; all: Paginated<AnyResumeSummary> }

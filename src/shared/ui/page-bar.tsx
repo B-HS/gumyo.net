@@ -12,6 +12,7 @@ export type PageBarProps = PropsWithChildren<{
     description?: ReactNode
     end?: ReactNode
     isSticky?: boolean
+    className?: string
 }>
 
 export const PageBar: FC<PageBarProps> = ({
@@ -23,6 +24,7 @@ export const PageBar: FC<PageBarProps> = ({
     description,
     end,
     isSticky = false,
+    className,
     children,
 }) => (
     <div
@@ -31,6 +33,7 @@ export const PageBar: FC<PageBarProps> = ({
         className={cn(
             'flex h-sub-bar shrink-0 items-stretch justify-between border-b border-border bg-card print:hidden',
             isSticky && 'sticky top-0 z-30 md:static',
+            className,
         )}>
         <div className='flex min-w-0 flex-1 items-stretch'>
             {eyebrow ? (
