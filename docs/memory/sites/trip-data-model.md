@@ -90,6 +90,7 @@ AI 대기열의 규칙은 [trip 문서](./trip.md)의 "AI 작업", 토큰과 멱
 
 - 목록을 저장할 때는 `src/entities/trip/trip/reconcile-rows.ts` 를 쓴다. 보낸 목록에 없는 행은 지우고, 아는 id 는 고치고, 나머지는 새 id 로 넣는다. 결과로 준 id 를 폼에 돌려줘야 체크가 남는다.
 - 여행의 내용을 고치는 트랜잭션은 `src/entities/trip/trip/touch-trip.ts` 의 `touchTrip` 으로 `revision` 을 올린다. 빠뜨리면 공개 API 와 AI 제안이 바뀐 것을 알지 못한다.
+- 시각은 Drizzle 이 UTC 글자로 쓰고 읽는다. DB 접속의 시간대도 UTC 여야 한다. 아니면 DB 가 채우는 `defaultNow()` 의 시각이 어긋난다. `src/shared/trip/server/db/client.ts` 의 `timezone: 'Z'` 는 접속의 시간대를 바꾸지 않는다. Drizzle 을 거치지 않고 `Date` 를 주고받을 때 쓰이는 값이고, UTC 로 맞추려고 `Z` 로 둔다.
 
 ## 마이그레이션
 

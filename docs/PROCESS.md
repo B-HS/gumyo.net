@@ -12,7 +12,7 @@
 
 지시마다 번호를 붙였다. 아래 작업 목록은 이 번호를 가리킨다. 완료 기준을 확인한 것만 체크한다.
 
-- [ ] U1. 앱 11개를 앱 하나로 합치고 Vercel 을 없앤다. 기준: `apps/` 와 `vercel.json` 이 없고, 컨테이너 하나로 모든 사이트가 뜬다
+- [ ] U1. 앱 11개를 앱 하나로 합치고 Vercel 을 없앤다. 기준: 합치기 전의 앱 폴더와 `vercel.json` 이 없고, 컨테이너 하나로 모든 사이트가 뜬다
 - [ ] U2. `cacheComponents` 를 없앤다. 기준: 설정과 `'use cache'` 가 없고 iidx-rank 의 캐시 갱신이 그대로 동작한다
 - [ ] U3. 주소는 nginx 와 `proxy.ts` 로 나눈다. 기준: 도메인마다 맞는 사이트가 나오고 다른 사이트의 내부 경로는 열리지 않는다
 - [ ] U4. trender 의 수집은 외부에서 하고 기사 데이터를 webhook 으로 보낸다. 기준: 서버에 수집 코드와 Workflow 가 없고, 서명한 요청으로 넣은 기사가 화면에 나온다
@@ -36,14 +36,14 @@
 조사:
 
 - [x] A1. Git 의 텍스트 파일 2,399개를 모두 읽고 분류 (U8). 코드 1,592개, 테스트와 CSS 와 설정 548개, 문서 259개. 이미지와 글꼴 65개, `.env.example` 2개, `bun.lock` 은 내용을 읽지 않는다
-- [x] A2. 도메인별 공통화 대상 비교와 반박 검증 (U6). 379묶음 가운데 227묶음은 합치거나 Sharpening 컴포넌트로 바꾸고 152묶음은 따로 둔다. [도메인별 문서](./memory/single-app/shared)
-- [x] A3. Sharpening 미적용 목록과 검증 (U7). 새로 만드는 badge 와 luck 을 빼고 786개. [사이트별 목록](./memory/single-app/sharpening-gaps)
-- [x] A4. 문서 통합 계획과 검증 (U10). [계획](./memory/single-app/docs-merge.md)
+- [x] A2. 도메인별 공통화 대상 비교와 반박 검증 (U6). 379묶음 가운데 227묶음은 합치거나 Sharpening 컴포넌트로 바꾸고 152묶음은 따로 둔다. 쓸 때 주의할 점은 [공통 조각 문서](./memory/shared-code.md), 직접 만든 조각과 이유는 [대조표](./memory/single-app/sharpening-table.md)에 있다
+- [x] A3. Sharpening 미적용 목록과 검증 (U7). 새로 만드는 badge 와 luck 을 빼고 786개를 모두 처리했다. 직접 만든 채로 둔 이유는 [컴포넌트 문서](./memory/sharpening-components.md)와 사이트 문서에 있다
+- [x] A4. 문서 통합 계획과 검증 (U10)
 - [x] A5. hub 화면의 경로, 권한, 동작 목록과 모자란 API (U12, U13). [관리 화면](./memory/single-app/admin.md)
 - [x] A6. 추가할 hub API 목록 (U11). [hub API](./memory/single-app/hub-api.md)
 - [x] A7. trender 스키마 스펙 (U9). [스펙](./memory/single-app/trender-hub-spec.md)의 SQL 을 시험용 DB 에서 합성 데이터로 처음부터 끝까지 실행했다. 운영 데이터로는 실행하지 않았다
 - [x] A8. 읽은 기록을 Git 목록과 줄 단위로 대조 (U8). 구조만 확인한 3D 모델 파일 하나를 빼고 모두 읽었다
-- [x] A9. 조사 결과를 [작업 문서](./memory/single-app)로 정리. 구현 순서와 단계별 완료 기준은 [구조 문서](./memory/single-app/structure.md)에 있다
+- [x] A9. 조사 결과를 [작업 문서](./memory/single-app)로 정리
 
 시안:
 
@@ -69,7 +69,7 @@
 - [x] C1. 단일 앱의 뼈대: `proxy.ts`, 사이트 경로 hook, 레이어 alias, import 검사 (U1, U2, U3)
     - [x] 1단계. 루트 설정, 테스트 준비 파일, 사이트 표, 다시 쓴 `check:imports` 와 시험, `AGENTS.md`
     - [x] 2단계. 주소와 화면 뼈대. 사이트마다 root layout, 404, robots, 아이콘까지 있다. 첫 화면은 사이트를 옮길 때 만든다. badge, luck, gumyo 의 이름은 임시다. 시험 화면으로 [점검](./quality-assurance/2026-12-25-single-app-skeleton.md)해 결함 다섯 건을 고쳤다
-    - [x] 3단계. 컨테이너 빌드 시험. 번들러는 Turbopack 으로 정했다. 시험 화면을 넣은 이미지로 [점검](./quality-assurance/2026-12-25-container.md)하고 검토를 두 번 받아 지적을 반영했다. 그림을 한꺼번에 줄일 때의 메모리 여유가 작아 15단계에서 상한을 다시 정한다. GitHub Actions 에서는 아직 실행하지 않았다
+    - [x] 3단계. 컨테이너 빌드 시험. 번들러는 Turbopack 으로 정했다. 시험 화면을 넣은 이미지로 [점검](./quality-assurance/2026-12-25-container.md)하고 검토를 두 번 받아 지적을 반영했다. 그림을 한꺼번에 줄일 때의 메모리 여유가 작아 모든 사이트를 넣은 이미지로 상한을 다시 정한다(D2). GitHub Actions 에서는 아직 실행하지 않았다
 - [x] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
     - [x] 4단계. 화면이 없는 공통 코드와 원래 앱의 테스트
     - [x] 6단계 가운데 `src/entities` 의 hub 데이터. 가짜 hub 로 확인했다
@@ -81,8 +81,8 @@
 - [ ] C6. hub: 채택한 추가 API, 관리 화면용 API, 배지 이미지 개선 (U11, U12, U16)
 - [x] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
-- [ ] C9. 문서 통합 (U10). 새 문서는 썼다. 큰 원본 몇 개를 마저 대조한 뒤 `apps/` 의 문서를 지운다. [남은 기준](./memory/single-app/docs-merge.md)
-- [ ] C10. `apps/`, `packages/`, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
+- [ ] C9. 문서 통합 (U10). 새 문서를 쓰고 앱마다 있던 원본을 지웠다. 원본 가운데 blog 의 `redesign-v2` 일부와 calendar, storage 의 `component-mapping.md`, `layout-spec.md`, `feature-inventory.md` 는 끝까지 대조하지 못했다. [커밋 `e6f6598`](./history/2026-12-23-monorepo-migration.md)에서 볼 수 있다
+- [x] C10. 합치기 전의 앱 11개와 공용 패키지, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
 - [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3). `Dockerfile`, nginx 예시, 수동 실행 워크플로까지 있다. cron 의 설정은 `deploy/crontab` 에 있다. 남은 것은 실제 도메인의 설정, 이미지를 받을 곳, 이전 정적 파일을 남기는 배포 단계, 서버에서 cron 을 켜는 일이다
 
 확인과 전환:
@@ -122,7 +122,8 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 4. badge 는 옛 `vercel.app` 주소로 그림을 부르는 README 를 먼저 바꾼다. 그 전에는 Vercel 프로젝트를 지우지 않는다.
 5. iidx-rank 는 개인정보처리방침의 문구와 시행일을 같은 날 바꾼다.
 6. 도메인을 옮기고 실제 로그인, 공유 카드, trip 의 인증 메일, 검색 엔진 등록을 확인한다.
-7. 관리 화면이 운영에서 동작하면 hub 의 화면 코드를 지운다(C8). 원본 레포는 보관한다.
+7. blog 를 옮긴 뒤 hub 의 글 조회에서 조회수를 세는 동작을 뺀다. 옮기기 전에 빼면 옛 blog 의 조회수가 멈춘다. [조회수](./memory/single-app/hub-api.md#조회수)
+8. 관리 화면이 운영에서 동작하면 hub 의 화면 코드를 지운다(C8). 원본 레포는 보관한다.
 
 ### 확인되지 않은 점
 
@@ -132,3 +133,4 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 ## 5. 나중에 정할 것
 
 - Sharpening 소스를 이 레포로 옮길지 여부
+- TypeScript 의 `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noImplicitOverride` 를 켤지. 합치기 전에는 luck 만 켰고, 전체에 켜면 calendar, keyboard-studio, trip 에서 오류가 났다

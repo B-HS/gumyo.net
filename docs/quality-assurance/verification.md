@@ -34,6 +34,7 @@
 - [ ] 새 API 가 든 hub 를 먼저 배포했다. blog, calendar, gumyo, mail, storage, trender 의 화면이 새 응답을 전제로 한다. DB 의 열을 더하는 일은 hub 배포보다 먼저 한다
 - [ ] 이미지를 만들 때 `NEXT_PUBLIC_HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `TRIP_R2_PUBLIC_BASE_URL`, `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 를 넣었다
 - [ ] 사이트를 모두 합친 빌드에서 타입 검사, 시험, [응답 검사](../utils/site-check/README.md), [scan-cropper 의 오프라인 검사](../utils/site-check/README.md)를 통과했다. 오프라인 저장 목록에 다른 사이트의 파일이 없다
+- [ ] 밖에 퍼진 주소를 지금 운영하는 사이트와 새 앱에서 한 번씩 불러 상태 코드와 형식을 비교했다. 공유 링크, 피드, 공개 API, 공유 그림, 파일, 설치한 앱의 주소다. 목록은 [사이트 문서](../memory/sites)의 주소 절에 있다
 - [ ] 옛 `vercel.app` 주소로 배지를 부르는 README 를 새 주소로 바꿨다. 그 전에는 Vercel 프로젝트를 지우지 않는다
 
 nginx 와 hub 의 설정:
@@ -41,9 +42,15 @@ nginx 와 hub 의 설정:
 - [ ] `Host` 를 그대로 넘기고 `X-Forwarded-For` 를 접속한 주소로 덮어쓴다. 빠지면 모든 방문자가 요청 한도 하나를 나눠 쓴다
 - [ ] 본문 크기의 한도가 가져오기, 업로드, 글 저장보다 크다. 값은 `deploy/nginx/app-locations.example.conf` 에 있다
 - [ ] 새 도메인이 hub 의 CORS 허용 목록과 로그인 뒤 돌아갈 주소에 있다. mail 은 `/ko/login` 과 `/en/login` 도 있어야 한다
+- [ ] 업로드 서버의 허용 출처에 blog 와 storage 의 새 주소가 있다. 그림과 파일을 브라우저가 바로 보낸다
 - [ ] hub 의 `CALDAV_PUBLIC_URL` 이 지금 쓰는 주소다. 이미 설치한 프로필이 그 주소를 부른다
 - [ ] 로그인 쿠키를 하위 도메인끼리 나눈다. blog 에서 로그인하고 gumyo, resume, storage 를 연다
+- [ ] 이전 컨테이너의 기록과 정적 파일을 남기는 배포 단계가 있다. 그림 캐시의 볼륨은 uid 1000, gid 1000 소유이고, 같은 그림을 두 번 요청하면 두 번째의 `x-nextjs-cache` 가 HIT 다. 이유는 [구조 문서](../memory/single-app/structure.md)의 "컨테이너" 에 있다
+- [ ] 모든 사이트를 넣은 이미지에 [컨테이너 점검](./2026-12-25-container.md)의 그림 요청을 보내 메모리 상한을 정했다. 디스크 여유가 줄거나 `RestartCount` 가 늘면 알린다
+- [ ] 서버 cron 이 사이트마다의 Host 와 비밀 값으로 주소를 불러 성공한다
+- [ ] 다시 시작과 이전 이미지로 되돌리기를 한 번씩 해 봤다. 키를 바꿨으면 이전 키도 함께 되돌린다
 - [ ] 지운 로그의 영구 삭제를 정기 실행하는 곳이 있다. `deploy/crontab` 에는 없다
+- [ ] 끊긴 업로드를 지우는 hub 의 주소(`/api/drive/lifecycle/clean-uploads`)를 하루에 한 번 부르는 곳이 있다. `deploy/crontab` 에는 없다. 부르지 않으면 실패한 업로드의 행과 파일이 쌓이는데 사용량에서는 빠져 화면으로 알 수 없다. 처음 돌리기 전에 지워질 행의 수를 센다
 
 ## 배포한 뒤
 
@@ -53,6 +60,7 @@ nginx 와 hub 의 설정:
 | gumyo     | 글, 댓글, 링크, 이력서를 고치면 blog 와 resume 에 바로 보인다. Google 과 Spotify 를 연결하고, 실제 메일 서버로 지난 메일을 받는다                                                                      |
 | iidx-rank | GitHub 와 네이버로 로그인해 돌아온다. 같은 이메일의 계정이 먼저 있으면 안내가 나온다. 관리자 목록을 한 번 본다. sitemap 이 한 시간 뒤 갱신되고 다음 날 곡 목록이 동기화된다                            |
 | iidx-rank | 확장 프로그램으로 기록을 가져온다. 비로그인으로 시작한 경우, 한국어가 아닌 브라우저, 전체 곡의 걸린 시간, 일치하지 않은 곡을 본다. 원격 DB 의 마이그레이션이 더 적용할 것이 없다고 나온다              |
+| iidx-rank | 그림이 든 옛 게시글을 연다. 본문은 그림 주소가 `/api/files/` 로 시작하는지 검사한다 |
 | mail      | [mail 문서](../memory/sites/mail.md)의 "테스트 부채" 를 본다. AI 연결 안내가 gumyo 의 연결 화면을 연다                                                                                                 |
 | resume    | 관리자로 한 번 저장한다. 전에 저장한 메일이나 주소가 새 규칙에 맞지 않으면 알림이 칸을 알려 준다                                                                                                       |
 | storage   | 공개한 파일과 비공개 파일을 내려받는다. 이름이 그대로이고 화면이 바뀌지 않는다. Google Drive 에만 있는 파일도 받는다. 업로드 서버의 실패 문구를 본다                                                   |
@@ -75,6 +83,7 @@ nginx 와 hub 의 설정:
 - [ ] Chrome 의 스포이드로 badge 의 색을 집는다
 - [ ] 실제 프린터로 resume 과 trip 을 인쇄한다
 - [ ] KiCad 가 있는 컴퓨터에서 keyboard-studio 의 파일을 연다. [남은 확인](../memory/sites/keyboard-studio.md)
+- [ ] keyboard-studio 의 3D 화면이 three 0.186.0 에서 그려지고 돌리기와 확대가 된다
 
 ## 고친 뒤 다시 볼 동작
 

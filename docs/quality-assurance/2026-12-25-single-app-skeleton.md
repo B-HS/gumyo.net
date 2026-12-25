@@ -1,6 +1,6 @@
 # 단일 앱의 주소와 화면 뼈대 점검
 
-기록일: 2026-12-25. [구조 문서](../memory/single-app/structure.md)의 2단계 완료 기준을 확인한 기록이다. 임시 복사본에 시험 화면을 넣고 standalone 서버와 Chrome 으로 봤다. macOS, Turbopack 빌드 기준이다.
+기록일: 2026-12-25. 사이트를 옮기기 전에 [주소와 화면의 뼈대](../memory/single-app/structure.md)를 확인한 기록이다. 임시 복사본에 시험 화면을 넣고 standalone 서버와 Chrome 으로 봤다. macOS, Turbopack 빌드 기준이다.
 
 시험 화면은 keyboard-studio 첫 화면, trip 의 개발자 안내와 방침, iidx-rank 의 방침과 로고다. blog, resume, scan-cropper, storage 에는 경로만 보여 주는 화면을 넣었다. trip 과 iidx-rank 의 문구는 원본 전체를 썼다.
 

@@ -1,17 +1,16 @@
 # trender 를 hub 로 옮기는 스키마와 API 스펙
 
-작성: 2026-12-25. 상태: 사용자 결정을 반영했다. hub 의 `compose.yml` 과 같은 버전의 MySQL 에서 합성 데이터로 3절의 DDL 과 8절의 이전을 처음부터 끝까지 실행했다. 지금 앱의 조회와 새 API 의 비교, 연결 도구, 다시 전환까지 했다. 운영 데이터로는 아무것도 실행하지 않았다. 자세한 상태는 [10절](#10-확인하지-못한-것)에 있다.
+작성: 2026-12-25. hub 의 조회 API, webhook, 연결 도구는 hub 의 작업 브랜치에, 화면과 수집기는 이 레포(`src/entities/trender`, `scripts/trender`)에 있다. 운영의 데이터 이전은 하지 않았다. 3절의 DDL 과 8절의 SQL 은 합성 데이터로 처음부터 다시 전환까지 실행했다. 남은 확인은 [10절](#10-확인하지-못한-것)에 있다.
 
-읽는 사람은 hub(Rust) 담당자다. 이 문서만으로 테이블, API, 수집 webhook, 데이터 이전을 구현할 수 있게 썼다. 경로는 저장소 기준이다. `apps/trender/...` 는 지금 앱이고 `src/...` 와 `database/...` 는 hub 다.
+테이블의 뜻과 바꾸면 안 되는 것은 [hub 데이터 문서](../sites/trender-hub-schema.md), 사이트의 동작은 [trender 문서](../sites/trender.md)에 있다. "지금 trender" 와 "원본" 은 운영 중인 옛 앱과 그 DB 다. 옛 앱의 코드는 이 레포의 커밋 `3ceb6e3` 에서 `apps/trender` 로 볼 수 있다.
 
 ## 1. 범위와 결정
 
 ### 옮기는 이유와 범위
 
-- trender 는 지금 자기 MySQL 을 직접 읽는다. DB 를 hub 가 가지고, 화면은 hub API 만 부르게 바꾼다.
+- 옛 trender 는 자기 MySQL 을 직접 읽었다. 새 앱에서는 DB 를 hub 가 가지고 화면은 hub API 만 부른다.
 - 기사 수집은 외부 프로그램이 한다. 결과를 hub 의 webhook 으로 보낸다. hub 는 받아서 저장만 한다.
 - 번역, 키워드 추출, 리포트 생성은 2026-07 부터 꺼져 있다. 새로 만들지 않고, 화면에 나오던 기존 데이터는 계속 보여 준다.
-- 이 문서에 없는 것: 수집기 구현, 화면 구현, 리포트 생성, 소스 관리 화면.
 
 ### 정한 것
 
@@ -30,9 +29,9 @@
 
 로그인:
 
-- trender 화면에는 GitHub 버튼만 둔다. blog 와 같다. Google 로그인은 Gmail 과 Drive 권한까지 묻기 때문이다(`src/config.rs`). 다른 사이트에서 Google 로 로그인한 사람은 그 세션을 그대로 쓴다.
+- trender 화면에는 GitHub 버튼만 둔다. blog 와 같다. Google 로그인은 Gmail 과 Drive 권한까지 묻기 때문이다. 다른 사이트에서 Google 로 로그인한 사람은 그 세션을 그대로 쓴다.
 - trender 의 `sessions` 는 옮기지 않는다. `users` 는 기록이 있는 사용자의 id 와 이름만 옮긴다(8절 6단계).
-- hub 의 세션은 모든 사이트가 함께 쓴다. 9절의 본문 정화 시험을 통과한 뒤에 로그인을 켠다.
+- hub 의 세션은 모든 사이트가 함께 쓰므로 기사 본문은 정화한 결과만 그린다.
 - 고르지 않은 방법: trender 전용 로그인을 따로 두기. 계정을 두 곳에서 관리해야 한다.
 
 홈의 키워드 칸과 리포트 칸:
@@ -49,7 +48,7 @@
 
 기사의 한국어 번역 본문(`content_translated_ko`):
 
-- 지금 화면은 원문만 그린다(`apps/trender/app/article/[id]/page.tsx`).
+- 화면은 원문만 그린다.
 - 고르지 않은 방법: 컬럼째 옮기기. 읽는 곳이 없는 큰 본문이 남는다. 기사 id 를 유지하므로 나중에 dump 에서 채울 수 있다.
 
 수집기가 저장된 주소를 아는 방법:
@@ -62,29 +61,9 @@
 - hub 는 수신 뒤에 아무것도 하지 않는다. 수집은 한 시간에 한 번이라 60초 차이는 드러나지 않는다.
 - 고르지 않은 방법: 수신 뒤 hub 가 화면 서버에 갱신을 요청하기. hub 가 앱을 부르는 첫 코드이고 공유 비밀과 실패 처리가 늘어난다.
 
-### 지금과 달라지는 동작
-
-| 동작 | 지금 | 바뀐 뒤 | 이유 |
-| --- | --- | --- | --- |
-| 북마크 목록의 순서 | 발행일이 없는 기사만 9시간 앞선 것으로 정렬 | 기사 목록과 같은 순서 | 목록끼리 순서를 맞춘다 |
-| 제목 검색의 `%`, `_` | 모든 글자로 해석 | 글자 그대로 찾는다 | 블로그 검색과 같다 |
-| 기사 목록의 다음 페이지 | 20개가 차면 항상 있다고 답한다 | 실제로 더 있을 때만 있다고 답한다 | 빈 페이지를 한 번 더 부르지 않는다 |
-| 같은 시각에 만든 리포트의 순서 | 정해지지 않음 | id 가 큰 것이 먼저 | 새로 고칠 때 순서가 바뀌지 않는다 |
-| 61번째 리포트부터 | 볼 방법이 없음 | `page` 로 볼 수 있다 | hub 의 기본 목록 형식을 쓴다 |
-| 읽음과 북마크 표시 | 사용자의 모든 id 를 한 번에 받는다 | 화면에 있는 기사와 리포트의 id 만 물어본다 | 읽을수록 응답이 커진다 |
-| 로그인하지 않은 표시 조회 | 빈 목록 | 401. 화면은 부르지 않는다 | hub 의 다른 개인 API 와 같다 |
-| 북마크 목록 | 전부를 한 번에 | 20개씩 이어서 | 북마크가 늘어도 응답 크기가 같다 |
-| 홈과 목록의 캐시 | 30분 | 60초 | 수신 뒤 따로 갱신하지 않는다 |
-| 홈의 키워드 순위와 최근 리포트 | 보인다 | 없다 | 1절에서 정했다 |
-| 예전에 남긴 북마크와 읽음 | 보인다 | 계정을 연결한 뒤에 보인다 | 이전 사용자와 hub 계정을 이을 값이 없다 |
-
-- 북마크 목록의 순서가 다른 이유는 `apps/trender/entities/favorite/favorite.repo.ts` 의 정렬에 시간대 보정이 빠져 있기 때문이다.
-- 검색어의 이스케이프는 블로그 검색과 같은 함수를 쓴다(`src/like.rs` 의 `containing`).
-- 제목 검색은 인덱스를 쓰지 못한다. 검색어는 100자까지 받고 IP 마다 분당 30회로 제한한다(6절).
-
 ## 2. 옮길 테이블과 버릴 테이블
 
-지금 테이블 11개의 기준은 `apps/trender/entities/db/schema.ts` 다.
+원본 테이블은 11개다.
 
 | 지금 테이블 | 처리 | hub 테이블 | 이유 |
 | --- | --- | --- | --- |
@@ -118,10 +97,9 @@
 
 ## 3. DDL
 
-- `database/schema.sql` 의 형식을 따랐다. 테이블은 `tags` 와 `user` 사이에 넣는다. FK 와 인덱스는 그 파일의 끝에서 두 번째 줄 하나에 모두 모여 있다. 그 줄 다음, `mail_messages` 의 전문 색인을 만드는 마지막 줄 앞에 한 문장씩 넣는다.
-- 이미 있는 DB 에는 아래 전문을 그대로 실행한다. 새 테이블만 만들고 기존 테이블은 바꾸지 않는다.
+- 아래 전문을 그대로 실행한다. 새 테이블만 만들고 기존 테이블은 바꾸지 않는다. hub 의 스키마 파일에도 같은 내용이 있다.
 - 이름은 모두 `trender_` 로 시작한다. 접두사가 없으면 `user` 와 `users` 처럼 헷갈리고, FK 이름은 DB 전체에서 겹칠 수 없다.
-- enum 대신 varchar 를 쓰고 값은 Rust enum 으로 검사한다.
+- enum 대신 varchar 를 쓰고 값은 hub 의 코드가 검사한다.
 
 ```sql
 CREATE TABLE `trender_article_bookmarks` (
@@ -227,9 +205,8 @@ CREATE INDEX `idx_trender_reports_kind_created` ON `trender_reports` (`kind`,`cr
 
 적용하기 전에 볼 것:
 
-- **예전 TypeScript 판의 `db:push` 가 이 테이블을 지울 수 있다.** 그 판의 `db/schema.ts` 에 없는 테이블은 삭제 대상으로 잡힌다. 같은 테이블을 그 파일에도 넣거나, 운영 DB 에 `db:push` 를 더 쓰지 않기로 하고 스크립트를 막은 뒤에 만든다. 그 파일에 넣더라도 테이블은 반드시 위 DDL 로 먼저 만든다. 그 판의 drizzle-orm 0.45 는 varchar 의 정렬 규칙을 적을 수 없어, `db:push` 로 만들면 `url` 이 대소문자를 구분하지 않는다.
-- `user_id` 의 문자 정렬 규칙은 `user.id` 와 같아야 한다. 다르면 FK 를 만들 때 실패한다. 운영 DB 와 시험용 DB 에서 각각 `SHOW CREATE TABLE user` 와 `SELECT @@collation_database` 를 확인하고, 둘이 다르면 `user_id` 네 곳에 `user.id` 의 규칙을 적는다. 시험용 DB 는 서버 기본값으로 만들어져(`deploy/prepare-test.sh`) 운영과 다를 수 있다. FK 에서 실패하면 테이블은 이미 만들어져 있으므로, 새로 만든 `trender_` 테이블만 지우고 다시 실행한다.
-- 로컬 컨테이너는 `schema.sql` 을 처음 만들 때만 읽는다. 고친 뒤 컨테이너를 다시 만들어야 `sqlx::query!` 가 컴파일된다.
+- **예전 TypeScript 판의 `db:push` 가 이 테이블을 지울 수 있다.** 그 판의 스키마 파일에 없는 테이블은 삭제 대상으로 잡힌다. 같은 테이블을 그 파일에도 넣거나, 운영 DB 에 `db:push` 를 더 쓰지 않기로 하고 스크립트를 막은 뒤에 만든다. 그 파일에 넣더라도 테이블은 반드시 위 DDL 로 먼저 만든다. 그 판의 drizzle-orm 0.45 는 varchar 의 정렬 규칙을 적을 수 없어, `db:push` 로 만들면 `url` 이 대소문자를 구분하지 않는다.
+- `user_id` 의 문자 정렬 규칙은 `user.id` 와 같아야 한다. 다르면 FK 를 만들 때 실패한다. 운영 DB 와 시험용 DB 에서 각각 `SHOW CREATE TABLE user` 와 `SELECT @@collation_database` 를 확인하고, 둘이 다르면 `user_id` 네 곳에 `user.id` 의 규칙을 적는다. 시험용 DB 는 서버 기본값으로 만들어져 운영과 다를 수 있다. FK 에서 실패하면 테이블은 이미 만들어져 있으므로, 새로 만든 `trender_` 테이블만 지우고 다시 실행한다.
 - 시험용 DB 에도 같은 DDL 을 넣는다. 코드를 배포하기 전에 넣어야 그 사이에 500 이 나지 않는다. 배포 뒤의 자동 확인은 이 테이블을 읽지 않으므로, 배포한 뒤 `GET /api/trender/sources?lang=ko` 가 200 인지 직접 본다.
 
 ## 4. 컬럼 설명과 기존 컬럼
@@ -247,7 +224,7 @@ CREATE INDEX `idx_trender_reports_kind_created` ON `trender_reports` (`kind`,`cr
 | `last_received_at` | 정상적인 수집 요청을 마지막으로 받은 시각 | `sources.last_used_at` 에서 9시간을 뺀다 |
 
 - `provider_key` 가 있는 소스만 기사를 받는다. 예전 수집기가 만든 소스는 NULL 이다.
-- 화면은 `value` 에서 표시 이름을 만든다(`apps/trender/lib/utils.ts`).
+- 화면은 `value` 에서 표시 이름을 만든다.
 - `vendor` 는 `openai`, `anthropic`, `google`, `naver`, `kakao` 중 하나다.
 - `last_received_at` 은 새 기사가 없어도 갱신한다. 보낸 항목이 모두 거절됐으면 갱신하지 않는다. 원본의 `last_used_at` 에는 KST 시각이 저장돼 있다.
 
@@ -272,10 +249,10 @@ CREATE INDEX `idx_trender_reports_kind_created` ON `trender_reports` (`kind`,`cr
 - `url` 은 대소문자를 구분하고 정규화하지 않는다.
 - `title_original` 에는 HTML 문자 참조가 섞여 있다. 화면이 푼다.
 - `title_translated_ko` 는 제목 검색에만 쓴다. 새 기사는 NULL 이다.
-- `content_original` 은 받은 그대로 저장한다. 화면이 정화한 뒤에 그린다(9절).
-- `sort_at` 은 INSERT 할 때 Rust 에서 계산해 넣는다. `fetched_at` 도 같은 `Timestamp::now()` 값을 직접 넣어 둘이 어긋나지 않게 한다. 생성 컬럼을 쓰지 않는 이유는 TIMESTAMP 를 DATETIME 으로 바꾼 결과가 접속의 시간대에 따라 달라지기 때문이다.
+- `content_original` 은 받은 그대로 저장한다. 화면이 정화한 뒤에 그린다.
+- `sort_at` 은 INSERT 할 때 hub 가 계산해 넣는다. `fetched_at` 도 같은 값을 직접 넣어 둘이 어긋나지 않게 한다. 생성 컬럼을 쓰지 않는 이유는 TIMESTAMP 를 DATETIME 으로 바꾼 결과가 접속의 시간대에 따라 달라지기 때문이다.
 - `published_at` 을 고치면 `sort_at` 도 함께 고친다.
-- `url` 에만 정렬 규칙을 적은 이유: MySQL 의 기본 규칙(`utf8mb4_0900_ai_ci`)은 대소문자와 악센트를 구분하지 않아 다른 주소를 중복으로 본다. `utf8mb4_0900_bin` 은 글자가 모두 같을 때만 중복이므로, 원본에서 유일했던 주소는 옮긴 뒤에도 유일하다. sqlx 0.9 는 이 컬럼을 `String` 으로 읽는다.
+- `url` 에만 정렬 규칙을 적은 이유: MySQL 의 기본 규칙(`utf8mb4_0900_ai_ci`)은 대소문자와 악센트를 구분하지 않아 다른 주소를 중복으로 본다. `utf8mb4_0900_bin` 은 글자가 모두 같을 때만 중복이므로, 원본에서 유일했던 주소는 옮긴 뒤에도 유일하다.
 - 768자는 utf8mb4 에서 인덱스 길이의 한도인 3,072바이트다. 늘리거나 다른 컬럼과 묶을 수 없다.
 
 ### trender_article_keywords
@@ -388,11 +365,11 @@ CREATE INDEX `idx_trender_reports_kind_created` ON `trender_reports` (`kind`,`cr
 ### 공통
 
 - 주소는 모두 `/api/trender` 로 시작한다. JSON 필드와 쿼리 이름은 camelCase 다.
-- `/api/trender` 의 성공 응답은 `{ "success": true, "data": ... }`, 실패 응답은 `{ "success": false, "error": { "code", "message" } }` 다(`src/response.rs`, `src/error.rs`).
-- 시각은 `2026-01-01T00:00:00.000Z` 형식의 UTC, 날짜(`periodStart`, `periodEnd`)는 `2026-01-01` 형식이다. **지금 코드의 9시간 보정은 옮기지 않는다.** hub 의 접속은 시간대가 UTC 라서 `fetched_at` 이 이미 UTC 로 읽힌다. 보정을 남기면 9시간씩 이르게 나온다.
-- 쿼리와 본문의 값이 틀리면 400 `VALIDATION_ERROR` 다. hub 는 4xx 를 모두 `log_events` 에 남기므로 화면은 주소창에서 온 값을 먼저 검사하고, 로그인하지 않았으면 개인 API 를 부르지 않는다.
+- `/api/trender` 의 성공 응답은 `{ "success": true, "data": ... }`, 실패 응답은 `{ "success": false, "error": { "code", "message" } }` 다.
+- 시각은 `2026-01-01T00:00:00.000Z` 형식의 UTC, 날짜(`periodStart`, `periodEnd`)는 `2026-01-01` 형식이다. **옛 코드의 9시간 보정을 되살리지 않는다.** hub 의 접속은 시간대가 UTC 라서 `fetched_at` 이 이미 UTC 로 읽힌다. 보정을 남기면 9시간씩 이르게 나온다.
+- 쿼리와 본문의 값이 틀리면 400 `VALIDATION_ERROR` 다. hub 는 4xx 를 모두 기록하므로 화면은 주소창에서 온 값을 먼저 검사하고, 로그인하지 않았으면 개인 API 를 부르지 않는다.
 - 선택 파라미터가 빈 문자열이면(`period=`, `sourceIds=`, `cursor=`) 보내지 않은 것으로 본다. 필수인 값이 비어 있으면 400 이다.
-- 주소의 `{id}` 는 `Id<i64>` 로 받는다. 숫자가 아니면 404 가 아니라 400 이다(`src/extract/valid.rs`).
+- 주소의 `{id}` 가 숫자가 아니면 404 가 아니라 400 이다.
 - `lang` 은 `ko`, `ja`, `en`. `vendor` 는 `openai`, `anthropic`, `google`, `naver`, `kakao`. `meta` 는 소스도 화면도 없어 받지 않는다.
 
 | 메서드와 주소 | 쓰는 곳 | 권한 | hub 의 `Cache-Control` | 화면 서버의 캐시 |
@@ -411,18 +388,17 @@ CREATE INDEX `idx_trender_reports_kind_created` ON `trender_reports` (`kind`,`cr
 | `GET /sources/status` | 수집이 끊겼는지 확인 | `admin`, `operator` | `private, no-store` | 없음 |
 | `POST /ingest`, `POST /ingest/check` | 수집기 | 서명(7절) | 기본값 | 없음 |
 
-- 기본값은 `src/routes/mod.rs` 가 붙이는 `public, max-age=0, must-revalidate` 다. 로그인한 사람의 응답에도 붙으므로 개인 응답에는 위 값을 직접 넣는다.
-- 본인의 북마크와 읽음 기록은 역할이 아니라 로그인만 요구한다. 핸들러는 `CurrentUser(user)` 의 `user.id` 만 쓰고 다른 사용자의 id 를 받지 않는다.
+- 기본값은 `public, max-age=0, must-revalidate` 다. 로그인한 사람의 응답에도 붙으므로 개인 응답에는 위 값을 직접 넣는다.
+- 본인의 북마크와 읽음 기록은 역할이 아니라 로그인만 요구한다. 다른 사용자의 id 를 받지 않는다.
 - 이전 사용자의 이름과 기록을 주는 API 는 없다. 연결한 기록은 그 계정의 `GET /marks` 와 `GET /bookmarks` 에만 나온다.
-- `GET /sources/status` 를 위해 `src/access.rs` 의 `Resource` 에 `Trender` 를 더하고 동작은 `Read` 만 둔다. `Operator` 에 이 자원을 허용한다. `Resource::actions` 의 나머지 분기는 `Write` 와 `Delete` 까지 주므로 `Dashboard` 와 같은 분기에 넣는다.
 
-요청 한도: `GET /articles` 에 검색어가 있을 때만 IP 마다 분당 30회다. `src/rate_limit.rs` 에 `trender_search` 를 더하고 `src/routes/blog/posts.rs` 의 `limit_searches` 처럼 건다.
+요청 한도: `GET /articles` 에 검색어가 있을 때만 IP 마다 분당 30회다.
 
 - 한도는 방문자마다 따로 센다. 화면 서버가 대신 부르는 요청도 같다. 화면 서버는 nginx 를 거치지 않고 hub 를 부르고, 방문자의 주소를 `X-Forwarded-For` 에 넣는다. nginx 를 거친 요청의 이 헤더는 nginx 가 접속한 주소로 다시 쓴다.
 - 방문자의 주소는 `q` 가 있는 요청에만 넣고, 그 요청은 화면 서버에서 캐시하지 않는다(`no-store`). Next 의 fetch 캐시는 헤더까지 키로 쓰므로, 캐시하는 요청에 이 헤더를 넣으면 방문자마다 캐시가 따로 생긴다. `q` 가 없는 요청은 이 헤더 없이 60초 캐시한다.
 - 브라우저는 다른 도메인이 준 `x-ratelimit-*` 헤더를 읽지 못한다. 화면은 상태 코드 429 만 보고 처리한다.
 
-추가할 오류(`src/error.rs`):
+오류:
 
 | 코드 | 상태 | 문구 |
 | --- | --- | --- |
@@ -468,8 +444,7 @@ CREATE INDEX `idx_trender_reports_kind_created` ON `trender_reports` (`kind`,`cr
 }
 ```
 
-- `vendor` 와 `publishedAt` 은 null 일 수 있다. `sourceValue` 는 지금 코드의 `sourceName` 이고 `trender_sources.value` 를 그대로 준다.
-- 지금 응답에 있던 `url`, `keywords`, `sortAt` 은 목록 화면이 쓰지 않아 뺐다.
+- `vendor` 와 `publishedAt` 은 null 일 수 있다. `sourceValue` 는 `trender_sources.value` 그대로다.
 - hub 의 기본은 `page` 와 `limit` 이지만 여기서는 커서를 쓴다. 무한 스크롤 도중 새 기사가 들어오면 page 방식은 같은 기사를 다시 보여 준다.
 - 커서는 마지막 기사의 `sort_at` 밀리초와 id 를 `_` 로 이은 값이다. 숫자 두 개로 읽히지 않거나 연도가 1000~9999 를 벗어나면 400 이다. MySQL 의 DATETIME 이 담는 범위다. 화면은 뜻을 해석하지 않고 돌려보낸다.
 - `limit + 1` 개를 읽는다. 하나가 더 있으면 버리고 `nextCursor` 를 만든다. 없으면 null 이다.
@@ -498,7 +473,7 @@ LIMIT ?
 | --- | --- |
 | `id` | 숫자 |
 | `title` | `title_original` |
-| `content` | `content_original`. null 가능. 화면이 정화한 뒤에만 그린다(9절) |
+| `content` | `content_original`. null 가능. 화면이 정화한 뒤에만 그린다 |
 | `url` | 원문 주소 |
 | `vendor` | null 가능 |
 | `publishedAt` | null 가능 |
@@ -546,7 +521,7 @@ ORDER BY s.vendor;
 | `scope` | `general`, `vendor` | `general` | `general` 은 `vendor IS NULL`, `vendor` 는 모든 기업의 리포트 |
 | `kind` | `daily`, `weekly` | 없음 | 없으면 섞어서 준다 |
 | `lang` | 언어 | 없음 | |
-| `page`, `limit` | 1 이상, 1~100 | 1, 20 | 화면은 지금처럼 60을 보낸다 |
+| `page`, `limit` | 1 이상, 1~100 | 1, 20 | 화면은 60을 보낸다 |
 
 순서는 `created_at DESC, id DESC` 다. 응답은 hub 의 목록 형식(`data` 배열과 `pagination`)이고 항목은 `id`, `kind`, `vendor`(null 가능), `title`, `periodStart`, `periodEnd` 다. `created_at` 은 뜻이 섞인 값이라 주지 않는다. 목록을 읽을 때 `markdown` 을 SELECT 하지 않는다.
 
@@ -585,7 +560,7 @@ ORDER BY s.vendor;
 
 ### GET /bookmarks
 
-북마크한 기사 목록이다. `cursor` 와 `limit`, 응답, 순서가 `GET /articles` 와 같다. 기업 기사도 들어 있다. 지금은 전부를 한 번에 받지만, 여기서는 기사 목록과 같은 무한 스크롤 화면을 쓴다. 북마크한 리포트를 보여 주는 화면은 지금도 없으므로 목록 API 를 두지 않는다.
+북마크한 기사 목록이다. `cursor` 와 `limit`, 응답, 순서가 `GET /articles` 와 같다. 기업 기사도 들어 있다. 북마크한 리포트를 보여 주는 화면이 없어 리포트의 목록 API 는 두지 않는다.
 
 ### 북마크와 읽음의 추가, 삭제
 
@@ -598,50 +573,11 @@ ORDER BY s.vendor;
 | `PUT /articles/{id}/view` | `{ "viewed": true }` | 이미 있으면 그대로 둔다 |
 
 - 본문은 받지 않는다. 같은 요청을 여러 번 보내도 결과가 같다.
-- 없는 기사나 리포트면 404 다. `INSERT ... ON DUPLICATE KEY UPDATE` 를 쓰고 FK 오류(sqlx 의 `is_foreign_key_violation`)를 404 로 바꾼다. `INSERT IGNORE` 는 FK 오류도 무시해서 저장하지 않고 성공으로 답한다.
+- 없는 기사나 리포트면 404 다.
 
 ### GET /sources/status
 
 `provider_key` 가 있는 소스를 오래된 순서(받은 적 없는 것이 먼저)로 모두 준다. 항목은 `providerId`, `value`, `vendor`(null 가능), `lastReceivedAt`(null 가능)이다. 끊겼는지는 부르는 쪽이 판단한다. 수집은 한 시간마다 하고 한 번쯤 빠질 수 있으므로 세 시간이 넘으면 의심한다. 수집기가 피드를 읽지 못했거나 보낸 항목이 모두 거절된 소스도 이 시각이 멈춘다.
-
-### 지금 화면의 조회와 새 API
-
-왼쪽은 `apps/trender/entities` 의 함수다. 새 화면에 남는 조회는 이것이 전부다. 홈의 `listTopKeywords` 와 `listReports` 는 칸을 없애므로 옮기지 않는다. 고르지 않은 조건은 주소에서 뺀다.
-
-| 화면 | 지금 조회 | 새 API |
-| --- | --- | --- |
-| 홈 | `listArticles` 언어마다 7개 | `GET /articles?lang=<언어>&limit=7` 세 번 |
-| 홈 | `countVendorArticles`, `getLastFetchedAt` | `GET /summary` |
-| 기사 | `loadArticles` | `GET /articles?lang=&sourceIds=&period=&q=&cursor=` |
-| 기사 | `listSourceOptions` | `GET /sources?lang=<언어>` |
-| 기업 | `loadArticles` | `GET /articles?vendor=&period=&q=&cursor=` |
-| 기사 상세 | `getArticle` | `GET /articles/{id}` |
-| 리포트 | `listReportsCached` | `GET /reports?kind=<주기>&lang=<언어>&limit=60` |
-| 기업 리포트 | `listVendorReports` | `GET /reports?scope=vendor&kind=<주기>&limit=60` |
-| 리포트 상세 | `getReport`, `getReportItems` | `GET /reports/{id}` |
-| 북마크 | `listFavoriteArticles` | `GET /bookmarks` |
-| 모든 목록과 상세 | `listFavoriteIds`, `listViewedArticleIds` | `GET /marks` |
-| 북마크 버튼 | `addFavorite`, `removeFavorite` | `PUT`, `DELETE .../bookmark` |
-| 목록 클릭, 상세 | `markArticleViewed` | `PUT /articles/{id}/view` |
-
-머리말의 `getSessionUser`, 로그인, 로그아웃은 이미 있는 hub 의 API 로 바꾼다.
-
-- 세션: `GET /api/auth/get-session`
-- 로그인: `POST /api/auth/sign-in/social`
-- 로그아웃: `POST /api/auth/sign-out`
-
-홈, 기사, 기업, 리포트와 각 상세에 있는 캐시 갱신 버튼(`apps/trender/lib/revalidate.action.ts` 의 `revalidatePageCache`)은 hub API 를 쓰지 않는다. 화면 서버가 자기 캐시를 지우고 hub 를 다시 부른다.
-
-- `/articles`, `/sources`, `/summary` 는 `trender-articles` 태그로 묶는다.
-- `/reports` 는 `trender-reports` 태그로 묶는다.
-- 상세도 같은 태그에 넣는다.
-
-`/api/auth/*` 는 공통 봉투를 쓰지 않는다(`src/auth/router.rs`).
-
-- `get-session` 은 로그인했으면 `{ "session", "user" }`, 아니면 200 과 `null` 이다. 머리말에는 지금의 `username` 대신 `user.name` 을 쓴다.
-- 로그인은 `provider` 에 `github`, `callbackURL` 과 `errorCallbackURL` 에 보던 trender 화면의 전체 주소를 넣는다. 상대 경로를 넣으면 hub 의 주소로 돌아온다. 실패하면 `errorCallbackURL` 에 `error` 쿼리가 붙어 돌아오므로 화면이 실패를 알린다. GitHub 에 다녀온 뒤 보던 화면으로 돌아온다. trender 의 로그인 대화상자는 옮기지 않는다.
-
-쓰는 화면이 없어 옮기지 않는 것: `GET /api/articles`, `listArticles` 의 `vendor=any`, `getLatestDailyReports`, `getDailyVendorReports`. 수집과 생성에만 쓰던 함수는 7절의 webhook 이 대신하거나 없어진다. `GET /api/cron/crawl`, `GET /api/cron/report/{kind}` 와 `apps/trender/workflows` 도 새 앱으로 옮기지 않는다.
 
 ## 7. 수집 webhook
 
@@ -649,9 +585,9 @@ ORDER BY s.vendor;
 
 ### 실행하는 곳
 
-GitHub Actions 의 예약 실행으로 한 시간마다 돌린다.
+GitHub Actions 의 예약 실행(`.github/workflows/trender-collect.yml`)으로 한 시간마다 돌린다. 보내는 코드는 `scripts/trender/webhook.ts` 다.
 
-- 비밀은 저장소의 Actions secret 에 넣는다. 시험 서버와 운영 서버의 값이 다르므로 나누어 넣는다.
+- 비밀은 GitHub 의 Environment 두 개(시험, 운영)에 나누어 넣는다. 이름은 [환경변수 문서](../environment.md)에 있다.
 - 예약 실행은 늦게 시작하거나 빠질 수 있다. 한 번 빠져도 다음 실행이 같은 피드를 다시 읽으므로 기사가 사라지지는 않는다.
 - 예약 실행은 기본 브랜치에 있는 워크플로만 돈다. 이 레포의 기본 브랜치 `main` 은 아직 비어 있다.
 - 공개 레포는 60일 동안 활동이 없으면 예약 실행이 꺼진다. 꺼지면 `GET /sources/status` 의 시각이 멈춘다.
@@ -664,12 +600,11 @@ GitHub Actions 의 예약 실행으로 한 시간마다 돌린다.
 | `X-Trender-Content-SHA256` | 본문 바이트의 SHA-256. 소문자 16진수 64자 |
 | `X-Trender-Signature` | `HMAC-SHA256(비밀, 시각 헤더의 문자열 + "." + 본문 해시 헤더의 문자열)`. 소문자 16진수 64자 |
 
-- 비밀은 환경변수 `TRENDER_WEBHOOK_SECRET` 이다. 보내는 곳이 하나라서 키 테이블을 만들지 않는다. 32바이트 이상의 무작위 값을 쓰고, 다른 비밀(`UPLOAD_SERVER_SECRET`)과 같이 쓰지 않는다. `.env.example` 에 이름을 더한다.
-- 시험 서버와 운영 서버는 서로 다른 값을 쓴다. 한쪽에 보낸 요청이 다른 쪽에서 통하면 안 된다. 시험 서버의 비밀 값은 Git 에 넣지 않는 서버의 환경 파일에 둔다(9절).
+- 비밀은 환경변수 `TRENDER_WEBHOOK_SECRET` 이다. 보내는 곳이 하나라서 키 테이블을 만들지 않는다. 32바이트 이상의 무작위 값을 쓰고, 다른 비밀(`UPLOAD_SERVER_SECRET`)과 같이 쓰지 않는다.
+- 시험 서버와 운영 서버는 서로 다른 값을 쓴다. 한쪽에 보낸 요청이 다른 쪽에서 통하면 안 된다.
 - 비밀을 바꿀 때는 수집기를 멈추고 양쪽을 함께 바꾼 뒤 다시 켠다.
 - 서버 시각과 5분 넘게 차이 나면 거절한다. 과거와 미래 모두 해당한다.
 - 서명은 헤더만으로 확인하고, 통과한 요청의 본문만 읽는다. 서명이 틀린 요청에 메모리를 쓰지 않기 위해서다. 본문을 읽은 뒤에는 받은 바이트의 SHA-256 이 헤더와 같은지 보고 나서 JSON 을 읽는다.
-- `ValidJson` 은 본문을 스스로 읽으므로 쓸 수 없다. 서명과 본문 해시를 확인하고 바이트를 넘기는 추출기를 새로 만든다. 이 도메인만 쓰므로 `src/routes/metrics.rs` 의 `Agent` 처럼 라우트 파일에 둔다. 본문을 읽고 413 과 400 을 나누는 부분은 `src/extract/valid.rs` 에서 함수로 꺼내 함께 쓴다. HMAC 계산은 `src/blog/upload_token.rs` 의 `Hmac`, `verify_slice` 와 같다.
 - 같은 요청이 여러 번 와도 저장 결과가 같아야 한다. 주소가 유일 키라서 기사가 늘지 않으므로 요청 번호를 따로 저장하지 않는다.
 
 서명 확인용 값:
@@ -682,14 +617,6 @@ GitHub Actions 의 예약 실행으로 한 시간마다 돌린다.
 | 본문 해시 | `80bc87190a1a600d3c1cd0d909e2a074162cfcd901d6881a4fee9deb003a1887` |
 | 서명 | `323c986e56c91ca8dd43d71d1426a178b109ff63d342dc8c466a4d7cf23edb40` |
 
-수집기 쪽 예시:
-
-```ts
-const timestamp = String(Date.now())
-const body = JSON.stringify({ providerId, items })
-const contentHash = createHash('sha256').update(body).digest('hex')
-const signature = createHmac('sha256', secret).update(timestamp + '.' + contentHash).digest('hex')
-```
 
 ### POST /api/trender/ingest
 
@@ -724,21 +651,19 @@ const signature = createHmac('sha256', secret).update(timestamp + '.' + contentH
 - `publishedAt` 과 `contentOriginal` 은 모르면 null 이거나 생략한다.
 - `publishedAt` 은 서버의 지금 시각보다 10분 넘게 앞서면 안 된다. 1000년보다 앞선 값도 거절한다. `0001-01-01` 처럼 값이 없다는 뜻으로 쓰인 날짜이고, 저장하면 목록의 커서가 400 이 된다.
 - 다른 필드는 무시한다. 글자 수는 문자 단위로 센다.
-- `publishedAt` 에 `src/time.rs` 의 `Timestamp` 를 그대로 쓰면 안 된다. 시간대가 없는 값을 UTC 로 받아들인다. `DateTime::parse_from_rfc3339` 로 읽는다.
 - 앞선 발행 시각은 시간대를 잘못 붙인 신호다. 받으면 그 기사가 그 시각까지 모든 목록의 맨 위에 남고, 있는 주소는 고치지 않으므로 다시 보내도 바로잡히지 않는다. 고쳐 저장하지 않고 거절한다. 거절한 주소는 저장되지 않으므로 `/ingest/check` 에 계속 새 주소로 나온다.
-- 지금 수집 코드의 `normalizeDate` 는 시간대 표시가 없는 UTC 문자열을 만든다(`apps/trender/lib/crawl/factories.ts`). 수집기를 옮길 때 `Z` 가 붙은 형식으로 바꾸지 않으면 모든 항목이 거절된다.
-- 항목은 하나씩 `serde_json::Value` 에서 읽어 검사한다. 배열을 구조체로 한 번에 읽으면 항목 하나의 오류로 전체가 400 이 된다.
+- 시간대 표시가 없는 시각을 보내면 모든 항목이 거절된다. 수집기는 `scripts/trender/published-at.ts` 로 시간대를 붙인다.
 - 반쪽만 남은 문자(짝이 없는 서로게이트)가 하나라도 있으면 JSON 을 읽지 못해 요청 전체가 400 이 된다. JavaScript 의 `slice` 가 이모지의 가운데를 자르면 생긴다. 수집기는 보내기 전에 문자열마다 `toWellFormed()` 를 부른다.
 
 처리 순서:
 
 1. 비밀이 설정돼 있는지, 세 헤더의 형식이 맞는지, 시각이 5분 안인지 본다.
 2. 헤더로 서명을 확인한다. 틀리면 본문을 읽지 않고 답한다.
-3. 본문을 5MiB 까지 읽고 해시를 비교한다. 5MiB 는 hub 의 기본 한도다(`src/routes/mod.rs`).
+3. 본문을 5MiB 까지 읽고 해시를 비교한다. 5MiB 는 hub 의 기본 한도다.
 4. JSON 을 읽고 항목 수와 `providerId` 를 확인한다.
 5. 항목을 검사해 통과한 것과 거절한 것으로 나눈다.
 6. 통과한 항목이 있거나 `items` 가 비어 있으면, 트랜잭션 하나에서 먼저 `last_received_at` 을 지금으로 고치고 그다음 통과한 항목을 넣는다. 보낸 항목이 모두 거절됐으면 DB 를 바꾸지 않는다. 시각까지 고치면 한 건도 저장하지 못하는 상태가 정상으로 보인다.
-7. 거절한 항목이 있으면 `log_events` 에 경고를 남긴다. 응답이 200 이라 `log_capture` 는 기록하지 않는다. `Logs::record_later` 를 쓰고 값은 `service` 가 `b-hub-trender`, `error_code` 가 `TRENDER_ITEMS_REJECTED`, `details` 가 `{ "providerId": "openai", "fields": { "publishedAt": 2 } }` 처럼 `providerId` 와 필드마다 거절한 개수다. 기사 내용은 남기지 않는다.
+7. 거절한 항목이 있으면 `log_events` 에 경고를 남긴다. `providerId` 와 필드마다 거절한 개수만 적고 기사 내용은 남기지 않는다.
 
 ```sql
 UPDATE trender_sources SET last_received_at = ? WHERE id = ?;
@@ -748,12 +673,12 @@ INSERT IGNORE INTO trender_articles
 VALUES (?, ?, ?, ?, ?, ?, ?, ?), ...;
 ```
 
-- UPDATE 를 먼저 한다. 기사를 넣을 때 FK 검사가 소스 행에 공유 잠금을 걸므로, 순서가 반대면 같은 provider 의 요청 두 개가 겹칠 때 서로 기다리다 교착 상태가 된다. 검토 때 50개짜리 요청 두 개를 동시에 넣는 시험을 100번 했더니, INSERT 를 먼저 하면 200개 중 82개가 실패했고 UPDATE 를 먼저 하면 모두 성공했다.
+- UPDATE 를 먼저 한다. 기사를 넣을 때 FK 검사가 소스 행에 공유 잠금을 걸므로, 순서가 반대면 같은 provider 의 요청 두 개가 겹칠 때 서로 기다리다 교착 상태가 된다.
 - UPDATE 가 고친 행이 없으면 404 `TRENDER_PROVIDER_NOT_FOUND` 로 답하고 트랜잭션을 취소한다. 4번에서 찾은 소스가 그 사이에 지워진 것이다. `INSERT IGNORE` 는 FK 오류도 무시하므로, 확인하지 않으면 저장하지 못한 기사를 `skipped` 로 센다. UPDATE 가 소스 행을 잠그므로 그 뒤에는 지워지지 않는다.
-- 추가한 수는 INSERT 의 `rows_affected` 다. `ON DUPLICATE KEY UPDATE` 로 바꾸면 안 된다. sqlx 는 접속할 때 `CLIENT_FOUND_ROWS` 를 켜므로 바뀌지 않은 행도 1로 세어 숫자가 틀린다.
+- 추가한 수는 INSERT 의 `rows_affected` 다. `ON DUPLICATE KEY UPDATE` 로 바꾸면 바뀌지 않은 행도 세어 숫자가 틀린다.
 - `INSERT IGNORE` 는 너무 긴 값을 잘라 넣고 넘어간다. 그래서 길이를 먼저 검사한다.
-- 이 트랜잭션은 서버 안에서 한 번에 하나씩 실행한다(`src/trender/mod.rs` 의 `storing`). `zenn-ai` 와 `zenn-llm` 처럼 provider 가 달라도 같은 새 글을 동시에 보내면 교착 상태가 된다. `INSERT IGNORE` 가 중복을 만난 뒤 기본 키의 끝을 잠그기 때문이고, `url` 순서로 정렬해도 막지 못한다. 겹치는 요청 다섯 개를 동시에 보내기를 200번 했더니 정렬만 했을 때는 1,000개 중 77개가 500 이었고, 하나씩 실행하자 모두 성공했다. 서버를 두 대로 늘리면 이 잠금으로는 부족하다.
-- 수집기가 응답을 기다리다 연결을 끊어도 저장은 끝까지 한다. 요청과 함께 멈추면 MySQL 이 앞 트랜잭션을 정리하기 전에 잠금이 풀려, 같은 글을 보낸 다른 provider 의 요청이 교착 상태로 500 을 받을 수 있다. `src/background.rs` 의 `complete` 로 실행한다.
+- 이 트랜잭션은 서버 안에서 한 번에 하나씩 실행한다. `zenn-ai` 와 `zenn-llm` 처럼 provider 가 달라도 같은 새 글을 동시에 보내면 교착 상태가 된다. `INSERT IGNORE` 가 중복을 만난 뒤 기본 키의 끝을 잠그기 때문이고, `url` 순서로 정렬해도 막지 못한다. 서버를 두 대로 늘리면 이 잠금으로는 부족하다.
+- 수집기가 응답을 기다리다 연결을 끊어도 저장은 끝까지 한다. 요청과 함께 멈추면 MySQL 이 앞 트랜잭션을 정리하기 전에 잠금이 풀려, 같은 글을 보낸 다른 provider 의 요청이 교착 상태로 500 을 받을 수 있다.
 - 이미 있는 주소는 건너뛰고 내용을 고치지 않는다. 한 요청 안의 같은 주소도 하나만 들어간다.
 
 응답(200):
@@ -791,20 +716,20 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?), ...;
 
 ### POST /api/trender/ingest/check
 
-목록에서 아직 저장하지 않은 주소만 골라낸다. 수집기는 이 답을 보고 새 글의 본문만 내려받는다. 지금 `getExistingUrls` 가 하던 일이다. 인증과 실패 응답은 `/ingest` 와 같고 `last_received_at` 은 고치지 않는다.
+목록에서 아직 저장하지 않은 주소만 골라낸다. 수집기는 이 답을 보고 새 글의 본문만 내려받는다. 인증과 실패 응답은 `/ingest` 와 같고 `last_received_at` 은 고치지 않는다.
 
 - 본문: `{ "urls": ["https://example.com/post"] }`. 1~200개. 앞뒤 공백을 지우고 비교한다. 200개를 넘으면 413 `TRENDER_BATCH_TOO_LARGE` 다.
 - 응답의 `data`: `{ "missing": ["https://example.com/post"] }`. 보낸 순서를 지키고 같은 주소는 한 번만 준다.
 
 ### 수집기가 계속 맡는 일
 
-hub 는 보낸 것을 저장만 한다. 아래는 지금 코드에 있고 수집기로 옮겨야 한다.
+hub 는 보낸 것을 저장만 한다. 아래는 `scripts/trender` 가 맡는다. 소스마다의 방법은 [소스 문서](../sites/trender-sources.md)에 있다.
 
-- 발행한 지 14일이 넘은 글을 보내지 않기, provider 마다 한 번에 15개까지(`apps/trender/lib/crawl/pipeline.ts`)
-- 시간대가 없는 날짜를 한국어는 서울, 일본어는 도쿄, 영어는 UTC 로 해석하기(`apps/trender/lib/crawl/factories.ts`)
+- 발행한 지 14일이 넘은 글을 보내지 않기, provider 마다 한 번에 15개까지
+- 시간대가 없는 날짜를 한국어는 서울, 일본어는 도쿄, 영어는 UTC 로 해석하기
 - 본문을 가져오지 못했을 때 피드 요약으로 대신하기, 같은 실행이 겹치지 않게 하기(워크플로의 `concurrency`)
 - `contentOriginal` 이 1MiB 를 넘으면 null 로 보내기. 화면은 본문 없이 원문 링크를 보여 준다
-- 문자열을 `toWellFormed()` 로 고쳐 보내기. 지금 코드의 `slice(0, 512)` 는 이모지를 반으로 자를 수 있다. 제목은 hub 가 자르므로 수집기에서 자르지 않는다
+- 문자열을 `toWellFormed()` 로 고쳐 보내기. 제목은 hub 가 자르므로 수집기에서 자르지 않는다
 
 ## 8. 데이터 이전
 
@@ -833,7 +758,7 @@ MySQL 컨테이너 안에서 실행한 `mysql` 은 접속 문자 집합이 latin
 - TIMESTAMP 는 접속 시간대가 KST 라 KST 로 보일 뿐이다. dump 가 UTC 로 바꿔 담는다.
 - 아래 SQL 은 모두 `SET time_zone = '+00:00'` 을 실행한 접속에서 돌린다. 다른 시간대에서 돌리면 `sort_at` 이 틀어진다.
 - `mysqldump` 의 `--skip-tz-utc` 를 쓰지 않는다. 기본값이어야 TIMESTAMP 가 UTC 로 담긴다.
-- `apps/trender/docs/utils/backfill` 의 `tz-published-fix.ts` 와 `fix-report-created.ts` 를 옮긴 DB 에 실행하지 않는다. 앞의 것은 접속이 KST 라고 가정해 정상 행까지 9시간씩 밀고, 뒤의 것은 모든 리포트의 시각을 덮어쓴다.
+- 옛 앱에 있던 시각 보정 스크립트(`tz-published-fix.ts`, `fix-report-created.ts`)를 옮긴 DB 에 실행하지 않는다. 앞의 것은 접속이 KST 라고 가정해 정상 행까지 9시간씩 밀고, 뒤의 것은 모든 리포트의 시각을 덮어쓴다.
 
 ### 1단계. 원본 확인
 
@@ -954,7 +879,7 @@ WHERE NOT EXISTS (
 );
 ```
 
-- provider 목록은 `apps/trender/entities/source/registry.ts` 와 `providers/` 의 20개다.
+- provider 목록은 `scripts/trender/providers.ts` 의 20개와 같다. 이전하기 전에 다시 견준다.
 - 기사도 없고 등록된 provider 도 아닌 소스는 옮기지 않는다.
 - 마지막 문장이 넣은 행이 있으면 이름과 주소를 확인한다. 한 번도 수집하지 못한 provider 면 정상이다. 원본의 주소가 달라 짝이 맞지 않은 것이면 새로 넣은 행을 먼저 지우고, 원본 소스의 행에 그 `provider_key` 와 `vendor` 를 붙이고, `trender_import.providers` 의 `value` 를 원본의 주소로 고친다. 지우지 않으면 유일 키 오류가 난다. 4단계의 시간 보정이 `provider_key` 로 행을 고르므로 그 전에 끝낸다.
 
@@ -1197,7 +1122,7 @@ WHERE n.id IS NULL;
 docker exec -it hub /hub trender-link
 ```
 
-- 배포 이미지에는 셸도 `mysql` 도 없고 실행 파일 `/hub` 하나만 있다(`Dockerfile`). 그래서 SQL 파일이나 스크립트가 아니라 `/hub` 의 하위 명령으로 만든다. `Dockerfile` 과 배포 설정은 바꾸지 않는다.
+- 배포 이미지에는 셸도 `mysql` 도 없어서 실행 파일의 하위 명령으로 만들었다.
 - 실행 중인 컨테이너의 환경변수를 그대로 쓰므로 DB 주소를 따로 적지 않는다. 서버를 멈추지 않고 실행한다.
 - `-it` 없이 실행하면 목록만 보이고 끝난다.
 
@@ -1309,92 +1234,7 @@ UPDATE trender_legacy_users SET user_id = NULL WHERE user_id = ?;
 
 모두 연결하고 사용자가 화면에서 확인했으면, 확인을 받고 `DELETE FROM trender_legacy_users` 를 실행한다. 연결한 북마크와 읽음은 그대로 남는다. 도구에는 이 기능을 넣지 않는다.
 
-## 9. 확인 목록
-
-### 고칠 파일
-
-- [ ] `database/schema.sql`: 3절의 DDL
-- [ ] `database/seed.sql`: 일반 소스와 기업 소스, 언어별 기사, 발행 시각이 없는 기사, 일반 리포트와 기업 리포트, 인용, 두 사용자의 북마크와 읽음, 연결하지 않은 이전 사용자와 지워진 대상을 가리키는 북마크
-- [ ] `src/trender/`: 조회, 표시, 수신, 이전 사용자 연결을 나눈 도메인 모듈. `src/state.rs` 에 필드 하나
-- [ ] `src/routes/trender/` 와 `src/routes/mod.rs`: `/api/trender` 연결
-- [ ] `src/routes/trender/ingest.rs`: 헤더로 서명을 먼저 확인하고, 본문 해시를 비교한 뒤 바이트를 넘기는 추출기
-- [ ] `src/extract/valid.rs`: 본문 읽기와 JSON 해석을 추출기 밖에서도 쓸 수 있게 함수로 꺼낸다
-- [ ] `src/main.rs`, `src/lib.rs`: `/hub trender-link`. 인자가 없으면 지금처럼 서버를 시작하고, 모르는 인자면 오류로 끝난다
-- [ ] `src/error.rs`: 오류 다섯 개
-- [ ] `src/access.rs`: `Trender` 자원과 `Operator` 권한, 그 파일의 테스트
-- [ ] `src/rate_limit.rs`: `trender_search`
-- [ ] `src/config.rs`, `.env.example`: `TRENDER_WEBHOOK_SECRET`. 없어도 서버는 시작한다. 예시 파일에는 이름만 적는다
-- [ ] 시험 서버의 `TRENDER_WEBHOOK_SECRET`: 시험 서버의 비밀 값은 Git 에 넣지 않는 서버의 환경 파일에 둔다
-    - `deploy/compose.yml` 의 `env_file` 에서 마지막에 읽는 파일에 적는다. 먼저 읽은 파일의 값을 덮어쓴다.
-    - `deploy/compose.yml` 의 `environment` 에는 이 이름을 빈 값으로도 적지 않는다. `environment` 가 `env_file` 보다 우선해서 서버 파일의 값이 쓰이지 않는다.
-    - 평소에는 줄을 지우지 않고 빈 값으로 두고, 수신을 시험할 때만 시험용 값을 넣는다. 빈 값은 설정하지 않은 것과 같게 다룬다.
-    - 시험용 DB 를 다시 만드는 스크립트는 이 파일도 새로 만든다. 그 뒤에는 값을 다시 적는다.
-- [ ] `.gitignore`: 비밀 값이 든 환경 파일이 모두 제외 목록에 있다
-- [ ] `src/middleware/log_capture.rs`: `service_name` 에 `b-hub-trender`. 빠뜨리면 실패 기록이 `b-hub-api` 로 섞인다
-- [ ] `tools/compare`: 이 문서의 주소와 기대 권한을 `permissions` 와 `ownership` 검사에 더한다. 이 도구는 예전 판에서 경로 목록을 읽으므로 새 주소는 따로 적는다. hub 저장소의 `docs/memory/endpoint-permissions.md` 는 그 도구로 다시 만든다
-
-새 의존성은 필요 없다. `hmac`, `sha2`, `hex`, `url`, `chrono-tz` 가 이미 있다.
-
-### 시험하는 방법
-
-- hub 의 `cargo test` 에는 DB 를 쓰는 시험이 없다. DB 와 응답은 `tools/compare` 가 예전 판과 비교해서 본다. 예전 판에는 trender 가 없어 이 방법을 쓸 수 없다.
-- 그래서 trender 의 시험은 `cargo test` 안에서 DB 를 쓴다. 시험마다 `DATABASE_URL` 의 서버에 DB 를 새로 만들고, `database/schema.sql` 을 넣고, 라우터를 임의의 포트에 띄워 `reqwest` 로 부른다. CI 의 검사 작업에는 이미 같은 MySQL 이 떠 있다. 새 의존성은 없다.
-- DB 가 필요 없는 규칙(커서, 기간, 서명, 항목 검사, 메일 가리기)은 지금처럼 모듈 안의 단위 시험으로 본다.
-
-### 시험할 것
-
-조회:
-
-- [ ] `today` 의 경계. 지금이 `2026-07-01T14:59:59Z` 면 `2026-06-30T15:00Z` 부터 `2026-07-01T15:00Z` 전까지, 1초 뒤에는 하루씩 밀린다
-- [ ] 커서로 끝까지 넘겼을 때 빠지거나 겹치는 기사가 없다. `sort_at` 이 같은 기사 여러 개, 마지막 페이지가 정확히 `limit` 개인 경우를 넣는다
-- [ ] `limit` 을 보내지 않으면 20개가 나온다
-- [ ] 발행 시각이 없는 기사가 수집 시각 자리에 나오고 `publishedAt` 은 null 이다
-- [ ] `%` 와 `_` 를 넣은 검색이 글자 그대로 찾는다. 번역 제목으로도 찾는다
-- [ ] 잘못된 `lang`, `vendor`, `period`, `sourceIds`, `cursor`, 101자 `q`, `vendor=none` 인데 `lang` 이 없거나 빈 것이 모두 400 이다
-- [ ] `period=`, `sourceIds=`, `q=`, `cursor=` 처럼 빈 값은 보내지 않은 것과 결과가 같다
-- [ ] 검색 요청은 31번째부터 429 이고, 검색어가 없는 목록은 막히지 않는다
-- [ ] `EXPLAIN` 에서 언어별 목록이 `idx_trender_articles_lang_sort` 를 쓰고 `Using filesort` 가 없다. 소스가 하나인 기업의 목록은 `idx_trender_articles_source_sort`, 소스 하나를 고른 목록은 `idx_trender_articles_source_lang_sort` 를 쓰고 역시 정렬이 없다. 운영 크기의 데이터로 본다
-- [ ] 리포트 상세의 `citations` 번호가 본문의 번호와 이어진다
-
-개인 기록:
-
-- [ ] 로그인하지 않으면 401. 남의 북마크와 읽음이 보이거나 바뀌지 않는다
-- [ ] 같은 추가를 두 번 해도 한 행이고, 없는 것을 지워도 200, 없는 기사와 리포트는 404 다
-- [ ] 개인 응답에 `private, no-store` 가 있다
-- [ ] 사용자를 지우면 세 테이블의 행도 지워진다
-- [ ] `GET /sources/status` 가 `user` 와 `editor` 에게 403, `operator` 와 `admin` 에게 200 이다
-- [ ] 연결하지 않은 이전 사용자의 기록이 어떤 사용자의 `GET /marks`, `GET /bookmarks` 에도 나오지 않는다. 공개 API 의 응답에 이전 이름이 없다
-
-수신:
-
-- [ ] 7절의 확인용 값으로 서명이 맞다. 본문 한 글자, 본문 해시, 시각, 비밀을 바꾸면 401 이다
-- [ ] 서명이 틀린 요청은 본문을 다 보내기 전에 401 로 끝난다
-- [ ] 5분 넘게 지난 시각과 5분 넘게 앞선 시각이 401, 비밀이 없으면 503 이다
-- [ ] 같은 요청을 두 번 보내면 두 번째는 `inserted: 0` 이고 모두 `skipped` 다
-- [ ] 한 요청 안의 같은 주소, 대소문자만 다른 주소. 앞은 하나만, 뒤는 둘 다 들어간다
-- [ ] 거절되는 항목이 섞여도 나머지가 저장되고 세 수의 합이 맞다. 시간대가 없는 `publishedAt`, `javascript:` 주소, `//` 가 없는 `https:` 주소, 줄바꿈이 든 주소, 1MiB 를 넘는 본문을 넣는다
-- [ ] 지금보다 9시간 앞선 `publishedAt` 은 `rejected` 에 들어가고 나머지는 저장된다
-- [ ] 빈 `items` 로 `last_received_at` 만 바뀐다. 보내지 않은 소스의 시각은 그대로다. 모든 항목이 거절되면 바뀌지 않는다. 거절된 항목이 있으면 `log_events` 에 경고가 남는다
-- [ ] 같은 provider 로 서로 다른 배치 두 개를 동시에 보내는 것을 여러 번 되풀이해도 모두 200 이다. 다른 provider 가 같은 글을 섞어 함께 보내도 같다
-- [ ] 저장하는 중에 연결을 끊어도 그 기사가 모두 저장되고, 같은 글을 보낸 다른 provider 의 요청은 그 저장이 끝난 뒤에 200 을 받는다
-- [ ] 51개는 413, 등록되지 않은 `providerId` 는 404 이고 아무것도 저장되지 않는다. 소스를 찾은 뒤 저장하기 전에 그 소스가 지워져도 같다
-- [ ] `+09:00` 으로 보낸 시각이 UTC 로 저장된다
-
-이전 사용자 연결:
-
-- [ ] 연결하면 세 종류의 기록이 그 계정의 `GET /marks` 와 `GET /bookmarks` 에 나온다. 더함, 이미 있음, 대상 없음의 합이 기록 수와 같다
-- [ ] 연결하기 전부터 있던 북마크는 되돌린 뒤에도 남고, 연결로 들어온 것만 지워진다. 다른 사용자의 기록은 바뀌지 않는다. 다른 hub 계정에 연결한 이전 사용자가 있어도 같다
-- [ ] 지워진 리포트를 가리키는 북마크가 있어도 연결이 끝나고 대상 없음으로 세어진다. 같은 번호의 기사가 있어도 같다
-- [ ] 같은 기사를 북마크한 이전 사용자 두 명을 한 계정에 연결했다가 되돌리면 계정이 연결하기 전과 같다. 다시 연결해도 결과가 같다
-- [ ] 이미 연결한 사람은 다시 연결되지 않고, 되돌린 뒤 다른 계정에 연결할 수 있다
-- [ ] 연결한 hub 계정을 지우면 연결하지 않은 상태로 돌아가고, 다른 계정에 다시 연결할 수 있다
-- [ ] 없는 hub 계정에 연결하면 오류가 나고 아무것도 바뀌지 않는다
-- [ ] `y` 가 아닌 답, 없는 번호, 빈 답, 입력이 끊긴 경우에 DB 가 바뀌지 않는다
-- [ ] 이전 이름, hub 계정의 이름과 메일에 든 제어 문자와 글자 방향을 바꾸는 문자가 출력에 없다
-- [ ] 메일이 가려져 나온다. `@` 앞이 한 글자인 메일도 전체가 보이지 않는다
-- [ ] 배포 이미지로 만든 컨테이너에서 `docker exec` 로 실행된다. 인자 없이 실행한 서버는 지금과 같다
-
-### 운영에 적용할 때
+## 9. 운영에 적용할 때
 
 - [ ] Rust hub 가 운영을 맡았고, 예전 판으로 되돌릴 기간이 끝났다
 - [ ] 예전 TypeScript 판의 `db:push` 가 새 테이블을 지우지 않게 했다
@@ -1405,18 +1245,6 @@ UPDATE trender_legacy_users SET user_id = NULL WHERE user_id = ?;
 - [ ] 7단계의 결과가 모두 기대와 같고, 수집기를 연결하기 전에 기사 번호를 띄웠다
 - [ ] 마지막으로 받은 dump 로 6단계를 다시 실행했고, 그 뒤에 이전 사용자를 연결했다. 연결하기 전에 이전 사용자의 이름과 기록이 화면과 API 에 나오지 않는 것을 확인했다
 - [ ] 새 수집기를 수집을 멈춘 지 하루 안에 켰고, `GET /sources/status` 에 provider 20개가 모두 최근 시각으로 나온다. 기사 수가 실제로 늘었고 거절된 항목이 없다
-
-### 화면 담당과 맞출 것
-
-- [ ] 기사 목록의 첫 페이지는 화면 서버가, 다음 페이지와 개인 API 는 브라우저가 hub 를 직접 부른다. 브라우저 요청에는 쿠키를 함께 보낸다
-- [ ] 주소창의 값을 검사한 뒤 부른다. 기사와 리포트의 id 가 양의 정수가 아니면 hub 를 부르지 않고 404 를 보여 준다. `lang` 이 틀리거나 비면 `ko`, `period` 와 `source` 가 틀리면 조건 없음으로 본다. `q` 는 100자까지만 쓰고 검색창도 100자로 제한한다
-- [ ] 조회 실패와 결과 없음을 나누어 보여 준다. 429 는 재시도하지 않고 "검색이 잦습니다. 잠시 뒤 다시 시도해 주세요" 로 알린다. 다음 페이지가 실패하면 자동으로 다시 부르지 않고 다시 시도 버튼을 보여 준다. 지금 목록(`apps/trender/widgets/article/article-list.tsx`)을 그대로 옮기면 실패가 "조건에 맞는 기사가 없습니다" 로 나오고, 화면 끝에 있는 동안 실패한 요청을 되풀이한다
-- [ ] `GET /marks` 는 로그인했을 때만 부르고, 로그인 직후 다시 받는다. 목록은 페이지마다 한 번, 100개를 넘으면 나누어 부른다
-- [ ] 북마크와 읽음을 바꾸면 화면에 있는 모든 표시를 바로 고치고, 실패하면 되돌리고, 끝나면 표시 조회를 모두 다시 받는다. 상세에서 읽은 기사는 목록으로 돌아왔을 때 읽음으로 보이고, 북마크 화면에서 해제한 기사는 목록에서 바로 사라진다. 지금 동작과 같다
-- [ ] `content`, `markdown` 은 `rehype-sanitize` 기본 규칙을 거친 결과만 그리고, 정화한 뒤에 원문 HTML 을 다시 붙이지 않는다. `title`, `keywords`, `sourceValue` 는 글자로만 그린다. hub 로그인을 함께 쓰는 화면이므로 예외를 두지 않는다
-- [ ] 정화 시험: `<script>`, `<img onerror>`, `javascript:` 링크, `<svg onload>`, `<iframe>`, `style` 이 든 본문과 HTML 이 든 제목을 넣고 아무것도 실행되지 않는지 본다. 로그인을 켜기 전에 통과해야 한다
-- [ ] 인라인 스크립트를 막는 CSP 를 trender 의 모든 페이지에 건다. CSP 는 처음 연 문서의 것이 계속 적용되므로, 상세에만 걸면 목록에서 링크로 들어온 상세에는 적용되지 않는다. Next 도 인라인 스크립트를 쓰므로 요청마다 nonce 를 만들어야 하고, 페이지는 요청마다 렌더링된다. hub 응답의 캐시(6절)는 그대로 쓴다
-- [ ] 제목의 문자 참조 가운데 글자로 바꿀 수 없는 것은 원문 그대로 둔다. 제목 하나의 변환 실패가 목록 전체에 영향을 주지 않는다
 
 ## 10. 확인하지 못한 것
 
@@ -1434,7 +1262,7 @@ UPDATE trender_legacy_users SET user_id = NULL WHERE user_id = ?;
 
 2026-12-25 에 `mysql:9.7.4` 컨테이너에서 확인한 것:
 
-- 이 문서의 SQL 과 명령을 그대로 뽑아 1단계부터 다시 전환까지 이어서 실행했다. 원본은 `apps/trender/drizzle` 의 SQL 로 만들었고 `entities/db/schema.ts` 로 만든 테이블과 같다. 기사 12,075개, 리포트 383개, 소스 24개, 이전 사용자 5명을 KST 접속으로 넣었다. 원본의 정렬 규칙을 `utf8mb4_unicode_ci`, `utf8mb4_0900_ai_ci`, `utf8mb4_bin` 으로 바꿔 한 번씩 했고 결과가 같았다.
+- 이 문서의 SQL 과 명령을 그대로 뽑아 1단계부터 다시 전환까지 이어서 실행했다. 원본은 옛 앱의 마이그레이션 SQL 로 만들었다. 기사 12,075개, 리포트 383개, 소스 24개, 이전 사용자 5명을 KST 접속으로 넣었다. 원본의 정렬 규칙을 `utf8mb4_unicode_ci`, `utf8mb4_0900_ai_ci`, `utf8mb4_bin` 으로 바꿔 한 번씩 했고 결과가 같았다.
 - 7단계의 비교 값이 모두 기대와 같았다. 지금 앱의 조회 함수와 새 API 도 목록, 기간, 검색, 소스, 홈의 숫자, 리포트, 상세에서 결과가 같았다. 순서가 다른 것은 4단계에서 고친 기사와 만든 시각이 같은 리포트뿐이었다.
 - 넣어 본 값: 발행 시각이 없는 기사와 0001년인 기사, 9시간 어긋난 기사, 대소문자만 다른 주소(`utf8mb4_bin` 일 때), 이모지로 채운 512자 제목, 2.7MB 본문, `http` 가 아닌 주소, 번호가 겹치는 인용.
 - 이때 찾아 고친 것은 세 가지다. 4단계의 UPDATE 에 상한이 없어 수집보다 20시간 늦은 발행 시각까지 고치고 실행할 때마다 9시간을 더 뺐다. 4단계의 마지막 조회가 어긋난 기사 하나를 빠뜨렸다. 0001년인 기사가 있는 목록은 끝에서 400 이 됐다.
@@ -1443,11 +1271,10 @@ UPDATE trender_legacy_users SET user_id = NULL WHERE user_id = ?;
 - 연결과 되돌리기: 도구의 결과가 9단계의 SQL 과 같았고, 되돌리면 연결하기 전과 행이 모두 같았다. 두 명을 한 계정에 연결한 경우, 다른 계정에 다시 연결한 경우, 연결한 계정을 지운 뒤 다시 연결한 경우도 같다. 없는 계정에 연결하면 FK 오류로 전부 취소됐다. 도구 두 개로 같은 사람을 연결하면 늦게 답한 쪽이 거절되고 바뀌는 것이 없다.
 - `EXPLAIN ANALYZE` 로 언어별 목록과 소스가 하나인 목록이 인덱스 순서대로 읽고 정렬하지 않는 것을 봤다. `NO_BNL` 이 없으면 해시 조인과 정렬이 나왔다.
 
-그 전의 검토에서 기사 20,000개로 확인한 것: 같은 provider 의 동시 요청(7절).
 
 나머지:
 
 - 실행 계획은 운영 크기의 데이터로 다시 본다.
-- 원본 DB 의 시간대는 `apps/trender/docs/memory/ops-and-gotchas.md` 의 기록이다. 8절 1단계에서 확인한다.
+- 원본 DB 의 시간대는 옛 앱의 기록으로만 안다. 8절 1단계에서 확인한다.
 - 원본에 접속하지 않았다. 행 수, 본문 크기, 정렬 규칙은 8절 1단계에서 확인한다.
 - 9시간 어긋난 기사는 코드와 기록에서 추정했다. 8절 4단계의 첫 조회로 확인한다.

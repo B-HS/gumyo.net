@@ -30,6 +30,8 @@
 ## 시험과 자료
 
 - 요청을 다루는 시험은 `withoutDom()` 을 부른 뒤에 대상을 동적으로 가져온다. 먼저 가져오면 `Host` 와 `Cookie` 머리글이 사라진다.
+- `mockNextIntl` 은 import 문 다음, 그 파일의 `mock.module` 과 `await import` 앞에서 부른다. 뒤에서 부르면 그 파일의 모의를 덮는다.
+- trip 의 움직이는 화면을 시험하는 파일은 `MotionGlobalConfig.skipAnimations` 를 스스로 켠다. 다른 파일이 켠 값에 기대면 따로 돌릴 때 실패한다.
 - 루트의 타입 검사는 `tests` 도 본다. 화면의 속성을 바꾸면 시험도 함께 고친다.
 - 시험용 자료로 본 뒤 실제 자료를 읽기만 하면서 한 번 더 빌드해 본다. 폭 없는 공백(U+200B)과 구분선이 든 글은 시험 자료에 없어 요약과 공유 그림이 깨진 것을 나중에 알았다.
 - 편집기의 값처럼 라이브러리가 만든 객체는 일반 객체로 흉내 내면 문제가 드러나지 않는다. 실제 편집기에서 나온 값으로 한 번 저장해 본다.
@@ -47,10 +49,7 @@
 
 ## 옛 앱을 띄울 때
 
-`apps/` 는 비교하려고 남긴 것이다. 지우면 이 절도 지운다.
-
-- Turbopack 은 앱 폴더에 PostCSS 설정이나 `proxy.ts` 가 없으면 위로 올라가며 찾는다. 루트의 파일이 `apps/` 에 걸린다.
-- blog, keyboard-studio, resume, trender 는 작업 폴더의 `apps/` 에서 뜨지 않는다. 루트의 `src/proxy.ts` 가 걸려 모든 주소가 500 이다. 그 파일이 생기기 전의 커밋을 따로 받아 띄운다.
+합치기 전의 앱은 작업 폴더에 없다. 비교할 때 앱이 남아 있던 커밋을 다른 폴더에 받아 띄운다. 비교가 끝나면 이 절을 지운다.
 
 ```sh
 git worktree add --detach ../gumyo.net-apps 3ceb6e3
@@ -58,7 +57,6 @@ cd ../gumyo.net-apps
 bun install --frozen-lockfile
 ```
 
-- scan-cropper 는 루트의 PostCSS 설정이 걸린다. `apps/` 를 지울 때까지 루트에서 `@tailwindcss/postcss` 를 빼지 않는다.
+- 이보다 뒤의 커밋을 받지 않는다. 루트에 `src/proxy.ts` 와 PostCSS 설정이 생긴 뒤에는 Turbopack 이 위로 올라가며 찾아 앱에 걸린다. blog, keyboard-studio, resume, trender 는 모든 주소가 500 이다.
 - 기본 언어를 주소에서 숨기는 옛 앱(iidx-rank, scan-cropper, trip)은 `next start --hostname localhost` 로 띄우고 `http://localhost:<포트>` 로 연다. `127.0.0.1` 이면 자기 주소로 계속 이동한다.
 - 옛 blog 와 resume 은 환경변수가 없으면 운영 API 를 읽는다. 쓰기를 시험할 때는 `NEXT_PUBLIC_API_URL` 을 꼭 넣는다.
-- 루트에 패키지를 더하면 `bun.lock` 에서 간접 의존성의 자리가 바뀐다. 설치되는 버전의 목록이 같으면 괜찮다.

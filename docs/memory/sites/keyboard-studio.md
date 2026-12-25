@@ -61,4 +61,5 @@
 | --- | --- | --- |
 | 내보낸 기판과 회로도를 KiCad 8, 9, 10 에서 열기 | KiCad 가 없는 컴퓨터에서 만들었다. 글의 구조만 시험했다. `kicad-cli` 시험 2개도 건너뛴다 | KiCad 가 있는 컴퓨터에서 `bun test tests/entities/keyboard-studio/pcb` 를 돌리고 파일을 직접 연다 |
 | 실제 KiCad 의 렌더 결과와 3D 스위치 모델 | 가짜 `kicad-cli` 로만 시험했다 | 위와 같다 |
+| Linux 의 KiCad 기본 3D 모델 | `src/shared/keyboard-studio/server/kicad.ts` 가 `share/kicad/3dmodels` 도 찾지만 Linux 에서 돌려 보지 않았다. 찾지 못하면 오류 없이 부품 모델만 빠질 수 있다 | Linux 서버에 KiCad 를 설치할 때 |
 | `copy-kicad-sources.ts` | KiCad 가 설치된 Mac 에서만 돈다 | 원본을 새로 받을 때. 받은 뒤 두 생성 파일의 차이를 본다 |

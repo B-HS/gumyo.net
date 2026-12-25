@@ -7,7 +7,7 @@
 - 작업 폴더의 루트에서 `bun install --frozen-lockfile` 을 한다.
 - Docker, Node.js, Bun
 - hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. keyboard-studio, luck, scan-cropper 만 띄울 때는 없어도 된다.
-- 옛 앱의 폴더. 작업 폴더의 `apps/` 는 쓰지 못한다. [이유](../../memory/development-pitfalls.md)
+- 옛 앱의 폴더. 작업 폴더에는 옛 앱이 없으므로 따로 받는다. [주의할 점](../../memory/development-pitfalls.md)
 
 ```sh
 git worktree add --detach ../gumyo.net-apps 3ceb6e3
@@ -54,7 +54,7 @@ bun --no-env-file docs/utils/local-hub/stack.ts status
 | --- | --- |
 | `old`, `new`, `hub` | 여는 주소. 새 앱은 `http://<사이트>.localhost:<포트>` 다. 쓰지 않는 것은 `null` |
 | `mail` | 앱이 보낸 메일을 보는 주소. trip 에만 있다 |
-| `status` | 두 앱의 `/` 응답 코드. 아직 옮기지 않은 사이트의 새 앱은 뼈대만 있어 404 가 정상이다 |
+| `status` | 두 앱의 `/` 응답 코드. 첫 화면이 없는 gumyo 는 404 가 정상이다 |
 | `accounts` | 역할마다 로그인한 상태를 담은 파일 |
 | `logs` | 기록 폴더. `old.log`, `new.log`, `hub.log`, `upload-server.log`, `supervisor.log`, 빌드 기록 |
 
@@ -185,7 +185,7 @@ for (const app of ['old', 'new'] as const) {
 
 ## 새 앱이 받는 환경변수
 
-이름은 [구조 문서](../../memory/single-app/structure.md)의 표를 따른다. 옮기면서 이름을 바꾸거나 더하면 [sites.ts](./sites.ts) 도 고친다.
+이름은 [환경변수 문서](../../memory/environment.md)를 따른다. 이름을 바꾸거나 더하면 [sites.ts](./sites.ts) 도 고친다.
 
 - 모든 사이트: `NEXT_PUBLIC_HUB_API_URL`, `HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `IMAGE_DEV_ORIGIN`, `<접두사>SITE_URL`
 - iidx-rank, luck, trip: 옛 앱의 이름 앞에 접두사를 붙인 것. trip 의 `NEXT_PUBLIC_APP_URL` 은 `TRIP_SITE_URL` 이다.
