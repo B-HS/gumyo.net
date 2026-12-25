@@ -12,6 +12,7 @@ let pathname = '/ko/mail'
 mock.module('next/navigation', () => ({ ...realNavigation, usePathname: () => pathname }))
 
 const { useLoginSessionCleanup } = await import('@shared/mail/hooks/use-login-session-cleanup')
+const { endSession } = await import('@shared/mail/lib/end-session')
 const { useSessionEndListener } = await import('@shared/mail/hooks/use-session-end-listener')
 
 const reloadSpy = spyOn(window.location, 'reload').mockImplementation(() => undefined)
@@ -64,6 +65,15 @@ describe('useLoginSessionCleanup', () => {
 })
 
 describe('useSessionEndListener', () => {
+    it('이 탭에서 로그아웃하면 로그인 화면으로 한 번만 옮긴다', async () => {
+        renderHook(() => useSessionEndListener())
+
+        await endSession('ko')
+        await wait(SIGNAL_WAIT_MS)
+
+        expect(replaceSpy.mock.calls).toEqual([['/ko/login']])
+    })
+
     it('다른 탭이 로그아웃하면 로그인 화면으로 옮기고 신호를 다시 보내지 않는다', async () => {
         const originalLang = document.documentElement.lang
         document.documentElement.lang = 'ko'

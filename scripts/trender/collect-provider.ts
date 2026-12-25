@@ -1,11 +1,13 @@
 import { createBatches, toIngestItem } from '@scripts/trender/batch'
 import { resolveHtmlUrls } from '@scripts/trender/html'
+import { TemporaryFetchError } from '@scripts/trender/http'
 import type { CollectedItem, Provider } from '@scripts/trender/provider.type'
 import { type Webhook, WebhookError } from '@scripts/trender/webhook'
 
 const MAX_ITEMS = 15
 const MS_PER_MINUTE = 60 * 1000
 const MAX_AGE_MS = 14 * 24 * 60 * MS_PER_MINUTE
+const MAX_BODY_WAIT_MS = 24 * 60 * MS_PER_MINUTE
 const MAX_LEAD_MS = 10 * MS_PER_MINUTE
 
 export type CollectResult = {
@@ -15,6 +17,7 @@ export type CollectResult = {
     inserted: number
     rejectedFields: readonly string[]
     missingBodyCount: number
+    deferredCount: number
     bodyLengths: readonly number[]
     error: string | null
     isSetupFailure: boolean
@@ -26,6 +29,7 @@ const EMPTY_RESULT: Omit<CollectResult, 'id'> = {
     inserted: 0,
     rejectedFields: [],
     missingBodyCount: 0,
+    deferredCount: 0,
     bodyLengths: [],
     error: null,
     isSetupFailure: false,
@@ -46,12 +50,14 @@ const listCandidates = (items: readonly CollectedItem[]) => {
 
 const pickItems = (items: readonly CollectedItem[]) => [...items.filter((item) => !isAhead(item)), ...items.filter(isAhead)].slice(0, MAX_ITEMS)
 
+const canWaitForBody = ({ publishedAt }: CollectedItem) => publishedAt !== null && Date.parse(publishedAt) > Date.now() - MAX_BODY_WAIT_MS
+
 const readBody = async (provider: Provider, item: CollectedItem) => {
-    if (item.content) return item.content
+    if (item.content) return { body: item.content, isDeferred: false }
     try {
-        return (await provider.fetchBody?.(item)) || null
-    } catch {
-        return null
+        return { body: (await provider.fetchBody?.(item)) || null, isDeferred: false }
+    } catch (error) {
+        return { body: null, isDeferred: error instanceof TemporaryFetchError && canWaitForBody(item) }
     }
 }
 
@@ -66,15 +72,20 @@ const resolveUrls = (content: string, url: string) => {
 const readItems = async (provider: Provider, picked: readonly CollectedItem[]) => {
     const items: CollectedItem[] = []
     let missingBodyCount = 0
+    let deferredCount = 0
 
     for (const item of picked) {
-        const body = await readBody(provider, item)
+        const { body, isDeferred } = await readBody(provider, item)
+        if (isDeferred) {
+            deferredCount += 1
+            continue
+        }
         if (body === null) missingBodyCount += 1
         const content = body ?? item.summary
         items.push({ ...item, content: content && resolveUrls(content, item.url) })
     }
 
-    return { items: items.map(toIngestItem), missingBodyCount }
+    return { items: items.map(toIngestItem), missingBodyCount, deferredCount }
 }
 
 const collect = async (provider: Provider, webhook: Webhook | null) => {
@@ -82,12 +93,13 @@ const collect = async (provider: Provider, webhook: Webhook | null) => {
     const candidates = listCandidates(listed)
     const missing = webhook && new Set(await webhook.findMissingUrls(candidates.map(({ url }) => url)))
     const fresh = missing ? candidates.filter(({ url }) => missing.has(url)) : candidates
-    const { items, missingBodyCount } = await readItems(provider, pickItems(fresh))
+    const { items, missingBodyCount, deferredCount } = await readItems(provider, pickItems(fresh))
     const result = {
         ...EMPTY_RESULT,
         found: listed.length,
         fresh: fresh.length,
         missingBodyCount,
+        deferredCount,
         bodyLengths: items.map(({ contentOriginal }) => contentOriginal?.length ?? 0),
     }
     if (!webhook) return result

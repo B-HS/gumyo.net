@@ -6,6 +6,7 @@ import * as navigation from 'next/navigation'
 import type { DriveItem } from '@entities/drive/drive.type'
 import { selectFolderView, useStorageStore } from '@features/storage/store/storage-store'
 import { QUERY_KEY } from '@shared/query/query-key'
+import { BARS_HEIGHT_VARIABLE } from '@shared/storage/constants/site'
 import koMessages from '@shared/storage/messages/ko.json'
 import { createDriveAsset, createDriveFolderContent } from '@tests/support/create-drive-item'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -51,14 +52,14 @@ const renderWorkspace = async () => {
     })
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, { user: USER, permissions: {} })
-    const view = render(
+    const createScreen = () => (
         <TooltipProvider>
             <StorageWorkspace userId={USER_ID} />
-        </TooltipProvider>,
-        { wrapper: createQueryWrapper(queryClient) },
+        </TooltipProvider>
     )
+    const view = render(createScreen(), { wrapper: createQueryWrapper(queryClient) })
     await waitFor(() => expect(findCard('1')).not.toBeNull())
-    return { queryClient, ...view }
+    return { queryClient, rerenderWorkspace: () => view.rerender(createScreen()), ...view }
 }
 
 const findCard = (id: string) => document.querySelector<HTMLElement>(`button[data-drive-place=content][data-drive-item-id="${id}"]`)
@@ -123,6 +124,47 @@ describe('단축키', () => {
         expect(readView()).toMatchObject({ selectedItems: [], detailItem: null })
         expect(document.activeElement).toBe(findCard('1'))
     })
+})
+
+test('폴더를 열어 카드가 사라지면 초점이 새 목록으로 간다', async () => {
+    const { rerenderWorkspace } = await renderWorkspace()
+    findCard('work')?.focus()
+    window.history.replaceState(null, '', '/storage?folder=work')
+    await act(async () => rerenderWorkspace())
+
+    expect(document.activeElement === document.body).toBe(false)
+    expect(document.activeElement?.contains(findCard('1'))).toBe(true)
+})
+
+test('알림이 도구 막대와 올리기 목록 아래에 뜨도록 두 막대의 높이를 알리고, 떠나면 지운다', async () => {
+    const readHeight = () => document.documentElement.style.getPropertyValue(BARS_HEIGHT_VARIABLE)
+    const observed: Element[] = []
+    const OriginalResizeObserver = globalThis.ResizeObserver
+    let notify = () => {}
+    globalThis.ResizeObserver = class extends OriginalResizeObserver {
+        constructor(callback: ResizeObserverCallback) {
+            super(callback)
+            this.observe = (element) => {
+                if (!element.contains(screen.queryByRole('button', { name: koMessages.upload }))) return
+                observed.push(element)
+                notify = () => callback([], this)
+            }
+        }
+    }
+    try {
+        const { unmount } = await renderWorkspace()
+        act(() => useStorageStore.getState().addUploads([{ id: '1', fileName: 'a.txt', progress: 0, status: 'pending' }]))
+        expect(observed.at(-1)?.contains(screen.getByRole('region', { name: koMessages.transferList }))).toBe(true)
+
+        Object.defineProperty(observed.at(-1), 'offsetHeight', { value: 112 })
+        notify()
+        expect(readHeight()).toBe('112px')
+
+        unmount()
+        expect(readHeight()).toBe('')
+    } finally {
+        globalThis.ResizeObserver = OriginalResizeObserver
+    }
 })
 
 test('화면을 떠나면 열어 둔 창을 닫는다', async () => {

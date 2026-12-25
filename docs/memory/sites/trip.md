@@ -48,7 +48,7 @@
 - 가입은 방문자 주소마다 10초에 3번까지다. 넘으면 429 와 `Retry-After` 를 답한다. `auth.api` 로 부르면 better-auth 의 제한이 걸리지 않아 가입 route 가 직접 센다. 수는 앱 프로세스의 메모리에 있다.
 - GitHub 와 네이버는 ID 와 비밀 값이 모두 있을 때만 버튼이 나온다. 콜백 주소는 `/api/auth/callback/github` 와 `/api/auth/callback/naver` 다. better-auth 의 옛 문서에 있는 `/oauth2/callback` 이 아니다.
 - 메일 확인은 메일 Worker 의 주소, 토큰, 보내는 주소가 모두 있을 때만 켠다. Worker 는 앱과 따로 배포한다. 토큰과 보내는 주소는 양쪽이 같아야 한다.
-- 약관과 방침의 동의는 문서의 버전과 함께 `trip_user_consent` 에 저장한다.
+- 약관과 방침의 동의는 문서의 버전과 함께 `trip_user_consent` 에 저장한다. 이메일 가입은 체크박스로 받는다. 소셜 로그인은 버튼 앞의 문구로 받고 로그인할 때마다 지금 버전이 없으면 저장한다. 이미 저장한 시각은 바꾸지 않는다.
 - better-auth 의 `/update-user` 는 막아 둔다. 이름, 사진, 사용자명은 값을 검사하는 자체 Action 으로만 바꾼다. 사용자명을 바꾸면 옛 프로필 주소는 404 다.
 - 관리자는 `admin:set:trip` 명령으로 정한다. 신고 화면은 trip 의 계정으로 연다. gumyo 의 관리 화면과 권한을 섞지 않는다.
 

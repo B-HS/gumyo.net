@@ -132,6 +132,22 @@ describe('PostForm', () => {
         expect(getBody().getAttribute('aria-invalid')).toBe('true')
     })
 
+    test.each([
+        [true, true],
+        [undefined, false],
+    ])('shouldFocusInvalidBody 가 %p 이면 빈 본문으로 저장할 때 본문에 초점이 가는지는 %p 다', async (shouldFocusInvalidBody, isFocused) => {
+        await renderForm({ defaultValues: { ...SAVED_POST, body: createBody(' ') }, shouldFocusInvalidBody })
+        await fillTitle('바꾼 글')
+        await act(async () => {
+            const form = getTitle().closest('form')
+            if (form) fireEvent.submit(form)
+        })
+        await waitFor(() => expect(getBody().getAttribute('aria-invalid')).toBe('true'))
+        await act(async () => Bun.sleep(50))
+
+        expect(document.activeElement === getBody()).toBe(isFocused)
+    })
+
     test('저장하는 동안과 저장한 뒤에는 모두 잠기고 떠날 때 묻지 않는다', async () => {
         const { promise, resolve } = Promise.withResolvers<boolean>()
         const onSubmit = mock(() => promise)

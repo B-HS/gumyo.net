@@ -67,7 +67,7 @@ test('고른 것에 맞는 동작만 보인다', () => {
     expect(['다운로드', '이름 변경'].map(hasAction)).toEqual([true, false])
 })
 
-test('이름 변경, 이동, 삭제는 고른 것을 창에 넘기고 선택 해제는 고른 것을 비운다', () => {
+test('이름 변경, 이동, 삭제는 고른 것을 창에 넘기고 선택 해제는 고른 것을 비우고 상세를 닫는다', () => {
     select(file)
     press('이름 변경')
     expect(useStorageStore.getState().dialog).toEqual({ kind: 'rename', item: file })
@@ -78,8 +78,9 @@ test('이름 변경, 이동, 삭제는 고른 것을 창에 넘기고 선택 해
     press('삭제')
     expect(useStorageStore.getState().dialog).toEqual({ kind: 'delete', items: [file, folder] })
 
+    act(() => useStorageStore.getState().updateFolderView(FOLDER_ID, { detailItem: file }))
     press('선택 해제')
-    expect(selectFolderView(FOLDER_ID)(useStorageStore.getState()).selectedItems).toEqual([])
+    expect(selectFolderView(FOLDER_ID)(useStorageStore.getState())).toMatchObject({ selectedItems: [], detailItem: null })
 })
 
 test('폴더 목록 열기는 시트를 연다', () => {

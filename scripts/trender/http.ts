@@ -106,6 +106,14 @@ const decodeBody = (body: Buffer, contentType: string) => {
     return createDecoder(charset.toLowerCase()).decode(body)
 }
 
+/** A 429, a 5xx or a timeout that came back on the second try too. The same page may answer later. */
+export class TemporaryFetchError extends Error {
+    constructor(cause: unknown) {
+        super(cause instanceof Error ? cause.message : String(cause), { cause })
+        this.name = 'TemporaryFetchError'
+    }
+}
+
 const isTimeout = (error: unknown) => error instanceof Error && error.name === 'TimeoutError'
 
 const isRetryable = (status: number) => status === STATUS_TOO_MANY_REQUESTS || status >= STATUS_SERVER_ERROR
@@ -130,7 +138,7 @@ export const fetchText = async (url: string) => {
 
     await Bun.sleep(RETRY_DELAY_MS)
     const second = await readOnce(url)
-    if (second.text === undefined) throw second.error
+    if (second.text === undefined) throw second.canRetry ? new TemporaryFetchError(second.error) : second.error
     return second.text
 }
 

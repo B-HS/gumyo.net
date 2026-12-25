@@ -50,6 +50,7 @@
 - 본문 글꼴은 화면 문구에 나오는 글자의 조각만 저장한다. 오프라인에서는 파일 이름의 드문 글자가 시스템 글꼴로 보일 수 있다.
 - Next 를 올리거나 `scripts/scan-cropper` 를 고치면 [오프라인 검사](../../utils/site-check/README.md)를 돌린다.
 - CSP 의 `'unsafe-eval'` 과 `worker-src blob:` 은 `heic2any` 가 쓴다. 빼면 HEIC 가 열리지 않는다.
+- `heic2any` 와 그 안의 `libheif`(LGPL 3)의 고지는 `/licenses.txt` 로 볼 수 있다. 파일은 `public/sites/scan-cropper/licenses.txt` 이고 내용은 [외부 코드 고지](../../../THIRD-PARTY-NOTICES.md)와 같다. 한쪽을 고치면 함께 고친다. 화면에는 링크를 두지 않는다.
 
 ## 아이콘과 그림
 

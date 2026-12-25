@@ -45,7 +45,7 @@ const createOpenAnswer = ({ init }: HubCall, ...chunks: string[]) =>
 const renderStream = (queryClient = new QueryClient()) => renderHook(() => useAiSessionStream(), { wrapper: createQueryWrapper(queryClient) }).result
 
 const startSending = async (result: ReturnType<typeof renderStream>, params: Parameters<typeof result.current.send>[0] = question) => {
-    const { promise, resolve } = Promise.withResolvers<void>()
+    const { promise, resolve } = Promise.withResolvers<boolean>()
     await act(async () => {
         result.current.send(params).then(resolve)
     })
@@ -71,7 +71,7 @@ describe('질문 보내기', () => {
         const calls = stubHub(() => createAnswer(doneEvent('ok')))
         const context = Promise.withResolvers<string>()
         const result = renderStream()
-        const { promise, resolve } = Promise.withResolvers<void>()
+        const { promise, resolve } = Promise.withResolvers<boolean>()
 
         act(() => {
             result.current.send({ ...question, buildContext: () => context.promise }).then(resolve)

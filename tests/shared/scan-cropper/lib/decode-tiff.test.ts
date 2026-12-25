@@ -72,6 +72,15 @@ describe('decodeTiff', () => {
         expect([...image.data].filter((_, index) => index % 4 === 0)).toEqual([4, 1, 5, 2, 6, 3])
     })
 
+    test('쪽 목록이 처음으로 돌아가면 해석기에 넘기지 않고 끝낸다', async () => {
+        const file = await createTiff([{ width: 2, height: 1, offset: 1000 }], []).arrayBuffer()
+        const view = new DataView(file)
+        const firstDirectory = view.getUint32(4)
+        view.setUint32(firstDirectory + 2 + view.getUint16(firstDirectory) * 12, firstDirectory)
+
+        await expect(decodeTiff(new Blob([file]))).rejects.toMatchObject({ code: 'tiff-failed' })
+    })
+
     test('TIFF 가 아니면 tiff 오류로 처리한다', async () => {
         await expect(decodeTiff(new Blob([bytesOf('not a tiff')]))).rejects.toMatchObject({ code: 'tiff-failed' })
     })

@@ -201,6 +201,23 @@ describe('ComposeDialog closing', () => {
     })
 })
 
+describe('ComposeDialog uploads on close', () => {
+    it.each([
+        { name: 'keeps the pictures of a saved draft', answer: () => createDataResponse(createMailboxDraft({ id: 70 })), hasDraft: true },
+        { name: 'gives up the pictures when the draft was refused', answer: () => createErrorResponse(400, 'X', 'fail'), hasDraft: false },
+        { name: 'keeps the pictures when the draft may be stored all the same', answer: () => createErrorResponse(500, 'X', 'fail'), hasDraft: true },
+    ])('$name', async ({ answer, hasDraft }) => {
+        const cleanUpUploads = mock()
+        answerSave.mockImplementation(answer)
+        await renderDialog()
+        typeSubject('Typed')
+        act(() => getForm().onCleanup?.(cleanUpUploads))
+        await pressEscape()
+
+        await waitFor(() => expect(cleanUpUploads.mock.calls).toEqual([[{ hasDraft }]]))
+    })
+})
+
 describe('ComposeDialog closing while the message is being sent', () => {
     const startSending = async () => {
         const response = Promise.withResolvers<Response>()

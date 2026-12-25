@@ -38,7 +38,8 @@ describe('StudioHeader', () => {
         renderHeader()
         const link = screen.getByRole('heading', { level: 1 }).querySelector('a')
 
-        expect([link?.getAttribute('href'), link?.textContent]).toEqual(['/', 'Keyboard Studio'])
+        expect([link?.getAttribute('href'), link?.getAttribute('aria-label')]).toEqual(['/', 'Keyboard Studio'])
+        expect(Array.from(link?.children ?? [], ({ textContent }) => textContent)).toEqual(['Studio', 'Keyboard Studio'])
     })
 
     test('프리셋을 고르면 정리한 JSON 을 넘기고 알린다', async () => {

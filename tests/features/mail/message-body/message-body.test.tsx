@@ -174,7 +174,7 @@ describe('본문의 링크', () => {
 
             fireEvent.click(screen.getByRole('button', { name: 'Open' }))
             expect(openWindow).toHaveBeenCalledWith(EXTERNAL_URL, '_blank', 'noopener,noreferrer')
-            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+            await waitFor(() => expect(screen.queryByRole('alertdialog') === null).toBe(true))
         } finally {
             openWindow.mockRestore()
         }

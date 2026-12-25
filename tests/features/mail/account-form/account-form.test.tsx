@@ -43,7 +43,30 @@ describe('처음 값', () => {
 })
 
 describe('보내기', () => {
-    test.each(['naver', 'daum'])('%s 를 고르면 서버 주소를 채워 보내고 빈 칸은 뺀다', async (provider) => {
+    test('보낸 뒤 고쳐서 다시 보내면 고친 값이 간다', async () => {
+        const { container, onSubmit } = renderForm({ account })
+        fill('Provider', 'daum')
+        fill('App Password', 'first')
+        submit(container)
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+        expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({ smtpHost: 'smtp.daum.net', smtpPort: 465 })
+
+        fill('App Password', 'second')
+        submit(container)
+        await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(2))
+        expect(onSubmit.mock.calls[1]?.[0]).toMatchObject({ credentials: { password: 'second' } })
+    })
+
+    test('register 를 쓰는 폼이라 React Compiler 에서 뺀다', async () => {
+        const source = await Bun.file(Bun.fileURLToPath(import.meta.resolve('@features/mail/account-form/account-form'))).text()
+
+        expect(source).toStartWith("'use client'\n'use no memo'\n")
+    })
+
+    test.each([
+        { provider: 'naver', smtpPort: 587 },
+        { provider: 'daum', smtpPort: 465 },
+    ] as const)('$provider 를 고르면 서버 주소와 포트를 채워 보내고 빈 칸은 뺀다', async ({ provider, smtpPort }) => {
         const { container, onSubmit } = renderForm({ account })
         const domain = provider === 'naver' ? 'naver.com' : 'daum.net'
         fill('Provider', provider)
@@ -62,7 +85,7 @@ describe('보내기', () => {
             imapPort: 993,
             imapTls: true,
             smtpHost: `smtp.${domain}`,
-            smtpPort: 587,
+            smtpPort,
             smtpTls: true,
         })
     })

@@ -202,7 +202,7 @@ describe('목록의 상태', () => {
         fireEvent.pointerUp(row, { pointerType: 'touch' })
 
         await waitFor(() => expect(listActions()).toEqual([{ path: '/api/mail/sync', body: { accountId: 1 } }]))
-        await waitFor(() => expect(screen.queryByLabelText('Loading...')).toBeNull())
+        await waitFor(() => expect(screen.queryByLabelText('Loading...') === null).toBe(true))
         expect(getRow('First Email')).toBeDefined()
     })
 })

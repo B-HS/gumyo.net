@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
 import { z } from 'zod'
-import { fetchJson, fetchText } from '@scripts/trender/http'
+import { fetchJson, fetchText, TemporaryFetchError } from '@scripts/trender/http'
 
 const URL_OK = 'https://example.com/a'
 const OVER_LIMIT_BYTES = 10 * 1024 * 1024 + 1
@@ -41,13 +41,13 @@ test.each([
     expect(Bun.sleep).toHaveBeenCalledWith(2000)
 
     const failed = stubFetch(fail, fail)
-    await expect(fetchText(URL_OK)).rejects.toThrow()
+    await expect(fetchText(URL_OK)).rejects.toBeInstanceOf(TemporaryFetchError)
     expect(failed).toHaveLength(2)
 })
 
 test('404 는 다시 부르지 않는다', async () => {
     const requested = stubFetch(() => new Response('', { status: 404 }))
-    await expect(fetchText(URL_OK)).rejects.toThrow('404')
+    await expect(fetchText(URL_OK)).rejects.not.toBeInstanceOf(TemporaryFetchError)
     expect(requested).toHaveLength(1)
 })
 

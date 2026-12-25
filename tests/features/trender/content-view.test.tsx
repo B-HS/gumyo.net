@@ -79,6 +79,23 @@ describe('기사와 리포트의 본문', () => {
         20_000,
     )
 
+    test('style 태그의 내용을 글자로 남기지 않는다', () => {
+        const { container } = renderContent('<style>.a { color: red }</style><p>본문<style>.b {}</style></p>')
+        expect(container.textContent).toBe('본문')
+
+        renderContent('<style>.a { color: red }</style><div></div>')
+        expect(screen.queryByText('본문이 없습니다.')).not.toBeNull()
+    })
+
+    test('깊은 목록은 여덟 겹 뒤로 더 들여 쓰지 않는다', () => {
+        const { container } = renderContent(createNestedList(10))
+        const prose = container.querySelector('[data-slot=prose]')
+        const variant = [...(prose?.classList ?? [])].find((name) => name.endsWith(']:ps-0')) ?? ''
+        const selector = variant.slice('[&'.length, -']:ps-0'.length).replaceAll('_', ' ').trim()
+
+        expect(prose?.querySelectorAll(selector)).toHaveLength(2)
+    })
+
     test('100겹인 목록은 그대로 그린다', () => {
         const { container } = renderContent(createNestedList(100))
         expect(container.querySelectorAll('li')).toHaveLength(100)

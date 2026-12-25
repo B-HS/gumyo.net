@@ -46,7 +46,10 @@ export const MailSyncStatusRow: FC<MailSyncStatusRowProps> = ({ account, status 
     const [historyError, setHistoryError] = useState<string | null>(null)
     const [chosenFolderId, setChosenFolderId] = useState<number>()
 
-    const { data: folders = [] } = useQuery({ ...mailFoldersQueryOptions(id), select: (items) => items.filter(isRemoteMailFolder) })
+    const { data: folders = [], isLoadingError: hasFolderError } = useQuery({
+        ...mailFoldersQueryOptions(id),
+        select: (items) => items.filter(isRemoteMailFolder),
+    })
     const { mutate: syncMail, isPending: isSyncing } = useSyncMail()
     const syncWait = useRetryWait()
     const historyWait = useRetryWait()
@@ -100,6 +103,7 @@ export const MailSyncStatusRow: FC<MailSyncStatusRowProps> = ({ account, status 
         if (history.state === 'stopped' && progress) return `${historyFolderName} 지난 메일 ${formatCount(progress.synced)}통을 받고 멈췄습니다.`
         if (!isActive) return '계정을 다시 켜면 동기화할 수 있습니다.'
         if (isFetchedElsewhere) return '다른 곳에서 지난 메일을 받는 중입니다.'
+        if (hasFolderError) return '폴더 목록을 불러오지 못했습니다. 지난 메일은 받은편지함만 받을 수 있습니다.'
         return lastSyncAt ? <Timestamp value={lastSyncAt} titlePrefix='마지막 동기화' /> : '아직 동기화하지 않았습니다.'
     }
 
@@ -138,7 +142,7 @@ export const MailSyncStatusRow: FC<MailSyncStatusRowProps> = ({ account, status 
             href={`${OWN_MAIL_ACCOUNT_PATH}/${id}`}
             prefetch={false}
             description={renderDescription()}
-            isWrapped={hasFailed}
+            isWrapped={hasFailed || hasFolderError || history.state !== 'idle'}
             trailing={
                 <>
                     {history.isBusy && progress?.total ? (

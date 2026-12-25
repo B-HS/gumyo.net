@@ -1,9 +1,9 @@
+import { parsePostId } from '@entities/post/parse-post-id'
 import { getPostDetail } from '@entities/post/post'
 import { getArticleModifiedAt, getArticlePublishedAt, toArticleDescription } from '@features/blog/seo/article-metadata'
 import { createArticlePath } from '@shared/blog/constants/article-path'
 import { getBlogUrl } from '@shared/blog/server/get-blog-url'
 import { HTTP_STATUS } from '@shared/constants/http-status'
-import { parsePositiveInt } from '@shared/lib/parse-positive-int'
 
 export const revalidate = 300
 export const generateStaticParams = () => []
@@ -17,7 +17,7 @@ const createNotFoundResponse = () =>
     })
 
 export const GET = async (_request: Request, { params }: RouteContext<'/sites/blog/md/article/[id]'>) => {
-    const postId = parsePositiveInt((await params).id)
+    const postId = parsePostId((await params).id)
     if (postId === null) return createNotFoundResponse()
 
     const detail = await getPostDetail(postId)

@@ -22,6 +22,7 @@ export type ContentViewProps = {
 type RenderedBody = { status: 'rendered' | 'empty'; body: ReactNode } | { status: 'failed' }
 
 const MAX_NESTING_DEPTH = 256
+const DEEP_LIST_CLASS_NAME = '[&_li_li_li_li_li_li_li_li>:is(ul,ol)]:ps-0'
 const EMPTY_BODY = { status: 'empty', body: null } as const
 
 const renderedBodies = createRenderCache<RenderedBody>()
@@ -77,5 +78,5 @@ export const ContentView: FC<ContentViewProps> = ({ type, id, content, sourceUrl
             />
         )
 
-    return <Prose>{rendered.body}</Prose>
+    return <Prose className={DEEP_LIST_CLASS_NAME}>{rendered.body}</Prose>
 }

@@ -7,6 +7,7 @@ import { useState, type FC } from 'react'
 import { z } from 'zod'
 import { Button } from '@sharpening/core/components/button'
 import { Separator } from '@sharpening/core/components/separator'
+import { Typography } from '@sharpening/core/components/typography'
 import { type AuthFailure, getAuthErrorKey, getSocialAuthErrorKey } from '@entities/auth/auth-error'
 import { useSocialSignIn } from '@entities/auth/use-social-sign-in'
 import { authClient } from '@entities/trip/auth/auth-client'
@@ -98,6 +99,20 @@ export const LoginWidget: FC<LoginWidgetProps> = ({ nextPath, socialErrorCode, s
         <>
             {socialProviders.length > 0 ? (
                 <>
+                    <Typography variant='muted'>
+                        {t.rich('auth.login.socialConsent', {
+                            terms: (label) => (
+                                <Link className='underline' href='/terms'>
+                                    {label}
+                                </Link>
+                            ),
+                            privacy: (label) => (
+                                <Link className='underline' href='/privacy'>
+                                    {label}
+                                </Link>
+                            ),
+                        })}
+                    </Typography>
                     <SocialSignInButtons
                         providers={socialProviders}
                         pendingProvider={pendingProvider}

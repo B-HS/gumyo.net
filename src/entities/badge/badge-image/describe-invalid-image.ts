@@ -1,3 +1,4 @@
+import { CSS_COLOR_NAMES } from '@shared/badge/constants/css-color-names'
 import { FONT_WEIGHTS } from '@shared/badge/constants/font-options'
 import { IMAGE_RULE, isDrawable } from '@shared/badge/constants/image-rule'
 
@@ -9,23 +10,6 @@ const DEFAULT_FONT_WEIGHT = 400
 const DEFAULT_COLOR = '#000000'
 const DEFAULT_BACKGROUND_COLOR = '#ffffff'
 const HEX_COLOR_PATTERN = /^#(?:[\da-f]{3}|[\da-f]{6})$/i
-const COLOR_NAMES = [
-    'black',
-    'white',
-    'red',
-    'green',
-    'blue',
-    'yellow',
-    'cyan',
-    'magenta',
-    'gray',
-    'grey',
-    'orange',
-    'pink',
-    'purple',
-    'brown',
-    'transparent',
-]
 const FORMAT_PATTERN = /^(?:png|svg)$/
 const SCALE_PATTERN = /^0*[1-3]$/
 const ICON_SIDE_MAX = Math.floor(Math.sqrt(MAX_PIXELS))
@@ -51,7 +35,7 @@ const describeSide = (field: string, label: string, side: number | null) => {
 
 const describeColor = (field: string, color: string) =>
     createProblem(
-        !HEX_COLOR_PATTERN.test(color) && !COLOR_NAMES.includes(color.toLowerCase()),
+        !HEX_COLOR_PATTERN.test(color) && !CSS_COLOR_NAMES.includes(color.toLowerCase()),
         field,
         'Invalid color format. Use hex (#fff or #ffffff) or CSS color name',
     )

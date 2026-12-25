@@ -1,15 +1,19 @@
 'use client'
 
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useSyncMailHistory } from '@entities/gumyo/mail-sync/mail-sync.query'
 import type { MailHistoryBatch } from '@entities/gumyo/mail-sync/mail-sync.schema'
+import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 
 type Position = { cursor?: string; sessionId?: number; earlierCount: number; sessionCount: number; total: number | null }
+type Positions = Readonly<Record<number, Position | undefined>>
 type HistorySyncState = 'idle' | 'running' | 'stopping' | 'stopped' | 'failed'
 
 type MailHistorySyncOptions = { accountId: number; onComplete: (folderId: number) => void; onFail: (error: unknown) => void }
 
 const START: Position = { earlierCount: 0, sessionCount: 0, total: null }
+const NO_POSITIONS: Positions = {}
 
 /** The hub starts to count again after a failure, although it goes on from the same cursor. */
 const moveOn = ({ sessionId, earlierCount, sessionCount }: Position, batch: MailHistoryBatch): Position => ({
@@ -22,15 +26,23 @@ const moveOn = ({ sessionId, earlierCount, sessionCount }: Position, batch: Mail
 
 /**
  * Fetches the older mail of one folder of an own account batch by batch until there is no more, `stop` is called, a batch fails or the screen is left.
- * It never starts again by itself, and the next `start` of the same folder goes on where it ended. Without a folder the hub takes the inbox.
+ * It never starts again by itself, and the next `start` of the same folder goes on where it ended,
+ * even after the screen was left and opened again. Without a folder the hub takes the inbox.
  */
 export const useMailHistorySync = ({ accountId, onComplete, onFail }: MailHistorySyncOptions) => {
     const canContinueRef = useRef(false)
 
     const [state, setState] = useState<HistorySyncState>('idle')
     const [folderId, setFolderId] = useState<number>()
-    const [positions, setPositions] = useState<Readonly<Record<number, Position | undefined>>>({})
 
+    const queryClient = useQueryClient()
+    const positionsKey = CONSOLE_QUERY_KEY.MAIL_HISTORY_POSITIONS.DETAIL(accountId)
+    const { data: positions = NO_POSITIONS } = useQuery<Positions>({
+        queryKey: positionsKey,
+        queryFn: skipToken,
+        staleTime: Infinity,
+        gcTime: Infinity,
+    })
     const { mutateAsync: fetchBatch } = useSyncMailHistory()
 
     const isBusy = state === 'running' || state === 'stopping'
@@ -41,7 +53,7 @@ export const useMailHistorySync = ({ accountId, onComplete, onFail }: MailHistor
         const batch = await fetchBatch({ accountId, folderId: requestedId, cursor: from.cursor })
         const next = moveOn(from, batch)
         setFolderId(batch.hasMore ? batch.folderId : undefined)
-        setPositions((current) => ({ ...current, [batch.folderId]: batch.hasMore ? next : undefined }))
+        queryClient.setQueryData<Positions>(positionsKey, (current) => ({ ...current, [batch.folderId]: batch.hasMore ? next : undefined }))
 
         if (!batch.hasMore) {
             setState('idle')

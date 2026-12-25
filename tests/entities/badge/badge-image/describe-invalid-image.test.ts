@@ -28,6 +28,10 @@ describe('옛 앱의 이유', () => {
         expect(listFields('fontWeight=450&color=')).toEqual(['width', 'height', 'fontWeight', 'color'])
     })
 
+    test('다른 값이 틀렸을 때 CSS 색 이름을 함께 들지 않는다', () => {
+        expect(listFields(`${SIZE}&fontWeight=450&color=tomato&bgColor=RebeccaPurple`)).toEqual(['fontWeight'])
+    })
+
     test('hub 가 받는 값은 이유로 들지 않는다', () => {
         const accepted = `${SIZE}&fontSize=0&fontWeight=bold&iconSize=big&color=RED&backgroundColor=%23FFF&text=${encodeURIComponent('🙂'.repeat(1000))}`
 

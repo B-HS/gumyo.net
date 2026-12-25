@@ -25,7 +25,10 @@ export type SortableRowProps = PropsWithChildren<{
 
 export const SortableRow: FC<SortableRowProps> = ({ id, index, removeLabel, onRemove, isActive = false, className, children }) => {
     const t = useTranslations('tripEditor')
-    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id })
+    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+        id,
+        attributes: { roleDescription: t('reorder.role') },
+    })
 
     return (
         <motion.div

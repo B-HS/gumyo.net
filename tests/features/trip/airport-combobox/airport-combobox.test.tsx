@@ -81,7 +81,15 @@ describe('AirportCombobox', () => {
         expect(onChange.mock.calls).toEqual([['ZZZ']])
     })
 
-    test.each(['zz', 'zzzz', 'z1z'])('세 글자가 아닌 %s 는 넣을 수 없다', async (query) => {
+    test('허용하면 네 글자 코드도 넣는다', async () => {
+        const { onChange } = renderCombobox(null, { isCustomAllowed: true })
+        await openList()
+        search('rksi')
+        fireEvent.keyDown(getSearch(), { key: 'Enter' })
+        expect(onChange.mock.calls).toEqual([['RKSI']])
+    })
+
+    test.each(['zz', 'zzzzz', 'z1z'])('세 글자나 네 글자가 아닌 %s 는 넣을 수 없다', async (query) => {
         renderCombobox(null, { isCustomAllowed: true })
         await openList()
         search(query)

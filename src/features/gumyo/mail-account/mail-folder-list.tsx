@@ -20,6 +20,7 @@ export const createMailFolderList = ({ folders, ...list }: MailFolderListOptions
         <ListRow
             key={folder.id}
             title={folder.name}
+            isWrapped
             trailing={
                 <>
                     {folder.unreadCount > 0 ? <CountText label='안 읽음' value={folder.unreadCount} /> : null}

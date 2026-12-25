@@ -1,4 +1,5 @@
 'use client'
+'use no memo'
 
 import type { FC, KeyboardEvent } from 'react'
 import { useFormContext, useFormState, useWatch } from 'react-hook-form'

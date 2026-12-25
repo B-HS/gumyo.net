@@ -24,7 +24,7 @@ const sendWithRetry = async (send: () => Promise<Response>, attempt = 0): Promis
     try {
         const response = await send()
         if (isLastAttempt || !isRetryable(response.status)) return response
-        await response.body?.cancel()
+        await response.arrayBuffer()
     } catch (error) {
         if (isLastAttempt) throw error
     }
@@ -35,17 +35,22 @@ const sendWithRetry = async (send: () => Promise<Response>, attempt = 0): Promis
 
 /**
  * Creates the client of one bucket.
- * @param config - `timeoutMs` limits one call with all its retries. Without it a call can wait as long as the server does
+ * @param config - `timeoutMs` limits one call with all its retries, up to the headers of the answer. The body of `get` can take longer, so a slow visitor
+ * gets the whole file. Without it a call can wait as long as the server does
  */
 export const createObjectStorage = ({ bucketUrl, accessKeyId, secretAccessKey, timeoutMs }: ObjectStorageConfig) => {
     const client = new AwsClient({ accessKeyId, secretAccessKey, service: STORAGE_SERVICE, region: STORAGE_REGION, retries: 0 })
     const baseUrl = bucketUrl.replace(TRAILING_SLASHES, '')
     const send = async (method: string, key: string, init?: RequestInit) => {
-        const signal = timeoutMs === undefined ? undefined : AbortSignal.timeout(timeoutMs)
+        const controller = new AbortController()
+        const abort = () => controller.abort(new DOMException('The file storage did not answer in time', 'TimeoutError'))
+        const timer = timeoutMs === undefined ? undefined : setTimeout(abort, timeoutMs)
         try {
-            return await sendWithRetry(() => client.fetch(`${baseUrl}/${key}`, { ...init, method, signal }))
+            return await sendWithRetry(() => client.fetch(`${baseUrl}/${key}`, { ...init, method, signal: controller.signal }))
         } catch (error) {
             throw toStorageError(method, error)
+        } finally {
+            clearTimeout(timer)
         }
     }
 

@@ -1,20 +1,24 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { FC } from 'react'
+import { type FC, useRef } from 'react'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
+import { findDriveRoot } from '@features/storage/item-press/focus-item'
 import { useStorageStore } from '@features/storage/store/storage-store'
 import { DeleteProgressRow } from '@features/storage/transfer-row/delete-progress-row'
 import { UploadRow } from '@features/storage/transfer-row/upload-row'
 import { BarButton } from '@shared/ui/bar-button'
 import { RatioText } from '@shared/ui/ratio-text'
+import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
 
 export const TransferPanel: FC = () => {
+    const listRef = useRef<HTMLUListElement>(null)
     const uploads = useStorageStore((state) => state.uploads)
     const deleteProgress = useStorageStore((state) => state.deleteProgress)
     const removeUpload = useStorageStore((state) => state.removeUpload)
     const clearDoneUploads = useStorageStore((state) => state.clearDoneUploads)
     const t = useTranslations()
+    const clearButtonRef = useFocusHandoff(() => () => listRef.current?.querySelector('button') ?? findDriveRoot())
 
     const doneCount = uploads.filter(({ status }) => status === 'done').length
     const failedCount = uploads.filter(({ status }) => status === 'error').length
@@ -37,10 +41,10 @@ export const TransferPanel: FC = () => {
                                 </span>
                             )}
                         </p>
-                        {doneCount > 0 && <BarButton label={t('clearCompleted')} onClick={clearDoneUploads} />}
+                        {doneCount > 0 && <BarButton ref={clearButtonRef} label={t('clearCompleted')} onClick={clearDoneUploads} />}
                     </div>
                     <VirtualScroll mode='container' viewportClassName='max-h-36'>
-                        <ul>
+                        <ul ref={listRef}>
                             {uploads.map((upload) => (
                                 <UploadRow key={upload.id} upload={upload} onRemove={removeUpload} />
                             ))}

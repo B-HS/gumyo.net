@@ -8,23 +8,21 @@ import { SITEMAP_REVALIDATE_SECONDS } from '@shared/constants/sitemap'
 import { createSitemapEntries } from '@shared/lib/seo/create-sitemap-entries'
 import { BOARDS_PATH, DEVELOPERS_PATH, EXPLORE_PATH, HOME_PATH } from '@shared/trip/constants/route'
 
-type SitemapRecord = { path: string } & Pick<MetadataRoute.Sitemap[number], 'lastModified' | 'changeFrequency' | 'priority'>
+type SitemapRecord = { path: string } & Pick<MetadataRoute.Sitemap[number], 'lastModified'>
 
 const STATIC_RECORDS: SitemapRecord[] = [
-    { path: HOME_PATH, changeFrequency: 'weekly', priority: 1 },
-    { path: EXPLORE_PATH, changeFrequency: 'daily', priority: 0.8 },
-    { path: BOARDS_PATH, changeFrequency: 'daily', priority: 0.8 },
-    { path: DEVELOPERS_PATH, changeFrequency: 'weekly', priority: 0.6 },
-    { path: '/terms', changeFrequency: 'yearly', priority: 0.2 },
-    { path: '/privacy', changeFrequency: 'yearly', priority: 0.2 },
+    { path: HOME_PATH },
+    { path: EXPLORE_PATH },
+    { path: BOARDS_PATH },
+    { path: DEVELOPERS_PATH },
+    { path: '/terms' },
+    { path: '/privacy' },
 ]
 
 const findBoardRecords = async () =>
     (await findBoards()).map(({ key, createdAt }): SitemapRecord => ({
         path: `${BOARDS_PATH}/${encodeURIComponent(key)}`,
         lastModified: createdAt.toISOString(),
-        changeFrequency: 'daily',
-        priority: 0.7,
     }))
 
 const findTripRecords = async () =>
@@ -35,8 +33,6 @@ const findTripRecords = async () =>
                   {
                       path: `/s/${encodeURIComponent(shareSlug)}`,
                       lastModified: updatedAt.toISOString(),
-                      changeFrequency: 'weekly',
-                      priority: 0.8,
                   },
               ],
     )
@@ -45,8 +41,6 @@ const findPostRecords = async () =>
     (await findPublicPostsForSitemap()).map(({ id, boardKey, updatedAt }): SitemapRecord => ({
         path: `${BOARDS_PATH}/${encodeURIComponent(boardKey)}/${encodeURIComponent(id)}`,
         lastModified: updatedAt.toISOString(),
-        changeFrequency: 'monthly',
-        priority: 0.6,
     }))
 
 const findProfileRecords = async () =>
@@ -57,8 +51,6 @@ const findProfileRecords = async () =>
                   {
                       path: `/u/${encodeURIComponent(username)}`,
                       lastModified: updatedAt.toISOString(),
-                      changeFrequency: 'weekly',
-                      priority: 0.5,
                   },
               ],
     )

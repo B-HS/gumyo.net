@@ -72,6 +72,7 @@ export const SelectivePanel: FC<SelectivePanelProps> = ({ selective, range, mode
             />
             {INK_OPTIONS.map((option) => (
                 <LabeledSlider
+                    isFocusShownOnlyByKeyboard
                     key={option.value}
                     label={t(option.labelKey)}
                     value={activeValue[option.value]}

@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, type ClipboardEvent } from 'react'
 import { clampSelection } from '@features/blog/markdown-editor/clamp-selection'
 import type { TextEdit, TextSelection } from '@features/blog/markdown-editor/markdown-editor.type'
+import { getRangeOffsets } from '@features/blog/markdown-editor/get-range-offsets'
 import { getSelectionOffsets } from '@features/blog/markdown-editor/get-selection-offsets'
 import { readEditorText } from '@features/blog/markdown-editor/read-editor-text'
 import { replaceSelection } from '@features/blog/markdown-editor/replace-selection'
@@ -16,6 +17,8 @@ type UseContentEditableProps = {
 }
 
 const LINE_BREAK_PATTERN = /\r\n?/g
+const REPLACEMENT_INPUT_TYPE = 'insertReplacementText'
+const TEXT_INPUT_TYPES: ReadonlySet<string> = new Set(['insertText', REPLACEMENT_INPUT_TYPE])
 
 type ApplyEditOptions = { shouldRecord?: boolean; shouldFocus?: boolean }
 
@@ -65,7 +68,15 @@ export const useContentEditable = ({ value, onChange, history, onCaretChange }: 
 
     const handleBlur = () => history.commit(readText())
 
-    const insertText = (text: string) => applyEdit(replaceSelection(readText(), readSelection(), text.replace(LINE_BREAK_PATTERN, '\n')))
+    const insertText = (text: string, selection = readSelection()) =>
+        applyEdit(replaceSelection(readText(), selection, text.replace(LINE_BREAK_PATTERN, '\n')))
+
+    const readReplacedSelection = (event: InputEvent) => {
+        const [range] = event.inputType === REPLACEMENT_INPUT_TYPE ? event.getTargetRanges() : []
+        const offsets = range && editorRef.current ? getRangeOffsets(editorRef.current, range) : null
+
+        return offsets ?? readSelection()
+    }
 
     const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
         event.preventDefault()
@@ -75,11 +86,13 @@ export const useContentEditable = ({ value, onChange, history, onCaretChange }: 
     }
 
     const handleBeforeInput = useEffectEvent((event: InputEvent) => {
-        if (event.inputType !== 'insertText' || event.isComposing || isComposingRef.current) return
-        if (!event.data || !/[\r\n]/.test(event.data)) return
+        if (!TEXT_INPUT_TYPES.has(event.inputType) || event.isComposing || isComposingRef.current) return
+
+        const text = event.data ?? event.dataTransfer?.getData('text/plain')
+        if (!text || !/[\r\n]/.test(text)) return
 
         event.preventDefault()
-        insertText(event.data)
+        insertText(text, readReplacedSelection(event))
     })
 
     const handleCompositionStart = () => {

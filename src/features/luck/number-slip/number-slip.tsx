@@ -41,6 +41,7 @@ export const NumberSlip: FC<NumberSlipProps> = ({ draw, draws, mode, focusedNumb
                 <SegmentedControl
                     variant='flush'
                     isFullWidth
+                    isSelectedOnFocus
                     aria-label='용지에 표시할 것'
                     options={MODE_OPTIONS}
                     value={mode}

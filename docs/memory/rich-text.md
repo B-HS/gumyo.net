@@ -55,6 +55,9 @@
 - 외부 HTML 을 바꾸는 곳은 `render-html.ts` 하나다. 마크다운과 같은 허용 목록(`src/features/markdown/markdown-sanitize-schema.constant.ts`)을 쓴다.
 - 허용 목록은 주소와 그림을 고친 뒤에 적용한다. 순서를 바꾸면 고치면서 넣은 값이 검사를 거치지 않는다. 새 단계를 정화 뒤에 넣을 때는 외부 값을 그대로 속성에 넣지 않는다.
 - 마크다운에 섞인 HTML 태그는 그리지 않는다.
+- 태그와 컴포넌트를 잇는 표는 같은 설정이면 같은 객체를 쓴다(`markdown-components.tsx`). 그릴 때마다 새로 만들면 편집기의 미리보기에서 글자를 칠 때마다 그림과 복사 버튼이 다시 만들어진다.
+- 본문 그림의 `sizes` 는 blog 글 상세의 칸 폭으로 계산한다. 1024px 이상은 화면에서 344px, 640px 이상은 48px, 그 아래는 32px 을 뺀다. 상세의 왼쪽 칸이나 안쪽 여백을 바꾸면 `markdown-image-sizes.ts` 도 고친다.
+- 그림은 hydration 전에 이미 불러왔거나 실패했을 수 있다. 이때는 `onLoad` 와 `onError` 가 오지 않으므로 `markdown-image.client.tsx` 가 `complete` 와 `naturalWidth` 를 한 번 확인한다.
 - trender 의 저장된 본문은 HTML 과 마크다운이 섞여 있다. 고르는 방법은 [trender 문서](./sites/trender.md)의 함정에 있다.
 - calendar 와 trip 의 AI 답변에서는 그림 구문을 뺀다(`src/features/ai-chat/ai-chat-message.tsx`). 일정 내용이 그림 주소에 실려 밖으로 나갈 수 있다. 마크다운 출력을 합칠 때 빠뜨리지 않는다.
 

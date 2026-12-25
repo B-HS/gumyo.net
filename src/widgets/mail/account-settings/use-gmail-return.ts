@@ -20,7 +20,11 @@ export const useGmailReturn = () => {
         const accounts = await queryClient.fetchQuery({ ...mailboxAccountsQueryOptions(), staleTime: 0 }).catch(() => [])
 
         const connectedAccount = accounts.find((account) => account.email.toLowerCase() === email)
-        if (connectedAccount) toast.success(t('gmailOAuthConnected', { email: connectedAccount.email }))
+        if (connectedAccount) {
+            toast.success(t('gmailOAuthConnected', { email: connectedAccount.email }))
+            if (connectedAccount.lastSyncAt === null) router.push(`/mail?accountId=${connectedAccount.id}`)
+            return
+        }
 
         const unsyncedAccountIds = accounts.filter(({ lastSyncAt }) => lastSyncAt === null).map(({ id }) => id)
         if (unsyncedAccountIds.length > 0) router.push(`/mail?accountId=${Math.max(...unsyncedAccountIds)}`)

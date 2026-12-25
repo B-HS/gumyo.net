@@ -6,7 +6,7 @@ import { type FC, useState } from 'react'
 import { toast } from 'sonner'
 import { useSetLocale } from '@shared/i18n/use-set-locale'
 import { SITE_PROXY_CONFIG } from '@shared/proxy/site-proxy-config'
-import { LOCALE_COOKIE_NAME } from '@shared/storage/constants/site'
+import { BARS_HEIGHT_VARIABLE, LOCALE_COOKIE_NAME } from '@shared/storage/constants/site'
 
 const cookieBeforeImport = document.cookie
 const { StorageProviders } = await import('@shared/storage/providers/storage-providers.client')
@@ -44,6 +44,7 @@ test('언어를 바꾸면 문구, lang, 쿠키, 알림의 이름이 함께 바�
     })
     await screen.findByText('message')
     expect(document.documentElement.lang).toBe('ko')
+    expect(document.querySelector('[data-sonner-toaster]')?.getAttribute('style')).toContain(`var(${BARS_HEIGHT_VARIABLE}, 0px)`)
     expect(screen.getByRole('region', { name: /^알림/ })).toBeDefined()
     expect(screen.getByRole('button', { name: '알림 닫기' })).toBeDefined()
 

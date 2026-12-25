@@ -29,11 +29,11 @@ test.each(Object.keys(CONFIG))('%s 이 없으면 업로드를 끈다', (name) =>
 
 test('버킷의 주소로 시간 제한을 걸어 보내고 연결은 한 번만 만든다', async () => {
     const sendRequest = spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }))
-    const startTimeout = spyOn(AbortSignal, 'timeout')
+    const startTimer = spyOn(globalThis, 'setTimeout')
     await getTripStorage()?.delete('booking/a.png')
 
     expect(new Request(...(sendRequest.mock.calls[0] ?? [''])).url).toBe('https://account.r2.cloudflarestorage.com/files/booking/a.png')
-    expect(startTimeout).toHaveBeenCalledTimes(1)
+    expect(startTimer.mock.calls.map(([, delay]) => delay)).toContain(10_000)
     expect(isStorageConfigured()).toBe(true)
     expect(getTripStorage()).toBe(getTripStorage())
 })

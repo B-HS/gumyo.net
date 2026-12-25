@@ -15,7 +15,9 @@
         "retry": "Retry",
         "saving": "Saving",
         "retryLater": "Please try again shortly.",
-        "emptyFile": "The file is empty. Choose another file."
+        "emptyFile": "The file is empty. Choose another file.",
+        "uploadRateLimited": "You have reached the hourly limit for image uploads. Please try again later.",
+        "uploadStorageUnavailable": "Image storage is unavailable. Please try again shortly."
     },
     "navigation": {
         "home": "Home",

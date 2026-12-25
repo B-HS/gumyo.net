@@ -13,6 +13,7 @@ import { generateKicadPro, generateKicadSch } from '@entities/keyboard-studio/sc
 import { DimensionText } from '@features/keyboard-studio/dimension-text/dimension-text'
 import { KicadRenderSection } from '@features/keyboard-studio/kicad-render/kicad-render-section'
 import { PcbDrawing, type PcbLayers } from '@features/keyboard-studio/pcb-drawing/pcb-drawing'
+import { getKeyUnit } from '@shared/keyboard-studio/lib/get-key-unit'
 import { downloadBlob } from '@shared/lib/download-blob'
 import { BusyButton } from '@shared/ui/busy-button'
 import { CountText } from '@shared/ui/count-text'
@@ -96,7 +97,7 @@ export const PcbPanel: FC<PcbPanelProps> = ({ keyboard }) => {
                         <p className={NOTE_CLASS_NAME}>
                             <DimensionText width={String(matrix.rows)} height={String(matrix.cols)} unit='matrix' />
                             {' · '}
-                            <CountText value={physicalKeys.length} unit=' keys' />
+                            <CountText value={physicalKeys.length} unit={` ${getKeyUnit(physicalKeys.length)}`} />
                         </p>
                         {matrix.warnings?.map((warning) => (
                             <p key={warning} className={NOTE_CLASS_NAME}>

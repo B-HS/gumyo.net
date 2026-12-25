@@ -51,6 +51,7 @@ export const MixerPanel: FC<MixerPanelProps> = ({ mixer, range, onRangeChange, o
             />
             {VALUE_OPTIONS.map((option) => (
                 <LabeledSlider
+                    isFocusShownOnlyByKeyboard
                     key={option.value}
                     label={t(option.labelKey)}
                     value={activeValue[option.value]}

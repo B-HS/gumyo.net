@@ -5,6 +5,7 @@ import { LabeledSlider } from '@shared/ui/labeled-slider'
 
 type SliderCaseProps = { initialValue?: number; disabled?: boolean; onChange?: (value: number) => void; onCommit?: (value: number) => void }
 
+const FOCUS_LINE = 'outline-ring'
 const POINTER = { pointerId: 1, clientX: 80 }
 
 const SliderCase: FC<SliderCaseProps> = ({ initialValue = 0, disabled, onChange, onCommit }) => {
@@ -84,4 +85,31 @@ test('브라우저가 스크롤로 가져가면 누르기 전 값으로 되돌�
     expect(onChange.mock.calls).toEqual([[-1], [0.5]])
     expect(onCommit.mock.calls).toEqual([[-1]])
     expect(slider.getAttribute('aria-valuenow')).toBe('0.5')
+})
+
+test.each([
+    [true, false],
+    [false, true],
+])('isFocusShownOnlyByKeyboard 가 %p 이면 누른 뒤의 초점선은 %p 다', (isFocusShownOnlyByKeyboard, isShownAfterPress) => {
+    render(
+        <LabeledSlider
+            label='노출'
+            value={0}
+            display='0'
+            min={-1}
+            max={1}
+            step={0.05}
+            isFocusShownOnlyByKeyboard={isFocusShownOnlyByKeyboard}
+            onChange={mock()}
+        />,
+    )
+    const slider = screen.getByRole('slider')
+    const hasFocusLine = () => slider.closest('[data-slot=slider]')?.className.includes(FOCUS_LINE)
+    expect(hasFocusLine()).toBe(true)
+
+    fireEvent.pointerDown(slider, POINTER)
+    expect(hasFocusLine()).toBe(isShownAfterPress)
+
+    fireEvent.keyDown(slider, { key: 'ArrowRight' })
+    expect(hasFocusLine()).toBe(true)
 })

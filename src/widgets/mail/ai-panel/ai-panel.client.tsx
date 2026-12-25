@@ -24,6 +24,7 @@ import { AiInput } from '@features/mail/ai-input/ai-input'
 import { AiEmpty } from '@features/mail/ai-messages/ai-empty'
 import { AiMessages } from '@features/mail/ai-messages/ai-messages'
 import { AiModelBar } from '@features/mail/ai-model-bar/ai-model-bar'
+import { AiProviderMenu } from '@features/mail/ai-model-bar/ai-provider-menu'
 import { AiSessionList } from '@features/mail/ai-session-list/ai-session-list'
 import { AiContextChip } from '@features/mail/ai-status/ai-context-chip'
 import { AiSkeleton } from '@features/mail/ai-status/ai-skeleton'
@@ -74,6 +75,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
     const sessions = sessionsQuery.data ?? []
     const createSession = useCreateAiSession()
     const deleteSession = useDeleteAiSession(AI_FEATURE_KEY)
+    const { mutate: discardSession } = useDeleteAiSession(AI_FEATURE_KEY, { isSilent: true })
     const updateSession = useUpdateAiSession()
 
     const { data: folders } = useQuery(mailboxFoldersQueryOptions(accountId))
@@ -150,7 +152,13 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
         }
     }
 
-    const sendQuestion = async (question: string) => {
+    const discardUnanswered = async (sessionId: string, answering: Promise<boolean>) => {
+        if (await answering) return
+        discardSession(sessionId)
+        setCurrentSessionId((current) => (current === sessionId ? null : current))
+    }
+
+    const requestAnswer = async (question: string, request: typeof send) => {
         if (!activeProvider || !activeModelId || isStreaming || isCollecting || isCreatingSessionRef.current) return false
 
         const conversation = conversationRef.current
@@ -160,8 +168,22 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
         if (!sessionId || conversationRef.current !== conversation) return false
 
         setCurrentSessionId(sessionId)
-        send({ sessionId, modelId: activeModelId, content: question, featureKey: AI_FEATURE_KEY, buildContext: buildMailContext })
+        const answering = request({
+            sessionId,
+            modelId: activeModelId,
+            content: question,
+            featureKey: AI_FEATURE_KEY,
+            buildContext: buildMailContext,
+        })
+        if (!currentSessionId) void discardUnanswered(sessionId, answering)
         return true
+    }
+
+    const sendQuestion = (question: string) => requestAnswer(question, send)
+
+    const retryQuestion = () => {
+        if (currentSessionId) void retry()
+        else if (lastQuestion) void requestAnswer(lastQuestion.content, retry)
     }
 
     const regenerate = () => {
@@ -197,7 +219,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
                         isStreaming={isStreaming}
                         error={getErrorText()}
                         onRegenerate={canRegenerate ? regenerate : undefined}
-                        onRetry={() => retry()}
+                        onRetry={retryQuestion}
                     />
                 )}
                 <AiInput
@@ -233,7 +255,21 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
         }
         if (!activeProvider) return <AiUnavailable variant='no-provider' />
         if (modelsQuery.isSuccess && models.length === 0) {
-            return <AiUnavailable variant='no-model' onRefresh={() => refreshModels.mutate(activeProvider)} isRefreshing={refreshModels.isPending} />
+            return (
+                <>
+                    {activeProviders.length > 1 && (
+                        <div className='flex h-9 shrink-0 items-stretch border-b border-border bg-background'>
+                            <AiProviderMenu
+                                providers={activeProviders}
+                                value={activeProvider}
+                                onChange={changeProvider}
+                                className='border-e border-border'
+                            />
+                        </div>
+                    )}
+                    <AiUnavailable variant='no-model' onRefresh={() => refreshModels.mutate(activeProvider)} isRefreshing={refreshModels.isPending} />
+                </>
+            )
         }
         return (
             <>

@@ -59,14 +59,15 @@ type OpenOptions = {
     status?: object
     onSync?: () => Response | Promise<Response>
     onHistory?: () => Response | Promise<Response>
+    onFolders?: () => Response
 }
 
-const openScreen = async ({ account, status, onSync, onHistory }: OpenOptions = {}) => {
+const openScreen = async ({ account, status, onSync, onHistory, onFolders }: OpenOptions = {}) => {
     const calls = stubHub(({ path, method }) => {
         if (method === 'POST') return (path.endsWith('historical') ? onHistory?.() : onSync?.()) ?? createDataResponse(RESULT)
         if (path === '/api/mail/accounts') return createDataResponse([{ ...ACCOUNT, ...account }])
         if (path === '/api/mail/sync/status') return createDataResponse([{ ...STATUS, ...status }])
-        if (path === '/api/mail/folders?accountId=3') return createDataResponse(FOLDERS)
+        if (path === '/api/mail/folders?accountId=3') return onFolders?.() ?? createDataResponse(FOLDERS)
         return Response.json({ success: true, data: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } })
     })
     render(
@@ -136,7 +137,7 @@ test('고른 폴더의 지난 메일을 받고 진행 줄에 폴더 이름을 �
 
     fireEvent.change(select, { target: { value: '7' } })
     fireEvent.click(getButton('box@example.com 지난 메일 가져오기'))
-    expect(await screen.findByText('업무 지난 메일을 받는 중입니다.')).toBeTruthy()
+    expect((await screen.findByText('업무 지난 메일을 받는 중입니다.')).className).not.toContain('truncate')
     expect(select.disabled).toBe(true)
     expect(calls.find(({ method }) => method === 'POST')).toMatchObject({ path: '/api/mail/sync/historical', body: { accountId: 3, folderId: 7 } })
 
@@ -153,6 +154,13 @@ test('받다 멈춘 폴더가 처음에 골라져 있고 그 폴더를 이어받
     fireEvent.click(await screen.findByRole('button', { name: 'box@example.com 지난 메일 이어서 받기' }))
     await screen.findByRole('alert')
     expect(calls.find(({ method }) => method === 'POST')?.body).toEqual({ accountId: 3, folderId: 7 })
+})
+
+test('폴더 목록을 읽지 못하면 한 번도 받지 않은 것과 다르게 알린다', async () => {
+    await openScreen({ onFolders: () => createErrorResponse(500, 'INTERNAL_ERROR', 'failed') })
+
+    const notice = await screen.findByText('폴더 목록을 불러오지 못했습니다. 지난 메일은 받은편지함만 받을 수 있습니다.')
+    expect(notice.className).not.toContain('truncate')
 })
 
 test('꺼진 계정은 막고 이유를 보인다', async () => {

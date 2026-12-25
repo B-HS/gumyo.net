@@ -468,7 +468,6 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/ui/load-error.tsx` | 조회 실패 안내 | blog, calendar, gumyo, iidx-rank, keyboard-studio, mail, resume, storage, trender, trip |
 | `src/shared/ui/loading-region.tsx` | 이름이 있는 로딩 구역 | calendar, iidx-rank, mail, storage, trender, trip |
 | `src/shared/ui/locale-dropdown.tsx` | 언어 칸과 메뉴 | iidx-rank, scan-cropper, storage, trip |
-| `src/shared/ui/locale-link.client.tsx` | 언어 경로를 붙이는 링크. `linkComponent` 에 넘긴다 | 쓰는 곳 없음 |
 | `src/shared/ui/not-found-notice.tsx` | 404 화면의 안내 | 모두 |
 | `src/shared/ui/option-select.tsx` | 글자뿐인 선택 상자 | calendar, gumyo, iidx-rank, keyboard-studio, trender, trip |
 | `src/shared/ui/overlay-bar.tsx` | 시트와 옆 패널의 머리 줄 | calendar, gumyo, iidx-rank, storage, trip |
@@ -728,7 +727,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 이름, 쓰임, 비웠을 때의 동작과 옛 이름은 [환경변수 문서](../environment.md)에 있다. 여기에는 이유와 규칙만 적는다.
 
 - `IMAGE_DEV_ORIGIN` 은 앱 전체의 이미지 설정이 읽으므로 접두사를 붙이지 않는다.
-- `BLOG_ANALYTICS_ENABLED` 는 이미지를 만들 때와 실행할 때 모두 `1` 로 넣는다. blog 의 화면은 요청 때 그린다. 빠지면 통계가 오류 없이 꺼지고, 선택 값이라 `check:env` 도 알리지 않는다.
+- `BLOG_ANALYTICS_ENABLED` 는 실행할 때 `1` 로 넣는다. blog 의 화면은 모두 서버가 뜬 뒤에 그리므로 이미지를 만들 때는 필요 없다. 빠지면 통계가 오류 없이 꺼지고, 선택 값이라 `check:env` 도 알리지 않는다.
 - `TRIP_R2_PUBLIC_BASE_URL` 은 빌드할 때도 필요하다. `next.config.ts` 가 이미지 허용 주소를 여기서 읽는다.
 - 사이트 주소를 덮어쓰는 이름은 `BLOG_SITE_URL`, `CALENDAR_SITE_URL`, `GUMYO_SITE_URL`, `MAIL_SITE_URL`, `RESUME_SITE_URL`, `STORAGE_SITE_URL`, `TRENDER_SITE_URL`, `TRIP_SITE_URL` 여덟 개다. proxy 는 서버를 띄울 때 한 번 읽는다. robots 처럼 빌드할 때 만드는 응답에는 빌드할 때의 값이 들어간다.
 - hub 주소는 모든 사이트가 같은 값을 쓰므로 사이트 접두사를 붙이지 않는다. 서버는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다.

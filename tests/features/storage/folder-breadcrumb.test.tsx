@@ -1,5 +1,6 @@
 import { expect, mock, test } from 'bun:test'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { type FC, useState } from 'react'
 import { FolderBreadcrumb } from '@features/storage/folder-breadcrumb/folder-breadcrumb'
 import { StorageProviders } from '@shared/storage/providers/storage-providers.client'
 
@@ -27,6 +28,26 @@ test('홈부터 상위 폴더까지는 버튼이고 지금 폴더는 현재 위�
     fireEvent.click(nav.getByRole('button', { name: 'Documents' }))
     fireEvent.click(nav.getByRole('button', { name: '홈' }))
     expect(handleOpen.mock.calls).toEqual([['folder-1'], [null]])
+})
+
+test('경로의 폴더를 열면 초점이 현재 위치가 된 그 폴더에 남는다', async () => {
+    const PathScreen: FC = () => {
+        const [folderId, setFolderId] = useState<string | null>('folder-2')
+        return (
+            <FolderBreadcrumb folderId={folderId} path={PATH.slice(0, folderId === 'folder-2' ? 2 : 1)} canDrop={() => true} onOpen={setFolderId} />
+        )
+    }
+    render(
+        <StorageProviders initialLocale='ko'>
+            <PathScreen />
+        </StorageProviders>,
+    )
+    const button = screen.getByRole('button', { name: 'Documents' })
+    button.focus()
+    await act(async () => button.click())
+
+    expect(document.activeElement?.getAttribute('aria-current')).toBe('page')
+    expect(document.activeElement?.textContent).toBe('Documents')
 })
 
 test('홈에서는 홈이 현재 위치이고 누를 것이 없다', () => {

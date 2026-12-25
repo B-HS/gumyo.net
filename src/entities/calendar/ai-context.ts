@@ -24,6 +24,7 @@ const FUTURE_MONTHS = 12
 const NEARBY_PAST_DAYS = 31
 const NEARBY_FUTURE_DAYS = 92
 const REQUEST_MAX_MESSAGES = 100
+const REQUEST_MESSAGE_MAX_LENGTH = 100_000
 
 const SYSTEM_PROMPT = [
     '당신은 사용자의 캘린더 일정을 도와주는 비서입니다.',
@@ -146,6 +147,7 @@ export const buildCalendarContextText = ({ events, occurrences, groups, today }:
 
 /**
  * Puts the instructions and the calendar before the conversation. The hub takes 100 messages, so the oldest ones are left out.
+ * It takes 100,000 characters in a message, so only the beginning of a longer answer is sent. The screen keeps all of it.
  * What remains begins with a question, because some providers refuse a conversation that begins with an answer.
  */
 export const buildCalendarAiMessages = ({
@@ -167,7 +169,10 @@ export const buildCalendarAiMessages = ({
         ),
     )
 
-    return [...instructions, ...conversation.map(({ role, content }) => ({ role, content }))]
+    return [
+        ...instructions,
+        ...conversation.map(({ role, content }) => ({ role, content: content.slice(0, REQUEST_MESSAGE_MAX_LENGTH).toWellFormed() })),
+    ]
 }
 
 /** Adds a piece of the answer. The first piece begins a new message with `newMessageId`. */

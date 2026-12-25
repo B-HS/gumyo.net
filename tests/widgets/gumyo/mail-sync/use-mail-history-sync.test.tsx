@@ -1,9 +1,12 @@
 import { afterEach, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
+import { z } from 'zod'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 import { useMailHistorySync } from '@widgets/gumyo/mail-sync/use-mail-history-sync'
+
+const BATCH = { synced: 10, totalEstimate: 30, syncedSoFar: 10, sessionId: 1 }
 
 const createBatch = (syncedSoFar: number, cursor: string | null, sessionId = 1) =>
     createDataResponse({ synced: 10, totalEstimate: 30, syncedSoFar, cursor, hasMore: cursor !== null, folderId: 8, sessionId })
@@ -45,6 +48,31 @@ test('멈추면 받던 것까지만 받고, 다시 누르면 그 위치에서 �
 
     await act(() => result.current.start(8))
     expect(getBodies()[1]).toEqual({ accountId: 3, folderId: 8, cursor: 'c1' })
+})
+
+test('폴더 둘을 받다가 화면을 떠나도 돌아오면 둘 다 받던 위치에서 이어 간다', async () => {
+    const queryClient = new QueryClient()
+    const calls = stubHub(({ body }) => {
+        const { folderId, cursor } = z.object({ folderId: z.number(), cursor: z.string().optional() }).parse(body)
+        if (cursor) return createDataResponse({ ...BATCH, cursor: null, hasMore: false, folderId })
+        return createDataResponse({ ...BATCH, cursor: `c${folderId}`, hasMore: true, folderId })
+    })
+    const open = () =>
+        renderHook(() => useMailHistorySync({ accountId: 3, onComplete: mock(), onFail: mock() }), { wrapper: createQueryWrapper(queryClient) })
+
+    const first = open()
+    for (const folderId of [8, 9]) {
+        act(() => void first.result.current.start(folderId))
+        act(() => first.result.current.stop())
+        await waitFor(() => expect(first.result.current.state).toBe('stopped'))
+    }
+    first.unmount()
+
+    const { result } = open()
+    expect([8, 9].map(result.current.hasPosition)).toEqual([true, true])
+    await act(() => result.current.start(8))
+    expect(calls.at(-1)?.body).toEqual({ accountId: 3, folderId: 8, cursor: 'c8' })
+    expect([8, 9].map(result.current.hasPosition)).toEqual([false, true])
 })
 
 test('화면을 떠나면 다음 요청을 보내지 않는다', async () => {

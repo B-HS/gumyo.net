@@ -356,3 +356,21 @@ describe('AI', () => {
         expect(aiSheet.read().open).toBe(false)
     })
 })
+
+describe('쓰던 답장', () => {
+    it.each([
+        { name: '넓은 화면', width: DESKTOP_WIDTH, left: 'accountId=1&folderId=99&messageId=6' },
+        { name: '한 칸 화면의 목록', width: COMPACT_WIDTH, left: 'accountId=1&folderId=99' },
+    ])('$name 에서 뒤로 가도 답장을 남겨 두고 돌아오면 다시 보인다', async ({ width, left }) => {
+        setWidth(width)
+        const opened = 'accountId=1&folderId=99&messageId=5'
+        const { goTo } = await renderScreen(opened)
+        act(() => detail.read().onReplyStateChange(REPLY))
+        expect(detail.read()).toMatchObject({ replyState: REPLY, heldReply: null })
+
+        act(() => goTo(left))
+        expect(detail.read()).toMatchObject({ replyState: null, heldReply: REPLY })
+        act(() => goTo(opened))
+        expect(detail.read()).toMatchObject({ replyState: REPLY, heldReply: null })
+    })
+})

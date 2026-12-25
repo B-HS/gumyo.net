@@ -122,11 +122,22 @@ describe('소셜 로그인', () => {
         )
     })
 
+    test('소셜 버튼 앞에 약관 동의 문구와 두 문서의 링크를 둔다', () => {
+        renderWidget()
+        const links = screen.getAllByRole('link').filter((link) => ['/terms', '/privacy'].includes(link.getAttribute('href') ?? ''))
+        const button = screen.getByRole('button', { name: labels.social.github })
+
+        expect(links.map(({ textContent }) => textContent)).toEqual(['서비스 이용약관', '개인정보 처리방침'])
+        expect(links[0]?.parentElement?.textContent).toContain('동의하고 만 14세 이상')
+        expect(links.every((link) => link.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
+    })
+
     test('취소하고 돌아오면 이유를 알리고, 제공자가 없으면 구분선까지 숨긴다', () => {
         renderWidget({ socialErrorCode: 'access_denied', socialProviders: [] })
 
         expect(screen.getByRole('alert').textContent).toContain(errors.SOCIAL_CANCELLED)
         expect(screen.queryByText(labels.or)).toBeNull()
+        expect(screen.queryByRole('link', { name: '서비스 이용약관' })).toBeNull()
     })
 })
 

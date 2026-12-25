@@ -240,6 +240,15 @@ test('삭제는 메일 수를 알리고 물은 뒤에만 보내며, 끝나면 �
     expect(listChanges(calls)).toEqual([{ method: 'DELETE', path: PATH, body: undefined }])
 })
 
+test('삭제할 메일 수에 쓰던 임시 보관 메일을 넣지 않고 긴 폴더 이름은 줄을 바꾼다', async () => {
+    const drafts = { ...FOLDERS[0], id: 3, remoteFolderId: '__local_drafts__', name: '임시보관함', type: 'drafts', messageCount: 5 }
+    renderScreen({ respond: ({ path }) => (path.startsWith('/api/mail/folders') ? createDataResponse([...FOLDERS, drafts]) : undefined) })
+    expect((await screen.findByText('임시보관함')).className).not.toContain('truncate')
+
+    fireEvent.click(screen.getByRole('button', { name: '삭제' }))
+    expect(within(await screen.findByRole('alertdialog')).getByText(/받아 둔 메일 1,234통과/)).toBeTruthy()
+})
+
 test('삭제하지 못하면 창과 화면이 남는다', async () => {
     renderScreen({ respond: ({ method }) => (method === 'DELETE' ? createErrorResponse(500, 'INTERNAL_ERROR', 'failed') : undefined) })
 

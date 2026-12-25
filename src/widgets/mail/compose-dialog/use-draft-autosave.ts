@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useCreateMailboxDraft, useDeleteMailboxDraft, useUpdateMailboxDraft } from '@entities/mailbox/mailbox-draft.query'
 import type { EmailAddress } from '@entities/mailbox/mailbox.schema'
 import type { CreateMailboxDraftParams, UpdateMailboxDraftParams } from '@entities/mailbox/mailbox.type'
+import { isApiError, isUnconfirmedStatus } from '@shared/api/api-error'
 import { EMAIL_ADDRESS_PATTERN } from '@shared/mail/lib/email'
 import type { ComposeDraftValues, DraftStatus } from '@widgets/mail/compose-form/compose-form.client'
 
@@ -18,6 +19,7 @@ type DraftSession = {
     queuedSnapshot: string | null
     lastSave: Promise<boolean>
     isStopped: boolean
+    hasUnconfirmedSave: boolean
 }
 
 const createSession = (draftId: number | null): DraftSession => ({
@@ -27,6 +29,7 @@ const createSession = (draftId: number | null): DraftSession => ({
     queuedSnapshot: null,
     lastSave: Promise.resolve(true),
     isStopped: false,
+    hasUnconfirmedSave: false,
 })
 
 const stripHtml = (html: string) =>
@@ -107,8 +110,9 @@ export const useDraftAutosave = ({ open, initialDraftId, resolveSignatureHtml }:
                 session.draftAccountId = values.accountId
                 if (isCurrent()) setStatus('saved')
                 return true
-            } catch {
+            } catch (error) {
                 session.queuedSnapshot = null
+                if (!isApiError(error) || isUnconfirmedStatus(error.status)) session.hasUnconfirmedSave = true
                 if (isCurrent()) setStatus('error')
                 return false
             }
@@ -164,12 +168,17 @@ export const useDraftAutosave = ({ open, initialDraftId, resolveSignatureHtml }:
             }
         }
 
+        const bindHasDraft = () => {
+            const session = sessionRef.current
+            return () => session.draftId !== null || session.hasUnconfirmedSave
+        }
+
         const startNextSession = () => {
             clearTimer()
             sessionRef.current = createSession(null)
         }
 
-        return { notifyChange, flush, bindDeleteAfterSend, startNextSession }
+        return { notifyChange, flush, bindDeleteAfterSend, bindHasDraft, startNextSession }
     })
 
     useEffect(() => {
@@ -194,6 +203,6 @@ export const useDraftAutosave = ({ open, initialDraftId, resolveSignatureHtml }:
         [handlers],
     )
 
-    const { notifyChange, flush, bindDeleteAfterSend } = handlers
-    return { status, notifyChange, flush, bindDeleteAfterSend }
+    const { notifyChange, flush, bindDeleteAfterSend, bindHasDraft } = handlers
+    return { status, notifyChange, flush, bindDeleteAfterSend, bindHasDraft }
 }

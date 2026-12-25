@@ -175,6 +175,7 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
                     }}
                     cancelHref={post ? `${boardPath}/${post.id}` : boardPath}
                     linkComponent={Link}
+                    shouldFocusInvalidBody
                     onSubmit={handleSubmit}
                 />
             </div>

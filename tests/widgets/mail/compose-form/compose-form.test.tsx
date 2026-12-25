@@ -362,9 +362,25 @@ describe('ComposeForm attachments', () => {
         if (!imageInput) throw new Error('The picture input is missing')
         await act(async () => fireEvent.change(imageInput, { target: { files: [new File(['b'], 'used.png', { type: 'image/png' })] } }))
         await waitFor(() => expect(container.querySelector('.tiptap-editor img[src]')).not.toBeNull())
-        await act(async () => onCleanup.mock.calls.at(-1)?.[0]())
-
+        const cleanUp = onCleanup.mock.calls.at(-1)?.[0]
+        await act(async () => cleanUp())
         expect(listCalls('DELETE')).toEqual(['/api/mail/uploads/7'])
+    })
+
+    it('hands over a cleanup that deletes the pictures too when no draft keeps them', async () => {
+        const image = createMailboxUpload({ id: 8, filename: 'used.png', url: 'https://files.example.com/used.png', isInline: true })
+        mock.restore()
+        calls = stubHub(({ method }) => createDataResponse(method === 'POST' ? image : []))
+        const { container, onCleanup, findByRole } = renderFilled()
+        await findByRole('toolbar', { name: 'Formatting' })
+        const imageInput = container.querySelector('input[type="file"]:not([multiple])')
+        if (!imageInput) throw new Error('The picture input is missing')
+        await act(async () => fireEvent.change(imageInput, { target: { files: [new File(['b'], 'used.png', { type: 'image/png' })] } }))
+        await waitFor(() => expect(container.querySelector('.tiptap-editor img[src]')).not.toBeNull())
+
+        await act(async () => onCleanup.mock.calls.at(-1)?.[0]({ hasDraft: false }))
+
+        expect(listCalls('DELETE')).toEqual(['/api/mail/uploads/8'])
     })
 })
 

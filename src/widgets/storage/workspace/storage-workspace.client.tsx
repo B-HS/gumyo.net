@@ -2,7 +2,7 @@
 
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useTranslations } from 'next-intl'
-import { type FC, useEffect } from 'react'
+import { type FC, useEffect, useRef } from 'react'
 import { DRIVE_ROOT_FOLDER_ID } from '@entities/drive/drive.constant'
 import { DropZone } from '@features/storage/drop-zone/drop-zone'
 import { useStorageStore } from '@features/storage/store/storage-store'
@@ -15,7 +15,9 @@ import { ItemDialogs } from '@widgets/storage/item-dialogs/item-dialogs.client'
 import { StorageToolbar } from '@widgets/storage/toolbar/storage-toolbar.client'
 import { TransferPanel } from '@widgets/storage/transfer-panel/transfer-panel.client'
 import { useDriveUpload } from '@widgets/storage/transfer-panel/use-drive-upload'
+import { moveLabelToPointer } from '@widgets/storage/workspace/move-label-to-pointer'
 import { useItemDrag } from '@widgets/storage/workspace/use-item-drag'
+import { useToastOffset } from '@widgets/storage/workspace/use-toast-offset'
 import { useViewerGuard } from '@widgets/storage/workspace/use-viewer-guard'
 import { useWorkspaceShortcuts } from '@widgets/storage/workspace/use-workspace-shortcuts'
 import { useFolderNavigation } from '@widgets/storage/workspace-data/use-folder-navigation'
@@ -23,8 +25,10 @@ import { useFolderNavigation } from '@widgets/storage/workspace-data/use-folder-
 type StorageWorkspaceProps = { userId: string }
 
 const DND_CONTEXT_ID = 'storage-workspace'
+const LABEL_MODIFIERS = [moveLabelToPointer]
 
 export const StorageWorkspace: FC<StorageWorkspaceProps> = ({ userId }) => {
+    const barsRef = useRef<HTMLDivElement>(null)
     const t = useTranslations()
     const { folderId } = useFolderNavigation()
     const uploadFiles = useDriveUpload(userId)
@@ -34,6 +38,7 @@ export const StorageWorkspace: FC<StorageWorkspaceProps> = ({ userId }) => {
     const handleUpload = (files: readonly File[]) => uploadFiles(files, folderId)
 
     useEffect(() => closeDialog, [closeDialog])
+    useToastOffset(barsRef)
     useViewerGuard(userId)
     useWorkspaceShortcuts({ userId, readIsDragging })
 
@@ -45,8 +50,10 @@ export const StorageWorkspace: FC<StorageWorkspaceProps> = ({ userId }) => {
                     <h1 tabIndex={-1} data-drive-place='content' data-drive-item-id={DRIVE_ROOT_FOLDER_ID} className='sr-only'>
                         {t('myStorage')}
                     </h1>
-                    <StorageToolbar userId={userId} onSelectFiles={handleUpload} />
-                    <TransferPanel />
+                    <div ref={barsRef} className='flex shrink-0 flex-col'>
+                        <StorageToolbar userId={userId} onSelectFiles={handleUpload} />
+                        <TransferPanel />
+                    </div>
                     <DropZone title={t('dropFiles')} onDrop={handleUpload} className='flex min-h-0 flex-1 flex-col'>
                         <ContentPane userId={userId} />
                     </DropZone>
@@ -56,7 +63,7 @@ export const StorageWorkspace: FC<StorageWorkspaceProps> = ({ userId }) => {
             <FolderTreeSheet userId={userId} />
             <ItemDialogs userId={userId} />
             <ImagePreviewDialog userId={userId} />
-            <DragOverlay>
+            <DragOverlay modifiers={LABEL_MODIFIERS}>
                 {dragLabel === null ? null : (
                     <div className='inline-flex max-w-64 items-center border border-border bg-popover px-3 py-1.5 text-xs text-popover-foreground'>
                         <span className='truncate leading-normal'>{dragLabel}</span>

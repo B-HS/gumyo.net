@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { requireHubAdmin } from '@entities/auth/require-viewer.server'
+import { parsePostId } from '@entities/post/parse-post-id'
 import { getPostEditorState } from '@entities/post/post-admin'
 import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
-import { parsePositiveInt } from '@shared/lib/parse-positive-int'
 import { POST_PREVIEW_PAGE_ID } from '@widgets/blog/post-detail/post-detail-layout.constant'
 import { PostPreviewView } from '@widgets/blog/post-detail/post-preview'
 
@@ -24,7 +24,7 @@ const loadEditorState = async (postId: number) => {
 const PostPreviewPage = async ({ params }: PageProps<'/sites/blog/preview/[id]'>) => {
     await requireHubAdmin()
 
-    const postId = parsePositiveInt((await params).id)
+    const postId = parsePostId((await params).id)
     if (postId === null) notFound()
 
     const editor = await loadEditorState(postId)

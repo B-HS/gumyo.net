@@ -164,7 +164,24 @@ describe('최근 검색어', () => {
         expect(onSearch.mock.calls).toEqual([['newsletter']])
         expect(input.value).toBe('newsletter')
         expect(readRecent()).toEqual(['newsletter', 'receipts'])
-        await waitFor(() => expect(screen.queryByText('Recent searches')).toBeNull())
+        await waitFor(() => expect(screen.queryByText('Recent searches') === null).toBe(true))
+    })
+
+    test('화살표 키로 고르고 입력칸으로 돌아온다', async () => {
+        storeRecent('receipts', 'newsletter')
+        const { input, onSearch } = renderHeader()
+        input.focus()
+        const newest = await screen.findByRole('button', { name: 'receipts' })
+
+        fireEvent.keyDown(input, { key: 'ArrowDown' })
+        expect(document.activeElement).toBe(newest)
+        fireEvent.keyDown(newest, { key: 'ArrowDown' })
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'newsletter' }))
+        fireEvent.keyDown(screen.getByRole('button', { name: 'newsletter' }), { key: 'ArrowUp' })
+        fireEvent.keyDown(newest, { key: 'ArrowUp' })
+        expect(document.activeElement).toBe(input)
+        await waitFor(() => expect(screen.queryByText('Recent searches') === null).toBe(true))
+        expect(onSearch).not.toHaveBeenCalled()
     })
 
     test('없으면 열지 않는다', () => {
@@ -186,7 +203,7 @@ describe('최근 검색어', () => {
         expect(screen.getByText('newsletter')).toBeDefined()
         fireEvent.click(screen.getByRole('button', { name: 'Clear all' }))
 
-        await waitFor(() => expect(screen.queryByText('newsletter')).toBeNull())
+        await waitFor(() => expect(screen.queryByText('newsletter') === null).toBe(true))
         expect(readRecent()).toEqual([])
     })
 })

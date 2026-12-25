@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 import type { IngestItem } from '@scripts/trender/batch'
 import { collectProvider } from '@scripts/trender/collect-provider'
+import { TemporaryFetchError } from '@scripts/trender/http'
 import type { CollectedItem, Provider } from '@scripts/trender/provider.type'
 import { type Webhook, WebhookError } from '@scripts/trender/webhook'
 
@@ -118,4 +119,18 @@ test('서명이 틀린 것은 설정의 실패로 나눈다', async () => {
 test('hub 없이 실행하면 본문 길이만 센다', async () => {
     const items = [createItem('a'), createItem('b', { content: null, summary: null })]
     expect(await collectProvider(createProvider(items), null)).toMatchObject({ found: 2, fresh: 2, inserted: 0, bodyLengths: [2, 0] })
+})
+
+test('일시적인 오류로 본문을 못 읽은 글은 하루 동안 보내지 않고, 그 뒤에는 요약으로 보낸다', async () => {
+    const { webhook, getTitles } = createStubWebhook()
+    const items = [
+        createItem('new', { content: null }),
+        createItem('late', { content: null, publishedAt: fromNow(-HOURS_PER_DAY - 1) }),
+        createItem('undated', { content: null, publishedAt: null }),
+    ]
+    const provider = createProvider(items, async () => {
+        throw new TemporaryFetchError(new Error('응답 503'))
+    })
+    expect(await collectProvider(provider, webhook)).toMatchObject({ fresh: 3, inserted: 2, deferredCount: 1, missingBodyCount: 2, error: null })
+    expect(getTitles()).toEqual(['late', 'undated'])
 })

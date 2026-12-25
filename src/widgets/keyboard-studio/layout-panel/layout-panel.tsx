@@ -13,6 +13,7 @@ import { KeyboardCanvas } from '@features/keyboard-studio/keyboard/keyboard-canv
 import { MovePopover } from '@features/keyboard-studio/move-popover/move-popover'
 import { StatusBar } from '@features/keyboard-studio/status-bar/status-bar'
 import { ToolsMenu } from '@features/keyboard-studio/tools-menu/tools-menu'
+import { getKeyUnit } from '@shared/keyboard-studio/lib/get-key-unit'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BarStrip } from '@shared/ui/bar-strip'
@@ -142,9 +143,9 @@ export const LayoutPanel: FC<LayoutPanelProps> = ({
             </div>
             <StatusBar>
                 {hasSelection ? (
-                    <RatioText value={selectedKeys.length} total={keyboard.keys.length} unit='keys' />
+                    <RatioText value={selectedKeys.length} total={keyboard.keys.length} unit={getKeyUnit(keyboard.keys.length)} />
                 ) : (
-                    <CountText value={keyboard.keys.length} unit=' keys' />
+                    <CountText value={keyboard.keys.length} unit={` ${getKeyUnit(keyboard.keys.length)}`} />
                 )}
                 <DimensionText width={visibleBounds.width.toFixed(2)} height={visibleBounds.height.toFixed(2)} unit='u' />
                 <span className='flex max-sm:hidden'>
