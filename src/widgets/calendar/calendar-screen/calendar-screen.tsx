@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { type FC, useRef, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-import { aiProvidersQueryOptions } from '@entities/ai/ai.query'
+import { aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import { getCalendarErrorMessage } from '@entities/hub-calendar/hub-calendar.query'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
 import { CalendarHeader } from '@features/calendar/calendar-header/calendar-header'

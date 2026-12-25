@@ -2,7 +2,8 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { aiModelsQueryOptions, aiProvidersQueryOptions, getAiErrorMessage, useAiChatStream, useRefreshAiModels } from '@entities/ai/ai.query'
+import { getAiErrorMessage, useAiChatStream, useRefreshAiModels } from '@entities/ai/ai.query'
+import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import { appendAssistantDelta, buildCalendarAiMessages, CALENDAR_AI_FEATURE_KEY, type CalendarAiMessage } from '@entities/calendar/ai-context'
 import { calendarAiContextQueryOptions } from '@entities/calendar/ai-context.query'
 import { getCalendarErrorMessage } from '@entities/hub-calendar/hub-calendar.query'
