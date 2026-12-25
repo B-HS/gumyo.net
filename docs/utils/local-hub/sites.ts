@@ -1,5 +1,6 @@
 import { copyFile, exists } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import sharp from 'sharp'
 import { getSiteConfig, type SiteId } from '@shared/constants/site'
 import { AUTH_SECRET } from './accounts'
 import { run } from './commands'
@@ -18,6 +19,9 @@ const ENCRYPTION_KEY = Buffer.from('local-hub-only-encryption-key-32').toString(
 const SOCIAL_CREDENTIALS = { github: 'local-github', naver: 'local-naver' }
 
 const BADGE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e11d48"/></svg>'
+const ICO_SIDE = 32
+const ICO_HEADER_BYTES = 22
+const BITMAP_HEADER_BYTES = 40
 
 const IIDX_BUCKET = 'iidx-files'
 const IIDX_AVATAR_KEY = 'avatar/00000000-0000-4000-8000-0000000000a1.png'
@@ -182,9 +186,50 @@ const createHubStack = (createEnvironment: (slot: Slot) => Environment, hub: Non
     listDatabases: ({ databases }) => [databases.hub],
 })
 
-const createBadgeFixtures = async (): Promise<Fixture[]> => [
-    { match: /example\.com\/icon\.svg$/, headers: { 'content-type': 'image/svg+xml' }, body: BADGE_ICON },
-]
+const createIco = (body: Buffer) => {
+    const header = Buffer.alloc(ICO_HEADER_BYTES)
+    header.writeUInt16LE(1, 2)
+    header.writeUInt16LE(1, 4)
+    header.writeUInt8(ICO_SIDE, 6)
+    header.writeUInt8(ICO_SIDE, 7)
+    header.writeUInt16LE(1, 10)
+    header.writeUInt16LE(32, 12)
+    header.writeUInt32LE(body.length, 14)
+    header.writeUInt32LE(ICO_HEADER_BYTES, 18)
+    return new Uint8Array(Buffer.concat([header, body]))
+}
+
+const createBitmap = async (picture: Buffer) => {
+    const header = Buffer.alloc(BITMAP_HEADER_BYTES)
+    header.writeUInt32LE(BITMAP_HEADER_BYTES, 0)
+    header.writeInt32LE(ICO_SIDE, 4)
+    header.writeInt32LE(ICO_SIDE * 2, 8)
+    header.writeUInt16LE(1, 12)
+    header.writeUInt16LE(32, 14)
+    const [red, green, blue, alpha] = await Promise.all(
+        ([0, 1, 2, 3] as const).map((channel) => sharp(picture).ensureAlpha().flip().extractChannel(channel).raw().toBuffer()),
+    )
+    const pixels = Array.from({ length: ICO_SIDE ** 2 }, (_, index) => [blue[index], green[index], red[index], alpha[index]]).flat()
+    return Buffer.concat([header, Buffer.from(pixels), Buffer.alloc((ICO_SIDE * ICO_SIDE) / 8)])
+}
+
+const createBadgeFixtures = async (): Promise<Fixture[]> => {
+    const picture = await sharp(Buffer.from(BADGE_ICON), { density: 200 }).resize(ICO_SIDE, ICO_SIDE).png().toBuffer()
+    const icons = {
+        'example.com/icon.svg': BADGE_ICON,
+        'example.com/http.svg': BADGE_ICON,
+        'example.com/no-xmlns.svg': BADGE_ICON.replace(' xmlns="http://www.w3.org/2000/svg"', ''),
+        'example.com/no-viewbox.svg': BADGE_ICON.replace('viewBox="0 0 24 24"', 'width="24" height="24"'),
+        'example.com/png-inside.ico': createIco(picture),
+        'hono.dev/favicon.ico': createIco(await createBitmap(picture)),
+    }
+
+    return Object.entries(icons).map(([address, body]) => ({
+        match: new RegExp(`/${RegExp.escape(address)}$`),
+        headers: { 'content-type': address.endsWith('.svg') ? 'image/svg+xml' : 'image/x-icon' },
+        body,
+    }))
+}
 
 export const SITE_STACKS: Record<SiteId, SiteStack> = {
     'badge': {
