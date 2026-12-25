@@ -7,7 +7,7 @@ export const postStatusSchema = z.enum(['draft', 'scheduled', 'published'])
 
 export type PostStatus = z.infer<typeof postStatusSchema>
 
-const postTagRefSchema = z.object({ tagId: entityIdSchema, tag: z.string() })
+export const postTagRefSchema = z.object({ tagId: entityIdSchema, tag: z.string() })
 
 export type PostTagRef = z.infer<typeof postTagRefSchema>
 
@@ -15,9 +15,13 @@ export const postFlagsSchema = z.object({ isNotice: z.boolean(), isHide: z.boole
 
 export type PostFlags = z.infer<typeof postFlagsSchema>
 
-const postImageMetaSchema = z.object({ url: z.string(), width: z.number().int().positive(), height: z.number().int().positive() })
+export const postImageMetaSchema = z.object({ url: z.string(), width: z.number().int().positive(), height: z.number().int().positive() })
 
 export type PostImageMeta = z.infer<typeof postImageMetaSchema>
+
+const postMatchSchema = z.object({ in: z.enum(['title', 'body', 'tag']), excerpt: z.string() })
+
+export type PostMatch = z.infer<typeof postMatchSchema>
 
 export const postListItemSchema = postFlagsSchema.extend({
     postId: entityIdSchema,
@@ -35,6 +39,7 @@ export const postListItemSchema = postFlagsSchema.extend({
     views: countSchema,
     isPublished: z.boolean(),
     tags: z.array(postTagRefSchema),
+    match: postMatchSchema.optional(),
 })
 
 export type PostListItem = z.infer<typeof postListItemSchema>
@@ -59,6 +64,14 @@ const feedPostSchema = postListItemSchema
     .pick({ postId: true, title: true, excerpt: true, categoryId: true, categoryName: true, tags: true, updatedAt: true })
     .extend({ publishedAt: isoDateStringSchema })
 
+const postFacetsSchema = z.object({
+    scopeTotal: countSchema,
+    categories: z.array(z.object({ categoryId: entityIdSchema, category: z.string(), isHide: z.boolean(), count: countSchema })),
+    tags: z.array(postTagRefSchema.extend({ count: countSchema })),
+})
+
+export type PostFacets = z.infer<typeof postFacetsSchema>
+
 export type PostListStatus = 'all' | 'published' | 'scheduled' | 'draft' | 'hidden' | 'revising'
 
 type BooleanQueryValue = 'true' | 'false'
@@ -77,7 +90,11 @@ export type PostListQuery = {
     status?: PostListStatus
 }
 
+export type PostFacetsQuery = Pick<PostListQuery, 'keyword' | 'categoryId' | 'tagIds' | 'tagMatch' | 'isNotice'>
+
 export const postListApiSchema = createApiPageSchema(postListItemSchema)
+
+export const postFacetsApiSchema = createApiDataSchema(postFacetsSchema)
 
 export const postDetailApiSchema = createApiDataSchema(postDetailResponseSchema)
 

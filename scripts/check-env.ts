@@ -1,6 +1,9 @@
 type EnvCheck = { site: string; read: () => unknown }
 
-const ENV_CHECKS: readonly EnvCheck[] = [{ site: 'luck', read: async () => (await import('@shared/luck/server/env')).getLuckEnv() }]
+const ENV_CHECKS: readonly EnvCheck[] = [
+    { site: 'blog', read: async () => (await import('@shared/blog/server/env')).getEnv() },
+    { site: 'luck', read: async () => (await import('@shared/luck/server/env')).getLuckEnv() },
+]
 
 /**
  * Reads the environment of every site and returns one message per failed site.

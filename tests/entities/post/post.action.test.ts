@@ -46,6 +46,22 @@ describe('새 글', () => {
     })
 })
 
+describe('새 글의 키', () => {
+    const createKey = '3f2b8c1e-5a47-4d9e-9b3a-1c2d3e4f5a6b'
+
+    test('같은 글인지 가릴 키를 요청에 싣는다', async () => {
+        hub.answer({ ...MUTATION_RESULT, status: 'draft', publishedAt: null })
+
+        expect(await createPostAction({ ...CONTENT, createKey })).toMatchObject({ success: true })
+        expect(readRequest()?.body).toEqual({ ...CONTENT, createKey })
+    })
+
+    test('형식이 틀린 키는 보내지 않는다', async () => {
+        expect(await createPostAction({ ...CONTENT, createKey: 'first' })).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
+        expect(hub.requests).toEqual([])
+    })
+})
+
 describe('작업본', () => {
     test('초안 글을 저장하면 글에 바로 저장된다', async () => {
         hub.answer({ postId: 7, target: 'post', revision: '1.1', savedAt: TIMESTAMP })

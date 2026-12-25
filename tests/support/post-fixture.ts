@@ -1,4 +1,4 @@
-import type { PostListItem } from '@entities/post/post.schema'
+import type { PostFacets, PostListItem } from '@entities/post/post.schema'
 import { TIMESTAMP } from '@tests/support/fake-hub'
 
 export const POST: PostListItem = {
@@ -20,6 +20,15 @@ export const POST: PostListItem = {
     isHide: false,
     isComment: true,
     tags: [{ tagId: 3, tag: 'bun' }],
+}
+
+export const POST_FACETS: PostFacets = {
+    scopeTotal: 3,
+    categories: [
+        { categoryId: 1, category: '개발', isHide: false, count: 2 },
+        { categoryId: 2, category: '일기', isHide: false, count: 0 },
+    ],
+    tags: [{ tagId: 3, tag: 'bun', count: 1 }],
 }
 
 export const POST_DETAIL = { ...POST, description: '본문', images: [{ url: 'https://image.test/a.webp', width: 640, height: 480 }] }

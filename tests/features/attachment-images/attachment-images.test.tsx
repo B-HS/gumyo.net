@@ -24,6 +24,18 @@ test('작은 그림이 있으면 그것을 보이고 없으면 원본을 보인�
     expect(within(getList()).queryAllByRole('link')).toHaveLength(0)
 })
 
+test('불러오기 전에도 그림을 가리지 않는다', () => {
+    render(<AttachmentImages {...PROPS} />)
+
+    const images = [...getList().querySelectorAll('img')]
+    expect(
+        images.map(({ classList }) => [classList.contains('opacity-100'), classList.contains('opacity-0'), classList.contains('absolute')]),
+    ).toEqual([
+        [true, false, true],
+        [true, false, true],
+    ])
+})
+
 test('누른 그림을 원본으로 크게 보이고 닫으면 그 그림으로 초점이 돌아온다', async () => {
     render(<AttachmentImages {...PROPS} />)
     const opener = screen.getByRole('button', { name: '약도 크게 보기' })

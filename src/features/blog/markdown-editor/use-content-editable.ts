@@ -1,0 +1,124 @@
+import { useEffect, useEffectEvent, useRef, type ClipboardEvent } from 'react'
+import { clampSelection } from '@features/blog/markdown-editor/clamp-selection'
+import type { TextEdit, TextSelection } from '@features/blog/markdown-editor/markdown-editor.type'
+import { getSelectionOffsets } from '@features/blog/markdown-editor/get-selection-offsets'
+import { readEditorText } from '@features/blog/markdown-editor/read-editor-text'
+import { replaceSelection } from '@features/blog/markdown-editor/replace-selection'
+import { setSelectionOffsets } from '@features/blog/markdown-editor/set-selection-offsets'
+import type { useEditorHistory } from '@features/blog/markdown-editor/use-editor-history'
+import { writeEditorText } from '@features/blog/markdown-editor/write-editor-text'
+
+type UseContentEditableProps = {
+    value: string
+    onChange: (text: string) => void
+    history: Pick<ReturnType<typeof useEditorHistory>, 'commit' | 'schedule'>
+    onCaretChange: (text: string, offset: number) => void
+}
+
+const LINE_BREAK_PATTERN = /\r\n?/g
+
+type ApplyEditOptions = { shouldRecord?: boolean; shouldFocus?: boolean }
+
+export const useContentEditable = ({ value, onChange, history, onCaretChange }: UseContentEditableProps) => {
+    const editorRef = useRef<HTMLDivElement>(null)
+    const isComposingRef = useRef(false)
+    const selectionRef = useRef<TextSelection>({ start: value.length, end: value.length })
+
+    const readText = () => (editorRef.current ? readEditorText(editorRef.current) : value)
+
+    const readSelection = () => {
+        const offsets = editorRef.current ? getSelectionOffsets(editorRef.current) : null
+        selectionRef.current = clampSelection(readText(), offsets ?? selectionRef.current)
+
+        return selectionRef.current
+    }
+
+    const applyEdit = ({ text, selection }: TextEdit, { shouldRecord = true, shouldFocus = true }: ApplyEditOptions = {}) => {
+        const root = editorRef.current
+        const nextSelection = clampSelection(text, selection)
+
+        if (root) {
+            const isFocused = document.activeElement === root
+            writeEditorText(root, text)
+
+            if (shouldFocus || isFocused) {
+                if (!isFocused) root.focus({ preventScroll: true })
+                setSelectionOffsets(root, nextSelection)
+            }
+        }
+
+        selectionRef.current = nextSelection
+        onChange(text)
+        onCaretChange(text, nextSelection.start)
+        if (shouldRecord) history.commit(text)
+    }
+
+    const handleInput = () => {
+        const text = readText()
+        const { start } = readSelection()
+        onChange(text)
+        onCaretChange(text, start)
+        if (!isComposingRef.current) history.schedule(text)
+    }
+
+    const handleCaretMove = () => onCaretChange(readText(), readSelection().start)
+
+    const handleBlur = () => history.commit(readText())
+
+    const insertText = (text: string) => applyEdit(replaceSelection(readText(), readSelection(), text.replace(LINE_BREAK_PATTERN, '\n')))
+
+    const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
+        event.preventDefault()
+
+        const pastedText = event.clipboardData.getData('text/plain')
+        if (pastedText) insertText(pastedText)
+    }
+
+    const handleBeforeInput = useEffectEvent((event: InputEvent) => {
+        if (event.inputType !== 'insertText' || event.isComposing || isComposingRef.current) return
+        if (!event.data || !/[\r\n]/.test(event.data)) return
+
+        event.preventDefault()
+        insertText(event.data)
+    })
+
+    const handleCompositionStart = () => {
+        isComposingRef.current = true
+    }
+
+    const handleCompositionEnd = () => {
+        isComposingRef.current = false
+        handleInput()
+    }
+
+    useEffect(() => {
+        const root = editorRef.current
+        if (!root) return
+
+        const interceptInput = (event: InputEvent) => handleBeforeInput(event)
+        root.addEventListener('beforeinput', interceptInput)
+
+        return () => root.removeEventListener('beforeinput', interceptInput)
+    }, [])
+
+    useEffect(() => {
+        const root = editorRef.current
+        if (!root || readEditorText(root) === value) return
+
+        writeEditorText(root, value)
+    }, [value])
+
+    return {
+        editorRef,
+        isComposingRef,
+        readText,
+        readSelection,
+        applyEdit,
+        handleInput,
+        handleCaretMove,
+        handleBlur,
+        handlePaste,
+        handleCompositionStart,
+        handleCompositionEnd,
+    }
+}

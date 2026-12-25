@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { LOGIN_COOKIE, PAGINATION, setUpFakeHub, TIMESTAMP } from '@tests/support/fake-hub'
-import { POST, POST_DETAIL } from '@tests/support/post-fixture'
+import { POST, POST_DETAIL, POST_FACETS } from '@tests/support/post-fixture'
 
-const { getAdminPostCounts, getAdminPostList, getPostEditorState } = await import('@entities/post/post-admin')
-const { adminPostCountsQueryOptions, fetchPostEditorState } = await import('@entities/post/post.client')
+const { getAdminPostCounts, getAdminPostFacets, getAdminPostList, getPostEditorState } = await import('@entities/post/post-admin')
+const { adminPostCountsQueryOptions, fetchPostEditorState, reportPostView } = await import('@entities/post/post.client')
 
 const hub = setUpFakeHub()
 
@@ -75,6 +75,23 @@ describe('관리용 글 조회', () => {
         expect(hub.requests.map(({ url }) => url)).toEqual(Array(3).fill('/api/blog/admin/posts/7'))
     })
 
+    test('작업본에 새 그림의 크기, 읽는 시간, 숨긴 카테고리의 이름이 있으면 함께 받는다', async () => {
+        const { images, tags } = POST_DETAIL
+        const state = { ...EDITOR_STATE, draft: { ...EDITOR_STATE.draft, categoryName: '일기', tags, images, readingMinutes: 2 } }
+        hub.answer(state)
+
+        expect(await getPostEditorState(7)).toEqual(state)
+    })
+
+    test('조건별 글 수는 상태와 로그인 쿠키를 보내고 숨긴 카테고리도 받는다', async () => {
+        const facets = { ...POST_FACETS, categories: [{ categoryId: 2, category: '일기', isHide: true, count: 1 }] }
+        hub.answer(facets)
+
+        expect(await getAdminPostFacets({ status: 'draft', tagIds: '3', keyword: ' bun ' })).toEqual(facets)
+        expect(hub.requests[0]).toMatchObject({ url: '/api/blog/posts/facets?keyword=bun&tagIds=3&status=draft', cookie: LOGIN_COOKIE })
+        expect(hub.readFetchOptions()).toMatchObject({ cache: 'no-store' })
+    })
+
     test('작업본이 없는 글도 편집기에서 연다', async () => {
         const state = { ...EDITOR_STATE, draft: null }
         hub.answer(state)
@@ -110,4 +127,14 @@ describe('브라우저의 관리용 조회', () => {
         hub.reject('BLOG_POST_NOT_FOUND', 404)
         await expect(fetchPostEditorState(7)).rejects.toMatchObject({ code: 'BLOG_POST_NOT_FOUND', status: 404 })
     })
+})
+
+test('조회 보고는 본문 없이 보내고 공개가 아닌 글은 던진다', async () => {
+    hub.answerEmpty()
+    expect(await reportPostView(7)).toBeUndefined()
+    expect(hub.requests).toMatchObject([{ method: 'POST', url: '/api/blog/posts/7/view' }])
+    expect(hub.requests[0]).not.toHaveProperty('body')
+
+    hub.reject('BLOG_POST_NOT_FOUND', 404)
+    await expect(reportPostView(7)).rejects.toMatchObject({ status: 404 })
 })

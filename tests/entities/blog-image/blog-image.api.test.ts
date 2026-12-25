@@ -9,7 +9,7 @@ const send = mock<typeof sendToUploadServer>()
 mock.module('@entities/upload/send-to-upload-server', () => ({ sendToUploadServer: send, toUploadError }))
 
 const { deleteBlogImage, fetchBlogImageList, uploadBlogImages } = await import('@entities/blog-image/blog-image.api')
-const { BLOG_IMAGE_FILE_RULE } = await import('@entities/blog-image/blog-image.schema')
+const { BLOG_IMAGE_ERROR_CODE, BLOG_IMAGE_FILE_RULE } = await import('@entities/blog-image/blog-image.schema')
 
 const hub = setUpFakeHub()
 
@@ -100,10 +100,19 @@ describe('목록과 삭제', () => {
     test('번호를 주소에 맞게 바꿔 지우고 거절되면 던진다', async () => {
         hub.answer({ id: 'a/1' })
         expect(await deleteBlogImage('a/1')).toBeUndefined()
-        expect(hub.requests).toMatchObject([{ method: 'DELETE', url: '/api/blog/images/a%2F1' }])
+        expect(hub.requests).toMatchObject([{ method: 'DELETE', url: '/api/blog/admin/images/a%2F1' }])
 
         hub.reject('FORBIDDEN', 403)
         await expect(deleteBlogImage('a/1')).rejects.toMatchObject({ code: 'FORBIDDEN', status: 403 })
+    })
+
+    test('쓰는 곳이 있으면 거절되고 force 로만 지운다', async () => {
+        hub.reject('BLOG_IMAGE_IN_USE', 409)
+        await expect(deleteBlogImage('asset-1', { force: false })).rejects.toMatchObject({ code: BLOG_IMAGE_ERROR_CODE.IN_USE, status: 409 })
+
+        hub.answer({ id: 'asset-1' })
+        await deleteBlogImage('asset-1', { force: true })
+        expect(hub.requests.map(({ url }) => url)).toEqual(['/api/blog/admin/images/asset-1', '/api/blog/admin/images/asset-1?force=true'])
     })
 
     test.each(['', '.', '..'])('번호가 %p 이면 요청하지 않는다', async (id) => {

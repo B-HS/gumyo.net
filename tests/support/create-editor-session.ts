@@ -1,0 +1,53 @@
+import type { EditorSession } from '@features/blog/editor/editor.type'
+import { createEditorSnapshot } from '@features/blog/editor/create-editor-snapshot'
+
+const SAVED = createEditorSnapshot(null).saved
+
+export const createEditorSession = (overrides: Partial<EditorSession> = {}): EditorSession => ({
+    mode: 'create',
+    saved: SAVED,
+    operation: null,
+    isSaving: false,
+    isDirty: false,
+    lastSavedAt: null,
+    problem: null,
+    isDraftStale: false,
+    backupOffer: null,
+    commentCount: 0,
+    previewNow: '2026-12-25T00:00:00.000Z',
+    schedule: { mode: 'now', date: '2026-12-25', time: '10:00' },
+    scheduleError: null,
+    setSchedule: () => {},
+    requestSaveNow: () => {},
+    requestPublish: () => {},
+    requestUnpublish: async () => true,
+    requestDiscardDraft: async () => true,
+    retryProblem: () => {},
+    dismissProblem: () => {},
+    reloadLatest: () => {},
+    overwriteConflict: () => {},
+    keepStaleDraft: () => {},
+    retryUnconfirmedCreate: () => {},
+    restoreBackup: () => {},
+    copyBackup: () => {},
+    dismissBackup: () => {},
+    markDeleted: () => {},
+    activeTab: 'write',
+    setActiveTab: () => {},
+    categoryOptions: [],
+    addCategory: async () => null,
+    tagOptions: [],
+    addTag: async () => null,
+    bodyImages: [],
+    images: [],
+    uploadingImages: [],
+    imageListState: 'ready',
+    retryImageList: () => {},
+    uploadImageFiles: () => {},
+    uploadImageFile: async () => {
+        throw new Error('uploadImageFile is not used by this test')
+    },
+    deleteImage: async () => 'deleted',
+    bodyEditorRef: { current: null },
+    ...overrides,
+})

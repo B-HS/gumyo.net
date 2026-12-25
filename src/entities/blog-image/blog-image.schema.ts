@@ -5,7 +5,11 @@ import type { ImageFileRule } from '@shared/lib/image-file'
 
 const BLOG_IMAGE_MAX_MEGABYTES = 10
 
-export const BLOG_IMAGE_ERROR_CODE = { TOO_LARGE: 'BLOG_IMAGE_TOO_LARGE', INVALID_TYPE: 'BLOG_IMAGE_INVALID_TYPE' } as const
+export const BLOG_IMAGE_ERROR_CODE = {
+    TOO_LARGE: 'BLOG_IMAGE_TOO_LARGE',
+    INVALID_TYPE: 'BLOG_IMAGE_INVALID_TYPE',
+    IN_USE: 'BLOG_IMAGE_IN_USE',
+} as const
 
 export const BLOG_IMAGE_FILE_RULE = {
     maxBytes: BLOG_IMAGE_MAX_MEGABYTES * BYTES_PER_MEGABYTE,

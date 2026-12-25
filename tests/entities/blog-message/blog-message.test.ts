@@ -3,8 +3,8 @@ import { QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { LOGIN_COOKIE, PAGINATION, setUpFakeHub, TIMESTAMP } from '@tests/support/fake-hub'
 
-const { getAdminMessage, getAdminMessageList, getMessagePage } = await import('@entities/blog-message/blog-message')
-const { messagePageQueryOptions } = await import('@entities/blog-message/blog-message.client')
+const { getAdminMessage, getAdminMessageList, getMessagePage, getMessageTimeline } = await import('@entities/blog-message/blog-message')
+const { messagePageQueryOptions, messageTimelineQueryOptions } = await import('@entities/blog-message/blog-message.client')
 
 const hub = setUpFakeHub()
 
@@ -61,6 +61,28 @@ describe('공개 로그', () => {
         expect<readonly unknown[]>(options.queryKey).toEqual(['message', 'page', 'user-1', 2])
         expect(await new QueryClient().fetchQuery(options)).toEqual(PAGE)
         expect(hub.requests[1]?.url).toBe(hub.requests[0]?.url)
+    })
+})
+
+describe('모든 글쓴이의 로그', () => {
+    const TIMELINE = { content: PAGE.content, nextCursor: 'next', totalElements: 11 }
+
+    test('첫 쪽은 cursor 없이 받아 logs 태그로 캐시한다', async () => {
+        hub.answer(TIMELINE)
+
+        expect(await getMessageTimeline()).toEqual(TIMELINE)
+        expect(hub.requests).toEqual([{ method: 'GET', url: '/api/blog/messages?limit=10', cookie: null, visitor: null }])
+        expect(hub.readFetchOptions()).toMatchObject({ next: { tags: ['logs'] } })
+    })
+
+    test('브라우저는 같은 주소로 이어 읽고 마지막에는 nextCursor 가 없다', async () => {
+        const last = { ...TIMELINE, nextCursor: null }
+        hub.answer(last)
+        const query = { cursor: 'next', limit: 5 }
+        await getMessageTimeline(query)
+
+        expect(await new QueryClient().fetchQuery(messageTimelineQueryOptions(query))).toEqual(last)
+        expect(hub.requests.map(({ url }) => url)).toEqual(Array(2).fill('/api/blog/messages?cursor=next&limit=5'))
     })
 })
 

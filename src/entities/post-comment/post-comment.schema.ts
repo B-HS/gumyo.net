@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createApiDataSchema, createApiPageSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
+import { countSchema, createApiDataSchema, createApiPageSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 
 export const POST_COMMENT_ERROR_CODE = { NOT_FOUND: 'BLOG_COMMENT_NOT_FOUND' } as const
 
@@ -15,11 +15,15 @@ const commentRecordSchema = z.object({
     createdAt: isoDateStringSchema,
     updatedAt: isoDateStringSchema,
     isHide: z.boolean(),
+    isModerated: z.boolean().optional(),
+    isSecret: z.boolean().optional(),
+    isMasked: z.boolean().optional(),
+    isAuthor: z.boolean().optional(),
 })
 
 export type CommentRecord = z.infer<typeof commentRecordSchema>
 
-const adminCommentRecordSchema = commentRecordSchema.omit({ userImage: true }).extend({
+const adminCommentRecordSchema = commentRecordSchema.omit({ userImage: true, isMasked: true, isAuthor: true }).extend({
     postTitle: z.string().nullable(),
     userName: z.string().nullable(),
     userEmail: z.string().nullable(),
@@ -41,9 +45,13 @@ export const commentListApiSchema = createApiDataSchema(z.object({ comments: z.a
 
 export const adminCommentListApiSchema = createApiPageSchema(adminCommentRecordSchema)
 
-export const commentCreateApiSchema = createApiDataSchema(z.object({ commentId: entityIdSchema }))
+export const commentCreateApiSchema = createApiDataSchema(
+    z.object({ commentId: entityIdSchema, comment: commentRecordSchema.optional(), commentCount: countSchema.optional() }),
+)
 
-export const commentMutationApiSchema = createApiDataSchema(z.object({ success: z.literal(true), postId: entityIdSchema }))
+export const commentMutationApiSchema = createApiDataSchema(
+    z.object({ success: z.literal(true), postId: entityIdSchema, comment: commentRecordSchema.optional() }),
+)
 
 export const adminCommentHideApiSchema = createApiDataSchema(z.object({ commentId: entityIdSchema, isHide: z.boolean() }))
 

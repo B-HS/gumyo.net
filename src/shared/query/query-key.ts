@@ -16,6 +16,7 @@ export const QUERY_KEY = {
     },
     BLOG_MESSAGE: {
         PAGE: (userId: string, page: number) => ['message', 'page', userId, page] as const,
+        TIMELINE: (query: HubQuery) => ['message', 'timeline', query] as const,
     },
     AI: {
         ALL: ['ai'],

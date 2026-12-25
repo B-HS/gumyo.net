@@ -5,6 +5,8 @@ import { LOGIN_COOKIE, PAGINATION, setUpFakeHub, TIMESTAMP } from '@tests/suppor
 const { getAdminCommentList, getCommentList } = await import('@entities/post-comment/post-comment')
 const { viewerCommentsQueryOptions } = await import('@entities/post-comment/post-comment.client')
 
+const { createCommentAction, updateCommentAction } = await import('@entities/post-comment/post-comment.action')
+
 const hub = setUpFakeHub()
 
 const RECORD = {
@@ -26,6 +28,16 @@ describe('공개 댓글', () => {
         expect(await getCommentList(7)).toEqual([COMMENT])
         expect(hub.requests).toEqual([{ method: 'GET', url: '/api/blog/comments?postId=7', cookie: null, visitor: null }])
         expect(hub.readFetchOptions()).toMatchObject({ next: { tags: ['comments:7'] } })
+    })
+
+    test('가림, 비밀, 글쓴이 표시를 받고 비밀 여부는 없을 수 있다', async () => {
+        const comments = [
+            { ...COMMENT, isModerated: true, isMasked: true, isAuthor: false },
+            { ...COMMENT, commentId: 2, isModerated: false, isSecret: true, isMasked: false, isAuthor: true },
+        ]
+        hub.answer({ comments })
+
+        expect(await getCommentList(7)).toEqual(comments)
     })
 
     test('글이 없으면 빈 목록이고 다른 실패는 던진다', async () => {
@@ -65,5 +77,21 @@ describe('관리자의 댓글 목록', () => {
             url: `/api/blog/admin/comments?page=2&q=${encodeURIComponent('광고')}&postId=7&userId=user-1&isHide=false`,
             cookie: LOGIN_COOKIE,
         })
+    })
+})
+
+describe('작성과 수정의 결과', () => {
+    test('작성은 새 댓글과 그 글의 댓글 수를 돌려준다', async () => {
+        const data = { commentId: 1, comment: COMMENT, commentCount: 4 }
+        hub.answer(data)
+
+        expect(await createCommentAction({ postId: 7, comment: '안녕', isHide: false })).toEqual({ success: true, data })
+    })
+
+    test('수정은 고친 댓글을 돌려준다', async () => {
+        const data = { success: true, postId: 7, comment: COMMENT }
+        hub.answer(data)
+
+        expect(await updateCommentAction(1, 7, { comment: '안녕' })).toMatchObject({ success: true, data })
     })
 })

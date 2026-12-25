@@ -1,10 +1,12 @@
 import 'server-only'
-import { BLOG_MESSAGE_CACHE_TAG, getMessagePagePath, MESSAGE_PAGE_SIZE } from '@entities/blog-message/blog-message.constant'
+import { BLOG_MESSAGE_CACHE_TAG, getMessagePagePath, MESSAGE_PAGE_SIZE, MESSAGE_TIMELINE_PATH } from '@entities/blog-message/blog-message.constant'
 import {
     adminMessageDetailApiSchema,
     adminMessageListApiSchema,
     messageIdSchema,
     messagePageApiSchema,
+    messageTimelineApiSchema,
+    type MessageTimelineQuery,
 } from '@entities/blog-message/blog-message.schema'
 import { fetchAsViewer, fetchAsViewerOrNull, fetchPublic } from '@shared/api/hub-server-fetch'
 
@@ -23,6 +25,10 @@ export const getMessagePage = async (userId: string, page: number) =>
         query: { page, size: MESSAGE_PAGE_SIZE },
         tags: [BLOG_MESSAGE_CACHE_TAG],
     })
+
+/** Lists the messages of every author, newest first. Pass `nextCursor` of the last part to continue. */
+export const getMessageTimeline = async ({ cursor, limit = MESSAGE_PAGE_SIZE }: MessageTimelineQuery = {}) =>
+    fetchPublic(MESSAGE_TIMELINE_PATH, messageTimelineApiSchema, { query: { cursor, limit }, tags: [BLOG_MESSAGE_CACHE_TAG] })
 
 export const getAdminMessageList = async ({ page, keyword, userId, deleted, kind }: AdminMessageListQuery) =>
     fetchAsViewer(ADMIN_MESSAGE_LIST_PATH, adminMessageListApiSchema, { page, q: keyword?.trim(), userId, deleted, kind })
