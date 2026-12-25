@@ -19,7 +19,7 @@ describe('번역 요청 설정', () => {
 
         expect([iidxRank.locale, iidxRank.timeZone]).toEqual(['ja', 'Asia/Tokyo'])
         expect([trip.locale, trip.timeZone]).toEqual(['ja', 'UTC'])
-        expect(iidxRank.messages).toHaveProperty('errors.notFoundTitle', 'ページが見つかりません。')
+        expect(iidxRank.messages).toHaveProperty('errors.notFoundTitle', 'ページが見つかりません')
         expect(iidxRank.messages).not.toHaveProperty('metadata')
         expect(trip.messages).toHaveProperty('metadata.notFound.title', 'お探しのページが見つかりません')
         expect(trip.messages).not.toHaveProperty('errors')

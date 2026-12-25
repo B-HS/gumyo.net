@@ -1,0 +1,2 @@
+export const SEO_DESCRIPTION_MAX_LENGTH = 160
+export const JSON_LD_TEXT_MAX_LENGTH = 5000

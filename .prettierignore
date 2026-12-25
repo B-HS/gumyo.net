@@ -12,6 +12,7 @@ bun.lock
 /drizzle
 /vendor
 /tests/fixtures
+/public/sites/iidx-rank/google*.html
 /public/sites/scan-cropper/icon.svg
 /public/sites/scan-cropper/sw.js
 /public/sites/scan-cropper/sw-assets.json

@@ -87,7 +87,11 @@
         "format:check": "prettier --check .",
         "check:imports": "bun scripts/check-imports.ts",
         "check:env": "bun --conditions=react-server scripts/check-env.ts",
-        "prepare:deploy": "bun scripts/prepare-deploy.ts"
+        "prepare:deploy": "bun scripts/prepare-deploy.ts",
+        "db:generate:iidx-rank": "NODE_ENV=development drizzle-kit generate --config drizzle/iidx-rank/drizzle.config.ts",
+        "db:migrate:iidx-rank": "bun scripts/iidx-rank/migrate.ts",
+        "db:seed-admins:iidx-rank": "bun scripts/iidx-rank/seed-admins.ts",
+        "source:sync:iidx-rank": "bun --conditions=react-server scripts/iidx-rank/sync-source.ts"
     },
     "dependencies": {
         "@ai-sdk/anthropic": "^4.0.53",

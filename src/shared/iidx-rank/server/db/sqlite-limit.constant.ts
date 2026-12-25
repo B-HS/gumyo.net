@@ -1,0 +1,1 @@
+export const SQLITE_BIND_PARAMETER_LIMIT = 999
