@@ -137,5 +137,5 @@ HEIC, TIFF 와 직접 만든 해석기는 필요할 때만 불러온다. 서비�
 
 - 꼭짓점 정렬, 결과 크기, 흑백 처리의 상수는 [OpenCV-Document-Scanner](https://github.com/andrewdcampbell/OpenCV-Document-Scanner)의 방식을 TypeScript 로 다시 구현했다. 파일을 복사하지 않았다. 그 저장소에는 라이선스 파일이 없다.
 - 자동으로 꼭짓점을 찾는 기능은 옮기지 않았다. 사용자가 직접 끈다.
-- 함께 배포하는 `heic2any` 와 그 안의 `libheif` 는 [외부 코드 고지](../../../THIRD-PARTY-NOTICES.md)에 적었다.
+- 함께 배포하는 `heic2any` 와 그 안의 `libheif` 는 [외부 코드 고지](../../../THIRD-PARTY-NOTICES.md)에 적었다. 같은 내용을 사이트의 `/licenses.txt` 로도 준다.
 - README 와 화면에는 [참고 목록을 넣지 않는다](../../feedback/2026-12-01-readme-reference.md).

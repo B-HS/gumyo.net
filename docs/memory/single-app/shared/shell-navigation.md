@@ -177,7 +177,7 @@ type SiteRestPage = () => never
 속성은 `src/shared/providers/site-providers.client.tsx` 의 `SiteProvidersProps` 가 기준이다.
 
 - next-themes 의 `attribute` 는 `['class', 'data-theme']`, `disableTransitionOnChange` 와 `enableSystem` 은 켠 상태로 고정한다. 처음 테마가 dark 인 iidx-rank 도 시스템 단계를 고를 수 있다.
-- 알림은 모든 사이트에서 위 가운데, 머리글 아래 0.5rem 에 뜨고 인쇄에서 숨는다. 사이트는 영역 이름만 넘긴다. 머리글이 없는 resume 만 위 여백 24px 을 넘긴다.
+- 알림은 모든 사이트에서 위 가운데, 머리글 아래 0.5rem 에 뜨고 인쇄에서 숨는다. 사이트는 영역 이름만 넘긴다. 머리글이 없는 resume 은 위 여백 24px 을, storage 는 도구 막대의 높이를 더한 여백을 넘긴다.
 - `sharpening` 은 Sharpening 의 `LocaleProvider` 에 넘길 언어와 문구다. storage 와 scan-cropper 는 화면을 옮기지 않고 언어를 바꾸므로 클라이언트의 언어 provider 안에 `LocaleProvider` 를 한 번 더 둔다.
 - 툴팁의 지연은 200ms 하나로 둔다. iidx-rank 와 trip 은 기본값을 쓰고 있어 지금보다 빨리 뜬다. keyboard-studio 와 trender 는 툴팁 provider 가 새로 생긴다.
 - storage 의 언어 provider, iidx-rank 의 `IdentityTransitionProvider` 와 `SocialProvidersProvider`, trip 의 `MotionProvider` 는 사이트 layout 에서 `SiteProviders` 안쪽에 둔다.

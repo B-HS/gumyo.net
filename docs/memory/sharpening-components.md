@@ -23,6 +23,7 @@
 - 색은 `html` 의 `data-theme` 과 `data-palette`, 모서리는 `data-radius` 로 정한다. `dark:` 변형은 클래스와 `data-theme` 을 모두 본다. 그래서 next-themes 의 `attribute` 는 `['class', 'data-theme']` 이다. 속성이 없으면 어두운 토큰이 나온다.
 - reset 이 `scroll-behavior: smooth` 를 걸므로 `html` 에 `data-scroll-behavior='smooth'` 가 필요하다. 없으면 Next 가 화면을 옮길 때 경고한다.
 - reset 을 쓰면 글자 기본 크기가 12px 이고 문서의 스크롤 막대가 숨는다. 창이 스크롤되는 화면에는 `src/shared/ui/page-scroll-tools.tsx` 를 한 번 둔다. 문서 끝의 버튼 자리는 `GoToTopRail` 이 맡는다. 세로 flex 의 마지막 자식으로 둔다.
+- 위에 붙는 머리말에는 `data-sticky-chrome='header'` 를 준다. 없으면 머리말 안의 버튼에 초점이 갈 때 문서가 스크롤된다. 제목으로 이동할 때의 여백은 reset 의 `scroll-padding` 이 정하므로 `scroll-mt-*` 를 더하지 않는다.
 - 토큰은 글꼴의 이름만 정하고 파일을 싣지 않는다. 글꼴은 `src/shared/styles/fonts.css` 와 사이트의 layout 이 싣는다.
 - `TooltipProvider`, `Toaster`, `LocaleProvider` 는 `SiteProviders` 에 한 번만 둔다.
 
@@ -51,6 +52,7 @@
 - 본문이 없는 `AlertDialog` 는 머리의 아래 선과 바닥의 위 선이 겹쳐 2px 이 된다. `src/shared/ui/confirm-dialog.tsx` 가 머리의 선을 뺀다.
 - `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이다. 요청이 끝날 때까지 기다리려면 `ConfirmDialog` 를 쓴다.
 - 창과 메뉴는 `body` 에 붙는다. 화면 안쪽 요소에 준 CSS 변수와 클래스를 물려받지 못하므로 함께 쓸 값은 `:root` 나 `body` 에 둔다.
+- `PopoverContent` 는 대화상자 역할인데 제목 컴포넌트가 없다. `aria-label` 을 준다.
 - `Popover` 에 anchor 가 없다. 누른 자리에 띄우려면 `radix-ui` 의 `Popover.Anchor` 를 감싼다. 예: `src/shared/calendar/ui/pointer-popover-anchor.tsx`.
 - `DropdownMenu` 와 `ContextMenu` 에는 하위 메뉴와 위험 항목 모양이 없다. 선택지가 적으면 같은 메뉴에 라디오로 펼치고, 위험 항목은 `src/shared/ui/action-menu.tsx` 처럼 글자색을 준다.
 - `ContextMenuTrigger` 는 `asChild` 가 없으면 `span` 으로 감싸 배치가 깨진다. 안쪽 요소가 `contextmenu` 의 전파나 기본 동작을 막으면 메뉴가 열리지 않는다.
@@ -75,6 +77,7 @@
 - `Spinner` 는 스스로 `role='status'` 와 이름을 가진다. 이름이 있는 버튼 안에서는 `aria-hidden` 을 준다. 채운 버튼에서는 `text-current` 로 색을 맞춘다.
 - `Toaster` 에 `toastOptions` 를 넘기면 Sharpening 의 모양이 통째로 사라진다. `richColors` 도 배경색을 덮으므로 쓰지 않는다.
 - `MediaImage` 는 불러오기 전과 JavaScript 가 돌기 전에 투명하다. 서버 HTML 에서 바로 보여야 하는 그림에는 `img` 나 `next/image` 를 쓴다. 감싼 요소가 `div` 라 문단 안에 넣지 못한다. 비율은 `containerClassName` 으로 잡는다.
+- `AvatarImage` 는 `src` 만 미리 받은 뒤에 그린다. 서버 HTML 에는 그림이 없다. 정적 그림은 `srcSet` 대신 `create-avatar-image-src.ts` 처럼 두 배 크기의 주소 하나를 넘긴다.
 - `ImageLightbox` 는 `srcSet` 을 받지 않고 밀어서 넘기지 못한다. 작은 그림을 먼저 보이려면 `previewUrl`, 불러오는 중과 실패는 `status` 를 넘긴다.
 - `VirtualScroll` 은 다시 그릴 때마다 막대를 숨기는 타이머를 지운다. 막대가 뜬 순간 화면이 다시 그려지면 다음 스크롤까지 남을 수 있다. 길이는 첫 자식의 크기로 재므로 늦게 오는 내용은 요소 하나로 감싼다. 가로 목록을 마우스로 끌면 바로 다음 클릭 한 번을 막는다.
 - `ScrollArea` 의 안쪽은 `display: table` 이라 말줄임이 되지 않는다. 말줄임이 있는 목록은 `overflow-y-auto` 나 `VirtualScroll` 을 쓴다.

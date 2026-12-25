@@ -67,7 +67,7 @@ README 에 넣는 배지를 묶음으로 만들고 복사하는 사이트다. �
 - Google Fonts 칸은 `serif`, `monospace` 같은 일반 이름을 받지 않는다. hub 가 Inter 로 그리기 때문이다.
 - 입력의 한도는 시안이 아니라 옛 앱의 값이다. 시안에 없던 옛 설정은 `Advanced` 에 모두 두었다.
 - 아이콘 여덟 개(Vue, Nuxt, Node.js, Express, Spring, GitHub, Tailwind, Sass)는 시안의 배경에서 보이지 않아 옅은 배경과 검은 글자로 바꿨다.
-- `Fit width to text` 는 `tailwind` 의 `tracking-*` 와 `gap-*` 만 읽고 `css` 는 읽지 않는다.
+- `Fit width to text` 는 자간과 간격을 `css` 의 `letterSpacing`, `gap`, `columnGap`, `tailwind` 의 `tracking-*`, `gap-*` 순서로 읽는다. `gap-[10px]` 같은 임의 값은 숫자, `px`, `em`, `rem` 만 안다. 고정폭 Google 글꼴의 글자 폭은 `monospace-advance.constant.ts` 의 표에 있고, 표에 없고 이름에 Mono 도 없으면 고정폭이 아닌 글꼴로 잰다.
 - 얇은 점선은 PNG 2배와 3배에서 촘촘해지고 원뿔 그라데이션은 SVG 에서 줄이 보인다. 그리는 라이브러리의 알려진 차이라 화면에서 다른 형식을 권한다.
 - 스포이드는 브라우저가 지원할 때만 보인다. 내려받는 파일의 이름은 `badge.png` 다.
 - 아이콘은 `img` 로 넣는다. 파일끼리 `id` 가 겹쳐 문서에 직접 넣으면 그림이 깨질 수 있다.

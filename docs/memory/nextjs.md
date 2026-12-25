@@ -86,7 +86,7 @@
 | Next 서버의 `fetch` | `await response.arrayBuffer()` 로 끝까지 읽는다 | Next 가 GET 응답의 본문을 둘로 나눈다. 한쪽의 `body.cancel()` 은 다른 쪽이 끝날 때까지 기다려 요청이 멈춘다 |
 | 서비스 워커 | `await response.body?.cancel()` 로 닫는다 | 읽지 않고 두면 연결을 차지해 설치가 끝나지 않는다 |
 
-`fetch` 의 두 번째 인자에 `signal` 을 넘긴 요청은 Next 가 본문을 나누지 않는다. Next 밖에서 돌리는 스크립트로는 이 문제가 드러나지 않는다.
+`fetch` 의 두 번째 인자에 `signal` 을 넘긴 요청은 Next 가 본문을 나누지 않는다. `aws4fetch` 는 `signal` 을 `Request` 안에 넣으므로 여기에 들지 않는다. Next 밖에서 돌리는 스크립트로는 이 문제가 드러나지 않는다.
 
 ## 빌드와 검사
 

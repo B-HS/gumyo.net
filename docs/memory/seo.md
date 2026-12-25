@@ -35,6 +35,7 @@ trender 와 mail 은 `robots.txt` 가 `Disallow: /` 이고 화면에도 noindex 
 
 - **canonical**: 화면마다 자기 자신의 절대 주소를 적는다. 언어의 접두사까지 `getLocalizedUrl` 하나로 만든다. sitemap, hreflang, JSON-LD 의 주소도 같아야 한다.
 - **메타데이터**: 화면은 `createPageMetadata` 를 쓴다. Next 는 `openGraph`, `twitter`, `alternates` 를 layout 의 값과 합치지 않고 통째로 바꾼다. 일부만 적으면 나머지가 사라진다.
+- **미리보기 크기**: 색인하는 화면은 `max-image-preview: large` 와 `max-snippet: -1` 을 준다. `createRootMetadata` 가 넣는다.
 - **언어**: 언어가 여럿이면 hreflang 에 모든 언어와 `x-default` 를 넣는다. `x-default` 는 기본 언어다. resume 의 일본어는 주소가 `/jp` 여도 hreflang 은 `ja` 다.
 - **쪽 번호**: 목록의 2쪽부터도 자기 주소를 canonical 로 한다. 다음 쪽은 `<a href>` 로 잇는다. 끝없이 이어지는 목록만 있으면 뒤의 내용을 찾지 못한다. blog 의 로그에 `/log/page/{n}` 이 있는 이유다.
 - **없는 화면**: 응답 상태가 404 여야 한다. 그리기를 시작한 뒤에 `notFound()` 를 부르면 200 이 된다.
