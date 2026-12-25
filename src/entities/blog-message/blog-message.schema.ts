@@ -38,6 +38,16 @@ const messagePageSchema = z.object({
 
 export type MessagePage = z.infer<typeof messagePageSchema>
 
+const messageTimelineSchema = z.object({
+    content: z.array(messageRecordSchema),
+    nextCursor: z.string().nullable(),
+    totalElements: countSchema,
+})
+
+export type MessageTimeline = z.infer<typeof messageTimelineSchema>
+
+export type MessageTimelineQuery = { cursor?: string; limit?: number }
+
 const messageUserSchema = z.object({ userId: z.string(), userName: z.string().nullable(), userEmail: z.string().nullable() })
 
 const adminMessageRecordSchema = messageRecordSchema.omit({ images: true, user: true }).extend({
@@ -67,11 +77,14 @@ export const messageIdSchema = z.uuid()
 export const messageCreateRequestSchema = z.object({
     body: z.string().trim().min(1).max(MESSAGE_BODY_MAX_LENGTH),
     imageIds: z.array(z.uuid()),
+    id: messageIdSchema.optional(),
 })
 
 export type MessageCreateRequest = z.infer<typeof messageCreateRequestSchema>
 
 export const messagePageApiSchema = createApiDataSchema(messagePageSchema)
+
+export const messageTimelineApiSchema = createApiDataSchema(messageTimelineSchema)
 
 export const messageCreateApiSchema = createApiDataSchema(z.object({ id: z.string() }))
 

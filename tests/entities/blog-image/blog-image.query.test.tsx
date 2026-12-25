@@ -77,7 +77,7 @@ describe('올리기', () => {
         uploadBlogImages.mockResolvedValue({ uploaded: [UPLOADED], errors: [] })
 
         await act(() => result.current.upload.mutateAsync(FILES))
-        await act(() => result.current.remove.mutateAsync('asset-1'))
+        await act(() => result.current.remove.mutateAsync({ id: 'asset-1' }))
 
         expect(fetchBlogImageList).toHaveBeenCalledTimes(2)
         expect(queryClient.getQueryState(QUERY_KEY.VIEWER.ADMIN_POST_COUNTS)?.isInvalidated).toBe(false)
@@ -106,9 +106,9 @@ describe('지우기', () => {
         const { result } = await renderImages()
         fetchBlogImageList.mockReturnValue(refetch.promise)
 
-        act(() => result.current.remove.mutate('asset-1'))
+        act(() => result.current.remove.mutate({ id: 'asset-1', force: true }))
         await waitFor(() => expect(fetchBlogImageList).toHaveBeenCalledTimes(1))
-        expect(deleteBlogImage.mock.calls).toEqual([['asset-1']])
+        expect(deleteBlogImage.mock.calls).toEqual([['asset-1', { force: true }]])
         expect(result.current.remove.isPending).toBe(true)
 
         await act(async () => refetch.resolve([]))
@@ -120,7 +120,7 @@ describe('지우기', () => {
         onlineManager.setOnline(false)
         deleteBlogImage.mockRejectedValue(new ApiError('NETWORK'))
 
-        act(() => result.current.remove.mutate('asset-1'))
+        act(() => result.current.remove.mutate({ id: 'asset-1' }))
         await waitFor(() => expect(result.current.remove.error?.code).toBe('NETWORK'))
         expect(fetchBlogImageList).not.toHaveBeenCalled()
     })

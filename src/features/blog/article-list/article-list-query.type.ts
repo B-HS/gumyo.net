@@ -1,0 +1,14 @@
+import type { ArticleListStatus } from '@features/blog/article-list/article-list.constant'
+
+export type ArticleListSearchParams = Record<string, string | string[] | undefined>
+
+export type ArticleListQuery = {
+    categoryId?: number
+    tagIds: number[]
+    keyword?: string
+    isNoticeOnly: boolean
+    status?: ArticleListStatus
+    page: number
+}
+
+export type ArticleFilterOption = { id: number; label: string; count: number }

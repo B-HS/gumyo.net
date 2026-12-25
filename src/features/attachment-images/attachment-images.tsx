@@ -47,7 +47,7 @@ export const AttachmentImages: FC<AttachmentImagesProps> = ({ label, images, ope
                                 alt=''
                                 fallbackLabel={fallbackLabel}
                                 containerClassName='size-full min-h-0 [&[role=img]]:p-1'
-                                className='size-full object-cover'
+                                className='absolute inset-0 size-full object-cover opacity-100'
                             />
                         </button>
                         {hasNames ? (

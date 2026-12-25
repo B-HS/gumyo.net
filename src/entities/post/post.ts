@@ -1,5 +1,14 @@
 import 'server-only'
-import { postDetailApiSchema, postFeedApiSchema, postListApiSchema, type PostListQuery } from '@entities/post/post.schema'
+import { CATEGORY_CACHE_TAG } from '@entities/category/category'
+import {
+    postDetailApiSchema,
+    postFacetsApiSchema,
+    type PostFacetsQuery,
+    postFeedApiSchema,
+    postListApiSchema,
+    type PostListQuery,
+} from '@entities/post/post.schema'
+import { TAG_CACHE_TAG } from '@entities/tag/tag'
 import { fetchPublic, fetchPublicOrNull } from '@shared/api/hub-server-fetch'
 
 type PublicPostListQuery = Omit<PostListQuery, 'status' | 'isPublished' | 'isHide'>
@@ -20,8 +29,26 @@ export const getPostList = async ({ page, limit, keyword, categoryId, tagId, tag
     })
 }
 
+/**
+ * Counts public posts per category and tag under the given filter. `scopeTotal` ignores the filter.
+ * A keyword search is limited and never cached, as in `getPostList`.
+ */
+export const getPostFacets = async ({ keyword, categoryId, tagIds, tagMatch, isNotice }: PostFacetsQuery = {}) => {
+    const trimmedKeyword = keyword?.trim()
+
+    return fetchPublic('/api/blog/posts/facets', postFacetsApiSchema, {
+        query: { keyword: trimmedKeyword, categoryId, tagIds, tagMatch, isNotice },
+        tags: [POST_CACHE_TAG.LIST, CATEGORY_CACHE_TAG, TAG_CACHE_TAG],
+        isPerVisitor: Boolean(trimmedKeyword),
+    })
+}
+
+/** Reads one public post without counting a view. The browser reports views with `reportPostView`. */
 export const getPostDetail = async (postId: number) =>
-    fetchPublicOrNull(`/api/blog/posts/${postId}`, postDetailApiSchema, { tags: [POST_CACHE_TAG.LIST, POST_CACHE_TAG.DETAIL(postId)] })
+    fetchPublicOrNull(`/api/blog/posts/${postId}`, postDetailApiSchema, {
+        query: { track: false },
+        tags: [POST_CACHE_TAG.LIST, POST_CACHE_TAG.DETAIL(postId)],
+    })
 
 export const getPostFeed = async (limit?: number) =>
     fetchPublic('/api/blog/posts/feed', postFeedApiSchema, { query: { limit }, tags: [POST_CACHE_TAG.LIST] })

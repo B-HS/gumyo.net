@@ -22,6 +22,15 @@ describe('로그 쓰기', () => {
         expect(hub.readExpiredTags()).toEqual(['logs'])
     })
 
+    test('다시 보내도 하나만 만들도록 고른 번호를 싣고 형식이 틀리면 보내지 않는다', async () => {
+        hub.answer({ id: MESSAGE_ID })
+        const input = { body: '첫 로그', imageIds: [], id: MESSAGE_ID }
+
+        expect(await createMessageAction(input)).toMatchObject({ success: true })
+        expect(await createMessageAction({ ...input, id: 'log-1' })).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
+        expect(hub.requests.map(({ body }) => body)).toEqual([input])
+    })
+
     test('본문은 10000자까지 받는다', async () => {
         hub.answer({ id: MESSAGE_ID })
 

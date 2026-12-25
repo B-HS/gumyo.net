@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { PAGINATION, setUpFakeHub, VISITOR_ADDRESS } from '@tests/support/fake-hub'
-import { POST, POST_DETAIL } from '@tests/support/post-fixture'
+import { POST, POST_DETAIL, POST_FACETS } from '@tests/support/post-fixture'
 
-const { getPostDetail, getPostFeed, getPostList } = await import('@entities/post/post')
+const { getPostDetail, getPostFacets, getPostFeed, getPostList } = await import('@entities/post/post')
 
 const hub = setUpFakeHub()
 
@@ -32,8 +32,9 @@ describe('공개 글 목록', () => {
     })
 
     test('검색은 앞뒤 공백을 빼고 방문자 주소와 함께 캐시 없이 보낸다', async () => {
-        hub.answerPage([])
-        await getPostList({ keyword: ' bun test ' })
+        const found = { ...POST, match: { in: 'body', excerpt: '앞 bun test 뒤' } }
+        hub.answerPage([found])
+        expect(await getPostList({ keyword: ' bun test ' })).toMatchObject({ data: [found] })
 
         expect(hub.requests).toEqual([
             { method: 'GET', url: '/api/blog/posts?view=summary&keyword=bun+test', cookie: null, visitor: VISITOR_ADDRESS },
@@ -56,8 +57,33 @@ describe('공개 글 목록', () => {
     })
 })
 
+describe('조건별 글 수', () => {
+    test('목록과 같은 조건을 쿠키 없이 보내고 글, 카테고리, 태그가 바뀌면 다시 받는다', async () => {
+        hub.answer(POST_FACETS)
+
+        expect(await getPostFacets({ categoryId: 5, tagIds: '1,2', tagMatch: 'all', isNotice: 'false' })).toEqual(POST_FACETS)
+        expect(hub.requests).toEqual([
+            {
+                method: 'GET',
+                url: '/api/blog/posts/facets?categoryId=5&tagIds=1%2C2&tagMatch=all&isNotice=false',
+                cookie: null,
+                visitor: null,
+            },
+        ])
+        expect(hub.readFetchOptions()).toMatchObject({ next: { tags: ['posts', 'categories', 'tags'] } })
+    })
+
+    test('검색어가 있으면 방문자 주소와 함께 캐시 없이 보낸다', async () => {
+        hub.answer(POST_FACETS)
+        await getPostFacets({ keyword: ' bun ' })
+
+        expect(hub.requests[0]).toMatchObject({ url: '/api/blog/posts/facets?keyword=bun', cookie: null, visitor: VISITOR_ADDRESS })
+        expect(hub.readFetchOptions()).toMatchObject({ cache: 'no-store' })
+    })
+})
+
 describe('글 한 건과 피드', () => {
-    test('글은 목록과 그 글의 태그로 캐시한다', async () => {
+    test('글은 조회수를 세지 않고 받아 목록과 그 글의 태그로 캐시한다', async () => {
         const detail = {
             post: POST_DETAIL,
             prev: null,
@@ -66,7 +92,7 @@ describe('글 한 건과 피드', () => {
         hub.answer(detail)
 
         expect(await getPostDetail(7)).toEqual(detail)
-        expect(hub.requests[0]?.url).toBe('/api/blog/posts/7')
+        expect(hub.requests[0]?.url).toBe('/api/blog/posts/7?track=false')
         expect(hub.readFetchOptions()).toMatchObject({ next: { tags: ['posts', 'post:7'] } })
     })
 

@@ -622,28 +622,29 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 확인할 것:
 
-- [ ] 배너 자르기 스크립트의 입력(`banner.jpeg`)과 출력(`log-banner-strip.jpeg`) 경로를 고쳤다. 원본을 함께 옮겨야 다시 만들 수 있다
-- [ ] `src/shared` 의 SEO 코드가 `entities` 를 가져오지 않는다. 글 데이터는 인자로 받는다
-- [ ] `/api/auth/*` 를 hub 로 넘기는 규칙이 hub 로그인을 쓰는 다섯 사이트(blog, calendar, gumyo, resume, storage)의 Host 에만 걸린다. iidx-rank 와 trip 에는 걸리지 않는다. 걸리면 두 사이트의 로그인을 가로챈다. trender 는 로그인 방식이 정해지면 더한다
-- [ ] `/article/<번호>.md` 가 마크다운 원문을 준다
-- [ ] 정적으로 만드는 화면의 layout 이 쿠키나 요청 머리글을 읽지 않는다. `dynamic = 'error'` 라서 빌드가 실패한다. 사이트는 경로로만 구분한다
-- [ ] 통계를 켜는 조건을 `BLOG_ANALYTICS_ENABLED` 로 바꿨다. 지금은 Vercel 에서만 켜져 서버를 옮기면 오류 없이 꺼진다. 측정 태그는 blog 의 layout 에만 둔다
-- [ ] 검색 엔진 소유 확인 값은 blog 에만 들어간다. 이름에 `BLOG_` 를 붙인다
-- [ ] 개발용 이미지 주소(`IMAGE_DEV_ORIGIN`)는 값이 있을 때만 받는다. `VERCEL` 조건을 지우고 `NODE_ENV` 로 바꾸지 않는다. 설정 파일과 판정 함수 두 곳을 함께 바꾼다
-- [ ] 저장하지 못한 글의 백업 키 `bblog:editor-backup:` 를 유지했다. 관리 화면은 편집기를 따로 열지 않고 blog 의 편집 주소로 보낸다
-- [ ] 새 글 저장, 태그 추가, 발행을 이어서 했을 때 입력이 남는다. 첫 저장 뒤 주소만 바꾸고 다음 Server Action 을 새 주소로 보낸다
-- [ ] `/write` 와 `/edit/<번호>` 사이를 문서를 새로 불러오지 않고 오간다. 편집 중인 값을 브라우저의 전역 변수로 넘긴다
-- [ ] 300,000자 글이 저장된다. Server Action 의 본문 제한이 2MB 여야 한다
-- [ ] 편집 화면의 높이가 머리글 높이와 맞는다
-- [ ] 한 화면에 `data-slot='post-detail-body'` 가 하나다. 목차가 문서 전체에서 이 이름을 찾는다
-- [ ] 글 상세의 옆 열이 고정된 채 스크롤된다. 창 전체가 스크롤되는 것을 전제로 한다
-- [ ] 공통으로 올린 목록과 없음 화면에 `/article` 이나 `/` 가 직접 적혀 있지 않다. 주소는 속성으로 받는다
-- [ ] 댓글의 작성자 표시는 글 작성자의 `id` 를 속성으로 받는다. 지금은 blog 주인의 `id` 하나로 판정한다
-- [ ] 로그의 조회 주소는 `getMessagePagePath(userId)` 로 만든다. `OWNER_USER_ID` 는 `src/shared/blog/constants/site.ts` 에 두고 blog 가 인자로 넘긴다. 공통 코드가 blog 폴더를 가져오지 않게 하려는 것이다
-- [ ] 코드를 모르는 409 를 글 충돌로 바꾸는 규칙은 blog 의 글 저장에만 남겼다
-- [ ] `features` 에서 조회와 Server Action 을 직접 부르던 파일을 `widgets` 로 올렸다. 편집기, 로그, 댓글, 머리글의 계정 칸이 여기에 든다
-- [ ] 모바일에서 입력창이 16px 이 되면서 높이가 `h-9` 인 검색창과 제목 칸이 잘리지 않는다
-- [ ] `feed.xml`, sitemap, canonical 의 주소가 `BLOG_SITE_URL` 이나 사이트 표에서 나온다
+- [x] 배너 자르기 스크립트의 입력(`banner.jpeg`)과 출력(`log-banner-strip.jpeg`) 경로를 고쳤다. 원본을 함께 옮겨야 다시 만들 수 있다
+- [x] `src/shared` 의 SEO 코드가 `entities` 를 가져오지 않는다. 글 데이터는 인자로 받는다
+- [x] `/api/auth/*` 를 hub 로 넘기는 규칙이 hub 로그인을 쓰는 다섯 사이트(blog, calendar, gumyo, resume, storage)의 Host 에만 걸린다. iidx-rank 와 trip 에는 걸리지 않는다. 걸리면 두 사이트의 로그인을 가로챈다. trender 는 로그인 방식이 정해지면 더한다
+- [x] `/article/<번호>.md` 가 마크다운 원문을 준다
+- [x] 정적으로 만드는 화면의 layout 이 쿠키나 요청 머리글을 읽지 않는다. `dynamic = 'error'` 라서 빌드가 실패한다. 사이트는 경로로만 구분한다
+- [x] 통계를 켜는 조건을 `BLOG_ANALYTICS_ENABLED` 로 바꿨다. 지금은 Vercel 에서만 켜져 서버를 옮기면 오류 없이 꺼진다. 측정 태그는 blog 의 layout 에만 둔다
+- [x] 검색 엔진 소유 확인 값은 blog 에만 들어간다. 이름에 `BLOG_` 를 붙인다
+- [x] 개발용 이미지 주소(`IMAGE_DEV_ORIGIN`)는 값이 있을 때만 받는다. `VERCEL` 조건을 지우고 `NODE_ENV` 로 바꾸지 않는다. 설정 파일과 판정 함수 두 곳을 함께 바꾼다
+- [x] 저장하지 못한 글의 백업 키 `bblog:editor-backup:` 를 유지했다
+- [ ] 관리 화면은 편집기를 따로 열지 않고 blog 의 편집 주소로 보낸다
+- [x] 새 글 저장, 태그 추가, 발행을 이어서 했을 때 입력이 남는다. 첫 저장 뒤 주소만 바꾸고 다음 Server Action 을 새 주소로 보낸다
+- [x] `/write` 와 `/edit/<번호>` 사이를 문서를 새로 불러오지 않고 오간다. 편집 중인 값을 브라우저의 전역 변수로 넘긴다
+- [x] 300,000자 글이 저장된다. Server Action 의 본문 제한이 2MB 여야 한다
+- [x] 편집 화면의 높이가 머리글 높이와 맞는다
+- [x] 한 화면에 `data-slot='post-detail-body'` 가 하나다. 목차가 문서 전체에서 이 이름을 찾는다
+- [x] 글 상세의 옆 열이 고정된 채 스크롤된다. 창 전체가 스크롤되는 것을 전제로 한다
+- [x] 공통으로 올린 목록과 없음 화면에 `/article` 이나 `/` 가 직접 적혀 있지 않다. 주소는 속성으로 받는다
+- [x] 댓글의 작성자 표시는 hub 가 주는 `isAuthor` 로 판정한다. 값이 없을 때만 blog 주인의 `id` 와 비교한다
+- [x] 로그의 조회 주소는 `getMessagePagePath(userId)` 로 만든다. `OWNER_USER_ID` 는 `src/shared/blog/constants/site.ts` 에 두고 blog 가 인자로 넘긴다. 공통 코드가 blog 폴더를 가져오지 않게 하려는 것이다
+- [x] 코드를 모르는 409 를 글 충돌로 바꾸는 규칙은 blog 의 글 저장에만 남겼다
+- [x] `features` 에서 조회와 Server Action 을 직접 부르던 파일을 `widgets` 로 올렸다. 편집기, 로그, 댓글, 머리글의 계정 칸이 여기에 든다
+- [x] 모바일에서 입력창이 16px 이 되면서 높이가 `h-9` 인 검색창과 제목 칸이 잘리지 않는다
+- [x] `feed.xml`, sitemap, canonical 의 주소가 `BLOG_SITE_URL` 이나 사이트 표에서 나온다
 
 ## iidx-rank
 

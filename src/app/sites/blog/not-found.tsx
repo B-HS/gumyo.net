@@ -2,6 +2,7 @@ import { House, Newspaper } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Button } from '@sharpening/core/components/button'
+import { ARTICLE_LIST_PATH } from '@shared/blog/constants/article-path'
 import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 const TITLE = '페이지를 찾을 수 없습니다'
@@ -18,7 +19,7 @@ const NotFoundPage = () => (
                 </Link>
             </Button>
             <Button asChild variant='outline'>
-                <Link href='/article'>
+                <Link href={ARTICLE_LIST_PATH}>
                     <Newspaper aria-hidden='true' />글 목록
                 </Link>
             </Button>

@@ -69,6 +69,9 @@ export const setUpFakeHub = () => {
         answerPage: (data: readonly unknown[]) => {
             respond = () => Response.json({ success: true, data, pagination: PAGINATION })
         },
+        answerEmpty: () => {
+            respond = () => new Response(null, { status: 204 })
+        },
         reject: (code: string, status: number) => {
             respond = () => createErrorResponse(status, code, '거절')
         },

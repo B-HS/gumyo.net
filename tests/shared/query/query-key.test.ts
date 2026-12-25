@@ -46,6 +46,10 @@ test('로그 목록은 사용자마다 다른 키를 쓴다', () => {
     expect(QUERY_KEY.BLOG_MESSAGE.PAGE(USER_ID, 2)).toEqual(['message', 'page', USER_ID, 2])
 })
 
+test('모든 글쓴이의 로그는 이어 읽는 위치마다 다른 키를 쓴다', () => {
+    expect(QUERY_KEY.BLOG_MESSAGE.TIMELINE({ cursor: 'next', limit: 10 })).toEqual(['message', 'timeline', { cursor: 'next', limit: 10 }])
+})
+
 describe('앞부분으로 한 번에 다루기', () => {
     test.each<[string, QueryKey, readonly QueryKey[]]>([
         ['관리자용 조회', QUERY_KEY.VIEWER.ALL, [QUERY_KEY.VIEWER.ADMIN_POST_COUNTS, QUERY_KEY.VIEWER.IMAGES, QUERY_KEY.VIEWER.COMMENTS(3)]],

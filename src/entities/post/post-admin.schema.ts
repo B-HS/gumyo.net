@@ -1,5 +1,12 @@
 import { z } from 'zod'
-import { postDetailSchema, postFlagsSchema, postListItemSchema, postStatusSchema } from '@entities/post/post.schema'
+import {
+    postDetailSchema,
+    postFlagsSchema,
+    postImageMetaSchema,
+    postListItemSchema,
+    postStatusSchema,
+    postTagRefSchema,
+} from '@entities/post/post.schema'
 import {
     countSchema,
     createApiDataSchema,
@@ -23,6 +30,7 @@ const postContentInputSchema = postFlagsSchema.extend({
 export const postCreateRequestSchema = postContentInputSchema.partial().extend({
     isPublished: z.boolean().optional(),
     publishedAt: offsetIsoDateStringSchema.nullable().optional(),
+    createKey: z.uuid().optional(),
 })
 
 export type PostCreateRequest = z.infer<typeof postCreateRequestSchema>
@@ -45,6 +53,10 @@ const postDraftSchema = postContentInputSchema.extend({
     revision: z.number().int(),
     baseRevision: z.number().int(),
     isStale: z.boolean(),
+    categoryName: z.string().nullable().optional(),
+    tags: z.array(postTagRefSchema).optional(),
+    images: z.array(postImageMetaSchema).optional(),
+    readingMinutes: z.number().int().positive().optional(),
 })
 
 const postEditorResponseSchema = z.object({ post: postDetailSchema, draft: postDraftSchema.nullable(), revision: z.string() })

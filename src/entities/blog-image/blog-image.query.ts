@@ -28,8 +28,8 @@ export const useUploadBlogImages = () => {
 export const useDeleteBlogImage = () => {
     const queryClient = useQueryClient()
 
-    return useMutation<void, ApiError, string>({
-        mutationFn: (id) => deleteBlogImage(id),
+    return useMutation<void, ApiError, { id: string; force?: boolean }>({
+        mutationFn: ({ id, force }) => deleteBlogImage(id, { force }),
         networkMode: 'always',
         onSuccess: () => refetchBlogImageList(queryClient),
     })
