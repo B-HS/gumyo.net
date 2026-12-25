@@ -953,21 +953,21 @@ hub 의 테이블을 만들 때 확인할 것:
 | --- | --- |
 | `db/index.ts`, `db/schema.ts` | `src/shared/luck/server/db/` |
 | `repository/`, `services/{lotto,episode}-service.ts`, `services/dhlottery-client.ts` | `src/entities/luck/` |
-| `lib/{format,number-range}.ts` | `src/shared/luck/lib/` |
-| `lib/number-frequency.ts` | `src/entities/luck/` |
+| `lib/format.ts` | `src/shared/luck/lib/` |
+| `lib/number-frequency.ts` | `src/entities/luck/number-summary.ts` 로 다시 썼다 |
 | `lib/lru-cache.ts`, `lib/cache-header.ts` | [서버 문서](./shared/server-infra.md) 의 "luck 의 캐시와 요청 제한" |
 | `router/api.ts`, `router/og.ts` | `src/app/sites/luck/{api,og}/` |
 | `router/pages.tsx`, `ui/` | `src/widgets/luck/`, `src/features/luck/` 로 다시 쓴다 |
 | `db/seed.ts` | `scripts/luck/seed-episodes.ts` |
 | `drizzle.config.ts` | `drizzle/luck/drizzle.config.ts` |
 
-`number-frequency.ts` 는 `services/lotto-service.ts` 의 `LottoResult` 타입을 가져온다. `src/shared` 에 두면 의존 방향이 거꾸로 되므로 그 타입과 같은 폴더에 둔다.
+옮겼다. 결정과 함정, 도메인을 옮기기 전에 확인할 것은 [luck 문서](../sites/luck.md)에 있다.
 
-지울 것: `app.ts`, `server.ts`, `entry/`, `scripts/build-vercel.ts`, `lib/rate-limiter.ts`, `ui/theme.ts`, `vercel.json`.
+지울 것: `lib/number-range.ts`(새 시안에 공 색이 없다), `app.ts`, `server.ts`, `entry/`, `scripts/build-vercel.ts`, `lib/rate-limiter.ts`, `ui/theme.ts`, `vercel.json`.
 
 | 지금 시험 | 할 일 |
 | --- | --- |
-| `lib/format`, `lib/number-range` | `tests/shared/luck/` 로 옮긴다 |
+| `lib/format` | `tests/shared/luck/` 로 옮긴다 |
 | `repository/*`, `services/lotto-service` | `tests/entities/luck/` 로 옮긴다 |
 | `router/og` | `tests/app/luck/` 로 옮기고 route 를 직접 부른다 |
 | `router/pages` | 메타데이터는 `tests/app/luck/`, 대체 회차 규칙은 `tests/widgets/luck/` |
@@ -976,27 +976,27 @@ hub 의 테이블을 만들 때 확인할 것:
 
 다시 쓰기 전에 만들 시험이다. 지금 없는 것이라 바뀌어도 알 수 없다.
 
-- [ ] `/api/lotto/<회차>`: 200, 400, 404 와 오류의 모양
-- [ ] `/api/episodes`: `limit` 1~100 과 `offset` 0~10000 의 보정
-- [ ] `/og/<회차>`: 200, PNG, 1200x630, `Cache-Control`
-- [ ] `/episode/<회차>`: 잘못된 번호는 `/` 로 보낸다
-- [ ] 최근 20회를 내림차순으로 읽는 조회
-- [ ] 메모리 캐시에서 답하는 경우와 같은 회차를 동시에 부르는 경우
+- [x] `/api/lotto/<회차>`: 200, 400, 404 와 오류의 모양
+- [x] `/api/episodes`: `limit` 1~100 과 `offset` 0~10000 의 보정
+- [x] `/og/<회차>`: 200, PNG, 1200x630, `Cache-Control`
+- [x] `/episode/<회차>`: 잘못된 번호는 `/` 로 보낸다
+- [x] 최근 20회를 내림차순으로 읽는 조회
+- [x] 메모리 캐시에서 답하는 경우와 같은 회차를 동시에 부르는 경우
 
 확인할 것:
 
-- [ ] 시험용 DB 를 만드는 SQL 이 두 파일에 복사돼 있다. `tests/support/luck/` 하나로 모으고 기준 마이그레이션을 적용하게 바꾼다
-- [ ] 회차 예시를 만드는 함수도 세 파일에 복사돼 있다. `tests/support/luck/` 로 모은다
-- [ ] 첫 화면의 최신 회차가 빌드할 때의 회차로 굳지 않는다
-- [ ] 최신 회차의 결과가 아직 없으면 직전 회차를 보인다
-- [ ] canonical 과 공유 이미지의 주소를 사이트 표에서 만든다. 지금은 요청의 주소로 만들어 프록시 뒤에서 달라진다
-- [ ] `@libsql/client` 를 0.18 로 올린 뒤 저장과 조회를 다시 확인했다. 시험은 기본판, 운영은 `/http` 판을 써서 시험만으로는 차이를 잡지 못한다
-- [ ] 회차를 넣는 스크립트가 한국 날짜로 계산한다. UTC 보다 느린 시간대에서 돌리면 추첨일이 하루 밀린다
-- [ ] 글꼴을 읽지 못한 OG 이미지가 정상 응답으로 나가지 않는다
-- [ ] CSP 를 새로 정했다. 지금 값은 Next 의 인라인 스크립트를 막는다. 다른 사이트의 favicon 을 위한 예외도 뺀다
-- [ ] CORS 는 `/api` 와 `/og` 에만 걸린다
+- [x] 시험용 DB 를 만드는 SQL 이 두 파일에 복사돼 있다. `tests/support/luck/` 하나로 모으고 기준 마이그레이션을 적용하게 바꾼다
+- [x] 회차 예시를 만드는 함수도 세 파일에 복사돼 있다. `tests/support/luck/` 로 모은다
+- [x] 첫 화면의 최신 회차가 빌드할 때의 회차로 굳지 않는다
+- [x] 최신 회차의 결과가 아직 없으면 직전 회차를 보인다
+- [x] canonical 과 공유 이미지의 주소를 사이트 표에서 만든다. 지금은 요청의 주소로 만들어 프록시 뒤에서 달라진다
+- [ ] `@libsql/client` 를 0.18 로 올린 뒤 저장과 조회를 다시 확인했다. 로컬 파일 DB 로는 확인했다. 원격 DB 는 확인하지 않았다
+- [x] 회차를 넣는 스크립트가 한국 날짜로 계산한다. UTC 보다 느린 시간대에서 돌리면 추첨일이 하루 밀린다
+- [x] 글꼴을 읽지 못한 OG 이미지가 정상 응답으로 나가지 않는다
+- [x] CSP 를 새로 정했다. 지금 값은 Next 의 인라인 스크립트를 막는다. 다른 사이트의 favicon 을 위한 예외도 뺀다
+- [x] CORS 는 `/api` 와 `/og` 에만 걸린다
 - [ ] 금액 칸은 64비트 정수다. DB 를 바꾸게 되면 총 당첨금이 32비트를 넘는다
-- [ ] 당첨번호 시험은 이름이 "당첨번호" 인 목록 안에서만 찾는다. 새 시안의 로또 용지에 1~45 가 모두 나온다
+- [x] 당첨번호 시험은 이름이 "당첨번호" 인 목록 안에서만 찾는다. 새 시안의 로또 용지에 1~45 가 모두 나온다
 
 ## 이 문서에서 새로 정한 이름
 
