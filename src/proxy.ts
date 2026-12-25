@@ -8,7 +8,7 @@ import { redirectToLogin } from '@shared/proxy/session-step'
 import { findSiteByHost, isProductionHost } from '@shared/server/site-origin'
 
 const HEALTH_PATH = '/api/health'
-const API_PATH = /^\/api(?:\/|$)/
+const ROUTE_HANDLER_PATH = /^\/(?:api|og)(?:\/|$)/
 const HUB_AUTH_PATH = /^\/api\/auth(?:\/|$)/
 const OUTER_SLASHES = /^\/+|\/+$/g
 const PERMANENT_REDIRECT = 308
@@ -61,7 +61,7 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
     if (isHubAuthForwarded && HUB_AUTH_PATH.test(pathname)) return NextResponse.rewrite(createServerHubUrl(`${pathname}${search}`))
 
     const isFile = pathname.includes('.') && !dottedPagePattern?.test(pathname)
-    const isPage = !isFile && !API_PATH.test(pathname)
+    const isPage = !isFile && !ROUTE_HANDLER_PATH.test(pathname)
     const localeStep = isPage ? resolveLocale?.(request) : undefined
     if (localeStep?.kind === 'redirect') return localeStep.response
 

@@ -1,0 +1,173 @@
+.trip-print-surface {
+    --trip-print-ink: #171717;
+    --trip-print-muted: #6b6b6b;
+    --trip-print-line: #d6d4cf;
+    --trip-print-soft: #f3f2ee;
+    --sp-background: #fff;
+    --sp-card: #fff;
+    --sp-card-foreground: var(--trip-print-ink);
+    --sp-foreground: var(--trip-print-ink);
+    --sp-muted: var(--trip-print-soft);
+    --sp-muted-foreground: var(--trip-print-muted);
+    --sp-border: var(--trip-print-line);
+    --sp-input: var(--trip-print-line);
+    --sp-primary: var(--trip-print-ink);
+    --sp-primary-foreground: #fff;
+    --sp-font-sans:
+        ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+        'Noto Sans KR', 'Malgun Gothic', 'Noto Sans', sans-serif;
+    --sp-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    --sp-success: oklch(0.6 0.118 184.704);
+    font-family: var(--sp-font-sans);
+    word-break: normal;
+    overflow-wrap: normal;
+    color: var(--trip-print-ink);
+    background: #fff;
+}
+
+.trip-print-canvas {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.trip-print-page {
+    box-sizing: border-box;
+    width: min(100%, 210mm);
+    min-height: 297mm;
+    overflow: visible;
+    background: #fff;
+    color: var(--trip-print-ink);
+    box-shadow: var(--sp-shadow-md);
+}
+
+.trip-print-page-inner {
+    box-sizing: border-box;
+    min-height: 297mm;
+    padding: 14mm 13mm 12mm;
+}
+
+.trip-print-card {
+    box-sizing: border-box;
+    min-width: 0;
+    background: #fff;
+    padding: 2.5mm 3mm;
+}
+
+.trip-print-completed {
+    opacity: 0.62;
+}
+
+.trip-print-url {
+    color: var(--trip-print-ink);
+    overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 639px) {
+    .trip-print-canvas {
+        gap: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .trip-print-page {
+        min-height: auto;
+    }
+
+    .trip-print-page-inner {
+        min-height: auto;
+        padding: 10mm 7mm 8mm;
+    }
+}
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 0;
+    }
+
+    :root:has(.trip-print-surface) {
+        scroll-behavior: auto;
+        background: #fff !important;
+    }
+
+    :root:has(.trip-print-surface) body {
+        background: #fff !important;
+        color: #111 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    [data-page-transition='true'] {
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .trip-print-canvas {
+        display: block;
+        width: auto;
+        padding: 0;
+    }
+
+    .trip-print-page {
+        width: 210mm;
+        height: auto;
+        min-height: 297mm;
+        overflow: visible;
+        margin: 0;
+        box-shadow: none;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .trip-print-page:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .trip-print-page-inner {
+        width: 210mm;
+        height: auto;
+        min-height: 297mm;
+        padding: 14mm 13mm 12mm;
+    }
+
+    .trip-print-section,
+    .trip-print-schedule-row,
+    .trip-print-facts,
+    .trip-print-info-table,
+    .trip-print-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .trip-print-day .trip-print-page-inner {
+        gap: 2.5mm;
+    }
+
+    .trip-print-density-compact .trip-print-page-inner {
+        font-size: 9pt;
+        gap: 2mm;
+    }
+
+    .trip-print-density-compact .trip-print-card {
+        padding: 1.8mm 2.3mm;
+    }
+
+    .trip-print-density-tight .trip-print-page-inner {
+        font-size: 8pt;
+        line-height: 1.25;
+        gap: 1.5mm;
+        padding: 8mm 13mm 4mm;
+    }
+
+    .trip-print-density-tight .trip-print-card {
+        padding: 0.8mm 1.6mm;
+    }
+
+    .trip-print-surface a {
+        color: #111 !important;
+    }
+}

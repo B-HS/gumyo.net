@@ -1,4 +1,4 @@
-import type { ElementType, FC, ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import Link from 'next/link'
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem } from '@sharpening/core/components/pagination'
@@ -6,6 +6,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { clampPage, getPaginationItems } from '@shared/lib/pagination'
 import { BottomBar, type BottomBarProps } from '@shared/ui/bottom-bar'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { PageNavLink } from '@shared/ui/page-nav-link'
 import { RatioText } from '@shared/ui/ratio-text'
 
@@ -31,7 +32,7 @@ export type PageNavProps = {
     hasEdgeLinks?: boolean
     isDisabled?: boolean
     prefetch?: boolean
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 } & ({ getHref: (page: number) => string } | { onPageChange: (page: number) => void })
 

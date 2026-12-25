@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import type { ComponentProps, ElementType, FC, ReactNode } from 'react'
+import type { ComponentProps, FC, ReactNode } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
 import { BAR_CELL_STATE_CLASS, BAR_LINE_CLASS } from '@shared/ui/bar-cell-class.constant'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type BarLine = keyof typeof BAR_LINE_CLASS
 
@@ -25,7 +26,7 @@ export type BarButtonProps = Omit<ComponentProps<typeof Button>, 'variant' | 'si
         /** Blocks the button as `disabled` does, but keeps its focus. For a button that its own press turns off. */
         isBlocked?: boolean
         href?: string
-        linkComponent?: ElementType
+        linkComponent?: LinkComponentType
     }
 
 const TONE_VARIANT = { default: 'ghost', primary: 'default', signal: 'signal' } as const

@@ -1,9 +1,9 @@
-import type { ElementType, FC } from 'react'
+import type { ComponentType, FC, PropsWithChildren } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 
 export type StepListProps = {
     steps: readonly { id: string; title: string; description: string }[]
-    contentComponent?: ElementType
+    contentComponent?: 'div' | ComponentType<PropsWithChildren<{ className?: string }>>
     className?: string
 }
 

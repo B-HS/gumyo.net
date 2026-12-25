@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import type { ElementType, FC, ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LIST_ROW_HEIGHT } from '@shared/ui/list-row-height.constant'
 import { LIST_ROW_LINK_CLASS, LIST_ROW_LINK_TITLE_SEPARATOR, LIST_ROW_SLOT_CLASS } from '@shared/ui/list-row-link.constant'
 import { UserAvatar } from '@shared/ui/user-avatar'
@@ -14,7 +15,7 @@ export type UserRowProps = {
     isRowLink?: boolean
     trailing?: ReactNode
     action?: ReactNode
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 }
 

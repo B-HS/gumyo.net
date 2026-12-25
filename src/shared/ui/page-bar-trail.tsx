@@ -1,4 +1,4 @@
-import { Fragment, type ElementType, type FC } from 'react'
+import { Fragment, type FC } from 'react'
 import Link from 'next/link'
 import {
     Breadcrumb,
@@ -9,11 +9,12 @@ import {
     BreadcrumbSeparator,
 } from '@sharpening/core/components/breadcrumb'
 import { cn } from '@sharpening/core/lib/cn'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type PageBarTrailProps = {
     label: string
     items: readonly { label: string; href?: string }[]
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 }
 

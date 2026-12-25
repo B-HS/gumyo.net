@@ -1,12 +1,13 @@
 import { LogIn } from 'lucide-react'
 import Link from 'next/link'
-import type { ElementType, FC, MouseEvent } from 'react'
+import type { FC, MouseEvent } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { SIDEBAR_CELL_CLASS, SIDEBAR_CELL_STATE_CLASS } from '@features/app-shell/sidebar-cell-class.constant'
 import { SITE_TRACK } from '@shared/constants/site-track'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
 export type LoginCellProps = {
@@ -16,7 +17,7 @@ export type LoginCellProps = {
     isPending?: boolean
     pendingLabel?: string
     isCurrent?: boolean
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
 } & ({ href: string; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void } | { href?: undefined; onClick: () => void })
 
 const getPendingClass = (isSidebar: boolean, isCollapsed: boolean) => {

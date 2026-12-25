@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import type { ElementType, FC, ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { typographyVariants } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LIST_ROW_LINK_CLASS } from '@shared/ui/list-row-link.constant'
 
 export type FactTile = {
@@ -16,7 +17,7 @@ export type FactTile = {
 export type FactTilesProps = {
     items: readonly FactTile[]
     size?: 'related' | 'value' | 'key'
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 }
 

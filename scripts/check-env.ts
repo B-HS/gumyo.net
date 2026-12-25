@@ -1,6 +1,6 @@
 type EnvCheck = { site: string; read: () => unknown }
 
-const ENV_CHECKS: readonly EnvCheck[] = []
+const ENV_CHECKS: readonly EnvCheck[] = [{ site: 'trip', read: async () => (await import('@shared/trip/server/env')).checkEnv() }]
 
 /**
  * Reads the environment of every site and returns one message per failed site.

@@ -16,12 +16,14 @@ RUN --mount=type=cache,target=/root/.bun/install/cache \
 
 COPY . .
 
-# 브라우저 코드에 들어가는 공개 값이다. 비밀 값을 ARG 로 받지 않는다
+# 브라우저 코드와 next.config.ts 의 그림 허용 주소에 들어가는 공개 값이다. 비밀 값을 ARG 로 받지 않는다
 ARG NEXT_PUBLIC_HUB_API_URL
 ARG NEXT_PUBLIC_HUB_UPLOAD_URL
+ARG TRIP_R2_PUBLIC_BASE_URL
 ARG NEXT_DEPLOYMENT_ID
 ENV NEXT_PUBLIC_HUB_API_URL=$NEXT_PUBLIC_HUB_API_URL \
     NEXT_PUBLIC_HUB_UPLOAD_URL=$NEXT_PUBLIC_HUB_UPLOAD_URL \
+    TRIP_R2_PUBLIC_BASE_URL=$TRIP_R2_PUBLIC_BASE_URL \
     NEXT_DEPLOYMENT_ID=$NEXT_DEPLOYMENT_ID
 
 # BuildKit 은 secret 의 값이 바뀌어도 캐시를 다시 쓴다. 키의 SHA-256 앞 12자리를 받아 키가 바뀌면 다시 빌드하게 한다

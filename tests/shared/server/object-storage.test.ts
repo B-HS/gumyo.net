@@ -131,6 +131,27 @@ describe('다시 시도', () => {
         ])
     })
 
+    test('시간 제한이 지나면 답이 없는 요청을 끊고 실패한다', async () => {
+        sendRequest.mockImplementation(
+            Object.assign(
+                async (...args: Parameters<typeof fetch>) => {
+                    const { signal } = new Request(...args)
+                    signal.throwIfAborted()
+                    return new Promise<Response>((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+                },
+                { preconnect: fetch.preconnect },
+            ),
+        )
+        const limited = createObjectStorage({
+            bucketUrl: 'https://storage.example.test/bucket',
+            accessKeyId: 'key-id',
+            secretAccessKey: 'secret',
+            timeoutMs: 10,
+        })
+
+        await expect(limited.delete(KEY)).rejects.toMatchObject(STORAGE_ERROR)
+    })
+
     test('그 밖의 거절은 다시 보내지 않는다', async () => {
         answer(403)
         await storage.get(KEY)

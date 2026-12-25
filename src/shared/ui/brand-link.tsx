@@ -1,14 +1,15 @@
 import Link from 'next/link'
-import type { ComponentProps, ElementType, FC } from 'react'
+import type { ComponentProps, FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { SITE_TRACK } from '@shared/constants/site-track'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type BrandLinkProps = Omit<ComponentProps<'a'>, 'children' | 'href'> & {
     name: string
     shortName?: string
     href?: string
     variant?: 'header' | 'sidebar'
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
 }
 
 const VARIANT_CLASS = {

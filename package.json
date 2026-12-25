@@ -87,7 +87,10 @@
         "format:check": "prettier --check .",
         "check:imports": "bun scripts/check-imports.ts",
         "check:env": "bun --conditions=react-server scripts/check-env.ts",
-        "prepare:deploy": "bun scripts/prepare-deploy.ts"
+        "prepare:deploy": "bun scripts/prepare-deploy.ts",
+        "db:migrate:trip": "bun --conditions=react-server scripts/trip/migrate.ts",
+        "db:seed:trip": "bun --conditions=react-server scripts/trip/seed.ts",
+        "admin:set:trip": "bun --conditions=react-server scripts/trip/set-admin.ts"
     },
     "dependencies": {
         "@ai-sdk/anthropic": "^4.0.53",

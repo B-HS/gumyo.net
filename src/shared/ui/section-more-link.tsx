@@ -1,16 +1,17 @@
-import type { ElementType, FC } from 'react'
+import type { FC } from 'react'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import type { LinkTargetProps } from '@shared/ui/bar-button'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type SectionMoreLinkProps = LinkTargetProps & {
     href: string
     label: string
     ariaLabel?: string
     variant: 'cell' | 'foot'
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 }
 

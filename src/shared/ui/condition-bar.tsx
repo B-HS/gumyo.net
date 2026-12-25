@@ -1,6 +1,6 @@
 'use client'
 
-import type { ElementType, FC, ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { RotateCcw, X } from 'lucide-react'
 import Link from 'next/link'
 import { Badge } from '@sharpening/core/components/badge'
@@ -9,6 +9,7 @@ import { Typography } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LinkPending } from '@shared/ui/link-pending'
 import { listNearControls } from '@shared/ui/list-near-controls'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
@@ -19,7 +20,7 @@ export type ConditionBarProps = {
     labels: { eyebrow?: string; list: string; remove: string; reset: string }
     items: readonly ConditionBarItem[]
     result?: ReactNode
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 } & ({ resetHref: string } | { onReset: () => void })
 

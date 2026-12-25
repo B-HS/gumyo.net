@@ -1,13 +1,1528 @@
 {
+    "common": {
+        "nav": {
+            "home": "홈",
+            "explore": "탐색",
+            "boards": "게시판",
+            "boardsAll": "게시판 전체",
+            "trips": "트립 목록",
+            "newTrip": "새 트립",
+            "developers": "개발자 API",
+            "mainMenu": "주요 메뉴",
+            "favorites": "즐겨찾기",
+            "favoritesEmpty": "목록에서 별표를 눌러 추가하세요",
+            "openNav": "탐색 메뉴 열기",
+            "navigationMenu": "탐색 메뉴",
+            "navigationMenuDescription": "트립의 주요 화면으로 이동합니다.",
+            "expandSidebar": "사이드바 펼치기",
+            "collapseSidebar": "사이드바 접기",
+            "favoritesFailed": "즐겨찾기를 불러오지 못했습니다"
+        },
+        "userMenu": {
+            "accountMenu": "계정 메뉴 열기",
+            "profile": "내 프로필",
+            "profileSettings": "프로필 설정",
+            "aiSettings": "AI 설정",
+            "apiSettings": "API 토큰",
+            "signOut": "로그아웃",
+            "signOutFailed": "로그아웃하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+            "reduceMotion": "모션 줄이기"
+        },
+        "actions": {
+            "start": "시작하기",
+            "login": "로그인",
+            "home": "홈",
+            "cancel": "취소",
+            "confirm": "확인",
+            "delete": "삭제",
+            "deleting": "삭제 중…",
+            "edit": "편집",
+            "open": "열기",
+            "save": "저장",
+            "saving": "저장 중…",
+            "retry": "다시 시도"
+        },
+        "footer": {
+            "tagline": "구조화된 데이터 폼으로 여행을 관리하세요",
+            "navigation": "공개 페이지"
+        },
+        "localeSwitcher": {
+            "menuAria": "언어 선택"
+        },
+        "retryDescription": "잠시 뒤 다시 시도해 주세요.",
+        "newTab": "새 탭에서 열림",
+        "themeAction": "테마 바꾸기, 지금 {current}",
+        "themeNames": {
+            "light": "라이트",
+            "dark": "다크",
+            "system": "시스템"
+        },
+        "localeAction": "언어 선택, 지금 {current}",
+        "errorTitle": "화면을 불러오지 못했습니다",
+        "imageFailed": "이미지를 불러오지 못했습니다",
+        "copyFailed": "복사하지 못했습니다. 직접 선택해 복사해 주세요."
+    },
+    "auth": {
+        "login": {
+            "cardTitle": "로그인",
+            "cardDescription": "이메일 또는 사용자명으로 로그인해 주세요.",
+            "footerText": "아직 계정이 없으신가요?",
+            "signupLink": "회원가입",
+            "identifierLabel": "이메일 또는 사용자명",
+            "passwordLabel": "비밀번호",
+            "showPassword": "비밀번호 보기",
+            "hidePassword": "비밀번호 숨기기",
+            "submit": "로그인",
+            "submitting": "로그인 중…",
+            "social": {
+                "github": "GitHub로 계속하기",
+                "naver": "네이버로 계속하기"
+            },
+            "or": "또는",
+            "featuresTitle": "여행 준비를 한곳에서",
+            "failedTitle": "로그인하지 못했습니다"
+        },
+        "signup": {
+            "cardTitle": "회원가입",
+            "cardDescription": "계정을 만들고 여행 일정을 정리해 보세요.",
+            "footerText": "이미 계정이 있으신가요?",
+            "loginLink": "로그인",
+            "usernameLabel": "사용자명",
+            "usernameHint": "영문 소문자, 숫자, 밑줄(_), 마침표(.)로 {min}~{max}자입니다.",
+            "emailLabel": "이메일",
+            "passwordLabel": "비밀번호",
+            "showPassword": "비밀번호 보기",
+            "hidePassword": "비밀번호 숨기기",
+            "passwordConfirmLabel": "비밀번호 확인",
+            "termsAgreement": "서비스 이용약관에 동의합니다.",
+            "privacyAgreement": "개인정보 처리방침에 동의하고 만 14세 이상임을 확인합니다.",
+            "termsLink": "서비스 이용약관",
+            "privacyLink": "개인정보 처리방침",
+            "submit": "회원가입",
+            "submitting": "가입 중…"
+        },
+        "errors": {
+            "fallback": "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+            "USER_ALREADY_EXISTS": "이미 가입된 이메일입니다.",
+            "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "이미 가입된 이메일입니다. 다른 이메일을 사용해 주세요.",
+            "USER_NOT_FOUND": "계정을 찾을 수 없습니다.",
+            "INVALID_EMAIL": "이메일 형식이 올바르지 않습니다.",
+            "INVALID_EMAIL_OR_PASSWORD": "이메일 또는 비밀번호가 올바르지 않습니다.",
+            "INVALID_USERNAME_OR_PASSWORD": "사용자명 또는 비밀번호가 올바르지 않습니다.",
+            "INVALID_PASSWORD": "비밀번호가 올바르지 않습니다.",
+            "INVALID_USER": "계정 정보가 올바르지 않습니다.",
+            "PASSWORD_TOO_SHORT": "비밀번호는 8자 이상이어야 합니다.",
+            "PASSWORD_TOO_LONG": "비밀번호는 128자 이하여야 합니다.",
+            "USERNAME_IS_ALREADY_TAKEN": "이미 사용 중인 사용자명입니다. 다른 사용자명을 입력해 주세요.",
+            "USERNAME_TOO_SHORT": "사용자명은 3자 이상이어야 합니다.",
+            "USERNAME_TOO_LONG": "사용자명은 30자 이하여야 합니다.",
+            "INVALID_USERNAME": "사용자명에 사용할 수 없는 문자가 있습니다.",
+            "INVALID_DISPLAY_USERNAME": "표시용 사용자명 형식이 올바르지 않습니다.",
+            "USERNAME_IS_IMMUTABLE": "사용자명은 변경할 수 없습니다.",
+            "CREDENTIAL_ACCOUNT_NOT_FOUND": "비밀번호로 로그인할 수 없는 계정입니다.",
+            "EMAIL_NOT_VERIFIED": "이메일 인증이 필요합니다.",
+            "VERIFICATION_EMAIL_NOT_ENABLED": "이메일 인증 기능이 아직 설정되지 않았습니다.",
+            "CONSENT_VERSION_MISMATCH": "최신 약관에 동의해 주세요.",
+            "CONSENT_SAVE_FAILED": "약관 동의를 저장하지 못했습니다. 다시 시도해 주세요.",
+            "SESSION_EXPIRED": "세션이 만료되었습니다. 다시 로그인해 주세요.",
+            "FAILED_TO_CREATE_USER": "계정을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.",
+            "FAILED_TO_CREATE_SESSION": "로그인 세션을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.",
+            "VALIDATION_ERROR": "입력값이 올바르지 않습니다.",
+            "MISSING_FIELD": "필수 입력값이 비어 있습니다.",
+            "UNEXPECTED_ERROR": "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+            "NETWORK_ERROR": "네트워크에 연결하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
+            "RATE_LIMITED": "시도가 너무 많습니다. 잠시 뒤 다시 시도해 주세요.",
+            "SERVICE_UNAVAILABLE": "지금은 로그인할 수 없습니다. 잠시 뒤 다시 시도해 주세요.",
+            "SOCIAL_ERROR": "소셜 계정으로 로그인하지 못했습니다. 다시 시도해 주세요.",
+            "INVALID_ORIGIN": "허용되지 않은 주소에서 보낸 요청입니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
+            "SOCIAL_ACCOUNT_NOT_LINKED": "같은 이메일로 가입한 계정이 있습니다. 이메일과 비밀번호로 로그인해 주세요.",
+            "SOCIAL_CANCELLED": "소셜 로그인을 취소했습니다.",
+            "SOCIAL_EMAIL_MISSING": "소셜 계정에서 이메일을 받지 못했습니다. 이메일 제공에 동의한 뒤 다시 시도해 주세요."
+        }
+    },
+    "legal": {
+        "effectiveDate": "시행일: {date}",
+        "terms": {
+            "title": "서비스 이용약관",
+            "intro": "Trip은 여행 일정을 구조화해 기록하고 공유할 수 있는 서비스입니다.",
+            "service": "서비스 이용자는 정확한 계정 정보를 제공하고 다른 이용자의 권리를 존중해야 합니다.",
+            "account": "계정과 비밀번호의 관리 책임은 이용자에게 있습니다. 이용자는 자신의 계정으로 발생한 활동에 책임을 집니다.",
+            "content": "이용자가 작성한 일정과 게시글의 권리는 이용자에게 있습니다. 이용자는 서비스 운영에 필요한 범위에서 콘텐츠를 표시할 수 있도록 허락합니다.",
+            "moderation": "불법·권리 침해·서비스 운영을 방해하는 콘텐츠는 사전 통지 없이 숨김 또는 삭제될 수 있습니다.",
+            "changes": "서비스와 약관이 변경되면 이 페이지에 새 버전을 게시합니다. 중요한 변경은 서비스 안에서 안내합니다.",
+            "contact": "문의: Trip 운영팀"
+        },
+        "privacy": {
+            "title": "개인정보 처리방침",
+            "intro": "Trip은 서비스 제공에 필요한 최소한의 개인정보를 처리합니다.",
+            "collected": "가입 시 이메일, 사용자명, 비밀번호 해시를 수집하고 서비스 이용 과정에서 작성한 일정·게시글과 접속 기록을 저장합니다.",
+            "purpose": "수집한 정보는 계정 인증, 일정·커뮤니티 기능 제공, 보안과 부정 이용 방지에 사용합니다.",
+            "retention": "회원 탈퇴 또는 처리 목적 달성 시 지체 없이 삭제합니다. 법령에 따라 보관해야 하는 정보는 해당 기간 동안 별도로 보관합니다.",
+            "sharing": "법령상 의무가 있거나 서비스 제공에 필요한 처리자와의 경우를 제외하고 개인정보를 판매하거나 공유하지 않습니다.",
+            "rights": "이용자는 자신의 개인정보 열람·수정·삭제를 요청할 수 있습니다.",
+            "contact": "문의: Trip 운영팀"
+        }
+    },
+    "verification": {
+        "title": "이메일 주소 인증",
+        "success": "이메일 주소가 인증되었습니다. 이제 Trip을 사용할 수 있습니다.",
+        "invalid": "인증 링크가 만료되었거나 올바르지 않습니다.",
+        "resendTitle": "인증 메일 다시 받기",
+        "emailLabel": "이메일",
+        "emailPlaceholder": "trip@example.com",
+        "resend": "인증 메일 보내기",
+        "sending": "보내는 중…",
+        "sent": "인증 메일을 보냈습니다. 받은 편지함을 확인해 주세요.",
+        "login": "로그인으로 돌아가기",
+        "checkInbox": "메일함에서 인증 메일을 열어 주세요.",
+        "neutral": "인증 메일을 다시 받을 수 있습니다.",
+        "sendFailed": "인증 메일을 보내지 못했습니다"
+    },
+    "community": {
+        "boardKind": {
+            "free": "자유",
+            "qna": "질문",
+            "review": "후기"
+        },
+        "boards": {
+            "free": {
+                "name": "자유게시판",
+                "description": "여행 이야기를 자유롭게 나누는 공간입니다."
+            },
+            "qna": {
+                "name": "질문게시판",
+                "description": "여행 준비 중 궁금한 점을 물어보세요."
+            },
+            "review": {
+                "name": "여행 후기",
+                "description": "다녀온 여행의 후기를 남겨 주세요."
+            },
+            "title": "게시판",
+            "description": "자유·질문·후기 게시판의 최근 글을 모아 봅니다.",
+            "more": "게시판 열기"
+        },
+        "home": {
+            "title": "커뮤니티 홈",
+            "description": "다른 여행자가 공개한 일정과 게시판 글을 모아 봅니다.",
+            "weekTitle": "이번 주 여행 플랜",
+            "weekDesc": "이번 주에 시작하는 공개 일정입니다.",
+            "monthTitle": "이번 달 여행 플랜",
+            "monthDesc": "이번 달에 시작하는 공개 일정입니다.",
+            "recentTitle": "최근 공개 트립",
+            "recentDesc": "가장 최근에 업데이트된 공개 일정입니다.",
+            "popularTitle": "인기 트립",
+            "popularDesc": "좋아요가 많은 공개 일정입니다.",
+            "latestTitle": "최신 글",
+            "latestDesc": "게시판에 올라온 새 글입니다.",
+            "reviewTitle": "최신 후기",
+            "reviewDesc": "다녀온 여행의 후기입니다."
+        },
+        "board": {
+            "write": "글쓰기",
+            "writeSignedOut": "로그인 후 글쓰기",
+            "total": "전체 {count}건"
+        },
+        "explore": {
+            "title": "탐색",
+            "description": "공개된 여행 일정을 둘러봅니다",
+            "sortAria": "정렬 방식",
+            "recent": "최신순",
+            "popular": "인기순",
+            "emptyDescription": "여행을 공개하면 여기에 나타납니다."
+        },
+        "post": {
+            "edit": "수정",
+            "delete": "삭제",
+            "deleting": "삭제 중…",
+            "cancel": "취소",
+            "list": "목록",
+            "report": "신고",
+            "block": "차단",
+            "blocking": "차단 중…",
+            "deleteTitle": "글 삭제",
+            "deleteDescription": "이 글과 댓글이 함께 삭제되어 목록에서 숨겨집니다.",
+            "blockTitle": "사용자 차단",
+            "blockDescription": "차단하면 이 사용자의 글과 댓글을 더 이상 볼 수 없습니다.",
+            "edited": "수정됨",
+            "linkedTrip": "연결된 트립",
+            "formCreateTitle": "새 글 쓰기",
+            "formEditTitle": "글 수정",
+            "formDescription": "제목과 본문을 작성하고, 필요하면 내 트립을 연결할 수 있습니다.",
+            "titleLabel": "제목",
+            "tripLabel": "연결할 트립",
+            "bodyLabel": "본문",
+            "tripPlaceholder": "첨부 안 함",
+            "submit": "저장",
+            "submitting": "저장 중…",
+            "manage": "글 관리",
+            "loadFailed": "글을 불러오지 못했습니다",
+            "titleCount": "제목 글자 수"
+        },
+        "comments": {
+            "empty": "아직 댓글이 없습니다",
+            "loading": "댓글을 불러오는 중입니다.",
+            "error": "댓글을 불러오지 못했습니다",
+            "retry": "다시 시도",
+            "placeholder": "댓글을 입력해 주세요.",
+            "replyPlaceholder": "답글을 입력해 주세요.",
+            "signedOut": "로그인 후 댓글 쓰기",
+            "cancel": "취소",
+            "delete": "삭제",
+            "deleting": "삭제 중…",
+            "deleteTitle": "댓글 삭제",
+            "deleteDescription": "이 댓글이 삭제되고 답글은 남습니다.",
+            "accept": "채택",
+            "accepting": "채택 중…",
+            "acceptTitle": "답변 채택",
+            "acceptDescription": "다른 답변이 채택되어 있으면 채택이 이 답변으로 이동합니다.",
+            "block": "차단",
+            "blocking": "차단 중…",
+            "blockTitle": "사용자 차단",
+            "blockDescription": "차단하면 이 사용자의 글과 댓글을 더 이상 볼 수 없습니다.",
+            "reply": "답글",
+            "submit": "등록",
+            "submitting": "등록 중…",
+            "title": "댓글",
+            "emptyDescription": "첫 댓글을 남겨 주세요.",
+            "signInDescription": "로그인하면 댓글과 답글을 쓸 수 있습니다.",
+            "manage": "댓글 관리",
+            "tooLong": "{max}자를 넘었습니다."
+        },
+        "report": {
+            "reasonPlaceholder": "사유를 선택해 주세요.",
+            "memoPlaceholder": "추가 내용을 남길 수 있습니다. (선택)",
+            "reasonLabel": "신고 사유",
+            "memoLabel": "메모",
+            "reasons": {
+                "spam": "스팸",
+                "harassment": "괴롭힘",
+                "obscenity": "음란",
+                "defamation": "명예훼손",
+                "illegal": "불법",
+                "privacy": "사생활 침해",
+                "other": "기타"
+            },
+            "kinds": {
+                "post": "글",
+                "comment": "댓글",
+                "user": "사용자"
+            }
+        },
+        "counts": {
+            "view": "조회",
+            "like": "좋아요",
+            "comment": "댓글",
+            "accepted": "채택됨",
+            "deletedComment": "삭제된 댓글"
+        },
+        "moderation": {
+            "report": "신고",
+            "reporting": "신고 중…",
+            "cancel": "취소",
+            "title": "신고를 접수할까요?",
+            "description": "신고 내용은 관리자 검토에 사용됩니다.",
+            "block": "차단",
+            "blocking": "차단 중…",
+            "unblock": "차단 해제",
+            "hide": "숨김",
+            "restore": "게시글 복구",
+            "dismiss": "기각",
+            "unban": "정지 해제",
+            "noTarget": "(대상 없음)",
+            "reporter": "신고자"
+        },
+        "pagination": {
+            "prev": "이전",
+            "next": "다음",
+            "aria": "페이지 이동",
+            "more": "더 보기"
+        },
+        "search": {
+            "label": "검색어",
+            "submit": "검색",
+            "placeholder": "제목으로 검색",
+            "empty": "검색 결과가 없습니다",
+            "reset": "검색어 지우기",
+            "emptyDescription": "다른 낱말로 찾아 보세요."
+        },
+        "empty": {
+            "post": "아직 등록된 글이 없습니다",
+            "trip": "아직 공개된 트립이 없습니다",
+            "likedTrip": "아직 좋아요한 트립이 없습니다",
+            "search": "검색 결과가 없습니다"
+        },
+        "tripCard": {
+            "destination": "목적지",
+            "period": "기간",
+            "route": "경로"
+        },
+        "boardCells": {
+            "aria": "게시판 바로가기"
+        },
+        "admin": {
+            "title": "신고 관리",
+            "description": "처리 대기 중인 신고입니다.",
+            "total": "전체 {count}건",
+            "empty": "처리 대기 중인 신고가 없습니다",
+            "loading": "신고를 불러오는 중입니다.",
+            "error": "신고를 불러오지 못했습니다",
+            "retry": "다시 시도",
+            "detail": "신고 내용",
+            "memoEmpty": "메모 없음",
+            "openTarget": "신고된 글 열기",
+            "manage": "신고 처리",
+            "hide": "숨김",
+            "hideTitle": "신고 대상 숨김",
+            "hideDescription": "모두에게 보이지 않습니다. 되돌릴 수 있습니다.",
+            "suspend": "이용 정지",
+            "suspendTitle": "이용 정지",
+            "suspendDescription": "{name} 님이 로그인할 수 없게 됩니다.",
+            "undo": "되돌리기"
+        },
+        "toast": {
+            "commentCreated": "댓글을 남겼습니다.",
+            "commentDeleted": "댓글을 삭제했습니다.",
+            "accepted": "답변을 채택했습니다.",
+            "postCreated": "글을 등록했습니다.",
+            "postUpdated": "글을 수정했습니다.",
+            "postDeleted": "글을 삭제했습니다.",
+            "postHidden": "신고된 내용을 숨겼습니다.",
+            "postRestored": "글을 복구했습니다.",
+            "reportSubmitted": "신고를 접수했습니다.",
+            "reportDismissed": "신고를 기각했습니다.",
+            "blocked": "사용자를 차단했습니다.",
+            "unblocked": "사용자 차단을 해제했습니다.",
+            "suspended": "이용을 정지했습니다.",
+            "unsuspended": "이용 정지를 해제했습니다."
+        }
+    },
+    "ai": {
+        "title": "AI 여행 도우미",
+        "description": "여행 일정에 대해 질문하고 변경 제안을 받을 수 있습니다.",
+        "settingsTitle": "AI 제공자 키",
+        "settingsDescription": "키는 AES-256-GCM으로 암호화되어 저장되며 다시 표시되지 않습니다.",
+        "provider": "제공자",
+        "key": "API 키",
+        "keyPlaceholder": "API 키를 입력하세요",
+        "saveKey": "키 저장",
+        "replaceKey": "키 교체",
+        "deleteKey": "키 삭제",
+        "configured": "설정됨 (끝자리 {hint})",
+        "notConfigured": "설정되지 않음",
+        "model": "모델",
+        "reasoning": "추론 강도",
+        "none": "사용 안 함",
+        "prompt": "질문 또는 변경 요청",
+        "promptPlaceholder": "예: 첫째 날 저녁에 가까운 라멘집을 추천해 줘",
+        "ask": "질문하기",
+        "propose": "변경 제안",
+        "queued": "대기 중",
+        "running": "처리 중",
+        "done": "완료",
+        "failed": "실패",
+        "proposalTitle": "변경 제안 미리보기",
+        "proposalDescription": "일정에 적용하기 전에 변경 내용을 확인하세요.",
+        "approve": "승인",
+        "reject": "거절",
+        "apply": "일정에 적용",
+        "emptyModels": "사용 가능한 모델이 없습니다",
+        "usage": "이번 달 사용량",
+        "day": "{day}일차",
+        "operations": {
+            "add": "추가",
+            "update": "수정",
+            "delete": "삭제"
+        },
+        "messageRoleUser": "나",
+        "messageRoleAssistant": "AI",
+        "reasoningNone": "추론 사용 안 함",
+        "emptyTitle": "아직 대화가 없습니다",
+        "emptyDescription": "일정에 대해 묻거나 바꾸고 싶은 점을 적어 보세요.",
+        "proposalMessage": "변경 제안을 만들었습니다. 아래에서 확인해 주세요.",
+        "resend": "다시 보내기",
+        "openSettings": "AI 설정 열기",
+        "deleteKeyTitle": "API 키 삭제",
+        "deleteKeyDescription": "{provider} 키를 지웁니다. 진행 중인 작업은 실패합니다.",
+        "modelsFailed": "모델 목록을 불러오지 못했습니다"
+    },
+    "profile": {
+        "settings": {
+            "title": "프로필 설정",
+            "description": "프로필에서 다른 여행자에게 보이는 정보입니다."
+        },
+        "tabs": {
+            "posts": "글",
+            "trips": "공개 트립",
+            "likes": "좋아요한 트립",
+            "aria": "프로필 탭"
+        },
+        "sections": {
+            "posts": "작성한 글",
+            "trips": "공개 트립",
+            "likes": "좋아요한 트립"
+        },
+        "header": {
+            "points": "포인트",
+            "joined": "가입일"
+        },
+        "blocked": {
+            "title": "차단한 사용자",
+            "description": "차단한 사용자의 글과 댓글은 보이지 않습니다.",
+            "empty": "차단한 사용자가 없습니다"
+        },
+        "username": {
+            "title": "사용자명 변경",
+            "description": "영문 소문자·숫자·밑줄(_)·마침표(.)로 3~30자. 바꾸면 이전 프로필 주소는 열리지 않습니다.",
+            "placeholder": "new_username",
+            "submit": "사용자명 변경",
+            "submitting": "변경 중…"
+        },
+        "form": {
+            "name": "표시 이름",
+            "bio": "소개",
+            "avatar": "사진",
+            "banner": "대문",
+            "submit": "저장",
+            "submitting": "저장 중…"
+        },
+        "image": {
+            "upload": "이미지 업로드",
+            "uploading": "올리는 중…",
+            "remove": "제거"
+        },
+        "toast": {
+            "saved": "프로필을 저장했습니다.",
+            "usernameChanged": "사용자명을 변경했습니다."
+        }
+    },
+    "validation": {
+        "identifierRequired": "이메일 또는 사용자명을 입력해 주세요.",
+        "passwordTooShort": "비밀번호는 8자 이상 입력해 주세요.",
+        "passwordTooLong": "비밀번호는 128자 이하여야 합니다.",
+        "passwordConfirmRequired": "비밀번호를 한 번 더 입력해 주세요.",
+        "passwordMismatch": "비밀번호가 일치하지 않습니다.",
+        "emailInvalid": "올바른 이메일 주소를 입력해 주세요.",
+        "usernameTooShort": "사용자명은 3자 이상 입력해 주세요.",
+        "usernameTooLong": "사용자명은 30자 이하로 입력해 주세요.",
+        "usernamePattern": "사용자명은 영문 소문자, 숫자, 밑줄(_), 마침표(.)만 사용할 수 있습니다.",
+        "boardRequired": "게시판을 선택해 주세요.",
+        "boardKeyTooLong": "게시판 주소는 40자 이하여야 합니다.",
+        "boardKeyPattern": "게시판 주소는 영문 소문자, 숫자, 하이픈(-)만 사용할 수 있습니다.",
+        "bodyRequired": "본문을 입력해 주세요.",
+        "richTextInvalid": "본문 형식이 올바르지 않습니다.",
+        "titleRequired": "제목을 입력해 주세요.",
+        "titleTooLong": "제목은 120자 이하로 입력해 주세요.",
+        "commentRequired": "댓글을 입력해 주세요.",
+        "commentTooLong": "댓글은 2000자 이하로 입력해 주세요.",
+        "reportKindRequired": "신고 유형을 선택해 주세요.",
+        "reportTargetNotFound": "신고 대상을 찾을 수 없습니다.",
+        "reportReasonRequired": "신고 사유를 선택해 주세요.",
+        "memoTooLong": "메모는 500자 이하로 입력해 주세요.",
+        "profileNameTooShort": "표시 이름은 2자 이상 입력해 주세요.",
+        "profileNameTooLong": "표시 이름은 40자 이하로 입력해 주세요.",
+        "bioTooLong": "소개는 300자 이하로 입력해 주세요.",
+        "endDateBeforeStart": "종료일은 시작일과 같거나 이후여야 합니다.",
+        "kindsMin": "일정 종류를 한 가지 이상 남겨 주세요.",
+        "kindsMax": "일정 종류는 최대 12가지까지 만들 수 있습니다.",
+        "uploadEmpty": "업로드할 이미지를 선택해 주세요.",
+        "uploadTooLarge": "이미지는 3MB 이하만 올릴 수 있습니다.",
+        "uploadUnsupportedType": "지원하지 않는 이미지 형식입니다.",
+        "uploadContentMismatch": "이미지 파일이 아닙니다.",
+        "scheduleKindKeyPattern": "종류 키는 영문 소문자·숫자·하이픈만 쓸 수 있습니다.",
+        "scheduleKindDuplicate": "일정 종류 키가 중복됩니다.",
+        "scheduleKindReference": "일정 항목이 목록에 없는 종류를 가리킵니다.",
+        "attachmentUrlInvalid": "첨부 주소는 http 또는 https 주소여야 합니다.",
+        "tripLengthPair": "박과 일은 함께 입력해 주세요.",
+        "tripTitleTooLong": "제목을 120자 이내로 입력해 주세요.",
+        "tripDestinationTooLong": "목적지를 120자 이내로 입력해 주세요.",
+        "tripEyebrowTooLong": "한 줄 소개는 120자 이내로 입력해 주세요.",
+        "tripStartDateRequired": "시작일을 선택해 주세요.",
+        "tripEndDateRequired": "종료일을 선택해 주세요.",
+        "tripPeriodNoteTooLong": "기간 메모는 200자 이내로 입력해 주세요.",
+        "tripDestinationsMin": "나라를 한 곳 이상 추가해 주세요.",
+        "invalidType": "입력값 형식이 올바르지 않습니다.",
+        "invalidUuid": "대상을 찾을 수 없습니다.",
+        "invalidEnum": "선택할 수 없는 값입니다.",
+        "invalidUrl": "올바른 주소 형식이 아닙니다.",
+        "tooSmall": "값이 너무 작습니다.",
+        "tooLarge": "값이 너무 큽니다.",
+        "required": "필수 입력값입니다.",
+        "termsRequired": "서비스 이용약관에 동의해 주세요.",
+        "privacyRequired": "개인정보 처리방침에 동의해 주세요.",
+        "dateInvalid": "YYYY.MM.DD 형식의 날짜를 입력해 주세요.",
+        "linkUrlInvalid": "링크는 http, https, mailto, tel 주소여야 합니다.",
+        "uploadTooManyPixels": "이미지가 너무 큽니다. 5천만 화소 이하로 줄여 주세요."
+    },
     "metadata": {
         "home": {
+            "title": "여행 노트를 한 화면에",
             "description": "날짜별 일정과 이동 시간, 예매 체크리스트, 여행 정보를 한 곳에 모아 동행과 함께 정리합니다."
+        },
+        "login": {
+            "title": "로그인",
+            "description": "이메일 또는 사용자명으로 트립에 로그인합니다."
+        },
+        "signup": {
+            "title": "회원가입",
+            "description": "트립 계정을 만들고 여행 일정을 관리합니다."
+        },
+        "terms": {
+            "title": "서비스 이용약관",
+            "description": "Trip 서비스 이용약관입니다."
+        },
+        "privacy": {
+            "title": "개인정보 처리방침",
+            "description": "Trip 개인정보 처리방침입니다."
+        },
+        "explore": {
+            "title": "탐색",
+            "description": "공개된 여행 일정을 둘러봅니다."
+        },
+        "boards": {
+            "title": "게시판",
+            "description": "자유·질문·후기 게시판의 최근 글을 모아 봅니다."
+        },
+        "postNew": {
+            "title": "새 글 쓰기",
+            "description": "게시판에 새 글을 작성합니다."
+        },
+        "postEdit": {
+            "title": "글 수정",
+            "description": "작성한 글을 수정합니다."
+        },
+        "postNotFound": {
+            "title": "글을 찾을 수 없습니다"
+        },
+        "boardNotFound": {
+            "title": "게시판을 찾을 수 없습니다"
+        },
+        "trips": {
+            "title": "내 트립",
+            "description": "참여 중인 트립 목록을 확인하고 새 트립을 만듭니다."
+        },
+        "tripNew": {
+            "title": "새 트립",
+            "description": "기본 정보로 빈 트립을 만들거나 모델 예시 트립으로 시작합니다."
+        },
+        "tripEdit": {
+            "title": "편집",
+            "titleWithTrip": "편집 · {title}"
+        },
+        "tripDetail": {
+            "fallbackTitle": "여행",
+            "descriptionWithPeriod": "{destination} · {periodNote}",
+            "descriptionDefault": "{destination} 여행 일정"
+        },
+        "tripSummary": {
+            "heading": "공개 여행 요약",
+            "description": "{title}은(는) {destination}에서 {startDate}부터 {endDate}까지 진행하는 {period} 여행 일정입니다.",
+            "destination": "목적지",
+            "dates": "날짜",
+            "flights": "항공편"
+        },
+        "sharedTripNotFound": {
+            "title": "공개된 여행을 찾을 수 없습니다"
+        },
+        "profile": {
+            "title": "프로필 설정",
+            "description": "프로필에서 다른 여행자에게 보이는 정보를 관리합니다."
+        },
+        "profileNotFound": {
+            "title": "프로필을 찾을 수 없습니다"
+        },
+        "adminReports": {
+            "title": "신고 관리",
+            "description": "접수된 신고를 검토하고 처리합니다."
         },
         "notFound": {
             "title": "요청하신 페이지를 찾을 수 없습니다",
             "description": "주소가 바뀌었거나 이미 삭제된 페이지일 수 있습니다. 아래에서 이동할 곳을 선택해 주세요.",
-            "goHome": "홈으로 가기",
-            "myTrips": "내 여행 목록"
+            "goHome": "홈으로 가기"
         }
+    },
+    "intro": {
+        "hero": {
+            "eyebrow": "여행 일정 노트",
+            "title": "흩어진 여행 계획을 한 화면에 모읍니다",
+            "description": "항공편과 숙소, 날짜별 일정, 구간 이동 시간, 예매 목록을 한 곳에 정리하고 동행과 함께 편집하세요. 여행 당일에는 화면을 열어 체크만 하면 됩니다.",
+            "globeNote": "예시로 표시한 경로입니다."
+        },
+        "features": {
+            "eyebrow": "기능",
+            "title": "여행 준비에 필요한 것만 담았습니다",
+            "description": "기록을 위한 도구가 아니라, 여행 당일에 실제로 열어보게 되는 화면을 목표로 만들었습니다.",
+            "items": {
+                "itinerary": {
+                    "title": "날짜별 일정과 이동시간 계산",
+                    "description": "하루치 일정을 시간순으로 쌓고 구간별 이동 시간을 더해, 다음 일정까지 여유가 되는지 바로 확인합니다."
+                },
+                "booking": {
+                    "title": "예매 체크리스트와 우선순위",
+                    "description": "티켓과 입장권을 우선순위로 정리하고 예매 링크와 진행 상태를 한 카드에서 관리합니다."
+                },
+                "info": {
+                    "title": "여행 정보 아코디언",
+                    "description": "교통 패스, 환전, 준비물처럼 자주 다시 보는 정보를 접었다 펼치는 섹션으로 보관합니다."
+                },
+                "share": {
+                    "title": "공동편집자 초대와 공개 링크",
+                    "description": "이메일로 동행을 초대해 함께 편집하고, 읽기 전용 공개 링크로 일정을 공유합니다."
+                },
+                "sync": {
+                    "title": "사용자별 완료 체크·메모 동기화",
+                    "description": "체크와 메모는 계정에 저장되어 휴대폰과 노트북 어디에서 열어도 같은 상태로 이어집니다."
+                },
+                "print": {
+                    "title": "전체 일정 인쇄",
+                    "description": "전체 일정을 인쇄용 레이아웃으로 정리해 종이로 들고 다닐 수 있습니다."
+                }
+            }
+        },
+        "steps": {
+            "eyebrow": "사용 방법",
+            "title": "세 단계면 준비가 끝납니다",
+            "description": "처음 한 번만 채워 두면, 여행이 끝날 때까지 같은 화면을 계속 씁니다.",
+            "items": {
+                "create": {
+                    "title": "트립 만들기",
+                    "description": "여행 이름과 기간, 목적지를 입력하면 빈 일정표가 만들어집니다. 모델 예시로 한 번에 채워 볼 수도 있습니다."
+                },
+                "fill": {
+                    "title": "날짜별 일정 채우기",
+                    "description": "항공편과 숙소를 등록하고 날짜마다 일정, 이동 경로, 예매 항목을 더합니다. 순서는 끌어서 바꿉니다."
+                },
+                "check": {
+                    "title": "여행 중 체크",
+                    "description": "현장에서는 끝난 일정을 체크하고 메모를 남깁니다. 같은 트립을 보는 동행에게도 그대로 이어집니다."
+                }
+            }
+        },
+        "showcase": {
+            "eyebrow": "여행 중 화면",
+            "title": "체크할수록 남은 일정이 또렷해집니다",
+            "description": "완료한 일정은 흐려지고 진행률이 함께 채워집니다. 아래는 실제 화면을 단순하게 옮긴 예시입니다.",
+            "dayLabel": "3일차",
+            "dayTitle": "교토 당일치기",
+            "progressLabel": "오늘 일정 진행률",
+            "completed": "완료",
+            "items": {
+                "depart": {
+                    "title": "난바역 출발",
+                    "note": "한큐 교토선 특급 승차"
+                },
+                "arrive": {
+                    "title": "가와라마치 도착",
+                    "note": "코인로커에 큰 짐 보관"
+                },
+                "temple": {
+                    "title": "기요미즈데라",
+                    "note": "니넨자카 방향으로 내려오기"
+                },
+                "lunch": {
+                    "title": "니시키 시장 점심",
+                    "note": "도보 15분 이동, 여유 10분"
+                },
+                "return": {
+                    "title": "교토역 복귀",
+                    "note": "돌아가는 열차 시간 확인"
+                }
+            }
+        },
+        "cta": {
+            "title": "오늘 저녁 일정부터 정리해 보세요",
+            "description": "이메일과 비밀번호만 있으면 바로 첫 트립을 만들 수 있습니다.",
+            "note": "별도 인증 절차 없이 가입한 뒤 곧바로 사용할 수 있습니다."
+        },
+        "community": {
+            "tripsEyebrow": "공개 일정",
+            "tripsTitle": "공개된 여행 일정",
+            "tripsDescription": "다른 여행자가 공개한 일정을 그대로 열어 볼 수 있습니다.",
+            "tripsEmpty": "아직 공개된 여행이 없습니다",
+            "postsEyebrow": "커뮤니티",
+            "postsTitle": "커뮤니티 최신 글",
+            "postsDescription": "자유·질문·후기 게시판에 올라온 새 글입니다.",
+            "postsEmpty": "아직 등록된 글이 없습니다"
+        }
+    },
+    "error": {
+        "unauthorized": "로그인이 필요합니다.",
+        "forbidden": "접근 권한이 없습니다.",
+        "notFound": "찾을 수 없습니다.",
+        "invalidInput": "입력값이 올바르지 않습니다.",
+        "uploadNotConfigured": "이미지 저장소가 설정되지 않았습니다.",
+        "aiNotConfigured": "AI 암호화 키가 설정되지 않았습니다.",
+        "uploadDisabled": "저장소가 설정되지 않았습니다.",
+        "internal": "처리 중 오류가 발생했습니다.",
+        "tripNotFound": "여행을 찾을 수 없습니다.",
+        "postNotFound": "글을 찾을 수 없습니다.",
+        "commentNotFound": "댓글을 찾을 수 없습니다.",
+        "boardNotFound": "게시판을 찾을 수 없습니다.",
+        "profileNotFound": "프로필을 찾을 수 없습니다.",
+        "uploadNotFound": "업로드한 이미지를 찾을 수 없습니다.",
+        "itemNotFound": "항목을 찾을 수 없습니다.",
+        "parentCommentNotFound": "답글을 달 댓글을 찾을 수 없습니다.",
+        "alreadyAccepted": "이미 채택된 댓글입니다.",
+        "reportDuplicate": "이미 신고한 대상입니다.",
+        "reportNotFound": "신고를 찾을 수 없습니다.",
+        "cannotHideUserReport": "사용자 신고는 숨김 처리할 수 없습니다.",
+        "cannotBlockSelf": "자기 자신을 차단할 수 없습니다.",
+        "sameUsernameAsCurrent": "현재 사용자명과 같습니다.",
+        "usernameTaken": "이미 사용 중인 사용자명입니다. 다른 사용자명을 입력해 주세요.",
+        "replacementKindRequired": "삭제하는 일정 종류를 대신할 종류를 골라 주세요.",
+        "slugTaken": "이미 사용 중인 공유 주소입니다.",
+        "slugGenerateFailed": "공유 주소를 생성하지 못했습니다.",
+        "ownerAlreadyMember": "이미 이 여행의 소유자입니다.",
+        "ownerRoleImmutable": "소유자의 권한은 변경할 수 없습니다.",
+        "ownerCannotRemove": "소유자는 삭제할 수 없습니다.",
+        "kindNotInTrip": "이 여행에 없는 일정 종류입니다.",
+        "kindNotFound": "일정 종류를 찾을 수 없습니다.",
+        "aiKeyRequired": "AI 제공자 키를 먼저 등록해 주세요.",
+        "aiModelNotFound": "선택한 모델을 사용할 수 없습니다.",
+        "aiReasoningUnsupported": "선택한 모델은 해당 추론 강도를 지원하지 않습니다.",
+        "aiConversationNotFound": "AI 대화를 찾을 수 없습니다.",
+        "aiJobNotFound": "AI 작업을 찾을 수 없습니다.",
+        "aiProposalNotFound": "AI 변경 제안을 찾을 수 없습니다.",
+        "aiProposalAlreadyDecided": "이미 처리된 AI 변경 제안입니다.",
+        "aiProposalApprovalRequired": "변경 제안을 먼저 승인해 주세요.",
+        "dayOrderInvalid": "일자 순서 정보가 올바르지 않습니다.",
+        "deletedPost": "(삭제된 글)",
+        "deletedComment": "(삭제된 댓글)",
+        "withdrawnUser": "(탈퇴한 사용자)",
+        "noTarget": "(대상 없음)",
+        "rateLimited": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+        "invalidApiToken": "API 토큰이 올바르지 않거나 만료되었습니다.",
+        "apiTokenScopeRequired": "이 API 토큰에 필요한 권한이 없습니다.",
+        "invalidApiTokenScopes": "지원되는 API 토큰 권한을 하나 이상 선택하세요.",
+        "invalidApiTokenLabel": "올바른 API 토큰 이름을 입력하세요.",
+        "apiTokenLimit": "활성 API 토큰 한도에 도달했습니다.",
+        "apiTokenNotFound": "API 토큰을 찾을 수 없습니다.",
+        "invalidApiTokenExpiry": "API 토큰 만료일은 미래여야 합니다.",
+        "invalidJson": "요청 본문은 올바른 JSON이어야 합니다.",
+        "idempotencyKeyRequired": "올바른 Idempotency-Key 헤더가 필요합니다.",
+        "idempotencyKeyConflict": "Idempotency-Key가 다른 요청에 이미 사용되었습니다.",
+        "idempotencyInProgress": "해당 Idempotency-Key 요청을 처리 중입니다. 잠시 후 다시 시도해 주세요.",
+        "invalidPagination": "page와 page_size는 문서에 정의된 범위의 양의 정수여야 합니다.",
+        "requestTooLarge": "요청 본문이 너무 큽니다.",
+        "confirmationRequired": "삭제나 전체 교체 요청에는 명시적인 확인 헤더가 필요합니다.",
+        "ifMatchRequired": "현재 GET 응답에서 받은 If-Match 값이 필요합니다.",
+        "staleResource": "리소스가 읽은 뒤 변경되었습니다. 다시 조회한 후 시도해 주세요.",
+        "fileStorageUnavailable": "이미지를 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+        "uploadRateLimited": "한 시간에 올릴 수 있는 이미지 수를 넘었습니다. 잠시 뒤 다시 시도해 주세요.",
+        "aiKeyRejected": "제공자가 API 키를 거절했습니다. AI 설정에서 키를 확인해 주세요.",
+        "aiProviderUnavailable": "AI 제공자가 응답하지 않습니다. 잠시 뒤 다시 시도해 주세요.",
+        "aiJobFailed": "답변을 만들지 못했습니다. 다시 보내 주세요.",
+        "aiProposalUnreadable": "변경 제안을 읽지 못했습니다. 다시 요청해 주세요.",
+        "aiProposalStale": "제안을 만든 뒤 여행이 바뀌었습니다. 다시 제안받아 주세요."
+    },
+    "toasts": {
+        "tripCreated": "여행을 만들었습니다.",
+        "sampleTripCreated": "예시 여행을 만들었습니다.",
+        "basicsSaved": "기본 정보를 저장했습니다.",
+        "flightsSaved": "항공편을 저장했습니다.",
+        "lodgingsSaved": "숙소를 저장했습니다.",
+        "sidebarSaved": "사이드바를 저장했습니다.",
+        "scheduleKindsSaved": "일정 종류를 저장했습니다.",
+        "daySaved": "일정을 저장했습니다.",
+        "dayDeleted": "날짜를 삭제했습니다.",
+        "dayOrderSaved": "날짜 순서를 저장했습니다.",
+        "bookingsSaved": "예매 목록을 저장했습니다.",
+        "infoSaved": "여행 정보를 저장했습니다.",
+        "tripDeleted": "여행을 삭제했습니다.",
+        "memberAdded": "멤버를 추가했습니다.",
+        "inviteSent": "초대했습니다. 상대가 가입하고 이메일 확인을 마치면 참여합니다.",
+        "roleUpdated": "권한을 변경했습니다.",
+        "memberRemoved": "멤버를 삭제했습니다.",
+        "inviteCanceled": "초대를 취소했습니다.",
+        "saved": "저장했습니다.",
+        "tripImported": "JSON을 가져와 내용을 교체했습니다.",
+        "dayChecksReset": "이 날짜의 체크를 모두 해제했습니다."
+    },
+    "richEditor": {
+        "toolbar": {
+            "heading2": "제목 2",
+            "heading3": "제목 3",
+            "bold": "굵게",
+            "italic": "기울임",
+            "strike": "취소선",
+            "bulletList": "목록",
+            "orderedList": "번호 목록",
+            "blockquote": "인용",
+            "codeBlock": "코드 블록",
+            "link": "링크",
+            "image": "이미지",
+            "youtube": "YouTube",
+            "undo": "되돌리기",
+            "redo": "다시 실행"
+        },
+        "fileInput": "본문 이미지 파일 선택",
+        "uploadDisabled": "저장소가 설정되지 않았습니다.",
+        "uploading": "이미지를 올리는 중입니다.",
+        "cancel": "취소",
+        "confirm": "확인",
+        "link": {
+            "title": "링크",
+            "description": "선택한 글자에 연결할 주소를 넣습니다.",
+            "label": "링크 주소",
+            "placeholder": "https://",
+            "invalid": "링크는 http 또는 https 주소여야 합니다.",
+            "remove": "링크 해제"
+        },
+        "youtube": {
+            "title": "YouTube",
+            "description": "YouTube 영상 주소를 넣으면 본문에 영상을 삽입합니다.",
+            "label": "영상 주소",
+            "placeholder": "https://www.youtube.com/watch?v=",
+            "invalid": "YouTube 영상 주소가 아닙니다."
+        },
+        "loading": "편집기를 불러오는 중",
+        "imageAlt": {
+            "title": "대체 텍스트",
+            "description": "이미지를 볼 수 없는 사람에게 읽히는 설명입니다.",
+            "save": "적용"
+        },
+        "toolbarLabel": "본문 서식",
+        "status": "본문 분량",
+        "characters": "자"
+    },
+    "tripEditor": {
+        "tabs": {
+            "basics": "기본 정보",
+            "sidebar": "사이드바",
+            "travel": "항공·숙소",
+            "kinds": "일정 종류",
+            "days": "날짜별 일정",
+            "bookings": "예매",
+            "info": "여행 정보",
+            "share": "멤버·공유",
+            "export": "내보내기·가져오기"
+        },
+        "loadFailed": "여행을 불러오지 못했습니다",
+        "requestFailed": "요청이 실패했습니다. 잠시 후 다시 시도하세요.",
+        "view": "보기",
+        "newDay": "새 날짜",
+        "exportSuccess": "JSON 파일을 내보냈습니다.",
+        "drag": "순서 변경",
+        "airportSearch": "공항 검색",
+        "airportCode": "{code} 공항",
+        "airportEmpty": "일치하는 공항이 없습니다",
+        "flights": {
+            "title": "항공편",
+            "description": "드래그해서 순서를 바꿀 수 있습니다.",
+            "add": "항공편 추가",
+            "empty": "등록된 항공편이 없습니다",
+            "remove": "항공편 삭제",
+            "direction": "구분",
+            "directions": {
+                "outbound": "출국",
+                "inbound": "귀국"
+            },
+            "label": "라벨",
+            "labelPlaceholder": "10.01 목 · 출국",
+            "departAirport": "출발 공항",
+            "departTime": "출발 시각",
+            "departTerminal": "출발 터미널",
+            "departTerminalPlaceholder": "제1여객터미널",
+            "flightNumber": "편명",
+            "arriveAirport": "도착 공항",
+            "arriveTime": "도착 시각",
+            "arriveTerminal": "도착 터미널",
+            "arriveTerminalPlaceholder": "제1터미널",
+            "note": "메모",
+            "notePlaceholder": "탑승 수속 마감 시각 등"
+        },
+        "lodgings": {
+            "title": "숙소",
+            "description": "모든 날의 출발점이 되는 숙소 정보입니다.",
+            "add": "숙소 추가",
+            "empty": "등록된 숙소가 없습니다",
+            "remove": "숙소 삭제",
+            "name": "이름",
+            "localName": "현지 표기",
+            "checkIn": "체크인",
+            "checkOut": "체크아웃",
+            "address": "주소",
+            "link": "링크",
+            "access": "이동 안내",
+            "accessPlaceholder": "난바역 도보 5분",
+            "note": "메모"
+        },
+        "sidebar": {
+            "introTitle": "소개 문구",
+            "introDescription": "뷰어 사이드바의 기간 줄 아래에 보여 줍니다.",
+            "introLabel": "소개 문구",
+            "linksTitle": "링크",
+            "linksDescription": "사이드바 숙소 아래에 보여 주는 링크 목록입니다.",
+            "add": "링크 추가",
+            "empty": "등록된 링크가 없습니다",
+            "remove": "링크 삭제",
+            "label": "라벨",
+            "url": "주소",
+            "description": "설명"
+        },
+        "infoSections": {
+            "title": "여행 정보",
+            "description": "뷰어의 아코디언 섹션입니다. 섹션과 블록 모두 순서를 바꿀 수 있습니다.",
+            "add": "섹션 추가",
+            "empty": "등록된 정보 섹션이 없습니다"
+        },
+        "basics": {
+            "overviewTitle": "여행 개요",
+            "overviewDescription": "목록과 뷰어 상단에 표시되는 정보입니다.",
+            "title": "제목",
+            "eyebrow": "윗줄 문구",
+            "eyebrowPlaceholder": "2박 3일 일정",
+            "destination": "목적지",
+            "departureAirport": "출발 공항",
+            "departureAirportHint": "고르지 않으면 기본 ICN 으로 계산합니다.",
+            "periodNote": "기간 문구",
+            "periodNotePlaceholder": "10.01 목 - 10.07 화",
+            "startDate": "시작일",
+            "endDate": "종료일",
+            "nights": "박",
+            "days": "일",
+            "autoLengthHint": "비우면 날짜로 계산합니다",
+            "verifiedOn": "확인 기준일",
+            "verifiedOnHint": "정보를 마지막으로 확인한 날짜입니다.",
+            "disclaimer": "주의 문구",
+            "disclaimerPlaceholder": "운행 정보는 변동될 수 있습니다.",
+            "destinationsTitle": "목적지",
+            "destinationsDescription": "여행하는 순서대로 나라를 추가하세요. 항공편이 없으면 지구본 경로에 사용됩니다.",
+            "addCountry": "나라 추가",
+            "destinationsEmpty": "등록된 목적지가 없습니다",
+            "removeDestination": "목적지 삭제",
+            "country": "나라",
+            "city": "도시",
+            "cityPlaceholder": "도시 이름",
+            "noticesTitle": "안내 문구",
+            "noticesDescription": "뷰어의 범례·예매 소개·푸터에 그대로 표시됩니다.",
+            "bufferPolicy": "여유 시간 안내",
+            "bookingNote": "예매 안내",
+            "footerNote": "푸터 문구"
+        },
+        "dayList": {
+            "title": "날짜",
+            "add": "날짜 추가",
+            "empty": "등록된 날짜가 없습니다",
+            "remove": "날짜 삭제",
+            "deleteTitle": "날짜 삭제",
+            "deleteDefault": "이 날짜의 일정과 경로가 함께 삭제됩니다.",
+            "deleteDescription": "{day}의 일정과 경로가 함께 삭제됩니다.",
+            "cancel": "취소",
+            "delete": "삭제"
+        },
+        "infoSection": {
+            "title": "섹션 제목",
+            "defaultOpen": "기본 펼침",
+            "addBlock": "블록 추가",
+            "removeBlock": "블록 삭제",
+            "removeSection": "섹션 삭제",
+            "empty": "블록이 없습니다"
+        },
+        "infoBlock": {
+            "kind": "종류",
+            "kinds": {
+                "paragraph": "문단",
+                "bullet": "목록 항목",
+                "heading": "소제목",
+                "day_table": "전체 일정 표"
+            },
+            "dayTableHint": "날짜별 일정으로 표를 자동 생성합니다. 별도 입력이 없습니다.",
+            "emphasis": "강조 문구",
+            "body": "본문",
+            "linkLabel": "링크 이름",
+            "linkUrl": "링크 주소"
+        },
+        "schedule": {
+            "time": "시각",
+            "content": "내용",
+            "kind": "구분",
+            "note": "메모",
+            "buffer": "여유 문구",
+            "mapQuery": "지도 검색어",
+            "mapPlaceholder": "난바역",
+            "mapPreview": "지도 미리보기"
+        },
+        "bookings": {
+            "title": "예매 체크리스트",
+            "description": "우선순위 순서대로 정렬하면 뷰어에 그대로 표시됩니다.",
+            "add": "예매 추가",
+            "empty": "등록된 예매 항목이 없습니다",
+            "remove": "예매 항목 삭제",
+            "item": "항목",
+            "when": "시점",
+            "whenPlaceholder": "출발 2주 전",
+            "priority": "우선순위",
+            "priorities": {
+                "p1": "우선순위 1",
+                "p2": "우선순위 2",
+                "p3": "우선순위 3",
+                "onsite": "현장"
+            },
+            "linkLabel": "링크 이름",
+            "linkLabelPlaceholder": "공식 예매처",
+            "linkUrl": "링크 주소",
+            "action": "할 일",
+            "actionPlaceholder": "오픈 시간에 맞춰 결제",
+            "status": "진행 상태",
+            "statusPlaceholder": "예매 완료"
+        },
+        "kinds": {
+            "title": "일정 종류",
+            "description": "타임라인 배지와 범례에 쓰며 순서는 범례에 반영됩니다.",
+            "add": "종류 추가",
+            "remove": "종류 삭제",
+            "name": "이름",
+            "namePlaceholder": "계획",
+            "legend": "범례 라벨",
+            "legendPlaceholder": "계획 일정",
+            "color": "색",
+            "colors": {
+                "muted": "기본 회색",
+                "success": "초록",
+                "warning": "노랑",
+                "destructive": "빨강",
+                "chart-1": "강조 1",
+                "chart-2": "강조 2",
+                "chart-3": "강조 3",
+                "chart-4": "강조 4",
+                "chart-5": "강조 5"
+            },
+            "buffer": "여유 문구",
+            "bufferPlaceholder": "마지막 10분 여유",
+            "deleteTitle": "“{name}” 종류 삭제",
+            "deleteUsed": "이 종류를 쓰는 일정이 {count}건 있습니다. 대신할 종류를 고르면 저장할 때 함께 바꿉니다.",
+            "deleteUnused": "이 종류를 쓰는 일정이 없습니다. 저장할 때 목록에서 제거합니다.",
+            "replacement": "대체 종류",
+            "replacementPlaceholder": "대체 종류 선택",
+            "cancel": "취소",
+            "delete": "삭제",
+            "usedAfterReplace": "이번에 옮긴 일정까지 {count}건이 이 종류를 씁니다."
+        },
+        "day": {
+            "headerDescription": "날짜 탭과 헤딩에 사용하는 값입니다.",
+            "date": "날짜",
+            "tabLabel": "탭 라벨",
+            "title": "제목",
+            "subtitle": "부제",
+            "bodyTitle": "본문",
+            "bodyDescription": "개요, 이동 계획, 마무리 문단입니다.",
+            "overview": "개요",
+            "planHeadline": "이동 계획 제목",
+            "closingHeadline": "마무리 제목",
+            "planNote": "이동 계획 본문",
+            "closingNote": "마무리 본문",
+            "summaryTitle": "전체 일정 표",
+            "summaryDescription": "여행 정보의 전체 일정 표에 들어가는 요약입니다.",
+            "morning": "오전",
+            "afternoon": "오후",
+            "evening": "저녁",
+            "factsTitle": "확인된 내용",
+            "addFact": "항목 추가",
+            "removeFact": "항목 삭제",
+            "factLabel": "항목",
+            "factValue": "내용",
+            "routesTitle": "이동 경로",
+            "addRoute": "경로 추가",
+            "removeRoute": "경로 삭제",
+            "origin": "출발",
+            "arrival": "도착",
+            "minutes": "소요(분)",
+            "formula": "계산식",
+            "formulaPlaceholder": "도보 8 + 지하철 12",
+            "routeDescription": "경로 설명",
+            "routePlaceholder": "난바역 → 미도스지선 → 우메다역",
+            "timelineTitle": "타임라인",
+            "addSchedule": "일정 추가",
+            "removeSchedule": "일정 삭제",
+            "notesTitle": "참고",
+            "addNote": "참고 추가",
+            "removeNote": "참고 삭제",
+            "leading": "앞 문장",
+            "linkLabel": "링크 이름",
+            "linkUrl": "링크 주소",
+            "trailing": "뒤 문장"
+        },
+        "attachments": {
+            "count": "첨부 {count}",
+            "addLink": "링크 추가",
+            "uploadImage": "이미지 업로드",
+            "uploadDisabled": "저장소가 설정되지 않았습니다.",
+            "label": "첨부 라벨",
+            "labelPlaceholder": "예매 확인 메일",
+            "imageUrl": "이미지 주소",
+            "url": "첨부 주소",
+            "remove": "첨부 삭제",
+            "fileInput": "첨부 이미지 파일 선택"
+        },
+        "share": {
+            "copySuccess": "공유 링크를 복사했습니다.",
+            "copyFailed": "링크를 복사하지 못했습니다.",
+            "invalidJson": "올바른 트립 JSON이 아닙니다.",
+            "publicLink": "공개 링크",
+            "publicLinkDescription": "공개하면 로그인 없이도 읽기 전용으로 볼 수 있습니다.",
+            "enablePublicLink": "공개 링크 사용",
+            "shareAddress": "공유 주소",
+            "slugHint": "영문 소문자, 숫자, 하이픈만 사용할 수 있습니다. 비워 두면 자동으로 만듭니다.",
+            "slugAfterSave": "저장하면 공유 주소가 만들어집니다.",
+            "copyLink": "링크 복사",
+            "openNewTab": "새 탭에서 열기",
+            "transferTitle": "내보내기·가져오기",
+            "transferDescription": "구조화된 JSON으로 내려받거나, 내보낸 JSON을 가져와 현재 내용을 교체할 수 있습니다.",
+            "exporting": "내보내는 중…",
+            "export": "JSON 내보내기",
+            "importing": "가져오는 중…",
+            "import": "JSON 가져오기",
+            "confirmTitle": "JSON으로 교체",
+            "importSummary": "{title} · 날짜 {days}개 · 예매 {bookings}개",
+            "replaceWarning": "현재 내용이 모두 교체됩니다. 체크·메모도 초기화됩니다.",
+            "cancel": "취소",
+            "confirmImport": "가져오기",
+            "invalidJsonAt": "{path} 값이 올바르지 않습니다."
+        },
+        "members": {
+            "title": "멤버",
+            "description": "편집자는 내용을 수정할 수 있고, 열람자는 보기만 가능합니다.",
+            "name": "이름",
+            "email": "이메일",
+            "role": "권한",
+            "manage": "관리",
+            "roles": {
+                "owner": "소유자",
+                "editor": "편집자",
+                "viewer": "열람자"
+            },
+            "roleAria": "{name} 권한",
+            "removeAria": "{name} 삭제",
+            "inviteTitle": "초대",
+            "inviteDescription": "초대받은 사람이 가입하고 이메일 확인을 마치면 참여합니다. 그때까지 초대는 아래에 남습니다.",
+            "saving": "저장 중…",
+            "invite": "초대",
+            "noInvites": "대기 중인 초대가 없습니다.",
+            "cancelInviteAria": "{email} 초대 취소",
+            "removeTitle": "멤버 삭제",
+            "removeDescription": "{name} 님은 더 이상 이 여행을 볼 수 없습니다.",
+            "cancel": "취소",
+            "remove": "삭제",
+            "loadFailed": "멤버를 불러오지 못했습니다",
+            "cancelInviteTitle": "초대 취소",
+            "cancelInviteDescription": "{email} 님은 이 초대로 참여할 수 없게 됩니다.",
+            "waiting": "이메일 확인 대기"
+        },
+        "noneSelected": "선택 안 함",
+        "airportCustom": "{label} 코드 그대로 사용"
+    },
+    "tripViewer": {
+        "views": {
+            "itinerary": "날짜별 일정",
+            "bookings": "예매 체크",
+            "info": "여행 정보"
+        },
+        "bookingPriority": {
+            "p1": "우선순위 1",
+            "p2": "우선순위 2",
+            "p3": "우선순위 3",
+            "onsite": "현장"
+        },
+        "globeEmpty": "경로가 표시되지 않은 지구본입니다",
+        "globeDescription": "여행 경로 지구본. {routes}.",
+        "globeRoute": "{from}에서 {to}까지",
+        "memoIdle": "입력하면 자동 저장됩니다.",
+        "memoSaving": "저장 중…",
+        "memoSaved": "저장됨",
+        "publicNotice": "공개 보기 · 편집·체크는 로그인한 멤버만 가능합니다.",
+        "loadFailed": "여행을 불러오지 못했습니다",
+        "requestFailed": "요청이 실패했습니다. 잠시 후 다시 시도하세요.",
+        "printAll": "전체 일정 인쇄",
+        "visibilityLabel": "공개 여부",
+        "visibilityPublic": "공개",
+        "visibilityPrivate": "비공개",
+        "noDays": "등록된 날짜가 없습니다",
+        "resetTitle": "완료 체크 초기화",
+        "resetDescription": "{title}의 완료 표시가 모두 해제됩니다. 다른 날짜와 메모는 그대로 유지됩니다.",
+        "defaultDayTitle": "선택한 날짜",
+        "reset": "초기화",
+        "cancel": "취소",
+        "infoTitle": "여행 정보와 확인 사항",
+        "viewTabsAria": "보기 선택",
+        "bookingsTitle": "예매 체크리스트",
+        "storageHint": "완료 표시는 내 계정에 저장됩니다. 체크해도 실제 예약·결제는 진행되지 않습니다.",
+        "attachmentAlt": "예매 첨부 이미지",
+        "attachmentOpen": "{name} 크게 보기",
+        "completedRatioMark": "{ratio} 완료 표시",
+        "completedRatioAria": "예매 완료 표시 수",
+        "bookingCheckAria": "{title} 완료 표시",
+        "planStatusNote": "계획 작성 시 상태: {status}",
+        "dayNavAria": "여행 날짜",
+        "prevDayAria": "이전 날짜 보기",
+        "nextDayAria": "다음 날짜 보기",
+        "pickDateAria": "달력에서 날짜 선택",
+        "scheduleDoneAria": "{time} {title} 완료",
+        "mapOpenAria": "{title} Google 지도에서 열기",
+        "openMap": "지도 열기",
+        "minutesUnit": "{minutes}분",
+        "hideCompleted": "완료 숨기기",
+        "resetChecks": "체크 초기화",
+        "verifiedLabel": "확인된 내용",
+        "travelTimeCalc": "이동시간 계산",
+        "emptyDayTitle": "등록된 일정이 없습니다",
+        "emptyDayDescription": "이 날은 아직 비어 있습니다.",
+        "dayMemo": "이날 메모",
+        "dayMemoPlaceholder": "예약번호, 식당, 준비물 등을 적어두세요",
+        "sidebarCompleted": "{ratio} 일정 완료",
+        "sidebarProgressAria": "전체 일정 완료율",
+        "sidebarDestinations": "목적지",
+        "sidebarConfirmedFlights": "확정 항공편",
+        "sidebarDepartures": "모든 날의 출발점",
+        "sidebarLodgingMap": "숙소 위치 확인",
+        "sidebarLinks": "링크",
+        "sidebarVerifiedOn": "정보 확인 {date}",
+        "tableDate": "날짜",
+        "tableMorning": "오전",
+        "tableAfternoon": "오후",
+        "tableEvening": "저녁",
+        "memoFailed": "저장하지 못했습니다. 다시 입력하면 저장을 다시 시도합니다.",
+        "sharedSignIn": "로그인하고 좋아요",
+        "copyShareLink": "공유 링크 복사"
+    },
+    "tripPrint": {
+        "back": "돌아가기",
+        "print": "인쇄",
+        "documentEyebrow": "TRIP DOCUMENT",
+        "summary": "요약",
+        "itinerary": "일정",
+        "dates": "여행 기간",
+        "length": "여행 길이",
+        "departureAirport": "출발 공항",
+        "notAvailable": "없음",
+        "bufferNote": "버퍼 정책",
+        "verified": "정보 확인 {date}",
+        "scheduleOverview": "일정 종류",
+        "dayIndex": "날짜 목차",
+        "dayOf": "{current}/{total}일차",
+        "paperNote": "인쇄 문서 · 저장된 일정 정보 기준",
+        "travelSummary": "항공편 {flights}편 · 숙소 {lodgings}곳 · 일정 {schedule}개",
+        "travelDetails": "교통 및 숙소",
+        "transport": "교통",
+        "stay": "숙소",
+        "flights": "항공편",
+        "lodgings": "숙소",
+        "links": "링크",
+        "references": "참고",
+        "terminal": "터미널",
+        "terminalUnknown": "터미널 미지정",
+        "flightDirection": {
+            "outbound": "출국",
+            "inbound": "귀국"
+        },
+        "progress": "{checked} / {total} 일정 완료",
+        "checkIn": "체크인",
+        "checkOut": "체크아웃",
+        "done": "완료",
+        "map": "지도",
+        "travelTime": "이동시간 계산",
+        "minutes": "{minutes}분",
+        "emptyDay": "등록된 일정이 없습니다.",
+        "privateMemo": "내 비공개 메모",
+        "appendix": "부록",
+        "infoTitle": "여행 정보와 확인 사항",
+        "bookingsTitle": "예매 체크리스트",
+        "bookingProgress": "{checked} / {total} 완료 표시",
+        "priority": {
+            "p1": "우선순위 1",
+            "p2": "우선순위 2",
+            "p3": "우선순위 3",
+            "onsite": "현장"
+        },
+        "status": "상태",
+        "bookingLink": "예약 링크",
+        "attachment": "첨부",
+        "tableDate": "날짜",
+        "tableMorning": "오전",
+        "tableAfternoon": "오후",
+        "tableEvening": "저녁",
+        "footerTitle": "여행 메모"
+    },
+    "trips": {
+        "list": {
+            "title": "내 트립",
+            "description": "참여 중인 트립을 모아 봅니다. 트립을 열면 일정과 예매 체크리스트로 이동합니다.",
+            "newTrip": "새 트립",
+            "creating": "만드는 중…",
+            "template": "모델 예시 트립 만들기",
+            "removeRouteFilter": "{code} 필터 해제",
+            "stats": {
+                "count": "트립 수",
+                "schedules": "일정 수",
+                "bookings": "예매 항목",
+                "ongoing": "진행 중"
+            },
+            "filter": {
+                "aria": "상태로 거르기",
+                "all": "전체",
+                "upcoming": "예정",
+                "ongoing": "진행 중",
+                "done": "완료",
+                "empty": "조건에 맞는 트립이 없습니다",
+                "reset": "조건 지우기",
+                "emptyDescription": "다른 상태나 노선을 골라 보세요."
+            }
+        },
+        "create": {
+            "title": "새 트립",
+            "description": "기본 정보만 먼저 만들고 편집기에서 일정을 채우거나, 예시 트립으로 바로 시작하세요.",
+            "blank": "빈 트립 만들기",
+            "templateTitle": "예시로 시작하기",
+            "templateDescription": "타이베이의 균형 잡힌 5일 모델 일정입니다. 만든 뒤 편집기에서 날짜와 일정을 실제 여행에 맞게 바꿀 수 있습니다.",
+            "days": "{n}일",
+            "schedules": "{n}개 일정",
+            "routes": "{n}개 이동 경로",
+            "bookings": "{n}개 예매 항목",
+            "labels": {
+                "title": "제목",
+                "destination": "목적지",
+                "country": "나라",
+                "countrySearch": "나라 검색",
+                "countryEmpty": "일치하는 나라가 없습니다",
+                "countryHint": "여행하는 순서대로 나라와 도시를 추가하세요. 지구본 경로에 사용됩니다.",
+                "city": "도시",
+                "cityOptional": "도시 (선택)",
+                "removeCountry": "{index}번째 나라 삭제",
+                "addCountry": "나라 추가",
+                "eyebrow": "한 줄 소개",
+                "eyebrowHint": "목록과 상세 화면의 제목 위에 표시됩니다. 비워 둬도 됩니다.",
+                "startDate": "시작일",
+                "endDate": "종료일",
+                "periodNote": "기간 메모",
+                "submit": "트립 만들기",
+                "submitting": "만드는 중…"
+            },
+            "placeholders": {
+                "title": "여행 모델 일정",
+                "destination": "여행지",
+                "periodNote": "6박 7일 · 예비일 하루"
+            }
+        },
+        "empty": {
+            "title": "아직 트립이 없습니다",
+            "description": "새 트립을 만들거나 모델 예시 트립으로 구조를 먼저 살펴보세요.",
+            "newTrip": "새 트립",
+            "creating": "만드는 중…",
+            "template": "모델 예시 트립 만들기"
+        },
+        "error": {
+            "title": "트립 목록을 불러오지 못했습니다",
+            "description": "요청이 실패했습니다. 잠시 후 다시 시도하세요.",
+            "retry": "다시 시도",
+            "retrying": "다시 불러오는 중…"
+        },
+        "card": {
+            "trip": "여행",
+            "status": "상태",
+            "favoriteAdd": "즐겨찾기 추가",
+            "favoriteRemove": "즐겨찾기 해제",
+            "menuAria": "{title} 메뉴 열기",
+            "open": "열기",
+            "edit": "편집",
+            "delete": "삭제",
+            "destination": "목적지",
+            "period": "기간",
+            "route": "경로",
+            "meta": "{lengthLabel} · 일정 {scheduleCount} · 예매 {bookingCount}",
+            "favoriteFailed": "즐겨찾기를 바꾸지 못했습니다."
+        },
+        "status": {
+            "upcoming": "예정 D-{days}",
+            "done": "완료",
+            "ongoing": "진행 중"
+        },
+        "roles": {
+            "owner": "소유자",
+            "editor": "편집자",
+            "viewer": "열람자"
+        },
+        "length": {
+            "nightsDays": "{nights}박 {days}일"
+        },
+        "summary": {
+            "more": "외 {count}개"
+        },
+        "deleteDialog": {
+            "title": "트립 삭제",
+            "description": "{title}의 날짜별 일정과 예매 목록, 멤버가 함께 삭제됩니다. 되돌릴 수 없습니다.",
+            "cancel": "취소",
+            "delete": "삭제",
+            "deleting": "삭제 중…"
+        },
+        "waitingInvite": {
+            "title": "기다리는 여행 초대가 있습니다",
+            "verify": "이메일 확인을 마치면 초대받은 여행에 참여합니다.",
+            "unavailable": "이메일 확인을 마쳐야 참여할 수 있는데, 지금은 확인 메일을 보낼 수 없습니다. 초대는 그대로 남아 있습니다.",
+            "action": "이메일 확인하기"
+        }
+    },
+    "developerApi": {
+        "title": "개발자 API",
+        "description": "자동화와 AI 에이전트를 위한 개인용 액세스 토큰을 관리합니다.",
+        "create": "토큰 만들기",
+        "label": "토큰 이름",
+        "labelPlaceholder": "내 일정 도우미",
+        "scopes": "권한",
+        "read": "트립 읽기",
+        "write": "트립 쓰기",
+        "inspect": "토큰 확인",
+        "expires": "만료일(선택)",
+        "never": "만료 없음",
+        "active": "사용 중",
+        "revoked": "폐기됨",
+        "revoke": "폐기",
+        "revokeConfirm": "이 토큰을 폐기할까요? 기존 클라이언트가 더 이상 작동하지 않습니다.",
+        "created": "토큰이 생성되었습니다",
+        "copyWarning": "지금 복사하세요. 다시 표시되지 않습니다.",
+        "copy": "토큰 복사",
+        "copied": "복사됨",
+        "empty": "아직 개발자 토큰이 없습니다",
+        "error": "개발자 토큰을 변경하지 못했습니다",
+        "viewDocs": "API 문서 보기",
+        "revokeTitle": "토큰 폐기",
+        "expired": "만료됨",
+        "loadFailed": "토큰을 불러오지 못했습니다"
+    },
+    "developerPortal": {
+        "title": "차분하고 유용한 여행 자동화를 만드세요",
+        "description": "트립 도구·통합·AI 에이전트를 위한 명확한 소유자 범위 API입니다. 읽기 권한으로 시작하고 사용자가 계획을 승인한 뒤 쓰기 권한을 추가하세요.",
+        "openapi": "OpenAPI 보기",
+        "getStarted": "시작하기",
+        "manageTokens": "API 토큰 관리",
+        "authenticationTitle": "인증",
+        "authentication": "개인용 액세스 토큰은 한 번만 표시하며 Authorization 헤더로만 보냅니다. URL에 토큰을 넣지 마세요.",
+        "scopesTitle": "작은 권한",
+        "scopes": "작업에 필요한 최소 권한만 사용하세요. 모든 리소스는 토큰 소유자의 트립으로 제한됩니다.",
+        "agentTitle": "에이전트에 맞는 계약",
+        "agent": "결정적인 JSON, 안정적인 오류 코드, 페이지네이션, 멱등 쓰기, OpenAPI 문서로 계획과 확인 단계를 예측 가능하게 만듭니다.",
+        "quickstartTitle": "2분 만에 시작하기",
+        "quickstart": "설정에서 토큰을 만들고 서버 전용 secret store에 저장한 뒤 첫 트립 요청 전에 introspection 엔드포인트를 호출하세요.",
+        "safetyTitle": "안전한 기본값",
+        "safety": "먼저 읽으세요. 삭제나 전체 교체는 변경 내용을 요약하고 확인을 받으세요. 새 변경에는 새 멱등 키를, 재시도에는 같은 키를 사용하세요.",
+        "limitsTitle": "예측 가능한 한도",
+        "limits": "기본 토큰별 한도는 분당 읽기 60회·쓰기 20회입니다. rate-limit 헤더를 따르고 429 응답에서는 백오프하세요.",
+        "examplesTitle": "요청 예시"
+    },
+    "saveBar": {
+        "dirty": "저장 안 된 변경",
+        "saving": "저장 중",
+        "saved": "저장됨",
+        "failed": "저장 실패",
+        "failedNamed": "{names} 저장 실패",
+        "conflict": "저장 충돌",
+        "invalid": "입력 확인 필요",
+        "reset": "되돌리기",
+        "resetTitle": "변경 되돌리기",
+        "resetDescription": "저장하지 않은 입력이 모두 사라집니다.",
+        "resetConfirm": "되돌리기",
+        "leaveTitle": "저장하지 않고 나가기",
+        "leaveDescription": "저장하지 않은 변경이 있습니다. 나가면 사라집니다.",
+        "leaveConfirm": "나가기",
+        "leaveCancel": "계속 편집",
+        "uploadingBlocked": "이미지를 올리는 중에는 저장할 수 없습니다."
     }
 }

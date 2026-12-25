@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { type ComponentProps, type ElementType, type FC, Fragment, type ReactElement, type ReactNode, useRef } from 'react'
+import { type ComponentProps, type FC, Fragment, type ReactElement, type ReactNode, useRef } from 'react'
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -11,6 +11,7 @@ import {
     DropdownMenuTrigger,
 } from '@sharpening/core/components/dropdown-menu'
 import { cn } from '@sharpening/core/lib/cn'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type ActionMenuItem = { key: string; label: string; icon?: ReactNode; isDestructive?: boolean; isDisabled?: boolean } & (
     { href: string } | { onSelect: () => void }
@@ -20,7 +21,7 @@ export type ActionMenuProps = Pick<ComponentProps<typeof DropdownMenuContent>, '
     trigger: ReactElement
     label?: ReactNode
     items: readonly ActionMenuItem[]
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     contentClassName?: string
 }
 

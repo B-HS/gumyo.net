@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import type { ElementType, FC, ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LIST_ROW_HEIGHT } from '@shared/ui/list-row-height.constant'
 import { LIST_ROW_LINK_CLASS, LIST_ROW_SLOT_CLASS } from '@shared/ui/list-row-link.constant'
 
@@ -21,7 +22,7 @@ export type ListRowProps = {
     /** Tooltip of the pressable row. The row covers every other `title` inside it, so put a shortened text or time here in full. */
     linkTitle?: string
     prefetch?: boolean
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 }
 

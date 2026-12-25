@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { useId, type ElementType, type FC, type ReactNode } from 'react'
+import { useId, type FC, type ReactNode } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatLinkHost } from '@shared/lib/format-link-host'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
 import { LineGrid } from '@shared/ui/line-grid'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { SectionBar } from '@shared/ui/section-bar'
 
 export type SiteFooterLinkSectionProps = {
@@ -13,7 +14,7 @@ export type SiteFooterLinkSectionProps = {
     gridClassName?: string
     hostClassName?: string
     newTabHint?: string
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
 }
 
 const ROW_CLASS =

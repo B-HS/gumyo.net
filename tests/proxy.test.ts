@@ -147,6 +147,7 @@ describe('파일과 API', () => {
         ['iidx.hyns.dev', '/icon.svg', '/sites/iidx-rank/icon.svg'],
         ['trip.gumyo.net', '/robots.txt', '/sites/trip/robots.txt'],
         ['trip.gumyo.net', '/api/v1/trips', '/sites/trip/api/v1/trips'],
+        ['trip.gumyo.net', '/og/trip/a?v=1', '/sites/trip/og/trip/a?v=1'],
         ['photo.hyns.dev', '/manifest.webmanifest', '/sites/scan-cropper/manifest.webmanifest'],
         ['storage.gumyo.net', '/sitemap.xml', '/sites/storage/sitemap.xml'],
         ['iidx.hyns.dev', '/u/a.b', '/sites/iidx-rank/u/a.b'],
