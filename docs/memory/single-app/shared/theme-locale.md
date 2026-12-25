@@ -572,7 +572,7 @@ calendar 문구(`apps/calendar/shared/lib/i18n.ts`):
 - [ ] 알림과 검증 문구는 `src/entities/hub-calendar` 안에 한국어로 둔다. calendar 와 gumyo 가 함께 쓰는 코드는 사이트 폴더를 가져올 수 없다. 자세한 것은 [일정 문서](./calendar-schedule.md) 에 있다
 - [ ] 타입은 `typeof ko` 에서 구하고 `apps/calendar/entities/calendar/types.ts` 의 `CalendarLocale` 을 지운다. 지금은 `shared` 가 `entities` 의 타입을 가져온다
 - [ ] `apps/calendar/shared/hooks/use-calendar.ts` 도 `entities` 의 타입을 가져오므로 `shared` 밖으로 옮긴다
-- [ ] 영어와 일본어의 화면 문구는 시험에서만 쓴다. 남길지는 `structure.md` 의 "먼저 정할 것" 을 따른다
+- [ ] 영어와 일본어의 화면 문구는 시험에서만 쓴다. 한국어만 쓰기로 정했으므로 지운다
 
 resume 의 언어별 문자열(`apps/resume/shared/lib/localized.ts`):
 

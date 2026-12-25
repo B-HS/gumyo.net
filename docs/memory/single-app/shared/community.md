@@ -1192,7 +1192,7 @@ useUnsavedChangesWarning(isEnabled: boolean): void
 - [ ] trip 의 `findAttachTripOptions` 와 `isBlockedAuthor` 는 앱에서 쓰지 않는다. 옮기지 않고 테스트와 모의 함수도 함께 지운다
 - [ ] trip 의 글쓰기 통계 호출은 Vercel Analytics 와 함께 지운다
 
-trip 의 신고 화면에는 이전부터 있던 문제가 있다. 추천은 옮기면서 함께 고치는 것이다. 범위는 구조 문서의 "먼저 정할 것" 을 따른다.
+trip 의 신고 화면에는 이전부터 있던 문제가 있다. 추천은 옮기면서 함께 고치는 것이다. 모두 고치기로 정했다.
 
 - 사유를 고르지 않으면 번역 키가 그대로 보인다.
 - 지운 글, 지운 댓글, 탈퇴한 사용자의 이름이 번역되지 않는다. 문구 대신 상태를 돌려주고 화면에서 번역한다.
