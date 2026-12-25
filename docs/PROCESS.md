@@ -67,7 +67,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 - [x] A4. 문서 통합 계획과 검증 (U10). [계획](./memory/single-app/docs-merge.md)
 - [x] A5. hub 화면의 경로, 권한, 동작 목록과 모자란 API (U12, U13). [관리 화면](./memory/single-app/admin.md)
 - [x] A6. 추가할 hub API 목록 (U11). [hub API](./memory/single-app/hub-api.md)
-- [ ] A7. trender 스키마 스펙 (U9). [스펙](./memory/single-app/trender-hub-spec.md)은 검토를 마쳤다. 검토 뒤에 고친 SQL 을 시험용 DB 에서 실행하는 일이 남았다
+- [x] A7. trender 스키마 스펙 (U9). [스펙](./memory/single-app/trender-hub-spec.md)의 SQL 을 시험용 DB 에서 합성 데이터로 처음부터 끝까지 실행했다. 운영 데이터로는 실행하지 않았다
 - [x] A8. 읽은 기록을 Git 목록과 줄 단위로 대조 (U8). 구조만 확인한 3D 모델 파일 하나를 빼고 모두 읽었다
 - [x] A9. 조사 결과를 [작업 문서](./memory/single-app)로 정리. 구현 순서와 단계별 완료 기준은 [구조 문서](./memory/single-app/structure.md)에 있다
 
@@ -87,8 +87,8 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 
 - [x] S1. Sharpening 에 언어별 문구 속성 추가 (U7). `LocaleProvider` 와 `labels` 를 넣어 `1.0.0` 으로 게시했다. 새 앱은 `1.0.0` 을 쓴다. `^0.3.0` 범위로는 받지 못하므로 버전을 직접 바꾼다
 - [x] S2. 운영 중인 trender 의 로그인 정리. 원본 레포에 배포했다(`69a1976`). 이미 로그인한 세션과 저장한 북마크는 그대로다
-- [ ] S3. trender 의 기존 북마크를 hub 계정에 하나씩 연결하는 도구 (U9). 기준: 시험용 DB 에서 목록 보기, 연결, 되돌리기를 확인했다
-- [ ] S4. KiCad 의 설치 여부와 필요한 이유를 hub 레포의 문서에 기록
+- [x] S3. trender 의 기존 북마크를 hub 계정에 하나씩 연결하는 도구 (U9). 기준: 시험용 DB 에서 목록 보기, 연결, 되돌리기를 확인했다. hub 의 `feat/trender` 브랜치에 있다
+- [x] S4. KiCad 의 설치 여부와 필요한 이유를 hub 레포의 문서에 기록
 
 구현:
 
@@ -99,7 +99,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 - [ ] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
 - [ ] C3. 사이트를 하나씩 옮기기. 순서는 아래 표 (U1, U6, U7)
 - [ ] C4. badge 와 luck 재작성 (U5). badge 의 그림은 hub 가 그린다 (U16)
-- [ ] C5. hub: trender 테이블, 조회 API, 수집 webhook (U4, U9)
+- [x] C5. hub: trender 테이블, 조회 API, 수집 webhook (U4, U9). hub 의 `feat/trender` 브랜치에 있다. 합치기 전에 테이블을 먼저 만든다
 - [ ] C6. hub: 채택한 추가 API, 관리 화면용 API, 배지 이미지 개선 (U11, U12, U16)
 - [ ] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
