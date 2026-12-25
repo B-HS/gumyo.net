@@ -85,5 +85,3 @@ let auth: ReturnType<typeof createAuth> | null = null
 export const getAuth = () => (auth ??= createAuth())
 
 export const getSession = createSessionReader({ getAuth })
-
-export type IidxSession = NonNullable<Awaited<ReturnType<typeof getSession>>>

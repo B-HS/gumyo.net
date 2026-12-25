@@ -6,8 +6,8 @@ import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { hasNavChildren, isNavItemActive, isNavParentActive, type NavActiveTarget } from '@shared/lib/nav-active'
 import type { LinkComponentType } from '@shared/ui/link-component.type'
 
-export type SidebarNavChild = NavActiveTarget & { label: string }
-export type SidebarNavItemData = SidebarNavChild & { icon: ReactNode; count?: number; children?: readonly SidebarNavChild[] }
+type SidebarNavChild = NavActiveTarget & { label: string }
+export type SidebarNavItemData = SidebarNavChild & { icon: ReactNode; children?: readonly SidebarNavChild[] }
 export type SidebarNavProps = {
     label: string
     items: readonly SidebarNavItemData[]
@@ -28,7 +28,6 @@ export const SidebarNav: FC<SidebarNavProps> = ({ label, items, activePath, link
                             href={item.href}
                             label={item.label}
                             icon={item.icon}
-                            count={item.count}
                             isActive={isNavParentActive(activePath, item, isCollapsed)}
                             linkComponent={linkComponent}
                         />

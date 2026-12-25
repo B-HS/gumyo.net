@@ -11,7 +11,6 @@ export type CheckboxFieldProps = Omit<ComponentProps<typeof Checkbox>, 'checked'
     error?: string
     checked: boolean
     onCheckedChange: (checked: boolean) => void
-    fieldClassName?: string
 }
 
 export const CheckboxField: FC<CheckboxFieldProps> = ({
@@ -22,7 +21,6 @@ export const CheckboxField: FC<CheckboxFieldProps> = ({
     onCheckedChange,
     'aria-describedby': describedBy,
     className,
-    fieldClassName,
     ...props
 }) => {
     const generatedId = useId()
@@ -32,7 +30,7 @@ export const CheckboxField: FC<CheckboxFieldProps> = ({
     const errorId = `${id}-error`
 
     return (
-        <div data-slot='checkbox-field' className={cn('flex min-w-0 items-start', fieldClassName)}>
+        <div data-slot='checkbox-field' className='flex min-w-0 items-start'>
             <Checkbox
                 aria-invalid={error ? true : undefined}
                 {...props}

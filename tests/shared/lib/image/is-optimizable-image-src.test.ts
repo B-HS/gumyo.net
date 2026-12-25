@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test'
 import { isOptimizableImageSrc } from '@shared/lib/image/is-optimizable-image-src'
 
 process.env.IMAGE_DEV_ORIGIN = 'http://localhost:9999/'
-process.env.VERCEL = '1'
 
 test.each([
     ['https://blogimg.gumyo.net/a.png', true],

@@ -3,18 +3,16 @@ import type { FC } from 'react'
 import { Badge, badgeVariants } from '@sharpening/core/components/badge'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatCount } from '@shared/ui/format-count'
-import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type TagBadgesProps = {
     label: string
     tags: readonly { id: string; label: string; href?: string; count?: number }[]
-    linkComponent?: LinkComponentType
     className?: string
 }
 
 const TAG_CLASS_NAME = 'min-w-0 font-mono'
 
-export const TagBadges: FC<TagBadgesProps> = ({ label: listLabel, tags, linkComponent: LinkComponent = Link, className }) => (
+export const TagBadges: FC<TagBadgesProps> = ({ label: listLabel, tags, className }) => (
     <ul data-slot='tag-badges' aria-label={listLabel} className={cn('flex min-w-0 flex-wrap gap-1.5', className)}>
         {tags.map(({ id, label, href, count }) => {
             const tagClassName = cn(TAG_CLASS_NAME, count !== undefined && 'gap-1.5')
@@ -33,7 +31,7 @@ export const TagBadges: FC<TagBadgesProps> = ({ label: listLabel, tags, linkComp
             return (
                 <li key={id} className='flex max-w-full min-w-0'>
                     {href ? (
-                        <LinkComponent
+                        <Link
                             href={href}
                             className={cn(
                                 badgeVariants({ variant: 'outline' }),
@@ -41,7 +39,7 @@ export const TagBadges: FC<TagBadgesProps> = ({ label: listLabel, tags, linkComp
                                 'transition-colors outline-none hover:bg-muted/60 focus-visible:border-ring',
                             )}>
                             {text}
-                        </LinkComponent>
+                        </Link>
                     ) : (
                         <Badge variant='outline' className={tagClassName}>
                             {text}

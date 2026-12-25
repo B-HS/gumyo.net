@@ -3,7 +3,7 @@ import { Glob } from 'bun'
 import ts from 'typescript'
 import { isSiteId, type SiteId } from '@shared/constants/site'
 
-export type SourceFile = { path: string; text: string }
+type SourceFile = { path: string; text: string }
 
 type Module = { path: string; specifiers: string[]; hasUnreadableImport: boolean; hasUseServer: boolean; hasStaticParams: boolean }
 type Rule = { isBroken: boolean; message: string }

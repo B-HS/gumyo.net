@@ -4,7 +4,7 @@ import { useStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value
 
 export const MOTION_PREFERENCE_STORAGE_KEY = 'trip-motion'
 export const MOTION_PREFERENCES = ['full', 'reduced'] as const
-export type MotionPreference = (typeof MOTION_PREFERENCES)[number]
+type MotionPreference = (typeof MOTION_PREFERENCES)[number]
 
 const DEFAULT_MOTION_PREFERENCE: MotionPreference = 'full'
 

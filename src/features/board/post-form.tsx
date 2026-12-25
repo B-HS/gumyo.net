@@ -24,7 +24,7 @@ import { UnsavedChangesGuard, type UnsavedChangesGuardProps } from '@shared/ui/u
 
 export type PostFormValues = { title: string; body: RichTextDocument; option: string | null }
 
-export type PostFormLabels = {
+type PostFormLabels = {
     title: string
     titlePlaceholder?: string
     titleRequired: string
@@ -44,7 +44,6 @@ export type PostFormProps = {
     titleMaxLength: number
     optionField?: Pick<PostOptionFieldProps, 'label' | 'items'>
     optionBadge?: ReactNode
-    notice?: ReactNode
     bodyHint?: ReactNode
     validateBody: (body: RichTextDocument) => string | null
     editor: Pick<RichTextEditorProps, 'labels' | 'policy' | 'imageUpload'>
@@ -82,7 +81,6 @@ export const PostForm: FC<PostFormProps> = ({
     titleMaxLength,
     optionField,
     optionBadge,
-    notice,
     bodyHint,
     validateBody,
     editor,
@@ -128,10 +126,9 @@ export const PostForm: FC<PostFormProps> = ({
 
     return (
         <form noValidate data-slot='post-form' className='flex min-h-0 min-w-0 flex-1 flex-col bg-card' onSubmit={handleFormSubmit}>
-            {submitError || notice ? (
+            {submitError ? (
                 <div ref={alertRef} className='flex shrink-0 flex-col gap-3 border-b border-border p-3.5'>
-                    {submitError ? <ActionAlert variant='destructive' icon={<TriangleAlert />} description={submitError} /> : null}
-                    {notice}
+                    <ActionAlert variant='destructive' icon={<TriangleAlert />} description={submitError} />
                 </div>
             ) : null}
             <div

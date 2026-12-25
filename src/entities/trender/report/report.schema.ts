@@ -19,8 +19,6 @@ const reportDetailSchema = reportListItemSchema.extend({
     citations: z.array(z.object({ number: z.number().int(), articleId: entityIdSchema })),
 })
 
-export type ReportDetail = z.infer<typeof reportDetailSchema>
-
 export const reportListApiSchema = createApiPageSchema(reportListItemSchema)
 
 export const reportDetailApiSchema = createApiDataSchema(reportDetailSchema)

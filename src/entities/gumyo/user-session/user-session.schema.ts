@@ -4,11 +4,7 @@ import { createEnumParam, pageParam, SORT_ORDERS, textParam } from '@shared/gumy
 
 export const USER_SESSION_STATES = ['active', 'expired', 'all'] as const
 
-export type UserSessionState = (typeof USER_SESSION_STATES)[number]
-
 export const USER_SESSION_SORTS = ['createdAt', 'updatedAt', 'expiresAt'] as const
-
-export type UserSessionSort = (typeof USER_SESSION_SORTS)[number]
 
 /** Without `state` the hub answers only the sessions that still work. */
 export const userSessionListQuerySchema = z.object({

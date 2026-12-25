@@ -1,7 +1,7 @@
 import { SITES } from '@shared/constants/site'
 import { escapeMarkup } from '@shared/lib/escape-markup'
 
-export type CaldavProfileValues = { name: string; accountDescription: string; profileDescription: string; caldavUrl: string; token: string }
+type CaldavProfileValues = { name: string; accountDescription: string; profileDescription: string; caldavUrl: string; token: string }
 
 const ACCOUNT_PAYLOAD_TYPE = 'com.apple.caldav.account'
 const PROFILE_PAYLOAD_TYPE = 'Configuration'

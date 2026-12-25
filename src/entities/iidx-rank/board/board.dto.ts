@@ -36,7 +36,6 @@ export type Author = z.infer<typeof AuthorSchema>
 
 export const PostTitleSchema = z.string().trim().min(1).max(BOARD_POST_TITLE_MAX_LENGTH)
 export const RichTextContentSchema = z.record(z.string(), z.unknown())
-export type RichTextContent = z.infer<typeof RichTextContentSchema>
 
 export const PostSummarySchema = z.object({
     id: BoardIdSchema,
@@ -90,4 +89,3 @@ export const CommentCreateInputSchema = z.strictObject({ content: z.string().tri
 export type CommentCreateInput = z.infer<typeof CommentCreateInputSchema>
 
 export const BoardDeleteResultSchema = z.object({ id: BoardIdSchema })
-export type BoardDeleteResult = z.infer<typeof BoardDeleteResultSchema>

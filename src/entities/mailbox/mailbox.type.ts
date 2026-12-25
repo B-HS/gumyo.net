@@ -39,7 +39,7 @@ export type CreateImapAccountParams = {
     smtpTls?: boolean
 }
 
-export type CreateGmailAccountParams = {
+type CreateGmailAccountParams = {
     provider: 'gmail'
     email: string
     betterAuthAccountId: string

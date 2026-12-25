@@ -19,7 +19,7 @@ import { SITE_TRACK } from '@shared/constants/site-track'
 import { BAR_CELL_STATE_CLASS } from '@shared/ui/bar-cell-class.constant'
 import { UserAvatar } from '@shared/ui/user-avatar'
 
-export type AccountMenuUser = Omit<AccountSummaryProps, 'badge'>
+type AccountMenuUser = Omit<AccountSummaryProps, 'badge'>
 
 export type AccountMenuProps = PropsWithChildren<{
     user: AccountMenuUser

@@ -1,7 +1,7 @@
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 const NIGHTS_TO_DAYS_OFFSET = 1
 
-export type TripLengthSource = {
+type TripLengthSource = {
     startDate: string
     endDate: string
     nights: number | null

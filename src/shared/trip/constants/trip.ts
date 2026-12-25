@@ -20,7 +20,7 @@ export const SCHEDULE_KIND_MAX_COUNT = 12
 
 export const SCHEDULE_KIND_KEY_PATTERN = /^[a-z0-9-]+$/
 
-export type ScheduleKindDefinition = {
+type ScheduleKindDefinition = {
     key: string
     label: string
     legendLabel: string
@@ -66,10 +66,8 @@ export const getDefaultScheduleKinds = (locale: string): ScheduleKindDefinition[
 export const DEFAULT_SCHEDULE_KIND_KEY = 'planned'
 
 export const BOOKING_PRIORITIES = ['p1', 'p2', 'p3', 'onsite'] as const
-export type BookingPriority = (typeof BOOKING_PRIORITIES)[number]
 
 export const INFO_BLOCK_KINDS = ['paragraph', 'bullet', 'heading', 'day_table'] as const
-export type InfoBlockKind = (typeof INFO_BLOCK_KINDS)[number]
 
 export const MEMBER_ROLES = ['owner', 'editor', 'viewer'] as const
 export type MemberRole = (typeof MEMBER_ROLES)[number]

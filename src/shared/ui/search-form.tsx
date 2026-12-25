@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, type FC, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, type FC, type FormEvent } from 'react'
 import { Search } from 'lucide-react'
 import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
@@ -18,7 +18,6 @@ export type SearchFormProps = {
     inputLabel: string
     placeholder: string
     submitLabel: string
-    leading?: ReactNode
     className?: string
 }
 
@@ -32,7 +31,6 @@ export const SearchForm: FC<SearchFormProps> = ({
     inputLabel,
     placeholder,
     submitLabel,
-    leading,
     className,
 }) => {
     const inputRef = useRef<HTMLInputElement>(null)
@@ -66,7 +64,6 @@ export const SearchForm: FC<SearchFormProps> = ({
             {Object.entries(keptParams).map(([keptName, value]) =>
                 value && keptName !== name ? <input key={keptName} type='hidden' name={keptName} value={value} /> : null,
             )}
-            {leading}
             <label className='relative flex min-w-0 flex-1 items-stretch'>
                 <Search aria-hidden='true' className='pointer-events-none absolute inset-s-3.5 inset-y-0 my-auto size-3.5 text-muted-foreground' />
                 <Input

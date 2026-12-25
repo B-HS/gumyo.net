@@ -54,7 +54,7 @@ export const buildKeyboardSummary = (keyboard: KleKeyboard) => {
     }
 }
 
-export type KeyboardSummary = ReturnType<typeof buildKeyboardSummary>
+type KeyboardSummary = ReturnType<typeof buildKeyboardSummary>
 
 export const renderKeyboardSummaryText = (summary: KeyboardSummary) => {
     const lines = [

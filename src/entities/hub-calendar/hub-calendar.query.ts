@@ -106,10 +106,6 @@ export const calendarSubscriptionQueryOptions = (request?: HubRequest) =>
         queryFn: () => getSubscription(request),
     })
 
-export const useCalendarEvents = (range: DateRange) => useQuery(calendarEventsQueryOptions(range))
-
-export const useCalendarEvent = (id: string) => useQuery(calendarEventQueryOptions(id))
-
 export const useCalendarGroups = () => useQuery(calendarGroupsQueryOptions())
 
 export const useCalendarSubscription = () => useQuery(calendarSubscriptionQueryOptions())

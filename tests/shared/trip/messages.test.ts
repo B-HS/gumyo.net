@@ -39,7 +39,6 @@ const TITLE_KEYS = [
     'community.empty.post',
     'community.empty.trip',
     'community.empty.likedTrip',
-    'community.empty.search',
     'ai.emptyModels',
 ]
 

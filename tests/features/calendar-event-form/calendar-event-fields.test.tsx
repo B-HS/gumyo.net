@@ -3,11 +3,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { FC } from 'react'
 import { useForm, type FieldErrors, type Resolver } from 'react-hook-form'
 import type { CalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.validate'
-import {
-    CalendarEventFields,
-    type CalendarEventFieldLabels,
-    type CalendarEventFieldsProps,
-} from '@features/calendar-event-form/calendar-event-fields'
+import { CalendarEventFields, type CalendarEventFieldLabels } from '@features/calendar-event-form/calendar-event-fields'
 import { EVENT_COLOR_LABEL } from '@shared/constants/event-color'
 
 const LABELS: CalendarEventFieldLabels = {
@@ -57,17 +53,17 @@ const resolveValues: Resolver<CalendarEventFormValues> = (values) => {
     return Object.keys(errors).length > 0 ? { values: {}, errors } : { values, errors: {} }
 }
 
-type SampleFormProps = Pick<CalendarEventFieldsProps, 'hasAllDayField'> & {
+type SampleFormProps = {
     values?: Partial<CalendarEventFormValues>
     onSave?: (values: CalendarEventFormValues) => void
 }
 
-const SampleForm: FC<SampleFormProps> = ({ values, onSave = () => {}, hasAllDayField }) => {
+const SampleForm: FC<SampleFormProps> = ({ values, onSave = () => {} }) => {
     const { control, handleSubmit } = useForm<CalendarEventFormValues>({ resolver: resolveValues, defaultValues: { ...VALUES, ...values } })
 
     return (
         <form noValidate aria-label='일정' onSubmit={handleSubmit((submittedValues) => onSave(submittedValues))}>
-            <CalendarEventFields control={control} groups={GROUPS} labels={LABELS} hasAllDayField={hasAllDayField} />
+            <CalendarEventFields control={control} groups={GROUPS} labels={LABELS} />
         </form>
     )
 }
@@ -110,17 +106,6 @@ describe('CalendarEventFields 의 값', () => {
         render(<SampleForm values={{ description: '분기 계획', location: '3층' }} />)
 
         expect(['설명', '장소'].map((name) => screen.getByRole<HTMLInputElement>('textbox', { name }).value)).toEqual(['분기 계획', '3층'])
-    })
-
-    test('종일 칸을 빼도 종일 일정은 시각 없이 그대로 저장된다', async () => {
-        const onSave = mock()
-        render(<SampleForm values={{ isAllDay: true }} hasAllDayField={false} onSave={onSave} />)
-        await submit()
-
-        expect([screen.queryAllByRole('checkbox', { name: '종일' }).length, screen.queryAllByRole('combobox', { name: '시작 시' }).length]).toEqual([
-            0, 0,
-        ])
-        expect(onSave.mock.calls).toEqual([[{ ...VALUES, isAllDay: true }]])
     })
 
     test('시각을 고르는 상자 넷의 이름이 서로 다르다', () => {

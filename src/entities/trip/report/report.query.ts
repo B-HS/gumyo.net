@@ -1,6 +1,6 @@
 'use client'
 
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { fetchOpenReports } from '@entities/trip/community/community.api'
@@ -25,8 +25,6 @@ const CHANGED_KEYS = [TRIP_QUERY_KEY.REPORT.ALL, TRIP_QUERY_KEY.COMMUNITY.ALL]
 
 export const openReportsQueryOptions = (page: number) =>
     queryOptions({ queryKey: TRIP_QUERY_KEY.REPORT.LIST(page), queryFn: () => fetchOpenReports(page) })
-
-export const useOpenReports = (page: number) => useQuery(openReportsQueryOptions(page))
 
 export const useSubmitReport = () => {
     const t = useTranslations()

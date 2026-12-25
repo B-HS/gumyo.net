@@ -20,7 +20,7 @@ const ITEMS: SidebarNavItemData[] = [
             { href: '/boards/review', label: '후기', shouldMatchPrefix: true },
         ],
     },
-    { href: '/trips', label: '트립', icon: <svg />, count: 12 },
+    { href: '/trips', label: '트립', icon: <svg /> },
     { href: '/trips/new', label: '새 트립', icon: <svg /> },
 ]
 const ACTIVE_PATHS = ['/', '/boards', '/boards/qna', '/boards/qna/6f1c0f2a', '/boards/news', '/trips/new']
@@ -30,9 +30,7 @@ const PlainLink: FC<ComponentProps<'a'>> = (props) => <a {...props} />
 
 const inSidebar = (children: ReactNode, isCollapsed: boolean) => (
     <TooltipProvider>
-        <AppSidebarContext value={{ isCollapsed, isMobile: false, labels: LABELS, toggle: ignore, openMobile: ignore, closeMobile: ignore }}>
-            {children}
-        </AppSidebarContext>
+        <AppSidebarContext value={{ isCollapsed, labels: LABELS, openMobile: ignore, closeMobile: ignore }}>{children}</AppSidebarContext>
     </TooltipProvider>
 )
 
@@ -90,15 +88,6 @@ describe('SidebarNav', () => {
         await act(async () => screen.getByRole('link', { name: '트립' }).focus())
 
         expect(screen.getByRole('tooltip').textContent).toBe('트립')
-    })
-
-    test('개수는 펼쳤을 때만 보인다', () => {
-        const { unmount } = renderNav('/')
-        expect(screen.getByText('12')).toBeDefined()
-        unmount()
-
-        renderNav('/', true)
-        expect(screen.queryByText('12')).toBeNull()
     })
 })
 

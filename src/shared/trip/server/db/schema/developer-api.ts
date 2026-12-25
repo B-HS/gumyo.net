@@ -1,7 +1,7 @@
 import { relations } from 'drizzle-orm'
 import { foreignKey, index, int, json, mysqlEnum, primaryKey, timestamp, uniqueIndex, varchar } from 'drizzle-orm/mysql-core'
 import { user } from '@shared/trip/server/db/schema/auth'
-import { API_TOKEN_SCOPES, type ApiTokenScope } from '@shared/trip/constants/developer-api'
+import type { ApiTokenScope } from '@shared/trip/constants/developer-api'
 import { tripTable } from '@shared/trip/server/db/table'
 
 export const developerApiToken = tripTable(
@@ -84,5 +84,3 @@ export const developerApiRateLimit = tripTable(
         index('developer_api_rate_limit_window_idx').on(table.windowStartedAt),
     ],
 )
-
-export const API_TOKEN_SCOPE_VALUES = API_TOKEN_SCOPES

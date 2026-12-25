@@ -21,8 +21,6 @@ export type AppShellProps = PropsWithChildren<{
     labels: AppShellLabels
     cookieName: string
     defaultCollapsed?: boolean
-    className?: string
-    mainClassName?: string
 }>
 
 const TOGGLE_KEY = 'B'
@@ -33,17 +31,7 @@ const NESTED_DIALOG_SELECTOR = '[role="dialog"]:not([data-slot="bar-sheet"])'
  * Following a link in the sheet or its menus in the same tab closes it, while links in a dialog opened from it do not.
  * When the focus was on a part of the sidebar that collapsing takes away, it moves to the collapse button.
  */
-export const AppShell: FC<AppShellProps> = ({
-    brand,
-    nav,
-    footer,
-    labels,
-    cookieName,
-    defaultCollapsed = false,
-    className,
-    mainClassName,
-    children,
-}) => {
+export const AppShell: FC<AppShellProps> = ({ brand, nav, footer, labels, cookieName, defaultCollapsed = false, children }) => {
     const toggleRef = useRef<HTMLButtonElement>(null)
 
     const [isRailCollapsed, setIsRailCollapsed] = useState(defaultCollapsed)
@@ -81,13 +69,10 @@ export const AppShell: FC<AppShellProps> = ({
     useEffect(() => writeSidebarState(cookieName, isRailCollapsed), [cookieName, isRailCollapsed])
 
     return (
-        <AppSidebarContext value={{ isCollapsed, isMobile, labels, toggle, openMobile, closeMobile }}>
+        <AppSidebarContext value={{ isCollapsed, labels, openMobile, closeMobile }}>
             <div
                 data-slot='app-shell'
-                className={cn(
-                    'flex min-h-dvh w-full bg-background text-foreground md:h-dvh md:min-h-0 md:overflow-hidden print:h-auto print:overflow-visible',
-                    className,
-                )}>
+                className='flex min-h-dvh w-full bg-background text-foreground md:h-dvh md:min-h-0 md:overflow-hidden print:h-auto print:overflow-visible'>
                 {isMobile ? (
                     <BarSheet
                         isOpen={isSheetOpen}
@@ -138,9 +123,7 @@ export const AppShell: FC<AppShellProps> = ({
                         </div>
                     </aside>
                 )}
-                <main
-                    data-slot='app-shell-main'
-                    className={cn('flex min-w-0 flex-1 flex-col md:min-h-0 md:overflow-hidden print:overflow-visible', mainClassName)}>
+                <main data-slot='app-shell-main' className='flex min-w-0 flex-1 flex-col md:min-h-0 md:overflow-hidden print:overflow-visible'>
                     {children}
                 </main>
             </div>

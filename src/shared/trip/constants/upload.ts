@@ -17,4 +17,3 @@ export const UPLOAD_KINDS = ['booking', 'avatar', 'banner', 'post'] as const
 export type UploadKind = (typeof UPLOAD_KINDS)[number]
 
 export const UPLOAD_ATTACHMENT_KINDS = ['image', 'link'] as const
-export type UploadAttachmentKind = (typeof UPLOAD_ATTACHMENT_KINDS)[number]

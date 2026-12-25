@@ -3,7 +3,7 @@
 import { type FC, useState } from 'react'
 import { OptionCombobox, type OptionComboboxOption } from '@features/option-combobox/option-combobox'
 
-export type SearchPickerOption = Pick<OptionComboboxOption, 'value' | 'label'>
+type SearchPickerOption = Pick<OptionComboboxOption, 'value' | 'label'>
 
 export type SearchPickerProps = {
     label: string

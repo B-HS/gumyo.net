@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { act, fireEvent, render } from '@testing-library/react'
 import { toast } from 'sonner'
 import { CopyButton } from '@shared/ui/copy-button'
@@ -11,10 +11,8 @@ const showError = spyOn(toast, 'error')
 const writeText = spyOn(navigator.clipboard, 'writeText')
 
 const press = async () => {
-    const onCopied = mock()
-    const { getByRole } = render(<CopyButton text={TEXT} label='링크 복사' messages={MESSAGES} onCopied={onCopied} />)
+    const { getByRole } = render(<CopyButton text={TEXT} label='링크 복사' messages={MESSAGES} />)
     await act(async () => fireEvent.click(getByRole('button', { name: '링크 복사' })))
-    return onCopied
 }
 
 afterEach(() => {
@@ -23,18 +21,18 @@ afterEach(() => {
 })
 
 describe('CopyButton', () => {
-    test('복사하면 알리고 onCopied 를 부른다', async () => {
+    test('복사하면 알린다', async () => {
         writeText.mockResolvedValueOnce(undefined)
 
-        expect(await press()).toHaveBeenCalledTimes(1)
+        await press()
         expect(writeText).toHaveBeenLastCalledWith(TEXT)
         expect(showSuccess).toHaveBeenCalledWith(MESSAGES.success)
     })
 
-    test('복사하지 못하면 오류를 알리고 onCopied 를 부르지 않는다', async () => {
+    test('복사하지 못하면 오류를 알린다', async () => {
         writeText.mockRejectedValueOnce(new Error('denied'))
 
-        expect(await press()).not.toHaveBeenCalled()
+        await press()
         expect(showError).toHaveBeenCalledWith(MESSAGES.error)
         expect(showSuccess).not.toHaveBeenCalled()
     })

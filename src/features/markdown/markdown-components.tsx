@@ -11,7 +11,7 @@ import { MarkdownListItem } from '@features/markdown/markdown-list-item'
 import { MarkdownTaskCheckbox } from '@features/markdown/markdown-task-checkbox'
 import type { MarkdownLabels } from '@features/markdown/markdown.type'
 
-export type MarkdownComponentMap = NonNullable<RehypeReactOptions['components']>
+type MarkdownComponentMap = NonNullable<RehypeReactOptions['components']>
 
 type MarkdownComponentsOptions = { labels: MarkdownLabels; isExternal: boolean; maxImageHeight?: number }
 

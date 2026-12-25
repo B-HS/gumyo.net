@@ -1,5 +1,5 @@
 import type { MemberRole } from '@shared/trip/constants/trip'
-import type { tripUpload, user } from '@shared/trip/server/db/schema/auth'
+import type { user } from '@shared/trip/server/db/schema/auth'
 import type {
     trip,
     tripBooking,
@@ -13,7 +13,6 @@ import type {
     tripInfoSection,
     tripInvite,
     tripLodging,
-    tripMember,
     tripRoute,
     tripScheduleItem,
     tripScheduleKind,
@@ -21,27 +20,24 @@ import type {
 } from '@shared/trip/server/db/schema/trip'
 
 export type Trip = typeof trip.$inferSelect
-export type TripInsert = typeof trip.$inferInsert
-export type TripDestination = typeof tripDestination.$inferSelect
+type TripDestination = typeof tripDestination.$inferSelect
 export type TripFlight = typeof tripFlight.$inferSelect
 export type TripLodging = typeof tripLodging.$inferSelect
 export type TripSidebarLink = typeof tripSidebarLink.$inferSelect
 export type TripDay = typeof tripDay.$inferSelect
-export type TripDayFact = typeof tripDayFact.$inferSelect
-export type TripRoute = typeof tripRoute.$inferSelect
+type TripDayFact = typeof tripDayFact.$inferSelect
+type TripRoute = typeof tripRoute.$inferSelect
 export type TripScheduleItem = typeof tripScheduleItem.$inferSelect
 export type TripScheduleKind = typeof tripScheduleKind.$inferSelect
-export type TripDayNote = typeof tripDayNote.$inferSelect
-export type TripBooking = typeof tripBooking.$inferSelect
+type TripDayNote = typeof tripDayNote.$inferSelect
+type TripBooking = typeof tripBooking.$inferSelect
 export type TripBookingAttachment = typeof tripBookingAttachment.$inferSelect
-export type TripUpload = typeof tripUpload.$inferSelect
-export type TripInfoSection = typeof tripInfoSection.$inferSelect
+type TripInfoSection = typeof tripInfoSection.$inferSelect
 export type TripInfoBlock = typeof tripInfoBlock.$inferSelect
-export type TripMember = typeof tripMember.$inferSelect
-export type TripInvite = typeof tripInvite.$inferSelect
+type TripInvite = typeof tripInvite.$inferSelect
 export type TripUser = typeof user.$inferSelect
 
-export type TripOwner = Pick<TripUser, 'id' | 'name' | 'username' | 'image'>
+type TripOwner = Pick<TripUser, 'id' | 'name' | 'username' | 'image'>
 
 export type TripDayDetail = TripDay & {
     facts: TripDayFact[]
@@ -54,7 +50,7 @@ export type TripInfoSectionDetail = TripInfoSection & { blocks: TripInfoBlock[] 
 
 export type TripBookingDetail = TripBooking & { attachments: TripBookingAttachment[] }
 
-export type TripRecord = Omit<Trip, 'createdAt' | 'updatedAt'> & { createdAt: string; updatedAt: string }
+type TripRecord = Omit<Trip, 'createdAt' | 'updatedAt'> & { createdAt: string; updatedAt: string }
 
 export type TripDestinationView = Pick<TripDestination, 'countryCode' | 'city'>
 

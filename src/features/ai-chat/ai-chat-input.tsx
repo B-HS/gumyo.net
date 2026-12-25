@@ -7,13 +7,12 @@ import { isConfirmEnter } from '@shared/lib/keyboard'
 import { BarButton } from '@shared/ui/bar-button'
 import { CharacterCount } from '@shared/ui/character-count'
 
-export type AiChatInputAction = { label: string; icon?: ReactNode; onSubmit: (text: string) => void }
+type AiChatInputAction = { label: string; icon?: ReactNode; onSubmit: (text: string) => void }
 
 export type AiChatInputProps = {
     value: string
     label: string
     placeholder: string
-    countLabel?: string
     maxLength?: number
     canSubmitWithEnter: boolean
     isDisabled?: boolean
@@ -33,7 +32,6 @@ export const AiChatInput: FC<AiChatInputProps> = ({
     value,
     label,
     placeholder,
-    countLabel,
     maxLength,
     canSubmitWithEnter,
     isDisabled = false,
@@ -93,7 +91,7 @@ export const AiChatInput: FC<AiChatInputProps> = ({
             </div>
             <div className='flex h-9 items-stretch border-t border-border'>
                 <div className='flex min-w-0 flex-1 items-center justify-end px-3.5'>
-                    {maxLength === undefined ? null : <CharacterCount length={value.length} maxLength={maxLength} label={countLabel} />}
+                    {maxLength === undefined ? null : <CharacterCount length={value.length} maxLength={maxLength} />}
                 </div>
                 {secondaryActions.map((action, index) => (
                     <BarButton

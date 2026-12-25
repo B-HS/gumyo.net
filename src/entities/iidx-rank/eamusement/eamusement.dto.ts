@@ -36,7 +36,6 @@ export const ImportPlayerSchema = z.strictObject({
     playCountSp: CountSchema.nullable(),
     playCountDp: CountSchema.nullable(),
 })
-export type ImportPlayer = z.infer<typeof ImportPlayerSchema>
 
 export const NotesRadarSchema = z.strictObject({
     'NOTES': NotesRadarAxisSchema,
@@ -73,7 +72,6 @@ export const ImportInputSchema = z.strictObject({
 export type ImportInput = z.infer<typeof ImportInputSchema>
 
 export const ImportUnmatchedChartSchema = ImportChartSchema.pick({ title: true, difficulty: true })
-export type ImportUnmatchedChart = z.infer<typeof ImportUnmatchedChartSchema>
 
 export const ImportChangeSchema = z.object({
     chartId: ImportChartSchema.shape.chartId,
@@ -82,7 +80,6 @@ export const ImportChangeSchema = z.object({
     scoreGrade: ImportChartSchema.shape.scoreGrade,
     exScore: ImportChartSchema.shape.exScore,
 })
-export type ImportChange = z.infer<typeof ImportChangeSchema>
 
 const ImportCountsSchema = z.object({
     receivedCount: CountSchema,
@@ -113,4 +110,3 @@ export type ImportStatusResponse = z.infer<typeof ImportStatusResponseSchema>
 export const ExtensionSessionSchema = z.object({
     user: z.object({ id: z.uuid(), name: z.string(), handle: HandleSchema }).nullable(),
 })
-export type ExtensionSession = z.infer<typeof ExtensionSessionSchema>

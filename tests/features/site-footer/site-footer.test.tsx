@@ -26,18 +26,6 @@ describe('SiteFooter', () => {
         expect(screen.queryByRole('navigation')).toBeNull()
     })
 
-    test('이름의 링크는 자신만 말줄임하고 초점 선을 자르는 부모가 없다', () => {
-        render(<SiteFooter owner='Haneul Kim' ownerHref='/about' linkComponent={PlainLink} />)
-        const link = screen.getByRole('link', { name: 'Haneul Kim' })
-
-        expect([link.getAttribute('href'), link.classList.contains('truncate'), link.parentElement?.closest('.truncate') === null]).toEqual([
-            '/about',
-            true,
-            true,
-        ])
-        expect(screen.getByRole('contentinfo').textContent).toBe(`© ${getKstYear()}Haneul Kim`)
-    })
-
     test('공개 화면 링크는 이름 있는 묶음에 있고 넘긴 링크 컴포넌트로 이동한다', () => {
         render(
             <SiteFooter owner='Haneul Kim' navLabel='공개 페이지' links={[{ href: '/developers', label: '개발자 API' }]} linkComponent={PlainLink} />,

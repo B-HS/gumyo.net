@@ -14,9 +14,7 @@ export type UserRowProps = {
     href?: string
     isRowLink?: boolean
     trailing?: ReactNode
-    action?: ReactNode
     linkComponent?: LinkComponentType
-    className?: string
 }
 
 const NAME_CLASS = 'truncate text-xs leading-4 font-medium text-foreground'
@@ -30,9 +28,7 @@ export const UserRow: FC<UserRowProps> = ({
     href,
     isRowLink = false,
     trailing,
-    action,
     linkComponent: LinkComponent = Link,
-    className,
 }) => {
     const handleText = handle ? `${HANDLE_PREFIX}${handle}` : null
     const secondLine = description ?? handleText
@@ -47,7 +43,6 @@ export const UserRow: FC<UserRowProps> = ({
                 'relative flex border-b border-border',
                 LIST_ROW_HEIGHT.DOUBLE,
                 isWholeRowLink && 'transition-colors duration-150 ease-standard hover:bg-muted/45',
-                className,
             )}>
             <div className='flex min-w-0 flex-1 items-center gap-2.5 px-3.5'>
                 <UserAvatar name={name} avatarUrl={avatarUrl} />
@@ -83,7 +78,6 @@ export const UserRow: FC<UserRowProps> = ({
                     </div>
                 ) : null}
             </div>
-            {action ? <div className='relative z-10 flex shrink-0'>{action}</div> : null}
         </li>
     )
 }

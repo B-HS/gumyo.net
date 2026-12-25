@@ -30,4 +30,3 @@ export const MAX_UPLOAD_REQUEST_BYTES = Math.max(...Object.values(FILE_UPLOAD_RU
 export const getFileUrl = (key: string) => `${FILE_URL_PREFIX}${key}`
 
 export const UploadResponseSchema = z.object({ id: FileKeySchema, url: z.string().startsWith(FILE_URL_PREFIX) })
-export type UploadResponse = z.infer<typeof UploadResponseSchema>

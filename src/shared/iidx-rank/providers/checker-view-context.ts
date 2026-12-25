@@ -1,7 +1,7 @@
 import { createContext, type RefObject } from 'react'
 import type { CheckerView } from '@shared/iidx-rank/constants/checker'
 
-export type CheckerViewContextValue = {
+type CheckerViewContextValue = {
     view: CheckerView
     updateView: (changes: Partial<CheckerView>) => void
     resetFilters: () => void

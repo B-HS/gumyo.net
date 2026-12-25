@@ -4,7 +4,7 @@ import type { AdminSiteSettings, SiteSettingsSaveRequest } from '@entities/site-
 
 type SiteLinkInput = SiteSettingsSaveRequest['about'][number]
 
-export type SiteLinkValues = Omit<SiteLinkInput, 'id'> & { section: SiteLinkSection }
+type SiteLinkValues = Omit<SiteLinkInput, 'id'> & { section: SiteLinkSection }
 
 const listInputs = (settings: AdminSiteSettings, section: SiteLinkSection): SiteLinkInput[] =>
     settings[section].map(({ id, label, href, icon, isHide }) => ({ id, label, href, icon, isHide }))

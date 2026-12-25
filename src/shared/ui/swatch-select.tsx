@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { cn } from '@sharpening/core/lib/cn'
 import { ColorSwatch, type ColorSwatchProps } from '@shared/ui/color-swatch'
 
-export type SwatchSelectOption = { value: string; label: string; swatch: Pick<ColorSwatchProps, 'className' | 'style'> }
+type SwatchSelectOption = { value: string; label: string; swatch: Pick<ColorSwatchProps, 'className' | 'style'> }
 
 export type SwatchSelectProps = Pick<
     ComponentProps<typeof SelectTrigger>,
@@ -15,27 +15,15 @@ export type SwatchSelectProps = Pick<
     value: string
     onValueChange: (value: string) => void
     placeholder?: string
-    isDisabled?: boolean
 }
 
 const UNSELECTED_VALUE = ''
 
-export const SwatchSelect: FC<SwatchSelectProps> = ({
-    options,
-    value,
-    onValueChange,
-    placeholder,
-    isDisabled = false,
-    className,
-    ...triggerProps
-}) => {
+export const SwatchSelect: FC<SwatchSelectProps> = ({ options, value, onValueChange, placeholder, className, ...triggerProps }) => {
     const hasOption = (optionValue: string) => options.some((option) => option.value === optionValue)
 
     return (
-        <Select
-            value={hasOption(value) ? value : UNSELECTED_VALUE}
-            onValueChange={(nextValue) => hasOption(nextValue) && onValueChange(nextValue)}
-            disabled={isDisabled}>
+        <Select value={hasOption(value) ? value : UNSELECTED_VALUE} onValueChange={(nextValue) => hasOption(nextValue) && onValueChange(nextValue)}>
             <SelectTrigger data-slot='swatch-select' {...triggerProps} className={cn('max-md:text-base [&>span]:min-w-0', className)}>
                 <SelectValue placeholder={placeholder} />
             </SelectTrigger>

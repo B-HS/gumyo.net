@@ -20,7 +20,7 @@ const responseMeta = Symbol('developer-api-response')
 
 type DeveloperApiResult<T> = { [responseMeta]: true; data: T; status: number; headers?: Record<string, string> }
 
-export type DeveloperApiContext = { auth: AuthenticatedDeveloperToken; rate: DeveloperApiRate }
+type DeveloperApiContext = { auth: AuthenticatedDeveloperToken; rate: DeveloperApiRate }
 
 /** Wraps the data of a handler that needs its own status or headers. */
 export const developerApiResponse = <T>(

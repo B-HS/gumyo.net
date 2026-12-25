@@ -1,26 +1,14 @@
 import { type QueryKey, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import {
-    createFolder,
-    deleteAsset,
-    deleteFolder,
-    getAssetDetail,
-    getFolderDetail,
-    getQuota,
-    listAssets,
-    listFolders,
-    listFolderTree,
-    updateAsset,
-    updateFolder,
-} from '@entities/drive/drive.api'
+import { createFolder, getAssetDetail, getQuota, listAssets, listFolderTree, updateAsset, updateFolder } from '@entities/drive/drive.api'
 import { type DriveErrorKeyByCode, type DriveErrorMessageKey, getDriveErrorMessage, isUnauthorizedError } from '@entities/drive/drive.error'
 import type { DriveAssetListQuery, DriveAssetUpdateInput, DriveFolderUpdateInput } from '@entities/drive/drive.type'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { QUERY_KEY } from '@shared/query/query-key'
 
-type DriveSuccessMessageKey = 'folderCreated' | 'renameSuccess' | 'deleteSuccess' | 'visibilityUpdated' | 'moveSuccess'
+type DriveSuccessMessageKey = 'folderCreated' | 'renameSuccess' | 'visibilityUpdated'
 
-export type DriveMessageKey = DriveSuccessMessageKey | DriveErrorMessageKey
+type DriveMessageKey = DriveSuccessMessageKey | DriveErrorMessageKey
 
 /** What the drive mutations need from the site: its sentences and where to send a visitor whose login has ended. */
 export type DriveMutationContext = {
@@ -45,24 +33,10 @@ const SIGNED_URL_REUSE_TIME_MS = SIGNED_URL_LIFETIME_MS - MINUTE_MS
 const NAME_ERROR_KEY = { VALIDATION_ERROR: 'errorNameInvalid' } as const
 const PUBLISH_ERROR_KEY = { DRIVE_FILE_TOO_LARGE: 'errorPublishTooLarge' } as const
 
-export const folderListQueryOptions = (userId: string, parentId?: string, request?: HubRequest) =>
-    queryOptions({
-        queryKey: QUERY_KEY.DRIVE.FOLDER_LIST(userId, parentId),
-        queryFn: () => listFolders(parentId, request),
-        staleTime: LIST_STALE_TIME_MS,
-    })
-
 export const folderTreeQueryOptions = (userId: string, request?: HubRequest) =>
     queryOptions({
         queryKey: QUERY_KEY.DRIVE.FOLDER_TREE(userId),
         queryFn: () => listFolderTree(request),
-        staleTime: LIST_STALE_TIME_MS,
-    })
-
-export const folderDetailQueryOptions = (userId: string, folderId: string, request?: HubRequest) =>
-    queryOptions({
-        queryKey: QUERY_KEY.DRIVE.FOLDER_DETAIL(userId, folderId),
-        queryFn: () => getFolderDetail(folderId, request),
         staleTime: LIST_STALE_TIME_MS,
     })
 
@@ -88,12 +62,7 @@ export const quotaQueryOptions = (userId: string, request?: HubRequest) =>
         queryFn: () => getQuota(request),
     })
 
-export const useFolderList = (userId: string, parentId?: string) => useQuery(folderListQueryOptions(userId, parentId))
-
 export const useFolderTree = (userId: string) => useQuery(folderTreeQueryOptions(userId))
-
-export const useFolderDetail = (userId: string, folderId: string | null) =>
-    useQuery({ ...folderDetailQueryOptions(userId, folderId ?? ''), enabled: folderId !== null })
 
 export const useAssetList = (userId: string, query: DriveAssetListQuery) => useQuery(assetListQueryOptions(userId, query))
 
@@ -141,20 +110,6 @@ export const useRenameFolder = (context: DriveMutationContext) =>
         getKeyByCode: () => NAME_ERROR_KEY,
     })
 
-export const useDeleteFolder = (context: DriveMutationContext) =>
-    useDriveMutation(context, {
-        mutationFn: deleteFolder,
-        getSuccessKey: () => 'deleteSuccess',
-        invalidate: [QUERY_KEY.DRIVE.USER(context.userId)],
-    })
-
-export const useMoveFolder = (context: DriveMutationContext) =>
-    useDriveMutation(context, {
-        mutationFn: ({ folderId, parentId }: { folderId: string; parentId: string | null }) => updateFolder(folderId, { parentId }),
-        getSuccessKey: () => 'moveSuccess',
-        invalidate: [QUERY_KEY.DRIVE.USER(context.userId)],
-    })
-
 export const useUpdateAsset = (context: DriveMutationContext) =>
     useDriveMutation(context, {
         mutationFn: ({ assetId, input }: { assetId: number; input: DriveAssetUpdateInput }) => updateAsset(assetId, input),
@@ -164,18 +119,4 @@ export const useUpdateAsset = (context: DriveMutationContext) =>
             ...(originalName !== undefined && NAME_ERROR_KEY),
             ...(isPublic === true && PUBLISH_ERROR_KEY),
         }),
-    })
-
-export const useMoveAsset = (context: DriveMutationContext) =>
-    useDriveMutation(context, {
-        mutationFn: ({ assetId, folderId }: { assetId: number; folderId: string | null }) => updateAsset(assetId, { folderId }),
-        getSuccessKey: () => 'moveSuccess',
-        invalidate: [QUERY_KEY.DRIVE.USER(context.userId)],
-    })
-
-export const useDeleteAsset = (context: DriveMutationContext) =>
-    useDriveMutation(context, {
-        mutationFn: deleteAsset,
-        getSuccessKey: () => 'deleteSuccess',
-        invalidate: [QUERY_KEY.DRIVE.USER(context.userId)],
     })

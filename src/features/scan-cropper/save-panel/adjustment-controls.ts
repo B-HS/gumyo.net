@@ -5,7 +5,7 @@ import type { ExportTransform } from '@shared/scan-cropper/lib/export-image'
 export type AdjustmentTab = 'light' | 'color' | 'curve' | 'mixer' | 'selective' | 'detail' | 'effects' | 'output'
 export type AdjustmentControlTab = 'light' | 'color' | 'detail' | 'effects'
 
-export type AdjustmentControl = {
+type AdjustmentControl = {
     key: keyof ColorAdjustments
     labelKey: ScanCropperMessageKey
     min: number

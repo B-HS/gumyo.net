@@ -44,7 +44,7 @@ export const AIRPORTS = {
     DOH: { name: '하마드', city: '도하', lat: 25.2731, lng: 51.6081 },
 } as const
 
-export type AirportCode = keyof typeof AIRPORTS
+type AirportCode = keyof typeof AIRPORTS
 
 export const isAirportCode = (code: string): code is AirportCode => Object.hasOwn(AIRPORTS, code)
 

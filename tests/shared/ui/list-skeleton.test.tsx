@@ -22,7 +22,6 @@ describe('ListSkeleton', () => {
         { props: { variant: 'double' }, heights: ['h-14'] },
         { props: { variant: 'user' }, heights: ['h-14'] },
         { props: { variant: 'ledger' }, heights: ['h-14', '@min-[48rem]/ledger:h-9'] },
-        { props: { variant: 'ledger', hasExcerptLine: true }, heights: ['h-14'] },
     ] as const)('실제 행과 같은 높이를 쓴다: $props', ({ props, heights }) => {
         const [row] = readRows({ ...props, count: 1 })
 

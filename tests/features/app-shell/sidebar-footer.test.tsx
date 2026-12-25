@@ -15,7 +15,7 @@ test.each([true, false])('테마, 언어, 계정 순서로 놓고 고른 언어�
     const { container } = render(
         <ThemeProvider scriptProps={{ type: 'application/json' }}>
             <TooltipProvider>
-                <AppSidebarContext value={{ isCollapsed, isMobile: false, labels: LABELS, toggle: ignore, openMobile: ignore, closeMobile: ignore }}>
+                <AppSidebarContext value={{ isCollapsed, labels: LABELS, openMobile: ignore, closeMobile: ignore }}>
                     <SidebarFooter
                         themeLabels={THEME_LABELS}
                         locale={{ value: 'ko', label: '언어: {current}', menuLabel: '언어 선택', onChange: handleChange }}

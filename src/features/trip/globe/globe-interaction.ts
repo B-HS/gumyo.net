@@ -5,17 +5,17 @@ export const GLOBE_TOOLTIP_FALLBACK_HEIGHT = 56
 
 export const GLOBE_ARC_EMPHASES = ['idle', 'hovered', 'selected', 'muted'] as const
 
-export type GlobeArcEmphasis = (typeof GLOBE_ARC_EMPHASES)[number]
+type GlobeArcEmphasis = (typeof GLOBE_ARC_EMPHASES)[number]
 
-export type GlobeArcColorToken = 'foreground' | 'mutedForeground'
+type GlobeArcColorToken = 'foreground' | 'mutedForeground'
 
-export type GlobeArcStyle = { colorToken: GlobeArcColorToken; opacity: number; glowOpacity: number; radiusScale: number }
+type GlobeArcStyle = { colorToken: GlobeArcColorToken; opacity: number; glowOpacity: number; radiusScale: number }
 
 export type GlobePointerPosition = { offsetX: number; offsetY: number }
 
 export type GlobeBoxSize = { width: number; height: number }
 
-export type GlobeTooltipPlacement = { left: number; top: number }
+type GlobeTooltipPlacement = { left: number; top: number }
 
 export const GLOBE_ARC_STYLE = {
     idle: { colorToken: 'foreground', opacity: 0.85, glowOpacity: 0.16, radiusScale: 1 },

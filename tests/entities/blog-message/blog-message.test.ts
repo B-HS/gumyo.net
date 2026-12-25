@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { LOGIN_COOKIE, PAGINATION, setUpFakeHub, TIMESTAMP } from '@tests/support/fake-hub'
 
 const { getAdminMessage, getAdminMessageList, getMessagePage, getMessageTimeline } = await import('@entities/blog-message/blog-message')
-const { messagePageQueryOptions, messageTimelineQueryOptions } = await import('@entities/blog-message/blog-message.client')
+const { messageTimelineQueryOptions } = await import('@entities/blog-message/blog-message.client')
 
 const hub = setUpFakeHub()
 
@@ -46,22 +46,9 @@ describe('공개 로그', () => {
         expect(await getMessagePage('user-1', 2)).toEqual(page)
     })
 
-    test.each(['', '.', '..'])('글쓴이 번호가 %p 이면 서버와 브라우저 모두 요청하지 않는다', async (userId) => {
+    test.each(['', '.', '..'])('글쓴이 번호가 %p 이면 요청하지 않는다', async (userId) => {
         await expect(getMessagePage(userId, 1)).rejects.toBeInstanceOf(z.ZodError)
-        await expect(
-            new QueryClient({ defaultOptions: { queries: { retry: false } } }).fetchQuery(messagePageQueryOptions(userId, 1)),
-        ).rejects.toBeInstanceOf(z.ZodError)
         expect(hub.requests).toEqual([])
-    })
-
-    test('브라우저의 더 보기는 서버와 같은 주소를 부르고 키에 글쓴이가 있다', async () => {
-        hub.answer(PAGE)
-        await getMessagePage('user-1', 2)
-        const options = messagePageQueryOptions('user-1', 2)
-
-        expect<readonly unknown[]>(options.queryKey).toEqual(['message', 'page', 'user-1', 2])
-        expect(await new QueryClient().fetchQuery(options)).toEqual(PAGE)
-        expect(hub.requests[1]?.url).toBe(hub.requests[0]?.url)
     })
 })
 

@@ -13,15 +13,11 @@ export type PostTagRef = z.infer<typeof postTagRefSchema>
 
 export const postFlagsSchema = z.object({ isNotice: z.boolean(), isHide: z.boolean(), isComment: z.boolean() })
 
-export type PostFlags = z.infer<typeof postFlagsSchema>
-
 export const postImageMetaSchema = z.object({ url: z.string(), width: z.number().int().positive(), height: z.number().int().positive() })
 
 export type PostImageMeta = z.infer<typeof postImageMetaSchema>
 
 const postMatchSchema = z.object({ in: z.enum(['title', 'body', 'tag']), excerpt: z.string() })
-
-export type PostMatch = z.infer<typeof postMatchSchema>
 
 export const postListItemSchema = postFlagsSchema.extend({
     postId: entityIdSchema,
@@ -69,8 +65,6 @@ const postFacetsSchema = z.object({
     categories: z.array(z.object({ categoryId: entityIdSchema, category: z.string(), isHide: z.boolean(), count: countSchema })),
     tags: z.array(postTagRefSchema.extend({ count: countSchema })),
 })
-
-export type PostFacets = z.infer<typeof postFacetsSchema>
 
 export type PostListSort = 'createdAt' | 'publishedAt' | 'updatedAt' | 'views'
 

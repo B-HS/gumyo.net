@@ -7,7 +7,6 @@ import {
     infoBlockInputSchema,
     infoSectionListSchema,
     lodgingListSchema,
-    memberInviteSchema,
     routeInputSchema,
     scheduleItemInputSchema,
     scheduleKindListSchema,
@@ -38,4 +37,3 @@ export type DayFactInput = z.input<typeof dayFactInputSchema>
 export type RouteInput = z.input<typeof routeInputSchema>
 export type ScheduleItemInput = z.input<typeof scheduleItemInputSchema>
 export type DayNoteInput = z.input<typeof dayNoteInputSchema>
-export type MemberInviteValues = z.output<typeof memberInviteSchema>

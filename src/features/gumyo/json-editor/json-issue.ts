@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 
 export type JsonIssue = { message: string; path?: string; line?: number; column?: number }
-export type JsonResult = { isValid: true; value: unknown } | { isValid: false; issue: { message: string; line: number; column: number } }
+type JsonResult = { isValid: true; value: unknown } | { isValid: false; issue: { message: string; line: number; column: number } }
 
 type JsonContainer = { isArray: boolean; path: readonly (string | number)[]; key: string | number }
 

@@ -12,7 +12,7 @@ import type { SessionStepConfig } from '@shared/proxy/session-step'
 
 type SiteResponseContext = { pathname: string; isProductionHost: boolean; nonce: string }
 
-export type SiteProxyConfig = {
+type SiteProxyConfig = {
     resolveLocale?: (request: NextRequest) => LocaleStepResult
     dottedPagePattern?: RegExp
     session?: SessionStepConfig

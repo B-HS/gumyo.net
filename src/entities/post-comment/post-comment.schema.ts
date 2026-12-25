@@ -1,8 +1,6 @@
 import { z } from 'zod'
 import { countSchema, createApiDataSchema, createApiPageSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 
-export const POST_COMMENT_ERROR_CODE = { NOT_FOUND: 'BLOG_COMMENT_NOT_FOUND' } as const
-
 export const COMMENT_MAX_LENGTH = 5000
 
 const commentRecordSchema = z.object({

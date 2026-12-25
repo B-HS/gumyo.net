@@ -1,7 +1,6 @@
 import { isDesktop } from './lib.mjs'
 
 export const MESSAGE_IDS = { thread: 1001, longSubject: 1002, rich: 1003, wide: 1004, text: 1005, noSubject: 1006 }
-export const ACCOUNT_IDS = { gmail: 11, naver: 12, imap: 13 }
 
 const desktopOnly = (width) => isDesktop(width)
 const mobileOnly = (width) => !isDesktop(width)

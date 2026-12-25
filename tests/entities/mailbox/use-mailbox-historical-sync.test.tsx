@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
-import type { MailboxHistoricalSync } from '@entities/mailbox/mailbox.schema'
+import type { z } from 'zod'
+import type { mailboxHistoricalSyncSchema } from '@entities/mailbox/mailbox.schema'
 import { useMailboxHistoricalSync } from '@entities/mailbox/use-mailbox-historical-sync'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -23,7 +24,7 @@ const createAccountId = () => {
     return nextAccountId
 }
 
-const createBatch = (changes: Partial<MailboxHistoricalSync> = {}): Answer => {
+const createBatch = (changes: Partial<z.output<typeof mailboxHistoricalSyncSchema>> = {}): Answer => {
     const batch = { synced: 0, totalEstimate: 0, syncedSoFar: 0, cursor: null, hasMore: false, folderId: 1, sessionId: 1, ...changes }
     return () => createDataResponse(batch)
 }

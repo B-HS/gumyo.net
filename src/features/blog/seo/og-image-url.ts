@@ -17,7 +17,7 @@ export type SiteOgSource = Pick<SiteSettings, 'profile' | 'githubHref'>
 
 export const OG_IMAGE_VARIANTS = ['card', 'wide', 'standard', 'square'] as const
 
-export type OgImageVariant = (typeof OG_IMAGE_VARIANTS)[number]
+type OgImageVariant = (typeof OG_IMAGE_VARIANTS)[number]
 
 export const OG_IMAGE_SIZE = {
     card: { width: 1200, height: 630 },

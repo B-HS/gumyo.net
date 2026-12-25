@@ -41,8 +41,6 @@ export const mailboxAccountCreatedSchema = z.object({ id: entityIdSchema })
 
 export const mailboxAccountTestSchema = z.object({ success: z.boolean(), error: z.string().optional().catch(undefined) })
 
-export type MailboxAccountTest = z.output<typeof mailboxAccountTestSchema>
-
 export const mailboxFolderSchema = z.object({
     id: entityIdSchema,
     accountId: entityIdSchema,
@@ -102,8 +100,6 @@ export type MailboxMessageDetail = z.output<typeof mailboxMessageDetailSchema>
 
 export const mailboxDraftSchema = mailboxMessageContentSchema.extend({ references: nullableTextSchema })
 
-export type MailboxDraft = z.output<typeof mailboxDraftSchema>
-
 export const mailboxUploadSchema = z.object({
     id: entityIdSchema,
     url: z.string(),
@@ -125,8 +121,6 @@ export const mailboxSyncSchema = z.object({
     isSkipped: z.boolean().default(false),
 })
 
-export type MailboxSync = z.output<typeof mailboxSyncSchema>
-
 /** Reads one batch of older messages. An unknown `totalEstimate` becomes 0, which the progress bar already treats as unknown. */
 export const mailboxHistoricalSyncSchema = z.object({
     synced: numberSchema,
@@ -137,8 +131,6 @@ export const mailboxHistoricalSyncSchema = z.object({
     folderId: entityIdSchema,
     sessionId: entityIdSchema,
 })
-
-export type MailboxHistoricalSync = z.output<typeof mailboxHistoricalSyncSchema>
 
 export const mailboxSyncStatusSchema = z.object({
     lastSyncAt: nullableTextSchema,
@@ -153,8 +145,6 @@ export const mailboxSyncStatusSchema = z.object({
         })
         .nullable(),
 })
-
-export type MailboxSyncStatus = z.output<typeof mailboxSyncStatusSchema>
 
 /** Accepts any `data` of a change whose answer no screen reads. */
 export const mailboxAcknowledgementSchema = z.unknown()

@@ -14,8 +14,6 @@ import { HOME_PATH, LOGIN_PATH } from '@shared/trip/constants/route'
 
 export const getServerSession = createSessionReader({ getAuth, cookiePrefix: AUTH_COOKIE_PREFIX })
 
-export type TripSession = NonNullable<Awaited<ReturnType<typeof getServerSession>>>
-
 const redirectToLogin = async () => {
     const nextPath = (await headers()).get(REQUEST_PATH_HEADER) ?? HOME_PATH
     const locale = await getLocale().catch(() => routing.defaultLocale)

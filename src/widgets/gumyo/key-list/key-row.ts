@@ -9,7 +9,7 @@ export const KEY_SORTS = ['name', 'usage', 'lastUsedAt', 'expiresAt', 'createdAt
 export const DEFAULT_KEY_SORT = { key: 'createdAt', order: 'desc' } as const satisfies { key: KeySort; order: SortOrder }
 
 export type KeyKind = (typeof KEY_KINDS)[number]
-export type KeySort = (typeof KEY_SORTS)[number]
+type KeySort = (typeof KEY_SORTS)[number]
 
 /** One key of any kind. A value that the kind does not have is `null`. */
 export type KeyRow = {

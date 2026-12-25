@@ -9,7 +9,6 @@ import { Typography } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
-import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LinkPending } from '@shared/ui/link-pending'
 import { listNearControls } from '@shared/ui/list-near-controls'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
@@ -20,8 +19,6 @@ export type ConditionBarProps = {
     labels: { eyebrow?: string; list: string; remove: string; reset: string }
     items: readonly ConditionBarItem[]
     result?: ReactNode
-    linkComponent?: LinkComponentType
-    className?: string
 } & ({ resetHref: string } | { onReset: () => void })
 
 const FILTER_LINK_PROPS = { scroll: false, prefetch: false, rel: 'nofollow' } as const
@@ -35,7 +32,7 @@ const REMOVE_CLASS_NAME = cn(
  * Conditions of a filtered list, each with a control that removes it. The keyboard focus moves from a removed condition to the next one.
  * Without any condition left the bar is not drawn, so after the last one or the reset the caller moves the focus, for example to the list.
  */
-export const ConditionBar: FC<ConditionBarProps> = ({ labels, items, result, linkComponent: LinkComponent = Link, className, ...reset }) => {
+export const ConditionBar: FC<ConditionBarProps> = ({ labels, items, result, ...reset }) => {
     const handoffRef = useFocusHandoff((leaving) => {
         const nearControls = listNearControls(leaving, 'a, button')
         return () => nearControls.find(({ isConnected }) => isConnected)
@@ -44,7 +41,7 @@ export const ConditionBar: FC<ConditionBarProps> = ({ labels, items, result, lin
     if (items.length === 0) return null
 
     return (
-        <div data-slot='condition-bar' className={cn('shrink-0 border-b border-border bg-card', className)}>
+        <div data-slot='condition-bar' className='shrink-0 border-b border-border bg-card'>
             <div className='flex flex-wrap items-center gap-x-3 gap-y-2 bg-muted/20 px-3.5 py-2 pointer-coarse:gap-y-6'>
                 {labels.eyebrow ? (
                     <Typography asChild variant='eyebrow' className='font-mono'>
@@ -59,7 +56,7 @@ export const ConditionBar: FC<ConditionBarProps> = ({ labels, items, result, lin
                             <Badge variant='secondary' className='min-w-0 gap-1 pe-1'>
                                 <span className={cn('truncate leading-normal', item.isMono && 'font-mono')}>{item.label}</span>
                                 {'removeHref' in item ? (
-                                    <LinkComponent
+                                    <Link
                                         {...FILTER_LINK_PROPS}
                                         ref={handoffRef}
                                         href={item.removeHref}
@@ -67,7 +64,7 @@ export const ConditionBar: FC<ConditionBarProps> = ({ labels, items, result, lin
                                         className={REMOVE_CLASS_NAME}>
                                         <X aria-hidden='true' className='size-2.5' />
                                         <LinkPending />
-                                    </LinkComponent>
+                                    </Link>
                                 ) : (
                                     <button
                                         ref={handoffRef}
@@ -90,11 +87,11 @@ export const ConditionBar: FC<ConditionBarProps> = ({ labels, items, result, lin
                         size='xs'
                         className={cn('relative text-muted-foreground hover:text-foreground', COARSE_POINTER_TOUCH_TARGET)}>
                         {'resetHref' in reset ? (
-                            <LinkComponent {...FILTER_LINK_PROPS} href={reset.resetHref}>
+                            <Link {...FILTER_LINK_PROPS} href={reset.resetHref}>
                                 <RotateCcw aria-hidden='true' />
                                 {labels.reset}
                                 <LinkPending />
-                            </LinkComponent>
+                            </Link>
                         ) : (
                             <button type='button' onClick={reset.onReset}>
                                 <RotateCcw aria-hidden='true' />

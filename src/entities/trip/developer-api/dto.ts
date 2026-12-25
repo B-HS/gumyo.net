@@ -113,5 +113,3 @@ export const toDeveloperTripDetail = (trip: PublicTrip) => {
         })),
     }
 }
-
-export type DeveloperTripDetail = ReturnType<typeof toDeveloperTripDetail>

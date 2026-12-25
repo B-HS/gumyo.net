@@ -1,6 +1,6 @@
 export const AUTOSYNC_STORAGE_KEY = 'mail-autosync-interval-min'
 export const AUTOSYNC_OPTIONS = ['off', '1', '2', '5', '15'] as const
-export type AutosyncOption = (typeof AUTOSYNC_OPTIONS)[number]
+type AutosyncOption = (typeof AUTOSYNC_OPTIONS)[number]
 
 const DEFAULT_OPTION: AutosyncOption = '2'
 const AUTOSYNC_CHANGE_EVENT = 'mail-autosync-change'

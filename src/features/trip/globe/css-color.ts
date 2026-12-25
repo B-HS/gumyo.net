@@ -40,7 +40,7 @@ const RGB_CHANNEL_PERCENT_SCALE = 255
 const HEX_RADIX = 16
 const HEX_CHANNEL_LENGTH = 2
 
-export type CssColorValue = { color: string; alpha: number }
+type CssColorValue = { color: string; alpha: number }
 
 type LinearRgb = { red: number; green: number; blue: number }
 

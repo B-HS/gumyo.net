@@ -4,7 +4,7 @@ import { UserPageRecordsTab } from '@widgets/iidx-rank/user-page/user-page-recor
 
 export const USER_PAGE_TAB_QUERY_PARAM = 'tab'
 
-export type UserPageTab = {
+type UserPageTab = {
     id: string
     labelKey: 'tabOverview' | 'tabRecords'
     component: FC<{ handle: string }>

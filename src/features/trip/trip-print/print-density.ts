@@ -1,6 +1,6 @@
 import type { TripDayDetail } from '@entities/trip/trip/trip.type'
 
-export type PrintDensity = 'regular' | 'compact' | 'tight'
+type PrintDensity = 'regular' | 'compact' | 'tight'
 
 const COMPACT_SCORE = 10
 const TIGHT_SCORE = 12

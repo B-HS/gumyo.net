@@ -3,7 +3,7 @@
 import { type FC, type ReactNode, useId } from 'react'
 import { Group, Panel, Separator } from 'react-resizable-panels'
 
-export type ResizablePane = { content: ReactNode; defaultSize: string; minSize: string }
+type ResizablePane = { content: ReactNode; defaultSize: string; minSize: string }
 
 export type ResizableProps = {
     orientation: 'horizontal' | 'vertical'

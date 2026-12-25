@@ -112,7 +112,6 @@ export const deletedMailAccountApiSchema = createApiDataSchema(z.object({ delete
 export type MailProvider = z.infer<typeof mailProviderSchema>
 export type MailAccountSyncStatus = z.infer<typeof mailAccountSyncStatusSchema>
 export type AdminMailAccount = z.infer<typeof mailAccountOverviewSchema>
-export type AdminMailAccountDetail = z.infer<typeof adminMailAccountApiSchema>
 export type AdminMailFolder = z.infer<typeof mailFolderOverviewSchema>
 export type OwnMailAccount = z.infer<typeof ownMailAccountSchema>
 export type OwnMailAccountDetail = z.infer<typeof ownMailAccountApiSchema>

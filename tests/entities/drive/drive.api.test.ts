@@ -5,10 +5,8 @@ import {
     deleteDriveItems,
     deleteFolder,
     getAssetDetail,
-    getFolderDetail,
     getQuota,
     listAssets,
-    listFolders,
     listFolderTree,
     moveDriveItems,
     setDriveVisibility,
@@ -28,37 +26,13 @@ afterEach(() => {
 })
 
 describe('조회', () => {
-    test('홈의 폴더는 조건 없이, 하위 폴더는 parentId 로 읽는다', async () => {
-        const folder = createDriveFolder()
-        const calls = stubHub(() => createDataResponse([folder]))
-
-        expect(await listFolders()).toEqual([folder])
-        await listFolders('folder-1')
-        expect(calls.map(({ path }) => path)).toEqual(['/api/drive/folders', '/api/drive/folders?parentId=folder-1'])
-        expect(calls[0]?.init.credentials).toBe('include')
-    })
-
     test('폴더 전체는 바로 아래 파일의 수와 크기를 담는다', async () => {
         const folders = [createDriveFolderContent({ assetCount: 2, sizeBytes: 30 })]
         const calls = stubHub(() => createDataResponse(folders))
 
         expect(await listFolderTree()).toEqual(folders)
         expect(calls.map(({ path }) => path)).toEqual(['/api/drive/folders?scope=all'])
-    })
-
-    test('폴더 상세는 경로를 담는다', async () => {
-        const detail = {
-            id: 'folder-1',
-            name: 'Documents',
-            parentId: null,
-            breadcrumb: [{ id: 'folder-1', name: 'Documents' }],
-            createdAt: '2026-12-01T00:00:00.000Z',
-            updatedAt: '2026-12-01T00:00:00.000Z',
-        }
-        const calls = stubHub(() => createDataResponse(detail))
-
-        expect(await getFolderDetail('folder/1')).toEqual(detail)
-        expect(calls[0]?.path).toBe('/api/drive/folders/folder%2F1')
+        expect(calls[0]?.init.credentials).toBe('include')
     })
 
     test('파일 상태 네 가지를 받고 그 밖의 값은 거절한다', async () => {
@@ -127,12 +101,11 @@ describe('조회', () => {
                 return schema.parse(body)
             }
 
-        await listFolders(undefined, createRequest({ success: true, data: [] }))
         await listAssets({}, createRequest({ success: true, data: [], pagination }))
         await getQuota(
             createRequest({ success: true, data: { used: 1, total: 10, remaining: 9, limits: { maxFileBytes: 5, blockedExtensions: ['exe'] } } }),
         )
-        expect(paths).toEqual(['/api/drive/folders', '/api/drive/assets', '/api/drive/quota'])
+        expect(paths).toEqual(['/api/drive/assets', '/api/drive/quota'])
         expect(calls).toEqual([])
     })
 })
@@ -162,7 +135,6 @@ describe('변경', () => {
     test.each(['', '.', '..', 'a'.repeat(37)])('경로를 바꾸거나 길이가 틀린 폴더 ID 로는 요청하지 않는다: %p', async (folderId) => {
         const calls = stubHub(() => createDataResponse(null))
 
-        await expect(getFolderDetail(folderId)).rejects.toThrow()
         await expect(updateFolder(folderId, { name: '사진' })).rejects.toThrow()
         await expect(deleteFolder(folderId)).rejects.toThrow()
         expect(calls).toEqual([])

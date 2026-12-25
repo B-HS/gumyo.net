@@ -44,10 +44,3 @@ export type EncoderNetAssignment = {
     bNet: number
     gndNet: number
 }
-
-export type Netlist = {
-    nets: string[]
-    switchNets: SwitchNetAssignment[]
-    encoderNets: (EncoderNetAssignment | null)[]
-    gndNet: number
-}

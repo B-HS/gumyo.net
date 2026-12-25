@@ -11,7 +11,7 @@ import { SectionBar } from '@shared/ui/section-bar'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
 import { UserRow } from '@shared/ui/user-row'
 
-export type BlockedUser = { id: string; name: string; handle: string | null; imageUrl: string | null; href?: string | null }
+type BlockedUser = { id: string; name: string; handle: string | null; imageUrl: string | null; href?: string | null }
 export type BlockedUserListProps = {
     users: readonly BlockedUser[]
     pendingId: string | null

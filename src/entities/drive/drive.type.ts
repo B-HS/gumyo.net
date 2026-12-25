@@ -25,10 +25,6 @@ export type DriveFolderContent = z.infer<typeof driveFolderContentSchema>
 
 const folderPathSchema = z.array(driveFolderSchema.pick({ id: true, name: true }))
 
-export const driveFolderDetailSchema = driveFolderSchema.omit({ userId: true }).extend({ breadcrumb: folderPathSchema })
-
-export type DriveFolderDetail = z.infer<typeof driveFolderDetailSchema>
-
 export type DriveFolderCreateInput = Pick<DriveFolder, 'name'> & Partial<Pick<DriveFolder, 'parentId'>>
 
 export type DriveFolderUpdateInput = Partial<Pick<DriveFolder, 'name' | 'parentId'>>
@@ -90,8 +86,6 @@ const driveItemRefSchema = z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('asset'), id: entityIdSchema }),
     z.object({ kind: z.literal('folder'), id: z.string() }),
 ])
-
-export type DriveItemRef = z.infer<typeof driveItemRefSchema>
 
 /** What became of every item of a request that changes several at once. The request succeeds even when some items fail. */
 export const driveOutcomeSchema = z.object({

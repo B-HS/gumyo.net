@@ -8,7 +8,7 @@ export const BOARD_NAME_MAX_LENGTH = 40
 export const BOARD_DESCRIPTION_MAX_LENGTH = 200
 export const BOARD_KEY_PATTERN = /^[a-z0-9-]+$/
 
-export type BoardDefinition = {
+type BoardDefinition = {
     id: string
     key: string
     name: string
@@ -51,10 +51,8 @@ export const POINT_REASONS = ['answer', 'accepted', 'revoked'] as const
 export type PointReason = (typeof POINT_REASONS)[number]
 
 export const REPORT_KINDS = ['post', 'comment', 'user'] as const
-export type ReportKind = (typeof REPORT_KINDS)[number]
 
 export const REPORT_REASONS = ['spam', 'harassment', 'obscenity', 'defamation', 'illegal', 'privacy', 'other'] as const
-export type ReportReason = (typeof REPORT_REASONS)[number]
 
 export const REPORT_STATUSES = ['open', 'hidden', 'dismissed', 'banned'] as const
 export type ReportStatus = (typeof REPORT_STATUSES)[number]

@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react'
 
 export type NumberMode = 'winning' | 'mine'
 
-export type NumberSelectionValue = {
+type NumberSelectionValue = {
     mode: NumberMode
     focusedNumber: number | null
     myNumbers: number[]

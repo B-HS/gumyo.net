@@ -8,7 +8,6 @@ import {
     type DriveFolderCreateInput,
     type DriveFolderUpdateInput,
     driveFolderContentSchema,
-    driveFolderDetailSchema,
     driveFolderSchema,
     driveOutcomeSchema,
     driveQuotaSchema,
@@ -20,9 +19,7 @@ import { createHubUrl } from '@shared/api/hub-url'
 
 const HUB_PATH_PREFIX = '/api/'
 
-const folderListApiSchema = createApiDataSchema(z.array(driveFolderSchema))
 const folderTreeApiSchema = createApiDataSchema(z.array(driveFolderContentSchema))
-const folderDetailApiSchema = createApiDataSchema(driveFolderDetailSchema)
 const folderApiSchema = createApiDataSchema(driveFolderSchema)
 const deletedFolderApiSchema = createApiDataSchema(driveFolderSchema.pick({ id: true }))
 const assetPageApiSchema = createApiPageSchema(driveAssetSchema)
@@ -34,12 +31,8 @@ const quotaApiSchema = createApiDataSchema(driveQuotaSchema)
 
 type AssetDetailOptions = { request?: HubRequest; isTracked?: boolean }
 
-export const listFolders = (parentId?: string, request = fetchHub) => request(DRIVE_API_PATH.FOLDERS, folderListApiSchema, { parentId })
-
 /** Reads every folder of the visitor at once, by name, with the number and size of the files directly in each. */
 export const listFolderTree = (request = fetchHub) => request(DRIVE_API_PATH.FOLDERS, folderTreeApiSchema, { scope: 'all' })
-
-export const getFolderDetail = async (folderId: string, request = fetchHub) => request(DRIVE_API_PATH.FOLDER(folderId), folderDetailApiSchema)
 
 export const createFolder = (input: DriveFolderCreateInput) =>
     clientFetch(createHubUrl(DRIVE_API_PATH.FOLDERS), folderApiSchema, { method: 'POST', body: input })

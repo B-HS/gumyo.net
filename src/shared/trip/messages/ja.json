@@ -33,13 +33,9 @@
             "login": "ログイン",
             "home": "ホーム",
             "cancel": "キャンセル",
-            "confirm": "確定",
             "delete": "削除",
             "deleting": "削除中…",
-            "edit": "編集",
-            "open": "開く",
             "save": "保存",
-            "saving": "保存中…",
             "retry": "再試行"
         },
         "footer": {
@@ -51,12 +47,6 @@
         },
         "retryDescription": "しばらくしてからもう一度お試しください。",
         "newTab": "新しいタブで開きます",
-        "themeAction": "テーマを変更、現在は{current}",
-        "themeNames": {
-            "light": "ライト",
-            "dark": "ダーク",
-            "system": "システム"
-        },
         "localeAction": "言語を選択、現在は{current}",
         "errorTitle": "画面を読み込めませんでした",
         "imageFailed": "画像を読み込めませんでした",
@@ -237,7 +227,6 @@
             "deleting": "削除中…",
             "cancel": "キャンセル",
             "list": "一覧",
-            "report": "通報",
             "block": "ブロック",
             "blocking": "ブロック中…",
             "deleteTitle": "投稿の削除",
@@ -256,7 +245,6 @@
             "submit": "保存",
             "submitting": "保存中…",
             "manage": "投稿の管理",
-            "loadFailed": "投稿を読み込めませんでした",
             "titleCount": "タイトルの文字数"
         },
         "comments": {
@@ -277,9 +265,6 @@
             "acceptTitle": "回答の採用",
             "acceptDescription": "他の回答が採用されている場合、採用がこの回答に移動します。",
             "block": "ブロック",
-            "blocking": "ブロック中…",
-            "blockTitle": "ユーザーのブロック",
-            "blockDescription": "ブロックするとこのユーザーの投稿とコメントは表示されなくなります。",
             "reply": "返信",
             "submit": "投稿",
             "submitting": "送信中…",
@@ -320,16 +305,12 @@
             "report": "通報",
             "reporting": "通報中…",
             "cancel": "キャンセル",
-            "title": "通報を受理しますか？",
             "description": "通報内容は管理者の検討に使用されます。",
             "block": "ブロック",
-            "blocking": "ブロック中…",
             "unblock": "ブロック解除",
-            "hide": "非表示",
             "restore": "投稿を復元",
             "dismiss": "却下",
             "unban": "利用停止を解除",
-            "noTarget": "（対象なし）",
             "reporter": "通報者"
         },
         "pagination": {
@@ -349,8 +330,7 @@
         "empty": {
             "post": "まだ登録された投稿がありません",
             "trip": "まだ公開されたトリップがありません",
-            "likedTrip": "まだいいねしたトリップがありません",
-            "search": "検索結果がありません"
+            "likedTrip": "まだいいねしたトリップがありません"
         },
         "tripCard": {
             "destination": "目的地",
@@ -412,14 +392,12 @@
         "notConfigured": "未設定",
         "model": "モデル",
         "reasoning": "推論の強さ",
-        "none": "使用しない",
         "prompt": "質問または変更依頼",
         "promptPlaceholder": "例：1日目の夕食に近いラーメン店を提案して",
         "ask": "質問する",
         "propose": "変更を提案",
         "queued": "待機中",
         "running": "処理中",
-        "done": "完了",
         "failed": "失敗",
         "proposalTitle": "変更案のプレビュー",
         "proposalDescription": "旅程に適用する前に変更内容を確認してください。",
@@ -427,7 +405,6 @@
         "reject": "却下",
         "apply": "旅程に適用",
         "emptyModels": "利用できるモデルがありません",
-        "usage": "今月の使用量",
         "day": "{day}日目",
         "operations": {
             "add": "追加",
@@ -482,9 +459,7 @@
             "name": "表示名",
             "bio": "自己紹介",
             "avatar": "写真",
-            "banner": "大画像",
-            "submit": "保存",
-            "submitting": "保存中…"
+            "banner": "大画像"
         },
         "image": {
             "upload": "画像アップロード",
@@ -735,11 +710,9 @@
             "note": "別途認証なしで、登録後すぐに利用できます。"
         },
         "community": {
-            "tripsEyebrow": "公開行程",
             "tripsTitle": "公開された旅行行程",
             "tripsDescription": "ほかの旅行者が公開した行程をそのまま開けます。",
             "tripsEmpty": "公開された旅行はまだありません",
-            "postsEyebrow": "コミュニティ",
             "postsTitle": "コミュニティ最新投稿",
             "postsDescription": "自由・質問・レビュー掲示板の新着投稿です。",
             "postsEmpty": "投稿はまだありません"
@@ -855,7 +828,6 @@
             "undo": "元に戻す",
             "redo": "やり直す"
         },
-        "fileInput": "本文に挿入する画像ファイルを選択",
         "uploadDisabled": "画像ストレージが設定されていないためアップロードできません。",
         "uploading": "画像をアップロード中です。",
         "cancel": "キャンセル",
@@ -1191,10 +1163,8 @@
         "members": {
             "title": "メンバー",
             "description": "編集者は内容を変更でき、閲覧者は表示のみ可能です。",
-            "name": "名前",
             "email": "メールアドレス",
             "role": "権限",
-            "manage": "管理",
             "roles": {
                 "owner": "所有者",
                 "editor": "編集者",
@@ -1414,9 +1384,7 @@
         "empty": {
             "title": "まだトリップがありません",
             "description": "新しいトリップを作るか、モデル例のトリップで構造を先に確認してください。",
-            "newTrip": "新しいトリップ",
-            "creating": "作成中…",
-            "template": "モデル例のトリップを作る"
+            "newTrip": "新しいトリップ"
         },
         "error": {
             "title": "トリップ一覧を読み込めませんでした",
@@ -1433,7 +1401,6 @@
             "open": "開く",
             "edit": "編集",
             "delete": "削除",
-            "destination": "目的地",
             "period": "期間",
             "route": "経路",
             "meta": "{lengthLabel} · 行程 {scheduleCount} · 予約 {bookingCount}",
@@ -1448,12 +1415,6 @@
             "owner": "所有者",
             "editor": "編集者",
             "viewer": "閲覧者"
-        },
-        "length": {
-            "nightsDays": "{nights}泊 {days}日"
-        },
-        "summary": {
-            "more": "他 {count}件"
         },
         "deleteDialog": {
             "title": "旅行の削除",

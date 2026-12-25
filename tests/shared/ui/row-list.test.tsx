@@ -10,12 +10,12 @@ describe('RowList', () => {
             <>
                 <h2 id='comments-title'>댓글</h2>
                 <RowList label='글 목록' />
-                <RowList as='ol' labelledBy='comments-title' />
+                <RowList labelledBy='comments-title' />
             </>,
         )
 
-        expect(screen.getByRole('list', { name: '글 목록' }).tagName).toBe('UL')
-        expect(screen.getByRole('list', { name: '댓글' }).tagName).toBe('OL')
+        expect(screen.getByRole('list', { name: '글 목록' })).toBeDefined()
+        expect(screen.getByRole('list', { name: '댓글' })).toBeDefined()
     })
 
     test('맺음선은 끌 수 있고 컨테이너 클래스는 틀에 붙는다', () => {

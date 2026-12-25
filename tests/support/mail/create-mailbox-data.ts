@@ -1,7 +1,8 @@
+import type { z } from 'zod'
 import type {
     MailboxAccount,
     MailboxAttachment,
-    MailboxDraft,
+    mailboxDraftSchema,
     MailboxFolder,
     MailboxMessage,
     MailboxMessageDetail,
@@ -72,6 +73,8 @@ export const createMailboxMessageDetail = (changes: Partial<MailboxMessageDetail
     attachments: [],
     ...changes,
 })
+
+type MailboxDraft = z.output<typeof mailboxDraftSchema>
 
 export const createMailboxDraft = (changes: Partial<MailboxDraft> = {}): MailboxDraft => ({
     ...createMailboxMessage({ isRead: true, isDraft: true }),

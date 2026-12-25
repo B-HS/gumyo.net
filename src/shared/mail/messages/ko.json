@@ -1,6 +1,5 @@
 {
     "common": {
-        "search": "검색",
         "delete": "삭제",
         "cancel": "취소",
         "save": "저장",
@@ -8,15 +7,10 @@
         "loading": "로딩 중...",
         "sending": "전송 중...",
         "saving": "저장 중...",
-        "next": "다음",
         "testConnection": "연결 테스트",
-        "page": "{page} / {totalPages} 페이지 ({total}개의 메일)",
         "error": "문제가 발생했습니다",
         "validationError": "입력값이 올바르지 않습니다",
-        "scrollToEnd": "최신 메시지로 이동",
-        "scrollToStart": "맨 처음으로 이동",
-        "copyCode": "코드 복사",
-        "copied": "복사됨"
+        "scrollToEnd": "최신 메시지로 이동"
     },
     "auth": {
         "signIn": "로그인",
@@ -97,7 +91,6 @@
         "appPassword": "앱 비밀번호",
         "syncAll": "전체 동기화",
         "syncAllTooltip": "모든 계정 동기화",
-        "settings": "설정",
         "newMail": "새 메일",
         "addAttachment": "파일 첨부",
         "removeRecipient": "{name} 삭제",
@@ -373,7 +366,6 @@
         "lastSynced": "마지막 동기화: {time}",
         "notSynced": "동기화된 적 없음",
         "progressText": "{synced} / {total} 동기화 중... ({percent}%)",
-        "completed": "동기화 완료",
         "retry": "재시도",
         "initialSync": "메일을 불러오는 중입니다...",
         "syncingCount": "{count}개 동기화 완료",

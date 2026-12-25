@@ -8,7 +8,6 @@ import {
     messageCreateApiSchema,
     type MessageCreateRequest,
     messageCreateRequestSchema,
-    messageDeleteApiSchema,
     messageIdSchema,
 } from '@entities/blog-message/blog-message.schema'
 import { runHubAction } from '@shared/api/run-hub-action'
@@ -23,15 +22,6 @@ export const createMessageAction = async (input: MessageCreateRequest) =>
         inputSchema: messageCreateRequestSchema,
         request: (body) => ({ method: 'POST', path: '/api/blog/messages', body }),
         responseSchema: messageCreateApiSchema,
-        invalidate: createMessageTags,
-    })
-
-export const deleteMessageAction = async (messageId: string) =>
-    runHubAction({
-        input: { messageId },
-        inputSchema: messageTargetSchema,
-        request: (parsed) => ({ method: 'DELETE', path: `/api/blog/messages/${parsed.messageId}` }),
-        responseSchema: messageDeleteApiSchema,
         invalidate: createMessageTags,
     })
 

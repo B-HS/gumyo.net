@@ -8,7 +8,7 @@ import type { PageBarProps } from '@shared/ui/page-bar'
 import { PageBarBack, type PageBarBackProps } from '@shared/ui/page-bar-back'
 
 export type PageFrameProps = PropsWithChildren<
-    Pick<PageBarProps, 'title' | 'titleId' | 'titleTag' | 'count' | 'description' | 'end'> & {
+    Pick<PageBarProps, 'title' | 'titleTag' | 'count' | 'description' | 'end'> & {
         back?: Pick<PageBarBackProps, 'href' | 'label'>
         trail?: ReactNode
         toolbar?: ReactNode

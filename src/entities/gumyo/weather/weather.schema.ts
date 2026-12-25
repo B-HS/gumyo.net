@@ -79,7 +79,6 @@ export const weatherRequestListQuerySchema = z.object({
 
 export type WeatherKey = z.infer<typeof weatherKeySchema>
 export type OwnedWeatherKey = z.infer<typeof ownedWeatherKeySchema>
-export type IssuedWeatherKey = z.infer<typeof issuedWeatherKeySchema>
 export type WeatherKeyInput = { name?: string; expiresInDays?: number }
 export type WeatherRequest = z.infer<typeof weatherRequestSchema>
 export type CachedForecast = z.infer<typeof cachedForecastSchema>

@@ -5,7 +5,7 @@ import { addHistoryMoveHandler } from '@shared/lib/history-gate'
 
 type NavigationApiWindow = Window & { navigation?: EventTarget & { currentEntry: Pick<NavigationHistoryEntry, 'index'> | null } }
 
-export type HistoryGuardOptions = {
+type HistoryGuardOptions = {
     isEnabled: boolean
     /** Called after the address is put back. `proceed` repeats the move that was stopped. */
     onBlock: (proceed: () => void) => void

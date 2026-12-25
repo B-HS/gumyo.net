@@ -1,4 +1,5 @@
-import type { PostFacets, PostListItem } from '@entities/post/post.schema'
+import type { z } from 'zod'
+import type { postFacetsApiSchema, PostListItem } from '@entities/post/post.schema'
 import { TIMESTAMP } from '@tests/support/fake-hub'
 
 export const POST: PostListItem = {
@@ -22,7 +23,7 @@ export const POST: PostListItem = {
     tags: [{ tagId: 3, tag: 'bun' }],
 }
 
-export const POST_FACETS: PostFacets = {
+export const POST_FACETS: z.infer<typeof postFacetsApiSchema> = {
     scopeTotal: 3,
     categories: [
         { categoryId: 1, category: '개발', isHide: false, count: 2 },

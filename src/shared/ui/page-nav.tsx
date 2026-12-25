@@ -2,7 +2,6 @@ import type { FC, ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
 import Link from 'next/link'
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem } from '@sharpening/core/components/pagination'
-import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { clampPage, getPaginationItems } from '@shared/lib/pagination'
 import { BottomBar, type BottomBarProps } from '@shared/ui/bottom-bar'
@@ -33,7 +32,6 @@ export type PageNavProps = {
     isDisabled?: boolean
     prefetch?: boolean
     linkComponent?: LinkComponentType
-    className?: string
 } & ({ getHref: (page: number) => string } | { onPageChange: (page: number) => void })
 
 const FIRST_PAGE = 1
@@ -53,7 +51,6 @@ export const PageNav: FC<PageNavProps> = ({
     isDisabled = false,
     prefetch,
     linkComponent = Link,
-    className,
     ...navigation
 }) => {
     const currentPage = clampPage(page, totalPages)
@@ -70,7 +67,7 @@ export const PageNav: FC<PageNavProps> = ({
     if (!hasNavigation && !leading) return null
 
     return (
-        <div data-slot='page-nav' className={cn('@container/nav shrink-0', className)}>
+        <div data-slot='page-nav' className='@container/nav shrink-0'>
             <BottomBar
                 placement={placement}
                 status={leading}

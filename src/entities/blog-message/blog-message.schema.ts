@@ -89,8 +89,6 @@ export const messageTimelineApiSchema = createApiDataSchema(messageTimelineSchem
 
 export const messageCreateApiSchema = createApiDataSchema(z.object({ id: z.string() }))
 
-export const messageDeleteApiSchema = createApiDataSchema(z.object({ success: z.literal(true), id: z.string() }))
-
 export const adminMessageListApiSchema = createApiPageSchema(adminMessageRecordSchema)
 
 export const adminMessageDetailApiSchema = createApiDataSchema(adminMessageDetailSchema)

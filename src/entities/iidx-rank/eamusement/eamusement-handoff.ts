@@ -16,20 +16,19 @@ export const HandoffOutcomeSchema = z.discriminatedUnion('status', [
     z.object({ status: z.literal('success'), result: ImportResultSchema }),
     z.object({ status: z.literal('failed'), code: z.string() }),
 ])
-export type HandoffOutcome = z.infer<typeof HandoffOutcomeSchema>
+type HandoffOutcome = z.infer<typeof HandoffOutcomeSchema>
 
 export const HandoffExtensionMessageSchema = z.discriminatedUnion('type', [
     HandoffEnvelopeSchema.extend({ type: z.literal('hello') }),
     HandoffEnvelopeSchema.extend({ type: z.literal('payload'), handoffId: HandoffIdSchema, payload: z.unknown() }),
     HandoffEnvelopeSchema.extend({ type: z.literal('none') }),
 ])
-export type HandoffExtensionMessage = z.infer<typeof HandoffExtensionMessageSchema>
 
 export const HandoffScreenMessageSchema = z.discriminatedUnion('type', [
     HandoffEnvelopeSchema.extend({ type: z.literal('ready') }),
     HandoffEnvelopeSchema.extend({ type: z.literal('result'), handoffId: HandoffIdSchema, outcome: HandoffOutcomeSchema }),
 ])
-export type HandoffScreenMessage = z.infer<typeof HandoffScreenMessageSchema>
+type HandoffScreenMessage = z.infer<typeof HandoffScreenMessageSchema>
 
 const postHandoffMessage = (target: HandoffWindow, message: HandoffScreenMessage) => target.postMessage(message, target.location.origin)
 

@@ -45,8 +45,6 @@ const logStatSchema = z.object({
     lastAt: isoDateStringSchema,
 })
 
-export type LogStat = z.infer<typeof logStatSchema>
-
 export const logEventApiSchema = createApiDataSchema(logEventSchema)
 export const logEventPageApiSchema = createApiPageSchema(logEventSchema)
 export const logStatsApiSchema = createApiDataSchema(z.array(logStatSchema))

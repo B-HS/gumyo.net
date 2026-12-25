@@ -15,7 +15,7 @@ import { toPercent } from '@shared/lib/math'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { RatioText } from '@shared/ui/ratio-text'
 
-export type DayPickerItem = Pick<TripDayDetail, 'id' | 'date' | 'shortLabel'> & {
+type DayPickerItem = Pick<TripDayDetail, 'id' | 'date' | 'shortLabel'> & {
     completedCount: number
     totalCount: number
 }

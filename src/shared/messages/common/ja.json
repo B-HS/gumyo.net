@@ -10,7 +10,6 @@
     "notifications": "通知",
     "pagination": "ページ移動",
     "save": "保存",
-    "theme": "テーマ",
     "themeAction": "テーマ: {current}、押すと{next}",
     "themeDark": "ダーク",
     "themeLight": "ライト",

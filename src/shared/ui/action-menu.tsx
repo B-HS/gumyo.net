@@ -17,7 +17,7 @@ export type ActionMenuItem = { key: string; label: string; icon?: ReactNode; isD
     { href: string } | { onSelect: () => void }
 )
 
-export type ActionMenuProps = Pick<ComponentProps<typeof DropdownMenuContent>, 'align' | 'side'> & {
+export type ActionMenuProps = Pick<ComponentProps<typeof DropdownMenuContent>, 'align'> & {
     trigger: ReactElement
     label?: ReactNode
     items: readonly ActionMenuItem[]
@@ -29,15 +29,7 @@ export type ActionMenuProps = Pick<ComponentProps<typeof DropdownMenuContent>, '
  * Menu of actions and links behind one button. Renders nothing without items.
  * Focus returns to the button before `onSelect` runs, so a dialog opened there gives focus back to it, and focus moved by `onSelect` is kept.
  */
-export const ActionMenu: FC<ActionMenuProps> = ({
-    trigger,
-    label,
-    items,
-    align = 'end',
-    side,
-    linkComponent: LinkComponent = Link,
-    contentClassName,
-}) => {
+export const ActionMenu: FC<ActionMenuProps> = ({ trigger, label, items, align = 'end', linkComponent: LinkComponent = Link, contentClassName }) => {
     const triggerRef = useRef<HTMLButtonElement>(null)
 
     const firstDestructiveIndex = items.findIndex(({ isDestructive }) => isDestructive)
@@ -57,7 +49,6 @@ export const ActionMenu: FC<ActionMenuProps> = ({
             <DropdownMenuContent
                 data-slot='action-menu'
                 align={align}
-                side={side}
                 className={cn('max-w-(--radix-dropdown-menu-content-available-width)', contentClassName)}>
                 {label ? <DropdownMenuLabel>{label}</DropdownMenuLabel> : null}
                 {items.map((item, index) => {

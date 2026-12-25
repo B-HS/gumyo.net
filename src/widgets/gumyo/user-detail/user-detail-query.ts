@@ -8,8 +8,6 @@ export const USER_LIST_PATH = '/admin/users'
 
 export const USER_DETAIL_TABS = ['overview', 'requests'] as const
 
-export type UserDetailTab = (typeof USER_DETAIL_TABS)[number]
-
 export const DEFAULT_REQUEST_DAYS = 7
 
 /** What the address of a user holds. `page` is the page of the requests, while `list` has the whole search of the list of users. */

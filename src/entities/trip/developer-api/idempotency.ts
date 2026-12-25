@@ -12,9 +12,9 @@ const PROCESSING_TTL_MS = 10 * 60 * 1000
 const COMPLETED_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
 const INTERNAL_PATH_PREFIX = `${getSiteRoot('trip')}/`
 
-export type IdempotencyReplay = { response: unknown; status: number; headers?: Record<string, string> }
-export type IdempotencyClaim = { replay: IdempotencyReplay | null; claimNonce: string }
-export type IdempotentMutationResult<T> = { response: T; status?: number; headers?: Record<string, string>; afterCommit?: () => Promise<void> }
+type IdempotencyReplay = { response: unknown; status: number; headers?: Record<string, string> }
+type IdempotencyClaim = { replay: IdempotencyReplay | null; claimNonce: string }
+type IdempotentMutationResult<T> = { response: T; status?: number; headers?: Record<string, string>; afterCommit?: () => Promise<void> }
 
 const isKeyOf = (tokenId: string, key: string) => and(eq(developerApiIdempotency.tokenId, tokenId), eq(developerApiIdempotency.idempotencyKey, key))
 

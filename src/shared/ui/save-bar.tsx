@@ -33,7 +33,6 @@ export type SaveBarProps = {
     saveSlot?: string
     onReset?: () => void
     onSave?: () => void
-    className?: string
 }
 
 const SAVE_KEY = 'S'
@@ -63,7 +62,6 @@ export const SaveBar: FC<SaveBarProps> = ({
     saveSlot = 'save-bar-action',
     onReset,
     onSave,
-    className,
 }) => {
     const [isFocusKept, setIsFocusKept] = useState(false)
 
@@ -92,7 +90,6 @@ export const SaveBar: FC<SaveBarProps> = ({
 
     return (
         <BottomBar
-            className={className}
             status={
                 <>
                     <div role='status' className='flex min-w-0'>

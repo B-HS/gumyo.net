@@ -21,9 +21,8 @@ describe('Timestamp', () => {
         expect(readTime({ value: UTC_TIME, format: 'time' })).toMatchObject({ text: '01:30', title: '2026.12.25 01:30' })
     })
 
-    test('설명 앞에 글자를 더하거나 설명을 바꿀 수 있다', () => {
+    test('설명 앞에 글자를 더할 수 있다', () => {
         expect(readTime({ value: UTC_TIME, format: 'date', titlePrefix: '갱신일' }).title).toBe('갱신일 2026.12.25 01:30')
-        expect(readTime({ value: UTC_TIME, format: 'date', title: '직접 적은 설명' }).title).toBe('직접 적은 설명')
     })
 
     test('날짜뿐인 값에는 없는 시각을 만들지 않는다', () => {

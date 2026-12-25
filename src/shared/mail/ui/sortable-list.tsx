@@ -49,7 +49,7 @@ export type SortableListHandleProps = Pick<DraggableAttributes, 'aria-describedb
     onKeyDownCapture: (event: KeyboardEvent<HTMLElement>) => void
 }
 
-export type SortableListItemState = {
+type SortableListItemState = {
     itemProps: {
         'ref': (node: HTMLElement | null) => void
         'style': CSSProperties

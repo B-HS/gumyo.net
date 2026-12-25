@@ -51,8 +51,7 @@ const renderNav = ({ trips, activePath = '/trips', isCollapsed = false }: { trip
 
     return render(
         <TooltipProvider>
-            <AppSidebarContext
-                value={{ isCollapsed, isMobile: false, labels: SIDEBAR_LABELS, toggle: mock(), openMobile: mock(), closeMobile: mock() }}>
+            <AppSidebarContext value={{ isCollapsed, labels: SIDEBAR_LABELS, openMobile: mock(), closeMobile: mock() }}>
                 <FavoriteNav userId={USER_ID} activePath={activePath} />
             </AppSidebarContext>
         </TooltipProvider>,

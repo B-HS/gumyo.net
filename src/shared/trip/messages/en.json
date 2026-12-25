@@ -33,13 +33,9 @@
             "login": "Log in",
             "home": "Home",
             "cancel": "Cancel",
-            "confirm": "Confirm",
             "delete": "Delete",
             "deleting": "Deleting…",
-            "edit": "Edit",
-            "open": "Open",
             "save": "Save",
-            "saving": "Saving…",
             "retry": "Try again"
         },
         "footer": {
@@ -51,12 +47,6 @@
         },
         "retryDescription": "Please try again in a moment.",
         "newTab": "Opens in a new tab",
-        "themeAction": "Change theme, currently {current}",
-        "themeNames": {
-            "light": "Light",
-            "dark": "Dark",
-            "system": "System"
-        },
         "localeAction": "Choose language, currently {current}",
         "errorTitle": "Could not load this page",
         "imageFailed": "Could not load the image",
@@ -237,7 +227,6 @@
             "deleting": "Deleting…",
             "cancel": "Cancel",
             "list": "List",
-            "report": "Report",
             "block": "Block",
             "blocking": "Blocking…",
             "deleteTitle": "Delete post",
@@ -256,7 +245,6 @@
             "submit": "Save",
             "submitting": "Saving…",
             "manage": "Manage post",
-            "loadFailed": "Could not load the posts",
             "titleCount": "Title length"
         },
         "comments": {
@@ -277,9 +265,6 @@
             "acceptTitle": "Accept answer",
             "acceptDescription": "If another answer is accepted, the acceptance will move to this one.",
             "block": "Block",
-            "blocking": "Blocking…",
-            "blockTitle": "Block user",
-            "blockDescription": "Once blocked, you will no longer see this user's posts and comments.",
             "reply": "Reply",
             "submit": "Post",
             "submitting": "Posting…",
@@ -320,16 +305,12 @@
             "report": "Report",
             "reporting": "Reporting…",
             "cancel": "Cancel",
-            "title": "Submit this report?",
             "description": "Report content is used for admin review.",
             "block": "Block",
-            "blocking": "Blocking…",
             "unblock": "Unblock",
-            "hide": "Hide",
             "restore": "Restore post",
             "dismiss": "Dismiss",
             "unban": "Lift suspension",
-            "noTarget": "(no target)",
             "reporter": "Reporter"
         },
         "pagination": {
@@ -349,8 +330,7 @@
         "empty": {
             "post": "No posts yet",
             "trip": "No public trips yet",
-            "likedTrip": "No liked trips yet",
-            "search": "No results found"
+            "likedTrip": "No liked trips yet"
         },
         "tripCard": {
             "destination": "Destination",
@@ -412,14 +392,12 @@
         "notConfigured": "Not configured",
         "model": "Model",
         "reasoning": "Reasoning effort",
-        "none": "Off",
         "prompt": "Question or change request",
         "promptPlaceholder": "Example: Suggest a ramen place near dinner on day one",
         "ask": "Ask",
         "propose": "Suggest changes",
         "queued": "Queued",
         "running": "Working",
-        "done": "Done",
         "failed": "Failed",
         "proposalTitle": "Change proposal preview",
         "proposalDescription": "Review these changes before applying them to your itinerary.",
@@ -427,7 +405,6 @@
         "reject": "Reject",
         "apply": "Apply to itinerary",
         "emptyModels": "No models are available",
-        "usage": "Usage this month",
         "day": "day {day}",
         "operations": {
             "add": "Add",
@@ -482,9 +459,7 @@
             "name": "Display name",
             "bio": "Bio",
             "avatar": "Photo",
-            "banner": "Banner",
-            "submit": "Save",
-            "submitting": "Saving…"
+            "banner": "Banner"
         },
         "image": {
             "upload": "Upload image",
@@ -735,11 +710,9 @@
             "note": "Sign up and start immediately—no separate verification step."
         },
         "community": {
-            "tripsEyebrow": "Public itineraries",
             "tripsTitle": "Shared travel itineraries",
             "tripsDescription": "Open itineraries published by other travelers.",
             "tripsEmpty": "No public trips yet",
-            "postsEyebrow": "Community",
             "postsTitle": "Latest community posts",
             "postsDescription": "New posts from the free, Q&A, and review boards.",
             "postsEmpty": "No posts yet"
@@ -855,7 +828,6 @@
             "undo": "Undo",
             "redo": "Redo"
         },
-        "fileInput": "Select an image for the content",
         "uploadDisabled": "Image storage is not configured, so uploads are unavailable.",
         "uploading": "Uploading image…",
         "cancel": "Cancel",
@@ -1191,10 +1163,8 @@
         "members": {
             "title": "Members",
             "description": "Editors can make changes, while viewers have read-only access.",
-            "name": "Name",
             "email": "Email",
             "role": "Role",
-            "manage": "Manage",
             "roles": {
                 "owner": "Owner",
                 "editor": "Editor",
@@ -1414,9 +1384,7 @@
         "empty": {
             "title": "No trips yet",
             "description": "Create a new trip or explore the structure with the model example trip.",
-            "newTrip": "New trip",
-            "creating": "Creating…",
-            "template": "Create the model example trip"
+            "newTrip": "New trip"
         },
         "error": {
             "title": "Failed to load the trip list",
@@ -1433,7 +1401,6 @@
             "open": "Open",
             "edit": "Edit",
             "delete": "Delete",
-            "destination": "Destination",
             "period": "Period",
             "route": "Route",
             "meta": "{lengthLabel} · {scheduleCount} schedules · {bookingCount} bookings",
@@ -1448,12 +1415,6 @@
             "owner": "Owner",
             "editor": "Editor",
             "viewer": "Viewer"
-        },
-        "length": {
-            "nightsDays": "{nights} nights {days} days"
-        },
-        "summary": {
-            "more": "and {count} more"
         },
         "deleteDialog": {
             "title": "Delete trip",

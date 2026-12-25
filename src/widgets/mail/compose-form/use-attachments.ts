@@ -4,8 +4,6 @@ import { useRef, useState } from 'react'
 import type { MailboxUpload } from '@entities/mailbox/mailbox.schema'
 import { useDeleteMailUpload, useUploadMailFile } from '@entities/mailbox/mailbox-upload.query'
 
-export type AttachmentState = ReturnType<typeof useAttachments>
-
 export const useAttachments = () => {
     const uploadIdsRef = useRef<number[]>([])
     const [attachments, setAttachments] = useState<MailboxUpload[]>([])

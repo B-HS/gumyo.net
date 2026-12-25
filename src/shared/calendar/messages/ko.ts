@@ -13,7 +13,6 @@ export const CALENDAR_MESSAGES = {
         retry: '다시 시도',
         loading: '불러오는 중',
         dataLoadError: '데이터를 불러올 수 없습니다.',
-        errorOccurred: '문제가 발생했습니다.',
         goToTop: '맨 위로 이동',
     },
     header: {
@@ -80,7 +79,6 @@ export const CALENDAR_MESSAGES = {
         menu: '일정 메뉴',
         moveToGroup: '그룹 이동',
         recurrence: '반복',
-        statusName: '상태',
         status: { confirmed: '확정', tentative: '미정', cancelled: '취소됨' },
         fields: {
             title: '제목',
