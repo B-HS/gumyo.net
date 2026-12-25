@@ -106,6 +106,19 @@ describe('buildCalendarAiMessages', () => {
         expect(messages[2]).toEqual({ role: 'user', content: '내일 일정 알려줘' })
     })
 
+    test('10만 자를 넘는 답변은 앞의 10만 자만 보내고 반으로 잘린 글자를 남기지 않는다', () => {
+        const history: CalendarAiMessage[] = [
+            { id: 'a', role: 'user', content: '모두 적어줘' },
+            { id: 'b', role: 'assistant', content: `${'가'.repeat(99_999)}𠮷나` },
+            { id: 'c', role: 'user', content: '이어서' },
+        ]
+        const [, , , answer, question] = buildCalendarAiMessages({ contextText: 'CTX', history })
+        expect(answer.content).toHaveLength(100_000)
+        expect(answer.content).toStartWith('가'.repeat(99_999))
+        expect(answer.content.isWellFormed()).toBe(true)
+        expect(question.content).toBe('이어서')
+    })
+
     test('대화가 길면 최근 것만 질문부터 보낸다', () => {
         const messages = buildCalendarAiMessages({ contextText: 'CTX', history: createMessages(151) })
         expect(messages).toHaveLength(99)

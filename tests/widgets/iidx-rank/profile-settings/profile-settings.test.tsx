@@ -186,3 +186,28 @@ test('저장하지 않고 링크를 누르면 묻고, 머무르면 입력이 남
     expect(push).not.toHaveBeenCalled()
     expect(getField(ko.settings.nameLabel).value).toBe('쓰던 이름')
 })
+
+test('저장한 뒤 고쳐서 다시 저장하면 새 값을 보낸다', async () => {
+    respondToSave = () => createDataResponse({ ...PROFILE, name: '첫 이름' })
+    openSettings()
+    type(ko.settings.nameLabel, '첫 이름')
+    await save()
+    await screen.findByText(new RegExp(ko.settings.saveBar.saved))
+
+    type(ko.settings.nameLabel, '둘째 이름')
+    await save()
+    await waitFor(() => expect(getSaves()).toHaveLength(2))
+    expect(JSON.parse(String(getSaves()[1][1]?.body)).name).toBe('둘째 이름')
+})
+
+test.each([
+    [429, 'RATE_LIMITED', ko.common.uploadRateLimited],
+    [503, 'FILE_STORAGE_UNAVAILABLE', ko.common.uploadStorageUnavailable],
+    [500, 'INTERNAL_ERROR', ko.settings.avatarUploadError],
+])('사진 올리기가 %i 로 실패하면 이유를 나누어 알린다', async (status, code, message) => {
+    openSettings()
+    request.mockImplementation(async () => createErrorResponse(status, code, '실패'))
+    await selectAvatar(new File(['png'], 'photo.png', { type: 'image/png' }))
+
+    await waitFor(() => expect(showError.mock.calls).toEqual([[message]]))
+})

@@ -15,6 +15,8 @@ export type SegmentedControlProps<T extends string> = Pick<
     onChange: (value: T) => void
     columns?: 2 | 3 | 4
     isFullWidth?: boolean
+    /** Selects an option as soon as the arrow keys reach it, like a native radio group. */
+    isSelectedOnFocus?: boolean
     itemClassName?: string
 }
 
@@ -28,6 +30,7 @@ export const SegmentedControl = <T extends string>({
     variant,
     columns,
     isFullWidth = false,
+    isSelectedOnFocus = false,
     className,
     itemClassName,
     ...props
@@ -57,6 +60,7 @@ export const SegmentedControl = <T extends string>({
                     value={optionValue}
                     aria-label={ariaLabel}
                     disabled={isDisabled}
+                    onFocus={isSelectedOnFocus && optionValue !== value ? () => onChange(optionValue) : undefined}
                     className={cn(
                         isFullWidth && [SHRINKING_ITEM_CLASS_NAME, 'flex-1'],
                         columns && [SHRINKING_ITEM_CLASS_NAME, 'h-8 border-b last:border-e'],

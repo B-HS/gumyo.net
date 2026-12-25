@@ -7,6 +7,7 @@ import { createDefaultMetadata } from '@entities/keyboard-studio/kle/key'
 import { serializeKle } from '@entities/keyboard-studio/kle/serialize'
 import { type KeysEdit, parseText } from '@entities/keyboard-studio/kle/studio-document'
 import { copyText } from '@shared/lib/copy-text'
+import { getKeyUnit } from '@shared/keyboard-studio/lib/get-key-unit'
 import type { StudioStore } from '@widgets/keyboard-studio/studio/create-studio-store'
 
 const CLIPBOARD_ERROR = 'Clipboard is unavailable'
@@ -28,7 +29,7 @@ export const useKeyClipboard = (store: StudioStore, onEditKeys: (edit: KeysEdit)
 
         const keys = selectedIndices.map((index) => keyboard.keys[index])
         return copyText(formatKleJson(serializeKle({ meta: createDefaultMetadata(), keys })), {
-            success: `Copied ${keys.length} ${keys.length === 1 ? 'key' : 'keys'}`,
+            success: `Copied ${keys.length} ${getKeyUnit(keys.length)}`,
             error: CLIPBOARD_ERROR,
         })
     }

@@ -43,7 +43,8 @@ export const MailScreen: FC = () => {
     const { viewMode, setViewMode, isCompact, isSinglePane, isSidebarCollapsed, toggleSidebar } = useViewSettings()
 
     const unreadCount = countUnread(Object.values(location.foldersByAccount).flat())
-    const replyState = openedReply && openedReply.openedMessageId === messageId ? openedReply.value : null
+    const isReplyShown = openedReply !== null && openedReply.openedMessageId === messageId
+    const hasDetail = !isSinglePane || messageId !== undefined
 
     const leaveMessage = () => {
         setOpenedReply(null)
@@ -142,7 +143,8 @@ export const MailScreen: FC = () => {
             messageId={messageId}
             isSinglePane={isSinglePane}
             onBack={isSinglePane ? handleMessageClose : undefined}
-            replyState={replyState}
+            replyState={isReplyShown ? openedReply.value : null}
+            heldReply={openedReply && !isReplyShown ? openedReply.value : null}
             onReplyStateChange={handleReplyStateChange}
             onCompose={accountId === undefined ? undefined : handleCompose}
             onDeleted={handleMessageClose}
@@ -193,13 +195,15 @@ export const MailScreen: FC = () => {
                 />
 
                 <main className='flex min-w-0 flex-1 flex-col overflow-hidden bg-card'>
-                    {isSinglePane && (messageId === undefined ? list : detail)}
+                    {isSinglePane && messageId === undefined && list}
+                    {isSinglePane && (hasDetail || openedReply) && <div className={hasDetail ? 'contents' : 'hidden'}>{detail}</div>}
                     {!isSinglePane && (
                         <MailPanels
                             list={list}
                             detail={detail}
                             aiPanel={hasOpenedAi && <AiPanel open={isAiOpen} onClose={() => setIsAiOpen(false)} {...aiContext} />}
                             isAiOpen={isAiOpen}
+                            onAiClose={() => setIsAiOpen(false)}
                             isDetailBelow={viewMode === 'bottom'}
                         />
                     )}

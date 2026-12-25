@@ -56,5 +56,12 @@ test('고른 방법이 모두 없으면 그 구역을 두지 않고 당첨금이
     renderPage({ result: createLottoResult({ winType1: null, winType2: null, winType3: null }) })
 
     expect(screen.queryByRole('region', { name: '1등이 고른 방법' })).toBeNull()
-    expect(screen.getByRole('region', { name: '등위별 당첨금' }).parentElement?.className).not.toContain('sm:grid-cols')
+    expect(screen.getByRole('region', { name: '등위별 당첨금' }).parentElement?.className).not.toContain('lg:grid-cols')
+})
+
+test('당첨금 표는 1024px 부터 옆 구역과 폭을 나눈다', () => {
+    renderPage()
+    const { classList } = screen.getByRole('region', { name: '등위별 당첨금' }).parentElement ?? document.body
+
+    expect([...classList].filter((name) => name.includes(':grid-cols'))).toEqual(['lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'])
 })

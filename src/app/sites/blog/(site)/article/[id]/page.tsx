@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import { getCommentList } from '@entities/post-comment/post-comment'
+import { parsePostId } from '@entities/post/parse-post-id'
 import { getPostDetail } from '@entities/post/post'
 import { getSiteSettings } from '@entities/site-settings/site-settings'
 import { buildArticleJsonLd } from '@features/blog/json-ld/article-json-ld'
 import { buildArticleMetadata } from '@features/blog/seo/article-metadata'
-import { parsePositiveInt } from '@shared/lib/parse-positive-int'
 import { JsonLdScript } from '@shared/ui/json-ld-script'
 import { SiteMain } from '@shared/ui/site-main'
 import { PostDetailView } from '@widgets/blog/post-detail/post-detail'
@@ -18,7 +18,7 @@ export const dynamic = 'error'
 type ArticleDetailPageProps = PageProps<'/sites/blog/article/[id]'>
 
 const loadPostDetail = async (params: ArticleDetailPageProps['params']) => {
-    const postId = parsePositiveInt((await params).id)
+    const postId = parsePostId((await params).id)
     if (postId === null) notFound()
 
     return (await getPostDetail(postId)) ?? notFound()

@@ -1,10 +1,12 @@
 import { describe, expect, mock, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MotionGlobalConfig } from 'motion/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { reorderItems, resolveReorder } from '@features/trip/sortable-rows/reorder'
 import ko from '@shared/trip/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
+MotionGlobalConfig.skipAnimations = true
 mockNextIntl(ko)
 
 const { SortableRow } = await import('@features/trip/sortable-rows/sortable-row')
@@ -56,6 +58,21 @@ describe('SortableRows', () => {
         expect(screen.getByText('01')).toBeDefined()
         expect(screen.getByText('03')).toBeDefined()
         expect(screen.getByText('둘째 행')).toBeDefined()
+    })
+
+    test('화면 낭독기의 설명과 옮기는 동안의 안내가 화면의 언어로 나온다', async () => {
+        renderRows(() => undefined)
+        const [handle] = screen.getAllByRole('button', { name: ko.tripEditor.drag })
+        const { role, instructions } = ko.tripEditor.reorder
+
+        expect(handle?.getAttribute('aria-roledescription')).toBe(role)
+        expect(document.getElementById(handle?.getAttribute('aria-describedby') ?? '')?.textContent).toBe(instructions)
+
+        if (handle) fireEvent.keyDown(handle, { code: 'Space' })
+        await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/^3개 중 \d번째/))
+        await Bun.sleep(0)
+        fireEvent.keyDown(document, { code: 'Escape' })
+        await waitFor(() => expect(screen.getByRole('status').textContent).toBe('순서 변경을 취소했습니다. 항목은 1번째에 있습니다.'))
     })
 
     test('삭제 버튼이 해당 행의 콜백을 호출한다', () => {

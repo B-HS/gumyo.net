@@ -104,6 +104,7 @@ export const CurvePanel: FC<CurvePanelProps> = ({
                     />
                     {PARAMETRIC_KEYS.map((key) => (
                         <LabeledSlider
+                            isFocusShownOnlyByKeyboard
                             key={key}
                             label={t(`parametric.${key}`)}
                             value={parametric[key]}

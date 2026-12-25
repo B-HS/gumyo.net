@@ -180,6 +180,25 @@ describe('MarkdownEditor', () => {
         expect(insert('다\n라')).toBe(false)
     })
 
+    test('맞춤법 도구가 줄바꿈이 든 글로 바꿔도 고른 낱말만 바뀌고 줄바꿈이 남는다', () => {
+        renderEditor('가나다')
+        select(3)
+        const [node] = getBody().childNodes
+        if (!node) throw new Error('본문의 글자가 없다')
+        const range = document.createRange()
+        range.setStart(node, 1)
+        range.setEnd(node, 2)
+        const event = Object.defineProperties(
+            new InputEvent('beforeinput', { inputType: 'insertReplacementText', data: null, bubbles: true, cancelable: true }),
+            { data: { value: null }, getTargetRanges: { value: () => [range] }, dataTransfer: { value: { getData: () => '라\n마' } } },
+        )
+        act(() => {
+            getBody().dispatchEvent(event)
+        })
+
+        expect([event.defaultPrevented, readBody()]).toEqual([true, '가라\n마다'])
+    })
+
     test('밖에서 넣은 그림은 마지막 커서 자리에 들어간다', () => {
         const handleRef = renderEditor('가나')
         select(1)

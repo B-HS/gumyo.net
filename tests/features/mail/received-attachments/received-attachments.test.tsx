@@ -125,7 +125,7 @@ describe('그림 미리보기', () => {
         await waitFor(() => expect(dialog.querySelector('img')?.getAttribute('src')).toBe(OBJECT_URL))
 
         fireEvent.click(screen.getByRole('button', { name: 'Close' }))
-        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+        await waitFor(() => expect(screen.queryByRole('dialog') === null).toBe(true))
         expect(revokeObjectUrl).toHaveBeenCalledWith(OBJECT_URL)
     })
 
@@ -134,6 +134,6 @@ describe('그림 미리보기', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
 
         await waitFor(() => expect(showError).toHaveBeenCalledWith('Failed to download attachment'))
-        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+        await waitFor(() => expect(screen.queryByRole('dialog') === null).toBe(true))
     })
 })

@@ -24,12 +24,12 @@ const FULL_WIDTH_PATTERN = /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\u{ff01}
 
 const isLatinCharacter = (character: string) => (character.codePointAt(0) ?? 0) <= LATIN_EXTENDED_END
 
-const measureCharacterEm = (character: string, family: OgTextFamily) => {
+const measureCharacterEm = (character: string, family: OgTextFamily, monoAdvanceEm: number) => {
     if (!isLatinCharacter(character)) return FULL_WIDTH_PATTERN.test(character) ? FULL_WIDTH_ADVANCE_EM : WIDE_ADVANCE_EM
-    if (family === 'mono') return MONO_ADVANCE_EM
+    if (family === 'mono') return monoAdvanceEm
 
     return SANS_ASCII_ADVANCE_EM.get(character) ?? LATIN_ADVANCE_EM
 }
 
-export const measureOgTextEm = (text: string, family: OgTextFamily, letterSpacingEm = 0) =>
-    [...text].reduce((width, character) => width + measureCharacterEm(character, family) + letterSpacingEm, 0)
+export const measureOgTextEm = (text: string, family: OgTextFamily, letterSpacingEm = 0, monoAdvanceEm = MONO_ADVANCE_EM) =>
+    [...text].reduce((width, character) => width + measureCharacterEm(character, family, monoAdvanceEm) + letterSpacingEm, 0)

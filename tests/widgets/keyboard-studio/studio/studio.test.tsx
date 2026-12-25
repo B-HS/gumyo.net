@@ -48,6 +48,16 @@ test('단축키로 되돌리고 다시 실행하며 Ctrl+Shift+Y 는 쓰지 않�
     expect(getStats()).toStartWith('3 keys')
 })
 
+test('키가 하나면 단수로 적는다', () => {
+    openLayout([['A']])
+    expect(getStats()).toStartWith('1 key1.00')
+    expect(document.querySelector('[data-slot=json-editor-panel] [data-slot=count-text]')?.textContent).toBe('1 key')
+    expect(document.querySelector('[data-slot=layout-panel] [data-slot=count-text]')?.textContent).toBe('1 key')
+
+    act(() => screen.getByRole('tab', { name: 'Plate' }).focus())
+    expect(getStats()).toStartWith('1 cutout1')
+})
+
 test('PCB 탭의 키 수에서 장식을 뺀다', () => {
     openLayout([['A', 'B', { d: true }, 'C']])
     expect(getStats()).toStartWith('3 keys')

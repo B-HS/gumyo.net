@@ -1,4 +1,5 @@
 'use client'
+'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
@@ -27,6 +28,7 @@ import { ImageField } from '@features/image-field/image-field'
 import { BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
 import { getSaveErrorKey } from '@shared/iidx-rank/lib/get-save-error-key'
+import { getUploadErrorKey } from '@shared/iidx-rank/lib/get-upload-error-key'
 import { formatKstTime } from '@shared/lib/date'
 import { getImageFileIssue } from '@shared/lib/image-file'
 import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
@@ -101,8 +103,8 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
         try {
             const uploaded = await uploadImage(file, 'avatar', UploadResponseSchema)
             form.setValue('avatarKey', uploaded.id, { shouldDirty: true })
-        } catch {
-            toast.error(t('settings.avatarUploadError'))
+        } catch (error) {
+            toast.error(t(getUploadErrorKey(error) ?? 'settings.avatarUploadError'))
         } finally {
             setIsUploading(false)
         }

@@ -53,6 +53,9 @@ export class ApiError extends Error {
 
 export const isApiError = (error: unknown): error is ApiError => error instanceof ApiError
 
+/** Whether a request with this status may have been carried out although its answer says or shows that it failed. */
+export const isUnconfirmedStatus = (status: number) => status === HTTP_STATUS.NETWORK_FAILURE || status >= HTTP_STATUS.INTERNAL_SERVER_ERROR
+
 /** Returns the text that came with the error, or `null` when it carries only a code, which must not be shown to a visitor. */
 export const getServerMessage = ({ code, message }: ApiError) => (message === code ? null : message)
 

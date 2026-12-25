@@ -1,4 +1,5 @@
 'use client'
+'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
@@ -23,7 +24,7 @@ const HOST_PORT_GRID_CLASS = 'grid grid-cols-1 gap-4 sm:grid-cols-[1fr_7rem]'
 const PROVIDER_PRESETS = {
     imap: { imapHost: '', imapPort: '993', smtpHost: '', smtpPort: '587', imapTls: true, smtpTls: true },
     naver: { imapHost: 'imap.naver.com', imapPort: '993', smtpHost: 'smtp.naver.com', smtpPort: '587', imapTls: true, smtpTls: true },
-    daum: { imapHost: 'imap.daum.net', imapPort: '993', smtpHost: 'smtp.daum.net', smtpPort: '587', imapTls: true, smtpTls: true },
+    daum: { imapHost: 'imap.daum.net', imapPort: '993', smtpHost: 'smtp.daum.net', smtpPort: '465', imapTls: true, smtpTls: true },
 }
 
 const providerSchema = z.enum(IMAP_PROVIDERS)

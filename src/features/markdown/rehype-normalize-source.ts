@@ -11,6 +11,14 @@ const WHITESPACE_PATTERN = /\s+/g
 const LINE_BREAK = '\n'
 const CODE_LINE_TAG_NAMES = ['div', 'li', 'p', 'tr']
 
+const removeStyleSheets = (tree: Root) =>
+    visit(tree, 'element', (node, index, parent) => {
+        if (node.tagName !== 'style' || !parent || index === undefined) return
+
+        parent.children.splice(index, 1)
+        return [SKIP, index]
+    })
+
 const isHeadingLink = (node: Element) => readHashLinkTarget(node) !== undefined && !LETTER_OR_NUMBER_PATTERN.test(toString(node))
 
 const turnAnchorNamesIntoIds = (tree: Root) => {
@@ -141,9 +149,10 @@ const moveFigureCaptions = (tree: Root) => {
 
 /**
  * Prepares HTML written elsewhere for the body steps, while the class names that sanitizing drops are still there.
- * Removes the heading links of the source site and its form inputs, gives the anchors inside a heading to the heading, keeps the line breaks of code, and turns a plain `figcaption` into the `title` of its image.
+ * Removes the style sheets, heading links and form inputs of the source site, gives the anchors inside a heading to the heading, keeps the line breaks of code, and turns a plain `figcaption` into the `title` of its image.
  */
 export const rehypeNormalizeSource = () => (tree: Root) => {
+    removeStyleSheets(tree)
     turnAnchorNamesIntoIds(tree)
     moveHeadingAnchors(tree)
     removeHeadingLinks(tree)

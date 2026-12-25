@@ -8,7 +8,7 @@ import { Input } from '@sharpening/core/components/input'
 import { InputGroup, InputGroupAddon } from '@sharpening/core/components/input-group'
 import { Popover } from '@sharpening/core/components/popover'
 import { cn } from '@sharpening/core/lib/cn'
-import { RecentSearchPopover } from '@features/mail/search-box/recent-search-popover'
+import { focusFirstSearchItem, RecentSearchPopover } from '@features/mail/search-box/recent-search-popover'
 import { PopoverAnchor } from '@shared/mail/ui/popover-anchor'
 
 const SEARCH_DEBOUNCE_MS = 300
@@ -36,6 +36,8 @@ export const SearchBox: FC<SearchBoxProps> = ({
     const t = useTranslations('mail')
     const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
     const isComposingRef = useRef(false)
+    const inputRef = useRef<HTMLInputElement>(null)
+    const recentListRef = useRef<HTMLUListElement>(null)
     const [searchValue, setSearchValue] = useState(searchQuery ?? '')
     const [prevSearchQuery, setPrevSearchQuery] = useState(searchQuery)
     const [pendingSearchQueries, setPendingSearchQueries] = useState<string[]>([])
@@ -106,6 +108,12 @@ export const SearchBox: FC<SearchBoxProps> = ({
             handleClearSearch()
             return
         }
+        if (event.key === 'ArrowDown' && hasRecentSearches && !event.nativeEvent.isComposing) {
+            event.preventDefault()
+            setIsRecentOpen(true)
+            focusFirstSearchItem(recentListRef.current)
+            return
+        }
         if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault()
     }
 
@@ -113,6 +121,11 @@ export const SearchBox: FC<SearchBoxProps> = ({
         setSearchValue(value)
         emitSearch(value)
         onRecentSearchAdd(value)
+        setIsRecentOpen(false)
+    }
+
+    const handleRecentLeave = () => {
+        inputRef.current?.focus()
         setIsRecentOpen(false)
     }
 
@@ -136,6 +149,7 @@ export const SearchBox: FC<SearchBoxProps> = ({
                                 <Search />
                             </InputGroupAddon>
                             <Input
+                                ref={inputRef}
                                 placeholder={t('searchPlaceholder')}
                                 aria-label={t('searchPlaceholder')}
                                 value={searchValue}
@@ -161,10 +175,12 @@ export const SearchBox: FC<SearchBoxProps> = ({
                 </PopoverAnchor>
                 {hasRecentSearches && (
                     <RecentSearchPopover
+                        listRef={recentListRef}
                         items={recentSearches}
                         onSelect={handleSelectRecent}
                         onRemove={onRecentSearchRemove}
                         onClearAll={onRecentSearchesClear}
+                        onLeave={handleRecentLeave}
                     />
                 )}
             </Popover>

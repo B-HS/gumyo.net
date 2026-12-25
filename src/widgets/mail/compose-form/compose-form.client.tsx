@@ -52,7 +52,8 @@ export type ComposeFormProps = {
     }
     draftStatus?: DraftStatus
     onDraftValuesChange?: (values: ComposeDraftValues) => void
-    onCleanup?: (cleanup: () => void) => void
+    /** Hands over what deletes the uploads of a message that is not sent. The pictures of the body stay unless `hasDraft` is false, which means that no draft can hold them. */
+    onCleanup?: (cleanup: (options?: { hasDraft?: boolean }) => void) => void
     resolveSignatureHtml?: (accountId: number) => string
 }
 
@@ -127,7 +128,7 @@ export const ComposeForm: FC<ComposeFormProps> = ({
     }
 
     useEffect(() => {
-        onCleanup?.(() => cleanup({ keepInlineUsedIn: bodyHtml }))
+        onCleanup?.(({ hasDraft = true } = {}) => cleanup(hasDraft ? { keepInlineUsedIn: bodyHtml } : undefined))
     }, [onCleanup, cleanup, bodyHtml])
 
     useEffect(() => {

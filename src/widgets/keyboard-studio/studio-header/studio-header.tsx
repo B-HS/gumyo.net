@@ -22,6 +22,7 @@ type StudioHeaderProps = {
     onLoadRaw: (nextJson: string) => { ok: boolean }
 }
 
+const SHORT_NAME = 'Studio'
 const LAYOUT_FILE_NAME = 'layout.json'
 const LAYOUT_MIME_TYPE = 'application/json'
 const CLIPBOARD_ERROR = 'Clipboard is unavailable'
@@ -73,7 +74,7 @@ export const StudioHeader: FC<StudioHeaderProps> = ({ rawJson, onLoadRaw }) => {
         <SiteHeader
             brand={
                 <h1 className='flex shrink-0'>
-                    <BrandLink name={getSiteConfig('keyboard-studio').name} />
+                    <BrandLink name={getSiteConfig('keyboard-studio').name} shortName={SHORT_NAME} />
                 </h1>
             }
             end={

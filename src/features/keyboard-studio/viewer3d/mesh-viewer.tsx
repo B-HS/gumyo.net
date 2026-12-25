@@ -2,8 +2,9 @@
 
 import { type FC, useEffect, useRef, useState } from 'react'
 import { useTheme } from 'next-themes'
-import { BufferAttribute, BufferGeometry, type GridHelper, Group, Mesh, MeshStandardMaterial, Sphere, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, type GridHelper, type Group, Mesh, MeshStandardMaterial, Sphere, Vector3 } from 'three'
 import { cn } from '@sharpening/core/lib/cn'
+import { createFlatGroup } from '@features/keyboard-studio/viewer3d/create-flat-group'
 import { isWebglAvailable } from '@features/keyboard-studio/viewer3d/is-webgl-available'
 import {
     createSubtleGrid,
@@ -27,7 +28,6 @@ const PLATE_ROUGHNESS = 0.55
 const LIGHT_PLATE_COLOR = 0xb8bcc2
 const DARK_PLATE_COLOR = 0x7a7e85
 const GRID_INITIAL_SIZE = 100
-const LAY_FLAT_ROTATION_X = -Math.PI / 2
 
 type MeshView = {
     scene: ThreeScene
@@ -55,8 +55,7 @@ export const MeshViewer: FC<MeshViewerProps> = ({ positions, normals, label, cla
         }
         const material = new MeshStandardMaterial({ metalness: PLATE_METALNESS, roughness: PLATE_ROUGHNESS })
         const mesh = new Mesh(new BufferGeometry(), material)
-        const group = new Group()
-        group.rotation.x = LAY_FLAT_ROTATION_X
+        const group = createFlatGroup()
         group.add(mesh)
         scene.scene.add(group)
         const grid = createSubtleGrid(GRID_INITIAL_SIZE)

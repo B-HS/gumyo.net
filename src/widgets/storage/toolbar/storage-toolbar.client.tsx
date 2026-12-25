@@ -62,7 +62,7 @@ export const StorageToolbar: FC<StorageToolbarProps> = ({ userId, onSelectFiles 
             {hasSelection ? (
                 <SelectionBar
                     count={selectedItems.length}
-                    onClear={() => updateFolderView(folderId, { selectedItems: [] })}
+                    onClear={() => updateFolderView(folderId, { selectedItems: [], detailItem: null })}
                     onDownload={hasFile ? () => void downloadItems(selectedItems) : undefined}
                     onRename={selectedItems.length === 1 ? () => openDialog({ kind: 'rename', item: firstItem }) : undefined}
                     onMove={() => openDialog({ kind: 'move', items: selectedItems })}

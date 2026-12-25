@@ -1,3 +1,4 @@
+import { DRIVE_ROOT_FOLDER_ID } from '@entities/drive/drive.constant'
 import type { DrivePlace } from '@features/storage/store/storage-store'
 
 /**
@@ -9,3 +10,6 @@ export const focusDriveItem = (itemId: string, place: DrivePlace = 'content') =>
         element.focus()
         return document.activeElement === element
     })
+
+/** Finds the root element of the content, which takes the focus when nothing nearer is left. */
+export const findDriveRoot = () => document.querySelector<HTMLElement>(`[data-drive-place="content"][data-drive-item-id="${DRIVE_ROOT_FOLDER_ID}"]`)

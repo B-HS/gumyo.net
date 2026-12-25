@@ -37,7 +37,10 @@ test('결과를 순서대로 표로 내고 주소, 비밀, 본문은 적지 않�
     storeAll()
     const result = await runCollector({ args: ['--only='], environment: ENVIRONMENT, providers: createProviders(6, 1) })
     expect(result.exitCode).toBe(0)
-    expect(result.report.split('\n').slice(2, 4)).toEqual(['| p0 | 0 | 0 | 0 | 0 | 0 | 응답 403: ::error::a\\|b |', '| p1 | 1 | 1 | 1 | 0 | 0 |  |'])
+    expect(result.report.split('\n').slice(2, 4)).toEqual([
+        '| p0 | 0 | 0 | 0 | 0 | 0 | 0 | 응답 403: ::error::a\\|b |',
+        '| p1 | 1 | 1 | 1 | 0 | 0 | 0 |  |',
+    ])
     expect(result.warnings).toEqual(['p0: 응답 403: ::error::a\\|b'])
     for (const hidden of [HUB_URL, SECRET, '비밀 본문']) expect(JSON.stringify(result)).not.toContain(hidden)
 })
@@ -76,7 +79,7 @@ test('--dry-run 은 비밀 없이 돌고 hub 를 부르지 않는다', async () 
     const hub = storeAll()
     const { report, exitCode } = await runCollector({ args: ['--dry-run'], environment: {}, providers: createProviders(1, 0) })
     expect(exitCode).toBe(0)
-    expect(report).toContain('| p0 | 1 | 1 | 0 | 5 |  |')
+    expect(report).toContain('| p0 | 1 | 1 | 0 | 0 | 5 |  |')
     expect(hub).not.toHaveBeenCalled()
 })
 
@@ -84,6 +87,6 @@ test('--only 는 하나만 수집하고 없는 id 는 실패다', async () => {
     storeAll()
     const providers = createProviders(3, 0)
     const { report } = await runCollector({ args: ['--only', 'p1'], environment: ENVIRONMENT, providers })
-    expect(report.split('\n').slice(2)).toEqual(['| p1 | 1 | 1 | 1 | 0 | 0 |  |'])
+    expect(report.split('\n').slice(2)).toEqual(['| p1 | 1 | 1 | 1 | 0 | 0 | 0 |  |'])
     expect(await runCollector({ args: ['--only', 'none'], environment: ENVIRONMENT, providers })).toMatchObject({ exitCode: 1 })
 })

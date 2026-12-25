@@ -60,7 +60,11 @@ const createAnswer = (content: string) =>
 const createOpenAnswer = ({ init }: HubCall) =>
     new Response(
         new ReadableStream({
-            start: (controller) => init.signal?.addEventListener('abort', () => controller.error(new DOMException('Aborted', 'AbortError'))),
+            start: (controller) => {
+                const abort = () => controller.error(new DOMException('Aborted', 'AbortError'))
+                if (init.signal?.aborted) abort()
+                else init.signal?.addEventListener('abort', abort)
+            },
         }),
         { headers: STREAM_HEADERS },
     )
@@ -132,6 +136,8 @@ const askSuggestion = async () => fireEvent.click(await findSuggestion())
 const readSent = (calls: HubCall[]) => calls.filter(({ path }) => path.endsWith('/messages/stream'))
 
 const readCreated = (calls: HubCall[]) => calls.filter(({ method, path }) => method === 'POST' && path === SESSION_PATH)
+
+const readDeleted = (calls: HubCall[]) => calls.filter(({ method }) => method === 'DELETE').map(({ path }) => path)
 
 const openHistory = async () => {
     fireEvent.click(await screen.findByRole('button', { name: 'History' }))
@@ -237,8 +243,28 @@ describe('질문 보내기', () => {
         await askSuggestion()
         fireEvent.click(await screen.findByRole('button', { name: 'Stop' }))
 
-        await waitFor(() => expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull())
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Stop' }) === null).toBe(true))
         expect(screen.getByText('Ask anything about your mail')).toBeDefined()
+    })
+
+    test('요청을 보내고 응답이 오기 전에 중지해도 멈춘다', async () => {
+        const isSent = Promise.withResolvers<void>()
+        const isStopped = Promise.withResolvers<void>()
+        const calls = stubPanelHub({
+            answer: async (call) => {
+                isSent.resolve()
+                await isStopped.promise
+                return createOpenAnswer(call)
+            },
+        })
+        renderPanel()
+        await askSuggestion()
+        await isSent.promise
+        fireEvent.click(await screen.findByRole('button', { name: 'Stop' }))
+        isStopped.resolve()
+
+        await waitFor(() => expect(screen.queryByRole('button', { name: 'Stop' }) === null).toBe(true))
+        await waitFor(() => expect(readDeleted(calls)).toEqual([`${SESSION_PATH}/created`]))
     })
 
     test('실패하면 이유를 보이고 다시 시도한다', async () => {
@@ -250,7 +276,36 @@ describe('질문 보내기', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
         expect(await screen.findByText('Second try')).toBeDefined()
         expect(readSent(calls)).toHaveLength(2)
-        expect(readCreated(calls)).toHaveLength(1)
+    })
+
+    test('첫 질문이 실패하면 빈 대화를 지우고, 다시 시도하면 새 대화로 보낸다', async () => {
+        const answers = [createErrorResponse(400, 'VALIDATION_ERROR', ''), createAnswer('Second try')]
+        const ids = ['first', 'second'].values()
+        const calls = stubPanelHub({
+            create: () => createDataResponse(createSession({ id: ids.next().value })),
+            answer: () => answers.shift() ?? createAnswer(''),
+        })
+        renderPanel()
+        await askSuggestion()
+
+        await waitFor(() => expect(readDeleted(calls)).toEqual([`${SESSION_PATH}/first`]))
+        fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+        expect(await screen.findByText('Second try')).toBeDefined()
+        expect(readSent(calls).at(-1)?.path).toBe(`${SESSION_PATH}/second/messages/stream`)
+        expect(readDeleted(calls)).toHaveLength(1)
+    })
+
+    test('지난 대화에서 실패한 질문은 그 대화를 지우지 않는다', async () => {
+        const answers = [createErrorResponse(400, 'VALIDATION_ERROR', ''), createAnswer('Second try')]
+        const calls = stubPanelHub({ sessions: [createSession()], answer: () => answers.shift() ?? createAnswer('') })
+        renderPanel()
+        await pickSession('Past chat')
+        fireEvent.click(await screen.findByRole('button', { name: 'Regenerate' }))
+        fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+
+        expect(await screen.findByText('Second try')).toBeDefined()
+        expect(readSent(calls).map(({ path }) => path)).toEqual(Array(2).fill(`${SESSION_PATH}/s1/messages/stream`))
+        expect(readDeleted(calls)).toEqual([])
     })
 })
 
@@ -341,7 +396,7 @@ describe('지난 대화', () => {
         fireEvent.click(await screen.findByRole('button', { name: 'Delete' }))
 
         expect(await screen.findByText('Ask anything about your mail')).toBeDefined()
-        expect(calls.filter(({ method }) => method === 'DELETE').map(({ path }) => path)).toEqual([`${SESSION_PATH}/s1`])
+        expect(readDeleted(calls)).toEqual([`${SESSION_PATH}/s1`])
     })
 })
 
@@ -372,6 +427,15 @@ describe('제공자와 모델', () => {
         renderPanel()
 
         expect(await screen.findByText("Couldn't load models")).toBeDefined()
+        await chooseProvider('Codex', 'Anthropic')
+        expect(await findSuggestion()).toBeDefined()
+    })
+
+    test('첫 제공자에 모델이 없어도 다른 제공자로 바꿀 수 있다', async () => {
+        stubPanelHub({ readModels: (provider) => createDataResponse(provider === 'codex' ? [] : MODELS.anthropic) })
+        renderPanel()
+
+        expect(await screen.findByText('No models available')).toBeDefined()
         await chooseProvider('Codex', 'Anthropic')
         expect(await findSuggestion()).toBeDefined()
     })

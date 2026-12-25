@@ -43,7 +43,7 @@ SOFTWARE.
 
 `photo.hyns.dev` 가 HEIC 사진을 열 때 브라우저에서 불러온다. npm 패키지를 고치지 않고 쓴다. 코드는 `src/shared/scan-cropper/lib/decode-heic.ts` 에서 부른다.
 
-라이선스는 MIT 이고 저작권 표시는 아래와 같다. 허가 조건의 전문은 위 shadcn/ui 의 MIT License 와 같다.
+라이선스는 MIT 이고 저작권 표시는 아래와 같다. 허가 조건의 전문은 shadcn/ui 의 MIT License 와 같다.
 
 ```text
 MIT License

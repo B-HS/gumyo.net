@@ -49,6 +49,8 @@ export type PostFormProps = {
     validateBody: (body: RichTextDocument) => string | null
     editor: Pick<RichTextEditorProps, 'labels' | 'policy' | 'imageUpload'>
     submitError?: string
+    /** Moves the focus to the body when only the body fails the check, as the title already does. */
+    shouldFocusInvalidBody?: boolean
     cancelHref: string
     linkComponent?: LinkComponentType
     onSubmit: (values: PostFormValues) => Promise<boolean>
@@ -85,6 +87,7 @@ export const PostForm: FC<PostFormProps> = ({
     validateBody,
     editor,
     submitError,
+    shouldFocusInvalidBody = false,
     cancelHref,
     linkComponent,
     onSubmit,
@@ -177,6 +180,7 @@ export const PostForm: FC<PostFormProps> = ({
                 render={({ field }) => (
                     <RichTextEditor
                         {...editor}
+                        ref={shouldFocusInvalidBody ? field.ref : undefined}
                         content={defaultValues.body}
                         label={labels.body}
                         isDisabled={isLocked}

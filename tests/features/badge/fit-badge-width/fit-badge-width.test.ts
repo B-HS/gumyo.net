@@ -20,6 +20,25 @@ describe('fitBadgeWidth', () => {
         expect(fit(changes)).toBe(width)
     })
 
+    test.each<[string, Partial<Badge>, Partial<Badge>]>([
+        ['gap 의 임의 값', { tailwind: 'gap-[40px]' }, { tailwind: 'gap-10' }],
+        ['css 의 gap', { tailwind: 'gap-2', css: '{"gap":"40px"}' }, { tailwind: 'gap-10' }],
+        ['css 의 columnGap', { tailwind: 'gap-2', css: '{"gap":4,"columnGap":40}' }, { tailwind: 'gap-10' }],
+        ['tracking 의 임의 값', { tailwind: 'gap-2 tracking-[0.1em]' }, { tailwind: 'gap-2 tracking-widest' }],
+        ['css 의 letterSpacing', { css: '{"letterSpacing":"0.1em"}' }, { tailwind: 'gap-2 tracking-widest' }],
+    ])('%s 을 같은 값의 클래스처럼 잰다', (_name, changes, sameChanges) => {
+        expect(fit(changes)).toBe(fit(sameChanges))
+        expect(fit(changes)).toBeGreaterThan(fit({}))
+    })
+
+    test('이름에 Mono 가 없는 고정폭 글꼴은 글자마다 같은 폭으로 잰다', () => {
+        const changes = { icon: '', tailwind: '', fontSize: 40, googleFont: 'Inconsolata' }
+
+        expect(fit({ ...changes, text: 'i'.repeat(10) })).toBe(230)
+        expect(fit({ ...changes, text: 'W'.repeat(10) })).toBe(230)
+        expect(fit({ ...changes, text: 'i'.repeat(10), googleFont: 'Fira Code' })).toBe(270)
+    })
+
     test('Google 글꼴이 있으면 그 글꼴로 잰다', () => {
         expect(fit({ text: 'iiiiiiiiii', googleFont: 'Roboto' })).toBeLessThan(fit({ text: 'iiiiiiiiii' }))
     })

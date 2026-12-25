@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import { requireHubAdmin } from '@entities/auth/require-viewer.server'
 import { getCategoryList } from '@entities/category/category'
+import { parsePostId } from '@entities/post/parse-post-id'
 import { getPostEditorState } from '@entities/post/post-admin'
 import { getAdminTagList } from '@entities/tag/tag'
 import { createEditorSnapshot } from '@features/blog/editor/create-editor-snapshot'
-import { parsePositiveInt } from '@shared/lib/parse-positive-int'
 import { EditorWorkspace } from '@widgets/blog/editor/editor-workspace'
 
 export const metadata: Metadata = { title: '글 수정', robots: { index: false, follow: false } }
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: '글 수정', robots: { index: false,
 const EditPage: FC<PageProps<'/sites/blog/edit/[id]'>> = async ({ params }) => {
     await requireHubAdmin()
 
-    const postId = parsePositiveInt((await params).id)
+    const postId = parsePostId((await params).id)
     if (postId === null) notFound()
 
     const [editorState, categories, tags] = await Promise.all([getPostEditorState(postId), getCategoryList(), getAdminTagList()])

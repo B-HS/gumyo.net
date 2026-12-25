@@ -49,10 +49,9 @@ test('주소마다 세 언어의 항목이 있고 저장한 뒤에도 수정 시
     )
     expect(first.find(({ url }) => url === `${ORIGIN}/s/taipei`)).toMatchObject({
         lastModified: UPDATED_AT.toISOString(),
-        changeFrequency: 'weekly',
-        priority: 0.8,
         alternates: { languages: { 'x-default': `${ORIGIN}/s/taipei`, 'ja': `${ORIGIN}/ja/s/taipei` } },
     })
+    expect(first.filter((entry) => 'changeFrequency' in entry || 'priority' in entry)).toEqual([])
     expect(await sitemap()).toEqual(first)
     expect(findPublicTripsForSitemap).toHaveBeenCalledTimes(1)
 })

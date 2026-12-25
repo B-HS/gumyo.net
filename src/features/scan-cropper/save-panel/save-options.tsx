@@ -61,6 +61,7 @@ export const SaveOptions: FC<SaveOptionsProps> = ({ settings, isDisabled, onReso
             </GroupField>
             {format === 'jpeg' ? (
                 <LabeledSlider
+                    isFocusShownOnlyByKeyboard
                     label={t('save.quality')}
                     value={qualityPercent}
                     display={`${qualityPercent}%`}

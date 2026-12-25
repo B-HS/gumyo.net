@@ -78,6 +78,7 @@
                 "github": "GitHubで続ける",
                 "naver": "Naverで続ける"
             },
+            "socialConsent": "ソーシャルアカウントで続けると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意し、14歳以上であることを確認したものとします。",
             "or": "または",
             "featuresTitle": "旅の準備をひとつの場所で",
             "failedTitle": "ログインできませんでした"
@@ -902,6 +903,14 @@
         "newDay": "新しい日付",
         "exportSuccess": "JSONファイルをエクスポートしました。",
         "drag": "並べ替え",
+        "reorder": {
+            "role": "並べ替えできる項目",
+            "instructions": "スペースキーで持ち上げ、上下の矢印キーで移動し、スペースキーで置きます。Escキーでキャンセルします。",
+            "pickedUp": "{total}件中{position}番目の項目を持ち上げました。",
+            "moved": "{total}件中{position}番目に移動しました。",
+            "dropped": "{total}件中{position}番目に置きました。",
+            "cancelled": "並べ替えをキャンセルしました。項目は{position}番目にあります。"
+        },
         "airportSearch": "空港を検索",
         "airportCode": "{code}空港",
         "airportEmpty": "一致する空港がありません",

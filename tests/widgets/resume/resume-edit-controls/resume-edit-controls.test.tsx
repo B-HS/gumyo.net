@@ -1,6 +1,7 @@
 import { describe, expect, mock, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
+import { focusByKeyboard } from '@tests/support/focus-by-keyboard'
 import { ResumeEditControls } from '@widgets/resume/resume-edit-controls/resume-edit-controls'
 
 type ControlsState = Partial<Pick<ComponentProps<typeof ResumeEditControls>, 'isEditing' | 'isStarting' | 'isSaving'>>
@@ -55,6 +56,14 @@ describe('ResumeEditControls', () => {
 
         update({ isEditing: false })
         expect(document.activeElement === button).toBe(true)
+    })
+
+    test('키보드로 편집을 취소하면 초점이 편집 버튼으로 간다', async () => {
+        const { update } = renderControls({ isEditing: true })
+        focusByKeyboard(screen.getByRole('button', { name: '편집 취소' }))
+
+        await act(async () => update({ isEditing: false }))
+        expect(document.activeElement === screen.getByRole('button', { name: '이력서 편집' })).toBe(true)
     })
 
     test('인쇄에는 나오지 않는다', () => {

@@ -30,3 +30,14 @@ export const recordUserConsents = async (userId: string, versions: ConsentVersio
         .values(LEGAL_DOCUMENTS.map((document) => ({ userId, document, version: versions[document], acceptedAt })))
         .onDuplicateKeyUpdate({ set: { acceptedAt } })
 }
+
+/**
+ * Saves the consent to the current documents, which the login page asks for next to the social buttons. Every social sign-in calls it, so a consent that
+ * could not be saved is saved the next time. A saved consent keeps its time.
+ */
+export const recordSocialConsents = async (userId: string) => {
+    await getDb()
+        .insert(userConsent)
+        .values(LEGAL_DOCUMENTS.map((document) => ({ userId, document, version: CURRENT_VERSIONS[document] })))
+        .onDuplicateKeyUpdate({ set: { userId } })
+}

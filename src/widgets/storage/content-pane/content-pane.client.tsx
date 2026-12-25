@@ -19,6 +19,7 @@ import { useZoomLevel } from '@features/storage/zoom-level/use-zoom-level'
 import { useIsMobile } from '@shared/hooks/use-media-query'
 import { LoadError } from '@shared/ui/load-error'
 import { RefreshRegion } from '@shared/ui/refresh-region'
+import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
 import { ContentEmpty } from '@widgets/storage/content-pane/content-empty'
 import { ContentPageNav } from '@widgets/storage/content-pane/content-page-nav'
 import { DriveItemMenu } from '@widgets/storage/item-menu/drive-item-menu.client'
@@ -35,6 +36,7 @@ const isSameItem = (left: DriveItem, right: DriveItem) => left.kind === right.ki
 /** Shows the open folder. It has to be inside a `DndContext` and in a flex column that limits its height, because only the items scroll. */
 export const ContentPane: FC<ContentPaneProps> = ({ userId }) => {
     const contentRef = useRef<HTMLDivElement>(null)
+    const itemsRef = useFocusHandoff(() => () => contentRef.current)
     const [retriedFolderId, setRetriedFolderId] = useState<string | null | undefined>(undefined)
     const t = useTranslations()
     const isMobile = useIsMobile()
@@ -148,7 +150,7 @@ export const ContentPane: FC<ContentPaneProps> = ({ userId }) => {
                         <>
                             {hasFoldersError && !hasFilesError ? loadError : null}
                             <RefreshRegion isRefreshing={isRefreshing} className={isEmpty ? 'flex grow flex-col' : undefined}>
-                                <div inert={isRefreshing} className='contents'>
+                                <div ref={itemsRef} inert={isRefreshing} className='contents'>
                                     {renderItems()}
                                 </div>
                             </RefreshRegion>

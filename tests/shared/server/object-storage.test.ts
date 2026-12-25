@@ -152,6 +152,33 @@ describe('다시 시도', () => {
         await expect(limited.delete(KEY)).rejects.toMatchObject(STORAGE_ERROR)
     })
 
+    test('다시 보낼 때 앞 응답의 본문을 끝까지 읽고 닫는 것을 기다리지 않는다', async () => {
+        const failed = new Response(new ReadableStream({ start: (controller) => controller.close(), cancel: () => new Promise(() => {}) }), {
+            status: 503,
+        })
+        const cancel = spyOn(failed.body ?? new ReadableStream(), 'cancel').mockImplementation(() => new Promise(() => {}))
+        sendRequest.mockResolvedValueOnce(failed)
+        answer(200)
+
+        expect((await storage.get(KEY)).status).toBe(200)
+        expect([failed.bodyUsed, cancel.mock.calls.length]).toEqual([true, 0])
+    })
+
+    test('응답이 시작되면 시간 제한이 지나도 본문을 끊지 않는다', async () => {
+        const limited = createObjectStorage({
+            bucketUrl: 'https://storage.example.test/bucket',
+            accessKeyId: 'key-id',
+            secretAccessKey: 'secret',
+            timeoutMs: 10,
+        })
+        answer(200)
+        await limited.get(KEY)
+        const { signal } = readRequest()
+        await Bun.sleep(30)
+
+        expect(signal.aborted).toBe(false)
+    })
+
     test('그 밖의 거절은 다시 보내지 않는다', async () => {
         answer(403)
         await storage.get(KEY)

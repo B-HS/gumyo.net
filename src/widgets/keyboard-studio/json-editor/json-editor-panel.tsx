@@ -1,10 +1,10 @@
 'use client'
 
 import { json } from '@codemirror/lang-json'
-import CodeMirror, { type BasicSetupOptions, EditorView } from '@uiw/react-codemirror'
+import CodeMirror, { type BasicSetupOptions, EditorView, ExternalChange } from '@uiw/react-codemirror'
 import { Braces } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { type FC, useState } from 'react'
+import { type FC, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
@@ -15,6 +15,7 @@ import type { KleKeyboard } from '@entities/keyboard-studio/kle/types'
 import { DimensionText } from '@features/keyboard-studio/dimension-text/dimension-text'
 import { EditorSkeleton } from '@features/keyboard-studio/editor-skeleton/editor-skeleton'
 import { StatusBar } from '@features/keyboard-studio/status-bar/status-bar'
+import { getKeyUnit } from '@shared/keyboard-studio/lib/get-key-unit'
 import { BarButton } from '@shared/ui/bar-button'
 import { CountText } from '@shared/ui/count-text'
 import { SectionBar } from '@shared/ui/section-bar'
@@ -41,7 +42,9 @@ const EDITOR_BASIC_SETUP: BasicSetupOptions = {
     syntaxHighlighting: false,
 }
 
+/** Puts a new `value` into the editor at once. The wrapper of CodeMirror alone holds it back while the user types, and then writes over what was typed since. */
 export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, keyboard, error }) => {
+    const editorRef = useRef<EditorView | null>(null)
     const [isEditorReady, setIsEditorReady] = useState(false)
 
     const { resolvedTheme } = useTheme()
@@ -57,6 +60,15 @@ export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, key
         onChange(formatKleJson(rows))
     }
 
+    useLayoutEffect(() => {
+        const editor = editorRef.current
+        if (!editor || editor.state.doc.toString() === value) return
+        editor.dispatch({
+            changes: { from: 0, to: editor.state.doc.length, insert: value },
+            annotations: ExternalChange.of(true),
+        })
+    }, [value])
+
     return (
         <div data-slot='json-editor-panel' className='flex h-full min-h-0 flex-col bg-card'>
             <SectionBar title={PANEL_TITLE} className='h-sub-bar' end={<BarButton label='Format' icon={<Braces />} onClick={handleFormat} />} />
@@ -65,7 +77,10 @@ export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, key
                 <CodeMirror
                     value={value}
                     onChange={onChange}
-                    onCreateEditor={() => setIsEditorReady(true)}
+                    onCreateEditor={(editor) => {
+                        editorRef.current = editor
+                        setIsEditorReady(true)
+                    }}
                     theme={resolvedTheme === 'dark' ? DARK_EDITOR_THEME : LIGHT_EDITOR_THEME}
                     extensions={EDITOR_EXTENSIONS}
                     basicSetup={EDITOR_BASIC_SETUP}
@@ -78,7 +93,7 @@ export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, key
                 {error ? null : (
                     <>
                         <span className='truncate font-medium'>{keyboard?.meta.name || 'Untitled layout'}</span>
-                        <CountText value={keyboard?.keys.length ?? 0} unit=' keys' />
+                        <CountText value={keyboard?.keys.length ?? 0} unit={` ${getKeyUnit(keyboard?.keys.length ?? 0)}`} />
                         <DimensionText width={(bounds?.width ?? 0).toFixed(2)} height={(bounds?.height ?? 0).toFixed(2)} unit='u' />
                     </>
                 )}

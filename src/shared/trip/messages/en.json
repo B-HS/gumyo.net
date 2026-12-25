@@ -78,6 +78,7 @@
                 "github": "Continue with GitHub",
                 "naver": "Continue with Naver"
             },
+            "socialConsent": "By continuing with a social account, you agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy> and confirm that you are at least 14 years old.",
             "or": "or",
             "featuresTitle": "Plan your trip in one place",
             "failedTitle": "Could not log in"
@@ -902,6 +903,14 @@
         "newDay": "New day",
         "exportSuccess": "Exported the JSON file.",
         "drag": "Reorder",
+        "reorder": {
+            "role": "sortable item",
+            "instructions": "Press Space to pick up, move with the up and down arrow keys, then press Space to drop or Escape to cancel.",
+            "pickedUp": "Picked up item {position} of {total}.",
+            "moved": "Moved to position {position} of {total}.",
+            "dropped": "Dropped at position {position} of {total}.",
+            "cancelled": "Reordering cancelled. The item stays at position {position}."
+        },
         "airportSearch": "Search airports",
         "airportCode": "{code} Airport",
         "airportEmpty": "No matching airport",

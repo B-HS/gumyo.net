@@ -1,5 +1,7 @@
+import { EditorView } from '@uiw/react-codemirror'
 import { expect, mock, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
+import { type FC, useState } from 'react'
 import { parseKle } from '@entities/keyboard-studio/kle/parse'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 
@@ -7,6 +9,7 @@ const { showError } = setUpFakeToast()
 const { JsonEditorPanel } = await import('@widgets/keyboard-studio/json-editor/json-editor-panel')
 
 const KEYBOARD = parseKle([{ name: 'Alpha' }, ['Q', 'W']])
+const TYPING_HOLD_MS = 1500
 const LONG_ERROR = `Unexpected token at ${'position '.repeat(30)}end`
 
 test('편집기를 이름으로 찾고 배열의 이름, 키 수, 크기를 보인다', () => {
@@ -39,4 +42,24 @@ test('Format 은 배열을 정리하고 틀린 글은 그대로 두고 알린다
     fireEvent.click(screen.getByRole('button', { name: 'Format' }))
     expect(handleChange).toHaveBeenCalledTimes(1)
     expect(showError.mock.calls).toEqual([['Cannot format invalid JSON']])
+})
+
+test('글을 친 직후의 Format 도 바로 반영하고 그 뒤에 친 글을 덮지 않는다', async () => {
+    const EditorCase: FC = () => {
+        const [value, setValue] = useState('["Q"],["W"]')
+        return <JsonEditorPanel value={value} onChange={setValue} keyboard={KEYBOARD} error={null} />
+    }
+    render(<EditorCase />)
+    const textbox = screen.getByRole('textbox', { name: 'Layout JSON' })
+    const editor = EditorView.findFromDOM(textbox)
+    const type = (text: string) => act(() => editor?.dispatch({ changes: { from: editor.state.doc.length, insert: text } }))
+    const formatted = '[\n    ["Q"],\n    ["W"],\n    ["E"]\n]'
+
+    type(',["E"]')
+    fireEvent.click(screen.getByRole('button', { name: 'Format' }))
+    expect(editor?.state.doc.toString()).toBe(formatted)
+
+    type(' ')
+    await act(() => Bun.sleep(TYPING_HOLD_MS))
+    expect(editor?.state.doc.toString()).toBe(`${formatted} `)
 })

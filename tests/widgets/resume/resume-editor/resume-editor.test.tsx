@@ -161,6 +161,36 @@ describe('저장', () => {
         expect(getEmail().textContent).toBe('edited@example.com')
     })
 
+    test('응답을 잃은 자기 저장과 부딪치면 이어서 저장하고, 다른 사람의 저장이면 충돌로 알린다', async () => {
+        const stored = { email: 'old@example.com', revision: '1.1' }
+        stubHub(() => createDataResponse(createResponse(createResume(stored.email), stored.revision)))
+        updateWebResumeAction.mockImplementation(async ({ revision, profile }) => {
+            if (revision !== stored.revision) return CONFLICT
+            Object.assign(stored, { email: profile.email, revision: `${stored.revision}.1` })
+            if (profile.email === 'lost@example.com') throw new TypeError('Failed to fetch')
+            return SAVED
+        })
+        await startEditing()
+        editText('이메일', 'lost@example.com')
+        await press('저장')
+        await waitFor(() => expect(showError.mock.calls).toEqual([['저장에 실패했습니다']]))
+
+        editText('이메일', 'next@example.com')
+        await press('저장')
+        await waitFor(() => expect(showSuccess).toHaveBeenCalledTimes(1))
+        expect([stored.email, showError.mock.calls.length]).toEqual(['next@example.com', 1])
+
+        await press('이력서 편집')
+        await waitFor(() => expect(hasButton('저장')).toBe(true))
+        editText('이메일', 'lost@example.com')
+        await press('저장')
+        await waitFor(() => expect(showError).toHaveBeenCalledTimes(2))
+        Object.assign(stored, { email: 'other@example.com', revision: '9.1' })
+        await press('저장')
+        await waitFor(() => expect(showError.mock.lastCall?.[0]).toBe('다른 곳에서 먼저 저장했습니다'))
+        expect(stored.email).toBe('other@example.com')
+    })
+
     test('틀린 칸의 이름을 알리고 보내지 않는다', async () => {
         answerWith('old@example.com')
         await startEditing()

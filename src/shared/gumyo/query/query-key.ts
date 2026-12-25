@@ -25,6 +25,7 @@ export const CONSOLE_QUERY_KEY = {
     MAIL_FOLDERS: createResourceKey('mail-folders'),
     MAIL_SYNC_STATUS: createResourceKey('mail-sync-status'),
     MAIL_SYNC_LOGS: createResourceKey('mail-sync-logs'),
+    MAIL_HISTORY_POSITIONS: createResourceKey('mail-history-positions'),
     MAIL_SYNC_SESSIONS: createResourceKey('mail-sync-sessions'),
     MAIL_UPLOADS: createResourceKey('mail-uploads'),
     MAIL_UPLOAD_SUMMARY: createResourceKey('mail-upload-summary'),

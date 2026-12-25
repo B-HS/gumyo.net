@@ -15,12 +15,14 @@ import { ComposeSkeleton } from '@features/mail/compose-fields/compose-skeleton'
 import { useIsCompact } from '@shared/mail/hooks/use-is-compact'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { useDraftAutosave } from '@widgets/mail/compose-dialog/use-draft-autosave'
-import { ComposeForm } from '@widgets/mail/compose-form/compose-form.client'
+import { ComposeForm, type ComposeFormProps } from '@widgets/mail/compose-form/compose-form.client'
 import { buildSignatureHtml } from '@widgets/mail/compose-form/signature'
 
 const FIRST_FORM_FIELD_SELECTOR = 'form [role="combobox"]:not([disabled])'
 const COMPACT_CONTENT_CLASS_NAME = 'h-dvh max-h-dvh w-screen max-w-none border-0 pt-[env(safe-area-inset-top)]'
 const DESKTOP_CONTENT_CLASS_NAME = 'h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl'
+
+type UploadCleanup = Parameters<NonNullable<ComposeFormProps['onCleanup']>>[0]
 
 export type ComposeDialogProps = {
     open: boolean
@@ -30,7 +32,7 @@ export type ComposeDialogProps = {
 }
 
 export const ComposeDialog: FC<ComposeDialogProps> = ({ open, onOpenChange, defaultAccountId, draftMessageId }) => {
-    const cleanupRef = useRef<(() => void) | null>(null)
+    const cleanupRef = useRef<UploadCleanup | null>(null)
     const isOpenFormSendingRef = useRef(false)
     const [pendingCloseSaveCount, setPendingCloseSaveCount] = useState(0)
 
@@ -68,21 +70,22 @@ export const ComposeDialog: FC<ComposeDialogProps> = ({ open, onOpenChange, defa
     const newMessageValues = signatureHtml ? { body: signatureHtml } : undefined
     const initialValues = isResuming ? draftValues : newMessageValues
 
-    const handleCleanup = (fn: () => void) => {
+    const handleCleanup = (fn: UploadCleanup) => {
         cleanupRef.current = fn
     }
 
-    const saveDraftOnClose = async () => {
+    const saveDraftOnClose = async (cleanUpUploads: UploadCleanup | null) => {
+        const hasDraft = autosave.bindHasDraft()
         setPendingCloseSaveCount((count) => count + 1)
         const isSaved = await autosave.flush()
         setPendingCloseSaveCount((count) => count - 1)
+        cleanUpUploads?.({ hasDraft: hasDraft() })
         if (!isSaved) toast.error(t('draftSaveFailedOnClose'))
     }
 
     const handleOpenChange = (nextOpen: boolean) => {
         if (!nextOpen) {
-            void saveDraftOnClose()
-            if (!isOpenFormSendingRef.current) cleanupRef.current?.()
+            void saveDraftOnClose(isOpenFormSendingRef.current ? null : cleanupRef.current)
             cleanupRef.current = null
             isOpenFormSendingRef.current = false
         }

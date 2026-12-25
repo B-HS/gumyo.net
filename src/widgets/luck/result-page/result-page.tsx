@@ -35,7 +35,7 @@ export const ResultPage: FC<ResultPageProps> = ({ result, recentResults, latestE
                 <div
                     className={cn(
                         'grid grid-cols-1 gap-px border-b border-border bg-border *:border-b-0',
-                        hasWinTypes && 'sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+                        hasWinTypes && 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
                     )}>
                     <PrizeTable result={result} />
                     <WinTypeBreakdown counts={{ automatic: winType1, manual: winType2, semiAutomatic: winType3, total: rank1Winners }} />

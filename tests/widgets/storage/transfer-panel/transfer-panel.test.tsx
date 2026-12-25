@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { DRIVE_ROOT_FOLDER_ID } from '@entities/drive/drive.constant'
 import { useStorageStore } from '@features/storage/store/storage-store'
 import koMessages from '@shared/storage/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
@@ -50,6 +51,29 @@ describe('TransferPanel', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'failed.txt 목록에서 지우기' }))
         expect(listRows()).toEqual(['sending.txt40%', 'waiting.txt대기 중'])
+    })
+
+    test('지운 버튼의 초점은 남은 버튼으로, 남은 것이 없으면 보관함으로 간다', async () => {
+        addSamples()
+        render(
+            <>
+                <h1 tabIndex={-1} data-drive-place='content' data-drive-item-id={DRIVE_ROOT_FOLDER_ID}>
+                    보관함
+                </h1>
+                <TransferPanel />
+            </>,
+        )
+        const pressFocused = async (name: string) => {
+            const button = screen.getByRole('button', { name })
+            button.focus()
+            await act(async () => button.click())
+        }
+
+        await pressFocused('완료 항목 지우기')
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('failed.txt 목록에서 지우기')
+
+        await pressFocused('failed.txt 목록에서 지우기')
+        expect(document.activeElement?.tagName).toBe('H1')
     })
 
     test('삭제하는 동안 진행을, 끝나면 결과를 보인다', () => {

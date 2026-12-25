@@ -223,6 +223,13 @@ describe('Google 에서 돌아왔을 때', () => {
         expect(window.location.search).toBe('')
     })
 
+    test('이미 받던 계정을 다시 인증하면 받은 적 없는 다른 계정을 열지 않는다', async () => {
+        renderReturn('success=true&email=err%40example.com', [FAILED_ACCOUNT, createMailboxAccount({ id: 9, lastSyncAt: null })])
+
+        await waitFor(() => expect(showSuccess).toHaveBeenCalledWith('err@example.com connected'))
+        expect(push).not.toHaveBeenCalled()
+    })
+
     test('목록에 없는 주소의 문구는 알림에 쓰지 않는다', async () => {
         renderReturn('success=true&email=forged%20message', [createMailboxAccount({ id: 9, lastSyncAt: null })])
 

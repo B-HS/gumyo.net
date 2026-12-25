@@ -4,6 +4,7 @@ import { CircleCheck, CircleX } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Spinner } from '@sharpening/core/components/spinner'
+import { findDriveRoot } from '@features/storage/item-press/focus-item'
 import type { UploadItem } from '@features/storage/store/storage-store'
 import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { LabeledProgress } from '@shared/ui/labeled-progress'
@@ -22,7 +23,7 @@ export const UploadRow: FC<UploadRowProps> = ({ upload: { id, fileName, progress
     const t = useTranslations()
     const handoffRef = useFocusHandoff((leaving) => {
         const neighbor = leaving.nextElementSibling ?? leaving.previousElementSibling
-        return () => neighbor?.querySelector('button')
+        return () => neighbor?.querySelector('button') ?? findDriveRoot()
     })
     const isFinished = status === 'done' || status === 'error'
 

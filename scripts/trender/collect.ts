@@ -54,12 +54,13 @@ const createTable = (header: readonly string[], rows: readonly (readonly (string
 
 const createDryRunTable = (results: readonly CollectResult[]) =>
     createTable(
-        ['수집 대상', '찾은 글', '14일 안의 글', '본문 못 찾음', '본문 길이', '실패 이유'],
-        results.map(({ id, found, fresh, missingBodyCount, bodyLengths, error }) => [
+        ['수집 대상', '찾은 글', '14일 안의 글', '본문 못 찾음', '미룬 글', '본문 길이', '실패 이유'],
+        results.map(({ id, found, fresh, missingBodyCount, deferredCount, bodyLengths, error }) => [
             id,
             found,
             fresh,
             missingBodyCount,
+            deferredCount,
             bodyLengths.join(', '),
             toCell(error ?? ''),
         ]),
@@ -67,14 +68,15 @@ const createDryRunTable = (results: readonly CollectResult[]) =>
 
 const createResultTable = (results: readonly CollectResult[]) =>
     createTable(
-        ['수집 대상', '찾은 글', '새 글', '저장', '거절', '본문 못 찾음', '실패 이유'],
-        results.map(({ id, found, fresh, inserted, rejectedFields, missingBodyCount, error }) => [
+        ['수집 대상', '찾은 글', '새 글', '저장', '거절', '본문 못 찾음', '미룬 글', '실패 이유'],
+        results.map(({ id, found, fresh, inserted, rejectedFields, missingBodyCount, deferredCount, error }) => [
             id,
             found,
             fresh,
             inserted,
             rejectedFields.length,
             missingBodyCount,
+            deferredCount,
             toCell(error ?? ''),
         ]),
     )

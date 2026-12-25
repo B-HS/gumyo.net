@@ -41,10 +41,11 @@ export const useCreateAiSession = () => useSaveAiSession(createAiSession)
 
 export const useUpdateAiSession = () => useSaveAiSession(updateAiSession)
 
-export const useDeleteAiSession = (featureKey: string) => {
+export const useDeleteAiSession = (featureKey: string, { isSilent = false }: { isSilent?: boolean } = {}) => {
     const queryClient = useQueryClient()
 
     return useMutation({
+        meta: { suppressErrorToast: isSilent },
         mutationFn: (sessionId: string) => deleteAiSession(sessionId),
         networkMode: 'always',
         onSuccess: () => {

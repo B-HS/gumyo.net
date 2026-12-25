@@ -10,7 +10,12 @@ import {
     ownMailAccountQueryOptions,
     useTestMailAccount,
 } from '@entities/gumyo/mail-account/mail-account.query'
-import { MAIL_ERROR_MESSAGE, type OwnMailAccount, type OwnMailAccountDetail as Account } from '@entities/gumyo/mail-account/mail-account.schema'
+import {
+    isRemoteMailFolder,
+    MAIL_ERROR_MESSAGE,
+    type OwnMailAccount,
+    type OwnMailAccountDetail as Account,
+} from '@entities/gumyo/mail-account/mail-account.schema'
 import { ownMailSyncLogListQueryOptions, useSyncMail } from '@entities/gumyo/mail-sync/mail-sync.query'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { createGmailConnectUrl } from '@features/gumyo/mail-account/mail-account-url'
@@ -140,7 +145,7 @@ export const OwnMailAccountDetail: FC<OwnMailAccountDetailProps> = ({ accountId 
             ) : null}
             <MailAccountDeleteDialog
                 account={{ id, email }}
-                messageCount={folders.data?.reduce((total, { messageCount }) => total + messageCount, 0)}
+                messageCount={folders.data?.filter(isRemoteMailFolder).reduce((total, { messageCount }) => total + messageCount, 0)}
                 listHref={listHref}
                 open={openDialog === 'delete'}
                 onOpenChange={(isOpen) => setOpenDialog(isOpen ? 'delete' : null)}

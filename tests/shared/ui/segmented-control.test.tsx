@@ -26,3 +26,15 @@ test('막힌 항목만 누를 수 없다', () => {
     expect(screen.getAllByRole('radio').map((item) => item.hasAttribute('disabled'))).toEqual([false, false, true])
     expect(screen.getAllByRole('radio').map((item) => item.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false'])
 })
+
+test('켜지 않으면 초점만 받아서는 값을 넘기지 않고, 켜면 다른 항목만 넘긴다', () => {
+    const onChange = mock()
+    const { rerender } = render(<SegmentedControl aria-label='보기' options={OPTIONS} value='grid' onChange={onChange} />)
+    fireEvent.focus(screen.getByRole('radio', { name: '목록' }))
+    expect(onChange).not.toHaveBeenCalled()
+
+    rerender(<SegmentedControl isSelectedOnFocus aria-label='보기' options={OPTIONS} value='grid' onChange={onChange} />)
+    fireEvent.focus(screen.getByRole('radio', { name: '격자 보기' }))
+    fireEvent.focus(screen.getByRole('radio', { name: '목록' }))
+    expect(onChange.mock.calls).toEqual([['list']])
+})

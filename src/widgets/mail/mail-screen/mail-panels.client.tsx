@@ -1,7 +1,7 @@
 'use client'
 
-import { type FC, type ReactNode, useEffect } from 'react'
-import { useDefaultLayout, usePanelRef } from 'react-resizable-panels'
+import { type FC, type ReactNode, useEffect, useEffectEvent, useRef } from 'react'
+import { type PanelProps, useDefaultLayout, useGroupRef, usePanelRef } from 'react-resizable-panels'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
 import { readStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@shared/mail/ui/resizable'
@@ -9,6 +9,7 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@shared/ma
 const NARROW_MEDIA_QUERY = '(max-width: 1279px)'
 const SHELL_GROUP_ID = 'mail-shell-panels'
 const MAIL_GROUP_ID = 'mail-panels'
+const BOTTOM_MAIL_LAYOUT_ID = 'mail-panels-bottom'
 const CONTENT_PANEL_ID = 'mail-content-panel'
 const AI_PANEL_ID = 'ai-chat-panel'
 const LIST_PANEL_ID = 'mail-list-panel'
@@ -23,6 +24,9 @@ const BOTTOM_LIST_SIZES = { defaultSize: '45%', minSize: '25%', maxSize: '70%' }
 const SIDE_LIST_SIZES = { defaultSize: '35%', minSize: '35%', maxSize: '50%' }
 const NARROW_SIDE_LIST_SIZES = { ...SIDE_LIST_SIZES, minSize: '45%' }
 
+const BOTTOM_DEFAULT_LAYOUT = { [LIST_PANEL_ID]: 45, [DETAIL_PANEL_ID]: 55 }
+const SIDE_DEFAULT_LAYOUT = { [LIST_PANEL_ID]: 35, [DETAIL_PANEL_ID]: 65 }
+
 const layoutStorage = { getItem: readStoredValue, setItem: writeStoredValue }
 
 const readAiPanelPercent = () => {
@@ -35,12 +39,16 @@ export type MailPanelsProps = {
     detail: ReactNode
     aiPanel: ReactNode
     isAiOpen: boolean
+    /** Called when the assistant is folded by dragging its edge. */
+    onAiClose: () => void
     isDetailBelow: boolean
 }
 
 /** Resizable columns of the wide mail screen: the list with the message beside or below it, and the assistant. Their sizes are kept in this browser. */
-export const MailPanels: FC<MailPanelsProps> = ({ list, detail, aiPanel, isAiOpen, isDetailBelow }) => {
+export const MailPanels: FC<MailPanelsProps> = ({ list, detail, aiPanel, isAiOpen, onAiClose, isDetailBelow }) => {
     const aiPanelRef = usePanelRef()
+    const mailGroupRef = useGroupRef()
+    const appliedIsDetailBelowRef = useRef(isDetailBelow)
 
     const isNarrow = useMediaQuery(NARROW_MEDIA_QUERY)
     const shellLayout = useDefaultLayout({
@@ -50,7 +58,7 @@ export const MailPanels: FC<MailPanelsProps> = ({ list, detail, aiPanel, isAiOpe
         onlySaveAfterUserInteractions: true,
     })
     const mailLayout = useDefaultLayout({
-        id: MAIL_GROUP_ID,
+        id: isDetailBelow ? BOTTOM_MAIL_LAYOUT_ID : MAIL_GROUP_ID,
         storage: layoutStorage,
         panelIds: MAIL_PANEL_IDS,
         onlySaveAfterUserInteractions: true,
@@ -58,9 +66,21 @@ export const MailPanels: FC<MailPanelsProps> = ({ list, detail, aiPanel, isAiOpe
     const sideListSizes = isNarrow ? NARROW_SIDE_LIST_SIZES : SIDE_LIST_SIZES
     const listSizes = isDetailBelow ? BOTTOM_LIST_SIZES : sideListSizes
 
-    const handleAiPanelResize = ({ asPercentage }: { asPercentage: number }) => {
-        if (isAiOpen && asPercentage > 0) writeStoredValue(AI_PANEL_SIZE_STORAGE_KEY, String(asPercentage))
+    const handleAiPanelResize: PanelProps['onResize'] = ({ asPercentage }, _id, previousSize) => {
+        if (!isAiOpen) return
+        if (asPercentage > 0) writeStoredValue(AI_PANEL_SIZE_STORAGE_KEY, String(asPercentage))
+        else if (previousSize && previousSize.asPercentage > 0) onAiClose()
     }
+
+    const applyMailLayout = useEffectEvent(() => {
+        mailGroupRef.current?.setLayout(mailLayout.defaultLayout ?? (isDetailBelow ? BOTTOM_DEFAULT_LAYOUT : SIDE_DEFAULT_LAYOUT))
+    })
+
+    useEffect(() => {
+        if (appliedIsDetailBelowRef.current === isDetailBelow) return
+        appliedIsDetailBelowRef.current = isDetailBelow
+        applyMailLayout()
+    }, [isDetailBelow])
 
     useEffect(() => {
         const panel = aiPanelRef.current
@@ -72,7 +92,12 @@ export const MailPanels: FC<MailPanelsProps> = ({ list, detail, aiPanel, isAiOpe
     return (
         <ResizablePanelGroup id={SHELL_GROUP_ID} orientation='horizontal' className='min-h-0 flex-1' {...shellLayout}>
             <ResizablePanel id={CONTENT_PANEL_ID} defaultSize='70%' minSize='55%'>
-                <ResizablePanelGroup id={MAIL_GROUP_ID} orientation={isDetailBelow ? 'vertical' : 'horizontal'} className='h-full' {...mailLayout}>
+                <ResizablePanelGroup
+                    id={MAIL_GROUP_ID}
+                    groupRef={mailGroupRef}
+                    orientation={isDetailBelow ? 'vertical' : 'horizontal'}
+                    className='h-full'
+                    {...mailLayout}>
                     <ResizablePanel id={LIST_PANEL_ID} {...listSizes}>
                         {list}
                     </ResizablePanel>

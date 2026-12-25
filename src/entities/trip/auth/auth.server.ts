@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { acceptPendingInvitesForUser } from '@entities/trip/auth/accept-invites'
 import { getSocialCredentials } from '@entities/trip/auth/auth-capabilities'
 import { getAuthOrigins } from '@entities/trip/auth/auth-origins.server'
+import { recordSocialConsents } from '@entities/trip/auth/auth.consent'
 import { isEmailVerificationEnabled } from '@entities/trip/auth/email-verification'
 import { toLoggableError } from '@shared/api/api-error'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, USER_ROLE } from '@shared/constants/auth'
@@ -18,6 +19,7 @@ import { sendVerificationEmail } from '@shared/trip/server/email'
 import { getEnv } from '@shared/trip/server/env'
 
 const DISABLED_AUTH_PATHS = ['/update-user', '/sign-up/email']
+const SOCIAL_CALLBACK_PATH_PREFIX = '/callback/'
 
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30
 const SESSION_UPDATE_AGE_SECONDS = 60 * 60 * 24
@@ -70,6 +72,19 @@ const acceptInvites = async (userId: string) => {
     }
 }
 
+const saveSocialConsents = async (userId: string) => {
+    try {
+        await recordSocialConsents(userId)
+    } catch (error) {
+        console.error('[trip] 약관 동의를 저장하지 못했다. 다음에 소셜 계정으로 로그인할 때 다시 한다', toLoggableError(error))
+    }
+}
+
+const completeSignIn = async ({ userId }: { userId: string }, context: { path?: string } | null) => {
+    if (context?.path?.startsWith(SOCIAL_CALLBACK_PATH_PREFIX)) await saveSocialConsents(userId)
+    await acceptInvites(userId)
+}
+
 const createAuth = () => {
     const env = getEnv()
     const { github, naver } = getSocialCredentials(env)
@@ -98,7 +113,7 @@ const createAuth = () => {
             : undefined,
         socialProviders: { ...(github && { github }) },
         session: { expiresIn: SESSION_MAX_AGE_SECONDS, updateAge: SESSION_UPDATE_AGE_SECONDS },
-        databaseHooks: { session: { create: { after: ({ userId }) => acceptInvites(userId) } } },
+        databaseHooks: { session: { create: { after: completeSignIn } } },
         advanced: { cookiePrefix: AUTH_COOKIE_PREFIX },
         disabledPaths: DISABLED_AUTH_PATHS,
         plugins: [

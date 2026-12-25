@@ -19,6 +19,7 @@ import type { RichTextImageUpload } from '@features/rich-text/rich-text-editor.t
 import { BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
 import { Link } from '@shared/i18n/navigation'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
+import { getUploadErrorKey } from '@shared/iidx-rank/lib/get-upload-error-key'
 import { getImageFileIssue } from '@shared/lib/image-file'
 import { getRichTextImageSources, isRichTextEmpty, type RichTextDocument } from '@shared/lib/rich-text/rich-text-document'
 
@@ -73,10 +74,11 @@ export const BoardPostForm: FC<BoardPostFormProps> = ({ defaultValues, kindField
             return url
         } catch (error) {
             const rejectReason = UPLOAD_ERROR_REJECT_REASONS.get(getApiErrorCode(error))
+            const uploadErrorKey = getUploadErrorKey(error)
 
             toast.error(t('board.imageUploadError'), {
                 id: UPLOAD_ERROR_TOAST_ID,
-                description: rejectReason && rejectMessages[rejectReason],
+                description: rejectReason ? rejectMessages[rejectReason] : uploadErrorKey && t(uploadErrorKey),
             })
             return null
         } finally {

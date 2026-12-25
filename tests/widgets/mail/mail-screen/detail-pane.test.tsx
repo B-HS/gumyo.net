@@ -16,7 +16,7 @@ mock.module('@widgets/mail/message-detail/message-detail.client', () => ({
 mock.module('@widgets/mail/reply-section/reply-section.client', () => ({
     ReplySection: (props: ReplySectionProps) => {
         reply = props
-        return null
+        return <div data-reply={props.value?.messageId ?? 'bar'} />
     },
 }))
 
@@ -62,6 +62,25 @@ describe('DetailPane', () => {
 
         act(() => detail?.onReplyTargetChange?.(null))
         expect(reply?.defaultMessageId).toBe(5)
+    })
+
+    it('뒤로 가기로 떠난 메일의 답장은 숨긴 채 남기고, 돌아오면 다시 보인다', () => {
+        const value: ReplyState = { mode: 'reply', messageId: 5 }
+        const createPane = (props: Pick<Parameters<typeof DetailPane>[0], 'messageId' | 'replyState' | 'heldReply'>) => (
+            <DetailPane onReplyStateChange={mock()} {...props} />
+        )
+        const { container, rerender } = render(createPane({ messageId: 5, replyState: value }), { wrapper: MailIntlWrapper })
+        const form = container.querySelector('[data-reply="5"]')
+
+        rerender(createPane({ messageId: 6, replyState: null, heldReply: value }))
+        expect(container.querySelector('[data-reply="5"]')).toBe(form)
+        expect(form?.parentElement?.className).toBe('hidden')
+        expect(container.querySelector('[data-reply="bar"]')).not.toBeNull()
+
+        rerender(createPane({ messageId: 5, replyState: value }))
+        expect(container.querySelector('[data-reply="5"]')).toBe(form)
+        expect(form?.parentElement?.className).toBe('contents')
+        expect(container.querySelector('[data-reply="bar"]')).toBeNull()
     })
 
     it('메일을 고르지 않았으면 답장 영역을 그리지 않는다', () => {

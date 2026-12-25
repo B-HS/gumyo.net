@@ -70,7 +70,7 @@ export const ResumeSection: FC<ResumeSectionProps> = ({ company, position, lang,
 
         if (edit)
             return (
-                <span className='inline-flex items-center gap-1.5 not-print:max-md:justify-self-start'>
+                <span className='inline-flex items-center gap-1.5 not-print:max-md:flex-wrap not-print:max-md:justify-self-start'>
                     <EditableText
                         value={title[lang]}
                         label={fillLabel(labels.project.title, { project })}
@@ -116,7 +116,8 @@ export const ResumeSection: FC<ResumeSectionProps> = ({ company, position, lang,
                     <li className='ml-5 list-disc font-medium'>
                         <div
                             className={cn(
-                                'inline-flex w-full items-center justify-between not-print:max-md:inline-grid not-print:max-md:grid-cols-[minmax(min-content,1fr)_auto]',
+                                'inline-flex w-full items-center justify-between not-print:max-md:inline-grid',
+                                edit ? 'not-print:max-md:grid-cols-1' : 'not-print:max-md:grid-cols-[minmax(min-content,1fr)_auto]',
                                 (edit || project.site) && 'gap-0.5',
                             )}>
                             {renderProjectTitle(project, projectIndex)}

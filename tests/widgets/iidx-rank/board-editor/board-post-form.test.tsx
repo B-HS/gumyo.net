@@ -133,6 +133,18 @@ describe('글쓰기', () => {
 })
 
 describe('본문의 그림', () => {
+    test.each([
+        [429, 'RATE_LIMITED', ko.common.uploadRateLimited],
+        [503, 'FILE_STORAGE_UNAVAILABLE', ko.common.uploadStorageUnavailable],
+        [500, 'INTERNAL_ERROR', undefined],
+    ])('그림 올리기가 %i 로 실패하면 이유를 나누어 알린다', async (status, code, description) => {
+        stubApi(() => createErrorResponse(status, code, '실패'))
+        await openCreate()
+        await paste({ files: [new File(['x'], 'photo.png', { type: 'image/png' })] })
+
+        await waitFor(() => expect(showError.mock.calls).toEqual([[ko.board.imageUploadError, { id: 'board-image-upload-error', description }]]))
+    })
+
     test('빈 파일, 다른 형식, 큰 파일은 올리지 않고 이유를 알린다', async () => {
         const calls = stubApi(() => createErrorResponse(500, 'INTERNAL_ERROR', '실패'))
         await openCreate()

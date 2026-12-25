@@ -20,6 +20,7 @@ export const AdjustmentFields: FC<AdjustmentFieldsProps> = ({ tab, adjustments, 
         <FieldGroup>
             {ADJUSTMENT_CONTROLS[tab].map(({ key, labelKey, min, max, step }) => (
                 <LabeledSlider
+                    isFocusShownOnlyByKeyboard
                     key={key}
                     label={t(labelKey)}
                     value={adjustments[key]}

@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'bun:test'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { FC } from 'react'
 import type { Draw } from '@entities/luck/draw'
 import { NumberSelectionProvider } from '@features/luck/number-selection/number-selection-provider'
@@ -90,4 +90,18 @@ test('내 번호는 여섯 개까지 칠하고 5등 이상인 횟수를 적는�
 
     fireEvent.click(screen.getByRole('button', { name: '지우기' }))
     expect(readNote()).toBe('번호를 6개 더 칠하세요')
+})
+
+test('화살표로 옮기면 Space 를 누르지 않아도 표시할 것이 바뀐다', async () => {
+    renderSlip()
+    const winning = screen.getByRole('radio', { name: '당첨번호' })
+    winning.focus()
+    fireEvent.keyDown(winning, { key: 'ArrowRight' })
+
+    const mine = screen.getByRole('radio', { name: '내 번호' })
+    await waitFor(() => expect(mine.getAttribute('aria-checked')).toBe('true'))
+    expect(document.activeElement).toBe(mine)
+
+    fireEvent.click(mine)
+    expect(mine.getAttribute('aria-checked')).toBe('true')
 })

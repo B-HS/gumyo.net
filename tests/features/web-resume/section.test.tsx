@@ -52,6 +52,15 @@ describe('ResumeSection', () => {
         expect(narrowClasses.filter((name) => !name.startsWith('not-print:max-md:'))).toEqual([])
     })
 
+    test('편집하는 동안 좁은 화면에서는 프로젝트 제목이 스킬과 폭을 나누지 않는다', () => {
+        const { container, rerender } = render(<ResumeSection company={RESUME_COMPANY} lang='ko' labels={BLOCK_LABELS} />)
+        const getColumns = () => [...(container.querySelector('li.list-disc > div')?.classList ?? [])].filter((name) => name.includes('grid-cols'))
+        expect(getColumns()).toEqual(['not-print:max-md:grid-cols-[minmax(min-content,1fr)_auto]'])
+
+        rerender(<ResumeSection company={RESUME_COMPANY} lang='ko' labels={BLOCK_LABELS} edit={{ onCompanyChange: () => undefined }} />)
+        expect(getColumns()).toEqual(['not-print:max-md:grid-cols-1'])
+    })
+
     test('편집하는 동안에는 링크 대신 주소를 고치고, 비우면 주소를 없앤다', () => {
         const onCompanyChange = renderEditing()
         expect(screen.queryAllByRole('link')).toHaveLength(0)

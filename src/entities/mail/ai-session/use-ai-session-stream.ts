@@ -34,6 +34,7 @@ const withoutLastPair = (turns: AiChatTurn[]) => {
 /**
  * Keeps the turns of one stored conversation and its running answer. While an answer is running, `send` and `retry` do nothing.
  * `stop` removes the last question together with its answer, because the hub does not store an unfinished answer.
+ * `send` and `retry` resolve to whether the whole answer arrived.
  */
 export const useAiSessionStream = () => {
     const controllerRef = useRef<AbortController | null>(null)
@@ -59,7 +60,7 @@ export const useAiSessionStream = () => {
     const reset = () => hydrate([])
 
     const send = async (params: SendParams) => {
-        if (controllerRef.current) return
+        if (controllerRef.current) return false
 
         const { buildContext, featureKey, ...question } = params
         const controller = new AbortController()
@@ -80,25 +81,27 @@ export const useAiSessionStream = () => {
             if (controllerRef.current === controller) setStatus('idle')
             queryClient.invalidateQueries({ queryKey: MAIL_QUERY_KEY.AI_SESSION.LIST(featureKey) })
             queryClient.invalidateQueries({ queryKey: MAIL_QUERY_KEY.AI_SESSION.MESSAGES(question.sessionId) })
+            return true
         } catch (failure) {
-            if (controllerRef.current !== controller) return
+            if (controllerRef.current !== controller) return false
             if (signal.aborted) {
                 setTurns(withoutLastPair)
                 setStatus('idle')
-                return
+                return false
             }
             setTurns(withoutEmptyAnswer)
             setError(toChatError(failure))
             setStatus('error')
+            return false
         } finally {
             if (controllerRef.current === controller) controllerRef.current = null
         }
     }
 
     const retry = async (params: SendParams | null = lastSendRef.current) => {
-        if (!params || controllerRef.current) return
+        if (!params || controllerRef.current) return false
         setTurns(withoutLastPair)
-        await send(params)
+        return send(params)
     }
 
     useEffect(() => () => controllerRef.current?.abort(), [])

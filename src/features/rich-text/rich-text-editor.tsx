@@ -3,7 +3,7 @@
 import { findChildren } from '@tiptap/core'
 import { FileHandler } from '@tiptap/extension-file-handler'
 import { EditorContent, useEditor } from '@tiptap/react'
-import { useEffect, useEffectEvent, useState, type FC, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useImperativeHandle, useState, type FC, type ReactNode, type Ref } from 'react'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { cn } from '@sharpening/core/lib/cn'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
@@ -19,7 +19,11 @@ import type { RichTextPolicy } from '@shared/lib/rich-text/rich-text-policy'
 import { RICH_TEXT_NODE_TYPE } from '@shared/lib/rich-text/rich-text.constant'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
+export type RichTextEditorHandle = { focus: () => void }
+
 export type RichTextEditorProps = {
+    /** Moves the focus to the body, such as after a failed check. */
+    ref?: Ref<RichTextEditorHandle>
     content: RichTextDocument
     label: string
     labels: RichTextEditorLabels
@@ -55,6 +59,7 @@ const getRejectReason = (file: File, imageCount: number, { mimeTypes, maxBytes }
  * `note` is the strip between the body and the counts, for a hint or an error that `describedBy` points to.
  */
 export const RichTextEditor: FC<RichTextEditorProps> = ({
+    ref,
     content,
     label,
     labels,
@@ -96,6 +101,8 @@ export const RichTextEditor: FC<RichTextEditorProps> = ({
             if (transaction.docChanged) onChange(toPlainDocument(updatedEditor.getJSON()))
         },
     })
+
+    useImperativeHandle(ref, () => ({ focus: () => void editor?.commands.focus() }), [editor])
 
     const findImages = () => (editor ? findChildren(editor.state.doc, ({ type }) => type.name === RICH_TEXT_NODE_TYPE.IMAGE) : [])
 

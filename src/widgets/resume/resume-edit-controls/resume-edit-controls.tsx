@@ -6,6 +6,7 @@ import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { FLOATING_CLASS } from '@shared/resume/constants/floating-class'
 import { BusyButton } from '@shared/ui/busy-button'
+import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
 
 type ResumeEditControlsProps = {
     isEditing: boolean
@@ -19,6 +20,12 @@ type ResumeEditControlsProps = {
 const OUTLINE_CLASS = 'bg-popover hover:bg-muted'
 
 export const ResumeEditControls: FC<ResumeEditControlsProps> = ({ isEditing, isStarting, isSaving, onStart, onSave, onCancel }) => {
+    const cancelButtonRef = useFocusHandoff(
+        ({ parentElement }) =>
+            () =>
+                parentElement?.querySelector('button'),
+    )
+
     const mainButtonProps = isEditing
         ? { 'variant': 'signal' as const, 'icon': <Check aria-hidden='true' />, 'aria-label': '저장', 'isBusy': isSaving, 'onClick': onSave }
         : {
@@ -35,6 +42,7 @@ export const ResumeEditControls: FC<ResumeEditControlsProps> = ({ isEditing, isS
             <BusyButton type='button' size='icon' {...mainButtonProps} />
             {isEditing ? (
                 <Button
+                    ref={cancelButtonRef}
                     type='button'
                     size='icon'
                     variant='outline'

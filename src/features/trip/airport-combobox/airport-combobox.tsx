@@ -6,7 +6,7 @@ import { OptionCombobox, type OptionComboboxOption, type OptionComboboxProps } f
 import { AIRPORT_CODES, AIRPORTS, isAirportCode } from '@shared/trip/constants/airports'
 
 const NONE_VALUE = 'none'
-const CUSTOM_CODE_PATTERN = /^[A-Z]{3}$/
+const CUSTOM_CODE_PATTERN = /^[A-Z]{3,4}$/
 
 export type AirportComboboxProps = Pick<
     OptionComboboxProps,
@@ -19,7 +19,7 @@ export type AirportComboboxProps = Pick<
 }
 
 /**
- * Airport picker. `isClearable` adds a row that passes `null`. `isCustomAllowed` accepts a three-letter code that is not in the list.
+ * Airport picker. `isClearable` adds a row that passes `null`. `isCustomAllowed` accepts a code of three or four letters that is not in the list.
  * A stored code that is not in the list stays visible.
  */
 export const AirportCombobox: FC<AirportComboboxProps> = ({ label, value, isClearable = false, isCustomAllowed = false, onChange, ...props }) => {

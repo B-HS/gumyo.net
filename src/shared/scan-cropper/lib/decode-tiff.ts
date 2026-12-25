@@ -1,5 +1,6 @@
 import { MAX_DECODED_PIXELS } from '@shared/scan-cropper/constants/scanner'
 import type { IFD } from 'utif'
+import { checkTiffDirectories } from '@shared/scan-cropper/lib/check-tiff-directories'
 import { ImageLoadError } from '@shared/scan-cropper/lib/errors'
 import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
 
@@ -115,6 +116,9 @@ export const decodeTiff = async (file: Blob): Promise<RgbaImage> => {
     try {
         const UTIF = await loadUtif()
         const buffer = await file.arrayBuffer()
+
+        checkTiffDirectories(new Uint8Array(buffer))
+
         const ifds = UTIF.decode(buffer)
 
         if (ifds.length === 0) {
