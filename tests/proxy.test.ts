@@ -51,6 +51,8 @@ const LOCAL_HOME_PATHS = {
     'trip.localhost:3000': '/sites/trip/ko',
 }
 
+const PRODUCTION_HOSTS = [...Object.keys(HOME_PATHS), 'mail.gumyo.net'].toSorted()
+
 const COMMON_HEADERS = {
     'x-frame-options': 'DENY',
     'x-content-type-options': 'nosniff',
@@ -176,7 +178,7 @@ describe('파일과 API', () => {
 })
 
 describe('로그인 API', () => {
-    test.each(['blog.gumyo.net', 'calendar.gumyo.net', 'gumyo.net', 'resume.gumyo.net', 'storage.gumyo.net', 'trend.gumyo.net'])(
+    test.each(['blog.gumyo.net', 'calendar.gumyo.net', 'gumyo.net', 'mail.gumyo.net', 'resume.gumyo.net', 'storage.gumyo.net', 'trend.gumyo.net'])(
         '%s 는 hub 로 넘긴다',
         (host) => {
             const response = send(host, '/api/auth/get-session?disableCookieCache=true')
@@ -220,6 +222,10 @@ describe('주소에 있는 언어', () => {
         ['photo.hyns.dev', '/ja/pwa', '/sites/scan-cropper/ja/pwa', 'ja'],
         ['trip.gumyo.net', '/u/a.b', '/sites/trip/ko/u/a.b', 'ko'],
         ['trip.gumyo.net', '/en/u/a.b', '/sites/trip/en/u/a.b', 'en'],
+        ['mail.gumyo.net', '/ko', '/sites/mail/ko', 'ko'],
+        ['mail.localhost:3000', '/en', '/sites/mail/en', 'en'],
+        ['mail.gumyo.net', '/ko/mail?messageId=1', '/sites/mail/ko/mail?messageId=1', 'ko'],
+        ['mail.gumyo.net', '/en/mail/settings', '/sites/mail/en/mail/settings', 'en'],
     ])('%s%s', (host, path, expected, locale) => {
         const response = send(host, path)
 
@@ -233,6 +239,17 @@ describe('주소에 있는 언어', () => {
         expect(getRedirectPath(send('trip.gumyo.net', '/', japanese))).toBe('/ja')
         expect(getRedirectPath(send('iidx.hyns.dev', '/', japanese))).toBe('/ja')
         expect(getRewrittenPath(send('photo.hyns.dev', '/', japanese))).toBe('/sites/scan-cropper/en')
+    })
+
+    test('mail 은 언어가 없는 주소에 늘 접두사를 붙인다', () => {
+        const readTarget = (path: string, headers?: Record<string, string>) => getRedirectPath(send('mail.gumyo.net', path, headers))
+
+        expect(readTarget('/')).toBe('/ko')
+        expect(readTarget('/', { 'accept-language': 'en' })).toBe('/en')
+        expect(readTarget('/', { 'cookie': 'NEXT_LOCALE=ko', 'accept-language': 'en' })).toBe('/ko')
+        expect(readTarget('/mail?q=a')).toBe('/ko/mail?q=a')
+        expect(readTarget('/ja/mail')).toBe('/ko/ja/mail')
+        expect(getRewrittenPath(send('mail.gumyo.net', '/sw.js'))).toBe('/sites/mail/sw.js')
     })
 
     test('고른 언어의 쿠키와 언어별 주소가 응답에 있다', () => {
@@ -349,7 +366,7 @@ describe('머리글', () => {
     test('HSTS 는 운영 주소에만 있고 gumyo.net 은 하위 도메인을 넣지 않는다', () => {
         const readHsts = (host: string) => send(host, '/').headers.get('strict-transport-security')
 
-        Object.keys(HOME_PATHS).forEach((host) => {
+        PRODUCTION_HOSTS.forEach((host) => {
             expect(readHsts(host)).toBe(host === 'gumyo.net' ? 'max-age=31536000' : 'max-age=31536000; includeSubDomains')
         })
         expect(readHsts('trip.localhost:3000')).toBeNull()
@@ -357,9 +374,9 @@ describe('머리글', () => {
     })
 
     test('CSP 는 정해 둔 사이트에만 있다', () => {
-        const hosts = Object.keys(HOME_PATHS).filter((host) => send(host, '/').headers.has('content-security-policy'))
+        const hosts = PRODUCTION_HOSTS.filter((host) => send(host, '/').headers.has('content-security-policy'))
 
-        expect(hosts).toEqual(['gumyo.net', 'luck.gumyo.net', 'photo.hyns.dev', 'storage.gumyo.net', 'trend.gumyo.net'])
+        expect(hosts).toEqual(['gumyo.net', 'luck.gumyo.net', 'mail.gumyo.net', 'photo.hyns.dev', 'storage.gumyo.net', 'trend.gumyo.net'])
     })
 
     test('nonce 는 요청마다 새로 만들고 방문자가 보낸 값은 쓰지 않는다', () => {

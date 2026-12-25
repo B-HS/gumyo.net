@@ -6,6 +6,7 @@ import { SITE_IDS, type SiteId } from '@shared/constants/site'
 const ROOT = join(import.meta.dir, '../..')
 const ROOT_LAYOUT_FOLDERS: Partial<Record<string, string>> = {
     'iidx-rank': '[locale]/',
+    'mail': '[locale]/',
     'resume': '[lang]/',
     'scan-cropper': '[locale]/',
     'trip': '[locale]/',

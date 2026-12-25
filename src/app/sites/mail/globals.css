@@ -1,0 +1,130 @@
+@import 'tailwindcss' source(none);
+@import '../../../shared/styles/base.css';
+@import '../../../shared/styles/fonts.css';
+@import '../../../shared/styles/shell.css';
+@plugin '@tailwindcss/typography';
+
+@source '.';
+@source '../../../{widgets,features,entities,shared}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,resume,scan-cropper,storage,trender,trip}';
+
+@utility scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.prose {
+    --tw-prose-body: var(--sp-foreground);
+    --tw-prose-headings: var(--sp-foreground);
+    --tw-prose-lead: var(--sp-muted-foreground);
+    --tw-prose-links: var(--sp-foreground);
+    --tw-prose-bold: var(--sp-foreground);
+    --tw-prose-counters: var(--sp-muted-foreground);
+    --tw-prose-bullets: var(--sp-muted-foreground);
+    --tw-prose-hr: var(--sp-border);
+    --tw-prose-quotes: var(--sp-foreground);
+    --tw-prose-quote-borders: var(--sp-border);
+    --tw-prose-captions: var(--sp-muted-foreground);
+    --tw-prose-kbd: var(--sp-foreground);
+    --tw-prose-kbd-shadows: var(--sp-border);
+    --tw-prose-code: var(--sp-foreground);
+    --tw-prose-pre-code: var(--sp-foreground);
+    --tw-prose-pre-bg: var(--sp-muted);
+    --tw-prose-th-borders: var(--sp-border);
+    --tw-prose-td-borders: var(--sp-border);
+}
+
+.prose :where(h1, h2, h3, h4, h5, h6, strong, b, th):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    font-weight: var(--sp-weight-semibold);
+}
+
+.tiptap-editor {
+    &.ProseMirror {
+        min-height: 0;
+    }
+
+    p.is-editor-empty:first-child::before {
+        content: attr(data-placeholder);
+        float: inline-start;
+        color: var(--sp-muted-foreground);
+        pointer-events: none;
+        height: 0;
+    }
+
+    &:first-child {
+        > .is-empty::before {
+            content: attr(data-placeholder);
+            float: inline-start;
+            color: var(--sp-muted-foreground);
+            pointer-events: none;
+            height: 0;
+        }
+    }
+
+    ul {
+        list-style-type: disc;
+        padding-inline-start: 1.5em;
+    }
+
+    ol {
+        list-style-type: decimal;
+        padding-inline-start: 1.5em;
+    }
+
+    blockquote {
+        border-inline-start: 4px solid var(--sp-border);
+        padding-inline-start: 1em;
+        color: var(--sp-muted-foreground);
+    }
+
+    code {
+        padding: 1px 5px;
+        border: 1px solid var(--sp-border);
+        border-radius: var(--sp-radius-control);
+        background: var(--sp-muted);
+        font-family: var(--sp-font-mono);
+        font-size: 0.875em;
+    }
+
+    pre {
+        border: 1px solid var(--sp-border);
+        border-radius: var(--sp-radius-structure);
+        background: var(--sp-muted);
+        padding: 0.75em 1em;
+
+        code {
+            border: 0;
+            border-radius: 0;
+            background: none;
+            padding: 0;
+        }
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--sp-radius-structure);
+        margin: 0.5em 0;
+    }
+
+    [data-node-view-wrapper] {
+        display: inline;
+    }
+
+    a {
+        color: var(--sp-foreground);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        cursor: pointer;
+    }
+
+    hr {
+        border: none;
+        border-block-start: 1px solid var(--sp-border);
+        margin: 1em 0;
+    }
+}

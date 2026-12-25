@@ -66,6 +66,14 @@ export const SITES = {
         defaultLocale: 'ko',
         localePathPrefix: {},
     },
+    'mail': {
+        name: 'Mail',
+        origin: 'https://mail.gumyo.net',
+        envPrefix: 'MAIL_',
+        originOverride: 'always',
+        defaultLocale: 'ko',
+        localePathPrefix: { ko: '/ko', en: '/en' },
+    },
     'resume': {
         name: 'Hyunseok Byun Resume',
         origin: 'https://resume.gumyo.net',

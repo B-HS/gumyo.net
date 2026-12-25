@@ -62,6 +62,12 @@ describe('사이트', () => {
         ])
     })
 
+    test('메일의 공통 데이터는 mailbox 에 두라고 알려 준다', () => {
+        expect(check(importing('features/folder-picker/items', 'entities/mail/message'))).toEqual([
+            'src/features/folder-picker/items.ts: @entities/mail/message: 공통 코드가 사이트 폴더를 가져온다. 여러 사이트가 쓰는 데이터는 src/entities/mailbox 에 둔다',
+        ])
+    })
+
     test('자기 사이트, 공통 코드, 문구를 고르는 파일은 통과한다', () => {
         expect(check(importing('app/sites/trip/page', 'widgets/trip/app-shell/app-shell'))).toEqual([])
         expect(check(importing('features/trip/day-list/day-list', 'features/comment/comment-form'))).toEqual([])
@@ -189,6 +195,7 @@ describe('파일의 내용', () => {
 
         expect(check({ 'src/app/sites/trip/[locale]/terms/page.tsx': text })).toHaveLength(1)
         expect(check({ 'src/app/sites/iidx-rank/[locale]/terms/page.tsx': text })).toHaveLength(1)
+        expect(check({ 'src/app/sites/mail/[locale]/terms/page.tsx': text })).toHaveLength(1)
         expect(check({ 'src/app/sites/scan-cropper/[locale]/page.tsx': text })).toEqual([])
     })
 })

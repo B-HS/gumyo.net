@@ -6,6 +6,7 @@ import { GET as getGumyo } from '@app/sites/gumyo/robots.txt/route'
 import { GET as getIidxRank } from '@app/sites/iidx-rank/robots.txt/route'
 import { GET as getKeyboardStudio } from '@app/sites/keyboard-studio/robots.txt/route'
 import { GET as getLuck } from '@app/sites/luck/robots.txt/route'
+import { GET as getMail } from '@app/sites/mail/robots.txt/route'
 import { GET as getResume } from '@app/sites/resume/robots.txt/route'
 import { GET as getScanCropper } from '@app/sites/scan-cropper/robots.txt/route'
 import { GET as getStorage } from '@app/sites/storage/robots.txt/route'
@@ -34,6 +35,7 @@ describe('사이트의 robots.txt', () => {
         ['gumyo', getGumyo],
         ['keyboard-studio', getKeyboardStudio],
         ['luck', getLuck],
+        ['mail', getMail],
         ['trender', getTrender],
     ])('sitemap 이 없는 %s 에는 Sitemap 줄이 없다', async (_site, get) => {
         expect(await get().text()).not.toContain('Sitemap')
@@ -63,8 +65,11 @@ describe('사이트의 robots.txt', () => {
         expect(lines).not.toContain('Disallow: /')
     })
 
-    test('trender 는 전체를 막고 Allow 를 적지 않는다', async () => {
-        expect(await getTrender().text()).toBe('User-Agent: *\nDisallow: /\n')
+    test.each([
+        ['mail', getMail],
+        ['trender', getTrender],
+    ])('%s 는 전체를 막고 Allow 를 적지 않는다', async (_site, get) => {
+        expect(await get().text()).toBe('User-Agent: *\nDisallow: /\n')
     })
 
     test('blog 는 ClaudeBot 에 그림과 원문 주소를 더 막고 간격을 둔다', async () => {

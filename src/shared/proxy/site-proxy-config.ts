@@ -5,6 +5,7 @@ import { type SiteId, SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
 import { createLocaleRouting, routing } from '@shared/i18n/routing'
+import { getSiteLocales } from '@shared/lib/seo/localized-url'
 import { createCookieLocaleReader } from '@shared/proxy/locale-step'
 import { createContentSecurityPolicy } from '@shared/proxy/security-headers'
 import type { SessionStepConfig } from '@shared/proxy/session-step'
@@ -28,6 +29,7 @@ const DEVELOPMENT_SCRIPT_SOURCES = process.env.NODE_ENV === 'production' ? [] : 
 const PAGE_SCRIPT_SOURCES = [INLINE, ...DEVELOPMENT_SCRIPT_SOURCES]
 
 const SIGNED_FILE_HOST = 'https://*.r2.cloudflarestorage.com'
+const MAIL_MEDIA_SOURCES = ['data:', 'blob:', 'https:', 'http:']
 const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, SIGNED_FILE_HOST]
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
 const SPOTIFY_ALBUM_IMAGE_HOST = 'https://i.scdn.co'
@@ -78,6 +80,28 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                 img: ['data:'],
                 connect: [],
                 font: [],
+            }),
+        }),
+    },
+    'mail': {
+        isHubAuthForwarded: true,
+        resolveLocale: createLocaleRewriter({
+            routing: createLocaleRouting({
+                defaultLocale: SITES.mail.defaultLocale,
+                locales: getSiteLocales('mail'),
+                localePrefix: 'always',
+            }),
+        }),
+        getResponseHeaders: () => ({
+            'Content-Security-Policy': createContentSecurityPolicy({
+                script: PAGE_SCRIPT_SOURCES,
+                style: [INLINE, 'https:'],
+                font: ['data:', 'https:'],
+                img: MAIL_MEDIA_SOURCES,
+                media: MAIL_MEDIA_SOURCES,
+                connect: [getHubOrigin()],
+                worker: ['blob:'],
+                frame: [],
             }),
         }),
     },
