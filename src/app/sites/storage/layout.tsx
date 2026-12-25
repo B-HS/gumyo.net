@@ -9,8 +9,6 @@ import { getStorageLocale } from '@shared/storage/i18n/get-storage-locale'
 import { monoFont } from '@shared/ui/fonts'
 import { SiteDocument } from '@shared/ui/site-document'
 
-const TOASTER_OFFSET = { bottom: 'calc(var(--sp-dim-sub-bar-height) + 16px)' }
-
 export const metadata = createRootMetadata('storage', {
     description: '빠르고 안전한 클라우드 스토리지. 파일을 한 곳에서 깔끔하게 관리하세요.',
 })
@@ -22,15 +20,7 @@ const RootLayout: FC<PropsWithChildren> = async ({ children }) => {
 
     return (
         <SiteDocument lang={locale} className={monoFont.variable}>
-            <SiteProviders
-                theme={DEFAULT_SITE_THEME}
-                hasQuery
-                hasTooltip
-                toaster={{
-                    offset: TOASTER_OFFSET,
-                    mobileOffset: TOASTER_OFFSET,
-                    containerAriaLabel: STORAGE_CATALOGS[locale].ui.notifications,
-                }}>
+            <SiteProviders theme={DEFAULT_SITE_THEME} hasQuery hasTooltip toaster={{ containerAriaLabel: STORAGE_CATALOGS[locale].ui.notifications }}>
                 {children}
             </SiteProviders>
         </SiteDocument>

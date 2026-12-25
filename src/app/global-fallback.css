@@ -17,6 +17,8 @@
     --color-border: var(--sp-border);
     --color-ring: var(--sp-ring);
     --font-sans: var(--sp-font-sans);
+    --font-mono: var(--sp-font-mono);
+    --text-3xs: var(--sp-text-3xs);
     --text-xs: var(--sp-text-xs);
-    --text-lg: var(--sp-text-lg);
+    --text-sm: var(--sp-text-sm);
 }

@@ -1,9 +1,10 @@
+import { House } from 'lucide-react'
 import Link from 'next/link'
 import { lang as getRootLang } from 'next/root-params'
 import { Button } from '@sharpening/core/components/button'
 import { SITES } from '@shared/constants/site'
 import { isResumeLang } from '@shared/resume/constants/site'
-import { PageNotice } from '@shared/ui/page-notice'
+import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 const NOT_FOUND_TEXT = {
     ko: { title: '페이지를 찾을 수 없습니다', goHome: '이력서 보기' },
@@ -24,11 +25,14 @@ const NotFoundPage = async () => {
 
     return (
         <main className='flex min-h-dvh flex-col'>
-            <PageNotice title={title}>
+            <NotFoundNotice title={title}>
                 <Button asChild>
-                    <Link href={`/${lang}`}>{goHome}</Link>
+                    <Link href={`/${lang}`}>
+                        <House aria-hidden='true' />
+                        {goHome}
+                    </Link>
                 </Button>
-            </PageNotice>
+            </NotFoundNotice>
         </main>
     )
 }

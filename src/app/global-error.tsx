@@ -1,5 +1,6 @@
 'use client'
 
+import { House, RotateCw, TriangleAlert } from 'lucide-react'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import '@app/global-fallback.css'
@@ -15,10 +16,16 @@ const GlobalErrorPage: FC<{ error: unknown; retry: () => void }> = ({ retry }) =
         <title>{TITLE}</title>
         <SiteProviders theme={DEFAULT_SITE_THEME}>
             <main className='flex flex-1 flex-col'>
-                <PageNotice role='alert' title={TITLE} description='잠시 뒤에 다시 시도해 주세요.'>
-                    <Button onClick={retry}>다시 시도</Button>
+                <PageNotice role='alert' media={<TriangleAlert />} title={TITLE} description='잠시 뒤에 다시 시도해 주세요.'>
+                    <Button onClick={retry}>
+                        <RotateCw aria-hidden='true' />
+                        다시 시도
+                    </Button>
                     <Button asChild variant='outline'>
-                        <a href='/'>홈으로</a>
+                        <a href='/'>
+                            <House aria-hidden='true' />
+                            홈으로
+                        </a>
                     </Button>
                 </PageNotice>
             </main>

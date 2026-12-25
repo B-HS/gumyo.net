@@ -1,7 +1,8 @@
+import { House } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Button } from '@sharpening/core/components/button'
-import { PageNotice } from '@shared/ui/page-notice'
+import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 const TITLE = 'Page not found'
 
@@ -9,11 +10,14 @@ export const metadata: Metadata = { title: TITLE }
 
 const NotFoundPage = () => (
     <main className='flex flex-1 flex-col'>
-        <PageNotice title={TITLE} description='Check the address and try again.'>
+        <NotFoundNotice title={TITLE} description='Check the address and try again.'>
             <Button asChild>
-                <Link href='/'>Go home</Link>
+                <Link href='/'>
+                    <House aria-hidden='true' />
+                    Go home
+                </Link>
             </Button>
-        </PageNotice>
+        </NotFoundNotice>
     </main>
 )
 

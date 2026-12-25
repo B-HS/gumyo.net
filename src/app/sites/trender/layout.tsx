@@ -18,7 +18,7 @@ export const viewport = ROOT_VIEWPORT
 
 const RootLayout: FC<PropsWithChildren> = ({ children }) => (
     <SiteDocument lang='ko' className={monoFont.variable} bodyClassName='flex min-h-dvh flex-col'>
-        <SiteProviders theme={DEFAULT_SITE_THEME} hasQuery hasTooltip toaster={{ position: 'top-center' }}>
+        <SiteProviders theme={DEFAULT_SITE_THEME} hasQuery hasTooltip toaster={{}}>
             {children}
         </SiteProviders>
     </SiteDocument>

@@ -36,7 +36,7 @@ const RootLayout: FC<ScanCropperLayoutProps> = async ({ children, params }) => {
 
     return (
         <SiteDocument lang={locale} palette='warm' fixedTheme='light' className={monoFont.variable} bodyClassName='min-h-dvh'>
-            <SiteProviders theme={null} toaster={{ position: 'top-center', containerAriaLabel: SCAN_CROPPER_CATALOGS[locale].ui.notifications }}>
+            <SiteProviders theme={null} hasTooltip toaster={{ containerAriaLabel: SCAN_CROPPER_CATALOGS[locale].ui.notifications }}>
                 {children}
             </SiteProviders>
         </SiteDocument>

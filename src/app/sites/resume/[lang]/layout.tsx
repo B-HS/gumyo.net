@@ -9,6 +9,8 @@ import { SiteDocument } from '@shared/ui/site-document'
 
 type ResumeLayoutProps = LayoutProps<'/sites/resume/[lang]'>
 
+const TOASTER = { offset: { top: '24px' }, mobileOffset: { top: '24px' } }
+
 const notoSans = Noto_Sans_KR({ subsets: ['latin'], variable: '--font-noto-sans-kr' })
 
 export const generateMetadata = async ({ params }: Pick<ResumeLayoutProps, 'params'>) => {
@@ -34,7 +36,7 @@ const RootLayout: FC<ResumeLayoutProps> = async ({ children, params }) => {
             fixedTheme='light'
             className={notoSans.variable}
             bodyClassName='max-w-3xl mx-auto min-h-dvh w-full antialiased'>
-            <SiteProviders theme={null} hasQuery toaster={{ position: 'top-center' }}>
+            <SiteProviders theme={null} hasQuery toaster={TOASTER}>
                 {children}
             </SiteProviders>
         </SiteDocument>

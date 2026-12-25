@@ -1,6 +1,8 @@
 @media (max-width: 47.99rem) {
     input,
-    textarea {
+    textarea,
+    select,
+    [data-slot='date-picker'] {
         font-size: 1rem;
     }
 }

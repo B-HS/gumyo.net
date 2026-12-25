@@ -1,0 +1,103 @@
+import type { AdminSiteSettings } from '@entities/site-settings/site-settings.schema'
+import type { SiteSettingsFormLabels } from '@features/site-settings-form/site-settings-form.client'
+
+const createField = (label: string) => ({ label, description: `${label} 설명`, placeholder: `${label} 예시` })
+
+export const SITE_SETTINGS: AdminSiteSettings = {
+    version: 'v1',
+    profile: {
+        name: 'Haneul Kim',
+        handle: '@haneul',
+        roleLabel: 'Developer',
+        tagline: '화면',
+        logBio: '',
+        startedOn: '2023-04-01',
+        location: '',
+    },
+    about: [
+        { id: 1, slug: 'code', label: '코드 저장소', href: 'https://example.com/haneul', icon: 'github', sortOrder: 0, isHide: false },
+        { id: 2, slug: 'mail', label: '메일', href: 'mailto:haneul@example.com', icon: 'mail', sortOrder: 1, isHide: false },
+    ],
+    tools: [{ id: 3, slug: 'calendar', label: '일정', href: 'https://calendar.example.com', icon: 'calendar', sortOrder: 0, isHide: true }],
+}
+
+export const SITE_SETTINGS_LABELS: SiteSettingsFormLabels = {
+    title: '사이트 설정',
+    saveBar: {
+        dirty: '저장 안 된 변경',
+        saving: '저장 중',
+        saved: '저장됨',
+        failed: '저장 실패',
+        conflict: '저장 충돌',
+        invalid: '입력 확인 필요',
+        reset: '되돌리기',
+        save: '저장',
+        resetTitle: '변경 되돌리기',
+        resetDescription: '마지막으로 저장한 내용으로 돌아갑니다.',
+        resetConfirm: '버리기',
+        resetCancel: '취소',
+    },
+    leave: { title: '저장하지 않은 변경', description: '이 화면을 떠나면 사라집니다.', confirm: '나가기', cancel: '계속 편집' },
+    conflict: {
+        title: '다른 곳에서 바뀌었습니다',
+        description: '입력한 내용은 남아 있습니다.',
+        reload: '최신 내용 불러오기',
+        overwrite: '내 내용으로 덮어쓰기',
+    },
+    saved: '저장했습니다',
+    saveFailed: '저장하지 못했습니다',
+    saveFailedByCode: { FORBIDDEN: '권한이 없습니다' },
+    reloaded: '불러왔습니다',
+    reloadFailed: '불러오지 못했습니다',
+    profile: {
+        eyebrow: 'PROFILE',
+        title: '프로필',
+        fields: {
+            name: createField('이름'),
+            handle: createField('핸들'),
+            roleLabel: createField('직함'),
+            tagline: createField('한 줄 소개'),
+            logBio: createField('로그 문구'),
+            location: createField('위치'),
+        },
+        startedOn: { ...createField('시작일'), clear: '시작일 비우기' },
+    },
+    about: { eyebrow: 'ABOUT', title: '소개' },
+    tools: { eyebrow: 'TOOLS', title: '도구' },
+    links: {
+        list: '{section} 링크',
+        countUnit: '개',
+        add: '{section} 링크 추가',
+        addText: '추가',
+        empty: '링크가 없습니다',
+        row: {
+            name: '{section} {index}번',
+            moveUp: '{row} 위로',
+            moveDown: '{row} 아래로',
+            icon: '{row} 아이콘',
+            label: '{row} 이름',
+            labelPlaceholder: '이름',
+            href: '{row} 주소',
+            hide: '{row} 숨기기',
+            show: '{row} 보이기',
+            remove: '{row} 삭제',
+            removeText: '삭제',
+            restore: '{row} 삭제 되돌리기',
+            restoreText: '되돌리기',
+            removed: '삭제 예정',
+        },
+    },
+    errors: {
+        profileEmpty: '값을 입력해 주세요',
+        profileTooLong: '{max}자까지 쓸 수 있습니다',
+        profileControlCharacter: '제어 문자는 쓸 수 없습니다',
+        startedOnInvalid: '올바른 날짜를 골라 주세요',
+        linkLabelEmpty: '이름을 입력해 주세요',
+        linkLabelTooLong: '이름은 {max}자까지 쓸 수 있습니다',
+        linkHrefEmpty: '주소를 입력해 주세요',
+        linkHrefTooLong: '주소는 {max}자까지 쓸 수 있습니다',
+        aboutHrefInvalid: 'https:// 또는 mailto: 로 시작해 주세요',
+        toolsHrefInvalid: 'https:// 로 시작해 주세요',
+        sectionFull: '링크는 {max}개까지입니다',
+    },
+}

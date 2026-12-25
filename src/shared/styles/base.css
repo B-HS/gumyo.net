@@ -2,4 +2,5 @@
 @import '@sharpening/css/reset';
 @import '@sharpening/css/layout';
 @import '@sharpening/css/components';
+@import './prose.css';
 @import './mobile-input.css';

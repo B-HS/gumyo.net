@@ -1,8 +1,9 @@
+import { House } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@sharpening/core/components/button'
 import { STORAGE_CATALOGS } from '@shared/storage/i18n/catalogs'
 import { getStorageLocale } from '@shared/storage/i18n/get-storage-locale'
-import { PageNotice } from '@shared/ui/page-notice'
+import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 export const generateMetadata = async () => ({ title: STORAGE_CATALOGS[await getStorageLocale()].notFoundTitle })
 
@@ -11,11 +12,14 @@ const NotFoundPage = async () => {
 
     return (
         <main className='flex min-h-dvh flex-col'>
-            <PageNotice title={notFoundTitle}>
+            <NotFoundNotice title={notFoundTitle}>
                 <Button asChild>
-                    <Link href='/'>{ui.goHome}</Link>
+                    <Link href='/'>
+                        <House aria-hidden='true' />
+                        {ui.goHome}
+                    </Link>
                 </Button>
-            </PageNotice>
+            </NotFoundNotice>
         </main>
     )
 }

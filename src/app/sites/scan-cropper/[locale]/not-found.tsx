@@ -1,3 +1,4 @@
+import { House } from 'lucide-react'
 import { hasLocale } from 'next-intl'
 import Link from 'next/link'
 import { locale as getRootLocale } from 'next/root-params'
@@ -6,7 +7,7 @@ import { SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { getLocalizedPath } from '@shared/lib/seo/localized-url'
 import { SCAN_CROPPER_CATALOGS } from '@shared/scan-cropper/i18n/catalogs'
-import { PageNotice } from '@shared/ui/page-notice'
+import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 const readLocale = async () => {
     const locale = await getRootLocale()
@@ -21,11 +22,14 @@ const NotFoundPage = async () => {
 
     return (
         <main className='flex min-h-dvh flex-col'>
-            <PageNotice title={notFound.title} description={notFound.description}>
+            <NotFoundNotice title={notFound.title} description={notFound.description}>
                 <Button asChild>
-                    <Link href={getLocalizedPath('scan-cropper', '/', locale)}>{ui.goHome}</Link>
+                    <Link href={getLocalizedPath('scan-cropper', '/', locale)}>
+                        <House aria-hidden='true' />
+                        {ui.goHome}
+                    </Link>
                 </Button>
-            </PageNotice>
+            </NotFoundNotice>
         </main>
     )
 }
