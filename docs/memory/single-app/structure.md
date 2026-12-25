@@ -58,7 +58,6 @@
 | `tests/scripts/` | `scripts/` 의 시험 |
 | `tests/app/<사이트>/` | 라우트와 메타데이터 시험 |
 | `tests/fixtures/`, `tests/support/` | 시험 자료와 도우미. 사이트 것은 그 아래의 `<사이트>/` |
-| `docs/assets/` | README 에 넣는 그림 |
 | `docs/utils/visual-qa/` | 화면 점검 도구 |
 | `docs/utils/site-check/` | 띄운 서버의 사이트별 응답과 브라우저 오류 검사 |
 
@@ -408,7 +407,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/styles/fonts.css` | 본문 글꼴 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, scan-cropper, storage, trender, trip |
 | `src/shared/styles/mobile-input.css` | 좁은 화면의 입력창 글자 크기 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, mail, scan-cropper, storage, trender, trip |
 | `src/shared/styles/prose.css` | 본문 글 스타일 | blog, iidx-rank, trender, trip |
-| `src/shared/styles/shell.css` | 머리글을 뺀 화면 높이 | blog, mail, scan-cropper, storage, trip |
+| `src/shared/styles/shell.css` | 머리글을 뺀 화면 높이 | blog, scan-cropper, storage, trip |
 | `src/shared/ui/action-alert.tsx` | 제목과 버튼이 있는 알림 | blog, calendar, gumyo, iidx-rank, trender |
 | `src/shared/ui/action-menu.tsx` | 더보기 메뉴 | blog, gumyo, iidx-rank, trip |
 | `src/shared/ui/author-chip.tsx` | 24px 아바타와 이름 한 줄 | trip |

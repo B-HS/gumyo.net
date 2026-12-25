@@ -250,7 +250,7 @@ h-sub-bar 40px, bg-card, border-b, 한 줄(flex-wrap 없음). 제목 h1 12px/600
 
 주의할 것:
 
-- trip 공개 화면에서 긴 일정을 내리면 인쇄 버튼이 함께 올라간다. 맨 위로 버튼으로 돌아온다. 늘 보여야 하면 768px 이상에서만 붙이고 data-sticky-chrome='sub-bar' 를 준다
+- trip 공개 화면에서 긴 일정을 내리면 인쇄 버튼이 함께 올라간다. 맨 위로 버튼으로 돌아온다. 늘 보여야 하면 768px 이상에서만 붙이고 data-sticky-chrome='sub-bar' 를 주고 trip 의 globals.css 에 그 값의 스크롤 여백 규칙을 넣는다
 - 영문 머리말 칸은 trip 과 storage 의 영어 화면에서 제목과 같은 말이 두 번 나올 수 있다(EXPLORE, Explore). 머리말은 화면 종류를 뜻하는 다른 낱말로 정한다
 - trip 과 iidx-rank 의 설명은 768px 미만에서 숨는다. trip 은 지금도 같고, iidx-rank 는 지금 640px 부터 보여 640에서 767px 사이에서 사라진다. 검색용 설명에는 남는다
 - iidx-rank 난이도표는 등급 머리줄이 48px 아래에 붙고 html 과 목록의 scroll-padding 도 48px 을 쓴다. 함께 바꾸지 않으면 8px 틈이 생긴다. 100dvh-3rem 을 쓰는 뼈대 두 곳(checker-workspace, checker-loading)도 바꾼다

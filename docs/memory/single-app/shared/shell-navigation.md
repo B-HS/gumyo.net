@@ -505,7 +505,7 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 - blog: `sections` 두 개. `src/widgets/blog/site-footer/site-footer.tsx` 가 `getSiteSettings` 로 만들고 묶음마다 열 수와 주소를 보이는 폭을 함께 넘긴다.
 - calendar, storage: `owner` 만 넘긴다.
 - trip: `tagline`, 개발자 화면 링크 하나, `navLabel`. 링크 주소에는 next-intl 의 `getPathname` 으로 언어를 붙여 넘긴다.
-- 저작권 줄의 연도는 바닥글이 서울 시간으로 계산한다. 이름은 `owner`, 이름의 링크는 `ownerHref` 다. storage 의 문구 세 개와 calendar 의 두 곳에 적힌 고정 연도를 없앤다.
+- 저작권 줄의 연도는 바닥글이 서울 시간으로 계산한다. 이름은 `owner` 다. storage 의 문구 세 개와 calendar 의 두 곳에 적힌 고정 연도를 없앤다.
 
 확인할 동작:
 
@@ -908,7 +908,7 @@ iidx-rank 의 `DashboardPanelLink` 는 쓰임에 따라 셋으로 나눈다.
 
 ```ts
 type SiteTrack = Record<'RAIL' | 'NAV_CELL' | 'TEXT' | 'ICON' | 'LINK', string>
-type SiteSplit = Record<'XL_RAIL_CELL_WIDTH' | 'XL_RAIL_TWO_CELLS_WIDTH' | 'MD_RAIL_GRID' | 'XL_RAIL_GRID' | 'XL_RAIL_CELL_GRID' | 'XL_RAIL_TWO_CELLS_GRID', string>
+type SiteSplit = Record<'MD_RAIL_GRID' | 'XL_RAIL_CELL_GRID', string>
 ```
 
 `SITE_TRACK_SIZE` 는 쓰는 곳이 없어 옮기지 않는다. 값은 Tailwind 가 읽을 수 있게 완성된 클래스 문자열로 둔다. 사이트에서 받는 것은 없다.

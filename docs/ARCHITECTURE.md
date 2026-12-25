@@ -8,7 +8,6 @@
 - 코드는 `src/{app,widgets,features,entities,shared}` 에 있다. 폴더와 파일의 이름은 [구조 문서](./memory/single-app/structure.md)에 있다.
 - 결과물은 컨테이너 하나이고 서버 한 대에서 nginx 뒤에 띄운다. 이미지는 서버 밖에서 만든다.
 - 디자인은 npm 에 배포된 Sharpening(`@sharpening/core`, `@sharpening/css`)을 쓴다. Sharpening 의 코드는 이 레포에 없다. [적용 방향](./acknowledge/2026-12-23-sharpening-direction.md)
-- 합치기 전의 앱 11개(`apps/*`)와 공용 패키지 2개(`packages/*`)는 비교가 끝날 때까지 남긴다. 고치지 않는다.
 
 ## 사이트
 
@@ -57,7 +56,7 @@ hub(b-hub)는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, �
 
 ## 의존성
 
-- 패키지는 루트 `package.json` 에 적는다. `apps/` 와 함께 쓰는 버전은 `workspaces.catalog` 에 있다.
+- 패키지는 루트 `package.json` 에 적는다.
 - lock 은 루트 `bun.lock` 하나다. 형식은 2 이고 Bun 1.4 이상이 필요하다. `packageManager` 를 `bun@1.4.5` 로 고정했다.
 - 격리 설치라서 `package.json` 에 선언하지 않은 패키지는 가져올 수 없다. workspace 를 없앤 뒤에도 같도록 `bunfig.toml` 에 `linker` 를 적었다.
 
@@ -77,7 +76,7 @@ hub(b-hub)는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, �
 | 컨테이너로 띄우기 | `docker compose -f deploy/compose.example.yaml up --build --wait`. 키를 먼저 넣는다. 파일 위의 설명을 따른다. 주소는 `http://<사이트>.localhost:3600` |
 | 이미지 만들기 | GitHub Actions 의 "컨테이너 이미지" 를 손으로 실행한다. 만들고 검사만 한다. 올리거나 배포하지 않는다 |
 
-루트 명령은 `src`, `tests`, `scripts` 와 루트 설정 파일만 다룬다. `apps/`, `packages/`, `cloudflare/` 는 읽지 않는다.
+루트 명령은 `src`, `tests`, `scripts` 와 루트 설정 파일만 다룬다. `cloudflare/` 는 읽지 않는다.
 
 DB 와 자료:
 

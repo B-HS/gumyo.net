@@ -358,9 +358,7 @@ getTagList(): Promise<TagItem[]>; getAdminTagList(): Promise<TagItem[]>; createT
 ```ts
 getMessagePagePath(userId: string): string
 getMessagePage(userId: string, page: number): Promise<MessagePage>
-messagePageQueryOptions(userId: string, page: number)
 createMessageAction(input: MessageCreateRequest): Promise<ActionResult<MessageCreateResult>>
-deleteMessageAction(messageId: string): Promise<ActionResult<MessageDeleteResult>>
 getAdminMessageList(query: { page: number; keyword?: string; userId?: string; deleted?: 'exclude' | 'include' | 'only'; kind?: 'post' | 'reply' | 'retweet' }): Promise<{ data: AdminMessageRecord[]; pagination: Pagination }>
 getAdminMessage(messageId: string): Promise<AdminMessageDetail | null>
 adminDeleteMessageAction(messageId: string): Promise<ActionResult<AdminMessageDeleteResult>>

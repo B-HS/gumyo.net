@@ -123,22 +123,6 @@ export const openContext = (browser, { theme, storage = {}, ...options } = {}) =
 
 export const consoleErrors = (messages) => messages.filter((message) => message.type !== 'warning')
 
-/** True once any element matching the CSS selector is visible (waitForSelector only looks at the first match). */
-export const anyVisibleMatch = (page, selector, timeout = 30000) =>
-    page
-        .waitForFunction(
-            (target) =>
-                [...document.querySelectorAll(target)].some((element) => {
-                    const rect = element.getBoundingClientRect()
-                    const style = getComputedStyle(element)
-                    return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none'
-                }),
-            selector,
-            { timeout },
-        )
-        .then(() => true)
-        .catch(() => false)
-
 /** Puts the document back at the top (an interaction may have scrolled it) and waits out the app's scroll-only chrome (GoToTop, VirtualScroll thumb ~1s). */
 export const scrollToTop = async (page) => {
     const scrolled = await page.evaluate(() => window.scrollY).catch(() => 0)

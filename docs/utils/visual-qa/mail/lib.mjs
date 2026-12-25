@@ -218,15 +218,6 @@ export const gotoApp = async (page, path, options = {}) => {
     return response
 }
 
-export const heightOf = async (page, selector) =>
-    page.evaluate((target) => document.querySelector(target)?.getBoundingClientRect().height ?? null, selector)
-
-export const rectOf = async (page, selector) =>
-    page.evaluate((target) => {
-        const rect = document.querySelector(target)?.getBoundingClientRect()
-        return rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height, right: rect.right, bottom: rect.bottom } : null
-    }, selector)
-
 /** Bottom y of every top-row bar (sidebar head, list / search / selection sub bar, detail sub bar, AI head). */
 export const topBars = async (page) =>
     page.evaluate((overlaySelector) => {
@@ -285,55 +276,6 @@ export const switcherEdges = async (page) =>
             cellLabel: cell.querySelector('[aria-label]')?.getAttribute('aria-label') ?? cell.className.toString().slice(0, 40),
         }
     })
-
-/** Focus an element (after a Tab press so :focus-visible applies) and count visible focus lines (outline, ring box-shadow, ring-colored border). */
-export const focusLines = async (page, selector, index = 0) => {
-    await page.keyboard.press('Tab').catch(() => {})
-    const found = await page.evaluate(
-        ([target, nth]) => {
-            const element = document.querySelectorAll(target)[nth]
-            if (!element) return false
-            element.focus()
-            return true
-        },
-        [selector, index],
-    )
-    if (!found) return null
-    await page.waitForTimeout(220)
-    return page.evaluate(
-        ([target, nth]) => {
-            const element = document.querySelectorAll(target)[nth]
-            const style = getComputedStyle(element)
-            const probe = document.createElement('span')
-            probe.style.color = 'var(--sp-ring)'
-            document.body.appendChild(probe)
-            const ring = getComputedStyle(probe).color
-            probe.remove()
-            const outline =
-                style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0
-                    ? `${style.outlineWidth} ${style.outlineStyle} offset ${style.outlineOffset}`
-                    : null
-            const shadow = style.boxShadow
-                .replace(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?/g, '')
-                .replace(/oklab\([^)]*\/ 0\) 0px 0px 0px 0px(, )?/g, '')
-                .trim()
-            const ringShadow = shadow && shadow !== 'none' ? shadow.slice(0, 80) : null
-            const borderWidths = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].map(parseFloat)
-            const borderRing =
-                borderWidths.some((width) => width > 0) && [style.borderTopColor, style.borderBottomColor].includes(ring) ? 'border-ring' : null
-            return {
-                focused: document.activeElement === element,
-                visible: element.matches(':focus-visible'),
-                outline,
-                ringShadow,
-                borderRing,
-                lines: [outline, ringShadow, borderRing].filter(Boolean).length,
-                label: element.getAttribute('aria-label') ?? (element.textContent ?? '').trim().slice(0, 30),
-            }
-        },
-        [selector, index],
-    )
-}
 
 /** Tabs through the page and returns focus-line info for the first `count` focus stops. */
 export const focusWalk = async (page, count = 12) => {
@@ -671,9 +613,4 @@ export const createRecorder = () => {
         return status
     }
     return { results, record }
-}
-
-export const mockRequests = async (query = '') => {
-    const response = await fetch(`${MOCK}/__mock/requests${query ? `?${query}` : ''}`)
-    return response.json()
 }

@@ -81,8 +81,8 @@
 - [ ] C6. hub: 채택한 추가 API, 관리 화면용 API, 배지 이미지 개선 (U11, U12, U16)
 - [x] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
-- [ ] C9. 문서 통합 (U10). 새 문서는 썼다. 큰 원본 몇 개를 마저 대조한 뒤 `apps/` 의 문서를 지운다. [남은 기준](./memory/single-app/docs-merge.md)
-- [ ] C10. `apps/`, `packages/`, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
+- [ ] C9. 문서 통합 (U10). 새 문서는 썼다. 원본은 `apps/` 와 함께 커밋 `c839c9d` 에서 지웠다. 끝까지 견주지 못한 원본 몇 개는 그 앞 커밋에서 본다. [남은 기준](./memory/single-app/docs-merge.md)
+- [x] C10. `apps/`, `packages/`, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
 - [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3). `Dockerfile`, nginx 예시, 수동 실행 워크플로까지 있다. cron 의 설정은 `deploy/crontab` 에 있다. 남은 것은 실제 도메인의 설정, 이미지를 받을 곳, 이전 정적 파일을 남기는 배포 단계, 서버에서 cron 을 켜는 일이다
 
 확인과 전환:

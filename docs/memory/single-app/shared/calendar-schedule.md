@@ -255,7 +255,7 @@ toCalendarEventFormValues(event: CalendarEvent): CalendarEventFormValues
 toCalendarEventChanges(openedWith: CalendarEventFormValues, values: CalendarEventFormValues): CalendarEventChanges
 ```
 
-`hub-calendar.query.ts` 의 hook: `useCalendarEvents`, `useCalendarEventList`, `useCalendarEvent`, `useCreateEvent`, `useUpdateEvent`, `useDeleteEvent`, `useCalendarGroups`, `useCreateGroup`, `useUpdateGroup`, `useDeleteGroup`, `useCalendarSubscription`, `useOrCreateCalendarSubscription`, `useCreateSubscription`, `useRegenerateToken`, `useRegenerateIcsToken`. `queryOptions` 도 이 파일에 둔다. 조회 키는 `src/shared/query/query-key.ts` 의 `HUB_CALENDAR` 에 두고 지금 값을 바꾸지 않는다. 키에 새로 더하는 것은 원본 일정 목록과 일정 하나다.
+`hub-calendar.query.ts` 의 hook: `useCalendarEventList`, `useCreateEvent`, `useUpdateEvent`, `useDeleteEvent`, `useCalendarGroups`, `useCreateGroup`, `useUpdateGroup`, `useDeleteGroup`, `useCalendarSubscription`, `useOrCreateCalendarSubscription`, `useCreateSubscription`, `useRegenerateToken`, `useRegenerateIcsToken`. `queryOptions` 도 이 파일에 둔다. 조회 키는 `src/shared/query/query-key.ts` 의 `HUB_CALENDAR` 에 두고 지금 값을 바꾸지 않는다. 키에 새로 더하는 것은 원본 일정 목록과 일정 하나다.
 
 변경 hook 은 모두 내보내지 않는 `useCalendarMutation` 으로 만든다. `queryKey` 는 여러 조회의 앞부분이어도 된다. 겹친 변경의 수, 되돌릴 값, 마지막에 한 번 다시 받기는 `optimisticMutationOptions` 의 `onMutate` 와 `onSettled` 가 맡고, 응답 전에 키 아래의 모든 조회를 고치는 일만 여기서 한다. `update` 를 넘기지 않으면 화면을 미리 바꾸지 않는다.
 
