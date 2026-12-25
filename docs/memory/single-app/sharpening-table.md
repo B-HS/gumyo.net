@@ -173,6 +173,7 @@
 | `src/features/auth/google-icon.tsx`, `naver-icon.tsx` | 없음 | 없음 | 상표 그림이 없다. 색 코드를 적지 않고 `currentColor` 한 색으로 그린다 |
 | `src/features/auth/login-form.tsx` | `Field` | `FieldGroup`, `Input`, `FormField`, `PasswordInput`, `ActionAlert`, `BusyButton` | 로그인 폼이 없다. 입력 오류와 서버 오류를 입력의 `aria-describedby` 로 잇는다 |
 | `src/features/profile-header/profile-header.tsx` | `UserCard` | `BannerFrame`, `UserAvatar`, `FactTiles`, `PlainText` | `UserCard` 는 소개의 줄바꿈을 지우고 긴 이름을 자르며 아바타 크기가 고정이고 버튼 자리가 없다 |
+| `src/features/sortable-rows/sortable-rows.tsx` | 없음 | 없음 | 순서를 바꾸는 목록이 없다. 화면 낭독 안내를 사이트의 언어로 받는다 |
 | `src/features/image-field/image-field.tsx` | `Attachment` | `BannerFrame`, `SettingsRow`, `BusyButton`, `Button`, `FilePickerInput` | `Attachment` 는 파일 이름과 크기만 받고 미리보기와 고르기 자리가 없다 |
 | `src/shared/ui/banner-frame.tsx` | `AspectRatio` | 없음 | `AspectRatio` 는 비율을 지켜 폭에 따라 높이가 달라진다. 대문은 폭과 관계없이 128px 이고 프로필과 설정의 미리보기가 같은 자르기를 써야 한다 |
 | `src/features/blocked-user-list/blocked-user-list.tsx` | `Item` | `SectionBar`, `RowList`, `UserRow`, `BusyButton`, `EmptyState` | `Item` 은 문자열만 받아 프로필 링크와 행마다의 버튼을 넣지 못한다 |

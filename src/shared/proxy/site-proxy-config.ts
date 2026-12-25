@@ -106,6 +106,10 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         }),
     },
     'resume': { isHubAuthForwarded: true },
+    'rirekisyo': {
+        isHubAuthForwarded: true,
+        session: { protectedPatterns: [/^\/$/, /^\/resume\//], loginPath: '/login', isNextPathOmitted: true },
+    },
     'scan-cropper': {
         resolveLocale: createLocaleRewriter({
             routing: createLocaleRouting({

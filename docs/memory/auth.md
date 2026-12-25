@@ -4,7 +4,7 @@
 
 | 방식 | 사이트 | `/api/auth/*` 가 가는 곳 | 계정이 있는 곳 |
 | --- | --- | --- | --- |
-| hub 세션 | blog, calendar, gumyo, mail, resume, storage, trender | proxy 가 hub 로 넘긴다 | hub |
+| hub 세션 | blog, calendar, gumyo, mail, resume, rirekisyo, storage, trender | proxy 가 hub 로 넘긴다 | hub |
 | 자체 better-auth | iidx-rank, trip | 이 앱의 route | 사이트의 DB |
 | 없음 | badge, keyboard-studio, luck, scan-cropper | 없음 | 없음 |
 

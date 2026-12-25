@@ -59,7 +59,8 @@
 - 본문 그림의 `sizes` 는 blog 글 상세의 칸 폭으로 계산한다. 1024px 이상은 화면에서 344px, 640px 이상은 48px, 그 아래는 32px 을 뺀다. 상세의 왼쪽 칸이나 안쪽 여백을 바꾸면 `markdown-image-sizes.ts` 도 고친다.
 - 그림은 hydration 전에 이미 불러왔거나 실패했을 수 있다. 이때는 `onLoad` 와 `onError` 가 오지 않으므로 `markdown-image.client.tsx` 가 `complete` 와 `naturalWidth` 를 한 번 확인한다.
 - trender 의 저장된 본문은 HTML 과 마크다운이 섞여 있다. 고르는 방법은 [trender 문서](./sites/trender.md)의 함정에 있다.
-- calendar 와 trip 의 AI 답변에서는 그림 구문을 뺀다(`src/features/ai-chat/ai-chat-message.tsx`). 일정 내용이 그림 주소에 실려 밖으로 나갈 수 있다. 마크다운 출력을 합칠 때 빠뜨리지 않는다.
+- calendar, trip, rirekisyo 의 AI 답변은 목록만 `src/features/ai-chat/ai-chat-markdown.tsx` 가 그리고 나머지는 Sharpening 의 `Markdown` 이 그린다. `Markdown` 은 중첩 목록을 풀고 번호를 늘 1 부터 매긴다.
+- calendar, trip, rirekisyo 의 AI 답변에서는 그림 구문을 뺀다(`src/features/ai-chat/ai-chat-message.tsx`). 일정 내용이 그림 주소에 실려 밖으로 나갈 수 있다. 마크다운 출력을 합칠 때 빠뜨리지 않는다.
 
 ## 넘치는 본문
 

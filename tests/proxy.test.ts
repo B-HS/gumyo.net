@@ -51,7 +51,7 @@ const LOCAL_HOME_PATHS = {
     'trip.localhost:3000': '/sites/trip/ko',
 }
 
-const PRODUCTION_HOSTS = [...Object.keys(HOME_PATHS), 'mail.gumyo.net'].toSorted()
+const PRODUCTION_HOSTS = [...Object.keys(HOME_PATHS), 'mail.gumyo.net', 'rirekisyo.gumyo.net'].toSorted()
 
 const COMMON_HEADERS = {
     'x-frame-options': 'DENY',
@@ -178,15 +178,21 @@ describe('파일과 API', () => {
 })
 
 describe('로그인 API', () => {
-    test.each(['blog.gumyo.net', 'calendar.gumyo.net', 'gumyo.net', 'mail.gumyo.net', 'resume.gumyo.net', 'storage.gumyo.net', 'trend.gumyo.net'])(
-        '%s 는 hub 로 넘긴다',
-        (host) => {
-            const response = send(host, '/api/auth/get-session?disableCookieCache=true')
+    test.each([
+        'blog.gumyo.net',
+        'calendar.gumyo.net',
+        'gumyo.net',
+        'mail.gumyo.net',
+        'resume.gumyo.net',
+        'rirekisyo.gumyo.net',
+        'storage.gumyo.net',
+        'trend.gumyo.net',
+    ])('%s 는 hub 로 넘긴다', (host) => {
+        const response = send(host, '/api/auth/get-session?disableCookieCache=true')
 
-            expect(getRewrittenUrl(response)).toBe('http://hub.internal.test:9000/api/auth/get-session?disableCookieCache=true')
-            expectCommonHeaders(response)
-        },
-    )
+        expect(getRewrittenUrl(response)).toBe('http://hub.internal.test:9000/api/auth/get-session?disableCookieCache=true')
+        expectCommonHeaders(response)
+    })
 
     test.each([
         ['iidx.hyns.dev', '/sites/iidx-rank/api/auth/get-session'],
@@ -316,6 +322,9 @@ describe('로그인이 필요한 화면', () => {
         ['trip.gumyo.net', '/boards/free/new', '/login?next=%2Fboards%2Ffree%2Fnew'],
         ['trip.gumyo.net', '/boards/tips/new', '/login?next=%2Fboards%2Ftips%2Fnew'],
         ['trip.gumyo.net', '/boards/free/3/edit', '/login?next=%2Fboards%2Ffree%2F3%2Fedit'],
+        ['rirekisyo.gumyo.net', '/', '/login'],
+        ['rirekisyo.gumyo.net', '/resume/new', '/login'],
+        ['rirekisyo.gumyo.net', '/resume/3/edit?a=1', '/login'],
     ])('%s%s 를 비로그인으로 열면 로그인 화면으로 보낸다', (host, path, expected) => {
         const response = send(host, path)
 
@@ -328,6 +337,15 @@ describe('로그인이 필요한 화면', () => {
         expect(getRewrittenPath(send('trip.gumyo.net', '/trips', { cookie: '__Secure-trip.session_token=a' }))).toBe('/sites/trip/ko/trips')
         expect(getRewrittenPath(send('calendar.gumyo.net', '/calendar', { cookie: 'better-auth.session_token=a' }))).toBe('/sites/calendar/calendar')
         expect(getRedirectPath(send('trip.gumyo.net', '/trips', { cookie: 'better-auth.session_token=a' }))).toStartWith('/login')
+    })
+
+    test('rirekisyo 는 세션 쿠키가 있으면 열고 없는 주소는 로그인 없이 404 로 넘긴다', () => {
+        const cookie = { cookie: '__Secure-better-auth.session_token=a' }
+
+        expect(getRewrittenPath(send('rirekisyo.gumyo.net', '/', cookie))).toBe('/sites/rirekisyo')
+        expect(getRewrittenPath(send('rirekisyo.localhost:3000', '/resume/3', cookie))).toBe('/sites/rirekisyo/resume/3')
+        expect(getRewrittenPath(send('rirekisyo.gumyo.net', '/login'))).toBe('/sites/rirekisyo/login')
+        expect(getRewrittenPath(send('rirekisyo.gumyo.net', '/resumes'))).toBe('/sites/rirekisyo/resumes')
     })
 
     test('쿠키가 있어도 로그인 화면을 연다', () => {

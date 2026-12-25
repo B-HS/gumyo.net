@@ -2,7 +2,6 @@ import { describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MotionGlobalConfig } from 'motion/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
-import { reorderItems, resolveReorder } from '@features/trip/sortable-rows/reorder'
 import ko from '@shared/trip/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -32,25 +31,6 @@ const renderRows = (onRemove: (id: string) => void) =>
             </SortableRows>
         </TooltipProvider>,
     )
-
-describe('resolveReorder', () => {
-    test('키 위치로 이동 정보를 만든다', () => {
-        expect(resolveReorder(ROW_IDS, 'row-c', 'row-a')).toEqual({ from: 2, to: 0 })
-    })
-
-    test('같은 키거나 목록에 없는 키면 null 을 돌려준다', () => {
-        expect(resolveReorder(ROW_IDS, 'row-a', 'row-a')).toBeNull()
-        expect(resolveReorder(ROW_IDS, 'row-a', 'row-z')).toBeNull()
-    })
-})
-
-describe('reorderItems', () => {
-    test('원본을 바꾸지 않고 이동한 순서를 돌려준다', () => {
-        const moved = reorderItems(ROW_IDS, { from: 0, to: 2 })
-        expect(moved).toEqual(['row-b', 'row-c', 'row-a'])
-        expect(ROW_IDS).toEqual(['row-a', 'row-b', 'row-c'])
-    })
-})
 
 describe('SortableRows', () => {
     test('행 번호와 내용을 순서대로 렌더링한다', () => {

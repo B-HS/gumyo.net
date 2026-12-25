@@ -38,6 +38,7 @@ const SHARED_DATA_FOLDERS: Partial<Record<SiteId, string>> = {
     calendar: 'src/entities/hub-calendar',
     mail: 'src/entities/mailbox',
     resume: 'src/entities/web-resume',
+    rirekisyo: 'src/entities/japanese-resume',
     storage: 'src/entities/drive',
 }
 

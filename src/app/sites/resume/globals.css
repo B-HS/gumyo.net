@@ -4,7 +4,7 @@
 
 @source '.';
 @source '../../../{widgets,features,entities,shared}';
-@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,mail,scan-cropper,storage,trender,trip}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,mail,rirekisyo,scan-cropper,storage,trender,trip}';
 
 :root {
     --sp-font-sans:

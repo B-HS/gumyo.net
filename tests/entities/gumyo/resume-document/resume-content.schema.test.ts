@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
-import { createEmptyResumeContent, getResumeContentSchema, RESUME_TYPES } from '@entities/gumyo/resume-document/resume-content.schema'
+import { createEmptyResumeContent, getResumeContentSchema } from '@entities/gumyo/resume-document/resume-content.schema'
+import { RESUME_TYPES } from '@entities/japanese-resume/own-resume.schema'
 import { createWebResume } from '@tests/support/create-web-resume'
 
 test.each(RESUME_TYPES)('%s 의 빈 틀은 자기 스키마를 그대로 통과한다', (type) => {

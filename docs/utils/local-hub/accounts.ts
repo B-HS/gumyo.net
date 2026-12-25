@@ -52,6 +52,7 @@ const COOKIE_FACTORIES: Partial<Record<SiteId, (slot: Slot, role: SignedInRole) 
     'gumyo': createHubCookies,
     'iidx-rank': createSignedOwnCookies(HUB_SESSION_COOKIE),
     'resume': createHubCookies,
+    'rirekisyo': createHubCookies,
     'storage': createHubCookies,
     'trender': createTrenderCookies,
     'trip': createSignedOwnCookies(TRIP_SESSION_COOKIE),

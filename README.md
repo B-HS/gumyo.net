@@ -1,22 +1,23 @@
 # gumyo.net
 
-개인 웹사이트 13개를 담은 Next.js 앱이다. 앱은 하나이고 도메인은 사이트마다 따로 둔다.
+개인 웹사이트 14개를 담은 Next.js 앱이다. 앱은 하나이고 도메인은 사이트마다 따로 둔다.
 
-| 사이트                  | 주소                                             | 하는 일                                  |
-| ----------------------- | ------------------------------------------------ | ---------------------------------------- |
-| Badge                   | [badge.hyns.dev](https://badge.hyns.dev)         | README 배지 만들기                       |
-| Blog                    | [blog.gumyo.net](https://blog.gumyo.net)         | 글과 로그                                |
-| BCalendar               | [calendar.gumyo.net](https://calendar.gumyo.net) | 일정 관리                                |
-| gumyo.net               | [gumyo.net/manage](https://gumyo.net/manage)     | 여러 사이트의 자료 관리와 정책           |
-| IIDX Rank               | [iidx.hyns.dev](https://iidx.hyns.dev)           | beatmania IIDX SP ☆12 난이도표와 기록    |
-| Keyboard Studio         | [keyboard.gumyo.net](https://keyboard.gumyo.net) | 키보드 배열과 기판 설계                  |
-| 로또 6/45               | [luck.gumyo.net](https://luck.gumyo.net)         | 회차별 당첨번호                          |
-| Mail                    | [mail.gumyo.net](https://mail.gumyo.net)         | 여러 메일 계정을 한 화면에서 쓰는 웹메일 |
-| Resume                  | [resume.gumyo.net](https://resume.gumyo.net)     | 웹 이력서                                |
-| Photo Scanner & Cropper | [photo.hyns.dev](https://photo.hyns.dev)         | 사진 속 문서를 반듯한 스캔으로 저장      |
-| Storage                 | [storage.gumyo.net](https://storage.gumyo.net)   | 파일 보관함                              |
-| Trender                 | [trend.gumyo.net](https://trend.gumyo.net)       | 기술 기사 모음                           |
-| Trip                    | [trip.gumyo.net](https://trip.gumyo.net)         | 여행 일정                                |
+| 사이트                  | 주소                                               | 하는 일                                  |
+| ----------------------- | -------------------------------------------------- | ---------------------------------------- |
+| Badge                   | [badge.hyns.dev](https://badge.hyns.dev)           | README 배지 만들기                       |
+| Blog                    | [blog.gumyo.net](https://blog.gumyo.net)           | 글과 로그                                |
+| BCalendar               | [calendar.gumyo.net](https://calendar.gumyo.net)   | 일정 관리                                |
+| gumyo.net               | [gumyo.net/manage](https://gumyo.net/manage)       | 여러 사이트의 자료 관리와 정책           |
+| IIDX Rank               | [iidx.hyns.dev](https://iidx.hyns.dev)             | beatmania IIDX SP ☆12 난이도표와 기록    |
+| Keyboard Studio         | [keyboard.gumyo.net](https://keyboard.gumyo.net)   | 키보드 배열과 기판 설계                  |
+| 로또 6/45               | [luck.gumyo.net](https://luck.gumyo.net)           | 회차별 당첨번호                          |
+| Mail                    | [mail.gumyo.net](https://mail.gumyo.net)           | 여러 메일 계정을 한 화면에서 쓰는 웹메일 |
+| Resume                  | [resume.gumyo.net](https://resume.gumyo.net)       | 웹 이력서                                |
+| 履歴書ジェネレーター    | [rirekisyo.gumyo.net](https://rirekisyo.gumyo.net) | 일본식 이력서 만들기와 인쇄              |
+| Photo Scanner & Cropper | [photo.hyns.dev](https://photo.hyns.dev)           | 사진 속 문서를 반듯한 스캔으로 저장      |
+| Storage                 | [storage.gumyo.net](https://storage.gumyo.net)     | 파일 보관함                              |
+| Trender                 | [trend.gumyo.net](https://trend.gumyo.net)         | 기술 기사 모음                           |
+| Trip                    | [trip.gumyo.net](https://trip.gumyo.net)           | 여행 일정                                |
 
 ## 사이트
 
@@ -65,6 +66,10 @@ Gmail, Naver, Daum, IMAP 계정의 메일을 읽고 쓴다. 대화 묶음, 서�
 ### Resume
 
 한국어, 영어, 일본어로 보는 웹 이력서다. 인쇄하면 제출용 문서가 되고, 관리자로 로그인하면 화면에서 바로 고친다.
+
+### 履歴書ジェネレーター
+
+일본식 이력서(履歴書)와 경력서(職務経歴書)를 칸마다 채워 저장하고 A4 로 인쇄한다. 저장한 문서의 내용을 AI 도우미에게 물을 수 있다. 로그인해야 쓰고 화면은 일본어다.
 
 ### Photo Scanner & Cropper
 

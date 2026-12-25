@@ -82,6 +82,14 @@ export const SITES = {
         defaultLocale: 'ko',
         localePathPrefix: { ko: '/ko', ja: '/jp', en: '/en' },
     },
+    'rirekisyo': {
+        name: '履歴書ジェネレーター',
+        origin: 'https://rirekisyo.gumyo.net',
+        envPrefix: 'RIREKISYO_',
+        originOverride: 'always',
+        defaultLocale: 'ja',
+        localePathPrefix: {},
+    },
     'scan-cropper': {
         name: 'Photo Scanner & Cropper',
         origin: 'https://photo.hyns.dev',

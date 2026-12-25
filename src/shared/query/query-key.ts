@@ -6,6 +6,8 @@ const createDriveKey = (userId: string) => ['drive', userId] as const
 const createDriveFolderKey = (userId: string) => [...createDriveKey(userId), 'folders'] as const
 const createDriveAssetKey = (userId: string) => [...createDriveKey(userId), 'assets'] as const
 
+const JAPANESE_RESUME_KEY = ['viewer', 'japanese-resume'] as const
+
 const MAILBOX_FOLDER_KEY = ['mailbox', 'folders'] as const
 const MAILBOX_MESSAGE_KEY = ['mailbox', 'messages'] as const
 
@@ -51,6 +53,12 @@ export const QUERY_KEY = {
         ASSET_LIST: (userId: string, query: HubQuery) => [...createDriveAssetKey(userId), 'list', query] as const,
         ASSET_DETAIL: (userId: string, assetId: number) => [...createDriveAssetKey(userId), 'detail', assetId] as const,
         QUOTA: (userId: string) => [...createDriveKey(userId), 'quota'] as const,
+    },
+    JAPANESE_RESUME: {
+        ALL: JAPANESE_RESUME_KEY,
+        LIST: [...JAPANESE_RESUME_KEY, 'list'],
+        CONTENTS: [...JAPANESE_RESUME_KEY, 'contents'],
+        DETAIL: (id: number) => [...JAPANESE_RESUME_KEY, 'detail', id] as const,
     },
     MAILBOX: {
         ACCOUNTS: ['mailbox', 'accounts'],

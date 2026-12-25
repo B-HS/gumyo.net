@@ -1,0 +1,413 @@
+.document-paper {
+    overflow-wrap: normal;
+    word-break: normal;
+    color-scheme: light;
+    font-family: var(--font-noto-serif-jp), 'Yu Mincho', serif;
+}
+
+.resume-paper {
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #000;
+}
+.resume-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 16px;
+    padding: 15mm 12mm;
+    background: #fff;
+    box-shadow: var(--sp-shadow-md);
+    box-sizing: border-box;
+}
+.resume-paper table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+.resume-paper td,
+.resume-paper th {
+    border: 1px solid #000;
+    padding: 3px 6px;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+    font-weight: 400;
+}
+.resume-paper .resume-label {
+    font-size: 8.5pt;
+    text-align: left;
+    white-space: nowrap;
+}
+.resume-paper .resume-small {
+    font-size: 8.5pt;
+}
+.resume-paper .resume-dashed-bottom {
+    border-bottom-style: dashed;
+}
+.resume-paper .resume-pre {
+    white-space: pre-line;
+}
+.resume-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42mm;
+}
+.resume-title-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+.resume-title {
+    font-size: 18pt;
+    font-weight: 700;
+    letter-spacing: 10px;
+    margin: 0;
+}
+.resume-date {
+    font-size: 10pt;
+}
+.resume-name-table {
+    border: 2px solid #000;
+    border-bottom: 0;
+}
+.resume-paper .resume-name-value {
+    font-size: 16pt;
+    height: 12mm;
+}
+.resume-paper .resume-birth-value {
+    font-size: 12pt;
+    height: 10mm;
+}
+.resume-photo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+.resume-photo-box {
+    width: 30mm;
+    height: 40mm;
+    border: 1px dashed #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+.resume-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.resume-address-table {
+    border: 2px solid #000;
+    border-top: 0;
+}
+.resume-paper .resume-inline-label {
+    display: inline-block;
+    width: 20mm;
+}
+.resume-address-table tr:first-child .resume-contact-cell {
+    border-top: 2px solid #000;
+}
+.resume-paper .resume-address-value {
+    font-size: 12pt;
+    min-height: 10mm;
+}
+.resume-paper .resume-contact-cell {
+    padding: 0;
+    vertical-align: top;
+}
+.resume-paper .resume-contact-part {
+    padding: 3px 6px;
+    font-size: 8.5pt;
+    overflow-wrap: anywhere;
+}
+.resume-paper .resume-contact-part + .resume-contact-part {
+    border-top: 1px dashed #000;
+}
+.resume-paper .resume-section {
+    margin-top: 10px;
+}
+.resume-paper .resume-history {
+    border: 2px solid #000;
+}
+.resume-paper .resume-history td {
+    font-size: 10.5pt;
+    height: 7mm;
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+.resume-paper .resume-history th {
+    font-size: 8.5pt;
+    text-align: center;
+    height: 6mm;
+}
+.resume-paper .resume-history .resume-col-year {
+    width: 21mm;
+    text-align: center;
+}
+.resume-paper .resume-history .resume-col-month {
+    width: 14mm;
+    text-align: center;
+}
+.resume-paper .resume-history .resume-heading {
+    text-align: center;
+}
+.resume-paper .resume-history .resume-end {
+    text-align: right;
+    padding-right: 12px;
+}
+.resume-paper .resume-info {
+    border: 2px solid #000;
+}
+.resume-paper .resume-info td {
+    vertical-align: top;
+    height: 15mm;
+}
+.resume-paper .resume-info-value {
+    display: block;
+    text-align: center;
+    font-size: 12pt;
+    margin-top: 4px;
+}
+.resume-paper .resume-box {
+    border: 2px solid #000;
+    padding: 4px 8px;
+}
+.resume-paper .resume-box-body {
+    font-size: 11pt;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+    margin-top: 4px;
+}
+.resume-paper .resume-promotion {
+    min-height: 110mm;
+}
+.resume-paper .resume-objective {
+    min-height: 40mm;
+}
+
+.cv-sheet {
+    max-width: 210mm;
+    margin: 16px auto 0;
+    padding: 25mm 20mm;
+    background: #fff;
+    box-shadow: var(--sp-shadow-md);
+    overflow-x: auto;
+}
+
+.cv-paper {
+    color: oklch(0.145 0 0);
+    font-size: 10.5pt;
+    line-height: 1.6;
+}
+.cv-paper table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.cv-paper td,
+.cv-paper th {
+    border: 1px solid #000;
+    padding: 5px 8px;
+    vertical-align: middle;
+    overflow-wrap: break-word;
+}
+.cv-paper th {
+    background: none;
+    font-weight: 700;
+    text-align: center;
+    font-size: 10.5pt;
+}
+
+.cv-paper .cv-thick-top {
+    border-top: 2px solid #000;
+}
+.cv-paper .cv-thick-bottom {
+    border-bottom: 2px solid #000;
+}
+.cv-paper .cv-thick-left {
+    border-left: 2px solid #000;
+}
+.cv-paper .cv-thick-right {
+    border-right: 2px solid #000;
+}
+.cv-paper .cv-pre {
+    white-space: pre-line;
+}
+.cv-paper .cv-top {
+    vertical-align: top;
+}
+.cv-paper .cv-center {
+    text-align: center;
+}
+.cv-paper .cv-section-title {
+    font-size: 14pt;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    margin: 20px 0 8px;
+    padding-bottom: 2px;
+}
+.cv-paper .cv-title {
+    font-size: 18pt;
+    font-weight: 700;
+    font-family: 'Noto Sans JP', sans-serif;
+    text-align: center;
+    letter-spacing: 8px;
+    margin-bottom: 8px;
+}
+.cv-paper .cv-profile-name {
+    font-size: 14pt;
+    font-weight: 700;
+    text-align: center;
+}
+.cv-paper .cv-header-label {
+    background: #e8e8e8;
+    font-weight: 700;
+    white-space: nowrap;
+    font-family: 'Noto Sans JP', sans-serif;
+}
+.cv-paper .cv-row-label {
+    background: #e8e8e8;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    width: 50px;
+    font-family: 'Noto Sans JP', sans-serif;
+}
+
+.cv-paper .cv-divider {
+    border-top: 1px solid #000;
+    margin: 8px -8px;
+}
+.cv-paper .cv-date-line {
+    text-align: right;
+    margin-bottom: 8px;
+    font-size: 10.5pt;
+}
+.cv-paper .cv-summary-box {
+    border: 2px solid #000;
+    padding: 5px 8px;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+}
+.cv-paper .cv-job {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 50px 155px;
+    border: 2px solid #000;
+    margin-bottom: 16px;
+}
+.cv-paper .cv-job > div {
+    padding: 5px 8px;
+    border-right: 1px solid #000;
+    border-bottom: 1px solid #000;
+    overflow-wrap: break-word;
+}
+.cv-paper .cv-job .cv-job-title {
+    grid-column: span 3;
+    font-weight: 700;
+}
+.cv-paper .cv-job .cv-job-last-col,
+.cv-paper .cv-job .cv-job-title {
+    border-right: none;
+}
+.cv-paper .cv-job .cv-job-last-row {
+    border-bottom: none;
+}
+.cv-paper .cv-job .cv-job-content {
+    grid-column: span 2;
+    white-space: pre-line;
+}
+.cv-paper .cv-job .cv-job-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.cv-paper .cv-job .cv-job-label {
+    font-weight: 500;
+    text-align: center;
+    background: #f5f5f5;
+    font-family: 'Noto Sans JP', sans-serif;
+    white-space: nowrap;
+}
+.cv-paper .cv-job .cv-job-period-label {
+    text-align: center;
+    font-weight: 500;
+}
+.cv-paper .cv-summary-box,
+.cv-paper .cv-job,
+.cv-paper .cv-job > div {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.cv-paper .cv-small {
+    font-size: 9pt;
+}
+.cv-paper .cv-experience {
+    margin-top: 8px;
+    table-layout: fixed;
+}
+
+@page {
+    size: A4;
+    margin: 15mm 12mm;
+}
+
+@media print {
+    :root:has(.document-paper) {
+        --sp-background: #fff !important;
+        background: #fff !important;
+        color-scheme: light !important;
+    }
+    .cv-sheet {
+        max-width: none;
+        padding: 0;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .resume-sheet {
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+    .resume-sheet + .resume-sheet {
+        break-before: page;
+    }
+    .resume-paper tr,
+    .resume-head,
+    .resume-address-table,
+    .resume-info,
+    .resume-box {
+        break-inside: avoid;
+    }
+    .resume-paper thead tr {
+        break-after: avoid;
+    }
+    .resume-paper thead {
+        display: table-row-group;
+    }
+    .resume-paper .resume-box {
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+    }
+
+    .cv-paper {
+        orphans: 3;
+        widows: 3;
+    }
+    .cv-paper thead {
+        display: table-row-group;
+    }
+    .cv-paper thead tr {
+        break-after: avoid;
+    }
+    .cv-paper tr,
+    .cv-paper .cv-job {
+        break-inside: avoid;
+    }
+    .cv-paper .cv-section-title {
+        break-after: avoid;
+    }
+}

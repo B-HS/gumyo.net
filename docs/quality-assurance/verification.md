@@ -31,7 +31,7 @@
 
 순서:
 
-- [ ] 새 API 가 든 hub 를 먼저 배포했다. blog, calendar, gumyo, mail, storage, trender 의 화면이 새 응답을 전제로 한다. DB 의 열을 더하는 일은 hub 배포보다 먼저 한다
+- [ ] 새 API 가 든 hub 를 먼저 배포했다. blog, calendar, gumyo, mail, rirekisyo, storage, trender 의 화면이 새 응답을 전제로 한다. DB 의 열을 더하는 일은 hub 배포보다 먼저 한다
 - [ ] 이미지를 만들 때 `NEXT_PUBLIC_HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `TRIP_R2_PUBLIC_BASE_URL`, `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 를 넣었다
 - [ ] 사이트를 모두 합친 빌드에서 타입 검사, 시험, [응답 검사](../utils/site-check/README.md), [scan-cropper 의 오프라인 검사](../utils/site-check/README.md)를 통과했다. 오프라인 저장 목록에 다른 사이트의 파일이 없다
 - [ ] 옛 `vercel.app` 주소로 배지를 부르는 README 를 새 주소로 바꿨다. 그 전에는 Vercel 프로젝트를 지우지 않는다

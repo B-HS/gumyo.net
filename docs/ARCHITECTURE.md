@@ -4,7 +4,7 @@
 
 ## 한눈에 보기
 
-- 사이트 13개가 레포 루트의 Next.js 앱 하나에 있다. 도메인은 사이트마다 따로 둔다. [결정](./acknowledge/2026-12-25-single-app.md)
+- 사이트 14개가 레포 루트의 Next.js 앱 하나에 있다. 도메인은 사이트마다 따로 둔다. [결정](./acknowledge/2026-12-25-single-app.md)
 - 코드는 `src/{app,widgets,features,entities,shared}` 에 있다. 폴더와 파일의 이름은 [구조 문서](./memory/single-app/structure.md)에 있다.
 - 결과물은 컨테이너 하나이고 서버 한 대에서 nginx 뒤에 띄운다. 이미지는 서버 밖에서 만든다.
 - 디자인은 npm 에 배포된 Sharpening(`@sharpening/core`, `@sharpening/css`)을 쓴다. Sharpening 의 코드는 이 레포에 없다. [적용 방향](./acknowledge/2026-12-23-sharpening-direction.md)
@@ -25,6 +25,7 @@
 | [`luck`](./memory/sites/luck.md) | 로또 회차 조회 | libSQL | 없음 | luck.gumyo.net |
 | [`mail`](./memory/sites/mail.md) | 웹메일 | hub | hub | mail.gumyo.net |
 | [`resume`](./memory/sites/resume.md) | 제출용 이력서 | hub | hub 세션만 읽는다 | resume.gumyo.net |
+| [`rirekisyo`](./memory/sites/rirekisyo.md) | 일본식 이력서와 경력서 만들기, 인쇄 | hub | hub | rirekisyo.gumyo.net |
 | [`scan-cropper`](./memory/sites/scan-cropper.md) | 사진 자르기와 스캔, PWA | 서버로 보내지 않는다 | 없음 | photo.hyns.dev |
 | [`storage`](./memory/sites/storage.md) | 파일 보관함 | hub, 업로드 서버 | hub | storage.gumyo.net |
 | [`trender`](./memory/sites/trender.md) | 기술 기사 모음 | hub | hub | trend.gumyo.net |
