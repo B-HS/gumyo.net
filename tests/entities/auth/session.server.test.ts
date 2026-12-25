@@ -1,0 +1,159 @@
+import { afterAll, afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { withoutDom } from '@tests/support/without-dom'
+
+await withoutDom()
+
+const react = await import('react')
+
+const USER = { id: 'user-1', name: '홍길동', email: 'hong@example.com', image: null, role: 'admin' }
+const SESSION_COOKIE = { name: 'better-auth.session_token', value: 'token' }
+const CLOSED_URL = 'http://127.0.0.1:1'
+const SESSION_TIMEOUT_MS = 5000
+const SHORT_TIMEOUT_MS = 50
+
+const rememberedResults = new Map<unknown, unknown>()
+let cookieList = [SESSION_COOKIE]
+
+const rememberResult = (read: () => unknown) => () => {
+    if (!rememberedResults.has(read)) rememberedResults.set(read, read())
+    return rememberedResults.get(read)
+}
+
+mock.module('react', () => ({ ...react, cache: rememberResult }))
+mock.module('next/headers', () => ({
+    cookies: async () => ({ getAll: () => cookieList }),
+    headers: async () => new Headers({ 'X-Forwarded-For': '203.0.113.7' }),
+}))
+
+const { getHubSession } = await import('@entities/auth/session.server')
+
+const respond = mock<(request: { path: string; cookie: string | null }) => Response | Promise<Response>>()
+const server = Bun.serve({
+    port: 0,
+    hostname: '127.0.0.1',
+    fetch: ({ url, headers }) => {
+        const { pathname, search } = new URL(url)
+        return respond({ path: `${pathname}${search}`, cookie: headers.get('Cookie') })
+    },
+})
+const logError = spyOn(console, 'error')
+
+const createTimeoutSignal = AbortSignal.timeout.bind(AbortSignal)
+
+const createUnfinishedResponse = () =>
+    new Response(new ReadableStream({ start: (controller) => controller.enqueue(new TextEncoder().encode('{"user":')) }))
+
+const readLog = () => logError.mock.calls.flat().join('\n')
+
+beforeEach(() => {
+    rememberedResults.clear()
+    cookieList = [SESSION_COOKIE]
+    process.env.HUB_API_URL = server.url.origin
+    respond.mockReset()
+    respond.mockImplementation(() => Response.json({ session: { id: 'session-1' }, user: USER }))
+    logError.mockReset()
+    logError.mockImplementation(() => undefined)
+})
+
+afterEach(() => {
+    delete process.env.HUB_API_URL
+})
+
+afterAll(() => {
+    logError.mockRestore()
+    return server.stop(true)
+})
+
+describe('세션 쿠키', () => {
+    test.each([
+        [[]],
+        [[{ name: 'theme', value: 'dark' }]],
+        [[{ name: 'better-auth.session_data', value: 'data' }]],
+        [[{ name: 'trip.session_token', value: 'token' }]],
+    ])('%j 만 있으면 hub 를 부르지 않는다', async (cookies) => {
+        cookieList = cookies
+
+        expect(await getHubSession()).toBeNull()
+        expect(respond).not.toHaveBeenCalled()
+    })
+
+    test.each(['better-auth.session_token', '__Secure-better-auth.session_token'])('%s 가 있으면 그 쿠키로 읽는다', async (name) => {
+        cookieList = [{ name, value: 'token' }]
+
+        expect(await getHubSession()).toEqual({ user: USER })
+        expect(respond.mock.lastCall?.[0].cookie).toBe(`${name}=token`)
+    })
+})
+
+describe('hub 요청', () => {
+    test('서버에서 읽을 때는 세션을 연장하지 않는다', async () => {
+        await getHubSession()
+
+        expect(respond.mock.lastCall?.[0].path).toBe('/api/auth/get-session?disableRefresh=true')
+    })
+
+    test('한 요청에서 여러 번 불러도 hub 요청은 한 번이다', async () => {
+        expect(await Promise.all([getHubSession(), getHubSession()])).toEqual([{ user: USER }, { user: USER }])
+        expect(await getHubSession()).toEqual({ user: USER })
+        expect(respond).toHaveBeenCalledTimes(1)
+    })
+
+    test('만료된 쿠키는 기록 없이 null 이다', async () => {
+        respond.mockImplementation(() => Response.json(null))
+
+        expect(await getHubSession()).toBeNull()
+        expect(logError).not.toHaveBeenCalled()
+    })
+})
+
+describe('실패', () => {
+    test('응답이 스키마와 다르면 null 이고 이름과 이메일 없이 이유를 남긴다', async () => {
+        respond.mockImplementation(() => Response.json({ user: { ...USER, id: 1 } }))
+
+        expect(await getHubSession()).toBeNull()
+        expect(readLog()).toContain('user.id')
+        expect(readLog()).not.toContain(USER.name)
+        expect(readLog()).not.toContain(USER.email)
+    })
+
+    test.each([
+        ['오류 응답', () => Response.json({ message: USER.email, code: 'FAILED_TO_GET_SESSION' }, { status: 500 }), '(500)'],
+        ['요청 제한', () => new Response(null, { status: 429 }), 'RATE_LIMITED (429)'],
+        ['JSON 이 아닌 응답', () => new Response(`<p>${USER.email}</p>`), 'INVALID_RESPONSE'],
+    ])('%s 은 null 이고 코드와 상태만 남긴다', async (_name, createResponse, reason) => {
+        respond.mockImplementation(createResponse)
+
+        expect(await getHubSession()).toBeNull()
+        expect(readLog()).toContain(reason)
+        expect(readLog()).not.toContain(USER.email)
+    })
+
+    test('hub 에 연결하지 못하면 null 이고 이유를 남긴다', async () => {
+        process.env.HUB_API_URL = CLOSED_URL
+
+        expect(await getHubSession()).toBeNull()
+        expect(readLog()).toContain('NETWORK (0)')
+    })
+
+    test.each([
+        ['답하지 않으면', () => new Promise<Response>(() => undefined)],
+        ['본문을 끝내지 않으면', createUnfinishedResponse],
+    ])('hub 가 연결만 받고 %s 제한 시간 뒤에 null 이고 이유를 남긴다', async (_name, createResponse) => {
+        const timeoutSpy = spyOn(AbortSignal, 'timeout').mockImplementation(() => createTimeoutSignal(SHORT_TIMEOUT_MS))
+        respond.mockImplementation(createResponse)
+
+        expect(await getHubSession()).toBeNull()
+        expect(respond).toHaveBeenCalledTimes(1)
+        expect(timeoutSpy.mock.calls).toEqual([[SESSION_TIMEOUT_MS]])
+        expect(readLog()).toContain('NETWORK (0)')
+        timeoutSpy.mockRestore()
+    })
+
+    test('Next 의 렌더링 신호는 삼키지 않고 다시 던진다', async () => {
+        const signal = Object.assign(new Error('Dynamic server usage'), { digest: 'DYNAMIC_SERVER_USAGE' })
+        const fetchSpy = spyOn(globalThis, 'fetch').mockRejectedValueOnce(signal)
+
+        await expect(getHubSession()).rejects.toBe(signal)
+        fetchSpy.mockRestore()
+    })
+})
