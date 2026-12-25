@@ -10,7 +10,7 @@ export type QuadSize = {
     height: number
 }
 
-export type Matrix3 = readonly [number, number, number, number, number, number, number, number, number]
+type Matrix3 = readonly [number, number, number, number, number, number, number, number, number]
 
 const HOMOGRAPHY_UNKNOWN_COUNT = 8
 const AUGMENTED_ROW_LENGTH = 9

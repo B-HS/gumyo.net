@@ -13,7 +13,6 @@ const getSession = mock<() => Promise<Session | null>>(async () => MEMBER)
 mock.module('@entities/iidx-rank/auth/auth.server', () => ({ getSession }))
 
 const { requireWriter } = await import('@entities/iidx-rank/auth/require-writer')
-const { withSession } = await import('@entities/iidx-rank/auth/with-session.server')
 
 const ORIGIN = FIXED_ENV.IIDX_BETTER_AUTH_URL
 const createRequest = (headers: Record<string, string>) => new Request(`${ORIGIN}/api/records`, { method: 'PATCH', headers })
@@ -40,7 +39,6 @@ test('비로그인은 401 이다', async () => {
     getSession.mockResolvedValue(null)
 
     expect(await readFailure(await requireWriter(createRequest({ Origin: ORIGIN })))).toEqual([401, 'AUTH_REQUIRED'])
-    expect((await withSession(async () => new Response())(createRequest({}), undefined)).status).toBe(401)
 })
 
 test('관리자만 하는 쓰기는 회원에게 403 이고 관리자는 통과한다', async () => {

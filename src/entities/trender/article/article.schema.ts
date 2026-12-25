@@ -19,8 +19,6 @@ const articleDetailSchema = articleListItemSchema
     .omit({ sourceValue: true })
     .extend({ content: z.string().nullable(), url: z.string(), keywords: z.array(z.string()) })
 
-export type ArticleDetail = z.infer<typeof articleDetailSchema>
-
 export const articlePageApiSchema = createApiDataSchema(z.object({ articles: z.array(articleListItemSchema), nextCursor: z.string().nullable() }))
 
 export type ArticlePage = z.infer<typeof articlePageApiSchema>

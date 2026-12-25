@@ -50,13 +50,6 @@ test('소개 대신 다른 내용을 오른쪽에, 덧붙일 구역을 로그인
     expect(within(screen.getByRole('region', { name: '로그인' })).queryByText('비밀 댓글')).toBeNull()
 })
 
-test('밖에서 정한 제목 id 를 쓴다', () => {
-    render(<LoginLayout {...PROPS} titleId='login-title' />)
-
-    expect(screen.getByRole('heading', { level: 1 }).id).toBe('login-title')
-    expect(screen.getByRole('region', { name: '로그인' }).getAttribute('aria-labelledby')).toBe('login-title')
-})
-
 test('소개의 제목은 자르지 않고 한 줄로 줄인 설명은 전체를 title 로 남긴다', () => {
     render(<LoginLayout {...PROPS} />)
 

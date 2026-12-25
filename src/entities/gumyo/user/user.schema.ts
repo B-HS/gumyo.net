@@ -8,8 +8,6 @@ export type UserRole = (typeof USER_ROLES)[number]
 
 export const USER_SORTS = ['createdAt', 'email', 'name', 'storageUsed'] as const
 
-export type UserSort = (typeof USER_SORTS)[number]
-
 const DEFAULT_BAN_REASON = 'No reason'
 const EMPTY_BAN_REASON_TEXT = '사유 없음'
 

@@ -4,8 +4,8 @@ import { PostHeader } from '@features/board/post-header'
 
 describe('PostHeader', () => {
     test('제목은 기본이 h1 이고 위에 화면 제목이 있으면 h2 로 바꾼다', () => {
-        const { rerender } = render(<PostHeader title='짐은 어디에 맡기나요' titleId='post-title' />)
-        expect(screen.getByRole('heading', { level: 1, name: '짐은 어디에 맡기나요' }).id).toBe('post-title')
+        const { rerender } = render(<PostHeader title='짐은 어디에 맡기나요' />)
+        expect(screen.getByRole('heading', { level: 1, name: '짐은 어디에 맡기나요' })).toBeDefined()
 
         rerender(<PostHeader title='짐은 어디에 맡기나요' titleTag='h2' />)
         expect(screen.getByRole('heading', { level: 2 })).toBeDefined()

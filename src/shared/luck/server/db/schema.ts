@@ -44,7 +44,5 @@ export const lottoResults = sqliteTable('lotto_results', {
     totalWinners: integer('total_winners'),
     gameSeqNo: integer('game_seq_no'),
 })
-
-export type Episode = typeof episodes.$inferSelect
 export type LottoResult = typeof lottoResults.$inferSelect
 export type NewLottoResult = typeof lottoResults.$inferInsert

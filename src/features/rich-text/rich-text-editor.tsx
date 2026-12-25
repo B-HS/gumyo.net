@@ -19,7 +19,7 @@ import type { RichTextPolicy } from '@shared/lib/rich-text/rich-text-policy'
 import { RICH_TEXT_NODE_TYPE } from '@shared/lib/rich-text/rich-text.constant'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
-export type RichTextEditorHandle = { focus: () => void }
+type RichTextEditorHandle = { focus: () => void }
 
 export type RichTextEditorProps = {
     /** Moves the focus to the body, such as after a failed check. */

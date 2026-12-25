@@ -8,19 +8,19 @@ export type SegmentedOption<T extends string> = { value: T; label: ReactNode; ar
 
 export type SegmentedControlProps<T extends string> = Pick<
     ToggleGroupProps,
-    'variant' | 'size' | 'disabled' | 'className' | 'aria-label' | 'aria-labelledby'
+    'variant' | 'disabled' | 'className' | 'aria-label' | 'aria-labelledby'
 > & {
     options: readonly SegmentedOption<T>[]
     value: T
     onChange: (value: T) => void
-    columns?: 2 | 3 | 4
+    columns?: 3 | 4
     isFullWidth?: boolean
     /** Selects an option as soon as the arrow keys reach it, like a native radio group. */
     isSelectedOnFocus?: boolean
     itemClassName?: string
 }
 
-const COLUMN_CLASS_NAME = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' } as const
+const COLUMN_CLASS_NAME = { 3: 'grid-cols-3', 4: 'grid-cols-4' } as const
 const SHRINKING_ITEM_CLASS_NAME = 'min-w-0 px-1 whitespace-nowrap'
 
 export const SegmentedControl = <T extends string>({

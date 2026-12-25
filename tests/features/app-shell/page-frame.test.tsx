@@ -18,7 +18,7 @@ const publicFrame = (props: ComponentProps<typeof PageFrame>) => (
 )
 
 const shellFrame = (props: ComponentProps<typeof PageFrame>, openMobile = () => undefined) => (
-    <AppSidebarContext value={{ isCollapsed: false, isMobile: true, labels: LABELS, toggle: openMobile, openMobile, closeMobile: () => undefined }}>
+    <AppSidebarContext value={{ isCollapsed: false, labels: LABELS, openMobile, closeMobile: () => undefined }}>
         {publicFrame(props)}
     </AppSidebarContext>
 )

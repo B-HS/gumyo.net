@@ -6,21 +6,14 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { BarLine } from '@shared/ui/bar-button'
 import { BarIconButton, type BarIconButtonProps } from '@shared/ui/bar-icon-button'
 
-export type EditorToolbarButtonProps = Omit<BarIconButtonProps, 'text' | 'line' | 'href' | 'linkComponent'> & { text?: string; line?: BarLine }
+export type EditorToolbarButtonProps = Omit<BarIconButtonProps, 'text' | 'line' | 'href' | 'linkComponent' | 'tooltipSide' | 'hasTooltip'> & {
+    text?: string
+    line?: BarLine
+}
 
 const TEXT_CELL_CLASS = 'w-10 text-2xs sm:w-auto sm:min-w-20 sm:px-2.5'
 
-export const EditorToolbarButton: FC<EditorToolbarButtonProps> = ({
-    text,
-    line = 'end',
-    tooltipSide = 'top',
-    isWide = false,
-    hint,
-    hasTooltip = text === undefined || hint !== undefined,
-    disabled,
-    className,
-    ...props
-}) => (
+export const EditorToolbarButton: FC<EditorToolbarButtonProps> = ({ text, line = 'end', isWide = false, hint, disabled, className, ...props }) => (
     <Toolbar.Button asChild disabled={disabled}>
         <BarIconButton
             data-slot='editor-toolbar-button'
@@ -28,8 +21,8 @@ export const EditorToolbarButton: FC<EditorToolbarButtonProps> = ({
             hint={hint}
             line={line}
             isWide={isWide}
-            tooltipSide={tooltipSide}
-            hasTooltip={hasTooltip}
+            tooltipSide='top'
+            hasTooltip={text === undefined || hint !== undefined}
             className={cn(!isWide && 'w-9', text !== undefined && TEXT_CELL_CLASS, className)}
             {...props}
         />

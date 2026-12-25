@@ -5,7 +5,7 @@ const DAY_NUMBER_PAD = '0'
 const DEFAULT_LOCALE = 'ko'
 const WEEKDAY_SEPARATOR = '–'
 
-export type TripDateRangeSource = { startDate: string; endDate: string }
+type TripDateRangeSource = { startDate: string; endDate: string }
 
 const formatWeekday = (date: string, locale: string) =>
     new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))

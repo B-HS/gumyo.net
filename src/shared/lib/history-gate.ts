@@ -1,5 +1,5 @@
 /** Returns true to stop the move before the router sees it. */
-export type HistoryMoveHandler = () => boolean
+type HistoryMoveHandler = () => boolean
 
 const handlers = new Set<HistoryMoveHandler>()
 

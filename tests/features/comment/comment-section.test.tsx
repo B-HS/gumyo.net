@@ -39,11 +39,4 @@ describe('CommentSection', () => {
         expect(screen.queryByRole('list')).toBeNull()
         expect(screen.getByRole('form')).toBeDefined()
     })
-
-    test('쪽을 바꾸는 동안 이전 댓글을 남기고 쪽 이동은 흐려지는 구역 밖에 둔다', () => {
-        renderSection({ isRefreshing: true, footer: <nav aria-label='댓글 쪽 이동' /> })
-        const region = screen.getByText('첫 댓글').closest('[aria-busy="true"]')
-
-        expect(region?.contains(screen.getByRole('navigation'))).toBe(false)
-    })
 })

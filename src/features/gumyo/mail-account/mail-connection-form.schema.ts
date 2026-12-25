@@ -24,7 +24,7 @@ export const mailConnectionValuesSchema = z.object({
 
 /** Ports are kept as they were typed. */
 export type MailConnectionFormValues = z.infer<typeof mailConnectionValuesSchema>
-export type MailServerValues = Pick<MailConnectionFormValues, 'imapHost' | 'imapPort' | 'imapTls' | 'smtpHost' | 'smtpPort' | 'smtpTls'>
+type MailServerValues = Pick<MailConnectionFormValues, 'imapHost' | 'imapPort' | 'imapTls' | 'smtpHost' | 'smtpPort' | 'smtpTls'>
 
 const isPort = (text: string) => PORT_PATTERN.test(text) && Number(text) >= 1 && Number(text) <= PORT
 

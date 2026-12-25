@@ -1,6 +1,6 @@
 import { arrayMove } from '@dnd-kit/sortable'
 
-export type ReorderMove = { from: number; to: number }
+type ReorderMove = { from: number; to: number }
 
 const NOT_FOUND_INDEX = -1
 

@@ -25,7 +25,7 @@ export type StudioDocument = {
 
 export type KeysEdit = (keys: KleKey[], selection: readonly number[]) => { keys: KleKey[]; selection: number[] } | null
 
-export type KeysEditResult = { document: StudioDocument; error: string | null }
+type KeysEditResult = { document: StudioDocument; error: string | null }
 
 const pushSnapshot = (stack: readonly string[], text: string) => [...stack, text].slice(-HISTORY_LIMIT)
 

@@ -3,11 +3,11 @@ import type { FC, ReactNode } from 'react'
 import { IconCount } from '@shared/ui/icon-count'
 import { LedgerRow, type LedgerRowProps } from '@shared/ui/ledger-row'
 
-export type PostCount = { label: string; value: number }
+type PostCount = { label: string; value: number }
 
 export type PostRowProps = Pick<
     LedgerRowProps,
-    'href' | 'title' | 'publishedAt' | 'hasTime' | 'excerpt' | 'isNotice' | 'headingTag' | 'linkComponent' | 'className'
+    'href' | 'title' | 'publishedAt' | 'hasTime' | 'excerpt' | 'isNotice' | 'headingTag' | 'linkComponent'
 > & {
     badges?: ReactNode
     author: ReactNode

@@ -3,8 +3,6 @@ import { countSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 
 const hourlyRequestsSchema = z.object({ hour: isoDateStringSchema, count: countSchema, errorCount: countSchema })
 
-export type HourlyRequests = z.infer<typeof hourlyRequestsSchema>
-
 /** The hub leaves out everything that the viewer may not look at, so a missing part is not a zero. */
 export const dashboardSchema = z.object({
     counts: z.object({

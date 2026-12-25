@@ -78,7 +78,6 @@ export type OwnedSpotifyAccount = z.infer<typeof ownedSpotifyAccountSchema>
 export type SpotifyAccountChanges = Partial<Pick<SpotifyAccount, 'displayName' | 'isActive'>>
 export type SpotifyKey = z.infer<typeof spotifyKeySchema>
 export type OwnedSpotifyKey = z.infer<typeof ownedSpotifyKeySchema>
-export type IssuedSpotifyKey = z.infer<typeof issuedSpotifyKeySchema>
 export type SpotifyWidget = z.infer<typeof spotifyWidgetSchema>
 export type OwnedSpotifyWidget = z.infer<typeof ownedSpotifyWidgetSchema>
 export type IssuedSpotifyWidget = z.infer<typeof issuedSpotifyWidgetSchema>

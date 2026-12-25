@@ -2,7 +2,6 @@ import Link from 'next/link'
 import type { FC, ReactNode } from 'react'
 import { typographyVariants } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
-import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LIST_ROW_LINK_CLASS } from '@shared/ui/list-row-link.constant'
 
 export type FactTile = {
@@ -17,7 +16,6 @@ export type FactTile = {
 export type FactTilesProps = {
     items: readonly FactTile[]
     size?: 'related' | 'value' | 'key'
-    linkComponent?: LinkComponentType
     className?: string
 }
 
@@ -36,7 +34,7 @@ const VALUE_CLASS_NAMES = {
 const VALUE_PIECE_CLASS_NAMES =
     '[&_:is([data-slot=timestamp],[data-slot=count-text],[data-slot=ratio-text],[data-slot=percent-text])]:text-[length:inherit] **:data-[slot=timestamp]:text-inherit'
 
-export const FactTiles: FC<FactTilesProps> = ({ items, size = 'related', linkComponent: LinkComponent = Link, className }) => (
+export const FactTiles: FC<FactTilesProps> = ({ items, size = 'related', className }) => (
     <dl data-slot='fact-tiles' className={cn('grid gap-px border-border bg-border bg-clip-padding', className)}>
         {items.map(({ id, label, value, isMono = false, isMuted = false, href, className: itemClassName }) => (
             <div
@@ -49,9 +47,9 @@ export const FactTiles: FC<FactTilesProps> = ({ items, size = 'related', linkCom
                 )}>
                 <dt className='text-2xs leading-4 text-muted-foreground'>
                     {href ? (
-                        <LinkComponent href={href} className={LIST_ROW_LINK_CLASS}>
+                        <Link href={href} className={LIST_ROW_LINK_CLASS}>
                             {label}
-                        </LinkComponent>
+                        </Link>
                     ) : (
                         label
                     )}

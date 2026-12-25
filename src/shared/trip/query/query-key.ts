@@ -5,7 +5,6 @@ export const TRIP_QUERY_KEY = {
         FAVORITES: (userId: string) => ['trip', 'trips', 'favorites', userId] as const,
         DETAIL: (tripId: string) => ['trip', 'trips', 'detail', tripId] as const,
         MEMBERS: (tripId: string) => ['trip', 'trips', 'members', tripId] as const,
-        SHARE: (slug: string) => ['trip', 'trips', 'share', slug] as const,
         LIKE: (tripId: string) => ['trip', 'trips', 'like', tripId] as const,
     },
     USER_STATE: {
@@ -29,6 +28,5 @@ export const TRIP_QUERY_KEY = {
         ALL: ['trip', 'ai'],
         MODELS: (provider: string) => ['trip', 'ai', 'models', provider] as const,
         CONVERSATION: (conversationId: string) => ['trip', 'ai', 'conversation', conversationId] as const,
-        JOB: (jobId: string) => ['trip', 'ai', 'job', jobId] as const,
     },
 } as const

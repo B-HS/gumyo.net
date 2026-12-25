@@ -3,7 +3,7 @@ import type { FlightDirection } from '@shared/trip/constants/trip'
 const OUTBOUND: FlightDirection = 'outbound'
 const ROUTE_SEPARATOR = ' → '
 
-export type TripRouteFlight = {
+type TripRouteFlight = {
     direction: FlightDirection
     departCode: string
     arriveCode: string

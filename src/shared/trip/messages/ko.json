@@ -33,13 +33,9 @@
             "login": "로그인",
             "home": "홈",
             "cancel": "취소",
-            "confirm": "확인",
             "delete": "삭제",
             "deleting": "삭제 중…",
-            "edit": "편집",
-            "open": "열기",
             "save": "저장",
-            "saving": "저장 중…",
             "retry": "다시 시도"
         },
         "footer": {
@@ -51,12 +47,6 @@
         },
         "retryDescription": "잠시 뒤 다시 시도해 주세요.",
         "newTab": "새 탭에서 열림",
-        "themeAction": "테마 바꾸기, 지금 {current}",
-        "themeNames": {
-            "light": "라이트",
-            "dark": "다크",
-            "system": "시스템"
-        },
         "localeAction": "언어 선택, 지금 {current}",
         "errorTitle": "화면을 불러오지 못했습니다",
         "imageFailed": "이미지를 불러오지 못했습니다",
@@ -237,7 +227,6 @@
             "deleting": "삭제 중…",
             "cancel": "취소",
             "list": "목록",
-            "report": "신고",
             "block": "차단",
             "blocking": "차단 중…",
             "deleteTitle": "글 삭제",
@@ -256,7 +245,6 @@
             "submit": "저장",
             "submitting": "저장 중…",
             "manage": "글 관리",
-            "loadFailed": "글을 불러오지 못했습니다",
             "titleCount": "제목 글자 수"
         },
         "comments": {
@@ -277,9 +265,6 @@
             "acceptTitle": "답변 채택",
             "acceptDescription": "다른 답변이 채택되어 있으면 채택이 이 답변으로 이동합니다.",
             "block": "차단",
-            "blocking": "차단 중…",
-            "blockTitle": "사용자 차단",
-            "blockDescription": "차단하면 이 사용자의 글과 댓글을 더 이상 볼 수 없습니다.",
             "reply": "답글",
             "submit": "등록",
             "submitting": "등록 중…",
@@ -320,16 +305,12 @@
             "report": "신고",
             "reporting": "신고 중…",
             "cancel": "취소",
-            "title": "신고를 접수할까요?",
             "description": "신고 내용은 관리자 검토에 사용됩니다.",
             "block": "차단",
-            "blocking": "차단 중…",
             "unblock": "차단 해제",
-            "hide": "숨김",
             "restore": "게시글 복구",
             "dismiss": "기각",
             "unban": "정지 해제",
-            "noTarget": "(대상 없음)",
             "reporter": "신고자"
         },
         "pagination": {
@@ -349,8 +330,7 @@
         "empty": {
             "post": "아직 등록된 글이 없습니다",
             "trip": "아직 공개된 트립이 없습니다",
-            "likedTrip": "아직 좋아요한 트립이 없습니다",
-            "search": "검색 결과가 없습니다"
+            "likedTrip": "아직 좋아요한 트립이 없습니다"
         },
         "tripCard": {
             "destination": "목적지",
@@ -412,14 +392,12 @@
         "notConfigured": "설정되지 않음",
         "model": "모델",
         "reasoning": "추론 강도",
-        "none": "사용 안 함",
         "prompt": "질문 또는 변경 요청",
         "promptPlaceholder": "예: 첫째 날 저녁에 가까운 라멘집을 추천해 줘",
         "ask": "질문하기",
         "propose": "변경 제안",
         "queued": "대기 중",
         "running": "처리 중",
-        "done": "완료",
         "failed": "실패",
         "proposalTitle": "변경 제안 미리보기",
         "proposalDescription": "일정에 적용하기 전에 변경 내용을 확인하세요.",
@@ -427,7 +405,6 @@
         "reject": "거절",
         "apply": "일정에 적용",
         "emptyModels": "사용 가능한 모델이 없습니다",
-        "usage": "이번 달 사용량",
         "day": "{day}일차",
         "operations": {
             "add": "추가",
@@ -482,9 +459,7 @@
             "name": "표시 이름",
             "bio": "소개",
             "avatar": "사진",
-            "banner": "대문",
-            "submit": "저장",
-            "submitting": "저장 중…"
+            "banner": "대문"
         },
         "image": {
             "upload": "이미지 업로드",
@@ -735,11 +710,9 @@
             "note": "별도 인증 절차 없이 가입한 뒤 곧바로 사용할 수 있습니다."
         },
         "community": {
-            "tripsEyebrow": "공개 일정",
             "tripsTitle": "공개된 여행 일정",
             "tripsDescription": "다른 여행자가 공개한 일정을 그대로 열어 볼 수 있습니다.",
             "tripsEmpty": "아직 공개된 여행이 없습니다",
-            "postsEyebrow": "커뮤니티",
             "postsTitle": "커뮤니티 최신 글",
             "postsDescription": "자유·질문·후기 게시판에 올라온 새 글입니다.",
             "postsEmpty": "아직 등록된 글이 없습니다"
@@ -855,7 +828,6 @@
             "undo": "되돌리기",
             "redo": "다시 실행"
         },
-        "fileInput": "본문 이미지 파일 선택",
         "uploadDisabled": "저장소가 설정되지 않았습니다.",
         "uploading": "이미지를 올리는 중입니다.",
         "cancel": "취소",
@@ -1191,10 +1163,8 @@
         "members": {
             "title": "멤버",
             "description": "편집자는 내용을 수정할 수 있고, 열람자는 보기만 가능합니다.",
-            "name": "이름",
             "email": "이메일",
             "role": "권한",
-            "manage": "관리",
             "roles": {
                 "owner": "소유자",
                 "editor": "편집자",
@@ -1414,9 +1384,7 @@
         "empty": {
             "title": "아직 트립이 없습니다",
             "description": "새 트립을 만들거나 모델 예시 트립으로 구조를 먼저 살펴보세요.",
-            "newTrip": "새 트립",
-            "creating": "만드는 중…",
-            "template": "모델 예시 트립 만들기"
+            "newTrip": "새 트립"
         },
         "error": {
             "title": "트립 목록을 불러오지 못했습니다",
@@ -1433,7 +1401,6 @@
             "open": "열기",
             "edit": "편집",
             "delete": "삭제",
-            "destination": "목적지",
             "period": "기간",
             "route": "경로",
             "meta": "{lengthLabel} · 일정 {scheduleCount} · 예매 {bookingCount}",
@@ -1448,12 +1415,6 @@
             "owner": "소유자",
             "editor": "편집자",
             "viewer": "열람자"
-        },
-        "length": {
-            "nightsDays": "{nights}박 {days}일"
-        },
-        "summary": {
-            "more": "외 {count}개"
         },
         "deleteDialog": {
             "title": "트립 삭제",

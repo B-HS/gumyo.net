@@ -16,14 +16,14 @@ import { readForRender } from '@shared/trip/server/db/read-for-render'
 import { user } from '@shared/trip/server/db/schema/auth'
 import { developerApiToken } from '@shared/trip/server/db/schema/developer-api'
 
-export type DeveloperApiToken = typeof developerApiToken.$inferSelect
+type DeveloperApiToken = typeof developerApiToken.$inferSelect
 
-export type PublicApiToken = Pick<
+type PublicApiToken = Pick<
     DeveloperApiToken,
     'id' | 'tokenPrefix' | 'tokenLast4' | 'label' | 'scopes' | 'expiresAt' | 'lastUsedAt' | 'revokedAt' | 'createdAt'
 >
 
-export type IssuedApiToken = PublicApiToken & { token: string }
+type IssuedApiToken = PublicApiToken & { token: string }
 
 const BEARER_PATTERN = /^bearer (\S+)$/i
 const LAST_CHARACTERS_LENGTH = 4

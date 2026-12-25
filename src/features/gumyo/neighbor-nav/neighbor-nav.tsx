@@ -6,7 +6,7 @@ import { isPlainLeftClick } from '@shared/lib/is-plain-left-click'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { formatCount } from '@shared/ui/format-count'
 
-export type RecordPosition = {
+type RecordPosition = {
     /** Place in the whole list, from 1. */
     index: number
     total: number

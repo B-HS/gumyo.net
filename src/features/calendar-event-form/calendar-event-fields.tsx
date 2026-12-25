@@ -35,8 +35,6 @@ export type CalendarEventFieldsProps = {
     control: Control<CalendarEventFormValues>
     groups: readonly { id: string; name: string; color: string }[]
     labels: CalendarEventFieldLabels
-    /** Turn it off to leave out the all-day checkbox, as in the small edit popover. An all-day event stays one, without its times. */
-    hasAllDayField?: boolean
 }
 
 const NO_GROUP_VALUE = 'none'
@@ -46,7 +44,7 @@ const TIME_RULES: { deps: (keyof CalendarEventFormValues)[] } = { deps: ['startT
  * Fields of an event form. The form, its buttons and the default values stay with the caller.
  * `hour` and `minute` take a `{time}` placeholder, which is filled with `startTime` or `endTime`, so that the four select boxes get different names.
  */
-export const CalendarEventFields: FC<CalendarEventFieldsProps> = ({ control, groups, labels, hasAllDayField = true }) => {
+export const CalendarEventFields: FC<CalendarEventFieldsProps> = ({ control, groups, labels }) => {
     const id = useId()
     const isAllDay = useWatch({ control, name: 'isAllDay' })
 
@@ -91,16 +89,14 @@ export const CalendarEventFields: FC<CalendarEventFieldsProps> = ({ control, gro
                         <CalendarTextField {...field} value={value ?? ''} label={labels.location} error={fieldState.error?.message} />
                     )}
                 />
-                {hasAllDayField ? (
-                    <Controller
-                        control={control}
-                        name='isAllDay'
-                        rules={TIME_RULES}
-                        render={({ field: { ref, value, onBlur, onChange } }) => (
-                            <CheckboxField ref={ref} label={labels.allDay} checked={value} onBlur={onBlur} onCheckedChange={onChange} />
-                        )}
-                    />
-                ) : null}
+                <Controller
+                    control={control}
+                    name='isAllDay'
+                    rules={TIME_RULES}
+                    render={({ field: { ref, value, onBlur, onChange } }) => (
+                        <CheckboxField ref={ref} label={labels.allDay} checked={value} onBlur={onBlur} onCheckedChange={onChange} />
+                    )}
+                />
                 <div className={cn('grid gap-3 @2xs:gap-4', isAllDay && 'grid-cols-2 gap-2 @2xs:grid-cols-1')}>
                     <CalendarEventDateRow
                         control={control}

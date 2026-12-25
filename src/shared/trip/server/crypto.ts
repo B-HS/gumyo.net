@@ -9,7 +9,7 @@ const ALGORITHM = 'aes-256-gcm'
 const IV_BYTES = 12
 const HINT_LENGTH = 4
 
-export type EncryptedSecret = { ciphertext: string; iv: string; tag: string; hint: string }
+type EncryptedSecret = { ciphertext: string; iv: string; tag: string; hint: string }
 
 const getEncryptionKey = () => {
     const { APP_ENCRYPTION_KEY } = getEnv()

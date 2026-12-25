@@ -34,10 +34,10 @@ afterEach(() => {
 })
 
 describe('RichTextContent', () => {
-    test('본문 스타일과 전달한 클래스를 함께 붙이고 서버에서 그려진다', () => {
-        const html = renderToStaticMarkup(<RichTextContent content={EMPTY_RICH_TEXT_DOCUMENT} policy={WEB_POLICY} className='mt-4' />)
+    test('본문 스타일을 붙이고 서버에서 그려진다', () => {
+        const html = renderToStaticMarkup(<RichTextContent content={EMPTY_RICH_TEXT_DOCUMENT} policy={WEB_POLICY} />)
 
-        expect(html).toBe('<div data-slot="prose" class="sp-prose prose-body min-w-0 mt-4"><p></p></div>')
+        expect(html).toBe('<div data-slot="prose" class="sp-prose prose-body min-w-0"><p></p></div>')
     })
 
     test('제목은 정책의 태그와 단계로, 모르는 단계는 첫 단계로 그린다', () => {

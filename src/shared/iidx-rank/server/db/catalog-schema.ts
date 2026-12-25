@@ -21,7 +21,4 @@ export const catalogSource = sqliteTable('catalog_source', {
     revision: integer('revision').notNull().default(0),
     lastAttemptAt: text('last_attempt_at'),
 })
-
-export type CatalogChartRow = typeof catalogCharts.$inferSelect
-export type NewCatalogChartRow = typeof catalogCharts.$inferInsert
 export type CatalogSourceRow = typeof catalogSource.$inferSelect

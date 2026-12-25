@@ -8,7 +8,7 @@ export const IMAGE_EXTENSION_BY_MIME = {
 
 export type ImageMime = keyof typeof IMAGE_EXTENSION_BY_MIME
 
-export type ImageExtension = (typeof IMAGE_EXTENSION_BY_MIME)[ImageMime]
+type ImageExtension = (typeof IMAGE_EXTENSION_BY_MIME)[ImageMime]
 
 export const IMAGE_MIME_BY_EXTENSION = {
     jpg: 'image/jpeg',

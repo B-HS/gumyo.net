@@ -14,7 +14,7 @@ const readGlobeTheme = () => {
     }
 }
 
-export type GlobeTheme = ReturnType<typeof readGlobeTheme>
+type GlobeTheme = ReturnType<typeof readGlobeTheme>
 
 export const useGlobeTheme = () => {
     const [theme, setTheme] = useState<GlobeTheme | null>(() => (typeof document === 'undefined' ? null : readGlobeTheme()))

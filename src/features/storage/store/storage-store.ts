@@ -23,7 +23,7 @@ export type StorageDialog = { place?: DrivePlace } & (
     | { kind: 'preview'; asset: DriveAsset }
 )
 
-export type FolderView = { page: number; selectedItems: readonly DriveItem[]; detailItem: DriveItem | null }
+type FolderView = { page: number; selectedItems: readonly DriveItem[]; detailItem: DriveItem | null }
 
 type StorageState = {
     viewMode: ViewMode

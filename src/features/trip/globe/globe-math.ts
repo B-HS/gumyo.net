@@ -17,8 +17,6 @@ export type GlobeRouteInput = { from: GlobeEndpointInput; to: GlobeEndpointInput
 
 export type GlobePoint = { key: string; code: string | null; label: string; lat: number; lng: number }
 
-export type GlobeAirport = GlobePoint
-
 export type GlobeRoute = { key: string; from: GlobePoint; to: GlobePoint; label: string | null; description: string | null }
 
 /**

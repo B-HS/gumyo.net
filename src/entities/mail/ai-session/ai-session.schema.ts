@@ -19,7 +19,7 @@ export const aiSessionMessageSchema = z.object({
     content: z.string(),
 })
 
-export type AiSessionMessage = z.infer<typeof aiSessionMessageSchema>
+type AiSessionMessage = z.infer<typeof aiSessionMessageSchema>
 
 export type AiChatTurn = Pick<AiSessionMessage, 'role' | 'content'>
 

@@ -10,7 +10,7 @@ import {
     RICH_TEXT_YOUTUBE_URL_PATTERN,
 } from '@shared/lib/rich-text/rich-text.constant'
 
-export type RichTextFailureReason = 'TOO_DEEP' | 'TOO_LARGE' | 'INVALID_STRUCTURE' | 'INVALID_ATTRIBUTE' | 'TOO_MANY_IMAGES' | 'EMPTY'
+type RichTextFailureReason = 'TOO_DEEP' | 'TOO_LARGE' | 'INVALID_STRUCTURE' | 'INVALID_ATTRIBUTE' | 'TOO_MANY_IMAGES' | 'EMPTY'
 
 type RichTextMark = NonNullable<RichTextDocument['marks']>[number]
 type TypedAttributes = Pick<RichTextDocument, 'type' | 'attrs'>

@@ -96,7 +96,7 @@ export const getScoreGradeDistribution = (charts: Chart[], records: ChartRecord[
 }
 
 export type LampSummary = ReturnType<typeof getLampSummary>
-export type RankLampDistribution = ReturnType<typeof getRankLampDistribution>
+type RankLampDistribution = ReturnType<typeof getRankLampDistribution>
 export type RankLampSection = RankLampDistribution['normal'][number]
 export type RecentRecord = ReturnType<typeof getRecentRecords>[number]
 export type ScoreGradeDistribution = ReturnType<typeof getScoreGradeDistribution>

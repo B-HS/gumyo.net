@@ -1,4 +1,4 @@
-export type Country = { name: string; nameEn: string; lat: number; lng: number }
+type Country = { name: string; nameEn: string; lat: number; lng: number }
 
 export const COUNTRIES = {
     KR: { name: '대한민국', nameEn: 'South Korea', lat: 37.5665, lng: 126.978 },

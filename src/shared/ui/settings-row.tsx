@@ -12,7 +12,6 @@ export type SettingsRowProps = PropsWithChildren<{
     errorId?: string
     isWide?: boolean
     action?: ReactNode
-    className?: string
     controlClassName?: string
 }>
 
@@ -33,7 +32,6 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     errorId,
     isWide = false,
     action,
-    className,
     controlClassName,
     children,
 }) => {
@@ -46,7 +44,7 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     ) : null
 
     return (
-        <div data-slot='settings-row' className={cn('flex flex-col border-b border-border bg-card @3xl/settings:flex-row', className)}>
+        <div data-slot='settings-row' className='flex flex-col border-b border-border bg-card @3xl/settings:flex-row'>
             <div className='flex min-w-0 items-center px-3.5 pt-2.5 @3xl/settings:w-rail @3xl/settings:shrink-0 @3xl/settings:border-e @3xl/settings:border-border @3xl/settings:py-1.5'>
                 {htmlFor ? (
                     <FieldLabel id={labelId} htmlFor={htmlFor} data-invalid={isInvalid} className={LABEL_CLASS_NAME}>

@@ -6,9 +6,9 @@ import { cn } from '@sharpening/core/lib/cn'
 import { BAR_SCROLL_CLASS } from '@shared/ui/bar-cell-class.constant'
 import { revealFocusedCell } from '@shared/ui/cell-focus'
 
-export type EditorToolbarProps = { label: string; children: ReactNode; pinned?: ReactNode; className?: string }
+export type EditorToolbarProps = { label: string; children: ReactNode; pinned?: ReactNode }
 
-export const EditorToolbar: FC<EditorToolbarProps> = ({ label, children, pinned, className }) => {
+export const EditorToolbar: FC<EditorToolbarProps> = ({ label, children, pinned }) => {
     const scrollRef = useRef<HTMLDivElement>(null)
     const cellsRef = useRef<HTMLDivElement>(null)
     const [hasOverflow, setHasOverflow] = useState(false)
@@ -25,10 +25,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({ label, children, pinned,
     }, [])
 
     return (
-        <Toolbar.Root
-            data-slot='editor-toolbar'
-            aria-label={label}
-            className={cn('flex h-9 shrink-0 items-stretch border-b border-border bg-muted/30', className)}>
+        <Toolbar.Root data-slot='editor-toolbar' aria-label={label} className='flex h-9 shrink-0 items-stretch border-b border-border bg-muted/30'>
             <div
                 ref={scrollRef}
                 data-slot='editor-toolbar-scroll'

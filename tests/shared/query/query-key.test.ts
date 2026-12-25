@@ -32,19 +32,12 @@ describe('원본과 같은 값', () => {
 
         expect(QUERY_KEY.DRIVE.USER(USER_ID)).toEqual(['drive', USER_ID])
         expect(QUERY_KEY.DRIVE.FOLDERS(USER_ID)).toEqual(['drive', USER_ID, 'folders'])
-        expect(QUERY_KEY.DRIVE.FOLDER_LIST(USER_ID, 'parent-1')).toEqual(['drive', USER_ID, 'folders', 'list', 'parent-1'])
-        expect(QUERY_KEY.DRIVE.FOLDER_LIST(USER_ID)).toEqual(['drive', USER_ID, 'folders', 'list', 'root'])
         expect(QUERY_KEY.DRIVE.FOLDER_TREE(USER_ID)).toEqual(['drive', USER_ID, 'folders', 'tree'])
-        expect(QUERY_KEY.DRIVE.FOLDER_DETAIL(USER_ID, 'folder-1')).toEqual(['drive', USER_ID, 'folders', 'detail', 'folder-1'])
         expect(QUERY_KEY.DRIVE.ASSETS(USER_ID)).toEqual(['drive', USER_ID, 'assets'])
         expect(QUERY_KEY.DRIVE.ASSET_LIST(USER_ID, query)).toEqual(['drive', USER_ID, 'assets', 'list', query])
         expect(QUERY_KEY.DRIVE.ASSET_DETAIL(USER_ID, 42)).toEqual(['drive', USER_ID, 'assets', 'detail', 42])
         expect(QUERY_KEY.DRIVE.QUOTA(USER_ID)).toEqual(['drive', USER_ID, 'quota'])
     })
-})
-
-test('로그 목록은 사용자마다 다른 키를 쓴다', () => {
-    expect(QUERY_KEY.BLOG_MESSAGE.PAGE(USER_ID, 2)).toEqual(['message', 'page', USER_ID, 2])
 })
 
 test('모든 글쓴이의 로그는 이어 읽는 위치마다 다른 키를 쓴다', () => {
@@ -70,9 +63,7 @@ describe('앞부분으로 한 번에 다루기', () => {
             '한 사용자의 보관함',
             QUERY_KEY.DRIVE.USER(USER_ID),
             [
-                QUERY_KEY.DRIVE.FOLDER_LIST(USER_ID),
                 QUERY_KEY.DRIVE.FOLDER_TREE(USER_ID),
-                QUERY_KEY.DRIVE.FOLDER_DETAIL(USER_ID, 'folder-1'),
                 QUERY_KEY.DRIVE.ASSET_LIST(USER_ID, {}),
                 QUERY_KEY.DRIVE.ASSET_DETAIL(USER_ID, 42),
                 QUERY_KEY.DRIVE.QUOTA(USER_ID),

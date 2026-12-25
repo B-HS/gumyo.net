@@ -179,18 +179,6 @@ export const findPostDetail = async (postId: string, viewerId: string | null = n
     }
 }
 
-/** Finds the board of a post, deleted ones included, so that restoring a post can refresh its board. */
-export const findBoardKeyByPostId = async (postId: string) => {
-    const [row] = await getDb()
-        .select({ boardKey: tripBoard.key })
-        .from(tripPost)
-        .innerJoin(tripBoard, eq(tripPost.boardId, tripBoard.id))
-        .where(eq(tripPost.id, postId))
-        .limit(1)
-
-    return row?.boardKey ?? null
-}
-
 export const incrementPostView = async (postId: string) => {
     await readForRender(() =>
         getDb()

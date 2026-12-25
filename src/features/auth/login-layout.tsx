@@ -16,9 +16,7 @@ export type LoginLayoutProps = PropsWithChildren<
         eyebrow: string
         accountLabel: string
         title: string
-        titleId?: string
         description: string
-        className?: string
     }
 >
 
@@ -36,20 +34,17 @@ export const LoginLayout: FC<LoginLayoutProps> = ({
     eyebrow,
     accountLabel,
     title,
-    titleId,
     description,
     featureTitle,
     features,
     aside,
     accountEnd,
-    className,
     children,
 }) => {
-    const generatedTitleId = useId()
-    const headingId = titleId ?? generatedTitleId
+    const headingId = useId()
 
     return (
-        <div data-slot='login-layout' className={cn('flex min-h-viewport-body flex-1 flex-col gap-px bg-border', SPLIT_CLASS[variant], className)}>
+        <div data-slot='login-layout' className={cn('flex min-h-viewport-body flex-1 flex-col gap-px bg-border', SPLIT_CLASS[variant])}>
             <div data-slot='login-account' className='flex min-w-0 flex-col bg-card'>
                 <section aria-labelledby={headingId} className='flex min-w-0 flex-col'>
                     <SectionBar eyebrow={eyebrow} title={accountLabel} headingTag='p' />

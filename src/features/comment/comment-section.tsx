@@ -1,7 +1,6 @@
 import { type FC, type PropsWithChildren, type ReactNode, useId } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { RefreshRegion } from '@shared/ui/refresh-region'
 import { RowList } from '@shared/ui/row-list'
 import { SectionBar } from '@shared/ui/section-bar'
 
@@ -16,7 +15,6 @@ export type CommentSectionProps = PropsWithChildren<{
     loadingLabel: string
     error?: ReactNode
     empty?: ReactNode
-    isRefreshing?: boolean
     footer?: ReactNode
     className?: string
 }>
@@ -37,7 +35,6 @@ export const CommentSection: FC<CommentSectionProps> = ({
     loadingLabel,
     error,
     empty,
-    isRefreshing = false,
     footer,
     className,
     children,
@@ -63,9 +60,7 @@ export const CommentSection: FC<CommentSectionProps> = ({
                     {form}
                 </div>
             ) : null}
-            <RefreshRegion isRefreshing={isRefreshing} className='flex flex-1 flex-col'>
-                {content[state]}
-            </RefreshRegion>
+            <div className='flex min-w-0 flex-1 flex-col'>{content[state]}</div>
             {footer}
         </section>
     )

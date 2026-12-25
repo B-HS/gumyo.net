@@ -56,9 +56,10 @@ describe('EditorToolbar', () => {
     test('화살표 키로 간 칸이 일부만 보이면 다 보이게 옮긴다', async () => {
         const { container } = render(
             <EditorToolbar label='본문 서식'>
-                <EditorToolbarButton label='굵게' hasTooltip={false} />
-                <EditorToolbarButton label='기울임' hasTooltip={false} />
+                <EditorToolbarButton label='굵게' />
+                <EditorToolbarButton label='기울임' />
             </EditorToolbar>,
+            { wrapper: TooltipProvider },
         )
         const scrollArea = container.querySelector('[data-slot=editor-toolbar-scroll]')
         setRect(scrollArea, 0, 50)
@@ -77,13 +78,14 @@ describe('EditorToolbar', () => {
             <EditorToolbar label='본문 서식'>
                 <Popover defaultOpen>
                     <PopoverTrigger asChild>
-                        <EditorToolbarButton label='유튜브' hasTooltip={false} />
+                        <EditorToolbarButton label='유튜브' />
                     </PopoverTrigger>
                     <PopoverContent>
                         <input aria-label='주소' />
                     </PopoverContent>
                 </Popover>
             </EditorToolbar>,
+            { wrapper: TooltipProvider },
         )
         const scrollArea = container.querySelector('[data-slot=editor-toolbar-scroll]')
         const input = screen.getByRole('textbox', { name: '주소' })
@@ -109,10 +111,11 @@ describe('EditorToolbar', () => {
         const handleUpload = mock()
         const { container } = render(
             <EditorToolbar label='본문 서식'>
-                <EditorToolbarButton label='이미지 추가' text='이미지' isBusy hasTooltip={false} onClick={handleUpload}>
+                <EditorToolbarButton label='이미지 추가' text='이미지' isBusy onClick={handleUpload}>
                     <svg data-testid='icon' />
                 </EditorToolbarButton>
             </EditorToolbar>,
+            { wrapper: TooltipProvider },
         )
         fireEvent.click(getButton('이미지 추가'))
 

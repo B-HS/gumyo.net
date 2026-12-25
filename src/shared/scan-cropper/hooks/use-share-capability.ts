@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react'
 import { isFileShareSupported, isMobileShareContext } from '@shared/scan-cropper/lib/share-image'
 
-export type ShareCapability = {
+type ShareCapability = {
     isSupported: boolean
     isMobile: boolean
 }

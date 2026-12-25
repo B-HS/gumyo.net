@@ -18,7 +18,7 @@ export type ResumeFormValues = z.infer<typeof resumeFormSchema>
 /** What the form was filled with. `data` is the stored value that a changed content is compared with. */
 export type ResumeBase = ResumeFormValues & { data: unknown; revision: string }
 
-export type ResumeContentCheck = { data: unknown; isReadable: boolean; issues: readonly JsonIssue[]; droppedPaths: readonly string[] }
+type ResumeContentCheck = { data: unknown; isReadable: boolean; issues: readonly JsonIssue[]; droppedPaths: readonly string[] }
 
 const JSON_INDENT = 4
 const MAX_CONTENT_BYTES = 1900 * BYTES_PER_KILOBYTE

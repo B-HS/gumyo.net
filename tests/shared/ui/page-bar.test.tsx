@@ -4,8 +4,8 @@ import { PageBar } from '@shared/ui/page-bar'
 
 describe('PageBar', () => {
     test('제목은 h1 이고 본문에 제목이 있으면 제목 요소가 아닌 글자로 바꾼다', () => {
-        const { rerender } = render(<PageBar title='글 목록' titleId='page-title' />)
-        expect(screen.getByRole('heading', { level: 1, name: '글 목록' }).id).toBe('page-title')
+        const { rerender } = render(<PageBar title='글 목록' />)
+        expect(screen.getByRole('heading', { level: 1, name: '글 목록' })).toBeDefined()
 
         rerender(<PageBar title='글 목록' titleTag='p' />)
         expect(screen.queryByRole('heading')).toBeNull()

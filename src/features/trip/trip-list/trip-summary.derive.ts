@@ -71,9 +71,9 @@ const toRouteSegment = (from: TripRouteEndpoint, to: TripRouteEndpoint) => ({
     to: to.endpoint,
 })
 
-export type TripRouteSegment = ReturnType<typeof toRouteSegment>
+type TripRouteSegment = ReturnType<typeof toRouteSegment>
 
-export type TripGlobeRoute = TripRouteSegment & { description: string; tripIds: string[] }
+type TripGlobeRoute = TripRouteSegment & { description: string; tripIds: string[] }
 
 export const buildDestinationRoutes = (destinations: readonly TripDestinationLabel[], departureAirportCode: string | null, locale = 'ko') => {
     const endpoints = destinations.flatMap((destination) => {

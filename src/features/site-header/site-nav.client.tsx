@@ -13,7 +13,7 @@ import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 type SiteNavChild = NavActiveTarget & { label: string }
 
-export type SiteNavItem = SiteNavChild & { children?: readonly SiteNavChild[] }
+type SiteNavItem = SiteNavChild & { children?: readonly SiteNavChild[] }
 export type SiteNavProps = { label: string; items: readonly SiteNavItem[]; activePath?: string; linkComponent?: LinkComponentType }
 
 const NAV_CELL_CLASS = 'min-w-10 border-e border-border px-2 md:min-w-11 md:px-2.5 xl:w-bar-cell xl:justify-start xl:px-3.5'

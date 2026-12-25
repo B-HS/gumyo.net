@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, onlineManager, QueryClient, useInfiniteQuery } from '@tanstack/react-query'
+import { notifyManager, onlineManager, QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { z } from 'zod'
 import type { CalendarEventChanges, CalendarGroup, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
@@ -12,11 +12,10 @@ import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '
 
 const {
     calendarEventListInfiniteQueryOptions,
+    calendarEventQueryOptions,
     calendarEventsQueryOptions,
     calendarGroupsQueryOptions,
     getCalendarErrorMessage,
-    useCalendarEvent,
-    useCalendarEvents,
     useCalendarGroups,
     useCalendarSubscription,
     useCreateEvent,
@@ -224,7 +223,7 @@ describe('일정 수정', () => {
         const countReads = () => calls.filter(({ method }) => method === 'GET').length
         queryClient.setQueryData(MARCH, [createEventItem('e1'), createEventItem('e2')])
         const result = render(() => ({
-            events: useCalendarEvents({ startDate: '2026-03-01', endDate: '2026-04-11' }),
+            events: useQuery(calendarEventsQueryOptions({ startDate: '2026-03-01', endDate: '2026-04-11' })),
             update: useUpdateEvent(),
         }))
         await waitFor(() => expect(result.current.events.isFetching).toBe(false))
@@ -256,7 +255,7 @@ describe('같은 순간에 끝난 두 변경', () => {
             return respond()
         })
         const countReads = () => calls.filter(({ method }) => method === 'GET').length
-        const result = render(() => ({ events: useCalendarEvents(range), first: useUpdateEvent(), second: useUpdateEvent() }))
+        const result = render(() => ({ events: useQuery(calendarEventsQueryOptions(range)), first: useUpdateEvent(), second: useUpdateEvent() }))
         await waitFor(() => expect(result.current.events.isSuccess).toBe(true))
 
         await act(async () => {
@@ -481,7 +480,7 @@ describe('구독', () => {
 describe('조회', () => {
     test('그룹과 일정 하나를 읽는다', async () => {
         stubHub(({ path }) => createDataResponse(path.endsWith('/groups') ? [work] : eventResponse))
-        const result = render(() => ({ groups: useCalendarGroups(), event: useCalendarEvent('e1') }))
+        const result = render(() => ({ groups: useCalendarGroups(), event: useQuery(calendarEventQueryOptions('e1')) }))
 
         await waitFor(() => expect(result.current.event.isSuccess && result.current.groups.isSuccess).toBe(true))
         expect(result.current.groups.data).toEqual([work])
@@ -511,7 +510,7 @@ describe('조회', () => {
             calendarEventsQueryOptions(range, async (_path, schema) => schema.parse({ success: true, data: [occurrenceResponse] })),
         )
         await queryClient.prefetchQuery(calendarGroupsQueryOptions(async (_path, schema) => schema.parse({ success: true, data: [work] })))
-        const result = render(() => ({ events: useCalendarEvents(range), groups: useCalendarGroups() }))
+        const result = render(() => ({ events: useQuery(calendarEventsQueryOptions(range)), groups: useCalendarGroups() }))
 
         expect(result.current.events.data?.map(({ id }) => id)).toEqual(['e1'])
         expect(result.current.groups.data).toEqual([work])

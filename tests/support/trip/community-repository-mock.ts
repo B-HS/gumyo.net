@@ -57,7 +57,6 @@ mock.module('@entities/trip/community/post.repository', () => ({
     findLatestPosts: async () => [MOCK_POST],
     findPostsByAuthor: async () => MOCK_POST_PAGE,
     findPostDetail: async () => null,
-    findBoardKeyByPostId: async () => MOCK_BOARD.key,
 }))
 
 mock.module('@entities/trip/trip/trip-explore.repository', () => ({

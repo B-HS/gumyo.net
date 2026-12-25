@@ -16,14 +16,13 @@ export type AttachmentImagesProps = {
     fallbackLabel: string
     hasNames?: boolean
     newTabHint?: string
-    className?: string
 }
 
 /**
  * Small square images that open in a lightbox. `openLabel` holds `{name}`.
  * With `hasNames` each name links to the original and is shown in the lightbox, and a printed page shows the name and the address instead of the image.
  */
-export const AttachmentImages: FC<AttachmentImagesProps> = ({ label, images, openLabel, fallbackLabel, hasNames = false, newTabHint, className }) => {
+export const AttachmentImages: FC<AttachmentImagesProps> = ({ label, images, openLabel, fallbackLabel, hasNames = false, newTabHint }) => {
     const [openIndex, setOpenIndex] = useState<number | null>(null)
 
     return (
@@ -31,7 +30,7 @@ export const AttachmentImages: FC<AttachmentImagesProps> = ({ label, images, ope
             <ul
                 data-slot='attachment-images'
                 aria-label={label}
-                className={cn('grid grid-cols-4 gap-2 sm:flex sm:flex-wrap', hasNames && 'print:flex print:flex-col', className)}>
+                className={cn('grid grid-cols-4 gap-2 sm:flex sm:flex-wrap', hasNames && 'print:flex print:flex-col')}>
                 {images.map(({ id, url, name, thumbnail }, index) => (
                     <li key={id} className={cn('flex min-w-0 flex-col gap-1 sm:w-24 3xl:w-32', hasNames && 'print:w-auto')}>
                         <button

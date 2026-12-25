@@ -13,7 +13,6 @@ export type CommentItemProps = PropsWithChildren<{
     thread?: ReactNode
     isReply?: boolean
     isMuted?: boolean
-    className?: string
 }>
 
 /**
@@ -30,10 +29,9 @@ export const CommentItem: FC<CommentItemProps> = ({
     thread,
     isReply = false,
     isMuted = false,
-    className,
     children,
 }) => (
-    <li data-slot='comment-item' className={cn('flex min-w-0 flex-col', className)}>
+    <li data-slot='comment-item' className='flex min-w-0 flex-col'>
         <article className={cn('flex min-w-0 gap-3 border-b border-border p-4', isReply && COMMENT_REPLY_INDENT_CLASS)}>
             {avatar}
             <div className='flex min-w-0 flex-1 flex-col gap-2'>

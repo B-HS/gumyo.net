@@ -16,7 +16,7 @@ import {
 } from '@shared/lib/rich-text/rich-text.constant'
 import { Prose } from '@shared/ui/prose'
 
-export type RichTextContentProps = { content: RichTextDocument; policy: RichTextPolicy; className?: string }
+export type RichTextContentProps = { content: RichTextDocument; policy: RichTextPolicy }
 
 type RendererOptions = NonNullable<Parameters<typeof renderToReactElement>[0]['options']>
 
@@ -109,6 +109,6 @@ const createRendererOptions = ({ headingTags, resolveImageSource }: RichTextPoli
 /**
  * Renders a stored document as React elements. Images, videos and links the policy does not allow are left out, and the rest stays.
  */
-export const RichTextContent: FC<RichTextContentProps> = ({ content, policy, className }) => (
-    <Prose className={className}>{renderToReactElement({ content, extensions: policy.extensions, options: createRendererOptions(policy) })}</Prose>
+export const RichTextContent: FC<RichTextContentProps> = ({ content, policy }) => (
+    <Prose>{renderToReactElement({ content, extensions: policy.extensions, options: createRendererOptions(policy) })}</Prose>
 )

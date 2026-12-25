@@ -214,15 +214,5 @@ export const tripTemplateSchema = tripTemplateFieldsSchema
     .refine((value) => hasUniqueScheduleKindKeys(value.scheduleKinds), SCHEDULE_KIND_DUPLICATE_ISSUE)
     .refine(hasKnownScheduleKinds, SCHEDULE_KIND_REFERENCE_ISSUE)
 
-export const parseTripTemplateJson = (text: string) => {
-    try {
-        const data: unknown = JSON.parse(text)
-        const parsed = tripTemplateSchema.safeParse(data)
-        return parsed.success ? parsed.data : null
-    } catch {
-        return null
-    }
-}
-
 export type TripTemplate = z.infer<typeof tripTemplateSchema>
 export type TripTemplateInput = z.input<typeof tripTemplateSchema>

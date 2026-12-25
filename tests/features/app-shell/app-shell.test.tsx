@@ -8,6 +8,7 @@ import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { AppShell } from '@features/app-shell/app-shell'
 import { AppSidebarTrigger } from '@features/app-shell/app-sidebar-trigger'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
+import { useIsMobile } from '@shared/hooks/use-media-query'
 import { writeBrowserCookie } from '@shared/lib/write-browser-cookie'
 import { focusByKeyboard } from '@tests/support/focus-by-keyboard'
 
@@ -28,7 +29,8 @@ const warnings = [spyOn(console, 'error'), spyOn(console, 'warn')]
 const PlainLink: FC<ComponentProps<'a'>> = (props) => <a {...props} onClick={(event) => event.preventDefault()} />
 
 const SidebarState: FC = () => {
-    const { isCollapsed, isMobile } = useAppSidebar()
+    const { isCollapsed } = useAppSidebar()
+    const isMobile = useIsMobile()
     return <output>{`${isMobile ? '휴대폰' : '넓음'} ${isCollapsed ? '접힘' : '펼침'}`}</output>
 }
 

@@ -9,35 +9,31 @@ import { BAR_CELL_STATE_CLASS } from '@shared/ui/bar-cell-class.constant'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
 import type { LinkComponentType } from '@shared/ui/link-component.type'
 
-export type SiteFooterLink = SiteFooterLinkSectionProps['links'][number]
-export type SiteFooterSection = Omit<SiteFooterLinkSectionProps, 'newTabHint' | 'linkComponent'> & { id: string }
+type SiteFooterLink = SiteFooterLinkSectionProps['links'][number]
+type SiteFooterSection = Omit<SiteFooterLinkSectionProps, 'newTabHint' | 'linkComponent'> & { id: string }
 export type SiteFooterProps = {
     owner: string
-    ownerHref?: string
     tagline?: ReactNode
     navLabel?: string
     links?: readonly SiteFooterLink[]
     sections?: readonly SiteFooterSection[]
     newTabHint?: string
     linkComponent?: LinkComponentType
-    className?: string
 }
 
 export const SiteFooter: FC<SiteFooterProps> = ({
     owner,
-    ownerHref,
     tagline,
     navLabel,
     links = [],
     sections = [],
     newTabHint = '',
     linkComponent: LinkComponent = Link,
-    className,
 }) => {
     const shownSections = sections.filter((section) => section.links.length > 0)
 
     return (
-        <footer data-slot='site-footer' className={cn('shrink-0 bg-sidebar text-2xs text-muted-foreground', className)}>
+        <footer data-slot='site-footer' className='shrink-0 bg-sidebar text-2xs text-muted-foreground'>
             {shownSections.length > 0 ? (
                 <div
                     className={cn(
@@ -55,13 +51,7 @@ export const SiteFooter: FC<SiteFooterProps> = ({
                         <span className='me-1 shrink-0'>
                             &copy; <span className='font-mono tabular-nums'>{getKstYear()}</span>
                         </span>
-                        {ownerHref ? (
-                            <LinkComponent href={ownerHref} className='min-w-0 truncate transition-colors hover:text-foreground'>
-                                {owner}
-                            </LinkComponent>
-                        ) : (
-                            <span className='min-w-0 truncate'>{owner}</span>
-                        )}
+                        <span className='min-w-0 truncate'>{owner}</span>
                     </p>
                     {tagline ? <div className='min-w-0 truncate leading-normal max-md:hidden'>{tagline}</div> : null}
                 </div>

@@ -4,11 +4,9 @@ import { createContext, useContext } from 'react'
 
 export type AppShellLabels = Record<'navigation' | 'description' | 'open' | 'close' | 'expand' | 'collapse', string>
 
-export type AppSidebarValue = {
+type AppSidebarValue = {
     isCollapsed: boolean
-    isMobile: boolean
     labels: AppShellLabels
-    toggle: () => void
     openMobile: () => void
     closeMobile: () => void
 }

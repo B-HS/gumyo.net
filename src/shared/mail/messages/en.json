@@ -1,6 +1,5 @@
 {
     "common": {
-        "search": "Search",
         "delete": "Delete",
         "cancel": "Cancel",
         "save": "Save",
@@ -8,15 +7,10 @@
         "loading": "Loading...",
         "sending": "Sending...",
         "saving": "Saving...",
-        "next": "Next",
         "testConnection": "Test Connection",
-        "page": "Page {page} of {totalPages} ({total} messages)",
         "error": "Something went wrong",
         "validationError": "Some input is invalid",
-        "scrollToEnd": "Scroll to latest",
-        "scrollToStart": "Scroll to start",
-        "copyCode": "Copy code",
-        "copied": "Copied"
+        "scrollToEnd": "Scroll to latest"
     },
     "auth": {
         "signIn": "Login",
@@ -97,7 +91,6 @@
         "appPassword": "App Password",
         "syncAll": "Sync All",
         "syncAllTooltip": "Sync all accounts",
-        "settings": "Settings",
         "newMail": "New Mail",
         "addAttachment": "Add attachment",
         "removeRecipient": "Remove {name}",
@@ -373,7 +366,6 @@
         "lastSynced": "Last synced {time}",
         "notSynced": "Never synced",
         "progressText": "{synced} / {total} syncing... ({percent}%)",
-        "completed": "Sync completed",
         "retry": "Retry",
         "initialSync": "Loading your emails...",
         "syncingCount": "{count} messages synced",

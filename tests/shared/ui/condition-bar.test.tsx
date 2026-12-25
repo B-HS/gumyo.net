@@ -1,14 +1,10 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { type ComponentProps, type FC, useState } from 'react'
+import { type FC, useState } from 'react'
 import { ConditionBar } from '@shared/ui/condition-bar'
 import { focusByKeyboard } from '@tests/support/focus-by-keyboard'
 
-type StubLinkProps = ComponentProps<'a'> & { scroll?: boolean; prefetch?: boolean }
-
 const LABELS = { eyebrow: 'FILTER', list: '적용한 조건', remove: '{name} 조건 빼기', reset: '초기화' }
-
-const StubLink: FC<StubLinkProps> = ({ scroll, prefetch, ...props }) => <a data-scroll={scroll} data-prefetch={prefetch} {...props} />
 
 const FilterSample: FC = () => {
     const [names, setNames] = useState(['가', '나', '다'])
@@ -45,17 +41,11 @@ describe('ConditionBar', () => {
                 labels={LABELS}
                 items={[{ id: 'tag-3', label: '#nextjs', name: '태그 nextjs', isMono: true, removeHref: '/article?categoryId=2' }]}
                 resetHref='/article'
-                linkComponent={StubLink}
             />,
         )
         const remove = screen.getByRole('link', { name: '태그 nextjs 조건 빼기' })
 
-        expect(['href', 'rel', 'data-scroll', 'data-prefetch'].map((name) => remove.getAttribute(name))).toEqual([
-            '/article?categoryId=2',
-            'nofollow',
-            'false',
-            'false',
-        ])
+        expect(['href', 'rel'].map((name) => remove.getAttribute(name))).toEqual(['/article?categoryId=2', 'nofollow'])
         expect(screen.getByRole('link', { name: '초기화' }).getAttribute('href')).toBe('/article')
     })
 

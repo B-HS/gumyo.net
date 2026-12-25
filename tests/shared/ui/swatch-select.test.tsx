@@ -21,14 +21,6 @@ test('이름표와 오류 속성이 여는 상자에 닿고 고른 이름이 보
     expect(trigger.getAttribute('aria-describedby')).toBe('group-error')
 })
 
-test('막으면 여는 상자가 disabled 이고 키보드로도 열리지 않는다', () => {
-    render(<SwatchSelect aria-label='그룹' options={OPTIONS} value='work' isDisabled onValueChange={() => {}} />)
-    const trigger = screen.getByRole<HTMLButtonElement>('combobox', { name: '그룹' })
-    fireEvent.keyDown(trigger, { key: 'Enter' })
-
-    expect([trigger.disabled, screen.queryAllByRole('listbox').length]).toEqual([true, 0])
-})
-
 test('키보드로 열어 고르면 값을 넘긴다', () => {
     const onValueChange = mock()
     render(<SwatchSelect aria-label='그룹' options={OPTIONS} value='none' onValueChange={onValueChange} />)

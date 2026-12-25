@@ -25,7 +25,6 @@ export const metricsDeviceSchema = z.object({ deviceId: z.string(), tokenId: z.n
 export type MetricsToken = z.infer<typeof metricsTokenSchema>
 export type MetricsTokenScope = MetricsToken['scope']
 export type MetricsTokenState = (typeof METRICS_TOKEN_STATES)[number]
-export type MetricsDevice = z.infer<typeof metricsDeviceSchema>
 export type MetricsTokenInput = { alias: string; scope: MetricsTokenScope; expiresInDays?: number; dailyLimit?: number }
 
 /**

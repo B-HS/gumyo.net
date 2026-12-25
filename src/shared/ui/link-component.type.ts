@@ -3,7 +3,6 @@ import type { ComponentProps, ComponentType } from 'react'
 type LinkComponentProps = Omit<ComponentProps<'a'>, 'href' | 'ref'> & {
     href: string
     prefetch?: boolean
-    replace?: boolean
     scroll?: boolean
 }
 

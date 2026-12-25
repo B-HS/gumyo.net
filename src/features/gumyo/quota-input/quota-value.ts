@@ -2,7 +2,7 @@ import { BYTES_PER_GIGABYTE, BYTES_PER_MEGABYTE } from '@shared/constants/file-s
 
 export const QUOTA_UNITS = ['MB', 'GB'] as const
 
-export type QuotaUnit = (typeof QUOTA_UNITS)[number]
+type QuotaUnit = (typeof QUOTA_UNITS)[number]
 
 export type QuotaValue = { amount: string; unit: QuotaUnit }
 

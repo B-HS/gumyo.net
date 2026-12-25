@@ -44,10 +44,6 @@
 
         @variant md {
             scroll-padding-block-start: var(--sp-dim-header-height);
-
-            &:has([data-sticky-chrome='sub-bar']) {
-                scroll-padding-block-start: calc(var(--sp-dim-header-height) + var(--sp-dim-sub-bar-height));
-            }
         }
     }
 
@@ -86,12 +82,5 @@
     [data-sticky-chrome='header'],
     [data-sticky-chrome='header'] * {
         scroll-margin-block-end: 100vh;
-    }
-
-    @variant md {
-        [data-sticky-chrome='sub-bar'],
-        [data-sticky-chrome='sub-bar'] * {
-            scroll-margin-block-end: 100vh;
-        }
     }
 }

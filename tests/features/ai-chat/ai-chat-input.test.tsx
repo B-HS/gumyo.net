@@ -178,8 +178,8 @@ describe('AiChatInput 의 버튼', () => {
         const { container, rerender } = render(<Sample initialValue='안녕' />)
         expect(container.querySelector('[data-slot=character-count]')).toBeNull()
 
-        rerender(<Sample maxLength={8000} countLabel='글자 수' />)
-        expect(container.querySelector('[data-slot=character-count]')?.textContent).toBe('글자 수2 / 8000')
+        rerender(<Sample maxLength={8000} />)
+        expect(container.querySelector('[data-slot=character-count]')?.textContent).toBe('2 / 8000')
         expect(getInput().maxLength).toBe(8000)
     })
 })

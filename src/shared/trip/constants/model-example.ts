@@ -806,5 +806,3 @@ export const MODEL_EXAMPLE_TRIP_TEMPLATE = {
         },
     ],
 } as const satisfies TripTemplateInput
-
-export type ModelExampleTripTemplate = typeof MODEL_EXAMPLE_TRIP_TEMPLATE

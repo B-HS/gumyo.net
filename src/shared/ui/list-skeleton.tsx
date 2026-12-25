@@ -11,15 +11,12 @@ export type ListSkeletonProps = {
     variant?: 'single' | 'double' | 'ledger' | 'user' | 'comment'
     hasLeading?: boolean
     hasTrailing?: boolean
-    /** For `ledger`: keeps the rows 56px in a wide column, like the same prop of `LedgerRow`. */
-    hasExcerptLine?: boolean
     /** For `ledger`: `false` narrows the date column to the date, like `LedgerRow` without `hasTime`. */
     hasTime?: boolean
     /** For `ledger`: keeps the 40px cell of the `action` at the end of the row. */
     hasAction?: boolean
     /** Same as the prop of `RowList`. */
     hasClosingLine?: boolean
-    className?: string
 }
 
 const DEFAULT_COUNT = 6
@@ -70,18 +67,15 @@ export const ListSkeleton: FC<ListSkeletonProps> = ({
     variant = 'single',
     hasLeading = false,
     hasTrailing = false,
-    hasExcerptLine = false,
     hasTime = true,
     hasAction = false,
     hasClosingLine = true,
-    className,
 }) => {
     const isLedger = variant === 'ledger'
     const hasAvatar = variant === 'user' || variant === 'comment'
-    const ledgerHeight = hasExcerptLine ? LIST_ROW_HEIGHT.DOUBLE : LIST_ROW_HEIGHT.LEDGER_SINGLE
 
     return (
-        <LoadingRegion label={label} className={className}>
+        <LoadingRegion label={label}>
             <LineClipFrame data-slot='list-skeleton' className={cn('@container/ledger', hasClosingLine && 'border-b border-border')}>
                 <div className='-mb-px flex flex-col bg-card'>
                     {Array.from({ length: count }, (_, index) => (
@@ -90,7 +84,7 @@ export const ListSkeleton: FC<ListSkeletonProps> = ({
                             className={cn(
                                 'flex min-w-0 border-b border-border',
                                 ROW_CLASS[variant],
-                                isLedger && ledgerHeight,
+                                isLedger && LIST_ROW_HEIGHT.LEDGER_SINGLE,
                                 isLedger && !hasAction && 'pe-3.5',
                             )}>
                             {hasAvatar && <Skeleton className='size-8 shrink-0 rounded-[var(--sp-radius-control)]' />}
@@ -100,7 +94,6 @@ export const ListSkeleton: FC<ListSkeletonProps> = ({
                                     className={cn(
                                         'grid min-w-0 flex-1 items-center gap-x-3 gap-y-1.5 @min-[48rem]/ledger:flex @min-[48rem]/ledger:gap-x-4',
                                         hasTime ? 'grid-cols-[minmax(0,1fr)_--spacing(28)]' : 'grid-cols-[minmax(0,1fr)_--spacing(20)]',
-                                        hasExcerptLine && '@min-[48rem]/ledger:items-start',
                                     )}>
                                     <Skeleton className={cn('col-start-2 row-start-1 h-2.5 shrink-0', hasTime ? 'w-28' : 'w-20')} />
                                     <div
@@ -112,7 +105,6 @@ export const ListSkeleton: FC<ListSkeletonProps> = ({
                                     </div>
                                     <div className='col-start-1 row-span-2 row-start-1 flex min-w-0 flex-col gap-1.5 @min-[48rem]/ledger:flex-1'>
                                         <Skeleton className='h-3.5 w-4/5 @min-[48rem]/ledger:max-w-96' />
-                                        {hasExcerptLine && <Skeleton className='hidden h-3 w-4/5 max-w-xl @min-[48rem]/ledger:block' />}
                                     </div>
                                     {hasTrailing && (
                                         <div className='hidden w-28 shrink-0 @min-[48rem]/ledger:block'>

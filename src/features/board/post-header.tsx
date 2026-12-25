@@ -4,7 +4,6 @@ import { cn } from '@sharpening/core/lib/cn'
 
 export type PostHeaderProps = {
     title: string
-    titleId?: string
     titleTag?: 'h1' | 'h2'
     badges?: ReactNode
     author?: ReactNode
@@ -20,7 +19,6 @@ export type PostHeaderProps = {
  */
 export const PostHeader: FC<PostHeaderProps> = ({
     title,
-    titleId,
     titleTag: TitleTag = 'h1',
     badges,
     author,
@@ -32,7 +30,7 @@ export const PostHeader: FC<PostHeaderProps> = ({
     <header data-slot='post-header' className={cn('flex min-w-0 flex-col gap-4 bg-card p-4 sm:p-6', className)}>
         {badges ? <div className='flex min-w-0 flex-wrap items-center gap-2'>{badges}</div> : null}
         <Typography asChild variant='display' className={cn('min-w-0 wrap-anywhere', titleClassName)}>
-            <TitleTag id={titleId}>{title}</TitleTag>
+            <TitleTag>{title}</TitleTag>
         </Typography>
         {author || facts ? (
             <div className={cn('flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3', factsClassName)}>

@@ -7,11 +7,6 @@ export const SITE_TRACK = {
 } as const
 
 export const SITE_SPLIT = {
-    XL_RAIL_CELL_WIDTH: 'xl:w-[calc(var(--sp-dim-sidebar-width)_+_var(--sp-dim-bar-cell-width))]',
-    XL_RAIL_TWO_CELLS_WIDTH: 'xl:w-[calc(var(--sp-dim-sidebar-width)_+_var(--sp-dim-bar-cell-width)_*_2)]',
     MD_RAIL_GRID: 'md:grid-cols-[calc(var(--sp-dim-sidebar-width)_-_var(--sp-space-gutter))_minmax(0,1fr)]',
-    XL_RAIL_GRID: 'xl:grid-cols-[calc(var(--sp-dim-sidebar-width)_-_var(--sp-space-gutter))_minmax(0,1fr)]',
     XL_RAIL_CELL_GRID: 'xl:grid-cols-[calc(var(--sp-dim-sidebar-width)_+_var(--sp-dim-bar-cell-width)_-_var(--sp-space-gutter))_minmax(0,1fr)]',
-    XL_RAIL_TWO_CELLS_GRID:
-        'xl:grid-cols-[calc(var(--sp-dim-sidebar-width)_+_var(--sp-dim-bar-cell-width)_*_2_-_var(--sp-space-gutter))_minmax(0,1fr)]',
 } as const

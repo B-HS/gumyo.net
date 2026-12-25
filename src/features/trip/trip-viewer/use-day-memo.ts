@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
-export type DayMemoStatus = 'idle' | 'saving' | 'saved' | 'failed'
+type DayMemoStatus = 'idle' | 'saving' | 'saved' | 'failed'
 
 export type DayMemo = { content: string; status: DayMemoStatus; isReady: boolean }
 

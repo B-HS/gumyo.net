@@ -15,7 +15,7 @@ import { joinIds } from '@shared/ui/join-ids'
 import { PasswordInput } from '@shared/ui/password-input'
 
 export type LoginValues = { identifier: string; password: string }
-export type LoginFormLabels = {
+type LoginFormLabels = {
     identifier: string
     identifierPlaceholder?: string
     password: string

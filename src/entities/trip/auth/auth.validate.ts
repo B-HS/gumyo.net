@@ -40,7 +40,6 @@ export const signupSchema = z
     .refine((values) => values.password === values.passwordConfirm, { message: ISSUE.passwordMismatch, path: ['passwordConfirm'] })
 
 export type LoginValues = z.infer<typeof loginSchema>
-export type SignupValues = z.infer<typeof signupSchema>
 
 export const signupWithConsentSchema = signupSchema.extend({
     acceptTerms: z.boolean().refine((value) => value, ISSUE.termsRequired),

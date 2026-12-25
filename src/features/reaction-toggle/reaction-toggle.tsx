@@ -8,7 +8,7 @@ import { CountText } from '@shared/ui/count-text'
 
 type Reaction = { isActive: boolean; isPending?: boolean; onToggle: () => void }
 
-export type ReactionToggleProps = Pick<BarIconButtonProps, 'label' | 'line' | 'isWide' | 'hasTooltip' | 'linkComponent' | 'className'> & {
+export type ReactionToggleProps = Pick<BarIconButtonProps, 'label' | 'line' | 'isWide' | 'hasTooltip' | 'linkComponent'> & {
     icon: ReactNode
     count?: number
 } & (Reaction | { href: string })
@@ -27,17 +27,7 @@ const getToggleProps = ({ isActive, isPending = false, onToggle }: Reaction) => 
  * Bar cell for a like, a bookmark or a star. The name stays the same and `aria-pressed` tells the state. `href` draws the sign-in link that a guest gets.
  * Without `count` the cell is only an icon, so it shows its name in a tooltip: `hasTooltip` turns that off and `isWide` fits the second last cell of a page bar.
  */
-export const ReactionToggle: FC<ReactionToggleProps> = ({
-    icon,
-    label,
-    count,
-    line = 'start',
-    isWide,
-    hasTooltip,
-    linkComponent,
-    className,
-    ...reaction
-}) => {
+export const ReactionToggle: FC<ReactionToggleProps> = ({ icon, label, count, line = 'start', isWide, hasTooltip, linkComponent, ...reaction }) => {
     const countId = useId()
 
     const href = 'href' in reaction ? reaction.href : undefined
@@ -58,7 +48,7 @@ export const ReactionToggle: FC<ReactionToggleProps> = ({
                 hasTooltip={hasTooltip}
                 href={href}
                 linkComponent={linkComponent}
-                className={cn(stateClassName, className)}
+                className={stateClassName}
                 {...stateProps}>
                 {iconSlot}
             </BarIconButton>
@@ -84,7 +74,7 @@ export const ReactionToggle: FC<ReactionToggleProps> = ({
             size='bar-sm'
             aria-label={label}
             aria-describedby={countId}
-            className={cn(BAR_LINE_CLASS[line], 'min-w-20', stateClassName, className)}
+            className={cn(BAR_LINE_CLASS[line], 'min-w-20', stateClassName)}
             {...stateProps}>
             {isLink ? <LinkComponent href={href}>{content}</LinkComponent> : content}
         </Button>

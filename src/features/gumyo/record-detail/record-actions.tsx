@@ -6,7 +6,7 @@ import { ListRow } from '@shared/ui/list-row'
 import { RowList } from '@shared/ui/row-list'
 import { Section } from '@shared/ui/section'
 
-export type RecordAction = {
+type RecordAction = {
     id: string
     label: string
     description?: string

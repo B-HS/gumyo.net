@@ -10,7 +10,6 @@
     "notifications": "알림",
     "pagination": "페이지 이동",
     "save": "저장",
-    "theme": "테마",
     "themeAction": "테마: {current}, 누르면 {next}",
     "themeDark": "다크",
     "themeLight": "라이트",

@@ -1,17 +1,13 @@
 import type { FC, ReactNode } from 'react'
-import { cn } from '@sharpening/core/lib/cn'
 import { BarStrip } from '@shared/ui/bar-strip'
 
-export type SiteHeaderProps = { brand: ReactNode; children?: ReactNode; end?: ReactNode; className?: string }
+export type SiteHeaderProps = { brand: ReactNode; children?: ReactNode; end?: ReactNode }
 
-export const SiteHeader: FC<SiteHeaderProps> = ({ brand, children, end, className }) => (
+export const SiteHeader: FC<SiteHeaderProps> = ({ brand, children, end }) => (
     <header
         data-slot='site-header'
         data-sticky-chrome='header'
-        className={cn(
-            'sticky top-0 z-30 flex h-header-mobile shrink-0 items-stretch justify-between border-b border-border bg-sidebar md:h-header print:hidden',
-            className,
-        )}>
+        className='sticky top-0 z-30 flex h-header-mobile shrink-0 items-stretch justify-between border-b border-border bg-sidebar md:h-header print:hidden'>
         <BarStrip data-slot='site-header-scroll' className='h-full flex-1'>
             {brand}
             {children}

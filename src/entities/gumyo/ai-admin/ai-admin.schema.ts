@@ -7,8 +7,6 @@ export const AI_PROMPT_STAGES = ['system', 'context', 'user', 'assistant'] as co
 
 const aiPromptStageSchema = z.enum(AI_PROMPT_STAGES)
 
-export type AiPromptStage = z.infer<typeof aiPromptStageSchema>
-
 const ownerShape = { userId: z.string(), userEmail: z.string() }
 
 /** A connection of any user. The hub leaves its credentials out. */

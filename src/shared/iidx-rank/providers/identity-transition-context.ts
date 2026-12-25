@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 
-export type IdentityTransitionContextValue = {
+type IdentityTransitionContextValue = {
     isPending: boolean
     previousUserId: string | null
     begin: (userId: string | null) => void

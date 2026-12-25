@@ -17,8 +17,6 @@ export const countSchema = z.number().int().nonnegative()
 
 export const isoDateStringSchema = z.iso.datetime()
 
-export type IsoDateString = z.infer<typeof isoDateStringSchema>
-
 export const offsetIsoDateStringSchema = z.iso.datetime({ offset: true })
 
 export const paginationSchema = z.object({
@@ -49,5 +47,3 @@ export const createErrorBody = (code: string, message: string, details?: ApiErro
     success: false as const,
     error: { code, message, ...(details === undefined ? {} : { details }) },
 })
-
-export type ApiResponse<Data> = ReturnType<typeof createSuccessBody<Data>> | ReturnType<typeof createErrorBody>

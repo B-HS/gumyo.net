@@ -69,7 +69,6 @@ export const ProfileRecordsSchema = z.object({ records: z.array(ProfileRecordSch
 export type ProfileRecords = z.infer<typeof ProfileRecordsSchema>
 
 export const ListedUserSchema = UserSummarySchema.omit({ isPublic: true }).extend({ updatedAt: z.iso.datetime() })
-export type ListedUser = z.infer<typeof ListedUserSchema>
 
 export const UserListSchema = z.object({ users: z.array(ListedUserSchema).max(USER_LIST_PAGE_SIZE), pagination: paginationSchema })
 export type UserList = z.infer<typeof UserListSchema>

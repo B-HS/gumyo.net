@@ -10,7 +10,6 @@
     --sp-muted: var(--trip-print-soft);
     --sp-muted-foreground: var(--trip-print-muted);
     --sp-border: var(--trip-print-line);
-    --sp-input: var(--trip-print-line);
     --sp-primary: var(--trip-print-ink);
     --sp-primary-foreground: #fff;
     --sp-font-sans:

@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { LOGIN_COOKIE, setUpFakeHub, TIMESTAMP } from '@tests/support/fake-hub'
 
-const { adminDeleteMessageAction, adminRestoreMessageAction, createMessageAction, deleteMessageAction } =
-    await import('@entities/blog-message/blog-message.action')
+const { adminDeleteMessageAction, adminRestoreMessageAction, createMessageAction } = await import('@entities/blog-message/blog-message.action')
 
 const hub = setUpFakeHub()
 
@@ -50,7 +49,6 @@ describe('로그 쓰기', () => {
 
 describe('로그 삭제와 되돌리기', () => {
     test.each([
-        { action: deleteMessageAction, method: 'DELETE', url: `/api/blog/messages/${MESSAGE_ID}`, data: { success: true, id: MESSAGE_ID } },
         {
             action: adminDeleteMessageAction,
             method: 'DELETE',
@@ -72,7 +70,7 @@ describe('로그 삭제와 되돌리기', () => {
     })
 
     test('번호의 형식이 틀리거나 이미 지운 로그면 태그를 비우지 않는다', async () => {
-        expect(await deleteMessageAction('1')).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
+        expect(await adminDeleteMessageAction('1')).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
         expect(hub.requests).toEqual([])
 
         hub.reject('NOT_FOUND', 404)

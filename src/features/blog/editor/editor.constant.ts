@@ -34,8 +34,6 @@ export const EDITOR_ELEMENT_ID = {
     TAGS: 'editor-tags',
     TAGS_ERROR: 'editor-tags-error',
     SCHEDULE_DATE: 'editor-schedule-date',
-    SCHEDULE_HOUR: 'editor-schedule-hour',
-    SCHEDULE_MINUTE: 'editor-schedule-minute',
     SCHEDULE_ERROR: 'editor-schedule-error',
 } as const
 
@@ -66,7 +64,6 @@ export const EDITOR_TOAST = {
     INCOMPLETE_SCHEDULED: '예약 글은 비어 있는 항목을 채워야 저장할 수 있습니다',
     DELETED: '포스트가 삭제되었습니다',
     DELETE_FAILED: '포스트 삭제에 실패했습니다',
-    IMAGE_INSERTED: '이미지가 업로드되었습니다',
     IMAGE_DELETED: '이미지를 삭제했습니다',
     IMAGE_DELETE_FAILED: '이미지를 삭제하지 못했습니다',
     IMAGE_MARKDOWN_COPIED: '이미지 마크다운이 복사되었습니다',
