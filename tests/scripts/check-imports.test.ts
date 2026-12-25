@@ -202,6 +202,7 @@ describe('파일의 내용', () => {
         expect(check({ 'src/app/sites/trip/[locale]/terms/page.tsx': text })).toHaveLength(1)
         expect(check({ 'src/app/sites/iidx-rank/[locale]/terms/page.tsx': text })).toHaveLength(1)
         expect(check({ 'src/app/sites/mail/[locale]/terms/page.tsx': text })).toHaveLength(1)
+        expect(check({ 'src/app/sites/portfolio/[locale]/page.tsx': text })).toHaveLength(1)
         expect(check({ 'src/app/sites/scan-cropper/[locale]/page.tsx': text })).toEqual([])
     })
 })

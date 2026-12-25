@@ -1,0 +1,64 @@
+{
+    "slug": "10-b-hub",
+    "kind": "toy",
+    "order": 12,
+    "category": "Backend",
+    "since": "2025",
+    "ongoing": true,
+    "status": "active",
+    "stack": ["Bun", "Hono", "Vercel", "Drizzle", "MySQL", "Cloudflare R2", "better-auth"],
+    "links": [
+        {
+            "kind": "source",
+            "label": "B-HS/b-hub",
+            "href": "https://github.com/B-HS/b-hub"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "main.png",
+            "width": 1024,
+            "height": 587
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "b-hub",
+            "subtitle": "통합 백엔드 허브 (8 domains · 40+ tables · 1,704+ tests)",
+            "tagline": "난개발로 흩어진 백엔드들을 하나로 묶기로 결심했습니다.\n본인 이름 Byun 의 'b' 를 따서 b-hub 로 이름을 붙였으며, 모든 토이의 단일 통합 백엔드 역할을 합니다.",
+            "why": "유지보수가 중구난방이었습니다. 각 토이마다 백엔드를 따로 만드는 것이 N배 부담이었습니다.\n인증 / 배포 / DB / 이미지 처리 / 캐시를 한 곳으로 모으기로 결심해 BBlog 이전 시점(2025)에 동시에 계획을 시작했습니다.",
+            "highlights": [
+                "Bun on Vercel Functions + Hono 4 + @hono/zod-openapi (OpenAPI 3 + Swagger UI 자동)",
+                "8 도메인 (blog · calendar · weather · mail · drive · spotify · resume · badge), 40+ 테이블에 사용자 FK 일관 적용",
+                "3-tier hybrid storage: R2 hot / Mac Studio middle (예정) / Google Drive cold, lifecycle cron 자동 promote / evict",
+                "RFC 4791 CalDAV 서버 자체 구현 (ctag · sync-token · ICS export · subscription token)",
+                "Vercel 사이드카 구성: caldav-proxy (DDoS bypass 용 PROPFIND/REPORT) + upload-server (4.5MB 페이로드 제한 우회)",
+                "API Token 다층 인증 (better-auth 세션 / apiToken 테이블 / 도메인별 weatherApiKey, IoT 디바이스용 quota 분리)"
+            ],
+            "pride": "토이별 난개발을 한 곳으로 통합했습니다.\nmail 도메인과 자체 웹메일 클라이언트로 Outlook 을 대체했고, 매번 설치하던 클라이언트를 웹에서 처리하고 있습니다.",
+            "notes": [
+                "BBlog · Calendar · ESP32 · 자체 메일 클라이언트가 b-hub에 의존, Apple Calendar는 표준 CalDAV로 직접 연결",
+                "월 약 30$ 운영 비용 (Vercel 단독 + 경량 Docker 사이드카 on Lightsail)"
+            ]
+        },
+        "ja": {
+            "title": "b-hub",
+            "subtitle": "統合バックエンドハブ (8 domains · 40+ tables · 1,704+ tests)",
+            "tagline": "散乱していたバックエンドを 1 つにまとめる決意をしました。\n自身の名 Byun の「b」を取って b-hub と名付け、全 Toys の単一統合バックエンドの役割を果たしています。",
+            "why": "保守が散らかっていました。各 Toys ごとにバックエンドを別々に作るのは N 倍の負担でした。\n認証 / デプロイ / DB / 画像処理 / キャッシュを 1 箇所に集約することを決め、BBlog 移行時点 (2025) に同時計画を開始しました。",
+            "highlights": [
+                "Bun on Vercel Functions + Hono 4 + @hono/zod-openapi (OpenAPI 3 + Swagger UI 自動)",
+                "8 ドメイン (blog · calendar · weather · mail · drive · spotify · resume · badge)、40+ テーブルにユーザー FK を一貫適用",
+                "3-tier ハイブリッドストレージ: R2 hot / Mac Studio middle (予定) / Google Drive cold、lifecycle cron で自動 promote / evict",
+                "RFC 4791 CalDAV サーバを自前実装 (ctag · sync-token · ICS export · subscription token)",
+                "Vercel サイドカー構成: caldav-proxy (DDoS bypass 用 PROPFIND/REPORT) + upload-server (4.5MB ペイロード制限回避)",
+                "API Token 多層認証 (better-auth セッション / apiToken テーブル / ドメイン別 weatherApiKey、IoT 用クォータ分離)"
+            ],
+            "pride": "Toys 別の散乱を 1 箇所に統合しました。\nmail ドメインと自前の Web メールクライアントで Outlook を代替し、毎回インストールしていたものを Web で処理しています。",
+            "notes": [
+                "BBlog · Calendar · ESP32 · 自前メールクライアントが b-hub に依存、Apple Calendar は標準 CalDAV で直接接続",
+                "月 約 30$ の運用コスト (Vercel 単独 + 軽量 Docker サイドカー on Lightsail)"
+            ]
+        }
+    }
+}

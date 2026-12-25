@@ -40,6 +40,14 @@ describe('번역 요청 설정', () => {
         expect((await read({ 'x-site': 'mail', 'x-locale': 'ja' })).locale).toBe('ko')
     })
 
+    test('portfolio 는 한국어와 일본어만 있어 영어를 청하면 한국어다', async () => {
+        const japanese = await read({ 'x-site': 'portfolio', 'x-locale': 'ja' })
+
+        expect([japanese.locale, japanese.timeZone]).toEqual(['ja', 'Asia/Seoul'])
+        expect(japanese.messages).toHaveProperty('projectStatus.active', '稼働中')
+        expect((await read({ 'x-site': 'portfolio', 'x-locale': 'en' })).locale).toBe('ko')
+    })
+
     test.each([undefined, 'blog', 'toString'])('문구가 없는 사이트 %p 는 다른 문구로 대신하지 않는다', (site) => {
         expect(async () => read(site === undefined ? {} : { 'x-site': site })).toThrow('번역 문구가 없는 사이트다')
     })

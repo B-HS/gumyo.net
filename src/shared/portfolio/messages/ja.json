@@ -1,0 +1,58 @@
+{
+    "metadata": {
+        "description": "ビョン・ヒョンソク (Hyunseok Byun) のポートフォリオ。Flunti のマルチテナント LMS · クラスマネジメント · デザインシステムから BBlog · scrollbar-toc などの個人プロジェクト / OSS まで、フロントエンドエンジニアの作品集です。"
+    },
+    "site": {
+        "ownerName": "ビョン・ヒョンソク"
+    },
+    "header": {
+        "navigation": "メインナビゲーション",
+        "github": "github",
+        "exportPdf": "PDFエクスポート"
+    },
+    "home": {
+        "product": "Product",
+        "toy": "Toy",
+        "read": "read",
+        "scroll": "scroll",
+        "swipe": "swipe"
+    },
+    "project": {
+        "backToIndex": "index",
+        "backToTop": "top",
+        "why": "制作の動機",
+        "highlights": "主な特徴",
+        "roles": "担当した役割",
+        "pride": "コメント",
+        "notes": "備考",
+        "stack": "技術スタック",
+        "ongoing": "進行中",
+        "private": "非公開"
+    },
+    "projectStatus": {
+        "active": "稼働中",
+        "paused": "休止中",
+        "wip": "開発中",
+        "archived": "アーカイブ"
+    },
+    "projectLink": {
+        "live": "ライブ",
+        "source": "リポジトリ",
+        "npm": "npm",
+        "store": "ストア",
+        "doc": "ドキュメント",
+        "other": "リンク"
+    },
+    "carousel": {
+        "role": "カルーセル",
+        "slide": "Slide {number}"
+    },
+    "cover": {
+        "eyebrow": "Portfolio",
+        "role": "Frontend Engineer / AI Engineer"
+    },
+    "notFound": {
+        "title": "ページが見つかりません",
+        "description": "一覧からプロジェクトを選び直してください。"
+    }
+}

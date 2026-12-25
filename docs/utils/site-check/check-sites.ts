@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 import { Glob } from 'bun'
-import { getSiteConfig, getSiteRoot, SITE_IDS, SITES, type SiteId } from '@shared/constants/site'
+import { getSiteConfig, getSiteRoot, OWNER, SITE_IDS, SITES, type SiteId } from '@shared/constants/site'
 import type { SiteTheme } from '@shared/constants/site-theme'
 import { type Locale, LOCALES } from '@shared/i18n/locale'
 import { SHARPENING_LABELS } from '@shared/i18n/sharpening-labels'
@@ -34,10 +34,11 @@ const SITES_WITH_CSP: readonly SiteId[] = ['gumyo', 'luck', 'mail', 'scan-croppe
 const SITES_WITHOUT_SUBDOMAIN_HSTS: readonly SiteId[] = ['gumyo']
 const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['mail', 'rirekisyo', 'trender']
 const SITES_WITH_COOKIE_LOCALE: readonly SiteId[] = ['storage']
-const SITES_WITH_REQUIRED_PREFIX: readonly SiteId[] = ['mail']
+const SITES_WITH_REQUIRED_PREFIX: readonly SiteId[] = ['mail', 'portfolio']
+const SITE_TITLE_NAMES: Partial<Record<SiteId, string>> = { portfolio: OWNER.name }
 const DEFAULT_ICON_COUNT = 1
 const SITE_ICON_COUNTS: Partial<Record<SiteId, number>> = { 'scan-cropper': 3 }
-const TRANSLATED_SITES: readonly SiteId[] = ['iidx-rank', 'mail', 'trip']
+const TRANSLATED_SITES: readonly SiteId[] = ['iidx-rank', 'mail', 'portfolio', 'trip']
 
 type SiteDocument = { palette: string; fixedTheme: string; theme: SiteTheme | null }
 
@@ -47,6 +48,7 @@ const DEFAULT_DOCUMENT: SiteDocument = { palette: 'neutral', fixedTheme: UNDEFIN
 const SITE_DOCUMENTS: Partial<Record<SiteId, Partial<SiteDocument>>> = {
     'calendar': { theme: { ...DEFAULT_THEME, hasHotkey: true } },
     'iidx-rank': { theme: { storageKey: 'iidx-rank-theme', defaultTheme: 'dark' } },
+    'portfolio': { theme: { ...DEFAULT_THEME, hasHotkey: true } },
     'resume': { fixedTheme: 'light', theme: null },
     'scan-cropper': { palette: 'warm', fixedTheme: 'light', theme: null },
     'storage': { theme: undefined },
@@ -105,7 +107,7 @@ const checkHost = async (site: SiteId, host: string) => {
     const html = await missing.text()
     const title = readTitle(html)
     const robotsMeta = `<meta name="robots" content="${SITES_WITHOUT_INDEXING.includes(site) ? 'noindex, nofollow, nocache' : 'index, follow'}"/>`
-    check(missing.status === 404 && title.endsWith(`| ${name}`), `${host}${missingPath}: ${missing.status} "${title}"`)
+    check(missing.status === 404 && title.endsWith(`| ${SITE_TITLE_NAMES[site] ?? name}`), `${host}${missingPath}: ${missing.status} "${title}"`)
     check(html.includes(robotsMeta), `${host}${missingPath}: ${robotsMeta} 가 없다`)
     checkHeaders(site, isProduction, `${host}${missingPath}`, missing)
 

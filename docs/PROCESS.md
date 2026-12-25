@@ -4,9 +4,9 @@
 
 앱을 이 레포로 옮긴 일, Sharpening 적용, hub 와 로컬에서 연동한 일(1~3절)은 끝나서 [이력](./history/2026-12-23-monorepo-migration.md)으로 옮겼다. 남은 항목은 아래 "확인과 전환" 에 있다.
 
-## 4. 앱 하나로 병합 (진행 중: 사이트 13개를 옮겼고 정리와 전환이 남았다)
+## 4. 앱 하나로 병합 (진행 중: 사이트 15개를 옮겼고 배포와 전환이 남았다)
 
-앱 11개에 gumyo 와 mail 을 더해 Next.js 앱 하나로 합치고 Vercel 대신 서버 한 대에서 실행한다. 결정과 구현 방침은 [2026-12-25-single-app.md](./acknowledge/2026-12-25-single-app.md) 에 있다. 운영은 아직 원본 레포에서 배포되고, 도메인을 옮기기 전까지 그대로 둔다.
+앱 11개에 gumyo, mail, portfolio, rirekisyo 를 더해 Next.js 앱 하나로 합치고 Vercel 대신 서버 한 대에서 실행한다. 결정과 구현 방침은 [2026-12-25-single-app.md](./acknowledge/2026-12-25-single-app.md) 에 있다. 운영은 아직 원본 레포에서 배포되고, 도메인을 옮기기 전까지 그대로 둔다.
 
 ### 사용자 지시와 완료 기준
 
@@ -75,7 +75,7 @@
     - [x] 6단계 가운데 `src/entities` 의 hub 데이터. 가짜 hub 로 확인했다
     - [x] 5단계. 공통 UI
     - [x] 6단계의 로그인 화면과 나머지 `features`, `widgets`
-- [x] C3. 사이트를 옮기기 (U1, U6, U7). 13개가 모두 `src/app/sites` 에 있다. 병합 전과의 비교는 D1 에서 한다
+- [x] C3. 사이트를 옮기기 (U1, U6, U7). 15개가 모두 `src/app/sites` 에 있다. 병합 전과의 비교는 D1 에서 한다
 - [x] C4. badge 와 luck 재작성 (U5). badge 의 그림은 hub 가 그린다 (U16)
 - [x] C5. hub: trender 테이블, 조회 API, 수집 webhook (U4, U9). 배포하기 전에 테이블을 먼저 만든다
 - [ ] C6. hub: 채택한 추가 API, 관리 화면용 API, 배지 이미지 개선 (U11, U12, U16). hub 의 `feat/single-app-api` 브랜치에 모두 합쳤고 시험이 통과했다. 운영 DB 의 스키마 변경과 배포가 남았다

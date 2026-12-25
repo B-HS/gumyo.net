@@ -1,0 +1,80 @@
+{
+    "slug": "02-kataru",
+    "kind": "toy",
+    "order": 2,
+    "category": "Blog",
+    "since": "2025-08",
+    "status": "paused",
+    "stack": ["Hono", "React", "Bun", "Cloudflare", "Drizzle", "MySQL"],
+    "links": [
+        {
+            "kind": "live",
+            "label": "kataru.dev",
+            "href": "https://kataru.dev"
+        },
+        {
+            "kind": "source",
+            "label": "kataru-blog org",
+            "href": "https://github.com/kataru-blog"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "01-main.png",
+            "width": 927,
+            "height": 520
+        },
+        {
+            "file": "02-userblog.png",
+            "width": 926,
+            "height": 572
+        },
+        {
+            "file": "03-adminpage.png",
+            "width": 1507,
+            "height": 776
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "kataru",
+            "subtitle": "SaaS 블로그 플랫폼",
+            "tagline": "velog · medium · tistory 같은 블로그 서비스를 구현했습니다.\nHono를 메인으로 사이트를 구축하고, admin 페이지는 같은 인증 체계로 Bun + React로 구축했습니다.\n인프라는 Cloudflare Workers + R2 + D1, 그리고 약간의 Docker instance로 운영됩니다.",
+            "why": "회사에서 SaaS를 만들다 보니 재미있어서 개인 프로젝트로 한 번 도전해 보고 싶었습니다.\nvelog나 medium 같은 SaaS형 블로그도 만들 수 있다는 자신감을 얻게 되었고, Hono로 어디까지 풀스택을 갈 수 있는지 실험하고 싶었습니다.",
+            "highlights": [
+                "초기 Cloudflare Workers 단일 구조 → mainservice / admin 2-repo 분리 진화 (관리자는 CSR로 별도)",
+                "Hono + React SSR + Island 아키텍처 (Astro에서 영감): 2-프로세스 병렬 dev 환경",
+                "Cloudflare Free Tier로 비용 0원 운영, smart_placement로 D1 가까운 리전 자동 배치",
+                "자체 image-convert-server (Lightsail): Cloudflare R2의 sharp 미지원 우회",
+                "rehype-remark로 양방향 md ↔ html 변환 에디터 (contentEditable + dnd-kit)",
+                "`kataru.dev/<userSubpath>` 멀티테넌트 (domain.service + gateway.route 라우팅 분기)"
+            ],
+            "pride": "Hono + React SSR + Island를 이용해 풀스택을 직접 구현했습니다.\nAstro에서 배워온 island를 적용해 볼 좋은 기회였고, 실제로 성공했습니다.",
+            "notes": [
+                "2026 Q4 재시작 예정: 스택 재점검과 속도·사이트 최적화를 고려해 재구축할 계획",
+                "이번에는 인프라까지 정확히 구현해 custom domain도 지원하도록 만들어 보고 싶음",
+                "글쓰기 모듈·마크다운 렌더링 모듈을 BBlog로 이식 (BBlog의 코드 공급원)"
+            ]
+        },
+        "ja": {
+            "title": "kataru",
+            "subtitle": "SaaS型ブログプラットフォーム",
+            "tagline": "velog · medium · tistory のようなブログサービスを構築しました。\nHono をメインに、admin は同じ認証体系で Bun + React で実装。\nインフラは Cloudflare Workers + R2 + D1 と少量の Docker インスタンスで運用しています。",
+            "why": "会社で SaaS を作る楽しさから、個人プロジェクトとしても挑戦してみたくなりました。\nvelog や medium のような SaaS 型ブログも自作できる自信を得て、Hono でどこまでフルスタックを攻められるか試したかったのです。",
+            "highlights": [
+                "初期は Cloudflare Workers 単一構造 → mainservice / admin 2-repo へ分離進化 (管理画面は CSR で別)",
+                "Hono + React SSR + Island アーキテクチャ (Astro から着想)、2 プロセス並列 dev 環境",
+                "Cloudflare Free Tier でコスト 0 円運用、smart_placement で D1 近接リージョン自動配置",
+                "自前の image-convert-server (Lightsail) で Cloudflare R2 の sharp 非対応を回避",
+                "rehype-remark で双方向 md ↔ html エディタ (contentEditable + dnd-kit)",
+                "`kataru.dev/<userSubpath>` マルチテナント (domain.service + gateway.route で分岐)"
+            ],
+            "pride": "Hono + React SSR + Island でフルスタックを自前で構築しました。\nAstro から学んだ island を適用する絶好の機会で、実際に成功しました。",
+            "notes": [
+                "2026 Q4 に再始動予定: スタック再点検 + 速度・最適化を考慮して再構築",
+                "今回はインフラまで正確に実装し、custom domain にも対応できるようにしたい",
+                "エディタ / マークダウンモジュールを BBlog に移植 (BBlog のコード供給源)"
+            ]
+        }
+    }
+}

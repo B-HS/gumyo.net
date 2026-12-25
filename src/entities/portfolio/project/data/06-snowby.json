@@ -1,0 +1,63 @@
+{
+    "slug": "06-snowby",
+    "kind": "toy",
+    "order": 8,
+    "category": "React Native",
+    "since": "2025-12",
+    "status": "wip",
+    "stack": ["Expo SDK 54", "React Native", "React 19", "NativeWind", "SQLite", "expo-maps"],
+    "links": [
+        {
+            "kind": "source",
+            "label": "B-HS/snowby",
+            "href": "https://github.com/B-HS/snowby"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "app.png",
+            "width": 2001,
+            "height": 1396
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "snowby",
+            "subtitle": "스키 · 스노보드 트래킹 RN 앱",
+            "tagline": "활동 자동 감지, 거리, 수직 낙차, 속도, 리조트별 랭킹을 기록하는 앱입니다.",
+            "why": "원래 쓰던 앱 snoww 가 서비스 종료되었습니다.\n이렇게 된 김에 직접 공부해 볼 겸 한 번 만들어 보자는 마음으로 시작했습니다.",
+            "highlights": [
+                "Expo SDK 54 + RN 0.81 + expo-router 6 + New Architecture, NativeWind 4 + @rn-primitives (shadcn-RN)",
+                "자체 룰베이스 활동 감지: 3 상태 (skiing/lifting/resting) 자동 전이, ML 없이 평활화 + 차분",
+                "노이즈 필터: speed 3개 이동평균, altitude 5개 차분, accuracy > 50m 폐기, 3초 전이 지연",
+                "백그라운드 위치 추적: BestForNavigation 1초/1m, Foreground Service 알림 (Android), ActivityType.Fitness",
+                "expo-sqlite 4 테이블 (sessions/locations/runs/photos): 로컬 우선 + is_synced 서버 동기화",
+                "expo-maps (MapLibre에서 마이그레이션), 크래시 복구, 트래킹 시뮬레이터, ko/ja/en i18n"
+            ],
+            "pride": "ML 없이 룰베이스로 깔끔하게 동작하는 활동 감지를 구현했습니다.\n슬로프 환경을 가정한 오프라인-first 설계로 만들었습니다.",
+            "notes": [
+                "유효 run 기준: 최소 100m 거리, 20m 수직 낙차, 10초 지속",
+                "현재 미완성 상태: 2026 Q4 에 마무리한 뒤, 실제 스키장에서 직접 검증한 후 스토어에 배포할 예정"
+            ]
+        },
+        "ja": {
+            "title": "snowby",
+            "subtitle": "スキー · スノーボード トラッキング RN アプリ",
+            "tagline": "活動を自動検出し、距離・垂直降下・速度・リゾート別ランキングを記録するアプリです。",
+            "why": "もともと使っていたアプリ snoww がサービス終了しました。\nこの機会に勉強も兼ねて、一度自分で作ってみようという気持ちで始めました。",
+            "highlights": [
+                "Expo SDK 54 + RN 0.81 + expo-router 6 + New Architecture、NativeWind 4 + @rn-primitives (shadcn-RN)",
+                "自作のルールベース活動検出: 3 状態 (skiing/lifting/resting) 自動遷移、ML 不使用で平滑化 + 差分",
+                "ノイズフィルタ: speed 3 件移動平均、altitude 5 件差分、accuracy > 50m 破棄、3 秒の遷移遅延",
+                "バックグラウンド位置追跡: BestForNavigation 1 秒/1m、Foreground Service 通知 (Android)、ActivityType.Fitness",
+                "expo-sqlite 4 テーブル (sessions/locations/runs/photos): ローカル優先 + is_synced でサーバ同期",
+                "expo-maps (MapLibre から移行)、クラッシュ復旧、トラッキングシミュレータ、ko/ja/en i18n"
+            ],
+            "pride": "ML 不使用、ルールベースで綺麗に動作する活動検出を実装しました。\nスロープ環境を前提としたオフラインファースト設計で構築しています。",
+            "notes": [
+                "有効 run の基準: 最低 100m 距離、20m 垂直降下、10 秒持続",
+                "現在は未完成の状態: 2026 Q4 に仕上げ、実際にスキー場で検証したうえでストアに公開する予定"
+            ]
+        }
+    }
+}

@@ -16,6 +16,7 @@
 | `keyboard-studio` | keyboard.gumyo.net | keyboard-studio.localhost:3000 | `KEYBOARD_` |
 | `luck` | luck.gumyo.net | luck.localhost:3000 | `LUCK_` |
 | `mail` | mail.gumyo.net | mail.localhost:3000 | `MAIL_` |
+| `portfolio` | pf.hyns.dev | portfolio.localhost:3000 | `PORTFOLIO_` |
 | `resume` | resume.gumyo.net | resume.localhost:3000 | `RESUME_` |
 | `rirekisyo` | rirekisyo.gumyo.net | rirekisyo.localhost:3000 | `RIREKISYO_` |
 | `scan-cropper` | photo.hyns.dev | scan-cropper.localhost:3000 | `SCAN_` |
@@ -28,7 +29,7 @@
 - 접두사는 폴더 이름의 첫 낱말이다.
 - 브라우저에 보이는 값은 `NEXT_PUBLIC_` 이 앞에 온다. 예: `NEXT_PUBLIC_HUB_API_URL`.
 - 코드의 표에는 이름, 기본 언어, 언어별 접두사 칸도 있다.
-- mail 의 언어는 한국어와 영어 둘이고 주소는 늘 `/ko` 나 `/en` 으로 시작한다. 다른 사이트와 달리 기본 언어도 주소에서 숨기지 않는다.
+- mail 의 언어는 한국어와 영어 둘이고 주소는 늘 `/ko` 나 `/en` 으로 시작한다. portfolio 는 한국어와 일본어 둘이고 늘 `/ko` 나 `/ja` 로 시작한다. 두 사이트는 기본 언어도 주소에서 숨기지 않는다.
 - 표에는 운영 주소만 상수로 두고, 환경변수로 주소를 덮어쓰는 일은 서버 전용 파일 `src/shared/server/site-origin.ts` 로 나눈다.
 - 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, mail, resume, rirekisyo, storage, trender 는 `always`, trip 은 `development`, 나머지는 `null` 이다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
 - hub 로그인을 시험하는 사이트는 운영 주소와 겹치지 않는 시험 호스트를 쓴다. 시험 호스트는 위 환경변수로 넣는다. 시험 호스트와 쿠키 범위는 문서와 사이트 표에 적지 않는다.

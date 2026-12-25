@@ -51,7 +51,7 @@ const LOCAL_HOME_PATHS = {
     'trip.localhost:3000': '/sites/trip/ko',
 }
 
-const PRODUCTION_HOSTS = [...Object.keys(HOME_PATHS), 'mail.gumyo.net', 'rirekisyo.gumyo.net'].toSorted()
+const PRODUCTION_HOSTS = [...Object.keys(HOME_PATHS), 'mail.gumyo.net', 'pf.hyns.dev', 'rirekisyo.gumyo.net'].toSorted()
 
 const COMMON_HEADERS = {
     'x-frame-options': 'DENY',
@@ -232,6 +232,9 @@ describe('주소에 있는 언어', () => {
         ['mail.localhost:3000', '/en', '/sites/mail/en', 'en'],
         ['mail.gumyo.net', '/ko/mail?messageId=1', '/sites/mail/ko/mail?messageId=1', 'ko'],
         ['mail.gumyo.net', '/en/mail/settings', '/sites/mail/en/mail/settings', 'en'],
+        ['pf.hyns.dev', '/ko', '/sites/portfolio/ko', 'ko'],
+        ['pf.hyns.dev', '/ko/print', '/sites/portfolio/ko/print', 'ko'],
+        ['portfolio.localhost:3000', '/ja/01-bblog', '/sites/portfolio/ja/01-bblog', 'ja'],
     ])('%s%s', (host, path, expected, locale) => {
         const response = send(host, path)
 
@@ -256,6 +259,17 @@ describe('주소에 있는 언어', () => {
         expect(readTarget('/mail?q=a')).toBe('/ko/mail?q=a')
         expect(readTarget('/ja/mail')).toBe('/ko/ja/mail')
         expect(getRewrittenPath(send('mail.gumyo.net', '/sw.js'))).toBe('/sites/mail/sw.js')
+    })
+
+    test('portfolio 도 늘 접두사를 붙이고 없는 언어는 한국어로 보낸다', () => {
+        const readTarget = (path: string, headers?: Record<string, string>) => getRedirectPath(send('pf.hyns.dev', path, headers))
+
+        expect(readTarget('/')).toBe('/ko')
+        expect(readTarget('/', { 'accept-language': 'ja' })).toBe('/ja')
+        expect(readTarget('/', { 'accept-language': 'en' })).toBe('/ko')
+        expect(readTarget('/01-bblog')).toBe('/ko/01-bblog')
+        expect(getRewrittenPath(send('pf.hyns.dev', '/01-bblog/01-main.png'))).toBe('/sites/portfolio/01-bblog/01-main.png')
+        expect(getRewrittenPath(send('pf.hyns.dev', '/og/site'))).toBe('/sites/portfolio/og/site')
     })
 
     test('고른 언어의 쿠키와 언어별 주소가 응답에 있다', () => {

@@ -1,0 +1,74 @@
+{
+    "slug": "14-design-system",
+    "kind": "product",
+    "order": 4,
+    "category": "Design System",
+    "since": "2025-02",
+    "until": "2025-06",
+    "status": "active",
+    "stack": [],
+    "links": [],
+    "screenshots": [
+        {
+            "file": "01-document.png",
+            "width": 2036,
+            "height": 1091
+        },
+        {
+            "file": "02-icons.png",
+            "width": 2024,
+            "height": 1043
+        },
+        {
+            "file": "03-cli.png",
+            "width": 1091,
+            "height": 339
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "Design System",
+            "subtitle": "디자인 시스템 + Storybook 문서",
+            "tagline": "Flunti 사이트의 디자인 시스템입니다.\n사내에서 사용되는 모든 프로젝트는 이 디자인 시스템을 이용해 작성됩니다.",
+            "why": "점점 늘어나는 프로젝트에 비해 디자인이 파편화되는 경향이 매우 강해졌습니다.\n이를 방지하기 위해 기준이 되는 디자인 시스템을 구축했습니다.",
+            "highlights": [
+                "재사용 가능한 컴포넌트 라인업 (20+ 종)",
+                "SSG 로 생성된 Document 페이지 + Storybook 을 통한 컴포넌트 Preview 기능",
+                "디자이너와의 빠른 협업을 위해 Notion API 를 활용한 Storybook comment plugin 기능 지원",
+                "Document 페이지에서 Icon 을 바로 찾아 사용할 수 있는 별도 페이지 제공",
+                "디자인 토큰 값도 자동으로 페이지화"
+            ],
+            "roles": [
+                "디자인 시스템 core · Document · Storybook 을 위한 monorepo 구성 (pnpm workspace)",
+                "MD 파일 기반으로 SSG 된 정적 Document 페이지 작성",
+                "GitHub Actions 배포 스크립트 작성 및 배포",
+                "타 프로젝트에서 사용 / 업데이트를 위한 CLI 커맨드라인 작성",
+                "직접 제작한 컴포넌트: 아코디언, Button, code block / editor / snippet, date picker, editor, table, video player 등"
+            ],
+            "pride": "Document 페이지 (SSG), Storybook / Plugin, CLI 등 편의 기능까지 모두 갖춰 완성한 디자인 시스템입니다.\n사내 모든 프로젝트의 기반으로 사용되었습니다.",
+            "notes": ["CLI 지원 및 shadcn-like install 구현"]
+        },
+        "ja": {
+            "title": "Design System",
+            "subtitle": "デザインシステム + Storybook ドキュメント",
+            "tagline": "Flunti サイトのデザインシステムです。\n社内で利用するすべてのプロジェクトはこのデザインシステムを使って実装されます。",
+            "why": "プロジェクト数の増加に対してデザインの断片化が目立ち始めていました。\nこれを防ぐため、基準となるデザインシステムを構築しました。",
+            "highlights": [
+                "再利用可能なコンポーネントラインナップ (20+ 種)",
+                "SSG で生成された Document ページ + Storybook によるコンポーネント Preview",
+                "デザイナーとの迅速な協業のため、Notion API を活用した Storybook comment plugin を実装",
+                "Document ページ内に Icon をすぐ検索·利用できる専用ページを提供",
+                "デザイントークン値も自動でページ化"
+            ],
+            "roles": [
+                "デザインシステムの core · Document · Storybook のための monorepo 構築 (pnpm workspace)",
+                "MD ファイルベースで SSG 化した静的 Document ページの作成",
+                "GitHub Actions の配備スクリプト作成および配備",
+                "他プロジェクトでの利用 / 更新のための CLI コマンド作成",
+                "自前で実装したコンポーネント: アコーディオン、Button、code block / editor / snippet、date picker、editor、table、video player など"
+            ],
+            "pride": "Document ページ (SSG)、Storybook / Plugin、CLI などの利便機能まで揃えて仕上げたデザインシステムです。\n社内のすべてのプロジェクトの基盤として使われてきました。",
+            "notes": ["CLI サポートおよび shadcn-like install を実装"]
+        }
+    }
+}

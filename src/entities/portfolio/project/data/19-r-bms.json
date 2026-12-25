@@ -1,0 +1,80 @@
+{
+    "slug": "19-r-bms",
+    "kind": "toy",
+    "order": 3,
+    "category": "AI · Desktop App",
+    "since": "2026-05",
+    "status": "active",
+    "stack": ["Rust", "wgpu", "Lua", "Next.js 16", "Drizzle", "MySQL"],
+    "links": [
+        {
+            "kind": "live",
+            "label": "bms.hyuns.uk",
+            "href": "https://bms.hyuns.uk"
+        },
+        {
+            "kind": "source",
+            "label": "B-HS/R-BMS",
+            "href": "https://github.com/B-HS/R-BMS"
+        },
+        {
+            "kind": "other",
+            "label": "Releases",
+            "href": "https://github.com/B-HS/R-BMS/releases/latest"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "01-select.jpg",
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "file": "02-play.jpg",
+            "width": 1920,
+            "height": 1080
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "R-BMS",
+            "subtitle": "Rust 로 만든 BMS 리듬게임 플레이어",
+            "tagline": "판정 · 게이지 로직을 레퍼런스 구현과 동일하게 Rust 로 재구현한 BMS 리듬게임 플레이어입니다.\nJVM 없이 단일 네이티브 바이너리로 동작하며, 점수 서버 겸 웹사이트 (bms.hyuns.uk) 까지 함께 운영합니다.",
+            "why": "기존 BMS 구동기는 JVM 기반이거나 공개된 소스가 없어, 직접 손보기 어려웠습니다.\n기획부터 릴리스까지 AI 주도 개발로 진행해, 실제로 사용할 수 있는 구동기를 만들 수 있는지 확인해 보기로 했습니다.",
+            "highlights": [
+                "Rust workspace 16 crates + 2 apps: 차트 파싱 · 판정 · 오디오 (cpal + symphonia) · 렌더링 (wgpu) · Lua 스킨 런타임 (mlua) · 점수 DB 분리",
+                "레퍼런스 정확도: 모드별 판정 창 · `#RANK` / `#DEFEXRANK` · TOTAL 스케일링 게이지를 원본 소스 기준으로 이식, 실제 재생된 오디오를 플레이 클록으로 사용",
+                "기존 `.luaskin` / JSON 스킨을 수정 없이 로드 + 모든 화면을 커버하는 자작 기본 스킨, 실시간 SKIN 메뉴",
+                "5K ~ 14K · LN / CN / HCN, 난이도표 (発狂BMS · Stella · Satellite), 단위 코스, 리플레이 · 고스트 · 연습 모드",
+                "점수 서버 겸 웹 (Next.js 16 + Drizzle + MySQL, Vercel): 랭킹 · 라이벌 · 설정 동기화 · 단위 인정 · AI 리포트, 한 · 영 · 일 3개 국어",
+                "macOS (서명 · 공증 dmg) + Windows 릴리스를 GitHub Actions 로 자동화, 테스트 Rust 7,000+ · 웹 1,900+"
+            ],
+            "pride": "기획 · 설계 · 구현 · 테스트 · 문서화 · 릴리스까지 전 과정을 AI 로 진행한 프로젝트입니다.\n약 5개월 동안 400 커밋 이상을 쌓아 v0.1.9 까지 릴리스했으며, 실제로 배포 · 운영 중인 구동기입니다.",
+            "notes": [
+                "Claude Code / Codex / OpenCode 를 함께 사용해 구현",
+                "HANDOFF · PROCESS · ADR · 테스트 부채 문서로 세션 간 맥락을 이어 가며 AI 에이전트가 작업을 계속하는 구조",
+                "GPL-3.0: 레퍼런스 구현의 클린룸 Rust 포트"
+            ]
+        },
+        "ja": {
+            "title": "R-BMS",
+            "subtitle": "Rust で作った BMS リズムゲームプレイヤー",
+            "tagline": "判定 · ゲージのロジックをリファレンス実装どおりに Rust で再実装した BMS リズムゲームプレイヤーです。\nJVM 不要の単一ネイティブバイナリで動作し、スコアサーバー兼 Web サイト (bms.hyuns.uk) まで併せて運営しています。",
+            "why": "既存の BMS プレイヤーは JVM ベースか、公開されたソースがなく、自分で手を入れるのが難しい状況でした。\n企画からリリースまで AI 主導の開発で進め、実際に使えるプレイヤーを作れるかを確かめることにしました。",
+            "highlights": [
+                "Rust workspace 16 crates + 2 apps: 譜面パース · 判定 · オーディオ (cpal + symphonia) · 描画 (wgpu) · Lua スキンランタイム (mlua) · スコア DB を分離",
+                "リファレンス準拠: モード別判定幅 · `#RANK` / `#DEFEXRANK` · TOTAL スケーリングのゲージを移植、再生中のオーディオをプレイクロックに使用",
+                "既存の `.luaskin` / JSON スキンを無改変で読み込み + 全画面をカバーする自作デフォルトスキン、リアルタイム SKIN メニュー",
+                "5K ~ 14K · LN / CN / HCN、難易度表 (発狂BMS · Stella · Satellite)、段位コース、リプレイ · ゴースト · 練習モード",
+                "スコアサーバー兼 Web (Next.js 16 + Drizzle + MySQL, Vercel): ランキング · ライバル · 設定同期 · 段位認定 · AI レポート、韓 · 英 · 日 3 言語",
+                "macOS (署名 · 公証済み dmg) + Windows のリリースを GitHub Actions で自動化、テスト Rust 7,000+ · Web 1,900+"
+            ],
+            "pride": "企画 · 設計 · 実装 · テスト · ドキュメント化 · リリースまで、全工程を AI で進めたプロジェクトです。\n約 5 か月で 400 以上のコミットを重ねて v0.1.9 までリリースし、実際に配布 · 運用しているプレイヤーです。",
+            "notes": [
+                "Claude Code / Codex / OpenCode を併用して実装",
+                "HANDOFF · PROCESS · ADR · テスト負債ドキュメントで文脈を引き継ぎ、AI エージェントが作業を継続",
+                "GPL-3.0: リファレンス実装のクリーンルーム Rust ポート"
+            ]
+        }
+    }
+}

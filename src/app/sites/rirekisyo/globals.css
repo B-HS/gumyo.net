@@ -4,7 +4,7 @@
 
 @source '.';
 @source '../../../{widgets,features,entities,shared}';
-@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,mail,resume,scan-cropper,storage,trender,trip}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,mail,portfolio,resume,scan-cropper,storage,trender,trip}';
 
 @media print {
     [data-slot='sheet-overlay'] {

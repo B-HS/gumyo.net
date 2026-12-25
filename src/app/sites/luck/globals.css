@@ -4,4 +4,4 @@
 
 @source '.';
 @source '../../../{widgets,features,entities,shared}';
-@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,mail,resume,rirekisyo,scan-cropper,storage,trender,trip}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,mail,portfolio,resume,rirekisyo,scan-cropper,storage,trender,trip}';

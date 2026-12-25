@@ -1,0 +1,97 @@
+{
+    "slug": "01-bblog",
+    "kind": "toy",
+    "order": 1,
+    "category": "Blog",
+    "since": "2022-11",
+    "ongoing": true,
+    "status": "active",
+    "stack": ["Next.js 16", "React 19", "TypeScript", "Tailwind 4", "Drizzle ORM", "MySQL", "better-auth"],
+    "links": [
+        {
+            "kind": "live",
+            "label": "blog.gumyo.net",
+            "href": "https://blog.gumyo.net"
+        },
+        {
+            "kind": "source",
+            "label": "B-HS/BBlog",
+            "href": "https://github.com/B-HS/BBlog"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "01-main.png",
+            "width": 1323,
+            "height": 745
+        },
+        {
+            "file": "02-log.png",
+            "width": 1256,
+            "height": 747
+        },
+        {
+            "file": "03-article-list.png",
+            "width": 1312,
+            "height": 671
+        },
+        {
+            "file": "04-article-detail.png",
+            "width": 1357,
+            "height": 545
+        },
+        {
+            "file": "05-admin.png",
+            "width": 1304,
+            "height": 366
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "BBlog",
+            "subtitle": "개인 블로그",
+            "tagline": "게시글과 Log를 표현할 수 있는 사이트입니다.\n메인 페이지에서는 Notice와 최신 Article을 노출하며, Article list에서는 태그 필터링과 검색을, Log에서는 타임라인으로 기록을 표시합니다.",
+            "why": "velog · tistory · medium 같은 서비스가 있지만, 시도해보고 싶은 기술을 자유롭게 적용할 수 있는 공간이 필요했습니다.",
+            "highlights": [
+                "Article: 마크다운 기반 긴 글 (MDX + remark/rehype 렌더링)",
+                "Notice: 메인 페이지에 공지 + 최신 Article 자동 노출",
+                "Article list: 태그별 필터링 + 키워드 검색 (제목 / 본문)",
+                "Log 페이지: 짧은 글 타임라인",
+                "댓글 / 카테고리 / 이미지 첨부 (자체 이미지 서버 경유)",
+                "Vue → Svelte → Next.js로 4년간 스택 마이그레이션",
+                "AWS Cognito → NextAuth → better-auth 인증 진화",
+                "AWS Lightsail 직접 운영 → Vercel + 별도 BE(b-hub) 분리 (보안 책임 분리)",
+                "Tailwind v3 → v4 마이그레이션에서 디자인 시스템 전체를 수동 재구성"
+            ],
+            "pride": "4년간 스택을 계속 바꿔온 흔적이 브랜치로 그대로 남아있는 블로그입니다.\n장기 운영과 레거시 마이그레이션을 계속 진행해오고 있으며 현재 Vercel + 별도의 백엔드 조합으로 사이트를 운영하고 있습니다.",
+            "notes": [
+                "Notice는 별도 카테고리로 메인 상단 고정 노출",
+                "Log는 시간순 타임라인으로 노출",
+                "scrollbar-toc · kataru의 글쓰기·마크다운 모듈이 이 블로그로 이식되었습니다"
+            ]
+        },
+        "ja": {
+            "title": "BBlog",
+            "subtitle": "個人ブログ",
+            "tagline": "記事と Log を表現できるサイトです。\nメインページでは Notice と最新 Article を表示し、Article list ではタグフィルタと検索を、Log ではタイムラインで記録を表示します。",
+            "why": "velog · tistory · medium といったプラットフォームもありますが、試したい技術を自由に適用できる場が必要でした。",
+            "highlights": [
+                "Article: マークダウンベースの長文 (MDX + remark/rehype レンダリング)",
+                "Notice: メインページに公知 + 最新 Article を自動表示",
+                "Article list: タグ別フィルタリング + キーワード検索 (タイトル / 本文)",
+                "Log ページ: 短文タイムライン",
+                "コメント / カテゴリ / 画像添付 (自前イメージサーバ経由)",
+                "Vue → Svelte → Next.js へ 4 年間スタック移行",
+                "AWS Cognito → NextAuth → better-auth と認証を進化",
+                "AWS Lightsail 自前運用 → Vercel + 別 BE (b-hub) に分離 (セキュリティ責任の分離)",
+                "Tailwind v3 → v4 マイグレーションでデザインシステム全体を手動再構成"
+            ],
+            "pride": "4年間スタックを変え続けた痕跡がブランチにそのまま残っているブログです。\n長期運用とレガシーマイグレーションを継続しており、現在は Vercel + 別バックエンドの構成でサイトを運営しています。",
+            "notes": [
+                "Notice は別カテゴリとしてメイン上部に常時固定表示",
+                "Log は時系列タイムラインで表示",
+                "scrollbar-toc · kataru のエディタ / マークダウンモジュールがこのブログへ移植されています"
+            ]
+        }
+    }
+}

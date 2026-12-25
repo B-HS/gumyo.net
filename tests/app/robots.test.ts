@@ -7,6 +7,7 @@ import { GET as getIidxRank } from '@app/sites/iidx-rank/robots.txt/route'
 import { GET as getKeyboardStudio } from '@app/sites/keyboard-studio/robots.txt/route'
 import { GET as getLuck } from '@app/sites/luck/robots.txt/route'
 import { GET as getMail } from '@app/sites/mail/robots.txt/route'
+import { GET as getPortfolio } from '@app/sites/portfolio/robots.txt/route'
 import { GET as getResume } from '@app/sites/resume/robots.txt/route'
 import { GET as getRirekisyo } from '@app/sites/rirekisyo/robots.txt/route'
 import { GET as getScanCropper } from '@app/sites/scan-cropper/robots.txt/route'
@@ -22,6 +23,7 @@ describe('사이트의 robots.txt', () => {
     test.each([
         ['blog', getBlog, 'https://blog.gumyo.net/sitemap.xml'],
         ['iidx-rank', getIidxRank, 'https://iidx.hyns.dev/sitemap.xml'],
+        ['portfolio', getPortfolio, 'https://pf.hyns.dev/sitemap.xml'],
         ['resume', getResume, 'https://resume.gumyo.net/sitemap.xml'],
         ['scan-cropper', getScanCropper, 'https://photo.hyns.dev/sitemap.xml'],
         ['storage', getStorage, 'https://storage.gumyo.net/sitemap.xml'],
@@ -47,6 +49,7 @@ describe('사이트의 robots.txt', () => {
         ['badge', getBadge, OPEN_RULES],
         ['keyboard-studio', getKeyboardStudio, OPEN_RULES],
         ['luck', getLuck, OPEN_RULES],
+        ['portfolio', getPortfolio, `${OPEN_RULES}\nSitemap: https://pf.hyns.dev/sitemap.xml\n`],
         ['resume', getResume, `${OPEN_RULES}\nSitemap: https://resume.gumyo.net/sitemap.xml\n`],
     ])('%s 는 전체를 연다', async (_site, get, text) => {
         expect(await get().text()).toBe(text)

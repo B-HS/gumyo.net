@@ -14,6 +14,7 @@
 | keyboard-studio | 한다 | 없음 | `WebApplication` |
 | luck | 한다 | 없음 | 없음 |
 | mail | 모두 막는다 | 없음 | 없음 |
+| portfolio | 홈과 프로젝트. 두 언어 | 있음 | `CollectionPage`, `WebPage`, `BreadcrumbList`, `Person` |
 | resume | 세 언어 | 있음 | `ProfilePage` |
 | rirekisyo | 모두 막는다 | 없음 | 없음 |
 | scan-cropper | 홈과 설치 안내 | 있음 | `WebApplication`, `Person`, `ImageObject` |

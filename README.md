@@ -1,6 +1,6 @@
 # gumyo.net
 
-개인 웹사이트 14개를 담은 Next.js 앱이다. 앱은 하나이고 도메인은 사이트마다 따로 둔다.
+개인 웹사이트 15개를 담은 Next.js 앱이다. 앱은 하나이고 도메인은 사이트마다 따로 둔다.
 
 | 사이트                  | 주소                                               | 하는 일                                  |
 | ----------------------- | -------------------------------------------------- | ---------------------------------------- |
@@ -12,6 +12,7 @@
 | Keyboard Studio         | [keyboard.gumyo.net](https://keyboard.gumyo.net)   | 키보드 배열과 기판 설계                  |
 | 로또 6/45               | [luck.gumyo.net](https://luck.gumyo.net)           | 회차별 당첨번호                          |
 | Mail                    | [mail.gumyo.net](https://mail.gumyo.net)           | 여러 메일 계정을 한 화면에서 쓰는 웹메일 |
+| Portfolio               | [pf.hyns.dev](https://pf.hyns.dev)                 | 작업 모음                                |
 | Resume                  | [resume.gumyo.net](https://resume.gumyo.net)       | 웹 이력서                                |
 | 履歴書ジェネレーター    | [rirekisyo.gumyo.net](https://rirekisyo.gumyo.net) | 일본식 이력서 만들기와 인쇄              |
 | Photo Scanner & Cropper | [photo.hyns.dev](https://photo.hyns.dev)           | 사진 속 문서를 반듯한 스캔으로 저장      |
@@ -62,6 +63,10 @@ Keyboard Layout Editor(KLE) JSON 을 고치면서 키보드 배열을 보고, �
 ### Mail
 
 Gmail, Naver, Daum, IMAP 계정의 메일을 읽고 쓴다. 대화 묶음, 서명, 자동 임시보관, 검색, AI 도우미가 있고 앱으로 설치할 수 있다. 한국어와 영어로 볼 수 있다.
+
+### Portfolio
+
+제품과 개인 프로젝트를 소개한다. 프로젝트마다 화면 그림과 A4 한 장의 설명이 있고, 전체를 PDF 로 인쇄할 수 있다. 한국어와 일본어로 볼 수 있다.
 
 ### Resume
 

@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server'
 import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
 import { BLOG_IMAGE_HOST } from '@shared/constants/remote-image-hosts'
-import { type SiteId, SITES } from '@shared/constants/site'
+import { getSiteConfig, type SiteId, SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
 import { createLocaleRouting, routing } from '@shared/i18n/routing'
@@ -44,6 +44,11 @@ const SCAN_CROPPER_FILE_HEADERS: Readonly<Record<string, Record<string, string>>
     '/sw-assets.json': { 'Cache-Control': 'no-store' },
 }
 
+const createPrefixedLocaleRewriter = (site: SiteId) =>
+    createLocaleRewriter({
+        routing: createLocaleRouting({ defaultLocale: getSiteConfig(site).defaultLocale, locales: getSiteLocales(site), localePrefix: 'always' }),
+    })
+
 export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
     'badge': {},
     'blog': {
@@ -85,13 +90,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
     },
     'mail': {
         isHubAuthForwarded: true,
-        resolveLocale: createLocaleRewriter({
-            routing: createLocaleRouting({
-                defaultLocale: SITES.mail.defaultLocale,
-                locales: getSiteLocales('mail'),
-                localePrefix: 'always',
-            }),
-        }),
+        resolveLocale: createPrefixedLocaleRewriter('mail'),
         getResponseHeaders: () => ({
             'Content-Security-Policy': createContentSecurityPolicy({
                 script: PAGE_SCRIPT_SOURCES,
@@ -105,6 +104,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             }),
         }),
     },
+    'portfolio': { resolveLocale: createPrefixedLocaleRewriter('portfolio') },
     'resume': { isHubAuthForwarded: true },
     'rirekisyo': {
         isHubAuthForwarded: true,

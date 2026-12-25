@@ -1,0 +1,67 @@
+{
+    "slug": "05-scrollbar-toc",
+    "kind": "toy",
+    "order": 7,
+    "category": "Library",
+    "since": "2025-09",
+    "status": "active",
+    "stack": ["TypeScript", "tsdown", "Bun"],
+    "links": [
+        {
+            "kind": "live",
+            "label": "demo",
+            "href": "https://b-hs.github.io/scrollbar-toc/"
+        },
+        {
+            "kind": "npm",
+            "label": "scrollbar-toc",
+            "href": "https://www.npmjs.com/package/scrollbar-toc"
+        },
+        {
+            "kind": "source",
+            "label": "B-HS/scrollbar-toc",
+            "href": "https://github.com/B-HS/scrollbar-toc"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "demo.png",
+            "width": 943,
+            "height": 559
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "scrollbar-toc",
+            "subtitle": "스크롤바 sticky 목차 NPM 라이브러리",
+            "tagline": "페이지의 모든 h1~h6를 자동 추출해 스크롤바 옆에 비례 sticky 버튼을 렌더링하는 라이브러리입니다.",
+            "why": "나무위키처럼 스크롤바에 목차가 뜨는 것이 센세이셔널하였습니다.\n기존 ToC 라이브러리는 사이드바에 텍스트를 그리지만, 이 라이브러리는 빈 공간(스크롤바 옆)을 활용합니다.",
+            "highlights": [
+                "의존성을 없앴습니다",
+                "tsdown (Rolldown 기반) 빌더로 ESM + CJS + .d.ts 듀얼 출력",
+                "IntersectionObserver 대신 rAF 폴링 + Map 추적: Next.js 16 cacheComponents 환경 대응",
+                "WeakMap → Map 전환: 참조 끊김 케이스에서 명시적 cleanup 보장",
+                "History API monkey-patch + popstate로 SPA 네비게이션 시점 일괄 정리",
+                "GitHub Actions + NPM SLSA Provenance: 검증된 빌드만 publish"
+            ],
+            "pride": "의존성 0으로 React / Vue / Svelte / Vanilla 어느 환경에서도 가볍게 import할 수 있습니다.\n하루 만에 v1을 publish했고, 누적 459 다운로드를 기록하고 있습니다.",
+            "notes": ["BBlog에서 dogfooding: 발견된 이슈를 즉시 라이브러리에 반영", "MIT 라이선스"]
+        },
+        "ja": {
+            "title": "scrollbar-toc",
+            "subtitle": "スクロールバー sticky 目次 NPM ライブラリ",
+            "tagline": "ページ内の全 h1〜h6 を自動抽出し、スクロールバー隣に比例 sticky なボタンを描画するライブラリです。",
+            "why": "Namu wiki のようにスクロールバーに目次が出るのがセンセーショナルでした。\n従来の ToC ライブラリはサイドバーにテキストを描きますが、本ライブラリは空いている空間 (スクロールバーの隣) を活用します。",
+            "highlights": [
+                "依存をなくしました",
+                "tsdown (Rolldown ベース) で ESM + CJS + .d.ts のデュアル出力",
+                "IntersectionObserver の代わりに rAF ポーリング + Map トラッキング: Next.js 16 cacheComponents 環境対応",
+                "WeakMap → Map に変更: 参照切れケースで明示的な cleanup を保証",
+                "History API monkey-patch + popstate で SPA ナビゲーション時に一括整理",
+                "GitHub Actions + NPM SLSA Provenance: 検証済みビルドのみ publish"
+            ],
+            "pride": "依存ゼロで React / Vue / Svelte / Vanilla どの環境でも軽量に import できます。\n1 日で v1 を publish し、累計 459 ダウンロードを記録しています。",
+            "notes": ["BBlog で dogfooding: 発見された問題を即座にライブラリへ反映", "MIT ライセンス"]
+        }
+    }
+}

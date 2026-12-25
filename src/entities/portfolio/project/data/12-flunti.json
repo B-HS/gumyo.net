@@ -1,0 +1,122 @@
+{
+    "slug": "12-flunti",
+    "kind": "product",
+    "order": 1,
+    "category": "SaaS",
+    "since": "2024-03",
+    "until": "2026-09",
+    "status": "active",
+    "stack": ["Next.js 16", "React 19", "React Compiler", "TypeScript", "Tailwind 4", "TanStack Query v5", "Zustand", "better-auth", "Vitest"],
+    "links": [
+        {
+            "kind": "live",
+            "label": "flunti.io",
+            "href": "https://flunti.io/"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "01-main.png",
+            "width": 1246,
+            "height": 930
+        },
+        {
+            "file": "02-lecture.png",
+            "width": 1276,
+            "height": 674
+        },
+        {
+            "file": "03-lecture-detail.png",
+            "width": 2299,
+            "height": 1248
+        },
+        {
+            "file": "04-roadmap.png",
+            "width": 1580,
+            "height": 894
+        },
+        {
+            "file": "05-roadmap-detail.png",
+            "width": 1350,
+            "height": 798
+        },
+        {
+            "file": "06-content-vod-memo.png",
+            "width": 1622,
+            "height": 793
+        },
+        {
+            "file": "07-content-project.png",
+            "width": 1622,
+            "height": 632
+        },
+        {
+            "file": "08-content-quiz.png",
+            "width": 1616,
+            "height": 845
+        },
+        {
+            "file": "09-content-quiz-solve.png",
+            "width": 1230,
+            "height": 515
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "Flunti",
+            "subtitle": "멀티테넌트 LMS",
+            "tagline": "기업·기관별로 메인 페이지·테마·기능을 커스터마이징할 수 있고, 변화하는 사업 방향에 맞춰 기능 단위로 빠르게 기획·구현·릴리즈하는 멀티테넌트 LMS 입니다.",
+            "why": "빠르게 바뀌는 사업 방향과 수시로 추가되는 스펙·기능 요구에 대응하기 위해 만들었습니다.",
+            "highlights": [
+                "멀티테넌트 라우팅: URL 스코프 (`/[vendor]/[workspace]`) 로 기업·기관별 진입점 분리 + 미들웨어 URL 리라이팅 / 권한 분기",
+                "서버 사이드 기업 정보 기반의 동적 메인 페이지·테마 (브랜드 컬러는 Material Color Utilities 로 런타임 생성)",
+                "권한 그룹 (Role) 기반 기능 on/off: `RoleProvider` / `RoleSweep` / `usePermission` 으로 페이지·컴포넌트 단위 접근 제어",
+                "TanStack Query + Next.js fetch API 통합 (`serverPararellFetcher` + `HydrationBoundary`) + 벤더 prefix query key 로 멀티테넌트 캐시 격리, 페이지 로딩 350ms → 90ms",
+                "다양한 콘텐츠 유형 지원: 강의, 이러닝, 학습 로드맵",
+                "관리자 어드민 (코스 / 강의 / 태그 / 콘텐츠 모더레이션 + 권한 + 수강 통계)"
+            ],
+            "roles": [
+                "프로젝트 초기화, 구현, 아키텍처 정의",
+                "`proxy.ts` (middleware) 를 통한 권한 · 기업 정보 · 인증 정보 fetching 및 page header 로 전달",
+                "TanStack Query + Next.js fetch API 통합용 fetcher 작성, 각 페이지 fetcher 를 통한 SSR / hydration 단순화",
+                "entities 단의 API 자동 생성 스크립트 작성 및 전체 적용",
+                "주요 기능 구현: 로드맵 리스트 / 상세, 강의 리스트 / 상세, VOD, Quiz, Project, 게시판 (QNA / 공지사항 / FAQ) 등",
+                "프록시 레이어 캐싱 최적화 (기준정보 로딩 100ms → 65ms), SEO 용 Metadata · JSON-LD 헬퍼 작성"
+            ],
+            "pride": "입사 후부터 계속 고도화해 오다 결국 SaaS 라는 종착점에 도달한 솔루션입니다.\n15개 이상의 기업 사이트를 서빙하는 Flunti 사이트의 중추로, 퇴사 시점까지 고도화를 이어 왔습니다.",
+            "notes": [
+                "메인 카테고리 섹션은 운영자가 직접 관리 가능",
+                "강의 카드의 태그·가격·난이도·분량은 콘텐츠 메타데이터 기반으로 자동 노출",
+                "동일 코드베이스에서 B2C / B2B / 기관 전용 워크스페이스를 모두 서빙"
+            ]
+        },
+        "ja": {
+            "title": "Flunti",
+            "subtitle": "マルチテナント LMS",
+            "tagline": "企業·機関ごとにメインページ·テーマ·機能をカスタマイズでき、変化する事業方針に合わせて機能単位で素早く企画·実装·リリースするマルチテナント LMS です。",
+            "why": "目まぐるしく変わる事業方針と、頻繁に追加されるスペック·機能要求に対応するために作りました。",
+            "highlights": [
+                "マルチテナントルーティング: URL スコープ `/[vendor]/[workspace]` で企業·機関別に入口を分離、ミドルウェアで URL リライト / 権限分岐",
+                "企業情報に基づく動的なメインページ·テーマ (ブランドカラーは Material Color Utilities でランタイム生成)",
+                "Role ベースの機能 on/off: `RoleProvider` / `RoleSweep` / `usePermission` でページ·コンポーネント単位の制御",
+                "TanStack Query + Next.js fetch API 統合 (`serverPararellFetcher` + `HydrationBoundary`)、ベンダー prefix query key でマルチテナントキャッシュ分離、ページロード 350ms → 90ms",
+                "コンテンツタイプ: 講義、E ラーニング、学習ロードマップ",
+                "管理者アドミン (コース / 講義 / タグ / モデレーション + 権限 + 受講統計)"
+            ],
+            "roles": [
+                "プロジェクトの初期化、実装、アーキテクチャ定義",
+                "`proxy.ts` (middleware) で権限 · 企業情報 · 認証情報を fetch し page header へ提供",
+                "TanStack Query + Next.js fetch API 統合 fetcher 作成、各ページ fetcher で SSR / hydration を単純化",
+                "entities 層の API 自動生成スクリプト作成と全面適用",
+                "主要機能の実装: ロードマップ一覧 / 詳細、講義一覧 / 詳細、VOD、Quiz、Project、掲示板 (QNA / お知らせ / FAQ) など",
+                "プロキシレイヤーのキャッシュ最適化 (基準情報ロード 100ms → 65ms)、SEO 用 Metadata · JSON-LD ヘルパー作成"
+            ],
+            "pride": "入社後から継続的に高度化を重ね、最終的に SaaS に至ったソリューションです。\n15 社以上の企業サイトを配信する Flunti サイトの中核として、退職まで高度化を続けてきました。",
+            "notes": [
+                "メインカテゴリセクションは運営者が直接管理可能",
+                "講義カードのタグ·価格·難易度·分量はコンテンツメタデータから自動表示",
+                "同一コードベースで B2C / B2B / 機関専用ワークスペースをすべて配信"
+            ]
+        }
+    }
+}

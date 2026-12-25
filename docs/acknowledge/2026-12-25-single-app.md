@@ -44,7 +44,8 @@
 
 ## 뒤에 정한 것
 
-- 사이트는 13개다. 합치기 전의 앱 11개에 `gumyo.net` 과 웹메일(`mail.gumyo.net`)을 더했다.
+- 사이트는 15개다. 합치기 전의 앱 11개에 `gumyo.net`, 웹메일(`mail.gumyo.net`), 포트폴리오(`pf.hyns.dev`), 일본식 이력서(`rirekisyo.gumyo.net`)를 더했다.
+- 포트폴리오의 그림과 원고는 이미 공개된 것이므로 레포에 그대로 넣는다. rirekisyo 는 hub 의 새 응답이 필요하므로 hub 를 먼저 배포한다.
 - badge 의 그림은 hub 가 그린다. `/api/image` 의 주소와 파라미터는 유지한다.
 - hub 가 그리던 정책 화면은 `gumyo.net/policy` 로 옮긴다.
 - 전역 CSS 는 사이트마다 따로 둔다. trip 은 reset 을 쓰지 않고 resume 은 인쇄 배치를 지켜야 해서 하나로 묶을 수 없다.

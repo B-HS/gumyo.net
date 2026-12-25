@@ -1,0 +1,46 @@
+{
+    "slug": "17-inner-admin",
+    "kind": "product",
+    "order": 7,
+    "category": "Admin",
+    "until": "2026-09",
+    "status": "active",
+    "stack": [],
+    "links": [],
+    "screenshots": [
+        {
+            "file": "nebu.png",
+            "width": 1602,
+            "height": 803
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "Inner Admin",
+            "subtitle": "사내용 풀 액세스 어드민",
+            "tagline": "사내 인원이 Flunti 프로덕트를 관리할 때 사용하는 어드민입니다.",
+            "why": "시스템 전체를 한 곳에서 관리하고 싶다는 사내 요구가 있었습니다.\n당시 BE 인원의 퇴사로 한 명에게 작업이 몰려 있던 반면 FE 는 비교적 여유로운 상황이었기에, FE 가 Drizzle 을 도입해 View 단을 ORM 으로 직접 가져와 데이터를 표시하고, Create / Update / Delete 로직만 구현된 API 와 함께 사용해 내부 인원이 Flunti 시스템을 제어할 수 있는 어드민을 작성했습니다.",
+            "highlights": [
+                "View 와 Action 의 분리 (ORM 을 통한 View 조회 / API 를 통한 업데이트)",
+                "사내 어드민만 접근 가능하도록 작성된 페이지 구성"
+            ],
+            "roles": ["전체 구현", "Drizzle 의 pull 기능을 이용한 DB schema 생성 및 AI 를 활용한 select repository 생성", "각 어드민 페이지 작성"],
+            "pride": "작성 과정에서 AI 를 적극 활용해 짧은 시간 안에 작업을 마무리한 프로젝트입니다.",
+            "notes": ["비정기적으로 업데이트하며, 큰 업데이트가 있을 때 맞춰 반영", "구현 과정 전반에 AI 를 적극 활용해 작업 속도를 끌어올림"]
+        },
+        "ja": {
+            "title": "Inner Admin",
+            "subtitle": "社内向けフルアクセス管理画面",
+            "tagline": "社内メンバーが Flunti プロダクトを管理する際に使うアドミンです。",
+            "why": "システム全体を一箇所で管理したいという社内要望がありました。\n当時 BE 人員の退職で一人に作業が集中していた一方、FE は比較的余裕があったため、FE 側で Drizzle を導入し View 層を ORM で直接取得してデータを表示し、Create / Update / Delete のロジックのみ実装された API と組み合わせて、社内メンバーが Flunti システムを操作できるアドミンを実装しました。",
+            "highlights": ["View と Action の分離 (ORM での View 参照 / API による更新)", "社内アドミンのみがアクセス可能なよう設計されたページ構成"],
+            "roles": [
+                "全体の実装",
+                "Drizzle の pull 機能を活用した DB schema 生成、および AI を用いた select repository の生成",
+                "各アドミンページの作成"
+            ],
+            "pride": "実装過程で AI を積極的に活用し、短期間で作業を仕上げたプロジェクトです。",
+            "notes": ["不定期に更新し、大きなアップデートがある際に合わせて反映", "実装プロセス全般で AI を積極的に活用して作業速度を引き上げ"]
+        }
+    }
+}

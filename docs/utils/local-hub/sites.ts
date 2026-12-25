@@ -259,6 +259,7 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
         prepare: prepareLuck,
     },
     'mail': { ...createHubStack(() => ({})), old: null },
+    'portfolio': { ...APP_ONLY, old: null },
     'resume': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub })),
     'rirekisyo': { ...createHubStack(() => ({})), old: null },
     'scan-cropper': APP_ONLY,
