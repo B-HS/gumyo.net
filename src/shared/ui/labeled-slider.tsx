@@ -18,6 +18,9 @@ export type LabeledSliderProps = {
     onCommit?: (value: number) => void
 }
 
+const THUMB_FOCUS_CLASS_NAME =
+    '[&_[role=slider]:focus-visible]:outline-1 [&_[role=slider]:focus-visible]:outline-solid [&_[role=slider]:focus-visible]:outline-offset-2 [&_[role=slider]:focus-visible]:outline-ring'
+
 const VERTICAL_SCROLL_STYLE = { touchAction: 'pan-y' } as const
 
 export const LabeledSlider: FC<LabeledSliderProps> = ({
@@ -60,7 +63,7 @@ export const LabeledSlider: FC<LabeledSliderProps> = ({
                 onValueCommit={([nextValue = value]) => onCommit?.(nextValue)}
                 onPointerDownCapture={rememberValue}
                 onPointerCancel={disabled ? undefined : () => onChange(valueBeforePressRef.current)}
-                className={cn('h-4', !hasRangeFill && '[&_[data-slot=slider-range]]:hidden')}
+                className={cn('h-4', THUMB_FOCUS_CLASS_NAME, !hasRangeFill && '[&_[data-slot=slider-range]]:hidden')}
             />
         </Field>
     )

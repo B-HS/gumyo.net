@@ -446,32 +446,34 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 지울 것: `.vercelignore`, `vercel.json`, `src/instrumentation.ts`, `src/app/globals.css` 의 슬라이더 규칙(`.range-edge`. Sharpening `Slider` 로 바꾼 뒤), Vercel 통계와 추적 패키지, `@tailwindcss/turbopack` 규칙, `partialPrefetching`.
 
+옮겼다. 결정과 남은 위험은 [scan-cropper 문서](../sites/scan-cropper.md)에 있다.
+
 서비스 워커에서 확인할 것:
 
-- [ ] `build-pwa.ts` 가 `.next/static` 전체가 아니라 이 사이트 라우트의 파일만 목록에 넣는다. 동적으로 불러오는 HEIC 와 TIFF 해석 코드도 들어 있다
-- [ ] 버전을 빌드 번호가 아니라 저장 목록의 해시로 만든다. 다른 사이트만 고친 배포에서 방문자가 모두 다시 받지 않는다
-- [ ] `build-pwa.ts` 와 `generate-assets.ts` 의 입력과 출력 경로를 고쳤다. 파일이 없으면 조용히 넘어가 빈 목록이 만들어지므로 개수를 확인한다
-- [ ] 이미지를 만들 때 이 단계 뒤의 `public` 을 복사한다
-- [ ] `sw-template.js` 에서 `/_next/static/immutable/` 과 `/_vercel/` 처리를 지웠다. Vercel 에서만 쓰던 주소라 남기면 파일마다 404 요청이 하나씩 더 나간다
-- [ ] 캐시 이름 앞부분 `photo-scanner-` 를 유지했다. 이전 캐시를 지우는 조건이다
-- [ ] 이전 버전을 설치한 브라우저로 열어 새 서비스 워커로 바뀌는지 봤다. `/sw.js` 가 200 이어야 바뀐다
-- [ ] manifest 의 `id`, `start_url`, `scope` 가 `/` 다. 이미 설치한 앱이 이어진다
-- [ ] `/sw.js` 와 `/manifest.webmanifest` 가 다른 도메인에서는 404 다
+- [ ] `build-pwa.ts` 가 `.next/static` 전체가 아니라 이 사이트 라우트의 파일만 목록에 넣는다. 동적으로 불러오는 HEIC 와 TIFF 해석 코드도 들어 있다. 이 사이트의 화면에서 따라간 파일만 모으고 해석 코드가 들어 있는 것은 확인했다. 다른 사이트의 파일이 섞이지 않는지는 모두 합친 빌드에서 다시 본다
+- [x] 버전을 빌드 번호가 아니라 저장 목록의 해시로 만든다. 다른 사이트만 고친 배포에서 방문자가 모두 다시 받지 않는다
+- [x] `build-pwa.ts` 와 `generate-assets.ts` 의 입력과 출력 경로를 고쳤다. 파일이 없으면 조용히 넘어가 빈 목록이 만들어지므로 개수를 확인한다
+- [x] 이미지를 만들 때 이 단계 뒤의 `public` 을 복사한다
+- [x] `sw-template.js` 에서 `/_next/static/immutable/` 과 `/_vercel/` 처리를 지웠다. Vercel 에서만 쓰던 주소라 남기면 파일마다 404 요청이 하나씩 더 나간다
+- [x] 캐시 이름 앞부분 `photo-scanner-` 를 유지했다. 이전 캐시를 지우는 조건이다
+- [x] 이전 버전을 설치한 브라우저로 열어 새 서비스 워커로 바뀌는지 봤다. `/sw.js` 가 200 이어야 바뀐다
+- [x] manifest 의 `id`, `start_url`, `scope` 가 `/` 다. 이미 설치한 앱이 이어진다
+- [x] `/sw.js` 와 `/manifest.webmanifest` 가 다른 도메인에서는 404 다
 
 나머지 확인할 것:
 
-- [ ] CSP 에 `img-src blob:` 과 `worker-src blob:` 이 남아 있다. HEIC 해석에 `'unsafe-eval'` 이 필요한지는 확인하지 못했다. 좁힐 때 HEIC 파일로 시험한다
-- [ ] HSTS 와 `upgrade-insecure-requests` 가 새 서버의 응답에 있다. 지금은 Vercel 환경변수로 켜진다
-- [ ] 영어는 `/`, 한국어와 일본어는 `/ko` 와 `/ja` 다. `/en` 을 `/` 로 보내는 영구 이동은 이 Host 에서만 나간다. iidx-rank 와 trip 에서 `/en` 은 실제 주소다
-- [ ] 사진을 연 상태에서 언어를 바꾸면 주소를 옮기지 않고 문구만 바뀐다. 사진이 사라지지 않는다
-- [ ] 설치 안내 화면에서 바꾼 언어도 저장된다
-- [ ] 1600px 이상에서 `wide-flush-*` 여백이 유지된다
-- [ ] 머리글의 소스 링크를 이 레포로 바꿨다. 지금은 병합하기 전의 레포를 가리킨다
-- [ ] 설치 안내 문구에 적힌 도메인이 세 언어에서 맞다
-- [ ] `html` 의 warm 팔레트와 밝은 테마를 유지했다. 이 사이트만 값이 다르다
-- [ ] `[locale]` 폴더가 사이트 폴더 안에 있다. `app` 최상위에 두면 다른 사이트의 첫 경로를 언어로 받는다
+- [x] CSP 에 `img-src blob:` 과 `worker-src blob:` 이 남아 있다. `'unsafe-eval'` 은 HEIC 해석기가 쓰므로 뺄 수 없다
+- [x] HSTS 와 `upgrade-insecure-requests` 가 새 서버의 응답에 있다. 지금은 Vercel 환경변수로 켜진다
+- [x] 영어는 `/`, 한국어와 일본어는 `/ko` 와 `/ja` 다. `/en` 을 `/` 로 보내는 영구 이동은 이 Host 에서만 나간다. iidx-rank 와 trip 에서 `/en` 은 실제 주소다
+- [x] 사진을 연 상태에서 언어를 바꾸면 주소를 옮기지 않고 문구만 바뀐다. 사진이 사라지지 않는다
+- [x] 설치 안내 화면에서 바꾼 언어도 저장된다
+- [x] `wide-flush-*` 를 지웠다. 승인된 화면에는 1600px 틀이 없다. 1024, 1440, 1920, 2560px 에서 첫 구역의 여백은 24px 이고 겹친 세로선이 없다
+- [x] 머리글의 소스 링크를 이 레포로 바꿨다. 지금은 병합하기 전의 레포를 가리킨다
+- [x] 설치 안내 문구에 적힌 도메인이 세 언어에서 맞다
+- [x] `html` 의 warm 팔레트와 밝은 테마를 유지했다. 이 사이트만 값이 다르다
+- [x] `[locale]` 폴더가 사이트 폴더 안에 있다. `app` 최상위에 두면 다른 사이트의 첫 경로를 언어로 받는다
 - [x] layout 에 `generateStaticParams` 와 `dynamicParams = false` 가 있다. 앞의 것이 없으면 정적이던 화면을 요청마다 그린다. 뒤의 것이 없으면 `/x.png` 같은 없는 파일의 404 가 주소마다 1년 저장된다
-- [ ] 옮긴 `/`, `/ko`, `/ja` 와 `/pwa` 의 응답이 `x-nextjs-cache: HIT` 다
+- [x] 옮긴 `/`, `/ko`, `/ja` 와 `/pwa` 의 응답이 `x-nextjs-cache: HIT` 다
 
 ## calendar
 

@@ -1,7 +1,322 @@
 {
+    "home": {
+        "dialogTitle": "スキャンを終了",
+        "dialogBody": "現在の写真・四隅・スキャン結果は失われます。",
+        "dialogCancel": "編集を続ける",
+        "dialogConfirm": "ホームへ"
+    },
+    "header": {
+        "replacePhoto": "写真を変更",
+        "repository": "GitHub リポジトリ"
+    },
+    "pwa": {
+        "metaTitle": "アプリをインストール — Photo Scanner & Cropper",
+        "metaDescription": "iPhone、Android、デスクトップに Photo Scanner & Cropper をインストール。アプリのように開き、初回訪問後はオフラインでも動作し、写真は端末内で処理されます。",
+        "eyebrow": "インストール",
+        "title": "スキャナーをアプリのように使う。",
+        "intro": "Photo Scanner & Cropper をホーム画面またはデスクトップに追加します。ブラウザのUIなしで開き、初回訪問後はオフラインでも動作し、すべての写真は端末内で処理されます。",
+        "installTitle": "端末を選択",
+        "ios": {
+            "title": "iPhone・iPad",
+            "step1": "Safari で photo.hyns.dev を開きます。",
+            "step2": "共有ボタンをタップします。",
+            "step3": "ホーム画面に追加を選び、追加をタップします。",
+            "note": "iOS でホーム画面に追加できるのは Safari です。他の iOS ブラウザでは表示されない場合があります。"
+        },
+        "android": {
+            "title": "Android",
+            "step1": "Chrome で photo.hyns.dev を開きます。",
+            "step2": "右上の3点メニューをタップします。",
+            "step3": "アプリをインストール または ホーム画面に追加 を選びます。",
+            "note": "インストール バナーが表示されたら インストール をタップします。"
+        },
+        "desktop": {
+            "title": "デスクトップ",
+            "step1": "Chrome または Edge で photo.hyns.dev を開きます。",
+            "step2": "アドレスバーのインストール アイコンをクリックします。",
+            "step3": "インストール を選びます。",
+            "note": "デスクトップの Firefox と Safari はこの PWA をインストールしません。通常のタブでも使用できます。"
+        },
+        "offline": {
+            "title": "オフラインと更新",
+            "body": "初回訪問でアプリをブラウザのキャッシュに保存します。保存が完了すると、ネットワークなしでスキャンできます。新しいデプロイは次回のオンライン訪問で反映されます。"
+        },
+        "privacy": {
+            "title": "プライバシー第一",
+            "body": "デコード、遠近補正、補正、エンコードはタブ内で実行されます。アップロード先もクラウド処理もありません。"
+        },
+        "photos": {
+            "title": "写真アプリに保存",
+            "body": "保存パネルの「写真に保存」を使います。iPhoneでは共有シートで「画像を保存」を選びます。Webアプリは確認なしで写真ライブラリに書き込めません。"
+        },
+        "open": "スキャナーを開く",
+        "back": "スキャナーに戻る",
+        "guideLink": "アプリをインストール",
+        "note": "インストールの案内はブラウザが提供します。ブラウザやバージョンによって文言が異なる場合があります。",
+        "screenshotAlt": "スマートフォンの Photo Scanner & Cropper ホーム画面"
+    },
+    "hero": {
+        "badge": "100% ブラウザ内処理 · アップロードなし",
+        "description": "写真をアップロードし、書類の四隅をドラッグします。遠近補正で平らなスキャンを作成し、PNGまたはJPGで保存できます。処理はすべて端末内で完結します。",
+        "feature1": {
+            "title": "4点の遠近補正",
+            "body": "書類スキャナーの変換処理をTypeScriptで再実装しました。"
+        },
+        "feature2": {
+            "title": "カラー・グレー・白黒",
+            "body": "白黒は適応しきい値で紙と文字を整えます。"
+        },
+        "feature3": {
+            "title": "端末内だけで処理",
+            "body": "画像はブラウザの外に送信されません。"
+        },
+        "title": "斜めから撮った書類も、4点で、まっすぐに。"
+    },
+    "dropzone": {
+        "title": "スキャンする写真をドロップ",
+        "eyebrow": "ドロップ / 選択",
+        "subtitle": "ここにドラッグするか、端末から選択してください。",
+        "select": "写真を選択",
+        "preparing": "写真を準備中",
+        "preparingTitle": "写真を準備しています",
+        "preparingHint": "HEIC・TIFFは変換に少し時間がかかります。",
+        "maxSize": "最大 {size}MB"
+    },
+    "editor": {
+        "title": "四隅を合わせてください",
+        "reset": "リセット",
+        "scan": "スキャン",
+        "preparingScan": "写真を準備中",
+        "scanAgain": "再スキャン",
+        "modeLabel": "補正",
+        "hint": "各ハンドルを書類の角にドラッグしてください。",
+        "hintKeyboard": "方向キーで微調整できます。",
+        "canvasAria": "書類の四隅を編集します。ハンドルをドラッグするか、Enter で角を切り替えて方向キーで動かしてください。",
+        "corner": "{count}つの角のうち{index}番目: {x}, {y}"
+    },
+    "mode": {
+        "color": "カラー",
+        "grayscale": "グレー",
+        "bw": "白黒"
+    },
+    "result": {
+        "title": "スキャン結果",
+        "latest": "最新",
+        "changed": "要再スキャン",
+        "emptyTitle": "スキャン結果がありません",
+        "emptyBody": "四隅を合わせてスキャンしてください。",
+        "scanCta": "スキャン",
+        "scanning": "スキャン中",
+        "processed": "ブラウザ内処理",
+        "meta": "{mode} · <n>{width} × {height}</n>px",
+        "previewAria": "スキャン結果のプレビュー"
+    },
+    "save": {
+        "heading": "保存",
+        "resolution": "解像度",
+        "format": "形式",
+        "quality": "品質",
+        "estimatedSize": "推定サイズ",
+        "calculating": "計算中",
+        "outputSize": "<n>{width} × {height}</n>px",
+        "download": "{format}をダウンロード",
+        "saveToPhotos": "写真に保存",
+        "downloadFile": "ファイルをダウンロード",
+        "share": "共有",
+        "shareTitle": "スキャンを保存",
+        "shareHint": "共有シートで「画像を保存」または「写真」を選ぶと写真アプリに保存されます。「ファイルをダウンロード」はファイルアプリに保存します。",
+        "advanced": "詳細設定",
+        "adjustments": "色補正",
+        "resetTab": "タブをリセット",
+        "resetAll": "すべてリセット",
+        "rotation": "回転",
+        "flip": "反転",
+        "flipHorizontal": "左右",
+        "flipVertical": "上下",
+        "fileName": "ファイル名",
+        "customWidth": "幅を指定",
+        "customWidthHint": "最大 <n>{max}</n>px",
+        "auto": "自動",
+        "localNote": "ファイルはブラウザ内で生成されます。",
+        "staleNote": "四隅が変更されました。再スキャンしてください。",
+        "previewNote": "出力サイズのプレビュー"
+    },
+    "adjust": {
+        "tab": {
+            "light": "光",
+            "color": "色",
+            "detail": "詳細",
+            "effects": "効果",
+            "output": "出力",
+            "selective": "特定色",
+            "curve": "トーンカーブ",
+            "mixer": "カラーミキサー"
+        },
+        "exposure": "露出",
+        "contrast": "コントラスト",
+        "highlights": "ハイライト",
+        "shadows": "シャドウ",
+        "whites": "ホワイト",
+        "blacks": "ブラック",
+        "brightness": "明るさ",
+        "gamma": "ガンマ",
+        "temperature": "色温度",
+        "tint": "色かぶり",
+        "vibrance": "自然な彩度",
+        "saturation": "彩度",
+        "hue": "色相",
+        "sharpen": "シャープ",
+        "clarity": "クラリティ",
+        "vignette": "周辺減光",
+        "grain": "粒子",
+        "fade": "フェード",
+        "curve": {
+            "mode": "カーブモード",
+            "points": "ポイント",
+            "parametric": "パラメトリック",
+            "parametricHint": "4つの階調領域で合成カーブを調整します。",
+            "channel": "カーブチャンネル",
+            "rgb": "RGB",
+            "red": "レッド",
+            "green": "グリーン",
+            "blue": "ブルー",
+            "graph": "カーブ",
+            "point": "ポイント {index}",
+            "hint": "ポイントをドラッグ、クリックで追加、ダブルクリックまたは Delete で削除します。"
+        },
+        "parametric": {
+            "highlights": "ハイライト",
+            "lights": "明部",
+            "darks": "暗部",
+            "shadows": "シャドウ"
+        },
+        "selective": {
+            "mode": "合成モード",
+            "relative": "相対",
+            "absolute": "絶対",
+            "rangeLabel": "特定色範囲",
+            "range": {
+                "reds": "レッド",
+                "yellows": "イエロー",
+                "greens": "グリーン",
+                "cyans": "シアン",
+                "blues": "ブルー",
+                "magentas": "マゼンタ",
+                "whites": "ホワイト",
+                "neutrals": "ニュートラル",
+                "blacks": "ブラック"
+            },
+            "cyan": "シアン",
+            "magenta": "マゼンタ",
+            "yellow": "イエロー",
+            "black": "ブラック",
+            "hint": "選択した色域のインクを増減します。"
+        },
+        "mixer": {
+            "rangeLabel": "カラー範囲",
+            "range": {
+                "red": "レッド",
+                "orange": "オレンジ",
+                "yellow": "イエロー",
+                "green": "グリーン",
+                "aqua": "アクア",
+                "blue": "ブルー",
+                "purple": "パープル",
+                "magenta": "マゼンタ"
+            },
+            "hue": "色相",
+            "saturation": "彩度",
+            "luminance": "輝度",
+            "hint": "範囲を選び、色相・彩度・輝度を調整します。"
+        }
+    },
+    "resolution": {
+        "25": "25%",
+        "50": "50%",
+        "75": "75%",
+        "original": "元のサイズ"
+    },
     "seo": {
         "title": "ドキュメントスキャナー・切り抜き — 無料オンラインスキャン",
-        "description": "傾いた写真の四隅をドラッグするだけで、まっすぐなスキャンに補正。PNG・JPGで保存でき、画像はブラウザ内だけで処理されます。"
+        "description": "傾いた写真の四隅をドラッグするだけで、まっすぐなスキャンに補正。PNG・JPGで保存でき、画像はブラウザ内だけで処理されます。",
+        "ogAlt": "Photo Scanner & Cropper: 書類写真の四隅ハンドルと平らなスキャンプレビュー。",
+        "heading": "どんな角度の写真も、画像を外に送らずに平らなスキャンへ。",
+        "updated": "{date, date, long}更新",
+        "byline": "制作: Hyunseok Byun",
+        "howItWorks": "使い方",
+        "intro": "Photo Scanner & Cropper は、ページの写真をまっすぐで読みやすいスキャンに変える無料のブラウザツールです。処理はすべて端末内で行われるため、写真がブラウザの外に送信されることはありません。",
+        "introSecondary": "レシート、契約書、本のページ、ホワイトボードなど、斜めから撮った書類に使えます。4点の遠近変換で傾きを除き、PNGまたはJPGで保存できる画像にします。",
+        "step1": {
+            "title": "写真をドロップ",
+            "body": "JPG、PNG、WEBP、AVIF、HEIC、TIFF、SVG、TGA、PNM、QOI、HDR、JXL、JP2、BMP、GIF、ICO ファイルを選択するか、ページにドラッグします。最大40MBまで対応します。"
+        },
+        "step2": {
+            "title": "四隅を合わせる",
+            "body": "書類の各角にハンドルをドラッグします。ドラッグ中は3倍ルーペで正確なピクセルを確認でき、方向キーで微調整できます。"
+        },
+        "step3": {
+            "title": "遠近を補正",
+            "body": "ホモグラフィを解いて選択範囲を平らな長方形に再サンプリングします。カラー、グレースケール、適応白黒モードを使用できます。"
+        },
+        "step4": {
+            "title": "スキャンを保存",
+            "body": "解像度を選び、必要なら回転・反転して出力サイズを確認し、PNGまたはJPGでダウンロードします。推定サイズは実際にエンコードしたファイルから計算します。"
+        },
+        "detail1": {
+            "title": "プライバシー第一",
+            "body": "アップロード先もクラウド処理もありません。画像はブラウザタブ内でデコード、変形、補正、エンコードされます。初回訪問後はオフラインでも使用できます。"
+        },
+        "detail2": {
+            "title": "形式と出力",
+            "body": "一般的な形式はブラウザが直接デコードします。HEIC、TIFF、SVG、TGA、PNM、QOI、HDR、SVGZ は必要に応じて同梱のデコーダーやラスタライザーで処理します。出力は選択した解像度のきれいなPNG、または品質を調整したJPGです。"
+        },
+        "detail3": {
+            "title": "読みやすいページのために",
+            "body": "白黒モードはガウス適応しきい値で紙とインクを分離します。芸術的なフィルターや写真補正ではなく、テキスト書類のための機能です。"
+        },
+        "whyTitle": "なぜ4点補正なのか",
+        "whyBody": "斜めから撮影すると長方形は台形になります。4つの角があれば遠近変換を推定できます。その四角形を長方形に戻すことで傾きが消え、ページの比率が保たれ、写真ではなくスキャンのように読めます。",
+        "tipsTitle": "きれいにスキャンするコツ",
+        "tipsBody": "ページをフレームいっぱいに入れ、強い影を避け、4つのハンドルを紙の縁の内側に置きます。角が見えにくいときはルーペを合わせ、方向キーで1ピクセルずつ調整します。角を変えたら再スキャンして、プレビューと保存結果を一致させます。",
+        "formatsTitle": "対応入力形式",
+        "formatsBody": "JPG、PNG、WEBP、AVIF、HEIC/HEIF、TIFF、SVG/SVGZ、TGA、PNM/PAM、QOI、HDR、JXL、JP2、BMP、GIF、ICO。RAW、PSD、PDF は入力として対応していません。",
+        "contact": "お問い合わせ:"
+    },
+    "errors": {
+        "loadDecodeTooLarge": "画像が大きすぎてデコードできません。",
+        "loadSvgFailed": "SVGを描画できませんでした。PNGに変換してください。",
+        "loadSvgzFailed": "SVGZを解凍できませんでした。SVGまたはPNGに変換してください。",
+        "loadTgaFailed": "TGA画像をデコードできませんでした。PNGに変換してください。",
+        "loadPnmFailed": "PNM画像をデコードできませんでした。PNGに変換してください。",
+        "loadQoiFailed": "QOI画像をデコードできませんでした。PNGに変換してください。",
+        "loadHdrFailed": "HDR画像をデコードできませんでした。PNGに変換してください。",
+        "loadJxlFailed": "このブラウザはJPEG XLを開けません。PNGまたはJPGに変換してください。",
+        "loadJp2Failed": "このブラウザはJPEG 2000を開けません。PNGまたはJPGに変換してください。",
+        "loadUnsupported": "対応していない画像形式です。JPG、PNG、WEBP、AVIF、HEIC、TIFF、SVG、TGA、PNM、QOI、HDR、JXL、JP2、BMP、GIF、ICO を使用してください。",
+        "loadTooLarge": "ファイルが大きすぎます。{size}MB以下のファイルを使用してください。",
+        "loadUnreadable": "このブラウザで画像を開けませんでした。JPGまたはPNGに変換してください。",
+        "loadHeicFailed": "HEIC/HEIF画像を変換できませんでした。JPGに変換してください。",
+        "loadTiffFailed": "TIFF画像をデコードできませんでした。JPGまたはPNGに変換してください。",
+        "loadCanvas": "画像を準備できませんでした。",
+        "loadEmpty": "読み込めるピクセルがありません。",
+        "scanTooSmall": "選択範囲が小さすぎます。四隅を広げてください。",
+        "scanNotConvex": "四隅が交差しています。ハンドルを配置し直してください。",
+        "scanInvalid": "クロップが不正です。四隅を調整してもう一度お試しください。",
+        "scanFailed": "スキャンに失敗しました。四隅を調整してもう一度お試しください。",
+        "saveFailed": "ファイルを準備できませんでした。別の形式や設定をお試しください。",
+        "shareFailed": "共有シートを開けませんでした。「ファイルをダウンロード」を使用してください。",
+        "fileLoad": "写真を読み込めませんでした。"
+    },
+    "toast": {
+        "saved": "スキャンを保存しました"
+    },
+    "language": {
+        "current": "言語: {current}"
+    },
+    "pageError": {
+        "title": "画面を読み込めませんでした",
+        "description": "しばらくしてからもう一度お試しください。",
+        "retry": "再試行"
     },
     "notFound": {
         "title": "ページが見つかりません",
