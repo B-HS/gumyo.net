@@ -174,13 +174,11 @@ type SiteRestPage = () => never
 
 모양:
 
-```ts
-type SiteTheme = { storageKey: string; defaultTheme: 'system' | 'light' | 'dark'; hasHotkey?: boolean }
-type SiteProviders = FC<PropsWithChildren<{ theme: SiteTheme | null; hasQuery?: boolean; hasTooltip?: boolean; toaster?: ToasterProps }>>
-type ThemeHotkey = FC
-```
+속성은 `src/shared/providers/site-providers.client.tsx` 의 `SiteProvidersProps` 가 기준이다.
 
-- next-themes 의 `attribute` 는 `['class', 'data-theme']`, `disableTransitionOnChange` 는 켠 상태로 고정한다. `enableSystem` 은 `defaultTheme` 이 `system` 일 때만 켠다.
+- next-themes 의 `attribute` 는 `['class', 'data-theme']`, `disableTransitionOnChange` 와 `enableSystem` 은 켠 상태로 고정한다. 처음 테마가 dark 인 iidx-rank 도 시스템 단계를 고를 수 있다.
+- 알림은 모든 사이트에서 위 가운데, 머리글 아래 0.5rem 에 뜨고 인쇄에서 숨는다. 사이트는 영역 이름만 넘긴다. 머리글이 없는 resume 만 위 여백 24px 을 넘긴다.
+- `sharpening` 은 Sharpening 의 `LocaleProvider` 에 넘길 언어와 문구다. storage 와 scan-cropper 는 화면을 옮기지 않고 언어를 바꾸므로 클라이언트의 언어 provider 안에 `LocaleProvider` 를 한 번 더 둔다.
 - 툴팁의 지연은 200ms 하나로 둔다. iidx-rank 와 trip 은 기본값을 쓰고 있어 지금보다 빨리 뜬다. keyboard-studio 와 trender 는 툴팁 provider 가 새로 생긴다.
 - storage 의 언어 provider, iidx-rank 의 `IdentityTransitionProvider` 와 `SocialProvidersProvider`, trip 의 `MotionProvider` 는 사이트 layout 에서 `SiteProviders` 안쪽에 둔다.
 
@@ -190,16 +188,16 @@ type ThemeHotkey = FC
 | --- | --- | --- | --- | --- | --- | --- |
 | badge | `theme` | system | 없음 | 시안에서 정한다 | 시안에서 정한다 | 시안에서 정한다 |
 | blog | `theme` | system | 없음 | 위 가운데 | 있음 | 있음 |
-| calendar | `theme` | system | 있음 | 오른쪽 아래 | 있음 | 있음 |
+| calendar | `theme` | system | 있음 | 위 가운데 | 있음 | 있음 |
 | gumyo | `theme` | system | 없음 | 시안에서 정한다 | 있음 | 있음 |
-| iidx-rank | `iidx-rank-theme` | dark | 없음 | 오른쪽 아래 | 있음 | 있음 |
-| keyboard-studio | `theme` | system | 없음 | 오른쪽 아래 | 없음 | 있음 |
+| iidx-rank | `iidx-rank-theme` | dark | 없음 | 위 가운데 | 있음 | 있음 |
+| keyboard-studio | `theme` | system | 없음 | 위 가운데 | 없음 | 있음 |
 | luck | `theme` | system | 없음 | 시안에서 정한다 | 시안에서 정한다 | 시안에서 정한다 |
 | resume | 테마 없음 | 없음 | 없음 | 위 가운데 | 있음 | 없음 |
 | scan-cropper | 테마 없음 | 없음 | 없음 | 위 가운데 | 없음 | 없음 |
-| storage | `theme` | system | 없음 | 오른쪽 아래 | 있음 | 있음 |
+| storage | `theme` | system | 없음 | 위 가운데 | 있음 | 있음 |
 | trender | `theme` | system | 없음 | 위 가운데 | 있음 | 있음 |
-| trip | `theme` | system | 있음 | 오른쪽 아래 | 있음 | 있음 |
+| trip | `theme` | system | 있음 | 위 가운데 | 있음 | 있음 |
 
 확인할 동작:
 
@@ -207,8 +205,8 @@ type ThemeHotkey = FC
 - [x] iidx-rank 는 OS 의 테마 설정을 따르지 않는다
 - [ ] badge 와 luck 에서 전에 고른 테마가 유지된다. 지금 스크립트도 `theme` 키에 `dark` 와 `light` 를 저장한다
 - [ ] calendar 와 trip 에서 `d` 를 누르면 테마가 바뀐다
-- [ ] 입력창, 여러 줄 입력창, 선택 상자, 편집기 안에서는 `d` 가 글자로 들어간다
-- [ ] 조합키를 함께 누르거나, 누른 채 반복되거나, 다른 코드가 이미 처리한 키는 무시한다
+- [x] 입력창, 여러 줄 입력창, 선택 상자, 편집기 안에서는 `d` 가 글자로 들어간다
+- [x] 조합키를 함께 누르거나, 누른 채 반복되거나, 다른 코드가 이미 처리한 키는 무시한다
 - [ ] blog 의 알림이 머리글 아래에 뜬다. 여백은 머리글 높이에 0.5rem 을 더한 값이고 모바일은 따로 준다
 - [ ] storage 의 알림이 아래 쪽 이동 막대를 가리지 않는다. 여백은 `--sp-dim-sub-bar-height` 에 16px 을 더한 값이다
 - [ ] iidx-rank 알림 영역의 이름이 언어마다 번역돼 있다
@@ -235,16 +233,14 @@ type ThemeHotkey = FC
 
 모양:
 
-```ts
-type PageScrollTools = FC<{ hasGoToTop?: boolean; goToTopLabel?: string; goToTopClassName?: string }>
-```
+속성은 `src/shared/ui/page-scroll-tools.tsx` 의 `PageScrollToolsProps` 가 기준이다.
 
 사이트에서 받는 것:
 
 - blog, trender: 기본값을 쓴다.
 - storage: 맨 위로 버튼의 이름. 브라우저에서 고른 언어를 따라야 하므로 `src/widgets/storage/app-shell/page-scroll-tools.client.tsx` 가 번역을 읽어 넘긴다. 서버 layout 에서 문자열로 넘기면 언어를 바꿔도 그대로 남는다.
 - iidx-rank: `hasGoToTop={false}`. 셸 안에 두고 모바일 창 스크롤의 표시만 쓴다.
-- resume: 버튼 이름과 `right-9 bottom-9` 위치.
+- resume: 버튼 이름과 언어 링크를 위에 둘 자리. 맨 위로 버튼은 기본 자리(`right-4 bottom-4`)를 쓴다.
 
 iidx-rank 의 `ScrollContainer` 는 아래처럼 바꾼다.
 
@@ -321,16 +317,13 @@ type UseIsMobile = () => boolean
 
 모양:
 
-```ts
-type SiteHeader = FC<{ brand: ReactNode; children?: ReactNode; end?: ReactNode; className?: string; contentClassName?: string }>
-```
+속성은 `src/shared/ui/site-header.tsx` 의 `SiteHeaderProps` 가 기준이다.
 
-왼쪽은 `brand` 와 `children` 이 들어가는 가로 스크롤 영역이고 오른쪽 `end` 는 고정이다. 기본값은 `sticky top-0 z-30`, `border-b`, `bg-sidebar`, `data-sticky-chrome='header'` 다. blog 의 `data-slot` 이름 네 개(`site-header`, `site-header-scroll`, `site-header-brand`, `site-header-actions`)를 유지한다. 이 컴포넌트는 `nav` 를 만들지 않는다. 이름이 있는 `nav` 는 사이트가 `children` 이나 `end` 안에 넣는다.
+왼쪽은 `brand` 와 `children` 이 들어가는 가로 스크롤 영역(`bar-strip.tsx`)이다. 넘치면 지금 메뉴와 키보드로 간 칸이 보이게 옮긴다. 오른쪽 `end` 는 고정이다. 기본값은 `sticky top-0 z-30`, `border-b`, `bg-sidebar`, `data-sticky-chrome='header'` 다. blog 의 `data-slot` `site-header`, `site-header-scroll`, `site-header-actions`를 유지한다. 이 컴포넌트는 `nav` 를 만들지 않는다. 이름이 있는 `nav` 는 사이트가 `children` 이나 `end` 안에 넣는다.
 
 사이트에서 받는 것:
 
-- `className`: keyboard-studio, scan-cropper, trender, trip 은 `bg-background` 다.
-- `contentClassName`: trip 은 `mx-auto max-w-7xl`, scan-cropper 는 1600px 폭과 `wide-flush-left wide-flush-right` 다.
+- 배경과 폭은 모든 사이트가 같다. `bg-sidebar` 전체 폭이고 가운데로 좁히지 않는다.
 - `brand`: blog, storage, calendar 의 달력 화면은 `md` 이상에서 사이드바 폭에 맞춘다. keyboard-studio 와 badge 는 `h1` 이다. calendar 는 모바일의 메뉴 열기 버튼을 브랜드 앞에 함께 넣는다.
 - `children`: calendar 의 월 제목, blog 와 trender 의 메뉴, luck 의 구역 링크.
 - `end`: 테마, 언어, 계정, 글쓰기, 달 이동, 프리셋과 가져오기와 내보내기.
@@ -361,11 +354,11 @@ type SiteHeader = FC<{ brand: ReactNode; children?: ReactNode; end?: ReactNode; 
 - [ ] 세 화면에서 불러오기 전과 뒤의 머리글 높이, 배경, 칸 폭이 같다
 - [ ] calendar 의 로딩 화면은 모바일에서 메뉴 버튼 자리, `md` 이상에서 브랜드 자리가 보인다
 
-## 브랜드 표시 칸
+## 브랜드 링크
 
-사이트 이름 옆의 사각 칸만 합친다. 이름, 강조 글자, 한 줄 설명은 사이트의 머리글 조립에 남긴다.
+사이트 이름 링크 하나로 합친다. 고정폭 대문자 이름만 남기고 사각 표시와 한 줄 설명은 `ui-spec.md` 에 따라 없앤다. 문서에는 원래 표기를 두고 CSS 로만 대문자로 보인다.
 
-새 파일: `src/shared/ui/brand-mark.tsx`
+새 파일: `src/shared/ui/brand-link.tsx`
 
 원본 파일:
 
@@ -374,21 +367,15 @@ type SiteHeader = FC<{ brand: ReactNode; children?: ReactNode; end?: ReactNode; 
 
 모양:
 
-```ts
-type BrandMark = FC<PropsWithChildren<{ className?: string }>>
-```
-
-전경색 배경, 배경색 글자, `aria-hidden` 을 안에서 정한다.
+속성은 `src/shared/ui/brand-link.tsx` 의 `BrandLinkProps` 가 기준이다.
 
 사이트에서 받는 것:
 
-- storage: 글자 `B` 와 `size-5`. 머리글과 로그인 옆면(`apps/storage/features/auth/auth-sidebar.tsx`) 두 곳에서 쓴다.
-- scan-cropper: SVG 와 `size-6 rounded-sm`.
+- 이름과 짧은 이름, 주소. 사이드바 머리와 메뉴 시트는 `variant='sidebar'` 다.
 
 확인할 동작:
 
-- [ ] scan-cropper 의 브랜드 링크에 번역된 이름(`aria-label`)이 있다
-- [ ] scan-cropper 의 한 줄 설명은 `md` 이상에서만 보인다
+- [ ] scan-cropper 와 trip 의 이름이 고른 언어로 읽힌다
 - [ ] 브랜드 링크의 누르기 처리(작업 중 이동 확인)가 감싸는 링크에 남아 있다
 
 ## 메뉴 활성 판정
@@ -445,13 +432,10 @@ type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boole
 
 모양:
 
-```ts
-type BarLink = FC<{ isActive: boolean; className?: string; children: ReactElement }>
-type BarLinkGroup = FC<{ label: string; items: readonly { value: string; label: string; href: string }[]; value?: string; linkComponent?: ElementType; className?: string; itemClassName?: string }>
-```
+속성은 `src/shared/ui/bar-link.tsx` 의 `BarLinkProps`, `src/shared/ui/bar-link-group.tsx` 의 `BarLinkGroupProps` 가 기준이다.
 
-- `BarLink` 는 Sharpening `Button` 의 `asChild`, `ghost`, `bar` 로 만들고 링크를 자식으로 받는다. 활성이면 `aria-current='page'` 를 준다. 자식 링크에 `aria-current` 가 이미 있으면 자식의 값이 남는다.
-- 활성 모양은 카드 배경과 아래 1px 전경색 선이다. `src/shared/ui/cell-button.tsx` 의 활성 모양과 같은 값을 쓴다. `CellButton` 은 `aria-[current=page]` 만 보므로 `BarLink` 는 `aria-[current]` 로 받아 `true` 에도 모양이 나오게 한다.
+- `BarLink` 는 Sharpening `Button` 의 `asChild`, `ghost` 로 만들고 링크를 자식으로 받는다. 활성이면 거르기와 정렬(`filter`)은 `aria-current='true'`, 화면을 바꾸는 탭(`tab`)은 `aria-current='page'` 를 준다. 자식 링크에 `aria-current` 가 이미 있으면 자식의 값이 남는다.
+- 활성 모양은 거르기와 정렬이 반전(`bg-foreground text-background`), 탭이 카드 배경과 아래 1px 전경색 선이다. 반전 모양은 `bar-cell-class.constant.ts` 의 `CURRENT` 하나를 머리글 메뉴와 로그인 칸까지 함께 쓴다.
 - `BarLinkGroup` 은 이름 있는 `nav` 와 `BarLink` 묶음이다. 거르기, 정렬, 탭에만 쓰고 항상 스크롤을 유지한다(`scroll={false}`). 다른 화면으로 가는 메뉴는 `site-nav.client.tsx` 가 그린다.
 - `bar-link-group.tsx` 에는 `'use client'` 를 붙이지 않는다. 붙이면 서버 컴포넌트가 `linkComponent` 로 함수를 넘길 때 실행 오류가 난다.
 
@@ -459,7 +443,7 @@ type BarLinkGroup = FC<{ label: string; items: readonly { value: string; label: 
 
 - `value`: trender 홈은 고른 언어가 없으므로 비워 둔다.
 - `linkComponent`: 기본값은 `next/link` 다. trip 의 두 곳은 `?sort=` 같은 상대 주소라 기본값으로도 언어가 유지된다. 주소가 `/` 로 시작하면 `src/shared/i18n/navigation.ts` 의 `Link` 를 넘긴다.
-- `className` 과 `itemClassName`: trip 은 묶음의 `gap-px bg-seam` 이 선을 그린다. 묶음에 이 클래스를 주고, 칸에는 `border-e-0 bg-background` 를 준다. `BarLink` 는 배경이 투명해 그대로 두면 칸이 선 색으로 보인다.
+- `className` 과 `itemClassName`: 칸마다 끝 쪽 선을 하나씩 갖는 것이 기본이다. trip 도 같다. 부모의 틈으로 선을 그리지 않는다.
 
 확인할 동작:
 
@@ -480,20 +464,18 @@ type BarLinkGroup = FC<{ label: string; items: readonly { value: string; label: 
 
 모양:
 
-```ts
-type SiteNav = FC<{ label: string; items: readonly { href: string; label: string }[]; itemClassName?: string }>
-```
+속성은 `src/features/site-header/site-nav.client.tsx` 의 `SiteNavProps` 가 기준이다.
 
-경로는 `use-site-pathname.ts`, 판정은 `resolveNavCurrent`, 칸은 `BarLink` 를 쓴다. 메뉴 항목 배열은 사이트의 머리글 조립에 둔다.
+경로는 `use-site-pathname.ts`, 판정은 `resolveNavCurrent`, 지금 메뉴의 모양은 `bar-cell-class.constant.ts` 의 `CURRENT` 를 쓴다. 하위 메뉴가 있는 항목은 `DropdownMenu` 로 연다. 메뉴 항목 배열은 사이트의 머리글 조립에 둔다.
 
 사이트에서 받는 것:
 
 - `label`: blog 는 사이트 메뉴, trender 는 주 메뉴다.
-- `itemClassName`: blog 의 반전 모양과 `SITE_TRACK.NAV_CELL` 폭. 활성 배경, 글자색, hover 색과 함께 `aria-[current]:shadow-none` 까지 덮어야 지금 모양이 된다.
+- `items`, `linkComponent`: 칸의 폭과 반전 모양은 공통이 정한다.
 
 확인할 동작:
 
-- [ ] blog 의 `/article` 에서는 `aria-current` 가 `page`, `/article/1` 에서는 `true` 다
+- [x] blog 의 `/article` 에서는 `aria-current` 가 `page`, `/article/1` 에서는 `true` 다
 - [ ] blog 메뉴의 활성 칸이 반전 배경이고 아래 선이 겹쳐 보이지 않는다
 - [ ] 메뉴로 다른 화면에 가면 스크롤이 맨 위로 간다
 
@@ -514,25 +496,22 @@ type SiteNav = FC<{ label: string; items: readonly { href: string; label: string
 
 모양:
 
-```ts
-type SiteFooterSection = { id: string; title: string; eyebrow?: string; links: readonly LinkGroupItem[]; gridClassName?: string; hostClassName?: string }
-type SiteFooter = FC<{ copyright: ReactNode; tagline?: ReactNode; links?: readonly LinkGroupItem[]; navLabel?: string; sections?: readonly SiteFooterSection[]; className?: string }>
-```
+속성은 `src/features/site-footer/site-footer.tsx` 의 `SiteFooterProps` 가 기준이다.
 
-`LinkGroupItem` 은 `@sharpening/core/components/link-group` 의 타입이다. 내부 주소는 `next/link`, `isExternal` 인 주소는 새 탭의 `a` 로 그린다.
+묶음의 링크는 `src/features/site-footer/site-footer-link-section.tsx` 가 그린다. 내부 주소는 `linkComponent`, `isExternal` 인 주소는 새 탭의 `external-anchor.tsx` 다.
 
 사이트에서 받는 것:
 
 - blog: `sections` 두 개. `src/widgets/blog/site-footer/site-footer.tsx` 가 `getSiteSettings` 로 만들고 묶음마다 열 수와 주소를 보이는 폭을 함께 넘긴다.
-- calendar, storage: `copyright` 만 넘긴다.
+- calendar, storage: `owner` 만 넘긴다.
 - trip: `tagline`, 개발자 화면 링크 하나, `navLabel`. 링크 주소에는 next-intl 의 `getPathname` 으로 언어를 붙여 넘긴다.
-- `copyright`: 연도는 서버에서 서울 시간으로 계산해 넘긴다. calendar 의 두 화면은 클라이언트 컴포넌트라 안에서 계산하면 해가 바뀔 때 서버와 브라우저의 값이 달라질 수 있다. storage 의 문구 세 개와 calendar 의 두 곳에 적힌 고정 연도를 없앤다.
+- 저작권 줄의 연도는 바닥글이 서울 시간으로 계산한다. 이름은 `owner`, 이름의 링크는 `ownerHref` 다. storage 의 문구 세 개와 calendar 의 두 곳에 적힌 고정 연도를 없앤다.
 
 확인할 동작:
 
 - [ ] blog 의 소개 묶음은 `lg` 부터, 도구 묶음은 `xl` 부터 주소가 보인다
 - [ ] blog 의 도구 묶음 열 수가 폭마다 지금과 같다: `sm` 2, `md` 1, `lg` 2, `2xl` 3, `3xl` 4, `4xl` 5
-- [ ] 링크가 하나도 없는 묶음은 그리지 않고, 묶음이 하나면 한 열이 된다
+- [x] 링크가 하나도 없는 묶음은 그리지 않고, 묶음이 하나면 한 열이 된다
 - [ ] blog 의 메일 링크는 새 탭으로 열리지 않는다
 - [ ] trip 의 개발자 링크가 전체 새로고침 없이 이동하고, 묶음에 이름이 있다
 - [ ] 바닥글이 `main` 밖에 있다. storage 는 지금 `main` 안에 있다
@@ -557,18 +536,16 @@ type SiteFooter = FC<{ copyright: ReactNode; tagline?: ReactNode; links?: readon
 
 모양:
 
-```ts
-type SiteMain = FC<ComponentProps<'main'>>
-```
+속성은 `src/shared/ui/site-main.tsx` 의 `SiteMainProps` 가 기준이다.
 
-`className` 은 바깥 `main` 이 아니라 안쪽 틀에 붙는다. `data-page` 같은 나머지 속성은 `main` 에 붙는다.
+`className` 은 바깥 `main` 이 아니라 안쪽 틀에 붙는다. `data-page` 같은 나머지 속성은 `main` 에 붙는다. 하단 바나 쪽 이동으로 끝나는 화면은 끝의 1px 을 자르지 않아 하단 바가 40px 로 보인다.
 
 사이트에서 받는 것은 본문 배치 클래스뿐이다. trip 의 공개 화면은 머리글, 본문, 바닥글을 놓는 `src/widgets/trip/app-shell/public-shell.tsx` 를 만들어 `(public)` layout 과 로그인하지 않은 `(shell)` layout 이 함께 쓴다. trender 와 luck 의 `main` 은 바닥글이 없어 바꾸지 않아도 된다.
 
 확인할 동작:
 
-- [ ] 본문 끝과 바닥글 사이에 선이 한 줄만 보인다
-- [ ] trip 공개 화면의 제목 막대가 머리글 아래에 붙는다. `overflow-y-clip` 은 스크롤 영역을 만들지 않는다
+- [x] 본문 끝과 바닥글 사이에 선이 한 줄만 보인다
+- [ ] trip 공개 화면의 제목 막대는 붙지 않고 본문과 함께 올라간다
 - [ ] trip 의 `surface-public` 클래스가 공개 셸의 가장 바깥에 있다. 제목 막대가 붙는 위치를 정하는 클래스다
 - [ ] 한 화면에 `main` 이 하나다. trip 의 개발자 화면은 안쪽 `main` 을 `div` 로 바꾼다
 - [ ] blog 의 편집기 layout 을 바꾸면 미리보기 화면이 직접 그린 같은 틀을 지운다. 둘 다 있으면 선이 두 번 잘린다
@@ -600,14 +577,7 @@ type SiteMain = FC<ComponentProps<'main'>>
 
 모양:
 
-```ts
-type AppShellLabels = Record<'navigation' | 'description' | 'open' | 'close' | 'expand' | 'collapse', string>
-type AppShell = FC<PropsWithChildren<{ brand: ReactNode; nav: ReactNode; footer: ReactNode; mobileHeader?: ReactNode; labels: AppShellLabels; cookieName: string; defaultCollapsed?: boolean; className?: string; mainClassName?: string }>>
-type AppSidebarTrigger = FC<{ className?: string }>
-type UseAppSidebar = () => { isCollapsed: boolean; isMobile: boolean; labels: AppShellLabels; toggle: () => void; openMobile: () => void; closeMobile: () => void }
-type IsSidebarCollapsed = (cookieValue: string | undefined) => boolean
-type WriteSidebarState = (cookieName: string, isCollapsed: boolean) => void
-```
+속성은 `src/features/app-shell/app-shell.tsx` 의 `AppShellProps`, `src/features/app-shell/use-app-sidebar.tsx` 의 `AppShellLabels` 가 기준이다.
 
 - Sharpening 의 `Sidebar` 는 쓰지 않는다. 접기, 닫기, 메뉴 이름이 한국어로 고정돼 있고, 메뉴를 `aside` 와 시트에 두 번 그린다.
 - `nav` 와 `footer` 는 한 번만 그린다. `isMobile` 이면 시트 안에, 아니면 `aside` 안에 그린다. 두 번 그리면 iidx-rank 의 빈 자리 `ref` 가 시트를 닫을 때 비워져 체커의 거르기 패널이 사라진다.
@@ -623,11 +593,10 @@ type WriteSidebarState = (cookieName: string, isCollapsed: boolean) => void
 | 사이트 | 쿠키 이름 | 모바일 메뉴 열기 | 본문 스크롤 |
 | --- | --- | --- | --- |
 | iidx-rank | `sidebar_state` | 화면 제목 막대 안 | 모바일은 창, `md` 이상은 화면 안쪽 |
-| trip | `trip_sidebar_state` | `mobileHeader` | 늘 `main` 안 |
+| trip | `trip_sidebar_state` | 화면 제목 막대 안 | iidx-rank 와 같다 |
 | gumyo | `sidebar_state` | 화면 제목 막대 안 | iidx-rank 와 같다 |
 
-- `mobileHeader`: trip 만 쓴다. `site-header.tsx` 를 `md:hidden` 으로 넣고 열기 버튼, 이름, 테마 버튼을 담는다.
-- `mainClassName`: 기본은 iidx-rank 의 배치다. trip 은 `main` 이 스크롤하는 배치를 넘긴다.
+- `mainClassName`: 기본은 셋 모두의 배치다. 바꿀 곳에서만 넘긴다.
 - `labels`: iidx-rank 는 접기와 펼치기에 같은 문구 하나를 쓰고, 닫기는 `common.close` 를 쓴다. trip 은 닫기 문구를 새로 추가한다.
 - `defaultCollapsed`: 사이트의 서버 layout 이 쿠키를 읽어 넘긴다. gumyo 의 admin 과 manage 는 도메인이 같아 접힘 상태를 함께 쓴다.
 
@@ -635,11 +604,11 @@ type WriteSidebarState = (cookieName: string, isCollapsed: boolean) => void
 
 - [ ] iidx-rank 와 trip 에서 접고 새로 고치면 접힌 채로 나온다. iidx-rank 는 지금 쿠키를 쓰기만 하고 읽지 않는다
 - [ ] 방문할 때마다 쿠키의 7일이 다시 시작된다. trip 의 지금 동작이다
-- [ ] Cmd+B 와 Ctrl+B 가 데스크톱에서는 접기, 모바일에서는 메뉴 열기다
-- [ ] 편집기에서 굵게 단축키를 눌러도 사이드바가 접히지 않는다. `event.defaultPrevented` 를 확인한다
-- [ ] 메뉴, 즐겨찾기, 브랜드 링크를 누르면 모바일 시트가 닫힌다
-- [ ] 화면이 넓어지면 열린 시트가 닫힌다
-- [ ] 접힌 iidx-rank 사이드바의 바닥에 테마, 언어, 계정 세 칸이 모두 보인다. 바닥은 `h-sub-bar` 가 아니라 `min-h-sub-bar` 다
+- [x] Cmd+B 와 Ctrl+B 가 데스크톱에서는 접기, 모바일에서는 메뉴 열기다
+- [x] 편집기에서 굵게 단축키를 눌러도 사이드바가 접히지 않는다. `event.defaultPrevented` 를 확인한다
+- [x] 메뉴, 즐겨찾기, 브랜드 링크를 누르면 모바일 시트가 닫힌다
+- [x] 화면이 넓어지면 열린 시트가 닫힌다
+- [x] 접힌 iidx-rank 사이드바의 바닥에 테마, 언어, 계정 세 칸이 모두 보인다. 바닥은 `h-sub-bar` 가 아니라 `min-h-sub-bar` 다
 - [ ] trip 화면을 인쇄하면 사이드바와 위 막대가 없고 본문이 끝까지 나온다. 바깥은 `print:h-auto print:overflow-visible`, 위 막대와 `aside` 는 `print:hidden`, `main` 은 `print:overflow-visible` 이다
 - [ ] 모바일 시트에 번역된 이름과 설명이 있다
 - [ ] trip 의 즐겨찾기가 첫 화면부터 채워져 있다. `app-frame.tsx` 의 미리 읽기를 사이트 조립에 남긴다
@@ -662,24 +631,20 @@ type WriteSidebarState = (cookieName: string, isCollapsed: boolean) => void
 
 모양:
 
-```ts
-type NavChild = { href: string; label: string; shouldMatchPrefix?: boolean }
-type NavItem = NavChild & { icon: LucideIcon; children?: readonly NavChild[] }
-type SidebarNav = FC<{ label: string; items: readonly NavItem[]; activePath: string; linkComponent: ElementType<{ href: string }> }>
-```
+속성은 `src/features/app-shell/sidebar-nav.tsx` 의 `SidebarNavProps` 가 기준이다.
 
-- 한 줄은 Sharpening `SidebarNavItem` 의 `asChild` 로 그린다. 하위 메뉴는 아이콘 없이 높이만 `h-8` 로 준다.
+- 한 줄은 `src/features/app-shell/sidebar-nav-link.tsx` 다. Sharpening `SidebarNavItem` 의 `asChild` 로 그린다. 하위 메뉴도 36px 이고 아이콘 없이 들여 쓴다.
 - 접힘 상태와 시트 닫기는 `useAppSidebar` 에서 읽는다.
-- `icon` 과 `linkComponent` 는 함수라 서버 컴포넌트에서 넘길 수 없다. 부르는 widget 은 `'use client'` 다.
-- 즐겨찾기도 `SidebarNavItem` 을 쓴다. 아이콘 자리에 나라 코드나 별을 넣는다.
+- `icon` 은 그린 요소(`ReactNode`)다. `linkComponent` 는 함수라 서버 컴포넌트에서 넘길 수 없다. 부르는 widget 은 `'use client'` 다.
+- 즐겨찾기도 `sidebar-nav-link.tsx` 를 쓴다. 아이콘 자리에 나라 코드나 별을 넣는다.
 
 사이트에서 받는 것: 번역한 이름, 항목 배열, 경로 hook 의 결과, 링크 컴포넌트.
 
 확인할 동작:
 
-- [ ] 접힌 메뉴에 마우스를 올리거나 키보드로 초점을 옮기면 이름이 뜬다. Sharpening 의 `title` 은 초점에서 보이지 않으므로 `Tooltip` 으로 감싸고 `title` 은 `undefined` 로 덮는다
-- [ ] 접힌 메뉴의 링크에 접근성 이름이 있다
-- [ ] 하위 메뉴를 고르면 부모의 `aria-current` 가 없다
+- [x] 접힌 메뉴에 마우스를 올리거나 키보드로 초점을 옮기면 이름이 뜬다. Sharpening 의 `title` 은 초점에서 보이지 않으므로 `Tooltip` 으로 감싸고 `title` 은 `undefined` 로 덮는다
+- [x] 접힌 메뉴의 링크에 접근성 이름이 있다
+- [x] 하위 메뉴를 고르면 부모의 `aria-current` 가 없다
 - [ ] iidx-rank 의 활성 표시가 서버와 브라우저에서 같다. 지금은 `Suspense` 대체 화면으로 피하고 있고, 경로 hook 을 바꾼 뒤에 지운다
 - [ ] trip 의 즐겨찾기는 `/trips/<id>` 와 그 아래에서만 활성이다. 지금은 앞 글자만 비교하므로 `isNavItemActive` 로 바꾼다
 - [ ] 즐겨찾기가 없으면 펼친 상태에서 안내 문구가 나오고, 접힌 상태에서는 구역이 없다
@@ -729,23 +694,20 @@ type SidebarNav = FC<{ label: string; items: readonly NavItem[]; activePath: str
 
 모양:
 
-```ts
-type AccountMenuUser = { name: string; email: string; avatarUrl: string | null }
-type AccountMenu = FC<PropsWithChildren<{ user: AccountMenuUser; title?: ReactNode; badge?: ReactNode; trigger: ReactElement; signOutLabel: string; onSignOut: () => void; onOpenChange?: (isOpen: boolean) => void; side?: 'top' | 'bottom'; align?: 'start' | 'end'; sideOffset?: number; contentClassName?: string }>>
-```
+속성은 `src/features/account-menu/account-menu.tsx` 의 `AccountMenuProps` 가 기준이다.
 
-- `title` 은 이름 대신 보일 값이다. trip 은 아이디가 있으면 아이디를 보인다. 아바타의 머리글자는 늘 `name` 으로 만든다.
+- 여는 칸과 요약까지 공통이 그린다. 사용자명은 이름과 다를 때만 요약에 함께 보인다. 아바타의 머리글자는 늘 `name` 으로 만든다. 테마와 언어는 메뉴에 넣지 않는다.
 - 자식이 없으면 자식 뒤의 구분선을 그리지 않는다.
 - 로그아웃은 `src/entities/auth/use-sign-out.ts` 로 하고, 끝난 뒤의 이동은 사이트가 정한다.
 
 사이트에서 받는 것:
 
-| 사이트 | 여는 요소 | 방향 | 폭 | 자식 |
-| --- | --- | --- | --- | --- |
-| blog | 머리글 칸 | 아래, 끝 맞춤 | `w-64` | 글 상태 네 개와 개수, 사이트 설정 |
-| iidx-rank | 사이드바 줄 | 위, 끝 맞춤 | `w-60` | 내 페이지, 프로필 설정 |
-| storage | 머리글 칸 | 아래, 끝 맞춤 | `w-56` | 내 정보, 저장소, 언어 |
-| trip | 사이드바 줄 | 위, 시작 맞춤, 8px | `w-56` | 테마, 모션, 언어, 프로필과 설정 링크 |
+| 사이트 | 여는 칸 | 자식 |
+| --- | --- | --- |
+| blog | 머리글 | 글 상태 네 개와 개수, 사이트 설정 |
+| iidx-rank | 사이드바 | 내 페이지, 프로필 설정 |
+| storage | 머리글 | 내 정보, 저장소 |
+| trip | 사이드바와 공개 머리글 | 홈, 모션, 프로필과 설정 링크 |
 
 확인할 동작:
 
@@ -754,7 +716,7 @@ type AccountMenu = FC<PropsWithChildren<{ user: AccountMenuUser; title?: ReactNo
 - [ ] blog 의 편집 화면에서 로그아웃하면 홈으로 간다
 - [ ] iidx-rank 에서 로그아웃하면 계정 전환 표시가 시작되고 이전 사용자의 데이터가 보이지 않는다
 - [ ] iidx-rank 의 아바타와 내 페이지 링크는 프로필의 사용자가 지금 세션의 사용자와 같을 때만 쓴다
-- [ ] iidx-rank 의 이름과 이메일이 대문자로 바뀌지 않는다. `DropdownMenuLabel` 에 넣으면 대문자가 된다
+- [x] iidx-rank 의 이름과 이메일이 대문자로 바뀌지 않는다. `DropdownMenuLabel` 에 넣으면 대문자가 된다
 - [ ] iidx-rank 의 세션을 불러오는 동안 이름 있는 로딩 표시가 나온다
 - [ ] 로그아웃은 결과의 오류를 확인한다. 실패하면 알리고 화면을 옮기지 않는다
 - [ ] 로그아웃한 뒤 이전 사용자의 조회 캐시가 남지 않는다
@@ -776,33 +738,31 @@ type AccountMenu = FC<PropsWithChildren<{ user: AccountMenuUser; title?: ReactNo
 
 모양:
 
-```ts
-type PageBar = FC<PropsWithChildren<{ title?: string; titleId?: string; titleTag?: 'h1' | 'h2'; leading?: ReactNode; description?: string; toolbar?: ReactNode; end?: ReactNode; className?: string }>>
-```
+속성은 `src/shared/ui/page-bar.tsx` 의 `PageBarProps` 가 기준이다.
 
 - 높이는 `h-sub-bar` 하나다. 설명은 `md` 이상에서 보인다.
-- `children` 은 여백과 간격이 있는 글자 칸이다. `toolbar` 는 여백 없이 높이를 채우는 칸이다. 둘을 하나로 합치면 blog 와 trender 를 함께 그릴 수 없다.
-- 위에 붙는 막대에는 `data-sticky-chrome='sub-bar'` 를 함께 준다.
+- `lead` 는 앞쪽의 메뉴와 돌아가기 칸, `children` 은 제목 뒤의 위치 표시, `end` 는 막대를 채우는 끝 칸이다. 거르기는 이 막대에 넣지 않고 아래의 `filter-bar.tsx` 로 나눈다.
+- 휴대폰에서 위에 붙는 막대는 하나다. 사이드바 셸에서는 이 막대가(`isSticky`, `data-sticky-chrome='header'`), 머리글이 있는 화면에서는 머리글이 붙는다.
 - 제목 글자는 12px 하나다. 구역 막대와 같은 크기다. 지금 blog 와 trender 가 12px 이고 iidx-rank, storage, trip 은 14px 에서 준다.
-- 배경의 기본값은 `bg-background` 다. blog 만 `bg-card` 를 넘긴다.
+- 배경은 모든 사이트가 `bg-card` 다.
 
 사이트에서 받는 것:
 
-- blog: `leading` 에 영문 머리말, `children` 에 개수와 위치 표시. `src/features/blog/page-bar/blog-page-bar.tsx` 가 감싼다.
-- iidx-rank, gumyo: `leading` 에 `AppSidebarTrigger`. `page-frame.tsx` 가 넣는다.
-- trender: `toolbar` 에 거르기, `end` 에 갱신 버튼. 갱신 버튼은 trender 에 남는다.
-- trip: `end` 에 `CellButton` 묶음. 감싸는 파일이 `sticky top-(--page-bar-top) z-20 print:hidden` 과 `border-seam` 을 준다. 13개 widget 이 이 파일을 쓴다.
+- blog: `eyebrow` 에 영문 머리말이나 `lead` 에 돌아가기 칸, `count` 에 개수. `src/features/blog/page-bar/blog-page-bar.tsx` 가 감싼다.
+- iidx-rank, gumyo, trip: `lead` 에 `AppSidebarTrigger`. `page-frame.tsx` 가 넣는다.
+- trender: `end` 에 갱신 버튼. 갱신 버튼은 trender 에 남는다.
+- trip: `end` 에 `bar-button.tsx` 와 `bar-icon-button.tsx`. 공개 화면에서는 막대가 위에 붙지 않고 본문과 함께 올라간다. 13개 widget 이 이 막대를 쓴다.
 - storage: 제목만 넘긴다.
 
 확인할 동작:
 
 - [ ] trender 의 거르기가 좁은 화면에서 끝까지 가로로 스크롤된다
-- [ ] trip 의 공개 화면에서 스크롤하면 막대가 머리글 바로 아래에 붙고 틈이 없다. 모바일의 `--page-bar-top` 은 `--sp-dim-header-height-mobile` 이어야 한다. 지금은 모바일에서도 44px 이라 4px 이 빈다
+- [ ] trip 의 공개 화면에서 스크롤하면 머리글만 남고 제목 막대는 함께 올라간다
 - [ ] trip 의 로그인한 화면에서는 막대가 `main` 의 맨 위에 붙는다
 - [ ] trip 을 인쇄하면 막대가 없다
 - [ ] trip 의 선 색이 불투명한 `--seam` 이고 이웃한 칸의 선이 두 겹이 아니다
 - [ ] 화면마다 `h1` 이 하나다
-- [ ] 긴 제목은 한 줄에서 잘리고 오른쪽 버튼을 밀어내지 않는다
+- [x] 긴 제목은 한 줄에서 잘리고 오른쪽 버튼을 밀어내지 않는다
 
 ## 스크롤 본문이 있는 화면 틀
 
@@ -822,24 +782,23 @@ type PageBar = FC<PropsWithChildren<{ title?: string; titleId?: string; titleTag
 
 모양:
 
-```ts
-type PageFrame = FC<PropsWithChildren<{ title: string; titleId?: string; description?: string; end?: ReactNode; contentClassName?: string }>>
-```
+속성은 `src/features/app-shell/page-frame.tsx` 의 `PageFrameProps` 가 기준이다.
 
 - 본문은 `VirtualScroll` 이다. 보이는 영역의 기본 클래스는 `h-full max-md:overflow-visible` 이다.
 - 자식은 `flex min-h-full flex-col` 인 `div` 하나로 감싼다.
 - `contentClassName` 은 `viewportClassName` 으로 넘긴다.
-- 막대는 모바일에서만 `sticky top-0` 다.
+- 막대는 셸 안의 모바일에서만 `sticky top-0` 다. 셸 밖(trip 의 공개 화면)에서는 메뉴 칸이 없고 막대가 붙지 않는다.
+- 쪽이나 거르기만 바뀌는 목록은 `scrollKey` 로 그 값을 넘긴다. 값이 바뀌면 본문이 맨 위에서 다시 시작한다. 본문 안의 클라이언트 상태도 초기화되므로 지켜야 할 입력은 `toolbar` 에 둔다.
 
 사이트에서 받는 것: 번역한 제목과 설명, 오른쪽 동작. iidx-rank 의 홈은 `@container/dashboard` 를 `contentClassName` 으로 넘긴다.
 
 확인할 동작:
 
 - [ ] iidx-rank 홈의 칸 수가 본문 폭에 따라 지금처럼 바뀐다
-- [ ] 오류 화면의 안내가 세로 가운데에 있다
-- [ ] 모바일에서 창이 스크롤되고 제목 막대가 위에 붙는다
+- [x] 오류 화면의 안내가 세로 가운데에 있다
+- [x] 모바일에서 창이 스크롤되고 제목 막대가 위에 붙는다
 - [ ] 내용이 늦게 불러와져 길어지면 스크롤 표시도 따라 바뀐다
-- [ ] 메뉴 열기 버튼은 `md` 미만에서만 보이고 번역된 이름이 있다
+- [x] 메뉴 열기 버튼은 `md` 미만에서만 보이고 번역된 이름이 있다
 
 ## 구역 제목 막대와 구역
 
@@ -869,23 +828,18 @@ type PageFrame = FC<PropsWithChildren<{ title: string; titleId?: string; descrip
 
 모양:
 
-```ts
-type SectionBarProps = { title: string; titleId?: string; headingTag?: 'h2' | 'h3'; eyebrow?: string; count?: ReactNode; countUnit?: string; description?: ReactNode; end?: ReactNode; className?: string }
-type SectionBar = FC<SectionBarProps>
-type Section = FC<PropsWithChildren<Omit<SectionBarProps, 'titleId' | 'className'> & { id?: string; lang?: string; className?: string; contentClassName?: string }>>
-type CountText = FC<{ value: number; unit?: string; className?: string }>
-```
+속성은 `src/shared/ui/section-bar.tsx` 의 `SectionBarProps`, `src/shared/ui/section.tsx` 의 `SectionProps`, `src/shared/ui/count-text.tsx` 의 `CountTextProps` 가 기준이다.
 
 - `Section` 은 `useId` 로 제목과 구역을 잇는다. `title` 만 제목 요소에 넣고 설명과 개수는 밖에 둔다.
-- `SectionBar` 의 `end` 칸은 `*:min-h-0` 을 준다. trip 의 `CellButton` 은 최소 높이가 40px 이라 36px 줄에서 넘친다.
-- `SectionHeading` 과 `EditorToolbar` 는 없앤다. `end` 만 넘기는 얇은 파일이다.
+- `SectionBar` 의 `end` 칸은 `*:min-h-0` 을 준다. 막대를 채우는 `bar-button.tsx` 나 `section-more-link.tsx` 를 넣는다.
+- trip 의 `SectionHeading` 과 `EditorToolbar` 는 없앤다. `end` 만 넘기는 얇은 파일이다.
 
 사이트에서 받는 것:
 
 | 지금 속성 | 바꿀 속성 |
 | --- | --- |
 | luck, trender 의 `note` | `description` |
-| iidx-rank 의 `badge` | `count` |
+| iidx-rank 의 `badge` | 숫자는 `count`, 배지는 `meta` |
 | blog 의 `action`, trender 의 `href`, trip 의 `moreHref` | `end` 에 `SectionMoreLink` |
 | keyboard-studio, trip 의 `action` 과 자식 버튼 | `end` |
 | iidx-rank 의 `actions` | `end` |
@@ -893,7 +847,8 @@ type CountText = FC<{ value: number; unit?: string; className?: string }>
 
 - 본문 여백: keyboard-studio 는 `flex flex-col gap-3 p-3`, badge 는 `grid grid-cols-2 gap-3 p-3`, iidx-rank 는 `px-3 pb-3`, trip 의 편집 화면은 `px-3 py-4` 다. 나머지는 여백이 없다.
 - 제목 단계: 모두 기본값 `h2` 를 쓴다. keyboard-studio 는 지금 `h3` 이고 `h2` 로 바꾼다. 다른 구역 안에 든 구역만 `headingTag='h3'` 을 넘긴다.
-- 막대의 배경: 기본값은 `bg-card` 다. trip 의 `bg-background` 와 blog 바닥글의 `bg-sidebar` 는 `className` 으로 넘긴다.
+- 막대의 배경: 기본값은 `bg-card` 다. 옆 칸과 바닥글은 `variant='rail'` 로 `bg-sidebar` 를 쓴다.
+- `Section` 의 `lang` 은 본문에만 붙는다. 머리와 맺음 줄(`foot`)은 화면의 언어로 남는다.
 - trip 은 `FadeIn as='section'` 으로 구역을 감싸는 화면이 있어 그곳에서는 `Section` 대신 `SectionBar` 만 쓴다.
 
 확인할 동작:
@@ -903,8 +858,8 @@ type CountText = FC<{ value: number; unit?: string; className?: string }>
 - [ ] iidx-rank 홈의 구역 본문에 있던 `border-t` 를 지워 선이 한 줄이다
 - [ ] luck 의 구역 제목 이름에 설명 글자가 섞이지 않는다
 - [ ] luck 의 `#recent` 와 `#frequency` 로 이동할 수 있다
-- [ ] trender 의 구역에 넘긴 `lang` 이 구역 요소에 붙는다
-- [ ] 개수가 0 이면 흐린 색으로 보인다
+- [ ] trender 의 구역에 넘긴 `lang` 이 본문에만 붙고 머리와 맺음 줄은 화면의 언어로 남는다
+- [x] 개수가 0 이면 흐린 색으로 보인다
 - [ ] iidx-rank 의 새 댓글 배지와 모두 읽음 버튼이 보인다
 - [ ] keyboard-studio 의 렌더 구역에 있는 전환 버튼이 36px 줄에 맞는다
 - [ ] `apps/trip/tests/features/community/section-heading.test.tsx` 의 확인이 `SectionBar` 시험으로 옮겨졌다
@@ -922,11 +877,9 @@ type CountText = FC<{ value: number; unit?: string; className?: string }>
 
 모양:
 
-```ts
-type SectionMoreLink = FC<{ children: ReactElement<{ children?: ReactNode }>; className?: string }>
-```
+속성은 `src/shared/ui/section-more-link.tsx` 의 `SectionMoreLinkProps` 가 기준이다.
 
-자식 링크의 내용 뒤에 화살표를 붙인다. `Button` 의 `asChild` 를 쓰고 자식을 `cloneElement` 로 감싼다. Sharpening 의 `SidebarNavItem` 과 같은 방법이다. 폭은 고정하지 않고 최소 폭만 준다. 고정하면 번역 문구가 잘린다.
+주소와 문구를 속성으로 받아 글자 뒤에 화살표를 붙인다. 구역 머리의 칸(`cell`)과 목록 아래 36px 맺음 줄(`foot`) 두 모양이다. 폭은 고정하지 않고 최소 폭만 준다. 고정하면 번역 문구가 잘린다.
 
 사이트에서 받는 것: 링크 컴포넌트, 주소, 문구, 목적을 알려 주는 `aria-label`.
 
@@ -935,7 +888,7 @@ iidx-rank 의 `DashboardPanelLink` 는 쓰임에 따라 셋으로 나눈다.
 | 쓰임 | 바꿀 것 |
 | --- | --- |
 | 제목 줄의 글자 링크 | `SectionMoreLink` |
-| 제목 줄의 아이콘 링크 두 개 | `BarIconButton` 의 `asChild` |
+| 제목 줄의 아이콘 링크 두 개 | `BarIconButton` 의 `href` |
 | 본문의 테두리 버튼 | Sharpening `Button` 의 `asChild` |
 
 확인할 동작:
@@ -983,31 +936,28 @@ type SiteSplit = Record<'XL_RAIL_CELL_WIDTH' | 'XL_RAIL_TWO_CELLS_WIDTH' | 'MD_R
 
 모양:
 
-```ts
-type BarIconButton = FC<Omit<ComponentProps<typeof Button>, 'variant' | 'size' | 'aria-label'> & { label: string; hint?: string; isActive?: boolean; shortcut?: ComponentProps<typeof ShortcutKbd> }>
-type CloseBarButton = FC<Omit<ComponentProps<typeof Button>, 'variant' | 'size' | 'children' | 'aria-label'> & { label: string }>
-```
+속성은 `src/shared/ui/bar-icon-button.tsx` 의 `BarIconButtonProps`, `src/shared/ui/close-bar-button.tsx` 의 `CloseBarButtonProps` 가 기준이다.
 
 - `BarIconButton` 은 툴팁이 있고 `CloseBarButton` 은 없다. 두 파일을 합치지 않는다.
-- `BarIconButton` 은 선이 없는 것이 기본이다. 편집기 도구 모음도 쓰므로 칸 사이의 선은 부르는 곳에서 `className` 으로 준다.
-- `CloseBarButton` 은 왼쪽 선(`border-s border-border`)이 기본이다. 선 색이 다르거나 필요 없으면 `className` 으로 덮는다.
+- 두 칸 모두 시작 쪽 1px 선이 기본이다. `line` 으로 끝 쪽(`end`)이나 없음(`none`)을 고른다. 목록 행의 끝 칸에는 `none` 을 넘긴다.
+- 사이드바 색 위에 두는 닫기 칸의 선 색은 `className` 으로 덮는다. `bar-sheet.tsx` 가 정한다.
 - `hint`, `isActive`, `shortcut` 은 편집기 도구 모음이 쓴다. 동작과 편집기 쪽 원본은 [본문 문서](./rich-content.md)에 있다.
-- 링크로 쓸 때는 `asChild` 를 준다. 이때는 `type='button'` 을 넘기지 않는다.
+- 링크로 쓸 때는 `href` 와 `linkComponent` 를 넘긴다. 처리 중은 `isBusy`, 그림 옆의 글자는 `text` 다.
 - storage 의 `icon` 과 `isDisabled` 는 자식과 `disabled` 로 바꾼다.
 
 사이트에서 받는 것: 번역한 이름, 아이콘, 누르기 처리, 칸 사이의 선.
 
 확인할 동작:
 
-- [ ] 시트와 대화상자에서 Escape 를 한 번 누르면 닫힌다. 닫기 버튼에 툴팁이 있으면 툴팁만 먼저 닫힌다
-- [ ] 시트를 열었을 때 닫기 버튼 위에 툴팁이 뜨지 않는다
+- [x] 시트와 대화상자에서 Escape 를 한 번 누르면 닫힌다. 닫기 버튼에 툴팁이 있으면 툴팁만 먼저 닫힌다
+- [x] 시트를 열었을 때 닫기 버튼 위에 툴팁이 뜨지 않는다
 - [ ] storage 의 선택 도구, 보기 전환, 테마 버튼에 툴팁이 뜬다
 - [ ] storage 의 선택 도구 버튼과 확대, 축소 버튼에 왼쪽 선이 남아 있다. 지금은 버튼의 기본 모양에 선이 있어 부르는 곳에 적혀 있지 않다
 - [ ] trender 의 갱신 버튼은 처리 중에 눌리지 않고 아이콘이 돈다
 
 ## 시트와 대화상자의 머리 줄
 
-Sharpening 의 닫기 문구가 한국어로 고정돼 있어, 기본 닫기 버튼을 끄고 40px 머리 줄을 직접 그린 곳을 합친다.
+시트마다 40px 머리 줄을 직접 그린 곳을 합친다. Sharpening 의 기본 닫기 버튼은 24px 이고 모서리에 떠 있어 끈다.
 
 새 파일:
 
@@ -1025,20 +975,17 @@ Sharpening 의 닫기 문구가 한국어로 고정돼 있어, 기본 닫기 버
 
 모양:
 
-```ts
-type OverlayBar = FC<{ title: ReactNode; description?: string; closeLabel: string; end?: ReactNode; variant?: 'panel' | 'sidebar'; className?: string }>
-type BarSheet = FC<PropsWithChildren<{ isOpen: boolean; onOpenChange: (isOpen: boolean) => void; side: 'left' | 'right'; title: ReactNode; description?: string; closeLabel: string; variant?: 'panel' | 'sidebar'; className?: string }>>
-```
+속성은 `src/shared/ui/overlay-bar.tsx` 의 `OverlayBarProps`, `src/shared/ui/bar-sheet.tsx` 의 `BarSheetProps` 가 기준이다.
 
-- `OverlayBar` 는 `Sheet` 와 `Dialog` 안에서 모두 쓴다. 둘 다 Radix Dialog 라 제목, 설명, 닫기 요소가 서로 맞는다.
+- `OverlayBar` 는 시트와 시트가 아닌 옆 패널의 머리 줄이다. 끝 칸은 `end` 로 받는다. 가운데 대화상자는 Sharpening 의 `DialogHeader` 와 기본 닫기 버튼을 쓴다.
 - `variant` 는 배경과 선 색을 함께 정한다. `sidebar` 는 `bg-sidebar` 와 `border-sidebar-border` 다. 클래스 하나로는 안쪽 선 색을 바꿀 수 없다.
-- `description` 이 있으면 화면에 보이지 않는 설명을 그리고, 없으면 `aria-describedby` 를 비운다.
+- `BarSheet` 는 제목과 설명을 늘 받는다. 제목이 사이트 링크면 `accessibleTitle` 로 시트의 이름을 따로 넘긴다.
 
 사이트에서 받는 것:
 
-- 왼쪽 메뉴: `variant='sidebar'`, `w-72`, `md:hidden`. calendar, storage, 앱 셸이 쓴다.
-- 오른쪽 상세: `variant='panel'`, `w-80 bg-card`, `lg:hidden`. storage 가 쓴다.
-- `end`: storage 이미지 미리보기의 불러오는 중 표시.
+- 왼쪽 메뉴: `size='menu'`, 288px. 앱 셸과 calendar, storage 가 쓴다.
+- 오른쪽 상세: `size='detail'`, 320px. storage 와 trip 이 쓴다. 대화는 `size='chat'`, 448px 이다.
+- `footer`: 40px 바닥 줄. 머리 줄의 끝 칸은 닫기 칸 하나다.
 
 확인할 동작:
 
@@ -1046,8 +993,8 @@ type BarSheet = FC<PropsWithChildren<{ isOpen: boolean; onOpenChange: (isOpen: b
 - [ ] calendar 의 메뉴 시트는 화면이 768px 이상이 되면 닫힌다
 - [ ] 닫기 이름이 storage 의 고른 언어로 나온다
 - [ ] 이름 바꾸기와 새 폴더 대화상자를 열면 닫기 버튼이 아니라 입력창에 초점이 간다
-- [ ] 콘솔에 제목이나 설명이 없다는 Radix 경고가 없다
-- [ ] 시트를 닫으면 연 버튼으로 초점이 돌아간다
+- [x] 콘솔에 제목이나 설명이 없다는 Radix 경고가 없다
+- [x] 시트를 닫으면 연 버튼으로 초점이 돌아간다
 
 ## 머리글을 뺀 화면 높이
 
@@ -1094,16 +1041,14 @@ CSS 유틸리티로 두면 `lg:h-viewport-body` 처럼 앞에 조건을 붙일 �
 
 모양:
 
-```ts
-type LineClipFrame = FC<ComponentProps<'div'>>
-```
+속성은 `src/shared/ui/line-clip-frame.tsx` 의 `LineClipFrameProps` 가 기준이다.
 
 안쪽 격자를 `-me-px -mb-px` 로 밀고 넘친 선을 자른다. 바깥 틀은 남는 높이를 차지해야 한다. Sharpening 의 `sp-grid-hairline` 은 배경색으로 선을 그려 칸이 모자라면 바탕이 보이므로 대신하지 못한다. 사이트에서 받는 것은 클래스뿐이다.
 
 확인할 동작:
 
-- [ ] 목록이 열보다 짧으면 마지막 줄의 아래 선이 보인다
-- [ ] 목록이 열 끝에 닿으면 아래 선이 이웃한 선과 겹치지 않는다
+- [x] 목록이 열보다 짧으면 마지막 줄의 아래 선이 보인다
+- [x] 목록이 열 끝에 닿으면 아래 선이 이웃한 선과 겹치지 않는다
 - [ ] `SiteMain` 의 끝과 겹치는 blog 홈의 카드 격자는 `border-b` 를 유지한다. 없으면 마지막 카드가 1px 잘린다
 
 ## GitHub 아이콘
@@ -1124,7 +1069,7 @@ type LineClipFrame = FC<ComponentProps<'div'>>
 type GithubIcon = LucideIcon
 ```
 
-blog 의 선 그림을 쓴다. scan-cropper 의 저장소 링크는 `BarIconButton` 의 `asChild` 로 만들고 주소 상수는 scan-cropper 에 남긴다. blog 에서 import 를 바꿀 파일은 셋이다: `apps/blog/entities/site-link-icon.constant.ts`, `apps/blog/features/login/login-github-button.client.tsx`, `apps/blog/features/comment/comment-sign-in-prompt.client.tsx`.
+blog 의 선 그림을 쓴다. scan-cropper 의 저장소 링크는 `BarIconButton` 의 `href` 와 새 탭으로 여는 `linkComponent` 로 만들고 주소 상수는 scan-cropper 에 남긴다. blog 에서 import 를 바꿀 파일은 셋이다: `apps/blog/entities/site-link-icon.constant.ts`, `apps/blog/features/login/login-github-button.client.tsx`, `apps/blog/features/comment/comment-sign-in-prompt.client.tsx`.
 
 확인할 동작:
 

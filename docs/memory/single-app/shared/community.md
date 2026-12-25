@@ -64,11 +64,9 @@
 - `apps/trip/features/community/comment-item.tsx`
 - `apps/trip/features/community/comment-list.tsx`
 
-```ts
-type CommentItemProps = { avatar: ReactNode; author: ReactNode; timestamp: ReactNode; badges?: ReactNode; actions?: ReactNode; className?: string; children: ReactNode }
-```
+속성은 `src/features/comment/comment-item.tsx` 의 `CommentItemProps` 가 기준이다.
 
-바깥은 `article` 로 그리고 `li` 는 부르는 쪽이 둔다. trip 은 같은 `li` 에 답글 폼과 답글 목록이 들어간다. `AuthorChip` 은 아바타, 이름, 시각이 한 덩어리라 여기서 쓰지 않고 셋을 따로 받는다. 본문은 `src/shared/ui/plain-text.tsx` 로 그려 `children` 으로 넘긴다.
+댓글 하나가 `li` 다. 답글 폼과 답글 목록은 `thread` 로 받아 같은 `li` 의 본문 아래에 둔다. 아바타, 이름, 시각은 따로 받는다. 본문이 글자면 `src/shared/ui/plain-text.tsx` 로 그린다.
 
 속성으로 받을 것:
 
@@ -76,7 +74,7 @@ type CommentItemProps = { avatar: ReactNode; author: ReactNode; timestamp: React
 - `badges`: blog 의 작성자 표시와 비밀 배지, trip 의 채택 배지
 - `timestamp`: 시각. blog 는 "수정됨" 까지 넣는다
 - `actions`: 작성자 줄 오른쪽의 버튼과 메뉴
-- `children`: 본문. blog 는 수정할 때 입력 폼을 넣고, trip 은 본문 아래에 답글과 채택 버튼 줄을 함께 넣는다
+- `children`: 본문. blog 는 수정할 때 입력 폼을 넣는다. trip 의 답글과 채택 버튼 줄은 `footer` 다
 
 권한 계산과 문구, 수정 중인지와 삭제 확인을 여는 상태는 사이트에 남긴다. trip 의 답글 묶음은 `src/features/trip/comment/comment-list.tsx` 에 둔다. `comment-view.type.ts` 는 쓰는 곳이 없어지므로 지운다.
 
@@ -92,7 +90,7 @@ type CommentItemProps = { avatar: ReactNode; author: ReactNode; timestamp: React
 - [ ] trip 의 지운 댓글은 남은 답글이 있을 때만 자리를 남기고 대체 문구를 보인다. 동작 버튼은 없다
 - [ ] trip 의 답글은 한 단계만 있고 답글에는 답글 버튼이 없다. 자기 댓글에는 신고와 차단이 없다
 - [ ] trip 의 이름은 프로필 링크다. 사용자명이 없으면 글자만 보인다
-- [ ] 긴 주소가 있는 댓글이 화면 밖으로 넘치지 않는다
+- [x] 긴 주소가 있는 댓글이 화면 밖으로 넘치지 않는다
 
 ## 댓글 입력 폼
 
@@ -105,29 +103,15 @@ type CommentItemProps = { avatar: ReactNode; author: ReactNode; timestamp: React
 - `apps/iidx-rank/src/features/board-comment-form/board-comment-form.tsx`
 - `apps/trip/features/community/comment-form.tsx`
 
-```ts
-type CommentFormProps = {
-    id: string
-    labels: { field: string; placeholder: string; submit: string; submitting: string; cancel?: string; required: string; tooLong: string }
-    maxLength: number
-    defaultValue?: string
-    rows?: number
-    isLabelVisible?: boolean
-    submitError?: string
-    options?: (isSubmitting: boolean) => ReactNode
-    className?: string
-    onSubmit: (body: string) => Promise<boolean>
-    onCancel?: () => void
-}
-```
+속성은 `src/features/comment/comment-form.tsx` 의 `CommentFormProps` 가 기준이다.
 
 react-hook-form 과 `Controller` 로 만든다. `register` 는 쓰지 않는다. `reset` 뒤에 React Compiler 와 함께 쓰면 값이 전송되지 않는 문제를 trip 에서 겪었다. 글자 수는 `src/shared/ui/character-count.tsx` 를 쓴다. iidx-rank 의 번역 키 `characterCount` 는 세 언어의 값이 같아 필요 없다.
 
 속성으로 받을 것:
 
 - `maxLength`: blog 5000, iidx-rank 1000, trip 2000
-- `rows` 와 `className`: blog 는 새 댓글 4줄, 수정 3줄이고 최소 높이가 있다
-- `isLabelVisible`: iidx-rank 만 라벨을 화면에 보인다. 나머지는 화면 낭독기에만 읽힌다
+- `isReply`, `isAutoFocused`, `className`: 답글은 들여 쓰고, 버튼으로 연 폼은 입력칸에서 시작한다. 폼을 닫은 뒤 연 버튼으로 초점을 돌리는 일은 부르는 쪽이 한다
+- `labels.count`: 글자 수의 읽는 이름. 이름표는 모든 사이트가 화면 낭독기에만 읽힌다
 - `options`: blog 의 비밀 댓글 체크박스. 값은 blog 가 갖는다
 - `submitError`: 서버가 거절한 이유를 폼 안에 보일 때 넘긴다. iidx-rank 가 쓴다
 
@@ -139,13 +123,13 @@ react-hook-form 과 `Controller` 로 만든다. `register` 는 쓰지 않는다.
 
 잃기 쉬운 동작:
 
-- [ ] 너무 길 때와 비었을 때의 오류 문장이 입력란 아래에 나오고 `aria-describedby` 로 이어진다. 색과 `aria-invalid` 만으로 대신하지 않는다
+- [x] 너무 길 때와 비었을 때의 오류 문장이 입력란 아래에 나오고 `aria-describedby` 로 이어진다. 색과 `aria-invalid` 만으로 대신하지 않는다
 - [ ] iidx-rank 의 작성 횟수 제한 같은 서버 오류가 폼 안에 남는다
 - [ ] blog 의 비밀 댓글 체크박스는 저장하는 동안 잠긴다. 저장한 뒤에는 풀린다
-- [ ] 저장하는 동안 저장 버튼이 잠기고 입력란을 고칠 수 없다. trip 의 입력란에는 새로 생긴다
-- [ ] 비어 있으면 저장 버튼이 잠긴다
+- [x] 저장하는 동안 저장 버튼이 잠기고 입력란을 고칠 수 없다. trip 의 입력란에는 새로 생긴다
+- [x] 비어 있으면 저장 버튼이 잠긴다
 - [ ] blog 의 입력란 이름 "댓글", 체크박스 이름 "비밀 댓글", 수정 폼의 버튼 이름 "수정" 이 그대로다. hub 저장소의 브라우저 시험이 쓴다
-- [ ] 1자 이상이면 글자 수가 진하게, 한도를 넘으면 경고 색으로 보인다
+- [x] 1자 이상이면 글자 수가 진하게, 한도를 넘으면 경고 색으로 보인다
 - [ ] iPhone 에서 입력란을 눌러도 화면이 확대되지 않는다. `src/shared/styles/mobile-input.css` 가 필요하다
 - [ ] iidx-rank 와 trip 에서 폼을 비우려고 `key` 를 바꾸던 코드를 지웠다
 
@@ -159,9 +143,7 @@ react-hook-form 과 `Controller` 로 만든다. `register` 는 쓰지 않는다.
 - `apps/iidx-rank/src/widgets/board-post/board-comments.tsx` 의 비로그인 칸
 - `apps/trip/widgets/community/comments-widget.tsx` 의 비로그인 칸
 
-```ts
-type CommentSignInPromptProps = { title?: string; description?: string; action: ReactNode; className?: string }
-```
+속성은 `src/features/comment/comment-sign-in-prompt.tsx` 의 `CommentSignInPromptProps` 가 기준이다.
 
 속성으로 받을 것:
 
@@ -198,18 +180,7 @@ blog 의 로그인 호출과 세션 갱신은 버튼과 함께 `src/widgets/blog
 
 다른 묶음의 원본은 `forms-feedback.md` 에 있다.
 
-```ts
-type ConfirmDialogProps = {
-    title: string
-    description: ReactNode
-    cancelLabel: string
-    confirmLabel: string
-    pendingLabel?: string
-    isDestructive?: boolean
-    onConfirm: () => void | boolean | Promise<void | boolean>
-    onCloseAutoFocus?: (event: Event) => void
-} & ({ trigger: ReactElement } | { open: boolean; onOpenChange: (open: boolean) => void })
-```
+속성은 `src/shared/ui/confirm-dialog.tsx` 의 `ConfirmDialogProps` 가 기준이다.
 
 닫히는 규칙은 `onConfirm` 의 결과로 정한다.
 
@@ -223,10 +194,10 @@ type ConfirmDialogProps = {
 
 잃기 쉬운 동작:
 
-- [ ] 처리하는 동안 Esc 와 취소로 닫히지 않는다. trip 에는 새로 생긴다
+- [x] 처리하는 동안 Esc 와 취소로 닫히지 않는다. trip 에는 새로 생긴다
 - [ ] 처리하는 동안 진행 표시가 보이고 그 이름이 화면의 언어로 읽힌다
 - [ ] 여는 버튼에 `aria-haspopup` 과 `aria-expanded` 가 있다. iidx-rank 의 삭제와 취소 버튼은 `trigger` 로 넘긴다
-- [ ] 닫은 뒤 포커스가 연 버튼으로 돌아온다
+- [x] 닫은 뒤 포커스가 연 버튼으로 돌아온다
 - [ ] 글을 지우면 목록으로 이동할 때까지 버튼이 잠겨 있다. blog 와 iidx-rank 가 해당한다
 - [ ] blog 의 댓글과 글은 삭제에 실패하면 창이 닫히고 알림이 나온다
 - [ ] blog 의 로그 삭제 버튼은 관리자에게만 보이고, 지우면 목록에서 바로 빠진다
@@ -243,10 +214,7 @@ type ConfirmDialogProps = {
 - `apps/trip/features/community/comment-item.tsx`
 - `apps/trip/features/trips/trip-row.tsx`
 
-```ts
-type ActionMenuItem = { key: string; label: string; icon: LucideIcon; isDestructive?: boolean; isDisabled?: boolean } & ({ href: string } | { onSelect: () => void })
-type ActionMenuProps = { trigger: ReactElement; label?: ReactNode; items: readonly ActionMenuItem[]; linkComponent?: ElementType; contentClassName?: string }
-```
+속성은 `src/shared/ui/action-menu.tsx` 의 `ActionMenuProps` 가 기준이다.
 
 - 링크 항목은 `DropdownMenuItem asChild` 로 그린다. 언어 접두어가 붙는 trip 은 `src/shared/i18n/navigation.ts` 의 링크를 `linkComponent` 로 넘긴다.
 - 위험 항목 앞에 구분선을 넣는다. 앞에 다른 항목이 없으면 넣지 않는다.
@@ -259,7 +227,7 @@ type ActionMenuProps = { trigger: ReactElement; label?: ReactNode; items: readon
 - [ ] blog 의 메뉴 제목 "관리" 와 "글 관리 #번호" 가 보인다
 - [ ] 위험 항목은 포커스가 갔을 때도 위험 색이다
 - [ ] trip 의 여행 목록에서 열기와 편집은 링크다. 새 탭으로 열 수 있다
-- [ ] trip 의 삭제 항목 앞에 구분선이 있다
+- [x] trip 의 삭제 항목 앞에 구분선이 있다
 - [ ] trip 의 메뉴 버튼은 행 전체 링크보다 위에 있어 눌린다
 - [ ] 메뉴에서 확인 대화상자를 열고 닫아도 화면이 잠긴 채로 남지 않는다
 
@@ -269,16 +237,14 @@ type ActionMenuProps = { trigger: ReactElement; label?: ReactNode; items: readon
 
 원본: `apps/blog/features/comment/comment-manage-menu.client.tsx`
 
-```ts
-type CommentManageMenuProps = { label: string; isSecret: boolean; isBusy: boolean; onMakeSecret: () => void; onMakePublic?: () => void; onRequestDelete: () => void }
-```
+속성은 `src/features/comment/comment-manage-menu.client.tsx` 의 `CommentManageMenuProps` 가 기준이다.
 
 `ActionMenu` 로 만들고 blog 와 관리 화면이 함께 쓴다. `label` 은 여는 버튼의 이름이다. blog 는 비밀로 바꾸기만 한다. hub 의 관리 화면은 다시 공개하기도 하므로 `onMakePublic` 을 넘겼을 때만 그 항목을 보인다.
 
 잃기 쉬운 동작:
 
-- [ ] blog 에서 이미 비밀인 댓글에는 삭제만 보인다
-- [ ] 처리하는 동안 여는 버튼이 잠긴다
+- [x] blog 에서 이미 비밀인 댓글에는 삭제만 보인다
+- [x] 처리하는 동안 여는 버튼이 잠긴다
 - [ ] 항목 이름 "비밀로 전환", "삭제" 가 그대로다. hub 저장소의 브라우저 시험이 쓴다
 - [ ] 관리 화면에서 다시 공개할 때, 작성자가 비밀로 쓴 댓글일 수 있다고 묻는다. 관리자가 숨긴 것과 작성자가 고른 비밀은 같은 값이다
 
@@ -307,7 +273,7 @@ type PostAdminMenuProps = { postId: number; initialFlags: z.infer<typeof postFla
 잃기 쉬운 동작:
 
 - [ ] 글 화면에서 숨기면 미리보기로 이동한다
-- [ ] 상태를 저장하는 동안 버튼에 진행 표시가 보이고 세 전환이 잠긴다
+- [x] 상태를 저장하는 동안 버튼에 진행 표시가 보이고 세 전환이 잠긴다
 - [ ] 삭제 확인에 함께 지워질 댓글 수가 나온다
 - [ ] 메뉴는 관리자에게만 보인다. 확인은 `src/widgets/blog/post-detail/` 의 부르는 쪽이 한다
 - [ ] 버튼 이름 "글 관리 더보기", 항목 이름 "댓글 닫기" 가 그대로다. hub 저장소의 브라우저 시험이 쓴다
@@ -471,9 +437,7 @@ blog 는 공개 조회와 편집을, 관리 화면은 편집을 쓴다. `fetchAd
 
 원본: `apps/iidx-rank/src/widgets/board-list/board-post-list-item.tsx`, `apps/trip/features/community/post-row.tsx`
 
-```ts
-type PostRowProps = { href: string; title: string; badges?: ReactNode; excerpt?: string; commentCount: number; commentLabel: string; meta: ReactNode; className?: string }
-```
+속성은 `src/features/board/post-row.tsx` 의 `PostRowProps` 가 기준이다.
 
 바깥은 `article` 이고 `li` 는 목록이 둔다. 링크는 `src/shared/i18n/navigation.ts` 의 것을 쓴다. 넓은 화면에서는 왼쪽에 제목과 발췌, 오른쪽에 `meta` 를 놓는다.
 
@@ -485,21 +449,19 @@ type PostRowProps = { href: string; title: string; badges?: ReactNode; excerpt?:
 
 잃기 쉬운 동작:
 
-- [ ] 행 어디를 눌러도 글이 열린다. trip 에는 새로 생긴다
-- [ ] `meta` 안의 버튼과 링크는 따로 눌린다. iidx-rank 는 버튼, trip 은 작성자 프로필 링크다. 둘 다 `pointer-events-auto` 로 살린다
-- [ ] 댓글이 0개면 수를 숨긴다. trip 도 이렇게 맞춘다
-- [ ] 댓글 수에 화면 낭독기용 이름이 있다
+- [x] 행 어디를 눌러도 글이 열린다. trip 에는 새로 생긴다
+- [x] `meta` 안의 버튼과 링크는 따로 눌린다. iidx-rank 는 버튼, trip 은 작성자 프로필 링크다. 둘 다 `pointer-events-auto` 로 살린다
+- [ ] 댓글이 0개면 좁은 폭의 수만 숨긴다
+- [x] 댓글 수에 화면 낭독기용 이름이 있다
 - [ ] 키보드로 이동하면 행 전체에 포커스 표시가 보인다
 
 ## 게시글 압축 행
 
-새 파일: `src/features/board/post-line.tsx`
+새 파일은 없다. `src/shared/ui/list-row.tsx` 를 쓴다. 댓글 수와 시각은 `trailing` 이나 `description` 으로 넘긴다.
 
 원본: `apps/iidx-rank/src/features/dashboard-activity/dashboard-post-row.tsx`, `apps/trip/features/community/post-line.tsx`
 
-```ts
-type PostLineProps = { href: string; title: string; badge?: ReactNode; commentCount: number; commentLabel: string; meta?: ReactNode; className?: string }
-```
+속성은 `src/shared/ui/list-row.tsx` 의 `ListRowProps` 가 기준이다.
 
 높이는 행을 감싸는 `li` 가 정하고 행은 `h-full` 로 채운다. iidx-rank 는 두 곳에서 쓰므로 `src/features/iidx-rank/dashboard-activity/dashboard-post-row.tsx` 를 값만 바꿔 넘기는 파일로 남긴다.
 
@@ -511,7 +473,7 @@ type PostLineProps = { href: string; title: string; badge?: ReactNode; commentCo
 
 잃기 쉬운 동작:
 
-- [ ] iidx-rank 대시보드의 28px 과 32px 줄에 맞는다. trip 홈은 36px 이다
+- [x] 한 줄은 36px, 설명이 있으면 56px 다
 - [ ] trip 은 640px 미만에서 날짜를 숨긴다
 - [ ] iidx-rank 의 줄인 시각에 마우스를 올리면 전체 시각이 나온다
 - [ ] iidx-rank 는 비로그인 화면의 최근 글에만 작성자 이름을 보인다. 공지에는 보이지 않는다
@@ -522,9 +484,7 @@ type PostLineProps = { href: string; title: string; badge?: ReactNode; commentCo
 
 원본: `apps/iidx-rank/src/widgets/board-post/board-post.tsx`, `apps/trip/features/community/post-header.tsx`
 
-```ts
-type PostHeaderProps = { title: string; headingTag: 'h1' | 'h2'; badges?: ReactNode; author: ReactNode; meta?: ReactNode; actions?: ReactNode; className?: string }
-```
+속성은 `src/features/board/post-header.tsx` 의 `PostHeaderProps` 가 기준이다.
 
 속성으로 받을 것:
 
@@ -553,22 +513,7 @@ trip 의 연결된 여행 줄은 넣지 않는다. 머리글 아래에 따로 �
 - `apps/trip/features/community/post-form.tsx`
 - `apps/trip/features/community/post-form.schema.ts`
 
-```ts
-type PostFormValues = { title: string; body: RichTextDocument; option: string | null }
-type PostFormProps = {
-    defaultValues: PostFormValues
-    labels: { title: string; titlePlaceholder?: string; titleRequired: string; titleTooLong: string; body: string; submit: string; submitting: string; cancel: string; discardTitle: string; discardDescription: string; discardConfirm: string; discardCancel: string }
-    titleMaxLength: number
-    optionField?: { label: string; items: readonly { value: string | null; label: string }[] }
-    notice?: ReactNode
-    bodyHint?: ReactNode
-    validateBody: (body: RichTextDocument) => string | null
-    editor: Pick<ComponentProps<typeof RichTextEditor>, 'labels' | 'policy' | 'imageUpload'>
-    submitError?: string
-    cancelHref: string
-    onSubmit: (values: PostFormValues) => Promise<boolean>
-}
-```
+속성은 `src/features/board/post-form.tsx` 의 `PostFormProps` 가 기준이다.
 
 편집기는 `src/features/rich-text/rich-text-editor.tsx` 를 폼 안에서 바로 쓴다. 폼이 제출 중 잠금, 오류 표시, 안내문 연결을 편집기에 넘긴다. 필드는 모두 `Controller` 로 만들고 trip 의 `'use no memo'` 를 뺀다. 취소 확인은 `ConfirmDialog` 로 폼 안에 넣는다. `board-cancel-button.tsx` 는 따로 남기지 않는다.
 
@@ -587,15 +532,15 @@ type PostFormProps = {
 
 - [ ] iidx-rank 는 이 게시판에 올리지 않은 이미지가 든 본문을 막고 이유를 보인다
 - [ ] 빈 본문을 막는다. trip 의 오류가 번역 키가 아니라 문장으로 나온다
-- [ ] 본문 안내와 오류가 `aria-describedby` 로 편집기에 이어진다
-- [ ] 저장하는 동안 제목, 선택, 편집기가 모두 잠긴다
-- [ ] 이미지를 올리는 동안 저장 버튼이 잠긴다. trip 에는 새로 생긴다
-- [ ] 저장에 성공하면 이동할 때까지 버튼이 잠겨 있다. `onSubmit` 이 `true` 를 돌려준 뒤 폼이 맡는다
-- [ ] iidx-rank 의 작성 횟수 제한 같은 서버 오류가 폼 안에 남는다
-- [ ] 바뀐 내용이 있으면 취소할 때 묻고 창을 닫을 때 경고한다. 저장한 뒤에는 묻지 않는다
+- [x] 본문 안내와 오류가 `aria-describedby` 로 편집기에 이어진다
+- [x] 저장하는 동안 제목, 선택, 편집기가 모두 잠긴다
+- [x] 이미지를 올리는 동안 저장 버튼이 잠긴다. trip 에는 새로 생긴다
+- [x] 저장에 성공하면 이동할 때까지 버튼이 잠겨 있다. `onSubmit` 이 `true` 를 돌려준 뒤 폼이 맡는다
+- [x] iidx-rank 의 작성 횟수 제한 같은 서버 오류가 폼 안에 남는다
+- [x] 바뀐 내용이 있으면 취소할 때 묻고 창을 닫을 때 경고한다. 저장한 뒤에는 묻지 않는다
 - [ ] iidx-rank 의 서버 스키마는 모르는 항목이 있으면 거절한다. 새 글은 `kind`, `title`, `content` 만, 수정은 `title`, `content` 만 보낸다
 - [ ] iidx-rank 에서 글 종류는 관리자에게만 보인다. 서버도 권한을 다시 확인한다
-- [ ] 제목 글자 수가 보인다. trip 에는 새로 생긴다
+- [x] 제목 글자 수가 보인다. trip 에는 새로 생긴다
 
 ## 차단한 사용자 목록
 
@@ -603,9 +548,7 @@ type PostFormProps = {
 
 원본: `apps/iidx-rank/src/widgets/blocked-users/blocked-users.tsx`, `apps/trip/features/profile/blocked-users-section.tsx`
 
-```ts
-type BlockedUserListProps = { users: readonly { id: string; name: string; handle: string | null; imageUrl: string | null; href?: string | null }[]; pendingId: string | null; unblockLabel: string; emptyLabel: string; onUnblock: (id: string) => void; className?: string }
-```
+속성은 `src/features/blocked-user-list/blocked-user-list.tsx` 의 `BlockedUserListProps` 가 기준이다.
 
 속성으로 받을 것:
 
@@ -617,10 +560,10 @@ type BlockedUserListProps = { users: readonly { id: string; name: string; handle
 
 잃기 쉬운 동작:
 
-- [ ] 누른 행의 버튼만 잠긴다. trip 은 지금 모든 행을 잠근다
+- [x] 누른 행의 버튼만 잠긴다. trip 은 지금 모든 행을 잠근다
 - [ ] trip 의 이름은 프로필 링크다. 사용자명이 없으면 글자만 보인다
 - [ ] trip 은 해제한 뒤 서버에서 목록을 다시 받는다(`router.refresh()`)
-- [ ] 목록이 비면 안내 문구가 나온다
+- [x] 목록이 비면 안내 문구가 나온다
 
 ## 좋아요와 북마크 버튼
 
@@ -632,17 +575,15 @@ type BlockedUserListProps = { users: readonly { id: string; name: string; handle
 - `apps/trip/features/trips/trip-row.tsx` 의 즐겨찾기 버튼
 - `apps/trender/features/common/bookmark-button.tsx`
 
-```ts
-type ReactionToggleProps = { icon: LucideIcon; label: string; isActive: boolean; count?: number; isPending?: boolean; onToggle: () => void; className?: string }
-```
+속성은 `src/features/reaction-toggle/reaction-toggle.tsx` 의 `ReactionToggleProps` 가 기준이다.
 
 로그인한 사람에게 보이는 버튼만 맡는다. 비로그인 모양은 각 widget 이 그린다. trip 은 언어 접두어가 붙는 로그인 링크이고 trender 는 누를 수 없는 흐린 그림이다. trender 에는 next-intl 이 없어 trip 의 링크를 공통에 넣으면 오류가 난다. trender 의 조회와 변경은 `src/widgets/trender/` 로 올린다.
 
-속성으로 받을 것은 아이콘, 이름, 수, 모양이다. trip 은 `src/shared/ui/cell-button.tsx` 와 같은 크기와 배경을 `className` 으로 넘긴다.
+속성으로 받을 것은 아이콘, 이름, 수, 선(`line`)이다. 수가 없는 칸은 그림만 있는 칸이라 `bar-icon-button.tsx` 로 그리고 이름을 툴팁으로 보인다. 로그인하지 않은 사람에게는 `href` 로 로그인 링크를 준다. 켜져도 바탕은 바뀌지 않고 그림만 채운다.
 
 잃기 쉬운 동작:
 
-- [ ] 켜진 상태를 `aria-pressed` 와 채운 아이콘으로 함께 알린다. trip 의 좋아요에는 채운 아이콘이, trender 에는 `aria-pressed` 가 새로 생긴다
+- [x] 켜진 상태를 `aria-pressed` 와 채운 아이콘으로 함께 알린다. trip 의 좋아요에는 채운 아이콘이, trender 에는 `aria-pressed` 가 새로 생긴다
 - [ ] trip 의 비로그인 링크는 로그인한 뒤 보던 글이나 여행으로 돌아온다
 - [ ] trender 의 비로그인 목록에는 행마다 Tab 이 멈추는 요소가 늘지 않는다
 - [ ] trender 의 기사와 리포트 행에서 북마크를 눌러도 글이 열리지 않는다
@@ -728,7 +669,7 @@ type TagListProps = { tags: readonly { tagId: number; tag: string; postCount?: n
 type PostListProps = { posts: readonly PostListItem[]; density?: 'row' | 'line'; isBoardShown?: boolean; emptyLabel: string; className?: string }
 ```
 
-trip 의 글을 공통 `PostRow` 와 `PostLine` 의 속성으로 바꾸는 일을 이 파일에 모은다. 게시판 배지, 채택 배지, 발췌, 조회와 좋아요 수가 여기에 든다. 빈 목록은 Sharpening 의 `Empty` 로 그린다.
+trip 의 글을 공통 `PostRow` 와 `ListRow` 의 속성으로 바꾸는 일을 이 파일에 모은다. 게시판 배지, 채택 배지, 발췌, 조회와 좋아요 수가 여기에 든다. 빈 목록은 Sharpening 의 `Empty` 로 그린다.
 
 잃기 쉬운 동작:
 
@@ -742,9 +683,7 @@ trip 의 글을 공통 `PostRow` 와 `PostLine` 의 속성으로 바꾸는 일�
 
 원본: `apps/trip/features/profile/profile-tabs.tsx`, `apps/trip/widgets/community/explore-list.tsx` 의 정렬 줄
 
-```ts
-type BarLinkGroupProps = { label: string; items: readonly { value: string; label: string; href: string }[]; value?: string; linkComponent?: ElementType; className?: string; itemClassName?: string }
-```
+속성은 `src/shared/ui/bar-link-group.tsx` 의 `BarLinkGroupProps` 가 기준이다.
 
 조사에서는 trip 폴더에 따로 만들자고 했으나, 구조 문서의 이름표에 같은 일을 하는 파일이 있어 그것을 쓴다. trender 의 필터 줄과 함께 쓴다.
 
@@ -942,20 +881,18 @@ createPagination(input: { page: number; limit: number; total: number }): Paginat
 - `apps/blog/features/article-list/article-paginator.client.tsx`
 - `apps/storage/features/storage/storage-pagination.tsx`
 
-```ts
-type PageNavProps = { page: number; totalPages: number; labels: { nav: string; previous: string; next: string; nextDisabled?: string; first?: string; last?: string; page: (page: number) => string }; leading?: ReactNode; hasEdgeLinks?: boolean; isDisabled?: boolean; prefetch?: boolean; linkComponent?: ElementType; className?: string } & ({ getHref: (page: number) => string } | { onPageChange: (page: number) => void })
-```
+속성은 `src/shared/ui/page-nav.tsx` 의 `PageNavProps` 가 기준이다.
 
 주소가 바뀌는 목록은 `getHref`, 화면 안에서 바뀌는 목록은 `onPageChange` 를 넘긴다. iidx-rank 의 댓글과 trip 의 신고 목록이 뒤쪽이다.
 
 잃기 쉬운 동작:
 
-- [ ] 파일에 `'use client'` 를 붙이지 않는다. trip 의 서버 컴포넌트가 함수를 속성으로 넘긴다
-- [ ] 글이 없는 게시판과 한 쪽뿐인 게시판에는 나오지 않는다
+- [x] 파일에 `'use client'` 를 붙이지 않는다. trip 의 서버 컴포넌트가 함수를 속성으로 넘긴다
+- [x] 글이 없는 게시판과 한 쪽뿐인 게시판에는 나오지 않는다
 - [ ] iidx-rank 의 영어와 일본어 화면에서 쪽을 옮겨도 언어가 유지된다. 주소가 `/board` 로 시작하므로 `linkComponent` 를 넘긴다
 - [ ] iidx-rank 의 댓글 쪽은 주소에 남아 뒤로 가기로 돌아온다
-- [ ] 끝 쪽에서 이전과 다음은 눌리지 않는 버튼이 된다
-- [ ] 화면의 언어로 이름이 읽힌다. Sharpening 의 기본 이름은 한국어다
+- [x] 끝 쪽에서 이전과 다음은 눌리지 않는 버튼이 된다
+- [x] 화면의 언어로 이름이 읽힌다. Sharpening 의 기본 이름은 한국어다
 - [ ] 불러오는 동안 trip 신고 목록의 버튼이 잠긴다. `isDisabled` 로 넘긴다
 
 ## 조회 실패와 다시 시도
@@ -975,20 +912,17 @@ type PageNavProps = { page: number; totalPages: number; labels: { nav: string; p
 - `apps/trip/widgets/community/admin-reports-widget.tsx`
 - `apps/trip/features/trips/trip-error-state.tsx`
 
-```ts
-type LoadErrorProps = { title: string; description?: string; retryLabel: string; busyLabel?: string; isRetrying?: boolean; onRetry: () => void | Promise<unknown>; variant?: 'page' | 'inline'; className?: string }
-type RetryButtonProps = { label: string; busyLabel?: string; isRetrying?: boolean; onRetry: () => void | Promise<unknown> }
-```
+속성은 `src/shared/ui/load-error.tsx` 의 `LoadErrorProps`, `src/shared/ui/retry-button.tsx` 의 `RetryButtonProps` 가 기준이다.
 
-파일마다 오류 부분만 바꾼다. `page` 는 Sharpening 의 `Empty` 로 그리고, `inline` 은 글과 버튼을 한 줄에 놓는다. 댓글 구역, 차단 목록, 신고 목록이 `inline` 이다. `RetryButton` 은 `onRetry` 가 끝날 때까지 스스로 잠긴다. 다른 곳에서 시작한 재조회만 `isRetrying` 으로 받는다.
+파일마다 오류 부분만 바꾼다. 두 모양 모두 `action-alert.tsx` 다. 댓글 구역, 차단 목록, 신고 목록이 `inline` 이다. `RetryButton` 은 `onRetry` 가 끝날 때까지 스스로 잠긴다. 다른 곳에서 시작한 재조회만 `isRetrying` 으로 받는다.
 
 잃기 쉬운 동작:
 
-- [ ] 오류가 `role='alert'` 로 읽힌다
+- [x] 오류가 `role='alert'` 로 읽힌다
 - [ ] 다시 받는 동안 버튼이 잠긴다. trip 의 댓글과 신고 목록에는 새로 생긴다
 - [ ] 이미 받은 목록이 있으면 오류 대신 그 목록을 계속 보인다. iidx-rank 는 지금도 이렇고 trip 의 댓글과 신고 목록에는 새로 생긴다
 - [ ] 좁은 대시보드 칸에서 오류가 칸을 넘치지 않는다
-- [ ] 진행 표시의 이름이 한국어로 섞이지 않는다
+- [x] 진행 표시의 이름이 한국어로 섞이지 않는다
 
 ## 아바타와 작성자 한 줄
 
@@ -1004,16 +938,13 @@ type RetryButtonProps = { label: string; busyLabel?: string; isRetrying?: boolea
 - `apps/blog/features/log/log-entry-row.tsx`
 - `apps/blog/features/log/log-composer.client.tsx`
 
-```ts
-type UserAvatarProps = { name: string; avatarUrl: string | null; className?: string }
-type AuthorChipProps = { name: string; avatarUrl: string | null; title?: ReactNode; meta?: ReactNode; className?: string }
-```
+속성은 `src/shared/ui/user-avatar.tsx` 의 `UserAvatarProps`, `src/shared/ui/author-chip.tsx` 의 `AuthorChipProps` 가 기준이다.
 
 대체 글자는 `src/shared/lib/get-initials.ts` 로 만든다. `AuthorChip` 의 `title` 에는 trip 의 프로필 링크나 iidx-rank 의 이름 메뉴를, `meta` 에는 작성 시각을 넘긴다. trip 은 두 값을 채우는 얇은 컴포넌트를 `src/features/trip/post-author/post-author.tsx` 에 둔다.
 
 잃기 쉬운 동작:
 
-- [ ] 대체 글자는 화면 낭독기가 읽지 않는다(`aria-hidden`). 이름이 옆에 있다
+- [x] 대체 글자는 화면 낭독기가 읽지 않는다(`aria-hidden`). 이름이 옆에 있다
 - [ ] 24px 아바타에서 두 글자가 잘리지 않는다. 띄어쓰기가 있는 한글과 일본어 이름으로 확인한다
 - [ ] blog 의 로그 작성 폼은 1280px 미만에서 이름이 보이지 않는다. 읽히는 이름을 따로 둔다
 - [ ] blog 의 로그에 고정된 두 글자 대신 작성자 이름에서 만든 글자가 나온다
@@ -1031,16 +962,14 @@ type AuthorChipProps = { name: string; avatarUrl: string | null; title?: ReactNo
 - `apps/trip/features/community/report-row.tsx`
 - `apps/trip/features/community/community.constant.ts`
 
-```ts
-type TimestampProps = { value: string; format?: 'date' | 'dateTime' | 'time'; locale?: string; title?: string; className?: string }
-```
+속성은 `src/shared/ui/timestamp.tsx` 의 `TimestampProps` 가 기준이다.
 
-시간대는 컴포넌트가 KST 로 정한다. iidx-rank 가 쓰는 Asia/Tokyo 와 시차가 같다. 지금 trip 은 시간대를 정하지 않아 서버와 브라우저가 다른 시각을 그릴 수 있다. `locale` 을 넘기면 언어별 날짜 표기로, 넘기지 않으면 숫자 표기로 그린다. iidx-rank 는 표기를 정할 때까지 `locale` 을 넘긴다.
+시간대는 컴포넌트가 KST 로 정한다. iidx-rank 가 쓰는 Asia/Tokyo 와 시차가 같다. 지금 trip 은 시간대를 정하지 않아 서버와 브라우저가 다른 시각을 그릴 수 있다. 표기는 세 언어가 같은 `2026.12.25 09:30` 이다.
 
 잃기 쉬운 동작:
 
-- [ ] `time` 요소의 `dateTime` 에 원래 시각이 들어간다
-- [ ] 줄인 형식에는 전체 시각이 `title` 로 붙는다
+- [x] `time` 요소의 `dateTime` 에 원래 시각이 들어간다
+- [x] 줄인 형식에는 전체 시각이 `title` 로 붙는다
 - [ ] 서버가 그린 시각과 브라우저의 시각이 같다. 서버 시간대를 UTC 로 두고 확인한다
 - [ ] iidx-rank 의 한국어, 일본어, 영어 날짜 표기가 지금과 같다
 

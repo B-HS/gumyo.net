@@ -314,7 +314,7 @@ export const useSignOut = (options: { client: Pick<typeof authClient, 'signOut'>
 
 ```ts
 export type AuthFailure = { kind: 'network' } | { kind: 'response'; code?: string; status: number }
-SocialSignInButtons: FC<{ providers: readonly SocialProvider[]; pendingProvider: SocialProvider | null; getLabel: (provider: SocialProvider) => string; pendingLabel: string; onSignIn: (provider: SocialProvider) => void } & Pick<ComponentProps<typeof Button>, 'size' | 'variant'>>
+SocialSignInButtons: FC<SocialSignInButtonsProps>
 export const useSocialSignIn = (options: { client: Pick<typeof authClient, 'signIn'>; getCallbackPath: () => string; getErrorPath: () => string }) => { pendingProvider: SocialProvider | null; failure: AuthFailure | null; signIn: (provider: SocialProvider) => Promise<void> }
 ```
 
@@ -326,18 +326,18 @@ export const useSocialSignIn = (options: { client: Pick<typeof authClient, 'sign
 - 돌아올 주소: iidx-rank 는 버튼을 누른 순간의 주소와 쿼리, 나머지는 `next` 값이다. 그래서 함수로 받는다.
 - 실패한 뒤 갈 주소: iidx-rank 는 지금 주소, 나머지는 `next` 를 붙인 로그인 주소다.
 - 실패 표시: iidx-rank 와 trip 은 버튼 아래 문구, hub 사이트는 토스트다. hook 은 `failure` 만 돌려준다.
-- 버튼 모양: blog 만 기본 변형이고 나머지는 `outline` 이다. calendar 와 storage 는 `lg` 크기다.
+- 버튼 모양: `emphasis` 로 고른다. blog 만 채운 모양이고 나머지는 외곽선이다. 배치는 `layout` 이다.
 - 제공자가 없을 때: iidx-rank 는 구분선까지 숨기고 trip 은 안내 문구를 보인다. 부모가 정한다.
 
-Google 아이콘은 `lucide-react` 에 없다. calendar 의 SVG 를 `social-sign-in-buttons.tsx` 안에 둔다. GitHub 는 `src/shared/ui/github-icon.ts` 를 쓴다.
+Google 과 Naver 의 그림은 `src/features/auth/google-icon.tsx`, `naver-icon.tsx` 에 둔다. GitHub 는 `src/shared/ui/github-icon.ts` 를 쓴다.
 
 ### 확인할 것
 
 - [x] 돌아올 주소와 실패 주소를 지금 도메인의 절대 주소로 넘긴다. 상대 주소를 넘기면 hub 의 도메인으로 간다
 - [ ] iidx-rank 와 trip 의 서버 설정이 지금 도메인을 신뢰하는 출처로 받는다. 개발 주소도 확인한다
-- [ ] 네트워크가 끊겼을 때와 서버가 거절했을 때 문구가 다르다
-- [ ] 이동하는 동안 모든 제공자 버튼이 눌리지 않는다
-- [ ] 진행 중 표시에 읽어 주는 이름이 있다. `pendingLabel` 을 `Spinner` 의 `label` 로도 넘긴다
+- [x] 네트워크가 끊겼을 때와 서버가 거절했을 때 문구가 다르다
+- [x] 이동하는 동안 모든 제공자 버튼이 눌리지 않는다
+- [x] 진행 중인 버튼은 이동 중이라는 이름으로 읽히고 초점을 지킨다
 - [x] 제공자 화면에서 뒤로 돌아오면 버튼을 다시 누를 수 있다
 - [ ] blog 댓글의 로그인 안내는 링크로 남는다. 새 탭으로 열기와 보조 키를 누른 클릭은 가로채지 않는다
 - [ ] `src/features/comment/comment-sign-in-prompt.tsx` 는 로그인 링크를 `action` 으로 받는다. 요청은 `src/widgets/blog/comment` 의 링크가 `useSocialSignIn` 으로 한다
@@ -365,37 +365,35 @@ Google 아이콘은 `lucide-react` 에 없다. calendar 의 SVG 를 `social-sign
 
 ### 모양
 
-```ts
-SocialLoginPanel: FC<{ user: SessionUser | null; nextPath: string; errorMessage: string | null; providers: readonly SocialProvider[]; labels: SocialLoginLabels }>
-type SocialLoginLabels = { description: string; providers: Partial<Record<SocialProvider, string>>; redirecting: string; errorTitle: string; signInFailed: string; networkFailed: string; signedInTitle: string; signedInDescription: string; back: string; signOut: string; signingOut: string; signOutFailed: string }
-```
+속성은 `src/widgets/login/social-login-panel.tsx` 의 `SocialLoginPanelProps` 가 기준이다.
 
 hook 을 쓰므로 클라이언트 컴포넌트다. 서버 페이지가 주소의 `error` 코드를 문구로 바꿔 `errorMessage` 로 넘긴다. `labels` 에는 함수를 넣을 수 없으므로 이름이 든 문장도 완성해서 넘긴다.
 
 ### 사이트마다 다른 것
 
-- 바깥 틀: 제목과 틀은 패널에 넣지 않는다. calendar 와 storage 는 `AuthCard` 로 감싼다. blog 는 통계와 최근 글이 있는 격자 화면과 큰 제목을 유지한다.
-- 기본 도착 주소: blog 는 `/`, calendar 는 `/calendar`, storage 는 `/storage` 다.
+- 바깥 틀: 제목과 틀은 패널에 넣지 않는다. calendar 와 storage 는 `LoginLayout` 의 두 칸을 쓴다. blog 의 통계와 최근 글은 `accountEnd` 와 `aside` 로 넘긴다.
+- 기본 도착 주소: blog 는 `/`, calendar 는 `/calendar`, storage 는 `/storage` 다. 돌아가기의 주소가 달라야 하면 `backPath` 로 넘긴다.
 - 문구: blog 와 calendar 는 한국어, storage 는 세 언어다. storage 는 문구를 화면의 언어 provider 에서 읽으므로 `src/widgets/storage` 에 얇은 연결 컴포넌트를 둔다.
 - storage 의 2열 배치와 `/register` 이동은 storage 라우트에 남긴다.
 
 ### 확인할 것
 
-- [ ] 로그인한 채로 열면 누구로 로그인했는지, 돌아가기, 로그아웃이 보인다
-- [ ] 로그인에 실패하고 돌아오면 이유가 보이고 `next` 가 남아 있다
+- [x] 로그인한 채로 열면 누구로 로그인했는지, 돌아가기, 로그아웃이 보인다
+- [x] 로그인에 실패하고 돌아오면 이유가 보이고 `next` 가 남아 있다
 - [ ] 제목과 이어진 영역 이름(`aria-labelledby`)이 세 사이트 모두에 있다
-- [ ] blog 의 `AUTH` 막대는 `src/shared/ui/section-bar.tsx` 로 그린다
-- [ ] blog 의 다시 시도 버튼은 지웠다. 바로 아래 로그인 버튼과 같은 동작이다
+- [x] blog 의 `AUTH` 막대는 `src/shared/ui/section-bar.tsx` 로 그린다
+- [x] 실패 안내의 다시 시도 버튼은 실패한 제공자로 다시 시도한다
 - [ ] blog 의 로그인 페이지는 `noindex` 를 유지한다
 - [ ] storage 의 `/register` 가 `/login` 으로 간다
 - [ ] calendar 와 storage 의 소개 화면에서 로그인으로 가는 링크가 동작한다
 - [ ] `https://gumyo.net` 에서 로그인하고 돌아온다. hub 의 신뢰하는 출처 설정이 필요하다
 
-## 인증 카드 틀
+## 로그인 화면의 틀
 
 ### 새 파일
 
-- `src/features/auth/auth-card.tsx`
+- `src/features/auth/login-layout.tsx`
+- `src/features/auth/login-feature-list.tsx`
 
 ### 원본 파일
 
@@ -405,24 +403,20 @@ hook 을 쓰므로 클라이언트 컴포넌트다. 서버 페이지가 주소�
 
 ### 모양
 
-```ts
-AuthCard: FC<PropsWithChildren<{ title: string; description?: string; footer?: ReactNode }>>
-```
+속성은 `src/features/auth/login-layout.tsx` 의 `LoginLayoutProps` 가 기준이다.
 
-Sharpening 의 `Card`, `CardHeader`, `CardContent`, `CardFooter` 로 만든다. `CardTitle` 은 `h3` 로 고정돼 있어 제목은 `Typography` 의 `h1` 로 쓴다.
+카드로 감싸지 않는다. 머리글 아래에 왼쪽 로그인 칸과 오른쪽 소개 칸을 둔다. 제목은 `Typography` 의 `display` 로 `h1` 이고 로그인 칸의 이름이 된다.
 
 ### 사이트마다 다른 것
 
-- calendar 의 제목은 앱 이름, storage 와 trip 은 화면 이름이다.
-- 꼬리말은 trip 의 로그인, 가입, 메일 인증에만 있다.
-- 화면 가운데에 놓는 틀은 넣지 않는다. storage 는 레이아웃이, trip 과 calendar 는 라우트가 맡는다.
+- `variant`: 소셜 로그인만 있으면 `social`, 입력 폼이 있으면 `form` 이다. 두 칸으로 나뉘는 폭이 다르다.
+- 오른쪽 칸: `features` 로 소개 목록을, `aside` 로 다른 내용을 넣는다. blog 의 통계는 `accountEnd` 다.
+- trip 의 가입과 메일 인증 화면의 틀은 trip 을 옮길 때 정한다.
 
 ### 확인할 것
 
-- [ ] 카드가 이름 있는 영역이다. `Card` 는 이름 없는 `div` 이므로 `role='region'` 과 `aria-labelledby` 를 주고, 제목 id 는 `useId` 로 만든다
+- [x] 로그인 칸은 제목으로 이름을 얻은 `section` 이다. 제목 id 는 `useId` 로 만든다
 - [ ] 화면마다 `h1` 이 하나다
-- [ ] trip 의 꼬리말은 문장과 링크가 한 줄로 이어진다. `CardFooter` 는 가로 배치라 두 조각으로 떨어질 수 있다
-- [ ] trip 세 화면의 여백이 24px 에서 12px 로 줄고 제목 모양이 바뀐 것을 화면으로 확인했다
 - [ ] trip 메일 인증 화면의 설명은 결과에 따라 바뀐다
 
 ## 로그인 폼과 비밀번호 입력칸
@@ -447,8 +441,8 @@ Sharpening 의 `Card`, `CardHeader`, `CardContent`, `CardFooter` 로 만든다. 
 ```ts
 type LoginValues = { identifier: string; password: string }
 type LoginFormLabels = { identifier: string; identifierPlaceholder?: string; password: string; showPassword: string; hidePassword: string; submit: string; submitting: string }
-LoginForm: FC<{ schema: z.ZodType<LoginValues, LoginValues>; identifierType: 'email' | 'text'; labels: LoginFormLabels; errorMessage: string | null; isPending: boolean; onSubmit: (values: LoginValues) => void }>
-PasswordInput: FC<Omit<ComponentProps<'input'>, 'type'> & { showLabel: string; hideLabel: string }>
+LoginForm: FC<LoginFormProps>
+PasswordInput: FC<PasswordInputProps>
 ```
 
 - 비밀번호 칸은 Sharpening 의 `InputGroup`, `InputGroupAddon`, `Input`, `Button` 으로 만든다.
@@ -465,14 +459,14 @@ PasswordInput: FC<Omit<ComponentProps<'input'>, 'type'> & { showLabel: string; h
 
 ### 확인할 것
 
-- [ ] `login-form.tsx` 첫머리에 `'use no memo'` 가 있다. React Compiler 가 `register()` 를 기억해 두면 값이 저장되지 않은 적이 있다. 근거는 `apps/trip/docs/acknowledge/0018-rhf-register-react-compiler-opt-out.md` 다
+- [x] `login-form.tsx` 첫머리에 `'use no memo'` 가 있다. React Compiler 가 `register()` 를 기억해 두면 값이 저장되지 않은 적이 있다. 근거는 `apps/trip/docs/acknowledge/0018-rhf-register-react-compiler-opt-out.md` 다
 - [ ] 입력 오류가 번역된 문구로 보인다. `validation.` 으로 시작하는 키가 화면에 나오지 않는다
-- [ ] 입력칸과 오류 문구가 `aria-describedby` 로 이어진다. 오류가 없으면 붙이지 않는다
-- [ ] 서버 오류는 `role='alert'` 로 읽힌다
-- [ ] 다시 제출하면 이전 서버 오류가 지워진다
+- [x] 입력칸과 오류 문구가 `aria-describedby` 로 이어진다. 오류가 없으면 붙이지 않는다
+- [x] 서버 오류는 `role='alert'` 로 읽힌다
+- [x] 다시 제출하면 이전 서버 오류가 지워진다
 - [ ] 네트워크 실패 문구가 보인다. 위젯이 요청을 `try` 로 감싸고 `errorMessage` 로 넘긴다
-- [ ] 비밀번호 보기 버튼은 `type='button'` 이고 이름이 상태에 따라 바뀐다. 눌러도 폼이 제출되지 않는다
-- [ ] 비밀번호 관리자가 로그인 칸은 `current-password`, 가입 칸은 `new-password` 로 알아본다
+- [x] 비밀번호 보기 버튼은 `type='button'` 이고 이름이 상태에 따라 바뀐다. 눌러도 폼이 제출되지 않는다
+- [x] 비밀번호 관리자가 로그인 칸은 `current-password`, 가입 칸은 `new-password` 로 알아본다
 - [ ] iidx-rank 의 대화상자를 닫으면 다음에 열 때 로그인 화면부터 나온다
 - [ ] iidx-rank 의 대화상자는 바깥에서 여는 방식과 자식 버튼으로 여는 방식이 모두 동작한다. 쓰는 파일은 9개다
 - [ ] iidx-rank 의 대화상자 아래에 개인정보처리방침 링크가 있다

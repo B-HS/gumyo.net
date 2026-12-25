@@ -580,7 +580,7 @@ sp-prose 바탕의 공통 Prose. 14px, 줄 높이 1.7, 블록 간격 16px, p-4 s
 
 편집기의 도구가 36px 칸 한 줄로 붙고 켜진 서식이 검게 채워진다. 등록과 발행은 화면 맨 아래 막대로 간다. blog 의 발행 버튼도 위에서 아래로 내려간다. trip 은 링크 입력이 대화상자에서 버튼 아래 작은 창으로 바뀐다.
 
-본문을 쓰는 영역의 바탕은 bg-background, 도구 줄과 안내 띠와 상태 줄은 bg-card 위에 둔다. 제목 막대 40px, (오류가 있으면) Alert, 제목 구역 p-3.5(입력 36px 14px, 글자 수), 도구 줄 36px, 본문 최소 384px px-3.5 py-3, 안내 띠, 상태 줄 32px, 하단 바 40px. 도구 줄은 bg-muted/30, 칸 36px border-e, 간격 0, 아이콘 14px muted, 켜지면 bg-foreground text-background(aria-pressed). 순서는 실행 취소, 다시 실행, 글자 서식, 제목, 목록, 인용, 코드, 링크 해제, 이미지 설명, 유튜브이고 이 묶음만 가로로 스크롤한다. 링크(w-10 sm:w-11)와 이미지(w-10 sm:w-20)는 끝에 고정한다. radix Toolbar 로 화살표 키 이동. 링크, 이미지 설명, 유튜브 주소는 320px Popover 에 취소와 적용이 있는 아래 줄. 줄을 바꾸지 않고 768px 미만에서는 위에 붙이지 않는다. 글 종류처럼 두 값은 36px ToggleGroup. 768px 이상에서 화면 높이를 고정한다. blog 의 /write 와 /edit/[id] 는 첫 칸이 글 목록 링크이고 글 번호는 제목 옆 11px 다.
+본문을 쓰는 영역의 바탕은 bg-background, 도구 줄과 안내 띠와 상태 줄은 bg-card 위에 둔다. 제목 막대 40px, (오류가 있으면) Alert, 제목 구역 p-3.5(이름표와 글자 수, 8px 아래 입력 36px 14px), 도구 줄 36px, 본문 최소 384px px-3.5 py-3, 안내 띠, 상태 줄 32px, 하단 바 40px. 도구 줄은 bg-muted/30, 칸 36px border-e, 간격 0, 아이콘 14px muted, 켜지면 bg-foreground text-background(aria-pressed). 순서는 실행 취소, 다시 실행, 글자 서식, 제목, 목록, 인용, 코드, 링크 해제, 이미지 설명, 유튜브이고 이 묶음만 가로로 스크롤한다. 링크(w-10 sm:w-11)와 이미지(w-10 sm:w-20)는 끝에 고정한다. radix Toolbar 로 화살표 키 이동. 링크, 이미지 설명, 유튜브 주소는 320px Popover 에 취소와 적용이 있는 아래 줄. 줄을 바꾸지 않고 768px 미만에서는 위에 붙이지 않는다. 글 종류처럼 두 값은 36px ToggleGroup. 768px 이상에서 화면 높이를 고정한다. blog 의 /write 와 /edit/[id] 는 첫 칸이 글 목록 링크이고 글 번호는 제목 옆 11px 다.
 
 바뀌는 사이트: blog, iidx-rank, trip
 
@@ -683,7 +683,7 @@ LandingHero. flex flex-col gap-3 bg-card p-4 sm:p-6, 왼쪽 정렬, 최소 높�
 
 약관과 방침이 blog 글과 같은 머리와 본문이 된다. trip 은 가운데 672px 에서 전체 폭으로, iidx-rank 는 절 제목에 선이 생기고 저장 이름이 테두리 있는 코드 표시가 된다. gumyo.net 의 정책 화면도 모서리가 둥근 흰 카드에서 같은 틀로 바뀐다.
 
-머리 bg-card p-4 sm:p-6 gap-4: 제목 display 24px(640px 이상 30px), 설명 14px muted, 시행일 12px(값은 time 요소, 숫자만이면 font-mono). 1px 선 아래 본문은 공통 Prose 14px 줄 높이 1.7, 폭 제한 없음. 절은 section mt-8 first:mt-0 gap-4, 절 제목 18px/600 과 아래 선, 소제목 16px. 표는 Table 이고 머리 32px, 칸 px-3 py-2 align-top, 행 머리글은 normal-case 와 줄바꿈. 저장 키와 쿠키 이름은 Typography code 11px 에 box-decoration-clone wrap-anywhere. h1 은 하나이고 한 화면에 문서가 둘이면 h2, h3 으로 내린다. trip 은 sp-prose 가 든 @sharpening/css/components 를 가져온다.
+머리 bg-card p-4 sm:p-6 gap-4: 제목 display 24px(640px 이상 30px), 설명 14px muted, 시행일 12px(값은 time 요소, 숫자만이면 font-mono). 1px 선 아래 본문은 공통 Prose 14px 줄 높이 1.7, 폭 제한 없음. 절은 section mt-8 first:mt-0 gap-4, 절 제목 18px/600 과 아래 선, 소제목 16px 과 위 간격 24px. 표는 Table 이고 머리 32px, 칸 px-3 py-2 align-top, 행 머리글은 normal-case 와 줄바꿈. 저장 키와 쿠키 이름은 Typography code 11px 에 box-decoration-clone wrap-anywhere. h1 은 하나이고 한 화면에 문서가 둘이면 h2, h3 으로 내린다. trip 은 sp-prose 가 든 @sharpening/css/components 를 가져온다.
 
 바뀌는 사이트: gumyo, iidx-rank, trip
 
@@ -737,7 +737,7 @@ trip 의 AI 도우미가 calendar 의 대화 모양과 같아진다. 질문은 �
 - 다시 보내기는 같은 질문을 목록에 한 번 더 쌓지 않고 실패한 질문을 다시 보낸다.
 - trip 의 다시 보내기는 사용자 본인의 키로 요금이 나가는 새 요청이다. 서버가 자동 재시도를 모두 마치고 실패로 끝났을 때만 버튼을 보인다.
 - trip 의 변경 제안 답변은 원문이 JSON 이다. 말풍선에는 안내 문구를 넣고 내용은 아래 제안 목록이 보인다. 문구를 세 언어에 추가해야 한다.
-- Sharpening Markdown 의 체크리스트 읽기 문구가 한국어로 고정돼 있어 trip 의 영어와 일본어 화면에도 한국어로 읽힌다. 문구 속성을 추가하기로 한 결정에 넣는다. 대기 말풍선의 Spinner 는 aria-hidden 이라 기본 이름이 읽히지 않는다.
+- Sharpening 1.0.0 의 Markdown 은 체크리스트 읽기 문구를 labels 로 받는다. trip 은 고른 언어의 문구를 넘긴다. 대기 말풍선의 Spinner 는 aria-hidden 이라 기본 이름이 읽히지 않는다.
 - shared/ai.md 는 trip 에 빈 화면 문구를 넘기지 않는다고 적었다. 여기서는 설명 문구를 Empty 로 보이기로 했으므로 문서를 함께 고친다.
 - trip 의 보이는 라벨이 사라진다. 자리 표시 문구와 구역 제목이 역할을 설명하고, 라벨은 sr-only 로 남긴다. shared/ai.md 는 trip 의 라벨을 보이게 두라고 적었으므로 문서를 함께 고친다.
 - shared/ai.md 는 trip 의 버튼과 상자를 40px 이상으로 두라고 적었다. Sharpening 규칙은 바 안의 셀을 36px 로 정하고 이 높이는 터치 확장 대상이 아니다. 36px 를 따르고 문서를 함께 고친다.
@@ -797,7 +797,7 @@ trip 의 AI 도우미가 calendar 의 대화 모양과 같아진다. 질문은 �
 - trip 가입 폼의 이용약관과 개인정보 동의 체크박스 두 개, 각각의 링크와 오류 문구는 그대로 남긴다. '또는' 문구는 trip 의 세 언어에 새로 넣는다.
 - /verify-email 의 '인증 메일을 보냈습니다'(role='status')를 남긴다. 지금은 보내기에 실패해도 아무 표시가 없으므로 실패를 Alert 로 보인다.
 - trip 은 식별자에 이메일이나 사용자명을 넣고, iidx-rank 는 이메일만 받는다. 라벨과 autoComplete 를 사이트가 넘긴다.
-- AlertTitle 은 h5 다. 제목 단계가 건너뛰지 않게 로그인 오류에는 AlertDescription 만 쓴다.
+- AlertTitle 의 기본 태그는 h5 다. 제목 단계가 건너뛰지 않게 action-alert.tsx 는 제목을 p 로 그린다. 로그인 오류도 이것을 쓴다.
 - trip 가입에서 한 번에 두 칸을 보이던 동작이 사라진다. 칸마다 버튼을 두어 대신한다.
 - autoComplete, aria-invalid, ref 가 입력까지 전달돼야 비밀번호 관리자와 오류 표시가 그대로 동작한다.
 - 문구와 동작은 그대로다. 처리 중에 바뀌던 글자는 Spinner 의 이름으로 남겨 화면 낭독기가 읽게 한다. trip 의 소개, 개발자 화면은 이미 36px 다.
@@ -829,7 +829,7 @@ trip 의 AI 도우미가 calendar 의 대화 모양과 같아진다. 질문은 �
 
 이름 위, 값 아래로 놓인 숫자 칸이 1px 선으로 붙은 같은 격자가 된다. 화면의 핵심 숫자는 24px, 두 수나 단위가 붙은 값은 20px, 딸린 값은 12px 로 정한다. trip 여행 수, trender 기업별 기사 수, keyboard-studio 요약, iidx-rank 의 홈과 기록 상세, blog 글 정보 줄도 같은 칸을 쓴다.
 
-dl grid gap-px bg-border, 칸 bg-card. 이름 11px muted leading-4, 값과 간격 4px. 딸린 값: h-16(64px), px-3.5, 값 12px/600(날짜, 수, 식별자는 font-mono). 핵심 숫자 하나: p-3, Typography metric 24px/600 줄 높이 32px, 76px. 두 수나 단위가 붙은 값: submetric 20px/600 줄 높이 28px, 72px. 0 은 muted. 줄 끝에 빈 칸이 남지 않게 마지막 칸이 남은 열을 차지한다. 핵심 24px: trip /trips 네 칸, trender 기업별 기사 수, iidx-rank 보면 수와 /import 결과. 20px: keyboard-studio 여덟 칸, iidx-rank 플레이 수, scan-cropper 예상 크기. 12px: trip /u, iidx-rank /settings 와 홈의 가져오기 수, 기록 상세, blog 글 정보와 로그.
+dl grid gap-px bg-border, 칸 bg-card. 이름 11px muted leading-4, 값과 간격 4px. 딸린 값: h-16(64px), px-3.5, 값 12px/600(날짜, 수, 식별자는 font-mono). 핵심 숫자 하나: px-3.5 py-3, Typography metric 24px/600 줄 높이 32px, 76px. 두 수나 단위가 붙은 값: submetric 20px/600 줄 높이 28px, 72px. 0 은 muted. 줄 끝에 빈 칸이 남지 않게 마지막 칸이 남은 열을 차지한다. 핵심 24px: trip /trips 네 칸, trender 기업별 기사 수, iidx-rank 보면 수와 /import 결과. 20px: keyboard-studio 여덟 칸, iidx-rank 플레이 수, scan-cropper 예상 크기. 12px: trip /u, iidx-rank /settings 와 홈의 가져오기 수, 기록 상세, blog 글 정보와 로그.
 
 바뀌는 사이트: blog, iidx-rank, keyboard-studio, scan-cropper, trender, trip
 
@@ -1185,7 +1185,7 @@ Dialog max-w-md 448px. DialogHeader p-4 와 아래 선, 제목 14px/600 명사�
 
 이름표가 12px 진한 글자, 도움말과 오류가 11px 로 같아진다. 9px 대문자, 11px 흐린 이름표가 없어진다. 단위는 입력칸 끝의 칸에 들어가고 휴대폰에서는 입력 글자가 16px 라 iPhone 이 화면을 확대하지 않는다. trip, iidx-rank, blog, calendar, storage 도 같다.
 
-Field gap-1.5: FieldLabel 12px/500 foreground(오류면 destructive), 끝에 11px muted 로 필수나 글자 수, 입력, FieldDescription 11px muted, FieldError 11px/500. 묶음 사이 16px(320px 이하 칸은 12px). Input 32px 12px, 글 제목은 36px 14px, 단위와 확장자는 InputGroupAddon. Textarea 최소 80px, resize-none, 내용만큼 320px 까지. 768px 미만은 input, textarea, select 모두 16px. 스위치 줄은 이름표와 설명 왼쪽, Switch 오른쪽 끝, 사이 16px. 체크박스는 16px, 8px, 글자 12px/400 muted. 글자를 눌러도 바뀐다. 슬라이더는 이름 왼쪽 12px, 값 오른쪽 11px font-mono, Slider h-4 touch-pan-y. 설정 화면은 settings-screen 의 행을 쓴다.
+Field gap-1.5: FieldLabel 12px/500 foreground(오류면 destructive), 끝에 11px muted 로 필수나 글자 수, 입력, FieldDescription 11px muted, FieldError 11px/500. 묶음 사이 16px(320px 이하 칸은 12px). Input 32px 12px, 글 제목은 36px 14px, 단위와 확장자는 InputGroupAddon. Textarea 최소 80px, resize-none, 내용만큼 320px 까지. 768px 미만은 input, textarea, select 모두 16px. 스위치 줄은 이름표와 설명 왼쪽, Switch 오른쪽 끝, 사이 16px. 체크박스는 16px, 8px, 글자 12px/400 muted. 글자를 눌러도 바뀐다. 슬라이더는 이름 왼쪽 12px, 값 오른쪽 11px font-mono, Slider h-4 와 touchAction 'pan-y'. 설정 화면은 settings-screen 의 행을 쓴다.
 
 바뀌는 사이트: blog, calendar, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip
 
@@ -1204,14 +1204,14 @@ Field gap-1.5: FieldLabel 12px/500 foreground(오류면 destructive), 끝에 11p
 - keyboard-studio 에서 여러 키의 값이 다를 때 보이는 `mixed` 는 이름표 뒤에 11px muted 로 남긴다.
 - 연동 검사가 쓰는 이름 `비밀 댓글`, `종일` 을 바꾸지 않는다.
 - trip 가입의 개인정보 동의 문장은 세 언어 모두 길다. 390px 에서 두 줄이 되므로 말줄임을 쓰지 않고 줄을 바꾼다.
-- Sharpening Slider 는 touch-none 이라 휴대폰에서 보정 패널을 밀어 스크롤하지 못한다. className 에 touch-pan-y 를 준다.
+- Sharpening Slider 는 touch-none 이라 휴대폰에서 보정 패널을 밀어 스크롤하지 못한다. 안쪽 요소의 클래스가 이기므로 style 의 touchAction 을 'pan-y' 로 준다.
 - scan-cropper 는 결과가 없으면 화질이 잠긴다. disabled 를 넘겨 유지한다. 슬라이더마다 있는 aria-label 도 남긴다.
 
 ### 날짜 고르기와 작은 달력
 
 브라우저마다 다르던 날짜 칸이 blog 와 같은 달력 버튼이 된다. trip 여행 보기의 달력도 같은 256px 달력이 된다. 휴대폰의 기본 날짜 선택기는 쓰지 않게 되므로 바꿀지 확인이 필요하다. Sharpening 에 직접 입력과 언어별 요일을 먼저 넣어야 한다.
 
-DatePicker 32px outline, 달력 아이콘 14px, 값 2026.12.25 font-mono, 고르기 전 문구 muted. 비울 수 있으면 옆에 28px X(값이 없으면 비활성). 시각은 한 줄에 날짜, 시 64px, : , 분 64px. 달력은 256px p-3, 달 제목 2026.12 12px/600, 이동 버튼 24px, 요일 9px, 날짜 칸 28px 11px/500, 사이 1px, 고른 날 bg-primary. 오늘은 600 과 1px 테두리, 막힌 날 opacity-40, 다른 달 날짜는 비운다. 맨 위에 32px 직접 입력 줄. calendar 사이드바의 표시용 달력은 40px 머리와 6줄 높이를 유지하고 오늘을 채운다. Sharpening 에 직접 입력, 요일과 문구, 막힌 날, 오늘 표시, aria-invalid 가 들어가기 전에는 바꾸지 않는다. trip 일정과 항공의 시각 칸은 글자 입력을 유지한다.
+DatePicker 32px outline, 달력 아이콘 14px, 값 2026.12.25 font-mono, 고르기 전 문구 muted. 비울 수 있으면 옆에 28px X(값이 없으면 비활성). 시각은 한 줄에 날짜, 시 64px, : , 분 64px. 768px 미만에서 날짜가 두 열이면 달력 버튼의 끝 여백은 4px 이고, 시각은 자리가 모자라면 다음 줄로 간다. 달력은 256px p-3, 달 제목 2026.12 12px/600, 이동 버튼 24px, 요일 9px, 날짜 칸 28px 11px/500, 사이 1px, 고른 날 bg-primary. 오늘은 600 과 1px 테두리, 막힌 날 opacity-40, 다른 달 날짜는 비운다. 맨 위에 32px 직접 입력 줄. calendar 사이드바의 표시용 달력은 40px 머리와 6줄 높이를 유지하고 오늘을 채운다. Sharpening 에 직접 입력, 요일과 문구, 막힌 날, 오늘 표시, aria-invalid 가 들어가기 전에는 바꾸지 않는다. trip 일정과 항공의 시각 칸은 글자 입력을 유지한다.
 
 바뀌는 사이트: calendar, trip
 
@@ -1246,7 +1246,7 @@ DatePicker 32px outline, 달력 아이콘 14px, 값 2026.12.25 font-mono, 고르
 - ai.md 는 선택 상자를 Sharpening Select 로 묶는 option-select.tsx 로 정했다. 이 결정으로 안쪽을 NativeSelect 로 바꾼다.
 - 빈 문자열은 고르기 전 뜻으로만 쓴다. `없음` 은 별도 값으로 두고 저장할 때 null 로 바꾼다.
 - trip 은 칸에 바로 글자를 치던 단계가 하나 늘어난다. 버튼에 초점이 있을 때 글자를 치면 그 글자로 검색이 열리게 한다. 한글은 버튼에서 조합을 시작할 수 없으므로 창만 열고 검색 칸으로 초점을 보낸다.
-- /trips/new 는 번호, 나라, 도시, 지우기 버튼이 한 줄이라 좁은 화면에서 나라 버튼이 약 140px 다. 긴 영어 나라 이름은 말줄임이 되고, 버튼의 접근성 이름에는 전체 이름을 넣는다.
+- /trips/new 는 번호, 나라, 도시, 지우기 버튼이 한 줄이라 좁은 화면에서 나라 버튼이 약 140px 다. 긴 영어 나라 이름은 말줄임이 된다. 버튼의 접근성 이름은 칸의 이름으로 고정하고, 고른 나라의 전체 이름은 값으로 읽힌다.
 - 나라는 코드, 표시 이름, 영어 이름으로, 공항은 코드, 이름, 도시로 찾는 검색을 유지한다.
 - 태그 필터는 태그를 10개까지만 고르고, 고른 뒤에도 검색어가 남는다. 둘 다 유지한다. 항목의 역할이 눌림 버튼에서 option 으로 바뀐다.
 - 한글 조합 중의 Enter 는 무시한다. trip 의 관련 테스트 두 개를 새 구조에 맞게 고친다.

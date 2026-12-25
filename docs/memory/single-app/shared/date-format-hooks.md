@@ -385,10 +385,7 @@ formatLocalDateTime(iso: string): string
 
 모양:
 
-```ts
-type TimestampProps = { value: string; format?: 'date' | 'dateTime' | 'time'; title?: string; className?: string }
-Timestamp: FC<TimestampProps>
-```
+속성은 `src/shared/ui/timestamp.tsx` 의 `TimestampProps` 가 기준이다.
 
 - `format` 의 기본값은 `dateTime` 이다. 글자는 `date.ts` 의 함수로 만든다.
 - 값이 `YYYY-MM-DD` 면 시간대를 바꾸지 않는다. `dateTime` 속성에도 그대로 넣는다.
@@ -454,7 +451,7 @@ Timestamp: FC<TimestampProps>
 확인할 동작:
 
 - [ ] `className` 에 글자색을 넘기는 곳이 없다. blog 의 글 상세는 `text-foreground` 를 넘기고 있어 그대로 두면 0 이 흐려지지 않는다
-- [ ] blog 의 단위 "편", "개" 는 고정폭 글꼴이 아니다
+- [x] blog 의 단위 "편", "개" 는 고정폭 글꼴이 아니다
 - [ ] blog 의 댓글 수는 값을 모르면 아무것도 그리지 않는다. Context 를 읽는 파일은 blog 에 남긴다
 - [ ] trip 의 압축 행에 화면 읽기용 "댓글" 라벨이 남는다
 - [ ] luck 의 판매 정보는 `dd` 안에, 번호별 횟수는 "회" 를 화면 읽기용으로 둔다

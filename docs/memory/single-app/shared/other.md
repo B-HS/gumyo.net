@@ -16,7 +16,6 @@
 | `src/shared/ui/github-icon.ts` | blog, calendar, scan-cropper, storage | 5 |
 | `src/shared/ui/external-anchor.tsx` | iidx-rank, resume, trip | 5 |
 | `src/shared/ui/fact-tiles.tsx` | blog, iidx-rank, keyboard-studio, trip | 5 |
-| `src/shared/ui/cell-button.tsx` | trip | 5 |
 | `src/entities/web-resume/web-resume.{type,server}.ts` | gumyo, resume | 6 |
 | `src/entities/web-resume/web-resume.{api,query,action}.ts` | resume | 6 |
 | `src/features/web-resume/new-tab-hint.constant.ts` | gumyo, resume | 7 |
@@ -24,7 +23,7 @@
 | `src/features/issued-secret/issued-secret.tsx` | gumyo, trip | 9 |
 
 - 단계 번호는 구조 문서의 구현 순서다.
-- `cell-button.tsx` 는 trip 만 쓴다. trender 는 `bar-link.tsx` 를 쓴다.
+- trip 의 `CellButton` 은 옮기지 않는다. 막대의 칸은 `bar-button.tsx` 와 `bar-icon-button.tsx` 다.
 - `new-tab-hint.constant.ts` 는 새로 정한 이름이다. 구조 문서의 표에 없으면 만들기 전에 더한다.
 
 ## 먼저 정할 것
@@ -177,9 +176,7 @@ blog 의 선 그림으로 통일한다. blog 의 링크 표가 `LucideIcon` 타�
 
 새 파일: `src/shared/ui/external-anchor.tsx`
 
-```ts
-type ExternalAnchorProps = Omit<ComponentProps<'a'>, 'href' | 'target' | 'rel'> & { href: string; newTabHint: string }
-```
+속성은 `src/shared/ui/external-anchor.tsx` 의 `ExternalAnchorProps` 가 기준이다.
 
 글자 뒤에 새 탭 아이콘이 붙는 링크만 합친다.
 
@@ -208,8 +205,8 @@ type ExternalAnchorProps = Omit<ComponentProps<'a'>, 'href' | 'target' | 'rel'> 
 확인할 것:
 
 - [ ] 모든 사용처가 아이콘 크기를 준다. 주지 않으면 24px 로 그려진다. trip 과 resume 은 `[&_svg]:size-3` 이다
-- [ ] 안내 문구에 `sr-only` 와 `print:hidden` 이 함께 있다. resume 의 인쇄 PDF 와 trip 의 인쇄 화면에서 글자를 검색해도 나오지 않는다
-- [ ] Sharpening `Button` 의 `asChild` 안에 넣어도 버튼의 클래스와 속성이 `a` 에 전달된다. iidx-rank 의 스토어 버튼 세 개가 이렇게 쓴다
+- [x] 안내 문구에 `sr-only` 와 `print:hidden` 이 함께 있다. resume 의 인쇄 PDF 와 trip 의 인쇄 화면에서 글자를 검색해도 나오지 않는다
+- [x] Sharpening `Button` 의 `asChild` 안에 넣어도 버튼의 클래스와 속성이 `a` 에 전달된다. iidx-rank 의 스토어 버튼 세 개가 이렇게 쓴다
 - [ ] iidx-rank 첫 화면의 소개 문장 안에서 링크가 문장과 함께 줄바꿈된다. 컴포넌트가 `inline-flex` 를 정하면 깨진다
 - [ ] resume 의 프로젝트 링크에도 `rel` 이 붙는다
 - [ ] resume 과 관리 화면의 미리 보기에서 안내 문구가 고른 언어로 나온다. `section.tsx` 는 `src/shared/resume` 을 가져오지 않는다
@@ -220,9 +217,7 @@ type ExternalAnchorProps = Omit<ComponentProps<'a'>, 'href' | 'target' | 'rel'> 
 
 새 파일: `src/shared/ui/fact-tiles.tsx`
 
-```ts
-FactTiles: FC<{ items: readonly { id: string; label: ReactNode; value: ReactNode; className?: string }[]; className?: string }>
-```
+속성은 `src/shared/ui/fact-tiles.tsx` 의 `FactTilesProps` 가 기준이다.
 
 [프로필 문서](./profile-user.md)와 [목록 문서](./lists-filters.md)에 같은 묶음이 있다. 만드는 방법과 전체 원본은 두 문서를 따른다. 여기서는 큰 숫자를 보이는 통계 칸에 필요한 것만 더한다.
 
@@ -237,42 +232,33 @@ hub 가 그리던 화면도 같은 모양을 24번 쓴다. hub 저장소의 `src
 
 사이트마다 다른 것:
 
-- 숫자의 크기: `value` 안에서 Sharpening `Typography` 의 `metric` 이나 `submetric` 을 `asChild` 로 쓴다.
+- 숫자의 크기: `size` 로 고른다. 두 수나 단위가 붙은 값은 `value`, 핵심 숫자는 `key` 다.
 - 보조 수치: 속성을 따로 만들지 않고 `value` 안의 둘째 줄로 넣는다. hub 의 대시보드 세 칸이 쓴다.
-- 선과 열 수: `className` 으로 준다. trip 은 `gap-px` 와 배경색으로, keyboard-studio 는 테두리와 음수 여백으로 선을 그린다.
+- 열 수: `className` 으로 준다. 칸 사이의 선은 안에서 그린다.
 
 확인할 것:
 
-- [ ] 이름이 모두 `text-2xs` 다. trip 목록은 12px 에서 11px 로 작아지고, trip 프로필은 대문자 표시가 없어진다
+- [x] 이름이 모두 `text-2xs` 다. trip 목록은 12px 에서 11px 로 작아지고, trip 프로필은 대문자 표시가 없어진다
 - [ ] keyboard-studio 의 좁은 칸에서 값이 넘치지 않는다. 지금은 18px 이고 줄을 바꾸지 않는다
-- [ ] 화면 낭독기가 이름과 값을 한 쌍으로 읽는다
+- [x] 화면 낭독기가 이름과 값을 한 쌍으로 읽는다
 
 ## 줄을 채우는 버튼
 
-새 파일: `src/shared/ui/cell-button.tsx`
-
-```ts
-type CellButtonProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size'> & { tone?: 'default' | 'primary' | 'destructive'; isIcon?: boolean }
-```
+새 파일은 없다. 막대를 채우는 칸은 `src/shared/ui/bar-button.tsx`(글자)와 `src/shared/ui/bar-icon-button.tsx`(그림), 폼과 대화상자와 댓글 안은 Sharpening `Button` 이다. 날짜 칸처럼 모양이 다른 곳은 trip 폴더에 둔다.
 
 원본:
 
-- `apps/trip/shared/ui/cell-button.tsx`. 이것을 그대로 옮긴다
-- `apps/trip/features/trip-viewer/day-picker.tsx` 의 버튼. 직접 만든 것을 이 컴포넌트로 바꾼다
+- `apps/trip/shared/ui/cell-button.tsx`. 쓰는 곳마다 위의 셋으로 나눈다
+- `apps/trip/features/trip-viewer/day-picker.tsx` 의 버튼
 
-Sharpening `Button` 의 `ghost`, `bar` 를 감싼다. trip 의 50개 파일이 쓴다. 주소로 고르는 링크 한 칸은 `src/shared/ui/bar-link.tsx` 이고 [셸 문서](./shell-navigation.md)에 있다. 두 파일은 고른 상태를 같은 모양으로 그린다. 카드 배경과 아래쪽 1px 전경색 선이다.
+trip 의 50개 파일이 쓴다. 주소로 고르는 링크 한 칸은 `src/shared/ui/bar-link.tsx` 이고 [셸 문서](./shell-navigation.md)에 있다.
 
-속성으로 받을 것:
-
-- `tone`: 기본, 주 동작, 위험한 동작.
-- `isIcon`: 아이콘만 있는 칸. 너비가 44px 다. 편집기 도구 줄의 아이콘 버튼은 `bar-icon-button.tsx` 로 바뀌므로 남는 곳은 여행 목록 행과 순서를 바꾸는 행이다.
-- `className`: 줄 높이가 40px 보다 낮으면 `min-h-0` 을 준다.
+- 주 동작은 `tone='signal'` 이나 `primary`, 위험한 동작은 메뉴나 Sharpening `Button` 의 `destructive` 다.
+- 순서를 바꾸는 행과 여행 목록 행의 그림 버튼은 `bar-icon-button.tsx` 의 `line='none'` 이다.
 
 확인할 것:
 
 - [ ] 고른 상태는 `aria-pressed` 나 `aria-current='page'` 로 알리고, 그때만 배경과 선이 바뀐다
-- [ ] 막힌 버튼은 반투명해지지 않고 글자만 흐리다. 주 동작은 배경이 `bg-muted` 가 된다
-- [ ] `asChild` 로 링크를 감싸거나 `TooltipTrigger`, `DropdownMenuTrigger` 안에 넣어도 동작한다
 - [ ] 높이가 정해지지 않은 줄에서 옆 칸과 높이가 같다
 - [ ] 폼과 대화상자 안의 버튼은 Sharpening `Button` 을 그대로 쓴다. trip 의 ADR-0042 를 따른다
 
@@ -288,9 +274,7 @@ Sharpening `Button` 의 `ghost`, `bar` 를 감싼다. trip 의 50개 파일이 �
 
 새 파일: `src/features/issued-secret/issued-secret.tsx`
 
-```ts
-IssuedSecret: FC<{ title: string; description: string; secret: string; copyLabel: string; onCopy: () => void }>
-```
+속성은 `src/features/issued-secret/issued-secret.tsx` 의 `IssuedSecretProps` 가 기준이다.
 
 원본:
 
@@ -303,14 +287,14 @@ hub 저장소의 `src/pages/widgets.rs` 에 있는 `revealed` 가 같은 역할�
 속성으로 받을 것:
 
 - 문구 세 개와 원문.
-- `onCopy`: 복사와 그 뒤의 일. 부르는 쪽이 `copyText` 를 쓴다. trip 은 복사에 성공하면 원문을 지운다.
+- `copyMessages`, `closeLabel`, `onClose`: 복사는 안에서 한다. 복사해도 원문을 지우지 않고 닫을 때 사라진다.
 
 확인할 것:
 
-- [ ] 상자는 제목을 이름으로 가진 `section` 이다. 상자가 나타난 것을 화면 낭독기에 알리되 원문을 저절로 읽지 않는다
-- [ ] 긴 원문이 줄바꿈되고 고정폭 글꼴로 보인다
+- [x] 상자는 제목을 이름으로 가진 `section` 이다. 상자가 나타난 것을 화면 낭독기에 알리되 원문을 저절로 읽지 않는다
+- [x] 긴 원문이 줄바꿈되고 고정폭 글꼴로 보인다
 - [ ] 원문을 조회 캐시, 브라우저 저장소, 주소, 로그에 넣지 않는다. 새로 고치면 다시 볼 수 없다
-- [ ] 복사에 실패하면 원문이 화면에 남고 오류를 알린다
+- [x] 복사에 실패하면 원문이 화면에 남고 오류를 알린다
 
 trip 화면에 남기는 것과 함께 고칠 것:
 
@@ -441,7 +425,7 @@ QuotaBar: FC<{ used: number; total: number; label: string; className?: string }>
 
 - `apps/storage/features/storage/file-tree/quota-bar.tsx`
 
-지금 쓰는 곳은 storage 의 파일 목록 사이드바 하나다. hub 의 보관함 화면은 막대 없이 사용량, 전체, 남은 양을 통계 칸으로 보인다. 관리 화면의 시안에 막대가 있으면 `src/features/quota-bar/quota-bar.tsx` 로 올린다. 처음부터 속성으로 값을 받게 만들어 두면 올릴 때 파일만 옮긴다.
+지금 쓰는 곳은 storage 의 파일 목록 사이드바 하나다. hub 의 보관함 화면은 막대 없이 사용량, 전체, 남은 양을 통계 칸으로 보인다. 관리 화면의 시안에 막대가 있으면 `src/features/quota-bar/quota-bar.tsx` 로 올린다. 처음부터 속성으로 값을 받게 만들어 두면 올릴 때 파일만 옮긴다. 막대는 공통 `src/shared/ui/labeled-progress.tsx` 로 그린다. 표기는 `labelText`, 색 단계는 `tone` 으로 넘긴다.
 
 속성으로 받을 것:
 
@@ -708,7 +692,7 @@ trip 의 `trackEvent` 를 부르는 일곱 곳도 지운다.
 | `dropdown-menu`, `context-menu`, `menubar` 의 하위 메뉴 | `dropdown-submenu.tsx` |
 | 방향, 최소 크기, 문구를 받는 크기 조절 패널 | `resizable.tsx` |
 | 통계 칸 | `fact-tiles.tsx` |
-| 부모 높이를 채우는 버튼 크기 | `cell-button.tsx` |
+| 부모 높이를 채우는 버튼 크기 | `bar-button.tsx`, `bar-icon-button.tsx` |
 
 - `ResizableSplit` 은 가로로만 나누고, 비율이 20~80% 로 고정이고, 손잡이 이름이 한국어다. `lg` 보다 좁으면 손잡이가 사라진다.
 - 앞의 두 개를 Sharpening 에 추가하면 직접 만든 파일 두 개를 지울 수 있다.

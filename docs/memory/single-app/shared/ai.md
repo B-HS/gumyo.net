@@ -37,11 +37,7 @@
 
 모양:
 
-```ts
-type AiChatMessageItem = { id: string; role: 'user' | 'assistant'; content: string }
-type AiChatMessageListProps = { messages: readonly AiChatMessageItem[]; isPending: boolean; labels: { pending: string; user: string; assistant: string; empty?: string }; className?: string }
-type AiChatMessageProps = { message: AiChatMessageItem; roleLabel: string }
-```
+속성은 `src/features/ai-chat/ai-chat-message-list.tsx` 의 `AiChatMessageListProps`, `src/features/ai-chat/ai-chat-message.tsx` 의 `AiChatMessageProps` 가 기준이다.
 
 사이트마다 다른 것:
 
@@ -50,31 +46,31 @@ type AiChatMessageProps = { message: AiChatMessageItem; roleLabel: string }
 | `isPending` | 첫 글자가 오기 전 | 작업이 `queued` 나 `running` |
 | `labels.pending` | 생각하는 중… | `ai.queued`, `ai.running` |
 | `labels.user`, `labels.assistant` | 상수로 새로 추가 | `ai.messageRoleUser`, `ai.messageRoleAssistant` |
-| `labels.empty` | 지금 문구 | 넘기지 않음 |
+| 빈 화면 | 지금 문구를 `empty` 로 | 새 문구를 `empty` 로 |
 | `className` | 남은 높이를 채움 | 최대 높이를 정함 |
 
 만드는 방법:
 
-- 말풍선은 Sharpening 의 `Bubble`, 답변은 `Markdown`, 빈 화면은 `Empty` 를 쓴다.
+- 말풍선은 Sharpening 의 `Bubble`, 답변은 `Markdown` 을 쓴다. 빈 화면과 오류는 `empty` 와 `error` 로 받는다.
 - 스크롤 영역은 직접 둔다. Sharpening 의 `MessageScroller` 는 스크롤 위치를 밖에서 다룰 수 없고 버튼 이름이 한국어로 고정돼 있다.
-- `labels.empty` 가 없고 메시지도 대기도 없으면 아무것도 그리지 않는다. trip 의 지금 동작이다.
+- `empty` 가 없고 메시지도 대기도 오류도 없으면 아무것도 그리지 않는다.
 - 화면용 타입 `AiChatMessageItem` 과 hub 로 보내는 타입 `AiChatMessage` 를 나눈다. `id` 는 화면에서만 쓴다.
 - 마크다운 클래스와 이미지 정규식은 `ai-chat-message.tsx` 위쪽의 상수로 둔다.
 
 지킬 동작:
 
-- [ ] 답변의 이미지 문법을 지우고 그린다. 한 번 지운 결과에 다시 생기는 중첩 문법도 지운다
-- [ ] 사용자 메시지는 마크다운으로 해석하지 않고 줄바꿈까지 그대로 보인다
-- [ ] 답변의 HTML 은 글자로만 나오고, 실행되는 주소의 링크는 링크가 되지 않는다
+- [x] 답변의 이미지 문법을 지우고 그린다. 한 번 지운 결과에 다시 생기는 중첩 문법도 지운다
+- [x] 사용자 메시지는 마크다운으로 해석하지 않고 줄바꿈까지 그대로 보인다
+- [x] 답변의 HTML 은 글자로만 나오고, 실행되는 주소의 링크는 링크가 되지 않는다
 - [ ] 긴 단어와 주소는 말풍선 안에서 줄이 바뀌고, 표와 코드 블록은 말풍선 안에서 가로로 스크롤된다
 - [ ] 답변 제목 옆의 링크 기호를 숨긴다. 이 링크의 이름은 한국어로 고정돼 있다
 - [ ] trip 의 "나" 와 "AI" 표시가 세 언어로 남는다. 말풍선 앞에 `sr-only` 로 넣는다
 - [ ] trip 의 "대기 중" 과 "처리 중" 이 대기 말풍선에 나온다
-- [ ] 대기 말풍선의 `Spinner` 는 `aria-hidden` 이다. 기본 이름이 한국어다
+- [x] 대기 말풍선의 `Spinner` 는 `aria-hidden` 이다. 기본 이름이 한국어다
 
 바꿀 동작:
 
-- [ ] 질문을 보낸 직후에는 맨 아래로 내려간다. 답변이 이어지는 동안에는 사용자가 맨 아래에 있을 때만 내려간다
+- [x] 질문을 보낸 직후에는 맨 아래로 내려간다. 답변이 이어지는 동안에는 사용자가 맨 아래에 있을 때만 내려간다
 - [ ] `key` 에 배열 순서 대신 `id` 를 쓴다
 - [ ] calendar 는 빈 assistant 메시지를 만들지 않는다. 첫 글자가 오기 전에 중지해도 "생각하는 중" 이 남지 않고 다음 질문이 전송된다
 - [ ] trip 의 변경 제안 답변은 JSON 원문 대신 안내 문구로 보인다. trip 화면이 메시지의 `jobId` 와 작업의 `kind` 를 보고 바꿔 넘긴다. 메시지 타입에 `jobId` 를 더하고 안내 문구를 세 언어에 추가한다
@@ -92,10 +88,7 @@ type AiChatMessageProps = { message: AiChatMessageItem; roleLabel: string }
 
 모양:
 
-```ts
-type AiChatInputAction = { label: string; icon?: ReactNode; onSubmit: (text: string) => void }
-type AiChatInputProps = { value: string; onValueChange: (value: string) => void; label: string; isLabelVisible?: boolean; placeholder: string; maxLength?: number; canSubmitWithEnter: boolean; isDisabled?: boolean; isBusy?: boolean; actions: readonly [AiChatInputAction, ...AiChatInputAction[]]; cancel?: { label: string; onCancel: () => void } }
-```
+속성은 `src/features/ai-chat/ai-chat-input.tsx` 의 `AiChatInputProps` 가 기준이다.
 
 사이트마다 다른 것:
 
@@ -104,7 +97,6 @@ type AiChatInputProps = { value: string; onValueChange: (value: string) => void;
 | `actions` | 보내기 | 질문하기, 변경 제안 |
 | `cancel` | 중지 | 없음 |
 | `canSubmitWithEnter` | 참 | 거짓 |
-| `isLabelVisible` | 거짓 | 참 |
 | `maxLength` | 없음 | `AI_MAX_PROMPT_LENGTH` |
 | `isBusy` | 답변을 받는 동안 | 작업 등록 요청 동안 |
 | `isDisabled` | 고른 모델이 없음 | 고른 모델이 없음 |
@@ -121,13 +113,13 @@ type AiChatInputProps = { value: string; onValueChange: (value: string) => void;
 
 지킬 동작:
 
-- [ ] calendar: Enter 로 보내고 Shift+Enter 로 줄을 바꾼다. 한글을 조합하는 중의 Enter 는 보내지 않는다
-- [ ] calendar: 답변을 받는 중의 Enter 는 아무 일도 하지 않고 쓰던 글이 남는다
-- [ ] calendar: 중지 버튼과 보내기 버튼은 서로 다른 `key` 를 가진다
+- [x] calendar: Enter 로 보내고 Shift+Enter 로 줄을 바꾼다. 한글을 조합하는 중의 Enter 는 보내지 않는다
+- [x] calendar: 답변을 받는 중의 Enter 는 아무 일도 하지 않고 쓰던 글이 남는다
+- [x] calendar: 중지 버튼과 보내기 버튼은 서로 다른 `key` 를 가진다
 - [ ] trip: Enter 는 줄을 바꾼다. 사용자 본인의 키로 요금이 나가고 휴대폰 키보드에는 Shift+Enter 가 없다. 전송으로 바꾸는 일은 사용자에게 확인받는다
 - [ ] trip: 입력칸 위에 라벨이 보인다
 - [ ] trip: 모델이 없으면 두 버튼이 꺼진다
-- [ ] trip: 버튼 높이가 40px 이상이다. Sharpening `Button` 의 기본은 32px 이므로 공통 파일에서 `min-h-10` 을 준다. calendar 의 버튼도 40px 로 커진다
+- [ ] trip: 보내는 버튼이 입력 막대의 칸을 채운다
 - [ ] trip: 등록에 실패하면 쓴 글이 남는다
 - [ ] trip: 작업이 진행 중이거나 재시도를 기다리는 동안에도 다음 질문을 보낼 수 있다
 
@@ -163,10 +155,7 @@ type AiChatInputProps = { value: string; onValueChange: (value: string) => void;
 
 모양:
 
-```ts
-type OptionSelectOption<T extends string> = { value: T; label: string; isDisabled?: boolean }
-type OptionSelectProps<T extends string> = { options: readonly OptionSelectOption<T>[]; value: T | ''; onValueChange: (value: T) => void; placeholder?: string; isDisabled?: boolean; align?: 'start' | 'end'; className?: string } & ({ id: string; label?: never } | { label: string; id?: never })
-```
+속성은 `src/shared/ui/option-select.tsx` 의 `OptionSelectProps` 가 기준이다.
 
 사이트마다 다른 것:
 
@@ -185,12 +174,12 @@ type OptionSelectProps<T extends string> = { options: readonly OptionSelectOptio
 
 지킬 동작:
 
-- [ ] 막대 모양에서도 키보드 초점이 보인다. `border-0` 을 주는 곳에는 `focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring` 을 함께 준다
+- [x] 막대 모양에서도 키보드 초점이 보인다. `border-0` 을 주는 곳에는 `focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring` 을 함께 준다
 - [ ] 긴 이름은 말줄임으로 자르고 영문 아래쪽 획이 잘리지 않는다. `[&>span]:truncate` 와 `[&>span]:leading-normal` 을 공통 파일에 둔다
 - [ ] keyboard-studio 에서 여러 키의 값이 다르면 `mixed` 가 보인다
 - [ ] `post-form.tsx` 와 `chart-details.tsx` 의 "없음" 선택이 `null` 로 저장된다
 - [ ] 신고 이유를 고르면 오류 문구가 사라진다
-- [ ] trip 의 상자 높이가 40px 다
+- [ ] trip 의 상자가 36px 막대를 채운다
 - [ ] calendar 의 모델 목록이 길면 펼친 목록 안에서 스크롤된다
 
 바꿀 동작:
@@ -229,11 +218,11 @@ isConfirmEnter(event: KeyboardEvent<HTMLElement>): boolean
 지킬 동작:
 
 - [ ] blog 제목에서 Enter 를 누르면 본문으로 초점이 간다
-- [ ] iidx-rank 의 링크와 이미지 설명 입력에서 Enter 를 눌러도 바깥 폼이 제출되지 않는다
+- [x] iidx-rank 의 링크와 이미지 설명 입력에서 Enter 를 눌러도 바깥 폼이 제출되지 않는다
 
 바꿀 동작:
 
-- [ ] storage 에서 한글이나 일본어 이름을 조합하는 중의 Enter 로 저장되지 않는다
+- [x] storage 에서 한글이나 일본어 이름을 조합하는 중의 Enter 로 저장되지 않는다
 - [ ] Safari 에서도 조합을 끝내는 Enter 가 확정으로 처리되지 않는지 확인했다
 
 바꾸지 않는 곳: 값을 넣고 초점을 빼는 keyboard-studio 의 입력칸, resume 의 `editable-text.tsx`, 화살표 키까지 다루는 blog 의 `creatable-combobox.client.tsx` 는 하는 일이 다르다.

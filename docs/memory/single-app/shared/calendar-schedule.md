@@ -117,9 +117,7 @@ formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 
 모양:
 
-```ts
-type DateInputProps = Omit<DatePickerProps, 'value' | 'onChange' | 'ariaLabel'> & { ariaLabel: string; value: string | null; onChange: (value: string) => void; clearLabel?: string; onClear?: () => void }
-```
+속성은 `src/shared/ui/date-input.tsx` 의 `DateInputProps` 가 기준이다.
 
 속성으로 받을 것:
 
@@ -129,7 +127,7 @@ type DateInputProps = Omit<DatePickerProps, 'value' | 'onChange' | 'ariaLabel'> 
 
 확인할 동작:
 
-- [ ] 비우기 버튼은 값이 없으면 누를 수 없고 자리는 그대로 있다
+- [x] 비우기 버튼은 값이 없으면 누를 수 없고 자리는 그대로 있다
 - [ ] 비우면 blog 의 시작일은 빈 문자열이 아니라 `null` 로 저장된다
 - [ ] 예약 날짜의 이름은 `예약 날짜` 이고, 처리 중에는 날짜 버튼도 잠긴다
 - [ ] 오류는 `FieldLabel` 의 `data-invalid` 와 `FieldError` 로 보인다. `DatePicker` 는 `aria-invalid` 와 `aria-describedby` 를 받지 않는다. 예약 화면은 옆의 시, 분 선택이 두 속성을 계속 갖는다
@@ -153,11 +151,7 @@ type DateInputProps = Omit<DatePickerProps, 'value' | 'onChange' | 'ariaLabel'> 
 
 모양:
 
-```ts
-resolveGroupColor(color?: string | null): EventColor | typeof GROUP_COLOR_FALLBACK
-const SwatchRadioItem: FC<ComponentProps<typeof RadioGroupItem> & { label: string }>
-const ColorPicker: FC<{ value?: string; onChange: (color: EventColor) => void; label: string }>
-```
+속성은 `src/shared/ui/swatch-radio-item.tsx` 의 `SwatchRadioItemProps`, `src/shared/ui/color-picker.tsx` 의 `ColorPickerProps` 가 기준이다.
 
 - `event-color.ts` 는 `EVENT_COLORS`, `EventColor`, `EVENT_COLOR_LABEL`, `GROUP_COLOR_FALLBACK`, `isEventColor`, `resolveGroupColor` 를 내보낸다. `validate.ts` 에서 색 상수를 다시 내보내던 줄은 옮기지 않는다.
 - `SwatchRadioItem` 은 색을 스스로 해석하지 않는다. 쓰는 쪽이 `className` 이나 `style.backgroundColor` 로 준다.
@@ -166,7 +160,7 @@ const ColorPicker: FC<{ value?: string; onChange: (color: EventColor) => void; l
 
 확인할 동작:
 
-- [ ] 9색 밖의 값이 저장돼 있으면 아무 항목도 고르지 않은 상태로 보이고, 다른 필드만 고쳐 저장해도 그 값이 그대로 남는다
+- [x] 9색 밖의 값이 저장돼 있으면 아무 항목도 고르지 않은 상태로 보이고, 다른 필드만 고쳐 저장해도 그 값이 그대로 남는다
 - [ ] 일정 색을 고르지 않은 상태로 저장할 수 있다
 - [ ] 방향키로 색을 옮기고 Tab 한 번으로 지나간다. 색마다 한국어 이름이 읽힌다
 - [ ] 고른 표시는 바깥 1px 링이고 가운데 점은 보이지 않는다
@@ -211,7 +205,7 @@ hub 의 지금 관리 화면은 그룹 색의 기본값으로 `#3b82f6` 을 저�
 확인할 동작:
 
 - [ ] `kinds-form.tsx` 의 선택 항목은 견본과 이름을 `<span className='flex items-center gap-1.5'>` 로 감쌌다. `SelectItem` 이 자식을 클래스 없는 `span` 에 넣기 때문이다. 목록과 고른 값 두 곳에서 견본과 이름이 한 줄인지 화면으로 본다
-- [ ] 화면 낭독기가 견본을 읽지 않는다. trip 의 `legend.test.tsx` 가 찾는 `span[aria-hidden]` 이 그대로다
+- [x] 화면 낭독기가 견본을 읽지 않는다. trip 의 `legend.test.tsx` 가 찾는 `span[aria-hidden]` 이 그대로다
 - [ ] iidx-rank 의 램프는 단색이 아닌 배경도 그대로 보인다
 - [ ] 흰색 견본이 흰 바탕에서 보인다
 - [ ] trip 인쇄 화면에 견본의 색이 나온다. 인쇄 CSS 의 `print-color-adjust: exact` 를 남긴다
@@ -323,11 +317,7 @@ calendar 의 영어와 일본어 알림, 검증 문구는 화면에서 쓰지 �
 
 모양:
 
-```ts
-const CalendarEventFields: FC<{ control: Control<CalendarEventFormValues>; groups: readonly Pick<CalendarGroup, 'id' | 'name' | 'color'>[] }>
-type CalendarEventFormValues = z.infer<typeof calendarEventFormSchema>
-createCalendarEventFormSchema(openedWith?: CalendarEventPeriod)
-```
+속성은 `src/features/calendar-event-form/calendar-event-fields.tsx` 의 `CalendarEventFieldsProps` 가 기준이다. 값의 규칙은 `createCalendarEventFormSchema` 다.
 
 수정 폼은 폼을 연 순간의 값 하나를 세 곳에 넘긴다.
 
@@ -344,7 +334,7 @@ updateEvent(event.id, toCalendarEventChanges(openedWith, values))
 - `toCalendarEventChanges` 는 `formState.dirtyFields` 를 받지 않는다. react-hook-form 은 그릴 때 읽은 상태만 갱신하므로, 저장 처리 함수에서 처음 읽으면 늘 비어 있어 고친 내용이 오류 없이 사라진다.
 - 종일 일정에는 시각이 없어 `toCalendarEventFormValues` 가 빈 시각을 준다. 종일을 껐을 때 09:00 과 10:00 을 보이려면 쓰는 쪽이 `openedWith` 의 두 시각을 채운다.
 - 필드의 순서는 제목, 설명, 장소, 종일, 시작일과 종료일, 시작 시각과 종료 시각, 그룹, 색이다.
-- 날짜와 시각은 Sharpening `Input` 의 `type='date'` 와 `type='time'` 을 쓴다. `DateInput` 으로 바꾸지 않는다.
+- 날짜와 시각은 `date-input.tsx` 와 `time-select.tsx` 를 쓴다. Sharpening `DatePicker` 의 직접 입력이 나온 뒤에 제품 화면에 넣는다.
 - 그룹은 Sharpening `Select` 를 쓰고 항목마다 `ColorSwatch` 를 넣는다. `option-select.tsx` 는 항목에 색을 넣지 못한다.
 - 종일은 `checkbox-field.tsx`, 색은 `color-picker.tsx`, 라벨과 오류는 `form-field.tsx` 를 쓴다. 색처럼 입력 하나가 아닌 묶음은 `Field` 와 `FieldLabel` 을 직접 쓴다.
 - 입력의 `id` 는 `useId` 로 만든다. 만들기 대화상자와 수정 팝오버가 같은 문서에 있을 수 있다.
@@ -366,11 +356,11 @@ updateEvent(event.id, toCalendarEventChanges(openedWith, values))
 - [ ] 폼을 연 채 일정을 다시 받아도 손대지 않은 칸을 보내지 않는다
 - [ ] 저장한 뒤 열려 있는 폼에서 처음 값으로 되돌려 저장해도 그 칸이 전송된다
 - [ ] 숨긴 그룹이 새 일정의 기본 그룹이 되지 않는다(`calendar-09`)
-- [ ] "그룹 없음" 을 고르고 저장하면 그룹이 비고, 다시 열면 "그룹 없음" 으로 보인다. `Select` 는 빈 문자열을 고르지 않은 상태로 다루므로 항목 값은 따로 정하고 저장할 때 `null` 로 바꾼다
+- [x] "그룹 없음" 을 고르고 저장하면 그룹이 비고, 다시 열면 "그룹 없음" 으로 보인다. `Select` 는 빈 문자열을 고르지 않은 상태로 다루므로 항목 값은 따로 정하고 저장할 때 `null` 로 바꾼다
 - [ ] 그룹의 색을 보면서 방향키로 고를 수 있다. 9색 밖의 그룹 색도 자리가 비지 않는다
 - [ ] 그룹 목록이 열린 상태에서 Esc 를 누르면 목록만 닫히고 팝오버는 남는다
 - [ ] 필드별 문구 일곱 가지가 모두 나온다: 제목 없음, 길이 초과(한도 숫자 포함), 날짜 형식, 시각 형식, 종료일이 시작일보다 앞, 같은 날의 종료 시각이 시작 시각보다 늦지 않음, 그 밖의 값. 지금 시험을 새 한도와 문구에 맞춰 옮기고, 스키마 문구를 영어로 고정한 시험은 지운다
-- [ ] 종료일이 시작일보다 앞서면 종료일 칸에 순서 문구가 나온다. 날짜 형식 문구와 섞이지 않는다
+- [x] 종료일이 시작일보다 앞서면 종료일 칸에 순서 문구가 나온다. 날짜 형식 문구와 섞이지 않는다
 - [ ] 종일을 켜면 시각을 검사하지 않고 보내지도 않는다. 시각을 지운 뒤 종일을 켜도 저장된다. 종일을 끄면 시각 두 개가 모두 필요하다
 - [ ] 다른 날에 끝나는 일정은 종료 시각이 시작 시각보다 일러도 저장된다
 - [ ] 제목의 앞뒤 공백을 지우고, 공백뿐이면 제목 없음으로 처리한다
@@ -390,10 +380,7 @@ updateEvent(event.id, toCalendarEventChanges(openedWith, values))
 
 모양:
 
-```ts
-const CalendarGroupFields: FC<{ control: Control<CalendarGroupFormValues> }>
-type CalendarGroupFormValues = z.infer<typeof calendarGroupFormSchema>
-```
+속성은 `src/features/calendar-group-form/calendar-group-fields.tsx` 의 `CalendarGroupFieldsProps` 가 기준이다.
 
 - 스키마는 `hub-calendar.validate.ts` 의 것을 화면과 요청이 함께 쓴다.
 - calendar 는 사이드바의 대화상자에, gumyo 는 그룹 화면에 넣는다. 표시 여부(`isVisible`)는 gumyo 의 폼에만 있다. calendar 는 목록의 체크로 바꾼다.
@@ -403,8 +390,8 @@ type CalendarGroupFormValues = z.infer<typeof calendarGroupFormSchema>
 
 - [ ] 이름의 라벨이 보이고, 이름이 비었거나 255자를 넘으면 대화상자를 닫지 않고 오류를 보인다
 - [ ] 이름의 앞뒤 공백을 지우고 저장한다
-- [ ] 이름만 고치면 9색 밖의 저장된 색이 그대로 남는다
-- [ ] 한글을 조합하는 중의 Enter 는 저장하지 않는다
+- [x] 이름만 고치면 9색 밖의 저장된 색이 그대로 남는다
+- [x] 한글을 조합하는 중의 Enter 는 저장하지 않는다
 - [ ] calendar 에서 수정이나 삭제 창을 닫으면 그 그룹의 줄로 포커스가 돌아간다. 새 그룹 창을 닫거나 줄이 없어졌으면 추가 버튼으로 간다. 이 처리는 사이드바에 남는다
 
 ## CalDAV 연결 정보 대화상자
@@ -419,18 +406,18 @@ type CalendarGroupFormValues = z.infer<typeof calendarGroupFormSchema>
 모양: `const CaldavProfileDialog: FC<{ open: boolean; onOpenChange: (open: boolean) => void; caldavUrl: string; token: string; defaultName?: string | null }>`
 
 - calendar 의 `useCalendar` 를 쓰지 않는다. 필요한 값은 속성으로 받는다.
-- 프로필에 넣는 상수는 이 파일 안에 둔다.
+- 프로필에 넣는 상수는 `src/features/caldav-profile-dialog/create-caldav-profile.ts` 에 둔다. 서버 주소를 바꾸는 상수는 두지 않는다. 부르는 쪽이 `caldavUrl` 로 최종 주소를 넘긴다.
 - 특수문자 처리는 `escape-markup.ts`, 내려받기는 `download-blob.ts` 를 쓴다. 라벨은 `FieldLabel` 로 그린다.
-- 속성으로 받을 것은 주소, 토큰, 기본 이름이다. 두 사이트의 차이는 여는 버튼의 자리뿐이다.
+- 속성으로 받을 것은 주소, 토큰, 기본 이름, 문구다. 두 사이트의 차이는 여는 버튼의 자리뿐이다.
 - 토큰은 비밀 값으로 다룬다. 로그와 주소에 넣지 않는다.
 
 확인할 동작:
 
-- [ ] 기본 이름이 `null` 이면 `내 캘린더` 를 쓴다. 이름이 비면 저장 버튼을 누를 수 없다
-- [ ] 이름과 설명에 `&`, `<`, 따옴표를 넣어도 프로필이 열린다
-- [ ] 주소에 포트가 있으면 그 포트, 없으면 443 을 적는다. `https` 여부가 프로필의 SSL 값과 맞다
-- [ ] 프로필에 적는 서버 주소를 바꾸는 상수(`CALDAV_PROXY_HOST`)가 화면과 파일에 똑같이 적용된다. 이미 설치한 프로필이 쓰는 주소는 계속 열어 둔다
-- [ ] 식별자 접두어, 프로필 종류, 파일 확장자 `.mobileconfig` 와 MIME 형식이 그대로다
+- [x] 기본 이름이 `null` 이면 `labels.defaultName` 을 쓴다. 이름이 비면 저장 버튼을 누를 수 없다
+- [x] 이름과 설명에 `&`, `<`, 따옴표를 넣어도 프로필이 열린다
+- [x] 주소에 포트가 있으면 그 포트, 없으면 443 을 적는다. `https` 여부가 프로필의 SSL 값과 맞다
+- [ ] 넘긴 `caldavUrl` 이 화면과 파일에 똑같이 적힌다. 이미 설치한 프로필이 쓰는 주소는 계속 열어 둔다
+- [x] 식별자 접두어, 프로필 종류, 파일 확장자 `.mobileconfig` 와 MIME 형식이 그대로다
 - [ ] 내려받은 파일을 iPhone 이나 Mac 에 설치해 일정이 동기화된다
 - [ ] calendar 의 "ics 파일 다운로드" 링크는 대화상자와 관계없이 그대로 동작한다
 

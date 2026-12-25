@@ -29,7 +29,7 @@
 ## 사용자 아바타
 
 - 새 파일: `src/shared/ui/user-avatar.tsx`
-- 모양: `UserAvatar: FC<{ name: string; avatarUrl: string | null; className?: string }>`
+- 모양: `UserAvatarProps`. 크기는 `size` 로 24, 32, 40, 44px 가운데 고른다. 64px 이상은 쓰지 않는다.
 - 쓰는 사이트: blog, gumyo, iidx-rank, storage, trip
 - Sharpening: `Avatar`, `AvatarImage`, `AvatarFallback` 을 안에서 쓴다. 이 셋은 조각만 주고 머리글자를 계산하지 않아 얇은 조합이 하나 필요하다.
 
@@ -60,17 +60,16 @@
 
 사이트마다 다른 것은 크기뿐이다. `className` 으로 받는다. blog 의 로그 화면은 머리글자를 문자열로 직접 적었으므로 작성자 이름을 넘기게 바꾼다.
 
-- [ ] 주소가 `null` 이거나 빈 문자열이면 `AvatarImage` 를 그리지 않는다. 세션의 `image` 는 `undefined` 일 수 있으므로 `?? null` 로 넘긴다
-- [ ] 이미지의 `alt` 는 빈 값이고 대체 글자는 `aria-hidden` 이다. 이름은 옆의 글자가 읽어 준다
+- [x] 주소가 `null` 이거나 빈 문자열이면 `AvatarImage` 를 그리지 않는다. 세션의 `image` 는 `undefined` 일 수 있으므로 `?? null` 로 넘긴다
+- [x] 이미지의 `alt` 는 빈 값이고 대체 글자는 `aria-hidden` 이다. 이름은 옆의 글자가 읽어 준다
 - [ ] `log-composer.client.tsx` 의 작은 아바타는 `xl` 보다 좁을 때 이름 글자가 숨는다. `sr-only` 이름을 함께 둔다
-- [ ] `size-6` 의 대체 글자는 `text-3xs` 다. iidx-rank 가 쓰던 `text-xs` 로 두면 한글이나 일본어 두 글자가 칸을 넘는다
-- [ ] `size-16` 이상은 글자를 키운다. iidx-rank 는 머리글에 `text-2xl`, 설정에 `text-xl` 을 `className` 의 `[&_[data-slot=avatar-fallback]]` 로 준다
+- [x] `size-6` 의 대체 글자는 `text-3xs` 다. iidx-rank 가 쓰던 `text-xs` 로 두면 한글이나 일본어 두 글자가 칸을 넘는다
 - [ ] 서버 컴포넌트와 클라이언트 컴포넌트에서 모두 쓸 수 있다. trip 의 프로필과 글 목록은 서버에서 그린다
 
 ## 아바타, 이름, 보조 줄
 
 - 새 파일: `src/shared/ui/user-identity.tsx`
-- 모양: `UserIdentity: FC<{ name: string; avatarUrl: string | null; title?: ReactNode; badge?: ReactNode; description?: ReactNode; avatarClassName?: string; className?: string }>`
+- 모양: `UserIdentityProps`. 아바타 크기는 `size` 로 넘긴다.
 - 쓰는 사이트: blog, gumyo, iidx-rank, storage, trip
 - Sharpening: `UserAvatar` 를 거쳐 `Avatar` 를 쓴다. `Item` 은 제목과 설명이 문자열뿐이라 링크, 제목 태그, 배지를 넣지 못한다. `UserCard` 는 테두리와 여백이 고정된 카드라 줄 안에 넣지 못한다.
 
@@ -83,7 +82,7 @@
 - `apps/blog/features/log/log-entry-row.tsx` 의 머리글
 - `apps/blog/features/log/log-composer.client.tsx` 의 왼쪽 칸
 
-계정 메뉴의 사용자 요약도 이것을 쓴다. 그 원본은 "계정 메뉴" 절에 있다.
+계정 메뉴의 요약은 굵기와 줄 높이가 달라 `src/features/account-menu/account-summary.tsx` 로 따로 그린다.
 
 사이트마다 달라서 속성으로 받는 것:
 
@@ -93,9 +92,9 @@
 
 글자 크기는 이름 `text-xs`, 보조 줄 `text-2xs` 가 기본이다. 로그 프로필의 `h2` 처럼 큰 제목은 `title` 로 넘긴 요소가 크기를 정한다.
 
-- [ ] `description` 을 공통에서 자르지 않는다. 로그 소개는 여러 줄로 이어진다. 이메일과 아이디는 넘기는 쪽이 `truncate` 를 붙인다
-- [ ] 이름과 보조 줄을 감싼 칸에 `min-w-0` 이 있어 긴 이름이 옆의 버튼을 밀지 않는다
-- [ ] 컴포넌트의 바깥과 `title` 자리에 `relative` 가 없다. 사용자 목록은 링크의 `after:absolute after:inset-0` 이 `li` 까지 넓어져 행 전체를 누르게 한다
+- [x] `description` 을 공통에서 자르지 않는다. 로그 소개는 여러 줄로 이어진다. 이메일과 아이디는 넘기는 쪽이 `truncate` 를 붙인다
+- [x] 이름과 보조 줄을 감싼 칸에 `min-w-0` 이 있어 긴 이름이 옆의 버튼을 밀지 않는다
+- [x] 컴포넌트의 바깥과 `title` 자리에 `relative` 가 없다. 사용자 목록은 링크의 `after:absolute after:inset-0` 이 `li` 까지 넓어져 행 전체를 누르게 한다
 - [ ] 사용자 목록의 초점 표시가 이름 크기가 아니라 행 전체에 나온다
 - [ ] 팔로워 수와 팔로잉 수는 프로필 조회가 끝나기 전에는 숨긴다
 - [ ] 로그 소개에 가나가 있으면 `lang='ja'` 를 붙인다. 이 판정은 blog 에 둔다
@@ -107,8 +106,8 @@
 ## 작성자 한 줄
 
 - 새 파일: `src/shared/ui/author-chip.tsx`
-- 모양: `AuthorChip: FC<{ name: string; avatarUrl: string | null; title?: ReactNode; meta?: ReactNode; className?: string }>`
-- 쓰는 사이트: iidx-rank, trip
+- 모양: `AuthorChipProps`
+- 쓰는 사이트: trip 의 공개 여행 카드와 공유 화면. 글 머리의 작성자는 두 줄짜리 `UserIdentity` 다.
 - Sharpening: `UserAvatar` 를 거쳐 `Avatar` 를 쓴다. 이름과 시각을 한 줄에 놓는 컴포넌트는 없다.
 
 원본:
@@ -134,17 +133,17 @@ trip 은 `PostAuthor` 를 받아 `title` 과 `meta` 를 채우는 얇은 컴포�
 trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이 컴포넌트를 쓰지 않는다. `apps/trip/features/community/comment-item.tsx` 와 `apps/iidx-rank/src/widgets/board-post/board-comment-item.tsx` 는 `src/features/comment/comment-item.tsx` 의 아바타, 이름, 시각 자리에 따로 넘긴다. `apps/trip/features/profile/blocked-users-section.tsx` 는 `src/features/blocked-user-list/blocked-user-list.tsx` 를 쓴다.
 
 - [ ] trip 의 아이디가 `null` 이면 링크 없이 이름만 그린다
-- [ ] 글꼴과 글자 크기를 정하지 않고 부모 것을 물려받는다. trip 은 자리마다 `text-2xs` 와 `text-xs` 가 다르다
+- [x] 글꼴과 글자 크기를 정하지 않고 부모 것을 물려받는다. trip 은 자리마다 `text-2xs` 와 `text-xs` 가 다르다
 - [ ] iidx-rank 의 글 상세에서 `meta` 에는 작성 시각만 넣는다. 수정 시각과 버튼은 바깥 `flex-wrap` 줄의 형제로 둔다. 함께 넣으면 좁은 화면에서 가로로 넘친다
 - [ ] iidx-rank 의 이름 메뉴에 주던 `font-medium text-foreground` 를 유지한다
 - [ ] 여행 카드는 카드 전체가 링크다. 작성자를 감싼 `relative z-10` 요소를 지우지 않아야 프로필 링크를 누를 수 있다
-- [ ] 바깥 요소는 `span` 이다. 문장이나 `span` 안에서도 쓴다
-- [ ] 시각은 줄어들지 않고 이름만 잘린다
+- [x] 바깥 요소는 `span` 이다. 문장이나 `span` 안에서도 쓴다
+- [x] 시각은 줄어들지 않고 이름만 잘린다
 
 ## 공개 프로필 머리글
 
 - 새 파일: `src/features/profile-header/profile-header.tsx`
-- 모양: `ProfileHeader: FC<{ name: string; handle: string; avatarUrl: string | null; bio: string | null; stats: readonly { id: string; label: ReactNode; value: ReactNode }[]; headingLevel: 'h1' | 'h2'; badge?: ReactNode; banner?: ReactNode; action?: ReactNode }>`
+- 모양: `ProfileHeaderProps`. 폭은 화면이 아니라 놓인 칸의 폭으로 나눈다.
 - 쓰는 사이트: iidx-rank, trip
 - Sharpening: `UserAvatar` 와 `FactTiles` 를 거쳐 `Avatar` 를 쓴다. `UserCard` 는 소개의 줄바꿈을 지우고, 긴 이름을 자르고, 아바타 크기가 고정이고, 버튼 자리가 없다.
 
@@ -155,16 +154,15 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 사이트마다 달라서 속성으로 받는 것:
 
-- `headingLevel`: iidx-rank 는 화면 제목 `h1` 이 따로 있어 `h2`, trip 은 이름이 유일한 `h1` 이다. trip 에 "프로필" 같은 제목 막대를 새로 두지 않는다.
-- `banner`: trip 의 대문이다. iidx-rank 는 넘기지 않는다.
+- `headingTag`: iidx-rank 는 화면 제목 `h1` 이 따로 있어 `h2`, trip 은 이름이 유일한 `h1` 이다. trip 에 "프로필" 같은 제목 막대를 새로 두지 않는다.
+- `banner`: trip 의 대문이다. 128px 띠로 자른다(`src/shared/ui/banner-frame.tsx`). 없으면 띠를 그리지 않는다.
 - `badge`: iidx-rank 의 비공개 표시다.
-- `stats`: iidx-rank 는 팔로워와 플레이한 보면, trip 은 포인트와 가입일이다. 이름과 값으로 나눠 넘긴다.
+- `facts`: iidx-rank 는 팔로워와 플레이한 보면, trip 은 포인트와 가입일이다. `fact-tiles.tsx` 의 항목으로 넘긴다.
 - `action`: 이름 오른쪽의 버튼이다. iidx-rank 는 팔로우나 설정, trip 은 본인일 때 설정 링크다.
 
-- [ ] 소개는 빈 값이면 그리지 않는다. iidx-rank 는 비면 `''`, trip 은 `null` 이다
-- [ ] 소개의 줄바꿈이 보인다(`whitespace-pre-wrap`)
-- [ ] 긴 이름과 아이디는 자르지 않고 줄을 바꾼다
-- [ ] trip 은 대문 이미지가 없어도 같은 비율의 빈 칸을 그린다
+- [x] 소개는 빈 값이면 그리지 않는다. iidx-rank 는 비면 `''`, trip 은 `null` 이다
+- [x] 소개의 줄바꿈이 보인다(`whitespace-pre-wrap`)
+- [x] 긴 이름과 아이디는 자르지 않고 줄을 바꾼다
 - [ ] 수치는 언어에 맞춘 숫자 형식을 거친 값을 넘긴다. iidx-rank 는 지금 번역 문구가 천 단위를 나눈다
 - [ ] iidx-rank 의 세 언어 문구에 이름만 있는 "팔로워" 와 "플레이한 보면" 을 추가한다
 - [ ] trip 프로필의 `h1` 은 사용자 이름이다
@@ -174,9 +172,9 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 ## 프로필 이미지 올리기
 
 - 새 파일: `src/features/image-field/image-field.tsx`
-- 모양: `ImageField: FC<{ label: string; preview: ReactNode; accept: string; hint?: string; selectLabel: string; removeLabel: string; isSelectDisabled: boolean; canRemove: boolean; onSelect: (file: File) => void; onRemove: () => void }>`
+- 모양: `ImageFieldProps`
 - 쓰는 사이트: iidx-rank, trip
-- Sharpening: `Field`, `FieldLabel`, `FieldDescription`, `Button` 을 안에서 쓴다. 파일을 고르는 입력은 `src/shared/ui/file-picker-input.tsx` 를 쓴다. `Attachment` 는 파일 이름과 크기만 받고 미리보기와 고르기 자리가 없다.
+- Sharpening: `SettingsRow`, `BusyButton`, `Button` 을 거쳐 쓴다. 파일을 고르는 입력은 `src/shared/ui/file-picker-input.tsx` 다. `Attachment` 는 파일 이름과 크기만 받고 미리보기와 고르기 자리가 없다.
 
 원본:
 
@@ -185,30 +183,30 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 사이트마다 달라서 속성으로 받는 것:
 
-- `preview`: 아바타는 `UserAvatar`, trip 의 대문은 3:1 비율의 이미지다. trip 의 `shape` 분기는 없앤다.
-- `selectLabel`: 올리는 중의 문구도 부르는 쪽이 바꿔 넘긴다.
+- `preview` 와 `layout`: 아바타는 `UserAvatar` 를 행 안에, trip 의 대문은 프로필과 같은 128px 띠를 행 위에 둔다.
+- `selectLabel` 은 바뀌지 않는다. 올리는 중은 `isUploading` 과 `uploadingLabel` 로 알린다.
 - `hint`: iidx-rank 는 형식과 크기 안내, trip 은 업로드를 쓸 수 없을 때의 안내다.
 - `isSelectDisabled` 와 `canRemove`: 고르기와 제거를 따로 막는다. 하나로 합치면 trip 에서 업로드를 쓸 수 없을 때 기존 이미지도 지우지 못한다.
 
 값을 보관하는 방법은 합치지 않는다. iidx-rank 는 폼 값 `avatarKey` 이고 trip 은 유지, 제거, 새 업로드의 세 상태다.
 
-- [ ] 파일을 고른 뒤 입력값을 비운다. 비우지 않으면 같은 파일을 다시 고를 수 없다
-- [ ] 고르기 창을 취소하면 아무 일도 일어나지 않는다
-- [ ] 라벨을 누르면 파일 고르기가 열린다
-- [ ] 한 화면에 올리기 버튼이 여러 개여도 화면 낭독기가 어느 항목의 버튼인지 읽는다. 라벨은 `aria-labelledby`, 안내는 `aria-describedby` 로 버튼과 잇는다
-- [ ] 지울 이미지가 없으면 제거 버튼을 숨기지 않고 끈다. 버튼의 자리가 움직이지 않는다
-- [ ] 업로드를 쓸 수 없어도 trip 에서 기존 이미지를 지울 수 있다
-- [ ] 올리는 중에는 두 사이트 모두 제거를 막는다. 늦게 끝난 업로드가 제거를 덮어쓰지 않게 하려는 것이다
+- [x] 파일을 고른 뒤 입력값을 비운다. 비우지 않으면 같은 파일을 다시 고를 수 없다
+- [x] 고르기 창을 취소하면 아무 일도 일어나지 않는다
+- [x] 라벨을 누르면 파일 고르기가 열린다
+- [x] 한 화면에 올리기 버튼이 여러 개여도 화면 낭독기가 어느 항목의 버튼인지 읽는다. 라벨은 `aria-labelledby`, 안내는 `aria-describedby` 로 버튼과 잇는다
+- [x] 지울 이미지가 없으면 제거 버튼을 숨기지 않고 끈다. 버튼의 자리가 움직이지 않는다
+- [x] 업로드를 쓸 수 없어도 trip 에서 기존 이미지를 지울 수 있다
+- [x] 올리는 중에는 두 사이트 모두 제거를 막는다. 늦게 끝난 업로드가 제거를 덮어쓰지 않게 하려는 것이다
 - [ ] 고른 즉시 형식과 크기를 검사하고, 서버에서도 같은 규칙으로 검사한다. 허용 형식은 사이트마다 다르다
 - [ ] trip 의 `validateUploadMeta` 는 번역 키를 돌려준다. 번역한 문장을 보인다
-- [ ] 배너 미리보기는 줄 전체를 쓰고 버튼이 그 아래로 내려간다
+- [x] 배너 미리보기는 줄 전체를 쓰고 버튼이 그 아래로 내려간다
 
 ## 계정 메뉴
 
 - 새 파일: `src/features/account-menu/account-menu.tsx`
-- 모양: `AccountMenu: FC<PropsWithChildren<{ user: { name: string; email: string; avatarUrl: string | null }; title?: ReactNode; badge?: ReactNode; trigger: ReactElement; side?: 'top' | 'bottom'; align?: 'start' | 'end'; sideOffset?: number; contentClassName?: string; onOpenChange?: (isOpen: boolean) => void; signOutLabel: string; onSignOut: () => void }>>`
+- 모양: `AccountMenuProps`
 - 쓰는 사이트: blog, gumyo, iidx-rank, storage, trip
-- Sharpening: `DropdownMenu` 를 안에서 쓴다. 사용자 요약은 `UserIdentity` 다. `DropdownMenuLabel` 은 영문을 대문자로 바꾸므로 이름과 이메일에 쓰지 않는다.
+- Sharpening: `DropdownMenu` 를 안에서 쓴다. 사용자 요약은 `account-summary.tsx` 다. `DropdownMenuLabel` 은 영문을 대문자로 바꾸므로 이름과 이메일에 쓰지 않는다.
 
 원본:
 
@@ -221,34 +219,34 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 사이트마다 달라서 속성이나 자식으로 받는 것:
 
-- `trigger`: 여는 버튼. blog 와 storage 는 머리글의 아바타 버튼, iidx-rank 와 trip 은 사이드바 줄이다.
-- `title`: trip 은 아이디가 있으면 이름 대신 아이디를 보인다.
+- `variant`: 머리글(`header`)과 사이드바 바닥(`sidebar`)의 여는 칸. 열리는 방향과 폭도 이것이 정한다.
+- `user.username`: 이름과 다를 때만 요약에 `@` 를 붙여 함께 보인다.
 - `badge`: blog 관리자의 `ADMIN`.
-- `side`, `align`, `sideOffset`, `contentClassName`: 열리는 방향과 폭.
+- `isCollapsed`, `isSigningOut`: 접힌 사이드바와 로그아웃하는 동안의 모양.
 - `onOpenChange`: blog 는 열 때 주소를 읽어 현재 글 상태를 표시한다.
-- `children`: storage 는 내 정보, 보관함, 언어다. blog 관리자는 상태별 글 수와 사이트 설정이다. trip 은 테마, 모션, 언어, 설정 링크다. iidx-rank 는 내 페이지와 설정이다. 언어 목록은 `src/shared/ui/radio-menu-group.tsx` 를 쓴다.
+- `children`: storage 는 내 정보와 보관함, blog 관리자는 상태별 글 수와 사이트 설정, trip 은 홈과 모션과 설정 링크, iidx-rank 는 내 페이지와 설정이다. 테마와 언어는 메뉴 밖의 칸이다. 앞뒤에 구분선을 넣지 않는다.
 
 데이터 조회와 로그아웃 호출은 `src/widgets/<사이트>/` 의 머리글이나 셸 조립이 맡는다. 로그아웃은 `src/entities/auth/use-sign-out.ts` 를 쓴다.
 
-- [ ] 항목이 없으면 로그아웃 위의 구분선을 그리지 않는다. blog 의 일반 사용자는 항목이 없어 두 줄이 겹칠 수 있다
-- [ ] 이메일과 이름이 대문자로 바뀌지 않는다
+- [x] 항목이 없으면 로그아웃 위의 구분선을 그리지 않는다. blog 의 일반 사용자는 항목이 없어 두 줄이 겹칠 수 있다
+- [x] 이메일과 이름이 대문자로 바뀌지 않는다
 - [ ] trip 에서 아이디를 보여도 아바타 글자는 이름에서 계산한다
 - [ ] iidx-rank 의 아바타 주소는 프로필 조회 결과에서 가져온다. 프로필의 `userId` 가 세션의 사용자와 같을 때만 쓴다. 계정을 바꾼 직후 다른 사람의 사진이 보이지 않게 하려는 것이다
 - [ ] iidx-rank 의 표시 이름은 이름, 이메일, 기본 문구 순서로 고른다
 - [ ] iidx-rank 는 내 프로필을 불러오기 전에 "내 페이지" 를 끈다. 세션을 확인하는 동안의 뼈대와 로그인 대화상자는 조립하는 쪽에 남긴다
 - [ ] 로그아웃 결과의 `error` 를 확인한다. 실패하면 화면을 옮기지 않고 알린다
 - [ ] 로그아웃한 뒤 이동은 사이트마다 다르다. blog 는 편집 화면이면 홈으로 보내고 나머지는 새로 고친다. storage 와 trip 은 로그인 화면으로 간다. iidx-rank 는 계정 전환 표시를 시작한다
-- [ ] 로그아웃은 `onSelect` 로 처리한다
+- [x] 로그아웃은 `onSelect` 로 처리한다
 - [ ] blog 메뉴의 현재 상태 표시(`aria-current` 와 체크)가 유지된다
 - [ ] trip 의 AI 설정 링크는 AI 기능이 켜졌을 때만 나온다. `apps/trip/tests/features/app-shell/user-menu.test.tsx` 의 두 시험을 trip 조립 시험으로 옮긴다
-- [ ] 사이드바가 접혀도 여는 버튼의 이름이 읽힌다
+- [x] 사이드바가 접혀도 여는 버튼의 이름이 읽힌다
 
 ## 주소로 고르는 링크 묶음
 
 - 새 파일: `src/shared/ui/bar-link-group.tsx`. 한 칸은 `src/shared/ui/bar-link.tsx` 를 쓴다.
-- 모양: `BarLinkGroup: FC<{ label: string; items: readonly { value: string; label: string; href: string }[]; value?: string; linkComponent?: ElementType; className?: string; itemClassName?: string }>`
+- 모양: `BarLinkGroupProps`
 - 쓰는 사이트: trender, trip
-- Sharpening: `Tabs` 는 한 화면 안의 패널을 바꾸는 용도다. 여기는 서버가 탭마다 다른 내용을 그리므로 이동 링크가 맞다. 한 칸의 모양은 `buttonVariants` 로 만든다.
+- Sharpening: `Tabs` 는 한 화면 안의 패널을 바꾸는 용도다. 여기는 서버가 탭마다 다른 내용을 그리므로 이동 링크가 맞다. 한 칸은 `Button` 의 `asChild` 로 만든다.
 
 원본:
 
@@ -262,10 +260,10 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 - `label` 과 `items`: 묶음의 이름과 항목이다. 항목마다 값, 글자, 주소를 넘긴다.
 - `value`: 현재 항목의 값이다.
 - `linkComponent`: 기본값은 `next/link` 다. trip 은 `src/shared/i18n/navigation.ts` 의 `Link` 를 넘긴다.
-- `className` 과 `itemClassName`: 선을 그리는 방법이 다르다. trender 는 칸마다 테두리를 둔다. trip 은 묶음의 `gap-px` 와 배경색이 선을 만들므로 `className` 으로 이것을 주고 `itemClassName` 으로 칸의 테두리를 뺀다.
+- `variant`: 거르기와 정렬은 `filter`, 화면을 바꾸는 탭은 `tab` 이다. 칸마다 끝 쪽 선을 하나씩 갖는다. trip 도 부모의 틈으로 선을 그리지 않는다.
 
-- [ ] 이름이 있는 `nav` 안에 링크를 두고 현재 항목에만 `aria-current='page'` 를 준다
-- [ ] `value` 가 없으면 아무 항목도 켜지 않는다. trender 홈의 언어 줄이 그렇다
+- [x] 이름이 있는 `nav` 안에 링크를 두고 현재 항목에만 `aria-current` 를 준다. 거르기는 `true`, 화면을 바꾸는 탭은 `page` 다
+- [x] `value` 가 없으면 아무 항목도 켜지 않는다. trender 홈의 언어 줄이 그렇다
 - [ ] trender 기사 필터의 주소는 `/article?...` 로 유지한다. 홈에서도 같은 줄을 쓰며 누르면 기사 목록으로 이동한다. `?...` 로 줄이면 홈에 머문다
 - [ ] 언어를 바꾸면 소스 조건을 지우고 검색어와 기간은 남긴다
 - [ ] 누른 뒤 스크롤 위치를 유지한다(`scroll={false}`). trender 의 주 메뉴는 다른 화면으로 가므로 맨 위로 올라간다
@@ -307,9 +305,9 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 ## 이름 위, 값 아래 칸
 
 - 새 파일: `src/shared/ui/fact-tiles.tsx`
-- 모양: `FactTiles: FC<{ items: readonly { id: string; label: ReactNode; value: ReactNode; className?: string }[]; className?: string }>`
+- 모양: `FactTilesProps`
 - 쓰는 사이트: blog, iidx-rank, keyboard-studio, trip
-- Sharpening: `LogInfoList` 는 이름과 값이 한 줄이고 값이 문자열뿐이다. `UserCard` 의 수치 칸은 따로 내보내지 않는다. 큰 숫자는 `Typography` 의 `metric` 과 `submetric` 을 값 안에 넣는다.
+- Sharpening: `LogInfoList` 는 이름과 값이 한 줄이고 값이 문자열뿐이다. `UserCard` 의 수치 칸은 따로 내보내지 않는다. 큰 숫자는 `size` 가 `Typography` 의 `submetric` 과 `metric` 을 고른다.
 
 원본:
 
@@ -326,8 +324,8 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 바깥은 `dl`, 칸은 `div` 안의 `dt` 와 `dd` 다. 이름은 `text-2xs`, 값은 `text-xs` 굵은 글자가 기본이다. 선과 배경은 그리지 않는다. 열 수, 선, 배경은 `className` 으로, 칸 너비는 항목의 `className` 으로 받는다. 값의 글자 크기는 값으로 넘긴 요소가 정한다.
 
-- [ ] 이름을 기본으로 `eyebrow` 로 만들지 않는다. `eyebrow` 는 9px 대문자라 한글과 일본어가 작아지고 영문 이름이 모두 대문자가 된다. 영문 이름을 쓰는 글 상세와 글 머리만 `label` 에 넣는다
-- [ ] 값을 기본으로 자르지 않는다. 글 상세의 태그 칸은 여러 줄이다. 로그의 값은 한 줄로 자른다
+- [x] 이름을 기본으로 `eyebrow` 로 만들지 않는다. `eyebrow` 는 9px 대문자라 한글과 일본어가 작아지고 영문 이름이 모두 대문자가 된다. 영문 이름을 쓰는 글 상세와 글 머리만 `label` 에 넣는다
+- [x] 값을 기본으로 자르지 않는다. 글 상세의 태그 칸은 여러 줄이다. 로그의 값은 한 줄로 자른다
 - [ ] 로그 칸은 두 열이고 `xl` 이상에서 가로 띠가 된다. 아이콘과 외부 링크를 유지한다
 - [ ] 글 상세의 칸은 사이트의 열 너비에 맞고 마지막 칸이 남는 폭을 채운다
 - [ ] 글 상세의 댓글 수를 바깥에서 바꿔 넣을 수 있다(`commentCountValue`)
@@ -341,7 +339,7 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 ## 이름 왼쪽, 값 오른쪽 목록
 
 - 새 파일: `src/shared/ui/fact-list.tsx`
-- 모양: `FactList: FC<{ items: readonly { id: string; label: ReactNode; value: ReactNode; className?: string }[]; className?: string }>`
+- 모양: `FactListProps`
 - 쓰는 사이트: blog, iidx-rank, storage
 - Sharpening: 값이 문자열뿐이고 한 열이며 한 줄로 잘려도 되는 목록은 `LogInfoList` 를 바로 쓴다. `LogInfoList` 는 값을 항상 자르고, 행마다 선이 있고, `dl` 이 아니라 `ul` 이다. 아래 원본은 `time`, 스위치, 두 열, 줄바꿈 가운데 하나 이상이 필요하다.
 
@@ -363,9 +361,9 @@ trip 의 나머지 두 곳(댓글, 차단 목록)과 iidx-rank 의 댓글은 이
 
 줄 사이의 선, 여백, 열 수는 `className` 으로 받는다. 두 열 가운데 한 행이 전체 폭을 쓰면 항목의 `className` 에 `col-span-2` 를 준다.
 
-- [ ] 이름은 줄어들지 않고 긴 값은 줄을 바꾼다. 한 줄로 자를 곳은 값으로 넘긴 요소가 정한다
-- [ ] storage 의 MIME, ID, 파일 이름처럼 띄어쓰기가 없는 긴 값도 줄을 바꾼다(`wrap-anywhere`)
-- [ ] storage 의 공개 여부는 `label` 에 `Label`, `value` 에 `Switch` 를 넣고 `htmlFor` 로 잇는다. 라벨을 눌러도 바뀐다
+- [x] 이름은 줄어들지 않고 긴 값은 줄을 바꾼다. 한 줄로 자를 곳은 값으로 넘긴 요소가 정한다
+- [x] storage 의 MIME, ID, 파일 이름처럼 띄어쓰기가 없는 긴 값도 줄을 바꾼다(`wrap-anywhere`)
+- [x] storage 의 공개 여부는 `label` 에 `Label`, `value` 에 `Switch` 를 넣고 `htmlFor` 로 잇는다. 라벨을 눌러도 바뀐다
 - [ ] storage 의 폴더에는 크기, MIME, 공개 여부가 나오지 않는다
 - [ ] blog 의 글 정보는 `time` 의 `dateTime` 을 유지하고, 글 상태에 따라 이름이 `SCHEDULED` 와 `PUBLISHED` 로 바뀐다
 - [ ] 플레이 횟수와 마지막 동기화 시각은 두 열을 모두 쓴다

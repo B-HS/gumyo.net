@@ -183,9 +183,7 @@ LinkPending: FC
 
 모양:
 
-```ts
-PageNav: FC<{ page: number; totalPages: number; labels: { nav: string; previous: string; next: string; nextDisabled?: string; first?: string; last?: string; page: (page: number) => string }; leading?: ReactNode; hasEdgeLinks?: boolean; isDisabled?: boolean; prefetch?: boolean; linkComponent?: ElementType; className?: string } & ({ getHref: (page: number) => string } | { onPageChange: (page: number) => void })>
-```
+속성은 `src/shared/ui/page-nav.tsx` 의 `PageNavProps` 가 기준이다.
 
 - Sharpening 의 `Pagination`(`variant='flush'`), `PaginationContent`, `PaginationItem`, `PaginationLink`(`asChild`), `PaginationEllipsis` 로 조립한다. 번호는 `getPaginationItems` 로 만든다.
 - 막대가 놓인 칸이 좁으면 `n / m`, 넓으면 번호를 보인다. 화면 폭이 아니라 칸의 폭으로 나눈다.
@@ -202,18 +200,18 @@ PageNav: FC<{ page: number; totalPages: number; labels: { nav: string; previous:
 
 확인할 것:
 
-- [ ] 이전과 다음 링크에 `rel='prev'` 와 `rel='next'` 가 있다
+- [x] 이전과 다음 링크에 `rel='prev'` 와 `rel='next'` 가 있다
 - [ ] blog 는 `prefetch={false}` 를 넘긴다. 지금은 일반 `a` 태그라 미리 불러오지 않는다
 - [ ] blog 의 글 목록에서 Ctrl 이나 Cmd 를 누르고 쪽 번호를 누르면 새 탭이 열린다
 - [ ] blog 의 로그 마지막 쪽에서 다음 버튼의 이름이 "다음 쪽 없음" 이다
 - [ ] blog 의 로그 마지막 쪽에 가장 오래된 로그의 날짜와 끝 표시가 나온다
-- [ ] 검색 결과가 0편이면 "총 0편" 만 나오고 `1 / 0` 이 나오지 않는다
-- [ ] 640px 부터 1023px 사이에서도 첫 쪽과 끝 쪽으로 갈 수 있다
-- [ ] iidx-rank 에서 범위를 넘은 쪽을 열면 현재로 표시된 번호가 없고 이전 버튼은 눌린다
+- [x] 검색 결과가 0편이면 "총 0편" 만 나오고 `1 / 0` 이 나오지 않는다
+- [x] 640px 부터 1023px 사이에서도 첫 쪽과 끝 쪽으로 갈 수 있다
+- [x] iidx-rank 에서 범위를 넘은 쪽을 열면 현재로 표시된 번호가 없고 이전 버튼은 눌린다
 - [ ] iidx-rank 의 영어와 일본어 화면에서 쪽을 옮겨도 언어가 유지된다
-- [ ] storage 에서 마지막 쪽의 파일을 모두 지워도 막대가 남아 이전 쪽으로 돌아갈 수 있다
+- [x] storage 에서 마지막 쪽의 파일을 모두 지워도 막대가 남아 이전 쪽으로 돌아갈 수 있다
 - [ ] trip 의 신고 목록을 불러오는 동안 두 버튼이 모두 비활성이다
-- [ ] 현재 번호에 `aria-current='page'` 가 있다
+- [x] 현재 번호에 `aria-current='page'` 가 있다
 
 옮길 테스트: `apps/trip/tests/features/community/pagination-cells.test.tsx`. `apps/trip/tests/widgets/community/explore-list.test.tsx` 도 함께 확인한다.
 
@@ -229,14 +227,14 @@ PageNav: FC<{ page: number; totalPages: number; labels: { nav: string; previous:
 
 모양:
 
-```ts
-SearchForm: FC<{ action: string; name: string; defaultValue: string; keptParams?: Record<string, string | undefined>; maxLength?: number; formLabel: string; inputLabel: string; placeholder: string; submitLabel: string; className?: string }>
-```
+속성은 `src/shared/ui/search-form.tsx` 의 `SearchFormProps` 가 기준이다.
 
 - `'use client'` 파일이다. JavaScript 가 있으면 `createSearch` 로 만든 주소로 화면 안에서 이동하고, 없으면 GET 폼으로 동작한다.
 - 입력칸은 Sharpening `Input` 이고 `type='search'`, `enterKeyHint='search'`, `autoComplete='off'` 를 기본으로 넣는다. 한 필드이므로 react-hook-form 을 쓰지 않는다.
 - 모양은 칸을 채우는 막대형 하나다.
 - `keptParams` 는 함께 보낼 다른 필터다. 값이 있는 것만 숨긴 입력으로 그린다. 매개변수 순서가 중요하면 검색어 이름을 빈 문자열로 넣어 자리를 정한다.
+- 입력칸은 새로 만들지 않는다. `defaultValue` 가 마지막으로 보낸 검색어와 다를 때만 값을 바꾼다. 검색한 뒤에도 초점과 이어 쓴 글자가 남는다.
+- 막대 안에서 다른 칸과 나란히 두면 폼은 176px 보다 좁아지지 않는다.
 
 사이트마다 다른 것:
 
@@ -248,13 +246,13 @@ SearchForm: FC<{ action: string; name: string; defaultValue: string; keptParams?
 
 - [ ] 이동하는 동안 폼에 `aria-busy` 가 켜진다. blog 의 목록이 이것으로 흐려진다
 - [ ] 폼 이름과 입력칸 이름이 다르다. blog 는 "글 검색" 과 "글 검색어" 다
-- [ ] 앞뒤 공백을 자르고, 빈 검색어면 매개변수를 뺀다
+- [x] 앞뒤 공백을 자르고, 빈 검색어면 매개변수를 뺀다
 - [ ] 검색하면 1쪽으로 돌아간다
-- [ ] 뒤로 가면 입력칸의 글자도 이전 검색어로 바뀐다. 입력칸에 `key={defaultValue}` 를 준다
+- [x] 뒤로 가면 입력칸의 글자도 이전 검색어로 바뀐다. 입력칸에 `key={defaultValue}` 를 준다
 - [ ] blog 의 주소에서 검색어가 태그 뒤, 공지 앞에 온다
 - [ ] trip 의 영어 게시판에서 검색해도 영어 화면에 머문다
 - [ ] trender 홈에서 검색하면 기사 목록으로 이동한다
-- [ ] JavaScript 를 끄고 검색해도 다른 필터가 유지된다
+- [x] JavaScript 를 끄고 검색해도 다른 필터가 유지된다
 
 옮길 테스트: `apps/trip/tests/features/community/search-form.test.tsx`.
 
@@ -273,19 +271,17 @@ SearchForm: FC<{ action: string; name: string; defaultValue: string; keptParams?
 
 모양:
 
-```ts
-BarLinkGroup: FC<{ label: string; items: readonly { value: string; label: string; href: string }[]; value?: string; linkComponent?: ElementType; className?: string; itemClassName?: string }>
-```
+속성은 `src/shared/ui/bar-link-group.tsx` 의 `BarLinkGroupProps` 가 기준이다.
 
-- 이름이 있는 `nav` 안에 링크를 늘어놓고 현재 항목에 `aria-current='page'` 를 준다. `value` 가 없으면 켜진 항목이 없다.
-- 거르기와 정렬에만 쓴다. 항상 스크롤을 유지한다(`scroll={false}`).
+- 이름이 있는 `nav` 안에 링크를 늘어놓는다. 현재 항목의 `aria-current` 는 거르기와 정렬이 `true`, 화면을 바꾸는 탭이 `page` 다. `value` 가 없으면 켜진 항목이 없다. 칸마다 `LinkPending` 이 들어 있다.
+- 거르기, 정렬, 탭에 쓴다. 항상 스크롤을 유지한다(`scroll={false}`). 넘치면 켜진 칸이 보이게 옮긴다. 휴대폰에서 거르기 막대를 두 줄로 나누면 안쪽 줄에 `bar-strip.tsx` 를 쓴다.
 - Sharpening 의 `Tabs` 와 `ToggleGroup` 은 버튼이라 링크 묶음에 쓰지 못한다.
 
 사이트마다 다른 것:
 
 - `report-filter-bar.tsx` 는 묶음 두 개만 남으므로 지우고 리포트 화면에서 바로 쓴다.
 - `article-filter-bar.tsx` 는 `src/features/trender/article-filter-bar/article-filter-bar.tsx` 에 남아 링크 묶음, 선택 상자 두 개, 검색 폼을 잇는다. 기업 화면은 언어 묶음을 보이지 않는다.
-- trip 은 부모의 `gap-px` 가 선을 그리므로 `itemClassName` 으로 칸의 테두리를 뺀다.
+- 칸마다 끝 쪽 선을 하나씩 갖는다. trip 도 부모의 틈으로 선을 그리지 않는다.
 
 확인할 것:
 
@@ -316,14 +312,12 @@ BarLinkGroup: FC<{ label: string; items: readonly { value: string; label: string
 
 이 파일로 바꾸지 않는 곳:
 
-- scan-cropper 의 색 범위와 채널 고르기: 여러 줄로 놓여 넓힌 터치 영역이 겹친다. [캔버스 문서](./canvas-graphics.md)의 `color-range-group.tsx` 로 만든다.
+- scan-cropper 의 색 범위와 채널 고르기는 `columns` 로 여러 줄 격자를 만든다. 따로 만들지 않는다.
 - iidx-rank 의 글 종류: 작성 폼을 trip 과 합치면서 선택 상자가 된다. [게시판 문서](./community.md)의 "게시글 작성 폼" 을 따른다.
 
 모양:
 
-```ts
-SegmentedControl: <T extends string>(props: Pick<ToggleGroupProps, 'variant' | 'size' | 'disabled' | 'className' | 'aria-label' | 'aria-labelledby'> & { options: readonly { value: T; label: ReactNode; ariaLabel?: string; isDisabled?: boolean }[]; value: T; onChange: (value: T) => void; isFullWidth?: boolean; itemClassName?: string }) => ReactNode
-```
+속성은 `src/shared/ui/segmented-control.tsx` 의 `SegmentedControlProps` 가 기준이다.
 
 - Sharpening `ToggleGroup` 을 감싼다. scan-cropper 의 구현이 바탕이다.
 - 이름은 `aria-label` 이나 `aria-labelledby` 가운데 하나를 꼭 받는다.
@@ -337,9 +331,7 @@ SegmentedControl: <T extends string>(props: Pick<ToggleGroupProps, 'variant' | '
 
 확인할 것:
 
-- [ ] 고른 항목을 다시 눌러도 값이 비지 않는다
-- [ ] 터치 기기에서 항목의 터치 영역이 위아래로 넓다. 묶음의 `overflow-visible` 과 항목의 `after` 클래스를 함께 넣어야 한다
-- [ ] 터치 영역은 `variant='default'` 일 때만 넓힌다. `flush` 는 막대 높이를 채우므로 옆 막대의 터치를 가로챈다
+- [x] 고른 항목을 다시 눌러도 값이 비지 않는다
 - [ ] blog 의 발행 시점, iidx-rank 의 버전 표시가 보이는 라벨과 `aria-labelledby` 로 이어져 있다
 - [ ] storage 의 격자와 목록 버튼은 아이콘만 있어도 이름이 읽힌다
 - [ ] keyboard-studio 에서 만들지 못한 산출물의 탭만 비활성이다
@@ -361,9 +353,7 @@ SegmentedControl: <T extends string>(props: Pick<ToggleGroupProps, 'variant' | '
 
 모양:
 
-```ts
-RadioMenuGroup: <T extends string>(props: { value: T; options: readonly { value: T; label: ReactNode; lang?: string }[]; onChange: (value: T) => void; 'aria-label'?: string; 'aria-labelledby'?: string }) => ReactNode
-```
+속성은 `src/shared/ui/radio-menu-group.tsx` 의 `RadioMenuGroupProps` 가 기준이다.
 
 - 메뉴 전체가 아니라 `DropdownMenuRadioGroup` 안쪽만 합친다. 문자열로 돌아온 값을 옵션에서 찾아 타입을 좁힌다.
 - 여는 버튼은 모양이 서로 달라 각자 남긴다. 언어 메뉴의 여는 버튼은 `src/shared/ui/locale-dropdown.tsx` 가 맡는다.
@@ -377,8 +367,8 @@ RadioMenuGroup: <T extends string>(props: { value: T; options: readonly { value:
 
 확인할 것:
 
-- [ ] 이미 고른 값을 다시 눌러도 `onChange` 를 부르지 않는다. 이 검사는 `RadioMenuGroup` 안에 한 번만 둔다
-- [ ] 언어 항목마다 `lang` 속성이 있다
+- [x] 이미 고른 값을 다시 눌러도 `onChange` 를 부르지 않는다. 이 검사는 `RadioMenuGroup` 안에 한 번만 둔다
+- [x] 언어 항목마다 `lang` 속성이 있다
 - [ ] trip 의 언어 메뉴에 현재 언어가 표시된다. 지금은 일반 항목이라 표시가 없다
 - [ ] iidx-rank 와 trip 에서 언어를 바꿔도 검색 조건이 유지된다. 값이 여러 개인 매개변수도 유지한다
 - [ ] storage 의 계정 메뉴에서 언어 묶음이 보이는 제목과 이어져 있다
@@ -402,33 +392,34 @@ RadioMenuGroup: <T extends string>(props: { value: T; options: readonly { value:
 
 모양:
 
-```ts
-ListRow: FC<{ title: ReactNode; href?: string; onClick?: () => void; leading?: ReactNode; eyebrow?: ReactNode; description?: ReactNode; trailing?: ReactNode; isTitleMultiline?: boolean; isDescriptionMultiline?: boolean; isExternal?: boolean; isCurrent?: boolean; prefetch?: boolean; linkComponent?: ElementType; className?: string }>
-```
+속성은 `src/shared/ui/list-row.tsx` 의 `ListRowProps` 가 기준이다.
 
 - `li` 안에 제목 링크를 두고 `::after` 로 행 전체를 덮는다. 그래야 오른쪽 칸에 버튼을 넣을 수 있다. blog 의 지금 행은 전체가 `a` 라서 버튼을 넣지 못한다.
 - 여백과 호버 색은 Sharpening `Item` 의 값에 맞춘다. `Item` 은 제목과 설명이 문자열이고 링크가 없어 바로 쓰지 못한다.
-- 덮개 링크의 클래스는 이 파일에서 상수로 내보낸다. blog 의 글 목록 행과 trip 의 여행 행이 함께 쓴다. trip 의 행은 지금 `before` 로 덮으므로 바꿀 때 함께 맞춘다.
+- 덮개 링크의 클래스는 `list-row-link.constant.ts`, 행의 높이는 `list-row-height.constant.ts` 에 있다. `ledger-row.tsx`, `user-row.tsx`, `fact-tiles.tsx` 가 함께 쓰고 trip 의 여행 행도 이것을 쓴다. trip 의 행은 지금 `before` 로 덮으므로 바꿀 때 함께 맞춘다.
+- 행의 높이는 한 줄 36px, 설명이 있으면 56px 다. 글자를 줄바꿈해야 하는 목록만 `isWrapped` 를 넘긴다.
+- 행을 덮는 링크가 안쪽의 `title` 을 가린다. 줄인 날짜나 잘린 글자를 넣는 행은 `linkTitle` 에 전체 글자를 넘긴다.
 - 외부 주소와 `mailto:` 는 `a` 로 그린다.
 - 아래 선은 `li` 가 그린다. `LineGrid` 안에 넣어도 같은 요소라 선이 겹치지 않는다.
 
 사이트마다 다른 것:
 
-- trender 의 출처, 시각, 읽음 표시와 리포트의 배지, 기간은 제목 위 `eyebrow` 로 넘긴다. 북마크 버튼은 `trailing` 이다. 읽은 기사의 흐린 제목은 `title` 안에서 정한다.
-- iidx-rank 의 사용자 행은 `leading` 에 아바타, `description` 에 `@handle`, `trailing` 에 갱신 시각을 넣고 `linkComponent` 를 넘긴다.
+- trender 의 기사와 리포트는 이 파일이 아니라 `ledger-row.tsx` 를 쓴다. 3열 격자가 한 열이 된다. 북마크 버튼은 `action`, 읽은 기사의 흐린 제목은 `isRead` 다.
+- iidx-rank 의 사용자 행은 `user-row.tsx` 다. `trailing` 에 갱신 시각을 넣고 `linkComponent` 를 넘긴다.
 - trender 의 조회와 읽음 기록은 클라이언트 widget 한 겹(`src/widgets/trender/article-row-item/article-row-item.tsx`)이 맡는다. 홈, 북마크, 기사 목록이 이것을 쓴다. 홈은 서버 컴포넌트라 행에 함수를 넘길 수 없다.
 - `apps/trender/features/common/bookmark-button.tsx` 도 직접 조회하므로 widgets 로 올리고 버튼 모양은 `src/features/reaction-toggle/reaction-toggle.tsx` 를 쓴다.
-- 게시글 행은 이 파일이 아니라 `src/features/board/post-row.tsx` 와 `src/features/board/post-line.tsx` 다. 차단 목록은 `src/features/blocked-user-list/blocked-user-list.tsx` 다.
+- 게시글 행은 `src/features/board/post-row.tsx`(안에서 `ledger-row.tsx`)다. 홈의 짧은 글 목록은 이 파일을 쓴다. 차단 목록은 `src/features/blocked-user-list/blocked-user-list.tsx` 다.
+- iidx-rank 홈처럼 들어가지 않는 행을 숨겨 두는 목록은 그 행에 `isInert` 를 준다.
 
 확인할 것:
 
 - [ ] trender 의 행은 `prefetch={false}` 다. 빠지면 이어 불러오는 목록에서 보이는 기사마다 미리 불러온다
-- [ ] 오른쪽 칸의 글자를 눌러도 행의 링크가 열리고, 그 안의 버튼과 링크는 따로 눌린다
+- [x] 오른쪽 칸의 글자를 눌러도 행의 링크가 열리고, 그 안의 버튼과 링크는 따로 눌린다
 - [ ] trender 의 북마크는 로그인하지 않으면 자리만 차지하고, 누르면 바로 바뀌며, 실패하면 되돌리고 알림을 띄운다
 - [ ] trender 의 기사를 누르면 로그인한 사람에게 읽음 표시가 남는다
 - [ ] iidx-rank 의 영어와 일본어 화면에서 사용자를 눌러도 언어가 유지된다
 - [ ] 키보드로 행에 초점을 두면 행 전체에 표시가 보인다
-- [ ] 링크가 없는 행에는 호버 색이 없다
+- [x] 링크가 없는 행에는 호버 색이 없다
 - [ ] trender 홈에서 행을 감싸는 `div` 를 `ul` 로 바꿨다
 - [ ] blog 의 외부 링크는 새 탭으로 열리고 현재 글에는 `aria-current` 가 있다
 
@@ -447,9 +438,7 @@ blog 에서 쓰는 곳은 `login-recent-panel`, `post-related-list`, `owner-card
 
 모양:
 
-```ts
-LineGrid: FC<ComponentProps<'ul'> & { frameClassName?: string }>
-```
+속성은 `src/shared/ui/line-grid.tsx` 의 `LineGridProps` 가 기준이다.
 
 - 안쪽 `ul` 에 `-me-px -mb-px` 를 주고 바깥에서 잘라 마지막 선이 겹치지 않게 한다. 열 수는 `className` 의 Tailwind 클래스로 준다. 열이 하나면 `link-row-list` 와 같다.
 - 바깥 틀의 테두리는 `frameClassName` 으로 준다. 안쪽 `ul` 에 주면 잘려 보이지 않는다.
@@ -484,23 +473,21 @@ LineGrid: FC<ComponentProps<'ul'> & { frameClassName?: string }>
 
 모양:
 
-```ts
-ListSkeleton: FC<{ label: string; count?: number; hasLeading?: boolean; hasDescription?: boolean; hasTrailing?: boolean; className?: string }>
-```
+속성은 `src/shared/ui/list-skeleton.tsx` 의 `ListSkeletonProps` 가 기준이다.
 
-- `ListRow` 와 같은 높이와 칸으로 그린다. 오른쪽 칸 자리를 미리 잡아야 불러온 뒤 화면이 밀리지 않는다.
+- `variant` 로 실제 행(`single`, `double`, `ledger`, `user`, `comment`)과 같은 높이와 칸을 그린다. 오른쪽 칸 자리를 미리 잡아야 불러온 뒤 화면이 밀리지 않는다. 맺음 줄이 바로 이어지면 `hasClosingLine={false}` 를 넘긴다.
 - `user-list-loading` 과 `board-list-loading` 은 지운다. 각 페이지의 Suspense 대체 화면에서 `BoardFrame` 과 `ListSkeleton` 을 바로 쓴다.
 
 사이트마다 다른 것:
 
 - 행 수는 게시판과 사용자 목록 6, 댓글 3, 차단 목록 2 다.
 - 사용자 목록은 세 칸을 모두 켠다. 차단 목록은 왼쪽과 오른쪽 칸을 켜고, 행 사이 선이 없으며 폭이 `max-w-xl` 이다.
-- 게시판은 설명 줄이 없고 좁은 화면에서만 두 줄이다.
+- 게시판과 글 목록은 `ledger` 다. 날짜만 보이면 `hasTime={false}`, 끝에 버튼이 있으면 `hasAction` 을 준다.
 - trender 의 기사 목록, trip 의 신고 목록과 여행 목록(`apps/trip/features/trips/trip-cards-skeleton.tsx` 의 행 부분)도 이것으로 바꾼다.
 
 확인할 것:
 
-- [ ] `role='status'`, `aria-busy`, 번역된 이름이 있다
+- [x] `role='status'`, `aria-busy`, 번역된 이름이 있다
 - [ ] 사용자 목록과 차단 목록에서 불러온 뒤 오른쪽 칸 때문에 글자가 밀리지 않는다
 - [ ] 게시판과 사용자 목록의 로딩 화면에 제목 막대가 그대로 나온다
 
@@ -520,11 +507,7 @@ ListSkeleton: FC<{ label: string; count?: number; hasLeading?: boolean; hasDescr
 
 모양:
 
-```ts
-InfiniteListEnd: FC<{ status: 'idle' | 'loading' | 'error'; hasMore: boolean; onLoadMore: () => void | Promise<void>; nextHref?: string; leading?: ReactNode; end?: ReactNode; labels: { more: string; loading: string; errorTitle: string; errorDescription: string; retry: string } }>
-useLoadMoreSentinel(options: { isEnabled: boolean; onLoadMore: () => void }): RefObject<HTMLDivElement | null>
-isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean
-```
+속성은 `src/shared/ui/infinite-list-end.tsx` 의 `InfiniteListEndProps` 가 기준이다. 감지는 `useLoadMoreSentinel`, 새 탭으로 여는 클릭의 구분은 `isPlainLeftClick` 이다.
 
 - 합치는 것은 화면 끝 감지와 네 상태(오류, 불러오는 중, 더 있음, 끝)의 화면이다. 데이터를 이어 붙이는 방법은 사이트에 남긴다.
 - 오류 화면은 `src/shared/ui/action-alert.tsx` 와 `src/shared/ui/retry-button.tsx` 로 만든다. 불러온 목록은 그대로 남아 있다.
@@ -537,11 +520,11 @@ isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean
 
 확인할 것:
 
-- [ ] 자동 불러오기는 `status` 가 `idle` 이고 `hasMore` 일 때만 건다. 오류 뒤에는 사람이 눌러야 다시 요청한다
+- [x] 자동 불러오기는 `status` 가 `idle` 이고 `hasMore` 일 때만 건다. 오류 뒤에는 사람이 눌러야 다시 요청한다
 - [ ] trender 의 첫 조회가 실패하면 "조건에 맞는 기사가 없습니다" 가 아니라 `LoadError` 가 나온다. 빈 화면을 판단하기 전에, 오류이면서 받은 데이터가 없는 경우를 먼저 가린다
 - [ ] trender 의 다음 쪽이 실패해도 이미 불러온 기사가 남고 요청이 되풀이되지 않는다
 - [ ] blog 는 JavaScript 없이도 다음 쪽 링크로 넘어간다. 수정 키를 누르면 새 탭으로 열린다
-- [ ] 다시 시도하는 동안 버튼이 잠기고 회전 표시가 나온다
+- [x] 다시 시도하는 동안 버튼이 잠기고 회전 표시가 나온다
 - [ ] blog 에서 로그를 올리면 덧붙인 목록이 비고, 지우면 바로 사라진다
 - [ ] blog 에서 이어 붙인 로그가 서버가 그린 첫 쪽과 겹치지 않는다
 
@@ -574,12 +557,9 @@ isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean
 
 모양:
 
-```ts
-LoadError: FC<{ title: string; description?: string; retryLabel: string; busyLabel?: string; onRetry: () => void | Promise<unknown>; isRetrying?: boolean; variant?: 'page' | 'inline'; className?: string }>
-RetryButton: FC<{ label: string; busyLabel?: string; onRetry: () => void | Promise<unknown>; isRetrying?: boolean }>
-```
+속성은 `src/shared/ui/load-error.tsx` 의 `LoadErrorProps`, `src/shared/ui/retry-button.tsx` 의 `RetryButtonProps` 가 기준이다.
 
-- `page` 는 Sharpening `Empty` 에 경고 아이콘과 버튼을 넣는다. `inline` 은 한 줄 글과 버튼이다.
+- 두 모양 모두 `action-alert.tsx` 로 그린다. `page` 는 가운데 최대 448px 상자이고 `inline` 은 구역 안의 상자다. 경고 그림은 안에서 그린다. 상자가 384px 보다 좁으면 버튼이 아래로 내려간다.
 - `RetryButton` 은 `onRetry` 가 끝날 때까지 스스로 잠긴다. 다른 곳에서 시작한 재조회만 `isRetrying` 으로 받는다.
 - `busyLabel` 은 잠긴 동안 나오는 회전 표시의 이름이다. 넘기지 않으면 회전 표시를 `aria-hidden` 으로 숨긴다. 버튼 글자는 바뀌지 않는다.
 
@@ -593,7 +573,7 @@ RetryButton: FC<{ label: string; busyLabel?: string; onRetry: () => void | Promi
 
 - [ ] `role='alert'` 가 모든 곳에 있다
 - [ ] trip 의 신고 목록과 댓글에서 다시 불러오는 동안 버튼이 잠긴다. 지금은 잠기지 않는다
-- [ ] Sharpening `Spinner` 의 기본 이름은 한국어다. `busyLabel` 이 없을 때 이 이름이 읽히지 않고, 영어와 일본어 화면에 한국어가 섞이지 않는다
+- [x] Sharpening `Spinner` 의 기본 이름은 한국어다. `busyLabel` 이 없을 때 이 이름이 읽히지 않고, 영어와 일본어 화면에 한국어가 섞이지 않는다
 - [ ] iidx-rank 의 목록과 글은 받은 데이터가 있으면 재조회가 실패해도 내용을 지우지 않는다
 - [ ] blog 의 최상위 오류 화면(`apps/blog/app/error.tsx`, `apps/blog/app/global-error.tsx`)의 다시 시도가 동작한다. 로그인 화면의 다시 시도 버튼은 [로그인 문서](./auth-session.md)에 따라 지운다
 
@@ -621,18 +601,16 @@ RetryButton: FC<{ label: string; busyLabel?: string; onRetry: () => void | Promi
 
 모양:
 
-```ts
-FactList: FC<{ items: readonly { id: string; label: ReactNode; value: ReactNode; className?: string }[]; className?: string }>
-```
+속성은 `src/shared/ui/fact-list.tsx` 의 `FactListProps` 가 기준이다.
 
-- `dl` 하나에 행을 늘어놓는다. 이름은 왼쪽, 값은 오른쪽이다. 선은 그리지 않는다.
+- `dl` 하나에 32px 행을 늘어놓는다. 이름은 왼쪽, 값은 오른쪽이다. 행과 칸의 1px 선은 안에서 그린다.
 - 값이 문자열뿐이고 한 열이며 잘려도 되면 Sharpening `LogInfoList` 를 바로 쓴다. `LogInfoList` 는 값이 문자열만 되고 바깥 테두리가 고정이며 `dl` 이 아니다.
 
 사이트마다 다른 것:
 
-- 열 수와 선은 `className` 으로 준다. 행 사이의 선이 있는 blog 와 storage 는 `divide-y` 를 넘긴다. iidx-rank 는 두 열이고, 한 행이 두 열을 차지하는 곳은 항목의 `className` 에 `col-span-2` 를 준다.
-- storage 의 공개 여부는 `label` 에 `Label`, `value` 에 `Switch` 를 넣는다.
-- 영문 코드 이름을 쓰는 blog 는 `label` 안에 `Typography` 의 `eyebrow` 를 넣는다.
+- 열 수는 `className` 으로 준다. iidx-rank 는 두 열이고, 한 행이 두 열을 차지하는 곳은 항목의 `className` 에 `col-span-2` 를 준다. 옆 칸에 놓으면 `variant='rail'` 이다.
+- storage 의 공개 여부는 `label` 에 `Label`, `value` 에 `Switch` 를 넣고 `isControl` 을 준다.
+- 영문 코드 이름을 쓰는 blog 는 항목에 `isCode` 를 준다.
 
 확인할 것:
 
@@ -660,13 +638,11 @@ FactList: FC<{ items: readonly { id: string; label: ReactNode; value: ReactNode;
 
 모양:
 
-```ts
-FactTiles: FC<{ items: readonly { id: string; label: ReactNode; value: ReactNode; className?: string }[]; className?: string }>
-```
+속성은 `src/shared/ui/fact-tiles.tsx` 의 `FactTilesProps` 가 기준이다.
 
-- 바깥은 `dl` 이고 열 수와 선은 `className` 으로 준다. 칸마다 폭이 다른 곳은 항목의 `className` 을 쓴다.
+- 바깥은 `dl` 이고 칸의 바탕과 칸 사이 1px 선은 안에서 그린다. 열 수와 바깥 선은 `className` 으로 준다. 칸마다 폭이 다른 곳은 항목의 `className` 을 쓴다.
 - 이름은 `text-2xs` 가 기본이다. `eyebrow` 를 기본으로 두지 않는다. 9px 대문자라 한글과 일본어가 작아진다. 영문 코드 이름을 쓰는 글 상세와 글 머리만 `label` 안에서 쓴다.
-- 값의 크기는 `value` 안에서 정한다.
+- 값의 크기는 `size` 로 고른다. 딸린 값 12px(`related`), 두 수나 단위가 붙은 값 20px(`value`), 핵심 숫자 24px(`key`)다. 안에 넣은 날짜와 수는 칸의 크기를 따른다.
 
 사이트마다 다른 것:
 
@@ -686,7 +662,7 @@ FactTiles: FC<{ items: readonly { id: string; label: ReactNode; value: ReactNode
 
 ## 검색되는 선택 상자
 
-새 파일: `src/features/blog/option-combobox/option-combobox.tsx`. 쓰는 사이트가 blog 하나라 사이트 폴더에 둔다. 다른 사이트가 쓰면 `src/features/option-combobox/` 로 올린다.
+새 파일: `src/features/option-combobox/option-combobox.tsx`. blog, gumyo, trip 이 함께 쓴다.
 
 원본 파일:
 
@@ -695,28 +671,26 @@ FactTiles: FC<{ items: readonly { id: string; label: ReactNode; value: ReactNode
 
 모양:
 
-```ts
-OptionCombobox: FC<{ trigger: ReactElement; listboxId: string; options: readonly { value: number; label: ReactNode; searchText: string; count: number }[]; selectedValues: readonly number[]; labels: { list: string; search: string; empty: string }; isMultiple?: boolean; maxSelected?: number; isQueryKept?: boolean; footer?: ReactNode; contentClassName?: string; onSelect: (value: number) => void; onCreate?: (label: string) => void }>
-```
+속성은 `src/features/option-combobox/option-combobox.tsx` 의 `OptionComboboxProps` 가 기준이다.
 
 - 화살표 키 이동, 한글 조합 중 입력 무시, `listbox` 역할은 `creatable-combobox` 의 것을 남긴다. 태그 필터에는 새로 생기는 동작이다.
-- 여는 버튼은 쓰는 쪽이 만든다. 목록을 가리키는 `aria-controls` 를 버튼에 줄 수 있게 `listboxId` 를 속성으로 받는다.
-- `#` 과 고정폭 글꼴은 `label` 에 넣고 찾기는 `searchText` 로 한다.
+- 여는 상자까지 공통이 그린다. `variant` 는 폼의 `field` 와 36px 막대의 `bar` 다. 목록의 id 는 안에서 만든다.
+- 고정폭 항목은 `isMono`, 앞에 붙는 코드는 `code`, 찾을 다른 말은 `keywords` 로 넘긴다.
 - Sharpening `Combobox` 는 하나만 고를 수 있고 개수와 새로 만들기가 없어 쓰지 못한다.
 
 쓰는 곳마다 다른 것:
 
-- 글 목록의 태그 필터: `maxSelected` 10, `isQueryKept`, `footer` 에 고른 수와 선택 해제. `onCreate` 없음.
+- 글 목록의 태그 필터: `variant='bar'`, `maxSelected` 10, `isQueryKept`, `footer` 에 고른 수와 선택 해제. `onCreate` 없음. 고른 수는 배지로 보이므로 `label` 에도 넣는다.
 - 에디터의 태그: `isMultiple`, `onCreate`.
 - 에디터의 카테고리: 하나만 고르고 고르면 닫힌다. `onCreate` 있음.
 
 확인할 것:
 
-- [ ] 태그 필터는 고른 뒤에도 검색어가 남아 같은 결과에서 여러 개를 고를 수 있다. 에디터는 검색어를 지운다
-- [ ] 10개를 고르면 고르지 않은 행이 `aria-disabled` 가 되고 화살표와 Enter 가 건너뛴다
-- [ ] `onCreate` 가 없으면 추가 행이 나오지 않는다. 같은 이름이 있어도 나오지 않는다
+- [x] 태그 필터는 고른 뒤에도 검색어가 남아 같은 결과에서 여러 개를 고를 수 있다. 에디터는 검색어를 지운다
+- [x] 10개를 고르면 고르지 않은 행이 `aria-disabled` 가 되고 화살표와 Enter 가 건너뛴다
+- [x] `onCreate` 가 없으면 추가 행이 나오지 않는다. 같은 이름이 있어도 나오지 않는다
 - [ ] 에디터에서 필수 항목이 비면 그 버튼으로 초점이 가고 `aria-invalid` 와 `aria-describedby` 가 붙는다
-- [ ] 라벨을 누르면 버튼으로 초점이 간다. 버튼의 `id` 를 유지한다
+- [x] 라벨을 누르면 버튼으로 초점이 간다. 버튼의 `id` 를 유지한다
 
 ## 블로그 태그 링크 목록
 

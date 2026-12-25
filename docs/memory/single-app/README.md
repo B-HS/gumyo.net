@@ -7,8 +7,9 @@
 1. [structure.md](./structure.md): 사이트 표, 폴더 규칙, 공통 파일 이름표, 0~15단계의 순서와 완료 기준, 정한 것과 남은 결정. 작업을 시작하기 전에 모두 읽는다.
 2. [site-notes.md](./site-notes.md): 사이트마다 옮길 파일의 자리, 지울 것, 깨지기 쉬운 곳. 앞의 공통 절과 옮길 사이트의 절을 읽는다.
 3. [ui-spec.md](./ui-spec.md): 승인받은 화면 조각의 모양과 값. 화면을 만들거나 옮길 때 읽는다. `shared/` 와 다르면 이 문서를 따른다.
-4. [shared/](./shared): 공통 코드의 원본, 모양, 확인할 동작. 만들 파일이 나오는 문서만 읽는다.
-5. [sharpening-gaps/](./sharpening-gaps): 사이트별 Sharpening 미적용 목록. 그 사이트의 화면을 옮길 때 하나씩 확인하고 체크한다.
+4. [sharpening-table.md](./sharpening-table.md): 공통 화면 조각과 Sharpening 의 대조표. 조각을 새로 만들거나 고칠 때 읽고 한 줄을 더한다.
+5. [shared/](./shared): 공통 코드의 원본, 모양, 확인할 동작. 만들 파일이 나오는 문서만 읽는다.
+6. [sharpening-gaps/](./sharpening-gaps): 사이트별 Sharpening 미적용 목록. 그 사이트의 화면을 옮길 때 하나씩 확인하고 체크한다.
 
 | 문서 | 내용 | 보는 때 |
 | --- | --- | --- |

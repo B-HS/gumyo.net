@@ -49,7 +49,7 @@ SiteProviders: FC<PropsWithChildren<{ theme: SiteTheme | null; hasQuery?: boolea
 - `theme`: iidx-rank 는 `iidx-rank-theme` 와 dark 다. resume 과 scan-cropper 는 `null` 이다. 나머지는 `theme` 와 system 이다.
 - `hasHotkey`: calendar 와 trip 만 켠다.
 
-`attribute={['class', 'data-theme']}` 와 `disableTransitionOnChange` 는 모든 사이트가 같으므로 안에 고정한다. `enableSystem` 은 기본값이 system 일 때만 켠다. iidx-rank 는 지금도 시스템 설정을 따르지 않는다.
+`attribute={['class', 'data-theme']}`, `disableTransitionOnChange`, `enableSystem` 은 모든 사이트가 같으므로 안에 고정한다. iidx-rank 의 처음 테마는 dark 를 유지하고 고를 수 있는 단계만 셋으로 맞춘다.
 
 확인할 것:
 
@@ -74,16 +74,16 @@ SiteProviders: FC<PropsWithChildren<{ theme: SiteTheme | null; hasQuery?: boolea
 
 모양: `ThemeHotkey: FC`
 
-두 파일의 동작이 같다. `SiteProviders` 가 `hasHotkey` 일 때만 그린다. 안에서 `src/shared/hooks/use-keyboard-shortcut.ts` 를 쓴다. 단계가 light 와 dark 둘뿐이라 `use-theme-cycle.ts` 는 쓰지 않는다. 사이트에서 받을 것은 없다.
+두 파일의 동작이 같다. `SiteProviders` 가 `hasHotkey` 일 때만 그린다. 안에서 `src/shared/hooks/use-keyboard-shortcut.ts` 를 쓴다. 누를 때마다 테마 칸과 같은 순서(system, light, dark)로 돈다. 순서는 `theme-mode.constant.ts` 하나를 함께 쓴다. 사이트에서 받을 것은 없다.
 
 확인할 것:
 
-- [ ] `input`, `textarea`, `select`, 편집 가능한 요소에서 d 를 눌러도 테마가 바뀌지 않는다
+- [x] `input`, `textarea`, `select`, 편집 가능한 요소에서 d 를 눌러도 테마가 바뀌지 않는다
 - [x] Ctrl, Alt, Command 와 함께 누르면 무시한다
 - [x] d 를 누르고 있어도 한 번만 바뀐다
 - [x] 다른 코드가 이미 처리한 키 입력(`defaultPrevented`)은 무시한다
 - [x] Caps Lock 이 켜져 있어도 동작한다
-- [ ] Shift 와 함께 누르면 바뀌지 않는다. 지금은 바뀐다. 공통 단축키 hook 의 규칙을 따르는 변경이다
+- [x] Shift 와 함께 누르면 바뀌지 않는다. 지금은 바뀐다. 공통 단축키 hook 의 규칙을 따르는 변경이다
 - [ ] keyboard-studio 에서 켜지 않았다. 캔버스는 입력 요소가 아니라서 d 를 누를 때마다 테마가 바뀐다
 
 ## 테마 전환 버튼
@@ -105,30 +105,15 @@ SiteProviders: FC<PropsWithChildren<{ theme: SiteTheme | null; hasQuery?: boolea
 
 모양:
 
-```ts
-type ThemeMode = 'system' | 'light' | 'dark'
-useThemeCycle(modes: readonly ThemeMode[]): { isHydrated: boolean; currentMode: ThemeMode; nextMode: ThemeMode; cycleTheme: () => void }
-ThemeButton: FC<{ options: readonly { mode: ThemeMode; label: string }[]; placeholderLabel?: string } & Pick<ComponentProps<typeof Button>, 'variant' | 'size' | 'className'>>
-```
+속성은 `src/shared/ui/theme-button.tsx` 의 `ThemeButtonProps` 가 기준이다. 순서는 `useThemeCycle` 이 정한다.
 
-- `label` 은 그 `mode` 로 바꾸는 버튼의 이름이다. blog 의 "테마: 시스템, 누르면 라이트" 는 `mode: 'light'` 의 `label` 이 된다. 함수가 아니라 문자열이라 서버 컴포넌트에서도 넘길 수 있다.
-- 단계 목록에 system 이 없으면 저장값이 system 일 때 `resolvedTheme` 을 현재 값으로 쓴다.
-- `variant` 의 기본값은 ghost, `size` 의 기본값은 bar-icon 이다.
-- 툴팁은 Sharpening 의 `Tooltip` 이다. trip 의 `title` 속성은 뺀다.
+- 단계는 모든 사이트가 system, light, dark 셋이다. 이름과 툴팁은 `labels.action`('테마: {current}, 누르면 {next}')에 지금 단계와 다음 단계를 채운 글자다.
+- 모양은 `bar-icon-button.tsx` 하나다. 선은 `line`, 머리글의 폭은 `isWide` 로 정한다.
+- 툴팁은 `bar-icon-button.tsx` 가 그린다. trip 의 `title` 속성은 뺀다.
 - 아이콘은 `lucide-react` 의 Monitor, Sun, Moon 이고 현재 상태를 그린다.
-- 하이드레이션 전에는 빈 버튼을 비활성으로 그린다. 확인은 `src/shared/hooks/use-is-hydrated.ts` 로 한다. `placeholderLabel` 을 받으면 그 이름을 붙이고, 받지 않으면 `aria-hidden` 과 `tabIndex={-1}` 로 둔다.
+- 하이드레이션 전에는 같은 폭의 빈 칸을 `aria-hidden` 으로 그린다. 확인은 `src/shared/hooks/use-is-hydrated.ts` 로 한다.
 
-사이트에서 받을 것:
-
-| 사이트 | 단계 | 모양 |
-| --- | --- | --- |
-| blog | system, light, dark | 머리글 칸 폭과 왼쪽 선을 `className` 으로 |
-| keyboard-studio | light, dark | 기본값 |
-| storage | light, dark, system | 왼쪽 선을 `className` 으로 |
-| trender | light, dark | 기본값 |
-| trip | light, dark | `icon-sm`, 계정 메뉴 안에서는 outline |
-
-blog 와 storage 의 순서는 시작점만 다르고 같은 순환이다.
+사이트에서 받을 것은 문구와 칸의 선, 폭, 툴팁의 방향이다. 사이드바에서는 `sidebar-footer.tsx` 가 그린다. scan-cropper 와 resume 에는 두지 않는다.
 
 blog 의 지연 로딩은 사용자가 지시한 것이다(`apps/blog/docs/acknowledge/2026-12-16-redesign-v2-implementation.md`). `next/dynamic` 의 `ssr: false` 를 쓰는 `apps/blog/features/site-header/theme-cycle.client.tsx` 와 스피너가 있는 `apps/blog/features/site-header/theme-cycle-placeholder.tsx` 를 `src/features/blog/site-header/` 로 옮기고, 불러오는 대상만 `ThemeButton` 으로 바꾼다. 쓰는 사이트가 하나라 공통 파일로 만들지 않는다.
 
@@ -506,36 +491,32 @@ useSetLocale(): (locale: Locale) => void
 
 모양:
 
-```ts
-RadioMenuGroup<T extends string>(props: { value: T; options: readonly { value: T; label: ReactNode; lang?: string }[]; onChange: (value: T) => void; 'aria-label'?: string; 'aria-labelledby'?: string })
-LocaleDropdown: FC<PropsWithChildren<{ value: Locale; onChange: (locale: Locale) => void; label: string; isPending?: boolean } & Pick<ComponentProps<typeof DropdownMenuContent>, 'align' | 'side' | 'className'>>>
-useSwitchLocale(): { isPending: boolean; switchLocale: (locale: Locale) => void }
-```
+속성은 `src/shared/ui/radio-menu-group.tsx` 의 `RadioMenuGroupProps`, `src/shared/ui/locale-dropdown.tsx` 의 `LocaleDropdownProps` 가 기준이다. 언어를 바꾸는 일은 `useSwitchLocale` 이 한다.
 
-- `LocaleDropdown` 의 `children` 이 여는 버튼이다. 목록은 `LOCALE_OPTIONS` 로 그린다.
-- 계정 메뉴 안에 언어 목록을 넣는 storage 와 trip 은 `RadioMenuGroup` 을 바로 쓴다.
+- `LocaleDropdown` 이 여는 칸(`bar-icon-button.tsx`)까지 그린다. 목록은 `LOCALE_OPTIONS` 로 그리고 바꾸는 동안(`isPending`) 열리지 않는다.
+- 언어는 계정 메뉴에 넣지 않는다. 로그인해도 같은 자리에 있어야 찾기 쉽다.
 - `useSwitchLocale` 은 iidx-rank 의 구현을 옮긴다. 쿼리를 지키고 transition 으로 감싼다. `navigation.ts` 를 쓰므로 iidx-rank 와 trip 전용이다.
 
 사이트에서 받을 것:
 
-- iidx-rank: 사이드바 버튼과 현재 언어 이름. 사이드바가 접히면 아이콘만 보인다. 위로 열리고 앞쪽에 맞춘다. `useSwitchLocale` 의 `isPending` 을 넘긴다.
-- storage: 지구본 아이콘 버튼. 끝에 맞춘다. `useSetLocale` 을 넘긴다.
-- trip: 언어 이름이 보이는 `CellButton`. 좁은 화면에서는 아이콘만 보인다. `useSwitchLocale` 을 넘긴다.
-- scan-cropper: 메뉴로 바꾸지 않는다. 배치를 유지하기로 정했다(`docs/acknowledge/2026-12-23-sharpening-direction.md`). `src/shared/ui/segmented-control.tsx` 를 쓰고 항목마다 보이는 글자 EN, KO, JP 와 `ariaLabel` 을 넘긴다.
+- iidx-rank: 사이드바 바닥 칸. 위로 열리고 앞쪽에 맞춘다. `useSwitchLocale` 의 `isPending` 을 넘긴다.
+- storage: 머리글 칸. `useSetLocale` 을 넘긴다.
+- trip: 사이드바 바닥 칸과 공개 머리글 칸. `useSwitchLocale` 을 넘긴다.
+- scan-cropper: 머리글 칸. 세 글자를 늘어놓던 배치를 메뉴로 바꾼다(`ui-spec.md` 의 정한 것).
 
 확인할 것:
 
-- [ ] 지금 고른 언어를 다시 골라도 `onChange` 가 불리지 않는다. Radix 는 같은 값이어도 부르므로 `RadioMenuGroup` 안에서 한 번 막는다
-- [ ] iidx-rank 는 언어를 바꾸는 동안 여는 버튼이 비활성이다
+- [x] 지금 고른 언어를 다시 골라도 `onChange` 가 불리지 않는다. Radix 는 같은 값이어도 부르므로 `RadioMenuGroup` 안에서 한 번 막는다
+- [x] iidx-rank 는 언어를 바꾸는 동안 여는 버튼이 비활성이다
 - [x] 언어를 바꿔도 주소의 쿼리가 남는다. 같은 이름이 여러 번 있는 쿼리도 남는다. trip 은 지금 쿼리를 버리므로 함께 고쳐진다
 - [ ] trip 의 공개 머리글 메뉴에 현재 언어 표시가 생겼다. 지금은 보통 항목이라 표시가 없다
-- [ ] 항목마다 `lang` 속성이 있다. storage 만 하던 일이다
+- [x] 항목마다 `lang` 속성이 있다. storage 만 하던 일이다
 - [ ] 여는 버튼의 이름이 남아 있다. trip 은 "언어 선택", iidx-rank 는 현재 언어를 담은 문장, storage 는 "언어" 다
 - [ ] storage 의 계정 메뉴에서 보이는 "언어" 글자가 `aria-labelledby` 로 목록과 이어진다
-- [ ] scan-cropper 는 머리글에서 한 번 눌러 바꾸고 현재 언어가 늘 보인다
-- [ ] scan-cropper 의 버튼 이름이 English, 한국어, 日本語 로 읽히고 고른 언어를 보조기기가 알 수 있다
+- [ ] scan-cropper 의 언어 칸이 다른 사이트와 같은 메뉴이고 고른 항목에 표시가 있다
+- [ ] scan-cropper 의 메뉴 항목이 English, 한국어, 日本語 로 읽히고 고른 언어를 보조기기가 알 수 있다
 - [ ] scan-cropper 에서 고른 항목을 다시 눌러도 선택이 풀리지 않는다
-- [ ] scan-cropper 의 홈과 설치 안내 두 화면에서 머리글 높이와 줄바꿈이 390px 폭에서도 이전과 같다
+- [ ] scan-cropper 의 홈과 설치 안내 두 화면에서 머리글이 390px 폭에서도 한 줄이다
 
 ## 전역 404 와 오류 화면
 

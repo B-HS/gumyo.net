@@ -71,9 +71,7 @@ scan-cropper 와 keyboard-studio 에도 `1024 * 1024` 를 직접 적은 곳이 �
 
 모양:
 
-```ts
-type FilePickerInputProps = Omit<ComponentProps<'input'>, 'type' | 'value' | 'hidden' | 'className' | 'onChange' | 'onSelect'> & { onSelect: (files: File[]) => void }
-```
+속성은 `src/shared/ui/file-picker-input.tsx` 의 `FilePickerInputProps` 가 기준이다.
 
 합치는 것은 숨긴 입력, 파일 목록 복사, 값 비우기, 빈 선택 무시다. 여는 버튼은 합치지 않는다. 버튼이 놓이는 자리가 막대, 셀, 도구 모음으로 모두 다르다. 쓰는 쪽이 `ref.current?.click()` 으로 연다.
 
@@ -85,13 +83,13 @@ type FilePickerInputProps = Omit<ComponentProps<'input'>, 'type' | 'value' | 'hi
 
 확인할 것:
 
-- [ ] 파일 목록을 배열로 복사한 다음 값을 비운다. 순서가 바뀌면 목록이 함께 비워진다
-- [ ] 같은 파일을 연달아 두 번 고를 수 있다
-- [ ] 선택 창을 취소하면 `onSelect` 가 불리지 않는다
-- [ ] 입력은 `hidden` 으로 숨긴다. `className` 을 받지 않아 숨김이 풀리지 않는다
+- [x] 파일 목록을 배열로 복사한 다음 값을 비운다. 순서가 바뀌면 목록이 함께 비워진다
+- [x] 같은 파일을 연달아 두 번 고를 수 있다
+- [x] 선택 창을 취소하면 `onSelect` 가 불리지 않는다
+- [x] 입력은 `hidden` 으로 숨긴다. `className` 을 받지 않아 숨김이 풀리지 않는다
 - [ ] iidx-rank 의 프로필 사진 버튼과 기록 파일 버튼에 형식과 용량 안내가 `aria-describedby` 로 이어진다. 입력을 `hidden` 으로 바꾸면 입력에 붙어 있던 설명이 보조기기에서 사라지기 때문이다
 - [ ] iidx-rank 의 기록 파일 버튼 이름에 `settings.eamusementFileLabel` 문구가 들어간다
-- [ ] `FieldLabel` 이 가리키는 `id` 는 입력에 두고, 버튼에는 `aria-labelledby` 로 라벨을 잇는다
+- [x] `FieldLabel` 이 가리키는 `id` 는 입력에 두고, 버튼에는 `aria-labelledby` 로 라벨을 잇는다
 - [ ] 처리 중에는 입력도 `disabled` 다. 라벨을 눌러도 선택 창이 열리지 않는다
 - [ ] blog 편집기의 두 입력은 `accept='image/*'` 대신 이미지 규칙의 형식 목록을 쓴다
 - [ ] blog 편집기는 선택 창을 열기 전에 커서 자리를 기억하고, 고른 뒤 그 자리에 이미지를 넣는다
@@ -341,9 +339,7 @@ uploadImage<Purpose extends string>(file: File, purpose: Purpose, schema?: z.Zod
 
 모양:
 
-```ts
-type ImageFieldProps = { label: string; hint?: string; preview: ReactNode; accept: string; selectLabel: string; removeLabel: string; isSelectDisabled: boolean; canRemove: boolean; onSelect: (file: File) => void; onRemove: () => void }
-```
+속성은 `src/features/image-field/image-field.tsx` 의 `ImageFieldProps` 가 기준이다.
 
 Sharpening 의 `Field`, `FieldLabel`, `FieldDescription`, `Button` 과 공통 `file-picker-input.tsx` 로 만든다. `id` 는 안에서 `useId` 로 만든다.
 
@@ -357,9 +353,9 @@ Sharpening 의 `Field`, `FieldLabel`, `FieldDescription`, `Button` 과 공통 `f
 
 확인할 것:
 
-- [ ] trip 은 저장소가 꺼져 있어도 기존 이미지를 지울 수 있다. 지우기 버튼은 `canRemove` 만 본다
-- [ ] 지울 이미지가 없으면 버튼을 숨기지 않고 끈다. iidx-rank 는 지금 숨기므로 화면이 달라진다
-- [ ] 올리기 버튼에 라벨과 안내가 `aria-labelledby` 와 `aria-describedby` 로 이어진다
+- [x] trip 은 저장소가 꺼져 있어도 기존 이미지를 지울 수 있다. 지우기 버튼은 `canRemove` 만 본다
+- [x] 지울 이미지가 없으면 버튼을 숨기지 않고 끈다. iidx-rank 는 지금 숨기므로 화면이 달라진다
+- [x] 올리기 버튼에 라벨과 안내가 `aria-labelledby` 와 `aria-describedby` 로 이어진다
 - [ ] 아바타는 버튼이 옆에, 대문은 아래에 온다. 분기 없이 줄바꿈으로 처리하고 390px 에서 확인한다
 - [ ] iidx-rank 의 이름을 고치면 미리보기의 머리글자도 바뀐다
 - [ ] trip 은 올리는 중에 저장 버튼을 막는다. 막지 않으면 새 이미지가 빠진 채 저장된다
@@ -468,9 +464,7 @@ useDeleteBlogImage(): UseMutationResult<void, ApiError, string>
 
 모양:
 
-```ts
-type ImageTileProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & { label: string; source: ReturnType<typeof getImageSource>; fallbackLabel: string }
-```
+속성은 `src/features/image-tile/image-tile.tsx` 의 `ImageTileProps` 가 기준이다.
 
 blog 편집기와 gumyo.net 의 관리 화면이 함께 쓴다. 관리 화면의 이미지 목록은 시안이 승인된 뒤에 맞춘다. 드롭다운 메뉴, 본문에 넣기, 마크다운 복사는 blog 의 `src/features/blog/editor` 에 남긴다.
 
@@ -482,12 +476,12 @@ blog 편집기와 gumyo.net 의 관리 화면이 함께 쓴다. 관리 화면의
 
 확인할 것:
 
-- [ ] `ref` 와 나머지 속성을 버튼에 넘긴다. 넘기지 않으면 `DropdownMenuTrigger asChild` 로 감쌀 수 없다
+- [x] `ref` 와 나머지 속성을 버튼에 넘긴다. 넘기지 않으면 `DropdownMenuTrigger asChild` 로 감쌀 수 없다
 - [ ] 키보드 초점과 메뉴가 열린 상태에 안쪽 테두리가 보인다
-- [ ] 이미지의 `alt` 는 비우고 이름은 버튼이 갖는다
-- [ ] 이미지를 불러오지 못하면 `fallbackLabel` 이 보인다
+- [x] 이미지의 `alt` 는 비우고 이름은 버튼이 갖는다
+- [x] 이미지를 불러오지 못하면 `fallbackLabel` 이 보인다
 - [ ] blog 의 메뉴는 `modal={false}` 를 유지한다
-- [ ] `useEditorSession` 을 읽지 않고 속성으로만 받는다
+- [x] `useEditorSession` 을 읽지 않고 속성으로만 받는다
 
 ## 외부 이미지의 최적화 주소
 

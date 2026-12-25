@@ -126,6 +126,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 공통 파일은 이 이름으로만 만든다. 새 공통 파일이 필요하면 이 표에 먼저 적는다. 중괄호는 여러 파일을 뜻한다. `post{,.action}.ts` 는 `post.ts` 와 `post.action.ts` 다.
 
+- 화면 조각의 줄은 2026-12-25 에 승인한 [화면 조각의 기준](./ui-spec.md)에 맞춰 고쳤다.
 - 쓰는 사이트는 조사에서 확인한 곳이다. 다른 공통 파일이 안에서만 쓰는 경우는 빠져 있을 수 있다. 사이트를 옮기면서 고친다.
 - gumyo 는 쓰임이 확인된 곳에만 적었다. 관리 화면의 시안이 승인되면 다시 맞춘다.
 - trender 의 세션 관련 칸은 로그인 방식이 정해진 뒤 확정한다.
@@ -141,70 +142,113 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/app/api/health/route.ts` | 컨테이너 상태 확인 | 모두 |
 | `src/app/i18n/request.ts` | 사이트별 문구와 시간대 선택 | iidx-rank, trip |
 | `src/app/i18n/next-intl.d.ts` | 네 사이트를 모두 받는 문구 타입 | iidx-rank, scan-cropper, storage, trip |
-| `src/widgets/login/social-login-panel.tsx` | hub 계정 소셜 로그인 화면 | blog, calendar, gumyo, storage |
+| `src/widgets/login/login-provider-param.constant.ts` | 실패한 로그인 제공자를 싣는 주소 값의 이름 | blog, calendar, gumyo, storage, trender |
+| `src/widgets/login/social-login-panel.tsx` | hub 계정 소셜 로그인 화면 | blog, calendar, gumyo, storage, trender |
 | `src/widgets/post/post-admin-menu.client.tsx` | 글 관리 메뉴와 데이터 연결 | blog, gumyo |
 | `src/features/account-menu/account-menu.tsx` | 계정 메뉴 | blog, gumyo, iidx-rank, storage, trip |
+| `src/features/account-menu/account-summary.tsx` | 계정 메뉴 맨 위의 사용자 요약 | blog, gumyo, iidx-rank, storage, trip |
+| `src/features/ai-chat/ai-chat-cancel-button.tsx` | 답변을 멈추는 칸 | calendar, trip |
 | `src/features/ai-chat/ai-chat-input.tsx` | 질문 입력창 | calendar, trip |
 | `src/features/ai-chat/ai-chat-message-list.tsx` | 대화 목록 | calendar, trip |
 | `src/features/ai-chat/ai-chat-message.tsx` | 말풍선 하나 | calendar, trip |
+| `src/features/ai-chat/ai-chat-model-bar.tsx` | 제공자, 모델, 추론 강도를 고르는 막대 | calendar, trip |
 | `src/features/app-shell/app-shell.tsx` | 접히는 사이드바와 본문 틀 | gumyo, iidx-rank, trip |
 | `src/features/app-shell/app-sidebar-trigger.tsx` | 사이드바 여닫기 버튼 | gumyo, iidx-rank, trip |
-| `src/features/app-shell/page-frame.tsx` | 제목 막대와 스크롤 본문 | gumyo, iidx-rank |
+| `src/features/app-shell/page-frame-bar.tsx` | 셸 안에서만 위에 붙는 제목 막대 | gumyo, iidx-rank, trip |
+| `src/features/app-shell/page-frame.tsx` | 제목 막대와 스크롤 본문 | gumyo, iidx-rank, trip |
+| `src/features/app-shell/sidebar-cell-class.constant.ts` | 사이드바 바닥 칸의 클래스 | gumyo, iidx-rank, trip |
+| `src/features/app-shell/sidebar-footer.tsx` | 사이드바 바닥의 테마, 언어, 계정 칸 | gumyo, iidx-rank, trip |
+| `src/features/app-shell/sidebar-nav-link.tsx` | 사이드바 메뉴 한 줄 | gumyo, iidx-rank, trip |
 | `src/features/app-shell/sidebar-nav.tsx` | 사이드바 메뉴 | gumyo, iidx-rank, trip |
 | `src/features/app-shell/use-app-sidebar.tsx` | 사이드바 상태 | gumyo, iidx-rank, trip |
-| `src/features/auth/auth-card.tsx` | 로그인과 가입 카드 틀 | calendar, gumyo, storage, trip |
+| `src/features/attachment-images/attachment-images.tsx` | 작은 그림 묶음과 크게 보기 | blog, gumyo, trip |
+| `src/features/auth/google-icon.tsx` | Google 아이콘 | calendar, gumyo, storage |
+| `src/features/auth/login-action-row-class.constant.ts` | 로그인 버튼 줄의 배치 클래스 | blog, calendar, gumyo, iidx-rank, storage, trender, trip |
+| `src/features/auth/login-feature-list.tsx` | 로그인 화면 오른쪽의 사이트 소개 | calendar, gumyo, storage, trender, trip |
 | `src/features/auth/login-form.tsx` | 아이디와 비밀번호 로그인 폼 | iidx-rank, trip |
-| `src/features/auth/social-sign-in-buttons.tsx` | 소셜 로그인 버튼 묶음 | blog, calendar, gumyo, iidx-rank, storage, trip |
+| `src/features/auth/login-layout.tsx` | 로그인과 가입 화면의 두 칸 배치 | blog, calendar, gumyo, storage, trender, trip |
+| `src/features/auth/naver-icon.tsx` | 네이버 아이콘 | iidx-rank, trip |
+| `src/features/auth/social-sign-in-buttons.tsx` | 소셜 로그인 버튼 묶음 | blog, calendar, gumyo, iidx-rank, storage, trender, trip |
 | `src/features/blocked-user-list/blocked-user-list.tsx` | 차단한 사용자 목록 | iidx-rank, trip |
 | `src/features/board/post-form.tsx` | 게시글 작성 폼 | iidx-rank, trip |
-| `src/features/board/post-header.tsx` | 게시글 머리글 | iidx-rank, trip |
-| `src/features/board/post-line.tsx` | 게시글 압축 행 | iidx-rank, trip |
-| `src/features/board/post-row.tsx` | 게시글 목록 행 | iidx-rank, trip |
+| `src/features/board/post-header.tsx` | 게시글 머리글 | blog, iidx-rank, trender, trip |
+| `src/features/board/post-option-field.tsx` | 글 종류와 연결할 여행 고르기 | iidx-rank, trip |
+| `src/features/board/post-row.tsx` | 게시판의 글 행. `ledger-row.tsx` 를 쓴다 | iidx-rank, trip |
 | `src/features/caldav-profile-dialog/caldav-profile-dialog.tsx` | CalDAV 연결 정보 대화상자 | calendar, gumyo |
+| `src/features/caldav-profile-dialog/caldav-profile-form.tsx` | CalDAV 연결 정보의 입력과 복사 | calendar, gumyo |
+| `src/features/caldav-profile-dialog/create-caldav-profile.ts` | CalDAV 프로필 파일의 내용 | calendar, gumyo |
+| `src/features/calendar-event-form/calendar-color-field.tsx` | 색 고르기 필드 | calendar, gumyo |
+| `src/features/calendar-event-form/calendar-event-date-row.tsx` | 시작이나 끝의 날짜와 시각 한 줄 | calendar, gumyo |
 | `src/features/calendar-event-form/calendar-event-fields.tsx` | 일정 입력 필드 | calendar, gumyo |
+| `src/features/calendar-event-form/calendar-text-field.tsx` | 한 줄 입력 필드 | calendar, gumyo |
 | `src/features/calendar-group-form/calendar-group-fields.tsx` | 일정 그룹의 이름과 색 필드 | calendar, gumyo |
 | `src/features/comment/comment-form.tsx` | 댓글 입력 폼 | blog, iidx-rank, trip |
 | `src/features/comment/comment-item.tsx` | 댓글 한 줄 | blog, iidx-rank, trip |
+| `src/features/comment/comment-layout.constant.ts` | 댓글 폼 자리의 높이와 답글 들여쓰기 | blog, iidx-rank, trip |
 | `src/features/comment/comment-manage-menu.client.tsx` | 댓글 숨김과 삭제 메뉴 | blog, gumyo |
+| `src/features/comment/comment-section.tsx` | 댓글 구역의 머리, 폼, 목록, 상태 | blog, iidx-rank, trip |
 | `src/features/comment/comment-sign-in-prompt.tsx` | 댓글 로그인 안내 | blog, iidx-rank, trip |
+| `src/features/folder-picker/folder-picker-form.tsx` | 폴더 목록과 고르기 | gumyo, storage |
+| `src/features/folder-picker/folder-picker-skeleton.tsx` | 폴더 목록의 로딩 뼈대 | gumyo, storage |
 | `src/features/folder-picker/folder-picker.tsx` | 옮길 폴더 고르기 | gumyo, storage |
-| `src/features/image-field/image-field.tsx` | 이미지 한 장 설정 필드 | iidx-rank, trip |
+| `src/features/image-field/image-field.tsx` | 설정 화면의 사진 행 | iidx-rank, trip |
 | `src/features/image-tile/image-tile.tsx` | 이미지 라이브러리 타일 | blog, gumyo |
 | `src/features/issued-secret/issued-secret.tsx` | 발급한 비밀 값 한 번 보이기 | gumyo, trip |
 | `src/features/landing/feature-cell.tsx` | 기능 설명 칸 | calendar, scan-cropper, storage, trip |
 | `src/features/landing/feature-grid.tsx` | 기능 설명 격자 | calendar, scan-cropper, storage, trip |
 | `src/features/landing/landing-cta.tsx` | 소개 화면 끝의 시작 유도 | calendar, storage, trip |
 | `src/features/landing/landing-hero.tsx` | 소개 화면 첫 구역 | calendar, scan-cropper, storage, trip |
-| `src/features/landing/section-heading.tsx` | 소개 화면 구역 머리 | storage, trip |
+| `src/features/landing/landing-split.tsx` | 왼쪽 글 칸과 오른쪽 내용으로 나누는 구역 | calendar, scan-cropper, storage, trip |
+| `src/features/landing/lead-text.tsx` | 구역 막대 아래의 첫 문장과 설명 | calendar, scan-cropper, storage, trip |
+| `src/features/landing/step-list.tsx` | 번호가 있는 단계 목록 | scan-cropper, trip |
 | `src/features/legal-document/legal-document.tsx` | 약관과 방침의 본문 틀 | gumyo, iidx-rank, trip |
 | `src/features/legal-document/legal-list.tsx` | 약관 글머리 목록 | gumyo, iidx-rank |
 | `src/features/legal-document/legal-section.tsx` | 약관 절 | gumyo, iidx-rank |
+| `src/features/markdown/create-anchor-mover.ts` | 없어지는 요소의 id 를 남는 요소로 옮기기 | blog, trender |
+| `src/features/markdown/hast-block.ts` | 블록 요소인지 판별 | blog, trender |
+| `src/features/markdown/heading-tag-pattern.constant.ts` | 제목 태그를 찾는 정규식 | blog, trender |
 | `src/features/markdown/markdown-*.tsx` | 마크다운 요소별 표시 | blog, trender |
+| `src/features/markdown/markdown-class-name.constant.ts` | 변환 단계와 화면이 함께 쓰는 클래스 이름 | blog, trender |
 | `src/features/markdown/markdown-image-sizes.ts` | 본문 그림의 크기 계산 | blog, trender |
 | `src/features/markdown/markdown-sanitize-schema.constant.ts` | 정화 목록 | blog, trender |
+| `src/features/markdown/markdown.type.ts` | 문구와 그림 정보의 타입 | blog, trender |
+| `src/features/markdown/read-hash-link-target.ts` | 본문 안 링크가 가리키는 id 읽기 | blog, trender |
 | `src/features/markdown/rehype-*.ts` | 본문 변환과 정화 단계 | blog, trender |
 | `src/features/markdown/render-html.ts` | 외부 HTML 본문 렌더링 | trender |
 | `src/features/markdown/render-markdown.ts` | 마크다운 본문 렌더링 | blog, trender |
 | `src/features/markdown/toc.type.ts` | 목차 타입 | blog, trender |
+| `src/features/markdown/wrap-lines.ts` | 블록 안의 글을 줄마다 감싸기 | blog, trender |
 | `src/features/name-dialog/name-dialog.tsx` | 이름 입력 대화상자 | gumyo, storage |
+| `src/features/name-dialog/name-form.tsx` | 이름 입력 폼 | gumyo, storage |
 | `src/features/og/fit-og-headline.ts` | OG 제목 크기 맞춤 | blog, calendar, trip |
 | `src/features/og/measure-og-text.ts` | OG 글자 폭 계산 | blog, calendar, trip |
 | `src/features/og/og-fact.tsx` | OG 정보 칸 | blog, calendar, trip |
 | `src/features/og/og-frame-layout.constant.ts` | OG 틀 치수 | blog, calendar, trip |
 | `src/features/og/og-frame.tsx` | OG 이미지 틀 | blog, calendar, trip |
+| `src/features/option-combobox/option-combobox.tsx` | 검색해서 고르는 상자 | blog, gumyo, trip |
+| `src/features/option-combobox/option-row.tsx` | 검색 목록의 한 줄 | blog, gumyo, trip |
 | `src/features/post-flags/post-flags.tsx` | 글 공개, 고정 같은 상태 전환 | blog, gumyo |
-| `src/features/profile-header/profile-header.tsx` | 공개 프로필 머리글 | iidx-rank, trip |
+| `src/features/profile-header/profile-header.tsx` | 공개 프로필의 64px 띠 | iidx-rank, trip |
 | `src/features/reaction-toggle/reaction-toggle.tsx` | 좋아요와 북마크 버튼 | trender, trip |
 | `src/features/rich-text/create-event-channel.ts` | 편집기 안의 이벤트 전달 | iidx-rank, trip |
+| `src/features/rich-text/get-rich-text-heading.ts` | 저장된 제목 단계에 맞는 태그와 `data-level` | iidx-rank, trip |
+| `src/features/rich-text/get-youtube-embed-source.ts` | 유튜브 주소를 재생기 주소로 바꾸기 | iidx-rank, trip |
+| `src/features/rich-text/move-cursor-after-block.ts` | 넣은 그림이나 영상 다음 문단으로 커서 옮기기 | iidx-rank, trip |
 | `src/features/rich-text/pasted-html.ts` | 붙여넣은 HTML 정리 | iidx-rank, trip |
 | `src/features/rich-text/rich-text-content.tsx` | Tiptap 본문 출력 | iidx-rank, trip |
 | `src/features/rich-text/rich-text-editor.tsx` | Tiptap 편집기 | iidx-rank, trip |
+| `src/features/rich-text/rich-text-editor.type.ts` | 편집기 파일들이 함께 쓰는 타입 | iidx-rank, trip |
 | `src/features/rich-text/rich-text-heading-view.ts` | 편집기 제목 표시 | iidx-rank, trip |
 | `src/features/rich-text/rich-text-image-alt-popover.tsx` | 이미지 설명 입력 | iidx-rank, trip |
+| `src/features/rich-text/rich-text-popover-field.tsx` | 도구 줄의 작은 창에 넣는 입력 하나 | iidx-rank, trip |
+| `src/features/rich-text/rich-text-status-bar.tsx` | 편집기 아래의 글자 수와 그림 수 | iidx-rank, trip |
+| `src/features/rich-text/rich-text-toggle-action.constant.ts` | 켜고 끄는 서식의 표 | iidx-rank, trip |
 | `src/features/rich-text/rich-text-toolbar.tsx` | 편집기 도구 줄 | iidx-rank, trip |
 | `src/features/rich-text/rich-text-url-popover.tsx` | 링크 주소 입력 | iidx-rank, trip |
+| `src/features/site-footer/site-footer-link-section.tsx` | 바닥글의 링크 묶음 | blog |
 | `src/features/site-footer/site-footer.tsx` | 바닥글 | blog, calendar, storage, trip |
-| `src/features/site-header/site-nav.client.tsx` | 머리글 메뉴 | blog, trender |
+| `src/features/site-header/login-cell.tsx` | 머리글과 사이드바의 로그인 칸 | blog, calendar, iidx-rank, storage, trender, trip |
+| `src/features/site-header/site-nav.client.tsx` | 머리글 메뉴 | blog, calendar, trender, trip |
 | `src/features/site-settings-form/*.{ts,tsx}` | 블로그 사이트 설정 폼 | blog, gumyo |
 | `src/features/web-resume/*.{ts,tsx}` | 웹 이력서 화면과 편집 조각 | gumyo, resume |
 | `src/entities/ai/ai.{api,query,type}.ts` | hub AI 연결, 모델, 대화 | calendar, gumyo |
@@ -351,78 +395,122 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/styles/prose.css` | 본문 글 스타일 | blog, iidx-rank, trender, trip |
 | `src/shared/styles/shell.css` | 머리글을 뺀 화면 높이 | blog, scan-cropper, storage, trip |
 | `src/shared/ui/action-alert.tsx` | 제목과 버튼이 있는 알림 | blog, gumyo, iidx-rank, trender |
-| `src/shared/ui/action-menu.tsx` | 더보기 메뉴 | blog, gumyo, trip |
-| `src/shared/ui/author-chip.tsx` | 작성자 한 줄 | iidx-rank, trip |
-| `src/shared/ui/bar-icon-button.tsx` | 막대의 아이콘 버튼 | blog, calendar, iidx-rank, keyboard-studio, storage, trender, trip |
+| `src/shared/ui/action-menu.tsx` | 더보기 메뉴 | blog, gumyo, iidx-rank, trip |
+| `src/shared/ui/author-chip.tsx` | 24px 아바타와 이름 한 줄 | trip |
+| `src/shared/ui/banner-frame.tsx` | 대문 띠 128px 과 자르기 | iidx-rank, trip |
+| `src/shared/ui/bar-button.tsx` | 막대를 채우는 글자 칸 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
+| `src/shared/ui/bar-cell-class.constant.ts` | 막대 칸의 선, 상태, 스크롤 클래스 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
+| `src/shared/ui/bar-icon-button.tsx` | 막대의 그림 칸과 툴팁 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/bar-link-group.tsx` | 주소로 고르는 링크 묶음 | trender, trip |
 | `src/shared/ui/bar-link.tsx` | 막대 안의 링크 한 칸 | blog, trender, trip |
 | `src/shared/ui/bar-sheet.tsx` | 제목 막대가 있는 시트 | calendar, gumyo, iidx-rank, storage, trip |
-| `src/shared/ui/brand-mark.tsx` | 사이트 이름 옆의 사각 칸 | scan-cropper, storage |
+| `src/shared/ui/bar-strip.tsx` | 가로로 스크롤되고 켜진 칸을 보이게 하는 묶음 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
+| `src/shared/ui/bottom-bar.tsx` | 화면 아래 막대 틀 | blog, gumyo, iidx-rank, storage, trip |
+| `src/shared/ui/brand-link.tsx` | 사이트 이름 링크 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/busy-button.tsx` | 처리 중을 보이는 버튼 | blog, calendar, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
-| `src/shared/ui/cell-button.tsx` | 줄을 채우는 버튼 | trip |
-| `src/shared/ui/character-count.tsx` | 글자 수 표시 | blog, iidx-rank |
+| `src/shared/ui/cell-focus.ts` | 키보드 초점 판별과 잘린 칸 보이기 | blog, calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
+| `src/shared/ui/character-count.tsx` | 글자 수 표시 | blog, calendar, iidx-rank, trip |
 | `src/shared/ui/checkbox-field.tsx` | 라벨이 있는 체크박스 | blog, calendar, iidx-rank, trip |
-| `src/shared/ui/close-bar-button.tsx` | 머리 줄의 닫기 칸 | calendar, storage |
+| `src/shared/ui/close-bar-button.tsx` | 머리 줄의 닫기 칸 | calendar, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/color-picker.tsx` | 정해진 색 고르기 | calendar, gumyo |
 | `src/shared/ui/color-swatch.tsx` | 장식용 색 견본 | calendar, gumyo, iidx-rank, keyboard-studio, scan-cropper, trip |
+| `src/shared/ui/condition-bar.tsx` | 켜진 거르기 조건 줄 | blog, gumyo, iidx-rank, trender, trip |
 | `src/shared/ui/confirm-dialog.tsx` | 확인 대화상자 | blog, calendar, gumyo, iidx-rank, scan-cropper, storage, trip |
+| `src/shared/ui/copy-button.tsx` | 복사하고 결과를 알리는 버튼 | badge, blog, calendar, gumyo, keyboard-studio, trip |
 | `src/shared/ui/count-text.tsx` | 개수 표시 | blog, iidx-rank, luck, trender, trip |
-| `src/shared/ui/date-input.tsx` | 날짜 입력 | blog, gumyo |
+| `src/shared/ui/date-input.tsx` | 날짜 입력 | blog, calendar, gumyo, trip |
+| `src/shared/ui/dialog-form.tsx` | 취소와 제출이 있는 대화상자의 폼 | calendar, gumyo, storage |
+| `src/shared/ui/editor-toolbar-button.tsx` | 편집기 도구 줄의 칸 | blog, iidx-rank, trip |
+| `src/shared/ui/editor-toolbar.tsx` | 편집기 도구 줄 틀 | blog, iidx-rank, trip |
+| `src/shared/ui/empty-state.tsx` | 빈 화면 | blog, gumyo, iidx-rank, keyboard-studio, scan-cropper, storage, trender, trip |
 | `src/shared/ui/external-anchor.tsx` | 새 탭으로 여는 링크 | iidx-rank, resume, trip |
-| `src/shared/ui/fact-list.tsx` | 이름 왼쪽, 값 오른쪽 목록 | blog, iidx-rank, storage |
-| `src/shared/ui/fact-tiles.tsx` | 이름 위, 값 아래 칸 | blog, iidx-rank, keyboard-studio, trip |
+| `src/shared/ui/fact-list.tsx` | 이름 왼쪽, 값 오른쪽 목록 | blog, gumyo, iidx-rank, storage, trip |
+| `src/shared/ui/fact-tiles.tsx` | 이름 위, 값 아래 칸 | blog, iidx-rank, keyboard-studio, scan-cropper, trender, trip |
+| `src/shared/ui/file-drop-overlay.tsx` | 파일을 끄는 동안 덮는 안내 | gumyo, scan-cropper, storage |
 | `src/shared/ui/file-picker-input.tsx` | 숨긴 파일 선택 입력 | blog, iidx-rank, keyboard-studio, scan-cropper, storage, trip |
+| `src/shared/ui/filter-bar.tsx` | 거르기 막대 틀 | blog, gumyo, iidx-rank, storage, trender, trip |
 | `src/shared/ui/fonts.ts` | 고정폭 글꼴 불러오기 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, scan-cropper, storage, trender, trip |
 | `src/shared/ui/form-field.tsx` | 라벨, 도움말, 오류가 있는 필드 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, storage, trip |
-| `src/shared/ui/github-icon.ts` | GitHub 아이콘 | blog, calendar, scan-cropper, storage |
+| `src/shared/ui/format-count.ts` | 수의 천 단위 구분 | blog, iidx-rank, luck, trender, trip |
+| `src/shared/ui/github-icon.ts` | GitHub 아이콘 | blog, calendar, iidx-rank, scan-cropper, storage, trip |
+| `src/shared/ui/icon-count.tsx` | 그림과 수 | blog, iidx-rank, trip |
 | `src/shared/ui/infinite-list-end.tsx` | 이어 불러오는 목록의 끝 | blog, trender |
 | `src/shared/ui/json-ld-script.tsx` | JSON-LD script 태그 | blog, iidx-rank, keyboard-studio, resume, scan-cropper, trip |
+| `src/shared/ui/labeled-progress.tsx` | 이름과 백분율이 있는 진행 막대 | iidx-rank, storage, trip |
 | `src/shared/ui/labeled-slider.tsx` | 이름과 값이 있는 슬라이더 | iidx-rank, scan-cropper |
+| `src/shared/ui/ledger-row.tsx` | 글과 기사 목록의 행 | blog, iidx-rank, trender, trip |
 | `src/shared/ui/line-clip-frame.tsx` | 겹친 선을 잘라 내는 틀 | blog, calendar, luck, storage, trender, trip |
-| `src/shared/ui/line-grid.tsx` | 선으로 나눈 격자 | blog, trender |
+| `src/shared/ui/line-grid.tsx` | 선으로 나눈 격자 | blog, calendar, scan-cropper, storage, trip |
 | `src/shared/ui/link-pending.tsx` | 이동 대기 표시 | blog, trender |
-| `src/shared/ui/list-row.tsx` | 행 전체가 링크인 목록 행 | blog, iidx-rank, trender, trip |
+| `src/shared/ui/list-row-height.constant.ts` | 목록 행의 높이 | blog, calendar, gumyo, iidx-rank, storage, trender, trip |
+| `src/shared/ui/list-row-link.constant.ts` | 행 전체를 덮는 링크의 클래스 | blog, calendar, gumyo, iidx-rank, storage, trender, trip |
+| `src/shared/ui/list-row.tsx` | 홈과 옆 칸의 짧은 행 | blog, calendar, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/list-skeleton.tsx` | 목록 로딩 뼈대 | gumyo, iidx-rank, trender, trip |
-| `src/shared/ui/load-error.tsx` | 조회 실패 안내 | blog, gumyo, iidx-rank, storage, trender, trip |
+| `src/shared/ui/load-error.tsx` | 조회 실패 안내 | blog, calendar, gumyo, iidx-rank, keyboard-studio, storage, trender, trip |
 | `src/shared/ui/loading-region.tsx` | 이름이 있는 로딩 구역 | iidx-rank, storage, trender, trip |
-| `src/shared/ui/locale-dropdown.tsx` | 언어 선택 메뉴 | iidx-rank, storage, trip |
-| `src/shared/ui/option-select.tsx` | 선택 상자 | calendar, iidx-rank, keyboard-studio, trip |
-| `src/shared/ui/overlay-bar.tsx` | 시트와 대화상자의 머리 줄 | calendar, storage |
+| `src/shared/ui/locale-dropdown.tsx` | 언어 칸과 메뉴 | iidx-rank, scan-cropper, storage, trip |
+| `src/shared/ui/option-select.tsx` | 글자뿐인 선택 상자 | calendar, gumyo, iidx-rank, keyboard-studio, trender, trip |
+| `src/shared/ui/overlay-bar.tsx` | 시트와 옆 패널의 머리 줄 | calendar, gumyo, iidx-rank, storage, trip |
+| `src/shared/ui/page-bar-back.tsx` | 목록으로 돌아가는 첫 칸 | blog, gumyo, iidx-rank, trender, trip |
+| `src/shared/ui/page-bar-trail.tsx` | 제목 막대의 위치 표시 | blog, gumyo, iidx-rank, trender, trip |
 | `src/shared/ui/page-bar.tsx` | 화면 제목 막대 | blog, gumyo, iidx-rank, storage, trender, trip |
+| `src/shared/ui/page-nav-link.tsx` | 쪽 이동 막대의 링크나 버튼 한 칸 | blog, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/page-nav.tsx` | 쪽 이동 막대 | blog, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/page-notice.tsx` | 오류와 404 의 전체 안내 | 모두 |
-| `src/shared/ui/page-scroll-tools.tsx` | 스크롤 표시와 맨 위로 | blog, iidx-rank, resume, storage, trender |
+| `src/shared/ui/page-scroll-tools.tsx` | 스크롤 표시와 맨 위로 | blog, calendar, iidx-rank, resume, scan-cropper, storage, trender, trip |
 | `src/shared/ui/password-input.tsx` | 비밀번호 입력 | iidx-rank, trip |
+| `src/shared/ui/percent-text.tsx` | 백분율 표시 | iidx-rank, storage, trip |
 | `src/shared/ui/plain-text.tsx` | 사용자가 쓴 평문 출력 | blog, calendar, iidx-rank, trip |
 | `src/shared/ui/prose.tsx` | 본문 글 틀 | blog, iidx-rank, trender, trip |
-| `src/shared/ui/radio-menu-group.tsx` | 드롭다운 안의 하나 고르기 | blog, iidx-rank, storage, trip |
-| `src/shared/ui/retry-button.tsx` | 다시 시도 버튼 | blog, gumyo, iidx-rank, storage, trender, trip |
-| `src/shared/ui/search-form.tsx` | 목록 검색 폼 | blog, trender, trip |
-| `src/shared/ui/section-bar.tsx` | 구역 제목 막대 | badge, blog, iidx-rank, keyboard-studio, luck, trender, trip |
+| `src/shared/ui/radio-menu-group.tsx` | 드롭다운 안의 하나 고르기 | blog, iidx-rank, scan-cropper, storage, trip |
+| `src/shared/ui/ratio-text.tsx` | 몇 중 몇 표시 | blog, iidx-rank, keyboard-studio, storage, trip |
+| `src/shared/ui/refresh-region.tsx` | 다시 불러오는 동안 이전 결과를 흐리게 두는 구역 | blog, gumyo, iidx-rank, storage, trender, trip |
+| `src/shared/ui/retry-button.tsx` | 다시 시도 버튼 | blog, calendar, gumyo, iidx-rank, keyboard-studio, storage, trender, trip |
+| `src/shared/ui/row-list.tsx` | 행 목록의 틀과 맺음선 | blog, calendar, gumyo, iidx-rank, storage, trender, trip |
+| `src/shared/ui/row-table.tsx` | 행 높이를 고정한 표 | gumyo, iidx-rank, keyboard-studio, trip |
+| `src/shared/ui/save-bar.tsx` | 저장 상태와 되돌리기, 저장 | blog, gumyo, iidx-rank, storage, trip |
+| `src/shared/ui/search-form.tsx` | 목록 검색 폼 | blog, gumyo, trender, trip |
+| `src/shared/ui/section-bar.tsx` | 구역 제목 막대 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, scan-cropper, storage, trender, trip |
 | `src/shared/ui/section-more-link.tsx` | 구역의 더 보기 링크 | blog, iidx-rank, trender, trip |
-| `src/shared/ui/section.tsx` | 제목 막대가 있는 구역 | badge, blog, iidx-rank, keyboard-studio, luck, trender, trip |
+| `src/shared/ui/section.tsx` | 제목 막대가 있는 구역 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, scan-cropper, storage, trender, trip |
 | `src/shared/ui/segmented-control.tsx` | 펼친 하나 고르기 | blog, iidx-rank, keyboard-studio, scan-cropper, storage, trip |
-| `src/shared/ui/shortcut-kbd.tsx` | 단축키 표기 | blog, trip |
+| `src/shared/ui/settings-row.tsx` | 설정 화면의 행 | blog, gumyo, iidx-rank, storage, trip |
+| `src/shared/ui/shortcut-kbd.tsx` | 단축키 표기 | blog, iidx-rank, storage, trip |
 | `src/shared/ui/site-document.tsx` | html 과 body 틀 | 모두 |
 | `src/shared/ui/site-header.tsx` | 사이트 머리글 틀 | badge, blog, calendar, keyboard-studio, luck, scan-cropper, storage, trender, trip |
 | `src/shared/ui/site-main.tsx` | 공개 화면 본문 틀 | blog, storage, trip |
+| `src/shared/ui/submit-dialog.tsx` | 요청이 끝날 때까지 닫히지 않는 대화상자 | gumyo, storage |
 | `src/shared/ui/swatch-radio-item.tsx` | 누르는 색 견본 | calendar, gumyo |
+| `src/shared/ui/swatch-select.tsx` | 색 견본이 있는 선택 상자 | calendar, gumyo, trip |
 | `src/shared/ui/switch-field.tsx` | 라벨이 있는 스위치 | blog, iidx-rank, keyboard-studio, trip |
-| `src/shared/ui/theme-button.tsx` | 테마 전환 버튼 | blog, keyboard-studio, storage, trender, trip |
-| `src/shared/ui/timestamp.tsx` | time 요소로 시각 표시 | blog, iidx-rank, trender, trip |
+| `src/shared/ui/tag-badges.tsx` | 본문 끝의 태그 묶음 | blog, trender |
+| `src/shared/ui/theme-button.tsx` | 테마 칸 | blog, calendar, gumyo, iidx-rank, keyboard-studio, storage, trender, trip |
+| `src/shared/ui/theme-mode.constant.ts` | 테마 세 단계의 순서 | blog, calendar, gumyo, iidx-rank, keyboard-studio, storage, trender, trip |
+| `src/shared/ui/time-select.tsx` | 시와 분 고르기 | blog, calendar, gumyo |
+| `src/shared/ui/timestamp.tsx` | time 요소로 한국 시각 표시 | blog, calendar, gumyo, iidx-rank, trender, trip |
+| `src/shared/ui/unsaved-changes-guard.tsx` | 저장하지 않고 떠날 때 묻기 | blog, gumyo, iidx-rank, storage, trip |
 | `src/shared/ui/user-avatar.tsx` | 사용자 아바타 | blog, gumyo, iidx-rank, storage, trip |
-| `src/shared/ui/user-identity.tsx` | 아바타, 이름, 보조 줄 | blog, gumyo, iidx-rank, storage, trip |
+| `src/shared/ui/user-identity.tsx` | 아바타와 두 줄 | blog, gumyo, iidx-rank, storage, trip |
+| `src/shared/ui/user-row.tsx` | 사용자 행 | gumyo, iidx-rank, trip |
 
 이름만으로 드러나지 않는 점은 다음과 같다.
 
 - `site-providers.client.tsx` 는 테마, 조회, 툴팁, 알림, 단축키를 속성으로 켜고 끈다. 테마 저장 키와 기본값은 필수 속성이다. iidx-rank 는 `iidx-rank-theme` 와 dark, 나머지는 `theme` 와 system 이다. resume 과 scan-cropper 는 테마를 켜지 않는다.
-- `page-nav.tsx` 는 Sharpening 의 `Pagination` 과 `PaginationLink` 로 만들고 문구와 링크 컴포넌트를 속성으로 받는다. Sharpening 의 `Paginator` 는 링크 컴포넌트와 문구를 받지 않는다. 전체 쪽 수가 0 이면 번호를 그리지 않는다. blog 처럼 `leading` 을 넘긴 곳은 그 칸만 남는다.
-- 주소가 바뀌면 `bar-link.tsx` 와 `bar-link-group.tsx`, 상태만 바뀌면 `segmented-control.tsx`, 드롭다운 안에서는 `radio-menu-group.tsx`, 선택 상자는 `option-select.tsx` 를 쓴다.
+- `page-nav.tsx` 는 Sharpening 의 `Pagination` 과 `PaginationLink` 로 만들고 문구와 링크 컴포넌트를 속성으로 받는다. Sharpening 의 `Paginator` 는 링크 컴포넌트와 왼쪽 칸을 받지 않는다. 전체 쪽 수가 0 이면 번호를 그리지 않는다. blog 처럼 `leading` 을 넘긴 곳은 그 칸만 남는다.
+- 주소가 바뀌면 `bar-link.tsx` 와 `bar-link-group.tsx`, 상태만 바뀌면 `segmented-control.tsx`, 드롭다운 안에서는 `radio-menu-group.tsx` 를 쓴다. 거르기와 정렬은 채운 모양, 화면을 바꾸는 탭은 아래 선 모양이고 `bar-link-group.tsx` 의 `variant` 로 고른다.
+- 선택 상자는 항목이 글자뿐이면 `option-select.tsx`(운영체제 목록), 색이 있으면 `swatch-select.tsx`, 검색이 필요하면 `option-combobox.tsx` 를 쓴다.
+- 목록의 행은 넷이다. 글과 기사는 `ledger-row.tsx`, 홈과 옆 칸의 짧은 목록은 `list-row.tsx`, 사람은 `user-row.tsx`, 표는 `row-table.tsx` 를 쓴다. 틀은 `row-list.tsx` 가 맡는다.
+- 막대 안의 버튼은 글자가 있으면 `bar-button.tsx`, 그림뿐이면 `bar-icon-button.tsx` 다. trip 의 `CellButton` 은 옮기지 않는다. 폼, 대화상자, 댓글 안에 있던 것은 Sharpening `Button` 28px 로 바꾼다.
+- 저장은 `save-bar.tsx`, 글쓰기의 등록과 취소는 `bottom-bar.tsx` 에 `bar-button.tsx` 를 놓는다. 저장하지 않고 떠나는 것은 `unsaved-changes-guard.tsx` 가 묻는다.
+- `timestamp.tsx` 는 한국 시각만 쓴다. 방문자의 시간대를 쓰는 storage 의 시각은 `src/features/storage` 에 둔다.
 - `fact-list.tsx` 는 값에 배지나 버튼이 들어가거나, 두 열이거나, 긴 값을 줄바꿈해야 하는 곳에 쓴다. 한 열이고 값이 잘려도 되는 문자열이면 Sharpening 의 `LogInfoList` 를 바로 쓴다.
 - `confirm-dialog.tsx` 는 scan-cropper 에 있는 같은 이름의 파일을 바탕으로 하고 처리 중 상태를 더한다. Sharpening 의 확인 버튼은 기본이 위험 모양이다. 지우는 일이 아니면 `isDestructive` 로 끈다.
-- `section.tsx` 는 설정 화면의 구획도 맡는다. 제목 옆의 배지는 `count`, 머리 줄의 버튼은 `end`, 본문의 여백과 격자는 `contentClassName` 으로 넘긴다.
+- 요청을 보내는 대화상자는 `submit-dialog.tsx` 와 `dialog-form.tsx` 로 만든다. 이름 입력, 폴더 고르기, CalDAV 프로필이 쓴다. 확인만 묻는 창은 `confirm-dialog.tsx` 다.
+- `filter-bar.tsx` 와 `site-header.tsx` 의 스크롤 영역은 `bar-strip.tsx` 다. 넘치면 켜진 칸과 키보드로 간 칸이 보이게 옮긴다.
+- `section.tsx` 는 설정 화면의 구획도 맡는다. 제목 옆의 배지는 `meta`, 머리 줄의 버튼은 `end`, 맺음 줄은 `foot`, 본문의 여백과 격자는 `contentClassName` 으로 넘긴다.
+- `option-combobox.tsx` 는 blog 의 태그와 카테고리 선택 상자, trip 의 나라와 공항 상자를 합친 것이다. 새로 만들기, 선택 상한, 아래 줄을 선택 속성으로 받는다.
 - `folder-picker.tsx` 는 옮길 원본이 없는 새 파일이다. 폴더 목록과 고른 뒤의 동작을 속성으로 받고 조회는 `widgets` 가 맡는다. storage 는 지금 끌어서만 옮긴다. 점검 목록의 `storage-04` 를 고치면서 메뉴에 이동을 넣을 때 쓴다.
-- `account-menu.tsx` 는 로그아웃 동작을 속성으로, 사이트별 항목을 자식으로 받는다. 사용자 요약은 `user-identity.tsx` 를 쓴다.
+- `account-menu.tsx` 는 여는 칸까지 그린다. 로그아웃 동작을 속성으로, 사이트별 항목을 자식으로 받는다. 테마와 언어는 넣지 않는다.
 - `post-flags.tsx` 는 props 만 받는 화면 조각이고 `post-admin-menu.client.tsx` 는 그것에 데이터를 연결한다.
 - `route-handler.ts` 는 오류 코드별 문구를 사이트에서 받는다. 상태 코드는 던진 오류의 값을 쓴다.
 - `run-action.ts` 는 직렬화할 수 있는 객체를, `route-handler.ts` 는 `Response` 를 돌려준다. 봉투를 만드는 함수는 `api-envelope.ts` 에 하나만 둔다.
@@ -474,14 +562,23 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `shared/ui/fact-rows.tsx` | `shared/ui/fact-list.tsx` |
 | `shared/ui/stat-tile.tsx` | `shared/ui/fact-tiles.tsx` |
 | `shared/ui/file-picker-button.tsx` | `shared/ui/file-picker-input.tsx` 와 `Button` |
-| `shared/ui/site-brand.tsx` | `shared/ui/brand-mark.tsx` |
+| `shared/ui/site-brand.tsx` | `shared/ui/brand-link.tsx` |
+| `shared/ui/brand-mark.tsx` | `shared/ui/brand-link.tsx` |
+| `shared/ui/cell-button.tsx` | `shared/ui/bar-button.tsx`, `shared/ui/bar-icon-button.tsx`, `Button` |
+| `shared/ui/filter-select.tsx` | `shared/ui/option-select.tsx` |
+| `shared/ui/localized-dialog-content.tsx` | Sharpening 의 `LocaleProvider` |
 | `features/user-avatar/` | `shared/ui/user-avatar.tsx` |
 | `features/user-identity/` | `shared/ui/user-identity.tsx` |
 | `features/author-chip/` | `shared/ui/author-chip.tsx` |
 | `features/account-menu/account-menu-content.tsx` | `features/account-menu/account-menu.tsx` |
-| `features/auth/account-summary.tsx` | `shared/ui/user-identity.tsx` |
+| `features/auth/account-summary.tsx` | `features/account-menu/account-menu.tsx` |
+| `features/auth/auth-card.tsx` | `features/auth/login-layout.tsx` |
+| `features/board/post-line.tsx` | `shared/ui/list-row.tsx` |
+| `features/landing/section-heading.tsx` | `shared/ui/section-bar.tsx` 와 `features/landing/lead-text.tsx` |
 | `features/profile-image-field/` | `features/image-field/image-field.tsx` |
 | `features/ai-chat-message/` | `features/ai-chat/ai-chat-message.tsx` |
+| `features/name-dialog/submit-dialog.tsx` | `shared/ui/submit-dialog.tsx` |
+| `features/name-dialog/dialog-form.tsx` | `shared/ui/dialog-form.tsx` |
 | `features/confirm-dialog/` | `shared/ui/confirm-dialog.tsx` |
 | `features/rename-dialog/` | `features/name-dialog/name-dialog.tsx` |
 | `features/login/` | `features/auth/` |
@@ -499,12 +596,9 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `quota-bar.tsx` | storage | 관리 화면 시안에 용량 막대가 있다 | `src/features/quota-bar/` |
 | `hex-color-input.tsx` | keyboard-studio 의 `keyboard/` | badge 시안에 hex 입력이 있다 | `src/shared/ui/` |
 | `bar-count-list.tsx` | iidx-rank | trender 의 키워드 칸을 유지한다 | `src/shared/ui/` |
-| `option-combobox.tsx` | blog | 다른 사이트가 쓴다 | `src/features/option-combobox/` |
 | `create-cached-query.ts` | iidx-rank | 다른 사이트가 쓴다 | `src/shared/server/` |
 
-- `option-combobox.tsx` 는 blog 의 태그와 카테고리 선택 상자 둘을 합친 것이다. 새로 만들기, 선택 상한, 아래 줄을 선택 속성으로 받고 화살표 키 이동을 넣는다.
 - iidx-rank 의 `profile-lamp-summary` 는 두 줄 모양이라 `bar-count-list.tsx` 와 합치지 않는다.
-- `src/shared/ui/localized-dialog-content.tsx` 는 Sharpening 에 문구 속성을 추가하지 않을 때만 만든다.
 
 ## 주소와 proxy
 
@@ -572,7 +666,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 ## Sharpening 대조
 
-- `src/shared/ui` 와 `src/features` 에 새 컴포넌트를 만들 때마다 가장 가까운 Sharpening 컴포넌트, 안에서 쓰는지, 쓰지 못하는 속성을 한 줄씩 적는다. 이 표가 `docs/PROCESS.md` U7 의 완료 근거다.
+- `src/shared/ui` 와 `src/features` 에 새 컴포넌트를 만들 때마다 가장 가까운 Sharpening 컴포넌트, 안에서 쓰는지, 쓰지 못하는 속성을 [대조표](./sharpening-table.md)에 한 줄씩 적는다. 이 표가 `docs/PROCESS.md` U7 의 완료 근거다.
 - 지금 앱에서 한 번도 가져오지 않은 컴포넌트는 특히 먼저 본다: `attachment`, `calendar`, `chart`, `combobox`, `command`, `comment-thread`, `data-table`, `message`, `message-scroller`, `post-card`, `resizable`, `sidebar`.
 - 사이드바는 `Sidebar` 와 `SidebarNavItem` 을 바탕으로 만든다. 말풍선은 `Bubble` 을 쓴다.
 - `resizable` 은 두 칸만 나누므로 keyboard-studio 의 여러 칸 패널은 직접 만든 것을 유지한다. `comment-thread` 는 관리와 답글 동작을 받지 않아 댓글에는 쓰지 못한다.
@@ -837,9 +931,9 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 완료 기준:
 
-- [ ] 공통 UI 의 모든 문구를 속성으로 받는다
-- [ ] 견본 화면에서 두 테마와 390px 을 확인했다
-- [ ] 대조표에 이유 없이 직접 만든 것이 0개다
+- [x] 공통 UI 의 모든 문구를 속성으로 받는다. `src/shared/ui` 와 `src/widgets` 에는 고정된 문구가 없다. `src/features` 에는 이력서의 언어별 새 탭 안내(`new-tab-hint.constant.ts`) 하나만 있다
+- [x] 견본 화면에서 두 테마와 390px 을 확인했다. Chromium 으로만 봤다
+- [x] 대조표에 이유 없이 직접 만든 것이 0개다
 
 ## 6단계. 로그인과 hub 데이터
 

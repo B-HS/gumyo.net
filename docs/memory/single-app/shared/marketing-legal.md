@@ -17,7 +17,7 @@
 | 단계 | 만드는 것 |
 | --- | --- |
 | 7단계 | `landing-hero.tsx`, `feature-cell.tsx`, `feature-grid.tsx` |
-| 8단계 | `section-heading.tsx`, `landing-cta.tsx` |
+| 8단계 | `lead-text.tsx`, `landing-split.tsx`, `landing-cta.tsx` |
 | 9단계 | `legal-document.tsx`, `legal-section.tsx`, `legal-list.tsx` |
 | 13단계 | gumyo.net 의 정책 화면 |
 
@@ -38,18 +38,18 @@
 
 모양:
 
-- `LegalDocument: FC<PropsWithChildren<{ titleId?: string; effectiveDate: string; intro?: string }>>`
-- `LegalSection: FC<PropsWithChildren<{ id: string; title: string }>>`
-- `LegalList: FC<{ title?: string; items: readonly { id: string; text: string }[] }>`
+- `LegalDocument`: `LegalDocumentProps`. 제목, 시행일, 소개까지 그린다.
+- `LegalSection`: `LegalSectionProps`
+- `LegalList`: `LegalListProps`
 
 만드는 방법:
 
-- `LegalDocument` 는 `article` 하나다. `Typography variant='doc' asChild` 로 감싸고 `grid w-full max-w-3xl min-w-0 gap-8 break-words` 를 준다. 시행일은 `muted`, 소개는 보통 문단이다.
-- 제목 `h1` 은 `LegalDocument` 가 그리지 않는다. 사이트가 위에 두고 그 `id` 를 `titleId` 로 넘기면 `article` 의 `aria-labelledby` 가 된다.
-- iidx-rank 의 제목은 제목 막대가 그린다. 지금은 `article` 에 이름이 없다. `page-frame.tsx` 와 `LegalDocument` 에 같은 `titleId` 를 넘겨 잇는다.
-- `LegalSection` 의 제목은 `Typography variant='h2'`, `LegalList` 의 제목은 `variant='h3'` 다.
+- `LegalDocument` 는 `article` 하나다. 머리에 제목(20px, 640px 이상 24px 의 `display`), 소개, 시행일을 두고 본문은 공통 `prose.tsx` 로 감싼다. 폭을 제한하지 않는다. 여백은 16px, 640px 이상 24px 다.
+- 제목은 `LegalDocument` 가 그린다. 화면에 다른 `h1` 이 있거나 문서가 둘이면 `headingTag='h2'` 를 넘긴다. `titleId` 가 `article` 의 이름이 된다.
+- iidx-rank 의 제목 막대는 `titleTag='p'` 로 바꾼다. 본문에 제목이 있으면 막대의 글자는 제목 요소가 아니다.
+- `LegalSection` 의 제목은 blog 본문의 둘째 단계와 같은 18px 이고 `LegalList` 의 소제목은 16px, 그 위 간격은 24px 다.
 - 절을 배열로 받지 않고 자식으로 받는다. iidx-rank 의 절에는 표, 링크, 주석이 들어간다.
-- 바깥 여백은 사이트가 준다. iidx-rank 의 `p-3 pb-12`, trip 의 `p-6 md:p-10` 이 여기에 든다.
+- 바깥 여백은 사이트가 주지 않는다.
 
 사이트마다 다른 것:
 
@@ -59,20 +59,20 @@
 | trip | 글 위 | 절 제목 없는 문단 6개 | 시행일 |
 | gumyo | 글 위 | 절 7개, 목록 | 최종 업데이트 |
 
-- `effectiveDate` 는 이름표까지 붙은 완성된 문장을 받는다. 예: "시행일: 2026년 9월 12일", "최종 업데이트: 2026-03-10".
+- 시행일은 `dateLabel`(이름표), `date`(보이는 글자), `dateTime`(기계가 읽는 날짜)으로 나눠 넘긴다. 숫자뿐인 날짜만 고정폭 글꼴이다.
 - trip 은 `LegalSection` 과 `LegalList` 를 쓰지 않고 문단을 자식으로 넘긴다. 제목 없는 절을 만들려고 `title` 을 선택값으로 바꾸지 않는다.
 - trip 의 문단은 요소 하나로 묶어 지금의 간격 20px 을 유지한다.
 - trip 의 문단 키를 고르는 일과 번역은 `src/widgets/trip/legal/trip-legal-document.tsx` 가 맡는다. `TripLegalDocument: FC<{ kind: LegalDocumentKind }>` 이고 두 라우트에 겹치는 바깥 `div` 도 여기로 옮긴다.
 
 확인할 동작:
 
-- [ ] 공통 코드에 `break-keep` 이 없다. 지금 iidx-rank 의 `article` 에 있는 것은 일본어에도 걸린다. 한국어의 낱말 단위 줄바꿈은 `@sharpening/css/reset` 이 언어별로 준다
+- [x] 공통 코드에 `break-keep` 이 없다. 지금 iidx-rank 의 `article` 에 있는 것은 일본어에도 걸린다. 한국어의 낱말 단위 줄바꿈은 `@sharpening/css/reset` 이 언어별로 준다
 - [ ] iidx-rank 와 gumyo 의 한국어 문장이 낱말 중간에서 끊기지 않는다
 - [ ] 390px 폭의 일본어 화면에서 trip 약관과 iidx-rank 방침의 긴 문장이 넘치지 않는다. trip 은 reset 을 가져오지 않으므로 `break-words` 를 `LegalDocument` 가 직접 준다
 - [ ] trip 과 gumyo 의 `article` 에 제목이 이름으로 이어져 있다. trip 의 제목은 지금 글 안에 있어서 밖으로 옮기면 연결이 끊긴다
 - [ ] iidx-rank 의 절마다 `section` 의 `aria-labelledby` 와 `h2` 의 `id` 가 같다. `privacy-scope` 같은 기존 `id` 를 유지한다
 - [ ] 목록의 글머리 기호가 회색이고 긴 주소가 줄바꿈된다
-- [ ] 소제목이 없는 목록에 빈 `h3` 이 생기지 않는다
+- [x] 소제목이 없는 목록에 빈 `h3` 이 생기지 않는다
 - [ ] 화면마다 `h1` 이 있다. iidx-rank 와 trip 은 하나, gumyo 의 정책 화면은 문서마다 하나씩 둘이다
 
 ## 소개 화면의 첫 구역
@@ -87,27 +87,27 @@
 - `apps/trip/app/[locale]/(public)/developers/page.tsx` 의 첫 구역
 - `apps/scan-cropper/src/widgets/pwa-guide/pwa-guide.tsx` 의 첫 구역 글
 
-모양: `LandingHero: FC<{ eyebrow?: ReactNode; title: ReactNode; description: string; actions?: ReactNode; className?: string }>`
+모양: `LandingHeroProps`
 
 만드는 방법:
 
-- 바탕은 `section` 이고 `flex flex-col items-center justify-center gap-4 px-6 py-16 text-center` 다.
-- 머리말은 `Typography variant='eyebrow'`, 제목은 `variant='display'` 에 `max-w-2xl`, 설명은 `variant='doc'` 에 `max-w-lg` 다. `display` 의 기본 태그는 `h1` 이다.
-- 버튼 줄은 `LandingHero` 가 그린다. `mt-2 flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap` 이다. `actions` 가 없으면 그리지 않는다.
+- 바탕은 `section` 이고 모든 사이트가 왼쪽 정렬이다. `bg-card`, 여백 16px(640px 이상 24px), 간격 12px 다.
+- 머리말은 `Typography variant='eyebrow'`, 제목은 `variant='display'`, 한 줄 소개는 14px, 설명은 `variant='body'` 다. `display` 의 기본 태그는 `h1` 이다.
+- 버튼 줄은 `LandingHero` 가 그린다. 640px 미만에서는 세로로 쌓고 폭을 채운다. `actions` 가 없으면 그리지 않는다.
 
 사이트마다 다른 것:
 
-| 화면 | `className` | 머리말 | 버튼 |
-| --- | --- | --- | --- |
-| calendar 첫 화면 | `flex-1` | 있음 | 2개 |
-| calendar 소개 | `min-h-[60dvh]` | 없음 | 없음 |
-| storage | 화면에서 머리글을 뺀 높이 | 있음 | 2개 |
-| trip 개발자 안내 | 왼쪽 정렬, `bg-card` | 고정폭 글꼴 | 3개 |
-| scan-cropper 설치 안내 | 왼쪽 정렬, `p-0` | 있음 | 1개와 수정일 |
+| 화면 | 머리말 | 버튼 |
+| --- | --- | --- |
+| calendar 첫 화면 | 있음 | 2개 |
+| calendar 소개 | 없음 | 없음 |
+| storage | 있음 | 2개 |
+| trip 개발자 안내 | 있음 | 3개 |
+| scan-cropper 설치 안내 | 있음 | 1개와 수정일 |
 
 - 두 줄 제목과 강조색은 사이트가 `title` 노드로 정한다. calendar 는 둘째 줄에 `text-signal`, storage 는 `text-muted-foreground` 를 준다.
-- 왼쪽 정렬은 `items-start justify-start text-start` 로 덮는다.
-- 줄 길이 제한이 다르면 `title` 안의 요소에 준다. scan-cropper 의 `max-w-[18ch]` 가 그렇다.
+- 왼쪽 글 칸과 오른쪽 내용으로 나누는 첫 구역은 `landing-split.tsx` 로 감싼다. trip 처럼 768px 부터 두 칸이면 `isSplitFromMedium` 을 준다.
+- 줄 길이 제한은 두지 않는다.
 - storage 의 높이는 `min-h-[calc(100svh-var(--sp-dim-header-height-mobile))]` 와 `md:min-h-[calc(100svh-var(--sp-dim-header-height))]` 다. 공통 머리글의 높이가 이 토큰과 같아야 한다.
 - storage 의 문구는 브라우저의 언어 설정에서 온다. 조합은 `'use client'` 인 `src/widgets/storage/landing/storage-landing.tsx` 에서 한다.
 
@@ -141,14 +141,14 @@
 
 모양:
 
-- `FeatureCell: FC<PropsWithChildren<{ marker?: ReactNode; title: string; description?: string }>>`
-- `FeatureGrid: FC<{ items: readonly (ComponentProps<typeof FeatureCell> & { id: string })[]; className: string }>`
+- `FeatureCell`: `FeatureCellProps`
+- `FeatureGrid`: `FeatureGridProps`
 
 만드는 방법:
 
 - `FeatureCell` 은 내용만 그린다. 위에서부터 표식, 제목, 설명, 자식이고 간격은 8px 이다. 제목은 `Typography variant='h3'`, 설명은 `variant='body'` 다.
-- `FeatureGrid` 는 `ul` 이고 `grid gap-px bg-border` 다. 칸의 배경 `bg-card` 와 여백 `p-6` 은 `FeatureGrid` 의 `li` 가 갖는다. 이렇게 나눠야 trip 이 자기 `li` 안에 `FeatureCell` 만 넣을 수 있다.
-- 열 수는 `className` 으로 받는다. 칸 수가 열 수로 나누어떨어져야 한다. 모자라면 바탕색이 빈 칸으로 보인다.
+- `FeatureGrid` 는 `line-grid.tsx` 위에 그린다. 칸의 배경 `bg-card` 와 여백 `p-4` 는 `FeatureGrid` 의 `li` 가 갖는다. 이렇게 나눠야 trip 이 자기 `li` 안에 `FeatureCell` 만 넣을 수 있다.
+- 열 수는 `className` 으로 받는다. 선을 칸이 갖는 격자라 칸이 모자라도 바탕색 덩어리가 보이지 않는다.
 
 사이트마다 다른 것:
 
@@ -158,16 +158,16 @@
 | calendar 소개 | 4 | `md` 부터 2 | 없음 |
 | storage | 6 | 1, 2, 3, 6 | 아이콘 |
 | trip 기능 | 6 | 1, 2, 3 | 아이콘 |
-| trip 단계 | 3 | `md` 부터 3 | 번호 |
+| trip 단계 | 3 | `step-list.tsx` 의 순서 목록 | 번호 |
 | trip 개발자 안내 | 3, 2 | `md` 부터 3, 2 | 없음 |
-| scan-cropper 단계 | 4 | `sm` 부터 2 | 번호 |
+| scan-cropper 단계 | 4 | `step-list.tsx` 의 순서 목록 | 번호 |
 | scan-cropper 설명 | 3 | `lg` 부터 3 | 없음 |
 | scan-cropper 설치 | 3, 2 | `lg` 부터 3, 2 | 번호, 없음 |
 
 - trip 의 기능과 단계는 `FeatureGrid` 를 쓰지 않는다. 등장 효과가 있는 `li` 를 trip 이 그리고 그 안에 `FeatureCell` 을 넣는다.
-- trip 의 격자 선은 `bg-seam` 이다. trip 의 `docs/acknowledge/0042-sharpening-design-system.md` 가 정한 색이다. 개발자 안내의 `FeatureGrid` 에는 `className` 으로 덮는다.
+- trip 의 격자 선도 `border-border` 다.
 - storage 의 아이콘은 `lucide-react` 의 `HardDrive`, `Lock`, `Zap`, `Folder`, `Search`, `Smartphone` 으로 바꾼다. `weight='duotone'` 은 지운다.
-- trip 단계의 번호는 `Badge variant='secondary'` 에 `w-fit` 을 주고, scan-cropper 의 번호는 지금처럼 고정폭 글꼴의 강조색으로 그린다.
+- 단계의 번호는 `step-list.tsx` 가 고정폭 11px 로 그린다. trip 의 등장 효과는 `contentComponent` 로 행 안의 내용에만 준다.
 - 설치 안내의 순서 목록과 주석, 개발자 안내의 코드 한 줄은 `FeatureCell` 의 자식으로 넣는다.
 
 확인할 동작:
@@ -175,7 +175,7 @@
 - [ ] trip 의 기능 칸은 `Reveal as='li'` 로 하나씩 늦게 나타난다
 - [ ] trip 의 단계는 순서 목록 `ol` 이다. `StaggerList as='ol'` 과 `StaggerItem as='li'` 를 유지한다
 - [ ] trip 의 칸이 나타나기 전에 격자의 바탕색이 큰 덩어리로 보이지 않는다. 보이면 바탕을 `bg-card` 로 두고 칸마다 그림자로 선을 그린다
-- [ ] 아이콘에 `aria-hidden` 이 있다
+- [x] 아이콘에 `aria-hidden` 이 있다
 - [ ] 제목 단계가 건너뛰지 않는다. calendar 의 두 화면은 칸 제목이 `h2` 에서 `h3` 이 되므로 격자 앞에 `sr-only` 인 `h2` 를 둔다
 - [ ] trip 개발자 안내의 두 격자와 scan-cropper 설치 안내의 아래 2칸 앞에도 `sr-only` 인 `h2` 가 있다. 새 문구는 세 언어에 모두 넣는다
 - [ ] 390px, 768px, 1280px, 1920px 에서 빈 칸과 두 겹 선이 없다
@@ -184,33 +184,29 @@
 
 ## 소개 화면의 구역 머리
 
-새 파일: `src/features/landing/section-heading.tsx`
+새 파일: `src/features/landing/lead-text.tsx`. 구역 제목은 공통 `src/shared/ui/section-bar.tsx` 의 36px 막대가 맡고, 그 아래의 첫 문장과 설명을 이 파일이 그린다.
 
 원본:
 
 - `apps/trip/features/intro/intro-section-heading.tsx`
 - `apps/storage/features/landing/feature-section.tsx` 의 제목과 설명
 
-모양: `SectionHeading: FC<{ eyebrow?: string; title: string; description: string; className?: string }>`
+모양: `LeadTextProps`. 첫 문장(`title`)은 제목 요소가 아니고 없어도 된다.
 
 만드는 방법:
 
-- 머리말은 `Typography variant='eyebrow'`, 제목은 `variant='h2'` 에 `text-balance`, 설명은 `variant='muted'` 에 `max-w-2xl` 이다.
+- 첫 문장은 14px, 설명은 `variant='body'` 의 12px 흐린 글자다. 여백은 위아래 16px, 좌우 14px 다.
 - 등장 효과는 넣지 않는다.
-- trip 은 `src/features/trip/intro/intro-section-heading.tsx` 를 남긴다. `Reveal` 안에 `SectionHeading` 을 넣은 얇은 컴포넌트다. 쓰는 곳 다섯 군데는 import 경로만 바뀐다.
+- trip 의 등장 효과가 있는 감싸개는 `src/features/trip/intro/` 에 남긴다.
 
 사이트마다 다른 것:
 
-- 머리말: trip 만 쓴다.
-- 여백과 선: storage 는 `className` 으로 `border-b border-border px-6 py-6` 을 준다.
-- trip 의 `className` 은 `SectionHeading` 이 아니라 `Reveal` 에 붙인다.
+- 영문 머리말은 `section-bar.tsx` 의 `eyebrow` 로 넘긴다.
 
 확인할 동작:
 
 - [ ] trip 의 구역 머리가 화면에 들어올 때 나타난다
-- [ ] trip 의 공개 여행과 최신 글 띠에서 구역 머리의 배경이 `bg-background p-6` 이다. 이 값이 빠지면 바탕의 `bg-seam` 이 드러난다
-- [ ] 제목이 `h2` 다. `tests/widgets/intro` 의 시험이 "커뮤니티 최신 글" 을 제목 요소로 찾는다
-- [ ] `apps/trip/features/community/section-heading.tsx` 와 섞지 않았다. 이름은 같지만 로그인한 첫 화면의 다른 컴포넌트다
+- [ ] 구역의 제목이 `h2` 다. `tests/widgets/intro` 의 시험이 "커뮤니티 최신 글" 을 제목 요소로 찾는다
 
 ## 시작 유도 구역
 
@@ -222,20 +218,20 @@
 - `apps/storage/features/landing/cta-section.tsx`
 - `apps/trip/features/intro/intro-cta.tsx`
 
-모양: `LandingCta: FC<{ title: string; description: string; actions: ReactNode; className?: string }>`
+모양: `LandingCtaProps`
 
 만드는 방법:
 
 - 모양은 storage 를 따른다. 좁은 화면은 세로로 쌓고, `md` 부터 제목이 왼쪽, 버튼이 오른쪽이다.
-- 바탕은 `section` 이고 `flex flex-col gap-4 px-6 py-10 md:flex-row md:items-center md:justify-between` 이다.
-- 제목과 설명은 `SectionHeading` 으로 그린다.
-- 버튼 줄은 `LandingCta` 가 그린다. `flex w-full flex-col gap-2 md:w-auto md:flex-row` 다. 이 줄이 없으면 trip 의 버튼 두 개가 따로 흩어진다.
+- 바탕은 `section` 이고 `bg-card`, 여백 16px(640px 이상 24px), 간격 12px 다.
+- 제목은 `h2`(14px `h3` 모양), 설명은 `variant='body'`, 안내 문구는 `note` 다.
+- 버튼 줄은 `LandingCta` 가 그린다. 640px 미만에서는 세로로 쌓는다. 이 줄이 없으면 trip 의 버튼 두 개가 따로 흩어진다.
 
 사이트마다 다른 것:
 
 - 버튼 수: calendar 와 storage 는 1개, trip 은 2개다.
-- trip 은 화면 폭의 띠가 아니라 `max-w-7xl` 안의 카드다. 테두리, 배경, 여백은 `Reveal` 이 갖고 그 안에 `LandingCta` 와 안내 문구를 차례로 둔다. `LandingCta` 의 여백은 `className` 으로 없앤다.
-- trip 의 안내 문구는 trip 에만 있으므로 속성으로 만들지 않는다.
+- trip 도 카드가 아니라 전체 폭의 띠다. 등장 효과는 바깥의 `Reveal` 이 맡는다.
+- trip 의 안내 문구는 `note` 로 넘긴다.
 
 확인할 동작:
 
@@ -244,7 +240,7 @@
 - [ ] trip 의 버튼 두 개가 나란히 붙어 있다
 - [ ] trip 의 안내 문구가 카드 안에 있고 카드와 함께 나타난다
 - [ ] `section` 이 겹치지 않는다. trip 의 바깥 `section` 은 `div` 로 바꾼다
-- [ ] 제목이 `h2` 다
+- [x] 제목이 `h2` 다
 
 ## calendar 소개 화면의 머리글과 바닥글
 
@@ -277,7 +273,7 @@
 - `StartLink` 만 세션을 읽는 클라이언트 컴포넌트다. 로그인했으면 `/calendar`, 아니면 `/login` 으로 보낸다. 세션은 `src/entities/auth/session.query.ts` 로 읽는다.
 - 현재 화면 표시는 `src/shared/hooks/use-site-pathname.ts` 의 경로로 정한다.
 - 상수의 `desc` 는 `description` 으로 바꾸고 `id` 를 더해 `FeatureGrid` 의 `items` 모양에 맞춘다.
-- 사이트 이름 링크는 `Button variant='ghost' size='bar' asChild` 로 그린다.
+- 사이트 이름 링크는 공통 `src/shared/ui/brand-link.tsx` 다.
 
 확인할 동작:
 
@@ -302,7 +298,7 @@
 - `apps/storage/features/landing/feature-section.tsx`
 - `apps/storage/features/landing/cta-section.tsx`
 
-`LandingHero`, `SectionHeading`, `FeatureGrid`, `LandingCta` 를 차례로 놓는다. 바닥글 `apps/storage/features/landing/landing-footer.tsx` 는 공통 바닥글로 바꾼다.
+`LandingHero`, `SectionBar` 와 `LeadText`, `FeatureGrid`, `LandingCta` 를 차례로 놓는다. 바닥글 `apps/storage/features/landing/landing-footer.tsx` 는 공통 바닥글로 바꾼다.
 
 확인할 동작:
 
@@ -437,7 +433,7 @@
 | `apps/trip/features/intro/intro-how-it-works.tsx` | `src/features/trip/intro/intro-how-it-works.tsx` |
 | `apps/trip/features/intro/intro-showcase.tsx` | `src/features/trip/intro/intro-showcase.tsx` |
 | `apps/trip/features/intro/intro-cta.tsx` | `src/features/trip/intro/intro-cta.tsx` |
-| `apps/trip/features/intro/intro-section-heading.tsx` | `src/features/trip/intro/intro-section-heading.tsx` |
+| `apps/trip/features/intro/intro-section-heading.tsx` | `src/features/trip/intro` 의 등장 효과만 남기고 `src/features/landing/lead-text.tsx` 로 바꾼다 |
 | `apps/trip/shared/constant/marketing.ts` | `src/features/trip/intro/intro.constant.ts` |
 | `apps/trip/widgets/intro/intro-widget.tsx` | `src/widgets/trip/intro/intro-widget.tsx` |
 | `apps/trip/widgets/intro/intro-community-sections.tsx` | `src/widgets/trip/intro/intro-community-sections.tsx` |

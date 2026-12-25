@@ -105,9 +105,7 @@ badge 가 쓰게 되면 더 확인할 것:
 
 새 파일: `src/shared/ui/color-swatch.tsx`
 
-```ts
-export const ColorSwatch: FC<ComponentProps<'span'>>
-```
+속성은 `src/shared/ui/color-swatch.tsx` 의 `ColorSwatchProps` 가 기준이다.
 
 기본값은 `aria-hidden` 과 `block size-2.5 shrink-0` 이다. 모서리는 각지게 통일한다.
 
@@ -158,10 +156,7 @@ export const ColorSwatch: FC<ComponentProps<'span'>>
 
 새 파일: `src/shared/ui/swatch-radio-item.tsx`, `src/shared/ui/color-picker.tsx`
 
-```ts
-type SwatchRadioItemProps = ComponentProps<typeof RadioGroupItem> & { label: string }
-type ColorPickerProps = { value?: string; onChange: (color: EventColor) => void; label: string }
-```
+속성은 `src/shared/ui/swatch-radio-item.tsx` 의 `SwatchRadioItemProps`, `src/shared/ui/color-picker.tsx` 의 `ColorPickerProps` 가 기준이다.
 
 원본:
 
@@ -182,9 +177,9 @@ calendar 와 gumyo 의 일정 화면이 함께 쓴다. `ColorPicker` 는 일정 
 - [ ] 초점이 있을 때 견본과 테두리 사이의 1px 틈이 보인다. `style.background` 로 색을 주면 `background-clip` 이 초기화돼 틈이 사라지므로 `style.backgroundColor` 만 쓴다
 - [ ] 선택한 견본에 테두리와 틈이 보이고, 가운데의 기본 표시는 숨겨져 있다
 - [ ] Tab 한 번으로 묶음에 들어가고 방향키로 색을 옮긴다
-- [ ] 저장된 색이 아홉 색에 없으면 아무 것도 선택되지 않고, 고르지 않는 한 저장 값이 바뀌지 않는다
-- [ ] `ColorPicker` 는 `isEventColor` 를 통과한 값만 넘긴다
-- [ ] 견본마다 색 이름을 읽는다. badge 가 쓰게 되면 지금처럼 hex 문자열을 이름으로 쓰지 않고 색 이름을 준다
+- [x] 저장된 색이 아홉 색에 없으면 아무 것도 선택되지 않고, 고르지 않는 한 저장 값이 바뀌지 않는다
+- [x] `ColorPicker` 는 `isEventColor` 를 통과한 값만 넘긴다
+- [x] 견본마다 색 이름을 읽는다. badge 가 쓰게 되면 지금처럼 hex 문자열을 이름으로 쓰지 않고 색 이름을 준다
 
 badge 의 새 시안에 견본이 있으면 `SwatchRadioItem` 을 쓴다. 견본 12개가 버튼 12개인 지금은 Tab 을 열두 번 눌러야 지나간다. 흰색 견본에는 `border-border` 를 준다.
 
@@ -192,9 +187,7 @@ badge 의 새 시안에 견본이 있으면 `SwatchRadioItem` 을 쓴다. 견본
 
 새 파일: `src/shared/ui/labeled-slider.tsx`
 
-```ts
-type LabeledSliderProps = { label: string; value: number; display: string; min: number; max: number; step: number; disabled?: boolean; hasRangeFill?: boolean; onChange: (value: number) => void; onCommit?: (value: number) => void }
-```
+속성은 `src/shared/ui/labeled-slider.tsx` 의 `LabeledSliderProps` 가 기준이다.
 
 원본:
 
@@ -220,9 +213,9 @@ type LabeledSliderProps = { label: string; value: number; display: string; min: 
 - [ ] 품질은 40~100 이고 값에 `%` 가 붙는다. 저장하는 값은 100 으로 나눈 것이다
 - [ ] iidx-rank 는 움직이는 동안 미리보기만 바뀌고, 놓을 때 한 번 저장한다. 방향키는 누를 때마다 저장한다
 - [ ] iidx-rank 는 불러오는 동안에도 이름과 현재 값이 보이고 슬라이더 자리만 `Skeleton` 이다. 부르는 쪽이 같은 높이로 그린다. `LabeledSlider` 전체를 바꿔 그리면 이름과 값이 사라진다
-- [ ] 화면 낭독기가 손잡이에서 이름과 값을 읽는다
-- [ ] 휴대폰에서 슬라이더 위를 세로로 밀면 패널이 스크롤된다. Sharpening `Slider` 는 `touch-none` 이라 그대로 두면 스크롤되지 않는다. `style={{ touchAction: 'pan-y' }}` 를 준다
-- [ ] 세로로 밀어 스크롤했을 때 값이 바뀌거나 저장되지 않는지 화면에서 확인한다. Radix 는 선을 누르는 순간 값을 바꾸고, 스크롤로 넘어가 포인터를 잃어도 `onValueCommit` 을 부른다. 문제가 되면 `pan-y` 를 빼고 슬라이더 옆에 스크롤할 빈 곳을 둔다
+- [x] 화면 낭독기가 손잡이에서 이름과 값을 읽는다
+- [x] 휴대폰에서 슬라이더 위를 세로로 밀면 패널이 스크롤된다. Sharpening `Slider` 는 `touch-none` 이라 그대로 두면 스크롤되지 않는다. `style={{ touchAction: 'pan-y' }}` 를 준다
+- [x] 세로로 밀어 스크롤했을 때 값이 바뀌거나 저장되지 않는지 화면에서 확인한다. Radix 는 선을 누르는 순간 값을 바꾸고, 스크롤로 넘어가 포인터를 잃어도 `onValueCommit` 을 부른다. 문제가 되면 `pan-y` 를 빼고 슬라이더 옆에 스크롤할 빈 곳을 둔다
 - [ ] scan-cropper 패널의 다른 필드 이름(해상도, 형식, 회전 등)도 같은 `Label` 모양으로 바꿔 한 패널 안에서 글씨가 갈리지 않는다
 
 ## 만든 파일 내려받기
@@ -335,7 +328,7 @@ type ColorRangeGroupProps<T extends string> = { options: readonly { value: T; la
 - `apps/scan-cropper/src/features/save-panel/selective-panel.tsx`. 색 9개, 3열
 - `apps/scan-cropper/src/features/save-panel/curve-panel.tsx`. 채널 4개, 4열
 
-안에서 Sharpening `ToggleGroup` 과 `ColorSwatch` 를 쓴다. 공통 `segmented-control.tsx` 는 쓰지 않는다. 그 컴포넌트는 터치 영역을 위아래로 넓히므로 여러 줄로 놓으면 윗줄과 아랫줄의 영역이 겹친다. 열 수는 `className` 으로 준다.
+공통 `segmented-control.tsx` 의 `columns` 와 `ColorSwatch` 로 그린다. 여러 줄 격자이고 고른 칸은 반전한다.
 
 `curve-panel.tsx` 의 점과 매개변수 전환은 한 줄이므로 `segmented-control.tsx` 로 바꾼다. 저장 패널의 회전 버튼 네 개도 `segmented-control.tsx` 의 대상이고, 결과가 없으면 비활성이다. 이 컴포넌트의 모양은 [폼 문서](./forms-feedback.md)를 따른다.
 

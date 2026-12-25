@@ -64,8 +64,8 @@
 
 ```ts
 type BodyImageMeta = { url: string; width: number; height: number }
-renderMarkdown(markdown: string, options?: { imageMeta?: readonly BodyImageMeta[] }): { content: ReactNode; toc: TocItem[] }
-renderHtml(html: string): { content: ReactNode; toc: TocItem[] }
+renderMarkdown(markdown: string, options: { labels: MarkdownLabels; imageMeta?: readonly BodyImageMeta[]; maxImageHeight?: number | null }): { content: ReactNode; toc: TocItem[] }
+renderHtml(html: string, options: { labels: MarkdownLabels }): { content: ReactNode; toc: TocItem[] }
 ContentView: FC<{ content: string | null; isMarkdown?: boolean }>
 ```
 
@@ -88,27 +88,27 @@ ContentView: FC<{ content: string | null; isMarkdown?: boolean }>
 
 - 그림 크기 목록(`imageMeta`)은 blog 의 글 상세와 초안 미리보기만 넘긴다. 편집기의 미리보기는 넘기지 않는다.
 - 그림 alt 의 `{width:300}`, `class:'w-fit'` 문법은 `renderMarkdown` 에서만 해석한다. `rehype-process-images.ts` 를 `renderHtml` 에 넣지 않는다.
-- 크기를 모르는 그림의 높이 제한(300px)은 `MarkdownImage` 의 `maxHeight` 속성으로 받는다. `renderMarkdown` 만 값을 넘긴다.
+- 크기를 모르는 그림의 높이 제한(300px)은 `MarkdownImage` 의 `maxHeight` 속성으로 받는다. `renderMarkdown` 만 값을 넘긴다. trender 의 마크다운은 `maxImageHeight: null` 로 제한을 끈다.
 - 리포트는 항상 마크다운이므로 `isMarkdown` 을 켠다. 기사는 앞 400자를 보고 HTML 인지 가린다. hub 의 기사 테이블에는 본문 형식 칸을 두지 않으므로 이 판정을 화면에 남긴다.
 - `linkifyCitations` 는 trender 에 남긴다. 결과를 `renderMarkdown` 에 넘긴다.
 - `LOG_THUMBNAIL_IMAGE_SIZES` 와 `AVATAR_IMAGE_SIZE` 는 blog 에 남긴다.
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 기사 그림에 적힌 `width` 와 `height` 가 그대로 남는다
-- [ ] 크기가 없는 기사 그림의 높이를 300px 로 자르지 않는다
-- [ ] 기사 그림의 alt 에 중괄호가 있어도 글자가 빠지지 않는다
-- [ ] 기사 안의 `section` 이 각주 모양으로 바뀌지 않는다. 각주 모양은 `dataFootnotes` 가 있을 때만 준다
-- [ ] 제목 안에 원래 있던 글자 없는 `#` 링크를 지워 제목 링크가 둘이 되지 않는다. class 이름은 정화에서 사라지므로 정화하기 전에 지운다
+- [x] 기사 그림에 적힌 `width` 와 `height` 가 그대로 남는다
+- [x] 크기가 없는 기사 그림의 높이를 300px 로 자르지 않는다
+- [x] 기사 그림의 alt 에 중괄호가 있어도 글자가 빠지지 않는다
+- [x] 기사 안의 `section` 이 각주 모양으로 바뀌지 않는다. 각주 모양은 `dataFootnotes` 가 있을 때만 준다
+- [x] 제목 안에 원래 있던 글자 없는 `#` 링크를 지워 제목 링크가 둘이 되지 않는다. class 이름은 정화에서 사라지므로 정화하기 전에 지운다
 - [ ] 외부 HTML 안의 `/` 로 시작하는 링크를 `next/link` 로 그리지 않는다. 원문 사이트의 경로라서 미리 불러오면 없는 주소를 요청한다
 - [ ] 리포트의 `[#1]` 인용이 `/article/<번호>` 로 이동한다
 - [ ] 리포트와 기사 모두 본문이 없으면 `본문이 없습니다.` 가 나온다
-- [ ] blog 의 첫 그림은 `eager`, 나머지는 `lazy` 다
-- [ ] blog 의 그림에 `srcSet` 과 `sizes` 가 있고, 불러오기 전에도 투명하지 않다
-- [ ] blog 의 각주, 되돌아가기 링크, 체크리스트, 표 정렬, 코드 블록의 파일 이름이 나온다
-- [ ] 같은 제목이 두 번 있어도 목차 링크가 맞는 곳으로 간다
+- [x] blog 의 첫 그림은 `eager`, 나머지는 `lazy` 다
+- [x] blog 의 그림에 `srcSet` 과 `sizes` 가 있고, 불러오기 전에도 투명하지 않다
+- [x] blog 의 각주, 되돌아가기 링크, 체크리스트, 표 정렬, 코드 블록의 파일 이름이 나온다
+- [x] 같은 제목이 두 번 있어도 목차 링크가 맞는 곳으로 간다
 - [ ] 로컬에서 운영 모드로 빌드해도 개발용 그림 주소(`IMAGE_DEV_ORIGIN`)가 허용된다. `VERCEL` 조건은 `NODE_ENV` 로 바꾸지 말고 지운다. 운영 서버에는 이 환경변수를 넣지 않는다
-- [ ] 브라우저 묶음에 `rehype-parse` 가 들어 있지 않다
+- [x] 브라우저 묶음에 `rehype-parse` 가 들어 있지 않다
 
 사용자에게 보일 화면 변화:
 
@@ -157,12 +157,12 @@ Prose: FC<ComponentProps<'div'>>
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 목차로 이동했을 때 제목이 머리글에 가리지 않는다. 제목에 `scroll-margin-top` 을 준다
-- [ ] 띄어쓰기 없는 긴 글자와 긴 링크가 390px 화면에서 줄이 바뀐다
-- [ ] 넓은 표는 표만 가로로 스크롤되고 페이지는 넘치지 않는다
-- [ ] 그림이 본문 폭을 넘지 않고 비율을 유지한다
-- [ ] trip 의 유튜브 영상이 16:9 이고 폭이 640px 을 넘지 않는다
-- [ ] 목록의 점과 번호가 보인다. 색은 흐린 글자색이다
+- [ ] 목차로 이동했을 때 제목이 머리글에 가리지 않는다. 여백은 html 의 `scroll-padding-top` 이 정한다
+- [x] 띄어쓰기 없는 긴 글자와 긴 링크가 390px 화면에서 줄이 바뀐다
+- [x] 넓은 표는 표만 가로로 스크롤되고 페이지는 넘치지 않는다
+- [x] 그림이 본문 폭을 넘지 않고 비율을 유지한다
+- [x] trip 의 유튜브 영상이 16:9 이고 폭이 640px 을 넘지 않는다
+- [ ] 목록의 점과 번호가 본문 글자색으로 보인다
 - [ ] `pre`, `img`, `table` 규칙이 `[data-slot='code-block']`, `[data-slot='markdown-image']`, `.table-wrapper` 안에는 걸리지 않는다. 걸리면 테두리와 배경이 두 겹이 된다
 - [ ] blog 글의 제목, 목록, 인용 간격이 옮기기 전과 같다
 - [ ] 두 테마 모두에서 인용과 코드의 글자가 읽힌다
@@ -191,16 +191,13 @@ Prose: FC<ComponentProps<'div'>>
 
 모양:
 
-```ts
-type BarIconButtonProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size' | 'aria-label'> & { label: string; hint?: string; isActive?: boolean; shortcut?: ComponentProps<typeof ShortcutKbd> }
-BarIconButton: FC<BarIconButtonProps>
-```
+속성은 `src/shared/ui/bar-icon-button.tsx` 의 `BarIconButtonProps` 가 기준이다.
 
 합치는 방법:
 
 - Sharpening 의 `Button`(`ghost`, `bar-icon`)과 `Tooltip` 으로 그린다. 켜진 상태는 `aria-pressed` 로 알리고 모양은 blog 의 버튼을 따른다.
 - `Toggle` 은 쓰지 않는다. `Tooltip` 이 넘긴 `data-state` 가 `Toggle` 의 값을 덮어 눌린 색이 나오지 않는다. 렌더링해서 확인했다.
-- 나머지 속성과 `ref` 를 안쪽 `Button` 에 모두 넘긴다. 그래야 `PopoverTrigger`, `SheetClose`, `Toolbar.Button` 의 `asChild` 로 감쌀 수 있다.
+- 나머지 속성과 `ref` 를 안쪽 `Button` 에 모두 넘긴다. 그래야 `PopoverTrigger`, `SheetClose`, `Toolbar.Button` 의 `asChild` 로 감쌀 수 있다. 그림 옆의 글자는 `text`, 처리 중은 `isBusy` 로 넘긴다. 처리 중에도 글자는 남는다.
 - 편집기 도구 모음에서는 radix-ui 의 `Toolbar.Button` 으로 감싼다. Sharpening 에는 화살표 키로 이동하는 도구 모음이 없다.
 - 단축키는 `src/shared/ui/shortcut-kbd.tsx` 로 그린다.
 - `is-mac-platform.ts` 는 blog 의 `use-keyboard-handler.ts` 도 쓰므로 `lib` 에 따로 둔다.
@@ -208,19 +205,17 @@ BarIconButton: FC<BarIconButtonProps>
 사이트마다 다른 것:
 
 - 막힌 이유(`hint`)와 단축키는 선택 속성이다.
-- 칸 사이의 선은 버튼이 정하지 않는다. storage 는 `border-s border-border` 를 부르는 곳에서 준다.
+- 칸 사이의 선은 `line` 으로 고른다.
 - storage 의 `icon` 은 `children`, `isDisabled` 는 `disabled` 로 바꾼다.
 
 합칠 때 잃기 쉬운 동작:
 
 - [ ] blog 편집기에서 버튼을 눌러도 본문 선택이 풀리지 않는다. blog 가 `onMouseDown` 에 `preventDefault` 를 넘긴다. 공통 버튼에는 넣지 않는다
-- [ ] 여러 줄로 접히는 도구 모음에서 버튼 높이가 아이콘만큼 줄어들지 않는다. `bar-icon` 은 부모 높이를 따르므로 `h-9` 를 준다
-- [ ] 터치 기기에서 누르는 영역이 44px 이다. `bar-icon` 에는 터치 영역이 없으므로 `src/shared/constants/touch-target.ts` 를 더한다
-- [ ] 이유가 있는 막힘은 `aria-disabled` 로 막고 툴팁에 이유를 보인다. `disabled` 를 주면 툴팁과 포커스가 사라진다
-- [ ] `aria-disabled` 인 버튼은 눌러도 동작하지 않는다
-- [ ] 그 밖의 막힘은 `Toolbar.Button` 에 `disabled` 를 준다. 화살표 키로 이동할 때 막힌 버튼을 건너뛴다
-- [ ] 켜지고 꺼지는 버튼만 `aria-pressed` 를 가진다
-- [ ] Mac 과 다른 기기에서 단축키 표기가 맞다
+- [x] 이유가 있는 막힘은 `aria-disabled` 로 막고 툴팁에 이유를 보인다. `disabled` 를 주면 툴팁과 포커스가 사라진다
+- [x] `aria-disabled` 인 버튼은 눌러도 동작하지 않는다
+- [x] 그 밖의 막힘은 `Toolbar.Button` 에 `disabled` 를 준다. 화살표 키로 이동할 때 막힌 버튼을 건너뛴다
+- [x] 켜지고 꺼지는 버튼만 `aria-pressed` 를 가진다
+- [x] Mac 과 다른 기기에서 단축키 표기가 맞다
 - [ ] 쓰는 사이트 모두에 `TooltipProvider` 가 있다
 
 대화상자와 시트의 닫기 버튼은 툴팁이 없는 `src/shared/ui/close-bar-button.tsx` 를 쓴다. 툴팁이 있으면 열리자마자 툴팁이 뜨고 Escape 를 두 번 눌러야 닫힌다.
@@ -321,9 +316,7 @@ export const EMPTY_RICH_TEXT_DOCUMENT: RichTextDocument
 
 모양:
 
-```ts
-RichTextContent: FC<{ content: RichTextDocument; policy: RichTextPolicy; className?: string }>
-```
+속성은 `src/features/rich-text/rich-text-content.tsx` 의 `RichTextContentProps` 가 기준이다.
 
 합치는 방법:
 
@@ -340,17 +333,17 @@ RichTextContent: FC<{ content: RichTextDocument; policy: RichTextPolicy; classNa
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 유튜브가 `youtube-nocookie.com` 의 영상으로 나온다. 크기는 640×360 이고 전체 화면이 된다
-- [ ] 유튜브 `iframe` 에 `title` 이 있다. 세 언어에서 같은 `YouTube` 로 둔다
+- [x] 유튜브가 `youtube-nocookie.com` 의 영상으로 나온다. 크기는 640×360 이고 전체 화면이 된다
+- [x] 유튜브 `iframe` 에 `title` 이 있다. 세 언어에서 같은 `YouTube` 로 둔다
 - [ ] 유튜브를 그릴 때 React 경고가 없다. `iframe` 의 속성은 필요한 것만 적는다
-- [ ] 허용한 유튜브 주소가 아니면 `iframe` 을 그리지 않는다
-- [ ] 그림은 `policy.resolveImageSource` 를 거치고 `null` 이면 그리지 않는다
-- [ ] 그림에 `loading='lazy'` 와 alt 가 있다
-- [ ] http(s) 링크에만 `href`, `target`, `rel` 이 있다. 나머지는 속성 없는 `a` 나 글자로 그린다. 빈 `href` 를 남기지 않는다
+- [x] 허용한 유튜브 주소가 아니면 `iframe` 을 그리지 않는다
+- [x] 그림은 `policy.resolveImageSource` 를 거치고 `null` 이면 그리지 않는다
+- [x] 그림에 `loading='lazy'` 와 alt 가 있다
+- [x] http(s) 링크에만 `href`, `target`, `rel` 이 있다. 나머지는 속성 없는 `a` 나 글자로 그린다. 빈 `href` 를 남기지 않는다
 - [ ] 대문자로 쓴 `HTTPS://` 주소도 허용한다
-- [ ] 코드 블록과 링크에 문서에서 온 class 를 남기지 않는다
-- [ ] 제목에 `data-level` 이 있다
-- [ ] 허용하지 않은 제목 단계는 첫 단계의 태그로 그린다
+- [x] 코드 블록과 링크에 문서에서 온 class 를 남기지 않는다
+- [x] 제목에 `data-level` 이 있다
+- [x] 허용하지 않은 제목 단계는 첫 단계의 태그로 그린다
 - [ ] iidx-rank 의 `rich-text-heading.test.ts` 3개가 정책의 `headingTags` 로 통과한다
 - [ ] trip 의 `rich-text-html.test.ts` 8개와 `rich-text-sanitize.test.ts` 11개의 입력을 이 컴포넌트의 출력으로 다시 검사한다. `rel` 의 기대값에는 `nofollow` 를 더한다
 
@@ -384,15 +377,7 @@ RichTextContent: FC<{ content: RichTextDocument; policy: RichTextPolicy; classNa
 
 모양:
 
-```ts
-type RichTextImageUpload = { mimeTypes: readonly string[]; maxBytes: number; isUploading: boolean; upload: (file: File) => Promise<string | null>; onReject: (reason: 'type' | 'size' | 'count') => void }
-type RichTextUrlLabels = { trigger: string; description: string; field: string; placeholder: string; invalid: string; apply: string }
-type RichTextEditorLabels = { toolbar: string; loading: string; uploading: string; uploadDisabled: string; actions: Record<RichTextAction, string>; link: RichTextUrlLabels; youtube?: RichTextUrlLabels; imageAlt: { trigger: string; field: string; hint: string; apply: string } }
-RichTextEditor: FC<{ content: RichTextDocument; label: string; labels: RichTextEditorLabels; policy: RichTextPolicy; imageUpload: RichTextImageUpload | null; isDisabled?: boolean; isInvalid?: boolean; describedBy?: string; onChange: (document: RichTextDocument) => void }>
-RichTextUrlPopover: FC<{ labels: RichTextUrlLabels; icon: LucideIcon; initialUrl: string; isActive?: boolean; isDisabled?: boolean; isValidUrl: (url: string) => boolean; onApply: (url: string) => void }>
-createRichTextHeadingView(headingTags: RichTextPolicy['headingTags']): Extension
-keepAllowedImages(html: string, resolveImageSource: RichTextPolicy['resolveImageSource']): string
-```
+속성은 `src/features/rich-text/rich-text-editor.tsx` 의 `RichTextEditorProps`, `src/features/rich-text/rich-text-editor.type.ts` 의 `RichTextEditorLabels` 가 기준이다.
 
 `RichTextAction` 은 버튼 이름의 union 이다: 굵게, 기울임, 밑줄, 취소선, 큰 제목, 작은 제목, 목록, 번호 목록, 인용, 코드 블록, 링크 해제, 그림, 실행 취소, 다시 실행.
 
@@ -406,7 +391,7 @@ keepAllowedImages(html: string, resolveImageSource: RichTextPolicy['resolveImage
 - 선택한 글자가 없으면 주소를 글자로 넣는다. iidx-rank 의 동작이다.
 - 대체 텍스트 입력은 `rich-text-image-alt-popover.tsx` 안의 내보내지 않는 컴포넌트로 둔다. 열 때마다 새로 그려 처음 값을 다시 읽는다.
 - 입력칸의 고정된 DOM id 는 `useId` 로 바꾼다. Enter 판정은 `src/shared/lib/keyboard.ts` 를 쓴다.
-- 도구 모음이 붙는 위치는 공통 CSS 변수 `--rich-text-toolbar-top` 과 `--rich-text-toolbar-z` 로 받는다. 지금은 iidx-rank 의 `--rail-chrome-height` 와 `--z-rail` 에 묶여 있다. 값은 사이트의 `globals.css` 가 정한다.
+- 도구 모음은 한 줄이고 넘치면 가로로 스크롤한다. 링크와 이미지 칸은 끝에 고정한다. 휴대폰에서 위에 붙이지 않는다.
 - 확장 목록은 `useState` 의 처음 값으로 한 번만 만든다. 배열이 바뀌면 Tiptap 이 설정을 다시 적용한다.
 - Sharpening 의 `Editor` 는 마크다운 원문 편집기라 쓸 수 없다.
 
@@ -421,24 +406,25 @@ keepAllowedImages(html: string, resolveImageSource: RichTextPolicy['resolveImage
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 저장소가 없거나 올리는 중이면 그림 버튼이 막히고 툴팁에 이유가 나온다
-- [ ] 올리는 중에는 두 사이트 모두 본문 아래에 상태 문구가 나온다
-- [ ] iidx-rank 는 올리는 중에 글을 제출할 수 없다
-- [ ] 다른 iidx-rank 글에서 복사한 그림을 붙여넣으면 남는다. `pasted-html.ts` 가 같은 출처의 전체 주소를 경로로 바꾼 뒤 `resolveImageSource` 에 넘긴다
-- [ ] trip 에 외부 http(s) 그림을 붙여넣으면 남는다. 이 주소는 경로로 바꾸지 않는다
-- [ ] 글자와 그림을 함께 붙여넣으면 글자가 들어가고 그림 파일을 따로 올리지 않는다
+- [x] 저장소가 없거나 올리는 중이면 그림 버튼이 막히고 툴팁에 이유가 나온다
+- [x] 올리는 중에는 두 사이트 모두 본문 아래에 상태 문구가 나온다
+- [x] iidx-rank 는 올리는 중에 글을 제출할 수 없다
+- [x] 다른 iidx-rank 글에서 복사한 그림을 붙여넣으면 남는다. `pasted-html.ts` 가 같은 출처의 전체 주소를 경로로 바꾼 뒤 `resolveImageSource` 에 넘긴다
+- [x] trip 에 외부 http(s) 그림을 붙여넣으면 남는다. 이 주소는 경로로 바꾸지 않는다
+- [x] 글자와 그림을 함께 붙여넣으면 글자가 들어가고 그림 파일을 따로 올리지 않는다
 - [ ] 끌어 놓은 그림이 놓은 자리에 들어간다
-- [ ] 버튼으로 여러 장을 고르면 차례로 올라가고 마지막 그림이 선택된 채 대체 텍스트 입력이 열린다
-- [ ] 올리기에 실패하면 본문이 바뀌지 않고 `onChange` 도 불리지 않는다
-- [ ] 올리는 동안 화면을 떠나도 오류가 나지 않는다
-- [ ] `onChange` 가 항상 `toPlainDocument` 를 거친 문서를 넘긴다
+- [ ] 그림을 두 번에 나눠 올려도 먼저 올린 그림이 남는다. 붙여넣기, 끌어 놓기, 유튜브 뒤에 이어 써도 넣은 것이 남는다
+- [x] 버튼으로 여러 장을 고르면 차례로 올라가고 마지막 그림이 선택된 채 대체 텍스트 입력이 열린다
+- [x] 올리기에 실패하면 본문이 바뀌지 않고 `onChange` 도 불리지 않는다
+- [x] 올리는 동안 화면을 떠나도 오류가 나지 않는다
+- [x] `onChange` 가 항상 `toPlainDocument` 를 거친 문서를 넘긴다
 - [ ] 링크와 유튜브 입력에 설명 문구와 잘못된 주소 문구가 있다
-- [ ] 한글을 조합하는 중의 Enter 로 링크나 대체 텍스트가 적용되지 않는다
-- [ ] 대문자로 쓴 `HTTPS://` 주소를 받는다
-- [ ] 편집기의 제목이 본문 출력과 같은 태그와 `data-level` 을 쓴다. 저장되는 단계는 바뀌지 않는다
-- [ ] 편집기가 준비되기 전에 같은 높이의 자리가 있고 불러오는 중이라고 읽힌다
-- [ ] 오류가 있으면 본문에 `aria-invalid` 와 `aria-describedby` 가 붙는다
-- [ ] 화살표 키로 도구 모음을 이동할 수 있다
+- [x] 한글을 조합하는 중의 Enter 로 링크나 대체 텍스트가 적용되지 않는다
+- [x] 대문자로 쓴 `HTTPS://` 주소를 받는다
+- [x] 편집기의 제목이 본문 출력과 같은 태그와 `data-level` 을 쓴다. 저장되는 단계는 바뀌지 않는다
+- [x] 편집기가 준비되기 전에 같은 높이의 자리가 있고 불러오는 중이라고 읽힌다
+- [x] 오류가 있으면 본문에 `aria-invalid` 와 `aria-describedby` 가 붙는다
+- [x] 화살표 키로 도구 모음을 이동할 수 있다
 - [ ] trip 의 `rich-editor.test.tsx` 12개를 옮긴다. 대화상자를 찾던 부분과 버튼 수는 새 화면에 맞춘다
 
 사용자에게 보일 화면 변화:
@@ -464,9 +450,7 @@ keepAllowedImages(html: string, resolveImageSource: RichTextPolicy['resolveImage
 
 모양:
 
-```ts
-PlainText: FC<ComponentProps<'p'>>
-```
+속성은 `src/shared/ui/plain-text.tsx` 의 `PlainTextProps` 가 기준이다.
 
 - 기본 클래스는 `min-w-0 whitespace-pre-wrap wrap-anywhere` 다.
 - 글자 크기, 색, 줄 간격은 `className` 으로 받는다. trip 은 `break-keep` 을 함께 넘긴다.
@@ -474,7 +458,7 @@ PlainText: FC<ComponentProps<'p'>>
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 줄바꿈과 이어진 빈칸이 그대로 보인다
+- [x] 줄바꿈과 이어진 빈칸이 그대로 보인다
 - [ ] 띄어쓰기 없는 긴 주소가 390px 화면에서 넘치지 않는다
 - [ ] trip 의 한국어 낱말이 줄 끝에서 나뉘지 않는다
 - [ ] 값이 없으면 빈 `p` 를 그리지 않는다. 확인은 부르는 곳에 남긴다
@@ -557,10 +541,7 @@ decodeHtmlEntities(text: string): string
 
 모양:
 
-```ts
-type AiChatMessageItem = { id: string; role: 'user' | 'assistant'; content: string }
-AiChatMessage: FC<{ message: AiChatMessageItem; roleLabel: string }>
-```
+속성은 `src/features/ai-chat/ai-chat-message.tsx` 의 `AiChatMessageProps` 가 기준이다.
 
 - calendar 의 것을 바탕으로 Sharpening 의 `Bubble` 과 `Markdown` 을 쓴다. calendar 가 이미 `Markdown` 을 바로 쓰므로 `renderMarkdown` 으로 바꾸지 않는다.
 - 여기에는 말풍선 하나만 적는다. 목록, 기다리는 표시, 스크롤은 AI 대화를 다루는 문서를 따른다.
@@ -571,9 +552,9 @@ AiChatMessage: FC<{ message: AiChatMessageItem; roleLabel: string }>
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 답변의 그림 문법을 지워 외부 그림을 불러오지 않는다. trip 에도 같이 적용한다
-- [ ] 겹쳐 쓴 그림 문법도 남지 않을 때까지 지운다
-- [ ] 질문의 줄바꿈이 보이고 긴 주소가 말풍선을 넘지 않는다
+- [x] 답변의 그림 문법을 지워 외부 그림을 불러오지 않는다. trip 에도 같이 적용한다
+- [x] 겹쳐 쓴 그림 문법도 남지 않을 때까지 지운다
+- [x] 질문의 줄바꿈이 보이고 긴 주소가 말풍선을 넘지 않는다
 - [ ] 답변의 제목 옆에 섹션 링크가 보이지 않는다
 - [ ] trip 의 역할 이름이 세 언어로 읽힌다
 

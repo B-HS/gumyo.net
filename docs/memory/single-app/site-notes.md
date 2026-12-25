@@ -405,7 +405,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 - [ ] `html` 과 `body` 를 그리는 layout 이 하나다. 지금은 바깥 layout 에 `html` 이 없어 404 화면이 깨진다
 - [ ] `/` 를 열면 `src/app/sites/resume/route.ts` 가 `/ko` 로 영구 이동시킨다. route handler 는 root layout 이 필요 없어 `[lang]` 밖에 둘 수 있다. 페이지로 두면 root layout 이 하나 더 필요하다
-- [ ] `[lang]/not-found.tsx` 의 홈 링크 문구는 새로 적은 것이다. 이력서의 문구와 맞는지 본다
+- [ ] `[lang]/not-found.tsx` 의 홈 링크 문구는 새로 적은 것이다. 이력서의 문구와 맞는지 본다. 설명 문구는 없다
 - [ ] 이동할 주소에 `/sites/` 가 없다. 영구 이동은 브라우저에 오래 남으므로 resume 의 Host 에서만 나간다
 - [ ] `html` 의 팔레트, 밝은 테마, 모서리 속성을 유지했다. Sharpening 토큰은 테마가 없으면 어두운 값이라 하나라도 빠지면 이력서가 어둡게 보인다
 - [ ] 테마 전환과 테마 provider 를 넣지 않았다
@@ -413,6 +413,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 - [ ] 글꼴 변수는 `--sp-font-sans` 로 다시 정의했다. `@sharpening/core/theme` 으로 바꾸면 `--font-sans` 만 바꾼 값은 듣지 않아 Pretendard 로 바뀐다
 - [ ] 435px 이하에서 글자를 줄이는 규칙이 resume 의 문서에만 걸린다
 - [ ] 언어 링크와 맨 위로 버튼은 현재 언어를 속성으로 받는다. 주소의 첫 칸을 읽으면 서버에서는 `sites` 가 나온다
+- [ ] 편집 화면의 공통 조각이 견본과 같은 모양이다. 견본은 `@sharpening/core/theme` 과 `@sharpening/css/components` 를 함께 가져온다. 지금 `globals.css` 에는 둘 다 없다
 - [ ] 세 언어 화면, layout, sitemap 이 빌드 중에 hub 를 부르지 않는다. 지금은 hub 에 닿지 않으면 빌드가 실패한다
 - [ ] layout 의 `generateStaticParams` 와 `dynamicParams` 를 옮기지 않았다. 화면은 요청마다 그리고 hub 에서 읽은 데이터만 60초 저장한다. `generateStaticParams` 가 빈 배열이면 화면도 첫 요청에서 저장되지만 `/xx` 처럼 모르는 언어의 404 가 주소마다 1년 저장된다. 세 언어를 적으면 빌드 중에 hub 를 부른다
 - [ ] 관리 화면에서 이력서를 저장하면 `web-resume` 태그를 비운다. 지금은 최대 60초 늦게 바뀐다
@@ -563,6 +564,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 - [ ] `/storage` 와 `/mypage` 는 서버에서 세션을 확인하고, 없으면 로그인 화면으로 보낸다
 - [ ] CSP 의 `connect-src` 에 hub 와 업로드 서버가 있다. 환경변수 이름을 바꾸면서 빠지면 업로드가 막힌다
 - [ ] CSP 는 storage 의 Host 에만 붙는다. 다른 사이트의 외부 이미지와 통계를 막는다
+- [ ] 언어를 화면 안에서 바꾸므로 Sharpening 의 `LocaleProvider` 를 클라이언트의 언어 provider 안에 둔다. `SiteProviders` 의 `sharpening` 만 넘기면 언어를 바꿔도 기본 문구가 처음 언어로 남는다
 - [ ] 쿠키 `storage-locale` 의 `jp` 를 읽어 `ja` 로 바꾼다. 이름을 직접 적은 곳이 세 군데였다
 - [ ] 문구 `home`, `save`, `language` 를 옮기지 않았다. `ui.home`, `ui.save`, `ui.language` 를 쓴다. 이유는 [테마와 언어](./shared/theme-locale.md) 의 "번역 문구 파일" 에 있다
 - [ ] 언어 쿠키를 읽고 쓰는 코드가 storage 화면에서만 실행된다. 지금은 파일을 불러오는 순간 쿠키를 만든다
@@ -818,6 +820,8 @@ DB 에서 확인할 것:
 - [ ] `--seam` 과 `--color-seam` 이 trip 의 CSS 에 있다. 약 80개 파일이 `bg-seam` 으로 칸 사이의 선을 그린다. 이 클래스를 쓰는 조각을 공통으로 올리면 선언도 함께 올린다
 - [ ] 공개 화면의 `surface-public` 과 `--page-bar-top` 이 유지된다. 빠지면 제목 막대가 머리글 밑으로 들어간다
 - [ ] `reset` 을 가져오지 않았다. 모션은 앱 설정으로 다루고 `MotionProvider` 는 trip 의 layout 안에만 둔다
+- [ ] `globals.css` 에 `@sharpening/css/layout`, `@sharpening/css/components` 와 `src/shared/styles/prose.css` 를 더했다. 지금은 셋 다 없어서 공통 조각의 `sp-*` 클래스와 본문 스타일이 나오지 않는다
+- [ ] `reset` 이 하던 일 가운데 셋을 trip 의 CSS 에 따로 넣었다. 언어별 줄바꿈(한국어만 `keep-all`), `html` 의 `overflow-wrap: break-word`, `:focus-visible` 의 1px 초점선이다. 머리글에 가리지 않게 하는 `scroll-padding` 도 `reset` 에 있으므로 `#` 주소로 이동하는 화면에서 확인한다
 - [ ] 어두운 테마에서 인쇄해도 흰 바탕에 어두운 글자다. `dark` 변형을 화면에만 적용하는 정의가 필요하다
 - [ ] 인쇄물이 투명하게 나오지 않는다. 화면 전환 효과의 투명도를 되돌리는 규칙을 인쇄 CSS 로 함께 옮긴다
 - [ ] 저장 단축키는 초점이 그 폼 안에 있을 때만 동작한다. 한 화면에 폼이 둘이면 둘 다 저장된다
@@ -898,6 +902,7 @@ hub 의 테이블을 만들 때 확인할 것:
 - [ ] 검색을 막는 메타데이터와 robots 가 trender 의 Host 에만 걸린다
 - [ ] 홈이 빌드할 때 DB 나 hub 를 읽지 않는다
 - [ ] 본문을 공통 렌더러로 그린다. `.prose` 와 `highlight.js` 의 전역 CSS 가 없다
+- [ ] 마크다운 본문은 `renderMarkdown` 에 `maxImageHeight: null` 을 넘긴다. 넘기지 않으면 크기를 모르는 그림의 높이가 300px 로 제한된다
 - [ ] 메뉴의 현재 표시가 맞다. 지금은 앞부분만 비교해서 비슷한 이름의 주소도 켜진다
 - [ ] 목록의 다음 쪽, 북마크, 읽음 표시가 trender 의 주소로 간다
 - [ ] 새로고침 버튼은 정해진 대상만 갱신한다. [서버 문서](./shared/server-infra.md) 의 "trender 의 새로고침 버튼" 을 따른다

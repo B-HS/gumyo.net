@@ -38,9 +38,7 @@ hub 저장소의 `tools/compare` 는 화면의 역할과 이름으로 요소를 
 
 새 파일: `src/shared/ui/confirm-dialog.tsx`
 
-```ts
-type ConfirmDialogProps = { title: string; description: ReactNode; cancelLabel: string; confirmLabel: string; pendingLabel?: string; isDestructive?: boolean; onConfirm: () => void | boolean | Promise<void | boolean>; onCloseAutoFocus?: (event: Event) => void } & ({ trigger: ReactElement } | { open: boolean; onOpenChange: (open: boolean) => void })
-```
+속성은 `src/shared/ui/confirm-dialog.tsx` 의 `ConfirmDialogProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -78,20 +76,20 @@ type ConfirmDialogProps = { title: string; description: ReactNode; cancelLabel: 
 - 실패해도 닫히는 곳: blog 의 글, 댓글, 이미지 삭제. 값을 돌려주지 않는다.
 - `log-entry-delete` 는 창을 먼저 닫고 목록의 버튼에 진행 표시를 보였다. 열린 채 기다리는 방식으로 바꾼다.
 - 폭은 기본값으로 통일한다. calendar 두 곳, scan-cropper, `day-list`, `members-panel` 의 `max-w-sm` 을 없앤다.
-- `day-list` 와 `members-panel` 은 확인 버튼에 `CellButton` 을 쓴다. 기본 버튼으로 바꾼다.
-- 확인 버튼은 Sharpening `AlertDialogAction` 이라 기본이 위험 모양이다. `isDestructive` 의 기본값도 참이다. 댓글 채택, 가져오기, 작성 취소처럼 지우는 일이 아닌 곳은 거짓을 넘길 수 있다. 이때 버튼 클래스를 `className` 으로 덮는다.
+- 확인 버튼은 Sharpening `Button` 28px 다. `day-list` 와 `members-panel` 의 `CellButton` 도 바꾼다.
+- 확인 버튼은 `busy-button.tsx` 다. `AlertDialogAction` 은 누르는 즉시 닫혀 쓰지 않는다. `isDestructive` 의 기본값은 참이다. 댓글 채택, 가져오기, 작성 취소처럼 지우는 일이 아닌 곳은 거짓을 넘긴다.
 
 확인할 동작:
 
-- [ ] Promise 를 기다리는 동안 두 버튼이 잠기고 Esc 로도 닫히지 않는다. trip 은 처리 중에 Esc 로 닫혔다
-- [ ] 동기 `onConfirm` 은 `preventDefault` 를 부르지 않고 바로 닫힌다
-- [ ] `onConfirm` 이 reject 되면 열린 채로 있고 잠금이 풀린다
+- [x] Promise 를 기다리는 동안 두 버튼이 잠기고 Esc 로도 닫히지 않는다. trip 은 처리 중에 Esc 로 닫혔다
+- [x] 동기 `onConfirm` 은 `preventDefault` 를 부르지 않고 바로 닫힌다
+- [x] `onConfirm` 이 reject 되면 열린 채로 있고 잠금이 풀린다
 - [ ] 글을 지우면 목록 화면이 나올 때까지 잠금이 유지된다. `onConfirm` 을 기다리는 일과 닫는 일을 같은 `useTransition` 안에서 한다. blog 와 trip 의 글 삭제에서 실행해 확인한다
 - [ ] blog 편집기에서 다른 작업이 진행 중이면 글 삭제 버튼이 눌리지 않는다
 - [ ] blog 편집기에서 글을 지우면 `markDeleted` 가 불려 자동 저장이 멈추고 브라우저 백업이 지워진다
 - [ ] blog 의 로그 삭제 버튼은 관리자에게만 보이고, 성공하면 목록에서 바로 빠진다. 권한은 서버의 action 에서도 확인한다
 - [ ] calendar 에서 그룹을 지우거나 취소하면 포커스가 그룹 줄로, 줄이 없으면 추가 버튼으로 간다. `onCloseAutoFocus` 로 넘긴다
-- [ ] `trigger` 로 여는 곳은 `AlertDialogTrigger` 를 쓴다. 여는 버튼에 `aria-haspopup` 과 `aria-expanded` 가 남는다
+- [x] `trigger` 로 여는 곳은 `AlertDialogTrigger` 를 쓴다. 여는 버튼에 `aria-haspopup` 과 `aria-expanded` 가 남는다
 - [ ] `pendingLabel` 이 있으면 진행 중에 읽힌다. blog 의 "삭제 중", trip 의 삭제, 차단, 채택, 가져오기 진행 문구를 옮긴다
 - [ ] trip 의 `mutate` 는 `async () => { await mutation.mutateAsync(id) }` 로 바꾼다. 오류 알림은 mutation 훅이 이미 띄우므로 두 번 띄우지 않는다
 - [ ] `description` 은 `p` 안에 들어간다. 블록 요소를 넣지 않는다
@@ -102,9 +100,7 @@ type ConfirmDialogProps = { title: string; description: ReactNode; cancelLabel: 
 
 새 파일: `src/features/name-dialog/name-dialog.tsx`
 
-```ts
-type NameDialogProps = { open: boolean; title: string; label: string; initialName?: string; placeholder?: string; submitLabel: string; cancelLabel: string; closeLabel: string; busyLabel?: string; onSubmit: (name: string) => Promise<boolean>; onOpenChange: (open: boolean) => void }
-```
+속성은 `src/features/name-dialog/name-dialog.tsx` 의 `NameDialogProps` 가 기준이다.
 
 원본:
 
@@ -116,51 +112,44 @@ type NameDialogProps = { open: boolean; title: string; label: string; initialNam
 
 - 새 폴더는 빈 값, 이름 변경은 `initialName` 으로 시작한다.
 - 파일과 폴더를 나눠 부르는 mutation 과 이름을 바꿀 대상의 상태는 `src/widgets/storage` 에 둔다. 관리 화면은 자기 widget 에서 연결한다.
-- 머리 줄은 `src/shared/ui/overlay-bar.tsx` 를 쓴다. 지금 모양이 유지된다.
+- 머리와 닫기 버튼은 Sharpening 의 `DialogHeader` 와 기본 닫기 버튼이다. 닫기 이름은 `LocaleProvider` 가 준다. 잠금과 폼은 `src/shared/ui/submit-dialog.tsx` 와 `dialog-form.tsx` 를 쓴다.
 
 확인할 동작:
 
-- [ ] 입력 상태는 `DialogContent` 안쪽의 폼 컴포넌트에 둔다. 닫으면 사라지고 다시 열면 `initialName` 으로 시작한다. 대화상자 전체에 `key` 를 주지 않는다
+- [x] 입력 상태는 `DialogContent` 안쪽의 폼 컴포넌트에 둔다. 닫으면 사라지고 다시 열면 `initialName` 으로 시작한다. 대화상자 전체에 `key` 를 주지 않는다
 - [ ] 대상이 없어져도 닫히는 애니메이션이 나온다
-- [ ] 열리면 입력창에 포커스가 간다
-- [ ] 앞뒤 공백을 자르고 보낸다. 이름 변경은 자르지 않고 보냈다
-- [ ] 빈 이름이거나 처리 중이면 제출되지 않는다
-- [ ] `form` 의 submit 으로 받아 한글을 조합하는 중의 Enter 로 제출되지 않는다
-- [ ] 성공할 때만 닫힌다. 원본은 요청을 보내고 바로 닫혀 실패를 알기 어려웠다
+- [x] 열리면 입력창에 포커스가 간다
+- [x] 앞뒤 공백을 자르고 보낸다. 이름 변경은 자르지 않고 보냈다
+- [x] 빈 이름이거나 처리 중이면 제출되지 않는다
+- [x] `form` 의 submit 으로 받아 한글을 조합하는 중의 Enter 로 제출되지 않는다
+- [x] 성공할 때만 닫힌다. 원본은 요청을 보내고 바로 닫혀 실패를 알기 어려웠다
 - [ ] `onSubmit` 은 `mutateAsync` 의 실패를 잡아 `false` 를 돌려준다. 오류 알림과 로그인 화면 이동은 `apps/storage/entities/drive/query.ts` 의 공통 처리에 있다
-- [ ] 고정 id `folder-name-input` 과 `rename-input` 은 `useId` 로 바꾼다
+- [x] 고정 id `folder-name-input` 과 `rename-input` 은 `useId` 로 바꾼다
 
 ## 옮길 폴더 고르기
 
 새 파일: `src/features/folder-picker/folder-picker.tsx`. 옮길 원본이 없는 새 파일이다. storage 는 지금 끌어서만 옮긴다.
 
-```ts
-type FolderPickerItem = { id: string | null; name: string; depth: number; isDisabled?: boolean }
-type FolderPickerProps = { open: boolean; title: string; items: readonly FolderPickerItem[]; submitLabel: string; cancelLabel: string; closeLabel: string; emptyLabel: string; busyLabel?: string; onSubmit: (folderId: string | null) => Promise<boolean>; onOpenChange: (open: boolean) => void }
-```
+속성은 `src/features/folder-picker/folder-picker.tsx` 의 `FolderPickerProps` 가 기준이다.
 
 사이트마다 다른 것:
 
 - 폴더 목록의 조회와 옮기는 요청은 `src/widgets/storage` 와 관리 화면의 widget 이 맡는다.
+- 처음 불러오는 동안은 `status` 에 `folder-picker-skeleton.tsx`, 실패하면 `load-error.tsx` 를 넘긴다.
+- 목록은 `tree` 다. 왼쪽 화살표는 위 폴더, 오른쪽 화살표는 첫 아래 폴더로 간다. 옮기는 중에는 고른 폴더가 바뀌지 않는다.
 - 최상위는 `id` 가 `null` 인 항목이다. 이름은 부르는 쪽이 번역해 넘긴다.
 
 확인할 동작:
 
 - [ ] 지금 있는 폴더, 옮기려는 폴더 자신과 그 아래 폴더는 고를 수 없다
-- [ ] 방향키로 폴더를 고르고 Enter 로 옮긴다. 고른 항목을 보조기기가 알 수 있다
-- [ ] 성공할 때만 닫힌다. 실패하면 고른 폴더가 남는다
+- [x] 방향키로 폴더를 고르고 Enter 로 옮긴다. 고른 항목을 보조기기가 알 수 있다
+- [x] 성공할 때만 닫힌다. 실패하면 고른 폴더가 남는다
 - [ ] 여러 개를 옮길 때 일부만 실패하면 실패한 수를 알린다
 - [ ] 끌어서 옮기는 동작이 그대로 남아 있다
 
 ## 닫기 문구를 받는 대화상자
 
-Sharpening 에 문구 속성을 추가하지 않기로 했을 때만 만든다. 추가하면 `DialogContent` 를 바로 쓴다.
-
-새 파일: `src/shared/ui/localized-dialog-content.tsx`
-
-```ts
-type LocalizedDialogContentProps = Omit<ComponentProps<typeof DialogContent>, 'hasCloseButton'> & { closeLabel: string }
-```
+만들지 않는다. Sharpening 1.0.0 이 문구를 `LocaleProvider` 로 받으므로 `DialogContent` 를 바로 쓴다. 사이트는 `site-providers.client.tsx` 의 `sharpening` 으로 문구를 넘긴다.
 
 원본:
 
@@ -168,22 +157,20 @@ type LocalizedDialogContentProps = Omit<ComponentProps<typeof DialogContent>, 'h
 
 사이트마다 다른 것:
 
-- 쓰는 곳은 iidx-rank 의 `auth-dialog`, `chart-details`, `checker-workspace`(두 개)다. `closeLabel` 에 번역한 문구를 넘긴다.
+- 바꿀 곳은 iidx-rank 의 `auth-dialog`, `chart-details`, `checker-workspace`(두 개)다.
 - trip 의 `rich-editor-url-dialog` 와 `report-dialog` 는 닫기 버튼을 껐다. 취소 버튼이 이미 있으므로 이 컴포넌트로 바꾸지 않고 `hasCloseButton={false}` 를 유지한다.
 - iidx-rank 의 모바일 사이드바는 닫기 버튼을 CSS 로 숨겼다. `hasCloseButton={false}` 로 바꾼다.
 
 확인할 동작:
 
-- [ ] `data-has-close-button` 을 `true` 로 넘겨 머리글 오른쪽 여백이 유지된다
+- [ ] iidx-rank 의 세 언어에서 닫기 이름이 화면의 언어로 읽힌다
 - [ ] 제목이 길어도 닫기 버튼과 겹치지 않는다
 
 ## 머리 줄의 닫기 칸
 
 새 파일: `src/shared/ui/close-bar-button.tsx`
 
-```ts
-type CloseBarButtonProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size' | 'children' | 'aria-label'> & { label: string }
-```
+속성은 `src/shared/ui/close-bar-button.tsx` 의 `CloseBarButtonProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -201,8 +188,8 @@ type CloseBarButtonProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size
 
 확인할 동작:
 
-- [ ] 툴팁을 붙이지 않는다. 시트가 Esc 한 번에 닫힌다. 그래서 `bar-icon-button.tsx` 와 합치지 않는다
-- [ ] `SheetClose` 와 `DialogClose` 가 넘기는 속성과 ref 가 버튼까지 전달된다
+- [x] 툴팁을 붙이지 않는다. 시트가 Esc 한 번에 닫힌다. 그래서 `bar-icon-button.tsx` 와 합치지 않는다
+- [x] `SheetClose` 와 `DialogClose` 가 넘기는 속성과 ref 가 버튼까지 전달된다
 
 ## 저장하지 않은 변경 경고
 
@@ -238,9 +225,7 @@ export const useUnsavedChangesWarning: (isEnabled: boolean) => void
 
 새 파일: `src/shared/ui/page-notice.tsx`
 
-```ts
-type PageNoticeProps = PropsWithChildren<{ title: ReactNode; description?: ReactNode; eyebrow?: string; media?: ReactNode; role?: 'alert'; className?: string }>
-```
+속성은 `src/shared/ui/page-notice.tsx` 의 `PageNoticeProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -265,21 +250,21 @@ type PageNoticeProps = PropsWithChildren<{ title: ReactNode; description?: React
 
 사이트마다 다른 것:
 
-- 2단계에서는 404 와 전역 오류가 쓰는 `title`, `description`, `role`, `children` 만 가장 단순한 모양으로 만들었다. 모양과 나머지 속성은 시안이 정해지면 맞춘다.
+- 모든 사이트가 같은 모양이다. 404 는 `SearchX` 그림과 `ERROR 404` 표식, 전역 오류는 `TriangleAlert` 그림을 넘긴다.
 - `section` 과 `h1` 만 그린다. `main` 과 화면 높이는 라우트 파일이 정한다. blog 는 `site-main.tsx` 안에 넣는다.
-- 버튼은 `children`, 그림은 `media` 로 넘긴다. `media` 의 크기는 부르는 쪽이 정한다. blog 는 64px 칸, trip 은 지구본이다.
-- 오류 화면은 blog 와 storage 의 카드 모양을 버리고 가운데 정렬로 맞춘다. 경고 아이콘을 `media` 에 넣고 `retry-button.tsx` 를 쓴다.
+- 버튼은 `children`, 그림은 `media` 로 넘긴다. 그림은 56px 칸 안의 24px 다. 버튼은 32px 이고 640px 미만에서 세로로 쌓는다.
+- 라우트의 오류 화면(`error.tsx`)은 이 파일이 아니라 `load-error.tsx` 의 `page` 모양을 쓴다.
 - luck 은 새 시안으로 다시 만든다. `not-found.tsx` 는 props 를 받지 않으므로 회차 번호는 `useParams` 를 쓰는 작은 클라이언트 컴포넌트로 `title` 에 넣는다.
 
 확인할 동작:
 
-- [ ] 오류 화면에만 `role='alert'` 를 준다. 404 에는 주지 않는다
-- [ ] `section` 이 `aria-labelledby` 로 제목과 이어진다. id 는 `useId` 로 만든다
+- [x] 오류 화면에만 `role='alert'` 를 준다. 404 에는 주지 않는다
+- [x] `section` 이 `aria-labelledby` 로 제목과 이어진다. id 는 `useId` 로 만든다
 - [ ] `error.tsx` 는 `reset` 이 아니라 데이터를 다시 가져오는 `retry` 를 쓴다. storage 만 `reset` 을 썼다
 - [ ] 오류 화면은 정해 둔 문구만 보인다. 오류 객체의 메시지를 화면에 넣지 않는다
 - [ ] storage 의 404 문구는 서버에서 언어 쿠키를 읽어 넘긴다. `not-found.tsx` 가 가져온 클라이언트 코드는 그 아래 모든 화면에 실린다
 - [ ] scan-cropper 의 404 는 번역한 문구를 쓰고, 홈으로 가도 언어가 유지된다. 링크는 Sharpening `Button` 으로 바꾼다
-- [ ] blog 와 trip 의 버튼 두 개가 그대로 있다
+- [x] blog 와 trip 의 버튼 두 개가 그대로 있다
 - [ ] blog 의 404 문서 제목을 유지한다
 
 `not-found.tsx` 를 새로 만들 사이트: badge, calendar, gumyo, keyboard-studio, luck, resume, trender. `error.tsx` 를 새로 만들 사이트: badge, gumyo, keyboard-studio, luck, resume, scan-cropper, trender, trip. 사이트의 `error.tsx` 가 없으면 오류가 사이트 이름도 없는 `global-error.tsx` 까지 올라간다.
@@ -290,10 +275,7 @@ Sharpening `Empty` 는 제목이 `p` 라 페이지 제목에 쓸 수 없다.
 
 새 파일: `src/shared/ui/load-error.tsx`, `src/shared/ui/retry-button.tsx`
 
-```ts
-type LoadErrorProps = { title: string; description?: string; retryLabel: string; busyLabel?: string; onRetry: () => void | Promise<unknown>; isRetrying?: boolean; variant?: 'page' | 'inline'; className?: string }
-type RetryButtonProps = { label: string; busyLabel?: string; onRetry: () => void | Promise<unknown>; isRetrying?: boolean }
-```
+속성은 `src/shared/ui/load-error.tsx` 의 `LoadErrorProps`, `src/shared/ui/retry-button.tsx` 의 `RetryButtonProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -325,14 +307,14 @@ type RetryButtonProps = { label: string; busyLabel?: string; onRetry: () => void
 
 사이트마다 다른 것:
 
-- `page` 는 Sharpening `Empty` 와 `RetryButton` 으로 만든다. `inline` 은 한 줄 글과 버튼이다. 경고 아이콘은 둘 다 안에서 그린다.
-- `Empty` 의 아이콘 칸은 56px 로 고정돼 있어 `className` 으로 줄지 않는다. 한 줄이던 여섯 곳(`profile-records-status`, `blocked-users`, `board-comments`, `eamusement-import-latest`, `admin-reports-widget`, `comments-widget`)과 iidx-rank 홈의 좁은 패널은 `inline` 을 쓴다.
+- 두 모양 모두 `action-alert.tsx` 와 `retry-button.tsx` 로 만든다. `page` 는 가운데 최대 448px 상자, `inline` 은 구역 안의 상자다. 경고 그림은 둘 다 안에서 그린다.
+- 한 줄이던 여섯 곳(`profile-records-status`, `blocked-users`, `board-comments`, `eamusement-import-latest`, `admin-reports-widget`, `comments-widget`)과 iidx-rank 홈의 좁은 패널은 `inline` 을 쓴다.
 - `RetryButton` 은 `onRetry` 가 돌려준 Promise 를 기다리며 처리 중을 보인다. 다른 곳에서 시작한 재조회만 `isRetrying` 으로 받는다.
 
 확인할 동작:
 
-- [ ] 두 모양 모두 `role='alert'` 가 있다
-- [ ] 다시 시도하는 동안 버튼이 잠긴다. trip 의 `comments-widget` 과 `admin-reports-widget` 은 잠그지 않았다
+- [x] 두 모양 모두 `role='alert'` 가 있다
+- [x] 다시 시도하는 동안 버튼이 잠긴다. trip 의 `comments-widget` 과 `admin-reports-widget` 은 잠그지 않았다
 - [ ] 진행 이름을 `busyLabel` 로 옮긴다. storage 의 `loadingLabel`, trip 의 `retrying`, blog 의 "다시 불러오는 중" 이다
 - [ ] 재조회에 실패해도 이미 보이던 내용이 있으면 오류로 바꾸지 않는다. 조건은 `!data && isError` 다. `profile-settings`, `user-page`, trip 의 `comments-widget`, `admin-reports-widget`, `trip-list-widget` 은 `isError` 만 보았으므로 맞춘다
 - [ ] `user-page` 의 "볼 수 없는 프로필" 은 오류가 아니다. 홈 링크가 있는 `Empty` 로 남긴다
@@ -377,9 +359,7 @@ const CatchAllPage = () => { notFound() }
 
 새 파일: `src/shared/ui/loading-region.tsx`
 
-```ts
-type LoadingRegionProps = PropsWithChildren<{ label: string; className?: string }>
-```
+속성은 `src/shared/ui/loading-region.tsx` 의 `LoadingRegionProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -414,7 +394,7 @@ type LoadingRegionProps = PropsWithChildren<{ label: string; className?: string 
 
 확인할 동작:
 
-- [ ] `role='status'`, `aria-label`, `aria-busy='true'` 가 모두 있다
+- [x] `role='status'`, `aria-label`, `aria-busy='true'` 가 모두 있다
 - [ ] trip 의 편집기 뼈대, trender 의 목록, storage 의 두 목록에 빠져 있던 이름이나 `aria-busy` 가 생긴다
 - [ ] 안에 `Spinner` 를 넣으면 숨긴다. `status` 가 겹치면 두 번 읽힌다
 
@@ -422,9 +402,7 @@ type LoadingRegionProps = PropsWithChildren<{ label: string; className?: string 
 
 새 파일: `src/shared/ui/action-alert.tsx`
 
-```ts
-type ActionAlertProps = { variant: AlertProps['variant']; icon?: ReactNode; title: string; description: ReactNode; actions: ReactNode; className?: string }
-```
+속성은 `src/shared/ui/action-alert.tsx` 의 `ActionAlertProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -443,8 +421,8 @@ type ActionAlertProps = { variant: AlertProps['variant']; icon?: ReactNode; titl
 
 확인할 동작:
 
-- [ ] 제목은 `p` 로 그린다. Sharpening `AlertTitle` 은 `h5` 라 제목 단계가 건너뛴다
-- [ ] 넓은 화면에서는 글이 왼쪽, 버튼이 오른쪽이다. 좁은 화면에서는 버튼이 아래로 내려간다
+- [x] 제목은 `p` 로 그린다. Sharpening `AlertTitle` 은 `h5` 라 제목 단계가 건너뛴다
+- [x] 넓은 화면에서는 글이 왼쪽, 버튼이 오른쪽이다. 좁은 화면에서는 버튼이 아래로 내려간다
 - [ ] `description` 은 `p` 안에 들어간다. 예약 글의 `time` 요소는 그대로 넣을 수 있다
 
 `editor-notice` 는 blog 편집기의 다섯 파일과 사이트 설정 폼이 쓴다. 편집기에는 띠의 여백만 가진 얇은 파일로 `src/features/blog/editor/editor-notice.tsx` 에 남긴다. 사이트 설정 폼은 관리 화면과 함께 쓰는 공통 폴더에 있어 blog 파일을 가져올 수 없으므로 `ActionAlert` 를 바로 쓴다.
@@ -453,9 +431,7 @@ type ActionAlertProps = { variant: AlertProps['variant']; icon?: ReactNode; titl
 
 새 파일: `src/shared/ui/form-field.tsx`. trip 의 번역 연결은 `src/features/trip/form-field/form-field.tsx` 의 `TripFormField`
 
-```ts
-type FormFieldProps = PropsWithChildren<{ label: ReactNode; htmlFor: string; labelAside?: ReactNode; hint?: ReactNode; error?: string; className?: string }>
-```
+속성은 `src/shared/ui/form-field.tsx` 의 `FormFieldProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -498,7 +474,7 @@ type FormFieldProps = PropsWithChildren<{ label: ReactNode; htmlFor: string; lab
 
 확인할 동작:
 
-- [ ] 도움말과 오류의 id 는 `${htmlFor}-hint`, `${htmlFor}-error` 다. 입력의 `aria-describedby` 에는 화면에 있는 id 만 넣는다
+- [x] 도움말과 오류의 id 는 `${htmlFor}-hint`, `${htmlFor}-error` 다. 입력의 `aria-describedby` 에는 화면에 있는 id 만 넣는다
 - [ ] 오류가 있으면 `FieldLabel` 에 `data-invalid` 를 준다. 이 값이 있어야 라벨이 빨갛게 바뀐다. blog 와 calendar 의 지금 동작이다
 - [ ] trip 과 calendar 의 입력에도 오류와 `aria-describedby` 가 이어진다
 - [ ] 도움말은 입력 아래에 둔다. `trip-create-form` 의 나라 선택은 위에 있었으므로 `Field` 를 직접 쓰거나 아래로 옮긴다
@@ -507,7 +483,7 @@ type FormFieldProps = PropsWithChildren<{ label: ReactNode; htmlFor: string; lab
 - [ ] blog 의 태그와 카테고리는 오류일 때 여는 버튼으로 포커스가 간다. `ref` 를 유지한다
 - [ ] `report-dialog` 의 오류는 번역한 문장으로 나온다. 원본은 번역 키가 그대로 보였다
 - [ ] `username-change-widget` 은 지금 이름이 입력창에 보인다. `defaultValue` 와 `value` 를 함께 주던 것을 `value` 하나로 바꾼다
-- [ ] calendar 일정 폼의 날짜는 `type='date'` 입력을 유지한다
+- [ ] calendar 일정 폼의 날짜는 `date-input.tsx` 를 쓴다
 - [ ] 폼 파일 첫머리의 `'use no memo'` 를 지우지 않는다. React Compiler 와 `register()` 를 함께 쓰면 값이 저장되지 않은 적이 있다. 근거는 `apps/trip/docs/acknowledge/0018-rhf-register-react-compiler-opt-out.md` 다
 - [ ] `apps/trip/tests/features/auth/auth-form-errors.test.tsx` 를 옮겨 통과시킨다
 
@@ -515,9 +491,7 @@ type FormFieldProps = PropsWithChildren<{ label: ReactNode; htmlFor: string; lab
 
 새 파일: `src/shared/ui/password-input.tsx`
 
-```ts
-type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & { showLabel: string; hideLabel: string }
-```
+속성은 `src/shared/ui/password-input.tsx` 의 `PasswordInputProps` 가 기준이다.
 
 원본 (블록만):
 
@@ -533,10 +507,10 @@ type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & { showLabel: s
 
 확인할 동작:
 
-- [ ] 버튼을 눌러도 폼이 제출되지 않는다
-- [ ] 버튼의 이름이 상태에 따라 보이기와 숨기기로 바뀐다
+- [x] 버튼을 눌러도 폼이 제출되지 않는다
+- [x] 버튼의 이름이 상태에 따라 보이기와 숨기기로 바뀐다
 - [ ] 입력한 글이 버튼 밑으로 들어가지 않는다
-- [ ] `autoComplete` 와 `aria-invalid`, `ref` 가 입력까지 전달된다
+- [x] `autoComplete` 와 `aria-invalid`, `ref` 가 입력까지 전달된다
 - [ ] trip 가입 폼의 확인 칸에도 보이기 버튼이 있다
 
 `apps/trip/widgets/ai/ai-settings-widget.tsx` 의 키 입력은 비밀번호가 아니므로 넣지 않는다.
@@ -545,9 +519,7 @@ type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & { showLabel: s
 
 새 파일: `src/shared/ui/switch-field.tsx`
 
-```ts
-type SwitchFieldProps = Omit<ComponentProps<typeof Switch>, 'id' | 'aria-describedby'> & { id: string; label: ReactNode; description?: string; fieldClassName?: string }
-```
+속성은 `src/shared/ui/switch-field.tsx` 의 `SwitchFieldProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -571,10 +543,10 @@ type SwitchFieldProps = Omit<ComponentProps<typeof Switch>, 'id' | 'aria-describ
 
 확인할 동작:
 
-- [ ] `description` 이 있을 때만 `aria-describedby` 가 붙는다
+- [x] `description` 이 있을 때만 `aria-describedby` 가 붙는다
 - [ ] 라벨을 누르면 스위치가 바뀐다. `key-flags-fields` 의 스위치에도 이름이 생긴다
 - [ ] 여러 키의 값이 다르면 보이는 "mixed" 를 `label` 로 넘긴다
-- [ ] `ref`, `onBlur`, `data-slot` 이 `Switch` 까지 전달된다
+- [x] `ref`, `onBlur`, `data-slot` 이 `Switch` 까지 전달된다
 - [ ] `apps/trip/tests/features/app-shell/user-menu.test.tsx` 를 옮겨 통과시킨다
 
 `key-flags-fields` 와 `editor-visibility-fields` 는 항목 목록만 가진 사이트 파일로 남는다.
@@ -583,9 +555,7 @@ type SwitchFieldProps = Omit<ComponentProps<typeof Switch>, 'id' | 'aria-describ
 
 새 파일: `src/shared/ui/checkbox-field.tsx`
 
-```ts
-type CheckboxFieldProps = Omit<ComponentProps<typeof Checkbox>, 'checked' | 'onCheckedChange'> & { label: ReactNode; description?: ReactNode; error?: string; checked: boolean; onCheckedChange: (checked: boolean) => void; fieldClassName?: string }
-```
+속성은 `src/shared/ui/checkbox-field.tsx` 의 `CheckboxFieldProps` 가 기준이다.
 
 원본 (블록만):
 
@@ -602,10 +572,10 @@ type CheckboxFieldProps = Omit<ComponentProps<typeof Checkbox>, 'checked' | 'onC
 
 확인할 동작:
 
-- [ ] `checked === true` 로 좁히는 일을 컴포넌트가 한다
-- [ ] 약관 링크를 눌러도 체크가 바뀌지 않는다. 링크는 `label` 밖에 둔다
-- [ ] 오류가 있으면 `aria-invalid` 와 `aria-describedby` 가 붙는다
-- [ ] `onBlur` 와 `disabled` 가 전달된다
+- [x] `checked === true` 로 좁히는 일을 컴포넌트가 한다
+- [x] 약관 링크를 눌러도 체크가 바뀌지 않는다. 링크는 `label` 밖에 둔다
+- [x] 오류가 있으면 `aria-invalid` 와 `aria-describedby` 가 붙는다
+- [x] `onBlur` 와 `disabled` 가 전달된다
 
 목록에서 항목을 고르는 체크박스는 넣지 않는다. `apps/storage/features/storage/file-grid/file-list-row.tsx`, `apps/trip/features/trip-viewer/bookings-panel.tsx`, `apps/trip/features/trip-viewer/schedule-row.tsx` 가 여기에 든다.
 
@@ -613,9 +583,7 @@ type CheckboxFieldProps = Omit<ComponentProps<typeof Checkbox>, 'checked' | 'onC
 
 새 파일: `src/shared/ui/character-count.tsx`
 
-```ts
-type CharacterCountProps = { length: number; maxLength: number; className?: string }
-```
+속성은 `src/shared/ui/character-count.tsx` 의 `CharacterCountProps` 가 기준이다.
 
 원본 (블록만):
 
@@ -631,8 +599,8 @@ type CharacterCountProps = { length: number; maxLength: number; className?: stri
 
 확인할 동작:
 
-- [ ] 한 글자라도 있으면 숫자가 진해진다. blog 세 곳의 지금 동작이다
-- [ ] 한도를 넘으면 위험 색이 된다
+- [x] 한 글자라도 있으면 숫자가 진해진다. blog 세 곳의 지금 동작이다
+- [x] 한도를 넘으면 위험 색이 된다
 - [ ] 로그 작성의 바깥 칸과 `data-slot` 은 남기고 안쪽만 바꾼다
 - [ ] iidx-rank 의 번역 키 `characterCount` 를 세 언어에서 지운다. 값이 모두 같다
 
@@ -642,9 +610,7 @@ type CharacterCountProps = { length: number; maxLength: number; className?: stri
 
 새 파일: `src/shared/ui/segmented-control.tsx`
 
-```ts
-type SegmentedControlProps<T extends string> = Pick<ToggleGroupProps, 'variant' | 'size' | 'disabled' | 'className' | 'aria-label' | 'aria-labelledby'> & { options: readonly { value: T; label: ReactNode; ariaLabel?: string; isDisabled?: boolean }[]; value: T; onChange: (value: T) => void; isFullWidth?: boolean; itemClassName?: string }
-```
+속성은 `src/shared/ui/segmented-control.tsx` 의 `SegmentedControlProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -671,23 +637,20 @@ type SegmentedControlProps<T extends string> = Pick<ToggleGroupProps, 'variant' 
 
 확인할 동작:
 
-- [ ] 고른 항목을 다시 누르면 빈 값이 오는데 무시한다
-- [ ] `as` 로 타입을 단언하지 않는다. `options` 에서 찾은 값을 넘긴다
-- [ ] `variant` 가 `default` 일 때만 터치 영역을 넓힌다. 묶음의 `pointer-coarse:overflow-visible` 과 항목의 `after` 클래스를 함께 넣는다. `flush` 는 막대를 꽉 채우므로 넣지 않는다. 옆 칸의 터치를 가로챈다
+- [x] 고른 항목을 다시 누르면 빈 값이 오는데 무시한다
+- [x] `as` 로 타입을 단언하지 않는다. `options` 에서 찾은 값을 넘긴다
 - [ ] 보이는 라벨이 있으면 `aria-labelledby` 로 잇는다
 - [ ] pcb 화면은 만들지 못한 그림의 항목이 비활성이다
 - [ ] scan-cropper 의 직접 만든 버튼 두 곳은 화살표 키로 옮겨 다니는 `radio` 가 된다. 배치와 색이 유지되는지 화면으로 확인한다
 - [ ] 결과가 없으면 scan-cropper 의 회전 버튼이 비활성이다
 
-주소가 바뀌는 선택은 `bar-link-group.tsx`, 드롭다운 안은 `radio-menu-group.tsx`, 선택 상자는 `option-select.tsx` 를 쓴다. scan-cropper 의 색 고르기는 여러 줄이라 넓힌 터치 영역이 겹친다. 이 컴포넌트를 쓰지 않고 [캔버스 문서](./canvas-graphics.md)의 `color-range-group.tsx` 로 만든다. iidx-rank 의 글 종류도 여기에 넣지 않는다. [게시판 문서](./community.md)의 작성 폼에서 선택 상자가 된다.
+주소가 바뀌는 선택은 `bar-link-group.tsx`, 드롭다운 안은 `radio-menu-group.tsx`, 선택 상자는 `option-select.tsx` 를 쓴다. scan-cropper 의 색 고르기는 `columns` 로 여러 줄 격자를 만든다. iidx-rank 의 글 종류도 여기에 넣지 않는다. [게시판 문서](./community.md)의 작성 폼에서 선택 상자가 된다.
 
 ## 처리 중을 보이는 버튼
 
 새 파일: `src/shared/ui/busy-button.tsx`
 
-```ts
-type BusyButtonProps = ComponentProps<typeof Button> & { isBusy: boolean; busyLabel?: string; icon?: ReactNode }
-```
+속성은 `src/shared/ui/busy-button.tsx` 의 `BusyButtonProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -728,19 +691,19 @@ type BusyButtonProps = ComponentProps<typeof Button> & { isBusy: boolean; busyLa
 
 사이트마다 다른 것:
 
-- 처리 중에 글자를 바꾸는 곳은 `children` 을 그대로 바꾼다. iidx-rank, keyboard-studio, scan-cropper, trip 이다.
+- 처리 중에도 글자를 바꾸지 않는다. 앞에 회전 표시만 나온다. iidx-rank, keyboard-studio, scan-cropper, trip 의 진행 문구는 `busyLabel` 로 옮긴다.
 - scan-cropper 와 keyboard-studio 는 `Loader2` 를 직접 돌린다. `Spinner` 로 바뀐다.
 - `editor-save-button` 의 크기와 글자 숨김은 부르는 쪽이 정하고 파일은 지운다.
-- trip 의 `CellButton` 은 지금처럼 글자만 바꾼다. 폼과 대화상자 안의 버튼은 trip 의 ADR-0042 대로 `Button` 을 쓰므로 그 자리는 `BusyButton` 이 된다.
+- 막대를 채우는 칸은 `bar-button.tsx` 의 `isBusy` 를 쓴다. 폼과 대화상자 안의 버튼은 `BusyButton` 이다.
 
 확인할 동작:
 
-- [ ] 처리 중에도 버튼이 포커스를 잃지 않는다. `disabled` 대신 `aria-disabled` 와 `aria-busy` 를 쓴다
-- [ ] 처리 중에는 눌러도 `onClick` 이 불리지 않고 폼이 제출되지 않는다
+- [x] 처리 중에도 버튼이 포커스를 잃지 않는다. `disabled` 대신 `aria-disabled` 와 `aria-busy` 를 쓴다
+- [x] 처리 중에는 눌러도 `onClick` 이 불리지 않고 폼이 제출되지 않는다
 - [ ] 폼의 `onSubmit` 도 처리 중이면 바로 끝낸다. 버튼만 막으면 Enter 와 `requestSubmit()` 을 막지 못한다
 - [ ] 처리 중과 다른 이유의 비활성을 나눠 넘긴다. `disabled={!isDirty || isSaving}` 처럼 섞인 곳은 `disabled={!isDirty}` 와 `isBusy={isSaving}` 으로 나눈다. 설정 저장, 댓글, 로그 게시, 프로필 저장이 해당한다
-- [ ] Sharpening `Button` 에는 `aria-disabled` 모양이 없다. 흐린 모양과 `cursor-progress` 를 여기서 준다
-- [ ] `busyLabel` 이 있으면 `Spinner` 의 이름으로 읽히고 없으면 숨긴다
+- [x] Sharpening `Button` 에는 `aria-disabled` 모양이 없다. 흐린 모양과 `cursor-progress` 를 여기서 준다
+- [x] `busyLabel` 이 있으면 `Spinner` 의 이름으로 읽히고 없으면 숨긴다
 - [ ] 옮길 이름: "GitHub 로 이동하는 중", "로그아웃하는 중", "이미지 올리는 중", "게시하는 중", "등록 중", "수정 중", storage 의 번역된 진행 이름
 
 버튼이 아닌 진행 표시는 `Spinner` 를 쓴다. `photo-dropzone` 의 큰 아이콘과 `save-panel` 의 "스캔 중" 덮개다. 덮개에는 `role='status'` 가 이미 있으므로 안의 `Spinner` 는 숨긴다.
@@ -775,9 +738,7 @@ blog 의 `post-admin-menu` 와 `markdown-editor` 에 있는 두 버튼은 넣지
 
 새 파일: `src/shared/ui/file-picker-input.tsx`. 여는 버튼은 부르는 쪽의 `Button` 이다
 
-```ts
-type FilePickerInputProps = Omit<ComponentProps<'input'>, 'type' | 'value' | 'hidden' | 'className' | 'onChange' | 'onSelect'> & { onSelect: (files: File[]) => void }
-```
+속성은 `src/shared/ui/file-picker-input.tsx` 의 `FilePickerInputProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -806,12 +767,12 @@ type FilePickerInputProps = Omit<ComponentProps<'input'>, 'type' | 'value' | 'hi
 
 확인할 동작:
 
-- [ ] 같은 파일을 다시 골라도 `onSelect` 가 불린다. 고른 뒤 `value` 를 비운다
-- [ ] 선택을 취소하면 `onSelect` 가 불리지 않는다
-- [ ] 목록을 복사한 뒤에 `value` 를 비운다. 순서가 바뀌면 파일이 사라진다
-- [ ] 입력은 `hidden` 으로 통일하고 Tab 순서에 들어가지 않는다
+- [x] 같은 파일을 다시 골라도 `onSelect` 가 불린다. 고른 뒤 `value` 를 비운다
+- [x] 선택을 취소하면 `onSelect` 가 불리지 않는다
+- [x] 목록을 복사한 뒤에 `value` 를 비운다. 순서가 바뀌면 파일이 사라진다
+- [x] 입력은 `hidden` 으로 통일하고 Tab 순서에 들어가지 않는다
 - [ ] iidx-rank 의 사진 선택과 기록 파일 선택은 형식과 용량 안내를 버튼의 `aria-describedby` 로 옮긴다. 숨긴 입력의 설명은 읽히지 않는다
-- [ ] 연동 검사가 찾는 `aria-label` 과 `data-slot` 을 입력에 남긴다
+- [x] 연동 검사가 찾는 `aria-label` 과 `data-slot` 을 입력에 남긴다
 
 ## 클립보드 복사와 알림
 
@@ -894,16 +855,16 @@ toaster?: ComponentProps<typeof Toaster>
 
 사이트마다 다른 것:
 
-- 위 가운데: blog, resume, scan-cropper, trender. 오른쪽 아래(기본값): calendar, iidx-rank, keyboard-studio, storage, trip.
-- blog 는 머리 줄, storage 는 아래 막대와 겹치지 않게 `offset` 과 `mobileOffset` 을 준다. 상수를 함께 옮긴다.
+- 자리는 모든 사이트가 위 가운데, 머리글 아래 0.5rem 이다. `site-providers.client.tsx` 가 정한다.
+- 머리글이 없는 resume 만 `offset` 과 `mobileOffset` 으로 위 여백 24px 을 넘긴다.
 
 확인할 동작:
 
-- [ ] 사이트마다 알림의 위치가 전과 같다
+- [ ] 사이트마다 알림이 머리글 아래에 뜨고 도구 막대의 버튼을 가리지 않는다
 - [ ] iidx-rank, scan-cropper, storage, trip 은 영역 이름을 `containerAriaLabel` 로 번역해 넘긴다. iidx-rank 에만 있던 동작이다
 - [ ] storage 는 화면에서 언어를 바꾸므로 이름도 함께 바뀐다
 - [ ] resume 은 `sonner` 를 직접 쓰던 것을 Sharpening `Toaster` 로 바꾸고 `richColors` 를 뺀다. 효과가 없는 속성이다
-- [ ] resume 의 인쇄 화면에 알림이 나오지 않는다
+- [x] resume 의 인쇄 화면에 알림이 나오지 않는다
 
 ## 빈 상태
 
@@ -1008,11 +969,9 @@ type DashboardQueryPanelProps<T> = Omit<ComponentProps<typeof DashboardPanel>, '
 
 ## 코드로 찾는 선택 상자 (trip)
 
-새 파일: `src/features/trip/code-combobox/code-combobox.tsx`
+새 파일은 없다. 공통 `src/features/option-combobox/option-combobox.tsx` 를 쓴다. 출발 공항을 비우는 것은 값이 `none` 인 항목으로 두고 저장할 때 `null` 로 바꾼다.
 
-```ts
-type CodeComboboxProps<T extends string> = { id: string; options: readonly { value: T; label: string; name: string; keywords: readonly string[] }[]; value: string | null; placeholder: string; emptyLabel: string; isInvalid?: boolean; className?: string } & ({ isClearable: true; onChange: (value: T | null) => void } | { isClearable?: false; onChange: (value: T) => void })
-```
+속성은 `src/features/option-combobox/option-combobox.tsx` 의 `OptionComboboxProps` 가 기준이다.
 
 원본:
 
@@ -1028,18 +987,16 @@ type CodeComboboxProps<T extends string> = { id: string; options: readonly { val
 
 확인할 동작:
 
-- [ ] 나라는 코드, 표시 이름, 영어 이름으로 찾는다. 공항은 코드, 이름, 도시로 찾는다
+- [x] 나라는 코드, 표시 이름, 영어 이름으로 찾는다. 공항은 코드, 이름, 도시로 찾는다
 - [ ] 공항의 목록에는 "이름(도시)" 가 보인다. 도시가 없으면 이름만 보인다
 - [ ] 나라를 지울 수 없다
 - [ ] `apps/trip/tests/features/trip-editor/airport-combobox.test.tsx` 와 `apps/trip/tests/features/trip-editor/basics-form.test.tsx` 를 옮겨 통과시킨다
 
 ## 태그와 카테고리 선택 (blog)
 
-새 파일: `src/features/blog/option-combobox/option-combobox.tsx`
+새 파일: `src/features/option-combobox/option-combobox.tsx`
 
-```ts
-type OptionComboboxProps = { trigger: ReactElement; listboxId: string; options: readonly { value: number; label: ReactNode; searchText: string; count: number }[]; selectedValues: readonly number[]; labels: { list: string; search: string; empty: string }; isMultiple?: boolean; maxSelected?: number; isQueryKept?: boolean; footer?: ReactNode; contentClassName?: string; onSelect: (value: number) => void; onCreate?: (label: string) => void }
-```
+속성은 `src/features/option-combobox/option-combobox.tsx` 의 `OptionComboboxProps` 가 기준이다.
 
 원본 (파일 전체):
 
@@ -1060,13 +1017,12 @@ type OptionComboboxProps = { trigger: ReactElement; listboxId: string; options: 
 
 확인할 동작:
 
-- [ ] 화살표 키로 옮기고 Enter 로 고른다. 태그 필터에도 생긴다
-- [ ] 한글을 조합하는 중의 Enter 는 무시한다
-- [ ] 여는 버튼에 `role='combobox'`, `id`, `ref`, `aria-invalid`, `aria-describedby`, `aria-controls` 가 있다. 목록의 id 를 `listboxId` 로 받는 이유다
-- [ ] 상한에 닿으면 고르지 않은 항목이 비활성이고 화살표와 Enter 가 건너뛴다
-- [ ] 하나만 고르는 카테고리는 고르면 닫힌다
-- [ ] 같은 이름이 이미 있으면 추가 행이 나오지 않는다
-- [ ] 글 목록의 `data-picker` 표시를 유지한다
+- [x] 화살표 키로 옮기고 Enter 로 고른다. 태그 필터에도 생긴다
+- [x] 한글을 조합하는 중의 Enter 는 무시한다
+- [x] 여는 버튼에 `role='combobox'`, `aria-invalid`, `aria-describedby`, `aria-controls` 가 있다
+- [x] 상한에 닿으면 고르지 않은 항목이 비활성이고 화살표와 Enter 가 건너뛴다
+- [x] 하나만 고르는 카테고리는 고르면 닫힌다
+- [x] 같은 이름이 이미 있으면 추가 행이 나오지 않는다
 
 ## 확정형 숫자 입력 (keyboard-studio)
 
@@ -1106,9 +1062,7 @@ type NumberFieldProps = { label: string; value: number | null; step: number; min
 
 새 파일: `src/features/web-resume/editable-item-list.tsx`
 
-```ts
-type EditableItemListProps = { items: string[]; variant: 'badge' | 'text'; edit?: { onItemsChange: (items: string[]) => void } }
-```
+속성은 `src/features/web-resume/editable-item-list.tsx` 의 `EditableItemListProps` 가 기준이다.
 
 원본:
 
@@ -1122,7 +1076,7 @@ type EditableItemListProps = { items: string[]; variant: 'badge' | 'text'; edit?
 확인할 동작:
 
 - [ ] `ul` 과 `li` 로 통일한다. `apps/resume/features/resume/section.tsx` 에서 목록을 감싼 `span` 은 `div` 로 바꾼다
-- [ ] 항목의 `key` 는 순서와 값을 함께 쓴다. `contentEditable` 은 값이 바뀔 때 다시 만들어야 화면과 상태가 어긋나지 않는다
+- [ ] 항목의 `key` 는 순서만 쓴다. 글자는 `editable-text.tsx` 가 초점을 잃을 때 맞춘다
 - [ ] 인쇄 PDF 의 배치가 전과 같다
 
 ## 합치지 않는 것
