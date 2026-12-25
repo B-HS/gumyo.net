@@ -257,8 +257,14 @@ getRichTextPlainText(document: RichTextDocument): string
 getRichTextImageSources(document: unknown): string[]
 isRichTextEmpty(document: unknown): boolean
 toPlainDocument(document: RichTextDocument): RichTextDocument
+omitDisallowedRichText(document: RichTextDocument, policy: RichTextPolicy): RichTextDocument
+getRichTextHeadingTag(headingTags: RichTextPolicy['headingTags'], level: unknown): 'h2' | 'h3' | 'h4'
 export const EMPTY_RICH_TEXT_DOCUMENT: RichTextDocument
 ```
+
+- `omitDisallowedRichText` 는 지금 허용하지 않는 그림, 영상, 링크를 뺀 문서를 준다. 예전에 저장한 글을 편집기로 불러올 때 쓴다. 링크의 글자는 남는다.
+- `getRichTextHeadingTag` 는 저장된 제목 단계를 사이트의 태그로 바꾼다. 모르는 단계는 첫 단계로 본다.
+- 정책 파일은 StarterKit 의 `link` 에 `RICH_TEXT_LINK_OPTIONS`, Youtube 에 `RICH_TEXT_YOUTUBE_OPTIONS` 를 넘긴다.
 
 합치는 방법:
 
@@ -295,7 +301,7 @@ export const EMPTY_RICH_TEXT_DOCUMENT: RichTextDocument
 - [ ] 저장된 trip 글 전체를 새 검증에 넣어 거절되는 글이 있는지 센다. 있어도 저장된 값은 고치지 않는다. 보여 줄 때와 편집기로 불러올 때 허용하지 않는 부분만 빼고, 글쓴이가 고쳐 저장하면 빠진 채 저장한다
 - [ ] 서버 액션으로 보내는 문서가 `toPlainDocument` 를 거친다. ProseMirror 의 속성 객체에는 프로토타입이 없어 그대로 보내면 속성이 깨진다
 - [ ] trip 의 요약이 300자를 넘지 않는다. DB 칸의 길이와 같다
-- [ ] 코드 블록의 언어, 번호 목록의 시작 번호, 그림 크기가 저장 뒤에도 남는다
+- [x] 코드 블록의 언어, 번호 목록의 시작 번호, 그림 크기가 저장 뒤에도 남는다
 - [ ] 두 사이트의 기존 테스트가 새 모양으로 통과한다: `rich-text.test.ts` 14개, `rich-text-document.test.ts` 7개와 16개, `rich-text-summary.test.ts` 6개
 
 ## Tiptap 본문 출력
@@ -507,10 +513,10 @@ truncateText(text: string, maxLength: number, options?: { ellipsis?: string }): 
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 이모지 가운데에서 잘리지 않는다
-- [ ] 길이가 상한과 같으면 자르지 않고 말줄임표도 붙이지 않는다
-- [ ] 말줄임표를 포함한 길이가 상한을 넘지 않는다
-- [ ] iidx-rank 의 `comment-excerpt.test.ts` 와 `seo.test.ts` 의 기대값이 그대로 통과한다
+- [x] 이모지 가운데에서 잘리지 않는다
+- [x] 길이가 상한과 같으면 자르지 않고 말줄임표도 붙이지 않는다
+- [x] 말줄임표를 포함한 길이가 상한을 넘지 않는다
+- [x] iidx-rank 의 `comment-excerpt.test.ts` 와 `seo.test.ts` 의 기대값이 그대로 통과한다
 - [ ] blog 의 메타데이터, RSS, JSON-LD, `llms.txt`, 마크다운 원문의 설명이 모두 같은 함수를 쓴다. 줄바꿈이 한 칸으로 바뀌는 것은 의도한 변화다
 
 ## HTML 문자 참조 풀기
@@ -533,9 +539,9 @@ decodeHtmlEntities(text: string): string
 
 합칠 때 잃기 쉬운 동작:
 
-- [ ] 한 번만 푼다. `&amp;#39;` 는 `&#39;` 가 되고 작은따옴표까지 가지 않는다
-- [ ] 글자가 될 수 없는 숫자는 원문을 그대로 둔다. 키캡 글자는 사용자가 입력하면서 바로 그려지므로 오류가 나면 화면이 멈춘다
-- [ ] 모르는 이름의 참조는 원문을 그대로 둔다
+- [x] 한 번만 푼다. `&amp;#39;` 는 `&#39;` 가 되고 작은따옴표까지 가지 않는다
+- [x] 글자가 될 수 없는 숫자는 원문을 그대로 둔다. 키캡 글자는 사용자가 입력하면서 바로 그려지므로 오류가 나면 화면이 멈춘다
+- [x] 모르는 이름의 참조는 원문을 그대로 둔다
 - [ ] keyboard-studio 의 키 글자에서 숫자 참조가 새로 풀린다. 미리 만든 배열 몇 개로 화면을 확인한다
 - [ ] trender 에 저장된 제목 표본에서 풀리지 않은 참조가 남지 않는다. 지금은 수집할 때와 보여 줄 때 두 번 푼다. 수집을 밖으로 옮긴 뒤에는 보여 줄 때 한 번만 푼다
 

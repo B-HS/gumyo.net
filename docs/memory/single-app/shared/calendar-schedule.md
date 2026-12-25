@@ -59,23 +59,24 @@ addDaysToDateOnly(value: string, days: number): string
 getTodayDateOnly(timeZone: string): string
 formatDateOnly(value: string): string
 formatDateOnlyMonthDay(value: string): string
+formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 ```
 
-뒤의 두 개는 화면 표기 `2026.10.01` 과 `10.01` 이다.
+뒤의 세 개는 화면 표기 `2026.10.01`, `10.01`, `2026.12.25 – 12.27` 이다.
 
 인자로 받을 것은 오늘을 구할 시간대 하나다. 나머지 함수는 모든 사이트에서 같은 결과를 낸다. `formatDate` 라는 이름은 쓰지 않는다. blog 에서는 ISO 시각을 한국 시각의 점 표기로 바꾸는 다른 함수다.
 
 확인할 동작:
 
-- [ ] `fromDateOnly` 는 빈 문자열, `null`, 형식이 틀린 값, `2026-02-31` 에 `undefined` 를 준다. 잘못된 `Date` 를 만들지 않는다
-- [ ] `toDateOnly(fromDateOnly(값))` 이 처음 값과 같다. `toISOString` 으로 자르지 않는다. `TZ=UTC` 와 `TZ=Asia/Seoul` 에서 시험한다
-- [ ] `isDateOnly` 는 없는 날짜를 거른다. blog 의 `isDateOnlyString` 과 결과가 같다
-- [ ] `addDaysToDateOnly` 가 월말, 연말, 2월 29일을 넘긴다
+- [x] `fromDateOnly` 는 빈 문자열, `null`, 형식이 틀린 값, `2026-02-31` 에 `undefined` 를 준다. 잘못된 `Date` 를 만들지 않는다
+- [x] `toDateOnly(fromDateOnly(값))` 이 처음 값과 같다. `toISOString` 으로 자르지 않는다. `TZ=UTC` 와 `TZ=Asia/Seoul` 에서 시험한다
+- [x] `isDateOnly` 는 없는 날짜를 거른다. blog 의 `isDateOnlyString` 과 결과가 같다
+- [x] `addDaysToDateOnly` 가 월말, 연말, 2월 29일을 넘긴다
 - [ ] `parseDate` 를 쓰던 `use-calendar.ts` 는 `fromDateOnly(today) ?? new Date()` 로 바꿨다
-- [ ] Zod 스키마는 `z.string().refine(isDateOnly)` 로 쓰고 오류 문구를 직접 준다. `refine` 의 오류 코드는 `custom` 이라 `invalid_format` 으로 문구를 고르던 코드에는 걸리지 않는다
+- [x] Zod 스키마는 `z.string().refine(isDateOnly)` 로 쓰고 오류 문구를 직접 준다. `refine` 의 오류 코드는 `custom` 이라 `invalid_format` 으로 문구를 고르던 코드에는 걸리지 않는다
 - [ ] trip 의 날짜 네 곳(`date`, `startDate`, `endDate`, `verifiedOn`)이 `validation.` 으로 시작하는 문구 키를 준다. 지금 문구에는 날짜 형식용 키가 없어 세 언어에 새로 넣는다. 템플릿 가져오기와 공개 API 의 검사가 엄격해지는 것도 시험한다
 - [ ] iidx-rank 의 두 곳은 날짜만 있는 값에 `T00:00:00Z` 를 붙이고 Asia/Tokyo 로 보이는 동작이 그대로다
-- [ ] `isSameDay` 와 `generateId` 는 시험에서만 쓰므로 시험과 함께 지웠다
+- [x] `isSameDay` 와 `generateId` 는 시험에서만 쓰므로 시험과 함께 지웠다
 
 ## 오늘 날짜
 
@@ -256,10 +257,13 @@ regenerateIcsToken(): Promise<void>
 type CalendarEventPeriod = Pick<CalendarEvent, 'startDate' | 'endDate' | 'startTime' | 'endTime' | 'isAllDay'>
 type CalendarEventChanges = Partial<Pick<CalendarEvent, 'title' | 'description' | 'location' | 'groupId' | 'color' | 'status'>> & (CalendarEventPeriod | { [Key in keyof CalendarEventPeriod]?: never })
 type CalendarGroup = { id: string; name: string; color: string; sortOrder: number; isVisible: boolean }
-toCalendarEventChanges(dirtyFields: Partial<Record<keyof CalendarEventFormValues, boolean>>, values: CalendarEventFormValues): CalendarEventChanges
+toCalendarEventFormValues(event: CalendarEvent): CalendarEventFormValues
+toCalendarEventChanges(openedWith: CalendarEventFormValues, values: CalendarEventFormValues): CalendarEventChanges
 ```
 
 `hub-calendar.query.ts` 의 hook: `useCalendarEvents`, `useCalendarEventList`, `useCalendarEvent`, `useCreateEvent`, `useUpdateEvent`, `useDeleteEvent`, `useCalendarGroups`, `useCreateGroup`, `useUpdateGroup`, `useDeleteGroup`, `useCalendarSubscription`, `useOrCreateCalendarSubscription`, `useCreateSubscription`, `useRegenerateToken`, `useRegenerateIcsToken`. `queryOptions` 도 이 파일에 둔다. 조회 키는 `src/shared/query/query-key.ts` 의 `HUB_CALENDAR` 에 두고 지금 값을 바꾸지 않는다. 키에 새로 더하는 것은 원본 일정 목록과 일정 하나다.
+
+변경 hook 은 모두 내보내지 않는 `useCalendarMutation` 으로 만든다. `queryKey` 는 여러 조회의 앞부분이어도 된다. 겹친 변경의 수, 되돌릴 값, 마지막에 한 번 다시 받기는 `optimisticMutationOptions` 의 `onMutate` 와 `onSettled` 가 맡고, 응답 전에 키 아래의 모든 조회를 고치는 일만 여기서 한다. `update` 를 넘기지 않으면 화면을 미리 바꾸지 않는다.
 
 데이터의 규칙:
 
@@ -271,7 +275,7 @@ toCalendarEventChanges(dirtyFields: Partial<Record<keyof CalendarEventFormValues
 
 사이트마다 다른 것:
 
-- 요청 함수: 브라우저에서는 `client-fetch.ts` 로 hub 를 바로 부른다. calendar 가 첫 화면을 서버에서 채울 때는 `hub-server-fetch.ts` 의 `fetchAsViewer` 를 `request` 로 넘긴다. `HubRequest` 는 경로와 스키마를 받아 검사한 값을 돌려주는 함수 타입이다. 이 데이터에는 Server Action 을 두지 않는다. 로그인과 권한은 hub 가 요청마다 확인하고, 화면의 로그인 확인은 `require-viewer.server.ts` 가 맡는다.
+- 요청 함수: 브라우저에서는 `client-fetch.ts` 로 hub 를 바로 부른다. calendar 가 첫 화면을 서버에서 채울 때는 `hub-server-fetch.ts` 의 `fetchAsViewer` 를 `request` 로 넘긴다. 타입과 기본값인 `fetchHub` 는 `client-fetch.ts` 에 있다. `HubRequest` 는 경로와 스키마를 받아 검사한 값을 돌려주는 함수 타입이다. 이 데이터에는 Server Action 을 두지 않는다. 로그인과 권한은 hub 가 요청마다 확인하고, 화면의 로그인 확인은 `require-viewer.server.ts` 가 맡는다.
 - 구독: calendar 는 구독이 없으면 만든다. `useOrCreateCalendarSubscription` 이 조회 함수 안에서 `(await getSubscription()) ?? (await createSubscription())` 를 한다. gumyo 는 `useCalendarSubscription` 으로 없다는 것을 보이고 이름을 받아 `useCreateSubscription` 으로 만든다.
 - 목록: calendar 는 기간으로 조회하고 반복 일정이 회차마다 한 줄씩 온다. gumyo 는 펼치지 않은 원본 일정을 쪽으로 나눠 보고, 수정 화면은 `getEvent` 로 원본을 읽는다.
 
@@ -282,26 +286,28 @@ hub 에 먼저 있어야 하는 것(`docs/PROCESS.md` 의 C6):
 
 확인할 동작:
 
-- [ ] 종일 일정의 끝 날짜는 보낼 때 하루를 더하고 받을 때 하루를 뺀다. 이 변환은 `src/entities/hub-calendar` 밖에 없다
-- [ ] 받은 종일 일정의 시작과 끝이 같은 날이면 끝 날짜가 시작 날짜보다 앞서지 않는다. hub 의 지금 관리 화면이 이렇게 저장한다
-- [ ] 날짜를 바꾸는 요청은 시작일, 종료일, 종일 여부를 늘 함께 보낸다. 막대의 한쪽 끝만 끌어도 같다
-- [ ] 폼에서 날짜, 시각, 종일 여부 가운데 하나라도 바뀌면 모두 함께 보낸다. 종일을 끄고 기본 시각을 그대로 저장해도 09:00 과 10:00 으로 저장된다
-- [ ] 막대를 끌어 옮기거나 늘릴 때는 시각 키를 넣지 않는다. 값이 `undefined` 인 키도 넣지 않는다. 화면과 서버 양쪽에서 시각이 사라지지 않는다
-- [ ] 제목만 고치면 날짜, 시각, 종일 여부를 보내지 않는다. 반복 일정의 제목을 고쳐도 앞선 회차가 남는다(`calendar-02`). 반복 일정의 날짜를 옮기는 문제는 hub 의 회차별 수정이 필요하므로 이 항목으로 끝나지 않는다
-- [ ] 설명과 장소를 비우면 빈 문자열을 보내고, 다시 열었을 때 비어 있다(`calendar-04`)
-- [ ] 그룹을 바꾸지 않은 수정에는 `groupId` 키가 없다. 그룹 해제는 `null` 로 보낸다. 지금 시험 세 개를 옮겨 확인한다
-- [ ] 일정 수정, 일정 삭제, 그룹 수정은 화면을 먼저 바꾸고 실패하면 되돌린다. `src/shared/query/optimistic-mutation.ts` 를 쓴다. 기간이 다른 조회가 여러 개 있어도 모두 바뀌고 모두 되돌아온다
+- [x] 종일 일정의 끝 날짜는 보낼 때 하루를 더하고 받을 때 하루를 뺀다. 이 변환은 `src/entities/hub-calendar` 밖에 없다
+- [x] 이틀 이상 이어지는 종일 일정도 받을 때 하루만 뺀다
+- [x] 시각이 빠진 일정을 폼으로 열어 제목만 고치면 저장되고, 보내는 것은 제목뿐이다. 값으로 시험했다. 실제 폼으로는 `calendar-event-fields.tsx` 를 만들 때 확인한다
+- [x] 받은 종일 일정의 시작과 끝이 같은 날이면 끝 날짜가 시작 날짜보다 앞서지 않는다. hub 의 지금 관리 화면이 이렇게 저장한다
+- [x] 날짜를 바꾸는 요청은 시작일, 종료일, 종일 여부를 늘 함께 보낸다. 막대의 한쪽 끝만 끌어도 같다
+- [x] 폼에서 날짜, 시각, 종일 여부 가운데 하나라도 바뀌면 모두 함께 보낸다. 종일을 끄고 기본 시각을 그대로 저장해도 09:00 과 10:00 으로 저장된다
+- [x] 막대를 끌어 옮기거나 늘릴 때는 시각 키를 넣지 않는다. 값이 `undefined` 인 키도 넣지 않는다. 화면과 서버 양쪽에서 시각이 사라지지 않는다
+- [x] 제목만 고치면 날짜, 시각, 종일 여부를 보내지 않는다. 반복 일정의 제목을 고쳐도 앞선 회차가 남는다(`calendar-02`). 반복 일정의 날짜를 옮기는 문제는 hub 의 회차별 수정이 필요하므로 이 항목으로 끝나지 않는다
+- [x] 설명과 장소를 비우면 빈 문자열을 보내고, 다시 열었을 때 비어 있다(`calendar-04`)
+- [x] 그룹을 바꾸지 않은 수정에는 `groupId` 키가 없다. 그룹 해제는 `null` 로 보낸다. 지금 시험 세 개를 옮겨 확인한다
+- [x] 일정 수정, 일정 삭제, 그룹 수정은 화면을 먼저 바꾸고 실패하면 되돌린다. `src/shared/query/optimistic-mutation.ts` 를 쓴다. 기간이 다른 조회가 여러 개 있어도 모두 바뀌고 모두 되돌아온다
 - [ ] 반복 일정은 같은 `id` 가 회차 수만큼 캐시에 있다. 날짜 변경을 모든 회차에 같은 값으로 미리 덮지 않는다. 목록의 React `key` 는 `id` 와 시작일을 함께 쓴다(`calendar-03`)
-- [ ] 구독이 없다는 오류 코드(`CALENDAR_SUBSCRIPTION_NOT_FOUND`)만 `null` 로 바꾼다. 다른 실패는 오류로 남아 구독을 새로 만들지 않는다
-- [ ] 그룹을 숨기면 응답을 기다리지 않고 바로 숨겨진다
-- [ ] 일정이나 그룹을 바꾼 뒤 그 종류의 조회를 모두 다시 읽는다. 토큰을 다시 발급하면 구독 조회를 다시 읽는다
-- [ ] 일정 만들기와 삭제, 그룹 만들기와 삭제, 토큰 재발급은 성공을 알린다. 일정 수정과 그룹 수정은 실패만 알린다
+- [x] 구독이 없다는 오류 코드(`CALENDAR_SUBSCRIPTION_NOT_FOUND`)만 `null` 로 바꾼다. 다른 실패는 오류로 남아 구독을 새로 만들지 않는다
+- [x] 그룹을 숨기면 응답을 기다리지 않고 바로 숨겨진다
+- [x] 일정이나 그룹을 바꾼 뒤 그 종류의 조회를 모두 다시 읽는다. 토큰을 다시 발급하면 구독 조회를 다시 읽는다
+- [x] 일정 만들기와 삭제, 그룹 만들기와 삭제, 토큰 재발급은 성공을 알린다. 일정 수정과 그룹 수정은 실패만 알린다
 - [ ] 삭제가 거절되면 실패로 알린다(`calendar-01`). hub 는 일정이 든 그룹의 삭제를 거절한다. 그룹 삭제 확인 창의 문구도 이 규칙과 맞다
-- [ ] 연결 실패와 서버 오류의 알림에 오류 코드가 그대로 보이지 않는다
-- [ ] 로그인이 끊긴 응답은 오류 코드 `UNAUTHORIZED` 로 구분해 다시 로그인하도록 알린다. 상태 401 만 보면 AI 자격 증명 오류와 섞인다
-- [ ] `getEvents` 는 시작일과 종료일을 포함해 366일을 넘는 기간을 나눠 부르고 합친다. AI 패널의 25개월 조회가 일정을 받는다(`calendar-05`). 경계에 걸친 일정은 `id` 와 시작일로 한 번만 남긴다
+- [x] 연결 실패와 서버 오류의 알림에 오류 코드가 그대로 보이지 않는다
+- [x] 로그인이 끊긴 응답은 오류 코드 `UNAUTHORIZED` 로 구분해 다시 로그인하도록 알린다. 상태 401 만 보면 AI 자격 증명 오류와 섞인다
+- [x] `getEvents` 는 시작일과 종료일을 포함해 366일을 넘는 기간을 나눠 부르고 합친다. AI 패널의 25개월 조회가 일정을 받는다(`calendar-05`). 경계에 걸친 일정은 `id` 와 시작일로 한 번만 남긴다
 - [ ] AI 패널은 일정 조회가 실패하면 알리고, 일정이 없는 것처럼 답하지 않는다
-- [ ] `validate` 와 `query` 가 `src/features` 나 사이트 폴더의 문구를 가져오지 않는다
+- [x] `validate` 와 `query` 가 `src/features` 나 사이트 폴더의 문구를 가져오지 않는다
 - [ ] 로컬에서는 `docs/utils/local-hub` 의 중계를 거쳐 수정과 삭제가 된다
 
 calendar 의 영어와 일본어 알림, 검증 문구는 화면에서 쓰지 않고 시험에서만 쓴다. 공통 데이터의 문구는 한국어 하나로 하고 언어를 넘기는 시험은 지운다. 언어 전환을 만들기로 하면 다시 정한다.
@@ -320,9 +326,23 @@ calendar 의 영어와 일본어 알림, 검증 문구는 화면에서 쓰지 �
 ```ts
 const CalendarEventFields: FC<{ control: Control<CalendarEventFormValues>; groups: readonly Pick<CalendarGroup, 'id' | 'name' | 'color'>[] }>
 type CalendarEventFormValues = z.infer<typeof calendarEventFormSchema>
+createCalendarEventFormSchema(openedWith?: CalendarEventPeriod)
 ```
 
-- 스키마는 `hub-calendar.validate.ts` 에 두고 한국어 문구를 넣는다. 폼은 `react-hook-form` 과 `zodResolver` 를 쓴다. `getEventFormErrors` 는 지운다.
+수정 폼은 폼을 연 순간의 값 하나를 세 곳에 넘긴다.
+
+```ts
+const [openedWith, setOpenedWith] = useState<CalendarEventFormValues>(() => toCalendarEventFormValues(event))
+useForm({ defaultValues: openedWith, resolver: zodResolver(createCalendarEventFormSchema(openedWith)) })
+updateEvent(event.id, toCalendarEventChanges(openedWith, values))
+```
+
+- 스키마는 `hub-calendar.validate.ts` 에 두고 한국어 문구를 넣는다. 폼은 `react-hook-form` 과 `zodResolver` 를 쓴다. 만들기 폼은 `calendarEventFormSchema`, 수정 폼은 `createCalendarEventFormSchema(openedWith)` 를 넘긴다. 다른 캘린더 앱이 끝과 시작이 같은 일정을 저장할 수 있어, 수정 폼은 기간을 바꾸지 않았으면 순서를 검사하지 않는다. 만들기 스키마를 그대로 쓰면 이런 일정의 제목을 고칠 수 없다. `getEventFormErrors` 는 지운다.
+- `openedWith` 를 그릴 때마다 새로 만들지 않는다. 창으로 돌아오면 60초가 지난 조회를 다시 받는데, 입력칸은 처음 값 그대로다. 이때 `openedWith` 만 새 값이 되면 손대지 않은 칸이 바뀐 것으로 전송돼, 다른 기기에서 고친 제목과 시각이 오류 없이 옛 값으로 돌아간다.
+- 저장한 뒤에도 폼을 열어 두는 화면은 저장에 성공하면 `openedWith` 와 폼의 기본값을 저장한 값으로 함께 바꾼다. 바꾸지 않으면 처음 값으로 되돌리는 두 번째 저장이 아무것도 보내지 않는다.
+- 처음 값과 비교할 때 빈 문자열과 없는 값을 같게 보고 앞뒤 공백을 뗀다. 입력칸은 없는 값을 빈 문자열로 바꾸고 스키마는 공백을 지운다. 다르게 보면 시각이 빠진 일정의 제목을 고칠 수 없고, 건드리지 않은 설명과 장소가 함께 전송된다.
+- `toCalendarEventChanges` 는 `formState.dirtyFields` 를 받지 않는다. react-hook-form 은 그릴 때 읽은 상태만 갱신하므로, 저장 처리 함수에서 처음 읽으면 늘 비어 있어 고친 내용이 오류 없이 사라진다.
+- 종일 일정에는 시각이 없어 `toCalendarEventFormValues` 가 빈 시각을 준다. 종일을 껐을 때 09:00 과 10:00 을 보이려면 쓰는 쪽이 `openedWith` 의 두 시각을 채운다.
 - 필드의 순서는 제목, 설명, 장소, 종일, 시작일과 종료일, 시작 시각과 종료 시각, 그룹, 색이다.
 - 날짜와 시각은 Sharpening `Input` 의 `type='date'` 와 `type='time'` 을 쓴다. `DateInput` 으로 바꾸지 않는다.
 - 그룹은 Sharpening `Select` 를 쓰고 항목마다 `ColorSwatch` 를 넣는다. `option-select.tsx` 는 항목에 색을 넣지 못한다.
@@ -343,6 +363,8 @@ type CalendarEventFormValues = z.infer<typeof calendarEventFormSchema>
 
 확인할 동작:
 
+- [ ] 폼을 연 채 일정을 다시 받아도 손대지 않은 칸을 보내지 않는다
+- [ ] 저장한 뒤 열려 있는 폼에서 처음 값으로 되돌려 저장해도 그 칸이 전송된다
 - [ ] 숨긴 그룹이 새 일정의 기본 그룹이 되지 않는다(`calendar-09`)
 - [ ] "그룹 없음" 을 고르고 저장하면 그룹이 비고, 다시 열면 "그룹 없음" 으로 보인다. `Select` 는 빈 문자열을 고르지 않은 상태로 다루므로 항목 값은 따로 정하고 저장할 때 `null` 로 바꾼다
 - [ ] 그룹의 색을 보면서 방향키로 고를 수 있다. 9색 밖의 그룹 색도 자리가 비지 않는다

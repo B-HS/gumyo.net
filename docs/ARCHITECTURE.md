@@ -5,7 +5,7 @@
 ## 한눈에 보기
 
 - 앱 11개를 레포 루트의 Next.js 앱 하나로 합치는 중이다. 도메인은 사이트마다 따로 둔다. [결정](./acknowledge/2026-12-25-single-app.md)
-- 새 앱은 `src/{app,widgets,features,entities,shared}` 에 있다. 지금은 주소 처리(`src/proxy.ts`), 사이트마다의 root layout, 404, robots, 아이콘까지 있고 사이트의 화면은 없다. 폴더와 파일의 이름은 [구조 문서](./memory/single-app/structure.md)에 있다.
+- 새 앱은 `src/{app,widgets,features,entities,shared}` 에 있다. 지금은 주소 처리(`src/proxy.ts`), 사이트마다의 root layout, 404, robots, 아이콘과 화면이 없는 공통 코드(`src/shared`), hub 데이터(`src/entities`)까지 있고 사이트의 화면은 없다. 폴더와 파일의 이름은 [구조 문서](./memory/single-app/structure.md)에 있다.
 - 요청은 `src/proxy.ts` 가 `Host` 를 보고 `/sites/<사이트>` 로 다시 쓴다. 사이트의 이름과 주소는 `src/shared/constants/site.ts`, 사이트별 언어와 로그인 이동과 CSP 는 `src/shared/proxy/site-proxy-config.ts` 에 있다.
 - 합치기 전의 앱 11개(`apps/*`)와 공용 패키지 2개(`packages/*`)는 비교가 끝날 때까지 Bun workspace 로 남긴다. 아래의 표는 이 앱들의 것이다.
 - 디자인은 npm 에 배포된 Sharpening(`@sharpening/core`, `@sharpening/css`)을 쓴다. Sharpening 의 코드는 이 레포에 없다.
@@ -53,8 +53,10 @@ b-hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 이력
 | `NEXT_PUBLIC_HUB_API_URL` | 브라우저, storage 의 CSP | 개발은 `http://localhost:9999`, 운영은 그 요청이 500 |
 | `NEXT_PUBLIC_HUB_UPLOAD_URL` | storage 의 업로드와 CSP | hub 주소 |
 | `<접두사>_SITE_URL` | blog, calendar, gumyo, resume, storage 의 시험 호스트. trip 은 개발에서만 | 운영 주소 |
+| `TRIP_R2_PUBLIC_BASE_URL` | 빌드할 때 `next.config.ts` 가 trip 그림의 허용 주소로 읽는다 | trip 의 그림이 나오지 않는다 |
+| `IMAGE_DEV_ORIGIN` | 로컬 검증에서만 넣는 개발용 그림의 출처(http 나 https). 빌드와 실행에 모두 넣는다. 운영 이미지의 빌드와 실행 환경에는 넣지 않는다 | 운영 그림의 호스트만 최적화한다 |
 
-테스트는 이 값들을 지우고 시작하므로 `.env` 에 넣어도 결과가 같다.
+테스트는 hub 주소와 `_SITE_URL` 을 지우고 시작하므로 `.env` 에 넣어도 결과가 같다.
 
 합치기 전의 blog 와 resume 는 환경변수 없이 띄우면 운영 서버를 읽는다. 로컬에서 함께 띄울 때는 [local-hub](./utils/local-hub/README.md) 를 쓴다.
 

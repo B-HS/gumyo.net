@@ -39,7 +39,7 @@ KiCad 는 서버에 설치하지 않는다. 사용자가 정할 것은 luck 의 
 
 확인할 것:
 
-- [ ] 위 파일을 가져오는 브라우저 코드가 없다
+- [ ] 위 파일을 가져오는 브라우저 코드가 없다. 예외는 `src/shared/lib/image/is-optimizable-image-src.ts` 다. `create-env.ts` 로 `IMAGE_DEV_ORIGIN` 을 읽고, 브라우저에서는 값이 없는 것으로 본다
 - [ ] `server-only` 가 든 파일을 쓰는 스크립트는 `bun --conditions=react-server` 로 실행한다. 지금 trip 의 `db:seed` 와 `admin:set` 이 그렇다
 
 ## route 응답과 오류 변환
@@ -63,7 +63,7 @@ createRouteErrorHandler(options: { messages: Readonly<Record<string, string>> })
 ```
 
 - 봉투 객체를 만드는 함수는 `src/shared/api/api-envelope.ts`, 오류 클래스는 `src/shared/api/api-error.ts`, 상태 상수는 `src/shared/constants/http-status.ts` 에 둔다. 이 파일은 그것으로 `Response` 를 만든다.
-- 상태 코드는 던진 `ApiError` 의 값을 쓴다. 오류에 담긴 `details` 는 봉투에 그대로 넣는다.
+- 상태 코드는 던진 `ApiError` 의 값을 쓴다. 상태 0(`NETWORK`)은 503, 400 미만은 500 으로 바꾼다. 오류에 담긴 `details` 는 봉투에 그대로 넣는다.
 - `headers` 를 넘기면 기본 헤더 대신 그 값을 쓴다.
 
 사이트마다 다른 것:
@@ -88,13 +88,15 @@ createRouteErrorHandler(options: { messages: Readonly<Record<string, string>> })
 
 확인할 것:
 
-- [ ] `redirect` 와 `notFound` 는 `unstable_rethrow` 로 먼저 다시 던진다
-- [ ] `ZodError` 는 `VALIDATION_ERROR` 400 이 되고 첫 문구가 `message` 로 나간다. trip 은 이 문구가 번역 키다
+- [x] `redirect` 와 `notFound` 는 `unstable_rethrow` 로 먼저 다시 던진다
+- [x] `ZodError` 는 `VALIDATION_ERROR` 400 이 되고 첫 문구가 `message` 로 나간다. trip 은 이 문구가 번역 키다
 - [ ] 문구 없이 던진 `ApiError` 도 사이트 문구로 나간다. trip 에 28곳 있다. 공통 파일에는 trip 의 번역 키를 넣지 않는다
-- [ ] 모르는 오류는 서버 로그에 남고 응답은 `INTERNAL_ERROR` 500 이다. 응답에 원래 오류 문구를 넣지 않는다
+- [x] 모르는 오류는 서버 로그에 남고 응답은 `INTERNAL_ERROR` 500 이다. 응답에 원래 오류 문구를 넣지 않는다
+- [x] DB 쿼리의 오류를 로그에 남길 때 쿼리의 인자를 넣지 않는다. 이메일과 세션 토큰이 들어 있다
+- [ ] iidx-rank 와 trip 에서 화면을 그리며 DB 를 읽는 서버 조회도 `unstable_rethrow` 다음에 `toApiError` 로 바꿔 던진다. 서버 컴포넌트가 던진 오류는 이 파일을 거치지 않고 Next 가 `cause` 와 `params` 까지 기록한다. 세션은 `create-session-reader.ts` 가 이렇게 한다
 - [ ] trip 의 412, 428, 503 상태가 그대로다. `PRECONDITION_FAILED`, `PRECONDITION_REQUIRED`, `UPLOAD_NOT_CONFIGURED` 가 쓴다
-- [ ] `errorResponse` 의 기본 상태는 400 이다. iidx-rank 다섯 곳이 상태를 넘기지 않는다
-- [ ] 성공과 오류 응답 모두 기본으로 `Cache-Control: private, no-store` 가 붙는다. trip 에는 새로 생기는 헤더다
+- [x] `errorResponse` 의 기본 상태는 400 이다. iidx-rank 다섯 곳이 상태를 넘기지 않는다
+- [x] 성공과 오류 응답 모두 기본으로 `Cache-Control: private, no-store` 가 붙는다. trip 에는 새로 생기는 헤더다
 - [ ] trip 의 `/api/v1/openapi.json` 은 `public, max-age=300` 을 유지한다
 - [ ] trip 의 공개 API 응답은 이 함수로 만들지 않는다. 이유는 "trip 공개 API" 절에 있다
 - [ ] trip 의 가입 route(`apps/trip/app/api/auth/sign-up/route.ts`)는 better-auth 의 응답 모양을 유지한다
@@ -131,10 +133,10 @@ readJsonBody(request: Request, maxBytes: number): Promise<unknown>
 
 확인할 것:
 
-- [ ] `Content-Length` 가 없거나 숫자가 아니어도 실제로 읽은 바이트로 상한을 지킨다
-- [ ] 상한을 넘으면 나머지를 읽지 않고 멈춘다. 읽기 취소가 실패해도 응답은 413 이다
-- [ ] 상한과 크기가 같은 본문은 통과한다
-- [ ] 여러 조각으로 나뉘어 온 본문을 바르게 합친다. 한글이 조각 사이에서 잘려도 깨지지 않는다
+- [x] `Content-Length` 가 없거나 숫자가 아니어도 실제로 읽은 바이트로 상한을 지킨다
+- [x] 상한을 넘으면 나머지를 읽지 않고 멈춘다. 읽기 취소가 실패해도 응답은 413 이다
+- [x] 상한과 크기가 같은 본문은 통과한다
+- [x] 여러 조각으로 나뉘어 온 본문을 바르게 합친다. 한글이 조각 사이에서 잘려도 깨지지 않는다
 - [ ] 잘못된 UTF-8 은 400 이다. trip 공개 API 에서는 바뀌는 동작이므로 공개 API 문서와 변경 기록에 적는다
 - [ ] iidx-rank 의 415 응답(`UNSUPPORTED_MEDIA_TYPE`)이 그대로다
 
@@ -157,9 +159,9 @@ isCronAuthorized(request: Request, secret: string | undefined): boolean
 
 확인할 것:
 
-- [ ] 비밀 값이 없거나 비어 있으면 거절한다
-- [ ] `Authorization` 이 `Bearer <비밀 값>` 과 정확히 같을 때만 통과한다
-- [ ] 비교에 `node:crypto` 의 `timingSafeEqual` 을 쓴다. 길이가 다르면 이 함수가 오류를 던지므로 길이를 먼저 본다
+- [x] 비밀 값이 없거나 비어 있으면 거절한다
+- [x] `Authorization` 이 `Bearer <비밀 값>` 과 정확히 같을 때만 통과한다
+- [x] 비교에 `node:crypto` 의 `timingSafeEqual` 을 쓴다. 길이가 다르면 이 함수가 오류를 던지므로 길이를 먼저 본다
 - [ ] 두 사이트의 환경변수 스키마가 32자 이상을 요구한다. 운영 값이 짧으면 새 값을 만든다
 - [ ] iidx-rank 의 `GET` 은 UTC 날짜로 하루 한 번만 수집한다. 같은 날 다시 부르면 수집하지 않고 지금 상태를 돌려준다
 - [ ] iidx-rank 의 `POST`(관리자 수동 실행)와 60초 대기는 그대로다. 출처 오류 코드 `ORIGIN_FORBIDDEN` 만 `ORIGIN_NOT_ALLOWED` 로 맞춘다
@@ -185,6 +187,9 @@ export const getEnv = createEnv('TRIP_', { DATABASE_URL: z.string().min(1) })
 
 스키마의 키에는 접두사를 적지 않는다. 함수가 `TRIP_DATABASE_URL` 처럼 붙여 읽는다.
 
+- 변수를 하나씩 검사한 뒤 전체 스키마로 한 번 더 읽는다. `transform` 은 두 번 실행된다.
+- 쉼표로 나눈 목록은 `transform` 안에서 `parse` 하지 않고 `pipe` 로 검사한다.
+
 사이트마다 다른 것:
 
 - iidx-rank: 쉼표로 나눈 목록은 배열로 바꾸고 형식을 검사한다. `EXTENSION_ORIGINS` 가 그 예다.
@@ -199,7 +204,7 @@ export const getEnv = createEnv('TRIP_', { DATABASE_URL: z.string().min(1) })
 - [x] 빈 문자열은 없는 값으로 본다
 - [x] 공통 함수는 앞뒤 공백을 지우지 않는다. 인증 비밀 값이 달라지면 로그인이 풀리고, iidx-rank 는 암호화해 둔 OAuth 토큰도 읽지 못한다
 - [ ] `NODE_ENV` 에는 접두사를 붙이지 않는다. trip 스키마의 `NODE_ENV` 는 읽는 곳이 없으므로 뺀다
-- [ ] `NEXT_PUBLIC_` 값은 이 함수로 읽지 않는다. 이름을 그대로 적어야 빌드할 때 브라우저 코드에 들어간다
+- [x] `NEXT_PUBLIC_` 값은 이 함수로 읽지 않는다. 이름을 그대로 적어야 빌드할 때 브라우저 코드에 들어간다
 - [ ] trip 의 인증 route(`apps/trip/app/api/auth/[...all]/route.ts`)는 요청 안에서 인증 서버를 만든다. 모듈을 불러올 때 만들면 비밀 값 없이 컨테이너 이미지를 만들 수 없다. iidx-rank 의 같은 route 를 따른다
 - [ ] 운영에서 DB 주소와 인증 주소가 없으면 실패한다. iidx-rank 의 로컬 기본값은 개발에서만 쓴다
 - [ ] `Env` 타입을 `ReturnType<typeof getEnv>` 로 내보낸다. trip 의 `apps/trip/shared/lib/auth-capabilities.ts` 와 `apps/trip/shared/lib/ai-capabilities.ts` 가 쓴다
@@ -227,6 +232,8 @@ type ObjectStorage = { put: (key: string, body: ArrayBuffer, options: { contentT
 
 iidx-rank 가 쓰는 `aws4fetch` 로 합치고 `@aws-sdk/client-s3` 를 뺀다. trip 에서 이 SDK 를 쓰는 곳은 원본 파일 하나다.
 
+저장과 삭제가 거절되거나 연결이 끝내 되지 않으면 `FILE_STORAGE_UNAVAILABLE` 503 을 던지고 원인을 한 번 기록한다. 부르는 쪽은 다시 기록하지 않는다. 이 코드의 문구는 trip 의 세 언어에 넣는다. 읽기의 실패 응답은 기록하지 않으므로 iidx-rank 의 파일 route 가 404 가 아닌 상태를 기록한다. 요청의 시간 제한은 없다. trip 은 DB 트랜잭션 안에서 파일을 지우므로 옮길 때 정한다.
+
 사이트마다 다른 것:
 
 - 버킷 주소. iidx-rank 는 버킷까지 든 주소 하나를 받는다. trip 은 계정과 버킷 이름을 이어 만든다.
@@ -236,11 +243,11 @@ iidx-rank 가 쓰는 `aws4fetch` 로 합치고 `@aws-sdk/client-s3` 를 뺀다. 
 
 확인할 것:
 
-- [ ] `delete` 는 실패하면 반드시 오류를 던진다. trip 은 DB 트랜잭션 안에서 파일을 지우고, 실패하면 행을 남겨 정리 작업이 다시 시도한다(`apps/trip/entities/trip/trip.repository.ts` 의 `purgeTripUploadObjects`)
-- [ ] 없는 파일을 지울 때의 404 는 성공으로 본다
-- [ ] `put` 은 응답이 성공이 아니면 오류를 던진다. `get` 은 응답을 그대로 돌려주고 route 가 404 와 503 을 나눈다
-- [ ] 429 와 5xx 응답은 두 번까지 다시 시도한다. `aws4fetch` 는 연결 실패를 다시 시도하지 않으므로 공통 함수에서 감싼다
-- [ ] 버킷 주소 끝의 빗금을 정리한다
+- [x] `delete` 는 실패하면 반드시 오류를 던진다. trip 은 DB 트랜잭션 안에서 파일을 지우고, 실패하면 행을 남겨 정리 작업이 다시 시도한다(`apps/trip/entities/trip/trip.repository.ts` 의 `purgeTripUploadObjects`)
+- [x] 없는 파일을 지울 때의 404 는 성공으로 본다
+- [x] `put` 은 응답이 성공이 아니면 오류를 던진다. `get` 은 응답을 그대로 돌려주고 route 가 404 와 503 을 나눈다
+- [x] 429 와 5xx 응답은 두 번까지 다시 시도한다. `aws4fetch` 는 연결 실패를 다시 시도하지 않으므로 공통 함수에서 감싼다
+- [x] 버킷 주소 끝의 빗금을 정리한다
 - [ ] 클라이언트는 사이트마다 한 번만 만든다
 - [ ] trip 은 설정 다섯 개가 모두 있을 때만 업로드를 켠다. 화면 네 곳과 정리 작업이 이 판정을 읽는다
 - [ ] iidx-rank 의 파일 route(`apps/iidx-rank/src/app/api/files/[...key]/route.ts`)는 업로드와 같은 캐시 상수를 쓰고 `Content-Length` 와 `X-Content-Type-Options` 를 붙인다
@@ -265,12 +272,12 @@ createLibsqlDb<Schema extends Record<string, unknown>>(options: { schema: Schema
 
 확인할 것:
 
-- [ ] `$client` 를 함께 돌려준다. iidx-rank 의 스크립트 네 개가 끝날 때 `$client.close()` 를 부른다
-- [ ] 주소가 `file:` 로 시작하면 그 파일이 들어갈 폴더를 만든다. 폴더 이름을 `data` 로 고정하지 않는다
+- [x] `$client` 를 함께 돌려준다. iidx-rank 의 스크립트 네 개가 끝날 때 `$client.close()` 를 부른다
+- [x] 주소가 `file:` 로 시작하면 그 파일이 들어갈 폴더를 만든다. 폴더 이름을 `data` 로 고정하지 않는다
 - [ ] luck 도 로컬 파일 DB 로 뜬다. 지금은 http 전용 클라이언트라 뜨지 않는다
 - [ ] `@libsql/client` 는 0.18 하나다. luck 은 0.17 에서 올라가고 클라이언트 종류도 바뀌므로 조회와 저장을 시험한다
 - [ ] luck 의 `DrizzleDb` 타입은 `ReturnType<typeof getDb>` 로 만든다
-- [ ] standalone 결과물에 libSQL 의 네이티브 파일이 들어 있다
+- [x] standalone 결과물에 libSQL 의 네이티브 파일이 들어 있다
 
 ## 내부 경로 재검증
 
@@ -385,17 +392,17 @@ createContentSecurityPolicy(sources: Partial<Record<'script' | 'style' | 'img' |
 BLOG_IMAGE_HOST: string
 ```
 
-허용하는 호스트는 `blogimg.gumyo.net` 과 trip 이 올린 그림의 호스트 둘이다. `next.config.ts` 가 상수와 `TRIP_R2_PUBLIC_BASE_URL` 을 합쳐 `remotePatterns` 를 만든다. blog 의 주소 판정 함수는 blog 호스트만 쓴다. 판정 함수와 주소 만들기는 `shared/upload-media.md` 에 있다.
+허용하는 호스트는 `blogimg.gumyo.net` 과 trip 이 올린 그림의 호스트 둘이다. `next.config.ts` 가 상수와 `TRIP_R2_PUBLIC_BASE_URL` 을 합쳐 `remotePatterns` 를 만든다. 4단계에서 넣었고, 임시 빌드로 개발용 주소의 그림이 최적화되고 쿼리가 붙은 주소와 다른 호스트는 400 인 것을 확인했다. blog 의 주소 판정 함수는 blog 호스트만 쓴다. 판정 함수와 주소 만들기는 `shared/upload-media.md` 에 있다.
 
 확인할 것:
 
 - [ ] 컨테이너 이미지를 만드는 환경에 `TRIP_R2_PUBLIC_BASE_URL` 이 있다. 없으면 trip 의 그림이 나오지 않는다. `check:env` 가 확인한다
-- [ ] GitHub 와 Google 의 프로필 사진 주소는 넣지 않는다. 이 사진은 `next/image` 로 그리지 않는다. storage 의 CSP 에는 남긴다
-- [ ] `**` 가 없다. trender 에는 `next/image` 를 쓰는 파일이 없다
-- [ ] 쿼리가 붙은 주소는 거절한다(`search: ''`). storage 의 썸네일은 data 주소이고 원본은 최적화하지 않으므로 걸리지 않는다
-- [ ] 개발용 주소 `IMAGE_DEV_ORIGIN` 은 값이 있을 때만 허용한다. `VERCEL` 조건은 지우고 `NODE_ENV` 조건으로 바꾸지 않는다. blog 의 로컬 검증은 운영 모드로 빌드하면서 이 값을 쓴다
+- [x] GitHub 와 Google 의 프로필 사진 주소는 넣지 않는다. 이 사진은 `next/image` 로 그리지 않는다. storage 의 CSP 에는 남긴다
+- [x] `**` 가 없다. trender 에는 `next/image` 를 쓰는 파일이 없다
+- [x] 쿼리가 붙은 주소는 거절한다(`search: ''`). storage 의 썸네일은 data 주소이고 원본은 최적화하지 않으므로 걸리지 않는다
+- [x] 개발용 주소 `IMAGE_DEV_ORIGIN` 은 값이 있을 때만 허용한다. `VERCEL` 조건은 지우고 `NODE_ENV` 조건으로 바꾸지 않는다. blog 의 로컬 검증은 운영 모드로 빌드하면서 이 값을 쓴다
 - [ ] 운영용 컨테이너 이미지를 만들 때 `IMAGE_DEV_ORIGIN` 이 비어 있고 `dangerouslyAllowLocalIP` 가 꺼져 있다. `check:env` 가 확인한다
-- [ ] `minimumCacheTTL` 을 적지 않는다. blog 의 31일은 옮기지 않고 기본값 4시간을 쓴다
+- [x] `minimumCacheTTL` 을 적지 않는다. blog 의 31일은 옮기지 않고 기본값 4시간을 쓴다
 - [ ] trip 에서 첨부를 지운 뒤 최적화 주소를 다시 불러 본다. Next 는 원본을 다시 받지 못하면 이전 그림을 계속 준다. 지운 그림이 남으면 trip 의 첨부는 최적화하지 않고 공개 주소로 그린다
 
 ## next.config.ts
@@ -428,8 +435,8 @@ BLOG_IMAGE_HOST: string
 | `experimental.globalNotFound` | `true` | iidx-rank |
 | `experimental.serverActions.bodySizeLimit` | `'2mb'` | blog |
 | `skipTrailingSlashRedirect` | `true`. 끝 슬래시는 proxy 가 처리한다 | 새로 넣음 |
-| `images` | blog 의 크기와 형식. 보관 시간은 기본값. 허용 호스트는 쓰는 사이트를 옮길 때 넣는다 | blog |
-| `outputFileTracingIncludes` | 새 경로. 쓰는 사이트를 옮길 때 넣는다 | blog |
+| `images` | blog 의 크기와 형식. 보관 시간은 기본값. 허용 호스트는 "이미지 허용 호스트" 절을 따른다 | blog |
+| `outputFileTracingIncludes` | OG 글꼴은 `/sites/*/og/**` 로 넣었다. keyboard-studio 의 원본 파일은 그 사이트를 옮길 때 넣는다 | blog |
 
 넣지 않는 것: `experimental.proxyClientMaxBodySize`, `cacheComponents`, `partialPrefetching`, `typedRoutes`, `withWorkflow`, scan-cropper 의 `turbopack` CSS 규칙, `headers`, `rewrites`.
 
@@ -444,7 +451,7 @@ BLOG_IMAGE_HOST: string
 - [ ] keyboard-studio 의 렌더 route 에 `vendor/keyboard-studio/3dmodels` 가 들어 있다. `process.cwd()` 로 읽는 경로도 함께 고친다
 - [ ] luck 의 OG 이미지는 공통 OG 글꼴로 그린다. 글꼴을 읽지 못하면 실패한다. 지금은 글꼴 없이 그린 그림이 정상 응답으로 나간다(`apps/luck/services/og-image.tsx`)
 - [x] blog 의 `/api/auth/*` 와 `.md` 주소 연결은 `src/proxy.ts` 로 옮긴다. iidx-rank 와 trip 의 `/api/auth` 가 hub 로 가지 않는다
-- [ ] 설정 파일은 공통 상수를 상대 경로로 가져온다
+- [x] 설정 파일은 공통 상수를 상대 경로로 가져온다
 
 ## 상태 확인 주소
 
@@ -497,10 +504,10 @@ GET(): Response // { status: 'ok', timestamp: string }
 
 확인할 것:
 
-- [ ] 서버 코드는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다. 실행할 때 값을 바꿀 수 있다
-- [ ] 개발 기본값은 `http://localhost:9999` 다. 운영에서 값이 없으면 hub 를 쓰는 요청이 이유를 기록하고 실패한다. 빌드를 막는 일은 `check:env` 에서 한다
+- [x] 서버 코드는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다. 실행할 때 값을 바꿀 수 있다
+- [x] 개발 기본값은 `http://localhost:9999` 다. 운영에서 값이 없으면 hub 를 쓰는 요청이 이유를 기록하고 실패한다. 빌드를 막는 일은 `check:env` 에서 한다
 - [ ] blog 와 resume 이 값 없이 운영 API 를 읽던 동작은 없어진다. `docs/ARCHITECTURE.md` 와 `docs/memory/workspace-pitfalls.md` 의 안내를 함께 고친다
-- [ ] 업로드 주소가 비어 있으면 hub 주소를 쓴다
+- [x] 업로드 주소가 비어 있으면 hub 주소를 쓴다
 
 ## 공개 데이터의 재검증 주기
 
@@ -514,7 +521,7 @@ GET(): Response // { status: 'ok', timestamp: string }
 모양:
 
 ```ts
-fetchPublic<Schema extends z.ZodType>(path: string, schema: Schema, options: { tags: readonly string[]; query?: HubQuery; revalidate?: number }): Promise<z.output<Schema>>
+fetchPublic<Schema extends z.ZodType>(path: string, schema: Schema, options: { tags: readonly string[]; query?: HubQuery; revalidate?: number; isPerVisitor?: boolean }): Promise<z.output<Schema>>
 ```
 
 기본값은 300초다.
@@ -528,7 +535,7 @@ fetchPublic<Schema extends z.ZodType>(path: string, schema: Schema, options: { t
 
 확인할 것:
 
-- [ ] 404 를 `null` 로 바꾸는 `fetchPublicOrNull` 도 같은 인자를 받는다
+- [x] 404 를 `null` 로 바꾸는 `fetchPublicOrNull` 도 같은 인자를 받는다
 - [ ] 화면 파일의 `export const revalidate` 는 숫자로 직접 적는다. 가져온 상수는 Next 가 읽지 못한다
 - [ ] blog 기사 OG 이미지의 3600초(`apps/blog/app/og/article/[id]/[variant]/route.tsx`)가 그대로다
 
@@ -552,12 +559,12 @@ detectImageMime(bytes: Uint8Array): ImageMime | null
 
 확인할 것:
 
-- [ ] PNG 는 앞 8바이트, GIF 는 `87a` 와 `89a` 까지 본다. iidx-rank 의 기준이다
-- [ ] AVIF 를 더한다. 다섯 번째 바이트부터 `ftypavif` 인지 본다. trip 의 기준이다
+- [x] PNG 는 앞 8바이트, GIF 는 `87a` 와 `89a` 까지 본다. iidx-rank 의 기준이다
+- [x] AVIF 를 더한다. 다섯 번째 바이트부터 `ftypavif` 인지 본다. trip 의 기준이다
 - [ ] iidx-rank 는 AVIF 를 계속 거절한다. `apps/iidx-rank/src/entities/file/file.dto.ts` 의 `ImageExtensionSchema` 가 형식 표 전체에서 만들어지므로 허용 목록에서 만들게 바꾼다
 - [ ] trip 은 선언한 형식과 실제 내용이 다르면 전용 문구(`validation.uploadContentMismatch`)를 낸다
-- [ ] `apps/trip/tests/shared/upload-validation.test.ts` 의 PNG 와 GIF 표본은 4바이트라 새 기준을 통과하지 못한다. 표본을 늘린다
-- [ ] 브라우저도 쓰는 파일이므로 `server-only` 를 넣지 않는다
+- [x] `apps/trip/tests/shared/upload-validation.test.ts` 의 PNG 와 GIF 표본은 4바이트라 새 기준을 통과하지 못한다. 표본을 늘린다
+- [x] 브라우저도 쓰는 파일이므로 `server-only` 를 넣지 않는다
 
 ## 서버 cron 일정과 배포 전 작업
 

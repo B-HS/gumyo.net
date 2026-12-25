@@ -62,7 +62,7 @@ getSiteOrigin(site: SiteId): string
 - `SiteSeoConfig` 는 이 문서에 필요한 칸이다. 호스트와 환경변수 접두사 칸은 `structure.md` 의 사이트 표에 있다.
 - `OWNER.url` 은 blog 의 주소에서 가져온다. 주소를 두 번 적지 않는다.
 - 언어 코드와 `ko_KR` 같은 Open Graph 표기는 `src/shared/i18n/locale.ts` 에 하나만 둔다.
-- `src/shared/i18n/routing.ts` 의 `defineRouting` 은 언어 목록과 기본 언어를 이 표에서 만든다.
+- `src/shared/i18n/routing.ts` 의 언어 목록은 `LOCALES` 다. iidx-rank 와 trip 이 함께 쓰는 기본 언어는 그 파일에 사이트 이름 없이 적고, 이 표의 두 값과 같은지 `tests/shared/constants/site.test.ts` 가 비교한다.
 
 사이트별 언어 경로:
 
@@ -114,6 +114,7 @@ storage 는 언어가 셋이지만 주소가 하나라 접두사가 없다. badg
 모양:
 
 ```ts
+getSiteLocales(site: SiteId): Locale[]
 getLocalizedPath(site: SiteId, path: string, locale?: Locale): string
 getLocalizedPaths(site: SiteId, paths: readonly string[]): string[]
 getAbsoluteUrl(site: SiteId, pathOrUrl: string, options?: { origin?: string }): string
@@ -121,7 +122,8 @@ getLocalizedUrl(site: SiteId, path: string, options?: { locale?: Locale; origin?
 getLanguageAlternates(site: SiteId, path: string, options?: { origin?: string }): Record<string, string>
 ```
 
-- 언어를 주지 않으면 기본 언어를 쓴다. 경로 규칙은 사이트 표의 `localePathPrefix` 에서 읽는다.
+- 언어를 주지 않으면 기본 언어를 쓴다. 경로 규칙은 사이트 표의 `localePathPrefix` 에서 읽는다. `getSiteLocales` 는 접두사가 있는 언어의 목록을 주고, 없으면 기본 언어 하나를 준다.
+- 앞에 `/` 가 없는 경로에는 붙인다.
 - `origin` 을 주지 않으면 운영 주소를 쓴다. 서버의 메타데이터 코드는 `getSiteOrigin(site)` 의 값을 넘긴다. 이 파일은 브라우저에서도 쓰므로 `server-only` 를 가져오지 않는다.
 - `getLocalizedPaths` 는 경로마다 모든 언어의 주소를 만든다. robots 의 차단 목록에 쓴다.
 - iidx-rank 의 함수는 언어가 첫 인자였다. 옮길 때 인자 순서를 모두 고친다.
@@ -131,15 +133,15 @@ getLanguageAlternates(site: SiteId, path: string, options?: { origin?: string })
 
 잃기 쉬운 동작:
 
-- [ ] 루트 주소는 끝 슬래시 없이 나온다. 기본 언어는 `https://trip.gumyo.net`, 영어는 `https://trip.gumyo.net/en` 이다
+- [x] 루트 주소는 끝 슬래시 없이 나온다. 기본 언어는 `https://trip.gumyo.net`, 영어는 `https://trip.gumyo.net/en` 이다
 - [ ] trip 의 영어와 일본어 홈이 `/en/`, `/ja/` 에서 `/en`, `/ja` 로 바뀐다. canonical, hreflang, sitemap, JSON-LD 가 모두 같은 표기다
 - [ ] blog 의 루트도 끝 슬래시를 뗀다. Next 가 만드는 canonical 은 지금도 슬래시가 없고 sitemap 과 JSON-LD 에만 있다
-- [ ] `getAbsoluteUrl` 은 언어를 붙이지 않는다. 파일 주소와 `/sitemap.xml` 에 쓴다. resume 에서 `/ko/sitemap.xml` 이 되지 않는다
-- [ ] `getAbsoluteUrl` 은 이미 완성된 주소를 그대로 돌려준다. blog 로그의 이미지가 이 동작을 쓴다
-- [ ] 쿼리가 있는 경로도 된다. 예: `/board?page=2` 는 `/en/board?page=2` 가 된다
-- [ ] `x-default` 는 기본 언어의 주소다. resume 은 `/ko` 다
-- [ ] resume 의 hreflang 은 `ja` 이고 주소는 `/jp` 다
-- [ ] 언어가 하나인 사이트에서는 `getLanguageAlternates` 가 빈 객체를 돌려주고 hreflang 이 나오지 않는다
+- [x] `getAbsoluteUrl` 은 언어를 붙이지 않는다. 파일 주소와 `/sitemap.xml` 에 쓴다. resume 에서 `/ko/sitemap.xml` 이 되지 않는다
+- [x] `getAbsoluteUrl` 은 이미 완성된 주소를 그대로 돌려준다. blog 로그의 이미지가 이 동작을 쓴다
+- [x] 쿼리가 있는 경로도 된다. 예: `/board?page=2` 는 `/en/board?page=2` 가 된다
+- [x] `x-default` 는 기본 언어의 주소다. resume 은 `/ko` 다
+- [x] resume 의 hreflang 은 `ja` 이고 주소는 `/jp` 다
+- [x] 언어가 하나인 사이트에서는 `getLanguageAlternates` 가 빈 객체를 돌려주고 hreflang 이 나오지 않는다
 
 옮길 테스트: `apps/iidx-rank/src/shared/lib/__tests__/seo.test.ts` 의 경로 부분, `apps/trip/tests/shared/seo.test.ts`. trip 테스트의 canonical 기대값은 절대 주소로 바뀐다.
 
@@ -186,11 +188,11 @@ const NO_INDEX_FOLLOW_ROBOTS: { index: false; follow: true }
 
 잃기 쉬운 동작:
 
-- [ ] 설명이 없으면 `description` 키가 없다. trip 의 소개 없는 프로필과 없는 게시글이 layout 의 설명을 물려받는다
-- [ ] 이미지가 없으면 `openGraph.images` 와 `twitter.images` 키가 없다
-- [ ] 색인할 화면에는 `robots` 키가 없다. blog 의 큰 이미지 미리보기 설정이 글과 목록에 그대로 나온다
-- [ ] 언어가 하나인 사이트에는 `alternates.languages` 키가 없다
-- [ ] `openGraph.title` 과 `twitter.title` 은 absolute 여부와 관계없이 문자열이다. 사이트 이름이 두 번 붙지 않는다
+- [x] 설명이 없으면 `description` 키가 없다. trip 의 소개 없는 프로필과 없는 게시글이 layout 의 설명을 물려받는다
+- [x] 이미지가 없으면 `openGraph.images` 와 `twitter.images` 키가 없다
+- [x] 색인할 화면에는 `robots` 키가 없다. blog 의 큰 이미지 미리보기 설정이 글과 목록에 그대로 나온다
+- [x] 언어가 하나인 사이트에는 `alternates.languages` 키가 없다
+- [x] `openGraph.title` 과 `twitter.title` 은 absolute 여부와 관계없이 문자열이다. 사이트 이름이 두 번 붙지 않는다
 - [ ] blog 의 모든 화면에 RSS 링크가 남아 있다
 - [ ] iidx-rank 의 2쪽 이후 목록은 canonical 에 쪽 번호가 있다
 - [ ] trip 의 공유 이미지를 route 로 옮기는 변경과 `apps/trip/app/[locale]/(shell)/s/[slug]/page.tsx` 가 `image` 를 넘기는 변경을 같은 커밋에 둔다. 하나만 바꾸면 여행의 이미지가 사라진다
@@ -198,7 +200,7 @@ const NO_INDEX_FOLLOW_ROBOTS: { index: false; follow: true }
 - [ ] calendar 의 `/` 와 `/about` 에 `og:url` 이 있고 각각 자기 주소다
 - [ ] luck 의 홈 canonical 은 `/` 가 아니라 최신 회차의 주소다. 결과가 아직 없으면 바로 앞 회차를 쓴다
 - [ ] luck 에서 결과가 없는 화면에는 canonical, 설명, 이미지가 없다. 이 화면은 이 함수를 쓰지 않고 제목만 정한다
-- [ ] `alternateLocale` 에 현재 언어가 들어 있지 않다. trip 에는 새로 생긴다
+- [x] `alternateLocale` 에 현재 언어가 들어 있지 않다. trip 에는 새로 생긴다
 
 옮길 테스트: `apps/iidx-rank/src/shared/lib/__tests__/seo.test.ts` 의 메타데이터 부분, `apps/luck/tests/router/pages.test.tsx` 와 `apps/luck/tests/ui/layout.test.tsx` 의 메타 태그 검사.
 
@@ -224,12 +226,12 @@ const NO_INDEX_FOLLOW_ROBOTS: { index: false; follow: true }
 모양:
 
 ```ts
-createRootMetadata(site: SiteId, input: { description: string; title?: string; locale?: Locale; image?: SocialImage; overrides?: Metadata }): Metadata
+createRootMetadata(site: SiteId, input?: { title?: string; description?: string; locale?: Locale; image?: SocialImage; overrides?: Metadata }): Metadata
 const INDEXABLE_ROBOTS: { index: true; follow: true; googleBot: { index: true; follow: true; 'max-image-preview': 'large'; 'max-snippet': -1; 'max-video-preview': -1 } }
 const ROOT_VIEWPORT: { themeColor: { media: string; color: string }[] }
 ```
 
-- 2단계에서는 `image` 를 뺀 나머지를 만들었다. 이미지는 그것을 쓰는 사이트를 옮길 때 더한다. 시안이나 데이터에서 정할 badge, gumyo, luck, resume 의 설명은 비어 있어 `description` 을 선택 인자로 두었다.
+- 시안이나 데이터에서 정할 badge, gumyo, luck, resume 의 설명은 비어 있어 `description` 을 선택 인자로 두었다. `image` 를 넘기면 공유 이미지와 큰 카드를 쓰고, 넘기지 않으면 키를 만들지 않는다.
 - 채우는 것: `metadataBase`, 제목과 `%s | 사이트 이름` 틀, 설명, `applicationName`, 작성자, `robots`, `icons`, 기본 Open Graph 와 Twitter 카드.
 - `overrides` 는 최상위 키 단위로 덮는다. `openGraph` 를 넘기면 그 묶음 전체를 적는다.
 - canonical 과 `openGraph.url` 은 넣지 않는다. layout 에 두면 이 값을 정하지 않은 화면과 404 가 홈을 가리킨다.
@@ -261,7 +263,7 @@ const ROOT_VIEWPORT: { themeColor: { media: string; color: string }[] }
 - [ ] scan-cropper 를 설치해 열었을 때 화면 가장자리 여백이 그대로다. `viewportFit` 과 `colorScheme` 이 남아 있다
 - [x] resume, iidx-rank 의 `head` 에 시스템 설정으로 나눈 `theme-color` 가 없다
 - [ ] scan-cropper 홈의 canonical 과 hreflang 은 지금 layout 에 있다. 홈 `page.tsx` 에 `generateMetadata` 를 새로 만들어 옮겼다. trip 의 layout 에 있던 canonical 은 지운다
-- [ ] keyboard-studio, storage, trender 에 `metadataBase` 가 새로 생긴다. 상대 주소가 localhost 로 나가지 않는다
+- [x] keyboard-studio, storage, trender 에 `metadataBase` 가 새로 생긴다. 상대 주소가 localhost 로 나가지 않는다
 - [ ] calendar 의 공유 이미지가 favicon 이 아니라 `/og` 다. 사이트 이름과 설명을 공통 `og-frame.tsx` 에 그린 한 장이다
 
 ## 검색 설명문 정리와 자르기
@@ -280,8 +282,8 @@ const ROOT_VIEWPORT: { themeColor: { media: string; color: string }[] }
 
 잃기 쉬운 동작:
 
-- [ ] 길이는 코드 포인트로 센다. 이모지가 반으로 잘리지 않는다. blog 는 지금 코드 단위로 자른다
-- [ ] 줄임표를 포함한 길이가 최대 길이를 넘지 않는다
+- [x] 길이는 코드 포인트로 센다. 이모지가 반으로 잘리지 않는다. blog 는 지금 코드 단위로 자른다
+- [x] 줄임표를 포함한 길이가 최대 길이를 넘지 않는다
 - [ ] 줄바꿈과 연속 공백이 한 칸이 된다. blog 의 llms.txt 에서 따로 하던 줄바꿈 처리를 지웠다
 - [ ] blog 에서 부르는 다섯 곳(메타데이터, RSS, JSON-LD, 마크다운 원문, llms.txt)을 모두 바꿨다
 - [ ] iidx-rank 의 댓글 발췌는 지금 줄임표가 없다. 줄임표를 넘기지 않아 기존 테스트가 그대로 통과한다
@@ -320,8 +322,8 @@ const JsonLdScript: FC<{ graph: readonly JsonLdNode[] }>
 
 잃기 쉬운 동작:
 
-- [ ] `</script>` 가 든 글을 넣어도 태그가 닫히지 않고, `JSON.parse` 로 읽으면 원래 글과 같다
-- [ ] 값이 `undefined` 인 속성은 출력되지 않는다
+- [x] `</script>` 가 든 글을 넣어도 태그가 닫히지 않고, `JSON.parse` 로 읽으면 원래 글과 같다
+- [x] 값이 `undefined` 인 속성은 출력되지 않는다
 - [ ] trip 의 노드에서 `@context` 를 뺐다. 노드 하나를 넘기던 곳도 배열로 넘긴다
 - [ ] trip 의 `TouristTrip` 안에 있던 `@graph` 를 꺼내, 항공편과 숙소를 바깥 배열의 독립된 노드로 넣었다. `TouristTrip` 과 관계로 잇지 않는다
 - [ ] keyboard-studio 와 resume 의 인라인 `script` 를 이 컴포넌트로 바꿨다
@@ -372,15 +374,15 @@ createWebApplicationNode(input: { url: string; name: string; description: string
 
 잃기 쉬운 동작:
 
-- [ ] iidx-rank 의 홈이 아닌 화면에도 `isPartOf` 안에 사이트 이름과 주소가 있다. WebSite 노드는 홈에만 있어서 `@id` 만 남기면 가리키는 것이 없다
-- [ ] `description` 이 없으면 칸을 만들지 않는다. blog 의 글 목록에는 설명이 없다
-- [ ] `items` 가 없으면 `mainEntity` 를 만들지 않는다. blog 의 로그는 CollectionPage 이지만 `hasPart` 를 쓴다
+- [x] iidx-rank 의 홈이 아닌 화면에도 `isPartOf` 안에 사이트 이름과 주소가 있다. WebSite 노드는 홈에만 있어서 `@id` 만 남기면 가리키는 것이 없다
+- [x] `description` 이 없으면 칸을 만들지 않는다. blog 의 글 목록에는 설명이 없다
+- [x] `items` 가 없으면 `mainEntity` 를 만들지 않는다. blog 의 로그는 CollectionPage 이지만 `hasPart` 를 쓴다
 - [ ] blog 의 목록은 2쪽의 첫 글 번호가 앞 쪽에서 이어진다
 - [ ] blog 에서 숨긴 댓글과 지운 로그를 거르는 일은 blog 코드에 남아 있다. 공통 함수는 거르지 않는다
 - [ ] iidx-rank 에서 비공개 프로필인 작성자는 이름만 나오고 주소가 없다. 비공개 프로필 화면에는 JSON-LD 가 없다
-- [ ] 무료 `offers` 는 공통 함수가 채운다. 가격은 숫자 0, 통화는 USD 다
+- [x] 무료 `offers` 는 공통 함수가 채운다. 가격은 숫자 0, 통화는 USD 다
 - [ ] blog 의 주인 Person 노드는 설정에서 만들므로 blog 에 남긴다
-- [ ] iidx-rank 기본 언어의 WebSite `@id` 는 `#website` 앞에 `/` 가 붙는다. 다른 사이트의 값은 그대로다
+- [x] iidx-rank 기본 언어의 WebSite `@id` 는 `#website` 앞에 `/` 가 붙는다. 다른 사이트의 값은 그대로다
 
 옮길 테스트: `apps/iidx-rank/src/features/json-ld/__tests__/json-ld-nodes.test.ts`. 게시글과 팔로워 통계 테스트는 iidx-rank 의 테스트로 남긴다.
 
@@ -529,12 +531,12 @@ createLlmsTxtResponse(input: { title: string; summary: string; details?: string;
 
 잃기 쉬운 동작:
 
-- [ ] 링크 글자의 대괄호는 지우지 않고 역슬래시로 이스케이프한다. `[번역] 제목` 같은 글 제목이 그대로 보인다
+- [x] 링크 글자와 설명의 대괄호는 지우지 않고 역슬래시로 이스케이프한다. `[번역] 제목` 같은 글 제목이 그대로 보이고, 설명에 든 링크 문법이 링크가 되지 않는다
 - [ ] 줄바꿈 정리를 링크 글자와 설명에 모두 한다. trip 의 목적지도 포함한다
-- [ ] 항목이 없는 묶음은 제목도 출력하지 않는다
+- [x] 항목이 없는 묶음은 제목도 출력하지 않는다
 - [ ] trip 은 DB 오류일 때 고정 소개만 내보낸다. 이 처리는 trip 의 route 에 남기고, 오류 결과를 저장하지 않는다
 - [ ] 조회 주기는 blog 300초, trip 3600초다
-- [ ] 응답 형식은 `text/plain; charset=utf-8` 이다
+- [x] 응답 형식은 `text/plain; charset=utf-8` 이다
 
 ## OG 이미지 응답과 글꼴
 
@@ -580,9 +582,9 @@ createOgImageResponse(element: ReactElement, options?: { size?: OgImageSize; cac
 - [ ] luck 은 1에서 9999 사이의 정수가 아니거나 결과가 없으면 404 다
 - [ ] luck 에서 결과가 나오기 전에 404 를 받은 회차도 결과가 들어온 뒤에는 그림이 나온다. 404 가 그림과 같은 시간 동안 저장되지 않게 한다
 - [ ] luck 의 공 색 구간과 `apps/luck/lib/number-range.ts` 의 구간이 표 하나에서 나온다
-- [ ] 배포 이미지에 글꼴 세 개가 들어 있다. `outputFileTracingIncludes` 에 새 경로를 적는다. 앞의 두 글꼴이 없으면 이미지 route 가 모두 실패한다
-- [ ] 세 번째 글꼴인 전체 Pretendard 는 없어도 오류가 나지 않는다. 부분 글꼴에 없는 한글 한 글자로 그려 직접 확인한다
-- [ ] 글꼴에 없는 한자와 이모지는 외부에서 받는다. 외부 접속이 안 될 때도 이미지가 나오는지 확인한다
+- [ ] 배포 이미지에 글꼴 세 개가 들어 있다. 앞의 두 글꼴이 없으면 이미지 route 가 모두 실패한다. `next.config.ts` 의 `outputFileTracingIncludes` 에 `/sites/*/og/**` 를 적어 두었다. 임시 route 로 확인하니 이 설정이 없으면 격리 설치의 심볼릭 링크가 빠져 전체 Pretendard 를 찾지 못한다
+- [x] 세 번째 글꼴인 전체 Pretendard 는 없어도 오류가 나지 않는다. 부분 글꼴에 없는 한글 한 글자로 그려 직접 확인한다
+- [ ] 글꼴에 없는 한자와 이모지는 외부에서 받는다. 외부 접속이 안 될 때 한자가 든 그림은 나오지만 이모지가 든 그림은 실패한다. `src/features/og` 를 만들 때 제목과 요약에서 이모지를 뺄지 서버의 외부 접속을 허용할지 정한다
 - [ ] 공통 글꼴은 굵기가 600 하나다. resume 의 굵은 이름과 보통 글자의 구분이 사라지지 않는지 본다
 - [ ] resume 의 이미지 주소가 `/ko/opengraph-image` 에서 `/og/ko` 로 바뀐다. 메타데이터의 주소도 함께 바꾼다. 예전 주소는 잇지 않는다. 공유 미리보기는 화면을 다시 읽을 때 새 주소로 바뀐다. trip 의 예전 이미지 주소도 같다
 - [ ] `s-maxage` 는 앞에서 저장하는 서버가 있어야 효과가 있다. nginx 는 `/og/` 이미지 응답만 저장하고 화면과 API 응답은 저장하지 않는다

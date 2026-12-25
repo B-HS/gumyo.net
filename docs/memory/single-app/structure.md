@@ -62,6 +62,7 @@
 - 사이트 하나만 다루는 명령은 뒤에 사이트 이름을 붙인다. 예: `db:migrate:trip`. 공통 명령은 `check:imports`, `check:env`, `prepare:deploy` 처럼 사이트 이름이 없다.
 - 번역 모의 함수는 `tests/support/next-intl.ts` 에 둔다.
 - 테스트는 `src/` 에 두지 않는다. 소스 옆의 테스트와 `__tests__` 폴더도 `tests/` 로 옮긴다. Tailwind 탐색과 빌드의 타입 검사 범위에서 빼기 쉽다.
+- 표본을 만드는 함수, 가짜 서버, 모의 설정은 시험 옆이 아니라 `tests/support/` 에 둔다. hub 를 부르는 서버 코드의 시험은 `tests/support/fake-hub.ts` 를 쓴다. 쿠키를 바꿔 가며 시험하는 `tests/shared/api/hub-server-fetch.test.ts` 와 `tests/entities/auth/session.server.test.ts` 는 예외로 서버와 `next/headers` 모의를 따로 둔다. 조회 hook 의 시험은 `create-query-wrapper.tsx` 로 감싸고, 토스트는 `fake-toast.ts` 로 확인한다. `tests/fixtures/` 에는 원본 그대로 읽는 파일만 둔다. Prettier 대상에서 빠지는 폴더다.
 - iidx-rank 의 HTML 시험 자료는 `tests/fixtures/` 로 옮기고 Prettier 대상에서 뺀다.
 
 ## 레이어와 폴더 규칙
@@ -231,9 +232,9 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/entities/web-resume/localized-text.ts` | 언어별 문자열 읽기와 바꾸기 | gumyo, resume |
 | `src/entities/web-resume/web-resume.{api,query,server,type,action}.ts` | 웹 이력서 데이터 | gumyo, resume |
 | `src/shared/api/action-result.ts` | Server Action 결과 타입 | blog, gumyo, trip |
-| `src/shared/api/api-envelope.ts` | 응답 봉투와 쪽 정보 스키마 | blog, calendar, gumyo, iidx-rank, keyboard-studio, resume, storage, trender, trip |
+| `src/shared/api/api-envelope.ts` | 응답 봉투, 쪽 정보, ID 스키마 | blog, calendar, gumyo, iidx-rank, keyboard-studio, resume, storage, trender, trip |
 | `src/shared/api/api-error.ts` | API 오류 클래스와 공통 코드 | blog, calendar, gumyo, iidx-rank, keyboard-studio, resume, storage, trender, trip |
-| `src/shared/api/client-fetch.ts` | 브라우저에서 부르는 fetch | blog, calendar, gumyo, iidx-rank, keyboard-studio, resume, storage, trender, trip |
+| `src/shared/api/client-fetch.ts` | 브라우저에서 부르는 fetch 와 hub 조회 | blog, calendar, gumyo, iidx-rank, keyboard-studio, resume, storage, trender, trip |
 | `src/shared/api/create-request-init.ts` | 요청 본문과 머리글 만들기 | blog, calendar, gumyo, iidx-rank, keyboard-studio, resume, storage, trender, trip |
 | `src/shared/api/hub-server-fetch.ts` | 서버에서 부르는 hub fetch | blog, calendar, gumyo, resume, storage, trender |
 | `src/shared/api/hub-url.ts` | hub 주소와 쿼리 조립 | badge, blog, calendar, gumyo, resume, storage, trender |
@@ -338,7 +339,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/server/read-json-body.ts` | 크기를 제한한 JSON 본문 읽기 | iidx-rank, trip |
 | `src/shared/server/revalidate-site-path.ts` | 내부 경로로 바꿔 재검증 | trender, trip |
 | `src/shared/server/route-handler.ts` | route 의 오류를 응답으로 바꾸기 | iidx-rank, keyboard-studio, trip |
-| `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소, Host 로 사이트 찾기 | 모두 |
+| `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소, 쓰기 요청을 받을 출처 목록, Host 로 사이트 찾기 | 모두 |
 | `src/shared/server/trusted-origin.ts` | 요청 출처 검사 | iidx-rank, trip |
 | `src/shared/server/with-session.ts` | route 의 세션 확인 HOF | iidx-rank, trip |
 | `src/shared/styles/base.css` | 테마, reset, layout, components, 모바일 입력 | badge, blog, calendar, gumyo, iidx-rank, keyboard-studio, luck, scan-cropper, storage, trender |
@@ -658,7 +659,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - ESLint 는 trip 의 메모 금지 규칙을 전체에 적용한다. lint 를 하지 않던 badge, blog, keyboard-studio, luck, resume, trender 의 오류는 사이트를 옮길 때 고친다.
 - `check:imports` 는 레이어 방향, 사이트끼리의 import, 공통 코드의 사이트 import, 순환, 상대 경로, 사이트 이름과 같은 공통 폴더, `'use server'` 의 위치를 검사한다. 없는 파일을 가리키는 경로, 조합한 동적 import, `index` 파일, 사이트 폴더 바로 아래의 파일, 쓸 수 없는 메타데이터 파일, iidx-rank 와 trip 의 `generateStaticParams` 도 잡는다. 검사 대상은 `src`, `tests`, `scripts` 다.
 - `.gitignore` 는 필요한 줄만 옮긴다. luck 의 `api/` 와 keyboard-studio 의 `/docs` 는 옮기지 않는다.
-- 버전이 갈린 것은 높은 쪽으로 맞추고 폼, 3D, 편집기를 확인한다: `@hookform/resolvers` 7, `@libsql/client` 0.18, `three` 0.186, TipTap 3.35.3. TipTap 은 모든 패키지를 같은 버전으로 고정한다. `@next/third-parties` 는 `next` 와 같은 버전으로 둔다.
+- 버전이 갈린 것은 높은 쪽으로 맞추고 폼, 3D, 편집기를 확인한다: `@hookform/resolvers` 7, `@libsql/client` 0.18, `three` 0.186, TipTap 3.35.3. TipTap 은 모든 패키지를 같은 버전으로 고정한다. 4단계에서 catalog 의 TipTap 을 3.35.3 으로 고정하고 `@libsql/client` 0.18 을 루트에 넣었다. `@next/third-parties` 는 `next` 와 같은 버전으로 둔다.
 - trip 의 `jsdom` 26.1.0 고정은 Vercel 실행 환경 때문이다. 컨테이너에서 최신판이 동작하는지 확인한 뒤 푼다.
 - 지울 것: `@vercel/*`, `workflow`, `hono`, `@hono/node-server`, `tw-to-css`, `tsx`, `bun-types`, `autoprefixer`, `vitest`, `msw`, `cn`, `@tailwindcss/cli`, `@tailwindcss/turbopack`, `@phosphor-icons/react`, `@hugeicons/*`.
 - `class-variance-authority`, `clsx`, `lucide-react`, `radix-ui`, `sonner`, `tailwind-merge` 는 Sharpening 이 요구하는 패키지라 코드에서 쓰지 않아 보여도 남긴다.
@@ -760,9 +761,9 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 완료 기준:
 
-- [ ] 원래 앱의 테스트가 옮겨져 통과한다
-- [ ] 사이트 이름이나 주소를 직접 적은 공통 파일이 `site.ts` 와 proxy 설정 밖에 없다
-- [ ] `cn` 은 Sharpening 것만 쓴다
+- [x] 원래 앱의 테스트가 옮겨져 통과한다. 사이트 폴더로 갈 코드의 테스트(iidx-rank 의 `board-error.test.ts` 등)는 그 사이트를 옮길 때 옮긴다
+- [x] 사이트 이름이나 주소를 직접 적은 공통 파일이 `site.ts` 와 proxy 설정 밖에 없다. 이미지 호스트 상수 `remote-image-hosts.ts` 만 예외다
+- [x] `cn` 은 Sharpening 것만 쓴다
 
 ## 5단계. 공통 UI 와 Sharpening 대조표
 
@@ -778,13 +779,14 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 ## 6단계. 로그인과 hub 데이터
 
 - `src/entities/auth`, `src/features/auth`, `src/widgets/login` 과 "공통 데이터 이름" 의 폴더를 만든다.
+- `src/entities` 의 공통 데이터는 4단계와 함께 만들었다. 가짜 hub 와 임시 화면을 넣은 운영 빌드에서 세션 확인, 조회, 저장 뒤의 캐시 비우기, 업로드 거절을 확인했다. 실제 hub 로는 확인하지 않았다.
 
 완료 기준:
 
 - [ ] 로컬 hub 로 로그인, 로그아웃, 원래 주소로 돌아가기가 blog, calendar, storage 에서 동작한다
 - [ ] resume 이 hub 세션을 읽는다
-- [ ] `src/entities` 의 hub 응답이 모두 Zod 검사를 거친다
-- [ ] `'use server'` 는 `*.action.ts` 에만 있다
+- [x] `src/entities` 의 hub 응답이 모두 Zod 검사를 거친다
+- [x] `'use server'` 는 `*.action.ts` 에만 있다
 
 ## 7단계. keyboard-studio, resume, scan-cropper
 

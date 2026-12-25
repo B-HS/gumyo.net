@@ -228,8 +228,8 @@ export const useUnsavedChangesWarning: (isEnabled: boolean) => void
 
 확인할 동작:
 
-- [ ] `preventDefault` 와 `event.returnValue = ''` 를 함께 쓴다. trip 에만 있던 처리이고 예전 브라우저에 필요하다
-- [ ] 꺼지면 `beforeunload` 처리를 떼어 낸다
+- [x] `preventDefault` 와 `event.returnValue = ''` 를 함께 쓴다. trip 에만 있던 처리이고 예전 브라우저에 필요하다
+- [x] 꺼지면 `beforeunload` 처리를 떼어 낸다
 - [ ] blog 편집기는 저장이 끝나기 전에 창을 닫아도 경고한다
 
 `next/link` 로 이동할 때는 원본 네 곳 모두 막지 않는다. 지금 동작을 유지한다.
@@ -627,7 +627,7 @@ type CharacterCountProps = { length: number; maxLength: number; className?: stri
 
 사이트마다 다른 것:
 
-- 길이는 부르는 쪽이 센다. iidx-rank 댓글은 앞뒤 공백을 뺀 길이, blog 는 입력한 그대로다.
+- 길이는 부르는 쪽이 센다. iidx-rank 댓글은 앞뒤 공백을 뺀 길이, blog 는 입력한 그대로다. `.length` 가 아니라 코드 포인트 수를 넘긴다. 서버의 Zod 검사도 코드 포인트로 센다.
 
 확인할 동작:
 
@@ -839,10 +839,10 @@ export const copyText: (text: string, messages: { success: string; error: string
 
 확인할 동작:
 
-- [ ] 복사에 실패하면 `false` 를 돌려주고 오류 알림을 띄운다
+- [x] 복사에 실패하면 `false` 를 돌려주고 오류 알림을 띄운다
 - [ ] 토큰은 복사에 성공했을 때만 화면에서 사라진다
 - [ ] 공유 링크 기록(`trackEvent`)은 성공했을 때만 남는다
-- [ ] keyboard-studio 의 잘라 내기는 복사와 삭제를 함께 한다. 복사를 기다리게 되면서 순서가 바뀌지 않는지 확인한다
+- [ ] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 글쇠를 지운다. 지킬 점은 [나머지 공통 조각](./other.md)에 있다
 
 ## 목록 끝에서 이어 불러오기
 
@@ -866,7 +866,7 @@ export const useLoadMoreSentinel: (options: { isEnabled: boolean; onLoadMore: ()
 
 - [ ] 불러오는 중이거나 실패했거나 더 없으면 `isEnabled` 가 `false` 다
 - [ ] 실패하면 자동 요청이 멈추고 다시 시도 버튼이 나온다. trender 는 실패한 뒤에도 관찰을 다시 시작해 요청이 되풀이될 수 있었다
-- [ ] 컴포넌트가 사라지면 관찰을 끊는다
+- [x] 컴포넌트가 사라지면 관찰을 끊는다
 
 ## 알림 토스트 영역
 

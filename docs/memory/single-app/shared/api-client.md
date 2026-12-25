@@ -44,11 +44,12 @@ createApiDataSchema<S extends z.ZodType>(data: S)
 createApiPageSchema<S extends z.ZodType>(item: S)
 createSuccessBody<T>(data: T): { success: true; data: T }
 createErrorBody(code: string, message: string, details?: Record<string, unknown>)
+createPathIdSchema(maxLength: number, message?: string)
 parseApiResponse<S extends z.ZodType>(response: Response, schema: S): Promise<z.output<S>>
 ```
 
 - blog 방식을 기준으로 한다. 스키마는 `data` 가 아니라 본문 전체를 받는다. 본문이 없는 204 는 `z.void()`, 봉투가 없는 세션 조회는 자체 스키마를 넘기면 되므로 옵션이 늘지 않는다.
-- `paginationSchema`, `entityIdSchema`, `countSchema`, `isoDateStringSchema`, `offsetIsoDateStringSchema` 도 `api-envelope.ts` 에 둔다.
+- `paginationSchema`, `entityIdSchema`, `countSchema`, `isoDateStringSchema`, `offsetIsoDateStringSchema` 도 `api-envelope.ts` 에 둔다. 주소에 넣는 문자 ID 는 `createPathIdSchema` 로 검사한다. 빈 값, 너무 긴 값, `.` 과 `..` 을 거절한다.
 - 봉투 객체를 만드는 함수는 여기에만 둔다. Server Action 과 route handler 가 함께 쓴다.
 - 실패는 `!response.ok` 이거나 본문이 객체이고 `success === false` 인 경우다.
 - 실패 본문의 `error` 는 `{ code, message, details? }` 객체다. hub 는 `details` 대신 `error.fields` 와 `error.existing` 을 준다. `parseApiResponse` 가 `code` 와 `message` 를 뺀 나머지를 `ApiError.details` 에 담는다. 운영이 이전 버전 hub 를 부르는 동안은 배열도 `VALIDATION_ERROR` 로 받고, 새 hub 로 바뀐 뒤 지운다.
@@ -63,15 +64,15 @@ parseApiResponse<S extends z.ZodType>(response: Response, schema: S): Promise<z.
 
 확인할 것:
 
-- [ ] 로그인하지 않은 세션 조회(200 에 본문 `null`)를 오류로 읽지 않는다
-- [ ] 상태가 200 이어도 `success` 가 `false` 면 오류다
+- [x] 로그인하지 않은 세션 조회(200 에 본문 `null`)를 오류로 읽지 않는다
+- [x] 상태가 200 이어도 `success` 가 `false` 면 오류다
 - [ ] hub 의 오류 코드와 문구가 화면까지 온다. blog 는 모르는 코드를 상태별 코드로 바꾸고 문구를 버렸다
-- [ ] 일정과 일정 그룹 삭제는 204 라서 `z.void()` 를 쓴다
-- [ ] 파일과 폴더 삭제, 파일 수정, AI 모델 갱신은 `data` 가 있는 200 이다. `z.void()` 를 넘기면 실패하므로 데이터 스키마나 `createApiDataSchema(z.unknown())` 를 쓴다
+- [x] 일정과 일정 그룹 삭제는 204 라서 `z.void()` 를 쓴다
+- [x] 파일과 폴더 삭제, 파일 수정, AI 모델 갱신은 `data` 가 있는 200 이다. `z.void()` 를 넘기면 실패하므로 데이터 스키마나 `createApiDataSchema(z.unknown())` 를 쓴다
 - [ ] 쪽 정보의 `totalPages` 를 필수로 두고 storage 화면의 직접 계산을 지웠다
-- [ ] 봉투가 없는 AI 응답을 통과시키지 않는다. calendar 는 통과시켰다
+- [x] 봉투가 없는 AI 응답을 통과시키지 않는다. calendar 는 통과시켰다
 - [ ] trip 의 `AiMessage`, `AiJob` 은 타입이 `Date` 지만 JSON 으로 받으면 문자열이다. 스키마에서 변환하거나 타입을 문자열로 고쳤다
-- [ ] JSON 이 아닌 오류 응답(예: 게이트웨이의 HTML)에서 해석 오류가 그대로 나오지 않는다
+- [x] JSON 이 아닌 오류 응답(예: 게이트웨이의 HTML)에서 해석 오류가 그대로 나오지 않는다
 
 ## 오류 클래스와 공통 코드
 
@@ -96,6 +97,10 @@ parseApiResponse<S extends z.ZodType>(response: Response, schema: S): Promise<z.
 ```ts
 class ApiError extends Error { readonly code: string; readonly status: number; readonly details?: Record<string, unknown>; constructor(code: string, message?: string, options?: { status?: number; details?: Record<string, unknown> }) }
 isApiError(error: unknown): error is ApiError
+getServerMessage(error: ApiError): string | null
+COMMON_ERROR_MESSAGE = { NETWORK: string, UNAUTHORIZED: string } as const
+getErrorMessage(error: unknown, messageByCode: Record<string, string>, fallback: string): string
+toLoggableError(error: unknown): unknown
 COMMON_ERROR_STATUS: Record<CommonErrorCode, number>
 HTTP_STATUS = { NETWORK_FAILURE: 0, OK: 200, BAD_REQUEST: 400, ... } as const
 ```
@@ -119,14 +124,16 @@ HTTP_STATUS = { NETWORK_FAILURE: 0, OK: 200, BAD_REQUEST: 400, ... } as const
 | `NETWORK` | 0 |
 
 - `code` 는 닫힌 목록이 아니라 문자열이다. hub 와 iidx-rank 는 도메인마다 다른 코드를 쓴다.
-- `status` 를 넘기지 않으면 표에서 찾고, 표에 없으면 500 이다. `message` 를 넘기지 않으면 코드가 들어간다.
+- `status` 를 넘기지 않으면 표에서 찾고, 표에 없으면 500 이다. `message` 를 넘기지 않으면 코드가 들어간다. `getServerMessage` 는 서버가 보낸 문구를 주고, 코드만 있는 오류에는 `null` 을 준다. 화면에 코드가 그대로 나오지 않게 문구를 고를 때는 이 함수를 쓴다.
+- `getErrorMessage` 는 코드의 문구, 서버의 문구, 기본 문구 순서로 고른다. 문구 표와 기본 문구는 부르는 쪽이 넘긴다. 일정과 AI 의 한국어 안내가 함께 쓰는 두 문장은 `COMMON_ERROR_MESSAGE` 에 두고 표에 펼쳐 넣는다.
+- 서버 로그에 오류를 남길 때는 `toLoggableError` 를 거친다. Drizzle 의 오류는 문구, 스택의 첫머리, `params` 에 저장하던 값이 들어 있다. 오류나 그 원인이 여기에 들면 이름, 코드, 쿼리 문장, 스택의 위치만 남긴다. 나머지 오류는 그대로 남긴다. 화면을 그리는 서버 코드가 던진 오류는 이 함수를 거치지 않고 Next 가 기록하므로 `toApiError` 로 바꿔 던진다.
 - `BLOG_*` 코드는 데이터마다 나눠 `post.schema.ts`, `post-comment.schema.ts`, `category.schema.ts`, `blog-image.schema.ts`, `site-settings.schema.ts` 에 둔다. gumyo 의 관리 화면도 쓰므로 blog 폴더에 두지 않는다.
 - 로그인 만료는 `code === 'UNAUTHORIZED'` 로 가린다. hub 는 AI, 메일, Spotify 자격 증명 오류에도 401 을 준다.
 - 요청 한도 초과는 `status === 429` 로 가린다. hub 의 코드는 `RATE_LIMIT_EXCEEDED` 이고 iidx-rank 와 trip 은 `RATE_LIMITED` 다.
 
 사이트마다 다른 것:
 
-- 문구는 사이트가 가진다. `NETWORK`, `INVALID_RESPONSE`, `INTERNAL_ERROR` 의 문구를 사이트마다 두고 화면에 보일 때 바꾼다.
+- 문구는 사이트가 가진다. `NETWORK`, `INVALID_RESPONSE`, `INTERNAL_ERROR` 의 문구를 사이트마다 두고 화면에 보일 때 바꾼다. 예외는 `COMMON_ERROR_MESSAGE` 의 `NETWORK` 와 `UNAUTHORIZED` 두 문장이다. 한국어만 쓰는 `src/entities` 의 일정과 AI 가 함께 쓴다.
 - trip 의 `UPLOAD_NOT_CONFIGURED` 처럼 한 사이트만 쓰는 코드는 던질 때 `status` 를 넘긴다.
 
 확인할 것:
@@ -176,9 +183,8 @@ createServerHubUrl(path: string, query?: HubQuery): string
 - 브라우저 주소는 `NEXT_PUBLIC_HUB_API_URL` 하나다. 서버는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다. 이미지는 서버 밖에서 만들고 `NEXT_PUBLIC_` 값은 빌드할 때 고정되므로, 실행할 때 바꿀 수 있는 서버 값을 남긴다.
 - 업로드 서버 주소는 `NEXT_PUBLIC_HUB_UPLOAD_URL` 이고 비어 있으면 hub 주소를 쓴다.
 - 개발 기본값은 `http://localhost:9999` 다. 운영에서 hub 주소가 없으면 부르는 순간 오류를 던진다. 상수로 두면 파일을 불러올 때 던지게 되고, proxy 가 이 파일을 가져오므로 hub 를 쓰지 않는 사이트까지 멈춘다.
-- 2단계에서는 proxy 와 storage 의 CSP 가 쓰는 `getHubUrl`, `getHubUploadUrl`, `createServerHubUrl(path)` 만 만들었다. 쿼리 인자와 `createHubUrl` 은 4단계에서 더한다.
 - 빈 문자열과 `undefined` 인 쿼리는 주소에 넣지 않는다.
-- 경로에 넣는 식별자는 형식을 검사하고 `encodeURIComponent` 로 감싼다.
+- 경로에 넣는 식별자는 형식을 검사하고 `encodeURIComponent` 로 감싼다. 문자 ID 는 `createPathIdSchema` 로 검사한 값을 넘긴다. `..` 이나 빈 값이면 요청하지 않고 `ZodError` 를 던진다.
 - API 경로 상수는 이 파일에 모으지 않는다. 데이터마다 `src/entities` 에 둔다.
 
 사이트마다 다른 것: 없다. 모든 사이트가 같은 hub 를 부른다.
@@ -186,11 +192,11 @@ createServerHubUrl(path: string, query?: HubQuery): string
 확인할 것:
 
 - [x] `process.env.NEXT_PUBLIC_HUB_API_URL` 을 코드에 그대로 적었다. 변수 이름을 조립하면 브라우저 코드에 값이 들어가지 않는다
-- [ ] hub 주소 없이 운영 빌드를 하면 이유를 알 수 있는 오류로 멈춘다
+- [x] hub 주소 없이 띄운 운영 서버는 hub 를 부르는 순간 이름을 알리는 오류를 낸다. 빌드는 끝나므로 배포 전에 막는 일은 `check:env` 가 맡는다
 - [ ] 환경변수 없이 blog 와 resume 를 개발로 띄워도 운영 API 를 부르지 않는다. 지금은 운영 주소가 기본값이다. `docs/HANDOFF.md`, `docs/ARCHITECTURE.md`, `docs/memory/workspace-pitfalls.md` 의 안내를 함께 고친다
 - [x] storage 의 CSP `connect-src` 가 새 환경변수의 hub 주소와 업로드 주소를 담는다. 이름만 바꾸고 CSP 를 놓치면 브라우저 요청이 막힌다
-- [ ] storage 내려받기에서 `/api/` 로 시작하는 주소 앞에 hub 주소가 붙는다
-- [ ] 글 목록의 `isNotice`, `tagIds` 같은 조건이 이전과 같은 쿼리로 나간다
+- [x] storage 내려받기에서 `/api/` 로 시작하는 주소 앞에 hub 주소가 붙는다
+- [x] 글 목록의 `isNotice`, `tagIds` 같은 조건이 이전과 같은 쿼리로 나간다
 - [ ] `docs/utils/local-hub/stack.ts` 의 환경변수 이름을 바꿨다
 
 ## 브라우저에서 부르는 fetch
@@ -223,7 +229,11 @@ type ApiRequestInit = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; bo
 createRequestInit(init: ApiRequestInit): RequestInit & { headers: Headers }
 sendBrowserRequest(url: string, init?: RequestInit): Promise<Response>
 clientFetch<S extends z.ZodType>(url: string, schema: S, init?: ApiRequestInit): Promise<z.output<S>>
+type HubRequest = <S extends z.ZodType>(path: string, schema: S, query?: HubQuery) => Promise<z.output<S>>
+fetchHub: HubRequest
 ```
+
+- `fetchHub` 는 브라우저에서 hub 를 읽을 때 쓴다. 서버가 첫 화면을 채우는 조회 함수는 `HubRequest` 를 인자로 받고, 서버에서는 같은 모양인 `fetchAsViewer` 를 넘긴다.
 
 - `credentials` 는 항상 `include` 다. 같은 출처 요청에서는 `same-origin` 과 결과가 같다.
 - `body` 가 `FormData` 면 그대로 보내고 `Content-Type` 을 넣지 않는다. 나머지는 JSON 으로 바꾼다.
@@ -240,13 +250,13 @@ clientFetch<S extends z.ZodType>(url: string, schema: S, init?: ApiRequestInit):
 
 - [ ] iidx-rank 확장 프로그램 가져오기가 `X-Import-Channel: extension` 을 보내고 기록의 경로가 `extension` 으로 남는다
 - [ ] calendar AI 답변을 중지하거나 답변 중에 새 질문을 보내도 오류 토스트가 뜨지 않는다. 화면은 `error.name === 'AbortError'` 로 중지를 가린다
-- [ ] 연결 중일 때와 본문을 읽는 중일 때 취소해도 `AbortError` 가 남는다
+- [x] 연결 중일 때와 본문을 읽는 중일 때 취소해도 `AbortError` 가 남는다
 - [ ] 이미지 업로드(`FormData`)가 iidx-rank 와 trip 에서 된다
 - [ ] iidx-rank 의 `cache: 'no-store'` 를 뺐고, 서버 응답의 `private, no-store` 는 남아 있다
 - [ ] trip 의 `clientFetch` 호출 13곳과 AI 화면의 fetch 세 곳에 응답 스키마가 있다
-- [ ] calendar 의 요청 변환을 옮겼다: 종일 일정의 종료일 하루 더하기와 빼기, 그룹 해제를 `null` 로 보내기, 넘기지 않은 `groupId` 를 본문에서 빼기, 상태를 대문자로 보내기, 보내기 전 입력 검사
-- [ ] calendar 구독이 없으면(`CALENDAR_SUBSCRIPTION_NOT_FOUND`) 새로 만든다
-- [ ] calendar 의 AI 제공자와 모델 조회는 재시도하지 않고, 제공자가 없으면 모델을 조회하지 않는다
+- [x] calendar 의 요청 변환을 옮겼다: 종일 일정의 종료일 하루 더하기와 빼기, 그룹 해제를 `null` 로 보내기, 넘기지 않은 `groupId` 를 본문에서 빼기, 상태를 대문자로 보내기, 보내기 전 입력 검사
+- [x] calendar 구독이 없으면(`CALENDAR_SUBSCRIPTION_NOT_FOUND`) 새로 만든다
+- [x] calendar 의 AI 제공자와 모델 조회는 재시도하지 않고, 제공자가 없으면 모델을 조회하지 않는다
 - [ ] storage 에서 세션이 만료된 채 변경하면 로그인 화면으로 간다
 - [ ] storage 여러 개 삭제에서 일부만 실패하면 실패한 수가 나온다
 - [ ] 로컬에서는 `docs/utils/local-hub` 의 중계를 거친다. hub 는 localhost 출처를 받지 않는다. 새 개발 주소를 중계의 허용 목록에 넣었다
@@ -273,7 +283,7 @@ clientFetch<S extends z.ZodType>(url: string, schema: S, init?: ApiRequestInit):
 모양:
 
 ```ts
-type PublicFetchOptions = { tags: readonly string[]; revalidate?: number; query?: HubQuery }
+type PublicFetchOptions = { tags: readonly string[]; revalidate?: number; query?: HubQuery; isPerVisitor?: boolean }
 fetchPublic<S extends z.ZodType>(path: string, schema: S, options: PublicFetchOptions): Promise<z.output<S>>
 fetchPublicOrNull<S extends z.ZodType>(path: string, schema: S, options: PublicFetchOptions): Promise<z.output<S> | null>
 requestAsViewer(path: string, init?: ApiRequestInit & { query?: HubQuery }): Promise<Response>
@@ -283,6 +293,8 @@ fetchAsViewerOrNull<S extends z.ZodType>(path: string, schema: S, query?: HubQue
 
 - `server-only` 파일이다. 경로나 요청 설정을 인자로 받는 함수를 `'use server'` 파일에서 내보내지 않는다.
 - 공개 조회는 쿠키를 보내지 않고 태그와 재검증 주기로 캐시한다. 사용자 조회는 `cache: 'no-store'` 다.
+- 글 검색처럼 hub 가 방문자마다 한도를 세는 공개 조회에는 `isPerVisitor` 를 넘긴다. 로그인해 있어도 쿠키 없이 방문자 주소만 보내고 캐시하지 않는다. `tags` 와 `revalidate` 는 쓰지 않는다. 검색어가 없는 목록은 계속 캐시한다.
+- `fetchAsViewer` 는 관리자가 상태를 골랐을 때처럼 로그인한 사람의 결과가 필요할 때만 쓴다. hub 가 관리자에게는 초안과 숨긴 글까지 준다.
 - hub 에는 이름에 `better-auth.` 가 들어간 쿠키만 넘긴다.
 - 연결 실패는 `ApiError('NETWORK')` 로 바꾼다. 그 전에 `unstable_rethrow` 를 부른다.
 
@@ -299,12 +311,12 @@ fetchAsViewerOrNull<S extends z.ZodType>(path: string, schema: S, query?: HubQue
 
 확인할 것:
 
-- [ ] 조회 옵션 파일이 `hub-server-fetch.ts` 를 가져오지 않는다. 가져오면 브라우저 빌드가 실패한다
+- [x] 조회 옵션 파일이 `hub-server-fetch.ts` 를 가져오지 않는다. 가져오면 브라우저 빌드가 실패한다
 - [ ] resume 의 서버 조회를 `src/entities/web-resume/web-resume.server.ts` 로 나눴다. 쓰는 곳은 언어별 화면, 언어별 레이아웃, sitemap 이다
 - [ ] resume 화면은 `prefetchQuery` 가 아니라 `fetchQuery` 로 받는다. 조회가 실패하면 빈 화면을 캐시하지 않고 오류가 난다
 - [ ] storage 첫 화면의 폴더, 파일, 용량과 calendar 첫 화면의 일정, 그룹이 서버에서 온다
 - [ ] 없는 글은 `fetchPublicOrNull` 이 `null` 을 돌려줘 404 화면이 된다
-- [ ] 다른 이름의 쿠키(테마, 언어, 사이드바)가 hub 로 가지 않는다
+- [x] 서버의 조회와 action 에서는 다른 이름의 쿠키(테마, 언어, 사이드바)가 hub 로 가지 않는다. proxy 가 넘기는 `/api/auth` 는 브라우저가 보낸 쿠키를 그대로 전달한다
 - [ ] 쿠키 이름 앞에 `__Secure-` 가 붙은 운영에서도 로그인이 유지된다
 - [ ] 세션이 만료된 채 calendar 를 열면 오류 화면이 아니라 로그인 화면으로 간다
 - [ ] 글 검색에서 hub 의 방문자별 한도가 방문자마다 따로 계산된다. 검색 요청에만 방문자 주소를 `X-Forwarded-For` 로 넘기고 그 요청은 캐시하지 않는다
@@ -350,16 +362,16 @@ runHubAction<I extends z.ZodType, R extends z.ZodType>(options: { input: unknown
 
 확인할 것:
 
-- [ ] action 안의 `redirect` 와 `notFound` 가 오류 결과로 바뀌지 않는다
-- [ ] `updateTag` 는 hub 가 성공을 답한 뒤에만 부른다
-- [ ] hub 와 연결이 끊기면 `INTERNAL_ERROR` 가 아니라 `NETWORK` 다. blog 는 `TypeError` 를 바꿨으므로 `requestAsViewer` 가 먼저 바꿔야 한다
-- [ ] hub 응답을 `schema.parse` 로 검사하지 않는다. `ZodError` 가 사용자의 입력 오류로 바뀐다. `parseApiResponse` 를 쓴다
-- [ ] trip 의 입력 오류는 첫 번째 문구(번역 키)가 그대로 온다
+- [x] action 안의 `redirect` 와 `notFound` 가 오류 결과로 바뀌지 않는다
+- [x] `updateTag` 는 hub 가 성공을 답한 뒤에만 부른다
+- [x] hub 와 연결이 끊기면 `INTERNAL_ERROR` 가 아니라 `NETWORK` 다. blog 는 `TypeError` 를 바꿨으므로 `requestAsViewer` 가 먼저 바꿔야 한다
+- [x] hub 응답을 `schema.parse` 로 검사하지 않는다. `ZodError` 가 사용자의 입력 오류로 바뀐다. `parseApiResponse` 를 쓴다
+- [x] trip 의 입력 오류는 첫 번째 문구(번역 키)가 그대로 온다
 - [ ] trip 의 알 수 없는 오류와 문구 없는 오류가 번역된 문장으로 보인다
-- [ ] `unwrapActionResult` 가 던지는 오류에 코드와 상태가 있다
+- [x] `unwrapActionResult` 가 던지는 오류에 코드와 상태가 있다
 - [ ] blog 에서 `result.ok` 와 `result.code` 를 쓰던 파일 8개를 `success` 와 `error.code` 로 바꿨다. 글 관리 메뉴, 댓글, 편집기 세 파일, 로그 두 파일, 사이트 설정이다
 - [ ] 오래된 화면에서 배포 뒤 action 을 불러도 처리 중 상태가 풀리고 연결 오류로 안내한다
-- [ ] 이력서를 저장한 뒤 새로 고치면 고친 내용이 나온다. 저장할 때 `web-resume` 태그를 비운다
+- [x] 이력서를 저장한 뒤 새로 고치면 고친 내용이 나온다. 저장할 때 `web-resume` 태그를 비운다
 
 ## route handler 의 응답과 오류 변환
 
@@ -385,6 +397,7 @@ createRouteErrorHandler(options: { messages: Record<string, string> }): <C>(hand
 - `errorResponse` 의 상태 기본값은 400 이다.
 - 오류의 상태는 던진 `ApiError` 의 `status` 를 쓴다. 문구 없이 던진 오류와 알 수 없는 오류는 사이트가 넘긴 `messages` 에서 문구를 찾는다.
 - 알 수 없는 오류는 로그에 남기고 500 으로 답한다. 응답에는 오류 내용을 넣지 않는다.
+- 오류의 상태가 0(`NETWORK`)이면 503, 1 이상 400 미만이면 500 으로 바꿔 답한다. hub 가 200 에 `success: false` 를 담아 거절한 것을 성공 상태로 내보내지 않기 위해서다.
 
 사이트마다 다른 것:
 
@@ -394,8 +407,8 @@ createRouteErrorHandler(options: { messages: Record<string, string> }): <C>(hand
 확인할 것:
 
 - [ ] 상태를 넘기지 않던 iidx-rank 다섯 곳이 400 을 준다. `apps/iidx-rank/src/app/api/profiles/me/route.ts`, `apps/iidx-rank/src/app/api/profiles/[handle]/follow/route.ts` 한 곳씩과 `apps/iidx-rank/src/shared/server/parse-json-input.ts` 세 곳이다
-- [ ] 오류 응답에도 `private, no-store` 가 붙는다
-- [ ] route 안의 `notFound` 와 `redirect` 가 오류 응답으로 바뀌지 않는다
+- [x] 오류 응답에도 `private, no-store` 가 붙는다
+- [x] route 안의 `notFound` 와 `redirect` 가 오류 응답으로 바뀌지 않는다
 - [ ] trip 공개 API 의 429 에 `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `Retry-After` 가 붙는다
 - [ ] trip 공개 API 본문의 `code`, `message`, `details` 가 이전과 같고 `status` 칸이 새로 생기지 않는다
 - [ ] trip 의 `/api/v1/openapi.json` 은 `public, max-age=300` 을 유지한다
@@ -448,9 +461,9 @@ QueryProvider: FC<PropsWithChildren>
 
 확인할 것:
 
-- [ ] resume 에서 두 요청이 같은 `QueryClient` 를 쓰지 않는다. 이력서를 고친 뒤 새로 고쳐도 hydration 오류가 없다(점검 resume-02)
+- [x] resume 에서 두 요청이 같은 `QueryClient` 를 쓰지 않는다. 이력서를 고친 뒤 새로 고쳐도 hydration 오류가 없다(점검 resume-02)
 - [ ] 화면 파일에 `new QueryClient` 가 없다. iidx-rank 화면 9개, `apps/resume/app/[lang]/page.tsx`, `apps/storage/features/storage/storage-content.tsx` 를 `getQueryClient()` 로 바꿨다
-- [ ] calendar 의 첫 화면과 로그인 화면도 provider 안에 있다. 지금은 `(app)` 아래만 감싼다
+- [x] calendar 의 첫 화면과 로그인 화면도 provider 안에 있다. 지금은 `(app)` 아래만 감싼다
 - [ ] trender 창으로 돌아올 때 네 조회가 다시 나가지 않는다
 - [ ] blog, iidx-rank, resume, trender 의 재시도가 3회에서 1회로 줄어 오류 안내가 빨라진다. 의도한 변경이다
 - [ ] trip 은 보관 시간이 10분에서 5분으로 줄어, 그 사이에 떠난 화면으로 돌아오면 다시 조회한다. 의도한 변경이다
@@ -481,9 +494,9 @@ QUERY_KEY = { AUTH: { SESSION: ['auth', 'session'] }, VIEWER, BLOG_MESSAGE, AI, 
 
 확인할 것:
 
-- [ ] blog 의 관리자 전용 조회(글 수, 이미지, 댓글)는 키가 모두 `viewer` 로 시작한다. 데이터별로 키를 나누더라도 이 앞부분을 유지한다. 로그아웃할 때 앞부분으로 한 번에 지운다
-- [ ] blog 에서 로그아웃하면 관리자용 캐시가 지워지고 세션을 다시 읽는다
-- [ ] storage 의 키는 사용자 ID 를 앞에 둔 채로 유지한다. 계정을 바꿔도 이전 사용자의 목록이 보이지 않는다
+- [x] blog 의 관리자 전용 조회(글 수, 이미지, 댓글)는 키가 모두 `viewer` 로 시작한다. 데이터별로 키를 나누더라도 이 앞부분을 유지한다. 로그아웃할 때 앞부분으로 한 번에 지운다
+- [ ] blog 에서 로그아웃하면 관리자용 캐시가 지워지고 세션이 비로그인으로 바뀐다. 세션을 다시 읽지 않고 바로 `null` 을 넣는다
+- [x] storage 의 키는 사용자 ID 를 앞에 둔 채로 유지한다. 계정을 바꿔도 이전 사용자의 목록이 보이지 않는다
 - [ ] storage 의 이미지 미리보기가 상세 조회와 같은 키를 쓴다. 지금은 키를 직접 적어 무효화에서 빠진다. 조회를 widget 으로 올리고 상세 데이터를 props 로 넘긴다
 - [ ] trender 의 `['auth', 'me']` 는 hub 세션이 아니다. 로그인 방식이 정해질 때까지 합치지 않는다
 - [ ] storage 와 calendar 의 세션도 공통 세션 조회로 옮겼다. 옮기지 않으면 키를 합쳐도 두 사이트의 로그아웃에는 영향이 없다
@@ -530,7 +543,7 @@ type UploadServerResult = { ok: true; url?: string } | { ok: false; reason: 'net
 
 - hub 에 준비 요청을 보내 받은 값과 파일을 `FormData` 로 보낸다. 칸 이름은 `file`, `assetId`, `s3Key`, `uploadToken` 이다.
 - 진행률이 필요하므로 XHR 을 쓴다. 실패를 던지지 않고 결과로 돌려준다.
-- 사이트의 어댑터가 결과를 `ApiError` 로 바꾼다. `network` 는 `NETWORK`, `invalidResponse` 는 `INVALID_RESPONSE`, `rejected` 는 `UPLOAD_FAILED` 에 응답의 상태와 문구를 담는다.
+- 사이트의 어댑터는 실패한 결과를 같은 파일의 `toUploadError` 로 바꿔 던진다. `network` 는 `NETWORK`, `invalidResponse` 는 `INVALID_RESPONSE`, `rejected` 는 `UPLOAD_FAILED` 에 응답의 상태와 문구를 담는다.
 
 사이트마다 다른 것:
 
@@ -544,9 +557,9 @@ type UploadServerResult = { ok: true; url?: string } | { ok: false; reason: 'net
 - [ ] storage 의 진행률이 0에서 100까지 오른다
 - [ ] 업로드 서버가 준 실패 문구가 storage 화면에 나온다
 - [ ] blog 는 연결 실패와 로그인 만료를 다른 문구로 안내한다
-- [ ] 업로드 서버의 401 은 업로드 토큰 문제다. 로그인 만료로 안내하지 않는다
-- [ ] blog 는 업로드 뒤 목록을 다시 받아 이미지를 찾던 단계를 없앤다. 대신 성공 응답에 `url` 이 없으면 실패로 다룬다
-- [ ] 브라우저가 종류를 모르는 파일은 `application/octet-stream` 으로 보낸다(점검 storage-02)
+- [x] 업로드 서버의 401 은 업로드 토큰 문제다. 로그인 만료로 안내하지 않는다
+- [x] blog 는 업로드 뒤 목록을 다시 받아 이미지를 찾던 단계를 없앤다. 대신 성공 응답에 `url` 이 없으면 실패로 다룬다
+- [x] 브라우저가 종류를 모르는 파일은 `application/octet-stream` 으로 보낸다(점검 storage-02)
 - [ ] storage 의 동시 업로드 수 제한과 대기열이 그대로 동작한다
 
 ## 낙관적 갱신과 되돌리기
@@ -568,9 +581,12 @@ snapshotQueries(queryClient: QueryClient, queryKeys: readonly QueryKey[]): Promi
 optimisticMutationOptions<Data, Input>(options: { queryClient: QueryClient; queryKey: QueryKey; mutationFn: (input: Input) => Promise<unknown>; update: (previous: Data, input: Input) => Data; onError?: (error: Error) => void })
 ```
 
-- `snapshotQueries` 는 진행 중인 조회를 취소하고 이전 값을 보관한 뒤 되돌리는 함수를 돌려준다. 키의 앞부분만 넘겨도 되도록 `getQueriesData` 로 만든다.
-- `optimisticMutationOptions` 는 키 하나를 고치는 9곳이 쓴다. 안에서 `snapshotQueries` 를 쓰고, 끝나면 성공과 실패에 관계없이 그 키를 다시 받는다.
-- 키를 여러 개 고치는 3곳(trip 즐겨찾기, calendar 의 일정 수정과 삭제)은 `snapshotQueries` 를 직접 쓴다.
+- `snapshotQueries` 는 진행 중인 조회를 취소하고 이전 값을 보관한 뒤 되돌리는 함수를 돌려준다. 키의 앞부분만 넘겨도 된다. 보관한 조회가 캐시에 그대로 있을 때만 되돌린다. 로그아웃으로 지운 조회를 늦게 실패한 변경이 다시 만들면 다음 사용자에게 이전 사용자의 데이터가 보인다. 조회 키에 사용자가 없는 calendar 와 trip 이 해당한다.
+- `optimisticMutationOptions` 는 키 하나를 고치는 9곳이 쓴다. 안에서 `snapshotQueries` 를 쓰고, 끝나면 성공과 실패에 관계없이 그 키를 다시 받는다. 같은 키의 변경이 겹치면 마지막에 끝난 것만 다시 받는다. 먼저 끝난 요청의 다시 받기가 아직 저장되지 않은 변경을 지우지 않게 하려는 것이다.
+- 오프라인이면 다시 연결될 때까지 기다리지 않고 바로 실패한다(`networkMode: 'always'`). 기다리면 저장되지 않은 값이 화면에 남는다.
+- 옵션을 펼친 뒤 `onMutate` 나 `onSettled` 를 바꾸는 곳은 원래 함수를 함께 부른다. 두 함수가 겹친 변경의 수를 센다.
+- calendar 의 일정 수정, 일정 삭제, 그룹 수정은 `hub-calendar.query.ts` 의 `useCalendarMutation` 이 만든다. 일정은 기간이 다른 조회를 모두 고친다. `optimisticMutationOptions` 의 `onMutate` 와 `onSettled` 를 불러 겹친 변경의 처리를 함께 쓴다.
+- trip 의 즐겨찾기는 `snapshotQueries` 를 직접 쓴다. 이때는 `onSettled` 에서 같은 키를 다시 받아야 한다. 취소한 첫 조회는 저절로 다시 시작하지 않는다. 겹친 변경의 처리는 적용되지 않으므로 옮길 때 정한다.
 
 사이트마다 다른 것:
 
@@ -579,12 +595,13 @@ optimisticMutationOptions<Data, Input>(options: { queryClient: QueryClient; quer
 
 확인할 것:
 
-- [ ] 연속으로 눌러도 먼저 출발한 조회가 새 값을 덮지 않는다. trender 두 곳은 조회를 취소하지 않았다
+- [x] 연속으로 눌러도 먼저 출발한 조회가 새 값을 덮지 않는다. trender 두 곳은 조회를 취소하지 않았다
 - [ ] 좋아요 수가 0 아래로 내려가지 않고, 이미 같은 상태면 수가 바뀌지 않는다
-- [ ] 받아 둔 값이 없으면 미리 고치지 않는다. trender 는 빈 목록에서 새로 만들었으므로, 목록이 오기 전에 누른 북마크가 요청이 끝난 뒤 보이는지 확인한다
-- [ ] 실패하면 화면이 이전 값으로 돌아가고 안내가 나온다
-- [ ] calendar 는 받아 둔 모든 기간의 일정이 함께 바뀌고 함께 되돌아간다
-- [ ] calendar 그룹의 표시 여부가 `visible` 로 바뀐다. 보내는 이름은 `isVisible` 이다
+- [x] 받아 둔 값이 없으면 미리 고치지 않는다. trender 는 빈 목록에서 새로 만들었으므로, 목록이 오기 전에 누른 북마크가 요청이 끝난 뒤 보이는지 확인한다
+- [x] 실패하면 화면이 이전 값으로 돌아가고 안내가 나온다
+- [x] 로그아웃한 뒤에 변경이 실패해도 지운 조회가 되살아나지 않고, 다음 사용자가 같은 키로 받은 값을 덮지 않는다
+- [x] calendar 는 받아 둔 모든 기간의 일정이 함께 바뀌고 함께 되돌아간다
+- [x] calendar 그룹의 표시 여부가 응답 전에 바뀐다. 이름은 화면과 요청 모두 `isVisible` 이다
 - [ ] trip 의 즐겨찾기는 전체 목록과 즐겨찾기 목록이 함께 바뀐다
 - [ ] trender 의 저장 목록에서 북마크를 풀면 바로 사라진다
 
@@ -637,7 +654,7 @@ authClient = createAuthClient() // better-auth/react
 
 - [ ] blog, calendar, storage 에서 로그인, 로그아웃, 원래 주소로 돌아가기가 된다
 - [ ] calendar 와 storage 의 로그인, 세션, 로그아웃 요청이 hub 주소가 아니라 현재 도메인의 `/api/auth` 로 나간다
-- [ ] `/api/auth` 를 hub 로 넘기는 규칙이 iidx-rank 와 trip 의 자체 인증 주소에 걸리지 않는다
+- [x] `/api/auth` 를 hub 로 넘기는 규칙이 iidx-rank 와 trip 의 자체 인증 주소에 걸리지 않는다
 - [ ] storage 에서 이름을 바꾸면 화면의 이름이 바로 바뀐다
 - [ ] calendar 와 storage 에서 다른 탭에서 로그아웃하고 돌아오면 로그아웃된 화면이 보인다. 두 사이트가 쓰던 better-auth 의 `useSession` 은 탭끼리 바로 맞췄지만, 공통 세션 조회는 창으로 돌아올 때 다시 읽는다
 - [ ] 로그아웃한 뒤 뒤로 가기를 눌러도 이전 목록이 보이지 않는다(점검 storage-08)
@@ -663,7 +680,7 @@ authClient = createAuthClient() // better-auth/react
 이유는 다음과 같다.
 
 - **사이트 전용 조회 키**: 담는 데이터가 달라 합쳐도 줄어드는 코드가 없다. 이름은 `TRIP_QUERY_KEY`, `IIDX_QUERY_KEY`, `TRENDER_QUERY_KEY` 로 나눈다. 도메인이 다르면 문서가 새로 열려 브라우저 캐시가 섞이지 않으므로 키의 값에 사이트 이름을 넣지 않는다.
-- **오류 문구**: 문장과 번역 방식이 사이트마다 다르다. 공통으로 남는 것은 표에서 찾고 없으면 기본 문구를 쓰는 한 줄뿐이다.
+- **오류 문구**: 문장과 번역 방식이 사이트마다 다르다. 공통으로 남는 것은 고르는 순서(`getErrorMessage`)와 한국어 두 문장(`COMMON_ERROR_MESSAGE`)뿐이다.
 - **파일 보관함과 이력서의 상수**: 한 데이터만 쓰는 값이다. 관리 화면도 쓰므로 사이트 폴더가 아니라 공통 데이터 폴더에 둔다.
 - **trender 의 상수**: 한 사이트만 쓴다. `apps/trender/lib/ai/report.ts` 에 있는 같은 회사 이름표는 리포트 생성 코드와 함께 없어진다.
 - **AI 답변 스트림 해석**(`apps/calendar/entities/ai/api.ts`): 쓰는 곳이 하나다. `src/entities/ai/ai.api.ts` 에 둔다.
@@ -692,8 +709,8 @@ authClient = createAuthClient() // better-auth/react
 
 새로 쓸 테스트:
 
-- [ ] `parseApiResponse`: 200 과 `null`, 200 과 `success: false`, 204, 코드 없는 409 와 502, 계약과 다른 200
-- [ ] `sendBrowserRequest`: 연결 실패는 `NETWORK`, 취소는 `AbortError`
-- [ ] `runAction`: `ApiError`, `ZodError`, 알 수 없는 오류, `redirect`
-- [ ] `createHubUrl`: 빈 값 제외, 서버와 브라우저의 주소 선택
-- [ ] `snapshotQueries`: 앞부분 키로 여러 조회를 보관하고 되돌리기
+- [x] `parseApiResponse`: 200 과 `null`, 200 과 `success: false`, 204, 코드 없는 409 와 502, 계약과 다른 200
+- [x] `sendBrowserRequest`: 연결 실패는 `NETWORK`, 취소는 `AbortError`
+- [x] `runAction`: `ApiError`, `ZodError`, 알 수 없는 오류, `redirect`
+- [x] `createHubUrl`: 빈 값 제외, 서버와 브라우저의 주소 선택
+- [x] `snapshotQueries`: 앞부분 키로 여러 조회를 보관하고 되돌리기, 지운 조회는 되돌리지 않기

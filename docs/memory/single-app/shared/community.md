@@ -335,10 +335,10 @@ blog 는 공개 조회와 편집기를, 관리 화면은 관리자 목록과 개
 
 잃기 쉬운 동작:
 
-- [ ] 상태를 바꾸거나 지우면 blog 의 글 목록, 그 글, 카테고리, 태그 캐시가 비워진다. 지울 때는 그 글의 댓글 캐시도 비운다
-- [ ] 작업본 저장과 작업본 버리기는 캐시를 비우지 않는다
-- [ ] 공개 목록 조회에는 관리자 조건(`status`, `isPublished`, `isHide`)을 넘길 수 없다
-- [ ] 예약한 글을 관리 화면에서 취소하면 초안이 된다
+- [x] 상태를 바꾸거나 지우면 blog 의 글 목록, 그 글, 카테고리, 태그 캐시가 비워진다. 지울 때는 그 글의 댓글 캐시도 비운다
+- [x] 작업본 저장과 작업본 버리기는 캐시를 비우지 않는다
+- [x] 공개 목록 조회에는 관리자 조건(`status`, `isPublished`, `isHide`)을 넘길 수 없다
+- [x] 예약한 글을 관리 화면에서 취소하면 초안이 된다
 - [ ] 서버를 부르지 못했을 때와 hub 가 거절했을 때의 문구가 다르다
 
 ## 블로그 댓글 데이터
@@ -358,10 +358,10 @@ iidx-rank 와 trip 의 댓글과 섞이지 않게 이름을 `post-comment` 로 �
 
 잃기 쉬운 동작:
 
-- [ ] 댓글 길이 1자 이상 5000자 이하를 action 의 입력 스키마가 검사한다. hub 의 규칙과 같다
-- [ ] 수정 요청은 공개 여부만 보낼 수 있다. 본문은 선택 값으로 둔다
-- [ ] 쓰기, 수정, 삭제, 숨김 뒤에 그 글과 그 글의 댓글 캐시가 비워진다
-- [ ] 글이 없을 때 댓글 조회는 빈 목록을 돌려준다
+- [x] 댓글 길이 1자 이상 5000자 이하를 action 의 입력 스키마가 검사한다. hub 의 규칙과 같다
+- [x] 수정 요청은 공개 여부만 보낼 수 있다. 본문은 선택 값으로 둔다
+- [x] 쓰기, 수정, 삭제, 숨김 뒤에 그 글과 그 글의 댓글 캐시가 비워진다
+- [x] 글이 없을 때 댓글 조회는 빈 목록을 돌려준다
 - [ ] 로그인한 사람의 목록은 브라우저에서 따로 받는다. 자기 비밀 댓글은 자기에게만 보인다
 
 ## 카테고리와 태그 데이터
@@ -372,16 +372,16 @@ iidx-rank 와 trip 의 댓글과 섞이지 않게 이름을 `post-comment` 로 �
 
 ```ts
 getCategoryList(): Promise<CategoryItem[]>; createCategoryAction(category: string): Promise<ActionResult<CategoryCreateResult>>
-getAdminCategoryList(): Promise<AdminCategoryItem[]>; setCategoryHiddenAction(categoryId: number, isHide: boolean): Promise<ActionResult<AdminCategoryItem>>
-getTagList(): Promise<TagItem[]>; getAdminTagList(): Promise<TagItem[]>; createTagAction(tag: string): Promise<ActionResult<TagCreateResult>>; deleteTagAction(tagId: number): Promise<ActionResult<{ tagId: number }>>
+getAdminCategoryList(): Promise<AdminCategoryItem[]>; setCategoryHiddenAction(categoryId: number, isHide: boolean): Promise<ActionResult<{ categoryId: number; category: string; isHide: boolean }>>
+getTagList(): Promise<TagItem[]>; getAdminTagList(): Promise<TagItem[]>; createTagAction(tag: string): Promise<ActionResult<TagCreateResult>>; deleteTagAction(tagId: number): Promise<ActionResult<{ tagId: number; removedFromPosts: number }>>
 ```
 
-카테고리와 태그는 필드 이름이 달라 파일을 나눠 둔다. 관리자용 카테고리 목록, 카테고리 숨김, 태그 삭제는 hub 에 API 를 추가해야 한다. 지금은 hub 의 화면에서만 할 수 있다.
+카테고리와 태그는 필드 이름이 달라 파일을 나눠 둔다. 변경의 응답은 [hub API 문서](../hub-api.md)를 따른다. 글 수는 오지 않으므로 화면은 목록을 다시 받는다. 이름이 같은 숨긴 카테고리가 있으면 `createCategoryAction` 이 `isHide: true` 인 항목을 돌려줄 수 있다. 관리자용 카테고리 목록, 카테고리 숨김, 태그 삭제는 hub 에 API 를 추가해야 한다. 지금은 hub 의 화면에서만 할 수 있다.
 
 잃기 쉬운 동작:
 
-- [ ] 공개용 카테고리 스키마는 `isHide` 가 `false` 인 것만 받는다. 넓히지 않는다. 숨긴 것까지 받는 스키마는 관리자용으로 따로 둔다
-- [ ] 카테고리를 숨기거나 태그를 지우면 blog 의 카테고리와 태그 목록이 바뀐다. 태그를 지울 때는 글에 붙은 태그도 바뀌므로 글 캐시까지 비운다
+- [x] 공개용 카테고리 스키마는 `isHide` 가 `false` 인 것만 받는다. 넓히지 않는다. 숨긴 것까지 받는 스키마는 관리자용으로 따로 둔다
+- [x] 카테고리를 숨기거나 태그를 지우면 blog 의 카테고리와 태그 목록이 바뀐다. 태그를 지울 때는 글에 붙은 태그도 바뀌므로 글 캐시까지 비운다
 
 ## 블로그 로그 데이터
 
@@ -405,7 +405,7 @@ blog 는 공개 조회와 쓰기, 삭제를 쓴다. 관리 화면은 관리자 �
 
 지금은 `message.constant.ts` 가 `apps/blog/lib/constants.ts` 의 주인 `id` 로 조회 주소를 만든다. 그대로 옮기면 공통 코드가 blog 폴더를 가져오게 되므로 이렇게 바꾼다.
 
-- 조회 주소는 상수 대신 `getMessagePagePath(userId)` 로 만들고 `blog-message.constant.ts` 에 둔다. 서버와 브라우저의 조회가 함께 쓴다.
+- 조회 주소는 상수 대신 `getMessagePagePath(userId)` 로 만들고 `userId` 의 형식을 검사한다. 이 함수는 `blog-message.constant.ts` 에 둔다. 서버와 브라우저의 조회가 함께 쓴다.
 - 주인의 `id` 는 `src/shared/blog/constants/site.ts` 의 `OWNER_USER_ID` 에 두고 blog 가 넘긴다. 넘기는 곳은 로그 화면, 홈, 로그인 화면, sitemap 이다. 더 보기를 맡는 `log-feed-provider.client.tsx` 는 속성으로 받는다.
 - 조회 키는 `src/shared/query/query-key.ts` 의 `BLOG_MESSAGE` 에 두고 `userId` 를 더한다. `api-client.md` 는 키의 값을 바꾸지 않는다고 정했지만 이 키는 조회의 인자가 늘어 예외다.
 - 캐시 태그 이름 `logs` 는 유지한다. 상수는 `blog-message.constant.ts` 에 둔다. `'use server'` 파일에서는 상수를 내보낼 수 없다.
@@ -415,13 +415,13 @@ hub 에 글쓴이의 `id` 없이 읽는 목록이 생기면 더 보기, 홈, 로
 
 잃기 쉬운 동작:
 
-- [ ] 로그를 쓰거나 지우면 `logs` 태그가 비워진다. blog 의 로그 화면, 홈의 최근 로그, 로그인 화면의 로그 수, sitemap 이 바뀐다
-- [ ] 관리 화면에서 지우거나 되돌려도 같은 태그가 비워진다
-- [ ] 로그 길이 1자 이상 10000자 이하를 action 의 입력 스키마가 검사한다. hub 의 규칙과 같다
+- [x] 로그를 쓰거나 지우면 `logs` 태그가 비워진다. blog 의 로그 화면, 홈의 최근 로그, 로그인 화면의 로그 수, sitemap 이 바뀐다
+- [x] 관리 화면에서 지우거나 되돌려도 같은 태그가 비워진다
+- [x] 로그 길이 1자 이상 10000자 이하를 action 의 입력 스키마가 검사한다. hub 의 규칙과 같다
 - [ ] 한 쪽은 10개이고 서버와 브라우저가 같은 상수를 쓴다. 더 보기는 이 값으로 다음 쪽 번호를 계산한다
 - [ ] 더 보기는 저장된 조회 결과를 쓰지 않고 새로 받는다
-- [ ] 공개 목록의 쪽 정보는 `totalElements`, `totalPages`, `prev`, `next` 다. 공통 `Pagination` 은 관리자 목록에만 쓴다
-- [ ] `src/entities/blog-message/` 가 `src/shared/blog/` 를 가져오지 않는다
+- [x] 공개 목록의 쪽 정보는 `totalElements`, `totalPages`, `prev`, `next` 다. 공통 `Pagination` 은 관리자 목록에만 쓴다
+- [x] `src/entities/blog-message/` 가 `src/shared/blog/` 를 가져오지 않는다
 
 ## 블로그 사이트 설정 데이터
 
@@ -456,13 +456,13 @@ blog 는 공개 조회와 편집을, 관리 화면은 편집을 쓴다. `fetchAd
 
 잃기 쉬운 동작:
 
-- [ ] blog 와 관리 화면 어느 쪽에서 저장해도 `site-settings` 태그가 비워진다. blog 의 홈, 바닥글, 로그 프로필, 공유 이미지, `llms.txt` 가 바뀐다
+- [x] blog 와 관리 화면 어느 쪽에서 저장해도 `site-settings` 태그가 비워진다. blog 의 홈, 바닥글, 로그 프로필, 공유 이미지, `llms.txt` 가 바뀐다
 - [ ] 저장된 프로필이 없으면 blog 의 화면과 편집 폼이 같은 기본 프로필을 쓴다
-- [ ] 공개 설정을 불러오지 못하면 기본 프로필과 빈 링크로 화면을 그리고 서버 로그에 남긴다. Next 가 화면 이동 등에 쓰는 오류는 `unstable_rethrow` 로 먼저 넘긴다
-- [ ] 조회할 때 모르는 아이콘은 `link` 로 바꾼다. 저장할 때는 정해진 22개만 받는다
-- [ ] 소개 구역은 https 와 mailto 를, 도구 구역은 https 만 받는다. 구역마다 30개까지다
+- [x] 공개 설정을 불러오지 못하면 기본 프로필과 빈 링크로 화면을 그리고 서버 로그에 남긴다. Next 가 화면 이동 등에 쓰는 오류는 `unstable_rethrow` 로 먼저 넘긴다
+- [x] 조회할 때 모르는 아이콘은 `link` 로 바꾼다. 저장할 때는 정해진 22개만 받는다
+- [x] 소개 구역은 https 와 mailto 를, 도구 구역은 https 만 받는다. 구역마다 30개까지다
 - [ ] 저장할 때 읽은 `version` 을 함께 보낸다. 다른 곳에서 먼저 저장했으면 `BLOG_SITE_LINK_CONFLICT` 로 충돌을 알리고 입력은 남긴다
-- [ ] 로그 프로필의 GitHub 주소는 소개 링크 가운데 GitHub 아이콘이 붙은 것에서 온다
+- [x] 로그 프로필의 GitHub 주소는 소개 링크 가운데 GitHub 아이콘이 붙은 것에서 온다
 - [ ] `src/entities/site-settings/` 와 `src/features/site-settings-form/` 이 `src/shared/blog/` 를 가져오지 않는다. `owner.ts` 는 `src/entities` 를 가져오지 않는다
 
 ## 게시글 목록 행
@@ -782,7 +782,7 @@ useToastMutation<Input, Output>(options: {
 }): UseMutationResult<Output, Error, Input>
 ```
 
-순서는 요청, 무효화, `onSuccess`, 성공 알림이다. 앞의 것이 끝나야 다음으로 간다. `toErrorMessage` 를 넘기지 않으면 실패 알림을 띄우지 않는다. 오류를 폼 안에 보이는 곳에 쓴다.
+순서는 요청, 무효화, `onSuccess`, 성공 알림이다. 앞의 것이 끝나야 다음으로 간다. `toErrorMessage` 를 넘기지 않으면 실패 알림을 띄우지 않는다. 오류를 폼 안에 보이는 곳에 쓴다. 오프라인이면 다시 연결될 때까지 기다리지 않고 바로 실패한다.
 
 각 hook 은 사이트의 `entities` 에 남고 이 틀만 부른다. 오류 문구는 iidx-rank 가 오류 코드로, trip 이 번역 키로, blog 가 코드별 표로 만든다. calendar 의 mutation 은 실패해도 다시 받으므로 그대로 옮기지 않는다.
 
@@ -814,16 +814,16 @@ snapshotQueries(queryClient: QueryClient, queryKeys: readonly QueryKey[]): Promi
 optimisticMutationOptions<Data, Input>(options: { queryClient: QueryClient; queryKey: QueryKey; mutationFn: (input: Input) => Promise<unknown>; update: (previous: Data, input: Input) => Data; onError?: (error: Error) => void })
 ```
 
-- `snapshotQueries` 는 진행 중인 조회를 취소하고 이전 값을 보관한 뒤 되돌리는 함수를 돌려준다. 접두어로 여러 조회를 다룬다. calendar 의 일정 수정과 삭제, trip 의 즐겨찾기가 직접 부른다.
-- `optimisticMutationOptions` 는 조회 하나를 고칠 때 쓴다. 나머지가 모두 여기에 든다. 성공 알림은 부르는 쪽이 옵션을 펼친 뒤 더한다.
+- `snapshotQueries` 는 진행 중인 조회를 취소하고 이전 값을 보관한 뒤 되돌리는 함수를 돌려준다. 접두어로 여러 조회를 다룬다. trip 의 즐겨찾기가 직접 부르고, 끝나면 같은 키를 다시 받는다.
+- `optimisticMutationOptions` 는 조회 하나를 고칠 때 쓴다. 나머지가 모두 여기에 든다. calendar 의 일정 수정, 일정 삭제, 그룹 수정은 이 함수의 `onMutate` 와 `onSettled` 를 불러 쓴다. 성공 알림은 부르는 쪽이 옵션을 펼친 뒤 더한다. 겹친 변경과 오프라인의 처리는 [API 문서](./api-client.md)에 있다.
 
 사이트마다 다른 것은 값을 바꾸는 `update` 와 오류 문구다. trender 의 주소는 hub API 로 바뀐다.
 
 잃기 쉬운 동작:
 
-- [ ] 이전 값이 있을 때만 미리 바꾼다. trender 도 이렇게 맞춘다
-- [ ] 미리 바꾸기 전에 진행 중인 조회를 취소한다. trender 에는 새로 생긴다
-- [ ] 실패하면 이전 값으로 돌아가고, 끝나면 성공과 실패에 관계없이 다시 받는다
+- [x] 이전 값이 있을 때만 미리 바꾼다. trender 도 이렇게 맞춘다
+- [x] 미리 바꾸기 전에 진행 중인 조회를 취소한다. trender 에는 새로 생긴다
+- [x] 실패하면 이전 값으로 돌아가고, 끝나면 성공과 실패에 관계없이 다시 받는다. 같은 키의 변경이 겹치면 마지막에 끝난 것만 다시 받는다
 - [ ] 같은 상태로 다시 눌러도 좋아요 수가 두 번 바뀌지 않고 0 아래로 내려가지 않는다
 - [ ] trender 의 `/bookmarks` 에서 북마크를 풀면 그 기사가 바로 사라진다
 - [ ] trender 의 읽음 기록은 로그인한 사람만 보낸다. 비로그인 요청이 늘지 않는다
@@ -855,7 +855,7 @@ isAdminViewer(viewer: ContentViewer | null): boolean; isAuthor(viewer: ContentVi
 - [ ] 글 수정은 작성자만 한다. 관리자도 남의 글을 고치지 못한다. `canManageContent` 가 아니라 `isAuthor` 를 쓴다
 - [ ] 글과 댓글의 삭제는 작성자와 관리자가 한다
 - [ ] iidx-rank 의 공지는 관리자만 쓰고 고치고 지운다. 이 규칙은 iidx-rank 에 남긴다
-- [ ] 역할 비교는 값이 정확히 같을 때만 참이다
+- [x] 역할 비교는 값이 정확히 같을 때만 참이다
 
 ## Route Handler 틀
 
@@ -892,9 +892,9 @@ route 파일은 합치지 않는다. 주소와 권한이 다르다. trip 의 변
 - [ ] 응답의 오류 코드 이름이 그대로다. iidx-rank 화면은 코드로 문구를 고른다
 - [ ] iidx-rank 는 오류 응답에도 `Cache-Control: private, no-store` 가 붙는다
 - [ ] iidx-rank 의 실패 문구가 route 마다 지금과 같다
-- [ ] `notFound()` 와 `redirect()` 는 오류로 바뀌지 않고 Next 로 넘어간다(`unstable_rethrow`)
-- [ ] trip 은 입력 검사에 실패하면 400 과 첫 번째 이유를 돌려준다
-- [ ] 모르는 오류는 서버 로그에 남고, 응답에는 내부 내용이 나가지 않는다
+- [x] `notFound()` 와 `redirect()` 는 오류로 바뀌지 않고 Next 로 넘어간다(`unstable_rethrow`)
+- [x] trip 은 입력 검사에 실패하면 400 과 첫 번째 이유를 돌려준다
+- [x] 모르는 오류는 서버 로그에 남고, 응답에는 내부 내용이 나가지 않는다
 - [ ] trip 공개 API 의 429 응답에 `Retry-After` 와 요청 수 머리글이 남는다
 - [ ] 쓰기 요청은 출처, 로그인, 본문 크기, 형식을 모두 확인한 뒤 처리한다
 
@@ -913,10 +913,10 @@ route 파일은 합치지 않는다. 주소와 권한이 다르다. trip 의 변
 - `apps/blog/lib/api/api-response.schema.ts` 의 `paginationSchema`
 
 ```ts
-type Pagination = { page: number; limit: number; total: number; totalPages: number }
-type Page<Item> = { items: Item[]; pagination: Pagination }
 createPagination(input: { page: number; limit: number; total: number }): Pagination; clampPage(page: number, totalPages: number): number
 ```
+
+`Pagination` 과 쪽이 있는 목록의 타입 `Paginated<Item>`(`{ data: Item[]; pagination: Pagination }`)은 `src/shared/api/api-envelope.ts` 에 있다. 원본의 `PostPage`, `ReportPage` 도 `Paginated` 로 바꾼다.
 
 이름은 hub 와 같은 `limit`, `totalPages` 로 맞춘다. `createPagination` 은 객체 하나를 받는다. 지금 두 앱의 인자 순서가 다르고 모두 숫자라, 순서를 잘못 넣어도 타입 검사가 잡지 못한다. 쪽을 범위 안으로 당기는 일은 `clampPage` 로 나누고 trip 만 부른다.
 
@@ -924,7 +924,7 @@ createPagination(input: { page: number; limit: number; total: number }): Paginat
 
 - [ ] trip 의 공개 API `/api/v1/trips` 는 `pageSize` 와 `pageCount` 로 답한다. route 에서 옛 이름으로 바꿔 내보낸다
 - [ ] 같은 API 의 `pageCount` 는 0건일 때도 1이다. 화면용 `totalPages` 는 0이다
-- [ ] `clampPage` 는 `totalPages` 가 0일 때 1을 돌려준다. 숫자가 아니면 1쪽이다
+- [x] `clampPage` 는 `totalPages` 가 0일 때 1을 돌려준다. 숫자가 아니면 1쪽이다
 - [ ] trip 은 범위를 넘은 쪽을 마지막 쪽으로 당긴다. iidx-rank 는 당기지 않고 첫 쪽으로 가는 안내를 보인다
 - [ ] iidx-rank 의 API 는 잘못된 쪽 번호를 400 으로 거절하고, 화면은 1쪽을 보인다
 
@@ -1032,7 +1032,7 @@ type AuthorChipProps = { name: string; avatarUrl: string | null; title?: ReactNo
 - `apps/trip/features/community/community.constant.ts`
 
 ```ts
-type TimestampProps = { value: string; format?: 'date' | 'dateTime' | 'monthDay' | 'monthDayTime' | 'time'; locale?: string; title?: string; className?: string }
+type TimestampProps = { value: string; format?: 'date' | 'dateTime' | 'time'; locale?: string; title?: string; className?: string }
 ```
 
 시간대는 컴포넌트가 KST 로 정한다. iidx-rank 가 쓰는 Asia/Tokyo 와 시차가 같다. 지금 trip 은 시간대를 정하지 않아 서버와 브라우저가 다른 시각을 그릴 수 있다. `locale` 을 넘기면 언어별 날짜 표기로, 넘기지 않으면 숫자 표기로 그린다. iidx-rank 는 표기를 정할 때까지 `locale` 을 넘긴다.
@@ -1071,12 +1071,12 @@ subscribeStoredValue(key: string, onChange: () => void): () => void; notifyStore
 
 잃기 쉬운 동작:
 
-- [ ] `writeStoredValue` 는 실제로 저장했을 때만 참을 돌려준다. 메모리에만 두면 거짓이다
+- [x] `writeStoredValue` 는 실제로 저장했을 때만 참을 돌려준다. 메모리에만 두면 거짓이다
 - [ ] iidx-rank 에서 저장소와 쿠키가 모두 막히면 저장하지 못했다는 알림이 나온다
-- [ ] 저장이 다시 되면 메모리에 두었던 값을 지운다. 옛 값이 계속 보이지 않는다
+- [x] 저장이 다시 되면 메모리에 두었던 값을 지운다. 옛 값이 계속 보이지 않는다
 - [ ] 저장 키와 쿠키 이름이 그대로다. 방문자의 설정이 남는다
-- [ ] 서버 화면은 저장된 값을 모르는 상태로 그려지고 hydration 오류가 없다
-- [ ] 다른 탭에서 바꾼 값이 바로 반영된다
+- [x] 서버 화면은 저장된 값을 모르는 상태로 그려지고 hydration 오류가 없다
+- [x] 다른 탭에서 바꾼 값이 바로 반영된다
 
 ## 저장하지 않은 변경 경고
 
@@ -1097,10 +1097,10 @@ useUnsavedChangesWarning(isEnabled: boolean): void
 
 잃기 쉬운 동작:
 
-- [ ] `preventDefault()` 와 `returnValue` 를 함께 쓴다. 예전 브라우저는 뒤쪽이 있어야 경고한다
-- [ ] 저장한 뒤에는 경고하지 않는다
+- [x] `preventDefault()` 와 `returnValue` 를 함께 쓴다. 예전 브라우저는 뒤쪽이 있어야 경고한다
+- [x] 저장한 뒤에는 경고하지 않는다
 - [ ] blog 의 편집기는 저장하는 중과 다른 작업 중에도 경고한다. 조건은 편집기가 계산해 넘긴다
-- [ ] 화면 안의 링크로 이동할 때는 막지 않는다. 지금과 같다
+- [x] 화면 안의 링크로 이동할 때는 막지 않는다. 지금과 같다
 
 ## 사이트 폴더로 옮기는 파일
 

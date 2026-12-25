@@ -173,7 +173,7 @@ TypeScript:
 | `tests/features/comment/` | trip `comment-form`, `comment-item` |
 | `tests/features/profile-header/` | trip `profile-header` 의 이름과 소개 |
 | `tests/features/rich-text/` | iidx-rank `rich-text-heading`, trip `rich-editor`, `rich-text-content` |
-| `tests/shared/hooks/use-keyboard-shortcut.test.ts` | storage 의 같은 이름 |
+| `tests/shared/hooks/use-keyboard-shortcut.test.tsx` | storage 의 같은 이름 |
 | `tests/shared/hooks/use-media-query.test.ts` | storage 의 같은 이름, trip `use-pointer` |
 | `tests/shared/i18n/messages.test.ts` | storage `completeness`, trip `i18n/messages` |
 | `tests/shared/lib/content-permission.test.ts` | trip `community.role` 의 작성자와 관리자 판정 |
@@ -546,7 +546,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 | 지금 시험 | 새 자리 |
 | --- | --- |
-| `entities/drive/query`, `query-keys`, `query-options` | `tests/entities/drive/drive.query.test.ts` 하나 |
+| `entities/drive/query`, `query-keys`, `query-options` | `tests/entities/drive/drive.query.test.tsx` 하나 |
 | `entities/drive/error`, `upload`, `util` | `tests/entities/drive/` |
 | `features/storage/storage-store`, `shared/store/storage-store` | `tests/features/storage/storage-store.test.ts` 하나 |
 | `features/storage/can-open-deferred-detail`, `shared/hook/use-double-click` | `tests/features/storage/` |
@@ -564,6 +564,7 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 - [ ] CSP 의 `connect-src` 에 hub 와 업로드 서버가 있다. 환경변수 이름을 바꾸면서 빠지면 업로드가 막힌다
 - [ ] CSP 는 storage 의 Host 에만 붙는다. 다른 사이트의 외부 이미지와 통계를 막는다
 - [ ] 쿠키 `storage-locale` 의 `jp` 를 읽어 `ja` 로 바꾼다. 이름을 직접 적은 곳이 세 군데였다
+- [ ] 문구 `home`, `save`, `language` 를 옮기지 않았다. `ui.home`, `ui.save`, `ui.language` 를 쓴다. 이유는 [테마와 언어](./shared/theme-locale.md) 의 "번역 문구 파일" 에 있다
 - [ ] 언어 쿠키를 읽고 쓰는 코드가 storage 화면에서만 실행된다. 지금은 파일을 불러오는 순간 쿠키를 만든다
 - [ ] 루트 layout 에서 쿠키를 읽으면 그 아래가 모두 요청마다 그려진다. 소개 화면을 정적으로 둘지 정했다
 - [ ] 저장된 확대 단계(`storage-zoom-level`)가 3이 아닌 브라우저에서 첫 화면이 어긋나지 않는다
@@ -699,6 +700,8 @@ DB 와 배포에서 확인할 것:
 - [ ] 저장된 게시글이 모두 열린다. 본문의 이미지 주소가 `/api/files/` 로 시작하는지 검사하므로 주소를 바꾸면 글이 통째로 보이지 않는다
 - [ ] 신뢰하는 출처는 사이트 표에 있는 주소와 확장 프로그램의 출처만 쓴다
 - [ ] 소셜 로그인이 이전과 같은 콜백 주소로 끝난다. better-auth 가 받는 경로가 `/sites/iidx-rank/...` 가 아닌지 확인한다
+- [ ] 인증 설정에 `onAPIError: { throw: true }` 와, 오류를 `toLoggableError` 로 줄여 기록하는 `logger` 가 모두 있다. 하나라도 빠지면 실패한 DB 쿼리의 인자(이메일, 비밀번호 해시, 세션 토큰)가 로그에 남는다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
+- [ ] 화면을 그리며 DB 를 읽는 서버 조회는 `unstable_rethrow` 다음에 오류를 `toApiError` 로 바꿔 던진다. 그대로 던지면 Next 가 쿼리의 인자까지 기록한다
 - [ ] 세션 응답에서 이메일과 토큰을 빼는 시험과 게임 아이디를 공개하지 않는 시험을 유지했다
 
 화면에서 확인할 것:
@@ -709,6 +712,7 @@ DB 와 배포에서 확인할 것:
 - [ ] 난이도표에서 모드와 필터를 바꾸고 다른 메뉴에 다녀와도 그대로다. 지금은 `cacheComponents` 가 이전 화면을 남겨 둬서 유지되고, 끄면 처음 값으로 돌아간다. 유지하는 방법(주소의 쿼리나 `(shell)` layout 위의 상태)은 9단계에서 정한다
 - [ ] 로고 34개가 나온다. `next/image` 에는 `/sites/iidx-rank/iidx-logo/...` 를 넘긴다
 - [ ] 메뉴의 현재 표시와 언어 전환이 공개 주소로 동작한다
+- [ ] `widgets/user-page/user-page-tabs.ts` 의 `labelKey` 타입에 `'tabOverview' | 'tabRecords'` 를 직접 적었다. 지금처럼 문구 타입에서 `tab` 으로 시작하는 키를 고르면 trip 의 `profile.tabs` 가 섞여 `user-page.tsx` 의 타입 검사가 실패한다
 - [ ] 사용자가 바뀌면 조회 캐시를 비우는 처리와 `IdentityTransitionProvider` 를 layout 에 유지했다. 없으면 여러 화면이 예외를 던진다
 - [ ] 주소의 `error` 값을 로그인 오류로 읽는 안내는 iidx-rank 의 셸에만 있다
 - [ ] 프로필 화면을 감싼 `Suspense` 를 유지했다
@@ -833,6 +837,10 @@ DB 에서 확인할 것:
 - [ ] 저장된 파일의 주소 규칙(`uploads/<종류>/<연도>/...`)을 바꾸지 않았다
 - [ ] 공유 링크의 앞부분을 사이트 표에서 만든다. 환경변수 하나로 만들면 다른 도메인이 복사될 수 있다
 - [ ] 로그인과 가입 화면은 서버에서 세션을 확인하고, 이미 로그인한 사용자를 언어별 홈으로 보낸다. proxy 는 이 일을 하지 않는다. 이유는 [인증 문서](./shared/auth-session.md)에 있다
+- [ ] 로그인한 셸에서 브라우저의 세션 조회를 한 번 부른다. 서버는 세션을 연장하지 않으므로 이 조회가 없으면 30일 뒤에 로그아웃된다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
+- [ ] 인증 설정에 `onAPIError: { throw: true }` 와, 오류를 `toLoggableError` 로 줄여 기록하는 `logger` 가 모두 있다. 하나라도 빠지면 실패한 DB 쿼리의 인자(이메일, 비밀번호 해시, 세션 토큰)가 로그에 남는다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
+- [ ] 화면을 그리며 DB 를 읽는 서버 조회는 `unstable_rethrow` 다음에 오류를 `toApiError` 로 바꿔 던진다. 그대로 던지면 Next 가 쿼리의 인자까지 기록한다
+- [ ] 가입 route 의 DB 쿼리가 실패해도 이메일과 비밀번호 해시가 로그에 없다. 이 route 는 `auth.api.signUpEmail` 을 직접 불러 `onAPIError` 가 적용되지 않는다. 처리 함수를 `createAuthRoute(() => ({ handler }))` 에 넘기고 `POST` 만 내보낸다. 동의 저장의 실패도 `toLoggableError` 를 거쳐 기록한다
 - [ ] 로그인 화면은 요청마다 그린다. 소셜 로그인 제공자를 환경변수로 정하므로 빌드할 때의 값으로 굳으면 안 된다
 - [ ] sitemap 과 `llms.txt` 가 빌드할 때 DB 를 읽지 않는다. DB 에 닿지 않으면 고정 주소만 든 결과가 첫 갱신까지 나간다
 - [ ] AI 시험용 가짜 응답을 켜는 환경변수도 사이트 스키마에서 검사하고, 운영에서는 켤 수 없다
@@ -973,7 +981,7 @@ hub 의 테이블을 만들 때 확인할 것:
 확인할 것:
 
 - [ ] 시험용 DB 를 만드는 SQL 이 두 파일에 복사돼 있다. `tests/support/luck/` 하나로 모으고 기준 마이그레이션을 적용하게 바꾼다
-- [ ] 회차 예시를 만드는 함수도 세 파일에 복사돼 있다. `tests/fixtures/luck/` 로 모은다
+- [ ] 회차 예시를 만드는 함수도 세 파일에 복사돼 있다. `tests/support/luck/` 로 모은다
 - [ ] 첫 화면의 최신 회차가 빌드할 때의 회차로 굳지 않는다
 - [ ] 최신 회차의 결과가 아직 없으면 직전 회차를 보인다
 - [ ] canonical 과 공유 이미지의 주소를 사이트 표에서 만든다. 지금은 요청의 주소로 만들어 프록시 뒤에서 달라진다

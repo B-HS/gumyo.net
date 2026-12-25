@@ -295,8 +295,8 @@ type UseIsMobile = () => boolean
 확인할 동작:
 
 - [ ] 서버와 첫 화면에서는 `false` 를 돌려준다. 모바일에서 데스크톱 모양이 잠깐 보이지 않게 CSS 로도 숨긴다
-- [ ] 폭이 정확히 768px 일 때 CSS 의 `md` 와 hook 의 판정이 같다
-- [ ] `apps/storage/tests/shared/hook/use-media-query.test.ts` 가 옮겨져 통과한다
+- [x] 폭이 정확히 768px 일 때 CSS 의 `md` 와 hook 의 판정이 같다
+- [x] `apps/storage/tests/shared/hook/use-media-query.test.ts` 가 옮겨져 통과한다
 
 ## 사이트 머리글
 
@@ -407,23 +407,23 @@ type BrandMark = FC<PropsWithChildren<{ className?: string }>>
 모양:
 
 ```ts
-type NavActiveTarget = { href: string; matchPrefix?: boolean }
+type NavActiveTarget = { href: string; shouldMatchPrefix?: boolean }
 type ResolveNavCurrent = (pathname: string, item: NavActiveTarget) => 'page' | 'true' | undefined
 type IsNavItemActive = (pathname: string, item: NavActiveTarget) => boolean
 type IsNavParentActive = (pathname: string, item: NavActiveTarget & { children?: readonly NavActiveTarget[] }, isCollapsed: boolean) => boolean
 type HasNavChildren = (item: { children?: readonly NavActiveTarget[] }) => boolean
 ```
 
-경로가 같으면 `page`, `matchPrefix` 항목의 하위 경로면 `true` 다. `isNavItemActive` 는 `resolveNavCurrent` 의 결과가 있는지만 본다. `/` 은 정확히 같을 때만 활성이다.
+경로가 같으면 `page`, `shouldMatchPrefix` 항목의 하위 경로면 `true` 다. `isNavItemActive` 는 `resolveNavCurrent` 의 결과가 있는지만 본다. `/` 은 정확히 같을 때만 활성이다.
 
-사이트에서 받는 것: `matchPrefix`. iidx-rank 는 지금 모든 항목이 하위 경로까지 활성이므로 홈을 뺀 항목에 적는다. blog 와 trender 의 머리글 메뉴도 하위 경로까지 본다.
+사이트에서 받는 것: `shouldMatchPrefix`. iidx-rank 는 지금 모든 항목이 하위 경로까지 활성이므로 홈을 뺀 항목에 적는다. blog 와 trender 의 머리글 메뉴도 하위 경로까지 본다.
 
 확인할 동작:
 
-- [ ] trip 의 `apps/trip/tests/features/app-shell/nav-active.test.ts` 에 있는 세 묶음이 모두 옮겨져 통과한다
-- [ ] `/boardsx` 같은 주소가 `/boards` 메뉴를 켜지 않는다
-- [ ] 하위 메뉴가 활성이면 펼친 상태에서 부모는 활성이 아니다
-- [ ] 접힌 상태에서는 하위 경로에 있어도 부모가 활성이다
+- [x] trip 의 `apps/trip/tests/features/app-shell/nav-active.test.ts` 에 있는 세 묶음이 모두 옮겨져 통과한다
+- [x] `/boardsx` 같은 주소가 `/boards` 메뉴를 켜지 않는다
+- [x] 하위 메뉴가 활성이면 펼친 상태에서 부모는 활성이 아니다
+- [x] 접힌 상태에서는 하위 경로에 있어도 부모가 활성이다
 - [ ] trip 의 `/trips/new` 에서 `/trips` 메뉴가 함께 켜지지 않는다
 
 ## 막대 안의 링크와 링크 묶음
@@ -663,7 +663,7 @@ type WriteSidebarState = (cookieName: string, isCollapsed: boolean) => void
 모양:
 
 ```ts
-type NavChild = { href: string; label: string; matchPrefix?: boolean }
+type NavChild = { href: string; label: string; shouldMatchPrefix?: boolean }
 type NavItem = NavChild & { icon: LucideIcon; children?: readonly NavChild[] }
 type SidebarNav = FC<{ label: string; items: readonly NavItem[]; activePath: string; linkComponent: ElementType<{ href: string }> }>
 ```

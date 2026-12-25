@@ -53,12 +53,12 @@ SiteProviders: FC<PropsWithChildren<{ theme: SiteTheme | null; hasQuery?: boolea
 
 확인할 것:
 
-- [ ] `SiteProviders` 를 사이트 레이아웃에 한 번만 둔다. next-themes 는 바깥에 provider 가 있으면 안쪽 설정을 무시한다
+- [x] `SiteProviders` 를 사이트 레이아웃에 한 번만 둔다. next-themes 는 바깥에 provider 가 있으면 안쪽 설정을 무시한다
 - [ ] iidx-rank 의 저장 키 이름이 개인정보처리방침의 표(`apps/iidx-rank/src/widgets/privacy-policy/privacy-policy.tsx`)와 같다. 상수 하나를 함께 쓴다
 - [ ] badge 와 luck 에서 이전에 고른 테마가 이어진다. 저장 키 `theme` 과 값 `light`, `dark` 가 next-themes 의 기본값과 같다
 - [ ] `packages/theme-script` 와 `apps/badge/components/layout.tsx`, `apps/luck/ui/layout.tsx` 의 script 태그를 함께 없앴다. next-themes 와 같이 두면 테마를 두 곳에서 바꾼다
-- [ ] 테마를 쓰는 사이트의 `html` 에 `suppressHydrationWarning` 이 있다
-- [ ] resume 과 scan-cropper 의 `html` 에 `data-theme='light'` 가 남아 있다. Sharpening 토큰의 기본값은 어두운 쪽이다
+- [x] 테마를 쓰는 사이트의 `html` 에 `suppressHydrationWarning` 이 있다
+- [x] resume 과 scan-cropper 의 `html` 에 `data-theme='light'` 가 남아 있다. Sharpening 토큰의 기본값은 어두운 쪽이다
 - [ ] keyboard-studio 의 3D 플레이트 색과 JSON 편집기 테마가 버튼을 누르면 함께 바뀐다. `mesh-viewer.tsx` 와 `json-editor-panel.tsx` 가 `resolvedTheme` 을 읽는다
 - [ ] trip 의 지구본 색이 바뀐다. 지구본은 `html` 요소의 속성만 지켜본다
 - [ ] resume 의 토스트 모양을 이전 화면과 비교했다. 지금은 `sonner` 를 직접 쓰고 `richColors` 를 켠다. Sharpening 의 `Toaster` 는 모양이 다르다
@@ -139,7 +139,7 @@ blog 의 지연 로딩은 사용자가 지시한 것이다(`apps/blog/docs/ackno
 - [ ] 자리표시 파일이 `theme-button.tsx` 를 가져오지 않는다. 가져오면 지연 로딩이 되지 않는다
 - [ ] 불러오는 동안 버튼의 테두리 선이 흐려지거나 깜빡이지 않는다. 비활성 상태에 `disabled:opacity-100` 을 준다
 - [ ] storage 는 하이드레이션 전에도 버튼 이름이 "테마" 다. trip 은 그동안 보조기기와 탭 순서에서 빠진다
-- [ ] 저장값이 system 인 채로 두 단계 버튼을 누르면 지금 보이는 밝기의 반대로 바뀐다
+- [x] 저장값이 system 인 채로 두 단계 버튼을 누르면 지금 보이는 밝기의 반대로 바뀐다
 - [ ] blog 의 버튼에 `data-theme-mode` 값(system, light, dark, loading)이 남아 있다. blog 문서가 화면 확인의 기준으로 적은 속성이다
 - [ ] trip 의 모바일 상단 막대(`apps/trip/features/app-shell/mobile-top-bar.tsx`)에서 사이드바 색이 유지된다
 - [ ] trip 의 계정 메뉴 안에서 버튼을 눌러도 메뉴가 닫히지 않는다
@@ -183,9 +183,9 @@ OPEN_GRAPH_LOCALE: Record<Locale, string>
 
 확인할 것:
 
-- [ ] storage 에 `LOCALE_HTML_LANG`, `LOCALE_TO_LANG` 같은 변환표가 남아 있지 않다. 코드가 `ja` 이므로 필요 없다
+- [x] storage 에 `LOCALE_HTML_LANG`, `LOCALE_TO_LANG` 같은 변환표가 남아 있지 않다. 코드가 `ja` 이므로 필요 없다
 - [ ] trip 에서 모르는 언어의 주소를 열면 404 다. `openGraphLocale` 은 모르는 값에 `ko_KR` 을 줬지만 표로 바꾸면 `undefined` 가 된다. root layout 의 `generateMetadata` 에서는 `notFound()` 를 부르지 않고 `getLocale()` 의 값을 쓴다. 이유는 [구조 문서](../structure.md)의 "주소와 proxy" 에 있다
-- [ ] trip 의 `createPageMetadata` 가 `locale` 을 `string` 이 아니라 `Locale` 로 받는다
+- [x] trip 의 `createPageMetadata` 가 `locale` 을 `string` 이 아니라 `Locale` 로 받는다
 - [ ] trip 의 문구 `common.localeSwitcher.names` 를 지우고 `LOCALE_NAME` 을 쓴다. 세 언어 모두 글자가 같다
 - [ ] iidx-rank 가 `Intl.DisplayNames` 로 구하던 현재 언어 이름도 `LOCALE_NAME` 과 같다
 - [ ] resume 의 `/jp` 에서 `html` 의 `lang` 이 `ja`, Open Graph 값이 `ja_JP` 다
@@ -218,15 +218,15 @@ getLanguageAlternates(site: SiteId, path: string, options?: { origin?: string })
 
 확인할 것:
 
-- [ ] 루트 경로가 `/en/` 이 아니라 `/en` 이다. trip 은 지금 `/en/` 과 `/ja/` 를 만든다. canonical, hreflang, sitemap 이 함께 바뀌는 의도한 수정이다. trip 의 `apps/trip/tests/shared/seo.test.ts` 에 이 경우를 추가한다
-- [ ] 인자 순서를 바꿨다. trip 은 경로가 먼저였고 iidx-rank 와 scan-cropper 는 언어가 먼저였다
-- [ ] 앞에 `/` 가 없는 경로를 고쳐 준다. trip 이 하던 처리다
-- [ ] 쿼리가 붙은 경로를 넘겨도 쿼리가 남는다. iidx-rank 의 목록이 쓴다
-- [ ] `x-default` 가 기본 언어의 주소다. resume 은 `/ko` 다
-- [ ] resume 의 일본어 주소는 `/jp` 이고 hreflang 은 `ja` 다
-- [ ] 언어가 하나인 사이트는 hreflang 을 내지 않는다
-- [ ] `server-only` 를 넣지 않았다. scan-cropper 는 브라우저 코드에서도 경로를 만든다
-- [ ] iidx-rank 의 `apps/iidx-rank/src/shared/lib/__tests__/seo.test.ts` 를 옮겨 통과한다
+- [x] 루트 경로가 `/en/` 이 아니라 `/en` 이다. trip 은 지금 `/en/` 과 `/ja/` 를 만든다. canonical, hreflang, sitemap 이 함께 바뀌는 의도한 수정이다. trip 의 `apps/trip/tests/shared/seo.test.ts` 에 이 경우를 추가한다
+- [x] 인자 순서를 바꿨다. trip 은 경로가 먼저였고 iidx-rank 와 scan-cropper 는 언어가 먼저였다
+- [x] 앞에 `/` 가 없는 경로를 고쳐 준다. trip 이 하던 처리다
+- [x] 쿼리가 붙은 경로를 넘겨도 쿼리가 남는다. iidx-rank 의 목록이 쓴다
+- [x] `x-default` 가 기본 언어의 주소다. resume 은 `/ko` 다
+- [x] resume 의 일본어 주소는 `/jp` 이고 hreflang 은 `ja` 다
+- [x] 언어가 하나인 사이트는 hreflang 을 내지 않는다
+- [x] `server-only` 를 넣지 않았다. scan-cropper 는 브라우저 코드에서도 경로를 만든다
+- [x] iidx-rank 의 `apps/iidx-rank/src/shared/lib/__tests__/seo.test.ts` 를 옮겨 통과한다
 
 ## 언어 경로 설정과 이동
 
@@ -244,12 +244,12 @@ getLanguageAlternates(site: SiteId, path: string, options?: { origin?: string })
 
 ```ts
 createLocaleRouting(options: { defaultLocale: Locale; localeDetection?: boolean; localeCookie?: boolean; alternateLinks?: boolean }): ReturnType<typeof defineRouting>
-routing = createLocaleRouting({ defaultLocale: SITES.trip.defaultLocale })
+routing = createLocaleRouting({ defaultLocale: SHARED_DEFAULT_LOCALE })
 { Link, redirect, usePathname, useRouter, getPathname } // navigation.ts
 ```
 
 - 언어 목록은 `LOCALES`, 접두어 방식은 `as-needed` 로 고정한다. 기본 언어는 사이트 표의 값과 같아야 한다.
-- iidx-rank 와 trip 은 설정값이 같아 `routing` 과 `navigation.ts` 를 함께 쓴다.
+- iidx-rank 와 trip 은 설정값이 같아 `routing` 과 `navigation.ts` 를 함께 쓴다. 공통 파일에 사이트 이름을 쓰지 않도록 두 사이트의 기본 언어 `ko` 를 `routing.ts` 의 상수로 두고, 사이트 표와 같은지 `tests/shared/constants/site.test.ts` 가 비교한다.
 - scan-cropper 는 기본 언어가 en 이다. 브라우저 언어 감지, 언어 쿠키, `Link` 머리글을 지금 쓰지 않으므로 셋을 모두 끈다. 이 설정은 `src/shared/proxy/site-proxy-config.ts` 에서 만든다. `navigation.ts` 는 쓰지 않는다.
 
 next-intl 의 `usePathname` 은 경로 맨 앞의 언어 접두어만 뗀다. 서버에서는 `/sites/<사이트>/ko/...` 가 오므로 아무것도 떼지 못하고 브라우저와 값이 달라진다. `navigation.ts` 에서 `src/shared/hooks/use-site-pathname.ts` 로 사이트 경로와 숨긴 기본 언어를 먼저 떼고 그다음 언어 접두어를 뗀 값을 돌려준다.
@@ -258,7 +258,7 @@ next-intl 의 `usePathname` 은 경로 맨 앞의 언어 접두어만 뗀다. �
 
 - [ ] 세 언어에서 `usePathname` 의 서버 값과 브라우저 값이 같다. 하이드레이션 경고가 없고 현재 메뉴 표시가 깜빡이지 않는다
 - [ ] 브라우저 언어가 일본어인 방문자가 한국어로 바꾼 뒤 새로 열어도 한국어다. 언어를 바꿀 때는 next-intl 의 `useRouter` 를 쓴다. 이것이 `NEXT_LOCALE` 쿠키를 함께 고친다
-- [ ] `NEXT_LOCALE` 이라는 쿠키 이름이 그대로다. iidx-rank 의 개인정보처리방침에 적혀 있다
+- [x] `NEXT_LOCALE` 이라는 쿠키 이름이 그대로다. iidx-rank 의 개인정보처리방침에 적혀 있다
 - [ ] trip 의 `/en` 화면에서 로그인이 필요하면 `/en/login` 으로 간다
 
 ## 주소에서 언어 정하기
@@ -343,7 +343,9 @@ interface AppConfig { Locale: Locale; Messages: typeof iidxRank & typeof trip & 
 - `/api` 에는 `x-locale` 이 없어 기본 언어가 된다. route 가 다른 언어를 써야 하면 `getTranslations({ locale })` 로 직접 넘긴다.
 - 모르는 언어는 기본 언어로 둔다. 404 는 두 사이트의 레이아웃이 처리한다.
 - 문구 타입은 네 사이트를 모두 넣어야 한다. 전역 선언이라 storage 와 scan-cropper 가 next-intl 로 바뀌면 두 사이트의 키도 이 타입으로 검사된다.
-- 지금 문구 파일 네 벌을 TypeScript 5.9.3 으로 묶어 확인했다. 네 사이트의 키를 모두 쓸 수 있고 없는 키는 오류가 난다. 다른 사이트의 키를 쓰는 실수는 잡지 못한다.
+- 없는 키는 오류가 난다. 다른 사이트의 키를 쓰는 실수는 잡지 못한다.
+- 한 사이트의 문구 이름이 다른 사이트의 묶음 이름과 같으면 그 묶음을 쓰는 화면이 타입 검사에서 실패한다. next-intl 은 문자열이기도 한 이름을 묶음으로 받지 않는다. 원래 문구를 모두 넣으면 storage 의 `home`, `save`, `language` 가 여기에 걸린다. `home` 은 iidx-rank 와 scan-cropper 의, 나머지 둘은 scan-cropper 의 묶음 이름이다. 처리는 "번역 문구 파일" 절에 있다.
+- 합친 타입에서 `keyof` 로 키를 고르면 다른 사이트의 키가 섞인다. 고를 키를 직접 적는다.
 
 사이트에서 받을 것:
 
@@ -398,6 +400,8 @@ interface AppConfig { Locale: Locale; Messages: typeof iidxRank & typeof trip & 
 
 `notifications` 는 네 사이트의 알림 영역 이름으로 함께 쓴다. iidx-rank 의 `common.notifications` 는 옮기지 않는다.
 
+storage 의 `home`, `save`, `language` 는 옮기지 않고 `ui.home`, `ui.save`, `ui.language` 를 쓴다. 남겨 두면 iidx-rank 와 scan-cropper 화면의 타입 검사가 실패한다. 세 언어의 글자가 공통 문구와 같다.
+
 "다시 시도", "이전", "로그인", "로그아웃", "삭제" 는 한국어가 같아도 영어가 사이트마다 다르다. 표기를 억지로 맞추지 않고 사이트 문구에 둔다. 네 사이트의 최상위 이름에 `ui` 는 없다.
 
 scan-cropper 는 점이 든 평면 키를 중첩 객체로 바꾼다. 앞부분이 겹치는 키가 없어 기계적으로 바꿀 수 있다. 바꾼 문구를 next-intl 로 그린 결과가 지금 함수의 결과와 세 언어에서 모두 같았다.
@@ -425,7 +429,9 @@ storage 는 값이 함수인 키 9개를 아래처럼 바꾼다. 영어와 일�
 
 확인할 것:
 
-- [ ] 사이트마다 세 언어의 키가 같다. 시험으로 비교한다
+- [x] 사이트마다 세 언어의 키가 같다. 시험으로 비교한다
+- [x] 한 사이트의 문구 이름이 다른 사이트의 묶음 이름과 같으면 시험이 실패한다
+- [ ] storage 의 문구를 옮길 때 `home`, `save`, `language` 를 뺐고 화면은 `ui` 의 문구를 쓴다
 - [ ] storage 에서 `t.key` 를 `t('key')` 로 바꿨다. `useT` 를 부르는 파일이 37개다
 - [ ] storage 에서 번역 객체를 인자로 받던 `apps/storage/entities/drive/error.ts` 와 `apps/storage/entities/drive/query.ts` 가 함수를 받는다
 - [ ] storage 에서 키 이름을 값으로 다루던 `apps/storage/widgets/storage/storage-layout.tsx`, `apps/storage/features/landing/feature-section.tsx`, `apps/storage/features/storage/view-toggle.tsx` 의 타입을 고쳤다
@@ -466,7 +472,7 @@ useSetLocale(): (locale: Locale) => void
 확인할 것:
 
 - [ ] 연결 파일이 문구 JSON 을 직접 가져온다. 서버 레이아웃이 속성으로 넘기면 세 언어의 문구가 HTML 마다 실린다
-- [ ] 모듈을 불러오는 것만으로 쿠키를 읽거나 쓰지 않는다. storage 는 지금 그렇게 한다. 공통 번들에 섞이면 다른 사이트에도 쿠키가 생긴다
+- [x] 모듈을 불러오는 것만으로 쿠키를 읽거나 쓰지 않는다. storage 는 지금 그렇게 한다. 공통 번들에 섞이면 다른 사이트에도 쿠키가 생긴다
 - [ ] storage 에서 업로드 중에 언어를 바꿔도 업로드 목록이 남는다
 - [ ] scan-cropper 에서 사진을 편집하는 중에 언어를 바꾸면 문구만 바뀌고 주소와 사진은 그대로다. 사진이 없으면 그 언어의 주소로 이동한다
 - [ ] storage 가 서버에서 보내는 HTML 의 `lang` 이 방문자의 언어와 같다. 지금은 문구가 맞아도 `lang` 이 늘 `ko` 로 왔다가 브라우저에서 바뀐다
@@ -475,7 +481,7 @@ useSetLocale(): (locale: Locale) => void
 - [ ] scan-cropper 의 설치 안내에서 언어를 바꿀 때 이동하기 전에 저장한다. 저장하지 않으면 한국어를 저장한 방문자가 영어를 골라도 한국어로 돌아간다
 - [ ] 저장된 언어로 보내는 것은 기본 언어인 en 주소에서만 한다
 - [ ] localStorage 를 읽거나 쓸 수 없는 브라우저에서 오류가 나지 않고 이동도 하지 않는다
-- [ ] provider 밖에서 `useSetLocale` 을 부르면 알아볼 수 있는 오류가 난다
+- [x] provider 밖에서 `useSetLocale` 을 부르면 알아볼 수 있는 오류가 난다
 
 `apps/storage/shared/i18n/server.ts` 는 부르는 곳이 없어 옮기지 않는다.
 
@@ -521,7 +527,7 @@ useSwitchLocale(): { isPending: boolean; switchLocale: (locale: Locale) => void 
 
 - [ ] 지금 고른 언어를 다시 골라도 `onChange` 가 불리지 않는다. Radix 는 같은 값이어도 부르므로 `RadioMenuGroup` 안에서 한 번 막는다
 - [ ] iidx-rank 는 언어를 바꾸는 동안 여는 버튼이 비활성이다
-- [ ] 언어를 바꿔도 주소의 쿼리가 남는다. 같은 이름이 여러 번 있는 쿼리도 남는다. trip 은 지금 쿼리를 버리므로 함께 고쳐진다
+- [x] 언어를 바꿔도 주소의 쿼리가 남는다. 같은 이름이 여러 번 있는 쿼리도 남는다. trip 은 지금 쿼리를 버리므로 함께 고쳐진다
 - [ ] trip 의 공개 머리글 메뉴에 현재 언어 표시가 생겼다. 지금은 보통 항목이라 표시가 없다
 - [ ] 항목마다 `lang` 속성이 있다. storage 만 하던 일이다
 - [ ] 여는 버튼의 이름이 남아 있다. trip 은 "언어 선택", iidx-rank 는 현재 언어를 담은 문장, storage 는 "언어" 다

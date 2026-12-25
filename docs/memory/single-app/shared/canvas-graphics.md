@@ -46,7 +46,7 @@ export const normalizeHexColor: (raw: string) => string | null
 
 확인할 것:
 
-- [ ] `apps/keyboard-studio/lib/kle-field.test.ts` 의 `normalizeHexColor` 시험을 `tests/shared/lib/hex-color.test.ts` 로 옮겨 통과한다
+- [x] `apps/keyboard-studio/lib/kle-field.test.ts` 의 `normalizeHexColor` 시험을 `tests/shared/lib/hex-color.test.ts` 로 옮겨 통과한다
 - [ ] `kle-field.ts` 의 나머지 함수(`parseNumericInput`, `clampToRange`, `formatNumeric`, `setLabelSlot`, `sharedValue`)는 keyboard-studio 폴더에 남아 있다
 - [ ] `cap-colors.ts` 는 hex 가 아닌 색을 받으면 밝기를 바꾸지 않고 그대로 돌려준다. KLE 파일에는 hex 가 아닌 색도 들어올 수 있다
 - [ ] `cap-colors.ts` 의 글자색은 hex 가 아닌 배경에서 검정이다
@@ -291,7 +291,7 @@ export const createOgImageResponse: (element: ReactElement, options?: { size?: O
 - [ ] blog 의 `/og/site` 와 `/og/article/[id]/[variant]` 가 크기를 `{ size }` 로 넘긴다. 옛 함수는 크기를 객체로 감싸지 않고 바로 받는다
 - [ ] trip 과 resume 의 한글 제목이 Pretendard 로 나온다. 지금은 글꼴을 넘기지 않는다
 - [ ] 공통 글꼴의 굵기는 600 하나다. 굵기 700 을 쓰던 luck, resume, trip 의 카드가 의도한 모양인지 본다
-- [ ] 전체 글꼴 파일이 없어도 부분 글꼴로 그림이 나온다. 부분 글꼴 두 개는 반드시 있어야 하고, 없으면 그림 주소가 모두 실패한다
+- [x] 전체 글꼴 파일이 없어도 부분 글꼴로 그림이 나온다. 부분 글꼴 두 개는 반드시 있어야 하고, 없으면 그림 주소가 모두 실패한다
 - [ ] 컨테이너 이미지에 `assets/og` 와 전체 Pretendard 파일이 들어 있다. `outputFileTracingIncludes` 에 새 경로를 적는다
 - [ ] luck 은 회차가 1~9999 의 정수가 아니거나 결과가 없으면 404 다. `apps/luck/tests/router/og.test.ts` 의 경우를 새 라우트에서도 시험한다
 - [ ] luck 은 한 번 그린 회차를 다시 그리지 않는다. 그린 그림은 메모리에 쌓지 않는다. blog 처럼 라우트에 `revalidate` 와 빈 `generateStaticParams` 를 둔다

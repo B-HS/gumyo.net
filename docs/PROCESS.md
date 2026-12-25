@@ -97,6 +97,10 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
     - [x] 2단계. 주소와 화면 뼈대. 사이트마다 root layout, 404, robots, 아이콘까지 있다. 첫 화면은 사이트를 옮길 때 만든다. badge, luck, gumyo 의 이름은 임시다. 시험 화면으로 [점검](./quality-assurance/2026-12-25-single-app-skeleton.md)해 결함 다섯 건을 고쳤다
     - [ ] 3단계. 컨테이너 빌드 시험
 - [ ] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
+    - [x] 4단계. 화면이 없는 공통 코드와 원래 앱의 테스트
+    - [x] 6단계 가운데 `src/entities` 의 hub 데이터. 가짜 hub 로 확인했다. 실제 hub 로 하는 확인은 blog, calendar, storage 를 옮길 때 한다
+    - [ ] 5단계. 공통 UI
+    - [ ] 6단계의 로그인 화면과 나머지 `features`, `widgets`
 - [ ] C3. 사이트를 하나씩 옮기기. 순서는 아래 표 (U1, U6, U7)
 - [ ] C4. badge 와 luck 재작성 (U5). badge 의 그림은 hub 가 그린다 (U16)
 - [x] C5. hub: trender 테이블, 조회 API, 수집 webhook (U4, U9). hub 의 `feat/trender` 브랜치에 있다. 합치기 전에 테이블을 먼저 만든다

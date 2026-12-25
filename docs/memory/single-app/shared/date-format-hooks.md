@@ -47,7 +47,7 @@ trip 을 뺀 여덟 앱의 코드는 `twMerge(clsx(...))` 한 줄이고 Sharpeni
 
 - [ ] trip 의 `apps/trip/shared/ui/calendar.tsx` 와 `apps/trip/app/[locale]/(shell)/boards/[key]/[postId]/page.tsx` 는 `cn` 패키지를 바로 가져온다. 이 두 곳도 바꾸고 `package.json` 에서 `cn` 을 뺐다
 - [ ] calendar 와 trender 의 `utils.ts` 에 함께 있던 함수를 옮긴 뒤에 파일을 지웠다. 자리는 "합치지 않는 것" 과 "HTML 문자 참조 풀기" 에 있다
-- [ ] `src` 안에 `twMerge` 를 직접 부르는 파일이 없다
+- [x] `src` 안에 `twMerge` 를 직접 부르는 파일이 없다
 
 ## 화면 폭과 포인터 hook
 
@@ -85,10 +85,10 @@ const COARSE_POINTER_MEDIA_QUERY = '(pointer: coarse)'
 확인할 동작:
 
 - [ ] 서버와 hydration 중에는 `false` 다. keyboard-studio 도 처음에는 넓은 화면의 배치로 그린다
-- [ ] 폭이 정확히 768px 이면 `useIsMobile` 이 `false` 이고 CSS 의 `md` 와 맞는다
+- [x] 폭이 정확히 768px 이면 `useIsMobile` 이 `false` 이고 CSS 의 `md` 와 맞는다
 - [ ] 창 크기를 바꾸면 keyboard-studio 의 패널 방향이 바로 바뀐다
 - [ ] 마우스가 없는 기기에서 지구본의 포인터 동작이 전과 같다
-- [ ] `apps/storage/tests/shared/hook/use-media-query.test.ts` 와 `apps/trip/tests/shared/use-pointer.test.ts` 를 테스트 하나로 합쳐 통과한다
+- [x] `apps/storage/tests/shared/hook/use-media-query.test.ts` 와 `apps/trip/tests/shared/use-pointer.test.ts` 를 테스트 하나로 합쳐 통과한다
 
 ## hydration 완료 여부
 
@@ -111,10 +111,10 @@ const COARSE_POINTER_MEDIA_QUERY = '(pointer: coarse)'
 
 확인할 동작:
 
-- [ ] blog 는 세션 응답이 hydration 보다 먼저 와도 처음에는 `pending` 으로 그린다
+- [x] blog 는 세션 응답이 hydration 보다 먼저 와도 처음에는 `pending` 으로 그린다
 - [ ] iidx-rank 의 사이드바 내용은 hydration 이 끝난 뒤에 옮겨 그린다. 서버가 그린 화면과 어긋나는 경고가 없다
 - [ ] 테마 버튼은 hydration 전에 테마를 짐작해 그리지 않는다
-- [ ] `useEffect` 와 `setState` 로 바꾸지 않았다. 한 번 더 그리면서 화면이 깜빡인다
+- [x] `useEffect` 와 `setState` 로 바꾸지 않았다. 한 번 더 그리면서 화면이 깜빡인다
 
 ## Mac 판별과 단축키 표기
 
@@ -143,8 +143,8 @@ ShortcutKbd: FC<{ shortcutKey: string; hasShiftModifier?: boolean }>
 
 확인할 동작:
 
-- [ ] iPhone 과 iPad 도 Mac 과 같은 표기다
-- [ ] 서버는 Mac 표기로 그리고, 다른 기기에서는 hydration 뒤에 바뀐다. 어긋남 경고가 없다
+- [x] iPhone 과 iPad 도 Mac 과 같은 표기다
+- [x] 서버는 Mac 표기로 그리고, 다른 기기에서는 hydration 뒤에 바뀐다. 어긋남 경고가 없다
 - [ ] trip 의 저장 막대가 Windows 에서 `Ctrl+S` 로 보인다. 지금은 어디서나 `⌘S` 다
 - [ ] blog 도구 모음에서 단축키가 없는 버튼은 빈 `Kbd` 를 그리지 않는다. 이 조건은 부르는 쪽에 남긴다
 
@@ -211,7 +211,7 @@ useKeyboardShortcut(shortcuts: readonly KeyboardShortcut[]): void
 - [ ] iidx-rank 와 trip 의 본문 편집기에서 Ctrl+B 는 굵게만 적용한다. 편집기가 먼저 처리한 입력이라 사이드바는 그대로다
 - [ ] storage 에서 대화상자나 메뉴를 Escape 로 닫아도 선택이 남는다. 툴팁이 열려 있으면 툴팁이 먼저 닫히고, 한 번 더 눌러야 선택이 풀린다
 - [ ] Shift+D 는 테마를 바꾸지 않는다. keyboard-studio 의 Ctrl+Shift+Y 는 다시 실행이 아니다. storage 의 Shift+Delete 는 삭제가 아니다
-- [ ] `apps/storage/tests/shared/hook/use-keyboard-shortcut.test.ts` 를 새 이름으로 옮기고 Shift, 반복, 편집 가능한 요소의 시험을 더했다
+- [x] `apps/storage/tests/shared/hook/use-keyboard-shortcut.test.ts` 를 새 이름으로 옮기고 Shift, 반복, 편집 가능한 요소의 시험을 더했다
 
 ## 날짜만 있는 값
 
@@ -245,9 +245,10 @@ addDaysToDateOnly(value: string, days: number): string
 getTodayDateOnly(timeZone: string): string
 formatDateOnly(value: string): string
 formatDateOnlyMonthDay(value: string): string
+formatDateOnlyRange(period: { startDate: string; endDate: string }): string
 ```
 
-- 앞의 여섯 개는 [일정 문서](./calendar-schedule.md)와 같다. 뒤의 두 개는 화면 표기 `2026.10.01` 과 `10.01` 이다. calendar 의 날짜 표시와 trip 의 날짜 띠, 확인한 날짜가 쓴다.
+- 앞의 여섯 개는 [일정 문서](./calendar-schedule.md)와 같다. `formatDateOnly` 와 `formatDateOnlyMonthDay` 는 화면 표기 `2026.10.01` 과 `10.01` 이다. `formatDateOnlyRange` 는 `2026.12.25 – 12.27` 이고, 해가 바뀌면 뒤에도 연도를 적고 하루면 날짜를 한 번만 적는다. 요일이 필요한 trip 은 그 뒤에 요일을 붙인다. calendar 의 날짜 표시와 trip 의 날짜 띠, 확인한 날짜가 쓴다.
 - `formatDate` 라는 이름은 만들지 않는다. calendar 는 `Date`, blog 는 ISO 시각, luck 은 `yyyymmdd` 를 받는 다른 함수였다.
 - `DEFAULT_START_TIME` 과 `DEFAULT_END_TIME` 은 일정 폼만 쓰므로 일정 입력 폴더로 옮긴다.
 
@@ -255,11 +256,11 @@ formatDateOnlyMonthDay(value: string): string
 
 확인할 동작:
 
-- [ ] 달력이 주는 `Date` 는 그 기기의 자정이다. `toISOString` 으로 자르지 않는다. 한국에서 하루 앞의 날짜가 된다
-- [ ] `fromDateOnly` 는 빈 값, 틀린 형식, `2026-02-31` 에 `undefined` 를 준다
-- [ ] `toDateOnly(fromDateOnly(값))` 이 처음 값과 같다. `TZ=UTC` 와 `TZ=Asia/Seoul` 에서 모두 시험한다
+- [x] 달력이 주는 `Date` 는 그 기기의 자정이다. `toISOString` 으로 자르지 않는다. 한국에서 하루 앞의 날짜가 된다
+- [x] `fromDateOnly` 는 빈 값, 틀린 형식, `2026-02-31` 에 `undefined` 를 준다
+- [x] `toDateOnly(fromDateOnly(값))` 이 처음 값과 같다. `TZ=UTC` 와 `TZ=Asia/Seoul` 에서 모두 시험한다
 - [ ] trip 날짜 고르기에서 일정이 없는 날은 고를 수 없다
-- [ ] calendar 의 종일 일정은 끝 날짜가 하루 밀리지 않는다
+- [x] calendar 의 종일 일정은 끝 날짜가 하루 밀리지 않는다
 - [ ] iidx-rank 는 날짜만 있는 값을 그날로 보인다
 
 ## 오늘 날짜
@@ -291,7 +292,7 @@ formatDateOnlyMonthDay(value: string): string
 
 ## 시각 형식
 
-새 파일: `src/shared/lib/date.ts`. 시간대가 있는 ISO 시각을 한국 시각으로 보인다.
+새 파일: `src/shared/lib/date.ts`. 시간대가 있는 ISO 시각을 한국 시각으로 보인다. 표기는 [화면 조각의 기준](../ui-spec.md)의 "날짜와 시각" 을 따른다. 연도를 뺀 날짜는 쓰지 않으므로 월일만 보이는 함수는 없다.
 
 원본 파일:
 
@@ -313,18 +314,18 @@ const KST_TIME_ZONE = 'Asia/Seoul'
 toKstParts(iso: string): { year: string; month: string; day: string; hour: string; minute: string; second: string }
 formatKstDate(iso: string): string
 formatKstDateTime(iso: string): string
-formatKstMonthDay(iso: string): string
-formatKstMonthDayTime(iso: string): string
 formatKstTime(iso: string): string
 formatKstIso(iso: string): string
 createKstIso(date: string, time: string): string
 getKstYear(): string
+formatLocalDate(iso: string): string
+formatLocalDateTime(iso: string): string
 ```
 
-결과는 차례로 `2026.12.25`, `2026.12.25 09:30`, `12.25`, `12.25 09:30`, `09:30`, `2026-12-25T09:30:00+09:00` 이다.
+`formatKst` 로 시작하는 함수의 결과는 차례로 `2026.12.25`, `2026.12.25 09:30`, `09:30`, `2026-12-25T09:30:00+09:00` 이다. `formatLocal` 로 시작하는 두 함수는 표기가 같고 방문자의 시간대를 쓴다. storage 만 쓴다. 서버와 결과가 다르므로 브라우저에서 그리는 곳에서만 부른다.
 
 - 날짜 라이브러리 없이 계산한다. 서버와 브라우저의 결과가 같다.
-- 사이트에서 받을 것은 없다. 언어별 표기는 "시각 표시 컴포넌트" 가 맡는다.
+- 사이트에서 받을 것은 없다. 언어에 따라 표기를 바꾸지 않는다.
 - blog 의 예약 입력이 쓰는 `toKstScheduleParts` 는 `src/features/blog/editor/` 에 남기고 `toKstParts` 로 만든다. 화면 표기를 잘라 쓰지 않는다.
 - trender 에도 `formatKstDate` 가 있었다. `-` 로 잇고 `null` 을 받는 다른 함수이므로 이름만 보고 바꾸지 않는다.
 
@@ -333,10 +334,10 @@ getKstYear(): string
 - [ ] 받는 값에 시간대가 있다. trender 의 DB 는 `2026-12-22 16:30:00` 처럼 시간대가 없는 UTC 문자열을 준다. 그대로 넘기면 서버와 한국 브라우저의 결과가 9시간 다르다
 - [ ] hub 의 기사 API 는 시간대가 있는 ISO 8601 을 준다. `src/entities/trender` 의 스키마가 `z.iso.datetime({ offset: true })` 로 검사한다
 - [ ] trender 의 마지막 수집 시각도 UTC 로 받는다. 지금은 조회할 때 9시간을 빼서 맞춘다
-- [ ] `apps/trender/tests/date.test.ts` 의 두 시각을 `Z` 가 붙은 값으로 옮겨 통과한다. UTC 16:30 은 다음 날 01:30 이다
+- [x] `apps/trender/tests/date.test.ts` 의 두 시각을 `Z` 가 붙은 값으로 옮겨 통과한다. UTC 16:30 은 다음 날 01:30 이다
 - [ ] 값이 `null` 인 곳은 부르는 쪽이 그리지 않는다. trender 의 `article-row.tsx` 는 게시 시각이 없으면 `time` 요소를 만들지 않는다
 - [ ] trip 의 글 시각이 서버 시간대와 관계없이 한국 시각이다
-- [ ] `+09:00` 상수가 한 곳에만 있다
+- [x] `+09:00` 상수가 한 곳에만 있다
 - [ ] blog 예약에서 고른 날짜와 시각이 저장한 뒤에도 같다
 - [ ] 바닥글의 연도가 한국 시각 1월 1일 0시에 바뀐다
 
@@ -385,15 +386,15 @@ getKstYear(): string
 모양:
 
 ```ts
-type TimestampProps = { value: string; format?: 'date' | 'dateTime' | 'monthDay' | 'monthDayTime' | 'time'; locale?: string; title?: string; className?: string }
+type TimestampProps = { value: string; format?: 'date' | 'dateTime' | 'time'; title?: string; className?: string }
 Timestamp: FC<TimestampProps>
 ```
 
 - `format` 의 기본값은 `dateTime` 이다. 글자는 `date.ts` 의 함수로 만든다.
 - 값이 `YYYY-MM-DD` 면 시간대를 바꾸지 않는다. `dateTime` 속성에도 그대로 넣는다.
 - 시각이면 `dateTime` 속성에 `formatKstIso` 결과를 넣는다.
-- `monthDay`, `monthDayTime`, `time` 에는 전체 시각을 `title` 로 붙인다. `title` 을 넘기면 그것을 쓴다.
-- `locale` 을 넘기면 `Intl.DateTimeFormat` 의 그 언어 표기로 그린다. 시간대는 한국 시각이다. iidx-rank 의 Asia/Tokyo 와 결과가 같다.
+- 시각이 있는 값을 `date` 나 `time` 으로 그리면 전체 시각을 `title` 로 붙인다. `title` 을 넘기면 그것을 쓴다.
+- 시간대는 한국 시각이다. iidx-rank 의 Asia/Tokyo 와 결과가 같다.
 - 기본 클래스는 `tabular-nums` 뿐이다. blog 와 trip 의 `font-mono` 는 `className` 으로 받는다.
 
 사이트마다 다른 것:
@@ -402,18 +403,17 @@ Timestamp: FC<TimestampProps>
 | --- | --- | --- |
 | blog 글 날짜, trip 가입일 | `2026.12.25` | `date` |
 | blog 로그와 댓글, trip 작성 시각 | `2026.12.25 09:30` | `dateTime` |
-| trip 압축 행 | `12-25` | `monthDay` |
-| trender 기사 목록 | `12-25 09:30` | `monthDayTime` |
+| trip 압축 행 | `12-25` | `date` |
+| trender 기사 목록 | `12-25 09:30` | `dateTime` |
 | trender 기사 상세와 리포트 기간, trip 공개 요약 | `2026-12-25` | `date` |
-| iidx-rank 게시판 | 언어별 날짜와 시각 | `dateTime`, `locale` |
-| iidx-rank 대시보드 | 언어별 짧은 시각 | `monthDayTime`, `locale` |
-| iidx-rank 원본 날짜, 기록 날짜 | 언어별 날짜 | `date`, `locale` |
+| iidx-rank 게시판, 대시보드 | 언어별 날짜와 시각 | `dateTime` |
+| iidx-rank 원본 날짜, 기록 날짜 | 언어별 날짜 | `date` |
 
-iidx-rank 는 `src/features/iidx-rank/board-timestamp/board-timestamp.tsx` 가 `useLocale` 을 읽어 `locale` 을 넘긴다. 표기를 숫자로 통일하기로 정하면 이 파일을 지운다.
+표기를 숫자로 통일하기로 정했으므로 iidx-rank 의 `board-timestamp.tsx` 는 옮기지 않는다.
 
 확인할 동작:
 
-- [ ] iidx-rank 의 한국어, 일본어, 영어 표기가 지금과 같다. `dateStyle: 'medium'`, `timeStyle: 'short'` 이고 짧은 표기는 24시간제다
+- [ ] iidx-rank 의 한국어, 일본어, 영어 화면이 모두 `2026.12.25 09:30` 으로 보인다
 - [ ] iidx-rank 의 기록 날짜에 번역된 설명(`profile.recordUpdatedAt`)이 `title` 로 남는다
 - [ ] iidx-rank 의 원본 날짜가 비었거나 날짜가 아니면 "없음" 문구가 나온다. 이 판단은 부르는 쪽에 남긴다
 - [ ] trender 의 주간 리포트는 시작일과 종료일을 `Timestamp` 두 개로 그린다
@@ -479,7 +479,7 @@ iidx-rank 는 `src/features/iidx-rank/board-timestamp/board-timestamp.tsx` 가 `
 - [ ] storage 의 1MB 이상 2MB 미만 파일이 MB 로 보인다. 지금은 2MB 까지 KB 라 1.5MB 가 `1536.0 KB` 다. 의도한 화면 변화다
 - [ ] 바꾸면 `apps/storage/tests/shared/util/format-file-size.test.ts` 와 `apps/storage/docs/memory/sharpening-redesign/feature-inventory.md` 의 S-25 기록도 고쳤다
 - [ ] scan-cropper 의 `1 MB` 는 `1.0 MB` 가 된다. 1000KB 이상에 쉼표가 붙지 않는다
-- [ ] 1KB 미만은 소수 없이 `512 B` 다. 음수는 `0 B` 다
+- [x] 1KB 미만은 소수 없이 `512 B` 다. 음수는 `0 B` 다
 
 ## 숫자 계산
 
@@ -519,7 +519,7 @@ toPercent(part: number, total: number): number
 
 확인할 동작:
 
-- [ ] `min` 이 `max` 보다 크면 `max` 를 따른다
+- [x] `min` 이 `max` 보다 크면 `max` 를 따른다
 - [ ] trip 의 `globe-interaction.ts` 에 있는 `clampAxis` 는 바꾸지 않았다. 순서가 반대라 화면이 좁을 때 왼쪽 여백을 지킨다
 - [ ] scan-cropper 의 `enhance.ts` 와 `color-adjustments.ts` 에서 픽셀마다 부르는 함수는 그대로다. 함수 호출이 늘면 느려진다
 - [ ] storage 의 전체 용량이 0 이면 용량 막대가 0% 다. 지금은 숫자가 아닌 값이 나온다
@@ -549,8 +549,8 @@ downloadUrl(url: string, fileName: string): void
 
 확인할 동작:
 
-- [ ] 링크를 문서에 붙였다 떼고 Blob 주소는 1초 뒤에 해제한다. 누른 직후에 해제하지 않는다
-- [ ] 인자 순서는 내용, 파일 이름이다. keyboard-studio 의 옛 함수는 파일 이름이 먼저다
+- [x] 링크를 문서에 붙였다 떼고 Blob 주소는 1초 뒤에 해제한다. 누른 직후에 해제하지 않는다
+- [x] 인자 순서는 내용, 파일 이름이다. keyboard-studio 의 옛 함수는 파일 이름이 먼저다
 - [ ] keyboard-studio 의 내려받기 열 곳이 전과 같은 이름과 MIME 을 쓴다
 - [ ] calendar 의 `.mobileconfig` 가 iPhone 에서 설치 화면으로 열린다
 - [ ] storage 는 주소가 `/api/` 로 시작하면 hub 주소를 앞에 붙인다. 조회가 실패하면 내려받지 않고 알린다
@@ -576,10 +576,10 @@ downloadUrl(url: string, fileName: string): void
 
 확인할 동작:
 
-- [ ] 실패하면 오류 알림을 띄우고 `false` 를 돌려준다. 예외를 던지지 않는다
+- [x] 실패하면 오류 알림을 띄우고 `false` 를 돌려준다. 예외를 던지지 않는다
 - [ ] trip 의 발급한 토큰은 복사에 성공했을 때만 화면에서 사라진다. 실패 문구 `copyFailed` 를 세 언어에 추가했다
 - [ ] trip 의 공유 기록(`trackEvent`)은 성공했을 때만 남는다
-- [ ] keyboard-studio 의 잘라 내기는 복사할 내용을 먼저 만든 뒤 글쇠를 지운다. 복사가 끝나기를 기다리지 않는다
+- [ ] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 글쇠를 지운다. 지금은 기다리지 않아 복사에 실패해도 글쇠가 지워진다. 지킬 점은 [나머지 공통 조각](./other.md)에 있다
 - [ ] keyboard-studio 의 알림에 복사한 글쇠 수가 나온다
 - [ ] 붙여넣기의 `readText` 는 이 함수와 관계없다. 그대로 둔다
 
@@ -602,9 +602,9 @@ downloadUrl(url: string, fileName: string): void
 
 확인할 동작:
 
-- [ ] 이모지가 반으로 잘리지 않는다. blog 와 trip 은 지금 코드 단위로 자른다
-- [ ] 말줄임표를 포함한 길이가 상한을 넘지 않고, 상한과 같은 길이는 자르지 않는다
-- [ ] 자른 끝에 빈칸이 남지 않는다
+- [x] 이모지가 반으로 잘리지 않는다. blog 와 trip 은 지금 코드 단위로 자른다
+- [x] 말줄임표를 포함한 길이가 상한을 넘지 않고, 상한과 같은 길이는 자르지 않는다
+- [x] 자른 끝에 빈칸이 남지 않는다
 - [ ] trip 의 글 요약은 DB 칸의 300자를 넘지 않는다
 - [ ] blog 의 설명에서 줄바꿈이 한 칸이 된다. 메타 설명, RSS, `llms.txt`, 마크다운 원문이 같은 결과를 쓴다
 
@@ -623,9 +623,9 @@ downloadUrl(url: string, fileName: string): void
 
 확인할 동작:
 
-- [ ] 한 번만 푼다. 키캡에 `&amp;#65;` 를 쓰면 `&#65;` 가 보이고 `A` 로 바뀌지 않는다
-- [ ] 글자가 될 수 없는 큰 숫자는 원문을 그대로 둔다. 키캡 글자는 입력하는 동안 그려지므로 예외가 나면 화면이 멈춘다
-- [ ] 모르는 이름은 원문을 그대로 둔다
+- [x] 한 번만 푼다. 키캡에 `&amp;#65;` 를 쓰면 `&#65;` 가 보이고 `A` 로 바뀌지 않는다
+- [x] 글자가 될 수 없는 큰 숫자는 원문을 그대로 둔다. 키캡 글자는 입력하는 동안 그려지므로 예외가 나면 화면이 멈춘다
+- [x] 모르는 이름은 원문을 그대로 둔다
 - [ ] trender 의 제목은 수집할 때 한 번, 보일 때 한 번 푼다. 수집을 밖으로 옮긴 뒤에도 저장된 제목에 참조가 남아 보이지 않는다
 - [ ] keyboard-studio 는 태그를 먼저 지우고 참조를 푼다. 이 순서는 `toLabelLines` 에 남긴다
 
@@ -645,7 +645,7 @@ downloadUrl(url: string, fileName: string): void
 
 확인할 동작:
 
-- [ ] 이미 바꾼 글자를 다시 바꾸지 않는다. 정규식 하나로 한 번에 바꾼다
+- [x] 이미 바꾼 글자를 다시 바꾸지 않는다. 정규식 하나로 한 번에 바꾼다
 - [ ] blog 의 피드가 XML 검사를 통과한다. 제목에 `&` 와 작은따옴표가 있는 글로 확인한다
 - [ ] calendar 의 프로필 이름에 특수문자를 넣어도 iPhone 에서 열린다
 - [ ] trip 의 인증 메일은 이름과 링크를 모두 이 함수에 통과시킨다. 글자만 있는 본문에는 쓰지 않는다
@@ -698,14 +698,14 @@ updateSearchParams(changes: Record<string, string | number | null | undefined>, 
 
 확인할 동작:
 
-- [ ] 주소가 바뀌지 않으면 `history` 를 부르지 않는다
-- [ ] 다른 쿼리는 그대로 남고, 모두 지우면 물음표 없이 경로만 남는다
-- [ ] 같은 이름이 여러 개면 하나로 줄인다
+- [x] 주소가 바뀌지 않으면 `history` 를 부르지 않는다
+- [x] 다른 쿼리는 그대로 남고, 모두 지우면 물음표 없이 경로만 남는다
+- [x] 같은 이름이 여러 개면 하나로 줄인다
 - [ ] 첫 쪽과 기본 탭은 주소에 나타나지 않는다. 부르는 쪽이 `null` 을 넘긴다
 - [ ] iidx-rank 의 댓글은 해석한 쪽 번호가 같으면 아무것도 하지 않는다. 잘못된 값도 1쪽으로 본다. 이 비교는 부르는 쪽에 남긴다
 - [ ] 로그인 오류 안내는 `error` 와 `error_description` 을 한 번에 지운다
 - [ ] 뒤로 가기를 누르면 이전 탭과 이전 댓글 쪽이 나온다
-- [ ] `apps/iidx-rank/src/widgets/board-post/__tests__/board-comments-query.test.ts` 와 `apps/trip/tests/shared/search-param.test.ts` 를 하나로 합쳐 통과한다
+- [x] `apps/iidx-rank/src/widgets/board-post/__tests__/board-comments-query.test.ts` 와 `apps/trip/tests/shared/search-param.test.ts` 를 하나로 합쳐 통과한다
 
 ## 입력 지연
 
@@ -723,9 +723,9 @@ updateSearchParams(changes: Record<string, string | number | null | undefined>, 
 
 확인할 동작:
 
-- [ ] 처음 그릴 때는 기다리지 않고 받은 값을 돌려준다
+- [x] 처음 그릴 때는 기다리지 않고 받은 값을 돌려준다
 - [ ] keyboard-studio 에서 글을 고치는 동안에는 배열을 다시 해석하지 않고, 멈추면 한 번 해석한다
-- [ ] 화면을 떠나면 타이머를 지운다
+- [x] 화면을 떠나면 타이머를 지운다
 
 ## 브라우저에 저장한 값
 
@@ -762,11 +762,11 @@ notifyStoredValue(key: string): void
 
 확인할 동작:
 
-- [ ] `writeStoredValue` 는 실제로 저장했을 때만 `true` 다. 메모리에만 두면 `false` 다
+- [x] `writeStoredValue` 는 실제로 저장했을 때만 `true` 다. 메모리에만 두면 `false` 다
 - [ ] iidx-rank 의 비로그인 설정을 쿠키와 저장소 모두에 저장하지 못하면 `display.storageError` 알림이 뜬다. 한쪽이라도 저장되면 뜨지 않는다
-- [ ] 저장이 다시 되면 메모리의 값을 지운다. 옛 값이 새 값을 가리지 않는다
+- [x] 저장이 다시 되면 메모리의 값을 지운다. 옛 값이 새 값을 가리지 않는다
 - [ ] 저장이 막힌 브라우저에서도 터치 안내를 닫으면 이번 방문 동안 다시 나오지 않는다
-- [ ] 다른 탭에서 바꾸거나 저장소를 통째로 비워도 화면이 따라 바뀐다. 비웠을 때 이벤트의 키는 `null` 이다
+- [x] 다른 탭에서 바꾸거나 저장소를 통째로 비워도 화면이 따라 바뀐다. 비웠을 때 이벤트의 키는 `null` 이다
 - [ ] 저장 키와 쿠키 이름이 그대로다. iidx-rank 의 방침이 이 이름을 표로 공개한다
 - [ ] 서버와 hydration 중에는 `serverValue` 를 쓴다. 터치 안내는 서버에서 그리지 않는다
 - [ ] `apps/trip/tests/shared/use-motion-preference.test.ts` 가 옮겨져 통과한다
@@ -789,7 +789,7 @@ notifyStoredValue(key: string): void
 
 - [ ] iidx-rank 의 비로그인 설정은 256자를 넘으면 받지 않는다. 쿠키는 방문자가 바꿀 수 있으므로 부르는 쪽이 길이를 먼저 확인한다
 - [ ] iidx-rank 의 확인한 댓글은 `null` 대신 빈 상태를 쓴다. `?? EMPTY_COMMENTS_SEEN` 으로 잇는다
-- [ ] 파일에 `'use client'` 가 없다. iidx-rank 의 서열표 화면이 서버에서 쿠키를 읽을 때도 쓴다
+- [x] 파일에 `'use client'` 가 없다. iidx-rank 의 서열표 화면이 서버에서 쿠키를 읽을 때도 쓴다
 - [ ] `anonymous-preferences.test.ts` 와 `comments-seen.test.ts` 의 해석 시험이 그대로 통과한다
 
 ## 브라우저 쿠키 쓰기
@@ -810,7 +810,7 @@ notifyStoredValue(key: string): void
 확인할 동작:
 
 - [ ] 쿠키 이름과 유효 기간이 전과 같다. 방문자의 설정이 남는다
-- [ ] `localhost` 의 http 주소에서도 저장된다
+- [x] `localhost` 의 http 주소에서도 저장된다
 - [ ] iidx-rank 의 비로그인 설정은 쓴 뒤에 다시 읽어 저장됐는지 확인한다. 이 확인은 부르는 쪽에 남긴다
 - [ ] 서버가 읽을 때 값을 디코딩한다. 비로그인 설정은 JSON 이라 인코딩된 채로 저장된다
 
@@ -831,10 +831,10 @@ notifyStoredValue(key: string): void
 
 확인할 동작:
 
-- [ ] `preventDefault` 와 `event.returnValue = ''` 를 함께 쓴다. 예전 Chromium 은 뒤쪽이 있어야 경고한다
-- [ ] 저장이 끝나면 경고하지 않는다
+- [x] `preventDefault` 와 `event.returnValue = ''` 를 함께 쓴다. 예전 Chromium 은 뒤쪽이 있어야 경고한다
+- [x] 저장이 끝나면 경고하지 않는다
 - [ ] blog 편집기는 저장하는 중에도 경고한다. `isLeaveGuarded` 를 그대로 넘긴다
-- [ ] 화면 안의 링크로 이동할 때는 막지 않는다. 지금과 같다
+- [x] 화면 안의 링크로 이동할 때는 막지 않는다. 지금과 같다
 
 ## 스크롤 표시 막대
 
@@ -895,7 +895,7 @@ trip 의 날짜 띠(`day-picker.tsx`)에 있는 가로 막대는 바꾸지 않�
 
 확인할 동작:
 
-- [ ] Command, Ctrl, Shift, Alt 를 누른 클릭과 가운데 버튼은 브라우저의 기본 동작을 따른다. 새 탭과 새 창이 열린다
+- [x] Command, Ctrl, Shift, Alt 를 누른 클릭과 가운데 버튼은 브라우저의 기본 동작을 따른다. 새 탭과 새 창이 열린다
 - [ ] 로그 끝의 링크는 다른 코드가 이미 처리한 클릭(`defaultPrevented`)도 건너뛴다. 이 확인은 부르는 쪽에 남긴다
 - [ ] blog 의 로그인 칸에서 뜻이 뒤집히지 않았다
 
@@ -911,24 +911,21 @@ trip 의 날짜 띠(`day-picker.tsx`)에 있는 가로 막대는 바꾸지 않�
 
 확인할 동작:
 
-- [ ] `https://github.com/이름` 은 경로까지 보인다. 경로가 `/` 면 호스트만 보인다
-- [ ] 메일 주소는 `mailto:` 를 뗀 주소만 보인다
+- [x] `https://github.com/이름` 은 경로까지 보인다. 경로가 `/` 면 호스트만 보인다
+- [x] 메일 주소는 `mailto:` 를 뗀 주소만 보인다
 - [ ] `/developers` 같은 내부 주소를 넘기지 않는다. 상대 주소는 예외가 난다. 바닥글은 외부 링크에만 주소를 보인다
 - [ ] trender 의 `getHostname` 으로 바꾸지 않았다. 그 함수는 경로를 버리고 `www` 를 뗀다
 
 ## 사용자에게 확인할 화면 변화
 
-확인받기 전에는 "그 전까지" 의 동작으로 구현한다.
+2026-12-25 에 날짜와 숫자의 표기를 blog 기준으로 맞추기로 승인받았다. 값은 [화면 조각의 기준](../ui-spec.md)에 있다. 아래는 합치면서 달라진다. 결과 화면을 보일 때 알린다.
 
-| 달라지는 것 | 추천 | 그 전까지 |
-| --- | --- | --- |
-| iidx-rank 의 언어별 날짜를 숫자 표기로 통일 | 유지 | `locale` 을 넘긴다 |
-
-아래는 합치면서 함께 달라진다. 결과 화면을 보일 때 알린다.
-
+- iidx-rank 와 storage 의 언어별 날짜가 `2026.12.25`, `2026.12.25 09:30` 으로 바뀐다. storage 는 방문자의 시간대를 유지한다.
 - storage 의 1MB 이상 2MB 미만인 파일이 KB 에서 MB 로 바뀐다.
 - trender 의 날짜와 trip 의 압축 행, 공개 요약의 구분자가 `-` 에서 `.` 로 바뀐다.
-- trender 와 trip 의 짧은 시각에 마우스를 올리면 전체 시각이 나온다.
+- trender 와 trip 의 압축 행에 연도가 보인다. 날짜만 보이는 행에 마우스를 올리면 전체 시각이 나온다.
+- trip 의 기간이 목록과 여행 보기에서 `2026.12.25 – 12.27` 로 같아진다.
+- trip 편집기의 최근 저장 시각에서 초가 없어진다.
 - blog, trender, trip 의 1000 이상 개수에 쉼표가 붙는다.
 - trip 의 저장 막대가 Windows 에서 `Ctrl+S` 로 보인다.
 - iidx-rank 와 resume 의 스크롤 막대를 끌 수 있다.
@@ -939,11 +936,10 @@ trip 의 날짜 띠(`day-picker.tsx`)에 있는 가로 막대는 바꾸지 않�
 
 - `apps/blog/widgets/post-head/format-updated-date.ts`: `src/features/blog/post/format-updated-date.ts`. blog 는 같은 날 고친 것을 숨기고 iidx-rank 게시판은 시각까지 보여 기준이 다르다. 안의 날짜 함수만 `formatKstDate` 로 바꾼다.
 - `apps/trip/shared/lib/date-range.ts`: `src/entities/trip/` 의 `trip.repository.explore.ts` 옆. 월요일에 시작하는 한 주를 쓴다. calendar 의 격자는 일요일에 시작하는 6주다. `apps/trip/tests/shared/date-range.test.ts` 를 함께 옮긴다.
-- `apps/trip/shared/lib/trip-date-range.ts` 와 `apps/trip/features/trip-viewer/trip-viewer-format.ts`: `src/shared/trip/lib/format-trip-date.ts`. 요일이 붙은 여행 기간은 trip 만 쓴다. 목록과 일정 화면의 표기가 달라 함수 두 개를 남긴다. `formatSummary` 는 쓰는 표 파일로 옮긴다. `trip-date-range.test.ts` 와 `trip-summary.derive.test.ts` 의 import 를 바꾼다.
-- `apps/trip/widgets/trip-editor/trip-editor-widget.tsx` 의 저장 시각. 방금 저장한 시각을 초까지 브라우저 시간으로 보인다. 한국 시각으로 바꾸지 않는다.
+- `apps/trip/shared/lib/trip-date-range.ts` 와 `apps/trip/features/trip-viewer/trip-viewer-format.ts`: `src/shared/trip/lib/format-trip-date.ts`. 요일은 trip 만 붙인다. 날짜와 기간은 공통 `formatDateOnlyRange` 로 만들고 이 파일은 요일만 더한다. 목록과 일정 화면의 표기를 같게 맞춘다. `formatSummary` 는 쓰는 표 파일로 옮긴다. `trip-date-range.test.ts` 와 `trip-summary.derive.test.ts` 의 import 를 바꾼다.
 - `apps/trip/features/trip-print/trip-print-document.tsx` 와 `apps/trip/features/trip-viewer/schedule-row.tsx` 의 `time` 요소. 시각이 아니라 일정에 적은 글자다.
 - `apps/trip/features/trips/trip-stat-tiles.tsx`. 화면에 들어올 때 숫자가 올라가고 움직임 줄이기 설정을 따른다. `CountText` 로는 할 수 없다.
-- `apps/storage/features/storage/file-detail-body.tsx` 와 `apps/storage/features/storage/file-grid/file-list-row.tsx` 의 날짜. 고른 언어의 표기와 방문자의 시간대를 쓴다. 공통 `Timestamp` 는 한국 시각이다.
+- `apps/storage/features/storage/file-detail-body.tsx` 와 `apps/storage/features/storage/file-grid/file-list-row.tsx` 의 날짜. 방문자의 시간대를 쓴다. 공통 `Timestamp` 는 한국 시각이므로 `formatLocalDate` 와 `formatLocalDateTime` 으로 그린다.
 - `apps/luck/lib/format.ts`: `src/shared/luck/lib/format.ts`. 동행복권의 `yyyymmdd` 와 "원", "명" 단위는 luck 만 쓴다. `formatDate` 는 `formatDrawDate` 로 바꾸고 `apps/luck/services/og-image.tsx` 도 이것을 쓴다. `apps/luck/tests/lib/format.test.ts` 를 함께 고친다.
 - `apps/keyboard-studio/lib/kle-field.ts`: `src/shared/keyboard-studio/lib/kle-field.ts`. 키캡 폼만 쓴다. `clampToRange` 는 `math.ts`, `normalizeHexColor` 는 `src/shared/lib/hex-color.ts` 로 나간다. `plate-panel.tsx` 의 빈 값은 "값 없음" 으로 저장하므로 숫자 해석보다 먼저 가린다.
 - `apps/keyboard-studio/lib/legend-fit.ts`: `src/shared/keyboard-studio/lib/legend-fit.ts`. 글자 폭을 어림하는 방식이다. blog 의 OG 제목은 실제 폭을 잰다.

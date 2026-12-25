@@ -73,10 +73,10 @@ import { cn } from '@sharpening/core/lib/cn' // (...inputs: ClassValue[]) => str
 
 확인할 것:
 
-- [ ] `src` 에 `cn` 을 새로 정의하거나 다시 내보내는 파일이 없다
+- [x] `src` 에 `cn` 을 새로 정의하거나 다시 내보내는 파일이 없다
 - [ ] `package.json` 에서 `cn` 을 지웠다. `clsx`, `tailwind-merge`, `class-variance-authority` 는 Sharpening 이 요구하므로 남긴다
 - [ ] trip 에서 바깥의 `className` 을 받는 컴포넌트의 모양이 그대로다. 파일에 적힌 클래스 문자열은 두 구현의 결과가 같다. 다른 결과가 나온 것은 `animate-sp-overlay-in` 과 `animate-none` 이 겹칠 때뿐이고 trip 에는 이 조합이 없다
-- [ ] `apps/calendar/tests/shared/lib/utils.test.ts` 는 옮기지 않는다. 지우는 함수만 시험한다
+- [x] `apps/calendar/tests/shared/lib/utils.test.ts` 는 옮기지 않는다. 지우는 함수만 시험한다
 
 ## 사이트 이름과 주소
 
@@ -139,14 +139,14 @@ badge, luck, gumyo 의 이름은 승인된 시안을 따른다.
 
 확인할 것:
 
-- [ ] 사이트 12개가 모두 표에 있다. badge, luck, gumyo 를 빼면 `proxy.ts` 가 그 도메인을 404 로 답한다
-- [ ] `site.ts` 는 환경변수를 읽지 않는다. resume, scan-cropper, trip 의 브라우저 코드도 이름과 주소를 가져온다
+- [x] 사이트 12개가 모두 표에 있다. badge, luck, gumyo 를 빼면 `proxy.ts` 가 그 도메인을 404 로 답한다
+- [x] `site.ts` 는 환경변수를 읽지 않는다. resume, scan-cropper, trip 의 브라우저 코드도 이름과 주소를 가져온다
 - [ ] `SITE_URL` 을 준 blog 를 로컬 운영 빌드로 띄우면 canonical 과 OG 주소가 그 값이다. 새 이름은 `BLOG_SITE_URL` 이다. `docs/utils/local-hub/stack.ts` 와 `docs/HANDOFF.md` 의 이름도 바꾼다
 - [ ] trip 의 공유 주소가 서버 화면과 브라우저에서 같고, 복사한 주소가 열린다
 - [ ] trip 개발자 안내의 `curl` 예시는 어느 환경에서나 운영 주소다
 - [ ] calendar 의 머리글, 로그인, 소개 화면의 이름이 정한 표기로 나온다
 - [ ] scan-cropper 의 설치 안내 문구 아홉 줄(`apps/scan-cropper/src/shared/i18n/messages/ko.ts`, `ja.ts`, `en.ts`)에 적힌 도메인이 표와 같다
-- [ ] `src` 에서 `gumyo.net` 과 `hyns.dev` 를 검색하면 `site.ts`, 번역 문구, hub 와 이미지 서버 주소, proxy 설정에만 나온다
+- [x] `src` 에서 `gumyo.net` 과 `hyns.dev` 를 검색하면 `site.ts`, 번역 문구, hub 와 이미지 서버 주소, proxy 설정에만 나온다
 
 ## GitHub 아이콘
 
@@ -171,7 +171,7 @@ blog 의 선 그림으로 통일한다. blog 의 링크 표가 `LucideIcon` 타�
 
 - [ ] 아이콘에 `aria-hidden` 이 있고 이름은 버튼이나 링크가 가진다
 - [ ] calendar 와 storage 의 로그인 버튼에서 GitHub 와 Google 아이콘의 크기가 같다
-- [ ] `entities` 에 아이콘 파일이 남아 있지 않다
+- [x] `entities` 에 아이콘 파일이 남아 있지 않다
 
 ## 새 탭으로 여는 텍스트 링크
 
@@ -350,8 +350,8 @@ export type WebResumeResponse = z.infer<typeof webResumeResponseSchema>
 
 확인할 것:
 
-- [ ] `customSections` 가 없는 예전 데이터도 열린다. 기본값이 빈 배열이다
-- [ ] 언어 키는 `ko`, `en`, `jp` 그대로다. 앱의 언어 코드 `ja` 로 바꾸지 않는다
+- [x] `customSections` 가 없는 예전 데이터도 열린다. 기본값이 빈 배열이다
+- [x] 언어 키는 `ko`, `en`, `jp` 그대로다. 앱의 언어 코드 `ja` 로 바꾸지 않는다
 - [ ] `resume` 과 `cv` 의 필드 이름은 `name_furigana` 처럼 밑줄로 잇는다. `web` 은 `workExperiences` 처럼 쓴다
 - [ ] 관리 화면에서 형식이 틀리면 어느 항목인지 보인다. `safeParse` 오류의 경로를 쓴다
 
@@ -409,7 +409,7 @@ useUpdateWebResume()
 1. `useUpdateWebResume` 이 `runServerAction` 으로 action 을 부르고 `unwrapActionResult` 로 결과를 푼다. 지금처럼 브라우저가 hub 에 `PATCH` 를 바로 보내지 않는다.
 2. action 은 `runHubAction` 을 쓴다. 입력을 `webResumeDataSchema` 로 다시 검사하고 `PATCH /api/resume/web` 을 보낸다. 권한은 hub 가 `resume:write` 로 확인한다.
 3. hub 가 성공을 답하면 action 이 `web-resume` 태그를 비운다.
-4. hook 의 `onSuccess` 가 `QUERY_KEY.WEB_RESUME.DETAIL` 의 무효화를 `await` 로 기다린 뒤 성공을 알린다. 화면은 그다음에 편집 상태를 끝낸다.
+4. hook 의 `onSuccess` 가 저장한 값을 캐시에 먼저 넣고, `QUERY_KEY.WEB_RESUME.DETAIL` 의 무효화를 `await` 로 기다린 뒤 성공을 알린다. 다시 받기가 실패해도 저장한 값이 화면에 남는다. 화면은 그다음에 편집 상태를 끝낸다.
 5. 실패하면 hook 의 `onError` 가 알린다. 두 알림의 문구는 원본과 같다.
 
 실행기와 fetch 함수의 모양은 [API 문서](./api-client.md)에 있다.
@@ -422,7 +422,7 @@ useUpdateWebResume()
 
 확인할 것:
 
-- [ ] `web-resume.api.ts` 에 `'use client'` 가 없고, 이 파일이 `web-resume.server.ts` 를 가져오지 않는다. 가져오면 브라우저 빌드가 실패한다
+- [x] `web-resume.api.ts` 에 `'use client'` 가 없고, 이 파일이 `web-resume.server.ts` 를 가져오지 않는다. 가져오면 브라우저 빌드가 실패한다
 - [ ] 두 화면 가운데 어디에서 저장해도 공개 이력서가 바로 바뀐다. 새로 고쳐도 고친 내용이 나온다
 - [ ] 저장한 직후 이전 값이 잠깐 보이지 않는다(점검 resume-06)
 - [ ] 저장하고 바로 새로 고친 뒤 다시 편집해도 앞서 저장한 내용이 남는다(점검 resume-01)
@@ -482,7 +482,7 @@ copyText: (text: string, messages: { success: string; error: string }) => Promis
 
 더 확인할 것:
 
-- [ ] 누른 처리 안에서 다른 요청을 기다리지 않고 바로 부른다. Safari 는 사용자가 누른 직후에만 복사를 허용한다
+- [x] 누른 처리 안에서 다른 요청을 기다리지 않고 바로 부른다. Safari 는 사용자가 누른 직후에만 복사를 허용한다
 - [ ] trip 의 `developerApi` 문구에 실패 문구를 세 언어로 추가했다
 - [ ] keyboard-studio 의 잘라 내기는 복사에 성공한 뒤에 키를 지운다. 기다리는 동안 선택이 바뀌어도 처음 고른 키를 지운다
 - [ ] keyboard-studio 의 붙여넣기(`readText`)는 이 함수로 바꾸지 않는다
@@ -506,7 +506,7 @@ downloadUrl: (url: string, fileName: string) => void
 
 badge 와 storage 까지 포함한 전체 원본과 사이트별 확인 목록은 [올리기와 파일 문서](./upload-media.md)를 따른다.
 
-- [ ] 링크를 문서에 붙이고 누른 뒤 떼며, 주소는 1초 뒤에 해제한다. 누른 직후에 해제하던 세 곳도 이 방식이 된다
+- [x] 링크를 문서에 붙이고 누른 뒤 떼며, 주소는 1초 뒤에 해제한다. 누른 직후에 해제하던 세 곳도 이 방식이 된다
 - [ ] keyboard-studio 는 인자 순서가 바뀐다. 옛 함수는 파일 이름이 첫 번째였다
 
 ## 파일 크기 표시
@@ -524,7 +524,7 @@ formatFileSize: (bytes: number) => string
 
 단위 규칙과 시험의 기대값은 [올리기와 파일 문서](./upload-media.md)를 따른다. 관리 화면도 hub 저장소의 `src/pages/format.rs` 에 있는 `bytes` 대신 이 함수를 쓴다.
 
-- [ ] 언어 인자를 받지 않는다. 용량 막대와 파일 목록이 같은 표기를 쓴다
+- [x] 언어 인자를 받지 않는다. 용량 막대와 파일 목록이 같은 표기를 쓴다
 
 ## HTML 문자 참조 풀기
 

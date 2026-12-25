@@ -69,8 +69,8 @@ getPaginationItems(page: number, totalPages: number): ({ kind: 'page'; page: num
 
 확인할 것:
 
-- [ ] `clampPage(page, 0)` 은 1 이다. 0 을 돌려주면 `getPageOffset` 이 음수가 된다
-- [ ] `clampPage` 는 숫자가 아니면 1, 소수는 버린 값, 0 이하는 1 을 준다
+- [x] `clampPage(page, 0)` 은 1 이다. 0 을 돌려주면 `getPageOffset` 이 음수가 된다
+- [x] `clampPage` 는 숫자가 아니면 1, 소수는 버린 값, 0 이하는 1 을 준다
 - [ ] trip 의 공개 API `/api/v1/trips` 는 `items`, `page`, `pageSize`, `total`, `pageCount` 이름 그대로 답한다
 - [ ] 같은 API 에서 여행이 0건이어도 `pageCount` 는 1 이다. `apps/trip/shared/api/openapi.ts` 가 최솟값 1 을 약속하므로 `Math.max(totalPages, 1)` 로 내보낸다
 - [ ] 같은 API 의 응답에 약속에 없는 `offset` 이 들어가지 않는다. 지금은 함께 나가므로 공개 API 의 변경 기록에 적는다
@@ -79,7 +79,7 @@ getPaginationItems(page: number, totalPages: number): ({ kind: 'page'; page: num
 - [ ] blog 의 글 목록은 1000 을 넘는 쪽을 1000 으로 줄인다. 이곳은 `max` 없이 읽고 `Math.min` 을 유지한다
 - [ ] trip 의 `pageSchema` 는 다른 Zod 객체의 필드로도 쓰인다. `parsePageParam` 을 감싼 `transform` 으로 바꾸고 이름을 유지한다
 - [ ] 서버 함수가 숫자 인자를 검사하는 iidx-rank 의 `BoardPageQuerySchema` 와 `UserListPageQuerySchema` 는 남아 있다
-- [ ] 번호 목록에서 한 쪽만 건너뛰면 줄임표 대신 그 번호가 나온다
+- [x] 번호 목록에서 한 쪽만 건너뛰면 줄임표 대신 그 번호가 나온다
 
 옮길 테스트: `apps/iidx-rank/src/shared/lib/__tests__/pagination.test.ts`, `apps/iidx-rank/src/features/board-pagination/__tests__/get-pagination-items.test.ts`, `apps/trip/tests/shared/pagination.test.ts`.
 
@@ -122,9 +122,9 @@ readFirstParam(value: string | string[] | undefined): string | undefined
 
 확인할 것:
 
-- [ ] 결과 주소가 지금과 같으면 `history` 를 부르지 않는다
-- [ ] 이름이 같은 값이 여러 개면 하나로 줄인다
-- [ ] 값을 모두 지우면 물음표 없이 경로만 남는다
+- [x] 결과 주소가 지금과 같으면 `history` 를 부르지 않는다
+- [x] 이름이 같은 값이 여러 개면 하나로 줄인다
+- [x] 값을 모두 지우면 물음표 없이 경로만 남는다
 - [ ] blog 의 글 목록 주소는 카테고리, 태그, 검색어, 공지, 상태, 쪽 순서다. 이 주소가 canonical 로 나간다
 - [ ] blog 의 주소에서 공백은 `%20`, 태그 사이의 쉼표는 `,` 다
 - [ ] iidx-rank 의 댓글은 해석한 쪽 번호가 같으면 아무것도 하지 않는다. 잘못된 값도 1쪽으로 보므로 이 비교는 `board-comments.tsx` 에 남긴다

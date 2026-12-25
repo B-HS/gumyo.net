@@ -162,6 +162,9 @@ export const parseSessionOrNull = (value: unknown) => z.infer<typeof sessionSche
 export const getHubSession = cache(async () => Session | null)
 ```
 
+- 서버의 조회는 5초 안에 끝나지 않으면 비로그인으로 다룬다. hub 가 답하지 않을 때 화면이 함께 멈추지 않게 하려는 것이다.
+- 서버는 세션을 연장하지 말라고 요청한다(`disableRefresh=true`). 서버에서 새로 받은 쿠키는 브라우저로 가지 않는다. 쿠키는 브라우저의 세션 조회가 연장하므로, hub 로그인을 쓰는 화면마다 `useViewer` 나 세션 조회를 한 번 부른다.
+
 blog 의 구현을 바탕으로 한다. hub 요청은 `src/shared/api/hub-server-fetch.ts` 의 `requestAsViewer` 가 보낸다. hub 주소는 `src/shared/api/hub-url.ts` 에서만 읽는다.
 
 ### 사이트마다 다른 것
@@ -172,14 +175,14 @@ blog 의 구현을 바탕으로 한다. hub 요청은 `src/shared/api/hub-server
 
 ### 확인할 것
 
-- [ ] 세션 쿠키가 없으면 hub 를 부르지 않는다. 쿠키 이름은 `better-auth.session_token` 으로 끝나는지 본다. HTTPS 에서는 앞에 `__Secure-` 가 붙는다
-- [ ] 한 요청에서 여러 번 불러도 hub 요청은 한 번이다
-- [ ] hub 의 응답이 스키마와 다르면 null 이고 서버 로그에 이유가 남는다. 로그에 이름과 이메일을 넣지 않는다
-- [ ] `catch` 는 `unstable_rethrow` 를 먼저 부른다. 빼면 동적 렌더링 신호가 사라진다
+- [x] 세션 쿠키가 없으면 hub 를 부르지 않는다. 쿠키 이름은 `better-auth.session_token` 으로 끝나는지 본다. HTTPS 에서는 앞에 `__Secure-` 가 붙는다
+- [x] 한 요청에서 여러 번 불러도 hub 요청은 한 번이다
+- [x] hub 의 응답이 스키마와 다르면 null 이고 서버 로그에 이유가 남는다. 로그에 이름과 이메일을 넣지 않는다
+- [x] `catch` 는 `unstable_rethrow` 를 먼저 부른다. 빼면 동적 렌더링 신호가 사라진다
 - [ ] calendar 에서 세션이 없으면 일정 조회와 변경이 실패로 끝나고, 화면은 오류 대신 로그인으로 안내한다
-- [ ] 세션 조회 함수는 `server-only` 파일에 있다. `'use server'` 파일에서 내보내지 않는다
-- [ ] storage 의 서버 로그아웃 함수와 `AUTH_API_PATH` 는 쓰는 곳이 없어 지웠다
-- [ ] 이름만 다른 hub 주소 변수 세 개가 하나로 합쳐졌다
+- [x] 세션 조회 함수는 `server-only` 파일에 있다. `'use server'` 파일에서 내보내지 않는다
+- [x] storage 의 서버 로그아웃 함수와 `AUTH_API_PATH` 는 쓰는 곳이 없어 지웠다
+- [x] 이름만 다른 hub 주소 변수 세 개가 하나로 합쳐졌다
 
 ## hub 접근 제한
 
@@ -275,13 +278,13 @@ export const useSignOut = (options: { client: Pick<typeof authClient, 'signOut'>
 
 ### 확인할 것
 
-- [ ] 첫 그림에서는 `pending` 이고 hydration 경고가 없다. 응답이 먼저 와도 hydration 이 끝난 뒤에 바뀐다
-- [ ] 세션 요청이 한 번 실패하면 바로 `guest` 로 보이고 재시도는 한 번이다
-- [ ] 세션 조회의 유효 시간은 5분이고, 창으로 돌아오면 유효 시간과 관계없이 다시 읽는다. TanStack Query 의 `refetchOnWindowFocus: 'always'` 를 쓴다
+- [x] 첫 그림에서는 `pending` 이고 hydration 경고가 없다. 응답이 먼저 와도 hydration 이 끝난 뒤에 바뀐다
+- [x] 세션 요청이 한 번 실패하면 바로 `guest` 로 보이고 재시도는 한 번이다
+- [x] 세션 조회의 유효 시간은 5분이고, 창으로 돌아오면 유효 시간과 관계없이 다시 읽는다. TanStack Query 의 `refetchOnWindowFocus: 'always'` 를 쓴다
 - [ ] calendar 와 storage 에서 다른 탭에서 로그아웃하고 돌아오면 로그아웃된 화면이 보인다
 - [ ] storage 에서 이름을 저장하면 머리글과 카드의 이름이 바로 바뀐다. 저장한 뒤 세션 조회를 무효화한다
 - [ ] 이름 저장이 실패하면 오류 알림이 뜬다. `updateUser` 는 던지지 않고 `error` 를 돌려준다
-- [ ] 로그아웃도 `error` 를 확인한다. 실패하면 화면을 옮기지 않고 알린다
+- [x] 로그아웃도 `error` 를 확인한다. 실패하면 화면을 옮기지 않고 알린다
 - [ ] 로그아웃한 뒤 뒤로 가기를 눌러도 이전 사용자의 목록이 보이지 않는다
 - [ ] blog 에서 로그아웃하면 관리자용 조회가 지워지고 공개 조회는 남는다
 - [ ] blog 의 글쓰기, 수정, 미리보기, 설정 화면에서 로그아웃하면 홈으로 간다
@@ -330,12 +333,12 @@ Google 아이콘은 `lucide-react` 에 없다. calendar 의 SVG 를 `social-sign
 
 ### 확인할 것
 
-- [ ] 돌아올 주소와 실패 주소를 지금 도메인의 절대 주소로 넘긴다. 상대 주소를 넘기면 hub 의 도메인으로 간다
+- [x] 돌아올 주소와 실패 주소를 지금 도메인의 절대 주소로 넘긴다. 상대 주소를 넘기면 hub 의 도메인으로 간다
 - [ ] iidx-rank 와 trip 의 서버 설정이 지금 도메인을 신뢰하는 출처로 받는다. 개발 주소도 확인한다
 - [ ] 네트워크가 끊겼을 때와 서버가 거절했을 때 문구가 다르다
 - [ ] 이동하는 동안 모든 제공자 버튼이 눌리지 않는다
 - [ ] 진행 중 표시에 읽어 주는 이름이 있다. `pendingLabel` 을 `Spinner` 의 `label` 로도 넘긴다
-- [ ] 제공자 화면에서 뒤로 돌아오면 버튼을 다시 누를 수 있다
+- [x] 제공자 화면에서 뒤로 돌아오면 버튼을 다시 누를 수 있다
 - [ ] blog 댓글의 로그인 안내는 링크로 남는다. 새 탭으로 열기와 보조 키를 누른 클릭은 가로채지 않는다
 - [ ] `src/features/comment/comment-sign-in-prompt.tsx` 는 로그인 링크를 `action` 으로 받는다. 요청은 `src/widgets/blog/comment` 의 링크가 `useSocialSignIn` 으로 한다
 - [ ] iidx-rank 의 `newUserCallbackURL` 은 뺐다. 없으면 better-auth 가 `callbackURL` 을 쓴다
@@ -494,6 +497,7 @@ PasswordInput: FC<Omit<ComponentProps<'input'>, 'type'> & { showLabel: string; h
 ```ts
 export const getAuthErrorKey = (failure: AuthFailure) => AuthErrorKey
 export const getSocialAuthErrorKey = (code: string) => SocialAuthErrorKey
+export const AUTH_ERROR_KEYS // 두 함수가 돌려줄 수 있는 모든 키
 ```
 
 - 키는 모두 `auth.errors.` 로 시작한다. trip 의 번역 함수가 이 접두사를 보고 번역한다.
@@ -550,12 +554,14 @@ iidx-rank 의 문구 키를 아래처럼 옮긴다. 문장은 바꾸지 않는�
 ### 모양
 
 ```ts
-export const resolveNextPath = (value: string | string[] | undefined, options: { fallback: string; loginPaths?: readonly string[] }) => string
+export const NEXT_PATH_PARAM = 'next'
+export const resolveNextPath = (value: string | string[] | undefined, options: { fallback: string; loginPaths?: readonly string[]; rootPath?: string }) => string
 export const createLoginHref = (nextPath: string, options?: { loginPath?: string; homePath?: string }) => string
 export const toSameOriginUrl = (path: string) => string
 ```
 
 - 기본 로그인 주소는 `/login` 하나다. trip 은 `/login`, `/en/login`, `/ja/login` 을 넘긴다.
+- `rootPath` 를 넘기면 그 구역 밖의 주소도 기본 주소로 바꾼다. `/admin/login` 과 `/manage/login` 이 따로 있는 gumyo 가 쓴다.
 - `toSameOriginUrl` 은 브라우저에서만 부른다.
 
 ### 사이트마다 다른 것
@@ -571,15 +577,15 @@ export const toSameOriginUrl = (path: string) => string
 
 ### 확인할 것
 
-- [ ] 다른 도메인으로 가는 값은 기본 주소로 바뀐다. 문자열 모양이 아니라 URL 로 해석한 출처로 판단한다
-- [ ] 로그인 화면으로 되돌아가는 값은 기본 주소로 바뀐다. 언어 접두사가 붙은 로그인 주소도 같다
-- [ ] 값이 여러 개이거나 `/` 로 시작하지 않으면 기본 주소를 쓴다
-- [ ] 홈에서 누른 로그인 링크에는 `next` 가 붙지 않는다
+- [x] 다른 도메인으로 가는 값은 기본 주소로 바뀐다. 문자열 모양이 아니라 URL 로 해석한 출처로 판단한다
+- [x] 로그인 화면으로 되돌아가는 값은 기본 주소로 바뀐다. 언어 접두사가 붙은 로그인 주소도 같다
+- [x] 값이 여러 개이거나 `/` 로 시작하지 않으면 기본 주소를 쓴다
+- [x] 홈에서 누른 로그인 링크에는 `next` 가 붙지 않는다
 - [ ] trip 의 영어 화면에서 로그인하면 `/en/trips` 로 돌아온다. next-intl 의 `useRouter` 는 접두사를 한 번 더 붙이므로 `next/navigation` 의 것을 쓴다
 - [ ] trip 의 로그인 링크를 누르고 돌아왔을 때 언어가 바뀌지 않는다
 - [ ] blog 의 로그인 칸은 누른 순간의 주소와 쿼리를 쓰고, 새 탭으로 열기를 막지 않는다
 - [ ] storage 에서 작업하다 세션이 끝나면 로그인한 뒤 보던 화면으로 돌아온다
-- [ ] 모든 사이트의 쿼리 이름이 `next` 다
+- [x] 모든 사이트의 쿼리 이름이 `next` 다
 
 ## 인증 상수와 역할
 
@@ -617,7 +623,7 @@ export const isAdminRole = (role: string | null | undefined) => boolean
 
 - [ ] `'admin'` 을 직접 적은 비교가 없다. blog 는 `load-article-list.ts` 와 `use-viewer.client.ts`, resume 은 `resume.tsx` 다. 편집 화면의 두 곳은 `requireHubAdmin` 이 맡는다
 - [ ] iidx-rank 의 네 곳도 `isAdminRole` 을 쓴다: `board.server.ts`, 곡 목록 동기화 route, 기록표 페이지, 글쓰기 페이지
-- [ ] 역할이 없거나 모르는 값이면 관리자가 아니다. trip 의 테스트를 그대로 옮겼다
+- [x] 역할이 없거나 모르는 값이면 관리자가 아니다. trip 의 테스트를 그대로 옮겼다
 - [ ] iidx-rank 와 trip 의 로그인 화면에 google 버튼이 나오지 않는다
 - [ ] DB 스키마와 관리자 지정 스크립트가 같은 역할 상수를 쓴다
 
@@ -644,12 +650,18 @@ export const isAdminRole = (role: string | null | undefined) => boolean
 ```ts
 export const createAuthRoute = (getAuth: () => { handler: (request: Request) => Promise<Response> }) => { GET: RouteHandler; POST: RouteHandler }
 export const withPrivateAuthHeaders = (response: Response) => Response
-export const createSessionReader = <T>(options: { getAuth: () => { api: { getSession: (input: { headers: Headers }) => Promise<T | null> } }; cookiePrefix?: string }) => () => Promise<T | null>
+export const createSessionReader = <T>(options: { getAuth: () => { api: { getSession: (input: { headers: Headers; query: { disableRefresh: true } }) => Promise<T | null> } }; cookiePrefix?: string }) => () => Promise<T | null>
 export const pickSocialCredentials = (pairs: Partial<Record<SocialProvider, { clientId?: string; clientSecret?: string }>>) => Partial<Record<SocialProvider, { clientId: string; clientSecret: string }>>
 ```
 
-- `withPrivateAuthHeaders` 는 `create-auth-route.ts` 에서 함께 내보낸다. trip 의 가입 route 도 쓴다.
+- `withPrivateAuthHeaders` 는 `create-auth-route.ts` 에서 함께 내보낸다. trip 의 가입 route 도 쓴다. 가입 route 는 `auth.api` 를 직접 부르므로 실패한 쿼리의 오류가 그대로 던져진다. 처리 함수를 `createAuthRoute` 에 `handler` 로 넘겨 같은 503 과 기록을 쓴다.
 - 인증 서버를 만드는 `getAuth` 는 사이트마다 `src/entities/<사이트>/auth/auth.server.ts` 에 있다.
+- `createSessionReader` 는 세션을 연장하지 말라고 요청한다(`disableRefresh: true`). 화면을 그리는 서버 코드는 쿠키를 쓸 수 없어 DB 의 세션만 연장된다. 그러면 뒤이은 브라우저의 조회는 연장할 때가 아니라고 보고 쿠키를 다시 주지 않아, 매일 방문해도 처음 받은 쿠키의 기한에 로그아웃된다. 원본 두 앱에 있던 결함이다. `nextCookies` 는 `RSC: 1` 머리글이 있는 요청만 막아 주소로 처음 여는 화면에는 효과가 없다.
+- 그래서 쿠키는 브라우저의 세션 조회(`/api/auth/get-session`)만 연장한다. 로그인한 사용자가 쓰는 셸마다 이 조회가 한 번 있어야 한다. iidx-rank 는 `ViewerIdentitySync` 의 `useSession` 이 한다.
+- better-auth 는 실패한 DB 쿼리를 인자까지 기록한다. 이메일, 비밀번호 해시, 세션 토큰, 소셜 로그인의 `codeVerifier` 가 들어 있다. 사이트의 인증 설정에 아래 두 가지를 모두 넣어 막는다. 본보기는 `tests/support/create-test-auth-server.ts` 에 있다.
+    - `onAPIError: { throw: true }`: 오류가 `createAuthRoute` 까지 올라와 503 과 줄인 기록으로 바뀐다. 넣지 않으면 better-auth 안의 better-call 이 먼저 잡아 `console.error` 로 직접 기록하고 본문 없는 500 을 보낸다. 이 기록은 `logger` 를 거치지 않는다. 틀린 비밀번호의 401 은 이 설정과 관계없이 그대로다.
+    - `logger.log`: better-auth 가 스스로 잡아 남기는 오류가 따로 있다. 세션 조회의 실패가 여기에 들고, `/get-session` 은 503 이 아니라 better-auth 의 500(`FAILED_TO_GET_SESSION`)으로 답한다. 받은 인자를 `src/shared/api/api-error.ts` 의 `toLoggableError` 로 줄여 기록하는 함수를 넣는다.
+- `createSessionReader` 는 조회가 실패하면 `toApiError` 로 바꿔 던진다. 화면을 그리다 던진 오류는 Next 가 원인까지 기록하는데, 실패한 쿼리의 인자에 세션 토큰이 있다.
 
 ### 사이트마다 다른 것
 
@@ -663,13 +675,18 @@ export const pickSocialCredentials = (pairs: Partial<Record<SocialProvider, { cl
 - [ ] 인증 서버는 요청이 왔을 때 만든다. trip 환경변수 없이 전체 빌드가 끝난다
 - [ ] 서버마다 `baseURL` 과 비밀 값을 설정에 직접 넘긴다. `request.url` 의 출처에 기대지 않는다
 - [ ] 응답의 쿠키가 여러 개여도 하나씩 따로 나간다. `getSetCookie()` 로 읽는다. trip 의 가입 응답도 같다
-- [ ] 인증 응답에 `Cache-Control: private, no-store` 와 `Pragma: no-cache` 가 붙는다
-- [ ] 인증 서버를 만들지 못하면 503 이다. 본문에는 코드만 넣고 문구는 화면이 정한다
-- [ ] `createSessionReader` 는 오류를 그대로 던진다. null 은 비로그인일 때만이다. iidx-rank 는 이 차이로 장애 때 로그인한 화면을 유지한다
-- [ ] 세션 쿠키가 없으면 DB 를 읽지 않는다
-- [ ] 한 화면을 그리는 동안 세션을 여러 번 읽어도 DB 조회는 한 번이다
-- [ ] 아이디와 비밀 값이 모두 있는 제공자만 켜진다. 순서는 github, naver 다
-- [ ] 쓰는 곳이 없던 `isSocialProvider` 는 지웠다
+- [x] 인증 응답에 `Cache-Control: private, no-store` 와 `Pragma: no-cache` 가 붙는다
+- [x] 인증 서버를 만들지 못하면 503 이다. 본문에는 코드만 넣고 문구는 화면이 정한다
+- [x] `createSessionReader` 는 조회가 실패하면 `ApiError` 를 던진다. null 은 비로그인일 때만이다. iidx-rank 는 이 차이로 장애 때 로그인한 화면을 유지한다
+- [x] 세션 쿠키가 없으면 DB 를 읽지 않는다
+- [x] 한 화면을 그리는 동안 세션을 여러 번 읽어도 DB 조회는 한 번이다
+- [x] 서버가 세션을 먼저 읽어도 뒤이은 브라우저의 조회가 쿠키를 연장한다. 실제 better-auth 와 메모리 DB 로 7일과 30일 설정을 시험한다
+- [ ] trip 의 로그인한 셸(`apps/trip/widgets/app-shell/app-frame.tsx`)에서 브라우저의 세션 조회를 한 번 부른다. 지금은 공개 머리글에만 있어, 그대로 옮기면 로그인한 화면만 쓰는 사람의 쿠키를 연장할 곳이 없다
+- [x] 두 설정을 넣으면 가입, 로그인, 소셜 로그인 시작의 DB 쿼리가 실패했을 때 인증 route 가 503 과 코드만 답하고, 로그에 쿼리의 인자가 없다. 실제 better-auth 와 libSQL 로 시험한다
+- [x] 두 설정을 넣으면 DB 가 끊겨 세션을 읽지 못해도 `createSessionReader` 가 던진 오류와 로그에 세션 토큰이 없다
+- [ ] iidx-rank 와 trip 의 인증 설정에 `onAPIError: { throw: true }` 와 `logger` 를 모두 넣었다. DB 를 끊고 가입, 로그인, 로그인한 화면 열기를 해도 로그에 이메일, 비밀번호 해시, 세션 토큰이 없다
+- [x] 아이디와 비밀 값이 모두 있는 제공자만 켜진다. 순서는 github, naver 다
+- [x] 쓰는 곳이 없던 `isSocialProvider` 는 지웠다
 
 ## API route 의 세션 확인
 
@@ -763,7 +780,7 @@ export const isCronAuthorized = (request: Request, secret: string | undefined) =
 
 ### 확인할 것
 
-- [ ] 비밀 값이 설정되지 않았으면 모두 거절한다
+- [x] 비밀 값이 설정되지 않았으면 모두 거절한다
 - [ ] 값이 틀리거나 머리글이 없으면 401 이다
 - [ ] 비밀 값은 두 사이트 모두 32자 이상이어야 한다
 - [ ] iidx-rank 의 cron 은 같은 날 이미 동기화했으면 다시 하지 않는다
@@ -789,7 +806,7 @@ export const isTrustedOrigin = (origin: string | null, allowedOrigins: readonly 
 export const assertTrustedOrigin = (request: Request, allowedOrigins: readonly string[]) => void
 ```
 
-허용 목록과 정확히 비교하고 `Origin` 이 없으면 거절한다. `assertTrustedOrigin` 은 거절할 때 상태 403 의 `ApiError` 를 던진다. 출처에 따라 처리를 나누는 기록 가져오기는 `isTrustedOrigin` 을 쓴다. 허용 목록은 `src/shared/constants/site.ts` 의 그 사이트 호스트로 만든다.
+허용 목록과 정확히 비교하고 `Origin` 이 없으면 거절한다. `assertTrustedOrigin` 은 거절할 때 상태 403 의 `ApiError` 를 던진다. 출처에 따라 처리를 나누는 기록 가져오기는 `isTrustedOrigin` 을 쓴다. 허용 목록은 `src/shared/server/site-origin.ts` 의 `getTrustedOrigins(site)` 로 만든다. 운영에서는 그 사이트의 주소 하나, 개발에서는 `<사이트>.localhost:3000` 도 받는다.
 
 ### 사이트마다 다른 것
 
@@ -799,9 +816,9 @@ export const assertTrustedOrigin = (request: Request, allowedOrigins: readonly s
 
 ### 확인할 것
 
-- [ ] 한 사이트의 출처로 다른 사이트의 쓰기 route 를 부르면 403 이다
-- [ ] 허용 목록을 `request.url` 로 만들지 않는다
-- [ ] 개발 주소 `<사이트>.localhost:3000` 에서 쓰기 요청이 통과한다
+- [x] 한 사이트의 출처로 다른 사이트의 쓰기 route 를 부르면 403 이다
+- [x] 허용 목록을 `request.url` 로 만들지 않는다
+- [x] 개발 주소 `<사이트>.localhost:3000` 에서 쓰기 요청이 통과한다
 - [ ] nginx 가 `Host` 를 그대로 넘겨 calendar, blog, trip 의 Server Action 이 거절되지 않는다
 - [ ] 크롬 확장 프로그램으로 iidx-rank 기록을 가져올 수 있다
 
@@ -990,10 +1007,10 @@ AccountNav: FC
 
 새로 쓰는 테스트다.
 
-- [ ] `resolveNextPath`: 다른 도메인, 로그인 주소, 언어 접두사가 붙은 로그인 주소, 여러 값
-- [ ] `getAuthErrorKey`: 확인 순서. 상태 500 과 아는 코드가 함께 온 경우
-- [ ] `createSessionReader`: 쿠키가 없을 때 null, 서버 오류일 때 던짐
-- [ ] `createAuthRoute`: 쿠키 두 개, 503, 캐시 머리글
-- [ ] `isTrustedOrigin` 과 `isCronAuthorized`: 값이 없을 때와 다를 때
-- [ ] `session-step.ts`: 언어 접두사와 쿼리가 든 `next`, 세션 쿠키가 있을 때 통과
-- [ ] `useSignOut`: 실패하면 조회를 지우지 않고 `onError` 를 부름
+- [x] `resolveNextPath`: 다른 도메인, 로그인 주소, 언어 접두사가 붙은 로그인 주소, 여러 값
+- [x] `getAuthErrorKey`: 확인 순서. 상태 500 과 아는 코드가 함께 온 경우
+- [x] `createSessionReader`: 쿠키가 없을 때 null, 서버 오류일 때 `ApiError` 를 던짐, 기록에 세션 토큰이 없음
+- [x] `createAuthRoute`: 쿠키 두 개, 503, 캐시 머리글, 실제 better-auth 의 DB 실패
+- [x] `isTrustedOrigin` 과 `isCronAuthorized`: 값이 없을 때와 다를 때
+- [x] `session-step.ts`: 언어 접두사와 쿼리가 든 `next`, 세션 쿠키가 있을 때 통과
+- [x] `useSignOut`: 실패하면 조회를 지우지 않고 `onError` 를 부름
