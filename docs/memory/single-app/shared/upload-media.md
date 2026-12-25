@@ -280,6 +280,7 @@ route 는 `src/app/sites/iidx-rank/api/uploads/route.ts` 와 `src/app/sites/trip
 확인할 것:
 
 - [x] 크기 검사를 통과한 뒤에만 파일을 메모리로 읽는다
+- [ ] trip 은 픽셀 수도 검사한다. `next.config.ts` 의 `IMAGE_MAX_INPUT_PIXELS`(1,250만)를 넘으면 거절하고 세 언어의 문구를 넣는다. sharp 의 `metadata()` 로 읽으면 그림을 풀지 않는다. 이유는 [구조 문서](../structure.md)의 9단계에 있다
 - [x] 기록에 실패하면 저장한 객체를 지우고 원래 오류를 던진다
 - [x] 객체 삭제까지 실패해도 원래 오류가 가려지지 않는다
 - [ ] trip 의 빈 파일 안내와 내용이 다른 파일의 안내가 그대로 나온다

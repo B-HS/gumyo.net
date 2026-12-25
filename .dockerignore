@@ -1,0 +1,37 @@
+# 비밀 값
+**/.env*
+**/secrets
+**/*.pem
+**/*.key
+
+# 만들어진 것과 로컬 데이터
+**/node_modules
+**/.next
+**/.vercel
+**/.DS_Store
+**/*.log
+**/*.tsbuildinfo
+**/*.db*
+data
+coverage
+out
+build
+dist
+
+# 이미지를 만드는 데 쓰지 않는 것
+.git
+.github
+.claude
+.idea
+docs
+tests
+Dockerfile
+.dockerignore
+deploy/*
+!deploy/container
+
+# 합치기 전의 앱은 설치 목록만 넘긴다. bun.lock 이 workspace 의 package.json 을 모두 확인한다
+apps/*/*
+!apps/*/package.json
+packages/*/*
+!packages/*/package.json

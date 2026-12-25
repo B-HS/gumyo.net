@@ -95,7 +95,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 - [x] C1. 단일 앱의 뼈대: `proxy.ts`, 사이트 경로 hook, 레이어 alias, import 검사 (U1, U2, U3)
     - [x] 1단계. 루트 설정, 테스트 준비 파일, 사이트 표, 다시 쓴 `check:imports` 와 시험, `AGENTS.md`
     - [x] 2단계. 주소와 화면 뼈대. 사이트마다 root layout, 404, robots, 아이콘까지 있다. 첫 화면은 사이트를 옮길 때 만든다. badge, luck, gumyo 의 이름은 임시다. 시험 화면으로 [점검](./quality-assurance/2026-12-25-single-app-skeleton.md)해 결함 다섯 건을 고쳤다
-    - [ ] 3단계. 컨테이너 빌드 시험
+    - [x] 3단계. 컨테이너 빌드 시험. 번들러는 Turbopack 으로 정했다. 시험 화면을 넣은 이미지로 [점검](./quality-assurance/2026-12-25-container.md)하고 검토를 두 번 받아 지적을 반영했다. 그림을 한꺼번에 줄일 때의 메모리 여유가 작아 15단계에서 상한을 다시 정한다. GitHub Actions 에서는 아직 실행하지 않았다
 - [ ] C2. 공통 `shared`, `entities`, `features`, `widgets` (U6, U7)
     - [x] 4단계. 화면이 없는 공통 코드와 원래 앱의 테스트
     - [x] 6단계 가운데 `src/entities` 의 hub 데이터. 가짜 hub 로 확인했다. 실제 hub 로 하는 확인은 blog, calendar, storage 를 옮길 때 한다
@@ -109,7 +109,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
 - [ ] C9. 문서 통합 (U10)
 - [ ] C10. `apps/`, `packages/`, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
-- [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3)
+- [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3). `Dockerfile`, nginx 예시, 수동 실행 워크플로까지 있다. 남은 것은 실제 도메인의 설정, 이미지를 받을 곳, 이전 정적 파일을 남기는 배포 단계, cron 이다
 
 확인과 전환:
 

@@ -49,7 +49,7 @@
 | `cloudflare/trip-mail-worker/` | 따로 배포하는 메일 Worker |
 | `drizzle/<사이트>/` | 마이그레이션과 `drizzle.config.ts` |
 | `scripts/` | 공통 스크립트. 사이트 것은 `scripts/<사이트>/` |
-| `deploy/` | 서버 cron 일정과 nginx 설정. 이미지를 만드는 `Dockerfile` 은 레포 루트에 둔다 |
+| `deploy/` | 서버 cron 일정, nginx 와 compose 예시, 컨테이너에서 쓰는 캐시 처리기. 이미지를 만드는 `Dockerfile` 은 레포 루트에, 워크플로는 `.github/workflows/image.yml` 에 둔다 |
 | `tests/setup.ts` | 모든 테스트의 준비 파일 |
 | `tests/<레이어>/<사이트 또는 공통 이름>/` | 테스트 |
 | `tests/scripts/` | `scripts/` 의 시험 |
@@ -133,6 +133,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | 경로 | 하는 일 | 쓰는 사이트 |
 | --- | --- | --- |
 | `src/proxy.ts` | Host 로 사이트를 고르고 내부 경로로 바꾼다 | 모두 |
+| `src/instrumentation.ts` | 서버가 뜰 때 `check-server-actions-key.ts` 를 부르고, 서버 오류를 `log-request-error.ts` 로 넘긴다 | 모두 |
 | `src/app/global-not-found.tsx` | 사이트를 알 수 없는 요청의 404 | 모두 |
 | `src/app/not-found.tsx` | root layout 이 부른 `notFound()` 의 404. 위 화면을 그대로 쓴다 | 모두 |
 | `src/app/global-error.tsx` | root layout 까지 실패했을 때의 최소 화면 | 모두 |
@@ -329,11 +330,13 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 | `src/shared/query/query-client.ts` | QueryClient 기본값 | blog, calendar, gumyo, iidx-rank, resume, storage, trender, trip |
 | `src/shared/query/query-key.ts` | 공통 조회 키(세션과 레이어 바로 아래의 공통 데이터) | blog, calendar, gumyo, resume, storage, trender |
 | `src/shared/query/query-provider.tsx` | QueryClientProvider | blog, calendar, gumyo, iidx-rank, resume, storage, trender, trip |
+| `src/shared/server/check-server-actions-key.ts` | 받은 Server Action 키가 이미지를 만든 키인지 확인 | 모두 |
 | `src/shared/server/create-auth-route.ts` | 자체 인증 route 틀 | iidx-rank, trip |
 | `src/shared/server/create-env.ts` | 환경변수 읽기와 검사 | 모두 |
 | `src/shared/server/create-session-reader.ts` | 자체 세션 읽기 | iidx-rank, trip |
 | `src/shared/server/cron-auth.ts` | cron 요청 확인 | iidx-rank, trip |
 | `src/shared/server/db/create-libsql-db.ts` | libSQL 연결 | iidx-rank, luck |
+| `src/shared/server/log-request-error.ts` | 서버 오류가 난 호스트와 경로를 JSON 한 줄로 기록 | 모두 |
 | `src/shared/server/object-storage.ts` | 파일 저장소 클라이언트 | iidx-rank, trip |
 | `src/shared/server/pick-social-credentials.ts` | 소셜 제공자 설정 고르기 | iidx-rank, trip |
 | `src/shared/server/read-json-body.ts` | 크기를 제한한 JSON 본문 읽기 | iidx-rank, trip |
@@ -509,9 +512,11 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - 점이 있는 주소는 파일로 보고 언어와 로그인 처리를 건너뛴다. trip 은 사용자 이름에 점을 쓸 수 있어 `/u/<이름>` 만 화면으로 다룬다. 이런 주소는 `site-proxy-config.ts` 의 `dottedPagePattern` 에 적는다.
 - 등록된 Host 는 `/sites/<폴더>` 를 앞에 붙여 다시 쓴다. 대소문자와 포트는 보지 않는다. 환경변수로 넣은 시험 호스트도 등록된 Host 로 다룬다. 등록되지 않은 Host, 브라우저가 직접 부른 `/sites/*`, `/100%` 처럼 인코딩이 깨진 주소는 라우트가 없는 `/sites` 로 다시 써서 전역 404 를 보낸다.
 - nginx 는 등록된 도메인의 요청만 앱으로 넘기고 `Host` 를 그대로 전달한다. `X-Forwarded-Host` 는 `Host` 와 같은 값으로 덮어쓴다. next-intl 의 `Link` 머리글과 Server Action 의 출처 검사가 이 값을 먼저 읽는다. 응답에서는 hub 의 내부 주소가 든 `x-middleware-rewrite` 와 `x-nextjs-rewrite` 를 지우고, 쓰지 않는 `/_next/data/` 는 404 로 막는다.
+- nginx 는 인코딩을 풀고 `..` 을 정리한 경로로 location 을 고르지만 앱에는 받은 주소를 그대로 넘긴다. 그래서 `/a/..%2f_next/static/x` 와 `/%5fnext/static/x` 는 nginx 에는 제한이 없는 정적 파일이고 앱에는 `proxy.ts` 를 거치는 주소다. 제한이 느슨한 location 은 `$request_uri` 가 그 경로 그대로일 때만 받고 아니면 404 로 답한다. 이런 location 을 더할 때도 같은 검사를 넣는다.
 - 서버의 `HOSTNAME` 은 `0.0.0.0` 이나 `localhost` 로 둔다. `127.0.0.1` 이면 Next 가 다시 쓴 주소를 다른 서버로 보고 자기 자신을 계속 불러 모든 화면이 멈춘다.
 - 끝 슬래시는 proxy 가 떼고 308 로 보낸다. `//` 와 역슬래시가 든 주소는 Next 가 proxy 보다 먼저 정리해 보내므로 그 응답에는 보안 헤더가 없다.
-- `next/image` 가 로컬 파일을 읽을 때는 앱이 자기 자신에게 머리글 없는 요청을 보낸다. Host 가 없는 요청은 점이 있는 파일 주소일 때만 다시 쓰지 않고 통과시킨다. 나머지는 404 다. `next/image` 에 넘기는 로컬 경로는 `/sites/iidx-rank/iidx-logo/...` 처럼 실제 파일 경로로 쓴다. 로고 한 장으로 확인했다. `next/image` 는 svg 를 최적화하지 않고 주소를 그대로 내보내므로 svg 에는 공개 주소를 쓴다.
+- `next/image` 가 로컬 파일을 읽을 때는 앱이 자기 자신에게 머리글 없는 요청을 보낸다. Host 가 없는 요청은 점이 있는 파일 주소일 때만 다시 쓰지 않고 통과시킨다. 나머지는 404 다. `next/image` 는 svg 를 최적화하지 않고 주소를 그대로 내보내므로 svg 에는 공개 주소를 쓴다.
+- `next/image` 에 넘기는 로컬 그림은 alias 로 import 한다. 주소에 내용의 해시가 들어가므로 그림을 바꿔 배포하면 바로 바뀐다. 파일 이름은 kebab-case 로 쓴다. 한글이나 빈칸이 들어가 주소가 인코딩되면 nginx 가 404 로 막는다. 경로를 문자열로 써야 하면 `/sites/iidx-rank/iidx-logo/...` 처럼 실제 파일 경로를 쓰고, 그림을 바꿀 때 파일 이름도 바꾼다. 같은 이름으로 바꾸면 새 배포도 최대 4시간 동안 이전 그림을 보낸다. 이유는 "빌드와 컨테이너" 에 있다.
 - `/api/health` 는 Host 와 관계없이 답한다. badge 가 쓰던 같은 주소도 이 응답으로 유지한다.
 - blog, calendar, gumyo, resume, storage 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다. trender 는 로그인 방식이 정해지면 맞춘다.
 - blog 는 `.md` 로 끝나는 주소를 마크다운 원문 라우트로 잇는다.
@@ -578,6 +583,9 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - iidx-rank 의 `'use cache'` 7곳은 `unstable_cache` 로 바꾼다. 태그 이름은 유지한다.
 - 이미 있는 태그는 사이트끼리 겹치지 않는다. 새로 만드는 태그는 사이트 이름을 앞에 붙인다. `unstable_cache` 의 키에는 항상 사이트 이름을 넣는다.
 - `unstable_cache` 에는 만료 시간이 없다. 오래 비어 있던 목록이 첫 방문자에게 이전 값을 줄 수 있다. 만료가 필요한 함수는 결과에 시각을 넣어 검사하거나 재검증 주기를 줄인다.
+- 조회 결과와 화면의 캐시는 메모리에만 둔다. 상한은 50MB 이고 넘으면 오래된 것부터 버린다. `deploy/container/cache-handler.mjs` 가 Next 의 파일 캐시에서 디스크 쓰기를 끈다. Next 는 비운 태그를 메모리에만 적으므로 디스크에 두면 다시 시작한 뒤 비운 값이 되살아난다. 다시 시작하면 조회 결과는 비어 있어 hub 를 다시 부른다.
+- 빌드 때 만든 화면은 다시 시작하면 빌드 때의 값으로 돌아간다. 디스크 쓰기를 꺼도 Next 가 이미지에 든 빌드 결과를 읽기 때문이다. 태그를 비워 새로 만든 화면도 같고, 재검증 주기가 없으면 다음에 태그를 비울 때까지 그대로다. 메모리가 모자라 저절로 다시 떠도 오류 없이 일어난다.
+- 그래서 태그나 `revalidateSitePath` 로 갱신하는 데이터를 읽는 화면은 빌드 때 만들지 않는다. 화면에서 `connection()` 을 먼저 기다린다.
 - 기록 저장, 가져오기, 곡 목록 동기화 뒤에 화면이 바로 바뀌는지 확인한다.
 - 관리 화면에서 블로그 글, 로그, 설정을 고치면 blog 가 쓰는 태그를 비운다. 같은 앱이므로 `src/entities` 의 같은 action 을 쓴다.
 - hub 를 부르는 공개 조회의 재검증 주기는 `hub-server-fetch.ts` 의 인자로 받고 기본값을 하나만 둔다.
@@ -615,6 +623,8 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - `TRIP_R2_PUBLIC_BASE_URL` 은 빌드할 때도 필요하다. `next.config.ts` 가 이미지 허용 주소를 여기서 읽는다.
 - 사이트 주소를 덮어쓰는 이름은 `BLOG_SITE_URL`, `CALENDAR_SITE_URL`, `GUMYO_SITE_URL`, `RESUME_SITE_URL`, `STORAGE_SITE_URL`, `TRIP_SITE_URL` 여섯 개다. proxy 는 서버를 띄울 때 한 번 읽는다. robots 처럼 빌드할 때 만드는 응답에는 빌드할 때의 값이 들어간다.
 - hub 주소는 모든 사이트가 같은 값을 쓰므로 사이트 접두사를 붙이지 않는다. 서버는 `HUB_API_URL` 을 먼저 읽고 없으면 공개 주소를 쓴다.
+- `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 는 이미지를 만들 때와 실행할 때 같은 값을 넣는다. 값이 이미지마다 바뀌면 열어 둔 화면의 저장 요청이 배포 뒤에 실패한다. `NEXT_DEPLOYMENT_ID` 는 만들 때만 넣고 배포마다 다르게 한다. 만들 때는 키의 SHA-256 앞 12자리를 `SERVER_ACTIONS_FINGERPRINT` 로 함께 넘긴다. BuildKit 은 secret 의 값이 바뀌어도 캐시를 다시 써서, 이것이 없으면 이전 키로 만든 이미지가 나온다.
+- `SERVER_ACTIONS_FINGERPRINT` 는 이미지에 환경변수로 남는다. 서버가 뜰 때 받은 키의 지문과 다르면 이유를 기록하고 `/api/health` 를 포함한 모든 요청이 500 이다. 키를 바꾼 뒤 이전 이미지로 되돌리면 이전 키도 함께 넣는다. 이미지의 지문은 `docker inspect` 의 `Env` 에서 본다. 그래서 키를 바꾸면 이전 키를 되돌릴 이미지가 남아 있는 동안 보관한다.
 - better-auth 는 `BETTER_AUTH_URL` 과 `BETTER_AUTH_SECRET` 을 스스로 읽는다. 접두사 없는 이름을 두지 않고 사이트마다 설정에 직접 넘긴다.
 - 운영에서 hub 주소가 없으면 그 주소를 쓰는 요청만 이유를 기록하고 500 이 된다. storage 의 모든 주소와 hub 로 넘기는 `/api/auth` 다. 다른 사이트는 동작한다. 배포 전에 막는 일은 `check:env` 가 맡는다. 개발 기본값은 `http://localhost:9999` 다.
 - `NEXT_PUBLIC_` 값은 빌드할 때 코드에 들어간다. 시험용 hub 를 쓰는 이미지는 따로 만든다.
@@ -633,15 +643,69 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 ## 빌드와 컨테이너
 
-- 결과물은 `output: 'standalone'` 이다. OG 글꼴, `vendor/keyboard-studio`, libsql 과 sharp 의 네이티브 파일이 빠지지 않는지 뼈대에서 확인하고 `outputFileTracingIncludes` 에 새 경로를 적는다. 격리 설치의 심볼릭 링크 때문에 글꼴이 빠진 적이 있다.
+- 결과물은 `output: 'standalone'` 이다. libsql 과 sharp 의 네이티브 파일은 저절로 들어간다. OG 글꼴과 `vendor/keyboard-studio` 는 `outputFileTracingIncludes` 에 새 경로를 적으면 들어가는 것을 시험 이미지에서 확인했다. 사이트를 옮길 때 적는다. 격리 설치의 심볼릭 링크 때문에 글꼴이 빠진 적이 있다.
 - 글꼴과 원본 파일을 `process.cwd()` 로 읽는 코드는 새 경로로 고친다.
-- 빌드 중에 hub 나 DB 를 부르는 화면을 목록으로 만든다. blog 홈, resume 의 세 언어 화면, trender 홈이 해당한다. 첫 요청에서 만들게 바꾸거나 빌드용 대체 응답을 둔다. resume 은 요청마다 그리고 조회 결과만 저장한다. hub 를 끈 상태에서 빌드가 끝나야 한다.
-- 화면에 `generateStaticParams` 를 두면 빌드 때 만들지 않은 값의 응답도 저장된다. 404 도 주소마다 디스크에 쌓이므로 값이 정해져 있으면 `dynamicParams = false` 를 함께 둔다. scan-cropper 의 layout 이 그렇다.
-- `.next/cache` 는 볼륨에 두고 배포할 때 비울지 정한다. `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 를 고정하고 `deploymentId` 를 넣는다.
+- 빌드 중에 hub 나 DB 를 부르는 화면을 목록으로 만든다. blog 홈, resume 의 세 언어 화면, trender 홈이 해당한다. 화면에서 `connection()` 을 먼저 기다리고 조회 결과만 `fetch` 의 `revalidate` 로 저장한다. 세 자리에 이 모양의 시험 화면을 넣으니 hub 를 끈 채 빌드가 끝났고 빌드 중에 hub 를 부르지 않았다. `connection()` 없이 `fetch` 하면 blog 와 trender 의 홈은 빌드 때 만들어지므로 hub 가 꺼져 있으면 빌드가 실패한다. 저장된 결과가 없을 때 hub 가 꺼져 있으면 그 화면은 500 이다.
+- 화면에 `generateStaticParams` 를 두면 빌드 때 만들지 않은 값의 응답도 저장된다. 404 도 주소마다 저장돼 다른 캐시를 밀어내므로 값이 정해져 있으면 `dynamicParams = false` 를 함께 둔다. scan-cropper 의 layout 이 그렇다.
+- 볼륨에는 최적화한 그림(`.next/cache/images`)만 두고 배포할 때 비우지 않는다. 상한은 512MB 다. `.next/cache` 전체를 볼륨에 두지 않는다. 이유는 아래 "컨테이너" 에 있다.
+- 그림 캐시의 키에는 배포 값이 없다. 같은 주소의 그림은 배포하거나 되돌린 뒤에도 만료(4시간)까지 이전 것이 나가고, 그 응답을 받은 브라우저도 4시간 저장한다. 로컬 그림은 import 하고, 문자열 경로를 쓰면 바꿀 때 파일 이름도 바꾼다.
 - 시간대는 `TZ=UTC` 로 고정한다. 이미지는 서버와 같은 CPU 종류로 만든다.
-- 번들러는 하나로 정한다. trip 은 Turbopack 빌드가 멈춰 webpack 을 쓰고 scan-cropper 는 `turbopack.rules` 로 Tailwind 를 처리한다. 두 사이트의 무거운 화면을 넣은 뼈대에서 Turbopack 을 먼저 시험하고 멈추면 webpack 으로 정한다.
+- 번들러는 Turbopack 하나다. `next build` 를 그대로 쓰고 `--webpack` 과 `turbopack.rules` 는 쓰지 않는다. 이유는 아래 "번들러 비교" 에 있다.
 - `images` 와 `htmlLimitedBots` 는 모든 사이트에 함께 걸린다. 이미지 허용 주소는 호스트를 하나씩 적고 `**` 를 쓰지 않는다. blog 의 호스트는 `remote-image-hosts.ts` 의 상수이고, trip 의 호스트는 `next.config.ts` 가 빌드할 때 `TRIP_R2_PUBLIC_BASE_URL` 에서 읽는다. 최적화한 그림의 보관 시간은 Next 의 기본값 4시간이다. blog 의 31일을 쓰면 trip 에서 지운 그림이 그만큼 남는다.
 - `experimental.proxyClientMaxBodySize` 는 설정하지 않는다. proxy 를 거친 본문은 기본 10MB 까지만 전달되고 나머지는 오류 없이 잘린다. 10MB 를 넘는 본문은 KiCad 변환에만 있는데 서버에 설치하지 않는다.
+
+### 컨테이너
+
+2026-12-25 에 만들어 확인했다. 측정값과 방법은 [점검 기록](../../quality-assurance/2026-12-25-container.md)에 있다.
+
+| 항목 | 정한 것 | 이유 |
+| --- | --- | --- |
+| 이미지 | `node:26.15.1-trixie-slim`. 코드는 root 소유, 실행은 권한 없는 `node` 사용자 | 읽기 전용 파일 시스템에서도 동작한다. 쓰는 곳은 그림 캐시와 `/tmp` 뿐이다 |
+| 바탕 이미지의 버전 | 태그 뒤에 다이제스트를 붙인다. `Dockerfile` 의 세 곳과 `image.yml` 의 한 곳이고, 버전을 올릴 때 함께 바꾼다 | 키를 다루는 이미지다. 태그만 적으면 내용이 바뀌어도 그대로 받는다 |
+| 데이터 캐시 | 메모리에만 | 기본값으로 두면 비운 값이 다시 시작한 뒤에 돌아오고 디스크 사용량에 상한이 없다 |
+| 그림 캐시 | 볼륨, 512MB | 다시 시작해도 다시 줄이지 않는다. 넘으면 오래된 것부터 지운다 |
+| Server Action 키 | 만들 때 BuildKit secret, 실행할 때 환경변수. `scripts/strip-build-key.ts` 가 결과물에서 지운다 | Next 는 만들 때의 키를 결과물에 적는다. action 의 id 도 키에서 나오므로 만들 때 빼면 배포마다 id 가 바뀐다 |
+| 최적화할 그림의 크기 | 1,250만 픽셀까지. 넘으면 줄이지 않고 원본을 보낸다 | 기본값(약 2억 6,800만)에서는 282KB 인 48MP progressive JPEG 하나로, 2,500만에서는 897바이트인 25MP AVIF 하나로 컨테이너가 끝났다. 12MP 사진은 줄인다 |
+| 한꺼번에 줄이는 그림 | 두 장. `UV_THREADPOOL_SIZE=2` | 12MP 한 장에 최대 약 340MiB 를 쓴다. 파일 읽기와 DNS 조회도 이 스레드를 쓰므로 그림이 밀리면 앱이 보내는 정적 파일도 몇 초씩 기다린다 |
+| 그림에 쓴 메모리 | `MALLOC_MMAP_THRESHOLD_=131072`, `imgOptOperationCache: false` | 둘 다 없으면 12MP AVIF 48개에서 다시 시작했다. 앞의 것만 넣으면 최대 1,006MiB, 둘 다 넣으면 754MiB 다 |
+| 메모리 상한 | 1GB 로 시작하고 15단계에서 정한다 | 무거운 화면 일부를 넣은 이미지가 부하 중 최대 535MiB 를 썼다. 뼈대에 시험 화면 세 개만 넣은 이미지가 12MP 그림을 형식을 바꿔 가며 한꺼번에 줄일 때는 최대 1,017MiB 였다. 사이트를 옮기면 넘을 수 있다 |
+| 본문과 동시 요청 | nginx 가 본문은 2MB, 동시에 열린 요청은 IP 마다 32개로 막는다. 파일을 받는 경로만 10MB, 8개다. 주소를 인코딩해 이 제한을 지나가는 요청은 404 다 | 앱은 본문을 요청마다 메모리에 올린다. 제한이 없으면 한 사람이 쌓아 둔 본문으로 1GB 를 채운다 |
+| `MALLOC_ARENA_MAX=2` | 켠다 | 같은 부하에서 최대 메모리가 737MB 에서 535MB 로 줄었고 응답은 느려지지 않았다 |
+| 압축 | nginx 가 한다. `compress: false` | 한 번만 압축한다 |
+| 상태 확인 | `/api/health` | 멈춘 서버를 도커가 다시 띄우지는 않는다. 프로세스가 끝났을 때만 다시 띄운다 |
+| 종료 | 기다리는 시간 30초 | 보내던 응답과 `after()` 를 마친 뒤 끝난다 |
+| 오류 기록 | `src/instrumentation.ts` 가 시각, 호스트, 메서드, 쿼리를 뺀 경로, 라우트, digest 를 JSON 한 줄로 남긴다 | Next 의 기본 출력에는 어느 사이트인지 없다 |
+| 접속 기록 | nginx 가 시각, 호스트, IP, 메서드, 쿼리를 뺀 경로, 상태, 앱이 보낸 상태, 걸린 시간을 JSON 한 줄로 남긴다 | 앱은 접속 기록을 남기지 않는다. nginx 의 기본 형식에는 호스트가 없고 로그인 code 와 메일 인증 token 이 남는다 |
+
+- 메모리가 모자라 강제 종료된 일은 앱의 기록에 남지 않는다. 다시 뜬 뒤에는 `docker inspect` 의 `OOMKilled` 도 `false` 다. `RestartCount` 가 늘었는지 보고, 이유는 `docker events` 의 `oom` 과 `die`(137)로 확인한다.
+- 컨테이너를 새로 만들면 이전 컨테이너의 기록이 없어진다. 배포할 때 바꾸기 전에 `docker logs --timestamps` 를 파일로 남긴다. 배포 단계를 만드는 14단계에서 넣는다.
+- 그림 캐시에 전용 볼륨을 붙이면 최상위 폴더를 uid 1000, gid 1000 소유로 만든다. 새로 포맷한 볼륨은 root 소유이고 `lost+found` 가 있어 도커가 소유자를 바꾸지 않는다. 그대로 붙이면 응답은 200 이지만 캐시가 저장되지 않아 요청마다 그림을 다시 줄인다. 로그에 `EACCES` 가 나온다.
+- Next 는 draft mode 키 세 개를 빌드마다 만들어 `prerender-manifest.json` 에 적는다. 이 값을 아는 사람은 캐시를 건너뛸 수 있다. draft mode 를 쓰지 않으므로 nginx 가 그 쿠키와 머리글을 막고, 이미지는 비공개로 둔다.
+- 워크플로는 이미지를 만들고 검사만 한다. 올리는 단계는 받을 곳을 정한 뒤 14단계에서 만든다. GitHub 의 문서는 `GITHUB_TOKEN` 으로 만든 패키지가 레포의 공개 범위를 따른다고도 하고 처음에는 비공개라고도 한다. 한 번 공개한 패키지는 비공개로 되돌릴 수 없다.
+- 새 이미지로 바꾸면 이전 배포의 `_next/static` 이 사라진다. 그 전에 열어 둔 화면이 나중에 `import()` 로 코드를 부르면 404 가 나고 화면 전체가 오류 화면으로 바뀌어 입력하던 내용이 없어진다. `NEXT_DEPLOYMENT_ID` 는 이것을 막지 못한다. keyboard-studio 의 3D 보기와 scan-cropper 의 HEIC, TIFF 해석이 이렇게 코드를 부른다. 배포할 때 새 이미지의 `.next/static` 을 서버의 누적 폴더에 더하고 30일이 지난 파일을 지운다. nginx 는 그 폴더를 먼저 보고 없으면 앱으로 넘긴다. 이 방법은 [점검 기록](../../quality-assurance/2026-12-25-container.md)의 설정으로 확인했다. 배포 단계를 만드는 14단계에서 넣는다.
+- 그림 캐시의 디스크가 가득 차면 잘린 그림이 정상 캐시로 저장된다. 공간이 다시 생겨도 만료(4시간)까지 깨진 그림이 나간다. 로그에 `ENOSPC` 가 나오면 공간을 만들고 `image-cache` 볼륨을 비운 뒤 다시 시작한다. ETag 가 정상 그림과 같아서, 깨진 그림을 이미 받은 브라우저는 304 를 받는다. 그 브라우저는 캐시를 지워야 한다. 512MB 상한은 캐시의 크기만 막고 서버의 디스크가 차는 것은 막지 못한다.
+- `x-nextjs-rewritten-path` 에는 `/sites/<사이트>/...` 가 들어 있지만 지우지 않는다. 브라우저의 라우터가 이 값으로 경로의 변수를 읽는다.
+
+### 번들러 비교
+
+2026-12-25 에 Next 16.4.6 으로 쟀다. 임시 복사본에 trip 의 지구본과 본문 편집기와 여행 편집기, scan-cropper, keyboard-studio 의 3D, blog 의 OG 이미지, sharp, libsql, mysql2 를 넣고 standalone 으로 빌드했다. 옮기지 않은 화면이 많으므로 숫자는 두 번들러를 견주는 데만 쓴다.
+
+| 항목 | Turbopack | webpack |
+| --- | --- | --- |
+| 빌드 시간. Linux 4코어, 메모리 3.8GB 제한 | 20~26초 | 60~78초 |
+| 위 조건에서 메모리가 모자라 끝난 횟수 | 4번 중 1번 | 4번 중 2번 |
+| 빌드 시간. macOS, 제한 없음, 3번 | 11~13초 | 39~41초 |
+| 최대 메모리. macOS, 프로세스 합계 | 5.7~6.0GB | 4.7~4.9GB |
+| 결과물 크기 | 98MB | 108MB |
+| 첫 화면의 스크립트. trip, scan-cropper, keyboard-studio | 557, 254, 513KB | 622, 317, 561KB |
+| libsql 조회 | 된다 | 500. 네이티브 파일이 결과물에 없다 |
+
+- 두 번들러 모두 화면이 뜨고 하이드레이션 오류가 없다. 지구본, 3D 판, 편집기 입력, HEIC 와 TIFF 변환을 Chrome 으로 확인했다. OG 이미지, sharp, mysql2 조회도 둘 다 된다.
+- trip 의 Turbopack 빌드가 멈추던 일은 다시 나오지 않았다. macOS 에서 원본 trip 을 6번 빌드해 모두 끝났다. 멈춤은 2026-09-12 의 기록이고 원인은 찾지 않았다. 다시 멈추면 webpack 으로 바꾸고, 그때는 libsql 의 네이티브 파일을 `outputFileTracingIncludes` 에 적는다.
+- scan-cropper 는 `turbopack.rules` 없이 `@tailwindcss/postcss` 로 빌드하고 화면이 나온다.
+- 이미지를 만들 때는 `experimental.turbopackFileSystemCacheForBuild` 를 `false` 로 둔다. 기본값은 켜짐인데 `.next/cache` 를 보존하지 않으면 쓸 일이 없다. 켠 채로는 3.8GB 제한에서 3번 모두 메모리가 모자랐다. 표의 Turbopack 숫자는 끄고 잰 것이고 결과물 크기와 스크립트만 켜고 쟀다.
+- 메모리가 가장 많이 드는 때는 번들러가 떠 있는 채로 타입 검사를 하는 때다. 빌드하는 곳에 6GB 넘는 여유가 필요하므로 운영 서버에서는 빌드하지 않는다.
+- Turbopack 은 `import()` 로 부르는 HEIC 와 TIFF 해석 코드를 화면별 `react-loadable-manifest.json` 에 적지 않는다. 파일 이름은 그 화면의 코드 파일 안에 `static/chunks/` 로 시작하는 문자열로 있다. 서비스 워커의 저장 목록은 7단계에서 이것으로 만든다.
 
 ## 오래 걸리는 작업
 
@@ -698,6 +762,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - 원본 레포에 수정이 생기면 옮긴 쪽에 반영할 목록을 `docs/PROCESS.md` 에 적는다.
 - 파일을 옮기는 커밋과 포맷만 바꾸는 커밋을 나눈다.
 - hub 저장소의 `tools/compare` 와 이 레포의 `docs/utils/local-hub/stack.ts` 는 blog, calendar, resume, storage 를 `apps/` 경로로 읽는다. 루트에 `src/proxy.ts` 가 있는 동안에는 커밋 `3ceb6e3` 을 따로 받은 폴더를 읽게 한다. `apps/` 를 지우기 전에 앱 하나와 Host 기준으로 바꾼다. hub 쪽은 별도 worktree 에서 고친다.
+- 사이트를 옮길 때마다 빌드 출력에서 정적 화면(`○`, `●`)의 목록을 본다. 태그나 `revalidateSitePath` 로 갱신하는 데이터를 읽는 화면이 있으면 안 된다. 이유는 "캐시" 에 있다.
 - 개발 주소가 바뀌므로 `allowedDevOrigins`, better-auth 주소, storage 와 calendar 의 화면 점검 도구, `local-hub` 의 허용 주소를 함께 바꾼다.
 
 ## 구현 순서
@@ -750,10 +815,10 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 완료 기준:
 
-- [ ] 번들러가 하나로 정해지고 이유가 기록돼 있다
-- [ ] 만든 이미지에서 OG 이미지, sharp, libsql 조회가 동작한다
-- [ ] hub 를 끈 상태에서도 빌드가 끝난다
-- [ ] 빌드와 실행의 최대 메모리가 기록돼 있다
+- [x] 번들러가 하나로 정해지고 이유가 기록돼 있다
+- [x] 만든 이미지에서 OG 이미지, sharp, libsql 조회가 동작한다
+- [x] hub 를 끈 상태에서도 빌드가 끝난다
+- [x] 빌드와 실행의 최대 메모리가 기록돼 있다. [점검 기록](../../quality-assurance/2026-12-25-container.md)
 
 ## 4단계. 화면이 없는 공통 코드
 
@@ -817,6 +882,7 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 - 게시판, 프로필, 리치 텍스트, 업로드의 공통 조각을 두 사이트를 함께 보며 만든다.
 - 캐시 함수, 마이그레이션 폴더와 배포 단계, AI 작업, cron, 번역 파일을 옮긴다.
+- trip 의 업로드 route 는 용량과 함께 픽셀 수도 검사해 `next.config.ts` 의 상한(1,250만)을 넘는 그림을 거절한다. 받아 두면 줄이지 않은 원본이 나간다. 용량만으로는 막지 못한다. 25MP AVIF 가 897바이트일 수 있다.
 
 완료 기준:
 
@@ -873,7 +939,10 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 ## 14단계. 정리와 운영 설정
 
 - hub 의 비교 도구와 `local-hub` 를 새 구조로 바꾼 뒤 `apps/`, `packages/`, `vercel.json`, 쓰지 않는 자산과 패키지를 지운다.
-- 앱 문서를 합치고 nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron, 배포 전 작업을 만든다. PROCESS 의 C9, C10, C11 이다.
+- 앱 문서를 합치고 nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron, 배포 전 작업을 만든다. PROCESS 의 C9, C10, C11 이다. nginx 예시와 이미지를 만드는 워크플로는 3단계에서 만들었다. 실제 도메인을 넣고 배포 단계를 더한다.
+- 배포 단계는 컨테이너를 바꾸기 전에 이전 컨테이너의 `docker logs --timestamps` 를 파일로 남긴다. 컨테이너 밖에 보관하는 로그 드라이버를 써도 된다.
+- nginx 의 접속 기록과 `error_log`, 파일로 남긴 앱 기록의 보관 기간과 읽는 권한을 정한다. `error_log` 의 형식은 바꿀 수 없어 로그인 code 가 든 쿼리가 남을 수 있다.
+- 이미지를 레지스트리에 올리는 단계는 받을 곳을 정한 뒤 만든다. GitHub 의 패키지를 쓰면 사용자가 비공개 패키지를 먼저 만들고 이 레포에 쓰기 권한을 준다. 워크플로는 올리기 전에 패키지가 있고 비공개인지 확인하고, 아니거나 확인하지 못하면 실패한다. 패키지 조회 API 의 문서에는 `GITHUB_TOKEN` 이 적혀 있지 않으므로 되는지 먼저 시험한다.
 
 완료 기준:
 
@@ -882,17 +951,22 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 - [ ] 공통 파일 이름표와 Sharpening 대조표에 빈칸이 없다
 - [ ] 서버 cron 이 사이트별 Host 와 비밀 값으로 주소를 불러 성공한다
 - [ ] nginx 를 거친 응답에 `x-middleware-rewrite` 와 `x-nextjs-rewrite` 가 없고 `/_next/data/` 는 404 다
+- [ ] 배포한 뒤에도 이전 컨테이너의 앱 기록을 볼 수 있다
+- [ ] 이미지를 받는 곳이 비공개다. 공개로 바꾸면 워크플로가 올리지 않고 실패한다
+- [ ] 배포 전에 열어 둔 화면에서 keyboard-studio 의 3D 보기를 처음 열어도 동작하고, 입력하던 내용이 남아 있다
 
 ## 15단계. 비교와 전환
 
-- 0단계의 화면과 비교하고 부하를 주어 메모리 상한을 정한다.
+- 0단계의 화면과 비교하고 부하를 주어 메모리 상한을 정한다. 부하에는 12MP 그림 48~60개를 한꺼번에 최적화하는 경우를 넣는다. 형식은 3MB 에 가까운 progressive JPEG, 투명한 AVIF 4:4:4, 투명한 16비트 interlaced PNG 다. 한 컨테이너에 이어서 세 번 보낸다.
+- 디스크 여유가 줄거나 컨테이너의 재시작 횟수(`RestartCount`)가 늘면 알린다. 이전 이미지를 정리한다.
+- 그림 캐시를 크기가 고정된 전용 볼륨(512MB 보다 넉넉하게)에 둔다. 최상위 폴더를 uid 1000, gid 1000 소유로 만들고, 붙인 뒤 같은 그림을 두 번 요청해 두 번째의 `x-nextjs-cache` 가 HIT 인지 확인한다.
 - 사용자 확인을 받아 도메인을 하나씩 옮긴다. badge 의 예전 `vercel.app` 주소를 쓰는 README 를 먼저 바꾼다.
 - 관리 화면이 운영에서 동작한 뒤 hub 의 화면 코드를 지운다. PROCESS 의 C8 이다.
 
 완료 기준:
 
 - [ ] 사이트마다 비교 표가 채워졌고 차이마다 의도한 것인지 적혀 있다
-- [ ] 재시작과 되돌리기를 한 번씩 해 봤다
+- [ ] 재시작과 되돌리기를 한 번씩 해 봤다. 키를 바꾼 뒤라면 이전 키도 함께 되돌린다
 - [ ] 모든 도메인이 새 서버에서 나오고 Vercel 프로젝트로 오는 요청이 없다
 
 ## 정한 것
@@ -922,5 +996,6 @@ badge, calendar, resume, storage 는 사이트 이름이면서 데이터 이름�
 
 | 정할 것 | 추천 | 막히는 단계 |
 | --- | --- | --- |
+| 이미지를 받을 레지스트리 | ghcr.io 의 비공개 패키지. 사용자가 먼저 비공개로 만든다 | 14단계 |
 | luck 의 기준 마이그레이션을 운영에 기록하는 절차 | 구조가 같은지 확인하고 기록만 넣는다 | 12단계 |
 | iidx-rank 의 곡 목록 동기화를 외부로 옮길지 | 서버 cron 을 유지 | 없음 |

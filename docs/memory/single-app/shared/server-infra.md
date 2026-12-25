@@ -435,7 +435,12 @@ BLOG_IMAGE_HOST: string
 | `experimental.globalNotFound` | `true` | iidx-rank |
 | `experimental.serverActions.bodySizeLimit` | `'2mb'` | blog |
 | `skipTrailingSlashRedirect` | `true`. 끝 슬래시는 proxy 가 처리한다 | 새로 넣음 |
-| `images` | blog 의 크기와 형식. 보관 시간은 기본값. 허용 호스트는 "이미지 허용 호스트" 절을 따른다 | blog |
+| `compress` | `false`. 압축은 nginx 가 한다 | 새로 넣음 |
+| `cacheHandler` | `deploy/container/cache-handler.mjs`. 조회 결과와 화면을 메모리에만 저장한다 | 새로 넣음 |
+| `experimental.turbopackFileSystemCacheForBuild` | `false`. 켜면 이미지를 만들 때 메모리가 모자란다 | 새로 넣음 |
+| `experimental.imgOptMaxInputPixels` | 1,250만. 넘는 그림은 줄이지 않고 원본을 보낸다. 기본값에서는 작은 파일로 메모리를 채울 수 있다 | 새로 넣음 |
+| `experimental.imgOptOperationCache` | `false`. sharp 가 쓴 결과를 메모리에 남기지 않는다. 최적화한 그림은 디스크 캐시에 있다 | 새로 넣음 |
+| `images` | blog 의 크기와 형식. 보관 시간은 기본값, 디스크 상한은 512MB. 허용 호스트는 "이미지 허용 호스트" 절을 따른다 | blog |
 | `outputFileTracingIncludes` | OG 글꼴은 `/sites/*/og/**` 로 넣었다. keyboard-studio 의 원본 파일은 그 사이트를 옮길 때 넣는다 | blog |
 
 넣지 않는 것: `experimental.proxyClientMaxBodySize`, `cacheComponents`, `partialPrefetching`, `typedRoutes`, `withWorkflow`, scan-cropper 의 `turbopack` CSS 규칙, `headers`, `rewrites`.
@@ -445,7 +450,7 @@ BLOG_IMAGE_HOST: string
 - [ ] `agentRules` 를 빼면 `next dev` 가 루트 `AGENTS.md` 에 안내문을 써 넣는다. `apps/iidx-rank/AGENTS.md` 에 그 예가 있다
 - [x] `<사이트>.localhost` 는 `allowedDevOrigins` 에 적지 않아도 열린다. Next 가 `localhost` 와 그 아래 이름을 이미 허용한다
 - [ ] `proxyClientMaxBodySize` 의 기본값은 10MB 다. proxy 를 거친 요청의 본문이 이보다 크면 오류 없이 잘린 채 route 로 간다. 10MB 를 넘는 본문은 KiCad 렌더에만 있고 운영 서버에 KiCad 를 설치하지 않으므로 설정하지 않는다
-- [ ] nginx 의 본문 크기 제한은 10MB 를 넘지 않는다
+- [ ] nginx 의 본문 크기 제한은 10MB 를 넘지 않는다. 예시의 기본값은 2MB 이고 `/api/files`, `/api/uploads`, `/api/kicad/render` 만 10MB 다. 2MB 를 넘는 본문을 받는 주소가 생기거나 바뀌면 `deploy/nginx/app-locations.example.conf` 의 location 과 그 안의 `$request_uri` 검사를 함께 고친다
 - [ ] Server Action 의 본문 제한 2MB 와 `htmlLimitedBots` 는 모든 사이트에 걸린다. 첫 화면이 늦어지는 사이트가 없는지 본다
 - [ ] `outputFileTracingIncludes` 의 키를 `/sites/<사이트>/...` 로 고친다. OG 글꼴 파일이 컨테이너 이미지 안에 있다
 - [ ] keyboard-studio 의 렌더 route 에 `vendor/keyboard-studio/3dmodels` 가 들어 있다. `process.cwd()` 로 읽는 경로도 함께 고친다
@@ -573,6 +578,7 @@ detectImageMime(bytes: Uint8Array): ImageMime | null
 | 파일 | 내용 | 명령 |
 | --- | --- | --- |
 | `deploy/crontab` | 서버 cron 일정 | 없음 |
+| `scripts/strip-build-key.ts` | 결과물에서 Server Action 키 지우기. `Dockerfile` 이 부른다 | 없음 |
 | `scripts/check-env.ts` | 모든 사이트의 환경변수 검사 | `check:env` |
 | `scripts/prepare-deploy.ts` | 배포 전 작업을 차례로 실행 | `prepare:deploy` |
 | `scripts/iidx-rank/migrate.ts` | iidx-rank 마이그레이션 | `db:migrate:iidx-rank` |

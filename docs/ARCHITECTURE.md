@@ -56,7 +56,15 @@ b-hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 이력
 | `TRIP_R2_PUBLIC_BASE_URL` | 빌드할 때 `next.config.ts` 가 trip 그림의 허용 주소로 읽는다 | trip 의 그림이 나오지 않는다 |
 | `IMAGE_DEV_ORIGIN` | 로컬 검증에서만 넣는 개발용 그림의 출처(http 나 https). 빌드와 실행에 모두 넣는다. 운영 이미지의 빌드와 실행 환경에는 넣지 않는다 | 운영 그림의 호스트만 최적화한다 |
 
-테스트는 hub 주소와 `_SITE_URL` 을 지우고 시작하므로 `.env` 에 넣어도 결과가 같다.
+이미지를 만들고 실행할 때는 아래 이름도 쓴다.
+
+| 이름 | 쓰는 곳 | 비웠을 때 |
+| --- | --- | --- |
+| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | 만들 때는 BuildKit secret `server_actions_key`, 실행할 때는 환경변수. 두 값이 같아야 한다. 이전 이미지로 되돌릴 때는 그 이미지를 만든 키를 넣는다 | 만들 때 비우면 배포마다 action 의 id 가 바뀐다. 실행할 때 비우거나 다르면 모든 요청이 500 |
+| `SERVER_ACTIONS_FINGERPRINT` | 만들 때 넣는다. 위 키의 SHA-256 앞 12자리. 이미지에 남아 서버가 뜰 때 받은 키와 비교한다 | 키를 바꿔도 캐시 때문에 이전 키로 만든 이미지가 나올 수 있고, 다른 키로 띄워도 알아채지 못한다 |
+| `NEXT_DEPLOYMENT_ID` | 만들 때만. 배포마다 다른 값 | 배포 전의 화면이 새 배포를 알아채지 못한다 |
+
+테스트는 앞의 표에 있는 값들을 지우고 시작하므로 `.env` 에 넣어도 결과가 같다.
 
 합치기 전의 blog 와 resume 는 환경변수 없이 띄우면 운영 서버를 읽는다. 로컬에서 함께 띄울 때는 [local-hub](./utils/local-hub/README.md) 를 쓴다.
 
@@ -76,6 +84,8 @@ b-hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 이력
 | 포맷 검사 · 쓰기 | `bun run format:check` · `format` |
 | 개발 · 빌드 | `bun run dev` · `build`. 사이트는 `http://<사이트>.localhost:3000` 으로 연다 |
 | 빌드한 서버 실행 | `.next/standalone` 에 `public` 과 `.next/static` 을 복사하고 `HOSTNAME=localhost node server.js`. `NEXT_PUBLIC_HUB_API_URL` 에 hub 주소를 넣고 띄운다. 없으면 storage 가 모두 500 이다 |
+| 컨테이너로 띄우기 | `docker compose -f deploy/compose.example.yaml up --build --wait`. 키를 먼저 넣는다. 파일 위의 설명을 따른다. 주소는 `http://<사이트>.localhost:3600` |
+| 이미지 만들기 | GitHub Actions 의 "컨테이너 이미지" 를 손으로 실행한다. 만들고 검사만 한다. 올리거나 배포하지 않는다 |
 | 띄운 서버의 사이트별 응답과 화면 검사 | `bun docs/utils/site-check/check-sites.ts <주소>`. [설명](./utils/site-check/README.md) |
 | 합치기 전의 앱 개발 | `bun run --cwd apps/<앱> dev` |
 | 합치기 전의 앱 빌드 · 테스트 | `bun run --cwd apps/<앱> build` · `test` |
