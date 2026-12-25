@@ -63,8 +63,8 @@ describe('묶음 만들기', () => {
 
         await act(async () => fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'Vue 3' } }))
         await press('Copy all')
-        const lines = writeText.mock.lastCall?.[0].match(/!\[[^\]]*\]/g)
-        expect(lines).toEqual(['![TypeScript]', '![JavaScript]', '![React]', '![Svelte]', '![Next]', '![Docker]', '![Vue 3]'])
+        const names = [...(writeText.mock.lastCall?.[0].matchAll(/alt="([^"]*)"/g) ?? [])].map(([, name]) => name)
+        expect(names).toEqual(['TypeScript', 'JavaScript', 'React', 'Svelte', 'Next', 'Docker', 'Vue 3'])
         expect(showSuccess).toHaveBeenCalledWith('Copied 7 badges')
     })
 

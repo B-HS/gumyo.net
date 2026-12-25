@@ -7,7 +7,7 @@ export const OUTPUT_FORMATS = ['markdown', 'html', 'url'] as const
 
 export type OutputFormat = (typeof OUTPUT_FORMATS)[number]
 
-export const DEFAULT_OUTPUT_FORMAT: OutputFormat = 'markdown'
+export const DEFAULT_OUTPUT_FORMAT: OutputFormat = 'html'
 
 const HTML_DISPLAY_SCALE = 0.5
 const LINE_BREAK_PATTERN = /[\r\n]+/g

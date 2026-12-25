@@ -62,7 +62,7 @@ README 에 넣는 배지를 묶음으로 만들고 복사하는 사이트다. �
 
 - 묶음은 브라우저의 `localStorage` `badge:set:v1` 에만 저장한다. 맞는 값만 저장하고 결과도 저장된 묶음으로만 만든다. 테마는 `theme` 이다.
 - 처음 묶음은 TypeScript, JavaScript, React, Svelte, Next, Docker 다. `Start over` 는 고친 것이 있을 때만 확인을 받는다.
-- 처음 고른 결과 탭은 Markdown 이다. Markdown 과 URL 은 크기를 적을 수 없어 HTML 의 두 배로 보인다. HTML 로 바꿀지는 사용자의 답을 기다린다. `DEFAULT_OUTPUT_FORMAT` 하나만 바꾸면 된다.
+- 처음 고른 결과 탭은 HTML 이다(2026-12-25 사용자 결정). Markdown 과 URL 은 크기를 적을 수 없어 HTML 의 두 배로 보인다. 공개 프로필 README 의 배지 10개를 운영 주소와 새 앱에서 받아 비교했고, 크기와 모양이 같고 가장자리의 화소만 최대 3.6% 다르다.
 - Google Fonts 칸은 `serif`, `monospace` 같은 일반 이름을 받지 않는다. hub 가 Inter 로 그리기 때문이다.
 - 입력의 한도는 시안이 아니라 옛 앱의 값이다. 시안에 없던 옛 설정은 `Advanced` 에 모두 두었다.
 - 아이콘 여덟 개(Vue, Nuxt, Node.js, Express, Spring, GitHub, Tailwind, Sass)는 시안의 배경에서 보이지 않아 옅은 배경과 검은 글자로 바꿨다.
