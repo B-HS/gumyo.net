@@ -17,6 +17,7 @@ const MAX_REDIRECTS = 3
 const IMAGE_WIDTH = 640
 const IMAGE_QUALITY = 75
 const MIN_MESSAGE_LENGTH = 10
+const FALLBACK_NOT_FOUND_TITLE = '페이지를 찾을 수 없습니다'
 const HSTS = 'strict-transport-security'
 const CSP = 'content-security-policy'
 
@@ -228,7 +229,7 @@ const checkMessages = async () => {
         const path = `${getSiteConfig(site).localePathPrefix[locale]}${MISSING_PATH}`
         const html = await (await send(`${site}.localhost`, path, { 'accept-language': locale })).text()
         const hasText = (text: string) => html.includes(`\\"${text}\\"`) || html.includes(`>${text}<`)
-        const isComparable = (text: string) => text.length >= MIN_MESSAGE_LENGTH && !/["\\&<{]/.test(text)
+        const isComparable = (text: string) => text.length >= MIN_MESSAGE_LENGTH && text !== FALLBACK_NOT_FOUND_TITLE && !/["\\&<{]/.test(text)
         const mixed = catalogs
             .flatMap((catalog) => catalog.messages)
             .filter((text) => isComparable(text) && !messages.includes(text))

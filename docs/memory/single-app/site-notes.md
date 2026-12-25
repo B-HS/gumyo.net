@@ -683,29 +683,29 @@ calendar 와 storage 의 `utils.test.ts` 에 있는 `cn` 시험은 옮기지 않
 
 DB 와 배포에서 확인할 것:
 
-- [ ] SQL 6개, 스냅샷 6개, `_journal.json` 을 내용 그대로 옮겼다. 적용 여부를 journal 의 `when` 으로 판단하므로 다시 만들거나 합치지 않는다
-- [ ] `0004` 와 `0005` 의 SQL 에 손으로 넣은 데이터 채우기가 있다. 스냅샷에는 없어 다시 생성하면 사라진다
-- [ ] 마이그레이션과 관리자 지정을 빌드에서 빼고 배포 전 작업에 넣었다. 빠지면 새 컬럼 없이 앱이 뜬다
-- [ ] 운영에서 DB 주소나 인증 주소가 없으면 실패한다. 이름을 잘못 옮겼을 때 빈 로컬 DB 나 `localhost` 로 뜨지 않는다
+- [x] SQL 6개, 스냅샷 6개, `_journal.json` 을 내용 그대로 옮겼다. 적용 여부를 journal 의 `when` 으로 판단하므로 다시 만들거나 합치지 않는다
+- [x] `0004` 와 `0005` 의 SQL 에 손으로 넣은 데이터 채우기가 있다. 스냅샷에는 없어 다시 생성하면 사라진다
+- [x] 마이그레이션과 관리자 지정을 빌드에서 빼고 배포 전 작업에 넣었다. 빠지면 새 컬럼 없이 앱이 뜬다
+- [x] 운영에서 DB 주소나 인증 주소가 없으면 실패한다. 이름을 잘못 옮겼을 때 빈 로컬 DB 나 `localhost` 로 뜨지 않는다
 - [ ] 스크립트 네 개는 별도 프로세스로만 실행한다. 끝날 때 전역 DB 연결을 닫으므로 서버 안에서 부르면 연결이 끊긴다
-- [ ] 곡 목록 동기화 cron 이 UTC 18:00 에 iidx-rank 의 Host 와 비밀 값으로 불린다. Vercel 이 자동으로 붙이던 `Authorization` 머리글을 직접 넣는다
+- [x] 곡 목록 동기화 cron 이 UTC 18:00 에 iidx-rank 의 Host 와 비밀 값으로 불린다. Vercel 이 자동으로 붙이던 `Authorization` 머리글을 직접 넣는다
 - [ ] 진행 중인 동기화를 프로세스 변수로 막는다. 컨테이너를 여러 개 띄우면 DB 에 저장한 대기 시간만 남는다
 
 캐시에서 확인할 것:
 
-- [ ] `'use cache'` 7곳(`catalog.server.ts` 2, `profile.server.ts` 2, `board.server.ts`, `checker.server.ts`, `preferences.server.ts`)을 모두 바꿨다. `cacheTag` 와 `cacheLife` 는 설정을 끄면 예외를 던진다
-- [ ] 사용자 기록과 표시 설정의 캐시 키에 사용자 `id` 와 `_revision` 이 들어 있다. 쓰지 않는 인자처럼 보이지만 빼면 옛 기록이나 다른 사용자의 기록이 나온다
-- [ ] `stale` 과 `expire` 에 해당하는 값이 없다. 상수(`PREFERENCES_CACHE_*`, sitemap 캐시)를 재검증 주기 하나로 바꿨다
+- [x] `'use cache'` 7곳(`catalog.server.ts` 2, `profile.server.ts` 2, `board.server.ts`, `checker.server.ts`, `preferences.server.ts`)을 모두 바꿨다. `cacheTag` 와 `cacheLife` 는 설정을 끄면 예외를 던진다
+- [x] 사용자 기록과 표시 설정의 캐시 키에 사용자 `id` 와 `_revision` 이 들어 있다. 쓰지 않는 인자처럼 보이지만 빼면 옛 기록이나 다른 사용자의 기록이 나온다
+- [x] `stale` 과 `expire` 에 해당하는 값이 없다. 상수(`PREFERENCES_CACHE_*`, sitemap 캐시)를 재검증 주기 하나로 바꿨다
 - [ ] 표 화면의 뼈대가 바로 나온다. 실제 곡 수로 뼈대를 그리는데 이 값도 캐시에서 온다
 
 밖과 한 약속에서 확인할 것:
 
 - [ ] 크롬 확장 프로그램으로 기록을 가져온다. 도메인, `/import`, 채널 이름 `iidx-rank-import`, `X-Import-Channel` 머리글, 세션 응답의 모양을 바꾸지 않는다
-- [ ] 허용할 확장 프로그램의 출처 목록을 새 환경변수로 옮겼다. 공통 출처 검사로 바꾸면서 이 예외가 빠지지 않는다
+- [x] 허용할 확장 프로그램의 출처 목록을 새 환경변수로 옮겼다. 공통 출처 검사로 바꾸면서 이 예외가 빠지지 않는다
 - [ ] 저장된 게시글이 모두 열린다. 본문의 이미지 주소가 `/api/files/` 로 시작하는지 검사하므로 주소를 바꾸면 글이 통째로 보이지 않는다
-- [ ] 신뢰하는 출처는 사이트 표에 있는 주소와 확장 프로그램의 출처만 쓴다
-- [ ] 소셜 로그인이 이전과 같은 콜백 주소로 끝난다. better-auth 가 받는 경로가 `/sites/iidx-rank/...` 가 아닌지 확인한다
-- [ ] 인증 설정에 `onAPIError: { throw: true }` 와, 오류를 `toLoggableError` 로 줄여 기록하는 `logger` 가 모두 있다. 하나라도 빠지면 실패한 DB 쿼리의 인자(이메일, 비밀번호 해시, 세션 토큰)가 로그에 남는다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
+- [x] 신뢰하는 출처는 사이트 표에 있는 주소와 확장 프로그램의 출처만 쓴다
+- [x] 소셜 로그인이 이전과 같은 콜백 주소로 끝난다. better-auth 가 받는 경로가 `/sites/iidx-rank/...` 가 아닌지 확인한다
+- [x] 인증 설정에 `onAPIError: { throw: true }` 와, 오류를 `toLoggableError` 로 줄여 기록하는 `logger` 가 모두 있다. 하나라도 빠지면 실패한 DB 쿼리의 인자(이메일, 비밀번호 해시, 세션 토큰)가 로그에 남는다. 이유는 [인증 문서](./shared/auth-session.md)의 "자체 인증 서버의 공통 조각" 에 있다
 - [ ] 화면을 그리며 DB 를 읽는 서버 조회는 `unstable_rethrow` 다음에 오류를 `toApiError` 로 바꿔 던진다. 그대로 던지면 Next 가 쿼리의 인자까지 기록한다
 - [ ] 세션 응답에서 이메일과 토큰을 빼는 시험과 게임 아이디를 공개하지 않는 시험을 유지했다
 
@@ -713,12 +713,12 @@ DB 와 배포에서 확인할 것:
 
 - [ ] `body` 의 높이와 넘침 규칙을 이 사이트의 layout 에 유지했다. 홈, 설정, 프로필, 방침 화면이 이 값에 기대어 안쪽만 스크롤한다
 - [ ] 램프 색(`--iidx-*`), `--rail-chrome-height`, `--z-*`, `--checker-logo-opacity` 가 이 사이트의 CSS 에 있다. 빠지면 색과 고정 위치가 사라진다
-- [ ] `checker-*` 클래스를 바꾸면서 빈 화면의 높이와 배경을 다시 봤다. 레이어 밖 규칙이라 지금 Tailwind 클래스를 이기고 있다
-- [ ] 난이도표에서 모드와 필터를 바꾸고 다른 메뉴에 다녀와도 그대로다. 지금은 `cacheComponents` 가 이전 화면을 남겨 둬서 유지되고, 끄면 처음 값으로 돌아간다. 유지하는 방법(주소의 쿼리나 `(shell)` layout 위의 상태)은 9단계에서 정한다
-- [ ] 로고 34개가 나온다. `next/image` 에는 `/sites/iidx-rank/iidx-logo/...` 를 넘긴다
-- [ ] 메뉴의 현재 표시와 언어 전환이 공개 주소로 동작한다
+- [x] `checker-*` 클래스를 바꾸면서 빈 화면의 높이와 배경을 다시 봤다. 레이어 밖 규칙이라 지금 Tailwind 클래스를 이기고 있다
+- [x] 난이도표에서 모드와 필터를 바꾸고 다른 메뉴에 다녀와도 그대로다. 지금은 `cacheComponents` 가 이전 화면을 남겨 둬서 유지되고, 끄면 처음 값으로 돌아간다. 유지하는 방법(주소의 쿼리나 `(shell)` layout 위의 상태)은 9단계에서 정한다
+- [x] 로고 34개가 나온다. `next/image` 에는 `/sites/iidx-rank/iidx-logo/...` 를 넘긴다
+- [x] 메뉴의 현재 표시와 언어 전환이 공개 주소로 동작한다
 - [ ] `widgets/user-page/user-page-tabs.ts` 의 `labelKey` 타입에 `'tabOverview' | 'tabRecords'` 를 직접 적었다. 지금처럼 문구 타입에서 `tab` 으로 시작하는 키를 고르면 trip 의 `profile.tabs` 가 섞여 `user-page.tsx` 의 타입 검사가 실패한다
-- [ ] 사용자가 바뀌면 조회 캐시를 비우는 처리와 `IdentityTransitionProvider` 를 layout 에 유지했다. 없으면 여러 화면이 예외를 던진다
+- [x] 사용자가 바뀌면 조회 캐시를 비우는 처리와 `IdentityTransitionProvider` 를 layout 에 유지했다. 없으면 여러 화면이 예외를 던진다
 - [ ] 주소의 `error` 값을 로그인 오류로 읽는 안내는 iidx-rank 의 셸에만 있다
 - [ ] 프로필 화면을 감싼 `Suspense` 를 유지했다
 - [ ] 개인정보처리방침의 호스팅, 통계, 쿠키 이름, 시행일을 세 언어에서 함께 고쳤다. 도메인을 옮기는 날에 맞춘다

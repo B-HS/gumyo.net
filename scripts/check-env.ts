@@ -3,6 +3,13 @@ type EnvCheck = { site: string; read: () => unknown }
 const ENV_CHECKS: readonly EnvCheck[] = [
     { site: 'blog', read: async () => (await import('@shared/blog/server/env')).getEnv() },
     { site: 'luck', read: async () => (await import('@shared/luck/server/env')).getLuckEnv() },
+    {
+        site: 'iidx-rank',
+        read: async () => {
+            const { getDatabaseEnv, getEnv } = await import('@shared/iidx-rank/server/env')
+            return { ...getDatabaseEnv(), ...getEnv() }
+        },
+    },
 ]
 
 /**
