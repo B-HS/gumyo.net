@@ -3,6 +3,7 @@ import { Glob } from 'bun'
 import { getSiteConfig, getSiteRoot, SITE_IDS, SITES, type SiteId } from '@shared/constants/site'
 import type { SiteTheme } from '@shared/constants/site-theme'
 import { type Locale, LOCALES } from '@shared/i18n/locale'
+import { SHARPENING_LABELS } from '@shared/i18n/sharpening-labels'
 
 const DEFAULT_BASE_URL = 'http://localhost:3000'
 const PUBLIC_DIR = resolve(import.meta.dir, '../../../public')
@@ -230,9 +231,10 @@ const checkMessages = async () => {
         const html = await (await send(`${site}.localhost`, path, { 'accept-language': locale })).text()
         const hasText = (text: string) => html.includes(`\\"${text}\\"`) || html.includes(`>${text}<`)
         const isComparable = (text: string) => text.length >= MIN_MESSAGE_LENGTH && text !== FALLBACK_NOT_FOUND_TITLE && !/["\\&<{]/.test(text)
+        const componentLabels = listTexts(SHARPENING_LABELS[locale])
         const mixed = catalogs
             .flatMap((catalog) => catalog.messages)
-            .filter((text) => isComparable(text) && !messages.includes(text))
+            .filter((text) => isComparable(text) && !messages.includes(text) && !componentLabels.includes(text))
             .filter(hasText)
 
         check(messages.filter(isComparable).some(hasText), `${site}${path}: 자기 문구가 없다`)
