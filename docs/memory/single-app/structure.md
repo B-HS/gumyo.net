@@ -56,7 +56,6 @@
 | `tests/scripts/` | `scripts/` 의 시험 |
 | `tests/app/<사이트>/` | 라우트와 메타데이터 시험 |
 | `tests/fixtures/`, `tests/support/` | 시험 자료와 도우미. 사이트 것은 그 아래의 `<사이트>/` |
-| `docs/assets/` | README 에 넣는 그림 |
 | `docs/utils/visual-qa/` | 화면 점검 도구 |
 | `docs/utils/site-check/` | 띄운 서버의 사이트별 응답과 브라우저 오류 검사 |
 
