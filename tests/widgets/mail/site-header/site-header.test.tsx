@@ -40,7 +40,10 @@ const createProvider = (status: AiConnectionStatus): AiProvider => ({
     statusDetail: null,
     displayName: 'Ollama',
     lastUsedAt: null,
+    lastRefreshedAt: null,
+    modelsFetchedAt: null,
     createdAt: '2026-01-15T10:00:00Z',
+    updatedAt: null,
 })
 
 const renderHeader = (changes: HeaderChanges = {}) => {

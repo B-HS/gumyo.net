@@ -7,7 +7,7 @@ import { type FC, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import { Toggle } from '@sharpening/core/components/toggle'
-import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query'
+import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import type { AiProviderName } from '@entities/ai/ai.type'
 import {
     aiSessionMessagesQueryOptions,

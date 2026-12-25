@@ -22,7 +22,7 @@ import { AccountSwitcher } from '@features/mail/account-switcher/account-switche
 import { SearchBox } from '@features/mail/search-box/search-box'
 import { useRecentSearches } from '@features/mail/search-box/use-recent-searches'
 import { ThemeCell } from '@features/mail/theme-cell/theme-cell'
-import { aiProvidersQueryOptions } from '@entities/ai/ai.query'
+import { aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { formatRelativeTime } from '@shared/mail/lib/format-date'
 
