@@ -72,6 +72,10 @@ const postFacetsSchema = z.object({
 
 export type PostFacets = z.infer<typeof postFacetsSchema>
 
+export type PostListSort = 'createdAt' | 'publishedAt' | 'updatedAt' | 'views'
+
+export type PostListOrder = 'asc' | 'desc'
+
 export type PostListStatus = 'all' | 'published' | 'scheduled' | 'draft' | 'hidden' | 'revising'
 
 type BooleanQueryValue = 'true' | 'false'

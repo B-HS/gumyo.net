@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { type AiChatMessage, aiModelSchema, aiProviderSchema } from '@entities/ai/ai.type'
-import { createApiDataSchema, createPathIdSchema } from '@shared/api/api-envelope'
+import { type AiChatMessage, type AiConnectInput, aiModelSchema, type AiProviderChanges, aiProviderSchema } from '@entities/ai/ai.type'
+import { createApiDataSchema, createPathIdSchema, entityIdSchema } from '@shared/api/api-envelope'
 import { ApiError, toNetworkError } from '@shared/api/api-error'
-import { clientFetch, fetchHub, sendBrowserRequest } from '@shared/api/client-fetch'
+import { clientFetch, fetchHub, type HubRequest, sendBrowserRequest } from '@shared/api/client-fetch'
 import { createRequestInit } from '@shared/api/create-request-init'
 import { createHubUrl } from '@shared/api/hub-url'
 import { parseApiResponse } from '@shared/api/parse-api-response'
@@ -15,6 +15,7 @@ type AiChatRequest = { provider: string; modelId: string; messages: AiChatMessag
 export const AI_STREAM_INTERRUPTED_CODE = 'AI_STREAM_INTERRUPTED'
 
 const AI_PATH = '/api/ai'
+const PROVIDERS_PATH = `${AI_PATH}/providers`
 const PROVIDER_MAX_LENGTH = 50
 const EVENT_STREAM_MEDIA_TYPE = 'text/event-stream'
 const FRAME_SEPARATOR = '\n\n'
@@ -23,20 +24,37 @@ const DATA_FIELD = 'data:'
 const DEFAULT_EVENT_NAME = 'message'
 
 const providerPathSchema = createPathIdSchema(PROVIDER_MAX_LENGTH)
+const providerApiSchema = createApiDataSchema(aiProviderSchema)
 const providerListApiSchema = createApiDataSchema(z.array(aiProviderSchema))
 const modelListApiSchema = createApiDataSchema(z.array(aiModelSchema))
+const deletedApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
 const deltaSchema = z.object({ text: z.string() })
 const streamErrorSchema = z.object({ code: z.string(), message: z.string() })
 
-const createModelsUrl = (provider: string, suffix = '') =>
-    createHubUrl(`${AI_PATH}/${encodeURIComponent(providerPathSchema.parse(provider))}/models${suffix}`)
+const createModelsPath = (provider: string) => `${AI_PATH}/${encodeURIComponent(providerPathSchema.parse(provider))}/models`
 
-export const getAiProviders = () => fetchHub(`${AI_PATH}/providers`, providerListApiSchema)
+const createProviderUrl = (id: number) => createHubUrl(`${PROVIDERS_PATH}/${entityIdSchema.parse(id)}`)
 
-export const getAiModels = async (provider: string) => clientFetch(createModelsUrl(provider), modelListApiSchema)
+export const getAiProviders = (request: HubRequest = fetchHub) => request(PROVIDERS_PATH, providerListApiSchema)
+
+export const getAiModels = async (provider: string, request: HubRequest = fetchHub) => request(createModelsPath(provider), modelListApiSchema)
+
+/**
+ * Connects a provider, or replaces the credentials of its connection. The hub asks the provider first, so it can take several seconds.
+ * Refused credentials fail with `AI_CREDENTIALS_INVALID`, whose status is 401 although the visitor is still logged in.
+ */
+export const connectAiProvider = (input: AiConnectInput) =>
+    clientFetch(createHubUrl(PROVIDERS_PATH), providerApiSchema, { method: 'POST', body: input })
+
+export const updateAiProvider = async (id: number, changes: AiProviderChanges) =>
+    clientFetch(createProviderUrl(id), providerApiSchema, { method: 'PATCH', body: changes })
+
+export const deleteAiProvider = async (id: number) => {
+    await clientFetch(createProviderUrl(id), deletedApiSchema, { method: 'DELETE' })
+}
 
 export const refreshAiModels = async (provider: string) => {
-    await clientFetch(createModelsUrl(provider, '/refresh'), modelListApiSchema, { method: 'POST' })
+    await clientFetch(createHubUrl(`${createModelsPath(provider)}/refresh`), modelListApiSchema, { method: 'POST' })
 }
 
 const listFieldValues = (lines: readonly string[], field: string) =>

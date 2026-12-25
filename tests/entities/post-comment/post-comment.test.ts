@@ -64,8 +64,8 @@ describe('로그인한 사람의 댓글', () => {
 describe('관리자의 댓글 목록', () => {
     test('검색어를 q 로 보내고 탈퇴한 사람과 지워진 글의 댓글도 받는다', async () => {
         const records = [
-            { ...RECORD, postTitle: '첫 글', userEmail: 'hong@example.com' },
-            { ...RECORD, commentId: 2, postTitle: null, userName: null, userEmail: null },
+            { ...RECORD, postTitle: '첫 글', userEmail: 'hong@example.com', isModerated: true, isSecret: false },
+            { ...RECORD, commentId: 2, postTitle: null, userName: null, userEmail: null, isModerated: false, isSecret: true },
         ]
         hub.answerPage(records)
 
@@ -77,6 +77,12 @@ describe('관리자의 댓글 목록', () => {
             url: `/api/blog/admin/comments?page=2&q=${encodeURIComponent('광고')}&postId=7&userId=user-1&isHide=false`,
             cookie: LOGIN_COOKIE,
         })
+    })
+
+    test('숨김과 비밀을 나눠 주지 않는 옛 응답은 둘 다 아닌 것으로 읽는다', async () => {
+        hub.answerPage([{ ...RECORD, postTitle: '첫 글', userEmail: null }])
+
+        expect((await getAdminCommentList({ page: 1 })).data).toMatchObject([{ isHide: true, isModerated: false, isSecret: false }])
     })
 })
 

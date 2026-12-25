@@ -88,10 +88,10 @@ export const calendarEventListInfiniteQueryOptions = (query: Omit<CalendarEventL
         getNextPageParam: ({ pagination: { page, totalPages } }) => (page < totalPages ? page + 1 : undefined),
     })
 
-export const calendarEventQueryOptions = (id: string) =>
+export const calendarEventQueryOptions = (id: string, request?: HubRequest) =>
     queryOptions({
         queryKey: QUERY_KEY.HUB_CALENDAR.SOURCE_EVENTS.DETAIL(id),
-        queryFn: () => getEvent(id),
+        queryFn: () => getEvent(id, request),
     })
 
 export const calendarGroupsQueryOptions = (request?: HubRequest) =>
@@ -100,10 +100,10 @@ export const calendarGroupsQueryOptions = (request?: HubRequest) =>
         queryFn: () => getGroups(request),
     })
 
-export const calendarSubscriptionQueryOptions = () =>
+export const calendarSubscriptionQueryOptions = (request?: HubRequest) =>
     queryOptions({
         queryKey: QUERY_KEY.HUB_CALENDAR.SUBSCRIPTION,
-        queryFn: getSubscription,
+        queryFn: () => getSubscription(request),
     })
 
 export const useCalendarEvents = (range: DateRange) => useQuery(calendarEventsQueryOptions(range))

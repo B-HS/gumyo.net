@@ -157,6 +157,74 @@ describe('일정 조회', () => {
         await expect(getEvent('..')).rejects.toThrow()
         expect(calls).toHaveLength(1)
     })
+
+    test('일정 하나도 서버에서는 넘겨받은 요청 함수로 읽고 만든 시각과 고친 시각을 준다', async () => {
+        const calls = stubHub(() => createDataResponse(eventResponse))
+        const times = { createdAt: '2026-03-01T00:00:00.000Z', updatedAt: '2026-03-02T00:00:00.000Z' }
+        const request: HubRequest = async (_path, schema) => schema.parse({ success: true, data: { ...eventResponse, ...times } })
+
+        expect(await getEvent('e1', request)).toMatchObject(times)
+        expect(calls).toEqual([])
+    })
+})
+
+describe('일정 검색', () => {
+    test('조건을 쿼리로 보내고 원본, 다음 회차, 쪽을 돌려준다', async () => {
+        const pagination = { page: 2, limit: 20, total: 21, totalPages: 2 }
+        const calls = stubHub(() => Response.json({ success: true, data: [{ ...eventResponse, nextOccurrence: null }], pagination }))
+
+        const query = { q: '회의 & 점심', groupId: UNGROUPED, isRecurring: false, sort: 'start', order: 'asc', page: 2, limit: 20 } as const
+        expect(await getEventList(query)).toMatchObject({ data: [{ id: 'e1', endDate: '2026-03-16', nextOccurrence: null }], pagination })
+        const url = new URL(calls[0]?.path ?? '', 'https://hub.test')
+        expect(url.pathname).toBe('/api/calendar/events/search')
+        expect(Object.fromEntries(url.searchParams)).toEqual({
+            q: '회의 & 점심',
+            groupId: 'none',
+            isRecurring: 'false',
+            sort: 'start',
+            order: 'asc',
+            page: '2',
+            limit: '20',
+        })
+    })
+})
+
+describe('반복 범위', () => {
+    const changes = { startDate: '2026-04-07', endDate: '2026-04-07', isAllDay: true }
+
+    test.each(['one', 'following', 'all'] as const)('%s 와 회차의 날짜를 수정은 본문, 삭제는 쿼리로 보낸다', async (scope) => {
+        const calls = stubHub(({ method }) => (method === 'DELETE' ? new Response(null, { status: 204 }) : createDataResponse(eventResponse)))
+        const target = { scope, occurrenceDate: '2026-04-06' }
+
+        await updateEvent('e1', changes, target)
+        await deleteEvent('e1', target)
+        expect(calls.map(({ method, path, body }) => [method, path, body])).toEqual([
+            ['PATCH', '/api/calendar/events/e1', { ...changes, endDate: '2026-04-08', ...target }],
+            ['DELETE', `/api/calendar/events/e1?scope=${scope}&occurrenceDate=2026-04-06`, undefined],
+        ])
+    })
+
+    test('검색으로 찾은 반복 일정은 첫 회차가 아니라 다음 회차를 가리킨다', async () => {
+        const pagination = { page: 1, limit: 20, total: 1, totalPages: 1 }
+        const found = { ...eventResponse, rrule: { freq: 'WEEKLY' }, nextOccurrence: '2026-04-06' }
+        const calls = stubHub(({ method }) =>
+            method === 'GET' ? Response.json({ success: true, data: [found], pagination }) : createDataResponse(eventResponse),
+        )
+
+        const { data } = await getEventList({ q: '회의' })
+        const [occurrence] = data.map((event) => toOccurrence(event, event.nextOccurrence ?? event.startDate))
+        await updateEvent('e1', { title: '새 회의' }, { scope: 'one', occurrenceDate: occurrence?.occurrenceDate ?? '' })
+        expect(calls[1]?.body).toEqual({ title: '새 회의', scope: 'one', occurrenceDate: '2026-04-06' })
+    })
+
+    test('날짜가 틀린 범위는 전체를 바꾸는 요청으로 나가지 않는다', async () => {
+        const calls = stubHub(() => createDataResponse(eventResponse))
+        const target: OccurrenceTarget = { scope: 'one', occurrenceDate: '' }
+
+        await expect(updateEvent('e1', changes, target)).rejects.toThrow()
+        await expect(deleteEvent('e1', target)).rejects.toThrow()
+        expect(calls).toEqual([])
+    })
 })
 
 describe('일정 검색', () => {

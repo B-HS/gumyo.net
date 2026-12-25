@@ -1,7 +1,11 @@
 import { z } from 'zod'
 import { countSchema, createApiDataSchema, entityIdSchema } from '@shared/api/api-envelope'
 
-export const CATEGORY_ERROR_CODE = { NOT_FOUND: 'BLOG_CATEGORY_NOT_FOUND' } as const
+export const CATEGORY_ERROR_CODE = {
+    NOT_FOUND: 'BLOG_CATEGORY_NOT_FOUND',
+    DUPLICATE: 'BLOG_CATEGORY_DUPLICATE',
+    HAS_POSTS: 'BLOG_CATEGORY_HAS_POSTS',
+} as const
 
 export const CATEGORY_NAME_MAX_LENGTH = 255
 
@@ -26,3 +30,5 @@ export const adminCategoryListApiSchema = createApiDataSchema(z.object({ categor
 )
 
 export const categoryMutationApiSchema = createApiDataSchema(categorySchema)
+
+export const categoryDeleteApiSchema = createApiDataSchema(categorySchema.pick({ categoryId: true }))

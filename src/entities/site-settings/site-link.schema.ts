@@ -60,10 +60,13 @@ export type AdminSiteLink = z.infer<typeof adminSiteLinkSchema>
 
 export const invalidSiteLinkSchema = z.object({
     id: entityIdSchema,
+    slug: z.string(),
     section: z.string(),
     label: z.string(),
     href: z.string(),
     icon: z.string(),
+    sortOrder: z.number().int(),
+    isHide: z.boolean(),
     reason: z.string(),
 })
 

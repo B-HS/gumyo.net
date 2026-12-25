@@ -270,3 +270,61 @@
 | `src/features/web-resume/editable-item-list.tsx` | `Badge` | `EditableText`, `EditIconButton` | `Badge` 는 높이 20px 와 11px 로 고정이라 이력서의 줄 높이가 바뀐다 |
 | `src/features/web-resume/section-header.tsx` | `Separator` | `Separator` | 제출용 이력서의 제목 크기(18px, 굵기 800)를 유지한다 |
 | `src/features/web-resume/{header-list,introduce,section,work-experience,personal-projects,skills,additional-experience}.tsx` | 없음 | `ExternalAnchor`(`section.tsx` 의 프로젝트 링크) | 제출용 이력서라 원본의 배치와 글자를 유지한다 |
+
+## gumyo 관리 화면
+
+기준은 `@sharpening/core` 1.1.0 이다. 같은 이유로 만든 조각은 한 줄에 묶었다. 모양은 Sharpening 의 운영 관리 콘솔 예시를 따른다.
+
+### 조각
+
+| 파일 | 가장 가까운 Sharpening | 안에서 쓰는 것 | 직접 만든 이유와 못 쓰는 속성 |
+| --- | --- | --- | --- |
+| `src/features/gumyo/resource-table/{resource-table,resource-table-skeleton,sort-head}.tsx` | `DataTable` | `RowTable`, `Table` 의 조각, `Checkbox`, `Skeleton`, `RefreshRegion`, `EmptyState`, `LoadError`, `LinkPending` | `DataTable` 은 받은 행만 정렬하고 행 선택이 없다. 이 표는 쪽마다 hub 가 정렬하므로 머리가 주소를 바꾸는 링크다. 좁은 폭에서 먼저 보일 열, 불러오는 중과 빈 결과와 실패도 여기서 정한다 |
+| `src/features/gumyo/list-toolbar/{list-toolbar,list-select.client,list-date-range.client,list-toggle-group}.tsx` | `ToggleGroup`, `NativeSelect` | `FilterBar`, `SearchForm`, `ConditionBar`, `OptionSelect`, `DateInput`, `BarLinkGroup` | 고른 조건을 주소에 쓰고 첫 쪽으로 돌아가는 규칙을 한 곳에 둔다 |
+| `src/features/gumyo/list-footer/list-footer.tsx` | `Pagination` | `BottomBar` 안의 `PageNav`, `CountText` | 전체 수와 지금 범위를 함께 보이는 40px 하단 바의 내용이 없다 |
+| `src/features/gumyo/quick-view/quick-view.tsx` | `Sheet` | `BarSheet`, `FactList`, `Button` | 목록에서 여는 속성 패널의 머리, 속성, "전체 보기" 의 배치를 한 곳에 둔다 |
+| `src/features/gumyo/search-picker/search-picker.client.tsx` | `Combobox` | `OptionCombobox` | 받은 항목만 거르는 상자가 아니라 입력할 때마다 hub 에서 찾아야 한다. 고른 값은 주소에 있고 목록에 없을 수 있다 |
+| `src/features/gumyo/console-tabs/console-tabs.tsx` | `Tabs` | `BarLinkGroup` | 탭이 주소가 다른 화면이라 링크여야 한다. 권한이 없는 탭은 그리지 않는다 |
+| `src/features/gumyo/console-{error,forbidden,loading}/*.tsx` | `Empty`, `Skeleton` | `PageFrame`, `LoadError`, `EmptyState`, `ListSkeleton`, `Button` | 사이드바와 제목 막대를 남긴 채 본문만 오류, 권한 안내, 뼈대로 바꾼다 |
+| `src/features/gumyo/neighbor-nav/neighbor-nav.tsx` | `Pagination` | `BarIconButton` | 쪽이 아니라 레코드의 앞뒤로 간다. 전체에서의 순서를 보이고 막힌 이유를 툴팁으로 알린다 |
+| `src/features/gumyo/record-detail/{record-header,record-columns,record-actions,record-missing}.tsx` | `Item`, `Card` | `FactTiles`, `FactList`, `Section`, `RowList`, `ListRow`, `BusyButton`, `PageNotice` | 레코드 상세의 틀이 없다. `Card` 는 네 변의 테두리가 있어 1px 선 한 겹이 두 겹이 된다 |
+| `src/features/gumyo/split-view/{split-view,split-pane}.tsx` | `ResizableSplit` | `PageFrame` | `ResizableSplit` 은 폭을 끌어서 바꾸고 좁은 화면에서도 두 칸이다. 목록은 360px 로 고정하고 1024px 미만에서는 한쪽만 보인다 |
+| `src/features/gumyo/paired-list/paired-list.tsx` | `Item` | `Section`, `RowList`, `BottomBar`, `EmptyState` | 나란한 두 목록의 행 수와 맺음 줄을 맞추는 컴포넌트가 없다 |
+| `src/features/gumyo/editor-detail/{editor-layout,editor-section}.tsx` | `Field` | `PageFrame` | 왼쪽의 구역 이름, 가운데 입력, 오른쪽 속성 열, 스크롤 밖의 저장 막대를 잇는 틀이 없다 |
+| `src/features/gumyo/json-editor/json-editor.client.tsx` | `Editor`, `CodeBlock` | `Textarea`, `Marker`, `SectionBar`, `CountText`, `Button` | 코드 편집기가 없다. `Editor` 는 마크다운용이고 `CodeBlock` 은 고칠 수 없다. 줄 번호와 틀린 줄로 가는 목록이 필요하다. 의존성을 늘리지 않으려고 고정폭 입력란에 줄 번호를 붙였다 |
+| `src/features/gumyo/hourly-chart/hourly-chart.tsx` | `Chart` | `Section`, `SegmentedControl`, `Tooltip`, `RowTable`, `Table` 의 조각, `CountText` | `Chart` 는 가로 막대뿐이다. 24시간을 가로축에 두고 실패를 겹쳐 보이는 세로 막대가 없다 |
+| `src/features/gumyo/credential-issue-dialog/credential-issue-dialog.client.tsx` | `Dialog` | `SubmitDialog`, `ConfirmDialog`, `IssuedSecret` | 입력, 발급한 값 보이기, 닫기 전 확인이 이어지는 창이 없다. 값은 창이 닫히면 사라지고 다른 곳에 남지 않는다 |
+| `src/features/gumyo/copy-field/copy-field.client.tsx` | `InputGroup` | `InputGroup`, `InputGroupAddon`, `Input`, `Button` | 가린 값을 보지 않고도 복사한다. 값이 바뀌면 다시 가린다 |
+| `src/features/gumyo/quota-input/quota-input.tsx` | `InputGroup` | `InputGroup`, `Input`, `FormField`, `OptionSelect` | 숫자와 단위를 한 값으로 잇는 입력이 없다. 이미 쓴 양보다 작으면 경고한다 |
+| `src/features/gumyo/usage-meter/usage-meter.tsx` | `Progress` | `LabeledProgress` | 표의 한 칸에 들어가는 크기와 80%, 100% 에서 바뀌는 색을 정한다 |
+| `src/features/gumyo/status-badge/status-badge.tsx` | `Marker` | `Marker` | 상태의 색과 글자를 한 표에서 고른다. 색만으로 뜻을 알리지 않는다 |
+| `src/features/gumyo/{severity-badge,user-status,ai-connection,drive-label,request-table,resume-label,mail-account}` 의 상태 배지 | `Marker` | `StatusBadge`, `Timestamp` | hub 의 코드마다 한국어 이름과 색을 정한다. 목록, 빠른 보기, 상세가 같은 배지를 쓴다 |
+| `src/features/gumyo/user-role/user-role-badges.tsx` | `Badge` | `Badge` | 쉼표로 이어진 역할을 배지 여러 개로 나눈다 |
+| `src/features/gumyo/user-cell/user-cell.tsx` | `UserCard` | 없음 | 표의 한 칸이다. 볼 권한이 있을 때만 상세로 가는 링크가 되고 이메일이 가려져 오면 비운다 |
+| `src/features/gumyo/group-label/group-label.tsx` | `Badge` | `ColorSwatch` | 일정 그룹의 색과 이름이다. 아홉 색 밖의 옛 값도 글자와 함께 그린다 |
+| `src/features/gumyo/event-period/event-period.tsx` | 없음 | 없음 | 일정의 시계 값을 바꾸지 않고 보인다. `Timestamp` 는 한국 시각으로 바꾼다 |
+| `src/features/gumyo/drive-label/storage-tier-text.tsx` | 없음 | 없음 | hub 의 저장 위치 값을 이름으로 바꾼 글자다 |
+| `src/features/gumyo/{request-table/request-columns,resume-table/resume-columns}.tsx` | `DataTable` 의 열 | `Timestamp`, `UserCell`, 상태 배지 | 본인과 관리자, 여러 기록 화면이 함께 쓰는 열을 한 번만 정한다 |
+| `src/features/gumyo/mail-account/{mail-server-fields.client,mail-server-field-group.client}.tsx` | `Field` | `FormField`, `Input`, `SwitchField` | 받는 서버와 보내는 서버의 같은 입력 묶음이다. 연결 창과 연결 정보 변경 창이 함께 쓴다 |
+| `src/features/gumyo/mail-account/{mail-folder-list,mail-sync-log-rows,mail-test-result}.tsx` | `Item` | `ListRow`, `CountText`, `Timestamp`, 상태 배지 | 본인과 관리자의 메일 계정 상세가 함께 쓰는 줄이다 |
+
+### 화면
+
+| 파일 | 가장 가까운 Sharpening | 안에서 쓰는 것 | 직접 만든 이유와 못 쓰는 속성 |
+| --- | --- | --- | --- |
+| `src/widgets/gumyo/app-shell/{console-shell,console-account}.client.tsx` | `Sidebar` | `AppShell`, `SidebarNav`, `SidebarFooter`, `BrandLink`, `AccountMenu` | `Sidebar` 는 넓은 화면과 휴대폰의 메뉴를 두 번 그린다. 이름과 초점이 겹치고, 접힌 상태를 쿠키로 넘길 수 없다 |
+| `src/widgets/gumyo/app-shell/{console-command,console-command-trigger}.client.tsx` | `Command`, `SidebarNavItem` | `Command`, `Dialog`, `SidebarNavItem`, `Tooltip`, `ShortcutKbd` | 볼 수 있는 메뉴와 탭만 넣고, 휴대폰에서는 메뉴 시트를 먼저 닫는다 |
+| `src/widgets/gumyo/console-page/console-page.tsx` | 없음 | `PageFrame`, `ConsoleTabs` | 목록 화면의 제목, 탭, 거르기, 표, 하단 바의 순서를 정한다 |
+| `src/widgets/gumyo/{console-access/with-console-access,prefetch-queries/prefetch-queries}.tsx` | 없음 | `PageFrame`, `ConsoleForbidden` | 모양이 없다. 권한을 확인하고 서버에서 미리 읽는다 |
+| `src/widgets/gumyo/{user-filter/user-filter,comment-list/post-filter,mail-sync/sync-account-filter}.client.tsx` | `Combobox` | `SearchPicker` 나 `OptionCombobox` | 사용자, 글, 메일 계정을 이름으로 찾아 번호를 주소에 넣는다 |
+| `src/widgets/gumyo/{user-list,session-list,api-token-list,post-list,comment-list,taxonomy-list,image-list,follow-list,log-event-list,request-log-list,weather-log-list,metrics-token-list,mail-upload-list,calendar-admin,drive-admin,spotify-admin,ai-admin,weather-admin,resume-list,mail-account-list,mail-sync,event-list,event-group-list,asset-list,folder-browser,key-list}/` 의 목록 | `DataTable` | `ConsolePage`, `ListToolbar`, `ResourceTable`, `ListFooter`, `QuickView`, `ActionMenu`, `ConfirmDialog` | 조회와 변경을 위 조각에 잇는다. 이미지의 격자는 `LineGrid` 와 `ImageTile` 이다 |
+| 위 목록의 행 스위치(`*-switch.client.tsx`) | `Switch` | `Switch` | 뒤집는 대신 원하는 값을 보내고, 요청하는 동안 그 행만 잠근다 |
+| `src/widgets/gumyo/mail-account-list/mail-account-order-buttons.tsx` | `ButtonGroup` | `Button` | 순서 끝에 닿아도 초점이 남도록 `disabled` 대신 `aria-disabled` 를 쓴다 |
+| `src/widgets/gumyo/{user-detail,log-event-detail,mail-account-detail,asset-detail,subscription-detail}/` | 없음 | `PageFrame`, `RecordHeader`, `RecordColumns`, `RecordActions`, `NeighborNav`, `PairedList`, `SaveBar` | 레코드 상세의 조회와 변경을 잇는다 |
+| `src/widgets/gumyo/{event-detail,resume-editor,site-link-detail}/` | `Field` | `EditorLayout`, `EditorSection`, `JsonEditor`, `SaveBar`, `UnsavedChangesGuard`, `RecordActions` | 편집 상세의 입력, 저장, 충돌을 잇는다 |
+| `src/widgets/gumyo/message-workspace/` | `ResizableSplit`, `Item` | `SplitView`, `SplitPane`, `NeighborNav`, `StatusBadge`, `AttachmentImages`, `PlainText` | 목록과 본문이 함께 바뀌는 나누어 보기다. 이미 쪽이 있어 가상 스크롤을 쓰지 않는다 |
+| `src/widgets/gumyo/{admin-overview,manage-overview}/` | `Chart`, `Item` | `FactTiles`, `HourlyChart`, `PairedList`, `RowList`, `ListRow`, `StatusBadge` | 개요 화면의 조회를 잇는다 |
+| `src/widgets/gumyo/{spotify-connection,ai-connection}/` | `Item` | `ListRow`, `ResourceTable`, `ActionAlert`, `NameDialog`, `ConfirmDialog`, `DialogForm`, `Avatar`, `Switch` | 연결마다의 상태와 다시 연결을 잇는다 |
+| `src/widgets/gumyo/site-settings/` | `Collapsible` | `SiteSettingsForm`, `Collapsible`, `RowList`, `ListRow` | 공통 폼에 탭과, 규칙에 어긋난 링크의 목록을 더한다 |
+| `src/widgets/gumyo/{login,policy}/` | 없음 | `SocialLoginPanel`, `LegalDocument` | 공통 화면에 이 사이트의 문구를 넘긴다 |
+| `src/widgets/gumyo/` 의 입력 창(`*-dialog.client.tsx`, `*-form.client.tsx`) | `Dialog`, `Field` | `SubmitDialog`, `DialogForm`, `FormField`, `Input`, `Textarea`, `RadioGroup`, `Checkbox` | 폼마다 값과 검증이 다르다. 창의 틀은 공통 조각이다 |

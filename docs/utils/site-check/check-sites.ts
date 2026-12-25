@@ -27,7 +27,7 @@ const COMMON_HEADERS = {
     'referrer-policy': 'strict-origin-when-cross-origin',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 }
-const SITES_WITH_CSP: readonly SiteId[] = ['luck', 'scan-cropper', 'storage', 'trender']
+const SITES_WITH_CSP: readonly SiteId[] = ['gumyo', 'luck', 'scan-cropper', 'storage', 'trender']
 const SITES_WITHOUT_SUBDOMAIN_HSTS: readonly SiteId[] = ['gumyo']
 const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['trender']
 const SITES_WITH_COOKIE_LOCALE: readonly SiteId[] = ['storage']

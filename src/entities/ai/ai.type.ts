@@ -2,13 +2,29 @@ import { z } from 'zod'
 
 export type AiChatMessage = { role: 'system' | 'user' | 'assistant'; content: string }
 
-const aiProviderNameSchema = z.enum(['codex', 'anthropic', 'ollama'])
+export const AI_PROVIDER_NAMES = ['codex', 'anthropic', 'ollama'] as const
+
+export const aiProviderNameSchema = z.enum(AI_PROVIDER_NAMES)
 
 export type AiProviderName = z.infer<typeof aiProviderNameSchema>
 
-const aiConnectionStatusSchema = z.enum(['active', 'reauth_required', 'disabled'])
+export const AI_CONNECTION_STATUSES = ['active', 'reauth_required', 'disabled'] as const
+
+const aiConnectionStatusSchema = z.enum(AI_CONNECTION_STATUSES)
 
 export type AiConnectionStatus = z.infer<typeof aiConnectionStatusSchema>
+
+/** Status that people may set. Only the provider decides that a connection needs a new login. */
+export type AiSwitchStatus = Exclude<AiConnectionStatus, 'reauth_required'>
+
+type CodexCredentials = { accessToken: string; idToken?: string; refreshToken?: string; accountId?: string; lastRefresh?: string }
+
+/** Credentials of a new connection. A connection to the same provider gets these instead of its old ones. */
+export type AiConnectInput = { displayName?: string } & (
+    { provider: 'codex'; credentials: CodexCredentials } | { provider: Exclude<AiProviderName, 'codex'>; credentials: { apiKey: string } }
+)
+
+export type AiProviderChanges = { displayName?: string; status?: AiSwitchStatus }
 
 export const aiProviderSchema = z.object({
     id: z.number(),
@@ -18,7 +34,10 @@ export const aiProviderSchema = z.object({
     statusDetail: z.string().nullable(),
     displayName: z.string(),
     lastUsedAt: z.string().nullable(),
+    lastRefreshedAt: z.string().nullable().default(null),
+    modelsFetchedAt: z.string().nullable().default(null),
     createdAt: z.string(),
+    updatedAt: z.string().nullable().default(null),
 })
 
 export type AiProvider = z.infer<typeof aiProviderSchema>

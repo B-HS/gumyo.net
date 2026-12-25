@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowDown, ArrowUp, Eye, EyeOff, Trash2, Undo2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronRight, Eye, EyeOff, Trash2, Undo2 } from 'lucide-react'
 import type { FC } from 'react'
 import { type Control, useController } from 'react-hook-form'
 import { Badge } from '@sharpening/core/components/badge'
@@ -28,6 +28,8 @@ export type SiteLinkRowLabels = {
     restore: string
     restoreText: string
     removed: string
+    /** Name of the cell that opens `detailHref`. */
+    detail?: string
 }
 
 export type SiteLinkRowEditorProps = {
@@ -39,6 +41,7 @@ export type SiteLinkRowEditorProps = {
     isLast: boolean
     labels: SiteLinkRowLabels
     errorLabels: SiteSettingsErrorLabels
+    detailHref?: string
     onMove: (to: number) => void
 }
 
@@ -59,6 +62,7 @@ export const SiteLinkRowEditor: FC<SiteLinkRowEditorProps> = ({
     isLast,
     labels,
     errorLabels,
+    detailHref,
     onMove,
 }) => {
     const icon = useController({ control, name: `${section}.${index}.icon` })
@@ -159,6 +163,13 @@ export const SiteLinkRowEditor: FC<SiteLinkRowEditorProps> = ({
                     <span className='max-sm:hidden'>{isRemoved ? labels.restoreText : labels.removeText}</span>
                 </Button>
             </div>
+            {detailHref ? (
+                <div className='flex items-stretch'>
+                    <BarIconButton label={formatLabel(labels.detail ?? '{row}', { row })} href={detailHref} isWide>
+                        <ChevronRight aria-hidden='true' />
+                    </BarIconButton>
+                </div>
+            ) : null}
         </li>
     )
 }

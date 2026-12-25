@@ -28,6 +28,7 @@ const PAGE = {
     next: 2,
 }
 const ADMIN_MESSAGE = { ...MESSAGE, userName: null, userEmail: null, likeCount: 1, bookmarkCount: 0, imageCount: 1 }
+const ORIGINAL = { id: 'message-0', userId: 'user-3', userName: '이영희', body: '원글', createdAt: TIMESTAMP, deletedAt: null }
 
 describe('공개 로그', () => {
     test('글쓴이의 로그를 10개씩 받아 logs 태그로 캐시한다', async () => {
@@ -100,9 +101,15 @@ describe('관리자의 로그', () => {
         })
     })
 
-    test('상세는 반응과 원글을 함께 받고 원글이 지워진 답글도 받는다', async () => {
+    test.each([
+        ['원글이 있는 답글', { replyToId: 'message-0' }, ORIGINAL],
+        ['원글이 지워진 답글', { replyToId: 'message-0' }, { ...ORIGINAL, deletedAt: TIMESTAMP }],
+        ['원글이 영구히 지워진 답글', { replyToId: 'message-0' }, null],
+        ['다시 올린 메시지', { retweetOfId: 'message-0' }, ORIGINAL],
+        ['원글이 없는 글', {}, null],
+    ])('상세는 반응과 원글을 함께 받는다: %s', async (_name, reference, original) => {
         const reaction = { userId: 'user-2', userName: '김철수', userEmail: 'kim@example.com', createdAt: TIMESTAMP }
-        const detail = { ...ADMIN_MESSAGE, replyToId: 'message-0', images: [IMAGE], likes: [reaction], bookmarks: [], original: null }
+        const detail = { ...ADMIN_MESSAGE, ...reference, images: [IMAGE], likes: [reaction], bookmarks: [], original }
         hub.answer(detail)
 
         expect(await getAdminMessage(MESSAGE_ID)).toEqual(detail)

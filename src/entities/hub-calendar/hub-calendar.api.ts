@@ -88,7 +88,7 @@ export const getEvents = async (range: DateRange, request = fetchHub) => {
 export const getEventList = async (query: CalendarEventListQuery, request = fetchHub) => request(`${EVENT_PATH}/search`, eventPageApiSchema, query)
 
 /** Reads the stored event. A recurring event comes back once, with the date of its first occurrence. */
-export const getEvent = async (id: string) => fetchHub(createItemPath(`${EVENT_PATH}/detail`, id), eventApiSchema)
+export const getEvent = async (id: string, request = fetchHub) => request(createItemPath(`${EVENT_PATH}/detail`, id), eventApiSchema)
 
 export const createEvent = async (values: CalendarEventFormValues) => {
     const { title, description, location, groupId, color, status, ...period } = calendarEventFormSchema.parse(values)
@@ -139,9 +139,9 @@ export const deleteGroup = async (id: string, moveTo?: string) =>
     clientFetch(createHubUrl(createItemPath(GROUP_PATH, id), { moveTo: calendarIdSchema.optional().parse(moveTo) }), z.void(), { method: 'DELETE' })
 
 /** Returns `null` only when the hub answers that the visitor has no subscription. Every other failure is thrown. */
-export const getSubscription = async () => {
+export const getSubscription = async (request = fetchHub) => {
     try {
-        return await fetchHub(SUBSCRIPTION_PATH, subscriptionApiSchema)
+        return await request(SUBSCRIPTION_PATH, subscriptionApiSchema)
     } catch (error) {
         if (isApiError(error) && error.code === SUBSCRIPTION_NOT_FOUND_CODE) return null
         throw error

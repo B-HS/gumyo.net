@@ -85,6 +85,7 @@ export const SITE_SETTINGS_LABELS: SiteSettingsFormLabels = {
             restore: '{row} 삭제 되돌리기',
             restoreText: '되돌리기',
             removed: '삭제 예정',
+            detail: '{row} 상세',
         },
     },
     errors: {

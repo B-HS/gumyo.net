@@ -79,9 +79,9 @@ gumyo 는 옛 앱이 없다. `old` 는 hub 가 직접 그리는 `/admin` 과 `/m
 
 ## 로그인
 
-역할은 `admin`, `editor`, `user`, `guest`(비로그인)다. `editor` 는 hub 에만 있어 iidx-rank, trip, 옛 trender 에서는 쓰지 못한다. 역할마다 만든 파일은 Playwright 의 `storageState` 라 아래 도구가 그대로 읽는다.
+역할은 `admin`, `editor`(편집자), `operator`(운영자), `staff`(편집자와 운영자를 함께 가진 사용자), `user`, `guest`(비로그인)다. `editor`, `operator`, `staff` 는 hub 에만 있어 iidx-rank, trip, 옛 trender 에서는 쓰지 못한다. 역할마다 만든 파일은 Playwright 의 `storageState` 라 아래 도구가 그대로 읽는다.
 
-- hub 사이트의 로그인 버튼을 누르면 계정을 고르는 화면이 나온다. GitHub 는 세 계정, Google 은 관리자만 고를 수 있다. 버튼을 누르지 않고 로그인하려면 `<hub 주소>/__sign-in-as/admin?to=<돌아갈 주소>` 를 연다.
+- hub 사이트의 로그인 버튼을 누르면 계정을 고르는 화면이 나온다. GitHub 는 다섯 계정, Google 은 관리자만 고를 수 있다. 버튼을 누르지 않고 로그인하려면 `<hub 주소>/__sign-in-as/admin?to=<돌아갈 주소>` 를 연다.
 - 로그인 버튼은 10초에 세 번까지만 된다. 두 앱을 합쳐 세고, 넘으면 hub 가 429 로 막는다. 반복하는 시험은 역할 파일이나 `__sign-in-as` 를 쓴다.
 - resume 에는 로그인 버튼이 없다. `__sign-in-as` 나 역할 파일을 쓴다.
 - 옛 trender 는 hub 로그인을 쓰지 않고 자기 세션을 쓴다. 역할 파일로 열거나 로그인 창의 이름 칸에 `관리자` 또는 `일반 사용자` 를 넣는다. 다른 이름을 넣으면 빈 계정이 새로 생긴다. `__sign-in-as` 는 듣지 않는다.

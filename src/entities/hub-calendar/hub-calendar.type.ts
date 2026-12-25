@@ -19,7 +19,8 @@ const recurrenceRuleSchema = z.object({
     byMonthDay: optionalOf(z.array(z.number())),
 })
 
-const toInclusiveEndDate = (startDate: string, exclusiveEndDate: string) => {
+/** Turns the end of an all-day event of the hub, which is the day after its last day, into that last day. */
+export const toInclusiveEndDate = (startDate: string, exclusiveEndDate: string) => {
     const lastDate = addDaysToDateOnly(exclusiveEndDate, -1)
     return lastDate < startDate ? startDate : lastDate
 }
@@ -43,6 +44,8 @@ export const calendarEventSchema = z
         status: optionalOf(z.enum(EVENT_STATUSES)),
         color: optionalTextSchema,
         rrule: optionalOf(recurrenceRuleSchema),
+        createdAt: optionalOf(isoDateStringSchema),
+        updatedAt: optionalOf(isoDateStringSchema),
     })
     .transform(({ uid, ...event }) => ({
         ...event,

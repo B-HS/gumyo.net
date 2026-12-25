@@ -27,6 +27,8 @@ export type SaveBarProps = {
     hasShortcut?: boolean
     /** Blocks both buttons for a reason other than saving, such as loading the latest values. */
     isLocked?: boolean
+    /** Blocks only the save button, such as while the input cannot be read. */
+    isSaveBlocked?: boolean
     /** `data-slot` of the save button, for tests that look it up. */
     saveSlot?: string
     onReset?: () => void
@@ -57,6 +59,7 @@ export const SaveBar: FC<SaveBarProps> = ({
     formId,
     hasShortcut = false,
     isLocked = false,
+    isSaveBlocked = false,
     saveSlot = 'save-bar-action',
     onReset,
     onSave,
@@ -124,7 +127,7 @@ export const SaveBar: FC<SaveBarProps> = ({
                         icon={<Save />}
                         label={labels.save}
                         isBusy={isSaving}
-                        {...getBlockProps(isBlocked)}
+                        {...getBlockProps(isBlocked || isSaveBlocked)}
                         aria-keyshortcuts={hasShortcut ? SAVE_KEY_SHORTCUTS : undefined}
                         onClick={handleSave}
                     />

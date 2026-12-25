@@ -1,9 +1,10 @@
 'use client'
 
-import { queryOptions, skipToken, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { AI_STREAM_INTERRUPTED_CODE, getAiModels, getAiProviders, refreshAiModels, streamAiChat } from '@entities/ai/ai.api'
+import { AI_STREAM_INTERRUPTED_CODE, connectAiProvider, deleteAiProvider, refreshAiModels, streamAiChat, updateAiProvider } from '@entities/ai/ai.api'
+import type { AiConnectInput, AiProviderChanges } from '@entities/ai/ai.type'
 import { COMMON_ERROR_MESSAGE, getErrorMessage } from '@shared/api/api-error'
 import { QUERY_KEY } from '@shared/query/query-key'
 
@@ -18,21 +19,6 @@ const ERROR_MESSAGE_BY_CODE = { ...COMMON_ERROR_MESSAGE, [AI_STREAM_INTERRUPTED_
  */
 export const getAiErrorMessage = (error: unknown) => getErrorMessage(error, ERROR_MESSAGE_BY_CODE, DEFAULT_ERROR_MESSAGE)
 
-export const aiProvidersQueryOptions = () =>
-    queryOptions({
-        queryKey: QUERY_KEY.AI.PROVIDERS,
-        queryFn: getAiProviders,
-        retry: false,
-    })
-
-/** Reads the models of a provider. Nothing is requested until the provider is known. */
-export const aiModelsQueryOptions = (provider?: string) =>
-    queryOptions({
-        queryKey: QUERY_KEY.AI.MODELS(provider ?? ''),
-        queryFn: provider ? () => getAiModels(provider) : skipToken,
-        retry: false,
-    })
-
 export const useRefreshAiModels = () => {
     const queryClient = useQueryClient()
 
@@ -41,6 +27,64 @@ export const useRefreshAiModels = () => {
         networkMode: 'always',
         onSuccess: (_result, provider) => queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.MODELS(provider) }),
         onError: (error) => toast.error(getAiErrorMessage(error)),
+    })
+}
+
+/**
+ * Connects a provider. The credentials stay in the request only: neither the query cache nor the mutation cache keeps them after it ends.
+ * `connect` rejects without a toast, so the form can show `getAiErrorMessage` and keep what was typed.
+ */
+export const useConnectAiProvider = () => {
+    const queryClient = useQueryClient()
+    const { mutateAsync, reset, isPending } = useMutation({
+        mutationFn: (input: AiConnectInput) => connectAiProvider(input),
+        networkMode: 'always',
+        gcTime: 0,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.ALL })
+            toast.success('AI 를 연결했습니다.')
+        },
+    })
+
+    const connect = async (input: AiConnectInput) => {
+        try {
+            return await mutateAsync(input)
+        } finally {
+            reset()
+        }
+    }
+
+    return { connect, isPending }
+}
+
+const getUpdateMessage = ({ status }: AiProviderChanges) => {
+    if (status === undefined) return '이름을 바꿨습니다.'
+    return status === 'active' ? '다시 사용합니다.' : '사용을 중지했습니다.'
+}
+
+/** Renames a connection or switches it on or off. The connections are read again after a failure too, because another screen may have changed them. */
+export const useUpdateAiProvider = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: ({ id, ...changes }: AiProviderChanges & { id: number }) => updateAiProvider(id, changes),
+        networkMode: 'always',
+        onSuccess: (_result, input) => toast.success(getUpdateMessage(input)),
+        onError: (error) => toast.error(getAiErrorMessage(error)),
+        onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.ALL }),
+    })
+}
+
+/** Deletes a connection. Its conversations stay. The connections are read again after a failure too. */
+export const useDeleteAiProvider = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (id: number) => deleteAiProvider(id),
+        networkMode: 'always',
+        onSuccess: () => toast.success('연결을 삭제했습니다.'),
+        onError: (error) => toast.error(getAiErrorMessage(error)),
+        onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.ALL }),
     })
 }
 

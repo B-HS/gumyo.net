@@ -359,7 +359,7 @@ describe('머리글', () => {
     test('CSP 는 정해 둔 사이트에만 있다', () => {
         const hosts = Object.keys(HOME_PATHS).filter((host) => send(host, '/').headers.has('content-security-policy'))
 
-        expect(hosts).toEqual(['luck.gumyo.net', 'photo.hyns.dev', 'storage.gumyo.net', 'trend.gumyo.net'])
+        expect(hosts).toEqual(['gumyo.net', 'luck.gumyo.net', 'photo.hyns.dev', 'storage.gumyo.net', 'trend.gumyo.net'])
     })
 
     test('nonce 는 요청마다 새로 만들고 방문자가 보낸 값은 쓰지 않는다', () => {
@@ -376,6 +376,26 @@ describe('머리글', () => {
             expect(getForwardedHeader(response, 'x-request-path')).toBe('/article?q=a')
         })
         expect(['x-nonce', 'content-security-policy', 'x-request-path'].map((name) => getForwardedHeader(other, name))).toEqual([null, null, '/'])
+    })
+
+    test('gumyo 는 점이 든 일정 번호의 화면에도 nonce 를 싣는다', () => {
+        const response = send('gumyo.net', '/manage/calendar/events/a%40google.com')
+
+        expect(response.headers.get('content-security-policy')).toContain(`'nonce-${getForwardedHeader(response, 'x-nonce')}'`)
+        expect(getForwardedHeader(response, 'x-request-path')).toBe('/manage/calendar/events/a%40google.com')
+    })
+
+    test('저장과 색인을 막는 머리글은 gumyo 의 관리 주소에만 있다', () => {
+        const readHeaders = (host: string, path: string) => {
+            const { headers } = send(host, path)
+            return [headers.get('cache-control'), headers.get('x-robots-tag')]
+        }
+
+        ;['/admin', '/admin/login', '/admin/users?page=2', '/manage', '/manage/keys'].forEach((path) => {
+            expect(readHeaders('gumyo.net', path)).toEqual(['private, no-store', 'noindex, nofollow'])
+        })
+        ;['/', '/policy', '/administrator', '/x/admin'].forEach((path) => expect(readHeaders('gumyo.net', path)).toEqual([null, null]))
+        expect(readHeaders('blog.gumyo.net', '/admin')).toEqual([null, null])
     })
 
     test('storage 의 CSP 는 hub 와 업로드 서버의 출처를 허용한다', () => {

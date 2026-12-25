@@ -16,7 +16,7 @@ export const BLOG_IMAGE_FILE_RULE = {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
 } as const satisfies ImageFileRule
 
-const blogImageSchema = z.object({
+export const blogImageSchema = z.object({
     id: z.string(),
     r2Key: z.string(),
     url: z.string(),

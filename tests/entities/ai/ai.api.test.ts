@@ -14,7 +14,10 @@ const PROVIDER = {
     statusDetail: null,
     displayName: 'Ollama',
     lastUsedAt: null,
+    lastRefreshedAt: null,
+    modelsFetchedAt: '2026-12-01T00:00:00.000Z',
     createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
 } as const
 
 const calls: HubCall[] = []
@@ -78,7 +81,7 @@ describe('parseSseFrame', () => {
 describe('제공자와 모델', () => {
     test('providers 경로를 세션 쿠키와 함께 조회한다', async () => {
         const fetchSpy = spyOn(globalThis, 'fetch')
-        respond = () => Response.json({ success: true, data: [{ ...PROVIDER, modelsFetchedAt: null }] })
+        respond = () => Response.json({ success: true, data: [{ ...PROVIDER, isDefault: true }] })
 
         expect(await getAiProviders()).toEqual([PROVIDER])
         expect(calls.map(({ method, path }) => [method, path])).toEqual([['GET', '/api/ai/providers']])

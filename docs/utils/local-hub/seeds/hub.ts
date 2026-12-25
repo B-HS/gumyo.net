@@ -1,9 +1,10 @@
-import { getSessionToken } from '../accounts'
+import { getSessionToken, HUB_ONLY_ACCOUNTS } from '../accounts'
 import { toSqlText } from '../database'
 import { createLongArticle, createLongPost, createLongReport } from './documents'
 
 export const SEED_USER_ID = 'compare-user-normal'
-const SEED_EDITOR_ID = 'compare-user-editor'
+const SEED_HUB_ONLY_IDS = { editor: 'compare-user-editor', operator: 'compare-user-operator', staff: 'compare-user-staff' }
+const STAFF_ROLE = 'editor,operator'
 const QUOTA_BYTES = 1024 ** 3
 const PICTURE_ASSET_ID = 2
 const HIDDEN_GROUP_ID = 'local-group-hidden'
@@ -51,14 +52,25 @@ const createNumbers = (count: number) => Array.from({ length: count }, (_, index
 const createInsert = (table: string, columns: string[], rows: (string | number)[][]) =>
     `INSERT INTO ${table} (${columns.join(', ')}) VALUES\n${rows.map((values) => `(${values.join(', ')})`).join(',\n')};`
 
+const createStaffRows = () =>
+    HUB_ONLY_ACCOUNTS.filter(({ role }) => role === 'staff').map(({ role, name, email }) => [
+        toSqlText(SEED_HUB_ONLY_IDS[role]),
+        toSqlText(name),
+        toSqlText(email),
+        1,
+        toSqlText(STAFF_ROLE),
+        0,
+    ])
+
 const createAccountData = (ownerId: string) => [
+    createInsert('user', ['id', 'name', 'email', 'email_verified', 'role', 'banned'], createStaffRows()),
     `UPDATE user SET image = NULL, timezone = 'Asia/Seoul', storage_quota_bytes = ${QUOTA_BYTES};`,
     createInsert(
         'session',
         ['id', 'token', 'user_id', 'expires_at', 'created_at', 'updated_at'],
         [
             { role: 'admin', userId: ownerId } as const,
-            { role: 'editor', userId: SEED_EDITOR_ID } as const,
+            ...HUB_ONLY_ACCOUNTS.map(({ role }) => ({ role, userId: SEED_HUB_ONLY_IDS[role] })),
             { role: 'user', userId: SEED_USER_ID } as const,
         ].map(({ role, userId }) => [
             toSqlText(`local-session-${role}`),

@@ -30,6 +30,8 @@ const PAGE_SCRIPT_SOURCES = [INLINE, ...DEVELOPMENT_SCRIPT_SOURCES]
 const SIGNED_FILE_HOST = 'https://*.r2.cloudflarestorage.com'
 const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, SIGNED_FILE_HOST]
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
+const SPOTIFY_ALBUM_IMAGE_HOST = 'https://i.scdn.co'
+const GUMYO_CONSOLE_PATH = /^\/(?:admin|manage)(?:\/|$)/
 
 const getHubOrigin = () => new URL(getHubUrl()).origin
 
@@ -50,7 +52,22 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         isHubAuthForwarded: true,
         session: { protectedPatterns: [/^\/calendar(?:\/|$)/], loginPath: '/login' },
     },
-    'gumyo': { isHubAuthForwarded: true, hasSubdomainsOutsideApp: true },
+    'gumyo': {
+        isHubAuthForwarded: true,
+        hasNonce: true,
+        hasSubdomainsOutsideApp: true,
+        getResponseHeaders: ({ pathname, nonce }) => ({
+            'Content-Security-Policy': createContentSecurityPolicy({
+                script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],
+                style: [INLINE],
+                img: ['data:', 'blob:', getHubOrigin(), ...STORAGE_FILE_HOSTS, ...STORAGE_AVATAR_HOSTS, SPOTIFY_ALBUM_IMAGE_HOST],
+                connect: [getHubOrigin()],
+                font: [],
+                frame: getDriveDownloadSources(),
+            }),
+            ...(GUMYO_CONSOLE_PATH.test(pathname) ? { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } : {}),
+        }),
+    },
     'iidx-rank': { resolveLocale: createLocaleRewriter({ routing }) },
     'keyboard-studio': {},
     'luck': {

@@ -12,6 +12,7 @@ export type NameFormProps = Omit<DialogFormProps, 'canSubmit' | 'children' | 'on
     placeholder?: string
     maxLength?: number
     error?: string
+    isEmptyAllowed?: boolean
     onSubmit: (name: string) => void
     onNameChange?: () => void
 }
@@ -23,6 +24,7 @@ export const NameForm: FC<NameFormProps> = ({
     placeholder,
     maxLength,
     error,
+    isEmptyAllowed = false,
     onSubmit,
     onNameChange,
     ...formProps
@@ -38,7 +40,7 @@ export const NameForm: FC<NameFormProps> = ({
     }
 
     return (
-        <DialogForm {...formProps} canSubmit={trimmedName !== ''} onSubmit={() => onSubmit(trimmedName)}>
+        <DialogForm {...formProps} canSubmit={isEmptyAllowed || trimmedName !== ''} onSubmit={() => onSubmit(trimmedName)}>
             <div className='min-h-0 overflow-y-auto p-4'>
                 <FormField label={label} htmlFor={inputId} error={error}>
                     <Input

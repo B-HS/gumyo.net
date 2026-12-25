@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { notifyManager, onlineManager, QueryClient, useQuery } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import * as aiApi from '@entities/ai/ai.api'
+import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import { ApiError } from '@shared/api/api-error'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
@@ -22,12 +23,12 @@ mock.module('@entities/ai/ai.api', () => ({
     },
 }))
 
-const { aiModelsQueryOptions, aiProvidersQueryOptions, getAiErrorMessage, useAiChatStream, useRefreshAiModels } =
+const { getAiErrorMessage, useAiChatStream, useConnectAiProvider, useDeleteAiProvider, useRefreshAiModels, useUpdateAiProvider } =
     await import('@entities/ai/ai.query')
 
 notifyManager.setScheduler(queueMicrotask)
 
-const { showError } = setUpFakeToast()
+const { showSuccess, showError } = setUpFakeToast()
 
 const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 0 } } })
 const createWrapper = (queryClient = createQueryClient()) => createQueryWrapper(queryClient)
@@ -98,6 +99,69 @@ describe('useRefreshAiModels', () => {
         await act(async () => result.current.mutate('ollama'))
         await waitFor(() => expect(result.current.isError).toBe(true))
         expect(showError.mock.calls).toEqual([['AI 모델 목록 조회에 실패했습니다']])
+    })
+})
+
+describe('연결 바꾸기', () => {
+    const connection = {
+        id: 7,
+        provider: 'ollama',
+        authType: 'apikey',
+        status: 'active',
+        statusDetail: null,
+        displayName: 'Ollama',
+        lastUsedAt: null,
+        createdAt: '2026-12-01T00:00:00.000Z',
+    }
+    const input = { provider: 'ollama' as const, credentials: { apiKey: 'test-key' } }
+
+    test('연결하면 모든 AI 조회를 다시 읽고 자격증명을 남기지 않는다', async () => {
+        const calls = stubHub(() => createDataResponse(connection))
+        const queryClient = createQueryClient()
+        const { queryKey } = aiProvidersQueryOptions()
+        queryClient.setQueryData(queryKey, [])
+        const { result } = renderHook(() => useConnectAiProvider(), { wrapper: createWrapper(queryClient) })
+
+        await act(() => result.current.connect(input))
+        expect(calls.map(({ method, path, body }) => [method, path, body])).toEqual([['POST', '/api/ai/providers', input]])
+        expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true)
+        expect(showSuccess).toHaveBeenCalledTimes(1)
+        await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+    })
+
+    test('자격증명이 거절되면 코드를 그대로 던지고, 알리지 않고, 자격증명을 남기지 않는다', async () => {
+        stubHub(() => createErrorResponse(401, 'AI_CREDENTIALS_INVALID', 'AI 프로바이더 자격증명이 유효하지 않습니다'))
+        const queryClient = createQueryClient()
+        const { result } = renderHook(() => useConnectAiProvider(), { wrapper: createWrapper(queryClient) })
+
+        const failure = await act(() => result.current.connect(input).catch((error: unknown) => error))
+        expect(failure).toMatchObject({ code: 'AI_CREDENTIALS_INVALID', status: 401 })
+        expect(getAiErrorMessage(failure)).toBe('AI 프로바이더 자격증명이 유효하지 않습니다')
+        expect(showError).not.toHaveBeenCalled()
+        await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+    })
+
+    test('바꾸기는 바뀐 값만 보내고, 삭제가 404 여도 목록을 다시 읽는다', async () => {
+        const calls = stubHub(({ method }) =>
+            method === 'PATCH' ? createDataResponse(connection) : createErrorResponse(404, 'AI_PROVIDER_NOT_FOUND', '연결을 찾을 수 없습니다'),
+        )
+        const queryClient = createQueryClient()
+        const { queryKey } = aiProvidersQueryOptions()
+        const { result } = renderHook(() => ({ update: useUpdateAiProvider(), remove: useDeleteAiProvider() }), {
+            wrapper: createWrapper(queryClient),
+        })
+
+        await act(() => result.current.update.mutateAsync({ id: 7, status: 'disabled' }))
+        expect(showSuccess.mock.calls).toEqual([['사용을 중지했습니다.']])
+
+        queryClient.setQueryData(queryKey, [])
+        await act(async () => result.current.remove.mutate(7))
+        await waitFor(() => expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true))
+        expect(showError.mock.calls).toEqual([['연결을 찾을 수 없습니다']])
+        expect(calls.map(({ method, path, body }) => [method, path, body])).toEqual([
+            ['PATCH', '/api/ai/providers/7', { status: 'disabled' }],
+            ['DELETE', '/api/ai/providers/7', undefined],
+        ])
     })
 })
 
