@@ -36,6 +36,12 @@ describe('운영의 CSP', () => {
             `${FIXED_POLICY}; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com https://avatars.githubusercontent.com https://lh3.googleusercontent.com; connect-src 'self' https://hub.example.test https://upload.example.test https://blogimg.gumyo.net https://*.r2.cloudflarestorage.com; font-src 'self'; frame-src 'self' https://hub.example.test https://*.r2.cloudflarestorage.com`,
         )
     })
+
+    test('trender 는 nonce 가 있는 스크립트만 실행하고 외부 그림과 hub 연결을 허용한다', () => {
+        expect(readPolicy('trender')).toBe(
+            `${FIXED_POLICY}; script-src 'self' 'nonce-abc'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://hub.example.test; font-src 'self'`,
+        )
+    })
 })
 
 test('운영에서 storage 의 언어 쿠키는 HTTPS 로만 보낸다', () => {
