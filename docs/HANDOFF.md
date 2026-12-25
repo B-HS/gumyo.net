@@ -9,12 +9,12 @@
 ## 2. 지금 상태
 
 - 전체 목표: 앱 11개를 Next.js 앱 하나로 합치고, Vercel 대신 서버 한 대에서 실행한다. 2026-12-25 에 정했다. [결정](./acknowledge/2026-12-25-single-app.md)
-- 모노레포 이전과 Sharpening 적용은 끝났다. **병합은 전체 파일을 조사하는 단계다. 코드는 시작하지 않았다.**
+- 모노레포 이전과 Sharpening 적용은 끝났다. **병합은 조사를 마치고 새 화면의 승인을 기다리는 단계다. 코드는 시작하지 않았다.** 조사 결과는 [작업 문서](./memory/single-app)에 있다.
 - 운영은 모두 원본 레포에서 나간다. `main` 은 비어 있고 작업은 전부 `dev` 에 있다.
 
 ## 3. 다음 작업
 
-1. **전체 조사**: 사용자 지시 15개와 완료 기준, 작업 목록이 [PROCESS.md 4절](./PROCESS.md) 에 있다. 목록의 순서대로 진행한다.
+1. **작업 목록**: 사용자 지시 16개와 완료 기준이 [PROCESS.md 4절](./PROCESS.md) 에 있다. 구현은 [구조 문서](./memory/single-app/structure.md)의 이름표와 단계 순서를 따른다.
 2. **새 화면의 시안**: admin, manage, badge, luck. 아티팩트로 올려 승인받은 뒤 구현한다.
 3. **점검에서 찾은 문제 처리**: [연동 점검 결과](./quality-assurance/2026-12-23-local-hub-integration.md) 의 "먼저 고칠 것" 부터 본다. resume 의 인쇄 문제(resume-03)가 가장 간단하고 효과가 크다. 어디까지 고칠지는 사용자가 정한다.
 
@@ -25,6 +25,8 @@ b-hub 와 함께 시험할 때:
 - 로그인 쿠키가 `.hyns.dev` 용이라 시험할 사이트는 `*.hyns.dev` 주소로 띄워야 로그인된다. blog 는 `NEXT_PUBLIC_API_URL=https://api.hyns.dev`, `SITE_URL=https://blog.hyns.dev` 만 주면 되고, 로컬 운영 빌드로 확인했다.
 
 ## 4. 사용자에게 물어볼 것
+
+단계마다 필요한 결정과 추천안은 [구조 문서](./memory/single-app/structure.md)의 "먼저 정할 것" 에 있다. 먼저 필요한 것은 아래와 같다.
 
 - trender 의 외부 수집기를 어디에서 실행할 것인가. 수집 webhook 을 쓰기 전에 정한다
 - 앱 문제 47건을 어디까지, 어떤 순서로 고칠 것인가

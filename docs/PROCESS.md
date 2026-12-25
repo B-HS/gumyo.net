@@ -30,7 +30,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 - [x] `tools/compare` 의 네 앱 경로를 이 레포로 변경
 - [x] 이 레포의 앱으로 b-hub 의 연동 검사와 브라우저 시험 통과
 
-## 4. 앱 하나로 병합 (진행 중: 전체 조사)
+## 4. 앱 하나로 병합 (진행 중: 시안 승인 대기)
 
 앱 11개를 Next.js 앱 하나로 합치고 Vercel 대신 서버 한 대에서 실행한다. 결정과 구현 방침은 [2026-12-25-single-app.md](./acknowledge/2026-12-25-single-app.md) 에 있다. 운영은 아직 원본 레포에서 배포되고, 도메인을 옮기기 전까지 그대로 둔다.
 
@@ -45,7 +45,7 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 - [ ] U5. badge 와 luck 을 Next.js 로 다시 작성하고 새로 디자인한다. 기준: 승인받은 새 시안대로이고 `/api/image`, `/api`, `/og` 주소가 유지된다
 - [ ] U6. 화면만 옮기지 않고 `features` 와 `entities` 까지 합칠 수 있는 것은 모두 공통으로 만든다. 기준: 조사에서 합치기로 한 묶음이 모두 반영되고, 남긴 것은 이유가 적혀 있다
 - [ ] U7. Sharpening 을 전체에 적용한다. 기준: 조사에서 확인한 미적용 항목이 0개이거나 제약으로 기록돼 있다
-- [ ] U8. 모든 파일을 빠짐없이 읽고 파악한다. 기준: Git 의 텍스트 파일 목록과 읽은 목록이 같다
+- [x] U8. 모든 파일을 빠짐없이 읽고 파악한다. 기준: Git 의 텍스트 파일 목록과 읽은 목록이 같다
 - [ ] U9. trender 의 DB 를 hub 로 옮기는 스키마 스펙을 만든다. 기준: 백엔드가 문서만 보고 구현할 수 있다
 - [ ] U10. 앱별 `docs/` 를 하나의 프로젝트 문서로 합치고 다듬는다. 기준: 앱별 문서 폴더가 없고, 유지하기로 한 결정과 함정이 모두 남아 있다
 - [ ] U11. Sharpening 으로 바꾸면서 필요한 API 와 있으면 좋은 API 를 hub 에 구현한다. 기준: 채택한 API 마다 권한 시험과 쓰는 화면이 있다
@@ -61,15 +61,15 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 이 레포에�
 
 조사:
 
-- [ ] A1. Git 의 텍스트 파일 2,399개를 모두 읽고 분류 (U8). 코드 1,592개, 테스트와 CSS 와 설정 548개, 문서 259개. 이미지와 글꼴 65개, `.env.example` 2개, `bun.lock` 은 내용을 읽지 않는다
-- [ ] A2. 도메인별 공통화 대상 비교와 반박 검증 (U6)
-- [ ] A3. Sharpening 미적용 목록과 검증 (U7)
-- [ ] A4. 문서 통합 계획과 검증 (U10)
-- [ ] A5. hub 화면의 경로, 권한, 동작 목록과 모자란 API (U12, U13)
-- [ ] A6. 추가할 hub API 목록 (U11)
-- [ ] A7. trender 스키마 스펙 초안과 검증 (U9)
-- [ ] A8. 읽은 파일 목록을 Git 목록과 대조하고 빠진 파일을 다시 읽기 (U8)
-- [ ] A9. 조사 결과를 `docs/` 에 정리하고 아래 구현 목록을 묶음 단위로 나누기
+- [x] A1. Git 의 텍스트 파일 2,399개를 모두 읽고 분류 (U8). 코드 1,592개, 테스트와 CSS 와 설정 548개, 문서 259개. 이미지와 글꼴 65개, `.env.example` 2개, `bun.lock` 은 내용을 읽지 않는다
+- [x] A2. 도메인별 공통화 대상 비교와 반박 검증 (U6). 379묶음 가운데 227묶음은 합치거나 Sharpening 컴포넌트로 바꾸고 152묶음은 따로 둔다. [도메인별 문서](./memory/single-app/shared)
+- [x] A3. Sharpening 미적용 목록과 검증 (U7). 새로 만드는 badge 와 luck 을 빼고 786개. [사이트별 목록](./memory/single-app/sharpening-gaps)
+- [x] A4. 문서 통합 계획과 검증 (U10). [계획](./memory/single-app/docs-merge.md)
+- [x] A5. hub 화면의 경로, 권한, 동작 목록과 모자란 API (U12, U13). [관리 화면](./memory/single-app/admin.md)
+- [x] A6. 추가할 hub API 목록 (U11). [hub API](./memory/single-app/hub-api.md)
+- [ ] A7. trender 스키마 스펙 (U9). [스펙](./memory/single-app/trender-hub-spec.md)은 검토를 마쳤다. 검토 뒤에 고친 SQL 을 시험용 DB 에서 실행하는 일이 남았다
+- [x] A8. 읽은 기록을 Git 목록과 줄 단위로 대조 (U8). 구조만 확인한 3D 모델 파일 하나를 빼고 모두 읽었다
+- [x] A9. 조사 결과를 [작업 문서](./memory/single-app)로 정리. 구현 순서와 단계별 완료 기준은 [구조 문서](./memory/single-app/structure.md)에 있다
 
 시안:
 
@@ -112,15 +112,15 @@ hub 작업은 `~/hub` (`B-HS/b-hub` 의 `rust-migration` 브랜치)에서 갈라
 | 4 | calendar | 로그인 확인과 쿠키. 보안 헤더 |
 | 5 | storage | 업로드 서버 주소. CSP 헤더. 언어 쿠키 |
 | 6 | blog | 주기적 재생성, OG 이미지의 글꼴 파일, `/api/auth` 와 `.md` 주소 연결 |
-| 7 | trender | DB 를 hub 로 옮기고 화면은 hub API 를 쓴다. 수집 코드와 Workflow 삭제. 외부에서 온 본문 HTML 의 정화 |
-| 8 | iidx-rank | `'use cache'` 교체, 언어 설정 합치기. 빌드할 때 돌던 DB 마이그레이션을 배포 단계로 분리. `src/shared/constants/site.ts` 의 이슈 주소 |
-| 9 | trip | 언어 설정 합치기, AI 대기열, `revalidatePath` 10곳. `typedRoutes` 는 내부 경로 기준이라 끈다 |
+| 7 | iidx-rank | `'use cache'` 교체, 언어 설정 합치기. 빌드할 때 돌던 DB 마이그레이션을 배포 단계로 분리. `src/shared/constants/site.ts` 의 이슈 주소 |
+| 8 | trip | 언어 설정 합치기, AI 대기열, `revalidatePath` 10곳. `typedRoutes` 는 내부 경로 기준이라 끈다 |
+| 9 | trender | DB 를 hub 로 옮기고 화면은 hub API 를 쓴다. 수집 코드와 Workflow 삭제. 외부에서 온 본문 HTML 의 정화 |
 | 10 | badge | 새 시안으로 재작성. `/api/image` 의 주소와 파라미터 유지. README 들이 예전 `vercel.app` 주소로 이미지를 부르므로 Vercel 프로젝트를 지우기 전에 주소를 바꾼다. 그림은 hub 의 배지 기능이 그린다 |
 | 11 | luck | 새 시안으로 재작성. `/api` 와 `/og` 주소, 분당 60회 요청 제한 유지 |
 
 ### 확인되지 않은 점
 
-- trender 의 외부 수집기를 어디에서 실행할지. 지금 수집 코드는 `apps/trender/lib/crawl` 과 `entities/source/providers` 에 있다. 7번 사이트를 옮기기 전에 정한다.
+- trender 의 외부 수집기를 어디에서 실행할지. 지금 수집 코드는 `apps/trender/lib/crawl` 과 `entities/source/providers` 에 있다. trender 를 옮기기 전에 정한다.
 - iidx-rank 의 곡 목록 동기화도 외부로 옮길지. 정하기 전에는 서버 cron 으로 부른다.
 - 원본 레포에 `chore/cve-deps-<날짜>` 브랜치로 올라오던 의존성 보안 갱신. 이 레포에는 아직 없다. 만드는 쪽의 대상을 바꿔야 한다.
 

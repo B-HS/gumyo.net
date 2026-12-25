@@ -4,7 +4,7 @@
 
 ## 사용자 결정
 
-- 앱 11개를 Next.js 앱 하나로 합치고 Vercel 을 쓰지 않는다. Lightsail 서버 한 대에서 실행한다.
+- 앱 11개를 Next.js 앱 하나로 합치고 Vercel 을 쓰지 않는다. 서버 한 대에서 실행한다.
 - 도메인은 지금처럼 사이트마다 따로 둔다. 주소는 nginx 와 `proxy.ts` 에서 처리한다.
 - `cacheComponents` 를 쓰지 않는다.
 - trender 의 수집은 외부에서 실행하고, 수집한 기사 데이터를 webhook 으로 보낸다. 서버는 받아서 저장만 한다.
@@ -45,13 +45,13 @@
 
 여러 앱이 같은 이름으로 다른 값을 쓴다. 사이트 이름을 앞에 붙인다. 예: `TRIP_DATABASE_URL`, `IIDX_DATABASE_URL`.
 
-### 기사 수신 webhook (초안)
+### 기사 수신 webhook
 
-DB 를 hub 가 가지므로 webhook 도 hub 가 받는다. 주소와 테이블은 스키마 스펙에서 정한다.
+DB 를 hub 가 가지므로 webhook 도 hub 가 받는다. 주소, 테이블, 오류 응답은 [스키마와 API 스펙](../memory/single-app/trender-hub-spec.md)에 있다.
 
 - 본문: `{ providerId, items: [{ url, titleOriginal, lang, publishedAt, contentOriginal }] }`. 지금 수집기의 `CrawledItem` 과 같은 항목이다.
-- 인증: 시각과 본문을 묶은 HMAC-SHA256 서명. 5분이 지난 요청은 거절한다.
-- 검증: Zod 로 검사하고, 등록된 `providerId` 만 받는다. `publishedAt` 은 시간대가 있는 ISO 8601 만 받아 UTC 로 저장한다.
+- 인증: 시각과 본문 해시를 묶은 HMAC-SHA256 서명. 본문을 읽기 전에 헤더만으로 확인한다. 5분이 지난 요청은 거절한다.
+- 검증: 항목마다 검사하고, 등록된 `providerId` 만 받는다. `publishedAt` 은 시간대가 있는 ISO 8601 만 받아 UTC 로 저장한다.
 - 중복: `articles.url` 이 이미 유일 키다. 있는 주소는 건너뛰고 추가한 수와 건너뛴 수를 돌려준다.
 - 수신 뒤 기사 목록과 홈의 캐시를 갱신한다.
 - 수집이 끊긴 것을 알 수 있게 마지막 수신 시각을 확인하는 방법을 둔다.
