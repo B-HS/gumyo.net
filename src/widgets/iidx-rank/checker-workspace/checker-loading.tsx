@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Skeleton } from '@sharpening/core/components/skeleton'
+import { Typography } from '@sharpening/core/components/typography'
 import type { Chart } from '@entities/iidx-rank/catalog/catalog.dto'
 import type { DisplayPreferencesInput } from '@entities/iidx-rank/preferences/preferences.dto'
 import { countActiveFilters } from '@features/iidx-rank/checker-filters/filter-charts'
@@ -47,13 +48,15 @@ export const CheckerLoading: FC<CheckerLoadingProps> = ({ catalog, versionDispla
                 />
                 <CheckerListFrame>
                     <LoadingRegion label={t('ui.loading')}>
-                        <div className='flex h-8 items-center border-b border-border px-3.5 text-xs text-muted-foreground tabular-nums sm:hidden'>
-                            {catalog && resultCount !== undefined ? (
-                                t('checker.resultSummary', { visible: resultCount, total: catalog.chartCount })
-                            ) : (
-                                <Skeleton className='h-4 w-36' />
-                            )}
-                        </div>
+                        <Typography asChild variant='muted' className='flex h-8 items-center border-b border-border px-3.5 tabular-nums sm:hidden'>
+                            <div>
+                                {catalog && resultCount !== undefined ? (
+                                    t('checker.resultSummary', { visible: resultCount, total: catalog.chartCount })
+                                ) : (
+                                    <Skeleton className='h-4 w-36' />
+                                )}
+                            </div>
+                        </Typography>
                         {catalog && versionDisplay ? (
                             catalog.sections[view.mode].map(({ rank, standardCount, personalCount }) => (
                                 <ChartRankSkeleton

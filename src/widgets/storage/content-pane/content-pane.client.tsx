@@ -127,6 +127,7 @@ export const ContentPane: FC<ContentPaneProps> = ({ userId }) => {
             title={t('loadError')}
             description={t('loadErrorDescription')}
             retryLabel={t('retry')}
+            busyLabel={t('ui.loading')}
             isRetrying={isRetryingFolders || isRetryingFiles}
             nextFocusRef={contentRef}
             onRetry={handleRetry}

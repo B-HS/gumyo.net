@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { TripScheduleItem, TripScheduleKind } from '@entities/trip/trip/trip.type'
-import { SCHEDULE_KIND_SWATCH_CLASS } from '@features/trip/schedule-kind/schedule-kind.constant'
+import { ScheduleKindMarker } from '@features/trip/schedule-kind/schedule-kind-marker'
 import { TripPrintUrl } from '@features/trip/trip-print/trip-print-url'
 import { buildMapUrl } from '@shared/trip/constants/trip'
 
@@ -19,7 +19,8 @@ export const TripPrintScheduleItem: FC<TripPrintScheduleItemProps> = ({ item, ki
             <div className='trip-print-card flex flex-col gap-1 pr-0!'>
                 <time className='font-mono text-2xs font-medium wrap-anywhere tabular-nums'>{item.timeLabel}</time>
                 {kind && (
-                    <span className={cn('inline-flex w-fit px-1.5 py-0.5 text-3xs font-medium', SCHEDULE_KIND_SWATCH_CLASS[kind.colorToken])}>
+                    <span className='inline-flex items-center gap-1 text-3xs font-medium'>
+                        <ScheduleKindMarker colorToken={kind.colorToken} />
                         {kind.label}
                     </span>
                 )}

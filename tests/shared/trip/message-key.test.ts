@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { AUTH_ERROR_KEYS } from '@entities/auth/auth-error'
 import { ERROR_MESSAGE } from '@shared/trip/constants/error-message'
 import { isMessageKey, MESSAGE_KEY_PREFIXES, translateMessage } from '@shared/trip/lib/message-key'
 import en from '@shared/trip/messages/en.json'
@@ -165,7 +166,7 @@ const readMessage = (messages: object, key: string) =>
 
 describe.each(CATALOGS)('%s 문구', (_locale, messages) => {
     test('코드가 던지는 문구 키가 모두 있다', () => {
-        const keys = [...CODE_MESSAGE_KEYS, ...Object.values(ERROR_MESSAGE)]
+        const keys = [...CODE_MESSAGE_KEYS, ...AUTH_ERROR_KEYS, ...Object.values(ERROR_MESSAGE)]
         expect(keys.filter((key) => typeof readMessage(messages, key) !== 'string')).toEqual([])
     })
 

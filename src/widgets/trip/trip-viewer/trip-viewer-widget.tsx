@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 import { type FC, type PropsWithChildren, useEffect, useRef, useState } from 'react'
+import { Alert, AlertDescription } from '@sharpening/core/components/alert'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/core/components/tabs'
 import { Toggle } from '@sharpening/core/components/toggle'
 import { useTripDetail, useUpdateShareSettings } from '@entities/trip/trip/trip.query'
@@ -219,7 +220,9 @@ export const TripViewerWidget: FC<TripViewerWidgetProps> = ({
         <>
             {children}
             {isMember ? null : (
-                <p className='border-b border-border bg-card px-3.5 py-2 text-xs text-muted-foreground'>{t('tripViewer.publicNotice')}</p>
+                <Alert role='note' variant='info' className='rounded-none border-e-0 border-t-0 bg-card px-3.5 py-2'>
+                    <AlertDescription>{t('tripViewer.publicNotice')}</AlertDescription>
+                </Alert>
             )}
             {isMember && userStateQuery.isError && !userState ? (
                 <LoadError

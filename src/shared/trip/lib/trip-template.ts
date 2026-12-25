@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isDateOnly } from '@shared/lib/date-only'
 import { AIRPORT_CODES } from '@shared/trip/constants/airports'
 import { COUNTRY_CODES } from '@shared/trip/constants/countries'
 import {
@@ -21,8 +22,8 @@ import {
 import { UPLOAD_ATTACHMENT_KINDS } from '@shared/trip/constants/upload'
 import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const HTTP_URL_PATTERN = /^https?:\/\//
+const DATE_ISSUE = 'validation.dateInvalid'
 const LINK_URL_ISSUE = 'validation.linkUrlInvalid'
 const SCHEDULE_KIND_KEY_ISSUE = 'validation.scheduleKindKeyPattern'
 
@@ -122,8 +123,10 @@ export const tripTemplateDayNoteSchema = z.object({
     trailing: optionalText(2000),
 })
 
+const dateSchema = z.string(DATE_ISSUE).refine(isDateOnly, DATE_ISSUE)
+
 export const tripTemplateDaySchema = z.object({
-    date: z.string().regex(DATE_PATTERN),
+    date: dateSchema,
     shortLabel: z.string().trim().min(1).max(40),
     title: z.string().trim().min(1).max(120),
     subtitle: optionalText(200),
@@ -180,13 +183,13 @@ export const tripTemplateFieldsSchema = z.object({
     eyebrow: optionalText(120),
     destination: z.string().trim().min(1).max(120),
     departureAirportCode: optionalAirportCode,
-    startDate: z.string().regex(DATE_PATTERN),
-    endDate: z.string().regex(DATE_PATTERN),
+    startDate: dateSchema,
+    endDate: dateSchema,
     customNights: optionalLength,
     customDays: optionalLength,
     periodNote: optionalText(200),
     disclaimer: optionalText(300),
-    verifiedOn: z.string().regex(DATE_PATTERN).nullable().default(null),
+    verifiedOn: dateSchema.nullable().default(null),
     bufferPolicy: optionalText(2000),
     bookingNote: optionalText(2000),
     footerNote: optionalText(2000),

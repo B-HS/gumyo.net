@@ -139,6 +139,9 @@ describe('SiteLinkSectionEditor', () => {
     test('링크가 없으면 안내를 보인다', () => {
         render(<SectionSample about={[]} />)
 
-        expect([screen.getByText('링크가 없습니다').tagName, screen.queryAllByRole('list').length]).toEqual(['P', 0])
+        expect([screen.getByText('링크가 없습니다').closest('[data-slot=empty-state]') !== null, screen.queryAllByRole('list').length]).toEqual([
+            true,
+            0,
+        ])
     })
 })

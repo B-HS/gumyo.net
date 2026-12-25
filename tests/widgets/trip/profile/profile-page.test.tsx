@@ -103,6 +103,7 @@ describe('ProfilePage', () => {
         expect(screen.getByRole('link', { name: ko.profile.tabs.likes }).getAttribute('aria-current')).toBe('page')
         expect(screen.getByRole('heading', { level: 2, name: ko.profile.sections.likes })).toBeDefined()
         expect(screen.getByText(ko.community.empty.likedTrip)).toBeDefined()
+        expect(screen.getByRole('navigation', { name: ko.profile.tabs.aria }).className).toContain('print:hidden')
     })
 
     test('쪽 이동은 탭을 남긴다', async () => {

@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { TriangleAlert } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type FC, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type FC, type ReactNode, type SubmitEvent } from 'react'
 import { Controller, useForm, useFormState, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { FieldDescription, FieldError } from '@sharpening/core/components/field'
@@ -114,16 +114,17 @@ export const PostForm: FC<PostFormProps> = ({
         if (!isUploading) setIsSaved(await onSubmit(values))
     }
 
+    const handleFormSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        if (!isLocked) void handleSubmit(handleValidSubmit)(event)
+    }
+
     useEffect(() => {
         if (submitError && !isSubmitting) alertRef.current?.scrollIntoView({ block: 'nearest' })
     }, [submitError, isSubmitting])
 
     return (
-        <form
-            noValidate
-            data-slot='post-form'
-            className='flex min-h-0 min-w-0 flex-1 flex-col bg-card'
-            onSubmit={(event) => void handleSubmit(handleValidSubmit)(event)}>
+        <form noValidate data-slot='post-form' className='flex min-h-0 min-w-0 flex-1 flex-col bg-card' onSubmit={handleFormSubmit}>
             {submitError || notice ? (
                 <div ref={alertRef} className='flex shrink-0 flex-col gap-3 border-b border-border p-3.5'>
                     {submitError ? <ActionAlert variant='destructive' icon={<TriangleAlert />} description={submitError} /> : null}

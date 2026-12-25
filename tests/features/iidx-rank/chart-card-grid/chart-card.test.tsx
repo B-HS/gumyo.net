@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, expect, jest, mock, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import type { Chart } from '@entities/iidx-rank/catalog/catalog.dto'
 import type { Record as ChartRecord } from '@entities/iidx-rank/checker/checker.dto'
 import { CHART_LONG_PRESS_MS, CHART_PRESS_MOVE_TOLERANCE_PX } from '@shared/iidx-rank/constants/checker'
+import { LAMP_STATIC_BACKGROUNDS } from '@shared/iidx-rank/constants/dashboard'
 import messages from '@shared/iidx-rank/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -128,6 +129,18 @@ test('하드게이지에서는 하드 미만 램프를 표시하지 않고 이�
 
     expect(getLamp()).toBe('NO_PLAY')
     expect(button.getAttribute('aria-label')).toBe(`冥 · ${messages.difficulty.A} · ${messages.lamp.CLEAR} · AA`)
+})
+
+test('램프 색은 대시보드와 같은 값을 쓰고 미플레이는 칠하지 않는다', () => {
+    const readBackground = (record: ChartRecord | undefined) => {
+        const { container } = renderCard({ record })
+        const background = container.querySelector<HTMLElement>('[data-lamp]')?.style.background
+        cleanup()
+
+        return background
+    }
+
+    expect([readBackground(RECORD), readBackground(undefined)]).toEqual([LAMP_STATIC_BACKGROUNDS.CLEAR, ''])
 })
 
 test('저장하는 동안 고른 램프를 먼저 보인다', () => {

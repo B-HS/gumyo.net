@@ -5,15 +5,12 @@ import type { FC, MouseEvent } from 'react'
 import { useViewer } from '@entities/auth/session.query'
 import { LoginCell } from '@features/site-header/login-cell'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
+import { isPlainLeftClick } from '@shared/lib/is-plain-left-click'
 import { createLoginHref } from '@shared/lib/login-path'
 import { ViewerMenu } from '@widgets/blog/site-header/viewer-menu.client'
 
 const LOGIN_PATH = '/login'
-const PRIMARY_BUTTON = 0
 const LOGIN_LABEL = '로그인'
-
-const isModifiedClick = (event: MouseEvent<HTMLAnchorElement>) =>
-    event.button !== PRIMARY_BUTTON || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
 
 export const AccountCell: FC = () => {
     const router = useRouter()
@@ -23,7 +20,7 @@ export const AccountCell: FC = () => {
     const href = isLoginPage ? LOGIN_PATH : createLoginHref(pathname)
 
     const handleLoginClick = (event: MouseEvent<HTMLAnchorElement>) => {
-        if (isModifiedClick(event)) return
+        if (!isPlainLeftClick(event)) return
 
         event.preventDefault()
         if (isLoginPage) return

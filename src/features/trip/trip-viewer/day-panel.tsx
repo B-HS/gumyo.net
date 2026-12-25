@@ -9,10 +9,9 @@ import { toScheduleKindMap } from '@features/trip/schedule-kind/schedule-kind.co
 import { DayMemoField } from '@features/trip/trip-viewer/day-memo-field'
 import { ScheduleRow } from '@features/trip/trip-viewer/schedule-row'
 import type { DayMemo } from '@features/trip/trip-viewer/use-day-memo'
+import { ViewerLink } from '@features/trip/trip-viewer/viewer-link'
 import { formatDayNumber } from '@shared/trip/lib/format-trip-date'
-import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
 import { EmptyState } from '@shared/ui/empty-state'
-import { ExternalAnchor } from '@shared/ui/external-anchor'
 
 const SCHEDULE_STAGGER = 0.03
 
@@ -47,7 +46,6 @@ export const DayPanel: FC<DayPanelProps> = ({
     onMemoChange,
 }) => {
     const t = useTranslations('tripViewer')
-    const tCommon = useTranslations('common')
     const kindById = toScheduleKindMap(scheduleKinds)
     const checkedIds = new Set(checkedItemIds)
     const visibleItems = isHideCompleted ? day.scheduleItems.filter((item) => !checkedIds.has(item.id)) : day.scheduleItems
@@ -105,18 +103,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                         <li key={id}>
                             {leading}
                             {leading && linkUrl && linkLabel && ' '}
-                            {linkUrl &&
-                                linkLabel &&
-                                (isSafeLinkUrl(linkUrl) ? (
-                                    <ExternalAnchor
-                                        href={linkUrl}
-                                        newTabHint={tCommon('newTab')}
-                                        className='underline underline-offset-4 [&_svg]:ms-0.5 [&_svg]:inline [&_svg]:size-3'>
-                                        {linkLabel}
-                                    </ExternalAnchor>
-                                ) : (
-                                    linkLabel
-                                ))}
+                            {linkUrl && linkLabel && <ViewerLink href={linkUrl}>{linkLabel}</ViewerLink>}
                             {trailing}
                         </li>
                     ))}

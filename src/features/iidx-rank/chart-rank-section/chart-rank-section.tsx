@@ -6,6 +6,7 @@ import type { FC } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
 import { Card, CardContent, CardHeader } from '@sharpening/core/components/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
+import { Typography } from '@sharpening/core/components/typography'
 import type { Chart } from '@entities/iidx-rank/catalog/catalog.dto'
 import { ChartCardGrid, type ChartCardGridProps } from '@features/iidx-rank/chart-card-grid/chart-card-grid'
 
@@ -43,10 +44,12 @@ export const ChartRankSection: FC<ChartRankSectionProps> = ({ rank, label, stand
                         <CardContent className='min-w-0 p-0'>
                             {groups.map((group) => (
                                 <div key={group.id} className='min-w-0 border-b border-border'>
-                                    <h3 className='flex h-6 items-center gap-2 border-b border-border px-3.5 text-2xs font-medium text-muted-foreground'>
-                                        {group.label}
-                                        <span className='tabular-nums'>{group.charts.length}</span>
-                                    </h3>
+                                    <Typography asChild variant='micro' className='flex h-6 items-center gap-2 border-b border-border px-3.5'>
+                                        <h3>
+                                            {group.label}
+                                            <span className='tabular-nums'>{group.charts.length}</span>
+                                        </h3>
+                                    </Typography>
                                     <ChartCardGrid {...gridProps} charts={group.charts} label={`${rank} ${group.label}`} />
                                 </div>
                             ))}

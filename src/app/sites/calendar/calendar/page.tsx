@@ -4,6 +4,7 @@ import { type FC, Suspense } from 'react'
 import { requireHubUser } from '@entities/auth/require-viewer.server'
 import { getHubSession } from '@entities/auth/session.server'
 import { calendarEventsQueryOptions, calendarGroupsQueryOptions } from '@entities/hub-calendar/hub-calendar.query'
+import { ViewerChangeReload } from '@features/auth/viewer-change-reload'
 import { CalendarLoading } from '@features/calendar/calendar-loading/calendar-loading'
 import { getMonthGridRange } from '@features/calendar/month-grid/month-grid'
 import { isApiError } from '@shared/api/api-error'
@@ -42,8 +43,9 @@ const readFirstScreen = async (today: string) => {
     return dehydrate(queryClient)
 }
 
-const CalendarContent: FC<{ today: string }> = async ({ today }) => (
+const CalendarContent: FC<{ today: string; userId: string }> = async ({ today, userId }) => (
     <HydrationBoundary state={await readFirstScreen(today)}>
+        <ViewerChangeReload userId={userId} />
         <CalendarProvider today={today}>
             <CalendarScreen />
         </CalendarProvider>
@@ -51,13 +53,13 @@ const CalendarContent: FC<{ today: string }> = async ({ today }) => (
 )
 
 const CalendarPage: FC = async () => {
-    await requireHubUser({ nextPath: CALENDAR_PATH })
+    const { id: userId } = await requireHubUser({ nextPath: CALENDAR_PATH })
     const session = await getHubSession()
     const today = getTodayDateOnly(session?.timezone ?? KST_TIME_ZONE)
 
     return (
         <Suspense fallback={<CalendarLoading />}>
-            <CalendarContent today={today} />
+            <CalendarContent today={today} userId={userId} />
         </Suspense>
     )
 }

@@ -85,7 +85,8 @@ const LABELS = {
         countUnit: '개',
         add: '{section} 링크 추가',
         addText: '추가',
-        empty: '링크가 없습니다. 추가를 눌러 새 링크를 만드세요.',
+        empty: '링크가 없습니다',
+        emptyDescription: '추가를 눌러 새 링크를 만드세요.',
         row: {
             name: '{section} {index}번',
             moveUp: '{row} 위로',

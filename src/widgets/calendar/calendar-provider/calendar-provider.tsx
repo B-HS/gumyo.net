@@ -1,6 +1,6 @@
 'use client'
 
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { hashKey, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FC, type PropsWithChildren, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
     calendarEventsQueryOptions,
@@ -17,11 +17,15 @@ import type { OccurrenceTarget, RecurrenceScope } from '@entities/hub-calendar/h
 import { CalendarContext, type CalendarContextValue } from '@features/calendar/calendar-context/calendar-context'
 import type { CalendarOverlay, ScopeRequest } from '@features/calendar/calendar-context/calendar-overlay.type'
 import { addMonths, computeWeekRows, getMonthGridDates, getMonthGridRange } from '@features/calendar/month-grid/month-grid'
+import { ApiError } from '@shared/api/api-error'
 import { useToday } from '@shared/hooks/use-today'
+import { QUERY_KEY } from '@shared/query/query-key'
 import { useLeaveWhenSignedOut } from '@widgets/calendar/calendar-provider/use-leave-when-signed-out'
 
 type CalendarProviderProps = PropsWithChildren<{ today: string }>
 type PendingScope = { request: ScopeRequest; settle: (isSaved: boolean) => void }
+
+const SESSION_QUERY_HASH = hashKey(QUERY_KEY.AUTH.SESSION)
 
 const getMonth = (date: string) => addMonths(date, 0)
 
@@ -155,7 +159,11 @@ export const CalendarProvider: FC<CalendarProviderProps> = ({ today: serverToday
     useEffect(() => {
         const stopWatching = [
             queryClient.getQueryCache().subscribe((event) => {
-                if (event.type === 'updated' && event.action.type === 'error') handleRequestError(event.action.error)
+                if (event.type !== 'updated') return
+                const { action, query } = event
+                if (action.type === 'error') handleRequestError(action.error)
+                if (query.queryHash === SESSION_QUERY_HASH && action.type === 'success' && !action.manual && action.data === null)
+                    handleRequestError(new ApiError('UNAUTHORIZED'))
             }),
             queryClient.getMutationCache().subscribe((event) => {
                 if (event.type === 'updated' && event.action.type === 'error') handleRequestError(event.action.error)

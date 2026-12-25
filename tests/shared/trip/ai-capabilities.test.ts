@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { getAiCapabilities, isAiEncryptionKeyValid } from '@shared/trip/server/ai-capabilities'
+import { getAiCapabilities } from '@shared/trip/server/ai-capabilities'
+import { isAiEncryptionKeyValid } from '@shared/trip/server/is-ai-encryption-key-valid'
 
 const VALID_KEY = Buffer.alloc(32, 7).toString('base64')
 

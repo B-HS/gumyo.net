@@ -117,6 +117,17 @@ test('다른 계정으로 바뀌면 이전 계정의 입력을 버린다', async
     expect(getNameInput().value).toBe('김철수')
 })
 
+test('다른 탭에서 로그아웃하면 로그인으로 보내고, 세션을 읽지 못하면 그대로 둔다', async () => {
+    await renderPage()
+    respondToSession.mockImplementation(async () => Response.json({ message: 'down' }, { status: 500 }))
+    await getQueryClient().invalidateQueries()
+    expect(replace).not.toHaveBeenCalled()
+
+    respondToSession.mockImplementation(async () => Response.json(null))
+    await getQueryClient().invalidateQueries()
+    await waitFor(() => expect(replace.mock.calls).toEqual([['/login?next=%2Fmypage']]))
+})
+
 test('되돌리기는 물어본 뒤 저장된 이름으로 돌린다', async () => {
     await renderPage()
     typeName('새 이름')

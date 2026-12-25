@@ -292,6 +292,15 @@ describe('TripPrintDocument', () => {
         )
     })
 
+    test('일정 종류의 이름은 색 위가 아니라 색 견본 옆에 적는다', () => {
+        const { container } = render(<TripPrintDocument trip={TRIP} backHref={BACK_HREF} />)
+        const marker = container.querySelector('.trip-print-schedule-row [data-slot=schedule-kind-marker]')
+
+        expect(marker?.textContent).toBe('')
+        expect(marker?.parentElement?.className).not.toContain('bg-')
+        expect(marker?.parentElement?.textContent).not.toBe('')
+    })
+
     test('only authenticated documents include completion state and private memos', () => {
         const publicRender = render(<TripPrintDocument trip={TRIP} backHref={BACK_HREF} />)
         expect(publicRender.container.textContent).not.toContain('Private reservation note')

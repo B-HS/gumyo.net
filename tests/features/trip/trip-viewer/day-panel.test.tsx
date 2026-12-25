@@ -176,6 +176,7 @@ describe('DayPanel', () => {
         )
 
         expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual(['https://example.com'])
+        expect(screen.getByRole('link').textContent).toContain(koMessages.common.newTab)
         expect(screen.getByText(/위험/)).toBeDefined()
     })
 })

@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Card, CardContent, CardHeader } from '@sharpening/core/components/card'
 import { Skeleton } from '@sharpening/core/components/skeleton'
+import { Typography } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
 import type { DisplayPreferencesInput } from '@entities/iidx-rank/preferences/preferences.dto'
 import { getChartEmptyCells } from '@features/iidx-rank/chart-card-grid/get-chart-empty-cells'
@@ -32,10 +33,12 @@ export const ChartRankSkeleton: FC<ChartRankSkeletonProps> = ({ label, standardC
                 <CardContent className='min-w-0 p-0'>
                     {groups.map((group) => (
                         <div key={group.id} className='min-w-0 border-b border-border'>
-                            <div className='flex h-6 items-center gap-2 border-b border-border px-3.5 text-2xs font-medium text-muted-foreground'>
-                                {group.label}
-                                <span className='tabular-nums'>{group.count}</span>
-                            </div>
+                            <Typography asChild variant='micro' className='flex h-6 items-center gap-2 border-b border-border px-3.5'>
+                                <div>
+                                    {group.label}
+                                    <span className='tabular-nums'>{group.count}</span>
+                                </div>
+                            </Typography>
                             <div className={CHART_CARD_GRID_CLASS_NAME}>
                                 {Array.from({ length: group.count }, (_, index) => (
                                     <Card

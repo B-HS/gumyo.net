@@ -81,6 +81,14 @@ describe('parseTripTemplateJson', () => {
         expect(parseTripTemplateJson(JSON.stringify({ title: '제목만 있는 JSON' }))).toBeNull()
     })
 
+    test('달력에 없는 날짜는 받지 않는다', () => {
+        const [day] = MODEL_EXAMPLE_TRIP_TEMPLATE.days
+        const date = '2026-02-30'
+        const templates = [{ startDate: date }, { endDate: date }, { verifiedOn: date }, { days: [{ ...day, date }] }]
+
+        templates.forEach((fields) => expect(parseTripTemplateJson(JSON.stringify({ ...MODEL_EXAMPLE_TRIP_TEMPLATE, ...fields }))).toBeNull())
+    })
+
     test('배열이나 원시값이면 null 을 반환한다', () => {
         expect(parseTripTemplateJson('[]')).toBeNull()
         expect(parseTripTemplateJson('42')).toBeNull()

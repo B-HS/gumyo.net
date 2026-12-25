@@ -34,7 +34,11 @@ export const PageNotice: FC<PageNoticeProps> = ({ title, description, eyebrow, m
             <TitleTag id={titleId} className='text-sm font-semibold text-foreground'>
                 {title}
             </TitleTag>
-            {description ? <p className='max-w-xs text-xs leading-relaxed text-muted-foreground'>{description}</p> : null}
+            {description ? (
+                <Typography variant='body' className='max-w-xs text-muted-foreground'>
+                    {description}
+                </Typography>
+            ) : null}
             {children ? <div className='mt-1 flex flex-col gap-2 sm:flex-row'>{children}</div> : null}
         </section>
     )

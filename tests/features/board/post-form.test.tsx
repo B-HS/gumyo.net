@@ -150,6 +150,7 @@ describe('PostForm', () => {
         await act(async () => resolve(true))
         expect(readLock()).toEqual([true, true, 'false', 'true'])
         await pressSubmit()
+        await act(async () => getTitle().form?.requestSubmit())
         expect(onSubmit).toHaveBeenCalledTimes(1)
 
         pressCancel()

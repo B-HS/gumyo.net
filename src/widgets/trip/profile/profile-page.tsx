@@ -128,6 +128,7 @@ export const ProfilePage: FC<ProfilePageProps> = async ({ profile, username, tab
                 value={tab}
                 items={PROFILE_TABS.map((value) => ({ value, label: t(`tabs.${value}`), href: getTabHref(value) }))}
                 linkComponent={Link}
+                className='print:hidden'
             />
             <Section title={sectionTitle} className='grow'>
                 {content.posts ? (

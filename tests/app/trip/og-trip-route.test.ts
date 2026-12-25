@@ -23,8 +23,8 @@ const request = async () => {
     }
 }
 
-test('공개 여행의 그림은 공통 저장 시간을 쓴다', async () => {
-    expect(await request()).toMatchObject({ status: 200, cacheControl: 'public, s-maxage=3600, stale-while-revalidate=86400', size: [1200, 630] })
+test('공개 여행의 그림은 비공개로 바꾸면 곧 사라지도록 짧게 저장한다', async () => {
+    expect(await request()).toMatchObject({ status: 200, cacheControl: 'public, s-maxage=60', size: [1200, 630] })
     expect(getPublicTrip).toHaveBeenCalledWith('taipei')
 })
 

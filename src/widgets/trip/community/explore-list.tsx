@@ -27,7 +27,7 @@ export const ExploreList: FC<ExploreListProps> = async ({ sort, page }) => {
             description={t('explore.description')}
             scrollKey={`${sort}-${trips.page}`}
             toolbar={
-                <FilterBar>
+                <FilterBar className='print:hidden'>
                     <BarLinkGroup
                         label={t('explore.sortAria')}
                         value={sort}

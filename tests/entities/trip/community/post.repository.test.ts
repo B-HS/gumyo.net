@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { drizzle } from 'drizzle-orm/mysql-proxy'
 import type { RichTextDocument } from '@shared/lib/rich-text/rich-text-document'
 
@@ -14,9 +14,11 @@ const NOT_BLOCKED = '`trip_post`.`author_id` not in (select `blocked_id` from `t
 
 const queries: Query[] = []
 const results: unknown[][] = []
+let queryFailure: Error | null = null
 
 const db = drizzle(async (sql, params) => {
     queries.push({ sql, params })
+    if (queryFailure !== null) throw queryFailure
     return { rows: results.shift() ?? [] }
 })
 
@@ -47,6 +49,21 @@ const createParagraph = (text: string) => ({ type: 'paragraph', content: [{ type
 beforeEach(() => {
     queries.length = 0
     results.length = 0
+    queryFailure = null
+})
+
+test('화면이 읽는 조회가 실패하면 검색어와 사용자가 오류와 기록에 남지 않는다', async () => {
+    const logError = spyOn(console, 'error').mockImplementation(() => undefined)
+    queryFailure = new Error('connection lost')
+
+    const error: unknown = await findPostPage({ boardKey: 'free', page: 1, q: 'secret-term', viewerId: VIEWER_ID }).catch((reason: unknown) => reason)
+    const logged = Bun.inspect(logError.mock.calls)
+    logError.mockRestore()
+
+    expect(error).toMatchObject({ name: 'ApiError', code: 'INTERNAL_ERROR' })
+    expect(Bun.inspect(error)).not.toContain('secret-term')
+    expect(logged).not.toContain('secret-term')
+    expect(logged).not.toContain(VIEWER_ID)
 })
 
 describe('볼 수 있는 글의 조건', () => {

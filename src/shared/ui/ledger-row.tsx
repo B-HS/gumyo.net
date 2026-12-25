@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { FC, ReactNode } from 'react'
+import { Typography } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatKstDateTime } from '@shared/lib/date'
 import { isDateOnly } from '@shared/lib/date-only'
@@ -124,26 +125,30 @@ export const LedgerRow: FC<LedgerRowProps> = ({
                             'col-start-1 row-span-2 row-start-1 flex min-w-0 items-center gap-3 @min-[48rem]/ledger:block @min-[48rem]/ledger:flex-1',
                             hasExcerptLine && '@min-[104rem]/ledger:flex @min-[104rem]/ledger:items-baseline @min-[104rem]/ledger:gap-x-4',
                         )}>
-                        <Heading
+                        <Typography
+                            asChild
+                            variant='h3'
                             className={cn(
-                                'flex min-w-0 flex-1 items-center gap-2 text-sm leading-snug font-semibold text-foreground',
+                                'flex min-w-0 flex-1 items-center gap-2',
                                 hasExcerptLine && '@min-[104rem]/ledger:w-112 @min-[104rem]/ledger:flex-none',
                             )}>
-                            {badges}
-                            <LinkComponent
-                                href={href}
-                                title={hiddenTime ? [title, hiddenTime].join(LIST_ROW_LINK_TITLE_SEPARATOR) : title}
-                                aria-description={hiddenTime}
-                                prefetch={prefetch}
-                                onClick={onClick}
-                                className={cn(
-                                    'min-w-0 @min-[48rem]/ledger:truncate @max-[48rem]/ledger:line-clamp-2',
-                                    LIST_ROW_LINK_CLASS,
-                                    isRead && 'font-normal text-muted-foreground',
-                                )}>
-                                {title}
-                            </LinkComponent>
-                        </Heading>
+                            <Heading>
+                                {badges}
+                                <LinkComponent
+                                    href={href}
+                                    title={hiddenTime ? [title, hiddenTime].join(LIST_ROW_LINK_TITLE_SEPARATOR) : title}
+                                    aria-description={hiddenTime}
+                                    prefetch={prefetch}
+                                    onClick={onClick}
+                                    className={cn(
+                                        'min-w-0 @min-[48rem]/ledger:truncate @max-[48rem]/ledger:line-clamp-2',
+                                        LIST_ROW_LINK_CLASS,
+                                        isRead && 'font-normal text-muted-foreground',
+                                    )}>
+                                    {title}
+                                </LinkComponent>
+                            </Heading>
+                        </Typography>
                         {hasExcerptLine && excerpt ? (
                             <p className='hidden truncate text-xs leading-normal text-muted-foreground @min-[48rem]/ledger:block @min-[104rem]/ledger:-my-2.5 @min-[104rem]/ledger:line-clamp-2 @min-[104rem]/ledger:flex-1 @min-[104rem]/ledger:self-center @min-[104rem]/ledger:whitespace-normal'>
                                 {excerpt}

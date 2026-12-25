@@ -12,6 +12,7 @@ import {
     type ApiTokenScope,
 } from '@shared/trip/constants/developer-api'
 import { getDb } from '@shared/trip/server/db/client'
+import { readForRender } from '@shared/trip/server/db/read-for-render'
 import { user } from '@shared/trip/server/db/schema/auth'
 import { developerApiToken } from '@shared/trip/server/db/schema/developer-api'
 
@@ -55,10 +56,12 @@ const toPublic = (token: DeveloperApiToken): PublicApiToken => ({
 })
 
 export const listDeveloperApiTokens = async (userId: string) => {
-    const rows = await getDb().query.developerApiToken.findMany({
-        where: (fields, { eq }) => eq(fields.userId, userId),
-        orderBy: (fields, { desc }) => [desc(fields.createdAt)],
-    })
+    const rows = await readForRender(() =>
+        getDb().query.developerApiToken.findMany({
+            where: (fields, { eq }) => eq(fields.userId, userId),
+            orderBy: (fields, { desc }) => [desc(fields.createdAt)],
+        }),
+    )
     return rows.map(toPublic)
 }
 

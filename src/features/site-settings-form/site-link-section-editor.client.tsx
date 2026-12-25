@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react'
 import { type FC, useId } from 'react'
 import { type Control, useFieldArray, useWatch } from 'react-hook-form'
+import { FieldError } from '@sharpening/core/components/field'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { SITE_LINK_LIMIT, type SiteLinkSection } from '@entities/site-settings/site-link.schema'
@@ -14,6 +15,7 @@ import {
     type SiteSettingsFormValues,
 } from '@features/site-settings-form/site-settings-form.schema'
 import { BarButton } from '@shared/ui/bar-button'
+import { EmptyState } from '@shared/ui/empty-state'
 import { SectionBar } from '@shared/ui/section-bar'
 
 export type SiteLinkSectionLabels = {
@@ -22,6 +24,7 @@ export type SiteLinkSectionLabels = {
     add: string
     addText: string
     empty: string
+    emptyDescription?: string
     row: SiteLinkRowLabels
 }
 
@@ -64,13 +67,9 @@ export const SiteLinkSectionEditor: FC<SiteLinkSectionEditorProps> = ({ control,
                 }
             />
             {activeCount > SITE_LINK_LIMIT.PER_SECTION ? (
-                <p
-                    data-section-error
-                    tabIndex={-1}
-                    role='alert'
-                    className='border-b border-border bg-card px-3.5 py-2 text-2xs leading-normal font-medium text-destructive outline-none'>
+                <FieldError data-section-error tabIndex={-1} className='border-b border-border bg-card px-3.5 py-2 leading-normal outline-none'>
                     {getSiteSettingsErrorText(errorLabels, 'sectionFull', SITE_LINK_LIMIT.PER_SECTION)}
-                </p>
+                </FieldError>
             ) : null}
             {fields.length > 0 ? (
                 <ul
@@ -93,7 +92,7 @@ export const SiteLinkSectionEditor: FC<SiteLinkSectionEditorProps> = ({ control,
                     ))}
                 </ul>
             ) : (
-                <p className='border-b border-border bg-card px-3.5 py-3 text-2xs leading-normal text-muted-foreground'>{labels.empty}</p>
+                <EmptyState size='inline' title={labels.empty} description={labels.emptyDescription} className='border-b border-border' />
             )}
         </section>
     )

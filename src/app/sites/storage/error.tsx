@@ -24,6 +24,7 @@ const ErrorPage: FC<ErrorPageProps> = ({ error, retry }) => {
                 title={t('errorPageTitle')}
                 description={t('loadErrorDescription')}
                 retryLabel={t('retry')}
+                busyLabel={t('ui.loading')}
                 onRetry={retry}
                 secondaryAction={
                     <Button asChild variant='outline' size='sm'>

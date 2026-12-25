@@ -58,7 +58,9 @@ export const LoginLayout: FC<LoginLayoutProps> = ({
                             <Typography variant='display' id={headingId}>
                                 {title}
                             </Typography>
-                            <p className='max-w-md text-xs leading-5 text-muted-foreground'>{description}</p>
+                            <Typography variant='body' className='max-w-md leading-5 text-muted-foreground'>
+                                {description}
+                            </Typography>
                         </div>
                         {children}
                     </div>

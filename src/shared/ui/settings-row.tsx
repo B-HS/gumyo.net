@@ -1,5 +1,5 @@
 import type { FC, PropsWithChildren, ReactNode } from 'react'
-import { FieldError, FieldLabel } from '@sharpening/core/components/field'
+import { FieldDescription, FieldError, FieldLabel } from '@sharpening/core/components/field'
 import { cn } from '@sharpening/core/lib/cn'
 
 export type SettingsRowProps = PropsWithChildren<{
@@ -40,9 +40,9 @@ export const SettingsRow: FC<SettingsRowProps> = ({
     const isInvalid = Boolean(error)
     const hasDescriptionCell = !isWide && Boolean(description)
     const descriptionText = description ? (
-        <p id={descriptionId} className='min-w-0 text-2xs leading-4 text-muted-foreground'>
+        <FieldDescription id={descriptionId} className='min-w-0 leading-4'>
             {description}
-        </p>
+        </FieldDescription>
     ) : null
 
     return (

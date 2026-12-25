@@ -6,6 +6,8 @@ import { createOgImageResponse } from '@shared/lib/og/create-og-image-response'
 import { OG_IMAGE_SIZE, OG_IMAGE_VARIANTS } from '@shared/lib/og/og-image-size.constant'
 import { parsePositiveInt } from '@shared/lib/parse-positive-int'
 
+const CACHE_CONTROL = 'public, s-maxage=60'
+
 export const revalidate = 3600
 export const generateStaticParams = () => []
 
@@ -22,5 +24,8 @@ export const GET = async (_request: Request, { params }: RouteContext<'/sites/bl
     const detail = await getPostDetail(postId)
     if (!detail || detail.post.status !== 'published' || detail.post.isHide) return createNotFoundResponse()
 
-    return createOgImageResponse(<OgArticleCard post={detail.post} variant={variant} />, { size: OG_IMAGE_SIZE[variant] })
+    return createOgImageResponse(<OgArticleCard post={detail.post} variant={variant} />, {
+        size: OG_IMAGE_SIZE[variant],
+        cacheControl: CACHE_CONTROL,
+    })
 }

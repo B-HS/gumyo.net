@@ -1,8 +1,10 @@
 import { z } from 'zod'
 import { createEnv } from '@shared/server/create-env'
+import { isAiEncryptionKeyValid } from '@shared/trip/server/is-ai-encryption-key-valid'
 
 const ENV_PREFIX = 'TRIP_'
 const MOCK_ON = '1'
+const CRON_SECRET_MIN_LENGTH = 32
 
 const optionalText = z
     .string()
@@ -13,6 +15,7 @@ const optionalUrl = optionalText.pipe(z.url().optional())
 
 const getProductionEnv = createEnv(ENV_PREFIX, {
     AI_PROVIDER_MOCK: optionalText.refine((value) => value !== MOCK_ON, '운영에서 켤 수 없다'),
+    APP_ENCRYPTION_KEY: optionalText.refine((value) => value === undefined || isAiEncryptionKeyValid(value), '형식이 틀리면 AI 메뉴가 사라진다'),
 })
 
 const getRuntimeEnv = createEnv('', { NODE_ENV: z.string().optional() })
@@ -37,13 +40,16 @@ export const getEnv = createEnv(ENV_PREFIX, {
     EMAIL_WORKER_TOKEN: optionalText,
     EMAIL_FROM: optionalText,
     APP_ENCRYPTION_KEY: optionalText,
-    CRON_SECRET: optionalText,
+    CRON_SECRET: optionalText.pipe(z.string().min(CRON_SECRET_MIN_LENGTH).optional()),
     AI_PROVIDER_MOCK: optionalText.transform((value) => value === MOCK_ON),
 })
 
 export type Env = ReturnType<typeof getEnv>
 
-/** Reads every setting for `check:env`. Fails when the fake AI provider is on in production, which `getEnv` accepts so that a production build can be tried locally. */
+/**
+ * Reads every setting for `check:env`. In production it also fails when the fake AI provider is on or the encryption key is malformed.
+ * `getEnv` accepts both, so that a production build can be tried locally.
+ */
 export const checkEnv = () => {
     getDatabaseEnv()
     getEnv()

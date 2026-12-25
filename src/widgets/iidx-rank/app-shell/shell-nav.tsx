@@ -29,7 +29,7 @@ export const ShellNav: FC<ShellNavProps> = ({ slotRef }) => {
             {isCollapsed ? null : (
                 <Link
                     href={PRIVACY_PATHNAME}
-                    className='mt-auto shrink-0 px-3.5 py-2 text-2xs text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline'>
+                    className='mt-auto shrink-0 px-3.5 py-2 text-2xs text-muted-foreground hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:-outline-offset-1'>
                     {t('privacy')}
                 </Link>
             )}

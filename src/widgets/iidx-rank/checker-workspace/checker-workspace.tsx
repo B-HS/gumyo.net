@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type CSSProperties, type FC, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Skeleton } from '@sharpening/core/components/skeleton'
+import { Typography } from '@sharpening/core/components/typography'
 import type { Chart } from '@entities/iidx-rank/catalog/catalog.dto'
 import { groupChartsByRank } from '@entities/iidx-rank/catalog/catalog-ranks'
 import { compareSeriesVersions } from '@entities/iidx-rank/catalog/catalog-series'
@@ -184,13 +185,18 @@ export const CheckerWorkspace: FC<CheckerWorkspaceProps> = ({ initialUserId, ini
                 />
                 <CheckerListFrame contentRef={contentRef}>
                     {isTouchHintVisible && charts.length > 0 ? <CheckerTouchHint onDismiss={dismissCheckerTouchHint} /> : null}
-                    <div className='flex h-8 shrink-0 items-center border-b border-border px-3.5 text-xs text-muted-foreground tabular-nums sm:hidden'>
-                        {isFilterPending ? (
-                            <Skeleton className='h-4 w-36' />
-                        ) : (
-                            t('checker.resultSummary', { visible: visibleCharts.length, total: charts.length })
-                        )}
-                    </div>
+                    <Typography
+                        asChild
+                        variant='muted'
+                        className='flex h-8 shrink-0 items-center border-b border-border px-3.5 tabular-nums sm:hidden'>
+                        <div>
+                            {isFilterPending ? (
+                                <Skeleton className='h-4 w-36' />
+                            ) : (
+                                t('checker.resultSummary', { visible: visibleCharts.length, total: charts.length })
+                            )}
+                        </div>
+                    </Typography>
                     {records.hasLoadError ? (
                         <div className='border-b border-border p-3.5'>
                             <ActionAlert

@@ -1,23 +1,32 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import type { FC } from 'react'
+import { type FC, useEffect, useEffectEvent } from 'react'
 import { GoToTopRail } from '@sharpening/core/components/go-to-top'
-import { useViewer } from '@entities/auth/session.query'
+import { sessionQueryOptions, useViewer } from '@entities/auth/session.query'
 import type { SessionUser } from '@entities/auth/session.schema'
 import { ProfileForm } from '@features/storage/profile-form/profile-form'
 import { PageBar } from '@shared/ui/page-bar'
 import { UserIdentity } from '@shared/ui/user-identity'
 import { useSaveProfile } from '@widgets/storage/my-page/use-save-profile'
+import { useGoToLogin } from '@widgets/storage/workspace-data/use-go-to-login'
 
 export type MyPageProps = { initialUser: SessionUser }
 
 export const MyPage: FC<MyPageProps> = ({ initialUser }) => {
     const t = useTranslations()
     const { user: viewer } = useViewer()
+    const { data: session } = useQuery(sessionQueryOptions())
+    const goToLogin = useEffectEvent(useGoToLogin())
     const saveProfile = useSaveProfile()
 
     const { id, name, email, image } = viewer ?? initialUser
+    const isSignedOut = session === null
+
+    useEffect(() => {
+        if (isSignedOut) goToLogin()
+    }, [isSignedOut])
 
     return (
         <>

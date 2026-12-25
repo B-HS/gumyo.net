@@ -6,6 +6,7 @@ import { type AuthenticatedDeveloperToken, requireDeveloperApiRequest } from '@e
 import { createErrorBody, createSuccessBody } from '@shared/api/api-envelope'
 import { ApiError, type ApiErrorDetails, getServerMessage, isApiError, toApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
+import { parsePositiveInt } from '@shared/lib/parse-positive-int'
 import { readJsonBody } from '@shared/server/read-json-body'
 import { API_PAGE_SIZE_DEFAULT, API_PAGE_SIZE_MAX } from '@shared/trip/constants/developer-api'
 import { ERROR_MESSAGE } from '@shared/trip/constants/error-message'
@@ -13,7 +14,6 @@ import { ERROR_MESSAGE } from '@shared/trip/constants/error-message'
 export const API_REQUEST_BODY_MAX_BYTES = 1024 * 1024
 const API_PAGE_MAX = 1_000_000
 const IDEMPOTENCY_KEY_MAX_LENGTH = 255
-const POSITIVE_INTEGER_PATTERN = /^[1-9]\d*$/
 const MESSAGE_BY_CODE: Readonly<Record<string, string>> = ERROR_MESSAGE
 
 const responseMeta = Symbol('developer-api-response')
@@ -69,17 +69,19 @@ export const parseJson = async (request: Request) => {
     }
 }
 
-const parsePositiveInteger = (value: string | null, fallback: number, max: number) => {
+const parsePageNumber = (value: string | null, fallback: number, max: number) => {
     if (value === null) return fallback
-    if (!POSITIVE_INTEGER_PATTERN.test(value) || Number(value) > max) throw new ApiError('VALIDATION_ERROR', 'error.invalidPagination')
-    return Number(value)
+
+    const parsed = parsePositiveInt(value)
+    if (parsed === null || parsed > max) throw new ApiError('VALIDATION_ERROR', 'error.invalidPagination')
+    return parsed
 }
 
 export const parsePage = (request: Request) => {
     const { searchParams } = new URL(request.url)
     return {
-        page: parsePositiveInteger(searchParams.get('page'), 1, API_PAGE_MAX),
-        pageSize: parsePositiveInteger(searchParams.get('page_size'), API_PAGE_SIZE_DEFAULT, API_PAGE_SIZE_MAX),
+        page: parsePageNumber(searchParams.get('page'), 1, API_PAGE_MAX),
+        pageSize: parsePageNumber(searchParams.get('page_size'), API_PAGE_SIZE_DEFAULT, API_PAGE_SIZE_MAX),
     }
 }
 

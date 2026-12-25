@@ -27,6 +27,7 @@ export const MoveDialog: FC<ItemDialogProps<'move'>> = ({ userId, open, dialog: 
                     title={t('loadError')}
                     description={t('loadErrorDescription')}
                     retryLabel={t('retry')}
+                    busyLabel={t('ui.loading')}
                     onRetry={() => treeQuery.refetch()}
                 />
             )

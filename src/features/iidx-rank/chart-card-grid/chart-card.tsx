@@ -12,6 +12,7 @@ import { NO_PLAY_LAMP, type Record as ChartRecord } from '@entities/iidx-rank/ch
 import type { DisplayPreferencesInput } from '@entities/iidx-rank/preferences/preferences.dto'
 import { getSiteRoot } from '@shared/constants/site'
 import { CHART_LAMP_WIDTH_PX, CHART_LONG_PRESS_MS, CHART_PRESS_MOVE_TOLERANCE_PX, type CheckerMode } from '@shared/iidx-rank/constants/checker'
+import { LAMP_STATIC_BACKGROUNDS } from '@shared/iidx-rank/constants/dashboard'
 import { CHART_CARD_BODY_CLASS_NAMES } from '@shared/iidx-rank/constants/display'
 import { formatChartTitle } from '@shared/iidx-rank/lib/chart-title'
 
@@ -57,6 +58,7 @@ export const ChartCard: FC<ChartCardProps> = ({
     const chartTitle = formatChartTitle(chart.title, chart.difficulty)
     const lamp = isSaving && pendingLamp ? pendingLamp : (record?.lamp ?? NO_PLAY_LAMP)
     const isLampVisible = !isRecordsPending && (mode === 'normal' || HARD_MODE_LAMPS.includes(lamp))
+    const shownLamp = isLampVisible ? lamp : NO_PLAY_LAMP
     const difficultyName = t(`difficulty.${chart.difficulty}`)
     const lampName = t(`lamp.${lamp}`)
 
@@ -126,9 +128,9 @@ export const ChartCard: FC<ChartCardProps> = ({
             ) : null}
             <span
                 aria-hidden='true'
-                data-lamp={isLampVisible ? lamp : NO_PLAY_LAMP}
-                className='checker-lamp pointer-events-none absolute inset-y-0 left-0 z-10'
-                style={{ width: CHART_LAMP_WIDTH_PX }}
+                data-lamp={shownLamp}
+                className='pointer-events-none absolute inset-y-0 left-0 z-10'
+                style={{ width: CHART_LAMP_WIDTH_PX, background: shownLamp === NO_PLAY_LAMP ? undefined : LAMP_STATIC_BACKGROUNDS[shownLamp] }}
             />
             <CardContent className='relative h-full min-w-0 p-0'>
                 <button

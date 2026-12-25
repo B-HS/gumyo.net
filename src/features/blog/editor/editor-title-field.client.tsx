@@ -6,6 +6,7 @@ import { Input } from '@sharpening/core/components/input'
 import { EDITOR_ELEMENT_ID, TITLE_MAX_LENGTH } from '@features/blog/editor/editor.constant'
 import type { EditorFormValues } from '@features/blog/editor/editor-form.schema'
 import { useEditorSession } from '@features/blog/editor/use-editor-session'
+import { isConfirmEnter } from '@shared/lib/keyboard'
 import { CharacterCount } from '@shared/ui/character-count'
 import { FormField } from '@shared/ui/form-field'
 
@@ -18,7 +19,7 @@ export const EditorTitleField: FC = () => {
     const { bodyEditorRef } = useEditorSession()
 
     const handleTitleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+        if (!isConfirmEnter(event)) return
 
         event.preventDefault()
         bodyEditorRef.current?.focus()

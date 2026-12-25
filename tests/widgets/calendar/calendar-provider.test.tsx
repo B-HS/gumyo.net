@@ -42,7 +42,7 @@ const renderCalendar = (respond: (call: HubCall) => Response | Promise<Response>
             </QueryWrapper>
         ),
     })
-    return { calls, calendar: result }
+    return { calls, calendar: result, queryClient }
 }
 
 beforeEach(() => {
@@ -188,6 +188,26 @@ describe('로그인이 풀렸을 때', () => {
         await act(async () => void (await calendar.current.removeEvent(SINGLE_EVENT)))
 
         expect(replace.mock.calls).toEqual([[LOGIN_HREF]])
+    })
+
+    test('다른 탭에서 로그아웃한 것을 알게 되면 로그인 화면으로 한 번 간다', async () => {
+        const { queryClient } = renderCalendar(() => createDataResponse([]))
+        const readSession = (session: object | null) =>
+            act(async () => void (await queryClient.fetchQuery({ queryKey: QUERY_KEY.AUTH.SESSION, queryFn: () => session, staleTime: 0 })))
+
+        await readSession({ user: { id: 'user' } })
+        expect(replace).not.toHaveBeenCalled()
+
+        await readSession(null)
+        await readSession(null)
+        expect(replace.mock.calls).toEqual([[LOGIN_HREF]])
+    })
+
+    test('이 화면에서 로그아웃하며 세션을 비운 것에는 옮기지 않는다', async () => {
+        const { queryClient } = renderCalendar(() => createDataResponse([]))
+        await act(async () => void queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, null))
+
+        expect(replace).not.toHaveBeenCalled()
     })
 
     test.each([

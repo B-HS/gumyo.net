@@ -6,12 +6,12 @@ import { Button } from '@sharpening/core/components/button'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { authClient } from '@entities/auth/auth-client'
 import { useSocialSignIn } from '@entities/auth/use-social-sign-in'
+import { isPlainLeftClick } from '@shared/lib/is-plain-left-click'
 import { createLoginHref } from '@shared/lib/login-path'
 import { GithubIcon } from '@shared/ui/github-icon'
 
 export type CommentSignInLinkProps = { callbackPath: string }
 
-const PRIMARY_MOUSE_BUTTON = 0
 const SIGN_IN_FAILED = 'GitHub 로그인을 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요'
 
 export const CommentSignInLink: FC<CommentSignInLinkProps> = ({ callbackPath }) => {
@@ -25,7 +25,7 @@ export const CommentSignInLink: FC<CommentSignInLinkProps> = ({ callbackPath }) 
     const isPending = pendingProvider !== null
 
     const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-        if (event.button !== PRIMARY_MOUSE_BUTTON || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+        if (!isPlainLeftClick(event)) return
 
         event.preventDefault()
         if (!isPending) void signIn('github')

@@ -12,6 +12,7 @@ import { truncateText } from '@shared/lib/truncate-text'
 import { PAGE_SIZE, POST_EXCERPT_MAX_LENGTH, type BoardKind } from '@shared/trip/constants/community'
 import type { MessageKey } from '@shared/trip/lib/message-key'
 import { getDb } from '@shared/trip/server/db/client'
+import { readForRender } from '@shared/trip/server/db/read-for-render'
 import { user } from '@shared/trip/server/db/schema/auth'
 import { tripBoard, tripPost, tripUserBlock } from '@shared/trip/server/db/schema/community'
 import { trip } from '@shared/trip/server/db/schema/trip'
@@ -96,18 +97,18 @@ const countPosts = async (condition: SQL | undefined) => {
 }
 
 const findPostPageBy = async (condition: SQL | undefined, requestedPage: number): Promise<PostPage> => {
-    const total = await countPosts(condition)
+    const total = await readForRender(() => countPosts(condition))
     const { totalPages } = createPagination({ page: requestedPage, limit: PAGE_SIZE, total })
     const page = clampPage(requestedPage, totalPages)
-    const rows = await selectPosts(condition).limit(PAGE_SIZE).offset(getPageOffset(page, PAGE_SIZE))
+    const rows = await readForRender(() => selectPosts(condition).limit(PAGE_SIZE).offset(getPageOffset(page, PAGE_SIZE)))
 
     return { data: rows.map(toPostListItem), pagination: createPagination({ page, limit: PAGE_SIZE, total }) }
 }
 
-export const findBoards = async () => getDb().select().from(tripBoard).orderBy(asc(tripBoard.sortOrder), asc(tripBoard.createdAt))
+export const findBoards = () => readForRender(() => getDb().select().from(tripBoard).orderBy(asc(tripBoard.sortOrder), asc(tripBoard.createdAt)))
 
 export const findBoardByKey = async (key: string) => {
-    const [board] = await getDb().select().from(tripBoard).where(eq(tripBoard.key, key)).limit(1)
+    const [board] = await readForRender(() => getDb().select().from(tripBoard).where(eq(tripBoard.key, key)).limit(1))
 
     return board ?? null
 }
@@ -133,14 +134,14 @@ export const findPostsByAuthor = async (authorId: string, page: number, viewerId
     findPostPageBy(and(eq(tripPost.authorId, authorId), visiblePostsCondition(viewerId)), page)
 
 export const findLatestPostsByBoard = async (boardKey: string, limit: number, viewerId: string | null = null) => {
-    const rows = await selectPosts(and(eq(tripBoard.key, boardKey), visiblePostsCondition(viewerId))).limit(limit)
+    const rows = await readForRender(() => selectPosts(and(eq(tripBoard.key, boardKey), visiblePostsCondition(viewerId))).limit(limit))
 
     return rows.map(toPostListItem)
 }
 
 export const findLatestPosts = async (limit: number, kind?: BoardKind, viewerId: string | null = null) => {
     const kindCondition = kind === undefined ? undefined : eq(tripBoard.kind, kind)
-    const rows = await selectPosts(and(visiblePostsCondition(viewerId), kindCondition)).limit(limit)
+    const rows = await readForRender(() => selectPosts(and(visiblePostsCondition(viewerId), kindCondition)).limit(limit))
 
     return rows.map(toPostListItem)
 }
@@ -150,19 +151,21 @@ export const findLatestPosts = async (limit: number, kind?: BoardKind, viewerId:
  * and so are the images, videos and links of an old body that the policy no longer allows.
  */
 export const findPostDetail = async (postId: string, viewerId: string | null = null): Promise<PostDetail | null> => {
-    const [row] = await getDb()
-        .select({
-            post: { ...POST_COLUMNS, body: tripPost.body, updatedAt: tripPost.updatedAt },
-            board: { key: tripBoard.key, name: tripBoard.name, kind: tripBoard.kind },
-            author: AUTHOR_COLUMNS,
-            trip: { id: trip.id, title: trip.title, shareSlug: trip.shareSlug, isPublic: trip.isPublic },
-        })
-        .from(tripPost)
-        .innerJoin(tripBoard, eq(tripPost.boardId, tripBoard.id))
-        .innerJoin(user, eq(tripPost.authorId, user.id))
-        .leftJoin(trip, eq(tripPost.tripId, trip.id))
-        .where(and(eq(tripPost.id, postId), visiblePostsCondition(viewerId)))
-        .limit(1)
+    const [row] = await readForRender(() =>
+        getDb()
+            .select({
+                post: { ...POST_COLUMNS, body: tripPost.body, updatedAt: tripPost.updatedAt },
+                board: { key: tripBoard.key, name: tripBoard.name, kind: tripBoard.kind },
+                author: AUTHOR_COLUMNS,
+                trip: { id: trip.id, title: trip.title, shareSlug: trip.shareSlug, isPublic: trip.isPublic },
+            })
+            .from(tripPost)
+            .innerJoin(tripBoard, eq(tripPost.boardId, tripBoard.id))
+            .innerJoin(user, eq(tripPost.authorId, user.id))
+            .leftJoin(trip, eq(tripPost.tripId, trip.id))
+            .where(and(eq(tripPost.id, postId), visiblePostsCondition(viewerId)))
+            .limit(1),
+    )
     if (!row) return null
 
     const { body, updatedAt, ...post } = row.post
@@ -189,10 +192,12 @@ export const findBoardKeyByPostId = async (postId: string) => {
 }
 
 export const incrementPostView = async (postId: string) => {
-    await getDb()
-        .update(tripPost)
-        .set({ viewCount: sql`${tripPost.viewCount} + 1` })
-        .where(eq(tripPost.id, postId))
+    await readForRender(() =>
+        getDb()
+            .update(tripPost)
+            .set({ viewCount: sql`${tripPost.viewCount} + 1` })
+            .where(eq(tripPost.id, postId)),
+    )
 }
 
 export const createPost = async (authorId: string, { boardKey, title, body, tripId }: PostCreateValues) => {

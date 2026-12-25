@@ -2,7 +2,7 @@ import { getPublicTrip } from '@entities/trip/trip/trip.cache'
 import { TripOgCard } from '@features/trip/og/trip-og-card'
 import { createOgImageResponse } from '@shared/lib/og/create-og-image-response'
 
-const FALLBACK_CACHE_CONTROL = 'public, s-maxage=60'
+const CACHE_CONTROL = 'public, s-maxage=60'
 
 const readTrip = async (slug: string) => {
     try {
@@ -16,5 +16,5 @@ export const GET = async (_request: Request, { params }: RouteContext<'/sites/tr
     const { slug } = await params
     const trip = await readTrip(slug)
 
-    return createOgImageResponse(<TripOgCard trip={trip} />, trip === null ? { cacheControl: FALLBACK_CACHE_CONTROL } : {})
+    return createOgImageResponse(<TripOgCard trip={trip} />, { cacheControl: CACHE_CONTROL })
 }

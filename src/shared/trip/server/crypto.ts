@@ -2,8 +2,8 @@ import 'server-only'
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 import { ApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
-import { isAiEncryptionKeyValid } from '@shared/trip/server/ai-capabilities'
 import { getEnv } from '@shared/trip/server/env'
+import { isAiEncryptionKeyValid } from '@shared/trip/server/is-ai-encryption-key-valid'
 
 const ALGORITHM = 'aes-256-gcm'
 const IV_BYTES = 12

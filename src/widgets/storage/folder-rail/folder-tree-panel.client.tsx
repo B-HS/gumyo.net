@@ -54,6 +54,7 @@ export const FolderTreePanel: FC<FolderTreePanelProps> = ({ userId }) => {
                     title={t('loadError')}
                     description={t('loadErrorDescription')}
                     retryLabel={t('retry')}
+                    busyLabel={t('ui.loading')}
                     nextFocusRef={listRef}
                     onRetry={() => treeQuery.refetch()}
                     className='p-2'

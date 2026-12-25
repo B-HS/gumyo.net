@@ -44,6 +44,9 @@ describe('ExploreList', () => {
         expect(screen.getByRole('link', { name: '최신순' }).getAttribute('aria-current')).toBe('true')
         expect(screen.getByRole('link', { name: '인기순' }).getAttribute('aria-current')).toBeNull()
         expect(readHref('인기순')).toBe('/explore?sort=popular')
+        expect(screen.getByRole('navigation', { name: ko.community.explore.sortAria }).closest('[data-slot=filter-bar]')?.className).toContain(
+            'print:hidden',
+        )
         expect(screen.getByText('아직 공개된 트립이 없습니다')).toBeDefined()
         expect(screen.queryByRole('navigation', { name: '페이지 이동' })).toBeNull()
     })

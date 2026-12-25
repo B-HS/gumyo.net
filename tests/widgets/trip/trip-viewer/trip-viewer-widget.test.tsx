@@ -219,7 +219,7 @@ test('공유한 여행은 읽기만 하고, 보기를 바꿔도 주소를 그대
         printHref: '/s/osaka/print',
     })
     expect(getSelectedTab()).toBe(ko.tripViewer.views.itinerary)
-    expect(screen.queryByText(ko.tripViewer.publicNotice)).not.toBeNull()
+    expect(screen.getByRole('note').textContent).toBe(ko.tripViewer.publicNotice)
     expect(screen.queryByRole('checkbox')).toBeNull()
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.queryByRole('button', { name: ko.tripViewer.resetChecks })).toBeNull()

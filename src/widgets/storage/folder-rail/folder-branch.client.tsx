@@ -107,6 +107,7 @@ export const FolderBranch: FC<FolderBranchProps> = ({ userId, parentId, depth = 
                         title={t('loadError')}
                         description={t('loadErrorDescription')}
                         retryLabel={t('retry')}
+                        busyLabel={t('ui.loading')}
                         nextFocusRef={listRef}
                         onRetry={() => filesQuery.refetch()}
                         className='p-2'

@@ -11,7 +11,7 @@ const ICON_LINK_CLASS_NAME =
     'inline-flex align-middle text-muted-foreground no-underline transition-colors hover:text-foreground [&_svg]:block [&_svg]:shrink-0'
 const INLINE_TOUCH_TARGET_CLASS_NAME = 'pointer-coarse:size-6 pointer-coarse:items-center pointer-coarse:justify-center'
 const HIDDEN_UNTIL_HOVER_CLASS_NAME =
-    'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100'
+    'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100'
 const INTERNAL_PATH_PATTERN = /^\/(?!\/)/
 
 export const MarkdownLink: FC<MarkdownLinkProps> = ({ node, isExternal = false, href, className, children, ...props }) => {
