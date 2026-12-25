@@ -104,7 +104,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             'Content-Security-Policy': createContentSecurityPolicy({
                 script: PAGE_SCRIPT_SOURCES,
                 style: [INLINE],
-                img: ['blob:', 'data:', ...STORAGE_FILE_HOSTS, ...STORAGE_AVATAR_HOSTS],
+                img: ['blob:', 'data:', getHubOrigin(), ...STORAGE_FILE_HOSTS, ...STORAGE_AVATAR_HOSTS],
                 connect: [...new Set([getHubUrl(), getHubUploadUrl()].map((url) => new URL(url).origin)), ...STORAGE_FILE_HOSTS],
                 font: [],
                 frame: getDriveDownloadSources(),

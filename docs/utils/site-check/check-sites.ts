@@ -44,6 +44,7 @@ const SITE_DOCUMENTS: Partial<Record<SiteId, Partial<SiteDocument>>> = {
     'iidx-rank': { theme: { storageKey: 'iidx-rank-theme', defaultTheme: 'dark' } },
     'resume': { fixedTheme: 'light', theme: null },
     'scan-cropper': { palette: 'warm', fixedTheme: 'light', theme: null },
+    'storage': { theme: undefined },
     'trip': { theme: { ...DEFAULT_THEME, hasHotkey: true } },
 }
 

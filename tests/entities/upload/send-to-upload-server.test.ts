@@ -105,6 +105,18 @@ describe('결과', () => {
         expect(await finishUpload(200, { success: false, error: message })).toEqual({ ok: false, reason: 'rejected', status: 200, message })
     })
 
+    test('코드를 함께 주면 담는다', async () => {
+        const body = { success: false, error: 'Quota exceeded', code: 'DRIVE_QUOTA_EXCEEDED' }
+
+        expect(await finishUpload(413, body)).toEqual({
+            ok: false,
+            reason: 'rejected',
+            status: 413,
+            code: 'DRIVE_QUOTA_EXCEEDED',
+            message: 'Quota exceeded',
+        })
+    })
+
     test.each(['<html>Bad Gateway</html>', '', { success: false, error: { code: 'X' } }, { success: true }])(
         '문구를 읽을 수 없는 거절 %p 도 상태를 담는다',
         async (body) => {
@@ -120,6 +132,15 @@ describe('결과', () => {
         })
         expect(toUploadError({ ok: false, reason: 'network' })).toMatchObject({ code: 'NETWORK', status: 0 })
         expect(toUploadError({ ok: false, reason: 'invalidResponse' })).toMatchObject({ code: 'INVALID_RESPONSE' })
+    })
+
+    test.each([
+        { status: 413, code: 'DRIVE_QUOTA_EXCEEDED', expected: 'DRIVE_QUOTA_EXCEEDED' },
+        { status: 413, code: undefined, expected: 'UPLOAD_FAILED' },
+        { status: 401, code: 'INVALID_TOKEN', expected: 'UPLOAD_FAILED' },
+        { status: 403, code: 'UNAUTHORIZED', expected: 'UPLOAD_FAILED' },
+    ])('상태 $status 와 코드 $code 의 거절은 $expected 다', ({ status, code, expected }) => {
+        expect(toUploadError({ ok: false, reason: 'rejected', status, code })).toMatchObject({ code: expected, status })
     })
 
     test.each(['ok', '', {}, { success: true, url: 1 }])('해석할 수 없는 성공 %p 는 invalidResponse 다', async (body) => {

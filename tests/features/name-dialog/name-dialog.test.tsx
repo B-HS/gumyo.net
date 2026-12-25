@@ -67,6 +67,14 @@ describe('NameDialog', () => {
         expect(document.activeElement === opener).toBe(false)
     })
 
+    test('켜지 않으면 이름을 고르지 않은 채 연다', () => {
+        render(<Sample initialName='겨울' onSubmit={async () => true} />)
+        openDialog()
+
+        expect(document.activeElement === getInput()).toBe(true)
+        expect(getInput().selectionStart).toBe(getInput().selectionEnd)
+    })
+
     test('오류를 입력에 잇고 이름을 고치면 알린다', () => {
         const onNameChange = mock()
         render(<Sample error='같은 이름이 있습니다' onNameChange={onNameChange} onSubmit={async () => true} />)

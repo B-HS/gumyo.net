@@ -1,8 +1,12 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { DRIVE_ERROR_MESSAGE_KEY, getDriveErrorMessage, isUnauthorizedError } from '@entities/drive/drive.error'
 import { ApiError } from '@shared/api/api-error'
 
 const getMessage = (key: string) => `문구:${key}`
+
+afterEach(() => {
+    mock.restore()
+})
 
 describe('getDriveErrorMessage', () => {
     const expectedKeys = {
@@ -18,8 +22,17 @@ describe('getDriveErrorMessage', () => {
         DRIVE_INVALID_MIME_TYPE: 'errorInvalidMimeType',
         DRIVE_ALL_TIERS_FAILED: 'errorAllTiersFailed',
         DRIVE_UPLOAD_EVENT_FAILED: 'errorUploadEventFailed',
+        DRIVE_L3_DOWNLOAD_FAILED: 'errorDownloadUnavailable',
+        DRIVE_L3_UPLOAD_FAILED: 'errorUploadFailed',
+        DRIVE_FILE_UNREADABLE: 'errorFileUnreadable',
+        UPLOAD_FAILED: 'errorUploadFailed',
+        RATE_LIMIT_EXCEEDED: 'errorRateLimited',
+        RATE_LIMITED: 'errorRateLimited',
         UNAUTHORIZED: 'errorUnauthorized',
+        FORBIDDEN: 'errorUnauthorized',
         NETWORK: 'errorNetwork',
+        NOT_FOUND: 'errorUnknown',
+        VALIDATION_ERROR: 'errorUnknown',
         INTERNAL_ERROR: 'errorUnknown',
         INVALID_RESPONSE: 'errorUnknown',
     } as const
@@ -32,12 +45,18 @@ describe('getDriveErrorMessage', () => {
         expect(getDriveErrorMessage(new ApiError(code, 'server msg'), getMessage)).toBe(`문구:${key}`)
     })
 
-    test('모르는 코드는 서버가 준 문구를 보인다', () => {
-        expect(getDriveErrorMessage(new ApiError('UPLOAD_FAILED', 'File too large', { status: 413 }), getMessage)).toBe('File too large')
+    test('모르는 코드는 한 언어뿐인 서버의 문장 대신 errorUnknown 을 보이고 원문은 콘솔에 남긴다', () => {
+        const consoleError = spyOn(console, 'error').mockImplementation(() => {})
+
+        expect(getDriveErrorMessage(new ApiError('DRIVE_NEW_CODE', '서버의 문장', { status: 409 }), getMessage)).toBe('문구:errorUnknown')
+        expect(consoleError.mock.calls).toEqual([['[drive] 문구가 없는 오류 DRIVE_NEW_CODE (409): 서버의 문장']])
     })
 
-    test('문구 없이 온 코드를 그대로 보이지 않는다', () => {
-        expect(getDriveErrorMessage(new ApiError('UPLOAD_FAILED', undefined, { status: 502 }), getMessage)).toBe('문구:errorUnknown')
+    test('요청이 정한 문구가 먼저이고 나머지 코드는 그대로다', () => {
+        const keyByCode = { VALIDATION_ERROR: 'errorNameInvalid' } as const
+
+        expect(getDriveErrorMessage(new ApiError('VALIDATION_ERROR'), getMessage, keyByCode)).toBe('문구:errorNameInvalid')
+        expect(getDriveErrorMessage(new ApiError('NETWORK'), getMessage, keyByCode)).toBe('문구:errorNetwork')
     })
 
     test.each([new Error('boom'), {}, null])('ApiError 가 아니면 errorUnknown 이다: %p', (error) => {
