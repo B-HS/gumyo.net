@@ -4,12 +4,12 @@
 
 hub 가 그리던 화면을 `gumyo.net/admin`, `gumyo.net/manage`, `gumyo.net/policy` 로 옮길 때 만들 화면과 hub 에 더할 API, 지울 코드를 적는다. 결정은 `docs/acknowledge/2026-12-25-single-app.md`, 폴더와 공통 파일의 이름은 [구조 문서](./structure.md)를 따른다. 할 일 번호는 `docs/PROCESS.md` 4절의 것이다.
 
-코드만 읽고 적었다. hub 와 앱을 실행하지 않았고 운영의 설정값과 데이터는 확인하지 않았다. `src/pages` 처럼 앞에 저장소 이름이 없는 `.rs` 파일의 경로는 hub 저장소 기준이다.
+화면은 코드만 읽고 적었다. hub 에 더할 API 는 하나만 빼고 hub 의 작업 브랜치에 구현했고, API 를 적은 곳은 구현한 결과에 맞췄다. 운영의 설정값과 데이터는 확인하지 않았다. `src/pages` 처럼 앞에 저장소 이름이 없는 `.rs` 파일의 경로는 hub 저장소 기준이다.
 
 ## 먼저 알아 둘 것
 
-- 새 API 는 Rust 판 hub 에만 만든다. hub 의 운영 전환이 끝난 뒤에야 이 화면을 운영에서 쓸 수 있다.
-- admin, manage 의 시안과 상세 화면 예시를 사용자가 승인한 뒤에 화면을 만든다(B1, U15). API 와 권한 시험은 먼저 만들 수 있다.
+- 새 API 는 Rust 판 hub 에만 있다. hub 의 운영 전환이 끝나고 새 API 가 배포된 뒤에야 이 화면을 운영에서 쓸 수 있다.
+- admin, manage 의 시안과 상세 화면 예시를 사용자가 승인한 뒤에 화면을 만든다(B1, U15). API 와 권한 시험은 먼저 만들었다.
 - `gumyo.net` 의 루트에는 화면을 만들지 않는다.
 - hub 의 화면 코드는 새 화면이 운영에서 동작한 뒤에 지운다(U13).
 
@@ -198,7 +198,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 날짜와 시각
 
 - 시각은 한국 시각으로 보인다. 일정의 시작과 끝은 예외다. 사용자 시간대의 시계 값이므로 바꾸지 않고 그대로 보인다.
-- 기간 필터의 끝 날짜는 그날 끝까지 포함한다. 화면이 한국 시각의 하루 끝을 계산해 보낸다.
+- 기간 필터의 끝 날짜는 그날 끝까지 포함한다. 화면이 한국 시각의 하루 끝을 계산해 보낸다. 일정 목록(`/manage/calendar/events`, `/admin/calendar/events`)은 예외다. 일정의 시각은 사용자 시계 값이므로 시간대를 붙이지 않고 날짜만(`YYYY-MM-DD`) 보낸다. 삭제 기록(`/admin/calendar/deleted`)은 예외가 아니다.
 - 종일 일정의 끝 날짜 보정은 `src/entities/hub-calendar` 한 곳에서만 한다.
 
 역할
@@ -363,10 +363,10 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 권한: `dashboard:read` (admin, editor, operator)
 - 기능:
     - 맨 위에 "먼저 처리할 것" 을 둔다. 미해결 오류, 실패한 메일 동기화, 다시 로그인할 AI 연결, 한도에 가까운 날씨 키, 예약 글이다. 누르면 그 조건이 걸린 목록이나 상세로 간다.
-    - 시간별 요청 수와 오류 수를 그래프로 보인다. 요청 수는 요청 기록을 다시 쌓기로 해야 나온다("정할 것" 1). 그 전에는 로그 이벤트의 시간별 오류만 보인다.
+    - 시간별 요청 수와 오류 수를 그래프로 보인다. 요청 수는 요청 기록에서 센다. 기록은 배포한 뒤부터 쌓이고 요청이 없는 시간은 응답에서 빠지므로 화면이 0 으로 채운다.
     - 최근 요청, 최근 가입한 사용자, 최근 오류 이벤트를 나란한 목록으로 둔다. 목록마다 8행이고 행 높이와 개수가 같다.
     - 자원별 개수와 저장 용량을 보인다. 숫자는 해당 목록으로 이어진다. 세션은 유효한 것만 센다.
-    - 볼 권한이 없는 항목은 응답에서 빠지고 화면에도 자리가 없다.
+    - 볼 권한이 없는 항목은 응답에서 빠지고 화면에도 자리가 없다. 먼저 처리할 것은 0건인 항목도 오므로 화면이 뺀다.
 - 대신하는 hub 경로: `GET /admin`
 - 쓰는 API: `GET /api/admin/dashboard`(새로, 2순위), `GET /api/logs/stats`(새로, 2순위), `GET /api/logs`(고침, 2순위), `GET /api/admin/users`(새로, 2순위), `GET /api/admin/requests`(새로, 4순위)
 
@@ -378,7 +378,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 권한: `user:list` (admin)
 - 기능:
     - 이메일과 이름 검색, 역할과 차단 여부 필터, 가입일과 이메일과 이름과 쓴 용량 정렬이 있다.
-    - 열은 이메일, 이름, 역할(여러 개면 배지 여러 개), 차단과 만료일, 시간대, 쓴 용량과 한도, 최근 접속, 가입일이다.
+    - 열은 이메일, 이름, 역할(여러 개면 배지 여러 개), 차단과 만료일, 시간대, 쓴 용량과 한도, 최근 접속, 가입일이다. 최근 접속은 하루 단위로만 바뀐다.
     - 이름은 상세 화면의 링크다. 빠른 보기 패널은 핵심 속성만 보이고 "전체 보기" 로 상세에 보낸다.
 - 대신하는 hub 경로: `GET /admin/users`
 - 쓰는 API: `GET /api/admin/users`(새로, 2순위)
@@ -392,14 +392,14 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 신원: 이름, 이메일, 역할, 차단 상태. 차단 중이면 맨 위에 사유와 만료일과 해제 버튼을 보인다.
     - 사실 띠: 가입일, 최근 접속, 활성 세션 수, 저장 용량.
     - 속성: ID, 이메일 확인 여부, 시간대, 연결된 로그인 계정, 메일 계정과 일정과 파일과 댓글 수.
-    - 역할 바꾸기: 여러 개를 고른다. admin 을 주거나 뺄 때는 다시 묻는다. 자기 역할을 내릴 때는 경고 문구가 다르다. 마지막 admin 의 역할은 뺄 수 없다.
-    - 차단: 사유와 기간(1일, 7일, 30일, 무기한, 날짜 지정)을 받는다. 지난 날짜는 고를 수 없다. 로그인된 기기 수를 함께 알린다. 자기 자신은 차단할 수 없다.
+    - 역할 바꾸기: 여러 개를 고른다. admin 을 주거나 뺄 때는 다시 묻는다. 자기 역할을 내릴 때는 경고 문구가 다르다. 마지막 admin 의 역할은 뺄 수 없고 서버가 409 `LAST_ADMIN` 으로 거절한다.
+    - 차단: 사유와 기간(1일, 7일, 30일, 무기한, 날짜 지정)을 받는다. 지난 날짜는 고를 수 없다. 로그인된 기기 수를 함께 알린다. 자기 자신과 마지막 admin 은 차단할 수 없다.
     - 저장 한도: MB 와 GB 로 입력한다. 빈 값과 음수는 저장되지 않는다. 쓴 양보다 작으면 경고한다.
     - 활성 세션: 하나 끊기와 모두 끊기. 지금 쓰는 세션을 표시한다.
-    - 요청 탭: 이 사용자의 최근 요청. "정할 것" 1 의 결과에 따라 전체 요청이나 실패한 요청을 보인다.
+    - 요청 탭: 이 사용자의 최근 요청을 보인다. 실패한 요청은 로그 이벤트에서 기간을 함께 보내 찾는다.
     - 없는 사용자는 JSON 이 아니라 화면으로 알린다.
 - 대신하는 hub 경로: `GET /admin/users/{id}`, `POST /admin/users/{id}/role`, `POST /admin/users/{id}/ban`, `POST /admin/users/{id}/quota`, `POST /admin/users/{id}/sessions/revoke-all`, `POST /admin/users/{id}/sessions/{session_id}/revoke`
-- 쓰는 API: `GET /api/admin/users/{id}`(새로, 2순위), `PATCH /api/admin/users/{id}`(새로, 2순위), `POST /api/auth/admin/set-role`(고침, 2순위), `POST /api/auth/admin/ban-user`, `POST /api/auth/admin/unban-user`, `GET /api/admin/sessions`(새로, 2순위), `DELETE /api/admin/sessions/{id}`(새로, 2순위), `POST /api/auth/admin/revoke-user-sessions`, `GET /api/admin/requests`(새로, 4순위), `GET /api/logs`(고침, 2순위)
+- 쓰는 API: `GET /api/admin/users/{id}`(새로, 2순위), `PATCH /api/admin/users/{id}`(새로, 2순위), `POST /api/auth/admin/set-role`(고침, 2순위), `POST /api/auth/admin/ban-user`(고침, 2순위), `POST /api/auth/admin/unban-user`, `GET /api/admin/sessions`(새로, 2순위), `DELETE /api/admin/sessions/{id}`(새로, 2순위), `POST /api/auth/admin/revoke-user-sessions`, `GET /api/admin/requests`(새로, 4순위), `GET /api/logs`(고침, 2순위)
 - 공통 파일: `src/shared/ui/confirm-dialog.tsx`
 
 **`/admin/sessions` 세션 목록**
@@ -453,8 +453,8 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 기능:
     - 본문 검색, 글, 사용자, 공개 여부 필터가 있다. 글은 이름으로 고른다.
     - 빠른 보기 패널에서 전문을 읽고 글로 이동한다.
-    - 비밀로 바꾸기, 공개로 되돌리기, 삭제가 있다. 비밀 여부는 작성자가 고른 비밀글과 같은 값이다. 공개로 되돌릴 때는 작성자가 비밀로 쓴 댓글일 수 있다고 묻는다.
-    - 공통 댓글 메뉴에는 비밀로 바꾸는 동작만 있다. `onMakePublic` 을 선택 속성으로 더하고 확인 창을 여기에서 띄운다. blog 화면은 넘기지 않는다.
+    - 숨기기, 다시 보이기, 삭제가 있다. 관리자의 숨김(`isModerated`)과 작성자의 비밀 설정(`isSecret`)을 나눠 표시한다. 다시 보여도 작성자가 비밀로 쓴 댓글은 공개되지 않으므로 그렇게 알린다.
+    - 공통 댓글 메뉴에는 숨기는 동작만 있다. 다시 보이는 `onMakePublic` 을 선택 속성으로 더하고 안내를 여기에서 띄운다. blog 화면은 넘기지 않는다.
 - 대신하는 hub 경로: `GET /admin/blog/comments`, `POST /admin/blog/comments/{id}/hide`, `POST /admin/blog/comments/{id}/delete`
 - 쓰는 API: `GET /api/blog/admin/comments`(고침, 2순위), `PATCH /api/blog/admin/comments/{id}`(고침, 1순위), `DELETE /api/blog/admin/comments/{id}`
 - 공통 파일: `src/features/comment/comment-manage-menu.client.tsx`, `src/entities/post-comment/post-comment.action.ts`
@@ -468,7 +468,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 추가, 이름 바꾸기, 카테고리 숨김, 삭제가 있다. 연결된 글 수를 보이고 누르면 그 조건의 글 목록으로 간다.
     - 빈 이름과 이미 있는 이름을 입력칸 아래에 알린다.
     - 카테고리를 숨겨도 그 글은 계속 공개된다. 화면에 이 뜻을 적는다.
-    - 글이 있는 카테고리를 지울 때는 옮길 카테고리를 고르게 한다. 태그를 지울 때는 공개 글 수를 적고, 지운 뒤에 몇 개 글에서 빠졌는지 알린다.
+    - 글이 있는 카테고리를 지울 때는 옮길 카테고리를 고르게 한다. 작업본에만 쓰인 카테고리는 글 수가 0 이어도 409 가 오므로 이때도 고르게 한다. 태그를 지울 때는 공개 글 수를 적고, 지운 뒤에 몇 개 글에서 빠졌는지 알린다.
 - 대신하는 hub 경로: `GET /admin/blog/categories`, `POST /admin/blog/categories`, `POST /admin/blog/categories/{id}/hide`, `GET /admin/blog/tags`, `POST /admin/blog/tags`, `POST /admin/blog/tags/{id}/delete`
 - 쓰는 API: `GET /api/blog/admin/categories`(새로, 1순위), `PATCH /api/blog/admin/categories/{id}`(새로, 1순위), `DELETE /api/blog/admin/categories/{id}`(새로, 3순위), `POST /api/blog/categories`(고침, 3순위), `GET /api/blog/tags`, `POST /api/blog/tags`(고침, 3순위), `PATCH /api/blog/admin/tags/{id}`(새로, 3순위), `DELETE /api/blog/admin/tags/{id}`(새로, 1순위)
 - 공통 파일: `src/entities/category/category.action.ts`, `src/entities/tag/tag.action.ts`, `src/features/name-dialog/name-dialog.tsx`
@@ -480,7 +480,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 기능:
     - 글과 메시지의 이미지를 격자나 표로 본다. 이름 검색과 쓰임(전체, 글, 메시지, 안 씀) 필터가 있다.
     - 누르면 크게 본다. 빠른 보기 패널에 해상도, 크기, 형식, 저장소 키, 올린 사람, 쓰는 곳의 수, 주소 복사를 둔다.
-    - 삭제 확인에 쓰는 글과 메시지 수를 보인다. 쓰는 곳이 있으면 한 번 더 고르게 한다.
+    - 삭제 확인에 쓰는 글과 메시지 수를 보인다. 메시지 수에는 되살릴 수 있는 지운 메시지도 든다. 쓰는 곳이 있으면 한 번 더 고르게 한다.
     - 올린 사람의 링크는 사용자를 볼 권한이 있을 때만 건다.
 - 대신하는 hub 경로: `GET /admin/blog/images`, `POST /admin/blog/images/{id}/delete`
 - 쓰는 API: `GET /api/blog/admin/images`(새로, 2순위), `DELETE /api/blog/admin/images/{id}`(새로, 2순위)
@@ -524,7 +524,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 왼쪽 목록에서 고르고 오른쪽에서 읽는다. 아직 고르지 않았으면 오른쪽은 빈 안내다. 1024px 미만에서는 목록만 보인다.
     - 본문 검색, 사용자, 삭제 여부, 유형(글, 답글, 다시 올림) 필터가 있다.
     - 두 줄 행에 작성자와 시각, 본문 앞부분을 둔다. 지운 메시지를 표시한다.
-    - 삭제는 되살릴 수 있다. 확인 창 대신 "되돌리기" 가 있는 알림을 쓴다. 영구 삭제 기한을 정하면 함께 적는다.
+    - 삭제는 되살릴 수 있다. 확인 창 대신 "되돌리기" 가 있는 알림을 쓴다. 영구 삭제를 켜면 기한(30일)을 함께 적는다.
 - 대신하는 hub 경로: `GET /admin/messages`, `POST /admin/messages/{id}/delete`, `POST /admin/messages/{id}/restore`
 - 쓰는 API: `GET /api/blog/admin/messages`(새로, 2순위), `DELETE /api/blog/admin/messages/{id}`(새로, 2순위), `POST /api/blog/admin/messages/{id}/restore`(새로, 2순위)
 - 공통 파일: `src/entities/blog-message/blog-message.action.ts`
@@ -573,7 +573,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 기능:
     - hub 에 없던 상세 화면이다. `/manage/mail/accounts/[accountId]` 와 같은 화면을 쓰고 편집, 연결 테스트, 삭제는 본인 화면에만 있다.
     - 계정 정보, 폴더별 메일 수와 마지막 수신, 최근 동기화 기록과 실패 이유, 지난 메일 받기의 진행률을 본다.
-    - "지금 동기화" 와 사용 중지가 있다. 동기화는 바로 응답하고 결과는 기록으로 확인한다.
+    - "지금 동기화" 와 사용 중지가 있다. 동기화는 바로 응답하고 결과는 기록으로 확인한다. 이미 동기화 중이면 `already-running` 이 온다. 꺼진 계정이면 409 이므로 버튼을 끈다.
 - 대신하는 hub 경로: 없음. 새로 만든다
 - 쓰는 API: `GET /api/mail/admin/accounts/{id}`(새로, 2순위), `PATCH /api/mail/admin/accounts/{id}`(새로, 2순위), `POST /api/mail/admin/accounts/{id}/sync`(새로, 2순위), `GET /api/mail/admin/sync-logs`(새로, 2순위), `GET /api/mail/admin/sync-sessions`(새로, 2순위)
 
@@ -850,7 +850,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 기능:
     - 시각, 방법, 주소, 응답 코드, 걸린 시간, 오류 코드를 본다. 주소, 응답 코드, 실패만, 사용자, 기간으로 거른다.
     - 사용자 이메일과 User-Agent 는 사용자를 볼 권한이 있는 사람에게만 보인다.
-    - hub 는 이 자료를 더 쌓지 않는다. 다시 쌓을지는 "정할 것" 1 에서 정한다. 쌓지 않기로 하면 이 탭은 `/admin/logs` 의 실패한 요청 보기로 대신한다.
+    - hub 가 요청 기록을 다시 쌓는다. 90일 동안 보관하고, 상태 확인과 기기의 전송처럼 늘 오는 요청은 기록하지 않는다. 로그인 경로의 기록에는 사용자가 없다.
 - 대신하는 hub 경로: `GET /admin/api/logs`
 - 쓰는 API: `GET /api/admin/requests`(새로, 4순위)
 
@@ -892,7 +892,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 검색어, 첨부, 기간 가운데 하나라도 있으면 검색 API 를 부른다. 목록 API 는 이 조건을 받지 않는다. 폴더를 골랐으면 `excludeJunk=false` 를 보낸다. 전체 검색이면 "휴지통과 스팸 제외" 를 표시한다.
     - 여러 통을 골라 읽음, 별표, 이동, 삭제를 한다. 한 번에 100통까지다. 여러 계정의 메일을 함께 고르면 이동을 막고 이유를 보인다.
     - 폴더 메뉴에 "모두 읽음" 과 "이전 메일 가져오기" 를 둔다. 폴더 번호를 입력하지 않는다.
-    - Gmail 은 휴지통으로 옮기고 다른 서버는 완전히 지운다. 확인 문구에서 둘을 구분한다. 메일 서버에서 실패한 메일은 목록에 남기고 알린다.
+    - Gmail 은 휴지통으로 옮기고 다른 서버는 완전히 지운다. 확인 문구에서 둘을 구분한다. 메일 서버에서 실패한 메일은 응답의 `remoteFailedIds` 로 알아 목록에 남기고 알린다. 하나도 처리하지 못해도 상태는 200 이다.
     - 초안은 표시하고 누르면 이어 쓰기로 연다.
 - 대신하는 hub 경로: `GET /manage/mail/messages`, `POST /manage/mail/messages/mark-read`, `POST /manage/mail/messages/mark-unread`, `POST /manage/mail/messages/star`, `POST /manage/mail/messages/unstar`, `POST /manage/mail/messages/delete`, `POST /manage/mail/messages/mark-all-read`, `POST /manage/mail/messages/move`
 - 쓰는 API: `GET /api/mail/accounts`, `GET /api/mail/folders`, `GET /api/mail/messages`, `GET /api/mail/messages/search`, `POST /api/mail/messages/mark-read`(고침, 3순위), `POST /api/mail/messages/mark-unread`(고침, 3순위), `POST /api/mail/messages/star`(고침, 3순위), `POST /api/mail/messages/unstar`(고침, 3순위), `POST /api/mail/messages/delete`(고침, 3순위), `POST /api/mail/messages/move`(고침, 3순위), `POST /api/mail/messages/mark-all-read`, `POST /api/mail/sync`(고침, 3순위)
@@ -936,7 +936,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - naver, daum, imap 은 대화상자에서 직접 연결한다. 제공자를 먼저 고르면 필요한 칸만 보인다. 저장하기 전에 연결을 확인하고 실패 이유를 칸 아래에 보인다.
     - "올린 첨부" 보기에서 남은 첨부를 파일 이름과 크기로 고르고 지운다. 번호를 입력하지 않는다.
 - 대신하는 hub 경로: `GET /manage/mail/accounts`, `POST /manage/mail/accounts`, `POST /manage/mail/messages/uploads/delete`
-- 쓰는 API: `GET /api/mail/accounts`, `GET /api/mail/folders`, `POST /api/mail/accounts`, `PUT /api/mail/accounts/order`, `GET /api/mail/providers`(새로, 3순위), `POST /api/mail/accounts/test`(새로, 3순위), `GET /api/mail/accounts/connect/google`, `GET /api/mail/accounts/connect/google/callback`(고침, 1순위), `GET /api/mail/uploads`(새로, 2순위), `DELETE /api/mail/uploads/{id}`
+- 쓰는 API: `GET /api/mail/accounts`, `GET /api/mail/folders`, `POST /api/mail/accounts`, `PUT /api/mail/accounts/order`, `GET /api/mail/providers`(새로, 3순위), `POST /api/mail/accounts/test`(새로, 3순위), `GET /api/mail/accounts/connect/google`(고침, 1순위), `GET /api/mail/accounts/connect/google/callback`(고침, 1순위), `GET /api/mail/uploads`(새로, 2순위), `DELETE /api/mail/uploads/{id}`
 - 공통 파일: `src/shared/ui/form-field.tsx`
 
 **`/manage/mail/accounts/[accountId]` 메일 계정 상세**
@@ -946,7 +946,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 기능:
     - hub 의 목록 행 안에 있던 편집을 상세 화면으로 옮긴다. `/admin/mail/accounts/[accountId]` 와 같은 화면을 쓴다.
     - 이름, 서명, 사용 여부를 고친다. 이름은 비울 수 있다. 끄면 동기화와 발송이 멈춘다.
-    - 연결 정보(비밀번호와 서버)를 바꾼다. 비밀번호는 "저장됨" 으로만 보인다. 계정을 지우지 않고도 앱 비밀번호를 바꿀 수 있다.
+    - 연결 정보(비밀번호와 서버)를 바꾼다. 비밀번호는 "저장됨" 으로만 보인다. 계정을 지우지 않고도 앱 비밀번호를 바꿀 수 있다. 서버의 주소나 포트를 바꾸거나 암호화를 끌 때는 비밀번호를 다시 입력받는다. 받는 서버나 아이디가 바뀌면 저장된 메일이 비워진다고 알린다. Gmail 계정에는 이 칸이 없다.
     - 연결 테스트는 받기와 보내기를 따로 확인하고 이유를 그 자리에 남긴다.
     - "지금 동기화", 지난 메일 가져오기, 최근 동기화 기록이 있다.
     - 삭제 확인에 이메일, 함께 지워지는 메일 수, "메일 서버의 원본은 남는다" 를 적는다. 메일 수는 폴더별 건수의 합이다.
@@ -961,7 +961,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 기능:
     - 모든 계정의 상태와 기록을 한 화면에서 본다. 실패한 기록은 빠른 보기 패널에서 이유를 읽는다. JSON 원문은 보이지 않는다.
     - "지금 동기화" 를 누르면 바로 "동기화 중" 이 되고 끝나면 새 메일 수를 알린다. 이미 돌고 있으면 그렇게 알린다.
-    - 지난 메일 가져오기는 더 받을 것이 없을 때까지 이어서 받는다. 진행률, 멈추기, 이어서 받기가 있다. 이어받을 위치와 묶음 크기는 입력받지 않는다.
+    - 지난 메일 가져오기는 더 받을 것이 없을 때까지 이어서 받는다. 진행률, 멈추기, 이어서 받기가 있다. 이어받을 작업이 있는지는 상태의 `hasMore` 로 안다. 이어받을 위치와 묶음 크기는 입력받지 않는다.
     - 동기화 중일 때만 상태를 주기적으로 다시 읽는다.
 - 대신하는 hub 경로: `GET /manage/mail/sync`, `POST /manage/mail/sync`, `POST /manage/mail/sync/historical`
 - 쓰는 API: `GET /api/mail/sync/status`(고침, 2순위), `GET /api/mail/sync/logs`(새로, 2순위), `POST /api/mail/sync`(고침, 3순위), `POST /api/mail/sync/historical`(고침, 3순위)
@@ -1004,7 +1004,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 색은 글자로 입력하지 않고 정해진 색에서 고른다.
     - 일정이 있는 그룹을 지울 때는 일정을 "그룹 없음" 으로 둘지 다른 그룹으로 옮길지 고른다.
 - 대신하는 hub 경로: `GET /manage/calendar/groups`, `POST /manage/calendar/groups`, `POST /manage/calendar/groups/{id}/update`, `POST /manage/calendar/groups/{id}/delete`
-- 쓰는 API: `GET /api/calendar/groups`(고침, 3순위), `POST /api/calendar/groups`(고침, 3순위), `PATCH /api/calendar/groups/{id}`, `PUT /api/calendar/groups/order`(새로, 3순위), `DELETE /api/calendar/groups/{id}`(고침, 1순위)
+- 쓰는 API: `GET /api/calendar/groups`(고침, 3순위), `POST /api/calendar/groups`(고침, 3순위), `PATCH /api/calendar/groups/{id}`(고침, 3순위), `PUT /api/calendar/groups/order`(새로, 3순위), `DELETE /api/calendar/groups/{id}`(고침, 1순위)
 - 공통 파일: `src/features/calendar-group-form/calendar-group-fields.tsx`, `src/shared/ui/color-picker.tsx`
 
 **`/manage/calendar/subscription` 구독 주소**
@@ -1043,11 +1043,11 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 권한: 로그인(본인 것만)
 - 기능:
     - 미리 보기, 형식, 크기, 폴더 경로, 저장 위치, 공개 여부, 마지막 조회, 만든 시각을 본다.
-    - 내려받기, 공개 주소 복사, 이름 바꾸기, 폴더 이동, 공개 전환, 삭제가 있다. 공유할 수 있는 주소가 없으면 복사 버튼을 끄고 이유를 적는다.
+    - 내려받기, 공개 주소 복사, 이름 바꾸기, 폴더 이동, 공개 전환, 삭제가 있다. 공유할 수 있는 주소가 없으면(`publicUrl` 이 `null`) 복사 버튼을 끄고 이유를 적는다. 비공개로 바꾸거나 지우지 못하면 파일이 공개된 채로 남으므로 다시 시도하라고 알린다.
     - 이 화면을 여는 것은 조회 수에 넣지 않는다. 조회 수는 저장 위치 이동의 기준이다.
     - 폴더 고르기는 새로 만드는 조각이다. storage 에는 원본이 없다. 만든 뒤 storage 의 이동 메뉴도 함께 쓴다.
 - 대신하는 hub 경로: `GET /manage/drive/assets/{id}`, `POST /manage/drive/assets/{id}/update`, `POST /manage/drive/assets/{id}/delete`
-- 쓰는 API: `GET /api/drive/assets/{id}`(고침, 3순위), `GET /api/drive/assets/{id}/download-url`(새로, 1순위), `GET /api/drive/folders`(고침, 2순위), `PATCH /api/drive/assets/{id}`(고침, 3순위), `DELETE /api/drive/assets/{id}`
+- 쓰는 API: `GET /api/drive/assets/{id}`(고침, 3순위), `GET /api/drive/assets/{id}/download-url`(새로, 1순위), `GET /api/drive/folders`(고침, 2순위), `PATCH /api/drive/assets/{id}`(고침, 3순위), `DELETE /api/drive/assets/{id}`(고침, 3순위)
 - 공통 파일: `src/features/folder-picker/folder-picker.tsx`, `src/features/name-dialog/name-dialog.tsx`
 
 **`/manage/drive/folders` 폴더**
@@ -1059,7 +1059,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 이동할 곳에서 자기 자신과 하위 폴더는 고를 수 없다.
     - 삭제 확인에 함께 지워지는 폴더 수, 파일 수, 크기를 적는다. 폴더 번호는 보이지도 입력받지도 않는다.
 - 대신하는 hub 경로: `GET /manage/drive/folders`, `POST /manage/drive/folders`, `POST /manage/drive/folders/{id}/update`, `POST /manage/drive/folders/{id}/delete`
-- 쓰는 API: `GET /api/drive/folders`(고침, 2순위), `POST /api/drive/folders`(고침, 3순위), `PATCH /api/drive/folders/{id}`(고침, 3순위), `DELETE /api/drive/folders/{id}`
+- 쓰는 API: `GET /api/drive/folders`(고침, 2순위), `POST /api/drive/folders`(고침, 3순위), `PATCH /api/drive/folders/{id}`(고침, 3순위), `DELETE /api/drive/folders/{id}`(고침, 3순위)
 - 공통 파일: `src/features/name-dialog/name-dialog.tsx`, `src/features/folder-picker/folder-picker.tsx`, `src/shared/ui/confirm-dialog.tsx`
 
 ## manage: 이력서
@@ -1093,7 +1093,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 폼, JSON, 미리 보기를 전환한다. 폼은 제목과 공개 여부, JSON 은 내용이다. 미리 보기는 web 이력서만 있다.
     - 바뀐 항목만 보낸다. 다른 곳에서 먼저 바뀌었으면 알리고 다시 불러오게 한다.
     - 공개 여부나 제목만 바꾸면 수정 시각이 그대로다. 내용을 고친 때만 바뀐다. 사이트가 가장 최근에 고친 web 이력서를 보이기 때문이다.
-    - 사이트에 표시 중인 이력서를 지울 때는 그 사실을 적고 JSON 내려받기를 함께 보인다.
+    - 사이트에 표시 중인 이력서(`isShownOnSite`)를 지울 때는 그 사실을 적고 JSON 내려받기를 함께 보인다.
     - Sharpening 에 코드 편집기가 없어 고정폭 `Textarea` 를 쓴다. 입력란은 화면 높이를 채운다.
 - 대신하는 hub 경로: `GET /manage/resume/{id}`, `POST /manage/resume/{id}/update`, `POST /manage/resume/{id}/delete`
 - 쓰는 API: `GET /api/resume/{id}`(고침, 1순위), `PATCH /api/resume/{id}`(고침, 1순위), `DELETE /api/resume/{id}`
@@ -1109,9 +1109,9 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 연결한 계정의 이름, 이메일, 사용 여부, 연결 상태, 키와 위젯 수를 본다. 지금 듣는 곡으로 연결을 확인한다.
     - 연결이 끝나면 이 화면으로 돌아와 결과를 알리고 주소에서 지운다. 기능이 설정되지 않았으면 버튼을 끄고 안내한다.
     - 끄면 이 계정의 키와 위젯이 모두 멈춘다고 적는다. 삭제 확인에는 함께 사라지는 키와 위젯 수를 적는다.
-    - 이름은 비울 수 있고, 다시 연결해도 사용자가 정한 이름이 남는다.
+    - 이름은 비울 수 있고, 다시 연결해도 사용자가 정한 이름이 남는다. 이름이 비었으면 `spotifyUserId` 를 보인다.
 - 대신하는 hub 경로: `GET /manage/spotify/accounts`, `POST /manage/spotify/accounts/{id}/update`, `POST /manage/spotify/accounts/{id}/delete`
-- 쓰는 API: `GET /api/me/overview`(새로, 2순위), `GET /api/spotify/accounts`(고침, 3순위), `GET /api/spotify/accounts/connect`, `GET /api/spotify/accounts/connect/callback`(고침, 1순위), `PATCH /api/spotify/accounts/{id}`(고침, 3순위), `DELETE /api/spotify/accounts/{id}`(고침, 3순위), `GET /api/spotify/now-playing`
+- 쓰는 API: `GET /api/me/overview`(새로, 2순위), `GET /api/spotify/accounts`(고침, 3순위), `GET /api/spotify/accounts/connect`(고침, 1순위), `GET /api/spotify/accounts/connect/callback`(고침, 1순위), `PATCH /api/spotify/accounts/{id}`(고침, 3순위), `DELETE /api/spotify/accounts/{id}`(고침, 3순위), `GET /api/spotify/now-playing`
 - 공통 파일: `src/features/name-dialog/name-dialog.tsx`, `src/shared/ui/confirm-dialog.tsx`
 
 **`/manage/connections/ai` AI 연결**
@@ -1124,7 +1124,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
     - 이름 바꾸기, 사용 중지, 삭제가 있다. 삭제하면 대화는 남지만 이어서 쓸 수 없다고 적는다.
     - 자격증명이 틀려 온 401 을 로그아웃으로 다루지 않는다. AI 기능이 설정되지 않았으면 안내한다.
 - 대신하는 hub 경로: `GET /manage/ai/providers`, `POST /manage/ai/providers`, `POST /manage/ai/providers/{id}/delete`
-- 쓰는 API: `GET /api/me/overview`(새로, 2순위), `GET /api/ai/providers`, `POST /api/ai/providers`(고침, 1순위), `PATCH /api/ai/providers/{id}`, `DELETE /api/ai/providers/{id}`, `GET /api/ai/{provider}/models`, `POST /api/ai/{provider}/models/refresh`
+- 쓰는 API: `GET /api/me/overview`(새로, 2순위), `GET /api/ai/providers`, `POST /api/ai/providers`(고침, 1순위), `PATCH /api/ai/providers/{id}`, `DELETE /api/ai/providers/{id}`, `GET /api/ai/{provider}/models`, `POST /api/ai/{provider}/models/refresh`(고침, 1순위)
 - 공통 파일: `src/entities/ai/ai.query.ts`, `src/features/gumyo/ai-connection/ai-connection-status-badge.tsx`
 
 **`/manage/keys` 내 키**
@@ -1134,7 +1134,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 - 기능:
     - API 토큰, 날씨 키, Spotify 키, 위젯 토큰을 한 목록에서 본다. 종류로 거른다. 거른 종류는 주소의 `kind` 에 남는다.
     - 열은 종류, 이름, 연결한 계정, 최근 24시간 사용량과 한도(날씨), 마지막 사용, 만료, 만든 날이다. 없는 값은 비운다.
-    - 발급은 대화상자 하나로 한다. 종류, 이름, 만료(위젯은 없음), Spotify 계정을 받는다. 값은 한 번만 보이고 쓰는 방법의 예시를 함께 보인다. 위젯은 붙여 넣을 주소 세 개를 보인다.
+    - 발급은 대화상자 하나로 한다. 종류, 이름, 만료(위젯은 없음), Spotify 계정을 받는다. 값은 한 번만 보이고 쓰는 방법의 예시를 함께 보인다. 종류마다 20개까지이고, 넘으면 만료된 것부터 폐기하라고 알린다. 위젯은 붙여 넣을 주소 세 개를 보인다.
     - 폐기 확인에 이름, 마지막 사용, 최근 사용량을 적는다. 위젯은 스위치로 켜고 끈다.
     - API 토큰의 발급 버튼은 "정할 것" 2 가 정해질 때까지 두지 않는다.
 - 대신하는 hub 경로: `GET /manage/tokens`, `POST /manage/tokens`, `POST /manage/tokens/{id}/delete`, `GET /manage/weather/keys`, `POST /manage/weather/keys`, `POST /manage/weather/keys/{id}/delete`, `GET /manage/spotify/keys`, `POST /manage/spotify/keys`, `POST /manage/spotify/keys/{id}/delete`, `GET /manage/spotify/widget-tokens`, `POST /manage/spotify/widget-tokens`, `POST /manage/spotify/widget-tokens/{id}/toggle`, `POST /manage/spotify/widget-tokens/{id}/delete`
@@ -1143,14 +1143,14 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 
 ## 새로 만들거나 고치는 API
 
-관리 화면이 쓰는 API 가운데 새로 만드는 것은 77개, 고치는 것은 65개다. 방법과 경로로 셌다. 표에 없는 API 는 hub 에 있는 것을 그대로 쓴다. 입력, 응답, 오류 코드, 구현 방법, 시험은 [hub API 문서](./hub-api.md)의 같은 이름 항목에 있다. 두 문서가 다르면 hub API 문서를 따른다.
+관리 화면이 쓰는 API 가운데 새로 만드는 것은 77개, 고치는 것은 72개다. 방법과 경로로 셌다. `GET /api/mail/admin/messages` 하나를 빼고 모두 hub 의 작업 브랜치에 구현했다. 표에 없는 API 는 hub 에 있는 것을 그대로 쓴다. 입력, 응답, 오류 코드, 구현 방법, 시험은 [hub API 문서](./hub-api.md)의 같은 이름 항목에 있다. 두 문서가 다르면 hub API 문서를 따른다.
 
 순위는 hub API 문서의 것이다.
 
 - 1순위: 다른 사이트를 옮길 때도 필요하거나 지금 결과를 바로잡는 것이다
 - 2순위: 관리 화면에 반드시 필요하다
 - 3순위: 없어도 화면은 열린다. 그 기능이나 안내만 빠진다
-- 4순위: "정할 것" 이나 시안이 정해진 뒤에 만든다
+- 4순위: 나중에 해도 되는 것이다. `GET /api/mail/admin/messages` 는 "정할 것" 3 이 정해진 뒤에 만든다
 
 본인과 현황
 
@@ -1170,6 +1170,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 | `GET /api/admin/users/{id}` | `user:get` | 새로 | 2순위 | 사용자 관리 |
 | `PATCH /api/admin/users/{id}` | `user:update` | 새로 | 2순위 | 사용자 관리 |
 | `POST /api/auth/admin/set-role` | `user:set-role` | 고침 | 2순위 | 역할 변경 |
+| `POST /api/auth/admin/ban-user` | `user:ban` | 고침 | 2순위 | 역할 변경 |
 | `GET /api/admin/sessions` | `session:list` | 새로 | 2순위 | 세션 관리 |
 | `DELETE /api/admin/sessions/{id}` | `session:revoke` | 새로 | 2순위 | 세션 관리 |
 | `GET /api/admin/api-tokens` | `api-token:read` | 새로 | 2순위 | API 토큰 관리 |
@@ -1233,6 +1234,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 
 | API | 권한 | 구분 | 순위 | hub API 문서의 항목 |
 | --- | --- | --- | --- | --- |
+| `GET /api/mail/accounts/connect/google` | 로그인 | 고침 | 1순위 | 로그인과 연결 뒤 돌아가기 |
 | `GET /api/mail/accounts/connect/google/callback` | 로그인 | 고침 | 1순위 | 로그인과 연결 뒤 돌아가기 |
 | `GET /api/mail/admin/accounts` | `mail:read` | 새로 | 2순위 | 메일 계정 관리 |
 | `PATCH /api/mail/admin/accounts/{id}` | `mail:write` | 새로 | 2순위 | 메일 계정 관리 |
@@ -1284,6 +1286,7 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 | `POST /api/calendar/subscription/regenerate-ics` | 로그인(본인 것만) | 고침 | 2순위 | 캘린더 구독 |
 | `GET /api/calendar/groups` | 로그인(본인 것만) | 고침 | 3순위 | 그룹의 일정 수와 순서 |
 | `POST /api/calendar/groups` | 로그인(본인 것만) | 고침 | 3순위 | 그룹의 일정 수와 순서 |
+| `PATCH /api/calendar/groups/{id}` | 로그인(본인 것만) | 고침 | 3순위 | 그룹의 일정 수와 순서 |
 | `PUT /api/calendar/groups/order` | 로그인(본인 것만) | 새로 | 3순위 | 그룹의 일정 수와 순서 |
 
 파일
@@ -1299,6 +1302,8 @@ admin 과 manage 는 한 사이트(`gumyo`)이므로 사이트 폴더에 두고 
 | `GET /api/drive/folders` | 로그인(본인 것만) | 고침 | 2순위 | 폴더 전체 조회 |
 | `GET /api/drive/assets` | 로그인(본인 것만) | 고침 | 3순위 | 파일 목록과 상세 |
 | `PATCH /api/drive/assets/{id}` | 로그인(본인 것만) | 고침 | 3순위 | 공개 링크 |
+| `DELETE /api/drive/assets/{id}` | 로그인(본인 것만) | 고침 | 3순위 | 공개 링크 |
+| `DELETE /api/drive/folders/{id}` | 로그인(본인 것만) | 고침 | 3순위 | 공개 링크 |
 | `POST /api/drive/items/delete` | 로그인(본인 것만) | 새로 | 3순위 | 여러 파일과 폴더 처리 |
 | `POST /api/drive/items/move` | 로그인(본인 것만) | 새로 | 3순위 | 여러 파일과 폴더 처리 |
 | `POST /api/drive/items/visibility` | 로그인(본인 것만) | 새로 | 3순위 | 여러 파일과 폴더 처리 |
@@ -1310,6 +1315,7 @@ Spotify
 
 | API | 권한 | 구분 | 순위 | hub API 문서의 항목 |
 | --- | --- | --- | --- | --- |
+| `GET /api/spotify/accounts/connect` | 로그인 | 고침 | 1순위 | 로그인과 연결 뒤 돌아가기 |
 | `GET /api/spotify/accounts/connect/callback` | 로그인 | 고침 | 1순위 | 로그인과 연결 뒤 돌아가기 |
 | `GET /api/spotify/admin/accounts` | `spotify:read` | 새로 | 2순위 | Spotify 관리 |
 | `GET /api/spotify/admin/keys` | `spotify:read` | 새로 | 2순위 | Spotify 관리 |
@@ -1343,6 +1349,7 @@ AI
 | API | 권한 | 구분 | 순위 | hub API 문서의 항목 |
 | --- | --- | --- | --- | --- |
 | `POST /api/ai/providers` | 로그인 | 고침 | 1순위 | AI 연결 직후의 모델 목록 |
+| `POST /api/ai/{provider}/models/refresh` | 로그인 | 고침 | 1순위 | AI 연결 직후의 모델 목록 |
 | `GET /api/ai/admin/providers` | `ai:read` | 새로 | 2순위 | AI 관리 |
 | `PATCH /api/ai/admin/providers/{id}` | `ai:write` | 새로 | 2순위 | AI 관리 |
 | `DELETE /api/ai/admin/providers/{id}` | `ai:delete` | 새로 | 2순위 | AI 관리 |
@@ -1357,15 +1364,22 @@ AI
 - 관리자용 필드의 이름과 형은 본인용과 같다. 목록 API 는 토큰, 해시, 자격증명을 주지 않는다.
 - `userEmail`, `ip`, `userAgent` 는 `user:get` 이 없는 사람에게 `null` 로 올 수 있다. 요청 기록, 날씨 요청 기록, 팔로우가 해당한다. 화면은 빈 칸으로 그린다.
 - `GET /api/logs` 는 쪽 번호가 아니라 `limit` 과 `offset` 을 받는다. 화면이 계산해 넘긴다.
+- `GET /api/logs` 에 `path` 나 `userId` 를 보내면 `from` 도 보낸다. 없으면 400 이다.
+- 검증 오류의 `error.fields` 는 없을 수 있다. 칸을 모르는 오류는 양식의 위나 알림으로 보인다.
+- 429 에 `Retry-After` 가 없을 수 있다. 최근 24시간을 세는 키의 한도다. 이때는 남은 시간 없이 알린다.
 
 현황
 
+- `GET /api/admin/dashboard` 의 `counts`, `todo`, 나머지 묶음은 볼 권한이 있는 것만 온다. 없는 값을 0 으로 그리지 않는다.
 - 시간별 요청 수는 `GET /api/admin/dashboard` 의 `requestsByHour` 다. `GET /api/logs/stats` 에는 로그 이벤트만 있어 요청 수로 쓸 수 없다.
 
 블로그와 메시지
 
 - 프로필과 링크는 `site-settings` 로 읽고 저장한다. `site-links` 는 쓰지 않는다. 두 API 의 판본 값은 다르다.
 - 규칙에 어긋난 링크는 응답의 `invalid` 에 따로 온다. 지우려면 `removeInvalidIds` 에 번호를 넣는다. 넣지 않으면 저장해도 남는다.
+- 규칙에 어긋난 링크를 고치려면 그 번호를 `about` 이나 `tools` 에 넣고 `isHide` 를 받은 값대로 보낸다. 같은 번호를 `removeInvalidIds` 에도 넣으면 400 이다.
+- `GET /api/blog/admin/comments` 는 `page` 를 보내야 쪽 목록을 준다. 다른 조건만 보내면 400 이다.
+- 글 목록의 `status` 와 `isHide` 는 함께 적용된다.
 - 같은 이름의 카테고리나 태그를 추가하면 409 가 아니라 이미 있는 항목이 온다. 돌아온 번호가 목록에 있으면 "이미 있는 이름" 이라고 알린다.
 - 메시지 유형은 `kind`(post, reply, retweet)로 거른다.
 
@@ -1373,25 +1387,33 @@ AI
 
 - 공개 여부만 바꿀 때 `data` 를 보내지 않는다. 보내면 수정 시각이 바뀌어 사이트에 표시되는 이력서가 달라질 수 있다.
 - 저장할 때 읽은 `revision` 을 함께 보낸다. 다르면 409 `RESUME_CONFLICT` 다.
+- 본인용 삭제는 표시 중이어도 거절하지 않는다. 상세의 `isShownOnSite` 를 보고 지우기 전에 알린다. 관리자용 삭제는 `force` 가 없으면 409 다.
 
 메일
 
 - `GET /api/mail/messages` 는 검색어, 첨부, 기간 조건을 조용히 무시한다. 이 조건이 있으면 `GET /api/mail/messages/search` 를 부른다.
 - 검색 API 는 휴지통과 스팸을 기본으로 뺀다. 그 폴더를 볼 때는 `excludeJunk=false` 를 보낸다.
-- `GET /api/mail/sync/status` 는 `accountId` 를 넣으면 객체 하나, 빼면 배열을 준다. 연결 테스트는 `success` 옆에 `imap` 과 `smtp` 가 온다. hub 를 쓰는 다른 앱이 객체와 `success` 를 읽으므로 모양을 바꾸지 않는다.
+- `GET /api/mail/sync/status` 는 `accountId` 를 넣으면 객체 하나, 빼면 배열을 준다. 연결 테스트는 `success` 옆에 `imap` 과 `smtp` 가 온다. 있는 계정의 `success` 는 받기 서버의 결과이므로 보내기는 `smtp` 로 확인한다. hub 를 쓰는 다른 앱이 객체와 `success` 를 읽으므로 모양을 바꾸지 않는다.
 - 새 메일은 제목, 본문, 첨부가 모두 비면 400, 답장은 본문과 첨부가 모두 비면 400 이다. 전달은 비어도 보낸다.
 - 초안을 보내면 화면이 `DELETE /api/mail/drafts/{id}` 를 부른다. 보내기 API 에는 초안 번호가 없다.
 - 첨부의 합계 용량은 목록에 없고 `GET /api/mail/admin/uploads/summary` 로 따로 받는다.
+- 여러 건 처리는 하나도 하지 못해도 200 이다. `updatedIds` 와 `remoteFailedIds` 를 보고 알린다.
+- 꺼진 계정의 동기화와 발송은 409 `MAIL_ACCOUNT_INACTIVE` 다.
+- 지난 메일 가져오기는 분당 120회, 연결 확인과 연결 변경과 동기화는 각각 분당 20회까지다.
 
 달력
 
 - 그룹을 지울 때 일정이 있으면 `moveTo` 를 보낸다. 다른 그룹의 번호이거나 `none`(그룹 없음)이다.
 - 그룹 순서의 본문은 `groupIds` 다. 하나만 옮길 때는 있는 `PATCH /api/calendar/groups/{id}` 의 `sortOrder` 로도 된다.
+- 그룹의 색은 달력의 9개 값과 `#rrggbb` 만 받는다. 저장된 값을 그대로 다시 보내는 것은 된다.
+- 관리자용 일정 목록의 `status` 는 거를 때 대문자(`CONFIRMED`)로 보내고 소문자로 받는다.
 - 구독의 `isActive` 는 읽기만 한다. 본인이 바꾸는 입력은 "정할 것" 6 이 정해질 때까지 없다.
 
 파일, 키, 날씨
 
 - 파일 상세는 `track=false` 로 연다. 넣지 않으면 조회 수가 올라 저장 위치 이동에 영향을 준다.
+- 내려받기 주소는 5분 뒤에 끝난다. 누를 때마다 새로 받는다.
+- 여러 파일을 옮길 때 `targetFolderId` 를 빼면 400 이다. 맨 위로 옮길 때도 `null` 을 보낸다.
 - 폴더의 파일 목록은 `folderId` 로 거른다. 맨 위는 `root` 다.
 - 위젯 토큰에는 만료가 없다. 발급 화면에서 만료 칸을 숨긴다.
 - 날씨 요청 기록의 `nx`, `ny` 는 hub 가 기록을 고친 뒤의 행에만 있다. 예전 행은 비어 있다.
@@ -1404,20 +1426,22 @@ AI
 - 로그인하지 않았으면 `/admin/login?next=` 이나 `/manage/login?next=` 로 보낸다. 로그인했지만 권한이 없으면 이메일과 이유, 다른 계정으로 로그인하는 버튼을 보인다.
 - `next` 는 `/admin` 또는 `/manage` 자신과 그 아래 경로만 받는다. 이름의 앞부분만 같은 경로와 다른 사이트의 주소는 버린다. 검사는 `src/shared/lib/login-path.ts` 한 곳에 둔다.
 - 로그인 요청의 `callbackURL` 과 `errorCallbackURL` 은 `https://gumyo.net/...` 절대 주소로 넘긴다. 상대 경로는 hub 의 주소로 풀린다.
-- Gmail 과 Spotify 연결도 돌아올 절대 주소를 넘긴다. 돌아온 뒤 결과를 알리고 주소에서 지운다.
+- Gmail 과 Spotify 연결도 돌아올 절대 주소를 넘긴다. 돌아온 뒤 결과를 알리고 주소에서 지운다. 돌아온 주소에는 `success` 나 `error` 만 있고 연결한 이메일과 `spotifyUserId` 는 없다. 계정은 목록을 다시 읽어 보인다.
+- 연결하는 중에 로그인이 끊기면 hub 가 `/manage/login` 으로 보낸다. `next` 는 돌아올 주소가 `/admin` 이나 `/manage` 아래일 때만 있으므로 없을 때도 열려야 한다.
 - 로그아웃하면 조회 캐시를 비운다. 뒤로 가기로 이전 목록이 보이지 않아야 한다.
 
 hub 를 부르는 방법
 
-- 서버에서는 `src/shared/api/hub-server-fetch.ts` 를 쓴다. 방문자의 주소를 `X-Forwarded-For` 로 넘겨 요청 횟수 제한이 방문자마다 따로 계산되게 한다.
+- 서버에서는 `src/shared/api/hub-server-fetch.ts` 를 쓴다. 방문자의 주소를 `X-Forwarded-For` 로 넘겨 요청 횟수 제한과 조회수가 방문자마다 따로 계산되게 한다. hub 의 공개 주소로 부르면 넘긴 값이 앱 서버의 주소로 바뀌어 모든 방문자가 하나로 세어지므로 내부 주소(`HUB_API_URL`)로 부른다.
+- 서버에서 `/api/auth/*` 에 쿠키로 쓸 때는 `Origin` 을 넣는다. 없으면 거절된다. 다른 경로에는 넣지 않아도 된다.
 - 서버가 hub 로 넘기는 쿠키는 hub 의 로그인 쿠키뿐이다. 다른 사이트의 쿠키를 넘기지 않는다.
 - 서버에서 세션을 읽을 때는 연장하지 않는다. 셸이 브라우저에서 `get-session` 을 한 번 불러 쿠키를 연장한다.
 - 브라우저에서는 `src/shared/api/client-fetch.ts` 로 hub 의 공개 주소를 쿠키와 함께 부른다.
 - blog 와 resume 의 캐시에 영향을 주는 변경은 서버 액션으로 보내 태그를 비운다. 글, 댓글, 카테고리, 태그, 메시지, 사이트 설정, web 이력서가 해당한다.
 - 서버 액션과 route 는 세션, 권한, 입력을 스스로 확인한다.
-- `/api/auth/*` 는 봉투가 없고 오류가 `message` 와 `code` 다. 나머지와 나눠 해석한다.
+- `/api/auth/*` 는 봉투가 없고 오류가 `message` 와 `code` 다. 나머지와 나눠 해석한다. JSON 이 아닌 본문은 여기에서는 415, 다른 경로에서는 400 이다.
 - 로그인 화면으로 보내는 것은 오류 코드가 `UNAUTHORIZED` 일 때뿐이다. 상태 401 은 AI 와 메일의 자격증명 오류에도 온다.
-- 요청이 한도를 넘으면 `Retry-After` 를 읽어 남은 시간을 알린다.
+- 요청이 한도를 넘으면 `Retry-After` 를 읽어 남은 시간을 알린다. 없으면 시간 없이 알린다.
 
 응답과 캐시
 
@@ -1428,23 +1452,26 @@ hub 를 부르는 방법
 
 ## hub 가 갖춰야 할 것
 
+아래에서 "확인한다" 고 적은 것을 빼고 hub 의 작업 브랜치에 구현했다. 자세한 규칙은 [hub API 문서](./hub-api.md)의 "공통 규칙" 에 있다.
+
 출처
 
 - 로그인, 로그아웃, 역할 변경, 차단 요청과 로그인 뒤 돌아갈 주소에 `https://gumyo.net` 을 신뢰하는 출처로 받는다. 하위 도메인과 최상위 도메인을 모두 시험한다.
-- 쿠키로 로그인을 확인하는 쓰기 요청은 신뢰하는 출처에서 온 것만 받는다. 앱 서버가 보내는 요청에는 출처 머리글이 없으므로 이 요청이 계속 동작하는지 blog 와 storage 로 확인한다.
-- JSON 본문을 받는 API 는 쿠키로 확인한 요청이면 `application/json` 만 받는다. 파일 올리기는 뺀다.
+- 쿠키로 로그인을 확인하는 쓰기 요청은 신뢰하는 출처에서 온 것만 받는다. 앱 서버가 보내는 요청에는 출처 머리글이 없으므로 그대로 받는다. `/api/auth/*` 만 쿠키로 쓰는 요청에 출처가 있어야 한다.
+- JSON 본문을 받는 API 는 쿠키가 있는 요청이면 `application/json` 만 받는다. 파일 올리기는 뺀다.
 - 관리 기능은 관리 화면의 주소와 시험 주소에서 온 요청만 받는다. 대상은 주소의 이름이 아니라 "로그인과 역할로 여는 기능인가" 로 정한다.
 - 다음이 모두 대상이다: `/api/admin/*`, `/api/<도메인>/admin/*`, `/api/auth/admin/*`, `/api/logs` 의 조회와 해결과 기기 키, `/api/metrics` 의 `tokens`, `devices`, `logs`, `series`, `PATCH /api/weather/keys/{id}/limit`.
-- 다른 사이트가 직접 부르는 관리 기능은 그 사이트의 주소만 더한다. 블로그 관리는 blog, web 이력서 저장은 resume 이다.
+- 다른 사이트가 직접 부르는 관리 기능은 그 사이트의 주소만 더한다. 블로그 관리와 글쓰기는 blog, web 이력서 저장은 resume 이다. 블로그 관리 가운데 `/api/blog/admin/users` 는 blog 에서도 받지 않는다.
+- 블로그의 공개 경로는 blog 와 `gumyo.net` 이 아닌 출처에 방문자용 응답을 준다. 로그인한 편집자여도 같다.
 - 기기와 수집기가 토큰으로 부르는 요청은 출처와 쿠키가 없다. 지금처럼 받는다.
 
 로그인과 세션
 
 - 로그인 쿠키는 `gumyo.net` 과 그 하위 도메인에서 함께 쓴다.
-- 관리 화면의 주소를 환경변수 하나로 받는다. 예: `CONSOLE_URL`. 로그인 실패, 연결 실패, 돌아갈 주소가 없는 로그인은 이 주소의 화면으로 보낸다. `.env.example` 에 이름을 적는다.
+- 관리 화면의 주소는 환경변수 `CONSOLE_URL` 로 받는다. 로그인 실패, 돌아갈 주소가 없는 로그인과 연결은 이 주소의 화면으로 보낸다. 비우면 전과 같다.
 - 연결을 시작하거나 마치는 주소에서 로그인이 끊겨 있으면 로그인 화면으로 보낸다.
-- 세션 연장은 쿠키를 다시 주는 `get-session` 에서만 한다. 다른 API 는 연장하지 않는다. 원본 서버와 다른 동작이므로 hub 의 "일부러 다르게 만든 동작" 에 적는다.
-- 자기 자신의 차단과 마지막 admin 의 역할 빼기는 서버도 거절한다.
+- 세션 연장은 쿠키를 다시 주는 `get-session` 에서만 한다. 다른 API 는 연장하지 않는다. 원본 서버와 다른 동작이다.
+- 자기 자신의 차단과 삭제, 마지막 admin 의 역할 빼기와 차단과 삭제는 서버도 거절한다.
 
 응답에 싣는 것
 
@@ -1459,13 +1486,13 @@ hub 를 부르는 방법
 - 로그인한 사용자의 정보와 관리 API 의 응답은 `private, no-store` 다.
 - 브라우저가 `Retry-After` 와 남은 횟수 머리글을 읽을 수 있게 한다. 사전 요청이 매번 반복되지 않게 유지 시간을 둔다.
 - 외부 서버를 부르는 API(메일 연결 시험, 동기화, 지난 메일 받기, AI 연결)에는 요청 횟수 제한을 둔다. 관리자용 동기화도 같다.
-- 키와 토큰은 종류마다 사용자당 개수의 상한을 둔다. 이름 길이는 서버가 확인한다.
+- 키와 토큰은 종류마다 사용자당 20개까지다. 이름 길이는 서버가 확인한다.
 
 ## 시험
 
 - 새 API 마다 비로그인, 일반 사용자, editor, operator, admin 의 결과를 시험한다. 여러 역할을 가진 사용자도 넣는다.
-- `tools/compare/src/permissions.ts` 와 권한 표는 원본 서버의 경로 목록으로 만들어진다. 원본에 없는 새 API 가 빠지지 않게 `endpoints.ts` 에 새 경로와 기대하는 역할의 목록을 더한다. 기대 역할은 정규식이 아니라 이 목록에서 읽는다.
-- 권한 시험은 관리 경로를 `https://gumyo.net` 출처로 보내게 고친다. 다른 사이트의 출처로 보내면 거절되는 사례를 더한다. `ownership.ts` 도 같다.
+- `tools/compare/src/permissions.ts` 와 권한 표는 원본 서버의 경로 목록으로 만들어진다. 원본에 없는 새 API 는 `tools/compare/src/endpoints/<영역>.ts` 의 목록에 경로와 기대하는 역할을 적고, 원본 없이 도는 시험(`bun run api`)이 이 목록으로 확인한다.
+- 권한 시험은 관리 경로를 `https://gumyo.net` 출처로 보낸다. 다른 사이트의 출처로 보내면 거절되는 사례도 있다.
 - 요청 기록, 날씨 요청 기록, 팔로우는 operator 와 editor 로 불러 개인정보 필드가 `null` 인지 확인한다.
 - 본인용 API 는 다른 사용자의 번호로 불러 404 인지 확인한다.
 - 응답을 바꾼 API 는 hub 를 쓰는 다른 앱의 연동 시험(`consumers`, `browser`)을 통과해야 한다. 메일 동기화 상태의 객체 모양과 연결 테스트의 `success` 가 특히 중요하다.
@@ -1489,7 +1516,7 @@ hub 를 부르는 방법
 
 ## hub 화면 코드를 지우는 순서
 
-1. 관리 API 를 더하고 권한 시험을 통과한다. hub 의 화면은 그대로 둔다.
+1. 관리 API 를 더하고 권한 시험을 통과한다. hub 의 화면은 그대로 둔다. API 는 구현했고 영역을 합친 뒤의 전체 시험이 남았다.
 2. 새 화면을 운영에 올리고 역할마다 동작을 확인한다.
 3. 화면이 아닌 것을 옮긴다. 아래 "먼저 옮길 것" 이다.
 4. hub 의 `GET /admin/*`, `GET /manage/*` 를 `gumyo.net` 으로 보내는 302 로 바꾼다. 주소가 바뀐 화면은 아래 표의 새 주소로 바로 보낸다. `GET /policy` 는 308 로 보낸다. POST 주소는 옮기지 않는다.
@@ -1500,19 +1527,19 @@ hub 를 부르는 방법
 
 - 달력 찾기: 루트 주소의 PROPFIND 와 OPTIONS 를 `src/pages/mod.rs` 가 받고 있다. `src/routes/caldav.rs` 의 라우터에 `/` 를 등록하고 `src/routes/mod.rs` 의 재수출을 지운다. 빠뜨리면 주소만 넣어 등록하는 휴대폰 달력이 동작하지 않는다. 옮긴 뒤 `GET /` 는 404 다.
 - 그림 파일: `src/pages/files.rs` 의 favicon 과 `/icon/{name}` 을 `src/routes` 로 옮긴다. 외부에서 쓰는지 확인하기 전에는 주소를 유지한다.
-- 목록 조회 도구: `src/pages/listing.rs` 의 조건과 쪽 나누기, `src/pages/filters.rs` 의 하루 끝 처리는 관리 API 가 쓴다. 화면 밖으로 옮긴다.
+- 목록 조회 도구: 조건, 쪽 나누기, 하루 끝 처리는 관리 API 도 쓰므로 `src/listing.rs` 로 옮겼다. 더 옮길 것은 없다.
 
 지울 것
 
-- `src/pages/` 전체(파일 38개, 8,744줄)와 `assets/pages.css`. `assets/fonts` 는 이미지 생성이 쓰므로 남긴다.
+- `src/pages/` 전체(파일 37개, 약 8,600줄)와 `assets/pages.css`. `assets/fonts` 는 이미지 생성이 쓰므로 남긴다.
 - `src/lib.rs` 의 `mod pages`, `src/routes/mod.rs` 의 `pages::router()`, `src/state.rs` 의 `Csrf`.
 - `src/middleware/security_headers.rs` 의 `PAGE_POLICY`, `PAGE_PREFIXES`, `EMBEDDABLE_PATHS`. `EMBEDDABLE_PREFIXES` 는 Spotify 위젯과 CalDAV 가 쓰므로 남긴다.
-- 화면만 쓰던 함수: `src/access.rs` 의 `Resource::viewing`, `src/blog/edit.rs` 의 `Blog::toggle_post` 와 `PostFlag` 와 `PostChanges::toggling`, `src/blog/tool.rs` 전체, `src/storage.rs` 의 `Storage::delete_quietly`. `delete_quietly` 는 새 API 가 실패할 때 행을 남기게 된 뒤에 지운다.
+- 화면만 쓰던 함수: `src/blog/edit.rs` 의 `Blog::toggle_post` 와 `PostFlag` 와 `PostChanges::toggling`, `src/blog/tool.rs` 전체, `src/mail/sync.rs` 의 `Mail::synchronize_for_owner`. `Storage::delete_quietly` 는 파일과 메일 첨부가 계속 쓰므로 남긴다.
 - `src/blog/mod.rs` 의 재수출 가운데 `PostFlag`, `Direction`, `ToolContent`, `ToolRow`. CI 가 쓰지 않는 코드를 오류로 다루므로 하나라도 남으면 실패한다.
 - 의존성은 `maud` 하나다. `include_dir`, `takumi`, `hex`, `hmac`, `percent-encoding`, `url`, `strum` 은 다른 곳에서 쓴다.
 - `tools/compare/src/cases` 의 `admin-content.ts`, `admin-pages.ts`, `admin-services.ts`, `manage-mail.ts`, `manage-pages.ts`, `pages.ts` 와 `index.ts` 의 등록, `src/page-requests.ts`. 지우기 전에 같은 사례를 새 API 의 시험으로 옮긴다.
 
-새 API 가 이어서 쓰는 함수: `Ai::is_configured`, `Mail::synchronize_for_owner`, `Drive::delete_asset_of_anyone`(찾았는지를 돌려주게 고친다), `ApiTokens::delete`.
+새 API 가 이어서 쓰는 함수: `Ai::is_configured`, `Drive::delete_asset_of_anyone`, `ApiTokens::delete`, `Resource::viewing`.
 
 고칠 것
 
@@ -1552,18 +1579,18 @@ hub 를 부르는 방법
 
 ## 정할 것
 
-답이 없으면 추천안으로 준비하되 운영 데이터와 정책이 바뀌는 것은 확인을 받고 한다.
+답이 없으면 추천안으로 준비하되 운영 데이터와 정책이 바뀌는 것은 확인을 받고 한다. hub API 에서 추천안으로 만든 것은 항목에 적었다.
 
-1. **요청 기록.** 추천은 hub 가 요청 기록을 다시 쌓는 것이다. 현황의 시간별 요청, 사용자 상세의 요청 탭, 요청 기록 화면이 여기에 달려 있다. 쌓지 않으면 실패한 요청만 로그 이벤트로 본다. 이때 요청 기록 화면을 뺀다.
+1. **요청 기록.** 추천은 hub 가 요청 기록을 다시 쌓는 것이다. 현황의 시간별 요청, 사용자 상세의 요청 탭, 요청 기록 화면이 여기에 달려 있다. 추천안으로 만들었다. 쌓지 않기로 하면 실패한 요청만 로그 이벤트로 보고 요청 기록 화면을 뺀다.
 2. **API 토큰.** 이 토큰으로 인증하는 기능이 hub 에 아직 없다. 추천은 인증을 만들 때까지 발급을 열지 않고 목록과 폐기만 두는 것이다. 만든다면 만료 확인, 마지막 사용 기록, 쓸 수 있는 API 의 범위를 함께 만든다.
 3. **관리자가 다른 사용자의 제목을 볼지.** 메일 제목은 보이지 않고 폴더별 건수로 바꾸는 쪽을 추천한다. 일정과 AI 대화는 지금처럼 제목까지만 보인다.
-4. **새 자료가 쌓이지 않는 화면을 뺄지.** 팔로우, 좋아요와 북마크 수, 예보 캐시다. 기본안은 메뉴에 남기고 마지막에 만드는 것이다. U12 의 완료 기준이 모든 hub 경로에 대응하는 화면이기 때문이다. 빼기로 하면 `docs/acknowledge` 에 기록한다.
+4. **새 자료가 쌓이지 않는 화면을 뺄지.** 팔로우, 좋아요와 북마크 수, 예보 캐시다. 기본안은 메뉴에 남기고 마지막에 만드는 것이다. U12 의 완료 기준이 모든 hub 경로에 대응하는 화면이기 때문이다. 팔로우와 예보 캐시의 API 는 만들었다. 빼기로 하면 `docs/acknowledge` 에 기록한다.
 5. **이력서의 "공개" 와 "사이트에 표시 중" 을 하나로 맞출지.** 두 값은 따로 정해진다. 맞추면 운영 데이터에 따라 사이트가 비어 보일 수 있으므로 표시 중인 이력서의 값을 먼저 확인한다. 정하기 전에는 둘을 따로 보인다.
-6. **관리자의 중지와 본인의 끄기를 나눌지.** 대상은 메일 계정과 AI 연결이다. 나누면 관리자가 중지한 것은 관리자만 풀고, 본인 화면에는 그 사실을 알린다. 추천은 구독처럼 관리자가 끈 것을 본인이 켤 수 없게 하는 것이다. 구독에 본인 스위치를 둘지도 함께 정한다. 구독은 관리자만 켜고 끄고, 끊겼다는 사실을 본인 화면에 알리는 것을 추천한다.
-7. **스키마 변경.** 카테고리와 태그의 유일 제약(겹치는 값을 먼저 정리), 관리자가 가린 댓글과 비밀글의 구분, 관리자 작업 기록, 초안의 첨부다. 위젯 토큰에 만료를 넣으려면 이것도 여기에 든다. 운영 DB 를 바꾸므로 사용자 확인을 받는다.
+6. **관리자의 중지와 본인의 끄기를 나눌지.** 대상은 메일 계정과 AI 연결이다. 나누면 관리자가 중지한 것은 관리자만 풀고, 본인 화면에는 그 사실을 알린다. 추천은 구독처럼 관리자가 끈 것을 본인이 켤 수 없게 하는 것이다. 구독에 본인 스위치를 둘지도 함께 정한다. 구독은 관리자만 켜고 끄고, 끊겼다는 사실을 본인 화면에 알리는 것을 추천한다. 구독은 추천안으로 만들었고, 메일 계정과 AI 연결은 전과 같다.
+7. **스키마 변경.** 카테고리와 태그의 유일 제약(겹치는 값을 먼저 정리), 관리자가 가린 댓글과 비밀글의 구분, 관리자 작업 기록, 초안의 첨부다. 위젯 토큰에 만료를 넣으려면 이것도 여기에 든다. 운영 DB 를 바꾸므로 사용자 확인을 받는다. 유일 제약, 숨김과 비밀글의 구분, 같은 글을 두 번 만들지 않는 키는 hub 의 코드가 준비됐다. 반영하는 순서는 [hub API 문서](./hub-api.md)의 "스키마 변경" 에 있다. 나머지는 정한 뒤에 만든다.
 8. **정책 문서의 내용.** 로그인 제공자와 연결 권한(Gmail, Google Drive, Spotify)이 문서와 맞는지 확인하고 고친다. 본인 탈퇴 기능을 만들지도 함께 정한다.
 9. **일정 그룹 색의 형식.** calendar 가 쓰는 아홉 색의 저장값으로 통일한다. 이미 저장된 다른 형식의 값은 수를 센 뒤 가까운 색으로 한 번에 바꾸는 것을 추천한다. 자세한 것은 [일정 문서](./shared/calendar-schedule.md)에 있다.
-10. **보관 기간.** 지운 메시지를 완전히 지우는 시점이다. 추천은 30일이다. 기한은 "되돌리기" 알림에 적는다. 남은 메일 첨부는 자동으로 지우지 않고 화면에서 지운다.
+10. **보관 기간.** 지운 메시지를 완전히 지우는 시점이다. 추천은 30일이다. 30일로 만들었고 확인을 받기 전에는 정기 작업에 등록하지 않는다. 기한은 "되돌리기" 알림에 적는다. 남은 메일 첨부는 자동으로 지우지 않고 화면에서 지운다.
 11. **쓰는 곳이 없는 것의 삭제.** `GET /api/blog/admin/users`, `GET /api/blog/admin/posts` 는 이 레포의 앱이 부르지 않는다. 예보용 표 `weather_current`, `weather_ultra`, `weather_short` 는 화면만 읽는다. hub 를 쓰는 다른 앱을 확인하고 사용자 확인을 받은 뒤 지운다.
 12. **시간별 막대 그래프.** 직접 만들지 Sharpening 의 `Chart` 에 추가할지 정한다. 추천은 상세 화면 예시와 함께 Sharpening 에 추가하는 것이다.
 13. **`/manage` 에 더할 것.** 이름 변경, 로그인 계정 연결과 끊기, 내 세션이다. 이름 변경과 계정 연결은 API 가 있다. 계정 연결을 끊으려면 로그인한 지 하루가 지나지 않아야 하므로 다시 로그인하라는 안내가 필요하다. 내 세션은 `/api/me/sessions` 를 만들어야 한다.
