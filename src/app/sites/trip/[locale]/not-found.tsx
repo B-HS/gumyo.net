@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
 import { Button } from '@sharpening/core/components/button'
 import { Link } from '@shared/i18n/navigation'
+import { HOME_PATH, TRIPS_PATH } from '@shared/trip/constants/route'
 import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 export const generateMetadata = async () => {
@@ -11,21 +12,21 @@ export const generateMetadata = async () => {
 }
 
 const NotFoundPage = () => {
-    const t = useTranslations('metadata.notFound')
+    const t = useTranslations()
 
     return (
         <main className='flex flex-1 flex-col'>
-            <NotFoundNotice title={t('title')} description={t('description')}>
+            <NotFoundNotice title={t('metadata.notFound.title')} description={t('metadata.notFound.description')}>
                 <Button asChild>
-                    <Link href='/'>
+                    <Link href={HOME_PATH}>
                         <House aria-hidden='true' />
-                        {t('goHome')}
+                        {t('metadata.notFound.goHome')}
                     </Link>
                 </Button>
                 <Button asChild variant='outline'>
-                    <Link href='/trips'>
+                    <Link href={TRIPS_PATH}>
                         <List aria-hidden='true' />
-                        {t('myTrips')}
+                        {t('common.nav.trips')}
                     </Link>
                 </Button>
             </NotFoundNotice>

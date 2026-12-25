@@ -94,7 +94,10 @@
         "db:generate:iidx-rank": "NODE_ENV=development drizzle-kit generate --config drizzle/iidx-rank/drizzle.config.ts",
         "db:migrate:iidx-rank": "bun scripts/iidx-rank/migrate.ts",
         "db:seed-admins:iidx-rank": "bun scripts/iidx-rank/seed-admins.ts",
-        "source:sync:iidx-rank": "bun --conditions=react-server scripts/iidx-rank/sync-source.ts"
+        "source:sync:iidx-rank": "bun --conditions=react-server scripts/iidx-rank/sync-source.ts",
+        "db:migrate:trip": "bun --conditions=react-server scripts/trip/migrate.ts",
+        "db:seed:trip": "bun --conditions=react-server scripts/trip/seed.ts",
+        "admin:set:trip": "bun --conditions=react-server scripts/trip/set-admin.ts"
     },
     "dependencies": {
         "@ai-sdk/anthropic": "^4.0.53",

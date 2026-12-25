@@ -189,19 +189,19 @@
 
 ## `apps/trip/features/community/comment-form.tsx`
 
-- [ ] 31행. 제약: Textarea 에 테두리 없는 변형이 없어 rounded-none, border-0, 안쪽 ring 을 클래스로 덮었다. search-form 18줄의 Input 도 같은 방식이다.
+- [x] 31행. 제약: Textarea 에 테두리 없는 변형이 없어 rounded-none, border-0, 안쪽 ring 을 클래스로 덮었다. search-form 18줄의 Input 도 같은 방식이다.
     - 바꿀 것: Sharpening 에 flush 변형을 추가하거나 공통 래퍼(예: src/shared/ui 의 FlushTextarea, FlushInput)로 모은다.
 
 ## `apps/trip/features/community/comment-item.tsx`
 
-- [ ] 28행. 제약: 댓글을 직접 만들었다. Sharpening CommentThread 는 답글, 채택, 신고, 차단이 없고 문구가 한국어로 고정돼 있다.
+- [x] 28행. 제약: 댓글을 직접 만들었다. Sharpening CommentThread 는 답글, 채택, 신고, 차단이 없고 문구가 한국어로 고정돼 있다.
     - 바꿀 것: CommentThread 로 바꾸지 않는다. blog, iidx-rank, trip 의 댓글을 src/features/comment 로 합치고 Avatar, Badge, Button, Textarea 를 쓴다.
-- [ ] 37행. 댓글 본문과 삭제된 댓글 안내(35줄)의 글자 모양을 직접 정했다.
+- [x] 37행. 댓글 본문과 삭제된 댓글 안내(35줄)의 글자 모양을 직접 정했다.
     - 바꿀 것: 공통 댓글로 합칠 때 Typography variant='doc' 을 쓴다.
 
 ## `apps/trip/features/community/comment-list.tsx`
 
-- [ ] 42행. 빈 상태를 p 로 직접 만들었다. 같은 클래스 문자열이 post-list 14줄, post-lines 6줄, public-trip-grid 15줄, public-trip-lines 6줄에도 있다.
+- [x] 42행. 빈 상태를 p 로 직접 만들었다. 같은 클래스 문자열이 post-list 14줄, post-lines 6줄, public-trip-grid 15줄, public-trip-lines 6줄에도 있다.
     - 바꿀 것: Empty title={emptyLabel} className='min-h-0'.
 
 ## `apps/trip/features/community/pagination-cells.tsx`
@@ -222,7 +222,7 @@
 
 ## `apps/trip/features/community/post-header.tsx`
 
-- [ ] 23행. 글 제목 글자 모양을 text-2xl font-semibold 로 직접 정했다.
+- [x] 23행. 글 제목 글자 모양을 text-2xl font-semibold 로 직접 정했다.
     - 바꿀 것: Typography variant='display' className='break-keep'.
 
 ## `apps/trip/features/community/post-line.tsx`
@@ -249,26 +249,26 @@
 
 ## `apps/trip/features/community/public-trip-card.tsx`
 
-- [ ] 28행. 머리말 글자 모양을 font-mono text-2xs tracking-widest uppercase 로 직접 정했다. 30줄 h3 제목도 직접 정했다.
+- [x] 28행. 머리말 글자 모양을 font-mono text-2xs tracking-widest uppercase 로 직접 정했다. 30줄 h3 제목도 직접 정했다.
     - 바꿀 것: Typography variant='micro' className='truncate font-mono' 와 variant='h3' className='truncate'.
-- [ ] 29행. 링크의 outline 을 없애고 포커스를 bg-accent 로만 보인다. post-line 과 같은 문제다.
+- [x] 29행. 링크의 outline 을 없애고 포커스를 bg-accent 로만 보인다. post-line 과 같은 문제다.
     - 바꿀 것: focus-visible:before:ring-1 focus-visible:before:ring-inset focus-visible:before:ring-ring.
 
 ## `apps/trip/features/community/public-trip-grid.tsx`
 
-- [ ] 15행. 빈 상태를 p 로 직접 만들었다.
+- [x] 15행. 빈 상태를 p 로 직접 만들었다.
     - 바꿀 것: Empty title={emptyLabel} className='min-h-0'.
-- [ ] 15행. 빈 상태를 bg-card p-6 text-center 문단으로 직접 그린다. comment-list.tsx 42행도 같다
+- [x] 15행. 빈 상태를 bg-card p-6 text-center 문단으로 직접 그린다. comment-list.tsx 42행도 같다
     - 바꿀 것: @sharpening/core/components/empty 의 Empty title={emptyLabel}. 최소 높이 176px 이 기본이라 좁은 자리에는 min-h-0 을 준다
 
 ## `apps/trip/features/community/public-trip-line.tsx`
 
-- [ ] 15행. 링크의 outline 을 없애고 포커스를 bg-accent 로만 보인다. post-line 과 같은 문제다.
+- [x] 15행. 링크의 outline 을 없애고 포커스를 bg-accent 로만 보인다. post-line 과 같은 문제다.
     - 바꿀 것: focus-visible:before:ring-1 focus-visible:before:ring-inset focus-visible:before:ring-ring.
 
 ## `apps/trip/features/community/public-trip-lines.tsx`
 
-- [ ] 6행. 빈 상태를 p 로 직접 만들었다.
+- [x] 6행. 빈 상태를 p 로 직접 만들었다.
     - 바꿀 것: Empty title={emptyLabel} className='min-h-0'.
 
 ## `apps/trip/features/community/report-dialog.tsx`
@@ -311,45 +311,45 @@
 
 ## `apps/trip/features/editor/rich-text-content.tsx`
 
-- [ ] 12행. 본문 모양을 apps/trip/app/globals.css 의 전역 .rich-text 규칙이 정한다. 제목, 코드 글자 크기(0.8125rem 등)가 토큰이 아니다.
+- [x] 12행. 본문 모양을 apps/trip/app/globals.css 의 전역 .rich-text 규칙이 정한다. 제목, 코드 글자 크기(0.8125rem 등)가 토큰이 아니다.
     - 바꿀 것: 규칙을 공통 rich-content 스타일로 옮긴다. h2 는 --sp-text-lg, h3 는 --sp-text-base 로 값 그대로 바꾸고 code 와 pre 의 0.8125rem 은 --sp-text-xs 또는 0.875em 으로 바꾼다. @sharpening/css/components.css 의 .sp-prose 를 바탕으로 쓸 수 있다.
 
 ## `apps/trip/features/intro/intro-cta.tsx`
 
-- [ ] 15행. 카드 테두리와 배경, 제목 글자 모양을 직접 만들었다.
+- [x] 15행. 카드 테두리와 배경, 제목 글자 모양을 직접 만들었다.
     - 바꿀 것: Reveal 안에 Card 를 두고 Typography variant='h2', 'doc', 'muted' 를 쓴다.
 
 ## `apps/trip/features/intro/intro-features.tsx`
 
-- [ ] 21행. 기능 카드를 border 와 bg-card 로 직접 만들었다.
+- [x] 21행. 기능 카드를 border 와 bg-card 로 직접 만들었다.
     - 바꿀 것: Reveal as='li' 안에 Card className='h-full', CardTitle, CardDescription.
 
 ## `apps/trip/features/intro/intro-hero.tsx`
 
-- [ ] 33행. 머리말 글자 모양을 직접 정했다. intro-section-heading 16줄과 중복이다.
+- [x] 33행. 머리말 글자 모양을 직접 정했다. intro-section-heading 16줄과 중복이다.
     - 바꿀 것: FadeIn 에 className={typographyVariants({ variant: 'micro' })} 를 넘긴다.
-- [ ] 36행. h1 이 text-7xl(72px)이다. Sharpening 글자 토큰은 2xl 까지이고 모바일에서도 72px 로 고정이다.
+- [x] 36행. h1 이 text-7xl(72px)이다. Sharpening 글자 토큰은 2xl 까지이고 모바일에서도 72px 로 고정이다.
     - 바꿀 것: TextReveal 에 className={typographyVariants({ variant: 'display' })} 를 넘긴다. 더 큰 글자가 필요하면 토큰을 추가한다.
-- [ ] 37행. 설명 문단과 지구본 안내(51줄)의 글자 모양을 직접 정했다. 설명은 intro-section-heading 18줄과 중복이다.
+- [x] 37행. 설명 문단과 지구본 안내(51줄)의 글자 모양을 직접 정했다. 설명은 intro-section-heading 18줄과 중복이다.
     - 바꿀 것: FadeIn 에 cn(typographyVariants({ variant: 'doc' }), 'max-w-prose text-muted-foreground') 와 typographyVariants({ variant: 'muted' }) 를 넘긴다.
 
 ## `apps/trip/features/intro/intro-how-it-works.tsx`
 
-- [ ] 20행. 단계 번호 표시를 span 에 배경과 크기를 줘 직접 만들었다.
+- [x] 20행. 단계 번호 표시를 span 에 배경과 크기를 줘 직접 만들었다.
     - 바꿀 것: Badge variant='secondary'.
-- [ ] 24행. 단계 제목과 설명(25줄)의 글자 모양을 직접 정했다. intro-features 23-24줄과 같은 문자열이다.
+- [x] 24행. 단계 제목과 설명(25줄)의 글자 모양을 직접 정했다. intro-features 23-24줄과 같은 문자열이다.
     - 바꿀 것: Typography variant='h3' 와 variant='doc' className='text-muted-foreground'.
 
 ## `apps/trip/features/intro/intro-section-heading.tsx`
 
-- [ ] 16행. 머리말, h2, 설명의 글자 모양을 직접 정했다(16-18줄).
+- [x] 16행. 머리말, h2, 설명의 글자 모양을 직접 정했다(16-18줄).
     - 바꿀 것: Reveal 안에 Typography variant='micro', 'h2', 'doc'(className='max-w-2xl text-muted-foreground').
 
 ## `apps/trip/features/intro/intro-showcase.tsx`
 
-- [ ] 64행. 머리말, 제목(65줄), 진행 수(67줄), 메모(104줄), 시각(106줄)의 글자 모양을 직접 정했다.
+- [x] 64행. 머리말, 제목(65줄), 진행 수(67줄), 메모(104줄), 시각(106줄)의 글자 모양을 직접 정했다.
     - 바꿀 것: Typography asChild variant='micro', variant='h3', variant='muted'.
-- [ ] 71행. 진행 막대로 직접 만든 AnimatedProgress(div role='progressbar')를 쓴다.
+- [x] 71행. 진행 막대로 직접 만든 AnimatedProgress(div role='progressbar')를 쓴다.
     - 바꿀 것: shared/ui/motion/animated-progress.tsx 안쪽을 Progress 로 바꾼다. 보이기 전에는 value 0, 보이면 목표 값을 주고 aria-label 과 aria-valuenow(목표 값)를 넘긴다.
 
 ## `apps/trip/features/profile/blocked-users-section.tsx`
@@ -392,14 +392,14 @@
 
 ## `apps/trip/features/trip-editor/booking-attachments-field.tsx`
 
-- [ ] 58행. 안내 문구를 p 로 직접 그렸다. 46줄의 개수 표시도 span 에 라벨 모양을 직접 줬다.
+- [x] 58행. 안내 문구를 p 로 직접 그렸다. 46줄의 개수 표시도 span 에 라벨 모양을 직접 줬다.
     - 바꿀 것: 58줄은 FieldDescription. 묶음은 FieldSet 의 첫 번째 직계 자식으로 FieldLegend(개수 문구)를 두고 버튼 줄을 그 아래로 내린다.
-- [ ] 104행. size='icon-xs' 가 이미 size-6, shrink-0 인데 className 으로 다시 준다.
+- [x] 104행. size='icon-xs' 가 이미 size-6, shrink-0 인데 className 으로 다시 준다.
     - 바꿀 것: className='mb-1' 만 남긴다.
 
 ## `apps/trip/features/trip-editor/bookings-form.tsx`
 
-- [ ] 81행. 빈 상태를 p 로 직접 만들었다.
+- [x] 81행. 빈 상태를 p 로 직접 만들었다.
     - 바꿀 것: Empty title={t('empty')} className='min-h-0 p-3'.
 
 ## `apps/trip/features/trip-editor/day-form.tsx`
@@ -409,11 +409,11 @@
 
 ## `apps/trip/features/trip-editor/day-list.tsx`
 
-- [ ] 68행. 빈 상태를 p 로 직접 만들었다.
+- [x] 68행. 빈 상태를 p 로 직접 만들었다.
     - 바꿀 것: Empty title={t('empty')} className='min-h-0 p-3'.
-- [ ] 79행. HTML button 을 직접 꾸미고 ring-3 포커스 링을 썼다.
+- [x] 79행. HTML button 을 직접 꾸미고 ring-3 포커스 링을 썼다.
     - 바꿀 것: Button type='button' variant='ghost' size='bar' className='h-auto w-full min-w-0 justify-start gap-2 px-0'.
-- [ ] 109행. AlertDialogFooter 에서 취소는 AlertDialogCancel 인데 삭제는 CellButton 이라 두 버튼의 높이와 모양이 다르다.
+- [x] 109행. AlertDialogFooter 에서 취소는 AlertDialogCancel 인데 삭제는 CellButton 이라 두 버튼의 높이와 모양이 다르다.
     - 바꿀 것: AlertDialogAction disabled={isPending} onClick={handleDelete}.
 
 ## `apps/trip/features/trip-editor/editor-field.tsx`
@@ -434,25 +434,25 @@
 
 - [ ] 81행. 빈 목록을 p 한 줄로 직접 그렸다. 같은 줄이 info-sections-form.tsx 62행, lodgings-form.tsx 73행, sidebar-form.tsx 72행에 있고 비슷한 것이 info-section-row.tsx 68행, members-panel.tsx 169행에 있다.
     - 바꿀 것: Empty(title 만, className='min-h-0 py-6'). info-sections-form 62, lodgings-form 73, sidebar-form 72행도 같다. info-section-row 68, members-panel 169행은 이미 카드 안쪽이라 Typography variant='muted' 로 둔다.
-- [ ] 220행. 공항 코드 자동 완성에 브라우저 datalist 를 쓴다(123, 172행의 list). 브라우저마다 모양이 다르고 ko 가 아니면 이름 없이 코드만 나온다.
+- [x] 220행. 공항 코드 자동 완성에 브라우저 datalist 를 쓴다(123, 172행의 list). 브라우저마다 모양이 다르고 ko 가 아니면 이름 없이 코드만 나온다.
     - 바꿀 것: Input 과 datalist 를 유지한다(제약). 바꾸려면 AirportCombobox 에 목록에 없는 코드 직접 입력을 먼저 넣는다. 지금은 223행 이름을 AirportCombobox 처럼 t('airportCode') 로 맞추는 정도만 한다.
 
 ## `apps/trip/features/trip-editor/kinds-form.tsx`
 
-- [ ] 110행. 목록 전체 오류를 p 와 text-destructive 로 직접 그려 role='alert' 가 없다.
+- [x] 110행. 목록 전체 오류를 p 와 text-destructive 로 직접 그려 role='alert' 가 없다.
     - 바꿀 것: FieldError className='bg-card p-3 text-xs' 에 translateMessage 결과를 자식으로 넘긴다.
-- [ ] 110행. 목록 전체 오류를 text-xs text-destructive 문단으로 직접 그리고 role=alert 가 없다
+- [x] 110행. 목록 전체 오류를 text-xs text-destructive 문단으로 직접 그리고 role=alert 가 없다
     - 바꿀 것: TranslatedFieldError(Sharpening FieldError)를 p-3 bg-card 로 감싼다
-- [ ] 151행. 색 선택 항목의 색 점이 보이지 않는다. Sharpening SelectItem 은 자식을 Radix ItemText(span)로 감싸기만 해서(select.js 13행) 빈 span 이 인라인이 되고 size-2 가 적용되지 않는다. 고른 값을 보여 주는 SelectValue 에도 같은 자식이 그대로 옮겨져 색 점이 없다.
+- [x] 151행. 색 선택 항목의 색 점이 보이지 않는다. Sharpening SelectItem 은 자식을 Radix ItemText(span)로 감싸기만 해서(select.js 13행) 빈 span 이 인라인이 되고 size-2 가 적용되지 않는다. 고른 값을 보여 주는 SelectValue 에도 같은 자식이 그대로 옮겨져 색 점이 없다.
     - 바꿀 것: 점과 이름을 <span className='inline-flex items-center gap-2'> 로 감싼다.
-- [ ] 182행. AlertDialogContent 바로 아래에 Select 를 여백 없이 두었다. Content 에는 안쪽 여백이 없고 Header 와 Footer 에만 있어 선택 상자가 대화상자 가장자리에 붙는다(sharpening-migration.md 의 본문 p-4 규칙).
+- [x] 182행. AlertDialogContent 바로 아래에 Select 를 여백 없이 두었다. Content 에는 안쪽 여백이 없고 Header 와 Footer 에만 있어 선택 상자가 대화상자 가장자리에 붙는다(sharpening-migration.md 의 본문 p-4 규칙).
     - 바꿀 것: <div className='p-4'> 로 Select 를 감싼다.
 
 ## `apps/trip/features/trip-editor/members-panel.tsx`
 
-- [ ] 171행. 대기 중 초대 목록을 ul, li, span 으로 직접 배치했다.
+- [x] 171행. 대기 중 초대 목록을 ul, li, span 으로 직접 배치했다.
     - 바꿀 것: 구성원 표(85-136행)와 같은 Table 로 그린다(이메일, 역할 Badge, 취소 Button). Item 을 쓰려면 ul, li 를 유지하고 li 안에 Item className='px-0 font-mono' 를 둔다.
-- [ ] 201행. 대화상자 확인 버튼에 줄 높이용 CellButton 을 썼다. 같은 앱의 다른 대화상자는 AlertDialogAction 을 쓰고, ADR-0042 도 대화상자 안에서는 Sharpening Button 을 쓰기로 했다.
+- [x] 201행. 대화상자 확인 버튼에 줄 높이용 CellButton 을 썼다. 같은 앱의 다른 대화상자는 AlertDialogAction 을 쓰고, ADR-0042 도 대화상자 안에서는 Sharpening Button 을 쓰기로 했다.
     - 바꿀 것: AlertDialogAction disabled={isPending} onClick={handleRemove}
 
 ## `apps/trip/features/trip-print/trip-print-document.tsx`
@@ -726,9 +726,9 @@
 
 ## `apps/trip/widgets/community/comments-widget.tsx`
 
-- [ ] 148행. 댓글 조회 오류와 다시 시도를 div 와 p 로 직접 만든다. 댓글 목록 자체는 제약이다. Sharpening CommentThread 는 답글 · 채택 · 신고 속성이 없고 문구가 한국어로 고정돼 있다.
+- [x] 148행. 댓글 조회 오류와 다시 시도를 div 와 p 로 직접 만든다. 댓글 목록 자체는 제약이다. Sharpening CommentThread 는 답글 · 채택 · 신고 속성이 없고 문구가 한국어로 고정돼 있다.
     - 바꿀 것: 공통 오류 상태(empty 의 Empty, role='alert', action). 댓글 목록은 공통 features/comment 를 만들고 CommentThread 는 쓰지 않는다.
-- [ ] 157행. 불러오는 중 문구를 emptyLabel 로 넘겨 로딩과 빈 목록이 같은 가운데 정렬 p 로 나온다(features/community/comment-list.tsx 42).
+- [x] 157행. 불러오는 중 문구를 emptyLabel 로 넘겨 로딩과 빈 목록이 같은 가운데 정렬 p 로 나온다(features/community/comment-list.tsx 42).
     - 바꿀 것: 로딩은 skeleton 의 Skeleton 행(role='status' 와 sr-only 문구), 빈 목록은 empty 의 Empty title 로 나눈다.
 
 ## `apps/trip/widgets/developer-api/developer-api-settings.tsx`

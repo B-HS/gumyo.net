@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { TriangleAlert } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type ElementType, type FC, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type FC, type ReactNode } from 'react'
 import { Controller, useForm, useFormState, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 import { FieldDescription, FieldError } from '@sharpening/core/components/field'
@@ -19,6 +19,7 @@ import { BottomBar } from '@shared/ui/bottom-bar'
 import { CharacterCount } from '@shared/ui/character-count'
 import { FormField } from '@shared/ui/form-field'
 import { joinIds } from '@shared/ui/join-ids'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { UnsavedChangesGuard, type UnsavedChangesGuardProps } from '@shared/ui/unsaved-changes-guard'
 
 export type PostFormValues = { title: string; body: RichTextDocument; option: string | null }
@@ -49,7 +50,7 @@ export type PostFormProps = {
     editor: Pick<RichTextEditorProps, 'labels' | 'policy' | 'imageUpload'>
     submitError?: string
     cancelHref: string
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     onSubmit: (values: PostFormValues) => Promise<boolean>
 }
 

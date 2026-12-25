@@ -4,7 +4,7 @@ import { AwsClient } from 'aws4fetch'
 import { ApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 
-type ObjectStorageConfig = { bucketUrl: string; accessKeyId: string; secretAccessKey: string }
+type ObjectStorageConfig = { bucketUrl: string; accessKeyId: string; secretAccessKey: string; timeoutMs?: number }
 
 const STORAGE_SERVICE = 's3'
 const STORAGE_REGION = 'auto'
@@ -33,12 +33,17 @@ const sendWithRetry = async (send: () => Promise<Response>, attempt = 0): Promis
     return sendWithRetry(send, attempt + 1)
 }
 
-export const createObjectStorage = ({ bucketUrl, accessKeyId, secretAccessKey }: ObjectStorageConfig) => {
+/**
+ * Creates the client of one bucket.
+ * @param config - `timeoutMs` limits one call with all its retries. Without it a call can wait as long as the server does
+ */
+export const createObjectStorage = ({ bucketUrl, accessKeyId, secretAccessKey, timeoutMs }: ObjectStorageConfig) => {
     const client = new AwsClient({ accessKeyId, secretAccessKey, service: STORAGE_SERVICE, region: STORAGE_REGION, retries: 0 })
     const baseUrl = bucketUrl.replace(TRAILING_SLASHES, '')
     const send = async (method: string, key: string, init?: RequestInit) => {
+        const signal = timeoutMs === undefined ? undefined : AbortSignal.timeout(timeoutMs)
         try {
-            return await sendWithRetry(() => client.fetch(`${baseUrl}/${key}`, { ...init, method }))
+            return await sendWithRetry(() => client.fetch(`${baseUrl}/${key}`, { ...init, method, signal }))
         } catch (error) {
             throw toStorageError(method, error)
         }

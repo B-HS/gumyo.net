@@ -1,9 +1,10 @@
 'use client'
 
-import type { ElementType, FC, ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { SidebarNavLink } from '@features/app-shell/sidebar-nav-link'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { hasNavChildren, isNavItemActive, isNavParentActive, type NavActiveTarget } from '@shared/lib/nav-active'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type SidebarNavChild = NavActiveTarget & { label: string }
 export type SidebarNavItemData = SidebarNavChild & { icon: ReactNode; count?: number; children?: readonly SidebarNavChild[] }
@@ -11,7 +12,7 @@ export type SidebarNavProps = {
     label: string
     items: readonly SidebarNavItemData[]
     activePath: string
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     children?: ReactNode
 }
 

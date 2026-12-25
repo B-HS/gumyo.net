@@ -1,13 +1,14 @@
 import Link from 'next/link'
-import type { ElementType, FC } from 'react'
+import type { FC } from 'react'
 import { Badge, badgeVariants } from '@sharpening/core/components/badge'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatCount } from '@shared/ui/format-count'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type TagBadgesProps = {
     label: string
     tags: readonly { id: string; label: string; href?: string; count?: number }[]
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 }
 

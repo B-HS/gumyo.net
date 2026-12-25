@@ -1,6 +1,7 @@
-import type { ElementType, FC, PropsWithChildren } from 'react'
+import type { FC, PropsWithChildren } from 'react'
 import { PaginationLink } from '@sharpening/core/components/pagination'
 import { cn } from '@sharpening/core/lib/cn'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LinkPending } from '@shared/ui/link-pending'
 import { PageNavItem } from '@shared/ui/page-nav-item.client'
 
@@ -11,7 +12,7 @@ export type PageNavLinkProps = PropsWithChildren<{
     isActive?: boolean
     isDisabled?: boolean
     prefetch?: boolean
-    linkComponent: ElementType
+    linkComponent: LinkComponentType
     itemClassName?: string
     className?: string
 }>

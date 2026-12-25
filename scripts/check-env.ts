@@ -10,6 +10,7 @@ const ENV_CHECKS: readonly EnvCheck[] = [
             return { ...getDatabaseEnv(), ...getEnv() }
         },
     },
+    { site: 'trip', read: async () => (await import('@shared/trip/server/env')).checkEnv() },
 ]
 
 /**

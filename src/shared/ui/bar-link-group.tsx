@@ -1,8 +1,9 @@
 import Link from 'next/link'
-import type { ElementType, FC } from 'react'
+import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { BarLink, type BarLinkProps } from '@shared/ui/bar-link'
 import { BarStrip } from '@shared/ui/bar-strip'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { LinkPending } from '@shared/ui/link-pending'
 
 export type BarLinkGroupItem = {
@@ -21,7 +22,7 @@ export type BarLinkGroupProps = {
     variant?: BarLinkProps['variant']
     /** `nofollow` for filters whose results search engines must not list. */
     rel?: string
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
     itemClassName?: string
 }

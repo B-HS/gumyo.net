@@ -1,5 +1,8 @@
 @import 'tailwindcss' source(none);
 @import '@sharpening/core/theme';
+@import '@sharpening/css/layout';
+@import '@sharpening/css/components';
+@import '../../../shared/styles/prose.css';
 @import '../../../shared/styles/mobile-input.css';
 @import '../../../shared/styles/fonts.css';
 @import '../../../shared/styles/shell.css';
@@ -7,3 +10,88 @@
 @source '.';
 @source '../../../{widgets,features,entities,shared}';
 @source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,resume,scan-cropper,storage,trender}';
+
+@custom-variant dark {
+    @media screen {
+        &:is(.dark *, [data-theme='dark'] *, :root:not([data-theme='light']):not(.light) *) {
+            @slot;
+        }
+    }
+}
+
+:root {
+    --seam: color-mix(in oklch, var(--sp-foreground) 15%, var(--sp-background));
+    --page-bar-top: 0px;
+}
+
+.surface-public {
+    --page-bar-top: var(--sp-dim-header-height-mobile);
+
+    @variant md {
+        --page-bar-top: var(--sp-dim-header-height);
+    }
+}
+
+@theme inline {
+    --color-seam: var(--seam);
+}
+
+@layer base {
+    html {
+        overflow-wrap: break-word;
+        scroll-behavior: smooth;
+        scroll-padding-block-start: var(--sp-dim-header-height-mobile);
+
+        @variant md {
+            scroll-padding-block-start: var(--sp-dim-header-height);
+
+            &:has([data-sticky-chrome='sub-bar']) {
+                scroll-padding-block-start: calc(var(--sp-dim-header-height) + var(--sp-dim-sub-bar-height));
+            }
+        }
+    }
+
+    html,
+    body {
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    :where([lang]:lang(ko)) {
+        word-break: keep-all;
+    }
+
+    :where([lang]:not(:lang(ko))) {
+        word-break: normal;
+    }
+
+    button:not(:disabled),
+    summary,
+    [role='button']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 1px solid var(--sp-ring);
+        outline-offset: 2px;
+    }
+
+    :where(:focus-visible:not([class*='outline-none'])) {
+        scroll-margin-block: 3px;
+    }
+
+    [data-sticky-chrome='header'],
+    [data-sticky-chrome='header'] * {
+        scroll-margin-block-end: 100vh;
+    }
+
+    @variant md {
+        [data-sticky-chrome='sub-bar'],
+        [data-sticky-chrome='sub-bar'] * {
+            scroll-margin-block-end: 100vh;
+        }
+    }
+}

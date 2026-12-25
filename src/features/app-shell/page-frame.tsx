@@ -1,8 +1,9 @@
-import type { ElementType, FC, PropsWithChildren, ReactNode } from 'react'
+import type { FC, PropsWithChildren, ReactNode } from 'react'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { cn } from '@sharpening/core/lib/cn'
 import { AppSidebarTrigger } from '@features/app-shell/app-sidebar-trigger'
 import { PageFrameBar } from '@features/app-shell/page-frame-bar'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import type { PageBarProps } from '@shared/ui/page-bar'
 import { PageBarBack, type PageBarBackProps } from '@shared/ui/page-bar-back'
 
@@ -12,7 +13,7 @@ export type PageFrameProps = PropsWithChildren<
         trail?: ReactNode
         toolbar?: ReactNode
         bottom?: ReactNode
-        linkComponent?: ElementType
+        linkComponent?: LinkComponentType
         contentClassName?: string
         scrollKey?: string
     }

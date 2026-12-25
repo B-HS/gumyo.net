@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import type { ElementType, FC, ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { SiteFooterLinkSection, type SiteFooterLinkSectionProps } from '@features/site-footer/site-footer-link-section'
@@ -7,6 +7,7 @@ import { SITE_SPLIT } from '@shared/constants/site-track'
 import { getKstYear } from '@shared/lib/date'
 import { BAR_CELL_STATE_CLASS } from '@shared/ui/bar-cell-class.constant'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type SiteFooterLink = SiteFooterLinkSectionProps['links'][number]
 export type SiteFooterSection = Omit<SiteFooterLinkSectionProps, 'newTabHint' | 'linkComponent'> & { id: string }
@@ -18,7 +19,7 @@ export type SiteFooterProps = {
     links?: readonly SiteFooterLink[]
     sections?: readonly SiteFooterSection[]
     newTabHint?: string
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     className?: string
 }
 

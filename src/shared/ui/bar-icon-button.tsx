@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type ComponentProps, type ElementType, type FC, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
+import { useState, type ComponentProps, type FC, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
@@ -10,6 +10,7 @@ import { SITE_TRACK } from '@shared/constants/site-track'
 import type { BarLine, LinkTargetProps } from '@shared/ui/bar-button'
 import { BAR_CELL_STATE_CLASS, BAR_LINE_CLASS } from '@shared/ui/bar-cell-class.constant'
 import { isKeyboardFocused } from '@shared/ui/cell-focus'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { ShortcutKbd, type ShortcutKbdProps } from '@shared/ui/shortcut-kbd'
 
 export type BarIconButtonProps = Omit<ComponentProps<typeof Button>, 'variant' | 'size' | 'aria-label' | 'asChild'> &
@@ -26,7 +27,7 @@ export type BarIconButtonProps = Omit<ComponentProps<typeof Button>, 'variant' |
         tooltipSide?: 'top' | 'right' | 'bottom' | 'left'
         hasTooltip?: boolean
         href?: string
-        linkComponent?: ElementType
+        linkComponent?: LinkComponentType
     }
 
 const FADED_ICON_CLASS = 'disabled:opacity-100 disabled:*:opacity-40 aria-disabled:*:opacity-40'

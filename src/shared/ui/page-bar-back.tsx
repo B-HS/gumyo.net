@@ -1,6 +1,6 @@
 'use client'
 
-import type { ElementType, FC, MouseEvent } from 'react'
+import type { FC, MouseEvent } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@sharpening/core/components/button'
@@ -8,8 +8,9 @@ import { cn } from '@sharpening/core/lib/cn'
 import { SITE_TRACK } from '@shared/constants/site-track'
 import { isPlainLeftClick } from '@shared/lib/is-plain-left-click'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
-export type PageBarBackProps = { href: string; label: string; variant?: 'rail' | 'icon'; linkComponent?: ElementType }
+export type PageBarBackProps = { href: string; label: string; variant?: 'rail' | 'icon'; linkComponent?: LinkComponentType }
 
 type NavigationApiWindow = Window & {
     navigation?: { currentEntry: Pick<NavigationHistoryEntry, 'index'> | null; entries: () => Pick<NavigationHistoryEntry, 'url'>[] }

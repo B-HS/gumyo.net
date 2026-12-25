@@ -1,12 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import type { ElementType, FC, ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { SidebarNavItem } from '@sharpening/core/components/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 import { cn } from '@sharpening/core/lib/cn'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { CountText } from '@shared/ui/count-text'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 
 export type SidebarNavLinkProps = {
     href: string
@@ -15,7 +16,7 @@ export type SidebarNavLinkProps = {
     count?: number
     isActive?: boolean
     isNested?: boolean
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
 }
 
 /**

@@ -1,9 +1,10 @@
 'use client'
 
-import { useId, useRef, type ElementType, type FC, type ReactNode } from 'react'
+import { useId, useRef, type FC, type ReactNode } from 'react'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { BusyButton } from '@shared/ui/busy-button'
 import { EmptyState } from '@shared/ui/empty-state'
+import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { listNearControls } from '@shared/ui/list-near-controls'
 import { RowList } from '@shared/ui/row-list'
 import { SectionBar } from '@shared/ui/section-bar'
@@ -17,7 +18,7 @@ export type BlockedUserListProps = {
     /** Skeleton or error that takes the place of the list until `users` has arrived. The count is hidden with it. */
     status?: ReactNode
     labels: { title: string; description: string; unblock: string; unblockName: string; empty: string }
-    linkComponent?: ElementType
+    linkComponent?: LinkComponentType
     onUnblock: (id: string) => void
 }
 

@@ -194,7 +194,7 @@ nginx 는 `%2f` 와 `%5f` 를 풀고 `..` 을 정리한 경로로 location 을 �
 
 ## 남은 것
 
-- [ ] GitHub Actions 에서 이미지를 만들지 않았다. 처음 실행할 때 걸린 시간과 메모리를 적는다. secret `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 와 variable `NEXT_PUBLIC_HUB_API_URL` 이 필요하다
+- [ ] GitHub Actions 에서 이미지를 만들지 않았다. 처음 실행할 때 걸린 시간과 메모리를 적는다. secret `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 와 variable `NEXT_PUBLIC_HUB_API_URL`, `TRIP_R2_PUBLIC_BASE_URL` 이 필요하다
 - [ ] 진짜 amd64 컴퓨터에서 실행하지 않았다
 - [ ] 이미지를 바꾸면 열어 둔 화면의 지연 로딩이 실패한다. 이전 배포의 정적 파일을 남기는 일은 14단계에서 만든다
 - [ ] 화면 하나가 앱에 동시에 보내는 요청이 32개를 넘으면 429 가 나온다. `/api/files/` 의 그림을 `next/image` 없이 많이 그리는 화면이 해당한다. 사이트를 옮길 때 목록 화면을 열어 429 가 없는지 본다

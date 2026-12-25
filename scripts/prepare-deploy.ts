@@ -4,6 +4,7 @@ const ENV_CHECK_STEP: DeployStep = ['bun', 'run', 'check:env']
 const SITE_STEPS: readonly DeployStep[] = [
     ['bun', 'run', 'db:migrate:iidx-rank'],
     ['bun', 'run', 'db:seed-admins:iidx-rank'],
+    ['bun', 'run', 'db:migrate:trip'],
 ]
 
 /**
