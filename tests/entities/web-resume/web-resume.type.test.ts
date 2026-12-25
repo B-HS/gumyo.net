@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { webResumeDataSchema, webResumeResponseSchema } from '@entities/web-resume/web-resume.type'
+import { webResumeDataSchema, webResumeInputSchema, webResumeResponseSchema } from '@entities/web-resume/web-resume.type'
 import { createWebResume } from '@tests/support/create-web-resume'
 
 const webResume = createWebResume()
@@ -27,6 +27,59 @@ describe('webResumeDataSchema', () => {
         const { error } = webResumeDataSchema.safeParse({ ...webResume, workExperiences: [company, { ...company, projects: [{}] }] })
 
         expect(error?.issues[0]?.path).toEqual(['workExperiences', 1, 'projects', 0, 'title'])
+    })
+})
+
+describe('webResumeInputSchema', () => {
+    const createResumeWithAddress = (address: string) => {
+        const [company] = webResume.workExperiences
+        const changedCompany = { ...company, projects: company.projects.map((project) => ({ ...project, site: address })) }
+
+        return createWebResume({
+            profile: { ...webResume.profile, github: address, blog: address },
+            workExperiences: [company, changedCompany],
+            personalProjects: changedCompany,
+        })
+    }
+
+    test.each(['', 'https://example.com/a?b=1#c', 'http://example.com'])('주소 "%s" 를 그대로 받는다', (address) => {
+        const resume = createResumeWithAddress(address)
+
+        expect(webResumeInputSchema.parse(resume)).toEqual(resume)
+    })
+
+    test.each(['javascript:alert(1)', 'data:text/html,a', 'mailto:user@example.com', 'example.com/a', '//example.com/a', '/a', 'https:example.com'])(
+        '주소 "%s" 를 거절하고 틀린 칸의 경로를 모두 알린다',
+        (address) => {
+            const resume = createResumeWithAddress(address)
+            const { error } = webResumeInputSchema.safeParse(resume)
+
+            expect(error?.issues.map(({ path }) => path.join('.'))).toEqual([
+                'profile.github',
+                'profile.blog',
+                'workExperiences.1.projects.0.site',
+                'personalProjects.projects.0.site',
+            ])
+            expect(webResumeDataSchema.parse(resume)).toEqual(resume)
+        },
+    )
+
+    test('메일은 비어 있거나 형식이 맞아야 한다', () => {
+        const checkEmail = (email: string) => webResumeInputSchema.safeParse(createWebResume({ profile: { ...webResume.profile, email } }))
+
+        expect(checkEmail('').success).toBe(true)
+        expect(checkEmail('user@example.com').success).toBe(true)
+        expect(checkEmail('user@').error?.issues.map(({ path }) => path.join('.'))).toEqual(['profile.email'])
+        expect(checkEmail('user@example.com?bcc=other@example.com').success).toBe(false)
+    })
+
+    test('프로젝트 주소가 없어도 받는다', () => {
+        const company = {
+            ...webResume.personalProjects,
+            projects: webResume.personalProjects.projects.map((project) => ({ ...project, site: undefined })),
+        }
+
+        expect(webResumeInputSchema.safeParse(createWebResume({ personalProjects: company })).success).toBe(true)
     })
 })
 

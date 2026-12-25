@@ -60,7 +60,7 @@ describe('저장', () => {
         const result = renderResume()
         const finishEditing = mock()
 
-        await act(async () => result.current.update.mutate(createWebResume(), { onSuccess: finishEditing }))
+        await act(async () => result.current.update.mutate({ webResume: createWebResume() }, { onSuccess: finishEditing }))
         expect(result.current.update.isPending).toBe(true)
         expect([showSuccess, finishEditing].map(({ mock: { calls } }) => calls.length)).toEqual([0, 0])
 
@@ -78,7 +78,7 @@ describe('저장', () => {
         queryClient.setQueryData(QUERY_KEY.WEB_RESUME.DETAIL, old)
         const result = renderResume()
 
-        await act(() => result.current.update.mutateAsync(edited))
+        await act(() => result.current.update.mutateAsync({ webResume: edited }))
         expect(calls.map(({ method, path }) => [method, path])).toEqual([['GET', '/api/resume/public/web']])
         expect(result.current.resume.data).toEqual({ webResume: edited, updatedAt: 'old' })
         expect(showSuccess.mock.calls).toEqual([['이력서가 저장되었습니다']])
@@ -90,7 +90,7 @@ describe('저장', () => {
         queryClient.setQueryData(QUERY_KEY.WEB_RESUME.DETAIL, createResponse('old'))
         const result = renderResume()
 
-        await act(async () => result.current.update.mutate(createWebResume()))
+        await act(async () => result.current.update.mutate({ webResume: createWebResume() }))
         await waitFor(() => expect(result.current.update.error).toMatchObject({ code: 'FORBIDDEN', status: 403 }))
         expect(showError.mock.calls).toEqual([['저장에 실패했습니다']])
         expect(calls).toEqual([])
@@ -103,7 +103,7 @@ describe('저장', () => {
         const result = renderResume()
 
         onlineManager.setOnline(false)
-        await act(async () => result.current.update.mutate(createWebResume()))
+        await act(async () => result.current.update.mutate({ webResume: createWebResume() }))
         await waitFor(() => expect(result.current.update.isPending).toBe(false))
         expect(result.current.update.error).toMatchObject({ code: 'NETWORK' })
         expect(showError).toHaveBeenCalledTimes(1)

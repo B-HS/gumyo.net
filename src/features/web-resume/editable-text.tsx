@@ -36,7 +36,7 @@ export const EditableText: FC<EditableTextProps> = ({ value, label, onCommit, cl
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             className={cn(
-                '-mx-0.5 inline-block min-w-6 rounded-xs px-0.5 outline-1 outline-primary/25 outline-dashed focus:bg-accent/40 focus:outline-primary/60 focus:outline-solid',
+                '-mx-0.5 inline-block min-w-6 rounded-sm px-0.5 outline-1 outline-primary/25 outline-dashed focus:bg-accent/40 focus:outline-primary/60 focus:outline-solid print:outline-none!',
                 className,
             )}>
             {value}

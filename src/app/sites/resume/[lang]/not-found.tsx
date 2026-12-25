@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { lang as getRootLang } from 'next/root-params'
 import { Button } from '@sharpening/core/components/button'
 import { SITES } from '@shared/constants/site'
+import { FIXED_SIZE_CLASS } from '@shared/resume/constants/floating-class'
 import { isResumeLang } from '@shared/resume/constants/site'
 import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
@@ -24,8 +25,8 @@ const NotFoundPage = async () => {
     const { title, goHome } = NOT_FOUND_TEXT[lang]
 
     return (
-        <main className='flex min-h-dvh flex-col'>
-            <NotFoundNotice title={title}>
+        <main className={`flex min-h-dvh flex-col ${FIXED_SIZE_CLASS}`}>
+            <NotFoundNotice title={title} className='bg-card'>
                 <Button asChild>
                     <Link href={`/${lang}`}>
                         <House aria-hidden='true' />

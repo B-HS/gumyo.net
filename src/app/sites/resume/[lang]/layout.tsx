@@ -2,14 +2,18 @@ import { Noto_Sans_KR } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import '@app/sites/resume/globals.css'
+import { LanguageSwitch } from '@features/resume/language-switch/language-switch'
 import { createRootMetadata } from '@shared/lib/seo/create-root-metadata'
 import { SiteProviders } from '@shared/providers/site-providers.client'
+import { FLOATING_CLASS } from '@shared/resume/constants/floating-class'
+import { RESUME_MESSAGES } from '@shared/resume/constants/messages'
 import { isResumeLang, RESUME_LOCALE_BY_LANG } from '@shared/resume/constants/site'
+import { PageScrollTools } from '@shared/ui/page-scroll-tools'
 import { SiteDocument } from '@shared/ui/site-document'
 
 type ResumeLayoutProps = LayoutProps<'/sites/resume/[lang]'>
 
-const TOASTER = { offset: { top: '24px' }, mobileOffset: { top: '24px' } }
+const TOASTER = { offset: { top: '24px' }, mobileOffset: { top: '24px' }, className: FLOATING_CLASS }
 
 const notoSans = Noto_Sans_KR({ subsets: ['latin'], variable: '--font-noto-sans-kr' })
 
@@ -30,14 +34,25 @@ const RootLayout: FC<ResumeLayoutProps> = async ({ children, params }) => {
     const { lang } = await params
     if (!isResumeLang(lang)) notFound()
 
+    const locale = RESUME_LOCALE_BY_LANG[lang]
+    const { goToTop, languages, notifications, closeNotification } = RESUME_MESSAGES[lang]
+
     return (
         <SiteDocument
-            lang={RESUME_LOCALE_BY_LANG[lang]}
+            lang={locale}
             fixedTheme='light'
-            className={notoSans.variable}
-            bodyClassName='max-w-3xl mx-auto min-h-dvh w-full antialiased'>
-            <SiteProviders theme={null} hasQuery toaster={TOASTER}>
+            className={`${notoSans.variable} scroll-pt-0 bg-card`}
+            bodyClassName='max-w-3xl mx-auto min-h-dvh w-full bg-card antialiased'>
+            <SiteProviders
+                theme={null}
+                hasQuery
+                toaster={TOASTER}
+                sharpening={{ locale, labels: { toaster: { containerAriaLabel: notifications, close: closeNotification } } }}>
                 {children}
+                <LanguageSwitch lang={lang} label={languages} />
+                <div className={FLOATING_CLASS}>
+                    <PageScrollTools goToTopLabel={goToTop} />
+                </div>
             </SiteProviders>
         </SiteDocument>
     )

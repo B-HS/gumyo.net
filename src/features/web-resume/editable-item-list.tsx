@@ -17,8 +17,8 @@ export type EditableItemListProps = {
 
 const VARIANT_CLASS = {
     badge: {
-        list: 'flex items-center gap-1 text-xs text-primary/50',
-        item: 'inline-flex items-center gap-0.5 rounded-xs border border-secondary p-0.5 px-0.75 text-nowrap hover:bg-accent',
+        list: 'flex items-center gap-1 text-xs text-primary/50 not-print:max-md:flex-wrap',
+        item: 'inline-flex items-center gap-0.5 rounded-sm border border-secondary p-0.5 px-0.75 text-nowrap hover:bg-accent',
         addItem: 'inline-flex',
     },
     text: {

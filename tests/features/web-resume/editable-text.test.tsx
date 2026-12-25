@@ -66,4 +66,10 @@ describe('EditableText', () => {
         expect(fireEvent.keyDown(box, { key: 'Enter' })).toBe(false)
         expect(isFocused()).toBe(false)
     })
+
+    test('초점이 있어도 인쇄에는 외곽선이 나오지 않는다', () => {
+        const { box } = renderText('개발자')
+
+        expect(box.classList.contains('print:outline-none!')).toBe(true)
+    })
 })

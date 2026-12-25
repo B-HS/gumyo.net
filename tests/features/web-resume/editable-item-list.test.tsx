@@ -25,3 +25,10 @@ test('고치고 더하고 빼면 그 자리만 바뀐 새 목록을 넘긴다', 
 
     expect(onItemsChange.mock.calls).toEqual([[['React', 'Drizzle']], [['Hono']], [['React', 'Hono', '']]])
 })
+
+test('배지는 좁은 화면에서만 줄을 바꾸고 인쇄 배치는 그대로다', () => {
+    render(<EditableItemList items={ITEMS} variant='badge' labels={LABELS} />)
+    const classNames = [...screen.getByRole('list').classList]
+
+    expect(classNames.filter((name) => name.includes('flex-wrap'))).toEqual(['not-print:max-md:flex-wrap'])
+})

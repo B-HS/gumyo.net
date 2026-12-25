@@ -1,12 +1,10 @@
 @import 'tailwindcss' source(none);
-@import '@sharpening/css/tokens.css';
+@import '@sharpening/core/theme';
+@import '@sharpening/css/components';
 
 @source '.';
 @source '../../../{widgets,features,entities,shared}';
 @source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,scan-cropper,storage,trender,trip}';
-@source '../../../../node_modules/@sharpening/core/components';
-
-@custom-variant dark (&:is([data-theme='dark'] *));
 
 :root {
     --sp-font-sans:
@@ -14,57 +12,25 @@
         'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
-@theme inline {
-    --breakpoint-xs: 435px;
-    --font-sans: var(--sp-font-sans);
-    --color-background: var(--sp-card);
-    --color-foreground: var(--sp-foreground);
-    --color-card: var(--sp-card);
-    --color-card-foreground: var(--sp-card-foreground);
-    --color-popover: var(--sp-popover);
-    --color-popover-foreground: var(--sp-popover-foreground);
-    --color-primary: var(--sp-primary);
-    --color-primary-foreground: var(--sp-primary-foreground);
-    --color-secondary: var(--sp-secondary);
-    --color-secondary-foreground: var(--sp-secondary-foreground);
-    --color-muted: var(--sp-muted);
-    --color-muted-foreground: var(--sp-muted-foreground);
-    --color-accent: var(--sp-accent);
-    --color-accent-foreground: var(--sp-accent-foreground);
-    --color-destructive: var(--sp-destructive);
-    --color-destructive-foreground: var(--sp-destructive-foreground);
-    --color-border: var(--sp-border);
-    --color-input: var(--sp-input);
-    --color-ring: var(--sp-ring);
-
-    --radius-xs: var(--sp-radius-control);
-    --radius-sm: var(--sp-radius-control);
-    --radius-md: var(--sp-radius-control);
-    --radius-lg: var(--sp-radius-control);
-    --radius-xl: var(--sp-radius-control);
-
-    --shadow-xs: var(--sp-shadow-xs);
-}
-
-@layer base {
-    * {
-        @apply border-border outline-ring/50;
-    }
-}
-
 html,
 body {
-    @apply bg-background text-foreground font-sans antialiased;
     scrollbar-width: none;
     scroll-behavior: smooth;
 }
 
-.list-inside::marker {
-    margin-right: 0.25rem !important;
-}
-
 ::-webkit-scrollbar {
     display: none;
+}
+
+html body[data-scroll-locked] {
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+}
+
+@layer base {
+    button:not(:disabled) {
+        cursor: pointer;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
