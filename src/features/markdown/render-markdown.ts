@@ -15,9 +15,10 @@ import { EXTERNAL_LINK_OPTIONS, MARKDOWN_SANITIZE_SCHEMA } from '@features/markd
 import type { BodyImageMeta, MarkdownLabels } from '@features/markdown/markdown.type'
 import { createRehypeBodySteps } from '@features/markdown/rehype-body-steps'
 import { rehypeProcessImages } from '@features/markdown/rehype-process-images'
+import { rehypeResolveSourceUrls } from '@features/markdown/rehype-resolve-source-urls'
 import type { TocItem } from '@features/markdown/toc.type'
 
-type RenderMarkdownOptions = { labels: MarkdownLabels; imageMeta?: readonly BodyImageMeta[]; maxImageHeight?: number | null }
+type RenderMarkdownOptions = { labels: MarkdownLabels; imageMeta?: readonly BodyImageMeta[]; maxImageHeight?: number | null; baseUrl?: string }
 
 const formatReferenceNumber = (referenceIndex: number, rereferenceIndex: number) =>
     rereferenceIndex > 1 ? `${referenceIndex + 1}-${rereferenceIndex}` : referenceIndex + 1
@@ -26,9 +27,12 @@ const formatReferenceNumber = (referenceIndex: number, rereferenceIndex: number)
  * Renders markdown and returns React nodes with the heading outline.
  * Runs synchronously, so Server Components and Client Components can both call it during render.
  * @param markdown - raw body
- * @param options - `labels`: texts of the body, `imageMeta`: intrinsic sizes of body images keyed by URL. The alt size syntax wins over them, `maxImageHeight`: tallest height of an image without a size in its alt, 300px by default, `null` for no limit
+ * @param options - `labels`: texts of the body, `imageMeta`: intrinsic sizes of body images keyed by URL. The alt size syntax wins over them, `maxImageHeight`: tallest height of an image without a size in its alt, 300px by default, `null` for no limit, `baseUrl`: address of the source page, for its relative links and images
  */
-export const renderMarkdown = (markdown: string, { labels, imageMeta, maxImageHeight = BODY_IMAGE_DEFAULT_HEIGHT }: RenderMarkdownOptions) => {
+export const renderMarkdown = (
+    markdown: string,
+    { labels, imageMeta, maxImageHeight = BODY_IMAGE_DEFAULT_HEIGHT, baseUrl }: RenderMarkdownOptions,
+) => {
     const imageHeightLimit = maxImageHeight ?? undefined
     let toc: TocItem[] = []
 
@@ -46,6 +50,7 @@ export const renderMarkdown = (markdown: string, { labels, imageMeta, maxImageHe
                 formatLabel(labels.footnoteBackLink, { number: formatReferenceNumber(referenceIndex, rereferenceIndex) }),
         })
         .use(rehypeSlug)
+        .use(rehypeResolveSourceUrls, baseUrl)
         .use(rehypeExternalLinks, EXTERNAL_LINK_OPTIONS)
         .use(rehypeProcessImages, { imageMeta, maxImageHeight: imageHeightLimit })
         .use(rehypeSanitize, MARKDOWN_SANITIZE_SCHEMA)

@@ -9,16 +9,14 @@ const TITLE = '페이지를 찾을 수 없습니다'
 export const metadata: Metadata = { title: TITLE }
 
 const NotFoundPage = () => (
-    <main className='flex flex-1 flex-col'>
-        <NotFoundNotice title={TITLE} description='주소를 다시 확인해 주세요.'>
-            <Button asChild>
-                <Link href='/'>
-                    <House aria-hidden='true' />
-                    홈으로
-                </Link>
-            </Button>
-        </NotFoundNotice>
-    </main>
+    <NotFoundNotice title={TITLE} description='주소를 다시 확인해 주세요.'>
+        <Button asChild>
+            <Link href='/'>
+                <House aria-hidden='true' />
+                홈으로
+            </Link>
+        </Button>
+    </NotFoundNotice>
 )
 
 export default NotFoundPage

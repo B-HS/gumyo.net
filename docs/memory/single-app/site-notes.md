@@ -880,10 +880,10 @@ DB 와 수집을 옮기지 않는다. 화면이 hub API 를 쓰게 된 뒤에 �
 
 옮기지 않는 것:
 
-- 수집: `lib/crawl/`, `entities/source/`, `workflows/`, `entities/lock/`. 외부 수집기가 정해질 때까지 원본에 남겨 둔다
+- 수집: `lib/crawl/`, `entities/source/`, `workflows/`, `entities/lock/`. `scripts/trender/` 의 수집기로 다시 썼다. GitHub Actions 가 돌리고 hub 로 보낸다
 - AI: `lib/ai/`. 키워드와 리포트를 다시 켤지 정한 뒤 처리한다
 - DB: `entities/db/`, `lib/env.ts`, `drizzle.config.ts`, `drizzle/` 전체
-- 로그인: `lib/auth/`, `entities/auth/`, `app/api/auth/`. 로그인 방식이 정해지면 hub 세션으로 바꾼다
+- 로그인: `lib/auth/`, `entities/auth/`, `app/api/auth/`. hub 로그인으로 바꿨다
 - 쓰는 곳이 없는 `app/api/articles/route.ts`, `app/api/cron/`, `vercel.json`
 - 북마크와 읽음을 자체 DB 에 쓰는 `app/api/favorites/route.ts`, `app/api/views/route.ts`. `entities/article/article.client.ts` 의 요청을 hub API 로 먼저 바꾸고 지운다. 새 주소는 [trender 스펙](./trender-hub-spec.md) 의 "GET /marks" 와 "북마크와 읽음의 추가, 삭제" 에 있다
 - 백필 도구 중 `fix-report-created.ts` 와 `tz-published-fix.ts`. 뒤의 것은 이미 적용했고, DB 의 시간대가 다르면 정상 데이터를 바꾼다. 경위만 문서에 남긴다
@@ -899,15 +899,15 @@ hub 의 테이블을 만들 때 확인할 것:
 
 화면에서 확인할 것:
 
-- [ ] 검색을 막는 메타데이터와 robots 가 trender 의 Host 에만 걸린다
-- [ ] 홈이 빌드할 때 DB 나 hub 를 읽지 않는다
-- [ ] 본문을 공통 렌더러로 그린다. `.prose` 와 `highlight.js` 의 전역 CSS 가 없다
-- [ ] 마크다운 본문은 `renderMarkdown` 에 `maxImageHeight: null` 을 넘긴다. 넘기지 않으면 크기를 모르는 그림의 높이가 300px 로 제한된다
-- [ ] 메뉴의 현재 표시가 맞다. 지금은 앞부분만 비교해서 비슷한 이름의 주소도 켜진다
-- [ ] 목록의 다음 쪽, 북마크, 읽음 표시가 trender 의 주소로 간다
-- [ ] 새로고침 버튼은 정해진 대상만 갱신한다. [서버 문서](./shared/server-infra.md) 의 "trender 의 새로고침 버튼" 을 따른다
-- [ ] `meta` 기업의 화면이 열린다. 데이터에는 있는데 화면의 기업 목록에 없어 404 가 난다. 지금 화면에 넣을지 정한다
-- [ ] 북마크 화면에 리포트를 넣을지 정했다. 북마크는 되는데 목록에는 기사만 나온다
+- [x] 검색을 막는 메타데이터와 robots 가 trender 의 Host 에만 걸린다
+- [x] 홈이 빌드할 때 DB 나 hub 를 읽지 않는다. 화면에서 `connection()` 을 먼저 기다린다
+- [x] 본문을 공통 렌더러로 그린다. `.prose` 와 `highlight.js` 의 전역 CSS 가 없다
+- [x] 마크다운 본문은 `renderMarkdown` 에 `maxImageHeight: null` 을 넘긴다. 넘기지 않으면 크기를 모르는 그림의 높이가 300px 로 제한된다
+- [x] 메뉴의 현재 표시가 맞다. 옛 앱은 앞부분만 비교해서 비슷한 이름의 주소도 켜졌다
+- [x] 목록의 다음 쪽, 북마크, 읽음 표시가 hub 의 `/api/trender/*` 로 간다
+- [x] 새로고침 버튼은 정해진 대상만 갱신한다. [서버 문서](./shared/server-infra.md) 의 "trender 의 새로고침 버튼" 을 따른다
+- [x] `meta` 기업의 화면은 만들지 않는다. 옛 앱과 같이 404 다. [trender 스펙](./trender-hub-spec.md) 6절에서 정했다
+- [x] 북마크 화면에는 기사만 둔다. 리포트는 북마크할 수 있지만 목록을 만들지 않는다. 위와 같은 절에서 정했다
 
 ## badge
 
