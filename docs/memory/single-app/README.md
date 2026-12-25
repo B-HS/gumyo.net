@@ -1,13 +1,14 @@
 # 단일 앱 병합 작업 문서
 
-앱 11개를 Next.js 앱 하나로 합칠 때 보는 문서다. 결정은 [결정 문서](../../acknowledge/2026-12-25-single-app.md), 할 일과 진행 상태는 [PROCESS.md](../../PROCESS.md) 4절에 있다. 문서끼리 다르면 결정 문서, `structure.md`, `shared/`, 나머지 순으로 따른다. hub 의 주소와 응답은 `hub-api.md` 와 `trender-hub-spec.md` 가 우선한다.
+앱 11개를 Next.js 앱 하나로 합칠 때 보는 문서다. 결정은 [결정 문서](../../acknowledge/2026-12-25-single-app.md), 할 일과 진행 상태는 [PROCESS.md](../../PROCESS.md) 4절에 있다. 문서끼리 다르면 결정 문서, `structure.md`, `ui-spec.md`, `shared/`, 나머지 순으로 따른다. hub 의 주소와 응답은 `hub-api.md` 와 `trender-hub-spec.md` 가 우선한다.
 
 읽는 순서:
 
 1. [structure.md](./structure.md): 사이트 표, 폴더 규칙, 공통 파일 이름표, 0~15단계의 순서와 완료 기준, 정한 것과 남은 결정. 작업을 시작하기 전에 모두 읽는다.
 2. [site-notes.md](./site-notes.md): 사이트마다 옮길 파일의 자리, 지울 것, 깨지기 쉬운 곳. 앞의 공통 절과 옮길 사이트의 절을 읽는다.
-3. [shared/](./shared): 공통 코드의 원본, 모양, 확인할 동작. 만들 파일이 나오는 문서만 읽는다.
-4. [sharpening-gaps/](./sharpening-gaps): 사이트별 Sharpening 미적용 목록. 그 사이트의 화면을 옮길 때 하나씩 확인하고 체크한다.
+3. [ui-spec.md](./ui-spec.md): 승인받은 화면 조각의 모양과 값. 화면을 만들거나 옮길 때 읽는다. `shared/` 와 다르면 이 문서를 따른다.
+4. [shared/](./shared): 공통 코드의 원본, 모양, 확인할 동작. 만들 파일이 나오는 문서만 읽는다.
+5. [sharpening-gaps/](./sharpening-gaps): 사이트별 Sharpening 미적용 목록. 그 사이트의 화면을 옮길 때 하나씩 확인하고 체크한다.
 
 | 문서 | 내용 | 보는 때 |
 | --- | --- | --- |

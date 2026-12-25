@@ -80,7 +80,8 @@ b-hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 b-hub 원본 �
 - [x] B2. badge 시안 (U5, U15). 2026-12-25 승인. README 위에서 배지 묶음을 편집하는 화면
 - [x] B3. luck 시안 (U5, U15). 2026-12-25 승인. 당첨번호를 가장 크게 두고 그 아래에 로또 용지와 최근 20회 표를 잇는 화면
 
-- [ ] B4. 합치면서 모양이 달라지는 공통 조각을 blog 기준으로 맞추고, 달라지는 곳을 시안으로 보여 주기 (U6, U7, U15). 기준: 사이트마다 달라지는 곳이 지금과 바뀐 뒤로 모두 나와 있고 승인받았다
+- [x] B4. 합치면서 모양이 달라지는 공통 조각을 blog 기준으로 맞추고, 달라지는 곳을 시안으로 보여 주기 (U6, U7, U15). 기준: 사이트마다 달라지는 곳이 지금과 바뀐 뒤로 모두 나와 있고 승인받았다. 2026-12-25 승인. [기준](./memory/single-app/ui-spec.md)
+- [ ] S5. 시안에 필요한 Sharpening 보강: `DatePicker` 직접 입력, `ImageLightbox` 의 불러오는 중과 실패, `MediaImage` 실패 문구, `SidebarNavItem` 오른쪽 값, `CodeBlock` 의 주소 색 결함 (U7)
 
 앱을 합치기 전에 끝낼 것:
 
