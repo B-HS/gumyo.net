@@ -5,6 +5,8 @@ import { z } from 'zod'
 import { ACCOUNTS, getSessionToken, PASSWORD } from '../accounts'
 import { toSqlText } from '../database'
 import { SEED_USER_ID } from './hub'
+import { ANALYZED_CHART_COUNT, createAnalysisData, readAnalyzedNoteCounts } from './rbms-analysis'
+import { createInsert } from './sql-insert'
 
 const DAY_MS = 86_400_000
 const HOUR_MS = 3_600_000
@@ -17,6 +19,10 @@ const PASSWORD_KEY_BYTES = 64
 const PLAYER_COUNT = 28
 const CHART_COUNT = 120
 const SNAPSHOT_CHART_COUNT = 60
+/** The level that the user is told to try next. Its charts have patterns, so that the AI screens show tags. */
+const FIRST_LEVEL = '1'
+/** The first chart that nobody has a result on. The plays with a recording go to the charts from here. */
+const ANALYZED_CHART_START = 80
 const REGISTERED_FOLDER_SIZES = [40, 60, 20]
 const LAMP = { FAILED: 1, LIGHT_ASSIST: 3, FULL_COMBO: 8, PERFECT: 9, MAX: 10 }
 const LAMP_COUNT = 11
@@ -50,7 +56,6 @@ type Play = {
     playedAt: number
     replayId: string | null
 }
-type SqlValue = string | number | null
 
 const sha256 = (value: string) => new Bun.CryptoHasher('sha256').update(value).digest('hex')
 const md5 = (value: string) => new Bun.CryptoHasher('md5').update(value).digest('hex')
@@ -58,19 +63,6 @@ const createNumbers = (count: number) => Array.from({ length: count }, (_, index
 
 /** The same number between 0 and 1 for the same words, so that every start has the same data. */
 const pick = (...words: (string | number)[]) => Number.parseInt(sha256(words.join(':')).slice(0, 8), 16) / 2 ** 32
-
-const toSqlValue = (value: SqlValue) => {
-    if (value === null) return 'NULL'
-    return typeof value === 'number' ? String(value) : toSqlText(value)
-}
-
-const createInsert = (table: string, rows: Record<string, SqlValue>[]) => {
-    const [first] = rows
-    if (first === undefined) return ''
-    const columns = Object.keys(first)
-    const values = rows.map((row) => `(${columns.map((column) => toSqlValue(row[column] ?? null)).join(', ')})`)
-    return `INSERT INTO ${table} (${columns.map((column) => `\`${column}\``).join(', ')}) VALUES\n${values.join(',\n')};`
-}
 
 const hashPassword = () => `${PASSWORD_SALT}:${scryptSync(PASSWORD, PASSWORD_SALT, PASSWORD_KEY_BYTES, PASSWORD_COST).toString('hex')}`
 
@@ -118,8 +110,12 @@ const nameChart = (entry: TableEntry, index: number): TableEntry => {
     return index === 2 ? { ...entry, title: '', artist: '' } : entry
 }
 
-const createCharts = (entries: TableEntry[]): Chart[] =>
-    entries.map(nameChart).map((entry) => ({ ...entry, sha256: sha256(entry.md5), notes: 900 + Math.floor(pick('notes', entry.md5) * 1600) }))
+const createCharts = (entries: TableEntry[], analyzedNoteCounts: number[]): Chart[] =>
+    entries.map(nameChart).map((entry, index) => ({
+        ...entry,
+        sha256: sha256(entry.md5),
+        notes: analyzedNoteCounts[index - ANALYZED_CHART_START] ?? 900 + Math.floor(pick('notes', entry.md5) * 1600),
+    }))
 
 const createPlay = (accountId: string, chart: Chart, chartIndex: number, attempt: number, today: number): Play => {
     const words = [accountId, chart.md5, attempt]
@@ -410,8 +406,11 @@ const createAiData = (charts: Chart[], today: number) => [
     createInsert(
         'rbms_ai_goal',
         [
-            { id: 'local-rbms-goal-1', params: { kind: 'clear_all_level', table: 'insane1', level: charts[0]?.level ?? '1' } },
-            { id: 'local-rbms-goal-2', params: { kind: 'ex_rate_on_chart', table: 'insane1', md5: charts[0]?.md5 ?? '', ex_rate: 90 } },
+            { id: 'aig_000000000000000000000000000001', params: { kind: 'clear_all_level', table: 'insane1', level: charts[0]?.level ?? '1' } },
+            {
+                id: 'aig_000000000000000000000000000002',
+                params: { kind: 'ex_rate_on_chart', table: 'insane1', md5: charts[0]?.md5 ?? '', ex_rate: 90 },
+            },
         ].map(({ id, params }) => ({ id, account_id: USER_ID, kind: params.kind, params: JSON.stringify(params), created_at: today - DAY_MS })),
     ),
     createInsert('rbms_setting_blob', [
@@ -423,9 +422,9 @@ const createAiData = (charts: Chart[], today: number) => [
  * Writes the players, plays, tables and folders of the rbms app. The charts are the first ones of the table that the hub bundles, so the pages of that table show lamps.
  * Run it after `hub rbms-courses`. Every account has the password of `accounts.ts`.
  */
-export const createRbmsData = async (hubSource: string, ownerId: string) => {
+export const createRbmsData = async ({ hubDirectory, hubSource, ownerId }: { hubDirectory: string; hubSource: string; ownerId: string }) => {
     const entries = z.array(tableEntrySchema).parse(await Bun.file(resolve(hubSource, TABLE_PATH)).json())
-    const charts = createCharts(entries.slice(0, CHART_COUNT))
+    const charts = createCharts(entries.slice(0, CHART_COUNT), await readAnalyzedNoteCounts(hubDirectory))
     const today = Math.floor(Date.now() / HOUR_MS) * HOUR_MS
     return [
         ...createAccounts(ownerId),
@@ -434,5 +433,16 @@ export const createRbmsData = async (hubSource: string, ownerId: string) => {
         ...createTables(charts, today),
         ...createFolders(charts),
         ...createAiData(charts, today),
+        ...(await createAnalysisData(charts.slice(ANALYZED_CHART_START, ANALYZED_CHART_START + ANALYZED_CHART_COUNT), {
+            ...{ hubDirectory, hubSource, userId: USER_ID, adminId: ADMIN_ID, today },
+            rivalIds: [getPlayerId(1), getPlayerId(2), getPlayerId(3)],
+            patternCharts: [
+                ...charts,
+                ...entries
+                    .slice(CHART_COUNT)
+                    .filter(({ level }) => level === FIRST_LEVEL)
+                    .map(({ md5: chartMd5 }) => ({ md5: chartMd5, sha256: sha256(chartMd5) })),
+            ],
+        })),
     ].join('\n')
 }

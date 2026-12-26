@@ -53,6 +53,8 @@ export const AI_DATA_NEEDS = [
 
 const AI_SETTINGS_ERROR_CODES = ['AI_CREDENTIAL_NOT_FOUND', 'AI_CREDENTIAL_INVALID', 'AI_PROVIDER_FORBIDDEN', 'AI_MODEL_UNAVAILABLE']
 const MODEL_NOT_SELECTED_REASON = 'model_not_selected'
+const NOT_ENOUGH_DATA_CODE = 'AI_NOT_ENOUGH_DATA'
+const UNNAMED_DATA_NEED = 'unnamed'
 
 export const aiProviderSchema = z.enum(AI_PROVIDERS)
 
@@ -155,10 +157,11 @@ export const selectActiveAiCredential = (credentials: readonly AiCredential[], d
 
 const readDetail = (error: unknown, name: string) => (isApiError(error) ? error.details?.[name] : undefined)
 
-/** The data that a failed AI call said it lacks, or `null` when the failure names none. */
+/** The data that an AI call lacked, or `null` for any other failure. The hub does not name it, and `AiDataNotice` shows a general text then. */
 export const getAiDataNeed = (error: unknown) => {
+    if (!isApiError(error) || error.code !== NOT_ENOUGH_DATA_CODE) return null
     const need = readDetail(error, 'need')
-    return typeof need === 'string' ? need : null
+    return typeof need === 'string' ? need : UNNAMED_DATA_NEED
 }
 
 /**

@@ -147,11 +147,14 @@ describe('연습 폴더', () => {
         expect(screen.queryByRole('button', { name: practiceFolder.create }) === null).toBe(true)
     })
 
-    test('모자란 자료를 알려 준 실패는 조회 실패로 보이지 않는다', async () => {
-        answerAi({ 'GET /practice-folder': () => failWith(422, 'AI_NOT_ENOUGH_DATA', { need: 'chart_patterns' }) })
+    test.each([
+        [{ need: 'chart_patterns' }, ko.pages.ai.dataNeed.chart_patterns],
+        [{ reason: 'not_enough_data' }, ko.pages.ai.dataNeed.fallback],
+    ])('자료가 모자란 실패(%o)는 조회 실패로 보이지 않는다', async (details, message) => {
+        answerAi({ 'GET /practice-folder': () => failWith(422, 'AI_NOT_ENOUGH_DATA', details) })
         renderScreen(<AiPracticeFolderPanel initialFocusKey={null} />)
 
-        expect(await screen.findByText(new RegExp(ko.pages.ai.dataNeed.chart_patterns))).toBeTruthy()
+        expect(await screen.findByText(new RegExp(message))).toBeTruthy()
         expect(screen.queryByText(practiceFolder.loadError) === null).toBe(true)
     })
 })
@@ -201,6 +204,15 @@ describe('목표', () => {
         const [{ progress }] = GOALS
 
         expect((await screen.findByText(progress?.label ?? '')).className.split(' ')).toEqual(expect.arrayContaining(['min-w-0', 'wrap-anywhere']))
+    })
+
+    test('띄어쓰기 없는 긴 계획의 초점은 좁은 화면에서 줄을 바꾼다', async () => {
+        answerAi(GOAL_ROUTES)
+        renderScreen(<AiGoalPanel />)
+        const [firstGoal] = within(await screen.findByRole('list', { name: ko.ai.goal.listLabel })).getAllByRole('listitem')
+        fireEvent.click(within(firstGoal).getByRole('button', { name: ko.ai.goal.openPlan }))
+
+        expect((await screen.findByText(/트릴 익히기/)).className.split(' ')).toEqual(expect.arrayContaining(['min-w-0', 'wrap-anywhere']))
     })
 
     test('계획의 한 주를 연습 폴더로 만든다', async () => {

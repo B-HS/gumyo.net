@@ -99,6 +99,7 @@ describe('훈련곡 만들기', () => {
         ['한도가 먼저 차면', failWith(409, 'TRAINING_CHART_LIMIT'), training.limitRaced],
         ['폴더를 만들 수 없으면', failWith(409, 'TRAINING_FOLDER_UNAVAILABLE'), ko.server.error.TRAINING_FOLDER_UNAVAILABLE],
         ['약점이 없어졌으면', failWith(422, 'AI_NOT_ENOUGH_DATA', { need: 'weakness_profile' }), ko.pages.ai.dataNeed.weakness_profile],
+        ['모자란 자료의 이름이 없으면', failWith(422, 'AI_NOT_ENOUGH_DATA', { reason: 'not_enough_data' }), ko.pages.ai.dataNeed.fallback],
         ['키가 없어졌으면', failWith(404, 'AI_CREDENTIAL_NOT_FOUND'), ko.pages.ai.failureNotice.title],
     ])('%s 그 자리에 이유를 보이고 토스트는 띄우지 않는다', async (_name, failure, message) => {
         answerAi({ ...TAB_ROUTES, 'POST /training-charts': () => failure.clone() })

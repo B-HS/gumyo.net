@@ -1,4 +1,5 @@
 import 'server-only'
+import { getLocale } from 'next-intl/server'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { fetchAsViewer, fetchPublic } from '@shared/api/hub-server-fetch'
 import { RBMS_SESSION_COOKIE_NAME } from '@shared/rbms/constants/site'
@@ -20,6 +21,9 @@ export const fetchRbmsRecords = createPublicRequest(60)
 /** Reads a replay on the server. It can be several megabytes, so it is never kept. */
 export const fetchRbmsReplay = createPublicRequest(0)
 
-/** Reads the data of the signed-in player on the server. */
-export const fetchRbmsAsViewer: HubRequest = (path, schema, query) =>
-    fetchAsViewer(`${HUB_ROOT}${path}`, schema, query, { sessionCookieName: RBMS_SESSION_COOKIE_NAME })
+/** Reads the data of the signed-in player on the server. A stored AI answer counts as current only in the language it was made in, so the hub is told the one of the page. */
+export const fetchRbmsAsViewer: HubRequest = async (path, schema, query) =>
+    fetchAsViewer(`${HUB_ROOT}${path}`, schema, query, {
+        sessionCookieName: RBMS_SESSION_COOKIE_NAME,
+        headers: { 'Accept-Language': await getLocale() },
+    })

@@ -12,11 +12,14 @@ mock.module('next/headers', () => ({
         new Headers({ 'Cookie': `better-auth.session_token=hub; ${OWN_COOKIE}; __Host-iidx.session=other`, 'X-Forwarded-For': VISITOR }),
 }))
 
+mock.module('next-intl/server', () => ({ getLocale: async () => 'ja' }))
+
 const { z } = await import('zod')
 const { createApiDataSchema } = await import('@shared/api/api-envelope')
 const { fetchRbmsAsViewer, fetchRbmsCatalog, fetchRbmsRecords, fetchRbmsReplay } = await import('@shared/rbms/api/rbms-server-request')
 
 const requests: { url: string; cookie: string | null; visitor: string | null }[] = []
+const languages: (string | null)[] = []
 const fetchSpy = spyOn(globalThis, 'fetch')
 const schema = createApiDataSchema(z.string())
 let server: ReturnType<typeof Bun.serve>
@@ -28,6 +31,7 @@ beforeAll(() => {
         fetch: ({ url, headers }) => {
             const { pathname, search } = new URL(url)
             requests.push({ url: `${pathname}${search}`, cookie: headers.get('Cookie'), visitor: headers.get('X-Forwarded-For') })
+            languages.push(headers.get('Accept-Language'))
             return createDataResponse('답')
         },
     })
@@ -36,6 +40,7 @@ beforeAll(() => {
 
 beforeEach(() => {
     requests.length = 0
+    languages.length = 0
 })
 
 afterAll(() => {
@@ -58,4 +63,9 @@ test('보는 사람의 자료는 이 사이트의 로그인 쿠키만 넘기고 
     expect(await fetchRbmsAsViewer('/fe/me/folders', schema)).toBe('답')
     expect(requests).toEqual([{ url: '/api/rbms/fe/me/folders', cookie: OWN_COOKIE, visitor: VISITOR }])
     expect(fetchSpy.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' })
+})
+
+test('보는 사람의 자료는 화면의 언어를 함께 넘겨 AI 해석이 다른 언어의 것으로 보이지 않게 한다', async () => {
+    await fetchRbmsAsViewer('/fe/me/ai/plays/sc_1/coach', schema)
+    expect(languages).toEqual(['ja'])
 })

@@ -14,7 +14,7 @@ import { HTTP_STATUS } from '@shared/constants/http-status'
 type TimeoutOptions = { timeoutMs?: number }
 type PublicFetchOptions = TimeoutOptions & { tags: readonly string[]; revalidate?: number; query?: HubQuery; isPerVisitor?: boolean }
 type HubRequestInit = ApiRequestInit & TimeoutOptions & { query?: HubQuery }
-type ViewerOptions = TimeoutOptions & { sessionCookieName?: SessionCookieName }
+type ViewerOptions = TimeoutOptions & Pick<ApiRequestInit, 'headers'> & { sessionCookieName?: SessionCookieName }
 type HubFetchInit = ReturnType<typeof createRequestInit> & TimeoutOptions & Pick<RequestInit, 'cache' | 'next'>
 type HubAnswer = { response: Response; body: unknown }
 
