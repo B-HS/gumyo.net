@@ -2,6 +2,7 @@ import { HUB_ONLY_ACCOUNTS, HUB_SESSION_COOKIE, getSessionToken, signCookie, SIG
 import { answerAiProvider } from './ai-provider'
 import { LOOPBACK_ADDRESSES } from './commands'
 import { createMailbox, MAIL_PATH } from './mailbox'
+import { answerRbmsAiProvider } from './rbms-ai-provider'
 import type { Slot } from './slot'
 
 const FILE_PATH = '/__files'
@@ -10,7 +11,7 @@ const DIRECT_SIGN_IN_PATH = '/__sign-in-as/'
 const UPSTREAM_PATH = /^\/([\w-]+(?:\.[\w-]+)+)(\/.*)$/
 const OBJECT_STORAGE_HOST = '.r2.cloudflarestorage.com'
 const HOP_HEADERS = ['connection', 'keep-alive', 'transfer-encoding', 'upgrade']
-const IDLE_TIMEOUT_SECONDS = 120
+const IDLE_TIMEOUT_SECONDS = 250
 const REWRITTEN_TYPES = /application\/json/
 const VISITOR_ADDRESS = '127.0.0.1'
 
@@ -41,6 +42,7 @@ export const startGateway = ({ slot, hubServerUrl, signedFileUrl = `${slot.origi
     const { origins, servicesUrl, domain, ports } = slot
     const pageOrigins = [origins.old, origins.new, origins.hub]
     const answerMail = createMailbox()
+    const answerAi = slot.site === 'rbms' ? answerRbmsAiProvider : answerAiProvider
 
     const allowOrigin = (headers: Headers, request: Request) => {
         const origin = request.headers.get('origin')
@@ -126,7 +128,7 @@ export const startGateway = ({ slot, hubServerUrl, signedFileUrl = `${slot.origi
     }
 
     const reachUpstream = async (request: Request, host: string, path: string) => {
-        const aiAnswer = await answerAiProvider(request, host, path)
+        const aiAnswer = await answerAi(request, host, path)
         if (aiAnswer !== null) return aiAnswer
         const target = host.endsWith(OBJECT_STORAGE_HOST) ? `/r2${path}` : `/${host}${path}`
         const body = request.body === null ? undefined : await request.arrayBuffer()

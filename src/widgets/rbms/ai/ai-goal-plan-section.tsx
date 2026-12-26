@@ -38,7 +38,7 @@ export const AiGoalPlanSection: FC<AiGoalPlanSectionProps> = ({ goalId, symbol }
 
         return (
             <li key={week_index} className='flex flex-col items-start gap-1 px-3 py-2 text-xs leading-5'>
-                <span className='font-medium break-keep'>{t('stepHeading', { week: week_index, focus })}</span>
+                <span className='min-w-0 font-medium break-keep wrap-anywhere'>{t('stepHeading', { week: week_index, focus })}</span>
                 {chart_md5s.length === 0 ? null : (
                     <>
                         <span className='wrap-anywhere text-muted-foreground'>{chart_md5s.map((md5) => titles.get(md5) ?? md5).join(', ')}</span>

@@ -180,7 +180,7 @@ for (const app of ['old', 'new'] as const) {
 | storage | `/storage`. `user` 의 `Photos/photo.png`(미리보기와 원본), `보고서 1.pdf`, 문서 폴더 |
 | trender | `/`(최근 7일의 키워드 순위), `/article`(한국어 기사 33개), `/article/57`(코드, 표, 목록, 인용, 그림이 있는 긴 기사), `/report/6`(같은 구성에 인용 번호가 여러 개인 마크다운), `/article/1`, `/report/1` |
 | luck | `/episode/1240`(결과 있음), `/episode/3`(결과 없음) |
-| rbms | `/players/local_user`, `/tables/local-table`, `/tables/insane1`, `/replays/rp_local_1`. 나머지는 [사이트 문서](../../memory/sites/rbms.md)에 있다 |
+| rbms | `/players/local_user`, `/tables/local-table`, `/tables/insane1`, `/replays/rp_local_1`, `/ai/plays/sc_local_trace_1`. 나머지와 AI 의 모델은 [사이트 문서](../../memory/sites/rbms.md)에 있다 |
 | iidx-rank | `/board/00000000-0000-4000-8002-000000000003`(`user` 의 글, 댓글 34개), `/board/00000000-0000-4000-8002-000000000030`(`user` 가 차단한 사람의 글), `/u/local_user`(가져온 기록 있음), `/u/local_admin` |
 | iidx-rank, 가져오기 | `/settings` 에서 [seeds/iidx-rank-import.json](./seeds/iidx-rank-import.json) 을 올린다. 8곡이 바뀌고 2곡은 일치하지 않는다. `/import` 로 보내는 방법은 [동작 비교](#동작-비교)에 있다 |
 | trip | `/s/local-public`, `/s/local-current`(이번 주 여행), `/u/local_user`, `/admin/reports`(신고 3건, `admin`) |
@@ -203,7 +203,7 @@ for (const app of ['old', 'new'] as const) {
 - hub 는 모든 네트워크 주소에서 듣고 시험용 관리자 세션 값이 이 레포에 있다. 믿을 수 있는 네트워크에서만 띄운다.
 - 개발 서버는 화면을 여는 만큼 메모리가 늘어 앱 하나가 수 GB 를 쓰고, 그러다 도중에 끝날 수 있다. 비교를 반복할 때는 `--old start` 를 쓰고, 쓰지 않을 때는 `stop` 한다.
 - 도중에 끝난 프로세스가 있으면 `status` 의 `phase` 가 `broken` 이 되고 `ended` 에 이름과 이유가 나온다. `compare.ts` 와 `openSession` 도 같은 이유로 멈춘다. 그 이름의 기록을 보고 `stop` 한 뒤 다시 `start` 한다.
-- calendar 의 AI 대화는 `모델 목록 갱신` 을 먼저 눌러야 모델이 나온다. trip 의 AI 도우미는 OpenAI 키를 넣어 둔 `user` 로 연다. 새 trip 에는 [ai-provider.ts](./ai-provider.ts) 가 답한다. `admin` 은 키가 없어 여행 화면을 열 때마다 `/api/ai/models` 가 403 이고 이것이 정상이다.
+- calendar 의 AI 대화는 `모델 목록 갱신` 을 먼저 눌러야 모델이 나온다. trip 의 AI 도우미는 OpenAI 키를 넣어 둔 `user` 로 연다. 새 trip 에는 [ai-provider.ts](./ai-provider.ts), rbms 에는 [rbms-ai-provider.ts](./rbms-ai-provider.ts) 가 답한다. `admin` 은 키가 없어 여행 화면을 열 때마다 `/api/ai/models` 가 403 이고 이것이 정상이다.
 - 옛 luck 은 1분에 60번까지만 답한다. 도구가 요청마다 다른 방문자로 바꿔 막히지 않는다. 제한을 시험할 때는 `x-forwarded-for` 머리글에 같은 값을 넣어 보낸다.
 - hub 의 메일 서버(IMAP, SMTP)와 MongoDB 는 연결하지 않았다. AI 답변은 정해진 문장이다. 올린 파일은 메모리에만 있다.
 - trip 의 `/trips` 는 지구본이 움직여 같은 앱끼리 비교해도 픽셀이 조금 다르다.

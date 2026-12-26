@@ -31,7 +31,11 @@ test('실패에서 기다릴 시간과 설정에서 고칠 수 있는지를 읽�
     expect(readAiFailure(new TypeError('network'))).toEqual({ retryAfterSeconds: null, needsSettings: false })
 })
 
-test('모자란 자료의 이름을 실패에서 읽는다', () => {
-    expect(getAiDataNeed(new ApiError('AI_NOT_ENOUGH_DATA', '문장', { details: { need: 'recent_plays' } }))).toBe('recent_plays')
-    expect(getAiDataNeed(new ApiError('AI_NOT_ENOUGH_DATA'))).toBeNull()
+test('자료가 모자란 실패는 hub 가 이름을 알리지 않아도 다른 실패와 나눈다', () => {
+    const fail = (code: string, details?: Record<string, unknown>) => getAiDataNeed(new ApiError(code, '문장', { status: 422, details }))
+
+    expect(fail('AI_NOT_ENOUGH_DATA', { need: 'recent_plays' })).toBe('recent_plays')
+    expect(fail('AI_NOT_ENOUGH_DATA', { reason: 'not_enough_data' })).toBe('unnamed')
+    expect(fail('AI_CREDENTIAL_NOT_FOUND')).toBeNull()
+    expect(getAiDataNeed(new TypeError('network'))).toBeNull()
 })

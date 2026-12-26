@@ -86,7 +86,7 @@
 - 라이벌은 목록을 통째로 저장한다. 목록을 읽기 전에는 더하지 못하게 막는다. AI 설정의 폼도 등록한 키의 목록을 읽은 뒤에만 그린다. 둘 다 풀면 저장할 때 있던 값이 지워진다. 서버가 아이디의 대소문자를 가리지 않으므로 화면도 가리지 않고 견준다.
 - 관리 화면은 page 가 `requireAdmin` 으로 막고 `AdminGate` 가 다른 탭에서 사람이 바뀐 것을 거른다. 게임 비밀번호로 들어온 사람은 이어진 hub 사용자가 관리자여도 들어오지 못한다.
 - 어느 AI 키가 쓰이는지는 `selectActiveAiCredential`(`src/entities/rbms/ai/select-active-ai-credential.ts`)로 고른다. AI 화면도 이것을 쓴다.
-- 로컬 확인 도구의 hub 에는 AI 키를 암호화할 값이 없어 키 등록이 503 이다. 등록한 뒤의 화면은 응답을 가로채서 본다.
+- 로컬 확인 도구에서는 AI 키를 등록할 수 있다. 부르는 공급자는 가짜다. 쓰는 법은 아래 "로그인한 화면 보기" 에 있다.
 
 ## 화면을 나눠 옮기기
 
@@ -219,6 +219,8 @@ const columns: DataTableColumn<Row>[] = [
 - 훈련곡을 지우는 창은 열 때마다 개수를 새로 센다. 세는 동안과 세지 못했을 때는 앞의 개수를 보이지 않고 지우기를 막는다.
 - 곡 제목이나 AI 의 문장이 `flex` 안에 들어가면 `min-w-0 wrap-anywhere` 를 준다. 띄어쓰기 없는 긴 글자가 휴대폰에서 문서를 넓힌다. 넘침은 `innerWidth` 가 아니라 정한 폭과 견준다. 문서가 넓어지면 `innerWidth` 도 커진다.
 - 목표의 이름(`progress.label`)과 연습 폴더 이름의 앞부분(`AI 연습 · `)은 서버가 한국어로 만든다. 화면은 받은 대로 보인다.
+- 해석의 언어는 hub 가 쿠키 `NEXT_LOCALE`, `Accept-Language` 순서로 정하고, 저장된 해석이 지금 것인지(`is_current`)도 그 언어로 따진다. 앱의 서버가 읽을 때는 쿠키를 넘기지 않으므로 `fetchRbmsAsViewer` 가 화면의 언어를 `Accept-Language` 로 적는다. 빠지면 일본어와 영어 화면에서 방금 만든 해석이 "기록이나 설정이 바뀜" 으로 보인다.
+- 자료가 모자란 실패(422 `AI_NOT_ENOUGH_DATA`)에는 무엇이 모자란지가 없다. `getAiDataNeed` 가 다른 실패와 나누고 `AiDataNotice` 가 일반 문장을 보인다. 이름이 있는 것은 조회의 `notice.need` 뿐이다.
 
 ### 로그인한 화면 보기
 
@@ -238,4 +240,21 @@ HUB_DIR=<hub 폴더> APPS_REPO_DIR=<옛 앱의 폴더> bun --no-env-file docs/ut
 | `operator` | 게임 비밀번호로 로그인한 `player_1`. 이름이 아주 길다 |
 | `guest` | 비로그인. `/login` 에는 `player_2` 같은 아이디와 `accounts.ts` 의 비밀번호를 넣는다 |
 
-자료의 주소는 `/players/local_user`, `/tables/local-table`, `/replays/rp_local_1` 부터 3, 폴더 `/folders/uf_` 뒤에 0 이 29개이고 끝이 1 부터 3 이다. 끝이 4 인 것은 `local_admin` 의 폴더다. 순위에는 30명이 있어 두 쪽이다. 난이도표 `insane1` 의 앞쪽 120곡에 차트 정보가 있고, 그 가운데 앞쪽 80곡에 `local_user` 의 기록이 있다. 제목이 긴 곡과 빈 곡이 하나씩 있다. 판별 데이터가 없어 AI 의 약점과 코치는 비어 있다.
+자료의 주소는 `/players/local_user`, `/tables/local-table`, `/replays/rp_local_1` 부터 3, 폴더 `/folders/uf_` 뒤에 0 이 29개이고 끝이 1 부터 3 이다. 끝이 4 인 것은 `local_admin` 의 폴더다. 순위에는 30명이 있어 두 쪽이다. 난이도표 `insane1` 의 앞쪽 120곡에 차트 정보가 있고, 그 가운데 앞쪽 80곡에 `local_user` 의 기록이 있다. 제목이 긴 곡과 빈 곡이 하나씩 있다.
+
+판별 데이터는 `local_user` 에게만 있고, 기록이 있는 80곡 바로 뒤의 15곡을 친 판이다. hub 의 골든 파일에 있는 판이고 [seeds/rbms-analysis.ts](../../utils/local-hub/seeds/rbms-analysis.ts) 가 넣는다. 나머지 사람으로는 AI 의 자료 부족 안내를 본다.
+
+| 주소 | 내용 |
+| --- | --- |
+| `/ai/plays/sc_local_trace_1` 부터 66 | 구간, 게이지, 약점이 있는 판. 21 은 분석하지 못한 판이다 |
+| `/ai/plays/sc_local_compare` | 비교할 최고 판과 라이벌 셋이 있는 판. 구간까지 견주는 것은 `player_1` 뿐이다 |
+| `/ai/training/tc_` 뒤에 a 32개 | 네 판을 친 훈련곡. 끝이 b 32개인 것은 `local_admin` 의 것이라 `local_user` 에게 404 다 |
+
+AI 키는 처음에 없다. `/settings?tab=ai` 에서 여덟 자 이상의 아무 글자나 등록하고 모델을 고른다. 키에 `invalid`, `forbidden`, `no-money` 가 들어 있으면 그 이유로 거절된다. 답은 [rbms-ai-provider.ts](../../utils/local-hub/rbms-ai-provider.ts) 가 만든다.
+
+| 모델 | 하는 일 |
+| --- | --- |
+| `mock-answer` | 형식에 맞는 답 |
+| `mock-slow` | 같은 답을 70초 뒤에 준다. 앱의 proxy 는 30초에 끊으므로 앞에 nginx 를 두고 본다 |
+| `mock-odd` | 방향을 바꾸는 글자, 태그, 띄어쓰기 없는 긴 글자, 깨진 글자가 든 답 |
+| `mock-invalid`, `mock-busy`, `mock-failure` | 형식이 틀린 답, 429 와 기다릴 시간, 503 |
