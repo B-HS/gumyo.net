@@ -32,7 +32,7 @@
 순서:
 
 - [ ] 새 API 가 든 hub 를 먼저 배포했다. blog, calendar, gumyo, mail, rirekisyo, storage, trender 의 화면이 새 응답을 전제로 한다. DB 의 열을 더하는 일은 hub 배포보다 먼저 한다
-- [ ] GitHub 의 `prod` environment 에 [필요한 값](../memory/environment.md)을 모두 넣고, `main` 브랜치만 쓸 수 있게 제한하고 사용자의 승인을 켰다. `main` 에 강제 push 와 삭제를 막는 ruleset 을 뒀다. 배포 워크플로는 값이 비었는지만 보고 맞는지는 보지 않는다
+- [ ] GitHub 의 `prod` environment 에 [필요한 값](../memory/environment.md)을 모두 넣었다. 배포 워크플로는 값이 비었는지만 보고 맞는지는 보지 않는다
 - [ ] 사이트를 모두 합친 빌드에서 타입 검사, 시험, [응답 검사](../utils/site-check/README.md), [scan-cropper 의 오프라인 검사](../utils/site-check/README.md)를 통과했다. 오프라인 저장 목록에 다른 사이트의 파일이 없다
 - [ ] 밖에 퍼진 주소를 지금 운영하는 사이트와 새 앱에서 한 번씩 불러 상태 코드와 형식을 비교했다. 공유 링크, 피드, 공개 API, 공유 그림, 파일, 설치한 앱의 주소다. 목록은 [사이트 문서](../memory/sites)의 주소 절에 있다
 - [ ] 옛 `vercel.app` 주소로 배지를 부르는 README 를 새 주소로 바꿨다. 그 전에는 Vercel 프로젝트를 지우지 않는다

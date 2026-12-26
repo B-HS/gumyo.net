@@ -31,7 +31,7 @@
 
 이미지를 만들 때 넣어야 하는 공개 값은 셋이다. 브라우저 코드나 `next.config.ts` 에 들어가므로 서버의 환경변수로는 바뀌지 않는다: `NEXT_PUBLIC_HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `TRIP_R2_PUBLIC_BASE_URL`. 새 `NEXT_PUBLIC_` 값을 코드에서 읽으면 `Dockerfile` 의 `ARG` 와 `deploy.yml` 에도 넣는다. 빠지면 `tests/scripts/build-values.test.ts` 가 실패한다.
 
-배포 워크플로는 아래 이름을 GitHub 의 `prod` environment 에서 읽는다. 하나라도 비어 있으면 이미지를 만들기 전에 멈춘다. environment 는 `main` 브랜치만 쓸 수 있게 제한하고, 배포마다 사용자의 승인을 받게 한다(Required reviewers). `main` 에는 강제 push 와 삭제를 막는 ruleset 을 둔다. 지문과 배포 값은 워크플로가 만든다.
+배포 워크플로는 아래 이름을 GitHub 의 `prod` environment 에서 읽는다. 하나라도 비어 있으면 이미지를 만들기 전에 멈춘다. 브랜치 보호와 배포 승인은 쓰지 않는다. 지문과 배포 값은 워크플로가 만든다.
 
 | 이름 | 종류 | 내용 |
 | --- | --- | --- |

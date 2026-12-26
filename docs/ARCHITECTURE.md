@@ -80,7 +80,7 @@ hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 메일, 
 | 빌드 | `bun run build`. `next build` 뒤에 `scripts/scan-cropper/build-pwa.ts` 가 `public/sites/scan-cropper/` 에 `sw.js` 와 `sw-assets.json` 을 만든다. scan-cropper 의 화면이 여섯 장이 아니면 멈춘다 |
 | 빌드한 서버 실행 | `.next/standalone` 에 `public` 과 `.next/static` 을 복사하고 `HOSTNAME=localhost node server.js`. `NEXT_PUBLIC_HUB_API_URL` 을 넣고 빌드하고 띄운다 |
 | 컨테이너로 띄우기 | `docker compose -f deploy/compose.example.yaml up --build --wait`. 키를 먼저 넣는다. 파일 위의 설명을 따른다. 주소는 `http://<사이트>.localhost:3600` |
-| 배포 | `main` 에 push 한다. 아래 "배포" 에 있다 |
+| 배포 | `prod` 에 push 한다. 아래 "배포" 에 있다 |
 
 루트 명령은 `src`, `tests`, `scripts` 와 루트 설정 파일만 다룬다. `cloudflare/` 는 읽지 않는다.
 
@@ -110,11 +110,11 @@ DB 와 자료:
 
 ## 배포
 
-`main` 에 push 하면 `.github/workflows/deploy.yml` 이 배포한다. 문서만 바뀐 push 는 건너뛴다. 실패한 배포는 Actions 의 "배포" 를 `main` 에서 손으로 다시 실행한다. 이미 배포한 커밋은 서버가 다시 받지 않을 수 있다. 이미지에 들어가는 공개 값이나 키만 바꿨으면 새 커밋으로 배포한다.
+`dev` 를 `prod` 에 올리면(`git push origin dev:prod`) `.github/workflows/deploy.yml` 이 배포한다. 문서만 바뀌어도 배포한다. 실패한 배포는 Actions 의 "배포" 를 `prod` 에서 손으로 다시 실행한다. 이미 배포한 커밋은 서버가 다시 받지 않을 수 있다. 이미지에 들어가는 공개 값이나 키만 바꿨으면 새 커밋으로 배포한다.
 
 1. **검사**: `check.yml` 을 부른다. 타입 검사, lint, import 규칙, 포맷, 시험이 모두 통과해야 다음으로 간다. PR 과 `dev` 의 push 에서도 같은 검사가 돈다.
 2. **만들기**: `prod` environment 의 값으로 이미지를 만들고, 띄워서 [응답 검사](./utils/site-check/README.md)를 한다. 이미지는 어디에도 올리지 않는다. 이름표는 `gumyo-app:<커밋>` 이다.
-3. **서명**: GitHub 가 그 실행에 준 신분으로 서명한다. 서버는 이 레포의 `main` 에서 `deploy.yml` 이 만든 이미지만 켠다. 파일 이름이나 브랜치를 바꾸면 서버의 설정도 바꾼다.
+3. **서명**: GitHub 가 그 실행에 준 신분으로 서명한다. 서버는 이 레포의 `prod` 에서 `deploy.yml` 이 만든 이미지만 켠다. 파일 이름이나 브랜치를 바꾸면 서버의 설정도 바꾼다.
 4. **보내기**: 사설망에 들어가 배포 키로 서버의 정해진 명령 하나를 부르고 이미지를 보낸다. 서버가 새 컨테이너를 옆에 띄워 상태를 확인한 뒤 nginx 를 바꾼다. 서버가 실패로 답하면 앞의 것이 계속 돈다. 이미지를 다 보낸 뒤 연결만 끊기면 Actions 는 실패로 끝나지만 서버는 배포를 끝까지 한다. 이때는 다시 돌리기 전에 서버에서 지금 도는 커밋을 본다.
 
 - 되돌리기는 서버에서 한다. 배포 키로는 되돌리지 못한다. 서버의 구성과 명령은 비공개로 관리하고 이 레포에 적지 않는다.

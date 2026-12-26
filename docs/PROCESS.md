@@ -89,9 +89,9 @@
 - [x] C10. 합치기 전의 앱 11개와 공용 패키지, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
 - [ ] C11. 컨테이너 이미지, nginx 설정, 검사와 배포의 GitHub Actions, 서버 cron (U1, U3). [배포하는 순서](./ARCHITECTURE.md#배포)와 [점검](./quality-assurance/2026-12-26-deploy.md)
     - [x] `Dockerfile`, nginx 예시. 옛 정적 파일, 닫아 둔 도메인, hub 로 넘기는 주소까지 있다
-    - [x] PR 과 push 의 검사(`check.yml`), `main` 의 배포(`deploy.yml`). `actionlint` 를 통과했고 GitHub 에서는 아직 실행하지 않았다
+    - [x] PR 과 push 의 검사(`check.yml`), `prod` 의 배포(`deploy.yml`). `actionlint` 를 통과했고 GitHub 에서는 아직 실행하지 않았다
     - [x] 이미지 두 개를 차례로 띄워 끊김과 옛 정적 파일을 보는 [연습](./utils/deploy-check/README.md)
-    - [ ] 사용자: GitHub 의 `prod` environment 를 만들고 `main` 만 쓰게 제한하고 승인을 켠 뒤 [값](./memory/environment.md)을 넣는다. `main` 에 강제 push 와 삭제를 막는 ruleset 을 둔다
+    - [x] GitHub 의 `prod` environment 와 [값](./memory/environment.md). 브랜치 보호와 배포 승인은 쓰지 않는다 (사용자 결정 2026-12-26)
     - [ ] 첫 배포. 서명 확인, 걸린 시간, amd64 이미지의 동작을 점검 기록에 적는다
     - [ ] 서버의 정기 작업. iidx-rank 와 trip 의 작업이 hub 로 옮겨지면 `deploy/crontab` 을 지운다
 

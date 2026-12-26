@@ -1,6 +1,6 @@
 # gumyo.net
 
-사이트 16개를 Next.js 앱 하나로 합쳤다. 코드는 레포 루트의 `src/` 에 쓴다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md`, 환경변수는 `docs/memory/environment.md`, 사이트마다의 규칙은 `docs/memory/sites/`, 폴더와 파일의 이름은 `docs/memory/single-app/structure.md` 에 있다.
+사이트 16개를 Next.js 앱 하나로 합쳤다. 코드는 레포 루트의 `src/` 에 쓴다. 작업은 `dev` 에 push 하고 배포는 `prod` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md`, 환경변수는 `docs/memory/environment.md`, 사이트마다의 규칙은 `docs/memory/sites/`, 폴더와 파일의 이름은 `docs/memory/single-app/structure.md` 에 있다.
 
 ## 레이어
 
