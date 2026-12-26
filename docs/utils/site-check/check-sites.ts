@@ -140,7 +140,10 @@ const checkHost = async (site: SiteId, host: string) => {
     const robots = await send(host, '/robots.txt')
     const rules = await robots.text()
     check(robots.status === 200 && rules.includes('User-Agent:') && !rules.includes('/sites/'), `${host}/robots.txt: ${robots.status}`)
-    check(rules.split('\n').includes('Disallow: /') === SITES_WITHOUT_INDEXING.includes(site), `${host}/robots.txt: 전체를 막는지가 다르다`)
+    check(
+        rules.split('\n\n')[0].split('\n').includes('Disallow: /') === SITES_WITHOUT_INDEXING.includes(site),
+        `${host}/robots.txt: 전체를 막는지가 다르다`,
+    )
 
     for (const icon of ['favicon.ico', 'icon.svg']) {
         const file = Bun.file(`${PUBLIC_DIR}${getSiteRoot(site)}/${icon}`)

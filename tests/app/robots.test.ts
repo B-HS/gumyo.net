@@ -15,9 +15,12 @@ import { GET as getStorage } from '@app/sites/storage/robots.txt/route'
 import { GET as getTrender } from '@app/sites/trender/robots.txt/route'
 import { GET as getTrip } from '@app/sites/trip/robots.txt/route'
 
-const OPEN_RULES = 'User-Agent: *\nAllow: /\n'
+const OPEN_RULES = 'User-Agent: *\nAllow: /'
+const CLOSED_RULES = 'User-Agent: *\nDisallow: /'
 
-const readLines = async (response: Response) => (await response.text()).split('\n')
+const readGroups = async (response: Response) => (await response.text()).trimEnd().split('\n\n')
+const readLines = async (response: Response) => (await readGroups(response)).flatMap((group) => group.split('\n'))
+const readCommonLines = async (response: Response) => (await readGroups(response))[0]?.split('\n') ?? []
 
 describe('사이트의 robots.txt', () => {
     test.each([
@@ -46,13 +49,13 @@ describe('사이트의 robots.txt', () => {
     })
 
     test.each([
-        ['badge', getBadge, OPEN_RULES],
-        ['keyboard-studio', getKeyboardStudio, OPEN_RULES],
-        ['luck', getLuck, OPEN_RULES],
-        ['portfolio', getPortfolio, `${OPEN_RULES}\nSitemap: https://pf.hyns.dev/sitemap.xml\n`],
-        ['resume', getResume, `${OPEN_RULES}\nSitemap: https://resume.gumyo.net/sitemap.xml\n`],
-    ])('%s 는 전체를 연다', async (_site, get, text) => {
-        expect(await get().text()).toBe(text)
+        ['badge', getBadge],
+        ['keyboard-studio', getKeyboardStudio],
+        ['luck', getLuck],
+        ['portfolio', getPortfolio],
+        ['resume', getResume],
+    ])('%s 는 전체를 연다', async (_site, get) => {
+        expect((await readGroups(get()))[0]).toBe(OPEN_RULES)
     })
 
     test.each([
@@ -64,7 +67,7 @@ describe('사이트의 robots.txt', () => {
         ['storage', getStorage],
         ['trip', getTrip],
     ])('%s 는 일부만 막고 나머지를 연다', async (_site, get) => {
-        const lines = await readLines(get())
+        const lines = await readCommonLines(get())
 
         expect(lines).toContain('Allow: /')
         expect(lines).not.toContain('Disallow: /')
@@ -75,17 +78,14 @@ describe('사이트의 robots.txt', () => {
         ['rirekisyo', getRirekisyo],
         ['trender', getTrender],
     ])('%s 는 전체를 막고 Allow 를 적지 않는다', async (_site, get) => {
-        expect(await get().text()).toBe('User-Agent: *\nDisallow: /\n')
+        expect((await readGroups(get()))[0]).toBe(CLOSED_RULES)
     })
 
-    test('blog 는 ClaudeBot 에 그림과 원문 주소를 더 막고 간격을 둔다', async () => {
-        const [common, claudeBot] = (await getBlog().text()).split('\n\n')
+    test('blog 는 거른 목록을 막고 원문 주소는 연다', async () => {
+        const lines = await readCommonLines(getBlog())
 
-        expect(common).toContain('Disallow: /article?*tagIds=')
-        expect(common).not.toContain('/md/')
-        expect(claudeBot).toStartWith('User-Agent: ClaudeBot')
-        expect(claudeBot).toContain('Disallow: /md/')
-        expect(claudeBot).toContain('Crawl-delay: 10')
+        expect(lines).toContain('Disallow: /article?*tagIds=')
+        expect(lines.join('\n')).not.toContain('/md/')
     })
 
     test('iidx-rank 와 trip 은 색인하지 않을 주소를 언어마다 막는다', async () => {
@@ -98,7 +98,7 @@ describe('사이트의 robots.txt', () => {
                 'Disallow: /en/import',
             ]),
         )
-        expect((await readLines(getTrip())).filter((line) => line.startsWith('Disallow'))).toHaveLength(19)
+        expect((await readCommonLines(getTrip())).filter((line) => line.startsWith('Disallow'))).toHaveLength(19)
     })
 
     test('로그인해야 하는 화면은 막고 공개 화면은 연다', async () => {

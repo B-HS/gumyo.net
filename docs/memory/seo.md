@@ -95,7 +95,9 @@ robots.txt 는 요청을 막고 noindex 는 색인을 막는다. 막힌 화면�
 - Google 은 AI 답변에 나오려고 따로 할 일이 없다고 밝혔다. 서버가 완성한 HTML, 분명한 제목 구조, 정확한 날짜와 작성자가 먼저다.
 - `llms.txt` 는 Google 검색이 쓰지 않는다. AI 크롤러도 거의 읽지 않는다는 조사가 있다(공식 문서가 아닌 자료). 만드는 비용이 작아 blog 와 trip 에 두고, 공개한 것만 넣는다.
 - blog 의 글은 `.md` 를 붙이면 원문을 준다. 메타데이터에 `text/markdown` 으로 알리고 원문 응답은 noindex 다.
-- 학습용 크롤러를 막을지는 정하지 않았다. 지금은 따로 막지 않는다. 막게 되면 검색용과 구분한다. 학습용은 `GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `meta-externalagent` 이고, 답변에 인용할 글을 찾는 것은 `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot` 이다. 뒤의 것을 막으면 인용되지 않을 수 있다. 2026-12-16 에 각 회사의 문서로 확인했다.
+- AI 학습용 크롤러는 모든 사이트에서 막는다. 화면을 요청마다 그리는 비용이 커서 크롤러가 몰리면 방문자가 기다린다. 이름은 `src/shared/lib/seo/ai-training-crawler.constant.ts` 한 곳에 두고 `createRobotsResponse` 가 모든 `robots.txt` 에 적는다. nginx 예시도 같은 이름을 403 으로 막고 `/robots.txt` 만 읽게 둔다. 두 목록이 다르면 시험이 실패한다.
+- `Google-Extended` 와 `Applebot-Extended` 는 robots.txt 에만 있는 이름이다. 실제 요청은 검색 엔진의 이름으로 오므로 nginx 로는 막지 못한다.
+- 답변에 인용할 글을 찾는 `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot` 과 사용자가 시켜서 여는 `ChatGPT-User`, `Claude-User` 는 막지 않는다. 막으면 인용되지 않을 수 있다. `GPTBot`, `ClaudeBot`, `meta-externalagent`, `Google-Extended` 의 쓰임은 2026-12-26 에 각 회사의 문서로 확인했다. 나머지 이름은 [ai.robots.txt](https://github.com/ai-robots-txt/ai.robots.txt) 의 목록에서 골랐다.
 
 ## 공식 문서로 확인하지 못한 것
 
