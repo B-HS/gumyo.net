@@ -81,6 +81,7 @@
 - [ ] C6. hub: 채택한 추가 API, 관리 화면용 API, 배지 이미지 개선 (U11, U12, U16). hub 의 `feat/single-app-api` 브랜치에 모두 합쳤고 시험이 통과했다. 운영 DB 의 스키마 변경과 배포가 남았다
 - [x] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
+- [ ] C12. trip, iidx-rank, luck 의 서버 코드를 hub 로 옮기고 이 앱은 API 만 부른다. LazyEnvironment 와 R-BMS 웹의 서버도 hub 로 합치고 R-BMS 의 화면은 이 앱의 사이트로 더한다. 도메인을 옮기기 전에 끝낸다. [결정](./acknowledge/2026-12-26-servers-into-hub.md)
 - [x] C9. 문서 통합 (U10). 옛 문서는 [커밋 `e6f6598`](./history/2026-12-23-monorepo-migration.md)에서 볼 수 있다
 - [x] C10. 합치기 전의 앱 11개와 공용 패키지, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
 - [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3). `Dockerfile`, nginx 예시, 수동 실행 워크플로까지 있다. cron 의 설정은 `deploy/crontab` 에 있다. 남은 것은 실제 도메인의 설정, 이미지를 받을 곳, 이전 정적 파일을 남기는 배포 단계, 서버에서 cron 을 켜는 일이다
