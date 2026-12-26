@@ -39,6 +39,7 @@ export const mockNextIntl = (siteMessages: nextIntl.AbstractIntlMessages, locale
         ...nextIntl,
         useTranslations: getTranslator,
         useLocale: () => locale,
+        useMessages: () => messages,
         useFormatter: () => formatter,
     }))
 

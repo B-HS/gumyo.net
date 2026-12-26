@@ -4,7 +4,7 @@
 
 @source '.';
 @source '../../../{widgets,features,entities,shared}';
-@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,mail,resume,rirekisyo,scan-cropper,storage,trender,trip}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,mail,rbms,resume,rirekisyo,scan-cropper,storage,trender,trip}';
 
 @theme {
     --animate-card-enter: card-enter 0.5s var(--sp-motion-ease-standard) both;

@@ -82,6 +82,14 @@ export const SITES = {
         defaultLocale: 'ko',
         localePathPrefix: { ko: '/ko', ja: '/ja' },
     },
+    'rbms': {
+        name: 'R-BMS',
+        origin: 'https://bms.hyuns.uk',
+        envPrefix: 'RBMS_',
+        originOverride: 'always',
+        defaultLocale: 'ko',
+        localePathPrefix: { ko: '', ja: '/ja', en: '/en' },
+    },
     'resume': {
         name: 'Hyunseok Byun Resume',
         origin: 'https://resume.gumyo.net',

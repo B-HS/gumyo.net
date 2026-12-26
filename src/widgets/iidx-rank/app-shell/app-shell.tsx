@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { type FC, type PropsWithChildren, type ReactNode, useState } from 'react'
 import { AppShell } from '@features/app-shell/app-shell'
+import { ShellSidebarSlotContext } from '@features/app-shell/shell-sidebar-slot-context'
 import { SITES } from '@shared/constants/site'
 import { Link } from '@shared/i18n/navigation'
 import { SIDEBAR_COOKIE_NAME } from '@shared/iidx-rank/constants/site'
@@ -10,7 +11,6 @@ import { BrandLink } from '@shared/ui/brand-link'
 import { PageScrollTools } from '@shared/ui/page-scroll-tools'
 import { ShellFooter } from '@widgets/iidx-rank/app-shell/shell-footer'
 import { ShellNav } from '@widgets/iidx-rank/app-shell/shell-nav'
-import { ShellSidebarSlotContext } from '@widgets/iidx-rank/app-shell/shell-sidebar-slot-context'
 
 type IidxAppShellProps = PropsWithChildren<{ account: ReactNode; defaultCollapsed: boolean }>
 

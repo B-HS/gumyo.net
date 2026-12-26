@@ -1,0 +1,2354 @@
+{
+    "common": {
+        "nav": {
+            "home": "ホーム",
+            "search": "譜面検索",
+            "leaderboards": "ランキング",
+            "guide": "ガイド",
+            "folders": "マイフォルダ",
+            "tables": "難易度表",
+            "courses": "コース",
+            "ai": "AI"
+        },
+        "shell": {
+            "sidebar": "サイドバー",
+            "sidebarDescription": "メインメニューとアカウントメニュー",
+            "mainNav": "メインメニュー",
+            "openMenu": "メニューを開く",
+            "toggleSidebar": "サイドバーを折りたたむ・展開する",
+            "pageLoading": "{title}を読み込み中",
+            "signIn": "ログイン",
+            "accountMenu": "アカウントメニュー",
+            "sessionChecking": "ログイン状態を確認中",
+            "signedOut": "ログアウトしました。",
+            "myPage": "マイページ",
+            "myFolders": "マイフォルダ",
+            "settings": "設定",
+            "buildAdmin": "ビルド管理",
+            "signOut": "ログアウト",
+            "languageCurrent": "言語: {current}",
+            "connectAccount": "ゲームアカウントの連携"
+        }
+    },
+    "ai": {
+        "activeProvider": {
+            "title": "使用中のAI",
+            "settingsLink": "AI設定",
+            "modelNotSelected": "モデル未選択",
+            "todayCalls": "今日の呼び出し",
+            "callsUnit": "回"
+        },
+        "coach": {
+            "title": "リプレイコーチ",
+            "loading": "プレー分析を読み込み中",
+            "loadError": "プレー分析を読み込めませんでした",
+            "playLabel": "プレー",
+            "chartHint": "棒は区間ごとのBP、線はプレーしたゲージです。棒を押すとその区間を表示します。",
+            "selectedLabel": "選択した区間",
+            "selectedStats": "BP {bp} · コンボ切れ {comboBreaks} · FAST {fast} / SLOW {slow} · EX {exRatio}",
+            "drops": "ゲージの低下: {drops}",
+            "otherGaugesLabel": "別のゲージだった場合",
+            "aiLabel": "AIコーチ",
+            "diagnosisLabel": "区間診断",
+            "nextTry": "次のプレー: {text}",
+            "bpRunHint": "バーの上の小さな三角は BAD・POOR 連続が始まった区間です。",
+            "selectedPeakNps": "この区間の最高密度 {nps} NPS",
+            "bpRunsLabel": "BAD・POOR 連続",
+            "bpRunRow": "{from}~{to}: {length, number}ノーツ連続・開始時の密度 {nps} NPS・立て直しまで {recovery}ノーツ",
+            "precedingTags": "直前のパターン {tags}",
+            "dropContextsLabel": "ゲージ急落の直前",
+            "dropContextRow": "{from}~{to}: BP {bp, number}・平均密度 {nps} NPS",
+            "profileKeys": "このプレーの問題区間と重なる自分の弱点: {keys}"
+        },
+        "compare": {
+            "title": "ベスト・ライバル比較",
+            "targetLabel": "比較するプレー",
+            "bestOption": "自分の他のベストプレー",
+            "rivalWithSegments": "{name}（区間共有）",
+            "rivalTotalsOnly": "{name}（合計のみ）",
+            "loading": "比較を計算中",
+            "loadError": "比較を読み込めませんでした",
+            "switching": "比較対象を切り替え中",
+            "self": "自分",
+            "summary": "このプレー EX {baseEx} · 比較プレー（{who}） EX {targetEx} · 差 {diff}",
+            "summaryPartial": "このプレー EX {baseEx} · 比較プレー（{who}） EX {targetEx} · 到達した区間の差 {diff}",
+            "partialNote": "片方のプレーが到達しなかった{count, number}区間は比較から除きました。",
+            "segmentsLabel": "区間ごとのEX差",
+            "segmentLine": "{id}: EX {ex} · BP {bp} · 累計 {cumulative}",
+            "aiLabel": "AIによる比較の解釈",
+            "gapsLabel": "差の説明",
+            "segmentPeakNps": "最高密度 {nps} NPS",
+            "segmentMeanError": "このプレーの平均誤差 {ms} ms"
+        },
+        "gaugeAdvice": {
+            "title": "ゲージ・オプションのアドバイス",
+            "loading": "ゲージの記録を集計中",
+            "loadError": "ゲージの記録を読み込めませんでした",
+            "intro": "ノーツ単位のトレースデータがある直近{analyzed, number}プレー。ゲームが9種類のゲージをまとめて記録するため、「別のゲージだった場合」はサーバーが再計算せずに読み取ります。ゲージが空で終わった{unknown, number}プレーは、その後が分からないため数えません。",
+            "playedLabel": "プレーしたゲージ",
+            "playedRow": "{gauge} {cleared}/{plays} クリア",
+            "rescuesLabel": "別のゲージだった場合",
+            "rescueRow": "{level} · {gauge} 失敗 {failed, number}プレー",
+            "rescuedBy": "{gauge} {plays, number}プレークリア",
+            "optionsLabel": "オプション別",
+            "optionRow": "{option} {plays, number}プレー · EX {exRatio}",
+            "scoreRows": "スコア記録: {rows}",
+            "aiLabel": "AIのゲージ・オプションアドバイス",
+            "adviceLabel": "ゲージのアドバイス",
+            "dropContextsLabel": "ゲージ急落の文脈",
+            "dropNps": "ゲージが急落した区間の平均密度 {drop} NPS(全体 {overall} NPS)"
+        },
+        "goal": {
+            "title": "目標プラン",
+            "description": "目標は決められた種類からのみ選べます。進捗と残りの曲はサーバーが計算し、AIは週ごとの順序と重点だけを決めます。有効な目標は{max, number}件までです。",
+            "loading": "目標を読み込み中",
+            "loadError": "目標を読み込めませんでした",
+            "emptyTitle": "まだ目標がありません",
+            "emptyDescription": "上で目標を1つ決めてみましょう。",
+            "listLabel": "自分の目標",
+            "done": "達成",
+            "closePlan": "プランを閉じる",
+            "openPlan": "プランを見る",
+            "archive": "保管",
+            "progressLabel": "{label}の進捗",
+            "progressText": "{achieved} / {target} · 直近4週間の更新 {updates, number}曲",
+            "profileProgressText": "現在 {current}・開始 {baseline}・目標 {target}・直近4週の更新 {updates, number}曲"
+        },
+        "goalPlan": {
+            "loading": "目標プランを読み込み中",
+            "loadError": "目標プランを読み込めませんでした",
+            "remainingLabel": "残りの曲（近い順）",
+            "aiLabel": "AI目標プラン",
+            "stepsLabel": "週ごとのプラン",
+            "stepHeading": "{week}週目 · {focus}",
+            "folderNameSuffix": "目標 {week}週目",
+            "createFolder": "この週を練習フォルダにする"
+        },
+        "judgeHabit": {
+            "title": "判定の癖の診断",
+            "loading": "判定の記録を計算中",
+            "loadError": "判定の記録を読み込めませんでした",
+            "intro": "直近{plays, number}プレーのスコア記録と、そのうちトレースデータがある{tracePlays, number}プレーのノーツ単位の記録から計算しました。",
+            "green": "GREEN {green} ({laneMs} ms)",
+            "greenEstimated": "GREEN {green} ({laneMs} ms) 推定",
+            "fastShare": "FAST {fast} · SLOW {slow} · FAST割合 {share}",
+            "gradeRow": "{grade} 早い {early, number} / 遅い {late, number}",
+            "offsetLabel": "判定オフセット",
+            "meanOffset": "平均の偏り {mean}（正の値 = 早い）",
+            "offsetSuggestion": "提案: {direction}。JUDGE OFFSETはノーツの表示位置を動かし、判定は動かしません。",
+            "offsetSuggestionShifted": "提案: {direction}（JUDGE OFFSET {shift} ms）。JUDGE OFFSETはノーツの表示位置を動かし、判定は動かしません。",
+            "offsetCounts": "ルール世代4以上: {plays, number}プレー · AUTO ADJUSTの{autoAdjustPlays, number}プレーは別扱いです。",
+            "traceLabel": "ノーツ単位の誤差",
+            "traceMean": "ノーツ単位の平均誤差 {mean}",
+            "traceMeanInterval": "ノーツ単位の平均誤差 {mean}（95%区間 {low} ~ {high} ms）",
+            "lanesLabel": "レーン別の偏り",
+            "laneRow": "{lane}レーン {mean} ms（全体より {deviation} ms）",
+            "offsetFromTrace": "オフセットの提案はノーツ単位の記録に基づきます。",
+            "offsetFromScores": "オフセットの提案はスコア記録に基づきます。",
+            "avgjudgeLabel": "平均判定距離",
+            "avgjudge": "平均判定距離（avgjudge）: 以前 {older} ms → 最近 {newer} ms",
+            "greenLabel": "緑数字",
+            "greenSummary": "最近 {latest} · 中央値 {median} · CONSTANT {constantPlays, number}プレー",
+            "bucketsLabel": "緑数字の区分",
+            "bucketRow": "{from}~: {plays, number}プレー、FAST {share}",
+            "aiLabel": "AIによる判定の癖の解釈",
+            "aiOffset": "オフセット（{direction}）: {reasoning}",
+            "aiGreen": "緑数字（{direction}）: {reasoning}",
+            "notesLabel": "判定メモ",
+            "tagTimingLabel": "パターン別のタイミング",
+            "tagTimingNote": "弱点プロフィール(直近90日)で自分の平均より明らかに早い・遅いパターンです。JUDGE OFFSET はすべてのノーツを同じように動かすため、この偏りは直せません。",
+            "handTimingLabel": "手別の平均誤差"
+        },
+        "playDetail": {
+            "title": "プレーコーチ",
+            "description": "自分のプレー1つを区間ごとに見ます"
+        },
+        "trainingDetail": {
+            "title": "トレーニング譜面",
+            "description": "自分が作ったトレーニング譜面1件を区間ごとに見て、前後を比較します"
+        },
+        "practiceFolder": {
+            "title": "AI練習フォルダ",
+            "sourceLabel": "候補の出どころ",
+            "tagLabel": "練習するパターン",
+            "source": {
+                "recommend": "次の挑戦候補",
+                "tag": "パターンタグ",
+                "weakness": "弱点プロフィール"
+            },
+            "loading": "練習候補を計算中",
+            "loadError": "練習候補を読み込めませんでした",
+            "info": "候補 {candidates, number}曲 · 自分のフォルダ {used}/{limit}。プレビューではフォルダを作らず、下の作成ボタンを押すと「{prefix}」フォルダができます。ゲームでは次回の更新後にMY FOLDERSに表示されます。",
+            "full": "フォルダが{limit, number}件でいっぱいです。フォルダを削除してからもう一度お試しください。",
+            "aiLabel": "AI練習フォルダのプレビュー",
+            "previewLabel": "プレビューの曲",
+            "create": "このプレビューでフォルダを作る",
+            "openFolder": "作成したフォルダを開く",
+            "weaknessLabel": "練習する弱点",
+            "weaknessEmpty": "譜面で選べる弱点がまだありません。弱点プロフィールにパターン・密度・BPM・ソフランの弱点が出ると選べます。"
+        },
+        "readyGate": {
+            "loading": "AI設定を読み込み中",
+            "loadError": "AI設定を読み込めませんでした"
+        },
+        "recommend": {
+            "title": "次の挑戦曲",
+            "loading": "おすすめ候補を計算中",
+            "loadError": "おすすめ候補を読み込めませんでした",
+            "frontierLabel": "境界レベル",
+            "frontier": "いま挑戦しているレベルは<strong>{level}</strong>です。クリア {cleared, number}/{charts, number}曲。",
+            "nearbyLabel": "近くのレベル",
+            "clearRate": "クリア {rate}%",
+            "coverage": "候補はサーバーがレベルとランプで選びます。曲ごとのパターンがある候補 {withFeatures, number}/{candidates, number}曲。パターンタグはオプションを切った元の配置が基準です。",
+            "coverageStale": "候補はサーバーがレベルとランプで選びます。曲ごとのパターンがある候補 {withFeatures, number}/{candidates, number}曲（うち古い分析バージョンの{stale, number}曲は再計算前の値）。パターンタグはオプションを切った元の配置が基準です。",
+            "candidatesLabel": "おすすめ候補",
+            "aiLabel": "AIによるおすすめの解釈",
+            "picksLabel": "AIが選んだ順",
+            "profileKeys": "スコアに反映した自分の弱点: {keys}",
+            "focusKey": "{name} の練習"
+        },
+        "report": {
+            "title": "プレーヤーレポート",
+            "loading": "トレース分析を集計中",
+            "loadError": "レポートを読み込めませんでした",
+            "intro": "ノーツ単位のトレースデータがある直近{analyzed, number}プレーのうち、7KEYSのシングルプレー{measured, number}プレーから計算しました{notes}。レーンはオプションを適用したあとに実際にプレーしたレーンで、手は標準の手の割り当てが基準です。",
+            "staleNote": "（古い分析バージョンの{stale, number}プレーは再計算されると加わります）",
+            "failedNote": "（分析できなかった{failed, number}プレーは除きました）",
+            "tagsLabel": "パターン別の残差",
+            "lanesLabel": "レーン別の精度",
+            "habitsLabel": "癖",
+            "timing": "誤差の偏り {mean}（正の値 = 早い） · 疲労（後ろ1/3 − 前1/3のEX） {fatigue}",
+            "density": "密度別EX: {rows}",
+            "densityRow": "{name}個/秒 {ratio}",
+            "options": "オプション: {rows}",
+            "optionRow": "{option} {plays, number}プレー",
+            "preferred": "よく選ぶ曲のパターン（元の配置）: {rows}",
+            "scoreRows": "スコア記録 直近{plays, number}プレー: FAST {fast} · SLOW {slow}",
+            "aiLabel": "AIレポート",
+            "strengths": "強み",
+            "weaknesses": "弱み",
+            "habits": "癖",
+            "practiceLabel": "練習すること",
+            "caveatsLabel": "制約",
+            "profileKeysLabel": "レポートの根拠にした弱点"
+        },
+        "weekly": {
+            "title": "週間成長サマリー",
+            "loading": "週間の記録を計算中",
+            "loadError": "週間の記録を読み込めませんでした",
+            "previousWeek": "先週",
+            "nextWeek": "翌週",
+            "inProgress": "進行中",
+            "caption": "今週と先週",
+            "itemHeader": "項目",
+            "thisWeekHeader": "今週",
+            "previousWeekHeader": "前の週",
+            "totals": {
+                "plays": "プレー数",
+                "charts": "プレーした曲",
+                "activeDays": "プレーした日",
+                "firstPlays": "初めてプレーした曲",
+                "lampUps": "ランプ更新",
+                "newClears": "初クリア",
+                "exUps": "EX更新"
+            },
+            "fastShare": "FAST割合",
+            "lampChangesLabel": "ランプが上がった曲",
+            "untitled": "タイトル未登録",
+            "aiLabel": "AI週間サマリー",
+            "highlightsLabel": "今週のハイライト",
+            "nextWeekNote": "翌週: {text}",
+            "training": "トレーニング譜面: この週に作った譜面 {created, number}個・トレーニング譜面のプレー {plays, number}回({charts, number}譜面)",
+            "focusCaption": "弱点上位3つの週ごとの変化",
+            "focusHeader": "弱点",
+            "profileHeader": "90日プロフィール"
+        },
+        "recordQuery": {
+            "title": "記録に質問",
+            "questionLabel": "質問",
+            "questionPlaceholder": "例: 先月★12でHARDをクリアできなかった曲",
+            "questionDescription": "AIは質問を検索条件に変えるだけです。条件はサーバーが検査したうえで自分の記録の中だけを探し、質問1回につきAIの呼び出しは1回です（同じ日の同じ質問は保存済みの解釈を使います）。最大{max, number}文字。",
+            "interpreting": "解釈中",
+            "makeConditions": "AIで条件を作る",
+            "interpretationLabel": "解釈",
+            "cachedBadge": "保存済みの解釈",
+            "editedRun": "自分で直した条件で実行しました（AIの呼び出しなし）。",
+            "issuesAlert": "検査を通らなかった条件があるため実行していません。表示された条件を直してから、もう一度実行してください。"
+        },
+        "recordQueryEditor": {
+            "formLabel": "解釈された条件",
+            "noFilters": "条件がありません。すべての記録を並べ替えの基準どおりに表示します。",
+            "listLabel": "条件の一覧",
+            "conditionLabel": "条件 {index}",
+            "fieldLabel": "条件 {index} の項目",
+            "opLabel": "条件 {index} の比較",
+            "valueLabel": "条件 {index} の値",
+            "removeLabel": "条件 {index} を削除",
+            "add": "条件を追加",
+            "sortFieldLabel": "並べ替えの基準",
+            "sortDirLabel": "並べ替えの方向",
+            "sortDir": {
+                "desc": "降順",
+                "asc": "昇順"
+            },
+            "limitLabel": "最大件数",
+            "run": "この条件でもう一度実行",
+            "footnote": "再実行ではAIを呼び出しません。最大件数は{min}~{max}の範囲に調整されます。",
+            "valuePick": "値を選ぶ",
+            "trainingValue": {
+                "true": "トレーニング譜面のみ",
+                "false": "トレーニング譜面を除く"
+            }
+        },
+        "recordQueryResults": {
+            "regionLabel": "質問の結果",
+            "caption": "質問の結果",
+            "summaryScores": "自分がプレーしたすべてのプレーから探しました。{count, number}件。",
+            "summaryTable": "難易度表の曲ごとに最も良い記録から探しました。まだプレーしていない曲はNO PLAYと表示されます。{count, number}件。",
+            "emptyTitle": "条件に合う記録がありません",
+            "emptyDescription": "条件を直してもう一度実行してみてください。",
+            "untitled": "タイトル未登録",
+            "columnTitle": "曲",
+            "columnLevel": "レベル",
+            "columnLamp": "ランプ",
+            "columnOption": "オプション",
+            "columnPlayedAt": "プレー日"
+        }
+    },
+    "settings": {
+        "settingsTabs": {
+            "profile": "プロフィール",
+            "tokens": "APIトークン",
+            "sync": "同期blob",
+            "rivals": "ライバル",
+            "dan": "段位",
+            "ai": "AIキー"
+        },
+        "profilePanel": {
+            "title": "プロフィール",
+            "builds": "ビルド管理",
+            "aiLimits": "AIの上限",
+            "signOut": "ログアウト",
+            "signedOut": "ログアウトしました。",
+            "playerId": "プレーヤーID",
+            "displayName": "表示名",
+            "email": "メールアドレス",
+            "role": "ロール",
+            "footnote": "プレーヤーIDはR-BMSのPLAYER IDの値と同じです。"
+        },
+        "tokenPanel": {
+            "title": "APIトークン",
+            "issue": "トークンを発行",
+            "issued": "トークンを発行しました。この画面を離れると再表示できません。",
+            "revoked": "トークンを失効させました。",
+            "issuedTitle": "発行されたトークン",
+            "issuedWarning": "このボックスを閉じると再表示できません。今のうちにコピーしてください。",
+            "copy": "トークンをコピー",
+            "close": "閉じる",
+            "loadError": "トークンの一覧を読み込めませんでした",
+            "emptyTitle": "発行したトークンがありません",
+            "emptyDescription": "他のツールからR-BMSサーバーに接続するにはトークンが必要です。",
+            "caption": "発行したAPIトークンの一覧",
+            "footnote": "一覧には有効なトークンだけが残ります。平文は発行直後に1回しか表示されないため、紛失した場合は新しく発行してください。",
+            "columnLabel": "ラベル",
+            "columnId": "トークンID",
+            "columnIssuedAt": "発行",
+            "columnLastUsedAt": "最終使用",
+            "unnamed": "（名前なし）",
+            "revoke": "失効",
+            "dialogTitle": "APIトークンの発行",
+            "dialogDescription": "ネイティブクライアントがBearer認証に使うトークンを作成します。",
+            "dialogSubmit": "発行",
+            "fieldLabel": "ラベル",
+            "fieldDescription": "端末名など、あとで見分けられる名前を入力します。",
+            "revokeTitle": "トークンを失効させますか？",
+            "revokeDescription": "{name}のトークンでは、これ以上送信できなくなります。",
+            "revokeConfirm": "失効"
+        },
+        "syncBlobPanel": {
+            "title": "同期blob",
+            "loadError": "設定の一覧を読み込めませんでした",
+            "emptyTitle": "同期された設定がありません",
+            "emptyDescription": "クライアントから設定をアップロードすると、ここに表示されます。",
+            "caption": "同期された設定blobの一覧",
+            "footnote": "Webでは読み取り専用です。変更はクライアントがPUTで反映します。",
+            "columnKey": "キー",
+            "columnFormat": "フォーマット",
+            "columnSize": "サイズ",
+            "columnUpdatedAt": "更新",
+            "view": "表示",
+            "contentTitle": "{key}の内容",
+            "download": "ダウンロード",
+            "close": "閉じる",
+            "contentLoadError": "設定の内容を読み込めませんでした"
+        },
+        "rivalPanel": {
+            "title": "ライバル",
+            "inputLabel": "追加するライバルのプレーヤーID",
+            "inputPlaceholder": "プレーヤーID",
+            "add": "追加",
+            "remove": "削除",
+            "added": "ライバルを追加しました。",
+            "removed": "ライバルを削除しました。",
+            "duplicate": "すでに登録されているライバルです。",
+            "notFound": "該当するプレーヤーが見つかりません: {ids}",
+            "loadError": "ライバルの一覧を読み込めませんでした",
+            "emptyTitle": "登録したライバルがいません",
+            "caption": "ライバルの一覧",
+            "footnote": "ライバルは、クライアントのランキング取得で`rival_of`フィルターとして使われます。",
+            "columnPlayer": "プレーヤー",
+            "columnPlays": "プレー"
+        },
+        "rivalSharingPanel": {
+            "title": "ライバルに区間サマリーを許可",
+            "loading": "共有設定を読み込み中",
+            "loadError": "共有設定を読み込めませんでした",
+            "enabled": "ライバルに区間サマリーを許可しました。",
+            "disabled": "区間サマリーの共有をオフにしました。",
+            "label": "お互いにライバルのプレーヤーにだけ、自分のプレーとの区間ごとの比較を許可する",
+            "description": "オンにすると、自分がライバルにしていて、そのプレーヤーも自分をライバルにしている場合に限り、同じ曲の自分のプレー1つから区間ごとのEX・BP・ノーツ数を受け取り、自分のAIキーで解釈できます。片方だけが登録している間柄には送りません。ノーツごとの判定・タイミング・レーンは送りません。オフにすると、公開されている判定の合計だけが比較されます。初期状態はオフです。"
+        },
+        "danPanel": {
+            "title": "段位",
+            "loading": "段位を読み込み中",
+            "loadError": "段位を読み込めませんでした",
+            "intro": "コースをクリアすると、サーバーが記録を見て段位を自動で付与します。他のプレーヤーには、体系ごとに下で選んだ段位だけがプロフィールとランキングに表示されます。獲得した段位の一覧は自分だけが見られます。",
+            "noneAcquired": "まだ獲得した段位がありません。コースをクリアすると自動で入ります。段位を与えるコースは<link>コース一覧</link>で見られます。",
+            "rulesLabel": "段位の認定条件",
+            "rules": {
+                "cleared": "ゲージが残った状態でコースを終えたプレーです（FAILEDは除外。ASSIST・LIGHT ASSISTランプはA-段位になります）。",
+                "stages": "すべてのステージを、コースに記載された曲でプレーする必要があります。",
+                "constraints": "コースの制約を守る必要があります（MIRRORとRANDOMの制限、LNの種類）。",
+                "exclusions": "信頼されていないビルドなど、アシスト以外の理由でランキングに載らないプレーは除外します。",
+                "assisted": "SCRATCH AUTO・ASSIST・LIGHT ASSISTや判定幅の拡大でクリアしたプレーはA-段位（例: A-十段）として別に記録します。自動表示では通常の段位が同じか高ければ通常の段位だけ、A-段位の方が高ければ両方を表示します。",
+                "stageRecords": "ステージごとの記録もあわせて送るクライアントのプレーだけを対象にします。それ以前の記録はさかのぼって適用しません。",
+                "gaugeMode": "ゲージモード（LR2・BEATORAJA・IIDX）は問わず、記録だけを残します。"
+            }
+        },
+        "danSystemCard": {
+            "displayLabel": "{system}の表示段位",
+            "displayAuto": "自動（最も高い段位。A-段位の方が高ければ併記）",
+            "displayHidden": "非表示",
+            "shownToOthers": "他のプレーヤーに表示される段位",
+            "shownNone": "なし",
+            "noneAcquired": "獲得した段位がありません。",
+            "caption": "{system}の獲得段位",
+            "changed": "表示する段位を変更しました",
+            "columnDan": "段位",
+            "columnCourse": "コース",
+            "columnGauge": "ゲージ",
+            "columnAcquiredAt": "獲得日"
+        },
+        "credentialPanel": {
+            "title": "AIキー",
+            "loading": "AIキーを読み込み中",
+            "loadError": "AIキーの一覧を読み込めませんでした",
+            "footnote": "キーの登録、再検証、モデル一覧の取得には1分あたりの回数制限があるため、しばらくしてからもう一度お試しいただく場合があります。"
+        },
+        "providerCard": {
+            "registered": "登録済み",
+            "unregistered": "未登録",
+            "active": "使用中",
+            "replace": "キーを交換",
+            "replaceLabel": "{provider}のキーを交換",
+            "revalidate": "再検証",
+            "revalidateLabel": "{provider}のキーを再検証",
+            "remove": "削除",
+            "removeLabel": "{provider}のキーを削除",
+            "newKeyLabel": "新しい{provider} APIキー",
+            "keyLabel": "{provider} APIキー",
+            "submitReplace": "交換",
+            "submitRegister": "登録",
+            "saved": "{provider}のキーを保存しました。",
+            "savedNeedsModel": "{provider}のキーを保存しました。モデルを選ぶとAI機能で使えます。",
+            "savedForbidden": "{provider}のキーを保存しましたが、プロバイダーが一部のリクエストをブロックしました。キーの権限またはモデルへのアクセスを確認してください。",
+            "valid": "{provider}のキーは有効です。",
+            "validForbidden": "{provider}のキーは有効ですが、プロバイダーが一部のリクエストをブロックしました。キーの権限またはモデルへのアクセスを確認してください。",
+            "removed": "{provider}のキーを削除しました。",
+            "removeTitle": "{provider}のキーを削除しますか？",
+            "removeDescription": "サーバーに保存された暗号化済みのキーを消去し、元に戻せません。プロバイダーのコンソールにあるキーはそのままなので、必要ならコンソールで直接取り消してください。",
+            "removeConfirm": "削除"
+        },
+        "modelPicker": {
+            "modelLabel": "モデル",
+            "notSelected": "未選択",
+            "change": "モデルを変更",
+            "select": "モデルを選択",
+            "close": "閉じる",
+            "changeLabel": "{provider}のモデルを変更",
+            "selectLabel": "{provider}のモデルを選択",
+            "closeListLabel": "{provider}のモデル一覧を閉じる",
+            "noModelWarning": "モデルを選ばないと、このキーでAIを呼び出せません。",
+            "listLoading": "{provider}のモデル一覧を読み込み中",
+            "listError": "モデル一覧を読み込めませんでした",
+            "listEmpty": "このキーで使えるモデルが一覧にありません。",
+            "manualInputLabel": "{provider}のモデルIDを直接入力",
+            "changed": "{provider}のモデルを{model}に変更しました。",
+            "unverifiedNote": "形式対応が未確認と表示されたモデルは、プロバイダーがモデルごとの構造化出力への対応状況を知らせていないという意味です。失敗した場合は別のモデルを選んでください。"
+        },
+        "usagePanel": {
+            "title": "AIの使用量と設定",
+            "loading": "AIの使用量を読み込み中",
+            "loadError": "AIの使用量を読み込めませんでした",
+            "todayCalls": "今日の呼び出し",
+            "callsUnit": "回",
+            "monthTokens": "今月のトークン",
+            "tokensUnit": "トークン",
+            "concurrentRuns": "同時実行の上限 {count, number}件",
+            "footnote": "集計はUTC基準です。1日の呼び出し数はUTCの0時（日本時間の午前9時）に、月のトークンはUTCの月初に、最初から数え直します。呼び出し数はプロバイダーにリクエストを送るたびに数え、失敗した呼び出しも含み、保存済みの結果を再表示するときは数えません。月のトークン上限は呼び出し前に合計で検査するため、最後の1回が上限をわずかに超えることがあります。"
+        },
+        "userSettingForm": {
+            "providerLabel": "既定のプロバイダー",
+            "providerAuto": "自動（最初に登録したキー）",
+            "providerDescription": "AI機能は、このプロバイダーのキーとモデルで呼び出します。登録したキーの中からのみ選べます。",
+            "limitLabel": "月のトークン上限",
+            "limitPlaceholder": "空欄なら運営者の既定値",
+            "limitDescription": "入力トークンと出力トークンの合計です。空欄なら運営者の既定値に従い、値を入力するとその値が優先されます。",
+            "limitError": "1以上{max}以下の整数を入力してください。",
+            "save": "保存",
+            "saved": "AI設定を保存しました。"
+        }
+    },
+    "browse": {
+        "home": {
+            "intro": {
+                "title": "R-BMS スコアサーバー",
+                "description": "R-BMS はBMSプレーヤーです。このサイトは、そのプレーヤーがスコアを送信するインターネットランキングサーバーで、送信された記録や難易度表をここで見ることができます。",
+                "highlights": {
+                    "scores": "プレーした譜面のスコアとランプがアカウントに蓄積され、譜面ごとに順位が付きます。",
+                    "rivals": "ライバルを登録すると、ゲーム内のランキングパネルですぐに比較できます。",
+                    "sync": "設定とキー配置をサーバーにアップロードして、別の端末でダウンロードできます。"
+                },
+                "guideLink": "接続方法を見る",
+                "insaneLink": "発狂BMS難易度表を見る",
+                "searchLink": "譜面検索"
+            },
+            "recent": {
+                "title": "最近のアクティビティ",
+                "loading": "最近のアクティビティを読み込み中",
+                "loadError": "最近のアクティビティを読み込めませんでした。",
+                "empty": "まだ記録が投稿されていません。",
+                "guideButton": "ガイドを見る",
+                "listLabel": "最近の送信一覧",
+                "note": "ランキングに反映される送信のみ表示されます。A-SCRはSCRATCH AUTOで行った記録です。"
+            },
+            "stats": {
+                "title": "サーバー状況",
+                "loading": "サーバー状況を読み込み中",
+                "loadError": "サーバー状況を読み込めませんでした。",
+                "charts": "登録譜面",
+                "players": "プレーヤー",
+                "submissions": "累計送信数"
+            }
+        },
+        "leaderboard": {
+            "columns": {
+                "rank": "順位",
+                "player": "プレーヤー",
+                "rating": "実力値",
+                "cleared": "クリア",
+                "playedCharts": "プレー曲数",
+                "totalPlays": "送信数"
+            },
+            "sortLabel": "並び替え",
+            "sort": {
+                "cleared": "クリアした譜面数",
+                "rating": "総合実力値",
+                "played": "プレーした譜面数",
+                "plays": "スコア送信数"
+            },
+            "summaryLoading": "読み込み中",
+            "summaryPlayers": "プレーヤー{count, number}人",
+            "loading": "ランキングを読み込み中",
+            "loadError": "ランキングを読み込めませんでした",
+            "empty": "まだランキングに載っているプレーヤーはいません",
+            "caption": "プレーヤー総合ランキング",
+            "note": "クリア数・プレー曲数・送信数は、初期状態ではSCRATCH AUTOのプレーを含め、曲ごとに高い方の記録で集計されます。「SCRATCH AUTOを含める」をオフにすると通常プレーのみ集計されます。クリアとはFAILED以外のすべてのランプ(ASSISTを含む)です。"
+        },
+        "player": {
+            "detail": {
+                "pageTitle": "プレーヤー",
+                "notFoundTitle": "プレーヤーが見つかりません",
+                "notFoundDescription": "IDが変更されたか、登録していないプレーヤーです。",
+                "notFoundAction": "ランキングへ",
+                "loadError": "プレーヤーを読み込めませんでした",
+                "plays": "送信数 <value>{total, number}</value>"
+            },
+            "recent": {
+                "title": "プレー履歴",
+                "count": "{count, number}プレー",
+                "loading": "プレー履歴を読み込み中",
+                "loadError": "プレー履歴を読み込めませんでした。",
+                "empty": "まだ記録がありません。",
+                "pageEmpty": "このページには記録がありません。",
+                "lastPage": "最後のページへ",
+                "listLabel": "プレーヤーのプレー履歴",
+                "coach": "プレーコーチ",
+                "note": "ランキングへの反映の有無にかかわらず、すべてのプレーを新しい順に表示します。A-SCRはSCRATCH AUTOで行った記録です。"
+            },
+            "rating": {
+                "title": "総合実力値",
+                "loading": "実力値を読み込み中",
+                "loadError": "実力値を読み込めませんでした。",
+                "empty": "難易度表の曲をクリアすると実力値が表示されます。",
+                "total": "合計",
+                "totalHint": "上位{limit, number}曲の合計",
+                "totalHintPartial": "上位{limit, number}曲のうち{counted, number}曲まで合計",
+                "average": "1曲あたりの平均",
+                "averageHint": "★基準",
+                "normalTotal": "SCRATCH AUTO を除く",
+                "normalTotalHint": "通常プレイのみの合計",
+                "viewLabel": "実力値の表示方法",
+                "countedTab": "合計に入った曲",
+                "candidatesTab": "伸ばしやすい曲",
+                "countedLabel": "実力値の合計に入った曲",
+                "candidatesLabel": "実力値を伸ばしやすい曲",
+                "candidatesEmpty": "今のレベル付近に、あと一段階で伸びる曲はありません。",
+                "breakdown": "レベル {level} · スコア {score} · ランプ {lamp}",
+                "unplayed": "記録なし",
+                "stepLamp": "{lamp} クリアで",
+                "stepFullCombo": "FULL COMBO で",
+                "stepRank": "{rank} 評価で",
+                "note": "曲の点数 = レベル(★) + スコア補正 + ランプ補正で、曲ごとに最高スコアと最高ランプを使います。スコア補正は A -1、AA 0、AAA +2、MAX +4 で、その間は比例します。ランプ補正は EASY 0、CLEAR +0.5、HARD +1、EX HARD +2、FULL COMBO +3、ASSIST -1 で、SCRATCH AUTO はさらに 1 を引きます。Satellite と Stella は ★ に換算し、複数の表にある曲は最も高い値を一度だけ数えます。表にない曲は数えません。"
+            },
+            "stats": {
+                "lampTitle": "ランプ分布",
+                "loading": "統計を読み込み中",
+                "loadError": "統計を読み込めませんでした。",
+                "totalPlays": "総送信数",
+                "totalPlaysHint": "スコア送信回数",
+                "clearedCharts": "クリアした譜面",
+                "clearedHint": "プレーした譜面{played, number}個中",
+                "clearedHintWithScratchAuto": "プレーした譜面{played, number}個中 · SCRATCH AUTOの記録{scratchAuto, number}曲を含む",
+                "clearRate": "クリア率",
+                "clearRateHint": "プレーした譜面が基準",
+                "clearedLabel": "クリアした譜面"
+            },
+            "playDays": {
+                "title": "日別プレー時間",
+                "modeLabel": "統計の表示方法",
+                "loading": "日別プレー時間を読み込み中",
+                "loadError": "日別プレー時間を読み込めませんでした。",
+                "empty": "直近{days, number}日間の記録がありません。",
+                "chartLabel": "直近{days, number}日間の日別プレー時間グラフ",
+                "barLabel": "{date} · 推定{time}",
+                "total": "直近{days, number}日間の合計 {time}",
+                "columnDate": "日付",
+                "columnPlays": "プレー数",
+                "columnTime": "推定時間",
+                "note": "プレーとプレーの間隔から推定した時間です（韓国時間基準）。"
+            }
+        },
+        "replay": {
+            "pageTitle": "リプレイ",
+            "notFoundTitle": "リプレイが見つかりません",
+            "notFoundDescription": "このリプレイは削除されたか、アップロードされたことがありません。",
+            "loadError": "リプレイを読み込めませんでした",
+            "chart": "譜面",
+            "score": "スコア",
+            "events": "イベント",
+            "length": "長さ",
+            "seconds": "{seconds}秒",
+            "build": "ビルド",
+            "size": "サイズ",
+            "bytes": "{size, number} bytes",
+            "waterfallTitle": "入力ウォーターフォール",
+            "waterfallFootnote": "イベントのタイムスタンプはμs単位の元の値です。横1秒 = 96px、キーボードナビゲーションには対応していません。",
+            "waterfallFootnoteLimited": "イベントのタイムスタンプはμs単位の元の値です。横1秒 = 96px、キーボードナビゲーションには対応していません。全{total, number}件のうち先頭の{shown, number}件のみ描画します。",
+            "waterfallLabel": "{lanes}レーンにわたる入力イベント{events}件、全長{seconds}秒"
+        },
+        "search": {
+            "filter": {
+                "label": "検索条件",
+                "keywordLabel": "検索キーワード",
+                "keywordPlaceholder": "タイトル · アーティスト",
+                "levelLabel": "レベル",
+                "all": "すべて",
+                "submit": "検索",
+                "modeLabel": "モード",
+                "sortLabel": "並び替え"
+            },
+            "sort": {
+                "title": "タイトル順",
+                "level": "レベル順",
+                "notes": "ノーツ数の多い順",
+                "recent": "最近登録された順"
+            },
+            "columns": {
+                "title": "タイトル",
+                "artist": "アーティスト",
+                "mode": "モード",
+                "level": "レベル",
+                "notes": "ノーツ"
+            },
+            "searching": "検索中",
+            "resultCount": "{count, number}件",
+            "loading": "譜面検索結果を読み込み中",
+            "loadError": "譜面を読み込めませんでした",
+            "emptyTitle": "条件に合う譜面がありません",
+            "emptyFiltered": "検索キーワードやフィルターを変えてみてください。",
+            "emptyNone": "まだ登録された譜面がありません。",
+            "resetFilters": "フィルターをリセット",
+            "caption": "譜面検索結果"
+        },
+        "admin": {
+            "aiLimits": {
+                "title": "AI使用上限",
+                "toSettings": "設定へ",
+                "loading": "AI使用上限を読み込み中",
+                "loadError": "AI使用上限を読み込めませんでした",
+                "footnote": "保存した値は、次のAI呼び出しからすべてのユーザーに適用されます。ユーザーが月間トークン上限を自分で設定している場合は、その値が既定の月間トークン上限より優先されます。",
+                "rangeError": "1以上{max, number}以下の整数を入力してください。",
+                "saved": "AI使用上限を保存しました。",
+                "dailyCalls": "ユーザーあたりの1日の呼び出し数",
+                "dailyCallsDescription": "ユーザー1人が1日(UTC)にプロバイダーを呼び出せる回数です。",
+                "concurrentRuns": "ユーザーあたりの同時実行数",
+                "concurrentRunsDescription": "ユーザー1人が同時に進行できるAI呼び出しの数です。",
+                "monthlyTokenLimit": "既定の月間トークン上限",
+                "monthlyTokenLimitPlaceholder": "空にすると無制限",
+                "monthlyTokenLimitDescription": "ユーザーが自分の月間上限を設定していない場合に使う値です。入力トークンと出力トークンの合計で、空にすると制限しません。",
+                "save": "保存",
+                "neverChanged": "まだ変更されていないため、既定値です。",
+                "lastChanged": "最終変更 {time}"
+            },
+            "builds": {
+                "title": "クライアントビルドallowlist",
+                "toSettings": "設定へ",
+                "register": "ビルドを登録",
+                "loadError": "ビルド一覧を読み込めませんでした",
+                "empty": "登録されたビルドはありません",
+                "footnote": "allowlistにない、またはuntrustedのビルドが送信すると、UNKNOWN_BUILDフラグが付き、unrankedとして扱われます。",
+                "registered": "ビルドを登録しました。",
+                "markedTrusted": "ビルドをtrustedに変更しました。",
+                "markedUntrusted": "ビルドをuntrustedに変更しました。",
+                "version": "バージョン",
+                "platform": "プラットフォーム",
+                "channel": "チャンネル",
+                "trust": "信頼",
+                "note": "メモ",
+                "releasedAt": "登録",
+                "revokeTrust": "信頼を解除",
+                "grantTrust": "信頼を付与",
+                "dialogTitle": "クライアントビルドの登録",
+                "dialogDescription": "リリースバイナリのsha256をallowlistに追加します。",
+                "submit": "登録",
+                "sha256Hint": "64文字のhex文字列です。",
+                "trustedHint": "オフにすると、このビルドの送信はunrankedとして記録されます。"
+            }
+        },
+        "auth": {
+            "errors": {
+                "idRequired": "IDを入力してください",
+                "idMin": "IDは{min}文字以上で入力してください",
+                "idPattern": "半角英数字と-、_のみ使用できます",
+                "emailInvalid": "メールアドレスの形式が正しくありません",
+                "nameRequired": "表示名を入力してください",
+                "passwordMin": "パスワードは{min}文字以上で入力してください",
+                "passwordMismatch": "パスワードが一致しません"
+            },
+            "fields": {
+                "id": "ID",
+                "email": "メールアドレス",
+                "displayName": "表示名",
+                "password": "パスワード",
+                "passwordConfirm": "パスワード(確認)"
+            },
+            "loggedIn": "{name}さんとしてログインしました。",
+            "signedUp": "{name}さんとして登録しました。",
+            "login": "ログイン",
+            "signup": "登録",
+            "toSignup": "アカウントをお持ちでないですか? 登録",
+            "toLogin": "すでにアカウントをお持ちですか? ログイン",
+            "guideHint": "ゲーム内でアカウントを連携する方法は<guide>ガイド</guide>にあります。"
+        },
+        "chart": {
+            "pageTitle": "譜面",
+            "loadError": "譜面を読み込めませんでした",
+            "notFoundTitle": "この譜面は登録されていません",
+            "notFoundDescription": "このハッシュで送信された記録はまだありません。",
+            "notFoundAction": "譜面検索",
+            "membershipsLabel": "この譜面が含まれる難易度表",
+            "membershipLink": "{name}の{level}レベルへ移動",
+            "meta": {
+                "mode": "モード",
+                "level": "レベル",
+                "notes": "ノーツ",
+                "longNote": "ロングノーツ"
+            },
+            "copyMd5": "md5をコピー",
+            "copySha256": "sha256をコピー",
+            "stats": {
+                "bestEx": "最高EX",
+                "bestLamp": "最高ランプ",
+                "rankedPlayers": "ランキング内のプレーヤー",
+                "shown": "ランキング表示数",
+                "scopeHint": "サーバーが返す上位範囲が基準"
+            },
+            "ranking": "ランキング",
+            "emptyTitle": "登録された記録がありません",
+            "emptyDescription": "R-BMSでこの譜面をプレーすると、ここに記録が載ります。",
+            "caption": "譜面ランキング",
+            "footnote": "ランキングから除外された(unranked)記録は表示されません。A-SCRはターンテーブルをSCRATCH AUTOで行った記録です。「SCRATCH AUTOを含める」をオフにすると通常プレーの記録のみ表示されます。",
+            "columns": {
+                "rank": "順位",
+                "player": "プレーヤー",
+                "lamp": "ランプ",
+                "djRank": "DJ LEVEL",
+                "combo": "COMBO",
+                "playedAt": "記録日時",
+                "replay": "リプレイ",
+                "replayLink": "見る"
+            }
+        },
+        "course": {
+            "pageTitle": "コース",
+            "loadError": "コースを読み込めませんでした",
+            "removedFromTable": "表から外れました",
+            "catalog": {
+                "course": "コース",
+                "dan": "段位",
+                "loading": "コースを読み込み中",
+                "emptyTitle": "まだ登録されたコースがありません",
+                "emptyDescription": "GENOSIDE 2018とStella·Satelliteのコースは、サーバーに登録されるとここに表示されます。",
+                "groupTitle": "{name} ({count, number})",
+                "keys": "{keys}KEYS",
+                "footnote": "段位欄に印があるコースを条件どおりにクリアすると、サーバーが自動で段位を付与します。条件や表示する段位は<link>マイページの段位タブ</link>で確認できます。"
+            },
+            "detail": {
+                "chart": "譜面",
+                "rank": "順位",
+                "player": "プレーヤー",
+                "lamp": "ランプ",
+                "recorded": "記録",
+                "notFoundTitle": "コースが見つかりません",
+                "notFoundDescription": "このハッシュで登録されたコースはありません。",
+                "notFoundAction": "難易度表へ",
+                "chartCount": "構成譜面 {count, number}曲",
+                "danAward": "このコースを条件どおりにクリアすると、{system} {label}段位を獲得できます。<link>認定条件</link>",
+                "chartsCaption": "コース構成譜面",
+                "trophies": "トロフィー",
+                "ranking": "ランキング",
+                "rankingLoadError": "ランキングを読み込めませんでした",
+                "noRecords": "記録がありません",
+                "rankingCaption": "コースランキング",
+                "footnote": "ランキングから除外された(unranked)記録は表示されません。A-SCRはターンテーブルをSCRATCH AUTOで行った記録です。「SCRATCH AUTOを含める」をオフにすると通常プレーの記録のみ表示されます。"
+            }
+        },
+        "folder": {
+            "pageTitle": "フォルダ",
+            "notFoundTitle": "フォルダが見つかりません",
+            "notFoundDescription": "削除されたか、他のアカウントのフォルダです。",
+            "notFoundAction": "マイフォルダへ",
+            "loadError": "フォルダを読み込めませんでした",
+            "noFolders": "まだフォルダがありません",
+            "itemCount": "{count, number}曲",
+            "deleted": "フォルダ「{name}」を削除しました。",
+            "deleteConfirmTitle": "フォルダを削除しますか?",
+            "deleteConfirmDescription": "フォルダ「{name}」とその中の{count, number}曲のリストを削除します。R-BMSの選曲画面からも消え、元に戻せません。",
+            "deleteConfirm": "削除",
+            "addMenu": {
+                "trigger": "マイフォルダに追加",
+                "signIn": "ログインしてフォルダに追加",
+                "title": "マイフォルダ",
+                "loading": "読み込み中",
+                "retry": "読み込めませんでした。再試行",
+                "noFolders": "まだフォルダがありません",
+                "full": "満杯",
+                "itemCount": "{count, number}曲",
+                "createAndAdd": "新しいフォルダを作成して追加",
+                "manage": "マイフォルダを管理",
+                "added": "「{name}」に追加しました。",
+                "removed": "「{name}」から削除しました。",
+                "createdAndAdded": "フォルダ「{name}」を作成し、曲を追加しました。",
+                "createdButNotAdded": "フォルダは作成しましたが、曲を追加できませんでした。{reason}",
+                "dialogTitle": "新しいフォルダに追加",
+                "dialogDescription": "「{chart}」を新しいフォルダに追加します。",
+                "dialogSubmit": "作成して追加"
+            },
+            "search": {
+                "hint": "2文字以上入力してください。曲名、アーティスト、md5の先頭6文字で検索できます。",
+                "searching": "検索中",
+                "none": "条件に合う曲がありません。",
+                "count": "{count, number}曲",
+                "countAtLeast": "{count, number}曲以上",
+                "narrowHint": "検索キーワードを絞り込んでください",
+                "searchingServer": "IR検索中",
+                "label": "曲を追加",
+                "placeholder": "曲名 · アーティスト · md5",
+                "addedAnnouncement": "{title}をリストの末尾に追加しました。",
+                "full": "フォルダが満杯です。曲を削除すると追加できます。",
+                "serverError": "IR検索を読み込めなかったため、難易度表の結果のみ表示されます。",
+                "retry": "再試行",
+                "resultsLabel": "検索結果"
+            },
+            "changes": {
+                "added": "追加 {count}",
+                "removed": "削除 {count}",
+                "reordered": "順序",
+                "notes": "メモ {count}",
+                "renamed": "名前",
+                "description": "説明"
+            },
+            "editor": {
+                "headerDirty": "{items} · 未保存の変更 {changes}件",
+                "headerClean": "{items} · {updated} 更新",
+                "saved": "保存しました。R-BMSは次回ログイン時に変更されたフォルダを読み込みます。",
+                "imported": "{count, number}曲をリストの末尾に追加しました。保存するとR-BMSに反映されます。",
+                "importFromTable": "表からインポート",
+                "addCharts": "曲を追加",
+                "saving": "保存中",
+                "save": "保存",
+                "folderMenu": "フォルダメニュー",
+                "editMeta": "名前と説明を編集",
+                "revertChanges": "変更を元に戻す",
+                "deleteFolder": "フォルダを削除",
+                "saveFailed": "保存できませんでした",
+                "saveFailedDescription": "{error}変更はこの画面にそのまま残っています。",
+                "unsaved": "未保存 · {changes}",
+                "revert": "元に戻す",
+                "emptyTitle": "曲がありません",
+                "emptyDescription": "曲を探して追加するか、発狂難易度表からレベルごとインポートしてください。追加後に保存するとR-BMSに表示されます。",
+                "listLabel": "{name}の曲",
+                "sheetDescription": "追加した曲はリストの末尾に付き、保存するとR-BMSに反映されます。",
+                "metaDescription": "保存ボタンを押すと反映されます。",
+                "apply": "適用",
+                "leaveTitle": "未保存の変更があります",
+                "leaveDescription": "このまま移動すると、変更{count}件({summary})が失われます。",
+                "leaveConfirm": "保存せずに移動",
+                "leaveCancel": "編集を続ける"
+            },
+            "list": {
+                "created": "フォルダ「{name}」を作成しました。",
+                "updated": "名前と説明を更新しました。",
+                "newFolder": "新しいフォルダ",
+                "pageTitle": "マイフォルダ",
+                "pageDescription": "R-BMSの選曲画面に表のように表示される曲のまとまり",
+                "loading": "フォルダを読み込み中",
+                "emptyDescription": "フォルダを作成して曲を追加すると、R-BMSにログインしたときに選曲画面のMY FOLDERSの下に表示されます。発狂難易度表から曲を選んで追加することもできます。",
+                "createFirst": "最初のフォルダを作成",
+                "viewInsaneTable": "発狂難易度表を見る",
+                "listLabel": "マイフォルダ一覧",
+                "createDescription": "名前はR-BMSの選曲画面にそのまま表示されます。曲は作成後に編集画面で追加します。",
+                "create": "作成",
+                "edit": "変更する"
+            }
+        },
+        "table": {
+            "copyTableUrl": "表のURLをコピー",
+            "copiedTableUrl": "表のURLをコピーしました。R-BMSの難易度表設定に貼り付けてください。",
+            "source": "出典 {name}({maker})",
+            "snapshotDescription": "{levels} · {count, number}曲 · 更新 {updated}",
+            "catalog": {
+                "intro": "表のURLをR-BMSの難易度表設定に入れると、選曲画面にレベル別フォルダとして表示されます。既定の表はR-BMSを初めて起動したときに登録されます。",
+                "bundledHeading": "既定の表",
+                "serverHeading": "サーバーの表",
+                "serverLoading": "サーバーの表を読み込み中"
+            },
+            "sidebar": {
+                "heading": "表の情報",
+                "updated": "更新",
+                "chartsAndLevels": "曲 · レベル"
+            },
+            "list": {
+                "loading": "難易度表一覧を読み込み中",
+                "loadError": "表一覧を読み込めませんでした",
+                "empty": "サーバーに個別に登録されたIR難易度表はまだありません。",
+                "listLabel": "サーバーの表一覧",
+                "stats": "譜面 {charts, number} · フォルダ {folders, number} · コース {courses, number}"
+            },
+            "detail": {
+                "pageTitle": "難易度表",
+                "notFoundTitle": "難易度表が見つかりません",
+                "notFoundDescription": "このアドレスで登録された表はありません。",
+                "notFoundAction": "難易度表一覧",
+                "loadError": "表を読み込めませんでした",
+                "summary": "フォルダ {folders, number}個 · コース {courses, number}個",
+                "emptyFolders": "フォルダがありません",
+                "folderTitle": "{name} ({count, number})",
+                "folderCaption": "{name}フォルダの譜面"
+            },
+            "chartDetails": {
+                "addOnNamed": "差分: {name}",
+                "addOn": "差分",
+                "untitled": "タイトルなし",
+                "noArtist": "アーティスト情報なし",
+                "sources": "入手先",
+                "mainAndAddOn": "本編 · 差分",
+                "main": "本編",
+                "noSources": "この表には入手先が記載されていません。",
+                "sourcesNote": "作者が示したアドレスにリンクします。古いアドレスは開けない場合があります。",
+                "bestRecord": "自分の最高記録",
+                "copyMd5": "md5をコピー",
+                "chartRanking": "譜面ランキング",
+                "playerCount": "{count, number}人",
+                "serverCheckFailed": "サーバーの譜面情報を確認できませんでした。",
+                "noServerRecord": "サーバーにはこの譜面の記録がまだありません。"
+            },
+            "workspace": {
+                "all": "すべて",
+                "sorts": {
+                    "table": "元の順",
+                    "title": "曲名順",
+                    "lamp": "ランプが低い順",
+                    "rate": "達成率が低い順"
+                },
+                "lampFilters": {
+                    "all": "すべてのランプ",
+                    "noplay": "未プレー",
+                    "failed": "FAILED",
+                    "unclear": "未クリア (未プレーを含む)",
+                    "cleared": "クリア (ASSIST以上)",
+                    "easy": "EASY以上",
+                    "clear": "CLEAR以上",
+                    "hard": "HARD以上",
+                    "exhard": "EX HARD以上",
+                    "fullcombo": "FULL COMBO以上"
+                },
+                "signedOutLampHint": "ログインするとランプで絞り込めます。",
+                "loginPrompt": "ログインすると、レベルごとのランプ分布と、カードごとの自分のランプ・ランクが表示されます。",
+                "signIn": "ログイン",
+                "recordsError": "自分の記録を読み込めませんでした。表はそのまま閲覧できます。",
+                "retry": "再試行",
+                "searchLabel": "曲を探す",
+                "searchPlaceholder": "曲名 · アーティスト · md5",
+                "searchAria": "曲名、アーティスト、またはmd5で検索",
+                "filter": "フィルター",
+                "filtersApplied": "{count}件適用中",
+                "filterDescription": "レベル範囲、ランプ、並び順を選びます。変更するとすぐに適用されます。",
+                "shownOfTotal": "{shown, number} / {total, number}曲",
+                "chartCount": "{count, number}曲",
+                "reset": "リセット",
+                "showResults": "結果を見る",
+                "expandAll": "すべてのレベルを展開",
+                "collapseAll": "すべてのレベルを折りたたむ",
+                "emptyTitle": "条件に合う曲がありません",
+                "emptyDescription": "検索キーワードを短くするか、フィルターを解除してみてください。",
+                "resetFilters": "フィルターをリセット",
+                "gridLabel": "{level}の曲"
+            }
+        },
+        "guide": {
+            "intro": "R-BMS プレーヤーは、ゲーム内でIR連携をすべて完了できます。選曲画面でTabキーを押してSETTINGSを開き、NETWORKタブに移動すると、サーバーアドレス、アカウント、同期、ライバルをすべて設定できます。",
+            "advancedLabel": "上級 (Advanced)",
+            "nextSteps": {
+                "label": "次のステップ",
+                "signup": "アカウントを作成",
+                "login": "ログイン",
+                "apiToken": "APIトークンを発行"
+            },
+            "toc": {
+                "label": "ガイドの目次",
+                "title": "目次"
+            },
+            "connect": {
+                "title": "1. サーバーに接続 (Connect)",
+                "body": "選曲画面でTabキーを押すとSETTINGSが開きます。上部のタブからNETWORKを選び、SERVER URL行でEnterキーまたは右方向キーを押すと、その場でアドレスを入力できます。Enterキーで確定、Escキーでキャンセルします。アドレスを空にするとオフラインで動作します。",
+                "steps": {
+                    "open": "選曲画面でTab → SETTINGS",
+                    "network": "TabキーでNETWORKタブを選択 (PLAY · GAUGE · JUDGE · DISPLAY · INPUT · NETWORK)",
+                    "server": "SERVER URL行でEnter → {url}を入力 → Enter",
+                    "player": "PLAYER ID行に使用するアカウントIDを入力 (初期値はguest)",
+                    "close": "EscキーでSETTINGSを閉じると保存されます"
+                },
+                "code": "SERVER URL   {url}\nPLAYER ID    '<アカウントID>'"
+            },
+            "account": {
+                "title": "2. アカウント (Account)",
+                "body": "NETWORKタブのEMAIL · PASSWORD行を入力してから、REGISTERで登録するかLOGINでログインします。PASSWORDは入力中も*でのみ表示され、設定ファイルには保存されず、ログインや登録で使用された直後にメモリから消去されます。成功するとトークンとログインIDがローカル設定に保存され、PLAYER IDはサーバーが返したログインIDに合わせられます。",
+                "rows": {
+                    "playerId": {
+                        "label": "PLAYER ID",
+                        "description": "サーバーアカウントのログインIDであり、ランキングに表示される識別子です。LOGIN · REGISTERはこの値をIDとして使用します。"
+                    },
+                    "email": {
+                        "label": "EMAIL",
+                        "description": "REGISTERでのみ使用します。ログインの認証には使われません。"
+                    },
+                    "password": {
+                        "label": "PASSWORD",
+                        "description": "マスク入力で、保存されません。値がない場合は(not set)と表示されます。"
+                    },
+                    "login": {
+                        "label": "LOGIN",
+                        "description": "PLAYER ID + PASSWORDでバックグラウンドログインします。成功するとトークンの保存 · スコアサーバーの再構成 · ライバル一覧の更新まで続けて行われます。"
+                    },
+                    "register": {
+                        "label": "REGISTER",
+                        "description": "PLAYER ID · EMAIL · PASSWORDで登録します。成功後の動作はLOGINと同じです。"
+                    },
+                    "logout": {
+                        "label": "LOGOUT",
+                        "description": "トークンとログインID、保持中のパスワードを消去します。PLAYER IDは残るため、再ログインは1回の入力で済みます。"
+                    },
+                    "account": {
+                        "label": "ACCOUNT",
+                        "description": "現在の状態を表示する読み取り専用の行です。guest / logging in... / logged in as '<id>' / login failed: '<エラー>' / session expired: '<エラー>' などが表示されます。"
+                    }
+                }
+            },
+            "ranked": {
+                "title": "3. ランキングに反映されるプレー (Playing ranked)",
+                "body": "プレーが終わると、結果画面の左側にIR結果が表示されます。サーバーが受理するとIR: RANK #'<順位>'またはIR: SENTが、自己ベストを更新するとNEW BESTが一緒に表示されます。以下の条件に当てはまるプレーは、送信自体をスキップするかUNRANKEDとして記録され、ランキングから外れます。人が行ったプレーはアシストがあってもサーバーに記録が残り、コースも同じです。SCRATCH AUTOのプレーだけはランキングに載りますが、別に集計されます。",
+                "rows": {
+                    "skipped": {
+                        "label": "autoplay · リプレイ再生",
+                        "description": "記録の対象ではないため送信しません。結果画面にIR: SKIPPED (autoplay)またはIR: SKIPPED (replay playback)が表示されます。"
+                    },
+                    "widenedJudge": {
+                        "label": "判定幅の拡大",
+                        "description": "JUDGE WIDTHまたはLNマージンを100より広く設定したプレーは送信されて記録は残りますが、ランキングとサーバーの最高記録から外れます (UNRANKED: widened judge または assist options)。そのようなステージが1つでも含まれるコースも同じです。"
+                    },
+                    "scratchAuto": {
+                        "label": "SCRATCH AUTO",
+                        "description": "SCRATCH AUTOで行ったプレーは、ターンテーブルのノーツを判定から除いて送信され、ランキングに載ります。サーバーは通常プレーの最高記録とSCRATCH AUTOプレーの最高記録を別々に保存します。Webのランキング一覧は初期状態で「SCRATCH AUTOを含める」がオンになっており、プレーヤーごとに通常プレーとSCRATCH AUTOプレーのうち高い方の記録をA-SCRの印付きで表示し、「SCRATCH AUTOを含める」をオフにすると通常プレーのみを表示します。結果画面の順位はそのプレーが属する一覧が基準になるため、IR: RANK #'<順位>' (SCRATCH AUTO)と表示されます。選曲のランキングパネルは通常プレーのみの一覧を使います。SCRATCH AUTOのステージが1つでも含まれるコースも同じです。判定幅の拡大と併用したプレーは、判定幅の拡大のためUNRANKEDになります。"
+                    },
+                    "assist": {
+                        "label": "アシストオプション · guest送信",
+                        "description": "サーバーが受理しても、ランキングから除外される場合があります。その場合はUNRANKED: assist options, guest submissionのように、サーバーが返した理由がそのまま表示されます。"
+                    }
+                },
+                "code": "IR: RANK #12\nNEW BEST\nREPLAY UPLOADED"
+            },
+            "rankingPanel": {
+                "title": "4. 選曲ランキングパネル (IR RANKING)",
+                "body": "選曲画面でIキーを押すと、右側にIR RANKINGパネルが開き、フォーカスが移ります。上下キーで行を移動し、Enterキーでリプレイを再生し、I · Esc · 左方向キーで閉じます。フォーカスした譜面にしばらくとどまると、ランキング上位10人、自分のベスト、ライバルの記録、リプレイ一覧をまとめて取得し、譜面ごとにキャッシュします。",
+                "rows": {
+                    "layout": {
+                        "label": "行の構成",
+                        "description": "順位 · プレーヤー名 · EXスコア · クリアランプの順に表示され、サーバーが判定の詳細を返した場合はF'<fast>'/S'<slow>'が、ダウンロードできるリプレイがある場合はREPが右側に付きます。"
+                    },
+                    "youRival": {
+                        "label": "YOU · RIVAL行",
+                        "description": "ランキングの下に自分のベストを表示するYOU行が、その下にRIVAL '<プレーヤーID>'行が続きます。記録がない場合は、順位とスコアが-で表示されます。"
+                    },
+                    "replay": {
+                        "label": "REP再生",
+                        "description": "REPが付いた行でEnterキーを押すと、リプレイをダウンロードしてすぐに再生します。リプレイがない行ではno replay for that rowと表示されます。"
+                    },
+                    "status": {
+                        "label": "ステータスメッセージ",
+                        "description": "IR OFF - SET SERVER URL IN SETTINGS · SELECT A CHART · LOADING... · NO SCORES YET · ERROR: '<エラー>'のいずれかが1行で表示されます。"
+                    }
+                }
+            },
+            "replay": {
+                "title": "5. リプレイのアップロード (Replays)",
+                "body": "NETWORKタブのAUTO UPLOAD REPLAYをON (初期値はON) にしておくと、スコアが正常に受理され、ランキング除外の理由がない場合にリプレイも一緒にアップロードされます。結果画面にREPLAY UPLOADEDまたはREPLAY ERROR: '<エラー>'が表示されます。アップロードされたリプレイは、ランキングパネルのREP行から誰でもダウンロードして再生できます。",
+                "rows": {
+                    "autoUpload": {
+                        "label": "AUTO UPLOAD REPLAY",
+                        "description": "左右の方向キー · Enter · クリックでON / OFFを切り替え、すぐに保存されます。"
+                    },
+                    "condition": {
+                        "label": "アップロードの条件",
+                        "description": "ログイン状態で、そのプレーが実際にリプレイを保存しており、スコアが受理され、ランキング除外のフラグがないことが必要です。"
+                    }
+                }
+            },
+            "sync": {
+                "title": "6. 設定の同期 (Settings sync)",
+                "body": "SYNC SETTINGSをON (初期値はOFF) にすると、プレー設定とキー配置をサーバーに保管できます。UPLOAD SETTINGS NOWで現在の設定をアップロードし、DOWNLOAD SETTINGS NOWでダウンロードして適用します。別の端末で先にアップロードされた内容がある場合はconflict: server newer, download firstと表示されるので、先にダウンロードしてから再度アップロードしてください。",
+                "rows": {
+                    "uploaded": {
+                        "label": "アップロードされるもの",
+                        "description": "プレー設定とキー配置です。トークン · ログインID · メールアドレス · パスワードは決してアップロードされません。"
+                    },
+                    "downloaded": {
+                        "label": "ダウンロード時",
+                        "description": "プレー設定とキー配置のみが上書きされます。SERVER URL · PLAYER ID · 曲フォルダ · フォントパスなどの端末ごとの値はそのまま維持されます。"
+                    },
+                    "requirement": {
+                        "label": "必要な条件",
+                        "description": "SERVER URLが設定済みで、ログインしている必要があります。そうでない場合は、ステータス行にset SERVER URL firstまたはlog in firstの案内が表示されます。"
+                    }
+                }
+            },
+            "rivals": {
+                "title": "7. ライバル (Rivals)",
+                "body": "NETWORKタブの一番下にあるRIVALS行でEnterキーを押すと、ライバル一覧が開きます。+ ADD RIVAL (PLAYER ID)行でEnterキーを押して相手のPLAYER IDを入力し、Dキーで選択したライバルを削除します。Escキーで閉じると設定ファイルに保存され、ログイン中であればサーバーにも一覧全体が反映されます。",
+                "rows": {
+                    "controls": {
+                        "label": "操作",
+                        "description": "UP DOWN 移動 · ENTER 追加 · D 削除 · ESC 保存して閉じる。空のIDと重複したIDは無視されます。"
+                    },
+                    "sync": {
+                        "label": "同期",
+                        "description": "ログイン · 登録の直後と、保存済みのトークンがある状態での起動時に、サーバーの一覧で更新されます。"
+                    },
+                    "display": {
+                        "label": "表示",
+                        "description": "登録したライバルは、選曲のランキングパネルにRIVAL '<プレーヤーID>'行として一緒に表示されます。"
+                    }
+                }
+            },
+            "apiToken": {
+                "title": "8. 他のツール用APIトークン (Advanced)",
+                "body": "ゲームクライアントは、上記のLOGINだけで十分です。自作のスクリプトや外部ツールからこのIRを呼び出す場合は、Web設定画面のAPIトークンタブでトークンを発行し、Authorizationヘッダーに載せて送ってください。平文のトークンは発行直後に一度だけ表示されるため、その場で保存する必要があります。不要になったトークンは一覧から破棄します。",
+                "code": "curl -H 'Authorization: Bearer rbms_'<発行されたトークン>''' {url}/auth/me"
+            },
+            "cliOverrides": {
+                "title": "9. 起動引数による上書き (Advanced)",
+                "body": "通常は必要ありません。保存済みの設定を先に適用したうえで、その起動時だけ値を変えたい場合に、--serverと--playerでサーバーアドレスとプレーヤーIDを上書きできます。",
+                "code": "rbms-player --server {url} --player '<プレーヤーID>'"
+            }
+        }
+    },
+    "pages": {
+        "site": {
+            "tagline": "BMSプレーヤーのスコアサーバー",
+            "description": "R-BMSプレーヤーのスコアサーバー。譜面ごとのランキング、プレーヤーの記録、難易度表を見られます。"
+        },
+        "shared": {
+            "retry": "もう一度試す",
+            "cancel": "キャンセル",
+            "loading": "読み込み中",
+            "untitled": "タイトル未登録",
+            "untitledWithHash": "タイトル未登録 {hash}",
+            "artistMissing": "アーティスト未登録",
+            "songCount": "{count, number}曲"
+        },
+        "pagination": {
+            "navigation": "ページ移動",
+            "previous": "前のページ",
+            "next": "次のページ",
+            "previousShort": "前へ",
+            "nextShort": "次へ",
+            "more": "他のページ"
+        },
+        "copyButton": {
+            "copied": "コピーしました。",
+            "failed": "コピーできませんでした。手動で選択してコピーしてください。"
+        },
+        "errors": {
+            "unknown": "リクエストを処理できませんでした。"
+        },
+        "auth": {
+            "signInFailed": "IDまたはパスワードが正しくありません。",
+            "signOutFailed": "ログアウトできませんでした。しばらくしてからもう一度お試しください。"
+        },
+        "state": {
+            "requestFailed": "リクエストに失敗しました。しばらくしてからもう一度お試しください。",
+            "queryErrorTitle": "検索式を解釈できません",
+            "notFound": {
+                "title": "ページが見つかりません",
+                "description": "アドレスが変わったか、存在しないページです。",
+                "home": "ホームへ"
+            }
+        },
+        "scratchAuto": {
+            "badgeTitle": "SCRATCH AUTOでプレーした記録",
+            "toggle": "SCRATCH AUTOを含める"
+        },
+        "route": {
+            "home": {
+                "title": "ホーム",
+                "description": "R-BMSプレーヤーのスコアサーバー",
+                "serverStatus": "サーバーの状況",
+                "serverStatusLoading": "サーバーの状況を読み込み中",
+                "recentActivity": "最近の活動",
+                "recentActivityLoading": "最近の活動を読み込み中"
+            },
+            "admin": {
+                "title": "管理"
+            },
+            "adminAi": {
+                "title": "AIの上限",
+                "metaDescription": "AI呼び出しのユーザー別上限。",
+                "description": "ユーザー別のAI呼び出し上限"
+            },
+            "adminBuilds": {
+                "title": "ビルド管理",
+                "metaDescription": "クライアントビルドの許可リスト。",
+                "description": "ランキングに反映するクライアントビルド",
+                "loading": "ビルド一覧を読み込み中"
+            },
+            "ai": {
+                "metaDescription": "自分のAIキーで記録を解釈する機能の集まり。",
+                "description": "自分のキーで記録を解釈します"
+            },
+            "aiPlay": {
+                "title": "プレーコーチ",
+                "metaDescription": "自分のプレーを区間ごとに見て、別のプレーと比較します。"
+            },
+            "aiTraining": {
+                "title": "トレーニング譜面",
+                "metaDescription": "AIの弱点分析で作ったトレーニング譜面1件の区間とプレー結果を見ます。"
+            },
+            "chart": {
+                "title": "譜面",
+                "fallbackTitle": "譜面 {hash}",
+                "metaDescription": "{subject}のR-BMSランキング。"
+            },
+            "courseDetail": {
+                "title": "コース",
+                "metaDescription": "{name}の構成譜面とR-BMSランキング。"
+            },
+            "courses": {
+                "title": "コース",
+                "metaDescription": "R-BMSに登録されたGENOSIDE 2018の段位コースとStella・Satelliteの表コース、各コースの出典。",
+                "description": "登録されたコースと出典",
+                "loading": "コースを読み込み中"
+            },
+            "folderEditor": {
+                "title": "フォルダの編集",
+                "loadingTitle": "フォルダ",
+                "metaDescription": "自分の曲フォルダの曲と順序を編集します。"
+            },
+            "folders": {
+                "title": "マイフォルダ",
+                "metaDescription": "R-BMSの選曲画面に表示される自分の曲フォルダ。",
+                "description": "R-BMSの選曲画面に表のように表示される曲のまとまり"
+            },
+            "leaderboards": {
+                "title": "ランキング",
+                "metaDescription": "R-BMSスコアサーバーのプレーヤー総合ランキング。",
+                "description": "プレーヤー総合ランキング",
+                "loading": "ランキングを読み込み中"
+            },
+            "player": {
+                "title": "プレーヤー",
+                "metaDescription": "{name}(@{id})のR-BMS記録とランプ分布。"
+            },
+            "replay": {
+                "title": "リプレイ",
+                "metaDescription": "R-BMSリプレイの入力記録。"
+            },
+            "search": {
+                "title": "譜面検索",
+                "metaDescription": "R-BMSスコアサーバーに登録された譜面を、タイトル、アーティスト、モード、レベルで探します。",
+                "description": "タイトル・アーティスト・モード・レベルで譜面を探す",
+                "loading": "譜面検索を読み込み中"
+            },
+            "settings": {
+                "title": "設定",
+                "metaDescription": "プロフィール、APIトークン、同期、ライバルの設定。",
+                "description": "プロフィール・APIトークン・同期・ライバル",
+                "loading": "設定を読み込み中"
+            },
+            "tableDetail": {
+                "title": "難易度表",
+                "metaDescription": "{name}難易度表の譜面一覧。"
+            },
+            "insane1": {
+                "metaDescription": "発狂BMS難易度表(★1 ~ ★25)。表のURLとしてR-BMSに登録すると、レベル別に自分のランプを確認できます。"
+            },
+            "tableSnapshot": {
+                "metaDescription": "{name}難易度表。表のURLとしてR-BMSに登録すると、レベル別に自分のランプを確認できます。"
+            },
+            "tables": {
+                "title": "難易度表",
+                "metaDescription": "R-BMSに標準で登録されているBMS難易度表と、スコアサーバーが提供する表。",
+                "description": "R-BMSに標準で登録されている表とサーバーが提供する表",
+                "loading": "難易度表を読み込み中"
+            },
+            "guide": {
+                "title": "ガイド",
+                "metaDescription": "R-BMSプレーヤーをスコアサーバーに接続する方法：サーバーのアドレス、アカウント、ランキング、リプレイ、設定の同期、ライバル。",
+                "description": "ゲーム内からスコアサーバーに接続する"
+            },
+            "login": {
+                "title": "ログイン",
+                "metaDescription": "R-BMSアカウントでログインします。",
+                "description": "登録時に決めたIDとパスワードでログインします。"
+            },
+            "signup": {
+                "title": "新規登録",
+                "metaDescription": "R-BMSアカウントを作成します。",
+                "description": "R-BMSアカウントを作成します。IDはランキングに表示されるプレーヤーIDとして使われます。"
+            },
+            "notFound": {
+                "title": "見つかりません",
+                "description": "アドレスが変わったか、存在しないページです。"
+            },
+            "error": {
+                "title": "エラー",
+                "heading": "問題が発生しました",
+                "description": "しばらくしてからもう一度お試しください。"
+            }
+        },
+        "ai": {
+            "patternTag": {
+                "chord_2": "2鍵同時押し",
+                "chord_3": "3鍵同時押し",
+                "chord_4plus": "4鍵以上の同時押し",
+                "jack": "連打",
+                "trill": "トリル",
+                "stair": "階段",
+                "stream": "連続乱打",
+                "scratch_solo": "単独スクラッチ",
+                "scratch_chord": "スクラッチ同時押し",
+                "scratch_mixed": "スクラッチ混じり",
+                "with_scratch": "スクラッチ横の鍵盤",
+                "scratch_run": "スクラッチ連続",
+                "ln_head": "LN始点",
+                "ln_end": "LN終点",
+                "ln_hold_hit": "LNを押したまま打つ",
+                "ln_release_then_hit": "LNを離した後に打つ",
+                "soflan": "ソフラン",
+                "dense": "高密度",
+                "mine_near": "地雷付近"
+            },
+            "evidence": {
+                "strong": "根拠十分",
+                "uncertain": "不確か",
+                "insufficient": "サンプル不足"
+            },
+            "failureKind": {
+                "invalid_key": "キーが拒否された",
+                "forbidden": "キーの権限またはモデルへのアクセスを確認してください",
+                "model_unavailable": "モデルが存在しないか提供終了",
+                "quota": "残高または支出上限に到達",
+                "rate_limited": "リクエスト上限超過",
+                "unavailable": "プロバイダーに接続できません",
+                "refused": "回答を拒否",
+                "truncated": "出力が途切れた",
+                "invalid_output": "出力形式エラー",
+                "bad_request": "リクエスト形式エラー"
+            },
+            "dataNotice": "{reason}この状態ではAIを呼び出しません。",
+            "dataNeed": {
+                "fallback": "解釈する記録がまだ足りません。",
+                "table_records": "難易度表の曲の記録がまだありません。表の曲を何回かプレーしてから、もう一度開いてください。",
+                "candidates": "現在の記録では選べる候補曲がありません。",
+                "chart_patterns": "このパターンで選べる曲別パターンデータがまだありません。",
+                "goal_reached": "すでに達成した目標です。",
+                "remaining_charts": "残りの曲はありません。",
+                "table": "目標の難易度表が見つかりません。",
+                "week_plays": "この週のプレーはありません。",
+                "recent_plays": "最近のプレーが10回未満です。さらにプレーしてから、もう一度開いてください。",
+                "traced_plays": "判定データ(新しいクライアントでプレーした回のノート単位の記録。レポートは7KEYS SPのプレーのみ)が5回未満です。あと何回かプレーしてから、もう一度開いてください。",
+                "play_trace": "このプレーには判定データがありません(古いクライアントでプレーしたか、アップロードをオフにしたプレー)。スコア記録のみ表示されます。",
+                "play_metrics": "このプレーは7KEYS SPのプレーではないため、区間分析がありません。",
+                "comparable_play": "区間を比べられるプレーがありません。判定の合計のみ比較します。",
+                "weakness_profile": "この弱点は弱点プロフィールにありません。判定データのあるプレーを増やし、弱点プロフィールに出た弱点から選び直してください。"
+            },
+            "failureNotice": {
+                "title": "AI呼び出しに失敗しました",
+                "fallback": "AIリクエストを処理できませんでした。しばらくしてからもう一度お試しください。",
+                "retryAfter": "プロバイダーから{seconds}秒後に再試行するよう通知がありました。",
+                "reselectModel": "設定でモデルを選び直してください。",
+                "openSettings": "AI設定を開く"
+            },
+            "interpret": {
+                "generating": "AIが作成中",
+                "regenerate": "AI解釈を作り直す",
+                "generate": "AI解釈を作成",
+                "hint": "ボタンを押したときだけ、自分のキーで1回呼び出します。同じ入力なら保存済みの解釈を使います。"
+            },
+            "interpretationMeta": {
+                "cached": "保存済みの解釈",
+                "stale": "記録や設定が変わりました · 作り直せます"
+            },
+            "keyForm": {
+                "description": "登録すると入力欄がすぐに空になり、キーが画面に再表示されることはありません。"
+            },
+            "modelIdForm": {
+                "description": "一覧を取得できない場合は、プロバイダーのコンソールに表示されるモデルidをそのまま入力してください。誤ったidは呼び出し時に失敗します。",
+                "submit": "このモデルを使う"
+            },
+            "modelSelect": {
+                "label": "モデル",
+                "placeholder": "モデルを選択",
+                "unverified": "形式対応は未確認",
+                "unsupported": "形式未対応"
+            },
+            "principle": {
+                "title": "AI解釈の原則",
+                "computed": "数字、表、グラフはサーバーが計算した結果です。同じ記録なら常に同じ値になります。",
+                "interpretation": "文章の解釈だけをAIが作成し、どのプロバイダーとモデルが作成したかを併せて表示します。",
+                "onRequest": "AIは自分で要求したときだけ呼び出されます。呼び出しには自分のキーと使用上限が使われ、同じ入力には保存済みの結果が再表示されます。"
+            },
+            "providerNotice": {
+                "title": "キーの保管と費用について",
+                "storage": "キーはこのサーバーに暗号化して保管し、AI呼び出しにのみ使います。プロバイダーのコンソールからいつでも取り消せます。",
+                "billing": "AI呼び出しは自分で要求したときだけ行われ、費用は自分のプロバイダーアカウントに請求されます。プロバイダーのコンソールで支出上限を設定することをおすすめします。"
+            },
+            "segmentChart": {
+                "bpBySegment": "区間別BP",
+                "bpRunStart": "BAD・POOR 連続の始まり"
+            },
+            "setup": {
+                "no_key": {
+                    "title": "登録されたAIキーがありません",
+                    "description": "設定でAnthropic、OpenAI、Ollama CloudのいずれかのAPIキーを登録すると、AI解釈を使えます。",
+                    "action": "AIキーを登録する"
+                },
+                "no_model": {
+                    "title": "使用するモデルが選択されていません",
+                    "description": "キーは登録されています。設定でモデルを選ぶと、AI解釈を使えます。",
+                    "action": "モデルを選ぶ"
+                }
+            },
+            "tokenUsage": "入力{input, number} · 出力{output, number}トークン(キャッシュ{cached, number})",
+            "usageMeter": {
+                "unlimited": "{used, number} {unit} · 制限なし",
+                "rate": "{label}の使用率"
+            },
+            "credential": {
+                "key": "キー",
+                "registered": "登録",
+                "lastValidated": "最終検証",
+                "notValidated": "未検証"
+            },
+            "goalForm": {
+                "ariaLabel": "新しい目標",
+                "kind": "目標の種類",
+                "level": "レベル",
+                "lamp": "ランプ",
+                "lampOrAbove": "{lamp}以上",
+                "count": "曲数",
+                "md5": "譜面md5",
+                "md5Placeholder": "表の曲のmd5",
+                "exRate": "目標EX率(%)",
+                "submit": "目標を追加",
+                "goalKind": {
+                    "lamp_count_at_level": "レベルでランプN曲",
+                    "clear_all_level": "レベルの全曲クリア",
+                    "ex_rate_on_chart": "1曲のEX率",
+                    "weakness_residual": "弱点の残差を上げる",
+                    "density_limit": "密度限界(NPS)を上げる"
+                },
+                "weaknessKey": "弱点",
+                "targetResidual": "目標の残差(%p、{min}~{max})",
+                "targetNps": "目標の密度限界(NPS、{min}~{max})",
+                "noWeaknessKeys": "目標にできる弱点がまだありません。弱点プロフィールに EX で測る弱点が出ると選べます。"
+            },
+            "insightTone": {
+                "strength": "強み",
+                "weakness": "弱点",
+                "neutral": "参考"
+            },
+            "compareTotals": {
+                "play": "プレー",
+                "lamp": "ランプ",
+                "thisPlay": "このプレー",
+                "comparedPlay": "比較プレー"
+            },
+            "practiceFolder": {
+                "created": "練習フォルダ「{name}」を作成しました",
+                "updated": "練習フォルダ「{name}」を更新しました"
+            },
+            "weaknessKind": {
+                "solo": "{tag} 単独",
+                "combo": "{first} + {second}",
+                "timing": "{tag} のタイミング",
+                "bp_context": "ミス連続直前の {tag}",
+                "gauge_context": "ゲージ急落中の {tag}",
+                "lane": "{lane}番レーン",
+                "laneScratch": "スクラッチレーン",
+                "hand": {
+                    "left": "左手(1~3鍵)",
+                    "shared": "4鍵",
+                    "right": "右手(5~7鍵)",
+                    "scratch": "スクラッチ"
+                },
+                "bpm": "BPM {band}",
+                "soflan": {
+                    "after": "ソフラン直後",
+                    "settled": "ソフラン後の安定区間"
+                },
+                "density": {
+                    "limit": "密度限界",
+                    "sustained": "持続密度"
+                },
+                "fatigue": "曲後半の体力"
+            },
+            "profile": {
+                "title": "弱点プロフィール",
+                "loading": "弱点プロフィールを計算中",
+                "loadError": "弱点プロフィールを読み込めませんでした",
+                "emptyTitle": "まだ分析されたプレーがありません",
+                "emptyDescription": "新しいクライアントで 7KEYS SP をプレーすると判定データがたまり、ここに苦手なパターンと耐えられない密度が表示されます。",
+                "intro": "直近 {days, number}日間の判定データがある 7KEYS のプレー {plays}回・譜面 {charts}個・ノーツ {notes}個から計算しました。AI は呼びません。",
+                "windowNotes": "SCRATCH AUTO のプレー {auto, number}回(密度・スクラッチの項目からは除外)・トレーニング譜面のプレー {training, number}回・再計算待ちの旧分析 {stale, number}回",
+                "trainingClusterNote": "トレーニング譜面のプレーは譜面が違っても一つのまとまりとして数えます。トレーニング譜面だけを多くプレーしても標本の譜面数は一つしか増えないため、トレーニングの効果は通常の譜面のプレーで確かめられます。",
+                "densityTitle": "密度限界",
+                "densityInsufficient": "密度の区間ごとのノーツと譜面が足りず、密度限界を描けません。",
+                "densitySummary": "快適な密度 {comfort}・EX 限界 {limitEx}・BP 限界 {limitBp}",
+                "densitySeen": "プレーした最も高い密度の区間 {maxSeen}・2秒の最高密度 {peak}・基準 EX {baseline}",
+                "noCeiling": "これまでプレーした密度では EX が限界まで下がっていません。より密度の高い譜面をプレーすると限界が見えます。",
+                "sustained": "同じ密度で続く区間 − 短く集中する区間の EX {value}",
+                "densityChartLabel": "密度別の EX 率グラフ。快適な密度 {comfort}、EX 限界 {limitEx}、BP 限界 {limitBp}、プレーした最も高い密度 {maxSeen}。",
+                "none": "なし",
+                "npsValue": "{nps} NPS",
+                "chart": {
+                    "comfort": "快適",
+                    "limitEx": "EX 限界",
+                    "limitBp": "BP 限界"
+                },
+                "weaknessesTitle": "弱点",
+                "weaknessesEmpty": "根拠が十分な弱点はまだありません。プレーが増えると検定を通った弱点がここに出ます。",
+                "strengthsTitle": "強み",
+                "tagsTitle": "パターン別の残差",
+                "timingTitle": "パターン別のタイミング(自分の平均との差)",
+                "comboTitle": "パターンの組み合わせ",
+                "comboHint": "二つのパターンが一緒に出るときに EX を失う度合いです。濃いほど多く失い、太い枠は根拠が十分な弱点です。空のマスは標本が足りない組み合わせです。",
+                "comboCaption": "パターンの組み合わせ別の EX 残差",
+                "comboCell": "{first} + {second}: {value}、{evidence}",
+                "handTitle": "手・レーンのバランス",
+                "handsLabel": "手別",
+                "lanesLabel": "レーン別",
+                "handRow": "EX {residual}・BP {bp}・平均誤差 {timing}",
+                "contextTitle": "崩れる文脈",
+                "contextEmpty": "目立つパターンはありません。",
+                "contextNotes": "ノーツ {notes}個",
+                "bpRunsLine": "譜面ごとの最長 BAD・POOR 連続の平均 {longest}・立て直すまでのノーツの中央値 {recovery}",
+                "gaugeLine": "1プレーあたりのゲージ急落 {drops}回・急落区間の平均密度 {dropNps} NPS(全体 {overallNps} NPS)",
+                "bpContextLabel": "BAD・POOR 連続直前のパターン",
+                "gaugeContextLabel": "ゲージ急落中のパターン",
+                "soflanLine": "ソフラン {events}回のうち HI-SPEED を合わせた割合 {share}",
+                "fatigueLine": "曲後半の体力 {value}",
+                "sampleLevel": {
+                    "high": "標本 多い",
+                    "medium": "標本 普通",
+                    "low": "標本 少ない",
+                    "insufficient": "標本不足"
+                },
+                "itemSample": "ノーツ {notes}・譜面 {charts}・{plays}回",
+                "trend": "直近30日 {delta}",
+                "folderLink": "練習フォルダ",
+                "folderLinkLabel": "{name} の練習フォルダを作る",
+                "trainingLink": "トレーニング譜面",
+                "trainingLinkLabel": "{name} のトレーニング譜面を作る",
+                "timingRow": "{deviation}(±{sd} ms、FAST {fast}%)"
+            },
+            "training": {
+                "title": "トレーニング譜面を作る",
+                "loading": "トレーニング譜面を読み込み中",
+                "loadError": "トレーニング譜面を読み込めませんでした",
+                "usage": "保管中のトレーニング譜面 {used}件 / 最大{limit}件",
+                "fullTitle": "トレーニング譜面の保管数が上限に達しました",
+                "fullDescription": "トレーニング譜面は{limit, number}件まで保管し、自動では削除しません。新しく作るには、下の一覧から使わないものを先に削除してください。",
+                "created": "トレーニング譜面を作成しました：{title}",
+                "removed": "トレーニング譜面を削除しました",
+                "optionNotice": "レーン・手を集中して鍛える譜面です。RANDOM系オプションをオフにしてプレーしてください。オプションを使うと画面上のレーンが入れ替わり、意図した手・レーンを鍛えられません。",
+                "limitRaced": "別の場所で先にトレーニング譜面の保管上限に達しました。1件削除してからもう一度作ってください。AI呼び出しはすでに使われた可能性があります。",
+                "guide": {
+                    "intro": "作成した譜面は自分のフォルダの「トレーニング」フォルダに自動で入り、R-BMSクライアントからそのままダウンロードしてプレーできます。クライアントがフォルダを取得するとき（起動時、ログイン時、F6での更新時）に新しい譜面が届きます。",
+                    "steps": "入手方法：選曲画面のMY FOLDERS（自分のフォルダ）の「トレーニング」フォルダ → 薄く表示された行 → GET CHART（譜面を取得）。ダウンロードURLをコピーして自分で取得することもできます。"
+                },
+                "list": {
+                    "title": "自分のトレーニング譜面",
+                    "label": "自分のトレーニング譜面一覧",
+                    "emptyTitle": "まだトレーニング譜面がありません",
+                    "emptyDescription": "上で弱点と強度を選んで、最初の1件を作ってみましょう。",
+                    "noFocus": "鍛える弱点なし",
+                    "made": "{date} 作成",
+                    "spec": "BPM {bpm} · {seconds, number}秒 · ノーツ{notes}個",
+                    "plays": "{count, number}回プレー",
+                    "noBest": "最高EXなし",
+                    "best": "最高EX {ratio}",
+                    "copyUrl": "{title}のダウンロードURLをコピー",
+                    "copied": "ダウンロードURLをコピーしました",
+                    "remove": "{title}を削除"
+                },
+                "form": {
+                    "label": "トレーニング譜面を作る",
+                    "description": "弱点を選ぶとAIが区間の構成案を作り、サーバーがそれを1分の7KEYS譜面に合成します。押したときだけ自分のキーで1回呼び出します。",
+                    "loading": "弱点プロフィールを読み込み中",
+                    "loadError": "弱点プロフィールを読み込めませんでした",
+                    "linkedKeyMissing": "リンクで開いた弱点は現在のプロフィールにないか、譜面を作れない弱点のため、別の項目を選びました。",
+                    "focusLabel": "鍛える弱点",
+                    "autoFocus": "自動（サーバーが弱点を選ぶ）",
+                    "intensityLabel": "強度",
+                    "intensity": {
+                        "build": {
+                            "name": "BUILD",
+                            "description": "EX限界密度の90〜100%(曲本体の2秒密度の上位10%地点で測ります)で、パターンそのものに慣れる段階です。"
+                        },
+                        "push": {
+                            "name": "PUSH",
+                            "description": "EX限界密度の100〜110%まで押し上げる基本の段階です。実際の曲のように密度が上下し、最も濃い瞬間は限界を超えます。"
+                        },
+                        "over": {
+                            "name": "OVER",
+                            "description": "EX限界密度の115〜130%で限界を超える段階です。"
+                        }
+                    },
+                    "submit": "作る",
+                    "submitting": "作成中",
+                    "pending": "AIが構成案を作り、サーバーが譜面を合成しています。数分かかることがあるので、この画面を閉じないでください。",
+                    "created": "トレーニング譜面を作成しました：{title}",
+                    "openDetail": "詳細を見る"
+                },
+                "removal": {
+                    "title": "トレーニング譜面を削除：{title}",
+                    "loading": "削除されるものと残るものを数えています",
+                    "loadError": "削除されるものを数えられませんでした。しばらくしてからもう一度開いてください。",
+                    "removes": "削除されるもの：トレーニング譜面{charts, number}件、自分のフォルダ内のフォルダ項目{folderItems, number}件",
+                    "keeps": "残るもの：この譜面のプレー記録{scores, number}回、判定データ{traces, number}件、リプレイ{replays, number}件、譜面パターン分析{patterns, number}件",
+                    "keepsFiles": "すでにクライアントでダウンロードしたファイルもそのまま残ります。削除したトレーニング譜面は再ダウンロードできません。",
+                    "confirm": "削除"
+                },
+                "edge": {
+                    "warmup": "ウォームアップ",
+                    "cooldown": "クールダウン"
+                },
+                "kind": {
+                    "stream": "連続乱打",
+                    "chord_stream": "同時押し乱打",
+                    "trill": "トリル",
+                    "stair": "階段",
+                    "jack": "連打",
+                    "chord_jack": "同時押し連打",
+                    "scratch_solo": "単独スクラッチ",
+                    "scratch_mixed": "スクラッチ混じり",
+                    "scratch_run": "スクラッチ連続",
+                    "ln_hold": "LNを押したまま打つ",
+                    "ln_release": "LNを離した後に打つ",
+                    "burst": "短い密集",
+                    "rest": "休み区間"
+                },
+                "laneHint": {
+                    "all": "全レーン",
+                    "left": "左手側",
+                    "right": "右手側",
+                    "center": "中央",
+                    "wide": "広く",
+                    "adjacent": "隣接レーン"
+                },
+                "strip": {
+                    "hint": "帯の幅は区間の長さ、高さは合成した譜面の実際のNPS、点線は区間の目標NPS(密度曲線の平均)です。色はパターンの種類を表します。同時押しはノーツごとに数えるため、行/秒のほうが手で感じる速さに近くなります。",
+                    "listLabel": "区間一覧",
+                    "nps": "目標 {target} / 実際 {actual} NPS",
+                    "rps": "{rps} 行/秒"
+                },
+                "trend": {
+                    "empty": "判定データのあるプレーがまだないため、区間の結果を描けません。",
+                    "listLabel": "区間ごとのEX推移",
+                    "sectionTitle": "区間{index} · {focus}",
+                    "chartLabel": "区間{index}のEX推移。{summary}",
+                    "summary": "最初 {first} → 最後 {last}（{plays, number}回）",
+                    "noTrend": "推移に使えるプレーがありません",
+                    "noPoints": "この区間の結果はまだありません。"
+                },
+                "beforeAfter": {
+                    "listLabel": "弱点ごとの前後比較",
+                    "before": "作成前",
+                    "after": "作成後",
+                    "sample": "ノーツ {notes} · 譜面 {charts}",
+                    "afterSample": "{plays, number}回 · ノーツ {notes} · 譜面 {charts}",
+                    "afterMissing": "標本条件を満たすプレーがまだ足りません",
+                    "delta": "差 {delta}",
+                    "hint": "作成前の値は譜面を作ったときの弱点プロフィールの値で、作成後の値はその後のプレーから同じ標本条件で測り直した値です。プレーが少ないと値は大きく揺れます。"
+                },
+                "corrections": {
+                    "label": "サーバーが変えた値の一覧",
+                    "dropped": "破棄",
+                    "chart": "全体",
+                    "section": "区間{index}",
+                    "field": {
+                        "focus_key": "弱点",
+                        "kind": "パターンの種類",
+                        "base_bpm": "基準BPM",
+                        "bpm_ratio": "BPM倍率",
+                        "weight": "区間の重み",
+                        "measures": "小節数",
+                        "target_nps": "目標NPS",
+                        "chord_size": "同時押しの大きさ",
+                        "scratch_ratio": "スクラッチの割合",
+                        "ln_ratio": "LNの割合",
+                        "level": "強度内の位置",
+                        "chord_fill": "1行のノーツ数(同時押しで補充)"
+                    }
+                },
+                "plays": {
+                    "label": "このトレーニング譜面のプレー一覧",
+                    "noEx": "EXなし",
+                    "ex": "EX {ratio}（{score}点）",
+                    "noSections": "区間の結果なし",
+                    "coach": "プレーコーチ"
+                },
+                "detail": {
+                    "title": "トレーニング譜面",
+                    "loading": "トレーニング譜面を読み込み中",
+                    "notFoundTitle": "トレーニング譜面が見つかりません",
+                    "notFoundDescription": "すでに削除したか、自分のアカウントのトレーニング譜面ではありません。",
+                    "backToList": "トレーニング譜面一覧",
+                    "loadError": "トレーニング譜面を読み込めませんでした",
+                    "copyUrl": "ダウンロードURLをコピー",
+                    "copied": "ダウンロードURLをコピーしました",
+                    "remove": "削除",
+                    "made": "作成日",
+                    "spec": "譜面情報",
+                    "specValue": "BPM {bpm} · {seconds, number}秒 · ノーツ{notes}個",
+                    "playLevel": "PLAYLEVEL",
+                    "playsLabel": "自分のプレー",
+                    "playsValue": "{count, number}回",
+                    "best": "最高EX {ratio}",
+                    "playLevelNote": "PLAYLEVELは難易度表のレベルではなく、曲本体の2秒密度(NPS)の上位10%地点を整数で表した値です。",
+                    "focus": "鍛える弱点",
+                    "noFocus": "なし",
+                    "advice": "AIのアドバイス",
+                    "getInGame": "クライアントで入手：MY FOLDERS（自分のフォルダ）の「トレーニング」フォルダ → 薄く表示された行 → GET CHART（譜面を取得）。ダウンロードURLをコピーして自分で取得することもできます。",
+                    "sectionsTitle": "区間",
+                    "correctionsTitle": "サーバーがAIの構成案から変えた値",
+                    "correctionsHint": "AIが決めた値が許容範囲や弱点の種類に合わない場合、サーバーが直してここに残します。",
+                    "trendTitle": "区間ごとのEX推移",
+                    "trendHint": "プレー順（左が古いプレー）に、区間ごとのEX率の変化を見ます。レーン・手を鍛える区間では、RANDOM系オプションでプレーした回を薄い点で描き、推移の線から外します。",
+                    "beforeAfterTitle": "前後比較",
+                    "beforeAfterEmpty": "比較する弱点の値が保存されていません。",
+                    "playsTitle": "この譜面のプレー",
+                    "playsEmpty": "このトレーニング譜面はまだプレーしていません。",
+                    "playsShown": "最近の{shown, number}回を表示（全{total, number}回、最大{max, number}回まで表示）"
+                }
+            },
+            "hubTab": {
+                "query": "記録に質問",
+                "profile": "弱点プロフィール",
+                "training": "トレーニング譜面",
+                "recommend": "おすすめ・練習フォルダ",
+                "goals": "目標",
+                "weekly": "週間まとめ",
+                "report": "プレイヤーレポート",
+                "habit": "判定の癖",
+                "gauge": "ゲージ・オプション"
+            },
+            "queryField": {
+                "level": "表レベル",
+                "lamp": "ランプ",
+                "ex_rate": "EX率(%)",
+                "bp": "BP",
+                "played_at": "プレー日",
+                "random": "配置オプション",
+                "gauge": "ゲージ",
+                "scratch_auto": "SCRATCH AUTO",
+                "title": "曲名",
+                "table": "難易度表",
+                "tag": "パターンタグ",
+                "training": "トレーニング譜面"
+            },
+            "queryValueHint": {
+                "level": "例: 12 または 10,11,12",
+                "lamp": "例: Hard または Easy,Normal",
+                "ex_rate": "例: 90 または 85.5",
+                "bp": "例: 10",
+                "played_at": "例: 2026-10-01",
+                "random": "例: Random または Off,Mirror",
+                "gauge": "例: Hard または Easy,Normal",
+                "scratch_auto": "true または false",
+                "title": "曲名に含まれる文字",
+                "table": "例: insane1",
+                "tag": "例: trill または jack,stair",
+                "training": "true または false"
+            },
+            "queryOp": {
+                "eq": "等しい",
+                "ne": "等しくない",
+                "gte": "以上",
+                "lte": "以下",
+                "in": "いずれか",
+                "contains": "含む"
+            },
+            "querySort": {
+                "played_at": "プレー日",
+                "ex_rate": "EX率",
+                "bp": "BP",
+                "level": "レベル",
+                "lamp": "ランプ"
+            },
+            "queryIssue": {
+                "op_not_allowed": "この項目では使えない比較です",
+                "value_invalid": "値を読み取れません",
+                "too_many_filters": "条件が多すぎます"
+            },
+            "recommendKind": {
+                "failed": "失敗した曲",
+                "unplayed": "未プレーの曲",
+                "lamp_up": "ランプ更新"
+            },
+            "offsetDirection": {
+                "earlier": "ノートが早く見えるように上げる",
+                "later": "ノートが遅く見えるように下げる",
+                "keep": "そのまま"
+            },
+            "greenDirection": {
+                "faster": "速くする(GREENを下げる)",
+                "slower": "遅くする(GREENを上げる)",
+                "keep": "そのまま"
+            },
+            "gaugeOutcome": {
+                "cleared": "クリア",
+                "failed": "失敗",
+                "unknown": "不明"
+            },
+            "runEnd": {
+                "finished": "最後までプレー",
+                "gauge_empty": "ゲージが空になって終了",
+                "left": "途中で退出"
+            },
+            "compareReason": {
+                "no_other_play": "この曲の他のプレーがありません。",
+                "note_layout_differs": "LNの種類またはSCRATCH AUTOが異なり、区間のノート数が合いません。判定の合計のみ比較します。",
+                "rival_not_sharing": "このライバルとは区間のまとめを共有していません。互いにライバル登録し、相手が共有をオンにする必要があります。公開されている判定の合計のみ比較します。",
+                "rival_no_trace": "このライバルのこの曲のプレーには判定データがありません。公開されている判定の合計のみ比較します。",
+                "rival_no_record": "このライバルにはこの曲の公開記録がなく、比較できるプレーがありません。",
+                "not_a_rival": "自分のライバルリストにいないプレイヤーです。"
+            },
+            "providerNote": {
+                "anthropic": "Claude APIキー(Console・Platform)を登録します。サブスクリプションでのログインには対応していません。",
+                "openai": "OpenAI APIキーを登録します。使うモデルはモデル一覧から自分で選びます(codex系も一覧に表示されます)。",
+                "ollama": "Ollama Cloud APIキーを登録します。出力形式が保証されないため解釈に失敗することがあり、その場合はもう一度リクエストする必要があります。"
+            }
+        },
+        "folder": {
+            "error": {
+                "notFound": "フォルダが見つかりません。別の場所で削除された可能性があります。",
+                "nameTaken": "同じ名前のフォルダがすでにあります。",
+                "limitExceeded": "上限を超えました。フォルダは{folders, number}個、1フォルダにつき{itemsPerFolder, number}曲、合計{itemsPerUser, number}曲まで保存できます。",
+                "rateLimited": "リクエストが多すぎます。しばらくしてからもう一度お試しください。"
+            },
+            "formError": {
+                "controlCharacter": "改行や制御文字は使えません。",
+                "nameTooLong": "名前は{nameMax}文字まで使えます。",
+                "nameRequired": "名前を入力してください。",
+                "descriptionTooLong": "説明は{descriptionMax}文字まで使えます。",
+                "noteTooLong": "メモは{noteMax}文字まで使えます。"
+            },
+            "meta": {
+                "name": "名前",
+                "nameHint": "R-BMSの選曲画面に表示される名前です。{max}文字まで、他のフォルダと重複してはいけません。",
+                "description": "説明(任意)",
+                "descriptionHint": "1行、{max}文字まで。{length} / {max}"
+            },
+            "note": {
+                "title": "メモの編集",
+                "apply": "適用",
+                "label": "メモ",
+                "hint": "{max}文字まで。保存ボタンを押すと反映されます。"
+            },
+            "searchResult": {
+                "add": "追加",
+                "added": "追加済み",
+                "addAria": "{title}を追加"
+            },
+            "chartRow": {
+                "new": "新規",
+                "note": "メモ：{note}",
+                "moveUp": "{title}を上へ",
+                "moveDown": "{title}を下へ",
+                "menu": "{title}のメニュー",
+                "remove": "{title}を外す",
+                "moveTop": "一番上へ",
+                "moveBottom": "一番下へ",
+                "editNote": "メモを編集",
+                "download": "{title}をダウンロード",
+                "downloadText": "ダウンロード"
+            },
+            "conflict": {
+                "title": "別の場所で先に編集されたフォルダです",
+                "summary": "サーバーのフォルダは{updatedAt}に編集され、{count, number}曲です。",
+                "differences": "この画面との違い：{list}。",
+                "same": "曲リストはこの画面と同じです。",
+                "onlyServer": "サーバーにのみある曲{count, number}曲",
+                "onlyMine": "この画面にのみある曲{count, number}曲",
+                "order": "曲順",
+                "name": "名前(サーバー：{name})",
+                "description": "説明",
+                "useServer": "サーバーの内容を読み込む(自分の変更は破棄)",
+                "overwrite": "自分の変更で上書き"
+            },
+            "guide": {
+                "title": "R-BMSで見る",
+                "body": "R-BMSにログインすると、選曲画面のMY FOLDERSの下にこれらのフォルダが同じ順序で表示されます。R-BMSは読み取りのみのため、編集はここで行います。",
+                "link": "接続方法を見る"
+            },
+            "listItem": {
+                "updated": "{date}に編集",
+                "noDescription": "説明なし",
+                "moveUp": "{name}を上へ",
+                "moveDown": "{name}を下へ",
+                "menu": "{name}のメニュー",
+                "editMeta": "名前・説明を編集",
+                "delete": "フォルダを削除"
+            },
+            "tableImport": {
+                "title": "表から取り込み",
+                "description": "選んだレベルの曲をリストの末尾に追加します。保存ボタンを押すとR-BMSに反映されます。",
+                "submitCount": "{count, number}曲を追加",
+                "submit": "追加",
+                "table": "難易度表",
+                "levels": "{name}のレベル",
+                "clearAll": "すべて解除",
+                "selectAll": "すべて選択",
+                "chooseLevels": "取り込むレベルを選んでください。",
+                "summaryAdd": "{count, number}曲を追加",
+                "summaryDuplicates": "(すでに入っている{count, number}曲を除く)",
+                "overflow": "フォルダにはあと{capacity, number}曲追加できます。レベルを減らして{overflow, number}曲を減らしてください。"
+            }
+        },
+        "table": {
+            "chartCard": {
+                "untitled": "タイトルなし"
+            },
+            "chartRecord": {
+                "signInPrompt": "ログインすると自分のランプとスコアが表示されます。",
+                "signIn": "ログイン",
+                "loading": "自分の記録を読み込み中",
+                "noRecord": "この譜面の記録はまだありません。",
+                "maxCombo": "最大コンボ",
+                "playedAt": "記録日時"
+            },
+            "externalLink": "外部サイト、新しいタブ",
+            "filter": {
+                "level": "レベル",
+                "fromLevel": "開始レベル",
+                "toLevel": "終了レベル",
+                "lamp": "ランプ",
+                "sort": "並べ替え"
+            },
+            "levelJump": "レベルへ移動",
+            "levelSection": {
+                "count": "{total, number}曲",
+                "countShown": "{shown, number} / {total, number}曲",
+                "playedOfTotal": "{total, number}曲中{played, number}曲プレー",
+                "matching": "条件に合う{shown, number}曲",
+                "condition": "条件{shown, number}"
+            },
+            "loading": "難易度表を読み込み中",
+            "progress": {
+                "title": "自分の進捗",
+                "collapse": "折りたたむ",
+                "byLevel": "レベル別に見る",
+                "playedSongs": "プレーした曲",
+                "lampByLevel": "レベル別ランプ分布"
+            },
+            "snapshotCard": {
+                "levelCount": "{count, number}段階",
+                "updated": "更新{date}",
+                "played": "プレー済み",
+                "recordsFailed": "自分の記録を読み込めませんでした。",
+                "signInPrompt": "ログインすると自分の進捗が表示されます。"
+            },
+            "source": {
+                "ariaLabel": "表の出典",
+                "label": "出典",
+                "originalTable": "元の表",
+                "fetchedAt": "内容取得日 {date}",
+                "checkedAt": "最終確認 {date}"
+            }
+        },
+        "course": {
+            "source": {
+                "label": "出典",
+                "originalTable": "元の表",
+                "receivedOn": "内容取得日 {date} (KST)",
+                "officialFile": "コース定義 {maker}公式コースファイル({file})",
+                "received": "{date}取得",
+                "officialPage": "公式ページ",
+                "constraints": "制約・トロフィー",
+                "constraintReceived": "({date}取得)",
+                "dpNote": "DPコースの制約・トロフィーは同じ段位のSPの値です(DPの値の出典はありません)。"
+            }
+        },
+        "dan": {
+            "displayed": "表示する段位",
+            "assisted": "アシストありで獲得した段位（A-段位）"
+        },
+        "lamp": {
+            "distribution": {
+                "played": "プレーした譜面",
+                "rate": "プレー率"
+            }
+        },
+        "dashboard": {
+            "profile": {
+                "title": "プロフィール",
+                "loading": "プロフィールを読み込み中",
+                "loadError": "プロフィールを読み込めませんでした。",
+                "rank": "総合順位",
+                "rankValue": "{position, number}位 / {total, number}人",
+                "rankNone": "順位なし",
+                "lastPlayed": "最終プレー",
+                "neverPlayed": "記録なし",
+                "myPage": "マイページ",
+                "settings": "設定"
+            },
+            "summary": {
+                "title": "プレーサマリー",
+                "loading": "プレーサマリーを読み込み中",
+                "loadError": "プレーサマリーを読み込めませんでした。",
+                "empty": "まだ送信されたプレーがありません。クライアントでプレーするとここに蓄積されます。",
+                "guideButton": "接続方法を見る",
+                "totalPlays": "総プレー数",
+                "playedCharts": "プレーした譜面",
+                "clearedCharts": "クリアした譜面",
+                "clearRate": "クリア率 {rate}",
+                "hardOrBetter": "HARD以上",
+                "fullComboOrBetter": "FULL COMBO以上",
+                "playTime": "30日間のプレー時間",
+                "activeDays": "活動{days, number}日",
+                "streak": "連続プレー",
+                "days": "{days, number}日",
+                "bestStreak": "直近1年の最高 {days, number}日",
+                "thisWeek": "今週のプレー数"
+            },
+            "lamp": {
+                "title": "ランプ状況",
+                "loading": "ランプ状況を読み込み中",
+                "loadError": "ランプ状況を読み込めませんでした。",
+                "empty": "まだプレーした譜面がありません。",
+                "clearedLabel": "クリアした譜面",
+                "clearRate": "クリア率",
+                "scratchAuto": "SCRATCH AUTOの記録{count, number}曲を含む",
+                "gradeTitle": "DJランク分布",
+                "gradeLoading": "DJランク分布を読み込み中",
+                "gradeLoadError": "DJランク分布を読み込めませんでした。",
+                "gradeLabel": "DJランク別の譜面数",
+                "gradeNote": "譜面ごとの最高記録が基準です。ノーツ数が不明な譜面は除きます。"
+            },
+            "tableProgress": {
+                "title": "表別の進行状況",
+                "tableLabel": "難易度表を選択",
+                "tables": {
+                    "insane1": "★ 発狂BMS",
+                    "stellaSt": "Stella",
+                    "stellaSl": "Satellite"
+                },
+                "loading": "表別の進行状況を読み込み中",
+                "loadError": "表別の進行状況を読み込めませんでした。",
+                "empty": "この表には譜面がありません。",
+                "playedLabel": "プレーした譜面",
+                "levelsLabel": "レベル別ランプ分布",
+                "columnLevel": "レベル",
+                "columnLamps": "ランプ",
+                "columnPlayed": "プレー/全体",
+                "columnCleared": "クリア"
+            },
+            "calendar": {
+                "title": "アクティビティ",
+                "calendarTitle": "プレーカレンダー",
+                "calendarLoading": "プレーカレンダーを読み込み中",
+                "calendarLoadError": "プレーカレンダーを読み込めませんでした。",
+                "calendarEmpty": "カレンダーに表示するプレーがありません。",
+                "calendarLabel": "直近{days, number}日間のプレーカレンダー：活動{activeDays, number}日、{plays, number}プレー",
+                "cellLabel": "{date} · {plays, number}プレー",
+                "less": "少",
+                "more": "多",
+                "streak": "連続プレー",
+                "bestStreak": "期間内の最高",
+                "activeDays": "活動日数",
+                "totalPlays": "総プレー数",
+                "days": "{days, number}日",
+                "playTimeTitle": "日別プレー時間",
+                "playTimeLoading": "日別プレー時間を読み込み中",
+                "playTimeLoadError": "日別プレー時間を読み込めませんでした。",
+                "playTimeEmpty": "最近プレーした日がありません。",
+                "barLabel": "{date} · 推定{time}",
+                "playTimeLabel": "直近{days, number}日間の日別プレー時間",
+                "playTimeTotal": "直近{days, number}日間の合計 {time}",
+                "playTimeNote": "プレーとプレーの間隔から推定した時間です（韓国時間基準）。"
+            },
+            "recent": {
+                "title": "最近のプレー",
+                "viewAll": "すべて見る",
+                "loading": "最近のプレーを読み込み中",
+                "loadError": "最近のプレーを読み込めませんでした。",
+                "empty": "まだプレーの記録がありません。",
+                "listLabel": "最近のプレー一覧",
+                "training": "TRAINING",
+                "coach": "プレーコーチ",
+                "note": "ランキングへの反映の有無にかかわらず、すべてのプレーを新しい順に表示します。A-SCRはSCRATCH AUTOで行った記録です。"
+            },
+            "danCourse": {
+                "title": "段位・コース",
+                "viewCourses": "コースを見る",
+                "danTitle": "段位",
+                "danLoading": "段位を読み込み中",
+                "danLoadError": "段位を読み込めませんでした。",
+                "danLabel": "システム別の表示段位",
+                "danHidden": "非表示",
+                "danNone": "取得した段位なし",
+                "danAcquired": "取得{count, number}",
+                "courseTitle": "コース進行状況",
+                "courseLoading": "コース進行状況を読み込み中",
+                "courseLoadError": "コース進行状況を読み込めませんでした。",
+                "courseEmpty": "まだプレーしたコースがありません。",
+                "groupsLabel": "グループ別のクリア数",
+                "groupDescription": "{group}：クリア{cleared, number}、プレー{played, number}、全体{total, number}",
+                "recentLabel": "最近のコース記録"
+            },
+            "weakness": {
+                "title": "弱点",
+                "viewProfile": "弱点プロフィールを見る",
+                "loading": "弱点プロフィールを読み込み中",
+                "loadError": "弱点プロフィールを読み込めませんでした。",
+                "empty": "分析されたプレーがまだありません。新しいクライアントで7KEYS SPをプレーすると弱点が表示されます。",
+                "noWeakness": "根拠が十分な弱点はまだありません。",
+                "listLabel": "弱点の上位",
+                "densityTitle": "密度限界",
+                "densityCaption": "快適な密度 {comfort} · EX限界 {limit}"
+            },
+            "training": {
+                "title": "トレーニング譜面",
+                "make": "トレーニング譜面を作る",
+                "usage": "{used}/{limit}件",
+                "loading": "トレーニング譜面を読み込み中",
+                "loadError": "トレーニング譜面を読み込めませんでした。",
+                "empty": "まだトレーニング譜面がありません。",
+                "listLabel": "最近のトレーニング譜面",
+                "noFocus": "鍛える弱点なし",
+                "plays": "{count, number}回"
+            },
+            "week": {
+                "title": "今週",
+                "inProgress": "集計中",
+                "viewAll": "週間サマリー",
+                "loading": "今週の状況を読み込み中",
+                "loadError": "今週の状況を読み込めませんでした。",
+                "plays": "プレー数",
+                "activeDays": "活動日数",
+                "lampUps": "ランプ更新",
+                "newClears": "初クリア",
+                "versusPrevious": "先週比 {delta}",
+                "challengeTitle": "次の挑戦曲",
+                "challengeLoading": "次の挑戦曲を読み込み中",
+                "challengeLoadError": "次の挑戦曲を読み込めませんでした。",
+                "challengeEmpty": "おすすめできる曲がまだありません。",
+                "challengeLabel": "次の挑戦曲一覧",
+                "kind": {
+                    "failed": "失敗した曲",
+                    "unplayed": "未プレーの曲",
+                    "lamp_up": "ランプ更新"
+                }
+            },
+            "goal": {
+                "title": "目標",
+                "manage": "管理",
+                "loading": "目標を読み込み中",
+                "loadError": "目標を読み込めませんでした。",
+                "empty": "有効な目標がありません。",
+                "create": "目標を作成",
+                "listLabel": "有効な目標",
+                "done": "達成",
+                "progressLabel": "{label}の進捗",
+                "more": "ほか{count, number}件"
+            },
+            "rival": {
+                "title": "ライバル",
+                "manage": "管理",
+                "loading": "ライバルを読み込み中",
+                "loadError": "ライバルを読み込めませんでした。",
+                "empty": "ライバルが登録されていません。",
+                "add": "ライバルを登録",
+                "versusTitle": "共通譜面の勝敗",
+                "versusLabel": "ライバル別の共通譜面の勝敗",
+                "noCommon": "共通譜面なし",
+                "versusDescription": "{name}：共通譜面{common, number}曲中 {wins, number}勝{draws, number}分{losses, number}敗",
+                "versusNote": "譜面ごとの最高記録のEX SCOREを比べます。勝-分-敗の順です。",
+                "recentTitle": "ライバルの最近のプレー",
+                "recentEmpty": "ライバルの最近のプレーはありません。",
+                "recentLabel": "ライバルの最近のプレー一覧",
+                "overtakeTitle": "スコアを抜かれた曲",
+                "overtakeNote": "この30日間にライバルが自己ベストを超えた曲です。抜き返すと一覧から消えます。",
+                "overtakeLabel": "ライバルにスコアを抜かれた曲の一覧",
+                "overtakeScore": "{rival, number} 対 {own, number}"
+            },
+            "folderReplay": {
+                "title": "フォルダ・リプレイ",
+                "folderTitle": "最近編集したフォルダ",
+                "viewFolders": "マイフォルダ",
+                "folderLoading": "フォルダを読み込み中",
+                "folderLoadError": "フォルダを読み込めませんでした。",
+                "folderEmpty": "フォルダがありません。",
+                "folderLabel": "最近編集したフォルダ一覧",
+                "itemCount": "{count, number}曲",
+                "replayTitle": "最近のリプレイ",
+                "replayLoading": "リプレイを読み込み中",
+                "replayLoadError": "リプレイを読み込めませんでした。",
+                "replayEmpty": "アップロードしたリプレイがありません。",
+                "replayLabel": "最近のリプレイ一覧"
+            },
+            "aiStatus": {
+                "title": "AI状況",
+                "settings": "AI設定",
+                "keyLoading": "AIキーの状態を読み込み中",
+                "keyLoadError": "AIキーの状態を読み込めませんでした。",
+                "keyRegistered": "登録済みのキー：{providers}",
+                "keyMissing": "AIキーが登録されていません。",
+                "keyRegister": "キーを登録",
+                "usageLoading": "AI使用量を読み込み中",
+                "usageLoadError": "AI使用量を読み込めませんでした。",
+                "todayCalls": "今日の呼び出し",
+                "callsUnit": "回",
+                "monthTokens": "今月のトークン",
+                "tokensUnit": "トークン",
+                "habitTitle": "判定の癖",
+                "habitLoading": "判定の癖を読み込み中",
+                "habitLoadError": "判定の癖を読み込めませんでした。",
+                "habitLine": "FAST {fastShare} · 平均ズレ {meanOffset} · オフセット提案：{suggestion}",
+                "offsetDirection": {
+                    "earlier": "ノーツが先に見えるよう上げる",
+                    "later": "ノーツが遅く見えるよう下げる",
+                    "keep": "そのままにする"
+                },
+                "offsetShift": "{direction}（{shift}）",
+                "gaugeTitle": "ゲージのアドバイス",
+                "gaugeLoading": "ゲージのアドバイスを読み込み中",
+                "gaugeLoadError": "ゲージのアドバイスを読み込めませんでした。",
+                "gaugeLine": "失敗したプレーを最も多くクリアできたゲージ：{gauge}（{plays, number}プレー）",
+                "gaugeNone": "別のゲージならクリアできたプレーはありません。"
+            },
+            "community": {
+                "title": "サーバーのアクティビティ",
+                "serverLine": "譜面{charts} · プレーヤー{players} · 送信{scores}",
+                "loading": "サーバーのアクティビティを読み込み中",
+                "loadError": "サーバーのアクティビティを読み込めませんでした。",
+                "empty": "まだ記録が投稿されていません。",
+                "listLabel": "最近のサーバーアクティビティ一覧",
+                "note": "ランキングに反映される送信のみ表示されます。A-SCRはSCRATCH AUTOで行った記録です。"
+            }
+        }
+    },
+    "server": {
+        "error": {
+            "VALIDATION_ERROR": "リクエストの形式が正しくありません。",
+            "UNAUTHORIZED": "認証が必要です。",
+            "FORBIDDEN": "権限がありません。",
+            "NOT_FOUND": "リクエストしたリソースが見つかりません。",
+            "RATE_LIMITED": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+            "SERVICE_NOT_CONFIGURED": "この機能はサーバーで設定されていません。",
+            "INTERNAL_ERROR": "サーバー内部でエラーが発生しました。",
+            "IR_CHART_NOT_FOUND": "譜面が見つかりません。",
+            "IR_CHART_BLOCKED": "この譜面はランキングに登録できません。",
+            "IR_PLAYER_NOT_FOUND": "プレーヤーが見つかりません。",
+            "IR_SCORE_NOT_FOUND": "スコアが見つかりません。",
+            "IR_REPLAY_NOT_FOUND": "リプレイが見つかりません。",
+            "IR_SETTING_NOT_FOUND": "設定blobが見つかりません。",
+            "IR_COURSE_NOT_FOUND": "コースが見つかりません。",
+            "IR_TABLE_NOT_FOUND": "難易度表が見つかりません。",
+            "IR_FOLDER_NOT_FOUND": "フォルダが見つかりません。",
+            "IR_FOLDER_NAME_TAKEN": "同じ名前のフォルダがすでにあります。",
+            "IR_FOLDER_LIMIT_EXCEEDED": "フォルダの上限を超えました。",
+            "IR_FOLDER_CONFLICT": "このフォルダは別の場所で先に変更されました。再読み込みしてください。",
+            "IR_ACCOUNT_EXISTS": "すでに存在するアカウントです。",
+            "IR_PAYLOAD_TOO_LARGE": "リクエスト本文が許容サイズを超えています。",
+            "IR_API_VERSION_UNSUPPORTED": "対応していないapi_versionです。",
+            "IR_CHART_PATTERN_INVALID": "譜面パターンがリクエストした譜面と一致しません。",
+            "IR_TRACE_MISMATCH": "判定記録がリンク先のスコア記録と一致しません。",
+            "AI_CREDENTIAL_NOT_FOUND": "登録されたAIキーがありません。設定でキーを登録してください。",
+            "AI_CREDENTIAL_INVALID": "AIキーが正しくないか、取り消されています。設定でもう一度登録してください。",
+            "AI_PROVIDER_FORBIDDEN": "AIプロバイダーがこのキーのリクエストをブロックしました。キーの権限またはモデルへのアクセスを確認してください。",
+            "AI_MODEL_UNAVAILABLE": "選択したAIモデルが存在しないか、提供が終了しています。設定でモデルを選び直してください。",
+            "AI_PROVIDER_BAD_REQUEST": "AIプロバイダーがリクエストを受け付けませんでした。別のモデルを選ぶか、しばらくしてからもう一度お試しください。",
+            "AI_PROVIDER_QUOTA": "AIプロバイダーのアカウントの残高または支出上限に達しました。",
+            "AI_PROVIDER_RATE_LIMITED": "AIプロバイダーがリクエストを一時的に止めています。しばらくしてからもう一度お試しください。",
+            "AI_PROVIDER_UNAVAILABLE": "AIプロバイダーに接続できませんでした。しばらくしてからもう一度お試しください。",
+            "AI_PROVIDER_REFUSED": "AIモデルが回答を拒否しました。",
+            "AI_OUTPUT_TRUNCATED": "AIの出力が上限に達して途中で切れました。",
+            "AI_OUTPUT_INVALID": "AIの出力形式が正しくないため、解釈を作成できませんでした。",
+            "AI_USAGE_LIMIT": "AIの利用上限に達しました。",
+            "AI_NOT_ENOUGH_DATA": "解釈できる記録がまだ足りません。AIは呼び出していません。",
+            "TRAINING_CHART_NOT_FOUND": "トレーニング譜面が見つかりません。",
+            "TRAINING_CHART_LIMIT": "これ以上トレーニング譜面を保管できません。先にトレーニング譜面を削除してください。",
+            "TRAINING_FOLDER_UNAVAILABLE": "トレーニングフォルダを作れません。フォルダを1つ削除してから再度お試しください。",
+            "METHOD_NOT_ALLOWED": "許可されていないメソッドです。",
+            "SERVICE_UNAVAILABLE": "サーバーのメンテナンス中です。しばらくしてからもう一度お試しください。",
+            "SESSION_NOT_FRESH": "ログインしてから時間が経っています。もう一度ログインしてください。",
+            "GAME_ACCOUNT_REQUIRED": "先にゲームアカウントを連携してください。",
+            "GAME_ACCOUNT_LINKED": "すでに連携済みのアカウントがあるため、連携できません。",
+            "GAME_PASSWORD_REQUIRED": "先にゲームのパスワードを設定してください。"
+        },
+        "httpError": "リクエストに失敗しました（{status}）"
+    }
+}

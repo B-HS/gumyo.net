@@ -38,7 +38,7 @@ export type Directories = { hub: string; hubSource: string; old: string; new: st
 type Preparation = { slot: Slot; directories: Directories; ownerId: string | null }
 
 export type SiteStack = {
-    hub?: { hasUpload?: boolean; hasConsole?: boolean; signedFileUrl?: string }
+    hub?: { hasUpload?: boolean; hasConsole?: boolean; signedFileUrl?: string; hubApp?: string }
     needsServices: boolean
     hasMail?: boolean
     old: { createEnvironment: (slot: Slot) => Environment; launcher?: string } | null
@@ -258,6 +258,7 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
     },
     'mail': { ...createHubStack(() => ({})), old: null },
     'portfolio': { ...APP_ONLY, old: null },
+    'rbms': { ...createHubStack(() => ({}), { hubApp: 'rbms' }), old: null },
     'resume': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub })),
     'rirekisyo': { ...createHubStack(() => ({})), old: null },
     'scan-cropper': APP_ONLY,

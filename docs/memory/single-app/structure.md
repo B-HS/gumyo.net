@@ -17,6 +17,7 @@
 | `luck` | luck.gumyo.net | luck.localhost:3000 | `LUCK_` |
 | `mail` | mail.gumyo.net | mail.localhost:3000 | `MAIL_` |
 | `portfolio` | pf.hyns.dev | portfolio.localhost:3000 | `PORTFOLIO_` |
+| `rbms` | bms.hyuns.uk | rbms.localhost:3000 | `RBMS_` |
 | `resume` | resume.gumyo.net | resume.localhost:3000 | `RESUME_` |
 | `rirekisyo` | rirekisyo.gumyo.net | rirekisyo.localhost:3000 | `RIREKISYO_` |
 | `scan-cropper` | photo.hyns.dev | scan-cropper.localhost:3000 | `SCAN_` |
@@ -31,7 +32,7 @@
 - 코드의 표에는 이름, 기본 언어, 언어별 접두사 칸도 있다.
 - mail 의 언어는 한국어와 영어 둘이고 주소는 늘 `/ko` 나 `/en` 으로 시작한다. portfolio 는 한국어와 일본어 둘이고 늘 `/ko` 나 `/ja` 로 시작한다. 두 사이트는 기본 언어도 주소에서 숨기지 않는다.
 - 표에는 운영 주소만 상수로 두고, 환경변수로 주소를 덮어쓰는 일은 서버 전용 파일 `src/shared/server/site-origin.ts` 로 나눈다.
-- 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, mail, resume, rirekisyo, storage, trender 는 `always`, trip 은 `development`, 나머지는 `null` 이다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
+- 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, mail, rbms, resume, rirekisyo, storage, trender 는 `always`, trip 은 `development`, 나머지는 `null` 이다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
 - hub 로그인을 시험하는 사이트는 운영 주소와 겹치지 않는 시험 호스트를 쓴다. 시험 호스트는 위 환경변수로 넣는다. 시험 호스트와 쿠키 범위는 문서와 사이트 표에 적지 않는다.
 
 ## 루트 폴더
@@ -101,7 +102,7 @@
 
 ## 공통 데이터 이름
 
-badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 이름이다. 레이어 바로 아래에서 사이트 이름 14개는 사이트 폴더로만 쓴다. 여러 사이트가 쓰는 데이터에는 아래 이름을 쓴다. 이 규칙은 `check:imports` 가 검사한다.
+badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 이름이다. 레이어 바로 아래에서 사이트 이름은 사이트 폴더로만 쓴다. 여러 사이트가 쓰는 데이터에는 아래 이름을 쓴다. 이 규칙은 `check:imports` 가 검사한다.
 
 | 데이터 | 폴더 | 쓰지 않는 이름 |
 | --- | --- | --- |
@@ -138,11 +139,12 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/app/global-error.tsx` | root layout 까지 실패했을 때의 최소 화면 |
 | `src/app/global-fallback.css` | `global-error.tsx` 와 `global-not-found.tsx` 만 쓰는 CSS |
 | `src/app/global-not-found.tsx` | 사이트를 알 수 없는 요청의 404 |
-| `src/app/i18n/next-intl.d.ts` | 다섯 사이트를 모두 받는 문구 타입 |
+| `src/app/i18n/next-intl.d.ts` | 문구 파일이 있는 모든 사이트를 받는 문구 타입 |
 | `src/app/i18n/request.ts` | 사이트별 문구와 시간대 선택 |
 | `src/app/not-found.tsx` | root layout 이 부른 `notFound()` 의 404. `global-not-found.tsx` 를 그대로 쓴다 |
 | `src/widgets/login/login-provider-param.constant.ts` | 실패한 로그인 제공자를 싣는 주소 값의 이름 |
 | `src/widgets/post/post-admin-menu.client.tsx` | 글 관리 메뉴와 데이터 연결 |
+| `src/features/app-shell/shell-sidebar-slot-context.ts` | 메뉴 아래에 화면의 패널을 넣을 자리. iidx-rank 와 rbms 의 셸이 넘긴다 |
 | `src/features/app-shell/sidebar-cell-class.constant.ts` | 사이드바 바닥 칸의 클래스 |
 | `src/features/auth/login-action-row-class.constant.ts` | 로그인 버튼 줄의 배치 클래스 |
 | `src/features/auth/viewer-change-reload.tsx` | `use-reload-on-viewer-change.ts` 를 서버가 그린 화면에 붙이는 조각 |
@@ -337,7 +339,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 
 이름만으로 드러나지 않는 점과 고르는 기준이다.
 
-- `site-providers.client.tsx` 는 테마, 조회, 툴팁, 알림, 단축키를 속성으로 켜고 끈다. 테마 저장 키와 기본값은 필수 속성이다. iidx-rank 는 `iidx-rank-theme` 와 dark, 나머지는 `theme` 와 system 이다. resume 과 scan-cropper 는 테마를 켜지 않는다.
+- `site-providers.client.tsx` 는 테마, 조회, 툴팁, 알림, 단축키를 속성으로 켜고 끈다. 테마 저장 키와 기본값은 필수 속성이다. iidx-rank 는 `iidx-rank-theme` 와 dark, rbms 는 `rbms-theme` 와 dark, 나머지는 `theme` 와 system 이다. resume 과 scan-cropper 는 테마를 켜지 않는다.
 - `page-nav.tsx` 는 Sharpening 의 `Pagination` 과 `PaginationLink` 로 만들고 문구와 링크 컴포넌트를 속성으로 받는다. Sharpening 의 `Paginator` 는 링크 컴포넌트와 왼쪽 칸을 받지 않는다. 전체 쪽 수가 0 이면 번호를 그리지 않는다. blog 처럼 `leading` 을 넘긴 곳은 그 칸만 남는다.
 - 주소가 바뀌면 `bar-link.tsx` 와 `bar-link-group.tsx`, 상태만 바뀌면 `segmented-control.tsx`, 드롭다운 안에서는 `radio-menu-group.tsx` 를 쓴다. 거르기와 정렬은 채운 모양, 화면을 바꾸는 탭은 아래 선 모양이고 `bar-link-group.tsx` 의 `variant` 로 고른다.
 - 선택 상자는 항목이 글자뿐이면 `option-select.tsx`(운영체제 목록), 색이 있으면 `swatch-select.tsx`, 검색이 필요하면 `option-combobox.tsx` 를 쓴다.
@@ -380,10 +382,10 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - `next/image` 가 로컬 파일을 읽을 때는 앱이 자기 자신에게 머리글 없는 요청을 보낸다. Host 가 없는 요청은 점이 있는 파일 주소일 때만 다시 쓰지 않고 통과시킨다. 나머지는 404 다. `next/image` 는 svg 를 최적화하지 않고 주소를 그대로 내보내므로 svg 에는 공개 주소를 쓴다.
 - `next/image` 에 넘기는 로컬 그림은 alias 로 import 한다. 주소에 내용의 해시가 들어가므로 그림을 바꿔 배포하면 바로 바뀐다. 파일 이름은 kebab-case 로 쓴다. 한글이나 빈칸이 들어가 주소가 인코딩되면 nginx 가 404 로 막는다. 경로를 문자열로 써야 하면 `/sites/iidx-rank/iidx-logo/...` 처럼 실제 파일 경로를 쓰고, 그림을 바꿀 때 파일 이름도 바꾼다. 같은 이름으로 바꾸면 새 배포도 최대 4시간 동안 이전 그림을 보낸다. 이유는 "빌드와 컨테이너" 에 있다.
 - `/api/health` 는 앱이 답한다. `hubApiPrefix` 가 있는 사이트의 Host 로 온 것만 hub 로 간다. 컨테이너의 상태 확인은 등록되지 않은 Host 로 부르므로 늘 앱이 답한다.
-- `site-proxy-config.ts` 의 `hubApiPrefix` 는 사이트의 `/api/*` 를 모두 hub 의 그 경로로 넘긴다. 로그인과 상태 확인도 들어간다. 로컬 개발에서 쓰는 길이고, 운영에서는 nginx 가 앱보다 먼저 넘긴다. 예시는 `deploy/nginx/hub-api.example.conf` 다. 아직 켠 사이트가 없다. `isHubAuthForwarded` 는 hub 로그인을 쓰는 사이트의 것이라 함께 켜지 않는다.
+- `site-proxy-config.ts` 의 `hubApiPrefix` 는 사이트의 `/api/*` 를 모두 hub 의 그 경로로 넘긴다. 로그인과 상태 확인도 들어간다. 로컬 개발에서 쓰는 길이고, 운영에서는 nginx 가 앱보다 먼저 넘긴다. 예시는 `deploy/nginx/hub-api.example.conf` 다. 켠 사이트는 rbms 다. `/api` 밖에서 hub 가 답하는 주소는 `hubFilePattern` 에 적는다. 접두사 아래에 같은 경로로 넘긴다. rbms 의 `/tables/<이름>/header.json` 과 `data.json` 이 쓴다. `isHubAuthForwarded` 는 hub 로그인을 쓰는 사이트의 것이라 함께 켜지 않는다.
 - 두 길은 두 곳이 다르다. nginx 는 경로의 `%2F` 를 `/` 로 풀고 `//` 를 하나로 합쳐 넘기지만 proxy 는 그대로 넘긴다. `/api/` 뒤의 값에 빗금이 든 id 를 쓰지 않는다. 끝 슬래시는 둘 다 떼지 않으므로 hub 가 답을 정한다.
-- nginx 의 `location ^~ /api/` 는 `proxy_pass` 에 경로를 적어 앞부분을 바꾼다. `rewrite` 의 정규식은 줄바꿈이 든 주소에 맞지 않아 바꾸지 않은 주소가 hub 로 간다.
-- blog, calendar, gumyo, mail, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다.
+- nginx 의 `location ^~ /api/` 는 `proxy_pass` 에 경로를 적어 앞부분을 바꾼다. `rewrite` 의 정규식은 줄바꿈이 든 주소에 맞지 않아 바꾸지 않은 주소가 hub 로 간다. 정규식 `location` 에서는 `$uri` 를 넘기지 않고 이름을 붙인 묶음으로 주소를 다시 만든다. 정규식의 `$` 는 끝의 줄바꿈을 허용한다.
+- blog, calendar, gumyo, mail, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답하고, rbms 는 `/api/*` 가 모두 hub 로 가므로 여기에 들지 않는다.
 - hub 로 넘기는 `/api/auth/*` 가운데 `admin` 은 사용자 관리 화면이 있는 gumyo 만 넘긴다(`hasHubUserAdmin`). `list-sessions` 는 쓰는 화면이 없어 어디에서도 넘기지 않는다. 나머지는 404 다. 관리 화면의 세션 목록은 `/api/admin/sessions` 를 쓴다.
 - `/api` 와 `/og` 로 시작하는 주소는 모든 사이트에서 언어와 로그인 처리를 하지 않는다. 그 아래에 화면을 두지 않는다.
 - 주소와 쿼리는 요청 머리글 `x-request-path` 에 싣는다. 방문자가 보낸 같은 이름의 값은 덮어쓴다.
@@ -408,7 +410,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - `src/app/sites` 아래에 `opengraph-image`, `twitter-image`, `icon`, `apple-icon`, `manifest`, `robots` 파일을 두지 않는다. Next 가 만든 주소에 내부 경로가 들어가거나 인식되지 않는다. `check:imports` 와 함께 검사한다.
 - 공유 그림은 사이트의 `og/` 아래에 route handler 로 만들고 메타데이터에는 공개 주소를 적는다.
 - robots 는 `robots.txt/route.ts`, mail 과 scan-cropper 의 manifest 는 `manifest.webmanifest/route.ts`, llms 는 `llms.txt/route.ts` 로 만든다. sitemap 은 사이트 폴더의 `sitemap.ts` 다.
-- favicon 은 `public/sites/<사이트>/favicon.ico` 에 둔다. iidx-rank 와 scan-cropper 는 같은 폴더의 `icon.svg` 를 메타데이터에 적는다.
+- favicon 은 `public/sites/<사이트>/favicon.ico` 에 둔다. iidx-rank 와 scan-cropper 는 같은 폴더의 `icon.svg` 를 메타데이터에 적는다. rbms 는 `icon.png` 와 `apple-icon.png` 도 적는다.
 - 사이트의 정적 파일은 모두 `public/sites/<사이트>` 에 둔다. 공개 주소는 proxy 가 이어 준다. 예: scan-cropper 의 `/icons` 는 `public/sites/scan-cropper/icons` 다.
 - calendar 의 공유 그림은 사이트 이름과 설명을 `og-frame.tsx` 에 그린 한 장이다. 라우트는 `src/app/sites/calendar/og/route.tsx` 다.
 - scan-cropper 의 서비스 워커는 자기 라우트의 코드와 동적으로 불러오는 HEIC, TIFF 해석 코드만 미리 저장한다. 목록은 `bun run build` 의 끝에 `scripts/scan-cropper/build-pwa.ts` 가 만든다. 만드는 방법은 [scan-cropper 문서](../sites/scan-cropper.md)에 있다. 캐시 버전은 전체 빌드 번호가 아니라 저장 목록과 파일 내용의 해시로 만든다. `/sw.js`, `/sw-assets.json`, `/manifest.webmanifest` 의 주소를 바꾸지 않는다. 이미 설치한 앱이 부른다.
@@ -421,9 +423,9 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 뜻이 같은 문구만 `src/shared/messages/common` 에 두고 `ui` 이름 아래에 넣는다.
 - 로그인 오류 문구는 사이트 문구에 남기고 키 접두사 `auth.errors.` 를 유지한다. 공통 `auth-error.ts` 는 오류를 키로 바꾸는 일만 한다.
 - 공통 컴포넌트는 번역 함수를 부르지 않고 문구를 속성으로 받는다. 한국어만 쓰는 사이트끼리 함께 쓰는 `features` 와 `entities` 는 문구를 그 폴더에 한국어로 둔다. calendar 와 gumyo 의 일정, blog 와 trender 의 마크다운이 여기에 든다. `src/shared/ui` 에는 이 예외가 없다.
-- next-intl 의 요청 설정은 앱에 하나다. proxy 가 사이트 이름을 요청 머리글 `x-site` 에 넣고 `src/app/i18n/request.ts` 가 그 값으로 문구와 시간대를 고른다. 머리글 이름은 `src/shared/constants/site.ts` 의 `SITE_REQUEST_HEADER` 하나를 함께 쓴다. 언어도 proxy 가 `x-locale`(`src/shared/i18n/locale.ts` 의 `LOCALE_REQUEST_HEADER`)에 넣는다. 언어를 proxy 에서 정하는 사이트가 모두 같은 이름을 쓴다. 이 설정으로 문구를 고르는 사이트는 iidx-rank, mail, trip 이고 mail 에는 한국어와 영어만 있다. 브라우저가 보낸 같은 이름의 머리글은 proxy 가 덮어쓰거나 지운다. 시간대는 iidx-rank 가 Asia/Tokyo, mail 이 Asia/Seoul, trip 이 UTC 다.
+- next-intl 의 요청 설정은 앱에 하나다. proxy 가 사이트 이름을 요청 머리글 `x-site` 에 넣고 `src/app/i18n/request.ts` 가 그 값으로 문구와 시간대를 고른다. 머리글 이름은 `src/shared/constants/site.ts` 의 `SITE_REQUEST_HEADER` 하나를 함께 쓴다. 언어도 proxy 가 `x-locale`(`src/shared/i18n/locale.ts` 의 `LOCALE_REQUEST_HEADER`)에 넣는다. 언어를 proxy 에서 정하는 사이트가 모두 같은 이름을 쓴다. 이 설정으로 문구를 고르는 사이트는 iidx-rank, mail, portfolio, rbms, trip 이다. mail 에는 한국어와 영어, portfolio 에는 한국어와 일본어만 있다. 브라우저가 보낸 같은 이름의 머리글은 proxy 가 덮어쓰거나 지운다. 시간대는 iidx-rank 가 Asia/Tokyo, mail, portfolio, rbms 가 Asia/Seoul, trip 이 UTC 다.
 - 요청 머리글을 읽으면 그 화면은 정적으로 만들어지지 않는다. `next/root-params` 는 Route Handler 와 Server Action 에서 쓸 수 없다.
-- 전역 문구 타입은 iidx-rank, mail, scan-cropper, storage, trip 을 모두 받는다.
+- 전역 문구 타입은 iidx-rank, mail, portfolio, rbms, scan-cropper, storage, trip 을 모두 받는다.
 
 ## CSS, 글꼴, 아이콘
 
@@ -546,7 +548,7 @@ Turbopack 과 webpack 을 Next 16.4.6 의 standalone 빌드로 견주어 Turbopa
 - `tsconfig.json` 은 `baseUrl` 없이 `paths` 만 쓴다. `typedRoutes` 는 내부 경로 기준이라 쓰지 않는다.
 - 타입 검사, ESLint, 시험의 대상은 `src`, `tests`, `scripts` 다. `cloudflare/` 는 따로 검사한다.
 - Tailwind 는 `@tailwindcss/postcss` 하나로 처리한다.
-- `check:imports` 는 레이어 방향, 사이트끼리의 import, 공통 코드의 사이트 import, 순환, 상대 경로, 사이트 이름과 같은 공통 폴더, `'use server'` 의 위치를 검사한다. 없는 파일을 가리키는 경로, 조합한 동적 import, `index` 파일, 사이트 폴더 바로 아래의 파일, 쓸 수 없는 메타데이터 파일, iidx-rank, mail, trip 의 `generateStaticParams` 도 잡는다.
+- `check:imports` 는 레이어 방향, 사이트끼리의 import, 공통 코드의 사이트 import, 순환, 상대 경로, 사이트 이름과 같은 공통 폴더, `'use server'` 의 위치를 검사한다. 없는 파일을 가리키는 경로, 조합한 동적 import, `index` 파일, 사이트 폴더 바로 아래의 파일, 쓸 수 없는 메타데이터 파일, 요청 머리글로 문구를 고르는 사이트의 `generateStaticParams` 도 잡는다.
 - `class-variance-authority`, `clsx`, `lucide-react`, `radix-ui`, `sonner`, `tailwind-merge` 는 Sharpening 이 요구하는 패키지라 코드에서 쓰지 않아 보여도 남긴다.
 - 외부 코드를 고쳐서 넣으면 루트의 `THIRD-PARTY-NOTICES.md` 에 파일 경로, 출처, 라이선스를 적는다. README 와 화면에는 적지 않는다.
 
@@ -559,7 +561,7 @@ Turbopack 과 webpack 을 Next 16.4.6 의 standalone 빌드로 견주어 Turbopa
 
 ## 저장된 설정과 개인정보처리방침
 
-- 공통 셸과 provider 는 쿠키와 저장 키 이름을 사이트에서 받는다. `sidebar_state`(iidx-rank, gumyo), `trip_sidebar_state`(trip), `iidx-rank-theme`, `storage-locale` 을 바꾸지 않는다. 바꾸면 방문자의 설정이 사라진다. 쿠키는 도메인마다 나뉘므로 이름이 같아도 겹치지 않는다.
+- 공통 셸과 provider 는 쿠키와 저장 키 이름을 사이트에서 받는다. `sidebar_state`(iidx-rank, gumyo, rbms), `trip_sidebar_state`(trip), `iidx-rank-theme`, `rbms-theme`, `storage-locale` 을 바꾸지 않는다. 바꾸면 방문자의 설정이 사라진다. 쿠키는 도메인마다 나뉘므로 이름이 같아도 겹치지 않는다.
 - iidx-rank 의 방침은 쿠키와 저장 키 이름을 표로 공개한다. 이름을 바꾸면 방침도 고친다.
 - iidx-rank 의 인증 쿠키 이름은 바꾸지 않는다. 바꾸면 로그인이 모두 풀린다. 시험용 blog 와 iidx-rank 는 쿠키 이름이 같으므로 같은 브라우저로 함께 열지 않는다.
 - 방침에 적힌 호스팅과 통계 문구, 시행일은 도메인을 옮기는 날에 맞춰 고친다.

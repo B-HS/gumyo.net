@@ -1,0 +1,2354 @@
+{
+    "common": {
+        "nav": {
+            "home": "홈",
+            "search": "차트 검색",
+            "leaderboards": "순위",
+            "guide": "가이드",
+            "folders": "내 폴더",
+            "tables": "난이도표",
+            "courses": "코스",
+            "ai": "AI"
+        },
+        "shell": {
+            "sidebar": "사이드바",
+            "sidebarDescription": "주 메뉴와 계정 메뉴",
+            "mainNav": "주 메뉴",
+            "openMenu": "메뉴 열기",
+            "toggleSidebar": "사이드바 접기 · 펼치기",
+            "pageLoading": "{title} 불러오는 중",
+            "signIn": "로그인",
+            "accountMenu": "계정 메뉴",
+            "sessionChecking": "로그인 상태를 확인하는 중",
+            "signedOut": "로그아웃했습니다.",
+            "myPage": "내 페이지",
+            "myFolders": "내 폴더",
+            "settings": "설정",
+            "buildAdmin": "빌드 관리",
+            "signOut": "로그아웃",
+            "languageCurrent": "언어: {current}",
+            "connectAccount": "게임 계정 연결"
+        }
+    },
+    "ai": {
+        "activeProvider": {
+            "title": "사용 중인 AI",
+            "settingsLink": "AI 설정",
+            "modelNotSelected": "모델 미선택",
+            "todayCalls": "오늘 호출",
+            "callsUnit": "회"
+        },
+        "coach": {
+            "title": "리플레이 코치",
+            "loading": "판 분석 불러오는 중",
+            "loadError": "판 분석을 불러오지 못했습니다",
+            "playLabel": "판",
+            "chartHint": "막대는 구간별 BP, 선은 친 게이지입니다. 막대를 누르면 그 구간을 봅니다.",
+            "selectedLabel": "고른 구간",
+            "selectedStats": "BP {bp} · 콤보 끊김 {comboBreaks} · FAST {fast} / SLOW {slow} · EX {exRatio}",
+            "drops": "게이지 꺾임: {drops}",
+            "otherGaugesLabel": "다른 게이지였다면",
+            "aiLabel": "AI 코치",
+            "diagnosisLabel": "구간 진단",
+            "nextTry": "다음 판: {text}",
+            "bpRunHint": "막대 위 작은 삼각형은 BAD·POOR 연속이 시작된 구간입니다.",
+            "selectedPeakNps": "이 구간 최고 밀도 {nps} NPS",
+            "bpRunsLabel": "BAD·POOR 연속",
+            "bpRunRow": "{from}~{to}: {length, number}노트 연속 · 시작 밀도 {nps} NPS · 다시 안정까지 {recovery}노트",
+            "precedingTags": "직전 패턴 {tags}",
+            "dropContextsLabel": "게이지 꺾임 직전",
+            "dropContextRow": "{from}~{to}: BP {bp, number} · 평균 밀도 {nps} NPS",
+            "profileKeys": "이 판의 문제 구간과 겹치는 내 약점: {keys}"
+        },
+        "compare": {
+            "title": "베스트·라이벌 비교",
+            "targetLabel": "비교할 판",
+            "bestOption": "내 다른 최고 판",
+            "rivalWithSegments": "{name} (구간 공유)",
+            "rivalTotalsOnly": "{name} (합계만)",
+            "loading": "비교 계산 중",
+            "loadError": "비교를 불러오지 못했습니다",
+            "switching": "비교 대상 바꾸는 중",
+            "self": "나",
+            "summary": "이 판 EX {baseEx} · 비교 판({who}) EX {targetEx} · 차이 {diff}",
+            "summaryPartial": "이 판 EX {baseEx} · 비교 판({who}) EX {targetEx} · 도달한 구간의 차이 {diff}",
+            "partialNote": "한쪽 판이 도달하지 못한 {count, number}구간은 비교에서 뺐습니다.",
+            "segmentsLabel": "구간별 EX 차",
+            "segmentLine": "{id}: EX {ex} · BP {bp} · 누적 {cumulative}",
+            "aiLabel": "AI 비교 해석",
+            "gapsLabel": "차이 설명",
+            "segmentPeakNps": "최고 밀도 {nps} NPS",
+            "segmentMeanError": "이 판 평균 오차 {ms} ms"
+        },
+        "gaugeAdvice": {
+            "title": "게이지·옵션 조언",
+            "loading": "게이지 기록 모으는 중",
+            "loadError": "게이지 기록을 불러오지 못했습니다",
+            "intro": "판별 데이터가 있는 최근 {analyzed, number}판. 게임이 아홉 게이지를 함께 기록하므로 \"다른 게이지였다면\"을 서버가 다시 계산하지 않고 읽습니다. 게이지가 비어 끝난 {unknown, number}판은 그 뒤를 알 수 없어 세지 않습니다.",
+            "playedLabel": "친 게이지",
+            "playedRow": "{gauge} {cleared}/{plays} 통과",
+            "rescuesLabel": "다른 게이지였다면",
+            "rescueRow": "{level} · {gauge} 실패 {failed, number}판",
+            "rescuedBy": "{gauge} {plays, number}판 통과",
+            "optionsLabel": "옵션별",
+            "optionRow": "{option} {plays, number}판 · EX {exRatio}",
+            "scoreRows": "점수 기록: {rows}",
+            "aiLabel": "AI 게이지·옵션 조언",
+            "adviceLabel": "게이지 조언",
+            "dropContextsLabel": "게이지 급락 문맥",
+            "dropNps": "게이지가 급락한 구간의 평균 밀도 {drop} NPS(전체 {overall} NPS)"
+        },
+        "goal": {
+            "title": "목표 계획",
+            "description": "목표는 정해진 종류에서만 고릅니다. 진행도와 남은 곡은 서버가 계산하고, AI 는 주차별 순서와 초점만 정합니다. 활성 목표는 {max, number}개까지입니다.",
+            "loading": "목표 불러오는 중",
+            "loadError": "목표를 불러오지 못했습니다",
+            "emptyTitle": "아직 목표가 없습니다",
+            "emptyDescription": "위에서 목표를 하나 정해 보세요.",
+            "listLabel": "내 목표",
+            "done": "달성",
+            "closePlan": "계획 닫기",
+            "openPlan": "계획 보기",
+            "archive": "보관",
+            "progressLabel": "{label} 진행도",
+            "progressText": "{achieved} / {target} · 최근 4주 갱신 {updates, number}곡",
+            "profileProgressText": "지금 {current} · 시작 {baseline} · 목표 {target} · 최근 4주 갱신 {updates, number}곡"
+        },
+        "goalPlan": {
+            "loading": "목표 계획 불러오는 중",
+            "loadError": "목표 계획을 불러오지 못했습니다",
+            "remainingLabel": "남은 곡(가까운 순)",
+            "aiLabel": "AI 목표 계획",
+            "stepsLabel": "주차별 계획",
+            "stepHeading": "{week}주차 · {focus}",
+            "folderNameSuffix": "목표 {week}주차",
+            "createFolder": "이 주차를 연습 폴더로 만들기"
+        },
+        "judgeHabit": {
+            "title": "판정 습관 진단",
+            "loading": "판정 기록 계산 중",
+            "loadError": "판정 기록을 불러오지 못했습니다",
+            "intro": "최근 {plays, number}판의 점수 기록과, 그중 판별 데이터가 있는 {tracePlays, number}판의 노트 단위 기록으로 계산했습니다.",
+            "green": "GREEN {green} ({laneMs} ms)",
+            "greenEstimated": "GREEN {green} ({laneMs} ms) 추정",
+            "fastShare": "FAST {fast} · SLOW {slow} · FAST 비율 {share}",
+            "gradeRow": "{grade} 빠름 {early, number} / 늦음 {late, number}",
+            "offsetLabel": "판정 오프셋",
+            "meanOffset": "평균 치우침 {mean}(양수 = 빠름)",
+            "offsetSuggestion": "제안: {direction}. JUDGE OFFSET 은 노트가 보이는 위치를 옮기고 판정은 옮기지 않습니다.",
+            "offsetSuggestionShifted": "제안: {direction} (JUDGE OFFSET {shift} ms). JUDGE OFFSET 은 노트가 보이는 위치를 옮기고 판정은 옮기지 않습니다.",
+            "offsetCounts": "규칙 세대 4 이상 판 {plays, number}판 · AUTO ADJUST 판 {autoAdjustPlays, number}판은 따로 둡니다.",
+            "traceLabel": "노트 단위 오차",
+            "traceMean": "노트 단위 평균 오차 {mean}",
+            "traceMeanInterval": "노트 단위 평균 오차 {mean} (95% 구간 {low} ~ {high} ms)",
+            "lanesLabel": "레인별 치우침",
+            "laneRow": "{lane} 레인 {mean} ms (전체보다 {deviation} ms)",
+            "offsetFromTrace": "오프셋 제안은 노트 단위 기록을 따릅니다.",
+            "offsetFromScores": "오프셋 제안은 점수 기록을 따릅니다.",
+            "avgjudgeLabel": "평균 판정 거리",
+            "avgjudge": "평균 판정 거리(avgjudge): 앞쪽 {older} ms → 최근 {newer} ms",
+            "greenLabel": "녹색 숫자",
+            "greenSummary": "최근 {latest} · 가운데값 {median} · CONSTANT 판 {constantPlays, number}판",
+            "bucketsLabel": "녹색 숫자 칸",
+            "bucketRow": "{from}~: {plays, number}판, FAST {share}",
+            "aiLabel": "AI 판정 습관 해석",
+            "aiOffset": "오프셋({direction}): {reasoning}",
+            "aiGreen": "녹색 숫자({direction}): {reasoning}",
+            "notesLabel": "판정 메모",
+            "tagTimingLabel": "패턴별 타이밍",
+            "tagTimingNote": "약점 프로필(최근 90일)에서 내 평균보다 확실히 빠르거나 늦은 패턴입니다. JUDGE OFFSET 은 모든 노트를 같이 옮기므로 이 치우침은 고치지 못합니다.",
+            "handTimingLabel": "손별 평균 오차"
+        },
+        "playDetail": {
+            "title": "판 코치",
+            "description": "내 판 하나를 구간별로 봅니다"
+        },
+        "trainingDetail": {
+            "title": "훈련곡",
+            "description": "내가 만든 훈련곡 하나를 구간별로 보고 전후를 비교합니다"
+        },
+        "practiceFolder": {
+            "title": "AI 연습 폴더",
+            "sourceLabel": "후보 출처",
+            "tagLabel": "연습할 패턴",
+            "source": {
+                "recommend": "다음 도전 후보",
+                "tag": "패턴 태그",
+                "weakness": "약점 프로필"
+            },
+            "loading": "연습 후보 계산 중",
+            "loadError": "연습 후보를 불러오지 못했습니다",
+            "info": "후보 {candidates, number}곡 · 내 폴더 {used}/{limit}. 미리보기는 폴더를 만들지 않고, 아래 만들기를 눌러야 \"{prefix}\" 폴더가 생깁니다. 게임은 다음 새로 받기에서 MY FOLDERS 에 보입니다.",
+            "full": "폴더가 {limit, number}개로 가득 찼습니다. 폴더를 지운 뒤 다시 시도하세요.",
+            "aiLabel": "AI 연습 폴더 미리보기",
+            "previewLabel": "미리보기 곡",
+            "create": "이 미리보기로 폴더 만들기",
+            "openFolder": "만든 폴더 열기",
+            "weaknessLabel": "연습할 약점",
+            "weaknessEmpty": "곡으로 고를 수 있는 약점이 아직 없습니다. 약점 프로필에 패턴·밀도·BPM·소프란 약점이 나오면 고를 수 있습니다."
+        },
+        "readyGate": {
+            "loading": "AI 설정 불러오는 중",
+            "loadError": "AI 설정을 불러오지 못했습니다"
+        },
+        "recommend": {
+            "title": "다음 도전 곡",
+            "loading": "추천 후보 계산 중",
+            "loadError": "추천 후보를 불러오지 못했습니다",
+            "frontierLabel": "경계 레벨",
+            "frontier": "지금 도전하는 레벨은 <strong>{level}</strong> 입니다. 클리어 {cleared, number}/{charts, number}곡.",
+            "nearbyLabel": "근처 레벨",
+            "clearRate": "클리어 {rate}%",
+            "coverage": "후보는 서버가 레벨·램프로 고릅니다. 곡별 패턴이 있는 후보 {withFeatures, number}/{candidates, number}곡. 패턴 태그는 옵션을 끈 원본 배치 기준입니다.",
+            "coverageStale": "후보는 서버가 레벨·램프로 고릅니다. 곡별 패턴이 있는 후보 {withFeatures, number}/{candidates, number}곡 (그중 옛 분석 버전 {stale, number}곡은 다시 계산하기 전의 값). 패턴 태그는 옵션을 끈 원본 배치 기준입니다.",
+            "candidatesLabel": "추천 후보",
+            "aiLabel": "AI 추천 해석",
+            "picksLabel": "AI 가 고른 순서",
+            "profileKeys": "점수에 반영한 내 약점: {keys}",
+            "focusKey": "{name} 연습"
+        },
+        "report": {
+            "title": "플레이어 리포트",
+            "loading": "판별 분석 모으는 중",
+            "loadError": "리포트를 불러오지 못했습니다",
+            "intro": "판별 데이터가 있는 최근 {analyzed, number}판 중 7키 단일 플레이 {measured, number}판으로 계산했습니다{notes}. 레인은 옵션을 적용한 뒤 실제로 친 레인이고, 손은 기본 손 배정 기준입니다.",
+            "staleNote": "(옛 분석 버전 {stale, number}판은 다시 계산되면 더해집니다)",
+            "failedNote": "(분석하지 못한 {failed, number}판은 뺐습니다)",
+            "tagsLabel": "패턴별 잔차",
+            "lanesLabel": "레인별 정확도",
+            "habitsLabel": "습관",
+            "timing": "오차 치우침 {mean}(양수 = 빠름) · 피로(뒤 1/3 − 앞 1/3 EX) {fatigue}",
+            "density": "밀도별 EX: {rows}",
+            "densityRow": "{name}개/초 {ratio}",
+            "options": "옵션: {rows}",
+            "optionRow": "{option} {plays, number}판",
+            "preferred": "자주 고른 곡의 패턴(원본 배치): {rows}",
+            "scoreRows": "점수 기록 최근 {plays, number}판: FAST {fast} · SLOW {slow}",
+            "aiLabel": "AI 리포트",
+            "strengths": "강점",
+            "weaknesses": "약점",
+            "habits": "습관",
+            "practiceLabel": "연습할 것",
+            "caveatsLabel": "한계",
+            "profileKeysLabel": "리포트가 근거로 삼은 약점"
+        },
+        "weekly": {
+            "title": "주간 성장 요약",
+            "loading": "주간 기록 계산 중",
+            "loadError": "주간 기록을 불러오지 못했습니다",
+            "previousWeek": "지난주",
+            "nextWeek": "다음 주",
+            "inProgress": "진행 중",
+            "caption": "이번 주와 지난주",
+            "itemHeader": "항목",
+            "thisWeekHeader": "이 주",
+            "previousWeekHeader": "앞 주",
+            "totals": {
+                "plays": "판 수",
+                "charts": "친 곡",
+                "activeDays": "친 날",
+                "firstPlays": "처음 친 곡",
+                "lampUps": "램프 갱신",
+                "newClears": "첫 클리어",
+                "exUps": "EX 갱신"
+            },
+            "fastShare": "FAST 비율",
+            "lampChangesLabel": "램프가 오른 곡",
+            "untitled": "제목 미등록",
+            "aiLabel": "AI 주간 요약",
+            "highlightsLabel": "이번 주 하이라이트",
+            "nextWeekNote": "다음 주: {text}",
+            "training": "훈련곡: 이 주에 만든 곡 {created, number}곡 · 훈련곡 판 {plays, number}판({charts, number}곡)",
+            "focusCaption": "약점 상위 3개의 주간 변화",
+            "focusHeader": "약점",
+            "profileHeader": "90일 프로필"
+        },
+        "recordQuery": {
+            "title": "기록에 묻기",
+            "questionLabel": "질문",
+            "questionPlaceholder": "예: 지난달 ★12 에서 하드 못 깬 곡",
+            "questionDescription": "AI 는 질문을 검색 조건으로만 바꿉니다. 조건은 서버가 검사한 뒤 내 기록에서만 찾고, 질문 한 번에 AI 호출은 한 번입니다(같은 날 같은 질문은 저장된 해석을 씁니다). 최대 {max, number}자.",
+            "interpreting": "해석하는 중",
+            "makeConditions": "AI 로 조건 만들기",
+            "interpretationLabel": "해석",
+            "cachedBadge": "저장된 해석",
+            "editedRun": "직접 고친 조건으로 실행했습니다(AI 호출 없음).",
+            "issuesAlert": "검사를 통과하지 못한 조건이 있어 실행하지 않았습니다. 표시된 조건을 고친 뒤 다시 실행하세요."
+        },
+        "recordQueryEditor": {
+            "formLabel": "해석된 조건",
+            "noFilters": "조건이 없습니다. 모든 기록에서 정렬 기준대로 보입니다.",
+            "listLabel": "조건 목록",
+            "conditionLabel": "조건 {index}",
+            "fieldLabel": "조건 {index} 항목",
+            "opLabel": "조건 {index} 비교",
+            "valueLabel": "조건 {index} 값",
+            "removeLabel": "조건 {index} 지우기",
+            "add": "조건 추가",
+            "sortFieldLabel": "정렬 기준",
+            "sortDirLabel": "정렬 방향",
+            "sortDir": {
+                "desc": "내림차순",
+                "asc": "오름차순"
+            },
+            "limitLabel": "최대 건수",
+            "run": "이 조건으로 다시 실행",
+            "footnote": "다시 실행은 AI 를 부르지 않습니다. 최대 건수는 {min}~{max} 사이로 맞춰집니다.",
+            "valuePick": "값 고르기",
+            "trainingValue": {
+                "true": "훈련곡만",
+                "false": "훈련곡 제외"
+            }
+        },
+        "recordQueryResults": {
+            "regionLabel": "질문 결과",
+            "caption": "질문 결과",
+            "summaryScores": "내가 친 모든 판에서 찾았습니다. {count, number}건.",
+            "summaryTable": "난이도표의 곡마다 가장 좋은 기록에서 찾았습니다. 아직 치지 않은 곡은 NO PLAY 로 보입니다. {count, number}건.",
+            "emptyTitle": "조건에 맞는 기록이 없습니다",
+            "emptyDescription": "조건을 고쳐 다시 실행해 보세요.",
+            "untitled": "제목 미등록",
+            "columnTitle": "곡",
+            "columnLevel": "레벨",
+            "columnLamp": "램프",
+            "columnOption": "옵션",
+            "columnPlayedAt": "친 날짜"
+        }
+    },
+    "settings": {
+        "settingsTabs": {
+            "profile": "프로필",
+            "tokens": "API 토큰",
+            "sync": "동기화 blob",
+            "rivals": "라이벌",
+            "dan": "단위",
+            "ai": "AI 키"
+        },
+        "profilePanel": {
+            "title": "프로필",
+            "builds": "빌드 관리",
+            "aiLimits": "AI 한도",
+            "signOut": "로그아웃",
+            "signedOut": "로그아웃했습니다.",
+            "playerId": "플레이어 ID",
+            "displayName": "표시 이름",
+            "email": "이메일",
+            "role": "역할",
+            "footnote": "플레이어 ID 는 R-BMS 의 PLAYER ID 값과 같습니다."
+        },
+        "tokenPanel": {
+            "title": "API 토큰",
+            "issue": "토큰 발급",
+            "issued": "토큰을 발급했습니다. 이 화면을 벗어나면 다시 볼 수 없습니다.",
+            "revoked": "토큰을 폐기했습니다.",
+            "issuedTitle": "발급된 토큰",
+            "issuedWarning": "이 상자를 닫으면 다시 볼 수 없습니다. 지금 복사해 두세요.",
+            "copy": "토큰 복사",
+            "close": "닫기",
+            "loadError": "토큰 목록을 불러오지 못했습니다",
+            "emptyTitle": "발급한 토큰이 없습니다",
+            "emptyDescription": "다른 도구에서 R-BMS 서버에 접속할 때 토큰이 필요합니다.",
+            "caption": "발급한 API 토큰 목록",
+            "footnote": "목록에는 유효한 토큰만 남습니다. 평문은 발급 직후 1회만 표시되므로 분실하면 새로 발급하세요.",
+            "columnLabel": "라벨",
+            "columnId": "토큰 ID",
+            "columnIssuedAt": "발급",
+            "columnLastUsedAt": "마지막 사용",
+            "unnamed": "(이름 없음)",
+            "revoke": "폐기",
+            "dialogTitle": "API 토큰 발급",
+            "dialogDescription": "네이티브 클라이언트가 Bearer 인증에 사용할 토큰을 만듭니다.",
+            "dialogSubmit": "발급",
+            "fieldLabel": "라벨",
+            "fieldDescription": "기기 이름처럼 나중에 구분할 수 있는 이름을 적습니다.",
+            "revokeTitle": "토큰을 폐기할까요?",
+            "revokeDescription": "{name} 토큰으로는 더 이상 제출할 수 없습니다.",
+            "revokeConfirm": "폐기"
+        },
+        "syncBlobPanel": {
+            "title": "동기화 blob",
+            "loadError": "설정 목록을 불러오지 못했습니다",
+            "emptyTitle": "동기화된 설정이 없습니다",
+            "emptyDescription": "클라이언트에서 설정을 업로드하면 여기에 표시됩니다.",
+            "caption": "동기화된 설정 blob 목록",
+            "footnote": "웹에서는 읽기 전용입니다. 수정은 클라이언트가 PUT 으로 반영합니다.",
+            "columnKey": "키",
+            "columnFormat": "포맷",
+            "columnSize": "크기",
+            "columnUpdatedAt": "갱신",
+            "view": "보기",
+            "contentTitle": "{key} 내용",
+            "download": "다운로드",
+            "close": "닫기",
+            "contentLoadError": "설정 내용을 불러오지 못했습니다"
+        },
+        "rivalPanel": {
+            "title": "라이벌",
+            "inputLabel": "추가할 라이벌 플레이어 ID",
+            "inputPlaceholder": "플레이어 ID",
+            "add": "추가",
+            "remove": "삭제",
+            "added": "라이벌을 추가했습니다.",
+            "removed": "라이벌을 삭제했습니다.",
+            "duplicate": "이미 등록된 라이벌입니다.",
+            "notFound": "해당 플레이어를 찾을 수 없습니다: {ids}",
+            "loadError": "라이벌 목록을 불러오지 못했습니다",
+            "emptyTitle": "등록한 라이벌이 없습니다",
+            "caption": "라이벌 목록",
+            "footnote": "라이벌은 클라이언트 랭킹 조회에서 `rival_of` 필터로 쓰입니다.",
+            "columnPlayer": "플레이어",
+            "columnPlays": "플레이"
+        },
+        "rivalSharingPanel": {
+            "title": "라이벌에게 구간 요약 허용",
+            "loading": "공유 설정 불러오는 중",
+            "loadError": "공유 설정을 불러오지 못했습니다",
+            "enabled": "라이벌에게 구간 요약을 허용했습니다.",
+            "disabled": "구간 요약 공유를 껐습니다.",
+            "label": "서로 라이벌인 플레이어에게만 내 판과 구간별로 비교하도록 허용",
+            "description": "켜면 내가 라이벌로 두고 그 플레이어도 나를 라이벌로 둔 경우에만, 같은 곡의 내 판 하나에서 구간마다의 EX·BP·노트 수를 받아 자기 AI 키로 해석할 수 있습니다. 한쪽만 등록한 사이에는 보내지 않습니다. 노트별 판정·타이밍·레인은 보내지 않습니다. 끄면 공개된 판정 합계만 비교됩니다. 기본은 꺼짐입니다."
+        },
+        "danPanel": {
+            "title": "단위",
+            "loading": "단위 불러오는 중",
+            "loadError": "단위를 불러오지 못했습니다",
+            "intro": "코스를 클리어하면 서버가 기록을 보고 단위를 자동으로 줍니다. 다른 플레이어에게는 체계마다 아래에서 고른 단위만 프로필과 순위에 보입니다. 획득 목록은 나만 봅니다.",
+            "noneAcquired": "아직 획득한 단위가 없습니다. 코스를 클리어하면 자동으로 들어옵니다. 단위를 주는 코스는 <link>코스 목록</link>에서 볼 수 있습니다.",
+            "rulesLabel": "단위 인정 조건",
+            "rules": {
+                "cleared": "게이지가 남은 채 코스를 끝낸 판입니다(FAILED 는 제외. ASSIST·LIGHT ASSIST 램프는 A-단위가 됩니다).",
+                "stages": "모든 스테이지를 코스에 적힌 곡으로 쳐야 합니다.",
+                "constraints": "코스 제약을 지켜야 합니다(미러·랜덤 제한, LN 종류).",
+                "exclusions": "신뢰하지 않는 빌드처럼 어시스트가 아닌 이유로 순위에 오르지 않는 판은 제외합니다.",
+                "assisted": "SCRATCH AUTO·ASSIST·LIGHT ASSIST 나 넓힌 판정으로 깬 판은 A-단위(예: A-十段)로 따로 기록합니다. 자동 표시에서는 정식 단위가 같거나 높으면 정식 단위만, A-단위가 더 높으면 둘 다 보입니다.",
+                "stageRecords": "스테이지 기록을 함께 보내는 클라이언트의 판만 봅니다. 그 전의 기록은 소급하지 않습니다.",
+                "gaugeMode": "게이지 모드(LR2·BEATORAJA·IIDX)는 가리지 않고 기록만 남깁니다."
+            }
+        },
+        "danSystemCard": {
+            "displayLabel": "{system} 표시 단위",
+            "displayAuto": "자동 (가장 높은 단위, A-단위가 더 높으면 함께)",
+            "displayHidden": "숨김",
+            "shownToOthers": "다른 플레이어에게 보이는 단위",
+            "shownNone": "없음",
+            "noneAcquired": "획득한 단위가 없습니다.",
+            "caption": "{system} 획득 단위",
+            "changed": "표시할 단위를 바꿨습니다",
+            "columnDan": "단위",
+            "columnCourse": "코스",
+            "columnGauge": "게이지",
+            "columnAcquiredAt": "받은 날"
+        },
+        "credentialPanel": {
+            "title": "AI 키",
+            "loading": "AI 키 불러오는 중",
+            "loadError": "AI 키 목록을 불러오지 못했습니다",
+            "footnote": "키 등록, 다시 검증, 모델 목록 조회는 분당 횟수 제한이 있어 잠시 뒤 다시 시도해야 할 수 있습니다."
+        },
+        "providerCard": {
+            "registered": "등록됨",
+            "unregistered": "미등록",
+            "active": "사용 중",
+            "replace": "키 교체",
+            "replaceLabel": "{provider} 키 교체",
+            "revalidate": "다시 검증",
+            "revalidateLabel": "{provider} 키 다시 검증",
+            "remove": "삭제",
+            "removeLabel": "{provider} 키 삭제",
+            "newKeyLabel": "새 {provider} API 키",
+            "keyLabel": "{provider} API 키",
+            "submitReplace": "교체",
+            "submitRegister": "등록",
+            "saved": "{provider} 키를 저장했습니다.",
+            "savedNeedsModel": "{provider} 키를 저장했습니다. 모델을 고르면 AI 기능에 쓸 수 있습니다.",
+            "savedForbidden": "{provider} 키를 저장했지만 공급자가 일부 요청을 막았습니다. 키 권한 또는 모델 접근을 확인하세요.",
+            "valid": "{provider} 키가 유효합니다.",
+            "validForbidden": "{provider} 키는 유효하지만 공급자가 일부 요청을 막았습니다. 키 권한 또는 모델 접근을 확인하세요.",
+            "removed": "{provider} 키를 삭제했습니다.",
+            "removeTitle": "{provider} 키를 삭제할까요?",
+            "removeDescription": "서버에 저장된 암호화된 키를 지우며 되살릴 수 없습니다. 공급자 콘솔의 키는 그대로이므로 필요하면 콘솔에서 직접 취소하세요.",
+            "removeConfirm": "삭제"
+        },
+        "modelPicker": {
+            "modelLabel": "모델",
+            "notSelected": "선택 안 됨",
+            "change": "모델 변경",
+            "select": "모델 선택",
+            "close": "닫기",
+            "changeLabel": "{provider} 모델 변경",
+            "selectLabel": "{provider} 모델 선택",
+            "closeListLabel": "{provider} 모델 목록 닫기",
+            "noModelWarning": "모델을 고르지 않으면 이 키로 AI 를 호출할 수 없습니다.",
+            "listLoading": "{provider} 모델 목록 불러오는 중",
+            "listError": "모델 목록을 불러오지 못했습니다",
+            "listEmpty": "이 키로 쓸 수 있는 모델이 목록에 없습니다.",
+            "manualInputLabel": "{provider} 모델 id 직접 입력",
+            "changed": "{provider} 모델을 {model} 로 바꿨습니다.",
+            "unverifiedNote": "'형식 지원 확인 안 됨'은 공급자가 모델별 구조화 출력 지원 여부를 알려 주지 않는다는 뜻입니다. 실패하면 다른 모델을 고르세요."
+        },
+        "usagePanel": {
+            "title": "AI 사용량과 설정",
+            "loading": "AI 사용량 불러오는 중",
+            "loadError": "AI 사용량을 불러오지 못했습니다",
+            "todayCalls": "오늘 호출",
+            "callsUnit": "회",
+            "monthTokens": "이번 달 토큰",
+            "tokensUnit": "토큰",
+            "concurrentRuns": "동시 실행 한도 {count, number}건",
+            "footnote": "집계는 UTC 기준입니다. 하루 호출 수는 UTC 자정(한국 시간 오전 9시)에, 월 토큰은 UTC 월초에 처음부터 다시 셉니다. 호출 수는 공급자에게 요청을 보낼 때마다 세며 실패한 호출도 포함하고, 저장된 결과를 다시 보여 줄 때는 세지 않습니다. 월 토큰 상한은 호출 전에 합계로 검사하므로 마지막 한 번이 상한을 조금 넘길 수 있습니다."
+        },
+        "userSettingForm": {
+            "providerLabel": "기본 공급자",
+            "providerAuto": "자동 (가장 먼저 등록한 키)",
+            "providerDescription": "AI 기능은 이 공급자의 키와 모델로 호출합니다. 등록한 키 중에서만 고를 수 있습니다.",
+            "limitLabel": "월 토큰 상한",
+            "limitPlaceholder": "비워 두면 운영자 기본값",
+            "limitDescription": "입력 토큰과 출력 토큰의 합입니다. 비워 두면 운영자 기본값을 따르고, 값을 넣으면 그 값이 먼저 적용됩니다.",
+            "limitError": "1 이상 {max} 이하의 정수를 입력하세요.",
+            "save": "저장",
+            "saved": "AI 설정을 저장했습니다."
+        }
+    },
+    "browse": {
+        "home": {
+            "intro": {
+                "title": "R-BMS 점수 서버",
+                "description": "R-BMS 는 BMS 플레이어입니다. 이 사이트는 그 플레이어가 점수를 올리는 인터넷 랭킹 서버이고, 올라온 기록과 난이도표를 여기서 볼 수 있습니다.",
+                "highlights": {
+                    "scores": "플레이한 차트의 점수와 램프가 계정에 쌓이고, 차트마다 순위가 매겨집니다.",
+                    "rivals": "라이벌을 등록하면 게임 안의 순위 패널에서 바로 견줄 수 있습니다.",
+                    "sync": "설정과 키 배치를 서버에 올려 다른 기기에서 내려받습니다."
+                },
+                "guideLink": "연결 방법 보기",
+                "insaneLink": "発狂BMS難易度表 보기",
+                "searchLink": "차트 검색"
+            },
+            "recent": {
+                "title": "최근 활동",
+                "loading": "최근 활동 불러오는 중",
+                "loadError": "최근 활동을 불러오지 못했습니다.",
+                "empty": "아직 올라온 기록이 없습니다.",
+                "guideButton": "가이드 보기",
+                "listLabel": "최근 제출 목록",
+                "note": "순위에 반영되는 제출만 표시됩니다. A-SCR 은 SCRATCH AUTO 로 친 기록입니다."
+            },
+            "stats": {
+                "title": "서버 현황",
+                "loading": "서버 현황 불러오는 중",
+                "loadError": "서버 현황을 불러오지 못했습니다.",
+                "charts": "등록 차트",
+                "players": "플레이어",
+                "submissions": "누적 제출"
+            }
+        },
+        "leaderboard": {
+            "columns": {
+                "rank": "순위",
+                "player": "플레이어",
+                "rating": "실력 수치",
+                "cleared": "클리어",
+                "playedCharts": "플레이 곡",
+                "totalPlays": "제출 수"
+            },
+            "sortLabel": "정렬",
+            "sort": {
+                "cleared": "클리어한 차트 수",
+                "rating": "종합 실력 수치",
+                "played": "플레이한 차트 수",
+                "plays": "점수 제출 수"
+            },
+            "summaryLoading": "불러오는 중",
+            "summaryPlayers": "플레이어 {count, number}명",
+            "loading": "순위 불러오는 중",
+            "loadError": "순위를 불러오지 못했습니다",
+            "empty": "아직 순위에 오른 플레이어가 없습니다",
+            "caption": "플레이어 종합 순위",
+            "note": "클리어·플레이 곡·제출 수는 기본으로 SCRATCH AUTO 판을 포함해 곡마다 더 높은 기록으로 셉니다. SCRATCH AUTO 포함을 끄면 일반 판만 셉니다. 클리어는 FAILED 가 아닌 모든 램프(ASSIST 포함)입니다."
+        },
+        "player": {
+            "detail": {
+                "pageTitle": "플레이어",
+                "notFoundTitle": "없는 플레이어입니다",
+                "notFoundDescription": "아이디가 바뀌었거나 가입하지 않은 플레이어입니다.",
+                "notFoundAction": "순위로",
+                "loadError": "플레이어를 불러오지 못했습니다",
+                "plays": "제출 <value>{total, number}</value>"
+            },
+            "recent": {
+                "title": "플레이 기록",
+                "count": "{count, number}판",
+                "loading": "플레이 기록 불러오는 중",
+                "loadError": "플레이 기록을 불러오지 못했습니다.",
+                "empty": "아직 기록이 없습니다.",
+                "pageEmpty": "이 페이지에는 기록이 없습니다.",
+                "lastPage": "마지막 페이지로",
+                "listLabel": "플레이어 플레이 기록",
+                "coach": "판 코치",
+                "note": "순위 반영 여부와 무관하게 모든 판을 최신순으로 표시합니다. A-SCR 은 SCRATCH AUTO 로 친 기록입니다."
+            },
+            "rating": {
+                "title": "종합 실력 수치",
+                "loading": "실력 수치 불러오는 중",
+                "loadError": "실력 수치를 불러오지 못했습니다.",
+                "empty": "난이도표에 있는 곡을 클리어하면 실력 수치가 나옵니다.",
+                "total": "합계",
+                "totalHint": "상위 {limit, number}곡 합산",
+                "totalHintPartial": "상위 {limit, number}곡 중 {counted, number}곡까지 합산",
+                "average": "곡당 평균",
+                "averageHint": "★ 기준",
+                "normalTotal": "SCRATCH AUTO 제외",
+                "normalTotalHint": "일반 판만 합산",
+                "viewLabel": "실력 수치 보기 방식",
+                "countedTab": "합산한 곡",
+                "candidatesTab": "올리기 좋은 곡",
+                "countedLabel": "실력 수치에 합산한 곡",
+                "candidatesLabel": "실력 수치를 올리기 좋은 곡",
+                "candidatesEmpty": "지금 레벨 근처에는 한 단계 올릴 곡이 없습니다.",
+                "breakdown": "레벨 {level} · 점수 {score} · 램프 {lamp}",
+                "unplayed": "기록 없음",
+                "stepLamp": "{lamp} 클리어하면",
+                "stepFullCombo": "FULL COMBO 하면",
+                "stepRank": "{rank} 등급이면",
+                "note": "곡 점수 = 레벨(★) + 점수 보정 + 램프 보정이고, 곡마다 가장 높은 점수와 가장 높은 램프를 씁니다. 점수 보정은 A -1, AA 0, AAA +2, MAX +4 이고 그 사이는 비례합니다. 램프 보정은 EASY 0, CLEAR +0.5, HARD +1, EX HARD +2, FULL COMBO +3, ASSIST -1 이며 SCRATCH AUTO 는 1 을 더 뺍니다. Satellite 와 Stella 는 ★ 로 바꿔 계산하고, 여러 표에 있는 곡은 가장 높은 값 하나만 씁니다. 표에 없는 곡은 세지 않습니다."
+            },
+            "stats": {
+                "lampTitle": "램프 분포",
+                "loading": "통계 불러오는 중",
+                "loadError": "통계를 불러오지 못했습니다.",
+                "totalPlays": "총 제출",
+                "totalPlaysHint": "스코어 제출 횟수",
+                "clearedCharts": "클리어 차트",
+                "clearedHint": "플레이한 차트 {played, number}개 중",
+                "clearedHintWithScratchAuto": "플레이한 차트 {played, number}개 중 · SCRATCH AUTO 기록 {scratchAuto, number}곡 포함",
+                "clearRate": "클리어 비율",
+                "clearRateHint": "플레이한 차트 기준",
+                "clearedLabel": "클리어한 차트"
+            },
+            "playDays": {
+                "title": "일별 플레이 시간",
+                "modeLabel": "통계 보기 방식",
+                "loading": "일별 플레이 시간 불러오는 중",
+                "loadError": "일별 플레이 시간을 불러오지 못했습니다.",
+                "empty": "최근 {days, number}일 동안 기록이 없습니다.",
+                "chartLabel": "최근 {days, number}일 일별 플레이 시간 그래프",
+                "barLabel": "{date} · 추정 {time}",
+                "total": "최근 {days, number}일 합계 {time}",
+                "columnDate": "날짜",
+                "columnPlays": "판 수",
+                "columnTime": "추정 시간",
+                "note": "판과 판 사이 간격으로 추정한 시간입니다 (한국 시간 기준)."
+            }
+        },
+        "replay": {
+            "pageTitle": "리플레이",
+            "notFoundTitle": "없는 리플레이입니다",
+            "notFoundDescription": "지워졌거나 올라온 적이 없는 리플레이입니다.",
+            "loadError": "리플레이를 불러오지 못했습니다",
+            "chart": "차트",
+            "score": "스코어",
+            "events": "이벤트",
+            "length": "길이",
+            "seconds": "{seconds}초",
+            "build": "빌드",
+            "size": "크기",
+            "bytes": "{size, number} bytes",
+            "waterfallTitle": "입력 워터폴",
+            "waterfallFootnote": "이벤트 타임스탬프는 µs 원본입니다. 가로 1초 = 96px, 키보드 내비게이션은 지원하지 않습니다.",
+            "waterfallFootnoteLimited": "이벤트 타임스탬프는 µs 원본입니다. 가로 1초 = 96px, 키보드 내비게이션은 지원하지 않습니다. 전체 {total, number}건 중 앞 {shown, number}건만 그립니다.",
+            "waterfallLabel": "레인 {lanes}개에 걸친 입력 이벤트 {events}건, 총 길이 {seconds}초"
+        },
+        "search": {
+            "filter": {
+                "label": "검색 조건",
+                "keywordLabel": "검색어",
+                "keywordPlaceholder": "제목 · 아티스트",
+                "levelLabel": "레벨",
+                "all": "전체",
+                "submit": "검색",
+                "modeLabel": "모드",
+                "sortLabel": "정렬"
+            },
+            "sort": {
+                "title": "제목 순",
+                "level": "레벨 순",
+                "notes": "노트 많은 순",
+                "recent": "최근 등록 순"
+            },
+            "columns": {
+                "title": "제목",
+                "artist": "아티스트",
+                "mode": "모드",
+                "level": "레벨",
+                "notes": "노트"
+            },
+            "searching": "검색 중",
+            "resultCount": "{count, number}건",
+            "loading": "차트 검색 결과 불러오는 중",
+            "loadError": "차트를 불러오지 못했습니다",
+            "emptyTitle": "조건에 맞는 차트가 없습니다",
+            "emptyFiltered": "검색어나 필터를 바꿔 보세요.",
+            "emptyNone": "아직 등록된 차트가 없습니다.",
+            "resetFilters": "필터 초기화",
+            "caption": "차트 검색 결과"
+        },
+        "admin": {
+            "aiLimits": {
+                "title": "AI 사용 한도",
+                "toSettings": "설정으로",
+                "loading": "AI 사용 한도 불러오는 중",
+                "loadError": "AI 사용 한도를 불러오지 못했습니다",
+                "footnote": "저장한 값은 다음 AI 호출부터 모든 사용자에게 적용됩니다. 사용자가 월 토큰 상한을 직접 정했다면 그 값이 기본 월 토큰 상한보다 먼저 적용됩니다.",
+                "rangeError": "1 이상 {max, number} 이하의 정수를 입력하세요.",
+                "saved": "AI 사용 한도를 저장했습니다.",
+                "dailyCalls": "사용자당 하루 호출 수",
+                "dailyCallsDescription": "사용자 한 명이 하루(UTC)에 공급자를 부를 수 있는 횟수입니다.",
+                "concurrentRuns": "사용자당 동시 실행 수",
+                "concurrentRunsDescription": "사용자 한 명이 동시에 진행할 수 있는 AI 호출 수입니다.",
+                "monthlyTokenLimit": "기본 월 토큰 상한",
+                "monthlyTokenLimitPlaceholder": "비워 두면 제한 없음",
+                "monthlyTokenLimitDescription": "사용자가 자기 월 상한을 정하지 않았을 때 쓰는 값입니다. 입력과 출력 토큰의 합이며, 비워 두면 제한하지 않습니다.",
+                "save": "저장",
+                "neverChanged": "아직 바꾼 적이 없어 기본값입니다.",
+                "lastChanged": "마지막 변경 {time}"
+            },
+            "builds": {
+                "title": "클라이언트 빌드 allowlist",
+                "toSettings": "설정으로",
+                "register": "빌드 등록",
+                "loadError": "빌드 목록을 불러오지 못했습니다",
+                "empty": "등록된 빌드가 없습니다",
+                "footnote": "allowlist 에 없거나 untrusted 인 빌드가 제출하면 UNKNOWN_BUILD 플래그가 붙고 unranked 처리됩니다.",
+                "registered": "빌드를 등록했습니다.",
+                "markedTrusted": "빌드를 trusted 로 바꿨습니다.",
+                "markedUntrusted": "빌드를 untrusted 로 바꿨습니다.",
+                "version": "버전",
+                "platform": "플랫폼",
+                "channel": "채널",
+                "trust": "신뢰",
+                "note": "메모",
+                "releasedAt": "등록",
+                "revokeTrust": "신뢰 해제",
+                "grantTrust": "신뢰 부여",
+                "dialogTitle": "클라이언트 빌드 등록",
+                "dialogDescription": "릴리스 바이너리의 sha256 을 allowlist 에 추가합니다.",
+                "submit": "등록",
+                "sha256Hint": "64자 hex 문자열입니다.",
+                "trustedHint": "끄면 이 빌드의 제출이 unranked 로 기록됩니다."
+            }
+        },
+        "auth": {
+            "errors": {
+                "idRequired": "아이디를 입력하세요",
+                "idMin": "아이디는 {min}자 이상이어야 합니다",
+                "idPattern": "영문·숫자·-·_ 만 사용할 수 있습니다",
+                "emailInvalid": "이메일 형식이 올바르지 않습니다",
+                "nameRequired": "표시 이름을 입력하세요",
+                "passwordMin": "비밀번호는 {min}자 이상이어야 합니다",
+                "passwordMismatch": "비밀번호가 일치하지 않습니다"
+            },
+            "fields": {
+                "id": "아이디",
+                "email": "이메일",
+                "displayName": "표시 이름",
+                "password": "비밀번호",
+                "passwordConfirm": "비밀번호 확인"
+            },
+            "loggedIn": "{name} 님으로 로그인했습니다.",
+            "signedUp": "{name} 님으로 가입했습니다.",
+            "login": "로그인",
+            "signup": "가입",
+            "toSignup": "계정이 없으신가요? 가입",
+            "toLogin": "이미 계정이 있으신가요? 로그인",
+            "guideHint": "게임 안에서 계정을 연결하는 방법은 <guide>가이드</guide>에 있습니다."
+        },
+        "chart": {
+            "pageTitle": "차트",
+            "loadError": "차트를 불러오지 못했습니다",
+            "notFoundTitle": "등록되지 않은 차트입니다",
+            "notFoundDescription": "이 해시로 제출된 기록이 아직 없습니다.",
+            "notFoundAction": "차트 검색",
+            "membershipsLabel": "이 차트가 든 난이도표",
+            "membershipLink": "{name} {level} 레벨로 이동",
+            "meta": {
+                "mode": "모드",
+                "level": "레벨",
+                "notes": "노트",
+                "longNote": "롱노트"
+            },
+            "copyMd5": "md5 복사",
+            "copySha256": "sha256 복사",
+            "stats": {
+                "bestEx": "최고 EX",
+                "bestLamp": "최고 램프",
+                "rankedPlayers": "순위 내 플레이어",
+                "shown": "순위 표시",
+                "scopeHint": "서버가 내려주는 상위 구간 기준"
+            },
+            "ranking": "순위",
+            "emptyTitle": "등록된 기록이 없습니다",
+            "emptyDescription": "R-BMS 로 이 차트를 플레이하면 여기에 올라옵니다.",
+            "caption": "차트 순위",
+            "footnote": "순위에서 제외된(unranked) 기록은 표시되지 않습니다. A-SCR 은 턴테이블을 SCRATCH AUTO 로 친 기록입니다. SCRATCH AUTO 포함을 끄면 일반 판 기록만 보입니다.",
+            "columns": {
+                "rank": "순위",
+                "player": "플레이어",
+                "lamp": "램프",
+                "djRank": "랭크",
+                "combo": "콤보",
+                "playedAt": "기록 시각",
+                "replay": "리플레이",
+                "replayLink": "보기"
+            }
+        },
+        "course": {
+            "pageTitle": "코스",
+            "loadError": "코스를 불러오지 못했습니다",
+            "removedFromTable": "표에서 빠짐",
+            "catalog": {
+                "course": "코스",
+                "dan": "단위",
+                "loading": "코스 불러오는 중",
+                "emptyTitle": "등록된 코스가 아직 없습니다",
+                "emptyDescription": "GENOSIDE 2018 과 Stella·Satellite 코스는 서버에 등록되면 여기에 나타납니다.",
+                "groupTitle": "{name} ({count, number})",
+                "keys": "{keys}키",
+                "footnote": "단위 칸에 표시가 있는 코스를 조건대로 클리어하면 서버가 단위를 자동으로 줍니다. 조건과 표시할 단위는 <link>마이페이지 단위 탭</link>에서 봅니다."
+            },
+            "detail": {
+                "chart": "차트",
+                "rank": "순위",
+                "player": "플레이어",
+                "lamp": "램프",
+                "recorded": "기록",
+                "notFoundTitle": "없는 코스입니다",
+                "notFoundDescription": "이 해시로 등록된 코스가 없습니다.",
+                "notFoundAction": "난이도표로",
+                "chartCount": "구성 차트 {count, number}곡",
+                "danAward": "이 코스를 조건대로 클리어하면 {system} {label} 단위를 얻습니다. <link>인정 조건</link>",
+                "chartsCaption": "코스 구성 차트",
+                "trophies": "트로피",
+                "ranking": "순위",
+                "rankingLoadError": "순위를 불러오지 못했습니다",
+                "noRecords": "기록이 없습니다",
+                "rankingCaption": "코스 순위",
+                "footnote": "순위에서 제외된(unranked) 기록은 표시되지 않습니다. A-SCR 은 턴테이블을 SCRATCH AUTO 로 친 기록입니다. SCRATCH AUTO 포함을 끄면 일반 판 기록만 보입니다."
+            }
+        },
+        "folder": {
+            "pageTitle": "폴더",
+            "notFoundTitle": "폴더를 찾을 수 없습니다",
+            "notFoundDescription": "지워졌거나 다른 계정의 폴더입니다.",
+            "notFoundAction": "내 폴더로",
+            "loadError": "폴더를 불러오지 못했습니다",
+            "noFolders": "아직 폴더가 없습니다",
+            "itemCount": "{count, number}곡",
+            "deleted": "''{name}'' 폴더를 지웠습니다.",
+            "deleteConfirmTitle": "폴더를 지울까요?",
+            "deleteConfirmDescription": "''{name}'' 폴더와 그 안의 {count, number}곡 목록을 지웁니다. R-BMS 선곡 화면에서도 사라지며 되돌릴 수 없습니다.",
+            "deleteConfirm": "지우기",
+            "addMenu": {
+                "trigger": "내 폴더에 넣기",
+                "signIn": "로그인하고 폴더에 넣기",
+                "title": "내 폴더",
+                "loading": "불러오는 중",
+                "retry": "불러오지 못했습니다. 다시 시도",
+                "noFolders": "아직 폴더가 없습니다",
+                "full": "가득 참",
+                "itemCount": "{count, number}곡",
+                "createAndAdd": "새 폴더를 만들어 넣기",
+                "manage": "내 폴더 관리",
+                "added": "''{name}'' 에 넣었습니다.",
+                "removed": "''{name}'' 에서 뺐습니다.",
+                "createdAndAdded": "''{name}'' 폴더를 만들고 곡을 넣었습니다.",
+                "createdButNotAdded": "폴더는 만들었지만 곡을 넣지 못했습니다. {reason}",
+                "dialogTitle": "새 폴더에 넣기",
+                "dialogDescription": "''{chart}'' 을 새 폴더에 넣습니다.",
+                "dialogSubmit": "만들고 넣기"
+            },
+            "search": {
+                "hint": "두 글자 이상 입력하세요. 곡명, 아티스트, md5 앞 6자로 찾습니다.",
+                "searching": "찾는 중",
+                "none": "조건에 맞는 곡이 없습니다.",
+                "count": "{count, number}곡",
+                "countAtLeast": "{count, number}곡 이상",
+                "narrowHint": "검색어를 더 좁혀 보세요",
+                "searchingServer": "IR 검색 중",
+                "label": "곡 추가",
+                "placeholder": "곡명 · 아티스트 · md5",
+                "addedAnnouncement": "{title} 을 목록 끝에 넣었습니다.",
+                "full": "폴더가 가득 찼습니다. 곡을 빼야 더 넣을 수 있습니다.",
+                "serverError": "IR 검색을 불러오지 못해 난이도표 결과만 보입니다.",
+                "retry": "다시 시도",
+                "resultsLabel": "검색 결과"
+            },
+            "changes": {
+                "added": "추가 {count}",
+                "removed": "빼기 {count}",
+                "reordered": "순서",
+                "notes": "메모 {count}",
+                "renamed": "이름",
+                "description": "설명"
+            },
+            "editor": {
+                "headerDirty": "{items} · 저장하지 않은 변경 {changes}건",
+                "headerClean": "{items} · {updated} 수정",
+                "saved": "저장했습니다. R-BMS 는 다음에 로그인할 때 바뀐 폴더를 읽습니다.",
+                "imported": "{count, number}곡을 목록 끝에 넣었습니다. 저장해야 R-BMS 에 반영됩니다.",
+                "importFromTable": "표에서 가져오기",
+                "addCharts": "곡 추가",
+                "saving": "저장 중",
+                "save": "저장",
+                "folderMenu": "폴더 메뉴",
+                "editMeta": "이름·설명 고치기",
+                "revertChanges": "변경 되돌리기",
+                "deleteFolder": "폴더 지우기",
+                "saveFailed": "저장하지 못했습니다",
+                "saveFailedDescription": "{error} 변경은 이 화면에 그대로 있습니다.",
+                "unsaved": "저장 안 됨 · {changes}",
+                "revert": "되돌리기",
+                "emptyTitle": "곡이 없습니다",
+                "emptyDescription": "곡을 찾아 넣거나 발광 난이도표에서 레벨째 가져오세요. 넣은 뒤 저장해야 R-BMS 에 보입니다.",
+                "listLabel": "{name}의 곡",
+                "sheetDescription": "넣은 곡은 목록 끝에 붙고, 저장해야 R-BMS 에 반영됩니다.",
+                "metaDescription": "저장 버튼을 눌러야 반영됩니다.",
+                "apply": "적용",
+                "leaveTitle": "저장하지 않은 변경이 있습니다",
+                "leaveDescription": "이대로 나가면 변경 {count}건({summary})이 사라집니다.",
+                "leaveConfirm": "저장하지 않고 나가기",
+                "leaveCancel": "계속 편집"
+            },
+            "list": {
+                "created": "''{name}'' 폴더를 만들었습니다.",
+                "updated": "이름과 설명을 고쳤습니다.",
+                "newFolder": "새 폴더",
+                "pageTitle": "내 폴더",
+                "pageDescription": "R-BMS 선곡 화면에 표처럼 나타나는 곡 묶음",
+                "loading": "폴더 불러오는 중",
+                "emptyDescription": "폴더를 만들고 곡을 넣으면 R-BMS 에 로그인했을 때 선곡 화면의 MY FOLDERS 아래에 나타납니다. 발광 난이도표에서 곡을 골라 넣을 수도 있습니다.",
+                "createFirst": "첫 폴더 만들기",
+                "viewInsaneTable": "발광 난이도표 보기",
+                "listLabel": "내 폴더 목록",
+                "createDescription": "이름은 R-BMS 선곡 화면에 그대로 보입니다. 곡은 만든 뒤 편집 화면에서 넣습니다.",
+                "create": "만들기",
+                "edit": "고치기"
+            }
+        },
+        "table": {
+            "copyTableUrl": "표 주소 복사",
+            "copiedTableUrl": "표 주소를 복사했습니다. R-BMS 의 난이도표 설정에 붙여 넣으세요.",
+            "source": "출처 {name}({maker})",
+            "snapshotDescription": "{levels} · {count, number}곡 · 갱신 {updated}",
+            "catalog": {
+                "intro": "표 주소를 R-BMS 의 난이도표 설정에 넣으면 선곡 화면에 레벨별 폴더로 나옵니다. 기본 표는 R-BMS 를 처음 실행할 때 등록됩니다.",
+                "bundledHeading": "기본 표",
+                "serverHeading": "서버 표",
+                "serverLoading": "서버 표 불러오는 중"
+            },
+            "sidebar": {
+                "heading": "표 정보",
+                "updated": "갱신",
+                "chartsAndLevels": "곡 · 레벨"
+            },
+            "list": {
+                "loading": "난이도표 목록 불러오는 중",
+                "loadError": "표 목록을 불러오지 못했습니다",
+                "empty": "서버에 따로 등록된 IR 난이도표가 아직 없습니다.",
+                "listLabel": "서버 표 목록",
+                "stats": "차트 {charts, number} · 폴더 {folders, number} · 코스 {courses, number}"
+            },
+            "detail": {
+                "pageTitle": "난이도표",
+                "notFoundTitle": "없는 난이도표입니다",
+                "notFoundDescription": "이 주소로 등록된 표가 없습니다.",
+                "notFoundAction": "난이도표 목록",
+                "loadError": "표를 불러오지 못했습니다",
+                "summary": "폴더 {folders, number}개 · 코스 {courses, number}개",
+                "emptyFolders": "폴더가 없습니다",
+                "folderTitle": "{name} ({count, number})",
+                "folderCaption": "{name} 폴더의 차트"
+            },
+            "chartDetails": {
+                "addOnNamed": "차분: {name}",
+                "addOn": "차분",
+                "untitled": "제목 없음",
+                "noArtist": "아티스트 정보 없음",
+                "sources": "받는 곳",
+                "mainAndAddOn": "본편 · 차분",
+                "main": "본편",
+                "noSources": "표에 받는 곳이 적혀 있지 않습니다.",
+                "sourcesNote": "원작자의 주소로 잇습니다. 오래된 주소는 열리지 않을 수 있습니다.",
+                "bestRecord": "내 최고 기록",
+                "copyMd5": "md5 복사",
+                "chartRanking": "차트 순위",
+                "playerCount": "{count, number}명",
+                "serverCheckFailed": "서버의 차트 정보를 확인하지 못했습니다.",
+                "noServerRecord": "서버에 아직 이 차트의 기록이 없습니다."
+            },
+            "workspace": {
+                "all": "전체",
+                "sorts": {
+                    "table": "원본 순",
+                    "title": "곡명 순",
+                    "lamp": "램프 낮은 순",
+                    "rate": "달성률 낮은 순"
+                },
+                "lampFilters": {
+                    "all": "모든 램프",
+                    "noplay": "미플레이",
+                    "failed": "FAILED",
+                    "unclear": "미클리어 (미플레이 포함)",
+                    "cleared": "클리어 (ASSIST 이상)",
+                    "easy": "EASY 이상",
+                    "clear": "CLEAR 이상",
+                    "hard": "HARD 이상",
+                    "exhard": "EX HARD 이상",
+                    "fullcombo": "FULL COMBO 이상"
+                },
+                "signedOutLampHint": "로그인하면 램프로 거를 수 있습니다.",
+                "loginPrompt": "로그인하면 레벨별 램프 분포와 카드마다 내 램프·랭크가 표시됩니다.",
+                "signIn": "로그인",
+                "recordsError": "내 기록을 불러오지 못했습니다. 표는 그대로 볼 수 있습니다.",
+                "retry": "다시 시도",
+                "searchLabel": "곡 찾기",
+                "searchPlaceholder": "곡명 · 아티스트 · md5",
+                "searchAria": "곡명, 아티스트 또는 md5 로 찾기",
+                "filter": "필터",
+                "filtersApplied": "{count}개 적용됨",
+                "filterDescription": "레벨 범위, 램프, 정렬을 고릅니다. 바꾸면 바로 적용됩니다.",
+                "shownOfTotal": "{shown, number} / {total, number}곡",
+                "chartCount": "{count, number}곡",
+                "reset": "초기화",
+                "showResults": "결과 보기",
+                "expandAll": "모든 레벨 펼치기",
+                "collapseAll": "모든 레벨 접기",
+                "emptyTitle": "조건에 맞는 곡이 없습니다",
+                "emptyDescription": "검색어를 줄이거나 필터를 풀어 보세요.",
+                "resetFilters": "필터 초기화",
+                "gridLabel": "{level} 곡"
+            }
+        },
+        "guide": {
+            "intro": "R-BMS 플레이어는 게임 안에서 IR 연동을 전부 끝낼 수 있습니다. 곡 선택 화면에서 Tab 을 눌러 SETTINGS 를 열고 NETWORK 탭으로 이동하면 서버 주소, 계정, 동기화, 라이벌을 모두 설정할 수 있습니다.",
+            "advancedLabel": "고급 (Advanced)",
+            "nextSteps": {
+                "label": "다음 단계",
+                "signup": "계정 만들기",
+                "login": "로그인",
+                "apiToken": "API 토큰 발급"
+            },
+            "toc": {
+                "label": "가이드 목차",
+                "title": "목차"
+            },
+            "connect": {
+                "title": "1. 서버 연결 (Connect)",
+                "body": "곡 선택 화면에서 Tab 을 누르면 SETTINGS 가 열립니다. 상단 탭 중 NETWORK 를 고르고 SERVER URL 행에서 Enter 또는 오른쪽 방향키를 누르면 그 자리에서 주소를 입력할 수 있습니다. Enter 로 확정, Esc 로 취소합니다. 주소를 비우면 오프라인으로 동작합니다.",
+                "steps": {
+                    "open": "곡 선택 화면에서 Tab → SETTINGS",
+                    "network": "Tab 으로 NETWORK 탭 선택 (PLAY · GAUGE · JUDGE · DISPLAY · INPUT · NETWORK)",
+                    "server": "SERVER URL 행에서 Enter → {url} 입력 → Enter",
+                    "player": "PLAYER ID 행에 사용할 계정 아이디 입력 (기본값 guest)",
+                    "close": "Esc 로 SETTINGS 를 닫으면 저장됩니다"
+                },
+                "code": "SERVER URL   {url}\nPLAYER ID    '<계정 아이디>'"
+            },
+            "account": {
+                "title": "2. 계정 (Account)",
+                "body": "NETWORK 탭의 EMAIL · PASSWORD 행을 채운 뒤 REGISTER 로 가입하거나 LOGIN 으로 로그인합니다. PASSWORD 는 입력 중에도 * 로만 표시되고 설정 파일에 저장되지 않으며, 로그인이나 가입이 사용하는 즉시 메모리에서 지워집니다. 성공하면 토큰과 로그인 아이디가 로컬 설정에 저장되고 PLAYER ID 가 서버가 돌려준 로그인 아이디로 맞춰집니다.",
+                "rows": {
+                    "playerId": {
+                        "label": "PLAYER ID",
+                        "description": "서버 계정의 로그인 아이디이자 랭킹에 표시되는 식별자입니다. LOGIN · REGISTER 는 이 값을 아이디로 사용합니다."
+                    },
+                    "email": {
+                        "label": "EMAIL",
+                        "description": "REGISTER 에서만 사용합니다. 로그인 인증에는 쓰이지 않습니다."
+                    },
+                    "password": {
+                        "label": "PASSWORD",
+                        "description": "마스킹 입력이며 저장되지 않습니다. 값이 없으면 (not set) 으로 표시됩니다."
+                    },
+                    "login": {
+                        "label": "LOGIN",
+                        "description": "PLAYER ID + PASSWORD 로 백그라운드 로그인. 성공하면 토큰 저장 · 스코어 서버 재구성 · 라이벌 목록 갱신까지 이어집니다."
+                    },
+                    "register": {
+                        "label": "REGISTER",
+                        "description": "PLAYER ID · EMAIL · PASSWORD 로 가입합니다. 성공 후 동작은 LOGIN 과 같습니다."
+                    },
+                    "logout": {
+                        "label": "LOGOUT",
+                        "description": "토큰과 로그인 아이디, 보관 중인 비밀번호를 지웁니다. PLAYER ID 는 남아 있어 재로그인이 한 번의 입력으로 끝납니다."
+                    },
+                    "account": {
+                        "label": "ACCOUNT",
+                        "description": "현재 상태를 보여주는 읽기 전용 행입니다. guest / logging in... / logged in as '<id>' / login failed: '<오류>' / session expired: '<오류>' 등이 표시됩니다."
+                    }
+                }
+            },
+            "ranked": {
+                "title": "3. 랭킹에 반영되는 플레이 (Playing ranked)",
+                "body": "플레이가 끝나면 결과 화면 왼쪽에 IR 결과가 표시됩니다. 서버가 받아들이면 IR: RANK #'<순위>' 또는 IR: SENT 가, 개인 베스트를 갱신하면 NEW BEST 가 함께 나옵니다. 아래 조건에 해당하는 플레이는 제출 자체를 건너뛰거나 UNRANKED 로 기록되어 랭킹에서 빠집니다. 사람이 친 판은 어시스트가 있어도 서버에 기록이 남고, 코스도 같습니다. SCRATCH AUTO 판만은 랭킹에 오르되 따로 셉니다.",
+                "rows": {
+                    "skipped": {
+                        "label": "autoplay · 리플레이 재생",
+                        "description": "기록 대상이 아니므로 제출하지 않습니다. 결과 화면에 IR: SKIPPED (autoplay) 또는 IR: SKIPPED (replay playback) 이 표시됩니다."
+                    },
+                    "widenedJudge": {
+                        "label": "판정폭 확대",
+                        "description": "JUDGE WIDTH 나 LN 마진을 100 보다 넓게 설정한 플레이는 제출되어 기록이 남지만 랭킹과 서버 최고 기록에서 빠집니다 (UNRANKED: widened judge 또는 assist options). 이런 스테이지가 하나라도 낀 코스도 같습니다."
+                    },
+                    "scratchAuto": {
+                        "label": "SCRATCH AUTO",
+                        "description": "SCRATCH AUTO 로 친 플레이는 턴테이블 노트를 판정에서 빼고 제출되며 랭킹에 오릅니다. 서버는 일반 판 최고 기록과 SCRATCH AUTO 판 최고 기록을 따로 남깁니다. 웹 순위 목록은 기본으로 SCRATCH AUTO 포함이 켜져 있어 플레이어마다 일반 판과 SCRATCH AUTO 판 가운데 더 높은 기록을 A-SCR 표지와 함께 보여 주고, SCRATCH AUTO 포함을 끄면 일반 판만 보여 줍니다. 결과 화면의 순위는 그 판이 속한 목록 기준이라 IR: RANK #'<순위>' (SCRATCH AUTO) 로 나옵니다. 곡 선택 랭킹 패널은 일반 판만의 목록을 씁니다. SCRATCH AUTO 스테이지가 하나라도 낀 코스도 같습니다. 판정폭 확대와 함께 쓴 판은 판정폭 확대 때문에 UNRANKED 입니다."
+                    },
+                    "assist": {
+                        "label": "어시스트 옵션 · guest 제출",
+                        "description": "서버가 받아들이더라도 랭킹에서 제외하는 경우가 있습니다. 이때는 UNRANKED: assist options, guest submission 처럼 서버가 알려준 사유가 그대로 표시됩니다."
+                    }
+                },
+                "code": "IR: RANK #12\nNEW BEST\nREPLAY UPLOADED"
+            },
+            "rankingPanel": {
+                "title": "4. 곡 선택 랭킹 패널 (IR RANKING)",
+                "body": "곡 선택 화면에서 I 를 누르면 오른쪽에 IR RANKING 패널이 열리고 포커스가 옮겨갑니다. 위/아래로 행을 이동하고 Enter 로 리플레이를 재생하며, I · Esc · 왼쪽 방향키로 닫습니다. 포커스한 차트가 잠깐 머무르면 랭킹 상위 10명, 내 베스트, 라이벌 기록, 리플레이 목록을 한 번에 불러와 차트별로 캐시합니다.",
+                "rows": {
+                    "layout": {
+                        "label": "행 구성",
+                        "description": "순위 · 플레이어 이름 · EX 점수 · 클리어 램프 순으로 표시되고, 서버가 판정 상세를 주면 F'<fast>'/S'<slow>' 가, 내려받을 수 있는 리플레이가 있으면 REP 가 오른쪽에 붙습니다."
+                    },
+                    "youRival": {
+                        "label": "YOU · RIVAL 행",
+                        "description": "랭킹 아래에 내 베스트를 담은 YOU 행이, 그 아래에 RIVAL '<플레이어 ID>' 행이 이어집니다. 기록이 없으면 순위와 점수가 - 로 표시됩니다."
+                    },
+                    "replay": {
+                        "label": "REP 재생",
+                        "description": "REP 가 붙은 행에서 Enter 를 누르면 리플레이를 내려받아 곧바로 재생합니다. 리플레이가 없는 행에서는 no replay for that row 가 표시됩니다."
+                    },
+                    "status": {
+                        "label": "상태 메시지",
+                        "description": "IR OFF - SET SERVER URL IN SETTINGS · SELECT A CHART · LOADING... · NO SCORES YET · ERROR: '<오류>' 중 하나가 한 줄로 표시됩니다."
+                    }
+                }
+            },
+            "replay": {
+                "title": "5. 리플레이 업로드 (Replays)",
+                "body": "NETWORK 탭의 AUTO UPLOAD REPLAY 를 ON 으로 두면 (기본값 ON) 스코어가 정상적으로 접수되고 랭킹 제외 사유가 없을 때 리플레이가 함께 올라갑니다. 결과 화면에 REPLAY UPLOADED 또는 REPLAY ERROR: '<오류>' 가 표시됩니다. 업로드된 리플레이는 랭킹 패널의 REP 행에서 누구나 내려받아 재생할 수 있습니다.",
+                "rows": {
+                    "autoUpload": {
+                        "label": "AUTO UPLOAD REPLAY",
+                        "description": "좌우 방향키 · Enter · 클릭으로 ON / OFF 를 전환하고 즉시 저장합니다."
+                    },
+                    "condition": {
+                        "label": "업로드 조건",
+                        "description": "로그인 상태이고, 그 플레이가 실제로 리플레이를 저장했으며, 스코어가 접수되고 랭킹 제외 플래그가 없어야 합니다."
+                    }
+                }
+            },
+            "sync": {
+                "title": "6. 설정 동기화 (Settings sync)",
+                "body": "SYNC SETTINGS 를 ON 으로 두면 (기본값 OFF) 플레이 설정과 키 배치를 서버에 보관할 수 있습니다. UPLOAD SETTINGS NOW 로 현재 설정을 올리고, DOWNLOAD SETTINGS NOW 로 내려받아 적용합니다. 다른 기기에서 먼저 올린 내용이 있으면 conflict: server newer, download first 가 표시되므로 먼저 내려받은 뒤 다시 올리면 됩니다.",
+                "rows": {
+                    "uploaded": {
+                        "label": "올라가는 것",
+                        "description": "플레이 설정과 키 배치입니다. 토큰 · 로그인 아이디 · 이메일 · 비밀번호는 절대 올라가지 않습니다."
+                    },
+                    "downloaded": {
+                        "label": "내려받을 때",
+                        "description": "플레이 설정과 키 배치만 덮어씁니다. SERVER URL · PLAYER ID · 곡 폴더 · 폰트 경로 같은 기기별 값은 그대로 유지됩니다."
+                    },
+                    "requirement": {
+                        "label": "필요 조건",
+                        "description": "SERVER URL 이 설정되어 있고 로그인되어 있어야 합니다. 아니면 set SERVER URL first · log in first 안내가 상태 줄에 표시됩니다."
+                    }
+                }
+            },
+            "rivals": {
+                "title": "7. 라이벌 (Rivals)",
+                "body": "NETWORK 탭 맨 아래 RIVALS 행에서 Enter 를 누르면 라이벌 목록이 열립니다. + ADD RIVAL (PLAYER ID) 행에서 Enter 를 눌러 상대의 PLAYER ID 를 입력하고, D 로 선택한 라이벌을 지웁니다. Esc 로 닫으면 설정 파일에 저장되고, 로그인 상태라면 서버에도 목록 전체가 반영됩니다.",
+                "rows": {
+                    "controls": {
+                        "label": "조작",
+                        "description": "UP DOWN 이동 · ENTER 추가 · D 삭제 · ESC 저장 후 닫기. 빈 아이디와 중복 아이디는 무시됩니다."
+                    },
+                    "sync": {
+                        "label": "동기화",
+                        "description": "로그인 · 가입 직후와 저장된 토큰이 있는 상태의 시작 시점에 서버 목록으로 갱신됩니다."
+                    },
+                    "display": {
+                        "label": "표시",
+                        "description": "등록한 라이벌은 곡 선택 랭킹 패널에 RIVAL '<플레이어 ID>' 행으로 함께 표시됩니다."
+                    }
+                }
+            },
+            "apiToken": {
+                "title": "8. 다른 도구용 API 토큰 (Advanced)",
+                "body": "게임 클라이언트는 위의 LOGIN 만으로 충분합니다. 직접 만든 스크립트나 외부 도구에서 이 IR 을 호출하려면 웹 설정 화면의 API 토큰 탭에서 토큰을 발급해 Authorization 헤더에 실어 보내세요. 평문 토큰은 발급 직후 한 번만 표시되므로 그 자리에서 저장해야 하며, 필요 없어진 토큰은 목록에서 폐기합니다.",
+                "code": "curl -H 'Authorization: Bearer rbms_'<발급받은_토큰>''' {url}/auth/me"
+            },
+            "cliOverrides": {
+                "title": "9. 실행 인자 덮어쓰기 (Advanced)",
+                "body": "평소에는 필요하지 않습니다. 저장된 설정을 먼저 적용한 뒤 그 실행에서만 값을 바꾸고 싶을 때 --server 와 --player 로 서버 주소와 플레이어 아이디를 덮어쓸 수 있습니다.",
+                "code": "rbms-player --server {url} --player '<플레이어_ID>'"
+            }
+        }
+    },
+    "pages": {
+        "site": {
+            "tagline": "BMS 플레이어의 점수 서버",
+            "description": "R-BMS 플레이어의 점수 서버. 차트별 순위와 플레이어 기록, 난이도표를 봅니다."
+        },
+        "shared": {
+            "retry": "다시 시도",
+            "cancel": "취소",
+            "loading": "불러오는 중",
+            "untitled": "제목 미등록",
+            "untitledWithHash": "제목 미등록 {hash}",
+            "artistMissing": "아티스트 미등록",
+            "songCount": "{count, number}곡"
+        },
+        "pagination": {
+            "navigation": "페이지 이동",
+            "previous": "이전 페이지",
+            "next": "다음 페이지",
+            "previousShort": "이전",
+            "nextShort": "다음",
+            "more": "더 많은 페이지"
+        },
+        "copyButton": {
+            "copied": "복사했습니다.",
+            "failed": "복사하지 못했습니다. 직접 선택해 복사하세요."
+        },
+        "errors": {
+            "unknown": "요청을 처리하지 못했습니다."
+        },
+        "auth": {
+            "signInFailed": "아이디 또는 비밀번호가 올바르지 않습니다.",
+            "signOutFailed": "로그아웃하지 못했습니다. 잠시 후 다시 시도하세요."
+        },
+        "state": {
+            "requestFailed": "요청이 실패했습니다. 잠시 후 다시 시도하세요.",
+            "queryErrorTitle": "검색식을 해석할 수 없습니다",
+            "notFound": {
+                "title": "페이지를 찾을 수 없습니다",
+                "description": "주소가 바뀌었거나 없는 페이지입니다.",
+                "home": "홈으로"
+            }
+        },
+        "scratchAuto": {
+            "badgeTitle": "SCRATCH AUTO 로 친 기록",
+            "toggle": "SCRATCH AUTO 포함"
+        },
+        "route": {
+            "home": {
+                "title": "홈",
+                "description": "R-BMS 플레이어의 점수 서버",
+                "serverStatus": "서버 현황",
+                "serverStatusLoading": "서버 현황 불러오는 중",
+                "recentActivity": "최근 활동",
+                "recentActivityLoading": "최근 활동 불러오는 중"
+            },
+            "admin": {
+                "title": "관리"
+            },
+            "adminAi": {
+                "title": "AI 한도",
+                "metaDescription": "AI 호출의 사용자별 한도.",
+                "description": "사용자별 AI 호출 한도"
+            },
+            "adminBuilds": {
+                "title": "빌드 관리",
+                "metaDescription": "클라이언트 빌드 허용 목록.",
+                "description": "순위에 반영할 클라이언트 빌드",
+                "loading": "빌드 목록 불러오는 중"
+            },
+            "ai": {
+                "metaDescription": "내 AI 키로 기록을 해석하는 기능 모음.",
+                "description": "내 키로 기록을 해석합니다"
+            },
+            "aiPlay": {
+                "title": "판 코치",
+                "metaDescription": "내 판 하나를 구간별로 보고 다른 판과 비교합니다."
+            },
+            "aiTraining": {
+                "title": "훈련곡",
+                "metaDescription": "AI 약점 분석으로 만든 훈련곡 하나의 구간과 플레이 결과를 봅니다."
+            },
+            "chart": {
+                "title": "차트",
+                "fallbackTitle": "차트 {hash}",
+                "metaDescription": "{subject} 의 R-BMS 순위."
+            },
+            "courseDetail": {
+                "title": "코스",
+                "metaDescription": "{name} 의 구성 차트와 R-BMS 순위."
+            },
+            "courses": {
+                "title": "코스",
+                "metaDescription": "R-BMS 에 등록된 GENOSIDE 2018 단위 코스와 Stella·Satellite 표 코스, 각 코스의 출처.",
+                "description": "등록된 코스와 출처",
+                "loading": "코스 불러오는 중"
+            },
+            "folderEditor": {
+                "title": "폴더 편집",
+                "loadingTitle": "폴더",
+                "metaDescription": "내 곡 폴더의 곡과 순서를 고칩니다."
+            },
+            "folders": {
+                "title": "내 폴더",
+                "metaDescription": "R-BMS 선곡 화면에 나타나는 내 곡 폴더.",
+                "description": "R-BMS 선곡 화면에 표처럼 나타나는 곡 묶음"
+            },
+            "leaderboards": {
+                "title": "순위",
+                "metaDescription": "R-BMS 점수 서버의 플레이어 종합 순위.",
+                "description": "플레이어 종합 순위",
+                "loading": "순위 불러오는 중"
+            },
+            "player": {
+                "title": "플레이어",
+                "metaDescription": "{name} (@{id}) 의 R-BMS 기록과 램프 분포."
+            },
+            "replay": {
+                "title": "리플레이",
+                "metaDescription": "R-BMS 리플레이의 입력 기록."
+            },
+            "search": {
+                "title": "차트 검색",
+                "metaDescription": "R-BMS 점수 서버에 등록된 차트를 제목, 아티스트, 모드, 레벨로 찾습니다.",
+                "description": "제목 · 아티스트 · 모드 · 레벨로 차트 찾기",
+                "loading": "차트 검색 불러오는 중"
+            },
+            "settings": {
+                "title": "설정",
+                "metaDescription": "프로필, API 토큰, 동기화, 라이벌 설정.",
+                "description": "프로필 · API 토큰 · 동기화 · 라이벌",
+                "loading": "설정 불러오는 중"
+            },
+            "tableDetail": {
+                "title": "난이도표",
+                "metaDescription": "{name} 난이도표의 차트 목록."
+            },
+            "insane1": {
+                "metaDescription": "発狂BMS難易度表(★1 ~ ★25). R-BMS 에 표 주소로 등록하고 레벨별로 내 램프를 봅니다."
+            },
+            "tableSnapshot": {
+                "metaDescription": "{name} 난이도표. R-BMS 에 표 주소로 등록하고 레벨별로 내 램프를 봅니다."
+            },
+            "tables": {
+                "title": "난이도표",
+                "metaDescription": "R-BMS 에 기본 등록된 BMS 난이도표와 점수 서버가 제공하는 표.",
+                "description": "R-BMS 에 기본 등록된 표와 서버가 제공하는 표",
+                "loading": "난이도표 불러오는 중"
+            },
+            "guide": {
+                "title": "가이드",
+                "metaDescription": "R-BMS 플레이어를 점수 서버에 연결하는 방법: 서버 주소, 계정, 순위, 리플레이, 설정 동기화, 라이벌.",
+                "description": "게임 안에서 점수 서버에 연결하기"
+            },
+            "login": {
+                "title": "로그인",
+                "metaDescription": "R-BMS 계정으로 로그인합니다.",
+                "description": "가입할 때 정한 아이디와 비밀번호로 로그인합니다."
+            },
+            "signup": {
+                "title": "가입",
+                "metaDescription": "R-BMS 계정을 만듭니다.",
+                "description": "R-BMS 계정을 만듭니다. 아이디는 순위에 표시되는 플레이어 ID 로 쓰입니다."
+            },
+            "notFound": {
+                "title": "찾을 수 없음",
+                "description": "주소가 바뀌었거나 없는 페이지입니다."
+            },
+            "error": {
+                "title": "오류",
+                "heading": "문제가 생겼습니다",
+                "description": "잠시 후 다시 시도해 주세요."
+            }
+        },
+        "ai": {
+            "patternTag": {
+                "chord_2": "2키 동시치기",
+                "chord_3": "3키 동시치기",
+                "chord_4plus": "4키 이상 동시치기",
+                "jack": "연타",
+                "trill": "트릴",
+                "stair": "계단",
+                "stream": "연속 난타",
+                "scratch_solo": "단독 스크래치",
+                "scratch_chord": "스크래치 동시치기",
+                "scratch_mixed": "스크래치 섞임",
+                "with_scratch": "스크래치 곁 건반",
+                "scratch_run": "스크래치 연속",
+                "ln_head": "LN 시작",
+                "ln_end": "LN 끝",
+                "ln_hold_hit": "LN 누른 채 치기",
+                "ln_release_then_hit": "LN 뗀 뒤 치기",
+                "soflan": "소프란",
+                "dense": "고밀도",
+                "mine_near": "지뢰 근처"
+            },
+            "evidence": {
+                "strong": "근거 충분",
+                "uncertain": "불확실",
+                "insufficient": "표본 부족"
+            },
+            "failureKind": {
+                "invalid_key": "키가 거부됨",
+                "forbidden": "키 권한 또는 모델 접근을 확인하세요",
+                "model_unavailable": "모델이 없거나 은퇴함",
+                "quota": "잔액 또는 지출 한도 도달",
+                "rate_limited": "요청 한도 초과",
+                "unavailable": "공급자 연결 실패",
+                "refused": "답변 거절",
+                "truncated": "출력이 잘림",
+                "invalid_output": "출력 형식 오류",
+                "bad_request": "요청 형식 오류"
+            },
+            "dataNotice": "{reason} 이 상태에서는 AI 를 부르지 않습니다.",
+            "dataNeed": {
+                "fallback": "아직 해석할 기록이 모자랍니다.",
+                "table_records": "난이도표 곡의 기록이 아직 없습니다. 표의 곡을 몇 판 친 뒤 다시 열어 보세요.",
+                "candidates": "지금 기록으로는 고를 후보 곡이 없습니다.",
+                "chart_patterns": "이 패턴으로 고를 곡별 패턴 데이터가 아직 없습니다.",
+                "goal_reached": "이미 이룬 목표입니다.",
+                "remaining_charts": "남은 곡이 없습니다.",
+                "table": "목표의 난이도표를 찾을 수 없습니다.",
+                "week_plays": "이 주에 친 판이 없습니다.",
+                "recent_plays": "최근 판이 10판 아래입니다. 더 친 뒤 다시 열어 보세요.",
+                "traced_plays": "판별 데이터(새 클라이언트로 친 판의 노트 단위 기록, 리포트는 7키 단일 플레이만)가 5판 아래입니다. 몇 판 더 친 뒤 다시 열어 보세요.",
+                "play_trace": "이 판에는 판별 데이터가 없습니다(옛 클라이언트로 쳤거나 업로드를 끈 판). 점수 기록만 보입니다.",
+                "play_metrics": "이 판은 7키 단일 플레이가 아니라 구간 분석이 없습니다.",
+                "comparable_play": "구간을 맞대어 볼 판이 없습니다. 판정 합계만 비교합니다.",
+                "weakness_profile": "약점 프로필에 이 약점이 없습니다. 판별 데이터가 있는 판을 더 친 뒤 약점 프로필에 나온 약점으로 다시 고르세요."
+            },
+            "failureNotice": {
+                "title": "AI 호출이 실패했습니다",
+                "fallback": "AI 요청을 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+                "retryAfter": "공급자가 {seconds}초 뒤에 다시 시도하라고 알려 왔습니다.",
+                "reselectModel": "설정에서 모델을 다시 고르세요.",
+                "openSettings": "AI 설정 열기"
+            },
+            "interpret": {
+                "generating": "AI 가 만드는 중",
+                "regenerate": "AI 해석 다시 만들기",
+                "generate": "AI 해석 만들기",
+                "hint": "누를 때만 내 키로 한 번 호출합니다. 같은 입력이면 저장된 해석을 씁니다."
+            },
+            "interpretationMeta": {
+                "cached": "저장된 해석",
+                "stale": "기록이나 설정이 바뀜 · 다시 만들 수 있음"
+            },
+            "keyForm": {
+                "description": "등록하면 입력란이 바로 비워지며 키는 화면에 다시 나타나지 않습니다."
+            },
+            "modelIdForm": {
+                "description": "목록을 받지 못하면 공급자 콘솔에 보이는 모델 id 를 그대로 적으세요. 틀린 id 는 호출할 때 실패합니다.",
+                "submit": "이 모델 쓰기"
+            },
+            "modelSelect": {
+                "label": "모델",
+                "placeholder": "모델을 고르세요",
+                "unverified": "형식 지원 확인 안 됨",
+                "unsupported": "형식 미지원"
+            },
+            "principle": {
+                "title": "AI 해석의 원칙",
+                "computed": "숫자, 표, 그래프는 서버가 계산한 결과입니다. 같은 기록이면 언제나 같은 값이 나옵니다.",
+                "interpretation": "문장 해석만 AI 가 만들며, 어느 공급자와 모델이 만들었는지 함께 표시합니다.",
+                "onRequest": "AI 는 직접 요청할 때만 호출됩니다. 호출은 내 키와 사용 한도를 쓰고, 같은 입력은 저장된 결과를 다시 보여 줍니다."
+            },
+            "providerNotice": {
+                "title": "키 보관과 비용 안내",
+                "storage": "키는 이 서버에 암호화해 보관하고 AI 호출에만 씁니다. 공급자 콘솔에서 언제든 취소할 수 있습니다.",
+                "billing": "AI 호출은 직접 요청할 때만 일어나며 비용은 내 공급자 계정에 청구됩니다. 공급자 콘솔에서 지출 한도를 걸어 두기를 권합니다."
+            },
+            "segmentChart": {
+                "bpBySegment": "구간별 BP",
+                "bpRunStart": "BAD·POOR 연속 시작"
+            },
+            "setup": {
+                "no_key": {
+                    "title": "등록된 AI 키가 없습니다",
+                    "description": "Anthropic, OpenAI, Ollama Cloud 중 하나의 API 키를 설정에서 등록하면 AI 해석을 쓸 수 있습니다.",
+                    "action": "AI 키 등록하기"
+                },
+                "no_model": {
+                    "title": "사용할 모델을 고르지 않았습니다",
+                    "description": "키는 등록되어 있습니다. 설정에서 모델을 고르면 AI 해석을 쓸 수 있습니다.",
+                    "action": "모델 고르기"
+                }
+            },
+            "tokenUsage": "입력 {input, number} · 출력 {output, number} 토큰(캐시 {cached, number})",
+            "usageMeter": {
+                "unlimited": "{used, number} {unit} · 제한 없음",
+                "rate": "{label} 사용률"
+            },
+            "credential": {
+                "key": "키",
+                "registered": "등록",
+                "lastValidated": "마지막 검증",
+                "notValidated": "검증 전"
+            },
+            "goalForm": {
+                "ariaLabel": "새 목표",
+                "kind": "목표 종류",
+                "level": "레벨",
+                "lamp": "램프",
+                "lampOrAbove": "{lamp} 이상",
+                "count": "곡 수",
+                "md5": "차트 md5",
+                "md5Placeholder": "표 곡의 md5",
+                "exRate": "목표 EX 비율(%)",
+                "submit": "목표 추가",
+                "goalKind": {
+                    "lamp_count_at_level": "레벨에서 램프 N곡",
+                    "clear_all_level": "레벨 전부 클리어",
+                    "ex_rate_on_chart": "한 곡의 EX 비율",
+                    "weakness_residual": "약점 잔차 끌어올리기",
+                    "density_limit": "밀도 한계 NPS 올리기"
+                },
+                "weaknessKey": "약점",
+                "targetResidual": "목표 잔차(%p, {min}~{max})",
+                "targetNps": "목표 밀도 한계(NPS, {min}~{max})",
+                "noWeaknessKeys": "목표로 삼을 약점이 아직 없습니다. 약점 프로필에 EX 로 재는 약점이 나오면 고를 수 있습니다."
+            },
+            "insightTone": {
+                "strength": "강점",
+                "weakness": "약점",
+                "neutral": "참고"
+            },
+            "compareTotals": {
+                "play": "판",
+                "lamp": "램프",
+                "thisPlay": "이 판",
+                "comparedPlay": "비교 판"
+            },
+            "practiceFolder": {
+                "created": "연습 폴더 \"{name}\" 를 만들었습니다",
+                "updated": "연습 폴더 \"{name}\" 를 갱신했습니다"
+            },
+            "weaknessKind": {
+                "solo": "{tag} 단독",
+                "combo": "{first} + {second}",
+                "timing": "{tag} 타이밍",
+                "bp_context": "실패 직전 {tag}",
+                "gauge_context": "게이지 급락 중 {tag}",
+                "lane": "{lane}번 레인",
+                "laneScratch": "스크래치 레인",
+                "hand": {
+                    "left": "왼손(스크래치 제외 1~3)",
+                    "shared": "가운데 4번",
+                    "right": "오른손(5~7)",
+                    "scratch": "스크래치"
+                },
+                "bpm": "BPM {band}",
+                "soflan": {
+                    "after": "소프란 직후",
+                    "settled": "소프란 뒤 안정 구간"
+                },
+                "density": {
+                    "limit": "밀도 한계",
+                    "sustained": "지속 밀도"
+                },
+                "fatigue": "곡 후반 체력"
+            },
+            "profile": {
+                "title": "약점 프로필",
+                "loading": "약점 프로필 계산 중",
+                "loadError": "약점 프로필을 불러오지 못했습니다",
+                "emptyTitle": "아직 분석된 판이 없습니다",
+                "emptyDescription": "새 클라이언트로 7키 단일 플레이를 치면 판별 데이터가 쌓이고, 여기서 못 치는 패턴과 못 버티는 밀도를 보여 줍니다.",
+                "intro": "최근 {days, number}일 동안 판별 데이터가 있는 7키 판 {plays}판 · 차트 {charts}개 · 노트 {notes}개로 계산했습니다. AI 는 부르지 않습니다.",
+                "windowNotes": "SCRATCH AUTO 판 {auto, number}판(밀도·스크래치 칸에서는 뺌) · 훈련곡 판 {training, number}판 · 다시 계산을 기다리는 옛 분석 {stale, number}판",
+                "trainingClusterNote": "훈련곡 판은 곡이 달라도 한 묶음으로 셉니다. 훈련곡만 많이 쳐도 표본 곡 수는 하나만 늘어나므로, 훈련 효과는 일반 곡 판에서 확인됩니다.",
+                "densityTitle": "밀도 한계",
+                "densityInsufficient": "밀도 칸마다 노트와 차트가 모자라 밀도 한계를 그릴 수 없습니다.",
+                "densitySummary": "편안한 밀도 {comfort} · EX 한계 {limitEx} · BP 한계 {limitBp}",
+                "densitySeen": "친 가장 높은 밀도 칸 {maxSeen} · 2초 최고 밀도 {peak} · 기준 EX {baseline}",
+                "noCeiling": "지금까지 친 밀도에서는 EX 가 한계만큼 떨어지지 않았습니다. 더 높은 밀도의 곡을 쳐야 한계가 보입니다.",
+                "sustained": "같은 밀도에서 이어지는 구간 − 짧게 몰리는 구간 EX {value}",
+                "densityChartLabel": "밀도별 EX 비율 그래프. 편안한 밀도 {comfort}, EX 한계 {limitEx}, BP 한계 {limitBp}, 친 가장 높은 밀도 {maxSeen}.",
+                "none": "없음",
+                "npsValue": "{nps} NPS",
+                "chart": {
+                    "comfort": "편안",
+                    "limitEx": "EX 한계",
+                    "limitBp": "BP 한계"
+                },
+                "weaknessesTitle": "약점",
+                "weaknessesEmpty": "근거가 충분한 약점이 아직 없습니다. 판이 늘면 검정을 통과한 약점이 여기에 나옵니다.",
+                "strengthsTitle": "강점",
+                "tagsTitle": "패턴별 잔차",
+                "timingTitle": "패턴별 타이밍(내 평균 대비)",
+                "comboTitle": "패턴 조합",
+                "comboHint": "두 패턴이 함께 나올 때 EX 를 잃는 정도입니다. 진할수록 많이 잃고, 굵은 테두리는 근거가 충분한 약점입니다. 빈 칸은 표본이 모자란 조합입니다.",
+                "comboCaption": "패턴 조합별 EX 잔차",
+                "comboCell": "{first} + {second}: {value}, {evidence}",
+                "handTitle": "손·레인 균형",
+                "handsLabel": "손별",
+                "lanesLabel": "레인별",
+                "handRow": "EX {residual} · BP {bp} · 평균 오차 {timing}",
+                "contextTitle": "무너지는 문맥",
+                "contextEmpty": "눈에 띄는 패턴이 없습니다.",
+                "contextNotes": "노트 {notes}개",
+                "bpRunsLine": "차트별 가장 긴 BAD·POOR 연속 평균 {longest} · 다시 안정되기까지 노트 가운데값 {recovery}",
+                "gaugeLine": "판당 게이지 급락 {drops}회 · 급락 구간 평균 밀도 {dropNps} NPS(전체 {overallNps} NPS)",
+                "bpContextLabel": "BAD·POOR 연속 직전 패턴",
+                "gaugeContextLabel": "게이지 급락 중 패턴",
+                "soflanLine": "소프란 {events}번 중 HI-SPEED 를 맞춘 비율 {share}",
+                "fatigueLine": "곡 후반 체력 {value}",
+                "sampleLevel": {
+                    "high": "표본 많음",
+                    "medium": "표본 보통",
+                    "low": "표본 적음",
+                    "insufficient": "표본 부족"
+                },
+                "itemSample": "노트 {notes} · 차트 {charts} · {plays}판",
+                "trend": "최근 30일 {delta}",
+                "folderLink": "연습 폴더",
+                "folderLinkLabel": "{name} 연습 폴더 만들기",
+                "trainingLink": "훈련곡",
+                "trainingLinkLabel": "{name} 훈련곡 만들기",
+                "timingRow": "{deviation} (±{sd} ms, FAST {fast}%)"
+            },
+            "training": {
+                "title": "훈련곡 만들기",
+                "loading": "훈련곡 불러오는 중",
+                "loadError": "훈련곡을 불러오지 못했습니다",
+                "usage": "보관 중인 훈련곡 {used}곡 / 최대 {limit}곡",
+                "fullTitle": "훈련곡 보관함이 가득 찼습니다",
+                "fullDescription": "훈련곡은 {limit, number}곡까지 보관하고 자동으로 지우지 않습니다. 새로 만들려면 아래 목록에서 쓰지 않는 훈련곡을 먼저 지우세요.",
+                "created": "훈련곡을 만들었습니다: {title}",
+                "removed": "훈련곡을 지웠습니다",
+                "optionNotice": "레인·손을 집중해 훈련하는 곡입니다. RANDOM 계열 옵션을 끄고 치세요. 옵션을 켜면 화면 레인이 바뀌어 의도한 손·레인을 훈련하지 못합니다.",
+                "limitRaced": "다른 곳에서 먼저 훈련곡 보관 한도가 찼습니다. 훈련곡을 하나 지운 뒤 다시 만드세요. AI 호출은 이미 쓰였을 수 있습니다.",
+                "guide": {
+                    "intro": "만든 훈련곡은 내 폴더의 \"훈련곡\" 폴더에 자동으로 들어가고, R-BMS 구동기에서 바로 받아 플레이할 수 있습니다. 구동기가 폴더를 받아 오는 때(시작, 로그인, F6 갱신)에 새 훈련곡이 내려옵니다.",
+                    "steps": "받는 방법: 구동기 선곡 화면의 MY FOLDERS(내 폴더)에서 \"훈련곡\" 폴더 → 흐린 줄 → GET CHART(차트 받기). 받기 주소를 복사해 직접 받을 수도 있습니다."
+                },
+                "list": {
+                    "title": "내 훈련곡",
+                    "label": "내 훈련곡 목록",
+                    "emptyTitle": "아직 만든 훈련곡이 없습니다",
+                    "emptyDescription": "위에서 약점과 강도를 골라 첫 훈련곡을 만들어 보세요.",
+                    "noFocus": "훈련 약점 없음",
+                    "made": "{date} 생성",
+                    "spec": "BPM {bpm} · {seconds, number}초 · 노트 {notes}개",
+                    "plays": "{count, number}판 플레이",
+                    "noBest": "최고 EX 없음",
+                    "best": "최고 EX {ratio}",
+                    "copyUrl": "{title} 받기 주소 복사",
+                    "copied": "받기 주소를 복사했습니다",
+                    "remove": "{title} 지우기"
+                },
+                "form": {
+                    "label": "훈련곡 만들기",
+                    "description": "약점을 고르면 AI 가 구간 구성안을 만들고, 서버가 그 구성안을 1분짜리 7키 곡으로 합성합니다. 누를 때만 내 키로 한 번 호출합니다.",
+                    "loading": "약점 프로필 불러오는 중",
+                    "loadError": "약점 프로필을 불러오지 못했습니다",
+                    "linkedKeyMissing": "링크로 연 약점이 지금 프로필에 없거나 훈련곡을 만들 수 없는 약점이라 다른 항목을 골랐습니다.",
+                    "focusLabel": "훈련할 약점",
+                    "autoFocus": "자동(서버가 약점을 고름)",
+                    "intensityLabel": "강도",
+                    "intensity": {
+                        "build": {
+                            "name": "BUILD",
+                            "description": "EX 한계 밀도의 90~100%(곡 본문 2초 밀도의 상위 10% 지점 기준)에서 패턴 자체를 익히는 단계입니다."
+                        },
+                        "push": {
+                            "name": "PUSH",
+                            "description": "EX 한계 밀도의 100~110%까지 밀어붙이는 기본 단계입니다. 실제 곡처럼 밀도가 오르내리고, 가장 진한 순간은 한계를 넘습니다."
+                        },
+                        "over": {
+                            "name": "OVER",
+                            "description": "EX 한계 밀도의 115~130%로 한계를 넘어서는 단계입니다."
+                        }
+                    },
+                    "submit": "만들기",
+                    "submitting": "만드는 중",
+                    "pending": "AI 가 구성안을 만들고 서버가 곡을 합성하는 중입니다. 몇 분까지 걸릴 수 있으니 이 화면을 닫지 마세요.",
+                    "created": "훈련곡을 만들었습니다: {title}",
+                    "openDetail": "상세 보기"
+                },
+                "removal": {
+                    "title": "훈련곡 지우기: {title}",
+                    "loading": "지워지는 것과 남는 것을 세는 중입니다",
+                    "loadError": "지워지는 것을 세지 못했습니다. 잠시 뒤 다시 열어 주세요.",
+                    "removes": "지워지는 것: 훈련곡 {charts, number}곡, 내 폴더의 폴더 항목 {folderItems, number}개",
+                    "keeps": "남는 것: 이 훈련곡의 판 기록 {scores, number}판, 판별 데이터 {traces, number}개, 리플레이 {replays, number}개, 곡 패턴 분석 {patterns, number}개",
+                    "keepsFiles": "이미 구동기로 받은 파일도 그대로 남습니다. 지운 훈련곡은 다시 받을 수 없습니다.",
+                    "confirm": "지우기"
+                },
+                "edge": {
+                    "warmup": "워밍업",
+                    "cooldown": "쿨다운"
+                },
+                "kind": {
+                    "stream": "연속 난타",
+                    "chord_stream": "동시치기 난타",
+                    "trill": "트릴",
+                    "stair": "계단",
+                    "jack": "연타",
+                    "chord_jack": "동시치기 연타",
+                    "scratch_solo": "단독 스크래치",
+                    "scratch_mixed": "스크래치 섞임",
+                    "scratch_run": "스크래치 연속",
+                    "ln_hold": "LN 누른 채 치기",
+                    "ln_release": "LN 뗀 뒤 치기",
+                    "burst": "짧은 몰아치기",
+                    "rest": "쉬는 구간"
+                },
+                "laneHint": {
+                    "all": "전체 레인",
+                    "left": "왼손 쪽",
+                    "right": "오른손 쪽",
+                    "center": "가운데",
+                    "wide": "넓게",
+                    "adjacent": "인접 레인"
+                },
+                "strip": {
+                    "hint": "띠의 폭은 구간 길이, 높이는 합성한 곡의 실제 NPS, 점선은 구간의 목표 NPS(밀도 곡선의 평균)입니다. 색은 패턴 종류를 나타냅니다. 동시치기는 노트마다 세므로 행/초가 손이 느끼는 속도에 더 가깝습니다.",
+                    "listLabel": "구간 목록",
+                    "nps": "목표 {target} / 실제 {actual} NPS",
+                    "rps": "{rps} 행/초"
+                },
+                "trend": {
+                    "empty": "판별 데이터가 있는 판이 아직 없어 구간 결과를 그릴 수 없습니다.",
+                    "listLabel": "구간별 EX 추이",
+                    "sectionTitle": "구간 {index} · {focus}",
+                    "chartLabel": "구간 {index} EX 추이. {summary}",
+                    "summary": "처음 {first} → 마지막 {last} ({plays, number}판)",
+                    "noTrend": "추세에 쓸 판이 없습니다",
+                    "noPoints": "이 구간의 결과가 아직 없습니다."
+                },
+                "beforeAfter": {
+                    "listLabel": "약점별 전후 비교",
+                    "before": "만들기 전",
+                    "after": "만든 뒤",
+                    "sample": "노트 {notes} · 차트 {charts}",
+                    "afterSample": "{plays, number}판 · 노트 {notes} · 차트 {charts}",
+                    "afterMissing": "표본 조건을 채우는 판이 아직 모자랍니다",
+                    "delta": "차이 {delta}",
+                    "hint": "만들기 전 값은 훈련곡을 만들 때의 약점 프로필 값이고, 만든 뒤 값은 그 뒤에 친 판으로 같은 표본 조건에서 다시 잰 값입니다. 판이 적으면 값이 크게 흔들립니다."
+                },
+                "corrections": {
+                    "label": "서버가 바꾼 값 목록",
+                    "dropped": "버림",
+                    "chart": "전체",
+                    "section": "구간 {index}",
+                    "field": {
+                        "focus_key": "약점",
+                        "kind": "패턴 종류",
+                        "base_bpm": "기준 BPM",
+                        "bpm_ratio": "BPM 배율",
+                        "weight": "구간 무게",
+                        "measures": "마디 수",
+                        "target_nps": "목표 NPS",
+                        "chord_size": "동시치기 크기",
+                        "scratch_ratio": "스크래치 비율",
+                        "ln_ratio": "LN 비율",
+                        "level": "강도 안 위치",
+                        "chord_fill": "행당 노트(동시치기로 채움)"
+                    }
+                },
+                "plays": {
+                    "label": "훈련곡 판 목록",
+                    "noEx": "EX 없음",
+                    "ex": "EX {ratio} ({score}점)",
+                    "noSections": "구간 결과 없음",
+                    "coach": "판 코치"
+                },
+                "detail": {
+                    "title": "훈련곡",
+                    "loading": "훈련곡 불러오는 중",
+                    "notFoundTitle": "훈련곡을 찾을 수 없습니다",
+                    "notFoundDescription": "이미 지웠거나 내 계정의 훈련곡이 아닙니다.",
+                    "backToList": "훈련곡 목록",
+                    "loadError": "훈련곡을 불러오지 못했습니다",
+                    "copyUrl": "받기 주소 복사",
+                    "copied": "받기 주소를 복사했습니다",
+                    "remove": "지우기",
+                    "made": "만든 날",
+                    "spec": "곡 정보",
+                    "specValue": "BPM {bpm} · {seconds, number}초 · 노트 {notes}개",
+                    "playLevel": "PLAYLEVEL",
+                    "playsLabel": "내 플레이",
+                    "playsValue": "{count, number}판",
+                    "best": "최고 EX {ratio}",
+                    "playLevelNote": "PLAYLEVEL 은 난이도표 레벨이 아니라 곡 본문의 2초 밀도(NPS) 상위 10% 지점을 정수로 적은 값입니다.",
+                    "focus": "훈련 약점",
+                    "noFocus": "없음",
+                    "advice": "AI 조언",
+                    "getInGame": "구동기에서 받기: MY FOLDERS(내 폴더)의 \"훈련곡\" 폴더 → 흐린 줄 → GET CHART(차트 받기). 받기 주소를 복사해 직접 받을 수도 있습니다.",
+                    "sectionsTitle": "구간",
+                    "correctionsTitle": "서버가 AI 구성안에서 바꾼 값",
+                    "correctionsHint": "AI 가 정한 값이 허용 범위나 약점 종류에 맞지 않으면 서버가 고치고 여기에 남깁니다.",
+                    "trendTitle": "구간별 EX 추이",
+                    "trendHint": "판 순서대로(왼쪽이 오래된 판) 구간마다 EX 비율의 변화를 봅니다. 레인·손을 훈련하는 구간에서는 RANDOM 계열 옵션으로 친 판을 흐린 점으로 그리고 추세선에서 뺍니다.",
+                    "beforeAfterTitle": "전후 비교",
+                    "beforeAfterEmpty": "비교할 약점 값이 저장되어 있지 않습니다.",
+                    "playsTitle": "이 훈련곡의 판",
+                    "playsEmpty": "아직 이 훈련곡을 플레이하지 않았습니다.",
+                    "playsShown": "최근 {shown, number}판을 보입니다(전체 {total, number}판, 최대 {max, number}판까지 표시)"
+                }
+            },
+            "hubTab": {
+                "query": "기록에 묻기",
+                "profile": "약점 프로필",
+                "training": "훈련곡",
+                "recommend": "추천·연습 폴더",
+                "goals": "목표",
+                "weekly": "주간 요약",
+                "report": "플레이어 리포트",
+                "habit": "판정 습관",
+                "gauge": "게이지·옵션"
+            },
+            "queryField": {
+                "level": "표 레벨",
+                "lamp": "램프",
+                "ex_rate": "EX 비율(%)",
+                "bp": "BP",
+                "played_at": "친 날짜",
+                "random": "배치 옵션",
+                "gauge": "게이지",
+                "scratch_auto": "SCRATCH AUTO",
+                "title": "곡 제목",
+                "table": "난이도표",
+                "tag": "패턴 태그",
+                "training": "훈련곡"
+            },
+            "queryValueHint": {
+                "level": "예: 12 또는 10,11,12",
+                "lamp": "예: Hard 또는 Easy,Normal",
+                "ex_rate": "예: 90 또는 85.5",
+                "bp": "예: 10",
+                "played_at": "예: 2026-10-01",
+                "random": "예: Random 또는 Off,Mirror",
+                "gauge": "예: Hard 또는 Easy,Normal",
+                "scratch_auto": "true 또는 false",
+                "title": "제목에 들어간 글자",
+                "table": "예: insane1",
+                "tag": "예: trill 또는 jack,stair",
+                "training": "true 또는 false"
+            },
+            "queryOp": {
+                "eq": "같음",
+                "ne": "아님",
+                "gte": "이상",
+                "lte": "이하",
+                "in": "중 하나",
+                "contains": "포함"
+            },
+            "querySort": {
+                "played_at": "친 날짜",
+                "ex_rate": "EX 비율",
+                "bp": "BP",
+                "level": "레벨",
+                "lamp": "램프"
+            },
+            "queryIssue": {
+                "op_not_allowed": "이 항목에 쓸 수 없는 비교입니다",
+                "value_invalid": "값을 읽을 수 없습니다",
+                "too_many_filters": "조건이 너무 많습니다"
+            },
+            "recommendKind": {
+                "failed": "실패한 곡",
+                "unplayed": "안 친 곡",
+                "lamp_up": "램프 올리기"
+            },
+            "offsetDirection": {
+                "earlier": "노트가 먼저 보이도록 올리기",
+                "later": "노트가 늦게 보이도록 내리기",
+                "keep": "그대로 두기"
+            },
+            "greenDirection": {
+                "faster": "더 빠르게(GREEN 낮게)",
+                "slower": "더 느리게(GREEN 높게)",
+                "keep": "그대로"
+            },
+            "gaugeOutcome": {
+                "cleared": "통과",
+                "failed": "실패",
+                "unknown": "알 수 없음"
+            },
+            "runEnd": {
+                "finished": "끝까지 친 판",
+                "gauge_empty": "게이지가 비어 끝난 판",
+                "left": "중간에 나간 판"
+            },
+            "compareReason": {
+                "no_other_play": "이 곡의 다른 판이 없습니다.",
+                "note_layout_differs": "LN 종류나 SCRATCH AUTO 가 달라 구간의 노트 수가 맞지 않습니다. 판정 합계만 비교합니다.",
+                "rival_not_sharing": "이 라이벌과는 구간 요약을 주고받지 않습니다. 서로 라이벌로 등록하고 상대가 공유를 켜야 합니다. 공개된 판정 합계만 비교합니다.",
+                "rival_no_trace": "이 라이벌의 이 곡 판에는 판별 데이터가 없습니다. 공개된 판정 합계만 비교합니다.",
+                "rival_no_record": "이 라이벌의 이 곡 공개 기록이 없어 맞댈 판이 없습니다.",
+                "not_a_rival": "내 라이벌 목록에 없는 플레이어입니다."
+            },
+            "providerNote": {
+                "anthropic": "Claude API 키(Console·Platform)를 등록합니다. 구독 로그인은 지원하지 않습니다.",
+                "openai": "OpenAI API 키를 등록합니다. 모델 목록에서 원하는 모델을 직접 고릅니다(codex 계열도 목록에 보입니다).",
+                "ollama": "Ollama Cloud API 키를 등록합니다. 출력 형식을 보장하지 않아 해석이 실패할 수 있고, 그때는 다시 요청해야 합니다."
+            }
+        },
+        "folder": {
+            "error": {
+                "notFound": "폴더를 찾을 수 없습니다. 다른 곳에서 지웠을 수 있습니다.",
+                "nameTaken": "같은 이름의 폴더가 이미 있습니다.",
+                "limitExceeded": "한도를 넘었습니다. 폴더는 {folders, number}개, 폴더당 {itemsPerFolder, number}곡, 모두 합쳐 {itemsPerUser, number}곡까지 둘 수 있습니다.",
+                "rateLimited": "요청이 너무 잦습니다. 잠시 후 다시 시도하세요."
+            },
+            "formError": {
+                "controlCharacter": "줄바꿈이나 제어 문자는 쓸 수 없습니다.",
+                "nameTooLong": "이름은 {nameMax}자까지 쓸 수 있습니다.",
+                "nameRequired": "이름을 입력하세요.",
+                "descriptionTooLong": "설명은 {descriptionMax}자까지 쓸 수 있습니다.",
+                "noteTooLong": "메모는 {noteMax}자까지 쓸 수 있습니다."
+            },
+            "meta": {
+                "name": "이름",
+                "nameHint": "R-BMS 선곡 화면에 보이는 이름입니다. {max}자까지, 다른 폴더와 겹치면 안 됩니다.",
+                "description": "설명 (선택)",
+                "descriptionHint": "한 줄, {max}자까지. {length} / {max}"
+            },
+            "note": {
+                "title": "메모 고치기",
+                "apply": "적용",
+                "label": "메모",
+                "hint": "{max}자까지. 저장 버튼을 눌러야 반영됩니다."
+            },
+            "searchResult": {
+                "add": "추가",
+                "added": "추가됨",
+                "addAria": "{title} 추가"
+            },
+            "chartRow": {
+                "new": "새로",
+                "note": "메모 {note}",
+                "moveUp": "{title} 위로",
+                "moveDown": "{title} 아래로",
+                "menu": "{title} 메뉴",
+                "remove": "{title} 빼기",
+                "moveTop": "맨 위로",
+                "moveBottom": "맨 아래로",
+                "editNote": "메모 고치기",
+                "download": "{title} 받기",
+                "downloadText": "받기"
+            },
+            "conflict": {
+                "title": "다른 곳에서 먼저 고친 폴더입니다",
+                "summary": "서버의 폴더는 {updatedAt} 에 고쳐졌고 {count, number}곡입니다.",
+                "differences": "이 화면과 다른 곳: {list}.",
+                "same": "곡 목록은 이 화면과 같습니다.",
+                "onlyServer": "서버에만 있는 곡 {count, number}곡",
+                "onlyMine": "이 화면에만 있는 곡 {count, number}곡",
+                "order": "곡 순서",
+                "name": "이름(서버: {name})",
+                "description": "설명",
+                "useServer": "서버 내용 불러오기 (내 변경 버림)",
+                "overwrite": "내 변경으로 덮어쓰기"
+            },
+            "guide": {
+                "title": "R-BMS 에서 보기",
+                "body": "R-BMS 에 로그인하면 선곡 화면의 MY FOLDERS 아래에 이 폴더들이 같은 순서로 나타납니다. R-BMS 는 읽기만 하므로 고치는 일은 여기서 합니다.",
+                "link": "연결 방법 보기"
+            },
+            "listItem": {
+                "updated": "{date} 수정",
+                "noDescription": "설명 없음",
+                "moveUp": "{name} 위로",
+                "moveDown": "{name} 아래로",
+                "menu": "{name} 메뉴",
+                "editMeta": "이름·설명 고치기",
+                "delete": "폴더 지우기"
+            },
+            "tableImport": {
+                "title": "표에서 가져오기",
+                "description": "고른 레벨의 곡을 목록 끝에 붙입니다. 저장 버튼을 눌러야 R-BMS 에 반영됩니다.",
+                "submitCount": "{count, number}곡 넣기",
+                "submit": "넣기",
+                "table": "난이도표",
+                "levels": "{name} 레벨",
+                "clearAll": "모두 해제",
+                "selectAll": "모두 선택",
+                "chooseLevels": "가져올 레벨을 고르세요.",
+                "summaryAdd": "{count, number}곡 추가",
+                "summaryDuplicates": "(이미 든 {count, number}곡 제외)",
+                "overflow": "폴더에는 {capacity, number}곡을 더 넣을 수 있습니다. 레벨을 줄여 {overflow, number}곡을 덜어 주세요."
+            }
+        },
+        "table": {
+            "chartCard": {
+                "untitled": "제목 없음"
+            },
+            "chartRecord": {
+                "signInPrompt": "로그인하면 내 램프와 점수가 표시됩니다.",
+                "signIn": "로그인",
+                "loading": "내 기록 불러오는 중",
+                "noRecord": "아직 이 차트의 기록이 없습니다.",
+                "maxCombo": "최대 콤보",
+                "playedAt": "기록 시각"
+            },
+            "externalLink": "외부 사이트, 새 탭",
+            "filter": {
+                "level": "레벨",
+                "fromLevel": "시작 레벨",
+                "toLevel": "끝 레벨",
+                "lamp": "램프",
+                "sort": "정렬"
+            },
+            "levelJump": "레벨 이동",
+            "levelSection": {
+                "count": "{total, number}곡",
+                "countShown": "{shown, number} / {total, number}곡",
+                "playedOfTotal": "{total, number}곡 중 {played, number}곡 플레이",
+                "matching": "조건에 맞는 {shown, number}곡",
+                "condition": "조건 {shown, number}"
+            },
+            "loading": "난이도표 불러오는 중",
+            "progress": {
+                "title": "내 진행",
+                "collapse": "접기",
+                "byLevel": "레벨별 보기",
+                "playedSongs": "플레이한 곡",
+                "lampByLevel": "레벨별 램프 분포"
+            },
+            "snapshotCard": {
+                "levelCount": "{count, number}단계",
+                "updated": "갱신 {date}",
+                "played": "플레이",
+                "recordsFailed": "내 기록을 불러오지 못했습니다.",
+                "signInPrompt": "로그인하면 내 진행이 보입니다."
+            },
+            "source": {
+                "ariaLabel": "표 출처",
+                "label": "출처",
+                "originalTable": "원본 표",
+                "fetchedAt": "내용 받은 날 {date}",
+                "checkedAt": "마지막 확인 {date}"
+            }
+        },
+        "course": {
+            "source": {
+                "label": "출처",
+                "originalTable": "원본 표",
+                "receivedOn": "내용 받은 날 {date} (KST)",
+                "officialFile": "코스 정의 {maker} 공식 코스 파일({file})",
+                "received": "{date} 받음",
+                "officialPage": "공식 페이지",
+                "constraints": "제약·트로피",
+                "constraintReceived": "({date} 받음)",
+                "dpNote": "DP 코스의 제약·트로피는 같은 단의 SP 값입니다(DP 값의 원천이 없습니다)."
+            }
+        },
+        "dan": {
+            "displayed": "표시 단위",
+            "assisted": "어시스트 판으로 얻은 단위(A-단위)"
+        },
+        "lamp": {
+            "distribution": {
+                "played": "플레이한 차트",
+                "rate": "플레이 비율"
+            }
+        },
+        "dashboard": {
+            "profile": {
+                "title": "내 정보",
+                "loading": "내 정보 불러오는 중",
+                "loadError": "내 정보를 불러오지 못했습니다.",
+                "rank": "종합 순위",
+                "rankValue": "{position, number}위 / {total, number}명",
+                "rankNone": "순위 없음",
+                "lastPlayed": "마지막 플레이",
+                "neverPlayed": "기록 없음",
+                "myPage": "내 페이지",
+                "settings": "설정"
+            },
+            "summary": {
+                "title": "플레이 요약",
+                "loading": "플레이 요약 불러오는 중",
+                "loadError": "플레이 요약을 불러오지 못했습니다.",
+                "empty": "아직 제출된 판이 없습니다. 클라이언트로 플레이하면 여기에 쌓입니다.",
+                "guideButton": "연결 방법 보기",
+                "totalPlays": "총 판",
+                "playedCharts": "플레이한 차트",
+                "clearedCharts": "클리어 차트",
+                "clearRate": "클리어 비율 {rate}",
+                "hardOrBetter": "HARD 이상",
+                "fullComboOrBetter": "FULL COMBO 이상",
+                "playTime": "30일 플레이 시간",
+                "activeDays": "활동 {days, number}일",
+                "streak": "연속 플레이",
+                "days": "{days, number}일",
+                "bestStreak": "최근 1년 최고 {days, number}일",
+                "thisWeek": "이번 주 판"
+            },
+            "lamp": {
+                "title": "램프 현황",
+                "loading": "램프 현황 불러오는 중",
+                "loadError": "램프 현황을 불러오지 못했습니다.",
+                "empty": "아직 플레이한 차트가 없습니다.",
+                "clearedLabel": "클리어한 차트",
+                "clearRate": "클리어 비율",
+                "scratchAuto": "SCRATCH AUTO 기록 {count, number}곡 포함",
+                "gradeTitle": "DJ 등급 분포",
+                "gradeLoading": "DJ 등급 분포 불러오는 중",
+                "gradeLoadError": "DJ 등급 분포를 불러오지 못했습니다.",
+                "gradeLabel": "DJ 등급별 차트 수",
+                "gradeNote": "차트마다 최고 기록 기준입니다. 노트 수를 모르는 차트는 제외합니다."
+            },
+            "tableProgress": {
+                "title": "표별 진행",
+                "tableLabel": "난이도표 선택",
+                "tables": {
+                    "insane1": "★ 発狂BMS",
+                    "stellaSt": "Stella",
+                    "stellaSl": "Satellite"
+                },
+                "loading": "표별 진행 불러오는 중",
+                "loadError": "표별 진행을 불러오지 못했습니다.",
+                "empty": "이 표에는 차트가 없습니다.",
+                "playedLabel": "플레이한 곡",
+                "levelsLabel": "레벨별 램프 분포",
+                "columnLevel": "레벨",
+                "columnLamps": "램프",
+                "columnPlayed": "플레이/전체",
+                "columnCleared": "클리어"
+            },
+            "calendar": {
+                "title": "활동",
+                "calendarTitle": "플레이 달력",
+                "calendarLoading": "플레이 달력 불러오는 중",
+                "calendarLoadError": "플레이 달력을 불러오지 못했습니다.",
+                "calendarEmpty": "달력에 표시할 판이 없습니다.",
+                "calendarLabel": "최근 {days, number}일 플레이 달력, 활동 {activeDays, number}일, {plays, number}판",
+                "cellLabel": "{date} · {plays, number}판",
+                "less": "적음",
+                "more": "많음",
+                "streak": "연속 플레이",
+                "bestStreak": "기간 내 최고",
+                "activeDays": "활동 일 수",
+                "totalPlays": "총 판",
+                "days": "{days, number}일",
+                "playTimeTitle": "일별 플레이 시간",
+                "playTimeLoading": "일별 플레이 시간 불러오는 중",
+                "playTimeLoadError": "일별 플레이 시간을 불러오지 못했습니다.",
+                "playTimeEmpty": "최근 플레이한 날이 없습니다.",
+                "barLabel": "{date} · 추정 {time}",
+                "playTimeLabel": "최근 {days, number}일 일별 플레이 시간 그래프",
+                "playTimeTotal": "최근 {days, number}일 합계 {time}",
+                "playTimeNote": "판과 판 사이 간격으로 추정한 시간입니다 (한국 시간 기준)."
+            },
+            "recent": {
+                "title": "최근 플레이",
+                "viewAll": "전체 보기",
+                "loading": "최근 플레이 불러오는 중",
+                "loadError": "최근 플레이를 불러오지 못했습니다.",
+                "empty": "아직 플레이한 기록이 없습니다.",
+                "listLabel": "최근 플레이 목록",
+                "training": "TRAINING",
+                "coach": "판 코치",
+                "note": "순위 반영 여부와 무관하게 모든 판을 최신순으로 표시합니다. A-SCR 은 SCRATCH AUTO 로 친 기록입니다."
+            },
+            "danCourse": {
+                "title": "단위·코스",
+                "viewCourses": "코스 보기",
+                "danTitle": "단위",
+                "danLoading": "단위 불러오는 중",
+                "danLoadError": "단위를 불러오지 못했습니다.",
+                "danLabel": "체계별 표시 단위",
+                "danHidden": "표시 안 함",
+                "danNone": "취득한 단위 없음",
+                "danAcquired": "취득 {count, number}",
+                "courseTitle": "코스 진행",
+                "courseLoading": "코스 진행 불러오는 중",
+                "courseLoadError": "코스 진행을 불러오지 못했습니다.",
+                "courseEmpty": "아직 플레이한 코스가 없습니다.",
+                "groupsLabel": "코스 묶음별 클리어",
+                "groupDescription": "{group}: 클리어 {cleared, number}, 플레이 {played, number}, 전체 {total, number}",
+                "recentLabel": "최근 코스 기록"
+            },
+            "weakness": {
+                "title": "약점",
+                "viewProfile": "약점 프로필 보기",
+                "loading": "약점 프로필 불러오는 중",
+                "loadError": "약점 프로필을 불러오지 못했습니다.",
+                "empty": "분석된 판이 아직 없습니다. 새 클라이언트로 7키 단일 플레이를 치면 약점이 보입니다.",
+                "noWeakness": "근거가 충분한 약점이 아직 없습니다.",
+                "listLabel": "약점 상위 목록",
+                "densityTitle": "밀도 한계",
+                "densityCaption": "편안한 밀도 {comfort} · EX 한계 {limit}"
+            },
+            "training": {
+                "title": "훈련곡",
+                "make": "훈련곡 만들기",
+                "usage": "{used}/{limit}곡",
+                "loading": "훈련곡 불러오는 중",
+                "loadError": "훈련곡을 불러오지 못했습니다.",
+                "empty": "아직 만든 훈련곡이 없습니다.",
+                "listLabel": "최근 훈련곡",
+                "noFocus": "훈련 약점 없음",
+                "plays": "{count, number}판"
+            },
+            "week": {
+                "title": "이번 주",
+                "inProgress": "진행 중",
+                "viewAll": "주간 요약",
+                "loading": "이번 주 불러오는 중",
+                "loadError": "이번 주 요약을 불러오지 못했습니다.",
+                "plays": "판",
+                "activeDays": "활동일",
+                "lampUps": "램프 갱신",
+                "newClears": "첫 클리어",
+                "versusPrevious": "앞 주 대비 {delta}",
+                "challengeTitle": "다음 도전 곡",
+                "challengeLoading": "다음 도전 곡 불러오는 중",
+                "challengeLoadError": "다음 도전 곡을 불러오지 못했습니다.",
+                "challengeEmpty": "추천할 곡이 아직 없습니다.",
+                "challengeLabel": "다음 도전 곡 목록",
+                "kind": {
+                    "failed": "실패한 곡",
+                    "unplayed": "안 친 곡",
+                    "lamp_up": "램프 올리기"
+                }
+            },
+            "goal": {
+                "title": "목표",
+                "manage": "관리",
+                "loading": "목표 불러오는 중",
+                "loadError": "목표를 불러오지 못했습니다.",
+                "empty": "활성 목표가 없습니다.",
+                "create": "목표 만들기",
+                "listLabel": "활성 목표",
+                "done": "달성",
+                "progressLabel": "{label} 진행률",
+                "more": "그 밖에 {count, number}개"
+            },
+            "rival": {
+                "title": "라이벌",
+                "manage": "관리",
+                "loading": "라이벌 불러오는 중",
+                "loadError": "라이벌 정보를 불러오지 못했습니다.",
+                "empty": "등록한 라이벌이 없습니다.",
+                "add": "라이벌 등록",
+                "versusTitle": "공통 곡 승패",
+                "versusLabel": "라이벌별 공통 곡 승패",
+                "noCommon": "공통 곡 없음",
+                "versusDescription": "{name}: 공통 {common, number}곡 중 {wins, number}승 {draws, number}무 {losses, number}패",
+                "versusNote": "곡마다 최고 기록의 EX SCORE 를 견줍니다. 승-무-패 순서입니다.",
+                "recentTitle": "라이벌 최근 플레이",
+                "recentEmpty": "라이벌의 최근 플레이가 없습니다.",
+                "recentLabel": "라이벌 최근 플레이 목록",
+                "overtakeTitle": "내 점수를 넘긴 곡",
+                "overtakeNote": "최근 30일 사이 라이벌이 내 최고 점수를 넘긴 곡입니다. 다시 넘기면 사라집니다.",
+                "overtakeLabel": "라이벌이 내 점수를 넘긴 곡 목록",
+                "overtakeScore": "{rival, number} 대 {own, number}"
+            },
+            "folderReplay": {
+                "title": "폴더·리플레이",
+                "folderTitle": "최근 수정한 폴더",
+                "viewFolders": "내 폴더",
+                "folderLoading": "폴더 불러오는 중",
+                "folderLoadError": "폴더를 불러오지 못했습니다.",
+                "folderEmpty": "폴더가 없습니다.",
+                "folderLabel": "최근 수정한 폴더 목록",
+                "itemCount": "{count, number}곡",
+                "replayTitle": "최근 리플레이",
+                "replayLoading": "리플레이 불러오는 중",
+                "replayLoadError": "리플레이를 불러오지 못했습니다.",
+                "replayEmpty": "올린 리플레이가 없습니다.",
+                "replayLabel": "최근 리플레이 목록"
+            },
+            "aiStatus": {
+                "title": "AI 현황",
+                "settings": "AI 설정",
+                "keyLoading": "AI 키 상태 불러오는 중",
+                "keyLoadError": "AI 키 상태를 불러오지 못했습니다.",
+                "keyRegistered": "등록된 키: {providers}",
+                "keyMissing": "등록된 AI 키가 없습니다.",
+                "keyRegister": "키 등록하기",
+                "usageLoading": "AI 사용량 불러오는 중",
+                "usageLoadError": "AI 사용량을 불러오지 못했습니다.",
+                "todayCalls": "오늘 호출",
+                "callsUnit": "회",
+                "monthTokens": "이번 달 토큰",
+                "tokensUnit": "토큰",
+                "habitTitle": "판정 습관",
+                "habitLoading": "판정 습관 불러오는 중",
+                "habitLoadError": "판정 습관을 불러오지 못했습니다.",
+                "habitLine": "FAST {fastShare} · 평균 오차 {meanOffset} · 오프셋 제안: {suggestion}",
+                "offsetDirection": {
+                    "earlier": "노트가 먼저 보이도록 올리기",
+                    "later": "노트가 늦게 보이도록 내리기",
+                    "keep": "그대로 두기"
+                },
+                "offsetShift": "{direction} ({shift})",
+                "gaugeTitle": "게이지 조언",
+                "gaugeLoading": "게이지 조언 불러오는 중",
+                "gaugeLoadError": "게이지 조언을 불러오지 못했습니다.",
+                "gaugeLine": "실패한 판을 가장 많이 구한 게이지: {gauge} ({plays, number}판)",
+                "gaugeNone": "다른 게이지로 구할 수 있었던 판이 없습니다."
+            },
+            "community": {
+                "title": "서버 활동",
+                "serverLine": "차트 {charts} · 플레이어 {players} · 제출 {scores}",
+                "loading": "서버 활동 불러오는 중",
+                "loadError": "서버 활동을 불러오지 못했습니다.",
+                "empty": "아직 올라온 기록이 없습니다.",
+                "listLabel": "최근 서버 활동 목록",
+                "note": "순위에 반영되는 제출만 표시됩니다. A-SCR 은 SCRATCH AUTO 로 친 기록입니다."
+            }
+        }
+    },
+    "server": {
+        "error": {
+            "VALIDATION_ERROR": "요청 형식이 올바르지 않습니다.",
+            "UNAUTHORIZED": "인증이 필요합니다.",
+            "FORBIDDEN": "권한이 없습니다.",
+            "NOT_FOUND": "요청한 리소스를 찾을 수 없습니다.",
+            "RATE_LIMITED": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+            "SERVICE_NOT_CONFIGURED": "해당 기능이 서버에 구성되어 있지 않습니다.",
+            "INTERNAL_ERROR": "서버 내부 오류가 발생했습니다.",
+            "IR_CHART_NOT_FOUND": "차트를 찾을 수 없습니다.",
+            "IR_CHART_BLOCKED": "랭킹에 등록하지 않는 차트입니다.",
+            "IR_PLAYER_NOT_FOUND": "플레이어를 찾을 수 없습니다.",
+            "IR_SCORE_NOT_FOUND": "스코어를 찾을 수 없습니다.",
+            "IR_REPLAY_NOT_FOUND": "리플레이를 찾을 수 없습니다.",
+            "IR_SETTING_NOT_FOUND": "설정 blob 을 찾을 수 없습니다.",
+            "IR_COURSE_NOT_FOUND": "코스를 찾을 수 없습니다.",
+            "IR_TABLE_NOT_FOUND": "난이도표를 찾을 수 없습니다.",
+            "IR_FOLDER_NOT_FOUND": "폴더를 찾을 수 없습니다.",
+            "IR_FOLDER_NAME_TAKEN": "같은 이름의 폴더가 이미 있습니다.",
+            "IR_FOLDER_LIMIT_EXCEEDED": "폴더 한도를 넘었습니다.",
+            "IR_FOLDER_CONFLICT": "다른 곳에서 먼저 고친 폴더입니다. 다시 불러와 주세요.",
+            "IR_ACCOUNT_EXISTS": "이미 존재하는 계정입니다.",
+            "IR_PAYLOAD_TOO_LARGE": "요청 본문이 허용 크기를 초과했습니다.",
+            "IR_API_VERSION_UNSUPPORTED": "지원하지 않는 api_version 입니다.",
+            "IR_CHART_PATTERN_INVALID": "차트 패턴이 요청한 차트와 맞지 않습니다.",
+            "IR_TRACE_MISMATCH": "판별 기록이 연결한 점수 기록과 맞지 않습니다.",
+            "AI_CREDENTIAL_NOT_FOUND": "등록된 AI 키가 없습니다. 설정에서 키를 등록해 주세요.",
+            "AI_CREDENTIAL_INVALID": "AI 키가 맞지 않거나 취소되었습니다. 설정에서 다시 등록해 주세요.",
+            "AI_PROVIDER_FORBIDDEN": "AI 공급자가 이 키의 요청을 막았습니다. 키 권한 또는 모델 접근을 확인하세요.",
+            "AI_MODEL_UNAVAILABLE": "선택한 AI 모델이 없거나 더 이상 제공되지 않습니다. 설정에서 모델을 다시 고르세요.",
+            "AI_PROVIDER_BAD_REQUEST": "AI 공급자가 요청을 받아들이지 않았습니다. 다른 모델을 고르거나 잠시 뒤 다시 시도해 주세요.",
+            "AI_PROVIDER_QUOTA": "AI 공급자 계정의 잔액이나 지출 한도에 닿았습니다.",
+            "AI_PROVIDER_RATE_LIMITED": "AI 공급자가 요청을 잠시 막았습니다. 잠시 뒤 다시 시도해 주세요.",
+            "AI_PROVIDER_UNAVAILABLE": "AI 공급자에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+            "AI_PROVIDER_REFUSED": "AI 모델이 답을 거절했습니다.",
+            "AI_OUTPUT_TRUNCATED": "AI 출력이 상한에 닿아 잘렸습니다.",
+            "AI_OUTPUT_INVALID": "AI 출력의 형식이 올바르지 않아 해석을 만들지 못했습니다.",
+            "AI_USAGE_LIMIT": "AI 사용 한도에 닿았습니다.",
+            "AI_NOT_ENOUGH_DATA": "해석할 기록이 아직 모자랍니다. AI 를 부르지 않았습니다.",
+            "TRAINING_CHART_NOT_FOUND": "훈련곡을 찾을 수 없습니다.",
+            "TRAINING_CHART_LIMIT": "훈련곡을 더 보관할 수 없습니다. 먼저 훈련곡을 지워 주세요.",
+            "TRAINING_FOLDER_UNAVAILABLE": "훈련곡 폴더를 만들 수 없습니다. 폴더를 하나 지운 뒤 다시 시도해 주세요.",
+            "METHOD_NOT_ALLOWED": "허용되지 않는 메서드입니다.",
+            "SERVICE_UNAVAILABLE": "서버를 점검하고 있습니다. 잠시 후 다시 시도해 주세요.",
+            "SESSION_NOT_FRESH": "로그인한 지 오래되었습니다. 다시 로그인해 주세요.",
+            "GAME_ACCOUNT_REQUIRED": "게임 계정을 먼저 연결해 주세요.",
+            "GAME_ACCOUNT_LINKED": "이미 연결된 계정이 있어 연결할 수 없습니다.",
+            "GAME_PASSWORD_REQUIRED": "게임 비밀번호를 먼저 정해 주세요."
+        },
+        "httpError": "요청이 실패했습니다 ({status})"
+    }
+}

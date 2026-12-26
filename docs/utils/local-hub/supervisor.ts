@@ -116,6 +116,7 @@ const startBackend = async () => {
                   oldDirectory: directories.old,
                   hasConsole: stack.hub.hasConsole ?? false,
                   signedFileUrl: stack.hub.signedFileUrl,
+                  hubApp: stack.hub.hubApp,
               }),
         stack.hub?.hasUpload ? startUploadServer(slot, processes, directories.hub) : null,
     ])

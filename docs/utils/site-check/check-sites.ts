@@ -30,15 +30,15 @@ const COMMON_HEADERS = {
     'referrer-policy': 'strict-origin-when-cross-origin',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 }
-const SITES_WITH_CSP: readonly SiteId[] = ['gumyo', 'luck', 'mail', 'scan-cropper', 'storage', 'trender']
+const SITES_WITH_CSP: readonly SiteId[] = ['gumyo', 'luck', 'mail', 'rbms', 'scan-cropper', 'storage', 'trender']
 const SITES_WITHOUT_SUBDOMAIN_HSTS: readonly SiteId[] = ['gumyo']
 const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['mail', 'rirekisyo', 'trender']
 const SITES_WITH_COOKIE_LOCALE: readonly SiteId[] = ['storage']
 const SITES_WITH_REQUIRED_PREFIX: readonly SiteId[] = ['mail', 'portfolio']
 const SITE_TITLE_NAMES: Partial<Record<SiteId, string>> = { portfolio: OWNER.name }
 const DEFAULT_ICON_COUNT = 1
-const SITE_ICON_COUNTS: Partial<Record<SiteId, number>> = { 'scan-cropper': 3 }
-const TRANSLATED_SITES: readonly SiteId[] = ['iidx-rank', 'mail', 'portfolio', 'trip']
+const SITE_ICON_COUNTS: Partial<Record<SiteId, number>> = { 'rbms': 2, 'scan-cropper': 3 }
+const TRANSLATED_SITES: readonly SiteId[] = ['iidx-rank', 'mail', 'portfolio', 'rbms', 'trip']
 
 type SiteDocument = { palette: string; fixedTheme: string; theme: SiteTheme | null }
 
@@ -49,6 +49,7 @@ const SITE_DOCUMENTS: Partial<Record<SiteId, Partial<SiteDocument>>> = {
     'calendar': { theme: { ...DEFAULT_THEME, hasHotkey: true } },
     'iidx-rank': { theme: { storageKey: 'iidx-rank-theme', defaultTheme: 'dark' } },
     'portfolio': { theme: { ...DEFAULT_THEME, hasHotkey: true } },
+    'rbms': { theme: { storageKey: 'rbms-theme', defaultTheme: 'dark' } },
     'resume': { fixedTheme: 'light', theme: null },
     'scan-cropper': { palette: 'warm', fixedTheme: 'light', theme: null },
     'storage': { theme: undefined },

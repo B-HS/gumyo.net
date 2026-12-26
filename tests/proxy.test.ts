@@ -23,6 +23,7 @@ const SERVER_ORIGIN = 'http://localhost:3000'
 const NOT_FOUND_PATH = '/sites'
 
 const HOME_PATHS = {
+    'bms.hyuns.uk': '/sites/rbms/ko',
     'badge.hyns.dev': '/sites/badge',
     'blog.gumyo.net': '/sites/blog',
     'calendar.gumyo.net': '/sites/calendar',
@@ -38,6 +39,7 @@ const HOME_PATHS = {
 }
 
 const LOCAL_HOME_PATHS = {
+    'rbms.localhost:3000': '/sites/rbms/ko',
     'badge.localhost:3000': '/sites/badge',
     'blog.localhost:3000': '/sites/blog',
     'calendar.localhost:3000': '/sites/calendar',
@@ -289,6 +291,46 @@ describe('API 를 모두 hub 가 답하는 사이트', () => {
     })
 })
 
+describe('rbms 의 API 와 난이도표', () => {
+    const HUB_ORIGIN = 'http://hub.internal.test:9000'
+
+    test.each([
+        ['/api/health', '/api/rbms/health'],
+        ['/api/auth/login', '/api/rbms/auth/login'],
+        ['/api/fe/charts/search?q=a&page=2', '/api/rbms/fe/charts/search?q=a&page=2'],
+        ['/tables/insane1/header.json', '/api/rbms/tables/insane1/header.json'],
+        ['/tables/stella-st/data.json', '/api/rbms/tables/stella-st/data.json'],
+    ])('%s 는 언어와 로그인을 거치지 않고 hub 의 %s 로 간다', (path, expected) => {
+        ;['bms.hyuns.uk', 'rbms.localhost:3000'].forEach((host) => {
+            const response = send(host, path, { 'accept-language': 'ja' })
+
+            expect(getRewrittenUrl(response)).toBe(`${HUB_ORIGIN}${expected}`)
+            expect(response.headers.has('set-cookie')).toBe(false)
+            expectCommonHeaders(response)
+        })
+    })
+
+    test.each([
+        '/tables/insane1/other.json',
+        '/tables/a/b/header.json',
+        '/tables/..%2f..%2fadmin/header.json',
+        '/tables/insane1/data.json%0a',
+        '/ja/tables/insane1/header.json',
+    ])('%s 는 hub 로 넘기지 않는다', (path) => {
+        expect(getRewrittenUrl(send('bms.hyuns.uk', path))).toStartWith(`${SERVER_ORIGIN}/sites/rbms`)
+    })
+
+    test('끝 슬래시가 붙은 표의 주소는 언어 없이 이동한다', () => {
+        const response = send('bms.hyuns.uk', '/tables/insane1/')
+
+        expect([response.status, getRedirectPath(response)]).toEqual([308, '/tables/insane1'])
+    })
+
+    test('다른 사이트의 같은 주소는 hub 로 가지 않는다', () => {
+        expect(getRewrittenPath(send('trip.gumyo.net', '/tables/insane1/header.json'))).toBe('/sites/trip/tables/insane1/header.json')
+    })
+})
+
 describe('마크다운 주소', () => {
     test('blog 의 글 번호 뒤에 .md 가 있으면 원문 라우트로 잇는다', () => {
         expect(getRewrittenPath(send('blog.gumyo.net', '/article/12.md?v=1'))).toBe('/sites/blog/md/article/12?v=1')
@@ -305,6 +347,8 @@ describe('주소에 있는 언어', () => {
         ['trip.gumyo.net', '/ja/boards', '/sites/trip/ja/boards', 'ja'],
         ['trip.gumyo.net', '/boards', '/sites/trip/ko/boards', 'ko'],
         ['iidx.hyns.dev', '/en', '/sites/iidx-rank/en', 'en'],
+        ['bms.hyuns.uk', '/tables/insane1', '/sites/rbms/ko/tables/insane1', 'ko'],
+        ['bms.hyuns.uk', '/ja/tables/insane1', '/sites/rbms/ja/tables/insane1', 'ja'],
         ['photo.hyns.dev', '/pwa', '/sites/scan-cropper/en/pwa', 'en'],
         ['photo.hyns.dev', '/ja/pwa', '/sites/scan-cropper/ja/pwa', 'ja'],
         ['trip.gumyo.net', '/u/a.b', '/sites/trip/ko/u/a.b', 'ko'],
@@ -323,11 +367,12 @@ describe('주소에 있는 언어', () => {
         expect(getForwardedHeader(response, 'x-locale')).toBe(locale)
     })
 
-    test('처음 온 방문자를 브라우저 언어로 보내는 것은 trip 과 iidx-rank 뿐이다', () => {
+    test('처음 온 방문자를 브라우저 언어로 보내는 것은 trip, iidx-rank, rbms 다', () => {
         const japanese = { 'accept-language': 'ja,en;q=0.8' }
 
         expect(getRedirectPath(send('trip.gumyo.net', '/', japanese))).toBe('/ja')
         expect(getRedirectPath(send('iidx.hyns.dev', '/', japanese))).toBe('/ja')
+        expect(getRedirectPath(send('bms.hyuns.uk', '/', japanese))).toBe('/ja')
         expect(getRewrittenPath(send('photo.hyns.dev', '/', japanese))).toBe('/sites/scan-cropper/en')
     })
 
@@ -417,6 +462,9 @@ describe('로그인이 필요한 화면', () => {
         ['trip.gumyo.net', '/boards/free/new', '/login?next=%2Fboards%2Ffree%2Fnew'],
         ['trip.gumyo.net', '/boards/tips/new', '/login?next=%2Fboards%2Ftips%2Fnew'],
         ['trip.gumyo.net', '/boards/free/3/edit', '/login?next=%2Fboards%2Ffree%2F3%2Fedit'],
+        ['bms.hyuns.uk', '/ai?tab=habit', '/login?next=%2Fai%3Ftab%3Dhabit'],
+        ['bms.hyuns.uk', '/ja/folders/uf_1', '/ja/login?next=%2Fja%2Ffolders%2Fuf_1'],
+        ['bms.hyuns.uk', '/admin/builds', '/login?next=%2Fadmin%2Fbuilds'],
         ['rirekisyo.gumyo.net', '/', '/login'],
         ['rirekisyo.gumyo.net', '/resume/new', '/login'],
         ['rirekisyo.gumyo.net', '/resume/3/edit?a=1', '/login'],
@@ -432,6 +480,10 @@ describe('로그인이 필요한 화면', () => {
         expect(getRewrittenPath(send('trip.gumyo.net', '/trips', { cookie: '__Secure-trip.session_token=a' }))).toBe('/sites/trip/ko/trips')
         expect(getRewrittenPath(send('calendar.gumyo.net', '/calendar', { cookie: 'better-auth.session_token=a' }))).toBe('/sites/calendar/calendar')
         expect(getRedirectPath(send('trip.gumyo.net', '/trips', { cookie: 'better-auth.session_token=a' }))).toStartWith('/login')
+        expect(getRewrittenPath(send('bms.hyuns.uk', '/settings', { cookie: '__Host-rbms.session=a' }))).toBe('/sites/rbms/ko/settings')
+        ;['better-auth.session_token=a', '__Host-iidx.session=a', 'trip.session_token=a'].forEach((cookie) => {
+            expect(getRedirectPath(send('bms.hyuns.uk', '/settings', { cookie }))).toBe('/login?next=%2Fsettings')
+        })
     })
 
     test('rirekisyo 는 세션 쿠키가 있으면 열고 없는 주소는 로그인 없이 404 로 넘긴다', () => {
@@ -489,7 +541,15 @@ describe('머리글', () => {
     test('CSP 는 정해 둔 사이트에만 있다', () => {
         const hosts = PRODUCTION_HOSTS.filter((host) => send(host, '/').headers.has('content-security-policy'))
 
-        expect(hosts).toEqual(['gumyo.net', 'luck.gumyo.net', 'mail.gumyo.net', 'photo.hyns.dev', 'storage.gumyo.net', 'trend.gumyo.net'])
+        expect(hosts).toEqual([
+            'bms.hyuns.uk',
+            'gumyo.net',
+            'luck.gumyo.net',
+            'mail.gumyo.net',
+            'photo.hyns.dev',
+            'storage.gumyo.net',
+            'trend.gumyo.net',
+        ])
     })
 
     test('nonce 는 요청마다 새로 만들고 방문자가 보낸 값은 쓰지 않는다', () => {

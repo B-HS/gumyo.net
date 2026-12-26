@@ -5,7 +5,7 @@
 
 @source '.';
 @source '../../../{widgets,features,entities,shared}';
-@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,portfolio,resume,rirekisyo,scan-cropper,storage,trender,trip}';
+@source not '../../../{widgets,features,entities,shared}/{badge,blog,calendar,gumyo,iidx-rank,keyboard-studio,luck,portfolio,rbms,resume,rirekisyo,scan-cropper,storage,trender,trip}';
 
 @utility scrollbar-none {
     scrollbar-width: none;

@@ -48,6 +48,17 @@ describe('번역 요청 설정', () => {
         expect((await read({ 'x-site': 'portfolio', 'x-locale': 'en' })).locale).toBe('ko')
     })
 
+    test('rbms 는 세 언어가 있고 서울 시간을 쓴다', async () => {
+        const [korean, japanese, english] = await Promise.all(
+            (['ko', 'ja', 'en'] as const).map((locale) => read({ 'x-site': 'rbms', 'x-locale': locale })),
+        )
+
+        expect([korean?.locale, japanese?.locale, english?.locale]).toEqual(['ko', 'ja', 'en'])
+        expect(english?.timeZone).toBe('Asia/Seoul')
+        expect(japanese?.messages).toHaveProperty('common.nav.search', '譜面検索')
+        expect(english?.messages).toHaveProperty('server.error.IR_TABLE_NOT_FOUND', 'The difficulty table could not be found.')
+    })
+
     test.each([undefined, 'blog', 'toString'])('문구가 없는 사이트 %p 는 다른 문구로 대신하지 않는다', (site) => {
         expect(async () => read(site === undefined ? {} : { 'x-site': site })).toThrow('번역 문구가 없는 사이트다')
     })

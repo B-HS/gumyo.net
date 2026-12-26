@@ -8,6 +8,7 @@ import { GET as getKeyboardStudio } from '@app/sites/keyboard-studio/robots.txt/
 import { GET as getLuck } from '@app/sites/luck/robots.txt/route'
 import { GET as getMail } from '@app/sites/mail/robots.txt/route'
 import { GET as getPortfolio } from '@app/sites/portfolio/robots.txt/route'
+import { GET as getRbms } from '@app/sites/rbms/robots.txt/route'
 import { GET as getResume } from '@app/sites/resume/robots.txt/route'
 import { GET as getRirekisyo } from '@app/sites/rirekisyo/robots.txt/route'
 import { GET as getScanCropper } from '@app/sites/scan-cropper/robots.txt/route'
@@ -27,6 +28,7 @@ describe('사이트의 robots.txt', () => {
         ['blog', getBlog, 'https://blog.gumyo.net/sitemap.xml'],
         ['iidx-rank', getIidxRank, 'https://iidx.hyns.dev/sitemap.xml'],
         ['portfolio', getPortfolio, 'https://pf.hyns.dev/sitemap.xml'],
+        ['rbms', getRbms, 'https://bms.hyuns.uk/sitemap.xml'],
         ['resume', getResume, 'https://resume.gumyo.net/sitemap.xml'],
         ['scan-cropper', getScanCropper, 'https://photo.hyns.dev/sitemap.xml'],
         ['storage', getStorage, 'https://storage.gumyo.net/sitemap.xml'],
@@ -63,6 +65,7 @@ describe('사이트의 robots.txt', () => {
         ['calendar', getCalendar],
         ['gumyo', getGumyo],
         ['iidx-rank', getIidxRank],
+        ['rbms', getRbms],
         ['scan-cropper', getScanCropper],
         ['storage', getStorage],
         ['trip', getTrip],
@@ -99,6 +102,14 @@ describe('사이트의 robots.txt', () => {
             ]),
         )
         expect((await readCommonLines(getTrip())).filter((line) => line.startsWith('Disallow'))).toHaveLength(19)
+    })
+
+    test('rbms 는 API 와 로그인해야 하는 화면을 언어마다 막는다', async () => {
+        expect((await readCommonLines(getRbms())).filter((line) => line.startsWith('Disallow'))).toEqual(
+            ['/api/', ...['/settings', '/admin', '/folders', '/ai'].flatMap((path) => [path, `/ja${path}`, `/en${path}`])].map(
+                (path) => `Disallow: ${path}`,
+            ),
+        )
     })
 
     test('로그인해야 하는 화면은 막고 공개 화면은 연다', async () => {

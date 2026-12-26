@@ -1,6 +1,6 @@
 # gumyo.net
 
-사이트 15개를 Next.js 앱 하나로 합쳤다. 코드는 레포 루트의 `src/` 에 쓴다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md`, 환경변수는 `docs/memory/environment.md`, 사이트마다의 규칙은 `docs/memory/sites/`, 폴더와 파일의 이름은 `docs/memory/single-app/structure.md` 에 있다.
+사이트 16개를 Next.js 앱 하나로 합쳤다. 코드는 레포 루트의 `src/` 에 쓴다. 작업은 `dev` 에 push 하고 배포는 `main` 에서 한다. 이어서 작업할 때는 `docs/HANDOFF.md` 를 먼저 읽는다. 할 일은 `docs/PROCESS.md`, 구조와 명령은 `docs/ARCHITECTURE.md`, 환경변수는 `docs/memory/environment.md`, 사이트마다의 규칙은 `docs/memory/sites/`, 폴더와 파일의 이름은 `docs/memory/single-app/structure.md` 에 있다.
 
 ## 레이어
 
@@ -11,7 +11,7 @@
 - `features` 와 `widgets` 의 사이트 폴더 바로 아래에는 파일을 두지 않는다. 조각마다 폴더를 만든다.
 - `'use server'` 는 `src/entities` 의 `*.action.ts` 에만 둔다.
 - `src/app/sites` 아래에는 `robots`, `manifest`, `icon`, `opengraph-image` 같은 Next 의 메타데이터 파일을 두지 않는다. `sitemap.ts` 는 된다.
-- iidx-rank, mail, portfolio, trip 의 라우트에는 `generateStaticParams` 를 두지 않는다. 요청 머리글로 문구를 골라서 실행할 때 500 이 난다.
+- iidx-rank, mail, portfolio, rbms, trip 의 라우트에는 `generateStaticParams` 를 두지 않는다. 요청 머리글로 문구를 골라서 실행할 때 500 이 난다.
 
 ## import
 

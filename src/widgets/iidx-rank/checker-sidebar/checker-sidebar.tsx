@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { Marker } from '@sharpening/core/components/marker'
 import { Typography } from '@sharpening/core/components/typography'
 import type { CatalogSource } from '@entities/iidx-rank/catalog/catalog.dto'
+import { ShellSidebarPortal } from '@features/app-shell/shell-sidebar-portal'
 import { SourceDate } from '@features/iidx-rank/catalog-source-summary/source-date'
 import { CheckerRecordsSkeleton } from '@features/iidx-rank/checker-skeleton/checker-records-skeleton'
 import { toPercent } from '@shared/lib/math'
@@ -14,7 +15,6 @@ import { CountText } from '@shared/ui/count-text'
 import { FactList } from '@shared/ui/fact-list'
 import { LabeledProgress } from '@shared/ui/labeled-progress'
 import { SectionBar } from '@shared/ui/section-bar'
-import { ShellSidebarPortal } from '@widgets/iidx-rank/app-shell/shell-sidebar-portal'
 
 export type CheckerSidebarProps = {
     source: CatalogSource
