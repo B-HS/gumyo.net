@@ -72,6 +72,17 @@ describe('보고 있는 사람', () => {
         await waitFor(() => expect(result.current).toBe(false))
     })
 
+    test('세션을 한 번도 읽지 못했으면 서버가 그린 사람으로 두고, 답을 받은 뒤에 견준다', async () => {
+        respond.mockImplementation(() => Response.json({}, { status: 503 }))
+        const result = render(() => ({ isSame: useIsSameViewer(USER.id), session: useSessionUser() }))
+        await waitFor(() => expect(result.current.session).toEqual({ user: null, isPending: false }))
+        expect(result.current.isSame).toBe(true)
+
+        respond.mockImplementation(() => Response.json(null))
+        await act(() => queryClient.refetchQueries({ queryKey: RBMS_QUERY_KEY.AUTH.SESSION }))
+        await waitFor(() => expect(result.current.isSame).toBe(false))
+    })
+
     test.each([
         ['다른 사람으로 바뀌면 앞사람의 자료만 지운다', { user: { ...USER, id: 'user-2' } }, [false, true]],
         ['세션이 끝나면 앞사람의 자료만 지운다', null, [false, true]],

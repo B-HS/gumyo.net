@@ -925,6 +925,7 @@
             "addMenu": {
                 "trigger": "マイフォルダに追加",
                 "signIn": "ログインしてフォルダに追加",
+                "connect": "ゲームアカウントを連携してフォルダに追加",
                 "title": "マイフォルダ",
                 "loading": "読み込み中",
                 "retry": "読み込めませんでした。再試行",
@@ -954,6 +955,8 @@
                 "addedAnnouncement": "{title}をリストの末尾に追加しました。",
                 "full": "フォルダが満杯です。曲を削除すると追加できます。",
                 "serverError": "IR検索を読み込めなかったため、難易度表の結果のみ表示されます。",
+                "tableError": "難易度表を読み込めなかったため、IR検索の結果のみ表示されます。",
+                "loadError": "検索結果を読み込めませんでした。",
                 "retry": "再試行",
                 "resultsLabel": "検索結果"
             },
@@ -2057,7 +2060,8 @@
                 "description": "選んだレベルの曲をリストの末尾に追加します。保存ボタンを押すとR-BMSに反映されます。",
                 "submitCount": "{count, number}曲を追加",
                 "submit": "追加",
-                "table": "難易度表",
+                "loading": "難易度表を読み込み中",
+                "loadError": "難易度表を読み込めませんでした",
                 "levels": "{name}のレベル",
                 "clearAll": "すべて解除",
                 "selectAll": "すべて選択",

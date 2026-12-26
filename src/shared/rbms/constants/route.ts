@@ -27,3 +27,5 @@ export const getCoursePath = (courseHash: string) => `/courses/${encodeURICompon
 export const getTablePath = (tableId: string) => `${TABLES_PATH}/${encodeURIComponent(tableId)}`
 
 export const getReplayPath = (replayId: string) => `/replays/${encodeURIComponent(replayId)}`
+
+export const getFolderPath = (folderId: string) => `${FOLDERS_PATH}/${encodeURIComponent(folderId)}`

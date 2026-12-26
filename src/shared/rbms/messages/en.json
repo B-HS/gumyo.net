@@ -925,6 +925,7 @@
             "addMenu": {
                 "trigger": "Add to my folder",
                 "signIn": "Sign in to add to a folder",
+                "connect": "Link a game account to add to a folder",
                 "title": "My folders",
                 "loading": "Loading",
                 "retry": "Could not load. Try again",
@@ -954,6 +955,8 @@
                 "addedAnnouncement": "Added {title} to the end of the list.",
                 "full": "The folder is full. Remove a chart to add more.",
                 "serverError": "Could not load the IR search, so only difficulty table results are shown.",
+                "tableError": "Could not load the difficulty table, so only IR search results are shown.",
+                "loadError": "Could not load the search results.",
                 "retry": "Try again",
                 "resultsLabel": "Search results"
             },
@@ -2057,7 +2060,8 @@
                 "description": "Appends the songs of the chosen levels to the end of the list. Press the save button for it to take effect in R-BMS.",
                 "submitCount": "Add {count, plural, one {# song} other {# songs}}",
                 "submit": "Add",
-                "table": "Difficulty table",
+                "loading": "Loading the difficulty table",
+                "loadError": "Could not load the difficulty table",
                 "levels": "{name} levels",
                 "clearAll": "Clear all",
                 "selectAll": "Select all",
