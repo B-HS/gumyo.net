@@ -9,6 +9,7 @@ export const ADMIN_BUILDS_PATH = '/admin/builds'
 export const TABLES_PATH = '/tables'
 export const SEARCH_PATH = '/search'
 export const LEADERBOARDS_PATH = '/leaderboards'
+export const ADMIN_AI_PATH = '/admin/ai'
 
 export const PROTECTED_PATHS = [SETTINGS_PATH, '/admin', FOLDERS_PATH, '/ai'] as const
 

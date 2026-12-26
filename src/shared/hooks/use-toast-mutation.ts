@@ -10,6 +10,8 @@ type ToastMutationOptions<Input, Output> = {
     invalidate?: readonly QueryKey[]
     refetchType?: 'active' | 'none'
     scope?: { id: string }
+    /** Pass 0 when the input or the answer is a secret, so that the cache drops it as soon as the caller resets the finished request. */
+    gcTime?: number
     onSuccess?: (output: Output, input: Input) => void | Promise<void>
 }
 
@@ -26,6 +28,7 @@ export const useToastMutation = <Input = void, Output = unknown>({
     invalidate = [],
     refetchType = 'active',
     scope,
+    gcTime,
     onSuccess,
 }: ToastMutationOptions<Input, Output>) => {
     const queryClient = useQueryClient()
@@ -34,6 +37,7 @@ export const useToastMutation = <Input = void, Output = unknown>({
         mutationFn: (input: Input) => mutationFn(input),
         networkMode: 'always',
         scope,
+        gcTime,
         onSuccess: async (output, input) => {
             await Promise.all(invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey, refetchType })))
             await onSuccess?.(output, input)
