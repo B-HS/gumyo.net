@@ -84,7 +84,13 @@
 - [ ] C12. trip, iidx-rank, luck 의 서버 코드를 hub 로 옮기고 이 앱은 API 만 부른다. LazyEnvironment 와 R-BMS 웹의 서버도 hub 로 합치고 R-BMS 의 화면은 이 앱의 사이트로 더한다. 도메인을 옮기기 전에 끝낸다. [결정](./acknowledge/2026-12-26-servers-into-hub.md) 연결부(`hubApiPrefix`, 쿠키와 세션 주소의 인자, nginx 예시)와 메일 설정의 Google 계정 연결은 넣었고, 켠 사이트는 없다. 사이트마다 옮길 때 켠다
 - [x] C9. 문서 통합 (U10). 옛 문서는 [커밋 `e6f6598`](./history/2026-12-23-monorepo-migration.md)에서 볼 수 있다
 - [x] C10. 합치기 전의 앱 11개와 공용 패키지, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
-- [ ] C11. 컨테이너 이미지, nginx 설정, 이미지를 만드는 GitHub Actions, 서버 cron (U1, U3). `Dockerfile`, nginx 예시, 수동 실행 워크플로까지 있다. cron 의 설정은 `deploy/crontab` 에 있다. 남은 것은 실제 도메인의 설정, 이미지를 받을 곳, 이전 정적 파일을 남기는 배포 단계, 서버에서 cron 을 켜는 일이다
+- [ ] C11. 컨테이너 이미지, nginx 설정, 검사와 배포의 GitHub Actions, 서버 cron (U1, U3). [배포하는 순서](./ARCHITECTURE.md#배포)와 [점검](./quality-assurance/2026-12-26-deploy.md)
+    - [x] `Dockerfile`, nginx 예시. 옛 정적 파일, 닫아 둔 도메인, hub 로 넘기는 주소까지 있다
+    - [x] PR 과 push 의 검사(`check.yml`), `main` 의 배포(`deploy.yml`). `actionlint` 를 통과했고 GitHub 에서는 아직 실행하지 않았다
+    - [x] 이미지 두 개를 차례로 띄워 끊김과 옛 정적 파일을 보는 [연습](./utils/deploy-check/README.md)
+    - [ ] 사용자: GitHub 의 `prod` environment 를 만들고 `main` 만 쓰게 제한하고 승인을 켠 뒤 [값](./memory/environment.md)을 넣는다. `main` 에 강제 push 와 삭제를 막는 ruleset 을 둔다
+    - [ ] 첫 배포. 서명 확인, 걸린 시간, amd64 이미지의 동작을 점검 기록에 적는다
+    - [ ] 서버의 정기 작업. iidx-rank 와 trip 의 작업이 hub 로 옮겨지면 `deploy/crontab` 을 지운다
 
 확인과 전환:
 
@@ -122,7 +128,7 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 3. iidx-rank 와 trip 은 로그인 제공자의 콘솔에 콜백 주소를 등록하고 better-auth 의 기준 주소와 허용 출처를 확인한다. [로그인 문서](./memory/auth.md)
 4. badge 는 옛 `vercel.app` 주소로 그림을 부르는 README 를 먼저 바꾼다. 그 전에는 Vercel 프로젝트를 지우지 않는다.
 5. iidx-rank 는 개인정보처리방침의 문구와 시행일을 같은 날 바꾼다.
-6. 도메인을 옮기고 실제 로그인, 공유 카드, trip 의 인증 메일, 검색 엔진 등록을 확인한다.
+6. 지금의 DNS 레코드를 레포 밖에 적어 둔다. 도메인을 옮기고 실제 로그인, 공유 카드, trip 의 인증 메일, 검색 엔진 등록을 확인한다. 되돌릴 때는 새 서버에서 그 도메인을 먼저 닫고, 옛 앱의 DB 계정과 정기 작업을 켠 뒤 적어 둔 레코드로 돌린다. 새 서버에 쓰기가 쌓였으면 되돌리기 전에 옮길 방법을 정한다.
 7. blog 를 옮긴 뒤 hub 의 글 조회에서 조회수를 세는 동작을 뺀다. 옮기기 전에 빼면 옛 blog 의 조회수가 멈춘다. [조회수](./memory/single-app/hub-api.md#조회수)
 8. 관리 화면이 운영에서 동작하면 hub 의 화면 코드를 지운다(C8). 원본 레포는 보관한다.
 
