@@ -1,6 +1,7 @@
 export const LOGIN_PATH = '/login'
 export const SIGNUP_PATH = '/signup'
 export const CONNECT_PATH = '/connect'
+export const GUIDE_PATH = '/guide'
 export const FOLDERS_PATH = '/folders'
 export const SETTINGS_PATH = '/settings'
 export const ADMIN_BUILDS_PATH = '/admin/builds'
@@ -12,3 +13,7 @@ export const AI_SETTINGS_PATH = `${SETTINGS_PATH}?${SETTINGS_TAB_PARAM}=ai`
 export const DAN_SETTINGS_PATH = `${SETTINGS_PATH}?${SETTINGS_TAB_PARAM}=dans`
 
 export const getPlayerPath = (loginId: string) => `/players/${encodeURIComponent(loginId)}`
+
+export const getTablePath = (tableId: string) => `/tables/${encodeURIComponent(tableId)}`
+
+export const getFolderPath = (folderId: string) => `${FOLDERS_PATH}/${encodeURIComponent(folderId)}`

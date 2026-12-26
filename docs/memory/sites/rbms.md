@@ -52,7 +52,7 @@
 - 바꾸는 요청의 실패는 두 가지다. 화면에 자리가 없는 것은 hook 이 토스트를 띄우고, 폼이나 패널이 보이는 것은 띄우지 않는다. 뒤의 것은 hook 의 설명에 "Shows no toast" 라고 적혀 있다. 부르는 쪽이 꼭 보여야 한다.
 - 서버의 오류 문장은 한국어뿐이다. 그대로 보이지 않고 `useApiErrorMessage` 로 바꾼다. 폴더는 `useFolderErrorMessage`, AI 의 기다릴 시간과 설정 링크는 `readAiFailure` 다.
 - 내 자료의 조회 키를 더하면 `VIEWER_QUERY_KEYS` 에 드는지 본다. 빠지면 다음에 로그인한 사람에게 보인다.
-- 다른 탭에서 사람이 바뀌면 세션을 다시 읽을 때(`sessionQueryOptions`) 앞사람의 조회 결과를 지운다. 이미 그려진 내용은 남으므로 로그인해야 하는 화면(`/folders`, `/settings`, `/admin`, `/ai`)과 홈의 내 자료는 `useIsSameViewer` 가 거짓이면 그리지 않는다. page 가 `requireUser` 로 읽은 사용자의 id 를 넘기고, 그 자료를 읽는 컴포넌트 바깥에서 거른다. 안에서 거르면 조회가 살아 있어 앞사람의 자료가 남는다.
+- 다른 탭에서 사람이 바뀌면 세션을 다시 읽을 때(`sessionQueryOptions`) 앞사람의 조회 결과를 지운다. 이미 그려진 내용은 남으므로 로그인해야 하는 화면(`/folders`, `/settings`, `/admin`, `/ai`)과 홈의 내 자료는 `useIsSameViewer` 가 거짓이면 그리지 않는다. page 가 `requireUser` 로 읽은 사용자의 id 를 넘기고, 그 자료를 읽는 컴포넌트 바깥에서 거른다. 안에서 거르면 조회가 살아 있어 앞사람의 자료가 남는다. 세션을 아직 읽지 못했거나 첫 조회가 실패했으면 참이다. 조회 실패로 화면과 고치던 내용을 거두지 않는다.
 
 ## 문구와 색
 
@@ -72,7 +72,7 @@
 | 2. 차트와 순위 | `/search`, `/charts/<해시>`, `/leaderboards`, `/replays/<id>` | `search`, `charts`, `leaderboards`, `replays` | 같은 이름 | `replay-waterfall` | `browse.{search,chart,leaderboard,replay}` |
 | 3. 플레이어와 코스 | `/players/<아이디>`, `/courses`, `/courses/<해시>` | `players`, `courses` | `player`, `course` | `rating`, `course` | `browse.{player,course}`, `pages.course` |
 | 4. 로그인과 안내 | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |
-| 5. 폴더 | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
+| 5. 폴더(끝남) | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
 | 6. 설정과 관리 | `/settings`, `/admin/builds`, `/admin/ai` | `settings`, `admin` | `settings`, `admin` | `ai-settings` | `settings`, `browse.admin` |
 | 7. 홈 | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |
 | 8. AI | `/ai`, `/ai/plays/<id>`, `/ai/training/<id>` | `ai` | `ai` | `ai` | `ai`, `pages.ai` |
@@ -152,9 +152,19 @@ const columns: DataTableColumn<Row>[] = [
 
 ### 폴더에 담기
 
-- 메뉴는 `src/widgets/rbms/add-to-folder-menu/add-to-folder-menu.tsx` 의 `AddToFolderMenu` 다. 속성은 정해졌고 아직 아무것도 그리지 않는다. 5번 줄이 속성을 그대로 두고 채운다.
+- 메뉴는 `src/widgets/rbms/add-to-folder-menu/add-to-folder-menu.tsx` 의 `AddToFolderMenu` 다. 속성을 바꾸면 쓰는 화면 모두에 걸린다.
 - 2번 줄은 차트 화면의 `PageFrame` 의 `end` 에 `placement='bar'` 로, 1번 줄은 난이도표의 상세 창에 `placement='button'` 으로 넣는다. `md5` 는 꼭 넘기고 나머지는 있으면 넘긴다.
-- 비로그인이면 로그인 링크, 세션을 읽는 동안에는 막힌 버튼, `md5` 가 해시가 아니면 아무것도 그리지 않는 것까지 메뉴가 맡는다. 부르는 쪽은 세션을 보지 않는다.
+- 비로그인이면 로그인 링크, 게임 계정이 없으면 `/connect` 링크, 세션을 읽는 동안에는 막힌 버튼, `md5` 가 해시가 아니면 아무것도 그리지 않는 것까지 메뉴가 맡는다. 부르는 쪽은 세션을 보지 않는다.
+- 폴더 목록은 메뉴를 열 때 읽는다. 넣고 뺀 뒤에도 메뉴는 열려 있다.
+
+### 폴더 화면
+
+- 두 page 는 `requireGameUser`(`src/entities/rbms/auth/game-session.server.ts`)로 확인한다. 게임 계정이 없으면 `/connect?next=` 로 보낸다.
+- 난이도표는 `insane1` 하나만 쓴다. 원본도 같다. 전체 자료는 크기 때문에 편집기를 열 때 보내지 않는다. 서버는 폴더에 든 곡의 레벨만 찾아 넘기고(`pickLevelLabels`), 브라우저는 "표에서 가져오기" 창을 열거나, 곡을 찾거나, 레벨을 모르는 곡이 있을 때 `/fe/tables/insane1` 을 읽는다.
+- 고친 것이 없으면 화면은 조회 결과를 그대로 따르고, 고치기 시작하면 그때의 폴더를 `base` 로 잡아 둔다. 저장은 `base` 의 `updated_at` 을 함께 보내고, 409 면 서버의 폴더와 견준 차이를 보이고 고르게 한다. 고친 것은 고를 때까지 남는다.
+- 충돌 안내는 화면의 맨 위에 있으므로, 나타나면 초점이 그리로 가서 휴대폰에서 목록을 내린 채 저장해도 보인다. 곡 추가 시트처럼 창이 열려 있으면 안내가 가려지므로 토스트로 알린다.
+- 곡은 원본처럼 모두 한 번에 그린다. 한도인 2,000곡이면 HTML 이 13.3MB(gzip 396KB)이고 요소가 6만 개다. 한 줄 옮기기는 1440px 에서 0.16초, CPU 를 4배 느리게 한 390px 에서 0.8초 안팎이다. 나눠 그리려면 줄을 옮긴 뒤의 초점과 브라우저의 찾기가 그대로 되는지 확인한다.
+- 저장하지 않고 링크, 뒤로 가기, 로그아웃으로 나가면 묻는다. 뒤로 가기는 원본이 묻지 않던 것이다.
 
 ### 로그인한 화면 보기
 
@@ -174,4 +184,4 @@ HUB_DIR=<hub 폴더> APPS_REPO_DIR=<옛 앱의 폴더> bun --no-env-file docs/ut
 | `operator` | 게임 비밀번호로 로그인한 `player_1`. 이름이 아주 길다 |
 | `guest` | 비로그인. `/login` 에는 `player_2` 같은 아이디와 `accounts.ts` 의 비밀번호를 넣는다 |
 
-자료의 주소는 `/players/local_user`, `/tables/local-table`, `/replays/rp_local_1` 부터 3, 폴더 `local-rbms-folder-1` 부터 3 이다. 순위에는 30명이 있어 두 쪽이다. 난이도표 `insane1` 의 앞쪽 120곡에 차트 정보가 있고, 그 가운데 앞쪽 80곡에 `local_user` 의 기록이 있다. 제목이 긴 곡과 빈 곡이 하나씩 있다. 판별 데이터가 없어 AI 의 약점과 코치는 비어 있다.
+자료의 주소는 `/players/local_user`, `/tables/local-table`, `/replays/rp_local_1` 부터 3, 폴더 `/folders/uf_` 뒤에 0 이 29개이고 끝이 1 부터 3 이다. 끝이 4 인 것은 `local_admin` 의 폴더다. 순위에는 30명이 있어 두 쪽이다. 난이도표 `insane1` 의 앞쪽 120곡에 차트 정보가 있고, 그 가운데 앞쪽 80곡에 `local_user` 의 기록이 있다. 제목이 긴 곡과 빈 곡이 하나씩 있다. 판별 데이터가 없어 AI 의 약점과 코치는 비어 있다.

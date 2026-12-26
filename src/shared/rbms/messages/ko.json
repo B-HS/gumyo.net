@@ -849,6 +849,7 @@
             "addMenu": {
                 "trigger": "내 폴더에 넣기",
                 "signIn": "로그인하고 폴더에 넣기",
+                "connect": "게임 계정을 연결하고 폴더에 넣기",
                 "title": "내 폴더",
                 "loading": "불러오는 중",
                 "retry": "불러오지 못했습니다. 다시 시도",
@@ -878,6 +879,8 @@
                 "addedAnnouncement": "{title} 을 목록 끝에 넣었습니다.",
                 "full": "폴더가 가득 찼습니다. 곡을 빼야 더 넣을 수 있습니다.",
                 "serverError": "IR 검색을 불러오지 못해 난이도표 결과만 보입니다.",
+                "tableError": "난이도표를 불러오지 못해 IR 검색 결과만 보입니다.",
+                "loadError": "검색 결과를 불러오지 못했습니다.",
                 "retry": "다시 시도",
                 "resultsLabel": "검색 결과"
             },
@@ -1966,7 +1969,8 @@
                 "description": "고른 레벨의 곡을 목록 끝에 붙입니다. 저장 버튼을 눌러야 R-BMS 에 반영됩니다.",
                 "submitCount": "{count, number}곡 넣기",
                 "submit": "넣기",
-                "table": "난이도표",
+                "loading": "난이도표 불러오는 중",
+                "loadError": "난이도표를 불러오지 못했습니다",
                 "levels": "{name} 레벨",
                 "clearAll": "모두 해제",
                 "selectAll": "모두 선택",

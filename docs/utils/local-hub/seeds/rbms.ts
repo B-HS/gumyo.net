@@ -367,10 +367,10 @@ const createTables = (charts: Chart[], today: number) => [
 
 const createFolders = (charts: Chart[]) => {
     const folders = [
-        { id: 'local-rbms-folder-1', account_id: USER_ID, name: '연습할 곡', description: '매일 한 번씩 칩니다.', size: 12 },
-        { id: 'local-rbms-folder-2', account_id: USER_ID, name: '좋아하는 곡', description: '', size: 3 },
-        { id: 'local-rbms-folder-3', account_id: USER_ID, name: '빈 폴더', description: '', size: 0 },
-        { id: 'local-rbms-folder-4', account_id: ADMIN_ID, name: '관리자의 폴더', description: '', size: 5 },
+        { id: 'uf_000000000000000000000000000001', account_id: USER_ID, name: '연습할 곡', description: '매일 한 번씩 칩니다.', size: 12 },
+        { id: 'uf_000000000000000000000000000002', account_id: USER_ID, name: '좋아하는 곡', description: '', size: 3 },
+        { id: 'uf_000000000000000000000000000003', account_id: USER_ID, name: '빈 폴더', description: '', size: 0 },
+        { id: 'uf_000000000000000000000000000004', account_id: ADMIN_ID, name: '관리자의 폴더', description: '', size: 5 },
     ]
     return [
         createInsert(
