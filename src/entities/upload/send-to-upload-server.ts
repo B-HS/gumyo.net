@@ -63,16 +63,16 @@ export const toUploadError = (failure: Exclude<UploadServerResult, { ok: true }>
 }
 
 /**
- * Sends a file and the ticket from the hub to the upload server, without cookies. Failures are returned, not thrown.
+ * Sends a file and the ticket from the hub to the upload server, without cookies. Failures are returned, not thrown. The ticket goes first, so that the hub can check it before it takes the file.
  * @param request - `onProgress` gets whole percents from 0 to 100. Leave it out when unused, because listening to the progress makes the browser send a CORS preflight.
  */
 export const sendToUploadServer = ({ uploadUrl, ticket, file, onProgress }: UploadRequest) =>
     new Promise<UploadServerResult>((resolve) => {
         const body = new FormData()
-        body.append('file', file)
         body.append('assetId', String(ticket.assetId))
         body.append('s3Key', ticket.s3Key)
         body.append('uploadToken', ticket.uploadToken)
+        body.append('file', file)
 
         const request = new XMLHttpRequest()
         request.onloadend = () => resolve(readResult(request))

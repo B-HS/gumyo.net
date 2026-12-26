@@ -1,11 +1,11 @@
 # 이미지와 파일 올리기
 
-올리는 방법은 둘이다. blog 와 storage 는 업로드 서버로, iidx-rank 와 trip 은 사이트의 `/api/uploads` 로 보낸다. 둘 다 hub 가 받는다.
+올리는 방법은 둘이다. blog 와 storage 는 브라우저가 hub 의 공개 주소로 바로 보내고, iidx-rank 와 trip 은 사이트의 `/api/uploads` 로 보낸다. 둘 다 hub 가 받는다. 따로 돌던 업로드 서버는 없앴다(2026-12-27).
 
 | 사이트 | 보내는 곳 | 받는 것 | 읽는 주소 |
 | --- | --- | --- | --- |
-| blog | 업로드 서버 | jpeg, png, webp, gif. 10MB | 그림 전용 주소. 주소가 본문에 저장된다 |
-| storage | 업로드 서버 | hub 의 용량 응답이 정한다 | hub 가 주는 짧은 시간만 열리는 주소 |
+| blog | hub 의 `/upload-blog-image` | jpeg, png, webp, gif. 10MB | 그림 전용 주소. 주소가 본문에 저장된다 |
+| storage | hub 의 `/upload` | hub 의 용량 응답이 정한다 | hub 가 주는 짧은 시간만 열리는 주소 |
 | iidx-rank | `/api/uploads` | 게시판은 jpeg, png, webp, gif 4MB. 사진은 gif 를 빼고 2MB | `/api/files/<키>`. hub 가 저장소에서 읽어 준다 |
 | trip | `/api/uploads`. hub 가 답한다 | jpeg, png, webp, gif, avif. 3MB, 5천만 화소 | 저장소의 공개 주소 |
 
@@ -37,16 +37,16 @@ iidx-rank 와 trip 의 올리기는 hub 가 검사하고 저장한다. 이 앱�
 
 - trip 은 쓰지 않는 그림을 정리한다. 여행을 지우면 파일이 남는다는 옛 기록은 지난 이야기다. 규칙은 [trip 문서](./sites/trip.md)의 "업로드와 정리" 에 있다.
 
-## 업로드 서버로 올리기
+## hub 로 바로 올리기
 
-세 단계다. 브라우저가 앞의 둘을 하고 마지막은 업로드 서버가 한다.
+큰 파일이 앱을 거치지 않게 브라우저가 hub 로 바로 보낸다. 코드와 문구의 "업로드 서버" 는 이 주소들을 가리킨다.
 
 1. 브라우저가 hub 에 준비를 요청하고 번호, 키, 토큰, 보낼 주소를 받는다. blog 그림의 토큰은 10분 동안 쓸 수 있다.
-2. `src/entities/upload/send-to-upload-server.ts` 가 파일과 토큰을 업로드 서버로 보낸다. 로그인 쿠키는 보내지 않는다.
-3. 업로드 서버가 저장하고 hub 에 완료를 알린다.
+2. `src/entities/upload/send-to-upload-server.ts` 가 토큰과 파일을 보낸다. **토큰을 파일보다 먼저 넣는다.** 그래야 hub 가 파일을 받기 전에 확인한다. 로그인 쿠키는 보내지 않는다.
+3. hub 가 저장하고 답한다.
 
-- blog 의 그림은 업로드 서버가 webp 로 바꾼다. 키는 `<번호>.webp` 이고 원래 이름과 확장자는 남지 않는다. 크기를 읽지 못한 그림은 `width` 와 `height` 가 `null` 이다. 움직이는 gif 가 그대로 남는지는 확인하지 않았다.
-- 업로드 서버의 응답 봉투는 hub 와 다르다. 성공은 `{ success: true, url }`, 실패는 `{ success: false, error }` 이고 `error` 는 문장이다. hub 의 응답 해석기에 넘기지 않는다.
+- blog 의 그림은 hub 가 webp 로 바꾼다. 2,500만 화소까지 받는다. 키는 `<번호>.webp` 이고 원래 이름과 확장자는 남지 않는다. 크기를 읽지 못한 그림은 `width` 와 `height` 가 `null` 이다. 움직이는 그림은 첫 장면만 남는다.
+- 이 두 주소의 응답 봉투는 hub 의 다른 주소와 다르다. 성공은 `{ success: true, url }`, 실패는 `{ success: false, error }` 이고 `error` 는 문장이다. hub 의 응답 해석기에 넘기지 않는다.
 - 업로드 서버의 401 은 토큰의 문제다. 로그인이 끝난 것으로 다루지 않는다. `toUploadError` 가 `UPLOAD_FAILED` 로 바꾼다.
 - 진행률을 듣지 않으면 `onProgress` 를 넘기지 않는다. 넘기면 브라우저가 사전 요청을 먼저 보낸다.
 - 여러 장을 올리면 성공한 것과 실패한 것을 함께 돌려받는다. 하나가 실패해도 나머지를 버리지 않는다.

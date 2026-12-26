@@ -61,7 +61,7 @@ describe('보내는 내용', () => {
 
         expect(request.open.mock.calls).toEqual([['POST', UPLOAD_URL]])
         expect(request.withCredentials).toBe(false)
-        expect([...(request.body?.keys() ?? [])]).toEqual(['file', 'assetId', 's3Key', 'uploadToken'])
+        expect([...(request.body?.keys() ?? [])]).toEqual(['assetId', 's3Key', 'uploadToken', 'file'])
         expect(request.body?.get('file')).toMatchObject({ name: 'notes.hwp', size: FILE.size })
         expect(['assetId', 's3Key', 'uploadToken'].map((name) => request.body?.get(name))).toEqual(['7', 'files/7', 'token'])
     })
