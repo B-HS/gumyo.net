@@ -976,6 +976,7 @@ const parseList = (value: string | undefined) =>
         .map((item) => item.trim())
         .filter(Boolean)
 
+const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.modify', 'https://www.googleapis.com/auth/gmail.send']
 const AI_PROVIDERS = [
     {
         id: 1,
@@ -1159,8 +1160,26 @@ const server = Bun.serve({
         if (path === '/api/auth/list-accounts') {
             return respond([
                 { id: 'ba-github', providerId: 'github', accountId: '1001', createdAt: iso(400 * DAY), updatedAt: iso(DAY), scopes: [] },
-                { id: 'ba-google', providerId: 'google', accountId: '2002', createdAt: iso(300 * DAY), updatedAt: iso(DAY), scopes: [] },
+                ...(cookies.mock_google === 'none'
+                    ? []
+                    : [
+                          {
+                              id: 'ba-google',
+                              providerId: 'google',
+                              accountId: '2002',
+                              createdAt: iso(300 * DAY),
+                              updatedAt: iso(DAY),
+                              scopes: cookies.mock_google === 'limited' ? ['openid', 'email'] : GMAIL_SCOPES,
+                          },
+                      ]),
             ])
+        }
+        if (path === '/api/auth/link-social') {
+            const { callbackURL, errorCallbackURL } = body as { callbackURL: string; errorCallbackURL: string }
+            const { mock_link_error: linkError } = cookies
+            const target = new URL(linkError ? errorCallbackURL : callbackURL)
+            if (linkError) target.searchParams.set('error', linkError)
+            return respond({ url: target.href, redirect: true })
         }
         if (path.startsWith('/api/auth/')) return respond({ url: '', redirect: false })
 

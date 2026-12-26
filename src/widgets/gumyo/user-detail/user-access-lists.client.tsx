@@ -6,13 +6,16 @@ import { userSessionListQueryOptions } from '@entities/gumyo/user-session/user-s
 import type { UserDetail } from '@entities/gumyo/user/user.schema'
 import { PairedList, type PairedListItem } from '@features/gumyo/paired-list/paired-list'
 import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
+import { useConnectResult } from '@shared/gumyo/hooks/use-connect-result'
 import { ListRow } from '@shared/ui/list-row'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 import { SectionMoreLink } from '@shared/ui/section-more-link'
 import { Timestamp } from '@shared/ui/timestamp'
+import { GOOGLE_LINK_ERROR_MESSAGE } from '@widgets/gumyo/user-detail/google-link.constant'
 import { createUserSessionQuery } from '@widgets/gumyo/user-detail/user-detail-query'
 import type { UserDetailAccess } from '@widgets/gumyo/user-detail/user-detail.type'
+import { UserGoogleLink } from '@widgets/gumyo/user-detail/user-google-link.client'
 import { UserSessionEnd } from '@widgets/gumyo/user-detail/user-session-end.client'
 import { UserSessionRow } from '@widgets/gumyo/user-detail/user-session-row.client'
 
@@ -22,9 +25,11 @@ type UserAccessListsProps = Pick<UserDetail, 'user' | 'accounts'> & {
 }
 
 const SKELETON_COUNT = 3
+const GOOGLE_PROVIDER = 'google'
+const GOOGLE_LINK_RESULT = { successMessage: 'Google 계정을 연결했습니다.', errorMessageByCode: GOOGLE_LINK_ERROR_MESSAGE } as const
 const PROVIDER_LABEL = new Map([
     ['github', 'GitHub'],
-    ['google', 'Google'],
+    [GOOGLE_PROVIDER, 'Google'],
     ['naver', '네이버'],
     ['spotify', 'Spotify'],
     ['credential', '비밀번호'],
@@ -38,6 +43,8 @@ export const UserAccessLists: FC<UserAccessListsProps> = ({ user, accounts, isSe
     })
 
     const activeCount = data?.pagination.total
+    const hasGoogle = accounts.some(({ providerId }) => providerId === GOOGLE_PROVIDER)
+    const canLinkGoogle = isSelf && !hasGoogle
 
     const renderPlaceholder = () => {
         if (data) return undefined
@@ -74,7 +81,15 @@ export const UserAccessLists: FC<UserAccessListsProps> = ({ user, accounts, isSe
             />
         )),
         emptyTitle: '연결된 계정이 없습니다.',
+        foot: canLinkGoogle
+            ? {
+                  status: <span className='truncate text-2xs text-muted-foreground'>{user.email} 만 연결할 수 있습니다.</span>,
+                  actions: <UserGoogleLink email={user.email} />,
+              }
+            : undefined,
     }
+
+    useConnectResult({ ...GOOGLE_LINK_RESULT, isConfirmed: isSelf && hasGoogle })
 
     return <PairedList lists={canListSessions ? [sessionList, accountList] : [accountList]} />
 }

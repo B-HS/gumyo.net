@@ -8,9 +8,9 @@ const { useConnectResult } = await import('@shared/gumyo/hooks/use-connect-resul
 
 const PATHNAME = '/manage/connections/spotify'
 
-const returnWith = (search: string) => {
+const returnWith = (search: string, isConfirmed?: boolean) => {
     window.history.replaceState(null, '', `${PATHNAME}${search}`)
-    renderHook(() => useConnectResult({ successMessage: '연결했습니다.', errorMessageByCode: { STATE_INVALID: '만료됐습니다.' } }), {
+    renderHook(() => useConnectResult({ successMessage: '연결했습니다.', isConfirmed, errorMessageByCode: { STATE_INVALID: '만료됐습니다.' } }), {
         wrapper: StrictMode,
     })
     return `${window.location.pathname}${window.location.search}`
@@ -31,6 +31,16 @@ test.each([
 ])('실패 코드 %s 를 문장으로 알린다', (code, message) => {
     expect(returnWith(`?error=${code}`)).toBe(PATHNAME)
     expect(showError.mock.calls).toEqual([[message]])
+})
+
+test('오류의 설명도 주소에서 지운다', () => {
+    expect(returnWith('?tab=1&error=STATE_INVALID&error_description=expired')).toBe(`${PATHNAME}?tab=1`)
+    expect(showError.mock.calls).toEqual([['만료됐습니다.']])
+})
+
+test('연결이 확인되지 않으면 주소에서 지우기만 한다', () => {
+    expect(returnWith('?tab=1&success=true', false)).toBe(`${PATHNAME}?tab=1`)
+    expect(showSuccess).not.toHaveBeenCalled()
 })
 
 test('결과가 없는 주소에서는 알리지 않는다', () => {

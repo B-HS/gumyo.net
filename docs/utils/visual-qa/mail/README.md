@@ -56,6 +56,8 @@ NEXT_PUBLIC_HUB_API_URL=http://mail.localhost:3968 HUB_API_URL=http://localhost:
 | `mock_fail` | 이름들 | 500 을 준다. `ai-stream` 은 시작 전에, `ai-stream-mid` 는 답변 도중에 실패한다 |
 | `mock_empty` | 이름들 | 빈 목록을 준다. `accounts`, `folders`, `messages`, `search`, `thread`, `senders`, `ai-providers`, `ai-models`, `ai-sessions`, `ai-messages` 만 된다 |
 | `mock_accounts` | `0` | 계정이 하나도 없다 |
+| `mock_google` | `none`, `limited` | 로그인에 Google 이 연결되어 있지 않다. 뒤의 것은 연결은 됐지만 Gmail 권한이 없다 |
+| `mock_link_error` | hub 의 오류 코드 | Google 연결이 그 코드로 실패해 돌아온다. 없으면 바로 성공한 주소로 돌아온다 |
 
 이름은 쉼표로 나눈다. 쓸 수 있는 이름: `session`, `list-accounts`, `accounts`, `order`, `folders`, `messages`, `message`, `message-write`, `thread`, `search`, `senders`, `attachment`, `send`, `drafts`, `sync-status`, `sync`, `uploads`, `ai-providers`, `ai-models`, `ai-sessions`, `ai-messages`, `ai-stream`.
 
