@@ -941,8 +941,7 @@
             "catalog": {
                 "intro": "표 주소를 R-BMS 의 난이도표 설정에 넣으면 선곡 화면에 레벨별 폴더로 나옵니다. 기본 표는 R-BMS 를 처음 실행할 때 등록됩니다.",
                 "bundledHeading": "기본 표",
-                "serverHeading": "서버 표",
-                "serverLoading": "서버 표 불러오는 중"
+                "serverHeading": "서버 표"
             },
             "sidebar": {
                 "heading": "표 정보",
@@ -961,9 +960,9 @@
                 "notFoundTitle": "없는 난이도표입니다",
                 "notFoundDescription": "이 주소로 등록된 표가 없습니다.",
                 "notFoundAction": "난이도표 목록",
-                "loadError": "표를 불러오지 못했습니다",
                 "summary": "폴더 {folders, number}개 · 코스 {courses, number}개",
                 "emptyFolders": "폴더가 없습니다",
+                "emptyFolder": "이 폴더에는 차트가 없습니다",
                 "folderTitle": "{name} ({count, number})",
                 "folderCaption": "{name} 폴더의 차트"
             },
@@ -1006,6 +1005,7 @@
                 },
                 "signedOutLampHint": "로그인하면 램프로 거를 수 있습니다.",
                 "loginPrompt": "로그인하면 레벨별 램프 분포와 카드마다 내 램프·랭크가 표시됩니다.",
+                "connectPrompt": "게임 계정을 연결하면 레벨별 램프 분포와 카드마다 내 램프·랭크가 표시됩니다.",
                 "signIn": "로그인",
                 "recordsError": "내 기록을 불러오지 못했습니다. 표는 그대로 볼 수 있습니다.",
                 "retry": "다시 시도",
@@ -1982,7 +1982,7 @@
             },
             "chartRecord": {
                 "signInPrompt": "로그인하면 내 램프와 점수가 표시됩니다.",
-                "signIn": "로그인",
+                "connectPrompt": "게임 계정을 연결하면 내 램프와 점수가 표시됩니다.",
                 "loading": "내 기록 불러오는 중",
                 "noRecord": "아직 이 차트의 기록이 없습니다.",
                 "maxCombo": "최대 콤보",
@@ -2017,7 +2017,8 @@
                 "updated": "갱신 {date}",
                 "played": "플레이",
                 "recordsFailed": "내 기록을 불러오지 못했습니다.",
-                "signInPrompt": "로그인하면 내 진행이 보입니다."
+                "signInPrompt": "로그인하면 내 진행이 보입니다.",
+                "connectPrompt": "게임 계정을 연결하면 내 진행이 보입니다."
             },
             "source": {
                 "ariaLabel": "표 출처",
