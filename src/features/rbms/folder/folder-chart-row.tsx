@@ -12,7 +12,7 @@ import { ListRow } from '@shared/ui/list-row'
 
 export type FolderChartMove = 'up' | 'down' | 'top' | 'bottom'
 
-export type FolderChartRowProps = {
+type FolderChartRowProps = {
     item: FolderItem
     position: number
     levelLabel?: string

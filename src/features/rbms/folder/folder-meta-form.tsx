@@ -10,7 +10,7 @@ import { isConfirmEnter } from '@shared/lib/keyboard'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 
-export type FolderMetaFormProps = {
+type FolderMetaFormProps = {
     nameRef: Ref<HTMLInputElement>
     initialValue: FolderMetaInput
     submitLabel: string

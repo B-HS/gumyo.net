@@ -8,7 +8,7 @@ import { useFolderFormError } from '@features/rbms/folder/use-folder-form-error'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 
-export type FolderNoteFormProps = { noteRef: Ref<HTMLInputElement>; initialNote: string; onSubmit: (note: string) => void }
+type FolderNoteFormProps = { noteRef: Ref<HTMLInputElement>; initialNote: string; onSubmit: (note: string) => void }
 
 export const FolderNoteForm: FC<FolderNoteFormProps> = ({ noteRef, initialNote, onSubmit }) => {
     const [note, setNote] = useState(initialNote)

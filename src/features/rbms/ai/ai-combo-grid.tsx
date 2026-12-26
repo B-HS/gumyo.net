@@ -7,7 +7,7 @@ import { AI_COMBO_TAGS, type AiPatternTag } from '@shared/rbms/constants/ai-weak
 import { createAiComboKey, formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
 import { BarStrip } from '@shared/ui/bar-strip'
 
-export type AiComboGridProps = { cells: readonly AiProfileCell[] }
+type AiComboGridProps = { cells: readonly AiProfileCell[] }
 
 const RESIDUAL_FULL_SCALE = 0.1
 const MAX_MIX_PERCENT = 85

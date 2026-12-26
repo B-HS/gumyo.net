@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import type { AiProfile } from '@entities/rbms/ai-profile/ai-profile.schema'
 import { clamp } from '@shared/lib/math'
 
-export type DensityLimitMiniProps = { density: AiProfile['density'] }
+type DensityLimitMiniProps = { density: AiProfile['density'] }
 
 const VIEW = { WIDTH: 160, HEIGHT: 56 } as const
 const PLOT = { LEFT: 4, RIGHT: 156, TOP: 4, BOTTOM: 52 } as const

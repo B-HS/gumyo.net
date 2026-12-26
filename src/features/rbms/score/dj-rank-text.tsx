@@ -3,7 +3,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { getDjRank, getDjRankClassName } from '@shared/rbms/lib/dj-rank'
 import { getMaxExScore } from '@shared/rbms/lib/format'
 
-export type DjRankTextProps = { exScore: number; totalNotes: number; className?: string }
+type DjRankTextProps = { exScore: number; totalNotes: number; className?: string }
 
 /** DJ rank of a score. A better one is written heavier. */
 export const DjRankText: FC<DjRankTextProps> = ({ exScore, totalNotes, className }) => {

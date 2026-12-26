@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { toPercent } from '@shared/lib/math'
 
-export type PlayDayChartProps = {
+type PlayDayChartProps = {
     days: readonly { date: string; playMs: number; label: string }[]
     listLabel: string
 }

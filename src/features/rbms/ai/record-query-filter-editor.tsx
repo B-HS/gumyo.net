@@ -22,7 +22,7 @@ import { BusyButton } from '@shared/ui/busy-button'
 import { OptionSelect } from '@shared/ui/option-select'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
 
-export type RecordQueryFilterEditorProps = {
+type RecordQueryFilterEditorProps = {
     /** The conditions to start from. Give the editor a new `key` for the conditions of another question. */
     initialPlan: AiRecordQueryPlan
     issues: readonly AiRecordQueryIssue[]

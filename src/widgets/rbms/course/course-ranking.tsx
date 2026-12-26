@@ -23,7 +23,7 @@ import { EmptyState } from '@shared/ui/empty-state'
 import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 
-export type CourseRankingProps = { courseHash: string; params: CourseRankingParams }
+type CourseRankingProps = { courseHash: string; params: CourseRankingParams }
 
 const MISSING = '—'
 

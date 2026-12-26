@@ -12,7 +12,7 @@ import { ListRow } from '@shared/ui/list-row'
 
 export type FolderMove = 'up' | 'down'
 
-export type FolderListItemProps = {
+type FolderListItemProps = {
     folder: FolderSummary
     href: string
     isFirst: boolean

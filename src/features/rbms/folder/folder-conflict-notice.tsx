@@ -7,7 +7,7 @@ import { Button } from '@sharpening/core/components/button'
 import { formatFolderTime } from '@features/rbms/folder/format-folder-time'
 import { ActionAlert } from '@shared/ui/action-alert'
 
-export type FolderConflictSummary = {
+type FolderConflictSummary = {
     serverName: string
     serverItemCount: number
     serverUpdatedAt: number
@@ -18,7 +18,7 @@ export type FolderConflictSummary = {
     isDescriptionDifferent: boolean
 }
 
-export type FolderConflictNoticeProps = {
+type FolderConflictNoticeProps = {
     summary: FolderConflictSummary
     isSaving: boolean
     onUseServer: () => void

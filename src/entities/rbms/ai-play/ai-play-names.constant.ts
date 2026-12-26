@@ -3,7 +3,7 @@ export const AI_GAUGE_NAMES = ['assist_easy', 'easy', 'normal', 'hard', 'ex_hard
 export const AI_OPTION_NAMES = ['off', 'mirror', 'random', 'r_random', 's_random', 'spiral', 'h_random', 'all_scratch', 'converge'] as const
 
 export type AiGaugeName = (typeof AI_GAUGE_NAMES)[number]
-export type AiOptionName = (typeof AI_OPTION_NAMES)[number]
+type AiOptionName = (typeof AI_OPTION_NAMES)[number]
 
 export const AI_GAUGE_LABEL = {
     assist_easy: 'ASSIST EASY',

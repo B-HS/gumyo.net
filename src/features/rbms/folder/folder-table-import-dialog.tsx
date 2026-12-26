@@ -5,7 +5,7 @@ import { type FC, useRef } from 'react'
 import { FolderTableImportForm, type FolderTableImportFormProps } from '@features/rbms/folder/folder-table-import-form'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
-export type FolderTableImportDialogProps = Omit<FolderTableImportFormProps, 'loadingFocusRef'> & {
+type FolderTableImportDialogProps = Omit<FolderTableImportFormProps, 'loadingFocusRef'> & {
     open: boolean
     onOpenChange: (open: boolean) => void
 }

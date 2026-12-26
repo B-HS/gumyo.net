@@ -6,7 +6,7 @@ import { Section } from '@shared/ui/section'
 import { RegisteredTableList } from '@widgets/rbms/table/registered-table-list'
 import { TableSnapshotListItem } from '@widgets/rbms/table/table-snapshot-list-item'
 
-export type TableCatalogProps = {
+type TableCatalogProps = {
     tables: readonly TableSnapshotSummary[]
     /** Origin of the addresses that the game registers. They have no locale. */
     origin: string

@@ -5,7 +5,7 @@ import type { AiTrainingChartDetail, AiTrainingPatternKind } from '@entities/rbm
 import { toPercent } from '@shared/lib/math'
 import { useAiTrainingFocusLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 
-export type AiTrainingSectionStripProps = { sections: AiTrainingChartDetail['sections'] }
+type AiTrainingSectionStripProps = { sections: AiTrainingChartDetail['sections'] }
 
 const MS_PER_SECOND = 1000
 const SECONDS_PER_MINUTE = 60

@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import type { DisplayedDan } from '@entities/rbms/dan/dan.schema'
 import { DanBadge } from '@features/rbms/dan/dan-badge'
 
-export type DanBadgeListProps = { dans: readonly DisplayedDan[] }
+type DanBadgeListProps = { dans: readonly DisplayedDan[] }
 
 /** The dans that a player shows. Nothing is drawn for a player without one. */
 export const DanBadgeList: FC<DanBadgeListProps> = ({ dans }) => {

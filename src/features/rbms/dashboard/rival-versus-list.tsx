@@ -7,7 +7,7 @@ import { formatCount } from '@shared/ui/format-count'
 
 type RivalVersus = DashboardRivals['versus'][number] & { name: string }
 
-export type RivalVersusListProps = {
+type RivalVersusListProps = {
     rows: readonly RivalVersus[]
     label: string
     describeRow: (row: RivalVersus) => string

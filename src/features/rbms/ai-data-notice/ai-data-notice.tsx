@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { isAiDataNeed } from '@entities/rbms/ai/ai.schema'
 
-export type AiDataNoticeProps = { need: string }
+type AiDataNoticeProps = { need: string }
 
 /** Why there is not enough data to ask the AI. A reason that is not known yet gets a general text. */
 export const AiDataNotice: FC<AiDataNoticeProps> = ({ need }) => {

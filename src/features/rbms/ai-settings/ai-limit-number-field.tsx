@@ -3,7 +3,7 @@ import { Input } from '@sharpening/core/components/input'
 import { FormField } from '@shared/ui/form-field'
 import { joinIds } from '@shared/ui/join-ids'
 
-export type AiLimitNumberFieldProps = {
+type AiLimitNumberFieldProps = {
     id: string
     label: string
     value: string

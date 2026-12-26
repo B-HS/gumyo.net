@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 
-export type AiTokenUsageLineProps = { inputTokens: number; outputTokens: number; cachedInputTokens: number }
+type AiTokenUsageLineProps = { inputTokens: number; outputTokens: number; cachedInputTokens: number }
 
 export const AiTokenUsageLine: FC<AiTokenUsageLineProps> = ({ inputTokens, outputTokens, cachedInputTokens }) => {
     const t = useTranslations('pages.ai')

@@ -5,7 +5,7 @@ import type { AiTagResidual } from '@entities/rbms/ai-report/ai-report.schema'
 import { AiDivergingBar } from '@features/rbms/ai/ai-diverging-bar'
 import { useAiPatternTagLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 
-export type AiTagResidualListProps = { label: string; rows: readonly Pick<AiTagResidual, 'tag' | 'residual' | 'grade'>[] }
+type AiTagResidualListProps = { label: string; rows: readonly Pick<AiTagResidual, 'tag' | 'residual' | 'grade'>[] }
 
 const RESIDUAL_FULL_SCALE = 0.2
 const PERCENT_SCALE = 100

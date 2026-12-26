@@ -4,7 +4,7 @@ import type { DashboardLevelProgress } from '@entities/rbms/dashboard/dashboard.
 import { LampStackBar } from '@features/rbms/lamp/lamp-stack-bar'
 import { formatCount } from '@shared/ui/format-count'
 
-export type TableLevelProgressListProps = {
+type TableLevelProgressListProps = {
     levels: readonly DashboardLevelProgress[]
     /** Written before the name of each level, such as `★`. */
     symbol: string

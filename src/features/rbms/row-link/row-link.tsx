@@ -3,7 +3,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { Link } from '@shared/i18n/navigation'
 import { LinkPending } from '@shared/ui/link-pending'
 
-export type RowLinkProps = ComponentProps<typeof Link>
+type RowLinkProps = ComponentProps<typeof Link>
 
 /**
  * Link in a row of a list. It is not prefetched, because the pages behind the rows read the hub one by one.

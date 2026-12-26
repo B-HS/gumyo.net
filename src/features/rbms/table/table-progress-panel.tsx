@@ -13,7 +13,7 @@ import { Section } from '@shared/ui/section'
 
 type LampProgress = { lamps: readonly LampCount[]; played: number; total: number }
 
-export type TableProgressPanelProps = LampProgress & { levels: readonly (LampProgress & { key: string; label: string })[] }
+type TableProgressPanelProps = LampProgress & { levels: readonly (LampProgress & { key: string; label: string })[] }
 
 /** Lamps of the signed-in player in a whole table, and in each level once it is opened. */
 export const TableProgressPanel: FC<TableProgressPanelProps> = ({ lamps, played, total, levels }) => {

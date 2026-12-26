@@ -5,8 +5,8 @@ import type { AiEvidenceGrade } from '@entities/rbms/ai/ai.schema'
 import { AiDivergingBar } from '@features/rbms/ai/ai-diverging-bar'
 import { clamp } from '@shared/lib/math'
 
-export type AiTagTimingRow = { key: string; label: string; deviationMs: number; sdMs: number; fastShare: number; evidence?: AiEvidenceGrade }
-export type AiTagTimingChartProps = { label: string; rows: readonly AiTagTimingRow[] }
+type AiTagTimingRow = { key: string; label: string; deviationMs: number; sdMs: number; fastShare: number; evidence?: AiEvidenceGrade }
+type AiTagTimingChartProps = { label: string; rows: readonly AiTagTimingRow[] }
 
 const HALF_PERCENT = 50
 const PERCENT_SCALE = 100

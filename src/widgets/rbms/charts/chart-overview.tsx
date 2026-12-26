@@ -12,7 +12,7 @@ import { CopyButton } from '@shared/ui/copy-button'
 import { formatCount } from '@shared/ui/format-count'
 import { LinkPending } from '@shared/ui/link-pending'
 
-export type ChartOverviewProps = { chart: ChartMeta; tables: readonly ChartTableListing[] }
+type ChartOverviewProps = { chart: ChartMeta; tables: readonly ChartTableListing[] }
 
 const MISSING = '—'
 const DEFAULT_LONG_NOTE = 'LN'

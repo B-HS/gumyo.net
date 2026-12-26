@@ -65,7 +65,6 @@ export type PlayerStats = z.infer<typeof playerStatsSchema>
 export type PlayerPlayDay = z.infer<typeof playerPlayDaySchema>
 export type PlayerPlayDays = z.infer<typeof playerPlayDaysSchema>
 export type RatingBest = z.infer<typeof ratingBestSchema>
-export type RatingEntry = z.infer<typeof ratingEntrySchema>
 export type RatingCandidate = z.infer<typeof ratingCandidateSchema>
 export type PlayerRating = z.infer<typeof playerRatingSchema>
 export type PlayerRecentParams = { page: number; limit: number }

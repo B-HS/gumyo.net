@@ -5,7 +5,7 @@ import { formatKstDateTime } from '@shared/lib/date'
 import { formatDateOnly } from '@shared/lib/date-only'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
 
-export type CourseSourceNoticeProps = { source: CourseCatalogSource; keys: number }
+type CourseSourceNoticeProps = { source: CourseCatalogSource; keys: number }
 
 const HASH_PREFIX_LENGTH = 12
 const DOUBLE_PLAY_KEYS = 14

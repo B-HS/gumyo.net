@@ -75,10 +75,8 @@ export const aiPracticeFolderResultSchema = z.object({
 })
 
 export type AiChartCandidate = z.infer<typeof aiChartCandidateSchema>
-export type AiLevelProgress = z.infer<typeof aiLevelProgressSchema>
 export type AiRecommend = z.infer<typeof aiRecommendViewSchema>
 export type AiPracticeFolder = z.infer<typeof aiPracticeFolderViewSchema>
-export type AiPracticeFolderResult = z.infer<typeof aiPracticeFolderResultSchema>
 export type AiPracticeSource = {
     source: (typeof AI_PRACTICE_SOURCES)[number]
     table?: string

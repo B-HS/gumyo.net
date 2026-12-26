@@ -34,7 +34,7 @@ import { PageNav } from '@shared/ui/page-nav'
 import { RefreshRegion } from '@shared/ui/refresh-region'
 import { createLeaderboardHref } from '@widgets/rbms/leaderboards/leaderboard-address'
 
-export type PlayerLeaderboardProps = { params: PlayerLeaderboardParams }
+type PlayerLeaderboardProps = { params: PlayerLeaderboardParams }
 
 const FIRST_PAGE = 1
 const PODIUM_SIZE = 3

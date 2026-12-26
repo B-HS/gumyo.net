@@ -6,7 +6,7 @@ import { formatAiRatio, MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
 import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
 
-export type AiHandBalanceProps = { hands: readonly AiProfileCell[]; lanes: readonly AiProfileCell[] }
+type AiHandBalanceProps = { hands: readonly AiProfileCell[]; lanes: readonly AiProfileCell[] }
 
 const RESIDUAL_FULL_SCALE = 0.1
 const MS_DECIMALS = 1

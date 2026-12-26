@@ -12,7 +12,7 @@ import { RowList } from '@shared/ui/row-list'
 
 type RivalOvertake = DashboardRivals['overtakes'][number]
 
-export type RivalOvertakeListProps = {
+type RivalOvertakeListProps = {
     rows: readonly RivalOvertake[]
     label: string
     describeScore: (row: RivalOvertake) => string

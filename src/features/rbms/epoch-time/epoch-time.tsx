@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { Timestamp, type TimestampProps } from '@shared/ui/timestamp'
 
-export type EpochTimeProps = Omit<TimestampProps, 'value'> & { value: number }
+type EpochTimeProps = Omit<TimestampProps, 'value'> & { value: number }
 
 const MISSING = '—'
 

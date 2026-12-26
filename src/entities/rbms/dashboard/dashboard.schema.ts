@@ -99,15 +99,11 @@ export const dashboardReplaysSchema = z.object({
     ),
 })
 
-export type DashboardTiles = z.infer<typeof dashboardTilesSchema>
 export type DashboardGrade = z.infer<typeof dashboardGradeSchema>
-export type DashboardRank = z.infer<typeof dashboardRankSchema>
 export type DashboardOverview = z.infer<typeof dashboardOverviewSchema>
 export type DashboardCalendar = z.infer<typeof dashboardCalendarSchema>
-export type DashboardCalendarDay = z.infer<typeof dashboardPlayDaySchema>
 export type DashboardLevelProgress = z.infer<typeof dashboardLevelProgressSchema>
 export type DashboardTableProgress = z.infer<typeof dashboardTableProgressSchema>
 export type DashboardCourses = z.infer<typeof dashboardCoursesSchema>
 export type DashboardRivals = z.infer<typeof dashboardRivalsSchema>
 export type DashboardReplays = z.infer<typeof dashboardReplaysSchema>
-export type DashboardReplay = DashboardReplays['replays'][number]

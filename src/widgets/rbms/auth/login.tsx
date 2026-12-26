@@ -7,12 +7,13 @@ import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import { Separator } from '@sharpening/core/components/separator'
 import { Typography } from '@sharpening/core/components/typography'
-import { type HubSignInProvider, useHubSignIn } from '@entities/auth/use-hub-sign-in'
+import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
 import { useSignIn } from '@entities/rbms/auth/auth.query'
 import type { SignInInput } from '@entities/rbms/auth/auth.schema'
 import { useSignInErrorMessage } from '@entities/rbms/auth/use-sign-in-error-message'
 import { SocialSignInButtons } from '@features/auth/social-sign-in-buttons'
 import { AccountLoginForm } from '@features/rbms/auth/account-login-form'
+import type { SocialProvider } from '@shared/constants/auth'
 import { Link } from '@shared/i18n/navigation'
 import { GUIDE_PATH, SIGNUP_PATH } from '@shared/rbms/constants/route'
 import { ActionAlert } from '@shared/ui/action-alert'
@@ -24,7 +25,7 @@ type LoginProps = {
     returnedErrorCode: string | null
 }
 
-const PROVIDERS = ['github', 'google'] as const satisfies readonly HubSignInProvider[]
+const PROVIDERS = ['github', 'google'] as const satisfies readonly SocialProvider[]
 
 /** The id and the password of the game come first, because many players have neither GitHub nor Google. */
 export const Login: FC<LoginProps> = ({ nextPath, returnedErrorCode }) => {

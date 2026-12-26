@@ -9,9 +9,9 @@ import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
 import { EmptyState } from '@shared/ui/empty-state'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
-export type DashboardQuery<Data> = { data: Data | undefined; error: Error | null; refetch: () => Promise<unknown> }
+type DashboardQuery<Data> = { data: Data | undefined; error: Error | null; refetch: () => Promise<unknown> }
 
-export type DashboardQueryStateProps<Data> = {
+type DashboardQueryStateProps<Data> = {
     query: DashboardQuery<Data>
     loadingLabel: string
     errorMessage: string

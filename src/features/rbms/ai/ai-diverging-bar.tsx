@@ -2,7 +2,7 @@ import type { FC, PropsWithChildren } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { clamp } from '@shared/lib/math'
 
-export type AiDivergingBarProps = PropsWithChildren<{
+type AiDivergingBarProps = PropsWithChildren<{
     value: number
     /** The value at which the bar reaches the end of its half. */
     fullScale: number

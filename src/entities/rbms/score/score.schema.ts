@@ -14,7 +14,7 @@ export const extraSchema = z.record(z.string(), z.unknown())
 
 export const playerIdSchema = z.object({ id: z.string() })
 
-export const judgeBreakdownSchema = z.object({
+const judgeBreakdownSchema = z.object({
     pgreat: countSchema,
     great: countSchema,
     good: countSchema,
@@ -57,5 +57,4 @@ export const scoreRecordSchema = z.object({
     extra: extraSchema,
 })
 
-export type JudgeBreakdown = z.infer<typeof judgeBreakdownSchema>
 export type ScoreRecord = z.infer<typeof scoreRecordSchema>

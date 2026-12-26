@@ -48,7 +48,6 @@ export const chartLeaderboardSchema = z.object({
 
 export type ChartMeta = z.infer<typeof chartMetaSchema>
 export type ChartTableListing = z.infer<typeof chartTableListingSchema>
-export type ChartLeaderboard = z.infer<typeof chartLeaderboardSchema>
 export type ChartLeaderboardParams = { include_scratch_auto: boolean }
 export type ChartSearchSort = (typeof CHART_SEARCH_SORTS)[number]
 export type ChartSearchParams = { q?: string; mode?: string; level?: number; sort?: ChartSearchSort; page: number; limit: number }

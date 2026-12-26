@@ -4,7 +4,7 @@ import type { TableSnapshotSummary } from '@entities/rbms/table-snapshot/table-s
 import { formatKstDateTime } from '@shared/lib/date'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
 
-export type TableSourceAttributionProps = { source: NonNullable<TableSnapshotSummary['source']> }
+type TableSourceAttributionProps = { source: NonNullable<TableSnapshotSummary['source']> }
 
 const DATA_HASH_PREVIEW_LENGTH = 12
 

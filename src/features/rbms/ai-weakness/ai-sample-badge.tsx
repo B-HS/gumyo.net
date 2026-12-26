@@ -4,7 +4,7 @@ import { Badge } from '@sharpening/core/components/badge'
 import type { AiProfileSampleLevel } from '@entities/rbms/ai-profile/ai-profile.schema'
 import type { AiEvidenceGrade } from '@entities/rbms/ai/ai.schema'
 
-export type AiSampleBadgeProps = { evidence: AiEvidenceGrade; sampleLevel: AiProfileSampleLevel }
+type AiSampleBadgeProps = { evidence: AiEvidenceGrade; sampleLevel: AiProfileSampleLevel }
 
 /** Whether a value of the profile passed its test, and how much data stands behind it. */
 export const AiSampleBadge: FC<AiSampleBadgeProps> = ({ evidence, sampleLevel }) => {

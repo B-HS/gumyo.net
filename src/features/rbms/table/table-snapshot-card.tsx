@@ -11,7 +11,7 @@ import { formatCount } from '@shared/ui/format-count'
 import { LinkPending } from '@shared/ui/link-pending'
 import { LIST_ROW_LINK_CLASS, LIST_ROW_SLOT_CLASS } from '@shared/ui/list-row-link.constant'
 
-export type TableSnapshotCardProps = {
+type TableSnapshotCardProps = {
     table: TableSnapshotSummary
     progress: { lamps: readonly LampCount[]; played: number } | null
     isProgressPending: boolean

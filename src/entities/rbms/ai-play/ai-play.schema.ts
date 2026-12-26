@@ -164,7 +164,5 @@ export const aiShareSettingSchema = z.object({ rival_segments: z.boolean(), upda
 export type AiCoach = z.infer<typeof aiCoachSchema>
 export type AiCompare = z.infer<typeof aiCompareSchema>
 export type AiCompareTarget = { against: (typeof AI_COMPARE_TARGETS)[number]; rival?: string }
-export type AiCompareReason = (typeof AI_COMPARE_REASONS)[number]
-export type AiShareSetting = z.infer<typeof aiShareSettingSchema>
 
 export const isAiScoreId = (value: string) => SCORE_ID_PATTERN.test(value)

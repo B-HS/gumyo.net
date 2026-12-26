@@ -5,7 +5,7 @@ import { AI_PROVIDER_LABEL, type AiInterpretationMeta as AiInterpretationMetaDat
 import { AiTokenUsageLine } from '@features/rbms/ai-usage/ai-token-usage-line'
 import { EpochTime } from '@features/rbms/epoch-time/epoch-time'
 
-export type AiInterpretationMetaProps = { meta: AiInterpretationMetaData }
+type AiInterpretationMetaProps = { meta: AiInterpretationMetaData }
 
 /** Which model wrote an answer, when, and what it cost. */
 export const AiInterpretationMeta: FC<AiInterpretationMetaProps> = ({ meta: { provider, model, created_at, cached, is_current, usage } }) => {

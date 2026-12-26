@@ -4,7 +4,7 @@ import { Badge } from '@sharpening/core/components/badge'
 import type { AiCredential } from '@entities/rbms/ai/ai.schema'
 import { EpochTime } from '@features/rbms/epoch-time/epoch-time'
 
-export type AiCredentialStatusProps = { credential: AiCredential }
+type AiCredentialStatusProps = { credential: AiCredential }
 
 const KEY_MASK = '••••'
 const LABEL_CLASS = 'text-muted-foreground'

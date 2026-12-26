@@ -11,7 +11,6 @@ export const DASHBOARD_COMMUNITY_ACTIVITY_LIMIT = 10
 export const DASHBOARD_FOLDERS_SHOWN = 5
 export const DASHBOARD_GOALS_SHOWN = 5
 export const DASHBOARD_CHALLENGES_SHOWN = 3
-export const DASHBOARD_RECENT_COURSES_SHOWN = 5
 export const DASHBOARD_IN_VIEW_ROOT_MARGIN = '240px'
 
 /** The play counts a calendar day needs to reach each shade, lightest first; the shade of a day is the last one its plays reach. */

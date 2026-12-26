@@ -5,7 +5,7 @@ import { type FC, useRef } from 'react'
 import { FolderNoteForm } from '@features/rbms/folder/folder-note-form'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
-export type FolderNoteDialogProps = {
+type FolderNoteDialogProps = {
     open: boolean
     chartTitle: string
     initialNote: string

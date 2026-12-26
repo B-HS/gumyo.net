@@ -18,7 +18,7 @@ import { RowList } from '@shared/ui/row-list'
 import { Section } from '@shared/ui/section'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
-export type PlayerRatingProps = { playerId: string }
+type PlayerRatingProps = { playerId: string }
 
 const RATING_VIEWS = ['counted', 'candidates'] as const
 

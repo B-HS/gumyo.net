@@ -3,7 +3,7 @@ import type { DashboardGrade } from '@entities/rbms/dashboard/dashboard.schema'
 import { toPercent } from '@shared/lib/math'
 import { formatCount } from '@shared/ui/format-count'
 
-export type GradeDistributionChartProps = { grades: readonly DashboardGrade[]; label: string }
+type GradeDistributionChartProps = { grades: readonly DashboardGrade[]; label: string }
 
 const MIN_BAR_PERCENT = 2
 

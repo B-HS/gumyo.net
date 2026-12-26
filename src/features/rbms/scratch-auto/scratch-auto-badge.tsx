@@ -4,7 +4,7 @@ import { Badge } from '@sharpening/core/components/badge'
 import { cn } from '@sharpening/core/lib/cn'
 import { SCRATCH_AUTO_BADGE_LABEL } from '@shared/rbms/constants/scratch-auto'
 
-export type ScratchAutoBadgeProps = { className?: string }
+type ScratchAutoBadgeProps = { className?: string }
 
 export const ScratchAutoBadge: FC<ScratchAutoBadgeProps> = ({ className }) => {
     const t = useTranslations('pages.scratchAuto')

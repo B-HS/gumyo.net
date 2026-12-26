@@ -133,12 +133,10 @@ export const createAiInterpretationSchema = <Output extends z.ZodType>(output: O
 export const aiDataNoticeSchema = z.object({ need: z.string() }).nullable()
 
 export type AiProvider = (typeof AI_PROVIDERS)[number]
-export type AiFailureKind = (typeof AI_FAILURE_KIND)[keyof typeof AI_FAILURE_KIND]
 export type AiEvidenceGrade = (typeof AI_EVIDENCE_GRADES)[number]
-export type AiDataNeed = (typeof AI_DATA_NEEDS)[number]
+type AiDataNeed = (typeof AI_DATA_NEEDS)[number]
 export type AiCredential = z.infer<typeof aiCredentialSchema>
 export type AiModel = z.infer<typeof aiModelSchema>
-export type AiTokenTotals = z.infer<typeof aiTokenTotalsSchema>
 export type AiUsageSummary = z.infer<typeof aiUsageSummarySchema>
 export type AiOperatorLimits = z.infer<typeof aiOperatorLimitsSchema>
 export type AiOperatorLimitsInput = Omit<AiOperatorLimits, 'updated_at'>

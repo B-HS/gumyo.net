@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import { Skeleton } from '@sharpening/core/components/skeleton'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
-export type TableLevelSkeletonProps = { levels: readonly { label: string; count: number }[] }
+type TableLevelSkeletonProps = { levels: readonly { label: string; count: number }[] }
 
 const PREVIEW_CARD_COUNT = 12
 

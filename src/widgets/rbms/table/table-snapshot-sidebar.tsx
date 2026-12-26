@@ -9,7 +9,7 @@ import { FactList } from '@shared/ui/fact-list'
 import { formatCount } from '@shared/ui/format-count'
 import { SectionBar } from '@shared/ui/section-bar'
 
-export type TableSnapshotSidebarProps = { table: TableSnapshotSummary; tableUrl: string }
+type TableSnapshotSidebarProps = { table: TableSnapshotSummary; tableUrl: string }
 
 /** Facts of the table and its address for the game, below the menu of the shell. */
 export const TableSnapshotSidebar: FC<TableSnapshotSidebarProps> = ({ table, tableUrl }) => {

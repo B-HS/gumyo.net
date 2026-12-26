@@ -12,7 +12,7 @@ import { formatHash } from '@shared/rbms/lib/format'
 import { EmptyState } from '@shared/ui/empty-state'
 import { Section } from '@shared/ui/section'
 
-export type RegisteredTableDetailProps = { table: RegisteredTable }
+type RegisteredTableDetailProps = { table: RegisteredTable }
 
 const EAGER_FOLDER_COUNT = 2
 

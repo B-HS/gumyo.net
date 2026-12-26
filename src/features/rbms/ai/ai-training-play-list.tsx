@@ -10,7 +10,7 @@ import { CLEAR_LAMPS } from '@shared/rbms/constants/clear-lamp'
 import { getAiPlayPath } from '@shared/rbms/lib/ai-path'
 import { formatCount } from '@shared/ui/format-count'
 
-export type AiTrainingPlayListProps = { plays: readonly AiTrainingPlay[] }
+type AiTrainingPlayListProps = { plays: readonly AiTrainingPlay[] }
 
 export const AiTrainingPlayList: FC<AiTrainingPlayListProps> = ({ plays }) => {
     const t = useTranslations('pages.ai.training.plays')

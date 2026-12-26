@@ -5,7 +5,7 @@ import type { FolderMetaInput } from '@entities/rbms/folder/folder.schema'
 import { FolderMetaForm } from '@features/rbms/folder/folder-meta-form'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
-export type FolderMetaDialogProps = {
+type FolderMetaDialogProps = {
     open: boolean
     title: string
     description?: string

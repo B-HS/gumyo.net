@@ -6,7 +6,7 @@ import type { FC } from 'react'
 import { copyText } from '@shared/lib/copy-text'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 
-export type TableUrlBarButtonProps = { tableUrl: string }
+type TableUrlBarButtonProps = { tableUrl: string }
 
 /** Copies the address of the table on a phone, where the sidebar with the same button is closed. */
 export const TableUrlBarButton: FC<TableUrlBarButtonProps> = ({ tableUrl }) => {

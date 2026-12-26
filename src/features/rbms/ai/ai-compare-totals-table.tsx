@@ -7,7 +7,7 @@ import { formatCount } from '@shared/ui/format-count'
 
 type Totals = NonNullable<AiCompare['totals']>
 
-export type AiCompareTotalsTableProps = { totals: Totals }
+type AiCompareTotalsTableProps = { totals: Totals }
 
 const COUNT_WIDTH = 72
 

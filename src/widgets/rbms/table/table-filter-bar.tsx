@@ -13,7 +13,7 @@ import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BarStrip } from '@shared/ui/bar-strip'
 
-export type TableFilterBarProps = {
+type TableFilterBarProps = {
     searchText: string
     fields: Omit<TableFilterFieldsProps, 'layout'>
     activeFilterCount: number

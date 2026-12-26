@@ -5,7 +5,7 @@ import { Link } from '@shared/i18n/navigation'
 import { AI_SETTINGS_PATH } from '@shared/rbms/constants/route'
 import { EmptyState } from '@shared/ui/empty-state'
 
-export type AiSetupNoticeProps = { reason: 'no_key' | 'no_model' }
+type AiSetupNoticeProps = { reason: 'no_key' | 'no_model' }
 
 /** Sends the player to the settings for a key or a model. */
 export const AiSetupNotice: FC<AiSetupNoticeProps> = ({ reason }) => {

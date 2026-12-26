@@ -11,7 +11,7 @@ import { CONNECT_PATH } from '@shared/rbms/constants/route'
 import { FolderChoiceMenu } from '@widgets/rbms/add-to-folder-menu/folder-choice-menu'
 import { FolderMenuButton } from '@widgets/rbms/add-to-folder-menu/folder-menu-button'
 
-export type AddToFolderMenuProps = {
+type AddToFolderMenuProps = {
     md5: string
     sha256?: string
     title?: string

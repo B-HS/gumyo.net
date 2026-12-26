@@ -28,7 +28,7 @@ import { BusyButton } from '@shared/ui/busy-button'
 import { OptionSelect } from '@shared/ui/option-select'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
-export type AiTrainingCreateFormProps = { initialFocusKey: string | null }
+type AiTrainingCreateFormProps = { initialFocusKey: string | null }
 
 const DEFAULT_NEED = 'weakness_profile'
 const NOTE_CLASS = 'text-2xs leading-4 break-keep text-muted-foreground'

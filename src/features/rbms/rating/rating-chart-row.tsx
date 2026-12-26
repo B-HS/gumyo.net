@@ -7,7 +7,7 @@ import { lampLabel } from '@shared/rbms/constants/clear-lamp'
 import { getChartPath } from '@shared/rbms/constants/route'
 import { formatPercent, getMaxExScore } from '@shared/rbms/lib/format'
 
-export type RatingChartRowProps = {
+type RatingChartRowProps = {
     md5: string
     level: string
     title: string

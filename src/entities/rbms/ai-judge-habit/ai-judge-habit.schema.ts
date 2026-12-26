@@ -102,5 +102,3 @@ export const aiJudgeHabitSchema = z.object({
 })
 
 export type AiJudgeHabit = z.infer<typeof aiJudgeHabitSchema>
-export type AiOffsetDirection = (typeof AI_OFFSET_DIRECTIONS)[number]
-export type AiGreenDirection = (typeof AI_GREEN_DIRECTIONS)[number]

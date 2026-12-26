@@ -9,7 +9,7 @@ import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { BusyButton } from '@shared/ui/busy-button'
 import { OptionSelect } from '@shared/ui/option-select'
 
-export type AiGoalFormProps = {
+type AiGoalFormProps = {
     tableId: string
     /** The mark of the difficulty table in front of a level. */
     symbol: string

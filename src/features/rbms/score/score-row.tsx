@@ -6,7 +6,7 @@ import { Link } from '@shared/i18n/navigation'
 import { type AssistGrade, type ClearLamp, lampLabel } from '@shared/rbms/constants/clear-lamp'
 import { formatCount } from '@shared/ui/format-count'
 
-export type ScoreRowProps = {
+type ScoreRowProps = {
     href: string
     title: string
     subtitle?: string

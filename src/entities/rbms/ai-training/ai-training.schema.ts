@@ -152,7 +152,6 @@ export const trainingRemovalSchema = z.object({
 export const trainingRemovedSchema = trainingRemovalSchema.extend({ removed: z.literal(true) })
 
 export type AiTrainingPatternKind = (typeof AI_TRAINING_PATTERN_KINDS)[number]
-export type AiTrainingLaneHint = (typeof AI_TRAINING_LANE_HINTS)[number]
 export type AiTrainingIntensity = (typeof AI_TRAINING_INTENSITIES)[number]
 export type AiTrainingChart = z.infer<typeof trainingChartSummarySchema>
 export type AiTrainingChartList = z.infer<typeof trainingChartListSchema>

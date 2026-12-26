@@ -5,7 +5,7 @@ import { Link } from '@shared/i18n/navigation'
 import type { AssistGrade, ClearLamp } from '@shared/rbms/constants/clear-lamp'
 import { LIST_ROW_LINK_CLASS, LIST_ROW_SLOT_CLASS } from '@shared/ui/list-row-link.constant'
 
-export type LampRowProps = {
+type LampRowProps = {
     href: string
     title: string
     description?: ReactNode

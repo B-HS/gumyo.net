@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import { type AiTrainingChartDetail, isAiTrainingCorrectionField, isAiTrainingPatternKind } from '@entities/rbms/ai-training/ai-training.schema'
 import { useAiTrainingFocusLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 
-export type AiTrainingCorrectionListProps = { corrections: AiTrainingChartDetail['corrections'] }
+type AiTrainingCorrectionListProps = { corrections: AiTrainingChartDetail['corrections'] }
 
 /** What the server changed in the plan of the AI before it laid the chart out. */
 export const AiTrainingCorrectionList: FC<AiTrainingCorrectionListProps> = ({ corrections }) => {

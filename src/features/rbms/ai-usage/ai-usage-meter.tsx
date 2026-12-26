@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import { formatCount } from '@shared/ui/format-count'
 import { LabeledProgress } from '@shared/ui/labeled-progress'
 
-export type AiUsageMeterProps = {
+type AiUsageMeterProps = {
     label: string
     used: number
     /** `null` means that there is no limit. Only the amount is written then. */

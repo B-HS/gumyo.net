@@ -13,7 +13,7 @@ import { Section } from '@shared/ui/section'
 import { AiTrainingCreateForm } from '@widgets/rbms/ai/ai-training-create-form'
 import { AiTrainingList } from '@widgets/rbms/ai/ai-training-list'
 
-export type AiTrainingPanelProps = {
+type AiTrainingPanelProps = {
     /** The weakness of a link from the profile. The form starts with it. Give it as the `key` too. */
     initialFocusKey: string | null
 }

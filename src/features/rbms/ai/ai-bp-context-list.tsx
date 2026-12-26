@@ -7,7 +7,7 @@ import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
 import { formatCount } from '@shared/ui/format-count'
 
-export type AiBpContextListProps = {
+type AiBpContextListProps = {
     bpContexts: readonly AiProfileCell[]
     gaugeContexts: readonly AiProfileCell[]
     bpRuns: AiProfile['bp_runs']

@@ -4,7 +4,7 @@ import { Skeleton } from '@sharpening/core/components/skeleton'
 import { PageFrame, type PageFrameProps } from '@features/app-shell/page-frame'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
-export type PageLoadingProps = Pick<PageFrameProps, 'title' | 'description'>
+type PageLoadingProps = Pick<PageFrameProps, 'title' | 'description'>
 
 /** Page with its title and a skeleton, shown while the sections are read. */
 export const PageLoading: FC<PageLoadingProps> = (props) => {

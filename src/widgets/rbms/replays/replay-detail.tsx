@@ -22,7 +22,7 @@ import { LoadingRegion } from '@shared/ui/loading-region'
 import { Section } from '@shared/ui/section'
 import { ReplayNotFound } from '@widgets/rbms/replays/replay-not-found'
 
-export type ReplayDetailProps = { replayId: string }
+type ReplayDetailProps = { replayId: string }
 
 const MISSING = '—'
 const MICROSECONDS_PER_SECOND = 1_000_000

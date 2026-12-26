@@ -29,7 +29,7 @@ import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 import { AiTrainingRemovalDialog } from '@widgets/rbms/ai/ai-training-removal-dialog'
 
-export type AiTrainingDetailPanelProps = { chartId: string }
+type AiTrainingDetailPanelProps = { chartId: string }
 
 const LIST_PATH = getAiHubPath('training')
 const MS_PER_SECOND = 1000

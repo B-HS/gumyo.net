@@ -5,7 +5,7 @@ import { type FC, useId } from 'react'
 import { Switch } from '@sharpening/core/components/switch'
 import { cn } from '@sharpening/core/lib/cn'
 
-export type ScratchAutoToggleProps = {
+type ScratchAutoToggleProps = {
     isIncluded: boolean
     onIncludedChange: (isIncluded: boolean) => void
     /** `filter` is a cell of `FilterBar`, `section` the `end` of `Section`. */

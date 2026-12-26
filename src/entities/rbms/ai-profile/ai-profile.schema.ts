@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { AI_EVIDENCE_GRADES, aiDataNoticeSchema } from '@entities/rbms/ai/ai.schema'
 
-export const AI_PROFILE_SAMPLE_LEVELS = ['high', 'medium', 'low', 'insufficient'] as const
+const AI_PROFILE_SAMPLE_LEVELS = ['high', 'medium', 'low', 'insufficient'] as const
 
 const PROFILE_CELL_UNITS = ['ex_residual', 'ms', 'ratio'] as const
 
@@ -20,7 +20,7 @@ const profileTimingSchema = z.object({
     fast_share: z.number(),
 })
 
-export const aiWeaknessSchema = z.object({
+const aiWeaknessSchema = z.object({
     key: z.string(),
     kind: z.string(),
     label_tags: z.array(z.string()),

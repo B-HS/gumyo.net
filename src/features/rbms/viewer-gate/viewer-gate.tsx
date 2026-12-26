@@ -6,7 +6,7 @@ import { useIsSameViewer } from '@entities/rbms/auth/auth.query'
 import { useRouter } from '@shared/i18n/navigation'
 import { removeViewerQueries } from '@shared/rbms/query/remove-viewer-queries'
 
-export type ViewerGateProps = PropsWithChildren<{
+type ViewerGateProps = PropsWithChildren<{
     /** The user whom the server drew the page for. */
     userId: string
     /** The game account whose data the page shows. */

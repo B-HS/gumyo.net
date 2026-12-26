@@ -17,7 +17,7 @@ import { PlayerRating } from '@widgets/rbms/player/player-rating'
 import { PlayerRecent } from '@widgets/rbms/player/player-recent'
 import { PlayerStats } from '@widgets/rbms/player/player-stats'
 
-export type PlayerDetailProps = { playerId: string; recentParams: PlayerRecentParams }
+type PlayerDetailProps = { playerId: string; recentParams: PlayerRecentParams }
 
 export const PlayerDetail: FC<PlayerDetailProps> = ({ playerId, recentParams }) => {
     const contentRef = useRef<HTMLDivElement>(null)

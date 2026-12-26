@@ -2,7 +2,7 @@ import { type FC, type PropsWithChildren, type ReactNode, useId } from 'react'
 import { Typography } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
 
-export type DashboardSubsectionProps = PropsWithChildren<{ title: string; end?: ReactNode; className?: string; contentClassName?: string }>
+type DashboardSubsectionProps = PropsWithChildren<{ title: string; end?: ReactNode; className?: string; contentClassName?: string }>
 
 /** Named part of a `DashboardPanel`. The parent draws the line between two parts, for example with `gap-px bg-border`. */
 export const DashboardSubsection: FC<DashboardSubsectionProps> = ({ title, end, className, contentClassName, children }) => {

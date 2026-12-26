@@ -23,7 +23,7 @@ import { PageNav } from '@shared/ui/page-nav'
 import { RowList } from '@shared/ui/row-list'
 import { Section } from '@shared/ui/section'
 
-export type PlayerRecentProps = { playerId: string; params: PlayerRecentParams }
+type PlayerRecentProps = { playerId: string; params: PlayerRecentParams }
 
 const FIRST_PAGE = 1
 

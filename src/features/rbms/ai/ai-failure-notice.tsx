@@ -11,7 +11,7 @@ import { AI_SETTINGS_PATH } from '@shared/rbms/constants/route'
 import { useApiErrorMessage } from '@shared/rbms/hooks/use-api-error-message'
 import { ActionAlert } from '@shared/ui/action-alert'
 
-export type AiFailureNoticeProps = { error: unknown }
+type AiFailureNoticeProps = { error: unknown }
 
 const MODEL_UNAVAILABLE_CODE = 'AI_MODEL_UNAVAILABLE'
 

@@ -8,7 +8,7 @@ import { Skeleton } from '@sharpening/core/components/skeleton'
 import { type LampCount, LampStackBar } from '@features/rbms/lamp/lamp-stack-bar'
 import { formatCount } from '@shared/ui/format-count'
 
-export type TableLevelSectionProps = PropsWithChildren<{
+type TableLevelSectionProps = PropsWithChildren<{
     anchorId: string
     label: string
     total: number

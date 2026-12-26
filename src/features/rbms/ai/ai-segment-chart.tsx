@@ -5,8 +5,8 @@ import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { clamp, toPercent } from '@shared/lib/math'
 
-export type AiSegmentChartSegment = { id: string; bp: number; gauge: number | null; isProblem: boolean; hasBpRun: boolean }
-export type AiSegmentChartProps = {
+type AiSegmentChartSegment = { id: string; bp: number; gauge: number | null; isProblem: boolean; hasBpRun: boolean }
+type AiSegmentChartProps = {
     segments: readonly AiSegmentChartSegment[]
     gaugeMax: number
     selectedId: string | null

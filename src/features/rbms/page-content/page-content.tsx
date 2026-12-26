@@ -1,7 +1,7 @@
 import type { ComponentProps, FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 
-export type PageContentProps = ComponentProps<'div'>
+type PageContentProps = ComponentProps<'div'>
 
 /**
  * Content of a `PageFrame`. It fades while a link with `LinkPending` in that frame, also one in its page bar, loads the next page.

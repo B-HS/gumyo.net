@@ -8,7 +8,7 @@ import { aiTrainingRemovalQueryOptions } from '@entities/rbms/ai-training/ai-tra
 import type { AiTrainingChart, AiTrainingRemoval } from '@entities/rbms/ai-training/ai-training.schema'
 import { ConfirmDialog, type ConfirmDialogProps } from '@shared/ui/confirm-dialog'
 
-export type AiTrainingRemovalDialogProps = Pick<ConfirmDialogProps, 'onCloseAutoFocus'> & {
+type AiTrainingRemovalDialogProps = Pick<ConfirmDialogProps, 'onCloseAutoFocus'> & {
     chart: Pick<AiTrainingChart, 'id' | 'title'>
     isOpen: boolean
     onOpenChange: (isOpen: boolean) => void

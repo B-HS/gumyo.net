@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import type { AiModel } from '@entities/rbms/ai/ai.schema'
 import { OptionSelect } from '@shared/ui/option-select'
 
-export type AiModelSelectProps = {
+type AiModelSelectProps = {
     models: readonly AiModel[]
     value: string | null
     isDisabled?: boolean

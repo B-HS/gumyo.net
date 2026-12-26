@@ -3,7 +3,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { LampSwatch, type LampSwatchProps } from '@features/rbms/lamp/lamp-swatch'
 import { lampLabel } from '@shared/rbms/constants/clear-lamp'
 
-export type LampLabelProps = LampSwatchProps
+type LampLabelProps = LampSwatchProps
 
 /** Colour and name of a lamp. The size of the text comes from around it. */
 export const LampLabel: FC<LampLabelProps> = ({ lamp, assistGrade, className }) => (

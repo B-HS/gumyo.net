@@ -22,7 +22,7 @@ import { formatCount } from '@shared/ui/format-count'
 import { OptionSelect } from '@shared/ui/option-select'
 import { Section } from '@shared/ui/section'
 
-export type AiPracticeFolderPanelProps = {
+type AiPracticeFolderPanelProps = {
     /** The weakness of a link from the profile. The panel starts with it. Give it as the `key` too. */
     initialFocusKey: string | null
 }

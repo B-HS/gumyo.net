@@ -10,7 +10,7 @@ import { listNearControls } from '@shared/ui/list-near-controls'
 import { ListRow } from '@shared/ui/list-row'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
 
-export type ChartSearchResultRowProps = {
+type ChartSearchResultRowProps = {
     md5: string
     title: string
     artist: string

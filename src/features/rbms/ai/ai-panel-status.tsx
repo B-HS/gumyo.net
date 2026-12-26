@@ -6,7 +6,7 @@ import { Skeleton } from '@sharpening/core/components/skeleton'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
-export type AiPanelStatusProps = {
+type AiPanelStatusProps = {
     /** The result of `useQuery`. Nothing is drawn once it has data. */
     query: { isPending: boolean; isLoadingError: boolean; refetch: () => Promise<unknown> }
     loadingLabel: string

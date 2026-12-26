@@ -3,7 +3,7 @@ import type { FC } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
 import type { AiInsight } from '@entities/rbms/ai/ai.schema'
 
-export type AiInsightListProps = { label: string; insights: readonly AiInsight[] }
+type AiInsightListProps = { label: string; insights: readonly AiInsight[] }
 
 export const AiInsightList: FC<AiInsightListProps> = ({ label, insights }) => {
     const t = useTranslations('pages.ai.insightTone')

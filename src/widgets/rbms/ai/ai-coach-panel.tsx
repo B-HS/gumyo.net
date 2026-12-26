@@ -18,7 +18,7 @@ import { useAiPatternTagLabel, useAiWeaknessLabel } from '@shared/rbms/hooks/use
 import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 
-export type AiCoachPanelProps = { scoreId: string }
+type AiCoachPanelProps = { scoreId: string }
 
 type Analysis = NonNullable<AiCoach['analysis']>
 type Answer = NonNullable<AiCoach['ai']>['output']

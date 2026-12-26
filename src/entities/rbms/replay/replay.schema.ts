@@ -28,5 +28,4 @@ export const replaySchema = z.object({
     extra: extraSchema,
 })
 
-export type ReplayEvent = z.infer<typeof replayEventSchema>
 export type Replay = z.infer<typeof replaySchema>

@@ -16,7 +16,7 @@ import { formatCount } from '@shared/ui/format-count'
 import { OptionSelect } from '@shared/ui/option-select'
 import { Section } from '@shared/ui/section'
 
-export type AiComparePanelProps = { scoreId: string }
+type AiComparePanelProps = { scoreId: string }
 
 const BEST_VALUE = 'best'
 const BEST_TARGET = { against: 'best' } as const satisfies AiCompareTarget

@@ -18,7 +18,7 @@ export const FOLDER_ERROR_CODE = {
     CONFLICT: 'IR_FOLDER_CONFLICT',
 } as const
 
-export const FOLDER_FORM_ERROR = {
+const FOLDER_FORM_ERROR = {
     CONTROL_CHARACTER: 'controlCharacter',
     NAME_TOO_LONG: 'nameTooLong',
     NAME_REQUIRED: 'nameRequired',
@@ -81,10 +81,9 @@ export const folderNoteFormSchema = createSingleLineSchema(FOLDER_LIMIT.NOTE_MAX
 export type FolderSummary = z.infer<typeof folderSummarySchema>
 export type FolderItem = z.infer<typeof folderItemSchema>
 export type FolderDetail = z.infer<typeof folderDetailSchema>
-export type FolderItemChange = z.infer<typeof folderItemChangeSchema>
 export type FolderItemInput = Pick<FolderItem, 'md5'> & Partial<Omit<FolderItem, 'md5'>>
 export type FolderMetaInput = z.infer<typeof folderMetaFormSchema>
-export type FolderFormError = (typeof FOLDER_FORM_ERROR)[keyof typeof FOLDER_FORM_ERROR]
+type FolderFormError = (typeof FOLDER_FORM_ERROR)[keyof typeof FOLDER_FORM_ERROR]
 
 export const isFolderFormError = (value: string): value is FolderFormError => Object.values<string>(FOLDER_FORM_ERROR).includes(value)
 

@@ -1,8 +1,6 @@
 import { z } from 'zod'
 import { assistGradeSchema, clearLampSchema } from '@entities/rbms/score/score.schema'
 
-const TABLE_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/
-
 const tableSnapshotEntrySchema = z.object({
     md5: z.string(),
     level: z.string(),
@@ -60,6 +58,3 @@ export type TableSnapshotSummary = z.infer<typeof tableSnapshotSummarySchema>
 export type TableSnapshot = z.infer<typeof tableSnapshotSchema>
 export type TableSnapshotLevel = TableSnapshot['levels'][number]
 export type TableSnapshotRecord = z.infer<typeof tableSnapshotRecordSchema>
-export type TableSnapshotRecords = z.infer<typeof tableSnapshotRecordsSchema>
-
-export const isTableSnapshotId = (value: string) => TABLE_ID_PATTERN.test(value)

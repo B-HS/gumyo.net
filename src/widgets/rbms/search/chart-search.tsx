@@ -24,7 +24,7 @@ import { RefreshRegion } from '@shared/ui/refresh-region'
 import { COLUMNS_PARAM, createChartSearchHref, OPTIONAL_COLUMNS, readColumns } from '@widgets/rbms/search/chart-search-address'
 import { ChartSearchFilter } from '@widgets/rbms/search/chart-search-filter'
 
-export type ChartSearchProps = { params: ChartSearchParams }
+type ChartSearchProps = { params: ChartSearchParams }
 
 const FIRST_PAGE = 1
 const MISSING = '—'

@@ -3,7 +3,7 @@
 import { DataTable, type DataTableProps } from '@features/rbms/data-table/data-table'
 import { DeferredMount } from '@features/rbms/deferred-mount/deferred-mount'
 
-export type DeferredDataTableProps<Row> = Omit<DataTableProps<Row>, 'rows' | 'density' | 'skeletonRowCount'> & {
+type DeferredDataTableProps<Row> = Omit<DataTableProps<Row>, 'rows' | 'density' | 'skeletonRowCount'> & {
     rows: readonly Row[]
     isInitiallyMounted?: boolean
 }

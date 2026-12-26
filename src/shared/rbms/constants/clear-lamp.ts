@@ -31,7 +31,7 @@ export const CLEAR_LAMP_LABEL: Record<ClearLamp, string> = {
     Max: 'MAX',
 }
 
-export const LAMP_BACKGROUND: Record<ClearLamp, string> = {
+const LAMP_BACKGROUND: Record<ClearLamp, string> = {
     NoPlay: 'var(--rbms-lamp-noplay)',
     Failed: 'var(--rbms-lamp-failed)',
     AssistEasy: 'var(--rbms-lamp-assist)',
@@ -55,9 +55,9 @@ export type AssistGrade = (typeof ASSIST_GRADES)[number]
 
 export const NO_ASSIST_GRADE = ASSIST_GRADES[0]
 
-export const GRADED_LAMP = 'LightAssistEasy' satisfies ClearLamp
+const GRADED_LAMP = 'LightAssistEasy' satisfies ClearLamp
 
-export const ASSIST_GRADE_LABEL: Record<AssistGrade, string> = {
+const ASSIST_GRADE_LABEL: Record<AssistGrade, string> = {
     0: 'LIGHT ASSIST',
     1: 'ASSIST EASY',
     2: 'ASSIST CLEAR',
@@ -65,7 +65,7 @@ export const ASSIST_GRADE_LABEL: Record<AssistGrade, string> = {
     4: 'ASSIST EXHARD',
 }
 
-export const ASSIST_GRADE_BACKGROUND: Record<AssistGrade, string> = {
+const ASSIST_GRADE_BACKGROUND: Record<AssistGrade, string> = {
     0: 'var(--rbms-lamp-light-assist)',
     1: 'var(--rbms-lamp-assist-easy)',
     2: 'var(--rbms-lamp-assist-clear)',

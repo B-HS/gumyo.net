@@ -16,7 +16,7 @@ import { EmptyState } from '@shared/ui/empty-state'
 import { formatCount } from '@shared/ui/format-count'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
-export type PlayerPlayDaysProps = { playerId: string; nextFocusRef: RefObject<HTMLElement | null> }
+type PlayerPlayDaysProps = { playerId: string; nextFocusRef: RefObject<HTMLElement | null> }
 
 export const PlayerPlayDays: FC<PlayerPlayDaysProps> = ({ playerId, nextFocusRef }) => {
     const t = useTranslations('browse.player.playDays')

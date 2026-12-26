@@ -65,9 +65,7 @@ const constraintSourcesSchema = z.array(z.object({ url: z.string(), retrieved_on
 
 export type CourseMeta = z.infer<typeof courseMetaSchema>
 export type CourseCatalogSource = z.infer<typeof courseCatalogSourceSchema>
-export type CourseCatalogDan = z.infer<typeof courseCatalogDanSchema>
 export type CourseCatalogCourse = z.infer<typeof courseCatalogCourseSchema>
-export type CourseCatalogGroup = z.infer<typeof courseCatalogGroupSchema>
 export type CourseCatalog = z.infer<typeof courseCatalogSchema>
 export type CourseCatalogEntry = z.infer<typeof courseCatalogEntrySchema>
 export type CourseRankingParams = { limit: number; include_scratch_auto: boolean }

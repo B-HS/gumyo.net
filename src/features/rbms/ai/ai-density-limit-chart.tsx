@@ -4,7 +4,7 @@ import type { AiProfile } from '@entities/rbms/ai-profile/ai-profile.schema'
 import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { clamp } from '@shared/lib/math'
 
-export type AiDensityLimitChartProps = { density: AiProfile['density'] }
+type AiDensityLimitChartProps = { density: AiProfile['density'] }
 
 const VIEW = { WIDTH: 320, HEIGHT: 180 } as const
 const PLOT = { LEFT: 30, RIGHT: 312, EX_TOP: 10, EX_BOTTOM: 118, BP_TOP: 132, BP_BOTTOM: 162, X_LABEL_Y: 174 } as const

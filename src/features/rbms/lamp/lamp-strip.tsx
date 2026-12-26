@@ -3,7 +3,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { LampSwatchProps } from '@features/rbms/lamp/lamp-swatch'
 import { lampBackground } from '@shared/rbms/constants/clear-lamp'
 
-export type LampStripProps = LampSwatchProps
+type LampStripProps = LampSwatchProps
 
 /** Lamp at the start of a row or card, as high as the row. It has no name, so write `lampLabel` in the row. */
 export const LampStrip: FC<LampStripProps> = ({ lamp, assistGrade, className }) => (

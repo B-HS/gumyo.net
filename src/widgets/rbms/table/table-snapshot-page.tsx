@@ -7,7 +7,7 @@ import { TableSourceAttribution } from '@features/rbms/table/table-source-attrib
 import { TableSnapshotSession } from '@widgets/rbms/table/table-snapshot-session'
 import { TableUrlBarButton } from '@widgets/rbms/table/table-url-bar-button'
 
-export type TableSnapshotPageProps = {
+type TableSnapshotPageProps = {
     detail: TableSnapshot
     /** Origin of the address that the game registers. It has no locale. */
     origin: string

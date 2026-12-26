@@ -13,7 +13,7 @@ import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
 import { BusyButton } from '@shared/ui/busy-button'
 
-export type AiGoalPlanSectionProps = { goalId: string; symbol: string }
+type AiGoalPlanSectionProps = { goalId: string; symbol: string }
 
 type PlanStep = NonNullable<AiGoalPlan['ai']>['output']['steps'][number]
 

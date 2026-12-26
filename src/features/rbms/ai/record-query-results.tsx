@@ -12,7 +12,7 @@ import { formatCount } from '@shared/ui/format-count'
 
 type Result = NonNullable<AiRecordQueryAnswer['result']>
 
-export type RecordQueryResultsProps = { result: Result }
+type RecordQueryResultsProps = { result: Result }
 
 const EX_RATE_DECIMALS = 2
 

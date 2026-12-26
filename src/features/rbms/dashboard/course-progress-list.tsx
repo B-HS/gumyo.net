@@ -5,7 +5,7 @@ import { RatioText } from '@shared/ui/ratio-text'
 
 type CourseGroup = DashboardCourses['groups'][number]
 
-export type CourseProgressListProps = {
+type CourseProgressListProps = {
     groups: readonly CourseGroup[]
     label: string
     describeGroup: (group: CourseGroup) => string

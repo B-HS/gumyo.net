@@ -4,7 +4,7 @@ import type { FC } from 'react'
 import { DeferredMount } from '@features/rbms/deferred-mount/deferred-mount'
 import { TableChartGrid, type TableChartGridProps } from '@features/rbms/table/table-chart-grid'
 
-export type TableDeferredGridProps = TableChartGridProps & { isInitiallyMounted?: boolean }
+type TableDeferredGridProps = TableChartGridProps & { isInitiallyMounted?: boolean }
 
 const CARD_HEIGHT_PX = 56
 const GRID_GAP_PX = 1

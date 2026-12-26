@@ -1,6 +1,6 @@
 import { type FC, type PropsWithChildren, useId } from 'react'
 
-export type AiSubsectionProps = PropsWithChildren<{ title: string; hint?: string }>
+type AiSubsectionProps = PropsWithChildren<{ title: string; hint?: string }>
 
 /** Named part of an AI panel. */
 export const AiSubsection: FC<AiSubsectionProps> = ({ title, hint, children }) => {

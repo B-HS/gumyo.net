@@ -3,7 +3,7 @@
 import { type ComponentProps, type FC, type PropsWithChildren, useEffect, useRef, useState } from 'react'
 import { findScrollRoot } from '@shared/rbms/lib/find-scroll-root'
 
-export type DeferredMountProps = PropsWithChildren<
+type DeferredMountProps = PropsWithChildren<
     Pick<ComponentProps<'div'>, 'className' | 'style'> & {
         /** For what the first screen shows. The server draws it too. */
         isInitiallyMounted?: boolean

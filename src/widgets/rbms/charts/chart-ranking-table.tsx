@@ -10,7 +10,7 @@ import { ScratchAutoBadge } from '@features/rbms/scratch-auto/scratch-auto-badge
 import { getPlayerPath, getReplayPath } from '@shared/rbms/constants/route'
 import { formatCount } from '@shared/ui/format-count'
 
-export type ChartRankingTableProps = { ranking: readonly ScoreRecord[] }
+type ChartRankingTableProps = { ranking: readonly ScoreRecord[] }
 
 const MISSING = '—'
 

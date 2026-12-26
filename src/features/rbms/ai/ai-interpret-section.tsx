@@ -5,7 +5,7 @@ import { AiFailureNotice } from '@features/rbms/ai/ai-failure-notice'
 import { AiInterpretationMeta } from '@features/rbms/ai/ai-interpretation-meta'
 import { BusyButton } from '@shared/ui/busy-button'
 
-export type AiInterpretSectionProps = PropsWithChildren<{
+type AiInterpretSectionProps = PropsWithChildren<{
     label: string
     /** How the shown answer was made, or `null` while there is none. */
     meta: AiInterpretationMetaData | null

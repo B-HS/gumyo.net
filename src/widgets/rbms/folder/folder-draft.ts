@@ -5,7 +5,7 @@ import type { FolderChartMove } from '@features/rbms/folder/folder-chart-row'
 
 export type FolderDraft = Pick<FolderDetail, 'name' | 'description' | 'items'>
 
-export type FolderChangesTranslator = ReturnType<typeof useTranslations<'browse.folder.changes'>>
+type FolderChangesTranslator = ReturnType<typeof useTranslations<'browse.folder.changes'>>
 
 const CHANGE_SEPARATOR = ' · '
 

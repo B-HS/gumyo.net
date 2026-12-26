@@ -8,7 +8,7 @@ import { isAiTrainingPositionalKey } from '@shared/rbms/lib/ai-weakness-key'
 
 type Section = AiTrainingChartDetail['sections'][number]
 
-export type AiTrainingSectionTrendProps = {
+type AiTrainingSectionTrendProps = {
     sections: readonly Section[]
     /** From the newest to the oldest, as the server sends them. */
     plays: readonly AiTrainingPlay[]

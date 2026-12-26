@@ -16,7 +16,7 @@ import { Section } from '@shared/ui/section'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { PlayerPlayDays } from '@widgets/rbms/player/player-play-days'
 
-export type PlayerStatsProps = { playerId: string }
+type PlayerStatsProps = { playerId: string }
 
 type StatsMode = 'lamp' | 'play-days'
 

@@ -7,7 +7,7 @@ import { LampLabel } from '@features/rbms/lamp/lamp-label'
 import { useAiPatternTagLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatCount } from '@shared/ui/format-count'
 
-export type AiChartCandidateListProps<Candidate extends AiChartCandidate> = {
+type AiChartCandidateListProps<Candidate extends AiChartCandidate> = {
     label: string
     /** The mark of the difficulty table in front of the level. */
     symbol: string

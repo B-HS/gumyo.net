@@ -4,7 +4,7 @@ import { DASHBOARD_CALENDAR_LEVEL_CLASS_NAMES, DASHBOARD_CALENDAR_LEVELS } from 
 
 type ActivityCalendarDay = { date: string; plays: number }
 
-export type ActivityCalendarProps = {
+type ActivityCalendarProps = {
     days: readonly ActivityCalendarDay[]
     label: string
     getCellLabel: (day: ActivityCalendarDay) => string

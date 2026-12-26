@@ -5,7 +5,7 @@ import { Dialog, DialogContent } from '@sharpening/core/components/dialog'
 import type { TableSnapshotEntry } from '@entities/rbms/table-snapshot/table-snapshot.schema'
 import { TableChartDetails, type TableChartDetailsProps } from '@widgets/rbms/table/table-chart-details'
 
-export type TableChartDialogProps = Omit<TableChartDetailsProps, 'entry'> &
+type TableChartDialogProps = Omit<TableChartDetailsProps, 'entry'> &
     Pick<ComponentProps<typeof DialogContent>, 'onCloseAutoFocus'> & {
         /** Keep the last chart while the dialog closes, so that it does not empty before it is gone. */
         entry: TableSnapshotEntry | null

@@ -12,7 +12,7 @@ import { formatAiWeaknessDelta, formatAiWeaknessValue } from '@shared/rbms/lib/a
 import { formatCount } from '@shared/ui/format-count'
 import { RowList, type RowListProps } from '@shared/ui/row-list'
 
-export type AiWeaknessListProps = Pick<RowListProps, 'hasClosingLine'> & {
+type AiWeaknessListProps = Pick<RowListProps, 'hasClosingLine'> & {
     label: string
     items: readonly AiWeakness[]
     getFolderHref?: (key: string) => string

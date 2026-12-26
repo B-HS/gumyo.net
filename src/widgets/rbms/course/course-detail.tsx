@@ -21,7 +21,7 @@ import { Section } from '@shared/ui/section'
 import { CourseRanking } from '@widgets/rbms/course/course-ranking'
 import { DanSettingsLink } from '@widgets/rbms/course/dan-settings-link'
 
-export type CourseDetailProps = { courseHash: string; rankingParams: CourseRankingParams }
+type CourseDetailProps = { courseHash: string; rankingParams: CourseRankingParams }
 
 type CourseChart = CourseMeta['charts'][number]
 

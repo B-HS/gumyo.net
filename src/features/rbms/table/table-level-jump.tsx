@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl'
 import type { FC, MouseEvent } from 'react'
 import { Button } from '@sharpening/core/components/button'
 
-export type TableLevelJumpItem = { anchorId: string; label: string; isAvailable: boolean }
-export type TableLevelJumpProps = { items: readonly TableLevelJumpItem[]; onJump: (anchorId: string) => void }
+type TableLevelJumpItem = { anchorId: string; label: string; isAvailable: boolean }
+type TableLevelJumpProps = { items: readonly TableLevelJumpItem[]; onJump: (anchorId: string) => void }
 
 /** Links to the levels of the page. A plain press is left to `onJump`. A level that the filter hides cannot be pressed. */
 export const TableLevelJump: FC<TableLevelJumpProps> = ({ items, onJump }) => {

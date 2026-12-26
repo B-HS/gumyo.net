@@ -32,7 +32,7 @@ import { ChartNotFound } from '@widgets/rbms/charts/chart-not-found'
 import { ChartOverview } from '@widgets/rbms/charts/chart-overview'
 import { ChartRankingTable } from '@widgets/rbms/charts/chart-ranking-table'
 
-export type ChartDetailProps = { hash: string; params: ChartLeaderboardParams }
+type ChartDetailProps = { hash: string; params: ChartLeaderboardParams }
 
 type BestLamp = Pick<ScoreRecord, 'clear' | 'assist_grade'>
 

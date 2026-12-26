@@ -8,7 +8,7 @@ import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessDelta, formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
 import { formatCount } from '@shared/ui/format-count'
 
-export type AiTrainingBeforeAfterProps = { items: readonly AiTrainingBeforeAfterItem[] }
+type AiTrainingBeforeAfterProps = { items: readonly AiTrainingBeforeAfterItem[] }
 
 /** Each trained weakness when the chart was made and over the plays since. One with too few plays since says so instead of a value. */
 export const AiTrainingBeforeAfter: FC<AiTrainingBeforeAfterProps> = ({ items }) => {

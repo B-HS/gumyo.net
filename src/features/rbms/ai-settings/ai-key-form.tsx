@@ -8,7 +8,7 @@ import { AI_FORM_LIMIT } from '@entities/rbms/ai/ai.schema'
 import { BusyButton } from '@shared/ui/busy-button'
 import { FormField } from '@shared/ui/form-field'
 
-export type AiKeyFormProps = {
+type AiKeyFormProps = {
     inputRef: RefObject<HTMLInputElement | null>
     inputId: string
     label: string

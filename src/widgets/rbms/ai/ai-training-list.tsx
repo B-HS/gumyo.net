@@ -14,7 +14,7 @@ import { EmptyState } from '@shared/ui/empty-state'
 import { formatCount } from '@shared/ui/format-count'
 import { AiTrainingRemovalDialog } from '@widgets/rbms/ai/ai-training-removal-dialog'
 
-export type AiTrainingListProps = { charts: readonly AiTrainingChart[] }
+type AiTrainingListProps = { charts: readonly AiTrainingChart[] }
 
 const MS_PER_SECOND = 1000
 
