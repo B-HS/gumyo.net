@@ -1,6 +1,6 @@
 /**
  * Crawlers that collect text for training AI models. The ones that look for pages to cite in an answer are left out on purpose.
- * `deploy/nginx/app.example.conf` turns away the same names.
+ * `deploy/nginx/app.example.conf` holds the same names to the same pace.
  */
 export const AI_TRAINING_CRAWLERS = [
     'GPTBot',
@@ -15,5 +15,4 @@ export const AI_TRAINING_CRAWLERS = [
     'MistralAI-Training',
 ]
 
-/** Names that only robots.txt knows. Their owners crawl under the name of the search engine. */
-export const AI_TRAINING_TOKENS = ['Google-Extended', 'Applebot-Extended']
+export const AI_TRAINING_CRAWL_DELAY_SECONDS = 60

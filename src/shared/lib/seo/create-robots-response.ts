@@ -1,9 +1,7 @@
 import type { MetadataRoute } from 'next'
-import { AI_TRAINING_CRAWLERS, AI_TRAINING_TOKENS } from '@shared/lib/seo/ai-training-crawler.constant'
+import { AI_TRAINING_CRAWL_DELAY_SECONDS, AI_TRAINING_CRAWLERS } from '@shared/lib/seo/ai-training-crawler.constant'
 
-type RobotsRule = Extract<MetadataRoute.Robots['rules'], unknown[]>[number]
-
-const AI_TRAINING_RULE: RobotsRule = { userAgent: [...AI_TRAINING_CRAWLERS, ...AI_TRAINING_TOKENS], disallow: '/' }
+const ANY_CRAWLER = '*'
 
 const toList = <T>(value: T | T[] | undefined) => {
     if (value === undefined) return []
@@ -12,10 +10,16 @@ const toList = <T>(value: T | T[] | undefined) => {
 
 const toLines = (name: string, value: string | string[] | undefined) => toList(value).map((item) => `${name}: ${item}`)
 
-/** Every site turns away the crawlers that train AI models. */
+/** The crawlers that train AI models follow the common rules of every site at a slow pace. */
 export const createRobotsResponse = ({ rules, sitemap, host }: MetadataRoute.Robots) => {
-    const groups = [...toList(rules), AI_TRAINING_RULE].map(({ userAgent, allow, disallow, crawlDelay }) => [
-        ...toLines('User-Agent', userAgent ?? '*'),
+    const commonRules = toList(rules).filter(({ userAgent = ANY_CRAWLER }) => userAgent === ANY_CRAWLER)
+    const aiTrainingRules = commonRules.map((rule) => ({
+        ...rule,
+        userAgent: AI_TRAINING_CRAWLERS,
+        crawlDelay: AI_TRAINING_CRAWL_DELAY_SECONDS,
+    }))
+    const groups = [...toList(rules), ...aiTrainingRules].map(({ userAgent, allow, disallow, crawlDelay }) => [
+        ...toLines('User-Agent', userAgent ?? ANY_CRAWLER),
         ...toLines('Allow', allow),
         ...toLines('Disallow', disallow),
         ...toLines('Crawl-delay', crawlDelay?.toString()),
