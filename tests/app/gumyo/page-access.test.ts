@@ -8,7 +8,7 @@ import { listPageRoutes } from '@tests/support/gumyo/list-page-routes'
 
 const SOURCE_ROOT = join(import.meta.dir, '../../../src')
 const ACCESS_CALL = /(?:export default|const (\w+) =) withConsoleAccess(?:<[^(]*>)?\(\s*\{([^}]*)\}/
-const PUBLIC_ROUTES = ['/[...rest]', '/admin/login', '/manage/login', '/policy']
+const PUBLIC_ROUTES = ['/', '/[...rest]', '/admin/login', '/manage/login', '/policy']
 const DETAIL_PERMISSIONS: Record<string, string> = { '/admin/users/[userId]': 'user:get' }
 const SECTIONS: readonly ConsoleSection[] = ['admin', 'manage']
 

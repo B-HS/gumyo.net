@@ -21,6 +21,10 @@ const { SITE_PROXY_CONFIG } = await import('@shared/proxy/site-proxy-config')
 
 const SERVER_ORIGIN = 'http://localhost:3000'
 const NOT_FOUND_PATH = '/sites'
+const NOT_FOUND_PATHS_WITH_NONCE = new Map([
+    ['gumyo.net', '/sites/gumyo/not-found'],
+    ['trend.gumyo.net', '/sites/trender/not-found'],
+])
 
 const HOME_PATHS = {
     'bms.hyuns.uk': '/sites/rbms/ko',
@@ -222,7 +226,9 @@ describe('로그인 API', () => {
     )
 
     test('쓰는 화면이 없는 세션 목록은 모든 사이트에서 404 다', () => {
-        HUB_LOGIN_HOSTS.forEach((host) => expect(getRewrittenPath(send(host, '/api/auth/list-sessions'))).toBe(NOT_FOUND_PATH))
+        HUB_LOGIN_HOSTS.forEach((host) =>
+            expect(getRewrittenPath(send(host, '/api/auth/list-sessions'))).toBe(NOT_FOUND_PATHS_WITH_NONCE.get(host) ?? NOT_FOUND_PATH),
+        )
     })
 
     test.each(['link-social', 'list-accounts', 'update-user', 'callback/google'])('계정 화면이 쓰는 %s 는 그대로 넘긴다', (path) => {
@@ -625,6 +631,20 @@ describe('머리글', () => {
         })
         expect(['x-nonce', 'content-security-policy', 'x-request-path'].map((name) => getForwardedHeader(other, name))).toEqual([null, null, '/'])
     })
+
+    test.each(['/%E9', '/sites', '/sites/blog', '/api/auth/list-sessions'])(
+        'nonce 를 쓰는 사이트는 막은 주소 %s 의 404 에도 nonce 를 싣는다',
+        (path) => {
+            NOT_FOUND_PATHS_WITH_NONCE.forEach((notFoundPath, host) => {
+                const response = send(host, path, { 'x-nonce': 'forged' })
+                const policy = response.headers.get('content-security-policy')
+
+                expect(getRewrittenPath(response)).toBe(notFoundPath)
+                expect(policy).toContain(`'nonce-${getForwardedHeader(response, 'x-nonce')}'`)
+                expect(getForwardedHeader(response, 'content-security-policy')).toBe(policy)
+            })
+        },
+    )
 
     test('gumyo 는 점이 든 일정 번호의 화면에도 nonce 를 싣는다', () => {
         const response = send('gumyo.net', '/manage/calendar/events/a%40google.com')

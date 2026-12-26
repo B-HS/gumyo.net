@@ -789,6 +789,7 @@
                 "idRequired": "아이디를 입력하세요",
                 "idMin": "아이디는 {min}자 이상이어야 합니다",
                 "idPattern": "영문·숫자·-·_ 만 사용할 수 있습니다",
+                "idReserved": "이 아이디는 사용할 수 없습니다. 다른 아이디를 입력하세요",
                 "emailInvalid": "이메일 형식이 올바르지 않습니다",
                 "nameRequired": "표시 이름을 입력하세요",
                 "passwordMin": "비밀번호는 {min}자 이상이어야 합니다",

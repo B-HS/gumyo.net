@@ -21,6 +21,7 @@ type SiteProxyConfig = {
     hubApiPrefix?: `/api/${string}`
     /** Paths outside `/api` that the hub answers as well. They go below `hubApiPrefix` as they are. */
     hubFilePattern?: RegExp
+    /** Whether the CSP has a nonce. A page made at build time has none, so the site draws its own 404 for a refused path, and it needs a `page.tsx` for `/`. */
     hasNonce?: boolean
     hasSubdomainsOutsideApp?: boolean
     /** Whether the pages of the site manage users through the login API of the hub. */

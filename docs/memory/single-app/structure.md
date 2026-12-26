@@ -388,7 +388,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - `use-site-pathname.ts` 는 사이트 경로와 함께 주소에서 숨기는 기본 언어도 뗀다. 정적 화면의 서버 경로는 `/sites/scan-cropper/en/...` 이고 브라우저의 주소에는 `/en` 이 없다. 사이트 경로만 떼면 hydration 오류가 난다.
 - 서버 코드는 `revalidate-site-path.ts` 를 쓴다. 언어 경로가 있는 사이트는 `/sites/trip/[locale]/(shell)/...` 같은 경로 형식과 `page` 를 넘겨 모든 언어를 함께 갱신한다. 괄호로 묶은 폴더 이름도 적는다. 빠뜨리면 오류 없이 갱신되지 않는다.
 - `next/navigation` 의 `usePathname` 과 `next/cache` 의 `revalidatePath` 를 위 두 파일 밖에서 가져오면 ESLint 오류로 막는다.
-- 없는 주소는 사이트의 `[...rest]/page.tsx` 가 `notFound()` 를 부르고 그 사이트의 `not-found.tsx` 가 그린다. 언어 경로가 있으면 `[locale]/[...rest]` 다. `[...rest]` 는 첫 화면을 받지 않으므로 첫 화면이 없는 사이트의 `/` 는 전역 404 다.
+- 없는 주소는 사이트의 `[...rest]/page.tsx` 가 `notFound()` 를 부르고 그 사이트의 `not-found.tsx` 가 그린다. 언어 경로가 있으면 `[locale]/[...rest]` 다. `[...rest]` 는 첫 화면을 받지 않으므로 첫 화면이 없는 gumyo 는 `page.tsx` 에서도 `notFound()` 를 부른다.
+- CSP 에 nonce 를 쓰는 사이트(`hasNonce`: gumyo, trender)에는 미리 만든 화면을 보내지 않는다. nonce 는 요청마다 다르고 빌드 때 만든 HTML 에는 넣을 수 없어 스크립트가 모두 막힌다. 인코딩이 깨진 주소, `/sites/*`, 닫아 둔 `/api/auth` 의 주소는 다른 사이트에서는 전역 404 이고, 이 두 사이트에서는 proxy 가 요청 머리글과 함께 자기 `[...rest]` 로 보낸다. `/` 에 `page.tsx` 가 없으면 전역 404 가 나온다. `check-sites.ts` 가 404 의 스크립트마다 nonce 가 있는지 본다.
 - `notFound()` 로 나온 404 는 상태와 제목만 서버에서 오고 본문은 브라우저가 그린다. Next 의 동작이다. 브라우저가 그릴 때는 `not-found.tsx` 의 제목을 쓰지 않으므로 `[...rest]/page.tsx` 가 같은 메타데이터를 다시 내보낸다.
 - root layout 이 부른 `notFound()` 는 사이트의 `not-found.tsx` 까지 오지 않고 `src/app/not-found.tsx` 가 그린다. 언어 처리를 건너뛰는 점이 있는 주소와 resume 의 모르는 언어가 여기에 든다. root layout 의 `generateMetadata` 에서는 `notFound()` 를 부르지 않는다. 부르면 이 404 의 제목이 빈다. 제목은 `check-sites.ts` 가 검사한다.
 - 개발 서버의 404 에서는 콘솔에 script 태그 오류가 나온다. 운영 빌드에서는 나오지 않는다.

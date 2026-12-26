@@ -56,6 +56,8 @@ const SITE_DOCUMENTS: Partial<Record<SiteId, Partial<SiteDocument>>> = {
     'trip': { theme: { ...DEFAULT_THEME, hasHotkey: true } },
 }
 
+const NONCE_SOURCE = /'nonce-([^']+)'/
+const SCRIPT_TAG = /<script[^>]*>/g
 const FLIGHT_CHUNK = /self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g
 const SITE_HTML = /"html",null,\{"lang":"([^"]*)"[^{}]*"data-palette":"([^"]*)"[^{}]*"data-theme":"([^"]*)","className":"[^$"]/
 const PROVIDER_THEME = /,null,\{"theme":(null|\{[^{}]*\}|"\$[^"]*")/
@@ -98,6 +100,15 @@ const checkHeaders = (site: SiteId | null, isProduction: boolean, label: string,
     check(headers.has(CSP) === SITES_WITH_CSP.includes(site), `${label}: CSP 가 ${headers.get(CSP)}`)
 }
 
+const readNonce = ({ headers }: Response) => NONCE_SOURCE.exec(headers.get(CSP) ?? '')?.[1]
+
+const checkScripts = (label: string, response: Response, html: string) => {
+    const nonce = readNonce(response)
+    const scripts = html.match(SCRIPT_TAG) ?? []
+    const isAllowed = nonce === undefined || (scripts.length > 0 && scripts.every((script) => script.includes(`nonce="${nonce}"`)))
+    check(isAllowed, `${label}: CSP 의 nonce 가 없는 스크립트가 있다`)
+}
+
 const checkHost = async (site: SiteId, host: string) => {
     const { defaultLocale, localePathPrefix, name, origin } = getSiteConfig(site)
     const isProduction = new URL(origin).hostname === host
@@ -111,6 +122,10 @@ const checkHost = async (site: SiteId, host: string) => {
     check(missing.status === 404 && title.endsWith(`| ${SITE_TITLE_NAMES[site] ?? name}`), `${host}${missingPath}: ${missing.status} "${title}"`)
     check(html.includes(robotsMeta), `${host}${missingPath}: ${robotsMeta} 가 없다`)
     checkHeaders(site, isProduction, `${host}${missingPath}`, missing)
+    checkScripts(`${host}${missingPath}`, missing, html)
+
+    const home = await send(host, '/')
+    checkScripts(`${host}/`, home, await home.text())
 
     const isMoved = (path: string) => SITES_WITH_REQUIRED_PREFIX.includes(site) && !path.includes('.')
     for (const path of MISSING_PATHS.filter((path) => !isMoved(path))) {
@@ -123,6 +138,7 @@ const checkHost = async (site: SiteId, host: string) => {
         const response = await send(host, path)
         check(response.status === 404, `${host}${path}: ${response.status}`)
         checkHeaders(site, isProduction, `${host}${path}`, response)
+        checkScripts(`${host}${path}`, response, await response.text())
     }
 
     const slash = await send(host, `${MISSING_PATH}/`)
@@ -134,8 +150,11 @@ const checkHost = async (site: SiteId, host: string) => {
 
     for (const path of ['/sites', getSiteRoot(site), getSiteRoot(otherSite), `${getSiteRoot(otherSite)}/robots.txt`]) {
         const response = await send(host, path)
-        const internalTitle = readTitle(await response.text())
-        check(response.status === 404 && !internalTitle.includes('|'), `${host}${path}: ${response.status} "${internalTitle}"`)
+        const internalHtml = await response.text()
+        const internalTitle = readTitle(internalHtml)
+        const isOwnNotFound = readNonce(response) === undefined ? !internalTitle.includes('|') : internalTitle === title
+        check(response.status === 404 && isOwnNotFound, `${host}${path}: ${response.status} "${internalTitle}"`)
+        checkScripts(`${host}${path}`, response, internalHtml)
     }
 
     const robots = await send(host, '/robots.txt')

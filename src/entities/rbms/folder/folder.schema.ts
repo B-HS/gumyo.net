@@ -91,7 +91,10 @@ export const isFolderId = (value: string) => FOLDER_ID_PATTERN.test(value)
 
 export const isFolderMd5 = (value: string) => MD5_PATTERN.test(value)
 
-const clipText = (value = '') => [...value].slice(0, FOLDER_LIMIT.TEXT_COPY_MAX).join('')
+const clipText = (value = '', maxLength: number = FOLDER_LIMIT.TEXT_COPY_MAX) => [...value].slice(0, maxLength).join('')
+
+/** Cuts a text that nobody typed to the limit of a description. The server counts Unicode characters, not UTF-16 units. */
+export const clipFolderDescription = (value: string) => clipText(value, FOLDER_LIMIT.DESCRIPTION_MAX)
 
 /** Builds the request for a chart that is not in the folder yet. An invalid sha256 is left out, and copied text is cut to the limit of the server. */
 export const toNewFolderItem = ({ md5, sha256, title, artist, note = '' }: FolderItemInput): FolderItemInput => ({

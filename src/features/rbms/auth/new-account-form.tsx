@@ -9,7 +9,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { FieldGroup } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
-import { DISPLAY_NAME_MAX_LENGTH, LOGIN_ID_MAX_LENGTH, LOGIN_ID_MIN_LENGTH } from '@features/rbms/auth/account-limit.constant'
+import { DISPLAY_NAME_MAX_LENGTH, LOGIN_ID_MAX_LENGTH, LOGIN_ID_MIN_LENGTH, RESERVED_LOGIN_ID } from '@features/rbms/auth/account-limit.constant'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@shared/constants/auth'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
@@ -51,7 +51,8 @@ export const NewAccountForm: FC<NewAccountFormProps> = ({
                 .string()
                 .min(LOGIN_ID_MIN_LENGTH, t('errors.idMin', { min: LOGIN_ID_MIN_LENGTH }))
                 .max(LOGIN_ID_MAX_LENGTH, t('errors.idMax', { max: LOGIN_ID_MAX_LENGTH }))
-                .regex(LOGIN_ID_PATTERN, t('errors.idPattern')),
+                .regex(LOGIN_ID_PATTERN, t('errors.idPattern'))
+                .refine((id) => id.toLowerCase() !== RESERVED_LOGIN_ID, t('errors.idReserved')),
             email: hasEmail ? z.email(t('errors.emailInvalid')) : z.string(),
             name: z
                 .string()
