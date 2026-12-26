@@ -57,6 +57,17 @@ describe('읽은 자료', () => {
         expect(readUrls()).toEqual(['/api/tables'])
     })
 
+    test('차트의 답에는 그 곡을 실은 난이도표가 있다', async () => {
+        const leaderboard = {
+            chart: null,
+            ranking: [],
+            tables: [{ table_id: 'insane1', name: '표', symbol: '★', level: '12', level_index: 11 }],
+        }
+        respond(createDataResponse(leaderboard))
+
+        expect(await run(chartLeaderboardQueryOptions('h', { include_scratch_auto: true }))).toEqual(leaderboard)
+    })
+
     test('쪽 정보를 함께 준다', async () => {
         respond(Response.json({ success: true, data: [], pagination: PAGINATION }))
 
@@ -121,7 +132,7 @@ describe('부르는 주소', () => {
     test('참과 거짓은 글자로 쓰고 빈 조건은 뺀다', async () => {
         respond(Response.json({ success: true, data: [], pagination: PAGINATION }))
         await run(chartSearchQueryOptions({ q: '', mode: undefined, level: 0, sort: 'level', page: 1, limit: 20 }))
-        respond(createDataResponse({ chart: null, ranking: [] }))
+        respond(createDataResponse({ chart: null, ranking: [], tables: [] }))
         await run(chartLeaderboardQueryOptions('h', { include_scratch_auto: false }))
 
         expect(readUrls()).toEqual([

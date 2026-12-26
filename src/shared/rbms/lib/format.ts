@@ -21,6 +21,8 @@ export const formatHoursMinutes = (ms: number) => {
     return `${Math.floor(totalMinutes / MINUTES_PER_HOUR)}:${String(totalMinutes % MINUTES_PER_HOUR).padStart(MINUTE_DIGITS, '0')}`
 }
 
+export const formatBpmRange = (minBpm: number, maxBpm: number) => (minBpm === maxBpm ? String(minBpm) : `${minBpm}–${maxBpm}`)
+
 export const getMaxExScore = (totalNotes: number) => totalNotes * EX_SCORE_PER_NOTE
 
 /** Names a chart. One without uploaded metadata shows `untitledLabel` and the start of its hash, so its link is never empty. */

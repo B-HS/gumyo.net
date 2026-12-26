@@ -666,7 +666,8 @@
                 "all": "전체",
                 "submit": "검색",
                 "modeLabel": "모드",
-                "sortLabel": "정렬"
+                "sortLabel": "정렬",
+                "columnsLabel": "보이는 열"
             },
             "sort": {
                 "title": "제목 순",

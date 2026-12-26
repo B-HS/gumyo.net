@@ -51,6 +51,15 @@ test('보일 단위가 없으면 아무것도 그리지 않는다', () => {
     expect(container.childElementCount).toBe(0)
 })
 
+test('단위의 이름은 자리가 모자라면 잘리지 않고 줄을 바꾼다', () => {
+    render(<DanBadgeList dans={[{ system: 'genoside2018_sp', name: 'GENOSIDE 2018 SP', label: '二段', assisted: false }]} />)
+    const { classList } = screen.getByText('GENOSIDE 2018 SP 二段')
+
+    expect(classList.contains('whitespace-normal')).toBe(true)
+    expect(classList.contains('whitespace-nowrap')).toBe(false)
+    expect(classList.contains('h-5')).toBe(false)
+})
+
 test('어시스트로 얻은 단위는 설명을 단다', () => {
     render(<DanBadgeList dans={[{ system: 'stella', name: 'Stella', label: 'A-st3', assisted: true }]} />)
 

@@ -666,7 +666,8 @@
                 "all": "All",
                 "submit": "Search",
                 "modeLabel": "Mode",
-                "sortLabel": "Sort"
+                "sortLabel": "Sort",
+                "columnsLabel": "Shown columns"
             },
             "sort": {
                 "title": "By title",

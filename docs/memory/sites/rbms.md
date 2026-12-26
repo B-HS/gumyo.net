@@ -73,7 +73,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 0. 함께 쓰는 조각(끝남) | 없음 | 없음 | `add-to-folder-menu` 의 자리 | 아래 "함께 쓰는 조각" 의 폴더 | `pages.shared`, `pages.scratchAuto`, `pages.lamp`, `pages.dan` |
 | 1. 난이도표(끝남) | `/tables`, `/tables/<이름>` | `tables` | `table` | `table` | `browse.table`, `pages.table` |
-| 2. 차트와 순위 | `/search`, `/charts/<해시>`, `/leaderboards`, `/replays/<id>` | `search`, `charts`, `leaderboards`, `replays` | 같은 이름 | `replay-waterfall` | `browse.{search,chart,leaderboard,replay}` |
+| 2. 차트와 순위(끝남) | `/search`, `/charts/<해시>`, `/leaderboards`, `/replays/<id>` | `search`, `charts`, `leaderboards`, `replays` | 같은 이름 | `replay-waterfall` | `browse.{search,chart,leaderboard,replay}` |
 | 3. 플레이어와 코스 | `/players/<아이디>`, `/courses`, `/courses/<해시>` | `players`, `courses` | `player`, `course` | `rating`, `course` | `browse.{player,course}`, `pages.course` |
 | 4. 로그인과 안내 | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |
 | 5. 폴더 | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
@@ -88,9 +88,14 @@
 - 원본의 `shell-page`, `shell-page-loading`, `panel-card`, `empty-state`, `load-error-state`, `not-found-notice`, `confirm-action`, `form-dialog`, `pager`, `filter-bar` 는 옮기지 않는다. `PageFrame`, `Section`, `EmptyState`, `LoadError`, `NotFoundNotice`, `ConfirmDialog`, `SubmitDialog`, `PageNav`, `FilterBar` 를 쓴다.
 - 사이드바의 메뉴 아래에 넣는 패널(표 정보, 폴더 안내, 가이드 목차)은 `src/features/app-shell/shell-sidebar-portal.tsx` 로 그린다.
 
-화면을 옮기며 정할 것과 서버를 기다리는 것:
+2 를 옮기며 정한 것:
 
-- 차트 화면의 "수록된 난이도표" 는 `/fe/charts/{해시}/leaderboard` 의 답에 더하기로 했다. 서버에 생기면 `chart.schema.ts` 에 넣는다.
+- 차트 화면의 "수록된 난이도표" 는 `/fe/charts/{해시}/leaderboard` 의 `tables` 다. 원본처럼 `insane1` 만 나온다. 레벨의 닻은 `src/shared/rbms/lib/level-anchor-id.ts` 의 `getLevelAnchorId(level, level_index)` 이고 난이도표의 화면도 같은 함수를 쓴다.
+- 차트, 리플레이, 검색, 순위의 경로는 `route.ts` 에 있다. 차트의 링크에는 sha256 을 쓴다.
+- 없는 자료의 404 는 `src/shared/rbms/query/fetch-query-or-not-found.ts` 로 한다. 읽지 못한 것은 서버에서 넘기고 브라우저가 다시 읽어 `RbmsLoadError` 를 보인다. 브라우저가 404 를 받으면(`isNotFoundError`) `not-found.tsx` 와 같은 조각을 그린다.
+- 404 때문에 `loading.tsx` 를 쓰지 못한다. 대신 `PageFrame` 의 내용을 `PageContent` 로 감싸고 줄의 링크에 `RowLink` 를 쓴다. 다음 화면을 기다리는 동안 내용이 흐려진다.
+- 검색의 답을 기다리는 동안 다른 조건이나 열을 바꾸면 앞에서 고른 조건이 사라진다. 원본과 같아서 고치지 않았다.
+- 검색과 순위의 주소에는 기본값을 쓰지 않는다. 틀린 값은 기본값으로 읽는다. 순위의 전 정렬 이름(`total_plays`, `rank_points`)은 지금 이름으로 바꿔 읽는다. 검색의 `cols` 는 서버에 다시 묻지 않고 주소만 바꾼다.
 
 ## 함께 쓰는 조각
 
@@ -106,14 +111,16 @@
 | SCRATCH AUTO | `scratch-auto/scratch-auto-badge`, `scratch-auto-toggle` | 스위치의 `placement` 는 `FilterBar` 안이면 `filter`, `Section` 의 `end` 면 `section` 이다. 주소의 값은 `scratch-auto-param.ts` 로 읽고 쓴다 |
 | 표 | `data-table/data-table`, `deferred-data-table` | 아래 |
 | 가까워지면 그리기 | `deferred-mount/deferred-mount` | 아래 |
-| 단위 | `dan/dan-badge-list`, `dan-badge` | 플레이어의 단위는 `readDisplayedDans(extra)` 로 읽는다 |
+| 단위 | `dan/dan-badge-list`, `dan-badge` | 플레이어의 단위는 `readDisplayedDans(extra)` 로 읽는다. 자리가 좁으면 배지 안에서 줄을 바꾼다 |
 | 날마다의 플레이 시간 | `play-days/play-day-chart` | 이름과 날짜 문구는 부르는 쪽이 넘긴다. 날짜별 표는 `DataTable` 로 만든다 |
 | 시각 | `epoch-time/epoch-time` | 서버의 정수 밀리초를 그대로 넘긴다. 모양은 `Timestamp` 와 같다 |
 | AI 사용량 | `ai-usage/ai-usage-meter`, `ai-token-usage-line` | 한도가 없으면 `limit={null}` 이다 |
 | AI 의 약점 목록 | `ai-weakness/ai-weakness-list`, `ai-sample-badge` | 링크를 보이려면 `getFolderHref`, `getTrainingHref` 를 넘긴다. 밀도 한계의 최근 30일 변화는 원본(`0.30000000000000004 NPS`)과 달리 부호를 붙여 소수 한 자리(`+0.3 NPS`)로 쓴다 |
 | AI 에 물을 자료가 모자람 | `ai-data-notice/ai-data-notice` | 답의 `notice.need` 를 넘긴다 |
 | 구역 아래의 설명 | `section-footnote/section-footnote` | 글과 링크를 `children` 으로 넘긴다. 위의 선은 조각이 그린다 |
-| 조회 실패 | `load-error/rbms-load-error` | 공통 `LoadError` 에 다시 시도의 문구만 넣은 것이다. 화면 전체면 `variant='page'` 다 |
+| 조회 실패 | `load-error/rbms-load-error` | 공통 `LoadError` 에 다시 시도의 문구와 요청이 실패했다는 설명을 넣은 것이다. 화면 전체면 `variant='page'` 다. `nextFocusRef` 에 `PageContent` 의 ref 를 넘기면 다시 시도한 뒤에도 키보드의 초점이 남는다 |
+| 화면의 내용 | `page-content/page-content` | `PageFrame` 의 내용 전체를 감싼다. 같은 화면의 링크나 쪽 이동이 답을 기다리면 흐려진다 |
+| 줄 안의 링크 | `row-link/row-link` | 표와 목록의 줄에서 다른 화면으로 가는 링크다. 미리 요청하지 않는다. 미리 요청하면 보이는 줄마다 hub 를 읽는다 |
 | 쪽 이동의 문구 | `page-nav/use-page-nav-labels` | `PageNav` 의 `labels` 에 넘긴다. `linkComponent` 에는 `@shared/i18n/navigation` 의 `Link` 를 준다 |
 
 원본의 이름으로 찾을 때:
@@ -144,7 +151,7 @@
 ```tsx
 const columns: DataTableColumn<Row>[] = [
     { key: 'rank', label: t('columns.rank'), width: 56, align: 'end', isMono: true, renderCell: (_row, index) => index + 1 },
-    { key: 'player', label: t('columns.player'), isFlexible: true, renderCell: (row) => <Link href={getPlayerPath(row.player.id)}>{row.player_name}</Link> },
+    { key: 'player', label: t('columns.player'), isFlexible: true, renderCell: (row) => <RowLink href={getPlayerPath(row.player.id)}>{row.player_name}</RowLink> },
     { key: 'played_at', label: t('columns.playedAt'), width: 144, align: 'end', hideBelow: 'md', renderCell: (row) => <EpochTime value={row.played_at} /> },
 ]
 
