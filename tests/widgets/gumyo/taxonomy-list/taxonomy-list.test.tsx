@@ -97,7 +97,7 @@ test('추가한 이름의 번호가 표에 있으면 이미 있는 이름이라�
     expect(await within(dialog).findByText(DUPLICATE_TEXT)).toBeTruthy()
 
     submitName(dialog, '새 이름', '추가')
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('dialog') === null).toBe(true))
     expect(createCategoryAction.mock.calls.map(([name]) => name)).toEqual(['일상', '새 이름'])
 })
 
