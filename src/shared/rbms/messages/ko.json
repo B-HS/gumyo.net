@@ -745,7 +745,10 @@
                 "emailInvalid": "이메일 형식이 올바르지 않습니다",
                 "nameRequired": "표시 이름을 입력하세요",
                 "passwordMin": "비밀번호는 {min}자 이상이어야 합니다",
-                "passwordMismatch": "비밀번호가 일치하지 않습니다"
+                "passwordMismatch": "비밀번호가 일치하지 않습니다",
+                "idMax": "아이디는 {max}자 이하여야 합니다",
+                "nameMax": "표시 이름은 {max}자 이하여야 합니다",
+                "passwordMax": "비밀번호는 {max}자 이하여야 합니다"
             },
             "fields": {
                 "id": "아이디",
@@ -760,7 +763,31 @@
             "signup": "가입",
             "toSignup": "계정이 없으신가요? 가입",
             "toLogin": "이미 계정이 있으신가요? 로그인",
-            "guideHint": "게임 안에서 계정을 연결하는 방법은 <guide>가이드</guide>에 있습니다."
+            "guideHint": "게임 안에서 계정을 연결하는 방법은 <guide>가이드</guide>에 있습니다.",
+            "showPassword": "비밀번호 보기",
+            "hidePassword": "비밀번호 숨기기",
+            "loggingIn": "로그인하는 중",
+            "signingUp": "계정을 만드는 중",
+            "loginFailed": "로그인하지 못했습니다",
+            "signupFailed": "계정을 만들지 못했습니다",
+            "socialDivider": "또는",
+            "socialContinue": "{provider}로 계속하기",
+            "socialRedirecting": "이동하는 중",
+            "socialHint": "GitHub나 Google이 없어도 됩니다. 처음 들어오면 게임 계정을 연결하거나 새로 만듭니다.",
+            "connect": {
+                "identitySection": "지금 로그인한 GitHub·Google 계정",
+                "connectedSection": "연결된 게임 계정",
+                "connectedDescription": "이 GitHub·Google 로그인에는 {id} 계정이 연결되어 있습니다.",
+                "continue": "계속하기",
+                "linkSection": "쓰던 게임 계정 연결",
+                "linkDescription": "R-BMS 계정이 있으면 아이디와 비밀번호를 한 번 넣어 연결합니다. 기록은 그대로이고, 다음부터 GitHub나 Google로도 로그인할 수 있습니다.",
+                "linkSubmit": "게임 계정 연결",
+                "linking": "게임 계정을 연결하는 중",
+                "linkFailed": "게임 계정을 연결하지 못했습니다",
+                "createSection": "게임 계정 새로 만들기",
+                "createDescription": "R-BMS 가 처음이면 새로 만듭니다. 아이디는 순위에 표시되는 플레이어 ID 이고, 게임에서도 이 아이디와 비밀번호로 로그인합니다.",
+                "createSubmit": "게임 계정 만들기"
+            }
         },
         "chart": {
             "pageTitle": "차트",
@@ -1226,7 +1253,18 @@
         },
         "auth": {
             "signInFailed": "아이디 또는 비밀번호가 올바르지 않습니다.",
-            "signOutFailed": "로그아웃하지 못했습니다. 잠시 후 다시 시도하세요."
+            "signOutFailed": "로그아웃하지 못했습니다. 잠시 후 다시 시도하세요.",
+            "signInBanned": "이용이 정지된 계정입니다.",
+            "signedOutMeanwhile": "로그인이 끝났습니다. 다시 로그인해 주세요.",
+            "viewerChanged": "다른 창에서 로그인한 사람이 바뀌어 처리하지 않았습니다. 지금 로그인한 계정을 확인해 주세요.",
+            "tooManyAttempts": "이 계정에 틀린 비밀번호가 여러 번 들어왔습니다. {unit, select, second {{count}초} minute {{count}분} hour {{count}시간} other {잠시}} 후 다시 시도해 주세요.",
+            "networkError": "서버에 연결하지 못했습니다. 네트워크 연결을 확인해 주세요.",
+            "cookiesBlocked": "브라우저가 쿠키를 막았거나 로그인하는 데 너무 오래 걸렸습니다. 쿠키를 허용한 뒤 다시 시도해 주세요.",
+            "socialCancelled": "GitHub·Google 로그인을 취소했습니다.",
+            "socialNotLinked": "다른 방법(GitHub 또는 Google)으로 이미 쓰고 있는 이메일입니다. 처음에 쓴 방법으로 로그인해 주세요.",
+            "socialEmailMissing": "GitHub나 Google에서 인증된 이메일을 확인하지 못했습니다. 이메일 제공에 동의했는지 확인해 주세요.",
+            "socialFailed": "GitHub·Google 로그인을 끝내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+            "socialUnavailable": "지금은 GitHub·Google 로그인을 시작할 수 없습니다. 잠시 후 다시 시도해 주세요."
         },
         "state": {
             "requestFailed": "요청이 실패했습니다. 잠시 후 다시 시도하세요.",
@@ -1357,6 +1395,10 @@
                 "title": "가입",
                 "metaDescription": "R-BMS 계정을 만듭니다.",
                 "description": "R-BMS 계정을 만듭니다. 아이디는 순위에 표시되는 플레이어 ID 로 쓰입니다."
+            },
+            "connect": {
+                "title": "게임 계정 연결",
+                "description": "이 사이트에서 쓸 R-BMS 계정 정하기"
             },
             "notFound": {
                 "title": "찾을 수 없음",

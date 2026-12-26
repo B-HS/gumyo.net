@@ -34,6 +34,12 @@
 
 - 세션 쿠키는 `__Host-rbms.session` 하나이고 들어오는 길은 둘이다. 게임의 아이디와 비밀번호(`useSignIn`, `useSignUp`)와, hub 의 GitHub 와 Google(`createHubSignInPath`)이다.
 - hub 로 들어온 사람에게는 게임 계정이 없을 수 있다. 세션의 `loginId` 가 `null` 이다. 이때 내 자료를 읽으면 409 `GAME_ACCOUNT_REQUIRED` 이므로 먼저 `/connect` 로 보낸다.
+- `/login` 은 게임의 아이디와 비밀번호가 먼저 나오고 GitHub 와 Google 은 그 아래에 있다. 둘 다 없는 사람이 많다. 이름과 비밀번호의 길이는 `src/features/rbms/auth/account-limit.constant.ts` 와 공통 상수에 있다.
+- `/connect` 는 GitHub 나 Google 로 처음 들어온 사람이 게임 계정을 잇거나 만드는 화면이다. hub 가 `?next=` 를 붙여 보낸다. 비로그인은 `/login` 으로, 게임 비밀번호로 들어온 사람은 `/settings` 로, 이미 이은 사람은 `next` 로 보낸다. `next` 가 없으면 이어진 계정을 보인다.
+- 로그인, 가입, 잇기, 만들기가 끝나면 다음 화면을 문서로 연다. 앞의 사람으로 그린 화면과 미리 받아 둔 이동을 남기지 않기 위해서다. 가입한 뒤의 알림은 이름을 `localStorage` 에 잠깐 적어 두고 다음 화면의 셸(`SignedUpNotice`)이 띄운다.
+- 잇기와 만들기는 보내기 직전에 `requireSameUser` 로 세션을 다시 읽는다. 다른 창에서 사람이 바뀌었거나 로그인이 끝났으면 보내지 않고 알린 뒤 화면을 다시 읽는다.
+- `/connect` 의 401 은 틀린 비밀번호일 수도, 세션이 끝난 것일 수도 있다. 게임 비밀번호로 들어온 세션은 403 이다. 401, 403, 409 뒤에는 화면을 서버에서 다시 읽어 맞는 곳으로 보낸다.
+- 로그인하지 못한 이유의 문장은 `useSignInErrorMessage` 가 고른다. 403 을 정지로 읽는 것은 로그인(`getSignInMessage`)뿐이다. 주소의 모르는 `error` 값은 그대로 보이지 않는다.
 - 관리자는 hub 로 들어왔을 때만 된다. 화면은 page 마다 `requireUser` 나 `requireAdmin`(`src/entities/rbms/auth/session.server.ts`)을 부른다. layout 의 확인을 믿지 않는다.
 - hub 로그인의 실패는 `/login?error=<코드>` 로 온다. 틀린 비밀번호는 401 이고 `pages.auth.signInFailed` 를 보인다. 정지된 사람은 403, 너무 많이 틀리면 429 와 `details.reason` 의 `account_attempts` 다.
 - 비밀번호 바꾸기와 연결 끊기는 하루 안에 hub 로 로그인했을 때만 된다. 아니면 403 `SESSION_NOT_FRESH` 이고 `createHubSignInPath` 의 `isFresh` 로 다시 로그인하게 한다.
@@ -75,7 +81,7 @@
 | 1. 난이도표(끝남) | `/tables`, `/tables/<이름>` | `tables` | `table` | `table` | `browse.table`, `pages.table` |
 | 2. 차트와 순위(끝남) | `/search`, `/charts/<해시>`, `/leaderboards`, `/replays/<id>` | `search`, `charts`, `leaderboards`, `replays` | 같은 이름 | `replay-waterfall` | `browse.{search,chart,leaderboard,replay}` |
 | 3. 플레이어와 코스(끝남) | `/players/<아이디>`, `/courses`, `/courses/<해시>` | `players`, `courses` | `player`, `course` | `rating`, `course` | `browse.{player,course}`, `pages.course` |
-| 4. 로그인과 안내 | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |
+| 4. 로그인과 안내(끝남) | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |
 | 5. 폴더 | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
 | 6. 설정과 관리 | `/settings`, `/admin/builds`, `/admin/ai` | `settings`, `admin` | `settings`, `admin` | `ai-settings` | `settings`, `browse.admin` |
 | 7. 홈 | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |

@@ -129,9 +129,13 @@ test('보이는 단위를 바꾸면 프로필과 순위도 다시 읽는다', as
 
 test('게임 계정을 이으면 세션도 다시 읽는다', async () => {
     queryClient.setQueryData(RBMS_QUERY_KEY.AUTH.SESSION, null)
-    answer = () => createDataResponse({ id: 'hong', name: '홍', linked_at: 1, has_password: true })
-    await run(useLinkAccount, { id: 'hong', password: '비밀번호' })
+    const session = { user: { id: 'user-1', name: '홍', email: null, image: null, role: 'user', loginId: null } }
+    answer = () => (requests.length === 1 ? Response.json(session) : createDataResponse({ id: 'hong', name: '홍', linked_at: 1, has_password: true }))
+    await run(() => useLinkAccount('user-1'), { id: 'hong', password: '비밀번호' })
 
-    expect(requests[0]).toMatchObject({ method: 'POST', url: '/api/fe/account/link' })
+    expect(requests.map(({ method, url }) => [method, url])).toEqual([
+        ['GET', '/api/auth/get-session'],
+        ['POST', '/api/fe/account/link'],
+    ])
     expect(isStale(RBMS_QUERY_KEY.AUTH.SESSION)).toBe(true)
 })

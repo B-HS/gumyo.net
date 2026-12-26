@@ -1,10 +1,13 @@
 'use client'
 
+import { useQueryClient } from '@tanstack/react-query'
+import { useTranslations } from 'next-intl'
 import { z } from 'zod'
 import { ACCOUNT_API_PATH } from '@entities/rbms/account/account.query-options'
 import { linkedAccountSchema, type NewAccountInput, type NewPasswordInput } from '@entities/rbms/account/account.schema'
 import { sessionQueryOptions } from '@entities/rbms/auth/auth.query-options'
 import { type SignInInput } from '@entities/rbms/auth/auth.schema'
+import { requireSameUser, ViewerChangedError } from '@entities/rbms/auth/require-same-user'
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { sendRbms } from '@shared/rbms/api/rbms-request'
@@ -14,19 +17,28 @@ const { queryKey: SESSION_QUERY_KEY } = sessionQueryOptions()
 const LINK_API_PATH = `${ACCOUNT_API_PATH}/link`
 const CHANGED_QUERY_KEYS = [RBMS_QUERY_KEY.ACCOUNT.ALL, SESSION_QUERY_KEY]
 
-/** Links a game account to the user who signed in with GitHub or Google. Shows no toast. The form shows the failure. */
-export const useLinkAccount = () =>
-    useToastMutation({
-        mutationFn: (input: SignInInput) => sendRbms(LINK_API_PATH, createApiDataSchema(linkedAccountSchema), { method: 'POST', body: input }),
-        invalidate: CHANGED_QUERY_KEYS,
-    })
+const useGiveAccount = <Input extends SignInInput>(path: string, userId: string) => {
+    const t = useTranslations('pages.auth')
+    const queryClient = useQueryClient()
 
-/** Creates a game account for the user who signed in with GitHub or Google. Shows no toast. The form shows the failure. */
-export const useCreateAccount = () =>
-    useToastMutation({
-        mutationFn: (input: NewAccountInput) => sendRbms(ACCOUNT_API_PATH, createApiDataSchema(linkedAccountSchema), { method: 'POST', body: input }),
+    return useToastMutation({
+        mutationFn: async (input: Input) => {
+            await requireSameUser(queryClient, userId)
+            return sendRbms(path, createApiDataSchema(linkedAccountSchema), { method: 'POST', body: input })
+        },
+        toErrorMessage: (error) => (error instanceof ViewerChangedError ? t(error.isSignedOut ? 'signedOutMeanwhile' : 'viewerChanged') : undefined),
         invalidate: CHANGED_QUERY_KEYS,
     })
+}
+
+/**
+ * Links a game account to `userId`, who signed in with GitHub or Google. When somebody else is signed in by now, nothing is sent and a toast says so.
+ * Other failures show no toast. The form shows them.
+ */
+export const useLinkAccount = (userId: string) => useGiveAccount<SignInInput>(LINK_API_PATH, userId)
+
+/** Creates a game account for `userId`, who signed in with GitHub or Google. It fails in the same ways as `useLinkAccount`. */
+export const useCreateAccount = (userId: string) => useGiveAccount<NewAccountInput>(ACCOUNT_API_PATH, userId)
 
 /** Takes the game account off the user. It needs a recent sign-in, or else fails with `SESSION_NOT_FRESH`. Shows no toast. */
 export const useUnlinkAccount = () =>
