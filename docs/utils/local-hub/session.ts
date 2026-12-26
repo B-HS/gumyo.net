@@ -20,7 +20,7 @@ export const hasSession = async (slot: Slot, side: AppSide, role: SignedInRole) 
             ? hasSqliteSession(getSqlitePath(slot, side), token)
             : hasRow(`SELECT 1 FROM site_session WHERE token_hash = SHA2(${toSqlText(token)}, 256)`, databases.hub)
     }
-    if (site === 'trip') return hasRow(`SELECT 1 FROM trip_session WHERE token = ${toSqlText(token)}`, databases[side])
+    if (site === 'trip' && side === 'old') return hasRow(`SELECT 1 FROM trip_session WHERE token = ${toSqlText(token)}`, databases.old)
     if (site === 'trender' && side === 'old') return hasRow(`SELECT 1 FROM sessions WHERE id = ${toSqlText(token)}`, databases.old)
     if (site === 'rbms') return hasRow(`SELECT 1 FROM site_session WHERE token_hash = SHA2(${toSqlText(token)}, 256)`, databases.hub)
     return hasRow(`SELECT 1 FROM session WHERE token = ${toSqlText(token)}`, databases.hub)

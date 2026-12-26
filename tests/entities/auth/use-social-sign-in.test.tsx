@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { act, renderHook } from '@testing-library/react'
 import { useSocialSignIn } from '@entities/auth/use-social-sign-in'
 import { createLoginHref } from '@shared/lib/login-path'
-import { createTestAuthClient, createTestUsernameAuthClient } from '@tests/support/create-test-auth-client'
+import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 
 const HOME_PATH = '/'
 const { origin } = window.location
@@ -59,14 +59,6 @@ describe('요청', () => {
         await act(() => result.current.signIn('github'))
 
         expect(respond.mock.lastCall?.[1]).toMatchObject({ callbackURL: origin })
-    })
-
-    test('사용자명 플러그인을 쓰는 클라이언트도 받는다', async () => {
-        const result = renderSignIn({ client: createTestUsernameAuthClient(respond) })
-
-        await act(() => result.current.signIn('naver'))
-
-        expect(respond.mock.lastCall?.[1]).toMatchObject({ provider: 'naver' })
     })
 })
 

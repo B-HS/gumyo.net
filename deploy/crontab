@@ -1,3 +1,0 @@
-# 사이트마다 정기 작업을 한 줄씩 더한다. 시각은 UTC 이고 비밀 값은 적지 않고 서버의 환경변수 이름으로 읽는다
-# trip 의 AI 작업, 만료된 멱등 키와 쓰지 않는 업로드의 정리. 주소는 작업을 기다리지 않고 답한다. 200 이 아니면 시스템 기록에 남긴다
-* * * * * curl --fail --silent --show-error --max-time 30 --output /dev/null --header "Host: trip.gumyo.net" --header "Authorization: Bearer $TRIP_CRON_SECRET" "$APP_ORIGIN/api/cron/ai-dispatch" 2>&1 | logger -t trip-ai-dispatch

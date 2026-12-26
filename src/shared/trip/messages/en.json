@@ -55,80 +55,41 @@
     "auth": {
         "login": {
             "cardTitle": "Log in",
-            "cardDescription": "Log in with your email or username.",
-            "footerText": "Don't have an account yet?",
-            "signupLink": "Sign up",
-            "identifierLabel": "Email or username",
-            "passwordLabel": "Password",
-            "showPassword": "Show password",
-            "hidePassword": "Hide password",
-            "submit": "Log in",
+            "cardDescription": "Log in with your GitHub or Google account.",
+            "footerText": "New here? You agree to the terms and choose a username after logging in.",
             "submitting": "Logging in…",
             "social": {
                 "github": "Continue with GitHub",
-                "naver": "Continue with Naver"
+                "google": "Continue with Google"
             },
-            "socialConsent": "By continuing with a social account, you agree to the <terms>Terms of Service</terms> and the <privacy>Privacy Policy</privacy> and confirm that you are at least 14 years old.",
-            "or": "or",
             "featuresTitle": "Plan your trip in one place",
             "failedTitle": "Could not log in"
         },
-        "signup": {
-            "cardTitle": "Sign up",
-            "cardDescription": "Create an account and start organizing your trips.",
-            "footerText": "Already have an account?",
-            "loginLink": "Log in",
+        "welcome": {
+            "cardTitle": "Before you start",
+            "cardDescription": "Choose a username and agree to the terms to create trips and posts.",
+            "footerText": "You can still view public trips and posts without this.",
+            "homeLink": "Look around",
             "usernameLabel": "Username",
             "usernameHint": "{min}–{max} characters: lowercase letters, numbers, underscore (_) and period (.).",
-            "emailLabel": "Email",
-            "passwordLabel": "Password",
-            "showPassword": "Show password",
-            "hidePassword": "Hide password",
-            "passwordConfirmLabel": "Confirm password",
             "termsAgreement": "I agree to the Terms of Service.",
             "privacyAgreement": "I agree to the Privacy Policy and confirm that I am at least 14 years old.",
             "termsLink": "Terms of Service",
             "privacyLink": "Privacy Policy",
-            "submit": "Sign up",
-            "submitting": "Signing up…"
+            "submit": "Get started",
+            "submitting": "Saving…"
         },
         "errors": {
-            "fallback": "We couldn't process your request. Please try again later.",
-            "USER_ALREADY_EXISTS": "This email is already registered.",
-            "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "This email is already registered. Please use another email.",
-            "USER_NOT_FOUND": "Account not found.",
-            "INVALID_EMAIL": "The email format is invalid.",
-            "INVALID_EMAIL_OR_PASSWORD": "Incorrect email or password.",
-            "INVALID_USERNAME_OR_PASSWORD": "Incorrect username or password.",
-            "INVALID_PASSWORD": "Incorrect password.",
-            "INVALID_USER": "Invalid account information.",
-            "PASSWORD_TOO_SHORT": "Password must be at least 8 characters.",
-            "PASSWORD_TOO_LONG": "Password must be 128 characters or fewer.",
-            "USERNAME_IS_ALREADY_TAKEN": "That username is already taken. Please choose another.",
-            "USERNAME_TOO_SHORT": "Username must be at least 3 characters.",
-            "USERNAME_TOO_LONG": "Username must be 30 characters or fewer.",
-            "INVALID_USERNAME": "The username contains invalid characters.",
-            "INVALID_DISPLAY_USERNAME": "The display username format is invalid.",
-            "USERNAME_IS_IMMUTABLE": "The username cannot be changed.",
-            "CREDENTIAL_ACCOUNT_NOT_FOUND": "This account cannot sign in with a password.",
-            "EMAIL_NOT_VERIFIED": "Email verification is required.",
-            "VERIFICATION_EMAIL_NOT_ENABLED": "Email verification is not configured yet.",
             "CONSENT_VERSION_MISMATCH": "Please agree to the latest documents.",
-            "CONSENT_SAVE_FAILED": "We couldn't save your agreements. Please try again.",
-            "SESSION_EXPIRED": "Your session has expired. Please log in again.",
-            "FAILED_TO_CREATE_USER": "We couldn't create the account. Please try again later.",
-            "FAILED_TO_CREATE_SESSION": "We couldn't create the login session. Please try again later.",
-            "VALIDATION_ERROR": "The input is invalid.",
-            "MISSING_FIELD": "A required field is empty.",
-            "UNEXPECTED_ERROR": "We couldn't process your request. Please try again later.",
             "NETWORK_ERROR": "Could not reach the network. Check your connection and try again.",
             "RATE_LIMITED": "Too many attempts. Please try again in a moment.",
             "SERVICE_UNAVAILABLE": "Sign-in is unavailable right now. Please try again in a moment.",
             "SOCIAL_ERROR": "Could not sign in with that account. Please try again.",
-            "INVALID_ORIGIN": "This request came from an address that is not allowed. Reload the page and try again.",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "An account with this email already exists. Sign in with your email and password.",
             "SOCIAL_CANCELLED": "Social sign-in was cancelled.",
-            "SOCIAL_EMAIL_MISSING": "That account did not share an email address. Allow access to your email and try again."
+            "SOCIAL_EMAIL_MISSING": "That account did not share an email address. Allow access to your email and try again.",
+            "SOCIAL_ACCOUNT_NOT_LINKED": "Another account already uses this email. Log in the way you did before.",
+            "COOKIES_BLOCKED": "Could not finish logging in. Check whether your browser blocks cookies and try again.",
+            "BANNED_USER": "This account is suspended."
         }
     },
     "legal": {
@@ -137,7 +98,7 @@
             "title": "Terms of Service",
             "intro": "Trip helps people structure, record and share travel itineraries.",
             "service": "You must provide accurate account information and respect other people using the service.",
-            "account": "You are responsible for protecting your account and password and for activity performed through your account.",
+            "account": "You are responsible for protecting the GitHub or Google account that you log in with. Trip shares its accounts with the other services of gumyo.net. You are responsible for activity performed through your account.",
             "content": "You keep ownership of itineraries and posts you create. You grant Trip permission to display that content as needed to operate the service.",
             "moderation": "Content that is illegal, infringes rights or disrupts the service may be hidden or removed without prior notice.",
             "changes": "When the service or these terms change, the new version will be posted here. Important changes will be announced in the service.",
@@ -146,28 +107,13 @@
         "privacy": {
             "title": "Privacy Policy",
             "intro": "Trip processes the minimum personal information needed to provide the service.",
-            "collected": "At sign-up we collect your email, username and password hash. We also store itineraries, posts and access records created while you use the service.",
+            "collected": "When you log in, we receive your email, name and profile picture from GitHub or Google. We also store the username you choose, your consent to these documents, and the itineraries, posts and access records created while you use the service.",
             "purpose": "We use this information for account authentication, itinerary and community features, security and abuse prevention.",
             "retention": "We delete information promptly after account deletion or the purpose of processing ends, except where law requires retention.",
             "sharing": "We do not sell or share personal information except where required by law or with processors needed to provide the service.",
             "rights": "You may request access to, correction of or deletion of your personal information.",
             "contact": "Contact: Trip operations team"
         }
-    },
-    "verification": {
-        "title": "Verify your email",
-        "success": "Your email has been verified. You can now use Trip.",
-        "invalid": "This verification link is invalid or has expired.",
-        "resendTitle": "Resend verification email",
-        "emailLabel": "Email",
-        "emailPlaceholder": "trip@example.com",
-        "resend": "Send verification email",
-        "sending": "Sending…",
-        "sent": "We sent a verification email. Check your inbox.",
-        "login": "Back to log in",
-        "checkInbox": "Open the verification email in your inbox.",
-        "neutral": "You can request another verification email.",
-        "sendFailed": "Could not send the verification email"
     },
     "community": {
         "boardKind": {
@@ -472,11 +418,6 @@
         }
     },
     "validation": {
-        "identifierRequired": "Enter your email or username.",
-        "passwordTooShort": "Password must be at least 8 characters.",
-        "passwordTooLong": "Password must be 128 characters or fewer.",
-        "passwordConfirmRequired": "Re-enter your password.",
-        "passwordMismatch": "Passwords do not match.",
         "emailInvalid": "Enter a valid email address.",
         "usernameTooShort": "Username must be at least 3 characters.",
         "usernameTooLong": "Username must be 30 characters or fewer.",
@@ -536,11 +477,11 @@
         },
         "login": {
             "title": "Log in",
-            "description": "Log in to your trips with email or username."
+            "description": "Log in to your trips with GitHub or Google."
         },
-        "signup": {
-            "title": "Sign up",
-            "description": "Create a trip account and manage your itineraries."
+        "welcome": {
+            "title": "Get started",
+            "description": "Choose a username and agree to the terms."
         },
         "terms": {
             "title": "Terms of Service",
@@ -706,8 +647,8 @@
         },
         "cta": {
             "title": "Start with tonight's plans",
-            "description": "All you need is an email and password to create your first trip.",
-            "note": "Sign up and start immediately—no separate verification step."
+            "description": "All you need is a GitHub or Google account to create your first trip.",
+            "note": "Log in, choose a username, and start right away."
         },
         "community": {
             "tripsTitle": "Shared travel itineraries",
@@ -735,7 +676,6 @@
         "uploadNotFound": "Uploaded image not found.",
         "itemNotFound": "Item not found.",
         "parentCommentNotFound": "The comment to reply to was not found.",
-        "alreadyAccepted": "This comment is already accepted.",
         "reportDuplicate": "You already reported this.",
         "reportNotFound": "Report not found.",
         "cannotHideUserReport": "User reports cannot be hidden.",
@@ -803,7 +743,7 @@
         "infoSaved": "Travel information saved.",
         "tripDeleted": "Trip deleted.",
         "memberAdded": "Member added.",
-        "inviteSent": "Invitation saved. They will join once they have signed up and verified their email.",
+        "inviteSent": "Invitation saved. They will join once they log in with the GitHub or Google account of this email and finish getting started.",
         "roleUpdated": "Role updated.",
         "memberRemoved": "Member removed.",
         "inviteCanceled": "Invitation canceled.",
@@ -1173,7 +1113,7 @@
             "roleAria": "Role for {name}",
             "removeAria": "Remove {name}",
             "inviteTitle": "Invite",
-            "inviteDescription": "They join once they have signed up and verified their email. Until then the invitation stays below.",
+            "inviteDescription": "They join once they log in with the GitHub or Google account of this email and finish getting started. Until then the invitation stays below.",
             "saving": "Saving…",
             "invite": "Invite",
             "noInvites": "There are no pending invitations.",
@@ -1185,7 +1125,7 @@
             "loadFailed": "Could not load the members",
             "cancelInviteTitle": "Cancel invitation",
             "cancelInviteDescription": "{email} will no longer be able to join from this invitation.",
-            "waiting": "Waiting for email verification"
+            "waiting": "Waiting to join"
         },
         "noneSelected": "None",
         "airportCustom": "Use the code {label}"
@@ -1425,9 +1365,7 @@
         },
         "waitingInvite": {
             "title": "A trip invitation is waiting for you",
-            "verify": "You will join the trip once you verify your email.",
-            "unavailable": "You need to verify your email to join, but verification emails cannot be sent right now. The invitation stays open.",
-            "action": "Verify email"
+            "description": "The email that was invited is not verified yet. Verify it on GitHub and log in again to join the trip."
         }
     },
     "developerApi": {

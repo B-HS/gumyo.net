@@ -2,7 +2,7 @@ import 'server-only'
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { cookies } from 'next/headers'
 import { favoriteTripsQueryOptions } from '@entities/trip/trip/trip-favorite.query'
-import { findFavoriteTrips } from '@entities/trip/trip/trip-favorite.repository'
+import { readFavoriteTrips } from '@entities/trip/trip/trip.server'
 import { isSidebarCollapsed } from '@shared/lib/sidebar-state-cookie'
 import { getQueryClient } from '@shared/query/query-client'
 import { SIDEBAR_COOKIE_NAME } from '@shared/trip/constants/site'
@@ -16,7 +16,7 @@ export const TripAppFrame = async (props: Omit<TripAppShellProps, 'defaultCollap
     const queryClient = getQueryClient()
     const [cookieStore] = await Promise.all([
         cookies(),
-        queryClient.prefetchQuery({ ...favoriteTripsQueryOptions(userId), queryFn: () => findFavoriteTrips(userId) }),
+        queryClient.prefetchQuery({ ...favoriteTripsQueryOptions(userId), queryFn: readFavoriteTrips }),
     ])
 
     return (

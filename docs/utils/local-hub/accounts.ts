@@ -63,6 +63,11 @@ const createRbmsCookies = (slot: Slot, role: SignedInRole): Cookie[] | null => {
     return role === 'operator' ? [siteCookie] : [...createHubCookies(slot, role), siteCookie]
 }
 
+const createTripCookies = (slot: Slot, role: SignedInRole): Cookie[] => [
+    ...createHubCookies(slot, role),
+    { name: TRIP_SESSION_COOKIE, value: signCookie(getSessionToken(role)), domain: new URL(slot.origins.old).hostname },
+]
+
 const COOKIE_FACTORIES: Partial<Record<SiteId, (slot: Slot, role: SignedInRole) => Cookie[] | null>> = {
     'blog': createHubCookies,
     'calendar': createHubCookies,
@@ -73,7 +78,7 @@ const COOKIE_FACTORIES: Partial<Record<SiteId, (slot: Slot, role: SignedInRole) 
     'rirekisyo': createHubCookies,
     'storage': createHubCookies,
     'trender': createTrenderCookies,
-    'trip': createSignedOwnCookies(TRIP_SESSION_COOKIE),
+    'trip': createTripCookies,
 }
 
 const toStorageState = (cookies: Cookie[]) => ({

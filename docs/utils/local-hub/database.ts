@@ -24,16 +24,6 @@ export const createDatabase = async (name: string) =>
         GRANT ALL ON ${name}.* TO ${name};
     `)
 
-export const copyDatabase = async (source: string, target: string) => {
-    await createDatabase(target)
-    const login = ROOT_LOGIN.join(' ')
-    await runInContainer([
-        'sh',
-        '-c',
-        `mysqldump ${login} --no-tablespaces --single-transaction --set-gtid-purged=OFF ${source} | mysql ${login} ${target}`,
-    ])
-}
-
 export const dropDatabases = async (names: string[]) => {
     if (names.length === 0) return
     await runSql(names.map((name) => `DROP DATABASE IF EXISTS ${name}; DROP USER IF EXISTS ${name};`).join('\n'))

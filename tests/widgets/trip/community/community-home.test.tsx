@@ -1,19 +1,15 @@
-import { afterEach, describe, expect, setSystemTime, spyOn, test } from 'bun:test'
+import { describe, expect, mock, test } from 'bun:test'
 import { render, screen, within } from '@testing-library/react'
-import * as tripRepository from '@entities/trip/trip/trip-explore.repository'
 import ko from '@shared/trip/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
-import { BOARD_CELL_LINKS, MOCK_POST } from '@tests/support/trip/community-repository-mock'
+import { BOARD_CELL_LINKS, EMPTY_COMMUNITY_HOME, HUB_POST } from '@tests/support/trip/hub-community'
 
+mock.module('@entities/trip/home/home.server', () => ({ readCommunityHome: async () => ({ ...EMPTY_COMMUNITY_HOME, posts: [HUB_POST] }) }))
 mockNextIntl(ko)
 
 const { CommunityHome } = await import('@widgets/trip/community/community-home')
 
-const renderHome = async () => render(await CommunityHome({ viewerId: null }))
-
-afterEach(() => {
-    setSystemTime()
-})
+const renderHome = async () => render(await CommunityHome({}))
 
 describe('CommunityHome', () => {
     test('제목 아래에 게시판으로 가는 링크를 둔다', async () => {
@@ -35,7 +31,7 @@ describe('CommunityHome', () => {
             '최근 공개 트립',
             '인기 트립',
         ])
-        expect(within(screen.getByRole('region', { name: '최신 글' })).getByRole('link', { name: MOCK_POST.title })).toBeDefined()
+        expect(within(screen.getByRole('region', { name: '최신 글' })).getByRole('link', { name: HUB_POST.title })).toBeDefined()
         expect(within(screen.getByRole('region', { name: '인기 트립' })).getByText('아직 공개된 트립이 없습니다')).toBeDefined()
     })
 
@@ -49,14 +45,5 @@ describe('CommunityHome', () => {
             ['최근 공개 트립, 더 보기', '/explore'],
             ['인기 트립, 더 보기', '/explore?sort=popular'],
         ])
-    })
-
-    test('이번 주와 이번 달은 서버의 시간대와 상관없이 한국 날짜로 정한다', async () => {
-        const findTrips = spyOn(tripRepository, 'findPublicTripsForHome')
-        setSystemTime(new Date('2026-08-31T15:30:00.000Z'))
-        await renderHome()
-
-        expect(findTrips).toHaveBeenLastCalledWith('2026-09-01')
-        findTrips.mockRestore()
     })
 })

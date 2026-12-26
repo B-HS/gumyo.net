@@ -8,7 +8,7 @@
 - `NEXT_PUBLIC_` 값은 빌드할 때 코드에 들어간다. 바꾸면 이미지를 다시 만든다. 나머지는 따로 적지 않으면 실행할 때 읽으므로 다시 시작하면 바뀐다.
 - 빈 값은 없는 것과 같다. 사이트의 값은 그 사이트가 처음 쓸 때 검사하므로 한 사이트의 누락이 다른 사이트를 막지 않는다.
 - 값의 앞뒤 공백은 공통 함수가 지우지 않는다. 비밀 값이 달라지면 로그인이 풀리고 암호화해 둔 값을 읽지 못한다. 사이트를 옮길 때도 값을 그대로 넣는다.
-- 배포하기 전에 `bun run check:env` 로 blog, luck, trip 의 필수 값과 형식을 검사한다. 선택 값이 빠진 것과 hub 주소가 없는 것은 잡지 못한다.
+- 배포하기 전에 `bun run check:env` 로 blog, luck 의 필수 값과 형식을 검사한다. 선택 값이 빠진 것과 hub 주소가 없는 것은 잡지 못한다.
 - better-auth 는 접두사 없는 `BETTER_AUTH_URL` 과 `BETTER_AUTH_SECRET` 을 스스로 읽는다. 그 이름으로 넣지 않는다.
 
 ## 공통
@@ -78,21 +78,7 @@
 
 | 이름 | 쓰임 | 비웠을 때 |
 | --- | --- | --- |
-| `TRIP_DATABASE_URL` | MySQL 주소 | 실행되지 않는다 |
-| `TRIP_BETTER_AUTH_URL` | 로그인의 기준 주소. 외부 로그인의 콜백 주소가 여기에서 나온다 | 실행되지 않는다 |
-| `TRIP_BETTER_AUTH_SECRET` | 세션 서명 키. 바꾸면 모두 로그아웃된다 | 실행되지 않는다 |
-| `TRIP_R2_ACCOUNT_ID`, `TRIP_R2_ACCESS_KEY_ID`, `TRIP_R2_SECRET_ACCESS_KEY`, `TRIP_R2_BUCKET`, `TRIP_R2_PUBLIC_BASE_URL` | 올린 그림의 저장소. 묶음이다 | 하나라도 없으면 그림을 올릴 수 없다. 링크 첨부는 된다 |
-| `TRIP_R2_PUBLIC_BASE_URL` (빌드) | 빌드할 때도 넣는다. `next.config.ts` 가 그림의 허용 주소로 읽는다 | 빌드할 때 비우면 trip 의 그림이 나오지 않는다 |
-| `TRIP_GITHUB_CLIENT_ID` 와 `TRIP_GITHUB_CLIENT_SECRET`, `TRIP_NAVER_CLIENT_ID` 와 `TRIP_NAVER_CLIENT_SECRET` | 외부 로그인 | 두 값이 모두 있는 제공자의 버튼만 나온다 |
-| `TRIP_EMAIL_WORKER_URL`, `TRIP_EMAIL_WORKER_TOKEN`, `TRIP_EMAIL_FROM` | 인증 메일. 묶음이다. [Worker](../../cloudflare/trip-mail-worker/README.md) 의 비밀 값, 보내는 주소와 같아야 한다 | 하나라도 없으면 메일 확인을 요구하지 않는다 |
-| `TRIP_APP_ENCRYPTION_KEY` | 사용자의 AI 키를 암호화하는 값. base64 로 적은 32바이트. 바꾸면 저장된 키를 풀 수 없어 사용자가 다시 등록해야 한다 | 형식이 틀릴 때도 같다. AI 메뉴가 없고 `/settings/ai` 는 404 다 |
-| `TRIP_CRON_SECRET` | AI 재시도와 정리 cron 의 비밀 값 | cron 의 요청을 거절한다 |
-| `TRIP_SEED_OWNER_EMAIL` | `db:seed:trip` 이 예시 여행을 넣을 계정 | `db:seed:trip` 이 안내하고 끝난다 |
-| `TRIP_AI_PROVIDER_MOCK` | `1` 이면 AI 가 가짜로 답한다. 시험에만 쓴다. 운영 값으로 켜져 있으면 `check:env` 가 실패한다 | 실제 제공자를 부른다 |
-
-## 서버의 cron
-
-`deploy/crontab` 은 앱의 비밀 값 `TRIP_CRON_SECRET` 과 함께 `APP_ORIGIN` 을 읽는다. `APP_ORIGIN` 은 서버에서 앱 컨테이너를 부르는 주소이고 앱은 읽지 않는다.
+| `TRIP_R2_PUBLIC_BASE_URL` | 올린 그림의 공개 주소. hub 의 같은 이름과 값이 같아야 한다. `next.config.ts` 가 그림의 허용 주소로 읽으므로 빌드할 때 넣는다 | trip 의 그림이 나오지 않는다 |
 
 ## hub 쪽에 필요한 값
 

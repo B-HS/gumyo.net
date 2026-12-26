@@ -1,4 +1,4 @@
-import { getPublicTrip } from '@entities/trip/trip/trip.cache'
+import { getPublicTrip } from '@entities/trip/trip/trip-explore.server'
 import { TripOgCard } from '@features/trip/og/trip-og-card'
 import { createOgImageResponse } from '@shared/lib/og/create-og-image-response'
 

@@ -9,12 +9,11 @@ const ENV_CHECKS: readonly EnvCheck[] = [
     { site: '공통', read: checkImageEnv },
     { site: 'blog', read: async () => (await import('@shared/blog/server/env')).getEnv() },
     { site: 'luck', read: async () => (await import('@shared/luck/server/env')).getLuckEnv() },
-    { site: 'trip', read: async () => (await import('@shared/trip/server/env')).checkEnv() },
 ]
 
 /**
  * Reads the environment of every site and returns one message per failed site.
- * @param checks - `read` calls the `getEnv` of the site, such as `async () => (await import('@shared/trip/server/env')).getEnv()`
+ * @param checks - `read` calls the `getEnv` of the site, such as `async () => (await import('@shared/blog/server/env')).getEnv()`
  */
 export const findEnvIssues = async (checks: readonly EnvCheck[]) => {
     const results = await Promise.allSettled(checks.map(async ({ read }) => read()))

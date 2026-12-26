@@ -1,18 +1,23 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen } from '@testing-library/react'
 import * as nextNavigation from 'next/navigation'
+import type { PostPage } from '@entities/trip/community/community.type'
 import ja from '@shared/trip/messages/ja.json'
 import { mockNextIntl } from '@tests/support/next-intl'
-import { findPostPage, MOCK_POST_PAGE } from '@tests/support/trip/community-repository-mock'
+import { HUB_BOARD, HUB_POST_PAGE } from '@tests/support/trip/hub-community'
 
 const push = mock()
+const readPostPage = mock<(search: { boardKey: string; q: string; page: number }) => Promise<PostPage>>(async () => HUB_POST_PAGE)
 let session: { user: { id: string } } | null = null
 
 mockNextIntl(ja, 'ja')
 mock.module('next/navigation', () => ({ ...nextNavigation, useRouter: () => ({ push }) }))
+mock.module('@entities/trip/community/community.server', () => ({
+    getBoardByKey: async (key: string) => (key === HUB_BOARD.key ? HUB_BOARD : null),
+    readPostPage,
+}))
 mock.module('@entities/trip/auth/session.server', () => ({ getServerSession: async () => session }))
 
-const { default: BoardsPage } = await import('@app/sites/trip/[locale]/(shell)/boards/page')
 const { default: BoardPage, generateMetadata } = await import('@app/sites/trip/[locale]/(shell)/boards/[key]/page')
 
 const createProps = (key: string, search: Record<string, string> = {}) => ({
@@ -24,16 +29,7 @@ const renderBoard = async (search?: Record<string, string>) => render(await Boar
 beforeEach(() => {
     session = null
     push.mockClear()
-    findPostPage.mockClear()
-})
-
-describe('BoardsPage', () => {
-    test('차단한 사람의 글을 빼도록 보는 사람을 넘긴다', async () => {
-        expect((await BoardsPage()).props.viewerId).toBeNull()
-
-        session = { user: { id: 'viewer-1' } }
-        expect((await BoardsPage()).props.viewerId).toBe('viewer-1')
-    })
+    readPostPage.mockClear()
 })
 
 describe('BoardPage', () => {
@@ -65,17 +61,17 @@ describe('BoardPage', () => {
     })
 
     test('쪽 이동은 검색어를 남기고 잘못된 쪽 값은 1쪽이다', async () => {
-        findPostPage.mockResolvedValueOnce({ ...MOCK_POST_PAGE, pagination: { page: 1, limit: 20, total: 45, totalPages: 3 } })
+        readPostPage.mockResolvedValueOnce({ ...HUB_POST_PAGE, pagination: { page: 1, limit: 20, total: 45, totalPages: 3 } })
         await renderBoard({ q: 'a&b', page: 'x' })
 
-        expect(findPostPage.mock.calls).toEqual([[{ boardKey: 'free', page: 1, q: 'a&b', viewerId: null }]])
+        expect(readPostPage.mock.calls).toEqual([[{ boardKey: 'free', page: 1, q: 'a&b' }]])
         expect(screen.getByRole('link', { name: ja.community.pagination.next }).getAttribute('href')).toBe('/ja/boards/free?q=a%26b&page=2')
         expect(screen.getByText('全45件')).toBeDefined()
     })
 
     test('검색 결과가 없으면 검색어를 지우는 링크를, 글이 없으면 안내만 보인다', async () => {
         const emptyPage = { data: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } }
-        findPostPage.mockResolvedValueOnce(emptyPage).mockResolvedValueOnce(emptyPage)
+        readPostPage.mockResolvedValueOnce(emptyPage).mockResolvedValueOnce(emptyPage)
         const { unmount } = await renderBoard({ q: '없는 말' })
         expect(screen.getByRole('link', { name: ja.community.search.reset }).getAttribute('href')).toBe('/ja/boards/free')
         unmount()

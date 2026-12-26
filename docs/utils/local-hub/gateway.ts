@@ -1,4 +1,5 @@
 import { HUB_ONLY_ACCOUNTS, HUB_SESSION_COOKIE, getSessionToken, signCookie, SIGNED_IN_ROLES } from './accounts'
+import { answerAiProvider } from './ai-provider'
 import { LOOPBACK_ADDRESSES } from './commands'
 import { createMailbox, MAIL_PATH } from './mailbox'
 import type { Slot } from './slot'
@@ -6,6 +7,8 @@ import type { Slot } from './slot'
 const FILE_PATH = '/__files'
 const PROVIDER_PATH = '/__sign-in'
 const DIRECT_SIGN_IN_PATH = '/__sign-in-as/'
+const UPSTREAM_PATH = /^\/([\w-]+(?:\.[\w-]+)+)(\/.*)$/
+const OBJECT_STORAGE_HOST = '.r2.cloudflarestorage.com'
 const HOP_HEADERS = ['connection', 'keep-alive', 'transfer-encoding', 'upgrade']
 const IDLE_TIMEOUT_SECONDS = 120
 const REWRITTEN_TYPES = /application\/json/
@@ -122,8 +125,18 @@ export const startGateway = ({ slot, hubServerUrl, signedFileUrl = `${slot.origi
         return new Response(localize(await response.text()), { status: response.status, headers: answered })
     }
 
+    const reachUpstream = async (request: Request, host: string, path: string) => {
+        const aiAnswer = await answerAiProvider(request, host, path)
+        if (aiAnswer !== null) return aiAnswer
+        const target = host.endsWith(OBJECT_STORAGE_HOST) ? `/r2${path}` : `/${host}${path}`
+        const body = request.body === null ? undefined : await request.arrayBuffer()
+        return fetch(`${servicesUrl}${target}`, { method: request.method, headers: request.headers, body, redirect: 'manual' })
+    }
+
     const answer = (request: Request) => {
         const url = new URL(request.url)
+        const [, upstreamHost, upstreamPath] = UPSTREAM_PATH.exec(url.pathname) ?? []
+        if (upstreamHost !== undefined && upstreamPath !== undefined) return reachUpstream(request, upstreamHost, `${upstreamPath}${url.search}`)
         if (request.method === 'OPTIONS' && request.headers.has('access-control-request-method')) return answerPreflight(request)
         if (url.pathname.startsWith(`${FILE_PATH}/`)) {
             return forward(request, `${servicesUrl}/r2${url.pathname.slice(FILE_PATH.length)}${url.search}`)

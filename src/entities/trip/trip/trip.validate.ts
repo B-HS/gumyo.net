@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { createPathIdSchema } from '@shared/api/api-envelope'
 import { isDateOnly } from '@shared/lib/date-only'
 import { SCHEDULE_KIND_MAX_COUNT, SCHEDULE_KIND_MIN_COUNT, TRIP_DESTINATION_MIN_COUNT } from '@shared/trip/constants/trip'
 import {
@@ -146,18 +147,19 @@ export const shareSettingsSchema = z.object({
     slug: z.string().trim().min(SHARE_SLUG_MIN_LENGTH).max(SHARE_SLUG_MAX_LENGTH).regex(SHARE_SLUG_PATTERN).optional(),
 })
 
+/** Checks the address of a shared trip before it goes into a request path. It does not refuse old addresses that a new one could not have. */
+export const sharedSlugSchema = createPathIdSchema(SHARE_SLUG_MAX_LENGTH)
+
 export const dayMemoSchema = z.object({ content: z.string().max(DAY_MEMO_MAX_LENGTH) })
 
 export const favoriteFlagSchema = z.boolean()
 
 export const likeFlagSchema = z.boolean()
-export type TripBasicsValues = z.output<typeof tripBasicsSchema>
 export type TripBasicsFormInput = z.input<typeof tripBasicsFormSchema>
 export type TripBasicsFormValues = z.output<typeof tripBasicsFormSchema>
 export type TripCreateInput = z.input<typeof tripCreateSchema>
 export type TripCreateValues = z.output<typeof tripCreateSchema>
 export type DestinationInput = z.input<typeof destinationInputSchema>
-export type DestinationValues = z.output<typeof destinationInputSchema>
 export type FlightInput = z.input<typeof flightInputSchema>
 export type FlightValues = z.output<typeof flightInputSchema>
 export type FlightListInput = z.input<typeof flightListSchema>
@@ -165,26 +167,18 @@ export type LodgingInput = z.input<typeof lodgingInputSchema>
 export type LodgingValues = z.output<typeof lodgingInputSchema>
 export type LodgingListInput = z.input<typeof lodgingListSchema>
 export type SidebarLinkInput = z.input<typeof sidebarLinkInputSchema>
-export type SidebarLinkValues = z.output<typeof sidebarLinkInputSchema>
 export type SidebarInput = z.input<typeof sidebarSchema>
 export type SidebarValues = z.output<typeof sidebarSchema>
 export type BookingAttachmentInput = z.input<typeof bookingAttachmentInputSchema>
-export type BookingAttachmentValues = z.output<typeof bookingAttachmentInputSchema>
 export type BookingInput = z.input<typeof bookingInputSchema>
 export type BookingValues = z.output<typeof bookingInputSchema>
 export type BookingListInput = z.input<typeof bookingListSchema>
-export type InfoBlockValues = z.output<typeof infoBlockInputSchema>
 export type InfoSectionInput = z.input<typeof infoSectionInputSchema>
 export type InfoSectionValues = z.output<typeof infoSectionInputSchema>
 export type InfoSectionListInput = z.input<typeof infoSectionListSchema>
 export type ScheduleKindInput = z.input<typeof scheduleKindInputSchema>
-export type ScheduleKindValues = z.output<typeof scheduleKindInputSchema>
 export type ScheduleKindsSaveInput = z.input<typeof scheduleKindsSaveSchema>
 export type ScheduleKindsSaveValues = z.output<typeof scheduleKindsSaveSchema>
-export type DayFactValues = z.output<typeof dayFactInputSchema>
-export type RouteValues = z.output<typeof routeInputSchema>
-export type ScheduleItemValues = z.output<typeof scheduleItemInputSchema>
-export type DayNoteValues = z.output<typeof dayNoteInputSchema>
 export type DayInput = z.input<typeof dayInputSchema>
 export type DayValues = z.output<typeof dayInputSchema>
 export type MemberInviteInput = z.input<typeof memberInviteSchema>

@@ -12,6 +12,7 @@ import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { createHubTrip } from '@tests/support/trip/hub-trip'
 
 const TRIP_ID = 'trip-1'
 const CONVERSATION_ID = 'conversation-1'
@@ -224,6 +225,18 @@ describe('AiAssistant', () => {
 
         fireEvent.click(screen.getByRole('button', { name: TEXT.apply }))
         await waitFor(() => expect(fetchTripDetail.mock.calls.length).toBe(requestCount + 1))
-        expect(actions.applyAiProposalAction).toHaveBeenCalledWith('proposal-1')
+        expect(actions.applyAiProposalAction).toHaveBeenCalledWith('proposal-1', true)
+    })
+
+    test('비공개 여행이면 적용할 때 알린다', async () => {
+        fetchTripDetail.mockResolvedValue(createHubTrip({ id: TRIP_ID, isPublic: false }))
+        fetchTripAiConversation.mockResolvedValue(PROPOSAL_CONVERSATION)
+        actions.applyAiProposalAction.mockResolvedValue(createSuccessBody({ status: 'applied', tripId: TRIP_ID }))
+        renderAssistant()
+        await waitForModel('plain')
+
+        send('라멘집 추가', TEXT.propose)
+        fireEvent.click(await screen.findByRole('button', { name: TEXT.apply }))
+        await waitFor(() => expect(actions.applyAiProposalAction).toHaveBeenCalledWith('proposal-1', false))
     })
 })

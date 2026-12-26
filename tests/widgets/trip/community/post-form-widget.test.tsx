@@ -60,10 +60,15 @@ mock.module('@entities/trip/community/community.action', () => ({
     unblockUserAction: mock(),
 }))
 mock.module('@entities/upload/upload.api', () => ({ ...uploadApi, uploadImage }))
-mock.module('@entities/trip/auth/session.server', () => ({ requireUser, getServerSession: async () => ({ user: await requireUser() }) }))
-mock.module('@entities/trip/community/community.cache', () => ({ getPostDetail }))
+mock.module('@entities/trip/auth/session.server', () => ({
+    redirectToLogin: mock(),
+    redirectToWelcome: mock(),
+    requireUser,
+    getServerSession: async () => ({ user: await requireUser() }),
+}))
+mock.module('@entities/trip/community/community.server', () => ({ getPostDetail }))
 mock.module('@entities/trip/trip/trip.prefetch', () => ({ prefetchTripList: async () => undefined }))
-mock.module('@shared/trip/server/storage', () => ({ isStorageConfigured: () => true, getTripStorage: () => null, toPublicUrl: (key: string) => key }))
+mock.module('@entities/trip/capabilities/capabilities.server', () => ({ getTripCapabilities: async () => ({ uploads: true, storageBaseUrl: null }) }))
 
 const { PostFormWidget } = await import('@widgets/trip/community/post-form-widget')
 const { default: EditPostPage, generateMetadata } = await import('@app/sites/trip/[locale]/(shell)/boards/[key]/[postId]/edit/page')

@@ -55,80 +55,41 @@
     "auth": {
         "login": {
             "cardTitle": "ログイン",
-            "cardDescription": "メールまたはユーザー名でログインしてください。",
-            "footerText": "アカウントがまだお持ちでない方",
-            "signupLink": "新規登録",
-            "identifierLabel": "メールまたはユーザー名",
-            "passwordLabel": "パスワード",
-            "showPassword": "パスワードを表示",
-            "hidePassword": "パスワードを隠す",
-            "submit": "ログイン",
+            "cardDescription": "GitHubまたはGoogleのアカウントでログインしてください。",
+            "footerText": "初めての方は、ログイン後に規約に同意してユーザー名を決めます。",
             "submitting": "ログイン中…",
             "social": {
                 "github": "GitHubで続ける",
-                "naver": "Naverで続ける"
+                "google": "Googleで続ける"
             },
-            "socialConsent": "ソーシャルアカウントで続けると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意し、14歳以上であることを確認したものとします。",
-            "or": "または",
             "featuresTitle": "旅の準備をひとつの場所で",
             "failedTitle": "ログインできませんでした"
         },
-        "signup": {
-            "cardTitle": "新規登録",
-            "cardDescription": "アカウントを作成して旅行行程を整理しましょう。",
-            "footerText": "すでにアカウントをお持ちの方",
-            "loginLink": "ログイン",
+        "welcome": {
+            "cardTitle": "はじめる前に",
+            "cardDescription": "ユーザー名を決めて規約に同意すると、旅行と投稿を作成できます。",
+            "footerText": "今決めなくても、公開されている旅行と投稿は見られます。",
+            "homeLink": "見て回る",
             "usernameLabel": "ユーザー名",
             "usernameHint": "半角英小文字・数字・アンダースコア(_)・ピリオド(.)で{min}〜{max}文字。",
-            "emailLabel": "メール",
-            "passwordLabel": "パスワード",
-            "showPassword": "パスワードを表示",
-            "hidePassword": "パスワードを隠す",
-            "passwordConfirmLabel": "パスワード確認",
             "termsAgreement": "利用規約に同意します。",
             "privacyAgreement": "プライバシーポリシーに同意し、14歳以上であることを確認します。",
             "termsLink": "利用規約",
             "privacyLink": "プライバシーポリシー",
-            "submit": "新規登録",
-            "submitting": "登録中…"
+            "submit": "はじめる",
+            "submitting": "保存中…"
         },
         "errors": {
-            "fallback": "リクエストを処理できませんでした。しばらくしてからもう一度お試しください。",
-            "USER_ALREADY_EXISTS": "このメールはすでに登録されています。",
-            "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "このメールはすでに登録されています。別のメールをご利用ください。",
-            "USER_NOT_FOUND": "アカウントが見つかりません。",
-            "INVALID_EMAIL": "メールの形式が正しくありません。",
-            "INVALID_EMAIL_OR_PASSWORD": "メールまたはパスワードが正しくありません。",
-            "INVALID_USERNAME_OR_PASSWORD": "ユーザー名またはパスワードが正しくありません。",
-            "INVALID_PASSWORD": "パスワードが正しくありません。",
-            "INVALID_USER": "アカウント情報が正しくありません。",
-            "PASSWORD_TOO_SHORT": "パスワードは8文字以上である必要があります。",
-            "PASSWORD_TOO_LONG": "パスワードは128文字以下である必要があります。",
-            "USERNAME_IS_ALREADY_TAKEN": "このユーザー名はすでに使用されています。別のユーザー名を入力してください。",
-            "USERNAME_TOO_SHORT": "ユーザー名は3文字以上である必要があります。",
-            "USERNAME_TOO_LONG": "ユーザー名は30文字以下である必要があります。",
-            "INVALID_USERNAME": "ユーザー名に使用できない文字が含まれています。",
-            "INVALID_DISPLAY_USERNAME": "表示用ユーザー名の形式が正しくありません。",
-            "USERNAME_IS_IMMUTABLE": "ユーザー名は変更できません。",
-            "CREDENTIAL_ACCOUNT_NOT_FOUND": "パスワードでログインできないアカウントです。",
-            "EMAIL_NOT_VERIFIED": "メール認証が必要です。",
-            "VERIFICATION_EMAIL_NOT_ENABLED": "メール認証がまだ設定されていません。",
             "CONSENT_VERSION_MISMATCH": "最新の文書に同意してください。",
-            "CONSENT_SAVE_FAILED": "同意内容を保存できませんでした。もう一度お試しください。",
-            "SESSION_EXPIRED": "セッションの有効期限が切れました。再度ログインしてください。",
-            "FAILED_TO_CREATE_USER": "アカウントを作成できませんでした。しばらくしてからもう一度お試しください。",
-            "FAILED_TO_CREATE_SESSION": "ログインセッションを作成できませんでした。しばらくしてからもう一度お試しください。",
-            "VALIDATION_ERROR": "入力値が正しくありません。",
-            "MISSING_FIELD": "必須入力項目が空です。",
-            "UNEXPECTED_ERROR": "リクエストを処理できませんでした。しばらくしてからもう一度お試しください。",
             "NETWORK_ERROR": "ネットワークに接続できませんでした。接続を確認してもう一度お試しください。",
             "RATE_LIMITED": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
             "SERVICE_UNAVAILABLE": "現在ログインできません。しばらくしてからもう一度お試しください。",
             "SOCIAL_ERROR": "ソーシャルアカウントでログインできませんでした。もう一度お試しください。",
-            "INVALID_ORIGIN": "許可されていないアドレスからのリクエストです。ページを再読み込みしてもう一度お試しください。",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "同じメールアドレスのアカウントがあります。メールアドレスとパスワードでログインしてください。",
             "SOCIAL_CANCELLED": "ソーシャルログインをキャンセルしました。",
-            "SOCIAL_EMAIL_MISSING": "ソーシャルアカウントからメールアドレスを取得できませんでした。メールアドレスの提供に同意してもう一度お試しください。"
+            "SOCIAL_EMAIL_MISSING": "ソーシャルアカウントからメールアドレスを取得できませんでした。メールアドレスの提供に同意してもう一度お試しください。",
+            "SOCIAL_ACCOUNT_NOT_LINKED": "同じメールアドレスのアカウントがあります。以前と同じ方法でログインしてください。",
+            "COOKIES_BLOCKED": "ログインを完了できませんでした。ブラウザがCookieをブロックしていないか確認して、もう一度お試しください。",
+            "BANNED_USER": "利用が停止されたアカウントです。"
         }
     },
     "legal": {
@@ -137,7 +98,7 @@
             "title": "利用規約",
             "intro": "Tripは旅行行程を整理・記録・共有できるサービスです。",
             "service": "利用者は正確なアカウント情報を提供し、他の利用者の権利を尊重してください。",
-            "account": "アカウントとパスワードの管理責任は利用者にあります。アカウントで行われた活動について利用者が責任を負います。",
+            "account": "ログインに使うGitHubまたはGoogleのアカウントの管理責任は利用者にあります。Tripはgumyo.netの他のサービスとアカウントを共有します。アカウントで行われた活動について利用者が責任を負います。",
             "content": "利用者が作成した行程や投稿の権利は利用者に帰属します。利用者はサービス運営に必要な範囲でTripがコンテンツを表示することを許諾します。",
             "moderation": "違法・権利侵害・サービス運営を妨げるコンテンツは、事前通知なく非表示または削除されることがあります。",
             "changes": "サービスや規約を変更する場合は、このページに新しい版を掲載します。重要な変更はサービス内でお知らせします。",
@@ -146,28 +107,13 @@
         "privacy": {
             "title": "プライバシーポリシー",
             "intro": "Tripはサービス提供に必要な最小限の個人情報を取り扱います。",
-            "collected": "登録時にメールアドレス、ユーザー名、パスワードハッシュを収集し、利用中に作成した行程・投稿とアクセス記録を保存します。",
+            "collected": "ログイン時にGitHubまたはGoogleからメールアドレス、名前、プロフィール画像を受け取ります。利用者が決めたユーザー名、規約への同意の記録、利用中に作成した行程・投稿とアクセス記録を保存します。",
             "purpose": "情報はアカウント認証、行程・コミュニティ機能の提供、安全管理と不正利用防止に使用します。",
             "retention": "退会または処理目的の達成後、速やかに削除します。法令により保存が必要な情報は定められた期間保管します。",
             "sharing": "法令上の義務またはサービス提供に必要な委託先との共有を除き、個人情報を販売・共有しません。",
             "rights": "利用者は自身の個人情報の開示・訂正・削除を請求できます。",
             "contact": "お問い合わせ：Trip運営チーム"
         }
-    },
-    "verification": {
-        "title": "メールアドレスを認証",
-        "success": "メールアドレスが認証されました。Tripをご利用いただけます。",
-        "invalid": "認証リンクが無効または期限切れです。",
-        "resendTitle": "認証メールを再送",
-        "emailLabel": "メール",
-        "emailPlaceholder": "trip@example.com",
-        "resend": "認証メールを送信",
-        "sending": "送信中…",
-        "sent": "認証メールを送信しました。受信トレイをご確認ください。",
-        "login": "ログインに戻る",
-        "checkInbox": "受信トレイの確認メールを開いてください。",
-        "neutral": "確認メールをもう一度受け取れます。",
-        "sendFailed": "確認メールを送信できませんでした"
     },
     "community": {
         "boardKind": {
@@ -472,11 +418,6 @@
         }
     },
     "validation": {
-        "identifierRequired": "メールまたはユーザー名を入力してください。",
-        "passwordTooShort": "パスワードは8文字以上で入力してください。",
-        "passwordTooLong": "パスワードは128文字以下で入力してください。",
-        "passwordConfirmRequired": "パスワードをもう一度入力してください。",
-        "passwordMismatch": "パスワードが一致しません。",
         "emailInvalid": "正しいメールアドレスを入力してください。",
         "usernameTooShort": "ユーザー名は3文字以上で入力してください。",
         "usernameTooLong": "ユーザー名は30文字以下で入力してください。",
@@ -536,11 +477,11 @@
         },
         "login": {
             "title": "ログイン",
-            "description": "メールまたはユーザー名でトリップにログインします。"
+            "description": "GitHubまたはGoogleのアカウントでトリップにログインします。"
         },
-        "signup": {
-            "title": "新規登録",
-            "description": "トリップアカウントを作成して旅行行程を管理します。"
+        "welcome": {
+            "title": "はじめる",
+            "description": "ユーザー名を決めて規約に同意します。"
         },
         "terms": {
             "title": "利用規約",
@@ -706,8 +647,8 @@
         },
         "cta": {
             "title": "今夜の予定から整理しましょう",
-            "description": "メールアドレスとパスワードだけで最初のトリップを作れます。",
-            "note": "別途認証なしで、登録後すぐに利用できます。"
+            "description": "GitHubまたはGoogleのアカウントがあれば、すぐに最初のトリップを作れます。",
+            "note": "ログイン後にユーザー名を決めるだけで、すぐに利用できます。"
         },
         "community": {
             "tripsTitle": "公開された旅行行程",
@@ -735,7 +676,6 @@
         "uploadNotFound": "アップロードした画像が見つかりません。",
         "itemNotFound": "項目が見つかりません。",
         "parentCommentNotFound": "返信先のコメントが見つかりません。",
-        "alreadyAccepted": "このコメントはすでに採用されています。",
         "reportDuplicate": "すでに通報済みの対象です。",
         "reportNotFound": "通報が見つかりません。",
         "cannotHideUserReport": "ユーザーの通報は非表示にできません。",
@@ -803,7 +743,7 @@
         "infoSaved": "旅行情報を保存しました。",
         "tripDeleted": "旅行を削除しました。",
         "memberAdded": "メンバーを追加しました。",
-        "inviteSent": "招待しました。相手が登録してメールアドレスの確認を終えると参加します。",
+        "inviteSent": "招待しました。相手がこのメールアドレスのGitHubまたはGoogleアカウントでログインし、はじめる手続きを終えると参加します。",
         "roleUpdated": "権限を変更しました。",
         "memberRemoved": "メンバーを削除しました。",
         "inviteCanceled": "招待を取り消しました。",
@@ -1173,7 +1113,7 @@
             "roleAria": "{name}の権限",
             "removeAria": "{name}を削除",
             "inviteTitle": "招待",
-            "inviteDescription": "招待された人が登録してメールアドレスの確認を終えると参加します。それまで招待は下に残ります。",
+            "inviteDescription": "招待された人がこのメールアドレスのGitHubまたはGoogleアカウントでログインし、はじめる手続きを終えると参加します。それまで招待は下に残ります。",
             "saving": "保存中…",
             "invite": "招待",
             "noInvites": "保留中の招待はありません。",
@@ -1185,7 +1125,7 @@
             "loadFailed": "メンバーを読み込めませんでした",
             "cancelInviteTitle": "招待の取り消し",
             "cancelInviteDescription": "{email} さんはこの招待から参加できなくなります。",
-            "waiting": "メール確認待ち"
+            "waiting": "参加待ち"
         },
         "noneSelected": "選択しない",
         "airportCustom": "コード {label} をそのまま使う"
@@ -1425,9 +1365,7 @@
         },
         "waitingInvite": {
             "title": "保留中の旅行の招待があります",
-            "verify": "メールアドレスの確認を終えると、招待された旅行に参加します。",
-            "unavailable": "参加するにはメールアドレスの確認が必要ですが、現在は確認メールを送信できません。招待はそのまま残ります。",
-            "action": "メールアドレスを確認"
+            "description": "招待されたメールアドレスがまだ確認されていません。GitHubでメールアドレスを確認し、もう一度ログインすると旅行に参加します。"
         }
     },
     "developerApi": {

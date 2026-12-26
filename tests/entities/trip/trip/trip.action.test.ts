@@ -1,80 +1,38 @@
-import { beforeEach, expect, mock, test } from 'bun:test'
+import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import type { DayInput, ScheduleKindInput, TripBasicsFormInput } from '@entities/trip/trip/trip.validate'
 import type { TripTemplateInput } from '@shared/trip/lib/trip-template'
+import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
+import { TRIP_ID, TRIP_TIME } from '@tests/support/trip/hub-trip'
 import { withoutDom } from '@tests/support/without-dom'
 
 await withoutDom()
 
-const TRIP_ID = '11111111-1111-4111-8111-111111111111'
 const ITEM_ID = '22222222-2222-4222-8222-222222222222'
-const OTHER_TRIP_ID = '33333333-3333-4333-8333-333333333333'
-const USER_ID = 'user-1'
-const SAVED = { ids: [ITEM_ID], updatedAt: '2026-12-25T00:00:00.000Z' }
+const LOGIN_COOKIE = 'better-auth.session_token=token'
+const VISITOR_ADDRESS = '203.0.113.7'
+const SHARE_PAGES = ['/sites/trip/[locale]/(shell)/s/[slug]', '/sites/trip/[locale]/(print)/s/[slug]/print']
 
-type Role = 'owner' | 'editor' | 'viewer' | null
+const revalidatePath = mock<(path: string, type: string) => void>()
+const redirectToLogin = mock(async () => {
+    throw Object.assign(new Error('login'), { digest: 'NEXT_REDIRECT;replace;/login;307;' })
+})
+const redirectToWelcome = mock(async () => {
+    throw Object.assign(new Error('welcome'), { digest: 'NEXT_REDIRECT;replace;/welcome;307;' })
+})
 
-const access: { role: Role } = { role: null }
-const store = {
-    saveBookings: mock(async () => ({ ...SAVED, attachmentIds: [[ITEM_ID]] })),
-    saveFlights: mock(async () => SAVED),
-    saveInfoSections: mock(async () => ({ ...SAVED, blockIds: [[ITEM_ID]] })),
-    saveLodgings: mock(async () => SAVED),
-    saveSidebar: mock(async () => SAVED),
-    saveTripBasics: mock(async () => SAVED),
-    saveScheduleKinds: mock(async () => SAVED),
-    saveDay: mock(async () => ({ id: ITEM_ID, facts: [], routes: [], scheduleItems: [], notes: [] })),
-    deleteDay: mock(async () => {}),
-    reorderDays: mock(async () => {}),
-    setTripLike: mock(async () => ({ count: 1, liked: true })),
-    inviteMember: mock(async () => ({ kind: 'invite', inviteId: ITEM_ID })),
-    updateMemberRole: mock(async () => {}),
-    removeMember: mock(async () => {}),
-    removeInvite: mock(async () => {}),
-    updateShareSettings: mock(async () => ({ slug: 'new-slug', isPublic: true })),
-    createTrip: mock<(...args: unknown[]) => Promise<{ id: string }>>(async () => ({ id: TRIP_ID })),
-    deleteTrip: mock(async () => {}),
-    createTripFromTemplate: mock<(...args: unknown[]) => Promise<{ id: string }>>(async () => ({ id: TRIP_ID })),
-    replaceTripFromTemplate: mock(async () => ({ id: TRIP_ID })),
-    exportTripTemplate: mock(async () => ({ title: '오사카' })),
-    setScheduleCheck: mock(async () => {}),
-    setBookingCheck: mock(async () => {}),
-    resetDayChecks: mock(async () => {}),
-    upsertDayMemo: mock(async () => {}),
-}
-const requireUser = mock(async () => ({ id: USER_ID }))
-const findTripShareSlug = mock(async (): Promise<string | null> => 'old-slug')
-const findTripIsPublic = mock(async (): Promise<boolean | null> => false)
-const findItemTripId = mock(async (): Promise<string | null> => TRIP_ID)
-const revalidateTag = mock<(tag: string) => void>(() => {})
-const findFirst = async () =>
-    access.role === null
-        ? undefined
-        : { ownerId: access.role === 'owner' ? USER_ID : 'user-2', members: access.role === 'owner' ? [] : [{ role: access.role }] }
-
-void mock.module('next/cache', () => ({ revalidateTag, revalidatePath: () => {}, unstable_cache: () => {} }))
-void mock.module('next-intl/server', () => ({ getLocale: async () => 'ja' }))
-void mock.module('@entities/trip/auth/session.server', () => ({ requireUser }))
-void mock.module('@shared/trip/server/db/client', () => ({ getDb: () => ({ query: { trip: { findFirst } } }) }))
-void mock.module('@entities/trip/trip/trip-content.repository', () => store)
-void mock.module('@entities/trip/trip/trip-kind.repository', () => store)
-void mock.module('@entities/trip/trip/trip-day.repository', () => store)
-void mock.module('@entities/trip/trip/trip-member.repository', () => store)
-void mock.module('@entities/trip/trip/trip-template.repository', () => store)
-void mock.module('@entities/trip/trip/trip-like.repository', () => ({ ...store, findTripIsPublic }))
-void mock.module('@entities/trip/trip/trip-share.repository', () => ({ ...store, findTripShareSlug }))
-void mock.module('@entities/trip/trip/trip.repository', () => ({ ...store, findTripDetail: mock(), findPublicTripBySlug: mock() }))
-void mock.module('@entities/trip/user-state/user-state.repository', () => ({
-    ...store,
-    findBookingTripId: findItemTripId,
-    findDayTripId: findItemTripId,
-    findScheduleItemTripId: findItemTripId,
+void mock.module('next/cache', () => ({ revalidatePath }))
+void mock.module('next/headers', () => ({
+    headers: async () => new Headers({ 'Cookie': `theme=dark; ${LOGIN_COOKIE}`, 'X-Forwarded-For': VISITOR_ADDRESS }),
 }))
+void mock.module('next-intl/server', () => ({ getLocale: async () => 'ja' }))
+void mock.module('@entities/trip/auth/session.server', () => ({ redirectToLogin, redirectToWelcome }))
 
 const actions = await import('@entities/trip/trip/trip.action')
+const { toggleFavoriteAction } = await import('@entities/trip/trip/trip-favorite.action')
 const userState = await import('@entities/trip/user-state/user-state.action')
 
 const basics = {
-    title: '오사카',
+    title: ' 오사카 ',
     destination: '오사카',
     startDate: '2026-10-01',
     endDate: '2026-10-07',
@@ -84,136 +42,259 @@ const kind = { key: 'planned', label: '계획', legendLabel: '계획 일정' } s
 const day = { date: '2026-10-01', shortLabel: '1일차', title: '도착' } satisfies DayInput
 const template = basics satisfies TripTemplateInput
 
-const listStoreCalls = () => Object.entries(store).flatMap(([name, item]) => (item.mock.calls.length > 0 ? [name] : []))
-const listExpiredTags = () => revalidateTag.mock.calls.map(([tag]) => tag)
+type Result = { success: boolean; data?: unknown; error?: unknown }
+type ActionCase = { run: () => Promise<Result>; request: string; body?: unknown; data: unknown; isShared?: boolean }
 
-const OWNER_ACTIONS = {
-    deleteTrip: () => actions.deleteTripAction(TRIP_ID),
-    updateShareSettings: () => actions.updateShareSettingsAction(TRIP_ID, { isPublic: true, slug: 'new-slug' }),
-    inviteMember: () => actions.inviteMemberAction(TRIP_ID, { email: 'a@example.com', role: 'viewer' }),
-    updateMemberRole: () => actions.updateMemberRoleAction(TRIP_ID, 'user-3', 'editor'),
-    removeMember: () => actions.removeMemberAction(TRIP_ID, 'user-3'),
-    removeInvite: () => actions.removeInviteAction(TRIP_ID, ITEM_ID),
+const ROW = { id: ITEM_ID }
+const TRIP = { id: TRIP_ID }
+const SAVED = { ids: [ITEM_ID], updatedAt: TRIP_TIME }
+const TRIP_PATH = `/api/trip/trips/${TRIP_ID}`
+const BASICS_BODY = expect.objectContaining({ title: '오사카', eyebrow: null, destinations: [{ countryCode: 'JP', city: '오사카' }] })
+
+const CASES: Record<string, ActionCase> = {
+    createTrip: {
+        run: () => actions.createTripAction(basics),
+        request: 'POST /api/trip/trips',
+        body: expect.objectContaining({ title: '오사카', locale: 'ja' }),
+        data: TRIP,
+    },
+    createTripFromTemplate: {
+        run: () => actions.createTripFromTemplateAction(template),
+        request: 'POST /api/trip/trips/from-template',
+        body: BASICS_BODY,
+        data: TRIP,
+    },
+    importTrip: {
+        run: () => actions.importTripAction(TRIP_ID, template),
+        request: `PUT ${TRIP_PATH}/content`,
+        body: BASICS_BODY,
+        data: TRIP,
+        isShared: true,
+    },
+    exportTrip: {
+        run: () => actions.exportTripAction(TRIP_ID),
+        request: `GET ${TRIP_PATH}/template`,
+        data: { title: '오사카', days: [{ date: 'x' }] },
+    },
+    deleteTrip: { run: () => actions.deleteTripAction(TRIP_ID), request: `DELETE ${TRIP_PATH}`, data: TRIP, isShared: true },
+    saveTripBasics: {
+        run: () => actions.saveTripBasicsAction(TRIP_ID, basics),
+        request: `PUT ${TRIP_PATH}/basics`,
+        body: BASICS_BODY,
+        data: SAVED,
+        isShared: true,
+    },
+    saveFlights: { run: () => actions.saveFlightsAction(TRIP_ID, []), request: `PUT ${TRIP_PATH}/flights`, body: [], data: SAVED, isShared: true },
+    saveLodgings: {
+        run: () => actions.saveLodgingsAction(TRIP_ID, [{ id: ITEM_ID, name: 'A' }]),
+        request: `PUT ${TRIP_PATH}/lodgings`,
+        body: [expect.objectContaining({ id: ITEM_ID, name: 'A', url: null })],
+        data: SAVED,
+        isShared: true,
+    },
+    saveSidebar: {
+        run: () => actions.saveSidebarAction(TRIP_ID, { sidebarNote: '', links: [] }),
+        request: `PUT ${TRIP_PATH}/sidebar`,
+        body: { sidebarNote: '', links: [] },
+        data: SAVED,
+        isShared: true,
+    },
+    saveBookings: {
+        run: () => actions.saveBookingsAction(TRIP_ID, []),
+        request: `PUT ${TRIP_PATH}/bookings`,
+        body: [],
+        data: { ...SAVED, attachmentIds: [[ITEM_ID]] },
+        isShared: true,
+    },
+    saveInfoSections: {
+        run: () => actions.saveInfoSectionsAction(TRIP_ID, []),
+        request: `PUT ${TRIP_PATH}/info-sections`,
+        body: [],
+        data: { ...SAVED, blockIds: [[ITEM_ID]] },
+        isShared: true,
+    },
+    saveScheduleKinds: {
+        run: () => actions.saveScheduleKindsAction(TRIP_ID, { kinds: [kind], replacements: { [ITEM_ID]: TRIP_ID } }),
+        request: `PUT ${TRIP_PATH}/schedule-kinds`,
+        body: { kinds: [{ ...kind, colorToken: 'muted', bufferLabel: null }], replacements: { [ITEM_ID]: TRIP_ID } },
+        data: SAVED,
+        isShared: true,
+    },
+    saveDay: {
+        run: () => actions.saveDayAction(TRIP_ID, day),
+        request: `PUT ${TRIP_PATH}/days`,
+        body: expect.objectContaining({ ...day, facts: [], scheduleItems: [] }),
+        data: { ...ROW, facts: [], routes: [], scheduleItems: [ROW], notes: [] },
+        isShared: true,
+    },
+    deleteDay: { run: () => actions.deleteDayAction(TRIP_ID, ITEM_ID), request: `DELETE ${TRIP_PATH}/days/${ITEM_ID}`, data: ROW, isShared: true },
+    reorderDays: {
+        run: () => actions.reorderDaysAction(TRIP_ID, [ITEM_ID]),
+        request: `PUT ${TRIP_PATH}/day-order`,
+        body: { dayIds: [ITEM_ID] },
+        data: TRIP,
+        isShared: true,
+    },
+    updateShareSettings: {
+        run: () => actions.updateShareSettingsAction(TRIP_ID, { isPublic: true, slug: 'new-slug' }),
+        request: `PUT ${TRIP_PATH}/share`,
+        body: { isPublic: true, slug: 'new-slug' },
+        data: { slug: 'new-slug', isPublic: true },
+        isShared: true,
+    },
+    toggleTripLike: {
+        run: () => actions.toggleTripLikeAction(TRIP_ID, true),
+        request: `PUT ${TRIP_PATH}/like`,
+        body: { liked: true },
+        data: { count: 1, liked: true },
+        isShared: true,
+    },
+    toggleFavorite: {
+        run: () => toggleFavoriteAction(TRIP_ID, true),
+        request: `PUT ${TRIP_PATH}/favorite`,
+        body: { isFavorite: true },
+        data: { ...TRIP, isFavorite: true },
+    },
+    inviteMember: {
+        run: () => actions.inviteMemberAction(TRIP_ID, { email: 'a@example.com', role: 'viewer' }),
+        request: `POST ${TRIP_PATH}/members`,
+        body: { email: 'a@example.com', role: 'viewer' },
+        data: { kind: 'invite', inviteId: ITEM_ID },
+    },
+    updateMemberRole: {
+        run: () => actions.updateMemberRoleAction(TRIP_ID, 'user/3', 'editor'),
+        request: `PATCH ${TRIP_PATH}/members/user%2F3`,
+        body: { role: 'editor' },
+        data: TRIP,
+    },
+    removeMember: { run: () => actions.removeMemberAction(TRIP_ID, 'user-3'), request: `DELETE ${TRIP_PATH}/members/user-3`, data: TRIP },
+    removeInvite: { run: () => actions.removeInviteAction(TRIP_ID, ITEM_ID), request: `DELETE ${TRIP_PATH}/invites/${ITEM_ID}`, data: TRIP },
+    toggleScheduleCheck: {
+        run: () => userState.toggleScheduleCheckAction(TRIP_ID, ITEM_ID, true),
+        request: `PUT ${TRIP_PATH}/schedule-items/${ITEM_ID}/check`,
+        body: { checked: true },
+        data: { ...ROW, checked: true },
+    },
+    toggleBookingCheck: {
+        run: () => userState.toggleBookingCheckAction(TRIP_ID, ITEM_ID, false),
+        request: `PUT ${TRIP_PATH}/bookings/${ITEM_ID}/check`,
+        body: { checked: false },
+        data: { ...ROW, checked: false },
+    },
+    resetDayChecks: { run: () => userState.resetDayChecksAction(TRIP_ID, ITEM_ID), request: `DELETE ${TRIP_PATH}/days/${ITEM_ID}/checks`, data: ROW },
+    saveDayMemo: {
+        run: () => userState.saveDayMemoAction(TRIP_ID, ITEM_ID, ' 메모 '),
+        request: `PUT ${TRIP_PATH}/days/${ITEM_ID}/memo`,
+        body: { content: ' 메모 ' },
+        data: { ...ROW, content: ' 메모 ' },
+    },
 }
-const EDITOR_ACTIONS = {
-    saveTripBasics: () => actions.saveTripBasicsAction(TRIP_ID, basics),
-    saveFlights: () => actions.saveFlightsAction(TRIP_ID, []),
-    saveLodgings: () => actions.saveLodgingsAction(TRIP_ID, []),
-    saveSidebar: () => actions.saveSidebarAction(TRIP_ID, { sidebarNote: '', links: [] }),
-    saveScheduleKinds: () => actions.saveScheduleKindsAction(TRIP_ID, { kinds: [kind] }),
-    saveBookings: () => actions.saveBookingsAction(TRIP_ID, []),
-    saveInfoSections: () => actions.saveInfoSectionsAction(TRIP_ID, []),
-    saveDay: () => actions.saveDayAction(TRIP_ID, day),
-    deleteDay: () => actions.deleteDayAction(TRIP_ID, ITEM_ID),
-    reorderDays: () => actions.reorderDaysAction(TRIP_ID, [ITEM_ID]),
-    replaceTripFromTemplate: () => actions.importTripAction(TRIP_ID, template),
-}
-const VIEWER_ACTIONS = {
-    exportTripTemplate: () => actions.exportTripAction(TRIP_ID),
-    setTripLike: () => actions.toggleTripLikeAction(TRIP_ID, true),
-    setScheduleCheck: () => userState.toggleScheduleCheckAction(TRIP_ID, ITEM_ID, true),
-    setBookingCheck: () => userState.toggleBookingCheckAction(TRIP_ID, ITEM_ID, true),
-    resetDayChecks: () => userState.resetDayChecksAction(TRIP_ID, ITEM_ID),
-    upsertDayMemo: () => userState.saveDayMemoAction(TRIP_ID, ITEM_ID, '메모'),
-}
+
+const listCalls = (calls: HubCall[]) => calls.map(({ method, path, body }) => ({ request: `${method} ${path}`, body }))
 
 beforeEach(() => {
-    for (const item of Object.values(store)) item.mockClear()
-    revalidateTag.mockClear()
-    requireUser.mockResolvedValue({ id: USER_ID })
-    findTripShareSlug.mockResolvedValue('old-slug')
-    findTripIsPublic.mockResolvedValue(false)
-    findItemTripId.mockResolvedValue(TRIP_ID)
-    access.role = 'owner'
+    revalidatePath.mockClear()
+    redirectToLogin.mockClear()
 })
 
-const CASES = [
-    { actions: OWNER_ACTIONS, allowed: 'owner', refused: 'editor' },
-    { actions: EDITOR_ACTIONS, allowed: 'editor', refused: 'viewer' },
-    { actions: VIEWER_ACTIONS, allowed: 'viewer', refused: null },
-] as const
+afterEach(() => {
+    mock.restore()
+})
 
-for (const { actions: group, allowed, refused } of CASES) {
-    test.each(Object.entries(group))(
-        `%s 는 ${allowed} 부터 할 수 있고 ${refused ?? '구성원이 아닌 사람'} 의 요청은 저장하지 않는다`,
-        async (name, run) => {
-            access.role = refused
-            expect(await run()).toMatchObject({ success: false, error: { code: refused === null ? 'NOT_FOUND' : 'FORBIDDEN' } })
-            expect(listStoreCalls()).toEqual([])
-            expect(listExpiredTags()).toEqual([])
+test('모든 Action 을 시험한다', () => {
+    const names = [actions, { toggleFavoriteAction }, userState].flatMap((module) => Object.keys(module))
 
-            access.role = allowed
-            expect(await run()).toMatchObject({ success: true })
-            expect(listStoreCalls()).toEqual([name])
-        },
-    )
+    expect(names.map((name) => name.replace(/Action$/, '')).toSorted()).toEqual(Object.keys(CASES).toSorted())
+})
+
+test.each(Object.entries(CASES))('%s 는 확인한 입력을 hub 에 보내고 답을 그대로 돌려준다', async (_name, { run, request, body, data, isShared }) => {
+    const calls = stubHub(() => createDataResponse(data))
+
+    expect(await run()).toEqual({ success: true, data })
+    expect(listCalls(calls)).toEqual([{ request, body }])
+    expect(calls[0]?.headers.get('Cookie')).toBe(LOGIN_COOKIE)
+    expect(calls[0]?.headers.get('X-Forwarded-For')).toBe(VISITOR_ADDRESS)
+    expect(calls[0]?.init.cache).toBe('no-store')
+    expect(revalidatePath.mock.calls.map(([path]) => path)).toEqual(isShared ? SHARE_PAGES : [])
+})
+
+const PRIVATE_SAVES: Record<string, () => Promise<Result>> = {
+    importTrip: () => actions.importTripAction(TRIP_ID, template, false),
+    deleteTrip: () => actions.deleteTripAction(TRIP_ID, false),
+    saveTripBasics: () => actions.saveTripBasicsAction(TRIP_ID, basics, false),
+    saveFlights: () => actions.saveFlightsAction(TRIP_ID, [], false),
+    saveLodgings: () => actions.saveLodgingsAction(TRIP_ID, [], false),
+    saveSidebar: () => actions.saveSidebarAction(TRIP_ID, { sidebarNote: '', links: [] }, false),
+    saveBookings: () => actions.saveBookingsAction(TRIP_ID, [], false),
+    saveInfoSections: () => actions.saveInfoSectionsAction(TRIP_ID, [], false),
+    saveScheduleKinds: () => actions.saveScheduleKindsAction(TRIP_ID, { kinds: [kind], replacements: {} }, false),
+    saveDay: () => actions.saveDayAction(TRIP_ID, day, false),
+    deleteDay: () => actions.deleteDayAction(TRIP_ID, ITEM_ID, false),
+    reorderDays: () => actions.reorderDaysAction(TRIP_ID, [ITEM_ID], false),
 }
 
-test('로그인하지 않으면 어떤 Action 도 저장하지 않는다', async () => {
-    requireUser.mockRejectedValue(new Error('redirect'))
-    const calls = [
-        ...CASES.flatMap(({ actions: group }) => Object.values(group)),
-        () => actions.createTripAction(basics),
-        () => actions.createTripFromTemplateAction(template),
-    ]
-    for (const run of calls) await expect(run()).rejects.toThrow('redirect')
+test.each(Object.entries(PRIVATE_SAVES))('%s 는 비공개 여행이면 화면을 다시 만들지 않는다', async (name, run) => {
+    stubHub(() => createDataResponse(CASES[name]?.data))
 
-    expect(listStoreCalls()).toEqual([])
+    expect(await run()).toMatchObject({ success: true })
+    expect(revalidatePath).not.toHaveBeenCalled()
 })
 
-test('내용을 저장하면 새 행의 id 와 고친 시각을 돌려주고 공유 화면의 캐시를 비운다', async () => {
-    expect(await actions.saveFlightsAction(TRIP_ID, [])).toEqual({ success: true, data: SAVED })
-    expect(await actions.saveBookingsAction(TRIP_ID, [])).toEqual({ success: true, data: { ...SAVED, attachmentIds: [[ITEM_ID]] } })
-    expect(await actions.saveInfoSectionsAction(TRIP_ID, [])).toEqual({ success: true, data: { ...SAVED, blockIds: [[ITEM_ID]] } })
-    expect(listExpiredTags()).toEqual(['trip:share:old-slug', 'trip:share:old-slug', 'trip:share:old-slug'])
+test.each(Object.entries(CASES))('%s 를 hub 가 거절하면 이유를 전하고 화면을 비우지 않는다', async (_name, { run }) => {
+    stubHub(() => createErrorResponse(404, 'NOT_FOUND', 'error.tripNotFound'))
+
+    expect(await run()).toEqual({ success: false, error: { code: 'NOT_FOUND', message: 'error.tripNotFound', status: 404 } })
+    expect(revalidatePath).not.toHaveBeenCalled()
 })
 
-test('공유 주소를 바꾸면 새 주소와 옛 주소의 캐시를 함께 비운다', async () => {
-    await OWNER_ACTIONS.updateShareSettings()
+test.each(Object.entries(CASES))('%s 는 로그인하지 않았으면 로그인 화면으로 보낸다', async (_name, { run }) => {
+    stubHub(() => createErrorResponse(401, 'UNAUTHORIZED', 'error.unauthorized'))
 
-    expect(listExpiredTags()).toEqual(['trip:share:new-slug', 'trip:share:old-slug'])
+    await expect(run()).rejects.toThrow('login')
+    expect(redirectToLogin).toHaveBeenCalledTimes(1)
 })
 
-test('여행을 지우면 지우기 전에 읽어 둔 주소의 캐시를 비운다', async () => {
-    store.deleteTrip.mockImplementationOnce(async () => {
-        findTripShareSlug.mockResolvedValue(null)
-    })
-    await OWNER_ACTIONS.deleteTrip()
+test('프로필이 없는 사람은 처음 온 사람의 화면으로 보낸다', async () => {
+    stubHub(() => createErrorResponse(403, 'PROFILE_REQUIRED', 'error.forbidden'))
 
-    expect(listExpiredTags()).toEqual(['trip:share:old-slug'])
+    await expect(actions.saveFlightsAction(TRIP_ID, [])).rejects.toThrow('welcome')
+    expect(revalidatePath).not.toHaveBeenCalled()
 })
 
-test('공개한 여행의 좋아요는 구성원이 아니어도 누를 수 있다', async () => {
-    access.role = null
-    findTripIsPublic.mockResolvedValue(true)
+test.each([
+    [400, 'VALIDATION_ERROR', 'error.slugTaken'],
+    [403, 'FORBIDDEN', 'error.forbidden'],
+    [412, 'PRECONDITION_FAILED', 'error.staleResource'],
+    [429, 'RATE_LIMITED', 'error.rateLimited'],
+    [503, 'SERVICE_UNAVAILABLE', 'error.internal'],
+])('hub 의 %i 은 코드와 문구를 그대로 전한다', async (status, code, message) => {
+    stubHub(() => createErrorResponse(status, code, message))
 
-    expect(await actions.toggleTripLikeAction(TRIP_ID, true)).toEqual({ success: true, data: { count: 1, liked: true } })
+    expect(await actions.saveFlightsAction(TRIP_ID, [])).toEqual({ success: false, error: { code, message, status } })
 })
 
-test('다른 여행의 항목에는 완료 표시와 메모를 남기지 않는다', async () => {
-    findItemTripId.mockResolvedValue(OTHER_TRIP_ID)
-    const { setScheduleCheck, setBookingCheck, resetDayChecks, upsertDayMemo } = VIEWER_ACTIONS
-    for (const run of [setScheduleCheck, setBookingCheck, resetDayChecks, upsertDayMemo])
-        expect(await run()).toMatchObject({ success: false, error: { code: 'NOT_FOUND', message: 'error.itemNotFound' } })
+test('hub 에 연결하지 못하면 저장 실패를 알린다', async () => {
+    stubHub(() => Promise.reject(new TypeError('fetch failed')))
 
-    expect(listStoreCalls()).toEqual([])
+    expect(await actions.saveFlightsAction(TRIP_ID, [])).toMatchObject({ success: false, error: { code: 'NETWORK' } })
+    expect(revalidatePath).not.toHaveBeenCalled()
 })
 
-test('틀린 입력은 저장하지 않고 문구의 키를 돌려준다', async () => {
+test('틀린 입력은 보내지 않고 문구의 키를 돌려준다', async () => {
+    const calls = stubHub(() => createDataResponse(TRIP))
+
     expect(await actions.saveTripBasicsAction(TRIP_ID, { ...basics, endDate: '2026-01-01' })).toMatchObject({
         success: false,
         error: { code: 'VALIDATION_ERROR', message: 'validation.endDateBeforeStart' },
     })
-    expect(await actions.saveFlightsAction('1', [])).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
-    expect(await actions.removeMemberAction(TRIP_ID, '')).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
-    expect(listStoreCalls()).toEqual([])
-})
-
-test('새 여행은 보던 언어의 일정 종류로 로그인한 사람의 것으로 만든다', async () => {
-    expect(await actions.createTripAction(basics)).toEqual({ success: true, data: { id: TRIP_ID } })
-    expect(store.createTrip.mock.calls[0]?.[0]).toBe(USER_ID)
-    expect(store.createTrip.mock.calls[0]?.[3]).toBe('ja')
-
-    await actions.createTripFromTemplateAction(template)
-    expect(store.createTripFromTemplate.mock.calls[0]?.[0]).toBe(USER_ID)
+    const refused = [
+        () => actions.saveFlightsAction('1', []),
+        () => actions.deleteTripAction('..'),
+        () => actions.deleteDayAction(TRIP_ID, '../..'),
+        () => actions.removeMemberAction(TRIP_ID, ''),
+        () => actions.removeMemberAction(TRIP_ID, '..'),
+        () => toggleFavoriteAction('../trip', true),
+    ]
+    for (const run of refused) expect(await run()).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR' } })
+    expect(calls).toEqual([])
 })

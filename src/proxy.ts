@@ -22,6 +22,8 @@ const createUrl = (request: NextRequest, pathname: string) => {
     return url
 }
 
+const isHubApiPath = (site: SiteId, pathname: string) => SITE_PROXY_CONFIG[site].hubApiPrefix !== undefined && API_ROOT.test(pathname)
+
 const isDecodable = (pathname: string) => {
     try {
         decodeURIComponent(pathname)
@@ -67,20 +69,23 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
         hubApiPrefix,
         hubFilePattern,
         isHubAuthForwarded = false,
+        movedPaths = [],
         resolveLocale,
         rewrites = [],
         session,
     } = SITE_PROXY_CONFIG[site]
 
     if (pathname === SITES_ROOT || pathname.startsWith(`${SITES_ROOT}/`) || !isDecodable(pathname)) return rewriteToNotFound(request)
-    if (hubApiPrefix !== undefined && API_ROOT.test(pathname)) {
+    if (pathname !== '/' && pathname.endsWith('/')) {
+        return NextResponse.redirect(createUrl(request, `/${pathname.replace(OUTER_SLASHES, '')}`), PERMANENT_REDIRECT)
+    }
+    const movedPath = movedPaths.find(({ pattern }) => pattern.test(pathname))
+    if (movedPath !== undefined) return NextResponse.redirect(new URL(pathname.replace(movedPath.pattern, movedPath.destination), request.url))
+    if (hubApiPrefix !== undefined && isHubApiPath(site, pathname)) {
         return NextResponse.rewrite(createServerHubUrl(`${pathname.replace(API_ROOT, hubApiPrefix)}${search}`))
     }
     if (hubApiPrefix !== undefined && hubFilePattern?.test(pathname)) {
         return NextResponse.rewrite(createServerHubUrl(`${hubApiPrefix}${pathname}${search}`))
-    }
-    if (pathname !== '/' && pathname.endsWith('/')) {
-        return NextResponse.redirect(createUrl(request, `/${pathname.replace(OUTER_SLASHES, '')}`), PERMANENT_REDIRECT)
     }
     if (isHubAuthForwarded && HUB_AUTH_PATH.test(pathname)) {
         return isHubAuthPathOpen(site, pathname) ? NextResponse.rewrite(createServerHubUrl(`${pathname}${search}`)) : rewriteToNotFound(request)
@@ -118,7 +123,7 @@ export const proxy = (request: NextRequest) => {
     const { pathname } = request.nextUrl
     const host = request.headers.get('host')
     const site = host === null ? null : findSiteByHost(host)
-    const isHealthRequest = pathname === HEALTH_PATH && (site === null || SITE_PROXY_CONFIG[site].hubApiPrefix === undefined)
+    const isHealthRequest = pathname === HEALTH_PATH && (site === null || !isHubApiPath(site, pathname))
     const isInternalFileRequest = host === null && pathname.includes('.')
     if (isHealthRequest || isInternalFileRequest) return withHeaders(NextResponse.next(), COMMON_SECURITY_HEADERS)
 

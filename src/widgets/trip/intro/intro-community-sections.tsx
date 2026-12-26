@@ -1,23 +1,17 @@
 import { getTranslations } from 'next-intl/server'
 import type { FC } from 'react'
-import { findLatestPosts } from '@entities/trip/community/post.repository'
-import { findRecentPublicTrips } from '@entities/trip/trip/trip-explore.repository'
+import { readIntroHome } from '@entities/trip/home/home.server'
 import { LandingSplit } from '@features/landing/landing-split'
 import { LeadText } from '@features/landing/lead-text'
 import { BoardLinks } from '@features/trip/community/board-links'
 import { PostList } from '@features/trip/community/post-list'
 import { PublicTripGrid } from '@features/trip/community/public-trip-grid'
-import { INTRO_POST_LIMIT, INTRO_TRIP_LIMIT } from '@shared/trip/constants/community'
 import { Reveal } from '@shared/trip/ui/reveal'
 import { LineClipFrame } from '@shared/ui/line-clip-frame'
 import { Section } from '@shared/ui/section'
 
 export const IntroCommunitySections: FC = async () => {
-    const [t, trips, posts] = await Promise.all([
-        getTranslations('intro.community'),
-        findRecentPublicTrips(INTRO_TRIP_LIMIT),
-        findLatestPosts(INTRO_POST_LIMIT),
-    ])
+    const [t, { recent: trips, posts }] = await Promise.all([getTranslations('intro.community'), readIntroHome()])
     if (trips.length === 0 && posts.length === 0) return null
 
     return (

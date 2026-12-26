@@ -23,8 +23,8 @@ const TRIP: PublicTripCardPage['items'][number] = {
     updatedAt: '2026-09-09T00:00:00.000Z',
 }
 
-const findPublicTripPage = mock(async () => EMPTY_PAGE)
-void mock.module('@entities/trip/trip/trip-explore.repository', () => ({ findPublicTripPage }))
+const readPublicTripPage = mock(async () => EMPTY_PAGE)
+void mock.module('@entities/trip/trip/trip-explore.server', () => ({ readPublicTripPage }))
 mockNextIntl(ko)
 
 const { ExploreList } = await import('@widgets/trip/community/explore-list')
@@ -32,8 +32,8 @@ const { ExploreList } = await import('@widgets/trip/community/explore-list')
 const readHref = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
 
 beforeEach(() => {
-    findPublicTripPage.mockReset()
-    findPublicTripPage.mockResolvedValue(EMPTY_PAGE)
+    readPublicTripPage.mockReset()
+    readPublicTripPage.mockResolvedValue(EMPTY_PAGE)
 })
 
 describe('ExploreList', () => {
@@ -52,10 +52,10 @@ describe('ExploreList', () => {
     })
 
     test('쪽 이동은 정렬을 유지하고, 범위를 넘으면 저장소가 줄인 쪽을 보인다', async () => {
-        findPublicTripPage.mockResolvedValue({ items: [TRIP], page: 3, pageSize: 20, total: 41, pageCount: 3 })
+        readPublicTripPage.mockResolvedValue({ items: [TRIP], page: 3, pageSize: 20, total: 41, pageCount: 3 })
         render(await ExploreList({ sort: 'popular', page: 99 }))
 
-        expect(findPublicTripPage).toHaveBeenCalledWith({ sort: 'popular', page: 99 })
+        expect(readPublicTripPage).toHaveBeenCalledWith({ sort: 'popular', page: 99 })
         expect(readHref('이전')).toBe('/explore?sort=popular&page=2')
         expect(screen.getByRole('link', { name: '3' }).getAttribute('aria-current')).toBe('page')
         expect(screen.getByText('전체 41건')).toBeDefined()

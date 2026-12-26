@@ -3,7 +3,7 @@ import { onlineManager, QueryClient, type QueryKey } from '@tanstack/react-query
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
-import { createTestAuthClient, createTestUsernameAuthClient } from '@tests/support/create-test-auth-client'
+import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 
 const USER = { id: 'user-1', name: '홍길동', email: 'hong@example.com', image: null, role: 'admin' }
 const PUBLIC_KEY = ['posts']
@@ -116,10 +116,9 @@ describe('로그아웃 성공', () => {
         await waitFor(() => expect(onSignedOut).toHaveBeenCalledTimes(1))
     })
 
-    test('자체 계정의 클라이언트를 받고 지울 조회가 없어도 된다', async () => {
-        const usernameClient = createTestUsernameAuthClient(respond)
+    test('지울 조회가 없어도 된다', async () => {
         const queryClient = createSignedInClient()
-        const { result } = renderHook(() => useSignOut({ client: usernameClient, viewerQueryKeys: [], onSignedOut, onError }), {
+        const { result } = renderHook(() => useSignOut({ client: createTestAuthClient(respond), viewerQueryKeys: [], onSignedOut, onError }), {
             wrapper: createQueryWrapper(queryClient),
         })
 

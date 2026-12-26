@@ -1,6 +1,6 @@
-import { beforeEach, expect, mock, test } from 'bun:test'
+import { beforeEach, expect, mock, spyOn, test } from 'bun:test'
 import { notifyManager, QueryClient } from '@tanstack/react-query'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import messages from '@shared/trip/messages/ko.json'
@@ -14,7 +14,8 @@ const COLLAPSE_LABEL = '사이드바 접기'
 const EXPAND_LABEL = '사이드바 펼치기'
 
 const readPathname = mock(() => '/')
-const respond = mock(async (path: string) => Response.json(path === '/api/auth/get-session' ? { user: USER } : null))
+const answerSession = async (path: string) => Response.json(path === '/api/auth/get-session' ? { user: USER } : null)
+const respond = mock(answerSession)
 const router = { push: mock(), replace: mock(), refresh: mock(), prefetch: mock() }
 
 mock.module('next/navigation', () => ({
@@ -53,7 +54,10 @@ const readCurrent = () =>
         .filter((link) => link.hasAttribute('aria-current'))
         .map((link) => link.getAttribute('href'))
 
-beforeEach(() => respond.mockClear())
+beforeEach(() => {
+    respond.mockReset()
+    respond.mockImplementation(answerSession)
+})
 
 test.each([
     ['/', ['/']],
@@ -79,6 +83,17 @@ test('브라우저에서 세션을 한 번 조회해 로그인 기간을 늘린�
     await renderShell()
 
     expect(respond.mock.calls.map(([path]) => path)).toEqual(['/api/auth/get-session'])
+})
+
+test('다른 탭에서 계정을 바꾸면 화면을 새로 읽는다', async () => {
+    const reload = spyOn(window.location, 'reload').mockImplementation(() => undefined)
+    await renderShell()
+    expect(reload).not.toHaveBeenCalled()
+
+    respond.mockImplementation(async () => Response.json({ user: { ...USER, id: 'user-2' } }))
+    await act(async () => void window.dispatchEvent(new Event('visibilitychange')))
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))
+    reload.mockRestore()
 })
 
 test('편집기가 굵게로 처리한 Ctrl+B 로는 접히지 않고, 밖에서는 접힌다', async () => {

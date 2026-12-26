@@ -101,7 +101,7 @@ describe('사이트의 robots.txt', () => {
                 'Disallow: /en/import',
             ]),
         )
-        expect((await readCommonLines(getTrip())).filter((line) => line.startsWith('Disallow'))).toHaveLength(19)
+        expect((await readCommonLines(getTrip())).filter((line) => line.startsWith('Disallow'))).toHaveLength(16)
     })
 
     test('rbms 는 API 와 로그인해야 하는 화면을 언어마다 막는다', async () => {

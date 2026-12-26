@@ -195,7 +195,7 @@ describe('삭제', () => {
 
         await act(async () => fireEvent.click(screen.getByRole('button', { name: '삭제' })))
         await waitFor(() => expect(screen.queryAllByRole('alertdialog')).toHaveLength(0))
-        expect(deleteTripAction.mock.calls).toEqual([[OSAKA.id]])
+        expect(deleteTripAction.mock.calls).toEqual([[OSAKA.id, true]])
         await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('region', { name: '내 트립' })))
     })
 

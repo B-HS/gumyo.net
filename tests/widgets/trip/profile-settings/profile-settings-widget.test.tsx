@@ -130,7 +130,7 @@ test('올리기를 쓸 수 없어도 있던 사진을 지우고, 되돌리면 �
 
 test('사용자명은 지금 값을 보이고, 바뀌었을 때만 바로 저장한다', async () => {
     renderWidget()
-    const input = screen.getByLabelText<HTMLInputElement>(auth.signup.usernameLabel)
+    const input = screen.getByLabelText<HTMLInputElement>(auth.welcome.usernameLabel)
     expect(input.value).toBe('haneul')
 
     fireEvent.change(input, { target: { value: ' Haneul ' } })
@@ -151,7 +151,7 @@ test('이미 쓰는 사용자명이면 알리고 입력을 남긴다', async () 
         error: { code: 'VALIDATION_ERROR', status: 400, message: 'error.usernameTaken' },
     }))
     renderWidget()
-    const input = screen.getByLabelText<HTMLInputElement>(auth.signup.usernameLabel)
+    const input = screen.getByLabelText<HTMLInputElement>(auth.welcome.usernameLabel)
     fireEvent.change(input, { target: { value: 'bada' } })
     fireEvent.click(getUsernameButton())
 

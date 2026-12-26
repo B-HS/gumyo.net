@@ -35,5 +35,4 @@ export const usernameChangeSchema = z
     .regex(USERNAME_PATTERN, ISSUE.USERNAME_PATTERN)
 
 export type ProfileUpdateInput = z.input<typeof profileUpdateSchema>
-export type ProfileUpdateValues = z.output<typeof profileUpdateSchema>
 export type UsernameChangeInput = z.input<typeof usernameChangeSchema>

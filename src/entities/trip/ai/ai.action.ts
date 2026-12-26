@@ -1,16 +1,20 @@
 'use server'
 
-import { after } from 'next/server'
 import { z } from 'zod'
-import { createTripAiJob } from '@entities/trip/ai/ai-conversation.repository'
-import { retryTripAiJob, runTripAiJob } from '@entities/trip/ai/ai-job.runner'
-import { deleteAiKey, saveAiKey } from '@entities/trip/ai/ai-key.repository'
-import { applyAiProposal, decideAiProposal } from '@entities/trip/ai/ai-proposal.repository'
 import type { AiJobInput, AiKeyInput, AiProposalDecision } from '@entities/trip/ai/ai.type'
-import { aiJobInputSchema, aiKeyInputSchema, aiProposalDecisionSchema, aiProviderSchema } from '@entities/trip/ai/ai.validate'
-import { requireUser } from '@entities/trip/auth/session.server'
-import { expireTrip } from '@entities/trip/trip/expire-trip.server'
-import { runAction } from '@shared/api/run-action'
+import {
+    aiJobInputSchema,
+    aiKeyInputSchema,
+    aiKeyStatusSchema,
+    aiProposalDecisionSchema,
+    aiProposalStatusSchema,
+    aiProviderSchema,
+    appliedAiProposalSchema,
+    createdAiJobSchema,
+    queuedAiJobSchema,
+} from '@entities/trip/ai/ai.validate'
+import { expireSharePagesIf } from '@entities/trip/trip/expire-share-pages.server'
+import { runTripAction } from '@entities/trip/trip/run-trip-action'
 import { revalidateSitePath } from '@shared/server/revalidate-site-path'
 import type { AiProvider } from '@shared/trip/constants/ai'
 
@@ -20,57 +24,46 @@ const idSchema = z.uuid()
 
 const revalidateAiSettings = () => revalidateSitePath('trip', AI_SETTINGS_PAGE, 'page')
 
-export const saveAiKeyAction = async (input: AiKeyInput) => {
-    const user = await requireUser()
-    return runAction(async () => {
-        const { provider, key } = aiKeyInputSchema.parse(input)
-        const status = await saveAiKey(user.id, provider, key)
-        revalidateAiSettings()
-        return status
+export const saveAiKeyAction = async (input: AiKeyInput) =>
+    runTripAction({
+        createRequest: () => {
+            const { provider, key } = aiKeyInputSchema.parse(input)
+            return { method: 'PUT', path: `/ai/keys/${provider}`, body: { key } }
+        },
+        schema: aiKeyStatusSchema,
+        onSaved: revalidateAiSettings,
     })
-}
 
-export const deleteAiKeyAction = async (provider: AiProvider) => {
-    const user = await requireUser()
-    return runAction(async () => {
-        const target = aiProviderSchema.parse(provider)
-        await deleteAiKey(user.id, target)
-        revalidateAiSettings()
-        return { provider: target }
+export const deleteAiKeyAction = async (provider: AiProvider) =>
+    runTripAction({
+        createRequest: () => ({ method: 'DELETE', path: `/ai/keys/${aiProviderSchema.parse(provider)}` }),
+        schema: aiKeyStatusSchema.pick({ provider: true }),
+        onSaved: revalidateAiSettings,
     })
-}
 
-export const createAiJobAction = async (input: AiJobInput) => {
-    const user = await requireUser()
-    return runAction(async () => {
-        const job = await createTripAiJob(user.id, aiJobInputSchema.parse(input))
-        after(() => runTripAiJob(job.jobId))
-        return job
+/** Hands a question to the hub, which answers it later. The conversation shows the answer. */
+export const createAiJobAction = async (input: AiJobInput) =>
+    runTripAction({
+        createRequest: () => ({ method: 'POST', path: '/ai/jobs', body: aiJobInputSchema.parse(input) }),
+        schema: createdAiJobSchema,
     })
-}
 
-export const retryAiJobAction = async (jobId: string) => {
-    const user = await requireUser()
-    return runAction(async () => {
-        const job = await retryTripAiJob(user.id, idSchema.parse(jobId))
-        after(() => runTripAiJob(job.jobId))
-        return job
-    })
-}
+export const retryAiJobAction = async (jobId: string) =>
+    runTripAction({ createRequest: () => ({ method: 'POST', path: `/ai/jobs/${idSchema.parse(jobId)}/retry` }), schema: queuedAiJobSchema })
 
-export const decideAiProposalAction = async (input: { proposalId: string; decision: AiProposalDecision }) => {
-    const user = await requireUser()
-    return runAction(async () => {
-        const { proposalId, decision } = aiProposalDecisionSchema.parse(input)
-        return decideAiProposal(user.id, proposalId, decision)
+export const decideAiProposalAction = async (input: { proposalId: string; decision: AiProposalDecision }) =>
+    runTripAction({
+        createRequest: () => {
+            const { proposalId, decision } = aiProposalDecisionSchema.parse(input)
+            return { method: 'POST', path: `/ai/proposals/${proposalId}/decision`, body: { decision } }
+        },
+        schema: aiProposalStatusSchema,
     })
-}
 
-export const applyAiProposalAction = async (proposalId: string) => {
-    const user = await requireUser()
-    return runAction(async () => {
-        const applied = await applyAiProposal(user.id, idSchema.parse(proposalId))
-        await expireTrip(applied.tripId)
-        return applied
+/** Writes a proposal into its trip. `isPublic` works as for the saves of a trip. */
+export const applyAiProposalAction = async (proposalId: string, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'POST', path: `/ai/proposals/${idSchema.parse(proposalId)}/apply` }),
+        schema: appliedAiProposalSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
-}

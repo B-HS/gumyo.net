@@ -4,9 +4,8 @@ import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import { getServerSession } from '@entities/trip/auth/session.server'
 import { COMMUNITY_RICH_TEXT_POLICY } from '@entities/trip/community/community-rich-text-policy'
-import { getPostDetail } from '@entities/trip/community/community.cache'
 import { prefetchComments, prefetchPostLike } from '@entities/trip/community/community.prefetch'
-import { incrementPostView } from '@entities/trip/community/post.repository'
+import { countPostView, getPostDetail } from '@entities/trip/community/community.server'
 import { RichTextContent } from '@features/rich-text/rich-text-content'
 import { createPostJsonLd } from '@features/trip/json-ld/post-json-ld'
 import { isAuthor, type ContentViewer } from '@shared/lib/content-permission'
@@ -25,9 +24,8 @@ const getPostPath = (key: string, postId: string) => `${BOARDS_PATH}/${encodeURI
 
 const readPost = async ({ params }: Pick<PostPageProps, 'params'>) => {
     const { key, postId } = await params
-    const session = await getServerSession()
+    const [session, post] = await Promise.all([getServerSession(), getPostDetail(postId)])
     const viewer: ContentViewer | null = session === null ? null : { id: session.user.id, role: session.user.role }
-    const post = await getPostDetail(postId, viewer?.id ?? null)
 
     return { key, postId, viewer, post: post?.boardKey === key ? post : null }
 }
@@ -47,12 +45,11 @@ const PostPage: FC<PostPageProps> = async ({ params }) => {
     const [{ viewer, post }, locale] = await Promise.all([readPost({ params }), getLocale()])
     if (post === null) notFound()
 
-    const viewerId = viewer?.id ?? null
-    if (!isAuthor(viewer, post.author.id)) await incrementPostView(post.id)
+    if (!isAuthor(viewer, post.author.id)) await countPostView(post.id)
 
     const { body, ...postView } = post
     const queryClient = getQueryClient()
-    await Promise.all([prefetchComments(queryClient, post.id, viewerId), prefetchPostLike(queryClient, post.id, viewerId)])
+    await Promise.all([prefetchComments(queryClient, post.id), prefetchPostLike(queryClient, post.id)])
     const url = getLocalizedUrl('trip', getPostPath(post.boardKey, post.id), { locale, origin: getSiteOrigin('trip') })
 
     return (

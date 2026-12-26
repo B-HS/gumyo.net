@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import type { FC } from 'react'
-import { getPublicTrip } from '@entities/trip/trip/trip.cache'
+import { getPublicTrip } from '@entities/trip/trip/trip-explore.server'
 import { TripPrintDocument } from '@features/trip/trip-print/trip-print-document'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 

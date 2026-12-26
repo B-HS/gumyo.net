@@ -57,5 +57,9 @@ export const useRetryAiJob = () => useAiMutation(retryAiJobAction)
 
 export const useDecideAiProposal = () => useAiMutation(decideAiProposalAction)
 
-/** Writes the proposal into the trip and reads the trip again. */
-export const useApplyAiProposal = () => useAiMutation(applyAiProposalAction, [TRIP_QUERY_KEY.AI.ALL, TRIP_QUERY_KEY.TRIP.ALL])
+/** Writes the proposal into the trip and reads the trip again. `isPublic` tells whether the trip has a shared page to renew. */
+export const useApplyAiProposal = () =>
+    useAiMutation(
+        ({ proposalId, isPublic }: { proposalId: string; isPublic: boolean }) => applyAiProposalAction(proposalId, isPublic),
+        [TRIP_QUERY_KEY.AI.ALL, TRIP_QUERY_KEY.TRIP.ALL],
+    )

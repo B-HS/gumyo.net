@@ -5,11 +5,11 @@
 | 방식 | 사이트 | `/api/auth/*` 가 가는 곳 | 계정이 있는 곳 |
 | --- | --- | --- | --- |
 | hub 세션 | blog, calendar, gumyo, mail, resume, rirekisyo, storage, trender | proxy 가 hub 로 넘긴다 | hub |
+| hub 세션과 사이트의 프로필 | trip | `/api/*` 를 모두 hub 의 `/api/trip/*` 로 넘긴다 | hub. 프로필은 약관에 동의하면 생긴다. [규칙](./sites/trip.md) |
 | hub 의 사이트 세션 | iidx-rank, rbms | `/api/*` 를 모두 hub 의 `/api/iidx/*`, `/api/rbms/*` 로 넘긴다 | hub 사용자와 그 사이트의 계정. [iidx-rank](./sites/iidx-rank.md#계정), [rbms](./sites/rbms.md) |
-| 자체 better-auth | trip | 이 앱의 route | 사이트의 DB |
 | 없음 | badge, keyboard-studio, luck, portfolio, scan-cropper | 없음 | 없음 |
 
-공통 코드는 `src/entities/auth` 와 `src/shared/server` 에 있다. 자체 인증은 `src/entities/trip/auth` 에 있다. 사이트에서 누가 무엇을 할 수 있는지는 사이트 문서에 적는다.
+이 앱에는 인증 서버가 없다. 공통 코드는 `src/entities/auth` 와 `src/shared/server` 에 있다. hub 의 `/api/auth/start` 로 시작하는 로그인은 `use-hub-sign-in.ts` 가 맡는다. 시작 주소를 먼저 물어보고 hub 가 답하면 문서째로 연다. 바로 열면 hub 가 멈췄을 때 오류 응답이 그대로 보인다. 사이트에서 누가 무엇을 할 수 있는지는 사이트 문서에 적는다.
 
 ## 지킬 것
 
@@ -39,53 +39,15 @@
 
 hub 세션의 응답 모양과 권한은 [hub API 문서](./hub-api.md)에 있다.
 
-## 자체 better-auth
-
-| | trip |
-| --- | --- |
-| 로그인 | 이메일이나 사용자명과 비밀번호, GitHub, 네이버 |
-| 공개 이름 | 가입할 때 사용자명을 정한다. 외부 로그인으로 가입하면 비어 있다 |
-| 이메일 확인 | 메일 Worker 의 값 셋이 모두 있을 때 켠다 |
-| 쿠키 이름 | 접두사 `trip` |
-| 자세한 규칙 | [로그인](./sites/trip.md) |
-
-- 쿠키 이름과 비밀 값을 바꾸면 모두 로그아웃된다.
-- better-auth 의 기본 주소는 그 사이트의 `BETTER_AUTH_URL` 이다. 실제로 여는 주소와 다르면 가입과 로그인이 `INVALID_ORIGIN` 으로 거절된다. 짧은 비밀번호로 시험했을 때 비밀번호 오류가 아니라 403 이 나오면 출처 문제다.
-- trip 은 `/update-user` 와 `/sign-up/email` 을 막는다. 앞의 것은 이름과 사진을 검사 없이 바꾸고, 뒤의 것은 약관 동의를 건너뛴다. 이름과 사진은 값을 검사하는 Server Action 으로, 가입은 `/api/auth/sign-up` 으로만 한다. 새 기능이 better-auth 의 주소를 열면 이 목록을 다시 본다.
-- trip 에서 사용자명이 없는 계정은 프로필 주소가 없다. 글에는 링크 없이 이름만 나오고 사이트맵에서도 빠진다. 프로필 설정에서 사용자명을 정하면 생긴다. 이메일이나 이름으로 사용자명을 저절로 만들지 않는다.
-- `auth.api` 로 직접 부르면 better-auth 의 요청 제한이 걸리지 않는다. 직접 부르는 route 는 스스로 센다.
-- 이미 있는 이메일로 가입하면 better-auth 가 가짜 사용자로 답할 수 있다. 가입한 주소를 알아내지 못하게 하는 동작이다. 가입한 뒤에 할 일은 그 사용자가 DB 에 있는지 확인하고 한다.
-
 ## 외부 로그인
 
-- 제공자의 ID 와 비밀 값이 모두 있을 때만 켜고 그 버튼만 보인다. 값 없이 등록하면 돌아올 때 오류가 난다.
-- 콜백 주소는 `BETTER_AUTH_URL` 하나에서 나온다. 제공자의 콘솔에 아래를 등록한다.
-
-| 제공자 | 콜백 주소 | 함께 확인할 것 |
-| --- | --- | --- |
-| GitHub | `<BETTER_AUTH_URL>/api/auth/callback/github` | 앱마다 콜백이 하나라 사이트마다 앱을 만든다 |
-| 네이버 | `<BETTER_AUTH_URL>/api/auth/callback/naver` | 제공 정보에 이메일을 넣는다 |
-
-- 환경변수의 이름은 [환경변수 문서](./environment.md)에 있다.
-- better-auth 의 옛 안내에 있는 `/oauth2/callback/<이름>` 은 쓰지 않는다. 지금 버전은 네이버도 위의 주소로 돌아온다.
-- 네이버의 응답은 사용자 정보가 `response` 안에 한 겹 들어 있다. 이름이 없을 수 있어 trip 은 이메일을 이름으로 쓴다.
-- 네이버는 이메일을 확인했는지 알려 주지 않으므로 확인되지 않은 것으로 다룬다.
 - 이메일로 가입한 계정은 같은 이메일의 외부 로그인과 저절로 이어지지 않는다. 의도한 동작이다. 남의 이메일로 먼저 가입해 둔 사람이 나중에 그 계정을 얻는 것을 막는다. 화면은 연결할 수 없다고 알린다.
-- hub 를 쓰는 사이트의 제공자 설정과 콜백은 hub 에 있다. 이 앱에서 바꾸지 않는다.
-- 자기 계정이 hub 에 있는 사이트(iidx-rank, rbms)는 `/sign-in/social` 이 아니라 `createHubSignInPath` 의 주소를 문서로 연다. `isFresh` 는 로그인돼 있어도 제공자를 다시 거치게 한다.
+- 제공자는 GitHub 와 Google 이고 설정과 콜백은 hub 에 있다. 이 앱에서 바꾸지 않는다.
+- hub 의 `/api/auth/start` 로 시작하는 사이트(iidx-rank, rbms, trip)는 `/sign-in/social` 이 아니라 `createHubSignInPath` 의 주소를 문서로 연다. `isFresh` 는 로그인돼 있어도 제공자를 다시 거치게 한다.
 - hub 사용자에게 Google 로그인을 더하는 일은 로그인한 상태에서 `useLinkGoogle` 로 한다. mail 의 설정과, gumyo 에서 자기 사용자 상세를 열었을 때 버튼이 있다. 실패하면 돌아온 주소의 `error` 에 이유가 온다. 이메일이 다르면 `email_doesn't_match` 로, 가운데에 작은따옴표가 있다.
-
-## 확인 메일
-
-trip 만 쓴다. 앱이 메일 Worker 를 부르고 Worker 가 보낸다. 설정과 배포는 [Worker 의 README](../../cloudflare/trip-mail-worker/README.md)에 있다.
-
-- 주소, 토큰, 보내는 주소가 모두 있을 때만 확인을 요구한다. 하나라도 없으면 확인 없이 가입된다.
-- 가입할 때와, 확인하지 않은 계정으로 로그인할 때 보낸다. 링크는 한 시간 동안 열린다. 확인이 끝나면 기다리던 초대를 받는다.
-- 링크는 better-auth 가 완성해서 준다. 앱에서 주소를 조립하지 않는다. 돌아올 주소에 오류가 있으면 `error` 쿼리가 붙는다.
-- 메일의 이름과 링크는 이스케이프한다. 오류에는 코드만 남기고 주소와 링크를 적지 않는다.
 
 ## 실제 계정으로 확인할 것
 
-- [ ] iidx-rank 에서 GitHub 와 Google 로, trip 에서 GitHub 와 네이버로 로그인하고 돌아온다
+- [ ] iidx-rank 에서 GitHub 와 Google 로 로그인하고 돌아온다. 처음 온 계정은 `/connect` 를 거친다
+- [ ] trip 에서 GitHub 와 Google 로 로그인하고 돌아온다. 처음 온 계정은 `/welcome` 을 거친다
 - [ ] 이메일로 가입한 계정과 같은 이메일로 외부 로그인하면 연결할 수 없다고 나온다
-- [ ] trip 의 확인 메일이 오고, 링크를 열면 확인이 끝난다

@@ -7,18 +7,11 @@ mockNextIntl(messages)
 
 const { WaitingInviteNotice } = await import('@features/trip/trip-list/waiting-invite-notice')
 
-const TEXT = messages.trips.waitingInvite
+const { title, description } = messages.trips.waitingInvite
 
-test('메일을 보낼 수 있으면 확인하러 가는 링크를 보인다', () => {
-    render(<WaitingInviteNotice canVerify />)
+test('초대가 기다린다는 것과 이메일을 확인하는 방법을 알린다', () => {
+    render(<WaitingInviteNotice />)
 
-    expect(screen.getByText(TEXT.verify)).toBeTruthy()
-    expect(screen.getByRole('link', { name: TEXT.action }).getAttribute('href')).toBe('/verify-email')
-})
-
-test('메일을 보낼 수 없으면 링크 없이 사정만 알린다', () => {
-    render(<WaitingInviteNotice canVerify={false} />)
-
-    expect(screen.getByText(TEXT.unavailable)).toBeTruthy()
-    expect(screen.queryByRole('link')).toBeNull()
+    expect(screen.getByText(title)).toBeTruthy()
+    expect(screen.getByText(description)).toBeTruthy()
 })

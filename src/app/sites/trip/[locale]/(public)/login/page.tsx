@@ -1,13 +1,14 @@
 import { getLocale, getTranslations } from 'next-intl/server'
+import { redirect as redirectToPath } from 'next/navigation'
 import type { FC } from 'react'
-import { getAuthCapabilities } from '@entities/trip/auth/auth-capabilities'
 import { getServerSession } from '@entities/trip/auth/session.server'
+import { createWelcomePath } from '@entities/trip/auth/welcome-path'
 import { LOCALES } from '@shared/i18n/locale'
-import { getPathname, Link, redirect } from '@shared/i18n/navigation'
+import { getPathname, redirect } from '@shared/i18n/navigation'
 import { resolveNextPath } from '@shared/lib/login-path'
+import { readFirstParam } from '@shared/lib/search-params'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
-import { HOME_PATH, LOGIN_PATH, SIGNUP_PATH } from '@shared/trip/constants/route'
-import { getEnv } from '@shared/trip/server/env'
+import { HOME_PATH, LOGIN_PATH } from '@shared/trip/constants/route'
 import { AuthLayout } from '@widgets/trip/auth/auth-layout'
 import { LoginWidget } from '@widgets/trip/auth/login-widget'
 
@@ -25,25 +26,18 @@ export const generateMetadata = async () => {
 }
 
 const LoginPage: FC<PageProps<'/sites/trip/[locale]/login'>> = async ({ searchParams }) => {
-    const [locale, session] = await Promise.all([getLocale(), getServerSession()])
-    if (session) redirect({ href: HOME_PATH, locale })
+    const [locale, session, { next, error }] = await Promise.all([getLocale(), getServerSession(), searchParams])
+    if (session?.user.hasProfile) redirect({ href: HOME_PATH, locale })
 
-    const [t, { next, error }] = await Promise.all([getTranslations('auth.login'), searchParams])
+    const nextPath = resolveNextPath(next, { fallback: getPathname({ href: HOME_PATH, locale }), loginPaths: LOGIN_PATHS })
+    const welcomePath = createWelcomePath(nextPath, locale)
+    if (session) redirectToPath(welcomePath)
+
+    const t = await getTranslations('auth.login')
 
     return (
-        <AuthLayout
-            title={t('cardTitle')}
-            description={t('cardDescription')}
-            footer={
-                <>
-                    {t('footerText')} <Link href={SIGNUP_PATH}>{t('signupLink')}</Link>
-                </>
-            }>
-            <LoginWidget
-                nextPath={resolveNextPath(next, { fallback: getPathname({ href: HOME_PATH, locale }), loginPaths: LOGIN_PATHS })}
-                socialErrorCode={typeof error === 'string' ? error : null}
-                socialProviders={getAuthCapabilities(getEnv()).socialProviders}
-            />
+        <AuthLayout title={t('cardTitle')} description={t('cardDescription')} footer={t('footerText')}>
+            <LoginWidget nextPath={welcomePath} returnedErrorCode={readFirstParam(error) ?? null} />
         </AuthLayout>
     )
 }

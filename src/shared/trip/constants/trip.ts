@@ -34,35 +34,6 @@ export const DEFAULT_SCHEDULE_KINDS: ScheduleKindDefinition[] = [
     { key: 'target', label: '예매 목표', legendLabel: '예매 목표·미확정', colorToken: 'warning', bufferLabel: '마지막 10분 여유' },
 ]
 
-const DEFAULT_SCHEDULE_KINDS_BY_LOCALE = {
-    en: [
-        { key: 'planned', label: 'Planned', legendLabel: 'Planned schedule', colorToken: 'muted', bufferLabel: '10-minute buffer at the end' },
-        {
-            key: 'confirmed',
-            label: 'Confirmed time',
-            legendLabel: 'Flights and official shuttles',
-            colorToken: 'success',
-            bufferLabel: '10-minute buffer before and after',
-        },
-        {
-            key: 'target',
-            label: 'Booking target',
-            legendLabel: 'Booking target · unconfirmed',
-            colorToken: 'warning',
-            bufferLabel: '10-minute buffer at the end',
-        },
-    ],
-    ja: [
-        { key: 'planned', label: '予定', legendLabel: '予定行程', colorToken: 'muted', bufferLabel: '最後に10分の余裕' },
-        { key: 'confirmed', label: '確定時刻', legendLabel: '航空便・公式シャトル', colorToken: 'success', bufferLabel: '前後に10分の余裕' },
-        { key: 'target', label: '予約目標', legendLabel: '予約目標・未確定', colorToken: 'warning', bufferLabel: '最後に10分の余裕' },
-    ],
-    ko: DEFAULT_SCHEDULE_KINDS,
-} as const satisfies Record<'en' | 'ja' | 'ko', readonly ScheduleKindDefinition[]>
-
-export const getDefaultScheduleKinds = (locale: string): ScheduleKindDefinition[] =>
-    DEFAULT_SCHEDULE_KINDS_BY_LOCALE[locale === 'en' || locale === 'ja' ? locale : 'ko'].map((kind) => ({ ...kind }))
-
 export const DEFAULT_SCHEDULE_KIND_KEY = 'planned'
 
 export const BOOKING_PRIORITIES = ['p1', 'p2', 'p3', 'onsite'] as const

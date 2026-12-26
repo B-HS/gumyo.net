@@ -21,7 +21,6 @@ const nextConfig: NextConfig = {
     cacheHandler: resolve('deploy/container/cache-handler.mjs'),
     allowedDevOrigins: DEV_LOOPBACK_ORIGINS,
     htmlLimitedBots: /.*/,
-    serverExternalPackages: ['mysql2'],
     outputFileTracingIncludes: {
         '/sites/*/og/**': ['./assets/og/**', './node_modules/pretendard/dist/web/static/woff/Pretendard-SemiBold.woff'],
         '/sites/keyboard-studio/api/kicad/render': ['./vendor/keyboard-studio/3dmodels/**'],

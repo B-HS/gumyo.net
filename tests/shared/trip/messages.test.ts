@@ -71,6 +71,15 @@ describe.each(CATALOGS)('$locale 문구', ({ locale, messages, kindDeleteTitle, 
         expect(messages.community.comments.deleteDescription).toBe(commentDelete)
     })
 
+    test('초대한 사람에게 상대가 로그인할 방법을 알리고, 없는 이메일 확인 절차를 말하지 않는다', () => {
+        const { inviteDescription, waiting } = messages.tripEditor.members
+        for (const text of [messages.toasts.inviteSent, inviteDescription]) {
+            expect(text).toContain('GitHub')
+            expect(text).toContain('Google')
+        }
+        expect([messages.toasts.inviteSent, inviteDescription, waiting].join()).not.toMatch(/verif|이메일 확인|メール(アドレスの)?確認/i)
+    })
+
     test('제목은 마침표로 끝나지 않는다', () => {
         const textByKey = new Map(listMessages(messages))
         expect(TITLE_KEYS.filter((key) => /[.。]$/.test(textByKey.get(key) ?? '.'))).toEqual([])

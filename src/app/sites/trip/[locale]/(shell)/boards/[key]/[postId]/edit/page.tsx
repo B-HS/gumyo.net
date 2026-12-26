@@ -3,13 +3,13 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import { getServerSession, requireUser } from '@entities/trip/auth/session.server'
-import { getPostDetail } from '@entities/trip/community/community.cache'
+import { getPostDetail } from '@entities/trip/community/community.server'
+import { getTripCapabilities } from '@entities/trip/capabilities/capabilities.server'
 import { prefetchTripList } from '@entities/trip/trip/trip.prefetch'
 import { isAuthor, type ContentViewer } from '@shared/lib/content-permission'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { getQueryClient } from '@shared/query/query-client'
 import { BOARDS_PATH } from '@shared/trip/constants/route'
-import { isStorageConfigured } from '@shared/trip/server/storage'
 import { PostFormWidget } from '@widgets/trip/community/post-form-widget'
 
 type EditPostPageProps = PageProps<'/sites/trip/[locale]/boards/[key]/[postId]/edit'>
@@ -41,11 +41,11 @@ const EditPostPage: FC<EditPostPageProps> = async ({ params }) => {
     if (post === null) notFound()
 
     const queryClient = getQueryClient()
-    await prefetchTripList(queryClient, user.id)
+    const [{ uploads: isUploadEnabled }] = await Promise.all([getTripCapabilities(), prefetchTripList(queryClient)])
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <PostFormWidget mode='edit' post={post} isUploadEnabled={isStorageConfigured()} />
+            <PostFormWidget mode='edit' post={post} isUploadEnabled={isUploadEnabled} />
         </HydrationBoundary>
     )
 }

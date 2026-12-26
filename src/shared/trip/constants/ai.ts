@@ -13,7 +13,6 @@ export const AI_PROPOSAL_STATUSES = ['pending', 'approved', 'applying', 'rejecte
 export const AI_REASONING_EFFORTS = ['low', 'medium', 'high'] as const
 export type AiReasoningEffort = (typeof AI_REASONING_EFFORTS)[number]
 
-export const AI_MODEL_CACHE_TTL_MS = 10 * 60 * 1000
 export const AI_MAX_PROMPT_LENGTH = 8000
 export const AI_MAX_MODEL_LENGTH = 160
 

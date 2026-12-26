@@ -50,10 +50,8 @@
 | `assets/fonts/` | 화면의 고정폭 글꼴과 라이선스 |
 | `assets/og/` | OG 이미지용 글꼴과 라이선스 |
 | `vendor/keyboard-studio/` | 기판 도형과 3D 모델 원본 |
-| `cloudflare/trip-mail-worker/` | 따로 배포하는 메일 Worker |
-| `drizzle/<사이트>/` | 마이그레이션과 `drizzle.config.ts` |
 | `scripts/` | 공통 스크립트. 사이트 것은 `scripts/<사이트>/` |
-| `deploy/` | 서버 cron 일정, nginx 와 compose 예시, 컨테이너에서 쓰는 캐시 처리기. 이미지를 만드는 `Dockerfile` 은 레포 루트에, 검사와 배포의 워크플로는 `.github/workflows/` 의 `check.yml`, `deploy.yml` 에 둔다 |
+| `deploy/` | nginx 와 compose 예시, 컨테이너에서 쓰는 캐시 처리기. 이미지를 만드는 `Dockerfile` 은 레포 루트에, 검사와 배포의 워크플로는 `.github/workflows/` 의 `check.yml`, `deploy.yml` 에 둔다 |
 | `tests/setup.ts` | 모든 테스트의 준비 파일 |
 | `tests/<레이어>/<사이트 또는 공통 이름>/` | 테스트 |
 | `tests/scripts/` | `scripts/` 의 시험 |
@@ -62,7 +60,7 @@
 | `docs/utils/visual-qa/` | 화면 점검 도구 |
 | `docs/utils/site-check/` | 띄운 서버의 사이트별 응답과 브라우저 오류 검사 |
 
-- 사이트 하나만 다루는 명령은 뒤에 사이트 이름을 붙인다. 예: `db:migrate:trip`. 공통 명령은 `check:imports`, `check:env`, `prepare:deploy` 처럼 사이트 이름이 없다.
+- 사이트 하나만 다루는 명령은 뒤에 사이트 이름을 붙인다. 예: `db:migrate:iidx-rank`. 공통 명령은 `check:imports`, `check:env` 처럼 사이트 이름이 없다.
 - 번역 모의 함수는 `tests/support/next-intl.ts` 에 둔다.
 - 테스트는 `src/` 에 두지 않는다. Tailwind 탐색과 빌드의 타입 검사 범위에서 빼기 쉽다.
 - 표본을 만드는 함수, 가짜 서버, 모의 설정은 시험 옆이 아니라 `tests/support/` 에 둔다. hub 를 부르는 서버 코드의 시험은 `tests/support/fake-hub.ts` 를 쓴다. 머리글을 바꿔 가며 시험하는 `tests/shared/api/hub-server-fetch.test.ts` 와 `tests/entities/auth/session.server.test.ts` 는 예외로 서버와 `next/headers` 모의를 따로 둔다. 조회 hook 의 시험은 `create-query-wrapper.tsx` 로 감싸고, 토스트는 `fake-toast.ts` 로 확인한다. `tests/fixtures/` 에는 원본 그대로 읽는 파일만 둔다. Prettier 대상에서 빠지는 폴더다.
@@ -312,7 +310,6 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/server/route-handler.ts` | route 의 오류를 응답으로 바꾸기 |
 | `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소, 쓰기 요청을 받을 출처 목록, Host 로 사이트 찾기 |
 | `src/shared/server/trusted-origin.ts` | 요청 출처 검사 |
-| `src/shared/server/with-session.ts` | route 의 세션 확인 HOF |
 | `src/shared/styles/base.css` | 테마, reset, layout, components, 모바일 입력 |
 | `src/shared/styles/fonts.css` | 본문 글꼴 |
 | `src/shared/styles/mobile-input.css` | 좁은 화면의 입력창 글자 크기 |
@@ -380,11 +377,12 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 끝 슬래시는 proxy 가 떼고 308 로 보낸다. `//` 와 역슬래시가 든 주소는 Next 가 proxy 보다 먼저 정리해 보내므로 그 응답에는 보안 헤더가 없다.
 - `next/image` 가 로컬 파일을 읽을 때는 앱이 자기 자신에게 머리글 없는 요청을 보낸다. Host 가 없는 요청은 점이 있는 파일 주소일 때만 다시 쓰지 않고 통과시킨다. 나머지는 404 다. `next/image` 는 svg 를 최적화하지 않고 주소를 그대로 내보내므로 svg 에는 공개 주소를 쓴다.
 - `next/image` 에 넘기는 로컬 그림은 alias 로 import 한다. 주소에 내용의 해시가 들어가므로 그림을 바꿔 배포하면 바로 바뀐다. 파일 이름은 kebab-case 로 쓴다. 한글이나 빈칸이 들어가 주소가 인코딩되면 nginx 가 404 로 막는다. 경로를 문자열로 써야 하면 `/sites/iidx-rank/iidx-logo/...` 처럼 실제 파일 경로를 쓰고, 그림을 바꿀 때 파일 이름도 바꾼다. 같은 이름으로 바꾸면 새 배포도 최대 4시간 동안 이전 그림을 보낸다. 이유는 "빌드와 컨테이너" 에 있다.
-- `/api/health` 는 앱이 답한다. `hubApiPrefix` 가 있는 사이트의 Host 로 온 것만 hub 로 간다. 컨테이너의 상태 확인은 등록되지 않은 Host 로 부르므로 늘 앱이 답한다.
-- `site-proxy-config.ts` 의 `hubApiPrefix` 는 사이트의 `/api/*` 를 모두 hub 의 그 경로로 넘긴다. 로그인과 상태 확인도 들어간다. 로컬 개발에서 쓰는 길이고, 운영에서는 nginx 가 앱보다 먼저 넘긴다. 예시는 `deploy/nginx/hub-api.example.conf` 다. 켠 사이트는 rbms 이고, iidx-rank 와 trip 은 서버 코드를 옮길 때 켠다. nginx 의 `server` 블록은 그 사이트의 `/api` 가 앱에 하나도 남지 않았을 때 켠다. 블록은 `/api/` 를 모두 넘기므로 남은 주소가 404 가 된다. luck 은 켜지 않는다. 앱의 `/api/lotto` 와 `/api/episodes` 가 hub 의 답을 공개 API 의 모양으로 바꾼다. `/api` 밖에서 hub 가 답하는 주소는 `hubFilePattern` 에 적는다. 접두사 아래에 같은 경로로 넘긴다. rbms 의 `/tables/<이름>/header.json` 과 `data.json` 이 쓴다. `isHubAuthForwarded` 는 hub 로그인을 쓰는 사이트의 것이라 함께 켜지 않는다.
-- 두 길은 두 곳이 다르다. nginx 는 경로의 `%2F` 를 `/` 로 풀고 `//` 를 하나로 합쳐 넘기지만 proxy 는 그대로 넘긴다. `/api/` 뒤의 값에 빗금이 든 id 를 쓰지 않는다. 끝 슬래시는 둘 다 떼지 않으므로 hub 가 답을 정한다.
+- `/api/health` 는 앱이 답한다. API 를 모두 hub 로 넘기는 사이트의 Host 로 온 것만 hub 로 간다. 컨테이너의 상태 확인은 등록되지 않은 Host 로 부르므로 늘 앱이 답한다.
+- `site-proxy-config.ts` 의 `hubApiPrefix` 는 사이트의 `/api/*` 를 모두 hub 의 그 경로로 넘긴다. 로그인과 상태 확인도 들어간다. 로컬 개발에서 쓰는 길이고, 운영에서는 nginx 가 앱보다 먼저 넘긴다. 예시는 `deploy/nginx/hub-api.example.conf` 다. 켠 사이트는 iidx-rank, rbms, trip 이다. nginx 의 `server` 블록은 그 사이트의 `/api` 가 앱에 하나도 남지 않았을 때 켠다. 블록은 `/api/` 를 모두 넘기므로 남은 주소가 404 가 된다. luck 은 켜지 않는다. 앱의 `/api/lotto` 와 `/api/episodes` 가 hub 의 답을 공개 API 의 모양으로 바꾼다. `/api` 밖에서 hub 가 답하는 주소는 `hubFilePattern` 에 적는다. 접두사 아래에 같은 경로로 넘긴다. rbms 의 `/tables/<이름>/header.json` 과 `data.json` 이 쓴다. `isHubAuthForwarded` 는 hub 로그인을 쓰는 사이트의 것이라 함께 켜지 않는다.
+- 두 길은 두 곳이 다르다. nginx 는 경로의 `%2F` 를 `/` 로 풀고 `//` 를 하나로 합쳐 넘기지만 proxy 는 그대로 넘긴다. `/api/` 뒤의 값에 빗금이 든 id 를 쓰지 않는다. 끝 슬래시는 proxy 가 떼고 308 로 보내고 nginx 는 떼지 않는다. trip 의 공개 API 만 nginx 에도 같은 이동을 적는다. 쓰고 있는 프로그램이 있어서다.
+- 없어진 화면과 API 주소는 `site-proxy-config.ts` 의 `movedPaths` 에 새 화면과 함께 적는다. 쿼리는 넘기지 않는다. 로그인 제공자가 붙인 코드가 새 화면의 주소에 남지 않게 한다. nginx 가 hub 로 넘기는 `/api/` 아래의 것은 nginx 에도 적는다.
 - nginx 의 `location ^~ /api/` 는 `proxy_pass` 에 경로를 적어 앞부분을 바꾼다. `rewrite` 의 정규식은 줄바꿈이 든 주소에 맞지 않아 바꾸지 않은 주소가 hub 로 간다. 정규식 `location` 에서는 `$uri` 를 넘기지 않고 이름을 붙인 묶음으로 주소를 다시 만든다. 정규식의 `$` 는 끝의 줄바꿈을 허용한다.
-- blog, calendar, gumyo, mail, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답하고, rbms 는 `/api/*` 가 모두 hub 로 가므로 여기에 들지 않는다.
+- blog, calendar, gumyo, mail, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank, rbms, trip 은 `/api/*` 가 모두 hub 로 가므로 여기에 들지 않는다.
 - hub 로 넘기는 `/api/auth/*` 가운데 `admin` 은 사용자 관리 화면이 있는 gumyo 만 넘긴다(`hasHubUserAdmin`). `list-sessions` 는 쓰는 화면이 없어 어디에서도 넘기지 않는다. 나머지는 404 다. 관리 화면의 세션 목록은 `/api/admin/sessions` 를 쓴다.
 - `/api` 와 `/og` 로 시작하는 주소는 모든 사이트에서 언어와 로그인 처리를 하지 않는다. 그 아래에 화면을 두지 않는다.
 - 주소와 쿼리는 요청 머리글 `x-request-path` 에 싣는다. 방문자가 보낸 같은 이름의 값은 덮어쓴다.
@@ -456,7 +454,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 
 - 공통 fetch 는 `server-only` 파일이다. `'use server'` 파일에서 경로나 요청 설정을 인자로 받는 함수를 내보내지 않는다.
 - Next 앱이 하나면 Server Action 도 한 묶음이다. 모든 action 은 `run-action.ts` 를 거쳐 세션, 권한, 입력을 스스로 확인한다.
-- route 는 `route-handler.ts` 를 거치고, 세션이 필요하면 `with-session.ts` 로 감싼다. 쓰기 요청은 `trusted-origin.ts` 로 사이트 표에 있는 출처인지 확인한다.
+- route 는 `route-handler.ts` 를 거친다. 쓰기 요청은 `trusted-origin.ts` 로 사이트 표에 있는 출처인지 확인한다.
 - hub 와 외부 응답은 모두 Zod 로 검사한 뒤 쓴다.
 - 외부에서 온 본문 HTML 은 정화한 결과만 화면에 넣는다. 변환은 `src/features/markdown/render-html.ts` 한 곳에서 한다.
 - cron 이 부르는 주소는 비밀 값을 확인한다. 비교는 걸리는 시간으로 값을 짐작할 수 없는 방식으로 한다.
@@ -471,13 +469,9 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 스키마는 사이트마다 두고 그 사이트의 코드가 처음 쓸 때 검사한다. 한 사이트의 누락이 전체를 막지 않게 한다.
 - DB 를 쓰는 사이트는 운영에서 DB 주소가 없으면 실패하게 한다. 로컬 파일 DB 는 개발에서만 쓴다.
 
-## DB 와 배포 전 작업
+## DB
 
-- `drizzle.config.ts` 와 마이그레이션은 `drizzle/<사이트>` 로 나눈다. 대상은 trip 이다. iidx-rank, luck, trender 의 테이블은 hub 가 가진다.
-- 이미 적용한 마이그레이션의 기록 테이블 이름과 journal 의 `when` 값은 바꾸지 않는다.
-- trip 의 journal 은 마지막 파일 번호가 0012 인데 `idx` 는 11 이다. 번호를 붙이는 방식이면 `0012_snapshot.json` 을 덮어쓰므로 `migrations.prefix` 를 `timestamp` 로 둔다. 되돌리지 않는다.
-- 마이그레이션과 관리자 지정은 빌드가 아니라 서버를 띄우기 전에 한 번 하는 배포 단계다. 실행 이미지에는 `scripts` 와 `drizzle` 이 없다.
-- 운영 DB 의 스키마 변경과 데이터 이전은 사용자 확인을 받고 한다.
+이 앱에는 DB 가 없다. iidx-rank, luck, rbms, trender, trip 의 표는 hub 가 가지고, 구조 변경은 hub 의 마이그레이션이 한다.
 
 ## 빌드와 컨테이너
 
@@ -537,16 +531,14 @@ Turbopack 과 webpack 을 Next 16.4.6 의 standalone 빌드로 견주어 Turbopa
 ## 오래 걸리는 작업
 
 - keyboard-studio 의 KiCad 변환은 외부 프로그램을 최대 120초 실행한다. 운영 서버에는 설치하지 않는다. 주소는 503 이고 화면이 안내한다.
-- trip 의 AI 작업은 `trip_ai_dispatch` 로 서버 안에서 처리하고 끝난 뒤에 완료로 기록한다. 다른 실행이 잡고 있어 건너뛴 작업을 완료로 기록하지 않는다.
-- 임대 시간이 지난 작업은 cron 이 다시 실행한다. 재시도 상한에 닿은 작업은 실패로 바꾼다. 제공자 호출에는 시간 제한을 둔다.
-- 종료 신호를 받으면 새 작업을 받지 않는다. cron 주소는 작업이 끝나기를 기다리지 않고 응답한다.
-- luck 의 분당 60회 제한은 nginx 가 맡는다. trip 공개 API 의 제한은 응답 머리글까지 약속돼 있으므로 trip 의 코드에 있다.
+- trip 의 AI 작업과 정리는 hub 가 맡는다.
+- luck 의 분당 60회 제한은 nginx 가 맡는다. trip 공개 API 의 제한은 응답 머리글까지 약속돼 있어 hub 의 코드가 센다.
 
 ## 루트 설정과 패키지
 
 - 버전은 루트 `package.json` 에 바로 적는다. TipTap 은 모든 패키지를 같은 버전으로 고정하고, `@next/third-parties` 와 `eslint-config-next` 는 `next` 와 같은 버전으로 둔다.
 - `tsconfig.json` 은 `baseUrl` 없이 `paths` 만 쓴다. `typedRoutes` 는 내부 경로 기준이라 쓰지 않는다.
-- 타입 검사, ESLint, 시험의 대상은 `src`, `tests`, `scripts` 다. `cloudflare/` 는 따로 검사한다.
+- 타입 검사, ESLint, 시험의 대상은 `src`, `tests`, `scripts` 다.
 - Tailwind 는 `@tailwindcss/postcss` 하나로 처리한다.
 - `check:imports` 는 레이어 방향, 사이트끼리의 import, 공통 코드의 사이트 import, 순환, 상대 경로, 사이트 이름과 같은 공통 폴더, `'use server'` 의 위치를 검사한다. 없는 파일을 가리키는 경로, 조합한 동적 import, `index` 파일, 사이트 폴더 바로 아래의 파일, 쓸 수 없는 메타데이터 파일, 요청 머리글로 문구를 고르는 사이트의 `generateStaticParams` 도 잡는다.
 - `class-variance-authority`, `clsx`, `lucide-react`, `radix-ui`, `sonner`, `tailwind-merge` 는 Sharpening 이 요구하는 패키지라 코드에서 쓰지 않아 보여도 남긴다.

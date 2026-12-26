@@ -72,7 +72,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | rbms | hub, 중계 | hub 의 시험 자료와 [seeds/rbms.ts](./seeds/rbms.ts). hub 의 rbms 앱을 켜고 새 앱의 주소를 알린다. 주소를 덜 만든 hub 면 켜지지 않아 시작이 실패한다 |
 | badge | hub, 중계 | 없음. 새 앱의 그림은 hub 가 그린다 |
 | trender | hub, 중계 | 옛 앱의 DB 는 hub 의 trender 자료를 옮겨 따로 만든다 |
-| trip | 가짜 파일 저장소 | MySQL. 두 앱이 같은 내용의 DB 를 하나씩 쓴다 |
+| trip | hub, 중계, 가짜 파일 저장소 | 옛 앱의 MySQL DB 를 채운 뒤 hub 에 옮겨 따로 쓴다. 옛 앱의 폴더는 `--old off` 여도 필요하다 |
 | iidx-rank | hub, 중계 | 옛 앱의 libsql 파일을 hub 에 옮겨 따로 쓴다. 옛 앱의 폴더는 `--old off` 여도 필요하다 |
 | luck | hub, 중계 | 옛 앱의 libsql 파일을 hub 에 옮겨 따로 쓴다 |
 | keyboard-studio, portfolio, scan-cropper | 없음 | 없음 |
@@ -81,16 +81,16 @@ gumyo, mail, portfolio, rbms, rirekisyo 는 옛 앱이 없다. `old` 는 hub 가
 
 ## 로그인
 
-역할은 `admin`, `editor`(편집자), `operator`(운영자), `staff`(편집자와 운영자를 함께 가진 사용자), `user`, `guest`(비로그인)다. `editor`, `operator`, `staff` 는 hub 의 사용자에만 있어 iidx-rank, trip, 옛 trender 에서는 쓰지 못한다. 역할마다 만든 파일은 Playwright 의 `storageState` 라 아래 도구가 그대로 읽는다.
+역할은 `admin`, `editor`(편집자), `operator`(운영자), `staff`(편집자와 운영자를 함께 가진 사용자), `user`, `guest`(비로그인)다. `editor`, `operator`, `staff` 는 hub 의 사용자에만 있어 iidx-rank, 옛 trip, 옛 trender 에서는 쓰지 못한다. 새 trip 에서는 프로필이 없는 처음 온 사람이다. 역할마다 만든 파일은 Playwright 의 `storageState` 라 아래 도구가 그대로 읽는다.
 
 - hub 사이트의 로그인 버튼을 누르면 계정을 고르는 화면이 나온다. GitHub 는 다섯 계정과 처음 온 사람, 정지된 사용자를, Google 은 관리자와 처음 온 사람을 고를 수 있다. 버튼을 누르지 않고 로그인하려면 `<hub 주소>/__sign-in-as/admin?to=<돌아갈 주소>` 를 연다.
 - 로그인 버튼은 10초에 세 번까지만 된다. 두 앱을 합쳐 세고, 넘으면 hub 가 429 로 막는다. 반복하는 시험은 역할 파일이나 `__sign-in-as` 를 쓴다.
 - rbms 의 `admin` 과 `user` 는 hub 로 로그인했고 게임 계정이 있다. `editor` 는 게임 계정이 없고, `operator` 는 게임 비밀번호로 로그인한 사람이다. `staff` 는 없다. `__sign-in-as` 는 hub 에만 로그인하므로 rbms 는 역할 파일로 연다. 시험 자료의 게임 계정은 [사이트 문서](../../memory/sites/rbms.md)에 있다.
 - resume 에는 로그인 버튼이 없다. `__sign-in-as` 나 역할 파일을 쓴다.
 - 옛 trender 는 hub 로그인을 쓰지 않고 자기 세션을 쓴다. 역할 파일로 열거나 로그인 창의 이름 칸에 `관리자` 또는 `일반 사용자` 를 넣는다. 다른 이름을 넣으면 빈 계정이 새로 생긴다. `__sign-in-as` 는 듣지 않는다.
-- trip 에 가입하면 인증 메일이 `mail` 주소에 쌓인다. 그 화면의 링크를 열면 인증된다. 메일 다시 받기도 여기서 확인한다.
-- iidx-rank 와 trip 은 로그인 화면에 시험 계정을 넣는다. 이메일, 사용자 이름, 비밀번호는 [accounts.ts](./accounts.ts) 에 있다. 옛 앱과 trip 의 GitHub 와 네이버 버튼은 모양만 나온다. 새 iidx-rank 는 GitHub 와 Google 의 대역으로도 들어온다. 관리자를 고르면 `admin` 이고, 나머지는 계정이 없어 `/connect` 가 먼저 나온다. 비밀번호로 들어오면 관리자가 아니다.
-- 한 사이트의 `old`, `new`, `hub` 는 hub 의 세션 쿠키를 함께 쓴다. iidx-rank, trip, 옛 trender 는 앱마다 따로 로그인된다.
+- 옛 trip 에 가입하면 인증 메일이 `mail` 주소에 쌓인다. 그 화면의 링크를 열면 인증된다. 메일 다시 받기도 여기서 확인한다.
+- iidx-rank 와 옛 trip 은 로그인 화면에 시험 계정을 넣는다. 이메일, 사용자 이름, 비밀번호는 [accounts.ts](./accounts.ts) 에 있다. 옛 앱의 GitHub 와 네이버 버튼은 모양만 나온다. 새 iidx-rank 는 GitHub 와 Google 의 대역으로도 들어온다. 관리자를 고르면 `admin` 이고, 나머지는 계정이 없어 `/connect` 가 먼저 나온다. 비밀번호로 들어오면 관리자가 아니다.
+- 한 사이트의 `old`, `new`, `hub` 는 hub 의 세션 쿠키를 함께 쓴다. iidx-rank, 옛 trip, 옛 trender 는 앱마다 따로 로그인된다.
 - 로그아웃은 `guest` 로 열어 로그인 화면으로 들어간 뒤에 시험한다. 역할 파일로 열어 로그아웃하면 그 역할의 세션이 지워져 `openSession` 과 `compare.ts` 가 오류로 끝난다. `stop` 하고 다시 `start` 하면 돌아온다.
 
 ## 화면 비교
@@ -192,7 +192,7 @@ for (const app of ['old', 'new'] as const) {
 이름은 [환경변수 문서](../../memory/environment.md)를 따른다. 이름을 바꾸거나 더하면 [sites.ts](./sites.ts) 도 고친다.
 
 - 모든 사이트: `NEXT_PUBLIC_HUB_API_URL`, `HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `IMAGE_DEV_ORIGIN`, `<접두사>SITE_URL`
-- luck, trip: 옛 앱의 이름 앞에 접두사를 붙인 것. trip 의 `NEXT_PUBLIC_APP_URL` 은 `TRIP_SITE_URL` 이다.
+- luck: 옛 앱의 이름 앞에 접두사를 붙인 것. trip 은 `TRIP_R2_PUBLIC_BASE_URL` 하나다.
 - `scripts/<사이트>/migrate.ts` 가 있으면 자료를 넣은 새 앱의 DB 에 한 번 실행한다. 이미 적용한 마이그레이션이 다시 도는지 여기서 드러난다.
 
 ## 주의할 점
@@ -204,7 +204,7 @@ for (const app of ['old', 'new'] as const) {
 - hub 는 모든 네트워크 주소에서 듣고 시험용 관리자 세션 값이 이 레포에 있다. 믿을 수 있는 네트워크에서만 띄운다.
 - 개발 서버는 화면을 여는 만큼 메모리가 늘어 앱 하나가 수 GB 를 쓰고, 그러다 도중에 끝날 수 있다. 비교를 반복할 때는 `--old start` 를 쓰고, 쓰지 않을 때는 `stop` 한다.
 - 도중에 끝난 프로세스가 있으면 `status` 의 `phase` 가 `broken` 이 되고 `ended` 에 이름과 이유가 나온다. `compare.ts` 와 `openSession` 도 같은 이유로 멈춘다. 그 이름의 기록을 보고 `stop` 한 뒤 다시 `start` 한다.
-- calendar 의 AI 대화는 `모델 목록 갱신` 을 먼저 눌러야 모델이 나온다. trip 의 AI 도우미는 OpenAI 키를 넣어 둔 `user` 로 연다. `admin` 은 키가 없어 여행 화면을 열 때마다 `/api/ai/models` 가 403 이고 이것이 정상이다.
+- calendar 의 AI 대화는 `모델 목록 갱신` 을 먼저 눌러야 모델이 나온다. trip 의 AI 도우미는 OpenAI 키를 넣어 둔 `user` 로 연다. 새 trip 에는 [ai-provider.ts](./ai-provider.ts) 가 답한다. `admin` 은 키가 없어 여행 화면을 열 때마다 `/api/ai/models` 가 403 이고 이것이 정상이다.
 - 옛 luck 은 1분에 60번까지만 답한다. 도구가 요청마다 다른 방문자로 바꿔 막히지 않는다. 제한을 시험할 때는 `x-forwarded-for` 머리글에 같은 값을 넣어 보낸다.
 - hub 의 메일 서버(IMAP, SMTP)와 MongoDB 는 연결하지 않았다. AI 답변은 정해진 문장이다. 올린 파일은 메모리에만 있다.
 - trip 의 `/trips` 는 지구본이 움직여 같은 앱끼리 비교해도 픽셀이 조금 다르다.

@@ -3,9 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { getBlockedIds } from '@entities/trip/community/community.cache'
-import { findPostsByAuthor } from '@entities/trip/community/post.repository'
-import { findIsUserBanned, findLikedTrips, findPublicTripsByOwner } from '@entities/trip/profile/profile.repository'
+import { readLikedTrips, readProfilePosts, readProfileTrips } from '@entities/trip/profile/profile.server'
 import type { PublicProfile } from '@entities/trip/profile/profile.type'
 import { PROFILE_TABS, type ProfileTab } from '@entities/trip/profile/profile.validate'
 import { PageFrame } from '@features/app-shell/page-frame'
@@ -34,29 +32,20 @@ export type ProfilePageProps = {
 const PAGE_LABEL = '{page}'
 const BANNER_SIZES = '100vw'
 
-const findTabPage = async (tab: ProfileTab, userId: string, page: number, viewerId: string | null) => {
+const readTabPage = async (tab: ProfileTab, username: string, page: number) => {
     if (tab === 'posts') {
-        const { data: posts, pagination } = await findPostsByAuthor(userId, page, viewerId)
+        const { data: posts, pagination } = await readProfilePosts({ username, page })
         return { posts, trips: null, page: pagination.page, total: pagination.total, totalPages: pagination.totalPages }
     }
 
-    const { items: trips, page: tripPage, total, pageCount } = await (tab === 'trips' ? findPublicTripsByOwner : findLikedTrips)(userId, page)
+    const { items: trips, page: tripPage, total, pageCount } = await (tab === 'trips' ? readProfileTrips : readLikedTrips)({ username, page })
     return { posts: null, trips, page: tripPage, total, totalPages: pageCount }
 }
 
-const readIsBlocked = async (viewerId: string | null, userId: string) => viewerId !== null && (await getBlockedIds(viewerId)).includes(userId)
-
 export const ProfilePage: FC<ProfilePageProps> = async ({ profile, username, tab, page, viewer }) => {
-    const viewerId = viewer?.id ?? null
-    const isOwner = viewerId === profile.id
-    const canSuspend = viewer !== null && viewer.isAdmin && !isOwner
-    const [t, tCommunity, content, isBlocked, isSuspended] = await Promise.all([
-        getTranslations('profile'),
-        getTranslations('community'),
-        findTabPage(tab, profile.id, page, viewerId),
-        readIsBlocked(viewerId, profile.id),
-        canSuspend && findIsUserBanned(profile.id),
-    ])
+    const { isBlocked, isBanned = false } = profile
+    const isOwner = viewer?.id === profile.id
+    const [t, tCommunity, content] = await Promise.all([getTranslations('profile'), getTranslations('community'), readTabPage(tab, username, page)])
 
     const sectionTitle = t(`sections.${tab}`)
     const getTabHref = (targetTab: ProfileTab) => `${getProfilePathname(username)}?${PROFILE_TAB_PARAM}=${targetTab}`
@@ -69,8 +58,8 @@ export const ProfilePage: FC<ProfilePageProps> = async ({ profile, username, tab
                     userId={profile.id}
                     name={profile.name}
                     isBlocked={isBlocked}
-                    canSuspend={canSuspend}
-                    isSuspended={isSuspended}
+                    canSuspend={viewer.isAdmin}
+                    isSuspended={isBanned}
                 />
             )
 
