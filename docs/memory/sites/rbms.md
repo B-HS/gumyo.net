@@ -74,7 +74,7 @@
 | 0. 함께 쓰는 조각(끝남) | 없음 | 없음 | `add-to-folder-menu` 의 자리 | 아래 "함께 쓰는 조각" 의 폴더 | `pages.shared`, `pages.scratchAuto`, `pages.lamp`, `pages.dan` |
 | 1. 난이도표(끝남) | `/tables`, `/tables/<이름>` | `tables` | `table` | `table` | `browse.table`, `pages.table` |
 | 2. 차트와 순위(끝남) | `/search`, `/charts/<해시>`, `/leaderboards`, `/replays/<id>` | `search`, `charts`, `leaderboards`, `replays` | 같은 이름 | `replay-waterfall` | `browse.{search,chart,leaderboard,replay}` |
-| 3. 플레이어와 코스 | `/players/<아이디>`, `/courses`, `/courses/<해시>` | `players`, `courses` | `player`, `course` | `rating`, `course` | `browse.{player,course}`, `pages.course` |
+| 3. 플레이어와 코스(끝남) | `/players/<아이디>`, `/courses`, `/courses/<해시>` | `players`, `courses` | `player`, `course` | `rating`, `course` | `browse.{player,course}`, `pages.course` |
 | 4. 로그인과 안내 | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |
 | 5. 폴더 | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
 | 6. 설정과 관리 | `/settings`, `/admin/builds`, `/admin/ai` | `settings`, `admin` | `settings`, `admin` | `ai-settings` | `settings`, `browse.admin` |
@@ -87,6 +87,8 @@
 - `src/shared/rbms` 와 `src/entities/rbms` 를 고쳐야 하면 그 줄이 쓰는 파일만 고치고 알린다.
 - 원본의 `shell-page`, `shell-page-loading`, `panel-card`, `empty-state`, `load-error-state`, `not-found-notice`, `confirm-action`, `form-dialog`, `pager`, `filter-bar` 는 옮기지 않는다. `PageFrame`, `Section`, `EmptyState`, `LoadError`, `NotFoundNotice`, `ConfirmDialog`, `SubmitDialog`, `PageNav`, `FilterBar` 를 쓴다.
 - 사이드바의 메뉴 아래에 넣는 패널(표 정보, 폴더 안내, 가이드 목차)은 `src/features/app-shell/shell-sidebar-portal.tsx` 로 그린다.
+- 상세 화면의 page 는 중심이 되는 자료를 `src/shared/rbms/query/fetch-query-or-not-found.ts` 로 읽는다. 없으면 404 이고, 다른 실패는 조회를 비워 두어 브라우저가 다시 묻고 화면이 오류와 다시 시도를 보인다. 나머지 자료는 함께 `prefetchQuery` 로 읽되 기다리지 않고 `Suspense` 안의 `src/shared/rbms/query/hydrated-queries.tsx` 에 넘긴다. 늦는 조회가 있어도 `src/features/rbms/page-loading` 의 제목과 뼈대가 먼저 보인다. 없는 자료의 문구는 라우트 폴더의 `not-found.tsx` 에 둔다.
+- 플레이어의 실력 수치 목록은 원본에서 384px 안을 따로 스크롤했다. 세로 스크롤을 화면에 하나만 두려고 30곡을 모두 펼친다.
 
 2 를 옮기며 정한 것:
 

@@ -830,6 +830,7 @@
                 "trophies": "Trophies",
                 "ranking": "Ranking",
                 "rankingLoadError": "Could not load the ranking",
+                "catalogEntryLoadError": "Could not load the source and dan of this course",
                 "noRecords": "No records",
                 "rankingCaption": "Course ranking",
                 "footnote": "Records excluded from the ranking (unranked) are not shown. A-SCR marks records where the turntable was played with SCRATCH AUTO. Turning \"Include SCRATCH AUTO\" off shows normal plays only."

@@ -830,6 +830,7 @@
                 "trophies": "트로피",
                 "ranking": "순위",
                 "rankingLoadError": "순위를 불러오지 못했습니다",
+                "catalogEntryLoadError": "코스의 출처와 단위를 불러오지 못했습니다",
                 "noRecords": "기록이 없습니다",
                 "rankingCaption": "코스 순위",
                 "footnote": "순위에서 제외된(unranked) 기록은 표시되지 않습니다. A-SCR 은 턴테이블을 SCRATCH AUTO 로 친 기록입니다. SCRATCH AUTO 포함을 끄면 일반 판 기록만 보입니다."
