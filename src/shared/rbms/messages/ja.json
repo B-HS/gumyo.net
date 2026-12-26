@@ -941,8 +941,7 @@
             "catalog": {
                 "intro": "表のURLをR-BMSの難易度表設定に入れると、選曲画面にレベル別フォルダとして表示されます。既定の表はR-BMSを初めて起動したときに登録されます。",
                 "bundledHeading": "既定の表",
-                "serverHeading": "サーバーの表",
-                "serverLoading": "サーバーの表を読み込み中"
+                "serverHeading": "サーバーの表"
             },
             "sidebar": {
                 "heading": "表の情報",
@@ -961,9 +960,9 @@
                 "notFoundTitle": "難易度表が見つかりません",
                 "notFoundDescription": "このアドレスで登録された表はありません。",
                 "notFoundAction": "難易度表一覧",
-                "loadError": "表を読み込めませんでした",
                 "summary": "フォルダ {folders, number}個 · コース {courses, number}個",
                 "emptyFolders": "フォルダがありません",
+                "emptyFolder": "このフォルダに譜面はありません",
                 "folderTitle": "{name} ({count, number})",
                 "folderCaption": "{name}フォルダの譜面"
             },
@@ -1006,6 +1005,7 @@
                 },
                 "signedOutLampHint": "ログインするとランプで絞り込めます。",
                 "loginPrompt": "ログインすると、レベルごとのランプ分布と、カードごとの自分のランプ・ランクが表示されます。",
+                "connectPrompt": "ゲームアカウントを連携すると、レベルごとのランプ分布と、カードごとの自分のランプ・ランクが表示されます。",
                 "signIn": "ログイン",
                 "recordsError": "自分の記録を読み込めませんでした。表はそのまま閲覧できます。",
                 "retry": "再試行",
@@ -1982,7 +1982,7 @@
             },
             "chartRecord": {
                 "signInPrompt": "ログインすると自分のランプとスコアが表示されます。",
-                "signIn": "ログイン",
+                "connectPrompt": "ゲームアカウントを連携すると自分のランプとスコアが表示されます。",
                 "loading": "自分の記録を読み込み中",
                 "noRecord": "この譜面の記録はまだありません。",
                 "maxCombo": "最大コンボ",
@@ -2017,7 +2017,8 @@
                 "updated": "更新{date}",
                 "played": "プレー済み",
                 "recordsFailed": "自分の記録を読み込めませんでした。",
-                "signInPrompt": "ログインすると自分の進捗が表示されます。"
+                "signInPrompt": "ログインすると自分の進捗が表示されます。",
+                "connectPrompt": "ゲームアカウントを連携すると自分の進捗が表示されます。"
             },
             "source": {
                 "ariaLabel": "表の出典",

@@ -39,7 +39,7 @@
     --rbms-difficulty-insane: #a840aa;
 
     --rbms-level-header-height: 2.25rem;
-    --z-level-header: var(--sp-z-sticky-header);
+    --z-level-header: var(--sp-z-raised);
 }
 
 @theme inline {

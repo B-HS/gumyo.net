@@ -15,6 +15,10 @@
 | `/tables/<이름>` | 이 앱의 화면. 언어 접두사 없이 200 이고 `<meta name="bmstable" content="/tables/<이름>/header.json">` 이 있어야 한다 |
 
 - 난이도표의 이름은 `insane1`, `stella-sl`, `stella-st`, `blocked` 다. 게임에 `/tables/insane1` 이 박혀 있다. 주소 복사와 `bmstable` 에 언어 접두사를 붙이지 않는다. 게임은 같은 표인지 주소로 판단한다.
+- 네 표와 관리자가 등록한 표는 라우트 하나(`tables/[tableId]`)가 답한다. 같은 이름이면 네 표가 먼저다. 서버가 새 표를 기본으로 주면 page 의 `SNAPSHOT_TABLE_IDS` 에도 넣는다. 빠지면 `bmstable` 이 없어 게임이 읽지 못한다.
+- 난이도표의 레벨로 잇는 `#` 주소는 `src/shared/rbms/lib/level-anchor-id.ts` 로 만든다. 표 안에서 레벨을 옮길 때는 `jumpToLevel` 을 쓴다. 평범한 `#` 링크를 누르면 Next 가 모르는 이력이 생겨 그 뒤의 뒤로 가기가 거르기 조건을 되돌리지 못한다.
+- 등록한 표의 id 에는 한글과 기호가 올 수 있고 `params` 는 주소에서 바뀐 글자 그대로 온다. page 가 `decodeURIComponent` 한 뒤 쓴다.
+- 표는 바로 보이고 세션과 내 기록은 `Suspense` 안(`table-snapshot-session.tsx`)에서 읽는다. 표가 있는지는 그 앞에서 확인해 404 와 `bmstable` 을 지킨다.
 - 운영에서는 nginx 가 위의 둘을 앱보다 먼저 hub 로 넘긴다([예시](../../../deploy/nginx/hub-api.example.conf)). 로컬에서는 proxy 의 `hubApiPrefix` 와 `hubFilePattern` 이 대신한다. proxy 로 넘기는 요청은 30초에 끊기므로 AI 요청은 nginx 를 거쳐 시험한다.
 
 ## 주소와 언어
@@ -68,7 +72,7 @@
 | 줄 | 화면 | 라우트 | `widgets` | `features` | 고치는 문구 |
 | --- | --- | --- | --- | --- | --- |
 | 0. 함께 쓰는 조각(끝남) | 없음 | 없음 | `add-to-folder-menu` 의 자리 | 아래 "함께 쓰는 조각" 의 폴더 | `pages.shared`, `pages.scratchAuto`, `pages.lamp`, `pages.dan` |
-| 1. 난이도표 | `/tables`, `/tables/<이름>` | `tables` | `table` | `table` | `browse.table`, `pages.table` |
+| 1. 난이도표(끝남) | `/tables`, `/tables/<이름>` | `tables` | `table` | `table` | `browse.table`, `pages.table` |
 | 2. 차트와 순위 | `/search`, `/charts/<해시>`, `/leaderboards`, `/replays/<id>` | `search`, `charts`, `leaderboards`, `replays` | 같은 이름 | `replay-waterfall` | `browse.{search,chart,leaderboard,replay}` |
 | 3. 플레이어와 코스 | `/players/<아이디>`, `/courses`, `/courses/<해시>` | `players`, `courses` | `player`, `course` | `rating`, `course` | `browse.{player,course}`, `pages.course` |
 | 4. 로그인과 안내 | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |

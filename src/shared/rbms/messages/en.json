@@ -941,8 +941,7 @@
             "catalog": {
                 "intro": "Put a table URL into the difficulty table settings of R-BMS and it appears as level folders on the song select screen. The default tables are registered the first time you run R-BMS.",
                 "bundledHeading": "Default tables",
-                "serverHeading": "Server tables",
-                "serverLoading": "Loading server tables"
+                "serverHeading": "Server tables"
             },
             "sidebar": {
                 "heading": "Table info",
@@ -961,9 +960,9 @@
                 "notFoundTitle": "Difficulty table not found",
                 "notFoundDescription": "No table is registered at this address.",
                 "notFoundAction": "Difficulty table list",
-                "loadError": "Could not load the table",
                 "summary": "{folders, plural, one {# folder} other {# folders}} · {courses, plural, one {# course} other {# courses}}",
                 "emptyFolders": "No folders",
+                "emptyFolder": "No charts in this folder",
                 "folderTitle": "{name} ({count, number})",
                 "folderCaption": "Charts in the {name} folder"
             },
@@ -1006,6 +1005,7 @@
                 },
                 "signedOutLampHint": "Sign in to filter by lamp.",
                 "loginPrompt": "Sign in to see the lamp distribution per level and your lamp and rank on every card.",
+                "connectPrompt": "Link a game account to see the lamp distribution per level and your lamp and rank on every card.",
                 "signIn": "Sign in",
                 "recordsError": "Could not load your records. You can still view the table.",
                 "retry": "Try again",
@@ -1982,7 +1982,7 @@
             },
             "chartRecord": {
                 "signInPrompt": "Sign in to see your lamps and scores.",
-                "signIn": "Sign in",
+                "connectPrompt": "Link a game account to see your lamps and scores.",
                 "loading": "Loading your record",
                 "noRecord": "You have no record on this chart yet.",
                 "maxCombo": "Max combo",
@@ -2017,7 +2017,8 @@
                 "updated": "updated {date}",
                 "played": "played",
                 "recordsFailed": "Could not load your records.",
-                "signInPrompt": "Sign in to see your progress."
+                "signInPrompt": "Sign in to see your progress.",
+                "connectPrompt": "Link a game account to see your progress."
             },
             "source": {
                 "ariaLabel": "Table source",
