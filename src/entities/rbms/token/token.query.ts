@@ -9,8 +9,10 @@ import { sendRbms } from '@shared/rbms/api/rbms-request'
 import { useMutationErrorMessage } from '@shared/rbms/hooks/use-api-error-message'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
 
+/** Issues a token. The cache drops it as soon as the caller resets the finished request. */
 export const useIssueApiToken = () =>
     useToastMutation({
+        gcTime: 0,
         mutationFn: (label: string) => sendRbms(TOKEN_API_PATH, createApiDataSchema(issuedApiTokenSchema), { method: 'POST', body: { label } }),
         toErrorMessage: useMutationErrorMessage(),
         invalidate: [RBMS_QUERY_KEY.TOKEN.LIST],

@@ -4,6 +4,7 @@ export const CONNECT_PATH = '/connect'
 export const FOLDERS_PATH = '/folders'
 export const SETTINGS_PATH = '/settings'
 export const ADMIN_BUILDS_PATH = '/admin/builds'
+export const ADMIN_AI_PATH = '/admin/ai'
 
 export const PROTECTED_PATHS = [SETTINGS_PATH, '/admin', FOLDERS_PATH, '/ai'] as const
 

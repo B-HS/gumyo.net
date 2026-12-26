@@ -61,6 +61,21 @@
 - 램프, 판정, FAST 와 SLOW, 난이도의 색은 `globals.css` 의 `--rbms-*` 다. 게임의 색과 같아서 테마에 따라 바꾸지 않는다. 램프의 이름과 순서는 `src/shared/rbms/constants/clear-lamp.ts` 에 있다.
 - 처음 테마는 어두운 색이고 저장 키는 `rbms-theme` 다.
 
+## 설정과 관리
+
+- 설정의 첫 탭은 프로필과 게임 계정이고, 나머지 다섯은 게임 계정의 자료다. 게임 계정이 없는 사람에게는 그 자료를 읽지 않고 `/connect` 로 가는 안내를 보인다. 설정 화면 자체를 `/connect` 로 돌리지 않는다. 관리 화면으로 가는 링크와 로그아웃이 여기에 있다.
+- 비밀번호 바꾸기와 연결 끊기는 hub 로 들어온 사람에게만 보인다. 403 `SESSION_NOT_FRESH` 면 GitHub 와 Google 로 다시 로그인하는 창을 열고, 돌아온 뒤 사람이 한 번 더 누른다. 비밀번호가 없는 계정은 끊지 못하므로 버튼을 두지 않는다.
+- 비밀번호를 바꿀 때 "다른 로그인도 끊기" 가 기본이다. 켜면 API 토큰도 모두 폐기되어 게임에서 다시 로그인해야 한다.
+- 연결을 끊어도 hub 의 사용자는 그대로라 세션의 사용자가 바뀌지 않는다. 그래서 `useUnlinkAccount` 가 그 게임 계정의 조회 결과를 직접 지운다.
+- 설정은 `SettingsGate` 안에 둔다. 서버가 읽은 자료(`HydrationBoundary`)도 안에 있어야 뒤로 가기에서 앞사람의 자료가 캐시로 돌아오지 않는다. 사람이나 게임 계정이 바뀌면 설정을 치우고 화면과 세션을 다시 읽는다. 로그아웃했으면 제목만 남긴다.
+- 누른 버튼이 사라지면 초점을 옮긴다. 조회 실패는 `SettingsLoadError` 가 탭의 본문으로, 연결 끊기는 `SettingsGate` 로 보낸다.
+- 두 번 누르면 안 되는 요청은 `useSingleFlight`(`src/shared/rbms/hooks/use-single-flight.ts`)로 보낸다. `isPending` 은 다음 렌더부터 막아서 잇달아 누른 두 번째를 놓친다.
+- 비밀번호, 키, 토큰을 주고받는 요청에는 `gcTime: 0` 을 주고 끝나면 `reset()` 을 부른다. 아니면 캐시에 5분 남는다.
+- 라이벌은 목록을 통째로 저장한다. 목록을 읽기 전에는 더하지 못하게 막는다. AI 설정의 폼도 등록한 키의 목록을 읽은 뒤에만 그린다. 둘 다 풀면 저장할 때 있던 값이 지워진다. 서버가 아이디의 대소문자를 가리지 않으므로 화면도 가리지 않고 견준다.
+- 관리 화면은 page 가 `requireAdmin` 으로 막고 `AdminGate` 가 다른 탭에서 사람이 바뀐 것을 거른다. 게임 비밀번호로 들어온 사람은 이어진 hub 사용자가 관리자여도 들어오지 못한다.
+- 어느 AI 키가 쓰이는지는 `selectActiveAiCredential`(`src/entities/rbms/ai/select-active-ai-credential.ts`)로 고른다. AI 화면도 이것을 쓴다.
+- 로컬 확인 도구의 hub 에는 AI 키를 암호화할 값이 없어 키 등록이 503 이다. 등록한 뒤의 화면은 응답을 가로채서 본다.
+
 ## 화면을 나눠 옮기기
 
 원본의 배치는 두고 부품만 공통 조각과 Sharpening 으로 바꾼다. 줄마다 아래의 폴더만 만든다. 라우트는 `src/app/sites/rbms/[locale]/(shell)` 아래이고, `widgets` 와 `features` 는 `rbms` 아래의 폴더 이름이다.
@@ -73,7 +88,7 @@
 | 3. 플레이어와 코스 | `/players/<아이디>`, `/courses`, `/courses/<해시>` | `players`, `courses` | `player`, `course` | `rating`, `course` | `browse.{player,course}`, `pages.course` |
 | 4. 로그인과 안내 | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |
 | 5. 폴더 | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
-| 6. 설정과 관리 | `/settings`, `/admin/builds`, `/admin/ai` | `settings`, `admin` | `settings`, `admin` | `ai-settings` | `settings`, `browse.admin` |
+| 6. 설정과 관리(끝남) | `/settings`, `/admin/builds`, `/admin/ai` | `settings`, `admin` | `settings`, `admin` | `ai-settings` | `settings`, `browse.admin` |
 | 7. 홈 | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |
 | 8. AI | `/ai`, `/ai/plays/<id>`, `/ai/training/<id>` | `ai` | `ai` | `ai` | `ai`, `pages.ai` |
 
