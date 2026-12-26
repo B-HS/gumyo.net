@@ -21,6 +21,8 @@ type SiteProxyConfig = {
     hubApiPrefix?: `/api/${string}`
     hasNonce?: boolean
     hasSubdomainsOutsideApp?: boolean
+    /** Whether the pages of the site manage users through the login API of the hub. */
+    hasHubUserAdmin?: boolean
     rewrites?: readonly { pattern: RegExp; destination: string }[]
     getResponseHeaders?: (context: SiteResponseContext) => Record<string, string>
 }
@@ -65,6 +67,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         isHubAuthForwarded: true,
         hasNonce: true,
         hasSubdomainsOutsideApp: true,
+        hasHubUserAdmin: true,
         getResponseHeaders: ({ pathname, nonce }) => ({
             'Content-Security-Policy': createContentSecurityPolicy({
                 script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],

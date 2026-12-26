@@ -10,7 +10,9 @@ import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '
 const { showSuccess, showError } = setUpFakeToast()
 const push = mock()
 
-mock.module('@entities/auth/auth-client', () => ({ authClient: createTestAuthClient(async () => Response.json(null)) }))
+const readAuth = mock<(path: string) => unknown>()
+
+mock.module('@entities/auth/auth-client', () => ({ authClient: createTestAuthClient(async (path) => Response.json(readAuth(path))) }))
 mock.module('@shared/mail/i18n/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/mail/settings' }))
 
 const { AccountManager } = await import('@widgets/mail/account-settings/account-manager.client')
@@ -24,6 +26,7 @@ const FAILED_ACCOUNT = createMailboxAccount({
 })
 const WORK_ACCOUNT = createMailboxAccount({ id: 8, email: 'work@example.com', displayName: 'Work' })
 const SETTINGS_PATH = '/en/mail/settings'
+const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.modify', 'https://www.googleapis.com/auth/gmail.send']
 
 const renderManager = (accounts: MailboxAccount[], respond: (call: HubCall) => Response | Promise<Response> = () => createDataResponse({})) => {
     const calls = stubHub((call) => (call.method === 'GET' ? createDataResponse(accounts) : respond(call)))
@@ -42,6 +45,8 @@ const pressDelete = async () => {
 
 beforeEach(() => {
     push.mockReset()
+    readAuth.mockReset()
+    readAuth.mockReturnValue(null)
     window.history.replaceState({}, '', SETTINGS_PATH)
 })
 
@@ -244,8 +249,36 @@ describe('Google 에서 돌아왔을 때', () => {
         expect(push).not.toHaveBeenCalled()
     })
 
+    test.each<[string, string[], string[][], string[][]]>([
+        ['있으면 연결됐다고', GMAIL_SCOPES, [['Google account linked']], []],
+        ['없으면 권한이 빠졌다고', ['openid', 'email'], [], [['Your Google account is linked, but Gmail access was not allowed']]],
+    ])('연결된 Google 계정에 Gmail 권한이 %s 알린다', async (_name, scopes, successes, errors) => {
+        readAuth.mockReturnValue([{ id: 'linked-1', providerId: 'google', scopes }])
+        renderReturn('linked=google', [FAILED_ACCOUNT])
+
+        await waitFor(() => expect([showSuccess.mock.calls, showError.mock.calls]).toEqual([successes, errors]))
+        expect(push).not.toHaveBeenCalled()
+        expect(window.location.search).toBe('')
+    })
+
+    test('주소에만 연결됐다고 적혀 있으면 알리지 않는다', async () => {
+        readAuth.mockReturnValue([{ id: 'linked-1', providerId: 'github', scopes: [] }])
+        renderReturn('linked=google', [FAILED_ACCOUNT])
+
+        await waitFor(() => expect(readAuth).toHaveBeenCalledWith('/api/auth/list-accounts'))
+        await Bun.sleep(0)
+        expect(showSuccess).not.toHaveBeenCalled()
+        expect(window.location.search).toBe('')
+    })
+
     test.each([
         ['oauth_denied', 'Google authorization was cancelled'],
+        ['access_denied', 'Google authorization was cancelled'],
+        ['state_mismatch', 'Authorization expired. Please try again'],
+        ['invalid_code', 'Google authorization failed'],
+        ["email_doesn't_match", 'Only the Google account with the same address as your login can be linked'],
+        ['account_already_linked_to_different_user', 'This Google account is already linked to another user'],
+        ['unable_to_link_account', 'A Google account without a verified email cannot be linked'],
         ['constructor', 'An unknown error occurred'],
         ['forged message', 'An unknown error occurred'],
     ])('오류 코드 %s 는 정해진 문구로만 알린다', (code, message) => {

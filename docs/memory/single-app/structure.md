@@ -167,6 +167,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/auth/session.schema.ts` | hub 세션 스키마 |
 | `src/entities/auth/session.server.ts` | 서버의 hub 세션 조회. 사이트마다의 세션은 `createHubSessionReader` 로 만든다 |
 | `src/entities/auth/use-reload-on-viewer-change.ts` | 다른 사용자로 로그인하면 문서를 다시 읽기 |
+| `src/entities/auth/use-link-google.ts` | 로그인한 사용자에게 Google 계정 연결 |
 | `src/entities/auth/use-sign-out.ts` | 로그아웃과 캐시 정리 |
 | `src/entities/auth/use-social-sign-in.ts` | 소셜 로그인 시작 |
 | `src/entities/blog-image/blog-image-admin{,.schema}.ts` | 관리자용 이미지 목록 |
@@ -383,6 +384,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 두 길은 두 곳이 다르다. nginx 는 경로의 `%2F` 를 `/` 로 풀고 `//` 를 하나로 합쳐 넘기지만 proxy 는 그대로 넘긴다. `/api/` 뒤의 값에 빗금이 든 id 를 쓰지 않는다. 끝 슬래시는 둘 다 떼지 않으므로 hub 가 답을 정한다.
 - nginx 의 `location ^~ /api/` 는 `proxy_pass` 에 경로를 적어 앞부분을 바꾼다. `rewrite` 의 정규식은 줄바꿈이 든 주소에 맞지 않아 바꾸지 않은 주소가 hub 로 간다.
 - blog, calendar, gumyo, mail, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다.
+- hub 로 넘기는 `/api/auth/*` 가운데 `admin` 은 사용자 관리 화면이 있는 gumyo 만 넘긴다(`hasHubUserAdmin`). `list-sessions` 는 쓰는 화면이 없어 어디에서도 넘기지 않는다. 나머지는 404 다. 관리 화면의 세션 목록은 `/api/admin/sessions` 를 쓴다.
 - `/api` 와 `/og` 로 시작하는 주소는 모든 사이트에서 언어와 로그인 처리를 하지 않는다. 그 아래에 화면을 두지 않는다.
 - 주소와 쿼리는 요청 머리글 `x-request-path` 에 싣는다. 방문자가 보낸 같은 이름의 값은 덮어쓴다.
 - blog 는 `.md` 로 끝나는 주소를 마크다운 원문 라우트로 잇는다.

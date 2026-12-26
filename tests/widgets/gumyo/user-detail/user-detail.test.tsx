@@ -19,7 +19,7 @@ mock.module('@entities/auth/auth-client', () => ({ authClient: createTestAuthCli
 const { UserDetailScreen } = await import('@widgets/gumyo/user-detail/user-detail.client')
 
 notifyManager.setScheduler(queueMicrotask)
-setUpFakeToast()
+const { showSuccess, showError } = setUpFakeToast()
 
 const TIMESTAMP = '2026-01-01T00:00:00.000Z'
 const USER = {
@@ -68,7 +68,7 @@ const FULL_ACCESS = {
 const createPage = (data: unknown[], pagination = {}) =>
     Response.json({ success: true, data, pagination: { page: 1, limit: 5, total: data.length, totalPages: 1, ...pagination } })
 
-const renderScreen = ({ user = {}, isSelf = false, access = {}, search = '', isGone = false } = {}) => {
+const renderScreen = ({ user = {}, isSelf = false, access = {}, search = '', isGone = false, providerId = 'google' } = {}) => {
     const calls = stubHub(({ method, path }) => {
         if (method === 'DELETE') return createDataResponse({ id: SESSION.id, userId: USER.id })
         if (path.startsWith('/api/admin/users/'))
@@ -76,7 +76,7 @@ const renderScreen = ({ user = {}, isSelf = false, access = {}, search = '', isG
                 ? createErrorResponse(404, 'USER_NOT_FOUND', 'Not found')
                 : createDataResponse({
                       user: { ...USER, ...user },
-                      accounts: [{ id: 'account-1', providerId: 'google', accountId: '1', createdAt: TIMESTAMP }],
+                      accounts: [{ id: 'account-1', providerId, accountId: '1', createdAt: TIMESTAMP }],
                       usage: { storageUsedBytes: 100, mailAccounts: 3, events: 0, assets: 0, comments: 0 },
                   })
         if (path.startsWith('/api/admin/users'))
@@ -187,4 +187,58 @@ test('없는 사용자는 안내와 온 목록의 링크를 보인다', async ()
 
     expect(await screen.findByRole('heading', { level: 1, name: '사용자를 찾을 수 없습니다' })).toBeTruthy()
     expect(screen.getByRole('link', { name: '목록으로' }).getAttribute('href')).toBe('/admin/users?q=kim')
+})
+
+test('자기 계정에 Google 이 없을 때만 연결 버튼이 있다', async () => {
+    const cases = [
+        [{ isSelf: true, providerId: 'github' }, 1],
+        [{ isSelf: true, providerId: 'google' }, 0],
+        [{ isSelf: false, providerId: 'github' }, 0],
+    ] as const
+    for (const [options, count] of cases) {
+        renderScreen(options)
+        await screen.findByRole('list', { name: '연결된 계정' })
+        expect(screen.queryAllByRole('button', { name: 'Google 연결' })).toHaveLength(count)
+        cleanup()
+    }
+})
+
+test('Google 연결은 자기 이메일과 지금 화면의 주소를 보내고 거절되면 이유를 알린다', async () => {
+    respondToAuth.mockImplementation(async () => Response.json({ code: 'UNAUTHORIZED' }, { status: 401 }))
+    window.history.replaceState({}, '', '/admin/users/user-2?list=q%3Dkim')
+    renderScreen({ isSelf: true, providerId: 'github' })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Google 연결' }))
+
+    const address = `${window.location.origin}/admin/users/user-2?list=q%3Dkim`
+    await waitFor(() => expect(showError.mock.calls).toEqual([['로그인이 끊겼습니다. 다시 로그인하세요.']]))
+    expect(respondToAuth.mock.calls).toEqual([
+        ['/api/auth/link-social', { provider: 'google', loginHint: USER.email, callbackURL: `${address}&success=true`, errorCallbackURL: address }],
+    ])
+    window.history.replaceState({}, '', '/')
+})
+
+test.each([
+    { isSelf: true, providerId: 'github' },
+    { isSelf: false, providerId: 'google' },
+])('자기 계정에 Google 이 없으면 연결했다고 알리지 않는다 (%o)', async (options) => {
+    window.history.replaceState({}, '', '/admin/users/user-2?success=true')
+    renderScreen(options)
+
+    await screen.findByRole('list', { name: '연결된 계정' })
+    await waitFor(() => expect(window.location.search).toBe(''))
+    expect(showSuccess).not.toHaveBeenCalled()
+    window.history.replaceState({}, '', '/')
+})
+
+test.each([
+    ['success=true', 'Google 계정을 연결했습니다.', undefined],
+    ['error=email_doesn%27t_match', undefined, '로그인한 이메일과 주소가 같은 Google 계정만 연결할 수 있습니다.'],
+])('Google 에서 %s 로 돌아오면 결과를 알리고 주소에서 지운다', async (search, success, failure) => {
+    window.history.replaceState({}, '', `/admin/users/user-2?list=q%3Dkim&${search}`)
+    renderScreen({ isSelf: true })
+
+    await waitFor(() => expect([showSuccess.mock.lastCall?.[0], showError.mock.lastCall?.[0]]).toEqual([success, failure]))
+    expect(window.location.search).toBe('?list=q%3Dkim')
+    window.history.replaceState({}, '', '/')
 })

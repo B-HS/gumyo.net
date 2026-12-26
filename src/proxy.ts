@@ -13,6 +13,8 @@ const API_ROOT = /^\/api(?=\/)/
 const HUB_AUTH_PATH = /^\/api\/auth(?:\/|$)/
 const OUTER_SLASHES = /^\/+|\/+$/g
 const PERMANENT_REDIRECT = 308
+const HUB_USER_ADMIN_PATH = /\/admin(?:\/|$)/i
+const UNUSED_HUB_AUTH_PATH = /\/list-sessions(?:\/|$)/i
 
 const createUrl = (request: NextRequest, pathname: string) => {
     const url = new URL(request.url)
@@ -27,6 +29,12 @@ const isDecodable = (pathname: string) => {
     } catch {
         return false
     }
+}
+
+const isHubAuthPathOpen = (site: SiteId, pathname: string) => {
+    const path = decodeURIComponent(pathname)
+    const { hasHubUserAdmin = false } = SITE_PROXY_CONFIG[site]
+    return !UNUSED_HUB_AUTH_PATH.test(path) && (hasHubUserAdmin || !HUB_USER_ADMIN_PATH.test(path))
 }
 
 const rewriteToNotFound = (request: NextRequest) => NextResponse.rewrite(createUrl(request, SITES_ROOT))
@@ -70,7 +78,9 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
     if (pathname !== '/' && pathname.endsWith('/')) {
         return NextResponse.redirect(createUrl(request, `/${pathname.replace(OUTER_SLASHES, '')}`), PERMANENT_REDIRECT)
     }
-    if (isHubAuthForwarded && HUB_AUTH_PATH.test(pathname)) return NextResponse.rewrite(createServerHubUrl(`${pathname}${search}`))
+    if (isHubAuthForwarded && HUB_AUTH_PATH.test(pathname)) {
+        return isHubAuthPathOpen(site, pathname) ? NextResponse.rewrite(createServerHubUrl(`${pathname}${search}`)) : rewriteToNotFound(request)
+    }
 
     const isFile = pathname.includes('.') && !dottedPagePattern?.test(pathname)
     const isPage = !isFile && !ROUTE_HANDLER_PATH.test(pathname)
