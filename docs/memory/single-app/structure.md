@@ -64,7 +64,7 @@
 - 사이트 하나만 다루는 명령은 뒤에 사이트 이름을 붙인다. 예: `db:migrate:trip`. 공통 명령은 `check:imports`, `check:env`, `prepare:deploy` 처럼 사이트 이름이 없다.
 - 번역 모의 함수는 `tests/support/next-intl.ts` 에 둔다.
 - 테스트는 `src/` 에 두지 않는다. Tailwind 탐색과 빌드의 타입 검사 범위에서 빼기 쉽다.
-- 표본을 만드는 함수, 가짜 서버, 모의 설정은 시험 옆이 아니라 `tests/support/` 에 둔다. hub 를 부르는 서버 코드의 시험은 `tests/support/fake-hub.ts` 를 쓴다. 쿠키를 바꿔 가며 시험하는 `tests/shared/api/hub-server-fetch.test.ts` 와 `tests/entities/auth/session.server.test.ts` 는 예외로 서버와 `next/headers` 모의를 따로 둔다. 조회 hook 의 시험은 `create-query-wrapper.tsx` 로 감싸고, 토스트는 `fake-toast.ts` 로 확인한다. `tests/fixtures/` 에는 원본 그대로 읽는 파일만 둔다. Prettier 대상에서 빠지는 폴더다.
+- 표본을 만드는 함수, 가짜 서버, 모의 설정은 시험 옆이 아니라 `tests/support/` 에 둔다. hub 를 부르는 서버 코드의 시험은 `tests/support/fake-hub.ts` 를 쓴다. 머리글을 바꿔 가며 시험하는 `tests/shared/api/hub-server-fetch.test.ts` 와 `tests/entities/auth/session.server.test.ts` 는 예외로 서버와 `next/headers` 모의를 따로 둔다. 조회 hook 의 시험은 `create-query-wrapper.tsx` 로 감싸고, 토스트는 `fake-toast.ts` 로 확인한다. `tests/fixtures/` 에는 원본 그대로 읽는 파일만 둔다. Prettier 대상에서 빠지는 폴더다.
 
 ## 레이어와 폴더 규칙
 
@@ -165,7 +165,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/auth/require-viewer.server.ts` | 로그인과 관리자 확인 |
 | `src/entities/auth/session.query.ts` | 세션 조회와 useViewer |
 | `src/entities/auth/session.schema.ts` | hub 세션 스키마 |
-| `src/entities/auth/session.server.ts` | 서버의 hub 세션 조회 |
+| `src/entities/auth/session.server.ts` | 서버의 hub 세션 조회. 사이트마다의 세션은 `createHubSessionReader` 로 만든다 |
 | `src/entities/auth/use-reload-on-viewer-change.ts` | 다른 사용자로 로그인하면 문서를 다시 읽기 |
 | `src/entities/auth/use-sign-out.ts` | 로그아웃과 캐시 정리 |
 | `src/entities/auth/use-social-sign-in.ts` | 소셜 로그인 시작 |
@@ -195,6 +195,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/api-error.ts` | API 오류 클래스와 공통 코드 |
 | `src/shared/api/client-fetch.ts` | 브라우저에서 부르는 fetch 와 hub 조회 |
 | `src/shared/api/create-request-init.ts` | 요청 본문과 머리글 만들기 |
+| `src/shared/api/hub-cookie.ts` | hub 에 넘길 로그인 쿠키 고르기 |
 | `src/shared/api/hub-server-fetch.ts` | 서버에서 부르는 hub fetch |
 | `src/shared/api/hub-url.ts` | hub 주소와 쿼리 조립 |
 | `src/shared/api/parse-api-response.ts` | 응답 해석과 스키마 검사 |
@@ -377,7 +378,10 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 끝 슬래시는 proxy 가 떼고 308 로 보낸다. `//` 와 역슬래시가 든 주소는 Next 가 proxy 보다 먼저 정리해 보내므로 그 응답에는 보안 헤더가 없다.
 - `next/image` 가 로컬 파일을 읽을 때는 앱이 자기 자신에게 머리글 없는 요청을 보낸다. Host 가 없는 요청은 점이 있는 파일 주소일 때만 다시 쓰지 않고 통과시킨다. 나머지는 404 다. `next/image` 는 svg 를 최적화하지 않고 주소를 그대로 내보내므로 svg 에는 공개 주소를 쓴다.
 - `next/image` 에 넘기는 로컬 그림은 alias 로 import 한다. 주소에 내용의 해시가 들어가므로 그림을 바꿔 배포하면 바로 바뀐다. 파일 이름은 kebab-case 로 쓴다. 한글이나 빈칸이 들어가 주소가 인코딩되면 nginx 가 404 로 막는다. 경로를 문자열로 써야 하면 `/sites/iidx-rank/iidx-logo/...` 처럼 실제 파일 경로를 쓰고, 그림을 바꿀 때 파일 이름도 바꾼다. 같은 이름으로 바꾸면 새 배포도 최대 4시간 동안 이전 그림을 보낸다. 이유는 "빌드와 컨테이너" 에 있다.
-- `/api/health` 는 Host 와 관계없이 답한다.
+- `/api/health` 는 앱이 답한다. `hubApiPrefix` 가 있는 사이트의 Host 로 온 것만 hub 로 간다. 컨테이너의 상태 확인은 등록되지 않은 Host 로 부르므로 늘 앱이 답한다.
+- `site-proxy-config.ts` 의 `hubApiPrefix` 는 사이트의 `/api/*` 를 모두 hub 의 그 경로로 넘긴다. 로그인과 상태 확인도 들어간다. 로컬 개발에서 쓰는 길이고, 운영에서는 nginx 가 앱보다 먼저 넘긴다. 예시는 `deploy/nginx/hub-api.example.conf` 다. 아직 켠 사이트가 없다. `isHubAuthForwarded` 는 hub 로그인을 쓰는 사이트의 것이라 함께 켜지 않는다.
+- 두 길은 두 곳이 다르다. nginx 는 경로의 `%2F` 를 `/` 로 풀고 `//` 를 하나로 합쳐 넘기지만 proxy 는 그대로 넘긴다. `/api/` 뒤의 값에 빗금이 든 id 를 쓰지 않는다. 끝 슬래시는 둘 다 떼지 않으므로 hub 가 답을 정한다.
+- nginx 의 `location ^~ /api/` 는 `proxy_pass` 에 경로를 적어 앞부분을 바꾼다. `rewrite` 의 정규식은 줄바꿈이 든 주소에 맞지 않아 바꾸지 않은 주소가 hub 로 간다.
 - blog, calendar, gumyo, mail, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다.
 - `/api` 와 `/og` 로 시작하는 주소는 모든 사이트에서 언어와 로그인 처리를 하지 않는다. 그 아래에 화면을 두지 않는다.
 - 주소와 쿼리는 요청 머리글 `x-request-path` 에 싣는다. 방문자가 보낸 같은 이름의 값은 덮어쓴다.

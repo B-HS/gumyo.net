@@ -4,25 +4,17 @@ import { createApiDataSchema } from '@shared/api/api-envelope'
 import { withoutDom } from '@tests/support/without-dom'
 
 const CLOSED_URL = 'http://127.0.0.1:1'
-const LOGIN_COOKIES = [
-    { name: '__Secure-better-auth.session_token', value: 'token.a+b/c=' },
-    { name: 'better-auth.session_data', value: 'data' },
-]
-const OTHER_COOKIES = [
-    { name: 'theme', value: 'dark' },
-    { name: 'sidebar_state', value: 'true' },
-]
+const LOGIN_COOKIE = '__Secure-better-auth.session_token=token.a%2Bb%2Fc%3D; better-auth.session_data=data'
+const OTHER_COOKIE = 'theme=dark; sidebar_state=true'
+const APP_COOKIE = '__Secure-trip.session_token=trip'
+const VISITOR_ADDRESS = '203.0.113.7'
 
-let cookieList = [...LOGIN_COOKIES, ...OTHER_COOKIES]
 let requestHeaders = new Headers()
 let respond: (request: Request) => Response = () => Response.json({ success: true, data: null })
 let server: ReturnType<typeof Bun.serve>
 let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>>
 
-mock.module('next/headers', () => ({
-    cookies: async () => ({ getAll: () => cookieList }),
-    headers: async () => requestHeaders,
-}))
+mock.module('next/headers', () => ({ headers: async () => requestHeaders }))
 
 const { fetchAsViewer, fetchAsViewerOrNull, fetchPublic, fetchPublicOrNull, requestAsViewer } = await import('@shared/api/hub-server-fetch')
 
@@ -40,8 +32,7 @@ beforeAll(async () => {
 })
 
 beforeEach(() => {
-    cookieList = [...LOGIN_COOKIES, ...OTHER_COOKIES]
-    requestHeaders = new Headers({ 'X-Forwarded-For': '203.0.113.7' })
+    requestHeaders = new Headers({ 'Cookie': `${OTHER_COOKIE}; ${LOGIN_COOKIE}; ${APP_COOKIE}`, 'X-Forwarded-For': VISITOR_ADDRESS })
     respond = echo
     process.env.HUB_API_URL = server.url.origin
     fetchSpy = spyOn(globalThis, 'fetch')
@@ -113,7 +104,7 @@ describe('사용자 조회', () => {
     test('로그인 쿠키와 방문자 주소만 넘기고 캐시하지 않는다', async () => {
         expect(await fetchAsViewer('/api/drive/assets', echoSchema, { folderId: 'root', page: undefined })).toEqual({
             url: '/api/drive/assets?folderId=root',
-            cookie: '__Secure-better-auth.session_token=token.a%2Bb%2Fc%3D; better-auth.session_data=data',
+            cookie: LOGIN_COOKIE,
             forwardedFor: '203.0.113.7',
         })
         expect(fetchSpy.mock.lastCall?.[1]).toMatchObject({ cache: 'no-store' })
@@ -121,10 +112,23 @@ describe('사용자 조회', () => {
     })
 
     test('로그인 쿠키와 방문자 주소가 없으면 머리글을 만들지 않는다', async () => {
-        cookieList = OTHER_COOKIES
-        requestHeaders = new Headers()
+        requestHeaders = new Headers({ Cookie: OTHER_COOKIE })
 
         expect(await fetchAsViewer('/api/x', echoSchema)).toMatchObject({ cookie: null, forwardedFor: null })
+    })
+
+    test('이름이 같은 로그인 쿠키를 순서대로 모두 넘긴다', async () => {
+        const cookie = 'better-auth.session_token=first; better-auth.session_token=second'
+        requestHeaders = new Headers({ Cookie: cookie })
+
+        expect(await fetchAsViewer('/api/x', echoSchema)).toMatchObject({ cookie })
+    })
+
+    test('세션 쿠키의 이름을 주면 그 사이트의 로그인 쿠키만 넘긴다', async () => {
+        const options = { sessionCookieName: 'trip.session_token' } as const
+
+        expect(await fetchAsViewer('/api/x', echoSchema, { a: 1 }, options)).toMatchObject({ url: '/api/x?a=1', cookie: APP_COOKIE })
+        expect(await fetchAsViewerOrNull('/api/x', echoSchema, undefined, options)).toMatchObject({ cookie: APP_COOKIE })
     })
 
     test('404 는 OrNull 만 null 로 바꾼다', async () => {

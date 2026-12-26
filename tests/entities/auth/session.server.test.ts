@@ -6,13 +6,13 @@ await withoutDom()
 const react = await import('react')
 
 const USER = { id: 'user-1', name: '홍길동', email: 'hong@example.com', image: null, role: 'admin' }
-const SESSION_COOKIE = { name: 'better-auth.session_token', value: 'token' }
+const SESSION_COOKIE = 'better-auth.session_token=token'
 const CLOSED_URL = 'http://127.0.0.1:1'
 const SESSION_TIMEOUT_MS = 5000
 const SHORT_TIMEOUT_MS = 50
 
 const rememberedResults = new Map<unknown, unknown>()
-let cookieList = [SESSION_COOKIE]
+let cookieHeader = SESSION_COOKIE
 
 const rememberResult = (read: () => unknown) => () => {
     if (!rememberedResults.has(read)) rememberedResults.set(read, read())
@@ -21,11 +21,11 @@ const rememberResult = (read: () => unknown) => () => {
 
 mock.module('react', () => ({ ...react, cache: rememberResult }))
 mock.module('next/headers', () => ({
-    cookies: async () => ({ getAll: () => cookieList }),
-    headers: async () => new Headers({ 'X-Forwarded-For': '203.0.113.7' }),
+    headers: async () => new Headers({ 'Cookie': cookieHeader, 'X-Forwarded-For': '203.0.113.7' }),
 }))
 
-const { getHubSession, readHubSession } = await import('@entities/auth/session.server')
+const { z } = await import('zod')
+const { createHubSessionReader, getHubSession, readHubSession } = await import('@entities/auth/session.server')
 
 const respond = mock<(request: { path: string; cookie: string | null }) => Response | Promise<Response>>()
 const server = Bun.serve({
@@ -47,7 +47,7 @@ const readLog = () => logError.mock.calls.flat().join('\n')
 
 beforeEach(() => {
     rememberedResults.clear()
-    cookieList = [SESSION_COOKIE]
+    cookieHeader = SESSION_COOKIE
     process.env.HUB_API_URL = server.url.origin
     respond.mockReset()
     respond.mockImplementation(() => Response.json({ session: { id: 'session-1' }, user: USER }))
@@ -65,23 +65,28 @@ afterAll(() => {
 })
 
 describe('세션 쿠키', () => {
-    test.each([
-        [[]],
-        [[{ name: 'theme', value: 'dark' }]],
-        [[{ name: 'better-auth.session_data', value: 'data' }]],
-        [[{ name: 'trip.session_token', value: 'token' }]],
-    ])('%j 만 있으면 hub 를 부르지 않는다', async (cookies) => {
-        cookieList = cookies
+    test.each(['', 'theme=dark', 'better-auth.session_data=data', 'trip.session_token=token'])(
+        '%p 만 있으면 hub 를 부르지 않는다',
+        async (cookies) => {
+            cookieHeader = cookies
 
-        expect(await getHubSession()).toBeNull()
-        expect(respond).not.toHaveBeenCalled()
-    })
+            expect(await getHubSession()).toBeNull()
+            expect(respond).not.toHaveBeenCalled()
+        },
+    )
 
     test.each(['better-auth.session_token', '__Secure-better-auth.session_token'])('%s 가 있으면 그 쿠키로 읽는다', async (name) => {
-        cookieList = [{ name, value: 'token' }]
+        cookieHeader = `${name}=token`
 
         expect(await getHubSession()).toEqual({ user: USER, permissions: {} })
         expect(respond.mock.lastCall?.[0].cookie).toBe(`${name}=token`)
+    })
+
+    test('이름이 같은 쿠키가 여럿이면 모두 넘겨 hub 가 고르게 한다', async () => {
+        cookieHeader = 'better-auth.session_token=other; theme=dark; better-auth.session_token=token'
+        await getHubSession()
+
+        expect(respond.mock.lastCall?.[0].cookie).toBe('better-auth.session_token=other; better-auth.session_token=token')
     })
 })
 
@@ -167,7 +172,7 @@ describe('readHubSession', () => {
         expect(await readHubSession()).toBeNull()
 
         rememberedResults.clear()
-        cookieList = []
+        cookieHeader = ''
         expect(await readHubSession()).toBeNull()
         expect(respond).toHaveBeenCalledTimes(1)
     })
@@ -189,5 +194,29 @@ describe('readHubSession', () => {
     test('getHubSession 과 함께 불러도 hub 요청은 한 번이다', async () => {
         expect(await readHubSession()).toEqual(await getHubSession())
         expect(respond).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe('사이트마다의 세션', () => {
+    const { getSession, readSession } = createHubSessionReader({
+        path: '/api/example/auth/get-session',
+        sessionCookieName: 'example.session',
+        schema: z.object({ user: z.object({ handle: z.string() }) }).nullable(),
+    })
+
+    test('정한 주소를 그 사이트의 쿠키만으로 읽고 자기 스키마로 검사한다', async () => {
+        cookieHeader = `${SESSION_COOKIE}; __Host-example.session=own`
+        respond.mockImplementation(() => Response.json({ user: { handle: 'hong' } }))
+
+        expect(await readSession()).toEqual({ user: { handle: 'hong' } })
+        expect(respond.mock.lastCall?.[0]).toEqual({
+            path: '/api/example/auth/get-session?disableRefresh=true',
+            cookie: '__Host-example.session=own',
+        })
+    })
+
+    test('hub 로그인의 쿠키만 있으면 비로그인이다', async () => {
+        expect(await getSession()).toBeNull()
+        expect(respond).not.toHaveBeenCalled()
     })
 })

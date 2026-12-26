@@ -1,18 +1,19 @@
 import 'server-only'
-import { cookies, headers } from 'next/headers'
+import { headers } from 'next/headers'
 import { unstable_rethrow } from 'next/navigation'
 import type { z } from 'zod'
 import { toNetworkError } from '@shared/api/api-error'
 import { type ApiRequestInit, createRequestInit } from '@shared/api/create-request-init'
+import { HUB_SESSION_COOKIE_NAME, pickLoginCookies, type SessionCookieName } from '@shared/api/hub-cookie'
 import { createServerHubUrl, type HubQuery } from '@shared/api/hub-url'
 import { parseApiResponse } from '@shared/api/parse-api-response'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 
 type PublicFetchOptions = { tags: readonly string[]; revalidate?: number; query?: HubQuery; isPerVisitor?: boolean }
 type HubRequestInit = ApiRequestInit & { query?: HubQuery }
+type ViewerOptions = { sessionCookieName?: SessionCookieName }
 
 const DEFAULT_REVALIDATE_SECONDS = 300
-const HUB_COOKIE_NAME_PART = 'better-auth.'
 const FORWARDED_FOR_HEADER = 'X-Forwarded-For'
 
 const sendHubRequest = async (url: string, init: RequestInit) => {
@@ -41,13 +42,6 @@ const requestPublic = (path: string, { tags, revalidate = DEFAULT_REVALIDATE_SEC
         ? requestPerVisitor(path, { query })
         : sendHubRequest(createServerHubUrl(path, query), { ...createRequestInit(), next: { revalidate, tags: [...tags] } })
 
-const getHubCookieHeader = async () =>
-    (await cookies())
-        .getAll()
-        .filter(({ name }) => name.includes(HUB_COOKIE_NAME_PART))
-        .map(({ name, value }) => `${name}=${encodeURIComponent(value)}`)
-        .join('; ')
-
 /**
  * Reads public data from the hub without login cookies, so every visitor gets the same result, administrators included.
  * @param options - set `isPerVisitor` for reads that the hub limits per visitor, such as post search. They carry the visitor address and are never cached, so `tags` and `revalidate` have no effect.
@@ -59,19 +53,23 @@ export const fetchPublicOrNull = async <Schema extends z.ZodType>(path: string, 
     parseResponseOrNull(await requestPublic(path, options), schema)
 
 /**
- * Sends an uncached request to the hub as the current visitor, with only the hub login cookies and the visitor address.
+ * Sends an uncached request to the hub as the current visitor, with only the login cookies and the visitor address.
  * The hub may answer an administrator with drafts and hidden items, so read public data with `fetchPublic` instead.
+ * @param init - `sessionCookieName` picks the login cookies of a site with its own accounts. The default is the hub login.
  */
-export const requestAsViewer = async (path: string, init: HubRequestInit = {}) => {
+export const requestAsViewer = async (
+    path: string,
+    { sessionCookieName = HUB_SESSION_COOKIE_NAME, ...init }: HubRequestInit & ViewerOptions = {},
+) => {
     const requestHeaders = new Headers(init.headers)
-    const cookieHeader = await getHubCookieHeader()
+    const cookieHeader = pickLoginCookies((await headers()).get('Cookie'), sessionCookieName).join('; ')
     if (cookieHeader !== '') requestHeaders.set('Cookie', cookieHeader)
 
     return requestPerVisitor(path, { ...init, headers: requestHeaders })
 }
 
-export const fetchAsViewer = async <Schema extends z.ZodType>(path: string, schema: Schema, query?: HubQuery) =>
-    parseApiResponse(await requestAsViewer(path, { query }), schema)
+export const fetchAsViewer = async <Schema extends z.ZodType>(path: string, schema: Schema, query?: HubQuery, options?: ViewerOptions) =>
+    parseApiResponse(await requestAsViewer(path, { query, ...options }), schema)
 
-export const fetchAsViewerOrNull = async <Schema extends z.ZodType>(path: string, schema: Schema, query?: HubQuery) =>
-    parseResponseOrNull(await requestAsViewer(path, { query }), schema)
+export const fetchAsViewerOrNull = async <Schema extends z.ZodType>(path: string, schema: Schema, query?: HubQuery, options?: ViewerOptions) =>
+    parseResponseOrNull(await requestAsViewer(path, { query, ...options }), schema)

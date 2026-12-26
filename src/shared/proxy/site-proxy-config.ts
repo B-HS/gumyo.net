@@ -17,6 +17,8 @@ type SiteProxyConfig = {
     dottedPagePattern?: RegExp
     session?: SessionStepConfig
     isHubAuthForwarded?: boolean
+    /** Sends every `/api/*` request of the site to this path of the hub, the login and `/api/health` included. Do not combine it with `isHubAuthForwarded`, which is for the hub login. */
+    hubApiPrefix?: `/api/${string}`
     hasNonce?: boolean
     hasSubdomainsOutsideApp?: boolean
     rewrites?: readonly { pattern: RegExp; destination: string }[]
@@ -173,7 +175,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         resolveLocale: createLocaleRewriter({ routing }),
         dottedPagePattern: new RegExp(`^(?:/(?:${LOCALES.join('|')}))?/u/[^/]+$`),
         session: {
-            cookiePrefix: 'trip',
+            sessionCookieName: 'trip.session_token',
             protectedPatterns: [/^\/trips(?:\/|$)/, /^\/settings(?:\/|$)/, /^\/boards\/[^/]+\/new$/, /^\/boards\/[^/]+\/[^/]+\/edit$/],
             loginPath: '/login',
         },
