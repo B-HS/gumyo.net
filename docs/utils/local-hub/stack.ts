@@ -29,7 +29,6 @@ import type { SupervisorOptions } from './supervisor'
 const ROOT = resolve(import.meta.dir, '../../..')
 const POLL_MS = 100
 const STOP_TIMEOUT_MS = 10_000
-const TRENDER_TABLE = 'trender_sources'
 const USAGE = `사용법
   bun --no-env-file docs/utils/local-hub/stack.ts start <사이트> --slot <번호> [--old dev|start|off] [--new dev|start|off]
   bun --no-env-file docs/utils/local-hub/stack.ts stop --slot <번호>
@@ -108,12 +107,10 @@ const checkDirectories = async (site: SiteId, directories: Directories) => {
         [values.new !== 'off', resolve(directories.new, 'node_modules/.bin/next'), '새 앱 폴더에서 bun install'],
         [stack.needsServices, resolve(directories.hub, 'tools/compare/node_modules'), 'HUB_DIR 와 tools/compare 의 bun install'],
         [stack.hub !== undefined, getHubBinary(directories.hubSource), 'hub 빌드'],
+        [stack.hub !== undefined, resolve(directories.hubSource, 'database/migrations'), 'hub 의 버전'],
     ]
     for (const [isNeeded, path, hint] of checks) {
         if (isNeeded && !(await exists(path))) throw new Error(`${path} 가 없다. ${hint} 을 확인한다. README 의 준비를 따른다`)
-    }
-    if (site === 'trender' && !(await Bun.file(resolve(directories.hubSource, 'database/schema.sql')).text()).includes(TRENDER_TABLE)) {
-        throw new Error(`${directories.hubSource} 의 hub 에는 trender API 가 없다. TRENDER_HUB_DIR 에 trender API 가 있는 hub 폴더를 넣는다`)
     }
     if (await exists(resolve(directories.old, 'src/proxy.ts'))) throw new Error(`옛 앱 폴더에 새 앱이 섞여 있다: ${directories.old}`)
 }

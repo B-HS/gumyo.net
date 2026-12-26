@@ -1,28 +1,26 @@
-import { afterAll, beforeAll, beforeEach, expect, mock, setSystemTime, spyOn, test } from 'bun:test'
+import { afterAll, beforeEach, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
-import { migrate } from 'drizzle-orm/libsql/migrator'
 import type { ReactNode } from 'react'
-import EpisodePage, { generateMetadata as getEpisodeMetadata } from '@app/sites/luck/episode/[episode]/page'
-import { generateMetadata as getNotFoundMetadata } from '@app/sites/luck/episode/[episode]/not-found'
-import HomePage, { generateMetadata as getHomeMetadata } from '@app/sites/luck/page'
-import { createLottoRepository } from '@entities/luck/lotto-repository'
 import { NumberSelectionProvider } from '@features/luck/number-selection/number-selection-provider'
 import { DEFAULT_SITE_THEME } from '@shared/constants/site-theme'
-import { getLuckDb } from '@shared/luck/server/db/get-db'
 import { SiteProviders } from '@shared/providers/site-providers.client'
 import { createLottoResult } from '@tests/support/luck/create-lotto-result'
+import { stubLuckHub, VISITOR_ADDRESS } from '@tests/support/luck/stub-luck-hub'
+import { createErrorResponse } from '@tests/support/stub-hub'
+
+const { default: EpisodePage, generateMetadata: getEpisodeMetadata } = await import('@app/sites/luck/episode/[episode]/page')
+const { generateMetadata: getNotFoundMetadata } = await import('@app/sites/luck/episode/[episode]/not-found')
+const { default: HomePage, generateMetadata: getHomeMetadata } = await import('@app/sites/luck/page')
 
 const LATEST_EPISODE = 1255
 const PREVIOUS_EPISODE = LATEST_EPISODE - 1
 const FAILED_EPISODE = 1238
 
-const originalFetch = globalThis.fetch
-const originalUrl = process.env.LUCK_TURSO_DATABASE_URL
-const respondEmpty = mock(async () => Response.json({ data: { list: [] } }))
+const hub = stubLuckHub(LATEST_EPISODE)
 
 const createProps = (episode: number | string) => ({ params: Promise.resolve({ episode: String(episode) }) })
 
-const saveResult = (episodeId: number) => createLottoRepository(getLuckDb()).saveResult(createLottoResult({ id: episodeId, episodeId }))
+const saveResult = (episodeId: number) => hub.saveResult(createLottoResult({ id: episodeId, episodeId }))
 
 const renderPage = (page: ReactNode) =>
     render(
@@ -31,21 +29,12 @@ const renderPage = (page: ReactNode) =>
         </SiteProviders>,
     )
 
-beforeAll(async () => {
-    process.env.LUCK_TURSO_DATABASE_URL = 'file::memory:'
-    globalThis.fetch = Object.assign(respondEmpty, { preconnect: originalFetch.preconnect })
-    setSystemTime(new Date('2026-12-25T12:00:00+09:00'))
-    await migrate(getLuckDb(), { migrationsFolder: 'drizzle/luck' })
+beforeEach(() => {
+    hub.requests.length = 0
+    hub.setFailure(null)
 })
 
-beforeEach(() => respondEmpty.mockClear())
-
-afterAll(() => {
-    setSystemTime()
-    globalThis.fetch = originalFetch
-    if (originalUrl === undefined) delete process.env.LUCK_TURSO_DATABASE_URL
-    else process.env.LUCK_TURSO_DATABASE_URL = originalUrl
-})
+afterAll(hub.restore)
 
 test('최신과 바로 앞 회차가 모두 없으면 홈은 안내를 보이고 회차의 메타데이터를 주지 않는다', async () => {
     renderPage(await HomePage())
@@ -55,7 +44,7 @@ test('최신과 바로 앞 회차가 모두 없으면 홈은 안내를 보이고
 })
 
 test('최신 회차만 없으면 홈은 바로 앞 회차의 화면과 메타데이터를 준다', async () => {
-    await saveResult(PREVIOUS_EPISODE)
+    saveResult(PREVIOUS_EPISODE)
     renderPage(await HomePage())
 
     expect(screen.getByRole('heading', { level: 1, name: `제 ${PREVIOUS_EPISODE}회 당첨번호` })).toBeDefined()
@@ -90,19 +79,29 @@ test('결과가 없는 회차는 404 이고 화면과 404 화면이 같은 제�
 test.each(['abc', '0', '-1', '10000', '1.5'])('잘못된 회차 %s 는 홈으로 보내고 외부를 부르지 않는다', async (episode) => {
     expect(await getEpisodeMetadata(createProps(episode))).toEqual({})
     await expect(EpisodePage(createProps(episode))).rejects.toMatchObject({ digest: expect.stringMatching(/^NEXT_REDIRECT;.*;\/;307;$/) })
-    expect(respondEmpty).not.toHaveBeenCalled()
+    expect(hub.requests).toEqual([])
 })
 
-test('DB 조회가 실패하면 404 가 아니라 오류로 나간다', async () => {
-    const findFirst = spyOn(getLuckDb().query.lottoResults, 'findFirst').mockImplementation((() => {
-        throw new Error('DB 연결 실패')
-    }) as never)
+test('화면은 최근 20회까지 한 번에 묻고 방문자의 주소를 넘긴다', async () => {
+    await HomePage()
+    await EpisodePage(createProps(`0${PREVIOUS_EPISODE}`))
 
-    try {
-        await expect(EpisodePage(createProps(FAILED_EPISODE))).rejects.toThrow('DB 연결 실패')
-        await expect(getEpisodeMetadata(createProps(FAILED_EPISODE))).rejects.toThrow('DB 연결 실패')
-    } finally {
-        findFirst.mockRestore()
-    }
-    expect(respondEmpty).not.toHaveBeenCalled()
+    expect(hub.requests.map(({ path }) => path)).toEqual(['/api/luck/results/latest?recent=20', `/api/luck/results/${PREVIOUS_EPISODE}?recent=20`])
+    expect(hub.requests.map(({ headers }) => headers.get('X-Forwarded-For'))).toEqual([VISITOR_ADDRESS, VISITOR_ADDRESS])
+})
+
+test('hub 가 실패하면 404 가 아니라 오류로 나간다', async () => {
+    hub.setFailure(() => createErrorResponse(500, 'INTERNAL_ERROR', '거절'))
+
+    await expect(EpisodePage(createProps(FAILED_EPISODE))).rejects.toMatchObject({ code: 'INTERNAL_ERROR' })
+    await expect(getEpisodeMetadata(createProps(FAILED_EPISODE))).rejects.toMatchObject({ code: 'INTERNAL_ERROR' })
+    await expect(HomePage()).rejects.toMatchObject({ code: 'INTERNAL_ERROR' })
+    await expect(getHomeMetadata()).rejects.toMatchObject({ code: 'INTERNAL_ERROR' })
+})
+
+test('hub 의 한도를 넘으면 화면은 결과 없음이 아니라 오류로 나간다', async () => {
+    hub.setFailure(() => createErrorResponse(429, 'RATE_LIMIT_EXCEEDED', '거절'))
+
+    await expect(HomePage()).rejects.toMatchObject({ status: 429 })
+    await expect(EpisodePage(createProps(PREVIOUS_EPISODE))).rejects.toMatchObject({ status: 429 })
 })

@@ -472,10 +472,9 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 
 ## DB 와 배포 전 작업
 
-- `drizzle.config.ts` 와 마이그레이션은 `drizzle/<사이트>` 로 나눈다. 대상은 iidx-rank, luck, trip 이다. trender 의 테이블은 hub 가 가진다.
+- `drizzle.config.ts` 와 마이그레이션은 `drizzle/<사이트>` 로 나눈다. 대상은 iidx-rank, trip 이다. luck 과 trender 의 테이블은 hub 가 가진다.
 - 이미 적용한 마이그레이션의 기록 테이블 이름과 journal 의 `when` 값은 바꾸지 않는다.
 - trip 의 journal 은 마지막 파일 번호가 0012 인데 `idx` 는 11 이다. 번호를 붙이는 방식이면 `0012_snapshot.json` 을 덮어쓰므로 `migrations.prefix` 를 `timestamp` 로 둔다. 되돌리지 않는다.
-- luck 의 첫 마이그레이션은 이미 있는 테이블을 적은 기준이다. 운영에 적용한 것으로 기록하는 절차는 [luck 문서](../sites/luck.md)에 있고 사용자가 정해야 한다.
 - 마이그레이션과 관리자 지정은 빌드가 아니라 서버를 띄우기 전에 한 번 하는 배포 단계다. 실행 이미지에는 `scripts` 와 `drizzle` 이 없다.
 - 운영 DB 의 스키마 변경과 데이터 이전은 사용자 확인을 받고 한다.
 

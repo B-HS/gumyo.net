@@ -2,7 +2,7 @@ import type { FC } from 'react'
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@sharpening/core/components/table'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatMoney, formatPeople } from '@shared/luck/lib/format'
-import type { LottoResult } from '@shared/luck/server/db/schema'
+import type { LottoResult } from '@entities/luck/lotto-result.schema'
 import { RowTable } from '@shared/ui/row-table'
 import { Section } from '@shared/ui/section'
 

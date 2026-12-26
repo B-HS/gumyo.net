@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import { formatHundredMillion, formatPeople } from '@shared/luck/lib/format'
-import type { LottoResult } from '@shared/luck/server/db/schema'
+import type { LottoResult } from '@entities/luck/lotto-result.schema'
 import { FactTiles } from '@shared/ui/fact-tiles'
 
 export type DrawSummaryProps = { result: Pick<LottoResult, 'rank1Prize' | 'rank1Winners' | 'totalSales'> }

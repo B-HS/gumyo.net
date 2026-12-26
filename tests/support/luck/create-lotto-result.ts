@@ -1,4 +1,4 @@
-import type { LottoResult } from '@shared/luck/server/db/schema'
+import type { LottoResult } from '@entities/luck/lotto-result.schema'
 
 export const createLottoResult = (overrides: Partial<LottoResult> = {}): LottoResult => ({
     id: 1,

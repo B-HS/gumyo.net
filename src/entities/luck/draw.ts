@@ -1,4 +1,4 @@
-import type { LottoResult } from '@shared/luck/server/db/schema'
+import type { LottoResult } from '@entities/luck/lotto-result.schema'
 
 export type Draw = { episode: number; numbers: readonly number[]; bonusNumber: number; firstPrizeWinners: number }
 

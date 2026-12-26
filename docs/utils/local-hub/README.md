@@ -6,7 +6,7 @@
 
 - 작업 폴더의 루트에서 `bun install --frozen-lockfile` 을 한다.
 - Docker, Node.js, Bun
-- hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. keyboard-studio, luck, portfolio, scan-cropper 만 띄울 때는 없어도 된다.
+- hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. `hub migrate` 로 표를 만드는 판이어야 한다. keyboard-studio, portfolio, scan-cropper 만 띄울 때는 없어도 된다.
 - 옛 앱의 폴더. 작업 폴더에는 옛 앱이 없으므로 따로 받는다. [주의할 점](../../memory/development-pitfalls.md)
 
 ```sh
@@ -72,7 +72,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | trender | hub, 중계 | 옛 앱의 DB 는 hub 의 trender 자료를 옮겨 따로 만든다 |
 | trip | 가짜 파일 저장소 | MySQL. 두 앱이 같은 내용의 DB 를 하나씩 쓴다 |
 | iidx-rank | 가짜 파일 저장소 | libsql 파일. 위와 같다 |
-| luck | 없음 | libsql 파일. 위와 같다 |
+| luck | hub, 중계 | 옛 앱의 libsql 파일을 hub 에 옮겨 따로 쓴다 |
 | keyboard-studio, portfolio, scan-cropper | 없음 | 없음 |
 
 gumyo, mail, portfolio, rirekisyo 는 옛 앱이 없다. `old` 는 hub 가 직접 그리는 `/admin` 과 `/manage` 의 주소다.

@@ -18,14 +18,14 @@ afterEach(() => {
 
 const readCors = ({ headers }: Response) => headers.get('Access-Control-Allow-Origin')
 
-test('환경변수가 없으면 CORS 머리글 없이 500 이고, 있으면 정한 출처를 붙인다', async () => {
-    delete process.env.LUCK_TURSO_DATABASE_URL
+test('허용할 출처가 틀리면 CORS 머리글 없이 500 이고, 고치면 정한 출처를 붙인다', async () => {
+    process.env.LUCK_ALLOWED_ORIGIN = 'ftp://luck.test'
     const failed = await respondNotFound(REQUEST, undefined)
     expect(failed.status).toBe(500)
     expect(readCors(failed)).toBeNull()
     expect(await failed.json()).toEqual(SERVER_ERROR_BODY)
 
-    Object.assign(process.env, { LUCK_TURSO_DATABASE_URL: 'file:luck.db', LUCK_ALLOWED_ORIGIN: `${ORIGIN}/` })
+    process.env.LUCK_ALLOWED_ORIGIN = `${ORIGIN}/`
     expect(readCors(await respondNotFound(REQUEST, undefined))).toBe(ORIGIN)
 })
 

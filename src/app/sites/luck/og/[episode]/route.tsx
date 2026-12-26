@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { getWinningNumbers } from '@entities/luck/draw'
-import { getLottoResult } from '@entities/luck/lotto'
-import { OgDrawCard } from '@features/luck/og/og-draw-card'
+import { getEpisodeResult } from '@entities/luck/lotto'
+import { OgDrawCard, type OgDrawCardProps } from '@features/luck/og/og-draw-card'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { createOgImageResponse } from '@shared/lib/og/create-og-image-response'
 import { OG_CACHE_HEADER } from '@shared/luck/lib/cache-header'
@@ -21,16 +21,9 @@ export const dynamic = 'force-dynamic'
 const IMAGE_ENCODING = 'base64'
 const IMAGE_REVALIDATE_SECONDS = 604_800
 
-class MissingResultError extends Error {}
-
 const drawImage = unstable_cache(
-    async (episode: number) => {
-        const result = await getLottoResult(episode)
-        if (result === null) throw new MissingResultError()
-
-        const image = createOgImageResponse(
-            <OgDrawCard episode={episode} numbers={getWinningNumbers(result)} bonusNumber={result.bonusNum} drawDate={result.drawDate} />,
-        )
+    async (props: OgDrawCardProps) => {
+        const image = createOgImageResponse(<OgDrawCard {...props} />)
         return Buffer.from(await image.arrayBuffer()).toString(IMAGE_ENCODING)
     },
     ['luck', 'og'],
@@ -47,11 +40,9 @@ export const GET = createPublicRoute(async (_request, { params }: { params: Prom
     const episode = parseEpisode((await params).episode)
     if (episode === null) return createMissingImageResponse()
 
-    try {
-        const image = Buffer.from(await drawImage(episode), IMAGE_ENCODING)
-        return new Response(image, { headers: { 'Content-Type': 'image/png', 'Cache-Control': OG_CACHE_HEADER } })
-    } catch (error) {
-        if (error instanceof MissingResultError) return createMissingImageResponse()
-        throw error
-    }
+    const { result } = await getEpisodeResult(episode)
+    if (result === null) return createMissingImageResponse()
+
+    const image = await drawImage({ episode, numbers: getWinningNumbers(result), bonusNumber: result.bonusNum, drawDate: result.drawDate })
+    return new Response(Buffer.from(image, IMAGE_ENCODING), { headers: { 'Content-Type': 'image/png', 'Cache-Control': OG_CACHE_HEADER } })
 })

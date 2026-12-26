@@ -22,7 +22,7 @@
 | [`gumyo`](./memory/sites/gumyo.md) | 관리 화면과 정책 | hub | hub | gumyo.net |
 | [`iidx-rank`](./memory/sites/iidx-rank.md) | 난이도표와 점수 기록 | libSQL, 파일 저장소 | 자체 | iidx.hyns.dev |
 | [`keyboard-studio`](./memory/sites/keyboard-studio.md) | 키보드 배열과 기판 설계 | 저장하지 않는다. 배열은 공유 링크에 담긴다 | 없음 | keyboard.gumyo.net |
-| [`luck`](./memory/sites/luck.md) | 로또 회차 조회 | libSQL | 없음 | luck.gumyo.net |
+| [`luck`](./memory/sites/luck.md) | 로또 회차 조회 | hub | 없음 | luck.gumyo.net |
 | [`mail`](./memory/sites/mail.md) | 웹메일 | hub | hub | mail.gumyo.net |
 | [`portfolio`](./memory/sites/portfolio.md) | 프로젝트 소개와 인쇄 | 레포의 JSON. 배지는 badge 의 그림이다 | 없음 | pf.hyns.dev |
 | [`resume`](./memory/sites/resume.md) | 제출용 이력서 | hub | hub 세션만 읽는다 | resume.gumyo.net |
@@ -90,7 +90,6 @@ DB 와 자료:
 | 환경변수 검사 | `bun run check:env`. blog, iidx-rank, luck, trip 의 값만 본다 |
 | iidx-rank | `bun run db:generate:iidx-rank` 는 DB 에 접속하지 않는다. `db:migrate:iidx-rank`, `db:seed-admins:iidx-rank`, `source:sync:iidx-rank` 는 `IIDX_` 값이 없으면 실패한다. 개발 DB 에는 앞에 `NODE_ENV=development` 를 붙인다 |
 | iidx-rank 의 계정 정리 | `bun --conditions=react-server scripts/iidx-rank/reset-user.ts <이메일> [audit\|delete]`. 기본값 `audit` 은 수만 센다. `delete` 로 지운 파일은 되돌릴 수 없다. 종료 코드가 1 이고 `failedKeys` 가 나오면 그 키를 저장소에서 직접 지운다 |
-| luck | `bun run db:generate:luck`, `db:migrate:luck`, `db:seed:luck`. 운영 DB 에는 [절차](./memory/sites/luck.md)를 정하기 전에 `db:migrate:luck` 을 실행하지 않는다 |
 | trip | `bun run db:migrate:trip`, `db:seed:trip`, `admin:set:trip <이메일>`. 마이그레이션은 `scripts/trip/migrate.ts` 로만 적용한다 |
 | trender 의 기사 수집 | `bun --no-env-file scripts/trender/collect.ts [--only=<id>] [--dry-run]`. `--dry-run` 은 비밀 값 없이 돌고 hub 를 부르지 않는다 |
 

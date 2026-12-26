@@ -20,7 +20,7 @@ const NEW_APP_SOURCES = [
 ]
 const BUILT_FILES = ['public/sites/scan-cropper/sw.js', 'public/sites/scan-cropper/sw-assets.json']
 const DATA_SOURCES = ['seeds', 'hub.ts', 'trender.ts'].map((name) => resolve(import.meta.dir, name))
-const HUB_DATA_SOURCES = ['database/schema.sql', 'database/seed.sql']
+const HUB_DATA_SOURCES = ['database/migrations', 'database/seed.sql']
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 type BuildOptions = { side: AppSide; cwd: string; hubDirectory: string; environment: Record<string, string>; log: string }
