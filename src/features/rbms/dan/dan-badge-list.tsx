@@ -12,9 +12,9 @@ export const DanBadgeList: FC<DanBadgeListProps> = ({ dans }) => {
     if (dans.length === 0) return null
 
     return (
-        <ul data-slot='dan-badge-list' aria-label={t('displayed')} className='flex flex-wrap items-center gap-1'>
+        <ul data-slot='dan-badge-list' aria-label={t('displayed')} className='flex max-w-full flex-wrap items-center gap-1'>
             {dans.map((dan) => (
-                <li key={`${dan.system}:${dan.assisted}`} className='flex'>
+                <li key={`${dan.system}:${dan.assisted}`} className='flex max-w-full'>
                     <DanBadge dan={dan} />
                 </li>
             ))}

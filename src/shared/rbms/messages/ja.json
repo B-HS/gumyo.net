@@ -666,7 +666,8 @@
                 "all": "すべて",
                 "submit": "検索",
                 "modeLabel": "モード",
-                "sortLabel": "並び替え"
+                "sortLabel": "並び替え",
+                "columnsLabel": "表示する列"
             },
             "sort": {
                 "title": "タイトル順",
