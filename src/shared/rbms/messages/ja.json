@@ -829,6 +829,7 @@
                 "trophies": "トロフィー",
                 "ranking": "ランキング",
                 "rankingLoadError": "ランキングを読み込めませんでした",
+                "catalogEntryLoadError": "コースの出典と段位を読み込めませんでした",
                 "noRecords": "記録がありません",
                 "rankingCaption": "コースランキング",
                 "footnote": "ランキングから除外された(unranked)記録は表示されません。A-SCRはターンテーブルをSCRATCH AUTOで行った記録です。「SCRATCH AUTOを含める」をオフにすると通常プレーの記録のみ表示されます。"

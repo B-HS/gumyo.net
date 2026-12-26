@@ -12,3 +12,8 @@ export const AI_SETTINGS_PATH = `${SETTINGS_PATH}?${SETTINGS_TAB_PARAM}=ai`
 export const DAN_SETTINGS_PATH = `${SETTINGS_PATH}?${SETTINGS_TAB_PARAM}=dans`
 
 export const getPlayerPath = (loginId: string) => `/players/${encodeURIComponent(loginId)}`
+
+/** `hash` is the sha256 or the md5 of the chart. */
+export const getChartPath = (hash: string) => `/charts/${encodeURIComponent(hash)}`
+
+export const getCoursePath = (courseHash: string) => `/courses/${encodeURIComponent(courseHash)}`
