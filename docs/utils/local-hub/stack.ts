@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util'
 import { isSiteId, SITE_IDS, type SiteId } from '@shared/constants/site'
 import { LOOPBACK_ADDRESSES, readProcessStart } from './commands'
 import { dropDatabases } from './database'
-import { getHubBinary } from './hub'
+import { getHubBinary, getOwnerIdPath } from './hub'
 import { type Directories, SITE_STACKS } from './sites'
 import {
     APP_MODES,
@@ -103,6 +103,7 @@ const checkDirectories = async (site: SiteId, directories: Directories) => {
     const stack = SITE_STACKS[site]
     if (stack.needsServices && values['hub-dir'] === '') throw new Error('HUB_DIR 에 hub 를 받은 폴더를 넣는다. README 의 준비를 따른다')
     const checks: [boolean, string, string][] = [
+        [stack.hub !== undefined, getOwnerIdPath(directories.old), 'APPS_REPO_DIR(옛 앱의 폴더)'],
         [stack.old !== null && values.old !== 'off', resolve(directories.old, 'apps', site, 'node_modules'), 'APPS_REPO_DIR'],
         [values.new !== 'off', resolve(directories.new, 'node_modules/.bin/next'), '새 앱 폴더에서 bun install'],
         [stack.needsServices, resolve(directories.hub, 'tools/compare/node_modules'), 'HUB_DIR 와 tools/compare 의 bun install'],
@@ -136,7 +137,11 @@ const waitForSupervisor = async (slot: number) => {
         const state = await readState(slot)
         if (state === null) throw new Error(`slot ${slot} 이 시작하는 동안 꺼졌다`)
         if (state.phase !== 'starting') return state
-        if (!(await isRunning(state))) return { ...state, phase: 'failed' as const, error: `감독 프로세스가 끝났다` }
+        if (!(await isRunning(state))) {
+            // It may have written why it ended after the first read.
+            const last = await readState(slot)
+            return last !== null && last.phase !== 'starting' ? last : { ...state, phase: 'failed' as const, error: '감독 프로세스가 끝났다' }
+        }
         await Bun.sleep(POLL_MS)
     }
 }

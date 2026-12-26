@@ -4,12 +4,13 @@ import sharp from 'sharp'
 import { getSiteConfig, type SiteId } from '@shared/constants/site'
 import { AUTH_SECRET } from './accounts'
 import { run } from './commands'
-import { copyDatabase, createAppDatabaseUrl, createDatabase, runSql } from './database'
+import { copyDatabase, createAppDatabaseUrl, createDatabase, createDatabaseUrl, runSql } from './database'
 import { getFileUrl } from './gateway'
-import { type Fixture, storeFile } from './hub'
+import { type Fixture, getHubBinary, storeFile } from './hub'
 import { MAIL_PATH } from './mailbox'
 import { createHubIidxData } from './seeds/iidx-rank-hub'
 import { createHubLuckData } from './seeds/luck-hub'
+import { createRbmsData } from './seeds/rbms'
 import { type AppSide, getSqlitePath, type Slot } from './slot'
 import { createOldTrenderDatabase } from './trender'
 
@@ -126,6 +127,12 @@ const prepareLuck = async ({ slot, directories }: Preparation) => {
     await Bun.write(schemaPath, schema)
     await run(['bun', '--no-env-file', resolve(SEED_DIRECTORY, 'luck.ts'), oldPath, schemaPath])
     await runSql(createHubLuckData(oldPath), slot.databases.hub)
+}
+
+const prepareRbms = async ({ slot, directories, ownerId }: Preparation) => {
+    if (ownerId === null) throw new Error('rbms 의 자료는 hub 를 띄운 뒤에 만든다')
+    await run([getHubBinary(directories.hubSource), 'rbms-courses'], { environment: { DATABASE_URL: createDatabaseUrl(slot.databases.hub) } })
+    await runSql(await createRbmsData(directories.hubSource, ownerId), slot.databases.hub)
 }
 
 const createTripEnvironment = (slot: Slot, side: AppSide): Environment => ({
@@ -257,7 +264,7 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
     },
     'mail': { ...createHubStack(() => ({})), old: null },
     'portfolio': { ...APP_ONLY, old: null },
-    'rbms': { ...createHubStack(() => ({}), { hubApp: 'rbms' }), old: null },
+    'rbms': { ...createHubStack(() => ({}), { hubApp: 'rbms' }), old: null, prepare: prepareRbms },
     'resume': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub })),
     'rirekisyo': { ...createHubStack(() => ({})), old: null },
     'scan-cropper': APP_ONLY,

@@ -7,7 +7,7 @@
 - 작업 폴더의 루트에서 `bun install --frozen-lockfile` 을 한다.
 - Docker, Node.js, Bun
 - hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. `hub migrate` 로 표를 만드는 판이어야 하고, iidx-rank 는 `/api/iidx`, rbms 는 `/api/rbms` 가 있어야 한다. keyboard-studio, portfolio, scan-cropper 만 띄울 때는 없어도 된다.
-- 옛 앱의 폴더. 작업 폴더에는 옛 앱이 없으므로 따로 받는다. [주의할 점](../../memory/development-pitfalls.md)
+- 옛 앱의 폴더. 작업 폴더에는 옛 앱이 없으므로 따로 받는다. hub 의 소유자 id 를 여기서 읽으므로 hub 를 띄우는 사이트는 rbms 처럼 옛 앱이 없거나 `--old off` 여도 필요하다. [주의할 점](../../memory/development-pitfalls.md)
 
 ```sh
 git worktree add --detach ../gumyo.net-apps 3ceb6e3
@@ -29,6 +29,7 @@ docker run -d --name hub-admin-mysql -p 127.0.0.1:23326:3306 -e MYSQL_ROOT_PASSW
 | `TRENDER_HUB_DIR` | trender API 가 있는 hub 폴더. trender 만 쓴다 | `HUB_DIR` |
 | `BADGE_HUB_DIR` | 배지 그림을 고친 hub 폴더. badge 만 쓴다 | `HUB_DIR` |
 | `APPS_REPO_DIR` | 옛 앱의 폴더 | `../gumyo.net-apps` |
+| `HUB_BINARY` | 따로 만든 hub 실행 파일. 표와 시험 자료는 그대로 hub 폴더의 것을 쓰므로 같은 판이어야 한다 | hub 폴더의 `target/debug/hub` |
 | `LOCAL_HUB_WORK_DIR` | 기록, 임시 자료, 비교 결과를 두는 폴더 | 임시 폴더의 `gumyo-local-hub` |
 
 앞의 넷은 `--hub-dir`, `--trender-hub-dir`, `--badge-hub-dir`, `--old-dir` 로도 준다. `TRENDER_HUB_DIR` 과 `BADGE_HUB_DIR` 의 폴더에는 `target/debug/hub` 만 만들어 둔다. 시험 도구는 `HUB_DIR` 의 것을 쓰므로 `HUB_DIR` 도 함께 준다. `LOCAL_HUB_WORK_DIR` 을 바꿨으면 `stop` 과 `compare.ts` 에도 같은 값을 준다.
@@ -68,7 +69,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | --- | --- | --- |
 | blog, gumyo, storage | hub, 중계, 업로드 서버 | hub 의 시험 자료 하나를 두 앱이 함께 쓴다 |
 | calendar, resume, rirekisyo | hub, 중계 | 위와 같다 |
-| rbms | hub, 중계 | hub 의 시험 자료. hub 의 rbms 앱을 켜고 새 앱의 주소를 알린다. 게임 계정과 역할 파일은 화면을 옮길 때 더한다 |
+| rbms | hub, 중계 | hub 의 시험 자료와 [seeds/rbms.ts](./seeds/rbms.ts). hub 의 rbms 앱을 켜고 새 앱의 주소를 알린다. 주소를 덜 만든 hub 면 켜지지 않아 시작이 실패한다 |
 | badge | hub, 중계 | 없음. 새 앱의 그림은 hub 가 그린다 |
 | trender | hub, 중계 | 옛 앱의 DB 는 hub 의 trender 자료를 옮겨 따로 만든다 |
 | trip | 가짜 파일 저장소 | MySQL. 두 앱이 같은 내용의 DB 를 하나씩 쓴다 |
@@ -84,7 +85,7 @@ gumyo, mail, portfolio, rbms, rirekisyo 는 옛 앱이 없다. `old` 는 hub 가
 
 - hub 사이트의 로그인 버튼을 누르면 계정을 고르는 화면이 나온다. GitHub 는 다섯 계정과 처음 온 사람, 정지된 사용자를, Google 은 관리자와 처음 온 사람을 고를 수 있다. 버튼을 누르지 않고 로그인하려면 `<hub 주소>/__sign-in-as/admin?to=<돌아갈 주소>` 를 연다.
 - 로그인 버튼은 10초에 세 번까지만 된다. 두 앱을 합쳐 세고, 넘으면 hub 가 429 로 막는다. 반복하는 시험은 역할 파일이나 `__sign-in-as` 를 쓴다.
-- rbms 의 역할은 아직 `guest` 뿐이다. 연 화면에서 `/api/fe/auth/register` 에 `id`, `password`, `email`, `name` 을 보내 게임 계정을 만들면 로그인된다.
+- rbms 의 `admin` 과 `user` 는 hub 로 로그인했고 게임 계정이 있다. `editor` 는 게임 계정이 없고, `operator` 는 게임 비밀번호로 로그인한 사람이다. `staff` 는 없다. `__sign-in-as` 는 hub 에만 로그인하므로 rbms 는 역할 파일로 연다. 시험 자료의 게임 계정은 [사이트 문서](../../memory/sites/rbms.md)에 있다.
 - resume 에는 로그인 버튼이 없다. `__sign-in-as` 나 역할 파일을 쓴다.
 - 옛 trender 는 hub 로그인을 쓰지 않고 자기 세션을 쓴다. 역할 파일로 열거나 로그인 창의 이름 칸에 `관리자` 또는 `일반 사용자` 를 넣는다. 다른 이름을 넣으면 빈 계정이 새로 생긴다. `__sign-in-as` 는 듣지 않는다.
 - trip 에 가입하면 인증 메일이 `mail` 주소에 쌓인다. 그 화면의 링크를 열면 인증된다. 메일 다시 받기도 여기서 확인한다.
@@ -179,6 +180,7 @@ for (const app of ['old', 'new'] as const) {
 | storage | `/storage`. `user` 의 `Photos/photo.png`(미리보기와 원본), `보고서 1.pdf`, 문서 폴더 |
 | trender | `/`(최근 7일의 키워드 순위), `/article`(한국어 기사 33개), `/article/57`(코드, 표, 목록, 인용, 그림이 있는 긴 기사), `/report/6`(같은 구성에 인용 번호가 여러 개인 마크다운), `/article/1`, `/report/1` |
 | luck | `/episode/1240`(결과 있음), `/episode/3`(결과 없음) |
+| rbms | `/players/local_user`, `/tables/local-table`, `/tables/insane1`, `/replays/rp_local_1`. 나머지는 [사이트 문서](../../memory/sites/rbms.md)에 있다 |
 | iidx-rank | `/board/00000000-0000-4000-8002-000000000003`(`user` 의 글, 댓글 34개), `/board/00000000-0000-4000-8002-000000000030`(`user` 가 차단한 사람의 글), `/u/local_user`(가져온 기록 있음), `/u/local_admin` |
 | iidx-rank, 가져오기 | `/settings` 에서 [seeds/iidx-rank-import.json](./seeds/iidx-rank-import.json) 을 올린다. 8곡이 바뀌고 2곡은 일치하지 않는다. `/import` 로 보내는 방법은 [동작 비교](#동작-비교)에 있다 |
 | trip | `/s/local-public`, `/s/local-current`(이번 주 여행), `/u/local_user`, `/admin/reports`(신고 3건, `admin`) |

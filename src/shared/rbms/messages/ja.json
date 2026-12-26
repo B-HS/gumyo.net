@@ -1213,7 +1213,7 @@
             "next": "次のページ",
             "previousShort": "前へ",
             "nextShort": "次へ",
-            "more": "他のページ"
+            "page": "{page}ページ"
         },
         "copyButton": {
             "copied": "コピーしました。",

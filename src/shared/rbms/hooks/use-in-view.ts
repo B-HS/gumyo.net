@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { DASHBOARD_IN_VIEW_ROOT_MARGIN } from '@shared/rbms/constants/dashboard'
+import { findScrollRoot } from '@shared/rbms/lib/find-scroll-root'
 
 const isObserverMissing = () => typeof IntersectionObserver === 'undefined'
 
@@ -17,6 +18,7 @@ export const useInView = () => {
     useEffect(() => {
         if (!element || hasEntered || isObserverMissing()) return
         const observer = new IntersectionObserver((entries) => setHasEntered((seen) => seen || entries.some((entry) => entry.isIntersecting)), {
+            root: findScrollRoot(element),
             rootMargin: DASHBOARD_IN_VIEW_ROOT_MARGIN,
         })
         observer.observe(element)

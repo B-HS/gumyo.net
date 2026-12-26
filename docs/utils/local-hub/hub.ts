@@ -92,8 +92,11 @@ export const storeFile = async (slot: Slot, path: string, body: Blob | string, c
     if (!response.ok) throw new Error(`파일을 넣지 못했다: ${path} ${response.status}`)
 }
 
+/** Every site that runs a hub reads the id of its owner here, even a site without an old app. */
+export const getOwnerIdPath = (oldDirectory: string) => resolve(oldDirectory, 'apps/blog/lib/constants.ts')
+
 const readOwnerId = async (oldDirectory: string) => {
-    const constants = await Bun.file(resolve(oldDirectory, 'apps/blog/lib/constants.ts')).text()
+    const constants = await Bun.file(getOwnerIdPath(oldDirectory)).text()
     const ownerId = /OWNER_USER_ID = '([^']+)'/.exec(constants)?.[1]
     if (ownerId === undefined) throw new Error('블로그 소유자 ID 를 찾지 못했다')
     return ownerId
@@ -164,6 +167,8 @@ export const startHub = async (slot: Slot, processes: ProcessGroup, options: Hub
         fillBucket(slot, hubDirectory, ownerId),
         copyFile(getHubBinary(sourceDirectory), binary, constants.COPYFILE_FICLONE),
     ])
+    // A hub without all addresses of the app answers 503 whatever the database says. This command fails then and tells why.
+    if (hubApp !== undefined) await run([binary, 'domain', hubApp, 'on'], { environment: { DATABASE_URL: createDatabaseUrl(slot.databases.hub) } })
     processes.start('hub', {
         command: [binary],
         cwd: slot.data,

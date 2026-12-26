@@ -86,6 +86,7 @@
     - [x] iidx-rank 의 조회와 저장이 hub 를 부른다. route 23개, DB, 저장소, 자체 인증, 마이그레이션, `IIDX_*` 환경변수, `@libsql/client` 를 뺐다. 비로그인, 회원, 관리자의 화면 24개가 바꾸기 전과 같다. [확인할 것](./memory/sites/iidx-rank.md#도메인을-옮기기-전에-확인할-것)
     - [x] iidx-rank 의 로그인 화면: GitHub 와 Google 버튼, `/connect`, 설정의 로그인 수단, 고르지 않은 상태의 계정 칸, 새 실패 문구, 방침의 쿠키 이름과 제공자. 로컬 hub 와 가짜 제공자로 세 가지 사람의 흐름을 끝까지 했다. 실제 GitHub, Google, 배포된 확장으로는 도메인을 옮길 때 본다
     - [x] rbms 를 16번째 사이트로 등록. 셸, 문구 세 언어, 스키마와 조회 함수까지다
+    - [x] rbms 의 화면이 함께 쓰는 조각과 로컬 확인 도구의 역할, 시험 자료
     - [ ] rbms 의 화면 25개. 나누는 방법과 순서는 [사이트 문서](./memory/sites/rbms.md)의 "화면을 나눠 옮기기" 에 있다
 - [x] C9. 문서 통합 (U10). 옛 문서는 [커밋 `e6f6598`](./history/2026-12-23-monorepo-migration.md)에서 볼 수 있다
 - [x] C10. 합치기 전의 앱 11개와 공용 패키지, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)

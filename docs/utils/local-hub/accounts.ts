@@ -24,6 +24,7 @@ export const HUB_SESSION_COOKIE = 'better-auth.session_token'
 const IIDX_SESSION_COOKIE = 'iidx.session'
 const TRIP_SESSION_COOKIE = 'trip.session_token'
 const TRENDER_SESSION_COOKIE = 'tt_session'
+const RBMS_SESSION_COOKIE = 'rbms.session'
 
 export type Cookie = { name: string; value: string; domain: string }
 
@@ -56,11 +57,18 @@ const createTrenderCookies = (slot: Slot, role: SignedInRole): Cookie[] => [
     { name: TRENDER_SESSION_COOKIE, value: getSessionToken(role), domain: new URL(slot.origins.old).hostname },
 ]
 
+const createRbmsCookies = (slot: Slot, role: SignedInRole): Cookie[] | null => {
+    if (role === 'staff') return null
+    const siteCookie = { name: RBMS_SESSION_COOKIE, value: getSessionToken(role), domain: `.${slot.domain}` }
+    return role === 'operator' ? [siteCookie] : [...createHubCookies(slot, role), siteCookie]
+}
+
 const COOKIE_FACTORIES: Partial<Record<SiteId, (slot: Slot, role: SignedInRole) => Cookie[] | null>> = {
     'blog': createHubCookies,
     'calendar': createHubCookies,
     'gumyo': createHubCookies,
     'iidx-rank': createIidxCookies,
+    'rbms': createRbmsCookies,
     'resume': createHubCookies,
     'rirekisyo': createHubCookies,
     'storage': createHubCookies,
