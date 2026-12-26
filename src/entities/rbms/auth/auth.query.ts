@@ -26,13 +26,14 @@ export const useSessionUser = () => {
 }
 
 /**
- * Whether the browser is still signed in as the user whom the server drew the page for. It stays `true` while the session is read
- * and turns `false` once it ends or changes, also in another tab.
+ * Whether the browser is still signed in as the user whom the server drew the page for. It stays `true` until a session has been read,
+ * also when that fails, and turns `false` once the session ends or changes, also in another tab.
  */
 export const useIsSameViewer = (initialUserId: string) => {
-    const { user, isPending } = useSessionUser()
+    const { data: session } = useQuery(sessionQueryOptions())
+    const isHydrated = useIsHydrated()
 
-    return isPending || user?.id === initialUserId
+    return !isHydrated || session === undefined || session?.user.id === initialUserId
 }
 
 const useStartSession = <Input>(path: string) => {

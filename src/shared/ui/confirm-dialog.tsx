@@ -22,6 +22,8 @@ export type ConfirmDialogProps = {
     pendingLabel?: string
     confirmSlot?: string
     isDestructive?: boolean
+    /** Blocks the confirm button until what the dialog has to say is there. */
+    isConfirmDisabled?: boolean
     onConfirm: () => void | boolean | Promise<void | boolean>
     onCloseAutoFocus?: (event: Event) => void
 } & ({ trigger: ReactElement } | { open: boolean; onOpenChange: (open: boolean) => void })
@@ -39,6 +41,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
     pendingLabel,
     confirmSlot = 'confirm-dialog-action',
     isDestructive = true,
+    isConfirmDisabled = false,
     onConfirm,
     onCloseAutoFocus,
     ...control
@@ -89,6 +92,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
                         variant={isDestructive ? 'destructive' : 'default'}
                         isBusy={isPending}
                         busyLabel={pendingLabel}
+                        disabled={isConfirmDisabled}
                         onClick={handleConfirm}>
                         {confirmLabel}
                     </BusyButton>

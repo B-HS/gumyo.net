@@ -52,7 +52,7 @@
 - 바꾸는 요청의 실패는 두 가지다. 화면에 자리가 없는 것은 hook 이 토스트를 띄우고, 폼이나 패널이 보이는 것은 띄우지 않는다. 뒤의 것은 hook 의 설명에 "Shows no toast" 라고 적혀 있다. 부르는 쪽이 꼭 보여야 한다.
 - 서버의 오류 문장은 한국어뿐이다. 그대로 보이지 않고 `useApiErrorMessage` 로 바꾼다. 폴더는 `useFolderErrorMessage`, AI 의 기다릴 시간과 설정 링크는 `readAiFailure` 다.
 - 내 자료의 조회 키를 더하면 `VIEWER_QUERY_KEYS` 에 드는지 본다. 빠지면 다음에 로그인한 사람에게 보인다.
-- 다른 탭에서 사람이 바뀌면 세션을 다시 읽을 때(`sessionQueryOptions`) 앞사람의 조회 결과를 지운다. 이미 그려진 내용은 남으므로 로그인해야 하는 화면(`/folders`, `/settings`, `/admin`, `/ai`)과 홈의 내 자료는 `useIsSameViewer` 가 거짓이면 그리지 않는다. page 가 `requireUser` 로 읽은 사용자의 id 를 넘기고, 그 자료를 읽는 컴포넌트 바깥에서 거른다. 안에서 거르면 조회가 살아 있어 앞사람의 자료가 남는다.
+- 다른 탭에서 사람이 바뀌면 세션을 다시 읽을 때(`sessionQueryOptions`) 앞사람의 조회 결과를 지운다. 이미 그려진 내용은 남으므로 로그인해야 하는 화면(`/folders`, `/settings`, `/admin`, `/ai`)과 홈의 내 자료는 `useIsSameViewer` 가 거짓이면 그리지 않는다. page 가 `requireUser` 로 읽은 사용자의 id 를 넘기고, 그 자료를 읽는 컴포넌트 바깥에서 거른다. 안에서 거르면 조회가 살아 있어 앞사람의 자료가 남는다. 세션을 아직 읽지 못했거나 첫 조회가 실패했으면 참이다. 조회 실패로 화면과 고치던 내용을 거두지 않는다.
 
 ## 문구와 색
 
@@ -155,6 +155,16 @@ const columns: DataTableColumn<Row>[] = [
 - 메뉴는 `src/widgets/rbms/add-to-folder-menu/add-to-folder-menu.tsx` 의 `AddToFolderMenu` 다. 속성은 정해졌고 아직 아무것도 그리지 않는다. 5번 줄이 속성을 그대로 두고 채운다.
 - 2번 줄은 차트 화면의 `PageFrame` 의 `end` 에 `placement='bar'` 로, 1번 줄은 난이도표의 상세 창에 `placement='button'` 으로 넣는다. `md5` 는 꼭 넘기고 나머지는 있으면 넘긴다.
 - 비로그인이면 로그인 링크, 세션을 읽는 동안에는 막힌 버튼, `md5` 가 해시가 아니면 아무것도 그리지 않는 것까지 메뉴가 맡는다. 부르는 쪽은 세션을 보지 않는다.
+
+### AI 화면
+
+- 내 자료를 읽는 화면은 `requireGameUser`(`src/entities/rbms/auth/game-session.server.ts`)를 부른다. 비로그인은 로그인으로, 게임 계정이 없는 사람은 돌아올 주소(`next`)와 함께 `/connect` 로 간다.
+- `/ai/training/<id>` 와 `/ai/plays/<id>` 는 서버가 먼저 읽어 없는 것을 404 로 연다. 다른 실패는 패널이 브라우저에서 다시 읽고 실패를 보인다. `/ai` 의 탭은 고를 때 브라우저가 읽는다.
+- 다른 탭에서 로그아웃하거나 사람이 바뀌면 `AiViewerGate` 가 내용을 거두고 `router.refresh()` 로 page 를 다시 읽는다. 비로그인이면 로그인 화면이 열린다.
+- 고른 탭은 주소에만 있다. 탭을 고르면 `focus` 를 뺀다. 빈 `focus` 는 없는 것으로 본다.
+- 훈련곡을 지우는 창은 열 때마다 개수를 새로 센다. 세는 동안과 세지 못했을 때는 앞의 개수를 보이지 않고 지우기를 막는다.
+- 곡 제목이나 AI 의 문장이 `flex` 안에 들어가면 `min-w-0 wrap-anywhere` 를 준다. 띄어쓰기 없는 긴 글자가 휴대폰에서 문서를 넓힌다. 넘침은 `innerWidth` 가 아니라 정한 폭과 견준다. 문서가 넓어지면 `innerWidth` 도 커진다.
+- 목표의 이름(`progress.label`)과 연습 폴더 이름의 앞부분(`AI 연습 · `)은 서버가 한국어로 만든다. 화면은 받은 대로 보인다.
 
 ### 로그인한 화면 보기
 
