@@ -9,7 +9,7 @@ import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
-const HUB = { name: ' 홍길동 ', email: 'ho***@example.test' }
+const HUB = { name: ' 홍길동 ', email: 'ho***@example.test', mark: '7d'.repeat(16) }
 const ACCOUNT: LinkedAccount = { id: 'player', name: '홍길동', linked_at: 0, has_password: true }
 const USER = { id: 'hub-1', name: '홍길동', email: null, image: null, role: 'user', loginId: null }
 const CREDENTIALS = { id: 'player', password: 'sample-password' }
@@ -76,6 +76,7 @@ test('쓰던 게임 계정을 이으면 가려던 화면으로 간다', async ()
 
     await waitFor(() => expect(replace.mock.calls).toEqual([['/ja/folders']]))
     expect(getChanges()).toEqual([['POST', '/api/fe/account/link', CREDENTIALS]])
+    expect(calls.find(({ method }) => method === 'POST')?.headers.get('x-hub-viewer')).toBe(HUB.mark)
 })
 
 test('hub 의 이름을 넣어 두고 이메일 없이 새로 만든다', async () => {
@@ -90,6 +91,7 @@ test('hub 의 이름을 넣어 두고 이메일 없이 새로 만든다', async 
 test.each([
     ['틀린 비밀번호', 401, 'UNAUTHORIZED', ko.pages.auth.signInFailed, 1],
     ['정지로 볼 수 없는 거절', 403, 'FORBIDDEN', ko.server.error.FORBIDDEN, 1],
+    ['hub 가 알아챈 다른 사람', 409, 'VIEWER_CHANGED', ko.server.error.VIEWER_CHANGED, 1],
     ['이미 이어진 계정', 409, 'GAME_ACCOUNT_LINKED', ko.server.error.GAME_ACCOUNT_LINKED, 1],
     ['멈춘 서버', 503, 'SERVICE_UNAVAILABLE', '서버를 점검하고 있습니다', 0],
 ])('%s 이면 이유를 알리고, 로그인이나 연결이 바뀌었을 수 있으면 다시 읽는다', async (_name, status, code, message, refreshCount) => {
@@ -114,7 +116,7 @@ test.each([
 })
 
 describe.each([
-    ['다른 사람으로 바뀐', { ...USER, id: 'hub-2' }, ko.pages.auth.viewerChanged],
+    ['다른 사람으로 바뀐', { ...USER, id: 'hub-2' }, ko.server.error.VIEWER_CHANGED],
     ['로그인이 끝난', null, ko.pages.auth.signedOutMeanwhile],
 ])('다른 창에서 %s 것을 화면이 아직 모를 때', (_name, nextUser, message) => {
     test.each([

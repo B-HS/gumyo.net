@@ -1306,7 +1306,6 @@
             "signOutFailed": "Could not sign out. Try again in a moment.",
             "signInBanned": "This account has been suspended.",
             "signedOutMeanwhile": "You are no longer signed in. Please sign in again.",
-            "viewerChanged": "Someone else signed in from another window, so nothing was changed. Check which account is signed in now.",
             "tooManyAttempts": "There were too many wrong passwords for this account. Please try again {unit, select, second {in {count, plural, one {# second} other {# seconds}}} minute {in {count, plural, one {# minute} other {# minutes}}} hour {in {count, plural, one {# hour} other {# hours}}} other {in a moment}}.",
             "networkError": "Could not reach the server. Check your network connection.",
             "cookiesBlocked": "Your browser blocked cookies, or signing in took too long. Allow cookies and try again.",
@@ -2443,7 +2442,8 @@
             "SESSION_NOT_FRESH": "You signed in too long ago. Please sign in again.",
             "GAME_ACCOUNT_REQUIRED": "Link your game account first.",
             "GAME_ACCOUNT_LINKED": "An account is already linked, so this one cannot be linked.",
-            "GAME_PASSWORD_REQUIRED": "Set a game password first."
+            "GAME_PASSWORD_REQUIRED": "Set a game password first.",
+            "VIEWER_CHANGED": "Someone else signed in from another window, so nothing was changed. Check which account is signed in now."
         },
         "httpError": "The request failed ({status})"
     }

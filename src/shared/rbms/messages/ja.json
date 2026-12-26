@@ -1306,7 +1306,6 @@
             "signOutFailed": "ログアウトできませんでした。しばらくしてからもう一度お試しください。",
             "signInBanned": "利用が停止されたアカウントです。",
             "signedOutMeanwhile": "ログインが切れました。もう一度ログインしてください。",
-            "viewerChanged": "別のウィンドウでログイン中のユーザーが変わったため、処理しませんでした。現在ログイン中のアカウントを確認してください。",
             "tooManyAttempts": "このアカウントに誤ったパスワードが何度も入力されました。{unit, select, second {{count}秒後に} minute {{count}分後に} hour {{count}時間後に} other {しばらくしてから}}もう一度お試しください。",
             "networkError": "サーバーに接続できませんでした。ネットワーク接続を確認してください。",
             "cookiesBlocked": "ブラウザがCookieをブロックしたか、ログインに時間がかかりすぎました。Cookieを許可してからもう一度お試しください。",
@@ -2443,7 +2442,8 @@
             "SESSION_NOT_FRESH": "ログインしてから時間が経っています。もう一度ログインしてください。",
             "GAME_ACCOUNT_REQUIRED": "先にゲームアカウントを連携してください。",
             "GAME_ACCOUNT_LINKED": "すでに連携済みのアカウントがあるため、連携できません。",
-            "GAME_PASSWORD_REQUIRED": "先にゲームのパスワードを設定してください。"
+            "GAME_PASSWORD_REQUIRED": "先にゲームのパスワードを設定してください。",
+            "VIEWER_CHANGED": "別のウィンドウでログイン中のユーザーが変わったため、処理しませんでした。現在ログイン中のアカウントを確認してください。"
         },
         "httpError": "リクエストに失敗しました（{status}）"
     }

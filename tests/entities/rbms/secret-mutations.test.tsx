@@ -20,7 +20,9 @@ afterEach(() => {
 test('바꾼 비밀번호는 요청을 비우면 캐시에 남지 않는다', async () => {
     stubHub(({ method }) => (method === 'GET' ? Response.json(SESSION) : new Response(null, { status: 204 })))
     const queryClient = new QueryClient()
-    const { result } = renderHook(() => useSetAccountPassword(SESSION.user.id), { wrapper: createQueryWrapper(queryClient) })
+    const { result } = renderHook(() => useSetAccountPassword({ userId: SESSION.user.id, mark: 'mark' }), {
+        wrapper: createQueryWrapper(queryClient),
+    })
     await act(() => result.current.mutateAsync({ password: '새비밀번호여덟자' }))
     act(() => result.current.reset())
 

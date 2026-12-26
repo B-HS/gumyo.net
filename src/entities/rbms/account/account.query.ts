@@ -7,7 +7,7 @@ import { ACCOUNT_API_PATH } from '@entities/rbms/account/account.query-options'
 import { linkedAccountSchema, type NewAccountInput, type NewPasswordInput } from '@entities/rbms/account/account.schema'
 import { sessionQueryOptions } from '@entities/rbms/auth/auth.query-options'
 import { type SignInInput } from '@entities/rbms/auth/auth.schema'
-import { requireSameUser, ViewerChangedError } from '@entities/rbms/auth/require-same-user'
+import { isViewerChanged, requireSameUser, ViewerChangedError } from '@entities/rbms/auth/require-same-user'
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { sendRbms } from '@shared/rbms/api/rbms-request'
@@ -16,15 +16,24 @@ import { removeGameAccountQueries } from '@shared/rbms/query/remove-game-account
 
 const { queryKey: SESSION_QUERY_KEY } = sessionQueryOptions()
 const LINK_API_PATH = `${ACCOUNT_API_PATH}/link`
+const HUB_VIEWER_HEADER = 'X-Hub-Viewer'
 const CHANGED_QUERY_KEYS = [RBMS_QUERY_KEY.ACCOUNT.ALL, SESSION_QUERY_KEY]
 
-const useViewerChangeMessage = () => {
-    const t = useTranslations('pages.auth')
+/** The user whom the page shows. `mark` is the one that the hub gave with the account. */
+type ShownUser = { userId: string; mark: string }
 
-    return (error: unknown) => (error instanceof ViewerChangedError ? t(error.isSignedOut ? 'signedOutMeanwhile' : 'viewerChanged') : undefined)
+const useViewerChangeMessage = () => {
+    const t = useTranslations()
+
+    return (error: unknown) => {
+        if (!isViewerChanged(error)) return undefined
+        return t(error instanceof ViewerChangedError && error.isSignedOut ? 'pages.auth.signedOutMeanwhile' : 'server.error.VIEWER_CHANGED')
+    }
 }
 
-const useGiveAccount = <Input extends SignInInput>(path: string, userId: string) => {
+const createViewerHeaders = (mark: string) => ({ [HUB_VIEWER_HEADER]: mark })
+
+const useGiveAccount = <Input extends SignInInput>(path: string, { userId, mark }: ShownUser) => {
     const queryClient = useQueryClient()
     const toErrorMessage = useViewerChangeMessage()
 
@@ -32,7 +41,11 @@ const useGiveAccount = <Input extends SignInInput>(path: string, userId: string)
         gcTime: 0,
         mutationFn: async (input: Input) => {
             await requireSameUser(queryClient, userId)
-            return sendRbms(path, createApiDataSchema(linkedAccountSchema), { method: 'POST', body: input })
+            return sendRbms(path, createApiDataSchema(linkedAccountSchema), {
+                method: 'POST',
+                body: input,
+                headers: createViewerHeaders(mark),
+            })
         },
         toErrorMessage,
         invalidate: CHANGED_QUERY_KEYS,
@@ -40,26 +53,26 @@ const useGiveAccount = <Input extends SignInInput>(path: string, userId: string)
 }
 
 /**
- * Links a game account to `userId`, who signed in with GitHub or Google. When somebody else is signed in by now, nothing is sent and a toast says so.
+ * Links a game account to the user on screen, who signed in with GitHub or Google. When somebody else is signed in by now, nothing is sent and a toast says so.
  * Other failures show no toast. The form shows them.
  */
-export const useLinkAccount = (userId: string) => useGiveAccount<SignInInput>(LINK_API_PATH, userId)
+export const useLinkAccount = (user: ShownUser) => useGiveAccount<SignInInput>(LINK_API_PATH, user)
 
-/** Creates a game account for `userId`, who signed in with GitHub or Google. It fails in the same ways as `useLinkAccount`. */
-export const useCreateAccount = (userId: string) => useGiveAccount<NewAccountInput>(ACCOUNT_API_PATH, userId)
+/** Creates a game account for the user on screen, who signed in with GitHub or Google. It fails in the same ways as `useLinkAccount`. */
+export const useCreateAccount = (user: ShownUser) => useGiveAccount<NewAccountInput>(ACCOUNT_API_PATH, user)
 
 /**
- * Takes the game account off `userId` and forgets the data of that account, which the same user cannot read any more.
+ * Takes the game account off the user on screen and forgets the data of that account, which the same user cannot read any more.
  * It needs a recent sign-in, or else fails with `SESSION_NOT_FRESH`. Shows a toast only when somebody else is signed in by now, in which case nothing is sent.
  */
-export const useUnlinkAccount = (userId: string) => {
+export const useUnlinkAccount = ({ userId, mark }: ShownUser) => {
     const queryClient = useQueryClient()
     const toErrorMessage = useViewerChangeMessage()
 
     return useToastMutation({
         mutationFn: async () => {
             await requireSameUser(queryClient, userId)
-            return sendRbms(LINK_API_PATH, z.void(), { method: 'DELETE' })
+            return sendRbms(LINK_API_PATH, z.void(), { method: 'DELETE', headers: createViewerHeaders(mark) })
         },
         toErrorMessage,
         invalidate: CHANGED_QUERY_KEYS,
@@ -68,10 +81,10 @@ export const useUnlinkAccount = (userId: string) => {
 }
 
 /**
- * Sets the password of the game account of `userId`, which also revokes its tokens unless `revoke_others` is `false`. It fails in the same ways as `useUnlinkAccount`.
+ * Sets the password of the game account of the user on screen, which also revokes its tokens unless `revoke_others` is `false`. It fails in the same ways as `useUnlinkAccount`.
  * The cache drops the password as soon as the caller resets the finished request.
  */
-export const useSetAccountPassword = (userId: string) => {
+export const useSetAccountPassword = ({ userId, mark }: ShownUser) => {
     const queryClient = useQueryClient()
     const toErrorMessage = useViewerChangeMessage()
 
@@ -79,7 +92,7 @@ export const useSetAccountPassword = (userId: string) => {
         gcTime: 0,
         mutationFn: async (input: NewPasswordInput) => {
             await requireSameUser(queryClient, userId)
-            return sendRbms(`${ACCOUNT_API_PATH}/password`, z.void(), { method: 'PUT', body: input })
+            return sendRbms(`${ACCOUNT_API_PATH}/password`, z.void(), { method: 'PUT', body: input, headers: createViewerHeaders(mark) })
         },
         toErrorMessage,
         invalidate: [...CHANGED_QUERY_KEYS, RBMS_QUERY_KEY.TOKEN.LIST],

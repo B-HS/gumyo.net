@@ -27,7 +27,7 @@ const { SettingsTabs } = await import('@widgets/rbms/settings/settings-tabs')
 const { parseSettingsTab } = await import('@widgets/rbms/settings/settings-tab.constant')
 
 const { gameAccount, profilePanel, providerCard, recentSignIn, rivalPanel, usagePanel, userSettingForm } = ko.settings
-const HUB = { name: '홍길동', email: 'ho***@example.test' }
+const HUB = { name: '홍길동', email: 'ho***@example.test', mark: '7d'.repeat(16) }
 const ACCOUNT = { id: 'hong', name: '홍', linked_at: 1_780_000_000_000, has_password: true }
 const USER: SessionUser = { id: 'user-1', name: '홍길동', email: null, image: null, role: 'user', loginId: 'hong' }
 const RIVAL = { id: 'kim', name: '김', total_plays: 1, rank_points: 0, extra: {} }
@@ -118,7 +118,7 @@ describe('게임 계정', () => {
 
     test.each([
         ['로그아웃했으면', null, ko.pages.auth.signedOutMeanwhile],
-        ['다른 사람이면', { user: { ...USER, id: 'user-2' } }, ko.pages.auth.viewerChanged],
+        ['다른 사람이면', { user: { ...USER, id: 'user-2' } }, ko.server.error.VIEWER_CHANGED],
     ])('그 사이 다른 창에서 %s 끊지 않고 알린다', async (_name, session, message) => {
         const calls = await openAccount({ hub: HUB, account: ACCOUNT }, undefined, session)
         fireEvent.click(screen.getByRole('button', { name: gameAccount.unlink }))
@@ -128,8 +128,17 @@ describe('게임 계정', () => {
         expect(calls.filter(({ method }) => method !== 'GET')).toHaveLength(0)
     })
 
+    test('hub 가 다른 사람이라고 답해도 알리고 화면을 다시 읽는다', async () => {
+        await openAccount({ hub: HUB, account: ACCOUNT }, () => createErrorResponse(409, 'VIEWER_CHANGED', 'x'))
+        fireEvent.click(screen.getByRole('button', { name: gameAccount.unlink }))
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: gameAccount.unlink }))
+
+        await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
+        expect(showError.mock.calls.map(([text]) => text)).toEqual([ko.server.error.VIEWER_CHANGED])
+    })
+
     test('끊으면 그 계정의 자료를 지우고 화면을 다시 읽는다', async () => {
-        await openAccount({ hub: HUB, account: ACCOUNT })
+        const calls = await openAccount({ hub: HUB, account: ACCOUNT })
         queryClient.setQueryData(RBMS_QUERY_KEY.TOKEN.LIST, [])
         fireEvent.click(screen.getByRole('button', { name: gameAccount.unlink }))
         fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: gameAccount.unlink }))
@@ -137,6 +146,7 @@ describe('게임 계정', () => {
         await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
         expect(queryClient.getQueryData(RBMS_QUERY_KEY.TOKEN.LIST)).toBeUndefined()
         expect(queryClient.getQueryData(RBMS_QUERY_KEY.ACCOUNT.ALL)).toBeDefined()
+        expect(calls.find(({ method }) => method === 'DELETE')?.headers.get('x-hub-viewer')).toBe(HUB.mark)
     })
 })
 

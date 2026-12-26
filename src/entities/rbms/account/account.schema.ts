@@ -7,9 +7,12 @@ export const linkedAccountSchema = z.object({
     has_password: z.boolean(),
 })
 
-/** Who is signed in. `hub` is `null` for a visitor who came in with the password of the game, and its email is masked. */
+/**
+ * Who is signed in. `hub` is `null` for a visitor who came in with the password of the game, and its email is masked.
+ * `mark` tells the users of the hub apart. It goes back with a change of the account, so nobody changes the account of somebody else.
+ */
 export const accountConnectionSchema = z.object({
-    hub: z.object({ name: z.string(), email: z.string() }).nullable(),
+    hub: z.object({ name: z.string(), email: z.string(), mark: z.string() }).nullable(),
     account: linkedAccountSchema.nullable(),
 })
 

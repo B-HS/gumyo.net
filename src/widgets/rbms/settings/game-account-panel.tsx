@@ -67,7 +67,7 @@ export const GameAccountPanel: FC<GameAccountPanelProps> = ({ userId }) => {
     return (
         <Section
             title={t('title')}
-            end={data?.hub && data.account ? <GameAccountActions userId={userId} account={data.account} /> : undefined}
+            end={data?.hub && data.account ? <GameAccountActions userId={userId} hubMark={data.hub.mark} account={data.account} /> : undefined}
             foot={footnoteKey && <SectionFootnote>{t(footnoteKey)}</SectionFootnote>}>
             {renderContent()}
         </Section>

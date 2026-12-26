@@ -1306,7 +1306,6 @@
             "signOutFailed": "로그아웃하지 못했습니다. 잠시 후 다시 시도하세요.",
             "signInBanned": "이용이 정지된 계정입니다.",
             "signedOutMeanwhile": "로그인이 끝났습니다. 다시 로그인해 주세요.",
-            "viewerChanged": "다른 창에서 로그인한 사람이 바뀌어 처리하지 않았습니다. 지금 로그인한 계정을 확인해 주세요.",
             "tooManyAttempts": "이 계정에 틀린 비밀번호가 여러 번 들어왔습니다. {unit, select, second {{count}초} minute {{count}분} hour {{count}시간} other {잠시}} 후 다시 시도해 주세요.",
             "networkError": "서버에 연결하지 못했습니다. 네트워크 연결을 확인해 주세요.",
             "cookiesBlocked": "브라우저가 쿠키를 막았거나 로그인하는 데 너무 오래 걸렸습니다. 쿠키를 허용한 뒤 다시 시도해 주세요.",
@@ -2443,7 +2442,8 @@
             "SESSION_NOT_FRESH": "로그인한 지 오래되었습니다. 다시 로그인해 주세요.",
             "GAME_ACCOUNT_REQUIRED": "게임 계정을 먼저 연결해 주세요.",
             "GAME_ACCOUNT_LINKED": "이미 연결된 계정이 있어 연결할 수 없습니다.",
-            "GAME_PASSWORD_REQUIRED": "게임 비밀번호를 먼저 정해 주세요."
+            "GAME_PASSWORD_REQUIRED": "게임 비밀번호를 먼저 정해 주세요.",
+            "VIEWER_CHANGED": "다른 창에서 로그인한 사람이 바뀌어 처리하지 않았습니다. 지금 로그인한 계정을 확인해 주세요."
         },
         "httpError": "요청이 실패했습니다 ({status})"
     }

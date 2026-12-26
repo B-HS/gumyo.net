@@ -5,7 +5,7 @@ import { type FC, type MouseEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useSetAccountPassword, useUnlinkAccount } from '@entities/rbms/account/account.query'
 import type { LinkedAccount, NewPasswordInput } from '@entities/rbms/account/account.schema'
-import { ViewerChangedError } from '@entities/rbms/auth/require-same-user'
+import { isViewerChanged } from '@entities/rbms/auth/require-same-user'
 import { isApiError } from '@shared/api/api-error'
 import { useRouter } from '@shared/i18n/navigation'
 import { useMutationErrorMessage } from '@shared/rbms/hooks/use-api-error-message'
@@ -15,7 +15,7 @@ import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { GamePasswordForm } from '@widgets/rbms/settings/game-password-form'
 import { RecentSignInDialog } from '@widgets/rbms/settings/recent-sign-in-dialog'
 
-type GameAccountActionsProps = { userId: string; account: LinkedAccount }
+type GameAccountActionsProps = { userId: string; hubMark: string; account: LinkedAccount }
 
 const SETTINGS_GATE_SELECTOR = '[data-slot=settings-gate]'
 const SESSION_NOT_FRESH_CODE = 'SESSION_NOT_FRESH'
@@ -26,7 +26,7 @@ const isSignInExpired = (error: unknown) => isApiError(error) && error.code === 
  * Changes the password of the game account, or unlinks it. An account without a password cannot be unlinked, because nobody could sign in to it.
  * When the last sign-in with GitHub or Google is too old for the change, it asks to go through it again.
  */
-export const GameAccountActions: FC<GameAccountActionsProps> = ({ userId, account }) => {
+export const GameAccountActions: FC<GameAccountActionsProps> = ({ userId, hubMark, account }) => {
     const passwordInputRef = useRef<HTMLInputElement>(null)
     const pressedButtonRef = useRef<HTMLButtonElement>(null)
     const gateRef = useRef<HTMLElement>(null)
@@ -38,8 +38,8 @@ export const GameAccountActions: FC<GameAccountActionsProps> = ({ userId, accoun
     const tShared = useTranslations('pages.shared')
     const router = useRouter()
     const getErrorMessage = useMutationErrorMessage()
-    const setPassword = useSetAccountPassword(userId)
-    const unlinkAccount = useUnlinkAccount(userId)
+    const setPassword = useSetAccountPassword({ userId, mark: hubMark })
+    const unlinkAccount = useUnlinkAccount({ userId, mark: hubMark })
 
     const passwordLabel = t(account.has_password ? 'passwordChange' : 'passwordSet')
 
@@ -85,7 +85,7 @@ export const GameAccountActions: FC<GameAccountActionsProps> = ({ userId, accoun
             toast.success(t('unlinked'))
             router.refresh()
         } catch (error) {
-            if (error instanceof ViewerChangedError) return
+            if (isViewerChanged(error)) return router.refresh()
             if (isSignInExpired(error)) setNeedsRecentSignIn(true)
             else toast.error(getErrorMessage(error))
         }

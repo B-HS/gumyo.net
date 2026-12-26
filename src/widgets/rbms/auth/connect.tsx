@@ -46,8 +46,8 @@ export const Connect: FC<ConnectProps> = ({ userId, hub, account, nextPath }) =>
     const locale = useLocale()
     const router = useRouter()
     const isSameViewer = useIsSameViewer(userId)
-    const createAccount = useCreateAccount(userId)
-    const linkAccount = useLinkAccount(userId)
+    const createAccount = useCreateAccount({ userId, mark: hub.mark })
+    const linkAccount = useLinkAccount({ userId, mark: hub.mark })
     const { getRequestMessage } = useSignInErrorMessage()
 
     const homePath = getPathname({ href: HOME_PATH, locale })

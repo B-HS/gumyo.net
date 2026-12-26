@@ -3,7 +3,7 @@ import * as navigation from 'next/navigation'
 import ko from '@shared/rbms/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
-const HUB = { name: '홍길동', email: 'ho***@example.test' }
+const HUB = { name: '홍길동', email: 'ho***@example.test', mark: '7d'.repeat(16) }
 const ACCOUNT = { id: 'player', name: '홍길동', linked_at: null, has_password: true }
 
 class Redirected extends Error {}

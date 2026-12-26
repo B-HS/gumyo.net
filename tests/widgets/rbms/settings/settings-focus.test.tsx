@@ -29,7 +29,7 @@ const { gameAccount, providerCard, recentSignIn, rivalPanel, syncBlobPanel, toke
 const { cancel, retry } = ko.pages.shared
 const USER: SessionUser = { id: 'user-1', name: '홍길동', email: null, image: null, role: 'user', loginId: 'hong' }
 const CONNECTION = {
-    hub: { name: '홍길동', email: 'ho***@example.test' },
+    hub: { name: '홍길동', email: 'ho***@example.test', mark: '7d'.repeat(16) },
     account: { id: 'hong', name: '홍', linked_at: 1_780_000_000_000, has_password: true },
 }
 const TOKEN = { id: 'token-1', label: '집', created_at: 1, last_used_at: null }
