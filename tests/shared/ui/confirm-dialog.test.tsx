@@ -30,6 +30,15 @@ const isOpen = () => screen.queryByRole('alertdialog') !== null
 const isLocked = () => screen.getByRole('button', { name: TEXT.cancelLabel }).hasAttribute('disabled')
 
 describe('ConfirmDialog', () => {
+    test('아직 확인할 수 없으면 실행 버튼만 막는다', () => {
+        const handleConfirm = mock()
+        render(<ConfirmDialog {...TEXT} open onOpenChange={mock()} isConfirmDisabled onConfirm={handleConfirm} />)
+        fireEvent.click(screen.getByRole('button', { name: TEXT.confirmLabel }))
+
+        expect(handleConfirm).not.toHaveBeenCalled()
+        expect(isLocked()).toBe(false)
+    })
+
     test('제목과 설명이 이어지고 여는 버튼에 상태가 있다', () => {
         const trigger = openDialog(mock())
         const dialog = screen.getByRole('alertdialog', { name: TEXT.title })
