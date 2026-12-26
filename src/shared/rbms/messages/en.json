@@ -1,0 +1,2354 @@
+{
+    "common": {
+        "nav": {
+            "home": "Home",
+            "search": "Chart search",
+            "leaderboards": "Rankings",
+            "guide": "Guide",
+            "folders": "My folders",
+            "tables": "Difficulty tables",
+            "courses": "Courses",
+            "ai": "AI"
+        },
+        "shell": {
+            "sidebar": "Sidebar",
+            "sidebarDescription": "Main menu and account menu",
+            "mainNav": "Main menu",
+            "openMenu": "Open menu",
+            "toggleSidebar": "Collapse or expand the sidebar",
+            "pageLoading": "Loading {title}",
+            "signIn": "Sign in",
+            "accountMenu": "Account menu",
+            "sessionChecking": "Checking sign-in status",
+            "signedOut": "Signed out.",
+            "myPage": "My page",
+            "myFolders": "My folders",
+            "settings": "Settings",
+            "buildAdmin": "Build management",
+            "signOut": "Sign out",
+            "languageCurrent": "Language: {current}",
+            "connectAccount": "Link game account"
+        }
+    },
+    "ai": {
+        "activeProvider": {
+            "title": "AI in use",
+            "settingsLink": "AI settings",
+            "modelNotSelected": "No model selected",
+            "todayCalls": "Calls today",
+            "callsUnit": "calls"
+        },
+        "coach": {
+            "title": "Replay coach",
+            "loading": "Loading play analysis",
+            "loadError": "Could not load the play analysis",
+            "playLabel": "Play",
+            "chartHint": "Bars show BP per segment and the line shows the gauge you played. Select a bar to view that segment.",
+            "selectedLabel": "Selected segment",
+            "selectedStats": "BP {bp} · Combo breaks {comboBreaks} · FAST {fast} / SLOW {slow} · EX {exRatio}",
+            "drops": "Gauge drops: {drops}",
+            "otherGaugesLabel": "If you had used another gauge",
+            "aiLabel": "AI coach",
+            "diagnosisLabel": "Segment diagnoses",
+            "nextTry": "Next play: {text}",
+            "bpRunHint": "A small triangle over a bar marks a segment where a BAD/POOR run starts.",
+            "selectedPeakNps": "Peak density in this segment {nps} NPS",
+            "bpRunsLabel": "BAD/POOR runs",
+            "bpRunRow": "{from} to {to}: {length, number} notes in a row · density at start {nps} NPS · {recovery} notes to recover",
+            "precedingTags": "patterns before {tags}",
+            "dropContextsLabel": "Right before gauge drops",
+            "dropContextRow": "{from} to {to}: BP {bp, number} · mean density {nps} NPS",
+            "profileKeys": "Your weaknesses that share this play's problem segments: {keys}"
+        },
+        "compare": {
+            "title": "Best and rival comparison",
+            "targetLabel": "Play to compare with",
+            "bestOption": "My other best play",
+            "rivalWithSegments": "{name} (segments shared)",
+            "rivalTotalsOnly": "{name} (totals only)",
+            "loading": "Calculating comparison",
+            "loadError": "Could not load the comparison",
+            "switching": "Switching comparison target",
+            "self": "me",
+            "summary": "This play EX {baseEx} · Compared play ({who}) EX {targetEx} · Difference {diff}",
+            "summaryPartial": "This play EX {baseEx} · Compared play ({who}) EX {targetEx} · Difference over reached segments {diff}",
+            "partialNote": "Excluded {count, plural, one {# segment} other {# segments}} that one of the plays did not reach.",
+            "segmentsLabel": "EX difference per segment",
+            "segmentLine": "{id}: EX {ex} · BP {bp} · Cumulative {cumulative}",
+            "aiLabel": "AI comparison reading",
+            "gapsLabel": "Difference explanations",
+            "segmentPeakNps": "peak density {nps} NPS",
+            "segmentMeanError": "this play's mean error {ms} ms"
+        },
+        "gaugeAdvice": {
+            "title": "Gauge and option advice",
+            "loading": "Collecting gauge records",
+            "loadError": "Could not load the gauge records",
+            "intro": "Latest {analyzed, plural, one {# play} other {# plays}} with note-by-note trace data. The game records all nine gauges together, so the server reads \"if you had used another gauge\" instead of recalculating it. Plays that ended with an empty gauge ({unknown, number}) are not counted because what came after is unknown.",
+            "playedLabel": "Gauges played",
+            "playedRow": "{gauge} cleared {cleared}/{plays}",
+            "rescuesLabel": "If you had used another gauge",
+            "rescueRow": "{level} · {gauge} failed in {failed, plural, one {# play} other {# plays}}",
+            "rescuedBy": "{gauge} cleared in {plays, plural, one {# play} other {# plays}}",
+            "optionsLabel": "By option",
+            "optionRow": "{option} {plays, plural, one {# play} other {# plays}} · EX {exRatio}",
+            "scoreRows": "Score records: {rows}",
+            "aiLabel": "AI gauge and option advice",
+            "adviceLabel": "Gauge advice",
+            "dropContextsLabel": "Gauge drop context",
+            "dropNps": "Mean density where the gauge dropped {drop} NPS (overall {overall} NPS)"
+        },
+        "goal": {
+            "title": "Goal plan",
+            "description": "Goals can only be chosen from fixed kinds. The server calculates progress and the remaining songs, and the AI only decides the order and focus for each week. You can have up to {max, plural, one {# active goal} other {# active goals}}.",
+            "loading": "Loading goals",
+            "loadError": "Could not load the goals",
+            "emptyTitle": "No goals yet",
+            "emptyDescription": "Set a goal above to get started.",
+            "listLabel": "My goals",
+            "done": "Achieved",
+            "closePlan": "Hide plan",
+            "openPlan": "Show plan",
+            "archive": "Archive",
+            "progressLabel": "{label} progress",
+            "progressText": "{achieved} / {target} · Updated in the last 4 weeks: {updates, plural, one {# song} other {# songs}}",
+            "profileProgressText": "Now {current} · start {baseline} · target {target} · updated in the last 4 weeks {updates, number}"
+        },
+        "goalPlan": {
+            "loading": "Loading goal plan",
+            "loadError": "Could not load the goal plan",
+            "remainingLabel": "Remaining songs (closest first)",
+            "aiLabel": "AI goal plan",
+            "stepsLabel": "Weekly plan",
+            "stepHeading": "Week {week} · {focus}",
+            "folderNameSuffix": "Goal week {week}",
+            "createFolder": "Make this week a practice folder"
+        },
+        "judgeHabit": {
+            "title": "Judgement habit diagnosis",
+            "loading": "Calculating judgement records",
+            "loadError": "Could not load the judgement records",
+            "intro": "Calculated from the score records of the latest {plays, plural, one {# play} other {# plays}}, including the note-by-note records of the {tracePlays, plural, one {# play} other {# plays}} that have trace data.",
+            "green": "GREEN {green} ({laneMs} ms)",
+            "greenEstimated": "GREEN {green} ({laneMs} ms) estimated",
+            "fastShare": "FAST {fast} · SLOW {slow} · FAST share {share}",
+            "gradeRow": "{grade} early {early, number} / late {late, number}",
+            "offsetLabel": "Judgement offset",
+            "meanOffset": "Average bias {mean} (positive = early)",
+            "offsetSuggestion": "Suggestion: {direction}. JUDGE OFFSET moves where notes appear and does not move the judgement.",
+            "offsetSuggestionShifted": "Suggestion: {direction} (JUDGE OFFSET {shift} ms). JUDGE OFFSET moves where notes appear and does not move the judgement.",
+            "offsetCounts": "Plays on rule generation 4 or later: {plays, number} · {autoAdjustPlays, plural, one {# AUTO ADJUST play is} other {# AUTO ADJUST plays are}} kept separate.",
+            "traceLabel": "Note-by-note error",
+            "traceMean": "Average note-by-note error {mean}",
+            "traceMeanInterval": "Average note-by-note error {mean} (95% interval {low} to {high} ms)",
+            "lanesLabel": "Bias by lane",
+            "laneRow": "Lane {lane} {mean} ms ({deviation} ms vs. overall)",
+            "offsetFromTrace": "The offset suggestion follows the note-by-note records.",
+            "offsetFromScores": "The offset suggestion follows the score records.",
+            "avgjudgeLabel": "Average judgement distance",
+            "avgjudge": "Average judgement distance (avgjudge): earlier {older} ms → recent {newer} ms",
+            "greenLabel": "GREEN NUMBER",
+            "greenSummary": "Latest {latest} · Median {median} · CONSTANT plays {constantPlays, number}",
+            "bucketsLabel": "GREEN NUMBER ranges",
+            "bucketRow": "{from} and up: {plays, plural, one {# play} other {# plays}}, FAST {share}",
+            "aiLabel": "AI judgement habit reading",
+            "aiOffset": "Offset ({direction}): {reasoning}",
+            "aiGreen": "GREEN NUMBER ({direction}): {reasoning}",
+            "notesLabel": "Judgement notes",
+            "tagTimingLabel": "Timing by pattern",
+            "tagTimingNote": "Patterns your weakness profile (last 90 days) finds clearly earlier or later than your mean. JUDGE OFFSET moves every note alike, so it cannot fix these.",
+            "handTimingLabel": "Mean error by hand"
+        },
+        "playDetail": {
+            "title": "Play coach",
+            "description": "Look at one of your plays segment by segment"
+        },
+        "trainingDetail": {
+            "title": "Training chart",
+            "description": "Look at one of your training charts section by section and compare before and after"
+        },
+        "practiceFolder": {
+            "title": "AI practice folder",
+            "sourceLabel": "Candidate source",
+            "tagLabel": "Pattern to practice",
+            "source": {
+                "recommend": "Next challenge candidates",
+                "tag": "Pattern tag",
+                "weakness": "Weakness profile"
+            },
+            "loading": "Calculating practice candidates",
+            "loadError": "Could not load the practice candidates",
+            "info": "{candidates, plural, one {# candidate song} other {# candidate songs}} · My folders {used}/{limit}. A preview does not create a folder. The \"{prefix}\" folder is only created when you press the create button below. The game shows it under MY FOLDERS after the next refresh.",
+            "full": "You have reached the limit of {limit, plural, one {# folder} other {# folders}}. Delete a folder and try again.",
+            "aiLabel": "AI practice folder preview",
+            "previewLabel": "Preview songs",
+            "create": "Create a folder from this preview",
+            "openFolder": "Open the created folder",
+            "weaknessLabel": "Weakness to practise",
+            "weaknessEmpty": "No weakness can pick charts yet. Once the weakness profile lists a pattern, density, BPM or soflan weakness, you can pick it."
+        },
+        "readyGate": {
+            "loading": "Loading AI settings",
+            "loadError": "Could not load the AI settings"
+        },
+        "recommend": {
+            "title": "Next challenge songs",
+            "loading": "Calculating recommendations",
+            "loadError": "Could not load the recommendations",
+            "frontierLabel": "Frontier level",
+            "frontier": "The level you are working on now is <strong>{level}</strong>. Cleared {cleared, number}/{charts, plural, one {# song} other {# songs}}.",
+            "nearbyLabel": "Nearby levels",
+            "clearRate": "Cleared {rate}%",
+            "coverage": "The server picks candidates by level and lamp. Candidates with per-song patterns: {withFeatures, number}/{candidates, plural, one {# song} other {# songs}}. Pattern tags are based on the original layout with options off.",
+            "coverageStale": "The server picks candidates by level and lamp. Candidates with per-song patterns: {withFeatures, number}/{candidates, plural, one {# song} other {# songs}} (of which {stale, plural, one {# song is} other {# songs are}} still on values from an older analysis version, before recalculation). Pattern tags are based on the original layout with options off.",
+            "candidatesLabel": "Recommended candidates",
+            "aiLabel": "AI recommendation reading",
+            "picksLabel": "Order picked by the AI",
+            "profileKeys": "Your weaknesses counted in the score: {keys}",
+            "focusKey": "trains {name}"
+        },
+        "report": {
+            "title": "Player report",
+            "loading": "Collecting trace analyses",
+            "loadError": "Could not load the report",
+            "intro": "Calculated from {measured, plural, one {# single-player 7-key play} other {# single-player 7-key plays}} out of the latest {analyzed, plural, one {# play} other {# plays}} that have note-by-note trace data{notes}. Lanes are the lanes actually played after options were applied, and hands follow the default hand assignment.",
+            "staleNote": " ({stale, plural, one {# play} other {# plays}} on an old analysis version will be added once recalculated)",
+            "failedNote": " ({failed, plural, one {# play} other {# plays}} that could not be analyzed were left out)",
+            "tagsLabel": "Residual by pattern",
+            "lanesLabel": "Accuracy by lane",
+            "habitsLabel": "Habits",
+            "timing": "Timing bias {mean} (positive = early) · Fatigue (last third − first third EX) {fatigue}",
+            "density": "EX by density: {rows}",
+            "densityRow": "{name} notes/s {ratio}",
+            "options": "Options: {rows}",
+            "optionRow": "{option} {plays, plural, one {# play} other {# plays}}",
+            "preferred": "Patterns in frequently chosen songs (original layout): {rows}",
+            "scoreRows": "Score records, latest {plays, plural, one {# play} other {# plays}}: FAST {fast} · SLOW {slow}",
+            "aiLabel": "AI report",
+            "strengths": "Strengths",
+            "weaknesses": "Weaknesses",
+            "habits": "Habits",
+            "practiceLabel": "What to practice",
+            "caveatsLabel": "Limitations",
+            "profileKeysLabel": "Weaknesses the report rests on"
+        },
+        "weekly": {
+            "title": "Weekly growth summary",
+            "loading": "Calculating weekly records",
+            "loadError": "Could not load the weekly records",
+            "previousWeek": "Last week",
+            "nextWeek": "Next week",
+            "inProgress": "In progress",
+            "caption": "This week and the week before",
+            "itemHeader": "Item",
+            "thisWeekHeader": "This week",
+            "previousWeekHeader": "Week before",
+            "totals": {
+                "plays": "Plays",
+                "charts": "Songs played",
+                "activeDays": "Days played",
+                "firstPlays": "First plays",
+                "lampUps": "Lamp upgrades",
+                "newClears": "First clears",
+                "exUps": "EX upgrades"
+            },
+            "fastShare": "FAST share",
+            "lampChangesLabel": "Songs with a better lamp",
+            "untitled": "Untitled",
+            "aiLabel": "AI weekly summary",
+            "highlightsLabel": "Highlights of this week",
+            "nextWeekNote": "Next week: {text}",
+            "training": "Training charts: made this week {created, number} · training chart plays {plays, number} ({charts, number} charts)",
+            "focusCaption": "Weekly change of the top 3 weaknesses",
+            "focusHeader": "Weakness",
+            "profileHeader": "90-day profile"
+        },
+        "recordQuery": {
+            "title": "Ask your records",
+            "questionLabel": "Question",
+            "questionPlaceholder": "e.g. Songs I could not HARD-clear at ★12 last month",
+            "questionDescription": "The AI only turns your question into search conditions. The server checks the conditions and searches only your own records, and each question makes one AI call (the same question on the same day reuses the saved interpretation). Up to {max, number} characters.",
+            "interpreting": "Interpreting",
+            "makeConditions": "Make conditions with AI",
+            "interpretationLabel": "Interpretation",
+            "cachedBadge": "Saved interpretation",
+            "editedRun": "Ran with the conditions you edited (no AI call).",
+            "issuesAlert": "Some conditions did not pass the check, so nothing was run. Fix the marked conditions and run again."
+        },
+        "recordQueryEditor": {
+            "formLabel": "Interpreted conditions",
+            "noFilters": "There are no conditions. All records are shown in the sort order.",
+            "listLabel": "Condition list",
+            "conditionLabel": "Condition {index}",
+            "fieldLabel": "Condition {index} field",
+            "opLabel": "Condition {index} comparison",
+            "valueLabel": "Condition {index} value",
+            "removeLabel": "Remove condition {index}",
+            "add": "Add condition",
+            "sortFieldLabel": "Sort by",
+            "sortDirLabel": "Sort direction",
+            "sortDir": {
+                "desc": "Descending",
+                "asc": "Ascending"
+            },
+            "limitLabel": "Maximum rows",
+            "run": "Run again with these conditions",
+            "footnote": "Running again does not call the AI. The maximum rows are adjusted to between {min} and {max}.",
+            "valuePick": "Pick a value",
+            "trainingValue": {
+                "true": "Training charts only",
+                "false": "No training charts"
+            }
+        },
+        "recordQueryResults": {
+            "regionLabel": "Question results",
+            "caption": "Question results",
+            "summaryScores": "Searched all of the plays you have made. {count, plural, one {# result} other {# results}}.",
+            "summaryTable": "Searched the best record for each song of the difficulty table. Songs you have not played yet appear as NO PLAY. {count, plural, one {# result} other {# results}}.",
+            "emptyTitle": "No records match the conditions",
+            "emptyDescription": "Edit the conditions and run again.",
+            "untitled": "Untitled",
+            "columnTitle": "Song",
+            "columnLevel": "Level",
+            "columnLamp": "Lamp",
+            "columnOption": "Option",
+            "columnPlayedAt": "Played on"
+        }
+    },
+    "settings": {
+        "settingsTabs": {
+            "profile": "Profile",
+            "tokens": "API tokens",
+            "sync": "Sync blobs",
+            "rivals": "Rivals",
+            "dan": "Dan",
+            "ai": "AI keys"
+        },
+        "profilePanel": {
+            "title": "Profile",
+            "builds": "Manage builds",
+            "aiLimits": "AI limits",
+            "signOut": "Log out",
+            "signedOut": "You have been logged out.",
+            "playerId": "Player ID",
+            "displayName": "Display name",
+            "email": "Email",
+            "role": "Role",
+            "footnote": "The player ID is the same as the PLAYER ID value in R-BMS."
+        },
+        "tokenPanel": {
+            "title": "API tokens",
+            "issue": "Issue token",
+            "issued": "The token has been issued. You cannot see it again once you leave this screen.",
+            "revoked": "The token has been revoked.",
+            "issuedTitle": "Issued token",
+            "issuedWarning": "You cannot see it again once this box is closed. Copy it now.",
+            "copy": "Copy token",
+            "close": "Close",
+            "loadError": "Could not load the token list",
+            "emptyTitle": "No tokens issued",
+            "emptyDescription": "Other tools need a token to connect to the R-BMS server.",
+            "caption": "Issued API tokens",
+            "footnote": "Only valid tokens stay in the list. The plain text is shown only once right after issuing, so issue a new token if you lose it.",
+            "columnLabel": "Label",
+            "columnId": "Token ID",
+            "columnIssuedAt": "Issued",
+            "columnLastUsedAt": "Last used",
+            "unnamed": "(no name)",
+            "revoke": "Revoke",
+            "dialogTitle": "Issue API token",
+            "dialogDescription": "Creates a token that the native client uses for Bearer authentication.",
+            "dialogSubmit": "Issue",
+            "fieldLabel": "Label",
+            "fieldDescription": "Enter a name you can recognize later, such as a device name.",
+            "revokeTitle": "Revoke this token?",
+            "revokeDescription": "Submissions can no longer be made with the token {name}.",
+            "revokeConfirm": "Revoke"
+        },
+        "syncBlobPanel": {
+            "title": "Sync blobs",
+            "loadError": "Could not load the settings list",
+            "emptyTitle": "No synced settings",
+            "emptyDescription": "Settings appear here once you upload them from the client.",
+            "caption": "Synced settings blobs",
+            "footnote": "These are read-only on the web. The client applies changes with PUT.",
+            "columnKey": "Key",
+            "columnFormat": "Format",
+            "columnSize": "Size",
+            "columnUpdatedAt": "Updated",
+            "view": "View",
+            "contentTitle": "Contents of {key}",
+            "download": "Download",
+            "close": "Close",
+            "contentLoadError": "Could not load the settings contents"
+        },
+        "rivalPanel": {
+            "title": "Rivals",
+            "inputLabel": "Player ID of the rival to add",
+            "inputPlaceholder": "Player ID",
+            "add": "Add",
+            "remove": "Remove",
+            "added": "The rival has been added.",
+            "removed": "The rival has been removed.",
+            "duplicate": "This rival is already registered.",
+            "notFound": "No such player was found: {ids}",
+            "loadError": "Could not load the rival list",
+            "emptyTitle": "No rivals registered",
+            "caption": "Rival list",
+            "footnote": "Rivals are used as the `rival_of` filter when the client looks up rankings.",
+            "columnPlayer": "Player",
+            "columnPlays": "Plays"
+        },
+        "rivalSharingPanel": {
+            "title": "Allow rivals to see segment summaries",
+            "loading": "Loading sharing settings",
+            "loadError": "Could not load the sharing settings",
+            "enabled": "Segment summaries are now allowed for your rivals.",
+            "disabled": "Segment summary sharing is turned off.",
+            "label": "Allow only players who are rivals with each other to compare their plays with mine segment by segment",
+            "description": "When on, and only if I have a player as a rival and that player has me as a rival too, they can receive the EX, BP and note count of each segment of one of my plays on the same song and read it with their own AI key. Nothing is sent when only one side has registered the other. Judgement, timing and lane of each note are never sent. When off, only the public judgement totals are compared. It is off by default."
+        },
+        "danPanel": {
+            "title": "Dan",
+            "loading": "Loading Dan ranks",
+            "loadError": "Could not load the Dan ranks",
+            "intro": "When you clear a course, the server checks the record and awards the Dan automatically. Other players see only the Dan you choose below for each system, on your profile and in rankings. Only you can see the list of Dan you have earned.",
+            "noneAcquired": "You have not earned any Dan yet. They are added automatically when you clear a course. You can find the courses that award Dan in the <link>course list</link>.",
+            "rulesLabel": "Conditions for earning a Dan",
+            "rules": {
+                "cleared": "Plays that finished the course with gauge remaining (FAILED is excluded; ASSIST and LIGHT ASSIST lamps give an A-Dan).",
+                "stages": "Every stage must be played with the songs listed in the course.",
+                "constraints": "The course constraints must be followed (MIRROR and RANDOM limits, LN type).",
+                "exclusions": "Plays that do not enter the ranking for a reason other than assist, such as an untrusted build, are excluded.",
+                "assisted": "Plays cleared with SCRATCH AUTO, ASSIST, LIGHT ASSIST or a widened judge are recorded separately as an A-Dan (for example A-十段). In automatic display only the regular Dan is shown when it is the same or higher, and both are shown when the A-Dan is higher.",
+                "stageRecords": "Only plays from clients that also send the stage records are counted. Earlier records are not applied retroactively.",
+                "gaugeMode": "The gauge mode (LR2, BEATORAJA, IIDX) does not matter. The record is kept either way."
+            }
+        },
+        "danSystemCard": {
+            "displayLabel": "Dan shown for {system}",
+            "displayAuto": "Automatic (the highest Dan, plus the A-Dan when it is higher)",
+            "displayHidden": "Hidden",
+            "shownToOthers": "Dan shown to other players",
+            "shownNone": "None",
+            "noneAcquired": "No Dan earned yet.",
+            "caption": "Dan earned in {system}",
+            "changed": "The displayed Dan has been changed",
+            "columnDan": "Dan",
+            "columnCourse": "Course",
+            "columnGauge": "Gauge",
+            "columnAcquiredAt": "Earned on"
+        },
+        "credentialPanel": {
+            "title": "AI keys",
+            "loading": "Loading AI keys",
+            "loadError": "Could not load the AI key list",
+            "footnote": "Registering a key, validating it again and listing models are limited per minute, so you may need to wait a moment and try again."
+        },
+        "providerCard": {
+            "registered": "Registered",
+            "unregistered": "Not registered",
+            "active": "In use",
+            "replace": "Replace key",
+            "replaceLabel": "Replace {provider} key",
+            "revalidate": "Validate again",
+            "revalidateLabel": "Validate {provider} key again",
+            "remove": "Delete",
+            "removeLabel": "Delete {provider} key",
+            "newKeyLabel": "New {provider} API key",
+            "keyLabel": "{provider} API key",
+            "submitReplace": "Replace",
+            "submitRegister": "Register",
+            "saved": "The {provider} key has been saved.",
+            "savedNeedsModel": "The {provider} key has been saved. Choose a model to use it for AI features.",
+            "savedForbidden": "The {provider} key has been saved, but the provider blocked some requests. Check the key permissions or model access.",
+            "valid": "The {provider} key is valid.",
+            "validForbidden": "The {provider} key is valid, but the provider blocked some requests. Check the key permissions or model access.",
+            "removed": "The {provider} key has been deleted.",
+            "removeTitle": "Delete the {provider} key?",
+            "removeDescription": "This erases the encrypted key stored on the server and cannot be undone. The key in the provider console is untouched, so revoke it in the console yourself if needed.",
+            "removeConfirm": "Delete"
+        },
+        "modelPicker": {
+            "modelLabel": "Model",
+            "notSelected": "Not selected",
+            "change": "Change model",
+            "select": "Select model",
+            "close": "Close",
+            "changeLabel": "Change {provider} model",
+            "selectLabel": "Select {provider} model",
+            "closeListLabel": "Close {provider} model list",
+            "noModelWarning": "Without a model, this key cannot be used to call the AI.",
+            "listLoading": "Loading {provider} model list",
+            "listError": "Could not load the model list",
+            "listEmpty": "This key has no usable models in the list.",
+            "manualInputLabel": "Enter {provider} model id manually",
+            "changed": "The {provider} model has been changed to {model}.",
+            "unverifiedNote": "A model marked as having unverified structured-output support means the provider does not report, model by model, whether it supports structured output. If a call fails, choose another model."
+        },
+        "usagePanel": {
+            "title": "AI usage and settings",
+            "loading": "Loading AI usage",
+            "loadError": "Could not load the AI usage",
+            "todayCalls": "Calls today",
+            "callsUnit": "calls",
+            "monthTokens": "Tokens this month",
+            "tokensUnit": "tokens",
+            "concurrentRuns": "Concurrent run limit: {count, number}",
+            "footnote": "Totals are in UTC. The daily call count starts over at UTC midnight (9:00 AM in Korea) and the monthly tokens start over at the beginning of the UTC month. Calls are counted every time a request is sent to the provider, failed calls included, and are not counted when a saved result is shown again. The monthly token limit is checked against the total before a call, so the last call may go slightly over the limit."
+        },
+        "userSettingForm": {
+            "providerLabel": "Default provider",
+            "providerAuto": "Auto (the key registered first)",
+            "providerDescription": "AI features are called with this provider's key and model. You can only choose from the keys you have registered.",
+            "limitLabel": "Monthly token limit",
+            "limitPlaceholder": "Leave blank for the operator default",
+            "limitDescription": "The sum of input tokens and output tokens. When blank, the operator default applies, and a value you enter takes priority.",
+            "limitError": "Enter a whole number from 1 to {max}.",
+            "save": "Save",
+            "saved": "The AI settings have been saved."
+        }
+    },
+    "browse": {
+        "home": {
+            "intro": {
+                "title": "R-BMS score server",
+                "description": "R-BMS is a BMS player. This site is the online ranking server that the player submits scores to, and you can browse the submitted records and difficulty tables here.",
+                "highlights": {
+                    "scores": "Scores and lamps for the charts you play accumulate on your account, and every chart has its own ranking.",
+                    "rivals": "Register rivals and compare with them right in the in-game ranking panel.",
+                    "sync": "Upload your settings and key layout to the server and download them on another device."
+                },
+                "guideLink": "How to connect",
+                "insaneLink": "View the 発狂BMS難易度表",
+                "searchLink": "Chart search"
+            },
+            "recent": {
+                "title": "Recent activity",
+                "loading": "Loading recent activity",
+                "loadError": "Could not load recent activity.",
+                "empty": "No records have been submitted yet.",
+                "guideButton": "View the guide",
+                "listLabel": "Recent submissions",
+                "note": "Only submissions that count toward rankings are shown. A-SCR marks plays made with SCRATCH AUTO."
+            },
+            "stats": {
+                "title": "Server status",
+                "loading": "Loading server status",
+                "loadError": "Could not load server status.",
+                "charts": "Registered charts",
+                "players": "Players",
+                "submissions": "Total submissions"
+            }
+        },
+        "leaderboard": {
+            "columns": {
+                "rank": "Rank",
+                "player": "Player",
+                "rating": "Rating",
+                "cleared": "Cleared",
+                "playedCharts": "Charts played",
+                "totalPlays": "Submissions"
+            },
+            "sortLabel": "Sort",
+            "sort": {
+                "cleared": "Cleared charts",
+                "rating": "Overall rating",
+                "played": "Played charts",
+                "plays": "Score submissions"
+            },
+            "summaryLoading": "Loading",
+            "summaryPlayers": "{count, plural, one {# player} other {# players}}",
+            "loading": "Loading rankings",
+            "loadError": "Could not load the rankings",
+            "empty": "No players are ranked yet",
+            "caption": "Overall player ranking",
+            "note": "By default, cleared charts, played charts, and submissions include SCRATCH AUTO plays and count the higher record for each chart. Turning \"Include SCRATCH AUTO\" off counts normal plays only. A clear means any lamp other than FAILED (ASSIST included)."
+        },
+        "player": {
+            "detail": {
+                "pageTitle": "Player",
+                "notFoundTitle": "Player not found",
+                "notFoundDescription": "The ID may have changed, or this player has not signed up.",
+                "notFoundAction": "Go to rankings",
+                "loadError": "Could not load the player",
+                "plays": "Submissions <value>{total, number}</value>"
+            },
+            "recent": {
+                "title": "Play history",
+                "count": "{count, plural, one {# play} other {# plays}}",
+                "loading": "Loading play history",
+                "loadError": "Could not load play history.",
+                "empty": "No records yet.",
+                "pageEmpty": "There are no records on this page.",
+                "lastPage": "Go to the last page",
+                "listLabel": "Player play history",
+                "coach": "Play coach",
+                "note": "All plays are shown newest first, whether or not they count toward rankings. A-SCR marks records played with SCRATCH AUTO."
+            },
+            "rating": {
+                "title": "Overall rating",
+                "loading": "Loading the rating",
+                "loadError": "The rating could not be loaded.",
+                "empty": "Clear a chart from a difficulty table to get a rating.",
+                "total": "Total",
+                "totalHint": "Top {limit, number} charts added up",
+                "totalHintPartial": "{counted, number} of the top {limit, number} charts so far",
+                "average": "Average per chart",
+                "averageHint": "On the ★ scale",
+                "normalTotal": "Without SCRATCH AUTO",
+                "normalTotalHint": "Normal runs only",
+                "viewLabel": "Rating view",
+                "countedTab": "Counted charts",
+                "candidatesTab": "Best to raise",
+                "countedLabel": "Charts counted in the rating",
+                "candidatesLabel": "Charts that raise the rating most",
+                "candidatesEmpty": "No chart near your level is one step away from raising it.",
+                "breakdown": "Level {level} · Score {score} · Lamp {lamp}",
+                "unplayed": "No record",
+                "stepLamp": "With a {lamp} clear",
+                "stepFullCombo": "With a FULL COMBO",
+                "stepRank": "At grade {rank}",
+                "note": "A chart is worth its level (★) plus score points plus lamp points, from your best score and your best lamp on it. Score points: A -1, AA 0, AAA +2, MAX +4, in a straight line between them. Lamp points: EASY 0, CLEAR +0.5, HARD +1, EX HARD +2, FULL COMBO +3, ASSIST -1, and SCRATCH AUTO takes off 1 more. Satellite and Stella levels are converted to ★, and a chart in several tables counts once at its highest value. Charts in no table do not count."
+            },
+            "stats": {
+                "lampTitle": "Lamp distribution",
+                "loading": "Loading statistics",
+                "loadError": "Could not load statistics.",
+                "totalPlays": "Total submissions",
+                "totalPlaysHint": "Number of score submissions",
+                "clearedCharts": "Cleared charts",
+                "clearedHint": "Out of {played, plural, one {# played chart} other {# played charts}}",
+                "clearedHintWithScratchAuto": "Out of {played, plural, one {# played chart} other {# played charts}} · includes {scratchAuto, plural, one {# SCRATCH AUTO record} other {# SCRATCH AUTO records}}",
+                "clearRate": "Clear rate",
+                "clearRateHint": "Based on played charts",
+                "clearedLabel": "Cleared charts"
+            },
+            "playDays": {
+                "title": "Daily play time",
+                "modeLabel": "Statistics view",
+                "loading": "Loading daily play time",
+                "loadError": "Could not load daily play time.",
+                "empty": "No plays in the last {days, plural, one {# day} other {# days}}.",
+                "chartLabel": "Daily play time over the last {days, plural, one {# day} other {# days}}",
+                "barLabel": "{date} · estimated {time}",
+                "total": "Total over the last {days, plural, one {# day} other {# days}}: {time}",
+                "columnDate": "Date",
+                "columnPlays": "Plays",
+                "columnTime": "Estimated time",
+                "note": "Estimated from the gaps between plays (Korea Standard Time)."
+            }
+        },
+        "replay": {
+            "pageTitle": "Replay",
+            "notFoundTitle": "Replay not found",
+            "notFoundDescription": "This replay was deleted or has never been uploaded.",
+            "loadError": "Could not load the replay",
+            "chart": "Chart",
+            "score": "Score",
+            "events": "Events",
+            "length": "Length",
+            "seconds": "{seconds} s",
+            "build": "Build",
+            "size": "Size",
+            "bytes": "{size, number} bytes",
+            "waterfallTitle": "Input waterfall",
+            "waterfallFootnote": "Event timestamps are the original microseconds. One second spans 96px horizontally; keyboard navigation is not supported.",
+            "waterfallFootnoteLimited": "Event timestamps are the original microseconds. One second spans 96px horizontally; keyboard navigation is not supported. Only the first {shown, number} of {total, number} events are drawn.",
+            "waterfallLabel": "{events, plural, one {# input event} other {# input events}} across {lanes, plural, one {# lane} other {# lanes}}, {seconds} seconds long in total"
+        },
+        "search": {
+            "filter": {
+                "label": "Search conditions",
+                "keywordLabel": "Search keyword",
+                "keywordPlaceholder": "Title · artist",
+                "levelLabel": "Level",
+                "all": "All",
+                "submit": "Search",
+                "modeLabel": "Mode",
+                "sortLabel": "Sort"
+            },
+            "sort": {
+                "title": "By title",
+                "level": "By level",
+                "notes": "Most notes first",
+                "recent": "Recently added"
+            },
+            "columns": {
+                "title": "Title",
+                "artist": "Artist",
+                "mode": "Mode",
+                "level": "Level",
+                "notes": "Notes"
+            },
+            "searching": "Searching",
+            "resultCount": "{count, plural, one {# result} other {# results}}",
+            "loading": "Loading chart search results",
+            "loadError": "Could not load charts",
+            "emptyTitle": "No charts match",
+            "emptyFiltered": "Try changing the keyword or filters.",
+            "emptyNone": "No charts have been registered yet.",
+            "resetFilters": "Reset filters",
+            "caption": "Chart search results"
+        },
+        "admin": {
+            "aiLimits": {
+                "title": "AI usage limits",
+                "toSettings": "Go to settings",
+                "loading": "Loading AI usage limits",
+                "loadError": "Could not load the AI usage limits",
+                "footnote": "Saved values apply to all users from the next AI call. If a user has set their own monthly token limit, that value takes precedence over the default monthly token limit.",
+                "rangeError": "Enter a whole number from 1 to {max, number}.",
+                "saved": "AI usage limits saved.",
+                "dailyCalls": "Daily calls per user",
+                "dailyCallsDescription": "The number of times a single user can call the provider per day (UTC).",
+                "concurrentRuns": "Concurrent runs per user",
+                "concurrentRunsDescription": "The number of AI calls a single user can have in progress at the same time.",
+                "monthlyTokenLimit": "Default monthly token limit",
+                "monthlyTokenLimitPlaceholder": "Leave empty for no limit",
+                "monthlyTokenLimitDescription": "Used when a user has not set their own monthly limit. It is the sum of input and output tokens; leave it empty for no limit.",
+                "save": "Save",
+                "neverChanged": "Never changed, so the defaults are in effect.",
+                "lastChanged": "Last changed {time}"
+            },
+            "builds": {
+                "title": "Client build allowlist",
+                "toSettings": "Go to settings",
+                "register": "Register build",
+                "loadError": "Could not load the build list",
+                "empty": "No builds are registered",
+                "footnote": "When a build that is not on the allowlist or is untrusted submits a score, the UNKNOWN_BUILD flag is attached and it is treated as unranked.",
+                "registered": "Build registered.",
+                "markedTrusted": "Build marked as trusted.",
+                "markedUntrusted": "Build marked as untrusted.",
+                "version": "Version",
+                "platform": "Platform",
+                "channel": "Channel",
+                "trust": "Trust",
+                "note": "Note",
+                "releasedAt": "Registered",
+                "revokeTrust": "Revoke trust",
+                "grantTrust": "Grant trust",
+                "dialogTitle": "Register client build",
+                "dialogDescription": "Adds the sha256 of a release binary to the allowlist.",
+                "submit": "Register",
+                "sha256Hint": "A 64-character hex string.",
+                "trustedHint": "When off, submissions from this build are recorded as unranked."
+            }
+        },
+        "auth": {
+            "errors": {
+                "idRequired": "Enter your ID",
+                "idMin": "The ID must be at least {min} characters",
+                "idPattern": "Only letters, numbers, - and _ are allowed",
+                "emailInvalid": "The email address is not valid",
+                "nameRequired": "Enter a display name",
+                "passwordMin": "The password must be at least {min} characters",
+                "passwordMismatch": "The passwords do not match"
+            },
+            "fields": {
+                "id": "ID",
+                "email": "Email",
+                "displayName": "Display name",
+                "password": "Password",
+                "passwordConfirm": "Confirm password"
+            },
+            "loggedIn": "Signed in as {name}.",
+            "signedUp": "Signed up as {name}.",
+            "login": "Sign in",
+            "signup": "Sign up",
+            "toSignup": "No account yet? Sign up",
+            "toLogin": "Already have an account? Sign in",
+            "guideHint": "You can find how to connect your account inside the game in the <guide>guide</guide>."
+        },
+        "chart": {
+            "pageTitle": "Chart",
+            "loadError": "Could not load the chart",
+            "notFoundTitle": "This chart is not registered",
+            "notFoundDescription": "No records have been submitted for this hash yet.",
+            "notFoundAction": "Chart search",
+            "membershipsLabel": "Difficulty tables containing this chart",
+            "membershipLink": "Go to level {level} of {name}",
+            "meta": {
+                "mode": "Mode",
+                "level": "Level",
+                "notes": "Notes",
+                "longNote": "Long note"
+            },
+            "copyMd5": "Copy md5",
+            "copySha256": "Copy sha256",
+            "stats": {
+                "bestEx": "Best EX",
+                "bestLamp": "Best lamp",
+                "rankedPlayers": "Players in the ranking",
+                "shown": "Ranks shown",
+                "scopeHint": "Based on the top range the server returns"
+            },
+            "ranking": "Ranking",
+            "emptyTitle": "No records registered",
+            "emptyDescription": "Play this chart with R-BMS and your record will appear here.",
+            "caption": "Chart ranking",
+            "footnote": "Records excluded from the ranking (unranked) are not shown. A-SCR marks records where the turntable was played with SCRATCH AUTO. Turning \"Include SCRATCH AUTO\" off shows normal plays only.",
+            "columns": {
+                "rank": "Rank",
+                "player": "Player",
+                "lamp": "Lamp",
+                "djRank": "DJ LEVEL",
+                "combo": "COMBO",
+                "playedAt": "Recorded at",
+                "replay": "Replay",
+                "replayLink": "View"
+            }
+        },
+        "course": {
+            "pageTitle": "Course",
+            "loadError": "Could not load courses",
+            "removedFromTable": "Removed from table",
+            "catalog": {
+                "course": "Course",
+                "dan": "Dan",
+                "loading": "Loading courses",
+                "emptyTitle": "No courses are registered yet",
+                "emptyDescription": "GENOSIDE 2018 and Stella·Satellite courses will appear here once they are registered on the server.",
+                "groupTitle": "{name} ({count, number})",
+                "keys": "{keys}KEYS",
+                "footnote": "Clearing a course with a mark in the Dan column under its conditions automatically awards you that dan on the server. See the conditions and choose which dan to display on the <link>Dan tab of My Page</link>."
+            },
+            "detail": {
+                "chart": "Chart",
+                "rank": "Rank",
+                "player": "Player",
+                "lamp": "Lamp",
+                "recorded": "Recorded",
+                "notFoundTitle": "Course not found",
+                "notFoundDescription": "No course is registered for this hash.",
+                "notFoundAction": "Go to difficulty tables",
+                "chartCount": "{count, plural, one {# chart} other {# charts}} in this course",
+                "danAward": "Clearing this course under its conditions awards you the {system} {label} dan. <link>Requirements</link>",
+                "chartsCaption": "Course charts",
+                "trophies": "Trophies",
+                "ranking": "Ranking",
+                "rankingLoadError": "Could not load the ranking",
+                "noRecords": "No records",
+                "rankingCaption": "Course ranking",
+                "footnote": "Records excluded from the ranking (unranked) are not shown. A-SCR marks records where the turntable was played with SCRATCH AUTO. Turning \"Include SCRATCH AUTO\" off shows normal plays only."
+            }
+        },
+        "folder": {
+            "pageTitle": "Folder",
+            "notFoundTitle": "Folder not found",
+            "notFoundDescription": "It was deleted or belongs to another account.",
+            "notFoundAction": "Go to my folders",
+            "loadError": "Could not load the folder",
+            "noFolders": "No folders yet",
+            "itemCount": "{count, plural, one {# chart} other {# charts}}",
+            "deleted": "Deleted the folder ''{name}''.",
+            "deleteConfirmTitle": "Delete this folder?",
+            "deleteConfirmDescription": "This deletes the folder ''{name}'' and its list of {count, plural, one {# chart} other {# charts}}. It will also disappear from the R-BMS song select screen and cannot be undone.",
+            "deleteConfirm": "Delete",
+            "addMenu": {
+                "trigger": "Add to my folder",
+                "signIn": "Sign in to add to a folder",
+                "title": "My folders",
+                "loading": "Loading",
+                "retry": "Could not load. Try again",
+                "noFolders": "No folders yet",
+                "full": "Full",
+                "itemCount": "{count, plural, one {# chart} other {# charts}}",
+                "createAndAdd": "Create a new folder and add",
+                "manage": "Manage my folders",
+                "added": "Added to ''{name}''.",
+                "removed": "Removed from ''{name}''.",
+                "createdAndAdded": "Created the folder ''{name}'' and added the chart.",
+                "createdButNotAdded": "The folder was created, but the chart could not be added. {reason}",
+                "dialogTitle": "Add to a new folder",
+                "dialogDescription": "Adds ''{chart}'' to a new folder.",
+                "dialogSubmit": "Create and add"
+            },
+            "search": {
+                "hint": "Enter at least two characters. Search by title, artist, or the first 6 characters of the md5.",
+                "searching": "Searching",
+                "none": "No charts match.",
+                "count": "{count, plural, one {# chart} other {# charts}}",
+                "countAtLeast": "{count, number}+ charts",
+                "narrowHint": "narrow your search",
+                "searchingServer": "searching IR",
+                "label": "Add charts",
+                "placeholder": "Title · artist · md5",
+                "addedAnnouncement": "Added {title} to the end of the list.",
+                "full": "The folder is full. Remove a chart to add more.",
+                "serverError": "Could not load the IR search, so only difficulty table results are shown.",
+                "retry": "Try again",
+                "resultsLabel": "Search results"
+            },
+            "changes": {
+                "added": "Added {count}",
+                "removed": "Removed {count}",
+                "reordered": "Order",
+                "notes": "Notes {count}",
+                "renamed": "Name",
+                "description": "Description"
+            },
+            "editor": {
+                "headerDirty": "{items} · {changes, plural, one {# unsaved change} other {# unsaved changes}}",
+                "headerClean": "{items} · edited {updated}",
+                "saved": "Saved. R-BMS reads the changed folders the next time you log in.",
+                "imported": "Added {count, plural, one {# chart} other {# charts}} to the end of the list. Save to apply the change in R-BMS.",
+                "importFromTable": "Import from table",
+                "addCharts": "Add charts",
+                "saving": "Saving",
+                "save": "Save",
+                "folderMenu": "Folder menu",
+                "editMeta": "Edit name and description",
+                "revertChanges": "Revert changes",
+                "deleteFolder": "Delete folder",
+                "saveFailed": "Could not save",
+                "saveFailedDescription": "{error} Your changes are still on this screen.",
+                "unsaved": "Unsaved · {changes}",
+                "revert": "Revert",
+                "emptyTitle": "No charts",
+                "emptyDescription": "Find charts to add, or import a whole level from the 発狂 difficulty table. Save after adding for them to appear in R-BMS.",
+                "listLabel": "Charts in {name}",
+                "sheetDescription": "Added charts go to the end of the list, and you need to save for them to apply in R-BMS.",
+                "metaDescription": "Changes apply only after you press Save.",
+                "apply": "Apply",
+                "leaveTitle": "You have unsaved changes",
+                "leaveDescription": "If you leave now, {count, plural, one {# change} other {# changes}} ({summary}) will be lost.",
+                "leaveConfirm": "Leave without saving",
+                "leaveCancel": "Keep editing"
+            },
+            "list": {
+                "created": "Created the folder ''{name}''.",
+                "updated": "Updated the name and description.",
+                "newFolder": "New folder",
+                "pageTitle": "My folders",
+                "pageDescription": "Groups of charts that appear like tables on the R-BMS song select screen",
+                "loading": "Loading folders",
+                "emptyDescription": "Create a folder and add charts, and it appears under MY FOLDERS on the song select screen when you are logged in to R-BMS. You can also pick charts from the 発狂 difficulty table.",
+                "createFirst": "Create your first folder",
+                "viewInsaneTable": "View the 発狂 difficulty table",
+                "listLabel": "My folder list",
+                "createDescription": "The name is shown as is on the R-BMS song select screen. Add charts from the editor after creating the folder.",
+                "create": "Create",
+                "edit": "Save changes"
+            }
+        },
+        "table": {
+            "copyTableUrl": "Copy table URL",
+            "copiedTableUrl": "Copied the table URL. Paste it into the difficulty table settings of R-BMS.",
+            "source": "Source: {name} ({maker})",
+            "snapshotDescription": "{levels} · {count, plural, one {# chart} other {# charts}} · updated {updated}",
+            "catalog": {
+                "intro": "Put a table URL into the difficulty table settings of R-BMS and it appears as level folders on the song select screen. The default tables are registered the first time you run R-BMS.",
+                "bundledHeading": "Default tables",
+                "serverHeading": "Server tables",
+                "serverLoading": "Loading server tables"
+            },
+            "sidebar": {
+                "heading": "Table info",
+                "updated": "Updated",
+                "chartsAndLevels": "Charts · levels"
+            },
+            "list": {
+                "loading": "Loading difficulty tables",
+                "loadError": "Could not load the table list",
+                "empty": "No IR difficulty tables have been registered separately on the server yet.",
+                "listLabel": "Server table list",
+                "stats": "Charts {charts, number} · Folders {folders, number} · Courses {courses, number}"
+            },
+            "detail": {
+                "pageTitle": "Difficulty table",
+                "notFoundTitle": "Difficulty table not found",
+                "notFoundDescription": "No table is registered at this address.",
+                "notFoundAction": "Difficulty table list",
+                "loadError": "Could not load the table",
+                "summary": "{folders, plural, one {# folder} other {# folders}} · {courses, plural, one {# course} other {# courses}}",
+                "emptyFolders": "No folders",
+                "folderTitle": "{name} ({count, number})",
+                "folderCaption": "Charts in the {name} folder"
+            },
+            "chartDetails": {
+                "addOnNamed": "Add-on chart: {name}",
+                "addOn": "Add-on chart",
+                "untitled": "Untitled",
+                "noArtist": "No artist information",
+                "sources": "Download sources",
+                "mainAndAddOn": "Main chart · Add-on chart",
+                "main": "Main chart",
+                "noSources": "The table does not list where to get this chart.",
+                "sourcesNote": "Links to the address given by the original creator. Old addresses may no longer open.",
+                "bestRecord": "My best record",
+                "copyMd5": "Copy md5",
+                "chartRanking": "Chart ranking",
+                "playerCount": "{count, plural, one {# player} other {# players}}",
+                "serverCheckFailed": "Could not check the chart information on the server.",
+                "noServerRecord": "The server has no records for this chart yet."
+            },
+            "workspace": {
+                "all": "All",
+                "sorts": {
+                    "table": "Original order",
+                    "title": "By title",
+                    "lamp": "Lowest lamp first",
+                    "rate": "Lowest achievement first"
+                },
+                "lampFilters": {
+                    "all": "All lamps",
+                    "noplay": "Not played",
+                    "failed": "FAILED",
+                    "unclear": "Not cleared (including not played)",
+                    "cleared": "Cleared (ASSIST or higher)",
+                    "easy": "EASY or higher",
+                    "clear": "CLEAR or higher",
+                    "hard": "HARD or higher",
+                    "exhard": "EX HARD or higher",
+                    "fullcombo": "FULL COMBO or higher"
+                },
+                "signedOutLampHint": "Sign in to filter by lamp.",
+                "loginPrompt": "Sign in to see the lamp distribution per level and your lamp and rank on every card.",
+                "signIn": "Sign in",
+                "recordsError": "Could not load your records. You can still view the table.",
+                "retry": "Try again",
+                "searchLabel": "Find charts",
+                "searchPlaceholder": "Title · artist · md5",
+                "searchAria": "Search by title, artist, or md5",
+                "filter": "Filters",
+                "filtersApplied": "{count, plural, one {# filter applied} other {# filters applied}}",
+                "filterDescription": "Choose the level range, lamp, and sort order. Changes apply immediately.",
+                "shownOfTotal": "{shown, number} / {total, plural, one {# chart} other {# charts}}",
+                "chartCount": "{count, plural, one {# chart} other {# charts}}",
+                "reset": "Reset",
+                "showResults": "Show results",
+                "expandAll": "Expand all levels",
+                "collapseAll": "Collapse all levels",
+                "emptyTitle": "No charts match",
+                "emptyDescription": "Shorten the keyword or clear the filters.",
+                "resetFilters": "Reset filters",
+                "gridLabel": "{level} charts"
+            }
+        },
+        "guide": {
+            "intro": "The R-BMS player lets you finish the whole IR setup inside the game. On the song select screen, press Tab to open SETTINGS and go to the NETWORK tab to set the server address, account, sync, and rivals.",
+            "advancedLabel": "Advanced",
+            "nextSteps": {
+                "label": "Next steps",
+                "signup": "Create an account",
+                "login": "Sign in",
+                "apiToken": "Issue an API token"
+            },
+            "toc": {
+                "label": "Guide table of contents",
+                "title": "Contents"
+            },
+            "connect": {
+                "title": "1. Connect to the server",
+                "body": "On the song select screen, press Tab to open SETTINGS. Choose NETWORK among the tabs at the top, then press Enter or the right arrow key on the SERVER URL row to type the address in place. Press Enter to confirm or Esc to cancel. If you leave the address empty, the game runs offline.",
+                "steps": {
+                    "open": "On the song select screen: Tab → SETTINGS",
+                    "network": "Select the NETWORK tab with Tab (PLAY · GAUGE · JUDGE · DISPLAY · INPUT · NETWORK)",
+                    "server": "On the SERVER URL row: Enter → type {url} → Enter",
+                    "player": "Enter your account ID on the PLAYER ID row (default: guest)",
+                    "close": "Closing SETTINGS with Esc saves the changes"
+                },
+                "code": "SERVER URL   {url}\nPLAYER ID    '<account ID>'"
+            },
+            "account": {
+                "title": "2. Account",
+                "body": "Fill in the EMAIL and PASSWORD rows on the NETWORK tab, then sign up with REGISTER or sign in with LOGIN. PASSWORD is shown only as * while you type, is never saved to the settings file, and is wiped from memory as soon as a login or sign-up has used it. On success, the token and login ID are saved in the local settings and PLAYER ID is set to the login ID the server returned.",
+                "rows": {
+                    "playerId": {
+                        "label": "PLAYER ID",
+                        "description": "The login ID of your server account and the identifier shown in rankings. LOGIN and REGISTER use this value as the ID."
+                    },
+                    "email": {
+                        "label": "EMAIL",
+                        "description": "Used only by REGISTER. It is not used to authenticate logins."
+                    },
+                    "password": {
+                        "label": "PASSWORD",
+                        "description": "Masked input that is never saved. It shows (not set) when empty."
+                    },
+                    "login": {
+                        "label": "LOGIN",
+                        "description": "Signs in in the background with PLAYER ID + PASSWORD. On success it goes on to save the token, rebuild the score server connection, and refresh the rival list."
+                    },
+                    "register": {
+                        "label": "REGISTER",
+                        "description": "Signs up with PLAYER ID · EMAIL · PASSWORD. What happens after success is the same as LOGIN."
+                    },
+                    "logout": {
+                        "label": "LOGOUT",
+                        "description": "Clears the token, the login ID, and any password kept in memory. PLAYER ID stays, so signing in again takes a single input."
+                    },
+                    "account": {
+                        "label": "ACCOUNT",
+                        "description": "A read-only row that shows the current state, such as guest / logging in... / logged in as '<id>' / login failed: '<error>' / session expired: '<error>'."
+                    }
+                }
+            },
+            "ranked": {
+                "title": "3. Ranked play",
+                "body": "When a play ends, the IR result appears on the left of the result screen. If the server accepts it, you see IR: RANK #'<rank>' or IR: SENT, and NEW BEST appears too when you beat your personal best. Plays that meet the conditions below either skip submission or are recorded as UNRANKED and drop out of the ranking. A play made by a person is stored on the server even with assist options, and the same goes for courses. Only SCRATCH AUTO plays enter the ranking but are counted separately.",
+                "rows": {
+                    "skipped": {
+                        "label": "autoplay · replay playback",
+                        "description": "These are not recorded, so nothing is submitted. The result screen shows IR: SKIPPED (autoplay) or IR: SKIPPED (replay playback)."
+                    },
+                    "widenedJudge": {
+                        "label": "Widened judge window",
+                        "description": "A play with JUDGE WIDTH or the LN margin set wider than 100 is submitted and recorded, but excluded from the ranking and the server best (UNRANKED: widened judge or assist options). A course containing even one such stage is treated the same way."
+                    },
+                    "scratchAuto": {
+                        "label": "SCRATCH AUTO",
+                        "description": "A play made with SCRATCH AUTO is submitted with the turntable notes left out of judgement and does enter the ranking. The server keeps the best normal play and the best SCRATCH AUTO play separately. The web ranking list has \"Include SCRATCH AUTO\" turned on by default, so for each player it shows the higher of the normal and SCRATCH AUTO records with an A-SCR marker; turning \"Include SCRATCH AUTO\" off shows normal plays only. The rank on the result screen is based on the list the play belongs to, so it appears as IR: RANK #'<rank>' (SCRATCH AUTO). The song select ranking panel uses the list of normal plays only. A course containing even one SCRATCH AUTO stage is treated the same way. A play that also uses a widened judge window is UNRANKED because of the widened judge window."
+                    },
+                    "assist": {
+                        "label": "Assist options · guest submissions",
+                        "description": "Even when the server accepts a play, it may exclude it from the ranking. In that case the reason the server reports is shown as is, for example UNRANKED: assist options, guest submission."
+                    }
+                },
+                "code": "IR: RANK #12\nNEW BEST\nREPLAY UPLOADED"
+            },
+            "rankingPanel": {
+                "title": "4. Song select ranking panel (IR RANKING)",
+                "body": "On the song select screen, press I to open the IR RANKING panel on the right and move focus to it. Move between rows with up/down, play a replay with Enter, and close the panel with I, Esc, or the left arrow key. When the focused chart stays selected for a moment, the top 10 players, your best, rival records, and the replay list are fetched together and cached per chart.",
+                "rows": {
+                    "layout": {
+                        "label": "Row layout",
+                        "description": "Each row shows rank · player name · EX score · clear lamp in that order. F'<fast>'/S'<slow>' is added on the right when the server provides judgement details, and REP when a downloadable replay exists."
+                    },
+                    "youRival": {
+                        "label": "YOU · RIVAL rows",
+                        "description": "Below the ranking comes a YOU row with your best, followed by RIVAL '<player ID>' rows. If there is no record, the rank and score are shown as -."
+                    },
+                    "replay": {
+                        "label": "REP playback",
+                        "description": "Press Enter on a row marked REP to download and play the replay right away. On a row without a replay, no replay for that row is shown."
+                    },
+                    "status": {
+                        "label": "Status messages",
+                        "description": "One of IR OFF - SET SERVER URL IN SETTINGS · SELECT A CHART · LOADING... · NO SCORES YET · ERROR: '<error>' is shown on a single line."
+                    }
+                }
+            },
+            "replay": {
+                "title": "5. Replay upload",
+                "body": "With AUTO UPLOAD REPLAY on the NETWORK tab set to ON (the default), the replay is uploaded along with the score when the score is accepted normally and nothing excludes it from the ranking. The result screen shows REPLAY UPLOADED or REPLAY ERROR: '<error>'. Anyone can download and play an uploaded replay from the REP row in the ranking panel.",
+                "rows": {
+                    "autoUpload": {
+                        "label": "AUTO UPLOAD REPLAY",
+                        "description": "Switch ON / OFF with the left/right arrow keys, Enter, or a click; the change is saved immediately."
+                    },
+                    "condition": {
+                        "label": "Upload conditions",
+                        "description": "You must be signed in, the play must actually have saved a replay, and the score must be accepted without a ranking-exclusion flag."
+                    }
+                }
+            },
+            "sync": {
+                "title": "6. Settings sync",
+                "body": "With SYNC SETTINGS set to ON (the default is OFF), your play settings and key layout can be kept on the server. Upload the current settings with UPLOAD SETTINGS NOW and download and apply them with DOWNLOAD SETTINGS NOW. If something was uploaded earlier from another device, conflict: server newer, download first is shown, so download first and then upload again.",
+                "rows": {
+                    "uploaded": {
+                        "label": "What is uploaded",
+                        "description": "Your play settings and key layout. The token, login ID, email, and password are never uploaded."
+                    },
+                    "downloaded": {
+                        "label": "When downloading",
+                        "description": "Only the play settings and key layout are overwritten. Per-device values such as SERVER URL, PLAYER ID, song folders, and font paths stay as they are."
+                    },
+                    "requirement": {
+                        "label": "Requirements",
+                        "description": "SERVER URL must be set and you must be signed in. Otherwise set SERVER URL first or log in first is shown on the status line."
+                    }
+                }
+            },
+            "rivals": {
+                "title": "7. Rivals",
+                "body": "Press Enter on the RIVALS row at the bottom of the NETWORK tab to open the rival list. Press Enter on the + ADD RIVAL (PLAYER ID) row to enter the PLAYER ID of the other player, and press D to delete the selected rival. Closing with Esc saves the list to the settings file and, if you are signed in, applies the whole list to the server too.",
+                "rows": {
+                    "controls": {
+                        "label": "Controls",
+                        "description": "UP DOWN move · ENTER add · D delete · ESC save and close. Empty and duplicate IDs are ignored."
+                    },
+                    "sync": {
+                        "label": "Sync",
+                        "description": "The list is refreshed from the server right after you log in or sign up, and at startup when a saved token exists."
+                    },
+                    "display": {
+                        "label": "Display",
+                        "description": "Registered rivals are shown in the song select ranking panel as RIVAL '<player ID>' rows."
+                    }
+                }
+            },
+            "apiToken": {
+                "title": "8. API token for other tools (Advanced)",
+                "body": "The game client needs nothing more than LOGIN above. To call this IR from your own scripts or external tools, issue a token on the API token tab of the web settings screen and send it in the Authorization header. The plain-text token is shown only once, right after it is issued, so save it on the spot, and revoke tokens you no longer need from the list.",
+                "code": "curl -H 'Authorization: Bearer rbms_'<issued_token>''' {url}/auth/me"
+            },
+            "cliOverrides": {
+                "title": "9. Overriding launch arguments (Advanced)",
+                "body": "You normally do not need this. When you want to change values for a single run after the saved settings have been applied, you can override the server address and player ID with --server and --player.",
+                "code": "rbms-player --server {url} --player '<player_ID>'"
+            }
+        }
+    },
+    "pages": {
+        "site": {
+            "tagline": "Score server for BMS players",
+            "description": "Score server for R-BMS players. Browse per-chart rankings, player records and difficulty tables."
+        },
+        "shared": {
+            "retry": "Try again",
+            "cancel": "Cancel",
+            "loading": "Loading",
+            "untitled": "Untitled",
+            "untitledWithHash": "Untitled {hash}",
+            "artistMissing": "Artist not registered",
+            "songCount": "{count, plural, one {# song} other {# songs}}"
+        },
+        "pagination": {
+            "navigation": "Page navigation",
+            "previous": "Previous page",
+            "next": "Next page",
+            "previousShort": "Previous",
+            "nextShort": "Next",
+            "more": "More pages"
+        },
+        "copyButton": {
+            "copied": "Copied.",
+            "failed": "Could not copy. Select the text and copy it yourself."
+        },
+        "errors": {
+            "unknown": "Could not process the request."
+        },
+        "auth": {
+            "signInFailed": "The ID or password is incorrect.",
+            "signOutFailed": "Could not sign out. Try again in a moment."
+        },
+        "state": {
+            "requestFailed": "The request failed. Try again in a moment.",
+            "queryErrorTitle": "The search expression could not be parsed",
+            "notFound": {
+                "title": "Page not found",
+                "description": "The address may have changed, or the page does not exist.",
+                "home": "Back to home"
+            }
+        },
+        "scratchAuto": {
+            "badgeTitle": "Play made with SCRATCH AUTO",
+            "toggle": "Include SCRATCH AUTO"
+        },
+        "route": {
+            "home": {
+                "title": "Home",
+                "description": "Score server for R-BMS players",
+                "serverStatus": "Server status",
+                "serverStatusLoading": "Loading server status",
+                "recentActivity": "Recent activity",
+                "recentActivityLoading": "Loading recent activity"
+            },
+            "admin": {
+                "title": "Admin"
+            },
+            "adminAi": {
+                "title": "AI limits",
+                "metaDescription": "Per-user limits on AI calls.",
+                "description": "Per-user AI call limits"
+            },
+            "adminBuilds": {
+                "title": "Build management",
+                "metaDescription": "Allowlist of client builds.",
+                "description": "Client builds counted in the rankings",
+                "loading": "Loading build list"
+            },
+            "ai": {
+                "metaDescription": "Features that interpret your records with your own AI key.",
+                "description": "Interpret your records with your own key"
+            },
+            "aiPlay": {
+                "title": "Play coach",
+                "metaDescription": "Review one of your plays segment by segment and compare it with another play."
+            },
+            "aiTraining": {
+                "title": "Training chart",
+                "metaDescription": "See the sections and play results of one training chart made from your AI weakness analysis."
+            },
+            "chart": {
+                "title": "Chart",
+                "fallbackTitle": "Chart {hash}",
+                "metaDescription": "R-BMS rankings for {subject}."
+            },
+            "courseDetail": {
+                "title": "Course",
+                "metaDescription": "Charts in {name} and its R-BMS rankings."
+            },
+            "courses": {
+                "title": "Courses",
+                "metaDescription": "GENOSIDE 2018 dan courses and Stella/Satellite table courses registered in R-BMS, with the source of each course.",
+                "description": "Registered courses and their sources",
+                "loading": "Loading courses"
+            },
+            "folderEditor": {
+                "title": "Edit folder",
+                "loadingTitle": "Folder",
+                "metaDescription": "Edit the songs and order of your folder."
+            },
+            "folders": {
+                "title": "My folders",
+                "metaDescription": "Your song folders shown on the R-BMS song select screen.",
+                "description": "Song collections that appear like tables on the R-BMS song select screen"
+            },
+            "leaderboards": {
+                "title": "Rankings",
+                "metaDescription": "Overall player rankings on the R-BMS score server.",
+                "description": "Overall player rankings",
+                "loading": "Loading rankings"
+            },
+            "player": {
+                "title": "Player",
+                "metaDescription": "R-BMS records and lamp distribution of {name} (@{id})."
+            },
+            "replay": {
+                "title": "Replay",
+                "metaDescription": "Input record of an R-BMS replay."
+            },
+            "search": {
+                "title": "Chart search",
+                "metaDescription": "Find charts registered on the R-BMS score server by title, artist, mode or level.",
+                "description": "Find charts by title, artist, mode or level",
+                "loading": "Loading chart search"
+            },
+            "settings": {
+                "title": "Settings",
+                "metaDescription": "Profile, API token, sync and rival settings.",
+                "description": "Profile · API token · Sync · Rivals",
+                "loading": "Loading settings"
+            },
+            "tableDetail": {
+                "title": "Difficulty table",
+                "metaDescription": "Chart list of the {name} difficulty table."
+            },
+            "insane1": {
+                "metaDescription": "発狂BMS難易度表 (★1 ~ ★25). Register it in R-BMS by its table URL and see your lamps by level."
+            },
+            "tableSnapshot": {
+                "metaDescription": "{name} difficulty table. Register it in R-BMS by its table URL and see your lamps by level."
+            },
+            "tables": {
+                "title": "Difficulty tables",
+                "metaDescription": "BMS difficulty tables registered by default in R-BMS and tables provided by the score server.",
+                "description": "Tables registered by default in R-BMS and tables provided by the server",
+                "loading": "Loading difficulty tables"
+            },
+            "guide": {
+                "title": "Guide",
+                "metaDescription": "How to connect the R-BMS player to the score server: server address, account, rankings, replays, settings sync and rivals.",
+                "description": "Connect to the score server from inside the game"
+            },
+            "login": {
+                "title": "Sign in",
+                "metaDescription": "Sign in with your R-BMS account.",
+                "description": "Sign in with the ID and password you chose when signing up."
+            },
+            "signup": {
+                "title": "Sign up",
+                "metaDescription": "Create an R-BMS account.",
+                "description": "Create an R-BMS account. Your ID is used as the player ID shown in the rankings."
+            },
+            "notFound": {
+                "title": "Not found",
+                "description": "The address may have changed, or the page does not exist."
+            },
+            "error": {
+                "title": "Error",
+                "heading": "Something went wrong",
+                "description": "Try again in a moment."
+            }
+        },
+        "ai": {
+            "patternTag": {
+                "chord_2": "2-key chord",
+                "chord_3": "3-key chord",
+                "chord_4plus": "Chord of 4+ keys",
+                "jack": "Jack",
+                "trill": "Trill",
+                "stair": "Stairs",
+                "stream": "Stream",
+                "scratch_solo": "Scratch alone",
+                "scratch_chord": "Scratch chord",
+                "scratch_mixed": "Mixed with scratch",
+                "with_scratch": "Keys beside scratch",
+                "scratch_run": "Scratch run",
+                "ln_head": "LN start",
+                "ln_end": "LN end",
+                "ln_hold_hit": "Hit while holding LN",
+                "ln_release_then_hit": "Hit after releasing LN",
+                "soflan": "Soflan",
+                "dense": "High density",
+                "mine_near": "Near mines"
+            },
+            "evidence": {
+                "strong": "Strong evidence",
+                "uncertain": "Uncertain",
+                "insufficient": "Insufficient sample"
+            },
+            "failureKind": {
+                "invalid_key": "Key rejected",
+                "forbidden": "Check the key's permissions or model access",
+                "model_unavailable": "Model missing or retired",
+                "quota": "Balance or spending limit reached",
+                "rate_limited": "Rate limit exceeded",
+                "unavailable": "Could not reach the provider",
+                "refused": "Answer refused",
+                "truncated": "Output truncated",
+                "invalid_output": "Invalid output format",
+                "bad_request": "Invalid request format"
+            },
+            "dataNotice": "{reason} AI is not called in this state.",
+            "dataNeed": {
+                "fallback": "There are not enough records to interpret yet.",
+                "table_records": "You have no records on the table's songs yet. Play a few of its songs and open this again.",
+                "candidates": "There are no candidate songs to pick from your current records.",
+                "chart_patterns": "There is no per-song pattern data to pick from for this pattern yet.",
+                "goal_reached": "This goal has already been reached.",
+                "remaining_charts": "There are no songs left.",
+                "table": "The goal's difficulty table could not be found.",
+                "week_plays": "There were no plays this week.",
+                "recent_plays": "You have fewer than 10 recent plays. Play more and open this again.",
+                "traced_plays": "You have fewer than 5 plays with judgement data (note-level records of plays made with the new client; reports cover 7KEYS SP plays only). Play a few more and open this again.",
+                "play_trace": "This play has no judgement data (played with an old client or with upload turned off). Only the score record is shown.",
+                "play_metrics": "This play is not a 7KEYS SP play, so there is no segment analysis.",
+                "comparable_play": "There is no play to compare segments with. Only judgement totals are compared.",
+                "weakness_profile": "This weakness is not in your weakness profile. Play more traced plays, then pick a weakness the profile lists."
+            },
+            "failureNotice": {
+                "title": "The AI call failed",
+                "fallback": "The AI request could not be processed. Try again in a moment.",
+                "retryAfter": "The provider asked to try again in {seconds} seconds.",
+                "reselectModel": "Choose the model again in Settings.",
+                "openSettings": "Open AI settings"
+            },
+            "interpret": {
+                "generating": "AI is generating",
+                "regenerate": "Regenerate AI interpretation",
+                "generate": "Generate AI interpretation",
+                "hint": "Called once with your key only when you press the button. The same input reuses the stored interpretation."
+            },
+            "interpretationMeta": {
+                "cached": "Stored interpretation",
+                "stale": "Records or settings changed · can be regenerated"
+            },
+            "keyForm": {
+                "description": "After you register, the field is cleared at once and the key never appears on screen again."
+            },
+            "modelIdForm": {
+                "description": "If the list could not be fetched, enter the model id shown in the provider console as it is. A wrong id fails when called.",
+                "submit": "Use this model"
+            },
+            "modelSelect": {
+                "label": "Model",
+                "placeholder": "Choose a model",
+                "unverified": "Format support unverified",
+                "unsupported": "Format unsupported"
+            },
+            "principle": {
+                "title": "Principles of AI interpretation",
+                "computed": "Numbers, tables and graphs are computed by the server. The same records always give the same values.",
+                "interpretation": "Only the written interpretation is made by the AI, shown together with the provider and model that made it.",
+                "onRequest": "The AI is called only when you ask for it. A call uses your key and your usage limits, and the same input shows the stored result again."
+            },
+            "providerNotice": {
+                "title": "About key storage and costs",
+                "storage": "The key is stored encrypted on this server and used only for AI calls. You can revoke it at any time in the provider console.",
+                "billing": "AI calls happen only when you request them, and the cost is billed to your provider account. Setting a spending limit in the provider console is recommended."
+            },
+            "segmentChart": {
+                "bpBySegment": "BP by segment",
+                "bpRunStart": "BAD/POOR run starts"
+            },
+            "setup": {
+                "no_key": {
+                    "title": "No AI key is registered",
+                    "description": "Register an API key for Anthropic, OpenAI or Ollama Cloud in Settings to use AI interpretation.",
+                    "action": "Register an AI key"
+                },
+                "no_model": {
+                    "title": "No model has been chosen",
+                    "description": "A key is registered. Choose a model in Settings to use AI interpretation.",
+                    "action": "Choose a model"
+                }
+            },
+            "tokenUsage": "Input {input, number} · output {output, number} tokens (cached {cached, number})",
+            "usageMeter": {
+                "unlimited": "{used, number} {unit} · no limit",
+                "rate": "{label} usage rate"
+            },
+            "credential": {
+                "key": "Key",
+                "registered": "Registered",
+                "lastValidated": "Last validated",
+                "notValidated": "Not validated yet"
+            },
+            "goalForm": {
+                "ariaLabel": "New goal",
+                "kind": "Goal type",
+                "level": "Level",
+                "lamp": "Lamp",
+                "lampOrAbove": "{lamp} or better",
+                "count": "Number of songs",
+                "md5": "Chart md5",
+                "md5Placeholder": "md5 of a song in the table",
+                "exRate": "Target EX rate (%)",
+                "submit": "Add goal",
+                "goalKind": {
+                    "lamp_count_at_level": "N songs with a lamp at a level",
+                    "clear_all_level": "Clear every song at a level",
+                    "ex_rate_on_chart": "EX rate on one song",
+                    "weakness_residual": "Raise a weakness residual",
+                    "density_limit": "Raise the density limit (NPS)"
+                },
+                "weaknessKey": "Weakness",
+                "targetResidual": "Target residual (%p, {min} to {max})",
+                "targetNps": "Target density limit (NPS, {min} to {max})",
+                "noWeaknessKeys": "No weakness to aim at yet. Once the weakness profile lists a weakness measured in EX, you can pick it."
+            },
+            "insightTone": {
+                "strength": "Strength",
+                "weakness": "Weakness",
+                "neutral": "Note"
+            },
+            "compareTotals": {
+                "play": "Play",
+                "lamp": "Lamp",
+                "thisPlay": "This play",
+                "comparedPlay": "Compared play"
+            },
+            "practiceFolder": {
+                "created": "Created practice folder \"{name}\"",
+                "updated": "Updated practice folder \"{name}\""
+            },
+            "weaknessKind": {
+                "solo": "{tag} alone",
+                "combo": "{first} + {second}",
+                "timing": "{tag} timing",
+                "bp_context": "{tag} before a miss run",
+                "gauge_context": "{tag} in a gauge drop",
+                "lane": "Lane {lane}",
+                "laneScratch": "Scratch lane",
+                "hand": {
+                    "left": "Left hand (keys 1-3)",
+                    "shared": "Key 4",
+                    "right": "Right hand (keys 5-7)",
+                    "scratch": "Scratch"
+                },
+                "bpm": "BPM {band}",
+                "soflan": {
+                    "after": "Right after a soflan",
+                    "settled": "After a soflan settles"
+                },
+                "density": {
+                    "limit": "Density limit",
+                    "sustained": "Sustained density"
+                },
+                "fatigue": "Late-song stamina"
+            },
+            "profile": {
+                "title": "Weakness profile",
+                "loading": "Computing the weakness profile",
+                "loadError": "Could not load the weakness profile",
+                "emptyTitle": "No analysed plays yet",
+                "emptyDescription": "Play 7KEYS SP with the new client to collect traces; this page then shows the patterns you cannot hit and the density you cannot hold.",
+                "intro": "Computed from {plays} traced 7KEYS plays on {charts} charts ({notes} notes) over the last {days, number} days. No AI is called.",
+                "windowNotes": "SCRATCH AUTO plays {auto, number} (left out of density and scratch cells) · training chart plays {training, number} · old analyses waiting to be recomputed {stale, number}",
+                "trainingClusterNote": "Training chart plays count as one group even across charts. Playing many training charts adds only one chart to a sample, so training shows its effect in plays of regular charts.",
+                "densityTitle": "Density limit",
+                "densityInsufficient": "Not enough notes and charts per density bin to draw the density limit.",
+                "densitySummary": "Comfortable density {comfort} · EX limit {limitEx} · BP limit {limitBp}",
+                "densitySeen": "Highest density bin played {maxSeen} · peak 2 s density {peak} · baseline EX {baseline}",
+                "noCeiling": "Your EX has not dropped to the limit at the densities you played. Play denser charts to find the limit.",
+                "sustained": "EX of sustained minus burst sections at the same density {value}",
+                "densityChartLabel": "EX ratio by density. Comfortable density {comfort}, EX limit {limitEx}, BP limit {limitBp}, highest density played {maxSeen}.",
+                "none": "none",
+                "npsValue": "{nps} NPS",
+                "chart": {
+                    "comfort": "Comfort",
+                    "limitEx": "EX limit",
+                    "limitBp": "BP limit"
+                },
+                "weaknessesTitle": "Weaknesses",
+                "weaknessesEmpty": "No weakness with enough evidence yet. As plays add up, weaknesses that pass the test appear here.",
+                "strengthsTitle": "Strengths",
+                "tagsTitle": "Residual by pattern",
+                "timingTitle": "Timing by pattern (against your mean)",
+                "comboTitle": "Pattern pairs",
+                "comboHint": "How much EX you lose when two patterns come together. Darker loses more; a thick border is a weakness with enough evidence. Empty cells are pairs without enough sample.",
+                "comboCaption": "EX residual by pattern pair",
+                "comboCell": "{first} + {second}: {value}, {evidence}",
+                "handTitle": "Hand and lane balance",
+                "handsLabel": "By hand",
+                "lanesLabel": "By lane",
+                "handRow": "EX {residual} · BP {bp} · mean error {timing}",
+                "contextTitle": "Where plays break",
+                "contextEmpty": "No pattern stands out.",
+                "contextNotes": "{notes} notes",
+                "bpRunsLine": "Mean longest BAD/POOR run per chart {longest} · median notes to recover {recovery}",
+                "gaugeLine": "Gauge drops per play {drops} · mean density in drops {dropNps} NPS (overall {overallNps} NPS)",
+                "bpContextLabel": "Patterns before a BAD/POOR run",
+                "gaugeContextLabel": "Patterns in a gauge drop",
+                "soflanLine": "HI-SPEED adjusted on {share} of {events} soflans",
+                "fatigueLine": "Late-song stamina {value}",
+                "sampleLevel": {
+                    "high": "large sample",
+                    "medium": "medium sample",
+                    "low": "small sample",
+                    "insufficient": "not enough sample"
+                },
+                "itemSample": "{notes} notes · {charts} charts · {plays} plays",
+                "trend": "last 30 days {delta}",
+                "folderLink": "Practice folder",
+                "folderLinkLabel": "Make a practice folder for {name}",
+                "trainingLink": "Training chart",
+                "trainingLinkLabel": "Make a training chart for {name}",
+                "timingRow": "{deviation} (±{sd} ms, FAST {fast}%)"
+            },
+            "training": {
+                "title": "Make a training chart",
+                "loading": "Loading training charts",
+                "loadError": "Could not load training charts",
+                "usage": "{used} of {limit} training charts kept",
+                "fullTitle": "Your training chart storage is full",
+                "fullDescription": "Up to {limit, number} training charts are kept and none is deleted automatically. To make a new one, delete one you no longer use from the list below first.",
+                "created": "Training chart made: {title}",
+                "removed": "Training chart deleted",
+                "optionNotice": "This chart drills a lane or a hand. Turn off RANDOM-family options when you play it; an option moves the notes to other lanes, and the chart no longer trains the hand or lane it was made for.",
+                "limitRaced": "The training chart limit was reached somewhere else first. Delete one and make it again. The AI call may already have been used.",
+                "guide": {
+                    "intro": "A chart you make goes into your \"Training\" folder automatically, and the R-BMS client can download and play it right away. New charts arrive when the client fetches your folders (at start, at login, and on an F6 refresh).",
+                    "steps": "How to get it: on the client's song select, open the \"Training\" folder in MY FOLDERS, find the dimmed row, and press GET CHART. You can also copy the download address and fetch it yourself."
+                },
+                "list": {
+                    "title": "My training charts",
+                    "label": "My training charts",
+                    "emptyTitle": "No training charts yet",
+                    "emptyDescription": "Pick a weakness and an intensity above to make your first one.",
+                    "noFocus": "No weakness trained",
+                    "made": "Made {date}",
+                    "spec": "BPM {bpm} · {seconds, number} s · {notes} notes",
+                    "plays": "{count, plural, one {# play} other {# plays}}",
+                    "noBest": "No best EX",
+                    "best": "Best EX {ratio}",
+                    "copyUrl": "Copy the download address of {title}",
+                    "copied": "Copied the download address",
+                    "remove": "Delete {title}"
+                },
+                "form": {
+                    "label": "Make a training chart",
+                    "description": "Pick a weakness and the AI plans the sections; the server then lays the plan out as a one-minute 7KEYS chart. The AI is called once with your key, only when you press the button.",
+                    "loading": "Loading the weakness profile",
+                    "loadError": "Could not load the weakness profile",
+                    "linkedKeyMissing": "The weakness in the link is not in your profile now, or no chart can be made for it, so another item was picked.",
+                    "focusLabel": "Weakness to train",
+                    "autoFocus": "Automatic (the server picks)",
+                    "intensityLabel": "Intensity",
+                    "intensity": {
+                        "build": {
+                            "name": "BUILD",
+                            "description": "90-100% of the density where your EX gives out (read at the top 10% of the chart body's 2-second density): get used to the pattern itself."
+                        },
+                        "push": {
+                            "name": "PUSH",
+                            "description": "100-110% of the density where your EX gives out, the default. The density rises and falls like a real chart, and its densest moments go past your limit."
+                        },
+                        "over": {
+                            "name": "OVER",
+                            "description": "115-130% of the density where your EX gives out: go past your limit."
+                        }
+                    },
+                    "submit": "Make",
+                    "submitting": "Making",
+                    "pending": "The AI is planning the chart and the server is laying it out. This can take a few minutes, so keep this page open.",
+                    "created": "Training chart made: {title}",
+                    "openDetail": "View details"
+                },
+                "removal": {
+                    "title": "Delete training chart: {title}",
+                    "loading": "Counting what is deleted and what stays",
+                    "loadError": "Could not count what a delete takes away. Open this again in a moment.",
+                    "removes": "Deleted: {charts, plural, one {# training chart} other {# training charts}}, {folderItems, plural, one {# folder item} other {# folder items}} in your folders",
+                    "keeps": "Kept: {scores, plural, one {# play record} other {# play records}} of this chart, {traces, plural, one {# trace} other {# traces}}, {replays, plural, one {# replay} other {# replays}}, {patterns, plural, one {# chart pattern analysis} other {# chart pattern analyses}}",
+                    "keepsFiles": "Files the client has already downloaded stay too. A deleted training chart cannot be downloaded again.",
+                    "confirm": "Delete"
+                },
+                "edge": {
+                    "warmup": "Warm-up",
+                    "cooldown": "Cool-down"
+                },
+                "kind": {
+                    "stream": "Stream",
+                    "chord_stream": "Chord stream",
+                    "trill": "Trill",
+                    "stair": "Stairs",
+                    "jack": "Jack",
+                    "chord_jack": "Chord jack",
+                    "scratch_solo": "Scratch alone",
+                    "scratch_mixed": "Mixed with scratch",
+                    "scratch_run": "Scratch run",
+                    "ln_hold": "Hit while holding LN",
+                    "ln_release": "Hit after releasing LN",
+                    "burst": "Short burst",
+                    "rest": "Rest"
+                },
+                "laneHint": {
+                    "all": "All lanes",
+                    "left": "Left side",
+                    "right": "Right side",
+                    "center": "Center",
+                    "wide": "Wide spread",
+                    "adjacent": "Adjacent lanes"
+                },
+                "strip": {
+                    "hint": "A segment's width is its length, its height is the notes per second the laid-out chart really has, and the dashed line is the section's target NPS (the mean of the density curve over it). Colour shows the pattern kind. A chord counts each of its notes, so rows per second is nearer the speed your hands feel.",
+                    "listLabel": "Sections",
+                    "nps": "target {target} / actual {actual} NPS",
+                    "rps": "{rps} rows/s"
+                },
+                "trend": {
+                    "empty": "No play has trace data yet, so the section results cannot be drawn.",
+                    "listLabel": "EX trend by section",
+                    "sectionTitle": "Section {index} · {focus}",
+                    "chartLabel": "EX trend of section {index}. {summary}",
+                    "summary": "First {first} → last {last} ({plays, plural, one {# play} other {# plays}})",
+                    "noTrend": "No play to build a trend from",
+                    "noPoints": "No result for this section yet."
+                },
+                "beforeAfter": {
+                    "listLabel": "Before and after by weakness",
+                    "before": "Before it was made",
+                    "after": "Since it was made",
+                    "sample": "{notes} notes · {charts} charts",
+                    "afterSample": "{plays, plural, one {# play} other {# plays}} · {notes} notes · {charts} charts",
+                    "afterMissing": "Not enough plays to meet the sample conditions yet",
+                    "delta": "Change {delta}",
+                    "hint": "The value before is the weakness profile when the chart was made; the value since is measured again, with the same sample conditions, on the plays after it. With few plays the value swings a lot."
+                },
+                "corrections": {
+                    "label": "Values the server changed",
+                    "dropped": "dropped",
+                    "chart": "Whole chart",
+                    "section": "Section {index}",
+                    "field": {
+                        "focus_key": "weakness",
+                        "kind": "pattern kind",
+                        "base_bpm": "base BPM",
+                        "bpm_ratio": "BPM ratio",
+                        "weight": "section weight",
+                        "measures": "measures",
+                        "target_nps": "target NPS",
+                        "chord_size": "chord size",
+                        "scratch_ratio": "scratch ratio",
+                        "ln_ratio": "LN ratio",
+                        "level": "level within the range",
+                        "chord_fill": "notes per row (filled with chords)"
+                    }
+                },
+                "plays": {
+                    "label": "Plays of this training chart",
+                    "noEx": "No EX",
+                    "ex": "EX {ratio} ({score})",
+                    "noSections": "No section results",
+                    "coach": "Play coach"
+                },
+                "detail": {
+                    "title": "Training chart",
+                    "loading": "Loading the training chart",
+                    "notFoundTitle": "Training chart not found",
+                    "notFoundDescription": "It was deleted, or it is not a training chart of your account.",
+                    "backToList": "Training charts",
+                    "loadError": "Could not load the training chart",
+                    "copyUrl": "Copy download address",
+                    "copied": "Copied the download address",
+                    "remove": "Delete",
+                    "made": "Made",
+                    "spec": "Chart",
+                    "specValue": "BPM {bpm} · {seconds, number} s · {notes} notes",
+                    "playLevel": "PLAYLEVEL",
+                    "playsLabel": "My plays",
+                    "playsValue": "{count, plural, one {# play} other {# plays}}",
+                    "best": "Best EX {ratio}",
+                    "playLevelNote": "PLAYLEVEL is not a difficulty table level; it is the 2-second density (notes per second) the densest 10% of the chart body reach, as an integer.",
+                    "focus": "Weaknesses trained",
+                    "noFocus": "none",
+                    "advice": "AI advice",
+                    "getInGame": "Get it in the client: the \"Training\" folder in MY FOLDERS, the dimmed row, then GET CHART. You can also copy the download address and fetch it yourself.",
+                    "sectionsTitle": "Sections",
+                    "correctionsTitle": "Values the server changed in the AI's plan",
+                    "correctionsHint": "When a value the AI chose is outside the allowed range or does not suit the weakness, the server fixes it and lists it here.",
+                    "trendTitle": "EX trend by section",
+                    "trendHint": "Plays run in order (the oldest on the left) and each section shows how its EX ratio moved. On a section that drills a lane or a hand, plays with a RANDOM-family option are drawn faint and left out of the line.",
+                    "beforeAfterTitle": "Before and after",
+                    "beforeAfterEmpty": "No weakness value was kept to compare with.",
+                    "playsTitle": "Plays of this chart",
+                    "playsEmpty": "You have not played this training chart yet.",
+                    "playsShown": "Showing the latest {shown, number} plays ({total, number} in all, at most {max, number} are shown)"
+                }
+            },
+            "hubTab": {
+                "query": "Ask your records",
+                "profile": "Weakness profile",
+                "training": "Training charts",
+                "recommend": "Picks and practice folders",
+                "goals": "Goals",
+                "weekly": "Weekly summary",
+                "report": "Player report",
+                "habit": "Timing habits",
+                "gauge": "Gauge and options"
+            },
+            "queryField": {
+                "level": "Table level",
+                "lamp": "Lamp",
+                "ex_rate": "EX rate (%)",
+                "bp": "BP",
+                "played_at": "Play date",
+                "random": "Lane option",
+                "gauge": "Gauge",
+                "scratch_auto": "SCRATCH AUTO",
+                "title": "Song title",
+                "table": "Difficulty table",
+                "tag": "Pattern tag",
+                "training": "Training chart"
+            },
+            "queryValueHint": {
+                "level": "e.g. 12 or 10,11,12",
+                "lamp": "e.g. Hard or Easy,Normal",
+                "ex_rate": "e.g. 90 or 85.5",
+                "bp": "e.g. 10",
+                "played_at": "e.g. 2026-10-01",
+                "random": "e.g. Random or Off,Mirror",
+                "gauge": "e.g. Hard or Easy,Normal",
+                "scratch_auto": "true or false",
+                "title": "Text in the title",
+                "table": "e.g. insane1",
+                "tag": "e.g. trill or jack,stair",
+                "training": "true or false"
+            },
+            "queryOp": {
+                "eq": "is",
+                "ne": "is not",
+                "gte": "at least",
+                "lte": "at most",
+                "in": "is one of",
+                "contains": "contains"
+            },
+            "querySort": {
+                "played_at": "Play date",
+                "ex_rate": "EX rate",
+                "bp": "BP",
+                "level": "Level",
+                "lamp": "Lamp"
+            },
+            "queryIssue": {
+                "op_not_allowed": "This comparison cannot be used with this field",
+                "value_invalid": "The value could not be read",
+                "too_many_filters": "There are too many conditions"
+            },
+            "recommendKind": {
+                "failed": "Failed",
+                "unplayed": "Not played",
+                "lamp_up": "Lamp upgrade"
+            },
+            "offsetDirection": {
+                "earlier": "Raise it so notes appear earlier",
+                "later": "Lower it so notes appear later",
+                "keep": "Leave it as it is"
+            },
+            "greenDirection": {
+                "faster": "Faster (lower GREEN)",
+                "slower": "Slower (higher GREEN)",
+                "keep": "Leave it as it is"
+            },
+            "gaugeOutcome": {
+                "cleared": "Cleared",
+                "failed": "Failed",
+                "unknown": "Unknown"
+            },
+            "runEnd": {
+                "finished": "Played to the end",
+                "gauge_empty": "Ended with an empty gauge",
+                "left": "Left partway"
+            },
+            "compareReason": {
+                "no_other_play": "There is no other play of this song.",
+                "note_layout_differs": "The LN type or SCRATCH AUTO differs, so the note counts of the segments do not match. Only the judgment totals are compared.",
+                "rival_not_sharing": "You and this rival do not share segment summaries. You must be rivals of each other and the rival must turn sharing on. Only the public judgment totals are compared.",
+                "rival_no_trace": "This rival's play of this song has no per-note data. Only the public judgment totals are compared.",
+                "rival_no_record": "This rival has no public record of this song, so there is no play to compare.",
+                "not_a_rival": "This player is not in your rival list."
+            },
+            "providerNote": {
+                "anthropic": "Register a Claude API key (Console or Platform). Signing in with a subscription is not supported.",
+                "openai": "Register an OpenAI API key. You choose the model yourself from the model list, which also shows the codex models.",
+                "ollama": "Register an Ollama Cloud API key. Its output format is not guaranteed, so an interpretation can fail and you may have to request it again."
+            }
+        },
+        "folder": {
+            "error": {
+                "notFound": "The folder could not be found. It may have been deleted elsewhere.",
+                "nameTaken": "A folder with the same name already exists.",
+                "limitExceeded": "You are over the limit. You can keep up to {folders, number} folders, {itemsPerFolder, number} charts per folder and {itemsPerUser, number} charts in total.",
+                "rateLimited": "Too many requests. Please try again shortly."
+            },
+            "formError": {
+                "controlCharacter": "Line breaks and control characters are not allowed.",
+                "nameTooLong": "The name can be up to {nameMax} characters.",
+                "nameRequired": "Enter a name.",
+                "descriptionTooLong": "The description can be up to {descriptionMax} characters.",
+                "noteTooLong": "The note can be up to {noteMax} characters."
+            },
+            "meta": {
+                "name": "Name",
+                "nameHint": "The name shown on the R-BMS song select screen. Up to {max} characters, and it must not match another folder.",
+                "description": "Description (optional)",
+                "descriptionHint": "One line, up to {max} characters. {length} / {max}"
+            },
+            "note": {
+                "title": "Edit note",
+                "apply": "Apply",
+                "label": "Note",
+                "hint": "Up to {max} characters. Press the save button for it to take effect."
+            },
+            "searchResult": {
+                "add": "Add",
+                "added": "Added",
+                "addAria": "Add {title}"
+            },
+            "chartRow": {
+                "new": "New",
+                "note": "Note: {note}",
+                "moveUp": "Move {title} up",
+                "moveDown": "Move {title} down",
+                "menu": "{title} menu",
+                "remove": "Remove {title}",
+                "moveTop": "Move to top",
+                "moveBottom": "Move to bottom",
+                "editNote": "Edit note",
+                "download": "Download {title}",
+                "downloadText": "Download"
+            },
+            "conflict": {
+                "title": "This folder was edited somewhere else first",
+                "summary": "The folder on the server was edited at {updatedAt} and has {count, plural, one {# song} other {# songs}}.",
+                "differences": "Differences from this screen: {list}.",
+                "same": "The song list is the same as on this screen.",
+                "onlyServer": "{count, plural, one {# song} other {# songs}} only on the server",
+                "onlyMine": "{count, plural, one {# song} other {# songs}} only on this screen",
+                "order": "Song order",
+                "name": "Name (server: {name})",
+                "description": "Description",
+                "useServer": "Load the server's version (discard my changes)",
+                "overwrite": "Overwrite with my changes"
+            },
+            "guide": {
+                "title": "View in R-BMS",
+                "body": "When you sign in to R-BMS, these folders appear in the same order under MY FOLDERS on the song select screen. R-BMS only reads them, so edit them here.",
+                "link": "See how to connect"
+            },
+            "listItem": {
+                "updated": "Edited {date}",
+                "noDescription": "No description",
+                "moveUp": "Move {name} up",
+                "moveDown": "Move {name} down",
+                "menu": "{name} menu",
+                "editMeta": "Edit name and description",
+                "delete": "Delete folder"
+            },
+            "tableImport": {
+                "title": "Import from a table",
+                "description": "Appends the songs of the chosen levels to the end of the list. Press the save button for it to take effect in R-BMS.",
+                "submitCount": "Add {count, plural, one {# song} other {# songs}}",
+                "submit": "Add",
+                "table": "Difficulty table",
+                "levels": "{name} levels",
+                "clearAll": "Clear all",
+                "selectAll": "Select all",
+                "chooseLevels": "Choose the levels to import.",
+                "summaryAdd": "Adding {count, plural, one {# song} other {# songs}}",
+                "summaryDuplicates": "({count, plural, one {# song} other {# songs}} already in the folder excluded)",
+                "overflow": "The folder has room for {capacity, plural, one {# more song} other {# more songs}}. Choose fewer levels to remove {overflow, plural, one {# song} other {# songs}}."
+            }
+        },
+        "table": {
+            "chartCard": {
+                "untitled": "No title"
+            },
+            "chartRecord": {
+                "signInPrompt": "Sign in to see your lamps and scores.",
+                "signIn": "Sign in",
+                "loading": "Loading your record",
+                "noRecord": "You have no record on this chart yet.",
+                "maxCombo": "Max combo",
+                "playedAt": "Recorded at"
+            },
+            "externalLink": "external site, new tab",
+            "filter": {
+                "level": "Level",
+                "fromLevel": "From level",
+                "toLevel": "To level",
+                "lamp": "Lamp",
+                "sort": "Sort"
+            },
+            "levelJump": "Jump to level",
+            "levelSection": {
+                "count": "{total, plural, one {# song} other {# songs}}",
+                "countShown": "{shown, number} / {total, plural, one {# song} other {# songs}}",
+                "playedOfTotal": "Played {played, number} of {total, plural, one {# song} other {# songs}}",
+                "matching": "{shown, plural, one {# song matches} other {# songs match}} the filter",
+                "condition": "Matching {shown, number}"
+            },
+            "loading": "Loading difficulty table",
+            "progress": {
+                "title": "My progress",
+                "collapse": "Collapse",
+                "byLevel": "By level",
+                "playedSongs": "Songs played",
+                "lampByLevel": "Lamp distribution by level"
+            },
+            "snapshotCard": {
+                "levelCount": "{count, plural, one {# level} other {# levels}}",
+                "updated": "updated {date}",
+                "played": "played",
+                "recordsFailed": "Could not load your records.",
+                "signInPrompt": "Sign in to see your progress."
+            },
+            "source": {
+                "ariaLabel": "Table source",
+                "label": "Source",
+                "originalTable": "Original table",
+                "fetchedAt": "Content retrieved {date}",
+                "checkedAt": "Last checked {date}"
+            }
+        },
+        "course": {
+            "source": {
+                "label": "Source",
+                "originalTable": "Original table",
+                "receivedOn": "Content retrieved {date} (KST)",
+                "officialFile": "Course definition: official course file from {maker} ({file})",
+                "received": "retrieved {date}",
+                "officialPage": "Official page",
+                "constraints": "Constraints and trophies",
+                "constraintReceived": "(retrieved {date})",
+                "dpNote": "The constraints and trophies of a DP course are the SP values of the same dan (there is no source for DP values)."
+            }
+        },
+        "dan": {
+            "displayed": "Displayed dan",
+            "assisted": "Dan earned with assist (A-Dan)"
+        },
+        "lamp": {
+            "distribution": {
+                "played": "Charts played",
+                "rate": "Play rate"
+            }
+        },
+        "dashboard": {
+            "profile": {
+                "title": "Profile",
+                "loading": "Loading profile",
+                "loadError": "Could not load your profile.",
+                "rank": "Overall rank",
+                "rankValue": "{position, number} of {total, number}",
+                "rankNone": "Unranked",
+                "lastPlayed": "Last played",
+                "neverPlayed": "No plays yet",
+                "myPage": "My page",
+                "settings": "Settings"
+            },
+            "summary": {
+                "title": "Play summary",
+                "loading": "Loading play summary",
+                "loadError": "Could not load the play summary.",
+                "empty": "No plays have been submitted yet. They will pile up here once you play with the client.",
+                "guideButton": "How to connect",
+                "totalPlays": "Total plays",
+                "playedCharts": "Played charts",
+                "clearedCharts": "Cleared charts",
+                "clearRate": "Clear rate {rate}",
+                "hardOrBetter": "HARD or better",
+                "fullComboOrBetter": "FULL COMBO or better",
+                "playTime": "Play time (30 days)",
+                "activeDays": "{days, plural, one {# active day} other {# active days}}",
+                "streak": "Play streak",
+                "days": "{days, plural, one {# day} other {# days}}",
+                "bestStreak": "Best in the last year: {days, plural, one {# day} other {# days}}",
+                "thisWeek": "Plays this week"
+            },
+            "lamp": {
+                "title": "Lamps",
+                "loading": "Loading lamps",
+                "loadError": "Could not load lamps.",
+                "empty": "No charts played yet.",
+                "clearedLabel": "Cleared charts",
+                "clearRate": "Clear rate",
+                "scratchAuto": "Includes {count, plural, one {# SCRATCH AUTO chart} other {# SCRATCH AUTO charts}}",
+                "gradeTitle": "DJ rank distribution",
+                "gradeLoading": "Loading the DJ rank distribution",
+                "gradeLoadError": "Could not load the DJ rank distribution.",
+                "gradeLabel": "Charts per DJ rank",
+                "gradeNote": "Counts the best record of each chart. Charts without a known note count are left out."
+            },
+            "tableProgress": {
+                "title": "Progress by table",
+                "tableLabel": "Choose a difficulty table",
+                "tables": {
+                    "insane1": "★ 発狂BMS",
+                    "stellaSt": "Stella",
+                    "stellaSl": "Satellite"
+                },
+                "loading": "Loading table progress",
+                "loadError": "Could not load table progress.",
+                "empty": "This table has no charts.",
+                "playedLabel": "Played charts",
+                "levelsLabel": "Lamp distribution by level",
+                "columnLevel": "Level",
+                "columnLamps": "Lamps",
+                "columnPlayed": "Played/Total",
+                "columnCleared": "Cleared"
+            },
+            "calendar": {
+                "title": "Activity",
+                "calendarTitle": "Play calendar",
+                "calendarLoading": "Loading the play calendar",
+                "calendarLoadError": "Could not load the play calendar.",
+                "calendarEmpty": "There are no plays to show on the calendar.",
+                "calendarLabel": "Play calendar of the last {days, number} days: {activeDays, plural, one {# active day} other {# active days}}, {plays, plural, one {# play} other {# plays}}",
+                "cellLabel": "{date} · {plays, plural, one {# play} other {# plays}}",
+                "less": "Less",
+                "more": "More",
+                "streak": "Play streak",
+                "bestStreak": "Best in this period",
+                "activeDays": "Active days",
+                "totalPlays": "Total plays",
+                "days": "{days, plural, one {# day} other {# days}}",
+                "playTimeTitle": "Daily play time",
+                "playTimeLoading": "Loading daily play time",
+                "playTimeLoadError": "Could not load daily play time.",
+                "playTimeEmpty": "No recent days with plays.",
+                "barLabel": "{date} · est. {time}",
+                "playTimeLabel": "Daily play time over the last {days, number} days",
+                "playTimeTotal": "Total over the last {days, number} days: {time}",
+                "playTimeNote": "Estimated from the gaps between plays (Korean time)."
+            },
+            "recent": {
+                "title": "Recent plays",
+                "viewAll": "View all",
+                "loading": "Loading recent plays",
+                "loadError": "Could not load recent plays.",
+                "empty": "No plays yet.",
+                "listLabel": "Recent plays",
+                "training": "TRAINING",
+                "coach": "Play coach",
+                "note": "All plays are shown newest first, whether or not they count toward rankings. A-SCR marks records played with SCRATCH AUTO."
+            },
+            "danCourse": {
+                "title": "Dan & courses",
+                "viewCourses": "View courses",
+                "danTitle": "Dan",
+                "danLoading": "Loading dan",
+                "danLoadError": "Could not load dan.",
+                "danLabel": "Displayed dan per system",
+                "danHidden": "Hidden",
+                "danNone": "No dan earned",
+                "danAcquired": "Earned {count, number}",
+                "courseTitle": "Course progress",
+                "courseLoading": "Loading course progress",
+                "courseLoadError": "Could not load course progress.",
+                "courseEmpty": "No courses played yet.",
+                "groupsLabel": "Cleared courses per group",
+                "groupDescription": "{group}: {cleared, number} cleared, {played, number} played, {total, number} total",
+                "recentLabel": "Recent course records"
+            },
+            "weakness": {
+                "title": "Weaknesses",
+                "viewProfile": "View weakness profile",
+                "loading": "Loading the weakness profile",
+                "loadError": "Could not load the weakness profile.",
+                "empty": "No plays have been analysed yet. Play 7KEYS SP with the new client to see your weaknesses.",
+                "noWeakness": "No weakness has enough evidence yet.",
+                "listLabel": "Top weaknesses",
+                "densityTitle": "Density limit",
+                "densityCaption": "Comfortable density {comfort} · EX limit {limit}"
+            },
+            "training": {
+                "title": "Training charts",
+                "make": "Make a training chart",
+                "usage": "{used}/{limit}",
+                "loading": "Loading training charts",
+                "loadError": "Could not load training charts.",
+                "empty": "No training charts yet.",
+                "listLabel": "Recent training charts",
+                "noFocus": "No weakness trained",
+                "plays": "{count, plural, one {# play} other {# plays}}"
+            },
+            "week": {
+                "title": "This week",
+                "inProgress": "In progress",
+                "viewAll": "Weekly summary",
+                "loading": "Loading this week",
+                "loadError": "Could not load this week.",
+                "plays": "Plays",
+                "activeDays": "Active days",
+                "lampUps": "Lamp upgrades",
+                "newClears": "First clears",
+                "versusPrevious": "{delta} vs. last week",
+                "challengeTitle": "Next challenges",
+                "challengeLoading": "Loading the next challenges",
+                "challengeLoadError": "Could not load the next challenges.",
+                "challengeEmpty": "No charts to suggest yet.",
+                "challengeLabel": "Next challenge charts",
+                "kind": {
+                    "failed": "Failed chart",
+                    "unplayed": "Unplayed chart",
+                    "lamp_up": "Lamp upgrade"
+                }
+            },
+            "goal": {
+                "title": "Goals",
+                "manage": "Manage",
+                "loading": "Loading goals",
+                "loadError": "Could not load goals.",
+                "empty": "No active goals.",
+                "create": "Create a goal",
+                "listLabel": "Active goals",
+                "done": "Done",
+                "progressLabel": "Progress of {label}",
+                "more": "{count, plural, one {# more goal} other {# more goals}}"
+            },
+            "rival": {
+                "title": "Rivals",
+                "manage": "Manage",
+                "loading": "Loading rivals",
+                "loadError": "Could not load rivals.",
+                "empty": "You have no rivals yet.",
+                "add": "Add a rival",
+                "versusTitle": "Head to head",
+                "versusLabel": "Wins and losses on common charts per rival",
+                "noCommon": "No common charts",
+                "versusDescription": "{name}: {wins, number} wins, {draws, number} draws, {losses, number} losses over {common, number} common charts",
+                "versusNote": "Compares the EX SCORE of each chart's best record. Shown as wins-draws-losses.",
+                "recentTitle": "Rivals' recent plays",
+                "recentEmpty": "Your rivals have no recent plays.",
+                "recentLabel": "Rivals' recent plays",
+                "overtakeTitle": "Charts a rival took from you",
+                "overtakeNote": "Charts where a rival passed your best score in the last 30 days. Take one back and it leaves the list.",
+                "overtakeLabel": "Charts where a rival passed your score",
+                "overtakeScore": "{rival, number} vs {own, number}"
+            },
+            "folderReplay": {
+                "title": "Folders & replays",
+                "folderTitle": "Recently edited folders",
+                "viewFolders": "My folders",
+                "folderLoading": "Loading folders",
+                "folderLoadError": "Could not load folders.",
+                "folderEmpty": "You have no folders.",
+                "folderLabel": "Recently edited folders",
+                "itemCount": "{count, plural, one {# song} other {# songs}}",
+                "replayTitle": "Recent replays",
+                "replayLoading": "Loading replays",
+                "replayLoadError": "Could not load replays.",
+                "replayEmpty": "No replays uploaded.",
+                "replayLabel": "Recent replays"
+            },
+            "aiStatus": {
+                "title": "AI status",
+                "settings": "AI settings",
+                "keyLoading": "Loading AI key status",
+                "keyLoadError": "Could not load AI key status.",
+                "keyRegistered": "Registered keys: {providers}",
+                "keyMissing": "No AI key is registered.",
+                "keyRegister": "Register a key",
+                "usageLoading": "Loading AI usage",
+                "usageLoadError": "Could not load AI usage.",
+                "todayCalls": "Calls today",
+                "callsUnit": "calls",
+                "monthTokens": "Tokens this month",
+                "tokensUnit": "tokens",
+                "habitTitle": "Judge habits",
+                "habitLoading": "Loading judge habits",
+                "habitLoadError": "Could not load judge habits.",
+                "habitLine": "FAST {fastShare} · mean offset {meanOffset} · offset suggestion: {suggestion}",
+                "offsetDirection": {
+                    "earlier": "Raise it so notes appear earlier",
+                    "later": "Lower it so notes appear later",
+                    "keep": "Keep it as is"
+                },
+                "offsetShift": "{direction} ({shift})",
+                "gaugeTitle": "Gauge advice",
+                "gaugeLoading": "Loading gauge advice",
+                "gaugeLoadError": "Could not load gauge advice.",
+                "gaugeLine": "Gauge that would have cleared the most failed plays: {gauge} ({plays, plural, one {# play} other {# plays}})",
+                "gaugeNone": "No failed play could have been cleared with another gauge."
+            },
+            "community": {
+                "title": "Server activity",
+                "serverLine": "{charts} charts · {players} players · {scores} submissions",
+                "loading": "Loading server activity",
+                "loadError": "Could not load server activity.",
+                "empty": "No records have been submitted yet.",
+                "listLabel": "Recent server activity",
+                "note": "Only submissions that count toward rankings are shown. A-SCR marks plays made with SCRATCH AUTO."
+            }
+        }
+    },
+    "server": {
+        "error": {
+            "VALIDATION_ERROR": "The request is not in a valid format.",
+            "UNAUTHORIZED": "Authentication is required.",
+            "FORBIDDEN": "You do not have permission.",
+            "NOT_FOUND": "The requested resource could not be found.",
+            "RATE_LIMITED": "Too many requests. Please try again in a moment.",
+            "SERVICE_NOT_CONFIGURED": "This feature is not set up on the server.",
+            "INTERNAL_ERROR": "An internal server error occurred.",
+            "IR_CHART_NOT_FOUND": "The chart could not be found.",
+            "IR_CHART_BLOCKED": "This chart is not accepted for the rankings.",
+            "IR_PLAYER_NOT_FOUND": "The player could not be found.",
+            "IR_SCORE_NOT_FOUND": "The score could not be found.",
+            "IR_REPLAY_NOT_FOUND": "The replay could not be found.",
+            "IR_SETTING_NOT_FOUND": "The settings blob could not be found.",
+            "IR_COURSE_NOT_FOUND": "The course could not be found.",
+            "IR_TABLE_NOT_FOUND": "The difficulty table could not be found.",
+            "IR_FOLDER_NOT_FOUND": "The folder could not be found.",
+            "IR_FOLDER_NAME_TAKEN": "A folder with the same name already exists.",
+            "IR_FOLDER_LIMIT_EXCEEDED": "The folder limit has been exceeded.",
+            "IR_FOLDER_CONFLICT": "This folder was changed somewhere else first. Please reload it.",
+            "IR_ACCOUNT_EXISTS": "This account already exists.",
+            "IR_PAYLOAD_TOO_LARGE": "The request body is larger than allowed.",
+            "IR_API_VERSION_UNSUPPORTED": "This api_version is not supported.",
+            "IR_CHART_PATTERN_INVALID": "The chart pattern does not match the requested chart.",
+            "IR_TRACE_MISMATCH": "The judgment trace does not match the score record it is linked to.",
+            "AI_CREDENTIAL_NOT_FOUND": "No AI key is registered. Please register a key in Settings.",
+            "AI_CREDENTIAL_INVALID": "The AI key is wrong or has been revoked. Please register it again in Settings.",
+            "AI_PROVIDER_FORBIDDEN": "The AI provider blocked requests from this key. Check the key's permissions or its model access.",
+            "AI_MODEL_UNAVAILABLE": "The selected AI model does not exist or is no longer offered. Please choose a model again in Settings.",
+            "AI_PROVIDER_BAD_REQUEST": "The AI provider did not accept the request. Choose another model or try again in a moment.",
+            "AI_PROVIDER_QUOTA": "The AI provider account has reached its balance or spending limit.",
+            "AI_PROVIDER_RATE_LIMITED": "The AI provider is holding back requests for now. Please try again in a moment.",
+            "AI_PROVIDER_UNAVAILABLE": "Could not connect to the AI provider. Please try again in a moment.",
+            "AI_PROVIDER_REFUSED": "The AI model refused to answer.",
+            "AI_OUTPUT_TRUNCATED": "The AI output reached its limit and was cut off.",
+            "AI_OUTPUT_INVALID": "The AI output was not in a valid format, so no interpretation could be made.",
+            "AI_USAGE_LIMIT": "The AI usage limit has been reached.",
+            "AI_NOT_ENOUGH_DATA": "There are not enough records to interpret yet. The AI was not called.",
+            "TRAINING_CHART_NOT_FOUND": "The training chart was not found.",
+            "TRAINING_CHART_LIMIT": "No more training charts can be kept. Delete a training chart first.",
+            "TRAINING_FOLDER_UNAVAILABLE": "The training folder cannot be made. Delete a folder and try again.",
+            "METHOD_NOT_ALLOWED": "This method is not allowed.",
+            "SERVICE_UNAVAILABLE": "The server is under maintenance. Please try again shortly.",
+            "SESSION_NOT_FRESH": "You signed in too long ago. Please sign in again.",
+            "GAME_ACCOUNT_REQUIRED": "Link your game account first.",
+            "GAME_ACCOUNT_LINKED": "An account is already linked, so this one cannot be linked.",
+            "GAME_PASSWORD_REQUIRED": "Set a game password first."
+        },
+        "httpError": "The request failed ({status})"
+    }
+}

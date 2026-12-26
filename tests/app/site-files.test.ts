@@ -8,6 +8,7 @@ const ROOT_LAYOUT_FOLDERS: Partial<Record<string, string>> = {
     'iidx-rank': '[locale]/',
     'mail': '[locale]/',
     'portfolio': '[locale]/',
+    'rbms': '[locale]/',
     'resume': '[lang]/',
     'scan-cropper': '[locale]/',
     'trip': '[locale]/',

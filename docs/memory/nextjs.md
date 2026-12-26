@@ -10,7 +10,7 @@
 
 ## 리포트
 
-사이트 15개가 앱 하나를 쓰므로 `next.config.ts` 의 설정은 모든 사이트에 걸린다. 오류 없이 조용히 틀어지는 것을 모았다. 결정과 이유는 [앱 하나로 합친 결정](../acknowledge/2026-12-25-single-app.md)에, 주소와 컨테이너의 자세한 내용은 [구조 문서](./single-app/structure.md)에 있다.
+사이트 16개가 앱 하나를 쓰므로 `next.config.ts` 의 설정은 모든 사이트에 걸린다. 오류 없이 조용히 틀어지는 것을 모았다. 결정과 이유는 [앱 하나로 합친 결정](../acknowledge/2026-12-25-single-app.md)에, 주소와 컨테이너의 자세한 내용은 [구조 문서](./single-app/structure.md)에 있다.
 
 ## 그리기
 
@@ -18,7 +18,7 @@
 - 공개 내용은 서버가 완성된 HTML 로 보낸다. 보는 사람에 따라 달라지는 조각만 브라우저에서 그리고 같은 크기의 자리를 둔다.
 - 빌드 때 만든 화면은 서버를 다시 시작하면 빌드 때의 값으로 돌아간다. 태그나 경로로 갱신하는 데이터를 읽는 화면은 `connection()` 을 먼저 기다려 요청 때 그린다. 빌드가 hub 나 DB 를 부르는 것도 막는다.
 - 주소마다 처음 요청될 때 만들어 저장하려면 `generateStaticParams` 가 빈 배열을 돌려주게 한다. 값이 정해져 있으면 `dynamicParams = false` 를 함께 둔다. 없으면 만들어 낸 주소의 404 도 하나씩 저장된다.
-- iidx-rank, mail, portfolio, trip 의 화면에는 `generateStaticParams` 를 두지 않는다. 요청 머리글로 문구를 고르므로 실행할 때 500 이 난다.
+- iidx-rank, mail, portfolio, rbms, trip 의 화면에는 `generateStaticParams` 를 두지 않는다. 요청 머리글로 문구를 고르므로 실행할 때 500 이 난다.
 - 저장하는 화면에 `dynamic = 'error'` 를 두면 누군가 쿠키나 머리글을 읽는 코드를 넣었을 때 바로 실패한다.
 - `export const revalidate` 는 숫자를 그대로 적는다. 상수나 계산식은 읽지 못한다.
 - 저장하는 화면의 갱신 주기는 화면, layout, 안에서 부른 `fetch` 의 `revalidate` 가운데 가장 짧은 값이다. 화면에 3600을 적어도 `fetchPublic` 의 기본값 300이 이긴다.

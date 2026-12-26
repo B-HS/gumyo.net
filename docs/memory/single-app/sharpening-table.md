@@ -159,6 +159,7 @@
 | `src/features/app-shell/page-frame.tsx` | 없음 | `VirtualScroll`, `PageFrameBar`, `PageBarBack` | 제목 막대, 도구 줄, 스크롤 본문, 하단 바를 묶는 화면 틀이 없다. 본문 끝의 1px 를 잘라 하단 바의 위 선과 겹치지 않게 한다 |
 | `src/features/app-shell/sidebar-nav.tsx` | `Sidebar` | `SidebarNavLink` | 이름 있는 `nav` 와 하위 메뉴의 켜짐 판정을 더한다 |
 | `src/features/app-shell/sidebar-nav-link.tsx` | `SidebarNavItem` | `SidebarNavItem`, `Tooltip`, `CountText` | 접힌 항목의 `title` 은 초점에서 보이지 않아 비우고 `Tooltip` 을 쓴다. 개수는 0 을 흐리게 하고 천 단위를 끊으려고 `CountText` 로 이름 칸 안에 넣는다. `trailing` 으로 옮길 수 있다 |
+| `src/features/app-shell/shell-sidebar-portal.tsx` | 없음 | 없음 | 화면의 패널을 사이드바의 메뉴 아래에 그린다. 휴대폰의 메뉴가 닫혀 있으면 그리지 않는다 |
 | `src/features/app-shell/sidebar-footer.tsx` | `Sidebar` 의 `footer` | `ThemeButton`, `LocaleDropdown` | `footer` 는 자리만 준다. 접으면 40px 칸을 세로로 쌓는다 |
 | `src/features/account-menu/account-menu.tsx` | `DropdownMenu` | `DropdownMenu`, `Button` `bar-sm`, `Spinner`, `UserAvatar` | 계정 메뉴 컴포넌트가 없다 |
 | `src/features/account-menu/account-summary.tsx` | `DropdownMenuLabel` | `UserAvatar` | `DropdownMenuLabel` 은 이름과 이메일을 대문자로 바꾼다 |

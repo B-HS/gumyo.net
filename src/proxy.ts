@@ -65,6 +65,7 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
         dottedPagePattern,
         hasNonce = false,
         hubApiPrefix,
+        hubFilePattern,
         isHubAuthForwarded = false,
         resolveLocale,
         rewrites = [],
@@ -74,6 +75,9 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
     if (pathname === SITES_ROOT || pathname.startsWith(`${SITES_ROOT}/`) || !isDecodable(pathname)) return rewriteToNotFound(request)
     if (hubApiPrefix !== undefined && API_ROOT.test(pathname)) {
         return NextResponse.rewrite(createServerHubUrl(`${pathname.replace(API_ROOT, hubApiPrefix)}${search}`))
+    }
+    if (hubApiPrefix !== undefined && hubFilePattern?.test(pathname)) {
+        return NextResponse.rewrite(createServerHubUrl(`${hubApiPrefix}${pathname}${search}`))
     }
     if (pathname !== '/' && pathname.endsWith('/')) {
         return NextResponse.redirect(createUrl(request, `/${pathname.replace(OUTER_SLASHES, '')}`), PERMANENT_REDIRECT)

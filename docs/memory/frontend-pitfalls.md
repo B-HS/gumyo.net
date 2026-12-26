@@ -18,7 +18,7 @@ Next.js 와 관계없이 화면 코드에서 되풀이되는 함정이다. 공�
 ## 테마와 브라우저에만 있는 값
 
 - next-themes 의 값은 서버에 없다. 첫 그림에서 그 값으로 아이콘을 고르면 hydration 오류가 난다. `theme-button.tsx` 처럼 `use-is-hydrated.ts` 로 확인하기 전에는 같은 크기의 빈 칸을 그린다. 두 아이콘을 모두 그리고 `dark:` 로 바꿔도 된다.
-- 테마의 저장 이름은 `theme` 이고 iidx-rank 만 `iidx-rank-theme` 다. 방문자의 브라우저에 남은 값이라 바꾸면 고른 테마가 풀린다. 사이트마다의 다른 저장 이름과 쿠키는 사이트 문서에 있다.
+- 테마의 저장 이름은 `theme` 이고 iidx-rank 는 `iidx-rank-theme`, rbms 는 `rbms-theme` 다. 방문자의 브라우저에 남은 값이라 바꾸면 고른 테마가 풀린다. 사이트마다의 다른 저장 이름과 쿠키는 사이트 문서에 있다.
 - `localStorage` 의 값도 같다. `use-stored-value.ts` 로 읽으면 서버의 값으로 먼저 그리고 나서 바뀐다.
 - 그리는 중에 `new Date()` 로 오늘을 구하지 않는다. 서버와 브라우저의 날짜가 다를 수 있다.
 - 화면 폭을 JavaScript 와 CSS 에서 함께 나누면 경계를 겹치지 않게 한다. `md:` 는 768px 부터이므로 모바일은 767px 까지다. 질의는 `src/shared/constants/media-query.ts` 에 모은다.

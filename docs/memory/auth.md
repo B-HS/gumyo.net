@@ -1,10 +1,11 @@
 # 로그인
 
-사이트는 두 가지 방식으로 로그인한다. 한 사이트의 로그인은 다른 방식의 사이트에 이어지지 않는다.
+사이트는 세 가지 방식으로 로그인한다. 한 사이트의 로그인은 다른 방식의 사이트에 이어지지 않는다.
 
 | 방식 | 사이트 | `/api/auth/*` 가 가는 곳 | 계정이 있는 곳 |
 | --- | --- | --- | --- |
 | hub 세션 | blog, calendar, gumyo, mail, resume, rirekisyo, storage, trender | proxy 가 hub 로 넘긴다 | hub |
+| hub 의 사이트 세션 | rbms | `/api/*` 를 모두 hub 의 `/api/rbms/*` 로 넘긴다 | hub 사용자와 게임 계정. [규칙](./sites/rbms.md) |
 | 자체 better-auth | iidx-rank, trip | 이 앱의 route | 사이트의 DB |
 | 없음 | badge, keyboard-studio, luck, portfolio, scan-cropper | 없음 | 없음 |
 

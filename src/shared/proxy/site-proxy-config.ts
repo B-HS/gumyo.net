@@ -19,6 +19,8 @@ type SiteProxyConfig = {
     isHubAuthForwarded?: boolean
     /** Sends every `/api/*` request of the site to this path of the hub, the login and `/api/health` included. Do not combine it with `isHubAuthForwarded`, which is for the hub login. */
     hubApiPrefix?: `/api/${string}`
+    /** Paths outside `/api` that the hub answers as well. They go below `hubApiPrefix` as they are. */
+    hubFilePattern?: RegExp
     hasNonce?: boolean
     hasSubdomainsOutsideApp?: boolean
     /** Whether the pages of the site manage users through the login API of the hub. */
@@ -110,6 +112,25 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         }),
     },
     'portfolio': { resolveLocale: createPrefixedLocaleRewriter('portfolio') },
+    'rbms': {
+        hubApiPrefix: '/api/rbms',
+        hubFilePattern: /^\/tables\/[\w-]+\/(?:header|data)\.json$/,
+        resolveLocale: createLocaleRewriter({ routing }),
+        session: {
+            sessionCookieName: 'rbms.session',
+            protectedPatterns: [/^\/(?:settings|admin|folders|ai)(?:\/|$)/],
+            loginPath: '/login',
+        },
+        getResponseHeaders: () => ({
+            'Content-Security-Policy': createContentSecurityPolicy({
+                script: PAGE_SCRIPT_SOURCES,
+                style: [INLINE],
+                img: ['data:', 'blob:'],
+                connect: [],
+                font: ['data:'],
+            }),
+        }),
+    },
     'resume': { isHubAuthForwarded: true },
     'rirekisyo': {
         isHubAuthForwarded: true,

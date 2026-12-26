@@ -1,0 +1,102 @@
+const DASHBOARD_KEY = ['dashboard'] as const
+const AI_KEY = ['ai'] as const
+
+export const RBMS_QUERY_KEY = {
+    AUTH: { SESSION: ['auth', 'session'] },
+    ACCOUNT: { ALL: ['account'] },
+    CHART: {
+        LEADERBOARD: (hash: string, params: object) => ['chart', 'leaderboard', hash, params] as const,
+        SEARCH: (params: object) => ['chart', 'search', params] as const,
+    },
+    PLAYER: {
+        PROFILE: (playerId: string) => ['player', 'profile', playerId] as const,
+        RECENT: (playerId: string, params: object) => ['player', 'recent', playerId, params] as const,
+        STATS: (playerId: string) => ['player', 'stats', playerId] as const,
+        RATING: (playerId: string) => ['player', 'rating', playerId] as const,
+        PLAY_DAYS: (playerId: string) => ['player', 'play-days', playerId] as const,
+        RIVALS: (playerId: string) => ['player', 'rivals', playerId] as const,
+    },
+    REPLAY: { DETAIL: (replayId: string) => ['replay', replayId] as const },
+    COURSE: {
+        META: (courseHash: string) => ['course', 'meta', courseHash] as const,
+        RANKING: (courseHash: string, params: object) => ['course', 'ranking', courseHash, params] as const,
+        CATALOG: ['course', 'catalog'],
+        CATALOG_ENTRY: (courseHash: string) => ['course', 'catalog', courseHash] as const,
+    },
+    DAN: { MINE: ['dan', 'mine'] },
+    TABLE: {
+        LIST: ['table', 'list'],
+        DETAIL: (tableId: string) => ['table', 'detail', tableId] as const,
+    },
+    TABLE_SNAPSHOT: {
+        LIST: ['table-snapshot', 'list'],
+        DETAIL: (tableId: string) => ['table-snapshot', 'detail', tableId] as const,
+        ALL_RECORDS: ['table-snapshot', 'records'],
+        RECORDS: (tableId: string, userId: string) => ['table-snapshot', 'records', tableId, userId] as const,
+    },
+    FOLDER: {
+        ALL: ['folder'],
+        LIST: ['folder', 'list'],
+        DETAIL: (folderId: string) => ['folder', 'detail', folderId] as const,
+        ALL_CONTAINING: ['folder', 'containing'],
+        CONTAINING: (md5: string) => ['folder', 'containing', md5] as const,
+    },
+    STATS: { SUMMARY: ['stats', 'summary'] },
+    ACTIVITY: { RECENT: (limit: number) => ['activity', 'recent', limit] as const },
+    LEADERBOARD: {
+        ALL: ['leaderboard'],
+        PLAYERS: (params: object) => ['leaderboard', 'players', params] as const,
+    },
+    DASHBOARD: {
+        ALL: DASHBOARD_KEY,
+        OVERVIEW: [...DASHBOARD_KEY, 'overview'],
+        CALENDAR: (days: number) => [...DASHBOARD_KEY, 'calendar', days] as const,
+        TABLE_PROGRESS: (tableId: string) => [...DASHBOARD_KEY, 'table-progress', tableId] as const,
+        COURSES: [...DASHBOARD_KEY, 'courses'],
+        RIVALS: (limit: number) => [...DASHBOARD_KEY, 'rivals', limit] as const,
+        REPLAYS: (limit: number) => [...DASHBOARD_KEY, 'replays', limit] as const,
+    },
+    TOKEN: { LIST: ['token', 'list'] },
+    SETTING: {
+        ALL: ['setting'],
+        LIST: ['setting', 'list'],
+        DETAIL: (playerId: string, key: string) => ['setting', 'detail', playerId, key] as const,
+    },
+    AI: {
+        ALL: AI_KEY,
+        CREDENTIALS: [...AI_KEY, 'credentials'],
+        MODELS: (provider: string) => [...AI_KEY, 'models', provider] as const,
+        USAGE: [...AI_KEY, 'usage'],
+        SETTINGS: [...AI_KEY, 'settings'],
+        RECOMMEND: [...AI_KEY, 'recommend'],
+        PRACTICE_FOLDER: [...AI_KEY, 'practice-folder'],
+        GOALS: [...AI_KEY, 'goals'],
+        GOAL_PLAN: [...AI_KEY, 'goal-plan'],
+        WEEKLY: [...AI_KEY, 'weekly'],
+        JUDGE_HABIT: [...AI_KEY, 'judge-habit'],
+        REPORT: [...AI_KEY, 'report'],
+        COACH: [...AI_KEY, 'coach'],
+        COMPARE: [...AI_KEY, 'compare'],
+        GAUGE_ADVICE: [...AI_KEY, 'gauge-advice'],
+        SHARING: [...AI_KEY, 'sharing'],
+        PROFILE: [...AI_KEY, 'profile'],
+        TRAINING: [...AI_KEY, 'training'],
+        TRAINING_LIST: [...AI_KEY, 'training', 'list'],
+        TRAINING_DETAIL: (chartId: string) => [...AI_KEY, 'training', 'detail', chartId] as const,
+        TRAINING_REMOVAL: (chartId: string) => [...AI_KEY, 'training', 'removal', chartId] as const,
+    },
+    ADMIN: { ALL: ['admin'], BUILDS: ['admin', 'builds'], AI_LIMITS: ['admin', 'ai-limits'] },
+} as const
+
+/** The data of the signed-in player. It is forgotten when the player changes. */
+export const VIEWER_QUERY_KEYS = [
+    RBMS_QUERY_KEY.ACCOUNT.ALL,
+    RBMS_QUERY_KEY.DAN.MINE,
+    RBMS_QUERY_KEY.TABLE_SNAPSHOT.ALL_RECORDS,
+    RBMS_QUERY_KEY.FOLDER.ALL,
+    RBMS_QUERY_KEY.DASHBOARD.ALL,
+    RBMS_QUERY_KEY.TOKEN.LIST,
+    RBMS_QUERY_KEY.SETTING.ALL,
+    RBMS_QUERY_KEY.AI.ALL,
+    RBMS_QUERY_KEY.ADMIN.ALL,
+] as const

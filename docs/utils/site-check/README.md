@@ -1,6 +1,6 @@
 # 사이트별 응답과 화면 검사
 
-띄운 서버에 Host 를 바꿔 요청해 사이트 15개의 응답을 검사하고, 브라우저로 화면을 열어 오류를 모은다.
+띄운 서버에 Host 를 바꿔 요청해 사이트 16개의 응답을 검사하고, 브라우저로 화면을 열어 오류를 모은다.
 
 ## 응답 검사
 
@@ -10,7 +10,7 @@ bun docs/utils/site-check/check-sites.ts http://localhost:3000
 
 운영 빌드를 볼 때는 서버를 `NEXT_PUBLIC_HUB_API_URL` 에 hub 주소를 넣고 띄운다. 없으면 mail, storage, trender 의 모든 주소가 500 이라 문제로 나온다. iidx-rank 는 `IIDX_BETTER_AUTH_URL` 과 `IIDX_BETTER_AUTH_SECRET` 이 없으면 500 이다. 검사에는 임시 값을 넣는다. 이 검사는 hub 를 부르지 않으므로 `https://hub.invalid` 같은 가짜 주소도 된다.
 
-404 와 제목, 404 를 저장하지 않는지, 검색 노출 설정, root layout 의 언어와 팔레트와 고정 테마와 테마 설정, 아이콘 링크, 인코딩이 깨진 주소, `/sites/*` 와 등록되지 않은 Host, robots, 아이콘 파일, 보안 헤더, 끝 슬래시, 언어 이동, trip, iidx-rank, mail, portfolio 의 문구, 로컬 그림의 최적화를 본다. 문제가 있으면 1 로 끝난다.
+404 와 제목, 404 를 저장하지 않는지, 검색 노출 설정, root layout 의 언어와 팔레트와 고정 테마와 테마 설정, 아이콘 링크, 인코딩이 깨진 주소, `/sites/*` 와 등록되지 않은 Host, robots, 아이콘 파일, 보안 헤더, 끝 슬래시, 언어 이동, trip, iidx-rank, mail, portfolio, rbms 의 문구, 로컬 그림의 최적화를 본다. 문제가 있으면 1 로 끝난다.
 
 CSP 가 있는 사이트의 목록과 사이트별 팔레트, 테마의 기대값은 스크립트에 있다. 사이트를 옮기면서 CSP 를 더하거나 layout 의 값을 바꾸면 함께 고친다. layout 의 값은 404 응답에 실린 React 데이터에서 읽는다. Next 를 올린 뒤 이 값이 비어서 나오면 `SITE_HTML` 과 `PROVIDER_THEME` 이 새 형식과 맞는지 먼저 본다.
 

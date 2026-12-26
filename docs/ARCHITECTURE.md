@@ -4,7 +4,7 @@
 
 ## 한눈에 보기
 
-- 사이트 15개가 레포 루트의 Next.js 앱 하나에 있다. 도메인은 사이트마다 따로 둔다. [결정](./acknowledge/2026-12-25-single-app.md)
+- 사이트 16개가 레포 루트의 Next.js 앱 하나에 있다. 도메인은 사이트마다 따로 둔다. [결정](./acknowledge/2026-12-25-single-app.md)
 - 코드는 `src/{app,widgets,features,entities,shared}` 에 있다. 폴더와 파일의 이름은 [구조 문서](./memory/single-app/structure.md)에 있다.
 - 결과물은 컨테이너 하나이고 서버 한 대에서 nginx 뒤에 띄운다. 이미지는 서버 밖에서 만든다.
 - 디자인은 npm 에 배포된 Sharpening(`@sharpening/core`, `@sharpening/css`)을 쓴다. Sharpening 의 코드는 이 레포에 없다. [적용 방향](./acknowledge/2026-12-23-sharpening-direction.md)
@@ -25,6 +25,7 @@
 | [`luck`](./memory/sites/luck.md) | 로또 회차 조회 | libSQL | 없음 | luck.gumyo.net |
 | [`mail`](./memory/sites/mail.md) | 웹메일 | hub | hub | mail.gumyo.net |
 | [`portfolio`](./memory/sites/portfolio.md) | 프로젝트 소개와 인쇄 | 레포의 JSON. 배지는 badge 의 그림이다 | 없음 | pf.hyns.dev |
+| [`rbms`](./memory/sites/rbms.md) | 리듬 게임의 점수 서버. 화면을 옮기는 중이다 | hub | hub 의 rbms 세션 | bms.hyuns.uk |
 | [`resume`](./memory/sites/resume.md) | 제출용 이력서 | hub | hub 세션만 읽는다 | resume.gumyo.net |
 | [`rirekisyo`](./memory/sites/rirekisyo.md) | 일본식 이력서와 경력서 만들기, 인쇄 | hub | hub | rirekisyo.gumyo.net |
 | [`scan-cropper`](./memory/sites/scan-cropper.md) | 사진 자르기와 스캔, PWA | 서버로 보내지 않는다 | 없음 | photo.hyns.dev |
@@ -40,7 +41,7 @@
 
 - 사이트마다 다른 언어 처리, 로그인이 필요한 주소, CSP 는 `src/shared/proxy/site-proxy-config.ts`, 모든 사이트에 같은 보안 헤더는 `src/shared/proxy/security-headers.ts` 에 있다. `next.config.ts` 에 헤더와 rewrite 를 두지 않는다.
 - hub 로그인을 쓰는 사이트의 `/api/auth/*` 는 proxy 가 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다.
-- 서버 코드를 hub 로 옮긴 사이트는 nginx 가 `/api/*` 를 앱을 거치지 않고 hub 로 넘긴다. 로컬에서는 proxy 의 `hubApiPrefix` 가 대신한다. 아직 켠 사이트가 없다.
+- 서버 코드를 hub 로 옮긴 사이트는 nginx 가 `/api/*` 를 앱을 거치지 않고 hub 로 넘긴다. 로컬에서는 proxy 의 `hubApiPrefix` 가 대신한다. 켠 사이트는 rbms 다. rbms 의 난이도표 JSON 도 `hubFilePattern` 으로 함께 넘긴다.
 - `/api/health` 는 `hubApiPrefix` 가 없는 모든 Host 에서 앱이 답한다. 컨테이너의 상태 확인이 쓴다.
   DB 와 hub 를 확인하게 바꾸지 않는다. 한 사이트의 장애가 모든 사이트가 든 컨테이너의 장애로 보인다.
 - 주소 규칙의 자세한 내용과 이유는 [구조 문서](./memory/single-app/structure.md)의 "주소와 proxy" 에 있다.

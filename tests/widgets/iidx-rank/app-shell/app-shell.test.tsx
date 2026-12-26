@@ -14,7 +14,7 @@ mock.module('@shared/i18n/navigation', () => ({ Link: LinkStub, usePathname: () 
 mock.module('@shared/i18n/use-switch-locale', () => ({ useSwitchLocale: () => ({ isPending: false, switchLocale: () => {} }) }))
 
 const { IidxAppShell } = await import('@widgets/iidx-rank/app-shell/app-shell')
-const { ShellSidebarPortal } = await import('@widgets/iidx-rank/app-shell/shell-sidebar-portal')
+const { ShellSidebarPortal } = await import('@features/app-shell/shell-sidebar-portal')
 
 const PANEL_TEXT = '거르기 패널'
 

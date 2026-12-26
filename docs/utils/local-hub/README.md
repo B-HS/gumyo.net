@@ -6,7 +6,7 @@
 
 - 작업 폴더의 루트에서 `bun install --frozen-lockfile` 을 한다.
 - Docker, Node.js, Bun
-- hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. keyboard-studio, luck, portfolio, scan-cropper 만 띄울 때는 없어도 된다.
+- hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. rbms 는 `/api/rbms` 가 있는 hub 를 쓴다. keyboard-studio, luck, portfolio, scan-cropper 만 띄울 때는 없어도 된다.
 - 옛 앱의 폴더. 작업 폴더에는 옛 앱이 없으므로 따로 받는다. [주의할 점](../../memory/development-pitfalls.md)
 
 ```sh
@@ -68,6 +68,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | --- | --- | --- |
 | blog, gumyo, storage | hub, 중계, 업로드 서버 | hub 의 시험 자료 하나를 두 앱이 함께 쓴다 |
 | calendar, resume, rirekisyo | hub, 중계 | 위와 같다 |
+| rbms | hub, 중계 | hub 의 시험 자료. hub 의 rbms 앱을 켜고 새 앱의 주소를 알린다. 게임 계정과 역할 파일은 화면을 옮길 때 더한다 |
 | badge | hub, 중계 | 없음. 새 앱의 그림은 hub 가 그린다 |
 | trender | hub, 중계 | 옛 앱의 DB 는 hub 의 trender 자료를 옮겨 따로 만든다 |
 | trip | 가짜 파일 저장소 | MySQL. 두 앱이 같은 내용의 DB 를 하나씩 쓴다 |
@@ -75,7 +76,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | luck | 없음 | libsql 파일. 위와 같다 |
 | keyboard-studio, portfolio, scan-cropper | 없음 | 없음 |
 
-gumyo, mail, portfolio, rirekisyo 는 옛 앱이 없다. `old` 는 hub 가 직접 그리는 `/admin` 과 `/manage` 의 주소다.
+gumyo, mail, portfolio, rbms, rirekisyo 는 옛 앱이 없다. `old` 는 hub 가 직접 그리는 `/admin` 과 `/manage` 의 주소다.
 
 ## 로그인
 
@@ -83,6 +84,7 @@ gumyo, mail, portfolio, rirekisyo 는 옛 앱이 없다. `old` 는 hub 가 직�
 
 - hub 사이트의 로그인 버튼을 누르면 계정을 고르는 화면이 나온다. GitHub 는 다섯 계정, Google 은 관리자만 고를 수 있다. 버튼을 누르지 않고 로그인하려면 `<hub 주소>/__sign-in-as/admin?to=<돌아갈 주소>` 를 연다.
 - 로그인 버튼은 10초에 세 번까지만 된다. 두 앱을 합쳐 세고, 넘으면 hub 가 429 로 막는다. 반복하는 시험은 역할 파일이나 `__sign-in-as` 를 쓴다.
+- rbms 의 역할은 아직 `guest` 뿐이다. 연 화면에서 `/api/fe/auth/register` 에 `id`, `password`, `email`, `name` 을 보내 게임 계정을 만들면 로그인된다.
 - resume 에는 로그인 버튼이 없다. `__sign-in-as` 나 역할 파일을 쓴다.
 - 옛 trender 는 hub 로그인을 쓰지 않고 자기 세션을 쓴다. 역할 파일로 열거나 로그인 창의 이름 칸에 `관리자` 또는 `일반 사용자` 를 넣는다. 다른 이름을 넣으면 빈 계정이 새로 생긴다. `__sign-in-as` 는 듣지 않는다.
 - trip 에 가입하면 인증 메일이 `mail` 주소에 쌓인다. 그 화면의 링크를 열면 인증된다. 메일 다시 받기도 여기서 확인한다.

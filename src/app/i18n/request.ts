@@ -32,6 +32,14 @@ const SITE_INTL = {
             ja: () => import('@shared/portfolio/messages/ja.json'),
         },
     },
+    'rbms': {
+        timeZone: 'Asia/Seoul',
+        messages: {
+            ko: () => import('@shared/rbms/messages/ko.json'),
+            ja: () => import('@shared/rbms/messages/ja.json'),
+            en: () => import('@shared/rbms/messages/en.json'),
+        },
+    },
     'trip': {
         timeZone: 'UTC',
         messages: {

@@ -99,23 +99,25 @@ const readOwnerId = async (oldDirectory: string) => {
     return ownerId
 }
 
-type HubDatabaseOptions = { hubDirectory: string; sourceDirectory: string; pictureUrl: string; ownerId: string }
+type HubDatabaseOptions = { hubDirectory: string; sourceDirectory: string; pictureUrl: string; ownerId: string; hubApp?: string }
 
-const createHubDatabase = async (slot: Slot, { hubDirectory, sourceDirectory, pictureUrl, ownerId }: HubDatabaseOptions) => {
+const createHubDatabase = async (slot: Slot, { hubDirectory, sourceDirectory, pictureUrl, ownerId, hubApp }: HubDatabaseOptions) => {
     const name = slot.databases.hub
-    const [schema, seed, { ADD_ROLES }, { WEB_RESUME }, thumbnail] = await Promise.all([
-        Bun.file(resolve(sourceDirectory, 'database/schema.sql')).text(),
+    const runHubCommand = async (command: string[]) =>
+        run([getHubBinary(sourceDirectory), ...command], { environment: { DATABASE_URL: createDatabaseUrl(name) } })
+    const schema = Bun.file(resolve(sourceDirectory, 'database/schema.sql'))
+    const [seed, { ADD_ROLES }, { WEB_RESUME }, thumbnail] = await Promise.all([
         Bun.file(resolve(sourceDirectory, 'database/seed.sql')).text(),
         loadTool(hubDirectory, 'roles'),
         loadTool(hubDirectory, 'resume'),
         sharp(resolve(hubDirectory, PICTURE_PATH)).resize(THUMBNAIL_WIDTH).webp().toBuffer(),
     ])
     await createDatabase(name)
+    if (await schema.exists()) await runSql(['SET FOREIGN_KEY_CHECKS = 0;', await schema.text()].join('\n'), name)
+    else await runHubCommand(['migrate'])
+    if (hubApp !== undefined) await runHubCommand(['domain', hubApp, 'on'])
     await runSql(
         [
-            'SET FOREIGN_KEY_CHECKS = 0;',
-            schema,
-            'SET FOREIGN_KEY_CHECKS = 1;',
             seed.replaceAll(SEED_ADMIN_ID, ownerId).replaceAll(SEED_PICTURE_ORIGIN, pictureUrl),
             ADD_ROLES,
             `UPDATE resumes SET data = ${toSqlText(JSON.stringify(createLongResume(WEB_RESUME)))} WHERE type = 'web';`,
@@ -142,17 +144,24 @@ const fillBucket = async (slot: Slot, hubDirectory: string, ownerId: string) => 
     ])
 }
 
-export type HubOptions = { hubDirectory: string; sourceDirectory: string; oldDirectory: string; hasConsole: boolean; signedFileUrl?: string }
+export type HubOptions = {
+    hubDirectory: string
+    sourceDirectory: string
+    oldDirectory: string
+    hasConsole: boolean
+    signedFileUrl?: string
+    hubApp?: string
+}
 
 export const getHubBinary = (sourceDirectory: string) => process.env.HUB_BINARY ?? resolve(sourceDirectory, 'target/debug/hub')
 
 export const startHub = async (slot: Slot, processes: ProcessGroup, options: HubOptions) => {
-    const { hubDirectory, sourceDirectory, oldDirectory, hasConsole, signedFileUrl } = options
+    const { hubDirectory, sourceDirectory, oldDirectory, hasConsole, signedFileUrl, hubApp } = options
     const pictureUrl = getFileUrl(slot, BUCKET)
     const binary = resolve(slot.data, 'hub')
     const [{ CRON_SECRET, createEnvironment }, ownerId] = await Promise.all([loadTool(hubDirectory, 'config'), readOwnerId(oldDirectory)])
     await Promise.all([
-        createHubDatabase(slot, { hubDirectory, sourceDirectory, pictureUrl, ownerId }),
+        createHubDatabase(slot, { hubDirectory, sourceDirectory, pictureUrl, ownerId, hubApp }),
         fillBucket(slot, hubDirectory, ownerId),
         copyFile(getHubBinary(sourceDirectory), binary, constants.COPYFILE_FICLONE),
     ])
@@ -174,6 +183,7 @@ export const startHub = async (slot: Slot, processes: ProcessGroup, options: Hub
             R2_CUSTOM_DOMAIN: signedFileUrl === undefined ? pictureUrl : `${signedFileUrl}/${BUCKET}`,
             TRENDER_WEBHOOK_SECRET: CRON_SECRET,
             ...(hasConsole ? { CONSOLE_URL: slot.origins.new } : {}),
+            ...(hubApp === undefined ? {} : { [`${hubApp.toUpperCase()}_PUBLIC_URL`]: slot.origins.new }),
         },
     })
     await processes.waitForAnswer('hub', `http://127.0.0.1:${slot.ports.server}/api/health`, START_TIMEOUT_MS)

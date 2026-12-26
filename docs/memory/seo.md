@@ -15,6 +15,7 @@
 | luck | 한다 | 없음 | 없음 |
 | mail | 모두 막는다 | 없음 | 없음 |
 | portfolio | 홈과 프로젝트. 두 언어 | 있음 | `CollectionPage`, `WebPage`, `BreadcrumbList`, `Person` |
+| rbms | 공개 화면. 난이도표 넷, 리플레이, 로그인해야 하는 화면은 뺀다 | 있음 | 없음 |
 | resume | 세 언어 | 있음 | `ProfilePage` |
 | rirekisyo | 모두 막는다 | 없음 | 없음 |
 | scan-cropper | 홈과 설치 안내 | 있음 | `WebApplication`, `Person`, `ImageObject` |
@@ -24,7 +25,7 @@
 
 trender, mail, rirekisyo 는 `robots.txt` 가 `Disallow: /` 이고 화면에도 noindex 가 있다. trender 는 다른 곳의 기사를 모은 화면이고 mail 과 rirekisyo 는 개인 자료다. `llms.txt` 는 blog 와 trip 에만 있다.
 
-사이트마다 무엇을 빼는지는 [blog](./sites/blog.md), [iidx-rank](./sites/iidx-rank.md), [trip](./sites/trip.md) 문서에 있다.
+사이트마다 무엇을 빼는지는 [blog](./sites/blog.md), [iidx-rank](./sites/iidx-rank.md), [rbms](./sites/rbms.md), [trip](./sites/trip.md) 문서에 있다.
 
 ## 만드는 자리
 
