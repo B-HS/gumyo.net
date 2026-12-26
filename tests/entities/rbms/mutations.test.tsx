@@ -16,7 +16,7 @@ const { useCreateAiPracticeFolder } = await import('@entities/rbms/ai-recommend/
 const { useSetDanDisplay } = await import('@entities/rbms/dan/dan.query')
 const { useCreateFolder, useDeleteFolder, useReplaceFolderItems } = await import('@entities/rbms/folder/folder.query')
 const { useFolderErrorMessage } = await import('@entities/rbms/folder/use-folder-error-message')
-const { useLinkAccount } = await import('@entities/rbms/account/account.query')
+const { useCreateAccount, useLinkAccount, useSetAccountPassword, useUnlinkAccount } = await import('@entities/rbms/account/account.query')
 
 const FOLDER = { id: 'uf_1', name: '연습', description: '', is_public: false, position: 0, item_count: 0, updated_at: 1 }
 const CHANGE = { added: 1, removed: 0, skipped: 0, item_count: 1, updated_at: 2 }
@@ -138,4 +138,24 @@ test('게임 계정을 이으면 세션도 다시 읽는다', async () => {
         ['POST', '/api/fe/account/link'],
     ])
     expect(isStale(RBMS_QUERY_KEY.AUTH.SESSION)).toBe(true)
+})
+
+describe('확인한 직후에 사람이 바뀌어 hub 가 거절하면', () => {
+    const SHOWN = { userId: 'user-1', mark: 'mark' }
+    const INPUT = { id: 'hong', password: '비밀번호여덟자', name: '홍' }
+
+    test.each([
+        ['잇기', async () => run(() => useLinkAccount(SHOWN), INPUT)],
+        ['만들기', async () => run(() => useCreateAccount(SHOWN), INPUT)],
+        ['비밀번호 바꾸기', async () => run(() => useSetAccountPassword(SHOWN), INPUT)],
+        ['끊기', async () => run(() => useUnlinkAccount(SHOWN), undefined)],
+    ])('%s 뒤에 세션을 다시 읽어 화면이 지금 사람을 따라간다', async (_name, change) => {
+        const session = { user: { id: 'user-1', name: '홍', email: null, image: null, role: 'user', loginId: null } }
+        answer = () => (requests.length === 1 ? Response.json(session) : createErrorResponse(409, 'VIEWER_CHANGED', 'x'))
+        await change()
+
+        expect(requests).toHaveLength(2)
+        expect(isStale(RBMS_QUERY_KEY.AUTH.SESSION)).toBe(true)
+        expect(showError.mock.calls).toEqual([[ja.server.error.VIEWER_CHANGED]])
+    })
 })

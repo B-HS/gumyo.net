@@ -242,6 +242,17 @@ test('키 검증을 잇달아 두 번 눌러도 한 번만 보낸다', async () 
     expect(calls.filter(({ method }) => method === 'POST')).toHaveLength(1)
 })
 
+test.each([
+    ['게임 계정이 있으면 순위에 나오는 그 이름', ACCOUNT, ACCOUNT.name],
+    ['게임 계정이 없으면 로그인한 사람의 이름', null, USER.name],
+])('표시 이름은 %s이다', async (_name, account, name) => {
+    stubHub(() => createDataResponse({ hub: HUB, account }))
+    queryClient.setQueryData(RBMS_QUERY_KEY.ACCOUNT.ALL, { hub: HUB, account })
+    renderWithQuery(<ProfilePanel user={USER} />)
+
+    expect(screen.getByText(profilePanel.displayName).closest('div')?.textContent).toBe(`${profilePanel.displayName}${name}`)
+})
+
 test('로그아웃을 잇달아 두 번 눌러도 한 번만 알린다', async () => {
     const calls = stubHub(({ method }) => Response.json(method === 'POST' ? { success: true } : { user: USER }))
     renderWithQuery(<ProfilePanel user={USER} />)

@@ -31,22 +31,32 @@ const useViewerChangeMessage = () => {
     }
 }
 
-const createViewerHeaders = (mark: string) => ({ [HUB_VIEWER_HEADER]: mark })
-
-const useGiveAccount = <Input extends SignInInput>(path: string, { userId, mark }: ShownUser) => {
+/**
+ * Returns a function that sends a change while the user on screen is still signed in. The hub may notice that somebody signed in right after that check,
+ * and the session is then read again, so that the screen follows whoever is signed in.
+ */
+const useSendAsShownUser = ({ userId, mark }: ShownUser) => {
     const queryClient = useQueryClient()
+
+    return async <Answer>(send: (headers: Record<string, string>) => Promise<Answer>) => {
+        await requireSameUser(queryClient, userId)
+        try {
+            return await send({ [HUB_VIEWER_HEADER]: mark })
+        } catch (error) {
+            if (isViewerChanged(error)) void queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEY })
+            throw error
+        }
+    }
+}
+
+const useGiveAccount = <Input extends SignInInput>(path: string, user: ShownUser) => {
+    const sendAsShownUser = useSendAsShownUser(user)
     const toErrorMessage = useViewerChangeMessage()
 
     return useToastMutation({
         gcTime: 0,
-        mutationFn: async (input: Input) => {
-            await requireSameUser(queryClient, userId)
-            return sendRbms(path, createApiDataSchema(linkedAccountSchema), {
-                method: 'POST',
-                body: input,
-                headers: createViewerHeaders(mark),
-            })
-        },
+        mutationFn: (input: Input) =>
+            sendAsShownUser((headers) => sendRbms(path, createApiDataSchema(linkedAccountSchema), { method: 'POST', body: input, headers })),
         toErrorMessage,
         invalidate: CHANGED_QUERY_KEYS,
     })
@@ -65,15 +75,13 @@ export const useCreateAccount = (user: ShownUser) => useGiveAccount<NewAccountIn
  * Takes the game account off the user on screen and forgets the data of that account, which the same user cannot read any more.
  * It needs a recent sign-in, or else fails with `SESSION_NOT_FRESH`. Shows a toast only when somebody else is signed in by now, in which case nothing is sent.
  */
-export const useUnlinkAccount = ({ userId, mark }: ShownUser) => {
+export const useUnlinkAccount = (user: ShownUser) => {
     const queryClient = useQueryClient()
+    const sendAsShownUser = useSendAsShownUser(user)
     const toErrorMessage = useViewerChangeMessage()
 
     return useToastMutation({
-        mutationFn: async () => {
-            await requireSameUser(queryClient, userId)
-            return sendRbms(LINK_API_PATH, z.void(), { method: 'DELETE', headers: createViewerHeaders(mark) })
-        },
+        mutationFn: () => sendAsShownUser((headers) => sendRbms(LINK_API_PATH, z.void(), { method: 'DELETE', headers })),
         toErrorMessage,
         invalidate: CHANGED_QUERY_KEYS,
         onSuccess: () => removeGameAccountQueries(queryClient),
@@ -84,16 +92,14 @@ export const useUnlinkAccount = ({ userId, mark }: ShownUser) => {
  * Sets the password of the game account of the user on screen, which also revokes its tokens unless `revoke_others` is `false`. It fails in the same ways as `useUnlinkAccount`.
  * The cache drops the password as soon as the caller resets the finished request.
  */
-export const useSetAccountPassword = ({ userId, mark }: ShownUser) => {
-    const queryClient = useQueryClient()
+export const useSetAccountPassword = (user: ShownUser) => {
+    const sendAsShownUser = useSendAsShownUser(user)
     const toErrorMessage = useViewerChangeMessage()
 
     return useToastMutation({
         gcTime: 0,
-        mutationFn: async (input: NewPasswordInput) => {
-            await requireSameUser(queryClient, userId)
-            return sendRbms(`${ACCOUNT_API_PATH}/password`, z.void(), { method: 'PUT', body: input, headers: createViewerHeaders(mark) })
-        },
+        mutationFn: (input: NewPasswordInput) =>
+            sendAsShownUser((headers) => sendRbms(`${ACCOUNT_API_PATH}/password`, z.void(), { method: 'PUT', body: input, headers })),
         toErrorMessage,
         invalidate: [...CHANGED_QUERY_KEYS, RBMS_QUERY_KEY.TOKEN.LIST],
     })
