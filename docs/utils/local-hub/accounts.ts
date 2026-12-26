@@ -21,6 +21,7 @@ export const HUB_ONLY_ACCOUNTS = [
 export type HubOnlyAccount = (typeof HUB_ONLY_ACCOUNTS)[number]
 
 export const HUB_SESSION_COOKIE = 'better-auth.session_token'
+const IIDX_SESSION_COOKIE = 'iidx.session'
 const TRIP_SESSION_COOKIE = 'trip.session_token'
 const TRENDER_SESSION_COOKIE = 'tt_session'
 
@@ -41,6 +42,15 @@ const createOwnCookies = (slot: Slot, name: string, value: string): Cookie[] =>
 const createSignedOwnCookies = (name: string) => (slot: Slot, role: SignedInRole) =>
     HUB_ONLY_ACCOUNTS.some((account) => account.role === role) ? null : createOwnCookies(slot, name, signCookie(getSessionToken(role)))
 
+const createIidxCookies = (slot: Slot, role: SignedInRole): Cookie[] | null => {
+    if (HUB_ONLY_ACCOUNTS.some((account) => account.role === role)) return null
+    const token = getSessionToken(role)
+    return [
+        { name: HUB_SESSION_COOKIE, value: signCookie(token), domain: new URL(slot.origins.old).hostname },
+        { name: IIDX_SESSION_COOKIE, value: token, domain: `.${slot.domain}` },
+    ]
+}
+
 const createTrenderCookies = (slot: Slot, role: SignedInRole): Cookie[] => [
     ...createHubCookies(slot, role),
     { name: TRENDER_SESSION_COOKIE, value: getSessionToken(role), domain: new URL(slot.origins.old).hostname },
@@ -50,7 +60,7 @@ const COOKIE_FACTORIES: Partial<Record<SiteId, (slot: Slot, role: SignedInRole) 
     'blog': createHubCookies,
     'calendar': createHubCookies,
     'gumyo': createHubCookies,
-    'iidx-rank': createSignedOwnCookies(HUB_SESSION_COOKIE),
+    'iidx-rank': createIidxCookies,
     'resume': createHubCookies,
     'rirekisyo': createHubCookies,
     'storage': createHubCookies,

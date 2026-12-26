@@ -37,7 +37,7 @@
 - 블로그의 옛 로그 목록은 쪽 정보가 `data` 안에 있다: `{ content, totalElements, totalPages, prev, next }`.
 - 시각은 UTC 의 ISO 8601 이고 블로그의 시각은 초 단위로 내린다. 입력에 시간대가 없으면 UTC 로 읽는다. 블로그의 발행 시각은 앱의 스키마가 시간대를 요구한다.
 - `parse-api-response.ts` 는 오류 본문에서 `code` 와 `message` 를 뺀 나머지를 `details` 에 담는다.
-- 한도 초과는 코드가 아니라 상태 429 로 가린다. hub 의 코드는 `RATE_LIMIT_EXCEEDED` 이고 iidx-rank 와 trip 의 자체 API 는 `RATE_LIMITED` 다.
+- 한도 초과는 코드가 아니라 상태 429 로 가린다. hub 의 코드는 `RATE_LIMIT_EXCEEDED` 이고 hub 의 iidx API 와 trip 의 자체 API 는 `RATE_LIMITED` 다.
 - AI 답변은 SSE 로 온다. `done` 이벤트가 와야 끝난 답이다. 오지 않고 끊기면 오류로 다룬다. 앞에 둔 프록시가 응답을 모으면 답이 한꺼번에 나온다. nginx 예시는 `proxy_buffering off` 다.
 
 세션(`GET /api/auth/get-session`)은 `user` 옆에 `permissions` 와 `timezone` 을 준다. `permissions` 는 `{ post: ['read', 'write'] }` 모양이고 권한이 없으면 `{}` 다. gumyo 는 역할의 이름이 아니라 이 값으로 화면을 정한다.

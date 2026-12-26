@@ -36,4 +36,6 @@ export const CatalogSchema = z.object({
 
 export type Catalog = z.infer<typeof CatalogSchema>
 
+export const CatalogStateSchema = z.object({ generation: z.string().min(1) })
+
 export const CatalogSyncResultSchema = z.object({ source: CatalogSourceSchema })

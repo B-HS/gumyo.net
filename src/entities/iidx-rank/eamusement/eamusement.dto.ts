@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import { ChartSchema } from '@entities/iidx-rank/catalog/catalog.dto'
 import { RecordSchema } from '@entities/iidx-rank/checker/checker.dto'
-import { HandleSchema } from '@entities/iidx-rank/profile/user-summary.dto'
 import {
     IMPORT_CHANGES_LIMIT,
     IMPORT_KIND,
@@ -57,7 +56,6 @@ export const ImportChartSchema = z.strictObject({
     exScore: CountSchema.nullable(),
     missCount: CountSchema.nullable(),
 })
-export type ImportChart = z.infer<typeof ImportChartSchema>
 
 export const ImportInputSchema = z.strictObject({
     version: z.literal(IMPORT_VERSION),
@@ -106,7 +104,3 @@ export type ImportStatus = z.infer<typeof ImportStatusSchema>
 
 export const ImportStatusResponseSchema = z.object({ latest: ImportStatusSchema.nullable() })
 export type ImportStatusResponse = z.infer<typeof ImportStatusResponseSchema>
-
-export const ExtensionSessionSchema = z.object({
-    user: z.object({ id: z.uuid(), name: z.string(), handle: HandleSchema }).nullable(),
-})

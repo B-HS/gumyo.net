@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from 'bun:test'
+import { describe, expect, test } from 'bun:test'
 import {
     PROFILE_BIO_MAX_LENGTH,
     PROFILE_NAME_MAX_LENGTH,
@@ -8,10 +8,6 @@ import {
     ProfileUpdateInputSchema,
 } from '@entities/iidx-rank/profile/profile.dto'
 import { HandleSchema } from '@entities/iidx-rank/profile/user-summary.dto'
-
-mock.module('server-only', () => ({}))
-
-const { createDefaultHandle } = await import('@entities/iidx-rank/profile/user-summary.server')
 
 const USER_ID = '3F2B8C1E-5a47-4d9e-9b3a-1c2d3e4f5a6b'
 const AVATAR_KEY = 'avatar/3f2b8c1e-5a47-4d9e-9b3a-1c2d3e4f5a6b.png'
@@ -56,18 +52,6 @@ describe('프로필 수정 입력', () => {
         expect(ProfileUpdateInputSchema.safeParse({ ...VALID_INPUT, userId: USER_ID }).success).toBe(false)
         expect(ProfileUpdateInputSchema.safeParse({ ...VALID_INPUT, avatarKey: '../secret.png' }).success).toBe(false)
         expect(ProfileUpdateInputSchema.safeParse({ name: VALID_INPUT.name, handle: VALID_INPUT.handle }).success).toBe(false)
-    })
-})
-
-describe('기본 핸들', () => {
-    test('UUID에서 만든 기본 핸들은 핸들 패턴을 만족합니다', () => {
-        const handle = createDefaultHandle(USER_ID)
-
-        expect(handle).toBe('user_3f2b8c1e5a47')
-        expect(HandleSchema.safeParse(handle).success).toBe(true)
-    })
-    test('임의로 생성한 UUID의 기본 핸들도 핸들 패턴을 만족합니다', () => {
-        expect(HandleSchema.safeParse(createDefaultHandle(crypto.randomUUID())).success).toBe(true)
     })
 })
 

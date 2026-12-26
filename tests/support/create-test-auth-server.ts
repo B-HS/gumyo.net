@@ -1,9 +1,10 @@
+import { Database } from 'bun:sqlite'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { getTableColumns, getTableName, sql } from 'drizzle-orm'
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { drizzle } from 'drizzle-orm/sqlite-proxy'
 import { toLoggableError } from '@shared/api/api-error'
-import { createLibsqlDb } from '@shared/server/db/create-libsql-db'
 
 const AUTH_URL = 'https://site.example/api/auth'
 const PASSWORD = 'password1'
@@ -77,7 +78,14 @@ export const createAuthRequest = (path: string, body: object) =>
  * `dropTable` makes every later query on the table fail. Import this file after `withoutDom()`.
  */
 export const createTestAuthServer = async () => {
-    const db = createLibsqlDb({ schema, url: 'file::memory:' })
+    const database = new Database(':memory:')
+    const db = drizzle(
+        async (query, parameters, method) => {
+            const rows = database.query(query).values(...parameters)
+            return { rows: method === 'get' ? rows[0] : rows }
+        },
+        { schema },
+    )
     for (const table of Object.values(schema)) {
         const columns = Object.values(getTableColumns(table)).map(({ name }) => name)
         await db.run(sql.raw(`create table ${getTableName(table)} (${columns.join(', ')})`))

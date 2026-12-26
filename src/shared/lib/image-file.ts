@@ -8,16 +8,6 @@ export const IMAGE_EXTENSION_BY_MIME = {
 
 export type ImageMime = keyof typeof IMAGE_EXTENSION_BY_MIME
 
-type ImageExtension = (typeof IMAGE_EXTENSION_BY_MIME)[ImageMime]
-
-export const IMAGE_MIME_BY_EXTENSION = {
-    jpg: 'image/jpeg',
-    png: 'image/png',
-    webp: 'image/webp',
-    gif: 'image/gif',
-    avif: 'image/avif',
-} as const satisfies Record<ImageExtension, ImageMime>
-
 /** `maxPixels` is checked only on the server, because the browser does not know the pixels before it opens the file. */
 export type ImageFileRule = { maxBytes: number; mimeTypes: readonly ImageMime[]; maxPixels?: number }
 

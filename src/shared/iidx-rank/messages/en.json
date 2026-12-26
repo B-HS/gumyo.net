@@ -558,7 +558,7 @@
         "signOutError": "Could not sign out.",
         "viewerChanged": "You are signed in to another account now, so this was not saved. The screen will reload.",
         "providerGithub": "GitHub",
-        "providerNaver": "Naver",
+        "providerGoogle": "Google",
         "socialContinue": "Continue with {provider}",
         "socialRedirecting": "Redirecting",
         "socialDivider": "or",
@@ -578,7 +578,7 @@
             "PASSWORD_TOO_LONG": "Use no more than 128 characters.",
             "FAILED_TO_CREATE_USER": "Could not connect to the authentication service. Please try again shortly.",
             "FAILED_TO_CREATE_SESSION": "Could not connect to the authentication service. Please try again shortly.",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "An account with the same email already exists, so the external account could not be linked. Sign in with your email and password.",
+            "SOCIAL_ACCOUNT_NOT_LINKED": "This email is already registered through another method (GitHub or Google). Sign in the way you did the first time.",
             "SOCIAL_CANCELLED": "External sign-in was cancelled.",
             "SOCIAL_EMAIL_MISSING": "Could not get a verified email from the external account. Check that email sharing is allowed and try again, or sign up with your email.",
             "SOCIAL_ERROR": "Could not complete external sign-in. Please try again shortly.",
@@ -598,7 +598,66 @@
             "CONSENT_SAVE_FAILED": "We couldn't save your agreements. Please try again.",
             "SESSION_EXPIRED": "Your session has expired. Please log in again.",
             "VALIDATION_ERROR": "The input is invalid.",
-            "MISSING_FIELD": "A required field is empty."
+            "MISSING_FIELD": "A required field is empty.",
+            "BANNED_USER": "This account has been suspended.",
+            "COOKIES_BLOCKED": "Your browser blocked the cookies needed to sign in. Allow cookies and try again.",
+            "TOO_MANY_ATTEMPTS": "There were too many wrong passwords for this account. Try again in {minutes, plural, one {# minute} other {# minutes}}."
+        }
+    },
+    "account": {
+        "title": "Connect an account",
+        "description": "Choose the account to use on this site.",
+        "choose": "Choose an account",
+        "help": "If you signed up with Naver or forgot your password, please contact us.",
+        "linkedHelp": "If you did not connect it, please contact us.",
+        "identitySection": "Signed in with GitHub or Google as",
+        "connectedSection": "Connected account",
+        "connectedDescription": "This GitHub or Google sign-in is connected to the account @{handle}.",
+        "continue": "Continue",
+        "linkSection": "Connect an existing account",
+        "linkDescription": "If you have signed up with an email before, connect that account first. Enter its email and password once to keep your records. After that you can also sign in with GitHub or Google.",
+        "replaceDescription": "Nothing is saved in your current account. If you connect an account that you made with an email, it replaces this one, and the handle and settings of this one are lost.",
+        "linkSubmit": "Connect account",
+        "linking": "Connecting the account",
+        "linkFailed": "Could not connect the account",
+        "linkWith": "Connect {provider}",
+        "createSection": "Create a new account",
+        "createDescription": "If you are new here, choose a nickname to get started. You can change it later.",
+        "createSubmit": "Create new account",
+        "methodsSection": "Sign-in methods",
+        "methodsDescription": "Manage how you sign in to this account.",
+        "methodsLoading": "Loading sign-in methods.",
+        "methodsLoadError": "Could not load sign-in methods",
+        "methodUnused": "Not in use",
+        "passwordMethod": "Email and password",
+        "passwordMissing": "There is no password, so you cannot sign in with your email.",
+        "passwordChange": "Change password",
+        "passwordSet": "Set password",
+        "passwordDescription": "Choose a new password for signing in with your email.",
+        "newPasswordLabel": "New password",
+        "revokeOthersLabel": "End other sign-ins",
+        "revokeOthersDescription": "Signs out everywhere that used the email and password. You stay signed in here.",
+        "passwordSubmit": "Save",
+        "passwordSuccess": "Password saved.",
+        "passwordFailed": "Could not save the password",
+        "hubMethod": "GitHub and Google",
+        "linkedAt": "Connected on {date, date, long}.",
+        "linkOffer": "Once connected, you can sign in without a password and set a new one.",
+        "linkConfirmTitle": "Connect GitHub or Google",
+        "linkConfirmDescription": "This ends your current sign-in. When you come back, enter the email and password of this account once more to connect it.",
+        "emptyDescription": "If you have another account that you made with an email, you can connect it in place of this one.",
+        "unlink": "Disconnect",
+        "unlinking": "Disconnecting",
+        "unlinkConfirmTitle": "Disconnect GitHub and Google?",
+        "unlinkConfirmDescription": "From now on you can sign in to this account only with {email} and your password. Your records stay.",
+        "unlinkSuccess": "Disconnected.",
+        "recentSignInTitle": "Sign in again",
+        "recentSignInDescription": "You can change sign-in methods only within a day of signing in. Sign in again with the account you are using now, then try once more.",
+        "errors": {
+            "ACCOUNT_LINKED": "That account is already connected to another sign-in, or your current account has records, so it cannot be connected. Contact us if you need help.",
+            "ALREADY_CREATED": "This sign-in already has an account. Please reload the page.",
+            "AUTH_REQUIRED": "You are no longer signed in. Sign in again with GitHub or Google.",
+            "OUTDATED": "Something about this account has changed. Reload the page and try again."
         }
     },
     "errors": {
@@ -631,8 +690,8 @@
                     "what": "Name (nickname), email address, and password. Only a hash of the password is stored."
                 },
                 "socialSignIn": {
-                    "when": "Signing in with GitHub or Naver",
-                    "what": "The name, email address, profile image address, and account identifier provided by that service, plus its access token and refresh token. The tokens are stored encrypted."
+                    "when": "Signing in with GitHub or Google",
+                    "what": "The name, email address, profile image address, and account identifier provided by that service are stored in a gumyo.net account, which other sites by the same operator use as well. The connection to your IIDX Rank account and the time it was made are stored too. Access tokens and refresh tokens are not stored."
                 },
                 "session": {
                     "when": "Signing in",
@@ -753,7 +812,7 @@
                 "touchHint": "Remembers whether you closed the difficulty table usage hint",
                 "commentsSeen": "Marks the comments you have already checked on the home screen (per account)"
             },
-            "note": "On https connections, the names of the sign-in cookies are prefixed with __Secure-."
+            "note": "The __Host- prefix on the sign-in cookies means that they are used only by this site. When you sign in with GitHub or Google, gumyo.net, which handles the sign-in, also stores sign-in cookies on its own domain."
         },
         "providers": {
             "title": "Service providers",
@@ -766,9 +825,9 @@
                     "role": "Site hosting, traffic statistics (Web Analytics), and performance measurement (Speed Insights)",
                     "data": "Requests to the site pass through Vercel. The statistics record the page address, referrer, approximate location, device, operating system, and browser type, and performance metrics. According to the Vercel documentation, visitors are identified by a hash created from the request, the visitor session is discarded after 24 hours, and no third-party cookies are used."
                 },
-                "turso": {
-                    "role": "Database",
-                    "data": "The account, profile, record, and board data listed under Information collected above"
+                "hub": {
+                    "role": "GitHub and Google sign-in, database",
+                    "data": "Run by the same operator. The account created when you sign in with GitHub or Google, and the account, profile, record, and board data listed above"
                 },
                 "r2": {
                     "role": "Image file storage",

@@ -1,13 +1,12 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { cookies } from 'next/headers'
-import { unstable_rethrow } from 'next/navigation'
 import { type FC, Suspense } from 'react'
-import { getSession } from '@entities/iidx-rank/auth/auth.server'
+import { readSession } from '@entities/iidx-rank/auth/session.server'
 import type { Catalog } from '@entities/iidx-rank/catalog/catalog.dto'
 import { groupChartsByRank } from '@entities/iidx-rank/catalog/catalog-ranks'
 import { catalogQueryOptions } from '@entities/iidx-rank/catalog/catalog.query-options'
-import { getCatalogForShell } from '@entities/iidx-rank/catalog/catalog.server'
+import { getCatalog } from '@entities/iidx-rank/catalog/catalog.server'
 import { checkerQueryOptions } from '@entities/iidx-rank/checker/checker.query-options'
 import { getChecker } from '@entities/iidx-rank/checker/checker.server'
 import { parseAnonymousPreferences } from '@entities/iidx-rank/preferences/anonymous-preferences.dto'
@@ -15,7 +14,6 @@ import type { DisplayPreferencesInput } from '@entities/iidx-rank/preferences/pr
 import { displayPreferencesQueryOptions } from '@entities/iidx-rank/preferences/preferences.query-options'
 import { getDisplayPreferences } from '@entities/iidx-rank/preferences/preferences.server'
 import { TableJsonLd } from '@features/iidx-rank/json-ld/table-json-ld'
-import { toApiError } from '@shared/api/api-error'
 import type { CheckerMode } from '@shared/iidx-rank/constants/checker'
 import { DEFAULT_DISPLAY_PREFERENCES } from '@shared/iidx-rank/constants/display'
 import { ANONYMOUS_PREFERENCES_COOKIE_NAME } from '@shared/iidx-rank/constants/site'
@@ -37,15 +35,6 @@ type CheckerDataBoundaryProps = {
 
 const TABLE_PATHNAME = '/table'
 
-const readForPage = async <Data,>(read: () => Promise<Data>) => {
-    try {
-        return await read()
-    } catch (error) {
-        unstable_rethrow(error)
-        throw toApiError(error)
-    }
-}
-
 const countRankCharts = (charts: Catalog['charts'], mode: CheckerMode) =>
     groupChartsByRank(charts, mode).map(({ rank, standardCharts, personalCharts }) => ({
         rank,
@@ -58,7 +47,7 @@ const CheckerDataBoundary: FC<CheckerDataBoundaryProps> = async ({ catalog, user
     queryClient.setQueryData(catalogQueryOptions().queryKey, catalog)
 
     if (userId !== null) {
-        const checker = await readForPage(() => getChecker(userId))
+        const checker = await getChecker()
         queryClient.setQueryData(checkerQueryOptions(userId).queryKey, checker)
         queryClient.setQueryData(displayPreferencesQueryOptions(userId).queryKey, { userId, preferences })
     }
@@ -76,12 +65,10 @@ const CheckerDataBoundary: FC<CheckerDataBoundaryProps> = async ({ catalog, user
 }
 
 const CheckerAppearanceBoundary: FC<CheckerAppearanceBoundaryProps> = async ({ catalog, loadingCatalog }) => {
-    const [session, cookieStore] = await Promise.all([getSession(), cookies()])
+    const [session, cookieStore] = await Promise.all([readSession(), cookies()])
     const userId = session?.user.id ?? null
     const anonymousPreferences = parseAnonymousPreferences(cookieStore.get(ANONYMOUS_PREFERENCES_COOKIE_NAME)?.value)
-    const preferences = userId
-        ? (await readForPage(() => getDisplayPreferences(userId))).preferences
-        : (anonymousPreferences ?? DEFAULT_DISPLAY_PREFERENCES)
+    const preferences = userId ? (await getDisplayPreferences()).preferences : (anonymousPreferences ?? DEFAULT_DISPLAY_PREFERENCES)
 
     return (
         <Suspense fallback={<CheckerLoading catalog={loadingCatalog} versionDisplay={preferences.versionDisplay} />}>
@@ -108,7 +95,7 @@ export const generateMetadata = async () => {
 }
 
 const TablePage = async () => {
-    const catalog = await readForPage(() => getCatalogForShell())
+    const catalog = await getCatalog()
     const loadingCatalog = {
         chartCount: catalog.charts.length,
         sections: { normal: countRankCharts(catalog.charts, 'normal'), hard: countRankCharts(catalog.charts, 'hard') },

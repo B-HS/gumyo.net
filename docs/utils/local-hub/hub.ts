@@ -149,12 +149,13 @@ export type HubOptions = {
     hasConsole: boolean
     signedFileUrl?: string
     hubApp?: string
+    environment?: Record<string, string>
 }
 
 export const getHubBinary = (sourceDirectory: string) => process.env.HUB_BINARY ?? resolve(sourceDirectory, 'target/debug/hub')
 
 export const startHub = async (slot: Slot, processes: ProcessGroup, options: HubOptions) => {
-    const { hubDirectory, sourceDirectory, oldDirectory, hasConsole, signedFileUrl, hubApp } = options
+    const { hubDirectory, sourceDirectory, oldDirectory, hasConsole, signedFileUrl, hubApp, environment = {} } = options
     const pictureUrl = getFileUrl(slot, BUCKET)
     const binary = resolve(slot.data, 'hub')
     const [{ CRON_SECRET, createEnvironment }, ownerId] = await Promise.all([loadTool(hubDirectory, 'config'), readOwnerId(oldDirectory)])
@@ -182,6 +183,7 @@ export const startHub = async (slot: Slot, processes: ProcessGroup, options: Hub
             TRENDER_WEBHOOK_SECRET: CRON_SECRET,
             ...(hasConsole ? { CONSOLE_URL: slot.origins.new } : {}),
             ...(hubApp === undefined ? {} : { [`${hubApp.toUpperCase()}_PUBLIC_URL`]: slot.origins.new }),
+            ...environment,
         },
     })
     await processes.waitForAnswer('hub', `http://127.0.0.1:${slot.ports.server}/api/health`, START_TIMEOUT_MS)

@@ -3,7 +3,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import * as navigation from 'next/navigation'
-import { BOARD_COMMENTS_PAGE_SIZE, type Comment } from '@entities/iidx-rank/board/board.dto'
+import type { Comment } from '@entities/iidx-rank/board/board.dto'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { createPagination } from '@shared/lib/pagination'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -39,7 +39,7 @@ const createComment = (index: number, comment: Partial<Comment> = {}): Comment =
     ...comment,
 })
 const respondList = (comments: Comment[], total = comments.length, page = 1) =>
-    createDataResponse({ comments, pagination: createPagination({ page, limit: BOARD_COMMENTS_PAGE_SIZE, total }) })
+    createDataResponse({ comments, pagination: createPagination({ page, limit: 30, total }) })
 const answer = (list: () => Response, write: () => Response = list) =>
     request.mockImplementation(async (_input, init) => ((init?.method ?? 'GET') === 'GET' ? list() : write()))
 const open = (search = '', viewerId: string | null = 'viewer') => {

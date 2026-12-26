@@ -10,6 +10,7 @@ import { LoadError } from '@shared/ui/load-error'
 import { SignInPrompt } from '@widgets/iidx-rank/auth/sign-in-prompt'
 import { BlockedUsers } from '@widgets/iidx-rank/blocked-users/blocked-users'
 import { EamusementImport } from '@widgets/iidx-rank/eamusement-import/eamusement-import'
+import { LoginMethods } from '@widgets/iidx-rank/login-methods/login-methods'
 import { ProfileSettingsForm } from '@widgets/iidx-rank/profile-settings/profile-settings-form'
 import { ProfileSettingsSkeleton } from '@widgets/iidx-rank/profile-settings/profile-settings-skeleton'
 
@@ -37,6 +38,7 @@ export const ProfileSettings: FC<ProfileSettingsProps> = ({ initialUserId, initi
     if (profile)
         return (
             <ProfileSettingsForm key={profile.userId} profile={profile}>
+                <LoginMethods viewerId={profile.userId} />
                 <EamusementImport viewerId={profile.userId} />
                 <BlockedUsers />
             </ProfileSettingsForm>

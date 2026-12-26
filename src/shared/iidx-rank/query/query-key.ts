@@ -1,6 +1,9 @@
 export const CATALOG_QUERY_STALE_TIME_MS = 5 * 60_000
 
 export const IIDX_QUERY_KEY = {
+    ACCOUNT: {
+        CONNECTION: ['account', 'connection'] as const,
+    },
     CATALOG: {
         ALL: ['catalog'] as const,
         LIST: ['catalog', 'list'] as const,

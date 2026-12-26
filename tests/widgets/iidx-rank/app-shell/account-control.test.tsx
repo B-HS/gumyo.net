@@ -1,6 +1,7 @@
 import { beforeEach, expect, mock, test } from 'bun:test'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import * as navigation from 'next/navigation'
 import type { ComponentProps, FC } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { AppShell } from '@features/app-shell/app-shell'
@@ -17,6 +18,7 @@ const ACCOUNT_LABEL = ko.navigation.accountMenu.replace('{name}', VIEWER.name)
 
 const respond = mock<(path: string) => Promise<Response>>()
 const readProfile = mock()
+const refresh = mock()
 const LinkStub: FC<ComponentProps<'a'>> = (props) => <a {...props} />
 
 let authClient = createTestAuthClient(respond)
@@ -29,20 +31,32 @@ mock.module('@entities/iidx-rank/profile/profile.query', () => ({
     useMyProfile: (isEnabled: boolean) => ({ data: isEnabled ? readProfile() : undefined }),
 }))
 mock.module('@shared/i18n/navigation', () => ({ Link: LinkStub }))
+mock.module('next/navigation', () => ({ ...navigation, useRouter: () => ({ refresh }) }))
 const { showSuccess, showError } = setUpFakeToast()
 
 const { AccountControl } = await import('@widgets/iidx-rank/app-shell/account-control')
 
 const TransitionState: FC = () => <output>{String(useIdentityTransition().isPending)}</output>
 
-const open = (initialViewer: ComponentProps<typeof AccountControl>['initialViewer'], answer: (path: string) => Promise<Response>) => {
+type AccountControlProps = ComponentProps<typeof AccountControl>
+
+const open = (
+    initialViewer: AccountControlProps['initialViewer'],
+    answer: (path: string) => Promise<Response>,
+    unchosenHubUser: AccountControlProps['unchosenHubUser'] = null,
+) => {
     respond.mockImplementation(answer)
     authClient = createTestAuthClient(respond)
     render(
         <QueryClientProvider client={new QueryClient()}>
             <TooltipProvider>
                 <IdentityTransitionProvider>
-                    <AppShell brand='' nav='' footer={<AccountControl initialViewer={initialViewer} />} labels={LABELS} cookieName='test_account'>
+                    <AppShell
+                        brand=''
+                        nav=''
+                        footer={<AccountControl initialViewer={initialViewer} unchosenHubUser={unchosenHubUser} />}
+                        labels={LABELS}
+                        cookieName='test_account'>
                         <TransitionState />
                     </AppShell>
                 </IdentityTransitionProvider>
@@ -59,6 +73,7 @@ const openMenu = async () => fireEvent.keyDown(await findAccount(), { key: 'Ente
 beforeEach(() => {
     respond.mockReset()
     readProfile.mockReset()
+    refresh.mockReset()
 })
 
 test('세션을 확인하는 동안 이름 있는 로딩 칸을 보인다', () => {
@@ -116,5 +131,19 @@ test('로그아웃이 실패하면 알리고 계정을 남긴다', async () => {
 
     await waitFor(() => expect(showError.mock.calls).toEqual([[ko.auth.signOutError]]))
     expect(await findAccount()).toBeTruthy()
+    expect(screen.getByText('false')).toBeTruthy()
+})
+
+test('계정을 고르지 않은 사람에게는 고르는 화면과 로그아웃을 보인다', async () => {
+    open(null, async (path) => Response.json(path.endsWith('/sign-out') ? { success: true } : null), { name: '홍길동', email: 'pl***@example.com' })
+    fireEvent.keyDown(await screen.findByRole('button', { name: ko.navigation.accountMenu.replace('{name}', ko.account.choose) }), { key: 'Enter' })
+
+    expect((await screen.findByRole('menuitem', { name: ko.account.title })).getAttribute('href')).toBe('/connect')
+    expect(screen.getByText('pl***@example.com')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: ko.navigation.signIn })).toBeNull()
+
+    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name: ko.navigation.signOut })))
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
+    expect(showSuccess.mock.calls).toEqual([[ko.navigation.signedOut]])
     expect(screen.getByText('false')).toBeTruthy()
 })

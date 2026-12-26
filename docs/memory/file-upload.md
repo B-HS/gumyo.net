@@ -1,23 +1,23 @@
 # 이미지와 파일 올리기
 
-올리는 방법은 둘이다. 자료가 hub 에 있는 사이트는 업로드 서버로 보내고, 자체 DB 를 쓰는 사이트는 이 앱의 route 로 보낸다.
+올리는 방법은 둘이다. blog 와 storage 는 업로드 서버로, iidx-rank 와 trip 은 사이트의 `/api/uploads` 로 보낸다. iidx-rank 의 것은 hub 가, trip 의 것은 이 앱의 route 가 받는다.
 
 | 사이트 | 보내는 곳 | 받는 것 | 읽는 주소 |
 | --- | --- | --- | --- |
 | blog | 업로드 서버 | jpeg, png, webp, gif. 10MB | 그림 전용 주소. 주소가 본문에 저장된다 |
 | storage | 업로드 서버 | hub 의 용량 응답이 정한다 | hub 가 주는 짧은 시간만 열리는 주소 |
-| iidx-rank | `/api/uploads` | 게시판은 jpeg, png, webp, gif 4MB. 사진은 gif 를 빼고 2MB | `/api/files/<키>`. 앱이 저장소에서 읽어 준다 |
+| iidx-rank | `/api/uploads` | 게시판은 jpeg, png, webp, gif 4MB. 사진은 gif 를 빼고 2MB | `/api/files/<키>`. hub 가 저장소에서 읽어 준다 |
 | trip | `/api/uploads` | jpeg, png, webp, gif, avif. 3MB, 5천만 화소 | 저장소의 공개 주소 |
 
 mail 의 첨부는 hub 가 받는다. 메일에 관한 규칙은 [mail 문서](./sites/mail.md)에 있다.
 
 ## 자체 저장소로 올리기
 
-iidx-rank 와 trip 이 쓴다. 검사와 저장은 `src/entities/upload/store-uploaded-image.server.ts`, 저장소에 보내는 서명은 `src/shared/server/object-storage.ts` 가 함께 맡는다. 형식, 크기, 키, 읽는 방식은 사이트마다 넘긴다.
+trip 이 쓴다. iidx-rank 는 hub 가 같은 규칙으로 검사하고 저장한다. 이 앱에는 화면에서 먼저 보는 검사만 있다. 검사와 저장은 `src/entities/upload/store-uploaded-image.server.ts`, 저장소에 보내는 서명은 `src/shared/server/object-storage.ts` 가 함께 맡는다. 형식, 크기, 키, 읽는 방식은 사이트마다 넘긴다.
 
 - 브라우저가 저장소에 바로 올리지 않고 서버를 거친다. 바로 올리면 서버가 내용을 검사할 수 없고 저장소의 CORS 설정에 기대게 된다.
 - 형식은 파일의 첫 바이트로 정한다. 브라우저가 말한 형식과 확장자를 믿지 않는다. trip 은 말한 형식과 실제 형식이 다르면 거절한다. svg 는 받지 않는다.
-- 검사 순서는 빈 파일, 크기, 형식, 화소, 시간당 개수다. 두 사이트 모두 한 사람이 한 시간에 30개까지다. 개수는 DB 의 기록으로 센다.
+- 검사 순서는 빈 파일, 크기, 형식, 화소, 시간당 개수다. 한 사람이 한 시간에 30개까지다. 개수는 DB 의 기록으로 센다.
 - 화면에서 먼저 보는 검사(`getImageFileIssue`)는 안내일 뿐이다. 서버가 다시 검사한다.
 - 저장소에 넣은 뒤 DB 에 적지 못하면 넣은 파일을 지운다. 주인 없는 파일이 남지 않게 한다.
 - 저장소의 `delete` 는 없는 파일(404)만 성공으로 보고 나머지 실패는 꼭 던진다. 실패를 삼키면 trip 의 정리 작업이 기록을 지워 파일을 다시 지울 수 없다.
@@ -31,7 +31,7 @@ iidx-rank 와 trip 이 쓴다. 검사와 저장은 `src/entities/upload/store-up
 
 ### 읽는 방식이 다른 이유
 
-- iidx-rank 는 저장된 글에 `/api/files/` 주소가 들어 있다. 주소를 바꾸면 옛 글의 그림이 깨지므로 앱이 계속 읽어 준다. 응답은 1년 동안 저장하게 한다. 같은 키의 내용이 바뀌지 않는다.
+- iidx-rank 는 저장된 글에 `/api/files/` 주소가 들어 있다. 주소를 바꾸면 옛 글의 그림이 깨진다. nginx 와 proxy 가 이 주소를 hub 로 넘긴다.
 - trip 은 저장소의 공개 주소를 DB 에 적고 `next/image` 가 크기를 줄인다. 허용하는 호스트는 빌드할 때 `TRIP_R2_PUBLIC_BASE_URL` 에서 읽는다. 저장소가 주는 개발용 공개 주소는 요청 수가 제한돼 운영에 쓰지 않는다.
 - trip 의 파일에는 `Cache-Control` 을 붙이지 않는다. 공개 주소를 그대로 주므로 길게 저장하게 하면 지운 예매 첨부가 오래 열린다.
 - 저장소의 오류 응답은 `arrayBuffer()` 로 끝까지 읽고 버린다.
@@ -39,7 +39,6 @@ iidx-rank 와 trip 이 쓴다. 검사와 저장은 `src/entities/upload/store-up
 ### 지우기
 
 - trip 은 쓰지 않는 그림을 정리한다. 여행을 지우면 파일이 남는다는 옛 기록은 지난 이야기다. 규칙은 [trip 문서](./sites/trip.md)의 "업로드와 정리" 에 있다.
-- iidx-rank 는 사진을 바꾸거나 계정을 정리할 때 자기 파일만 지운다. 저장소에서 지우지 못하면 기록을 남긴다.
 
 ## 업로드 서버로 올리기
 

@@ -21,8 +21,13 @@ const PROVIDER_ACCOUNTS: Record<string, { code: string; label: string }[]> = {
         { code: 'admin', label: '관리자' },
         ...HUB_ONLY_ACCOUNTS.map(({ role, name }) => ({ code: role, label: name })),
         { code: 'link', label: '일반 사용자' },
+        { code: 'new', label: '처음 온 사람' },
+        { code: 'banned', label: '정지된 사용자' },
     ],
-    google: [{ code: 'google', label: '관리자' }],
+    google: [
+        { code: 'google', label: '관리자' },
+        { code: 'googlenew', label: '처음 온 사람' },
+    ],
 }
 
 type GatewayOptions = { slot: Slot; hubServerUrl: string | null; signedFileUrl?: string }

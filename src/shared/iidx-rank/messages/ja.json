@@ -558,7 +558,7 @@
         "signOutError": "ログアウトできませんでした。もう一度お試しください。",
         "viewerChanged": "別のアカウントでログインしているため保存しませんでした。画面を読み込み直します。",
         "providerGithub": "GitHub",
-        "providerNaver": "NAVER",
+        "providerGoogle": "Google",
         "socialContinue": "{provider}アカウントで続ける",
         "socialRedirecting": "移動中です",
         "socialDivider": "または",
@@ -578,7 +578,7 @@
             "PASSWORD_TOO_LONG": "パスワードは128文字以下にしてください。",
             "FAILED_TO_CREATE_USER": "認証サービスに接続できませんでした。しばらくしてからもう一度お試しください。",
             "FAILED_TO_CREATE_SESSION": "認証サービスに接続できませんでした。しばらくしてからもう一度お試しください。",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "同じメールアドレスで登録済みのアカウントがあるため、外部アカウントを連携できませんでした。メールアドレスとパスワードでログインしてください。",
+            "SOCIAL_ACCOUNT_NOT_LINKED": "別の方法(GitHubまたはGoogle)で登録済みのメールアドレスです。最初に使った方法でログインしてください。",
             "SOCIAL_CANCELLED": "外部ログインをキャンセルしました。",
             "SOCIAL_EMAIL_MISSING": "外部アカウントから確認済みのメールアドレスを取得できませんでした。メールアドレスの提供に同意しているか確認して再度お試しいただくか、メールアドレスで登録してください。",
             "SOCIAL_ERROR": "外部ログインを完了できませんでした。しばらくしてからもう一度お試しください。",
@@ -598,7 +598,66 @@
             "CONSENT_SAVE_FAILED": "同意内容を保存できませんでした。もう一度お試しください。",
             "SESSION_EXPIRED": "セッションの有効期限が切れました。再度ログインしてください。",
             "VALIDATION_ERROR": "入力値が正しくありません。",
-            "MISSING_FIELD": "必須入力項目が空です。"
+            "MISSING_FIELD": "必須入力項目が空です。",
+            "BANNED_USER": "利用が停止されたアカウントです。",
+            "COOKIES_BLOCKED": "ブラウザがクッキーをブロックしているため、ログインできませんでした。クッキーを許可してからもう一度お試しください。",
+            "TOO_MANY_ATTEMPTS": "このアカウントに誤ったパスワードが何度も入力されました。{minutes, number}分後にもう一度お試しください。"
+        }
+    },
+    "account": {
+        "title": "アカウントの連携",
+        "description": "このサイトで使うアカウントを選びます。",
+        "choose": "アカウントを選択",
+        "help": "NAVERで登録した方、パスワードを忘れた方はお問い合わせください。",
+        "linkedHelp": "ご自身で連携していない場合はお問い合わせください。",
+        "identitySection": "ログイン中のGitHub・Googleアカウント",
+        "connectedSection": "連携済みのアカウント",
+        "connectedDescription": "このGitHub・Googleログインには @{handle} のアカウントが連携されています。",
+        "continue": "続ける",
+        "linkSection": "既存のアカウントを連携",
+        "linkDescription": "メールアドレスで登録したことがある場合は、先に連携してください。メールアドレスとパスワードを一度入力すると記録をそのまま使え、次回からGitHubやGoogleでもログインできます。",
+        "replaceDescription": "現在のアカウントには保存された記録がありません。メールアドレスで登録したアカウントを連携するとそのアカウントに切り替わり、現在のアカウントのハンドルと設定は失われます。",
+        "linkSubmit": "アカウントを連携",
+        "linking": "アカウントを連携しています",
+        "linkFailed": "アカウントを連携できませんでした",
+        "linkWith": "{provider}を連携",
+        "createSection": "新しく作成",
+        "createDescription": "このサイトが初めての方は、ニックネームを決めて始めます。ニックネームは後で変更できます。",
+        "createSubmit": "新しいアカウントを作成",
+        "methodsSection": "ログイン方法",
+        "methodsDescription": "このアカウントにログインする方法を管理します。",
+        "methodsLoading": "ログイン方法を読み込んでいます。",
+        "methodsLoadError": "ログイン方法を読み込めませんでした",
+        "methodUnused": "未使用",
+        "passwordMethod": "メールアドレスとパスワード",
+        "passwordMissing": "パスワードがないため、メールアドレスではログインできません。",
+        "passwordChange": "パスワードを変更",
+        "passwordSet": "パスワードを設定",
+        "passwordDescription": "メールアドレスでログインするときのパスワードを新しく決めます。",
+        "newPasswordLabel": "新しいパスワード",
+        "revokeOthersLabel": "他のログインも終了する",
+        "revokeOthersDescription": "メールアドレスとパスワードによるログインをすべて終了します。現在のログインは維持されます。",
+        "passwordSubmit": "保存",
+        "passwordSuccess": "パスワードを保存しました。",
+        "passwordFailed": "パスワードを保存できませんでした",
+        "hubMethod": "GitHub・Google",
+        "linkedAt": "{date, date, long}に連携しました。",
+        "linkOffer": "連携すると、パスワードなしでログインでき、パスワードを新しく設定できます。",
+        "linkConfirmTitle": "GitHub・Googleの連携",
+        "linkConfirmDescription": "現在のログインは終了します。戻ってきた後、このアカウントのメールアドレスとパスワードをもう一度入力すると連携されます。",
+        "emptyDescription": "メールアドレスで登録したアカウントが別にある場合は、このアカウントの代わりに連携できます。",
+        "unlink": "連携を解除",
+        "unlinking": "連携を解除しています",
+        "unlinkConfirmTitle": "GitHub・Googleの連携を解除しますか?",
+        "unlinkConfirmDescription": "今後は {email} とパスワードでのみこのアカウントにログインできます。記録はそのまま残ります。",
+        "unlinkSuccess": "連携を解除しました。",
+        "recentSignInTitle": "もう一度ログインしてください",
+        "recentSignInDescription": "ログイン方法は、ログインしてから1日以内のみ変更できます。現在使っているアカウントでもう一度ログインしてから、再度お試しください。",
+        "errors": {
+            "ACCOUNT_LINKED": "すでに別のログインに連携されているアカウントか、現在のアカウントに記録があるため連携できません。お困りの場合はお問い合わせください。",
+            "ALREADY_CREATED": "このログインにはすでにアカウントがあります。画面を再読み込みしてください。",
+            "AUTH_REQUIRED": "ログインが終了しました。GitHubまたはGoogleでもう一度ログインしてください。",
+            "OUTDATED": "アカウントの状態が変わりました。画面を再読み込みしてからもう一度お試しください。"
         }
     },
     "errors": {
@@ -631,8 +690,8 @@
                     "what": "名前(ニックネーム)、メールアドレス、パスワード。パスワードはハッシュ化した値のみ保存します。"
                 },
                 "socialSignIn": {
-                    "when": "GitHubまたはNaverでログイン",
-                    "what": "各サービスから渡される名前、メールアドレス、プロフィール画像のアドレス、そのサービスのアカウント識別子、アクセストークンとリフレッシュトークン。トークンは暗号化して保存します。"
+                    "when": "GitHubまたはGoogleでログイン",
+                    "what": "各サービスから渡される名前、メールアドレス、プロフィール画像のアドレス、そのサービスのアカウント識別子を gumyo.net のアカウントに保存します。このアカウントは同じ運営者の他のサイトでも使われます。IIDX Rankのアカウントとの連携と連携日時も保存します。アクセストークンとリフレッシュトークンは保存しません。"
                 },
                 "session": {
                     "when": "ログイン",
@@ -753,7 +812,7 @@
                 "touchHint": "難易度表の操作案内を閉じたかどうかの記憶",
                 "commentsSeen": "ホーム画面で確認済みのコメントの表示(アカウントごと)"
             },
-            "note": "ログイン関連のクッキーは、https接続では名前の前に __Secure- が付きます。"
+            "note": "ログイン関連のクッキーの名前の前に付く __Host- は、このサイトでのみ使われることを意味します。GitHubやGoogleでログインすると、ログインを処理する gumyo.net も自身のドメインにログイン用のクッキーを保存します。"
         },
         "providers": {
             "title": "外部サービス提供者",
@@ -766,9 +825,9 @@
                     "role": "サイトのホスティング、アクセス統計(Web Analytics)、性能計測(Speed Insights)",
                     "data": "サイトへの要求はVercelを経由します。統計にはページアドレス、流入元、おおよその地域、端末・OS・ブラウザの種類、性能指標が記録されます。Vercelのドキュメントによると、訪問者は要求から生成したハッシュで区別され、訪問者セッションは24時間後に破棄され、サードパーティクッキーは使用されません。"
                 },
-                "turso": {
-                    "role": "データベース",
-                    "data": "上記の収集する情報のうち、アカウント、プロフィール、記録、掲示板のデータ"
+                "hub": {
+                    "role": "GitHub・Googleログインの処理、データベース",
+                    "data": "同じ運営者が管理しています。GitHubやGoogleでログインしたときに作成されるアカウントと、上記の収集する情報のうち、アカウント、プロフィール、記録、掲示板のデータ"
                 },
                 "r2": {
                     "role": "画像ファイルの保存",

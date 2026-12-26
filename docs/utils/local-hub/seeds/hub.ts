@@ -4,6 +4,7 @@ import { createLongArticle, createLongPost, createLongReport } from './documents
 
 export const SEED_USER_ID = 'compare-user-normal'
 const SEED_HUB_ONLY_IDS = { editor: 'compare-user-editor', operator: 'compare-user-operator', staff: 'compare-user-staff' }
+const SEED_USER_GITHUB_ID = 6006
 const STAFF_ROLE = 'editor,operator'
 const QUOTA_BYTES = 1024 ** 3
 const PICTURE_ASSET_ID = 2
@@ -62,8 +63,23 @@ const createStaffRows = () =>
         0,
     ])
 
+/** The hub signs nobody in by their email, so everybody who can be chosen at the stand-in for GitHub needs their account there. */
+const createGithubRows = () =>
+    [
+        { role: 'user', userId: SEED_USER_ID, githubId: SEED_USER_GITHUB_ID },
+        ...HUB_ONLY_ACCOUNTS.map(({ role, githubId }) => ({ role, userId: SEED_HUB_ONLY_IDS[role], githubId })),
+    ].map(({ role, userId, githubId }) => [
+        toSqlText(`local-github-${role}`),
+        toSqlText(String(githubId)),
+        "'github'",
+        toSqlText(userId),
+        'NOW()',
+        'NOW()',
+    ])
+
 const createAccountData = (ownerId: string) => [
     createInsert('user', ['id', 'name', 'email', 'email_verified', 'role', 'banned'], createStaffRows()),
+    createInsert('account', ['id', 'account_id', 'provider_id', 'user_id', 'created_at', 'updated_at'], createGithubRows()),
     `UPDATE user SET image = NULL, timezone = 'Asia/Seoul', storage_quota_bytes = ${QUOTA_BYTES};`,
     createInsert(
         'session',

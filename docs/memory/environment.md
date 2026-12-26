@@ -8,7 +8,7 @@
 - `NEXT_PUBLIC_` 값은 빌드할 때 코드에 들어간다. 바꾸면 이미지를 다시 만든다. 나머지는 따로 적지 않으면 실행할 때 읽으므로 다시 시작하면 바뀐다.
 - 빈 값은 없는 것과 같다. 사이트의 값은 그 사이트가 처음 쓸 때 검사하므로 한 사이트의 누락이 다른 사이트를 막지 않는다.
 - 값의 앞뒤 공백은 공통 함수가 지우지 않는다. 비밀 값이 달라지면 로그인이 풀리고 암호화해 둔 값을 읽지 못한다. 사이트를 옮길 때도 값을 그대로 넣는다.
-- 배포하기 전에 `bun run check:env` 로 blog, iidx-rank, luck, trip 의 필수 값과 형식을 검사한다. 선택 값이 빠진 것과 hub 주소가 없는 것은 잡지 못한다.
+- 배포하기 전에 `bun run check:env` 로 blog, luck, trip 의 필수 값과 형식을 검사한다. 선택 값이 빠진 것과 hub 주소가 없는 것은 잡지 못한다.
 - better-auth 는 접두사 없는 `BETTER_AUTH_URL` 과 `BETTER_AUTH_SECRET` 을 스스로 읽는다. 그 이름으로 넣지 않는다.
 
 ## 공통
@@ -39,20 +39,6 @@ GitHub Actions 의 "컨테이너 이미지" 는 키를 저장소 secret 에서, 
 | --- | --- | --- |
 | `BLOG_ANALYTICS_ENABLED` | `1` 이면 Google Analytics 와 Tag Manager 를 켠다. 화면을 요청할 때 그리므로 실행 환경에 꼭 넣는다 | 오류 없이 꺼진다. `check:env` 도 알리지 않는다 |
 | `BLOG_GOOGLE_SITE_VERIFICATION`, `BLOG_NAVER_SITE_VERIFICATION`, `BLOG_BING_SITE_VERIFICATION` | 검색 엔진의 소유 확인 태그 | 태그를 넣지 않는다 |
-
-## iidx-rank
-
-| 이름 | 쓰임 | 비웠을 때 |
-| --- | --- | --- |
-| `IIDX_DATABASE_URL` | libSQL 주소 | 개발은 로컬 파일 DB. 그 밖에는 모든 화면이 500 이다 |
-| `IIDX_TURSO_AUTH_TOKEN` | 원격 DB 의 토큰 | 토큰 없이 접속한다. 로컬 파일 DB 에는 필요 없다 |
-| `IIDX_BETTER_AUTH_URL` | 로그인의 기준 주소. 외부 로그인의 콜백 주소가 여기에서 나온다 | 개발은 `http://iidx-rank.localhost:3000`. 그 밖에는 모든 화면이 500 이다 |
-| `IIDX_BETTER_AUTH_SECRET` | 세션 서명 키. 32자 이상. 바꾸면 모두 로그아웃된다 | 개발에서도 화면이 500 이다 |
-| `IIDX_ADMIN_BOOTSTRAP_EMAILS` | 관리자로 정할 이메일. 쉼표로 나눈다. 이메일이 확인된 계정에만 적용한다 | 새 관리자를 정하지 않는다. 이미 관리자인 계정은 그대로다 |
-| `IIDX_CRON_SECRET` | 곡 목록 동기화 cron 의 비밀 값. 32자 이상 | cron 의 요청을 거절한다 |
-| `IIDX_R2_ACCESS_KEY`, `IIDX_R2_SECRET_KEY`, `IIDX_R2_URL` | 사진과 게시판 그림의 저장소 | 하나라도 없으면 파일 주소가 503 이다 |
-| `IIDX_GITHUB_CLIENT_ID` 와 `IIDX_GITHUB_SECRET_KEY`, `IIDX_NAVER_CLIENT_ID` 와 `IIDX_NAVER_SECRET_KEY` | 외부 로그인 | 두 값이 모두 있는 제공자의 버튼만 나온다 |
-| `IIDX_EXTENSION_ORIGINS` | 기록을 직접 보낼 수 있는 확장 프로그램의 출처(`chrome-extension://`). 쉼표로 나눈다 | 사이트의 가져오기 화면으로만 받는다 |
 
 ## keyboard-studio
 
@@ -94,7 +80,7 @@ GitHub Actions 의 "컨테이너 이미지" 는 키를 저장소 secret 에서, 
 
 ## 서버의 cron
 
-`deploy/crontab` 은 앱의 비밀 값 `IIDX_CRON_SECRET`, `TRIP_CRON_SECRET` 과 함께 `APP_ORIGIN` 을 읽는다. `APP_ORIGIN` 은 서버에서 앱 컨테이너를 부르는 주소이고 앱은 읽지 않는다.
+`deploy/crontab` 은 앱의 비밀 값 `TRIP_CRON_SECRET` 과 함께 `APP_ORIGIN` 을 읽는다. `APP_ORIGIN` 은 서버에서 앱 컨테이너를 부르는 주소이고 앱은 읽지 않는다.
 
 ## hub 쪽에 필요한 값
 
@@ -114,6 +100,6 @@ hub 가 읽는 이름과 설명은 hub 레포에 있다. 이 앱의 화면이 �
 | `NEXT_PUBLIC_APP_URL` | trip | `TRIP_SITE_URL` |
 | `KICAD_CLI` | keyboard-studio | `KEYBOARD_KICAD_CLI` |
 | `VERCEL` 로 켜던 통계 | blog | `BLOG_ANALYTICS_ENABLED` |
-| 접두사 없는 이름 | blog 의 소유 확인, iidx-rank, luck, trip | 앞에 `BLOG_`, `IIDX_`, `LUCK_`, `TRIP_` 만 붙인다 |
+| 접두사 없는 이름 | blog 의 소유 확인, luck, trip | 앞에 `BLOG_`, `LUCK_`, `TRIP_` 만 붙인다 |
 
 없앤 것: `PCB_SCRATCH_DIR`, `VERCEL`, `VERCEL_ENV`, `VERCEL_QUEUE_*`, badge 의 `CACHE_MAX_SIZE` 와 `CACHE_MAX_ITEMS`, storage 의 `NEXT_PUBLIC_MAX_UPLOAD_SIZE_BYTES`. 올리기의 상한과 막는 확장자는 hub 의 용량 응답(`limits`)에서 읽는다.

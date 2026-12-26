@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { detectImageMime, getImageFileIssue, IMAGE_EXTENSION_BY_MIME, IMAGE_MIME_BY_EXTENSION, type ImageFileRule } from '@shared/lib/image-file'
+import { detectImageMime, getImageFileIssue, type ImageFileRule } from '@shared/lib/image-file'
 
 const HEADER_LENGTH = 16
 const RULE: ImageFileRule = { maxBytes: 1024, mimeTypes: ['image/jpeg', 'image/png'] }
@@ -57,12 +57,5 @@ describe('getImageFileIssue', () => {
         expect(getImageFileIssue({ size: 1, type: 'image/avif' }, RULE)).toBe('unsupportedType')
         expect(getImageFileIssue({ size: 1, type: 'image/avif' }, { ...RULE, mimeTypes: ['image/avif'] })).toBeNull()
         expect(getImageFileIssue({ size: 1, type: '' }, RULE)).toBe('unsupportedType')
-    })
-})
-
-describe('형식 표', () => {
-    test('형식과 확장자가 서로 역방향이다', () => {
-        const inverted = Object.entries(IMAGE_MIME_BY_EXTENSION).map(([extension, mime]) => [mime, extension])
-        expect(inverted.toSorted()).toEqual(Object.entries(IMAGE_EXTENSION_BY_MIME).toSorted())
     })
 })

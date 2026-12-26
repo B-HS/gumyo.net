@@ -14,10 +14,6 @@
         "check:imports": "bun scripts/check-imports.ts",
         "check:env": "bun --conditions=react-server scripts/check-env.ts",
         "prepare:deploy": "bun scripts/prepare-deploy.ts",
-        "db:generate:iidx-rank": "NODE_ENV=development drizzle-kit generate --config drizzle/iidx-rank/drizzle.config.ts",
-        "db:migrate:iidx-rank": "bun scripts/iidx-rank/migrate.ts",
-        "db:seed-admins:iidx-rank": "bun scripts/iidx-rank/seed-admins.ts",
-        "source:sync:iidx-rank": "bun --conditions=react-server scripts/iidx-rank/sync-source.ts",
         "db:migrate:trip": "bun --conditions=react-server scripts/trip/migrate.ts",
         "db:seed:trip": "bun --conditions=react-server scripts/trip/seed.ts",
         "admin:set:trip": "bun --conditions=react-server scripts/trip/set-admin.ts"
@@ -35,7 +31,6 @@
         "@hookform/resolvers": "^7.0.20",
         "@jscad/modeling": "^2.13.0",
         "@jscad/stl-serializer": "^2.1.23",
-        "@libsql/client": "^0.18.0",
         "@next/third-parties": "16.4.6",
         "@react-three/drei": "10.7.8",
         "@react-three/fiber": "9.7.0",

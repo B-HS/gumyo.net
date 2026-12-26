@@ -20,7 +20,7 @@
 | [`blog`](./memory/sites/blog.md) | 블로그와 로그 | hub | hub | blog.gumyo.net |
 | [`calendar`](./memory/sites/calendar.md) | 일정 관리 | hub | hub | calendar.gumyo.net |
 | [`gumyo`](./memory/sites/gumyo.md) | 관리 화면과 정책 | hub | hub | gumyo.net |
-| [`iidx-rank`](./memory/sites/iidx-rank.md) | 난이도표와 점수 기록 | libSQL, 파일 저장소 | 자체 | iidx.hyns.dev |
+| [`iidx-rank`](./memory/sites/iidx-rank.md) | 난이도표와 점수 기록 | hub | hub 의 iidx 세션 | iidx.hyns.dev |
 | [`keyboard-studio`](./memory/sites/keyboard-studio.md) | 키보드 배열과 기판 설계 | 저장하지 않는다. 배열은 공유 링크에 담긴다 | 없음 | keyboard.gumyo.net |
 | [`luck`](./memory/sites/luck.md) | 로또 회차 조회 | hub | 없음 | luck.gumyo.net |
 | [`mail`](./memory/sites/mail.md) | 웹메일 | hub | hub | mail.gumyo.net |
@@ -40,8 +40,8 @@
 3. `src/app/sites/<사이트>` 의 라우트가 답한다. 사이트마다 root layout 이 따로 있다.
 
 - 사이트마다 다른 언어 처리, 로그인이 필요한 주소, CSP 는 `src/shared/proxy/site-proxy-config.ts`, 모든 사이트에 같은 보안 헤더는 `src/shared/proxy/security-headers.ts` 에 있다. `next.config.ts` 에 헤더와 rewrite 를 두지 않는다.
-- hub 로그인을 쓰는 사이트의 `/api/auth/*` 는 proxy 가 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다.
-- 서버 코드를 hub 로 옮긴 사이트는 nginx 가 `/api/*` 를 앱을 거치지 않고 hub 로 넘긴다. 로컬에서는 proxy 의 `hubApiPrefix` 가 대신한다. 켠 사이트는 rbms 다. rbms 의 난이도표 JSON 도 `hubFilePattern` 으로 함께 넘긴다.
+- hub 로그인을 쓰는 사이트의 `/api/auth/*` 는 proxy 가 hub 로 넘긴다. trip 은 자기 route 가 답한다.
+- 서버 코드를 hub 로 옮긴 사이트는 nginx 가 `/api/*` 를 앱을 거치지 않고 hub 로 넘긴다. 로컬에서는 proxy 의 `hubApiPrefix` 가 대신한다. 켠 사이트는 iidx-rank 와 rbms 다. rbms 의 난이도표 JSON 도 `hubFilePattern` 으로 함께 넘긴다.
 - `/api/health` 는 `hubApiPrefix` 가 없는 모든 Host 에서 앱이 답한다. 컨테이너의 상태 확인이 쓴다.
   DB 와 hub 를 확인하게 바꾸지 않는다. 한 사이트의 장애가 모든 사이트가 든 컨테이너의 장애로 보인다.
 - 주소 규칙의 자세한 내용과 이유는 [구조 문서](./memory/single-app/structure.md)의 "주소와 proxy" 에 있다.
@@ -88,9 +88,7 @@ DB 와 자료:
 
 | 할 일 | 명령 |
 | --- | --- |
-| 환경변수 검사 | `bun run check:env`. blog, iidx-rank, luck, trip 의 값만 본다 |
-| iidx-rank | `bun run db:generate:iidx-rank` 는 DB 에 접속하지 않는다. `db:migrate:iidx-rank`, `db:seed-admins:iidx-rank`, `source:sync:iidx-rank` 는 `IIDX_` 값이 없으면 실패한다. 개발 DB 에는 앞에 `NODE_ENV=development` 를 붙인다 |
-| iidx-rank 의 계정 정리 | `bun --conditions=react-server scripts/iidx-rank/reset-user.ts <이메일> [audit\|delete]`. 기본값 `audit` 은 수만 센다. `delete` 로 지운 파일은 되돌릴 수 없다. 종료 코드가 1 이고 `failedKeys` 가 나오면 그 키를 저장소에서 직접 지운다 |
+| 환경변수 검사 | `bun run check:env`. blog, luck, trip 의 값만 본다 |
 | trip | `bun run db:migrate:trip`, `db:seed:trip`, `admin:set:trip <이메일>`. 마이그레이션은 `scripts/trip/migrate.ts` 로만 적용한다 |
 | trender 의 기사 수집 | `bun --no-env-file scripts/trender/collect.ts [--only=<id>] [--dry-run]`. `--dry-run` 은 비밀 값 없이 돌고 hub 를 부르지 않는다 |
 
@@ -112,15 +110,12 @@ DB 와 자료:
 배포하기 전에 `bun run prepare:deploy` 를 한 번 실행한다. 아래 순서로 돌고 하나라도 실패하면 멈춘다. 실행 이미지에는 `scripts` 와 `drizzle` 이 없으므로 레포를 받은 곳에서 실행한다.
 
 1. `check:env`
-2. iidx-rank 의 마이그레이션
-3. iidx-rank 의 관리자 지정. 이메일이 확인된 계정에만 역할을 준다
-4. trip 의 마이그레이션
+2. trip 의 마이그레이션
 
 정기 작업:
 
 | 작업 | 때 | 자리 |
 | --- | --- | --- |
-| iidx-rank 의 곡 목록 동기화 | 매일 UTC 18:00 | [deploy/crontab](../deploy/crontab) 이 `GET /api/catalog/sync` 를 부른다 |
 | trip 의 AI 작업 재시도, 만료된 멱등 키와 쓰지 않는 업로드의 정리 | 1분마다 | 같은 파일이 `/api/cron/ai-dispatch` 를 부른다 |
 | trender 의 기사 수집 | 매시간 17분 | `.github/workflows/trender-collect.yml` 이 수집해 hub 의 `/api/trender/ingest` 로 보낸다. 서버는 수집하지 않는다 |
 
