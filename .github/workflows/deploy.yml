@@ -1,0 +1,154 @@
+name: 배포
+
+on:
+    push:
+        branches: [main]
+        paths-ignore: ['docs/**']
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: deploy
+    cancel-in-progress: false
+
+jobs:
+    check:
+        uses: ./.github/workflows/check.yml
+
+    # 만들기, 서명, 보내기를 한 job 에서 한다. 나누면 이미지를 누구나 받을 수 있는 artifact 로 넘겨야 한다
+    # 서버는 이 파일의 이름과 main 브랜치로 만든 서명만 받는다. 둘 중 하나를 바꾸면 서버의 설정도 바꾼다
+    deploy:
+        needs: check
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-24.04
+        timeout-minutes: 60
+        environment: prod
+        permissions:
+            contents: read
+            id-token: write
+        env:
+            IMAGE: gumyo-app:${{ github.sha }}
+            CONTAINER: gumyo-app-check
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: 필요한 값 확인
+              env:
+                  WIREGUARD_CONFIG: ${{ secrets.WIREGUARD_CONFIG != '' }}
+                  DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY != '' }}
+                  DEPLOY_HOST: ${{ secrets.DEPLOY_HOST != '' }}
+                  DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS != '' }}
+                  NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY != '' }}
+                  NEXT_PUBLIC_HUB_API_URL: ${{ vars.NEXT_PUBLIC_HUB_API_URL != '' }}
+                  NEXT_PUBLIC_HUB_UPLOAD_URL: ${{ vars.NEXT_PUBLIC_HUB_UPLOAD_URL != '' }}
+                  TRIP_R2_PUBLIC_BASE_URL: ${{ vars.TRIP_R2_PUBLIC_BASE_URL != '' }}
+              run: |
+                  missing=0
+                  for name in WIREGUARD_CONFIG DEPLOY_SSH_KEY DEPLOY_HOST DEPLOY_KNOWN_HOSTS NEXT_SERVER_ACTIONS_ENCRYPTION_KEY \
+                      NEXT_PUBLIC_HUB_API_URL NEXT_PUBLIC_HUB_UPLOAD_URL TRIP_R2_PUBLIC_BASE_URL; do
+                      if [ "${!name}" != true ]; then
+                          echo "::error::prod environment 에 $name 이 없다"
+                          missing=1
+                      fi
+                  done
+                  exit "$missing"
+
+            # 공개 레포의 캐시는 fork 의 PR 도 읽는다. 빌드 레이어에 Next 가 만든 키가 있으므로 캐시를 저장하지 않는다
+            - name: 이미지 만들기
+              env:
+                  NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
+                  NEXT_PUBLIC_HUB_API_URL: ${{ vars.NEXT_PUBLIC_HUB_API_URL }}
+                  NEXT_PUBLIC_HUB_UPLOAD_URL: ${{ vars.NEXT_PUBLIC_HUB_UPLOAD_URL }}
+                  TRIP_R2_PUBLIC_BASE_URL: ${{ vars.TRIP_R2_PUBLIC_BASE_URL }}
+              run: |
+                  fingerprint=$(printf %s "$NEXT_SERVER_ACTIONS_ENCRYPTION_KEY" | openssl dgst -sha256 -r | cut -c1-12)
+                  docker buildx build --platform linux/amd64 --provenance=false \
+                      --secret id=server_actions_key,env=NEXT_SERVER_ACTIONS_ENCRYPTION_KEY \
+                      --build-arg NEXT_PUBLIC_HUB_API_URL \
+                      --build-arg NEXT_PUBLIC_HUB_UPLOAD_URL \
+                      --build-arg TRIP_R2_PUBLIC_BASE_URL \
+                      --build-arg NEXT_DEPLOYMENT_ID="${GITHUB_SHA::12}" \
+                      --build-arg SERVER_ACTIONS_FINGERPRINT="$fingerprint" \
+                      --label org.opencontainers.image.revision="$GITHUB_SHA" \
+                      --tag "$IMAGE" --load .
+
+            # iidx-rank 는 값이 없으면 모든 화면이 500 이다. 검사에만 쓰는 빈 DB 와 가짜 값이다
+            - name: 만든 이미지 검사
+              env:
+                  NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
+                  IIDX_DATABASE_URL: file:/tmp/iidx.db
+                  IIDX_BETTER_AUTH_URL: https://iidx.hyns.dev
+                  IIDX_BETTER_AUTH_SECRET: not-a-secret-only-for-this-check-0000
+              run: |
+                  docker run --detach --name "$CONTAINER" --read-only --tmpfs /tmp --memory 1g --memory-swap 1g \
+                      --env NEXT_SERVER_ACTIONS_ENCRYPTION_KEY --env IIDX_DATABASE_URL --env IIDX_BETTER_AUTH_URL --env IIDX_BETTER_AUTH_SECRET \
+                      "$IMAGE"
+                  is_healthy() { [ "$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")" = healthy ]; }
+                  for _ in $(seq 60); do is_healthy && break; sleep 1; done
+                  is_healthy
+                  docker run --rm --network "container:$CONTAINER" --volume "$PWD:/repo:ro" --workdir /repo \
+                      oven/bun:1.4.5-slim@sha256:b780593f3e10918cbdaec3d5a08d52224b9198069a65eb47812085c2ec007643 \
+                      bun docs/utils/site-check/check-sites.ts http://localhost:3000
+                  # 사설망에 들어가 있는 동안 앱을 띄워 두지 않는다
+                  docker rm --force "$CONTAINER"
+
+            - name: 서버 기록
+              if: failure()
+              run: docker logs "$CONTAINER"
+
+            # GitHub 가 이 실행에 준 신분으로 서명한다. 서명에 쓰는 키를 따로 보관하지 않는다
+            # 서버의 cosign 과 같은 버전을 쓴다. 새 버전은 서명 묶음의 형식이 다를 수 있다
+            - name: 서명
+              shell: bash
+              env:
+                  COSIGN: gcr.io/projectsigstore/cosign:v2.5.0@sha256:e82eb6d42ccb6bc048d8d9e5e598e4d5178e1af6c00e54e02c9b0569c5f3ec11
+              run: |
+                  release="$RUNNER_TEMP/release"
+                  mkdir "$release"
+                  docker save "$IMAGE" | gzip > "$release/image.tar.gz"
+                  docker run --rm --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp --env HOME=/tmp \
+                      --env ACTIONS_ID_TOKEN_REQUEST_TOKEN --env ACTIONS_ID_TOKEN_REQUEST_URL \
+                      --volume "$release:/release" --workdir /release \
+                      "$COSIGN" sign-blob --yes --new-bundle-format --bundle image.sigstore.json image.tar.gz
+
+            # 기록은 누구나 본다. wg-quick 은 주소를 적으므로 출력을 버리고, 서버는 정해 둔 문구만 보낸다
+            # ssh 의 끝나는 값이 배포의 결과다. 서버가 이미지를 다 읽기 전에 답하고 끝나면 cat 이 실패하므로 pipefail 을 끈다
+            # 255 는 연결이 끊긴 것이다. 이미지를 다 받은 서버는 그 뒤에도 배포를 끝까지 하므로 새 것이 돌고 있을 수 있다
+            - name: 서버로 보내기
+              shell: bash
+              env:
+                  WIREGUARD_CONFIG: ${{ secrets.WIREGUARD_CONFIG }}
+                  DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+                  DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+                  DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+              run: |
+                  sudo apt-get update --quiet=2
+                  sudo apt-get install --yes --quiet=2 --no-install-recommends wireguard-tools
+                  umask 077
+                  access="$RUNNER_TEMP/access"
+                  mkdir "$access"
+                  close_access() {
+                      sudo wg-quick down "$access/gumyo.conf" > /dev/null 2>&1 || true
+                      rm -r "$access"
+                  }
+                  trap close_access EXIT
+                  printf '%s\n' "$WIREGUARD_CONFIG" > "$access/gumyo.conf"
+                  printf '%s\n' "$DEPLOY_SSH_KEY" > "$access/deploy-key"
+                  printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$access/known-hosts"
+                  if ! sudo wg-quick up "$access/gumyo.conf" > /dev/null 2>&1; then
+                      echo '::error::서버의 사설망에 연결하지 못했다'
+                      exit 1
+                  fi
+                  cd "$RUNNER_TEMP/release"
+                  set +o pipefail
+                  { base64 --wrap=0 image.sigstore.json; echo; cat image.tar.gz; } | ssh -T -i "$access/deploy-key" \
+                      -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$access/known-hosts" \
+                      -o ConnectTimeout=20 -o ServerAliveInterval=15 "deploy@$DEPLOY_HOST" "deploy $GITHUB_SHA" || {
+                          result=$?
+                          [ "$result" != 255 ] || echo '::error::서버와 연결하지 못했거나 도중에 끊겼다. 배포가 끝났을 수 있으므로 다시 돌리기 전에 서버에서 지금 도는 커밋을 본다'
+                          exit "$result"
+                      }
