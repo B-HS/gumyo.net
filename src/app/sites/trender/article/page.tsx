@@ -52,7 +52,7 @@ const ArticleListPage: FC<PageProps<'/sites/trender/article'>> = async ({ search
                         <ArticleList filter={search} resetHref={hasConditions ? resetHref : undefined} />
                     </HydrationBoundary>
                 ) : (
-                    <ScreenLoadError subject='article' status={listResult.error.status} />
+                    <ScreenLoadError subject='article' status={listResult.error.status} details={listResult.error.details} />
                 )}
             </ListFrame>
         </>

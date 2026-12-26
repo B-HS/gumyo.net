@@ -75,6 +75,15 @@ describe('줄의 동작', () => {
         expect(findChanges()).toMatchObject([{ path: '/api/mail/sync', body: { accountId: 7 } }])
     })
 
+    test('다시 동기화하다 막히면 기다릴 시간을 함께 알린다', async () => {
+        renderManager([FAILED_ACCOUNT], () => new Response(null, { status: 429, headers: { 'Retry-After': '37' } }))
+
+        await clickButton('Retry sync')
+
+        const description = 'Too many requests. Please try again in 37 seconds'
+        await waitFor(() => expect(showError.mock.calls).toEqual([['Sync failed', { description }]]))
+    })
+
     test('메일 서버가 거절하면 그 이유를 알린다', async () => {
         renderManager([WORK_ACCOUNT], () => createDataResponse({ success: false, error: 'Bad login' }))
 
@@ -109,12 +118,12 @@ describe('삭제', () => {
         expect(findChanges()).toMatchObject([{ method: 'DELETE', path: '/api/mail/accounts/8' }])
     })
 
-    test('지우지 못하면 서버의 문구를 알리고 성공으로 알리지 않는다', async () => {
+    test('지우지 못하면 이유를 알리고 성공으로 알리지 않는다', async () => {
         renderManager([WORK_ACCOUNT], () => createErrorResponse(500, 'INTERNAL_ERROR', 'Server is busy'))
 
         await pressDelete()
 
-        await waitFor(() => expect(showError.mock.calls).toEqual([['Failed: Server is busy']]))
+        await waitFor(() => expect(showError.mock.calls).toEqual([['Failed: Something went wrong on the server']]))
         expect(showSuccess).not.toHaveBeenCalled()
         expect(screen.getByText('Work')).toBeDefined()
     })
@@ -156,7 +165,7 @@ describe('고치기', () => {
         fill('Display Name', 'Changed')
         await clickButton('Save')
 
-        await waitFor(() => expect(showError.mock.calls).toEqual([['Failed: Server is busy']]))
+        await waitFor(() => expect(showError.mock.calls).toEqual([['Failed: Something went wrong on the server']]))
         expect(screen.getByLabelText('Display Name')).toMatchObject({ value: 'Changed' })
     })
 
@@ -276,6 +285,10 @@ describe('Google 에서 돌아왔을 때', () => {
         ['access_denied', 'Google authorization was cancelled'],
         ['state_mismatch', 'Authorization expired. Please try again'],
         ['invalid_code', 'Google authorization failed'],
+        ['MAIL_OAUTH_ACCOUNT_TAKEN', 'This Gmail account is already connected by another user'],
+        ['MAIL_ACCOUNT_LIMIT_EXCEEDED', 'You cannot add any more mail accounts'],
+        ['RATE_LIMIT_EXCEEDED', 'Too many requests. Please try again later'],
+        ['SERVICE_UNAVAILABLE', 'The service is not available right now. Please try again later'],
         ["email_doesn't_match", 'Only the Google account with the same address as your login can be linked'],
         ['account_already_linked_to_different_user', 'This Google account is already linked to another user'],
         ['unable_to_link_account', 'A Google account without a verified email cannot be linked'],

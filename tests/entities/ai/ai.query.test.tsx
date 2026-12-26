@@ -173,7 +173,7 @@ describe('오프라인', () => {
         onlineManager.setOnline(false)
         await act(async () => result.current.mutate('ollama'))
         await waitFor(() => expect(result.current.isError).toBe(true))
-        expect(showError.mock.calls).toEqual([['네트워크에 연결할 수 없습니다.']])
+        expect(showError.mock.calls).toEqual([['서버에 연결하지 못했습니다. 네트워크를 확인하세요.']])
     })
 })
 
@@ -267,7 +267,7 @@ describe('getAiErrorMessage', () => {
     test.each([
         [new ApiError('UNAUTHORIZED', '인증이 필요합니다'), '로그인이 끊겼습니다. 다시 로그인하세요.'],
         [new ApiError('AI_REAUTH_REQUIRED', 'AI 프로바이더 재인증이 필요합니다', { status: 401 }), 'AI 프로바이더 재인증이 필요합니다'],
-        [new ApiError('NETWORK'), '네트워크에 연결할 수 없습니다.'],
+        [new ApiError('NETWORK'), '서버에 연결하지 못했습니다. 네트워크를 확인하세요.'],
         [new ApiError(aiApi.AI_STREAM_INTERRUPTED_CODE), '답변이 끝나기 전에 연결이 끊겼습니다.'],
         [new ApiError('INVALID_RESPONSE'), 'AI 요청에 실패했습니다. 잠시 후 다시 시도하세요.'],
         [new Error('boom'), 'AI 요청에 실패했습니다. 잠시 후 다시 시도하세요.'],

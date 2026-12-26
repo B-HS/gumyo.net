@@ -6,7 +6,8 @@ import type { LoginScreenProps } from '@widgets/blog/login/login-screen'
 
 type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: string }
 
-const requestSocial = mock<(request: SocialRequest) => Promise<{ error: null }>>()
+const SIGN_IN_STARTED = { data: { url: 'https://provider.example/authorize' }, error: null }
+const requestSocial = mock<(request: SocialRequest) => Promise<typeof SIGN_IN_STARTED>>()
 
 mock.module('@entities/auth/auth-client', () => ({ authClient: { signIn: { social: requestSocial }, signOut: mock() } }))
 mock.module('next/navigation', () => ({ useRouter: () => ({ refresh: mock() }) }))
@@ -25,7 +26,7 @@ const renderScreen = (props: Partial<LoginScreenProps> = {}) =>
 
 beforeEach(() => {
     requestSocial.mockReset()
-    requestSocial.mockResolvedValue({ error: null })
+    requestSocial.mockResolvedValue(SIGN_IN_STARTED)
     window.history.replaceState(null, '', '/login')
 })
 

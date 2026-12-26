@@ -16,7 +16,9 @@ type SendParams = {
 }
 
 const toChatError = (error: unknown): AiChatError =>
-    isApiError(error) ? { code: error.code, message: getServerMessage(error) } : { code: AI_CHAT_ERROR_CODE.FAILED, message: null }
+    isApiError(error)
+        ? { code: error.code, message: getServerMessage(error), details: error.details }
+        : { code: AI_CHAT_ERROR_CODE.FAILED, message: null }
 
 const withAnswer = (turns: AiChatTurn[], content: string) =>
     turns.at(-1)?.role === 'assistant' ? [...turns.slice(0, -1), { role: 'assistant' as const, content }] : turns

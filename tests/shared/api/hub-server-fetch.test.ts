@@ -10,13 +10,14 @@ const APP_COOKIE = '__Secure-trip.session_token=trip'
 const VISITOR_ADDRESS = '203.0.113.7'
 
 let requestHeaders = new Headers()
-let respond: (request: Request) => Response = () => Response.json({ success: true, data: null })
+let respond: (request: Request) => Response | Promise<Response> = () => Response.json({ success: true, data: null })
 let server: ReturnType<typeof Bun.serve>
 let fetchSpy: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>>
 
 mock.module('next/headers', () => ({ headers: async () => requestHeaders }))
 
-const { fetchAsViewer, fetchAsViewerOrNull, fetchPublic, fetchPublicOrNull, requestAsViewer } = await import('@shared/api/hub-server-fetch')
+const { fetchAsViewer, fetchAsViewerOrNull, fetchPublic, fetchPublicOrNull, requestAsViewer, requestPerVisitor } =
+    await import('@shared/api/hub-server-fetch')
 
 const echoSchema = createApiDataSchema(z.object({ url: z.string(), cookie: z.string().nullable(), forwardedFor: z.string().nullable() }))
 
@@ -83,7 +84,7 @@ describe('공개 조회', () => {
         await expect(fetchPublic('/api/x', echoSchema, { tags: [] })).rejects.toMatchObject({ code: 'BLOG_POST_NOT_FOUND', status: 404 })
 
         respond = () => Response.json({ success: false, error: { code: 'RATE_LIMIT_EXCEEDED', message: '많다' } }, { status: 429 })
-        await expect(fetchPublicOrNull('/api/x', echoSchema, { tags: [] })).rejects.toMatchObject({ code: 'RATE_LIMIT_EXCEEDED', status: 429 })
+        await expect(fetchPublicOrNull('/api/x', echoSchema, { tags: [] })).rejects.toMatchObject({ code: 'RATE_LIMITED', status: 429 })
     })
 
     test('연결 실패는 NETWORK 다', async () => {
@@ -97,6 +98,93 @@ describe('공개 조회', () => {
         fetchSpy.mockRejectedValueOnce(signal)
 
         await expect(fetchPublic('/api/x', echoSchema, { tags: [] })).rejects.toBe(signal)
+    })
+})
+
+describe('시간 제한', () => {
+    const answerNever = () => new Promise<Response>(() => undefined)
+
+    const spyOnTimeout = () => spyOn(AbortSignal, 'timeout')
+
+    test('조회는 20초, 변경은 45초이고 인자로 바꾼다', async () => {
+        const timeout = spyOnTimeout()
+
+        await fetchPublic('/api/x', echoSchema, { tags: [] })
+        await fetchAsViewer('/api/x', echoSchema)
+        await requestAsViewer('/api/x', { method: 'POST', body: {} })
+        await fetchPublic('/api/x', echoSchema, { tags: [], isPerVisitor: true, timeoutMs: 7 * 1000 })
+        await requestAsViewer('/api/x', { timeoutMs: 5000 })
+
+        expect(timeout.mock.calls).toEqual([[20_000], [20_000], [45_000], [7000], [5000]])
+        timeout.mockRestore()
+    })
+
+    test('답하지 않으면 끊고 한 번만 보낸 채 원인을 기록한다', async () => {
+        const logError = spyOn(console, 'error').mockImplementation(() => {})
+        respond = answerNever
+
+        await expect(requestAsViewer('/api/x', { method: 'POST', query: { key: 'secret' }, timeoutMs: 50 })).rejects.toMatchObject({
+            code: 'NETWORK',
+            status: 0,
+            cause: 'TimeoutError',
+        })
+        expect(fetchSpy).toHaveBeenCalledTimes(1)
+        expect(logError.mock.calls).toEqual([['[hub] POST /api/x 의 답을 받지 못했다: NETWORK (0): TimeoutError']])
+        logError.mockRestore()
+    })
+
+    test('경로에 붙은 쿼리는 기록하지 않는다', async () => {
+        const logError = spyOn(console, 'error').mockImplementation(() => {})
+        respond = answerNever
+
+        await expect(requestPerVisitor('/api/image?text=typed-by-visitor', { timeoutMs: 50 })).rejects.toMatchObject({ code: 'NETWORK' })
+        expect(logError.mock.calls).toEqual([['[hub] GET /api/image 의 답을 받지 못했다: NETWORK (0): TimeoutError']])
+        logError.mockRestore()
+    })
+
+    test('한 요청에서 답을 받지 못한 조회는 다시 기다리지 않고, 다음 요청에서는 다시 부른다', async () => {
+        const logError = spyOn(console, 'error').mockImplementation(() => {})
+        const readForVisitor = () => fetchPublic('/api/x', echoSchema, { tags: [], isPerVisitor: true, timeoutMs: 50 })
+        const readForViewer = () => fetchAsViewer('/api/x', echoSchema, undefined, { timeoutMs: 50 })
+        respond = answerNever
+
+        for (const read of [readForVisitor, readForVisitor, readForViewer, readForViewer])
+            await expect(read()).rejects.toMatchObject({ code: 'NETWORK' })
+        expect(fetchSpy).toHaveBeenCalledTimes(2)
+
+        respond = echo
+        await expect(readForVisitor()).rejects.toMatchObject({ code: 'NETWORK' })
+        requestHeaders = new Headers(requestHeaders)
+        expect(await readForVisitor()).toMatchObject({ url: '/api/x' })
+        logError.mockRestore()
+    })
+
+    test('hub 가 거절한 조회는 한 요청에서도 다시 부른다', async () => {
+        respond = () => new Response(null, { status: 503 })
+        await expect(fetchAsViewer('/api/x', echoSchema)).rejects.toMatchObject({ code: 'SERVICE_UNAVAILABLE' })
+
+        respond = echo
+        expect(await fetchAsViewer('/api/x', echoSchema)).toMatchObject({ url: '/api/x' })
+    })
+
+    test('머리글만 보내고 멈춰도 끊는다', async () => {
+        const logError = spyOn(console, 'error').mockImplementation(() => {})
+        respond = () => new Response(new ReadableStream({ start: (controller) => controller.enqueue(new TextEncoder().encode('{')) }))
+
+        await expect(fetchAsViewer('/api/x', echoSchema, undefined, { timeoutMs: 100 })).rejects.toMatchObject({ code: 'NETWORK', status: 0 })
+        logError.mockRestore()
+    })
+
+    test('부르는 쪽이 취소하면 AbortError 를 그대로 던지고 기록하지 않는다', async () => {
+        const logError = spyOn(console, 'error').mockImplementation(() => {})
+        respond = answerNever
+        const controller = new AbortController()
+        const request = requestAsViewer('/api/x', { signal: controller.signal })
+        setTimeout(() => controller.abort(), 20)
+
+        await expect(request).rejects.toMatchObject({ name: 'AbortError' })
+        expect(logError).not.toHaveBeenCalled()
+        logError.mockRestore()
     })
 })
 

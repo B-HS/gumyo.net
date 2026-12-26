@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { aiProviderSchema } from '@entities/ai/ai.type'
+import type { ApiErrorDetails } from '@shared/api/api-error'
 
 export const aiSessionSchema = z.object({
     id: z.string(),
@@ -30,7 +31,7 @@ export const AI_CHAT_ERROR_CODE = {
     VALIDATION: 'VALIDATION_ERROR',
 } as const
 
-export type AiChatError = { code: string; message: string | null }
+export type AiChatError = { code: string; message: string | null; details?: ApiErrorDetails }
 
 export type MailContextState =
     | { kind: 'none' }

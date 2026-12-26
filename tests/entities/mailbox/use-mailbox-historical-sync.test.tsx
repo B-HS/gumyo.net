@@ -95,7 +95,7 @@ describe('지난 메일 받기', () => {
         expect(listBodies(HISTORY_PATH)).toHaveLength(2)
     })
 
-    test('실패하면 서버의 문장만 알리고 코드는 알리지 않는다', async () => {
+    test('실패하면 문구를 고를 수 있게 이유를 남긴다', async () => {
         answerWith(
             () => createErrorResponse(502, 'MAIL_PROVIDER_ERROR', '메일 서버에 연결하지 못했다'),
             () => Promise.reject(new TypeError('fetch failed')),
@@ -103,10 +103,10 @@ describe('지난 메일 받기', () => {
         const { result } = renderSync(createAccountId())
 
         await act(() => result.current.start())
-        expect(result.current).toMatchObject({ state: 'error', error: { code: 'failed', message: '메일 서버에 연결하지 못했다' } })
+        expect(result.current).toMatchObject({ state: 'error', error: { code: 'failed', reason: { message: '메일 서버에 연결하지 못했다' } } })
 
         await act(() => result.current.start())
-        expect(result.current.error).toEqual({ code: 'failed', message: '' })
+        expect(result.current.error).toMatchObject({ code: 'failed', reason: { code: 'NETWORK' } })
     })
 
     test('받는 중에 또 시작해도 요청은 하나이고, 멈추면 다음 묶음을 받지 않는다', async () => {

@@ -20,6 +20,12 @@
 - 운영의 공개 주소는 `https://api.gumyo.net` 이다. 옛 문서의 `hub.gumyo.net` 은 쓰지 않는 값이다. 개발의 기본값은 `http://localhost:9999` 이고, 운영에서 `NEXT_PUBLIC_HUB_API_URL` 이 없으면 오류가 난다.
 - 서버는 `HUB_API_URL` 의 내부 주소로 부른다. 방문자의 주소를 `X-Forwarded-For` 로 넘기기 위해서다. 공개 주소로 부르면 이 값이 앱 서버의 주소로 바뀌어 모든 방문자가 한도 하나를 나눠 쓴다.
 - 경로에 끼우는 글자 id 는 `createPathIdSchema` 로 검사하고 `encodeURIComponent` 로 감싼다. 인코딩만 하면 `..` 이 그대로 남아 다른 주소를 부른다. 숫자 id 는 `entityIdSchema` 로 검사한다.
+- 서버에서 부르는 조회는 20초, 변경은 45초 안에 답이 끝나야 한다. 넘으면 끊고 `NETWORK` 로 다룬다. 더 오래 걸리는 주소는 `timeoutMs` 로 늘린다. luck 의 회차 조회는 45초, 세션 조회는 5초다. 20초는 hub 가 DB 접속(5초)과 조회(10초)를 포기하는 시간보다 길고, 45초는 nginx 의 60초보다 짧다. 화면이 실패하면 Next 가 오류 화면을 그리며 `generateMetadata` 를 한 번 더 부른다. 방문자마다의 조회는 같은 요청에서 답을 받지 못했으면 다시 부르지 않고 바로 실패하므로 기다리는 시간은 한 번이다. 저장하는 공개 조회는 요청을 알 수 없어 최대 두 배(40초)가 걸린다.
+- AI 답변, 메일 동기화, 파일 올리기는 브라우저가 hub 를 바로 부르므로 이 제한에 걸리지 않는다. proxy 가 넘기는 요청은 Next 가 30초에 끊는다.
+- 시간이 넘은 변경은 hub 에 저장됐을 수 있다. 저절로 다시 보내지 않는다. 다시 보낼지는 `isUnconfirmedStatus` 로 알고 저장된 내용을 확인한 뒤에 정한다.
+- 저장해 둔 조회의 기한이 지나 Next 가 뒤에서 다시 읽을 때는 시간 제한이 빠진다. 방문자는 저장된 답을 바로 받는다.
+- `fetch` 에 `signal` 을 주면 React 가 같은 조회를 합치지 않는다. `hub-server-fetch.ts` 가 렌더링 하나 안에서 같은 조회를 직접 합친다.
+- 연결부(`hub-server-fetch.ts`, `parse-api-response.ts`)의 기록에는 `[hub] GET /api/... 의 답을 받지 못했다: NETWORK (0): ECONNREFUSED` 처럼 메서드, 경로, 원인의 코드만 남긴다. 주소의 앞부분, 쿼리, 머리글, 오류의 원래 문장은 남기지 않는다. 검색어와 내부 주소가 들어 있다. 경로에 쿼리를 붙여 넘겨도 `getUrlPath` 가 뗀다.
 - 새 화면이 읽는 필드는 hub 에 먼저 있어야 한다. 스키마가 엄격해서 옛 hub 를 부르면 화면이 실패한다. hub 를 먼저 배포한다.
 
 ## 응답
@@ -37,14 +43,22 @@
 - 블로그의 옛 로그 목록은 쪽 정보가 `data` 안에 있다: `{ content, totalElements, totalPages, prev, next }`.
 - 시각은 UTC 의 ISO 8601 이고 블로그의 시각은 초 단위로 내린다. 입력에 시간대가 없으면 UTC 로 읽는다. 블로그의 발행 시각은 앱의 스키마가 시간대를 요구한다.
 - `parse-api-response.ts` 는 오류 본문에서 `code` 와 `message` 를 뺀 나머지를 `details` 에 담는다.
-- 한도 초과는 코드가 아니라 상태 429 로 가린다. hub 의 코드는 `RATE_LIMIT_EXCEEDED` 이고 iidx-rank 와 trip 의 자체 API 는 `RATE_LIMITED` 다.
+- 한도 초과의 코드는 hub 가 `RATE_LIMIT_EXCEEDED`, 앱마다의 API 가 `RATE_LIMITED` 다. 응답 해석기가 `RATE_LIMITED` 하나로 바꾼다. 연결을 마치고 주소의 `error` 로 돌아온 코드는 바뀌지 않는다.
+- 본문에 코드가 없는 502, 503, 504 는 `SERVICE_UNAVAILABLE` 이다. nginx 가 hub 에 닿지 못했을 때다. 브라우저가 다른 도메인의 hub 를 바로 부르는 사이트(calendar, gumyo, mail, storage)는 예외다. nginx 가 만든 답에 CORS 머리글이 없으면 브라우저가 상태를 알려 주지 않아 `NETWORK` 가 된다. 그래서 `NETWORK` 의 문구는 방문자의 네트워크만 탓하지 않고 서버에 연결하지 못했다고 적는다. hub 가 앱 하나를 껐거나 자리가 없을 때도 같은 코드와 503 을 준다. `SERVICE_NOT_CONFIGURED` 도 503 이지만 기다려도 풀리지 않으므로 따로 알린다.
 - AI 답변은 SSE 로 온다. `done` 이벤트가 와야 끝난 답이다. 오지 않고 끊기면 오류로 다룬다. 앞에 둔 프록시가 응답을 모으면 답이 한꺼번에 나온다. nginx 예시는 `proxy_buffering off` 다.
 
 세션(`GET /api/auth/get-session`)은 `user` 옆에 `permissions` 와 `timezone` 을 준다. `permissions` 는 `{ post: ['read', 'write'] }` 모양이고 권한이 없으면 `{}` 다. gumyo 는 역할의 이름이 아니라 이 값으로 화면을 정한다.
 
+## 오류의 문구
+
+- 요청 하나가 실패한 자리(저장, 목록, 로그인, 동기화)에서는 429 와 503 에 "언제 다시 하라" 를 함께 알린다. 화면 전체를 그리지 못한 오류 안내(`error.tsx`)는 이유를 받지 못해 시간을 적지 않는다. `Retry-After` 가 있으면 그 시간을, 없으면 "잠시 뒤" 를 적는다. 한국어는 `RETRY_LATER_ERROR_MESSAGE`(`api-error.ts`)를 펼쳐 넣고, 여러 언어의 문구는 `getRetryWait` 의 `unit` 과 `count` 를 받는 `select` 로 쓴다.
+- 로그인 요청의 실패는 `toAuthRefusal` 이 같은 두 코드로 바꾼다. 200 이어도 제공자의 주소가 없는 답은 실패로 다룬다.
+- hub 의 문장은 한국어뿐이다. 다른 언어가 있는 사이트는 코드로 문구를 고른다. mail 은 `requestErrors` 묶음과 `useMailErrorMessage`, rbms 는 `server.error` 와 `useApiErrorMessage`, storage 는 `getDriveErrorMessage`, rirekisyo 는 `getRetryMessage` 와 화면마다의 표다. hub 에 코드가 생기면 여기에 더한다.
+- 다른 사용자가 연결한 계정을 연결하면 `MAIL_OAUTH_ACCOUNT_TAKEN` 이나 `SPOTIFY_OAUTH_ACCOUNT_TAKEN` 으로 돌아온다. 다른 연결 실패처럼 오류 토스트로 알린다.
+
 ## 요청 한도
 
-글 검색, luck 의 조회, 댓글 쓰기와 고치기, AI 질문, 메일과 AI 의 연결에 한도가 있다. 넘으면 429 이고 `Retry-After` 에 기다릴 초가 온다. 응답 해석기가 이 값을 `details.retryAfterSeconds` 에 넣는다.
+글 검색, luck 의 조회, 댓글 쓰기와 고치기, AI 질문, 메일과 AI 의 연결에 한도가 있다. 넘으면 429 이고 `Retry-After` 에 기다릴 초가 온다. 응답 해석기가 429 와 503 의 이 값을 `details.retryAfterSeconds` 에 넣는다.
 
 - 오류 화면으로 바꾸지 않는다. 목록 자리에만 안내를 보이고 거르기와 검색창은 남긴다. luck 은 예외다. 화면 전체가 결과라서 오류 안내(500)를 보이고, `/api` 와 `/og` 는 429 로 답한다.
 - 쓰던 내용을 지우지 않는다. 저절로 다시 보내지 않는다.
@@ -118,6 +132,7 @@
 ## 사이트 설정
 
 - 이름, 직함, 소개, 소개 링크, 도구 링크를 `/api/blog/site-settings` 에서 읽고 `/api/blog/admin/site-settings` 에 한 번에 저장한다. 블로그 이름과 설명은 코드에 있다.
+- 읽지 못하면 기본 프로필과 빈 링크로 그린다. 이렇게 그린 화면은 `limitPageLifetime` 이 30초만 저장하게 한다. 기본값으로 대신하는 조회를 더 만들면 같은 함수를 부른다.
 - 저장은 전체를 바꾼다. 요청에 없는 링크는 지워지고, `id` 가 `null` 이면 새로 생긴다. 배열의 순서가 화면의 순서다.
 - `version` 이 다르면 409 `BLOG_SITE_LINK_CONFLICT` 다. `force` 로 덮어쓸 수 있다.
 - 링크는 구역마다 30개까지다. 도구는 `https` 만, 소개는 `mailto` 도 받는다. 규칙에 맞지 않는 옛 링크는 관리용 응답의 `invalid` 에 따로 온다.

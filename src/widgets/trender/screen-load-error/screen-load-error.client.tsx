@@ -5,12 +5,14 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
+import { type ApiErrorDetails, getKoreanRetryWait } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { LoadError, type LoadErrorProps } from '@shared/ui/load-error'
 
 export type ScreenLoadErrorProps = Pick<LoadErrorProps, 'variant' | 'headingTag' | 'className'> & {
     subject: keyof typeof TITLE
     status?: number
+    details?: ApiErrorDetails
     onRetry?: LoadErrorProps['onRetry']
 }
 
@@ -23,9 +25,9 @@ const RATE_LIMITED_TITLE = '검색이 잦습니다'
 
 /**
  * Failure notice in place of the data of a screen. A retry reads the page again from the server unless `onRetry` is given.
- * @param props - `status` is the status of the failure, so that too many searches get their own title
+ * @param props - `status` is the status of the failure, so that too many searches get their own title, and `details` can hold the wait that the hub sent
  */
-export const ScreenLoadError: FC<ScreenLoadErrorProps> = ({ subject, status, variant = 'page', onRetry, ...props }) => {
+export const ScreenLoadError: FC<ScreenLoadErrorProps> = ({ subject, status, details, variant = 'page', onRetry, ...props }) => {
     const router = useRouter()
 
     return (
@@ -33,7 +35,7 @@ export const ScreenLoadError: FC<ScreenLoadErrorProps> = ({ subject, status, var
             {...props}
             variant={variant}
             title={status === HTTP_STATUS.TOO_MANY_REQUESTS ? RATE_LIMITED_TITLE : TITLE[subject]}
-            description='잠시 뒤 다시 시도해 주세요.'
+            description={`${getKoreanRetryWait(details)} 다시 시도해 주세요.`}
             retryLabel='다시 시도'
             onRetry={onRetry ?? (() => router.refresh())}
             secondaryAction={

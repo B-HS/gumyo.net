@@ -8,5 +8,5 @@ export const useDriveContext = (userId: string): DriveMutationContext => {
     const t = useTranslations()
     const goToLogin = useGoToLogin()
 
-    return { userId, getMessage: (key) => t(key), onUnauthorized: goToLogin }
+    return { userId, getMessage: (key, wait) => t(key, wait), onUnauthorized: goToLogin }
 }

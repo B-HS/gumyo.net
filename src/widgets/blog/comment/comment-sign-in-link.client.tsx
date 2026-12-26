@@ -5,7 +5,9 @@ import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { authClient } from '@entities/auth/auth-client'
+import { toAuthRefusal } from '@entities/auth/to-auth-refusal'
 import { useSocialSignIn } from '@entities/auth/use-social-sign-in'
+import { getErrorMessage, RETRY_LATER_ERROR_MESSAGE } from '@shared/api/api-error'
 import { isPlainLeftClick } from '@shared/lib/is-plain-left-click'
 import { createLoginHref } from '@shared/lib/login-path'
 import { GithubIcon } from '@shared/ui/github-icon'
@@ -32,7 +34,7 @@ export const CommentSignInLink: FC<CommentSignInLinkProps> = ({ callbackPath }) 
     }
 
     useEffect(() => {
-        if (failure) toast.error(SIGN_IN_FAILED)
+        if (failure) toast.error(getErrorMessage(toAuthRefusal(failure), RETRY_LATER_ERROR_MESSAGE, SIGN_IN_FAILED))
     }, [failure])
 
     return (

@@ -7,12 +7,13 @@ import type { HubQuery } from '@shared/api/hub-url'
 import { RECENT_DRAW_COUNT } from '@shared/luck/constants/lotto'
 
 const LUCK_PATH = '/api/luck'
+const RESULT_TIMEOUT_MS = 45_000
 
 const drawsResponseSchema = createApiDataSchema(lottoDrawsSchema)
 const episodesResponseSchema = createApiDataSchema(lottoEpisodesSchema)
 
 const fetchDraws = async (draw: number | 'latest', query?: HubQuery) =>
-    fetchPublic(`${LUCK_PATH}/results/${draw}`, drawsResponseSchema, { tags: [], isPerVisitor: true, query })
+    fetchPublic(`${LUCK_PATH}/results/${draw}`, drawsResponseSchema, { tags: [], isPerVisitor: true, timeoutMs: RESULT_TIMEOUT_MS, query })
 
 /** Reads the newest result, which is the one before the latest episode until that is known, with the recent ones before it. */
 export const getNewestDraws = cache(async () => fetchDraws('latest', { recent: RECENT_DRAW_COUNT }))

@@ -25,7 +25,7 @@ test('없는 대상은 코드가 달라도 이미 없는 항목이다', () => {
 })
 
 test('요청이 많을 때는 아는 만큼만 남은 시간을 적는다', () => {
-    const limited = new ApiError('RATE_LIMIT_EXCEEDED', ENGLISH, { status: 429, details: { retryAfterSeconds: 30 } })
+    const limited = new ApiError('RATE_LIMITED', ENGLISH, { status: 429, details: { retryAfterSeconds: 30 } })
 
     expect(getConsoleErrorMessage(limited, FALLBACK)).toBe('요청이 많습니다. 30초 뒤 다시 시도하세요.')
     expect(getConsoleErrorMessage(new ApiError('RATE_LIMITED'), FALLBACK)).toBe('요청이 많습니다. 잠시 뒤 다시 시도하세요.')

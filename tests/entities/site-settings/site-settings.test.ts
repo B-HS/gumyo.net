@@ -34,6 +34,7 @@ describe('공개 설정', () => {
         })
         expect(hub.requests).toEqual([{ method: 'GET', url: '/api/blog/site-settings', cookie: null, visitor: null }])
         expect(hub.readFetchOptions()).toMatchObject({ next: { tags: ['site-settings'] } })
+        expect(hub.readPageLifetimes()).toEqual([])
     })
 
     test('저장된 프로필이 없으면 기본 프로필이고 도구의 GitHub 링크는 쓰지 않는다', async () => {
@@ -57,11 +58,12 @@ describe('공개 설정', () => {
         expect(hub.requests).toHaveLength(2)
     })
 
-    test('불러오지 못하면 기본값으로 그리고 기록한다', async () => {
+    test('불러오지 못하면 기본값으로 그리고 기록하며 화면을 30초만 저장한다', async () => {
         hub.reject('INTERNAL_ERROR', 500)
 
         expect(await getSiteSettings()).toEqual(EMPTY_SETTINGS)
         expect(consoleError).toHaveBeenCalledTimes(1)
+        expect(hub.readPageLifetimes()).toEqual([30])
     })
 
     test('Next 가 쓰는 오류는 기본값으로 바꾸지 않고 다시 던진다', async () => {

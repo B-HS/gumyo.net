@@ -14,7 +14,6 @@ export const useFolderErrorMessage = () => {
         const code = isApiError(error) ? error.code : null
         if (code === FOLDER_ERROR_CODE.NOT_FOUND) return t('notFound')
         if (code === FOLDER_ERROR_CODE.NAME_TAKEN) return t('nameTaken')
-        if (code === 'RATE_LIMITED') return t('rateLimited')
         if (code === FOLDER_ERROR_CODE.LIMIT_EXCEEDED) {
             const { FOLDERS_PER_USER: folders, ITEMS_PER_FOLDER: itemsPerFolder, ITEMS_PER_USER: itemsPerUser } = FOLDER_LIMIT
             return t('limitExceeded', { folders, itemsPerFolder, itemsPerUser })

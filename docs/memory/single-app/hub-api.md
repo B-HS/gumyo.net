@@ -110,7 +110,7 @@
 - 화면 주소의 앞부분은 환경변수 `CONSOLE_URL` 로 받는다. 비우면 모든 주소가 전과 같고, 로그인이 끊긴 연결도 401 그대로다.
 - 연결을 시작하거나 마칠 때 로그인이 끊겨 있으면 JSON 대신 `/manage/login` 으로 보낸다. 돌아갈 곳이 `/admin` 이나 `/manage` 자신 또는 그 아래일 때만 `next` 가 있다. 돌아갈 곳이 다른 사이트면 그 주소에 `error=UNAUTHORIZED` 를 붙여 보낸다.
 - 관리 화면으로 돌아가는 주소에는 `email` 과 `spotifyUserId` 가 없다. 다른 사이트로 돌아갈 때는 있다. 외부 앱이 연결한 이메일을 알림에 쓴다.
-- 취소하면 `error=oauth_denied` 다. 메일은 `MAIL_OAUTH_STATE_INVALID`, `MAIL_OAUTH_EXCHANGE_FAILED` 와 `MAIL_ACCOUNT_LIMIT_EXCEEDED` 같은 hub 의 코드, Spotify 는 `SPOTIFY_OAUTH_STATE_INVALID`, `SPOTIFY_OAUTH_EXCHANGE_FAILED`, `unknown` 도 온다.
+- 취소하면 `error=oauth_denied` 다. 메일은 `MAIL_OAUTH_STATE_INVALID`, `MAIL_OAUTH_EXCHANGE_FAILED`, `MAIL_OAUTH_ACCOUNT_TAKEN` 과 `MAIL_ACCOUNT_LIMIT_EXCEEDED` 같은 hub 의 코드, Spotify 는 `SPOTIFY_OAUTH_STATE_INVALID`, `SPOTIFY_OAUTH_EXCHANGE_FAILED`, `SPOTIFY_OAUTH_ACCOUNT_TAKEN`, `unknown` 도 온다.
 - OAuth 제공자에 등록한 콜백 주소는 hub 에 그대로 남으므로 바꾸지 않는다.
 
 ### 검증 오류의 위치

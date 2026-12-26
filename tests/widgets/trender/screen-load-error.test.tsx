@@ -26,6 +26,12 @@ test.each([
     expect(screen.getByRole('link', { name: '홈으로' }).getAttribute('href')).toBe('/')
 })
 
+test('서버가 기다릴 시간을 주면 그 시간을 알린다', () => {
+    render(<ScreenLoadError subject='article' status={429} details={{ retryAfterSeconds: 37 }} />)
+
+    expect(screen.getByText('37초 뒤 다시 시도해 주세요.')).toBeDefined()
+})
+
 test('다시 시도는 서버에서 화면을 다시 읽는다', async () => {
     render(<ScreenLoadError subject='article' />)
     await pressRetry()

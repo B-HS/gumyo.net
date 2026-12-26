@@ -5,10 +5,11 @@ import { QUERY_KEY } from '@shared/query/query-key'
 import type { SocialLoginPanelProps } from '@widgets/login/social-login-panel'
 
 type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: string }
-type AuthAnswer = { error: { code?: string; status: number; message?: string } | null }
-type PanelOverrides = Partial<Pick<SocialLoginPanelProps, 'user' | 'backPath' | 'errorMessage' | 'failedProvider'>>
+type RequestOptions = { onError: (context: { response: Response }) => void }
+type AuthAnswer = { data?: { url: string }; error: { code?: string; status: number; message?: string } | null }
+type PanelOverrides = Partial<Pick<SocialLoginPanelProps, 'user' | 'backPath' | 'errorMessage' | 'failedProvider' | 'getRefusalMessage'>>
 
-const requestSocial = mock<(request: SocialRequest) => Promise<AuthAnswer>>()
+const requestSocial = mock<(request: SocialRequest, options: RequestOptions) => Promise<AuthAnswer>>()
 const requestSignOut = mock<() => Promise<AuthAnswer>>()
 const refresh = mock()
 
@@ -41,7 +42,7 @@ const RETURN_ERROR = 'Google 인증을 마치지 못했습니다.'
 const NEXT_PATH = '/calendar?view=month'
 const USER = { name: '김하늘' }
 const SIGNED_IN_ALERT = `김하늘 님으로 로그인되어 있습니다${LABELS.signedInHint}`
-const OK: AuthAnswer = { error: null }
+const OK: AuthAnswer = { data: { url: 'https://provider.example/authorize' }, error: null }
 
 const renderPanel = (props: PanelOverrides = {}, queryClient = new QueryClient()) =>
     render(
@@ -119,6 +120,33 @@ describe('로그인하기 전', () => {
         requestSocial.mockRejectedValueOnce(new TypeError('Failed to fetch'))
         await press(LABELS.providers.github)
         expect(readAlerts()).toEqual([`${LABELS.signInFailed}${LABELS.networkFailed}${LABELS.retry}`])
+    })
+
+    const refuse = (status: number, code?: string) =>
+        requestSocial.mockImplementationOnce(async (_request, { onError }) => {
+            onError({ response: new Response(null, { status, headers: { 'Retry-After': '37' } }) })
+            return { error: { status, code } }
+        })
+
+    test.each([
+        [429, undefined, '요청이 많습니다. 37초 뒤 다시 시도하세요.'],
+        [503, undefined, '지금은 사용할 수 없습니다. 37초 뒤 다시 시도하세요.'],
+        [502, undefined, '지금은 사용할 수 없습니다. 잠시 뒤 다시 시도하세요.'],
+        [503, 'SERVICE_NOT_CONFIGURED', LABELS.tryAgainLater],
+    ])('%p %p 로 거절되면 이유와 기다릴 시간을 알린다', async (status, code, message) => {
+        renderPanel()
+        refuse(status, code)
+        await press(LABELS.providers.github)
+
+        expect(readAlerts()).toEqual([`${LABELS.signInFailed}${message}${LABELS.retry}`])
+    })
+
+    test('사이트가 문구를 넘기면 그것을 쓴다', async () => {
+        renderPanel({ getRefusalMessage: ({ code, details }) => `${code} ${String(details?.retryAfterSeconds)}` })
+        refuse(429)
+        await press(LABELS.providers.github)
+
+        expect(readAlerts()).toEqual([`${LABELS.signInFailed}RATE_LIMITED 37${LABELS.retry}`])
     })
 
     test('여기서 누른 로그인이 실패하면 그 제공자로 다시 시도하고, 다시 시도하는 동안에도 안내와 초점이 남는다', async () => {

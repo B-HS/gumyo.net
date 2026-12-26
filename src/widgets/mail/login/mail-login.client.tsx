@@ -4,8 +4,10 @@ import { useTranslations } from 'next-intl'
 import { useEffect, type FC } from 'react'
 import { toast } from 'sonner'
 import { authClient } from '@entities/auth/auth-client'
+import { toAuthRefusal } from '@entities/auth/to-auth-refusal'
 import { useSocialSignIn } from '@entities/auth/use-social-sign-in'
 import { LoginCard } from '@features/mail/login-card/login-card'
+import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 
 export type MailLoginProps = { hasReturnError: boolean }
 
@@ -18,11 +20,14 @@ export const MailLogin: FC<MailLoginProps> = ({ hasReturnError }) => {
         getCallbackPath: () => MAIL_PATH,
         getErrorPath: () => window.location.pathname,
     })
+    const getMailErrorMessage = useMailErrorMessage()
     const failureMessage = t('auth.loginFailed')
+    const refusal = toAuthRefusal(failure)
+    const requestMessage = (refusal && getMailErrorMessage(refusal)) ?? failureMessage
 
     useEffect(() => {
-        if (failure) toast.error(failureMessage)
-    }, [failure, failureMessage])
+        if (failure) toast.error(requestMessage)
+    }, [failure, requestMessage])
 
     useEffect(() => {
         if (!hasReturnError) return

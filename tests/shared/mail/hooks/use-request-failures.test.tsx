@@ -7,7 +7,7 @@ import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
 
 const RECENT_KEY = 'mail-recent-searches'
 const SESSION_EXPIRED = new ApiError('UNAUTHORIZED', '인증이 필요합니다', { status: 401 })
-const VALIDATION_REASON = '내부 네트워크 주소는 사용할 수 없습니다'
+const HUB_SENTENCE = '메일 계정 인증 정보가 유효하지 않습니다'
 
 const { showError } = setUpFakeToast()
 const { useRequestFailures } = await import('@shared/mail/hooks/use-request-failures')
@@ -61,26 +61,42 @@ describe('useRequestFailures', () => {
         expect(showError).not.toHaveBeenCalled()
     })
 
-    it('메일 계정의 비밀번호가 틀린 401 은 세션을 끝내지 않고 이유를 보여 준다', async () => {
-        await renderFailures().failMutation(new ApiError('MAIL_CREDENTIALS_INVALID', 'credentials invalid', { status: 401 }))
+    it('메일 계정의 비밀번호가 틀린 401 은 세션을 끝내지 않고 이유를 화면의 언어로 보여 준다', async () => {
+        await renderFailures().failMutation(new ApiError('MAIL_CREDENTIALS_INVALID', HUB_SENTENCE, { status: 401 }))
 
-        await waitFor(() => expect(showError.mock.calls).toEqual([['credentials invalid']]))
+        await waitFor(() => expect(showError.mock.calls).toEqual([['The sign-in details of the mail account are not valid']]))
         expect(replaceSpy).not.toHaveBeenCalled()
         expect(window.localStorage.getItem(RECENT_KEY)).not.toBeNull()
     })
 
-    it('검증 오류는 번역된 제목과 서버가 준 이유를 함께 보여 준다', async () => {
-        await renderFailures().failMutation(new ApiError('VALIDATION_ERROR', VALIDATION_REASON))
+    it('검증 오류는 번역된 제목과 이유를 함께 보여 준다', async () => {
+        await renderFailures().failMutation(new ApiError('VALIDATION_ERROR', '요청 데이터가 유효하지 않습니다'))
 
-        await waitFor(() => expect(showError.mock.calls).toEqual([['Some input is invalid', { description: VALIDATION_REASON }]]))
+        await waitFor(() => expect(showError.mock.calls).toEqual([['Some input is invalid', { description: 'The request is not valid' }]]))
     })
 
-    it('설명이 없는 실패는 공통 문구로 알리고, 토스트를 끈 변경은 알리지 않는다', async () => {
+    it('문구도 설명도 없는 실패는 공통 문구로 알리고, 토스트를 끈 변경은 알리지 않는다', async () => {
         const { failMutation } = renderFailures()
 
-        await failMutation(new ApiError('INTERNAL_ERROR'), true)
-        await failMutation(new ApiError('INTERNAL_ERROR'))
+        await failMutation(new ApiError('NETWORK'), true)
+        await failMutation(new ApiError('NETWORK'))
 
         await waitFor(() => expect(showError.mock.calls).toEqual([['Something went wrong']]))
+    })
+
+    it('한도와 점검은 기다릴 시간을 알리고, 모르는 코드는 서버의 문장을 쓴다', async () => {
+        const { failMutation } = renderFailures()
+
+        await failMutation(new ApiError('RATE_LIMITED', '요청 한도를 초과했습니다', { status: 429, details: { retryAfterSeconds: 1 } }))
+        await failMutation(new ApiError('SERVICE_UNAVAILABLE', undefined, { status: 503 }))
+        await failMutation(new ApiError('constructor', 'Hub sentence'))
+
+        await waitFor(() =>
+            expect(showError.mock.calls).toEqual([
+                ['Too many requests. Please try again in 1 second'],
+                ['The service is not available right now. Please try again later'],
+                ['Hub sentence'],
+            ]),
+        )
     })
 })

@@ -8,7 +8,8 @@ type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: 
 type Session = { user: { id: string; name: string; email: string } } | null
 
 const getHubSession = mock<() => Promise<Session>>()
-const requestSocial = mock<(request: SocialRequest) => Promise<{ error: null }>>()
+const SIGN_IN_STARTED = { data: { url: 'https://provider.example/authorize' }, error: null }
+const requestSocial = mock<(request: SocialRequest) => Promise<typeof SIGN_IN_STARTED>>()
 
 mock.module('@entities/auth/session.server', () => ({ getHubSession }))
 mock.module('@entities/auth/auth-client', () => ({
@@ -34,7 +35,7 @@ beforeEach(() => {
     getHubSession.mockReset()
     getHubSession.mockResolvedValue(null)
     requestSocial.mockReset()
-    requestSocial.mockResolvedValue({ error: null })
+    requestSocial.mockResolvedValue(SIGN_IN_STARTED)
     window.history.replaceState(null, '', '/login')
 })
 

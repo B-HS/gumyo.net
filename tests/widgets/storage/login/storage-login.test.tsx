@@ -4,7 +4,8 @@ import * as navigation from 'next/navigation'
 
 type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: string }
 
-const requestSocial = mock<(request: SocialRequest) => Promise<{ error: null }>>()
+const SIGN_IN_STARTED = { data: { url: 'https://provider.example/authorize' }, error: null }
+const requestSocial = mock<(request: SocialRequest) => Promise<typeof SIGN_IN_STARTED>>()
 const getHubSession = mock<() => Promise<{ user: { name: string; email: string } } | null>>()
 const redirect = mock()
 
@@ -26,7 +27,7 @@ const press = async (name: string) => {
 const readBackHref = () => screen.getByRole('link', { name: '돌아가기' }).getAttribute('href')
 
 beforeEach(() => {
-    requestSocial.mockReset().mockImplementation(async () => ({ error: null }))
+    requestSocial.mockReset().mockImplementation(async () => SIGN_IN_STARTED)
     getHubSession.mockReset().mockImplementation(async () => null)
     redirect.mockReset()
     window.history.replaceState(null, '', '/login')

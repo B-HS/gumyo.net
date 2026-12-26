@@ -2,8 +2,10 @@ import { beforeEach, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
 type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: string }
+type RequestOptions = { onError: (context: { response: Response }) => void }
+type SocialAnswer = { data: { url: string } | null; error: { code?: string; status: number } | null }
 
-const requestSocial = mock<(request: SocialRequest) => Promise<{ error: { code?: string; status: number } | null }>>()
+const requestSocial = mock<(request: SocialRequest, options: RequestOptions) => Promise<SocialAnswer>>()
 mock.module('@shared/ui/fonts', () => ({ monoFont: { variable: 'font-mono-variable' } }))
 mock.module('@entities/auth/auth-client', () => ({ authClient: { signIn: { social: requestSocial } } }))
 
@@ -18,7 +20,7 @@ const press = async (name: string) => act(async () => fireEvent.click(screen.get
 
 beforeEach(() => {
     requestSocial.mockReset()
-    requestSocial.mockResolvedValue({ error: null })
+    requestSocial.mockResolvedValue({ data: { url: 'https://provider.example/authorize' }, error: null })
 })
 
 test('사이트 전체를 검색에서 뺀다', () => {
@@ -34,7 +36,9 @@ test.each([
     await press(name)
 
     const { origin } = window.location
-    expect(requestSocial.mock.calls).toEqual([[{ provider, callbackURL: `${origin}/`, errorCallbackURL: `${origin}/login` }]])
+    expect(requestSocial.mock.calls.map(([request]) => request)).toEqual([
+        { provider, callbackURL: `${origin}/`, errorCallbackURL: `${origin}/login` },
+    ])
 })
 
 test('실패하고 돌아오면 이유를 보인다', async () => {
@@ -50,4 +54,19 @@ test('요청이 실패하면 버튼을 다시 누를 수 있다', async () => {
 
     expect(screen.getByRole('alert').textContent).toContain('サーバーに接続できませんでした。')
     expect(screen.getByRole('button', { name: 'GitHubでログイン' }).getAttribute('aria-busy')).toBeNull()
+})
+
+test.each([
+    [429, 'リクエストが多すぎます。37秒後にもう一度お試しください。'],
+    [503, '現在ご利用いただけません。37秒後にもう一度お試しください。'],
+    [500, 'もう一度お試しください。'],
+])('%p 로 거절되면 기다릴 시간을 아는 만큼 알린다', async (status, message) => {
+    requestSocial.mockImplementation(async (_request, { onError }) => {
+        onError({ response: new Response(null, { status, headers: { 'Retry-After': '37' } }) })
+        return { data: null, error: { status } }
+    })
+    await renderPage()
+    await press('GitHubでログイン')
+
+    expect(screen.getByRole('alert').textContent).toEndWith(message)
 })

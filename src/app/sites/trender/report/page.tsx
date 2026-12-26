@@ -53,7 +53,7 @@ const ReportListPage: FC<PageProps<'/sites/trender/report'>> = async ({ searchPa
                 {result.success ? (
                     <ReportList reports={result.data} lang={lang} emptyTitle='조건에 맞는 리포트가 없습니다' />
                 ) : (
-                    <ScreenLoadError subject='report' status={result.error.status} />
+                    <ScreenLoadError subject='report' status={result.error.status} details={result.error.details} />
                 )}
             </ListFrame>
         </>

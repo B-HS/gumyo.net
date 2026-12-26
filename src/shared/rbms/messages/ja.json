@@ -1895,8 +1895,7 @@
             "error": {
                 "notFound": "フォルダが見つかりません。別の場所で削除された可能性があります。",
                 "nameTaken": "同じ名前のフォルダがすでにあります。",
-                "limitExceeded": "上限を超えました。フォルダは{folders, number}個、1フォルダにつき{itemsPerFolder, number}曲、合計{itemsPerUser, number}曲まで保存できます。",
-                "rateLimited": "リクエストが多すぎます。しばらくしてからもう一度お試しください。"
+                "limitExceeded": "上限を超えました。フォルダは{folders, number}個、1フォルダにつき{itemsPerFolder, number}曲、合計{itemsPerUser, number}曲まで保存できます。"
             },
             "formError": {
                 "controlCharacter": "改行や制御文字は使えません。",
@@ -2306,7 +2305,7 @@
             "UNAUTHORIZED": "認証が必要です。",
             "FORBIDDEN": "権限がありません。",
             "NOT_FOUND": "リクエストしたリソースが見つかりません。",
-            "RATE_LIMITED": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
+            "RATE_LIMITED": "リクエストが多すぎます。{unit, select, second {{count}秒後に} minute {{count}分後に} hour {{count}時間後に} other {しばらくしてから}}もう一度お試しください。",
             "SERVICE_NOT_CONFIGURED": "この機能はサーバーで設定されていません。",
             "INTERNAL_ERROR": "サーバー内部でエラーが発生しました。",
             "IR_CHART_NOT_FOUND": "譜面が見つかりません。",
@@ -2343,7 +2342,7 @@
             "TRAINING_CHART_LIMIT": "これ以上トレーニング譜面を保管できません。先にトレーニング譜面を削除してください。",
             "TRAINING_FOLDER_UNAVAILABLE": "トレーニングフォルダを作れません。フォルダを1つ削除してから再度お試しください。",
             "METHOD_NOT_ALLOWED": "許可されていないメソッドです。",
-            "SERVICE_UNAVAILABLE": "サーバーのメンテナンス中です。しばらくしてからもう一度お試しください。",
+            "SERVICE_UNAVAILABLE": "サーバーのメンテナンス中です。{unit, select, second {{count}秒後に} minute {{count}分後に} hour {{count}時間後に} other {しばらくしてから}}もう一度お試しください。",
             "SESSION_NOT_FRESH": "ログインしてから時間が経っています。もう一度ログインしてください。",
             "GAME_ACCOUNT_REQUIRED": "先にゲームアカウントを連携してください。",
             "GAME_ACCOUNT_LINKED": "すでに連携済みのアカウントがあるため、連携できません。",

@@ -9,7 +9,7 @@ const MESSAGES: Record<Locale, typeof ko> = { ko, ja, en }
 const MISSING_FEATURE_WORDS = /암호화|검색|暗号|検索|encrypt|search/i
 const PLACEHOLDER = /(?<!(?:one|other|=\d) )\{(\w+)[,}]/g
 const TAG = /<(\w+)>/g
-const TEXT_VALUES = { name: `a'{b}"c`, ext: 'PDF', current: 'A', next: 'B', field: 'A', order: 'B', kind: 'A', folder: 'A', page: 2 }
+const TEXT_VALUES = { name: `a'{b}"c`, ext: 'PDF', current: 'A', next: 'B', field: 'A', order: 'B', unit: 'second', kind: 'A', folder: 'A', page: 2 }
 const COUNTS = [0, 1, 1234]
 
 const isMessageKey = (key: string): key is keyof typeof ko => Object.hasOwn(ko, key)

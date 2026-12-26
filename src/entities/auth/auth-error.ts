@@ -1,6 +1,7 @@
+import type { ApiErrorDetails } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 
-export type AuthFailure = { kind: 'network' } | { kind: 'response'; code?: string; status: number }
+export type AuthFailure = { kind: 'network' } | { kind: 'response'; code?: string; status: number; details?: ApiErrorDetails }
 
 const FAILURE_KEY = {
     NETWORK: 'auth.errors.NETWORK_ERROR',

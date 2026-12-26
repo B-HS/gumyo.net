@@ -5,7 +5,7 @@ import { type FC, useState } from 'react'
 import { deletePostAction, updatePostFlagsAction } from '@entities/post/post.action'
 import { type PostFlag, PostFlags, type PostFlagsProps } from '@features/post-flags/post-flags'
 import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
-import { getErrorMessage } from '@shared/api/api-error'
+import { getErrorMessage, RETRY_LATER_ERROR_MESSAGE } from '@shared/api/api-error'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -32,6 +32,7 @@ const FLAG_LABELS = {
 const POST_MISSING_MESSAGE = '이미 삭제되었거나 없는 글입니다'
 const ERROR_FALLBACK = '포스트를 수정하지 못했습니다. 잠시 뒤 다시 시도해 주세요'
 const ERROR_MESSAGE = {
+    ...RETRY_LATER_ERROR_MESSAGE,
     UNAUTHORIZED: '로그인이 풀렸습니다. 다시 로그인해 주세요',
     FORBIDDEN: '관리자만 할 수 있는 작업입니다',
     BLOG_POST_NOT_FOUND: POST_MISSING_MESSAGE,

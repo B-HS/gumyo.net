@@ -211,7 +211,7 @@ describe('일정 수정', () => {
         await act(async () => result.current.mutate({ id: 'e1', changes: { title: '새 제목' } }))
         await waitFor(() => expect(result.current.isError).toBe(true))
         expect(readEvents(MARCH)).toEqual(events)
-        expect(showError.mock.calls).toEqual([['일정 수정 실패: 네트워크에 연결할 수 없습니다.']])
+        expect(showError.mock.calls).toEqual([['일정 수정 실패: 서버에 연결하지 못했습니다. 네트워크를 확인하세요.']])
     })
 
     test('먼저 끝난 수정이 아직 저장되지 않은 수정을 지우지 않는다', async () => {
@@ -399,7 +399,7 @@ describe('그룹', () => {
         await act(async () => response.reject(new TypeError('Failed to fetch')))
         await waitFor(() => expect(result.current.isError).toBe(true))
         expect(queryClient.getQueryData<CalendarGroup[]>(GROUPS)).toEqual(groups)
-        expect(showError.mock.calls).toEqual([['그룹 수정 실패: 네트워크에 연결할 수 없습니다.']])
+        expect(showError.mock.calls).toEqual([['그룹 수정 실패: 서버에 연결하지 못했습니다. 네트워크를 확인하세요.']])
     })
 
     test('오프라인이면 기다리지 않고 되돌리고 알린다', async () => {
@@ -411,7 +411,7 @@ describe('그룹', () => {
         await act(async () => result.current.mutate({ id: 'work', changes: { isVisible: false } }))
         await waitFor(() => expect(result.current.isError).toBe(true))
         expect(queryClient.getQueryData<CalendarGroup[]>(GROUPS)).toEqual([work])
-        expect(showError.mock.calls).toEqual([['그룹 수정 실패: 네트워크에 연결할 수 없습니다.']])
+        expect(showError.mock.calls).toEqual([['그룹 수정 실패: 서버에 연결하지 못했습니다. 네트워크를 확인하세요.']])
     })
 
     test('만들면 성공을, 일정이 든 그룹을 지우면 실패를 알리고 두 경우 모두 다시 읽는다', async () => {
@@ -525,7 +525,7 @@ describe('getCalendarErrorMessage', () => {
     test.each([
         [new ApiError('UNAUTHORIZED', '인증이 필요합니다'), '로그인이 끊겼습니다. 다시 로그인하세요.'],
         [new ApiError('AI_REAUTH_REQUIRED', '재인증이 필요합니다', { status: 401 }), '재인증이 필요합니다'],
-        [new ApiError('NETWORK'), '네트워크에 연결할 수 없습니다.'],
+        [new ApiError('NETWORK'), '서버에 연결하지 못했습니다. 네트워크를 확인하세요.'],
         [new ApiError('INVALID_RESPONSE'), '잠시 후 다시 시도하세요.'],
         [new ApiError('CONFLICT'), '잠시 후 다시 시도하세요.'],
         [new Error('Cannot read properties of undefined'), '잠시 후 다시 시도하세요.'],

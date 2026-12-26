@@ -29,7 +29,13 @@ export const ArticleList: FC<ArticleListProps> = ({ filter, resetHref }) => {
     if (data === undefined) {
         if (error === null) return <ListSkeleton label='기사 불러오는 중' variant='ledger' hasLeading hasAction />
 
-        return <ScreenLoadError subject='article' status={isApiError(error) ? error.status : undefined} onRetry={() => refetch()} />
+        return (
+            <ScreenLoadError
+                subject='article'
+                {...(isApiError(error) && { status: error.status, details: error.details })}
+                onRetry={() => refetch()}
+            />
+        )
     }
 
     const articleCount = data.pages.reduce((count, { articles }) => count + articles.length, 0)

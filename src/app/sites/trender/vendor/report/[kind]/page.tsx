@@ -27,7 +27,7 @@ const VendorReportPage: FC<VendorReportPageProps> = async ({ params }) => {
             {result.success ? (
                 <ReportList reports={result.data} emptyTitle='아직 생성된 리포트가 없습니다' />
             ) : (
-                <ScreenLoadError subject='report' status={result.error.status} />
+                <ScreenLoadError subject='report' status={result.error.status} details={result.error.details} />
             )}
         </VendorFrame>
     )

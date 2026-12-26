@@ -202,6 +202,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/hub-server-fetch.ts` | 서버에서 부르는 hub fetch |
 | `src/shared/api/hub-url.ts` | hub 주소와 쿼리 조립 |
 | `src/shared/api/parse-api-response.ts` | 응답 해석과 스키마 검사 |
+| `src/shared/api/retry-wait.ts` | hub 가 알려 준 기다릴 시간을 초, 분, 시간으로 읽기 |
 | `src/shared/api/run-action.ts` | Server Action 실행 틀 |
 | `src/shared/api/run-hub-action.ts` | hub 를 부르는 action 의 연결 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
@@ -382,7 +383,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - `next/image` 가 로컬 파일을 읽을 때는 앱이 자기 자신에게 머리글 없는 요청을 보낸다. Host 가 없는 요청은 점이 있는 파일 주소일 때만 다시 쓰지 않고 통과시킨다. 나머지는 404 다. `next/image` 는 svg 를 최적화하지 않고 주소를 그대로 내보내므로 svg 에는 공개 주소를 쓴다.
 - `next/image` 에 넘기는 로컬 그림은 alias 로 import 한다. 주소에 내용의 해시가 들어가므로 그림을 바꿔 배포하면 바로 바뀐다. 파일 이름은 kebab-case 로 쓴다. 한글이나 빈칸이 들어가 주소가 인코딩되면 nginx 가 404 로 막는다. 경로를 문자열로 써야 하면 `/sites/iidx-rank/iidx-logo/...` 처럼 실제 파일 경로를 쓰고, 그림을 바꿀 때 파일 이름도 바꾼다. 같은 이름으로 바꾸면 새 배포도 최대 4시간 동안 이전 그림을 보낸다. 이유는 "빌드와 컨테이너" 에 있다.
 - `/api/health` 는 앱이 답한다. `hubApiPrefix` 가 있는 사이트의 Host 로 온 것만 hub 로 간다. 컨테이너의 상태 확인은 등록되지 않은 Host 로 부르므로 늘 앱이 답한다.
-- `site-proxy-config.ts` 의 `hubApiPrefix` 는 사이트의 `/api/*` 를 모두 hub 의 그 경로로 넘긴다. 로그인과 상태 확인도 들어간다. 로컬 개발에서 쓰는 길이고, 운영에서는 nginx 가 앱보다 먼저 넘긴다. 예시는 `deploy/nginx/hub-api.example.conf` 다. 켠 사이트는 rbms 다. `/api` 밖에서 hub 가 답하는 주소는 `hubFilePattern` 에 적는다. 접두사 아래에 같은 경로로 넘긴다. rbms 의 `/tables/<이름>/header.json` 과 `data.json` 이 쓴다. `isHubAuthForwarded` 는 hub 로그인을 쓰는 사이트의 것이라 함께 켜지 않는다.
+- `site-proxy-config.ts` 의 `hubApiPrefix` 는 사이트의 `/api/*` 를 모두 hub 의 그 경로로 넘긴다. 로그인과 상태 확인도 들어간다. 로컬 개발에서 쓰는 길이고, 운영에서는 nginx 가 앱보다 먼저 넘긴다. 예시는 `deploy/nginx/hub-api.example.conf` 다. 켠 사이트는 rbms 이고, iidx-rank 와 trip 은 서버 코드를 옮길 때 켠다. nginx 의 `server` 블록은 그 사이트의 `/api` 가 앱에 하나도 남지 않았을 때 켠다. 블록은 `/api/` 를 모두 넘기므로 남은 주소가 404 가 된다. luck 은 켜지 않는다. 앱의 `/api/lotto` 와 `/api/episodes` 가 hub 의 답을 공개 API 의 모양으로 바꾼다. `/api` 밖에서 hub 가 답하는 주소는 `hubFilePattern` 에 적는다. 접두사 아래에 같은 경로로 넘긴다. rbms 의 `/tables/<이름>/header.json` 과 `data.json` 이 쓴다. `isHubAuthForwarded` 는 hub 로그인을 쓰는 사이트의 것이라 함께 켜지 않는다.
 - 두 길은 두 곳이 다르다. nginx 는 경로의 `%2F` 를 `/` 로 풀고 `//` 를 하나로 합쳐 넘기지만 proxy 는 그대로 넘긴다. `/api/` 뒤의 값에 빗금이 든 id 를 쓰지 않는다. 끝 슬래시는 둘 다 떼지 않으므로 hub 가 답을 정한다.
 - nginx 의 `location ^~ /api/` 는 `proxy_pass` 에 경로를 적어 앞부분을 바꾼다. `rewrite` 의 정규식은 줄바꿈이 든 주소에 맞지 않아 바꾸지 않은 주소가 hub 로 간다. 정규식 `location` 에서는 `$uri` 를 넘기지 않고 이름을 붙인 묶음으로 주소를 다시 만든다. 정규식의 `$` 는 끝의 줄바꿈을 허용한다.
 - blog, calendar, gumyo, mail, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답하고, rbms 는 `/api/*` 가 모두 hub 로 가므로 여기에 들지 않는다.

@@ -1,6 +1,6 @@
 import 'server-only'
 import { unstable_rethrow } from 'next/navigation'
-import { isApiError } from '@shared/api/api-error'
+import { describeApiError, isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { getLuckEnv } from '@shared/luck/server/env'
 
@@ -17,7 +17,8 @@ const withCors = (response: Response) => {
 
 const logFailure = (error: unknown) => {
     const cause = error instanceof Error && error.cause instanceof Error ? error.cause : error
-    console.error('[luck]', String(cause).replace(LINE_BREAKS, ' ').slice(0, MAX_LOG_LENGTH))
+    const reason = isApiError(error) ? describeApiError(error) : String(cause)
+    console.error('[luck]', reason.replace(LINE_BREAKS, ' ').slice(0, MAX_LOG_LENGTH))
 }
 
 export const createJsonError = (message: string, status: number) =>

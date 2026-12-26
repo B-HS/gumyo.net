@@ -27,6 +27,7 @@ test('연결 결과를 한 번 알리고 다른 값은 남긴 채 주소에서 �
 test.each([
     ['oauth_denied', '연결을 취소했습니다.'],
     ['STATE_INVALID', '만료됐습니다.'],
+    ['SERVICE_UNAVAILABLE', '지금은 사용할 수 없습니다. 잠시 뒤 다시 시도하세요.'],
     ['constructor', '연결하지 못했습니다. 잠시 뒤 다시 시도하세요.'],
 ])('실패 코드 %s 를 문장으로 알린다', (code, message) => {
     expect(returnWith(`?error=${code}`)).toBe(PATHNAME)

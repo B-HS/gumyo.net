@@ -8,6 +8,7 @@ import { useSyncMailbox } from '@entities/mailbox/mailbox-sync.query'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { useMailboxBackgroundSync } from '@entities/mailbox/use-mailbox-background-sync'
 import { useMailboxHistoricalSync } from '@entities/mailbox/use-mailbox-historical-sync'
+import { useSyncFailureToast } from '@widgets/mail/sync-control/use-sync-failure-toast'
 
 type SyncControlOptions = {
     accounts: MailboxAccount[]
@@ -26,6 +27,7 @@ export const useSyncControl = ({ accounts, selectedAccountId }: SyncControlOptio
     const [newMessageSyncIds, setNewMessageSyncIds] = useState(NO_ACCOUNT_IDS)
 
     const t = useTranslations()
+    const showSyncFailure = useSyncFailureToast()
     const { mutateAsync: syncMailbox } = useSyncMailbox()
     const historicalSync = useMailboxHistoricalSync(selectedAccountId)
     const { state: historicalState, runningAccountIds } = historicalSync
@@ -56,8 +58,8 @@ export const useSyncControl = ({ accounts, selectedAccountId }: SyncControlOptio
         try {
             const { added } = await syncNewMessages(accountId)
             showAddedCount(added)
-        } catch {
-            toast.error(t('mail.syncFailed'))
+        } catch (error) {
+            showSyncFailure(t('mail.syncFailed'), [error])
         }
     }
 
@@ -66,10 +68,10 @@ export const useSyncControl = ({ accounts, selectedAccountId }: SyncControlOptio
             ({ id, isActive, lastSyncAt }) => isActive && lastSyncAt !== null && !newMessageSyncIdsRef.current.has(id) && !historicalSyncIds.has(id),
         )
         const results = await Promise.allSettled(targets.map(({ id }) => syncNewMessages(id)))
-        const failedCount = results.filter((result) => result.status === 'rejected' && !isMailboxSessionExpired(result.reason)).length
+        const errors = results.flatMap((result) => (result.status === 'rejected' && !isMailboxSessionExpired(result.reason) ? [result.reason] : []))
         const addedCount = results.reduce((total, result) => (result.status === 'fulfilled' ? total + result.value.added : total), 0)
 
-        if (failedCount > 0) toast.error(t('mail.syncFailedCount', { count: failedCount }))
+        if (errors.length > 0) showSyncFailure(t('mail.syncFailedCount', { count: errors.length }), errors)
         showAddedCount(addedCount)
     }
 

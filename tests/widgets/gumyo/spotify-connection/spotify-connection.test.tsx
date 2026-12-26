@@ -159,11 +159,14 @@ test('설정되지 않았으면 연결 버튼을 막고 안내한다', async () 
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Spotify 연결' }).disabled).toBe(true)
 })
 
-test('연결 결과를 알리고 주소에서 지운다', async () => {
-    window.history.replaceState(null, '', `${PATHNAME}?error=SPOTIFY_OAUTH_EXCHANGE_FAILED`)
+test.each([
+    ['SPOTIFY_OAUTH_EXCHANGE_FAILED', 'Spotify 가 연결을 거절했습니다.'],
+    ['SPOTIFY_OAUTH_ACCOUNT_TAKEN', '이미 다른 사용자가 연결한 Spotify 계정입니다.'],
+])('연결이 %s 로 끝나면 이유를 알리고 주소에서 지운다', async (code, message) => {
+    window.history.replaceState(null, '', `${PATHNAME}?error=${code}`)
     await openScreen()
 
-    expect(toast.showError.mock.calls).toEqual([['Spotify 가 연결을 거절했습니다.']])
+    expect(toast.showError.mock.calls).toEqual([[message]])
     expect(window.location.search).toBe('')
 })
 

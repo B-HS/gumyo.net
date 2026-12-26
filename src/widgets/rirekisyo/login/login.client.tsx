@@ -3,9 +3,11 @@
 import type { FC } from 'react'
 import { authClient } from '@entities/auth/auth-client'
 import { getSocialAuthErrorKey } from '@entities/auth/auth-error'
+import { toAuthRefusal } from '@entities/auth/to-auth-refusal'
 import { useSocialSignIn } from '@entities/auth/use-social-sign-in'
 import { LoginCard } from '@features/rirekisyo/login-card/login-card'
 import { SITES } from '@shared/constants/site'
+import { getRetryMessage } from '@shared/rirekisyo/lib/get-retry-message'
 import { RIREKISYO_MESSAGES } from '@shared/rirekisyo/messages/ja'
 
 type LoginProps = {
@@ -32,7 +34,9 @@ export const Login: FC<LoginProps> = ({ returnErrorCode }) => {
     })
 
     const returnError = returnErrorCode === null ? null : RETURN_ERROR_MESSAGE[getSocialAuthErrorKey(returnErrorCode)]
-    const requestError = failure?.kind === 'network' ? networkFailed : tryAgain
+    const refusal = toAuthRefusal(failure)
+    const answerError = (refusal && getRetryMessage(refusal)) ?? tryAgain
+    const requestError = failure?.kind === 'network' ? networkFailed : answerError
 
     return (
         <LoginCard

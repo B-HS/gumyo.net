@@ -4,7 +4,9 @@ import { DrizzleQueryError } from 'drizzle-orm'
 import { z } from 'zod'
 import {
     ApiError,
+    COMMON_ERROR_MESSAGE,
     COMMON_ERROR_STATUS,
+    describeApiError,
     getErrorMessage,
     getServerMessage,
     isApiError,
@@ -83,6 +85,29 @@ describe('getErrorMessage', () => {
     })
 })
 
+describe('기다리면 풀리는 거절', () => {
+    test.each([
+        [undefined, '잠시'],
+        [{ retryAfterSeconds: 0 }, '잠시'],
+        [{ retryAfterSeconds: 'soon' }, '잠시'],
+        [{ retryAfterSeconds: 60 }, '60초'],
+        [{ retryAfterSeconds: 121 }, '3분'],
+        [{ retryAfterSeconds: 7201 }, '3시간'],
+    ])('%p 이면 %s 뒤에 다시 하라고 한다', (details, wait) => {
+        const readMessage = (code: string) => getErrorMessage(new ApiError(code, 'hub', { details }), COMMON_ERROR_MESSAGE, '기본 문구')
+
+        expect(readMessage('RATE_LIMITED')).toBe(`요청이 많습니다. ${wait} 뒤 다시 시도하세요.`)
+        expect(readMessage('SERVICE_UNAVAILABLE')).toBe(`지금은 사용할 수 없습니다. ${wait} 뒤 다시 시도하세요.`)
+    })
+})
+
+describe('describeApiError', () => {
+    test('코드, 상태, 원인만 적고 서버의 문장은 적지 않는다', () => {
+        expect(describeApiError(new ApiError('FORBIDDEN', 'visitor@example.com'))).toBe('FORBIDDEN (403)')
+        expect(describeApiError(new ApiError('NETWORK', undefined, { cause: 'ECONNRESET' }))).toBe('NETWORK (0): ECONNRESET')
+    })
+})
+
 describe('toLoggableError', () => {
     const EMAIL = 'visitor@example.com'
     const QUERY = 'insert into `user` (`id`, `email`) values (?, ?)'
@@ -121,6 +146,21 @@ describe('toLoggableError', () => {
 describe('toNetworkError', () => {
     test('연결 실패는 NETWORK 와 상태 0 이다', () => {
         expect(toNetworkError(new TypeError('fetch failed'))).toMatchObject({ name: 'ApiError', code: 'NETWORK', status: 0 })
+    })
+
+    test.each([
+        [
+            '시스템의 코드',
+            new TypeError('fetch failed', { cause: Object.assign(new Error('connect ECONNREFUSED 10.0.0.1:9999'), { code: 'ECONNREFUSED' }) }),
+            'ECONNREFUSED',
+        ],
+        ['시간 초과의 이름', new DOMException('timed out', 'TimeoutError'), 'TimeoutError'],
+        ['코드가 아닌 값은 빼고 이름', Object.assign(new TypeError('visitor@example.com'), { code: 'visitor@example.com' }), 'TypeError'],
+    ])('기록에 쓸 원인으로 %s 만 남긴다', (_name, error, cause) => {
+        const failure = toNetworkError(error)
+
+        expect(failure.cause).toBe(cause)
+        expect(inspect(failure)).not.toMatch(/10\.0\.0\.1|visitor@/)
     })
 
     test('취소는 그대로 돌려준다', () => {

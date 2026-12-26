@@ -69,7 +69,7 @@ describe('sitemap', () => {
         entries.forEach((entry) => {
             expect(entry).not.toHaveProperty('lastModified')
         })
-        expect(logError).toHaveBeenCalledTimes(1)
+        expect(logError).toHaveBeenCalledWith('[hub] GET /api/resume/public/web 의 답을 받지 못했다: NETWORK (0): ECONNREFUSED')
     })
 })
 

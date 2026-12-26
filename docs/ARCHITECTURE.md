@@ -41,7 +41,7 @@
 
 - 사이트마다 다른 언어 처리, 로그인이 필요한 주소, CSP 는 `src/shared/proxy/site-proxy-config.ts`, 모든 사이트에 같은 보안 헤더는 `src/shared/proxy/security-headers.ts` 에 있다. `next.config.ts` 에 헤더와 rewrite 를 두지 않는다.
 - hub 로그인을 쓰는 사이트의 `/api/auth/*` 는 proxy 가 hub 로 넘긴다. iidx-rank 와 trip 은 자기 route 가 답한다.
-- 서버 코드를 hub 로 옮긴 사이트는 nginx 가 `/api/*` 를 앱을 거치지 않고 hub 로 넘긴다. 로컬에서는 proxy 의 `hubApiPrefix` 가 대신한다. 켠 사이트는 rbms 다. rbms 의 난이도표 JSON 도 `hubFilePattern` 으로 함께 넘긴다.
+- 서버 코드를 hub 로 옮긴 사이트는 nginx 가 `/api/*` 를 앱을 거치지 않고 hub 로 넘긴다. 로컬에서는 proxy 의 `hubApiPrefix` 가 대신한다. 켠 사이트는 rbms 이고, iidx-rank 와 trip 은 서버 코드를 옮길 때 켠다. luck 은 켜지 않는다. 자료는 hub 에 있지만 공개 API 의 모양이 달라 앱의 route 가 바꿔 답한다. rbms 의 난이도표 JSON 도 `hubFilePattern` 으로 함께 넘긴다.
 - `/api/health` 는 `hubApiPrefix` 가 없는 모든 Host 에서 앱이 답한다. 컨테이너의 상태 확인이 쓴다.
   DB 와 hub 를 확인하게 바꾸지 않는다. 한 사이트의 장애가 모든 사이트가 든 컨테이너의 장애로 보인다.
 - 주소 규칙의 자세한 내용과 이유는 [구조 문서](./memory/single-app/structure.md)의 "주소와 proxy" 에 있다.

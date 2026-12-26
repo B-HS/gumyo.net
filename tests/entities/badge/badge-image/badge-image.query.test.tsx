@@ -90,7 +90,7 @@ describe('badgeImageOptions', () => {
 
     test.each([
         [429, { error: 'Too many requests' }, 'RATE_LIMITED'],
-        [503, { error: 'Image generation failed', message: 'down' }, 'INVALID_RESPONSE'],
+        [503, { error: 'Image generation failed', message: 'down' }, 'SERVICE_UNAVAILABLE'],
     ])('%d 응답을 구분한다', async (status, body, code) => {
         stubImage(() => Response.json(body, { status }))
         const { result } = renderImage('/image')

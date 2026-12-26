@@ -6,7 +6,8 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 
 type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: string }
 
-const requestSocial = mock<(request: SocialRequest) => Promise<{ error: null }>>()
+const SIGN_IN_STARTED = { data: { url: 'https://provider.example/authorize' }, error: null }
+const requestSocial = mock<(request: SocialRequest) => Promise<typeof SIGN_IN_STARTED>>()
 const getHubSession = mock<() => Promise<{ user: { name: string } } | null>>()
 
 mock.module('@entities/auth/auth-client', () => ({ authClient: { signIn: { social: requestSocial }, signOut: mock() } }))
@@ -23,7 +24,7 @@ const readBackHref = () => screen.getByRole('link', { name: '돌아가기' }).ge
 const press = (name: string) => act(async () => fireEvent.click(screen.getByRole('button', { name })))
 
 beforeEach(() => {
-    requestSocial.mockReset().mockResolvedValue({ error: null })
+    requestSocial.mockReset().mockResolvedValue(SIGN_IN_STARTED)
     getHubSession.mockReset().mockResolvedValue(null)
     window.history.replaceState(null, '', '/login')
 })

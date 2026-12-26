@@ -13,6 +13,7 @@ export const EDITOR_ERROR_MESSAGE = {
     CONFLICT: '다른 곳에서 이 글이 바뀌었습니다.',
     PAYLOAD_TOO_LARGE: '글이 너무 커서 저장하지 못했습니다. 본문을 줄인 뒤 다시 시도해 주세요.',
     RATE_LIMITED: '요청이 너무 잦습니다. 입력한 내용은 그대로 남아 있으니 잠시 뒤 다시 시도해 주세요.',
+    SERVICE_UNAVAILABLE: SERVER_UNAVAILABLE,
     INTERNAL_ERROR: SERVER_UNAVAILABLE,
     INVALID_RESPONSE: SERVER_UNAVAILABLE,
     NETWORK: '서버에 연결하지 못했습니다. 입력한 내용은 그대로 남아 있으니 연결을 확인한 뒤 다시 시도해 주세요.',

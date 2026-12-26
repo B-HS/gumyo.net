@@ -2,6 +2,7 @@
 
 import { useMessages, useTranslations } from 'next-intl'
 import { getServerMessage, isApiError } from '@shared/api/api-error'
+import { getRetryWait } from '@shared/api/retry-wait'
 
 /**
  * Returns a function that turns a failed request into a sentence in the language on screen. The code picks the sentence, because the server always writes its own in Korean.
@@ -15,7 +16,7 @@ export const useApiErrorMessage = () => {
 
     return (error: unknown) => {
         if (!isApiError(error) || error.code === 'NETWORK') return null
-        if (isKnownCode(error.code)) return t(`error.${error.code}`)
+        if (isKnownCode(error.code)) return t(`error.${error.code}`, getRetryWait(error.details))
         return getServerMessage(error) ?? t('httpError', { status: error.status })
     }
 }
