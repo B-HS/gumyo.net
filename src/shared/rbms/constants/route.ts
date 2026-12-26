@@ -1,3 +1,5 @@
+export const HOME_PATH = '/'
+export const GUIDE_PATH = '/guide'
 export const LOGIN_PATH = '/login'
 export const SIGNUP_PATH = '/signup'
 export const CONNECT_PATH = '/connect'

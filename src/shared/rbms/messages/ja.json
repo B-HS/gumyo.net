@@ -744,7 +744,10 @@
                 "emailInvalid": "メールアドレスの形式が正しくありません",
                 "nameRequired": "表示名を入力してください",
                 "passwordMin": "パスワードは{min}文字以上で入力してください",
-                "passwordMismatch": "パスワードが一致しません"
+                "passwordMismatch": "パスワードが一致しません",
+                "idMax": "IDは{max}文字以下で入力してください",
+                "nameMax": "表示名は{max}文字以下で入力してください",
+                "passwordMax": "パスワードは{max}文字以下で入力してください"
             },
             "fields": {
                 "id": "ID",
@@ -759,7 +762,31 @@
             "signup": "登録",
             "toSignup": "アカウントをお持ちでないですか? 登録",
             "toLogin": "すでにアカウントをお持ちですか? ログイン",
-            "guideHint": "ゲーム内でアカウントを連携する方法は<guide>ガイド</guide>にあります。"
+            "guideHint": "ゲーム内でアカウントを連携する方法は<guide>ガイド</guide>にあります。",
+            "showPassword": "パスワードを表示",
+            "hidePassword": "パスワードを隠す",
+            "loggingIn": "ログイン中",
+            "signingUp": "アカウントを作成中",
+            "loginFailed": "ログインできませんでした",
+            "signupFailed": "アカウントを作成できませんでした",
+            "socialDivider": "または",
+            "socialContinue": "{provider}で続ける",
+            "socialRedirecting": "移動中",
+            "socialHint": "GitHubやGoogleがなくても利用できます。初回はゲームアカウントを連携するか、新しく作成します。",
+            "connect": {
+                "identitySection": "ログイン中のGitHub・Googleアカウント",
+                "connectedSection": "連携済みのゲームアカウント",
+                "connectedDescription": "このGitHub・Googleログインにはゲームアカウント{id}が連携されています。",
+                "continue": "続ける",
+                "linkSection": "既存のゲームアカウントを連携",
+                "linkDescription": "R-BMSアカウントをお持ちの場合は、IDとパスワードを一度入力して連携します。記録はそのまま残り、次回からGitHubやGoogleでもログインできます。",
+                "linkSubmit": "ゲームアカウントを連携",
+                "linking": "ゲームアカウントを連携中",
+                "linkFailed": "ゲームアカウントを連携できませんでした",
+                "createSection": "ゲームアカウントを新しく作成",
+                "createDescription": "R-BMSが初めての場合は新しく作成します。IDはランキングに表示されるプレーヤーIDで、ゲームでもこのIDとパスワードでログインします。",
+                "createSubmit": "ゲームアカウントを作成"
+            }
         },
         "chart": {
             "pageTitle": "譜面",
@@ -1224,7 +1251,18 @@
         },
         "auth": {
             "signInFailed": "IDまたはパスワードが正しくありません。",
-            "signOutFailed": "ログアウトできませんでした。しばらくしてからもう一度お試しください。"
+            "signOutFailed": "ログアウトできませんでした。しばらくしてからもう一度お試しください。",
+            "signInBanned": "利用が停止されたアカウントです。",
+            "signedOutMeanwhile": "ログインが切れました。もう一度ログインしてください。",
+            "viewerChanged": "別のウィンドウでログイン中のユーザーが変わったため、処理しませんでした。現在ログイン中のアカウントを確認してください。",
+            "tooManyAttempts": "このアカウントに誤ったパスワードが何度も入力されました。{unit, select, second {{count}秒後に} minute {{count}分後に} hour {{count}時間後に} other {しばらくしてから}}もう一度お試しください。",
+            "networkError": "サーバーに接続できませんでした。ネットワーク接続を確認してください。",
+            "cookiesBlocked": "ブラウザがCookieをブロックしたか、ログインに時間がかかりすぎました。Cookieを許可してからもう一度お試しください。",
+            "socialCancelled": "GitHub・Googleログインをキャンセルしました。",
+            "socialNotLinked": "別の方法(GitHubまたはGoogle)ですでに使われているメールアドレスです。最初に使った方法でログインしてください。",
+            "socialEmailMissing": "GitHubまたはGoogleから確認済みのメールアドレスを取得できませんでした。メールアドレスの提供に同意しているか確認してください。",
+            "socialFailed": "GitHub・Googleログインを完了できませんでした。しばらくしてからもう一度お試しください。",
+            "socialUnavailable": "現在、GitHub・Googleログインを開始できません。しばらくしてからもう一度お試しください。"
         },
         "state": {
             "requestFailed": "リクエストに失敗しました。しばらくしてからもう一度お試しください。",
@@ -1355,6 +1393,10 @@
                 "title": "新規登録",
                 "metaDescription": "R-BMSアカウントを作成します。",
                 "description": "R-BMSアカウントを作成します。IDはランキングに表示されるプレーヤーIDとして使われます。"
+            },
+            "connect": {
+                "title": "ゲームアカウントの連携",
+                "description": "このサイトで使うR-BMSアカウントを決める"
             },
             "notFound": {
                 "title": "見つかりません",

@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, type PropsWithChildren, useState } from 'react'
 import { AppShell } from '@features/app-shell/app-shell'
 import { ShellSidebarSlotContext } from '@features/app-shell/shell-sidebar-slot-context'
+import { SignedUpNotice } from '@features/rbms/auth/signed-up-notice'
 import { SITES } from '@shared/constants/site'
 import { Link } from '@shared/i18n/navigation'
 import { RBMS_SIDEBAR_COOKIE_NAME } from '@shared/rbms/constants/site'
@@ -21,6 +22,7 @@ export const RbmsAppShell: FC<RbmsAppShellProps> = ({ defaultCollapsed, children
 
     return (
         <ShellSidebarSlotContext value={sidebarSlot}>
+            <SignedUpNotice />
             <AppShell
                 brand={<BrandLink variant='sidebar' name={SITES.rbms.name} linkComponent={Link} />}
                 nav={<ShellNav slotRef={setSidebarSlot} />}

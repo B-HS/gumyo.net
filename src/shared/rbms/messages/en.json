@@ -744,7 +744,10 @@
                 "emailInvalid": "The email address is not valid",
                 "nameRequired": "Enter a display name",
                 "passwordMin": "The password must be at least {min} characters",
-                "passwordMismatch": "The passwords do not match"
+                "passwordMismatch": "The passwords do not match",
+                "idMax": "The ID must be at most {max} characters",
+                "nameMax": "The display name must be at most {max} characters",
+                "passwordMax": "The password must be at most {max} characters"
             },
             "fields": {
                 "id": "ID",
@@ -759,7 +762,31 @@
             "signup": "Sign up",
             "toSignup": "No account yet? Sign up",
             "toLogin": "Already have an account? Sign in",
-            "guideHint": "You can find how to connect your account inside the game in the <guide>guide</guide>."
+            "guideHint": "You can find how to connect your account inside the game in the <guide>guide</guide>.",
+            "showPassword": "Show password",
+            "hidePassword": "Hide password",
+            "loggingIn": "Signing in",
+            "signingUp": "Creating the account",
+            "loginFailed": "Could not sign in",
+            "signupFailed": "Could not create the account",
+            "socialDivider": "or",
+            "socialContinue": "Continue with {provider}",
+            "socialRedirecting": "Redirecting",
+            "socialHint": "You do not need GitHub or Google. The first time you use them, you link a game account or create one.",
+            "connect": {
+                "identitySection": "Signed in with GitHub or Google as",
+                "connectedSection": "Linked game account",
+                "connectedDescription": "This GitHub or Google sign-in is linked to the game account {id}.",
+                "continue": "Continue",
+                "linkSection": "Link a game account you have",
+                "linkDescription": "If you have an R-BMS account, enter its ID and password once to link it. Your records stay, and from then on you can also sign in with GitHub or Google.",
+                "linkSubmit": "Link game account",
+                "linking": "Linking the game account",
+                "linkFailed": "Could not link the game account",
+                "createSection": "Create a new game account",
+                "createDescription": "If you are new to R-BMS, create an account. The ID is the player ID shown in the rankings, and you sign in to the game with the same ID and password.",
+                "createSubmit": "Create game account"
+            }
         },
         "chart": {
             "pageTitle": "Chart",
@@ -1224,7 +1251,18 @@
         },
         "auth": {
             "signInFailed": "The ID or password is incorrect.",
-            "signOutFailed": "Could not sign out. Try again in a moment."
+            "signOutFailed": "Could not sign out. Try again in a moment.",
+            "signInBanned": "This account has been suspended.",
+            "signedOutMeanwhile": "You are no longer signed in. Please sign in again.",
+            "viewerChanged": "Someone else signed in from another window, so nothing was changed. Check which account is signed in now.",
+            "tooManyAttempts": "There were too many wrong passwords for this account. Please try again {unit, select, second {in {count, plural, one {# second} other {# seconds}}} minute {in {count, plural, one {# minute} other {# minutes}}} hour {in {count, plural, one {# hour} other {# hours}}} other {in a moment}}.",
+            "networkError": "Could not reach the server. Check your network connection.",
+            "cookiesBlocked": "Your browser blocked cookies, or signing in took too long. Allow cookies and try again.",
+            "socialCancelled": "You cancelled signing in with GitHub or Google.",
+            "socialNotLinked": "This email is already in use through another method (GitHub or Google). Sign in the way you did the first time.",
+            "socialEmailMissing": "Could not get a verified email from GitHub or Google. Check that you agreed to share your email.",
+            "socialFailed": "Could not finish signing in with GitHub or Google. Please try again in a moment.",
+            "socialUnavailable": "Signing in with GitHub or Google is not available right now. Please try again in a moment."
         },
         "state": {
             "requestFailed": "The request failed. Try again in a moment.",
@@ -1355,6 +1393,10 @@
                 "title": "Sign up",
                 "metaDescription": "Create an R-BMS account.",
                 "description": "Create an R-BMS account. Your ID is used as the player ID shown in the rankings."
+            },
+            "connect": {
+                "title": "Link a game account",
+                "description": "Choose the R-BMS account to use on this site"
             },
             "notFound": {
                 "title": "Not found",
