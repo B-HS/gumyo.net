@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { AiConnectInput, AiProviderName } from '@entities/ai/ai.type'
 
-export const AI_CONNECT_METHODS = ['apikey', 'token', 'oauth'] as const
+const AI_CONNECT_METHODS = ['apikey', 'token', 'oauth'] as const
 
 /** How the credentials are given: an API key, one codex access token, or the three tokens of a codex sign-in. */
 export type AiConnectMethod = (typeof AI_CONNECT_METHODS)[number]

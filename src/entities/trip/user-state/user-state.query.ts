@@ -43,7 +43,7 @@ const useUserStateMutation = <Input>({ tripId, action, update, successMessage }:
     })
 }
 
-export const userStateQueryOptions = (tripId: string) =>
+const userStateQueryOptions = (tripId: string) =>
     queryOptions({ queryKey: TRIP_QUERY_KEY.USER_STATE.TRIP(tripId), queryFn: () => fetchTripUserState(tripId) })
 
 /** Asks for nothing while `tripId` is empty, which is how a shared trip without a member is shown. */

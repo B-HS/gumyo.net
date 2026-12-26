@@ -4,7 +4,7 @@ const WEB_PROTOCOL = /^https?$/
 
 export const WEB_RESUME_ERROR_CODE = { CONFLICT: 'RESUME_CONFLICT' } as const
 
-export const localizedTextSchema = z.object({
+const localizedTextSchema = z.object({
     ko: z.string(),
     en: z.string(),
     jp: z.string(),
@@ -114,4 +114,3 @@ export type WebResumeProfile = z.infer<typeof webResumeProfileSchema>
 export type WebResumeCompany = z.infer<typeof webResumeCompanySchema>
 export type WebResumeSkillGroup = z.infer<typeof webResumeSkillGroupSchema>
 export type WebResumeAdditionalExperience = z.infer<typeof webResumeAdditionalExperienceSchema>
-export type WebResumeCustomSection = z.infer<typeof webResumeCustomSectionSchema>

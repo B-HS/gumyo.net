@@ -45,7 +45,7 @@ const GUMYO_CONSOLE_PATH = /^\/(?:admin|manage)(?:\/|$)/
 
 const getHubOrigin = () => new URL(getHubUrl()).origin
 
-export const getDriveDownloadSources = () => [getHubOrigin(), SIGNED_FILE_HOST]
+const getDriveDownloadSources = () => [getHubOrigin(), SIGNED_FILE_HOST]
 
 const SCAN_CROPPER_FILE_HEADERS: Readonly<Record<string, Record<string, string>>> = {
     '/sw.js': { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Service-Worker-Allowed': '/' },

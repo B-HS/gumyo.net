@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const HANDLE_PATTERN = /^[a-z0-9_]{3,20}$/
+const HANDLE_PATTERN = /^[a-z0-9_]{3,20}$/
 export const HandleSchema = z.string().regex(HANDLE_PATTERN)
 
 export const UserSummarySchema = z.object({

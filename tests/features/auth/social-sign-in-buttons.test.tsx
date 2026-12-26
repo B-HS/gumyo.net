@@ -2,13 +2,13 @@ import { expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { SocialSignInButtons, type SocialSignInButtonsProps } from '@features/auth/social-sign-in-buttons'
 
-const LABELS = { providers: { github: 'GitHub로 계속하기', naver: '네이버로 계속하기' }, pending: '이동하는 중' }
+const LABELS = { providers: { github: 'GitHub로 계속하기', google: 'Google로 계속하기' }, pending: '이동하는 중' }
 
 const renderButtons = (props: Partial<SocialSignInButtonsProps> = {}) => {
     const onSignIn = mock()
     const view = render(
         <SocialSignInButtons
-            providers={['github', 'naver']}
+            providers={['github', 'google']}
             pendingProvider={null}
             labels={LABELS}
             emphasis='default'
@@ -22,15 +22,15 @@ const renderButtons = (props: Partial<SocialSignInButtonsProps> = {}) => {
 test('누른 제공자를 넘긴다', () => {
     const { onSignIn } = renderButtons()
 
-    fireEvent.click(screen.getByRole('button', { name: LABELS.providers.naver }))
+    fireEvent.click(screen.getByRole('button', { name: LABELS.providers.google }))
 
-    expect(onSignIn.mock.calls).toEqual([['naver']])
+    expect(onSignIn.mock.calls).toEqual([['google']])
 })
 
 test('이동하는 동안 모든 버튼이 눌리지 않고 누른 버튼만 진행 이름을 가지며 초점을 지킨다', () => {
     const { onSignIn } = renderButtons({ pendingProvider: 'github' })
     const pending = screen.getByRole('button', { name: `${LABELS.pending} ${LABELS.providers.github}` })
-    const other = screen.getByRole('button', { name: LABELS.providers.naver })
+    const other = screen.getByRole('button', { name: LABELS.providers.google })
 
     pending.focus()
     fireEvent.click(pending)
@@ -51,7 +51,7 @@ test('다른 방법으로 로그인하는 동안 모두 잠그고, 이동하던 
 
     rerender(
         <SocialSignInButtons
-            providers={['github', 'naver']}
+            providers={['github', 'google']}
             pendingProvider='github'
             labels={LABELS}
             emphasis='default'

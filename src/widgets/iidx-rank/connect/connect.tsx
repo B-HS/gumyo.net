@@ -9,11 +9,11 @@ import { z } from 'zod'
 import { Button } from '@sharpening/core/components/button'
 import { Typography } from '@sharpening/core/components/typography'
 import { authClient } from '@entities/auth/auth-client'
+import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
 import { useSignOut } from '@entities/auth/use-sign-out'
 import { getAccountErrorMessage, isSignedOut, isViewerChanged } from '@entities/iidx-rank/account/account-error'
 import type { HubIdentity, LinkedAccount } from '@entities/iidx-rank/account/account.dto'
 import { useCreateAccount, useLinkAccount } from '@entities/iidx-rank/account/account.query'
-import { useHubSignIn } from '@entities/iidx-rank/auth/use-hub-sign-in'
 import { PROFILE_NAME_MAX_LENGTH } from '@entities/iidx-rank/profile/profile.dto'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { LoginForm, type LoginValues } from '@features/auth/login-form'
@@ -54,8 +54,8 @@ export const Connect: FC<ConnectProps> = ({ hub, account, nextPath }) => {
     const t = useTranslations()
     const locale = useLocale()
     const router = useRouter()
-    const createAccount = useCreateAccount(hub)
-    const linkAccount = useLinkAccount(hub)
+    const createAccount = useCreateAccount(hub.mark)
+    const linkAccount = useLinkAccount(hub.mark)
     const { pendingProvider, failure: startFailure, signIn } = useHubSignIn()
 
     const homePath = getPathname({ href: HOME_PATHNAME, locale })
@@ -107,7 +107,7 @@ export const Connect: FC<ConnectProps> = ({ hub, account, nextPath }) => {
                             messageKey='auth.socialContinue'
                             pendingProvider={pendingProvider}
                             failure={startFailure}
-                            onSignIn={(provider) => void signIn(provider, { nextPath: nextPath ?? homePath })}
+                            onSignIn={(provider) => void signIn({ provider, nextPath: nextPath ?? homePath })}
                         />
                     </SectionBody>
                 </Section>
@@ -144,6 +144,7 @@ export const Connect: FC<ConnectProps> = ({ hub, account, nextPath }) => {
                 <Section title={t('account.linkSection')}>
                     <SectionBody description={t(account ? 'account.replaceDescription' : 'account.linkDescription')}>
                         <LoginForm
+                            key={hub.mark}
                             schema={linkSchema}
                             identifierType='email'
                             labels={{
@@ -167,7 +168,7 @@ export const Connect: FC<ConnectProps> = ({ hub, account, nextPath }) => {
                 <Section title={t('account.createSection')}>
                     <SectionBody description={t('account.createDescription')}>
                         <NewAccountForm
-                            key={`${hub.name} ${hub.email}`}
+                            key={hub.mark}
                             defaultName={[...hub.name.trim()].slice(0, PROFILE_NAME_MAX_LENGTH).join('')}
                             errorMessage={createError}
                             isPending={isCreating}

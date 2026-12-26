@@ -31,7 +31,7 @@
 
 순서:
 
-- [ ] 새 API 가 든 hub 를 먼저 배포했다. blog, calendar, gumyo, mail, rirekisyo, storage, trender 의 화면이 새 응답을 전제로 한다. DB 의 열을 더하는 일은 hub 배포보다 먼저 한다
+- [ ] 새 API 가 든 hub 를 먼저 배포했다. blog, calendar, gumyo, iidx-rank, luck, mail, rirekisyo, storage, trender, trip 의 화면이 새 응답을 전제로 한다. 순서가 바뀌면 iidx-rank 의 계정 화면과 trip 의 여행 목록이 오류 안내가 된다. DB 의 열을 더하는 일은 hub 배포보다 먼저 한다
 - [ ] GitHub 의 `prod` environment 에 [필요한 값](../memory/environment.md)을 모두 넣었다. 배포 워크플로는 값이 비었는지만 보고 맞는지는 보지 않는다
 - [ ] 사이트를 모두 합친 빌드에서 타입 검사, 시험, [응답 검사](../utils/site-check/README.md), [scan-cropper 의 오프라인 검사](../utils/site-check/README.md)를 통과했다. 오프라인 저장 목록에 다른 사이트의 파일이 없다
 - [ ] 밖에 퍼진 주소를 지금 운영하는 사이트와 새 앱에서 한 번씩 불러 상태 코드와 형식을 비교했다. 공유 링크, 피드, 공개 API, 공유 그림, 파일, 설치한 앱의 주소다. 목록은 [사이트 문서](../memory/sites)의 주소 절에 있다
@@ -41,17 +41,17 @@
 nginx 와 hub 의 설정:
 
 - [ ] `Host` 를 그대로 넘기고 `X-Forwarded-For` 를 접속한 주소로 덮어쓴다. 빠지면 모든 방문자가 요청 한도 하나를 나눠 쓴다
-- [ ] 본문 크기의 한도가 가져오기, 업로드, 글 저장보다 크다. 값은 `deploy/nginx/app-locations.example.conf` 에 있다
+- [ ] 본문 크기의 한도가 가져오기, 업로드, 글 저장보다 크다. 값은 `deploy/nginx/hub-api.example.conf` 와 `app-locations.example.conf` 에 있다
 - [ ] 새 도메인이 hub 의 CORS 허용 목록과 로그인 뒤 돌아갈 주소에 있다. mail 은 `/ko/login` 과 `/en/login` 도 있어야 한다
 - [ ] 업로드 서버의 허용 출처에 blog 와 storage 의 새 주소가 있다. 그림과 파일을 브라우저가 바로 보낸다
 - [ ] hub 의 `CALDAV_PUBLIC_URL` 이 지금 쓰는 주소다. 이미 설치한 프로필이 그 주소를 부른다
 - [ ] 로그인 쿠키를 하위 도메인끼리 나눈다. blog 에서 로그인하고 gumyo, resume, storage 를 연다
 - [ ] 배포를 두 번 해서 첫 배포의 정적 파일이 계속 열리고 옛 컨테이너의 기록이 남는지 봤다. 그림 캐시의 볼륨은 uid 1000, gid 1000 소유이고, 같은 그림을 두 번 요청하면 두 번째의 `x-nextjs-cache` 가 HIT 다. 이유는 [구조 문서](../memory/single-app/structure.md)의 "컨테이너" 에 있다
 - [ ] 모든 사이트를 넣은 이미지에 [컨테이너 점검](./2026-12-25-container.md)의 그림 요청을 보내 메모리 상한을 정했다. 디스크 여유가 줄거나 `RestartCount` 가 늘면 알린다
-- [ ] 서버 cron 이 사이트마다의 Host 와 비밀 값으로 주소를 불러 성공한다
+- [ ] hub 의 정기 작업이 돈다. iidx-rank 의 곡 목록, trip 의 AI 와 그림 정리다. 이 앱에는 cron 이 부르는 주소가 없다
 - [ ] 다시 시작과 이전 이미지로 되돌리기를 한 번씩 해 봤다. 키를 바꿨으면 이전 키도 함께 되돌린다
-- [ ] 지운 로그의 영구 삭제를 정기 실행하는 곳이 있다. `deploy/crontab` 에는 없다
-- [ ] 끊긴 업로드를 지우는 hub 의 주소(`/api/drive/lifecycle/clean-uploads`)를 하루에 한 번 부르는 곳이 있다. `deploy/crontab` 에는 없다. 부르지 않으면 실패한 업로드의 행과 파일이 쌓이는데 사용량에서는 빠져 화면으로 알 수 없다. 처음 돌리기 전에 지워질 행의 수를 센다
+- [ ] 지운 로그의 영구 삭제를 정기 실행하는 곳이 hub 에 있다
+- [ ] 끊긴 업로드를 지우는 hub 의 주소(`/api/drive/lifecycle/clean-uploads`)를 하루에 한 번 부르는 곳이 hub 에 있다. 부르지 않으면 실패한 업로드의 행과 파일이 쌓이는데 사용량에서는 빠져 화면으로 알 수 없다. 처음 돌리기 전에 지워질 행의 수를 센다
 
 ## 배포한 뒤
 

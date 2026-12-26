@@ -149,7 +149,7 @@ const buildOutline = (keys: KleKey[], options: PlateOptions) => {
 
 export const getUsableKeys = (keys: KleKey[]) => keys.filter((key) => !key.decal && !key.ghost)
 
-export const signedArea = (points: Point[]) => {
+const signedArea = (points: Point[]) => {
     let sum = 0
     for (let index = 0; index < points.length; index++) {
         const current = points[index]

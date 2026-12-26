@@ -44,6 +44,7 @@ const createTrip = (id: string, isFavorite: boolean): TripSummary => ({
     bookingCount: 0,
     updatedAt: '2026-12-25T00:00:00.000Z',
     isFavorite,
+    isPublic: false,
     destinations: [{ countryCode: 'JP', city: null }],
     flights: [{ direction: 'outbound', departCode: 'ICN', arriveCode: 'KIX' }],
 })

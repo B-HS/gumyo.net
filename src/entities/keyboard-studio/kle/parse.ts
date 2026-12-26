@@ -13,7 +13,7 @@ import type { KleKey, KleKeyboard } from '@entities/keyboard-studio/kle/types'
 export const MAX_KEY_COUNT = 1_000
 export const KEY_LIMIT_MESSAGE = 'Layouts are limited to 1,000 keys'
 
-export const MAX_GEOMETRY_U = 10_000
+const MAX_GEOMETRY_U = 10_000
 export const GEOMETRY_LIMIT_MESSAGE = 'Key positions and sizes are limited to 10,000 units'
 
 export class LayoutLimitError extends Error {

@@ -35,7 +35,7 @@ export const ProfileUpdateInputSchema = z.strictObject({
 })
 export type ProfileUpdateInput = z.infer<typeof ProfileUpdateInputSchema>
 
-export const ProfileEamusementSchema = z.object({
+const ProfileEamusementSchema = z.object({
     djName: ImportPlayerSchema.shape.djName,
     danRank: ImportPlayerSchema.shape.danRank,
     notesRadar: NotesRadarSchema.nullable(),
@@ -54,7 +54,7 @@ export const ProfileSchema = UserSummarySchema.extend({
 })
 export type Profile = z.infer<typeof ProfileSchema>
 
-export const ProfileRecordSchema = z.object({
+const ProfileRecordSchema = z.object({
     chartId: ChartSchema.shape.id,
     title: ChartSchema.shape.title,
     difficulty: ChartSchema.shape.difficulty,
@@ -68,7 +68,7 @@ export type ProfileRecord = z.infer<typeof ProfileRecordSchema>
 export const ProfileRecordsSchema = z.object({ records: z.array(ProfileRecordSchema) })
 export type ProfileRecords = z.infer<typeof ProfileRecordsSchema>
 
-export const ListedUserSchema = UserSummarySchema.omit({ isPublic: true }).extend({ updatedAt: z.iso.datetime() })
+const ListedUserSchema = UserSummarySchema.omit({ isPublic: true }).extend({ updatedAt: z.iso.datetime() })
 
 export const UserListSchema = z.object({ users: z.array(ListedUserSchema).max(USER_LIST_PAGE_SIZE), pagination: paginationSchema })
 export type UserList = z.infer<typeof UserListSchema>

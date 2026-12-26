@@ -5,7 +5,7 @@ import { isApiError } from '@shared/api/api-error'
 /** Kinds that can be issued. No feature accepts an API token yet, so those can only be revoked. */
 export const ISSUABLE_KINDS = ['weather', 'spotify', 'widget'] as const satisfies readonly KeyKind[]
 export const KEY_LIFETIMES = ['30d', '90d', '1y', 'forever'] as const
-export const MAX_KEY_NAME_LENGTH = 100
+const MAX_KEY_NAME_LENGTH = 100
 
 export type IssuableKind = (typeof ISSUABLE_KINDS)[number]
 export type KeyLifetime = (typeof KEY_LIFETIMES)[number]

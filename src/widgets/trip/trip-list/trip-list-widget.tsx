@@ -109,7 +109,7 @@ export const TripListWidget: FC<TripListWidgetProps> = ({ userId, initialRoute =
     }
 
     const handleConfirmDelete = async () => {
-        if (deleteTarget) await deleteTrip.mutateAsync(deleteTarget.id)
+        if (deleteTarget) await deleteTrip.mutateAsync(deleteTarget)
     }
 
     const handleDeleteCloseFocus = (event: Event) => {

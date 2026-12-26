@@ -5,14 +5,14 @@ import type { FC } from 'react'
 import { FieldError } from '@sharpening/core/components/field'
 import { type AuthFailure, getAuthErrorKey } from '@entities/auth/auth-error'
 import { SocialSignInButtons } from '@features/auth/social-sign-in-buttons'
-import { IIDX_SOCIAL_PROVIDERS, type IidxSocialProvider } from '@shared/iidx-rank/constants/auth'
+import { SOCIAL_PROVIDERS, type SocialProvider } from '@shared/constants/auth'
 
 type HubSignInButtonsProps = {
     messageKey: 'auth.socialContinue' | 'account.linkWith'
-    pendingProvider: IidxSocialProvider | null
+    pendingProvider: SocialProvider | null
     failure: AuthFailure | null
     isLocked?: boolean
-    onSignIn: (provider: IidxSocialProvider) => void
+    onSignIn: (provider: SocialProvider) => void
 }
 
 /** The GitHub and Google buttons. `messageKey` words them and takes `{provider}`. */
@@ -22,7 +22,7 @@ export const HubSignInButtons: FC<HubSignInButtonsProps> = ({ messageKey, pendin
     return (
         <div className='flex flex-col gap-3'>
             <SocialSignInButtons
-                providers={IIDX_SOCIAL_PROVIDERS}
+                providers={SOCIAL_PROVIDERS}
                 pendingProvider={pendingProvider}
                 labels={{
                     providers: {
@@ -34,10 +34,7 @@ export const HubSignInButtons: FC<HubSignInButtonsProps> = ({ messageKey, pendin
                 emphasis='outline'
                 layout='columns'
                 isLocked={isLocked}
-                onSignIn={(provider) => {
-                    const selected = IIDX_SOCIAL_PROVIDERS.find((candidate) => candidate === provider)
-                    if (selected) onSignIn(selected)
-                }}
+                onSignIn={onSignIn}
             />
             <FieldError>{failure && t(getAuthErrorKey(failure))}</FieldError>
         </div>

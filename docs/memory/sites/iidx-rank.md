@@ -112,7 +112,7 @@ beatmania IIDX SP ☆12 난이도표다. 곡마다 클리어 램프, DJ 랭크, 
 - 로그인의 실패 문구는 `src/entities/iidx-rank/auth/sign-in-failure.ts`, 계정을 바꾸는 요청의 것은 `src/entities/iidx-rank/account/account-error.ts` 가 고른다. 틀린 비밀번호가 쌓인 429 만 기다릴 시간을 보인다.
 - 세션 조회가 실패하면 서버가 읽은 사용자를 쓴다. 판정은 `useViewerIdentity` 에 모은다. `useSession` 을 직접 부르는 파일은 이 hook, 계정 칸, 계정 동기화, 설정 폼, 연결 끊기 다섯이다.
 - 계정의 값을 덮어쓰는 요청 넷(기록, 표시 설정, 프로필, 가져오기)은 `X-Viewer-Id` 를 보낸다. 세션과 다르면 409 `VIEWER_CHANGED` 이고 저장하지 않는다. 머리글이 없으면 검사하지 않는다. 열려 있던 옛 화면과 확장 프로그램을 막지 않기 위해서다.
-- 비밀번호 바꾸기, 끊기, `/connect` 의 만들기와 잇기는 보내기 전에 화면에 보인 사람이 지금 로그인한 사람인지 먼저 읽는다(`account.api.ts`). 다르면 보내지 않고 화면을 새로 읽는다. 앞의 둘은 `X-Viewer-Id` 도 보낸다.
+- 비밀번호 바꾸기, 끊기, `/connect` 의 만들기와 잇기는 화면에 보인 hub 사용자의 `mark` 를 `X-Hub-Viewer` 로 되돌려 보낸다(`account.api.ts`). `mark` 는 `GET /api/account` 의 `hub` 에 있고 사람마다 다르다. 지금 로그인한 사람과 다르면 hub 가 409 `VIEWER_CHANGED` 로 답하고 아무것도 바꾸지 않는다. 앞의 둘은 `X-Viewer-Id` 도 보내고 알림을 보인다. `/connect` 는 화면을 새로 읽고, 앞 사람이 넣은 값을 비우도록 두 폼에 `key` 로 `mark` 를 준다.
 
 ## 곡 목록 동기화
 

@@ -29,9 +29,9 @@ const MIN_LIKE_COUNT = 0
 const updateLike = (previous: PostLikeState, liked: boolean) =>
     previous.liked === liked ? previous : { count: Math.max(previous.count + (liked ? 1 : -1), MIN_LIKE_COUNT), liked }
 
-export const commentsQueryOptions = (postId: string) => queryOptions({ queryKey: COMMUNITY.COMMENTS(postId), queryFn: () => fetchComments(postId) })
+const commentsQueryOptions = (postId: string) => queryOptions({ queryKey: COMMUNITY.COMMENTS(postId), queryFn: () => fetchComments(postId) })
 
-export const postLikeQueryOptions = (postId: string) => queryOptions({ queryKey: COMMUNITY.POST_LIKE(postId), queryFn: () => fetchPostLike(postId) })
+const postLikeQueryOptions = (postId: string) => queryOptions({ queryKey: COMMUNITY.POST_LIKE(postId), queryFn: () => fetchPostLike(postId) })
 
 export const useComments = (postId: string) => useQuery(commentsQueryOptions(postId))
 

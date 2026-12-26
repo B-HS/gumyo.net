@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const sessionUserSchema = z.object({
+const sessionUserSchema = z.object({
     id: z.string(),
     name: z.string(),
     email: z.string(),

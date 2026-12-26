@@ -195,6 +195,7 @@ const tripSummarySchema = tripRouteSchema.extend({
     bookingCount: countSchema,
     updatedAt: isoDateStringSchema,
     isFavorite: z.boolean(),
+    isPublic: z.boolean(),
 })
 
 export const tripSummaryListSchema = z.array(tripSummarySchema)

@@ -3,7 +3,6 @@
 import type { FC, ReactNode } from 'react'
 import { GoogleIcon } from '@features/auth/google-icon'
 import { LOGIN_ACTION_ROW_CLASS } from '@features/auth/login-action-row-class.constant'
-import { NaverIcon } from '@features/auth/naver-icon'
 import type { SocialProvider } from '@shared/constants/auth'
 import { BusyButton } from '@shared/ui/busy-button'
 import { GithubIcon } from '@shared/ui/github-icon'
@@ -23,7 +22,6 @@ export type SocialSignInButtonsProps = {
 const PROVIDER_ICON = {
     github: <GithubIcon aria-hidden='true' />,
     google: <GoogleIcon />,
-    naver: <NaverIcon />,
 } as const satisfies Record<SocialProvider, ReactNode>
 
 const LAYOUT_CLASS = {

@@ -135,7 +135,11 @@ test('로그아웃이 실패하면 알리고 계정을 남긴다', async () => {
 })
 
 test('계정을 고르지 않은 사람에게는 고르는 화면과 로그아웃을 보인다', async () => {
-    open(null, async (path) => Response.json(path.endsWith('/sign-out') ? { success: true } : null), { name: '홍길동', email: 'pl***@example.com' })
+    open(null, async (path) => Response.json(path.endsWith('/sign-out') ? { success: true } : null), {
+        name: '홍길동',
+        email: 'pl***@example.com',
+        mark: '0123456789abcdef0123456789abcdef',
+    })
     fireEvent.keyDown(await screen.findByRole('button', { name: ko.navigation.accountMenu.replace('{name}', ko.account.choose) }), { key: 'Enter' })
 
     expect((await screen.findByRole('menuitem', { name: ko.account.title })).getAttribute('href')).toBe('/connect')

@@ -31,6 +31,7 @@ const baseTrip: TripSummary = {
     bookingCount: 9,
     updatedAt: '2026-09-09T00:00:00.000Z',
     isFavorite: false,
+    isPublic: false,
     destinations: [],
     flights: [],
 }

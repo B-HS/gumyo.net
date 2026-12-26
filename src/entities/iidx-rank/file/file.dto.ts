@@ -11,7 +11,7 @@ const ALLOWED_EXTENSIONS = BOARD_MIME_TYPES.map((mime) => IMAGE_EXTENSION_BY_MIM
 
 export const FILE_URL_PREFIX = '/api/files/'
 
-export const FilePurposeSchema = z.enum(FILE_PURPOSES)
+const FilePurposeSchema = z.enum(FILE_PURPOSES)
 export type FilePurpose = z.infer<typeof FilePurposeSchema>
 
 export const FILE_KEY_PATTERN = new RegExp(`^(${FILE_PURPOSES.join('|')})/[0-9a-f-]{36}\\.(${ALLOWED_EXTENSIONS.join('|')})$`)

@@ -12,19 +12,19 @@ export const RICH_TEXT_MAX_BYTES = RICH_TEXT_MAX_KILOBYTES * BYTES_PER_KILOBYTE
 export const RICH_TEXT_MAX_IMAGES = 20
 
 export const BoardPostKindSchema = z.enum(BOARD_POST_KINDS)
-export type BoardPostKind = z.infer<typeof BoardPostKindSchema>
+type BoardPostKind = z.infer<typeof BoardPostKindSchema>
 export const BOARD_POST_KIND = { NOTICE: 'notice', GENERAL: 'general' } as const satisfies Record<string, BoardPostKind>
 
 export const BoardIdSchema = z.uuid()
 export const BOARD_COMMENTS_PAGE_PARAM = 'comments'
 
-export const AuthorSchema = UserSummarySchema
+const AuthorSchema = UserSummarySchema
 export type Author = z.infer<typeof AuthorSchema>
 
-export const PostTitleSchema = z.string().trim().min(1).max(BOARD_POST_TITLE_MAX_LENGTH)
-export const RichTextContentSchema = z.record(z.string(), z.unknown())
+const PostTitleSchema = z.string().trim().min(1).max(BOARD_POST_TITLE_MAX_LENGTH)
+const RichTextContentSchema = z.record(z.string(), z.unknown())
 
-export const PostSummarySchema = z.object({
+const PostSummarySchema = z.object({
     id: BoardIdSchema,
     kind: BoardPostKindSchema,
     title: z.string(),
@@ -53,7 +53,7 @@ export type Comment = z.infer<typeof CommentSchema>
 export const CommentListSchema = z.object({ comments: z.array(CommentSchema), pagination: paginationSchema })
 export type CommentList = z.infer<typeof CommentListSchema>
 
-export const MyPostCommentSchema = z.object({
+const MyPostCommentSchema = z.object({
     id: BoardIdSchema,
     postId: BoardIdSchema,
     postTitle: z.string(),

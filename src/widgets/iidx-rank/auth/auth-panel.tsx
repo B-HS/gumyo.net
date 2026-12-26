@@ -9,8 +9,8 @@ import { DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/c
 import { Separator } from '@sharpening/core/components/separator'
 import { Typography } from '@sharpening/core/components/typography'
 import { authClient } from '@entities/auth/auth-client'
+import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
 import { getSignInFailureMessage, type SignInFailure } from '@entities/iidx-rank/auth/sign-in-failure'
-import { useHubSignIn } from '@entities/iidx-rank/auth/use-hub-sign-in'
 import { LoginForm, type LoginValues } from '@features/auth/login-form'
 import { AccountHelp } from '@features/iidx-rank/account-help/account-help'
 import { createPasswordSchema } from '@features/iidx-rank/auth/create-password-schema'
@@ -91,7 +91,7 @@ export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
                         pendingProvider={pendingProvider}
                         failure={startFailure}
                         isLocked={isPending}
-                        onSignIn={(provider) => void signIn(provider, { nextPath: getCurrentPath() })}
+                        onSignIn={(provider) => void signIn({ provider, nextPath: getCurrentPath() })}
                     />
                     <div className='flex items-center gap-3'>
                         <Separator className='flex-1' />

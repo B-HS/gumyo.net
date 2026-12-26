@@ -4,8 +4,8 @@ import { LayoutLimitError, parseKle } from '@entities/keyboard-studio/kle/parse'
 import type { KeysEdit } from '@entities/keyboard-studio/kle/studio-document'
 import type { KleKey } from '@entities/keyboard-studio/kle/types'
 
-export const MIN_KEY_SIZE_U = 0.25
-export const CLIPBOARD_OFFSET_U = 0.25
+const MIN_KEY_SIZE_U = 0.25
+const CLIPBOARD_OFFSET_U = 0.25
 export const EMPTY_CLIPBOARD_MESSAGE = 'Clipboard has no keys to paste'
 
 const offsetKey = (key: KleKey, deltaX: number, deltaY: number): KleKey => ({

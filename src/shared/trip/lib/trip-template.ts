@@ -29,7 +29,7 @@ const SCHEDULE_KIND_KEY_ISSUE = 'validation.scheduleKindKeyPattern'
 
 export const SCHEDULE_KIND_DUPLICATE_ISSUE = { message: 'validation.scheduleKindDuplicate', path: ['scheduleKinds'] }
 
-export const SCHEDULE_KIND_REFERENCE_ISSUE = { message: 'validation.scheduleKindReference', path: ['days'] }
+const SCHEDULE_KIND_REFERENCE_ISSUE = { message: 'validation.scheduleKindReference', path: ['days'] }
 
 export const hasUniqueScheduleKindKeys = (kinds: Array<{ key: string }>) => new Set(kinds.map((kind) => kind.key)).size === kinds.length
 

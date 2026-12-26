@@ -3,8 +3,8 @@ import { z } from 'zod'
 export const RANKS = ['F', 'E', 'D', 'C', 'B', 'B+', 'A', 'A+', 'S', 'S+'] as const
 export const DIFFICULTIES = ['H', 'A', 'L'] as const
 
-export const RankSchema = z.enum(RANKS).nullable()
-export const DifficultySchema = z.enum(DIFFICULTIES)
+const RankSchema = z.enum(RANKS).nullable()
+const DifficultySchema = z.enum(DIFFICULTIES)
 
 export const ChartSchema = z.object({
     id: z.string().regex(/^chart-[a-f0-9]{32}$/),
@@ -19,7 +19,7 @@ export const ChartSchema = z.object({
 
 export type Chart = z.infer<typeof ChartSchema>
 
-export const CatalogSourceSchema = z.object({
+const CatalogSourceSchema = z.object({
     updatedAt: z.string().nullable(),
     fetchedAt: z.iso.datetime().nullable(),
     chartCount: z.number().int().nonnegative(),

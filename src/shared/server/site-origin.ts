@@ -5,7 +5,6 @@ import { createEnv } from '@shared/server/create-env'
 
 const WEB_PROTOCOL = /^https?$/
 const PORT_SUFFIX = /:\d+$/
-const DEVELOPMENT_PORT = 3000
 
 const getRuntimeEnv = createEnv('', { NODE_ENV: z.string().optional() })
 
@@ -33,11 +32,6 @@ export const getSiteOrigin = (site: SiteId) => {
     if (!canOverrideOrigin(site)) return origin
     return createEnv(envPrefix, SITE_ENV_SHAPE)().SITE_URL ?? origin
 }
-
-export const getTrustedOrigins = (site: SiteId) => [
-    getSiteOrigin(site),
-    ...(isDevelopment() ? [`http://${getDevelopmentHostname(site)}:${DEVELOPMENT_PORT}`] : []),
-]
 
 const SITE_BY_HOSTNAME = new Map([
     ...SITE_IDS.map((site) => [new URL(getSiteOrigin(site)).hostname, site] as const),

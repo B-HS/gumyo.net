@@ -15,7 +15,7 @@ const SEVERITY_NAMES = ['FATAL', 'ERROR', 'WARN', 'INFO', 'DEBUG'] as const sati
 /** Names a severity. Devices may send any number, and one between two levels counts as the lower of them. */
 export const getSeverityName = (severity: number): LogSeverityName => SEVERITY_NAMES.find((name) => severity >= LOG_SEVERITY[name]) ?? 'DEBUG'
 
-export const logEventSchema = z.object({
+const logEventSchema = z.object({
     id: entityIdSchema,
     service: z.string(),
     errorCode: z.string(),

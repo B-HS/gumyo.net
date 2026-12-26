@@ -12,13 +12,13 @@ type HandoffEvent = Pick<MessageEvent<unknown>, 'origin' | 'data'> & { source: u
 const HandoffEnvelopeSchema = z.object({ channel: z.literal(IMPORT_HANDOFF_CHANNEL) })
 const HandoffIdSchema = z.string()
 
-export const HandoffOutcomeSchema = z.discriminatedUnion('status', [
+const HandoffOutcomeSchema = z.discriminatedUnion('status', [
     z.object({ status: z.literal('success'), result: ImportResultSchema }),
     z.object({ status: z.literal('failed'), code: z.string() }),
 ])
 type HandoffOutcome = z.infer<typeof HandoffOutcomeSchema>
 
-export const HandoffExtensionMessageSchema = z.discriminatedUnion('type', [
+const HandoffExtensionMessageSchema = z.discriminatedUnion('type', [
     HandoffEnvelopeSchema.extend({ type: z.literal('hello') }),
     HandoffEnvelopeSchema.extend({ type: z.literal('payload'), handoffId: HandoffIdSchema, payload: z.unknown() }),
     HandoffEnvelopeSchema.extend({ type: z.literal('none') }),

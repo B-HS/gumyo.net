@@ -174,8 +174,6 @@ const startApp = async (slot: Slot, image: string, serverKey: string) => {
         ['--read-only', '--tmpfs', '/tmp:size=64m', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true'],
         ['--volume', `${VOLUME}:/app/.next/cache/images`],
         ['--env', `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY=${serverKey}`, '--env', 'HUB_API_URL=http://127.0.0.1:9'],
-        ['--env', 'IIDX_DATABASE_URL=file:/tmp/iidx.db', '--env', 'IIDX_BETTER_AUTH_URL=https://iidx.localhost'],
-        ['--env', 'IIDX_BETTER_AUTH_SECRET=not-a-secret-only-for-this-check-0000'],
     ].flat()
     await $`docker run --detach ${options} ${image}`.quiet()
     const startedAt = Date.now()

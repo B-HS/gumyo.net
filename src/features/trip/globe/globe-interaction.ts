@@ -3,7 +3,7 @@ export const GLOBE_TOOLTIP_EDGE_MARGIN = 8
 export const GLOBE_TOOLTIP_FALLBACK_WIDTH = 216
 export const GLOBE_TOOLTIP_FALLBACK_HEIGHT = 56
 
-export const GLOBE_ARC_EMPHASES = ['idle', 'hovered', 'selected', 'muted'] as const
+const GLOBE_ARC_EMPHASES = ['idle', 'hovered', 'selected', 'muted'] as const
 
 type GlobeArcEmphasis = (typeof GLOBE_ARC_EMPHASES)[number]
 

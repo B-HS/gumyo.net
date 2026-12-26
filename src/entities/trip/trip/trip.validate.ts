@@ -66,9 +66,7 @@ const tripBasicsFieldsSchema = tripTemplateFieldsSchema
 
 const hasOrderedPeriod = (value: { startDate: string; endDate: string }) => value.endDate >= value.startDate
 
-export const tripBasicsSchema = tripBasicsFieldsSchema.refine(hasOrderedPeriod, PERIOD_ISSUE).refine(hasPairedTripLength, TRIP_LENGTH_ISSUE)
-
-export const destinationInputSchema = tripTemplateDestinationSchema.extend({ id: optionalId })
+const destinationInputSchema = tripTemplateDestinationSchema.extend({ id: optionalId })
 export const destinationListSchema = z.array(destinationInputSchema).max(20)
 
 export const tripBasicsFormSchema = tripBasicsFieldsSchema
@@ -81,33 +79,33 @@ export const tripCreateSchema = tripBasicsFieldsSchema
     .refine(hasOrderedPeriod, PERIOD_ISSUE)
     .refine(hasPairedTripLength, TRIP_LENGTH_ISSUE)
 
-export const flightInputSchema = tripTemplateFlightSchema.extend({ id: optionalId })
+const flightInputSchema = tripTemplateFlightSchema.extend({ id: optionalId })
 export const flightListSchema = z.array(flightInputSchema).max(20)
 
-export const lodgingInputSchema = tripTemplateLodgingSchema.extend({ id: optionalId })
+const lodgingInputSchema = tripTemplateLodgingSchema.extend({ id: optionalId })
 export const lodgingListSchema = z.array(lodgingInputSchema).max(20)
 
-export const sidebarLinkInputSchema = tripTemplateSidebarLinkSchema.extend({ id: optionalId })
-export const sidebarLinkListSchema = z.array(sidebarLinkInputSchema).max(30)
+const sidebarLinkInputSchema = tripTemplateSidebarLinkSchema.extend({ id: optionalId })
+const sidebarLinkListSchema = z.array(sidebarLinkInputSchema).max(30)
 
 export const sidebarSchema = tripTemplateFieldsSchema.pick({ sidebarNote: true }).extend({ links: sidebarLinkListSchema })
 
-export const bookingAttachmentInputSchema = tripTemplateBookingAttachmentSchema.extend({
+const bookingAttachmentInputSchema = tripTemplateBookingAttachmentSchema.extend({
     id: optionalId,
     uploadId: z.uuid().nullable().default(null),
 })
 
-export const bookingInputSchema = tripTemplateBookingSchema.extend({
+const bookingInputSchema = tripTemplateBookingSchema.extend({
     id: optionalId,
     attachments: z.array(bookingAttachmentInputSchema).default([]),
 })
 export const bookingListSchema = z.array(bookingInputSchema).max(100)
 
 export const infoBlockInputSchema = tripTemplateInfoBlockSchema.extend({ id: optionalId })
-export const infoSectionInputSchema = tripTemplateInfoSectionSchema.extend({ id: optionalId, blocks: z.array(infoBlockInputSchema).default([]) })
+const infoSectionInputSchema = tripTemplateInfoSectionSchema.extend({ id: optionalId, blocks: z.array(infoBlockInputSchema).default([]) })
 export const infoSectionListSchema = z.array(infoSectionInputSchema).max(50)
 
-export const scheduleKindInputSchema = tripTemplateScheduleKindSchema.extend({ id: optionalId })
+const scheduleKindInputSchema = tripTemplateScheduleKindSchema.extend({ id: optionalId })
 export const scheduleKindListSchema = z
     .array(scheduleKindInputSchema)
     .min(SCHEDULE_KIND_MIN_COUNT, KINDS_MIN_ISSUE)

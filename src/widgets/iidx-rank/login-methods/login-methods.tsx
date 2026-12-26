@@ -27,7 +27,7 @@ export const LoginMethods: FC<LoginMethodsProps> = ({ viewerId }) => {
                         viewerId={viewerId}
                         email={data.account.email}
                         hasPassword={data.account.hasPassword}
-                        canChange={data.hub !== null}
+                        hubMark={data.hub?.mark ?? null}
                     />
                     {data.hub ? (
                         <HubMethod hub={data.hub} account={data.account} viewerId={viewerId} />

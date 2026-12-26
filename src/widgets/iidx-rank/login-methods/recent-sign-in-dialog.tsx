@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
-import { useHubSignIn } from '@entities/iidx-rank/auth/use-hub-sign-in'
+import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
 import { HubSignInButtons } from '@features/iidx-rank/auth/hub-sign-in-buttons'
 
 type RecentSignInDialogProps = { open: boolean; onOpenChange: (isOpen: boolean) => void }
@@ -25,7 +25,7 @@ export const RecentSignInDialog: FC<RecentSignInDialogProps> = ({ open, onOpenCh
                         messageKey='auth.socialContinue'
                         pendingProvider={pendingProvider}
                         failure={failure}
-                        onSignIn={(provider) => void signIn(provider, { nextPath: window.location.pathname, isFresh: true })}
+                        onSignIn={(provider) => void signIn({ provider, nextPath: window.location.pathname, isFresh: true })}
                     />
                 </div>
             </DialogContent>

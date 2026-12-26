@@ -175,7 +175,7 @@
 | `src/features/auth/login-layout.tsx` | `ResizableSplit` | `Typography`(`display`), `SectionBar`, `LoginFeatureList` | `ResizableSplit` 은 끌어서 나누는 칸이다. 머리말의 칸과 선이 이어지는 두 칸 화면이 없다. 최근 글과 통계처럼 사이트마다 다른 내용은 `aside` 와 `accountEnd` 로 받는다 |
 | `src/features/auth/login-feature-list.tsx` | `Item` | `SectionBar`, `RowList` | `Item` 은 번호 자리가 없고 `py-2` 로 높이가 정해져 56px 두 줄 행을 맞출 수 없다 |
 | `src/features/auth/social-sign-in-buttons.tsx` | `Button` | `BusyButton`, `GithubIcon` | 제공자마다 그림과 문구를 고르고, 하나를 누르면 모두 잠근다. `Button` 에는 처리 중 상태가 없다 |
-| `src/features/auth/google-icon.tsx`, `naver-icon.tsx` | 없음 | 없음 | 상표 그림이 없다. 색 코드를 적지 않고 `currentColor` 한 색으로 그린다 |
+| `src/features/auth/google-icon.tsx` | 없음 | 없음 | 상표 그림이 없다. 색 코드를 적지 않고 `currentColor` 한 색으로 그린다 |
 | `src/features/auth/login-form.tsx` | `Field` | `FieldGroup`, `Input`, `FormField`, `PasswordInput`, `ActionAlert`, `BusyButton` | 로그인 폼이 없다. 입력 오류와 서버 오류를 입력의 `aria-describedby` 로 잇는다 |
 | `src/features/profile-header/profile-header.tsx` | `UserCard` | `BannerFrame`, `UserAvatar`, `FactTiles`, `PlainText` | `UserCard` 는 소개의 줄바꿈을 지우고 긴 이름을 자르며 아바타 크기가 고정이고 버튼 자리가 없다 |
 | `src/features/sortable-rows/sortable-rows.tsx` | 없음 | 없음 | 순서를 바꾸는 목록이 없다. 화면 낭독 안내를 사이트의 언어로 받는다 |

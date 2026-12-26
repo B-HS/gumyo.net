@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { countSchema, createApiPageSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 
 /** `userEmail` and `userAgent` are `null` for those who may not see users. */
-export const requestLogSchema = z.object({
+const requestLogSchema = z.object({
     id: entityIdSchema,
     method: z.string(),
     path: z.string(),

@@ -111,7 +111,7 @@ bun install
 bun run dev
 ```
 
-사이트는 `http://<사이트>.localhost:3000` 으로 연다. `<사이트>` 는 [사이트 표](./src/shared/constants/site.ts)의 이름이다. 예: `http://keyboard-studio.localhost:3000`. DB 나 API 서버가 필요한 사이트는 환경변수를 먼저 넣는다.
+사이트는 `http://<사이트>.localhost:3000` 으로 연다. `<사이트>` 는 [사이트 표](./src/shared/constants/site.ts)의 이름이다. 예: `http://keyboard-studio.localhost:3000`. API 서버가 필요한 사이트는 환경변수를 먼저 넣는다.
 
 - [구조와 명령](./docs/ARCHITECTURE.md)
 - [환경변수](./docs/memory/environment.md)

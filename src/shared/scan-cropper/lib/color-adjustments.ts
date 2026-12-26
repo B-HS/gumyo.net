@@ -76,7 +76,7 @@ export const DEFAULT_PARAMETRIC_ADJUSTMENTS: ParametricAdjustments = {
     shadows: 0,
 }
 
-export const COLOR_MIXER_RANGES = ['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple', 'magenta'] as const
+const COLOR_MIXER_RANGES = ['red', 'orange', 'yellow', 'green', 'aqua', 'blue', 'purple', 'magenta'] as const
 
 export type ColorMixerRange = (typeof COLOR_MIXER_RANGES)[number]
 export type ColorMixerValue = {

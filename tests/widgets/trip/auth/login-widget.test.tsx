@@ -99,6 +99,8 @@ describe('로그인', () => {
         ['cookies_blocked', errors.COOKIES_BLOCKED],
         ['state_mismatch', errors.COOKIES_BLOCKED],
         ['BANNED_USER', errors.BANNED_USER],
+        ['too_many_requests', errors.RATE_LIMITED],
+        ['internal_error', errors.SERVICE_UNAVAILABLE],
         ['provider_not_found', errors.SOCIAL_ERROR],
     ])('%s 로 돌아오면 이유를 알린다', (returnedErrorCode, message) => {
         renderWidget({ returnedErrorCode })

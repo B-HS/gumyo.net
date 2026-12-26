@@ -44,10 +44,10 @@ describe('요청', () => {
         })
         window.history.replaceState(null, '', '/checker?level=12')
 
-        await act(() => result.current.signIn('naver'))
+        await act(() => result.current.signIn('google'))
 
         expect(respond.mock.lastCall?.[1]).toEqual({
-            provider: 'naver',
+            provider: 'google',
             callbackURL: `${origin}/checker?level=12`,
             errorCallbackURL: `${origin}/checker`,
         })

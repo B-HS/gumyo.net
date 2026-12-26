@@ -1,20 +1,9 @@
 import { describe, expect, test } from 'bun:test'
-import { clampPage, createPagination, getPageOffset, getPaginationItems, parsePageParam } from '@shared/lib/pagination'
+import { clampPage, getPageOffset, getPaginationItems, parsePageParam } from '@shared/lib/pagination'
 
 const LIMIT = 20
 
 const toLabels = (page: number, totalPages: number) => getPaginationItems(page, totalPages).map((item) => (item.kind === 'page' ? item.page : '…'))
-
-describe('createPagination', () => {
-    test('전체 개수를 쪽 크기로 올림해 전체 쪽수를 계산한다', () => {
-        expect(createPagination({ page: 1, limit: LIMIT, total: 21 })).toEqual({ page: 1, limit: LIMIT, total: 21, totalPages: 2 })
-        expect(createPagination({ page: 2, limit: LIMIT, total: 40 }).totalPages).toBe(2)
-    })
-
-    test('항목이 없으면 전체 쪽수는 0 이다', () => {
-        expect(createPagination({ page: 1, limit: LIMIT, total: 0 }).totalPages).toBe(0)
-    })
-})
 
 describe('clampPage', () => {
     test('범위를 넘으면 마지막 쪽, 0 이하면 첫 쪽이다', () => {

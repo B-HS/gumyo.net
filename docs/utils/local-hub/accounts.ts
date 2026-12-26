@@ -37,12 +37,6 @@ const createHubCookies = (slot: Slot, role: SignedInRole): Cookie[] => [
     { name: HUB_SESSION_COOKIE, value: signCookie(getSessionToken(role)), domain: `.${slot.domain}` },
 ]
 
-const createOwnCookies = (slot: Slot, name: string, value: string): Cookie[] =>
-    [slot.origins.old, slot.origins.new].map((origin) => ({ name, value, domain: new URL(origin).hostname }))
-
-const createSignedOwnCookies = (name: string) => (slot: Slot, role: SignedInRole) =>
-    HUB_ONLY_ACCOUNTS.some((account) => account.role === role) ? null : createOwnCookies(slot, name, signCookie(getSessionToken(role)))
-
 const createIidxCookies = (slot: Slot, role: SignedInRole): Cookie[] | null => {
     if (HUB_ONLY_ACCOUNTS.some((account) => account.role === role)) return null
     const token = getSessionToken(role)

@@ -9,7 +9,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
-const HUB = { name: ' 홍길동 ', email: 'pl***@example.test' }
+const HUB = { name: ' 홍길동 ', email: 'pl***@example.test', mark: '0123456789abcdef0123456789abcdef' }
 const ACCOUNT: LinkedAccount = { handle: 'player', email: null, hasPassword: false, linkedAt: '2026-12-26T00:00:00.000Z', isEmpty: false }
 const CREDENTIALS = { email: 'player@example.test', password: 'sample-password' }
 const LinkStub: FC<ComponentProps<'a'>> = (props) => <a {...props} />
@@ -30,14 +30,13 @@ const { Connect } = await import('@widgets/iidx-rank/connect/connect')
 
 let calls: HubCall[] = []
 let answer: () => Response
-let answerWho: () => Response
 
 const open = (account: LinkedAccount | null, nextPath: string | null = '/ja/import') =>
     render(<Connect hub={HUB} account={account} nextPath={nextPath} />, { wrapper: createQueryWrapper(new QueryClient()) })
 
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const click = (name: string) => act(async () => fireEvent.click(screen.getByRole('button', { name })))
-const getChanges = () => calls.filter(({ method }) => method !== 'GET').map(({ method, path, body }) => [method, path, body])
+const getChanges = () => calls.filter(({ path }) => path.startsWith('/api/account')).map(({ method, path, body }) => [method, path, body])
 const link = async () => {
     fill(ko.auth.emailLabel, CREDENTIALS.email)
     fill(ko.auth.passwordLabel, CREDENTIALS.password)
@@ -48,12 +47,8 @@ beforeEach(() => {
     replace.mockClear()
     assign.mockClear()
     refresh.mockClear()
-    answerWho = () => createDataResponse({ hub: HUB, account: null })
     answer = () => createDataResponse({ hub: HUB, account: ACCOUNT })
-    calls = stubHub(({ method, path }) => {
-        if (path.startsWith('/api/auth/start')) return new Response(null, { status: 302 })
-        return method === 'GET' ? answerWho() : answer()
-    })
+    calls = stubHub(({ path }) => (path.startsWith('/api/auth/start') ? new Response(null, { status: 302 }) : answer()))
 })
 
 afterEach(() => mock.clearAllMocks())
@@ -97,28 +92,33 @@ test.each([
 test.each([
     ['잇기', link],
     ['새로 만들기', () => click(ko.account.createSubmit)],
-])('다른 탭에서 다른 사람이 로그인했으면 %s 를 보내지 않고 화면을 새로 읽는다', async (_name, change) => {
-    answerWho = () => createDataResponse({ hub: { name: '다른 사람', email: 'ot***@example.test' }, account: null })
+])('%s 에 화면에 보인 사람을 함께 보내고, hub 가 다른 사람이라고 하면 화면을 새로 읽는다', async (_name, change) => {
+    answer = () => createErrorResponse(409, 'VIEWER_CHANGED', '실패')
     open(null)
     await change()
 
     expect((await screen.findByRole('alert')).textContent).toContain(ko.auth.viewerChanged)
-    expect(getChanges()).toEqual([])
+    expect(calls.map(({ headers }) => headers.get('X-Hub-Viewer'))).toEqual([HUB.mark])
     expect(refresh).toHaveBeenCalledTimes(1)
     expect(replace).not.toHaveBeenCalled()
 })
 
-test('누가 로그인했는지 읽지 못하면 보내지 않는다', async () => {
-    answerWho = () => createErrorResponse(503, 'SERVICE_UNAVAILABLE', '실패')
-    open(null)
+test('다른 사람의 화면으로 바뀌면 앞 사람이 넣은 이메일과 비밀번호를 비우고 이유는 남긴다', async () => {
+    answer = () => createErrorResponse(409, 'VIEWER_CHANGED', '실패')
+    const { rerender } = open(null)
     await link()
+    await screen.findByRole('alert')
+    rerender(<Connect hub={{ ...HUB, mark: 'fedcba9876543210fedcba9876543210' }} account={null} nextPath='/ja/import' />)
 
-    expect((await screen.findByRole('alert')).textContent).toContain(ko.auth.errors.SERVICE_UNAVAILABLE)
-    expect(getChanges()).toEqual([])
+    expect(screen.getByLabelText<HTMLInputElement>(ko.auth.emailLabel).value).toBe('')
+    expect(screen.getByLabelText<HTMLInputElement>(ko.auth.passwordLabel).value).toBe('')
+    expect(screen.getByRole('alert').textContent).toContain(ko.auth.viewerChanged)
+    await click(ko.account.linkSubmit)
+    expect(getChanges()).toHaveLength(1)
 })
 
-test('로그인이 끝났으면 가려던 곳을 들고 다시 로그인하게 한다', async () => {
-    answerWho = () => createErrorResponse(401, 'AUTH_REQUIRED', '실패')
+test.each(['AUTH_REQUIRED', 'HUB_SESSION_REQUIRED'])('%s 로 로그인이 끝났으면 가려던 곳을 들고 다시 로그인하게 한다', async (code) => {
+    answer = () => createErrorResponse(401, code, '실패')
     open(null)
     await click(ko.account.createSubmit)
 

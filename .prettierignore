@@ -7,7 +7,6 @@ bun.lock
 /dist
 /coverage
 /docs
-/drizzle
 /vendor
 /tests/fixtures
 /public/sites/iidx-rank/google*.html

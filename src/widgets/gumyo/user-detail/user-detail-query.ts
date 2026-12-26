@@ -6,7 +6,7 @@ import { addDaysToDateOnly, getTodayDateOnly } from '@shared/lib/date-only'
 
 export const USER_LIST_PATH = '/admin/users'
 
-export const USER_DETAIL_TABS = ['overview', 'requests'] as const
+const USER_DETAIL_TABS = ['overview', 'requests'] as const
 
 export const DEFAULT_REQUEST_DAYS = 7
 

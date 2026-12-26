@@ -2,24 +2,25 @@
 
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
-import { useHubSignIn } from '@entities/iidx-rank/auth/use-hub-sign-in'
+import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
 import { AccountHelp } from '@features/iidx-rank/account-help/account-help'
 import { HubSignInButtons } from '@features/iidx-rank/auth/hub-sign-in-buttons'
 import { LoginMethodRow } from '@features/iidx-rank/login-method-row/login-method-row'
-import { CONNECT_PATHNAME, type IidxSocialProvider } from '@shared/iidx-rank/constants/auth'
+import type { SocialProvider } from '@shared/constants/auth'
+import { CONNECT_PATHNAME } from '@shared/iidx-rank/constants/auth'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 
 type HubLinkOfferProps = { linkedAt: string | null }
 
 /** The GitHub and Google row for somebody who signed in with a password. Linking begins with another sign-in, which ends this one. */
 export const HubLinkOffer: FC<HubLinkOfferProps> = ({ linkedAt }) => {
-    const [selectedProvider, setSelectedProvider] = useState<IidxSocialProvider | null>(null)
+    const [selectedProvider, setSelectedProvider] = useState<SocialProvider | null>(null)
 
     const t = useTranslations()
     const { pendingProvider, failure, signIn } = useHubSignIn()
 
     const confirmLink = () => {
-        if (selectedProvider) void signIn(selectedProvider, { nextPath: CONNECT_PATHNAME })
+        if (selectedProvider) void signIn({ provider: selectedProvider, nextPath: CONNECT_PATHNAME })
     }
 
     if (linkedAt !== null)

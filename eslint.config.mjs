@@ -55,7 +55,7 @@ const eslintConfig = defineConfig([
         files: [allowed.allowedFile],
         rules: restrictImports(RESTRICTED_IMPORTS.filter((restriction) => restriction !== allowed)),
     })),
-    globalIgnores(['docs/**', 'vendor/**', 'drizzle/**', 'public/**', 'out/**', 'build/**', 'dist/**', 'coverage/**', '.next/**', 'next-env.d.ts']),
+    globalIgnores(['docs/**', 'vendor/**', 'public/**', 'out/**', 'build/**', 'dist/**', 'coverage/**', '.next/**', 'next-env.d.ts']),
 ])
 
 export default eslintConfig

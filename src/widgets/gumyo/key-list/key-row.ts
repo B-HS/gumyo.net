@@ -5,7 +5,7 @@ import type { WeatherKey } from '@entities/gumyo/weather/weather.schema'
 import { createEnumParam, SORT_ORDERS, type SortOrder, textParam } from '@shared/gumyo/lib/list-query'
 
 export const KEY_KINDS = ['api-token', 'weather', 'spotify', 'widget'] as const
-export const KEY_SORTS = ['name', 'usage', 'lastUsedAt', 'expiresAt', 'createdAt'] as const
+const KEY_SORTS = ['name', 'usage', 'lastUsedAt', 'expiresAt', 'createdAt'] as const
 export const DEFAULT_KEY_SORT = { key: 'createdAt', order: 'desc' } as const satisfies { key: KeySort; order: SortOrder }
 
 export type KeyKind = (typeof KEY_KINDS)[number]

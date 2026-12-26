@@ -59,6 +59,7 @@ export const HUB_TRIP_SUMMARY = {
     bookingCount: 0,
     updatedAt: TRIP_TIME,
     isFavorite: false,
+    isPublic: false,
     destinations: [{ countryCode: 'JP', city: '오사카' }],
     flights: [{ direction: 'outbound', departCode: 'ICN', arriveCode: 'KIX' }],
 } satisfies TripSummary

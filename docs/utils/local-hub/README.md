@@ -192,8 +192,7 @@ for (const app of ['old', 'new'] as const) {
 이름은 [환경변수 문서](../../memory/environment.md)를 따른다. 이름을 바꾸거나 더하면 [sites.ts](./sites.ts) 도 고친다.
 
 - 모든 사이트: `NEXT_PUBLIC_HUB_API_URL`, `HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `IMAGE_DEV_ORIGIN`, `<접두사>SITE_URL`
-- luck: 옛 앱의 이름 앞에 접두사를 붙인 것. trip 은 `TRIP_R2_PUBLIC_BASE_URL` 하나다.
-- `scripts/<사이트>/migrate.ts` 가 있으면 자료를 넣은 새 앱의 DB 에 한 번 실행한다. 이미 적용한 마이그레이션이 다시 도는지 여기서 드러난다.
+- luck 은 `LUCK_ALLOWED_ORIGIN`, trip 은 `TRIP_R2_PUBLIC_BASE_URL` 하나다.
 
 ## 주의할 점
 

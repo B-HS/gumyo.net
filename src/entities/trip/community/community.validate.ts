@@ -39,7 +39,7 @@ const ISSUE = {
     MEMO_TOO_LONG: 'validation.memoTooLong',
 } as const satisfies Record<string, MessageKey>
 
-export const boardKeySchema = z
+const boardKeySchema = z
     .string()
     .trim()
     .min(1, ISSUE.BOARD_REQUIRED)
