@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
+import { getDriveErrorMessage } from '@entities/drive/drive.error'
 import { LOGIN_PROVIDERS } from '@shared/storage/constants/site'
 import { SocialLoginPanel, type SocialLoginPanelProps } from '@widgets/login/social-login-panel'
 
@@ -25,6 +26,7 @@ export const StorageLogin: FC<StorageLoginProps> = ({ hasFailed, failedProvider,
             providers={LOGIN_PROVIDERS}
             errorMessage={hasFailed ? t('tryAgainLater') : null}
             failedProvider={hasFailed ? failedProvider : null}
+            getRefusalMessage={(refusal) => getDriveErrorMessage(refusal, (key, wait) => t(key, wait))}
             labels={{
                 eyebrow: 'AUTH',
                 accountLabel: t('loginAccountType'),

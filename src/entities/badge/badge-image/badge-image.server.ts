@@ -5,7 +5,6 @@ import { requestPerVisitor } from '@shared/api/hub-server-fetch'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 
 const IMAGE_PATH = '/api/image'
-const TIMEOUT_MS = 20_000
 const RETRY_AFTER_SECONDS = 60
 const NOT_MODIFIED = 304
 const FORWARDED_HEADERS = ['Content-Type', 'Cache-Control', 'CDN-Cache-Control', 'ETag', 'X-Cache', 'Content-Security-Policy'] as const
@@ -31,7 +30,7 @@ const requestImage = async (request: Request, query: string) => {
     try {
         return await requestPerVisitor(`${IMAGE_PATH}?${query}`, {
             headers: { Accept: 'image/*', ...(etag !== null && { 'If-None-Match': etag }) },
-            signal: AbortSignal.any([request.signal, AbortSignal.timeout(TIMEOUT_MS)]),
+            signal: request.signal,
         })
     } catch (error) {
         unstable_rethrow(error)

@@ -28,6 +28,7 @@ describe('getDriveErrorMessage', () => {
         UPLOAD_FAILED: 'errorUploadFailed',
         RATE_LIMIT_EXCEEDED: 'errorRateLimited',
         RATE_LIMITED: 'errorRateLimited',
+        SERVICE_UNAVAILABLE: 'errorServiceUnavailable',
         UNAUTHORIZED: 'errorUnauthorized',
         FORBIDDEN: 'errorUnauthorized',
         NETWORK: 'errorNetwork',

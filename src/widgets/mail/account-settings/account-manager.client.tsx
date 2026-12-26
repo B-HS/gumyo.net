@@ -15,12 +15,14 @@ import { useSyncMailbox } from '@entities/mailbox/mailbox-sync.query'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import type { CreateMailboxAccountParams, UpdateMailboxAccountParams } from '@entities/mailbox/mailbox.type'
 import { SettingsSection } from '@features/mail/settings-section/settings-section'
-import { getErrorMessage } from '@shared/api/api-error'
+import { isApiError } from '@shared/api/api-error'
+import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 import { useRouter } from '@shared/mail/i18n/navigation'
 import { AccountAddSection } from '@widgets/mail/account-settings/account-add-section.client'
 import { AccountEditDialog } from '@widgets/mail/account-settings/account-edit-dialog.client'
 import { type AccountAction, AccountList } from '@widgets/mail/account-settings/account-list.client'
 import { useGmailReturn } from '@widgets/mail/account-settings/use-gmail-return'
+import { useSyncFailureToast } from '@widgets/mail/sync-control/use-sync-failure-toast'
 
 export const AccountManager: FC = () => {
     const [isAddOpen, setIsAddOpen] = useState(false)
@@ -29,6 +31,8 @@ export const AccountManager: FC = () => {
 
     const t = useTranslations()
     const router = useRouter()
+    const getMailErrorMessage = useMailErrorMessage()
+    const showSyncFailure = useSyncFailureToast()
     const { data: accounts = [], isLoading, isError, isRefetching, refetch } = useQuery(mailboxAccountsQueryOptions())
     const { mutate: createAccount, isPending: isCreatePending } = useCreateMailboxAccount()
     const { mutate: updateAccount, isPending: isUpdatePending } = useUpdateMailboxAccount()
@@ -39,7 +43,7 @@ export const AccountManager: FC = () => {
     const isLoadError = isError && accounts.length === 0
     const isAccountCountVisible = !isLoading && !isLoadError
 
-    const readMessage = (error: unknown) => getErrorMessage(error, {}, t('common.error'))
+    const readMessage = (error: unknown) => (isApiError(error) ? getMailErrorMessage(error) : null) ?? t('common.error')
     const showActionError = (error: unknown) => toast.error(t('settings.actionFailed', { message: readMessage(error) }))
 
     const trackAction = (action: AccountAction, work: Promise<unknown>) => {
@@ -88,7 +92,7 @@ export const AccountManager: FC = () => {
                 ({ added }) => {
                     if (added > 0) toast.success(t('sync.newMessages', { count: added }))
                 },
-                () => toast.error(t('mail.syncFailed')),
+                (error: unknown) => showSyncFailure(t('mail.syncFailed'), [error]),
             ),
         )
 

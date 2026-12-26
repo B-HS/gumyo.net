@@ -4,6 +4,7 @@ import { createFolder, getAssetDetail, getQuota, listAssets, listFolderTree, upd
 import { type DriveErrorKeyByCode, type DriveErrorMessageKey, getDriveErrorMessage, isUnauthorizedError } from '@entities/drive/drive.error'
 import type { DriveAssetListQuery, DriveAssetUpdateInput, DriveFolderUpdateInput } from '@entities/drive/drive.type'
 import type { HubRequest } from '@shared/api/client-fetch'
+import type { RetryWait } from '@shared/api/retry-wait'
 import { QUERY_KEY } from '@shared/query/query-key'
 
 type DriveSuccessMessageKey = 'folderCreated' | 'renameSuccess' | 'visibilityUpdated'
@@ -13,7 +14,7 @@ type DriveMessageKey = DriveSuccessMessageKey | DriveErrorMessageKey
 /** What the drive mutations need from the site: its sentences and where to send a visitor whose login has ended. */
 export type DriveMutationContext = {
     userId: string
-    getMessage: (key: DriveMessageKey) => string
+    getMessage: (key: DriveMessageKey, wait?: RetryWait) => string
     onUnauthorized: () => void
 }
 

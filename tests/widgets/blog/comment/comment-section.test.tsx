@@ -14,7 +14,10 @@ import { createDataResponse, createErrorResponse, stubHub } from '@tests/support
 type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: string }
 
 const createComment = mock<(input: CommentCreateRequest) => Promise<ActionResult<{ commentId: number; commentCount?: number }>>>()
-const requestSocial = mock<(request: SocialRequest) => Promise<{ error: { status: number } | null }>>(async () => ({ error: null }))
+const requestSocial = mock<(request: SocialRequest) => Promise<{ data: { url: string } | null; error: { status: number } | null }>>(async () => ({
+    data: { url: 'https://provider.example/authorize' },
+    error: null,
+}))
 const { showSuccess, showError } = setUpFakeToast()
 
 mock.module('@entities/post-comment/post-comment.action', () => ({
@@ -177,13 +180,13 @@ describe('로그인 안내', () => {
 
         await act(async () => fireEvent.click(getLink()))
         const { origin } = window.location
-        expect(requestSocial.mock.calls).toEqual([
-            [{ provider: 'github', callbackURL: `${origin}/article/7#comments`, errorCallbackURL: `${origin}${loginPath}` }],
+        expect(requestSocial.mock.calls.map(([request]) => request)).toEqual([
+            { provider: 'github', callbackURL: `${origin}/article/7#comments`, errorCallbackURL: `${origin}${loginPath}` },
         ])
     })
 
     test('보조 키를 누르면 링크로 동작하고 시작하지 못하면 알린다', async () => {
-        requestSocial.mockResolvedValueOnce({ error: { status: 500 } })
+        requestSocial.mockResolvedValueOnce({ data: null, error: { status: 500 } })
         renderSection({ session: null })
         const isLinkFollowed = fireEvent.click(getLink(), { metaKey: true })
         expect(isLinkFollowed).toBe(true)
@@ -191,5 +194,13 @@ describe('로그인 안내', () => {
 
         await act(async () => fireEvent.click(getLink()))
         await waitFor(() => expect(showError.mock.calls).toEqual([['GitHub 로그인을 시작하지 못했습니다. 잠시 뒤 다시 시도해 주세요']]))
+    })
+
+    test('잠시 막혔으면 이유를 알린다', async () => {
+        requestSocial.mockResolvedValueOnce({ data: null, error: { status: 429 } })
+        renderSection({ session: null })
+        await act(async () => fireEvent.click(getLink()))
+
+        await waitFor(() => expect(showError.mock.calls).toEqual([['요청이 많습니다. 잠시 뒤 다시 시도하세요.']]))
     })
 })

@@ -29,6 +29,11 @@ const answerFailure =
     () =>
         createErrorResponse(401, code, '실패')
 
+const answerRefusal =
+    (status: number): Answer =>
+    () =>
+        new Response(null, { status, headers: { 'Retry-After': '37' } })
+
 const listBodies = (path: string) => calls.filter((call) => call.path === path).map(({ body }) => body)
 const createAccounts = (...changes: Partial<MailboxAccount>[]) =>
     changes.map((change, index) => createMailboxAccount({ id: firstId + index, ...change }))
@@ -77,6 +82,14 @@ describe('전체 동기화', () => {
         expect(result.current.syncingAccountIds.size).toBe(0)
     })
 
+    test('잠시 막힌 계정이 있으면 이유와 기다릴 시간을 함께 알린다', async () => {
+        answers = [answerFailure('MAIL_CREDENTIALS_INVALID'), answerRefusal(429)]
+        const { result } = renderControl(createAccounts({}, {}))
+        await act(() => result.current.syncAll())
+
+        expect(showError.mock.calls).toEqual([['2 accounts failed to sync', { description: 'Too many requests. Please try again in 37 seconds' }]])
+    })
+
     test('지난 메일을 받는 중인 계정은 뺀다', async () => {
         const { promise, resolve } = Promise.withResolvers<Response>()
         const finish = answerHistory
@@ -120,6 +133,17 @@ describe('계정 하나의 동기화', () => {
         await act(() => result.current.syncAccount(firstId))
 
         expect(showError.mock.calls).toEqual([['Sync failed']])
+    })
+
+    test.each([
+        [429, 'Too many requests. Please try again in 37 seconds'],
+        [503, 'The service is not available right now. Please try again in 37 seconds'],
+    ])('%p 로 막히면 이유와 기다릴 시간을 함께 알린다', async (status, description) => {
+        answers = [answerRefusal(status)]
+        const { result } = renderControl(createAccounts({}))
+        await act(() => result.current.syncAccount(firstId))
+
+        expect(showError.mock.calls).toEqual([['Sync failed', { description }]])
     })
 })
 

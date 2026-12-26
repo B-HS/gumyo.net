@@ -182,7 +182,7 @@ describe('streamAiChat', () => {
         expect((await ask()).error).toMatchObject({ code: 'AI_PROVIDER_NOT_FOUND', message: '연결이 없습니다', status: 404 })
 
         respond = () => new Response('server exploded', { status: 502, headers: { 'Content-Type': 'text/plain' } })
-        expect((await ask()).error).toMatchObject({ code: 'INVALID_RESPONSE', status: 502 })
+        expect((await ask()).error).toMatchObject({ code: 'SERVICE_UNAVAILABLE', status: 502 })
     })
 
     test('스트림이 아닌 200 응답은 답변으로 보지 않는다', async () => {

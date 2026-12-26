@@ -30,6 +30,7 @@ import { AiContextChip } from '@features/mail/ai-status/ai-context-chip'
 import { AiSkeleton } from '@features/mail/ai-status/ai-skeleton'
 import { AiUnavailable } from '@features/mail/ai-status/ai-unavailable'
 import { getFolderLabelKey } from '@features/mail/folder-label/folder-label'
+import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { buildContext, prepareMessageTexts } from '@widgets/mail/ai-context/ai-prompt'
 import { useMailContext } from '@widgets/mail/ai-context/use-mail-context'
@@ -61,6 +62,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
     const queryClient = useQueryClient()
     const tMail = useTranslations('mail')
     const t = useTranslations('mail.ai')
+    const getMailErrorMessage = useMailErrorMessage()
 
     const providersQuery = useQuery({ ...aiProvidersQueryOptions(), staleTime: AI_CONNECTION_STALE_TIME_MS })
     const activeProviders = (providersQuery.data ?? []).filter(({ status }) => status === 'active')
@@ -101,7 +103,8 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
 
     const getErrorText = () => {
         if (!error) return null
-        if (error.message) return error.message
+        const reason = getMailErrorMessage(error)
+        if (reason) return reason
         return error.code === AI_CHAT_ERROR_CODE.VALIDATION ? t('errorInvalidRequest') : t('errorFallback')
     }
 

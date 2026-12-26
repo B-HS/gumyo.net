@@ -10,7 +10,8 @@ import { useViewer } from '@entities/auth/session.query'
 import { useLinkGoogle } from '@entities/auth/use-link-google'
 import { findGoogleAccount, hasGmailScopes, linkedAccountsQueryOptions } from '@entities/mail/linked-account/linked-account.query'
 import { mailboxAccountsQueryOptions, useCreateMailboxAccount } from '@entities/mailbox/mailbox-account.query'
-import { getServerMessage, isApiError } from '@shared/api/api-error'
+import { isApiError } from '@shared/api/api-error'
+import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 import { useRouter } from '@shared/mail/i18n/navigation'
 import { BusyButton } from '@shared/ui/busy-button'
 import { GOOGLE_LINK_RETURN_SEARCH } from '@widgets/mail/gmail-connect/google-link-return.constant'
@@ -25,6 +26,7 @@ export const GmailConnectCard: FC = () => {
     const { data: accounts } = useQuery(mailboxAccountsQueryOptions())
     const { mutate: createAccount, isPending } = useCreateMailboxAccount()
     const getGoogleErrorMessage = useGoogleErrorMessage()
+    const getMailErrorMessage = useMailErrorMessage()
     const { isLinking, linkGoogle } = useLinkGoogle({
         getCallbackPath: () => `${window.location.pathname}${GOOGLE_LINK_RETURN_SEARCH}`,
         getErrorPath: () => window.location.pathname,
@@ -45,7 +47,7 @@ export const GmailConnectCard: FC = () => {
                     toast.success(t('settings.gmailConnected'))
                     router.push(`/mail?accountId=${id}`)
                 },
-                onError: (error) => toast.error((isApiError(error) ? getServerMessage(error) : null) ?? t('common.error')),
+                onError: (error) => toast.error((isApiError(error) ? getMailErrorMessage(error) : null) ?? t('common.error')),
             },
         )
 

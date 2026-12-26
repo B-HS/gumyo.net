@@ -50,16 +50,34 @@ describe('성공 응답', () => {
         expect(String(consoleError.mock.calls[0]?.[0])).not.toContain('secret-value')
     })
 
+    test('기록에는 경로만 남기고 서버의 주소와 쿼리는 남기지 않는다', async () => {
+        const setUrl = (response: Response) => Object.defineProperty(response, 'url', { value: 'http://10.0.0.1:9999/api/x?keyword=secret' })
+
+        await expect(parseApiResponse(setUrl(Response.json({ success: true })), dataSchema)).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+        await expect(parseApiResponse(setUrl(createBrokenResponse(new Error('cut'), 200)), dataSchema)).rejects.toMatchObject({ code: 'NETWORK' })
+
+        const logs = consoleError.mock.calls.map(([text]) => String(text))
+        expect(logs).toHaveLength(2)
+        logs.forEach((text) => {
+            expect(text).toContain('[api] /api/x ')
+            expect(text).not.toMatch(/10\.0\.0\.1|secret/)
+        })
+    })
+
     test('JSON 이 아닌 200 은 z.void() 로도 통과하지 않는다', async () => {
         await expect(parseApiResponse(new Response('<html></html>'), z.void())).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
     })
 })
 
 describe('실패 응답', () => {
-    test('429 의 Retry-After 를 details.retryAfterSeconds 로 넘긴다', async () => {
-        const response = Response.json({ success: false, error: { code: 'RATE_LIMITED' } }, { status: 429, headers: { 'Retry-After': '30' } })
+    test.each([
+        [429, 'RATE_LIMITED', 'RATE_LIMITED'],
+        [429, 'RATE_LIMIT_EXCEEDED', 'RATE_LIMITED'],
+        [503, 'SERVICE_UNAVAILABLE', 'SERVICE_UNAVAILABLE'],
+    ])('%d %s 의 Retry-After 를 details.retryAfterSeconds 로 넘기고 코드는 %s 다', async (status, sentCode, code) => {
+        const response = Response.json({ success: false, error: { code: sentCode } }, { status, headers: { 'Retry-After': '30' } })
 
-        await expect(parseApiResponse(response, dataSchema)).rejects.toMatchObject({ code: 'RATE_LIMITED', details: { retryAfterSeconds: 30 } })
+        await expect(parseApiResponse(response, dataSchema)).rejects.toMatchObject({ code, status, details: { retryAfterSeconds: 30 } })
     })
 
     test('서버의 코드, 문구, 상태를 그대로 넘긴다', async () => {
@@ -110,8 +128,9 @@ describe('실패 응답', () => {
         [413, 'PAYLOAD_TOO_LARGE'],
         [429, 'RATE_LIMITED'],
         [500, 'INVALID_RESPONSE'],
-        [502, 'INVALID_RESPONSE'],
-        [503, 'INVALID_RESPONSE'],
+        [502, 'SERVICE_UNAVAILABLE'],
+        [503, 'SERVICE_UNAVAILABLE'],
+        [504, 'SERVICE_UNAVAILABLE'],
     ])('코드 없는 %d 는 %s 이고 상태를 남긴다', async (status, code) => {
         await expect(parseApiResponse(new Response('<html>Bad Gateway</html>', { status }), dataSchema)).rejects.toMatchObject({
             code,
@@ -135,11 +154,12 @@ describe('본문을 읽다가 끊긴 응답', () => {
             code: 'NETWORK',
             status: 0,
         })
+        expect(consoleError).toHaveBeenCalledTimes(1)
     })
 
     test('실패 응답이면 받은 상태를 남긴다', async () => {
         await expect(parseApiResponse(createBrokenResponse(new TypeError('terminated'), 502), dataSchema)).rejects.toMatchObject({
-            code: 'INVALID_RESPONSE',
+            code: 'SERVICE_UNAVAILABLE',
             status: 502,
         })
     })

@@ -13,6 +13,16 @@ test('아는 코드는 화면의 언어로 바꾼다', () => {
     expect(useApiErrorMessage()(new ApiError('IR_TABLE_NOT_FOUND', KOREAN, { status: 404 }))).toBe('The difficulty table could not be found.')
 })
 
+test('한도와 점검은 서버가 준 만큼 기다리게 한다', () => {
+    const getMessage = useApiErrorMessage()
+    const refuse = (code: string, status: number, retryAfterSeconds?: number) =>
+        getMessage(new ApiError(code, KOREAN, { status, details: { retryAfterSeconds } }))
+
+    expect(refuse('RATE_LIMITED', 429, 1)).toBe('Too many requests. Please try again in 1 second.')
+    expect(refuse('RATE_LIMITED', 429)).toBe('Too many requests. Please try again in a moment.')
+    expect(refuse('SERVICE_UNAVAILABLE', 503, 60)).toBe('The server is under maintenance. Please try again in 60 seconds.')
+})
+
 test('모르는 코드는 서버의 문장을 쓰고 문장이 없으면 상태를 보인다', () => {
     expect(useApiErrorMessage()(new ApiError('SOMETHING_NEW', '서버 문구', { status: 502 }))).toBe('서버 문구')
     expect(useApiErrorMessage()(new ApiError('INVALID_RESPONSE', undefined, { status: 502 }))).toBe('The request failed (502)')

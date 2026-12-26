@@ -1895,8 +1895,7 @@
             "error": {
                 "notFound": "The folder could not be found. It may have been deleted elsewhere.",
                 "nameTaken": "A folder with the same name already exists.",
-                "limitExceeded": "You are over the limit. You can keep up to {folders, number} folders, {itemsPerFolder, number} charts per folder and {itemsPerUser, number} charts in total.",
-                "rateLimited": "Too many requests. Please try again shortly."
+                "limitExceeded": "You are over the limit. You can keep up to {folders, number} folders, {itemsPerFolder, number} charts per folder and {itemsPerUser, number} charts in total."
             },
             "formError": {
                 "controlCharacter": "Line breaks and control characters are not allowed.",
@@ -2306,7 +2305,7 @@
             "UNAUTHORIZED": "Authentication is required.",
             "FORBIDDEN": "You do not have permission.",
             "NOT_FOUND": "The requested resource could not be found.",
-            "RATE_LIMITED": "Too many requests. Please try again in a moment.",
+            "RATE_LIMITED": "Too many requests. Please try again {unit, select, second {in {count, plural, one {# second} other {# seconds}}} minute {in {count, plural, one {# minute} other {# minutes}}} hour {in {count, plural, one {# hour} other {# hours}}} other {in a moment}}.",
             "SERVICE_NOT_CONFIGURED": "This feature is not set up on the server.",
             "INTERNAL_ERROR": "An internal server error occurred.",
             "IR_CHART_NOT_FOUND": "The chart could not be found.",
@@ -2343,7 +2342,7 @@
             "TRAINING_CHART_LIMIT": "No more training charts can be kept. Delete a training chart first.",
             "TRAINING_FOLDER_UNAVAILABLE": "The training folder cannot be made. Delete a folder and try again.",
             "METHOD_NOT_ALLOWED": "This method is not allowed.",
-            "SERVICE_UNAVAILABLE": "The server is under maintenance. Please try again shortly.",
+            "SERVICE_UNAVAILABLE": "The server is under maintenance. Please try again {unit, select, second {in {count, plural, one {# second} other {# seconds}}} minute {in {count, plural, one {# minute} other {# minutes}}} hour {in {count, plural, one {# hour} other {# hours}}} other {shortly}}.",
             "SESSION_NOT_FRESH": "You signed in too long ago. Please sign in again.",
             "GAME_ACCOUNT_REQUIRED": "Link your game account first.",
             "GAME_ACCOUNT_LINKED": "An account is already linked, so this one cannot be linked.",

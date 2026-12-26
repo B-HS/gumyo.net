@@ -8,6 +8,7 @@ import { Progress } from '@sharpening/core/components/progress'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
 import type { HistoricalSyncError, HistoricalSyncState } from '@entities/mailbox/use-mailbox-historical-sync'
+import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 
 const MAX_PERCENT = 100
 
@@ -22,6 +23,7 @@ export type SyncBannerProps = {
 /** Strip above the mail list with the progress of fetching older messages. It is empty when there is nothing to fetch. */
 export const SyncBanner: FC<SyncBannerProps> = ({ state, progress, error, isSyncNeeded, onStart }) => {
     const t = useTranslations()
+    const getMailErrorMessage = useMailErrorMessage()
 
     if (state === 'completed' || (!isSyncNeeded && state === 'idle')) return null
 
@@ -34,7 +36,7 @@ export const SyncBanner: FC<SyncBannerProps> = ({ state, progress, error, isSync
     const getErrorLabel = () => {
         if (error?.code === 'stalled') return t('sync.stalled')
         if (error?.code === 'batch-limit') return t('sync.batchLimit')
-        if (error?.code === 'failed' && error.message) return error.message
+        if (error?.code === 'failed' && error.reason) return getMailErrorMessage(error.reason) ?? t('sync.failed')
         return t('sync.failed')
     }
 

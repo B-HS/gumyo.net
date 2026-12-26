@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react'
 import type { authClient } from '@entities/auth/auth-client'
 import type { AuthFailure } from '@entities/auth/auth-error'
+import type { ApiErrorDetails } from '@shared/api/api-error'
+import { readRetryAfter } from '@shared/api/parse-api-response'
 import type { SocialProvider } from '@shared/constants/auth'
+import { HTTP_STATUS } from '@shared/constants/http-status'
 import { toSameOriginUrl } from '@shared/lib/login-path'
 
 type SocialSignInOptions = {
@@ -12,8 +15,11 @@ type SocialSignInOptions = {
     getErrorPath: () => string
 }
 
+const UNREADABLE_ANSWER = { kind: 'response', code: 'INVALID_RESPONSE', status: HTTP_STATUS.INTERNAL_SERVER_ERROR } as const satisfies AuthFailure
+
 /**
  * Starts a social sign-in. `pendingProvider` stays set while the browser leaves for the provider and is cleared when the visitor comes back with the back button.
+ * An answer without the address of the provider counts as a failure.
  * @param options - both paths are read when `signIn` is called and sent as absolute URLs of the current origin
  */
 export const useSocialSignIn = ({ client, getCallbackPath, getErrorPath }: SocialSignInOptions) => {
@@ -25,14 +31,22 @@ export const useSocialSignIn = ({ client, getCallbackPath, getErrorPath }: Socia
         setPendingProvider(provider)
 
         try {
-            const { error } = await client.signIn.social({
-                provider,
-                callbackURL: toSameOriginUrl(getCallbackPath()),
-                errorCallbackURL: toSameOriginUrl(getErrorPath()),
-            })
-            if (!error) return
+            let details: ApiErrorDetails | undefined
+            const { data, error } = await client.signIn.social(
+                {
+                    provider,
+                    callbackURL: toSameOriginUrl(getCallbackPath()),
+                    errorCallbackURL: toSameOriginUrl(getErrorPath()),
+                },
+                {
+                    onError: ({ response }) => {
+                        details = readRetryAfter(response)
+                    },
+                },
+            )
+            if (!error && data?.url) return
 
-            setFailure({ kind: 'response', code: error.code, status: error.status })
+            setFailure(error ? { kind: 'response', code: error.code, status: error.status, details } : UNREADABLE_ANSWER)
         } catch {
             setFailure({ kind: 'network' })
         }

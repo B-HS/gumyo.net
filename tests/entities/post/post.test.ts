@@ -53,7 +53,7 @@ describe('공개 글 목록', () => {
     test('검색 한도를 넘으면 상태 429 로 가릴 수 있다', async () => {
         hub.reject('RATE_LIMIT_EXCEEDED', 429)
 
-        await expect(getPostList({ keyword: 'bun' })).rejects.toMatchObject({ code: 'RATE_LIMIT_EXCEEDED', status: 429 })
+        await expect(getPostList({ keyword: 'bun' })).rejects.toMatchObject({ code: 'RATE_LIMITED', status: 429 })
     })
 })
 

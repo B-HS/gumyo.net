@@ -2,10 +2,11 @@
 
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { toast } from 'sonner'
-import { type CommonErrorCode, getServerMessage, isApiError } from '@shared/api/api-error'
+import { type CommonErrorCode, isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
+import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 import { endSession } from '@shared/mail/lib/end-session'
 
 const SESSION_REQUIRED_CODE: CommonErrorCode = 'UNAUTHORIZED'
@@ -21,21 +22,22 @@ export const useRequestFailures = () => {
     const queryClient = useQueryClient()
     const locale = useLocale()
     const t = useTranslations('common')
+    const getMailErrorMessage = useMailErrorMessage()
+
+    const showFailure = useEffectEvent((error: unknown) => {
+        const reason = isApiError(error) ? getMailErrorMessage(error) : null
+        if (isApiError(error) && error.code === VALIDATION_ERROR_CODE) {
+            toast.error(t('validationError'), { description: reason ?? undefined })
+            return
+        }
+        toast.error(reason ?? t('error'))
+    })
 
     useEffect(() => {
         const handleSessionExpired = () => {
             if (isSessionEnding.current) return
             isSessionEnding.current = true
             endSession(locale)
-        }
-
-        const showFailure = (error: unknown) => {
-            const reason = isApiError(error) ? getServerMessage(error) : null
-            if (isApiError(error) && error.code === VALIDATION_ERROR_CODE) {
-                toast.error(t('validationError'), { description: reason ?? undefined })
-                return
-            }
-            toast.error(reason ?? t('error'))
         }
 
         const unsubscribeQueries = queryClient.getQueryCache().subscribe((event) => {
@@ -54,5 +56,5 @@ export const useRequestFailures = () => {
             unsubscribeQueries()
             unsubscribeMutations()
         }
-    }, [queryClient, locale, t])
+    }, [queryClient, locale])
 }

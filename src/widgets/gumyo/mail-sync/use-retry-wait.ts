@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { isApiError } from '@shared/api/api-error'
+import { getRetrySeconds } from '@shared/api/retry-wait'
 
 const TICK_MS = 1000
 
-const readRetrySeconds = (error: unknown) => {
-    const seconds = isApiError(error) ? error.details?.retryAfterSeconds : undefined
-    return typeof seconds === 'number' && seconds > 0 ? Math.ceil(seconds) : 0
-}
+const readRetrySeconds = (error: unknown) => (isApiError(error) ? (getRetrySeconds(error.details) ?? 0) : 0)
 
-/** Counts down the seconds until a request that the hub refused with 429 may be sent again. Pass every failure to `startWait`. */
+/** Counts down the seconds until a request that the hub refused with 429 or 503 may be sent again. Pass every failure to `startWait`. */
 export const useRetryWait = () => {
     const [deadline, setDeadline] = useState<number | null>(null)
     const [waitSeconds, setWaitSeconds] = useState(0)

@@ -7,7 +7,8 @@ type Session = { user: { id: string; name: string; email: string }; permissions:
 type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: string }
 
 const getHubSession = mock<() => Promise<Session | null>>()
-const requestSocial = mock<(request: SocialRequest) => Promise<{ error: null }>>(async () => ({ error: null }))
+const SIGN_IN_STARTED = { data: { url: 'https://provider.example/authorize' }, error: null }
+const requestSocial = mock<(request: SocialRequest) => Promise<typeof SIGN_IN_STARTED>>(async () => SIGN_IN_STARTED)
 const redirect = mock((path: string) => {
     throw new Error(`REDIRECT ${path}`)
 })

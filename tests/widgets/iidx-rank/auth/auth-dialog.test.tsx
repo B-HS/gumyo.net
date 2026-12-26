@@ -142,6 +142,7 @@ describe('소셜 로그인', () => {
 
     test('지금 쿼리를 두 주소에 남기고 실패 주소에만 표식을 붙인다', async () => {
         window.history.replaceState(null, '', '/board?page=3&error=access_denied&error_description=no&authError=social')
+        respond.mockImplementation(async () => Response.json({ url: 'https://provider.example/authorize', redirect: false }))
         openDialog(['github', 'naver'])
         await act(async () => clickButton(githubLabel))
 

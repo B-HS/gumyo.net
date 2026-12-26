@@ -46,8 +46,13 @@ describe('지난 메일 받기 안내 띠', () => {
     })
 
     test.each([
-        [{ code: 'failed', message: 'Connection timeout' }, 'Connection timeout'],
-        [{ code: 'failed', message: '' }, 'Sync failed'],
+        [{ code: 'failed', reason: { code: 'ODD_CODE', message: 'Connection timeout' } }, 'Connection timeout'],
+        [
+            { code: 'failed', reason: { code: 'MAIL_PROVIDER_ERROR', message: '메일 서버 연결에 실패했습니다' } },
+            'The mail server could not be reached',
+        ],
+        [{ code: 'failed', reason: { code: 'NETWORK', message: 'NETWORK' } }, 'Sync failed'],
+        [{ code: 'failed', reason: null }, 'Sync failed'],
         [null, 'Sync failed'],
         [{ code: 'stalled' }, 'Sync stopped: the mail server is not returning further progress'],
         [{ code: 'batch-limit' }, 'Sync stopped: batch limit reached'],

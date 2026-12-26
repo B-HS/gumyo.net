@@ -45,7 +45,7 @@ const VendorPage: FC<VendorPageProps> = async ({ params, searchParams }) => {
                         <ArticleList filter={filter} resetHref={hasConditions ? path : undefined} />
                     </HydrationBoundary>
                 ) : (
-                    <ScreenLoadError subject='article' status={result.error.status} />
+                    <ScreenLoadError subject='article' status={result.error.status} details={result.error.details} />
                 )}
             </ListFrame>
         </VendorFrame>

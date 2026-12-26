@@ -119,6 +119,28 @@ describe('실패', () => {
         expect(result.current.failure).toEqual({ kind: 'response', code: undefined, status: 429 })
     })
 
+    test('기다릴 시간이 오면 함께 준다', async () => {
+        respond.mockImplementation(async () => new Response(null, { status: 429, headers: { 'Retry-After': '37' } }))
+        const result = renderSignIn()
+
+        await act(() => result.current.signIn('github'))
+
+        expect(result.current.failure).toMatchObject({ status: 429, details: { retryAfterSeconds: 37 } })
+    })
+
+    test.each([
+        ['깨진 JSON', () => new Response('{oops', { headers: { 'Content-Type': 'application/json' } })],
+        ['주소가 없는 답', () => Response.json({})],
+        ['빈 답', () => new Response(null)],
+    ])('200 이어도 %s 이면 실패로 알린다', async (_name, answer) => {
+        respond.mockImplementation(async () => answer())
+        const result = renderSignIn()
+
+        await act(() => result.current.signIn('github'))
+
+        expect(result.current).toMatchObject({ pendingProvider: null, failure: { kind: 'response', code: 'INVALID_RESPONSE', status: 500 } })
+    })
+
     test('연결이 끊기면 거절과 구분한다', async () => {
         respond.mockRejectedValue(new TypeError('Failed to fetch'))
         const result = renderSignIn()

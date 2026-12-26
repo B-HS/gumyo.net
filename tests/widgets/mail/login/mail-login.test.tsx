@@ -48,6 +48,18 @@ describe('메일 로그인 화면', () => {
         expect(getLoginButton().getAttribute('aria-disabled')).toBeNull()
     })
 
+    it.each([
+        [429, 'Too many requests. Please try again in 37 seconds'],
+        [503, 'The service is not available right now. Please try again in 37 seconds'],
+    ])('%p 로 막히면 기다릴 시간을 알린다', async (status, message) => {
+        respond.mockImplementation(async () => new Response(null, { status, headers: { 'Retry-After': '37' } }))
+        renderLogin()
+
+        await pressLogin()
+
+        await waitFor(() => expect(showError.mock.calls).toEqual([[message]]))
+    })
+
     it('성공하면 이동을 기다리는 동안 다시 누를 수 없다', async () => {
         renderLogin()
 

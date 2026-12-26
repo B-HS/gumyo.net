@@ -3,13 +3,14 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from 'react'
 import { mailboxSyncStatusQueryOptions, useSyncMailbox, useSyncMailboxHistory } from '@entities/mailbox/mailbox-sync.query'
-import { getServerMessage, isApiError } from '@shared/api/api-error'
+import { type ApiError, isApiError } from '@shared/api/api-error'
 import { QUERY_KEY } from '@shared/query/query-key'
 
 export type HistoricalSyncState = 'idle' | 'syncing' | 'completed' | 'error'
 
 /** `message` is the text sent by the server, or empty when there is none. */
-export type HistoricalSyncError = { code: 'stalled' } | { code: 'batch-limit' } | { code: 'failed'; message: string }
+export type HistoricalSyncError =
+    { code: 'stalled' } | { code: 'batch-limit' } | { code: 'failed'; reason: Pick<ApiError, 'code' | 'message' | 'details'> | null }
 
 type AccountHistoricalSync = {
     state: HistoricalSyncState
@@ -114,7 +115,7 @@ const runLoop = async ({ accountId, abortSignal, queryClient, syncHistory, syncN
         patchAccountSync(accountId, { state: 'idle' })
         invalidateLists()
     } catch (error) {
-        fail({ code: 'failed', message: isApiError(error) ? (getServerMessage(error) ?? '') : '' })
+        fail({ code: 'failed', reason: isApiError(error) ? error : null })
     }
 }
 

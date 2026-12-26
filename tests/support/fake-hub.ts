@@ -11,7 +11,15 @@ export const LOGIN_COOKIE = 'better-auth.session_token=token'
 export const TIMESTAMP = '2026-12-25T00:30:00.000Z'
 export const PAGINATION = { page: 1, limit: 20, total: 1, totalPages: 1 }
 
-mock.module('next/cache', () => ({ updateTag }))
+const pageLifetimes: number[] = []
+const cacheForPage =
+    (load: () => Promise<unknown>, _keyParts: string[], { revalidate }: { revalidate: number }) =>
+    async () => {
+        pageLifetimes.push(revalidate)
+        return load()
+    }
+
+mock.module('next/cache', () => ({ updateTag, unstable_cache: cacheForPage }))
 mock.module('next/headers', () => ({
     headers: async () => new Headers({ 'Cookie': LOGIN_COOKIE, 'X-Forwarded-For': VISITOR_ADDRESS }),
 }))
@@ -50,6 +58,7 @@ export const setUpFakeHub = () => {
         process.env.HUB_API_URL = server.url.origin
         process.env.NEXT_PUBLIC_HUB_API_URL = server.url.origin
         requests.length = 0
+        pageLifetimes.length = 0
         updateTag.mockClear()
     })
 
@@ -78,6 +87,7 @@ export const setUpFakeHub = () => {
             process.env.HUB_API_URL = 'http://127.0.0.1:1'
         },
         readFetchOptions: () => fetchSpy.mock.lastCall?.[1],
+        readPageLifetimes: () => [...pageLifetimes],
         readExpiredTags: () => updateTag.mock.calls.map(([tag]) => tag),
     }
 }

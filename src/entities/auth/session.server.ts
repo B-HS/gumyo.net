@@ -4,7 +4,7 @@ import { unstable_rethrow } from 'next/navigation'
 import { cache } from 'react'
 import type { z } from 'zod'
 import { sessionSchema } from '@entities/auth/session.schema'
-import { toApiError } from '@shared/api/api-error'
+import { describeApiError, toApiError } from '@shared/api/api-error'
 import { hasSessionCookie, HUB_SESSION_COOKIE_NAME, type SessionCookieName } from '@shared/api/hub-cookie'
 import { requestAsViewer } from '@shared/api/hub-server-fetch'
 import { parseApiResponse } from '@shared/api/parse-api-response'
@@ -26,7 +26,7 @@ export const createHubSessionReader = <Schema extends z.ZodType>({ path, session
         const response = await requestAsViewer(path, {
             sessionCookieName,
             query: { disableRefresh: true },
-            signal: AbortSignal.timeout(SESSION_TIMEOUT_MS),
+            timeoutMs: SESSION_TIMEOUT_MS,
         })
         return parseApiResponse(response, schema)
     })
@@ -36,8 +36,7 @@ export const createHubSessionReader = <Schema extends z.ZodType>({ path, session
             return await readSession()
         } catch (error) {
             unstable_rethrow(error)
-            const { code, status } = toApiError(error)
-            console.error(`[auth] 세션을 읽지 못해 비로그인으로 다룬다: ${code} (${status})`)
+            console.error(`[auth] 세션을 읽지 못해 비로그인으로 다룬다: ${describeApiError(toApiError(error))}`)
             return null
         }
     })
