@@ -47,3 +47,10 @@ test.each(CATALOGS)('%s 에서 공통 조각이 바꾸는 변수가 문구에 �
 
     expect(RAW_VARIABLES.filter(isBroken)).toEqual([])
 })
+
+test('로그인과 계정의 문구가 세 언어에 같은 열쇠로 있다', () => {
+    const [expected, ...others] = CATALOGS.map(([, messages]) => [...messages.keys()].filter((key) => /^(?:auth|account)\./.test(key)).toSorted())
+
+    expect(expected).toContain('account.linkSection')
+    others.forEach((keys) => expect(keys).toEqual(expected ?? []))
+})

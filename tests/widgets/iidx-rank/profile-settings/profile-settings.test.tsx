@@ -35,6 +35,7 @@ mock.module('@entities/iidx-rank/auth/use-viewer-identity', () => ({
 }))
 mock.module('@widgets/iidx-rank/auth/sign-in-prompt', () => ({ SignInPrompt: ({ title }: { title: string }) => <p>{title}</p> }))
 mock.module('@widgets/iidx-rank/eamusement-import/eamusement-import', () => ({ EamusementImport: () => null }))
+mock.module('@widgets/iidx-rank/login-methods/login-methods', () => ({ LoginMethods: () => null }))
 mock.module('@widgets/iidx-rank/blocked-users/blocked-users', () => ({ BlockedUsers: () => <a href='/board'>게시판</a> }))
 const { showSuccess, showError } = setUpFakeToast()
 

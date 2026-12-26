@@ -1,9 +1,8 @@
 import type { MetadataRoute } from 'next'
 import { connection } from 'next/server'
 import { BOARD_PATHNAME, getBoardPostPathname } from '@entities/iidx-rank/board/board-page'
-import { getSitemapPosts } from '@entities/iidx-rank/board/board.server'
 import { USERS_PATHNAME } from '@entities/iidx-rank/profile/profile-page'
-import { getSitemapProfiles } from '@entities/iidx-rank/profile/profile.server'
+import { getSitemapEntities } from '@entities/iidx-rank/sitemap/sitemap.server'
 import { PRIVACY_PATHNAME } from '@shared/iidx-rank/constants/site'
 import { getProfilePathname } from '@shared/lib/profile-pathname'
 import { createSitemapEntries } from '@shared/lib/seo/create-sitemap-entries'
@@ -15,7 +14,7 @@ const createEntries = (pathname: string, lastModified?: string) => createSitemap
 const sitemap = async () => {
     await connection()
 
-    const [posts, profiles] = await Promise.all([getSitemapPosts(), getSitemapProfiles()])
+    const { posts, profiles } = await getSitemapEntities()
 
     return [
         ...STATIC_PATHNAMES.flatMap((pathname) => createEntries(pathname)),

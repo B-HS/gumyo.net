@@ -1,12 +1,12 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
-import type { IidxSocialProvider } from '@shared/iidx-rank/constants/auth'
+import { CONTACT_EMAIL } from '@shared/iidx-rank/constants/site'
 import ko from '@shared/iidx-rank/messages/ko.json'
-import { SocialProvidersProvider } from '@shared/iidx-rank/providers/social-providers-provider'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { type HubCall, stubHub } from '@tests/support/stub-hub'
 
 const respond = mock<(path: string, body: unknown) => Promise<Response>>()
 const LinkStub: FC<ComponentProps<'a'>> = (props) => <a {...props} />
@@ -22,20 +22,17 @@ const { SignInPrompt } = await import('@widgets/iidx-rank/auth/sign-in-prompt')
 const EMAIL = 'player@example.com'
 const PASSWORD = 'sample-password'
 const OPEN_LABEL = '열기'
-const { origin } = window.location
 
 const clickButton = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const fill = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const submit = () => act(async () => screen.getByLabelText<HTMLInputElement>(ko.auth.emailLabel).form?.requestSubmit())
 const readTitle = () => screen.getByRole('heading').textContent
 
-const openDialog = (providers: readonly IidxSocialProvider[] = []) => {
+const openDialog = () => {
     render(
-        <SocialProvidersProvider providers={providers}>
-            <AuthDialog>
-                <button type='button'>{OPEN_LABEL}</button>
-            </AuthDialog>
-        </SocialProvidersProvider>,
+        <AuthDialog>
+            <button type='button'>{OPEN_LABEL}</button>
+        </AuthDialog>,
     )
     clickButton(OPEN_LABEL)
 }
@@ -70,6 +67,13 @@ describe('이메일 로그인', () => {
             ko.auth.errors.INVALID_EMAIL_OR_PASSWORD,
         ],
         ['잦은 요청', async () => new Response(null, { status: 429 }), ko.auth.errors.RATE_LIMITED],
+        [
+            '한 계정에 틀린 비밀번호가 쌓인 것',
+            async () => Response.json({ code: 'TOO_MANY_ATTEMPTS', retryAfter: 61 }, { status: 429 }),
+            '2분 뒤에 다시 시도해 주세요.',
+        ],
+        ['정지된 사용자', async () => Response.json({ code: 'BANNED_USER' }, { status: 403 }), ko.auth.errors.BANNED_USER],
+        ['멈춘 서버', async () => Response.json({ code: 'SERVICE_UNAVAILABLE' }, { status: 503 }), ko.auth.errors.SERVICE_UNAVAILABLE],
         ['끊긴 연결', () => Promise.reject(new TypeError('Failed to fetch')), ko.auth.errors.NETWORK_ERROR],
     ])('%s 는 문구를 보이고 입력을 남긴다', async (_name, reply, message) => {
         respond.mockImplementation(reply)
@@ -137,37 +141,62 @@ describe('가입', () => {
     })
 })
 
-describe('소셜 로그인', () => {
-    const githubLabel = ko.auth.socialContinue.replace('{provider}', ko.auth.providerGithub)
+describe('GitHub 와 Google 로그인', () => {
+    const getLabel = (provider: string) => ko.auth.socialContinue.replace('{provider}', provider)
+    const assign = spyOn(window.location, 'assign').mockImplementation(() => undefined)
 
-    test('지금 쿼리를 두 주소에 남기고 실패 주소에만 표식을 붙인다', async () => {
-        window.history.replaceState(null, '', '/board?page=3&error=access_denied&error_description=no&authError=social')
-        respond.mockImplementation(async () => Response.json({ url: 'https://provider.example/authorize', redirect: false }))
-        openDialog(['github', 'naver'])
-        await act(async () => clickButton(githubLabel))
+    let answerStart: () => Response | Promise<Response>
+    let calls: HubCall[] = []
 
-        expect(respond.mock.calls).toEqual([
-            [
-                '/api/auth/sign-in/social',
-                { provider: 'github', callbackURL: `${origin}/board?page=3`, errorCallbackURL: `${origin}/board?page=3&authError=social` },
-            ],
-        ])
+    const start = (name: string) => act(async () => clickButton(getLabel(name)))
+
+    beforeEach(() => {
+        assign.mockClear()
+        answerStart = () => new Response(null, { status: 302 })
+        calls = stubHub(() => answerStart())
+    })
+
+    test.each([
+        [ko.auth.providerGithub, 'github'],
+        [ko.auth.providerGoogle, 'google'],
+    ])('%s 는 지금 주소로 돌아오게 떠나고 앞의 오류를 빼며 다른 로그인을 막는다', async (name, provider) => {
+        window.history.replaceState(null, '', '/ja/board?page=3&error=access_denied')
+        openDialog()
+        await start(name)
+
+        const path = `/api/auth/start?provider=${provider}&next=%2Fja%2Fboard%3Fpage%3D3`
+        expect(calls.map((call) => [call.path, call.init.redirect])).toEqual([[path, 'manual']])
+        expect(assign.mock.calls).toEqual([[path]])
         expect(screen.getByRole('button', { name: ko.auth.submitSignIn })).toHaveProperty('disabled', true)
     })
 
-    test('요청이 실패하면 버튼 아래에 알린다', async () => {
-        respond.mockRejectedValue(new TypeError('Failed to fetch'))
-        openDialog(['github'])
-        await act(async () => clickButton(githubLabel))
+    test.each([
+        ['멈춘 서버', () => new Response('{}', { status: 503 }), ko.auth.errors.SERVICE_UNAVAILABLE],
+        ['한도', () => new Response('{}', { status: 429 }), ko.auth.errors.RATE_LIMITED],
+        ['끊긴 연결', () => Promise.reject(new TypeError('Failed to fetch')), ko.auth.errors.NETWORK_ERROR],
+    ])('%s 는 버튼 아래에 알리고 떠나지 않는다', async (_name, reply, message) => {
+        answerStart = reply
+        openDialog()
+        await start(ko.auth.providerGithub)
 
-        expect(await screen.findByText(ko.auth.errors.NETWORK_ERROR)).toBeTruthy()
+        expect(screen.getByRole('alert').textContent).toBe(message)
+        expect(assign).not.toHaveBeenCalled()
+        expect(screen.getByRole('button', { name: ko.auth.submitSignIn })).toHaveProperty('disabled', false)
     })
 
-    test('제공자가 없으면 구분선까지 숨긴다', () => {
+    test('뒤로 돌아오면 다시 누를 수 있다', async () => {
+        openDialog()
+        await start(ko.auth.providerGithub)
+        act(() => void window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true })))
+
+        expect(screen.getByRole('button', { name: ko.auth.submitSignIn })).toHaveProperty('disabled', false)
+    })
+
+    test('네이버 버튼 대신 문의할 곳을 보인다', () => {
         openDialog()
 
-        expect(screen.queryByRole('button', { name: githubLabel })).toBeNull()
-        expect(screen.queryByText(ko.auth.socialDivider)).toBeNull()
+        expect(screen.queryByRole('button', { name: /네이버/ })).toBeNull()
+        expect(screen.getByText(ko.account.help, { exact: false }).querySelector('a')?.getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`)
     })
 })
 

@@ -1,16 +1,16 @@
 import { getTranslations } from 'next-intl/server'
-import { getBoardViewer } from '@entities/iidx-rank/board/board.server'
+import { readSession } from '@entities/iidx-rank/auth/session.server'
 import { isAdminRole } from '@shared/lib/is-admin-role'
 import { NO_INDEX_FOLLOW_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { BoardEditorFrame } from '@widgets/iidx-rank/board-editor/board-editor-frame'
 import { BoardPostCreate } from '@widgets/iidx-rank/board-editor/board-post-create'
 
 const BoardPostCreatePage = async () => {
-    const [t, viewer] = await Promise.all([getTranslations('board'), getBoardViewer()])
+    const [t, session] = await Promise.all([getTranslations('board'), readSession()])
 
     return (
         <BoardEditorFrame title={t('createTitle')}>
-            <BoardPostCreate initialUserId={viewer?.id ?? null} initialIsAdmin={isAdminRole(viewer?.role)} />
+            <BoardPostCreate initialUserId={session?.user.id ?? null} initialIsAdmin={isAdminRole(session?.user.role)} />
         </BoardEditorFrame>
     )
 }

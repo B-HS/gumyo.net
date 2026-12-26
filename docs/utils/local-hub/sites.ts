@@ -1,4 +1,4 @@
-import { copyFile, exists } from 'node:fs/promises'
+import { exists } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import sharp from 'sharp'
 import { getSiteConfig, type SiteId } from '@shared/constants/site'
@@ -8,6 +8,7 @@ import { copyDatabase, createAppDatabaseUrl, createDatabase, runSql } from './da
 import { getFileUrl } from './gateway'
 import { type Fixture, storeFile } from './hub'
 import { MAIL_PATH } from './mailbox'
+import { createHubIidxData } from './seeds/iidx-rank-hub'
 import { createHubLuckData } from './seeds/luck-hub'
 import { type AppSide, getSqlitePath, type Slot } from './slot'
 import { createOldTrenderDatabase } from './trender'
@@ -38,7 +39,7 @@ export type Directories = { hub: string; hubSource: string; old: string; new: st
 type Preparation = { slot: Slot; directories: Directories; ownerId: string | null }
 
 export type SiteStack = {
-    hub?: { hasUpload?: boolean; hasConsole?: boolean; signedFileUrl?: string; hubApp?: string }
+    hub?: { hasUpload?: boolean; hasConsole?: boolean; signedFileUrl?: string; hubApp?: string; createEnvironment?: (slot: Slot) => Environment }
     needsServices: boolean
     hasMail?: boolean
     old: { createEnvironment: (slot: Slot) => Environment; launcher?: string } | null
@@ -70,35 +71,33 @@ const migrateNewDatabase = async ({ slot, directories }: Preparation, environmen
 const storePicture = async (slot: Slot, { hub }: Directories, path: string) =>
     storeFile(slot, path, Bun.file(resolve(hub, 'public/icon/bicon.png')), 'image/png')
 
-const createIidxEnvironment = (slot: Slot, side: AppSide): Environment => ({
-    DATABASE_URL: createSqliteUrl(slot, side),
-    BETTER_AUTH_URL: slot.origins[side],
-    BETTER_AUTH_SECRET: AUTH_SECRET,
-    CRON_SECRET,
+const createIidxStorageEnvironment = (slot: Slot): Environment => ({
     R2_ACCESS_KEY: 'local-r2-id',
     R2_SECRET_KEY: 'local-r2-secret',
     R2_URL: `${slot.servicesUrl}/r2/${IIDX_BUCKET}`,
+})
+const createOldIidxEnvironment = (slot: Slot): Environment => ({
+    ...createIidxStorageEnvironment(slot),
+    DATABASE_URL: createSqliteUrl(slot, 'old'),
+    BETTER_AUTH_URL: slot.origins.old,
+    BETTER_AUTH_SECRET: AUTH_SECRET,
+    CRON_SECRET,
     GITHUB_CLIENT_ID: SOCIAL_CREDENTIALS.github,
     GITHUB_SECRET_KEY: SOCIAL_CREDENTIALS.github,
     NAVER_CLIENT_ID: SOCIAL_CREDENTIALS.naver,
     NAVER_SECRET_KEY: SOCIAL_CREDENTIALS.naver,
 })
-const createNewIidxEnvironment = (slot: Slot) => ({
-    ...createHubEnvironment(slot),
-    ...addPrefix('iidx-rank', createIidxEnvironment(slot, 'new')),
-})
 
-const prepareIidx = async (preparation: Preparation) => {
-    const { slot, directories } = preparation
+const prepareIidx = async ({ slot, directories, ownerId }: Preparation) => {
+    if (ownerId === null) throw new Error('iidx-rank 의 자료는 hub 를 띄운 뒤에 만든다')
     const cwd = resolve(directories.old, 'apps/iidx-rank')
-    const [oldPath, newPath] = [getSqlitePath(slot, 'old'), getSqlitePath(slot, 'new')]
-    await run(['bun', '--no-env-file', 'scripts/migrate.ts'], { cwd, environment: createIidxEnvironment(slot, 'old') })
+    const oldPath = getSqlitePath(slot, 'old')
+    await run(['bun', '--no-env-file', 'scripts/migrate.ts'], { cwd, environment: createOldIidxEnvironment(slot) })
     await Promise.all([
         run(['bun', '--no-env-file', '--conditions=react-server', resolve(SEED_DIRECTORY, 'iidx-rank.ts'), oldPath], { cwd }),
         storePicture(slot, directories, `${IIDX_BUCKET}/${IIDX_AVATAR_KEY}`),
     ])
-    await copyFile(oldPath, newPath)
-    await migrateNewDatabase(preparation, createNewIidxEnvironment(slot))
+    await runSql(createHubIidxData(oldPath, ownerId), slot.databases.hub)
 }
 
 const createIidxFixtures = async ({ old }: Directories): Promise<Fixture[]> =>
@@ -242,11 +241,11 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
     'calendar': createHubStack(({ origins, internalHubUrl }) => ({ NEXT_PUBLIC_API_URL: origins.hub, API_URL: internalHubUrl })),
     'gumyo': { ...createHubStack(() => ({}), { hasUpload: true, hasConsole: true }), old: null },
     'iidx-rank': {
-        needsServices: true,
-        old: { createEnvironment: (slot) => createIidxEnvironment(slot, 'old') },
-        createNewEnvironment: createNewIidxEnvironment,
+        ...createHubStack(createOldIidxEnvironment, {
+            hubApp: 'iidx',
+            createEnvironment: (slot) => addPrefix('iidx-rank', createIidxStorageEnvironment(slot)),
+        }),
         createFixtures: createIidxFixtures,
-        listDatabases: () => [],
         prepare: prepareIidx,
     },
     'keyboard-studio': APP_ONLY,

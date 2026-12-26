@@ -2,9 +2,10 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { type FC, Suspense } from 'react'
+import { readSession } from '@entities/iidx-rank/auth/session.server'
 import { getBoardListPathname, getBoardPostPathname } from '@entities/iidx-rank/board/board-page'
 import { boardPostsQueryOptions } from '@entities/iidx-rank/board/board.query-options'
-import { getBoardPostList, getBoardViewer } from '@entities/iidx-rank/board/board.server'
+import { getBoardPostList } from '@entities/iidx-rank/board/board.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { CollectionJsonLd } from '@features/iidx-rank/json-ld/collection-json-ld'
 import { parsePageParam } from '@shared/lib/pagination'
@@ -31,8 +32,8 @@ export const generateMetadata = async ({ searchParams }: BoardListPageProps) => 
 }
 
 const BoardListContent = async ({ searchParams }: BoardListPageProps) => {
-    const [page, viewer, t] = await Promise.all([readPage(searchParams), getBoardViewer(), getTranslations()])
-    const postList = await getBoardPostList(viewer, page)
+    const page = await readPage(searchParams)
+    const [postList, session, t] = await Promise.all([getBoardPostList(page), readSession(), getTranslations()])
     const queryClient = getQueryClient()
 
     await queryClient.prefetchQuery(boardPostsQueryOptions(page, async () => postList))
@@ -45,7 +46,7 @@ const BoardListContent = async ({ searchParams }: BoardListPageProps) => {
                 description={t('seo.boardDescription')}
                 items={[...postList.notices, ...postList.posts].map(({ id, title }) => ({ name: title, pathname: getBoardPostPathname(id) }))}
             />
-            <BoardList page={page} initialUserId={viewer?.id ?? null} />
+            <BoardList page={page} initialUserId={session?.user.id ?? null} />
         </HydrationBoundary>
     )
 }

@@ -7,7 +7,6 @@ import type { PostList, PostSummary } from '@entities/iidx-rank/board/board.dto'
 import { AppShell } from '@features/app-shell/app-shell'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { IdentityTransitionProvider } from '@shared/iidx-rank/providers/identity-transition-provider'
-import { SocialProvidersProvider } from '@shared/iidx-rank/providers/social-providers-provider'
 import { IIDX_QUERY_KEY } from '@shared/iidx-rank/query/query-key'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { mockNextIntl } from '@tests/support/next-intl'
@@ -54,11 +53,9 @@ const renderList = ({ page = 1, list, initialUserId = null }: { page?: number; l
         <QueryClientProvider client={queryClient}>
             <TooltipProvider>
                 <IdentityTransitionProvider>
-                    <SocialProvidersProvider providers={[]}>
-                        <AppShell brand='' nav='' footer='' labels={LABELS} cookieName='test_board'>
-                            <BoardList page={page} initialUserId={initialUserId} />
-                        </AppShell>
-                    </SocialProvidersProvider>
+                    <AppShell brand='' nav='' footer='' labels={LABELS} cookieName='test_board'>
+                        <BoardList page={page} initialUserId={initialUserId} />
+                    </AppShell>
                 </IdentityTransitionProvider>
             </TooltipProvider>
         </QueryClientProvider>,

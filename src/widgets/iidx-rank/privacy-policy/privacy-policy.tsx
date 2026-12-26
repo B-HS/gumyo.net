@@ -14,6 +14,7 @@ import {
     DASHBOARD_COMMENTS_SEEN_STORAGE_KEY_PREFIX,
     EXTENSION_ISSUES_URL,
     IIDX_RANK_THEME,
+    IIDX_SESSION_COOKIE_NAME,
     LOCALE_COOKIE_NAME,
     PRIVACY_EFFECTIVE_DATE,
     SIDEBAR_COOKIE_NAME,
@@ -22,8 +23,8 @@ import {
 import { ExternalAnchor } from '@shared/ui/external-anchor'
 
 const EFFECTIVE_DATE = new Date(PRIVACY_EFFECTIVE_DATE)
-const SESSION_COOKIE_NAME = 'better-auth.session_token'
-const OAUTH_STATE_COOKIE_NAME = 'better-auth.state'
+const SESSION_COOKIE_NAME = `__Host-${IIDX_SESSION_COOKIE_NAME}`
+const OAUTH_STATE_COOKIE_NAME = '__Host-iidx.sso'
 const PER_ACCOUNT_KEY_SUFFIX = '*'
 
 const SCOPE_ITEMS = ['site', 'extension'] as const
@@ -59,9 +60,9 @@ const BROWSER_STORAGE_ROWS = [
 ] as const
 const PROVIDER_ROWS = [
     { key: 'vercel', name: 'Vercel' },
-    { key: 'turso', name: 'Turso' },
+    { key: 'hub', name: 'gumyo.net' },
     { key: 'r2', name: 'Cloudflare R2' },
-    { key: 'socialLogin', name: 'GitHub, Naver' },
+    { key: 'socialLogin', name: 'GitHub, Google' },
 ] as const
 const SHARING_ITEMS = ['noSale', 'noTransfer', 'limitedUse'] as const
 const RETENTION_SELF_ITEMS = ['profile', 'board', 'relations', 'records', 'extension', 'browser'] as const

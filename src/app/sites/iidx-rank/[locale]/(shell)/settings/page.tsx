@@ -1,18 +1,28 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
-import { getSession } from '@entities/iidx-rank/auth/auth.server'
+import { readSession } from '@entities/iidx-rank/auth/session.server'
 import { myProfileQueryOptions } from '@entities/iidx-rank/profile/profile.query-options'
 import { getMyProfile } from '@entities/iidx-rank/profile/profile.server'
+import { logLoadFailure } from '@shared/iidx-rank/server/log-load-failure'
 import { NO_INDEX_FOLLOW_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { getQueryClient } from '@shared/query/query-client'
 import { ProfileSettings } from '@widgets/iidx-rank/profile-settings/profile-settings'
 import { ProfileSettingsSkeleton } from '@widgets/iidx-rank/profile-settings/profile-settings-skeleton'
 
+const readMyProfile = async () => {
+    try {
+        return await getMyProfile()
+    } catch (error) {
+        logLoadFailure('설정 화면의', error)
+        return null
+    }
+}
+
 const ProfileSettingsDataBoundary = async () => {
-    const session = await getSession()
+    const session = await readSession()
     const userId = session?.user.id ?? null
-    const profile = userId ? await getMyProfile(userId).catch(() => null) : null
+    const profile = userId ? await readMyProfile() : null
     const queryClient = getQueryClient()
     if (profile) queryClient.setQueryData(myProfileQueryOptions().queryKey, profile)
 

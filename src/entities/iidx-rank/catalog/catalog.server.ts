@@ -1,16 +1,13 @@
 import 'server-only'
-import type { Catalog } from '@entities/iidx-rank/catalog/catalog.dto'
-import { readCatalog, readCatalogState } from '@entities/iidx-rank/catalog/catalog.storage'
-import { CATALOG_CACHE_TAG } from '@shared/iidx-rank/server/cache-tags'
-import { createCachedQuery } from '@shared/iidx-rank/server/create-cached-query'
+import { CatalogSchema, CatalogStateSchema } from '@entities/iidx-rank/catalog/catalog.dto'
+import { createApiDataSchema } from '@shared/api/api-envelope'
+import { fetchIidxKept, fetchIidxPublic } from '@shared/iidx-rank/api/iidx-server-request'
 
-const CATALOG_CACHE_OPTIONS = { revalidate: 300, tags: () => [CATALOG_CACHE_TAG] }
+const CATALOG_PATH = '/catalog'
+const CATALOG_REVALIDATE_SECONDS = 300
 
-const loadCatalog = createCachedQuery<[generation: string], Catalog>('catalog', readCatalog, CATALOG_CACHE_OPTIONS)
-
+/** Reads the charts, which are kept until the hub fetches the source again. The hub ignores `generation`. It only makes the key of the kept list. */
 export const getCatalog = async () => {
-    const { generation } = await readCatalogState()
-    return await loadCatalog(generation)
+    const { generation } = await fetchIidxPublic(`${CATALOG_PATH}/state`, createApiDataSchema(CatalogStateSchema))
+    return fetchIidxKept(CATALOG_PATH, createApiDataSchema(CatalogSchema), { revalidate: CATALOG_REVALIDATE_SECONDS, query: { generation } })
 }
-
-export const getCatalogForShell = createCachedQuery<[], Catalog>('catalog-shell', readCatalog, CATALOG_CACHE_OPTIONS)

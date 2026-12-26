@@ -15,7 +15,11 @@ const hasSqliteSession = (path: string, token: string) => {
 export const hasSession = async (slot: Slot, side: AppSide, role: SignedInRole) => {
     const token = getSessionToken(role)
     const { site, databases } = slot
-    if (site === 'iidx-rank') return hasSqliteSession(getSqlitePath(slot, side), token)
+    if (site === 'iidx-rank') {
+        return side === 'old'
+            ? hasSqliteSession(getSqlitePath(slot, side), token)
+            : hasRow(`SELECT 1 FROM site_session WHERE token_hash = SHA2(${toSqlText(token)}, 256)`, databases.hub)
+    }
     if (site === 'trip') return hasRow(`SELECT 1 FROM trip_session WHERE token = ${toSqlText(token)}`, databases[side])
     if (site === 'trender' && side === 'old') return hasRow(`SELECT 1 FROM sessions WHERE id = ${toSqlText(token)}`, databases.old)
     return hasRow(`SELECT 1 FROM session WHERE token = ${toSqlText(token)}`, databases.hub)

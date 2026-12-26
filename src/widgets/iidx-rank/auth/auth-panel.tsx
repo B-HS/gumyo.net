@@ -6,36 +6,33 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@sharpening/core/components/button'
 import { DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
-import { FieldError } from '@sharpening/core/components/field'
 import { Separator } from '@sharpening/core/components/separator'
 import { Typography } from '@sharpening/core/components/typography'
 import { authClient } from '@entities/auth/auth-client'
-import { getAuthErrorKey, type AuthFailure } from '@entities/auth/auth-error'
-import { useSocialSignIn } from '@entities/auth/use-social-sign-in'
+import { getSignInFailureMessage, type SignInFailure } from '@entities/iidx-rank/auth/sign-in-failure'
+import { useHubSignIn } from '@entities/iidx-rank/auth/use-hub-sign-in'
 import { LoginForm, type LoginValues } from '@features/auth/login-form'
-import { SocialSignInButtons } from '@features/auth/social-sign-in-buttons'
+import { AccountHelp } from '@features/iidx-rank/account-help/account-help'
 import { createPasswordSchema } from '@features/iidx-rank/auth/create-password-schema'
+import { HubSignInButtons } from '@features/iidx-rank/auth/hub-sign-in-buttons'
 import { SignUpForm, type SignUpValues } from '@features/iidx-rank/auth/sign-up-form'
 import { Link } from '@shared/i18n/navigation'
-import { SOCIAL_SIGN_IN_ERROR } from '@shared/iidx-rank/constants/auth'
+import { SIGN_IN_ERROR_PARAM } from '@shared/iidx-rank/constants/auth'
 import { PRIVACY_PATHNAME } from '@shared/iidx-rank/constants/site'
-import { useSocialProviders } from '@shared/iidx-rank/hooks/use-social-providers'
 import { mergeSearch } from '@shared/lib/search-params'
 
 type AuthPanelProps = { onSignedIn: () => void }
-type AuthRequest = () => Promise<{ error: { code?: string; status: number } | null }>
+type AuthRequest = () => Promise<{ error: { code?: string; status: number; retryAfter?: unknown } | null }>
 
-const createReturnPath = (mark: string | null) => {
+const getCurrentPath = () => {
     const { pathname, search } = window.location
-    const { MARK_PARAM, CODE_PARAM, DESCRIPTION_PARAM } = SOCIAL_SIGN_IN_ERROR
-
-    return `${pathname}${mergeSearch(search, { [CODE_PARAM]: null, [DESCRIPTION_PARAM]: null, [MARK_PARAM]: mark })}`
+    return `${pathname}${mergeSearch(search, { [SIGN_IN_ERROR_PARAM]: null })}`
 }
 
-const requestAuth = async (request: AuthRequest): Promise<AuthFailure | null> => {
+const requestAuth = async (request: AuthRequest): Promise<SignInFailure | null> => {
     try {
         const { error } = await request()
-        return error && { kind: 'response', code: error.code, status: error.status }
+        return error && { kind: 'response', code: error.code, status: error.status, retryAfter: error.retryAfter }
     } catch {
         return { kind: 'network' }
     }
@@ -44,17 +41,13 @@ const requestAuth = async (request: AuthRequest): Promise<AuthFailure | null> =>
 export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
     const [isSigningUp, setIsSigningUp] = useState(false)
     const [isPending, setIsPending] = useState(false)
-    const [failure, setFailure] = useState<AuthFailure | null>(null)
+    const [failure, setFailure] = useState<SignInFailure | null>(null)
     const t = useTranslations()
-    const providers = useSocialProviders()
-    const social = useSocialSignIn({
-        client: authClient,
-        getCallbackPath: () => createReturnPath(null),
-        getErrorPath: () => createReturnPath(SOCIAL_SIGN_IN_ERROR.MARK),
-    })
+    const { pendingProvider, failure: startFailure, signIn } = useHubSignIn()
 
-    const errorMessage = failure && t(getAuthErrorKey(failure))
-    const isLocked = social.pendingProvider !== null
+    const failureMessage = failure && getSignInFailureMessage(failure)
+    const errorMessage = failureMessage && t(failureMessage.key, failureMessage.values)
+    const isLocked = pendingProvider !== null
     const signInSchema = z.object({
         identifier: z.email({ error: t('auth.emailInvalid') }),
         password: createPasswordSchema({ tooShort: t('auth.passwordTooShort'), tooLong: t('auth.passwordTooLong') }),
@@ -92,33 +85,22 @@ export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
                 <DialogDescription>{isSigningUp ? t('auth.signUpDescription') : t('auth.signInDescription')}</DialogDescription>
             </DialogHeader>
             <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
-                {providers.length === 0 ? null : (
-                    <div className='flex flex-col gap-3'>
-                        <SocialSignInButtons
-                            providers={providers}
-                            pendingProvider={social.pendingProvider}
-                            labels={{
-                                providers: {
-                                    github: t('auth.socialContinue', { provider: t('auth.providerGithub') }),
-                                    naver: t('auth.socialContinue', { provider: t('auth.providerNaver') }),
-                                },
-                                pending: t('auth.socialRedirecting'),
-                            }}
-                            emphasis='outline'
-                            layout='columns'
-                            isLocked={isPending}
-                            onSignIn={(provider) => void social.signIn(provider)}
-                        />
-                        <FieldError>{social.failure && t(getAuthErrorKey(social.failure))}</FieldError>
-                        <div className='flex items-center gap-3'>
-                            <Separator className='flex-1' />
-                            <Typography variant='muted' asChild>
-                                <span>{t('auth.socialDivider')}</span>
-                            </Typography>
-                            <Separator className='flex-1' />
-                        </div>
+                <div className='flex flex-col gap-3'>
+                    <HubSignInButtons
+                        messageKey='auth.socialContinue'
+                        pendingProvider={pendingProvider}
+                        failure={startFailure}
+                        isLocked={isPending}
+                        onSignIn={(provider) => void signIn(provider, { nextPath: getCurrentPath() })}
+                    />
+                    <div className='flex items-center gap-3'>
+                        <Separator className='flex-1' />
+                        <Typography variant='muted' asChild>
+                            <span>{t('auth.socialDivider')}</span>
+                        </Typography>
+                        <Separator className='flex-1' />
                     </div>
-                )}
+                </div>
                 {isSigningUp ? (
                     <SignUpForm errorMessage={errorMessage} isPending={isPending} isLocked={isLocked} onSubmit={handleSignUp} />
                 ) : (
@@ -148,6 +130,7 @@ export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
                         {t('auth.privacyLink')}
                     </Link>
                 </Button>
+                <AccountHelp messageKey='help' className='text-center text-balance' />
             </div>
         </>
     )

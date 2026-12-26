@@ -558,7 +558,7 @@
         "viewerChanged": "다른 계정으로 로그인되어 있어 저장하지 않았습니다. 화면을 새로 불러옵니다.",
         "passwordTooLong": "비밀번호는 128자 이하여야 합니다.",
         "providerGithub": "GitHub",
-        "providerNaver": "네이버",
+        "providerGoogle": "Google",
         "socialContinue": "{provider} 계정으로 계속하기",
         "socialRedirecting": "이동하는 중입니다",
         "socialDivider": "또는",
@@ -578,7 +578,7 @@
             "PASSWORD_TOO_LONG": "비밀번호는 128자 이하여야 합니다.",
             "FAILED_TO_CREATE_USER": "인증 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
             "FAILED_TO_CREATE_SESSION": "인증 서비스에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "같은 이메일로 가입한 계정이 있어 외부 계정을 연결하지 못했습니다. 이메일과 비밀번호로 로그인해 주세요.",
+            "SOCIAL_ACCOUNT_NOT_LINKED": "다른 방법(GitHub 또는 Google)으로 이미 가입한 이메일입니다. 처음에 쓴 방법으로 로그인해 주세요.",
             "SOCIAL_CANCELLED": "외부 로그인을 취소했습니다.",
             "SOCIAL_EMAIL_MISSING": "외부 계정에서 인증된 이메일을 확인하지 못했습니다. 이메일 제공에 동의했는지 확인하고 다시 시도하거나 이메일로 가입해 주세요.",
             "SOCIAL_ERROR": "외부 로그인을 완료하지 못했습니다. 잠시 후 다시 시도해 주세요.",
@@ -598,7 +598,66 @@
             "CONSENT_SAVE_FAILED": "약관 동의를 저장하지 못했습니다. 다시 시도해 주세요.",
             "SESSION_EXPIRED": "세션이 만료되었습니다. 다시 로그인해 주세요.",
             "VALIDATION_ERROR": "입력값이 올바르지 않습니다.",
-            "MISSING_FIELD": "필수 입력값이 비어 있습니다."
+            "MISSING_FIELD": "필수 입력값이 비어 있습니다.",
+            "BANNED_USER": "이용이 정지된 계정입니다.",
+            "COOKIES_BLOCKED": "브라우저가 쿠키를 막아 로그인하지 못했습니다. 쿠키를 허용한 뒤 다시 시도해 주세요.",
+            "TOO_MANY_ATTEMPTS": "이 계정에 틀린 비밀번호가 여러 번 들어왔습니다. {minutes, number}분 뒤에 다시 시도해 주세요."
+        }
+    },
+    "account": {
+        "title": "계정 연결",
+        "description": "이 사이트에서 쓸 계정을 고릅니다.",
+        "choose": "계정을 고르세요",
+        "help": "네이버로 가입했거나 비밀번호를 잊었으면 문의해 주세요.",
+        "linkedHelp": "본인이 연결하지 않았으면 문의해 주세요.",
+        "identitySection": "지금 로그인한 GitHub·Google 계정",
+        "connectedSection": "연결된 계정",
+        "connectedDescription": "이 GitHub·Google 로그인에는 @{handle} 계정이 연결되어 있습니다.",
+        "continue": "계속하기",
+        "linkSection": "기존 계정 연결",
+        "linkDescription": "이메일로 가입한 적이 있으면 먼저 연결해 주세요. 이메일과 비밀번호를 한 번 넣으면 기록을 그대로 쓰고, 다음부터는 GitHub나 Google로도 로그인할 수 있습니다.",
+        "replaceDescription": "지금 계정에는 저장한 기록이 없습니다. 이메일로 가입한 계정을 연결하면 그 계정으로 바뀌고, 지금 계정의 핸들과 설정은 사라집니다.",
+        "linkSubmit": "계정 연결",
+        "linking": "계정을 연결하는 중입니다",
+        "linkFailed": "계정을 연결하지 못했습니다",
+        "linkWith": "{provider} 연결",
+        "createSection": "새로 만들기",
+        "createDescription": "이 사이트가 처음이면 닉네임을 정하고 시작합니다. 닉네임은 나중에 바꿀 수 있습니다.",
+        "createSubmit": "새 계정 만들기",
+        "methodsSection": "로그인 수단",
+        "methodsDescription": "이 계정에 로그인하는 방법을 관리합니다.",
+        "methodsLoading": "로그인 수단을 불러오는 중입니다.",
+        "methodsLoadError": "로그인 수단을 불러오지 못했습니다",
+        "methodUnused": "사용하지 않음",
+        "passwordMethod": "이메일과 비밀번호",
+        "passwordMissing": "비밀번호가 없어 이메일로는 로그인할 수 없습니다.",
+        "passwordChange": "비밀번호 바꾸기",
+        "passwordSet": "비밀번호 정하기",
+        "passwordDescription": "이메일로 로그인할 때 쓸 비밀번호를 새로 정합니다.",
+        "newPasswordLabel": "새 비밀번호",
+        "revokeOthersLabel": "다른 로그인도 끊기",
+        "revokeOthersDescription": "이메일과 비밀번호로 들어온 로그인을 모두 끊습니다. 지금 로그인은 유지됩니다.",
+        "passwordSubmit": "저장",
+        "passwordSuccess": "비밀번호를 저장했습니다.",
+        "passwordFailed": "비밀번호를 저장하지 못했습니다",
+        "hubMethod": "GitHub·Google",
+        "linkedAt": "{date, date, long}에 연결했습니다.",
+        "linkOffer": "연결하면 비밀번호 없이 로그인하고 비밀번호를 새로 정할 수 있습니다.",
+        "linkConfirmTitle": "GitHub·Google 연결",
+        "linkConfirmDescription": "지금 로그인이 끝납니다. 돌아온 뒤 이 계정의 이메일과 비밀번호를 한 번 더 넣으면 연결됩니다.",
+        "emptyDescription": "이메일로 가입한 계정이 따로 있으면 이 계정 대신 연결할 수 있습니다.",
+        "unlink": "연결 끊기",
+        "unlinking": "연결을 끊는 중입니다",
+        "unlinkConfirmTitle": "GitHub·Google 연결을 끊을까요?",
+        "unlinkConfirmDescription": "앞으로는 {email} 과 비밀번호로만 이 계정에 로그인할 수 있습니다. 기록은 그대로 남습니다.",
+        "unlinkSuccess": "연결을 끊었습니다.",
+        "recentSignInTitle": "다시 로그인해 주세요",
+        "recentSignInDescription": "로그인 수단은 로그인한 지 하루가 지나지 않았을 때만 바꿀 수 있습니다. 지금 쓰는 계정으로 다시 로그인한 뒤 한 번 더 시도해 주세요.",
+        "errors": {
+            "ACCOUNT_LINKED": "이미 다른 로그인에 연결된 계정이거나, 지금 쓰는 계정에 기록이 있어 연결할 수 없습니다. 도움이 필요하면 문의해 주세요.",
+            "ALREADY_CREATED": "이 로그인에는 이미 계정이 있습니다. 화면을 새로 고쳐 주세요.",
+            "AUTH_REQUIRED": "로그인이 끝났습니다. GitHub나 Google로 다시 로그인해 주세요.",
+            "OUTDATED": "계정의 상태가 바뀌었습니다. 화면을 새로 고친 뒤 다시 시도해 주세요."
         }
     },
     "errors": {
@@ -631,8 +690,8 @@
                     "what": "이름(닉네임), 이메일 주소, 비밀번호. 비밀번호는 해시한 값만 저장합니다."
                 },
                 "socialSignIn": {
-                    "when": "GitHub 또는 Naver로 로그인",
-                    "what": "해당 서비스가 전달한 이름, 이메일 주소, 프로필 이미지 주소, 그 서비스의 계정 식별자, 접근 토큰과 갱신 토큰. 토큰은 암호화해 저장합니다."
+                    "when": "GitHub 또는 Google로 로그인",
+                    "what": "해당 서비스가 전달한 이름, 이메일 주소, 프로필 이미지 주소, 그 서비스의 계정 식별자를 gumyo.net 계정에 저장합니다. 이 계정은 같은 운영자의 다른 사이트에서도 쓰입니다. IIDX Rank 계정과의 연결과 연결한 시각도 저장합니다. 접근 토큰과 갱신 토큰은 저장하지 않습니다."
                 },
                 "session": {
                     "when": "로그인",
@@ -753,7 +812,7 @@
                 "touchHint": "난이도표 조작 안내를 닫았는지 기억",
                 "commentsSeen": "홈 화면에서 확인한 댓글 표시(계정별)"
             },
-            "note": "로그인 관련 쿠키는 https 연결에서 이름 앞에 __Secure- 가 붙습니다."
+            "note": "로그인 관련 쿠키의 이름 앞에 붙는 __Host- 는 이 사이트에서만 쓰인다는 뜻입니다. GitHub나 Google로 로그인하면 로그인을 처리하는 gumyo.net 도 자기 도메인에 로그인 쿠키를 저장합니다."
         },
         "providers": {
             "title": "외부 서비스 제공자",
@@ -766,9 +825,9 @@
                     "role": "사이트 호스팅, 접속 통계(Web Analytics), 성능 측정(Speed Insights)",
                     "data": "사이트로 보내는 요청은 Vercel을 거칩니다. 통계에는 페이지 주소, 유입 경로, 대략적인 지역, 기기·운영체제·브라우저 종류, 성능 지표가 기록됩니다. Vercel 문서에 따르면 방문자는 요청에서 만든 해시로 구분하고 방문자 세션은 24시간 뒤 폐기하며, 서드파티 쿠키를 쓰지 않습니다."
                 },
-                "turso": {
-                    "role": "데이터베이스",
-                    "data": "위 수집하는 정보의 계정, 프로필, 기록, 게시판 데이터"
+                "hub": {
+                    "role": "GitHub·Google 로그인 처리, 데이터베이스",
+                    "data": "같은 운영자가 관리합니다. GitHub나 Google로 로그인할 때 만드는 계정과, 위 수집하는 정보의 계정, 프로필, 기록, 게시판 데이터"
                 },
                 "r2": {
                     "role": "이미지 파일 저장",

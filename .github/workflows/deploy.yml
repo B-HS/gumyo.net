@@ -76,16 +76,12 @@ jobs:
                       --label org.opencontainers.image.revision="$GITHUB_SHA" \
                       --tag "$IMAGE" --load .
 
-            # iidx-rank 는 값이 없으면 모든 화면이 500 이다. 검사에만 쓰는 빈 DB 와 가짜 값이다
             - name: 만든 이미지 검사
               env:
                   NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${{ secrets.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY }}
-                  IIDX_DATABASE_URL: file:/tmp/iidx.db
-                  IIDX_BETTER_AUTH_URL: https://iidx.hyns.dev
-                  IIDX_BETTER_AUTH_SECRET: not-a-secret-only-for-this-check-0000
               run: |
                   docker run --detach --name "$CONTAINER" --read-only --tmpfs /tmp --memory 1g --memory-swap 1g \
-                      --env NEXT_SERVER_ACTIONS_ENCRYPTION_KEY --env IIDX_DATABASE_URL --env IIDX_BETTER_AUTH_URL --env IIDX_BETTER_AUTH_SECRET \
+                      --env NEXT_SERVER_ACTIONS_ENCRYPTION_KEY \
                       "$IMAGE"
                   is_healthy() { [ "$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER")" = healthy ]; }
                   for _ in $(seq 60); do is_healthy && break; sleep 1; done

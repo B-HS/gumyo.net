@@ -6,7 +6,7 @@
 
 - 작업 폴더의 루트에서 `bun install --frozen-lockfile` 을 한다.
 - Docker, Node.js, Bun
-- hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. `hub migrate` 로 표를 만드는 판이어야 하고, rbms 는 `/api/rbms` 가 있어야 한다. keyboard-studio, portfolio, scan-cropper 만 띄울 때는 없어도 된다.
+- hub 를 받은 폴더. 그 폴더에서 `cargo build --locked` 로 `target/debug/hub` 를 만들고 `tools/compare` 에서 `bun install --frozen-lockfile` 을 해 둔다. `hub migrate` 로 표를 만드는 판이어야 하고, iidx-rank 는 `/api/iidx`, rbms 는 `/api/rbms` 가 있어야 한다. keyboard-studio, portfolio, scan-cropper 만 띄울 때는 없어도 된다.
 - 옛 앱의 폴더. 작업 폴더에는 옛 앱이 없으므로 따로 받는다. [주의할 점](../../memory/development-pitfalls.md)
 
 ```sh
@@ -72,7 +72,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 | badge | hub, 중계 | 없음. 새 앱의 그림은 hub 가 그린다 |
 | trender | hub, 중계 | 옛 앱의 DB 는 hub 의 trender 자료를 옮겨 따로 만든다 |
 | trip | 가짜 파일 저장소 | MySQL. 두 앱이 같은 내용의 DB 를 하나씩 쓴다 |
-| iidx-rank | 가짜 파일 저장소 | libsql 파일. 위와 같다 |
+| iidx-rank | hub, 중계 | 옛 앱의 libsql 파일을 hub 에 옮겨 따로 쓴다. 옛 앱의 폴더는 `--old off` 여도 필요하다 |
 | luck | hub, 중계 | 옛 앱의 libsql 파일을 hub 에 옮겨 따로 쓴다 |
 | keyboard-studio, portfolio, scan-cropper | 없음 | 없음 |
 
@@ -80,15 +80,15 @@ gumyo, mail, portfolio, rbms, rirekisyo 는 옛 앱이 없다. `old` 는 hub 가
 
 ## 로그인
 
-역할은 `admin`, `editor`(편집자), `operator`(운영자), `staff`(편집자와 운영자를 함께 가진 사용자), `user`, `guest`(비로그인)다. `editor`, `operator`, `staff` 는 hub 에만 있어 iidx-rank, trip, 옛 trender 에서는 쓰지 못한다. 역할마다 만든 파일은 Playwright 의 `storageState` 라 아래 도구가 그대로 읽는다.
+역할은 `admin`, `editor`(편집자), `operator`(운영자), `staff`(편집자와 운영자를 함께 가진 사용자), `user`, `guest`(비로그인)다. `editor`, `operator`, `staff` 는 hub 의 사용자에만 있어 iidx-rank, trip, 옛 trender 에서는 쓰지 못한다. 역할마다 만든 파일은 Playwright 의 `storageState` 라 아래 도구가 그대로 읽는다.
 
-- hub 사이트의 로그인 버튼을 누르면 계정을 고르는 화면이 나온다. GitHub 는 다섯 계정, Google 은 관리자만 고를 수 있다. 버튼을 누르지 않고 로그인하려면 `<hub 주소>/__sign-in-as/admin?to=<돌아갈 주소>` 를 연다.
+- hub 사이트의 로그인 버튼을 누르면 계정을 고르는 화면이 나온다. GitHub 는 다섯 계정과 처음 온 사람, 정지된 사용자를, Google 은 관리자와 처음 온 사람을 고를 수 있다. 버튼을 누르지 않고 로그인하려면 `<hub 주소>/__sign-in-as/admin?to=<돌아갈 주소>` 를 연다.
 - 로그인 버튼은 10초에 세 번까지만 된다. 두 앱을 합쳐 세고, 넘으면 hub 가 429 로 막는다. 반복하는 시험은 역할 파일이나 `__sign-in-as` 를 쓴다.
 - rbms 의 역할은 아직 `guest` 뿐이다. 연 화면에서 `/api/fe/auth/register` 에 `id`, `password`, `email`, `name` 을 보내 게임 계정을 만들면 로그인된다.
 - resume 에는 로그인 버튼이 없다. `__sign-in-as` 나 역할 파일을 쓴다.
 - 옛 trender 는 hub 로그인을 쓰지 않고 자기 세션을 쓴다. 역할 파일로 열거나 로그인 창의 이름 칸에 `관리자` 또는 `일반 사용자` 를 넣는다. 다른 이름을 넣으면 빈 계정이 새로 생긴다. `__sign-in-as` 는 듣지 않는다.
 - trip 에 가입하면 인증 메일이 `mail` 주소에 쌓인다. 그 화면의 링크를 열면 인증된다. 메일 다시 받기도 여기서 확인한다.
-- iidx-rank 와 trip 은 로그인 화면에 시험 계정을 넣는다. 이메일, 사용자 이름, 비밀번호는 [accounts.ts](./accounts.ts) 에 있다. GitHub 와 네이버 버튼은 모양만 나온다.
+- iidx-rank 와 trip 은 로그인 화면에 시험 계정을 넣는다. 이메일, 사용자 이름, 비밀번호는 [accounts.ts](./accounts.ts) 에 있다. 옛 앱과 trip 의 GitHub 와 네이버 버튼은 모양만 나온다. 새 iidx-rank 는 GitHub 와 Google 의 대역으로도 들어온다. 관리자를 고르면 `admin` 이고, 나머지는 계정이 없어 `/connect` 가 먼저 나온다. 비밀번호로 들어오면 관리자가 아니다.
 - 한 사이트의 `old`, `new`, `hub` 는 hub 의 세션 쿠키를 함께 쓴다. iidx-rank, trip, 옛 trender 는 앱마다 따로 로그인된다.
 - 로그아웃은 `guest` 로 열어 로그인 화면으로 들어간 뒤에 시험한다. 역할 파일로 열어 로그아웃하면 그 역할의 세션이 지워져 `openSession` 과 `compare.ts` 가 오류로 끝난다. `stop` 하고 다시 `start` 하면 돌아온다.
 
@@ -190,7 +190,7 @@ for (const app of ['old', 'new'] as const) {
 이름은 [환경변수 문서](../../memory/environment.md)를 따른다. 이름을 바꾸거나 더하면 [sites.ts](./sites.ts) 도 고친다.
 
 - 모든 사이트: `NEXT_PUBLIC_HUB_API_URL`, `HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `IMAGE_DEV_ORIGIN`, `<접두사>SITE_URL`
-- iidx-rank, luck, trip: 옛 앱의 이름 앞에 접두사를 붙인 것. trip 의 `NEXT_PUBLIC_APP_URL` 은 `TRIP_SITE_URL` 이다.
+- luck, trip: 옛 앱의 이름 앞에 접두사를 붙인 것. trip 의 `NEXT_PUBLIC_APP_URL` 은 `TRIP_SITE_URL` 이다.
 - `scripts/<사이트>/migrate.ts` 가 있으면 자료를 넣은 새 앱의 DB 에 한 번 실행한다. 이미 적용한 마이그레이션이 다시 도는지 여기서 드러난다.
 
 ## 주의할 점

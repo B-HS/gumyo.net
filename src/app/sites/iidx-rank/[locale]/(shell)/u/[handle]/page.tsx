@@ -2,11 +2,10 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import type { FC } from 'react'
-import { getSession } from '@entities/iidx-rank/auth/auth.server'
+import { readSession } from '@entities/iidx-rank/auth/session.server'
 import { getProfilePageTitle } from '@entities/iidx-rank/profile/profile-page'
 import { profileQueryOptions, profileRecordsQueryOptions } from '@entities/iidx-rank/profile/profile.query-options'
-import { getProfile, getProfileRecords } from '@entities/iidx-rank/profile/profile.server'
-import { HandleSchema } from '@entities/iidx-rank/profile/user-summary.dto'
+import { getProfile, getProfileRecords, getPublicProfile } from '@entities/iidx-rank/profile/profile.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { ProfileJsonLd } from '@features/iidx-rank/json-ld/profile-json-ld'
 import { SEO_DESCRIPTION_MAX_LENGTH } from '@shared/iidx-rank/constants/seo'
@@ -19,15 +18,9 @@ import { UserPage } from '@widgets/iidx-rank/user-page/user-page'
 
 type UserPageRouteProps = Pick<PageProps<'/sites/iidx-rank/[locale]/u/[handle]'>, 'params'>
 
-const readProfile = async (handle: string, viewerId: string | null) => {
-    const parsedHandle = HandleSchema.safeParse(handle)
-
-    return parsedHandle.success ? await getProfile(parsedHandle.data, viewerId) : null
-}
-
 export const generateMetadata = async ({ params }: UserPageRouteProps) => {
     const [{ handle }, locale, t] = await Promise.all([params, getLocale(), getTranslations()])
-    const profile = await readProfile(handle, null)
+    const profile = await getPublicProfile(handle)
 
     if (!profile) return { title: t('profile.pageTitle'), robots: NO_INDEX_FOLLOW_ROBOTS }
 
@@ -45,13 +38,12 @@ export const generateMetadata = async ({ params }: UserPageRouteProps) => {
 }
 
 const UserPageRoute: FC<UserPageRouteProps> = async ({ params }) => {
-    const [{ handle }, session, t] = await Promise.all([params, getSession(), getTranslations('profile')])
-    const viewerId = session?.user.id ?? null
-    const profile = await readProfile(handle, viewerId)
+    const [{ handle }, session, t] = await Promise.all([params, readSession(), getTranslations('profile')])
+    const profile = await getProfile(handle)
 
     if (!profile) notFound()
 
-    const records = await getProfileRecords(profile.handle, viewerId)
+    const records = await getProfileRecords(profile.handle)
     const queryClient = getQueryClient()
     queryClient.setQueryData(profileQueryOptions(profile.handle).queryKey, profile)
     if (records) queryClient.setQueryData(profileRecordsQueryOptions(profile.handle).queryKey, records)
@@ -60,7 +52,7 @@ const UserPageRoute: FC<UserPageRouteProps> = async ({ params }) => {
         <PageFrame title={t('pageTitle')}>
             <ProfileJsonLd profile={profile} />
             <HydrationBoundary state={dehydrate(queryClient)}>
-                <UserPage handle={profile.handle} initialUserId={viewerId} />
+                <UserPage handle={profile.handle} initialUserId={session?.user.id ?? null} />
             </HydrationBoundary>
         </PageFrame>
     )

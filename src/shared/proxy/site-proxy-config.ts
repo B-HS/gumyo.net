@@ -82,7 +82,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             ...(GUMYO_CONSOLE_PATH.test(pathname) ? { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } : {}),
         }),
     },
-    'iidx-rank': { resolveLocale: createLocaleRewriter({ routing }) },
+    'iidx-rank': { hubApiPrefix: '/api/iidx', resolveLocale: createLocaleRewriter({ routing }) },
     'keyboard-studio': {},
     'luck': {
         getResponseHeaders: () => ({

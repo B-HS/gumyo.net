@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 import { join } from 'node:path'
 import { Glob } from 'bun'
 import { SITE_IDS } from '@shared/constants/site'
+import { IIDX_SESSION_COOKIE_NAME } from '@shared/iidx-rank/constants/site'
 import { SITE_PROXY_CONFIG } from '@shared/proxy/site-proxy-config'
 
 const ROOT = join(import.meta.dir, '../..')
@@ -26,4 +27,12 @@ test('로컬 확인 도구는 API 를 hub 로 넘기는 사이트의 앱을 hub 
 
     expect(apps).toContain('rbms')
     expect(apps.filter((app) => !text.includes(`hubApp: '${app}'`))).toEqual([])
+})
+
+test('로컬 확인 도구의 iidx-rank 역할은 중계가 덮어쓸 수 있는 범위에 세션 쿠키를 넣는다', async () => {
+    const [accounts, gateway] = await Promise.all(['accounts.ts', 'gateway.ts'].map((name) => readText(`${TOOL_FOLDER}/${name}`)))
+
+    expect(gateway).toContain('Domain=${domain}')
+    expect(accounts).toContain(`const IIDX_SESSION_COOKIE = '${IIDX_SESSION_COOKIE_NAME}'`)
+    expect(accounts).toContain('{ name: IIDX_SESSION_COOKIE, value: token, domain: `.${slot.domain}` }')
 })

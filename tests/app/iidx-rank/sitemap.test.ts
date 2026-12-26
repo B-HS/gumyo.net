@@ -1,48 +1,35 @@
-import { afterAll, beforeEach, expect, mock, spyOn, test } from 'bun:test'
-import { sql } from 'drizzle-orm'
-import { createFakeNextCache } from '@tests/support/iidx-rank/fake-next-cache'
-import { setFixedEnv } from '@tests/support/iidx-rank/fixed-env'
+import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
+import { stubIidxHub } from '@tests/support/iidx-rank/stub-iidx-hub'
+import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
 import { withoutDom } from '@tests/support/without-dom'
 
 await withoutDom()
 
-const { createTestDb } = await import('@tests/support/iidx-rank/create-test-db')
-const { createUserRows, USER_A, USER_B } = await import('@tests/support/iidx-rank/create-user-rows')
-const { db, url, close } = await createTestDb()
-setFixedEnv({ IIDX_DATABASE_URL: url })
-await createUserRows(db)
-
-const nextCache = createFakeNextCache()
 const connection = mock(async () => {})
-mock.module('next/cache', () => nextCache.module)
 mock.module('next/server', () => ({ connection }))
-mock.module('@entities/iidx-rank/auth/auth.server', () => ({ getSession: async () => null }))
 
 const { default: sitemap } = await import('@app/sites/iidx-rank/sitemap')
-const { boardPost } = await import('@shared/iidx-rank/server/db/board-schema')
-const { userRecordRevision } = await import('@shared/iidx-rank/server/db/checker-schema')
-const { userProfile } = await import('@shared/iidx-rank/server/db/profile-schema')
 const { getSiteOrigin } = await import('@shared/server/site-origin')
 
 const ORIGIN = getSiteOrigin('iidx-rank')
 const POST_UPDATED_AT = '2026-12-20T00:00:00.000Z'
-const PROFILE_UPDATED_AT = '2026-12-21T00:00:00.000Z'
 const RECORDS_UPDATED_AT = '2026-12-22T00:00:00.000Z'
-const consoleError = spyOn(console, 'error').mockImplementation(() => {})
 
 const readKoreanEntries = async () =>
     (await sitemap()).filter(({ url, alternates }) => url === alternates?.languages?.ko).map(({ url, lastModified }) => [url, lastModified])
 
+const stubEntities = (entities: { posts: object[]; profiles: object[] }) => stubIidxHub({ '/sitemap': () => createDataResponse(entities) })
+
 beforeEach(() => {
-    nextCache.entries.clear()
     connection.mockClear()
 })
-afterAll(() => {
-    consoleError.mockRestore()
-    close()
+afterEach(() => {
+    mock.restore()
+    delete process.env.HUB_API_URL
 })
 
 test('글과 프로필이 없으면 고정 주소 다섯 개를 언어마다 넣는다', async () => {
+    stubEntities({ posts: [], profiles: [] })
     const entries = await sitemap()
 
     expect(connection).toHaveBeenCalledTimes(1)
@@ -58,21 +45,10 @@ test('글과 프로필이 없으면 고정 주소 다섯 개를 언어마다 넣
     })
 })
 
-test('글과 공개 프로필을 수정 시각과 함께 넣고 비공개 프로필은 뺀다', async () => {
-    const profile = { createdAt: PROFILE_UPDATED_AT, updatedAt: PROFILE_UPDATED_AT }
-    await db.insert(userProfile).values([
-        { ...profile, userId: USER_A, handle: 'player_a', isPublic: true },
-        { ...profile, userId: USER_B, handle: 'player_b', isPublic: false },
-    ])
-    await db.insert(userRecordRevision).values({ userId: USER_A, revision: 1, updatedAt: RECORDS_UPDATED_AT })
-    await db.insert(boardPost).values({
-        id: 'post-1',
-        authorId: USER_A,
-        kind: 'general',
-        title: '제목',
-        content: '{}',
-        createdAt: POST_UPDATED_AT,
-        updatedAt: POST_UPDATED_AT,
+test('글과 프로필을 수정 시각과 함께 넣고 모두에게 같은 자료로 한 시간 저장한다', async () => {
+    const { readRequests } = stubEntities({
+        posts: [{ id: 'post-1', updatedAt: POST_UPDATED_AT }],
+        profiles: [{ handle: 'player_a', updatedAt: RECORDS_UPDATED_AT }],
     })
 
     expect(await readKoreanEntries()).toEqual([
@@ -84,11 +60,11 @@ test('글과 공개 프로필을 수정 시각과 함께 넣고 비공개 프로
         [`${ORIGIN}/board/post-1`, POST_UPDATED_AT],
         [`${ORIGIN}/u/player_a`, RECORDS_UPDATED_AT],
     ])
+    expect(readRequests()).toEqual([{ path: '/sitemap', cookie: null, visitor: null, cache: undefined, next: { revalidate: 3600, tags: [] } }])
 })
 
-test('DB 를 읽지 못하면 고정 주소만 돌려주지 않고 실패한다', async () => {
-    await db.run(sql`DROP TABLE board_post`)
+test('hub 를 읽지 못하면 고정 주소만 돌려주지 않고 실패한다', async () => {
+    stubIidxHub({ '/sitemap': () => createErrorResponse(503, 'SERVICE_UNAVAILABLE', '점검') })
 
-    await expect(sitemap()).rejects.toThrow()
-    expect(Array.from(nextCache.entries.keys()).some((key) => key.includes('sitemap-posts'))).toBe(false)
+    await expect(sitemap()).rejects.toMatchObject({ status: 503 })
 })

@@ -58,7 +58,7 @@ iidx-rank 와 크롬 확장 프로그램 IIDX Data Parser([B-HS/iidx-rank-data-p
 
 ## API
 
-응답은 `{ success: true, data }` 나 `{ success: false, error: { code, message } }` 이고 `Cache-Control: private, no-store` 다.
+hub 의 `/api/iidx` 가 답한다. 반영 규칙과 곡명 보정의 코드도 hub 에 있다. 응답은 `{ success: true, data }` 나 `{ success: false, error: { code, message } }` 이고 `Cache-Control: private, no-store` 다.
 
 ### `GET /api/extension/session`
 
@@ -66,7 +66,7 @@ iidx-rank 와 크롬 확장 프로그램 IIDX Data Parser([B-HS/iidx-rank-data-p
 
 ### `POST /api/import/records`
 
-- 출처는 사이트의 주소이거나 `IIDX_EXTENSION_ORIGINS` 에 있어야 한다. 아니면 403 `ORIGIN_NOT_ALLOWED` 다. 이 환경변수는 확장 프로그램이 직접 부를 때만 필요하다.
+- 출처는 사이트의 주소이거나 `IIDX_EXTENSION_ORIGINS` 에 있어야 한다. 아니면 403 `ORIGIN_NOT_ALLOWED` 다. hub 의 환경변수이고 확장 프로그램이 직접 부를 때만 필요하다.
 - 비로그인은 401 `AUTH_REQUIRED`, 앞의 가져오기에서 10초 안이면 429 `IMPORT_COOLDOWN`, 2MB 를 넘으면 413 `PAYLOAD_TOO_LARGE` 다.
 - `X-Viewer-Id` 가 세션의 사용자와 다르면 409 `VIEWER_CHANGED` 다. 머리글이 없으면 검사하지 않는다.
 - 본문의 사용자 정보로 계정을 고르지 않는다. 늘 세션의 사용자에게 저장한다.
@@ -117,22 +117,22 @@ iidx-rank 와 크롬 확장 프로그램 IIDX Data Parser([B-HS/iidx-rank-data-p
 - 같은 곡이 여러 번 있으면 마지막 것을 쓴다.
 - 바뀐 기록의 `updated_at` 은 기준 시각이고, 이력의 `recorded_at` 은 서버가 받은 시각이다. 변경 목록은 곡이 처음 나온 순서다.
 - 확장 프로그램은 MISS COUNT 를 모으지 않아 늘 `null` 로 보낸다.
-- 한 번의 가져오기는 트랜잭션 하나다. 바뀐 기록만 이력에 한 줄을 더하고, 하나라도 바뀌면 사용자별 번호를 올린다.
+- 한 번의 가져오기는 트랜잭션 하나다. 바뀐 기록만 이력에 한 줄을 더하고, 하나라도 바뀌면 계정별 번호를 올린다.
 - 손으로 저장할 때는 램프나 DJ 랭크가 바뀐 경우에만 이력을 더하고 출처를 `manual` 로 바꾼다. 메모만 고치면 출처가 그대로다.
-- 가져오기 한 번은 `eamusement_import` 의 한 행이고, 그때의 플레이어 정보, 노트레이더, 건수를 함께 갖는다. 이력의 `import_id` 가 이 행을 가리킨다.
+- 가져오기 한 번은 `iidx_import` 의 한 행이고, 그때의 플레이어 정보, 노트레이더, 건수를 함께 갖는다. 이력의 `import_id` 가 이 행을 가리킨다.
 - IIDX ID 는 본인의 화면에만 보인다. 공개 프로필에는 DJ NAME, 단위, 노트레이더, 동기화 시각만 나온다.
 
 ## 곡명 보정
 
-규칙은 `src/entities/iidx-rank/catalog/chart-title.ts` 에 있다.
+규칙은 hub 의 `src/iidx/chart_title.rs` 에 있다.
 
 1. 가져온 `chartId` 가 곡 목록에 있으면 그 곡이다. 곡명이 달라도 같다.
 2. 없으면 보정한 곡명과 패턴으로 찾는다. 라틴 문자의 발음기호, 장식 기호, 공백을 지우고 물결표를 하나로 맞춘 뒤 대문자로 비교한다. 가나의 탁점은 남긴다.
 3. 그래도 없거나 둘 이상이면 일치하지 않은 곡으로 남긴다. 잘못 붙이는 것보다 낫다.
 
-`chartId` 를 만드는 `normalizeTitleKey` 는 고치지 않는다. 출력이 바뀌면 저장된 기록과 이어지지 않는다.
+`chartId` 를 만드는 규칙은 고치지 않는다. 출력이 바뀌면 저장된 기록과 이어지지 않는다.
 
-결과의 일치하지 않은 곡에 같은 곡이 두 표기로 되풀이되는지 먼저 본다. 글자 자체가 다른 곡은 `TITLE_MATCH_ALIASES` 에 `[e-amusement 표기, 곡 목록 표기]` 로 넣는다. 고친 뒤 `bun test tests/entities/iidx-rank/eamusement tests/entities/iidx-rank/catalog` 를 돌린다.
+결과의 일치하지 않은 곡에 같은 곡이 두 표기로 되풀이되는지 먼저 본다. 글자 자체가 다른 곡은 hub 의 별칭 목록에 넣는다.
 
 보정 규칙을 정한 근거가 된 곡이다.
 
@@ -176,6 +176,5 @@ iidx-rank 와 크롬 확장 프로그램 IIDX Data Parser([B-HS/iidx-rank-data-p
 
 - 카카오 로그인
 - DP 가져오기
-- 설정에서 외부 계정을 연결하거나 끊기
 - MISS COUNT 모으기. 곡마다 상세 화면을 읽어야 한다
 - 곡마다 이력을 보는 화면

@@ -78,11 +78,11 @@
 - `features` 는 데이터를 직접 읽지 않는다. 여러 `features` 가 함께 쓰는 표시 조각은 `src/shared/ui` 에 둔다. 아바타와 작성자 한 줄이 여기에 든다.
 - alias 는 레이어마다 하나다: `@app/*`, `@widgets/*`, `@features/*`, `@entities/*`, `@shared/*`. 다른 alias 는 두지 않는다. 레이어 밖은 `@proxy`(`src/proxy.ts`), `@tests/*`, `@scripts/*` 셋이고 시험과 스크립트만 쓴다. `src` 에서 가져오면 `check:imports` 가 잡는다.
 - 폴더를 묶어 다시 내보내는 `index.ts` 를 만들지 않는다. 파일 경로로 바로 가져온다.
-- `src/shared` 안은 사이트, 종류 순서로 둔다. 예: `src/shared/trip/constants/legal.ts`, `src/shared/iidx-rank/server/db/`.
+- `src/shared` 안은 사이트, 종류 순서로 둔다. 예: `src/shared/trip/constants/legal.ts`, `src/shared/trip/server/db/`.
 - 종류 이름은 `api`, `constants`, `hooks`, `i18n`, `lib`, `messages`, `providers`, `proxy`, `query`, `server`, `styles`, `ui` 로 정한다. `constant`, `hook`, `provider`, `util`, `config` 는 쓰지 않는다.
 - `src/shared/ui` 의 컴포넌트는 폴더 없이 파일 하나로 둔다.
 - `src/shared/api` 에는 hub 를 부르는 코드와 응답 규격을 둔다. `src/shared/server` 에는 이 앱의 서버가 응답할 때 쓰는 코드를 둔다.
-- 서버에서만 쓰는 파일은 `post.ts` 처럼 접미사 없이 두거나 `.server.ts` 를 붙인다. 두 경우 모두 `server-only` 를 가져온다. `create-env.ts`, `create-libsql-db.ts`, 사이트의 `server/env.ts` 와 `server/db/` 는 예외다. `drizzle.config.ts` 와 `scripts/` 가 Next 밖에서 가져온다. 브라우저 전용 파일은 `.client.ts` 를 붙인다.
+- 서버에서만 쓰는 파일은 `post.ts` 처럼 접미사 없이 두거나 `.server.ts` 를 붙인다. 두 경우 모두 `server-only` 를 가져온다. `create-env.ts`, 사이트의 `server/env.ts` 와 `server/db/` 는 예외다. `drizzle.config.ts` 와 `scripts/` 가 Next 밖에서 가져온다. 브라우저 전용 파일은 `.client.ts` 를 붙인다.
 - `'use server'` 는 `src/entities` 의 `*.action.ts` 에만 둔다.
 - 사이트마다 반복되는 파일의 자리는 아래와 같다.
 
@@ -303,7 +303,6 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/server/create-env.ts` | 환경변수 읽기와 검사 |
 | `src/shared/server/create-session-reader.ts` | 자체 세션 읽기 |
 | `src/shared/server/cron-auth.ts` | cron 요청 확인 |
-| `src/shared/server/db/create-libsql-db.ts` | libSQL 연결 |
 | `src/shared/server/get-nonce.ts` | CSP 의 nonce 읽기 |
 | `src/shared/server/log-request-error.ts` | 서버 오류가 난 호스트와 경로를 JSON 한 줄로 기록 |
 | `src/shared/server/object-storage.ts` | 파일 저장소 클라이언트 |
@@ -361,7 +360,6 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - `run-action.ts` 는 직렬화할 수 있는 객체를, `route-handler.ts` 는 `Response` 를 돌려준다. 봉투를 만드는 함수는 `api-envelope.ts` 에 하나만 둔다.
 - `date.ts` 는 시각, `date-only.ts` 는 날짜만 있는 값을 다룬다. `formatDate` 라는 이름은 쓰지 않는다.
 - `localized-url.ts` 는 언어가 하나인 사이트에서 hreflang 을 내지 않는다. resume 의 `/jp` 주소를 유지할 수 있게 경로 규칙을 인자로 받는다.
-- iidx-rank 의 쓰기 요청 검사는 `trusted-origin.ts` 와 `with-session.ts` 를 조립한 `src/entities/iidx-rank/auth/require-writer.ts` 다. 세션 조회가 프로필 데이터를 읽어 `shared` 로 올릴 수 없다.
 - `src/shared/lib/rich-text/` 의 파일은 `rich-text.constant.ts`, `rich-text-document.ts`, `rich-text-policy.ts`, `parse-rich-text-document.ts` 넷이다.
 - 자르는 함수는 `truncate-text.ts` 하나다. 검색 설명문은 말줄임표를 인자로 넘긴다.
 - 공통 조각이 링크 컴포넌트를 받는 `linkComponent` 속성의 타입은 `ElementType` 이 아니라 `link-component.type.ts` 의 `LinkComponentType` 이다. `ElementType` 은 three 의 타입과 부딪힌다.
@@ -475,7 +473,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 
 ## DB 와 배포 전 작업
 
-- `drizzle.config.ts` 와 마이그레이션은 `drizzle/<사이트>` 로 나눈다. 대상은 iidx-rank, trip 이다. luck 과 trender 의 테이블은 hub 가 가진다.
+- `drizzle.config.ts` 와 마이그레이션은 `drizzle/<사이트>` 로 나눈다. 대상은 trip 이다. iidx-rank, luck, trender 의 테이블은 hub 가 가진다.
 - 이미 적용한 마이그레이션의 기록 테이블 이름과 journal 의 `when` 값은 바꾸지 않는다.
 - trip 의 journal 은 마지막 파일 번호가 0012 인데 `idx` 는 11 이다. 번호를 붙이는 방식이면 `0012_snapshot.json` 을 덮어쓰므로 `migrations.prefix` 를 `timestamp` 로 둔다. 되돌리지 않는다.
 - 마이그레이션과 관리자 지정은 빌드가 아니라 서버를 띄우기 전에 한 번 하는 배포 단계다. 실행 이미지에는 `scripts` 와 `drizzle` 이 없다.
@@ -483,7 +481,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 
 ## 빌드와 컨테이너
 
-- 결과물은 `output: 'standalone'` 이다. libsql 과 sharp 의 네이티브 파일은 저절로 들어간다. `process.cwd()` 로 읽는 OG 글꼴과 `vendor/keyboard-studio` 는 `next.config.ts` 의 `outputFileTracingIncludes` 에 경로를 적어야 들어간다. 그런 파일을 더하면 함께 적는다. 격리 설치의 심볼릭 링크 때문에 글꼴이 빠진 적이 있다.
+- 결과물은 `output: 'standalone'` 이다. sharp 의 네이티브 파일은 저절로 들어간다. `process.cwd()` 로 읽는 OG 글꼴과 `vendor/keyboard-studio` 는 `next.config.ts` 의 `outputFileTracingIncludes` 에 경로를 적어야 들어간다. 그런 파일을 더하면 함께 적는다. 격리 설치의 심볼릭 링크 때문에 글꼴이 빠진 적이 있다.
 - 빌드는 hub 와 DB 를 부르지 않는다. 데이터를 읽는 화면은 `connection()` 을 먼저 기다리고 조회 결과만 저장한다. `connection()` 없이 `fetch` 하면 빌드 때 화면이 만들어져 hub 가 꺼져 있을 때 빌드가 실패한다. 저장된 결과가 없을 때 hub 가 꺼져 있으면 그 화면은 500 이다.
 - 화면에 `generateStaticParams` 를 두면 빌드 때 만들지 않은 값의 응답도 저장된다. 404 도 주소마다 저장돼 다른 캐시를 밀어내므로 값이 정해져 있으면 `dynamicParams = false` 를 함께 둔다. scan-cropper 의 layout 이 그렇다.
 - 볼륨에는 최적화한 그림(`.next/cache/images`)만 두고 배포할 때 비우지 않는다. 상한은 512MB 다. `.next/cache` 전체를 볼륨에 두지 않는다. 이유는 아래 "컨테이너" 에 있다.
@@ -566,7 +564,6 @@ Turbopack 과 webpack 을 Next 16.4.6 의 standalone 빌드로 견주어 Turbopa
 
 - 공통 셸과 provider 는 쿠키와 저장 키 이름을 사이트에서 받는다. `sidebar_state`(iidx-rank, gumyo, rbms), `trip_sidebar_state`(trip), `iidx-rank-theme`, `rbms-theme`, `storage-locale` 을 바꾸지 않는다. 바꾸면 방문자의 설정이 사라진다. 쿠키는 도메인마다 나뉘므로 이름이 같아도 겹치지 않는다.
 - iidx-rank 의 방침은 쿠키와 저장 키 이름을 표로 공개한다. 이름을 바꾸면 방침도 고친다.
-- iidx-rank 의 인증 쿠키 이름은 바꾸지 않는다. 바꾸면 로그인이 모두 풀린다. 시험용 blog 와 iidx-rank 는 쿠키 이름이 같으므로 같은 브라우저로 함께 열지 않는다.
 - 방침에 적힌 호스팅과 통계 문구, 시행일은 도메인을 옮기는 날에 맞춰 고친다.
 
 ## 남은 결정
@@ -574,6 +571,5 @@ Turbopack 과 webpack 을 Next 16.4.6 의 standalone 빌드로 견주어 Turbopa
 | 정할 것 | 추천 |
 | --- | --- |
 | 이미지를 받을 레지스트리 | ghcr.io 의 비공개 패키지. 사용자가 먼저 비공개로 만들고 이 레포에 쓰기 권한을 준다 |
-| iidx-rank 의 곡 목록 동기화를 외부로 옮길지 | 서버 cron 을 유지한다 |
 
 사이트마다 정할 것은 [알려진 문제](../../quality-assurance/known-issues.md)의 "사용자가 정할 것" 에 있다.

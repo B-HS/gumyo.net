@@ -198,7 +198,6 @@ describe('로그인 API', () => {
     })
 
     test.each([
-        ['iidx.hyns.dev', '/sites/iidx-rank/api/auth/get-session'],
         ['trip.gumyo.net', '/sites/trip/api/auth/get-session'],
         ['badge.hyns.dev', '/sites/badge/api/auth/get-session'],
     ])('%s 는 자기 라우트로 간다', (host, expected) => {
@@ -284,9 +283,29 @@ describe('API 를 모두 hub 가 답하는 사이트', () => {
     })
 
     test('다른 사이트와 컨테이너의 상태 확인은 그대로다', () => {
-        expect(getRewrittenPath(send('iidx.hyns.dev', '/api/users'))).toBe('/sites/iidx-rank/api/users')
-        ;['iidx.hyns.dev', '127.0.0.1:3000', null].forEach((host) => {
+        expect(getRewrittenPath(send('luck.gumyo.net', '/api/lotto'))).toBe('/sites/luck/api/lotto')
+        ;['luck.gumyo.net', '127.0.0.1:3000', null].forEach((host) => {
             expect(send(host, '/api/health').headers.get('x-middleware-next')).toBe('1')
+        })
+    })
+})
+
+describe('iidx-rank 의 API', () => {
+    const FILE_PATH = 'files/board/3f2b8c1e-5a47-4d9e-9b3a-1c2d3e4f5a6b.png'
+
+    test.each([
+        ['저장된 글의 그림', `/api/${FILE_PATH}`, `/api/iidx/${FILE_PATH}`],
+        ['배포된 확장 프로그램의 세션', '/api/extension/session', '/api/iidx/extension/session'],
+        ['기록 가져오기', '/api/import/records', '/api/iidx/import/records'],
+        ['로그인', '/api/auth/get-session', '/api/iidx/auth/get-session'],
+        ['사용자 목록', '/api/users?page=2', '/api/iidx/users?page=2'],
+    ])('%s 은 언어를 거치지 않고 hub 로 간다', (_name, path, expected) => {
+        ;['iidx.hyns.dev', 'iidx-rank.localhost:3000'].forEach((host) => {
+            const response = send(host, path, { 'accept-language': 'ja' })
+
+            expect(getRewrittenUrl(response)).toBe(`http://hub.internal.test:9000${expected}`)
+            expect(response.headers.has('set-cookie')).toBe(false)
+            expectCommonHeaders(response)
         })
     })
 })

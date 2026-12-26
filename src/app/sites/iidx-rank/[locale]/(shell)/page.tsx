@@ -2,10 +2,11 @@ import { dehydrate, HydrationBoundary, type QueryClient } from '@tanstack/react-
 import { useTranslations } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { type FC, Suspense } from 'react'
+import { readSession } from '@entities/iidx-rank/auth/session.server'
 import { boardPostsQueryOptions, myBoardActivityQueryOptions } from '@entities/iidx-rank/board/board.query-options'
-import { getBoardPostList, getBoardViewer, getMyBoardActivity } from '@entities/iidx-rank/board/board.server'
+import { getBoardPostList, getMyBoardActivity } from '@entities/iidx-rank/board/board.server'
 import { catalogQueryOptions } from '@entities/iidx-rank/catalog/catalog.query-options'
-import { getCatalogForShell } from '@entities/iidx-rank/catalog/catalog.server'
+import { getCatalog } from '@entities/iidx-rank/catalog/catalog.server'
 import { checkerQueryOptions } from '@entities/iidx-rank/checker/checker.query-options'
 import { getChecker } from '@entities/iidx-rank/checker/checker.server'
 import { importStatusQueryOptions } from '@entities/iidx-rank/eamusement/eamusement.query-options'
@@ -14,8 +15,9 @@ import { myProfileQueryOptions, profileQueryOptions } from '@entities/iidx-rank/
 import { getMyProfile, getProfile } from '@entities/iidx-rank/profile/profile.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { HomeJsonLd } from '@features/iidx-rank/json-ld/home-json-ld'
-import { ApiError, isApiError, toLoggableError } from '@shared/api/api-error'
+import { ApiError } from '@shared/api/api-error'
 import { DASHBOARD_BOARD_PAGE } from '@shared/iidx-rank/constants/dashboard'
+import { logLoadFailure } from '@shared/iidx-rank/server/log-load-failure'
 import { createPageMetadata } from '@shared/lib/seo/create-page-metadata'
 import { getQueryClient } from '@shared/query/query-client'
 import { HomeDashboard } from '@widgets/iidx-rank/home-dashboard/home-dashboard'
@@ -27,18 +29,19 @@ const logFailure =
         try {
             return await load()
         } catch (error) {
-            if (!isApiError(error)) console.error('[iidx-rank] 홈의 자료를 미리 읽지 못했습니다.', toLoggableError(error))
+            logLoadFailure('홈의', error)
             throw error
         }
     }
 
-const requireProfile = <Data,>(profile: Data | null) => {
+const readProfile = async (handle: string) => {
+    const profile = await getProfile(handle)
     if (profile === null) throw new ApiError('NOT_FOUND')
     return profile
 }
 
-const prefetchOwnProfile = async (queryClient: QueryClient, userId: string) => {
-    const myProfileOptions = myProfileQueryOptions(logFailure(async () => requireProfile(await getMyProfile(userId))))
+const prefetchOwnProfile = async (queryClient: QueryClient) => {
+    const myProfileOptions = myProfileQueryOptions(logFailure(getMyProfile))
     await queryClient.prefetchQuery(myProfileOptions)
 
     const myProfile = queryClient.getQueryData(myProfileOptions.queryKey)
@@ -48,7 +51,7 @@ const prefetchOwnProfile = async (queryClient: QueryClient, userId: string) => {
     await queryClient.prefetchQuery(
         profileQueryOptions(
             handle,
-            logFailure(async () => requireProfile(await getProfile(handle, userId))),
+            logFailure(() => readProfile(handle)),
         ),
     )
 
@@ -56,36 +59,32 @@ const prefetchOwnProfile = async (queryClient: QueryClient, userId: string) => {
 }
 
 const HomeDashboardDataBoundary = async () => {
-    const viewer = await getBoardViewer()
+    const session = await readSession()
+    const userId = session?.user.id ?? null
     const queryClient = getQueryClient()
 
     const [initialProfile] = await Promise.all([
-        viewer ? prefetchOwnProfile(queryClient, viewer.id) : null,
-        queryClient.prefetchQuery(catalogQueryOptions(logFailure(getCatalogForShell))),
-        ...(viewer
+        userId === null ? null : prefetchOwnProfile(queryClient),
+        queryClient.prefetchQuery(catalogQueryOptions(logFailure(getCatalog))),
+        ...(userId === null
             ? [
-                  queryClient.prefetchQuery(
-                      checkerQueryOptions(
-                          viewer.id,
-                          logFailure(() => getChecker(viewer.id)),
-                      ),
-                  ),
-                  queryClient.prefetchQuery(importStatusQueryOptions(logFailure(() => getImportStatus(viewer.id)))),
-                  queryClient.prefetchQuery(myBoardActivityQueryOptions(logFailure(() => getMyBoardActivity(viewer)))),
-              ]
-            : [
                   queryClient.prefetchQuery(
                       boardPostsQueryOptions(
                           DASHBOARD_BOARD_PAGE,
-                          logFailure(() => getBoardPostList(null, DASHBOARD_BOARD_PAGE)),
+                          logFailure(() => getBoardPostList(DASHBOARD_BOARD_PAGE)),
                       ),
                   ),
+              ]
+            : [
+                  queryClient.prefetchQuery(checkerQueryOptions(userId, logFailure(getChecker))),
+                  queryClient.prefetchQuery(importStatusQueryOptions(logFailure(getImportStatus))),
+                  queryClient.prefetchQuery(myBoardActivityQueryOptions(logFailure(getMyBoardActivity))),
               ]),
     ])
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <HomeDashboard initialUserId={viewer?.id ?? null} initialProfile={initialProfile} />
+            <HomeDashboard initialUserId={userId} initialProfile={initialProfile} />
         </HydrationBoundary>
     )
 }

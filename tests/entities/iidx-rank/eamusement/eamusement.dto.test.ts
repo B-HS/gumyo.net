@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { ExtensionSessionSchema, ImportInputSchema, ImportResultSchema } from '@entities/iidx-rank/eamusement/eamusement.dto'
+import { ImportInputSchema, ImportResultSchema } from '@entities/iidx-rank/eamusement/eamusement.dto'
 import {
     IMPORT_CHANGES_LIMIT,
     IMPORT_MAX_CHARTS,
@@ -90,17 +90,6 @@ describe('rank-import v2 입력 스키마', () => {
     test('차트는 최대 건수까지만 허용합니다', () => {
         expect(isValid({ ...VALID_INPUT, charts: Array.from({ length: IMPORT_MAX_CHARTS }, () => CHART) })).toBe(true)
         expect(isValid({ ...VALID_INPUT, charts: Array.from({ length: IMPORT_MAX_CHARTS + 1 }, () => CHART) })).toBe(false)
-    })
-})
-
-describe('익스텐션 세션 응답 스키마', () => {
-    test('세션이 없으면 user가 null입니다', () => {
-        expect(ExtensionSessionSchema.parse({ user: null })).toEqual({ user: null })
-    })
-    test('id·name·handle 외의 필드는 응답에서 제거합니다', () => {
-        const user = { id: '3f2b8c1e-5a47-4d9e-9b3a-1c2d3e4f5a6b', name: '닉네임', handle: 'iidx_player' }
-
-        expect(ExtensionSessionSchema.parse({ user: { ...user, email: 'a@example.com', token: 'secret' } })).toEqual({ user })
     })
 })
 

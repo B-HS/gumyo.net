@@ -83,7 +83,9 @@
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
 - [ ] C12. trip, iidx-rank, luck 의 서버 코드를 hub 로 옮기고 이 앱은 API 만 부른다. LazyEnvironment 와 R-BMS 웹의 서버도 hub 로 합치고 R-BMS 의 화면은 이 앱의 사이트로 더한다. 도메인을 옮기기 전에 끝낸다. [결정](./acknowledge/2026-12-26-servers-into-hub.md) 연결부(`hubApiPrefix`, 쿠키와 세션 주소의 인자, nginx 예시)와 메일 설정의 Google 계정 연결은 넣었다. 사이트마다 옮길 때 켠다
     - [x] luck 이 hub 를 읽는다. DB, 외부 호출, 마이그레이션, `LUCK_TURSO_*` 를 뺐다. 바꾸기 전과 후의 공개 응답 143개가 같다. hub 에 자료를 복사하고 `luck` 을 켠 뒤에 배포한다. 새 회차가 저장되는 것을 볼 때까지 원본 앱의 배포, 환경변수, DB 를 남긴다. [확인할 것](./memory/sites/luck.md#도메인을-옮기기-전에-확인할-것)
-    - [x] rbms 를 16번째 사이트로 등록. 셸, 문구 세 언어, 스키마와 조회 함수까지다. 켠 사이트는 rbms 하나다
+    - [x] iidx-rank 의 조회와 저장이 hub 를 부른다. route 23개, DB, 저장소, 자체 인증, 마이그레이션, `IIDX_*` 환경변수, `@libsql/client` 를 뺐다. 비로그인, 회원, 관리자의 화면 24개가 바꾸기 전과 같다. [확인할 것](./memory/sites/iidx-rank.md#도메인을-옮기기-전에-확인할-것)
+    - [x] iidx-rank 의 로그인 화면: GitHub 와 Google 버튼, `/connect`, 설정의 로그인 수단, 고르지 않은 상태의 계정 칸, 새 실패 문구, 방침의 쿠키 이름과 제공자. 로컬 hub 와 가짜 제공자로 세 가지 사람의 흐름을 끝까지 했다. 실제 GitHub, Google, 배포된 확장으로는 도메인을 옮길 때 본다
+    - [x] rbms 를 16번째 사이트로 등록. 셸, 문구 세 언어, 스키마와 조회 함수까지다
     - [ ] rbms 의 화면 25개. 나누는 방법과 순서는 [사이트 문서](./memory/sites/rbms.md)의 "화면을 나눠 옮기기" 에 있다
 - [x] C9. 문서 통합 (U10). 옛 문서는 [커밋 `e6f6598`](./history/2026-12-23-monorepo-migration.md)에서 볼 수 있다
 - [x] C10. 합치기 전의 앱 11개와 공용 패키지, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)
@@ -110,7 +112,6 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 
 옛 앱의 문서에 있던 것 가운데 아직 하지 않은 일이다. 범위를 바꾸는 것은 먼저 묻는다.
 
-- [ ] iidx-rank: `board_post` 의 글쓴이 색인
 - [ ] iidx-rank: 글에 쓰이지 않는 그림의 정리. trip 에만 있다
 - [ ] iidx-rank: 개인정보처리방침에서 Vercel 과 방문 통계를 빼고 세 언어의 시행일을 함께 고치기. 도메인을 옮기는 날에 맞춘다
 - [ ] scan-cropper: 검색 엔진 소유 확인, 한국어와 일본어 문구의 원어민 검토, 실제 iPhone 확인
@@ -128,7 +129,7 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 
 1. 이 레포로 옮긴 뒤 원본 레포에 들어간 변경이 있는지 [원본 커밋 표](./history/2026-12-23-monorepo-migration.md)로 확인하고 옮긴다.
 2. hub 를 먼저 배포한다. 새 도메인이 hub 의 신뢰 출처와 로그인 뒤 돌아갈 주소에 있는지 본다.
-3. iidx-rank 와 trip 은 로그인 제공자의 콘솔에 콜백 주소를 등록하고 better-auth 의 기준 주소와 허용 출처를 확인한다. [로그인 문서](./memory/auth.md)
+3. trip 은 로그인 제공자의 콘솔에 콜백 주소를 등록하고 better-auth 의 기준 주소와 허용 출처를 확인한다. [로그인 문서](./memory/auth.md)
 4. badge 는 옛 `vercel.app` 주소로 그림을 부르는 README 를 먼저 바꾼다. 그 전에는 Vercel 프로젝트를 지우지 않는다.
 5. iidx-rank 는 개인정보처리방침의 문구와 시행일을 같은 날 바꾼다.
 6. 지금의 DNS 레코드를 레포 밖에 적어 둔다. 도메인을 옮기고 실제 로그인, 공유 카드, trip 의 인증 메일, 검색 엔진 등록을 확인한다. 되돌릴 때는 새 서버에서 그 도메인을 먼저 닫고, 옛 앱의 DB 계정과 정기 작업을 켠 뒤 적어 둔 레코드로 돌린다. 새 서버에 쓰기가 쌓였으면 되돌리기 전에 옮길 방법을 정한다.
@@ -137,7 +138,6 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 
 ### 확인되지 않은 점
 
-- iidx-rank 의 곡 목록 동기화도 외부로 옮길지. 정하기 전에는 서버 cron 으로 부른다.
 - 원본 레포에 `chore/cve-deps-<날짜>` 브랜치로 올라오던 의존성 보안 갱신. 이 레포에는 아직 없다. 만드는 쪽의 대상을 바꿔야 한다.
 
 ## 5. 나중에 정할 것
