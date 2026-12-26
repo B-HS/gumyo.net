@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import type { NextResponse } from 'next/server'
 import { withoutDom } from '@tests/support/without-dom'
 
@@ -17,6 +17,7 @@ Object.assign(process.env, {
 const { getRedirectUrl, getRewrittenUrl, isRewrite, unstable_doesMiddlewareMatch } = await import('next/experimental/testing/server')
 const { NextRequest } = await import('next/server')
 const { config, proxy } = await import('@proxy')
+const { SITE_PROXY_CONFIG } = await import('@shared/proxy/site-proxy-config')
 
 const SERVER_ORIGIN = 'http://localhost:3000'
 const NOT_FOUND_PATH = '/sites'
@@ -205,6 +206,57 @@ describe('로그인 API', () => {
     test('이름이 비슷한 주소는 넘기지 않는다', () => {
         expect(getRewrittenPath(send('blog.gumyo.net', '/api/authors'))).toBe('/sites/blog/api/authors')
         expect(getRewrittenPath(send('blog.gumyo.net', '/x/api/auth/y'))).toBe('/sites/blog/x/api/auth/y')
+    })
+})
+
+describe('API 를 모두 hub 가 답하는 사이트', () => {
+    const HUB_ORIGIN = 'http://hub.internal.test:9000'
+
+    beforeEach(() => {
+        SITE_PROXY_CONFIG.trip.hubApiPrefix = '/api/example'
+    })
+
+    afterEach(() => {
+        delete SITE_PROXY_CONFIG.trip.hubApiPrefix
+    })
+
+    test.each([
+        ['/api/v1/trips?page=2&q=%EA%B0%80', '/api/example/v1/trips?page=2&q=%EA%B0%80'],
+        ['/api/auth/callback/github?code=a', '/api/example/auth/callback/github?code=a'],
+        ['/api/health', '/api/example/health'],
+        ['/api/files/a.webp', '/api/example/files/a.webp'],
+        ['/api/v1/trips/', '/api/example/v1/trips/'],
+        ['/api/api/x', '/api/example/api/x'],
+    ])('%s 는 %s 로 넘긴다', (path, expected) => {
+        ;['trip.gumyo.net', 'trip.localhost:3000'].forEach((host) => {
+            const response = send(host, path)
+
+            expect(getRewrittenUrl(response)).toBe(`${HUB_ORIGIN}${expected}`)
+            expectCommonHeaders(response)
+        })
+    })
+
+    test.each([
+        '/api/../api/admin/users',
+        '/api/%2e%2e/api/admin/users',
+        '/api/x/../../api/admin/users',
+        '/api/..%2fadmin/users',
+        '/api//admin/users',
+    ])('%s 로도 접두사 밖의 주소를 부르지 못한다', (path) => {
+        expect(getRewrittenUrl(send('trip.gumyo.net', path))).toStartWith(`${HUB_ORIGIN}/api/example/`)
+    })
+
+    test('화면과 인코딩이 깨진 주소는 앱이 답한다', () => {
+        expect(getRewrittenPath(send('trip.gumyo.net', '/boards'))).toBe('/sites/trip/ko/boards')
+        expect(getRewrittenPath(send('trip.gumyo.net', '/apis'))).toBe('/sites/trip/ko/apis')
+        expect(getRewrittenPath(send('trip.gumyo.net', '/api/%E9'))).toBe(NOT_FOUND_PATH)
+    })
+
+    test('다른 사이트와 컨테이너의 상태 확인은 그대로다', () => {
+        expect(getRewrittenPath(send('iidx.hyns.dev', '/api/users'))).toBe('/sites/iidx-rank/api/users')
+        ;['iidx.hyns.dev', '127.0.0.1:3000', null].forEach((host) => {
+            expect(send(host, '/api/health').headers.get('x-middleware-next')).toBe('1')
+        })
     })
 })
 

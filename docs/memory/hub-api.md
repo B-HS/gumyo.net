@@ -19,6 +19,7 @@
 - 공개 조회에 쿠키를 싣지 않는다. 관리자의 쿠키가 있으면 hub 가 초안과 숨긴 글까지 주고, 그 응답이 모두에게 저장된다.
 - 운영의 공개 주소는 `https://api.gumyo.net` 이다. 옛 문서의 `hub.gumyo.net` 은 쓰지 않는 값이다. 개발의 기본값은 `http://localhost:9999` 이고, 운영에서 `NEXT_PUBLIC_HUB_API_URL` 이 없으면 오류가 난다.
 - 서버는 `HUB_API_URL` 의 내부 주소로 부른다. 방문자의 주소를 `X-Forwarded-For` 로 넘기기 위해서다. 공개 주소로 부르면 이 값이 앱 서버의 주소로 바뀌어 모든 방문자가 한도 하나를 나눠 쓴다.
+- 경로에 끼우는 글자 id 는 `createPathIdSchema` 로 검사하고 `encodeURIComponent` 로 감싼다. 인코딩만 하면 `..` 이 그대로 남아 다른 주소를 부른다. 숫자 id 는 `entityIdSchema` 로 검사한다.
 - 새 화면이 읽는 필드는 hub 에 먼저 있어야 한다. 스키마가 엄격해서 옛 hub 를 부르면 화면이 실패한다. hub 를 먼저 배포한다.
 
 ## 응답

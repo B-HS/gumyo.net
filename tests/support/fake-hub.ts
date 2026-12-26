@@ -13,8 +13,7 @@ export const PAGINATION = { page: 1, limit: 20, total: 1, totalPages: 1 }
 
 mock.module('next/cache', () => ({ updateTag }))
 mock.module('next/headers', () => ({
-    cookies: async () => ({ getAll: () => [{ name: 'better-auth.session_token', value: 'token' }] }),
-    headers: async () => new Headers({ 'X-Forwarded-For': VISITOR_ADDRESS }),
+    headers: async () => new Headers({ 'Cookie': LOGIN_COOKIE, 'X-Forwarded-For': VISITOR_ADDRESS }),
 }))
 
 /**

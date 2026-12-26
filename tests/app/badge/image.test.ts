@@ -17,7 +17,6 @@ const HUB_HEADERS = {
 }
 
 mock.module('next/headers', () => ({
-    cookies: async () => ({ getAll: () => [] }),
     headers: async () => new Headers({ 'X-Forwarded-For': VISITOR_ADDRESS }),
 }))
 

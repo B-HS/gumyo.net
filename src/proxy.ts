@@ -9,6 +9,7 @@ import { findSiteByHost, isProductionHost } from '@shared/server/site-origin'
 
 const HEALTH_PATH = '/api/health'
 const ROUTE_HANDLER_PATH = /^\/(?:api|og)(?:\/|$)/
+const API_ROOT = /^\/api(?=\/)/
 const HUB_AUTH_PATH = /^\/api\/auth(?:\/|$)/
 const OUTER_SLASHES = /^\/+|\/+$/g
 const PERMANENT_REDIRECT = 308
@@ -52,9 +53,20 @@ const getSiteHeaders = (request: NextRequest, site: SiteId, host: string, nonce:
 
 const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHeaders: Record<string, string>) => {
     const { pathname, search } = request.nextUrl
-    const { dottedPagePattern, hasNonce = false, isHubAuthForwarded = false, resolveLocale, rewrites = [], session } = SITE_PROXY_CONFIG[site]
+    const {
+        dottedPagePattern,
+        hasNonce = false,
+        hubApiPrefix,
+        isHubAuthForwarded = false,
+        resolveLocale,
+        rewrites = [],
+        session,
+    } = SITE_PROXY_CONFIG[site]
 
     if (pathname === SITES_ROOT || pathname.startsWith(`${SITES_ROOT}/`) || !isDecodable(pathname)) return rewriteToNotFound(request)
+    if (hubApiPrefix !== undefined && API_ROOT.test(pathname)) {
+        return NextResponse.rewrite(createServerHubUrl(`${pathname.replace(API_ROOT, hubApiPrefix)}${search}`))
+    }
     if (pathname !== '/' && pathname.endsWith('/')) {
         return NextResponse.redirect(createUrl(request, `/${pathname.replace(OUTER_SLASHES, '')}`), PERMANENT_REDIRECT)
     }
@@ -91,10 +103,11 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
 export const proxy = (request: NextRequest) => {
     const { pathname } = request.nextUrl
     const host = request.headers.get('host')
-    const isInternalFileRequest = host === null && pathname.includes('.')
-    if (pathname === HEALTH_PATH || isInternalFileRequest) return withHeaders(NextResponse.next(), COMMON_SECURITY_HEADERS)
-
     const site = host === null ? null : findSiteByHost(host)
+    const isHealthRequest = pathname === HEALTH_PATH && (site === null || SITE_PROXY_CONFIG[site].hubApiPrefix === undefined)
+    const isInternalFileRequest = host === null && pathname.includes('.')
+    if (isHealthRequest || isInternalFileRequest) return withHeaders(NextResponse.next(), COMMON_SECURITY_HEADERS)
+
     if (host === null || site === null) return withHeaders(rewriteToNotFound(request), COMMON_SECURITY_HEADERS)
 
     const nonce = createNonce()
