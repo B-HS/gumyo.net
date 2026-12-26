@@ -51,8 +51,6 @@ export const REPORT_STATUSES = ['open', 'hidden', 'dismissed', 'banned'] as cons
 export const REPORT_TARGET_ID_MAX_LENGTH = 36
 export const REPORT_MEMO_MAX_LENGTH = 500
 
-export const PAGE_SIZE = 20
-
 export const POST_TITLE_MAX_LENGTH = 120
 export const COMMENT_BODY_MAX_LENGTH = 2000
 export const SEARCH_QUERY_MAX_LENGTH = 80

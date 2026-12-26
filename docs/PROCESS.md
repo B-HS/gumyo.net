@@ -89,7 +89,7 @@
     - [x] trip 의 홈, 게시판, 신고, 프로필, AI, 토큰, 관리자 화면. Server Action 25개와 조회, 세션 읽기가 hub 를 부른다. AI 의 실행과 쓰지 않는 그림의 정리는 hub 의 정기 작업이 맡는다. AI 패키지 넷과 `TRIP_APP_ENCRYPTION_KEY`, `TRIP_AI_PROVIDER_MOCK` 을 뺐다
     - [x] trip 의 로그인, 처음 온 사람의 화면(`/welcome`), 공개 API v1, 정기 작업. `/api/*` 를 모두 hub 가 답한다. 앱의 route 21개, DB, better-auth, 저장소, 메일, `drizzle/trip`, `scripts/trip`, 메일 Worker, `TRIP_*` 16개를 뺐다. [검증 목록](./quality-assurance/trip.md)을 실제 hub 로 확인했다
     - [ ] trip 을 배포하기 전에 **약관과 방침의 버전을 올린다.** 문구를 계정 합치기에 맞게 고쳤지만 버전은 hub 가 아는 값(`2026-09-12`) 그대로다. `src/shared/trip/constants/legal.ts` 와 hub 의 같은 값을 배포하는 날로 함께 바꾼다. 다르면 아무도 프로필을 만들지 못한다
-    - [ ] 두 사이트가 함께 쓰던 서버 코드를 뺀다: `naver` 와 `naver-icon.tsx`, `create-auth-route.ts`, `create-session-reader.ts`, `trusted-origin.ts`, `cron-auth.ts`, `object-storage.ts`, `store-uploaded-image.server.ts`, `use-hub-sign-in.ts` 의 두 벌
+    - [x] 두 사이트가 함께 쓰던 서버 코드를 뺐다. 인증 서버, 저장소, 정기 작업, 출처 검사의 공통 파일과 시험, 네이버 로그인, DB 오류를 줄여 적던 함수, 패키지 다섯을 지웠다. `use-hub-sign-in.ts` 는 하나로 합쳤다. nginx 예시에서 hub 로 옮긴 주소의 본문 상한도 뺐다
     - [x] rbms 를 16번째 사이트로 등록. 셸, 문구 세 언어, 스키마와 조회 함수까지다
     - [x] rbms 의 화면이 함께 쓰는 조각과 로컬 확인 도구의 역할, 시험 자료
     - [ ] rbms 의 화면 25개. 나누는 방법과 순서는 [사이트 문서](./memory/sites/rbms.md)의 "화면을 나눠 옮기기" 에 있다

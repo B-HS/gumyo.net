@@ -19,7 +19,7 @@ export const MAIL_ERROR_MESSAGE = {
     MAIL_PROVIDER_ERROR: '메일 서버에 연결하지 못했습니다. 이유는 동기화 기록에 있습니다.',
 } as const
 
-export const mailProviderSchema = z.enum(MAIL_PROVIDERS)
+const mailProviderSchema = z.enum(MAIL_PROVIDERS)
 export const mailAccountSyncStatusSchema = z.enum(MAIL_ACCOUNT_SYNC_STATUSES)
 
 const portSchema = z.number().int().positive()

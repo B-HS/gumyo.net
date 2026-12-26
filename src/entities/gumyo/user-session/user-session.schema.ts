@@ -2,9 +2,9 @@ import { z } from 'zod'
 import { createApiDataSchema, createApiPageSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import { createEnumParam, pageParam, SORT_ORDERS, textParam } from '@shared/gumyo/lib/list-query'
 
-export const USER_SESSION_STATES = ['active', 'expired', 'all'] as const
+const USER_SESSION_STATES = ['active', 'expired', 'all'] as const
 
-export const USER_SESSION_SORTS = ['createdAt', 'updatedAt', 'expiresAt'] as const
+const USER_SESSION_SORTS = ['createdAt', 'updatedAt', 'expiresAt'] as const
 
 /** Without `state` the hub answers only the sessions that still work. */
 export const userSessionListQuerySchema = z.object({

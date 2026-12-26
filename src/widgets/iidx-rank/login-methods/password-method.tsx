@@ -16,17 +16,17 @@ type PasswordMethodProps = {
     viewerId: string
     email: string | null
     hasPassword: boolean
-    /** Only somebody who came from GitHub or Google can set another password. */
-    canChange: boolean
+    /** The `mark` of somebody who came from GitHub or Google. Only they can set another password. */
+    hubMark: string | null
 }
 
-export const PasswordMethod: FC<PasswordMethodProps> = ({ viewerId, email, hasPassword, canChange }) => {
+export const PasswordMethod: FC<PasswordMethodProps> = ({ viewerId, email, hasPassword, hubMark }) => {
     const inputRef = useRef<HTMLInputElement>(null)
     const [isOpen, setIsOpen] = useState(false)
     const [needsRecentSignIn, setNeedsRecentSignIn] = useState(false)
 
     const t = useTranslations()
-    const changePassword = useChangePassword(viewerId)
+    const changePassword = useChangePassword(viewerId, hubMark)
 
     const failure = changePassword.error && getAccountErrorMessage(changePassword.error)
     const label = t(hasPassword ? 'account.passwordChange' : 'account.passwordSet')
@@ -57,7 +57,7 @@ export const PasswordMethod: FC<PasswordMethodProps> = ({ viewerId, email, hasPa
             title={t('account.passwordMethod')}
             value={email ?? t('account.methodUnused')}
             description={email !== null && !hasPassword ? t('account.passwordMissing') : undefined}>
-            {canChange && email !== null ? (
+            {hubMark !== null && email !== null ? (
                 <Button type='button' variant='outline' size='sm' onClick={openForm}>
                     {label}
                 </Button>

@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, type Mock, spyOn, test } from 'bun:test'
 import { inspect } from 'node:util'
-import { DrizzleQueryError } from 'drizzle-orm'
 import { z } from 'zod'
 import {
     ApiError,
@@ -11,7 +10,6 @@ import {
     getServerMessage,
     isApiError,
     toApiError,
-    toLoggableError,
     toNetworkError,
 } from '@shared/api/api-error'
 
@@ -108,41 +106,6 @@ describe('describeApiError', () => {
     })
 })
 
-describe('toLoggableError', () => {
-    const EMAIL = 'visitor@example.com'
-    const QUERY = 'insert into `user` (`id`, `email`) values (?, ?)'
-    const createQueryError = () => {
-        const cause = Object.assign(new Error(`Duplicate entry '${EMAIL}' for key 'email'`), { code: 'ER_DUP_ENTRY', sql: `values ('${EMAIL}')` })
-        return new DrizzleQueryError(QUERY, ['u1', `${EMAIL}\n    at ${EMAIL}`], cause)
-    }
-
-    test.each([
-        ['DB 오류', createQueryError],
-        ['DB 오류가 원인인 오류', () => new Error(`${EMAIL} 을 저장하지 못했다`, { cause: createQueryError() })],
-    ])('%s 에서 저장하던 값을 빼고 쿼리, 원인의 코드, 스택의 위치를 남긴다', (_name, createError) => {
-        const text = inspect(toLoggableError(createError()), { depth: null })
-
-        expect(text).not.toContain(EMAIL)
-        expect(text).toContain(QUERY)
-        expect(text).toContain('ER_DUP_ENTRY')
-        expect(text).toContain(import.meta.file)
-    })
-
-    test('원인이 자기 자신을 가리켜도 끝난다', () => {
-        const error = createQueryError()
-        error.cause = error
-
-        expect(toLoggableError(error)).toHaveLength(1)
-    })
-
-    test('DB 오류가 아니면 그대로 돌려준다', () => {
-        const error = new TypeError('boom', { cause: new Error('원인') })
-
-        expect(toLoggableError(error)).toBe(error)
-        expect(toLoggableError('boom')).toBe('boom')
-    })
-})
-
 describe('toNetworkError', () => {
     test('연결 실패는 NETWORK 와 상태 0 이다', () => {
         expect(toNetworkError(new TypeError('fetch failed'))).toMatchObject({ name: 'ApiError', code: 'NETWORK', status: 0 })
@@ -191,12 +154,5 @@ describe('toApiError', () => {
 
         expect(toApiError(error)).toMatchObject({ code: 'INTERNAL_ERROR', message: 'INTERNAL_ERROR', status: 500 })
         expect(consoleError.mock.calls[0]).toContain(error)
-    })
-
-    test('DB 오류를 기록할 때 저장하던 값을 넣지 않는다', () => {
-        toApiError(new DrizzleQueryError('select * from `session` where `token` = ?', ['SESSION-TOKEN']))
-
-        expect(consoleError).toHaveBeenCalledTimes(1)
-        expect(inspect(consoleError.mock.calls, { depth: null })).not.toContain('SESSION-TOKEN')
     })
 })

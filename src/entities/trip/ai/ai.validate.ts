@@ -42,7 +42,7 @@ export const aiJobErrorCodeSchema = z
     .catch('AI_JOB_FAILED')
 
 export const aiProviderSchema = z.enum(AI_PROVIDERS)
-export const aiReasoningEffortSchema = z.enum(AI_REASONING_EFFORTS)
+const aiReasoningEffortSchema = z.enum(AI_REASONING_EFFORTS)
 
 export const aiKeyInputSchema = z.object({ provider: aiProviderSchema, key: z.string().trim().min(AI_KEY_MIN_LENGTH).max(AI_KEY_MAX_LENGTH) })
 
@@ -82,7 +82,7 @@ export const aiProposalChangeSchema = z.object({
     kindId: z.string().optional().catch(undefined),
 })
 
-export const aiProposalChangeListSchema = z.array(aiProposalChangeSchema)
+const aiProposalChangeListSchema = z.array(aiProposalChangeSchema)
 
 export const aiKeyStatusSchema = z.object({ provider: aiProviderSchema, hint: z.string() })
 

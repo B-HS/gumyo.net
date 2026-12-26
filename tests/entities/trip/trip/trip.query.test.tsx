@@ -93,27 +93,24 @@ describe('여행의 저장', () => {
             queryClient.setQueryData(TRIP.DETAIL(TRIP_ID), detail)
             await act(mutate)
         }
-        const { saveFlightsAction, importTripAction, reorderDaysAction, deleteTripAction } = tripActions
-        const usedActions = [saveFlightsAction, importTripAction, reorderDaysAction, deleteTripAction]
+        const { saveFlightsAction, importTripAction, reorderDaysAction } = tripActions
+        const usedActions = [saveFlightsAction, importTripAction, reorderDaysAction]
         usedActions.forEach((action) => action.mockResolvedValue(createSuccessBody({ id: TRIP_ID })))
         const template = { title: '오사카', destination: '오사카', startDate: '2026-10-01', endDate: '2026-10-07' }
         const hooks = renderQueryHook(() => ({
             save: useSaveFlights(TRIP_ID),
             replace: useImportTrip(TRIP_ID),
             reorder: useReorderDays(TRIP_ID),
-            remove: useDeleteTrip(),
         }))
 
         await run(() => hooks.current.save.mutateAsync([]))
         await run(() => hooks.current.replace.mutateAsync(template))
         await run(() => hooks.current.reorder.mutateAsync([]))
-        await run(() => hooks.current.remove.mutateAsync(TRIP_ID))
 
         expect(usedActions.map(({ mock: { calls } }) => calls)).toEqual([
             [[TRIP_ID, [], isPublic]],
             [[TRIP_ID, template, isPublic]],
             [[TRIP_ID, [], isPublic]],
-            [[TRIP_ID, isPublic]],
         ])
     })
 
@@ -134,7 +131,7 @@ describe('여행의 저장', () => {
         tripActions.deleteTripAction.mockResolvedValue(createSuccessBody({ id: TRIP_ID }))
         const remove = renderQueryHook(() => useDeleteTrip())
 
-        await act(() => remove.current.mutateAsync(TRIP_ID))
+        await act(() => remove.current.mutateAsync({ id: TRIP_ID, isPublic: false }))
         expect(removed.map((queryKey) => queryClient.getQueryData(queryKey))).toEqual(removed.map(() => undefined))
         expect(queryClient.getQueryData(kept)).toBeDefined()
     })

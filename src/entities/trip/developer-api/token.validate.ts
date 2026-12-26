@@ -7,7 +7,7 @@ const LABEL_MESSAGE: MessageKey = 'error.invalidApiTokenLabel'
 const SCOPES_MESSAGE: MessageKey = 'error.invalidApiTokenScopes'
 const EXPIRY_MESSAGE: MessageKey = 'error.invalidApiTokenExpiry'
 
-export const apiTokenSchema = z.object({
+const apiTokenSchema = z.object({
     id: z.string(),
     tokenPrefix: z.string(),
     tokenLast4: z.string(),

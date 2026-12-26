@@ -15,7 +15,7 @@ const FNV_PRIME = 0x01000193
 
 export type SiteOgSource = Pick<SiteSettings, 'profile' | 'githubHref'>
 
-export const OG_IMAGE_VARIANTS = ['card', 'wide', 'standard', 'square'] as const
+const OG_IMAGE_VARIANTS = ['card', 'wide', 'standard', 'square'] as const
 
 type OgImageVariant = (typeof OG_IMAGE_VARIANTS)[number]
 
@@ -53,7 +53,7 @@ const createSiteOgVersion = ({ profile, githubHref }: SiteOgSource) => {
     return hash.toString(OG_VERSION_RADIX)
 }
 
-export const buildSiteOgUrl = (source: SiteOgSource) => getBlogUrl(`/og/site?v=${createSiteOgVersion(source)}`)
+const buildSiteOgUrl = (source: SiteOgSource) => getBlogUrl(`/og/site?v=${createSiteOgVersion(source)}`)
 
 export const createSiteOgImage = (alt: string, source: SiteOgSource) => ({ url: buildSiteOgUrl(source), ...SITE_OG_IMAGE_SIZE, alt })
 

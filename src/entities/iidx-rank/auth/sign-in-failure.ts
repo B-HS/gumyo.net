@@ -8,13 +8,21 @@ export type SignInFailure = AuthFailure & { retryAfter?: unknown }
 const SECONDS_PER_MINUTE = 60
 const TOO_MANY_ATTEMPTS_CODE = 'TOO_MANY_ATTEMPTS'
 const BANNED_USER_CODE = 'BANNED_USER'
-const COOKIES_BLOCKED_CODE = 'cookies_blocked'
 
 const KEY = {
     BANNED_USER: 'auth.errors.BANNED_USER',
     COOKIES_BLOCKED: 'auth.errors.COOKIES_BLOCKED',
     TOO_MANY_ATTEMPTS: 'auth.errors.TOO_MANY_ATTEMPTS',
 } as const
+
+const KEY_BY_RETURN_CODE = new Map(
+    Object.entries({
+        BANNED_USER: KEY.BANNED_USER,
+        cookies_blocked: KEY.COOKIES_BLOCKED,
+        too_many_requests: 'auth.errors.RATE_LIMITED',
+        internal_error: 'auth.errors.SERVICE_UNAVAILABLE',
+    } as const),
+)
 
 const retryAfterSchema = z.number().positive()
 
@@ -41,9 +49,4 @@ export const getSignInFailureMessage = (failure: SignInFailure) => {
 }
 
 /** Picks the message key for the reason that the hub adds to the address when somebody comes back without being signed in. */
-export const getReturnErrorKey = (code: string) => {
-    if (code === BANNED_USER_CODE) return KEY.BANNED_USER
-    if (code === COOKIES_BLOCKED_CODE) return KEY.COOKIES_BLOCKED
-
-    return getSocialAuthErrorKey(code)
-}
+export const getReturnErrorKey = (code: string) => KEY_BY_RETURN_CODE.get(code) ?? getSocialAuthErrorKey(code)

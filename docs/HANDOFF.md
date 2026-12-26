@@ -43,10 +43,10 @@ hub 와 함께 시험할 때:
 
 ## 7. 새 컴퓨터에서 시작하기
 
-1. Bun 1.4.5 이상을 설치한다. hub 나 DB 를 함께 띄우려면 Docker 와 Rust 도 필요하다.
+1. Bun 1.4.5 이상을 설치한다. hub 를 함께 띄우려면 Docker 와 Rust 도 필요하다.
 2. `git clone -b dev https://github.com/B-HS/gumyo.net` 으로 받고 `bun install` 을 실행한다.
 3. `bun run check:imports` 가 통과하면 설치가 끝난 것이다.
-4. `bun run dev` 를 실행하고 `http://<사이트>.localhost:3000` 으로 연다. 환경변수가 필요한 사이트는 [환경변수 문서](./memory/environment.md)를 본다. 기존 `.env` 를 그대로 옮기면 운영 DB 에 연결될 수 있으므로 띄우기 전에 주소를 확인한다.
+4. `bun run dev` 를 실행하고 `http://<사이트>.localhost:3000` 으로 연다. 환경변수가 필요한 사이트는 [환경변수 문서](./memory/environment.md)를 본다. 기존 `.env` 를 그대로 옮기면 운영 hub 에 연결될 수 있으므로 띄우기 전에 주소를 확인한다.
 5. hub 와 함께 보거나 옛 앱과 비교할 때는 [local-hub](./utils/local-hub/README.md) 를 따른다. 옛 앱은 커밋 `3ceb6e3` 을 [따로 받은 폴더](./memory/development-pitfalls.md)에서 띄운다.
 
 ## 8. 문서 지도
@@ -67,7 +67,7 @@ hub 와 함께 시험할 때:
 | [memory/react-forms.md](./memory/react-forms.md), [frontend-pitfalls.md](./memory/frontend-pitfalls.md), [shared-code.md](./memory/shared-code.md) | 폼, 화면에서 막혔던 점, 공통 조각을 쓸 때 주의할 점 |
 | [memory/rich-text.md](./memory/rich-text.md), [file-upload.md](./memory/file-upload.md) | 본문의 저장과 표시, 파일 올리기 |
 | [memory/i18n.md](./memory/i18n.md), [seo.md](./memory/seo.md) | 언어와 문구, 검색 노출 |
-| [memory/development-pitfalls.md](./memory/development-pitfalls.md) | 설치, 실행, DB, 브라우저 확인에서 막혔던 점 |
+| [memory/development-pitfalls.md](./memory/development-pitfalls.md) | 설치, 실행, 시험, 브라우저 확인에서 막혔던 점 |
 | [memory/single-app](./memory/single-app/README.md) | 폴더와 파일의 이름, 화면 기준, 직접 만든 조각, 관리 화면, hub API 의 입력과 출력, trender 의 데이터 이전 |
 | [quality-assurance](./quality-assurance) | [알려진 문제](./quality-assurance/known-issues.md), [검증](./quality-assurance/verification.md), [보안 요구사항](./quality-assurance/security.md), 점검 기록 |
 | [bug](./bug), [feedback](./feedback) | 버그의 원인과 해결, 사용자 지적 |

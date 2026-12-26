@@ -11,7 +11,7 @@ export const UPLOAD_RULE = {
 
 export const UPLOAD_IMAGE_ACCEPT = UPLOAD_RULE.mimeTypes.join(',')
 
-export const UPLOAD_KINDS = ['booking', 'avatar', 'banner', 'post'] as const
+const UPLOAD_KINDS = ['booking', 'avatar', 'banner', 'post'] as const
 export type UploadKind = (typeof UPLOAD_KINDS)[number]
 
 export const UPLOAD_ATTACHMENT_KINDS = ['image', 'link'] as const

@@ -14,15 +14,15 @@ import {
     IMPORT_VERSION,
 } from '@shared/iidx-rank/constants/eamusement'
 
-export const IMPORT_DIFFICULTIES = ['B', 'N', 'H', 'A', 'L'] as const
-export const IMPORT_CHANNELS = ['extension', 'file'] as const
+const IMPORT_DIFFICULTIES = ['B', 'N', 'H', 'A', 'L'] as const
+const IMPORT_CHANNELS = ['extension', 'file'] as const
 export const NOTES_RADAR_AXES = ['NOTES', 'CHORD', 'PEAK', 'CHARGE', 'SCRATCH', 'SOF-LAN'] as const
 
 const PlayerTextSchema = z.string().max(IMPORT_PLAYER_TEXT_MAX_LENGTH).nullable()
 const CountSchema = z.number().int().nonnegative()
 const NotesRadarAxisSchema = z.number().nonnegative().nullable()
 
-export const ImportChannelSchema = z.enum(IMPORT_CHANNELS)
+const ImportChannelSchema = z.enum(IMPORT_CHANNELS)
 export type ImportChannel = z.infer<typeof ImportChannelSchema>
 
 export const EXTENSION_IMPORT_CHANNEL = 'extension' satisfies ImportChannel
@@ -46,7 +46,7 @@ export const NotesRadarSchema = z.strictObject({
 })
 export type NotesRadar = z.infer<typeof NotesRadarSchema>
 
-export const ImportChartSchema = z.strictObject({
+const ImportChartSchema = z.strictObject({
     chartId: ChartSchema.shape.id,
     title: z.string().min(1).max(IMPORT_TITLE_MAX_LENGTH),
     difficulty: z.enum(IMPORT_DIFFICULTIES),
@@ -69,9 +69,9 @@ export const ImportInputSchema = z.strictObject({
 })
 export type ImportInput = z.infer<typeof ImportInputSchema>
 
-export const ImportUnmatchedChartSchema = ImportChartSchema.pick({ title: true, difficulty: true })
+const ImportUnmatchedChartSchema = ImportChartSchema.pick({ title: true, difficulty: true })
 
-export const ImportChangeSchema = z.object({
+const ImportChangeSchema = z.object({
     chartId: ImportChartSchema.shape.chartId,
     previousLamp: ImportChartSchema.shape.lamp.nullable(),
     lamp: ImportChartSchema.shape.lamp,

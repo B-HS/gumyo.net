@@ -4,7 +4,7 @@ import type { Connection } from '@entities/iidx-rank/account/account.dto'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
-const HUB = { name: '홍길동', email: 'pl***@example.test' }
+const HUB = { name: '홍길동', email: 'pl***@example.test', mark: '0123456789abcdef0123456789abcdef' }
 const ACCOUNT = { handle: 'player', email: null, hasPassword: false, linkedAt: null, isEmpty: false }
 
 class Redirected extends Error {}

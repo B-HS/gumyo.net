@@ -1,4 +1,4 @@
-export const GLOBE_VARIANTS = ['hero', 'panel', 'mini'] as const
+const GLOBE_VARIANTS = ['hero', 'panel', 'mini'] as const
 
 export type GlobeVariant = (typeof GLOBE_VARIANTS)[number]
 

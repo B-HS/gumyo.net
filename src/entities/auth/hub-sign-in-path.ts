@@ -1,7 +1,8 @@
+import type { SocialProvider } from '@shared/constants/auth'
 import { createSearch } from '@shared/lib/search-params'
 
 type HubSignInOptions = {
-    provider: 'github' | 'google'
+    provider: SocialProvider
     nextPath: string
     /** Goes through the provider although the visitor is signed in, for changes that need a recent sign-in. */
     isFresh?: boolean

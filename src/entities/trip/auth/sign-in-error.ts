@@ -6,6 +6,8 @@ const KEY_BY_HUB_CODE = new Map(
         BANNED_USER: 'auth.errors.BANNED_USER',
         cookies_blocked: 'auth.errors.COOKIES_BLOCKED',
         state_mismatch: 'auth.errors.COOKIES_BLOCKED',
+        too_many_requests: 'auth.errors.RATE_LIMITED',
+        internal_error: 'auth.errors.SERVICE_UNAVAILABLE',
     } as const),
 )
 

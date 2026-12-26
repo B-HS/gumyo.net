@@ -204,7 +204,7 @@ describe('세션', () => {
 })
 
 describe('고른 계정', () => {
-    const HUB = { name: '홍길동', email: 'pl***@example.test' }
+    const HUB = { name: '홍길동', email: 'pl***@example.test', mark: '0123456789abcdef0123456789abcdef' }
     const ACCOUNT = { handle: 'player', email: null, hasPassword: false, linkedAt: '2026-12-26T00:00:00.000Z', isEmpty: true }
 
     test('보는 사람으로 읽고, 고르지 않은 hub 사용자만 셸에 알린다', async () => {

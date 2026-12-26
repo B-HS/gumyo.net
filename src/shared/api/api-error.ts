@@ -24,7 +24,6 @@ export type ApiErrorDetails = Record<string, unknown>
 
 const STATUS_BY_CODE = new Map<string, number>(Object.entries(COMMON_ERROR_STATUS))
 const ABORT_ERROR_NAME = 'AbortError'
-const STACK_FRAME_PATTERN = /^\s*at /
 const SYSTEM_CODE_PATTERN = /^\w{1,64}$/
 
 type ErrorMessage = string | ((details: ApiErrorDetails | undefined) => string)
@@ -127,30 +126,6 @@ export const toNetworkError = (error: unknown) =>
 /** Words a failure for the server log: its code, its status and the cause of a failed connection, without the text of the server. */
 export const describeApiError = ({ code, status, cause }: ApiError) => `${code} (${status})${typeof cause === 'string' ? `: ${cause}` : ''}`
 
-const readStackFrames = ({ message, stack = '' }: Error) =>
-    stack
-        .replace(message, '')
-        .split('\n')
-        .filter((line) => STACK_FRAME_PATTERN.test(line))
-        .join('\n')
-
-const omitQueryValues = (error: Error) => ({
-    name: error.name,
-    ...('code' in error && { code: error.code }),
-    ...('query' in error && { query: error.query }),
-    stack: readStackFrames(error),
-})
-
-/**
- * Prepares an error for the server log. The message, the stack and the `params` of a failed database query hold the values that were being saved,
- * such as an email or a session token. When the error or one of its causes is such a failure, only the names, the codes, the query text and the stack positions stay.
- * @param error - the thrown value, returned as it is when no query failed
- */
-export const toLoggableError = (error: unknown) => {
-    const errors = listCauses(error)
-    return errors.some((item) => 'params' in item) ? errors.map(omitQueryValues) : error
-}
-
 /**
  * Turns anything thrown while handling a request into an `ApiError`. Unknown errors are logged and lose their original text.
  * Call `unstable_rethrow` first, because `redirect` and `notFound` are thrown as errors too.
@@ -160,6 +135,6 @@ export const toApiError = (error: unknown) => {
     if (isApiError(error)) return error
     if (error instanceof z.ZodError) return new ApiError('VALIDATION_ERROR', error.issues[0]?.message)
 
-    console.error('[api] 예상하지 못한 오류', toLoggableError(error))
+    console.error('[api] 예상하지 못한 오류', error)
     return new ApiError('INTERNAL_ERROR')
 }

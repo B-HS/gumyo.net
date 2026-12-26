@@ -49,7 +49,7 @@ export type FlightDirection = (typeof FLIGHT_DIRECTIONS)[number]
 export const TRIP_VIEWS = ['itinerary', 'bookings', 'info'] as const
 export type TripView = (typeof TRIP_VIEWS)[number]
 
-export const GOOGLE_MAPS_SEARCH_URL = 'https://www.google.com/maps/search/?api=1&query='
+const GOOGLE_MAPS_SEARCH_URL = 'https://www.google.com/maps/search/?api=1&query='
 
 export const buildMapUrl = (query: string) => `${GOOGLE_MAPS_SEARCH_URL}${encodeURIComponent(query)}`
 

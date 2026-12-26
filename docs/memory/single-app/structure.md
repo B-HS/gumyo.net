@@ -4,7 +4,7 @@
 
 ## 사이트 표
 
-코드의 표는 `src/shared/constants/site.ts` 하나다. `proxy.ts`, 메타데이터, 요청 출처 검사가 모두 여기서 읽는다.
+코드의 표는 `src/shared/constants/site.ts` 하나다. `proxy.ts` 와 메타데이터가 여기서 읽는다.
 
 | 폴더 이름 | 운영 호스트 | 개발 호스트 | 환경변수 접두사 |
 | --- | --- | --- | --- |
@@ -60,7 +60,7 @@
 | `docs/utils/visual-qa/` | 화면 점검 도구 |
 | `docs/utils/site-check/` | 띄운 서버의 사이트별 응답과 브라우저 오류 검사 |
 
-- 사이트 하나만 다루는 명령은 뒤에 사이트 이름을 붙인다. 예: `db:migrate:iidx-rank`. 공통 명령은 `check:imports`, `check:env` 처럼 사이트 이름이 없다.
+- 사이트 하나만 다루는 명령을 만들면 뒤에 사이트 이름을 붙인다. 공통 명령은 `check:imports`, `check:env` 처럼 사이트 이름이 없다.
 - 번역 모의 함수는 `tests/support/next-intl.ts` 에 둔다.
 - 테스트는 `src/` 에 두지 않는다. Tailwind 탐색과 빌드의 타입 검사 범위에서 빼기 쉽다.
 - 표본을 만드는 함수, 가짜 서버, 모의 설정은 시험 옆이 아니라 `tests/support/` 에 둔다. hub 를 부르는 서버 코드의 시험은 `tests/support/fake-hub.ts` 를 쓴다. 머리글을 바꿔 가며 시험하는 `tests/shared/api/hub-server-fetch.test.ts` 와 `tests/entities/auth/session.server.test.ts` 는 예외로 서버와 `next/headers` 모의를 따로 둔다. 조회 hook 의 시험은 `create-query-wrapper.tsx` 로 감싸고, 토스트는 `fake-toast.ts` 로 확인한다. `tests/fixtures/` 에는 원본 그대로 읽는 파일만 둔다. Prettier 대상에서 빠지는 폴더다.
@@ -80,7 +80,7 @@
 - 종류 이름은 `api`, `constants`, `hooks`, `i18n`, `lib`, `messages`, `providers`, `proxy`, `query`, `server`, `styles`, `ui` 로 정한다. `constant`, `hook`, `provider`, `util`, `config` 는 쓰지 않는다.
 - `src/shared/ui` 의 컴포넌트는 폴더 없이 파일 하나로 둔다.
 - `src/shared/api` 에는 hub 를 부르는 코드와 응답 규격을 둔다. `src/shared/server` 에는 이 앱의 서버가 응답할 때 쓰는 코드를 둔다.
-- 서버에서만 쓰는 파일은 `post.ts` 처럼 접미사 없이 두거나 `.server.ts` 를 붙인다. 두 경우 모두 `server-only` 를 가져온다. `create-env.ts`, 사이트의 `server/env.ts` 와 `server/db/` 는 예외다. `drizzle.config.ts` 와 `scripts/` 가 Next 밖에서 가져온다. 브라우저 전용 파일은 `.client.ts` 를 붙인다.
+- 서버에서만 쓰는 파일은 `post.ts` 처럼 접미사 없이 두거나 `.server.ts` 를 붙인다. 두 경우 모두 `server-only` 를 가져온다. `create-env.ts` 와 사이트의 `server/env.ts` 는 예외다. `scripts/` 가 Next 밖에서 가져온다. 브라우저 전용 파일은 `.client.ts` 를 붙인다.
 - `'use server'` 는 `src/entities` 의 `*.action.ts` 에만 둔다.
 - 사이트마다 반복되는 파일의 자리는 아래와 같다.
 
@@ -88,11 +88,9 @@
 | --- | --- |
 | 사이트 고유 상수 | `src/shared/<사이트>/constants/site.ts` |
 | 환경변수 스키마 | `src/shared/<사이트>/server/env.ts` |
-| DB 연결과 스키마 | `src/shared/<사이트>/server/db/` |
-| 파일 저장소 설정 | `src/shared/<사이트>/server/storage.ts` |
 | 조회 키 | `src/shared/<사이트>/query/query-key.ts` |
 | 번역 문구 | `src/shared/<사이트>/messages/{ko,ja,en}.json` |
-| 자체 인증 | `src/entities/<사이트>/auth/` |
+| 사이트의 세션과 로그인 | `src/entities/<사이트>/auth/` |
 | 사이트 고유 JSON-LD | `src/features/<사이트>/json-ld/` |
 | 머리글 조립 | `src/widgets/<사이트>/site-header/` |
 | 셸 조립 | `src/widgets/<사이트>/app-shell/` |
@@ -121,8 +119,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | 파일 올리기 | `src/entities/upload` | `shared/api/upload-prepared-file` |
 
 - 메일 계정, Spotify, 날씨, 회원처럼 관리 화면만 쓰는 hub 데이터는 `src/entities/gumyo/<이름>` 에 둔다. 다른 사이트가 쓰게 되면 레이어 바로 아래로 올린다.
-- trip 의 AI 데이터는 hub AI 와 모양과 저장소가 다르다. `src/entities/trip/ai` 에 두고 함수와 조회 키 이름에 `trip` 을 붙인다.
-- iidx-rank 와 trip 의 게시판, 댓글, 차단, 프로필 데이터는 DB 가 달라 합치지 않는다. 화면 조각만 함께 쓴다.
+- trip 의 AI 데이터는 hub AI 와 모양과 주소가 다르다. `src/entities/trip/ai` 에 두고 함수와 조회 키 이름에 `trip` 을 붙인다.
+- iidx-rank 와 trip 의 게시판, 댓글, 차단, 프로필 데이터는 hub 의 표와 응답이 달라 합치지 않는다. 화면 조각만 함께 쓴다.
 
 ## 공통 파일 이름표
 
@@ -168,6 +166,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/auth/session.server.ts` | 서버의 hub 세션 조회. 사이트마다의 세션은 `createHubSessionReader` 로 만든다 |
 | `src/entities/auth/use-reload-on-viewer-change.ts` | 다른 사용자로 로그인하면 문서를 다시 읽기 |
 | `src/entities/auth/use-link-google.ts` | 로그인한 사용자에게 Google 계정 연결 |
+| `src/entities/auth/hub-sign-in-path.ts` | hub 의 `/api/auth/start` 로 시작하는 로그인의 주소 |
+| `src/entities/auth/use-hub-sign-in.ts` | 위의 주소를 확인하고 옮겨 가기 |
 | `src/entities/auth/use-sign-out.ts` | 로그아웃과 캐시 정리 |
 | `src/entities/auth/use-social-sign-in.ts` | 소셜 로그인 시작 |
 | `src/entities/blog-image/blog-image-admin{,.schema}.ts` | 관리자용 이미지 목록 |
@@ -187,8 +187,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/site-settings/site-settings{,.schema,.action,.client,.constant}.ts` | 블로그 사이트 설정 |
 | `src/entities/tag/tag{,.schema,.action}.ts` | 글 태그 |
 | `src/entities/upload/send-to-upload-server.ts` | hub 업로드 서버로 보내기 |
-| `src/entities/upload/store-uploaded-image.server.ts` | 자체 저장소에 이미지 저장 |
-| `src/entities/upload/upload.api.ts` | 자체 업로드 API 로 보내기 |
+| `src/entities/upload/upload.api.ts` | 현재 주소의 `/api/uploads` 로 이미지 보내기 |
 | `src/entities/web-resume/localized-text.ts` | 언어별 문자열 읽기와 바꾸기 |
 | `src/entities/web-resume/web-resume.{api,query,server,type,action}.ts` | 웹 이력서 데이터 |
 | `src/shared/api/action-result.ts` | Server Action 결과 타입 |
@@ -213,7 +212,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/constants/site-theme.ts` | 테마 설정의 타입과 기본값 |
 | `src/shared/constants/site-track.ts` | 머리글과 막대의 칸 폭 |
 | `src/shared/constants/site.ts` | 사이트 표 |
-| `src/shared/constants/sitemap.ts` | sitemap 상한과 주기 |
+| `src/shared/constants/sitemap.ts` | sitemap 주기 |
 | `src/shared/constants/touch-target.ts` | 터치 영역 클래스 |
 | `src/shared/hooks/use-debounce.ts` | 입력 지연 |
 | `src/shared/hooks/use-file-drop.ts` | 파일 끌어 놓기 |
@@ -297,19 +296,13 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/query/query-key.ts` | 공통 조회 키(세션과 레이어 바로 아래의 공통 데이터) |
 | `src/shared/query/query-provider.tsx` | QueryClientProvider |
 | `src/shared/server/check-server-actions-key.ts` | 받은 Server Action 키가 이미지를 만든 키인지 확인 |
-| `src/shared/server/create-auth-route.ts` | 자체 인증 route 틀 |
 | `src/shared/server/create-env.ts` | 환경변수 읽기와 검사 |
-| `src/shared/server/create-session-reader.ts` | 자체 세션 읽기 |
-| `src/shared/server/cron-auth.ts` | cron 요청 확인 |
 | `src/shared/server/get-nonce.ts` | CSP 의 nonce 읽기 |
 | `src/shared/server/log-request-error.ts` | 서버 오류가 난 호스트와 경로를 JSON 한 줄로 기록 |
-| `src/shared/server/object-storage.ts` | 파일 저장소 클라이언트 |
-| `src/shared/server/pick-social-credentials.ts` | 소셜 제공자 설정 고르기 |
 | `src/shared/server/read-json-body.ts` | 크기를 제한한 JSON 본문 읽기 |
 | `src/shared/server/revalidate-site-path.ts` | 내부 경로로 바꿔 재검증 |
 | `src/shared/server/route-handler.ts` | route 의 오류를 응답으로 바꾸기 |
-| `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소, 쓰기 요청을 받을 출처 목록, Host 로 사이트 찾기 |
-| `src/shared/server/trusted-origin.ts` | 요청 출처 검사 |
+| `src/shared/server/site-origin.ts` | 환경변수로 덮어쓴 사이트 주소, Host 로 사이트 찾기 |
 | `src/shared/styles/base.css` | 테마, reset, layout, components, 모바일 입력 |
 | `src/shared/styles/fonts.css` | 본문 글꼴 |
 | `src/shared/styles/mobile-input.css` | 좁은 화면의 입력창 글자 크기 |
@@ -454,10 +447,9 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 
 - 공통 fetch 는 `server-only` 파일이다. `'use server'` 파일에서 경로나 요청 설정을 인자로 받는 함수를 내보내지 않는다.
 - Next 앱이 하나면 Server Action 도 한 묶음이다. 모든 action 은 `run-action.ts` 를 거쳐 세션, 권한, 입력을 스스로 확인한다.
-- route 는 `route-handler.ts` 를 거친다. 쓰기 요청은 `trusted-origin.ts` 로 사이트 표에 있는 출처인지 확인한다.
+- route 는 `route-handler.ts` 를 거친다. 로그인한 사람의 자료를 바꾸는 route 는 이 앱에 없고, 그런 요청의 출처와 권한은 hub 가 확인한다.
 - hub 와 외부 응답은 모두 Zod 로 검사한 뒤 쓴다.
 - 외부에서 온 본문 HTML 은 정화한 결과만 화면에 넣는다. 변환은 `src/features/markdown/render-html.ts` 한 곳에서 한다.
-- cron 이 부르는 주소는 비밀 값을 확인한다. 비교는 걸리는 시간으로 값을 짐작할 수 없는 방식으로 한다.
 - 비밀 값이 필요한 기능은 값이 없으면 동작하지 않고 거절한다.
 
 ## 환경변수
@@ -467,7 +459,6 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 가 이미지마다 바뀌면 열어 둔 화면의 저장 요청이 배포 뒤에 실패한다. BuildKit 은 secret 의 값이 바뀌어도 캐시를 다시 써서, `SERVER_ACTIONS_FINGERPRINT` 를 함께 넘기지 않으면 이전 키로 만든 이미지가 나온다.
 - 이미지의 지문은 `docker inspect` 의 `Env` 에서 본다. 키를 바꾸면 이전 키를 되돌릴 이미지가 남아 있는 동안 보관한다. 이전 이미지로 되돌릴 때 이전 키도 함께 넣는다.
 - 스키마는 사이트마다 두고 그 사이트의 코드가 처음 쓸 때 검사한다. 한 사이트의 누락이 전체를 막지 않게 한다.
-- DB 를 쓰는 사이트는 운영에서 DB 주소가 없으면 실패하게 한다. 로컬 파일 DB 는 개발에서만 쓴다.
 
 ## DB
 
@@ -476,7 +467,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 ## 빌드와 컨테이너
 
 - 결과물은 `output: 'standalone'` 이다. sharp 의 네이티브 파일은 저절로 들어간다. `process.cwd()` 로 읽는 OG 글꼴과 `vendor/keyboard-studio` 는 `next.config.ts` 의 `outputFileTracingIncludes` 에 경로를 적어야 들어간다. 그런 파일을 더하면 함께 적는다. 격리 설치의 심볼릭 링크 때문에 글꼴이 빠진 적이 있다.
-- 빌드는 hub 와 DB 를 부르지 않는다. 데이터를 읽는 화면은 `connection()` 을 먼저 기다리고 조회 결과만 저장한다. `connection()` 없이 `fetch` 하면 빌드 때 화면이 만들어져 hub 가 꺼져 있을 때 빌드가 실패한다. 저장된 결과가 없을 때 hub 가 꺼져 있으면 그 화면은 500 이다.
+- 빌드는 hub 를 부르지 않는다. 데이터를 읽는 화면은 `connection()` 을 먼저 기다리고 조회 결과만 저장한다. `connection()` 없이 `fetch` 하면 빌드 때 화면이 만들어져 hub 가 꺼져 있을 때 빌드가 실패한다. 저장된 결과가 없을 때 hub 가 꺼져 있으면 그 화면은 500 이다.
 - 화면에 `generateStaticParams` 를 두면 빌드 때 만들지 않은 값의 응답도 저장된다. 404 도 주소마다 저장돼 다른 캐시를 밀어내므로 값이 정해져 있으면 `dynamicParams = false` 를 함께 둔다. scan-cropper 의 layout 이 그렇다.
 - 볼륨에는 최적화한 그림(`.next/cache/images`)만 두고 배포할 때 비우지 않는다. 상한은 512MB 다. `.next/cache` 전체를 볼륨에 두지 않는다. 이유는 아래 "컨테이너" 에 있다.
 - 그림 캐시의 키에는 배포 값이 없다. 같은 주소의 그림은 배포하거나 되돌린 뒤에도 만료(4시간)까지 이전 것이 나가고, 그 응답을 받은 브라우저도 4시간 저장한다. 로컬 그림은 import 하고, 문자열 경로를 쓰면 바꿀 때 파일 이름도 바꾼다.
@@ -522,7 +513,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 
 Turbopack 과 webpack 을 Next 16.4.6 의 standalone 빌드로 견주어 Turbopack 으로 정했다.
 
-- Turbopack 이 두세 배 빠르고 첫 화면의 스크립트가 작다. webpack 의 결과물에는 libsql 의 네이티브 파일이 빠져 조회가 500 이었다. webpack 으로 바꿔야 하면 그 파일을 `outputFileTracingIncludes` 에 적는다.
+- Turbopack 이 두세 배 빠르고 첫 화면의 스크립트가 작다. webpack 의 결과물에는 그때 쓰던 패키지의 네이티브 파일이 빠졌다. webpack 으로 바꿔야 하면 sharp 의 파일이 들어 있는지 먼저 본다.
 - 이미지를 만들 때는 `experimental.turbopackFileSystemCacheForBuild` 를 `false` 로 둔다. `.next/cache` 를 보존하지 않으면 쓸 일이 없고, 켠 채로는 메모리 3.8GB 제한에서 세 번 모두 모자랐다.
 - 메모리가 가장 많이 드는 때는 번들러가 떠 있는 채로 타입 검사를 하는 때다. 빌드하는 곳에 6GB 넘는 여유가 필요하므로 운영 서버에서는 빌드하지 않는다.
 - Turbopack 은 `import()` 로 부르는 HEIC 와 TIFF 해석 코드를 화면별 `react-loadable-manifest.json` 에 적지 않는다. 파일 이름은 그 화면의 코드 파일 안에 `static/chunks/` 로 시작하는 문자열로 있다. 서비스 워커의 저장 목록은 이것으로 만든다.

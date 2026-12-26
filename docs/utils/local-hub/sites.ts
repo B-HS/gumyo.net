@@ -1,10 +1,9 @@
-import { exists } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import sharp from 'sharp'
 import { getSiteConfig, type SiteId } from '@shared/constants/site'
 import { AUTH_SECRET } from './accounts'
 import { run } from './commands'
-import { copyDatabase, createAppDatabaseUrl, createDatabase, createDatabaseUrl, runSql } from './database'
+import { createAppDatabaseUrl, createDatabase, createDatabaseUrl, runSql } from './database'
 import { getFileUrl } from './gateway'
 import { type Fixture, getHubBinary, storeFile } from './hub'
 import { MAIL_PATH } from './mailbox'
@@ -69,12 +68,6 @@ const createHubEnvironment = ({ origins, internalHubUrl, site }: Slot): Environm
 })
 
 const createSqliteUrl = (slot: Slot, side: AppSide) => `file:${getSqlitePath(slot, side)}`
-
-const migrateNewDatabase = async ({ slot, directories }: Preparation, environment: Environment) => {
-    const script = `scripts/${slot.site}/migrate.ts`
-    if (!(await exists(resolve(directories.new, script)))) return
-    await run(['bun', '--no-env-file', '--conditions=react-server', script], { cwd: directories.new, environment })
-}
 
 const storePicture = async (slot: Slot, { hub }: Directories, path: string) =>
     storeFile(slot, path, Bun.file(resolve(hub, 'public/icon/bicon.png')), 'image/png')

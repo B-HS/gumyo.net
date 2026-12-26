@@ -4,7 +4,7 @@ import { ChartSchema } from '@entities/iidx-rank/catalog/catalog.dto'
 export const LAMPS = ['NO_PLAY', 'FAILED', 'ASSIST', 'EASY', 'CLEAR', 'HARD', 'EX_HARD', 'FULL_COMBO'] as const
 export const MAX_MEMO_LENGTH = 500
 export const SCORE_GRADES = ['F', 'E', 'D', 'C', 'B', 'A', 'AA', 'AAA'] as const
-export const RECORD_SOURCES = ['manual', 'eamusement'] as const
+const RECORD_SOURCES = ['manual', 'eamusement'] as const
 
 export const RecordSchema = z.object({
     chartId: ChartSchema.shape.id,

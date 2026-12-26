@@ -11,11 +11,9 @@ import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
-const HUB = { name: '홍길동', email: 'pl***@example.test' }
+const HUB = { name: '홍길동', email: 'pl***@example.test', mark: '0123456789abcdef0123456789abcdef' }
 const LINKED = { handle: 'player', email: 'player@example.test', hasPassword: true, linkedAt: '2026-12-26T00:00:00.000Z', isEmpty: false }
 const VIEWER_ID = '11111111-1111-4111-8111-111111111111'
-const OTHER_ID = '22222222-2222-4222-8222-222222222222'
-const PROFILE = { userId: VIEWER_ID, handle: 'player', name: '홍길동', bio: '', isPublic: false, avatarKey: null, avatarUrl: null }
 const NEW_PASSWORD = 'another-password'
 const GITHUB_LINK_LABEL = ko.account.linkWith.replace('{provider}', ko.auth.providerGithub)
 const GITHUB_SIGN_IN_LABEL = ko.auth.socialContinue.replace('{provider}', ko.auth.providerGithub)
@@ -35,13 +33,11 @@ const TransitionState: FC = () => <output>{String(useIdentityTransition().isPend
 
 let calls: HubCall[] = []
 let answerChange: () => Response
-let signedInId = VIEWER_ID
 
 const open = (connection: Connection | null) => {
     calls = stubHub(({ method, path }) => {
         if (path.startsWith('/api/auth/start')) return new Response(null, { status: 302 })
         if (method !== 'GET') return answerChange()
-        if (path === '/api/profiles/me') return createDataResponse({ ...PROFILE, userId: signedInId })
         return connection ? createDataResponse(connection) : createErrorResponse(503, 'SERVICE_UNAVAILABLE', '실패')
     })
     render(
@@ -71,7 +67,6 @@ const unlink = async () => {
 beforeEach(() => {
     assign.mockClear()
     refetchSession.mockClear()
-    signedInId = VIEWER_ID
     answerChange = () => createDataResponse({ hub: HUB, account: LINKED })
 })
 afterAll(() => mock.restore())
@@ -147,25 +142,25 @@ test.each([
 test.each([
     ['비밀번호 바꾸기', () => savePassword(NEW_PASSWORD)],
     ['끊기', unlink],
-])('다른 탭에서 다른 계정으로 로그인했으면 %s 를 보내지 않고 알린다', async (_name, change) => {
-    signedInId = OTHER_ID
+])('%s 에 hub 가 다른 사람이라고 하면 알린다', async (_name, change) => {
+    answerChange = () => createErrorResponse(409, 'VIEWER_CHANGED', '실패')
     open({ hub: HUB, account: LINKED })
     await change()
 
     await waitFor(() => expect(showError.mock.calls).toEqual([[ko.auth.viewerChanged]]))
-    expect(getChanges()).toEqual([])
     expect(showSuccess).not.toHaveBeenCalled()
 })
 
 test.each([
     ['비밀번호 바꾸기', () => savePassword(NEW_PASSWORD)],
     ['끊기', unlink],
-])('%s 는 화면에 보인 계정을 함께 보낸다', async (_name, change) => {
+])('%s 는 화면에 보인 사람과 계정을 함께 보낸다', async (_name, change) => {
     open({ hub: HUB, account: LINKED })
     await change()
 
     await waitFor(() => expect(getChanges()).toHaveLength(1))
-    expect(calls.find(({ method }) => method !== 'GET')?.headers.get('X-Viewer-Id')).toBe(VIEWER_ID)
+    const headers = calls.find(({ method }) => method !== 'GET')?.headers
+    expect([headers?.get('X-Viewer-Id'), headers?.get('X-Hub-Viewer')]).toEqual([VIEWER_ID, HUB.mark])
 })
 
 test('비밀번호를 저장하지 못하면 창에 이유를 남긴다', async () => {

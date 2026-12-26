@@ -28,7 +28,7 @@ import {
 } from '@entities/trip/trip/trip.action'
 import { fetchTripDetail, fetchTripLike, fetchTripList, fetchTripMembers } from '@entities/trip/trip/trip.api'
 import { orderDaysByIds } from '@entities/trip/trip/trip.order'
-import type { TripDetail, TripLikeState } from '@entities/trip/trip/trip.type'
+import type { TripDetail, TripLikeState, TripSummary } from '@entities/trip/trip/trip.type'
 import type {
     BookingListInput,
     DayInput,
@@ -222,8 +222,8 @@ export const useDeleteTrip = () => {
     const t = useTranslations()
     const queryClient = useQueryClient()
     return useToastMutation({
-        mutationFn: async (tripId: string) =>
-            unwrapActionResult(await runServerAction(() => deleteTripAction(tripId, isTripPublic(queryClient, tripId)))),
+        mutationFn: async ({ id, isPublic }: Pick<TripSummary, 'id' | 'isPublic'>) =>
+            unwrapActionResult(await runServerAction(() => deleteTripAction(id, isPublic))),
         successMessage: t('toasts.tripDeleted'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: SUMMARY_KEYS,

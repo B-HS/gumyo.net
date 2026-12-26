@@ -86,6 +86,7 @@ const OSAKA: TripSummary = {
     bookingCount: 9,
     updatedAt: '2026-09-09T00:00:00.000Z',
     isFavorite: false,
+    isPublic: false,
     destinations: [{ countryCode: 'JP', city: '오사카' }],
     flights: [{ direction: 'outbound', departCode: 'ICN', arriveCode: 'KIX' }],
 }
@@ -185,17 +186,20 @@ test('불러오지 못하면 안내하고 다시 시도하면 목록이 나온�
 })
 
 describe('삭제', () => {
-    test('확인해야 지우고, 지운 뒤 초점이 목록으로 돌아온다', async () => {
+    test.each([
+        ['공개한', true],
+        ['비공개', false],
+    ])('확인해야 %s 여행을 지우고, 지운 뒤 초점이 목록으로 돌아온다', async (_name, isPublic) => {
         deleteTripAction.mockResolvedValue({ success: true, data: { id: OSAKA.id } })
         fetchTripList.mockResolvedValue([TAIPEI])
-        await renderList()
+        await renderList([{ ...OSAKA, isPublic }, TAIPEI])
         const dialog = await openDeleteDialog(OSAKA.title)
         expect(dialog.textContent).toContain(OSAKA.title)
         expect(deleteTripAction).not.toHaveBeenCalled()
 
         await act(async () => fireEvent.click(screen.getByRole('button', { name: '삭제' })))
         await waitFor(() => expect(screen.queryAllByRole('alertdialog')).toHaveLength(0))
-        expect(deleteTripAction.mock.calls).toEqual([[OSAKA.id, true]])
+        expect(deleteTripAction.mock.calls).toEqual([[OSAKA.id, isPublic]])
         await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('region', { name: '내 트립' })))
     })
 

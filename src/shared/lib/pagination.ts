@@ -8,13 +8,6 @@ const SINGLE_HIDDEN_PAGE_GAP = 2
 
 type PaginationItem = { kind: 'page'; page: number } | { kind: 'ellipsis'; key: string }
 
-export const createPagination = ({ page, limit, total }: { page: number; limit: number; total: number }) => ({
-    page,
-    limit,
-    total,
-    totalPages: Math.ceil(total / limit),
-})
-
 export const clampPage = (page: number, totalPages: number) =>
     Number.isFinite(page) ? clamp(Math.trunc(page), FIRST_PAGE, Math.max(totalPages, FIRST_PAGE)) : FIRST_PAGE
 

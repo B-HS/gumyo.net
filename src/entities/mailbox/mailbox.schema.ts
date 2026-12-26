@@ -14,7 +14,7 @@ export const emailAddressSchema = z.object({ name: textSchema, address: z.string
 export type EmailAddress = z.output<typeof emailAddressSchema>
 
 /** Reads the addresses of a message. The hub sends `null` for a missing list, and an entry without an address is left out. */
-export const emailAddressListSchema = z
+const emailAddressListSchema = z
     .array(z.unknown())
     .catch([])
     .transform((entries) =>
@@ -71,7 +71,7 @@ export const mailboxMessageSchema = z.object({
 
 export type MailboxMessage = z.output<typeof mailboxMessageSchema>
 
-export const mailboxAttachmentSchema = z.object({
+const mailboxAttachmentSchema = z.object({
     id: entityIdSchema,
     filename: nullableTextSchema,
     mimeType: nullableTextSchema,

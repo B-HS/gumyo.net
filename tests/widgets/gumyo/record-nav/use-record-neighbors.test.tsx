@@ -2,10 +2,11 @@ import { expect, mock, test } from 'bun:test'
 import { QueryClient, queryOptions } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { z } from 'zod'
+import { createPagination } from '@tests/support/create-pagination'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { useRecordNeighbors } from '@widgets/gumyo/record-nav/use-record-neighbors'
 import { pageParam, textParam } from '@shared/gumyo/lib/list-query'
-import { createPagination, getPageOffset } from '@shared/lib/pagination'
+import { getPageOffset } from '@shared/lib/pagination'
 
 type Row = { id: number }
 

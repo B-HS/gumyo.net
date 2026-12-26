@@ -8,7 +8,7 @@ export const PUBLIC_WEB_RESUME_PATH = '/api/resume/public/web'
 
 export const webResumeApiSchema = createApiDataSchema(webResumeResponseSchema)
 
-export const fetchWebResume = () => fetchHub(PUBLIC_WEB_RESUME_PATH, webResumeApiSchema)
+const fetchWebResume = () => fetchHub(PUBLIC_WEB_RESUME_PATH, webResumeApiSchema)
 
 /**
  * Builds the query that the server page and the browser hook share.

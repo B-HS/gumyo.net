@@ -23,6 +23,8 @@ test.each([
     ['account_not_linked', ko.auth.errors.SOCIAL_ACCOUNT_NOT_LINKED],
     ['BANNED_USER', ko.auth.errors.BANNED_USER],
     ['cookies_blocked', ko.auth.errors.COOKIES_BLOCKED],
+    ['too_many_requests', ko.auth.errors.RATE_LIMITED],
+    ['internal_error', ko.auth.errors.SERVICE_UNAVAILABLE],
     ['state_mismatch', ko.auth.errors.SOCIAL_ERROR],
     ['여기로 전화하세요', ko.auth.errors.SOCIAL_ERROR],
 ])('%s 의 이유를 알리고 그 값만 지운다', (code, message) => {

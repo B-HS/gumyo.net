@@ -85,7 +85,7 @@ export const buildDestinationRoutes = (destinations: readonly TripDestinationLab
     return chain.slice(1).map((to, index) => toRouteSegment(chain[index], to))
 }
 
-export const buildFlightRoutes = (flights: TripSummary['flights'], locale = 'ko') =>
+const buildFlightRoutes = (flights: TripSummary['flights'], locale = 'ko') =>
     flights.map((flight) => toRouteSegment(toAirportEndpoint(flight.departCode, locale), toAirportEndpoint(flight.arriveCode, locale)))
 
 const describeRouteTrips = (summaries: readonly string[], locale = 'ko') => {

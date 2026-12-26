@@ -5,7 +5,7 @@ import type { SortOrder } from '@shared/gumyo/lib/list-query'
 export const MAIL_UPLOAD_SORT_KEYS = ['createdAt', 'size'] as const
 
 /** What the console shows of an attachment. The hub sends nothing of the mail that it was uploaded for. */
-export const mailUploadSchema = z.object({
+const mailUploadSchema = z.object({
     id: entityIdSchema,
     userId: z.string(),
     userEmail: z.string(),

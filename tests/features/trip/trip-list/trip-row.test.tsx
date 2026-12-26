@@ -28,6 +28,7 @@ const TRIP: TripSummary = {
     bookingCount: 9,
     updatedAt: '2026-09-09T00:00:00.000Z',
     isFavorite: false,
+    isPublic: false,
     destinations: [{ countryCode: 'JP', city: '오사카' }],
     flights: [{ direction: 'outbound', departCode: 'ICN', arriveCode: 'KIX' }],
 }

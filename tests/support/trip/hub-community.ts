@@ -1,10 +1,10 @@
 import type { Board, CommentView, PostDetail, PostListItem, PostPage, ReportPage } from '@entities/trip/community/community.type'
 import type { ProfileSettings, PublicProfile } from '@entities/trip/profile/profile.type'
-import { createPagination } from '@shared/lib/pagination'
-import { PAGE_SIZE } from '@shared/trip/constants/community'
+import { createPagination } from '@tests/support/create-pagination'
 
 export const POST_ID = '00000000-0000-4000-8020-000000000001'
 export const COMMENT_ID = '00000000-0000-4000-8022-000000000001'
+const PAGE_SIZE = 20
 const WRITTEN_AT = '2026-09-09T00:00:00.000Z'
 
 export const HUB_AUTHOR = { id: 'user-1', name: '현석', username: 'hyunseok', image: null }

@@ -9,21 +9,21 @@
 | hub 의 사이트 세션 | iidx-rank, rbms | `/api/*` 를 모두 hub 의 `/api/iidx/*`, `/api/rbms/*` 로 넘긴다 | hub 사용자와 그 사이트의 계정. [iidx-rank](./sites/iidx-rank.md#계정), [rbms](./sites/rbms.md) |
 | 없음 | badge, keyboard-studio, luck, portfolio, scan-cropper | 없음 | 없음 |
 
-이 앱에는 인증 서버가 없다. 공통 코드는 `src/entities/auth` 와 `src/shared/server` 에 있다. hub 의 `/api/auth/start` 로 시작하는 로그인은 `use-hub-sign-in.ts` 가 맡는다. 시작 주소를 먼저 물어보고 hub 가 답하면 문서째로 연다. 바로 열면 hub 가 멈췄을 때 오류 응답이 그대로 보인다. 사이트에서 누가 무엇을 할 수 있는지는 사이트 문서에 적는다.
+이 앱에는 인증 서버가 없다. 공통 코드는 `src/entities/auth` 에 있다. hub 의 `/api/auth/start` 로 시작하는 로그인은 `use-hub-sign-in.ts` 가 맡는다. 시작 주소를 먼저 물어보고 hub 가 답하면 문서째로 연다. 바로 열면 hub 가 멈췄을 때 오류 응답이 그대로 보인다. 사이트에서 누가 무엇을 할 수 있는지는 사이트 문서에 적는다.
 
 ## 지킬 것
 
 - **권한은 서버에서 확인한다**: proxy 는 쿠키가 있는지만 보고 로그인 화면으로 보낸다. 화면, route, Server Action 이 저마다 세션과 역할을 확인한다. layout 과 page 는 함께 그려지므로 layout 의 확인을 믿지 않는다.
 - **약관 동의**: 약관이 있는 사이트는 모든 가입 경로에서 동의를 확인하고 문서의 버전과 함께 적는다. 쿠키나 화면의 상태에만 두지 않는다.
 - **로그인 뒤 돌아갈 주소**: 같은 출처의 경로만 받는다. `src/shared/lib/login-path.ts` 의 `resolveNextPath` 가 주소로 해석해 비교한다. 글자의 앞부분만 보면 제어 문자나 역슬래시로 다른 사이트에 보낼 수 있다.
-- **허용 출처**: 사이트 표에 있는 주소를 하나씩 적는다. 와일드카드를 쓰지 않고 요청의 `Host` 를 그대로 허용하지 않는다. 인증과 다른 쓰기 요청이 같은 목록을 쓴다.
+- **허용 출처**: 목록은 hub 에 있다. 사이트의 주소를 더하거나 바꾸면 hub 에도 하나씩 적는다. 와일드카드를 쓰지 않고 요청의 `Host` 를 그대로 허용하지 않는다.
 - **로그인한 사람을 돌려보내기**: 로그인 화면과 가입 화면에서 다른 곳으로 보내는 일은 화면의 서버 코드가 세션을 확인하고 한다. proxy 에서 쿠키만 보고 보내면 만료된 쿠키를 가진 사람이 로그인 화면을 열 수 없다.
 - **외부 로그인의 돌아올 주소**: `callbackURL` 과 `errorCallbackURL` 은 `toSameOriginUrl` 로 절대 주소를 만들어 넘긴다. 상대 주소는 hub 의 도메인으로 풀린다.
 - **언어가 든 돌아갈 주소**: 이미 언어 접두사가 있으므로 `next/navigation` 의 `useRouter` 로 옮긴다. next-intl 의 것은 접두사를 한 번 더 붙인다.
 - **better-auth 클라이언트**: `signOut` 과 `updateUser` 는 실패해도 던지지 않고 `error` 를 돌려준다. 확인하지 않으면 실패를 성공으로 알린다. 클라이언트는 `better-auth/react` 에서 만들고 주소를 넘기지 않는다.
 - **오류 안내**: 오류의 종류마다 다른 문구를 보인다. 한 문구로 합쳤을 때 출처 설정이 빠진 것을 계정 문제로 보고 오래 헤맨 적이 있다. 문구 키는 `src/entities/auth/auth-error.ts` 가 고른다.
 - **캐시**: 인증 응답은 `private, no-store` 다. 세션은 캐시 밖에서 읽는다.
-- **기록**: 실패한 DB 조회를 그대로 남기면 이메일과 토큰이 로그에 들어간다. `toLoggableError` 를 거친다. better-auth 에는 `onAPIError: { throw: true }` 와 이 함수를 쓰는 `logger` 를 함께 넣는다. 없으면 better-auth 가 직접 콘솔에 적는다.
+- **기록**: hub 의 실패는 `describeApiError` 로 코드와 상태만 남긴다. 서버의 문장에는 이메일이 들어 있을 수 있다.
 
 ## 세션 읽기
 

@@ -6,7 +6,7 @@ export const IMAGE_EXTENSION_BY_MIME = {
     'image/avif': 'avif',
 } as const
 
-export type ImageMime = keyof typeof IMAGE_EXTENSION_BY_MIME
+type ImageMime = keyof typeof IMAGE_EXTENSION_BY_MIME
 
 /** `maxPixels` is checked only on the server, because the browser does not know the pixels before it opens the file. */
 export type ImageFileRule = { maxBytes: number; mimeTypes: readonly ImageMime[]; maxPixels?: number }

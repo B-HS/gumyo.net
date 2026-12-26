@@ -1,6 +1,6 @@
 export const USER_ROLE = { ADMIN: 'admin', USER: 'user' } as const
 
-export const SOCIAL_PROVIDERS = ['github', 'google', 'naver'] as const
+export const SOCIAL_PROVIDERS = ['github', 'google'] as const
 
 export type SocialProvider = (typeof SOCIAL_PROVIDERS)[number]
 

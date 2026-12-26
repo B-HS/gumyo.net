@@ -10,6 +10,7 @@ import { SITE_PROXY_CONFIG } from '@shared/proxy/site-proxy-config'
 const ROOT = join(import.meta.dir, '../..')
 const TOOL_FOLDER = 'docs/utils/local-hub'
 const THEME_KEYS_LINE = /^const THEME_KEYS = \[(.+)\]$/m
+const LOCAL_CONSTANT = /^const (\w+)/gm
 const STORAGE_KEY = /storageKey: '([^']+)'/g
 
 const readText = (path: string) => Bun.file(join(ROOT, path)).text()
@@ -64,4 +65,14 @@ test('rbms 문서에 적은 시험 자료의 곡 수가 만드는 수와 같다'
     const playedCount = /id: USER_ID, chartCount: (\d+)/.exec(seed)?.[1]
 
     expect(document).toContain(`앞쪽 ${chartCount}곡에 차트 정보가 있고, 그 가운데 앞쪽 ${playedCount}곡에 \`local_user\` 의 기록이 있다`)
+})
+
+test('로컬 확인 도구에는 부르는 곳이 없는 함수와 상수를 두지 않는다', async () => {
+    const paths = await Array.fromAsync(new Glob(`${TOOL_FOLDER}/*.ts`).scan({ cwd: ROOT }))
+    const unused = (await Promise.all(paths.map(readText))).flatMap((text) =>
+        [...text.matchAll(LOCAL_CONSTANT)].flatMap(([, name]) => (name && text.split(new RegExp(`\\b${name}\\b`)).length === 2 ? name : [])),
+    )
+
+    expect(paths).toContain(`${TOOL_FOLDER}/accounts.ts`)
+    expect(unused).toEqual([])
 })

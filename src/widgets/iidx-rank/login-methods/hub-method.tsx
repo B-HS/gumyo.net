@@ -24,7 +24,7 @@ export const HubMethod: FC<HubMethodProps> = ({ hub, account, viewerId }) => {
     const t = useTranslations()
     const identityTransition = useIdentityTransition()
     const { refetch: refetchSession } = authClient.useSession()
-    const unlinkAccount = useUnlinkAccount(viewerId)
+    const unlinkAccount = useUnlinkAccount(viewerId, hub.mark)
 
     const unlink = async () => {
         try {

@@ -39,6 +39,7 @@ const createTrip = (id: string, title: string, countryCode?: string): TripSummar
     bookingCount: 0,
     updatedAt: '2026-12-25T00:00:00.000Z',
     isFavorite: true,
+    isPublic: false,
     destinations: countryCode ? [{ countryCode, city: null }] : [],
     flights: [],
 })

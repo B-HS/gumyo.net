@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /** The public API answers in this order of keys. */
-export const lottoResultSchema = z.object({
+const lottoResultSchema = z.object({
     id: z.int(),
     episodeId: z.int(),
     num1: z.int(),

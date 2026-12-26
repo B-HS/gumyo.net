@@ -15,7 +15,6 @@ import {
     shareSettingsSchema,
     sidebarSchema,
     tripBasicsFormSchema,
-    tripBasicsSchema,
     tripCreateSchema,
     tripIdSchema,
 } from '@entities/trip/trip/trip.validate'
@@ -33,6 +32,8 @@ const basics = {
     endDate: '2026-10-07',
 }
 
+const basicsForm = { ...basics, destinations: [] }
+
 const flight = {
     direction: 'outbound',
     label: '10.01 목 · 출국',
@@ -42,24 +43,24 @@ const flight = {
     arriveTime: '17:55',
 }
 
-describe('tripBasicsSchema', () => {
+describe('tripBasicsFormSchema', () => {
     test('필수 항목만으로 파싱되고 선택 항목은 null 로 채워진다', () => {
-        const parsed = tripBasicsSchema.parse(basics)
+        const parsed = tripBasicsFormSchema.parse(basicsForm)
         expect(parsed.title).toBe('오사카 여행 노트')
         expect(parsed.eyebrow).toBeNull()
         expect(parsed.verifiedOn).toBeNull()
     })
 
     test('종료일이 시작일보다 빠르면 실패한다', () => {
-        expect(() => tripBasicsSchema.parse({ ...basics, endDate: '2026-09-30' })).toThrow()
+        expect(() => tripBasicsFormSchema.parse({ ...basicsForm, endDate: '2026-09-30' })).toThrow()
     })
 
     test('시작일과 종료일이 같으면 통과한다', () => {
-        expect(tripBasicsSchema.parse({ ...basics, endDate: basics.startDate }).endDate).toBe(basics.startDate)
+        expect(tripBasicsFormSchema.parse({ ...basicsForm, endDate: basicsForm.startDate }).endDate).toBe(basicsForm.startDate)
     })
 
     test('날짜 형식이 어긋나면 실패한다', () => {
-        expect(() => tripBasicsSchema.parse({ ...basics, startDate: '2026/10/01' })).toThrow()
+        expect(() => tripBasicsFormSchema.parse({ ...basicsForm, startDate: '2026/10/01' })).toThrow()
     })
 
     test.each([
@@ -70,24 +71,24 @@ describe('tripBasicsSchema', () => {
         ['verifiedOn', '2026-13-01', 'validation.dateInvalid'],
         ['endDate', '2026-09-30', 'validation.endDateBeforeStart'],
     ])('%s 가 "%s" 이면 그 칸에 %s 하나만 낸다', (field, value, message) => {
-        const issues = tripBasicsSchema.safeParse({ ...basics, [field]: value }).error?.issues
+        const issues = tripBasicsFormSchema.safeParse({ ...basicsForm, [field]: value }).error?.issues
         expect(issues?.map((issue) => [issue.path.join('.'), issue.message])).toEqual([[field, message]])
     })
 
     test('제목이 비어 있으면 실패한다', () => {
-        expect(() => tripBasicsSchema.parse({ ...basics, title: '' })).toThrow()
+        expect(() => tripBasicsFormSchema.parse({ ...basicsForm, title: '' })).toThrow()
     })
 
     test('출발 공항을 생략하거나 비우면 null 이 된다', () => {
-        expect(tripBasicsSchema.parse(basics).departureAirportCode).toBeNull()
-        expect(tripBasicsSchema.parse({ ...basics, departureAirportCode: '' }).departureAirportCode).toBeNull()
-        expect(tripBasicsSchema.parse({ ...basics, departureAirportCode: null }).departureAirportCode).toBeNull()
+        expect(tripBasicsFormSchema.parse(basicsForm).departureAirportCode).toBeNull()
+        expect(tripBasicsFormSchema.parse({ ...basicsForm, departureAirportCode: '' }).departureAirportCode).toBeNull()
+        expect(tripBasicsFormSchema.parse({ ...basicsForm, departureAirportCode: null }).departureAirportCode).toBeNull()
     })
 
     test('출발 공항은 AIRPORTS 키만 허용한다', () => {
-        expect(tripBasicsSchema.parse({ ...basics, departureAirportCode: 'KIX' }).departureAirportCode).toBe('KIX')
-        expect(() => tripBasicsSchema.parse({ ...basics, departureAirportCode: 'ZZZ' })).toThrow()
-        expect(() => tripBasicsSchema.parse({ ...basics, departureAirportCode: 'icn' })).toThrow()
+        expect(tripBasicsFormSchema.parse({ ...basicsForm, departureAirportCode: 'KIX' }).departureAirportCode).toBe('KIX')
+        expect(() => tripBasicsFormSchema.parse({ ...basicsForm, departureAirportCode: 'ZZZ' })).toThrow()
+        expect(() => tripBasicsFormSchema.parse({ ...basicsForm, departureAirportCode: 'icn' })).toThrow()
     })
 })
 
@@ -125,10 +126,6 @@ describe('tripCreateSchema / tripBasicsFormSchema', () => {
 
     test('편집 폼 입력은 목적지가 비어도 통과한다', () => {
         expect(tripBasicsFormSchema.parse({ ...basics, destinations: [] }).destinations).toEqual([])
-    })
-
-    test('편집 폼 입력도 기간 순서를 검사한다', () => {
-        expect(() => tripBasicsFormSchema.parse({ ...basics, endDate: '2026-09-30', destinations: [] })).toThrow()
     })
 })
 
@@ -257,7 +254,7 @@ describe('sidebarSchema', () => {
     })
 
     test('기본 정보 스키마에는 사이드바 값이 섞이지 않는다', () => {
-        const parsed = tripBasicsSchema.parse({ ...basics, sidebarNote: '섞이면 안 됩니다.' })
+        const parsed = tripBasicsFormSchema.parse({ ...basicsForm, sidebarNote: '섞이면 안 됩니다.' })
         expect('sidebarNote' in parsed).toBe(false)
         expect('sidebarLinks' in parsed).toBe(false)
     })

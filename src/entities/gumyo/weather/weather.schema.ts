@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { countSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import { booleanParam, createEnumParam, dateParam, pageParam, SORT_ORDERS, textParam } from '@shared/gumyo/lib/list-query'
 
-export const WEATHER_KEY_SORTS = ['createdAt', 'lastUsedAt', 'usage'] as const
+const WEATHER_KEY_SORTS = ['createdAt', 'lastUsedAt', 'usage'] as const
 export const FORECAST_KINDS = ['current', 'ultra-short', 'short-term'] as const
 export const MAX_DAILY_LIMIT = 100_000
 
@@ -40,7 +40,7 @@ export const weatherRequestSchema = z.object({
     createdAt: isoDateStringSchema,
 })
 
-export const cachedForecastSchema = z.object({
+const cachedForecastSchema = z.object({
     kind: z.enum(FORECAST_KINDS),
     nx: z.number().int(),
     ny: z.number().int(),

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import { createEnumParam, pageParam, textParam } from '@shared/gumyo/lib/list-query'
 
-export const API_TOKEN_STATES = ['active', 'expired'] as const
+const API_TOKEN_STATES = ['active', 'expired'] as const
 
 export const apiTokenSchema = z.object({
     id: entityIdSchema,
