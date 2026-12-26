@@ -232,6 +232,18 @@ describe('목표', () => {
             }),
         )
     })
+
+    test('긴 계획의 문장은 폴더 설명의 한도인 255자로 줄여 보낸다', async () => {
+        const steps = [{ week_index: 1, focus: `${'😀'.repeat(254)}가나다`, chart_md5s: ['a'.repeat(32)], check_key: 'level.12' }]
+        const plan = createGoalPlan({ ai: createAnswer({ summary: '한 주면 됩니다.', steps }) })
+        const calls = answerAi({ ...GOAL_ROUTES, 'GET /goals/goal_1/plan': () => plan })
+        renderScreen(<AiGoalPanel />)
+        const [firstGoal] = within(await screen.findByRole('list', { name: ko.ai.goal.listLabel })).getAllByRole('listitem')
+        fireEvent.click(within(firstGoal).getByRole('button', { name: ko.ai.goal.openPlan }))
+        fireEvent.click(await screen.findByRole('button', { name: ko.ai.goalPlan.createFolder }))
+
+        await waitFor(() => expect(listChanges(calls)[0]?.body).toMatchObject({ description: `${'😀'.repeat(254)}가` }))
+    })
 })
 
 test('주간 요약은 진행 중인 주의 다음으로 갈 수 없고, 지난주는 그 월요일을 묻는다', async () => {

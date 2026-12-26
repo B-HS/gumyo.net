@@ -31,7 +31,7 @@ beforeAll(() => {
         fetch: ({ url, headers }) => {
             const { pathname, search } = new URL(url)
             requests.push({ url: `${pathname}${search}`, cookie: headers.get('Cookie'), visitor: headers.get('X-Forwarded-For') })
-            languages.push(headers.get('Accept-Language'))
+            languages.push(headers.get('X-Site-Language'))
             return createDataResponse('답')
         },
     })

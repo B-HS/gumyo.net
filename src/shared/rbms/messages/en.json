@@ -789,6 +789,7 @@
                 "idRequired": "Enter your ID",
                 "idMin": "The ID must be at least {min} characters",
                 "idPattern": "Only letters, numbers, - and _ are allowed",
+                "idReserved": "This ID is not available. Enter a different one",
                 "emailInvalid": "The email address is not valid",
                 "nameRequired": "Enter a display name",
                 "passwordMin": "The password must be at least {min} characters",

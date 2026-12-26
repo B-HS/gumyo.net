@@ -15,6 +15,7 @@ const OUTER_SLASHES = /^\/+|\/+$/g
 const PERMANENT_REDIRECT = 308
 const HUB_USER_ADMIN_PATH = /\/admin(?:\/|$)/i
 const UNUSED_HUB_AUTH_PATH = /\/list-sessions(?:\/|$)/i
+const SITE_NOT_FOUND_PATH = '/not-found'
 
 const createUrl = (request: NextRequest, pathname: string) => {
     const url = new URL(request.url)
@@ -75,7 +76,20 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
         session,
     } = SITE_PROXY_CONFIG[site]
 
-    if (pathname === SITES_ROOT || pathname.startsWith(`${SITES_ROOT}/`) || !isDecodable(pathname)) return rewriteToNotFound(request)
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set(SITE_REQUEST_HEADER, site)
+    requestHeaders.set(REQUEST_PATH_HEADER, `${pathname}${search}`)
+    ;[LOCALE_REQUEST_HEADER, NONCE_REQUEST_HEADER, CONTENT_SECURITY_POLICY_HEADER].forEach((name) => requestHeaders.delete(name))
+    if (hasNonce) {
+        requestHeaders.set(NONCE_REQUEST_HEADER, nonce)
+        requestHeaders.set(CONTENT_SECURITY_POLICY_HEADER, siteHeaders[CONTENT_SECURITY_POLICY_HEADER] ?? '')
+    }
+
+    const rewriteToSite = (path: string) =>
+        NextResponse.rewrite(createUrl(request, `${getSiteRoot(site)}${path}`), { request: { headers: requestHeaders } })
+    const refusePath = () => (hasNonce ? rewriteToSite(SITE_NOT_FOUND_PATH) : rewriteToNotFound(request))
+
+    if (pathname === SITES_ROOT || pathname.startsWith(`${SITES_ROOT}/`) || !isDecodable(pathname)) return refusePath()
     if (pathname !== '/' && pathname.endsWith('/')) {
         return NextResponse.redirect(createUrl(request, `/${pathname.replace(OUTER_SLASHES, '')}`), PERMANENT_REDIRECT)
     }
@@ -88,7 +102,7 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
         return NextResponse.rewrite(createServerHubUrl(`${hubApiPrefix}${pathname}${search}`))
     }
     if (isHubAuthForwarded && HUB_AUTH_PATH.test(pathname)) {
-        return isHubAuthPathOpen(site, pathname) ? NextResponse.rewrite(createServerHubUrl(`${pathname}${search}`)) : rewriteToNotFound(request)
+        return isHubAuthPathOpen(site, pathname) ? NextResponse.rewrite(createServerHubUrl(`${pathname}${search}`)) : refusePath()
     }
 
     const isFile = pathname.includes('.') && !dottedPagePattern?.test(pathname)
@@ -100,21 +114,11 @@ const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHead
     const loginRedirect = isPage && session !== undefined ? redirectToLogin(request, session, page) : null
     if (loginRedirect !== null) return loginRedirect
 
-    const requestHeaders = new Headers(request.headers)
-    requestHeaders.set(SITE_REQUEST_HEADER, site)
-    requestHeaders.set(REQUEST_PATH_HEADER, `${pathname}${search}`)
-    ;[LOCALE_REQUEST_HEADER, NONCE_REQUEST_HEADER, CONTENT_SECURITY_POLICY_HEADER].forEach((name) => requestHeaders.delete(name))
     if (localeStep !== undefined) requestHeaders.set(LOCALE_REQUEST_HEADER, localeStep.locale)
-    if (hasNonce) {
-        requestHeaders.set(NONCE_REQUEST_HEADER, nonce)
-        requestHeaders.set(CONTENT_SECURITY_POLICY_HEADER, siteHeaders[CONTENT_SECURITY_POLICY_HEADER] ?? '')
-    }
 
     const rewrite = rewrites.find(({ pattern }) => pattern.test(page.pathname))
     const routePath = rewrite === undefined ? page.pathname : page.pathname.replace(rewrite.pattern, rewrite.destination)
-    const response = NextResponse.rewrite(createUrl(request, `${getSiteRoot(site)}${page.localeSegment}${routePath === '/' ? '' : routePath}`), {
-        request: { headers: requestHeaders },
-    })
+    const response = rewriteToSite(`${page.localeSegment}${routePath === '/' ? '' : routePath}`)
     page.responseHeaders.forEach(([name, value]) => response.headers.append(name, value))
     return response
 }

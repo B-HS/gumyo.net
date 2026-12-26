@@ -191,6 +191,14 @@ test('가입할 때 아이디의 글자와 두 비밀번호를 확인한다', as
     expect(getChanges()).toEqual([])
 })
 
+test.each(['guest', 'Guest'])('서버가 받지 않는 아이디 %s 는 보내지 않고 이유를 알린다', async (id) => {
+    openSignup()
+    await signUp({ id })
+
+    expect(await screen.findByText('이 아이디는 사용할 수 없습니다. 다른 아이디를 입력하세요')).toBeTruthy()
+    expect(getChanges()).toEqual([])
+})
+
 test('있는 아이디로 가입하면 이유를 알린다', async () => {
     answer = () => createErrorResponse(409, 'IR_ACCOUNT_EXISTS', '실패')
     openSignup()

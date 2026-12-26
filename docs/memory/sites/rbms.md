@@ -34,7 +34,7 @@
 
 - 세션 쿠키는 `__Host-rbms.session` 하나이고 들어오는 길은 둘이다. 게임의 아이디와 비밀번호(`useSignIn`, `useSignUp`)와, hub 의 GitHub 와 Google(`createHubSignInPath`)이다.
 - hub 로 들어온 사람에게는 게임 계정이 없을 수 있다. 세션의 `loginId` 가 `null` 이다. 이때 내 자료를 읽으면 409 `GAME_ACCOUNT_REQUIRED` 이므로 먼저 `/connect` 로 보낸다.
-- `/login` 은 게임의 아이디와 비밀번호가 먼저 나오고 GitHub 와 Google 은 그 아래에 있다. 둘 다 없는 사람이 많다. 이름과 비밀번호의 길이는 `src/features/rbms/auth/account-limit.constant.ts` 와 공통 상수에 있다.
+- `/login` 은 게임의 아이디와 비밀번호가 먼저 나오고 GitHub 와 Google 은 그 아래에 있다. 둘 다 없는 사람이 많다. 이름과 비밀번호의 길이, 서버가 받지 않는 아이디(`guest`. 대소문자를 가리지 않는다)는 `src/features/rbms/auth/account-limit.constant.ts` 와 공통 상수에 있다.
 - `/connect` 는 GitHub 나 Google 로 처음 들어온 사람이 게임 계정을 잇거나 만드는 화면이다. hub 가 `?next=` 를 붙여 보낸다. 비로그인은 `/login` 으로, 게임 비밀번호로 들어온 사람은 `/settings` 로, 이미 이은 사람은 `next` 로 보낸다. `next` 가 없으면 이어진 계정을 보인다.
 - 로그인, 가입, 잇기, 만들기가 끝나면 다음 화면을 문서로 연다. 앞의 사람으로 그린 화면과 미리 받아 둔 이동을 남기지 않기 위해서다. 가입한 뒤의 알림은 이름을 `localStorage` 에 잠깐 적어 두고 다음 화면의 셸(`SignedUpNotice`)이 띄운다.
 - 잇기와 만들기는 보내기 직전에 `requireSameUser` 로 세션을 다시 읽는다. 다른 창에서 사람이 바뀌었거나 로그인이 끝났으면 보내지 않고 알린 뒤 화면을 다시 읽는다.
@@ -220,7 +220,9 @@ const columns: DataTableColumn<Row>[] = [
 - 훈련곡을 지우는 창은 열 때마다 개수를 새로 센다. 세는 동안과 세지 못했을 때는 앞의 개수를 보이지 않고 지우기를 막는다.
 - 곡 제목이나 AI 의 문장이 `flex` 안에 들어가면 `min-w-0 wrap-anywhere` 를 준다. 띄어쓰기 없는 긴 글자가 휴대폰에서 문서를 넓힌다. 넘침은 `innerWidth` 가 아니라 정한 폭과 견준다. 문서가 넓어지면 `innerWidth` 도 커진다.
 - 목표의 이름(`progress.label`)과 연습 폴더 이름의 앞부분(`AI 연습 · `)은 서버가 한국어로 만든다. 화면은 받은 대로 보인다.
-- 해석의 언어는 hub 가 쿠키 `NEXT_LOCALE`, `Accept-Language` 순서로 정하고, 저장된 해석이 지금 것인지(`is_current`)도 그 언어로 따진다. 앱의 서버가 읽을 때는 쿠키를 넘기지 않으므로 `fetchRbmsAsViewer` 가 화면의 언어를 `Accept-Language` 로 적는다. 빠지면 일본어와 영어 화면에서 방금 만든 해석이 "기록이나 설정이 바뀜" 으로 보인다.
+- 해석의 언어는 hub 가 머리글 `X-Site-Language`, 쿠키 `NEXT_LOCALE`, `Accept-Language` 순서로 정하고, 저장된 해석이 지금 것인지(`is_current`)도 그 언어로 따진다. 쿠키는 마지막에 연 탭의 언어라 `fetchRbms` 와 `sendRbms` 가 이 탭의 주소에서 읽은 언어를 머리글에 적는다. 앱의 서버가 읽을 때는 쿠키를 넘기지 않으므로 `fetchRbmsAsViewer` 가 화면의 언어를 적는다. 머리글을 모르는 hub 에도 맞도록 `Accept-Language` 도 함께 적는다. 빠지면 일본어와 영어 화면에서 방금 만든 해석이 "기록이나 설정이 바뀜" 으로 보인다.
+- 서버가 읽는 공개 자료와 세션에는 `X-Site-Language` 를 넣지 않는다. 답이 언어에 따라 달라지지 않고, 공개 자료는 머리글이 다르면 언어마다 따로 저장된다.
+- 목표의 한 주를 폴더로 만들 때 AI 의 문장(300자까지)을 폴더 설명의 한도(255자)로 줄여 보낸다. hub 는 유니코드 문자로 세므로 `length` 로 자르지 않는다(`clipFolderDescription`).
 - 자료가 모자란 실패(422 `AI_NOT_ENOUGH_DATA`)에는 무엇이 모자란지가 없다. `getAiDataNeed` 가 다른 실패와 나누고 `AiDataNotice` 가 일반 문장을 보인다. 이름이 있는 것은 조회의 `notice.need` 뿐이다.
 
 ### 로그인한 화면 보기

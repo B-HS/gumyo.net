@@ -789,6 +789,7 @@
                 "idRequired": "IDを入力してください",
                 "idMin": "IDは{min}文字以上で入力してください",
                 "idPattern": "半角英数字と-、_のみ使用できます",
+                "idReserved": "このIDは使用できません。別のIDを入力してください",
                 "emailInvalid": "メールアドレスの形式が正しくありません",
                 "nameRequired": "表示名を入力してください",
                 "passwordMin": "パスワードは{min}文字以上で入力してください",

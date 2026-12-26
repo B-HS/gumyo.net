@@ -7,6 +7,7 @@ import { useInterpretAiGoalPlan } from '@entities/rbms/ai-goal/ai-goal.query'
 import { aiGoalPlanQueryOptions } from '@entities/rbms/ai-goal/ai-goal.query-options'
 import type { AiGoalPlan } from '@entities/rbms/ai-goal/ai-goal.schema'
 import { useCreateAiPracticeFolder } from '@entities/rbms/ai-recommend/ai-recommend.query'
+import { clipFolderDescription } from '@entities/rbms/folder/folder.schema'
 import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
 import { AiChartCandidateList } from '@features/rbms/ai/ai-chart-candidate-list'
 import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
@@ -32,7 +33,7 @@ export const AiGoalPlanSection: FC<AiGoalPlanSectionProps> = ({ goalId, symbol }
                 source: 'goal',
                 goal_id: goalId,
                 name_suffix: nameSuffix,
-                description: focus,
+                description: clipFolderDescription(focus),
                 items: chart_md5s.map((md5) => ({ md5, memo: '' })),
             })
 

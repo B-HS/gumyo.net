@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { dirname, join } from 'node:path'
 import { Glob } from 'bun'
 import { SITE_IDS, type SiteId } from '@shared/constants/site'
+import { SITE_PROXY_CONFIG } from '@shared/proxy/site-proxy-config'
 
 const ROOT = join(import.meta.dir, '../..')
 const ROOT_LAYOUT_FOLDERS: Partial<Record<string, string>> = {
@@ -65,6 +66,13 @@ describe.each(SITE_IDS)('%s', (site) => {
         expect(imports.includes(`${SHARED_STYLES}fonts.css`)).toBe(!SITES_WITH_OWN_FONT.includes(site))
     })
 })
+
+test.each(SITE_IDS.filter((site) => SITE_PROXY_CONFIG[site].hasNonce))(
+    'nonce 를 쓰는 %s 는 / 를 미리 만든 전역 404 에 맡기지 않는다',
+    async (site) => {
+        expect(await hasFile(`src/app/sites/${site}/page.tsx`)).toBe(true)
+    },
+)
 
 test.each(SHARED_CSS_PATTERNS)('%s 는 사이트의 CSS 를 가져오지 않는다', async (pattern) => {
     const files = await listFiles(pattern)
