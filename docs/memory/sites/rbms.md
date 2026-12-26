@@ -2,7 +2,7 @@
 
 리듬 게임 R-BMS 의 점수 서버를 보는 화면이다. 주소는 `https://bms.hyuns.uk` 하나다. 서버는 hub 의 `/api/rbms` 이고 이 앱에는 route 도 DB 도 없다. 원본은 R-BMS 레포의 `web` 이다.
 
-지금은 등록, 셸, 문구, 스키마와 조회 함수까지 있다. 첫 화면은 빈 자리이고 나머지 화면은 아래의 표대로 나눠 옮긴다. 도메인은 아직 옮기지 않았다.
+지금은 등록, 셸, 문구, 스키마와 조회 함수, 화면이 함께 쓰는 조각까지 있다. 첫 화면은 빈 자리이고 나머지 화면은 아래의 표대로 나눠 옮긴다. 도메인은 아직 옮기지 않았다.
 
 ## 게임과의 약속
 
@@ -57,7 +57,7 @@
 ## 문구와 색
 
 - 문구의 최상위 묶음은 `common`, `ai`, `settings`, `browse`, `pages`, `server` 이고 이름은 원본과 같다. 원본에서 코드에 박혀 있던 한국어는 `pages.ai` 의 `hubTab`, `query*`, `recommendKind`, `offsetDirection`, `greenDirection`, `gaugeOutcome`, `runEnd`, `compareReason`, `providerNote` 와 `pages.folder.error` 로 옮겼다.
-- 셸이 대신하는 `common.localeSwitcher`, `pages.sidebar`, `pages.toaster`, `pages.globalError` 는 지웠다. 쪽 이동과 복사 버튼의 문구는 화면을 옮길 때 쓰지 않게 되면 지운다.
+- 셸이 대신하는 `common.localeSwitcher`, `pages.sidebar`, `pages.toaster`, `pages.globalError` 는 지웠다. 복사 버튼의 문구(`pages.copyButton`)는 `CopyButton` 의 `messages` 로 넘긴다.
 - 램프, 판정, FAST 와 SLOW, 난이도의 색은 `globals.css` 의 `--rbms-*` 다. 게임의 색과 같아서 테마에 따라 바꾸지 않는다. 램프의 이름과 순서는 `src/shared/rbms/constants/clear-lamp.ts` 에 있다.
 - 처음 테마는 어두운 색이고 저장 키는 `rbms-theme` 다.
 
@@ -67,7 +67,7 @@
 
 | 줄 | 화면 | 라우트 | `widgets` | `features` | 고치는 문구 |
 | --- | --- | --- | --- | --- | --- |
-| 0. 함께 쓰는 조각 | 없음 | 없음 | 없음 | `lamp`, `score`, `scratch-auto`, `data-table`, `dan`, `play-days`, `ai-usage` | `pages.shared`, `pages.scratchAuto`, `pages.lamp`, `pages.dan` |
+| 0. 함께 쓰는 조각(끝남) | 없음 | 없음 | `add-to-folder-menu` 의 자리 | 아래 "함께 쓰는 조각" 의 폴더 | `pages.shared`, `pages.scratchAuto`, `pages.lamp`, `pages.dan` |
 | 1. 난이도표 | `/tables`, `/tables/<이름>` | `tables` | `table` | `table` | `browse.table`, `pages.table` |
 | 2. 차트와 순위 | `/search`, `/charts/<해시>`, `/leaderboards`, `/replays/<id>` | `search`, `charts`, `leaderboards`, `replays` | 같은 이름 | `replay-waterfall` | `browse.{search,chart,leaderboard,replay}` |
 | 3. 플레이어와 코스 | `/players/<아이디>`, `/courses`, `/courses/<해시>` | `players`, `courses` | `player`, `course` | `rating`, `course` | `browse.{player,course}`, `pages.course` |
@@ -77,8 +77,8 @@
 | 7. 홈 | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |
 | 8. AI | `/ai`, `/ai/plays/<id>`, `/ai/training/<id>` | `ai` | `ai` | `ai` | `ai`, `pages.ai` |
 
-- 0 을 먼저 끝낸다. 램프의 이름과 색, 점수 한 줄, 표의 열, 단위 배지, 플레이 시간 그래프, AI 사용량은 두 줄 이상이 쓴다. 여러 줄이 따로 만들면 합칠 때 같은 조각이 둘이 된다.
-- 1 부터 5 는 0 이 끝나면 나란히 할 수 있다. 차트와 난이도표가 쓰는 "폴더에 담기" 메뉴는 5 가 `src/widgets/rbms/add-to-folder-menu` 에 만들고 1 과 2 는 자리만 둔다. 6 은 4 뒤에, 7 은 3 과 8 의 약점 목록 뒤에 한다.
+- 0 은 끝났다. 두 줄 이상이 쓰는 조각이 더 나오면 새로 만들기 전에 아래의 표와 다른 줄의 폴더를 찾는다. 여러 줄이 따로 만들면 합칠 때 같은 조각이 둘이 된다.
+- 여덟 줄은 나란히 할 수 있다. 홈이 쓰는 약점 목록도 0 에서 만들었다.
 - 화면의 제목과 설명은 `pages.route.<화면>` 에 이미 있다. 문구 파일은 세 언어에 하나씩이라 여러 줄이 함께 고친다. 자기 묶음만 고치면 겹치지 않는다. 전체를 다시 정렬하지 않는다.
 - `src/shared/rbms` 와 `src/entities/rbms` 를 고쳐야 하면 그 줄이 쓰는 파일만 고치고 알린다.
 - 원본의 `shell-page`, `shell-page-loading`, `panel-card`, `empty-state`, `load-error-state`, `not-found-notice`, `confirm-action`, `form-dialog`, `pager`, `filter-bar` 는 옮기지 않는다. `PageFrame`, `Section`, `EmptyState`, `LoadError`, `NotFoundNotice`, `ConfirmDialog`, `SubmitDialog`, `PageNav`, `FilterBar` 를 쓴다.
@@ -87,4 +87,91 @@
 화면을 옮기며 정할 것과 서버를 기다리는 것:
 
 - 차트 화면의 "수록된 난이도표" 는 `/fe/charts/{해시}/leaderboard` 의 답에 더하기로 했다. 서버에 생기면 `chart.schema.ts` 에 넣는다.
-- 표의 카드를 보일 때 그리는 조각은 스크롤 영역을 `data-slot` 으로 찾는다. `VirtualScroll` 에 맞게 고친다.
+
+## 함께 쓰는 조각
+
+두 줄 이상이 쓰는 조각은 `src/features/rbms` 에 있다. 고쳐야 하면 쓰는 줄 모두에 걸리므로 알리고 고친다.
+
+| 하는 일 | 조각 | 쓰는 방법 |
+| --- | --- | --- |
+| 램프의 색과 이름 | `lamp/lamp-label`, `lamp-swatch`, `lamp-strip` | 이름까지 보이면 `LampLabel`, 카드나 줄의 왼쪽 띠는 `LampStrip` 이다. `LampStrip` 에는 읽는 이름이 없으므로 같은 줄에 `lampLabel()` 을 적는다 |
+| 램프마다의 수 | `lamp/lamp-distribution`, `lamp-stack-bar` | 막대만 필요하면 `LampStackBar` 다. `lamps` 는 0 인 것도 넘긴다 |
+| 램프로 시작하는 줄 | `lamp/lamp-row` | `RowList` 안에 넣는다. 줄 전체가 링크이고 `leading`, `description`, `trailing` 안의 링크는 따로 눌린다. 실력 수치의 줄과 리플레이의 줄은 이것으로 만든다 |
+| 점수 한 줄 | `score/score-row` | 최근 기록, 홈의 활동, 라이벌이 쓴다. 다른 것을 보여야 하면 `LampRow` 를 쓴다 |
+| DJ 등급 | `score/dj-rank-text` | EX 와 노트 수를 넘긴다 |
+| SCRATCH AUTO | `scratch-auto/scratch-auto-badge`, `scratch-auto-toggle` | 스위치의 `placement` 는 `FilterBar` 안이면 `filter`, `Section` 의 `end` 면 `section` 이다. 주소의 값은 `scratch-auto-param.ts` 로 읽고 쓴다 |
+| 표 | `data-table/data-table`, `deferred-data-table` | 아래 |
+| 가까워지면 그리기 | `deferred-mount/deferred-mount` | 아래 |
+| 단위 | `dan/dan-badge-list`, `dan-badge` | 플레이어의 단위는 `readDisplayedDans(extra)` 로 읽는다 |
+| 날마다의 플레이 시간 | `play-days/play-day-chart` | 이름과 날짜 문구는 부르는 쪽이 넘긴다. 날짜별 표는 `DataTable` 로 만든다 |
+| 시각 | `epoch-time/epoch-time` | 서버의 정수 밀리초를 그대로 넘긴다. 모양은 `Timestamp` 와 같다 |
+| AI 사용량 | `ai-usage/ai-usage-meter`, `ai-token-usage-line` | 한도가 없으면 `limit={null}` 이다 |
+| AI 의 약점 목록 | `ai-weakness/ai-weakness-list`, `ai-sample-badge` | 링크를 보이려면 `getFolderHref`, `getTrainingHref` 를 넘긴다. 밀도 한계의 최근 30일 변화는 원본(`0.30000000000000004 NPS`)과 달리 부호를 붙여 소수 한 자리(`+0.3 NPS`)로 쓴다 |
+| AI 에 물을 자료가 모자람 | `ai-data-notice/ai-data-notice` | 답의 `notice.need` 를 넘긴다 |
+| 구역 아래의 설명 | `section-footnote/section-footnote` | 글과 링크를 `children` 으로 넘긴다. 위의 선은 조각이 그린다 |
+| 조회 실패 | `load-error/rbms-load-error` | 공통 `LoadError` 에 다시 시도의 문구만 넣은 것이다. 화면 전체면 `variant='page'` 다 |
+| 쪽 이동의 문구 | `page-nav/use-page-nav-labels` | `PageNav` 의 `labels` 에 넘긴다. `linkComponent` 에는 `@shared/i18n/navigation` 의 `Link` 를 준다 |
+
+원본의 이름으로 찾을 때:
+
+| 원본 | 여기 |
+| --- | --- |
+| `DashboardPanel` | `Section`. 격자의 칸은 `className` 에 폭을 준다. 본문의 여백은 `contentClassName='p-3.5'` 로 주고, 줄 목록과 표는 여백 없이 넣는다 |
+| `DashboardPanelEmpty`, `DashboardPanelError`, `DashboardPanelLoading` | `EmptyState size='section'`, `RbmsLoadError`, `LoadingRegion` 안의 `Skeleton` |
+| `StatTile`, `StatTileGrid` | `FactTiles size='value'`. 값 아래의 설명은 `hint`, 목록의 이름은 `label` 에 넘긴다. 열의 수는 `className` 에 `grid-cols-2 @md:grid-cols-4` 처럼 주고, `Section` 에는 `contentClassName='@container'` 를 준다 |
+| `PanelFootnote` | `SectionFootnote`. 구역의 것은 `Section` 의 `foot` 에, 화면 전체의 것은 마지막 구역 뒤에 넣는다. 표 대신 쓴 것(단위를 얻지 못했을 때)은 `EmptyState size='section'` 이다 |
+| `SortSelect` | `OptionSelect variant='bar'` |
+| `Pager` | `PageNav`. 화면 끝이면 `PageFrame` 의 `bottom`, 구역 안이면 `Section` 의 `foot` 에 `placement='section'` 으로 넣는다 |
+| `MetaBadge` | Sharpening 의 `Badge` |
+| `TableExternalLink` | `ExternalAnchor` |
+| `TableSkeleton` | `rows={undefined}` 인 `DataTable` |
+| `TableDeferredMount` | `DeferredMount` |
+
+`Section` 안의 `RowList` 에는 `hasClosingLine={false}` 를 준다. 그대로 두면 구역의 아래 선과 겹쳐 2px 이 된다.
+
+### 길어지는 표
+
+- **세로 스크롤은 화면에 하나다.** 768px 이상에서는 `PageFrame` 의 `VirtualScroll`, 휴대폰에서는 문서가 스크롤한다. 표와 구역에 따로 `VirtualScroll` 이나 높이를 주지 않는다. `DataTable` 은 줄 수만큼 높고 가로로만 스크롤한다. 그래서 머리 줄을 위에 붙일 수 없고 원본도 붙이지 않았다.
+- `VirtualScroll` 은 스크롤 막대를 그리는 틀이다. 보이는 줄만 그려 주지 않는다. 서버가 쪽을 나누는 목록(검색, 순위, 최근 기록)과 수가 정해진 목록(코스 순위, 차트 순위)은 `DataTable` 에 그대로 넣는다.
+- 한 화면에 표가 여럿이고 줄이 많은 것(등록한 난이도표의 폴더)은 `DeferredDataTable` 을 쓴다. 가까워지기 전에는 같은 높이의 빈 자리만 있어 `#` 주소와 스크롤 막대가 어긋나지 않는다. 처음 보이는 표에는 `isInitiallyMounted` 를 준다. 나머지는 서버의 HTML 에 없다.
+- 난이도표의 카드 격자는 `DeferredMount` 로 감싸고 격자의 높이를 `className` 이나 `style` 로 준다. 폭마다 칸 수가 다르므로 원본처럼 폭마다의 높이를 CSS 변수로 넘긴다.
+- 안쪽 영역이 스크롤되면 `IntersectionObserver` 의 여백(`rootMargin`)은 그 영역을 `root` 로 줘야 듣는다. `useInView` 와 `DeferredMount` 는 `findScrollRoot` 로 찾는다. 새로 만들 때도 쓴다.
+
+```tsx
+const columns: DataTableColumn<Row>[] = [
+    { key: 'rank', label: t('columns.rank'), width: 56, align: 'end', isMono: true, renderCell: (_row, index) => index + 1 },
+    { key: 'player', label: t('columns.player'), isFlexible: true, renderCell: (row) => <Link href={getPlayerPath(row.player.id)}>{row.player_name}</Link> },
+    { key: 'played_at', label: t('columns.playedAt'), width: 144, align: 'end', hideBelow: 'md', renderCell: (row) => <EpochTime value={row.played_at} /> },
+]
+
+<DataTable label={data ? t('caption') : t('loading')} columns={columns} rows={data?.ranking} getRowKey={(row) => row.player.id} />
+```
+
+- 폭을 정하지 않는 열은 하나만 두고 `isFlexible` 을 준다. 수, 날짜, 해시는 `isMono` 다. 줄의 높이는 36px 로 고정이다. 단위 배지처럼 줄이 바뀌는 내용이 있으면 `density='auto'` 를 준다. `DeferredDataTable` 에는 쓰지 못한다.
+- 줄이 하나도 없으면 표 대신 `EmptyState`, 받은 것 없이 실패했으면 `RbmsLoadError` 를 그린다.
+
+### 폴더에 담기
+
+- 메뉴는 `src/widgets/rbms/add-to-folder-menu/add-to-folder-menu.tsx` 의 `AddToFolderMenu` 다. 속성은 정해졌고 아직 아무것도 그리지 않는다. 5번 줄이 속성을 그대로 두고 채운다.
+- 2번 줄은 차트 화면의 `PageFrame` 의 `end` 에 `placement='bar'` 로, 1번 줄은 난이도표의 상세 창에 `placement='button'` 으로 넣는다. `md5` 는 꼭 넘기고 나머지는 있으면 넘긴다.
+- 비로그인이면 로그인 링크, 세션을 읽는 동안에는 막힌 버튼, `md5` 가 해시가 아니면 아무것도 그리지 않는 것까지 메뉴가 맡는다. 부르는 쪽은 세션을 보지 않는다.
+
+### 로그인한 화면 보기
+
+[로컬 확인 도구](../../utils/local-hub/README.md)로 연다. `HUB_DIR` 의 hub 는 rbms 의 주소를 모두 만든 판이어야 한다. 아니면 시작하지 않고 이유를 적는다. 그런 hub 를 다른 곳에 빌드했으면 그 실행 파일을 `HUB_BINARY` 로 준다. rbms 에는 옛 앱이 없지만 hub 의 소유자 id 를 옛 앱의 폴더에서 읽으므로 `APPS_REPO_DIR` 도 준다.
+
+```sh
+HUB_DIR=<hub 폴더> APPS_REPO_DIR=<옛 앱의 폴더> bun --no-env-file docs/utils/local-hub/stack.ts start rbms --slot <번호>
+```
+
+역할은 `openSession({ slot, app: 'new', role })` 로 고른다.
+
+| 역할 | 누구 |
+| --- | --- |
+| `user` | hub 로 로그인했고 게임 계정 `local_user` 가 있다. 판, 리플레이, 단위, 폴더, 라이벌, 목표가 모두 있다 |
+| `admin` | 관리자. 게임 계정은 `local_admin` 이다 |
+| `editor` | hub 로 로그인했고 게임 계정이 없다. `/connect` 와 409 를 볼 때 쓴다 |
+| `operator` | 게임 비밀번호로 로그인한 `player_1`. 이름이 아주 길다 |
+| `guest` | 비로그인. `/login` 에는 `player_2` 같은 아이디와 `accounts.ts` 의 비밀번호를 넣는다 |
+
+자료의 주소는 `/players/local_user`, `/tables/local-table`, `/replays/rp_local_1` 부터 3, 폴더 `local-rbms-folder-1` 부터 3 이다. 순위에는 30명이 있어 두 쪽이다. 난이도표 `insane1` 의 앞쪽 120곡에 차트 정보가 있고, 그 가운데 앞쪽 80곡에 `local_user` 의 기록이 있다. 제목이 긴 곡과 빈 곡이 하나씩 있다. 판별 데이터가 없어 AI 의 약점과 코치는 비어 있다.

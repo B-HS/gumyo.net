@@ -84,6 +84,7 @@
 - [ ] C12. trip, iidx-rank, luck 의 서버 코드를 hub 로 옮기고 이 앱은 API 만 부른다. LazyEnvironment 와 R-BMS 웹의 서버도 hub 로 합치고 R-BMS 의 화면은 이 앱의 사이트로 더한다. 도메인을 옮기기 전에 끝낸다. [결정](./acknowledge/2026-12-26-servers-into-hub.md) 연결부(`hubApiPrefix`, 쿠키와 세션 주소의 인자, nginx 예시)와 메일 설정의 Google 계정 연결은 넣었다. 사이트마다 옮길 때 켠다
     - [x] luck 이 hub 를 읽는다. DB, 외부 호출, 마이그레이션, `LUCK_TURSO_*` 를 뺐다. 바꾸기 전과 후의 공개 응답 143개가 같다. hub 에 자료를 복사하고 `luck` 을 켠 뒤에 배포한다. 새 회차가 저장되는 것을 볼 때까지 원본 앱의 배포, 환경변수, DB 를 남긴다. [확인할 것](./memory/sites/luck.md#도메인을-옮기기-전에-확인할-것)
     - [x] rbms 를 16번째 사이트로 등록. 셸, 문구 세 언어, 스키마와 조회 함수까지다. 켠 사이트는 rbms 하나다
+    - [x] rbms 의 화면이 함께 쓰는 조각과 로컬 확인 도구의 역할, 시험 자료
     - [ ] rbms 의 화면 25개. 나누는 방법과 순서는 [사이트 문서](./memory/sites/rbms.md)의 "화면을 나눠 옮기기" 에 있다
 - [x] C9. 문서 통합 (U10). 옛 문서는 [커밋 `e6f6598`](./history/2026-12-23-monorepo-migration.md)에서 볼 수 있다
 - [x] C10. 합치기 전의 앱 11개와 공용 패키지, workspace 설정, `vercel.json` 삭제, `AGENTS.md` 갱신 (U1)

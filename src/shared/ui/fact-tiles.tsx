@@ -8,6 +8,8 @@ export type FactTile = {
     id: string
     label: ReactNode
     value: ReactNode
+    /** Explains the value under it. */
+    hint?: ReactNode
     isMono?: boolean
     isMuted?: boolean
     href?: string
@@ -15,6 +17,7 @@ export type FactTile = {
 }
 export type FactTilesProps = {
     items: readonly FactTile[]
+    label?: string
     size?: 'related' | 'value' | 'key'
     className?: string
 }
@@ -34,37 +37,43 @@ const VALUE_CLASS_NAMES = {
 const VALUE_PIECE_CLASS_NAMES =
     '[&_:is([data-slot=timestamp],[data-slot=count-text],[data-slot=ratio-text],[data-slot=percent-text])]:text-[length:inherit] **:data-[slot=timestamp]:text-inherit'
 
-export const FactTiles: FC<FactTilesProps> = ({ items, size = 'related', className }) => (
-    <dl data-slot='fact-tiles' className={cn('grid gap-px border-border bg-border bg-clip-padding', className)}>
-        {items.map(({ id, label, value, isMono = false, isMuted = false, href, className: itemClassName }) => (
-            <div
-                key={id}
-                className={cn(
-                    'flex min-w-0 flex-col gap-1 bg-card px-3.5',
-                    TILE_CLASS_NAMES[size],
-                    href && 'relative transition-colors hover:bg-[color-mix(in_oklab,var(--sp-muted)_60%,var(--sp-card))]',
-                    itemClassName,
-                )}>
-                <dt className='text-2xs leading-4 text-muted-foreground'>
-                    {href ? (
-                        <Link href={href} className={LIST_ROW_LINK_CLASS}>
-                            {label}
-                        </Link>
-                    ) : (
-                        label
-                    )}
-                </dt>
-                <dd
+export const FactTiles: FC<FactTilesProps> = ({ items, label: listLabel, size = 'related', className }) => {
+    const hasHint = items.some(({ hint }) => hint)
+
+    return (
+        <dl data-slot='fact-tiles' aria-label={listLabel} className={cn('grid gap-px border-border bg-border bg-clip-padding', className)}>
+            {items.map(({ id, label, value, hint, isMono = false, isMuted = false, href, className: itemClassName }) => (
+                <div
+                    key={id}
                     className={cn(
-                        VALUE_CLASS_NAMES[size],
-                        VALUE_PIECE_CLASS_NAMES,
-                        'min-w-0 wrap-anywhere',
-                        isMono && 'font-mono',
-                        isMuted && 'text-muted-foreground **:text-inherit',
+                        'flex min-w-0 flex-col gap-1 bg-card px-3.5',
+                        TILE_CLASS_NAMES[size],
+                        hasHint && 'justify-start',
+                        href && 'relative transition-colors hover:bg-[color-mix(in_oklab,var(--sp-muted)_60%,var(--sp-card))]',
+                        itemClassName,
                     )}>
-                    {value}
-                </dd>
-            </div>
-        ))}
-    </dl>
-)
+                    <dt className='text-2xs leading-4 text-muted-foreground'>
+                        {href ? (
+                            <Link href={href} className={LIST_ROW_LINK_CLASS}>
+                                {label}
+                            </Link>
+                        ) : (
+                            label
+                        )}
+                    </dt>
+                    <dd
+                        className={cn(
+                            VALUE_CLASS_NAMES[size],
+                            VALUE_PIECE_CLASS_NAMES,
+                            'min-w-0 wrap-anywhere',
+                            isMono && 'font-mono',
+                            isMuted && 'text-muted-foreground **:text-inherit',
+                        )}>
+                        {value}
+                    </dd>
+                    {hint ? <dd className='min-w-0 text-2xs leading-4 wrap-anywhere text-muted-foreground'>{hint}</dd> : null}
+                </div>
+            ))}
+        </dl>
+    )
+}

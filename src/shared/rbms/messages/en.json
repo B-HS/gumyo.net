@@ -1213,7 +1213,7 @@
             "next": "Next page",
             "previousShort": "Previous",
             "nextShort": "Next",
-            "more": "More pages"
+            "page": "Page {page}"
         },
         "copyButton": {
             "copied": "Copied.",

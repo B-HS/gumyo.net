@@ -37,4 +37,22 @@ describe('FactTiles', () => {
 
         expect(getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([['예시 연구소', '/article?vendor=a']])
     })
+
+    test('목록에 이름을 달고 설명이 있는 칸에만 값 다음에 설명을 적는다', () => {
+        const { container, getByLabelText } = render(
+            <FactTiles
+                label='통계'
+                size='value'
+                items={[
+                    { id: 'cleared', label: '클리어', value: '12', hint: '클리어율 40%' },
+                    { id: 'plays', label: '플레이', value: '30' },
+                ]}
+            />,
+        )
+        const tiles = [...container.querySelectorAll('dl > div')]
+
+        expect(getByLabelText('통계').tagName).toBe('DL')
+        expect(tiles.map((tile) => [...tile.querySelectorAll('dd')].map(({ textContent }) => textContent))).toEqual([['12', '클리어율 40%'], ['30']])
+        expect(tiles.every(({ classList }) => classList.contains('justify-start') && !classList.contains('justify-between'))).toBe(true)
+    })
 })

@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Glob } from 'bun'
 import { SITE_IDS } from '@shared/constants/site'
@@ -26,4 +28,31 @@ test('로컬 확인 도구는 API 를 hub 로 넘기는 사이트의 앱을 hub 
 
     expect(apps).toContain('rbms')
     expect(apps.filter((app) => !text.includes(`hubApp: '${app}'`))).toEqual([])
+})
+
+test('로컬 확인 도구는 옛 앱의 폴더가 없으면 채울 환경변수를 알리고 시작하지 않는다', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'local-hub-test-'))
+    try {
+        const command = ['start', 'rbms', '--slot', '99', '--hub-dir', directory, '--old-dir', join(directory, 'missing')]
+        const child = Bun.spawn([process.execPath, '--no-env-file', join(ROOT, TOOL_FOLDER, 'stack.ts'), ...command], {
+            cwd: ROOT,
+            env: { ...process.env, LOCAL_HUB_WORK_DIR: join(directory, 'work') },
+            stdout: 'ignore',
+            stderr: 'pipe',
+        })
+        const [message, exitCode] = await Promise.all([new Response(child.stderr).text(), child.exited])
+
+        expect(message).toContain('APPS_REPO_DIR')
+        expect(exitCode).toBe(1)
+    } finally {
+        await rm(directory, { recursive: true, force: true })
+    }
+})
+
+test('rbms 문서에 적은 시험 자료의 곡 수가 만드는 수와 같다', async () => {
+    const [seed, document] = await Promise.all([readText(`${TOOL_FOLDER}/seeds/rbms.ts`), readText('docs/memory/sites/rbms.md')])
+    const chartCount = /^const CHART_COUNT = (\d+)$/m.exec(seed)?.[1]
+    const playedCount = /id: USER_ID, chartCount: (\d+)/.exec(seed)?.[1]
+
+    expect(document).toContain(`앞쪽 ${chartCount}곡에 차트 정보가 있고, 그 가운데 앞쪽 ${playedCount}곡에 \`local_user\` 의 기록이 있다`)
 })

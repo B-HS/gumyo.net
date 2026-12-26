@@ -1213,7 +1213,7 @@
             "next": "다음 페이지",
             "previousShort": "이전",
             "nextShort": "다음",
-            "more": "더 많은 페이지"
+            "page": "{page}페이지"
         },
         "copyButton": {
             "copied": "복사했습니다.",
