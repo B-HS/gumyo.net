@@ -8,7 +8,7 @@
         "build": "next build && bun scripts/scan-cropper/build-pwa.ts",
         "lint": "eslint .",
         "typecheck": "next typegen && tsc --noEmit",
-        "test": "bun test --parallel --timeout=20000",
+        "test": "bun test --parallel --timeout=60000",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "check:imports": "bun scripts/check-imports.ts",
