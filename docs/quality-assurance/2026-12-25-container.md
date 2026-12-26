@@ -60,23 +60,7 @@ Chrome 에서 v1 의 화면에 글을 입력하고 컨테이너를 v2 로 바꾼
 | 앱이 보낸다 | 코드가 404, 화면은 "페이지를 불러오지 못했습니다" 로 바뀌고 입력한 글이 없어진다 |
 | nginx 가 두 배포를 합친 폴더에서 보낸다 | 지연 로딩이 되고 입력한 글이 남는다. 폴더는 8.3MB 에서 9.0MB 로 늘었다 |
 
-두 번째에 쓴 설정이다. `add_header` 를 쓰면 server 블록의 것이 빠지므로 다시 적는다. 이미지의 `.next/static` 은 `/var/www/gumyo-app/_next/static` 에 더한다.
-
-```nginx
-location ^~ /_next/static/ {
-    if ($request_uri !~ "^/_next/static/[^?%]*(?:\?|$)") {
-        return 404;
-    }
-    root /var/www/gumyo-app;
-    try_files $uri @app_static;
-    add_header Cache-Control "public, max-age=31536000, immutable";
-    add_header X-Content-Type-Options nosniff;
-    add_header Strict-Transport-Security $app_hsts;
-}
-location @app_static {
-    include /etc/nginx/app/app-proxy.example.conf;
-}
-```
+두 번째에 쓴 설정은 `deploy/nginx/app-locations.example.conf` 에 넣었다. 이미지의 `.next/static` 은 그 `root` 아래의 `_next/static` 에 더한다. 배포하는 순서와 함께 다시 확인한 것은 [배포 점검](./2026-12-26-deploy.md)에 있다.
 
 ## 그림 캐시의 디스크가 가득 찼을 때
 
@@ -194,14 +178,14 @@ nginx 는 `%2f` 와 `%5f` 를 풀고 `..` 을 정리한 경로로 location 을 �
 
 ## 남은 것
 
-- [ ] GitHub Actions 에서 이미지를 만들지 않았다. 처음 실행할 때 걸린 시간과 메모리를 적는다. secret `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 와 variable `NEXT_PUBLIC_HUB_API_URL`, `TRIP_R2_PUBLIC_BASE_URL` 이 필요하다
+- [ ] GitHub Actions 에서 이미지를 만들지 않았다. 처음 배포할 때 걸린 시간과 메모리를 적는다. 필요한 값은 [환경변수](../memory/environment.md)에 있다
 - [ ] 진짜 amd64 컴퓨터에서 실행하지 않았다
-- [ ] 이미지를 바꾸면 열어 둔 화면의 지연 로딩이 실패한다. 이전 배포의 정적 파일을 남기는 일은 배포 단계를 만들 때 넣는다
+- [x] 이미지를 바꾸면 열어 둔 화면의 지연 로딩이 실패한다. 이전 배포의 정적 파일을 nginx 가 보낸다. [배포 점검](./2026-12-26-deploy.md)
 - [ ] 화면 하나가 앱에 동시에 보내는 요청이 32개를 넘으면 429 가 나온다. `/api/files/` 의 그림을 `next/image` 없이 많이 그리는 화면이 해당한다. 사이트를 옮길 때 목록 화면을 열어 429 가 없는지 본다
-- [ ] 앱과 nginx 의 오류 기록에 남는 값을 배포하기 전에 점검하고, 보관 기간과 읽는 권한을 정한다
+- [ ] 앱과 nginx 의 오류 기록에 남는 값을 배포하기 전에 점검하고, 보관 기간과 읽는 권한을 정한다. nginx 는 `crit` 만 남기게 했다. 보관 기간은 서버에서 정한다
 - [ ] 그림을 줄일 때의 메모리 여유가 작다. 사이트를 옮긴 이미지로 위의 요청을 다시 보내 상한을 정한다
 - [ ] 그림을 한꺼번에 줄이는 동안 앱이 보내는 정적 파일이 몇 초씩 늦다. `_next/static` 을 nginx 가 보내게 한 뒤 다시 잰다. `public` 의 파일과 DNS 조회는 그대로 기다린다
-- [ ] 이미지를 바꾸는 동안 응답이 끊긴다. 이전 컨테이너가 끝나기를 기다리는 시간(최대 30초)과 새 서버가 뜨는 시간이다. 줄이는 방법을 정한다
+- [x] 이미지를 바꾸는 동안 응답이 끊긴다. 새 컨테이너를 옆에 띄우고 nginx 를 바꾼 뒤 옛 것을 멈춘다. [배포 점검](./2026-12-26-deploy.md)
 - [ ] 서버가 끝나지 않고 멈추면 도커는 unhealthy 로 표시만 한다. 알림이나 재시작을 따로 둘지 정한다
 - [ ] luck 의 화면이 링크를 미리 받는 요청도 분당 60회에 들어간다. 목록 화면을 열어 429 가 나는지 본다
 - [ ] Next 를 올릴 때 `cache-handler.mjs` 가 쓰는 Next 내부 파일이 그대로인지 본다. 태그를 비우고 다시 시작한 뒤 값을 확인하고, 기록에 `Failed to update prerender cache` 가 없는지 본다

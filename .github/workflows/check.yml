@@ -1,0 +1,41 @@
+name: 검사
+
+on:
+    pull_request:
+    push:
+        branches: [dev]
+        paths-ignore: ['docs/**']
+    # 배포(deploy.yml)가 같은 검사를 먼저 돌린다
+    workflow_call:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: check-${{ github.event_name }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    check:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  bun-version-file: package.json
+
+            - name: 패키지 설치
+              run: bun install --frozen-lockfile
+
+            # 타입 검사는 2GB 넘게 쓴다. 기본 힙은 러너의 메모리에 따라 달라 모자랄 수 있다
+            - run: bun run typecheck
+              env:
+                  NODE_OPTIONS: --max-old-space-size=4096
+            - run: bun run lint
+            - run: bun run check:imports
+            - run: bun run format:check
+            - run: bun run test

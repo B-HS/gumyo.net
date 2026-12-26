@@ -53,7 +53,7 @@
 | `cloudflare/trip-mail-worker/` | 따로 배포하는 메일 Worker |
 | `drizzle/<사이트>/` | 마이그레이션과 `drizzle.config.ts` |
 | `scripts/` | 공통 스크립트. 사이트 것은 `scripts/<사이트>/` |
-| `deploy/` | 서버 cron 일정, nginx 와 compose 예시, 컨테이너에서 쓰는 캐시 처리기. 이미지를 만드는 `Dockerfile` 은 레포 루트에, 워크플로는 `.github/workflows/image.yml` 에 둔다 |
+| `deploy/` | 서버 cron 일정, nginx 와 compose 예시, 컨테이너에서 쓰는 캐시 처리기. 이미지를 만드는 `Dockerfile` 은 레포 루트에, 검사와 배포의 워크플로는 `.github/workflows/` 의 `check.yml`, `deploy.yml` 에 둔다 |
 | `tests/setup.ts` | 모든 테스트의 준비 파일 |
 | `tests/<레이어>/<사이트 또는 공통 이름>/` | 테스트 |
 | `tests/scripts/` | `scripts/` 의 시험 |
@@ -499,7 +499,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | 항목 | 정한 것 | 이유 |
 | --- | --- | --- |
 | 이미지 | `node:26.15.1-trixie-slim`. 코드는 root 소유, 실행은 권한 없는 `node` 사용자 | 읽기 전용 파일 시스템에서도 동작한다. 쓰는 곳은 그림 캐시와 `/tmp` 뿐이다 |
-| 바탕 이미지의 버전 | 태그 뒤에 다이제스트를 붙인다. `Dockerfile` 의 세 곳과 `image.yml` 의 한 곳이고, 버전을 올릴 때 함께 바꾼다 | 키를 다루는 이미지다. 태그만 적으면 내용이 바뀌어도 그대로 받는다 |
+| 바탕 이미지의 버전 | 태그 뒤에 다이제스트를 붙인다. `Dockerfile` 의 세 곳과 `deploy.yml` 의 두 곳(Bun, cosign)이고, 버전을 올릴 때 함께 바꾼다. cosign 은 서버의 버전에 맞춘다 | 키를 다루는 이미지다. 태그만 적으면 내용이 바뀌어도 그대로 받는다 |
 | 데이터 캐시 | 메모리에만 | 기본값으로 두면 비운 값이 다시 시작한 뒤에 돌아오고 디스크 사용량에 상한이 없다 |
 | 그림 캐시 | 볼륨, 512MB | 다시 시작해도 다시 줄이지 않는다. 넘으면 오래된 것부터 지운다 |
 | Server Action 키 | 만들 때 BuildKit secret, 실행할 때 환경변수. `scripts/strip-build-key.ts` 가 결과물에서 지운다 | Next 는 만들 때의 키를 결과물에 적는다. action 의 id 도 키에서 나오므로 만들 때 빼면 배포마다 id 가 바뀐다 |
@@ -513,14 +513,15 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | 상태 확인 | `/api/health` | 멈춘 서버를 도커가 다시 띄우지는 않는다. 프로세스가 끝났을 때만 다시 띄운다 |
 | 종료 | 기다리는 시간 30초 | 보내던 응답과 `after()` 를 마친 뒤 끝난다 |
 | 오류 기록 | `src/instrumentation.ts` 가 시각, 호스트, 메서드, 쿼리를 뺀 경로, 라우트, digest 를 JSON 한 줄로 남긴다 | Next 의 기본 출력에는 어느 사이트인지 없다 |
-| 접속 기록 | nginx 가 시각, 호스트, IP, 메서드, 쿼리를 뺀 경로, 상태, 앱이 보낸 상태, 걸린 시간을 JSON 한 줄로 남긴다 | 앱은 접속 기록을 남기지 않는다. nginx 의 기본 형식에는 호스트가 없고 로그인 code 와 메일 인증 token 이 남는다 |
+| 접속 기록 | nginx 가 시각, 호스트, IP, 메서드, 쿼리를 뺀 경로, 상태, 앱이 보낸 상태, 걸린 시간을 JSON 한 줄로 남긴다 | 앱은 접속 기록을 남기지 않는다. nginx 의 기본 형식에는 호스트가 없고 로그인 code 와 메일 인증 token 이 남는다. 오류 기록에도 쿼리와 Referer 가 남아 `crit` 만 적는다 |
 
 - 메모리가 모자라 강제 종료된 일은 앱의 기록에 남지 않는다. 다시 뜬 뒤에는 `docker inspect` 의 `OOMKilled` 도 `false` 다. `RestartCount` 가 늘었는지 보고, 이유는 `docker events` 의 `oom` 과 `die`(137)로 확인한다.
-- 컨테이너를 새로 만들면 이전 컨테이너의 기록이 없어진다. 배포할 때 바꾸기 전에 `docker logs --timestamps` 를 파일로 남기거나 컨테이너 밖에 보관하는 로그 드라이버를 쓴다. 배포 단계는 아직 없다.
+- 컨테이너를 지우면 그 기록도 없어진다. 배포할 때 옛 컨테이너는 멈추기만 하고 다음 배포까지 둔다.
 - 그림 캐시에 전용 볼륨을 붙이면 최상위 폴더를 uid 1000, gid 1000 소유로 만든다. 새로 포맷한 볼륨은 root 소유이고 `lost+found` 가 있어 도커가 소유자를 바꾸지 않는다. 그대로 붙이면 응답은 200 이지만 캐시가 저장되지 않아 요청마다 그림을 다시 줄인다. 로그에 `EACCES` 가 나온다.
 - Next 는 draft mode 키 세 개를 빌드마다 만들어 `prerender-manifest.json` 에 적는다. 이 값을 아는 사람은 캐시를 건너뛸 수 있다. draft mode 를 쓰지 않으므로 nginx 가 그 쿠키와 머리글을 막고, 이미지는 비공개로 둔다.
-- 워크플로는 이미지를 만들고 검사만 한다. 올리는 단계는 받을 곳을 정한 뒤 만든다. 패키지가 있고 비공개인지 먼저 확인하고, 아니거나 확인하지 못하면 실패하게 한다. GitHub 의 문서는 `GITHUB_TOKEN` 으로 만든 패키지가 레포의 공개 범위를 따른다고도 하고 처음에는 비공개라고도 한다. 한 번 공개한 패키지는 비공개로 되돌릴 수 없다.
-- 새 이미지로 바꾸면 이전 배포의 `_next/static` 이 사라진다. 그 전에 열어 둔 화면이 나중에 `import()` 로 코드를 부르면 404 가 나고 화면 전체가 오류 화면으로 바뀌어 입력하던 내용이 없어진다. `NEXT_DEPLOYMENT_ID` 는 이것을 막지 못한다. keyboard-studio 의 3D 보기와 scan-cropper 의 HEIC, TIFF 해석이 이렇게 코드를 부른다. 배포할 때 새 이미지의 `.next/static` 을 서버의 누적 폴더에 더하고 30일이 지난 파일을 지운다. nginx 는 그 폴더를 먼저 보고 없으면 앱으로 넘긴다. 이 방법은 [점검 기록](../../quality-assurance/2026-12-25-container.md)의 설정으로 확인했다. 배포 단계를 만들 때 넣는다.
+- 이미지는 레지스트리에 올리지 않고 GitHub Actions 에서 서버로 바로 보낸다. 순서는 [구조](../../ARCHITECTURE.md)의 "배포" 에 있다. draft mode 키가 들어 있으므로 artifact 나 공개 패키지로도 두지 않는다. 한 번 공개한 패키지는 비공개로 되돌릴 수 없다.
+- 새 이미지로 바꾸면 이전 배포의 `_next/static` 이 사라진다. 그 전에 열어 둔 화면이 나중에 `import()` 로 코드를 부르면 404 가 나고 화면 전체가 오류 화면으로 바뀌어 입력하던 내용이 없어진다. `NEXT_DEPLOYMENT_ID` 는 이것을 막지 못한다. keyboard-studio 의 3D 보기와 scan-cropper 의 HEIC, TIFF 해석이 이렇게 코드를 부른다. 배포할 때 새 이미지의 `.next/static` 을 서버의 누적 폴더에 더하고 30일이 지난 파일을 지운다. nginx 는 그 폴더를 먼저 보고 없으면 앱으로 넘긴다. 설정은 `deploy/nginx/app-locations.example.conf` 에 있고, 더하고 지우는 순서는 [배포 연습](../../utils/deploy-check/README.md)에서 확인했다.
+- 배포할 때는 새 컨테이너를 옆에 띄우고 nginx 를 바꾼 뒤 옛 것을 멈춘다. nginx 의 옛 worker 가 모두 끝나기 전에 멈추면 502 가 난다. 두 컨테이너가 잠시 함께 돌고 그림 캐시의 볼륨을 같이 쓴다.
 - 그림 캐시의 디스크가 가득 차면 잘린 그림이 정상 캐시로 저장된다. 공간이 다시 생겨도 만료(4시간)까지 깨진 그림이 나간다. 로그에 `ENOSPC` 가 나오면 공간을 만들고 `image-cache` 볼륨을 비운 뒤 다시 시작한다. ETag 가 정상 그림과 같아서, 깨진 그림을 이미 받은 브라우저는 304 를 받는다. 그 브라우저는 캐시를 지워야 한다. 512MB 상한은 캐시의 크기만 막고 서버의 디스크가 차는 것은 막지 못한다.
 - `x-nextjs-rewritten-path` 에는 `/sites/<사이트>/...` 가 들어 있지만 지우지 않는다. 브라우저의 라우터가 이 값으로 경로의 변수를 읽는다.
 
@@ -557,6 +558,7 @@ Turbopack 과 webpack 을 Next 16.4.6 의 standalone 빌드로 견주어 Turbopa
 - 러너는 `bun test` 하나다. 설정은 `bunfig.toml` 에 있다.
 - `tests/setup.ts` 는 주소 환경변수 지우기, happy-dom 등록, `server-only` 대체, 시험마다 화면을 지우는 `afterEach(cleanup)` 만 한다. Bun 은 시험에서도 `.env` 를 읽으므로 hub 주소와 시험 호스트를 지우지 않으면 개발자의 `.env` 에 따라 결과가 달라진다.
 - happy-dom 을 등록하면 `Request` 에서 `Host` 와 `Cookie` 가 사라진다. 요청을 다루는 시험은 `tests/support/without-dom.ts` 의 `withoutDom()` 을 먼저 부르고 대상을 나중에 가져온다.
+- DOM 요소를 `toBeNull` 이나 `toBe` 로 바로 비교하지 않고 `expect(요소 === null).toBe(true)` 로 적는다. `waitFor` 안에서 특히 그렇다. 실패할 때마다 Bun 이 요소에 이어진 React 자료까지 글로 풀어 시험 하나가 메모리 5.6GB 를 썼다.
 - `mock.module` 이 다른 파일에 번지지 않게 `--parallel` 로 실행한다. 파일마다 격리된다. 여러 작업을 함께 돌릴 때는 `--parallel=4` 처럼 수를 줄인다.
 
 ## 저장된 설정과 개인정보처리방침

@@ -21,7 +21,7 @@
 | `<접두사>_SITE_URL` | 시험 호스트의 주소. `BLOG_`, `CALENDAR_`, `GUMYO_`, `MAIL_`, `RBMS_`, `RESUME_`, `RIREKISYO_`, `STORAGE_`, `TRENDER_` 가 읽고 `TRIP_` 은 개발에서만 읽는다. 서버를 띄울 때 한 번 읽고, 빌드할 때 만드는 응답에는 빌드할 때의 값이 들어간다 | 운영 주소. 운영에는 넣지 않는다 |
 | `IMAGE_DEV_ORIGIN` | 로컬 검증에서 최적화할 그림의 출처(http 나 https). 빌드와 실행에 모두 넣는다. 운영 이미지에는 넣지 않는다 | 운영 그림의 호스트만 최적화한다 |
 
-## 이미지 만들기와 실행
+## 이미지 만들기와 배포
 
 | 이름 | 쓰임 | 비웠을 때 |
 | --- | --- | --- |
@@ -29,7 +29,19 @@
 | `SERVER_ACTIONS_FINGERPRINT` | 만들 때 넣는다. 위 키의 SHA-256 앞 12자리. 이미지에 남아 서버가 뜰 때 받은 키와 비교한다 | 키를 바꿔도 캐시 때문에 이전 키로 만든 이미지가 나올 수 있고, 다른 키로 띄워도 알아채지 못한다 |
 | `NEXT_DEPLOYMENT_ID` | 만들 때만. 배포마다 다른 값 | 배포 전의 화면이 새 배포를 알아채지 못한다 |
 
-GitHub Actions 의 "컨테이너 이미지" 는 키를 저장소 secret 에서, `NEXT_PUBLIC_HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `TRIP_R2_PUBLIC_BASE_URL` 을 저장소 variable 에서 읽는다. 업로드 주소를 뺀 나머지가 비어 있으면 멈춘다. 지문과 배포 값은 워크플로가 만든다. 포트와 메모리처럼 값이 정해진 이름은 `Dockerfile` 에 있다.
+이미지를 만들 때 넣어야 하는 공개 값은 셋이다. 브라우저 코드나 `next.config.ts` 에 들어가므로 서버의 환경변수로는 바뀌지 않는다: `NEXT_PUBLIC_HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `TRIP_R2_PUBLIC_BASE_URL`. 새 `NEXT_PUBLIC_` 값을 코드에서 읽으면 `Dockerfile` 의 `ARG` 와 `deploy.yml` 에도 넣는다. 빠지면 `tests/scripts/build-values.test.ts` 가 실패한다.
+
+배포 워크플로는 아래 이름을 GitHub 의 `prod` environment 에서 읽는다. 하나라도 비어 있으면 이미지를 만들기 전에 멈춘다. environment 는 `main` 브랜치만 쓸 수 있게 제한하고, 배포마다 사용자의 승인을 받게 한다(Required reviewers). `main` 에는 강제 push 와 삭제를 막는 ruleset 을 둔다. 지문과 배포 값은 워크플로가 만든다.
+
+| 이름 | 종류 | 내용 |
+| --- | --- | --- |
+| `NEXT_PUBLIC_HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `TRIP_R2_PUBLIC_BASE_URL` | variable | 위의 공개 값 |
+| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | secret | 서버의 실행 환경에 넣은 것과 같은 값 |
+| `WIREGUARD_CONFIG` | secret | 서버의 사설망에 들어가는 설정 파일 전체 |
+| `DEPLOY_SSH_KEY` | secret | 배포 개인 키. 서버의 정해진 명령만 부를 수 있다 |
+| `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS` | secret | 서버의 사설 주소와 그 호스트 키. 주소는 variable 에 두지 않는다. variable 은 공개된 기록에 그대로 나온다 |
+
+사이트의 비밀 값은 GitHub 에 두지 않고 서버에만 둔다. 포트와 메모리처럼 값이 정해진 이름은 `Dockerfile` 에 있다.
 
 ## blog
 

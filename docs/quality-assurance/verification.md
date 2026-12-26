@@ -32,10 +32,11 @@
 순서:
 
 - [ ] 새 API 가 든 hub 를 먼저 배포했다. blog, calendar, gumyo, mail, rirekisyo, storage, trender 의 화면이 새 응답을 전제로 한다. DB 의 열을 더하는 일은 hub 배포보다 먼저 한다
-- [ ] 이미지를 만들 때 `NEXT_PUBLIC_HUB_API_URL`, `NEXT_PUBLIC_HUB_UPLOAD_URL`, `TRIP_R2_PUBLIC_BASE_URL`, `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` 를 넣었다
+- [ ] GitHub 의 `prod` environment 에 [필요한 값](../memory/environment.md)을 모두 넣고, `main` 브랜치만 쓸 수 있게 제한하고 사용자의 승인을 켰다. `main` 에 강제 push 와 삭제를 막는 ruleset 을 뒀다. 배포 워크플로는 값이 비었는지만 보고 맞는지는 보지 않는다
 - [ ] 사이트를 모두 합친 빌드에서 타입 검사, 시험, [응답 검사](../utils/site-check/README.md), [scan-cropper 의 오프라인 검사](../utils/site-check/README.md)를 통과했다. 오프라인 저장 목록에 다른 사이트의 파일이 없다
 - [ ] 밖에 퍼진 주소를 지금 운영하는 사이트와 새 앱에서 한 번씩 불러 상태 코드와 형식을 비교했다. 공유 링크, 피드, 공개 API, 공유 그림, 파일, 설치한 앱의 주소다. 목록은 [사이트 문서](../memory/sites)의 주소 절에 있다
 - [ ] 옛 `vercel.app` 주소로 배지를 부르는 README 를 새 주소로 바꿨다. 그 전에는 Vercel 프로젝트를 지우지 않는다
+- [ ] 옮길 도메인마다 지금의 DNS 레코드(종류, 값, 고치는 곳)를 레포 밖에 적었다. 되돌릴 때 그 값을 넣는다. 옛 앱의 DB 계정과 정기 작업을 다시 켜는 방법도 함께 적었다
 
 nginx 와 hub 의 설정:
 
@@ -45,7 +46,7 @@ nginx 와 hub 의 설정:
 - [ ] 업로드 서버의 허용 출처에 blog 와 storage 의 새 주소가 있다. 그림과 파일을 브라우저가 바로 보낸다
 - [ ] hub 의 `CALDAV_PUBLIC_URL` 이 지금 쓰는 주소다. 이미 설치한 프로필이 그 주소를 부른다
 - [ ] 로그인 쿠키를 하위 도메인끼리 나눈다. blog 에서 로그인하고 gumyo, resume, storage 를 연다
-- [ ] 이전 컨테이너의 기록과 정적 파일을 남기는 배포 단계가 있다. 그림 캐시의 볼륨은 uid 1000, gid 1000 소유이고, 같은 그림을 두 번 요청하면 두 번째의 `x-nextjs-cache` 가 HIT 다. 이유는 [구조 문서](../memory/single-app/structure.md)의 "컨테이너" 에 있다
+- [ ] 배포를 두 번 해서 첫 배포의 정적 파일이 계속 열리고 옛 컨테이너의 기록이 남는지 봤다. 그림 캐시의 볼륨은 uid 1000, gid 1000 소유이고, 같은 그림을 두 번 요청하면 두 번째의 `x-nextjs-cache` 가 HIT 다. 이유는 [구조 문서](../memory/single-app/structure.md)의 "컨테이너" 에 있다
 - [ ] 모든 사이트를 넣은 이미지에 [컨테이너 점검](./2026-12-25-container.md)의 그림 요청을 보내 메모리 상한을 정했다. 디스크 여유가 줄거나 `RestartCount` 가 늘면 알린다
 - [ ] 서버 cron 이 사이트마다의 Host 와 비밀 값으로 주소를 불러 성공한다
 - [ ] 다시 시작과 이전 이미지로 되돌리기를 한 번씩 해 봤다. 키를 바꿨으면 이전 키도 함께 되돌린다

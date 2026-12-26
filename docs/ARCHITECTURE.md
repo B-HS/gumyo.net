@@ -35,7 +35,7 @@
 
 ## 요청이 지나는 길
 
-1. nginx 가 TLS, 압축, 본문 크기와 요청 수 제한을 맡고 `Host` 를 그대로 넘긴다. OG 이미지(`/og/`)와 배지 그림(`/api/image`, `/api/image.svg`)만 저장한다. 예시는 [deploy/nginx](../deploy/nginx) 에 있다.
+1. nginx 가 TLS, 압축, 본문 크기와 요청 수 제한을 맡고 `Host` 를 그대로 넘긴다. OG 이미지(`/og/`)와 배지 그림(`/api/image`, `/api/image.svg`)만 저장한다. `/_next/static/` 은 배포마다 모아 둔 폴더에서 직접 보내고, 아직 열지 않은 도메인은 503 으로 답한다. 예시는 [deploy/nginx](../deploy/nginx) 에 있다.
 2. `src/proxy.ts` 가 `Host` 로 사이트를 고르고 `/sites/<사이트>` 를 앞에 붙여 다시 쓴다. 언어 이동, 로그인 이동, 보안 헤더도 여기에서 한다. 등록하지 않은 Host 와 `/sites/*` 를 직접 부른 요청은 404 다.
 3. `src/app/sites/<사이트>` 의 라우트가 답한다. 사이트마다 root layout 이 따로 있다.
 
@@ -80,7 +80,7 @@ hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 메일, 
 | 빌드 | `bun run build`. `next build` 뒤에 `scripts/scan-cropper/build-pwa.ts` 가 `public/sites/scan-cropper/` 에 `sw.js` 와 `sw-assets.json` 을 만든다. scan-cropper 의 화면이 여섯 장이 아니면 멈춘다 |
 | 빌드한 서버 실행 | `.next/standalone` 에 `public` 과 `.next/static` 을 복사하고 `HOSTNAME=localhost node server.js`. `NEXT_PUBLIC_HUB_API_URL` 을 넣고 빌드하고 띄운다 |
 | 컨테이너로 띄우기 | `docker compose -f deploy/compose.example.yaml up --build --wait`. 키를 먼저 넣는다. 파일 위의 설명을 따른다. 주소는 `http://<사이트>.localhost:3600` |
-| 이미지 만들기 | GitHub Actions 의 "컨테이너 이미지" 를 손으로 실행한다. 만들고 검사만 한다. 올리거나 배포하지 않는다 |
+| 배포 | `main` 에 push 한다. 아래 "배포" 에 있다 |
 
 루트 명령은 `src`, `tests`, `scripts` 와 루트 설정 파일만 다룬다. `cloudflare/` 는 읽지 않는다.
 
@@ -100,6 +100,7 @@ DB 와 자료:
 | --- | --- |
 | 띄운 서버의 사이트별 응답과 화면 검사 | `bun docs/utils/site-check/check-sites.ts <주소>`. [설명](./utils/site-check/README.md) |
 | scan-cropper 의 오프라인 검사 | `docs/utils/site-check/check-scan-cropper-offline.ts`. Next 를 올리거나 `scripts/scan-cropper` 를 고친 뒤에 운영 빌드로 돌린다. [설명](./utils/site-check/README.md) |
+| 배포하는 동안의 응답과 옛 화면의 정적 파일 검사 | `docs/utils/deploy-check/check-deploy.ts`. `Dockerfile` 이나 `deploy/nginx` 를 고친 뒤에 돌린다. [설명](./utils/deploy-check/README.md) |
 | 배지 그림을 옛 앱과 비교 | `docs/utils/badge-compare/compare-badges.ts`. 그리는 방법을 바꾼 badge 를 배포하기 전에 통과해야 한다. [설명](./utils/badge-compare/README.md) |
 | 가짜 API 로 calendar 의 화면을 찍고 재기 | [visual-qa](./utils/visual-qa/README.md) |
 | 가짜 API 로 mail 의 화면을 찍고 재기 | `node docs/utils/visual-qa/mail/matrix.mjs`. [설명](./utils/visual-qa/mail/README.md) |
@@ -108,6 +109,18 @@ DB 와 자료:
 옛 앱은 커밋 `3ceb6e3` 을 따로 받은 폴더에서 띄운다. [방법](./memory/development-pitfalls.md)
 
 ## 배포
+
+`main` 에 push 하면 `.github/workflows/deploy.yml` 이 배포한다. 문서만 바뀐 push 는 건너뛴다. 실패한 배포는 Actions 의 "배포" 를 `main` 에서 손으로 다시 실행한다. 이미 배포한 커밋은 서버가 다시 받지 않을 수 있다. 이미지에 들어가는 공개 값이나 키만 바꿨으면 새 커밋으로 배포한다.
+
+1. **검사**: `check.yml` 을 부른다. 타입 검사, lint, import 규칙, 포맷, 시험이 모두 통과해야 다음으로 간다. PR 과 `dev` 의 push 에서도 같은 검사가 돈다.
+2. **만들기**: `prod` environment 의 값으로 이미지를 만들고, 띄워서 [응답 검사](./utils/site-check/README.md)를 한다. 이미지는 어디에도 올리지 않는다. 이름표는 `gumyo-app:<커밋>` 이다.
+3. **서명**: GitHub 가 그 실행에 준 신분으로 서명한다. 서버는 이 레포의 `main` 에서 `deploy.yml` 이 만든 이미지만 켠다. 파일 이름이나 브랜치를 바꾸면 서버의 설정도 바꾼다.
+4. **보내기**: 사설망에 들어가 배포 키로 서버의 정해진 명령 하나를 부르고 이미지를 보낸다. 서버가 새 컨테이너를 옆에 띄워 상태를 확인한 뒤 nginx 를 바꾼다. 서버가 실패로 답하면 앞의 것이 계속 돈다. 이미지를 다 보낸 뒤 연결만 끊기면 Actions 는 실패로 끝나지만 서버는 배포를 끝까지 한다. 이때는 다시 돌리기 전에 서버에서 지금 도는 커밋을 본다.
+
+- 되돌리기는 서버에서 한다. 배포 키로는 되돌리지 못한다. 서버의 구성과 명령은 비공개로 관리하고 이 레포에 적지 않는다.
+- 필요한 값의 이름은 [환경변수](./memory/environment.md)의 "이미지 만들기와 배포" 에 있다. 하나라도 없으면 만들기 전에 멈춘다.
+- hub 의 새 응답을 읽는 화면이면 hub 를 먼저 배포한다.
+- 레포가 public 이라 Actions 의 기록도 누구나 본다. 주소와 비밀 값을 출력하지 않는다. artifact 와 빌드 캐시에도 이미지를 두지 않는다.
 
 배포하기 전에 `bun run prepare:deploy` 를 한 번 실행한다. 아래 순서로 돌고 하나라도 실패하면 멈춘다. 실행 이미지에는 `scripts` 와 `drizzle` 이 없으므로 레포를 받은 곳에서 실행한다.
 
