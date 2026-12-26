@@ -2051,6 +2051,7 @@
             }
         },
         "dashboard": {
+            "notReady": "The server does not offer this yet.",
             "profile": {
                 "title": "Profile",
                 "loading": "Loading profile",

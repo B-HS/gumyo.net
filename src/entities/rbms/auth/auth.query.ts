@@ -28,11 +28,13 @@ export const useSessionUser = () => {
 /**
  * Whether the browser is still signed in as the user whom the server drew the page for. It stays `true` while the session is read
  * and turns `false` once it ends or changes, also in another tab.
+ * @param initialLoginId - the game account that the page was drawn for. Pass it where the page shows the data of that account, so that unlinking or changing it counts too
  */
-export const useIsSameViewer = (initialUserId: string) => {
+export const useIsSameViewer = (initialUserId: string, initialLoginId?: string) => {
     const { user, isPending } = useSessionUser()
+    if (isPending) return true
 
-    return isPending || user?.id === initialUserId
+    return user?.id === initialUserId && (initialLoginId === undefined || user.loginId === initialLoginId)
 }
 
 const useStartSession = <Input>(path: string) => {

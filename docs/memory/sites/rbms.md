@@ -2,7 +2,7 @@
 
 리듬 게임 R-BMS 의 점수 서버를 보는 화면이다. 주소는 `https://bms.hyuns.uk` 하나다. 서버는 hub 의 `/api/rbms` 이고 이 앱에는 route 도 DB 도 없다. 원본은 R-BMS 레포의 `web` 이다.
 
-지금은 등록, 셸, 문구, 스키마와 조회 함수, 화면이 함께 쓰는 조각까지 있다. 첫 화면은 빈 자리이고 나머지 화면은 아래의 표대로 나눠 옮긴다. 도메인은 아직 옮기지 않았다.
+지금은 등록, 셸, 문구, 스키마와 조회 함수, 화면이 함께 쓰는 조각까지 있다. 화면은 아래의 표대로 나눠 옮긴다. 도메인은 아직 옮기지 않았다.
 
 ## 게임과의 약속
 
@@ -53,6 +53,8 @@
 - 서버의 오류 문장은 한국어뿐이다. 그대로 보이지 않고 `useApiErrorMessage` 로 바꾼다. 폴더는 `useFolderErrorMessage`, AI 의 기다릴 시간과 설정 링크는 `readAiFailure` 다.
 - 내 자료의 조회 키를 더하면 `VIEWER_QUERY_KEYS` 에 드는지 본다. 빠지면 다음에 로그인한 사람에게 보인다.
 - 다른 탭에서 사람이 바뀌면 세션을 다시 읽을 때(`sessionQueryOptions`) 앞사람의 조회 결과를 지운다. 이미 그려진 내용은 남으므로 로그인해야 하는 화면(`/folders`, `/settings`, `/admin`, `/ai`)과 홈의 내 자료는 `useIsSameViewer` 가 거짓이면 그리지 않는다. page 가 `requireUser` 로 읽은 사용자의 id 를 넘기고, 그 자료를 읽는 컴포넌트 바깥에서 거른다. 안에서 거르면 조회가 살아 있어 앞사람의 자료가 남는다.
+- 같은 사람이 다른 탭에서 게임 계정을 끊거나 바꿔도 앞 계정의 조회 결과를 지운다. 게임 계정의 자료를 그리는 화면은 `useIsSameViewer` 에 `loginId` 도 넘긴다. 설정과 `/connect` 처럼 계정을 바꾸는 화면은 id 만 넘긴다.
+- 셸이 없는 404 에서도 세션을 지켜보도록 `SessionWatcher` 를 `[locale]/layout.tsx` 에 둔다. 셸 안으로 옮기면 404 에 있는 동안 로그아웃한 것을 몰라 뒤로 갔을 때 앞사람의 자료가 보인다.
 
 ## 문구와 색
 
@@ -74,7 +76,7 @@
 | 4. 로그인과 안내 | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |
 | 5. 폴더 | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
 | 6. 설정과 관리 | `/settings`, `/admin/builds`, `/admin/ai` | `settings`, `admin` | `settings`, `admin` | `ai-settings` | `settings`, `browse.admin` |
-| 7. 홈 | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |
+| 7. 홈(끝남) | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |
 | 8. AI | `/ai`, `/ai/plays/<id>`, `/ai/training/<id>` | `ai` | `ai` | `ai` | `ai`, `pages.ai` |
 
 - 0 은 끝났다. 두 줄 이상이 쓰는 조각이 더 나오면 새로 만들기 전에 아래의 표와 다른 줄의 폴더를 찾는다. 여러 줄이 따로 만들면 합칠 때 같은 조각이 둘이 된다.
@@ -83,6 +85,14 @@
 - `src/shared/rbms` 와 `src/entities/rbms` 를 고쳐야 하면 그 줄이 쓰는 파일만 고치고 알린다.
 - 원본의 `shell-page`, `shell-page-loading`, `panel-card`, `empty-state`, `load-error-state`, `not-found-notice`, `confirm-action`, `form-dialog`, `pager`, `filter-bar` 는 옮기지 않는다. `PageFrame`, `Section`, `EmptyState`, `LoadError`, `NotFoundNotice`, `ConfirmDialog`, `SubmitDialog`, `PageNav`, `FilterBar` 를 쓴다.
 - 사이드바의 메뉴 아래에 넣는 패널(표 정보, 폴더 안내, 가이드 목차)은 `src/features/app-shell/shell-sidebar-portal.tsx` 로 그린다.
+
+홈:
+
+- 게임 계정이 있는 사람은 대시보드를, 비로그인이거나 게임 계정이 없거나 세션을 읽지 못한 사람은 공개 홈을 본다. 게임 계정을 잇는 것은 선택이므로 `/connect` 로 보내지 않는다.
+- 서버가 읽은 자료(`HydrationBoundary`)도 `MemberViewerBoundary` 안에 둔다. 밖에 두면 사람이 바뀌어 지운 자료가 뒤로 가기에서 되살아난다. 사람이나 게임 계정이 바뀌면 이 경계가 칸을 치우고 `router.refresh()` 로 지금 사람의 홈을 다시 읽는다.
+- 칸의 폭은 3열과 4열에서 빈자리가 없게 맞춰져 있다. 칸을 더하거나 폭을 바꾸면 `tests/widgets/rbms/home/member-dashboard.test.tsx` 로 확인한다.
+- 칸의 조회 상태는 `dashboard/dashboard-query-state` 가 그린다. hub 에 없는 주소(`NOT_FOUND`)는 `pages.dashboard.notReady`, 나머지 실패는 오류와 다시 시도다. 칸의 조회에는 모두 `DASHBOARD_QUERY_OPTIONS` 를 펼쳐 넣는다. 없는 주소를 다시 묻지 않고, 실패한 칸이 탭으로 돌아올 때마다 깜빡이지 않게 한다.
+- 원본은 최근 플레이, 라이벌, 표의 레벨을 칸 안에서 스크롤했다. 여기서는 "세로 스크롤은 화면에 하나" 를 따라 모두 펼친다. 그래서 넓은 화면에서 옆 칸 아래가 빈다.
 
 화면을 옮기며 정할 것과 서버를 기다리는 것:
 

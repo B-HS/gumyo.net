@@ -2051,6 +2051,7 @@
             }
         },
         "dashboard": {
+            "notReady": "서버에서 아직 준비되지 않은 기능입니다.",
             "profile": {
                 "title": "내 정보",
                 "loading": "내 정보 불러오는 중",
