@@ -1,34 +1,44 @@
 import 'server-only'
 import { getLocale } from 'next-intl/server'
 import { headers } from 'next/headers'
-import { getAuth } from '@entities/trip/auth/auth.server'
-import { ApiError } from '@shared/api/api-error'
+import { createHubSessionReader } from '@entities/auth/session.server'
+import { tripSessionSchema } from '@entities/trip/auth/session.schema'
+import { HUB_SESSION_COOKIE_NAME } from '@shared/api/hub-cookie'
 import { REQUEST_PATH_HEADER } from '@shared/constants/site'
 import { redirect } from '@shared/i18n/navigation'
 import { routing } from '@shared/i18n/routing'
-import { isAdminRole } from '@shared/lib/is-admin-role'
-import { createLoginHref } from '@shared/lib/login-path'
-import { createSessionReader } from '@shared/server/create-session-reader'
-import { AUTH_COOKIE_PREFIX } from '@shared/trip/constants/auth'
-import { HOME_PATH, LOGIN_PATH } from '@shared/trip/constants/route'
+import { createLoginHref, NEXT_PATH_PARAM } from '@shared/lib/login-path'
+import { createSearch } from '@shared/lib/search-params'
+import { HOME_PATH, LOGIN_PATH, WELCOME_PATH } from '@shared/trip/constants/route'
 
-export const getServerSession = createSessionReader({ getAuth, cookiePrefix: AUTH_COOKIE_PREFIX })
+/** Reads who is signed in to the hub, as this site sees them. It throws when the hub does not answer, and somebody whom the site banned counts as signed out. */
+export const { readSession: getServerSession } = createHubSessionReader({
+    path: '/api/trip/auth/get-session',
+    sessionCookieName: HUB_SESSION_COOKIE_NAME,
+    schema: tripSessionSchema,
+})
 
-const redirectToLogin = async () => {
+const BANNED_ERROR_CODE = 'BANNED_USER'
+
+const redirectBefore = async (createHref: (nextPath: string) => string) => {
     const nextPath = (await headers()).get(REQUEST_PATH_HEADER) ?? HOME_PATH
     const locale = await getLocale().catch(() => routing.defaultLocale)
-    return redirect({ href: createLoginHref(nextPath, { loginPath: LOGIN_PATH }), locale })
+    return redirect({ href: createHref(nextPath), locale })
 }
 
-/** Returns the signed-in user or redirects to the login page, which leads back to the page of the request. */
+/** Leads to the login page, which leads back to the page of the request. */
+export const redirectToLogin = () => redirectBefore((nextPath) => createLoginHref(nextPath, { loginPath: LOGIN_PATH }))
+
+/** Leads to the login page, which tells why it did not work. For somebody who is signed in to the hub but whom this site banned. */
+export const redirectBannedToLogin = () =>
+    redirectBefore((nextPath) => `${LOGIN_PATH}${createSearch({ [NEXT_PATH_PARAM]: nextPath, error: BANNED_ERROR_CODE })}`)
+
+/** Leads somebody without a profile to the page that makes one, which leads back to the page of the request. */
+export const redirectToWelcome = () => redirectBefore((nextPath) => createLoginHref(nextPath, { loginPath: WELCOME_PATH }))
+
+/** Returns the signed-in user. Visitors go to the login page and newcomers without a profile to the welcome page. Both lead back to the page of the request. */
 export const requireUser = async () => {
     const session = await getServerSession()
-    return session === null ? redirectToLogin() : session.user
-}
-
-/** Returns the signed-in administrator. Throws `FORBIDDEN` for other users, so a page that should look missing checks the role itself and calls `notFound()`. */
-export const requireAdmin = async () => {
-    const user = await requireUser()
-    if (!isAdminRole(user.role)) throw new ApiError('FORBIDDEN')
-    return user
+    if (session === null) return redirectToLogin()
+    return session.user.hasProfile ? session.user : redirectToWelcome()
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { COMMUNITY_RICH_TEXT_POLICY } from '@entities/trip/community/community-rich-text-policy'
+import { createPathIdSchema } from '@shared/api/api-envelope'
 import { parseRichTextDocument } from '@shared/lib/rich-text/parse-rich-text-document'
 import {
     BOARD_KEY_MAX_LENGTH,
@@ -18,6 +19,7 @@ import {
 import type { MessageKey } from '@shared/trip/lib/message-key'
 
 const FIRST_PAGE = 1
+const USER_ID_MAX_LENGTH = 36
 const EMPTY_SEARCH_QUERY = ''
 const DEFAULT_EXPLORE_SORT = 'recent'
 
@@ -47,6 +49,9 @@ export const boardKeySchema = z
 export const postIdSchema = z.uuid()
 
 export const commentIdSchema = z.uuid()
+
+/** Users have identifiers of another form than everything else. */
+export const userIdSchema = createPathIdSchema(USER_ID_MAX_LENGTH)
 
 export const likeFlagSchema = z.boolean()
 
@@ -92,10 +97,6 @@ export const reportCreateSchema = z.object({
 })
 
 export type PostCreateInput = z.input<typeof postCreateSchema>
-export type PostCreateValues = z.output<typeof postCreateSchema>
 export type PostUpdateInput = z.input<typeof postUpdateSchema>
-export type PostUpdateValues = z.output<typeof postUpdateSchema>
 export type CommentCreateInput = z.input<typeof commentCreateSchema>
-export type CommentCreateValues = z.output<typeof commentCreateSchema>
 export type ReportCreateInput = z.input<typeof reportCreateSchema>
-export type ReportCreateValues = z.output<typeof reportCreateSchema>

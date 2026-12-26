@@ -13,12 +13,11 @@ import type { MessageKey } from '@shared/trip/lib/message-key'
 
 export const AI_KEY_MIN_LENGTH = 8
 const AI_KEY_MAX_LENGTH = 500
-const PROPOSAL_MAX_CHANGES = 100
 const TIME_LABEL_MAX_LENGTH = 40
 const TITLE_MAX_LENGTH = 200
 const NOTE_MAX_LENGTH = 300
 
-/** The codes that a failed job may keep, with the sentence for each. Text from the provider or the database is never stored. */
+/** The codes that a failed job may have, with the sentence for each. */
 export const AI_JOB_ERROR_MESSAGE = {
     AI_KEY_REQUIRED: 'error.aiKeyRequired',
     AI_KEY_REJECTED: 'error.aiKeyRejected',
@@ -29,7 +28,7 @@ export const AI_JOB_ERROR_MESSAGE = {
     AI_JOB_FAILED: 'error.aiJobFailed',
 } as const satisfies Record<string, MessageKey>
 
-/** Reads a stored code. Old rows hold raw error text, which becomes the general code. */
+/** Reads the code of a failed job. One that this site does not know becomes the general code. */
 export const aiJobErrorCodeSchema = z
     .enum([
         'AI_KEY_REQUIRED',
@@ -85,10 +84,15 @@ export const aiProposalChangeSchema = z.object({
 
 export const aiProposalChangeListSchema = z.array(aiProposalChangeSchema)
 
-const isApplicableChange = ({ operation, itemId, timeLabel, title, kindId }: z.output<typeof aiProposalChangeSchema>) =>
-    operation === 'add' ? timeLabel !== undefined && title !== undefined && kindId !== undefined : itemId !== undefined
+export const aiKeyStatusSchema = z.object({ provider: aiProviderSchema, hint: z.string() })
 
-export const aiProposalAnswerSchema = z.object({ changes: z.array(aiProposalChangeSchema.refine(isApplicableChange)).max(PROPOSAL_MAX_CHANGES) })
+export const queuedAiJobSchema = z.object({ jobId: z.string(), conversationId: z.string() })
+
+export const createdAiJobSchema = queuedAiJobSchema.extend({ messageId: z.string() })
+
+export const aiProposalStatusSchema = z.object({ status: z.enum(AI_PROPOSAL_STATUSES) })
+
+export const appliedAiProposalSchema = aiProposalStatusSchema.extend({ tripId: z.string() })
 
 export const aiModelSchema = z.object({
     id: z.string(),

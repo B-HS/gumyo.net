@@ -1,19 +1,19 @@
 'use server'
 
 import { getLocale } from 'next-intl/server'
-import { z } from 'zod'
-import { requireUser } from '@entities/trip/auth/session.server'
-import { expireShare, expireTrip } from '@entities/trip/trip/expire-trip.server'
-import { runTripAction } from '@entities/trip/trip/run-trip-action'
-import { saveBookings, saveFlights, saveInfoSections, saveLodgings, saveSidebar, saveTripBasics } from '@entities/trip/trip/trip-content.repository'
-import { deleteDay, reorderDays, saveDay } from '@entities/trip/trip/trip-day.repository'
-import { saveScheduleKinds } from '@entities/trip/trip/trip-kind.repository'
-import { findTripIsPublic, setTripLike } from '@entities/trip/trip/trip-like.repository'
-import { inviteMember, removeInvite, removeMember, updateMemberRole } from '@entities/trip/trip/trip-member.repository'
-import { findTripShareSlug, updateShareSettings } from '@entities/trip/trip/trip-share.repository'
-import { createTripFromTemplate, exportTripTemplate, replaceTripFromTemplate } from '@entities/trip/trip/trip-template.repository'
-import { assertTripAccess } from '@entities/trip/trip/trip.access'
-import { createTrip, deleteTrip } from '@entities/trip/trip/trip.repository'
+import { expireSharePages, expireSharePagesIf } from '@entities/trip/trip/expire-share-pages.server'
+import { createTripPath, runTripAction } from '@entities/trip/trip/run-trip-action'
+import {
+    exportedTripSchema,
+    inviteResultSchema,
+    savedBookingsSchema,
+    savedDaySchema,
+    savedInfoSectionsSchema,
+    savedListSchema,
+    savedRowSchema,
+    savedShareSchema,
+    tripLikeSchema,
+} from '@entities/trip/trip/trip.schema'
 import {
     type BookingListInput,
     bookingListSchema,
@@ -43,158 +43,151 @@ import {
     tripCreateSchema,
     tripIdSchema,
 } from '@entities/trip/trip/trip.validate'
-import { runAction } from '@shared/api/run-action'
+import { createPathIdSchema } from '@shared/api/api-envelope'
 import { type TripTemplateInput, tripTemplateSchema } from '@shared/trip/lib/trip-template'
 
 const USER_ID_MAX_LENGTH = 36
 
-const userIdSchema = z.string().min(1).max(USER_ID_MAX_LENGTH)
+const userIdSchema = createPathIdSchema(USER_ID_MAX_LENGTH)
 
-export const createTripAction = async (input: TripCreateInput) => {
-    const user = await requireUser()
-    return runAction(async () => {
-        const { destinations, ...basics } = tripCreateSchema.parse(input)
-        return createTrip(user.id, basics, destinations, await getLocale())
-    })
-}
-
-export const createTripFromTemplateAction = async (template: TripTemplateInput) => {
-    const user = await requireUser()
-    return runAction(async () => createTripFromTemplate(user.id, tripTemplateSchema.parse(template)))
-}
-
-export const importTripAction = async (tripId: string, input: TripTemplateInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const replaced = await replaceTripFromTemplate(id, tripTemplateSchema.parse(input))
-        await expireTrip(id)
-        return replaced
+export const createTripAction = async (input: TripCreateInput) =>
+    runTripAction({
+        createRequest: async () => ({ method: 'POST', path: '/trips', body: { ...tripCreateSchema.parse(input), locale: await getLocale() } }),
+        schema: savedRowSchema,
     })
 
-export const exportTripAction = async (tripId: string) => runTripAction(tripId, 'view', exportTripTemplate)
-
-export const deleteTripAction = async (tripId: string) =>
-    runTripAction(tripId, 'own', async (id) => {
-        const slug = await findTripShareSlug(id)
-        await deleteTrip(id)
-        expireShare(slug)
-        return { id }
+export const createTripFromTemplateAction = async (template: TripTemplateInput) =>
+    runTripAction({
+        createRequest: () => ({ method: 'POST', path: '/trips/from-template', body: tripTemplateSchema.parse(template) }),
+        schema: savedRowSchema,
     })
 
-export const saveTripBasicsAction = async (tripId: string, input: TripBasicsFormInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const { destinations, ...basics } = tripBasicsFormSchema.parse(input)
-        const saved = await saveTripBasics(id, basics, destinations)
-        await expireTrip(id)
-        return saved
+/** Every save below takes `isPublic`, whether the trip was public when it was read. Leave it out when that is not known. */
+export const importTripAction = async (tripId: string, input: TripTemplateInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'content'), body: tripTemplateSchema.parse(input) }),
+        schema: savedRowSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const saveFlightsAction = async (tripId: string, list: FlightListInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const saved = await saveFlights(id, flightListSchema.parse(list))
-        await expireTrip(id)
-        return saved
+export const exportTripAction = async (tripId: string) =>
+    runTripAction({ createRequest: () => ({ method: 'GET', path: createTripPath(tripId, 'template') }), schema: exportedTripSchema })
+
+export const deleteTripAction = async (tripId: string, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'DELETE', path: createTripPath(tripId) }),
+        schema: savedRowSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const saveLodgingsAction = async (tripId: string, list: LodgingListInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const saved = await saveLodgings(id, lodgingListSchema.parse(list))
-        await expireTrip(id)
-        return saved
+export const saveTripBasicsAction = async (tripId: string, input: TripBasicsFormInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'basics'), body: tripBasicsFormSchema.parse(input) }),
+        schema: savedListSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const saveSidebarAction = async (tripId: string, input: SidebarInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const saved = await saveSidebar(id, sidebarSchema.parse(input))
-        await expireTrip(id)
-        return saved
+export const saveFlightsAction = async (tripId: string, list: FlightListInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'flights'), body: flightListSchema.parse(list) }),
+        schema: savedListSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const saveBookingsAction = async (tripId: string, list: BookingListInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const saved = await saveBookings(id, bookingListSchema.parse(list))
-        await expireTrip(id)
-        return saved
+export const saveLodgingsAction = async (tripId: string, list: LodgingListInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'lodgings'), body: lodgingListSchema.parse(list) }),
+        schema: savedListSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const saveInfoSectionsAction = async (tripId: string, list: InfoSectionListInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const saved = await saveInfoSections(id, infoSectionListSchema.parse(list))
-        await expireTrip(id)
-        return saved
+export const saveSidebarAction = async (tripId: string, input: SidebarInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'sidebar'), body: sidebarSchema.parse(input) }),
+        schema: savedListSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const saveScheduleKindsAction = async (tripId: string, input: ScheduleKindsSaveInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const { kinds, replacements } = scheduleKindsSaveSchema.parse(input)
-        const saved = await saveScheduleKinds(id, kinds, replacements)
-        await expireTrip(id)
-        return saved
+export const saveBookingsAction = async (tripId: string, list: BookingListInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'bookings'), body: bookingListSchema.parse(list) }),
+        schema: savedBookingsSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const saveDayAction = async (tripId: string, day: DayInput) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const saved = await saveDay(id, dayInputSchema.parse(day))
-        await expireTrip(id)
-        return saved
+export const saveInfoSectionsAction = async (tripId: string, list: InfoSectionListInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'info-sections'), body: infoSectionListSchema.parse(list) }),
+        schema: savedInfoSectionsSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const deleteDayAction = async (tripId: string, dayId: string) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        const targetDayId = tripIdSchema.parse(dayId)
-        await deleteDay(id, targetDayId)
-        await expireTrip(id)
-        return { id: targetDayId }
+export const saveScheduleKindsAction = async (tripId: string, input: ScheduleKindsSaveInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'schedule-kinds'), body: scheduleKindsSaveSchema.parse(input) }),
+        schema: savedListSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
-export const reorderDaysAction = async (tripId: string, dayIds: string[]) =>
-    runTripAction(tripId, 'edit', async (id) => {
-        await reorderDays(id, dayIdListSchema.parse(dayIds))
-        await expireTrip(id)
-        return { id }
+export const saveDayAction = async (tripId: string, day: DayInput, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'days'), body: dayInputSchema.parse(day) }),
+        schema: savedDaySchema,
+        onSaved: expireSharePagesIf(isPublic),
+    })
+
+export const deleteDayAction = async (tripId: string, dayId: string, isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'DELETE', path: createTripPath(tripId, 'days', tripIdSchema.parse(dayId)) }),
+        schema: savedRowSchema,
+        onSaved: expireSharePagesIf(isPublic),
+    })
+
+export const reorderDaysAction = async (tripId: string, dayIds: string[], isPublic = true) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'day-order'), body: { dayIds: dayIdListSchema.parse(dayIds) } }),
+        schema: savedRowSchema,
+        onSaved: expireSharePagesIf(isPublic),
     })
 
 export const updateShareSettingsAction = async (tripId: string, input: ShareSettingsInput) =>
-    runTripAction(tripId, 'own', async (id) => {
-        const values = shareSettingsSchema.parse(input)
-        const previousSlug = await findTripShareSlug(id)
-        const settings = await updateShareSettings(id, values)
-        expireShare(settings.slug)
-        if (previousSlug !== settings.slug) expireShare(previousSlug)
-        return settings
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'share'), body: shareSettingsSchema.parse(input) }),
+        schema: savedShareSchema,
+        onSaved: expireSharePages,
     })
 
-export const toggleTripLikeAction = async (tripId: string, liked: boolean) => {
-    const user = await requireUser()
-    return runAction(async () => {
-        const id = tripIdSchema.parse(tripId)
-        const flag = likeFlagSchema.parse(liked)
-        if ((await findTripIsPublic(id)) !== true) await assertTripAccess(id, user.id, 'view')
-        const state = await setTripLike(id, user.id, flag)
-        await expireTrip(id)
-        return state
+export const toggleTripLikeAction = async (tripId: string, liked: boolean) =>
+    runTripAction({
+        createRequest: () => ({ method: 'PUT', path: createTripPath(tripId, 'like'), body: { liked: likeFlagSchema.parse(liked) } }),
+        schema: tripLikeSchema,
+        onSaved: expireSharePages,
     })
-}
 
 export const inviteMemberAction = async (tripId: string, input: MemberInviteInput) =>
-    runTripAction(tripId, 'own', async (id, userId) => {
-        const { email, role } = memberInviteSchema.parse(input)
-        return inviteMember(id, email, role, userId)
+    runTripAction({
+        createRequest: () => ({ method: 'POST', path: createTripPath(tripId, 'members'), body: memberInviteSchema.parse(input) }),
+        schema: inviteResultSchema,
     })
 
 export const updateMemberRoleAction = async (tripId: string, userId: string, role: MemberRoleInput) =>
-    runTripAction(tripId, 'own', async (id) => {
-        await updateMemberRole(id, userIdSchema.parse(userId), memberRoleSchema.parse(role))
-        return { id }
+    runTripAction({
+        createRequest: () => ({
+            method: 'PATCH',
+            path: createTripPath(tripId, 'members', userIdSchema.parse(userId)),
+            body: { role: memberRoleSchema.parse(role) },
+        }),
+        schema: savedRowSchema,
     })
 
 export const removeMemberAction = async (tripId: string, userId: string) =>
-    runTripAction(tripId, 'own', async (id) => {
-        await removeMember(id, userIdSchema.parse(userId))
-        return { id }
+    runTripAction({
+        createRequest: () => ({ method: 'DELETE', path: createTripPath(tripId, 'members', userIdSchema.parse(userId)) }),
+        schema: savedRowSchema,
     })
 
 export const removeInviteAction = async (tripId: string, inviteId: string) =>
-    runTripAction(tripId, 'own', async (id) => {
-        await removeInvite(id, tripIdSchema.parse(inviteId))
-        return { id }
+    runTripAction({
+        createRequest: () => ({ method: 'DELETE', path: createTripPath(tripId, 'invites', tripIdSchema.parse(inviteId)) }),
+        schema: savedRowSchema,
     })

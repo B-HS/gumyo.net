@@ -7,20 +7,20 @@
 | blog | 업로드 서버 | jpeg, png, webp, gif. 10MB | 그림 전용 주소. 주소가 본문에 저장된다 |
 | storage | 업로드 서버 | hub 의 용량 응답이 정한다 | hub 가 주는 짧은 시간만 열리는 주소 |
 | iidx-rank | `/api/uploads` | 게시판은 jpeg, png, webp, gif 4MB. 사진은 gif 를 빼고 2MB | `/api/files/<키>`. 앱이 저장소에서 읽어 준다 |
-| trip | `/api/uploads` | jpeg, png, webp, gif, avif. 3MB, 5천만 화소 | 저장소의 공개 주소 |
+| trip | `/api/uploads`. hub 가 답한다 | jpeg, png, webp, gif, avif. 3MB, 5천만 화소 | 저장소의 공개 주소 |
 
 mail 의 첨부는 hub 가 받는다. 메일에 관한 규칙은 [mail 문서](./sites/mail.md)에 있다.
 
 ## 자체 저장소로 올리기
 
-iidx-rank 와 trip 이 쓴다. 검사와 저장은 `src/entities/upload/store-uploaded-image.server.ts`, 저장소에 보내는 서명은 `src/shared/server/object-storage.ts` 가 함께 맡는다. 형식, 크기, 키, 읽는 방식은 사이트마다 넘긴다.
+iidx-rank 가 쓴다. trip 의 올리기와 정리는 hub 가 한다. 검사와 저장은 `src/entities/upload/store-uploaded-image.server.ts`, 저장소에 보내는 서명은 `src/shared/server/object-storage.ts` 가 함께 맡는다. 형식, 크기, 키, 읽는 방식은 사이트마다 넘긴다.
 
 - 브라우저가 저장소에 바로 올리지 않고 서버를 거친다. 바로 올리면 서버가 내용을 검사할 수 없고 저장소의 CORS 설정에 기대게 된다.
 - 형식은 파일의 첫 바이트로 정한다. 브라우저가 말한 형식과 확장자를 믿지 않는다. trip 은 말한 형식과 실제 형식이 다르면 거절한다. svg 는 받지 않는다.
 - 검사 순서는 빈 파일, 크기, 형식, 화소, 시간당 개수다. 두 사이트 모두 한 사람이 한 시간에 30개까지다. 개수는 DB 의 기록으로 센다.
 - 화면에서 먼저 보는 검사(`getImageFileIssue`)는 안내일 뿐이다. 서버가 다시 검사한다.
 - 저장소에 넣은 뒤 DB 에 적지 못하면 넣은 파일을 지운다. 주인 없는 파일이 남지 않게 한다.
-- 저장소의 `delete` 는 없는 파일(404)만 성공으로 보고 나머지 실패는 꼭 던진다. 실패를 삼키면 trip 의 정리 작업이 기록을 지워 파일을 다시 지울 수 없다.
+- 저장소의 `delete` 는 없는 파일(404)만 성공으로 보고 나머지 실패는 꼭 던진다. 실패를 삼키면 정리하는 쪽이 기록을 지워 파일을 다시 지울 수 없다.
 - 키는 서버가 만든 UUID 다. 원래 파일 이름은 저장하지 않는다. 키의 모양을 바꾸지 않는다. iidx-rank 는 `avatar/` 와 `board/`, trip 은 `uploads/<종류>/<연도>/` 로 시작한다.
 - route 는 같은 출처의 요청인지, 로그인했는지를 먼저 확인한다. 로그인하지 않았으면 이동이 아니라 401 을 준다. `fetch` 가 로그인 화면의 HTML 을 받으면 응답을 읽지 못한다.
 - `FormData` 를 보낼 때 `Content-Type` 을 직접 넣지 않는다. 경계 값이 빠진다.

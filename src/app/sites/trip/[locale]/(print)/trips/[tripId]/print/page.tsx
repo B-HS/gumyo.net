@@ -2,8 +2,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import { getServerSession, requireUser } from '@entities/trip/auth/session.server'
-import { getTripDetailForUser } from '@entities/trip/trip/trip.access'
-import { findTripUserState } from '@entities/trip/user-state/user-state.repository'
+import { getTripDetail } from '@entities/trip/trip/trip.server'
+import { readTripUserState } from '@entities/trip/user-state/user-state.server'
 import { TripPrintDocument } from '@features/trip/trip-print/trip-print-document'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 
@@ -13,7 +13,7 @@ export const generateMetadata = async ({ params }: TripPrintPageProps) => {
     const { tripId } = await params
     const t = await getTranslations('metadata.tripDetail')
     const session = await getServerSession()
-    const trip = session ? (await getTripDetailForUser(tripId, session.user.id, 'view')).detail : null
+    const trip = session ? await getTripDetail(tripId) : null
     return createPageMetadata('trip', {
         locale: await getLocale(),
         path: `/trips/${encodeURIComponent(tripId)}/print`,
@@ -24,10 +24,10 @@ export const generateMetadata = async ({ params }: TripPrintPageProps) => {
 
 const TripPrintPage: FC<TripPrintPageProps> = async ({ params }) => {
     const { tripId } = await params
-    const user = await requireUser()
-    const { detail } = await getTripDetailForUser(tripId, user.id, 'view')
-    if (!detail) notFound()
-    const viewerState = await findTripUserState(tripId, user.id)
+    await requireUser()
+    const detail = await getTripDetail(tripId)
+    if (detail === null) notFound()
+    const viewerState = await readTripUserState(tripId)
 
     return <TripPrintDocument trip={detail} backHref={`/trips/${encodeURIComponent(tripId)}`} viewerState={viewerState} />
 }

@@ -1,9 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server'
-import { getAuthCapabilities } from '@entities/trip/auth/auth-capabilities'
 import { getServerSession } from '@entities/trip/auth/session.server'
 import { createPageMetadata } from '@shared/lib/seo/create-page-metadata'
 import { HOME_PATH } from '@shared/trip/constants/route'
-import { getEnv } from '@shared/trip/server/env'
 import { CommunityHome } from '@widgets/trip/community/community-home'
 import { IntroCommunitySections } from '@widgets/trip/intro/intro-community-sections'
 import { IntroWidget } from '@widgets/trip/intro/intro-widget'
@@ -15,11 +13,11 @@ export const generateMetadata = async () => {
 
 const HomePage = async () => {
     const session = await getServerSession()
-    if (session) return <CommunityHome viewerId={session.user.id} />
+    if (session) return <CommunityHome />
 
     return (
         <>
-            <IntroWidget isEmailVerificationRequired={getAuthCapabilities(getEnv()).emailVerification} />
+            <IntroWidget />
             <IntroCommunitySections />
         </>
     )

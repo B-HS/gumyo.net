@@ -1,6 +1,6 @@
 'use client'
 
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import {
@@ -52,7 +52,7 @@ import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
 
 type TripContentMutation<Input, Output> = {
     tripId: string
-    action: (input: Input) => Promise<ActionResult<Output>>
+    action: (input: Input, isPublic: boolean) => Promise<ActionResult<Output>>
     successMessage: string
 }
 
@@ -66,8 +66,9 @@ const updateLike = (previous: TripLikeState, liked: boolean) =>
 
 const useTripContentMutation = <Input, Output>({ tripId, action, successMessage }: TripContentMutation<Input, Output>) => {
     const t = useTranslations()
+    const queryClient = useQueryClient()
     return useToastMutation({
-        mutationFn: async (input: Input) => unwrapActionResult(await runServerAction(() => action(input))),
+        mutationFn: async (input: Input) => unwrapActionResult(await runServerAction(() => action(input, isTripPublic(queryClient, tripId)))),
         successMessage,
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.DETAIL(tripId), ...SUMMARY_KEYS],
@@ -77,6 +78,9 @@ const useTripContentMutation = <Input, Output>({ tripId, action, successMessage 
 export const tripListQueryOptions = () => queryOptions({ queryKey: TRIP.LIST, queryFn: fetchTripList })
 
 export const tripDetailQueryOptions = (tripId: string) => queryOptions({ queryKey: TRIP.DETAIL(tripId), queryFn: () => fetchTripDetail(tripId) })
+
+/** Whether a trip is public, as far as the browser knows. One that it has not read counts as public, so the shared page of it is never left behind. */
+const isTripPublic = (queryClient: QueryClient, tripId: string) => queryClient.getQueryData(tripDetailQueryOptions(tripId).queryKey)?.isPublic ?? true
 
 export const tripMembersQueryOptions = (tripId: string) => queryOptions({ queryKey: TRIP.MEMBERS(tripId), queryFn: () => fetchTripMembers(tripId) })
 
@@ -115,7 +119,7 @@ export const useSaveTripBasics = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (input: TripBasicsFormInput) => saveTripBasicsAction(tripId, input),
+        action: (input: TripBasicsFormInput, isPublic) => saveTripBasicsAction(tripId, input, isPublic),
         successMessage: t('toasts.basicsSaved'),
     })
 }
@@ -124,7 +128,7 @@ export const useSaveFlights = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (input: FlightListInput) => saveFlightsAction(tripId, input),
+        action: (input: FlightListInput, isPublic) => saveFlightsAction(tripId, input, isPublic),
         successMessage: t('toasts.flightsSaved'),
     })
 }
@@ -133,7 +137,7 @@ export const useSaveLodgings = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (input: LodgingListInput) => saveLodgingsAction(tripId, input),
+        action: (input: LodgingListInput, isPublic) => saveLodgingsAction(tripId, input, isPublic),
         successMessage: t('toasts.lodgingsSaved'),
     })
 }
@@ -142,7 +146,7 @@ export const useSaveSidebar = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (input: SidebarInput) => saveSidebarAction(tripId, input),
+        action: (input: SidebarInput, isPublic) => saveSidebarAction(tripId, input, isPublic),
         successMessage: t('toasts.sidebarSaved'),
     })
 }
@@ -151,7 +155,7 @@ export const useSaveScheduleKinds = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (input: ScheduleKindsSaveInput) => saveScheduleKindsAction(tripId, input),
+        action: (input: ScheduleKindsSaveInput, isPublic) => saveScheduleKindsAction(tripId, input, isPublic),
         successMessage: t('toasts.scheduleKindsSaved'),
     })
 }
@@ -160,7 +164,7 @@ export const useSaveBookings = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (input: BookingListInput) => saveBookingsAction(tripId, input),
+        action: (input: BookingListInput, isPublic) => saveBookingsAction(tripId, input, isPublic),
         successMessage: t('toasts.bookingsSaved'),
     })
 }
@@ -169,7 +173,7 @@ export const useSaveInfoSections = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (input: InfoSectionListInput) => saveInfoSectionsAction(tripId, input),
+        action: (input: InfoSectionListInput, isPublic) => saveInfoSectionsAction(tripId, input, isPublic),
         successMessage: t('toasts.infoSaved'),
     })
 }
@@ -178,7 +182,7 @@ export const useSaveDay = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (input: DayInput) => saveDayAction(tripId, input),
+        action: (input: DayInput, isPublic) => saveDayAction(tripId, input, isPublic),
         successMessage: t('toasts.daySaved'),
     })
 }
@@ -187,7 +191,7 @@ export const useDeleteDay = (tripId: string) => {
     const t = useTranslations()
     return useTripContentMutation({
         tripId,
-        action: (dayId: string) => deleteDayAction(tripId, dayId),
+        action: (dayId: string, isPublic) => deleteDayAction(tripId, dayId, isPublic),
         successMessage: t('toasts.dayDeleted'),
     })
 }
@@ -200,7 +204,8 @@ export const useReorderDays = (tripId: string) => {
         ...optimisticMutationOptions<TripDetail, string[]>({
             queryClient,
             queryKey: TRIP.DETAIL(tripId),
-            mutationFn: async (dayIds) => unwrapActionResult(await runServerAction(() => reorderDaysAction(tripId, dayIds))),
+            mutationFn: async (dayIds) =>
+                unwrapActionResult(await runServerAction(() => reorderDaysAction(tripId, dayIds, isTripPublic(queryClient, tripId)))),
             update: (previous, dayIds) => ({ ...previous, days: orderDaysByIds(previous.days, dayIds) }),
             onError: (error) => toast.error(translateError(t, error)),
         }),
@@ -217,7 +222,8 @@ export const useDeleteTrip = () => {
     const t = useTranslations()
     const queryClient = useQueryClient()
     return useToastMutation({
-        mutationFn: async (tripId: string) => unwrapActionResult(await runServerAction(() => deleteTripAction(tripId))),
+        mutationFn: async (tripId: string) =>
+            unwrapActionResult(await runServerAction(() => deleteTripAction(tripId, isTripPublic(queryClient, tripId)))),
         successMessage: t('toasts.tripDeleted'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: SUMMARY_KEYS,
@@ -229,8 +235,10 @@ export const useDeleteTrip = () => {
 /** Replaces the whole content of the trip. The checks and memos go with the old rows, so they are read again too. */
 export const useImportTrip = (tripId: string) => {
     const t = useTranslations()
+    const queryClient = useQueryClient()
     return useToastMutation({
-        mutationFn: async (template: TripTemplateInput) => unwrapActionResult(await runServerAction(() => importTripAction(tripId, template))),
+        mutationFn: async (template: TripTemplateInput) =>
+            unwrapActionResult(await runServerAction(() => importTripAction(tripId, template, isTripPublic(queryClient, tripId)))),
         successMessage: t('toasts.tripImported'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.DETAIL(tripId), USER_STATE.TRIP(tripId), ...SUMMARY_KEYS],

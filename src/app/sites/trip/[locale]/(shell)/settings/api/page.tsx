@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server'
 import { requireUser } from '@entities/trip/auth/session.server'
-import { listDeveloperApiTokens } from '@entities/trip/developer-api/token'
+import { readApiTokens } from '@entities/trip/developer-api/token.server'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { DEVELOPER_API_SETTINGS_PATH } from '@shared/trip/constants/route'
 import { DeveloperApiSettings } from '@widgets/trip/developer-api/developer-api-settings'
@@ -17,23 +17,9 @@ export const generateMetadata = async () => {
 }
 
 const DeveloperApiPage = async () => {
-    const user = await requireUser()
-    const tokens = await listDeveloperApiTokens(user.id)
+    const { id: userId } = await requireUser()
 
-    return (
-        <DeveloperApiSettings
-            userId={user.id}
-            initialTokens={tokens.map(({ id, tokenPrefix, tokenLast4, label, scopes, expiresAt, revokedAt }) => ({
-                id,
-                tokenPrefix,
-                tokenLast4,
-                label,
-                scopes,
-                expiresAt: expiresAt?.toISOString() ?? null,
-                revokedAt: revokedAt?.toISOString() ?? null,
-            }))}
-        />
-    )
+    return <DeveloperApiSettings userId={userId} initialTokens={await readApiTokens()} />
 }
 
 export default DeveloperApiPage

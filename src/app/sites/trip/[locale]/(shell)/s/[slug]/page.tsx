@@ -3,7 +3,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import { getServerSession } from '@entities/trip/auth/session.server'
-import { getPublicTrip } from '@entities/trip/trip/trip.cache'
+import { getTripCapabilities } from '@entities/trip/capabilities/capabilities.server'
+import { getPublicTrip } from '@entities/trip/trip/trip-explore.server'
 import { prefetchTripLike } from '@entities/trip/trip/trip.prefetch'
 import { createTripJsonLd } from '@features/trip/json-ld/trip-json-ld'
 import { TripPublicSummary } from '@features/trip/public-summary/trip-public-summary'
@@ -12,7 +13,6 @@ import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page
 import { getAbsoluteUrl, getLocalizedUrl } from '@shared/lib/seo/localized-url'
 import { getQueryClient } from '@shared/query/query-client'
 import { getSiteOrigin } from '@shared/server/site-origin'
-import { getEnv } from '@shared/trip/server/env'
 import { JsonLdScript } from '@shared/ui/json-ld-script'
 import { PublicTripActions } from '@widgets/trip/shared-trip/public-trip-actions'
 import { TripViewerWidget } from '@widgets/trip/trip-viewer/trip-viewer-widget'
@@ -46,9 +46,8 @@ const SharedTripPage: FC<SharedTripPageProps> = async ({ params }) => {
     const trip = await getPublicTrip(slug)
     if (!trip?.isPublic) notFound()
 
-    const session = await getServerSession()
     const queryClient = getQueryClient()
-    await prefetchTripLike(queryClient, trip.id, session?.user.id ?? null)
+    const [session, { storageBaseUrl }] = await Promise.all([getServerSession(), getTripCapabilities(), prefetchTripLike(queryClient, trip.id)])
 
     const sharePath = getSharePath(slug)
     const shareUrl = getLocalizedUrl('trip', sharePath, { locale, origin: getSiteOrigin('trip') })
@@ -56,7 +55,7 @@ const SharedTripPage: FC<SharedTripPageProps> = async ({ params }) => {
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
             <JsonLdScript graph={createTripJsonLd(trip, shareUrl)} />
-            <TripViewerWidget mode='public' initialTrip={trip} printHref={`${sharePath}/print`} storageBaseUrl={getEnv().R2_PUBLIC_BASE_URL ?? null}>
+            <TripViewerWidget mode='public' initialTrip={trip} printHref={`${sharePath}/print`} storageBaseUrl={storageBaseUrl}>
                 <PublicTripActions trip={trip} sharePath={sharePath} shareUrl={shareUrl} isSignedIn={session !== null} />
                 <div className='border-b border-border'>
                     <TripPublicSummary trip={trip} />

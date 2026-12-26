@@ -1,166 +1,164 @@
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
-import { QUERY_KEY } from '@shared/query/query-key'
 import ko from '@shared/trip/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
-import { createTestUsernameAuthClient } from '@tests/support/create-test-auth-client'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 import type { LoginWidgetProps } from '@widgets/trip/auth/login-widget'
 
-const SESSION = { user: { id: 'user-1' } }
-const PASSWORD = 'sample-password'
-const { errors, login: labels } = ko.auth
+type Session = { user: { id: string; hasProfile: boolean } } | null
 
-const router = { push: mock(), refresh: mock() }
-const respond = mock<(path: string, body: unknown) => Promise<Response>>()
-const getServerSession = mock<() => Promise<typeof SESSION | null>>()
+const { errors, login: labels, welcome } = ko.auth
+const ORIGIN = window.location.origin
+
+const getServerSession = mock<() => Promise<Session>>()
+const redirectToLogin = mock(async () => {
+    throw new Error('login')
+})
 
 mockNextIntl(ko)
 mock.module('server-only', () => ({}))
 mock.module('next/navigation', () => ({
     ...navigation,
-    useRouter: () => router,
+    useRouter: () => ({ push: mock(), refresh: mock() }),
     redirect: (href: string) => {
         throw new Error(`redirect ${href}`)
     },
 }))
-mock.module('@entities/trip/auth/auth-client', () => ({ authClient: createTestUsernameAuthClient(respond) }))
-mock.module('@entities/trip/auth/session.server', () => ({ getServerSession }))
-mock.module('@shared/trip/server/env', () => ({ getEnv: () => ({ GITHUB_CLIENT_ID: 'id', GITHUB_CLIENT_SECRET: 'secret' }) }))
+mock.module('@entities/trip/auth/session.server', () => ({ getServerSession, redirectToLogin, redirectBannedToLogin: mock() }))
+mock.module('@entities/auth/session.server', () => ({ readHubSession: async () => null }))
+mock.module('@entities/trip/trip/trip.server', () => ({ acceptInvites: async () => {} }))
+mock.module('@widgets/trip/auth/welcome-widget', () => ({ WelcomeWidget: ({ nextPath }: { nextPath: string }) => <p>{`next ${nextPath}`}</p> }))
 
 const { LoginWidget } = await import('@widgets/trip/auth/login-widget')
 const { default: LoginPage } = await import('@app/sites/trip/[locale]/(public)/login/page')
-const { default: SignupPage } = await import('@app/sites/trip/[locale]/(public)/signup/page')
+const { default: WelcomePage } = await import('@app/sites/trip/[locale]/(public)/welcome/page')
 
 const createPageProps = (query: Record<string, string> = {}) => ({
     params: Promise.resolve({ locale: 'ko' }),
     searchParams: Promise.resolve(query),
 })
 
-const renderWithQuery = (element: Parameters<typeof render>[0]) => {
-    const queryClient = new QueryClient()
-    render(element, { wrapper: createQueryWrapper(queryClient) })
-    return queryClient
-}
+const renderWidget = (props: Partial<LoginWidgetProps> = {}) => render(<LoginWidget nextPath='/welcome' returnedErrorCode={null} {...props} />)
 
-const renderWidget = (props: Partial<LoginWidgetProps> = {}) =>
-    renderWithQuery(<LoginWidget nextPath='/' socialErrorCode={null} socialProviders={['github']} {...props} />)
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 
-const signIn = (identifier: string) => {
-    fireEvent.change(screen.getByLabelText(labels.identifierLabel), { target: { value: identifier } })
-    fireEvent.change(screen.getByLabelText(labels.passwordLabel), { target: { value: PASSWORD } })
-    fireEvent.click(screen.getByRole('button', { name: labels.submit }))
-}
+const assign = mock<(url: string | URL) => void>()
 
 beforeEach(() => {
-    Object.values(router).forEach((method) => method.mockReset())
-    respond.mockReset()
-    respond.mockImplementation(async () => Response.json({ token: 'token', user: SESSION.user }))
+    assign.mockReset()
+    spyOn(window.location, 'assign').mockImplementation(assign)
     getServerSession.mockReset()
     getServerSession.mockImplementation(async () => null)
 })
 
-describe('로그인', () => {
-    test.each([
-        ['haneul@example.test', '/api/auth/sign-in/email', { email: 'haneul@example.test', password: PASSWORD }],
-        [' haneul ', '/api/auth/sign-in/username', { username: 'haneul', password: PASSWORD }],
-    ])('%s 로 로그인한다', async (identifier, path, body) => {
-        renderWidget()
-        signIn(identifier)
-
-        await waitFor(() => expect(router.push).toHaveBeenCalled())
-        expect(respond.mock.calls).toEqual([[path, body]])
-    })
-
-    test('언어가 붙은 주소로 그대로 돌아가고 비로그인일 때의 조회를 낡은 것으로 둔다', async () => {
-        const queryClient = renderWidget({ nextPath: '/en/explore?page=2' })
-        queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, null)
-        signIn('haneul')
-
-        await waitFor(() => expect(router.push.mock.calls).toEqual([['/en/explore?page=2']]))
-        expect(router.refresh).toHaveBeenCalledTimes(1)
-        expect(queryClient.getQueryState(QUERY_KEY.AUTH.SESSION)?.isInvalidated).toBe(true)
-    })
-
-    test.each([
-        [401, 'INVALID_USERNAME_OR_PASSWORD', errors.INVALID_USERNAME_OR_PASSWORD],
-        [429, undefined, errors.RATE_LIMITED],
-    ])('%d 는 이유를 알리고 옮겨 가지 않는다', async (status, code, message) => {
-        respond.mockImplementation(async () => Response.json({ code }, { status }))
-        renderWidget()
-        signIn('haneul')
-
-        expect((await screen.findByRole('alert')).textContent).toBe(`${labels.failedTitle}${message}`)
-        expect(router.push).not.toHaveBeenCalled()
-    })
-
-    test('빈 칸의 오류를 번역해 보인다', async () => {
-        renderWidget()
-        fireEvent.click(screen.getByRole('button', { name: labels.submit }))
-
-        const alerts = (await screen.findAllByRole('alert')).map(({ textContent }) => textContent)
-        expect(alerts).toEqual([ko.validation.identifierRequired, ko.validation.passwordTooShort])
-    })
+afterEach(() => {
+    mock.restore()
 })
 
-describe('소셜 로그인', () => {
-    test('돌아올 주소와 실패 주소를 보낸다', async () => {
-        respond.mockImplementation(async () => Response.json({ url: 'https://provider.example/authorize', redirect: false }))
-        renderWidget({ nextPath: '/en/explore' })
-        fireEvent.click(screen.getByRole('button', { name: labels.social.github }))
+describe('로그인', () => {
+    test.each([
+        ['github', labels.social.github],
+        ['google', labels.social.google],
+    ])('%s 의 시작 주소를 확인한 뒤 연다', async (provider, name) => {
+        const path = `/api/auth/start?provider=${provider}&next=%2Fwelcome%3Fnext%3D%252Ftrips`
+        const calls = stubHub(() => createDataResponse(null))
+        renderWidget({ nextPath: '/welcome?next=%2Ftrips' })
+        press(name)
 
-        const { origin } = window.location
-        await waitFor(() =>
-            expect(respond.mock.calls).toEqual([
-                [
-                    '/api/auth/sign-in/social',
-                    { provider: 'github', callbackURL: `${origin}/en/explore`, errorCallbackURL: `${origin}/login?next=%2Fen%2Fexplore` },
-                ],
-            ]),
+        await waitFor(() => expect(assign.mock.calls).toEqual([[path]]))
+        expect(calls).toMatchObject([{ path, init: { redirect: 'manual', cache: 'no-store' } }])
+        expect(screen.getAllByRole('button').every((button) => button.hasAttribute('disabled') || button.getAttribute('aria-busy') === 'true')).toBe(
+            true,
         )
     })
 
-    test('소셜 버튼 앞에 약관 동의 문구와 두 문서의 링크를 둔다', () => {
+    test.each([
+        [429, errors.RATE_LIMITED],
+        [503, errors.SERVICE_UNAVAILABLE],
+    ])('hub 가 %d 를 답하면 이유를 알리고 옮겨 가지 않는다', async (status, message) => {
+        stubHub(() => createErrorResponse(status, 'ERROR', 'error.internal'))
         renderWidget()
-        const links = screen.getAllByRole('link').filter((link) => ['/terms', '/privacy'].includes(link.getAttribute('href') ?? ''))
-        const button = screen.getByRole('button', { name: labels.social.github })
+        press(labels.social.github)
 
-        expect(links.map(({ textContent }) => textContent)).toEqual(['서비스 이용약관', '개인정보 처리방침'])
-        expect(links[0]?.parentElement?.textContent).toContain('동의하고 만 14세 이상')
-        expect(links.every((link) => link.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
+        expect((await screen.findByRole('alert')).textContent).toBe(`${labels.failedTitle}${message}`)
+        expect(assign).not.toHaveBeenCalled()
     })
 
-    test('취소하고 돌아오면 이유를 알리고, 제공자가 없으면 구분선까지 숨긴다', () => {
-        renderWidget({ socialErrorCode: 'access_denied', socialProviders: [] })
-
+    test('연결하지 못하면 앞의 이유 대신 알린다', async () => {
+        stubHub(() => Promise.reject(new TypeError('failed')))
+        renderWidget({ returnedErrorCode: 'access_denied' })
         expect(screen.getByRole('alert').textContent).toContain(errors.SOCIAL_CANCELLED)
-        expect(screen.queryByText(labels.or)).toBeNull()
-        expect(screen.queryByRole('link', { name: '서비스 이용약관' })).toBeNull()
+        press(labels.social.google)
+
+        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(errors.NETWORK_ERROR))
+    })
+
+    test.each([
+        ['account_not_linked', errors.SOCIAL_ACCOUNT_NOT_LINKED],
+        ['cookies_blocked', errors.COOKIES_BLOCKED],
+        ['state_mismatch', errors.COOKIES_BLOCKED],
+        ['BANNED_USER', errors.BANNED_USER],
+        ['provider_not_found', errors.SOCIAL_ERROR],
+    ])('%s 로 돌아오면 이유를 알린다', (returnedErrorCode, message) => {
+        renderWidget({ returnedErrorCode })
+
+        expect(screen.getByRole('alert').textContent).toBe(`${labels.failedTitle}${message}`)
     })
 })
 
-describe('로그인과 가입 page', () => {
-    test('세션이 있으면 홈으로 보낸다', async () => {
-        getServerSession.mockImplementation(async () => SESSION)
-
-        await expect(LoginPage(createPageProps())).rejects.toThrow('redirect /')
-        await expect(SignupPage()).rejects.toThrow('redirect /')
-    })
-
-    test('쿠키가 만료돼 세션이 없으면 화면이 나온다', async () => {
-        renderWithQuery(await LoginPage(createPageProps()))
+describe('로그인 page', () => {
+    test('쿠키가 만료돼 세션이 없으면 GitHub 와 Google 버튼만 나온다', async () => {
+        render(await LoginPage(createPageProps()))
 
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(labels.cardTitle)
-        expect(screen.getByRole('button', { name: labels.social.github })).toBeTruthy()
-        expect(screen.queryByRole('button', { name: labels.social.naver })).toBeNull()
+        expect(screen.getAllByRole('button').map(({ textContent }) => textContent)).toEqual([labels.social.github, labels.social.google])
+        expect(screen.queryByRole('textbox')).toBeNull()
     })
 
-    test.each(['https://evil.example/a', '//evil.example/a', '/en/login?next=/a'])('next 가 %s 이면 홈으로 간다', async (next) => {
-        renderWithQuery(await LoginPage(createPageProps({ next })))
-        signIn('haneul')
+    test('세션이 있으면 홈으로, 프로필이 없으면 처음 온 사람의 화면으로 보낸다', async () => {
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: true } }))
+        await expect(LoginPage(createPageProps({ next: '/trips' }))).rejects.toThrow(/redirect \/$/)
 
-        await waitFor(() => expect(router.push.mock.calls).toEqual([['/']]))
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: false } }))
+        await expect(LoginPage(createPageProps({ next: '/trips' }))).rejects.toThrow('redirect /welcome?next=%2Ftrips')
+    })
+
+    test.each([
+        ['/en/explore?page=2', '/welcome?next=%2Fen%2Fexplore%3Fpage%3D2'],
+        ['/en/welcome?next=%2Fen%2Ftrips', '/en/welcome?next=%2Fen%2Ftrips'],
+        ['https://evil.example/a', '/welcome'],
+        ['//evil.example/a', '/welcome'],
+        ['/en/login?next=/a', '/welcome'],
+    ])('next 가 %s 이면 로그인이 %s 에서 끝난다', async (next, expected) => {
+        stubHub(() => createDataResponse(null))
+        render(await LoginPage(createPageProps({ next })))
+        press(labels.social.github)
+
+        await waitFor(() => expect(assign).toHaveBeenCalled())
+        expect(new URL(String(assign.mock.lastCall?.[0]), ORIGIN).searchParams.get('next')).toBe(expected)
+    })
+})
+
+describe('처음 온 사람의 page', () => {
+    test('로그인하지 않았으면 로그인 화면으로 보낸다', async () => {
+        await expect(WelcomePage(createPageProps())).rejects.toThrow('login')
+    })
+
+    test('프로필이 있으면 묻지 않고 가려던 화면으로 보낸다', async () => {
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: true } }))
+
+        await expect(WelcomePage(createPageProps({ next: '/en/trips/1?day=2' }))).rejects.toThrow('redirect /en/trips/1?day=2')
+        await expect(WelcomePage(createPageProps({ next: '//evil.example' }))).rejects.toThrow(/redirect \/$/)
+        await expect(WelcomePage(createPageProps({ next: '/ja/welcome?next=/a' }))).rejects.toThrow(/redirect \/$/)
+    })
+
+    test('프로필이 없으면 폼과 둘러보기 링크가 나온다', async () => {
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: false } }))
+        render(await WelcomePage(createPageProps({ next: '/trips/1' })))
+
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(welcome.cardTitle)
+        expect(screen.getByText('next /trips/1')).toBeTruthy()
+        expect(screen.getByRole('link', { name: welcome.homeLink }).getAttribute('href')).toBe('/')
     })
 })

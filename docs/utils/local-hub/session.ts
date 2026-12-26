@@ -16,7 +16,7 @@ export const hasSession = async (slot: Slot, side: AppSide, role: SignedInRole) 
     const token = getSessionToken(role)
     const { site, databases } = slot
     if (site === 'iidx-rank') return hasSqliteSession(getSqlitePath(slot, side), token)
-    if (site === 'trip') return hasRow(`SELECT 1 FROM trip_session WHERE token = ${toSqlText(token)}`, databases[side])
+    if (site === 'trip' && side === 'old') return hasRow(`SELECT 1 FROM trip_session WHERE token = ${toSqlText(token)}`, databases.old)
     if (site === 'trender' && side === 'old') return hasRow(`SELECT 1 FROM sessions WHERE id = ${toSqlText(token)}`, databases.old)
     return hasRow(`SELECT 1 FROM session WHERE token = ${toSqlText(token)}`, databases.hub)
 }

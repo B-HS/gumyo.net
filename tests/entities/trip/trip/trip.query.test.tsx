@@ -54,7 +54,7 @@ mock.module('@entities/trip/user-state/user-state.action', () => userStateAction
 mockNextIntl(messages)
 
 const { showSuccess, showError } = setUpFakeToast()
-const { useDeleteTrip, useReorderDays, useSaveFlights, useToggleTripLike } = await import('@entities/trip/trip/trip.query')
+const { useDeleteTrip, useImportTrip, useReorderDays, useSaveFlights, useToggleTripLike } = await import('@entities/trip/trip/trip.query')
 const { useResetDayChecks, useSaveDayMemo, useToggleScheduleCheck } = await import('@entities/trip/user-state/user-state.query')
 
 notifyManager.setScheduler(queueMicrotask)
@@ -82,6 +82,39 @@ describe('여행의 저장', () => {
         expect(await act(() => save.current.mutateAsync([]))).toEqual(saved)
         expect(keys.map(isInvalidated)).toEqual([true, true, true])
         expect(showSuccess).toHaveBeenCalledWith(messages.toasts.flightsSaved)
+    })
+
+    test.each([
+        ['비공개로 읽은', { days: [], isPublic: false }, false],
+        ['공개로 읽은', { days: [], isPublic: true }, true],
+        ['아직 읽지 않은', undefined, true],
+    ])('%s 여행인지를 저장할 때 함께 알린다', async (_name, detail, isPublic) => {
+        const run = async (mutate: () => Promise<unknown>) => {
+            queryClient.setQueryData(TRIP.DETAIL(TRIP_ID), detail)
+            await act(mutate)
+        }
+        const { saveFlightsAction, importTripAction, reorderDaysAction, deleteTripAction } = tripActions
+        const usedActions = [saveFlightsAction, importTripAction, reorderDaysAction, deleteTripAction]
+        usedActions.forEach((action) => action.mockResolvedValue(createSuccessBody({ id: TRIP_ID })))
+        const template = { title: '오사카', destination: '오사카', startDate: '2026-10-01', endDate: '2026-10-07' }
+        const hooks = renderQueryHook(() => ({
+            save: useSaveFlights(TRIP_ID),
+            replace: useImportTrip(TRIP_ID),
+            reorder: useReorderDays(TRIP_ID),
+            remove: useDeleteTrip(),
+        }))
+
+        await run(() => hooks.current.save.mutateAsync([]))
+        await run(() => hooks.current.replace.mutateAsync(template))
+        await run(() => hooks.current.reorder.mutateAsync([]))
+        await run(() => hooks.current.remove.mutateAsync(TRIP_ID))
+
+        expect(usedActions.map(({ mock: { calls } }) => calls)).toEqual([
+            [[TRIP_ID, [], isPublic]],
+            [[TRIP_ID, template, isPublic]],
+            [[TRIP_ID, [], isPublic]],
+            [[TRIP_ID, isPublic]],
+        ])
     })
 
     test('코드만 온 실패는 번역한 문구를 보이고 캐시를 그대로 둔다', async () => {

@@ -2,9 +2,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import type { FC } from 'react'
 import { getServerSession } from '@entities/trip/auth/session.server'
-import { getBoardByKey } from '@entities/trip/community/community.cache'
+import { getBoardByKey, readPostPage } from '@entities/trip/community/community.server'
 import { postSearchSchema } from '@entities/trip/community/community.validate'
-import { findPostPage } from '@entities/trip/community/post.repository'
 import { getBoardLabel } from '@features/trip/community/get-board-label'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { BOARDS_PATH } from '@shared/trip/constants/route'
@@ -31,8 +30,7 @@ const BoardPage: FC<BoardPageProps> = async ({ params, searchParams }) => {
     if (board === null) notFound()
 
     const { page, q } = postSearchSchema.parse(search)
-    const session = await getServerSession()
-    const posts = await findPostPage({ boardKey: board.key, page, q, viewerId: session?.user.id ?? null })
+    const [session, posts] = await Promise.all([getServerSession(), readPostPage({ boardKey: board.key, page, q })])
 
     return <BoardList board={board} posts={posts} query={q} isSignedIn={session !== null} />
 }

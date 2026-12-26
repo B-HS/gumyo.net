@@ -2,7 +2,7 @@
 
 외부 프로그램이 자기 여행을 읽고 고치는 `/api/v1` 의 계약과 토큰의 결정이다. 외부에 공개한 주소라 응답과 이름을 바꾸면 연동이 끊긴다. 호환되지 않게 바꿔야 하면 새 버전의 주소를 만든다.
 
-주소는 `https://trip.gumyo.net/api/v1` 이고 trip 의 주소에서만 열린다. 명세(OpenAPI 3.1)는 `/api/v1/openapi.json`, 사용자용 안내는 `/developers`, 토큰 관리는 `/settings/api` 에 있다. 코드는 `src/entities/trip/developer-api/` 와 `src/app/sites/trip/api/v1/` 이다. 응답을 바꾸면 `openapi.ts` 도 함께 고친다.
+주소는 `https://trip.gumyo.net/api/v1` 이고 trip 의 주소에서만 열린다. 명세(OpenAPI 3.1)는 `/api/v1/openapi.json`, 사용자용 안내는 `/developers`, 토큰 관리는 `/settings/api` 에 있다. 답과 명세는 hub 가 준다. 이 앱에는 안내와 토큰 화면(`src/entities/trip/developer-api/`)만 있다. 앱이 답하던 때의 것과 요청 28가지, 명세를 견줬고 다른 것은 셋이다. `ownerId` 와 `subject.userId` 의 값이 hub 사용자의 번호로 바뀌었고, 문구가 따로 없던 400 의 `message` 가 `error.invalidInput` 이다.
 
 ## 요청
 
@@ -55,14 +55,14 @@ curl https://trip.gumyo.net/api/v1/trips \
 
 - 만들기, 교체, 삭제에는 `Idempotency-Key`(1~255자)가 필요하다. 같은 키로 같은 요청을 다시 보내면 실행하지 않고 이전 결과를 준다. 이때 확인 머리글과 여행이 아직 있는지는 다시 보지 않는다. 끝난 결과는 30일 보관한다.
 - 키를 맡는 일, 변경, 결과 저장은 트랜잭션 하나다. 실패하면 키도 남지 않아 같은 키로 다시 보낼 수 있다.
-- 요청의 지문은 방법, 공개 경로, 본문으로 만든다. `proxy.ts` 가 붙인 내부 경로로 만들면 보관한 키가 모두 맞지 않는다.
+- 요청의 지문은 방법, 공개 경로, 본문으로 만든다. hub 가 받은 경로(`/api/trip/v1/…`)로 만들면 보관한 키가 모두 맞지 않는다.
 - 교체와 삭제에는 `GET` 에서 받은 ETag 를 `If-Match` 로 보내고, `X-Trip-Confirm` 에 `replace` 나 `delete` 를 적는다. `*` 는 받지 않는다. ETag 는 여행의 `revision` 으로 만든다. 교체하면 새 ETag 를 응답 머리글로 준다.
-- 바뀐 여행의 공유 화면 캐시와 쓰지 않게 된 그림은 저장이 끝난 뒤에 정리한다. 그림의 규칙은 [trip 문서](./trip.md)의 "업로드와 정리" 에 있다.
+- 쓰지 않게 된 그림은 저장이 끝난 뒤에 정리한다. 그림의 규칙은 [trip 문서](./trip.md)의 "업로드와 정리" 에 있다.
 
 ## 요청 한도
 
 - 토큰마다 1분에 읽기 60번, 쓰기 20번이다. 처음 요청부터 60초를 한 구간으로 세는 고정 구간 방식이다. 구간의 경계에서는 짧은 시간에 두 구간의 몫을 쓸 수 있다.
-- 셈은 DB 의 행을 잠그고 한다. 앱을 여러 개 띄워도 한도가 하나다.
+- 셈은 DB 의 행을 잠그고 한다.
 - 응답에 `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset` 을 넣는다. 429 에는 `Retry-After` 도 있다. 이 머리글까지 약속한 것이라 nginx 의 제한으로 바꾸지 않는다.
 
 ## 기각한 방법

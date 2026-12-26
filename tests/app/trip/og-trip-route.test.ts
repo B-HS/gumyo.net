@@ -8,7 +8,7 @@ const PNG_WIDTH_OFFSET = 16
 const PNG_HEIGHT_OFFSET = 20
 
 const getPublicTrip = mock<(slug: string) => Promise<typeof TRIP | null>>(async () => TRIP)
-void mock.module('@entities/trip/trip/trip.cache', () => ({ getPublicTrip }))
+void mock.module('@entities/trip/trip/trip-explore.server', () => ({ getPublicTrip }))
 
 const { GET } = await import('@app/sites/trip/og/trip/[slug]/route')
 
@@ -28,10 +28,10 @@ test('공개 여행의 그림은 비공개로 바꾸면 곧 사라지도록 짧�
     expect(getPublicTrip).toHaveBeenCalledWith('taipei')
 })
 
-test('비공개이거나 없는 여행과 DB 오류에는 같은 기본 그림을 짧게 저장한다', async () => {
+test('비공개이거나 없는 여행과 hub 의 오류에는 같은 기본 그림을 짧게 저장한다', async () => {
     getPublicTrip.mockResolvedValueOnce(null)
     const missing = await request()
-    getPublicTrip.mockRejectedValueOnce(new Error('DB'))
+    getPublicTrip.mockRejectedValueOnce(new Error('hub'))
     const failed = await request()
 
     expect(missing).toMatchObject({ status: 200, cacheControl: 'public, s-maxage=60', size: [1200, 630] })

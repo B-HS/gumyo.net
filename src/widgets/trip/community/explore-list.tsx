@@ -1,7 +1,7 @@
 import { Compass } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import type { FC } from 'react'
-import { findPublicTripPage } from '@entities/trip/trip/trip-explore.repository'
+import { readPublicTripPage } from '@entities/trip/trip/trip-explore.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { PublicTripGrid } from '@features/trip/community/public-trip-grid'
 import { Link } from '@shared/i18n/navigation'
@@ -19,7 +19,7 @@ const getExploreHref = (sort: ExploreSort, page?: number) =>
     `${EXPLORE_PATH}?${SORT_PARAM}=${sort}${page === undefined ? '' : `&${PAGE_PARAM}=${page}`}`
 
 export const ExploreList: FC<ExploreListProps> = async ({ sort, page }) => {
-    const [t, trips] = await Promise.all([getTranslations('community'), findPublicTripPage({ sort, page })])
+    const [t, trips] = await Promise.all([getTranslations('community'), readPublicTripPage({ sort, page })])
 
     return (
         <PageFrame

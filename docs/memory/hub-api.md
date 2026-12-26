@@ -37,7 +37,7 @@
 - 블로그의 옛 로그 목록은 쪽 정보가 `data` 안에 있다: `{ content, totalElements, totalPages, prev, next }`.
 - 시각은 UTC 의 ISO 8601 이고 블로그의 시각은 초 단위로 내린다. 입력에 시간대가 없으면 UTC 로 읽는다. 블로그의 발행 시각은 앱의 스키마가 시간대를 요구한다.
 - `parse-api-response.ts` 는 오류 본문에서 `code` 와 `message` 를 뺀 나머지를 `details` 에 담는다.
-- 한도 초과는 코드가 아니라 상태 429 로 가린다. hub 의 코드는 `RATE_LIMIT_EXCEEDED` 이고 iidx-rank 와 trip 의 자체 API 는 `RATE_LIMITED` 다.
+- 한도 초과는 코드가 아니라 상태 429 로 가린다. hub 의 코드는 `RATE_LIMIT_EXCEEDED` 이고 iidx-rank 의 자체 API 와 hub 의 trip API 는 `RATE_LIMITED` 다.
 - AI 답변은 SSE 로 온다. `done` 이벤트가 와야 끝난 답이다. 오지 않고 끊기면 오류로 다룬다. 앞에 둔 프록시가 응답을 모으면 답이 한꺼번에 나온다. nginx 예시는 `proxy_buffering off` 다.
 
 세션(`GET /api/auth/get-session`)은 `user` 옆에 `permissions` 와 `timezone` 을 준다. `permissions` 는 `{ post: ['read', 'write'] }` 모양이고 권한이 없으면 `{}` 다. gumyo 는 역할의 이름이 아니라 이 값으로 화면을 정한다.
@@ -47,6 +47,7 @@
 글 검색, luck 의 조회, 댓글 쓰기와 고치기, AI 질문, 메일과 AI 의 연결에 한도가 있다. 넘으면 429 이고 `Retry-After` 에 기다릴 초가 온다. 응답 해석기가 이 값을 `details.retryAfterSeconds` 에 넣는다.
 
 - 오류 화면으로 바꾸지 않는다. 목록 자리에만 안내를 보이고 거르기와 검색창은 남긴다. luck 은 예외다. 화면 전체가 결과라서 오류 안내(500)를 보이고, `/api` 와 `/og` 는 429 로 답한다.
+- trip 의 조회에는 한도가 없고 그림 올리기만 한 시간에 30개다. 429 는 알림으로 보인다.
 - 쓰던 내용을 지우지 않는다. 저절로 다시 보내지 않는다.
 - 검색한 결과는 저장하지 않는다. 저장하면 한도에 걸린 응답과 다른 사람의 검색어가 남는다.
 

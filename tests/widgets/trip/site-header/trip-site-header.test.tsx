@@ -101,15 +101,14 @@ describe('로그인하지 않은 사람', () => {
         renderHeader()
 
         expect((await screen.findByRole('link', { name: '로그인' })).getAttribute('href')).toBe('/login')
-        expect(screen.getByRole('link', { name: '시작하기' }).getAttribute('href')).toBe('/signup')
+        expect(screen.getByRole('link', { name: '시작하기' }).getAttribute('href')).toBe('/login')
     })
 
     test.each([
         ['/explore?sort=popular', 'ko', '로그인', '/login?next=%2Fexplore%3Fsort%3Dpopular'],
         ['/en/explore?page=2', 'en', 'Log in', '/en/login?next=%2Fen%2Fexplore%3Fpage%3D2'],
         ['/en', 'en', 'Log in', '/en/login'],
-        ['/signup', 'ko', '로그인', '/login'],
-        ['/verify-email', 'ko', '로그인', '/login'],
+        ['/welcome', 'ko', '로그인', '/login'],
     ] as const)('%s 의 로그인 링크는 보던 화면으로 돌아온다', async (address, locale, name, expected) => {
         renderHeader(address, locale)
 

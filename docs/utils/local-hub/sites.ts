@@ -4,11 +4,12 @@ import sharp from 'sharp'
 import { getSiteConfig, type SiteId } from '@shared/constants/site'
 import { AUTH_SECRET } from './accounts'
 import { run } from './commands'
-import { copyDatabase, createAppDatabaseUrl, createDatabase, runSql } from './database'
+import { createAppDatabaseUrl, createDatabase, runSql } from './database'
 import { getFileUrl } from './gateway'
 import { type Fixture, storeFile } from './hub'
 import { MAIL_PATH } from './mailbox'
 import { createHubLuckData } from './seeds/luck-hub'
+import { copyTripToHub } from './seeds/trip-hub'
 import { type AppSide, getSqlitePath, type Slot } from './slot'
 import { createOldTrenderDatabase } from './trender'
 
@@ -38,7 +39,13 @@ export type Directories = { hub: string; hubSource: string; old: string; new: st
 type Preparation = { slot: Slot; directories: Directories; ownerId: string | null }
 
 export type SiteStack = {
-    hub?: { hasUpload?: boolean; hasConsole?: boolean; signedFileUrl?: string; hubApp?: string }
+    hub?: {
+        hasUpload?: boolean
+        hasConsole?: boolean
+        signedFileUrl?: string
+        hubApp?: string
+        createEnvironment?: (slot: Slot) => Environment
+    }
     needsServices: boolean
     hasMail?: boolean
     old: { createEnvironment: (slot: Slot) => Environment; launcher?: string } | null
@@ -48,8 +55,8 @@ export type SiteStack = {
     prepare?: (preparation: Preparation) => Promise<void>
 }
 
-const addPrefix = (site: SiteId, environment: Environment, renamed: Record<string, string> = {}): Environment =>
-    Object.fromEntries(Object.entries(environment).map(([name, value]) => [`${getSiteConfig(site).envPrefix}${renamed[name] ?? name}`, value]))
+const addPrefix = (site: SiteId, environment: Environment): Environment =>
+    Object.fromEntries(Object.entries(environment).map(([name, value]) => [`${getSiteConfig(site).envPrefix}${name}`, value]))
 
 const createHubEnvironment = ({ origins, internalHubUrl, site }: Slot): Environment => ({
     NEXT_PUBLIC_HUB_API_URL: origins.hub,
@@ -129,16 +136,20 @@ const prepareLuck = async ({ slot, directories }: Preparation) => {
     await runSql(createHubLuckData(oldPath), slot.databases.hub)
 }
 
-const createTripEnvironment = (slot: Slot, side: AppSide): Environment => ({
-    DATABASE_URL: createAppDatabaseUrl(slot.databases[side]),
-    BETTER_AUTH_URL: slot.origins[side],
-    BETTER_AUTH_SECRET: AUTH_SECRET,
-    NEXT_PUBLIC_APP_URL: slot.origins[side],
+const createTripServerEnvironment = (slot: Slot): Environment => ({
     R2_ACCOUNT_ID: 'local-account',
     R2_ACCESS_KEY_ID: 'local-r2-id',
     R2_SECRET_ACCESS_KEY: 'local-r2-secret',
     R2_BUCKET: TRIP_BUCKET,
     R2_PUBLIC_BASE_URL: getFileUrl(slot, TRIP_BUCKET),
+    APP_ENCRYPTION_KEY: ENCRYPTION_KEY,
+})
+const createOldTripEnvironment = (slot: Slot): Environment => ({
+    ...createTripServerEnvironment(slot),
+    DATABASE_URL: createAppDatabaseUrl(slot.databases.old),
+    BETTER_AUTH_URL: slot.origins.old,
+    BETTER_AUTH_SECRET: AUTH_SECRET,
+    NEXT_PUBLIC_APP_URL: slot.origins.old,
     GITHUB_CLIENT_ID: SOCIAL_CREDENTIALS.github,
     GITHUB_CLIENT_SECRET: SOCIAL_CREDENTIALS.github,
     NAVER_CLIENT_ID: SOCIAL_CREDENTIALS.naver,
@@ -146,19 +157,20 @@ const createTripEnvironment = (slot: Slot, side: AppSide): Environment => ({
     EMAIL_WORKER_URL: `${slot.internalHubUrl}${MAIL_PATH}`,
     EMAIL_WORKER_TOKEN: 'local-mail',
     EMAIL_FROM: 'noreply@example.test',
-    APP_ENCRYPTION_KEY: ENCRYPTION_KEY,
     AI_PROVIDER_MOCK: '1',
     CRON_SECRET,
 })
 const createNewTripEnvironment = (slot: Slot) => ({
     ...createHubEnvironment(slot),
-    ...addPrefix('trip', createTripEnvironment(slot, 'new'), { NEXT_PUBLIC_APP_URL: 'SITE_URL' }),
+    ...addPrefix('trip', { R2_PUBLIC_BASE_URL: getFileUrl(slot, TRIP_BUCKET) }),
 })
 
-const prepareTrip = async (preparation: Preparation) => {
-    const { slot, directories } = preparation
+const createHubTripEnvironment = (slot: Slot) => ({ ...addPrefix('trip', createTripServerEnvironment(slot)), UPSTREAM_ORIGIN: slot.internalHubUrl })
+
+const prepareTrip = async ({ slot, directories, ownerId }: Preparation) => {
+    if (ownerId === null) throw new Error('trip 의 자료는 hub 를 띄운 뒤에 만든다')
     const cwd = resolve(directories.old, 'apps/trip')
-    const environment = createTripEnvironment(slot, 'old')
+    const environment = createOldTripEnvironment(slot)
     await createDatabase(slot.databases.old)
     await run(['bun', '--no-env-file', 'scripts/migrate.ts'], { cwd, environment })
     const pictureUrl = `${getFileUrl(slot, TRIP_BUCKET)}/${TRIP_AVATAR_KEY}`
@@ -166,8 +178,7 @@ const prepareTrip = async (preparation: Preparation) => {
         run(['bun', '--no-env-file', '--conditions=react-server', resolve(SEED_DIRECTORY, 'trip.ts'), pictureUrl], { cwd, environment }),
         storePicture(slot, directories, `${TRIP_BUCKET}/${TRIP_AVATAR_KEY}`),
     ])
-    await copyDatabase(slot.databases.old, slot.databases.new)
-    await migrateNewDatabase(preparation, createNewTripEnvironment(slot))
+    await copyTripToHub({ source: slot.databases.old, target: slot.databases.hub, ownerId })
 }
 
 const APP_ONLY = {
@@ -275,11 +286,12 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
         },
     },
     'trip': {
+        hub: { hubApp: 'trip', createEnvironment: createHubTripEnvironment },
         needsServices: true,
         hasMail: true,
-        old: { createEnvironment: (slot) => createTripEnvironment(slot, 'old') },
+        old: { createEnvironment: createOldTripEnvironment },
         createNewEnvironment: createNewTripEnvironment,
-        listDatabases: ({ databases }) => [databases.old, databases.new],
+        listDatabases: ({ databases }) => [databases.hub, databases.old],
         prepare: prepareTrip,
     },
 }

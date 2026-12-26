@@ -9,8 +9,6 @@ export const UPLOAD_RULE = {
     maxPixels: 50_000_000,
 } as const satisfies ImageFileRule
 
-export const UPLOAD_HOURLY_LIMIT = 30
-
 export const UPLOAD_IMAGE_ACCEPT = UPLOAD_RULE.mimeTypes.join(',')
 
 export const UPLOAD_KINDS = ['booking', 'avatar', 'banner', 'post'] as const

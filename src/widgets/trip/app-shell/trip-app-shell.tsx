@@ -1,9 +1,8 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 import type { FC, PropsWithChildren } from 'react'
-import { sessionQueryOptions } from '@entities/auth/session.query'
+import { useReloadOnViewerChange } from '@entities/auth/use-reload-on-viewer-change'
 import { AppShell } from '@features/app-shell/app-shell'
 import { SidebarFooter } from '@features/app-shell/sidebar-footer'
 import { SidebarNav } from '@features/app-shell/sidebar-nav'
@@ -21,7 +20,7 @@ import { TRIP_NAV_ITEMS } from '@widgets/trip/app-shell/trip-nav.constant'
 export type TripAppShellProps = PropsWithChildren<{ user: TripAccountUser & { id: string }; isAiEnabled: boolean; defaultCollapsed: boolean }>
 
 /**
- * Frame of the signed-in screens. It reads the session once from the browser, because only that request can extend the session cookie.
+ * Frame of the signed-in screens. It reads the session from the browser, because only that request can extend the session cookie, and loads the page again when somebody else has signed in.
  */
 export const TripAppShell: FC<TripAppShellProps> = ({ user, isAiEnabled, defaultCollapsed, children }) => {
     const t = useTranslations()
@@ -36,7 +35,7 @@ export const TripAppShell: FC<TripAppShellProps> = ({ user, isAiEnabled, default
     }))
 
     const { isPending: isSwitchingLocale, switchLocale } = useSwitchLocale()
-    useQuery(sessionQueryOptions())
+    useReloadOnViewerChange(user.id)
 
     return (
         <>

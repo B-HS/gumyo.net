@@ -4,7 +4,7 @@ import { getSiteOrigin } from '@shared/server/site-origin'
 
 export const dynamic = 'force-static'
 
-const PRIVATE_PATHS = ['/trips', '/settings', '/admin', '/login', '/signup', '/verify-email']
+const PRIVATE_PATHS = ['/trips', '/settings', '/admin', '/login', '/welcome']
 
 export const GET = () =>
     createRobotsResponse({

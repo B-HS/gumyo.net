@@ -56,7 +56,7 @@ export const UsernameChangeRow: FC<UsernameChangeRowProps> = ({ currentUsername 
             <SectionBar title={t('profile.username.title')} titleId={titleId} />
             <form noValidate onSubmit={handleSubmit}>
                 <SettingsRow
-                    label={t('auth.signup.usernameLabel')}
+                    label={t('auth.welcome.usernameLabel')}
                     htmlFor={inputId}
                     description={t('profile.username.description')}
                     descriptionId={hintId}

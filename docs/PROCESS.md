@@ -83,6 +83,11 @@
 - [ ] C8. hub 의 화면 코드 삭제 (U13)
 - [ ] C12. trip, iidx-rank, luck 의 서버 코드를 hub 로 옮기고 이 앱은 API 만 부른다. LazyEnvironment 와 R-BMS 웹의 서버도 hub 로 합치고 R-BMS 의 화면은 이 앱의 사이트로 더한다. 도메인을 옮기기 전에 끝낸다. [결정](./acknowledge/2026-12-26-servers-into-hub.md) 연결부(`hubApiPrefix`, 쿠키와 세션 주소의 인자, nginx 예시)와 메일 설정의 Google 계정 연결은 넣었다. 사이트마다 옮길 때 켠다
     - [x] luck 이 hub 를 읽는다. DB, 외부 호출, 마이그레이션, `LUCK_TURSO_*` 를 뺐다. 바꾸기 전과 후의 공개 응답 143개가 같다. hub 에 자료를 복사하고 `luck` 을 켠 뒤에 배포한다. 새 회차가 저장되는 것을 볼 때까지 원본 앱의 배포, 환경변수, DB 를 남긴다. [확인할 것](./memory/sites/luck.md#도메인을-옮기기-전에-확인할-것)
+    - [x] trip 의 여행과 일정. 조회, Server Action 26개, 그림 올리기가 hub 를 부른다. 공개 여행의 캐시와 태그를 없앴다. 바꾸기 전의 앱과 화면 32개를 두 폭에서 비교했다. [hub 를 쓰는 방법](./memory/sites/trip.md#hub)
+    - [x] trip 의 홈, 게시판, 신고, 프로필, AI, 토큰, 관리자 화면. Server Action 25개와 조회, 세션 읽기가 hub 를 부른다. AI 의 실행과 쓰지 않는 그림의 정리는 hub 의 정기 작업이 맡는다. AI 패키지 넷과 `TRIP_APP_ENCRYPTION_KEY`, `TRIP_AI_PROVIDER_MOCK` 을 뺐다
+    - [x] trip 의 로그인, 처음 온 사람의 화면(`/welcome`), 공개 API v1, 정기 작업. `/api/*` 를 모두 hub 가 답한다. 앱의 route 21개, DB, better-auth, 저장소, 메일, `drizzle/trip`, `scripts/trip`, 메일 Worker, `TRIP_*` 16개를 뺐다. [검증 목록](./quality-assurance/trip.md)을 실제 hub 로 확인했다
+    - [ ] trip 을 배포하기 전에 **약관과 방침의 버전을 올린다.** 문구를 계정 합치기에 맞게 고쳤지만 버전은 hub 가 아는 값(`2026-09-12`) 그대로다. `src/shared/trip/constants/legal.ts` 와 hub 의 같은 값을 배포하는 날로 함께 바꾼다. 다르면 아무도 프로필을 만들지 못한다
+    - [ ] iidx-rank 까지 옮긴 뒤 함께 쓰던 코드를 뺀다: `naver` 와 `naver-icon.tsx`, `create-auth-route.ts`, `create-session-reader.ts`, `trusted-origin.ts`, `cron-auth.ts`, `object-storage.ts`, `store-uploaded-image.server.ts`, `use-hub-sign-in.ts` 의 두 벌
     - [x] rbms 를 16번째 사이트로 등록. 셸, 문구 세 언어, 스키마와 조회 함수까지다. 켠 사이트는 rbms 하나다
     - [ ] rbms 의 화면 25개. 나누는 방법과 순서는 [사이트 문서](./memory/sites/rbms.md)의 "화면을 나눠 옮기기" 에 있다
 - [x] C9. 문서 통합 (U10). 옛 문서는 [커밋 `e6f6598`](./history/2026-12-23-monorepo-migration.md)에서 볼 수 있다
@@ -109,7 +114,7 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 - [ ] iidx-rank: 개인정보처리방침에서 Vercel 과 방문 통계를 빼고 세 언어의 시행일을 함께 고치기. 도메인을 옮기는 날에 맞춘다
 - [ ] scan-cropper: 검색 엔진 소유 확인, 한국어와 일본어 문구의 원어민 검토, 실제 iPhone 확인
 - [ ] trip: 댓글 수정. 사용자가 받아들인 기능이다
-- [ ] trip: 약관이 바뀌었을 때의 재동의, 후기의 평점, 포인터 없이 지구본의 노선을 고르는 방법, 같은 이메일의 소셜 계정 연결
+- [ ] trip: 약관이 바뀌었을 때의 재동의, 후기의 평점, 포인터 없이 지구본의 노선을 고르는 방법
 - [ ] trip: 휴대폰의 메뉴 시트를 닫은 뒤의 초점, 일정 종류의 `key` 입력란을 보일지, 편집기의 검증 문구. 옛 기록이라 새 앱에 남아 있는지 먼저 본다
 - [ ] trip: 시험 데이터 정리. 사용자가 나중에 한꺼번에 지우기로 했다. 실행하기 전에 사용자 확인을 받는다
 - [ ] calendar: AI 답변의 표와 코드 블록이 가로로 스크롤되는지 확인
@@ -122,10 +127,10 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 
 1. 이 레포로 옮긴 뒤 원본 레포에 들어간 변경이 있는지 [원본 커밋 표](./history/2026-12-23-monorepo-migration.md)로 확인하고 옮긴다.
 2. hub 를 먼저 배포한다. 새 도메인이 hub 의 신뢰 출처와 로그인 뒤 돌아갈 주소에 있는지 본다.
-3. iidx-rank 와 trip 은 로그인 제공자의 콘솔에 콜백 주소를 등록하고 better-auth 의 기준 주소와 허용 출처를 확인한다. [로그인 문서](./memory/auth.md)
+3. iidx-rank 는 로그인 제공자의 콘솔에 콜백 주소를 등록하고 better-auth 의 기준 주소와 허용 출처를 확인한다. [로그인 문서](./memory/auth.md)
 4. badge 는 옛 `vercel.app` 주소로 그림을 부르는 README 를 먼저 바꾼다. 그 전에는 Vercel 프로젝트를 지우지 않는다.
 5. iidx-rank 는 개인정보처리방침의 문구와 시행일을 같은 날 바꾼다.
-6. 도메인을 옮기고 실제 로그인, 공유 카드, trip 의 인증 메일, 검색 엔진 등록을 확인한다.
+6. 도메인을 옮기고 실제 로그인, 공유 카드, 검색 엔진 등록을 확인한다.
 7. blog 를 옮긴 뒤 hub 의 글 조회에서 조회수를 세는 동작을 뺀다. 옮기기 전에 빼면 옛 blog 의 조회수가 멈춘다. [조회수](./memory/single-app/hub-api.md#조회수)
 8. 관리 화면이 운영에서 동작하면 hub 의 화면 코드를 지운다(C8). 원본 레포는 보관한다.
 

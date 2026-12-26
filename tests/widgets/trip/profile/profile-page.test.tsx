@@ -9,39 +9,30 @@ import type { PublicTripCardPage } from '@entities/trip/trip/trip.type'
 import ko from '@shared/trip/messages/ko.json'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
-import { MOCK_POST, MOCK_POST_PAGE } from '@tests/support/trip/community-repository-mock'
+import { HUB_POST, HUB_POST_PAGE, HUB_PROFILE } from '@tests/support/trip/hub-community'
 import type { ProfilePageProps } from '@widgets/trip/profile/profile-page'
 
 type Session = { user: { id: string; role: string } }
 
 const EMPTY_TRIPS: PublicTripCardPage = { items: [], page: 1, pageSize: 20, total: 0, pageCount: 1 }
 const EMPTY_POSTS: PostPage = { data: [], pagination: { page: 1, limit: 20, total: 0, totalPages: 0 } }
-const PROFILE: PublicProfile = {
-    id: 'user-1',
-    name: '현석',
-    username: 'hyun.seok',
-    image: null,
-    bannerUrl: null,
-    bio: '여행 일정을 기록합니다.',
-    points: 12,
-    createdAt: '2026-01-05T00:00:00.000Z',
-}
+const PROFILE: PublicProfile = { ...HUB_PROFILE, username: 'hyun.seok' }
 const VIEWER_ID = 'viewer-1'
 
 let session: Session | null = null
-const findPostsByAuthor = mock(async () => MOCK_POST_PAGE)
-const findPublicTripsByOwner = mock(async () => EMPTY_TRIPS)
-const findLikedTrips = mock(async () => EMPTY_TRIPS)
-const findProfileByUsername = mock(async (username: string) => (username === PROFILE.username ? PROFILE : null))
-const findIsUserBanned = mock(async (userId: string) => userId === PROFILE.id)
-const findBlockedIdsForUser = mock(async (): Promise<string[]> => [])
+const readProfilePosts = mock(async () => HUB_POST_PAGE)
+const readEmptyTrips = async () => EMPTY_TRIPS
+const getProfileByUsername = async (username: string) => (username === PROFILE.username ? PROFILE : null)
 
 mock.module('server-only', () => ({}))
 mock.module('next/navigation', () => ({ ...nextNavigation, useRouter: () => ({ refresh: mock() }) }))
 mock.module('@entities/trip/auth/session.server', () => ({ getServerSession: async () => session }))
-mock.module('@entities/trip/community/post.repository', () => ({ findPostsByAuthor, findBoardByKey: mock(), findPostDetail: mock() }))
-mock.module('@entities/trip/community/block.repository', () => ({ findBlockedIdsForUser }))
-mock.module('@entities/trip/profile/profile.repository', () => ({ findIsUserBanned, findProfileByUsername, findPublicTripsByOwner, findLikedTrips }))
+mock.module('@entities/trip/profile/profile.server', () => ({
+    getProfileByUsername,
+    readProfilePosts,
+    readProfileTrips: readEmptyTrips,
+    readLikedTrips: readEmptyTrips,
+}))
 mock.module('@entities/trip/report/report.action', () => ({
     banReportedUserAction: mock(),
     banUserAction: mock(),
@@ -81,10 +72,7 @@ const queryMenu = () => screen.queryByRole('button', { name: /현석/ })
 
 beforeEach(() => {
     session = null
-    findPostsByAuthor.mockClear()
-    findLikedTrips.mockClear()
-    findBlockedIdsForUser.mockClear()
-    findIsUserBanned.mockClear()
+    readProfilePosts.mockClear()
 })
 
 describe('ProfilePage', () => {
@@ -107,7 +95,7 @@ describe('ProfilePage', () => {
     })
 
     test('쪽 이동은 탭을 남긴다', async () => {
-        findPostsByAuthor.mockResolvedValueOnce({ data: [MOCK_POST], pagination: { page: 2, limit: 20, total: 45, totalPages: 3 } })
+        readProfilePosts.mockResolvedValueOnce({ data: [HUB_POST], pagination: { page: 2, limit: 20, total: 45, totalPages: 3 } })
         await renderPage({ page: 2 })
 
         expect(getHref(ko.community.pagination.next)).toBe('/u/hyun.seok?tab=posts&page=3')
@@ -128,31 +116,31 @@ describe('ProfilePage', () => {
         await renderPage({ viewer: { id: VIEWER_ID, isAdmin: false } })
         expect(queryMenu()).not.toBeNull()
         expect(screen.queryByRole('link', { name: ko.profile.settings.title })).toBeNull()
-        expect(findPostsByAuthor).toHaveBeenLastCalledWith(PROFILE.id, 1, VIEWER_ID)
+        expect(readProfilePosts).toHaveBeenLastCalledWith({ username: 'hyun.seok', page: 1 })
     })
 
-    test('정지 여부는 관리자가 남의 프로필을 볼 때만 읽어 메뉴에 보인다', async () => {
+    test('정지와 해제는 관리자가 볼 때만 메뉴에 보인다', async () => {
         const openMenu = () => {
             fireEvent.keyDown(screen.getByRole('button', { name: /현석/ }), { key: 'Enter' })
             return screen.getAllByRole('menuitem').map(({ textContent }) => textContent)
         }
         const { report, unban, block } = ko.community.moderation
 
-        for (const viewer of [null, { id: PROFILE.id, isAdmin: true }]) (await renderPage({ viewer })).unmount()
         const member = await renderPage({ viewer: { id: VIEWER_ID, isAdmin: false } })
         expect(openMenu()).toEqual([report, block])
-        expect(findIsUserBanned).not.toHaveBeenCalled()
         member.unmount()
 
-        await renderPage({ viewer: { id: VIEWER_ID, isAdmin: true } })
+        const admin = await renderPage({ viewer: { id: VIEWER_ID, isAdmin: true } })
+        expect(openMenu()).toEqual([report, block, ko.community.admin.suspend])
+        admin.unmount()
+
+        await renderPage({ profile: { ...PROFILE, isBanned: true }, viewer: { id: VIEWER_ID, isAdmin: true } })
         expect(openMenu()).toEqual([report, unban, block])
-        expect(findIsUserBanned.mock.calls).toEqual([[PROFILE.id]])
     })
 
     test('차단한 사람의 글 자리는 글이 없는 사람과 다르게 안내한다', async () => {
-        findBlockedIdsForUser.mockResolvedValueOnce([PROFILE.id])
-        findPostsByAuthor.mockResolvedValueOnce(EMPTY_POSTS)
-        await renderPage({ viewer: { id: VIEWER_ID, isAdmin: false } })
+        readProfilePosts.mockResolvedValueOnce(EMPTY_POSTS)
+        await renderPage({ profile: { ...PROFILE, isBlocked: true }, viewer: { id: VIEWER_ID, isAdmin: false } })
 
         expect(screen.getByText(ko.profile.blocked.description)).toBeDefined()
         expect(screen.queryByText(ko.community.empty.post)).toBeNull()

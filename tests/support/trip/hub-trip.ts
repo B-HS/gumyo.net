@@ -1,0 +1,82 @@
+import type { PublicTripCard, TripDetail, TripSummary } from '@entities/trip/trip/trip.type'
+
+export const TRIP_ID = '11111111-1111-4111-8111-111111111111'
+export const TRIP_TIME = '2026-12-25T00:00:00.000Z'
+
+/** A trip without content, as the hub answers it. */
+export const createHubTrip = (values: Partial<TripDetail> = {}) =>
+    ({
+        id: TRIP_ID,
+        ownerId: 'user-1',
+        title: '오사카',
+        eyebrow: null,
+        destination: '오사카',
+        departureAirportCode: null,
+        startDate: '2026-10-01',
+        endDate: '2026-10-07',
+        customNights: null,
+        customDays: null,
+        periodNote: null,
+        disclaimer: null,
+        verifiedOn: null,
+        bufferPolicy: null,
+        bookingNote: null,
+        footerNote: null,
+        sidebarNote: null,
+        shareSlug: 'osaka',
+        isPublic: true,
+        likeCount: 0,
+        revision: 1,
+        createdAt: TRIP_TIME,
+        updatedAt: TRIP_TIME,
+        viewerRole: null,
+        owner: { id: 'user-1', name: '현석', username: 'hyunseok', image: null },
+        destinations: [],
+        flights: [],
+        lodgings: [],
+        sidebarLinks: [],
+        scheduleKinds: [],
+        days: [],
+        bookings: [],
+        infoSections: [],
+        ...values,
+    }) satisfies TripDetail
+
+export const HUB_TRIP_SUMMARY = {
+    id: TRIP_ID,
+    title: '오사카',
+    eyebrow: null,
+    destination: '오사카',
+    departureAirportCode: null,
+    startDate: '2026-10-01',
+    endDate: '2026-10-07',
+    customNights: null,
+    customDays: null,
+    periodNote: null,
+    role: 'owner',
+    dayCount: 0,
+    scheduleCount: 0,
+    bookingCount: 0,
+    updatedAt: TRIP_TIME,
+    isFavorite: false,
+    destinations: [{ countryCode: 'JP', city: '오사카' }],
+    flights: [{ direction: 'outbound', departCode: 'ICN', arriveCode: 'KIX' }],
+} satisfies TripSummary
+
+export const HUB_TRIP_CARD = {
+    id: TRIP_ID,
+    title: '오사카',
+    eyebrow: null,
+    destination: '오사카',
+    startDate: '2026-10-01',
+    endDate: '2026-10-07',
+    customNights: null,
+    customDays: null,
+    periodNote: null,
+    shareSlug: 'osaka',
+    likeCount: 0,
+    owner: { id: 'user-1', name: '현석', username: 'hyunseok', image: null },
+    destinations: [],
+    flights: [],
+    updatedAt: TRIP_TIME,
+} satisfies PublicTripCard

@@ -66,7 +66,7 @@ robots.txt 는 요청을 막고 noindex 는 색인을 막는다. 막힌 화면�
 - `lastModified` 는 내용이 실제로 바뀐 시각이다. 모르면 뺀다. 배포한 시각을 넣지 않는다.
 - `changeFrequency` 와 `priority` 는 Google 이 쓰지 않는다. storage 와 resume 에서 뺐다. trip 에는 옛 값이 남아 있다. 새로 넣지 않는다.
 - 요청할 때 만들고 조회 결과를 저장한다. 빌드할 때 만들면 새 글이 나오지 않는다. 조회 하나가 실패해도 나머지를 내보낼지는 사이트가 정한다.
-- 실패를 빈 목록으로 바꾸는 `catch` 는 `unstable_cache` 의 밖에 둔다. 안에 두면 빈 목록이 저장돼 DB 가 돌아온 뒤에도 주소가 빠진다. 예: `src/app/sites/trip/sitemap.ts`. `llms.txt` 도 같다.
+- 실패를 빈 목록으로 바꾸는 `catch` 는 `unstable_cache` 의 밖에 둔다. 안에 두면 빈 목록이 저장돼 DB 가 돌아온 뒤에도 주소가 빠진다. hub 의 조회를 `fetch` 로 저장할 때는 성공한 답만 저장된다.
 - 개수를 자를 때는 최근에 바뀐 순서로 정렬한 뒤에 자른다. 오래된 순서면 새 글이 빠진다.
 
 ## JSON-LD

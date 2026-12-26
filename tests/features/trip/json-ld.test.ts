@@ -95,7 +95,7 @@ const POST: PostDetailView = {
     updatedAt: CREATED_AT,
 }
 
-const PROFILE: PublicProfile = { ...AUTHOR, bannerUrl: null, bio: null, points: 0, createdAt: CREATED_AT }
+const PROFILE: PublicProfile = { ...AUTHOR, bannerUrl: null, bio: null, points: 0, createdAt: CREATED_AT, isBlocked: false }
 
 describe('여행', () => {
     test('목적지를 일정 목록에 넣고 schema.org 에 없는 칸을 만들지 않는다', () => {

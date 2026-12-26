@@ -4,12 +4,11 @@ const ENV_CHECK_STEP: DeployStep = ['bun', 'run', 'check:env']
 const SITE_STEPS: readonly DeployStep[] = [
     ['bun', 'run', 'db:migrate:iidx-rank'],
     ['bun', 'run', 'db:seed-admins:iidx-rank'],
-    ['bun', 'run', 'db:migrate:trip'],
 ]
 
 /**
  * Runs the commands one by one with `NODE_ENV=production` and stops at the first failure.
- * @param steps - a command with its arguments, such as `['bun', 'run', 'db:migrate:trip']`
+ * @param steps - a command with its arguments, such as `['bun', 'run', 'db:migrate:iidx-rank']`
  */
 export const runDeploySteps = async (steps: readonly DeployStep[]) => {
     for (const step of steps) {

@@ -26,6 +26,8 @@ type SiteProxyConfig = {
     /** Whether the pages of the site manage users through the login API of the hub. */
     hasHubUserAdmin?: boolean
     rewrites?: readonly { pattern: RegExp; destination: string }[]
+    /** Pages and API paths that are gone, with the page that took their place. Their query is dropped. */
+    movedPaths?: readonly { pattern: RegExp; destination: string }[]
     getResponseHeaders?: (context: SiteResponseContext) => Record<string, string>
 }
 
@@ -196,10 +198,14 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         }),
     },
     'trip': {
+        hubApiPrefix: '/api/trip',
+        movedPaths: [
+            { pattern: new RegExp(`^((?:/(?:${LOCALES.join('|')}))?)/(?:signup|verify-email)$`), destination: '$1/login' },
+            { pattern: /^\/api\/auth\/(?:callback\/[^/]+|verify-email)$/, destination: '/login' },
+        ],
         resolveLocale: createLocaleRewriter({ routing }),
         dottedPagePattern: new RegExp(`^(?:/(?:${LOCALES.join('|')}))?/u/[^/]+$`),
         session: {
-            sessionCookieName: 'trip.session_token',
             protectedPatterns: [/^\/trips(?:\/|$)/, /^\/settings(?:\/|$)/, /^\/boards\/[^/]+\/new$/, /^\/boards\/[^/]+\/[^/]+\/edit$/],
             loginPath: '/login',
         },

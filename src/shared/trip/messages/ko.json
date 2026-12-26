@@ -55,80 +55,41 @@
     "auth": {
         "login": {
             "cardTitle": "로그인",
-            "cardDescription": "이메일 또는 사용자명으로 로그인해 주세요.",
-            "footerText": "아직 계정이 없으신가요?",
-            "signupLink": "회원가입",
-            "identifierLabel": "이메일 또는 사용자명",
-            "passwordLabel": "비밀번호",
-            "showPassword": "비밀번호 보기",
-            "hidePassword": "비밀번호 숨기기",
-            "submit": "로그인",
+            "cardDescription": "GitHub 또는 Google 계정으로 로그인해 주세요.",
+            "footerText": "처음이면 로그인한 뒤에 약관에 동의하고 사용자명을 정합니다.",
             "submitting": "로그인 중…",
             "social": {
                 "github": "GitHub로 계속하기",
-                "naver": "네이버로 계속하기"
+                "google": "Google로 계속하기"
             },
-            "socialConsent": "소셜 계정으로 계속하면 <terms>서비스 이용약관</terms>과 <privacy>개인정보 처리방침</privacy>에 동의하고 만 14세 이상임을 확인합니다.",
-            "or": "또는",
             "featuresTitle": "여행 준비를 한곳에서",
             "failedTitle": "로그인하지 못했습니다"
         },
-        "signup": {
-            "cardTitle": "회원가입",
-            "cardDescription": "계정을 만들고 여행 일정을 정리해 보세요.",
-            "footerText": "이미 계정이 있으신가요?",
-            "loginLink": "로그인",
+        "welcome": {
+            "cardTitle": "시작하기 전에",
+            "cardDescription": "사용자명을 정하고 약관에 동의하면 여행과 글을 만들 수 있습니다.",
+            "footerText": "지금 정하지 않아도 공개된 여행과 글은 볼 수 있습니다.",
+            "homeLink": "둘러보기",
             "usernameLabel": "사용자명",
             "usernameHint": "영문 소문자, 숫자, 밑줄(_), 마침표(.)로 {min}~{max}자입니다.",
-            "emailLabel": "이메일",
-            "passwordLabel": "비밀번호",
-            "showPassword": "비밀번호 보기",
-            "hidePassword": "비밀번호 숨기기",
-            "passwordConfirmLabel": "비밀번호 확인",
             "termsAgreement": "서비스 이용약관에 동의합니다.",
             "privacyAgreement": "개인정보 처리방침에 동의하고 만 14세 이상임을 확인합니다.",
             "termsLink": "서비스 이용약관",
             "privacyLink": "개인정보 처리방침",
-            "submit": "회원가입",
-            "submitting": "가입 중…"
+            "submit": "시작하기",
+            "submitting": "저장 중…"
         },
         "errors": {
-            "fallback": "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
-            "USER_ALREADY_EXISTS": "이미 가입된 이메일입니다.",
-            "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "이미 가입된 이메일입니다. 다른 이메일을 사용해 주세요.",
-            "USER_NOT_FOUND": "계정을 찾을 수 없습니다.",
-            "INVALID_EMAIL": "이메일 형식이 올바르지 않습니다.",
-            "INVALID_EMAIL_OR_PASSWORD": "이메일 또는 비밀번호가 올바르지 않습니다.",
-            "INVALID_USERNAME_OR_PASSWORD": "사용자명 또는 비밀번호가 올바르지 않습니다.",
-            "INVALID_PASSWORD": "비밀번호가 올바르지 않습니다.",
-            "INVALID_USER": "계정 정보가 올바르지 않습니다.",
-            "PASSWORD_TOO_SHORT": "비밀번호는 8자 이상이어야 합니다.",
-            "PASSWORD_TOO_LONG": "비밀번호는 128자 이하여야 합니다.",
-            "USERNAME_IS_ALREADY_TAKEN": "이미 사용 중인 사용자명입니다. 다른 사용자명을 입력해 주세요.",
-            "USERNAME_TOO_SHORT": "사용자명은 3자 이상이어야 합니다.",
-            "USERNAME_TOO_LONG": "사용자명은 30자 이하여야 합니다.",
-            "INVALID_USERNAME": "사용자명에 사용할 수 없는 문자가 있습니다.",
-            "INVALID_DISPLAY_USERNAME": "표시용 사용자명 형식이 올바르지 않습니다.",
-            "USERNAME_IS_IMMUTABLE": "사용자명은 변경할 수 없습니다.",
-            "CREDENTIAL_ACCOUNT_NOT_FOUND": "비밀번호로 로그인할 수 없는 계정입니다.",
-            "EMAIL_NOT_VERIFIED": "이메일 인증이 필요합니다.",
-            "VERIFICATION_EMAIL_NOT_ENABLED": "이메일 인증 기능이 아직 설정되지 않았습니다.",
             "CONSENT_VERSION_MISMATCH": "최신 약관에 동의해 주세요.",
-            "CONSENT_SAVE_FAILED": "약관 동의를 저장하지 못했습니다. 다시 시도해 주세요.",
-            "SESSION_EXPIRED": "세션이 만료되었습니다. 다시 로그인해 주세요.",
-            "FAILED_TO_CREATE_USER": "계정을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.",
-            "FAILED_TO_CREATE_SESSION": "로그인 세션을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.",
-            "VALIDATION_ERROR": "입력값이 올바르지 않습니다.",
-            "MISSING_FIELD": "필수 입력값이 비어 있습니다.",
-            "UNEXPECTED_ERROR": "요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.",
             "NETWORK_ERROR": "네트워크에 연결하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
             "RATE_LIMITED": "시도가 너무 많습니다. 잠시 뒤 다시 시도해 주세요.",
             "SERVICE_UNAVAILABLE": "지금은 로그인할 수 없습니다. 잠시 뒤 다시 시도해 주세요.",
             "SOCIAL_ERROR": "소셜 계정으로 로그인하지 못했습니다. 다시 시도해 주세요.",
-            "INVALID_ORIGIN": "허용되지 않은 주소에서 보낸 요청입니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "같은 이메일로 가입한 계정이 있습니다. 이메일과 비밀번호로 로그인해 주세요.",
             "SOCIAL_CANCELLED": "소셜 로그인을 취소했습니다.",
-            "SOCIAL_EMAIL_MISSING": "소셜 계정에서 이메일을 받지 못했습니다. 이메일 제공에 동의한 뒤 다시 시도해 주세요."
+            "SOCIAL_EMAIL_MISSING": "소셜 계정에서 이메일을 받지 못했습니다. 이메일 제공에 동의한 뒤 다시 시도해 주세요.",
+            "SOCIAL_ACCOUNT_NOT_LINKED": "같은 이메일을 쓰는 계정이 있습니다. 전에 로그인한 방법으로 로그인해 주세요.",
+            "COOKIES_BLOCKED": "로그인을 마치지 못했습니다. 브라우저가 쿠키를 막고 있는지 확인하고 다시 시도해 주세요.",
+            "BANNED_USER": "이용이 정지된 계정입니다."
         }
     },
     "legal": {
@@ -137,7 +98,7 @@
             "title": "서비스 이용약관",
             "intro": "Trip은 여행 일정을 구조화해 기록하고 공유할 수 있는 서비스입니다.",
             "service": "서비스 이용자는 정확한 계정 정보를 제공하고 다른 이용자의 권리를 존중해야 합니다.",
-            "account": "계정과 비밀번호의 관리 책임은 이용자에게 있습니다. 이용자는 자신의 계정으로 발생한 활동에 책임을 집니다.",
+            "account": "로그인에 쓰는 GitHub 또는 Google 계정의 관리 책임은 이용자에게 있습니다. Trip은 gumyo.net의 다른 서비스와 계정을 함께 씁니다. 이용자는 자신의 계정으로 발생한 활동에 책임을 집니다.",
             "content": "이용자가 작성한 일정과 게시글의 권리는 이용자에게 있습니다. 이용자는 서비스 운영에 필요한 범위에서 콘텐츠를 표시할 수 있도록 허락합니다.",
             "moderation": "불법·권리 침해·서비스 운영을 방해하는 콘텐츠는 사전 통지 없이 숨김 또는 삭제될 수 있습니다.",
             "changes": "서비스와 약관이 변경되면 이 페이지에 새 버전을 게시합니다. 중요한 변경은 서비스 안에서 안내합니다.",
@@ -146,28 +107,13 @@
         "privacy": {
             "title": "개인정보 처리방침",
             "intro": "Trip은 서비스 제공에 필요한 최소한의 개인정보를 처리합니다.",
-            "collected": "가입 시 이메일, 사용자명, 비밀번호 해시를 수집하고 서비스 이용 과정에서 작성한 일정·게시글과 접속 기록을 저장합니다.",
+            "collected": "로그인할 때 GitHub 또는 Google에서 이메일, 이름, 프로필 사진을 받습니다. 이용자가 정한 사용자명과 약관 동의 기록, 서비스 이용 과정에서 작성한 일정·게시글과 접속 기록을 저장합니다.",
             "purpose": "수집한 정보는 계정 인증, 일정·커뮤니티 기능 제공, 보안과 부정 이용 방지에 사용합니다.",
             "retention": "회원 탈퇴 또는 처리 목적 달성 시 지체 없이 삭제합니다. 법령에 따라 보관해야 하는 정보는 해당 기간 동안 별도로 보관합니다.",
             "sharing": "법령상 의무가 있거나 서비스 제공에 필요한 처리자와의 경우를 제외하고 개인정보를 판매하거나 공유하지 않습니다.",
             "rights": "이용자는 자신의 개인정보 열람·수정·삭제를 요청할 수 있습니다.",
             "contact": "문의: Trip 운영팀"
         }
-    },
-    "verification": {
-        "title": "이메일 주소 인증",
-        "success": "이메일 주소가 인증되었습니다. 이제 Trip을 사용할 수 있습니다.",
-        "invalid": "인증 링크가 만료되었거나 올바르지 않습니다.",
-        "resendTitle": "인증 메일 다시 받기",
-        "emailLabel": "이메일",
-        "emailPlaceholder": "trip@example.com",
-        "resend": "인증 메일 보내기",
-        "sending": "보내는 중…",
-        "sent": "인증 메일을 보냈습니다. 받은 편지함을 확인해 주세요.",
-        "login": "로그인으로 돌아가기",
-        "checkInbox": "메일함에서 인증 메일을 열어 주세요.",
-        "neutral": "인증 메일을 다시 받을 수 있습니다.",
-        "sendFailed": "인증 메일을 보내지 못했습니다"
     },
     "community": {
         "boardKind": {
@@ -472,11 +418,6 @@
         }
     },
     "validation": {
-        "identifierRequired": "이메일 또는 사용자명을 입력해 주세요.",
-        "passwordTooShort": "비밀번호는 8자 이상 입력해 주세요.",
-        "passwordTooLong": "비밀번호는 128자 이하여야 합니다.",
-        "passwordConfirmRequired": "비밀번호를 한 번 더 입력해 주세요.",
-        "passwordMismatch": "비밀번호가 일치하지 않습니다.",
         "emailInvalid": "올바른 이메일 주소를 입력해 주세요.",
         "usernameTooShort": "사용자명은 3자 이상 입력해 주세요.",
         "usernameTooLong": "사용자명은 30자 이하로 입력해 주세요.",
@@ -536,11 +477,11 @@
         },
         "login": {
             "title": "로그인",
-            "description": "이메일 또는 사용자명으로 트립에 로그인합니다."
+            "description": "GitHub 또는 Google 계정으로 트립에 로그인합니다."
         },
-        "signup": {
-            "title": "회원가입",
-            "description": "트립 계정을 만들고 여행 일정을 관리합니다."
+        "welcome": {
+            "title": "시작하기",
+            "description": "사용자명을 정하고 약관에 동의합니다."
         },
         "terms": {
             "title": "서비스 이용약관",
@@ -706,8 +647,8 @@
         },
         "cta": {
             "title": "오늘 저녁 일정부터 정리해 보세요",
-            "description": "이메일과 비밀번호만 있으면 바로 첫 트립을 만들 수 있습니다.",
-            "note": "별도 인증 절차 없이 가입한 뒤 곧바로 사용할 수 있습니다."
+            "description": "GitHub 또는 Google 계정만 있으면 바로 첫 트립을 만들 수 있습니다.",
+            "note": "로그인한 뒤 사용자명만 정하면 곧바로 사용할 수 있습니다."
         },
         "community": {
             "tripsTitle": "공개된 여행 일정",
@@ -735,7 +676,6 @@
         "uploadNotFound": "업로드한 이미지를 찾을 수 없습니다.",
         "itemNotFound": "항목을 찾을 수 없습니다.",
         "parentCommentNotFound": "답글을 달 댓글을 찾을 수 없습니다.",
-        "alreadyAccepted": "이미 채택된 댓글입니다.",
         "reportDuplicate": "이미 신고한 대상입니다.",
         "reportNotFound": "신고를 찾을 수 없습니다.",
         "cannotHideUserReport": "사용자 신고는 숨김 처리할 수 없습니다.",
@@ -803,7 +743,7 @@
         "infoSaved": "여행 정보를 저장했습니다.",
         "tripDeleted": "여행을 삭제했습니다.",
         "memberAdded": "멤버를 추가했습니다.",
-        "inviteSent": "초대했습니다. 상대가 가입하고 이메일 확인을 마치면 참여합니다.",
+        "inviteSent": "초대했습니다. 상대가 이 이메일의 GitHub 또는 Google 계정으로 로그인하고 시작하기를 마치면 참여합니다.",
         "roleUpdated": "권한을 변경했습니다.",
         "memberRemoved": "멤버를 삭제했습니다.",
         "inviteCanceled": "초대를 취소했습니다.",
@@ -1173,7 +1113,7 @@
             "roleAria": "{name} 권한",
             "removeAria": "{name} 삭제",
             "inviteTitle": "초대",
-            "inviteDescription": "초대받은 사람이 가입하고 이메일 확인을 마치면 참여합니다. 그때까지 초대는 아래에 남습니다.",
+            "inviteDescription": "초대받은 사람이 이 이메일의 GitHub 또는 Google 계정으로 로그인하고 시작하기를 마치면 참여합니다. 그때까지 초대는 아래에 남습니다.",
             "saving": "저장 중…",
             "invite": "초대",
             "noInvites": "대기 중인 초대가 없습니다.",
@@ -1185,7 +1125,7 @@
             "loadFailed": "멤버를 불러오지 못했습니다",
             "cancelInviteTitle": "초대 취소",
             "cancelInviteDescription": "{email} 님은 이 초대로 참여할 수 없게 됩니다.",
-            "waiting": "이메일 확인 대기"
+            "waiting": "참여 대기"
         },
         "noneSelected": "선택 안 함",
         "airportCustom": "{label} 코드 그대로 사용"
@@ -1425,9 +1365,7 @@
         },
         "waitingInvite": {
             "title": "기다리는 여행 초대가 있습니다",
-            "verify": "이메일 확인을 마치면 초대받은 여행에 참여합니다.",
-            "unavailable": "이메일 확인을 마쳐야 참여할 수 있는데, 지금은 확인 메일을 보낼 수 없습니다. 초대는 그대로 남아 있습니다.",
-            "action": "이메일 확인하기"
+            "description": "초대받은 이메일이 아직 확인되지 않았습니다. GitHub에서 이메일을 확인한 뒤 다시 로그인하면 여행에 참여합니다."
         }
     },
     "developerApi": {

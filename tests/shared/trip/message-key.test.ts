@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test'
-import { AUTH_ERROR_KEYS } from '@entities/auth/auth-error'
 import { ERROR_MESSAGE } from '@shared/trip/constants/error-message'
 import { isMessageKey, MESSAGE_KEY_PREFIXES, translateMessage } from '@shared/trip/lib/message-key'
 import en from '@shared/trip/messages/en.json'
@@ -18,33 +17,7 @@ const CATALOGS = [
 ] as const
 
 const CODE_MESSAGE_KEYS = [
-    'auth.errors.CONSENT_SAVE_FAILED',
     'auth.errors.CONSENT_VERSION_MISMATCH',
-    'auth.errors.CREDENTIAL_ACCOUNT_NOT_FOUND',
-    'auth.errors.EMAIL_NOT_VERIFIED',
-    'auth.errors.FAILED_TO_CREATE_SESSION',
-    'auth.errors.FAILED_TO_CREATE_USER',
-    'auth.errors.INVALID_DISPLAY_USERNAME',
-    'auth.errors.INVALID_EMAIL',
-    'auth.errors.INVALID_EMAIL_OR_PASSWORD',
-    'auth.errors.INVALID_PASSWORD',
-    'auth.errors.INVALID_USER',
-    'auth.errors.INVALID_USERNAME',
-    'auth.errors.INVALID_USERNAME_OR_PASSWORD',
-    'auth.errors.MISSING_FIELD',
-    'auth.errors.PASSWORD_TOO_LONG',
-    'auth.errors.PASSWORD_TOO_SHORT',
-    'auth.errors.SESSION_EXPIRED',
-    'auth.errors.USERNAME_IS_ALREADY_TAKEN',
-    'auth.errors.USERNAME_IS_IMMUTABLE',
-    'auth.errors.USERNAME_TOO_LONG',
-    'auth.errors.USERNAME_TOO_SHORT',
-    'auth.errors.USER_ALREADY_EXISTS',
-    'auth.errors.USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL',
-    'auth.errors.USER_NOT_FOUND',
-    'auth.errors.VALIDATION_ERROR',
-    'auth.errors.VERIFICATION_EMAIL_NOT_ENABLED',
-    'auth.errors.fallback',
     'community.toast.accepted',
     'community.toast.blocked',
     'community.toast.commentCreated',
@@ -67,7 +40,6 @@ const CODE_MESSAGE_KEYS = [
     'error.aiProposalApprovalRequired',
     'error.aiProposalNotFound',
     'error.aiReasoningUnsupported',
-    'error.alreadyAccepted',
     'error.apiTokenLimit',
     'error.apiTokenNotFound',
     'error.apiTokenScopeRequired',
@@ -129,14 +101,9 @@ const CODE_MESSAGE_KEYS = [
     'validation.commentTooLong',
     'validation.emailInvalid',
     'validation.endDateBeforeStart',
-    'validation.identifierRequired',
     'validation.kindsMax',
     'validation.kindsMin',
     'validation.memoTooLong',
-    'validation.passwordConfirmRequired',
-    'validation.passwordMismatch',
-    'validation.passwordTooLong',
-    'validation.passwordTooShort',
     'validation.privacyRequired',
     'validation.profileNameTooLong',
     'validation.profileNameTooShort',
@@ -166,7 +133,7 @@ const readMessage = (messages: object, key: string) =>
 
 describe.each(CATALOGS)('%s 문구', (_locale, messages) => {
     test('코드가 던지는 문구 키가 모두 있다', () => {
-        const keys = [...CODE_MESSAGE_KEYS, ...AUTH_ERROR_KEYS, ...Object.values(ERROR_MESSAGE)]
+        const keys = [...CODE_MESSAGE_KEYS, ...Object.values(ERROR_MESSAGE)]
         expect(keys.filter((key) => typeof readMessage(messages, key) !== 'string')).toEqual([])
     })
 

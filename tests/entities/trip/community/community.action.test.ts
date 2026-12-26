@@ -1,152 +1,240 @@
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { drizzle } from 'drizzle-orm/mysql-proxy'
+import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
+import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
+import { COMMENT_ID, HUB_PROFILE_SETTINGS, POST_ID } from '@tests/support/trip/hub-community'
+import { TRIP_ID } from '@tests/support/trip/hub-trip'
 import { withoutDom } from '@tests/support/without-dom'
 
 await withoutDom()
 
-type Session = { user: { id: string; role: string } }
-
-const AUTHOR = { user: { id: 'author-1', role: 'user' } }
-const STRANGER = { user: { id: 'stranger-1', role: 'user' } }
-const ADMIN = { user: { id: 'admin-1', role: 'admin' } }
+const LOGIN_COOKIE = 'better-auth.session_token=token'
+const VISITOR_ADDRESS = '203.0.113.7'
 const SIGNED_UP_USER_ID = 'k3JhT9vQxW2mZpL7sRbN4cYfA8dGuE1o'
-const POST_ID = '00000000-0000-4000-8020-000000000001'
-const COMMENT_ID = '00000000-0000-4000-8022-000000000001'
-const TRIP_ID = '00000000-0000-4000-8010-000000000001'
-const AT = '2026-12-25 00:00:00.000'
-const BOARD_PAGES = [
-    ['/sites/trip/[locale]/(shell)/boards/[key]', 'page'],
-    ['/sites/trip/[locale]/(shell)/boards/[key]/[postId]', 'page'],
-]
-const BODY = { type: 'doc' as const, content: [{ type: 'paragraph' as const, content: [{ type: 'text' as const, text: '본문' }] }] }
-const POST_INPUT = { title: '제목', body: BODY, tripId: null }
+const ID = '00000000-0000-4000-8050-000000000001'
+const BOARD_PAGE = '/sites/trip/[locale]/(shell)/boards/[key]'
+const POST_PAGE = `${BOARD_PAGE}/[postId]`
+const PROFILE_PAGES = ['/sites/trip/[locale]/(shell)/settings/profile', '/sites/trip/[locale]/(shell)/u/[username]']
+const AI_PAGES = ['/sites/trip/[locale]/(shell)/settings/ai']
+const SHARE_PAGES = ['/sites/trip/[locale]/(shell)/s/[slug]', '/sites/trip/[locale]/(print)/s/[slug]/print']
+const BODY = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: '본문' }] }] }
+const POST_INPUT = { title: ' 제목 ', body: BODY, tripId: TRIP_ID }
+const POST_VALUES = { title: '제목', body: BODY, tripId: TRIP_ID }
+const PLACE = { id: POST_ID, boardKey: 'free' }
+const LIKE = { count: 1, liked: true }
+const BLOCK = { blockerId: 'user-1', blockedId: SIGNED_UP_USER_ID }
+const JOB = { jobId: ID, conversationId: ID }
+const QUESTION = { tripId: TRIP_ID, provider: 'openai', model: 'gpt', prompt: '질문' } as const
 
-const queries: { sql: string; params: unknown[] }[] = []
-const results: unknown[][] = []
-const db = drizzle(async (sql, params) => {
-    queries.push({ sql, params })
-    return { rows: sql.startsWith('select') ? (results.shift() ?? []) : [{ affectedRows: 1 }] }
-})
-const getDb = () => Object.assign(db, { transaction: <Result>(run: (tx: typeof db) => Promise<Result>) => run(db) })
-
-const getSession = mock(async (): Promise<Session | null> => null)
-const revalidatePath = mock()
-const redirect = mock(() => {
-    throw Object.assign(new Error('NEXT_REDIRECT'), { digest: 'NEXT_REDIRECT;push;/login;307;' })
+const revalidatePath = mock<(path: string, type: string) => void>()
+const redirectToLogin = mock(async () => {
+    throw Object.assign(new Error('login'), { digest: 'NEXT_REDIRECT;replace;/login;307;' })
 })
 void mock.module('next/cache', () => ({ revalidatePath }))
-void mock.module('next/headers', () => ({ headers: async () => new Headers({ cookie: 'trip.session_token=a' }) }))
-void mock.module('next-intl/server', () => ({ getLocale: async () => 'ko' }))
-void mock.module('@shared/i18n/navigation', () => ({ redirect }))
-void mock.module('@entities/trip/auth/auth.server', () => ({ getAuth: () => ({ api: { getSession } }) }))
-void mock.module('@shared/trip/server/db/client', () => ({ getDb }))
+void mock.module('next/headers', () => ({ headers: async () => new Headers({ 'Cookie': LOGIN_COOKIE, 'X-Forwarded-For': VISITOR_ADDRESS }) }))
+void mock.module('@entities/trip/auth/session.server', () => ({ redirectToLogin, redirectToWelcome: mock() }))
 
-const actions = await import('@entities/trip/community/community.action')
-const comments = await import('@app/sites/trip/api/posts/[postId]/comments/route')
-const like = await import('@app/sites/trip/api/posts/[postId]/like/route')
+const community = await import('@entities/trip/community/community.action')
+const profile = await import('@entities/trip/profile/profile.action')
+const report = await import('@entities/trip/report/report.action')
+const ai = await import('@entities/trip/ai/ai.action')
 
-const createPostRow = () => [
-    ...[POST_ID, 'board-1', AUTHOR.user.id, '제목', JSON.stringify(BODY), '본문', null, 0, 0, 0, null, null, AT, AT],
-    ...['free', 'free'],
-]
-const createCommentRow = () => [COMMENT_ID, POST_ID, AUTHOR.user.id, null, '댓글', 0, null, AT, AT]
-const findWrites = () => queries.filter(({ sql }) => !sql.startsWith('select'))
+type ActionCase = { run: () => Promise<unknown>; request: string; body?: unknown; data: unknown; pages?: string[] }
+
+const CASES: Record<string, ActionCase> = {
+    createPost: {
+        run: () => community.createPostAction({ ...POST_INPUT, boardKey: 'free' }),
+        request: 'POST /posts',
+        body: { ...POST_VALUES, boardKey: 'free' },
+        data: PLACE,
+        pages: [BOARD_PAGE],
+    },
+    updatePost: {
+        run: () => community.updatePostAction(POST_ID, POST_INPUT),
+        request: `PATCH /posts/${POST_ID}`,
+        body: POST_VALUES,
+        data: PLACE,
+        pages: [BOARD_PAGE, POST_PAGE],
+    },
+    deletePost: { run: () => community.deletePostAction(POST_ID), request: `DELETE /posts/${POST_ID}`, data: PLACE, pages: [BOARD_PAGE] },
+    togglePostLike: {
+        run: () => community.togglePostLikeAction(POST_ID, true),
+        request: `PUT /posts/${POST_ID}/like`,
+        body: { liked: true },
+        data: LIKE,
+    },
+    createComment: {
+        run: () => community.createCommentAction(POST_ID, { body: ' 댓글 ' }),
+        request: `POST /posts/${POST_ID}/comments`,
+        body: { parentId: null, body: '댓글' },
+        data: { id: COMMENT_ID },
+    },
+    deleteComment: {
+        run: () => community.deleteCommentAction(COMMENT_ID),
+        request: `DELETE /comments/${COMMENT_ID}`,
+        data: { id: COMMENT_ID, postId: POST_ID },
+        pages: [POST_PAGE],
+    },
+    acceptComment: {
+        run: () => community.acceptCommentAction(POST_ID, COMMENT_ID),
+        request: `PUT /posts/${POST_ID}/accepted-comment`,
+        body: { commentId: COMMENT_ID },
+        data: { id: COMMENT_ID },
+        pages: [POST_PAGE],
+    },
+    blockUser: { run: () => community.blockUserAction(SIGNED_UP_USER_ID), request: `PUT /me/blocks/${SIGNED_UP_USER_ID}`, data: BLOCK },
+    unblockUser: { run: () => community.unblockUserAction(SIGNED_UP_USER_ID), request: `DELETE /me/blocks/${SIGNED_UP_USER_ID}`, data: BLOCK },
+    updateProfile: {
+        run: () => profile.updateProfileAction({ name: ' 현석 ', avatarUploadId: null }),
+        request: 'PATCH /me/profile',
+        body: { name: '현석', bio: null, avatarUploadId: null },
+        data: HUB_PROFILE_SETTINGS,
+        pages: PROFILE_PAGES,
+    },
+    changeUsername: {
+        run: () => profile.changeUsernameAction(' Hyun.Seok '),
+        request: 'PUT /me/username',
+        body: { username: 'hyun.seok' },
+        data: HUB_PROFILE_SETTINGS,
+        pages: PROFILE_PAGES,
+    },
+    submitReport: {
+        run: () => report.submitReportAction({ kind: 'user', targetId: SIGNED_UP_USER_ID, reason: 'spam' }),
+        request: 'POST /reports',
+        body: { kind: 'user', targetId: SIGNED_UP_USER_ID, reason: 'spam', memo: null },
+        data: { id: ID },
+    },
+    hideReportTarget: {
+        run: () => report.hideReportTargetAction(ID),
+        request: `POST /admin/reports/${ID}/hide`,
+        data: { id: ID, status: 'hidden', postId: POST_ID },
+        pages: [BOARD_PAGE, POST_PAGE],
+    },
+    dismissReport: {
+        run: () => report.dismissReportAction(ID),
+        request: `POST /admin/reports/${ID}/dismiss`,
+        data: { id: ID, status: 'dismissed' },
+    },
+    banReportedUser: { run: () => report.banReportedUserAction(ID), request: `POST /admin/reports/${ID}/ban`, data: { id: ID, status: 'banned' } },
+    reopenReport: {
+        run: () => report.reopenReportAction(ID),
+        request: `POST /admin/reports/${ID}/reopen`,
+        data: { id: ID, status: 'open', postId: null },
+    },
+    restorePost: {
+        run: () => report.restorePostAction(POST_ID),
+        request: `POST /admin/posts/${POST_ID}/restore`,
+        data: { id: POST_ID },
+        pages: [BOARD_PAGE, POST_PAGE],
+    },
+    banUser: {
+        run: () => report.banUserAction(SIGNED_UP_USER_ID),
+        request: `PUT /admin/users/${SIGNED_UP_USER_ID}/ban`,
+        data: { userId: SIGNED_UP_USER_ID },
+    },
+    unbanUser: {
+        run: () => report.unbanUserAction(SIGNED_UP_USER_ID),
+        request: `DELETE /admin/users/${SIGNED_UP_USER_ID}/ban`,
+        data: { userId: SIGNED_UP_USER_ID },
+    },
+    saveAiKey: {
+        run: () => ai.saveAiKeyAction({ provider: 'openai', key: ' sk-local-key ' }),
+        request: 'PUT /ai/keys/openai',
+        body: { key: 'sk-local-key' },
+        data: { provider: 'openai', hint: '-key' },
+        pages: AI_PAGES,
+    },
+    deleteAiKey: { run: () => ai.deleteAiKeyAction('ollama'), request: 'DELETE /ai/keys/ollama', data: { provider: 'ollama' }, pages: AI_PAGES },
+    createAiJob: {
+        run: () => ai.createAiJobAction(QUESTION),
+        request: 'POST /ai/jobs',
+        body: { ...QUESTION, kind: 'question' },
+        data: { ...JOB, messageId: ID },
+    },
+    retryAiJob: { run: () => ai.retryAiJobAction(ID), request: `POST /ai/jobs/${ID}/retry`, data: JOB },
+    decideAiProposal: {
+        run: () => ai.decideAiProposalAction({ proposalId: ID, decision: 'approve' }),
+        request: `POST /ai/proposals/${ID}/decision`,
+        body: { decision: 'approve' },
+        data: { status: 'approved' },
+    },
+    applyAiProposal: {
+        run: () => ai.applyAiProposalAction(ID),
+        request: `POST /ai/proposals/${ID}/apply`,
+        data: { status: 'applied', tripId: TRIP_ID },
+        pages: SHARE_PAGES,
+    },
+}
 
 beforeEach(() => {
-    queries.length = 0
-    results.length = 0
     revalidatePath.mockClear()
-    getSession.mockResolvedValue(AUTHOR)
+    redirectToLogin.mockClear()
 })
 
-describe('볼 수 없는 글', () => {
-    test.each([
-        ['댓글', comments.GET],
-        ['좋아요', like.GET],
-    ])('%s 주소는 404 로 답한다', async (_name, get) => {
-        const response = await get(new Request('https://trip.test'), { params: Promise.resolve({ postId: POST_ID }) })
-
-        expect([response.status, await response.json()]).toMatchObject([404, { error: { code: 'NOT_FOUND', message: 'error.postNotFound' } }])
-        expect(queries).toHaveLength(1)
-    })
-
-    test('좋아요와 댓글을 남길 수 없다', async () => {
-        const failed = [await actions.togglePostLikeAction(POST_ID, true), await actions.createCommentAction(POST_ID, { body: '댓글' })]
-
-        expect(failed).toMatchObject([{ error: { message: 'error.postNotFound' } }, { error: { message: 'error.postNotFound' } }])
-        expect(findWrites()).toEqual([])
-    })
+afterEach(() => {
+    mock.restore()
 })
 
-describe('권한', () => {
-    test.each([
-        ['글쓰기', () => actions.createPostAction({ ...POST_INPUT, boardKey: 'free' })],
-        ['글 수정', () => actions.updatePostAction(POST_ID, POST_INPUT)],
-        ['글 삭제', () => actions.deletePostAction(POST_ID)],
-        ['좋아요', () => actions.togglePostLikeAction(POST_ID, true)],
-        ['댓글 쓰기', () => actions.createCommentAction(POST_ID, { body: '댓글' })],
-        ['댓글 삭제', () => actions.deleteCommentAction(COMMENT_ID)],
-        ['채택', () => actions.acceptCommentAction(POST_ID, COMMENT_ID)],
-        ['차단', () => actions.blockUserAction(SIGNED_UP_USER_ID)],
-        ['차단 해제', () => actions.unblockUserAction(SIGNED_UP_USER_ID)],
-    ])('로그인하지 않으면 %s 대신 로그인 화면으로 간다', async (_name, run) => {
-        getSession.mockResolvedValue(null)
+test('모든 Action 을 시험한다', () => {
+    const names = [community, profile, report, ai].flatMap((module) => Object.keys(module))
 
-        await expect(run()).rejects.toThrow('NEXT_REDIRECT')
-        expect(queries).toEqual([])
-    })
-
-    test('남의 글은 관리자도 고칠 수 없고, 지우는 것은 관리자만 할 수 있다', async () => {
-        getSession.mockResolvedValue(ADMIN)
-        results.push([createPostRow()])
-        expect(await actions.updatePostAction(POST_ID, POST_INPUT)).toMatchObject({ success: false, error: { code: 'FORBIDDEN' } })
-
-        getSession.mockResolvedValue(STRANGER)
-        results.push([createPostRow()])
-        expect(await actions.deletePostAction(POST_ID)).toMatchObject({ success: false, error: { code: 'FORBIDDEN' } })
-        expect(findWrites()).toEqual([])
-
-        getSession.mockResolvedValue(ADMIN)
-        results.push([createPostRow()])
-        expect(await actions.deletePostAction(POST_ID)).toEqual({ success: true, data: { id: POST_ID, boardKey: 'free' } })
-        expect(findWrites()).toHaveLength(1)
-    })
-
-    test('남의 댓글은 지울 수 없다', async () => {
-        getSession.mockResolvedValue(STRANGER)
-        results.push([createCommentRow()])
-
-        expect(await actions.deleteCommentAction(COMMENT_ID)).toMatchObject({ error: { code: 'FORBIDDEN' } })
-        expect(findWrites()).toEqual([])
-    })
-
-    test('글쓴이가 아니면 채택할 수 없다', async () => {
-        getSession.mockResolvedValue(STRANGER)
-        results.push([[AUTHOR.user.id, 'qna', 'answerer-1', null, 0]])
-
-        expect(await actions.acceptCommentAction(POST_ID, COMMENT_ID)).toMatchObject({ error: { code: 'FORBIDDEN' } })
-        expect(findWrites()).toEqual([])
-    })
-
-    test('남의 비공개 여행은 글에 붙일 수 없다', async () => {
-        results.push([['owner-1', 0]])
-
-        expect(await actions.createPostAction({ ...POST_INPUT, boardKey: 'free', tripId: TRIP_ID })).toMatchObject({ error: { code: 'FORBIDDEN' } })
-        expect(findWrites()).toEqual([])
-    })
+    expect(names.map((name) => name.replace(/Action$/, '')).toSorted()).toEqual(Object.keys(CASES).toSorted())
 })
 
-test('글을 고치면 게시판과 글 화면을 다시 만든다', async () => {
-    results.push([createPostRow()])
+test.each(Object.entries(CASES))(
+    '%s 는 확인한 입력을 hub 에 보내고 바뀐 화면을 다시 만든다',
+    async (_name, { run, request, body, data, pages = [] }) => {
+        const calls = stubHub(() => createDataResponse(data))
 
-    expect(await actions.updatePostAction(POST_ID, POST_INPUT)).toEqual({ success: true, data: { id: POST_ID, boardKey: 'free' } })
-    expect(revalidatePath.mock.calls).toEqual(BOARD_PAGES)
+        expect(await run()).toEqual({ success: true, data })
+        expect(calls.map((call) => [`${call.method} ${call.path.replace('/api/trip', '')}`, call.body])).toEqual([[request, body]])
+        expect(calls[0]?.headers.get('Cookie')).toBe(LOGIN_COOKIE)
+        expect(calls[0]?.headers.get('X-Forwarded-For')).toBe(VISITOR_ADDRESS)
+        expect(calls[0]?.init.cache).toBe('no-store')
+        expect(revalidatePath.mock.calls.map(([path]) => path)).toEqual(pages)
+    },
+)
+
+test.each(Object.entries(CASES))('%s 를 hub 가 거절하면 이유를 전하고 화면을 다시 만들지 않는다', async (_name, { run }) => {
+    stubHub(() => createErrorResponse(403, 'FORBIDDEN', 'error.forbidden'))
+
+    expect(await run()).toEqual({ success: false, error: { code: 'FORBIDDEN', message: 'error.forbidden', status: 403 } })
+    expect(revalidatePath).not.toHaveBeenCalled()
 })
 
-test('가입한 사용자의 id 는 UUID 가 아니어도 차단할 수 있고, 자기 자신은 차단할 수 없다', async () => {
-    expect(await actions.blockUserAction(SIGNED_UP_USER_ID)).toMatchObject({ success: true })
-    expect(findWrites()[0]?.params).toEqual(expect.arrayContaining([AUTHOR.user.id, SIGNED_UP_USER_ID]))
+test.each(Object.entries(CASES))('%s 는 로그인하지 않았으면 로그인 화면으로 보낸다', async (_name, { run }) => {
+    stubHub(() => createErrorResponse(401, 'UNAUTHORIZED', 'error.unauthorized'))
 
-    expect(await actions.blockUserAction(AUTHOR.user.id)).toMatchObject({ error: { message: 'error.cannotBlockSelf' } })
-    expect(findWrites()).toHaveLength(1)
+    await expect(run()).rejects.toThrow('login')
+    expect(redirectToLogin).toHaveBeenCalledTimes(1)
+})
+
+test('비공개 여행에 제안을 적용하면 화면을 다시 만들지 않는다', async () => {
+    stubHub(() => createDataResponse({ status: 'applied', tripId: TRIP_ID }))
+
+    expect(await ai.applyAiProposalAction(ID, false)).toMatchObject({ success: true })
+    expect(revalidatePath).not.toHaveBeenCalled()
+})
+
+test('숨기거나 되살린 것이 없으면 화면을 다시 만들지 않는다', async () => {
+    stubHub(() => createDataResponse({ id: ID, status: 'hidden', postId: null }))
+    await report.hideReportTargetAction(ID)
+
+    expect(revalidatePath).not.toHaveBeenCalled()
+})
+
+test('틀린 입력은 보내지 않고 문구의 키를 돌려준다', async () => {
+    const calls = stubHub(() => createDataResponse(null))
+    const refused: [() => Promise<unknown>, unknown][] = [
+        [() => community.createPostAction({ ...POST_INPUT, boardKey: '' }), 'validation.boardRequired'],
+        [() => community.updatePostAction(POST_ID, { ...POST_INPUT, body: { type: 'doc' } }), expect.stringMatching(/^validation\./)],
+        [() => community.createCommentAction(POST_ID, { body: ' ' }), 'validation.commentRequired'],
+        [() => profile.changeUsernameAction('a b c'), 'validation.usernamePattern'],
+        [() => report.submitReportAction({ kind: 'user', targetId: '', reason: 'spam' }), 'validation.reportTargetNotFound'],
+        [() => community.deletePostAction('..'), expect.any(String)],
+        [() => community.blockUserAction('..'), expect.any(String)],
+        [() => report.restorePostAction('post-1'), expect.any(String)],
+        [() => report.banUserAction(''), expect.any(String)],
+        [() => ai.retryAiJobAction('../keys'), expect.any(String)],
+    ]
+    for (const [run, message] of refused) expect(await run()).toMatchObject({ success: false, error: { code: 'VALIDATION_ERROR', message } })
+    expect(calls).toEqual([])
 })

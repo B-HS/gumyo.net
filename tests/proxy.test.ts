@@ -151,7 +151,6 @@ describe('파일과 API', () => {
         ['blog.gumyo.net', '/favicon.ico', '/sites/blog/favicon.ico'],
         ['iidx.hyns.dev', '/icon.svg', '/sites/iidx-rank/icon.svg'],
         ['trip.gumyo.net', '/robots.txt', '/sites/trip/robots.txt'],
-        ['trip.gumyo.net', '/api/v1/trips', '/sites/trip/api/v1/trips'],
         ['trip.gumyo.net', '/og/trip/a?v=1', '/sites/trip/og/trip/a?v=1'],
         ['photo.hyns.dev', '/manifest.webmanifest', '/sites/scan-cropper/manifest.webmanifest'],
         ['storage.gumyo.net', '/sitemap.xml', '/sites/storage/sitemap.xml'],
@@ -199,7 +198,6 @@ describe('로그인 API', () => {
 
     test.each([
         ['iidx.hyns.dev', '/sites/iidx-rank/api/auth/get-session'],
-        ['trip.gumyo.net', '/sites/trip/api/auth/get-session'],
         ['badge.hyns.dev', '/sites/badge/api/auth/get-session'],
     ])('%s 는 자기 라우트로 간다', (host, expected) => {
         expect(getRewrittenPath(send(host, '/api/auth/get-session'))).toBe(expected)
@@ -243,20 +241,21 @@ describe('로그인 API', () => {
 describe('API 를 모두 hub 가 답하는 사이트', () => {
     const HUB_ORIGIN = 'http://hub.internal.test:9000'
 
+    const { hubApiPrefix } = SITE_PROXY_CONFIG.trip
+
     beforeEach(() => {
         SITE_PROXY_CONFIG.trip.hubApiPrefix = '/api/example'
     })
 
     afterEach(() => {
-        delete SITE_PROXY_CONFIG.trip.hubApiPrefix
+        SITE_PROXY_CONFIG.trip.hubApiPrefix = hubApiPrefix
     })
 
     test.each([
         ['/api/v1/trips?page=2&q=%EA%B0%80', '/api/example/v1/trips?page=2&q=%EA%B0%80'],
-        ['/api/auth/callback/github?code=a', '/api/example/auth/callback/github?code=a'],
+        ['/api/auth/callback?code=a', '/api/example/auth/callback?code=a'],
         ['/api/health', '/api/example/health'],
         ['/api/files/a.webp', '/api/example/files/a.webp'],
-        ['/api/v1/trips/', '/api/example/v1/trips/'],
         ['/api/api/x', '/api/example/api/x'],
     ])('%s 는 %s 로 넘긴다', (path, expected) => {
         ;['trip.gumyo.net', 'trip.localhost:3000'].forEach((host) => {
@@ -288,6 +287,48 @@ describe('API 를 모두 hub 가 답하는 사이트', () => {
         ;['iidx.hyns.dev', '127.0.0.1:3000', null].forEach((host) => {
             expect(send(host, '/api/health').headers.get('x-middleware-next')).toBe('1')
         })
+    })
+})
+
+describe('trip 의 API 와 옛 주소', () => {
+    test.each([
+        ...[
+            '/api/trips',
+            '/api/trips/1/user-state?a=1',
+            '/api/uploads',
+            '/api/admin/reports?page=2',
+            '/api/auth/start?provider=github&next=%2Ftrips',
+        ],
+        ...['/api/v1/trips?page=2', '/api/v1/trips/1', '/api/v1/token', '/api/v1/openapi.json', '/api/health'],
+    ])('%s 는 언어를 거치지 않고 hub 로 넘긴다', (path) => {
+        const response = send('trip.gumyo.net', path, { 'accept-language': 'ja' })
+
+        expect(getRewrittenUrl(response)).toBe(`http://hub.internal.test:9000${path.replace('/api/', '/api/trip/')}`)
+        expect(response.headers.has('set-cookie')).toBe(false)
+        expectCommonHeaders(response)
+    })
+
+    test('끝에 / 가 붙은 API 주소는 뗀 주소로 보낸다', () => {
+        const response = send('trip.gumyo.net', '/api/v1/trips/?page=2')
+
+        expect([response.status, getRedirectPath(response)]).toEqual([308, '/api/v1/trips?page=2'])
+    })
+
+    test.each([
+        ['/signup', '/login'],
+        ['/en/signup?next=%2Ftrips', '/en/login'],
+        ['/ja/verify-email?error=TOKEN_EXPIRED', '/ja/login'],
+        ['/api/auth/callback/github?code=a&state=b', '/login'],
+        ['/api/auth/callback/naver', '/login'],
+        ['/api/auth/verify-email?token=a&callbackURL=%2F', '/login'],
+    ])('없어진 %s 는 %s 로 보내고 쿼리는 넘기지 않는다', (path, expected) => {
+        const response = send('trip.gumyo.net', path)
+
+        expect([response.status, getRedirectPath(response)]).toEqual([307, expected])
+    })
+
+    test.each(['/signups', '/en/signup/x', '/boards/signup'])('%s 는 그대로 둔다', (path) => {
+        expect(getRewrittenPath(send('trip.gumyo.net', path))).toStartWith('/sites/trip/')
     })
 })
 
@@ -477,9 +518,9 @@ describe('로그인이 필요한 화면', () => {
     })
 
     test('그 사이트의 세션 쿠키가 있으면 연다', () => {
-        expect(getRewrittenPath(send('trip.gumyo.net', '/trips', { cookie: '__Secure-trip.session_token=a' }))).toBe('/sites/trip/ko/trips')
+        expect(getRewrittenPath(send('trip.gumyo.net', '/trips', { cookie: '__Secure-better-auth.session_token=a' }))).toBe('/sites/trip/ko/trips')
         expect(getRewrittenPath(send('calendar.gumyo.net', '/calendar', { cookie: 'better-auth.session_token=a' }))).toBe('/sites/calendar/calendar')
-        expect(getRedirectPath(send('trip.gumyo.net', '/trips', { cookie: 'better-auth.session_token=a' }))).toStartWith('/login')
+        expect(getRedirectPath(send('trip.gumyo.net', '/trips', { cookie: 'trip.session_token=a' }))).toStartWith('/login')
         expect(getRewrittenPath(send('bms.hyuns.uk', '/settings', { cookie: '__Host-rbms.session=a' }))).toBe('/sites/rbms/ko/settings')
         ;['better-auth.session_token=a', '__Host-iidx.session=a', 'trip.session_token=a'].forEach((cookie) => {
             expect(getRedirectPath(send('bms.hyuns.uk', '/settings', { cookie }))).toBe('/login?next=%2Fsettings')
@@ -496,7 +537,7 @@ describe('로그인이 필요한 화면', () => {
     })
 
     test('쿠키가 있어도 로그인 화면을 연다', () => {
-        expect(getRewrittenPath(send('trip.gumyo.net', '/login', { cookie: 'trip.session_token=expired' }))).toBe('/sites/trip/ko/login')
+        expect(getRewrittenPath(send('trip.gumyo.net', '/login', { cookie: 'better-auth.session_token=expired' }))).toBe('/sites/trip/ko/login')
         expect(getRewrittenPath(send('calendar.gumyo.net', '/login', { cookie: 'better-auth.session_token=expired' }))).toBe('/sites/calendar/login')
     })
 
@@ -522,10 +563,10 @@ describe('끝 슬래시', () => {
 describe('머리글', () => {
     test('브라우저가 보낸 내부 머리글을 믿지 않는다', () => {
         const page = send('blog.gumyo.net', '/', { 'x-site': 'gumyo', 'x-locale': 'ja' })
-        const api = send('trip.gumyo.net', '/api/v1/trips', { 'x-site': 'gumyo', 'x-locale': 'ja' })
+        const api = send('badge.hyns.dev', '/api/image', { 'x-site': 'gumyo', 'x-locale': 'ja' })
 
         expect([getForwardedHeader(page, 'x-site'), getForwardedHeader(page, 'x-locale')]).toEqual(['blog', null])
-        expect([getForwardedHeader(api, 'x-site'), getForwardedHeader(api, 'x-locale')]).toEqual(['trip', null])
+        expect([getForwardedHeader(api, 'x-site'), getForwardedHeader(api, 'x-locale')]).toEqual(['badge', null])
     })
 
     test('HSTS 는 운영 주소에만 있고 gumyo.net 은 하위 도메인을 넣지 않는다', () => {

@@ -259,7 +259,7 @@ export const AiAssistant: FC<AiAssistantProps> = ({ tripId, canEdit, configuredP
                     canEdit={canEdit}
                     isPending={decideProposal.isPending || applyProposal.isPending}
                     onDecide={(decision) => decideProposal.mutate({ proposalId: proposal.id, decision })}
-                    onApply={() => applyProposal.mutate(proposal.id)}
+                    onApply={() => applyProposal.mutate({ proposalId: proposal.id, isPublic: trip?.isPublic ?? true })}
                 />
             ) : null}
         </div>
