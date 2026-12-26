@@ -9,8 +9,8 @@ import type { CourseCatalogCourse } from '@entities/rbms/course/course.schema'
 import { CourseSourceNotice } from '@features/rbms/course/course-source-notice'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
+import { RowLink } from '@features/rbms/row-link/row-link'
 import { SectionFootnote } from '@features/rbms/section-footnote/section-footnote'
-import { Link } from '@shared/i18n/navigation'
 import { getCoursePath } from '@shared/rbms/constants/route'
 import { EmptyState } from '@shared/ui/empty-state'
 import { formatCount } from '@shared/ui/format-count'
@@ -32,9 +32,9 @@ export const CourseCatalog: FC = () => {
             isFlexible: true,
             renderCell: ({ course_hash, name, active }) => (
                 <span className='flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5'>
-                    <Link href={getCoursePath(course_hash)} title={name} className='max-w-full truncate font-medium hover:underline'>
+                    <RowLink href={getCoursePath(course_hash)} title={name} className='max-w-full truncate font-medium'>
                         {name}
-                    </Link>
+                    </RowLink>
                     {active ? null : (
                         <Badge variant='secondary' className='shrink-0'>
                             {t('removedFromTable')}

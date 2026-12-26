@@ -83,9 +83,25 @@ describe('보고 있는 사람', () => {
         await waitFor(() => expect(result.current.isSame).toBe(false))
     })
 
+    test('게임 계정을 넘기면 그 계정이 바뀐 것도 알린다', async () => {
+        queryClient.setQueryData(RBMS_QUERY_KEY.AUTH.SESSION, { user: USER })
+        respond.mockImplementation(() => Response.json({ user: USER }))
+        const byAccount = render(() => useIsSameViewer(USER.id, USER.loginId))
+        const byUser = render(() => useIsSameViewer(USER.id))
+        expect([byAccount.current, byUser.current]).toEqual([true, true])
+
+        act(() => {
+            queryClient.setQueryData(RBMS_QUERY_KEY.AUTH.SESSION, { user: { ...USER, loginId: null } })
+        })
+
+        await waitFor(() => expect([byAccount.current, byUser.current]).toEqual([false, true]))
+    })
+
     test.each([
         ['다른 사람으로 바뀌면 앞사람의 자료만 지운다', { user: { ...USER, id: 'user-2' } }, [false, true]],
         ['세션이 끝나면 앞사람의 자료만 지운다', null, [false, true]],
+        ['게임 계정이 바뀌면 앞 계정의 자료만 지운다', { user: { ...USER, loginId: 'kim' } }, [false, true]],
+        ['게임 계정을 끊으면 앞 계정의 자료만 지운다', { user: { ...USER, loginId: null } }, [false, true]],
         ['같은 사람이면 자료를 지우지 않는다', { user: USER }, [true, true]],
     ])('다른 탭에서 %s', async (_name, nextSession, expected) => {
         respond.mockImplementation(() => Response.json({ user: USER }))
@@ -98,6 +114,16 @@ describe('보고 있는 사람', () => {
 
         await waitFor(() => expect(result.current.user).toEqual(nextSession?.user ?? null))
         expect(readCache()).toEqual(expected)
+    })
+
+    test('게임 계정이 바뀌면 이어진 계정의 정보는 지우지 않고 다시 읽게 한다', async () => {
+        queryClient.setQueryData(RBMS_QUERY_KEY.AUTH.SESSION, { user: USER })
+        queryClient.setQueryData(RBMS_QUERY_KEY.ACCOUNT.ALL, {})
+        respond.mockImplementation(() => Response.json({ user: { ...USER, loginId: null } }))
+        render(useSessionUser)
+        await act(() => queryClient.refetchQueries({ queryKey: RBMS_QUERY_KEY.AUTH.SESSION }))
+
+        expect(queryClient.getQueryState(RBMS_QUERY_KEY.ACCOUNT.ALL)).toMatchObject({ data: {}, isInvalidated: true })
     })
 
     test('세션을 다시 읽지 못하면 자료를 지우지 않는다', async () => {

@@ -41,7 +41,7 @@ export const ScoreRow: FC<ScoreRowProps> = ({
         title={title}
         description={
             subtitle && subtitleHref ? (
-                <Link href={subtitleHref} className={LINK_CLASS}>
+                <Link href={subtitleHref} prefetch={false} className={LINK_CLASS}>
                     {subtitle}
                 </Link>
             ) : (

@@ -2,7 +2,7 @@
 
 리듬 게임 R-BMS 의 점수 서버를 보는 화면이다. 주소는 `https://bms.hyuns.uk` 하나다. 서버는 hub 의 `/api/rbms` 이고 이 앱에는 route 도 DB 도 없다. 원본은 R-BMS 레포의 `web` 이다.
 
-지금은 등록, 셸, 문구, 스키마와 조회 함수, 화면이 함께 쓰는 조각까지 있다. 첫 화면은 빈 자리이고 나머지 화면은 아래의 표대로 나눠 옮긴다. 도메인은 아직 옮기지 않았다.
+지금은 등록, 셸, 문구, 스키마와 조회 함수, 화면이 함께 쓰는 조각까지 있다. 화면은 아래의 표대로 나눠 옮긴다. 도메인은 아직 옮기지 않았다.
 
 ## 게임과의 약속
 
@@ -63,6 +63,8 @@
 - 서버의 오류 문장은 한국어뿐이다. 그대로 보이지 않고 `useApiErrorMessage` 로 바꾼다. 폴더는 `useFolderErrorMessage`, AI 의 기다릴 시간과 설정 링크는 `readAiFailure` 다.
 - 내 자료의 조회 키를 더하면 `VIEWER_QUERY_KEYS` 에 드는지 본다. 빠지면 다음에 로그인한 사람에게 보인다.
 - 다른 탭에서 사람이 바뀌면 세션을 다시 읽을 때(`sessionQueryOptions`) 앞사람의 조회 결과를 지운다. 이미 그려진 내용은 남으므로 로그인해야 하는 화면(`/folders`, `/settings`, `/admin`, `/ai`)과 홈의 내 자료는 `useIsSameViewer` 가 거짓이면 그리지 않는다. page 가 `requireUser` 로 읽은 사용자의 id 를 넘기고, 그 자료를 읽는 컴포넌트 바깥에서 거른다. 안에서 거르면 조회가 살아 있어 앞사람의 자료가 남는다. 세션을 아직 읽지 못했거나 첫 조회가 실패했으면 참이다. 조회 실패로 화면과 고치던 내용을 거두지 않는다.
+- 같은 사람이 다른 탭에서 게임 계정을 끊거나 바꿔도 앞 계정의 조회 결과를 지운다. 게임 계정의 자료를 그리는 화면은 `useIsSameViewer` 에 `loginId` 도 넘긴다. 계정을 바꾸는 `/connect` 와 관리 화면은 id 만 넘기고, 설정은 `SettingsGate` 가 스스로 견준다.
+- 셸이 없는 404 에서도 세션을 지켜보도록 `SessionWatcher` 를 `[locale]/layout.tsx` 에 둔다. 셸 안으로 옮기면 404 에 있는 동안 로그아웃한 것을 몰라 뒤로 갔을 때 앞사람의 자료가 보인다.
 
 ## 문구와 색
 
@@ -99,7 +101,7 @@
 | 4. 로그인과 안내(끝남) | `/login`, `/signup`, `/connect`, `/guide` | 같은 이름 | `auth`, `guide` | `auth` | `browse.{auth,guide}`, `pages.auth` |
 | 5. 폴더(끝남) | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
 | 6. 설정과 관리(끝남) | `/settings`, `/admin/builds`, `/admin/ai` | `settings`, `admin` | `settings`, `admin` | `ai-settings` | `settings`, `browse.admin` |
-| 7. 홈 | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |
+| 7. 홈(끝남) | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |
 | 8. AI | `/ai`, `/ai/plays/<id>`, `/ai/training/<id>` | `ai` | `ai` | `ai` | `ai`, `pages.ai` |
 
 - 0 은 끝났다. 두 줄 이상이 쓰는 조각이 더 나오면 새로 만들기 전에 아래의 표와 다른 줄의 폴더를 찾는다. 여러 줄이 따로 만들면 합칠 때 같은 조각이 둘이 된다.
@@ -110,6 +112,14 @@
 - 사이드바의 메뉴 아래에 넣는 패널(표 정보, 폴더 안내, 가이드 목차)은 `src/features/app-shell/shell-sidebar-portal.tsx` 로 그린다.
 - 상세 화면의 page 는 중심이 되는 자료를 `src/shared/rbms/query/fetch-query-or-not-found.ts` 로 읽는다. 없으면 404 이고, 다른 실패는 조회를 비워 두어 브라우저가 다시 묻고 화면이 오류와 다시 시도를 보인다. 나머지 자료는 함께 `prefetchQuery` 로 읽되 기다리지 않고 `Suspense` 안의 `src/shared/rbms/query/hydrated-queries.tsx` 에 넘긴다. 늦는 조회가 있어도 `src/features/rbms/page-loading` 의 제목과 뼈대가 먼저 보인다. 없는 자료의 문구는 라우트 폴더의 `not-found.tsx` 에 둔다.
 - 플레이어의 실력 수치 목록은 원본에서 384px 안을 따로 스크롤했다. 세로 스크롤을 화면에 하나만 두려고 30곡을 모두 펼친다.
+
+홈:
+
+- 게임 계정이 있는 사람은 대시보드를, 비로그인이거나 게임 계정이 없거나 세션을 읽지 못한 사람은 공개 홈을 본다. 게임 계정을 잇는 것은 선택이므로 `/connect` 로 보내지 않는다.
+- 서버가 읽은 자료(`HydrationBoundary`)도 `ViewerGate` 안에 둔다. 밖에 두면 사람이 바뀌어 지운 자료가 뒤로 가기에서 되살아난다. 사람이나 게임 계정이 바뀌면 이 경계가 칸을 치우고 `router.refresh()` 로 지금 사람의 홈을 다시 읽는다.
+- 칸의 폭은 3열과 4열에서 빈자리가 없게 맞춰져 있다. 칸을 더하거나 폭을 바꾸면 `tests/widgets/rbms/home/member-dashboard.test.tsx` 로 확인한다.
+- 칸의 조회 상태는 `dashboard/dashboard-query-state` 가 그린다. hub 에 없는 주소(`NOT_FOUND`)는 `pages.dashboard.notReady`, 나머지 실패는 오류와 다시 시도다. 칸의 조회에는 모두 `DASHBOARD_QUERY_OPTIONS` 를 펼쳐 넣는다. 없는 주소를 다시 묻지 않고, 실패한 칸이 탭으로 돌아올 때마다 깜빡이지 않게 한다.
+- 원본은 최근 플레이, 라이벌, 표의 레벨을 칸 안에서 스크롤했다. 여기서는 "세로 스크롤은 화면에 하나" 를 따라 모두 펼친다. 그래서 넓은 화면에서 옆 칸 아래가 빈다.
 
 2 를 옮기며 정한 것:
 
@@ -204,7 +214,7 @@ const columns: DataTableColumn<Row>[] = [
 
 - 내 자료를 읽는 화면은 `requireGameUser`(`src/entities/rbms/auth/game-session.server.ts`)를 부른다. 비로그인은 로그인으로, 게임 계정이 없는 사람은 돌아올 주소(`next`)와 함께 `/connect` 로 간다.
 - `/ai/training/<id>` 와 `/ai/plays/<id>` 는 서버가 먼저 읽어 없는 것을 404 로 연다. 다른 실패는 패널이 브라우저에서 다시 읽고 실패를 보인다. `/ai` 의 탭은 고를 때 브라우저가 읽는다.
-- 다른 탭에서 로그아웃하거나 사람이 바뀌면 `AiViewerGate` 가 내용을 거두고 `router.refresh()` 로 page 를 다시 읽는다. 비로그인이면 로그인 화면이 열린다.
+- 다른 탭에서 로그아웃하거나 사람이 바뀌면 `ViewerGate` 가 내용을 거두고 `router.refresh()` 로 page 를 다시 읽는다. 비로그인이면 로그인 화면이 열린다.
 - 고른 탭은 주소에만 있다. 탭을 고르면 `focus` 를 뺀다. 빈 `focus` 는 없는 것으로 본다.
 - 훈련곡을 지우는 창은 열 때마다 개수를 새로 센다. 세는 동안과 세지 못했을 때는 앞의 개수를 보이지 않고 지우기를 막는다.
 - 곡 제목이나 AI 의 문장이 `flex` 안에 들어가면 `min-w-0 wrap-anywhere` 를 준다. 띄어쓰기 없는 긴 글자가 휴대폰에서 문서를 넓힌다. 넘침은 `innerWidth` 가 아니라 정한 폭과 견준다. 문서가 넓어지면 `innerWidth` 도 커진다.

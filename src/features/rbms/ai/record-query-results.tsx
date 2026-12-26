@@ -5,8 +5,8 @@ import { MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { EpochTime } from '@features/rbms/epoch-time/epoch-time'
 import { LampLabel } from '@features/rbms/lamp/lamp-label'
+import { RowLink } from '@features/rbms/row-link/row-link'
 import { ScratchAutoBadge } from '@features/rbms/scratch-auto/scratch-auto-badge'
-import { Link } from '@shared/i18n/navigation'
 import { EmptyState } from '@shared/ui/empty-state'
 import { formatCount } from '@shared/ui/format-count'
 
@@ -37,9 +37,9 @@ export const RecordQueryResults: FC<RecordQueryResultsProps> = ({ result: { sour
                                 {name}
                             </span>
                         ) : (
-                            <Link href={`/charts/${chart_sha256}`} title={name} className='max-w-full truncate leading-normal hover:underline'>
+                            <RowLink href={`/charts/${chart_sha256}`} title={name} className='max-w-full truncate leading-normal'>
                                 {name}
-                            </Link>
+                            </RowLink>
                         )}
                         {artist ? (
                             <span title={artist} className='max-w-full truncate text-2xs leading-normal text-muted-foreground'>

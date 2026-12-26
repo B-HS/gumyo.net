@@ -6,7 +6,7 @@ import { Badge } from '@sharpening/core/components/badge'
 import type { RegisteredTable, TableFolder } from '@entities/rbms/table/table.schema'
 import type { DataTableColumn } from '@features/rbms/data-table/data-table'
 import { DeferredDataTable } from '@features/rbms/data-table/deferred-data-table'
-import { Link } from '@shared/i18n/navigation'
+import { RowLink } from '@features/rbms/row-link/row-link'
 import { getChartPath, getCoursePath } from '@shared/rbms/constants/route'
 import { formatHash } from '@shared/rbms/lib/format'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -22,11 +22,7 @@ const COLUMNS: DataTableColumn<TableFolder['charts'][number]>[] = [
         label: 'sha256',
         isFlexible: true,
         isMono: true,
-        renderCell: ({ sha256 }) => (
-            <Link href={getChartPath(sha256)} className='hover:underline'>
-                {formatHash(sha256)}
-            </Link>
-        ),
+        renderCell: ({ sha256 }) => <RowLink href={getChartPath(sha256)}>{formatHash(sha256)}</RowLink>,
     },
     { key: 'md5', label: 'md5', width: 128, isMono: true, renderCell: ({ md5 }) => formatHash(md5) },
 ]
@@ -42,11 +38,11 @@ export const RegisteredTableDetail: FC<RegisteredTableDetailProps> = ({ table: {
                 {courses.length > 0 ? (
                     <div className='flex flex-wrap gap-1'>
                         {courses.map(({ course_hash: courseHash, name }) => (
-                            <Link key={courseHash} href={getCoursePath(courseHash)} className='max-w-full hover:underline'>
+                            <RowLink key={courseHash} href={getCoursePath(courseHash)} className='max-w-full'>
                                 <Badge variant='secondary' className='max-w-full'>
                                     <span className='truncate leading-normal'>{name || courseHash}</span>
                                 </Badge>
-                            </Link>
+                            </RowLink>
                         ))}
                     </div>
                 ) : null}

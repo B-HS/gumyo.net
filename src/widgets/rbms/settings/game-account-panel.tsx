@@ -23,8 +23,10 @@ const getFootnoteKey = ({ hub, account }: AccountConnection) => {
     return account.linked_at === null ? 'footnoteUnlinked' : 'footnotePasswordSignIn'
 }
 
+type GameAccountPanelProps = { userId: string }
+
 /** The game account behind the sign-in. Only somebody who came from GitHub or Google can change its password or unlink it. */
-export const GameAccountPanel: FC = () => {
+export const GameAccountPanel: FC<GameAccountPanelProps> = ({ userId }) => {
     const t = useTranslations('settings.gameAccount')
     const { data, isError, isFetching, refetch } = useQuery(accountQueryOptions())
 
@@ -65,9 +67,9 @@ export const GameAccountPanel: FC = () => {
     return (
         <Section
             title={t('title')}
-            end={data?.hub && data.account ? <GameAccountActions account={data.account} /> : undefined}
+            end={data?.hub && data.account ? <GameAccountActions userId={userId} account={data.account} /> : undefined}
             foot={footnoteKey && <SectionFootnote>{t(footnoteKey)}</SectionFootnote>}>
-            {renderContent()}{' '}
+            {renderContent()}
         </Section>
     )
 }

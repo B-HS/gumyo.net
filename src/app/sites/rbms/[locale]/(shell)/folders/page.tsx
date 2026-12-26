@@ -2,12 +2,12 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { requireGameUser } from '@entities/rbms/auth/game-session.server'
 import { foldersQueryOptions } from '@entities/rbms/folder/folder.query-options'
+import { ViewerGate } from '@features/rbms/viewer-gate/viewer-gate'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { getQueryClient } from '@shared/query/query-client'
 import { fetchRbmsAsViewer } from '@shared/rbms/api/rbms-server-request'
 import { FOLDERS_PATH } from '@shared/rbms/constants/route'
 import { FolderListPanel } from '@widgets/rbms/folder/folder-list-panel'
-import { FolderViewer } from '@widgets/rbms/folder/folder-viewer'
 
 export const generateMetadata = async () => {
     const [locale, t] = await Promise.all([getLocale(), getTranslations('pages.route.folders')])
@@ -27,11 +27,11 @@ const FoldersPage = async () => {
     await queryClient.prefetchQuery(foldersQueryOptions(fetchRbmsAsViewer))
 
     return (
-        <FolderViewer key={user.id} userId={user.id}>
+        <ViewerGate key={user.id} userId={user.id} loginId={user.loginId}>
             <HydrationBoundary state={dehydrate(queryClient)}>
                 <FolderListPanel />
             </HydrationBoundary>
-        </FolderViewer>
+        </ViewerGate>
     )
 }
 

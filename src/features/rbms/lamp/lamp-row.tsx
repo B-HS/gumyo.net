@@ -27,6 +27,7 @@ export const LampRow: FC<LampRowProps> = ({ href, title, description, lamp, assi
             <div className='flex min-w-0 flex-1 flex-col items-start gap-0.5'>
                 <Link
                     href={href}
+                    prefetch={false}
                     title={title}
                     className={cn('block max-w-full truncate text-xs leading-normal font-medium text-foreground', LIST_ROW_LINK_CLASS)}>
                     {title}

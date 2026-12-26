@@ -10,10 +10,11 @@ import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-
 import { EpochTime } from '@features/rbms/epoch-time/epoch-time'
 import { LampLabel } from '@features/rbms/lamp/lamp-label'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
+import { RowLink } from '@features/rbms/row-link/row-link'
 import { ScratchAutoBadge } from '@features/rbms/scratch-auto/scratch-auto-badge'
 import { ScratchAutoToggle } from '@features/rbms/scratch-auto/scratch-auto-toggle'
 import { SectionFootnote } from '@features/rbms/section-footnote/section-footnote'
-import { Link, useRouter } from '@shared/i18n/navigation'
+import { useRouter } from '@shared/i18n/navigation'
 import { createSearch } from '@shared/lib/search-params'
 import { getCoursePath, getPlayerPath } from '@shared/rbms/constants/route'
 import { INCLUDE_SCRATCH_AUTO_PARAM } from '@shared/rbms/constants/scratch-auto'
@@ -40,9 +41,9 @@ export const CourseRanking: FC<CourseRankingProps> = ({ courseHash, params }) =>
             isFlexible: true,
             renderCell: ({ player, player_name, extra }) => (
                 <span className='flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5'>
-                    <Link href={getPlayerPath(player.id)} title={player_name} className='max-w-full truncate font-medium hover:underline'>
+                    <RowLink href={getPlayerPath(player.id)} title={player_name} className='max-w-full truncate font-medium'>
                         {player_name}
-                    </Link>
+                    </RowLink>
                     {extra.scratch_auto === true ? <ScratchAutoBadge /> : null}
                 </span>
             ),

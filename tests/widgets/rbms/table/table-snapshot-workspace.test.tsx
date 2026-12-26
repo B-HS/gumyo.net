@@ -14,7 +14,12 @@ const LinkStub: FC<ComponentProps<'a'>> = (props) => <a {...props} />
 let search = ''
 
 mockNextIntl(ko)
-mock.module('@shared/i18n/navigation', () => ({ Link: LinkStub }))
+mock.module('@shared/i18n/navigation', () => ({
+    Link: LinkStub,
+    getPathname: ({ href }: { href: string }) => href,
+    usePathname: () => '/tables/insane1',
+    useRouter: () => ({ push: mock() }),
+}))
 mock.module('next/navigation', () => ({
     usePathname: () => '/ja/tables/insane1',
     useSearchParams: () => new URLSearchParams(search),
@@ -41,7 +46,7 @@ const open = (
     const calls = stubHub(({ path }) => {
         if (path === '/api/auth/get-session') return respondSession()
         if (path === RECORDS_PATH) return respondRecords()
-        return createDataResponse({ chart: null, ranking: [] })
+        return createDataResponse({ chart: null, ranking: [], tables: [] })
     })
     const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
     render(
@@ -200,5 +205,6 @@ test('상세 창은 웹 주소만 링크로 만들고, 서버에 없는 차트�
     expect(dialog.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
         'https://song.example/a',
         `/login?next=${encodeURIComponent('/ja/tables/insane1')}`,
+        `/login?next=${encodeURIComponent('/tables/insane1')}`,
     ])
 })

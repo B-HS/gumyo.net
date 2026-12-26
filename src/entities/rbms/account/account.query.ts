@@ -11,15 +11,22 @@ import { requireSameUser, ViewerChangedError } from '@entities/rbms/auth/require
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { sendRbms } from '@shared/rbms/api/rbms-request'
-import { RBMS_QUERY_KEY, VIEWER_QUERY_KEYS } from '@shared/rbms/query/query-key'
+import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
+import { removeGameAccountQueries } from '@shared/rbms/query/remove-game-account-queries'
 
 const { queryKey: SESSION_QUERY_KEY } = sessionQueryOptions()
 const LINK_API_PATH = `${ACCOUNT_API_PATH}/link`
 const CHANGED_QUERY_KEYS = [RBMS_QUERY_KEY.ACCOUNT.ALL, SESSION_QUERY_KEY]
 
-const useGiveAccount = <Input extends SignInInput>(path: string, userId: string) => {
+const useViewerChangeMessage = () => {
     const t = useTranslations('pages.auth')
+
+    return (error: unknown) => (error instanceof ViewerChangedError ? t(error.isSignedOut ? 'signedOutMeanwhile' : 'viewerChanged') : undefined)
+}
+
+const useGiveAccount = <Input extends SignInInput>(path: string, userId: string) => {
     const queryClient = useQueryClient()
+    const toErrorMessage = useViewerChangeMessage()
 
     return useToastMutation({
         gcTime: 0,
@@ -27,7 +34,7 @@ const useGiveAccount = <Input extends SignInInput>(path: string, userId: string)
             await requireSameUser(queryClient, userId)
             return sendRbms(path, createApiDataSchema(linkedAccountSchema), { method: 'POST', body: input })
         },
-        toErrorMessage: (error) => (error instanceof ViewerChangedError ? t(error.isSignedOut ? 'signedOutMeanwhile' : 'viewerChanged') : undefined),
+        toErrorMessage,
         invalidate: CHANGED_QUERY_KEYS,
     })
 }
@@ -42,30 +49,39 @@ export const useLinkAccount = (userId: string) => useGiveAccount<SignInInput>(LI
 export const useCreateAccount = (userId: string) => useGiveAccount<NewAccountInput>(ACCOUNT_API_PATH, userId)
 
 /**
- * Takes the game account off the user and forgets the data of that account, which the same user cannot read any more.
- * It needs a recent sign-in, or else fails with `SESSION_NOT_FRESH`. Shows no toast.
+ * Takes the game account off `userId` and forgets the data of that account, which the same user cannot read any more.
+ * It needs a recent sign-in, or else fails with `SESSION_NOT_FRESH`. Shows a toast only when somebody else is signed in by now, in which case nothing is sent.
  */
-export const useUnlinkAccount = () => {
+export const useUnlinkAccount = (userId: string) => {
     const queryClient = useQueryClient()
+    const toErrorMessage = useViewerChangeMessage()
 
     return useToastMutation({
-        mutationFn: () => sendRbms(LINK_API_PATH, z.void(), { method: 'DELETE' }),
+        mutationFn: async () => {
+            await requireSameUser(queryClient, userId)
+            return sendRbms(LINK_API_PATH, z.void(), { method: 'DELETE' })
+        },
+        toErrorMessage,
         invalidate: CHANGED_QUERY_KEYS,
-        onSuccess: () =>
-            VIEWER_QUERY_KEYS.filter((queryKey) => queryKey !== RBMS_QUERY_KEY.ACCOUNT.ALL).forEach((queryKey) =>
-                queryClient.removeQueries({ queryKey }),
-            ),
+        onSuccess: () => removeGameAccountQueries(queryClient),
     })
 }
 
 /**
- * Sets the password of the linked game account, which also revokes its tokens unless `revoke_others` is `false`.
- * It needs a recent sign-in, or else fails with `SESSION_NOT_FRESH`. Shows no toast.
+ * Sets the password of the game account of `userId`, which also revokes its tokens unless `revoke_others` is `false`. It fails in the same ways as `useUnlinkAccount`.
  * The cache drops the password as soon as the caller resets the finished request.
  */
-export const useSetAccountPassword = () =>
-    useToastMutation({
+export const useSetAccountPassword = (userId: string) => {
+    const queryClient = useQueryClient()
+    const toErrorMessage = useViewerChangeMessage()
+
+    return useToastMutation({
         gcTime: 0,
-        mutationFn: (input: NewPasswordInput) => sendRbms(`${ACCOUNT_API_PATH}/password`, z.void(), { method: 'PUT', body: input }),
+        mutationFn: async (input: NewPasswordInput) => {
+            await requireSameUser(queryClient, userId)
+            return sendRbms(`${ACCOUNT_API_PATH}/password`, z.void(), { method: 'PUT', body: input })
+        },
+        toErrorMessage,
         invalidate: [...CHANGED_QUERY_KEYS, RBMS_QUERY_KEY.TOKEN.LIST],
     })
+}

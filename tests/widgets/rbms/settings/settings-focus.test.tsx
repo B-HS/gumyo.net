@@ -135,8 +135,11 @@ test('AI 키를 등록하고 바꾸고 그만두고 지울 때마다 다음에 �
 })
 
 test('다시 로그인하는 창을 닫으면 누른 버튼으로 간다', async () => {
-    stubHub(({ method }) => (method === 'GET' ? createDataResponse(CONNECTION) : createErrorResponse(403, 'SESSION_NOT_FRESH', 'x')))
-    renderWithQuery(<GameAccountPanel />)
+    stubHub(({ method, path }) => {
+        if (method !== 'GET') return createErrorResponse(403, 'SESSION_NOT_FRESH', 'x')
+        return path === '/api/fe/account' ? createDataResponse(CONNECTION) : Response.json({ user: USER })
+    })
+    renderWithQuery(<GameAccountPanel userId={USER.id} />)
     const button = await screen.findByRole('button', { name: gameAccount.passwordChange })
     press(button)
     const input = await screen.findByLabelText(gameAccount.newPassword)
@@ -160,7 +163,7 @@ test('연결을 끊으면 설정의 본문으로 간다', async () => {
     queryClient.setQueryData(RBMS_QUERY_KEY.AUTH.SESSION, { user: USER })
     renderWithQuery(
         <SettingsGate user={USER}>
-            <GameAccountPanel />
+            <GameAccountPanel userId={USER.id} />
         </SettingsGate>,
     )
     press(await screen.findByRole('button', { name: gameAccount.unlink }))

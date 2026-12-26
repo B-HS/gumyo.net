@@ -3,11 +3,11 @@ import type { FC } from 'react'
 import { requireGameUser } from '@entities/rbms/auth/game-session.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { AiPrincipleNote } from '@features/rbms/ai/ai-principle-note'
+import { ViewerGate } from '@features/rbms/viewer-gate/viewer-gate'
 import { createSearch, readFirstParam } from '@shared/lib/search-params'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { AI_HUB_PARAM, AI_PATH } from '@shared/rbms/lib/ai-path'
 import { AiHubTabs } from '@widgets/rbms/ai/ai-hub-tabs'
-import { AiViewerGate } from '@widgets/rbms/ai/ai-viewer-gate'
 
 export const generateMetadata = async () => {
     const [locale, t] = await Promise.all([getLocale(), getTranslations()])
@@ -29,9 +29,9 @@ const AiPage: FC<PageProps<'/sites/rbms/[locale]/ai'>> = async ({ searchParams }
     return (
         <PageFrame title={t('common.nav.ai')} description={t('pages.route.ai.description')}>
             <AiPrincipleNote />
-            <AiViewerGate userId={user.id}>
+            <ViewerGate userId={user.id} loginId={user.loginId}>
                 <AiHubTabs />
-            </AiViewerGate>
+            </ViewerGate>
         </PageFrame>
     )
 }

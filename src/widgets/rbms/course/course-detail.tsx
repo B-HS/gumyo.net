@@ -12,7 +12,7 @@ import { PageFrame } from '@features/app-shell/page-frame'
 import { CourseSourceNotice } from '@features/rbms/course/course-source-notice'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
-import { Link } from '@shared/i18n/navigation'
+import { RowLink } from '@features/rbms/row-link/row-link'
 import { getChartPath } from '@shared/rbms/constants/route'
 import { formatHash } from '@shared/rbms/lib/format'
 import { isNotFoundError } from '@shared/rbms/query/fetch-query-or-not-found'
@@ -69,9 +69,9 @@ export const CourseDetail: FC<CourseDetailProps> = ({ courseHash, rankingParams 
             renderCell: ({ sha256, md5 }, index) => {
                 const title = catalogEntry?.charts[index]?.title
                 return (
-                    <Link href={getChartPath(sha256 || md5)} title={title || undefined} className='hover:underline'>
+                    <RowLink href={getChartPath(sha256 || md5)} title={title || undefined}>
                         {title || <span className='font-mono'>{formatHash(sha256 || md5)}</span>}
-                    </Link>
+                    </RowLink>
                 )
             },
         },

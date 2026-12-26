@@ -11,7 +11,7 @@ import { CONNECT_PATH } from '@shared/rbms/constants/route'
  */
 export const requireGameUser = async (nextPath: string) => {
     const [user, locale] = await Promise.all([requireUser(nextPath), getLocale()])
-    if (user.loginId !== null) return user
+    if (user.loginId !== null) return { ...user, loginId: user.loginId }
 
     return redirect({ href: createLoginHref(getPathname({ href: nextPath, locale }), { loginPath: CONNECT_PATH }), locale })
 }

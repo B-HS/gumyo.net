@@ -69,7 +69,7 @@ export const SettingsTabs: FC<SettingsTabsProps> = ({ user, initialTab }) => {
                     {renderPanels === null && (
                         <>
                             <ProfilePanel user={user} />
-                            <GameAccountPanel />
+                            <GameAccountPanel userId={user.id} />
                         </>
                     )}
                     {renderPanels !== null && (loginId === null ? <GameAccountNotice /> : renderPanels(loginId))}

@@ -1,9 +1,12 @@
 import { useTranslations } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { type FC, Suspense } from 'react'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { SITES } from '@shared/constants/site'
 import { createPageMetadata } from '@shared/lib/seo/create-page-metadata'
-import { EmptyState } from '@shared/ui/empty-state'
+import { DASHBOARD_GRID_CLASS_NAME } from '@shared/rbms/constants/dashboard'
+import { HomeContent } from '@widgets/rbms/home/home-content'
+import { HomeSkeleton } from '@widgets/rbms/home/home-skeleton'
 
 export const generateMetadata = async () => {
     const [locale, t] = await Promise.all([getLocale(), getTranslations('pages.site')])
@@ -16,12 +19,16 @@ export const generateMetadata = async () => {
     })
 }
 
-const HomePage = () => {
-    const t = useTranslations('pages')
+const HomePage: FC = () => {
+    const t = useTranslations('pages.route.home')
 
     return (
-        <PageFrame title={t('route.home.title')} description={t('route.home.description')} contentClassName='@container/dashboard'>
-            <EmptyState title={t('site.tagline')} description={t('site.description')} />
+        <PageFrame title={t('title')} description={t('description')} contentClassName='@container/dashboard'>
+            <div className={`border-b border-border ${DASHBOARD_GRID_CLASS_NAME}`}>
+                <Suspense fallback={<HomeSkeleton />}>
+                    <HomeContent />
+                </Suspense>
+            </div>
         </PageFrame>
     )
 }

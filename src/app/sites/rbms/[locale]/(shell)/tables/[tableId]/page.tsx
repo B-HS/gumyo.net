@@ -4,12 +4,11 @@ import type { FC } from 'react'
 import { tableSnapshotQueryOptions } from '@entities/rbms/table-snapshot/table-snapshot.query-options'
 import { tableQueryOptions } from '@entities/rbms/table/table.query-options'
 import { PageFrame } from '@features/app-shell/page-frame'
-import { isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
 import { createPageMetadata, NO_INDEX_FOLLOW_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { getQueryClient } from '@shared/query/query-client'
 import { fetchRbmsCatalog } from '@shared/rbms/api/rbms-server-request'
 import { getTablePath } from '@shared/rbms/constants/route'
+import { isNotFoundError } from '@shared/rbms/query/fetch-query-or-not-found'
 import { getSiteOrigin } from '@shared/server/site-origin'
 import { RegisteredTableDetail } from '@widgets/rbms/table/registered-table-detail'
 import { TableSnapshotPage } from '@widgets/rbms/table/table-snapshot-page'
@@ -32,7 +31,7 @@ const readTableId = async (params: TablePageProps['params']) => {
 }
 
 const toNullIfNotFound = (error: unknown) => {
-    if (isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND) return null
+    if (isNotFoundError(error)) return null
     throw error
 }
 

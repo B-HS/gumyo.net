@@ -13,7 +13,12 @@ const LinkStub: FC<LinkStubProps> = ({ prefetch, ...props }) => <a {...props} da
 
 mockNextIntl(ko)
 mock.module('next/navigation', () => ({ notFound: mock(), useRouter: () => ({ push: mock() }) }))
-mock.module('@shared/i18n/navigation', () => ({ Link: LinkStub, getPathname: ({ href }: { href: string }) => href }))
+mock.module('@shared/i18n/navigation', () => ({
+    Link: LinkStub,
+    getPathname: ({ href }: { href: string }) => href,
+    usePathname: () => '/',
+    useRouter: () => ({ push: mock() }),
+}))
 
 const { ChartDetail } = await import('@widgets/rbms/charts/chart-detail')
 

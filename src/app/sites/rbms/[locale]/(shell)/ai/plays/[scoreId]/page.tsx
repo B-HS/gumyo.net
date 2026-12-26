@@ -7,13 +7,13 @@ import { isAiScoreId } from '@entities/rbms/ai-play/ai-play.schema'
 import { requireGameUser } from '@entities/rbms/auth/game-session.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { AiPrincipleNote } from '@features/rbms/ai/ai-principle-note'
+import { ViewerGate } from '@features/rbms/viewer-gate/viewer-gate'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { getQueryClient } from '@shared/query/query-client'
 import { fetchRbmsAsViewer } from '@shared/rbms/api/rbms-server-request'
 import { getAiPlayPath } from '@shared/rbms/lib/ai-path'
 import { AiCoachPanel } from '@widgets/rbms/ai/ai-coach-panel'
 import { AiComparePanel } from '@widgets/rbms/ai/ai-compare-panel'
-import { AiViewerGate } from '@widgets/rbms/ai/ai-viewer-gate'
 import { findOrNotFound } from '@widgets/rbms/ai/find-or-not-found.server'
 
 type AiPlayPageProps = PageProps<'/sites/rbms/[locale]/ai/plays/[scoreId]'>
@@ -41,12 +41,12 @@ const AiPlayPage: FC<AiPlayPageProps> = async ({ params }) => {
     return (
         <PageFrame title={t('title')} description={t('description')}>
             <AiPrincipleNote />
-            <AiViewerGate userId={user.id}>
+            <ViewerGate userId={user.id} loginId={user.loginId}>
                 <HydrationBoundary state={dehydrate(queryClient)}>
                     <AiCoachPanel scoreId={scoreId} />
                     <AiComparePanel scoreId={scoreId} />
                 </HydrationBoundary>
-            </AiViewerGate>
+            </ViewerGate>
         </PageFrame>
     )
 }

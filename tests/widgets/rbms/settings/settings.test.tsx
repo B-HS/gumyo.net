@@ -45,12 +45,16 @@ afterEach(() => {
     mock.restore()
 })
 
-const openAccount = async (connection: AccountConnection, respond: () => Response = () => new Response(null, { status: 204 })) => {
+const openAccount = async (
+    connection: AccountConnection,
+    respond: () => Response = () => new Response(null, { status: 204 }),
+    session: { user: SessionUser } | null = { user: USER },
+) => {
     const calls = stubHub(({ method, path }) => {
         if (method !== 'GET') return respond()
-        return path === '/api/fe/account' ? createDataResponse(connection) : Response.json(null)
+        return path === '/api/fe/account' ? createDataResponse(connection) : Response.json(session)
     })
-    renderWithQuery(<GameAccountPanel />)
+    renderWithQuery(<GameAccountPanel userId={USER.id} />)
     await screen.findByText(connection.account === null ? gameAccount.emptyTitle : connection.account.id)
     return calls
 }
@@ -110,6 +114,18 @@ describe('게임 계정', () => {
         expect(await screen.findByRole('heading', { name: recentSignIn.title })).toBeTruthy()
         expect(screen.getByRole('button', { name: recentSignIn.continueWith.replace('{provider}', 'GitHub') })).toBeTruthy()
         expect([showError.mock.calls.length, refresh.mock.calls.length]).toEqual([0, 0])
+    })
+
+    test.each([
+        ['로그아웃했으면', null, ko.pages.auth.signedOutMeanwhile],
+        ['다른 사람이면', { user: { ...USER, id: 'user-2' } }, ko.pages.auth.viewerChanged],
+    ])('그 사이 다른 창에서 %s 끊지 않고 알린다', async (_name, session, message) => {
+        const calls = await openAccount({ hub: HUB, account: ACCOUNT }, undefined, session)
+        fireEvent.click(screen.getByRole('button', { name: gameAccount.unlink }))
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: gameAccount.unlink }))
+
+        await waitFor(() => expect(showError.mock.calls.map(([text]) => text)).toEqual([message]))
+        expect(calls.filter(({ method }) => method !== 'GET')).toHaveLength(0)
     })
 
     test('끊으면 그 계정의 자료를 지우고 화면을 다시 읽는다', async () => {

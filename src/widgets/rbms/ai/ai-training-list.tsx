@@ -6,7 +6,7 @@ import { type FC, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import type { AiTrainingChart } from '@entities/rbms/ai-training/ai-training.schema'
 import { formatAiRatio, formatEpochDateTime } from '@features/rbms/ai/format-ai-value'
-import { Link } from '@shared/i18n/navigation'
+import { RowLink } from '@features/rbms/row-link/row-link'
 import { copyText } from '@shared/lib/copy-text'
 import { useAiTrainingFocusLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { getAiTrainingPath } from '@shared/rbms/lib/ai-path'
@@ -41,9 +41,9 @@ export const AiTrainingList: FC<AiTrainingListProps> = ({ charts }) => {
         return (
             <li key={id} className='flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-2xs leading-4 tabular-nums'>
                 <div className='flex min-w-48 flex-1 flex-col items-start gap-0.5'>
-                    <Link href={getAiTrainingPath(id)} className='text-xs leading-5 font-medium wrap-anywhere hover:underline'>
+                    <RowLink href={getAiTrainingPath(id)} className='text-xs leading-5 font-medium wrap-anywhere'>
                         {title}
-                    </Link>
+                    </RowLink>
                     <span className='break-keep text-muted-foreground'>
                         {focus_keys.length === 0 ? t('noFocus') : focus_keys.map(getFocusLabel).join(', ')}
                     </span>

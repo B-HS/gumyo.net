@@ -28,12 +28,14 @@ export const useSessionUser = () => {
 /**
  * Whether the browser is still signed in as the user whom the server drew the page for. It stays `true` until a session has been read,
  * also when that fails, and turns `false` once the session ends or changes, also in another tab.
+ * @param initialLoginId - the game account that the page was drawn for. Pass it where the page shows the data of that account, so that unlinking or changing it counts too
  */
-export const useIsSameViewer = (initialUserId: string) => {
+export const useIsSameViewer = (initialUserId: string, initialLoginId?: string) => {
     const { data: session } = useQuery(sessionQueryOptions())
     const isHydrated = useIsHydrated()
+    if (!isHydrated || session === undefined) return true
 
-    return !isHydrated || session === undefined || session?.user.id === initialUserId
+    return session?.user.id === initialUserId && (initialLoginId === undefined || session.user.loginId === initialLoginId)
 }
 
 const useStartSession = <Input>(path: string) => {

@@ -9,8 +9,8 @@ import type { PlayerProfile } from '@entities/rbms/player/player.schema'
 import { useSaveRivals } from '@entities/rbms/rival/rival.query'
 import { rivalsQueryOptions } from '@entities/rbms/rival/rival.query-options'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
+import { RowLink } from '@features/rbms/row-link/row-link'
 import { SectionFootnote } from '@features/rbms/section-footnote/section-footnote'
-import { Link } from '@shared/i18n/navigation'
 import { getPlayerPath } from '@shared/rbms/constants/route'
 import { useSingleFlight } from '@shared/rbms/hooks/use-single-flight'
 import { BusyButton } from '@shared/ui/busy-button'
@@ -73,11 +73,7 @@ export const RivalPanel: FC<RivalPanelProps> = ({ playerId }) => {
             key: 'name',
             label: t('columnPlayer'),
             isFlexible: true,
-            renderCell: ({ id, name }) => (
-                <Link href={getPlayerPath(id)} className='hover:underline'>
-                    {name}
-                </Link>
-            ),
+            renderCell: ({ id, name }) => <RowLink href={getPlayerPath(id)}>{name}</RowLink>,
         },
         { key: 'id', label: 'ID', width: 128, isMono: true, renderCell: ({ id }) => id },
         {

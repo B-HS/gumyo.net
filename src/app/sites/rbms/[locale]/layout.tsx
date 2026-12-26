@@ -10,6 +10,7 @@ import { SiteProviders } from '@shared/providers/site-providers.client'
 import { RBMS_THEME } from '@shared/rbms/constants/site'
 import { monoFont } from '@shared/ui/fonts'
 import { SiteDocument } from '@shared/ui/site-document'
+import { SessionWatcher } from '@widgets/rbms/app-shell/session-watcher'
 
 const ICONS = {
     icon: [
@@ -43,6 +44,7 @@ const RootLayout: FC<LayoutProps<'/sites/rbms/[locale]'>> = async ({ children, p
                     hasTooltip
                     toaster={{ containerAriaLabel: t('notifications') }}
                     sharpening={{ locale, labels: SHARPENING_LABELS[locale] }}>
+                    <SessionWatcher />
                     {children}
                 </SiteProviders>
             </NextIntlClientProvider>
