@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { getNewestResult, getRecentResults } from '@entities/luck/lotto'
+import { getNewestDraws } from '@entities/luck/lotto'
 import { MissingResult } from '@features/luck/missing-result/missing-result'
 import { createResultMetadata } from '@features/luck/result-metadata/create-result-metadata'
 import { ResultPage } from '@widgets/luck/result-page/result-page'
@@ -8,12 +8,12 @@ import { LuckHeader } from '@widgets/luck/site-header/site-header'
 export const dynamic = 'force-dynamic'
 
 export const generateMetadata = async (): Promise<Metadata> => {
-    const { result } = await getNewestResult()
+    const { result } = await getNewestDraws()
     return result === null ? {} : createResultMetadata(result)
 }
 
 const HomePage = async () => {
-    const { latestEpisode, result } = await getNewestResult()
+    const { latestEpisode, result, recentResults } = await getNewestDraws()
 
     if (result === null) {
         return (
@@ -26,7 +26,7 @@ const HomePage = async () => {
         )
     }
 
-    return <ResultPage result={result} recentResults={await getRecentResults(result.episodeId)} latestEpisode={latestEpisode} />
+    return <ResultPage result={result} recentResults={recentResults} latestEpisode={latestEpisode} />
 }
 
 export default HomePage

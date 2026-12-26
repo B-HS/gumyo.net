@@ -1,7 +1,7 @@
 import { getWinningNumbers } from '@entities/luck/draw'
 import { SITES } from '@shared/constants/site'
 import { createPageMetadata } from '@shared/lib/seo/create-page-metadata'
-import type { LottoResult } from '@shared/luck/server/db/schema'
+import type { LottoResult } from '@entities/luck/lotto-result.schema'
 import { getSiteOrigin } from '@shared/server/site-origin'
 
 const IMAGE_SIZE = { width: 1200, height: 630 } as const

@@ -24,14 +24,16 @@
 - API 와 그림의 오류 응답에 `no-store` 를 붙인다. nginx 와 브라우저가 404 를 보관하지 않게 한다.
 - 화면의 공백이 든 주소(`/episode/%201200`)는 `/` 로 간다. `/api` 는 옛 앱처럼 숫자로 읽는다.
 
-## 회차 채우기
+## 자료
 
-- DB 에 없는 회차는 열 때 동행복권에서 받아 저장한다. 추첨일 20시(한국 시간) 전의 회차는 묻지 않는다. 최신 회차는 추첨일 22시에 넘어간다.
-- 같은 회차는 30초에 한 번, 전체는 동시에 5개까지 묻는다. 한 요청은 10초를 넘기지 않는다. 최근 회차 표에서 빠진 회차는 한 번에 5개까지만 채운다. 그 5개를 외부가 계속 주지 않으면 뒤의 빠진 회차도 채워지지 않는다.
-- Next 가 화면과 route 를 따로 묶어 메모리 캐시와 진행 중 목록이 두 벌이다. 외부 호출의 상한은 최대 두 배가 되고, 같은 결과가 두 번 저장되는 것은 DB 의 유일 키가 막는다.
-- 외부 응답은 Zod 로 모두 검사하고 요청한 회차와 같은 항목만 받는다. 형식이 바뀌면 새 회차가 저장되지 않고 `[luck] N회 외부 조회 실패` 기록에 틀린 값의 이름이 남는다.
-- 결과와 회차 상태는 `db.batch` 하나로 저장한다.
-- 외부 실패는 404, DB 조회 실패는 500 이다. DB 문제를 "결과 없음" 으로 보이지 않게 나눈다.
+- 자료와 회차 채우기는 hub 에 있다. 이 앱은 `src/entities/luck/lotto.ts` 에서 `/api/luck/results/latest`, `/api/luck/results/<회차>`, `/api/luck/episodes` 를 부른다. 규칙과 표는 hub 레포의 `docs/memory/luck.md` 가 정본이다.
+- hub 는 결과가 없는 회차에 200 과 `result: null` 로 답한다. 화면과 공개 API 의 404 는 이 앱이 만든다.
+- 공개 API 의 모양은 이 앱이 지킨다. hub 의 봉투를 벗기고, 키의 순서는 `lotto-result.schema.ts` 에 적은 순서로 나간다. 회차, `limit`, `offset` 의 해석도 여기서 하고 hub 에는 숫자로 바꾼 값만 보낸다. hub 는 `1e3` 이나 범위를 벗어난 값을 400 으로 거절한다.
+- 최신 회차는 hub 가 계산해 준 값(`latestEpisode`)만 쓴다.
+- 화면은 최근 20회를 함께 묻고, `/api/lotto` 와 `/og` 는 묻지 않는다. 물으면 hub 가 빠진 회차까지 채운다.
+- 요청마다 hub 를 부르고 Next 에 저장하지 않는다. 기한을 두고 저장하면 추첨한 날 밤의 첫 방문자가 지난주 결과를 본다.
+- hub 가 꺼졌거나 오류로 답하면 화면은 오류 안내(500), API 와 그림은 500 JSON 이다. "결과 없음" 과 섞지 않는다. hub 의 429 는 API 와 그림에서 nginx 와 같은 429 로 바꾸고, 화면에서는 오류 안내가 된다.
+- hub 가 답하지 않을 때의 시간 제한은 이 앱에 없다. 앞의 nginx 가 끊는다. 두려면 30초보다 길어야 한다. hub 가 없는 회차를 외부에 차례로 물으면 그만큼 걸린다.
 
 ## 화면
 
@@ -42,11 +44,11 @@
 - 링크는 `EpisodeLink` 와 `HomeLink` 만 쓴다. 둘은 미리 받기를 끈다. 켜면 화면 하나가 요청 40개를 더 보내 분당 제한에 걸리고 없는 회차마다 외부를 부른다. `tests/app/luck/link-imports.test.ts` 가 `next/link` 를 바로 가져오는 것을 막는다.
 - `loading.tsx` 를 두지 않는다. 두면 없는 회차의 상태가 404 가 아니라 200 이 된다. 이동 중에는 누른 화살표가 흐려진다.
 - 없는 회차의 제목은 페이지와 `not-found.tsx` 가 같은 함수로 준다. 첫 HTML 은 뒤의 것을, 브라우저는 앞의 것을 쓰므로 한쪽만 있으면 제목이 달라진다.
-- 두 화면은 `force-dynamic` 이다. 최신 회차가 빌드한 때로 굳지 않고 DB 없이도 빌드가 끝난다.
+- 두 화면은 `force-dynamic` 이다. 최신 회차가 빌드한 때로 굳지 않고 hub 없이도 빌드가 끝난다.
 
 ## 공유 그림
 
-`force-dynamic` route 안에서 `unstable_cache` 로 그림만 회차 번호로 7일 저장한다. `revalidate` 와 빈 `generateStaticParams` 를 쓰면 404 까지 저장되고 `/og/1200` 과 `/og/01200` 을 따로 그린다.
+`force-dynamic` route 안에서 `unstable_cache` 로 그림만 7일 저장한다. 회차, 번호, 보너스, 추첨일이 저장 키다. 번호를 고치면 새로 그린다. hub 는 저장 함수의 밖에서 먼저 부른다. 안에서 부르면 방문자의 주소를 읽는 `headers()` 가 오류를 던져 모든 그림이 500 이 된다. 그래서 저장된 그림을 줄 때도 hub 를 한 번 부른다. `revalidate` 와 빈 `generateStaticParams` 를 쓰면 404 까지 저장되고 `/og/1200` 과 `/og/01200` 을 따로 그린다.
 
 그림의 모양을 바꿔 배포해도 저장된 그림은 최대 7일 남는다. 바로 바꾸려면 저장 키 `['luck', 'og']` 를 바꾼다. nginx 와 브라우저에 저장된 그림은 따로 남는다.
 
@@ -54,33 +56,16 @@
 
 주소마다 1분에 60회다. 앱이 아니라 nginx 가 센다. 화면, API, 그림, 회차 이동이 모두 들어가고 정적 파일은 빠진다. 설정의 예시는 `deploy/nginx` 에 있다.
 
-## DB
+hub 는 방문자의 주소마다 따로 1분에 120회까지 받는다. nginx 가 순간적으로 통과시키는 양보다 크게 잡은 값이다. 이 앱은 `X-Forwarded-For` 로 방문자의 주소를 넘긴다.
 
-- 환경변수는 `LUCK_TURSO_DATABASE_URL`, `LUCK_TURSO_AUTH_TOKEN`(선택), `LUCK_ALLOWED_ORIGIN` 이다. 마지막 것은 CORS 로 허용할 주소이고, 없으면 `https://luck.gumyo.net` 이다.
-- Turso(libSQL)를 쓴다. 로컬은 `file:` 주소로 뜬다. 스키마는 `src/shared/luck/server/db/schema.ts`, 마이그레이션은 `drizzle/luck` 이다.
-- 새 DB 는 `bun run db:migrate:luck` 으로 표를, `bun run db:seed:luck` 으로 회차 목록을 만든다. 스키마를 바꾸면 `bun run db:generate:luck` 으로 파일을 만든다. 생성에는 DB 가 필요 없다.
-- 금액 칸은 64비트 정수다. DB 를 바꾸게 되면 32비트 칸에 총 당첨금이 들어가지 않는다.
-- `scripts/luck/migrate.ts` 를 만들지 않는다. 비교 도구가 그 이름의 파일을 자료가 든 DB 에 실행하는데, 표가 이미 있어 실패한다.
+## 설정과 시험
 
-운영 DB 에 기준 마이그레이션을 기록하는 절차는 정하지 않았다. 정하기 전에는 운영 DB 에 `db:migrate:luck` 을 실행하지 않고 배포 준비 스크립트에도 넣지 않는다. 표가 이미 있어 실패한다. 추천하는 순서는 아래와 같다.
-
-1. 백업한다.
-2. 운영의 표 구조를 `drizzle/luck/0000_baseline.sql` 과 비교한다.
-3. 같으면 `__drizzle_migrations` 표를 만들고 기준의 해시와 `when` 한 줄만 넣는다.
-4. `db:migrate:luck` 이 아무것도 바꾸지 않는지 확인한다.
+- 환경변수는 `LUCK_ALLOWED_ORIGIN` 하나다. CORS 로 허용할 주소이고, 없으면 `https://luck.gumyo.net` 이다. hub 의 주소는 [공통 값](../environment.md)을 쓴다.
+- 시험은 `tests/support/luck/stub-luck-hub.ts` 가 흉내 낸 hub 로 한다. 공개 응답을 고치거나 옮길 때는 [luck-compare](../../utils/luck-compare/README.md) 로 두 앱의 응답을 견준다.
 
 ## 도메인을 옮기기 전에 확인할 것
 
-- [ ] 실제 동행복권 응답 한 회차를 받아 저장되는지 본다. 지금까지는 가짜 응답으로만 확인했다
-- [ ] 원격 DB 로 조회와 저장을 한 번씩 한다. `@libsql/client` 0.18 은 로컬 파일로만 확인했다
-- [ ] 원격 DB 의 응답 시간을 잰다. 화면마다 최근 20회 조회가 한 번 간다
-- [ ] 옛 앱이 잘못 저장한 행이 있는지 아래 두 조회로 본다. 읽기만 한다. 고칠지는 사용자가 정한다
-
-```sql
--- 추첨한 것으로 적혔는데 결과가 없는 회차
-SELECT e.id, e.draw_date FROM episodes e LEFT JOIN lotto_results r ON r.episode_id = e.id WHERE e.is_drawn = 1 AND r.id IS NULL;
--- 결과가 있는데 회차 행이 없거나, 추첨 전이거나, 날짜가 다른 회차
-SELECT r.episode_id, r.draw_date, e.draw_date, e.is_drawn FROM lotto_results r LEFT JOIN episodes e ON e.id = r.episode_id WHERE e.id IS NULL OR e.is_drawn = 0 OR e.draw_date IS NOT r.draw_date;
-```
-
-고친다면 백업한 뒤, 첫 조회에서 최신보다 큰 회차는 행을 지우고 나머지는 `is_drawn = 0` 과 맞는 추첨일로 바꾼다. 그 회차를 열면 결과와 함께 다시 저장된다. 둘째 조회의 행은 결과의 추첨일과 `is_drawn = 1` 로 맞춘다.
+- [ ] hub 가 실제 동행복권 응답 한 회차를 받아 저장하는지 본다. 지금까지는 가짜 응답으로만 확인했다
+- [ ] 자료를 복사한 hub 에서 가장 오래된 회차와 최신 회차의 `/api/lotto` 본문이 운영의 옛 앱과 글자까지 같은지 본다. 옛 앱이 잘못 저장한 행은 hub 의 복사 명령이 알려 준다
+- [ ] 실제 nginx 를 거친 요청에서 hub 가 방문자마다 따로 세는지 본다. hub 의 기록에 남은 방문자의 주소로 확인한다. `x-ratelimit-*` 머리글은 hub 가 이 앱에만 주고 방문자의 응답에는 없다
+- [ ] 다음 토요일 22시 뒤에 새 회차가 저장되는지 본다. 그때까지 원본 앱의 배포, 환경변수, DB 를 지우지 않는다. 문제가 있으면 도메인을 원본 앱으로 되돌린다. 빠진 회차는 원본 앱이 다시 채우므로 자료를 돌려보내지 않는다

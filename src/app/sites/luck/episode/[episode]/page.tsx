@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
-import { getLottoResult, getRecentResults } from '@entities/luck/lotto'
+import { getEpisodeDraws } from '@entities/luck/lotto'
 import { createMissingResultMetadata } from '@features/luck/missing-result/create-missing-result-metadata'
 import { createResultMetadata } from '@features/luck/result-metadata/create-result-metadata'
-import { getLatestEpisode } from '@shared/luck/lib/episode-schedule'
 import { parseEpisode } from '@shared/luck/lib/parse-episode'
 import { ResultPage } from '@widgets/luck/result-page/result-page'
 
@@ -15,7 +14,7 @@ export const generateMetadata = async ({ params }: EpisodePageProps): Promise<Me
     const episode = parseEpisode((await params).episode)
     if (episode === null) return {}
 
-    const result = await getLottoResult(episode)
+    const { result } = await getEpisodeDraws(episode)
     return result === null ? createMissingResultMetadata(episode) : createResultMetadata(result)
 }
 
@@ -23,10 +22,10 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
     const episode = parseEpisode((await params).episode)
     if (episode === null) redirect('/')
 
-    const result = await getLottoResult(episode)
+    const { latestEpisode, result, recentResults } = await getEpisodeDraws(episode)
     if (result === null) notFound()
 
-    return <ResultPage result={result} recentResults={await getRecentResults(episode)} latestEpisode={getLatestEpisode()} />
+    return <ResultPage result={result} recentResults={recentResults} latestEpisode={latestEpisode} />
 }
 
 export default EpisodePage

@@ -4,10 +4,11 @@ import sharp from 'sharp'
 import { getSiteConfig, type SiteId } from '@shared/constants/site'
 import { AUTH_SECRET } from './accounts'
 import { run } from './commands'
-import { copyDatabase, createAppDatabaseUrl, createDatabase } from './database'
+import { copyDatabase, createAppDatabaseUrl, createDatabase, runSql } from './database'
 import { getFileUrl } from './gateway'
 import { type Fixture, storeFile } from './hub'
 import { MAIL_PATH } from './mailbox'
+import { createHubLuckData } from './seeds/luck-hub'
 import { type AppSide, getSqlitePath, type Slot } from './slot'
 import { createOldTrenderDatabase } from './trender'
 
@@ -109,25 +110,23 @@ const createIidxFixtures = async ({ old }: Directories): Promise<Fixture[]> =>
         })),
     )
 
-const createLuckEnvironment = (slot: Slot, side: AppSide): Environment => ({
-    TURSO_DATABASE_URL: createSqliteUrl(slot, side),
+const createOldLuckEnvironment = (slot: Slot): Environment => ({
+    TURSO_DATABASE_URL: createSqliteUrl(slot, 'old'),
     TURSO_AUTH_TOKEN: 'local-token',
-    ALLOWED_ORIGIN: slot.origins[side],
+    ALLOWED_ORIGIN: slot.origins.old,
 })
 const createNewLuckEnvironment = (slot: Slot) => ({
     ...createHubEnvironment(slot),
-    ...addPrefix('luck', createLuckEnvironment(slot, 'new')),
+    ...addPrefix('luck', { ALLOWED_ORIGIN: slot.origins.new }),
 })
 
-const prepareLuck = async (preparation: Preparation) => {
-    const { slot, directories } = preparation
+const prepareLuck = async ({ slot, directories }: Preparation) => {
     const cwd = resolve(directories.old, 'apps/luck')
-    const [oldPath, newPath, schemaPath] = [getSqlitePath(slot, 'old'), getSqlitePath(slot, 'new'), resolve(slot.data, 'schema.sql')]
+    const [oldPath, schemaPath] = [getSqlitePath(slot, 'old'), resolve(slot.data, 'schema.sql')]
     const schema = await run(['node_modules/.bin/drizzle-kit', 'export', '--dialect', 'turso', '--schema', './db/schema.ts'], { cwd })
     await Bun.write(schemaPath, schema)
     await run(['bun', '--no-env-file', resolve(SEED_DIRECTORY, 'luck.ts'), oldPath, schemaPath])
-    await copyFile(oldPath, newPath)
-    await migrateNewDatabase(preparation, createNewLuckEnvironment(slot))
+    await runSql(createHubLuckData(oldPath), slot.databases.hub)
 }
 
 const createTripEnvironment = (slot: Slot, side: AppSide): Environment => ({
@@ -252,10 +251,9 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
     },
     'keyboard-studio': APP_ONLY,
     'luck': {
-        needsServices: false,
-        old: { createEnvironment: (slot) => createLuckEnvironment(slot, 'old'), launcher: resolve(LAUNCHER_DIRECTORY, 'luck.ts') },
+        ...createHubStack(createOldLuckEnvironment),
+        old: { createEnvironment: createOldLuckEnvironment, launcher: resolve(LAUNCHER_DIRECTORY, 'luck.ts') },
         createNewEnvironment: createNewLuckEnvironment,
-        listDatabases: () => [],
         prepare: prepareLuck,
     },
     'mail': { ...createHubStack(() => ({})), old: null },

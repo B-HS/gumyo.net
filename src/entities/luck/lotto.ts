@@ -1,41 +1,29 @@
 import 'server-only'
 import { cache } from 'react'
-import { createDhlotteryClient } from '@entities/luck/dhlottery-client'
-import { createLottoRepository } from '@entities/luck/lotto-repository'
-import { createLottoService } from '@entities/luck/lotto-service'
+import { lottoDrawsSchema, lottoEpisodesSchema } from '@entities/luck/lotto-result.schema'
+import { createApiDataSchema } from '@shared/api/api-envelope'
+import { fetchPublic } from '@shared/api/hub-server-fetch'
+import type { HubQuery } from '@shared/api/hub-url'
 import { RECENT_DRAW_COUNT } from '@shared/luck/constants/lotto'
-import { getLatestEpisode } from '@shared/luck/lib/episode-schedule'
-import { getLuckDb } from '@shared/luck/server/db/get-db'
-import type { LottoResult } from '@shared/luck/server/db/schema'
-import { createLruCache } from '@shared/luck/server/lru-cache'
 
-const MAX_CACHED_RESULTS = 30
+const LUCK_PATH = '/api/luck'
 
-const createLotto = () => {
-    const repository = createLottoRepository(getLuckDb())
-    const service = createLottoService({
-        repository,
-        client: createDhlotteryClient((url, init) => fetch(url, init)),
-        cache: createLruCache<LottoResult>(MAX_CACHED_RESULTS),
-    })
-    return { repository, service }
-}
+const drawsResponseSchema = createApiDataSchema(lottoDrawsSchema)
+const episodesResponseSchema = createApiDataSchema(lottoEpisodesSchema)
 
-let lotto: ReturnType<typeof createLotto> | null = null
+const fetchDraws = async (draw: number | 'latest', query?: HubQuery) =>
+    fetchPublic(`${LUCK_PATH}/results/${draw}`, drawsResponseSchema, { tags: [], isPerVisitor: true, query })
 
-const getLotto = () => {
-    lotto ??= createLotto()
-    return lotto
-}
+/** Reads the newest result, which is the one before the latest episode until that is known, with the recent ones before it. */
+export const getNewestDraws = cache(async () => fetchDraws('latest', { recent: RECENT_DRAW_COUNT }))
 
-export const getLottoResult = cache(async (episode: number) => getLotto().service.getResult(episode))
+export const getEpisodeDraws = cache(async (episode: number) => fetchDraws(episode, { recent: RECENT_DRAW_COUNT }))
 
-export const getRecentResults = async (episode: number) => getLotto().service.getResultsUntil(episode, RECENT_DRAW_COUNT)
-
-export const getNewestResult = async () => {
-    const latestEpisode = getLatestEpisode()
-    const result = (await getLottoResult(latestEpisode)) ?? (await getLottoResult(latestEpisode - 1))
+/** Reads one result without the recent ones, so the hub does not look for missing ones either. */
+export const getEpisodeResult = async (episode: number) => {
+    const { latestEpisode, result } = await fetchDraws(episode)
     return { latestEpisode, result }
 }
 
-export const listEpisodes = async (limit: number, offset: number) => getLotto().repository.listEpisodes(limit, offset)
+export const listEpisodes = async (limit: number, offset: number) =>
+    fetchPublic(`${LUCK_PATH}/episodes`, episodesResponseSchema, { tags: [], isPerVisitor: true, query: { limit, offset } })

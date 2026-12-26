@@ -99,25 +99,25 @@ const readOwnerId = async (oldDirectory: string) => {
     return ownerId
 }
 
+const TURN_APPS_ON = "UPDATE domain_switch SET mode = 'on';"
+
 type HubDatabaseOptions = { hubDirectory: string; sourceDirectory: string; pictureUrl: string; ownerId: string }
 
 const createHubDatabase = async (slot: Slot, { hubDirectory, sourceDirectory, pictureUrl, ownerId }: HubDatabaseOptions) => {
     const name = slot.databases.hub
-    const [schema, seed, { ADD_ROLES }, { WEB_RESUME }, thumbnail] = await Promise.all([
-        Bun.file(resolve(sourceDirectory, 'database/schema.sql')).text(),
+    const [seed, { ADD_ROLES }, { WEB_RESUME }, thumbnail] = await Promise.all([
         Bun.file(resolve(sourceDirectory, 'database/seed.sql')).text(),
         loadTool(hubDirectory, 'roles'),
         loadTool(hubDirectory, 'resume'),
         sharp(resolve(hubDirectory, PICTURE_PATH)).resize(THUMBNAIL_WIDTH).webp().toBuffer(),
     ])
     await createDatabase(name)
+    await run([getHubBinary(sourceDirectory), 'migrate'], { environment: { DATABASE_URL: createDatabaseUrl(name) } })
     await runSql(
         [
-            'SET FOREIGN_KEY_CHECKS = 0;',
-            schema,
-            'SET FOREIGN_KEY_CHECKS = 1;',
             seed.replaceAll(SEED_ADMIN_ID, ownerId).replaceAll(SEED_PICTURE_ORIGIN, pictureUrl),
             ADD_ROLES,
+            TURN_APPS_ON,
             `UPDATE resumes SET data = ${toSqlText(JSON.stringify(createLongResume(WEB_RESUME)))} WHERE type = 'web';`,
             createHubData({ ownerId, pictureUrl, thumbnail, hasTrender: slot.site === 'trender' }),
         ].join('\n'),

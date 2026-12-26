@@ -64,8 +64,6 @@ GitHub Actions 의 "컨테이너 이미지" 는 키를 저장소 secret 에서, 
 
 | 이름 | 쓰임 | 비웠을 때 |
 | --- | --- | --- |
-| `LUCK_TURSO_DATABASE_URL` | libSQL 주소. 로컬은 `file:` 주소 | luck 의 화면, `/api`, `/og` 가 500 이고 `check:env`, `db:migrate:luck`, `db:seed:luck` 이 실패한다. 빌드와 `db:generate:luck` 은 된다 |
-| `LUCK_TURSO_AUTH_TOKEN` | 원격 DB 의 토큰 | 토큰 없이 접속한다. 로컬 파일 DB 에는 필요 없다 |
 | `LUCK_ALLOWED_ORIGIN` | `/api` 와 `/og` 의 CORS 에 넣는 출처. 끝의 빗금이나 경로가 있어도 출처만 쓴다 | `https://luck.gumyo.net` |
 
 ## trender 의 수집
