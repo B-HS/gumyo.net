@@ -202,6 +202,35 @@ describe('로그인 API', () => {
         expect(getRewrittenPath(send(host, '/api/auth/get-session'))).toBe(expected)
     })
 
+    const HUB_LOGIN_HOSTS = [
+        'blog.gumyo.net',
+        'calendar.gumyo.net',
+        'gumyo.net',
+        'mail.gumyo.net',
+        'resume.gumyo.net',
+        'rirekisyo.gumyo.net',
+        'storage.gumyo.net',
+        'trend.gumyo.net',
+    ]
+
+    test.each(['/api/auth/admin/set-role', '/api/auth/admin', '/api/auth/%61dmin/set-role', '/api/auth/x/..%2Fadmin/set-role', '/api/auth/Admin/x'])(
+        '%s 는 gumyo 만 hub 로 넘기고 나머지는 404 다',
+        (path) => {
+            const forwardedHosts = HUB_LOGIN_HOSTS.filter((host) => getRewrittenUrl(send(host, path))?.startsWith('http://hub.internal.test:9000/'))
+
+            expect(forwardedHosts).toEqual(['gumyo.net'])
+            expect(getRewrittenPath(send('blog.gumyo.net', path))).toBe(NOT_FOUND_PATH)
+        },
+    )
+
+    test('쓰는 화면이 없는 세션 목록은 모든 사이트에서 404 다', () => {
+        HUB_LOGIN_HOSTS.forEach((host) => expect(getRewrittenPath(send(host, '/api/auth/list-sessions'))).toBe(NOT_FOUND_PATH))
+    })
+
+    test.each(['link-social', 'list-accounts', 'update-user', 'callback/google'])('계정 화면이 쓰는 %s 는 그대로 넘긴다', (path) => {
+        expect(getRewrittenUrl(send('mail.gumyo.net', `/api/auth/${path}`))).toBe(`http://hub.internal.test:9000/api/auth/${path}`)
+    })
+
     test('이름이 비슷한 주소는 넘기지 않는다', () => {
         expect(getRewrittenPath(send('blog.gumyo.net', '/api/authors'))).toBe('/sites/blog/api/authors')
         expect(getRewrittenPath(send('blog.gumyo.net', '/x/api/auth/y'))).toBe('/sites/blog/x/api/auth/y')
