@@ -136,7 +136,7 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 1. 이 레포로 옮긴 뒤 원본 레포에 들어간 변경이 있는지 [원본 커밋 표](./history/2026-12-23-monorepo-migration.md)로 확인하고 옮긴다.
 2. hub 를 먼저 배포한다. 새 도메인이 hub 의 신뢰 출처와 로그인 뒤 돌아갈 주소에 있는지 본다.
 3. iidx-rank 와 trip 은 hub 의 GitHub, Google 로그인을 쓴다. 제공자의 콘솔에는 hub 의 콜백 주소만 있으면 된다.
-4. badge 는 옛 `vercel.app` 주소로 그림을 부르는 README 를 먼저 바꾼다. **하지 않은 채로 프로젝트를 지웠다. README 를 바꾸는 일이 남아 있다.**
+4. badge 는 옛 `vercel.app` 주소로 그림을 부르는 README 를 먼저 바꾼다. 하지 않은 채로 프로젝트를 지워 그림이 잠시 깨졌고, 같은 날 바꿨다.
 5. iidx-rank 는 개인정보처리방침의 문구와 시행일을 같은 날 바꾼다.
 6. 도메인을 옮기고 실제 로그인, 공유 카드, 검색 엔진 등록을 확인한다. 새 서버가 돌 때까지 멈춰 두고 한 번에 옮기기로 해서 되돌리는 준비는 하지 않는다.
 7. blog 를 옮긴 뒤 hub 의 글 조회에서 조회수를 세는 동작을 뺀다. 옮기기 전에 빼면 옛 blog 의 조회수가 멈춘다. [조회수](./memory/single-app/hub-api.md#조회수)

@@ -11,16 +11,21 @@
 - **운영 중이다.** 2026-12-27 에 도메인 18개를 모두 옮겼다. 사이트 16개가 `4901f115` 로 돌고, 서버의 일은 모두 hub 가 한다. 기록은 [운영 전환](./history/2026-12-27-production-cutover.md)에 있다.
 - 작업은 `dev`, 배포는 `prod` 브랜치다. `prod` 에 push 하면 바로 방문자에게 나간다. [배포](./ARCHITECTURE.md#배포)
 - 옛 운영 환경은 지웠다. 옛 앱의 코드는 원본 레포와 커밋 `3ceb6e3` 에 있다.
-- 뉴스 수집은 hub 의 정기 작업이 맡는다. 이 레포의 수집 워크플로는 켜지 않는다. [결정](./acknowledge/2026-12-27-production-cutover.md)
+- 뉴스 수집은 hub 의 정기 작업이 맡는다. [결정](./acknowledge/2026-12-27-production-cutover.md)
 - 끝까지 대조하지 못한 옛 문서는 [PROCESS.md](./PROCESS.md) 의 C9 에 있다.
 
 ## 3. 다음 작업
 
-1. **옛 배지 주소를 쓰는 README 를 `https://badge.hyns.dev` 로 바꾼다.** 옛 주소가 사라져 그림이 나오지 않는다. 다른 레포의 README 이므로 사용자 확인을 받는다.
-2. **쓰지 않는 수집 코드를 지운다.** `.github/workflows/trender-collect.yml`, `scripts/trender`, `tests/scripts/trender` 와 여기에서만 쓰는 의존성이다. hub 의 수집이 며칠 문제없는 것을 본 뒤에 한다.
-3. **속도.** 다시 여는 화면의 왕복(`staleTimes`), trender 와 trip 의 첫 화면, blog 가 미리 받는 요청의 수를 본다.
+급한 것은 없다. 모두 사용자가 나중에 하기로 한 것이다(2026-12-27).
+
+1. **다시 여는 화면의 왕복 줄이기.** Next 의 `staleTimes` 를 쓰지 않아 뒤로 갈 때도 서버에 묻는다. 켜면 로그인한 화면이 잠시 옛 값을 보일 수 있으므로 공개 화면부터 본다. 완료 기준: 뒤로 가기에서 서버 요청이 없고, 로그인과 로그아웃 뒤에 옛 화면이 남지 않는다.
+2. **trender 와 trip 의 첫 화면.** 서버에서 약 110ms 가 걸린다. 다른 사이트는 4~36ms 다. 먼저 hub 의 응답과 화면을 그리는 시간을 나눠 잰다.
+3. **blog 의 요청 수.** 전환하고 28분 동안 한 사람에게서 1,766건이 왔다. 보이는 링크를 미리 받는 것(prefetch)으로 보이지만 확인하지 않았다. 먼저 어떤 주소가 많은지 센다.
 4. **hub 의 옛 화면 코드 삭제**(C8)와 [PROCESS.md](./PROCESS.md) 의 남은 항목.
-5. **고칠 문제**: [알려진 문제](./quality-assurance/known-issues.md). 사용자가 정해야 하는 것이 맨 위에 있다.
+5. **trip 방침의 문의 이메일.** 사용자가 넣을 주소를 정한다.
+6. **고칠 문제**: [알려진 문제](./quality-assurance/known-issues.md). 사용자가 정해야 하는 것이 맨 위에 있다.
+
+끝난 것(2026-12-27): README 의 배지 주소를 바꿨다. 쓰지 않는 수집 코드와 의존성(`cheerio`, `domhandler`)을 지웠다. 밖에서 운영을 보는 [워크플로](./ARCHITECTURE.md#배포)를 넣었다.
 
 hub 와 함께 시험할 때:
 

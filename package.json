@@ -12,7 +12,8 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "check:imports": "bun scripts/check-imports.ts",
-        "check:env": "bun --conditions=react-server scripts/check-env.ts"
+        "check:env": "bun --conditions=react-server scripts/check-env.ts",
+        "check:production": "bun --no-env-file scripts/check-production.ts"
     },
     "dependencies": {
         "@codemirror/lang-json": "^6.0.2",
