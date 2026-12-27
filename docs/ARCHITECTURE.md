@@ -119,6 +119,6 @@ hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 메일, 
 - hub 의 새 응답을 읽는 화면이면 hub 를 먼저 배포한다.
 - 레포가 public 이라 Actions 의 기록도 누구나 본다. 주소와 비밀 값을 출력하지 않는다. artifact 와 빌드 캐시에도 이미지를 두지 않는다.
 
-이 앱에는 DB 와 마이그레이션이 없다. DB 는 hub 가 가지고, hub 를 배포할 때 hub 가 고친다. 정기 작업도 trender 의 기사 수집 하나이고 나머지는 hub 에 있다. 수집은 `.github/workflows/trender-collect.yml` 이 매시간 17분에 시작해 hub 의 `/api/trender/ingest` 로 보낸다.
+이 앱에는 DB 와 마이그레이션이 없다. DB 는 hub 가 가지고, hub 를 배포할 때 hub 가 고친다. 정기 작업도 모두 hub 에 있다. `.github/workflows/trender-collect.yml` 은 hub 가 뉴스를 직접 모으기 전에 만든 것이고 켜지 않는다. [결정](./acknowledge/2026-12-27-production-cutover.md)
 
 이미지, 메모리, 캐시, 종료의 설정과 이유는 [구조 문서](./memory/single-app/structure.md)의 "빌드와 컨테이너", 잰 값은 [점검 기록](./quality-assurance/2026-12-25-container.md)에 있다. 도메인을 옮기는 순서는 [PROCESS.md](./PROCESS.md) 에 둔다.

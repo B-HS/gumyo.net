@@ -7,7 +7,7 @@
 ## 구조
 
 - 화면 서버는 DB 를 읽지 않고 hub 의 `/api/trender/*` 만 부른다. 서버에는 수집, 번역, 리포트 생성 코드가 없다.
-- 수집은 `scripts/trender` 가 GitHub Actions(`.github/workflows/trender-collect.yml`)에서 한 시간마다 하고, 결과를 hub 의 webhook 으로 보낸다.
+- 수집은 hub 의 정기 작업 `trender/collect` 가 한 시간마다 한다. `scripts/trender` 와 `.github/workflows/trender-collect.yml` 은 그 전에 만든 것이고 [쓰지 않는다](../../acknowledge/2026-12-27-production-cutover.md).
 - 검색 노출을 모두 막는다. `robots.txt` 는 `Disallow: /` 이고 화면에는 noindex 가 있다.
 
 ## 화면

@@ -66,7 +66,7 @@
 
 ## trender 의 수집
 
-사이트가 아니라 GitHub Actions 의 수집 워크플로가 읽는다. `trender-test` 와 `trender-production` Environment 에 따로 넣는다.
+**쓰지 않는다.** hub 가 뉴스를 직접 모은다([결정](../acknowledge/2026-12-27-production-cutover.md)). 워크플로를 지울 때 이 절도 지운다. 사이트가 아니라 GitHub Actions 의 수집 워크플로가 읽는다. `trender-test` 와 `trender-production` Environment 에 따로 넣는다.
 
 | 이름 | 쓰임 | 비웠을 때 |
 | --- | --- | --- |

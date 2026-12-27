@@ -103,7 +103,7 @@
 | 5. 폴더(끝남) | `/folders`, `/folders/<id>` | `folders` | `folder` | `folder` | `browse.folder`, `pages.folder` |
 | 6. 설정과 관리(끝남) | `/settings`, `/admin/builds`, `/admin/ai` | `settings`, `admin` | `settings`, `admin` | `ai-settings` | `settings`, `browse.admin` |
 | 7. 홈(끝남) | `/` | `page.tsx` | `home` | `dashboard` | `browse.home`, `pages.dashboard` |
-| 8. AI | `/ai`, `/ai/plays/<id>`, `/ai/training/<id>` | `ai` | `ai` | `ai` | `ai`, `pages.ai` |
+| 8. AI(끝남) | `/ai`, `/ai/plays/<id>`, `/ai/training/<id>` | `ai` | `ai` | `ai` | `ai`, `pages.ai` |
 
 - 0 은 끝났다. 두 줄 이상이 쓰는 조각이 더 나오면 새로 만들기 전에 아래의 표와 다른 줄의 폴더를 찾는다. 여러 줄이 따로 만들면 합칠 때 같은 조각이 둘이 된다.
 - 여덟 줄은 나란히 할 수 있다. 홈이 쓰는 약점 목록도 0 에서 만들었다.
