@@ -145,6 +145,7 @@ describe('역할', () => {
 
         await waitFor(() => expect(showError).toHaveBeenCalledWith('마지막 관리자의 권한은 뺄 수 없습니다.'))
         expect(await screen.findByText('저장 실패')).toBeTruthy()
+        await waitFor(() => expect(screen.queryByRole('alertdialog') === null).toBe(true))
         expect(getRole(/관리자/).getAttribute('aria-checked')).toBe('false')
     })
 
