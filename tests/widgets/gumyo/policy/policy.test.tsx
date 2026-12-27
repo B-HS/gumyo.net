@@ -14,7 +14,7 @@ test('h1 하나 아래에 두 문서와 절을 차례로 그린다', () => {
         Object.entries(SECTION_COUNT).flatMap(([id, length]) => Array.from({ length }, (_, index) => `${id}-${index + 1}`)),
     )
     expect(screen.getAllByText('2026-12-28')).toHaveLength(2)
-    expect(screen.getAllByRole('listitem')).toHaveLength(21)
+    expect(screen.getAllByRole('listitem')).toHaveLength(22)
 })
 
 test('검색에서 막지 않는다', () => {
