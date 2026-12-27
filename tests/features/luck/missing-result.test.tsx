@@ -4,7 +4,7 @@ import { PathParamsContext } from 'next/dist/shared/lib/hooks-client-context.sha
 import { createMissingResultMetadata } from '@features/luck/missing-result/create-missing-result-metadata'
 import { MissingEpisodeNotice } from '@features/luck/missing-result/missing-episode-notice'
 import { MissingResult } from '@features/luck/missing-result/missing-result'
-import { recordLinkProps } from '@tests/support/luck/record-link-props'
+import { recordLinkProps } from '@tests/support/record-link-props'
 
 beforeEach(() => recordLinkProps.mockClear())
 

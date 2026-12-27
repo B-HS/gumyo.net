@@ -31,6 +31,7 @@ export const PostCard: FC<PostCardProps> = ({ post, titleTag: TitleTag = 'h3', c
             )}>
             <Link
                 href={createArticlePath(post.postId)}
+                prefetch={false}
                 className='flex flex-1 flex-col gap-2 p-4 outline-none focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
                 <header className='flex items-center justify-between gap-2'>
                     <div className='flex min-w-0 items-center gap-2'>

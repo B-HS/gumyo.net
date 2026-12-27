@@ -41,6 +41,7 @@ export const TagList: FC<TagListProps> = ({ tags, variant = 'badge', isPreview =
                     ) : (
                         <Link
                             href={createTagHref(tagId)}
+                            prefetch={false}
                             className={cn(
                                 TEXT_CLASS_NAME,
                                 'transition-colors outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',

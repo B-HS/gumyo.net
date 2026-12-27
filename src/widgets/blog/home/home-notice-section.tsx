@@ -32,6 +32,7 @@ export const HomeNoticeSection: FC<HomeNoticeSectionProps> = ({ posts, total }) 
                 <ListRow
                     key={post.postId}
                     href={createArticlePath(post.postId)}
+                    prefetch={false}
                     leading={<Marker tone='signal' label='NOTICE' />}
                     title={post.title}
                     trailing={<Timestamp value={post.publishedAt ?? post.updatedAt} format='date' />}

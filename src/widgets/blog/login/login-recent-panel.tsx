@@ -29,6 +29,7 @@ export const LoginRecentPanel: FC<LoginRecentPanelProps> = ({ posts }) => (
                     <ListRow
                         key={postId}
                         href={createArticlePath(postId)}
+                        prefetch={false}
                         title={title}
                         description={excerpt}
                         trailing={<Timestamp value={publishedAt ?? updatedAt} format='date' />}

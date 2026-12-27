@@ -34,6 +34,7 @@ export const PostRelatedList: FC<PostRelatedListProps> = async ({ post: { postId
                     <ListRow
                         key={item.postId}
                         href={createArticlePath(item.postId)}
+                        prefetch={false}
                         title={item.title}
                         description={
                             <>

@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import { DEFAULT_SITE_THEME } from '@shared/constants/site-theme'
 import { SiteProviders } from '@shared/providers/site-providers.client'
-import { recordLinkProps } from '@tests/support/luck/record-link-props'
+import { recordLinkProps } from '@tests/support/record-link-props'
 import { LuckHeader } from '@widgets/luck/site-header/site-header'
 
 beforeEach(() => recordLinkProps.mockClear())

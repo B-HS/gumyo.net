@@ -33,6 +33,7 @@ export const TagBadges: FC<TagBadgesProps> = ({ label: listLabel, tags, classNam
                     {href ? (
                         <Link
                             href={href}
+                            prefetch={false}
                             className={cn(
                                 badgeVariants({ variant: 'outline' }),
                                 tagClassName,

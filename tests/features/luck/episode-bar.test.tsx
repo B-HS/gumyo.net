@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import { EpisodeBar } from '@features/luck/episode-bar/episode-bar'
-import { recordLinkProps } from '@tests/support/luck/record-link-props'
+import { recordLinkProps } from '@tests/support/record-link-props'
 
 const LATEST_EPISODE = 1255
 

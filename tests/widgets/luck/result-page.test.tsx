@@ -5,7 +5,7 @@ import { NumberSelectionProvider } from '@features/luck/number-selection/number-
 import { DEFAULT_SITE_THEME } from '@shared/constants/site-theme'
 import { SiteProviders } from '@shared/providers/site-providers.client'
 import { createLottoResult } from '@tests/support/luck/create-lotto-result'
-import { recordLinkProps } from '@tests/support/luck/record-link-props'
+import { recordLinkProps } from '@tests/support/record-link-props'
 import { ResultPage } from '@widgets/luck/result-page/result-page'
 
 const result = createLottoResult()

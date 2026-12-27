@@ -39,6 +39,7 @@ export const PostHead: FC<PostHeadProps> = ({ post, titleTag, hasFactsColumn = f
                         {categoryName && isCategoryLinked ? (
                             <Link
                                 href={createCategoryListPath(categoryId)}
+                                prefetch={false}
                                 className={cn(
                                     badgeVariants({ variant: 'outline' }),
                                     'transition-colors outline-none hover:bg-muted/60 focus-visible:border-ring',

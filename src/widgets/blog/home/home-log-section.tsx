@@ -35,6 +35,7 @@ export const HomeLogSection: FC<HomeLogSectionProps> = ({ messages, total, class
                     key={message.id}
                     className={HOME_LOG_REVEAL_STEPS.findLast((step) => index >= step.fromIndex)?.className}
                     href={createLogEntryPath(message.id)}
+                    prefetch={false}
                     title={<Timestamp value={message.createdAt} className='text-xs text-foreground' />}
                     description={message.body}
                     trailing={

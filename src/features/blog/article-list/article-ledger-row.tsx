@@ -23,6 +23,7 @@ export const ArticleLedgerRow: FC<ArticleLedgerRowProps> = ({ post }) => {
         <LedgerRow
             hasExcerptLine
             href={getRowHref(post)}
+            prefetch={false}
             title={title}
             excerpt={match?.excerpt ?? excerpt}
             publishedAt={publishedAt ?? updatedAt}

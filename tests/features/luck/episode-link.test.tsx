@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import { EpisodeLink } from '@features/luck/episode-link/episode-link'
 import { HomeLink } from '@features/luck/episode-link/home-link'
-import { recordLinkProps } from '@tests/support/luck/record-link-props'
+import { recordLinkProps } from '@tests/support/record-link-props'
 
 beforeEach(() => recordLinkProps.mockClear())
 

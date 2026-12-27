@@ -120,6 +120,7 @@ hub 의 `tools/compare` 는 blog, calendar, storage, resume 를 옛 앱 폴더�
 
 - [ ] iidx-rank: 글에 쓰이지 않는 그림의 정리. trip 에만 있다
 - [x] iidx-rank: 개인정보처리방침에서 Vercel 과 방문 통계를 빼고 세 언어의 시행일을 함께 고치기 (2026-12-27)
+- [x] blog: 목록의 링크가 한꺼번에 미리 받다가 429 가 나는 문제 (2026-12-27). [원인과 해결](./bug/2026-12-27-blog-link-prefetch-429.md)
 - [ ] scan-cropper: 검색 엔진 소유 확인, 한국어와 일본어 문구의 원어민 검토, 실제 iPhone 확인
 - [ ] trip: 댓글 수정. 사용자가 받아들인 기능이다
 - [ ] trip: 약관이 바뀌었을 때의 재동의, 후기의 평점, 포인터 없이 지구본의 노선을 고르는 방법

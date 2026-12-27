@@ -23,6 +23,7 @@ export const HomeTopicSection: FC<HomeTopicSectionProps> = ({ categories, classN
                 <ListRow
                     key={category.categoryId}
                     href={createCategoryListPath(category.categoryId)}
+                    prefetch={false}
                     title={category.category}
                     trailing={<CountText value={category.postCount} unit='편' />}
                 />
