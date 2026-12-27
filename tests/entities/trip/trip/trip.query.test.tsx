@@ -42,15 +42,16 @@ const tripActions = {
     updateMemberRoleAction: createAction(),
     updateShareSettingsAction: createAction(),
 }
+const saveDayMemo = mock<(tripId: string, dayId: string, content: string) => Promise<unknown>>()
 const userStateActions = {
     resetDayChecksAction: createAction(),
-    saveDayMemoAction: createAction(),
     toggleBookingCheckAction: createAction(),
     toggleScheduleCheckAction: createAction(),
 }
 
 mock.module('@entities/trip/trip/trip.action', () => tripActions)
 mock.module('@entities/trip/user-state/user-state.action', () => userStateActions)
+mock.module('@entities/trip/user-state/user-state.api', () => ({ fetchTripUserState: mock(), saveDayMemo }))
 mockNextIntl(messages)
 
 const { showSuccess, showError } = setUpFakeToast()
@@ -62,7 +63,7 @@ notifyManager.setScheduler(queueMicrotask)
 let queryClient: QueryClient
 
 beforeEach(() => {
-    Object.values({ ...tripActions, ...userStateActions }).forEach((action) => action.mockReset())
+    Object.values({ ...tripActions, ...userStateActions, saveDayMemo }).forEach((action) => action.mockReset())
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 })
 
@@ -187,7 +188,7 @@ describe('완료 표시와 메모', () => {
     test('응답 전에 표시하고, 표시와 메모의 요청을 차례로 보낸다', async () => {
         const answer = Promise.withResolvers<Answer>()
         userStateActions.toggleScheduleCheckAction.mockReturnValue(answer.promise)
-        userStateActions.saveDayMemoAction.mockResolvedValue(createSuccessBody({}))
+        saveDayMemo.mockResolvedValue({})
         const toggle = renderQueryHook(() => useToggleScheduleCheck(TRIP_ID))
         const saveMemo = renderQueryHook(() => useSaveDayMemo(TRIP_ID))
 
@@ -196,10 +197,10 @@ describe('완료 표시와 메모', () => {
         await waitFor(() =>
             expect(getUserState()).toEqual({ scheduleCheckedIds: ['a', 'b', 'c'], bookingCheckedIds: [], memos: { 'day-1': '메모' } }),
         )
-        expect(userStateActions.saveDayMemoAction).not.toHaveBeenCalled()
+        expect(saveDayMemo).not.toHaveBeenCalled()
 
         answer.resolve(createSuccessBody({}))
-        await waitFor(() => expect(userStateActions.saveDayMemoAction).toHaveBeenCalledWith(TRIP_ID, 'day-1', '메모'))
+        await waitFor(() => expect(saveDayMemo).toHaveBeenCalledWith(TRIP_ID, 'day-1', '메모'))
         await waitFor(() => expect(isInvalidated(USER_STATE.TRIP(TRIP_ID))).toBe(true))
     })
 

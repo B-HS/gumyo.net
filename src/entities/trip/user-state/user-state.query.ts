@@ -3,13 +3,8 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import {
-    resetDayChecksAction,
-    saveDayMemoAction,
-    toggleBookingCheckAction,
-    toggleScheduleCheckAction,
-} from '@entities/trip/user-state/user-state.action'
-import { fetchTripUserState } from '@entities/trip/user-state/user-state.api'
+import { resetDayChecksAction, toggleBookingCheckAction, toggleScheduleCheckAction } from '@entities/trip/user-state/user-state.action'
+import { fetchTripUserState, saveDayMemo } from '@entities/trip/user-state/user-state.api'
 import type { TripUserState } from '@entities/trip/user-state/user-state.type'
 import { type ActionResult, runServerAction, unwrapActionResult } from '@shared/api/action-result'
 import { optimisticMutationOptions } from '@shared/query/optimistic-mutation'
@@ -18,21 +13,24 @@ import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
 
 type UserStateMutation<Input> = {
     tripId: string
-    action: (input: Input) => Promise<ActionResult<unknown>>
+    /** Rejects when the change was not saved. */
+    save: (input: Input) => Promise<unknown>
     update: (previous: TripUserState, input: Input) => TripUserState
     successMessage?: string
 }
 
 const toggleId = (ids: string[], id: string, checked: boolean) => (checked ? [...new Set([...ids, id])] : ids.filter((value) => value !== id))
 
-const useUserStateMutation = <Input>({ tripId, action, update, successMessage }: UserStateMutation<Input>) => {
+const runCheckAction = async (action: () => Promise<ActionResult<unknown>>) => unwrapActionResult(await runServerAction(action))
+
+const useUserStateMutation = <Input>({ tripId, save, update, successMessage }: UserStateMutation<Input>) => {
     const t = useTranslations()
     const queryClient = useQueryClient()
     return useMutation({
         ...optimisticMutationOptions<TripUserState, Input>({
             queryClient,
             queryKey: TRIP_QUERY_KEY.USER_STATE.TRIP(tripId),
-            mutationFn: async (input) => unwrapActionResult(await runServerAction(() => action(input))),
+            mutationFn: save,
             update,
             onError: (error) => toast.error(translateError(t, error)),
         }),
@@ -52,14 +50,15 @@ export const useTripUserState = (tripId: string) => useQuery({ ...userStateQuery
 export const useToggleScheduleCheck = (tripId: string) =>
     useUserStateMutation({
         tripId,
-        action: ({ itemId, checked }: { itemId: string; checked: boolean }) => toggleScheduleCheckAction(tripId, itemId, checked),
+        save: ({ itemId, checked }: { itemId: string; checked: boolean }) => runCheckAction(() => toggleScheduleCheckAction(tripId, itemId, checked)),
         update: (previous, { itemId, checked }) => ({ ...previous, scheduleCheckedIds: toggleId(previous.scheduleCheckedIds, itemId, checked) }),
     })
 
 export const useToggleBookingCheck = (tripId: string) =>
     useUserStateMutation({
         tripId,
-        action: ({ bookingId, checked }: { bookingId: string; checked: boolean }) => toggleBookingCheckAction(tripId, bookingId, checked),
+        save: ({ bookingId, checked }: { bookingId: string; checked: boolean }) =>
+            runCheckAction(() => toggleBookingCheckAction(tripId, bookingId, checked)),
         update: (previous, { bookingId, checked }) => ({ ...previous, bookingCheckedIds: toggleId(previous.bookingCheckedIds, bookingId, checked) }),
     })
 
@@ -68,7 +67,7 @@ export const useResetDayChecks = (tripId: string) => {
     const t = useTranslations()
     return useUserStateMutation({
         tripId,
-        action: ({ dayId }: { dayId: string; scheduleItemIds: string[] }) => resetDayChecksAction(tripId, dayId),
+        save: ({ dayId }: { dayId: string; scheduleItemIds: string[] }) => runCheckAction(() => resetDayChecksAction(tripId, dayId)),
         update: (previous, { scheduleItemIds }) => ({
             ...previous,
             scheduleCheckedIds: previous.scheduleCheckedIds.filter((id) => !scheduleItemIds.includes(id)),
@@ -80,6 +79,6 @@ export const useResetDayChecks = (tripId: string) => {
 export const useSaveDayMemo = (tripId: string) =>
     useUserStateMutation({
         tripId,
-        action: ({ dayId, content }: { dayId: string; content: string }) => saveDayMemoAction(tripId, dayId, content),
+        save: ({ dayId, content }: { dayId: string; content: string }) => saveDayMemo(tripId, dayId, content),
         update: (previous, { dayId, content }) => ({ ...previous, memos: { ...previous.memos, [dayId]: content } }),
     })

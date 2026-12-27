@@ -182,12 +182,6 @@ const CASES: Record<string, ActionCase> = {
         data: { ...ROW, checked: false },
     },
     resetDayChecks: { run: () => userState.resetDayChecksAction(TRIP_ID, ITEM_ID), request: `DELETE ${TRIP_PATH}/days/${ITEM_ID}/checks`, data: ROW },
-    saveDayMemo: {
-        run: () => userState.saveDayMemoAction(TRIP_ID, ITEM_ID, ' 메모 '),
-        request: `PUT ${TRIP_PATH}/days/${ITEM_ID}/memo`,
-        body: { content: ' 메모 ' },
-        data: { ...ROW, content: ' 메모 ' },
-    },
 }
 
 const listCalls = (calls: HubCall[]) => calls.map(({ method, path, body }) => ({ request: `${method} ${path}`, body }))
