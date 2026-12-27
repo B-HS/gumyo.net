@@ -32,8 +32,8 @@ const COLUMNS: readonly ResourceTableColumn<OwnMailUpload>[] = [
                 href={url}
                 title={filename}
                 newTabHint='(새 탭에서 열림)'
-                className='block max-w-48 truncate leading-normal font-medium hover:underline md:max-w-96'>
-                {filename}
+                className='inline-flex max-w-48 items-center gap-1.5 align-middle font-medium hover:underline md:max-w-96 [&>svg]:size-3 [&>svg]:shrink-0'>
+                <span className='truncate leading-normal'>{filename}</span>
             </ExternalAnchor>
         ),
     },

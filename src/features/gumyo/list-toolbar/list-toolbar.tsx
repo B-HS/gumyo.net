@@ -1,7 +1,9 @@
 'use client'
 
 import { type FC, type PropsWithChildren, type ReactNode, useRef } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
 import { createListHref, createResetHref, type ListAddress } from '@shared/gumyo/lib/list-query'
+import { BarStrip } from '@shared/ui/bar-strip'
 import { ConditionBar } from '@shared/ui/condition-bar'
 import { FilterBar } from '@shared/ui/filter-bar'
 import { SearchForm } from '@shared/ui/search-form'
@@ -22,9 +24,14 @@ export type ListToolbarProps = PropsWithChildren<
 
 const SEARCH_PARAM = 'q'
 const CONTROL_SELECTOR = 'input:not([type=hidden]), select, a, button'
+const STACKED_BAR_CLASS = 'max-md:h-auto max-md:flex-col max-md:overflow-visible max-md:border-b-0'
+const STACKED_SEARCH_CLASS = 'max-md:h-9 max-md:flex-none max-md:border-e-0 max-md:border-b'
 const CONDITION_LABELS = { list: '켜진 조건', remove: '{name} 조건 빼기', reset: '초기화' } as const
 
-/** Filter bar of a list. The controls are `children`, and the conditions that are on follow in a second line. The search word is added to them. */
+/**
+ * Filter bar of a list. The controls are `children`, and the conditions that are on follow in another line. The search word is added to them.
+ * On a narrow screen the search has a line of its own, because the controls scroll sideways to show the one that is on.
+ */
 export const ListToolbar: FC<ListToolbarProps> = ({ pathname, query, label, search, conditions = [], end, children }) => {
     const barRef = useRef<HTMLDivElement>(null)
 
@@ -45,10 +52,18 @@ export const ListToolbar: FC<ListToolbarProps> = ({ pathname, query, label, sear
         removeHref: createListHref(pathname, query, Object.fromEntries(params.map((param) => [param, undefined]))),
     }))
 
+    const isStacked = search !== undefined && Boolean(children || end)
+    const cells = (
+        <>
+            {children}
+            {end ? <div className='ms-auto flex shrink-0 items-stretch'>{end}</div> : null}
+        </>
+    )
+
     return (
         <div data-slot='list-toolbar' className='flex shrink-0 flex-col'>
             <div ref={barRef} role='group' aria-label={label}>
-                <FilterBar>
+                <FilterBar className={isStacked ? STACKED_BAR_CLASS : undefined}>
                     {search ? (
                         <SearchForm
                             action={pathname}
@@ -60,11 +75,10 @@ export const ListToolbar: FC<ListToolbarProps> = ({ pathname, query, label, sear
                             inputLabel={search.label}
                             placeholder={search.placeholder}
                             submitLabel='검색'
-                            className='border-e border-border'
+                            className={cn('border-e border-border', isStacked && STACKED_SEARCH_CLASS)}
                         />
                     ) : null}
-                    {children}
-                    {end ? <div className='ms-auto flex shrink-0 items-stretch'>{end}</div> : null}
+                    {isStacked ? <BarStrip className='max-md:h-9 max-md:border-b max-md:border-border'>{cells}</BarStrip> : cells}
                 </FilterBar>
             </div>
             {items.length > 0 ? (
