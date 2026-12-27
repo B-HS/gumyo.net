@@ -121,6 +121,6 @@ hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 메일, 
 
 이 앱에는 DB 와 마이그레이션이 없다. DB 는 hub 가 가지고, hub 를 배포할 때 hub 가 고친다. 정기 작업도 모두 hub 에 있다.
 
-`.github/workflows/watch.yml` 이 30분마다 `check:production` 을 돌린다. 서버가 통째로 멈추면 서버 안의 감시가 알리지 못하므로 밖에서 본다. 세 번 물어 모두 실패한 주소가 있으면 실행이 실패하고 GitHub 가 메일로 알린다. 서버가 업데이트하는 20시(UTC)는 쉰다. 예약 실행은 기본 브랜치(`dev`)의 파일로 돌고, 레포에 60일 동안 활동이 없으면 GitHub 가 끈다.
+`.github/workflows/watch.yml` 이 30분마다 `check:production` 을 돌린다. 서버가 통째로 멈추면 서버 안의 감시가 알리지 못하므로 밖에서 본다. 세 번 물어 모두 실패한 주소가 있으면 실행이 실패하고 GitHub 가 메일로 알린다. 서버가 업데이트하는 20시(UTC)는 쉰다. 예약 실행은 기본 브랜치(`prod`)의 파일로 돌고, 레포에 60일 동안 활동이 없으면 GitHub 가 끈다.
 
 이미지, 메모리, 캐시, 종료의 설정과 이유는 [구조 문서](./memory/single-app/structure.md)의 "빌드와 컨테이너", 잰 값은 [점검 기록](./quality-assurance/2026-12-25-container.md)에 있다. 도메인을 옮기는 순서는 [PROCESS.md](./PROCESS.md) 에 둔다.
