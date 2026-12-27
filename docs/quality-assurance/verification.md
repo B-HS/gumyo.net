@@ -65,7 +65,7 @@ nginx 와 hub 의 설정:
 | mail      | [mail 문서](../memory/sites/mail.md)의 "테스트 부채" 를 본다. AI 연결 안내가 gumyo 의 연결 화면을 연다                                                                                                 |
 | resume    | 관리자로 한 번 저장한다. 전에 저장한 메일이나 주소가 새 규칙에 맞지 않으면 알림이 칸을 알려 준다                                                                                                       |
 | storage   | 공개한 파일과 비공개 파일을 내려받는다. 이름이 그대로이고 화면이 바뀌지 않는다. Google Drive 에만 있는 파일도 받는다. 업로드 서버의 실패 문구를 본다                                                   |
-| trender   | `trender-test` 환경에서 dry-run 으로 소스마다 접속과 본문 길이를 본 뒤 수집을 켠다. Publickey, 요즘IT, Google Research, HuggingFace 는 본문에 다른 글이 섞이지 않는지 본다. http 그림이 든 기사를 연다 |
+| trender   | Publickey, 요즘IT, Google Research, HuggingFace 는 본문에 다른 글이 섞이지 않는지 본다. http 그림이 든 기사를 연다 |
 | trip      | [검증 목록](./trip.md)의 "운영에서 확인할 것" 을 본다                                                                                                                                                  |
 
 ## 실제 기기와 브라우저

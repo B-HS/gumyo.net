@@ -1,6 +1,6 @@
 # trender 를 hub 로 옮기는 스키마와 API 스펙
 
-작성: 2026-12-25. hub 의 조회 API, webhook, 연결 도구는 hub 의 작업 브랜치에, 화면과 수집기는 이 레포(`src/entities/trender`, `scripts/trender`)에 있다. 운영의 데이터 이전은 하지 않았다. 3절의 DDL 과 8절의 SQL 은 합성 데이터로 처음부터 다시 전환까지 실행했다. 남은 확인은 [10절](#10-확인하지-못한-것)에 있다.
+작성: 2026-12-25. **2026-12-27 에 운영으로 옮겼고, 그때부터 수집은 hub 가 직접 한다.** 7절의 webhook 은 hub 에 남아 있지만 보내는 곳이 없다. 이 레포에 있던 수집기는 지웠고 커밋 `46fa9350` 에서 볼 수 있다. 아래의 "수집기" 는 그것을 가리킨다. 화면은 `src/entities/trender` 에 있다. 남은 확인은 [10절](#10-확인하지-못한-것)에 있다.
 
 테이블의 뜻과 바꾸면 안 되는 것은 [hub 데이터 문서](../sites/trender-hub-schema.md), 사이트의 동작은 [trender 문서](../sites/trender.md)에 있다. "지금 trender" 와 "원본" 은 운영 중인 옛 앱과 그 DB 다. 옛 앱의 코드는 이 레포의 커밋 `3ceb6e3` 에서 `apps/trender` 로 볼 수 있다.
 
@@ -585,9 +585,9 @@ ORDER BY s.vendor;
 
 ### 실행하는 곳
 
-GitHub Actions 의 예약 실행(`.github/workflows/trender-collect.yml`)으로 한 시간마다 돌린다. 보내는 코드는 `scripts/trender/webhook.ts` 다.
+2026-12-27 까지의 계획이다. 켠 적이 없다. GitHub Actions 의 예약 실행으로 한 시간마다 돌린다.
 
-- 비밀은 GitHub 의 Environment 두 개(시험, 운영)에 나누어 넣는다. 이름은 [환경변수 문서](../environment.md)에 있다.
+- 비밀은 GitHub 의 Environment 두 개(시험, 운영)에 나누어 넣는다.
 - 예약 실행은 늦게 시작하거나 빠질 수 있다. 한 번 빠져도 다음 실행이 같은 피드를 다시 읽으므로 기사가 사라지지는 않는다.
 - 예약 실행은 기본 브랜치에 있는 워크플로만 돈다. 이 레포의 기본 브랜치는 `dev` 이고, 운영에 보내는 실행은 `prod` 의 코드를 받아 쓴다.
 - 공개 레포는 60일 동안 활동이 없으면 예약 실행이 꺼진다. 꺼지면 `GET /sources/status` 의 시각이 멈춘다.
@@ -652,7 +652,7 @@ GitHub Actions 의 예약 실행(`.github/workflows/trender-collect.yml`)으로 
 - `publishedAt` 은 서버의 지금 시각보다 10분 넘게 앞서면 안 된다. 1000년보다 앞선 값도 거절한다. `0001-01-01` 처럼 값이 없다는 뜻으로 쓰인 날짜이고, 저장하면 목록의 커서가 400 이 된다.
 - 다른 필드는 무시한다. 글자 수는 문자 단위로 센다.
 - 앞선 발행 시각은 시간대를 잘못 붙인 신호다. 받으면 그 기사가 그 시각까지 모든 목록의 맨 위에 남고, 있는 주소는 고치지 않으므로 다시 보내도 바로잡히지 않는다. 고쳐 저장하지 않고 거절한다. 거절한 주소는 저장되지 않으므로 `/ingest/check` 에 계속 새 주소로 나온다.
-- 시간대 표시가 없는 시각을 보내면 모든 항목이 거절된다. 수집기는 `scripts/trender/published-at.ts` 로 시간대를 붙인다.
+- 시간대 표시가 없는 시각을 보내면 모든 항목이 거절된다. 수집기가 시간대를 붙인다.
 - 반쪽만 남은 문자(짝이 없는 서로게이트)가 하나라도 있으면 JSON 을 읽지 못해 요청 전체가 400 이 된다. JavaScript 의 `slice` 가 이모지의 가운데를 자르면 생긴다. 수집기는 보내기 전에 문자열마다 `toWellFormed()` 를 부른다.
 
 처리 순서:
@@ -723,7 +723,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?), ...;
 
 ### 수집기가 계속 맡는 일
 
-hub 는 보낸 것을 저장만 한다. 아래는 `scripts/trender` 가 맡는다. 소스마다의 방법은 [소스 문서](../sites/trender-sources.md)에 있다.
+지금은 hub 의 `src/trender/collect` 가 맡는다. 소스마다의 방법은 [소스 문서](../sites/trender-sources.md)에 있다.
 
 - 발행한 지 14일이 넘은 글을 보내지 않기, provider 마다 한 번에 15개까지
 - 시간대가 없는 날짜를 한국어는 서울, 일본어는 도쿄, 영어는 UTC 로 해석하기
@@ -879,7 +879,7 @@ WHERE NOT EXISTS (
 );
 ```
 
-- provider 목록은 `scripts/trender/providers.ts` 의 20개와 같다. 이전하기 전에 다시 견준다.
+- provider 목록은 [소스 문서](../sites/trender-sources.md)의 20개와 같다. 이전하기 전에 다시 견준다.
 - 기사도 없고 등록된 provider 도 아닌 소스는 옮기지 않는다.
 - 마지막 문장이 넣은 행이 있으면 이름과 주소를 확인한다. 한 번도 수집하지 못한 provider 면 정상이다. 원본의 주소가 달라 짝이 맞지 않은 것이면 새로 넣은 행을 먼저 지우고, 원본 소스의 행에 그 `provider_key` 와 `vendor` 를 붙이고, `trender_import.providers` 의 `value` 를 원본의 주소로 고친다. 지우지 않으면 유일 키 오류가 난다. 4단계의 시간 보정이 `provider_key` 로 행을 고르므로 그 전에 끝낸다.
 

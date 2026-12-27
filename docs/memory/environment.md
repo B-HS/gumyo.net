@@ -64,16 +64,6 @@
 | --- | --- | --- |
 | `LUCK_ALLOWED_ORIGIN` | `/api` 와 `/og` 의 CORS 에 넣는 출처. 끝의 빗금이나 경로가 있어도 출처만 쓴다 | `https://luck.gumyo.net` |
 
-## trender 의 수집
-
-**쓰지 않는다.** hub 가 뉴스를 직접 모은다([결정](../acknowledge/2026-12-27-production-cutover.md)). 워크플로를 지울 때 이 절도 지운다. 사이트가 아니라 GitHub Actions 의 수집 워크플로가 읽는다. `trender-test` 와 `trender-production` Environment 에 따로 넣는다.
-
-| 이름 | 쓰임 | 비웠을 때 |
-| --- | --- | --- |
-| `HUB_API_URL` (secret) | 기사를 받을 hub | 수집이 실패한다. `--dry-run` 에는 필요 없다 |
-| `TRENDER_WEBHOOK_SECRET` (secret) | 요청의 서명 키. 받는 hub 의 값과 같고, 시험과 운영의 값은 달라야 한다 | 위와 같다 |
-| `TRENDER_COLLECT_ENABLED` (저장소 variable) | `1` 이면 예약 수집을 켠다 | 손으로 실행할 때만 돈다 |
-
 ## trip
 
 | 이름 | 쓰임 | 비웠을 때 |
@@ -82,7 +72,7 @@
 
 ## hub 쪽에 필요한 값
 
-hub 가 읽는 이름과 설명은 hub 레포에 있다. 이 앱의 화면이 제대로 나오려면 관리 화면의 주소(`CONSOLE_URL`), 달력 앱이 부르는 주소(`CALDAV_PUBLIC_URL`), 배지 글꼴의 저장 폴더(`FONT_DIRECTORY`), 수집의 서명 키(`TRENDER_WEBHOOK_SECRET`)가 맞아야 한다.
+hub 가 읽는 이름과 설명은 hub 레포에 있다. 이 앱의 화면이 제대로 나오려면 관리 화면의 주소(`CONSOLE_URL`), 달력 앱이 부르는 주소(`CALDAV_PUBLIC_URL`), 배지 글꼴의 저장 폴더(`FONT_DIRECTORY`)가 맞아야 한다.
 
 ## 옛 이름
 
