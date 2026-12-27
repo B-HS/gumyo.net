@@ -5,7 +5,7 @@ import { BLOG_DESCRIPTION, BLOG_NAME } from '@shared/blog/constants/owner'
 type HomeIntroProps = { tagline: string }
 
 export const HomeIntro: FC<HomeIntroProps> = ({ tagline }) => (
-    <div data-slot='home-intro' className='flex flex-col gap-3 bg-card p-4 only:col-span-full sm:p-6'>
+    <div data-slot='home-intro' className='flex flex-col gap-3 bg-card p-4 max-xl:only:col-span-full sm:p-6'>
         <Typography asChild variant='eyebrow' className='font-mono'>
             <p>BLOG</p>
         </Typography>

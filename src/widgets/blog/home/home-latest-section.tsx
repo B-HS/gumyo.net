@@ -1,4 +1,5 @@
 import type { FC } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
 import type { PostListItem } from '@entities/post/post.schema'
 import { PostCard } from '@features/blog/post/post-card'
 import { ARTICLE_LIST_PATH } from '@shared/blog/constants/article-path'
@@ -7,7 +8,7 @@ import { SectionBar } from '@shared/ui/section-bar'
 import { SectionMoreLink } from '@shared/ui/section-more-link'
 import { getHomeLatestRevealClass } from '@widgets/blog/home/get-home-latest-reveal-class'
 import { HomeLatestEmpty } from '@widgets/blog/home/home-latest-empty.client'
-import { HOME_LATEST_COLUMNS_CLASS } from '@widgets/blog/home/home-layout.constant'
+import { HOME_CARD_ROWS_CLASS, HOME_LATEST_COLUMNS_CLASS, HOME_SHARED_ROWS_CLASS } from '@widgets/blog/home/home-layout.constant'
 
 const TITLE_ID = 'home-latest-title'
 
@@ -18,7 +19,7 @@ type HomeLatestSectionProps = {
 }
 
 export const HomeLatestSection: FC<HomeLatestSectionProps> = ({ posts, total, isStackEnd }) => (
-    <section data-slot='home-latest' aria-labelledby={TITLE_ID} className='flex flex-1 flex-col'>
+    <section data-slot='home-latest' aria-labelledby={TITLE_ID} className={cn('flex flex-1 flex-col xl:row-span-full', HOME_SHARED_ROWS_CLASS)}>
         <SectionBar
             eyebrow='LATEST'
             title='최근 글'
@@ -30,14 +31,20 @@ export const HomeLatestSection: FC<HomeLatestSectionProps> = ({ posts, total, is
         {posts.length > 0 ? (
             <LineGrid
                 aria-label='최근 글'
-                className={HOME_LATEST_COLUMNS_CLASS}
-                frameClassName={isStackEnd ? 'border-b border-border' : 'xl:border-b xl:border-border'}>
+                className={cn(HOME_LATEST_COLUMNS_CLASS, 'xl:row-span-full xl:grid-rows-subgrid')}
+                frameClassName={cn(
+                    HOME_CARD_ROWS_CLASS,
+                    HOME_SHARED_ROWS_CLASS,
+                    isStackEnd ? 'border-b border-border' : 'xl:border-b xl:border-border',
+                )}>
                 {posts.map((post, index) => (
                     <PostCard key={post.postId} post={post} className={getHomeLatestRevealClass(index)} />
                 ))}
             </LineGrid>
         ) : (
-            <HomeLatestEmpty />
+            <div className={cn('flex flex-1 flex-col', HOME_CARD_ROWS_CLASS)}>
+                <HomeLatestEmpty />
+            </div>
         )}
     </section>
 )

@@ -9,6 +9,12 @@ export const HOME_LOG_REVEAL_STEPS = [
     { fromIndex: 7, className: 'max-xl:hidden 3xl:hidden' },
 ] as const
 
+export const HOME_ROWS_CLASS = 'xl:grid-rows-[--spacing(9)_repeat(7,auto)_minmax(0,1fr)] xl:gap-y-0'
+export const HOME_SHARED_ROWS_CLASS = 'xl:grid xl:grid-rows-subgrid'
+export const HOME_LEAD_ROWS_CLASS = 'xl:row-span-2 xl:row-start-1'
+export const HOME_CARD_ROWS_CLASS = 'xl:-row-end-1 xl:row-start-2'
+export const HOME_REST_ROWS_CLASS = 'xl:-row-end-1 xl:row-start-3'
+
 export const HOME_LATEST_COLUMNS_CLASS = 'grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 3xl:grid-cols-4 4xl:grid-cols-5'
 
 export const HOME_LATEST_REVEAL_STEPS = [

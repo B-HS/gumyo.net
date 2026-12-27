@@ -31,7 +31,11 @@ export const HomeView: FC<HomeViewProps> = ({ home: { notices, recent, topics, t
             <SiteMain data-page='home'>
                 <HomeLayout
                     tagline={tagline}
-                    notice={notices.data.length > 0 ? <HomeNoticeSection posts={notices.data} total={notices.pagination.total} /> : null}
+                    renderNotice={
+                        notices.data.length > 0
+                            ? (className) => <HomeNoticeSection posts={notices.data} total={notices.pagination.total} className={className} />
+                            : undefined
+                    }
                     latest={
                         <HomeLatestSection posts={recent.data} total={notices.pagination.total + recent.pagination.total} isStackEnd={!hasMore} />
                     }
