@@ -5,6 +5,7 @@ import type { FC } from 'react'
 import '@app/sites/iidx-rank/globals.css'
 import { LOCALES } from '@shared/i18n/locale'
 import { SHARPENING_LABELS } from '@shared/i18n/sharpening-labels'
+import { IIDX_RANK_OG_IMAGE } from '@shared/iidx-rank/constants/og-image'
 import { IIDX_RANK_THEME } from '@shared/iidx-rank/constants/site'
 import { IdentityTransitionProvider } from '@shared/iidx-rank/providers/identity-transition-provider'
 import { createRootMetadata } from '@shared/lib/seo/create-root-metadata'
@@ -19,6 +20,7 @@ export const generateMetadata = async () => {
         locale: await getLocale(),
         title: t('title'),
         description: t('description'),
+        image: IIDX_RANK_OG_IMAGE,
         overrides: { icons: { icon: { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' } } },
     })
 }

@@ -8,6 +8,7 @@ import { boardPostsQueryOptions } from '@entities/iidx-rank/board/board.query-op
 import { getBoardPostList } from '@entities/iidx-rank/board/board.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { CollectionJsonLd } from '@features/iidx-rank/json-ld/collection-json-ld'
+import { IIDX_RANK_OG_IMAGE } from '@shared/iidx-rank/constants/og-image'
 import { parsePageParam } from '@shared/lib/pagination'
 import { createPageMetadata } from '@shared/lib/seo/create-page-metadata'
 import { getQueryClient } from '@shared/query/query-client'
@@ -28,6 +29,7 @@ export const generateMetadata = async ({ searchParams }: BoardListPageProps) => 
         path: getBoardListPathname(page),
         title: page > FIRST_PAGE ? t('seo.boardPagedTitle', { page }) : t('navigation.board'),
         description: t('seo.boardDescription'),
+        image: IIDX_RANK_OG_IMAGE,
     })
 }
 

@@ -16,6 +16,7 @@ import { getMyProfile, getProfile } from '@entities/iidx-rank/profile/profile.se
 import { PageFrame } from '@features/app-shell/page-frame'
 import { HomeJsonLd } from '@features/iidx-rank/json-ld/home-json-ld'
 import { ApiError } from '@shared/api/api-error'
+import { IIDX_RANK_OG_IMAGE } from '@shared/iidx-rank/constants/og-image'
 import { DASHBOARD_BOARD_PAGE } from '@shared/iidx-rank/constants/dashboard'
 import { logLoadFailure } from '@shared/iidx-rank/server/log-load-failure'
 import { createPageMetadata } from '@shared/lib/seo/create-page-metadata'
@@ -107,7 +108,13 @@ const HomePage: FC = () => {
 export const generateMetadata = async () => {
     const [locale, t] = await Promise.all([getLocale(), getTranslations('app')])
 
-    return createPageMetadata('iidx-rank', { locale, path: '/', title: { absolute: t('title') }, description: t('description') })
+    return createPageMetadata('iidx-rank', {
+        locale,
+        path: '/',
+        title: { absolute: t('title') },
+        description: t('description'),
+        image: IIDX_RANK_OG_IMAGE,
+    })
 }
 
 export default HomePage

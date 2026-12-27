@@ -14,6 +14,7 @@ import type { DisplayPreferencesInput } from '@entities/iidx-rank/preferences/pr
 import { displayPreferencesQueryOptions } from '@entities/iidx-rank/preferences/preferences.query-options'
 import { getDisplayPreferences } from '@entities/iidx-rank/preferences/preferences.server'
 import { TableJsonLd } from '@features/iidx-rank/json-ld/table-json-ld'
+import { IIDX_RANK_OG_IMAGE } from '@shared/iidx-rank/constants/og-image'
 import type { CheckerMode } from '@shared/iidx-rank/constants/checker'
 import { DEFAULT_DISPLAY_PREFERENCES } from '@shared/iidx-rank/constants/display'
 import { ANONYMOUS_PREFERENCES_COOKIE_NAME } from '@shared/iidx-rank/constants/site'
@@ -91,6 +92,7 @@ export const generateMetadata = async () => {
         path: TABLE_PATHNAME,
         title: t('navigation.checker'),
         description: t('checker.description'),
+        image: IIDX_RANK_OG_IMAGE,
     })
 }
 

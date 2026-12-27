@@ -14,6 +14,7 @@ import { COMMENT_COMPOSER_CLASS } from '@features/comment/comment-layout.constan
 import { CommentSection } from '@features/comment/comment-section'
 import { BoardPostJsonLd } from '@features/iidx-rank/json-ld/board-post-json-ld'
 import { RichTextContent } from '@features/rich-text/rich-text-content'
+import { IIDX_RANK_OG_IMAGE } from '@shared/iidx-rank/constants/og-image'
 import { SEO_DESCRIPTION_MAX_LENGTH } from '@shared/iidx-rank/constants/seo'
 import { parsePageParam } from '@shared/lib/pagination'
 import { parseRichTextDocument } from '@shared/lib/rich-text/parse-rich-text-document'
@@ -109,7 +110,7 @@ export const generateMetadata = async ({ params }: Pick<BoardPostRouteProps, 'pa
         description:
             truncateText(text, SEO_DESCRIPTION_MAX_LENGTH, { ellipsis: ELLIPSIS }) || t('seo.postFallbackDescription', { author: post.author.name }),
         openGraph: { type: 'article', publishedTime: post.createdAt, modifiedTime: post.updatedAt },
-        ...(imageSource === null ? {} : { image: { url: getAbsoluteUrl('iidx-rank', imageSource) } }),
+        image: imageSource === null ? IIDX_RANK_OG_IMAGE : { url: getAbsoluteUrl('iidx-rank', imageSource) },
     })
 }
 

@@ -74,7 +74,7 @@ test('본문을 그리고 글의 정보로 메타데이터를 만든다', async 
         title: '글 제목',
         description: '큰 제목',
         openGraph: { type: 'article', publishedTime: CREATED_AT, modifiedTime: CREATED_AT },
-        twitter: { card: 'summary' },
+        twitter: { card: 'summary_large_image', images: [{ url: '/og' }] },
     })
     expect(
         readRequests()

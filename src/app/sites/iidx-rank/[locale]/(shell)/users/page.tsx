@@ -6,6 +6,7 @@ import { userListQueryOptions } from '@entities/iidx-rank/profile/profile.query-
 import { getUserList } from '@entities/iidx-rank/profile/profile.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { CollectionJsonLd } from '@features/iidx-rank/json-ld/collection-json-ld'
+import { IIDX_RANK_OG_IMAGE } from '@shared/iidx-rank/constants/og-image'
 import { parsePageParam } from '@shared/lib/pagination'
 import { getProfilePathname } from '@shared/lib/profile-pathname'
 import { createPageMetadata } from '@shared/lib/seo/create-page-metadata'
@@ -61,6 +62,7 @@ export const generateMetadata = async ({ searchParams }: UserListRouteProps) => 
         path: getUserListPathname(page),
         title: page > FIRST_PAGE ? t('seo.usersPagedTitle', { page }) : t('navigation.users'),
         description: t('seo.usersDescription'),
+        image: IIDX_RANK_OG_IMAGE,
     })
 }
 
