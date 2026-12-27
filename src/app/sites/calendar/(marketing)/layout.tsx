@@ -7,6 +7,9 @@ import { PageScrollTools } from '@shared/ui/page-scroll-tools'
 import { SiteMain } from '@shared/ui/site-main'
 import { SiteHeader } from '@widgets/calendar/site-header/site-header'
 
+/** The footer shows the year, so the pages are made again once a day. */
+export const revalidate = 86400
+
 const MarketingLayout: FC<PropsWithChildren> = ({ children }) => (
     <>
         <div className='flex min-h-dvh flex-col'>
