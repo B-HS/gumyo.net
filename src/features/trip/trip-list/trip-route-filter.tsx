@@ -20,6 +20,7 @@ export const TripRouteFilter: FC<TripRouteFilterProps> = ({ routes, value, onCha
     return (
         <OptionSelect
             variant='bar'
+            className='border-s'
             aria-label={t('card.route')}
             options={[
                 { value: ALL_VALUE, label: t('list.filter.allRoutes') },
