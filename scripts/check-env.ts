@@ -5,8 +5,17 @@ export const checkImageEnv = () => {
     if (process.env.IMAGE_DEV_ORIGIN) throw new Error('IMAGE_DEV_ORIGIN 은 로컬 검증에서만 쓴다. 운영 환경에서 지운다')
 }
 
+const ANALYTICS_VALUES: readonly (string | undefined)[] = ['0', '1']
+
+/** Asks for a decision, because without a value the statistics are off and nothing tells. */
+export const checkBlogAnalyticsEnv = () => {
+    if (!ANALYTICS_VALUES.includes(process.env.BLOG_ANALYTICS_ENABLED))
+        throw new Error('BLOG_ANALYTICS_ENABLED 를 적는다. 1 이면 방문 통계를 켜고 0 이면 끈다')
+}
+
 const ENV_CHECKS: readonly EnvCheck[] = [
     { site: '공통', read: checkImageEnv },
+    { site: 'blog', read: checkBlogAnalyticsEnv },
     { site: 'blog', read: async () => (await import('@shared/blog/server/env')).getEnv() },
     { site: 'luck', read: async () => (await import('@shared/luck/server/env')).getLuckEnv() },
 ]
