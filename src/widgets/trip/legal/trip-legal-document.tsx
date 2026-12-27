@@ -1,12 +1,12 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { LegalDocument } from '@features/legal-document/legal-document'
-import { type LegalDocument as LegalDocumentKind, PRIVACY_VERSION, TERMS_VERSION } from '@shared/trip/constants/legal'
+import { CONTACT_EMAIL, type LegalDocument as LegalDocumentKind, PRIVACY_VERSION, TERMS_VERSION } from '@shared/trip/constants/legal'
 
 export type TripLegalDocumentProps = { kind: LegalDocumentKind }
 
-const TERMS_KEYS = ['service', 'account', 'content', 'moderation', 'changes', 'contact'] as const
-const PRIVACY_KEYS = ['collected', 'purpose', 'retention', 'sharing', 'rights', 'contact'] as const
+const TERMS_KEYS = ['service', 'account', 'content', 'moderation', 'changes'] as const
+const PRIVACY_KEYS = ['collected', 'purpose', 'retention', 'sharing', 'rights'] as const
 
 export const TripLegalDocument: FC<TripLegalDocumentProps> = ({ kind }) => {
     const t = useTranslations('legal')
@@ -30,6 +30,9 @@ export const TripLegalDocument: FC<TripLegalDocumentProps> = ({ kind }) => {
                 {paragraphs.map(({ key, text }) => (
                     <p key={key}>{text}</p>
                 ))}
+                <p>
+                    {t(`${kind}.contact`)} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                </p>
             </div>
         </LegalDocument>
     )

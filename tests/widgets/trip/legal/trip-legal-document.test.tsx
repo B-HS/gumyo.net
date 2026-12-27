@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
 import { mockNextIntl } from '@tests/support/next-intl'
-import { type LegalDocument, PRIVACY_VERSION, TERMS_VERSION } from '@shared/trip/constants/legal'
+import { CONTACT_EMAIL, type LegalDocument, PRIVACY_VERSION, TERMS_VERSION } from '@shared/trip/constants/legal'
 import enMessages from '@shared/trip/messages/en.json'
 import jaMessages from '@shared/trip/messages/ja.json'
 import koMessages from '@shared/trip/messages/ko.json'
@@ -38,5 +38,17 @@ describe('TripLegalDocument', () => {
         const { container } = await renderDocument('terms', locale)
 
         expect(container.querySelector('time')?.parentElement?.textContent).toBe(`${label}${formatVersion(TERMS_VERSION, locale)}`)
+    })
+
+    test.each([
+        ['terms', 'ko', '문의: Trip 운영팀'],
+        ['privacy', 'ko', '문의: Trip 운영팀'],
+        ['privacy', 'en', 'Contact: Trip operations team'],
+        ['privacy', 'ja', 'お問い合わせ：Trip運営チーム'],
+    ] as const)('%s 문서의 %s 화면은 문의 이메일로 끝난다', async (kind, locale, label) => {
+        const { container } = await renderDocument(kind, locale)
+
+        expect([...container.querySelectorAll('[data-slot="prose"] p')].at(-1)?.textContent).toBe(`${label} ${CONTACT_EMAIL}`)
+        expect(screen.getByRole('link', { name: CONTACT_EMAIL }).getAttribute('href')).toBe(`mailto:${CONTACT_EMAIL}`)
     })
 })
