@@ -73,7 +73,7 @@
 
 ## 오류 코드
 
-변형의 이름이 그대로 응답의 코드가 된다. 마지막 세 개는 업로드 서버의 것이고 아직 없다.
+변형의 이름이 그대로 응답의 코드가 된다. 마지막 세 개는 블로그의 그림을 받는 주소의 것이고 아직 없다.
 
 | 코드 | 상태 | 쓰는 곳 |
 | --- | --- | --- |
@@ -87,9 +87,9 @@
 | `AI_PROVIDER_NEEDS_REAUTH` | 409 | AI 연결 켜기 |
 | `LAST_ADMIN` | 409 | 역할 변경, 차단, 사용자 삭제 |
 | `CREDENTIAL_LIMIT_EXCEEDED` | 400 | 토큰과 키 발급 |
-| `BLOG_IMAGE_TOO_LARGE` | 413 | 업로드 서버 |
-| `BLOG_IMAGE_INVALID_TYPE` | 422 | 업로드 서버 |
-| `UPLOAD_TOKEN_EXPIRED` | 401 | 업로드 서버 |
+| `BLOG_IMAGE_TOO_LARGE` | 413 | 그림 올리기 |
+| `BLOG_IMAGE_INVALID_TYPE` | 422 | 그림 올리기 |
+| `UPLOAD_TOKEN_EXPIRED` | 401 | 그림 올리기 |
 
 ## 로그인과 공통
 
@@ -233,10 +233,10 @@
 
 ### 요청 기록
 
-- 주소: `GET /api/admin/requests`, `GET /api/logs/purge`
+- 주소: `GET /api/admin/requests`. 오래된 기록은 정기 작업 `api/purge-logs` 가 지운다
 - 권한: `log:read` (admin, operator)
 - 입력: `path`(경로의 일부), `status`(100~599), `failedOnly`, `userId`, `from`, `to`, `page`, `limit`(1~200, 기본 30)
-- 출력: 쪽 목록 `{ id, method, path, statusCode, userId, userEmail, ip, userAgent, durationMs, errorCode, createdAt }`. 정기 정리의 응답에는 `requestLogDeleted` 를 더한다
+- 출력: 쪽 목록 `{ id, method, path, statusCode, userId, userEmail, ip, userAgent, durationMs, errorCode, createdAt }`. 정기 작업의 결과에는 `requestLogDeleted` 가 있다
 - 요청을 1초 또는 200건 단위로 묶어서 기록한다. 화면에는 그만큼 늦게 나온다. 상태 확인, 로그 수신, metrics 수신, Spotify 위젯 조회는 기록하지 않는다.
 - 경로에 든 토큰은 이벤트 로그와 같은 함수로 가리고, 쿼리는 저장하지 않는다.
 - `userEmail` 과 `userAgent` 는 `user:get` 이 있는 사람에게만 채운다.
@@ -407,7 +407,7 @@
 
 ### 지운 블로그 로그의 영구 삭제
 
-- 주소: `GET /api/blog/lifecycle/purge-messages`, `POST /api/blog/lifecycle/purge-messages`
+- 정기 작업 `blog/purge-messages`(`POST /api/jobs/blog/purge-messages`). 켜지 않기로 했다(사용자 결정 2026-12-27)
 - 권한: 정기 작업용 비밀 값
 - 입력: 없음. 보관 기간은 상수로 둔다
 - 출력: `{ messagesDeleted, imagesDeleted }`
@@ -636,16 +636,16 @@
 
 ### 파일의 수정 시각
 
-- 주소: `GET /api/drive/assets/{id}`, `GET /api/drive/assets/{id}/download`, `POST /api/drive/lifecycle/evict-r2`, `POST /api/drive/lifecycle/auto-promote`
+- 주소: `GET /api/drive/assets/{id}`, `GET /api/drive/assets/{id}/download`, 정기 작업 `drive/evict-r2` 와 `drive/auto-promote`
 - 출력: 조회와 보관 위치 이동은 `updated_at` 을 바꾸지 않는다
 
 ### 업로드 준비와 한도
 
-- 주소: `POST /api/drive/assets/prepare`, `GET /api/drive/quota`, `POST /api/drive/assets`, `POST /api/drive/assets/{id}/complete`
-- 권한: 로그인한 본인. 업로드 완료는 업로드 서버의 비밀 값과 업로드 토큰
+- 주소: `POST /api/drive/assets/prepare`, `GET /api/drive/quota`, `POST /api/drive/assets`
+- 권한: 로그인한 본인
 - 입력: 준비 요청의 `mimeType` 이 비어도 받는다. 확장자로 정하고, 모르면 `application/octet-stream` 으로 저장한다
-- 출력: 한도 조회는 `{ used, total, remaining, limits: { maxFileBytes, blockedExtensions } }`. 준비는 원래 응답에 `uploadUrl` 을 더한다. 업로드 서버가 구성되지 않았으면 `uploadUrl` 이 `null` 이다. 크기를 넘으면 413 `DRIVE_FILE_TOO_LARGE`, 같은 파일이 있으면 409 `DRIVE_DUPLICATE_FILE` 에 `error.existing: { assetId, originalName, folderId }` 를 더한다
-- 크기 상한은 업로드 서버와 같은 이름의 환경변수 `MAX_UPLOAD_SIZE_BYTES`(기본 10GiB)로 받는다. Google Drive 가 연결되지 않았으면 100MB 로 낮춘다.
+- 출력: 한도 조회는 `{ used, total, remaining, limits: { maxFileBytes, blockedExtensions } }`. 준비는 원래 응답에 파일을 보낼 `uploadUrl` 을 더한다. 크기를 넘으면 413 `DRIVE_FILE_TOO_LARGE`, 같은 파일이 있으면 409 `DRIVE_DUPLICATE_FILE` 에 `error.existing: { assetId, originalName, folderId }` 를 더한다
+- 크기 상한은 환경변수 `MAX_UPLOAD_SIZE_BYTES`(기본 10GiB)로 받는다. Google Drive 가 연결되지 않았으면 100MB 로 낮춘다.
 - 받지 않는 확장자의 목록을 storage 의 목록과 하나로 맞췄다. 17개이고 `POST /api/drive/assets` 도 같다. 화면은 이 응답의 목록을 쓴다.
 - 비어 있는 형식을 확장자로 정하면 `html`, `htm`, `xhtml` 은 `text/html` 이 되어 422 다.
 - 업로드를 끝낼 때 저장소의 형식을 준비한 형식에 맞춘다. 맞추지 못하면 실패로 기록하고 500 을 준다. 같은 파일을 바로 다시 올릴 수 있다. SVG 와 XML 은 화면에 열리지 않고 저장된다.
@@ -653,7 +653,7 @@
 
 ### 끊긴 업로드 정리와 사용량
 
-- 주소: `GET /api/drive/lifecycle/clean-uploads`, `POST /api/drive/lifecycle/clean-uploads`, `GET /api/drive/quota`, `POST /api/drive/assets/prepare`
+- 주소: `GET /api/drive/quota`, `POST /api/drive/assets/prepare`, 정기 작업 `drive/clean-uploads`
 - 권한: 정리는 정기 작업용 비밀 값, 나머지는 로그인한 본인
 - 출력: 정리는 `{ cleaned }`. 사용량에서 실패한 행과 24시간이 지난 준비 중, 올리는 중 행을 뺀다. 24시간이 지난 올리는 중 행은 목록에서 숨기고 같은 파일을 다시 올릴 수 있게 한다. 정리는 24시간이 지난 실패, 준비 중, 올리는 중 행을 한 번에 500개까지 지운다
 
@@ -823,13 +823,13 @@
 
 ## 아직 만들지 않은 것
 
-- 업로드 서버의 오류 코드: 업로드 서버는 hub 의 다른 브랜치에 있다. 원본 storage 가 `error` 를 문구로 그대로 보이므로 객체로 바꾸지 않는다.
+- 블로그 그림의 오류 코드: 파일 보관함의 실패에는 `code` 가 있지만 그림의 실패는 아직 문구뿐이다.
 - 블로그 로그 한 건: 새 화면이라 시안을 먼저 승인받는다.
 - 내 세션과 메일 제목 목록: "정할 것" 이 정해진 뒤에 한다. 메일 제목은 만들지 않고 폴더별 건수로 대신하는 쪽을 권한다.
 
-### 업로드 서버의 오류 코드
+### 블로그 그림의 오류 코드
 
-- 주소: 업로드 서버의 `POST /upload`, `POST /upload-blog-image`
+- 주소: `POST /upload`, `POST /upload-blog-image`
 - 권한: 업로드 토큰
 - 출력: 실패는 `{ success: false, error: "문구", code: "DRIVE_QUOTA_EXCEEDED" }`. `error` 는 문자열로 두고 최상위에 `code` 를 더한다. 파일 보관함은 hub 가 준 코드를 전달한다. 블로그 그림은 413 `BLOG_IMAGE_TOO_LARGE`, 422 `BLOG_IMAGE_INVALID_TYPE`, 토큰 만료는 401 `UPLOAD_TOKEN_EXPIRED` 다. 성공 응답은 그대로다
 
