@@ -727,7 +727,7 @@
                 },
                 "visit": {
                     "when": "Visiting the site (automatic)",
-                    "what": "Page address, referrer, approximate location, and device, operating system, and browser type, for traffic statistics and performance measurement. See the Vercel entry under Service providers below."
+                    "what": "Requested address, IP address, browser information (user agent), response status, and response time"
                 }
             }
         },
@@ -738,7 +738,7 @@
                 "records": "To store your difficulty table records and show your progress on the home screen and your profile.",
                 "community": "To provide profiles, following, the user list, and the board.",
                 "abuse": "To limit how often sign-in requests, posts, comments, image uploads, and imports can be made, in order to prevent abuse.",
-                "statistics": "To check traffic statistics and page performance."
+                "statistics": "To find failures and abuse, and to check that the service runs reliably."
             }
         },
         "visibility": {
@@ -821,17 +821,17 @@
             "columnRole": "Role",
             "columnData": "Related information",
             "rows": {
-                "vercel": {
-                    "role": "Site hosting, traffic statistics (Web Analytics), and performance measurement (Speed Insights)",
-                    "data": "Requests to the site pass through Vercel. The statistics record the page address, referrer, approximate location, device, operating system, and browser type, and performance metrics. According to the Vercel documentation, visitors are identified by a hash created from the request, the visitor session is discarded after 24 hours, and no third-party cookies are used."
+                "aws": {
+                    "role": "Servers that run the site and its database",
+                    "data": "Requests to the site and the information listed above are processed and stored on servers in Seoul."
                 },
                 "hub": {
                     "role": "GitHub and Google sign-in, database",
                     "data": "Run by the same operator. The account created when you sign in with GitHub or Google, and the account, profile, record, and board data listed above"
                 },
                 "r2": {
-                    "role": "Image file storage",
-                    "data": "Uploaded profile photos and post images"
+                    "role": "Storage for image files and database backups",
+                    "data": "Uploaded profile pictures and images in posts, and database backups (kept for 30 days)"
                 },
                 "socialLogin": {
                     "role": "External sign-in",
@@ -849,7 +849,7 @@
         },
         "retention": {
             "title": "Retention and deletion",
-            "body": "There is currently no feature that automatically deletes account information or records after a set period. A sign-in session is deleted when you sign out and can no longer be used after its expiry time.",
+            "body": "There is currently no feature that automatically deletes account information or records after a set period. A sign-in session is deleted when you sign out and can no longer be used after its expiry time. Access logs are deleted automatically after 90 days, and error logs after up to 180 days. Deleted information may remain in backups for up to 30 days.",
             "self": {
                 "title": "What you can do yourself",
                 "items": {

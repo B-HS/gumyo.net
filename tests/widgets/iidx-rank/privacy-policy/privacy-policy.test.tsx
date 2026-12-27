@@ -23,9 +23,9 @@ const STORED_NAMES = [
 
 describe('개인정보처리방침', () => {
     test.each([
-        { locale: 'ko', messages: ko, date: '시행일: 2026년 12월 26일' },
-        { locale: 'ja', messages: ja, date: '施行日: 2026年12月26日' },
-        { locale: 'en', messages: en, date: 'Effective date: December 26, 2026' },
+        { locale: 'ko', messages: ko, date: '시행일: 2026년 12월 27일' },
+        { locale: 'ja', messages: ja, date: '施行日: 2026年12月27日' },
+        { locale: 'en', messages: en, date: 'Effective date: December 27, 2026' },
     ] as const)('$locale 문서는 제목 하나, 절 11개, 표 3개다', ({ locale, messages, date }) => {
         mockNextIntl(messages, locale)
         render(<PrivacyPolicy />)
@@ -33,7 +33,7 @@ describe('개인정보처리방침', () => {
         expect(screen.getAllByRole('heading', { level: 1 }).map(({ textContent }) => textContent)).toEqual([messages.privacy.title])
         expect(screen.getAllByRole('region')).toHaveLength(11)
         expect(screen.getAllByRole('table')).toHaveLength(3)
-        expect(screen.getByText(date).getAttribute('datetime')).toBe('2026-12-26')
+        expect(screen.getByText(date).getAttribute('datetime')).toBe('2026-12-27')
     })
 
     test('저장 이름 표는 실제로 쓰는 이름을 행 머리글로 적는다', () => {

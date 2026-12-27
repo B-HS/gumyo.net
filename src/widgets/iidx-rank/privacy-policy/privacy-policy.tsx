@@ -59,7 +59,7 @@ const BROWSER_STORAGE_ROWS = [
     { name: DASHBOARD_COMMENTS_SEEN_STORAGE_KEY_PREFIX + PER_ACCOUNT_KEY_SUFFIX, kind: 'localStorage', purpose: 'commentsSeen' },
 ] as const
 const PROVIDER_ROWS = [
-    { key: 'vercel', name: 'Vercel' },
+    { key: 'aws', name: 'Amazon Web Services' },
     { key: 'hub', name: 'gumyo.net' },
     { key: 'r2', name: 'Cloudflare R2' },
     { key: 'socialLogin', name: 'GitHub, Google' },
