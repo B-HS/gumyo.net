@@ -4,7 +4,6 @@ import { ImageIcon } from 'lucide-react'
 import Link from 'next/link'
 import { type FC, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { ImageLightbox } from '@sharpening/core/components/image-lightbox'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
@@ -13,6 +12,7 @@ import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { BarLinkGroup } from '@shared/ui/bar-link-group'
 import { EmptyState } from '@shared/ui/empty-state'
+import { ImageViewer } from '@shared/ui/image-viewer'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
 import { ImageDeleteDialog } from '@widgets/gumyo/image-list/image-delete-dialog.client'
 import { ImageGrid } from '@widgets/gumyo/image-list/image-grid.client'
@@ -144,7 +144,7 @@ export const ImageBrowser: FC<ImageBrowserProps> = ({ query, images, pagination,
                     {renderImages()}
                 </div>
             </ConsolePage>
-            <ImageLightbox
+            <ImageViewer
                 images={images.map(({ id, fullUrl, name }) => ({ id, url: fullUrl, alt: name, caption: name }))}
                 initialIndex={Math.max(openedIndex, 0)}
                 isOpen={openedIndex !== -1}

@@ -1,11 +1,11 @@
 'use client'
 
 import { type FC, useState } from 'react'
-import { ImageLightbox } from '@sharpening/core/components/image-lightbox'
 import { MediaImage } from '@sharpening/core/components/media-image'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import type { getImageSource } from '@shared/lib/image/get-image-source'
+import { ImageViewer } from '@shared/ui/image-viewer'
 
 export type AttachmentImage = { id: string; url: string; name: string; thumbnail?: ReturnType<typeof getImageSource> }
 
@@ -66,7 +66,7 @@ export const AttachmentImages: FC<AttachmentImagesProps> = ({ label, images, ope
                     </li>
                 ))}
             </ul>
-            <ImageLightbox
+            <ImageViewer
                 images={images.map(({ id, url, name }) => ({ id, url, alt: name, caption: hasNames ? name : undefined }))}
                 initialIndex={openIndex ?? 0}
                 isOpen={openIndex !== null}

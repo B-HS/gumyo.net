@@ -2,8 +2,8 @@
 
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { ImageLightbox } from '@sharpening/core/components/image-lightbox'
 import type { DriveAsset } from '@entities/drive/drive.type'
+import { ImageViewer } from '@shared/ui/image-viewer'
 
 export type ImagePreviewProps = {
     asset: DriveAsset
@@ -19,7 +19,7 @@ export const ImagePreview: FC<ImagePreviewProps> = ({ asset, originalUrl, hasOri
     const pendingStatus = hasOriginalFailed ? 'error' : 'loading'
 
     return (
-        <ImageLightbox
+        <ImageViewer
             images={[
                 {
                     id: String(asset.id),
