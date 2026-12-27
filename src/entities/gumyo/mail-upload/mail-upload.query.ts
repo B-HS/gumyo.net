@@ -1,5 +1,5 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
-import { deleteMailUpload, getMailUploadSummary, listMailUploads } from '@entities/gumyo/mail-upload/mail-upload.api'
+import { deleteMailUpload, getMailUploadSummary, listMailUploads, listOwnMailUploads } from '@entities/gumyo/mail-upload/mail-upload.api'
 import type { MailUploadCondition, MailUploadListQuery } from '@entities/gumyo/mail-upload/mail-upload.schema'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
@@ -12,6 +12,12 @@ export const mailUploadListQueryOptions = (query: MailUploadListQuery, request?:
     queryOptions({
         queryKey: CONSOLE_QUERY_KEY.MAIL_UPLOADS.LIST(query),
         queryFn: () => listMailUploads(query, request),
+    })
+
+export const ownMailUploadListQueryOptions = ({ page }: Pick<MailUploadListQuery, 'page'>, request?: HubRequest) =>
+    queryOptions({
+        queryKey: CONSOLE_QUERY_KEY.OWN_MAIL_UPLOADS.LIST({ page }),
+        queryFn: () => listOwnMailUploads({ page }, request),
     })
 
 export const mailUploadSummaryQueryOptions = ({ q, olderThanDays }: MailUploadCondition, request?: HubRequest) =>

@@ -123,6 +123,8 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
                 { label: '이벤트', href: '/admin/logs', permission: 'log:read' },
                 { label: '요청', href: '/admin/logs/requests', permission: 'log:read' },
                 { label: '수집 토큰', href: '/admin/metrics/tokens', permission: 'metrics:read' },
+                { label: '수집 기기', href: '/admin/metrics/devices', permission: 'metrics:read' },
+                { label: '수집 기록', href: '/admin/metrics/logs', permission: 'metrics:read' },
             ],
         },
     ],
@@ -138,6 +140,7 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
             tabs: [
                 { label: '계정', href: '/manage/mail/accounts' },
                 { label: '동기화 기록', href: '/manage/mail/sync' },
+                { label: '올린 첨부', href: '/manage/mail/uploads' },
             ],
         },
         {

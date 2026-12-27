@@ -11,7 +11,8 @@ const { METRICS_DEVICES, METRICS_TOKENS } = CONSOLE_QUERY_KEY
 export const metricsTokensQueryOptions = (request?: HubRequest) =>
     queryOptions({ queryKey: METRICS_TOKENS.ALL, queryFn: () => getMetricsTokens(request) })
 
-export const metricsDevicesQueryOptions = () => queryOptions({ queryKey: METRICS_DEVICES.ALL, queryFn: () => getMetricsDevices() })
+export const metricsDevicesQueryOptions = (request?: HubRequest) =>
+    queryOptions({ queryKey: METRICS_DEVICES.ALL, queryFn: () => getMetricsDevices(request) })
 
 export const useIssueMetricsToken = () => useSecretMutation({ mutationFn: issueMetricsToken, invalidate: [METRICS_TOKENS.ALL] })
 

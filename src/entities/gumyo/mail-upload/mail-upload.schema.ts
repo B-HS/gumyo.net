@@ -14,9 +14,15 @@ const mailUploadSchema = z.object({
     createdAt: isoDateStringSchema,
 })
 
+const ownMailUploadSchema = mailUploadSchema
+    .omit({ userId: true, userEmail: true })
+    .extend({ url: z.string(), mimeType: z.string(), isInline: z.boolean() })
+
 export type MailUpload = z.infer<typeof mailUploadSchema>
+export type OwnMailUpload = z.infer<typeof ownMailUploadSchema>
 
 export const mailUploadListApiSchema = createApiPageSchema(mailUploadSchema)
+export const ownMailUploadListApiSchema = createApiPageSchema(ownMailUploadSchema)
 export const mailUploadSummaryApiSchema = createApiDataSchema(z.object({ count: countSchema, totalBytes: countSchema }))
 export const deletedMailUploadApiSchema = createApiDataSchema(mailUploadSchema.pick({ id: true }))
 

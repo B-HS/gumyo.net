@@ -32,11 +32,19 @@ const createToken = (id: number, alias: string, changes: object = {}) => ({
     ...changes,
 })
 const TOKENS = [createToken(1, '노트북'), createToken(2, '지난 토큰', { expiresAt: PAST }), createToken(3, '버린 토큰', { revokedAt: PAST })]
-const DEVICES = [
-    { deviceId: 'a', tokenId: 1 },
-    { deviceId: 'b', tokenId: 1 },
-    { deviceId: 'c', tokenId: 2 },
-]
+const createDevice = (deviceId: string, tokenId: number) => ({
+    deviceId,
+    tokenId,
+    tokenAlias: 'demo',
+    hostname: null,
+    os: null,
+    arch: null,
+    agentVersion: null,
+    firstSeenAt: PAST,
+    lastSeenAt: PAST,
+    online: false,
+})
+const DEVICES = [createDevice('a', 1), createDevice('b', 1), createDevice('c', 2)]
 
 const respondByDefault = ({ method, path }: HubCall) => {
     if (method === 'POST') return createDataResponse({ id: 9, token: SECRET })

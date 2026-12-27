@@ -14,16 +14,26 @@ const token = {
     createdAt: '2026-12-25T00:30:00.000Z',
 }
 
+const device = {
+    deviceId: 'mac',
+    tokenId: 3,
+    tokenAlias: 'demo',
+    hostname: 'studio',
+    os: 'macOS',
+    arch: 'arm64',
+    agentVersion: '1.2.0',
+    firstSeenAt: '2026-12-25T00:30:00.000Z',
+    lastSeenAt: '2026-12-26T00:30:00.000Z',
+}
+
 afterEach(() => mock.restore())
 
 describe('수집 토큰', () => {
     test('토큰과 기기를 배열로 읽는다', async () => {
-        const calls = stubHub(({ path }) =>
-            createDataResponse(path.endsWith('/tokens') ? [token] : [{ deviceId: 'mac', tokenId: 3, tokenAlias: 'demo', online: true }]),
-        )
+        const calls = stubHub(({ path }) => createDataResponse(path.endsWith('/tokens') ? [token] : [{ ...device, online: true }]))
 
         expect(await getMetricsTokens()).toMatchObject([token])
-        expect(await getMetricsDevices()).toEqual([{ deviceId: 'mac', tokenId: 3 }])
+        expect(await getMetricsDevices()).toEqual([{ ...device, isOnline: true }])
         expect(calls.map(({ path }) => path)).toEqual(['/api/metrics/tokens', '/api/metrics/devices'])
     })
 

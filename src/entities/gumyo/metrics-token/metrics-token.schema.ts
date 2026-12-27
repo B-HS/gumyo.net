@@ -20,8 +20,23 @@ export const metricsTokenSchema = z.object({
 
 export const issuedMetricsTokenSchema = z.object({ id: entityIdSchema, token: z.string().min(1) })
 
-export const metricsDeviceSchema = z.object({ deviceId: z.string(), tokenId: z.number().int() })
+/** What the hub knows of a device from its last report. `isOnline` is false once it has missed several of them. */
+export const metricsDeviceSchema = z
+    .object({
+        deviceId: z.string(),
+        tokenId: z.number().int(),
+        tokenAlias: z.string(),
+        hostname: z.string().nullable(),
+        os: z.string().nullable(),
+        arch: z.string().nullable(),
+        agentVersion: z.string().nullable(),
+        firstSeenAt: isoDateStringSchema,
+        lastSeenAt: isoDateStringSchema,
+        online: z.boolean(),
+    })
+    .transform(({ online, ...device }) => ({ ...device, isOnline: online }))
 
+export type MetricsDevice = z.infer<typeof metricsDeviceSchema>
 export type MetricsToken = z.infer<typeof metricsTokenSchema>
 export type MetricsTokenScope = MetricsToken['scope']
 export type MetricsTokenState = (typeof METRICS_TOKEN_STATES)[number]
