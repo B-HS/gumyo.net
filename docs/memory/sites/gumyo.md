@@ -72,6 +72,8 @@
 | `/admin/messages` | `message:read` | 같음 |
 | `/admin/messages/[messageId]` | `message:read` | 같음 |
 | `/admin/messages/follows` | `message:read` | 같음 |
+| `/admin/metrics/devices` | `metrics:read` | 없음(새 화면) |
+| `/admin/metrics/logs` | `metrics:read` | 없음(새 화면) |
 | `/admin/metrics/tokens` | `metrics:read` | 같음 |
 | `/admin/resumes` | `resume:read` | 같음 |
 | `/admin/resumes/[resumeId]` | `resume:read` | 같음 |
@@ -98,6 +100,7 @@
 | `/manage/login` | 공개 | `/manage/login/logout`, `/manage/login/social/{provider}` |
 | `/manage/mail/accounts` | 로그인 | 같음 |
 | `/manage/mail/accounts/[accountId]` | 로그인 | 없음(새 화면) |
+| `/manage/mail/uploads` | 로그인 | 없음(새 화면) |
 | `/manage/mail/sync` | 로그인 | 같음 |
 | `/manage/resume` | 로그인 | 같음 |
 | `/manage/resume/[resumeId]` | 로그인 | 같음 |
@@ -132,7 +135,9 @@
 
 ## 함정
 
-- **올린 첨부**: `/admin/mail/uploads` 는 이름, 크기, 올린 사람, 시각과 삭제만 보인다. 메일 내용과 파일을 여는 주소는 두지 않는다. 작성 중인 메일이 쓰는 첨부도 지울 수 있어 확인 창에서 알린다.
+- **올린 첨부**: `/admin/mail/uploads` 는 이름, 크기, 올린 사람, 시각과 삭제만 보인다. 메일 내용과 파일을 여는 주소는 두지 않는다. 작성 중인 메일이 쓰는 첨부도 지울 수 있어 확인 창에서 알린다. `/manage/mail/uploads` 는 자기가 올린 것만 보이고 파일을 열 수 있다.
+- **수집 기록**: `/admin/metrics/logs` 의 추이는 기기 하나를 골랐을 때만 나온다. 고를 수 있는 값은 마지막 기록의 내용에서 숫자인 것을 찾아 만든다. 기록은 7일이 지나면 저장소로 옮겨져 이 화면에서 보이지 않는다.
+- **목록의 막대**: 768px 보다 좁으면 검색 칸이 거르기 위의 줄로 간다. 거르기는 켜진 조건이 보이도록 옆으로 밀리므로 한 줄에 두면 검색 칸이 가려진다.
 - **시각**: 화면의 시각은 한국 시각이다. hub 는 시각이 없는 날짜를 UTC 하루로 읽으므로 기간은 `toKstRange` 로 바꿔 보낸다. 일정의 시작과 끝만 예외다. 주인의 시계 값이라 바꾸지 않고 `EventPeriod` 로 보인다.
 - **일정의 끝**: 종일 일정의 끝은 조회 함수가 이미 마지막 날로 바꿔 준다. 화면에서 하루를 더 빼지 않는다.
 - **파일의 조회 수**: 상세를 읽을 때 `isTracked: false` 를 넘긴다. 넘기지 않으면 관리 화면을 여는 것만으로 조회 수가 올라 저장 위치가 바뀐다.

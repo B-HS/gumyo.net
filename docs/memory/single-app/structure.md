@@ -555,5 +555,3 @@ Turbopack 과 webpack 을 Next 16.4.6 의 standalone 빌드로 견주어 Turbopa
 | 정할 것 | 추천 |
 | --- | --- |
 | 이미지를 받을 레지스트리 | ghcr.io 의 비공개 패키지. 사용자가 먼저 비공개로 만들고 이 레포에 쓰기 권한을 준다 |
-
-사이트마다 정할 것은 [알려진 문제](../../quality-assurance/known-issues.md)의 "사용자가 정할 것" 에 있다.

@@ -8,7 +8,7 @@
 - `NEXT_PUBLIC_` 값은 빌드할 때 코드에 들어간다. 바꾸면 이미지를 다시 만든다. 나머지는 따로 적지 않으면 실행할 때 읽으므로 다시 시작하면 바뀐다.
 - 빈 값은 없는 것과 같다. 사이트의 값은 그 사이트가 처음 쓸 때 검사하므로 한 사이트의 누락이 다른 사이트를 막지 않는다.
 - 값의 앞뒤 공백은 공통 함수가 지우지 않는다. 비밀 값이 달라지면 로그인이 풀리고 암호화해 둔 값을 읽지 못한다. 사이트를 옮길 때도 값을 그대로 넣는다.
-- 배포하기 전에 `bun run check:env` 로 blog, luck 의 필수 값과 형식을 검사한다. 선택 값이 빠진 것과 hub 주소가 없는 것은 잡지 못한다.
+- 배포하기 전에 `bun run check:env` 로 blog, luck 의 필수 값과 형식을 검사한다. `BLOG_ANALYTICS_ENABLED` 가 비어 있는 것도 잡는다. 다른 선택 값이 빠진 것과 hub 주소가 없는 것은 잡지 못한다.
 - better-auth 의 클라이언트는 `BETTER_AUTH_URL` 을 스스로 읽는다. 그 이름으로 넣지 않는다.
 
 ## 공통
@@ -49,7 +49,7 @@
 
 | 이름 | 쓰임 | 비웠을 때 |
 | --- | --- | --- |
-| `BLOG_ANALYTICS_ENABLED` | `1` 이면 Google Analytics 와 Tag Manager 를 켠다. 화면을 요청할 때 그리므로 실행 환경에 꼭 넣는다 | 오류 없이 꺼진다. `check:env` 도 알리지 않는다 |
+| `BLOG_ANALYTICS_ENABLED` | `1` 이면 Google Analytics 와 Tag Manager 를 켠다. 화면을 요청할 때 그리므로 실행 환경에 꼭 넣는다 | 화면에는 오류 없이 꺼지고 `check:env` 가 알린다. 끌 때도 `0` 을 적는다 |
 | `BLOG_GOOGLE_SITE_VERIFICATION`, `BLOG_NAVER_SITE_VERIFICATION`, `BLOG_BING_SITE_VERIFICATION` | 검색 엔진의 소유 확인 태그 | 태그를 넣지 않는다 |
 
 ## keyboard-studio
