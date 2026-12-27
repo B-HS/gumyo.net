@@ -257,6 +257,116 @@ describe('그림과 코드', () => {
     })
 })
 
+describe('다른 사이트의 코드', () => {
+    const readBlocks = (container: HTMLElement) =>
+        [...container.querySelectorAll('[data-slot=code-block]')].map((block) => ({
+            head: [...block.querySelectorAll('.font-mono:not(pre)')].map(({ textContent }) => textContent),
+            lines: [...block.querySelectorAll('.whitespace-pre')].map(({ textContent }) => textContent),
+        }))
+    const code = 'const a = 1'
+
+    test.each([
+        ['Qiita', `<div class="code-frame" data-lang="js"><div class="highlight"><pre><code>${code}</code></pre></div></div>`, 'js'],
+        ['Hatena', `<pre class="code lang-js" data-lang="js" data-unlink>${code}</pre>`, 'js'],
+        ['GitHub', `<div class="highlight highlight-source-js"><pre>${code}</pre></div>`, 'js'],
+        ['GitHub 의 셸', `<div class="highlight highlight-source-shell"><pre>${code}</pre></div>`, 'bash'],
+        [
+            'Rouge',
+            `<div class="language-js highlighter-rouge"><div class="highlight"><pre class="highlight"><code>${code}</code></pre></div></div>`,
+            'js',
+        ],
+        ['MDN', `<div class="code-example"><p>js</p><pre class="brush: js notranslate"><code>${code}</code></pre></div>`, 'js'],
+        ['Shiki', `<pre class="shiki" data-language="js"><code>${code}</code></pre>`, 'js'],
+        ['언어를 적지 않은 코드', `<pre class="shiki"><code>${code}</code></pre>`, 'text'],
+    ])('%s 의 언어를 읽는다', (_, html, language) => {
+        const { container } = renderBody(`<p>앞</p>${html}<p>뒤</p>`)
+
+        expect(readBlocks(container)).toEqual([{ head: [language], lines: [code] }])
+        expect(container.querySelector('.text-signal') !== null).toBe(language !== 'text')
+        expect([...container.querySelectorAll('p')].map(({ textContent }) => textContent)).toEqual(['앞', '뒤'])
+    })
+
+    test.each([
+        [`<div class="code-frame" data-lang="js"><div class="code-lang"><span>src/a.js</span></div><div><pre><code>${code}</code></pre></div></div>`],
+        [`<div><div class="code-block-filename-container"><span>src/a.js</span></div><pre class="shiki"><code>${code}</code></pre></div>`],
+    ])('%j 의 파일 이름을 상자의 머리에 옮긴다', (html) => {
+        const { container } = renderBody(html)
+
+        expect(readBlocks(container)).toEqual([{ head: ['js', 'src/a.js'], lines: [code] }])
+        expect(container.querySelector('p') === null).toBe(true)
+    })
+
+    test('복사 버튼의 글자는 지우고 설명은 남긴다', () => {
+        const { container } = renderBody(
+            `<div><a><span>Copy Code</span><span>Copied</span><span>Use a different Browser</span></a><pre><code>${code}</code></pre></div>
+             <div><span>목록 1. 예시</span><pre><code>${code}</code></pre></div>`,
+        )
+
+        expect(readBlocks(container).length).toBe(2)
+        expect([...container.querySelectorAll('p')].map(({ textContent }) => textContent)).toEqual(['목록 1. 예시'])
+    })
+
+    test('줄마다 code 로 나눈 코드를 한 상자에 모은다', () => {
+        const { container } = renderBody('<pre class="shiki"><code>a</code><code>b</code></pre>')
+
+        expect(readBlocks(container)).toEqual([{ head: ['text'], lines: ['a', 'b'] }])
+    })
+})
+
+describe('문장 속 코드까지 pre 로 저장된 옛 본문', () => {
+    const readBody = (html: string) => {
+        const { container } = renderBody(html)
+        return {
+            blocks: [...container.querySelectorAll('[data-slot=code-block] pre')].map(({ textContent }) => textContent),
+            texts: [...container.querySelectorAll('p, li, td, h2')].map(({ textContent }) => textContent),
+            words: [...container.querySelectorAll('code')].filter((word) => !word.closest('pre')).map(({ textContent }) => textContent),
+        }
+    }
+
+    test('목록, 표, 제목 안의 코드를 글자 사이에 둔다', () => {
+        const { blocks, texts, words } = readBody(
+            '<h2>① <pre>await</pre> を忘れる</h2><ul><li><pre>Send</pre> 境界</li></ul><table><tbody><tr><td><pre>spawn</pre> で分離</td></tr></tbody></table>',
+        )
+
+        expect(blocks).toEqual([])
+        expect(words).toEqual(['await', 'Send', 'spawn'])
+        expect(texts).toContain('Send 境界')
+    })
+
+    test.each([
+        ['<p>2024 年に</p><pre>tokio</pre>は安定し、<pre>async-std</pre>との<strong>棲み分け</strong>も進みました。<p>次。</p>'],
+        ['<p>2024 年に</p><pre>tokio</pre><p>は安定し、</p><pre>async-std</pre><p>との<strong>棲み分け</strong>も進みました。</p><p>次。</p>'],
+    ])('%j 의 끊긴 문장을 잇는다', (html) => {
+        expect(readBody(html)).toEqual({
+            blocks: [],
+            texts: ['2024 年にtokioは安定し、async-stdとの棲み分けも進みました。', '次。'],
+            words: ['tokio', 'async-std'],
+        })
+    })
+
+    test('코드로 시작하는 문장을 앞 문장과 섞지 않는다', () => {
+        const { texts, words } = readBody('<p>終わり。</p><p></p><pre>tokio</pre><p>のランタイムです。</p>')
+
+        expect(texts).toEqual(['終わり。', 'tokioのランタイムです。'])
+        expect(words).toEqual(['tokio'])
+    })
+
+    test('여러 줄의 코드와 설명 뒤에 따로 선 한 줄은 상자로 남긴다', () => {
+        const { blocks, texts, words } = readBody('<p>エラー:</p><pre>error[E0277]</pre><p></p><pre>spawn</pre><p>は要求します。</p><pre>a\nb</pre>')
+
+        expect(blocks).toEqual(['1error[E0277]', '1a2b'])
+        expect(words).toEqual(['spawn'])
+        expect(texts).toEqual(['エラー:', 'spawnは要求します。'])
+    })
+
+    test('code 를 구분해 쓴 본문은 그대로 둔다', () => {
+        const { blocks, words } = readBody('<p>먼저 <code>npm</code> 을 쓰고</p><pre>npm i</pre><p>는 설치다</p>')
+
+        expect(blocks).toEqual(['1npm i'])
+        expect(words).toEqual(['npm'])
+    })
+})
+
 test('원문 주소를 넘기면 상대 주소를 절대 주소로 바꾸고 쪽 안의 링크는 그대로 둔다', () => {
     const { content } = renderHtml('<a href="../b">글</a><a href="#c">쪽 안</a><a href="http://[">깨짐</a><img src="/a.png">', {
         labels: LABELS,
