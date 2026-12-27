@@ -16,8 +16,8 @@ const PROFILE_PAGES = ['/sites/trip/[locale]/(shell)/settings/profile', '/sites/
 const AI_PAGES = ['/sites/trip/[locale]/(shell)/settings/ai']
 const SHARE_PAGES = ['/sites/trip/[locale]/(shell)/s/[slug]', '/sites/trip/[locale]/(print)/s/[slug]/print']
 const BODY = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: '본문' }] }] }
-const POST_INPUT = { title: ' 제목 ', body: BODY, tripId: TRIP_ID }
-const POST_VALUES = { title: '제목', body: BODY, tripId: TRIP_ID }
+const POST_INPUT = { title: ' 제목 ', body: BODY, tripId: TRIP_ID, rating: 4 }
+const POST_VALUES = { title: '제목', body: BODY, tripId: TRIP_ID, rating: 4 }
 const PLACE = { id: POST_ID, boardKey: 'free' }
 const LIKE = { count: 1, liked: true }
 const BLOCK = { blockerId: 'user-1', blockedId: SIGNED_UP_USER_ID }
@@ -70,6 +70,13 @@ const CASES: Record<string, ActionCase> = {
     deleteComment: {
         run: () => community.deleteCommentAction(COMMENT_ID),
         request: `DELETE /comments/${COMMENT_ID}`,
+        data: { id: COMMENT_ID, postId: POST_ID },
+        pages: [POST_PAGE],
+    },
+    updateComment: {
+        run: () => community.updateCommentAction(COMMENT_ID, ' 고친 댓글 '),
+        request: `PATCH /comments/${COMMENT_ID}`,
+        body: { body: '고친 댓글' },
         data: { id: COMMENT_ID, postId: POST_ID },
         pages: [POST_PAGE],
     },

@@ -9,6 +9,7 @@ import { PageFrame } from '@features/app-shell/page-frame'
 import { PostHeader } from '@features/board/post-header'
 import { ReactionToggle } from '@features/reaction-toggle/reaction-toggle'
 import { getBoardLabel } from '@features/trip/community/get-board-label'
+import { RatingBadge } from '@features/trip/community/rating-badge'
 import { PostAuthorName } from '@features/trip/post-author/post-author-name'
 import { getPathname, Link } from '@shared/i18n/navigation'
 import type { ContentViewer } from '@shared/lib/content-permission'
@@ -91,6 +92,7 @@ export const PostDetailWidget: FC<PostDetailWidgetProps> = ({ post, viewer, body
                     }
                     facts={
                         <>
+                            <RatingBadge rating={post.rating} />
                             <CountText label={t('counts.view')} value={post.viewCount} />
                             <CountText label={t('counts.like')} value={likeCount} />
                             <CountText label={t('counts.comment')} value={commentCount} />

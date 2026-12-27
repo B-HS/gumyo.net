@@ -20,6 +20,7 @@ const togglePostLikeAction = createAction()
 const [push, refresh] = [mock(), mock()]
 
 mock.module('@entities/trip/community/community.action', () => ({
+    updateCommentAction: mock(),
     deletePostAction,
     togglePostLikeAction,
     acceptCommentAction: mock(),

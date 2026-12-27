@@ -29,12 +29,13 @@ const COMMENTS = [createComment('answer', 'helper'), createComment('reply', 'ask
 const renderList = (props: Partial<ComponentProps<typeof CommentList>> = {}) => {
     const onAction = mock()
     const onReply = mock<(parentId: string, body: string) => Promise<boolean>>(async () => true)
+    const onEdit = mock<(commentId: string, body: string) => Promise<boolean>>(async () => true)
     render(
         <ul>
-            <CommentList comments={COMMENTS} post={POST} viewer={null} onAction={onAction} onReply={onReply} {...props} />
+            <CommentList comments={COMMENTS} post={POST} viewer={null} onAction={onAction} onReply={onReply} onEdit={onEdit} {...props} />
         </ul>,
     )
-    return { onAction, onReply }
+    return { onAction, onEdit, onReply }
 }
 
 const getButtonNames = () => screen.queryAllByRole('button').map((button) => button.getAttribute('aria-label') ?? button.textContent)
@@ -61,13 +62,51 @@ describe('CommentList', () => {
 
     test('질문한 사람은 남의 답변만 채택하고, 답글은 맨 위 댓글에만 단다', async () => {
         const { onAction } = renderList({ viewer: { id: 'asker' } })
-        expect(getButtonNames()).toEqual([`${labels.manage}: helper`, labels.reply, labels.accept, labels.deleteTitle])
+        expect(getButtonNames()).toEqual([`${labels.manage}: helper`, labels.reply, labels.accept, labels.editTitle, labels.deleteTitle])
 
         await press(labels.accept)
         await press(labels.deleteTitle)
         expect(onAction.mock.calls.map(([kind, { id }]) => [kind, id])).toEqual([
             ['accept', 'answer'],
             ['delete', 'reply'],
+        ])
+    })
+
+    test('쓴 사람은 자리에서 고치고, 바꾼 것이 없으면 보내지 않는다', async () => {
+        const { onEdit } = renderList({ viewer: { id: 'asker' } })
+        const type = (value: string) =>
+            act(async () => fireEvent.change(screen.getByRole('textbox', { name: labels.editTitle }), { target: { value } }))
+        await press(labels.editTitle)
+        expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: labels.editTitle }).value).toBe('reply 본문')
+        expect(screen.queryByRole('button', { name: labels.deleteTitle })).toBeNull()
+
+        await press(labels.editSubmit)
+        await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+        expect(onEdit).not.toHaveBeenCalled()
+
+        await press(labels.editTitle)
+        await type(' 고친 답글 ')
+        await press(labels.editSubmit)
+        await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
+        expect(onEdit.mock.calls).toEqual([['reply', '고친 답글']])
+    })
+
+    test('저장하지 못하면 고치던 글이 남고, 취소하면 원래 글로 돌아간다', async () => {
+        renderList({ viewer: { id: 'asker' }, onEdit: async () => false })
+        await press(labels.editTitle)
+        await act(async () => fireEvent.change(screen.getByRole('textbox'), { target: { value: '고친 답글' } }))
+        await press(labels.editSubmit)
+        expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('고친 답글')
+
+        await press(labels.cancel)
+        expect(screen.getByText('reply 본문')).toBeDefined()
+    })
+
+    test('고친 댓글에는 고친 때를 함께 보인다', () => {
+        renderList({ comments: [createComment('old', 'helper'), createComment('new', 'helper', { editedAt: '2026-09-11T05:00:00.000Z' })] })
+
+        expect(screen.getAllByText(ko.community.post.edited).map((time) => time.getAttribute('dateTime') ?? time.getAttribute('datetime'))).toEqual([
+            '2026-09-11T14:00:00+09:00',
         ])
     })
 

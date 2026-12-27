@@ -7,15 +7,21 @@ const ISSUE = {
     PRIVACY_REQUIRED: 'validation.privacyRequired',
 } as const satisfies Record<string, MessageKey>
 
-export const welcomeFormSchema = z.object({
-    username: usernameChangeSchema,
+export const consentFormSchema = z.object({
     acceptTerms: z.boolean().refine((value) => value, ISSUE.TERMS_REQUIRED),
     acceptPrivacy: z.boolean().refine((value) => value, ISSUE.PRIVACY_REQUIRED),
 })
 
+export const welcomeFormSchema = consentFormSchema.extend({ username: usernameChangeSchema })
+
+export type ConsentFormValues = z.infer<typeof consentFormSchema>
 export type WelcomeFormValues = z.infer<typeof welcomeFormSchema>
 
 /** The versions are those of the documents that the page linked to. The hub refuses others than its own. */
-export const welcomeSchema = z.object({ username: usernameChangeSchema, termsVersion: z.string(), privacyVersion: z.string() })
+export const consentSchema = z.object({ termsVersion: z.string(), privacyVersion: z.string() })
+
+export const welcomeSchema = consentSchema.extend({ username: usernameChangeSchema })
+
+export type ConsentInput = z.input<typeof consentSchema>
 
 export type WelcomeInput = z.input<typeof welcomeSchema>

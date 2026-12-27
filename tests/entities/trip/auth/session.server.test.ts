@@ -6,7 +6,16 @@ await withoutDom()
 
 const LOGIN_COOKIE = 'better-auth.session_token=a'
 const VISITOR_ADDRESS = '203.0.113.7'
-const USER = { id: 'user-1', name: '현석', email: 'user@example.test', username: 'hyunseok', image: null, role: 'user', hasProfile: true }
+const USER = {
+    id: 'user-1',
+    name: '현석',
+    email: 'user@example.test',
+    username: 'hyunseok',
+    image: null,
+    role: 'user',
+    hasProfile: true,
+    hasAgreed: true,
+}
 
 const readHeaders = mock(async () => new Headers())
 const redirect = mock((target: { href: string; locale: string }) => {
@@ -54,8 +63,11 @@ test('만료된 쿠키로 열면 보던 주소를 붙여 그 언어의 로그인
     await expect(requireUser()).rejects.toThrow('ja /login?next=%2Fja%2Ftrips%2F1%3Ftab%3Ddays')
 })
 
-test('약관에 동의하지 않은 사람은 보던 주소를 붙여 처음 온 사람의 화면으로 보낸다', async () => {
-    stubHub(() => Response.json({ user: { ...USER, username: null, hasProfile: false } }))
+test.each([
+    ['프로필이 없는 사람', { username: null, hasProfile: false, hasAgreed: false }],
+    ['바뀐 약관에 동의하지 않은 사람', { hasAgreed: false }],
+])('%s 은 보던 주소를 붙여 동의를 받는 화면으로 보낸다', async (_name, values) => {
+    stubHub(() => Response.json({ user: { ...USER, ...values } }))
 
     await expect(requireUser()).rejects.toThrow('ja /welcome?next=%2Fja%2Ftrips%2F1%3Ftab%3Ddays')
 })

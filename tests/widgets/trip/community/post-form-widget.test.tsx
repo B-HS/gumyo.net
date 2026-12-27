@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import * as uploadApi from '@entities/upload/upload.api'
@@ -17,7 +17,7 @@ const POST_ID = '00000000-0000-4000-8020-000000000001'
 const OWN_TRIP = { id: '00000000-0000-4000-8010-000000000001', title: '내 여행' }
 const LINKED_TRIP = { id: '00000000-0000-4000-8010-000000000002', title: '남의 공개 여행', shareSlug: 'local-public', isPublic: true }
 const IMAGE_URL = 'https://cdn.example.com/photo.jpg'
-const { post: labels } = ko.community
+const { post: labels, rating } = ko.community
 const { toolbar } = ko.richEditor
 
 const createBody = (value: string): RichTextDocument => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: value }] }] })
@@ -26,6 +26,7 @@ const createPost = (body: RichTextDocument) => ({
     title: '저장한 글',
     body,
     boardKey: 'free',
+    board: { key: 'free', name: '자유게시판', kind: 'free' as const },
     tripId: LINKED_TRIP.id,
     trip: LINKED_TRIP,
     author: { id: AUTHOR.id },
@@ -49,6 +50,7 @@ mock.module('next/navigation', () => ({
     },
 }))
 mock.module('@entities/trip/community/community.action', () => ({
+    updateCommentAction: mock(),
     createPostAction,
     updatePostAction,
     acceptCommentAction: mock(),
@@ -107,7 +109,7 @@ beforeEach(() => {
 
 describe('글쓰기', () => {
     test('올린 그림과 고른 여행을 담아 글을 만들고 그 글로 간다', async () => {
-        const container = await renderWidget({ mode: 'create', boardKey: 'free', isUploadEnabled: true })
+        const container = await renderWidget({ mode: 'create', board: { key: 'free', kind: 'free' }, isUploadEnabled: true })
         await fillTitle('새 글')
         await act(async () => fireEvent.change(screen.getByRole('combobox', { name: labels.tripLabel }), { target: { value: OWN_TRIP.id } }))
         await pickImage(container)
@@ -119,6 +121,21 @@ describe('글쓰기', () => {
         expect(input).toMatchObject({ boardKey: 'free', title: '새 글', tripId: OWN_TRIP.id })
         expect(JSON.stringify(input.body)).toContain(IMAGE_URL)
         expect(router.push.mock.calls[0]?.[0]).toBe(`/boards/free/${POST_ID}`)
+    })
+
+    test('후기에만 평점이 있고, 고른 평점을 수로 보낸다', async () => {
+        await renderWidget({ mode: 'edit', post: createPost(createBody('본문')), isUploadEnabled: true })
+        expect(screen.queryByRole('combobox', { name: rating.label })).toBeNull()
+        cleanup()
+
+        const post = { ...createPost(createBody('본문')), board: { key: 'review', name: '여행 후기', kind: 'review' as const }, rating: 2 }
+        await renderWidget({ mode: 'edit', post, isUploadEnabled: true })
+        const field = screen.getByRole<HTMLSelectElement>('combobox', { name: rating.label })
+        expect(field.value).toBe('2')
+
+        await act(async () => fireEvent.change(field, { target: { value: '5' } }))
+        await pressSubmit()
+        await waitFor(() => expect(updatePostAction.mock.calls[0]?.[1]).toMatchObject({ rating: 5 }))
     })
 
     test('그림을 올리는 동안 저장을 막고, 실패하면 알리고 본문을 바꾸지 않는다', async () => {
@@ -136,7 +153,7 @@ describe('글쓰기', () => {
     })
 
     test('저장소가 없으면 그림 버튼이 막히고 이유가 본문의 안내로 보인다', async () => {
-        await renderWidget({ mode: 'create', boardKey: 'free', isUploadEnabled: false })
+        await renderWidget({ mode: 'create', board: { key: 'free', kind: 'free' }, isUploadEnabled: false })
         const hint = document.getElementById(getBody().getAttribute('aria-describedby') ?? '')
 
         expect(getButton(toolbar.image).getAttribute('aria-disabled')).toBe('true')
@@ -144,7 +161,7 @@ describe('글쓰기', () => {
     })
 
     test('옛 편집기의 서식과 넣기 버튼이 모두 있다', async () => {
-        await renderWidget({ mode: 'create', boardKey: 'free', isUploadEnabled: true })
+        await renderWidget({ mode: 'create', board: { key: 'free', kind: 'free' }, isUploadEnabled: true })
         Object.values(toolbar).forEach((name) => expect(getButton(name)).toBeDefined())
     })
 })
@@ -170,7 +187,7 @@ describe('글 수정', () => {
         await fillTitle('바꾼 글')
         await pressSubmit()
         await waitFor(() => expect(showError).toHaveBeenCalledTimes(1))
-        expect(updatePostAction.mock.calls).toEqual([[POST_ID, { title: '바꾼 글', body: createBody('본문'), tripId: LINKED_TRIP.id }]])
+        expect(updatePostAction.mock.calls).toEqual([[POST_ID, { title: '바꾼 글', body: createBody('본문'), tripId: LINKED_TRIP.id, rating: null }]])
         expect([getButton(labels.submit).disabled, router.push.mock.calls.length]).toEqual([false, 0])
     })
 

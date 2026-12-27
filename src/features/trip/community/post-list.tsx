@@ -6,6 +6,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { PostListItem } from '@entities/trip/community/community.type'
 import { PostRow, type PostRowProps } from '@features/board/post-row'
 import { BoardBadge } from '@features/trip/community/board-badge'
+import { RatingBadge } from '@features/trip/community/rating-badge'
 import { PostAuthorName } from '@features/trip/post-author/post-author-name'
 import { Link } from '@shared/i18n/navigation'
 import { formatKstDateTime } from '@shared/lib/date'
@@ -49,6 +50,7 @@ export const PostList: FC<PostListProps> = ({ posts, density = 'row', isBoardSho
                         leading={isBoardShown ? <BoardBadge kind={post.boardKind} /> : null}
                         trailing={
                             <>
+                                <RatingBadge rating={post.rating} />
                                 <IconCount label={t('comment')} value={post.commentCount} icon={<MessageSquare />} />
                                 <Timestamp value={post.createdAt} format='date' className='max-sm:hidden' />
                             </>
@@ -80,6 +82,7 @@ export const PostList: FC<PostListProps> = ({ posts, density = 'row', isBoardSho
                                     {t('accepted')}
                                 </Badge>
                             ) : null}
+                            <RatingBadge rating={post.rating} />
                         </>
                     }
                     counts={{

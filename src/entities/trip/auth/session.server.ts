@@ -33,12 +33,12 @@ export const redirectToLogin = () => redirectBefore((nextPath) => createLoginHre
 export const redirectBannedToLogin = () =>
     redirectBefore((nextPath) => `${LOGIN_PATH}${createSearch({ [NEXT_PATH_PARAM]: nextPath, error: BANNED_ERROR_CODE })}`)
 
-/** Leads somebody without a profile to the page that makes one, which leads back to the page of the request. */
+/** Leads somebody without a profile or a current consent to the page that asks for them, which leads back to the page of the request. */
 export const redirectToWelcome = () => redirectBefore((nextPath) => createLoginHref(nextPath, { loginPath: WELCOME_PATH }))
 
-/** Returns the signed-in user. Visitors go to the login page and newcomers without a profile to the welcome page. Both lead back to the page of the request. */
+/** Returns the signed-in user. Visitors go to the login page, and whoever still has to agree to the documents to the welcome page. Both lead back to the page of the request. */
 export const requireUser = async () => {
     const session = await getServerSession()
     if (session === null) return redirectToLogin()
-    return session.user.hasProfile ? session.user : redirectToWelcome()
+    return session.user.hasProfile && session.user.hasAgreed ? session.user : redirectToWelcome()
 }

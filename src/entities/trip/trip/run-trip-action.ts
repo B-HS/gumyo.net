@@ -20,21 +20,21 @@ type TripActionOptions<Schema extends z.ZodType> = {
     onSaved?: (data: z.output<Schema>) => void
 }
 
-const PROFILE_REQUIRED_CODE = 'PROFILE_REQUIRED'
+const WELCOME_CODES: readonly string[] = ['PROFILE_REQUIRED', 'CONSENT_REQUIRED']
 
-const leaveWithoutProfile = (error: unknown) => {
-    if (isApiError(error) && error.code === PROFILE_REQUIRED_CODE) return redirectToWelcome()
+const leaveToWelcome = (error: unknown) => {
+    if (isApiError(error) && WELCOME_CODES.includes(error.code)) return redirectToWelcome()
     throw error
 }
 
-/** Runs a Server Action that the hub carries out. The hub checks the role. A visitor who is not signed in goes to the login page, and one without a profile to the welcome page. */
+/** Runs a Server Action that the hub carries out. The hub checks the role. A visitor who is not signed in goes to the login page, and one without a profile or a current consent to the welcome page. */
 export const runTripAction = <Schema extends z.ZodType>({ createRequest, schema, onSaved }: TripActionOptions<Schema>) =>
     runAction(async () => {
         const { path, ...init } = await createRequest()
         const response = await requestTripChange(path, init)
         if (response.status === HTTP_STATUS.UNAUTHORIZED) return redirectToLogin()
 
-        const data = await parseApiResponse(response, createApiDataSchema(schema)).catch(leaveWithoutProfile)
+        const data = await parseApiResponse(response, createApiDataSchema(schema)).catch(leaveToWelcome)
         onSaved?.(data)
         return data
     })

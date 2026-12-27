@@ -23,6 +23,7 @@ mock.module('@entities/trip/report/report.action', () => ({
     unbanUserAction: mock(),
 }))
 mock.module('@entities/trip/community/community.action', () => ({
+    updateCommentAction: mock(),
     blockUserAction,
     acceptCommentAction: mock(),
     createCommentAction: mock(),

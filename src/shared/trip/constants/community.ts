@@ -2,6 +2,10 @@ export const BOARD_KINDS = ['free', 'qna', 'review'] as const
 export type BoardKind = (typeof BOARD_KINDS)[number]
 
 export const QNA_BOARD_KIND: BoardKind = 'qna'
+export const REVIEW_BOARD_KIND: BoardKind = 'review'
+
+export const RATING_MIN = 1
+export const RATING_MAX = 5
 
 export const BOARD_KEY_MAX_LENGTH = 40
 export const BOARD_KEY_PATTERN = /^[a-z0-9-]+$/
@@ -47,6 +51,10 @@ export const REPORT_KINDS = ['post', 'comment', 'user'] as const
 export const REPORT_REASONS = ['spam', 'harassment', 'obscenity', 'defamation', 'illegal', 'privacy', 'other'] as const
 
 export const REPORT_STATUSES = ['open', 'hidden', 'dismissed', 'banned'] as const
+
+/** What the page of the administrators shows: reports by state, or the posts that were deleted without a report. */
+export const MODERATION_VIEWS = ['open', 'handled', 'removed'] as const
+export type ModerationView = (typeof MODERATION_VIEWS)[number]
 
 export const REPORT_TARGET_ID_MAX_LENGTH = 36
 export const REPORT_MEMO_MAX_LENGTH = 500

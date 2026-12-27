@@ -10,6 +10,7 @@ import { resolveNextPath } from '@shared/lib/login-path'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { HOME_PATH, WELCOME_PATH } from '@shared/trip/constants/route'
 import { AuthLayout } from '@widgets/trip/auth/auth-layout'
+import { ConsentWidget } from '@widgets/trip/auth/consent-widget'
 import { WelcomeWidget } from '@widgets/trip/auth/welcome-widget'
 
 export const generateMetadata = async () => {
@@ -28,12 +29,14 @@ const WelcomePage: FC<PageProps<'/sites/trip/[locale]/welcome'>> = async ({ sear
     if (session === null) return (await readHubSession()) === null ? redirectToLogin() : redirectBannedToLogin()
 
     const nextPath = resolveNextPath(next, { fallback: getPathname({ href: HOME_PATH, locale }), loginPaths: WELCOME_PATHS })
-    if (session.user.hasProfile) {
+    const { hasAgreed, hasProfile } = session.user
+    if (hasProfile && hasAgreed) {
         await acceptInvites()
         redirect(nextPath)
     }
 
-    const t = await getTranslations('auth.welcome')
+    const t = await getTranslations(hasProfile ? 'auth.consent' : 'auth.welcome')
+    const Widget = hasProfile ? ConsentWidget : WelcomeWidget
 
     return (
         <AuthLayout
@@ -44,7 +47,7 @@ const WelcomePage: FC<PageProps<'/sites/trip/[locale]/welcome'>> = async ({ sear
                     {t('footerText')} <Link href={HOME_PATH}>{t('homeLink')}</Link>
                 </>
             }>
-            <WelcomeWidget nextPath={nextPath} />
+            <Widget nextPath={nextPath} />
         </AuthLayout>
     )
 }

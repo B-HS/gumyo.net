@@ -35,6 +35,7 @@ mock.module('@entities/trip/report/report.action', () => ({
     unbanUserAction: actions.unbanUserAction,
 }))
 mock.module('@entities/trip/community/community.action', () => ({
+    updateCommentAction: mock(),
     blockUserAction: actions.blockUserAction,
     unblockUserAction: actions.unblockUserAction,
     acceptCommentAction: mock(),

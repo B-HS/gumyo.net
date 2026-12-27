@@ -9,6 +9,8 @@ import {
     EXPLORE_SORTS,
     PAGE_PARAM,
     POST_TITLE_MAX_LENGTH,
+    RATING_MAX,
+    RATING_MIN,
     REPORT_MEMO_MAX_LENGTH,
     REPORT_KINDS,
     REPORT_REASONS,
@@ -70,14 +72,16 @@ export const postCreateSchema = z.object({
     title: z.string().trim().min(1, ISSUE.TITLE_REQUIRED).max(POST_TITLE_MAX_LENGTH, ISSUE.TITLE_TOO_LONG),
     body: postBodySchema,
     tripId: z.uuid().nullable().default(null),
+    rating: z.number().int().min(RATING_MIN).max(RATING_MAX).nullable().default(null),
 })
 
 export const postUpdateSchema = postCreateSchema.omit({ boardKey: true })
 
-export const commentCreateSchema = z.object({
-    parentId: z.uuid().nullable().default(null),
+export const commentUpdateSchema = z.object({
     body: z.string().trim().min(1, ISSUE.COMMENT_REQUIRED).max(COMMENT_BODY_MAX_LENGTH, ISSUE.COMMENT_TOO_LONG),
 })
+
+export const commentCreateSchema = commentUpdateSchema.extend({ parentId: z.uuid().nullable().default(null) })
 
 export const postSearchSchema = z.object({
     [PAGE_PARAM]: pageSchema,

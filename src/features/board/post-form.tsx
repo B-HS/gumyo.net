@@ -22,7 +22,7 @@ import { joinIds } from '@shared/ui/join-ids'
 import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { UnsavedChangesGuard, type UnsavedChangesGuardProps } from '@shared/ui/unsaved-changes-guard'
 
-export type PostFormValues = { title: string; body: RichTextDocument; option: string | null }
+export type PostFormValues = { title: string; body: RichTextDocument; option: string | null; secondOption?: string | null }
 
 type PostFormLabels = {
     title: string
@@ -43,6 +43,8 @@ export type PostFormProps = {
     labels: PostFormLabels
     titleMaxLength: number
     optionField?: Pick<PostOptionFieldProps, 'label' | 'items'>
+    /** Another choice next to the first, for boards that ask for two. */
+    secondOptionField?: Pick<PostOptionFieldProps, 'label' | 'items'>
     optionBadge?: ReactNode
     bodyHint?: ReactNode
     validateBody: (body: RichTextDocument) => string | null
@@ -69,6 +71,7 @@ const createPostFormSchema = ({ labels, titleMaxLength, validateBody }: Pick<Pos
             if (message !== null) context.addIssue(message)
         }),
         option: z.string().nullable(),
+        secondOption: z.string().nullable().optional(),
     })
 
 /**
@@ -80,6 +83,7 @@ export const PostForm: FC<PostFormProps> = ({
     labels,
     titleMaxLength,
     optionField,
+    secondOptionField,
     optionBadge,
     bodyHint,
     validateBody,
@@ -135,6 +139,7 @@ export const PostForm: FC<PostFormProps> = ({
                 className={cn(
                     'grid shrink-0 gap-4 border-b border-border p-3.5',
                     (optionField || optionBadge) && 'md:grid-cols-[minmax(0,1fr)_var(--sp-dim-sidebar-width)]',
+                    secondOptionField && 'md:grid-cols-[minmax(0,1fr)_10rem_var(--sp-dim-sidebar-width)]',
                 )}>
                 <Controller
                     control={control}
@@ -160,6 +165,15 @@ export const PostForm: FC<PostFormProps> = ({
                         </FormField>
                     )}
                 />
+                {secondOptionField ? (
+                    <Controller
+                        control={control}
+                        name='secondOption'
+                        render={({ field }) => (
+                            <PostOptionField {...secondOptionField} value={field.value ?? null} isDisabled={isLocked} onChange={field.onChange} />
+                        )}
+                    />
+                ) : null}
                 {optionField ? (
                     <Controller
                         control={control}

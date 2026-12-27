@@ -8,4 +8,6 @@ export type CommentContext = {
     post: { authorId: string; boardKind: BoardKind }
     viewer: ContentViewer | null
     onAction: (kind: CommentActionKind, comment: CommentView) => void
+    /** Resolves to whether the new text was saved. */
+    onEdit: (commentId: string, body: string) => Promise<boolean>
 }

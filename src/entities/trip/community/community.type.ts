@@ -6,6 +6,7 @@ import type {
     postLikeSchema,
     postListItemSchema,
     postPageSchema,
+    removedPostPageSchema,
     reportPageSchema,
 } from '@entities/trip/community/community.schema'
 import type { publicUserSchema } from '@entities/trip/trip/trip.schema'
@@ -24,3 +25,5 @@ export type CommentView = z.output<typeof commentListSchema>[number]
 
 export type ReportPage = z.output<typeof reportPageSchema>
 export type ReportView = ReportPage['data'][number]
+
+export type RemovedPost = z.output<typeof removedPostPageSchema>['data'][number]

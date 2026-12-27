@@ -11,11 +11,13 @@ import { mockNextIntl } from '@tests/support/next-intl'
 const labels = ko.auth.welcome
 const router = { push: mock(), refresh: mock() }
 const welcomeAction = mock<(input: unknown) => Promise<unknown>>()
+const renewConsentAction = mock<(input: unknown) => Promise<unknown>>()
 
 mockNextIntl(ko)
 mock.module('next/navigation', () => ({ ...navigation, useRouter: () => router }))
-mock.module('@entities/trip/auth/welcome.action', () => ({ welcomeAction }))
+mock.module('@entities/trip/auth/welcome.action', () => ({ renewConsentAction, welcomeAction }))
 
+const { ConsentWidget } = await import('@widgets/trip/auth/consent-widget')
 const { WelcomeWidget } = await import('@widgets/trip/auth/welcome-widget')
 
 const renderWidget = () => {
@@ -44,6 +46,23 @@ test('화면이 보인 약관의 버전을 보내고 가려던 화면으로 간�
     await waitFor(() => expect(router.push.mock.calls).toEqual([['/en/trips/1']]))
     expect(welcomeAction.mock.calls).toEqual([[{ username: 'haneul', termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION }]])
     expect(queryClient.getQueryState(QUERY_KEY.AUTH.SESSION)?.isInvalidated).toBe(true)
+})
+
+test('바뀐 약관에 다시 동의하면 버전만 보내고 가려던 화면으로 간다', async () => {
+    renewConsentAction.mockResolvedValue({ success: true, data: { hasAgreed: true } })
+    render(<ConsentWidget nextPath='/en/trips/1' />, { wrapper: createQueryWrapper(new QueryClient()) })
+    const submit = () => fireEvent.click(screen.getByRole('button', { name: ko.auth.consent.submit }))
+    submit()
+    expect((await screen.findAllByRole('alert')).map(({ textContent }) => textContent)).toEqual([
+        ko.validation.termsRequired,
+        ko.validation.privacyRequired,
+    ])
+    expect(renewConsentAction).not.toHaveBeenCalled()
+
+    screen.getAllByRole('checkbox').forEach((checkbox) => fireEvent.click(checkbox))
+    submit()
+    await waitFor(() => expect(router.push.mock.calls).toEqual([['/en/trips/1']]))
+    expect(renewConsentAction.mock.calls).toEqual([[{ termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION }]])
 })
 
 test.each([

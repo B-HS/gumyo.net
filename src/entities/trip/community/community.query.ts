@@ -12,6 +12,7 @@ import {
     deletePostAction,
     togglePostLikeAction,
     unblockUserAction,
+    updateCommentAction,
     updatePostAction,
 } from '@entities/trip/community/community.action'
 import { fetchComments, fetchPostLike } from '@entities/trip/community/community.api'
@@ -52,6 +53,17 @@ export const useDeleteComment = (postId: string) => {
     return useToastMutation({
         mutationFn: async (commentId: string) => unwrapActionResult(await runServerAction(() => deleteCommentAction(commentId))),
         successMessage: t('community.toast.commentDeleted'),
+        toErrorMessage: (error) => translateError(t, error),
+        invalidate: [COMMUNITY.COMMENTS(postId)],
+    })
+}
+
+export const useUpdateComment = (postId: string) => {
+    const t = useTranslations()
+    return useToastMutation({
+        mutationFn: async ({ commentId, body }: { commentId: string; body: string }) =>
+            unwrapActionResult(await runServerAction(() => updateCommentAction(commentId, body))),
+        successMessage: t('community.toast.commentUpdated'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [COMMUNITY.COMMENTS(postId)],
     })

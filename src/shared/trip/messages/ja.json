@@ -90,6 +90,13 @@
             "SOCIAL_ACCOUNT_NOT_LINKED": "同じメールアドレスのアカウントがあります。以前と同じ方法でログインしてください。",
             "COOKIES_BLOCKED": "ログインを完了できませんでした。ブラウザがCookieをブロックしていないか確認して、もう一度お試しください。",
             "BANNED_USER": "利用が停止されたアカウントです。"
+        },
+        "consent": {
+            "cardTitle": "規約が変わりました",
+            "cardDescription": "新しい利用規約とプライバシーポリシーを確認し、同意すると続けて利用できます。",
+            "footerText": "同意しなくても旅行と投稿は閲覧できます。",
+            "homeLink": "見てみる",
+            "submit": "同意して続ける"
         }
     },
     "legal": {
@@ -218,7 +225,10 @@
             "emptyDescription": "最初のコメントを残してください。",
             "signInDescription": "ログインするとコメントと返信を書けます。",
             "manage": "コメントの管理",
-            "tooLong": "{max}文字を超えています。"
+            "tooLong": "{max}文字を超えています。",
+            "editTitle": "コメントを編集",
+            "editSubmit": "保存",
+            "editSubmitting": "保存中…"
         },
         "report": {
             "reasonPlaceholder": "理由を選択してください。",
@@ -288,7 +298,7 @@
         },
         "admin": {
             "title": "通報管理",
-            "description": "処理待ちの通報です。",
+            "description": "未処理の通報を処理し、処理済みの通報と削除した投稿を元に戻します。",
             "total": "全{count}件",
             "empty": "処理待ちの通報はありません",
             "loading": "通報を読み込み中…",
@@ -304,7 +314,21 @@
             "suspend": "利用停止",
             "suspendTitle": "利用停止",
             "suspendDescription": "{name} さんはログインできなくなります。",
-            "undo": "元に戻す"
+            "undo": "元に戻す",
+            "emptyHandled": "処理した通報はありません",
+            "emptyRemoved": "管理者が削除した投稿はありません",
+            "views": {
+                "aria": "表示する一覧",
+                "open": "未処理",
+                "handled": "処理済み",
+                "removed": "削除した投稿"
+            },
+            "statuses": {
+                "open": "未処理",
+                "hidden": "非表示",
+                "dismissed": "却下",
+                "banned": "利用停止"
+            }
         },
         "toast": {
             "commentCreated": "コメントを投稿しました。",
@@ -320,7 +344,15 @@
             "blocked": "ユーザーをブロックしました。",
             "unblocked": "ユーザーのブロックを解除しました。",
             "suspended": "利用を停止しました。",
-            "unsuspended": "利用停止を解除しました。"
+            "unsuspended": "利用停止を解除しました。",
+            "commentUpdated": "コメントを編集しました。",
+            "reportReopened": "処理を取り消しました。"
+        },
+        "rating": {
+            "label": "評価",
+            "none": "評価なし",
+            "option": "{rating}点",
+            "value": "評価 {max}点中{rating}点"
         }
     },
     "ai": {

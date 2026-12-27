@@ -37,6 +37,7 @@ mock.module('@shared/i18n/navigation', () => ({
 }))
 mock.module('@entities/trip/profile/profile.action', () => ({ updateProfileAction, changeUsernameAction }))
 mock.module('@entities/trip/community/community.action', () => ({
+    updateCommentAction: mock(),
     unblockUserAction,
     acceptCommentAction: mock(),
     blockUserAction: mock(),

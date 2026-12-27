@@ -72,9 +72,9 @@ const createPage = (requestedPage: number): ReportPage => {
     return { data: reports.slice(page - 1, page), pagination: createPagination({ page, limit: PAGE_SIZE, total: reports.length }) }
 }
 
-const respond = mock(async (url: string) =>
-    Response.json(createSuccessBody(createPage(Number(new URL(url, 'http://trip.test').searchParams.get('page'))))),
-)
+const respondWithPage = async (url: string) =>
+    Response.json(createSuccessBody(createPage(Number(new URL(url, 'http://trip.test').searchParams.get('page')))))
+const respond = mock(respondWithPage)
 
 const renderWidget = (initialPage = 1) => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
@@ -91,7 +91,8 @@ const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('butto
 
 beforeEach(() => {
     reports = [createReport('first'), createReport('second')]
-    respond.mockClear()
+    respond.mockReset()
+    respond.mockImplementation(respondWithPage)
     globalThis.fetch = Object.assign(async (input: RequestInfo | URL) => respond(input instanceof Request ? input.url : String(input)), {
         preconnect: originalFetch.preconnect,
     })
@@ -181,6 +182,55 @@ describe('AdminReportsWidget', () => {
 
         expect(within(sheet).getByText('first 메모')).toBeDefined()
         expect(within(sheet).getByRole('link', { name: labels.openTarget }).getAttribute('href')).toBe('/boards/free/post-first')
+    })
+
+    test('처리한 신고를 나중에도 되돌린다', async () => {
+        const hidden = {
+            ...createReport('hidden'),
+            status: 'hidden',
+            targetState: 'deleted',
+            targetHref: null,
+            handledAt: '2026-09-12T00:00:00.000Z',
+        }
+        let handled = [hidden]
+        respond.mockImplementation(async (url) => {
+            const isHandled = new URL(url, 'http://trip.test').searchParams.get('status') === 'handled'
+            const data = isHandled ? handled : reports
+            return Response.json(createSuccessBody({ data, pagination: createPagination({ page: 1, limit: PAGE_SIZE, total: data.length }) }))
+        })
+        actions.reopenReportAction.mockImplementation(async (id) => {
+            handled = []
+            return { success: true, data: { id, status: 'open' } }
+        })
+        renderWidget()
+        fireEvent.click(screen.getByRole('radio', { name: labels.views.handled }))
+
+        expect(await screen.findByText('hidden 글')).toBeDefined()
+        expect(screen.getByText(labels.statuses.hidden)).toBeDefined()
+        press(`${labels.undo}: hidden 글`)
+        expect(await screen.findByText(labels.emptyHandled)).toBeDefined()
+        expect(actions.reopenReportAction.mock.calls).toEqual([['hidden']])
+        expect(showSuccess.mock.calls.at(-1)?.[0]).toBe(ko.community.toast.reportReopened)
+    })
+
+    test('신고 없이 지운 글을 나중에도 되돌린다', async () => {
+        const post = { id: 'post-9', title: '지운 글', excerpt: '본문', boardKey: 'free', removedAt: '2026-09-12T00:00:00.000Z' }
+        let removed = [{ ...post, author: createReport('first').reporter }]
+        respond.mockImplementation(async (url) => {
+            const data = url.includes('/api/admin/posts/removed') ? removed : reports
+            return Response.json(createSuccessBody({ data, pagination: createPagination({ page: 1, limit: PAGE_SIZE, total: data.length }) }))
+        })
+        restorePostAction.mockImplementation(async (id) => {
+            removed = []
+            return { success: true, data: { id } }
+        })
+        renderWidget()
+        fireEvent.click(screen.getByRole('radio', { name: labels.views.removed }))
+        expect(await screen.findByText('지운 글', { selector: 'span' })).toBeDefined()
+
+        press(`${labels.undo}: 지운 글`)
+        expect(await screen.findByText(labels.emptyRemoved)).toBeDefined()
+        expect(restorePostAction.mock.calls).toEqual([['post-9']])
     })
 
     test('신고가 없으면 빈 안내를 보인다', () => {

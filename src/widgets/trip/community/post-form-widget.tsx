@@ -15,19 +15,21 @@ import { PostForm, type PostFormValues } from '@features/board/post-form'
 import type { RichTextImageUpload } from '@features/rich-text/rich-text-editor.type'
 import { Link, useRouter } from '@shared/i18n/navigation'
 import { EMPTY_RICH_TEXT_DOCUMENT, type RichTextDocument } from '@shared/lib/rich-text/rich-text-document'
-import { POST_TITLE_MAX_LENGTH } from '@shared/trip/constants/community'
+import { POST_TITLE_MAX_LENGTH, RATING_MAX, RATING_MIN, REVIEW_BOARD_KIND } from '@shared/trip/constants/community'
 import { BOARDS_PATH } from '@shared/trip/constants/route'
 import { UPLOAD_RULE } from '@shared/trip/constants/upload'
 import { translateMessage } from '@shared/trip/lib/message-key'
 
 export type PostFormWidgetProps = { isUploadEnabled: boolean } & (
-    { mode: 'create'; boardKey: Board['key'] } | { mode: 'edit'; post: Pick<PostDetail, 'id' | 'title' | 'body' | 'boardKey' | 'tripId' | 'trip'> }
+    | { mode: 'create'; board: Pick<Board, 'key' | 'kind'> }
+    | { mode: 'edit'; post: Pick<PostDetail, 'id' | 'title' | 'body' | 'board' | 'tripId' | 'trip' | 'rating'> }
 )
 
 const UPLOAD_KIND = 'post'
 const NO_POST_ID = ''
 const NO_LABEL = ''
-const EMPTY_VALUES: PostFormValues = { title: '', body: EMPTY_RICH_TEXT_DOCUMENT, option: null }
+const EMPTY_VALUES: PostFormValues = { title: '', body: EMPTY_RICH_TEXT_DOCUMENT, option: null, secondOption: null }
+const RATINGS = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, index) => RATING_MAX - index)
 const REJECT_MESSAGE = {
     type: IMAGE_FILE_ISSUE_MESSAGE.unsupportedType,
     size: IMAGE_FILE_ISSUE_MESSAGE.tooLarge,
@@ -39,7 +41,8 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
     const t = useTranslations()
     const router = useRouter()
     const post = props.mode === 'edit' ? props.post : null
-    const boardPath = `${BOARDS_PATH}/${props.mode === 'edit' ? props.post.boardKey : props.boardKey}`
+    const board = props.mode === 'edit' ? props.post.board : props.board
+    const boardPath = `${BOARDS_PATH}/${board.key}`
     const { data: trips = [] } = useTripList()
     const { mutateAsync: uploadImage } = useUploadImage(UPLOAD_KIND)
     const { mutateAsync: createPost } = useCreatePost()
@@ -67,11 +70,11 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
         }
     }
 
-    const handleSubmit = async ({ title, body, option }: PostFormValues) => {
-        const values = { title, body, tripId: option }
+    const handleSubmit = async ({ title, body, option, secondOption }: PostFormValues) => {
+        const values = { title, body, tripId: option, rating: secondOption ? Number(secondOption) : null }
 
         try {
-            const saved = props.mode === 'edit' ? await updatePost(values) : await createPost({ ...values, boardKey: props.boardKey })
+            const saved = props.mode === 'edit' ? await updatePost(values) : await createPost({ ...values, boardKey: board.key })
             router.push(`${BOARDS_PATH}/${saved.boardKey}/${saved.id}`)
             return true
         } catch {
@@ -85,7 +88,11 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
             description={t('community.post.formDescription')}>
             <div className='flex min-w-0 grow flex-col md:h-0 md:min-h-96'>
                 <PostForm
-                    defaultValues={post ? { title: post.title, body: post.body, option: post.tripId } : EMPTY_VALUES}
+                    defaultValues={
+                        post
+                            ? { title: post.title, body: post.body, option: post.tripId, secondOption: post.rating?.toString() ?? null }
+                            : EMPTY_VALUES
+                    }
                     labels={{
                         title: t('community.post.titleLabel'),
                         titleRequired: t('validation.titleRequired'),
@@ -108,6 +115,20 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
                         label: t('community.post.tripLabel'),
                         items: [{ value: null, label: t('community.post.tripPlaceholder') }, ...tripItems],
                     }}
+                    secondOptionField={
+                        board.kind === REVIEW_BOARD_KIND
+                            ? {
+                                  label: t('community.rating.label'),
+                                  items: [
+                                      { value: null, label: t('community.rating.none') },
+                                      ...RATINGS.map((rating) => ({
+                                          value: String(rating),
+                                          label: t('community.rating.option', { rating }),
+                                      })),
+                                  ],
+                              }
+                            : undefined
+                    }
                     bodyHint={isUploadEnabled ? undefined : t('richEditor.uploadDisabled')}
                     validateBody={validateBody}
                     editor={{

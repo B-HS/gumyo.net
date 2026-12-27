@@ -90,6 +90,13 @@
             "SOCIAL_ACCOUNT_NOT_LINKED": "같은 이메일을 쓰는 계정이 있습니다. 전에 로그인한 방법으로 로그인해 주세요.",
             "COOKIES_BLOCKED": "로그인을 마치지 못했습니다. 브라우저가 쿠키를 막고 있는지 확인하고 다시 시도해 주세요.",
             "BANNED_USER": "이용이 정지된 계정입니다."
+        },
+        "consent": {
+            "cardTitle": "약관이 바뀌었습니다",
+            "cardDescription": "바뀐 약관과 개인정보 처리방침을 확인하고 동의하면 이어서 쓸 수 있습니다.",
+            "footerText": "동의하지 않아도 여행과 글을 볼 수 있습니다.",
+            "homeLink": "둘러보기",
+            "submit": "동의하고 계속하기"
         }
     },
     "legal": {
@@ -218,7 +225,10 @@
             "emptyDescription": "첫 댓글을 남겨 주세요.",
             "signInDescription": "로그인하면 댓글과 답글을 쓸 수 있습니다.",
             "manage": "댓글 관리",
-            "tooLong": "{max}자를 넘었습니다."
+            "tooLong": "{max}자를 넘었습니다.",
+            "editTitle": "댓글 수정",
+            "editSubmit": "저장",
+            "editSubmitting": "저장 중…"
         },
         "report": {
             "reasonPlaceholder": "사유를 선택해 주세요.",
@@ -288,7 +298,7 @@
         },
         "admin": {
             "title": "신고 관리",
-            "description": "처리 대기 중인 신고입니다.",
+            "description": "처리할 신고를 보고, 처리한 신고와 지운 글을 되돌립니다.",
             "total": "전체 {count}건",
             "empty": "처리 대기 중인 신고가 없습니다",
             "loading": "신고를 불러오는 중입니다.",
@@ -304,7 +314,21 @@
             "suspend": "이용 정지",
             "suspendTitle": "이용 정지",
             "suspendDescription": "{name} 님이 로그인할 수 없게 됩니다.",
-            "undo": "되돌리기"
+            "undo": "되돌리기",
+            "emptyHandled": "처리한 신고가 없습니다",
+            "emptyRemoved": "관리자가 지운 글이 없습니다",
+            "views": {
+                "aria": "볼 목록",
+                "open": "대기",
+                "handled": "처리함",
+                "removed": "지운 글"
+            },
+            "statuses": {
+                "open": "대기",
+                "hidden": "숨김",
+                "dismissed": "기각",
+                "banned": "이용 정지"
+            }
         },
         "toast": {
             "commentCreated": "댓글을 남겼습니다.",
@@ -320,7 +344,15 @@
             "blocked": "사용자를 차단했습니다.",
             "unblocked": "사용자 차단을 해제했습니다.",
             "suspended": "이용을 정지했습니다.",
-            "unsuspended": "이용 정지를 해제했습니다."
+            "unsuspended": "이용 정지를 해제했습니다.",
+            "commentUpdated": "댓글을 수정했습니다.",
+            "reportReopened": "처리를 되돌렸습니다."
+        },
+        "rating": {
+            "label": "평점",
+            "none": "평점 없음",
+            "option": "{rating}점",
+            "value": "평점 {max}점 중 {rating}점"
         }
     },
     "ai": {

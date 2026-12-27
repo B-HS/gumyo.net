@@ -38,7 +38,7 @@ const NewPostPage: FC<NewPostPageProps> = async ({ params }) => {
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>
-            <PostFormWidget mode='create' boardKey={board.key} isUploadEnabled={isUploadEnabled} />
+            <PostFormWidget mode='create' board={{ key: board.key, kind: board.kind }} isUploadEnabled={isUploadEnabled} />
         </HydrationBoundary>
     )
 }

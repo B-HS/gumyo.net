@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { type FC, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { useAcceptComment, useComments, useCreateComment, useDeleteComment } from '@entities/trip/community/community.query'
+import { useAcceptComment, useComments, useCreateComment, useDeleteComment, useUpdateComment } from '@entities/trip/community/community.query'
 import type { CommentView, PostDetailView } from '@entities/trip/community/community.type'
 import { CommentForm } from '@features/comment/comment-form'
 import { CommentSection } from '@features/comment/comment-section'
@@ -52,6 +52,7 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ post, viewer }) => {
     const router = useRouter()
     const commentsQuery = useComments(post.id)
     const createComment = useCreateComment(post.id)
+    const updateComment = useUpdateComment(post.id)
     const deleteComment = useDeleteComment(post.id)
     const acceptComment = useAcceptComment(post.id)
 
@@ -137,6 +138,7 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ post, viewer }) => {
                         viewer={viewer}
                         onAction={openOverlay}
                         onReply={saveComment}
+                        onEdit={(commentId, body) => isDone(updateComment.mutateAsync({ commentId, body }))}
                     />
                 ) : null}
             </CommentSection>

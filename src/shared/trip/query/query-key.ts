@@ -23,6 +23,8 @@ export const TRIP_QUERY_KEY = {
     REPORT: {
         ALL: ['trip', 'report'],
         LIST: (page: number) => ['trip', 'report', 'list', page] as const,
+        HANDLED: (page: number) => ['trip', 'report', 'handled', page] as const,
+        REMOVED_POSTS: (page: number) => ['trip', 'report', 'removed-posts', page] as const,
     },
     AI: {
         ALL: ['trip', 'ai'],

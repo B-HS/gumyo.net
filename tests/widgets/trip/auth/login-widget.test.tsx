@@ -6,9 +6,9 @@ import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 import type { LoginWidgetProps } from '@widgets/trip/auth/login-widget'
 
-type Session = { user: { id: string; hasProfile: boolean } } | null
+type Session = { user: { id: string; hasProfile: boolean; hasAgreed: boolean } } | null
 
-const { errors, login: labels, welcome } = ko.auth
+const { consent, errors, login: labels, welcome } = ko.auth
 const ORIGIN = window.location.origin
 
 const getServerSession = mock<() => Promise<Session>>()
@@ -29,6 +29,7 @@ mock.module('@entities/trip/auth/session.server', () => ({ getServerSession, red
 mock.module('@entities/auth/session.server', () => ({ readHubSession: async () => null }))
 mock.module('@entities/trip/trip/trip.server', () => ({ acceptInvites: async () => {} }))
 mock.module('@widgets/trip/auth/welcome-widget', () => ({ WelcomeWidget: ({ nextPath }: { nextPath: string }) => <p>{`next ${nextPath}`}</p> }))
+mock.module('@widgets/trip/auth/consent-widget', () => ({ ConsentWidget: ({ nextPath }: { nextPath: string }) => <p>{`agree ${nextPath}`}</p> }))
 
 const { LoginWidget } = await import('@widgets/trip/auth/login-widget')
 const { default: LoginPage } = await import('@app/sites/trip/[locale]/(public)/login/page')
@@ -119,10 +120,10 @@ describe('로그인 page', () => {
     })
 
     test('세션이 있으면 홈으로, 프로필이 없으면 처음 온 사람의 화면으로 보낸다', async () => {
-        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: true } }))
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: true, hasAgreed: true } }))
         await expect(LoginPage(createPageProps({ next: '/trips' }))).rejects.toThrow(/redirect \/$/)
 
-        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: false } }))
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: false, hasAgreed: false } }))
         await expect(LoginPage(createPageProps({ next: '/trips' }))).rejects.toThrow('redirect /welcome?next=%2Ftrips')
     })
 
@@ -148,15 +149,23 @@ describe('처음 온 사람의 page', () => {
     })
 
     test('프로필이 있으면 묻지 않고 가려던 화면으로 보낸다', async () => {
-        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: true } }))
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: true, hasAgreed: true } }))
 
         await expect(WelcomePage(createPageProps({ next: '/en/trips/1?day=2' }))).rejects.toThrow('redirect /en/trips/1?day=2')
         await expect(WelcomePage(createPageProps({ next: '//evil.example' }))).rejects.toThrow(/redirect \/$/)
         await expect(WelcomePage(createPageProps({ next: '/ja/welcome?next=/a' }))).rejects.toThrow(/redirect \/$/)
     })
 
+    test('프로필이 있어도 바뀐 약관에 동의하지 않았으면 다시 묻는다', async () => {
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: true, hasAgreed: false } }))
+        render(await WelcomePage(createPageProps({ next: '/trips/1' })))
+
+        expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(consent.cardTitle)
+        expect(screen.getByText('agree /trips/1')).toBeTruthy()
+    })
+
     test('프로필이 없으면 폼과 둘러보기 링크가 나온다', async () => {
-        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: false } }))
+        getServerSession.mockImplementation(async () => ({ user: { id: 'user-1', hasProfile: false, hasAgreed: false } }))
         render(await WelcomePage(createPageProps({ next: '/trips/1' })))
 
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(welcome.cardTitle)

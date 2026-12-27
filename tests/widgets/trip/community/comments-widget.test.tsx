@@ -22,6 +22,7 @@ const actions = {
 const refresh = mock()
 
 mock.module('@entities/trip/community/community.action', () => ({
+    updateCommentAction: mock(),
     ...actions,
     createPostAction: mock(),
     deletePostAction: mock(),

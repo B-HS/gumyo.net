@@ -1,9 +1,10 @@
 'use server'
 
-import { deletedCommentSchema, postLikeSchema, savedBlockSchema, savedPostSchema } from '@entities/trip/community/community.schema'
+import { commentPlaceSchema, postLikeSchema, savedBlockSchema, savedPostSchema } from '@entities/trip/community/community.schema'
 import {
     commentCreateSchema,
     commentIdSchema,
+    commentUpdateSchema,
     likeFlagSchema,
     postCreateSchema,
     postIdSchema,
@@ -68,7 +69,18 @@ export const createCommentAction = async (postId: string, input: CommentCreateIn
 export const deleteCommentAction = async (commentId: string) =>
     runTripAction({
         createRequest: () => ({ method: 'DELETE', path: `/comments/${commentIdSchema.parse(commentId)}` }),
-        schema: deletedCommentSchema,
+        schema: commentPlaceSchema,
+        onSaved: revalidatePost,
+    })
+
+export const updateCommentAction = async (commentId: string, body: string) =>
+    runTripAction({
+        createRequest: () => ({
+            method: 'PATCH',
+            path: `/comments/${commentIdSchema.parse(commentId)}`,
+            body: commentUpdateSchema.parse({ body }),
+        }),
+        schema: commentPlaceSchema,
         onSaved: revalidatePost,
     })
 

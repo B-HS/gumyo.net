@@ -3,7 +3,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { fetchOpenReports } from '@entities/trip/community/community.api'
+import { fetchHandledReports, fetchOpenReports, fetchRemovedPosts } from '@entities/trip/community/community.api'
 import type { ReportCreateInput } from '@entities/trip/community/community.validate'
 import {
     banReportedUserAction,
@@ -26,6 +26,12 @@ const CHANGED_KEYS = [TRIP_QUERY_KEY.REPORT.ALL, TRIP_QUERY_KEY.COMMUNITY.ALL]
 export const openReportsQueryOptions = (page: number) =>
     queryOptions({ queryKey: TRIP_QUERY_KEY.REPORT.LIST(page), queryFn: () => fetchOpenReports(page) })
 
+export const handledReportsQueryOptions = (page: number) =>
+    queryOptions({ queryKey: TRIP_QUERY_KEY.REPORT.HANDLED(page), queryFn: () => fetchHandledReports(page) })
+
+export const removedPostsQueryOptions = (page: number) =>
+    queryOptions({ queryKey: TRIP_QUERY_KEY.REPORT.REMOVED_POSTS(page), queryFn: () => fetchRemovedPosts(page) })
+
 export const useSubmitReport = () => {
     const t = useTranslations()
     return useToastMutation({
@@ -35,10 +41,12 @@ export const useSubmitReport = () => {
     })
 }
 
-const useReopenReport = () => {
+/** Opens a report again and takes back what it led to: what it hid is shown again, and whom it banned may come back. */
+export const useReopenReport = () => {
     const t = useTranslations()
     return useToastMutation({
         mutationFn: async (reportId: string) => unwrapActionResult(await runServerAction(() => reopenReportAction(reportId))),
+        successMessage: t('community.toast.reportReopened'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: CHANGED_KEYS,
     })

@@ -90,6 +90,13 @@
             "SOCIAL_ACCOUNT_NOT_LINKED": "Another account already uses this email. Log in the way you did before.",
             "COOKIES_BLOCKED": "Could not finish logging in. Check whether your browser blocks cookies and try again.",
             "BANNED_USER": "This account is suspended."
+        },
+        "consent": {
+            "cardTitle": "The documents have changed",
+            "cardDescription": "Read the new terms and privacy policy and agree to them to go on.",
+            "footerText": "You can still view trips and posts without agreeing.",
+            "homeLink": "Look around",
+            "submit": "Agree and continue"
         }
     },
     "legal": {
@@ -218,7 +225,10 @@
             "emptyDescription": "Leave the first comment.",
             "signInDescription": "Sign in to write comments and replies.",
             "manage": "Manage comment",
-            "tooLong": "Over the limit of {max} characters."
+            "tooLong": "Over the limit of {max} characters.",
+            "editTitle": "Edit comment",
+            "editSubmit": "Save",
+            "editSubmitting": "Saving…"
         },
         "report": {
             "reasonPlaceholder": "Select a reason.",
@@ -288,7 +298,7 @@
         },
         "admin": {
             "title": "Report management",
-            "description": "Reports awaiting review.",
+            "description": "Handle open reports, and undo handled reports and deleted posts.",
             "total": "{count} total",
             "empty": "No reports awaiting processing",
             "loading": "Loading reports…",
@@ -304,7 +314,21 @@
             "suspend": "Suspend",
             "suspendTitle": "Suspend account",
             "suspendDescription": "{name} will no longer be able to sign in.",
-            "undo": "Undo"
+            "undo": "Undo",
+            "emptyHandled": "No handled reports",
+            "emptyRemoved": "No posts deleted by an administrator",
+            "views": {
+                "aria": "List to show",
+                "open": "Open",
+                "handled": "Handled",
+                "removed": "Deleted posts"
+            },
+            "statuses": {
+                "open": "Open",
+                "hidden": "Hidden",
+                "dismissed": "Dismissed",
+                "banned": "Suspended"
+            }
         },
         "toast": {
             "commentCreated": "Comment posted.",
@@ -320,7 +344,15 @@
             "blocked": "User blocked.",
             "unblocked": "User unblocked.",
             "suspended": "User suspended.",
-            "unsuspended": "Suspension lifted."
+            "unsuspended": "Suspension lifted.",
+            "commentUpdated": "Comment updated.",
+            "reportReopened": "The decision was undone."
+        },
+        "rating": {
+            "label": "Rating",
+            "none": "No rating",
+            "option": "{rating} / 5",
+            "value": "Rated {rating} out of {max}"
         }
     },
     "ai": {
