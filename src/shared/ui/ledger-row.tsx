@@ -12,6 +12,8 @@ import { Timestamp } from '@shared/ui/timestamp'
 export type LedgerRowProps = {
     href: string
     title: string
+    /** Language of the title, for a list whose titles are not all in the language of the page. */
+    titleLang?: string
     /** `null` keeps the date column empty. */
     publishedAt: string | null
     /** Replaces the date, for a row such as a period. The column is 128px in a narrow row and 160px in a wide one. */
@@ -55,6 +57,7 @@ const getDateColumn = ({ dateSlot, hasTime }: Pick<LedgerRowProps, 'dateSlot' | 
 export const LedgerRow: FC<LedgerRowProps> = ({
     href,
     title,
+    titleLang,
     publishedAt,
     dateSlot,
     hasTime = false,
@@ -136,6 +139,7 @@ export const LedgerRow: FC<LedgerRowProps> = ({
                                 {badges}
                                 <LinkComponent
                                     href={href}
+                                    lang={titleLang}
                                     title={hiddenTime ? [title, hiddenTime].join(LIST_ROW_LINK_TITLE_SEPARATOR) : title}
                                     aria-description={hiddenTime}
                                     prefetch={prefetch}

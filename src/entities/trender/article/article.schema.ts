@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { countSchema, createApiDataSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import { decodeHtmlEntities } from '@shared/lib/decode-html-entities'
+import { LANG_OPTIONS } from '@shared/trender/constants/article-filter'
 import { VENDOR_ORDER } from '@shared/trender/constants/vendor'
 
 const vendorSchema = z.enum(VENDOR_ORDER)
@@ -8,6 +9,8 @@ const vendorSchema = z.enum(VENDOR_ORDER)
 const articleListItemSchema = z.object({
     id: entityIdSchema,
     title: z.string().transform(decodeHtmlEntities),
+    /** Missing in an answer that was stored before the hub told it. */
+    lang: z.enum(LANG_OPTIONS.map(({ value }) => value)).optional(),
     sourceValue: z.string(),
     vendor: vendorSchema.nullable(),
     publishedAt: isoDateStringSchema.nullable(),

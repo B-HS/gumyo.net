@@ -20,6 +20,7 @@ const TITLE = {
     article: '기사를 불러오지 못했습니다',
     report: '리포트를 불러오지 못했습니다',
     screen: '화면을 불러오지 못했습니다',
+    session: '로그인 상태를 확인하지 못했습니다',
 } as const
 const RATE_LIMITED_TITLE = '검색이 잦습니다'
 

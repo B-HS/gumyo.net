@@ -57,6 +57,18 @@ describe('북마크 화면', () => {
         expect(calls).toEqual([])
     })
 
+    test('로그인했는지 확인하지 못하면 로그인을 권하지 않고 다시 확인하게 한다', async () => {
+        readSession.mockImplementation(async () => Response.json({ message: 'down' }, { status: 500 }))
+        stubHub((call) => (isMarks(call) ? createDataResponse(NO_MARKS) : createPage([1])))
+        renderPage()
+        expect(await screen.findByText('로그인 상태를 확인하지 못했습니다')).toBeDefined()
+        expect(screen.queryByRole('link', { name: '로그인' })).toBeNull()
+
+        readSession.mockImplementation(async () => Response.json({ user: USER }))
+        await press('다시 시도')
+        await waitFor(() => expect(readTitles()).toEqual(['기사 1']))
+    })
+
     test('더 불러오기를 누르면 다음 쪽을 잇고 불러온 수와 끝 문구를 보인다', async () => {
         stubHub((call) => {
             if (isMarks(call)) return createDataResponse(NO_MARKS)

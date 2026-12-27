@@ -21,6 +21,7 @@ export const ArticleRow: FC<ArticleRowProps> = ({ article, isRead, action, onOpe
         <LedgerRow
             href={`/article/${article.id}`}
             title={article.title}
+            titleLang={article.lang}
             publishedAt={article.publishedAt}
             hasTime
             isRead={isRead}

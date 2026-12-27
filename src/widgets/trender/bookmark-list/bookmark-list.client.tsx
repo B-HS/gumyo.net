@@ -1,10 +1,11 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import { Bookmark, LogIn } from 'lucide-react'
 import Link from 'next/link'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { useViewer } from '@entities/auth/session.query'
+import { sessionQueryOptions, useViewer } from '@entities/auth/session.query'
 import { useBookmarkedArticles } from '@entities/trender/mark/mark.query'
 import { isApiError } from '@shared/api/api-error'
 import { createLoginHref } from '@shared/lib/login-path'
@@ -17,11 +18,14 @@ import { ScreenLoadError } from '@widgets/trender/screen-load-error/screen-load-
 
 const LOGIN_HREF = createLoginHref('/bookmarks')
 
-/** Bookmarked articles of the visitor, page by page. A guest gets a sign-in link that leads back here. */
+/** Bookmarked articles of the visitor, page by page. A guest gets a sign-in link that leads back here, but not while nobody knows whether they are signed in. */
 export const BookmarkList: FC = () => {
     const { status, user } = useViewer()
+    const session = useQuery(sessionQueryOptions())
     const list = useBookmarkedArticles(user?.id ?? null)
     const { data, error, refetch } = list
+
+    if (status === 'guest' && session.data === undefined) return <ScreenLoadError subject='session' onRetry={() => session.refetch()} />
 
     if (status === 'guest')
         return (

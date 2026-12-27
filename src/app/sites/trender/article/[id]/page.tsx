@@ -76,6 +76,7 @@ const ArticlePage = async ({ params }: ArticlePageProps) => {
             {article ? (
                 <ArticleDocument
                     title={article.title}
+                    lang={article.lang}
                     badges={article.vendor ? <Badge variant='outline'>{VENDOR_LABEL[article.vendor]}</Badge> : null}
                     facts={
                         <>

@@ -188,14 +188,17 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
     'trender': {
         isHubAuthForwarded: true,
         hasNonce: true,
-        getResponseHeaders: ({ nonce }) => ({
-            'Content-Security-Policy': createContentSecurityPolicy({
-                script: [`'nonce-${nonce}'`, ...DEVELOPMENT_SCRIPT_SOURCES],
-                style: [INLINE],
-                img: ['https:', 'data:'],
-                connect: [getHubOrigin()],
-                font: [],
-            }),
+        getResponseHeaders: ({ isProductionHost, nonce }) => ({
+            'Content-Security-Policy': createContentSecurityPolicy(
+                {
+                    script: [`'nonce-${nonce}'`, ...DEVELOPMENT_SCRIPT_SOURCES],
+                    style: [INLINE],
+                    img: ['https:', 'data:'],
+                    connect: [getHubOrigin()],
+                    font: [],
+                },
+                { shouldUpgradeInsecureRequests: isProductionHost },
+            ),
         }),
     },
     'trip': {
