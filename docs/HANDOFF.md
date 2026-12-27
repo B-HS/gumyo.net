@@ -16,9 +16,8 @@
 
 ## 3. 다음 작업
 
-1. [PROCESS.md](./PROCESS.md) 의 "남은 문제와 기능" 마무리. 배포한 뒤 운영에서 할 일이 있다.
-2. scan-cropper 의 검색 엔진 소유 확인, 원어민 검토, 실제 iPhone 확인. 사람이 해야 한다.
-3. [알려진 문제](./quality-assurance/known-issues.md). 고칠 수 없거나 고치지 않기로 한 것만 남았다.
+1. scan-cropper 의 검색 엔진 소유 확인, 원어민 검토, 실제 iPhone 확인. 사람이 해야 한다.
+2. [알려진 문제](./quality-assurance/known-issues.md). 고칠 수 없거나 고치지 않기로 한 것만 남았다.
 
 하지 않기로 한 것(2026-12-27, 재 보니 문제가 아니었다):
 
