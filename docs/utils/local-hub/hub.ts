@@ -16,8 +16,6 @@ const SEED_PICTURE_ORIGIN = 'https://blogimg.gumyo.net'
 const BUCKET = 'compare-bucket'
 const PICTURE_PATH = 'public/icon/bicon.png'
 const THUMBNAIL_WIDTH = 100
-const UPLOAD_REVISION = process.env.UPLOAD_REVISION ?? 'cedf001'
-const UPLOAD_LAUNCHER = resolve(import.meta.dir, 'upload-server.ts')
 const START_TIMEOUT_MS = 30_000
 
 export type Fixture = { match: RegExp; status?: number; headers?: Record<string, string>; body: string | Uint8Array<ArrayBuffer> }
@@ -181,7 +179,6 @@ export const startHub = async (slot: Slot, processes: ProcessGroup, options: Hub
             COOKIE_DOMAIN: '',
             BETTER_AUTH_SECRET: AUTH_SECRET,
             TRUSTED_ORIGINS: [slot.origins.old, slot.origins.new].join(','),
-            UPLOAD_SERVER_URL: `${slot.origins.upload}/upload-blog-image`,
             R2_CUSTOM_DOMAIN: signedFileUrl === undefined ? pictureUrl : `${signedFileUrl}/${BUCKET}`,
             TRENDER_WEBHOOK_SECRET: CRON_SECRET,
             ...(hasConsole ? { CONSOLE_URL: slot.origins.new } : {}),
@@ -193,30 +190,4 @@ export const startHub = async (slot: Slot, processes: ProcessGroup, options: Hub
     const { ok, status } = await fetch(`http://127.0.0.1:${slot.ports.server}/api/blog/posts`)
     if (!ok) throw new Error(`hub 가 DB 를 읽지 못한다(${status}). ${processes.getLogPath('hub')}`)
     return { ownerId }
-}
-
-export const startUploadServer = async (slot: Slot, processes: ProcessGroup, hubDirectory: string) => {
-    const directory = resolve(slot.data, 'upload-server')
-    const archive = resolve(slot.data, 'upload-server.tar')
-    const { CRON_SECRET } = await loadTool(hubDirectory, 'config')
-    await mkdir(directory, { recursive: true })
-    await run(['git', '-C', hubDirectory, 'archive', '--output', archive, `${UPLOAD_REVISION}:deploy/upload-server`])
-    await run(['tar', '-x', '-f', archive, '-C', directory])
-    await run(['bun', 'install', '--frozen-lockfile'], { cwd: directory })
-    processes.start('upload-server', {
-        command: ['bun', '--no-env-file', '--preload', resolve(hubDirectory, COMPARE_DIRECTORY, 'origin-preload.ts'), UPLOAD_LAUNCHER],
-        cwd: directory,
-        environment: {
-            PORT: String(slot.ports.upload),
-            HUB_BASE_URL: `http://127.0.0.1:${slot.ports.server}`,
-            UPLOAD_SERVER_SECRET: CRON_SECRET,
-            ALLOWED_ORIGINS: [slot.origins.old, slot.origins.new].join(','),
-            UPSTREAM_ORIGIN: slot.servicesUrl,
-            R2_END_POINT: `${slot.servicesUrl}/r2`,
-            R2_ACCESS_KEY_ID: 'compare-r2-id',
-            R2_SECRET_ACCESS_KEY: 'compare-r2-secret',
-            R2_BUCKET: BUCKET,
-        },
-    })
-    await processes.waitForAnswer('upload-server', `http://127.0.0.1:${slot.ports.upload}/health`, START_TIMEOUT_MS)
 }

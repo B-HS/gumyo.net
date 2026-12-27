@@ -41,7 +41,6 @@ type Preparation = { slot: Slot; directories: Directories; ownerId: string | nul
 
 export type SiteStack = {
     hub?: {
-        hasUpload?: boolean
         hasConsole?: boolean
         signedFileUrl?: string
         hubApp?: string
@@ -62,7 +61,7 @@ const addPrefix = (site: SiteId, environment: Environment): Environment =>
 const createHubEnvironment = ({ origins, internalHubUrl, site }: Slot): Environment => ({
     NEXT_PUBLIC_HUB_API_URL: origins.hub,
     HUB_API_URL: internalHubUrl,
-    NEXT_PUBLIC_HUB_UPLOAD_URL: origins.upload,
+    NEXT_PUBLIC_HUB_UPLOAD_URL: origins.hub,
     IMAGE_DEV_ORIGIN: origins.hub,
     [`${getSiteConfig(site).envPrefix}SITE_URL`]: origins.new,
 })
@@ -252,11 +251,9 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
         old: { createEnvironment: () => ({}), launcher: resolve(LAUNCHER_DIRECTORY, 'badge.ts') },
         createFixtures: createBadgeFixtures,
     },
-    'blog': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub, SITE_URL: origins.old, IMAGE_DEV_ORIGIN: origins.hub }), {
-        hasUpload: true,
-    }),
+    'blog': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub, SITE_URL: origins.old, IMAGE_DEV_ORIGIN: origins.hub })),
     'calendar': createHubStack(({ origins, internalHubUrl }) => ({ NEXT_PUBLIC_API_URL: origins.hub, API_URL: internalHubUrl })),
-    'gumyo': { ...createHubStack(() => ({}), { hasUpload: true, hasConsole: true }), old: null },
+    'gumyo': { ...createHubStack(() => ({}), { hasConsole: true }), old: null },
     'iidx-rank': {
         ...createHubStack(createOldIidxEnvironment, {
             hubApp: 'iidx',
@@ -278,8 +275,7 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
     'resume': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub })),
     'rirekisyo': { ...createHubStack(() => ({})), old: null },
     'scan-cropper': APP_ONLY,
-    'storage': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_BASE_URL: origins.hub, NEXT_PUBLIC_UPLOAD_SERVER_URL: origins.upload }), {
-        hasUpload: true,
+    'storage': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_BASE_URL: origins.hub, NEXT_PUBLIC_UPLOAD_SERVER_URL: origins.hub }), {
         signedFileUrl: SIGNED_FILE_URL,
     }),
     'trender': {

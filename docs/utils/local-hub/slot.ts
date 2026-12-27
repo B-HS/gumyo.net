@@ -66,7 +66,7 @@ export const isRunning = async ({ pid, startedAt }: Owner) => (await readProcess
 export const createSlot = (number: number, site: SiteId) => {
     const directory = getSlotDirectory(number)
     const firstPort = FIRST_PORT + number * PORTS_PER_SLOT
-    const ports = { hub: firstPort, server: firstPort + 1, services: firstPort + 2, upload: firstPort + 3, old: firstPort + 4, new: firstPort + 5 }
+    const ports = { hub: firstPort, server: firstPort + 1, services: firstPort + 2, old: firstPort + 4, new: firstPort + 5 }
     const domain = `${site}.localhost`
 
     return {
@@ -82,7 +82,6 @@ export const createSlot = (number: number, site: SiteId) => {
         internalHubUrl: `http://127.0.0.1:${ports.hub}`,
         origins: {
             hub: `http://hub.${domain}:${ports.hub}`,
-            upload: `http://upload.${domain}:${ports.upload}`,
             old: `http://old.${domain}:${ports.old}`,
             new: `http://${domain}:${ports.new}`,
         },

@@ -57,7 +57,7 @@ bun --no-env-file docs/utils/local-hub/stack.ts status
 | `mail` | 앱이 보낸 메일을 보는 주소. trip 에만 있다 |
 | `status` | 두 앱의 `/` 응답 코드. 첫 화면이 없는 gumyo 는 404 가 정상이다 |
 | `accounts` | 역할마다 로그인한 상태를 담은 파일 |
-| `logs` | 기록 폴더. `old.log`, `new.log`, `hub.log`, `upload-server.log`, `supervisor.log`, 빌드 기록 |
+| `logs` | 기록 폴더. `old.log`, `new.log`, `hub.log`, `supervisor.log`, 빌드 기록 |
 
 `stop` 은 그 slot 의 프로세스, DB, 임시 자료만 지운다. 기록과 비교 결과는 남긴다. 자료를 처음 상태로 돌리려면 `stop` 하고 다시 `start` 한다. 시작할 때 Next 가 앱 폴더에 저장해 둔 조회 결과와 화면(`fetch-cache`, `route-cache`)도 비우므로 앞에서 쓴 글이 남지 않는다. [build.ts](./build.ts) 를 고치거나 Next 를 올리면 아래 검사로 확인한다. 옮긴 blog 는 `--side new` 로 본다.
 
@@ -67,7 +67,7 @@ bun --no-env-file docs/utils/local-hub/check-reset.ts --slot 3
 
 | 사이트 | 함께 뜨는 것 | 자료 |
 | --- | --- | --- |
-| blog, gumyo, storage | hub, 중계, 업로드 서버 | hub 의 시험 자료 하나를 두 앱이 함께 쓴다 |
+| blog, gumyo, storage | hub, 중계 | hub 의 시험 자료 하나를 두 앱이 함께 쓴다 |
 | calendar, resume, rirekisyo | hub, 중계 | 위와 같다 |
 | rbms | hub, 중계 | hub 의 시험 자료와 [seeds/rbms.ts](./seeds/rbms.ts). hub 의 rbms 앱을 켜고 새 앱의 주소를 알린다. 주소를 덜 만든 hub 면 켜지지 않아 시작이 실패한다 |
 | badge | hub, 중계 | 없음. 새 앱의 그림은 hub 가 그린다 |

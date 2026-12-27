@@ -5,7 +5,7 @@ import { writeAccounts } from './accounts'
 import { buildApp, clearDataCaches } from './build'
 import { createProcessGroup, run } from './commands'
 import { startGateway } from './gateway'
-import { startHub, startServices, startUploadServer } from './hub'
+import { startHub, startServices } from './hub'
 import { MAIL_PATH } from './mailbox'
 import { SITE_STACKS } from './sites'
 import { APP_MODES, type AppMode, type AppSide, createSlot, readState, type SlotReport, writeState } from './slot'
@@ -107,10 +107,10 @@ const startBackend = async () => {
             signedFileUrl: stack.hub?.signedFileUrl,
         })
     }
-    const [hub] = await Promise.all([
+    const hub =
         stack.hub === undefined
             ? null
-            : startHub(slot, processes, {
+            : await startHub(slot, processes, {
                   hubDirectory: directories.hub,
                   sourceDirectory: directories.hubSource,
                   oldDirectory: directories.old,
@@ -118,9 +118,7 @@ const startBackend = async () => {
                   signedFileUrl: stack.hub.signedFileUrl,
                   hubApp: stack.hub.hubApp,
                   environment: stack.hub.createEnvironment?.(slot),
-              }),
-        stack.hub?.hasUpload ? startUploadServer(slot, processes, directories.hub) : null,
-    ])
+              })
     await stack.prepare?.({ slot, directories, ownerId: hub?.ownerId ?? null })
 }
 
