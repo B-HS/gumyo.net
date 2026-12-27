@@ -1,6 +1,15 @@
 import { type QueryKey, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { createFolder, getAssetDetail, getQuota, listAssets, listFolderTree, updateAsset, updateFolder } from '@entities/drive/drive.api'
+import {
+    createFolder,
+    getAssetDetail,
+    getQuota,
+    listAssets,
+    listFolderTree,
+    listKindUsage,
+    updateAsset,
+    updateFolder,
+} from '@entities/drive/drive.api'
 import { type DriveErrorKeyByCode, type DriveErrorMessageKey, getDriveErrorMessage, isUnauthorizedError } from '@entities/drive/drive.error'
 import type { DriveAssetListQuery, DriveAssetUpdateInput, DriveFolderUpdateInput } from '@entities/drive/drive.type'
 import type { HubRequest } from '@shared/api/client-fetch'
@@ -61,6 +70,13 @@ export const quotaQueryOptions = (userId: string, request?: HubRequest) =>
     queryOptions({
         queryKey: QUERY_KEY.DRIVE.QUOTA(userId),
         queryFn: () => getQuota(request),
+    })
+
+export const kindUsageQueryOptions = (userId: string, request?: HubRequest) =>
+    queryOptions({
+        queryKey: QUERY_KEY.DRIVE.KIND_USAGE(userId),
+        queryFn: () => listKindUsage(request),
+        staleTime: LIST_STALE_TIME_MS,
     })
 
 export const useFolderTree = (userId: string) => useQuery(folderTreeQueryOptions(userId))

@@ -48,6 +48,7 @@ export const QUERY_KEY = {
         ASSET_LIST: (userId: string, query: HubQuery) => [...createDriveAssetKey(userId), 'list', query] as const,
         ASSET_DETAIL: (userId: string, assetId: number) => [...createDriveAssetKey(userId), 'detail', assetId] as const,
         QUOTA: (userId: string) => [...createDriveKey(userId), 'quota'] as const,
+        KIND_USAGE: (userId: string) => [...createDriveKey(userId), 'kind-usage'] as const,
     },
     JAPANESE_RESUME: {
         ALL: JAPANESE_RESUME_KEY,

@@ -31,6 +31,11 @@ export type DriveFolderUpdateInput = Partial<Pick<DriveFolder, 'name' | 'parentI
 
 const driveKindSchema = z.enum(DRIVE_KINDS)
 
+/** Space that the files of one kind take. An upload that has not ended counts for the space but not for the files. */
+export const driveKindUsageSchema = z.object({ kind: driveKindSchema, count: countSchema, sizeBytes: countSchema })
+
+export type DriveKindUsage = z.infer<typeof driveKindUsageSchema>
+
 export type DriveKind = z.infer<typeof driveKindSchema>
 
 const uploadStatusSchema = z.enum(['preparing', 'uploading', 'ready', 'failed'])

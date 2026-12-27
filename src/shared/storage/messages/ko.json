@@ -189,5 +189,9 @@
     "dragOver": "{folder} 폴더 위에 있습니다.",
     "dragEnded": "{name}을(를) 놓았습니다.",
     "dragCanceled": "옮기지 않았습니다.",
-    "deleteFileDescription": "“{name}” 파일을 삭제합니다. 삭제한 뒤에는 되돌릴 수 없습니다."
+    "deleteFileDescription": "“{name}” 파일을 삭제합니다. 삭제한 뒤에는 되돌릴 수 없습니다.",
+    "usageByKind": "종류별 사용량",
+    "usageByKindValue": "{size} · 파일 {count, number}개",
+    "usageByKindEmpty": "아직 파일이 없습니다",
+    "usageByKindError": "사용량을 불러오지 못했습니다"
 }

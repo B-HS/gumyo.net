@@ -9,6 +9,7 @@ import type { SessionUser } from '@entities/auth/session.schema'
 import { ProfileForm } from '@features/storage/profile-form/profile-form'
 import { PageBar } from '@shared/ui/page-bar'
 import { UserIdentity } from '@shared/ui/user-identity'
+import { KindUsageSection } from '@widgets/storage/my-page/kind-usage-section'
 import { useSaveProfile } from '@widgets/storage/my-page/use-save-profile'
 import { useGoToLogin } from '@widgets/storage/workspace-data/use-go-to-login'
 
@@ -42,6 +43,7 @@ export const MyPage: FC<MyPageProps> = ({ initialUser }) => {
                             description={<p className='wrap-anywhere'>{email}</p>}
                         />
                     </div>
+                    <KindUsageSection userId={id} />
                 </ProfileForm>
             </main>
             <GoToTopRail className='md:hidden' />

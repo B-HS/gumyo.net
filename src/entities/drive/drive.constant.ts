@@ -10,6 +10,7 @@ export const DRIVE_API_PATH = {
     ITEMS_VISIBILITY: '/api/drive/items/visibility',
     ASSET_PREPARE: '/api/drive/assets/prepare',
     QUOTA: '/api/drive/quota',
+    USAGE: '/api/drive/usage',
 } as const
 
 /** How many files and folders one request can delete, move or publish together. */

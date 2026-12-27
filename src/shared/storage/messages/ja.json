@@ -189,5 +189,9 @@
     "dragOver": "{folder}フォルダの上です。",
     "dragEnded": "{name}をドロップしました。",
     "dragCanceled": "移動しませんでした。",
-    "deleteFileDescription": "「{name}」を削除します。削除すると元に戻せません。"
+    "deleteFileDescription": "「{name}」を削除します。削除すると元に戻せません。",
+    "usageByKind": "種類別の使用量",
+    "usageByKindValue": "{size} · ファイル{count, number}件",
+    "usageByKindEmpty": "ファイルはまだありません",
+    "usageByKindError": "使用量を読み込めませんでした"
 }

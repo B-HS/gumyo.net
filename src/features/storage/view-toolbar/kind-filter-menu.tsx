@@ -6,6 +6,7 @@ import type { FC } from 'react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import type { DriveKind } from '@entities/drive/drive.type'
 import { getValueCellClass, WIDE_TEXT_CLASS } from '@features/storage/view-toolbar/value-cell-class'
+import { FILE_KIND_LABEL_KEY } from '@shared/storage/constants/kind-label'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { RadioMenuGroup } from '@shared/ui/radio-menu-group'
 
@@ -17,15 +18,7 @@ export type KindFilterMenuProps = {
 
 const ALL_KINDS = 'all'
 const FILTERS = [ALL_KINDS, 'image', 'document', 'video', 'audio', 'archive', 'other'] as const
-const FILTER_LABEL_KEY = {
-    all: 'filterAll',
-    image: 'filterImages',
-    document: 'filterDocuments',
-    video: 'filterVideo',
-    audio: 'filterAudio',
-    archive: 'filterArchives',
-    other: 'filterOthers',
-} as const satisfies Record<DriveKind | typeof ALL_KINDS, string>
+const FILTER_LABEL_KEY = { all: 'filterAll', ...FILE_KIND_LABEL_KEY } as const satisfies Record<DriveKind | typeof ALL_KINDS, string>
 
 export const KindFilterMenu: FC<KindFilterMenuProps> = ({ kindFilter, isTextHidden, onKindFilterChange }) => {
     const t = useTranslations()

@@ -9,6 +9,7 @@ import {
     type DriveFolderUpdateInput,
     driveFolderContentSchema,
     driveFolderSchema,
+    driveKindUsageSchema,
     driveOutcomeSchema,
     driveQuotaSchema,
     type DriveSelection,
@@ -28,6 +29,7 @@ const assetApiSchema = createApiDataSchema(driveAssetSchema)
 const deletedAssetApiSchema = createApiDataSchema(driveAssetSchema.pick({ id: true }))
 const outcomeApiSchema = createApiDataSchema(driveOutcomeSchema)
 const quotaApiSchema = createApiDataSchema(driveQuotaSchema)
+const kindUsageApiSchema = createApiDataSchema(z.array(driveKindUsageSchema))
 
 type AssetDetailOptions = { request?: HubRequest; isTracked?: boolean }
 
@@ -70,5 +72,8 @@ export const moveDriveItems = ({ assetIds, folderIds, targetFolderId }: DriveSel
 /** Publishes or hides at most `DRIVE_ITEMS_LIMIT` files. */
 export const setDriveVisibility = ({ assetIds, isPublic }: { assetIds: number[]; isPublic: boolean }) =>
     clientFetch(createHubUrl(DRIVE_API_PATH.ITEMS_VISIBILITY), outcomeApiSchema, { method: 'POST', body: { assetIds, isPublic } })
+
+/** Sums up the files of the visitor by kind, from the one that takes the most space. */
+export const listKindUsage = (request = fetchHub) => request(DRIVE_API_PATH.USAGE, kindUsageApiSchema)
 
 export const getQuota = (request = fetchHub) => request(DRIVE_API_PATH.QUOTA, quotaApiSchema)

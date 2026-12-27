@@ -189,5 +189,9 @@
     "dragOver": "Over the folder {folder}.",
     "dragEnded": "Dropped {name}.",
     "dragCanceled": "Nothing was moved.",
-    "deleteFileDescription": "This deletes “{name}”. This cannot be undone."
+    "deleteFileDescription": "This deletes “{name}”. This cannot be undone.",
+    "usageByKind": "Usage by type",
+    "usageByKindValue": "{size} · {count, plural, one {# file} other {# files}}",
+    "usageByKindEmpty": "No files yet",
+    "usageByKindError": "Could not load the usage"
 }

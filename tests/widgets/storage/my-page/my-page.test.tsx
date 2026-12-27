@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import * as navigation from 'next/navigation'
+import * as driveApi from '@entities/drive/drive.api'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 
 const USER = { id: 'user-1', name: '홍길동', email: 'hong@example.com', image: null, role: 'user' }
 
+const listKindUsage = mock<() => Promise<{ kind: string; count: number; sizeBytes: number }[]>>()
 const respondToSession = mock<() => Promise<Response>>()
 const respondToUpdate = mock<(body: unknown) => Promise<Response>>()
 const replace = mock()
@@ -13,6 +15,7 @@ const router = { push: mock(), replace, refresh: mock(), prefetch: mock(), back:
 const authClient = createTestAuthClient((path, body) => (path === '/api/auth/update-user' ? respondToUpdate(body) : respondToSession()))
 
 mock.module('@entities/auth/auth-client', () => ({ authClient }))
+mock.module('@entities/drive/drive.api', () => ({ ...driveApi, listKindUsage }))
 mock.module('next/navigation', () => ({
     ...navigation,
     usePathname: () => '/mypage',
@@ -43,6 +46,7 @@ const typeName = (value: string) => fireEvent.change(getNameInput(), { target: {
 const submit = () => fireEvent.submit(getNameInput())
 
 beforeEach(() => {
+    listKindUsage.mockReset().mockImplementation(async () => [])
     respondToSession.mockReset().mockImplementation(async () => Response.json({ user: USER }))
     respondToUpdate.mockReset().mockImplementation(async () => Response.json({ status: true }))
     replace.mockClear()
@@ -52,6 +56,33 @@ beforeEach(() => {
 })
 
 afterEach(() => window.history.replaceState(null, '', '/'))
+
+describe('종류별 사용량', () => {
+    test('종류마다 크기와 파일 수를 큰 것부터 보인다', async () => {
+        listKindUsage.mockImplementation(async () => [
+            { kind: 'video', count: 2, sizeBytes: 3 * 1024 * 1024 },
+            { kind: 'image', count: 40, sizeBytes: 1024 * 1024 },
+        ])
+        await renderPage()
+
+        const bars = await screen.findAllByRole('progressbar')
+        expect(bars.map((bar) => bar.getAttribute('aria-label'))).toEqual(['비디오', '이미지'])
+        expect(screen.getByText('3.0 MB · 파일 2개')).toBeDefined()
+    })
+
+    test('파일이 없는 것과 불러오지 못한 것을 다르게 알린다', async () => {
+        await renderPage()
+        expect(await screen.findByText('아직 파일이 없습니다')).toBeDefined()
+        cleanup()
+
+        getQueryClient().clear()
+        listKindUsage.mockImplementation(async () => {
+            throw new Error('down')
+        })
+        await renderPage()
+        expect(await screen.findByText('사용량을 불러오지 못했습니다', undefined, { timeout: 5000 })).toBeDefined()
+    })
+})
 
 describe('이름 저장', () => {
     test('앞뒤 공백을 잘라 저장하고 머리말과 띠의 이름을 함께 바꾼다', async () => {
