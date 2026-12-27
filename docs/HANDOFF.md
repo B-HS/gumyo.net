@@ -61,7 +61,6 @@ hub 와 함께 시험할 때:
 
 | 문서 | 내용 |
 | --- | --- |
-| [README.md](../README.md) | 레포와 사이트 소개 |
 | [AGENTS.md](../AGENTS.md) | 코드 규칙 |
 | [PROCESS.md](./PROCESS.md) | 할 일과 진행 상태, 도메인 전환 절차 |
 | [ARCHITECTURE.md](./ARCHITECTURE.md) | 사이트 표, 요청이 지나는 길, hub 와의 관계, 명령, 배포 |
