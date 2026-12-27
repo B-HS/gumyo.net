@@ -80,7 +80,7 @@
 - [x] C5. hub: trender 테이블, 조회 API, 수집 webhook (U4, U9). 배포하기 전에 테이블을 먼저 만든다
 - [x] C6. hub: 채택한 추가 API, 관리 화면용 API, 배지 이미지 개선 (U11, U12, U16). 2026-12-27 에 운영에 배포했다
 - [x] C7. `gumyo.net/admin`, `gumyo.net/manage` 구현. 루트는 비워 두기 (U12, U14)
-- [ ] C8. hub 의 화면 코드 삭제 (U13)
+- [ ] C8. hub 의 화면 코드 삭제 (U13). 코드는 지웠고(2026-12-27) 운영 배포와 확인이 남았다
 - [x] C12. trip, iidx-rank, luck 의 서버 코드를 hub 로 옮기고 이 앱은 API 만 부른다. LazyEnvironment 와 R-BMS 웹의 서버도 hub 로 합치고 R-BMS 의 화면은 이 앱의 사이트로 더한다. 도메인을 옮기기 전에 끝낸다. [결정](./acknowledge/2026-12-26-servers-into-hub.md) 연결부(`hubApiPrefix`, 쿠키와 세션 주소의 인자, nginx 예시)와 메일 설정의 Google 계정 연결은 넣었다. 사이트마다 옮길 때 켠다
     - [x] luck 이 hub 를 읽는다. DB, 외부 호출, 마이그레이션, `LUCK_TURSO_*` 를 뺐다. 바꾸기 전과 후의 공개 응답 143개가 같다. hub 에 자료를 복사하고 `luck` 을 켠 뒤에 배포한다. 새 회차가 저장되는 것을 볼 때까지 원본 앱의 배포, 환경변수, DB 를 남긴다. [확인할 것](./memory/sites/luck.md#도메인을-옮기기-전에-확인할-것)
     - [x] iidx-rank 의 조회와 저장이 hub 를 부른다. route 23개, DB, 저장소, 자체 인증, 마이그레이션, `IIDX_*` 환경변수, `@libsql/client` 를 뺐다. 비로그인, 회원, 관리자의 화면 24개가 바꾸기 전과 같다. [확인할 것](./memory/sites/iidx-rank.md#도메인을-옮기기-전에-확인할-것)

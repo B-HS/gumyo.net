@@ -205,7 +205,7 @@ for (const app of ['old', 'new'] as const) {
 - 도중에 끝난 프로세스가 있으면 `status` 의 `phase` 가 `broken` 이 되고 `ended` 에 이름과 이유가 나온다. `compare.ts` 와 `openSession` 도 같은 이유로 멈춘다. 그 이름의 기록을 보고 `stop` 한 뒤 다시 `start` 한다.
 - calendar 의 AI 대화는 `모델 목록 갱신` 을 먼저 눌러야 모델이 나온다. trip 의 AI 도우미는 OpenAI 키를 넣어 둔 `user` 로 연다. 새 trip 에는 [ai-provider.ts](./ai-provider.ts), rbms 에는 [rbms-ai-provider.ts](./rbms-ai-provider.ts) 가 답한다. `admin` 은 키가 없어 여행 화면을 열 때마다 `/api/ai/models` 가 403 이고 이것이 정상이다.
 - 옛 luck 은 1분에 60번까지만 답한다. 도구가 요청마다 다른 방문자로 바꿔 막히지 않는다. 제한을 시험할 때는 `x-forwarded-for` 머리글에 같은 값을 넣어 보낸다.
-- hub 의 메일 서버(IMAP, SMTP)와 MongoDB 는 연결하지 않았다. AI 답변은 정해진 문장이다. 올린 파일은 메모리에만 있다.
+- hub 의 메일 서버(IMAP, SMTP)는 연결하지 않았다. AI 답변은 정해진 문장이다. 올린 파일은 메모리에만 있다.
 - trip 의 `/trips` 는 지구본이 움직여 같은 앱끼리 비교해도 픽셀이 조금 다르다.
 - 새 badge 의 그림 주소는 `/api/image?width=250&height=50&icon=ts` 다. 아이콘 주소는 `https://hono.dev/favicon.ico` 와 `https://example.com/` 의 `icon.svg`, `http.svg`, `no-xmlns.svg`, `no-viewbox.svg`, `png-inside.ico` 만 그림을 준다. 옛 앱과의 비교는 [badge-compare](../badge-compare/README.md) 로 한다. 내장하지 않은 글꼴은 가짜 외부 서버에 없어서 hub 가 Inter 로 그린다. `HUB_DIR` 의 hub 가 배지를 고치기 전 것이면 `BADGE_HUB_DIR` 에 고친 hub 의 폴더를 준다.
 - `*.localhost` 를 이 컴퓨터로 해석하지 않는 운영체제에서는 옛 blog 와 resume 의 서버가 hub 를 찾지 못한다. macOS 27 에서 확인했다.

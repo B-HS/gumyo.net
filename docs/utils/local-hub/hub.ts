@@ -14,7 +14,6 @@ const COMPARE_DIRECTORY = 'tools/compare/src'
 const SEED_ADMIN_ID = 'compare-user-admin'
 const SEED_PICTURE_ORIGIN = 'https://blogimg.gumyo.net'
 const BUCKET = 'compare-bucket'
-const UNREACHABLE_MONGO_URL = 'mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200&connectTimeoutMS=200'
 const PICTURE_PATH = 'public/icon/bicon.png'
 const THUMBNAIL_WIDTH = 100
 const UPLOAD_REVISION = process.env.UPLOAD_REVISION ?? 'origin/dev'
@@ -23,7 +22,7 @@ const START_TIMEOUT_MS = 30_000
 
 export type Fixture = { match: RegExp; status?: number; headers?: Record<string, string>; body: string | Uint8Array<ArrayBuffer> }
 type Suite = { upstream?: Fixture[] }
-type ServerAddresses = { port: number; upstreamPort: number; databaseUrl: string; mongoUri: string }
+type ServerAddresses = { port: number; upstreamPort: number; databaseUrl: string }
 
 type CompareTools = {
     config: { CRON_SECRET: string; createEnvironment: (addresses: ServerAddresses) => Record<string, string> }
@@ -177,7 +176,6 @@ export const startHub = async (slot: Slot, processes: ProcessGroup, options: Hub
                 port: slot.ports.server,
                 upstreamPort: slot.ports.services,
                 databaseUrl: createDatabaseUrl(slot.databases.hub),
-                mongoUri: UNREACHABLE_MONGO_URL,
             }),
             BASE_URL: slot.origins.hub,
             COOKIE_DOMAIN: '',
