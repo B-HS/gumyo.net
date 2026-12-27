@@ -6,6 +6,7 @@ import { SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { getLocalizedPath } from '@shared/lib/seo/localized-url'
 import { SCAN_CROPPER_CATALOGS } from '@shared/scan-cropper/i18n/catalogs'
+import { NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { NotFoundNotice } from '@shared/ui/not-found-notice'
 import { ScanCropperHeader } from '@widgets/scan-cropper/site-header/site-header'
 
@@ -14,7 +15,7 @@ const readLocale = async () => {
     return hasLocale(LOCALES, locale) ? locale : SITES['scan-cropper'].defaultLocale
 }
 
-export const generateMetadata = async () => ({ title: SCAN_CROPPER_CATALOGS[await readLocale()].notFound.title })
+export const generateMetadata = async () => ({ title: SCAN_CROPPER_CATALOGS[await readLocale()].notFound.title, robots: NO_INDEX_ROBOTS })
 
 const NotFoundPage = async () => {
     const locale = await readLocale()

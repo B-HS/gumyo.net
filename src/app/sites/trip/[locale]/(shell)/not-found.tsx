@@ -5,12 +5,13 @@ import { Button } from '@sharpening/core/components/button'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { SITES } from '@shared/constants/site'
 import { Link } from '@shared/i18n/navigation'
+import { NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { HOME_PATH, TRIPS_PATH } from '@shared/trip/constants/route'
 import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 export const generateMetadata = async () => {
     const t = await getTranslations('metadata.notFound')
-    return { title: t('title') }
+    return { title: t('title'), robots: NO_INDEX_ROBOTS }
 }
 
 const ShellNotFoundPage = () => {
