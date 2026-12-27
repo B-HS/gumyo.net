@@ -140,6 +140,16 @@ describe('노선', () => {
         await waitFor(() => expect(listTitles()).toHaveLength(2))
     })
 
+    test('지구본 없이도 노선을 고른다', async () => {
+        await renderList()
+        const field = screen.getByRole('combobox', { name: messages.trips.card.route })
+        fireEvent.change(field, { target: { value: ROUTE_KEY } })
+        await waitFor(() => expect(listTitles()).toEqual([OSAKA.title]))
+
+        fireEvent.change(field, { target: { value: 'all' } })
+        await waitFor(() => expect(listTitles()).toHaveLength(2))
+    })
+
     test('조건 줄에서 노선을 빼면 초점이 목록으로 간다', async () => {
         await renderList(undefined, ROUTE_KEY)
         await act(async () => fireEvent.click(screen.getByRole('button', { name: 'ICN → KIX 필터 해제' })))

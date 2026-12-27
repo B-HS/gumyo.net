@@ -1,13 +1,13 @@
 import { resolve } from 'node:path'
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
+import { OPTIMIZED_IMAGE_MAX_PIXELS } from './src/shared/constants/optimized-image'
 import { BLOG_IMAGE_HOST } from './src/shared/constants/remote-image-hosts'
 
 const { IMAGE_DEV_ORIGIN, TRIP_R2_PUBLIC_BASE_URL } = process.env
 const DEV_LOOPBACK_ORIGINS = ['127.0.0.1', '[::1]']
 const TRAILING_SLASHES = /\/+$/
 const IMAGE_CACHE_MAX_BYTES = 512 * 1024 * 1024
-const IMAGE_MAX_INPUT_PIXELS = 12_500_000
 
 const toImagePatterns = (baseUrl: string | undefined) => (baseUrl ? [new URL(`${baseUrl.replace(TRAILING_SLASHES, '')}/**`)] : [])
 
@@ -36,7 +36,7 @@ const nextConfig: NextConfig = {
     },
     experimental: {
         globalNotFound: true,
-        imgOptMaxInputPixels: IMAGE_MAX_INPUT_PIXELS,
+        imgOptMaxInputPixels: OPTIMIZED_IMAGE_MAX_PIXELS,
         imgOptOperationCache: false,
         turbopackFileSystemCacheForBuild: false,
         serverActions: { bodySizeLimit: '2mb' },

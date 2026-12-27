@@ -12,7 +12,7 @@ const SITE_SESSION_PATH = '/api/trip/auth/get-session?disableRefresh=true'
 const HUB_SESSION_PATH = '/api/auth/get-session?disableRefresh=true'
 const ACCEPT_PATH = '/api/trip/me/invites/accept'
 const HUB_USER = { id: 'user-1', name: '현석', email: 'user@example.test', image: null, role: 'user' }
-const SITE_USER = { ...HUB_USER, username: 'hyunseok', hasProfile: true }
+const SITE_USER = { ...HUB_USER, username: 'hyunseok', hasProfile: true, hasAgreed: true }
 
 const readHeaders = mock(async () => new Headers())
 

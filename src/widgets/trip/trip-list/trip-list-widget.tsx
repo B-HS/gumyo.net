@@ -13,6 +13,7 @@ import { PageFrame } from '@features/app-shell/page-frame'
 import { TripGlobeLazy } from '@features/trip/globe/trip-globe-lazy'
 import { TripListSkeleton } from '@features/trip/trip-list/trip-list-skeleton'
 import { TripRow } from '@features/trip/trip-list/trip-row'
+import { TripRouteFilter } from '@features/trip/trip-list/trip-route-filter'
 import { type TripStatTile, TripStatTiles } from '@features/trip/trip-list/trip-stat-tiles'
 import { TripStatusFilter } from '@features/trip/trip-list/trip-status-filter'
 import type { TripStatusTone } from '@features/trip/trip-list/trip-status.constant'
@@ -239,6 +240,7 @@ export const TripListWidget: FC<TripListWidgetProps> = ({ userId, initialRoute =
                     <>
                         <FilterBar>
                             <TripStatusFilter value={selectedStatus} onChange={setSelectedStatus} />
+                            <TripRouteFilter routes={globeRoutes} value={activeRouteKey} onChange={setSelectedRouteKey} />
                         </FilterBar>
                         {activeRoute ? (
                             <ConditionBar
