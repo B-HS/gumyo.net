@@ -7,6 +7,7 @@ import {
     postFeedApiSchema,
     postListApiSchema,
     type PostListQuery,
+    relatedPostsApiSchema,
 } from '@entities/post/post.schema'
 import { TAG_CACHE_TAG } from '@entities/tag/tag'
 import { fetchPublic, fetchPublicOrNull } from '@shared/api/hub-server-fetch'
@@ -49,6 +50,10 @@ export const getPostDetail = async (postId: number) =>
         query: { track: false },
         tags: [POST_CACHE_TAG.LIST, POST_CACHE_TAG.DETAIL(postId)],
     })
+
+/** Reads the public posts that have the most in common with a post: first those with the same tags, then those of the same category. */
+export const getRelatedPosts = async (postId: number, limit?: number) =>
+    fetchPublic(`/api/blog/posts/${postId}/related`, relatedPostsApiSchema, { query: { limit }, tags: [POST_CACHE_TAG.LIST] })
 
 export const getPostFeed = async (limit?: number) =>
     fetchPublic('/api/blog/posts/feed', postFeedApiSchema, { query: { limit }, tags: [POST_CACHE_TAG.LIST] })

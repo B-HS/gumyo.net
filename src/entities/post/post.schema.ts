@@ -96,4 +96,6 @@ export const postFacetsApiSchema = createApiDataSchema(postFacetsSchema)
 
 export const postDetailApiSchema = createApiDataSchema(postDetailResponseSchema)
 
+export const relatedPostsApiSchema = createApiDataSchema(z.object({ posts: z.array(postListItemSchema) })).transform(({ posts }) => posts)
+
 export const postFeedApiSchema = createApiDataSchema(z.object({ posts: z.array(feedPostSchema) })).transform(({ posts }) => posts)

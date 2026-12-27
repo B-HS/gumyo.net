@@ -26,6 +26,7 @@ import {
 } from '@widgets/blog/post-detail/post-detail-layout.constant'
 import { PostDetailPageBar } from '@widgets/blog/post-detail/post-detail-page-bar'
 import { PostRelatedList } from '@widgets/blog/post-detail/post-related-list'
+import { PostTaggedList } from '@widgets/blog/post-detail/post-tagged-list'
 
 export type PostDetailViewProps = {
     detail: PostDetailResponse
@@ -44,10 +45,13 @@ export const PostDetailView: FC<PostDetailViewProps> = ({ detail: { post, prev, 
                     <PostDetailFacts post={post} commentCountValue={<CommentCount />} className='hidden xl:flex' />
                     <PostTocCollapsible items={toc} />
                     <div data-slot='post-detail-grid' className={POST_DETAIL_GRID_CLASS_NAME}>
-                        <article data-slot={POST_DETAIL_BODY_SLOT} className={cn('min-w-0 bg-card p-4 sm:p-6', POST_DETAIL_AREA_CLASS_NAME.BODY)}>
-                            <Prose>{content}</Prose>
-                            {post.tags.length > 0 ? <TagList tags={post.tags} className='mt-10' /> : null}
-                        </article>
+                        <div className={cn('flex min-w-0 flex-col bg-card', POST_DETAIL_AREA_CLASS_NAME.BODY)}>
+                            <article data-slot={POST_DETAIL_BODY_SLOT} className='min-w-0 flex-1 p-4 sm:p-6'>
+                                <Prose>{content}</Prose>
+                                {post.tags.length > 0 ? <TagList tags={post.tags} className='mt-10' /> : null}
+                            </article>
+                            <PostTaggedList post={post} className='border-t border-border' />
+                        </div>
                         <PostPager prev={prev} next={next} orientation='horizontal' className='lg:hidden' />
                         <aside aria-label='작성자와 이어 읽을 글' className={cn(POST_DETAIL_ASIDE_CLASS_NAME, POST_DETAIL_AREA_CLASS_NAME.ASIDE)}>
                             <div data-slot='post-detail-aside' className={POST_DETAIL_ASIDE_STICKY_CLASS_NAME}>
