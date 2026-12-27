@@ -7,6 +7,7 @@ import { ListRow } from '@shared/ui/list-row'
 import { RowList } from '@shared/ui/row-list'
 import { SectionBar } from '@shared/ui/section-bar'
 import { Timestamp } from '@shared/ui/timestamp'
+import { getCategoryNeighbors } from '@widgets/blog/post-detail/get-category-neighbors'
 
 export type PostTaggedListProps = {
     post: Pick<PostDetail, 'postId' | 'categoryId' | 'tags'>
@@ -18,13 +19,18 @@ const FETCH_LIMIT = 10
 const TITLE_ID = 'post-tagged-title'
 const TAG_SEPARATOR = ', '
 
-/** Posts of other categories that share a tag with this one. Those of the same category are next to the post already. */
+/** Posts that share a tag with this one, without those that the aside already shows. */
 export const PostTaggedList: FC<PostTaggedListProps> = async ({ post: { postId, categoryId, tags }, className }) => {
     if (tags.length === 0) return null
 
     const tagIds = new Set(tags.map(({ tagId }) => tagId))
-    const tagged = (await getRelatedPosts(postId, FETCH_LIMIT))
-        .filter((item) => item.categoryId !== categoryId)
+    const [related, neighbors] = await Promise.all([
+        getRelatedPosts(postId, FETCH_LIMIT),
+        categoryId === null ? null : getCategoryNeighbors(postId, categoryId),
+    ])
+    const shownIds = new Set(neighbors?.posts.map((item) => item.postId))
+    const tagged = related
+        .filter((item) => !shownIds.has(item.postId))
         .map((item) => ({ ...item, sharedTags: item.tags.filter(({ tagId }) => tagIds.has(tagId)) }))
         .filter(({ sharedTags }) => sharedTags.length > 0)
         .slice(0, SHOWN_LIMIT)

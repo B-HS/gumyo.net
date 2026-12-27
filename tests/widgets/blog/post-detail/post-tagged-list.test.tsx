@@ -3,7 +3,8 @@ import { render, screen, within } from '@testing-library/react'
 import { POST } from '@tests/support/post-fixture'
 
 const getRelatedPosts = mock()
-mock.module('@entities/post/post', () => ({ getRelatedPosts }))
+const getPostList = mock()
+mock.module('@entities/post/post', () => ({ getRelatedPosts, getPostList }))
 
 const { PostTaggedList } = await import('@widgets/blog/post-detail/post-tagged-list')
 
@@ -19,13 +20,17 @@ const createItem = (postId: number, categoryId: number, tags: readonly { tagId: 
     tags,
 })
 
-beforeEach(() => getRelatedPosts.mockReset())
+beforeEach(() => {
+    getRelatedPosts.mockReset()
+    getPostList.mockReset().mockResolvedValue({ data: [createItem(3, 2, [RUST, SQL]), createItem(11, 2, [RUST])], pagination: { total: 2 } })
+})
 
-test('다른 카테고리에서 태그가 같은 글만 같은 태그와 함께 넷까지 보인다', async () => {
+test('태그가 같은 글을 같은 태그와 함께 넷까지 보이고 옆 칸에 나온 글은 뺀다', async () => {
     getRelatedPosts.mockResolvedValue([
         createItem(10, 5, [RUST, SQL, { tagId: 9, tag: '기타' }]),
         createItem(11, 2, [RUST]),
         createItem(12, 5, []),
+        createItem(20, 2, [SQL]),
         ...[13, 14, 15, 16].map((postId) => createItem(postId, 6, [SQL])),
     ])
     render(await PostTaggedList({ post: CURRENT }))
@@ -34,9 +39,9 @@ test('다른 카테고리에서 태그가 같은 글만 같은 태그와 함께 
     expect(getRelatedPosts.mock.calls).toEqual([[3, 10]])
     expect(section.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
         '/article/10',
+        '/article/20',
         '/article/13',
         '/article/14',
-        '/article/15',
     ])
     expect(section.getByText(/Rust, SQL$/)).toBeTruthy()
 })
