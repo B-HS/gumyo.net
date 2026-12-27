@@ -16,7 +16,7 @@ const SEED_PICTURE_ORIGIN = 'https://blogimg.gumyo.net'
 const BUCKET = 'compare-bucket'
 const PICTURE_PATH = 'public/icon/bicon.png'
 const THUMBNAIL_WIDTH = 100
-const UPLOAD_REVISION = process.env.UPLOAD_REVISION ?? 'origin/dev'
+const UPLOAD_REVISION = process.env.UPLOAD_REVISION ?? 'cedf001'
 const UPLOAD_LAUNCHER = resolve(import.meta.dir, 'upload-server.ts')
 const START_TIMEOUT_MS = 30_000
 
