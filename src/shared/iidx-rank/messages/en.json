@@ -686,7 +686,7 @@
             "columnWhat": "Information",
             "rows": {
                 "signUp": {
-                    "when": "Signing up with email",
+                    "when": "Signed up with email in the past (no longer offered)",
                     "what": "Name (nickname), email address, and password. Only a hash of the password is stored."
                 },
                 "socialSignIn": {
@@ -866,7 +866,7 @@
                 "items": {
                     "account": "There is no account deletion screen yet. To have your account and the information linked to it deleted, send a request to the contact below.",
                     "history": "The change history of records and the import history cannot be deleted from the screen.",
-                    "images": "Deleting a post does not automatically delete the image files uploaded to its body."
+                    "images": "After you delete a post, images in its body that no other post uses are deleted too. This happens once a day for images that are at least 7 days old, so it is not immediate. Contact us if an image has to go sooner."
                 }
             }
         },
