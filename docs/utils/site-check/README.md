@@ -8,7 +8,9 @@
 bun docs/utils/site-check/check-sites.ts http://localhost:3000
 ```
 
-운영 빌드를 볼 때는 서버를 `NEXT_PUBLIC_HUB_API_URL` 에 hub 주소를 넣고 띄운다. 없으면 mail, storage, trender 의 모든 주소가 500 이라 문제로 나온다. 이 검사는 hub 를 부르지 않으므로 `https://hub.invalid` 같은 가짜 주소도 된다.
+운영 빌드를 볼 때는 서버를 `NEXT_PUBLIC_HUB_API_URL` 에 hub 주소를 넣고 띄운다. 없으면 mail, storage, trender 의 모든 주소가 500 이라 문제로 나온다. 이 검사는 hub 를 부르지 않으므로 `http://127.0.0.1:9` 같은 가짜 주소도 된다. 서버는 이미지와 같이 `HOSTNAME=0.0.0.0` 으로 띄우고 `localhost` 로 부른다. `127.0.0.1` 로 띄우면 앱이 자기에게 요청을 되돌려 보내 멈춘다.
+
+배포가 이 검사로 막히므로 404, 메타데이터, 머리글, 언어 이동을 고쳤으면 push 하기 전에 돌린다. 404 의 검색 설정을 바꾸고 돌리지 않아 배포가 한 번 실패했다(2026-12-27).
 
 404 와 제목, 404 를 저장하지 않는지, 검색 노출 설정, root layout 의 언어와 팔레트와 고정 테마와 테마 설정, 아이콘 링크, 인코딩이 깨진 주소, `/sites/*` 와 등록되지 않은 Host, robots, 아이콘 파일, 보안 헤더, 404 의 스크립트에 CSP 의 nonce 가 있는지, 끝 슬래시, 언어 이동, trip, iidx-rank, mail, portfolio, rbms 의 문구, 로컬 그림의 최적화를 본다. 문제가 있으면 1 로 끝난다.
 

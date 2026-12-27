@@ -18,6 +18,7 @@ const PERMANENT_REDIRECT = 308
 const MAX_REDIRECTS = 3
 const IMAGE_WIDTH = 640
 const IMAGE_QUALITY = 75
+const MISSING_PAGE_ROBOTS = '<meta name="robots" content="noindex, nofollow"/>'
 const MIN_MESSAGE_LENGTH = 10
 const BARE_KEYWORD = /^[a-z]+$/
 const FALLBACK_NOT_FOUND_TITLE = '페이지를 찾을 수 없습니다'
@@ -118,9 +119,9 @@ const checkHost = async (site: SiteId, host: string) => {
     const missing = await send(host, missingPath)
     const html = await missing.text()
     const title = readTitle(html)
-    const robotsMeta = `<meta name="robots" content="${SITES_WITHOUT_INDEXING.includes(site) ? 'noindex, nofollow, nocache' : 'index, follow'}"/>`
     check(missing.status === 404 && title.endsWith(`| ${SITE_TITLE_NAMES[site] ?? name}`), `${host}${missingPath}: ${missing.status} "${title}"`)
-    check(html.includes(robotsMeta), `${host}${missingPath}: ${robotsMeta} 가 없다`)
+    check(html.includes(MISSING_PAGE_ROBOTS), `${host}${missingPath}: ${MISSING_PAGE_ROBOTS} 가 없다`)
+    check(!html.includes('content="index, follow"'), `${host}${missingPath}: 없는 화면을 검색에 넣는다`)
     checkHeaders(site, isProduction, `${host}${missingPath}`, missing)
     checkScripts(`${host}${missingPath}`, missing, html)
 
