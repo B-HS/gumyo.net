@@ -136,6 +136,8 @@
 - 입력: 앞의 세 경로에 `expiresInDays`(1~365, 선택)를 더한다
 - 출력: `token` 또는 `key` 옆에 `id`, `name`, `createdAt` 을 더한다. 앞의 세 경로는 `expiresAt`, 날씨 키는 `dailyLimit`, 위젯 토큰은 `urls: { image, widget, data }` 도 준다
 - `expiresInDays` 가 없으면 원래의 기본값을 쓴다. API 토큰은 90일, 나머지는 만료 없음이다.
+- API 토큰은 `permissions`(이름의 배열)도 받는다. 보내지 않으면 전처럼 R-BMS 의 관리 주소만 연다. 역할에 없는 권한을 보내면 400 이고 `fields` 의 `path` 가 `permissions[0]` 이다. 응답과 목록에 `last4` 와 `permissions` 가 있다.
+- 고를 수 있는 권한은 `GET /api/auth/token/permissions` 가 준다. `{ permissions: [{ name, reach, resource, action, endpoints }], open, perMinute }` 이고 `perMinute` 가 null 이면 한도가 없다.
 - 위젯 토큰에는 만료일 열이 없다. 만료 대신 켜기와 끄기로 관리한다.
 - 원문은 이 응답에서만 준다. 응답을 캐시하지 않는다.
 - 종류마다 사용자당 20개까지 만든다. 넘으면 400 `CREDENTIAL_LIMIT_EXCEEDED` 다. 만료된 것도 폐기할 때까지 센다.
@@ -200,7 +202,15 @@
 - 주소: `GET /api/admin/api-tokens`, `DELETE /api/admin/api-tokens/{id}`
 - 권한: `api-token:read`, `api-token:delete` (admin)
 - 입력: `q`(이메일과 이름), `userId`, `state`(`active`, `expired`), `page`, `limit`
-- 출력: 쪽 목록 `{ id, userId, userEmail, name, expiresAt, lastUsedAt, createdAt }`. 폐기는 `{ id }`. 없으면 404
+- 출력: 쪽 목록 `{ id, userId, userEmail, name, last4, permissions, perMinute, expiresAt, lastUsedAt, createdAt }`. 폐기는 `{ id }`. 없으면 404
+
+### API 토큰의 요청 한도
+
+- 주소: `GET /api/admin/api-limits`, `PUT /api/admin/api-limits/default`, `PUT /api/admin/api-limits/users/{id}`, `DELETE /api/admin/api-limits/users/{id}`
+- 권한: `api-token:read`, `api-token:write` (admin)
+- 입력: 바꾸기는 `{ perMinute }`(1~`maxPerMinute`)
+- 출력: 넷 모두 `{ defaultPerMinute, maxPerMinute, users: [{ userId, userEmail, perMinute, isUnlimited, updatedAt }] }`. 없는 사용자는 404
+- 사용자마다 토큰을 모두 합쳐 1분 단위로 센다. 관리자는 한도가 없고, 정해 둔 값이 있으면 `isUnlimited` 가 true 다.
 
 ### 이벤트 로그
 
@@ -921,7 +931,7 @@ SELECT category COLLATE utf8mb4_0900_as_ci AS name, COUNT(*) AS total FROM categ
 
 | 정할 것 | 권하는 안 | 걸리는 항목 | 지금 |
 | --- | --- | --- | --- |
-| API 토큰으로 인증하는 기능을 만들지 | 만들 때까지 발급을 숨긴다 | 토큰과 키 발급 | 인증하는 기능은 만들지 않았다 |
+| API 토큰으로 인증하는 기능을 만들지 | 만들 때까지 발급을 숨긴다 | 토큰과 키 발급 | 2026-12-28 에 만들었다 |
 | 관리 화면에 메일 제목을 보일지 | 폴더별 건수만 보인다 | 메일 제목 목록 | 건수는 계정 상세에 있다 |
 | 이력서의 공개 여부 값이 무엇을 뜻하게 할지 | 운영 데이터를 본 뒤 정한다 | 사이트에 표시하는 이력서 | 따로 있다 |
 | 저장된 종류와 다른 바른 내용의 이력서 저장을 받을지 | 거절한다 | 내 이력서 한 건 | 받는다 |

@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query'
 import { KeyRound, Plus, Trash2 } from 'lucide-react'
 import { type FC, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { myApiTokensQueryOptions, useRevokeMyApiToken } from '@entities/gumyo/api-token/api-token.query'
 import {
     mySpotifyAccountsQueryOptions,
     mySpotifyKeysQueryOptions,
@@ -30,7 +29,6 @@ import { formatCount } from '@shared/ui/format-count'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
 import { KeyIssueForm } from '@widgets/gumyo/key-list/key-issue-form.client'
-import { ISSUABLE_KINDS } from '@widgets/gumyo/key-list/key-issue-form.schema'
 import {
     DEFAULT_KEY_SORT,
     getExpiryWarningDays,
@@ -41,7 +39,6 @@ import {
     type KeyListQuery,
     type KeyRow,
     selectKeyRows,
-    toApiTokenRow,
     toSpotifyKeyRow,
     toWeatherKeyRow,
     toWidgetRow,
@@ -53,16 +50,14 @@ type KeyListProps = { query: KeyListQuery }
 const PATHNAME = '/manage/keys'
 const KIND_OPTIONS = KEY_KINDS.map((kind) => ({ value: kind, label: KEY_KIND_LABEL[kind] }))
 const REVOKE_QUESTION = {
-    'api-token': '토큰을 폐기할까요?',
-    'weather': '날씨 키를 폐기할까요?',
-    'spotify': 'Spotify 키를 폐기할까요?',
-    'widget': '위젯을 폐기할까요?',
+    weather: '날씨 키를 폐기할까요?',
+    spotify: 'Spotify 키를 폐기할까요?',
+    widget: '위젯을 폐기할까요?',
 } as const satisfies Record<KeyKind, string>
 const REVOKE_RESULT = {
-    'api-token': '폐기하면 이 토큰을 더 쓸 수 없고 되돌릴 수 없습니다.',
-    'weather': '폐기하면 이 키를 쓰는 곳에서 날씨를 읽을 수 없고 되돌릴 수 없습니다.',
-    'spotify': '폐기하면 이 키를 쓰는 곳에서 Spotify 를 읽을 수 없고 되돌릴 수 없습니다.',
-    'widget': '폐기하면 위젯을 넣은 곳에 그림이 나오지 않고 되돌릴 수 없습니다.',
+    weather: '폐기하면 이 키를 쓰는 곳에서 날씨를 읽을 수 없고 되돌릴 수 없습니다.',
+    spotify: '폐기하면 이 키를 쓰는 곳에서 Spotify 를 읽을 수 없고 되돌릴 수 없습니다.',
+    widget: '폐기하면 위젯을 넣은 곳에 그림이 나오지 않고 되돌릴 수 없습니다.',
 } as const satisfies Record<KeyKind, string>
 
 const describeUse = ({ kind, lastUsedAt, usage }: KeyRow) => {
@@ -80,18 +75,15 @@ export const KeyList: FC<KeyListProps> = ({ query }) => {
     const [revokeTarget, setRevokeTarget] = useState<KeyRow | null>(null)
     const [isRevokeOpen, setIsRevokeOpen] = useState(false)
 
-    const apiTokens = useQuery(myApiTokensQueryOptions())
     const weatherKeys = useQuery(myWeatherKeysQueryOptions())
     const spotifyKeys = useQuery(mySpotifyKeysQueryOptions())
     const widgets = useQuery(mySpotifyWidgetsQueryOptions())
     const accounts = useQuery(mySpotifyAccountsQueryOptions())
-    const { mutateAsync: revokeApiToken } = useRevokeMyApiToken()
     const { mutateAsync: revokeWeatherKey } = useRevokeMyWeatherKey()
     const { mutateAsync: revokeSpotifyKey } = useRevokeMySpotifyKey()
     const { mutateAsync: revokeWidget } = useRevokeMySpotifyWidget()
 
     const sources = [
-        { kind: 'api-token', result: apiTokens, rows: apiTokens.data?.map(toApiTokenRow) },
         { kind: 'weather', result: weatherKeys, rows: weatherKeys.data?.map(toWeatherKeyRow) },
         { kind: 'spotify', result: spotifyKeys, rows: spotifyKeys.data?.map((key) => toSpotifyKeyRow(key, accounts.data)) },
         { kind: 'widget', result: widgets, rows: widgets.data?.map((widget) => toWidgetRow(widget, accounts.data)) },
@@ -107,7 +99,6 @@ export const KeyList: FC<KeyListProps> = ({ query }) => {
     const readAt = Math.max(...shownSources.map(({ result }) => result.dataUpdatedAt))
 
     const address = { pathname: PATHNAME, query }
-    const issueKind = ISSUABLE_KINDS.find((kind) => kind === query.kind) ?? 'weather'
 
     const handleRetry = () => Promise.all(failedSources.map(({ result }) => result.refetch()))
 
@@ -120,10 +111,9 @@ export const KeyList: FC<KeyListProps> = ({ query }) => {
         if (revokeTarget === null) return true
 
         const revokeByKind = {
-            'api-token': revokeApiToken,
-            'weather': revokeWeatherKey,
-            'spotify': revokeSpotifyKey,
-            'widget': revokeWidget,
+            weather: revokeWeatherKey,
+            spotify: revokeSpotifyKey,
+            widget: revokeWidget,
         } as const satisfies Record<KeyKind, (id: number) => Promise<unknown>>
 
         try {
@@ -273,7 +263,7 @@ export const KeyList: FC<KeyListProps> = ({ query }) => {
                 {({ isPending, issue }) => (
                     <KeyIssueForm
                         nameRef={nameRef}
-                        defaultKind={issueKind}
+                        defaultKind={query.kind ?? 'weather'}
                         accounts={accounts.data}
                         hasAccountsFailed={accounts.isError}
                         isPending={isPending}

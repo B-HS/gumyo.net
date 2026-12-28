@@ -1,4 +1,4 @@
-import { Bot, CalendarDays, FileUser, HardDrive, KeyRound, type LucideIcon, Mail, Music } from 'lucide-react'
+import { Bot, CalendarDays, FileUser, HardDrive, KeyRound, type LucideIcon, Mail, Music, SquareTerminal } from 'lucide-react'
 import type { FC } from 'react'
 import type { MyOverview } from '@entities/gumyo/my-overview/my-overview.schema'
 import { StatusBadge, type StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
@@ -104,20 +104,44 @@ const getAiState = ({ services, ai }: MyOverview): ServiceState => {
     }
 }
 
-const getKeyState = ({ counts: { apiTokens, weatherKeys, spotifyKeys, widgetTokens }, expiring }: MyOverview): ServiceState => {
-    const href = '/manage/keys'
-    const count = apiTokens + weatherKeys + spotifyKeys + widgetTokens
-    const countText = `키 ${formatUnits(count)}`
+const describeCredentials = ({
+    name,
+    count,
+    expiringCount,
+    href,
+}: {
+    name: string
+    count: number
+    expiringCount: number
+    href: string
+}): ServiceState => {
+    const countText = `${name} ${formatUnits(count)}`
 
-    if (count === 0) return { status: EMPTY, description: '발급한 키가 없습니다.', action: { label: '키 발급', href } }
-    if (expiring.length > 0)
+    if (count === 0) return { status: EMPTY, description: '발급한 것이 없습니다.', action: { label: `${name} 발급`, href } }
+    if (expiringCount > 0)
         return {
             status: { tone: 'warning', label: '만료 임박' },
-            description: `${countText} · 만료 임박 ${formatUnits(expiring.length)}`,
-            action: { label: '키 확인', href },
+            description: `${countText} · 만료 임박 ${formatUnits(expiringCount)}`,
+            action: { label: `${name} 확인`, href },
         }
-    return { status: IN_USE, description: countText, action: { label: '키 보기', href } }
+    return { status: IN_USE, description: countText, action: { label: `${name} 보기`, href } }
 }
+
+const getKeyState = ({ counts: { weatherKeys, spotifyKeys, widgetTokens }, expiring }: MyOverview) =>
+    describeCredentials({
+        name: '키',
+        count: weatherKeys + spotifyKeys + widgetTokens,
+        expiringCount: expiring.filter(({ kind }) => kind !== 'apiToken').length,
+        href: '/manage/keys',
+    })
+
+const getApiTokenState = ({ counts: { apiTokens }, expiring }: MyOverview) =>
+    describeCredentials({
+        name: '토큰',
+        count: apiTokens,
+        expiringCount: expiring.filter(({ kind }) => kind === 'apiToken').length,
+        href: '/manage/api-tokens',
+    })
 
 const listServices = (overview: MyOverview): Service[] => [
     { name: '메일', Icon: Mail, ...getMailState(overview) },
@@ -127,6 +151,7 @@ const listServices = (overview: MyOverview): Service[] => [
     { name: 'Spotify', Icon: Music, ...getSpotifyState(overview) },
     { name: 'AI', Icon: Bot, ...getAiState(overview) },
     { name: '키', Icon: KeyRound, ...getKeyState(overview) },
+    { name: 'API 토큰', Icon: SquareTerminal, ...getApiTokenState(overview) },
 ]
 
 /** One 56px row for each service with its state and the one thing to do next. */

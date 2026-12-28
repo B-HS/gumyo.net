@@ -19,8 +19,6 @@ import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
 import {
-    ISSUABLE_KINDS,
-    type IssuableKind,
     KEY_LIFETIMES,
     type KeyIssueFormValues,
     keyIssueFormSchema,
@@ -28,13 +26,13 @@ import {
     readRefusedKeyFields,
     toKeyInput,
 } from '@widgets/gumyo/key-list/key-issue-form.schema'
-import { getSpotifyAccountName, KEY_KIND_LABEL } from '@widgets/gumyo/key-list/key-row'
+import { getSpotifyAccountName, KEY_KIND_LABEL, KEY_KINDS, type KeyKind } from '@widgets/gumyo/key-list/key-row'
 import { KeyUsageExample } from '@widgets/gumyo/key-list/key-usage-example'
 import { WidgetAddressList } from '@widgets/gumyo/key-list/widget-address-list'
 
 type KeyIssueFormProps = {
     nameRef: RefObject<HTMLInputElement | null>
-    defaultKind: IssuableKind
+    defaultKind: KeyKind
     /** `undefined` while they are read or when reading them failed. */
     accounts: readonly SpotifyAccount[] | undefined
     hasAccountsFailed: boolean
@@ -58,7 +56,7 @@ const describeAccount = (account: SpotifyAccount) => {
     return account.isActive ? name : `${name} (사용 안 함)`
 }
 
-/** Form that issues a key of any kind but an API token. The hub's reasons appear under the fields, and a failed request keeps the input. */
+/** Form that issues a key of any kind. The hub's reasons appear under the fields, and a failed request keeps the input. */
 export const KeyIssueForm: FC<KeyIssueFormProps> = ({ nameRef, defaultKind, accounts, hasAccountsFailed, isPending, onRetryAccounts, onIssue }) => {
     const accountRef = useRef<HTMLSelectElement>(null)
 
@@ -194,7 +192,7 @@ export const KeyIssueForm: FC<KeyIssueFormProps> = ({ nameRef, defaultKind, acco
                         onValueChange={kind.onChange}
                         onBlur={kind.onBlur}
                         className='grid-cols-1 sm:grid-cols-3'>
-                        {ISSUABLE_KINDS.map((value) => (
+                        {KEY_KINDS.map((value) => (
                             <label key={value} className={CHOICE_CLASS_NAME}>
                                 <RadioGroupItem value={value} />
                                 {KEY_KIND_LABEL[value]}

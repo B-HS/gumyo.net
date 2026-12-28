@@ -32,9 +32,8 @@ const ACCOUNT = {
     updatedAt: PAST,
 }
 const RESPONSES = {
-    '/api/auth/token': [{ id: 1, name: '옛 토큰', expiresAt: PAST, lastUsedAt: null, createdAt: PAST }],
     '/api/weather/keys': [{ id: 1, name: '집', dailyLimit: 1000, todayUsage: 12, expiresAt: null, lastUsedAt: PAST, createdAt: PAST }],
-    '/api/spotify/keys': [{ id: 1, spotifyAccountId: 5, name: '음악', expiresAt: null, lastUsedAt: null, createdAt: PAST }],
+    '/api/spotify/keys': [{ id: 1, spotifyAccountId: 5, name: '음악', expiresAt: PAST, lastUsedAt: null, createdAt: PAST }],
     '/api/spotify/widget-tokens': [{ id: 1, spotifyAccountId: 5, name: '블로그', isActive: true, createdAt: PAST }],
     '/api/spotify/accounts': [ACCOUNT],
 }
@@ -61,10 +60,10 @@ const press = (name: string) => act(async () => void fireEvent.click(screen.getB
 
 afterEach(() => mock.restore())
 
-test('네 종류를 한 표에 보이고 주소의 종류로 거른다', async () => {
+test('세 종류를 한 표에 보이고 주소의 종류로 거른다', async () => {
     renderList()
     await screen.findByText('집')
-    expect(screen.getAllByRole('row')).toHaveLength(5)
+    expect(screen.getAllByRole('row')).toHaveLength(4)
     expect(screen.getAllByText('시험 계정')).toHaveLength(2)
     expect(screen.getByText('지남')).toBeDefined()
     expect(screen.getAllByRole('switch')).toHaveLength(1)
@@ -99,7 +98,6 @@ test('나머지가 비어 있고 한 종류가 실패하면 비었다고 하지 
 })
 
 const REVOKE_CASES = [
-    ['옛 토큰', '/api/auth/token/1', '사용한 기록이 없습니다.'],
     ['집', '/api/weather/keys/1', '최근 24시간에 12번 호출했습니다.'],
     ['음악', '/api/spotify/keys/1', '사용한 기록이 없습니다.'],
     ['블로그', '/api/spotify/widget-tokens/1', '위젯을 넣은 곳에 그림이 나오지 않고'],

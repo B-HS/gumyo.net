@@ -1,10 +1,9 @@
 import { z } from 'zod'
-import type { ApiToken } from '@entities/gumyo/api-token/api-token.schema'
 import type { SpotifyAccount, SpotifyKey, SpotifyWidget } from '@entities/gumyo/spotify/spotify.schema'
 import type { WeatherKey } from '@entities/gumyo/weather/weather.schema'
 import { createEnumParam, SORT_ORDERS, type SortOrder, textParam } from '@shared/gumyo/lib/list-query'
 
-export const KEY_KINDS = ['api-token', 'weather', 'spotify', 'widget'] as const
+export const KEY_KINDS = ['weather', 'spotify', 'widget'] as const
 const KEY_SORTS = ['name', 'usage', 'lastUsedAt', 'expiresAt', 'createdAt'] as const
 export const DEFAULT_KEY_SORT = { key: 'createdAt', order: 'desc' } as const satisfies { key: KeySort; order: SortOrder }
 
@@ -26,10 +25,7 @@ export type KeyRow = {
     isActive: boolean | null
 }
 
-export const KEY_KIND_LABEL = { 'api-token': 'API 토큰', 'weather': '날씨 키', 'spotify': 'Spotify 키', 'widget': '위젯' } as const satisfies Record<
-    KeyKind,
-    string
->
+export const KEY_KIND_LABEL = { weather: '날씨 키', spotify: 'Spotify 키', widget: '위젯' } as const satisfies Record<KeyKind, string>
 
 /** Conditions in the address of the key list. The hub sends every key of the visitor, so the screen searches and sorts them. */
 export const keyListQuerySchema = z.object({
@@ -67,8 +63,6 @@ const findAccountName = (accounts: readonly SpotifyAccount[] | undefined, accoun
     const account = accounts?.find(({ id }) => id === accountId)
     return account ? getSpotifyAccountName(account) : null
 }
-
-export const toApiTokenRow = (token: ApiToken) => createRow('api-token', token, { lastUsedAt: token.lastUsedAt, expiresAt: token.expiresAt })
 
 export const toWeatherKeyRow = (key: WeatherKey) =>
     createRow('weather', key, { usage: { used: key.todayUsage, limit: key.dailyLimit }, lastUsedAt: key.lastUsedAt, expiresAt: key.expiresAt })

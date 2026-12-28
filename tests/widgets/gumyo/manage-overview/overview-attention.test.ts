@@ -30,7 +30,10 @@ const OVERVIEW: MyOverview = {
         assets: 0,
         resumes: 0,
     },
-    expiring: [{ kind: 'weatherKey', id: 1, name: null, expiresAt: EXPIRES_AT }],
+    expiring: [
+        { kind: 'weatherKey', id: 1, name: null, expiresAt: EXPIRES_AT },
+        { kind: 'apiToken', id: 2, name: '동기화', expiresAt: EXPIRES_AT },
+    ],
 }
 
 test('끊긴 AI 연결, 켜진 계정의 메일 동기화 실패, 곧 만료되는 키만 고른다', () => {
@@ -38,10 +41,11 @@ test('끊긴 AI 연결, 켜진 계정의 메일 동기화 실패, 곧 만료되�
         ['AI 연결 · Anthropic', '다시 로그인 필요', '/manage/connections/ai'],
         ['메일 · failed@example.com', '동기화 실패', '/manage/mail/accounts/2'],
         ['날씨 키 · 이름 없음', '만료 임박', '/manage/keys?kind=weather'],
+        ['API 토큰 · 동기화', '만료 임박', '/manage/api-tokens'],
     ])
 })
 
 test('AI 가 설정되지 않은 hub 에서는 다시 로그인하라고 하지 않는다', () => {
     const items = listOverviewAttention({ ...OVERVIEW, services: { ...OVERVIEW.services, ai: { isConfigured: false } } })
-    expect(items.map(({ id }) => id)).toEqual(['mail-2', 'weatherKey-1'])
+    expect(items.map(({ id }) => id)).toEqual(['mail-2', 'weatherKey-1', 'apiToken-2'])
 })

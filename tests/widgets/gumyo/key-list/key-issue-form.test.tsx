@@ -69,7 +69,6 @@ afterEach(() => mock.restore())
 
 test('날씨 키를 발급하면 값과 예시를 보이고 다른 곳에 남기지 않는다', async () => {
     const { calls, queryClient, dialog } = await openForm()
-    expect(dialog.queryByRole('radio', { name: 'API 토큰' })).toBeNull()
     fireEvent.change(dialog.getByRole('textbox', { name: '이름' }), { target: { value: ' 집 ' } })
     fireEvent.click(dialog.getByRole('radio', { name: '90일' }))
     await press('발급')
