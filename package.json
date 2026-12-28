@@ -112,6 +112,7 @@
     },
     "overrides": {
         "postcss": "^8.5.33",
+        "postcss-selector-parser": "^6.1.6",
         "zod": "^4.6.7"
     },
     "trustedDependencies": [
