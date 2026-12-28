@@ -11,8 +11,10 @@ import { EXTERNAL_LINK_OPTIONS, MARKDOWN_SANITIZE_SCHEMA } from '@features/markd
 import type { MarkdownLabels } from '@features/markdown/markdown.type'
 import { createRehypeBodySteps } from '@features/markdown/rehype-body-steps'
 import { rehypeFlattenBlocks } from '@features/markdown/rehype-flatten-blocks'
+import { rehypeNormalizeCode } from '@features/markdown/rehype-normalize-code'
 import { rehypeNormalizeSource } from '@features/markdown/rehype-normalize-source'
 import { rehypeResolveSourceUrls } from '@features/markdown/rehype-resolve-source-urls'
+import { rehypeRestoreInlineCode } from '@features/markdown/rehype-restore-inline-code'
 import { rehypeSplitInlineWrappers } from '@features/markdown/rehype-split-inline-wrappers'
 import type { TocItem } from '@features/markdown/toc.type'
 
@@ -28,6 +30,8 @@ export const renderHtml = (html: string, { labels, baseUrl }: RenderHtmlOptions)
 
     const file = unified()
         .use(rehypeParse, { fragment: true })
+        .use(rehypeRestoreInlineCode)
+        .use(rehypeNormalizeCode)
         .use(rehypeNormalizeSource)
         .use(rehypeSplitInlineWrappers)
         .use(rehypeFlattenBlocks)
