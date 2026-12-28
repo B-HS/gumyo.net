@@ -13,10 +13,10 @@ type OverviewAttentionItem = Pick<StatusBadgeProps, 'tone'> & {
 export const AI_REAUTH_STATUS = 'reauth_required'
 
 const KEY_KIND = {
-    apiToken: { label: 'API 토큰', filter: 'api-token' },
-    weatherKey: { label: '날씨 키', filter: 'weather' },
-    spotifyKey: { label: 'Spotify 키', filter: 'spotify' },
-} as const satisfies Record<MyOverview['expiring'][number]['kind'], { label: string; filter: string }>
+    apiToken: { label: 'API 토큰', href: '/manage/api-tokens' },
+    weatherKey: { label: '날씨 키', href: '/manage/keys?kind=weather' },
+    spotifyKey: { label: 'Spotify 키', href: '/manage/keys?kind=spotify' },
+} as const satisfies Record<MyOverview['expiring'][number]['kind'], { label: string; href: string }>
 
 const PROVIDER_LABEL = new Map<string, string>(Object.entries(AI_PROVIDER_LABEL))
 
@@ -50,7 +50,7 @@ export const listOverviewAttention = ({ services, ai, mail, expiring }: MyOvervi
         tone: 'warning' as const,
         title: `${KEY_KIND[kind].label} · ${name || '이름 없음'}`,
         stateLabel: '만료 임박',
-        href: `/manage/keys?kind=${KEY_KIND[kind].filter}`,
+        href: KEY_KIND[kind].href,
         time: { prefix: '만료', value: expiresAt },
     })),
 ]

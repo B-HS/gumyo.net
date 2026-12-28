@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { myApiTokensQueryOptions } from '@entities/gumyo/api-token/api-token.query'
 import { mySpotifyAccountsQueryOptions, mySpotifyKeysQueryOptions, mySpotifyWidgetsQueryOptions } from '@entities/gumyo/spotify/spotify.query'
 import { myWeatherKeysQueryOptions } from '@entities/gumyo/weather/weather.query'
 import { fetchAsViewer } from '@shared/api/hub-server-fetch'
@@ -15,7 +14,6 @@ export default withConsoleAccess({ section: 'manage', path: '/manage/keys' }, ({
     <PrefetchQueries
         load={(queryClient) =>
             Promise.all([
-                queryClient.prefetchQuery(myApiTokensQueryOptions(fetchAsViewer)),
                 queryClient.prefetchQuery(myWeatherKeysQueryOptions(fetchAsViewer)),
                 queryClient.prefetchQuery(mySpotifyKeysQueryOptions(fetchAsViewer)),
                 queryClient.prefetchQuery(mySpotifyWidgetsQueryOptions(fetchAsViewer)),

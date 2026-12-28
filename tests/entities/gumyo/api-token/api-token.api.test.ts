@@ -1,12 +1,27 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { getApiTokens, getMyApiTokens, revokeApiToken, revokeMyApiToken } from '@entities/gumyo/api-token/api-token.api'
+import {
+    getApiTokens,
+    getMyApiTokenChoices,
+    getMyApiTokens,
+    issueMyApiToken,
+    revokeApiToken,
+    revokeMyApiToken,
+} from '@entities/gumyo/api-token/api-token.api'
 import { apiTokenListQuerySchema } from '@entities/gumyo/api-token/api-token.schema'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { parseListQuery } from '@shared/gumyo/lib/list-query'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
-const token = { id: 3, name: null, expiresAt: null, lastUsedAt: null, createdAt: '2026-12-25T00:30:00.000Z' }
-const owned = { ...token, userId: 'u1', userEmail: 'user@example.com' }
+const token = {
+    id: 3,
+    name: null,
+    last4: null,
+    permissions: ['own:calendar:read'],
+    expiresAt: null,
+    lastUsedAt: null,
+    createdAt: '2026-12-25T00:30:00.000Z',
+}
+const owned = { ...token, userId: 'u1', userEmail: 'user@example.com', perMinute: 60 }
 const pagination = { page: 2, limit: 20, total: 21, totalPages: 2 }
 
 afterEach(() => mock.restore())
@@ -37,6 +52,39 @@ describe('API 토큰', () => {
         expect(calls.map(({ method, path }) => [method, path])).toEqual([
             ['DELETE', '/api/admin/api-tokens/3'],
             ['DELETE', '/api/auth/token/3'],
+        ])
+    })
+
+    test('고를 수 있는 권한을 읽고, 고른 것으로 발급한다', async () => {
+        const choices = {
+            permissions: [
+                {
+                    name: 'own:calendar:read',
+                    reach: 'own',
+                    resource: 'calendar',
+                    action: 'read',
+                    endpoints: [{ method: 'GET', path: '/api/calendar/groups' }],
+                },
+            ],
+            perMinute: null,
+        }
+        const issued = {
+            id: 3,
+            name: null,
+            last4: 'alue',
+            permissions: ['own:calendar:read'],
+            expiresAt: token.createdAt,
+            createdAt: token.createdAt,
+            token: 'sample_not_a_real_value',
+        }
+        const calls = stubHub(({ method }) => createDataResponse(method === 'POST' ? issued : choices))
+        const input = { expiresInDays: 30, permissions: ['own:calendar:read'] }
+
+        expect(await getMyApiTokenChoices()).toEqual({ ...choices, permissions: [{ ...choices.permissions[0], reach: 'own' as const }] })
+        expect(await issueMyApiToken(input)).toEqual(issued)
+        expect(calls.map(({ method, path, body }) => [method, path, body])).toEqual([
+            ['GET', '/api/auth/token/permissions', undefined],
+            ['POST', '/api/auth/token', input],
         ])
     })
 

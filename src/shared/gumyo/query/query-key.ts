@@ -16,6 +16,7 @@ export const CONSOLE_QUERY_KEY = {
     USERS: createResourceKey('users'),
     USER_SESSIONS: createResourceKey('user-sessions'),
     API_TOKENS: createResourceKey('api-tokens'),
+    API_LIMITS: createResourceKey('api-limits'),
     LOG_EVENTS: createResourceKey('log-events'),
     LOG_STATS: createResourceKey('log-stats'),
     REQUEST_LOGS: createResourceKey('request-logs'),

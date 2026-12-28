@@ -35,6 +35,7 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
                 { label: '사용자', href: '/admin/users', permission: 'user:list' },
                 { label: '세션', href: '/admin/sessions', permission: 'session:list' },
                 { label: 'API 토큰', href: '/admin/api-tokens', permission: 'api-token:read' },
+                { label: '요청 한도', href: '/admin/api-tokens/limits', permission: 'api-token:read' },
             ],
         },
         {
@@ -176,7 +177,10 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
         {
             label: '키',
             Icon: KeyRound,
-            tabs: [{ label: '키', href: '/manage/keys' }],
+            tabs: [
+                { label: '키', href: '/manage/keys' },
+                { label: 'API 토큰', href: '/manage/api-tokens' },
+            ],
         },
     ],
 }

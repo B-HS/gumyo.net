@@ -128,7 +128,7 @@ Sharpening 의 예시 "운영 관리 콘솔" 을 따른다. 새 화면을 만들
 ### 키와 연결
 
 - 발급은 종류마다 20개까지다. 만료된 것도 폐기할 때까지 센다. 위젯 토큰에는 만료가 없다.
-- API 토큰은 목록과 폐기만 있다. 이 토큰으로 인증하는 기능이 hub 에 없어 발급을 두지 않았다.
+- API 토큰은 `/manage/api-tokens` 에서 발급하고 폐기한다. 2026-12-28 에 hub 가 이 토큰으로 API 를 받게 되면서 발급을 넣고 키 화면에서 나눴다. 권한을 고르는 칸이 있어 다른 키와 폼이 다르다.
 - 폐기 확인에 마지막 사용과 최근 사용량을 적는다. Spotify 계정을 지우면 키와 위젯도 사라진다.
 - 예보 캐시는 DB 의 옛 표가 아니라 hub 의 메모리에 있는 것을 보인다.
 
@@ -179,7 +179,7 @@ Sharpening 의 예시 "운영 관리 콘솔" 을 따른다. 새 화면을 만들
 | `/admin/api/logs` | `/admin/logs/requests` |
 | `/manage/spotify/accounts` | `/manage/connections/spotify` |
 | `/manage/ai/providers` | `/manage/connections/ai` |
-| `/manage/tokens` | `/manage/keys?kind=api-token` |
+| `/manage/tokens` | `/manage/api-tokens` |
 | `/manage/weather/keys` | `/manage/keys?kind=weather` |
 | `/manage/spotify/keys` | `/manage/keys?kind=spotify` |
 | `/manage/spotify/widget-tokens` | `/manage/keys?kind=widget` |
@@ -192,7 +192,7 @@ Sharpening 의 예시 "운영 관리 콘솔" 을 따른다. 새 화면을 만들
 
 | 정할 것 | 추천과 지금 |
 | --- | --- |
-| API 토큰으로 인증하는 기능 | 만들 때까지 발급을 두지 않는다. 만든다면 만료 확인, 마지막 사용 기록, 쓸 수 있는 API 의 범위를 함께 만든다 |
+| API 토큰으로 인증하는 기능 | 2026-12-28 에 만들었다. 만료, 마지막 사용, 쓸 수 있는 API 의 범위(권한), 요청 한도가 함께 있다 |
 | 이력서의 "공개" 와 "사이트에 표시 중" 을 하나로 맞출지 | 표시 중인 이력서의 값을 운영에서 먼저 확인한다. 지금은 따로 보인다 |
 | 관리자가 끈 메일 계정과 AI 연결을 본인이 켤 수 있는지 | 구독처럼 켤 수 없게 하는 쪽이다. 지금은 켤 수 있다. 바꾸려면 관리자가 끈 것과 본인이 끈 것을 나눠 저장해야 한다 |
 | 스키마 변경 | [hub API 문서](./hub-api.md)의 "스키마 변경" 에 있다. 관리자가 한 일의 기록과 초안의 첨부는 정한 뒤에 만든다 |

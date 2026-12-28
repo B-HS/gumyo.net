@@ -1,13 +1,10 @@
 import { z } from 'zod'
-import type { KeyKind } from '@widgets/gumyo/key-list/key-row'
+import { KEY_KINDS } from '@widgets/gumyo/key-list/key-row'
 import { isApiError } from '@shared/api/api-error'
 
-/** Kinds that can be issued. No feature accepts an API token yet, so those can only be revoked. */
-export const ISSUABLE_KINDS = ['weather', 'spotify', 'widget'] as const satisfies readonly KeyKind[]
 export const KEY_LIFETIMES = ['30d', '90d', '1y', 'forever'] as const
 const MAX_KEY_NAME_LENGTH = 100
 
-export type IssuableKind = (typeof ISSUABLE_KINDS)[number]
 export type KeyLifetime = (typeof KEY_LIFETIMES)[number]
 
 const DAYS_BY_LIFETIME = { '30d': 30, '90d': 90, '1y': 365, 'forever': undefined } as const satisfies Record<KeyLifetime, number | undefined>
@@ -19,7 +16,7 @@ const refusedFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string
 
 export const keyIssueFormSchema = z
     .object({
-        kind: z.enum(ISSUABLE_KINDS),
+        kind: z.enum(KEY_KINDS),
         name: z
             .string()
             .trim()
