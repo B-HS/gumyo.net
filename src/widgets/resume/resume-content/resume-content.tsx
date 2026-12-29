@@ -9,16 +9,18 @@ import { Introduce } from '@features/web-resume/introduce'
 import { PersonalProjects } from '@features/web-resume/personal-projects'
 import { Skills } from '@features/web-resume/skills'
 import { WorkExperience } from '@features/web-resume/work-experience'
+import { PROFILE_PICTURE } from '@shared/resume/constants/profile-picture'
 import type { ResumeLang } from '@shared/resume/constants/site'
 import { createCustomSectionLabels, RESUME_EDIT_LABELS } from '@widgets/resume/resume-content/resume-edit-labels.constant'
 
 type ResumeContentProps = {
     resume: WebResumeData
     lang: ResumeLang
+    hasProfilePicture?: boolean
     onChange?: (change: (draft: WebResumeData) => WebResumeData) => void
 }
 
-export const ResumeContent: FC<ResumeContentProps> = ({ resume, lang, onChange }) => {
+export const ResumeContent: FC<ResumeContentProps> = ({ resume, lang, hasProfilePicture = false, onChange }) => {
     const isEditing = onChange !== undefined
 
     const patchResume = (partial: Partial<WebResumeData>) => onChange?.((draft) => ({ ...draft, ...partial }))
@@ -40,6 +42,7 @@ export const ResumeContent: FC<ResumeContentProps> = ({ resume, lang, onChange }
                 profile={resume.profile}
                 lang={lang}
                 labels={RESUME_EDIT_LABELS.introduce}
+                picture={hasProfilePicture ? PROFILE_PICTURE : undefined}
                 edit={isEditing ? { onProfileChange: (profile) => patchResume({ profile }) } : undefined}
             />
             <WorkExperience

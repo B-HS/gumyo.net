@@ -8,6 +8,7 @@
 | --- | --- |
 | `/` | `/ko` 로 영구 이동(308). 쿼리는 버린다 |
 | `/ko`, `/en`, `/jp` | 이력서. `/jp` 는 유지하는 주소이고 `html lang` 과 `hreflang` 은 `ja` 다 |
+| `/<언어>?isProfilePicture=true` | 머리글 오른쪽에 증명사진이 있는 이력서. 값이 `true` 가 아니면 사진이 없다 |
 | `/og/<언어>` | 1200 x 630 PNG. 모르는 언어는 한국어 그림이다 |
 
 - 내용은 hub 의 공개 API 에서 읽고 60초 저장한다. 저장하면 `web-resume` 태그를 비워 바로 바뀐다. 저장한 값이 있으면 hub 가 꺼져도 이력서가 나온다.
@@ -19,6 +20,7 @@
 - 본문의 배치, 글자, 색, 굵기는 옛 앱 그대로다. 제출용이라 사용자가 정한 예외다. 떠 있는 버튼, 스크롤 표시, 알림, 404, 오류 화면만 Sharpening 컴포넌트를 쓴다. 테마는 밝은 것 하나다.
 - CSS 는 `@sharpening/core/theme` 과 `@sharpening/css/components` 를 가져오고 reset 은 가져오지 않는다. 글꼴은 `--sp-font-sans` 만 다시 정의한다. 다른 사이트와 달리 Noto Sans KR 을 쓴다.
 - 알림은 다른 사이트처럼 위 가운데에 나온다. 머리글이 없어 위에서 24px 자리에 둔다.
+- 증명사진은 주소로 요청한 때만 보인다(사용자 결정 2026-12-29). 사진이 없을 때의 배치는 바꾸지 않는다. 파일은 `public/sites/resume/profile-picture.png`, 크기는 `src/shared/resume/constants/profile-picture.ts` 에 있고 둘을 함께 바꾼다. 언어 버튼으로 옮기면 사진이 빠진다.
 - 435px 이하에서 `html` 글자가 14px 로 준다. 떠 있는 요소와 404, 오류 화면은 `FIXED_SIZE_CLASS` 로 크기를 고정한다.
 - 네 구역의 `<section>` 에 있는 `print:contents` 를 지우지 않는다. 지우면 쪽 경계 뒤의 줄이 1px 밀리고 드물게 쪽 수가 바뀐다.
 - 기술 배지는 768px 미만의 화면에서 자리가 모자랄 때만 줄을 바꾼다. 클래스의 `not-print:` 을 지우지 않는다. A5 나 큰 배율의 인쇄 폭도 768px 보다 좁아 쪽 수가 늘어난다.

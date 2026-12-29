@@ -12,7 +12,7 @@ const LANGUAGES = [
 
 const hub = setUpFakeHub()
 
-const createProps = (lang: string) => ({ params: Promise.resolve({ lang }) })
+const createProps = (lang: string) => ({ params: Promise.resolve({ lang }), searchParams: Promise.resolve({}) })
 
 const answerResume = () => {
     const title = { ko: '이력서', en: 'Resume', jp: '履歴書' }

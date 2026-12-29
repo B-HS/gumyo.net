@@ -41,6 +41,16 @@ describe('ResumeContent', () => {
         expect([...screen.queryAllByRole('textbox'), ...screen.queryAllByRole('button')]).toHaveLength(0)
     })
 
+    test('증명사진은 요청한 때만 보인다', () => {
+        const { rerender } = render(<ResumeContent resume={createWebResume({ profile: RESUME_PROFILE })} lang='ko' />)
+        expect(screen.queryByRole('img')).toBeNull()
+
+        rerender(<ResumeContent resume={createWebResume({ profile: RESUME_PROFILE })} lang='ko' hasProfilePicture />)
+        expect(screen.getByRole('img', { name: `${RESUME_PROFILE.lastName} ${RESUME_PROFILE.firstName}` }).getAttribute('src')).toBe(
+            '/profile-picture.png',
+        )
+    })
+
     test('고친 구역만 지금 언어로 바뀐다', () => {
         const initial = createWebResume()
         const latest = renderEditor(initial)
