@@ -14,10 +14,13 @@ import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { SITES } from '@shared/constants/site'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
+import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
+import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { APP_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
 import { createListHref, createPageHref, parseMemoRoute } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
@@ -31,24 +34,28 @@ import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { MemoDialogs } from '@widgets/memo/memo-dialogs/memo-dialogs.client'
 import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
 
-type MemoShellProps = { user: SessionUser; defaultCollapsed: boolean }
+type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
 
 const TIGHT_MEDIA_QUERY = '(min-width: 48rem) and (max-width: 65.99rem)'
 const { name: SITE_NAME } = SITES.memo
 
 /** Sidebar, list and memo side by side. From 53rem all of them are there, from 48rem either the list or the memo, and below that one of the three. */
-export const MemoShell: FC<MemoShellProps> = ({ user, defaultCollapsed }) => {
+export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCollapsed }) => {
     const [dialog, setDialog] = useState<MemoDialog | null>(null)
 
     const t = useTranslations('memo')
+    const isHydrated = useIsHydrated()
     const pathname = useSitePathname()
     const searchParams = useSearchParams()
     const isTight = useMediaQuery(TIGHT_MEDIA_QUERY)
-    const { pages } = useMemoState()
+    const { pages, connection, waitingCount } = useMemoState()
     const { createMemo } = useMemoCommands()
     const getName = usePageName()
 
-    const route = parseMemoRoute(pathname, searchParams) ?? { type: 'home' }
+    const [renderedPathname = '', renderedSearch] = renderedAddress.split('?')
+    const route = (isHydrated ? parseMemoRoute(pathname, searchParams) : parseMemoRoute(renderedPathname, new URLSearchParams(renderedSearch))) ?? {
+        type: 'home',
+    }
     const view = resolveView(route, pages)
     const pageId = route.type === 'page' ? route.pageId : null
     const page = pageId === null ? undefined : pages.get(pageId)
@@ -60,6 +67,8 @@ export const MemoShell: FC<MemoShellProps> = ({ user, defaultCollapsed }) => {
 
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
+    useOfflineCopy()
+    useUnsavedChangesWarning(connection !== 'online' && waitingCount > 0)
 
     useEffect(() => {
         document.title = documentTitle

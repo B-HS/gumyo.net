@@ -6,6 +6,16 @@ import { toast } from 'sonner'
 import { createBrowserMemoStore } from '@entities/memo/sync/create-browser-memo-store'
 import { MemoStoreContext } from '@features/memo/memo-store/use-memo-store'
 import { createLoginHref } from '@shared/lib/login-path'
+import { forgetShell } from '@shared/memo/lib/forget-shell'
+
+/** What is stored of the memos stays, because the session has only run out. */
+const leave = async () => {
+    try {
+        await forgetShell()
+    } finally {
+        window.location.replace(createLoginHref(`${window.location.pathname}${window.location.search}`))
+    }
+}
 
 type MemoStoreProviderProps = PropsWithChildren<{ userId: string }>
 
@@ -20,7 +30,7 @@ export const MemoStoreProvider: FC<MemoStoreProviderProps> = ({ userId, children
         () =>
             store.start({
                 onRefused: () => handleRefused(),
-                onSignedOut: () => window.location.replace(createLoginHref(`${window.location.pathname}${window.location.search}`)),
+                onSignedOut: () => void leave(),
             }),
         [store],
     )

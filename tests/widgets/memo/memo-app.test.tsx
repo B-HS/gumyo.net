@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import * as sonner from 'sonner'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { SetLocaleContext } from '@shared/i18n/use-set-locale'
@@ -63,7 +64,7 @@ const start = async (path = '/app') => {
         <Wrapper>
             <SetLocaleContext value={() => undefined}>
                 <TooltipProvider>
-                    <MemoApp user={USER} defaultCollapsed={false} />
+                    <MemoApp user={USER} renderedAddress={path} defaultCollapsed={false} />
                 </TooltipProvider>
             </SetLocaleContext>
         </Wrapper>,
@@ -252,4 +253,29 @@ describe('로그아웃', () => {
         expect(dialog.textContent).toContain('변경 1개')
         expect(signOut).not.toHaveBeenCalled()
     })
+})
+
+test('다른 주소로 그린 화면을 받아도 지금 주소의 메모를 보인다', async () => {
+    window.history.replaceState(null, '', '/app/p/weekly?in=work')
+    setUpFakeMemoHub({ pages: PAGES, bodies: BODIES })
+    const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+    const app = (
+        <Wrapper>
+            <SetLocaleContext value={() => undefined}>
+                <TooltipProvider>
+                    <MemoApp user={USER} renderedAddress='/app' defaultCollapsed={false} />
+                </TooltipProvider>
+            </SetLocaleContext>
+        </Wrapper>
+    )
+    const container = document.createElement('div')
+    document.body.append(container)
+    container.innerHTML = renderToString(app)
+    const onRecoverableError = mock()
+    render(app, { container, hydrate: true, onRecoverableError })
+
+    expect(await within(body()).findByRole('textbox', { name: '제목' })).toBeDefined()
+    expect(container.querySelector('[data-slot=folder-screen]')?.classList.contains('hidden')).toBe(true)
+    expect(onRecoverableError).not.toHaveBeenCalled()
+    container.remove()
 })

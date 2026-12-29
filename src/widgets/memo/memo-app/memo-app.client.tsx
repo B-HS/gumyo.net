@@ -5,10 +5,15 @@ import type { SessionUser } from '@entities/auth/session.schema'
 import { MemoStoreProvider } from '@features/memo/memo-store/memo-store-provider'
 import { MemoShell } from '@widgets/memo/memo-app/memo-shell.client'
 
-type MemoAppProps = { user: SessionUser; defaultCollapsed: boolean }
+type MemoAppProps = {
+    user: SessionUser
+    /** The address that the server has drawn. The service worker shows the same page at every address, so it may not be the one in the browser. */
+    renderedAddress: string
+    defaultCollapsed: boolean
+}
 
-export const MemoApp: FC<MemoAppProps> = ({ user, defaultCollapsed }) => (
+export const MemoApp: FC<MemoAppProps> = ({ user, renderedAddress, defaultCollapsed }) => (
     <MemoStoreProvider key={user.id} userId={user.id}>
-        <MemoShell user={user} defaultCollapsed={defaultCollapsed} />
+        <MemoShell user={user} renderedAddress={renderedAddress} defaultCollapsed={defaultCollapsed} />
     </MemoStoreProvider>
 )

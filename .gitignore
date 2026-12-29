@@ -17,5 +17,7 @@ next-env.d.ts
 *.db-wal
 /public/sites/scan-cropper/sw.js
 /public/sites/scan-cropper/sw-assets.json
+/public/sites/memo/sw.js
+/public/sites/memo/sw-assets.json
 .env*
 !.env.example

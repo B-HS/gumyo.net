@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { Editor, JSONContent } from '@tiptap/core'
+import * as Y from 'yjs'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { SetLocaleContext } from '@shared/i18n/use-set-locale'
 import memoKo from '@shared/memo/messages/ko.json'
@@ -52,7 +53,7 @@ const start = async (path: string, bodies: Record<string, JSONContent[]> = { pla
         <Wrapper>
             <SetLocaleContext value={() => undefined}>
                 <TooltipProvider>
-                    <MemoApp user={USER} defaultCollapsed={false} />
+                    <MemoApp user={USER} renderedAddress={path} defaultCollapsed={false} />
                 </TooltipProvider>
             </SetLocaleContext>
         </Wrapper>,
@@ -235,4 +236,32 @@ test('제목에서 Enter 를 누르면 본문으로 간다', async () => {
     await act(async () => title.focus())
     await act(async () => fireEvent.keyDown(title, { key: 'Enter' }))
     await waitFor(() => expect(document.activeElement).toBe(editor.view.dom))
+})
+
+describe('다른 기기에서 고칠 때', () => {
+    test('열어 둔 본문과 목록에 바로 보이고, 본문을 다시 받지 않는다', async () => {
+        const hub = await start('/app/p/plan')
+        const editor = await findEditor()
+        await waitFor(() => expect([...hub.live.addresses].at(-1)?.searchParams.get('pages')).toBe('plan'))
+        const readCount = hub.calls.filter(({ path }) => path.includes('/plan/document')).length
+
+        await act(async () => {
+            hub.writeElsewhere('plan', (content) => {
+                const added = new Y.XmlElement('paragraph')
+                added.insert(0, [new Y.XmlText('휴대전화에서')])
+                content.insert(content.length, [added])
+            })
+        })
+        expect(editor.getText()).toContain('휴대전화에서')
+        expect(hub.calls.filter(({ path }) => path.includes('/plan/document'))).toHaveLength(readCount)
+    })
+
+    test('연결이 끊기면 이 기기에 저장했다고 알린다', async () => {
+        const hub = await start('/app/p/plan')
+        const editor = await findEditor()
+        hub.setOffline(true)
+        editor.commands.focus('end')
+        await write(editor, '글')
+        expect(await within(body()).findByText('오프라인, 이 기기에 저장함', {}, { timeout: 3000 })).toBeDefined()
+    })
 })
