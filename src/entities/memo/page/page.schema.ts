@@ -20,6 +20,8 @@ export const memoPageSchema = z.object({
     trashRootId: z.string().nullable(),
     documentRevision: countSchema.nullable(),
     snippet: z.string().nullable(),
+    /** The names of the tags in the text. */
+    tags: z.array(z.string()).readonly().default([]),
     seq: countSchema,
     createdAt: isoDateStringSchema,
     updatedAt: isoDateStringSchema,

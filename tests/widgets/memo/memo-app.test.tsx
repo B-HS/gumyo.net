@@ -34,8 +34,8 @@ const PAGES = [
     createMemoFolder({ id: 'notes', systemName: 'notes', title: '메모', position: 'a0' }),
     createMemoFolder({ id: 'work', title: '업무', position: 'a1' }),
     createMemoFolder({ id: 'server', title: '서버', parentId: 'work', position: 'a0' }),
-    createMemoPage({ id: 'weekly', title: '주간 회의록', parentId: 'work', snippet: '이번 주에 끝낼 것', updatedAt: NOW }),
-    createMemoPage({ id: 'deploy', title: '배포 순서', parentId: 'server', isPinned: true, updatedAt: '2026-01-02T00:00:00.000Z' }),
+    createMemoPage({ id: 'weekly', title: '주간 회의록', parentId: 'work', snippet: '이번 주에 끝낼 것', updatedAt: NOW, tags: ['회의', '업무'] }),
+    createMemoPage({ id: 'deploy', title: '배포 순서', parentId: 'server', isPinned: true, tags: ['업무'], updatedAt: '2026-01-02T00:00:00.000Z' }),
     createMemoPage({ id: 'shopping', title: '장보기', parentId: 'notes', updatedAt: NOW }),
 ]
 const BODIES = {
@@ -278,4 +278,113 @@ test('다른 주소로 그린 화면을 받아도 지금 주소의 메모를 보
     expect(container.querySelector('[data-slot=folder-screen]')?.classList.contains('hidden')).toBe(true)
     expect(onRecoverableError).not.toHaveBeenCalled()
     container.remove()
+})
+
+describe('찾기', () => {
+    const openSearch = async () => {
+        await act(async () => fireEvent.keyDown(window, { key: 'k', metaKey: true }))
+        return screen.findByRole('combobox', { name: '찾기' })
+    }
+    const type = (input: HTMLElement, value: string) => act(async () => fireEvent.change(input, { target: { value } }))
+    const listFound = () => screen.queryAllByRole('option').map((option) => option.querySelector('.font-medium')?.textContent ?? option.textContent)
+
+    test('제목은 바로, 본문은 서버의 답이 오면 보이고 Enter 로 연다', async () => {
+        const hub = await start()
+        await waitFor(() => expect(listTitles()).toHaveLength(3))
+        const input = await openSearch()
+        expect(listFound().slice(0, 3)).toEqual(['주간 회의록', '장보기', '배포 순서'])
+
+        await type(input, '할 일')
+        await waitFor(() => expect(listFound()[0]).toBe('주간 회의록'))
+        expect(hub.searches).toHaveLength(1)
+        await act(async () => fireEvent.keyDown(input, { key: 'Enter' }))
+        expect(`${window.location.pathname}${window.location.search}`).toBe('/app/p/weekly?in=work')
+        expect(screen.queryByRole('combobox')).toBeNull()
+    })
+
+    test('낱말을 조건으로 바꾸고, 빼면 다시 낱말로 찾는다', async () => {
+        const hub = await start()
+        await waitFor(() => expect(listTitles()).toHaveLength(3))
+        await type(await openSearch(), '지난주 #업무')
+        expect(screen.getByText('7일 안에 고친')).toBeDefined()
+        expect(listFound()[0]).toBe('주간 회의록')
+        await waitFor(() => expect(hub.searches).toHaveLength(1))
+        expect(hub.searches[0]).toMatchObject({ filter: { match: 'all', conditions: [{ field: 'editedAt' }, { field: 'tag', value: ['업무'] }] } })
+
+        await waitFor(() => expect(screen.queryByText('본문에서 찾는 중') === null).toBe(true))
+
+        await press(screen.getByRole('button', { name: '조건 빼기: 7일 안에 고친' }))
+        expect(screen.queryByText('7일 안에 고친')).toBeNull()
+    })
+
+    test('연결이 끊기면 이 기기에서만 찾는다고 알리고, 찾은 말로 새 메모를 만든다', async () => {
+        const hub = await start()
+        await waitFor(() => expect(listTitles()).toHaveLength(3))
+        hub.setOffline(true)
+        const input = await openSearch()
+        await type(input, '송년회')
+        expect(await screen.findByText('이 기기에 있는 제목과 앞부분만 찾음')).toBeDefined()
+        await press(screen.getByRole('option', { name: "'송년회' 로 새 메모 만들기" }))
+        expect(listTitles()).toContain('송년회')
+    })
+})
+
+describe('태그의 목록', () => {
+    const filter = () => within(within(list()).getByRole('list', { name: '태그' }))
+
+    test('누를 때마다 넣고, 빼고 보고, 놓는다', async () => {
+        await start('/app/tags')
+        await waitFor(() => expect(listTitles()).toEqual(['배포 순서', '주간 회의록']))
+        await press(filter().getByRole('button', { name: '#회의' }))
+        expect(listTitles()).toEqual(['주간 회의록'])
+        await press(filter().getByRole('button', { name: '#회의' }))
+        expect(listTitles()).toEqual(['배포 순서'])
+        await press(filter().getByRole('button', { name: '빼고 보기: #회의' }))
+        expect(window.location.search).toBe('')
+    })
+
+    test('여러 개를 고르면 모두와 하나라도를 바꾼다', async () => {
+        await start('/app/tags?tag=회의&tag=업무')
+        await waitFor(() => expect(listTitles()).toEqual(['주간 회의록']))
+        await press(within(list()).getByRole('radio', { name: '하나라도 있는 것' }))
+        expect(listTitles()).toEqual(['배포 순서', '주간 회의록'])
+    })
+
+    test('이름을 바꾸고 지우는 것은 hub 가 본문까지 한다', async () => {
+        const hub = await start('/app/tags?tag=회의')
+        const [row] = await screen.findAllByRole('link', { name: /^회의/ })
+        await choose(row!, '이름 바꾸기')
+        const input = await screen.findByRole('textbox', { name: '태그 이름' })
+        await act(async () => fireEvent.change(input, { target: { value: '2026' } }))
+        await press(screen.getByRole('button', { name: '바꾸기' }))
+        expect(hub.tagChanges).toEqual([])
+        await act(async () => fireEvent.change(input, { target: { value: '모임' } }))
+        await press(screen.getByRole('button', { name: '바꾸기' }))
+        await waitFor(() => expect(hub.tagChanges).toEqual([{ name: '모임' }]))
+
+        await waitFor(() => expect(screen.queryByRole('dialog') === null).toBe(true))
+        await choose((await screen.findAllByRole('link', { name: /^회의/ }))[0]!, '지우기')
+        expect(await screen.findByText(/메모 2개의 본문에서/)).toBeDefined()
+        await press(screen.getByRole('button', { name: '지우기' }))
+        await waitFor(() => expect(hub.tagChanges.at(-1)).toEqual({ ids: ['id-회의'], isTrial: false }))
+    })
+})
+
+test('Option N 으로 새 메모를 만든다', async () => {
+    await start()
+    await waitFor(() => expect(listTitles()).toHaveLength(3))
+    await act(async () => fireEvent.keyDown(window, { key: 'Dead', code: 'KeyN', altKey: true }))
+    expect(listTitles()).toHaveLength(4)
+})
+
+test('찾기 창에서 Option N 은 적은 말로 새 메모를 만든다', async () => {
+    await start()
+    await waitFor(() => expect(listTitles()).toHaveLength(3))
+    await act(async () => fireEvent.keyDown(window, { key: 'k', code: 'KeyK', metaKey: true }))
+    const input = await screen.findByRole('combobox', { name: '찾기' })
+    await act(async () => fireEvent.change(input, { target: { value: '장보기' } }))
+    await act(async () => fireEvent.keyDown(input, { key: 'Dead', code: 'KeyN', altKey: true }))
+    await waitFor(() => expect(screen.queryByRole('dialog') === null).toBe(true))
+    expect(listTitles()).toHaveLength(4)
+    expect(listTitles()).toContain('장보기')
 })

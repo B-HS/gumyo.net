@@ -38,6 +38,19 @@ export const readBodySnippet = (document: Y.Doc) => {
     ).snippet
 }
 
+/** The names of the tags in the text, each of them once. */
+export const readBodyTags = (document: Y.Doc): readonly string[] => {
+    const names = new Map<string, string>()
+    const read = (node: ReturnType<Y.XmlFragment['toArray']>[number]) => {
+        if (!(node instanceof Y.XmlElement)) return
+        const name: unknown = node.getAttribute('name')
+        if (node.nodeName === 'tag' && typeof name === 'string' && !names.has(name.toLowerCase())) names.set(name.toLowerCase(), name)
+        node.toArray().forEach((child) => !(child instanceof Y.XmlHook) && read(child))
+    }
+    document.getXmlFragment(BODY_FIELD).toArray().forEach(read)
+    return [...names.values()]
+}
+
 /** Puts what is known of a body into one update without what was deleted. */
 export const mergeBody = (updates: readonly Uint8Array[]) => {
     const document = new Y.Doc()

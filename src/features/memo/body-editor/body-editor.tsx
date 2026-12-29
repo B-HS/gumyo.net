@@ -1,7 +1,8 @@
 'use client'
 
-import type { Editor } from '@tiptap/core'
+import { type Editor, isMarkActive } from '@tiptap/core'
 import { Collaboration } from '@tiptap/extension-collaboration'
+import type { EditorState } from '@tiptap/pm/state'
 import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
@@ -16,7 +17,10 @@ import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
 import { addBodyViews } from '@features/memo/body-editor/body-views'
 import { createFoldExtension } from '@features/memo/body-editor/fold-extension'
 import { openBodyLink } from '@features/memo/body-editor/open-body-link'
-import { type KeyHandler, SlashMenu } from '@features/memo/body-editor/slash-menu'
+import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { SlashMenu } from '@features/memo/body-editor/slash-menu'
+import { TagInput } from '@features/memo/body-editor/tag-input'
+import { TagMenu } from '@features/memo/body-editor/tag-menu'
 import { BODY_CARD_NODES, BODY_INLINE_NODES } from '@features/memo/body-schema/body-nodes'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
@@ -38,10 +42,14 @@ const INLINE_NAMES: readonly string[] = BODY_INLINE_NODES.map(({ name }) => name
 const LINK_KEY = 'k'
 const EDITOR_CLASS = 'memo-body min-h-24 outline-none'
 
+/** The shortcut of links only means a link on chosen letters or on a link. Otherwise it opens the search. */
+const isLinkActive = (state: EditorState) => isMarkActive(state, 'link')
+
 /** The text of a memo. What is written goes into the shared document, which the store of the memos keeps and sends. */
 export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, onEditorChange, onHoldChange, onLinkRequest }) => {
     const frameRef = useRef<HTMLDivElement>(null)
-    const keyHandlerRef = useRef<KeyHandler | null>(null)
+    const slashKeyRef = useRef<KeyHandler | null>(null)
+    const tagKeyRef = useRef<KeyHandler | null>(null)
 
     const t = useTranslations('memo')
     const requestLink = useEffectEvent(onLinkRequest)
@@ -63,6 +71,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, o
         Collaboration.configure({ fragment: document.getXmlFragment(BODY_FIELD) }),
         BlockIds,
         BodyShortcuts,
+        TagInput,
         createFoldExtension(),
         Placeholder.configure({ placeholder: t('bodyPlaceholder') }),
     ])
@@ -76,9 +85,14 @@ export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, o
         onContentError: ({ error }) => console.error('[memo] 편집기가 모르는 내용이 본문에 있다', error),
         editorProps: {
             attributes: { 'role': 'textbox', 'aria-multiline': 'true', 'aria-label': label, 'class': EDITOR_CLASS },
-            handleKeyDown: (_view, event) => {
-                if (keyHandlerRef.current?.(event) === true) return true
-                const isLinkShortcut = (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === LINK_KEY
+            handleKeyDown: (view, event) => {
+                if ([slashKeyRef, tagKeyRef].some(({ current }) => current?.(event) === true)) return true
+                const isLinkShortcut =
+                    (event.metaKey || event.ctrlKey) &&
+                    !event.shiftKey &&
+                    !event.altKey &&
+                    event.key.toLowerCase() === LINK_KEY &&
+                    (!view.state.selection.empty || isLinkActive(view.state))
                 if (isLinkShortcut) linkRequests.emit()
                 return isLinkShortcut
             },
@@ -115,7 +129,8 @@ export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, o
         <div ref={frameRef} data-slot='body-editor' className='relative md:-ms-8 md:ps-8'>
             <div className='relative'>
                 <EditorContent editor={editor} />
-                <SlashMenu editor={editor} keyHandlerRef={keyHandlerRef} />
+                <SlashMenu editor={editor} keyHandlerRef={slashKeyRef} />
+                <TagMenu editor={editor} keyHandlerRef={tagKeyRef} />
             </div>
             <BlockHandle editor={editor} frameRef={frameRef} />
         </div>

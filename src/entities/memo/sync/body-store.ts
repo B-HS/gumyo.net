@@ -1,6 +1,6 @@
 import * as Y from 'yjs'
 import type { BodyApi } from '@entities/memo/body/body.api'
-import { BODY_SCHEMA_VERSION, mergeBody, readBodySnippet } from '@entities/memo/body/body-document'
+import { BODY_SCHEMA_VERSION, mergeBody, readBodySnippet, readBodyTags } from '@entities/memo/body/body-document'
 import type { LiveEvent } from '@entities/memo/live/live.type'
 import type { BodyEdit, MemoDatabase, StoredBody } from '@entities/memo/sync/memo-database'
 import { isApiError } from '@shared/api/api-error'
@@ -15,7 +15,7 @@ export type MemoBody = {
 }
 
 /** What the lists show of a memo while the hub does not have its last edit. */
-export type BodyDraft = { changedAt: string; snippet: string }
+export type BodyDraft = { changedAt: string; snippet: string; tags?: readonly string[] }
 
 export type BodyStoreDelays = {
     /** After the last keystroke. */
@@ -139,7 +139,7 @@ export const createBodyStore = ({
     }
 
     const setWaiting = (edits: readonly BodyEdit[]) => {
-        const waiting = new Map(edits.map(({ pageId, changedAt, snippet }) => [pageId, { changedAt, snippet }] as const))
+        const waiting = new Map(edits.map(({ pageId, changedAt, snippet, tags }) => [pageId, { changedAt, snippet, tags }] as const))
         const done = [...store.waiting].filter(([pageId]) => !waiting.has(pageId))
         store.sent = new Map([...store.sent, ...done])
         store.waiting = waiting
@@ -151,7 +151,10 @@ export const createBodyStore = ({
     const showSending = (pageId: string, draft: BodyDraft) => {
         const last = store.waiting.get(pageId)
         store.waiting = new Map([...store.waiting, [pageId, draft]])
-        const isShown = last?.snippet === draft.snippet && last.changedAt.slice(0, ISO_MINUTE_LENGTH) === draft.changedAt.slice(0, ISO_MINUTE_LENGTH)
+        const isShown =
+            last?.snippet === draft.snippet &&
+            String(last.tags) === String(draft.tags) &&
+            last.changedAt.slice(0, ISO_MINUTE_LENGTH) === draft.changedAt.slice(0, ISO_MINUTE_LENGTH)
         if (!isShown) onDraftsChange()
     }
 
@@ -172,7 +175,7 @@ export const createBodyStore = ({
     const storeEdits = async (pageId: string, session: Session): Promise<void> => {
         const update = Y.mergeUpdates(session.unstored)
         session.unstored = []
-        const draft = { changedAt: new Date().toISOString(), snippet: readBodySnippet(session.document) }
+        const draft = { changedAt: new Date().toISOString(), snippet: readBodySnippet(session.document), tags: readBodyTags(session.document) }
         try {
             await withDatabase((database) => database.addEdit({ pageId, update, ...draft }))
         } catch (error) {

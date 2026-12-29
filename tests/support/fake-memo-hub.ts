@@ -6,6 +6,7 @@ import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-docume
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
+import { listTags } from '@entities/memo/tag/tag-list'
 import type { MemoOperation } from '@entities/memo/sync/operation.type'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
@@ -23,6 +24,8 @@ type FakeMemoHubOptions = {
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
 
 const LIST_KEYS = { mutations: 'mutations' } as const
+
+const readText = (body: unknown) => (typeof body === 'object' && body !== null && 'text' in body && typeof body.text === 'string' ? body.text : '')
 
 const readMutations = (body: unknown): readonly ({ id: string } & MemoOperation)[] => {
     if (typeof body !== 'object' || body === null || !(LIST_KEYS.mutations in body) || !Array.isArray(body.mutations)) return []
@@ -61,6 +64,8 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
     }
 
     const versions: string[] = []
+    const searches: unknown[] = []
+    const tagChanges: unknown[] = []
 
     const getDocument = (pageId: string) => {
         const document = documents.get(pageId) ?? new Y.Doc()
@@ -92,6 +97,22 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
             return createDataResponse({ pages: listed.filter(({ seq }) => seq > cursor), deleted: [], nextCursor: `${hub.seq}`, hasMore: false })
         }
         if (pathname === '/api/memo/mutations') return createDataResponse({ seq: hub.seq, results: readMutations(body).map(carryOut) })
+
+        if (pathname === '/api/memo/pages/query') {
+            searches.push(body)
+            const items = [...hub.pages.values()].flatMap((page) => {
+                const text = getDocument(page.id).getXmlFragment(BODY_FIELD).toDOM().textContent ?? ''
+                return page.kind === 'page' && text.includes(readText(body)) ? [{ ...page, excerpt: text }] : []
+            })
+            return createDataResponse({ items, nextCursor: null })
+        }
+        if (pathname === '/api/memo/tags') return createDataResponse(listTags(hub.pages).map(({ name }) => ({ id: `id-${name}`, name })))
+        if (pathname.startsWith('/api/memo/tags/')) {
+            tagChanges.push(body)
+            return createDataResponse(
+                pathname.endsWith('/delete') ? { pageCount: 2, smartFolders: [] } : { id: pathname.split('/').at(-1), name: 'new' },
+            )
+        }
 
         const [, pageId = '', part] = /^\/api\/memo\/pages\/([^/]+)\/(.+)$/.exec(pathname) ?? []
         switch (part) {
@@ -131,6 +152,8 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
         writeElsewhere,
         sent,
         versions,
+        searches,
+        tagChanges,
         getPage: (id: string) => hub.pages.get(id),
         /** The body as the editor would read it. */
         getBody: (id: string): JSONContent => yXmlFragmentToProseMirrorRootNode(getDocument(id).getXmlFragment(BODY_FIELD), schema).toJSON(),

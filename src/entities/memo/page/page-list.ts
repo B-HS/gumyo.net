@@ -2,7 +2,8 @@ import { comparePositions } from '@entities/memo/page/page-position'
 import { isListed, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
-import type { MemoListView } from '@shared/memo/lib/memo-route'
+import { hasTag } from '@entities/memo/tag/tag-name'
+import type { MemoListView, MemoTagsView } from '@shared/memo/lib/memo-route'
 
 /** `month` and `year` carry what the heading names: `2026-11` and `2025`. */
 export type MemoSectionKey = 'pinned' | 'today' | 'yesterday' | 'week' | 'month' | `month:${string}` | `year:${string}`
@@ -21,14 +22,23 @@ const byDeletion = (left: MemoPage, right: MemoPage) =>
 
 const hasExpired = ({ expiresAt }: MemoPage) => expiresAt !== null && Date.parse(expiresAt) <= Date.now()
 
+const isInTags = ({ tags }: MemoPage, { names, excluded, isAny }: MemoTagsView) => {
+    if (excluded.some((name) => hasTag(tags, name))) return false
+    if (names.length === 0) return tags.length > 0
+    return isAny ? names.some((name) => hasTag(tags, name)) : names.every((name) => hasTag(tags, name))
+}
+
 /** The pages of a list. In the trash those are what was deleted itself, without what went there together with it and without what has expired. */
 export const listPages = (pages: MemoPageMap, view: MemoListView) => {
     const all = [...pages.values()]
     if (view.type === 'trash') return all.filter((page) => page.id === page.trashRootId && !hasExpired(page)).toSorted(byDeletion)
 
-    return all
-        .filter((page) => page.kind === 'page' && isListed(page) && (view.type === 'all' || isWithinFolder(pages, page, view.folderId)))
-        .toSorted(byEdit)
+    const isInView = (page: MemoPage) => {
+        if (view.type === 'folder') return isWithinFolder(pages, page, view.folderId)
+        return view.type === 'all' || isInTags(page, view)
+    }
+
+    return all.filter((page) => page.kind === 'page' && isListed(page) && isInView(page)).toSorted(byEdit)
 }
 
 export const listFavorites = (pages: MemoPageMap) =>

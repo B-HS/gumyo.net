@@ -3,7 +3,7 @@ import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody } from '@e
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 2
+const VERSION = 3
 
 const STORE = { PAGES: 'pages', QUEUE: 'queue', META: 'meta', BODIES: 'bodies', BODY_EDITS: 'body-edits' } as const
 const WAITING_STORES: readonly string[] = [STORE.QUEUE, STORE.BODY_EDITS]

@@ -16,7 +16,9 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { SITES } from '@shared/constants/site'
+import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
@@ -37,6 +39,8 @@ import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
 type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
 
 const TIGHT_MEDIA_QUERY = '(min-width: 48rem) and (max-width: 65.99rem)'
+const SEARCH_KEY = 'k'
+const NEW_KEY = 'n'
 const { name: SITE_NAME } = SITES.memo
 
 /** Sidebar, list and memo side by side. From 53rem all of them are there, from 48rem either the list or the memo, and below that one of the three. */
@@ -51,6 +55,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const { pages, connection, waitingCount } = useMemoState()
     const { createMemo } = useMemoCommands()
     const getName = usePageName()
+    const getTagsTitle = useTagsTitle()
 
     const [renderedPathname = '', renderedSearch] = renderedAddress.split('?')
     const route = (isHydrated ? parseMemoRoute(pathname, searchParams) : parseMemoRoute(renderedPathname, new URLSearchParams(renderedSearch))) ?? {
@@ -60,11 +65,18 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const pageId = route.type === 'page' ? route.pageId : null
     const page = pageId === null ? undefined : pages.get(pageId)
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
-    const listTitle = listFolder ? getName(listFolder) : t(view.type === 'trash' ? 'trash' : 'allMemos')
-    const documentTitle = `${page ? getName(page) : listTitle} | ${SITE_NAME}`
+    const getListTitle = () => {
+        if (view.type === 'tags') return getTagsTitle(view)
+        return listFolder ? getName(listFolder) : t(view.type === 'trash' ? 'trash' : 'allMemos')
+    }
+    const documentTitle = `${page ? getName(page) : getListTitle()} | ${SITE_NAME}`
 
     const handleCreate = () => openHref(createPageHref(createMemo(null), { type: 'all' }))
 
+    useKeyboardShortcut([
+        { key: SEARCH_KEY, hasModifier: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => setDialog({ type: 'search' }) },
+        { key: NEW_KEY, hasAlt: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => handleCreate() },
+    ])
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
@@ -123,7 +135,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     <BodyPane view={view} pageId={pageId} onDialogOpen={setDialog} />
                 </div>
             </div>
-            <MemoDialogs dialog={dialog} onClose={() => setDialog(null)} />
+            <MemoDialogs dialog={dialog} onDialogChange={setDialog} />
         </AppShell>
     )
 }

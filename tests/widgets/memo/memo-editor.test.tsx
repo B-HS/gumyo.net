@@ -265,3 +265,46 @@ describe('다른 기기에서 고칠 때', () => {
         expect(await within(body()).findByText('오프라인, 이 기기에 저장함', {}, { timeout: 3000 })).toBeDefined()
     })
 })
+
+describe('태그', () => {
+    const tagged = (value: string) => ({ type: 'paragraph', content: [text(value)] })
+
+    test('#낱말 뒤에 빈칸을 적으면 태그가 되고, 목록과 사이드바에 바로 보인다', async () => {
+        const hub = await start('/app/p/plan', { plan: [tagged('준비')] })
+        const editor = await findEditor()
+        editor.commands.focus('end')
+        await write(editor, ' #여행 ')
+        await act(async () => fireEvent.keyDown(editor.view.dom, { key: 'Escape' }))
+
+        expect(await screen.findAllByRole('link', { name: /^여행/ })).not.toHaveLength(0)
+        await waitFor(() => expect(JSON.stringify(hub.getBody('plan'))).toContain('"type":"tag","attrs":{"name":"여행"}'), { timeout: 3000 })
+        expect(within(body()).getByRole('button', { name: '#여행' })).toBeDefined()
+    })
+
+    test('숫자만 있거나 코드 안이면 태그가 되지 않는다', async () => {
+        await start('/app/p/plan', { plan: [{ type: 'codeBlock', content: [text('a')] }, tagged('준비')] })
+        const editor = await findEditor()
+        editor.commands.focus('end')
+        await write(editor, ' #12 ')
+        editor.commands.focus(2)
+        await write(editor, ' #색 ')
+        expect(JSON.stringify(editor.getJSON())).not.toContain('"tag"')
+    })
+
+    test('쓰던 태그를 골라 넣고, 다시 보통 글로 바꾼다', async () => {
+        await start('/app/p/plan', { plan: [tagged('준비')] })
+        const editor = await findEditor()
+        editor.commands.focus('end')
+        await write(editor, ' #회의 ')
+        await write(editor, '#회')
+        await waitFor(() => expect(screen.getAllByRole('option').map(({ textContent }) => textContent)).toEqual(['회의1', "'#회' 태그 만들기"]))
+        await pressKey(editor, { key: 'Enter' })
+        expect(within(body()).getAllByRole('button', { name: '#회의' })).toHaveLength(2)
+
+        const [first] = within(body()).getAllByRole('button', { name: '#회의' })
+        await act(async () => fireEvent.keyDown(first!, { key: 'Enter' }))
+        await press(await screen.findByRole('menuitem', { name: '보통 글로 바꾸기' }))
+        expect(within(body()).getAllByRole('button', { name: '#회의' })).toHaveLength(1)
+        expect(editor.getText()).toContain('#회의')
+    })
+})
