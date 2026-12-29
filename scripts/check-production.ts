@@ -17,7 +17,7 @@ const CERTIFICATE_DAYS = 10
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** Sites whose domain does not lead to the app yet. Take a site out once its address opens. */
-export const SITES_NOT_OPEN: readonly SiteId[] = ['memo']
+export const SITES_NOT_OPEN: readonly SiteId[] = []
 
 /** The first page of every open site that has one, and the addresses that tell whether the servers behind them work. */
 export const PRODUCTION_URLS = [
