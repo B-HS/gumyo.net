@@ -169,7 +169,7 @@ export const FilterEditor: FC<FilterEditorProps> = ({ label, filter: { match, co
                     items={listFilterable(properties).map((property) => ({
                         key: property.id,
                         label: property.name,
-                        icon: <PropertyIcon type={property.type} />,
+                        icon: <PropertyIcon type={property.madeBy ?? property.type} />,
                         onSelect: () => add(createRowRule(property, today)),
                     }))}
                 />

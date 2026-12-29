@@ -184,7 +184,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     const toggle = (cell: GridCell) => {
         const page = findRow(cell.rowId)
         const property = findProperty(cell.propertyId)
-        if (isReadOnly || page === undefined || property === undefined) return false
+        if (isReadOnly || page === undefined || property === undefined || !isWritten(property)) return false
         const value = readRowValue(page, property)
         if (property.type === 'checkbox') {
             changeCell(page, property, value === null ? { checkbox: true } : null)

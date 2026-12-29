@@ -8,6 +8,7 @@ import {
     memoViewSchema,
     type PropertyType,
 } from '@entities/memo/database/database.schema'
+import { memoMadeSchema, memoValuesSchema } from '@entities/memo/database/value.schema'
 import { memoPageSchema } from '@entities/memo/page/page.schema'
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { clientFetch } from '@shared/api/client-fetch'
@@ -15,12 +16,33 @@ import { createHubUrl } from '@shared/api/hub-url'
 
 const sourceSchema = createApiDataSchema(memoSourceSchema)
 const viewSchema = createApiDataSchema(memoViewSchema)
+const rowsSchema = createApiDataSchema(
+    z.object({ items: z.array(z.object({ id: z.string(), values: memoValuesSchema })), nextCursor: z.string().nullable() }),
+)
+const rowSchema = createApiDataSchema(z.object({ values: memoValuesSchema.default({}) }))
+const formulaCheckSchema = createApiDataSchema(
+    z.object({
+        /** `position` counts letters as browsers do. */
+        error: z.object({ message: z.string(), position: z.number() }).nullable(),
+        result: z.object({ type: z.string() }).nullable(),
+        value: memoMadeSchema.nullable().catch(null),
+    }),
+)
 const conversionSchema = createApiDataSchema(z.object({ valueCount: z.number(), lostCount: z.number() }))
 
 const createUrl = (kind: string, id: string, part = '') => createHubUrl(`/api/memo/${kind}/${encodeURIComponent(id)}${part}`)
 
-export type NewProperty = Pick<MemoProperty, 'name' | 'type'> & { id?: string; config?: MemoProperty['config']; options?: readonly NewOption[] }
-export type PropertyChanges = Partial<Pick<MemoProperty, 'name' | 'config' | 'description'>>
+/** The most that the hub gives in one answer. */
+const ROWS_AT_ONCE = 100
+
+export type NewProperty = Pick<MemoProperty, 'name' | 'type'> & {
+    id?: string
+    config?: MemoProperty['config']
+    options?: readonly NewOption[]
+    mirror?: { name: string }
+}
+/** `mirror` lets the other source of a relation show it too, and `null` takes that away. */
+export type PropertyChanges = Partial<Pick<MemoProperty, 'name' | 'config' | 'description'>> & { mirror?: { name: string } | null }
 export type NewOption = Pick<MemoOption, 'id' | 'name'> & Partial<Pick<MemoOption, 'color' | 'group' | 'position'>>
 export type OptionChanges = Partial<Pick<MemoOption, 'name' | 'color' | 'group' | 'position'>>
 export type NewView = Pick<MemoView, 'id' | 'pageId' | 'name' | 'type'> & { sourceId: string; config?: MemoView['config'] }
@@ -53,6 +75,16 @@ export const databaseApi = {
     addView: (view: NewView) => clientFetch(createHubUrl('/api/memo/views'), viewSchema, { method: 'POST', body: view }),
     duplicateView: (id: string) => clientFetch(createUrl('views', id, '/duplicate'), viewSchema, { method: 'POST', body: {} }),
     removeView: (id: string) => clientFetch(createUrl('views', id), z.unknown(), { method: 'DELETE' }),
+    /** Rows with what the hub has worked out for them. */
+    queryRows: (sourceId: string, propertyIds: readonly string[], cursor: string | null, signal: AbortSignal) =>
+        clientFetch(createUrl('sources', sourceId, '/query'), rowsSchema, {
+            method: 'POST',
+            body: { properties: propertyIds, limit: ROWS_AT_ONCE, ...(cursor === null ? {} : { cursor }) },
+            signal,
+        }),
+    readRow: async (pageId: string, signal: AbortSignal) => (await clientFetch(createUrl('pages', pageId), rowSchema, { signal })).values,
+    checkFormula: (formula: { sourceId: string; expression: string; pageId: string | null }, signal: AbortSignal) =>
+        clientFetch(createHubUrl('/api/memo/formulas/check'), formulaCheckSchema, { method: 'POST', body: formula, signal }),
     /** Makes a database of a folder, and rows of the memos in it. Nothing takes this back. */
     convertFolder: (folderId: string) =>
         clientFetch(createUrl('pages', folderId, '/convert'), createApiDataSchema(memoPageSchema), { method: 'POST', body: { kind: 'database' } }),

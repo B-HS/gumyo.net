@@ -175,7 +175,7 @@ export const createMemoStore = ({
         store.state = {
             ...store.state,
             ...changes,
-            pages: applyDrafts(applyOperations(store.confirmed, store.queue), bodies.getDrafts()),
+            pages: applyDrafts(applyOperations(store.confirmed, store.queue, store.sources), bodies.getDrafts()),
             sources: store.sources,
             views: applyViewOperations(store.views, store.queue),
             waitingCount: store.queue.length + bodies.getWaitingCount() + files.getWaitingCount(),

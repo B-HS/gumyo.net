@@ -1,9 +1,11 @@
 import type { MemoOption, MemoProperty, MemoSource, PropertyType } from '@entities/memo/database/database.schema'
-import type { MemoValue, MemoValueChanges } from '@entities/memo/database/value.schema'
+import type { MemoMade, MemoValue, MemoValueChanges } from '@entities/memo/database/value.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 
 /** The page itself knows these, or the hub works them out. Nobody writes them. */
 const READ_TYPES: readonly PropertyType[] = ['rollup', 'formula', 'unique_id', 'created_time', 'created_by', 'edited_time', 'edited_by']
+
+const LIST_SEPARATOR = ', '
 
 const OPTION_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status']
 
@@ -11,7 +13,7 @@ const OPTION_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status
 export const ME = 'me'
 
 /** Whether the user can write into it. The title is one of these, although the page has it and not the values. */
-export const isWritten = ({ type }: MemoProperty) => !READ_TYPES.includes(type)
+export const isWritten = ({ type, madeBy }: MemoProperty) => madeBy === undefined && !READ_TYPES.includes(type)
 
 export const hasOptions = ({ type }: Pick<MemoProperty, 'type'>) => OPTION_TYPES.includes(type)
 
@@ -36,14 +38,26 @@ export const readRowValue = (page: MemoPage, { id, type }: MemoProperty): MemoVa
     }
 }
 
-/** The text of a value that is written as one. */
+const readMadeText = (made: MemoMade): string => {
+    if ('list' in made) return made.list.map(readMadeText).filter(Boolean).join(LIST_SEPARATOR)
+    if ('text' in made) return made.text
+    if ('number' in made) return `${made.number}`
+    return 'date' in made ? made.date.from : ''
+}
+
+/** The text of a value that is written as one, or of a list that a rollup or a formula comes to. */
 export const readText = (value: MemoValue | null) => {
     if (value === null) return ''
     if ('text' in value) return value.text
     if ('url' in value) return value.url
     if ('email' in value) return value.email
+    if ('rollup' in value) return readMadeText(value.rollup)
+    if ('formula' in value) return readMadeText(value.formula)
     return 'phone' in value ? value.phone : ''
 }
+
+/** The ids of the rows that a relation leads to. */
+export const readRelatedIds = (value: MemoValue | null): readonly string[] => (value !== null && 'relation' in value ? value.relation : [])
 
 /** The ids of the options that a row has. */
 export const readOptionIds = (value: MemoValue | null): readonly string[] => {

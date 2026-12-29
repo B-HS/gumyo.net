@@ -58,6 +58,8 @@ export const CALCULATION_FUNCTIONS = [
     'count_per_group',
     'percent_per_group',
 ] as const
+/** What a rollup can make of the rows that a relation leads to. Counting for each group is only for views. */
+export const ROLLUP_FUNCTIONS = ['show_original', 'show_unique', ...CALCULATION_FUNCTIONS] as const
 /** How the page of a row shows a property. */
 export const VISIBILITIES = ['shown', 'hidden_when_empty', 'hidden'] as const
 
@@ -81,6 +83,12 @@ const propertyConfigSchema = z.looseObject({
     isSingle: z.boolean().optional().catch(undefined),
     default: memoValueSchema.optional().catch(undefined),
     relation: z.looseObject({ sourceId: z.string() }).optional().catch(undefined),
+    rollup: z
+        .looseObject({ relationId: z.string(), propertyId: z.string(), function: z.enum(ROLLUP_FUNCTIONS) })
+        .optional()
+        .catch(undefined),
+    /** Names properties by their ids. */
+    formula: z.looseObject({ expression: z.string() }).optional().catch(undefined),
 })
 
 const optionSchema = z.object({
@@ -99,6 +107,10 @@ const propertySchema = z.object({
     config: propertyConfigSchema,
     description: z.string().nullable(),
     position: z.string(),
+    /** The relation of another source that this one shows from the other side. */
+    mirrorOf: z.string().nullable().default(null),
+    /** Only the app sets this, for a property that it shows as the type of what it comes to. Nobody writes into it. */
+    madeBy: z.enum(['rollup', 'formula']).optional(),
     /** Deleted ones can be brought back for a while. */
     deletedAt: z.string().nullable(),
     options: z.array(optionSchema).readonly(),
@@ -228,6 +240,7 @@ export type MemoGroupKey = z.output<typeof groupKeySchema>
 export type MemoGroupWay = (typeof GROUP_WAYS)[number]
 export type MemoCalculation = z.output<typeof calculationSchema>
 export type CalculationFunction = (typeof CALCULATION_FUNCTIONS)[number]
+export type RollupFunction = (typeof ROLLUP_FUNCTIONS)[number]
 export type MemoColorRule = z.output<typeof colorRuleSchema>
 export type MemoCard = z.output<typeof cardSchema>
 export type MemoScale = (typeof SCALES)[number]

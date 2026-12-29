@@ -7,7 +7,7 @@ import {
     STATUS_GROUPS,
 } from '@entities/memo/database/database.schema'
 import { findFirstDay, toDay } from '@entities/memo/database/row-period'
-import { createOptionValue, hasOptions, readOptionIds, readRowValue, readText } from '@entities/memo/database/row-value'
+import { createOptionValue, hasOptions, readOptionIds, readRelatedIds, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
 import type { MemoCalendar } from '@entities/memo/filter/filter'
 import { comparePositions } from '@entities/memo/page/page-position'
@@ -82,7 +82,13 @@ export const createGroupValue = (
     key: MemoGroupKey,
     former: { value: MemoValue | null; key: MemoGroupKey } | null = null,
 ): MemoValue | null | undefined => {
+    if (property.madeBy !== undefined) return undefined
     if (property.type === 'checkbox') return key === true ? { checkbox: true } : null
+    if (property.type === 'relation') {
+        const others = readRelatedIds(former?.value ?? null).filter((id) => id !== former?.key && id !== key)
+        if (typeof key !== 'string') return others.length === 0 ? null : { relation: others }
+        return { relation: property.config.isSingle === true ? [key] : [...others, key] }
+    }
     if (property.type === 'multi_select' && former !== null) {
         const others = readOptionIds(former.value).filter((id) => id !== former.key && id !== key)
         return createOptionValue('multi_select', typeof key === 'string' ? [...others, key] : others)

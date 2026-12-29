@@ -120,7 +120,7 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
 
     const name = (
         <>
-            <PropertyIcon type={property.type} className='size-3' />
+            <PropertyIcon type={property.madeBy ?? property.type} className='size-3' />
             <span className='min-w-0 truncate leading-normal'>{property.name}</span>
             {sort === null ? null : <SortIcon aria-hidden='true' className='size-3 shrink-0 text-foreground' />}
             {isLocked && isTitle ? <Lock aria-hidden='true' className='size-3 shrink-0' /> : null}

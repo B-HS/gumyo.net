@@ -13,6 +13,7 @@ export const createMemoProperty = (type: PropertyType, property: Partial<MemoPro
     config: {},
     description: null,
     position: 'a0',
+    mirrorOf: null,
     deletedAt: null,
     options: [],
     ...property,

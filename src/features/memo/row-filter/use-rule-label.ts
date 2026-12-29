@@ -7,6 +7,7 @@ import { type RowSpan, toDay } from '@entities/memo/database/row-period'
 import { getRuleValueKind, isRowOperator, readSpan, type RowOperator } from '@entities/memo/database/row-rule-fields'
 import { readCondition, readGroup } from '@entities/memo/filter/filter.schema'
 import { useConditionLabel } from '@features/memo/memo-condition/use-condition-label'
+import { useValueText } from '@features/memo/database/use-value-text'
 import { formatDateOnly } from '@shared/lib/date-only'
 
 const OPERATOR_KEYS = {
@@ -46,6 +47,7 @@ const readList = (value: unknown): readonly string[] => (Array.isArray(value) ? 
 export const useRuleLabel = () => {
     const t = useTranslations('memo')
     const getConditionLabel = useConditionLabel()
+    const { writePage } = useValueText()
 
     const getSpanLabel = (span: RowSpan) => {
         if ('this' in span) return t('database.spanThis', { unit: span.this })
@@ -65,6 +67,8 @@ export const useRuleLabel = () => {
                     .filter(({ id }) => list.includes(id))
                     .map(({ name }) => name)
                     .join(LIST_SEPARATOR)
+            case 'rows':
+                return list.map(writePage).join(LIST_SEPARATOR)
             case 'groups':
                 return STATUS_GROUPS.filter((group) => list.includes(group))
                     .map((group) => t(`database.statusGroup.${group}`))

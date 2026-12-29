@@ -6,11 +6,12 @@ import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/compon
 import { cn } from '@sharpening/core/lib/cn'
 import { OPTION_COLORS, type MemoProperty, type PropertyType } from '@entities/memo/database/database.schema'
 import { parseValue } from '@entities/memo/database/parse-value'
-import { createOptionValue, hasOptions, readOptionIds, readText } from '@entities/memo/database/row-value'
+import { createOptionValue, hasOptions, isWritten, readOptionIds, readText } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
 import { DatePickerForm } from '@features/memo/database/date-picker-form'
 import { FileListForm } from '@features/memo/database/file-list-form'
 import { OptionPicker } from '@features/memo/database/option-picker'
+import { RelationPicker } from '@features/memo/database/relation-picker'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 
 /** Where to go on after the edit: to the cell below, the next one, the one before, or nowhere. */
@@ -28,10 +29,10 @@ type ValueEditorProps = {
 }
 
 const TEXT_TYPES: readonly PropertyType[] = ['title', 'text', 'number', 'url', 'email', 'phone']
-const POPOVER_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status', 'date', 'files']
+const POPOVER_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status', 'date', 'files', 'relation']
 
 /** Whether a press opens something to change the value with. A checkbox and a person change at once. */
-export const hasEditor = ({ type }: MemoProperty) => TEXT_TYPES.includes(type) || POPOVER_TYPES.includes(type)
+export const hasEditor = (property: MemoProperty) => isWritten(property) && (isTextEdited(property) || POPOVER_TYPES.includes(property.type))
 
 /** Whether the value is written as text. */
 export const isTextEdited = ({ type }: MemoProperty) => TEXT_TYPES.includes(type)
@@ -134,6 +135,17 @@ const PopoverEditor: FC<ValueEditorProps> = ({ property, value, initialText, isL
                     initialQuery={initialText ?? ''}
                     onToggle={choose}
                     onCreate={isLocked ? undefined : (optionName) => void create(optionName)}
+                />
+            )
+        if (type === 'relation')
+            return (
+                <RelationPicker
+                    canCreate
+                    property={property}
+                    value={value}
+                    initialQuery={initialText ?? ''}
+                    onChange={onSave}
+                    onDone={() => onClose('stay')}
                 />
             )
         if (type === 'files') return <FileListForm value={value} onChange={onSave} />
