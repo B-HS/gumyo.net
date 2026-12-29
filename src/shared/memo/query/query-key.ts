@@ -16,6 +16,10 @@ export const MEMO_QUERY_KEY = {
     /** Every shelf of what the user was told. */
     NOTIFICATIONS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'notifications'] as const,
     NOTIFICATIONS_OF: (shelf: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'notifications', shelf] as const,
+    /** The browsers and apps that can be told of something. */
+    DEVICES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'devices'] as const,
+    /** Whether this browser is one of them. */
+    PUSH_STATUS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'push-status'] as const,
     /** What is still to ring. */
     SCHEDULES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'schedules'] as const,
     /** The conversations about the memos. */

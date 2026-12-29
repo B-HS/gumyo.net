@@ -20,6 +20,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { useNotificationNews } from '@features/memo/notification/use-notification-news'
+import { usePushUpkeep } from '@features/memo/push/use-push-upkeep'
 import { SIDE_PANE_MEDIA_QUERY } from '@features/memo/side-pane/side-pane'
 import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { SITES } from '@shared/constants/site'
@@ -180,6 +181,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
     useNotificationNews()
+    usePushUpkeep()
     useUnsavedChangesWarning(connection !== 'online' && waitingCount > 0)
 
     useEffect(() => {
@@ -194,7 +196,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         if (view.type === 'files')
             return <FilesPane key={createListHref(view)} view={view} selectedId={pageId === null ? null : openedFileId} onDialogOpen={setDialog} />
         if (view.type === 'tasks') return <TasksPane selectedId={pageId} />
-        if (view.type === 'inbox') return <InboxPane selectedId={pageId} />
+        if (view.type === 'inbox') return <InboxPane selectedId={pageId} onDialogOpen={setDialog} />
         return <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
     }
 

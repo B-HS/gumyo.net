@@ -119,8 +119,9 @@ describe('템플릿', () => {
         await openMenu(within(pane).getByRole('button', { name: '기한: 만들 때 정하기' }))
         await press(await screen.findByRole('menuitemradio', { name: '만드는 날' }))
         await waitFor(() => expect(within(pane).getByRole('button', { name: '기한 고치기' }).textContent).toBe('만드는 날'))
-        const template = hub.listRows('rows').find(({ id, isTemplate }) => isTemplate && id !== 'bug')
-        expect(hub.structure.sources.get('rows')?.settings.templates).toEqual({ [template?.id ?? '']: { due: 'today' } })
+        const findTemplate = () => hub.listRows('rows').find(({ id, isTemplate }) => isTemplate && id !== 'bug')
+        await waitFor(() => expect(findTemplate()).toBeDefined(), PATIENCE)
+        expect(hub.structure.sources.get('rows')?.settings.templates).toEqual({ [findTemplate()?.id ?? '']: { due: 'today' } })
         expect(listTitles()).toEqual(['표 화면'])
     })
 

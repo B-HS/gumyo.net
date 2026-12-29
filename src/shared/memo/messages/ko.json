@@ -764,7 +764,8 @@
                 "shown": "항상 보이기"
             },
             "visibilityLabel": "행을 열었을 때",
-            "waitingProperty": "다음 할 일"
+            "waitingProperty": "다음 할 일",
+            "templateRepeat": "{name} 저절로 만들기"
         },
         "deletedDatabase": "데이터베이스를 휴지통으로 옮겼습니다",
         "deletedFolder": "폴더를 휴지통으로 옮겼습니다",
@@ -1231,7 +1232,9 @@
             "restored": "휴지통에서 되돌림",
             "trashed": "휴지통에 넣음",
             "unpublished": "웹에서 내림",
-            "updated": "메모를 고침"
+            "updated": "메모를 고침",
+            "commented": "댓글이 달림",
+            "reminded": "리마인더가 울림"
         },
         "webhookEvents": "알릴 일",
         "webhookFailed": "하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
@@ -1353,6 +1356,55 @@
             "hour": "1시간 뒤에 다시",
             "morning": "내일 아침 9시에 다시"
         },
-        "scheduleTemplate": "템플릿으로 행 만들기"
+        "scheduleTemplate": "템플릿으로 행 만들기",
+        "pushApp": "메모",
+        "pushFailed": "알림을 켜거나 끄지 못했습니다. 연결을 확인하세요.",
+        "pushActionFailed": "처리하지 못했습니다. 눌러서 메모에서 하세요.",
+        "pushOffer": "메모를 닫아 두어도 리마인더를 받을까요?",
+        "pushOfferStart": "알림 켜기",
+        "pushKind": {
+            "reminder": "리마인더",
+            "mention": "나를 부른 댓글",
+            "comment": "새 댓글",
+            "reply": "새 답글",
+            "reaction": "새 반응",
+            "suggestion": "수정 제안",
+            "invite": "메모에 초대받음",
+            "access_request": "권한 요청",
+            "assigned": "맡은 일",
+            "automation": "자동화",
+            "test": "시험 알림이 잘 왔습니다",
+            "other": "새 소식"
+        },
+        "pushHere": "이 브라우저에서 알림 받기",
+        "pushStatus": {
+            "on": "메모를 닫아 두어도 리마인더와 새 소식이 옵니다.",
+            "off": "켜면 브라우저가 허용할지 묻습니다.",
+            "denied": "브라우저 설정에서 이 사이트의 알림이 막혀 있습니다. 거기서 허용하면 켤 수 있습니다.",
+            "unsupported": "이 브라우저에서는 받을 수 없습니다. iPhone 과 iPad 에서는 홈 화면에 추가한 메모에서 켭니다."
+        },
+        "pushHidesTitles": "알림에서 제목 숨기기",
+        "pushHidesTitlesHint": "잠금 화면에 메모의 제목과 댓글의 글이 보이지 않습니다. 모든 기기에 적용됩니다.",
+        "notificationSettings": "알림 설정",
+        "notificationSettingsDescription": "메모를 닫아 두었을 때 어디서 무엇을 보일지 정합니다.",
+        "settingsNotificationsHint": "메모를 닫아 두어도 리마인더를 받습니다.",
+        "devices": "알림을 받는 기기",
+        "devicesEmpty": "아직 알림을 받는 기기가 없습니다.",
+        "devicesFailed": "기기를 불러오지 못했습니다",
+        "deviceFailed": "하지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+        "deviceIsThis": "이 브라우저",
+        "deviceIsOff": "알림 꺼짐",
+        "deviceUsedAt": "{time}에 씀",
+        "deviceTest": "{name}에 시험 알림 보내기",
+        "deviceTestSent": "시험 알림을 보냈습니다",
+        "deviceTestFailed": "시험 알림이 전해지지 않았습니다. 그 브라우저에서 알림을 다시 켜세요.",
+        "deviceRemove": "{name} 빼기",
+        "templateRepeatTitle": "저절로 행 만들기",
+        "templateRepeatDescription": "정한 때마다 \"{name}\"으로 새 행을 만듭니다.",
+        "templateRepeatStart": "처음 만들 때",
+        "templateRepeatDay": "처음 만들 날",
+        "templateRepeatHint": "그 뒤로는 같은 시각에 되풀이합니다.",
+        "templateRepeatFailed": "저장하지 못했습니다. 연결을 확인하세요.",
+        "templateRepeatSave": "저장"
     }
 }

@@ -764,7 +764,8 @@
                 "shown": "Always shown"
             },
             "visibilityLabel": "When a row is open",
-            "waitingProperty": "Blocking"
+            "waitingProperty": "Blocking",
+            "templateRepeat": "Make {name} automatically"
         },
         "deletedDatabase": "The database is in the trash",
         "deletedFolder": "The folder is in the trash",
@@ -1231,7 +1232,9 @@
             "restored": "Restored from the trash",
             "trashed": "Moved to the trash",
             "unpublished": "No longer published",
-            "updated": "A memo is edited"
+            "updated": "A memo is edited",
+            "commented": "Comment added",
+            "reminded": "Reminder rang"
         },
         "webhookEvents": "Tell it when",
         "webhookFailed": "That did not work. Check your connection and try again.",
@@ -1353,6 +1356,55 @@
             "hour": "Again in 1 hour",
             "morning": "Again tomorrow at 9 AM"
         },
-        "scheduleTemplate": "Makes a row from a template"
+        "scheduleTemplate": "Makes a row from a template",
+        "pushApp": "Memo",
+        "pushFailed": "Notifications could not be changed. Check your connection.",
+        "pushActionFailed": "That did not work. Press to do it in Memo.",
+        "pushOffer": "Get reminders while Memo is closed?",
+        "pushOfferStart": "Turn on",
+        "pushKind": {
+            "reminder": "Reminder",
+            "mention": "You were mentioned",
+            "comment": "New comment",
+            "reply": "New reply",
+            "reaction": "New reaction",
+            "suggestion": "Suggestion",
+            "invite": "You were invited to a memo",
+            "access_request": "Access request",
+            "assigned": "Assigned to you",
+            "automation": "Automation",
+            "test": "The test notification has arrived",
+            "other": "Something new"
+        },
+        "pushHere": "Notifications in this browser",
+        "pushStatus": {
+            "on": "Reminders and news arrive while Memo is closed.",
+            "off": "Your browser will ask whether to allow it.",
+            "denied": "Notifications of this site are blocked in the settings of the browser. Allow them there first.",
+            "unsupported": "This browser cannot receive them. On iPhone and iPad, add Memo to the Home Screen and turn them on there."
+        },
+        "pushHidesTitles": "Hide titles in notifications",
+        "pushHidesTitlesHint": "The lock screen shows neither titles nor comments. It applies to all devices.",
+        "notificationSettings": "Notification settings",
+        "notificationSettingsDescription": "Where you are told of something while Memo is closed, and what is shown.",
+        "settingsNotificationsHint": "Get reminders while Memo is closed.",
+        "devices": "Devices",
+        "devicesEmpty": "No device receives notifications yet.",
+        "devicesFailed": "The devices could not be loaded",
+        "deviceFailed": "That did not work. Check your connection and try again.",
+        "deviceIsThis": "This browser",
+        "deviceIsOff": "Off",
+        "deviceUsedAt": "Used {time}",
+        "deviceTest": "Send a test to {name}",
+        "deviceTestSent": "A test notification was sent",
+        "deviceTestFailed": "The test did not arrive. Turn on notifications in that browser again.",
+        "deviceRemove": "Remove {name}",
+        "templateRepeatTitle": "Make rows automatically",
+        "templateRepeatDescription": "A new row is made from \"{name}\" at the times you choose.",
+        "templateRepeatStart": "First time",
+        "templateRepeatDay": "First day",
+        "templateRepeatHint": "After that it repeats at the same time.",
+        "templateRepeatFailed": "It could not be saved. Check your connection.",
+        "templateRepeatSave": "Save"
     }
 }

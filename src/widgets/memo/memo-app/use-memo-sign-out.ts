@@ -6,6 +6,7 @@ import { authClient } from '@entities/auth/auth-client'
 import { useSignOut } from '@entities/auth/use-sign-out'
 import { LOCAL_MODEL_KEY } from '@entities/memo/ask/local-model'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { forgetPush } from '@features/memo/push/push-subscription'
 import { removeStoredValue } from '@shared/hooks/use-stored-value'
 import { LOGIN_PATH } from '@shared/memo/constants/site'
 import { forgetShell } from '@shared/memo/lib/forget-shell'
@@ -21,7 +22,7 @@ export const useMemoSignOut = () => {
     const leave = async () => {
         removeStoredValue(LOCAL_MODEL_KEY)
         try {
-            await Promise.all([store.forget(), forgetShell()])
+            await Promise.all([store.forget(), forgetShell(), forgetPush()])
         } catch (error) {
             console.error('[memo] 기기에 둔 메모를 지우지 못했다', error)
         }

@@ -14,6 +14,8 @@ const MESSAGE_KEYS = {
     'page.restored': 'restored',
     'page.published': 'published',
     'page.unpublished': 'unpublished',
+    'comment.created': 'commented',
+    'reminder.due': 'reminded',
 } as const satisfies Record<WebhookEvent, string>
 
 /** Names an event, or shows it as it is when the app does not know it. */
