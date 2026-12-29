@@ -15,6 +15,9 @@ import { createLockedBodyStore } from '@entities/memo/sync/locked-body-store'
 import { type MemoCommit, type MemoDatabase, type MemoStructure, sortQueue } from '@entities/memo/sync/memo-database'
 import type { MemoApi, MemoOutcome } from '@entities/memo/sync/memo.api'
 import type { MemoOperation, QueuedOperation } from '@entities/memo/sync/operation.type'
+import { createImportStore } from '@entities/memo/transfer/create-import-store'
+import type { ImportJobDatabase } from '@entities/memo/transfer/import-job-database'
+import type { StartImport } from '@entities/memo/transfer/start-import'
 import { createVault, INITIAL_VAULT, type VaultState } from '@entities/memo/vault/create-vault'
 import type { VaultApi } from '@entities/memo/vault/vault.api'
 import { isApiError } from '@shared/api/api-error'
@@ -48,6 +51,11 @@ export type MemoStoreOptions = {
     fileApi: FileApi
     vaultApi: VaultApi
     openDatabase: () => Promise<MemoDatabase>
+    /** Keeps the files of an import until all of them are at the hub. */
+    importJobs: ImportJobDatabase
+    startImport: StartImport
+    /** Resolves to `null` while another tab imports something, and otherwise to what lets the others do so again. */
+    holdImport: () => Promise<(() => void) | null>
     /** Runs one task at a time among all tabs of the user. */
     runExclusively: (task: () => Promise<void>) => Promise<void>
     /** The same for sending files, which takes long and holds nothing else back. */
@@ -128,6 +136,9 @@ export const createMemoStore = ({
     fileApi,
     vaultApi,
     openDatabase,
+    importJobs,
+    startImport,
+    holdImport,
     runExclusively,
     sendFilesExclusively,
     tabs,
@@ -528,6 +539,8 @@ export const createMemoStore = ({
         void storeChange()
     }
 
+    const imports = createImportStore({ jobs: importJobs, start: startImport, hold: holdImport, onPages: () => void sync() })
+
     const openVault = (open: (secret: string) => Promise<boolean>) => async (secret: string) => {
         const isOpen = await open(secret)
         if (isOpen) lockedBodies.handleOpen()
@@ -631,6 +644,7 @@ export const createMemoStore = ({
             leaveVersions: openBodies.leaveVersions,
         },
         files,
+        imports,
         /** Takes files for the text of a memo. Those of a locked memo leave this device encrypted. */
         addFiles: async (pageId: string, added: readonly File[], kind?: MemoFileKind) => {
             const result = await files.add(added, kind, lockedBodies.getFileLock(pageId))
@@ -653,10 +667,17 @@ export const createMemoStore = ({
                 files.dropSecrets()
             },
         },
+        readLocked: lockedBodies.read,
         lock: lockedBodies.lock,
         unlock: lockedBodies.unlock,
         /** Deletes what this device has of the user, for the sign-out. */
-        forget: () => withDatabase((database) => database.destroy()),
+        forget: async () => {
+            try {
+                await imports.forget()
+            } finally {
+                await withDatabase((database) => database.destroy())
+            }
+        },
     }
 }
 

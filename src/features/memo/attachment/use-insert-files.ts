@@ -3,7 +3,8 @@
 import type { Editor } from '@tiptap/core'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { createFileBlock, insertBlocks } from '@features/memo/attachment/insert-blocks'
+import { createFileBlock } from '@entities/memo/file/create-file-block'
+import { insertBlocks } from '@features/memo/attachment/insert-blocks'
 import { getBodyOwner } from '@features/memo/body-editor/body-owner'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 

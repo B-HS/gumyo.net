@@ -5,6 +5,8 @@ import { openIndexedMemoDatabase } from '@entities/memo/sync/indexed-memo-databa
 import { memoApi } from '@entities/memo/sync/memo.api'
 import { createMemoStore, type MemoStoreOptions, type TabMessage } from '@entities/memo/sync/memo-store'
 import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-database'
+import { createImportJobDatabase } from '@entities/memo/transfer/import-job-database'
+import { startImport } from '@entities/memo/transfer/start-import'
 import { vaultApi } from '@entities/memo/vault/vault.api'
 
 const createTabs = (name: string): MemoStoreOptions['tabs'] => {
@@ -59,6 +61,19 @@ export const createBrowserMemoStore = (userId: string) => {
                 return createMemoryMemoDatabase()
             }
         },
+        importJobs: createImportJobDatabase(`${name}-import`),
+        startImport,
+        holdImport: () =>
+            new Promise((resolve, reject) => {
+                const hold = (lock: Lock | null) => {
+                    if (lock === null) {
+                        resolve(null)
+                        return null
+                    }
+                    return new Promise<void>((release) => resolve(release))
+                }
+                navigator.locks.request(`${name}-import`, { ifAvailable: true }, hold).catch(reject)
+            }),
         runExclusively: async (task) => {
             await navigator.locks.request(name, task)
         },

@@ -22,6 +22,7 @@ import {
     LockOpen,
     Table2,
     Trash2,
+    FolderDown,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
@@ -81,6 +82,13 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         label: t('publish'),
         icon: <Globe />,
         onSelect: () => onDialogOpen({ type: 'publish', page }),
+    })
+
+    const createExportAction = (root: MemoPage): MemoAction => ({
+        key: 'export',
+        label: t('transfer.export'),
+        icon: <FolderDown />,
+        onSelect: () => onDialogOpen({ type: 'export', root }),
     })
 
     const createLockAction = (page: MemoPage): MemoAction => {
@@ -164,6 +172,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
                 onSelect: () => onDialogOpen({ type: 'create-database', parentId: folder.id }),
             },
             createFavoriteAction(folder),
+            createExportAction(folder),
         ]
         if (isNotesFolder(folder)) return common
 
@@ -194,6 +203,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
             icon: database.isReadOnly ? <LockOpen /> : <Lock />,
             onSelect: () => toggleReadOnly(database),
         },
+        createExportAction(database),
         createArchiveAction(database),
         createRemoveAction(database),
     ]

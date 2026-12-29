@@ -23,7 +23,7 @@ import type { MemoDevice } from '@entities/memo/device/device.schema'
 import type { MemoSchedule } from '@entities/memo/notification/notification.schema'
 import { NEW_PUBLICATION } from '@entities/memo/publication/publication'
 import { type Publication, publicationSchema } from '@entities/memo/publication/publication.schema'
-import type { MemoPage } from '@entities/memo/page/page.schema'
+import { type MemoPage, memoPageSchema } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
 import { listTags } from '@entities/memo/tag/tag-list'
@@ -105,6 +105,14 @@ const templateRowSchema = z.object({
 })
 const newDatabaseSchema = z.object({ id: z.string(), title: z.string() })
 const csvSchema = z.object({ id: z.string(), csv: z.string() })
+const importSchema = z.object({
+    pages: z.array(
+        memoPageSchema
+            .pick({ id: true, parentId: true, title: true, kind: true })
+            .extend({ markdown: z.string().optional(), createdAt: z.string().optional() }),
+    ),
+})
+const exportSchema = z.object({ ids: z.array(z.string()) })
 const newPageSchema = z.object({ id: z.string(), title: z.string(), markdown: z.string() })
 const formulaSchema = z.object({ expression: z.string() })
 const appendSchema = z.object({ append: z.string() })
@@ -146,7 +154,10 @@ export const setUpFakeMemoHub = ({
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
         configurable: true,
-        value: { request: (_name: string, task: () => Promise<void>) => task() },
+        value: {
+            request: async (_name: string, first: object | ((lock: object) => unknown), task?: (lock: object) => unknown) =>
+                typeof first === 'function' ? first({}) : task?.({}),
+        },
     })
 
     const documents = new Map(
@@ -428,6 +439,36 @@ export const setUpFakeMemoHub = ({
         return createDataResponse({ source, rowCount: rows.length, lostCount: 1 })
     }
 
+    /** What came from files. The next pile waits for `gate`, and nothing with the title `refusedTitle` gets in. */
+    const transfer: { pages: z.output<typeof importSchema>['pages']; refusedTitle: string | null; gate: Promise<unknown> } = {
+        pages: [],
+        refusedTitle: null,
+        gate: Promise.resolve(),
+    }
+
+    const importPages = async (body: unknown) => {
+        const { pages } = importSchema.parse(body)
+        await transfer.gate
+        const added = pages.filter(({ title }) => title !== transfer.refusedTitle)
+        transfer.pages.push(...added)
+        added.filter(({ kind }) => kind === 'database').forEach(({ id }) => structure.addDatabase(id))
+        hub.seq += 1
+        const created = added.map(({ markdown, ...page }) => createMemoPage({ ...page, snippet: markdown ?? null, seq: hub.seq }))
+        hub.pages = new Map([...hub.pages, ...created.map((page) => [page.id, page] as const)])
+        live.tell('changed', { seq: hub.seq })
+        const results = pages.map(({ id, title }) => ({ id, status: title === transfer.refusedTitle ? 'rejected' : 'created' }))
+        return createDataResponse({ seq: hub.seq, results })
+    }
+
+    const exportPages = (body: unknown) => {
+        const items = exportSchema.parse(body).ids.flatMap((id) => {
+            const page = hub.pages.get(id)
+            const markdown = page?.encryption === null ? `${getDocument(id).getXmlFragment(BODY_FIELD).toDOM().textContent ?? ''}\n` : null
+            return page === undefined ? [] : [{ page, markdown, fileIds: [], values: null }]
+        })
+        return createDataResponse({ items, remainingIds: [], missingIds: [] })
+    }
+
     const createFromMarkdown = (body: unknown) => {
         const { id, title, markdown } = newPageSchema.parse(body)
         hub.seq += 1
@@ -607,6 +648,8 @@ export const setUpFakeMemoHub = ({
             })
             return createDataResponse({ items, nextCursor: null })
         }
+        if (pathname === '/api/memo/pages/import') return importPages(body)
+        if (pathname === '/api/memo/pages/export') return exportPages(body)
         if (pathname === '/api/memo/trash') return deletePages(() => true)
         if (pathname === '/api/memo/settings') {
             settingsChanges.push(body)
@@ -724,6 +767,7 @@ export const setUpFakeMemoHub = ({
         calls,
         structure,
         vault,
+        transfer,
         notifications,
         devices,
         made,

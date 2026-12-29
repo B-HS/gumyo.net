@@ -99,6 +99,10 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                         onDialogOpen({ type: 'notifications' }),
                     )}
                     {renderScreenRow('lock', t('lock.settings'), t('lock.settingsHint'), () => onDialogOpen({ type: 'lock-settings' }))}
+                    {renderScreenRow('import', t('transfer.import'), t('transfer.settingsImport'), () => onDialogOpen({ type: 'import' }))}
+                    {renderScreenRow('export', t('transfer.export'), t('transfer.settingsExport'), () =>
+                        onDialogOpen({ type: 'export', root: null }),
+                    )}
                     {renderScreenRow('ask', t('askSettings'), t('settingsAskHint'), () => openScreen(AI_SETTINGS_PATH))}
                     {renderScreenRow('webhooks', t('webhooks'), t('settingsWebhooksHint'), () => openScreen(WEBHOOKS_PATH))}
                 </div>
