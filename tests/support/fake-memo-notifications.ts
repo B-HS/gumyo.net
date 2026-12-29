@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { MemoNotification, MemoSchedule } from '@entities/memo/notification/notification.schema'
+import { repeatSchema } from '@entities/memo/reminder/reminder.schema'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
 
 export type FakeNotification = MemoNotification & { archivedAt: string | null }
@@ -7,6 +8,7 @@ export type FakeNotification = MemoNotification & { archivedAt: string | null }
 const TOLD_AT = '2026-12-29T00:00:00.000Z'
 const selectionSchema = z.object({ ids: z.array(z.number()).optional(), value: z.boolean().default(true) })
 const snoozeSchema = z.object({ until: z.string() })
+const ruleSchema = z.object({ startsAt: z.string(), timeZone: z.string(), repeat: repeatSchema })
 
 export const createMemoNotification = (options: Partial<FakeNotification> & Pick<FakeNotification, 'id'>): FakeNotification => ({
     kind: 'reminder',
@@ -62,6 +64,17 @@ export const createFakeMemoNotifications = ({ notifications: first, schedules: f
         return createDataResponse(changed)
     }
 
+    const repeat = (pageId: string, body: unknown) => {
+        const schedule = createMemoSchedule({ ...ruleSchema.parse(body), id: `rule-${pageId}`, pageId, kind: 'template' })
+        state.schedules = [...state.schedules.filter(({ id }) => id !== schedule.id), schedule]
+        return createDataResponse(schedule)
+    }
+
+    const stopRepeating = (pageId: string) => {
+        state.schedules = state.schedules.filter(({ id }) => id !== `rule-${pageId}`)
+        return createDataResponse(null)
+    }
+
     return {
         getItems: () => state.items,
         getSchedules: () => state.schedules,
@@ -69,10 +82,11 @@ export const createFakeMemoNotifications = ({ notifications: first, schedules: f
             state.items = [item, ...state.items]
         },
         /** `null` for an address that is about something else. */
-        answer: (pathname: string, search: URLSearchParams, body: unknown): Response | null => {
+        answer: (pathname: string, search: URLSearchParams, method: string, body: unknown): Response | null => {
             const [kind, id, part] = pathname.replace('/api/memo/', '').split('/')
             if (kind === 'notifications' && id === undefined) return list(search.get('state'))
             if (kind === 'notifications') return change(body, id === 'read' ? 'readAt' : 'archivedAt')
+            if (kind === 'pages' && id !== undefined && part === 'recurrence') return method === 'DELETE' ? stopRepeating(id) : repeat(id, body)
             if (kind !== 'schedules') return null
             if (id === undefined) return createDataResponse(state.schedules.filter(({ nextAt }) => nextAt !== null))
             return finish(id, part === 'snooze' ? snoozeSchema.parse(body).until : null)

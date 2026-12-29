@@ -14,6 +14,7 @@ import {
     TIMED_LEADS,
 } from '@entities/memo/reminder/reminder-choices'
 import type { MemoReminder } from '@entities/memo/reminder/reminder.schema'
+import { usePushOffer } from '@features/memo/push/use-push-offer'
 import { useReminderZone } from '@features/memo/reminder/use-reminder-zone'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
@@ -35,6 +36,7 @@ export const ReminderField: FC<ReminderFieldProps> = ({ reminder, hasTime, isDis
     const id = useId()
     const t = useTranslations('memo')
     const { settle } = useReminderZone()
+    const { offer } = usePushOffer()
 
     const leadOptions: readonly { value: ReminderLead; label: string }[] = hasTime
         ? TIMED_LEADS.map((value) => ({ value, label: t(`reminderBefore.${value}`) }))
@@ -50,6 +52,7 @@ export const ReminderField: FC<ReminderFieldProps> = ({ reminder, hasTime, isDis
             return
         }
         settle()
+        offer()
         onChange(reminder === null ? createReminder(next) : { ...reminder, before: next })
     }
 

@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { collectAssets } from '@scripts/pwa/collect-assets'
-import { SHELL_CACHE_NAME } from '@shared/memo/constants/offline'
+import { OPEN_MESSAGE_TYPE, PUSH_CACHE_NAME, PUSH_CONFIG_PATH, SHELL_CACHE_NAME } from '@shared/memo/constants/offline'
 import { MEMO_CATALOGS } from '@shared/memo/i18n/catalogs'
 
 const ROOT = join(import.meta.dir, '../..')
@@ -24,7 +24,11 @@ if (!codes.some((code) => code.includes(EDITOR_MARK))) throw new Error('목록�
 if (!files.some((file) => file.endsWith('.css'))) throw new Error('목록에 메모의 CSS 가 없다')
 
 const assets = [...files.map((file) => `/_next/${file}`), ...PUBLIC_FILES]
-const template = (await Bun.file(TEMPLATE).text()).replaceAll('__SHELL_CACHE__', SHELL_CACHE_NAME)
+const template = (await Bun.file(TEMPLATE).text())
+    .replaceAll('__SHELL_CACHE__', SHELL_CACHE_NAME)
+    .replaceAll('__PUSH_CACHE__', PUSH_CACHE_NAME)
+    .replaceAll('__PUSH_CONFIG_PATH__', PUSH_CONFIG_PATH)
+    .replaceAll('__OPEN_MESSAGE_TYPE__', OPEN_MESSAGE_TYPE)
 const hasher = new Bun.CryptoHasher('sha256').update(JSON.stringify(assets)).update(template)
 for (const path of PUBLIC_FILES) hasher.update(await Bun.file(join(PUBLIC_DIR, path)).bytes())
 const version = hasher.digest('hex').slice(0, VERSION_LENGTH)

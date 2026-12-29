@@ -24,6 +24,7 @@ export type MemoDialog =
     | { type: 'sources'; database: MemoPage }
     /** `viewId` is the one that stays on the screen while a template is open. */
     | { type: 'templates'; source: MemoSource; viewId: string }
+    | { type: 'template-repeat'; source: MemoSource; viewId: string; template: MemoPage }
     | { type: 'import-csv'; source: MemoSource }
     | { type: 'row-links'; source: MemoSource }
     | { type: 'rename-tag'; name: string }
@@ -45,6 +46,7 @@ export type MemoDialog =
     | { type: 'quick-note'; note: SharedNote }
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }
     | { type: 'settings' }
+    | { type: 'notifications' }
     | { type: 'keep-version'; pageId: string }
     | { type: 'rename-version'; pageId: string; version: MemoVersion }
     /** `nextHref` is the screen to show once the version is gone. */

@@ -764,7 +764,8 @@
                 "shown": "常に表示"
             },
             "visibilityLabel": "行を開いたとき",
-            "waitingProperty": "次にやること"
+            "waitingProperty": "次にやること",
+            "templateRepeat": "{name}を自動で作成"
         },
         "deletedDatabase": "データベースをゴミ箱に移しました",
         "deletedFolder": "フォルダーをゴミ箱に移しました",
@@ -1231,7 +1232,9 @@
             "restored": "ゴミ箱から戻した",
             "trashed": "ゴミ箱に入れた",
             "unpublished": "公開を停止",
-            "updated": "メモを編集"
+            "updated": "メモを編集",
+            "commented": "コメントが付いた",
+            "reminded": "リマインダーが鳴った"
         },
         "webhookEvents": "知らせる内容",
         "webhookFailed": "できませんでした。接続を確認して、もう一度お試しください。",
@@ -1353,6 +1356,55 @@
             "hour": "1時間後にもう一度",
             "morning": "明日の朝9時にもう一度"
         },
-        "scheduleTemplate": "テンプレートから行を作成"
+        "scheduleTemplate": "テンプレートから行を作成",
+        "pushApp": "メモ",
+        "pushFailed": "通知を切り替えられませんでした。接続を確認してください。",
+        "pushActionFailed": "処理できませんでした。押してメモで行ってください。",
+        "pushOffer": "メモを閉じていてもリマインダーを受け取りますか？",
+        "pushOfferStart": "通知をオン",
+        "pushKind": {
+            "reminder": "リマインダー",
+            "mention": "あなたへのメンション",
+            "comment": "新しいコメント",
+            "reply": "新しい返信",
+            "reaction": "新しいリアクション",
+            "suggestion": "修正の提案",
+            "invite": "メモへの招待",
+            "access_request": "権限のリクエスト",
+            "assigned": "担当の割り当て",
+            "automation": "自動化",
+            "test": "テスト通知が届きました",
+            "other": "新しいお知らせ"
+        },
+        "pushHere": "このブラウザーで通知を受け取る",
+        "pushStatus": {
+            "on": "メモを閉じていてもリマインダーとお知らせが届きます。",
+            "off": "オンにすると、ブラウザーが許可するかどうかを尋ねます。",
+            "denied": "ブラウザーの設定でこのサイトの通知がブロックされています。そこで許可するとオンにできます。",
+            "unsupported": "このブラウザーでは受け取れません。iPhone と iPad では、ホーム画面に追加したメモでオンにします。"
+        },
+        "pushHidesTitles": "通知でタイトルを隠す",
+        "pushHidesTitlesHint": "ロック画面にメモのタイトルとコメントの文が表示されません。すべてのデバイスに適用されます。",
+        "notificationSettings": "通知の設定",
+        "notificationSettingsDescription": "メモを閉じているときに、どこで何を表示するかを決めます。",
+        "settingsNotificationsHint": "メモを閉じていてもリマインダーを受け取ります。",
+        "devices": "通知を受け取るデバイス",
+        "devicesEmpty": "通知を受け取るデバイスはまだありません。",
+        "devicesFailed": "デバイスを読み込めませんでした",
+        "deviceFailed": "実行できませんでした。接続を確認して、もう一度お試しください。",
+        "deviceIsThis": "このブラウザー",
+        "deviceIsOff": "通知オフ",
+        "deviceUsedAt": "{time}に使用",
+        "deviceTest": "{name}にテスト通知を送る",
+        "deviceTestSent": "テスト通知を送りました",
+        "deviceTestFailed": "テスト通知が届きませんでした。そのブラウザーで通知をもう一度オンにしてください。",
+        "deviceRemove": "{name}を外す",
+        "templateRepeatTitle": "行を自動で作成",
+        "templateRepeatDescription": "決めた時刻に「{name}」から新しい行を作ります。",
+        "templateRepeatStart": "最初に作る時刻",
+        "templateRepeatDay": "最初に作る日",
+        "templateRepeatHint": "その後は同じ時刻に繰り返します。",
+        "templateRepeatFailed": "保存できませんでした。接続を確認してください。",
+        "templateRepeatSave": "保存"
     }
 }

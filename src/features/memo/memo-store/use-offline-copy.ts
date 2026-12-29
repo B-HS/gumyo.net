@@ -1,8 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-
-const SERVICE_WORKER_PATH = '/sw.js'
+import { SERVICE_WORKER_PATH } from '@shared/memo/constants/offline'
 
 /** Keeps the app on this device, so that it opens without a connection, and asks the browser not to clear what is stored. */
 export const useOfflineCopy = () => {

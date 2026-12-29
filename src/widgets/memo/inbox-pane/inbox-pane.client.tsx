@@ -12,6 +12,7 @@ import {
     type LucideIcon,
     MessageSquare,
     PencilLine,
+    Settings2,
     SmilePlus,
     UserPlus,
     UserRoundCheck,
@@ -44,8 +45,9 @@ import { LoadError } from '@shared/ui/load-error'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
-type InboxPaneProps = { selectedId: string | null }
+type InboxPaneProps = { selectedId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
 
 /** What is still to ring is no shelf of the hub. */
 type InboxTab = NotificationShelf | 'coming'
@@ -70,7 +72,7 @@ const KIND_ICONS: Readonly<Record<NotificationKind, LucideIcon>> = {
 }
 
 /** What the user was told of and what is still to ring, in the place of the list. */
-export const InboxPane: FC<InboxPaneProps> = ({ selectedId }) => {
+export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
     const [tab, setTab] = useState<InboxTab>('inbox')
 
     const t = useTranslations('memo')
@@ -246,13 +248,21 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId }) => {
                 )
             }
             actions={
-                <BarButton
-                    line='start'
-                    label={t('notificationReadAll')}
-                    icon={<CheckCheck />}
-                    disabled={unreadCount === 0}
-                    onClick={() => void read()}
-                />
+                <>
+                    <BarButton
+                        line='start'
+                        label={t('notificationReadAll')}
+                        icon={<CheckCheck />}
+                        disabled={unreadCount === 0}
+                        onClick={() => void read()}
+                    />
+                    <BarButton
+                        line='start'
+                        label={t('notificationSettings')}
+                        icon={<Settings2 />}
+                        onClick={() => onDialogOpen({ type: 'notifications' })}
+                    />
+                </>
             }>
             {renderContent()}
             {!isComing && hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-10 shrink-0' /> : null}

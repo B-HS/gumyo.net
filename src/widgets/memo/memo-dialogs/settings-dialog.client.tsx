@@ -12,9 +12,12 @@ import { AI_SETTINGS_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
 import { FormField } from '@shared/ui/form-field'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+type SettingsDialogProps = { onOpenChange: (isOpen: boolean) => void; onDialogOpen: (dialog: MemoDialog) => void }
 
 /** What applies to all memos of the user. A change is there at once. */
-export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = ({ onOpenChange }) => {
+export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialogOpen }) => {
     const id = useId()
     const t = useTranslations('memo')
     const { settings } = useMemoState()
@@ -25,11 +28,11 @@ export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = (
         openHref(path)
     }
 
-    const renderScreenRow = (path: string, title: string, hint: string) => (
+    const renderScreenRow = (key: string, title: string, hint: string, onOpen: () => void) => (
         <div className='flex items-center justify-between gap-4'>
             <div className='flex min-w-0 flex-col gap-1'>
                 <p className='text-xs leading-4 font-medium'>{title}</p>
-                <p id={`${id}${path}`} className='text-xs leading-relaxed text-muted-foreground'>
+                <p id={`${id}-${key}`} className='text-xs leading-relaxed text-muted-foreground'>
                     {hint}
                 </p>
             </div>
@@ -38,8 +41,8 @@ export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = (
                 variant='outline'
                 size='sm'
                 aria-label={`${title}: ${t('settingsWebhooksOpen')}`}
-                aria-describedby={`${id}${path}`}
-                onClick={() => openScreen(path)}
+                aria-describedby={`${id}-${key}`}
+                onClick={onOpen}
                 className='shrink-0'>
                 {t('settingsWebhooksOpen')}
             </Button>
@@ -92,8 +95,11 @@ export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = (
                             isFullWidth
                         />
                     </FormField>
-                    {renderScreenRow(AI_SETTINGS_PATH, t('askSettings'), t('settingsAskHint'))}
-                    {renderScreenRow(WEBHOOKS_PATH, t('webhooks'), t('settingsWebhooksHint'))}
+                    {renderScreenRow('notifications', t('notificationSettings'), t('settingsNotificationsHint'), () =>
+                        onDialogOpen({ type: 'notifications' }),
+                    )}
+                    {renderScreenRow('ask', t('askSettings'), t('settingsAskHint'), () => openScreen(AI_SETTINGS_PATH))}
+                    {renderScreenRow('webhooks', t('webhooks'), t('settingsWebhooksHint'), () => openScreen(WEBHOOKS_PATH))}
                 </div>
             </DialogContent>
         </Dialog>

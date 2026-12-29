@@ -10,6 +10,8 @@ export const WEBHOOK_EVENTS = [
     'page.restored',
     'page.published',
     'page.unpublished',
+    'comment.created',
+    'reminder.due',
 ] as const
 
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number]

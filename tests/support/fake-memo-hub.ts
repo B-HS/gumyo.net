@@ -19,6 +19,7 @@ import { type MemoValues, memoValuesSchema } from '@entities/memo/database/value
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import { type MemoFile, memoFileSchema } from '@entities/memo/file/file.schema'
 import type { MemoHistoryEntry, MemoVersion } from '@entities/memo/history/history.schema'
+import type { MemoDevice } from '@entities/memo/device/device.schema'
 import type { MemoSchedule } from '@entities/memo/notification/notification.schema'
 import { NEW_PUBLICATION } from '@entities/memo/publication/publication'
 import { type Publication, publicationSchema } from '@entities/memo/publication/publication.schema'
@@ -35,6 +36,7 @@ import { createMemoFile } from '@tests/support/create-memo-file'
 import { createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoView } from '@tests/support/create-memo-source'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
+import { createFakeMemoDevices } from '@tests/support/fake-memo-devices'
 import { createFakeMemoNotifications, type FakeNotification } from '@tests/support/fake-memo-notifications'
 import { createFakeMemoStructure } from '@tests/support/fake-memo-structure'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -72,12 +74,14 @@ type FakeMemoHubOptions = {
     /** What the user was told, the newest first. */
     notifications?: readonly FakeNotification[]
     schedules?: readonly MemoSchedule[]
+    devices?: readonly MemoDevice[]
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
 
 const NO_CONTENT = 204
 const WEBHOOKS_PATH = '/api/memo/webhooks'
+const DEVICES_PATH = '/api/memo/devices'
 const FILES_PATH = '/api/memo/files'
 
 const ASKS_PATH = '/api/memo/asks'
@@ -136,6 +140,7 @@ export const setUpFakeMemoHub = ({
     madeValues = {},
     notifications: firstNotifications = [],
     schedules = [],
+    devices: firstDevices = [],
 }: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
@@ -444,6 +449,7 @@ export const setUpFakeMemoHub = ({
     const markdowns: string[] = []
     const searches: unknown[] = []
     const quickNotes: unknown[] = []
+    const devices = createFakeMemoDevices(firstDevices)
     const notifications = createFakeMemoNotifications({ notifications: firstNotifications, schedules })
     const settingsChanges: unknown[] = []
     const settings: { value: MemoSettings } = { value: DEFAULT_MEMO_SETTINGS }
@@ -606,7 +612,8 @@ export const setUpFakeMemoHub = ({
         if (pathname === '/api/memo/formulas/check') return checkFormula(body)
         const csvId = /^\/api\/memo\/sources\/([^/]+)\/csv$/.exec(pathname)?.[1]
         if (csvId !== undefined) return answerCsv(csvId, method, body)
-        const told = notifications.answer(pathname, searchParams, body)
+        if (pathname.startsWith(DEVICES_PATH)) return devices.answer(pathname.slice(DEVICES_PATH.length + 1), method, body)
+        const told = notifications.answer(pathname, searchParams, method, body)
         if (told !== null) return told
         const structured = structure.answer(pathname, method, body)
         if (structured !== null) return structured
@@ -697,6 +704,7 @@ export const setUpFakeMemoHub = ({
         calls,
         structure,
         notifications,
+        devices,
         made,
         checkedFormulas,
         csvPieces,

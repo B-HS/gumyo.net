@@ -27,12 +27,14 @@ import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
 import { ViewColorsDialog } from '@widgets/memo/memo-dialogs/view-colors-dialog.client'
+import { NotificationsDialog } from '@widgets/memo/memo-dialogs/notifications-dialog.client'
 import { PropertyDialog } from '@widgets/memo/memo-dialogs/property-dialog.client'
 import { PublishDialog } from '@widgets/memo/memo-dialogs/publish-dialog.client'
 import { QuickNoteDialog } from '@widgets/memo/memo-dialogs/quick-note-dialog.client'
 import { SettingsDialog } from '@widgets/memo/memo-dialogs/settings-dialog.client'
 import { SmartFolderDialog } from '@widgets/memo/memo-dialogs/smart-folder-dialog.client'
 import { RemoveTagDialog, RenameTagDialog } from '@widgets/memo/memo-dialogs/tag-dialogs.client'
+import { TemplateRepeatDialog } from '@widgets/memo/memo-dialogs/template-repeat-dialog.client'
 import { TemplatesDialog } from '@widgets/memo/memo-dialogs/templates-dialog.client'
 import { EmptyTrashDialog, RemoveForGoodDialog } from '@widgets/memo/memo-dialogs/trash-dialogs.client'
 import { KeepVersionDialog, RemoveVersionDialog, RenameVersionDialog } from '@widgets/memo/memo-dialogs/version-dialogs.client'
@@ -65,7 +67,8 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'remove-tag') return <RemoveTagDialog name={dialog.name} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'smart-folder') return <SmartFolderDialog folder={dialog.folder} draft={dialog.draft} onOpenChange={handleOpenChange} />
-    if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} />
+    if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
+    if (dialog.type === 'notifications') return <NotificationsDialog onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'publish') return <PublishDialog page={dialog.page} onOpenChange={handleOpenChange} />
 
@@ -105,7 +108,13 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'view-colors') return <ViewColorsDialog view={dialog.view} properties={dialog.properties} onOpenChange={handleOpenChange} />
     if (dialog.type === 'templates') {
         const source = sources.get(dialog.source.id) ?? dialog.source
-        return <TemplatesDialog source={source} viewId={dialog.viewId} onOpenChange={handleOpenChange} />
+        return <TemplatesDialog source={source} viewId={dialog.viewId} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
+    }
+    if (dialog.type === 'template-repeat') {
+        const { source, viewId, template } = dialog
+        return (
+            <TemplateRepeatDialog template={template} onOpenChange={(isOpen) => !isOpen && onDialogChange({ type: 'templates', source, viewId })} />
+        )
     }
     if (dialog.type === 'row-links') return <RowLinksDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
     if (dialog.type === 'import-csv') return <CsvDialog source={dialog.source} onOpenChange={handleOpenChange} />
