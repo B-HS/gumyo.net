@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { FileText, Folder, FolderPlus, Search, SlidersHorizontal, SquarePen, Table2, Trash2 } from 'lucide-react'
+import { FileText, Folder, FolderPlus, Lock, Search, SlidersHorizontal, SquarePen, Table2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@sharpening/core/components/dialog'
@@ -248,10 +248,10 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
                         <SearchRow
                             key={page.id}
                             {...createOptionProps(page.id)}
-                            icon={<FileText aria-hidden='true' />}
+                            icon={page.encryption === null ? <FileText aria-hidden='true' /> : <Lock aria-hidden='true' />}
                             title={getName(page)}
                             place={place === null ? undefined : getName(place)}
-                            text={(excerpt ?? page.snippet) || t('bodyEmpty')}
+                            text={page.encryption === null ? (excerpt ?? page.snippet) || t('bodyEmpty') : t('lock.preview')}
                             time={page.updatedAt}
                             today={today}
                             words={words}

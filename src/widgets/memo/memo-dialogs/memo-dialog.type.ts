@@ -47,6 +47,11 @@ export type MemoDialog =
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }
     | { type: 'settings' }
     | { type: 'notifications' }
+    | { type: 'lock'; page: MemoPage }
+    | { type: 'remove-lock'; page: MemoPage }
+    | { type: 'lock-settings' }
+    | { type: 'change-lock-password' }
+    | { type: 'reset-lock' }
     | { type: 'keep-version'; pageId: string }
     | { type: 'rename-version'; pageId: string; version: MemoVersion }
     /** `nextHref` is the screen to show once the version is gone. */

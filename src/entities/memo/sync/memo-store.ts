@@ -1,6 +1,7 @@
 import type { BodyApi } from '@entities/memo/body/body.api'
 import type { MemoSourceMap, MemoViewMap } from '@entities/memo/database/database-parts'
 import type { FileApi } from '@entities/memo/file/file.api'
+import type { MemoFileKind } from '@entities/memo/file/file.schema'
 import type { ConnectLive } from '@entities/memo/live/live.type'
 import { createLiveListener, type LiveDelays } from '@entities/memo/live/live-listener'
 import { listKeptPageIds } from '@entities/memo/page/page-list'
@@ -10,9 +11,12 @@ import { DEFAULT_MEMO_SETTINGS, type MemoSettings } from '@entities/memo/setting
 import { applyOperations, applyViewOperations } from '@entities/memo/sync/apply-operations'
 import { type BodyDraft, type BodyStoreDelays, createBodyStore } from '@entities/memo/sync/body-store'
 import { createFileStore, type FileStoreDelays } from '@entities/memo/sync/file-store'
+import { createLockedBodyStore } from '@entities/memo/sync/locked-body-store'
 import { type MemoCommit, type MemoDatabase, type MemoStructure, sortQueue } from '@entities/memo/sync/memo-database'
 import type { MemoApi, MemoOutcome } from '@entities/memo/sync/memo.api'
 import type { MemoOperation, QueuedOperation } from '@entities/memo/sync/operation.type'
+import { createVault, INITIAL_VAULT, type VaultState } from '@entities/memo/vault/create-vault'
+import type { VaultApi } from '@entities/memo/vault/vault.api'
 import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 
@@ -27,6 +31,8 @@ export type MemoState = {
     sources: MemoSourceMap
     views: MemoViewMap
     settings: MemoSettings
+    /** The keys of the locked memos, and which of them are open in this tab. */
+    vault: VaultState
     waitingCount: number
     connection: 'online' | 'offline' | 'unavailable'
     /** The hub takes longer than usual. */
@@ -40,6 +46,7 @@ export type MemoStoreOptions = {
     api: MemoApi
     bodyApi: BodyApi
     fileApi: FileApi
+    vaultApi: VaultApi
     openDatabase: () => Promise<MemoDatabase>
     /** Runs one task at a time among all tabs of the user. */
     runExclusively: (task: () => Promise<void>) => Promise<void>
@@ -90,6 +97,7 @@ export const INITIAL_MEMO_STATE: MemoState = {
     sources: new Map(),
     views: new Map(),
     settings: DEFAULT_MEMO_SETTINGS,
+    vault: INITIAL_VAULT,
     waitingCount: 0,
     connection: 'online',
     isSlow: false,
@@ -118,6 +126,7 @@ export const createMemoStore = ({
     api,
     bodyApi,
     fileApi,
+    vaultApi,
     openDatabase,
     runExclusively,
     sendFilesExclusively,
@@ -176,10 +185,14 @@ export const createMemoStore = ({
         store.state = {
             ...store.state,
             ...changes,
-            pages: applyDrafts(applyOperations(store.confirmed, store.queue, store.sources), bodies.getDrafts()),
+            pages: applyDrafts(
+                applyOperations(store.confirmed, store.queue, store.sources),
+                new Map([...openBodies.getDrafts(), ...lockedBodies.getDrafts()]),
+            ),
             sources: store.sources,
             views: applyViewOperations(store.views, store.queue),
-            waitingCount: store.queue.length + bodies.getWaitingCount() + files.getWaitingCount(),
+            vault: vault.getState(),
+            waitingCount: store.queue.length + openBodies.getWaitingCount() + lockedBodies.getWaitingCount() + files.getWaitingCount(),
         }
         listeners.forEach((listener) => listener())
     }
@@ -195,18 +208,23 @@ export const createMemoStore = ({
         return result
     }
 
-    const bodies = createBodyStore({
+    const learnSentSeq = (seq: number) => {
+        if (seq === store.knownSeq + 1) store.knownSeq = seq
+    }
+
+    const isLocked = (pageId: string) => (store.confirmed.get(pageId)?.encryption ?? null) !== null
+
+    const openBodies = createBodyStore({
         api: bodyApi,
         withDatabase,
         delays: bodyDelaysMs,
         getRevision: (pageId) => store.confirmed.get(pageId)?.documentRevision ?? 0,
+        isLocked,
         sync: (scope) => sync(scope),
         tellTabs: (pageId, update) => tabs.notify({ type: 'edit', pageId, update }),
         onDraftsChange: () => show(),
         onOpenChange: (pageIds) => live.setPages(pageIds),
-        onSent: (seq) => {
-            if (seq === store.knownSeq + 1) store.knownSeq = seq
-        },
+        onSent: learnSentSeq,
         onRefused: (codes) => store.handlers?.onRefused(codes),
     })
 
@@ -220,6 +238,33 @@ export const createMemoStore = ({
         onSignedOut: () => store.handlers?.onSignedOut(),
     })
 
+    const vault = createVault({
+        api: vaultApi,
+        readStored: () => withDatabase((database) => database.readVault()),
+        writeStored: (keys) => withDatabase((database) => database.writeVault(keys)),
+        onChange: () => show(),
+    })
+
+    const lockedBodies = createLockedBodyStore({
+        api: vaultApi,
+        bodyApi,
+        fileApi,
+        vault,
+        files,
+        withDatabase,
+        sendDelay: bodyDelaysMs.send,
+        getPage: (pageId) => {
+            const page = store.confirmed.get(pageId)
+            return page === undefined || page.encryption === null ? null : { revision: page.documentRevision ?? 0, encryption: page.encryption }
+        },
+        sync: (scope) => sync(scope),
+        tellTabs: (pageId, update) => tabs.notify({ type: 'edit', pageId, update }),
+        onDraftsChange: () => show(),
+        onSent: learnSentSeq,
+    })
+
+    const getBodies = (pageId: string) => (isLocked(pageId) ? lockedBodies : openBodies)
+
     const readNewsSoon = () => {
         if (store.newsTimer !== undefined || store.heardSeq <= store.knownSeq) return
         store.newsTimer = setTimeout(
@@ -227,7 +272,7 @@ export const createMemoStore = ({
                 store.newsTimer = undefined
                 if (store.heardSeq > store.knownSeq) void sync()
             },
-            bodies.isWriting() ? NEWS_WRITING_DELAY_MS : newsDelayMs,
+            openBodies.isWriting() ? NEWS_WRITING_DELAY_MS : newsDelayMs,
         )
     }
 
@@ -236,7 +281,7 @@ export const createMemoStore = ({
         delays: liveDelaysMs,
         onEvent: (event) => {
             if (event.type === 'document') {
-                void bodies.receiveLive(event)
+                if (!isLocked(event.pageId)) void openBodies.receiveLive(event)
                 return
             }
             if (event.type === 'notification') {
@@ -306,6 +351,9 @@ export const createMemoStore = ({
         const { sources = [], views = [], deletedSourceIds = [], deletedViewIds = [] } = commit
         const news = [commit.pages, commit.deletedPageIds, commit.doneIds, sources, views, deletedSourceIds, deletedViewIds]
         if (news.some((items) => items.length > 0) || commit.settings !== undefined) tabs.notify({ type: 'stored' })
+        const isVaultNeeded =
+            store.state.vault.keys === null ? commit.pages.some(({ encryption }) => encryption !== null) : commit.settings !== undefined
+        if (isVaultNeeded) void vault.load().catch((error: unknown) => !isApiError(error) && console.error('[memo] 잠금의 열쇠를 받지 못했다', error))
     }
 
     const showOverview = async () => {
@@ -361,7 +409,8 @@ export const createMemoStore = ({
     }
 
     const sendBodies = async () => {
-        if (await bodies.sendAll()) tabs.notify({ type: 'stored' })
+        const hasSent = [await openBodies.sendAll(), await lockedBodies.sendAll()]
+        if (hasSent.includes(true)) tabs.notify({ type: 'stored' })
     }
 
     const exchange = async (scope: SyncScope) => {
@@ -383,7 +432,9 @@ export const createMemoStore = ({
 
         learnSeqs([...store.confirmed.values()])
         store.knownSeq = Math.max(store.knownSeq, heardSeq)
-        await bodies.catchUp()
+        await lockedBodies.adopt([...store.confirmed.keys()].filter(isLocked))
+        await openBodies.catchUp()
+        await lockedBodies.catchUp()
 
         const refusedCodes = outcomes.flatMap((outcome) => (outcome.status === 'rejected' ? [outcome.error.code] : []))
         if (refusedCodes.length > 0) store.handlers?.onRefused(refusedCodes)
@@ -412,6 +463,12 @@ export const createMemoStore = ({
 
     const canKeep = () => store.handlers !== null && !store.isHidden && store.state.connection === 'online'
 
+    const keepBodies = async () => {
+        const pageIds = listKeptPageIds(store.confirmed, KEPT_COUNT)
+        await openBodies.keep(pageIds, canKeep)
+        await lockedBodies.keep(pageIds.filter(isLocked), canKeep)
+    }
+
     const syncUntilDone = async (): Promise<void> => {
         const scope = store.neededScope ?? 'everything'
         store.neededScope = null
@@ -432,7 +489,7 @@ export const createMemoStore = ({
             void files.wake()
         }
         if (store.neededScope !== null && store.handlers !== null) await syncUntilDone()
-        else if (scope === 'everything') void bodies.keep(listKeptPageIds(store.confirmed, KEPT_COUNT), canKeep)
+        else if (scope === 'everything') void keepBodies()
     }
 
     /** Sends the waiting changes and reads what is new. A call while it runs makes it go around once more. */
@@ -471,6 +528,12 @@ export const createMemoStore = ({
         void storeChange()
     }
 
+    const openVault = (open: (secret: string) => Promise<boolean>) => async (secret: string) => {
+        const isOpen = await open(secret)
+        if (isOpen) lockedBodies.handleOpen()
+        return isOpen
+    }
+
     /** Shows at once and is taken back when the hub cannot be reached, because settings do not wait in the queue. */
     const changeSettings = async (changes: Partial<MemoSettings>) => {
         const { settings: before } = store.state
@@ -492,11 +555,12 @@ export const createMemoStore = ({
         files.start()
         const readTabs = async () => {
             await readStored()
-            await bodies.readStored()
+            await openBodies.readStored()
+            await lockedBodies.readStored()
             await files.readStored()
         }
         const stopListening = tabs.listen((message) => {
-            if (message.type === 'edit') bodies.receiveEdit(message.pageId, message.update)
+            if (message.type === 'edit') getBodies(message.pageId).receiveEdit(message.pageId, message.update)
             else void readTabs()
         })
         live.wake()
@@ -510,7 +574,7 @@ export const createMemoStore = ({
             onHide: () => {
                 store.isHidden = true
                 live.pause()
-                void bodies.leaveVersions()
+                void openBodies.leaveVersions()
             },
         })
         const begin = async () => {
@@ -532,7 +596,8 @@ export const createMemoStore = ({
             live.stop()
             stopListening()
             stopWatching()
-            bodies.stop()
+            openBodies.stop()
+            lockedBodies.stop()
             files.stop()
         }
     }
@@ -557,8 +622,39 @@ export const createMemoStore = ({
         change,
         changeSettings,
         receiveStructure,
-        bodies,
+        bodies: {
+            getBody: (pageId: string) => getBodies(pageId).getBody(pageId),
+            subscribe: (pageId: string, listener: () => void) => getBodies(pageId).subscribe(pageId, listener),
+            setHeld: (pageId: string, isHeld: boolean) => getBodies(pageId).setHeld(pageId, isHeld),
+            retry: (pageId: string) => getBodies(pageId).retry(pageId),
+            discard: (pageId: string) => getBodies(pageId).discard(pageId),
+            leaveVersions: openBodies.leaveVersions,
+        },
         files,
+        /** Takes files for the text of a memo. Those of a locked memo leave this device encrypted. */
+        addFiles: async (pageId: string, added: readonly File[], kind?: MemoFileKind) => {
+            const result = await files.add(added, kind, lockedBodies.getFileLock(pageId))
+            lockedBodies.addFiles(pageId, result)
+            return result
+        },
+        vault: {
+            load: vault.load,
+            isOpen: vault.isOpen,
+            open: openVault((password: string) => vault.open(password)),
+            recover: openVault((code: string) => vault.recover(code)),
+            create: vault.create,
+            reset: vault.reset,
+            changePassword: vault.changePassword,
+            /** Locks all memos that are open. What was written is encrypted first. */
+            close: async () => {
+                await lockedBodies.flush()
+                vault.close()
+                lockedBodies.handleClose()
+                files.dropSecrets()
+            },
+        },
+        lock: lockedBodies.lock,
+        unlock: lockedBodies.unlock,
         /** Deletes what this device has of the user, for the sign-out. */
         forget: () => withDatabase((database) => database.destroy()),
     }

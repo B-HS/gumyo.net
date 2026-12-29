@@ -10,6 +10,7 @@ import { type RefObject, useEffect, useEffectEvent, useState } from 'react'
 import type { XmlFragment } from 'yjs'
 import { readTransferredFiles } from '@features/memo/attachment/dropped-files'
 import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
+import { createBodyOwner } from '@features/memo/body-editor/body-owner'
 import { BlockIds } from '@features/memo/body-editor/block-ids'
 import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
 import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
@@ -20,6 +21,8 @@ import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { cn } from '@sharpening/core/lib/cn'
 
 type BodyEditorOptions = {
+    /** The memo that the text belongs to. */
+    pageId: string
     /** Read once, like the extensions and the content. What is written goes into it. */
     fragment: XmlFragment
     createExtensions: () => AnyExtension[]
@@ -48,6 +51,7 @@ const isLinkActive = (state: EditorState) => isMarkActive(state, 'link')
 
 /** An editor on a part of a shared body: a whole memo, or a synced block of one. */
 export const useBodyEditor = ({
+    pageId,
     fragment,
     createExtensions,
     content,
@@ -72,6 +76,7 @@ export const useBodyEditor = ({
     const [extensions] = useState(() => [
         ...createExtensions(),
         Collaboration.configure({ fragment }),
+        createBodyOwner(pageId),
         BlockIds,
         BodyShortcuts,
         TagInput,

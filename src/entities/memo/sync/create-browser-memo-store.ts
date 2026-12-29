@@ -5,6 +5,7 @@ import { openIndexedMemoDatabase } from '@entities/memo/sync/indexed-memo-databa
 import { memoApi } from '@entities/memo/sync/memo.api'
 import { createMemoStore, type MemoStoreOptions, type TabMessage } from '@entities/memo/sync/memo-store'
 import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-database'
+import { vaultApi } from '@entities/memo/vault/vault.api'
 
 const createTabs = (name: string): MemoStoreOptions['tabs'] => {
     const channels = new Set<BroadcastChannel>()
@@ -46,6 +47,7 @@ export const createBrowserMemoStore = (userId: string) => {
         api: memoApi,
         bodyApi,
         fileApi,
+        vaultApi,
         tabs: createTabs(name),
         watch: watchPage,
         connectLive,

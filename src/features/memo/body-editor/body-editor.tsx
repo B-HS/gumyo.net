@@ -57,6 +57,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({
     const changeEditor = useEffectEvent(onEditorChange)
 
     const editor = useBodyEditor({
+        pageId,
         fragment: document.getXmlFragment(BODY_FIELD),
         createExtensions: () => [...createViewedExtensions(t), createFoldExtension()],
         label,

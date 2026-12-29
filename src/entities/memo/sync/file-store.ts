@@ -2,6 +2,7 @@ import type { FileApi } from '@entities/memo/file/file.api'
 import type { MemoFileInfo, MemoFileKind } from '@entities/memo/file/file.schema'
 import { readFileInfo } from '@entities/memo/file/read-file-info'
 import type { MemoDatabase, StoredFile } from '@entities/memo/sync/memo-database'
+import { seal, unseal } from '@entities/memo/vault/vault-crypto'
 import { ApiError, isApiError } from '@shared/api/api-error'
 import { BYTES_PER_GIGABYTE, BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
 import { HTTP_STATUS } from '@shared/constants/http-status'
@@ -21,6 +22,9 @@ export type MemoFileState = {
     /** The code of the hub for what it does not take. */
     refusal: string | null
 }
+
+/** What opens a file of a locked memo. The hub has it encrypted and under a name that says nothing. */
+export type FileSecret = { pageId: string; key: CryptoKey; info: MemoFileInfo }
 
 export type FileStoreDelays = { retry: readonly number[]; arrival: readonly number[]; close: number }
 
@@ -48,6 +52,10 @@ const SENDING_LIMIT = 3
 const READING_LIMIT = 4
 const STORED_LIMIT = 400
 const FILE_MAX_BYTES = BYTES_PER_GIGABYTE
+/** Browsers encrypt a file only as a whole, in the memory. */
+export const SECRET_FILE_MAX_BYTES = 200 * BYTES_PER_MEGABYTE
+const SECRET_NAME = 'locked'
+const SECRET_TYPE = 'application/octet-stream'
 const PICTURE_KINDS: readonly MemoFileKind[] = ['image', 'scan', 'drawing']
 const KEPT_PICTURE_MAX_BYTES = 20 * BYTES_PER_MEGABYTE
 const KEPT_FILE_MAX_BYTES = 2 * BYTES_PER_MEGABYTE
@@ -70,6 +78,24 @@ export const INITIAL_FILE: MemoFileState = { status: 'loading', info: null, thum
 const isKept = ({ kind, sizeBytes }: MemoFileInfo) =>
     (sizeBytes ?? Infinity) <= (PICTURE_KINDS.includes(kind) ? KEPT_PICTURE_MAX_BYTES : KEPT_FILE_MAX_BYTES)
 
+/** Encrypts a file for a locked memo. What it is and how it is called goes into the text of the memo. */
+export const sealFile = async (blob: Blob, { key, pageId }: Pick<FileSecret, 'key' | 'pageId'>) => {
+    const sealed = new Blob([await seal(key, await blob.arrayBuffer(), pageId)], { type: SECRET_TYPE })
+    const info: MemoFileInfo = {
+        kind: 'file',
+        name: SECRET_NAME,
+        mimeType: SECRET_TYPE,
+        sizeBytes: sealed.size,
+        width: null,
+        height: null,
+        durationMs: null,
+    }
+    return { blob: sealed, info }
+}
+
+const openFile = async (blob: Blob, { key, pageId, info }: FileSecret) =>
+    new Blob([await unseal(key, new Uint8Array(await blob.arrayBuffer()), pageId)], { type: info.mimeType ?? '' })
+
 /** A hub that cannot be reached or is busy says nothing about the file. */
 const isAboutTheHub = ({ code, status }: ApiError) => code === 'NETWORK' || status === HTTP_STATUS.TOO_MANY_REQUESTS
 
@@ -83,6 +109,7 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
     const unstored = new Map<string, StoredFile>()
     const refusals = new Map<string, string>()
     const attempts = new Map<string, number>()
+    const secrets = new Map<string, FileSecret>()
     /** Those that somebody waits for, with what tells them whether the hub has the file. */
     const arrivals = new Map<string, (isThere: boolean) => void>()
     const read = createTaskQueue(READING_LIMIT)
@@ -133,10 +160,14 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
         }
     }
 
-    const showStored = (file: StoredFile) => {
+    const showStored = async (file: StoredFile) => {
+        const secret = secrets.get(file.id)
+        const blob = secret === undefined ? file.blob : await openFile(file.blob, secret)
+        if (!sessions.has(file.id)) return
         const refusal = refusals.get(file.id) ?? null
         const waitingStatus = refusal === null ? 'waiting' : 'refused'
-        show(file.id, { status: file.isWaiting ? waitingStatus : READY, info: file.info, url: URL.createObjectURL(file.blob), refusal })
+        const info = secret?.info ?? file.info
+        show(file.id, { status: file.isWaiting ? waitingStatus : READY, info, url: URL.createObjectURL(blob), refusal })
         if (!file.isWaiting && file.usedAt < Date.now() - USE_STEP_MS) void keep({ ...file, usedAt: Date.now() })
     }
 
@@ -153,7 +184,9 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
 
     const pull = async (id: string) => {
         const { url, status, thumbnail, kind, name, mimeType, sizeBytes, width, height, durationMs } = await api.read(id)
-        const info = { kind, name, mimeType, sizeBytes, width, height, durationMs }
+        const ownInfo = { kind, name, mimeType, sizeBytes, width, height, durationMs }
+        const secret = secrets.get(id)
+        const info = secret?.info ?? ownInfo
         const session = sessions.get(id)
         if (session === undefined) return
         if (status !== READY || url === null) {
@@ -166,20 +199,22 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
         }
 
         session.readAt = Date.now()
-        const blob = isKept(info) ? await readContent(url) : null
+        const blob = secret !== undefined || isKept(info) ? await readContent(url) : null
+        if (blob === null && secret !== undefined) throw new Error('a locked file can only be shown when its content can be read')
         if (blob === null) {
             show(id, { status: READY, info, thumbnail, url })
             return
         }
-        show(id, { status: READY, info, thumbnail, url: URL.createObjectURL(blob) })
-        await keep({ id, blob, info, usedAt: Date.now(), isWaiting: false })
+        const shown = secret === undefined ? blob : await openFile(blob, secret)
+        show(id, { status: READY, info, thumbnail, url: URL.createObjectURL(shown) })
+        if (isKept(info)) await keep({ id, blob, info: ownInfo, usedAt: Date.now(), isWaiting: false })
     }
 
     const load = async (id: string): Promise<void> => {
         try {
             const stored = await readStoredFile(id)
             if (stored === null) await read(() => (sessions.has(id) ? pull(id) : Promise.resolve()))
-            else showStored(stored)
+            else await showStored(stored)
         } catch (error) {
             if (!isApiError(error)) console.error('[memo] 파일을 읽지 못했다', error)
             const isGone = isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
@@ -290,21 +325,32 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
         return load(id)
     }
 
+    const readContentOf = async (id: string) => {
+        const stored = await readStoredFile(id)
+        if (stored !== null) return stored.blob
+        const { url } = await api.read(id)
+        if (url === null) throw new ApiError('NOT_FOUND')
+        return api.readContent(url)
+    }
+
     return {
-        /** Takes files of the user and returns their ids for the text. They do not wait for the hub. */
-        add: async (files: readonly File[], kind?: MemoFileKind) => {
-            const tooLarge = files.some(({ size }) => size > FILE_MAX_BYTES)
+        /** Takes files of the user and returns their ids for the text. They do not wait for the hub. For a locked memo `lock` encrypts them first. */
+        add: async (files: readonly File[], kind?: MemoFileKind, lock: Pick<FileSecret, 'key' | 'pageId'> | null = null) => {
+            const tooLarge = files.some(({ size }) => size > (lock === null ? FILE_MAX_BYTES : SECRET_FILE_MAX_BYTES))
             if (tooLarge) throw new ApiError(TOO_LARGE_CODE)
-            const added: StoredFile[] = []
+            const added: { id: string; info: MemoFileInfo }[] = []
             for (const file of files) {
                 const info = await readFileInfo(file, kind)
-                const stored = { id: crypto.randomUUID(), blob: file, info, usedAt: Date.now(), isWaiting: true }
-                if (!(await keep(stored))) unstored.set(stored.id, stored)
-                added.push(stored)
+                const id = crypto.randomUUID()
+                if (lock !== null) secrets.set(id, { ...lock, info })
+                const content = lock === null ? { blob: file, info } : await sealFile(file, lock)
+                const stored = { id, ...content, usedAt: Date.now(), isWaiting: true }
+                if (!(await keep(stored))) unstored.set(id, stored)
+                added.push({ id, info })
             }
             await readWaiting()
             void sendAll()
-            return added.map(({ id, info }) => ({ id, info }))
+            return added
         },
         /** Resolves to `true` as soon as the hub has the file, and to `false` when it does not take it. */
         waitForArrival: (id: string) =>
@@ -327,11 +373,31 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
         reload: loadAgain,
         /** The content itself, for a download or to go on with a drawing. */
         readContent: async (id: string) => {
+            const secret = secrets.get(id)
+            const content = await readContentOf(id)
+            return secret === undefined ? content : openFile(content, secret)
+        },
+        /** What the hub and this device say of a file. */
+        readInfo: async (id: string): Promise<MemoFileInfo> => {
             const stored = await readStoredFile(id)
-            if (stored !== null) return stored.blob
-            const { url } = await api.read(id)
-            if (url === null) throw new ApiError('NOT_FOUND')
-            return api.readContent(url)
+            if (stored !== null) return stored.info
+            const { kind, name, mimeType, sizeBytes, width, height, durationMs } = await api.read(id)
+            return { kind, name, mimeType, sizeBytes, width, height, durationMs }
+        },
+        /** Lets the files of a locked memo be shown while the memo is open. */
+        addSecrets: (added: ReadonlyMap<string, FileSecret>) => {
+            const unknownIds = [...added.keys()].filter((id) => !secrets.has(id))
+            added.forEach((secret, id) => secrets.set(id, secret))
+            unknownIds.filter((id) => sessions.has(id)).forEach((id) => void loadAgain(id))
+        },
+        /** Forgets how the files of locked memos are opened, and what was shown of them. */
+        dropSecrets: () => {
+            secrets.forEach((_secret, id) => show(id, INITIAL_FILE))
+            secrets.clear()
+        },
+        /** Deletes the copies of this device that the hub has as well. */
+        forgetCopies: async (ids: readonly string[]) => {
+            for (const id of ids) if (!store.waitingIds.includes(id)) await withDatabase((database) => database.removeFile(id))
         },
         sendAll,
         /** Sends a file once more that the hub did not take. */

@@ -40,6 +40,7 @@ export const SyncedText: FC<SyncedTextProps> = ({
     const changeEditor = useEffectEvent(onEditorChange)
 
     const editor = useBodyEditor({
+        pageId: sourcePageId,
         fragment: block,
         createExtensions: () => createSyncedExtensions(t),
         content: { type: SYNCED_BLOCK, attrs: block.getAttributes() },

@@ -79,7 +79,7 @@ export const FilesPane: FC<FilesPaneProps> = ({ view, selectedId, onDialogOpen }
                             <ActionContextMenu key={file.id} actions={listActions(file)}>
                                 <li data-slot='file-tile' className='flex min-w-0 border-e border-b border-border bg-card'>
                                     <FileTile
-                                        file={file}
+                                        file={page === undefined || page.encryption === null ? file : { ...file, name: t('lock.file') }}
                                         href={createFileHref(file.pageIds[0] ?? '', view, file.id)}
                                         description={page === undefined ? size : getName(page)}
                                         isSelected={file.id === selectedId}

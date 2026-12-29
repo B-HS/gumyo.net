@@ -49,6 +49,7 @@ const ShownCopy: FC<ShownCopyProps> = ({ source, place, page, editor, node, getP
 
     const createContent = (): ReactNode => {
         if (status === 'loading') return <ListSkeleton label={t('synced.text', { name })} count={1} />
+        if (status === 'locked') return <p className='text-xs text-muted-foreground'>{t('synced.locked')}</p>
         if (status !== 'ready') return <p className='text-xs text-muted-foreground'>{t('synced.unavailable')}</p>
         if (block === null) return <p className='text-xs text-muted-foreground'>{t('synced.missing')}</p>
         if (isEmpty) return <p className='text-xs text-muted-foreground'>{t('synced.empty')}</p>
@@ -123,7 +124,7 @@ export const SyncedCopy: FC<SyncedCopyProps> = (props) => {
                     <span className='min-w-0 wrap-anywhere'>{t('synced.card', { name: getName(page) })}</span>
                 </MemoLink>
             )
-        return <ShownCopy {...props} place={place} page={page} />
+        return <ShownCopy key={page.encryption === null ? 'open' : 'locked'} {...props} place={place} page={page} />
     }
 
     return (

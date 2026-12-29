@@ -2,6 +2,7 @@ import type { MemoSource, MemoView } from '@entities/memo/database/database.sche
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
+import type { VaultKey } from '@entities/memo/vault/vault.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Keeps the memos until the page is closed, for a browser that lets a site store nothing. */
@@ -13,7 +14,12 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
     const bodies = new Map<string, StoredBody>()
     const edits = new Map<number, BodyEdit>()
     const files = new Map<string, StoredFile>()
-    const progress: { cursor: string | null; lastKey: number; settings: MemoSettings | null } = { cursor: null, lastKey: 0, settings: null }
+    const progress: { cursor: string | null; lastKey: number; settings: MemoSettings | null; vault: readonly VaultKey[] | null } = {
+        cursor: null,
+        lastKey: 0,
+        settings: null,
+        vault: null,
+    }
 
     const readQueue = () => sortQueue([...queue.values()])
     const listFiles = (isWaiting: boolean) =>
@@ -57,6 +63,7 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
         addEdit: async (edit) => {
             progress.lastKey += 1
             edits.set(progress.lastKey, { ...edit, key: progress.lastKey })
+            return progress.lastKey
         },
         commitBody: async ({ pageId, change, doneKeys }) => {
             const stored = bodies.get(pageId) ?? null
@@ -67,6 +74,10 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
         },
         writeSettings: async (settings) => {
             progress.settings = settings
+        },
+        readVault: async () => progress.vault,
+        writeVault: async (keys) => {
+            progress.vault = keys
         },
         readFile: async (id) => files.get(id) ?? null,
         listWaitingFileIds: async () => listFiles(true).map(({ id }) => id),
@@ -89,6 +100,7 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
             edits.clear()
             progress.cursor = null
             progress.settings = null
+            progress.vault = null
         },
     }
 }

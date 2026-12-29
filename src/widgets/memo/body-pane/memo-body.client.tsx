@@ -9,6 +9,7 @@ import { Button } from '@sharpening/core/components/button'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { BodyNotice } from '@features/memo/body-notice/body-notice'
+import { UnlockForm } from '@features/memo/lock/unlock-form'
 import { useMemoBody } from '@features/memo/memo-store/use-memo-body'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
@@ -60,6 +61,7 @@ export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, 
                 <MemoBlocks page={page} />
             </>
         )
+    if (status === 'locked' && page.encryption !== null) return <UnlockForm encryption={page.encryption} />
     if (status === 'missing')
         return (
             <LoadError

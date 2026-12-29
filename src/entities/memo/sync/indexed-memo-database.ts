@@ -2,10 +2,11 @@ import type { MemoSource, MemoView } from '@entities/memo/database/database.sche
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
+import type { VaultKey } from '@entities/memo/vault/vault.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 7
+const VERSION = 8
 
 const STORE = {
     PAGES: 'pages',
@@ -22,6 +23,7 @@ const WAITING_STORES: readonly string[] = [STORE.QUEUE, STORE.BODY_EDITS, STORE.
 const FILE_STORES: readonly string[] = [STORE.FILES, STORE.WAITING_FILES]
 const CURSOR_KEY = 'cursor'
 const SETTINGS_KEY = 'settings'
+const VAULT_KEY = 'vault'
 const PAGE_INDEX = 'pageId'
 const USE_INDEX = 'usedAt'
 
@@ -145,8 +147,9 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         },
         addEdit: async (edit) => {
             const transaction = database.transaction(STORE.BODY_EDITS, 'readwrite')
-            transaction.objectStore(STORE.BODY_EDITS).add(edit)
+            const request = transaction.objectStore(STORE.BODY_EDITS).add(edit)
             await waitUntilDone(transaction)
+            return Number(request.result)
         },
         commitBody: async ({ pageId, change, doneKeys }) => {
             const transaction = database.transaction([STORE.BODIES, STORE.BODY_EDITS], 'readwrite')
@@ -161,6 +164,15 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         writeSettings: async (settings) => {
             const transaction = database.transaction(STORE.META, 'readwrite')
             transaction.objectStore(STORE.META).put(settings, SETTINGS_KEY)
+            await waitUntilDone(transaction)
+        },
+        readVault: async () => {
+            const request: IDBRequest<readonly VaultKey[] | undefined> = database.transaction(STORE.META).objectStore(STORE.META).get(VAULT_KEY)
+            return (await toPromise(request)) ?? null
+        },
+        writeVault: async (keys) => {
+            const transaction = database.transaction(STORE.META, 'readwrite')
+            transaction.objectStore(STORE.META).put(keys, VAULT_KEY)
             await waitUntilDone(transaction)
         },
         readFile: async (id) => {
