@@ -1,6 +1,7 @@
 'use client'
 
 import { Database } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
@@ -12,6 +13,9 @@ import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type ViewBodyProps = { state: ShownView; className?: string; onDialogOpen: (dialog: MemoDialog) => void }
 
+/** Few databases have one, so its code only comes when it is wanted. */
+const FormPane = dynamic(() => import('@widgets/memo/database-pane/form-pane.client').then((module) => module.FormPane))
+
 /** The rows of a view, or a word on why they are not there. */
 export const ViewBody: FC<ViewBodyProps> = ({ state, className, onDialogOpen }) => {
     const t = useTranslations('memo')
@@ -22,6 +26,8 @@ export const ViewBody: FC<ViewBodyProps> = ({ state, className, onDialogOpen }) 
         if (connection === 'online') return <ListSkeleton label={t('database.table')} />
         return <EmptyState title={t('database.notHereTitle')} description={t('database.notHereDescription')} icon={<Database />} />
     }
+    if (view.type === 'form')
+        return <FormPane key={view.id} source={source} view={view} isLocked={state.isLocked} className={className} onDialogOpen={onDialogOpen} />
     return (
         <ViewContent
             key={`${view.id} ${view.type}`}

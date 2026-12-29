@@ -235,6 +235,9 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgr
     const t = useTranslations('memo')
     const { changeView } = useStructureCommands()
 
+    const isForm = view.type === 'form'
+    /** A form stands on its own, and not between the rows of a text or a dashboard. */
+    const types = SOURCE_VIEW_TYPES.filter((type) => type !== 'form' || isForm || view.blockId === null)
     const chartType = view.type === 'chart' ? getChart(view).type : null
     const canSplit = chartType !== null && chartType !== 'number' && chartType !== 'donut'
 
@@ -244,7 +247,7 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgr
                 <SegmentedControl
                     aria-label={t('database.layout')}
                     columns={3}
-                    options={SOURCE_VIEW_TYPES.map((type) => ({
+                    options={types.map((type) => ({
                         value: type,
                         ariaLabel: t(`database.viewType.${type}`),
                         label: (
@@ -254,7 +257,7 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgr
                             </span>
                         ),
                     }))}
-                    value={SOURCE_VIEW_TYPES.find((type) => type === view.type) ?? 'table'}
+                    value={types.find((type) => type === view.type) ?? 'table'}
                     onChange={(type) => changeView(view, { type })}
                     className='h-auto'
                     itemClassName='h-14'
@@ -262,7 +265,9 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgr
                 {view.type === 'board' || view.type === 'gallery' ? <CardFields view={view} properties={properties} /> : null}
                 {view.type === 'calendar' || view.type === 'timeline' ? <DateFields view={view} properties={properties} dates={dates} /> : null}
                 {chartType === null ? null : <ChartFields view={view} properties={properties} isSplit={canSplit && subgrouping !== null} />}
-                {view.type === 'calendar' || chartType === 'number' ? null : <GroupFields view={view} properties={properties} grouping={grouping} />}
+                {isForm || view.type === 'calendar' || chartType === 'number' ? null : (
+                    <GroupFields view={view} properties={properties} grouping={grouping} />
+                )}
                 {canSplit ? <GroupFields view={view} properties={properties} grouping={subgrouping} isInside /> : null}
             </div>
             {chartType === null ? null : (
@@ -276,15 +281,17 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgr
                     {t('chart.style')}
                 </Button>
             )}
-            <Button
-                type='button'
-                variant='ghost'
-                size='bar-sm'
-                onClick={onColorsOpen}
-                className='h-9 w-full shrink-0 justify-start border-b border-border px-3'>
-                <Palette aria-hidden='true' />
-                {t('database.colorsCount', { count: view.config.colors?.length ?? 0 })}
-            </Button>
+            {isForm ? null : (
+                <Button
+                    type='button'
+                    variant='ghost'
+                    size='bar-sm'
+                    onClick={onColorsOpen}
+                    className='h-9 w-full shrink-0 justify-start border-b border-border px-3'>
+                    <Palette aria-hidden='true' />
+                    {t('database.colorsCount', { count: view.config.colors?.length ?? 0 })}
+                </Button>
+            )}
             <Button type='button' variant='ghost' size='bar-sm' onClick={onLinksOpen} className='h-9 w-full shrink-0 justify-start px-3'>
                 <Workflow aria-hidden='true' />
                 {t('database.rowLinks')}
