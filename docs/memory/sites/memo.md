@@ -165,6 +165,16 @@
 
 ![휴대전화의 받은 알림](../images/2026-12-29-memo-inbox-phone.jpg)
 
+![알림 설정](../images/2026-12-29-memo-push.jpg)
+
+![어두운 화면, 알림 설정](../images/2026-12-29-memo-push-dark.jpg)
+
+![휴대전화의 알림 설정](../images/2026-12-29-memo-push-phone.jpg)
+
+![저절로 행을 만드는 템플릿](../images/2026-12-29-memo-template-rules.jpg)
+
+![저절로 행 만들기](../images/2026-12-29-memo-template-repeat.jpg)
+
 ## 주소
 
 | 화면 | 주소 |
@@ -450,7 +460,21 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 - 받은 알림(`/app/inbox`)은 hub 에만 있어 연결이 있어야 한다. 실시간 `notification` 이 오면 다시 받는다. 주기로 묻지 않는다. 사이드바의 수는 받은 알림의 첫 답에 함께 온다.
 - 완료와 미루기는 `/schedules/{id}` 로 보낸다. 다른 기기의 알림도 사라진다. "예정"은 `/schedules` 의 답이다.
 - 앱이 모르는 종류의 알림도 "새 소식"으로 보인다.
-- 아직 없는 것: 닫혀 있는 브라우저로 오는 알림, 템플릿으로 행을 되풀이해 만들기의 설정.
+- 템플릿은 정한 때마다 저절로 행을 만들 수 있다(`TemplateRepeatDialog`). 행은 hub 가 만들고, 화면은 처음의 때와 반복만 보낸다. 어떤 템플릿이 그러는지는 `/schedules` 의 `kind` 가 `template` 인 것으로 안다.
+
+## 닫혀 있을 때 오는 알림
+
+`src/features/memo/push`, `src/entities/memo/device`, `scripts/memo/sw-template.js` 에 있다.
+
+- 브라우저의 웹 푸시다. hub 가 `GET /devices` 로 주는 `webPushKey` 로 구독하고 `PUT /devices/{id}` 로 알린다. 기기의 id 는 브라우저가 만들어 localStorage 에 둔다. 다른 사람의 것이면(`MEMO_ID_TAKEN`) 새로 만든다.
+- 브라우저가 묻는 것은 누른 뒤에만 한다. 리마인더를 처음 정할 때 한 번 권하고(`usePushOffer`), 그 뒤로는 "알림 설정"에서 켠다. iPhone 과 iPad 는 홈 화면에 추가한 앱에서만 된다.
+- 하루에 한 번 hub 에 아직 있다고 알린다(`keepPushAlive`). 열쇠가 바뀌었으면 그때 다시 구독한다. 서비스 워커는 주기로 하는 일이 없다.
+- 서비스 워커는 환경변수도 사용자의 언어도 모른다. 앱이 열릴 때 hub 의 주소와 화면의 말을 Cache Storage(`memo-push`)에 적어 둔다. 적은 것이 없어도 알림은 꼭 보인다. 푸시를 받고 아무것도 보이지 않으면 브라우저가 구독을 거둔다.
+- 리마인더의 알림에는 "완료"와 "10분 뒤에 다시"가 있고 앱을 열지 않고 hub 로 보낸다. 안 되면 알림을 다시 보인다. Safari 는 이 단추를 그리지 않는다.
+- 알림을 누르면 열려 있는 앱에 주소를 알리고, 없으면 새 창을 연다. 초대는 메모가 아직 보이지 않으므로 받은 알림을 연다.
+- 다른 기기에서 읽은 것은 앱이 열려 있을 때 화면에서 걷는다(`closeShownNotifications`).
+- 로그아웃하면 구독을 거두고 적어 둔 것을 지운다. hub 는 다음에 보낼 때 없어진 것을 안다.
+- 알림에서 제목을 숨기는 것(`hidesTitles`)은 hub 의 설정이라 모든 기기에 적용된다.
 
 ## 내보내기와 인쇄
 
