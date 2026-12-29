@@ -74,6 +74,14 @@ export const SITES = {
         defaultLocale: 'ko',
         localePathPrefix: { ko: '/ko', en: '/en' },
     },
+    'memo': {
+        name: 'Memo',
+        origin: 'https://memo.gumyo.net',
+        envPrefix: 'MEMO_',
+        originOverride: 'always',
+        defaultLocale: 'ko',
+        localePathPrefix: {},
+    },
     'portfolio': {
         name: 'Hyunseok Byun · Portfolio',
         origin: 'https://pf.hyns.dev',
