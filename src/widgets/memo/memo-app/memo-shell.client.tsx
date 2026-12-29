@@ -38,6 +38,8 @@ import { resolveView } from '@widgets/memo/memo-app/resolve-view'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { MemoDialogs } from '@widgets/memo/memo-dialogs/memo-dialogs.client'
 import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
+import { WebhookPane } from '@widgets/memo/webhooks-pane/webhook-pane.client'
+import { WebhooksPane } from '@widgets/memo/webhooks-pane/webhooks-pane.client'
 import { VersionPane } from '@widgets/memo/version-pane/version-pane.client'
 
 type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
@@ -69,6 +71,9 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const openedFileId = isHydrated ? getOpenedFileId(searchParams) : null
     const pageId = route.type === 'page' ? route.pageId : null
     const page = pageId === null ? undefined : pages.get(pageId)
+    const webhookId = route.type === 'webhooks' ? route.webhookId : null
+    const isList = route.type === 'list' || (route.type === 'webhooks' && webhookId === null)
+    const isBody = route.type === 'page' || webhookId !== null
     const history = route.type === 'page' ? route.history : null
     /** The history takes the place of the list. What is in the trash has to come back first. */
     const historyPage = history !== null && page !== undefined && page.trashedAt === null ? page : null
@@ -76,8 +81,9 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const versionId = history === null || history === '' || history === HISTORY_NOW ? null : history
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
     const getListTitle = () => {
+        if (route.type === 'webhooks') return t('webhooks')
         if (view.type === 'tags') return getTagsTitle(view)
-        if (view.type === 'archive' || view.type === 'trash' || view.type === 'files') return t(view.type)
+        if (view.type === 'publications' || view.type === 'archive' || view.type === 'trash' || view.type === 'files') return t(view.type)
         return listFolder ? getName(listFolder) : t('allMemos')
     }
     const documentTitle = `${page ? getName(page) : getListTitle()} | ${SITE_NAME}`
@@ -113,6 +119,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     }, [documentTitle])
 
     const renderListColumn = () => {
+        if (route.type === 'webhooks') return <WebhooksPane selectedId={webhookId} onDialogOpen={setDialog} />
         if (historyPage !== null)
             return <HistoryPane key={historyPage.id} page={historyPage} view={view} selected={history ?? ''} onDialogOpen={setDialog} />
         if (view.type === 'files')
@@ -120,10 +127,17 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         return <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
     }
 
+    const renderBodyColumn = () => {
+        if (route.type === 'webhooks') return <WebhookPane key={webhookId} webhookId={webhookId} onDialogOpen={setDialog} />
+        if (historyPage === null || versionId === null)
+            return <BodyPane view={view} pageId={pageId} openedFileId={openedFileId} onDialogOpen={setDialog} />
+        return <VersionPane key={versionId} page={historyPage} view={view} versionId={versionId} onDialogOpen={setDialog} />
+    }
+
     return (
         <AppShell
             brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
-            nav={<MemoNav view={view} onDialogOpen={setDialog} />}
+            nav={<MemoNav view={route.type === 'webhooks' ? null : view} onDialogOpen={setDialog} />}
             footer={<MemoFooter user={user} onDialogOpen={setDialog} />}
             labels={{
                 navigation: t('menuLabel'),
@@ -159,20 +173,16 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     data-slot='list-column'
                     className={cn(
                         'min-w-0 flex-1 border-border md:min-h-0 print:hidden min-[53rem]:flex min-[53rem]:w-context-panel min-[53rem]:flex-none min-[53rem]:border-e',
-                        route.type === 'list' && 'flex',
+                        isList && 'flex',
                         route.type === 'home' && 'hidden md:flex',
-                        route.type === 'page' && (isHistoryList ? 'flex' : 'hidden'),
+                        isBody && (isHistoryList ? 'flex' : 'hidden'),
                     )}>
                     {renderListColumn()}
                 </div>
                 <div
                     data-slot='body-column'
-                    className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', route.type === 'page' && !isHistoryList ? 'flex' : 'hidden')}>
-                    {historyPage === null || versionId === null ? (
-                        <BodyPane view={view} pageId={pageId} openedFileId={openedFileId} onDialogOpen={setDialog} />
-                    ) : (
-                        <VersionPane key={versionId} page={historyPage} view={view} versionId={versionId} onDialogOpen={setDialog} />
-                    )}
+                    className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', isBody && !isHistoryList ? 'flex' : 'hidden')}>
+                    {renderBodyColumn()}
                 </div>
             </div>
             <MemoDialogs

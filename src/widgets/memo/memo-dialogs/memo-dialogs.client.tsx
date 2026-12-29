@@ -21,6 +21,7 @@ import { SmartFolderDialog } from '@widgets/memo/memo-dialogs/smart-folder-dialo
 import { RemoveTagDialog, RenameTagDialog } from '@widgets/memo/memo-dialogs/tag-dialogs.client'
 import { EmptyTrashDialog, RemoveForGoodDialog } from '@widgets/memo/memo-dialogs/trash-dialogs.client'
 import { KeepVersionDialog, RemoveVersionDialog, RenameVersionDialog } from '@widgets/memo/memo-dialogs/version-dialogs.client'
+import { RemoveWebhookDialog, RenewWebhookSecretDialog, WebhookDialog } from '@widgets/memo/memo-dialogs/webhook-dialogs.client'
 import { MemoSearch } from '@widgets/memo/memo-search/memo-search.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
@@ -47,6 +48,10 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'publish') return <PublishDialog page={dialog.page} onOpenChange={handleOpenChange} />
+
+    if (dialog.type === 'webhook') return <WebhookDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'renew-webhook-secret') return <RenewWebhookSecretDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'remove-webhook') return <RemoveWebhookDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'keep-version') return <KeepVersionDialog pageId={dialog.pageId} onOpenChange={handleOpenChange} />
     if (dialog.type === 'rename-version')

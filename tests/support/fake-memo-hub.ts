@@ -13,6 +13,7 @@ import { applyOperations } from '@entities/memo/sync/apply-operations'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
 import { listTags } from '@entities/memo/tag/tag-list'
 import type { MemoOperation } from '@entities/memo/sync/operation.type'
+import { type Webhook, type WebhookDelivery, webhookSchema } from '@entities/memo/webhook/webhook.schema'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
 import { createMemoFile } from '@tests/support/create-memo-file'
@@ -33,10 +34,15 @@ type FakeMemoHubOptions = {
     history?: Readonly<Record<string, readonly (FakeVersion | Extract<MemoHistoryEntry, { type: 'activity' }>)[]>>
     files?: readonly MemoFile[]
     publications?: readonly Publication[]
+    webhooks?: readonly Webhook[]
+    /** What was sent to every webhook, the newest first. */
+    deliveries?: readonly WebhookDelivery[]
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
 
+const NO_CONTENT = 204
+const WEBHOOKS_PATH = '/api/memo/webhooks'
 const FILES_PATH = '/api/memo/files'
 
 const LIST_KEYS = { mutations: 'mutations' } as const
@@ -59,6 +65,8 @@ export const setUpFakeMemoHub = ({
     history = {},
     files: firstFiles = [],
     publications: firstPublications = [],
+    webhooks: firstWebhooks = [],
+    deliveries: firstDeliveries = [],
 }: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
@@ -124,7 +132,7 @@ export const setUpFakeMemoHub = ({
         hub.pages = new Map([...hub.pages, [pageId, { ...page, isPublished: method === 'PUT', seq: hub.seq }]])
         if (method === 'DELETE') {
             publications.delete(pageId)
-            return createDataResponse(null)
+            return new Response(null, { status: NO_CONTENT })
         }
         const former = publications.get(pageId)
         const { slug = former?.slug ?? `auto-${pageId}`, ...sent } = publicationSchema.partial().parse(body)
@@ -133,6 +141,80 @@ export const setUpFakeMemoHub = ({
         const saved = { ...NEW_PUBLICATION, ...sent, slug, pageId, createdAt: former?.createdAt ?? '2026-12-29T08:31:00.000Z' }
         publications.set(pageId, saved)
         return createDataResponse(saved)
+    }
+
+    const webhooks = new Map(firstWebhooks.map((webhook) => [webhook.id, webhook]))
+    const deliveries = [...firstDeliveries]
+    /** What the address of every webhook answers. */
+    const receiver = { status: 200 }
+
+    const deliver = (delivery: WebhookDelivery) => {
+        const { status: responseStatus } = receiver
+        return {
+            ...delivery,
+            status: responseStatus < 300 ? ('delivered' as const) : ('failed' as const),
+            attempts: 1,
+            responseStatus,
+            durationMs: 84,
+        }
+    }
+
+    const answerWebhook = (path: string, method: string, body: unknown) => {
+        const [id = '', part] = path.split('/').slice(1)
+        if (id === '' && method === 'GET') return createDataResponse([...webhooks.values()])
+        const sent = webhookSchema.partial().parse(body ?? {})
+        if (id === '') {
+            const webhook: Webhook = {
+                id: `webhook-${webhooks.size + 1}`,
+                name: '',
+                url: '',
+                events: [],
+                pageId: null,
+                isActive: true,
+                failingSince: null,
+                createdAt: '2026-12-29T09:00:00.000Z',
+                ...sent,
+            }
+            webhooks.set(webhook.id, webhook)
+            return createDataResponse({ ...webhook, secret: 'whsec_first' })
+        }
+        const webhook = webhooks.get(id)
+        if (webhook === undefined) return createErrorResponse(404, 'MEMO_WEBHOOK_NOT_FOUND', id)
+        if (part === 'secret') return createDataResponse({ ...webhook, secret: 'whsec_second' })
+        if (part === 'deliveries') return createDataResponse({ items: deliveries, nextCursor: null })
+        if (part === 'test') {
+            const createdAt = new Date().toISOString()
+            const delivery = deliver({
+                id: `delivery-${deliveries.length + 1}`,
+                event: 'ping',
+                payload: { event: 'ping', occurredAt: createdAt },
+                status: 'waiting',
+                attempts: 0,
+                nextAt: null,
+                responseStatus: null,
+                failure: null,
+                durationMs: null,
+                createdAt,
+            })
+            deliveries.unshift(delivery)
+            return createDataResponse(delivery)
+        }
+        if (method === 'DELETE') {
+            webhooks.delete(id)
+            return new Response(null, { status: NO_CONTENT })
+        }
+        const changed = { ...webhook, ...sent }
+        webhooks.set(id, changed)
+        return createDataResponse(changed)
+    }
+
+    const redeliver = (id: string | undefined) => {
+        const index = deliveries.findIndex((delivery) => delivery.id === id)
+        const former = deliveries[index]
+        if (former === undefined) return createErrorResponse(404, 'MEMO_WEBHOOK_NOT_FOUND', `${id}`)
+        const delivery = deliver(former)
+        deliveries[index] = delivery
+        return createDataResponse(delivery)
     }
 
     const versions: string[] = []
@@ -266,6 +348,8 @@ export const setUpFakeMemoHub = ({
         if (pathname === '/api/memo/link-preview')
             return createDataResponse({ url: searchParams.get('url'), title: '한국의 산', description: '이름과 높이' })
 
+        if (pathname.startsWith(WEBHOOKS_PATH)) return answerWebhook(pathname.slice(WEBHOOKS_PATH.length), method, body)
+        if (pathname.startsWith('/api/memo/webhook-deliveries/')) return redeliver(pathname.split('/').at(-2))
         if (pathname === '/api/memo/publications') return createDataResponse([...publications.values()])
 
         if (pathname === '/api/memo/quick-notes') {
@@ -335,6 +419,11 @@ export const setUpFakeMemoHub = ({
         markdowns,
         files,
         publications,
+        webhooks,
+        /** The addresses of the webhooks answer with this status from now on. */
+        setReceiver: (status: number) => {
+            receiver.status = status
+        },
         getHistory: (pageId: string) => histories.get(pageId) ?? [],
         getPage: (id: string) => hub.pages.get(id),
         /** The body as the editor would read it. */
