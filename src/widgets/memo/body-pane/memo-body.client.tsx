@@ -10,7 +10,7 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { BodyNotice } from '@features/memo/body-notice/body-notice'
 import { useMemoBody } from '@features/memo/memo-store/use-memo-body'
-import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 import { MemoBlocks } from '@widgets/memo/body-pane/memo-blocks.client'
@@ -40,6 +40,7 @@ const BodyEditor = dynamic(() => import('@features/memo/body-editor/body-editor'
 export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, onLinkRequest, onInsertRequest }) => {
     const t = useTranslations('memo')
     const { bodies, sync } = useMemoStore()
+    const { settings } = useMemoState()
     const { status, document, refusal } = useMemoBody(page.id)
 
     const handleDiscard = async () => {
@@ -87,6 +88,7 @@ export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, 
                 document={document}
                 label={t('bodyLabel')}
                 isEditable={isEditable && refusal === null}
+                showsResults={settings.client.showsResults ?? true}
                 onEditorChange={onEditorChange}
                 onHoldChange={(isHeld) => bodies.setHeld(page.id, isHeld)}
                 onLinkRequest={onLinkRequest}

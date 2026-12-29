@@ -14,6 +14,7 @@ import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createListHref } from '@shared/memo/lib/memo-route'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
+import { QuickNoteDialog } from '@widgets/memo/memo-dialogs/quick-note-dialog.client'
 import { SettingsDialog } from '@widgets/memo/memo-dialogs/settings-dialog.client'
 import { SmartFolderDialog } from '@widgets/memo/memo-dialogs/smart-folder-dialog.client'
 import { RemoveTagDialog, RenameTagDialog } from '@widgets/memo/memo-dialogs/tag-dialogs.client'
@@ -52,6 +53,7 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'remove-for-good') return <RemoveForGoodDialog page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'empty-trash') return <EmptyTrashDialog onOpenChange={handleOpenChange} />
 
+    if (dialog.type === 'quick-note') return <QuickNoteDialog note={dialog.note} onOpenChange={handleOpenChange} />
     if (dialog.type === 'rename-file') return <RenameFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-file') return <RemoveFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
 

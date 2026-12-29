@@ -22,6 +22,7 @@ import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { SlashMenu } from '@features/memo/body-editor/slash-menu'
 import { TagInput } from '@features/memo/body-editor/tag-input'
 import { TagMenu } from '@features/memo/body-editor/tag-menu'
+import { CalculationExtension, switchCalculation } from '@features/memo/calculation/calculation-extension'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 
 type BodyEditorProps = {
@@ -29,6 +30,8 @@ type BodyEditorProps = {
     document: Doc
     label: string
     isEditable: boolean
+    /** Shows what a sum comes to behind its `=`. */
+    showsResults: boolean
     /** The toolbars stand elsewhere on the screen, so they get the editor from here. */
     onEditorChange: (editor: Editor | null) => void
     /** `true` while the user composes a character. What comes from elsewhere has to wait then. */
@@ -47,7 +50,16 @@ const EDITOR_CLASS = 'memo-body min-h-24 outline-none'
 const isLinkActive = (state: EditorState) => isMarkActive(state, 'link')
 
 /** The text of a memo. What is written goes into the shared document, which the store of the memos keeps and sends. */
-export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, onEditorChange, onHoldChange, onLinkRequest, onInsertRequest }) => {
+export const BodyEditor: FC<BodyEditorProps> = ({
+    document,
+    label,
+    isEditable,
+    showsResults,
+    onEditorChange,
+    onHoldChange,
+    onLinkRequest,
+    onInsertRequest,
+}) => {
     const frameRef = useRef<HTMLDivElement>(null)
     const slashKeyRef = useRef<KeyHandler | null>(null)
     const tagKeyRef = useRef<KeyHandler | null>(null)
@@ -68,6 +80,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, o
         BodyShortcuts,
         TagInput,
         createFoldExtension(),
+        CalculationExtension,
         Placeholder.configure({ placeholder: t('bodyPlaceholder') }),
     ])
 
@@ -134,6 +147,10 @@ export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, o
     useEffect(() => {
         editor?.setEditable(isEditable, false)
     }, [editor, isEditable])
+
+    useEffect(() => {
+        if (editor !== null) switchCalculation(editor, showsResults)
+    }, [editor, showsResults])
 
     if (editor === null) return null
 

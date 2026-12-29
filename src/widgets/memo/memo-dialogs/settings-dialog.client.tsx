@@ -40,6 +40,20 @@ export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = (
                         checked={settings.client.groupsLists ?? true}
                         onCheckedChange={(groupsLists) => changeSettings({ client: { groupsLists } })}
                     />
+                    <SwitchField
+                        id={`${id}-results`}
+                        label={t('settingsResults')}
+                        description={t('settingsResultsHint')}
+                        checked={settings.client.showsResults ?? true}
+                        onCheckedChange={(showsResults) => changeSettings({ client: { showsResults } })}
+                    />
+                    <SwitchField
+                        id={`${id}-quick`}
+                        label={t('settingsQuickNote')}
+                        description={t('settingsQuickNoteHint')}
+                        checked={settings.continuesQuickNote}
+                        onCheckedChange={(continuesQuickNote) => changeSettings({ continuesQuickNote })}
+                    />
                     <FormField label={t('settingsWeek')} htmlFor={`${id}-week`} hint={t('settingsWeekHint')}>
                         <SegmentedControl
                             aria-label={t('settingsWeek')}

@@ -4,6 +4,8 @@ const STATIC_PREFIX = 'memo-static-'
 const STATIC_CACHE = `${STATIC_PREFIX}${VERSION}`
 const ASSET_LIST_PATH = '/sw-assets.json'
 const APP_PATH = '/app'
+/** Its address carries what another app has shared. That must not end up in the logs of the server. */
+const QUICK_NOTE_PATH = '/app/quick'
 const STATIC_PATH = /^\/(?:_next\/static|icons)\//
 const BUILD_PREFIX = '/_next/static/'
 const DOWNLOAD_CONCURRENCY = 4
@@ -63,9 +65,11 @@ const activate = async () => {
     await self.clients.claim()
 }
 
+const fetchPage = (request) => (new URL(request.url).pathname === QUICK_NOTE_PATH ? fetch(QUICK_NOTE_PATH, { redirect: 'manual' }) : fetch(request))
+
 const answerApp = async (event) => {
     const cached = await (await caches.open(SHELL_CACHE)).match(APP_PATH)
-    const answer = fetch(event.request).then(
+    const answer = fetchPage(event.request).then(
         (response) => {
             event.waitUntil(keepShell(response.clone()).catch(() => undefined))
             return response

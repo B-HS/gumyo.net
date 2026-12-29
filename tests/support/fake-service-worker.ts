@@ -48,19 +48,22 @@ export const createServer = (assets: string[], version = 'v1') => {
     /** Paths that send on to somewhere else. */
     const redirected = new Set<string>()
     const requests: string[] = []
+    /** What came along with the paths. */
+    const queries: string[] = []
     const respond = (pathname: string) => {
         const response = new Response(`server ${pathname}`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
         return redirected.has(pathname) ? Object.defineProperty(response, 'redirected', { value: true }) : response
     }
     const answer = async (input: string | Request) => {
-        const { pathname } = toUrl(input)
+        const { pathname, search } = toUrl(input)
         requests.push(pathname)
+        if (search !== '') queries.push(search)
         const failure = broken.get('*') ?? broken.get(pathname)
         if (failure === 'offline') throw new TypeError('offline')
         if (failure !== undefined) return new Response('broken', { status: failure })
         return pathname === '/sw-assets.json' ? Response.json({ version, assets }) : respond(pathname)
     }
-    return { answer, broken, redirected, requests }
+    return { answer, broken, redirected, requests, queries }
 }
 
 /** Runs a service worker. `values` are put in for the names in the template. */

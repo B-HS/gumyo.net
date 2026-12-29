@@ -40,6 +40,40 @@
         text-underline-offset: 4px;
     }
 
+    .memo-result {
+        color: var(--sp-muted-foreground);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .memo-result::before {
+        content: ' ';
+        white-space: pre;
+    }
+
+    .memo-result kbd {
+        margin-inline-start: 0.5rem;
+        border: 1px solid var(--sp-border);
+        border-radius: var(--sp-radius-control);
+        background: var(--sp-muted);
+        padding: 0.125rem 0.375rem;
+        font-family: var(--sp-font-mono);
+        font-size: 0.6875rem;
+        line-height: 1;
+    }
+
+    @media (pointer: coarse) {
+        .memo-result kbd {
+            display: none;
+        }
+    }
+
+    @media print {
+        .memo-result {
+            display: none;
+        }
+    }
+
     .memo-body mark {
         background: color-mix(in oklab, var(--sp-signal) 20%, transparent);
         color: inherit;

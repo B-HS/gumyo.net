@@ -467,3 +467,34 @@ describe('정렬', () => {
         await waitFor(() => expect(hub.settingsChanges).toEqual([{ defaultSort: 'title' }]))
     })
 })
+
+describe('빠른 메모', () => {
+    test('다른 앱이 나눈 주소를 보이고, 적으면 hub 로 보낸다', async () => {
+        const hub = await start('/app/quick?title=%EC%98%A4%EB%A6%84&text=https%3A%2F%2Fexample.com%2Fhills')
+        const dialog = await screen.findByRole('dialog', { name: '빠른 메모' })
+        expect(within(dialog).getByText('오름')).toBeDefined()
+        expect(within(dialog).getByText('example.com/hills')).toBeDefined()
+        expect(hub.quickNotes).toEqual([])
+
+        await act(async () => fireEvent.change(within(dialog).getByRole('textbox', { name: '내용' }), { target: { value: '토요일에 볼 것' } }))
+        await act(async () => fireEvent.click(within(dialog).getByRole('button', { name: '적어 두기' })))
+        expect(hub.quickNotes).toMatchObject([{ text: '토요일에 볼 것', url: 'https://example.com/hills', title: '오름' }])
+        await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+        expect(`${window.location.pathname}${window.location.search}`).toBe('/app')
+    })
+
+    test('Option Shift N 으로 열고, 보내지 못하면 쓴 글이 남는다', async () => {
+        const hub = await start()
+        await act(async () => fireEvent.keyDown(document.body, { key: 'N', code: 'KeyN', altKey: true, shiftKey: true }))
+        const dialog = await screen.findByRole('dialog', { name: '빠른 메모' })
+        const save = within(dialog).getByRole<HTMLButtonElement>('button', { name: '적어 두기' })
+        expect(save.disabled).toBe(true)
+
+        hub.setOffline(true)
+        const field = within(dialog).getByRole<HTMLTextAreaElement>('textbox', { name: '내용' })
+        await act(async () => fireEvent.change(field, { target: { value: '우유' } }))
+        await act(async () => fireEvent.click(save))
+        expect((await within(dialog).findByText(/적어 두지 못했습니다/)).textContent).toContain('쓴 글은 그대로')
+        expect(field.value).toBe('우유')
+    })
+})

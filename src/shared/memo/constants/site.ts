@@ -1,6 +1,8 @@
 import type { SocialProvider } from '@shared/constants/auth'
 
 export const APP_PATH = '/app'
+/** Where other apps share something to. What comes along stays in the browser: the service worker asks the server without it. */
+export const QUICK_NOTE_PATH = '/app/quick'
 export const LOGIN_PATH = '/login'
 export const LOCALE_COOKIE_NAME = 'memo-locale'
 export const SIDEBAR_COOKIE_NAME = 'memo-sidebar'

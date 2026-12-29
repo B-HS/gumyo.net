@@ -43,6 +43,12 @@ describe('연결이 끊겼을 때', () => {
     })
 })
 
+test('다른 앱이 나눈 글은 서버의 주소에 남기지 않는다', async () => {
+    const { server, worker } = await install()
+    expect(await worker.openPage('/app/quick?text=secret')).toBe('server /app/quick')
+    expect(server.queries).toEqual([])
+})
+
 test('앱이 아닌 주소와 API 는 건드리지 않는다', async () => {
     const { worker } = await install()
     expect(await worker.open('/login', 'navigate')).toBeUndefined()

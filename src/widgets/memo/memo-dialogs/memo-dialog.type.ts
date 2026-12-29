@@ -2,6 +2,7 @@ import type { MemoFile } from '@entities/memo/file/file.schema'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import type { MemoVersion } from '@entities/memo/history/history.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import type { SharedNote } from '@shared/memo/lib/quick-note-address'
 
 /** What a smart folder has before the user changes it. */
 export type SmartFolderDraft = { name: string; filter: MemoFilter }
@@ -13,6 +14,7 @@ export type MemoDialog =
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
     | { type: 'search' }
+    | { type: 'quick-note'; note: SharedNote }
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }
     | { type: 'settings' }
     | { type: 'keep-version'; pageId: string }

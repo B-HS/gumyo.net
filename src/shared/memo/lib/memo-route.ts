@@ -1,4 +1,4 @@
-import { APP_PATH } from '@shared/memo/constants/site'
+import { APP_PATH, QUICK_NOTE_PATH } from '@shared/memo/constants/site'
 
 /** `names` are the tags that a memo must have, or one of them with `isAny`. Without any name every memo with a tag is in the list. */
 export type MemoTagsView = { type: 'tags'; names: readonly string[]; excluded: readonly string[]; isAny: boolean }
@@ -84,6 +84,7 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     if (pathname === APP_PATH) return { type: 'home' }
     if (!pathname.startsWith(`${APP_PATH}/`)) return null
 
+    if (pathname === QUICK_NOTE_PATH) return { type: 'home' }
     const [segment, id, ...rest] = pathname.slice(APP_PATH.length + 1).split('/')
     if (rest.length > 0) return null
     if (id === undefined && segment === TAGS_SEGMENT) return { type: 'list', view: parseTagsView(search) }
