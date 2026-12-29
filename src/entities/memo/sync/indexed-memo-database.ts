@@ -1,12 +1,14 @@
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { type MemoDatabase, sortQueue } from '@entities/memo/sync/memo-database'
+import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody } from '@entities/memo/sync/memo-database'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 1
+const VERSION = 2
 
-const STORE = { PAGES: 'pages', QUEUE: 'queue', META: 'meta' } as const
+const STORE = { PAGES: 'pages', QUEUE: 'queue', META: 'meta', BODIES: 'bodies', BODY_EDITS: 'body-edits' } as const
+const WAITING_STORES: readonly string[] = [STORE.QUEUE, STORE.BODY_EDITS]
 const CURSOR_KEY = 'cursor'
+const PAGE_INDEX = 'pageId'
 
 const toPromise = <Result>(request: IDBRequest<Result>) =>
     new Promise<Result>((resolve, reject) => {
@@ -23,10 +25,13 @@ const waitUntilDone = (transaction: IDBTransaction) =>
 
 const createStores = (database: IDBDatabase) => {
     const names = [...database.objectStoreNames]
-    names.filter((name) => name !== STORE.QUEUE).forEach((name) => database.deleteObjectStore(name))
+    names.filter((name) => !WAITING_STORES.includes(name)).forEach((name) => database.deleteObjectStore(name))
     database.createObjectStore(STORE.PAGES, { keyPath: 'id' })
     database.createObjectStore(STORE.META)
+    database.createObjectStore(STORE.BODIES, { keyPath: 'pageId' })
     if (!names.includes(STORE.QUEUE)) database.createObjectStore(STORE.QUEUE, { keyPath: 'id' })
+    if (!names.includes(STORE.BODY_EDITS))
+        database.createObjectStore(STORE.BODY_EDITS, { keyPath: 'key', autoIncrement: true }).createIndex(PAGE_INDEX, 'pageId')
 }
 
 const openDatabase = async (name: string) => {
@@ -69,12 +74,41 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             await waitUntilDone(transaction)
         },
         commit: async ({ pages, deletedPageIds, cursor, doneIds }) => {
-            const transaction = database.transaction([STORE.PAGES, STORE.QUEUE, STORE.META], 'readwrite')
+            const transaction = database.transaction([STORE.PAGES, STORE.QUEUE, STORE.META, STORE.BODIES], 'readwrite')
             pages.forEach((page) => transaction.objectStore(STORE.PAGES).put(page))
-            deletedPageIds.forEach((id) => transaction.objectStore(STORE.PAGES).delete(id))
+            deletedPageIds.forEach((id) => {
+                transaction.objectStore(STORE.PAGES).delete(id)
+                transaction.objectStore(STORE.BODIES).delete(id)
+            })
             doneIds.forEach((id) => transaction.objectStore(STORE.QUEUE).delete(id))
             transaction.objectStore(STORE.META).put(cursor, CURSOR_KEY)
             await waitUntilDone(transaction)
+        },
+        readBody: async (pageId) => {
+            const transaction = database.transaction([STORE.BODIES, STORE.BODY_EDITS])
+            const bodyRequest: IDBRequest<StoredBody | undefined> = transaction.objectStore(STORE.BODIES).get(pageId)
+            const editsRequest: IDBRequest<BodyEdit[]> = transaction.objectStore(STORE.BODY_EDITS).index(PAGE_INDEX).getAll(pageId)
+            const [body = null, edits] = await Promise.all([toPromise(bodyRequest), toPromise(editsRequest)])
+            return { body, edits }
+        },
+        readEdits: () => {
+            const request: IDBRequest<BodyEdit[]> = database.transaction(STORE.BODY_EDITS).objectStore(STORE.BODY_EDITS).getAll()
+            return toPromise(request)
+        },
+        addEdit: async (edit) => {
+            const transaction = database.transaction(STORE.BODY_EDITS, 'readwrite')
+            transaction.objectStore(STORE.BODY_EDITS).add(edit)
+            await waitUntilDone(transaction)
+        },
+        commitBody: async ({ pageId, change, doneKeys }) => {
+            const transaction = database.transaction([STORE.BODIES, STORE.BODY_EDITS], 'readwrite')
+            const request: IDBRequest<StoredBody | undefined> = transaction.objectStore(STORE.BODIES).get(pageId)
+            const stored = (await toPromise(request)) ?? null
+            const body = change === null ? stored : change(stored)
+            if (body !== null && body !== stored) transaction.objectStore(STORE.BODIES).put(body)
+            doneKeys.forEach((key) => transaction.objectStore(STORE.BODY_EDITS).delete(key))
+            await waitUntilDone(transaction)
+            return body
         },
         destroy: async () => {
             database.close()

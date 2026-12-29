@@ -10,12 +10,32 @@ export type MemoCommit = {
     doneIds: readonly string[]
 }
 
+/** A body as the hub has it. */
+export type StoredBody = { pageId: string; state: Uint8Array; revision: number }
+
+/** What was written into a body and may not be on the hub yet. */
+export type BodyEdit = { key: number; pageId: string; update: Uint8Array; changedAt: string; snippet: string }
+
+export type BodyCommit = {
+    pageId: string
+    /** Gets what is stored at that moment, so that two tabs never overwrite each other. `null` leaves it as it is. */
+    change: ((body: StoredBody | null) => StoredBody) | null
+    /** Edits that the hub has, or that were given up. */
+    doneKeys: readonly number[]
+}
+
 /** What this device keeps for one user. */
 export type MemoDatabase = {
     readAll: () => Promise<{ pages: MemoPage[]; queue: QueuedOperation[]; cursor: string | null }>
     readProgress: () => Promise<{ queue: QueuedOperation[]; cursor: string | null }>
     enqueue: (queue: readonly QueuedOperation[]) => Promise<void>
     commit: (commit: MemoCommit) => Promise<void>
+    readBody: (pageId: string) => Promise<{ body: StoredBody | null; edits: BodyEdit[] }>
+    /** The edits of all bodies in the order they were made. */
+    readEdits: () => Promise<BodyEdit[]>
+    addEdit: (edit: Omit<BodyEdit, 'key'>) => Promise<void>
+    /** Returns the body as it is afterwards. */
+    commitBody: (commit: BodyCommit) => Promise<StoredBody | null>
     /** Deletes everything. The database cannot be used afterwards. */
     destroy: () => Promise<void>
 }
