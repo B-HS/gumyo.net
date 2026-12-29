@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { waitFor } from '@testing-library/react'
 import * as Y from 'yjs'
 import type { BodyApi } from '@entities/memo/body/body.api'
 import { BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
@@ -8,6 +9,8 @@ import { ApiError } from '@shared/api/api-error'
 
 const PAGE_ID = 'plan'
 const DELAYS: BodyStoreDelays = { send: 5, sendAtMost: 20, settle: 30, version: 40, keep: 0 }
+/** Long enough that a busy computer does not get there before the hub has the text. */
+const SLOW_SETTLE_MS = 300
 const TEXT = 'text'
 
 /** A hub that joins updates and refuses one whose beginning it does not have. */
@@ -308,15 +311,14 @@ test('holds back what comes from elsewhere while a character is composed', async
 })
 
 test('shows a draft in the lists until the hub has caught up', async () => {
-    const { store, open } = setUp()
+    const { hub, store, open } = setUp({ delays: { ...DELAYS, settle: SLOW_SETTLE_MS } })
     const { write } = await open()
     write('글')
     await Bun.sleep(1)
     expect([...store.getDrafts().keys()]).toEqual([PAGE_ID])
-    await rest()
+    await waitFor(() => expect(hub.getText()).toBe('글'))
     expect(store.getDrafts().size).toBe(1)
-    await Bun.sleep(DELAYS.settle)
-    expect(store.getDrafts().size).toBe(0)
+    await waitFor(() => expect(store.getDrafts().size).toBe(0))
 })
 
 describe('what the hub tells at once', () => {
