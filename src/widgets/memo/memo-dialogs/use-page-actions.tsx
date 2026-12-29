@@ -24,8 +24,11 @@ import {
     Trash2,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isNotesFolder } from '@entities/memo/page/page-tree'
+import { useLockCommands } from '@features/memo/lock/use-lock-commands'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { useMemoExport } from '@features/memo/memo-export/use-memo-export'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -37,6 +40,8 @@ import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     const t = useTranslations('memo')
     const { togglePin, toggleFavorite, toggleReadOnly, remove, restore, archive, unarchive } = useMemoCommands()
+    const { openIds } = useMemoState().vault
+    const { findObstacle } = useLockCommands()
     const { copyMarkdown, downloadMarkdown } = useMemoExport()
 
     const createFavoriteAction = (page: MemoPage): MemoAction => {
@@ -78,6 +83,16 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         onSelect: () => onDialogOpen({ type: 'publish', page }),
     })
 
+    const createLockAction = (page: MemoPage): MemoAction => {
+        const isLocked = page.encryption !== null
+        const handleSelect = () => {
+            const obstacle = isLocked ? null : findObstacle(page)
+            if (obstacle === null) onDialogOpen({ type: isLocked ? 'remove-lock' : 'lock', page })
+            else toast.error(obstacle)
+        }
+        return { key: 'lock', label: t(isLocked ? 'lock.remove' : 'lock.put'), icon: isLocked ? <LockOpen /> : <Lock />, onSelect: handleSelect }
+    }
+
     const createRemoveForGoodAction = (page: MemoPage): MemoAction => ({
         key: 'remove-for-good',
         label: t('purge'),
@@ -101,9 +116,18 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     /** Everything that can be done with the memo that is open. */
     const listBodyActions = (page: MemoPage, view: MemoListView): readonly MemoAction[] => {
         const actions = listRowMenuActions(page)
+        const printAction: MemoAction = { key: 'print', label: t('print'), icon: <Printer />, onSelect: () => window.print() }
+        /** The hub knows neither the text nor versions of a locked memo, and nobody can take its lock away without opening it. */
+        if (page.encryption !== null)
+            return [
+                ...actions.slice(0, -1),
+                ...(openIds.has(page.encryption.keyId) ? [createLockAction(page), printAction] : []),
+                ...actions.slice(-1),
+            ]
         return [
             ...actions.slice(0, -1),
             createPublishAction(page),
+            createLockAction(page),
             {
                 key: 'history',
                 label: t('history'),
@@ -118,7 +142,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
             },
             { key: 'copy-markdown', label: t('markdownCopy'), icon: <Copy />, onSelect: () => void copyMarkdown(page) },
             { key: 'download-markdown', label: t('markdownDownload'), icon: <Download />, onSelect: () => void downloadMarkdown(page) },
-            { key: 'print', label: t('print'), icon: <Printer />, onSelect: () => window.print() },
+            printAction,
             ...actions.slice(-1),
         ]
     }

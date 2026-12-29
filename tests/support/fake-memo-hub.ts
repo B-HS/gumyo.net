@@ -38,6 +38,7 @@ import { createMemoView } from '@tests/support/create-memo-source'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createFakeMemoDevices } from '@tests/support/fake-memo-devices'
 import { createFakeMemoNotifications, type FakeNotification } from '@tests/support/fake-memo-notifications'
+import { createFakeMemoVault } from '@tests/support/fake-memo-vault'
 import { createFakeMemoStructure } from '@tests/support/fake-memo-structure'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -451,6 +452,7 @@ export const setUpFakeMemoHub = ({
     const quickNotes: unknown[] = []
     const devices = createFakeMemoDevices(firstDevices)
     const notifications = createFakeMemoNotifications({ notifications: firstNotifications, schedules })
+    const vault = createFakeMemoVault()
     const settingsChanges: unknown[] = []
     const settings: { value: MemoSettings } = { value: DEFAULT_MEMO_SETTINGS }
     const tagChanges: unknown[] = []
@@ -461,6 +463,18 @@ export const setUpFakeMemoHub = ({
         documents.set(pageId, document)
         return document
     }
+
+    const answerLocked = (pageId: string, part: string, method: string, body: unknown, headers: Headers) =>
+        vault.answerPage({ pageId, part, method, body, headers }, ({ revision, update }) => {
+            const page = hub.pages.get(pageId)
+            if (page === undefined) throw new Error('no page')
+            documents.delete(pageId)
+            if (update !== null) Y.applyUpdate(getDocument(pageId), update)
+            hub.seq += 1
+            const encryption = vault.texts.get(pageId)?.encryption ?? null
+            hub.pages = new Map([...hub.pages, [pageId, { ...page, encryption, snippet: '', documentRevision: revision, seq: hub.seq }]])
+            return { seq: hub.seq }
+        })
 
     const addUpdate = (pageId: string, body: unknown) => {
         const page = hub.pages.get(pageId)
@@ -564,7 +578,7 @@ export const setUpFakeMemoHub = ({
         return createDataResponse(hub.pages.get(folderId))
     }
 
-    const calls = stubHub(({ path, body, method }) => {
+    const calls = stubHub(({ path, body, method, headers }) => {
         if (hub.isOffline) throw new TypeError('Failed to fetch')
 
         const { pathname, searchParams } = new URL(path, window.location.origin)
@@ -613,6 +627,8 @@ export const setUpFakeMemoHub = ({
         const csvId = /^\/api\/memo\/sources\/([^/]+)\/csv$/.exec(pathname)?.[1]
         if (csvId !== undefined) return answerCsv(csvId, method, body)
         if (pathname.startsWith(DEVICES_PATH)) return devices.answer(pathname.slice(DEVICES_PATH.length + 1), method, body)
+        const locked = vault.answer(pathname, method, body)
+        if (locked !== null) return locked
         const told = notifications.answer(pathname, searchParams, method, body)
         if (told !== null) return told
         const structured = structure.answer(pathname, method, body)
@@ -659,7 +675,11 @@ export const setUpFakeMemoHub = ({
                 return answerPublication(pageId, method, body)
             case 'blocks':
                 return createDataResponse(blocks[pageId] ?? [])
+            case 'lock':
+            case 'unlock':
+                return answerLocked(pageId, part, method, body, headers)
             case 'document':
+                if (vault.texts.has(pageId)) return answerLocked(pageId, part, method, body, headers)
                 return createDataResponse({
                     revision: hub.pages.get(pageId)?.documentRevision ?? 0,
                     schemaVersion,
@@ -703,6 +723,7 @@ export const setUpFakeMemoHub = ({
     return {
         calls,
         structure,
+        vault,
         notifications,
         devices,
         made,

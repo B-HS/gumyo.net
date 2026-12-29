@@ -36,6 +36,7 @@ const createPage = (
     expiresAt: null,
     trashRootId: null,
     isPublished: false,
+    encryption: null,
     documentRevision: null,
     snippet: null,
     tags: [],

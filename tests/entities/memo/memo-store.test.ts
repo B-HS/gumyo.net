@@ -8,6 +8,7 @@ import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-databa
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 import { ApiError } from '@shared/api/api-error'
 import { createMemoFolder, createMemoPage } from '@tests/support/create-memo-page'
+import { createFakeVaultApi } from '@tests/support/fake-vault-api'
 
 type Changes = Awaited<ReturnType<MemoApi['readChanges']>>
 
@@ -66,6 +67,7 @@ const setUp = ({
         api,
         bodyApi,
         fileApi: { read: mock(), readContent: mock(), send: mock() },
+        vaultApi: createFakeVaultApi().api,
         sendFilesExclusively: (task) => task(),
         openDatabase: async () => database,
         runExclusively: (task) => task(),

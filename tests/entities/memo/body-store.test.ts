@@ -76,6 +76,7 @@ const setUp = ({ hub = createHub(), database = createMemoryMemoDatabase(), delay
         withDatabase: (task) => task(database),
         delays,
         getRevision: () => hub.state.revision,
+        isLocked: () => false,
         sync,
         tellTabs,
         onDraftsChange: () => undefined,

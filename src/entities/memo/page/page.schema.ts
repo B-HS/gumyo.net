@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { memoValuesSchema } from '@entities/memo/database/value.schema'
 import { memoFilterSchema } from '@entities/memo/filter/filter.schema'
 import { MEMO_SORT_FIELDS } from '@entities/memo/settings/settings.schema'
+import { memoEncryptionSchema } from '@entities/memo/vault/vault.schema'
 import { countSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 
 const PAGE_KINDS = ['page', 'folder', 'smart_folder', 'database'] as const
@@ -40,6 +41,8 @@ export const memoPageSchema = z.object({
     trashRootId: z.string().nullable(),
     /** The memo has an address of its own that others can open. */
     isPublished: z.boolean().default(false),
+    /** Missing for a memo that is not locked. Of a locked one the hub knows no text. */
+    encryption: memoEncryptionSchema.nullable().default(null),
     documentRevision: countSchema.nullable(),
     snippet: z.string().nullable(),
     /** The names of the tags in the text. */

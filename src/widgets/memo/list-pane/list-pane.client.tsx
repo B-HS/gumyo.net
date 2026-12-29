@@ -109,6 +109,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     }
 
     const getPreview = (page: MemoPage) => {
+        if (page.encryption !== null) return t('lock.preview')
         if (page.kind === 'page') return page.snippet || t('bodyEmpty')
         if (isSmartFolder(page)) return t('smartFolders')
         if (isPublications) return t('countMemo', { count: listPages(pages, { type: 'folder', folderId: page.id }).length })

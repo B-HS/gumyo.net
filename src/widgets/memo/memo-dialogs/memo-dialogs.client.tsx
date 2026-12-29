@@ -27,6 +27,13 @@ import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
 import { ViewColorsDialog } from '@widgets/memo/memo-dialogs/view-colors-dialog.client'
+import {
+    ChangeLockPasswordDialog,
+    LockDialog,
+    LockSettingsDialog,
+    RemoveLockDialog,
+    ResetLockDialog,
+} from '@widgets/memo/memo-dialogs/lock-dialogs.client'
 import { NotificationsDialog } from '@widgets/memo/memo-dialogs/notifications-dialog.client'
 import { PropertyDialog } from '@widgets/memo/memo-dialogs/property-dialog.client'
 import { PublishDialog } from '@widgets/memo/memo-dialogs/publish-dialog.client'
@@ -69,6 +76,12 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'smart-folder') return <SmartFolderDialog folder={dialog.folder} draft={dialog.draft} onOpenChange={handleOpenChange} />
     if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'notifications') return <NotificationsDialog onOpenChange={handleOpenChange} />
+
+    if (dialog.type === 'lock') return <LockDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'remove-lock') return <RemoveLockDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'lock-settings') return <LockSettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
+    if (dialog.type === 'change-lock-password') return <ChangeLockPasswordDialog onOpenChange={handleOpenChange} />
+    if (dialog.type === 'reset-lock') return <ResetLockDialog onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'publish') return <PublishDialog page={dialog.page} onOpenChange={handleOpenChange} />
 

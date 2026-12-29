@@ -98,6 +98,7 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                     {renderScreenRow('notifications', t('notificationSettings'), t('settingsNotificationsHint'), () =>
                         onDialogOpen({ type: 'notifications' }),
                     )}
+                    {renderScreenRow('lock', t('lock.settings'), t('lock.settingsHint'), () => onDialogOpen({ type: 'lock-settings' }))}
                     {renderScreenRow('ask', t('askSettings'), t('settingsAskHint'), () => openScreen(AI_SETTINGS_PATH))}
                     {renderScreenRow('webhooks', t('webhooks'), t('settingsWebhooksHint'), () => openScreen(WEBHOOKS_PATH))}
                 </div>

@@ -13,6 +13,7 @@ import type { AskSource } from '@entities/memo/ask/ask.schema'
 import { isDatabase } from '@entities/memo/page/page-tree'
 import { AppShell } from '@features/app-shell/app-shell'
 import type { QuotedPart } from '@features/memo/ask/quoted-part'
+import { useIdleLock } from '@features/memo/lock/use-idle-lock'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -120,7 +121,8 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const isSideOpen = sideAskId !== null && page !== undefined && database === null
     const history = route.type === 'page' ? route.history : null
     /** The history takes the place of the list. What is in the trash has to come back first. */
-    const historyPage = history !== null && page !== undefined && database === null && page.trashedAt === null ? page : null
+    const historyPage =
+        history !== null && page !== undefined && database === null && page.trashedAt === null && page.encryption === null ? page : null
     const isHistoryList = historyPage !== null && history === ''
     const versionId = history === null || history === '' || history === HISTORY_NOW ? null : history
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
@@ -182,6 +184,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     useOfflineCopy()
     useNotificationNews()
     usePushUpkeep()
+    useIdleLock()
     useUnsavedChangesWarning(connection !== 'online' && waitingCount > 0)
 
     useEffect(() => {

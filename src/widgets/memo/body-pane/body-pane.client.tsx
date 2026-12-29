@@ -1,7 +1,7 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArchiveRestore, Ellipsis, FileText, Globe, History, Maximize2, Sparkles, Star } from 'lucide-react'
+import { ArchiveRestore, Ellipsis, FileText, Globe, History, LockOpen, Maximize2, Sparkles, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
@@ -17,7 +17,7 @@ import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
-import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { PublicationNotice } from '@features/memo/publication/publication-notice'
@@ -73,7 +73,14 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     const [insertRequests] = useState(() => createEventChannel<InsertKind>())
 
     const t = useTranslations('memo')
-    const { status, isComplete, pages, sources } = useMemoState()
+    const { vault } = useMemoStore()
+    const {
+        status,
+        isComplete,
+        pages,
+        sources,
+        vault: { openIds },
+    } = useMemoState()
     const { rename, toggleFavorite, restore } = useMemoCommands()
     const { listBodyActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
@@ -122,6 +129,9 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     const isFavorite = page.favoritePosition !== null
     const historyHref = createPageHref(page.id, view, '')
     const canEdit = !isTrashed && !page.isReadOnly
+    const isLocked = page.encryption !== null
+    const isClosed = page.encryption !== null && !openIds.has(page.encryption.keyId)
+    const canWrite = canEdit && !isClosed
 
     /** The text that the cursor is in, which is that of another memo in a copy of a synced block. */
     const writtenEditor = syncedEditor ?? editor
@@ -149,13 +159,13 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
             lead={lead}
             scrollKey={page.id}
             toolbar={
-                canEdit ? (
+                canWrite ? (
                     <div className='max-md:hidden print:hidden'>
                         {writtenEditor === null ? <ToolbarSpace /> : <BodyToolbar editor={writtenEditor} {...toolProps} />}
                     </div>
                 ) : null
             }
-            phoneBar={canEdit && writtenEditor !== null ? <BodyKeyboardBar editor={writtenEditor} {...toolProps} /> : null}
+            phoneBar={canWrite && writtenEditor !== null ? <BodyKeyboardBar editor={writtenEditor} {...toolProps} /> : null}
             trail={
                 <PageBarTrail
                     label={t('bodyLabel')}
@@ -179,7 +189,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     </>
                 ) : (
                     <>
-                        {isBeside ? null : (
+                        {isLocked && !isClosed ? (
+                            <BarIconButton isWide label={t('lock.close')} onClick={() => void vault.close()}>
+                                <LockOpen aria-hidden='true' />
+                            </BarIconButton>
+                        ) : null}
+                        {isBeside || isLocked ? null : (
                             <BarIconButton isWide label={t('ask')} isActive={isAsking} shortcut={{ shortcutKey: 'J' }} onClick={onAskToggle}>
                                 <Sparkles aria-hidden='true' />
                             </BarIconButton>
@@ -189,7 +204,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 <Maximize2 aria-hidden='true' />
                             </BarIconButton>
                         ) : (
-                            <BarIconButton isWide label={t('history')} href={historyHref} linkComponent={MemoLink} className='max-md:hidden'>
+                            <BarIconButton
+                                isWide
+                                label={t('history')}
+                                href={historyHref}
+                                linkComponent={MemoLink}
+                                className={cn('max-md:hidden', isLocked && 'hidden')}>
                                 <History aria-hidden='true' />
                             </BarIconButton>
                         )}
@@ -212,7 +232,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                             label={t(page.isPublished ? 'published' : 'publishShort')}
                             icon={page.isPublished ? <Globe /> : undefined}
                             onClick={() => onDialogOpen({ type: 'publish', page })}
-                            className={cn('max-md:hidden', isBeside && 'hidden')}
+                            className={cn('max-md:hidden', (isBeside || isLocked) && 'hidden')}
                         />
                         {isBeside ? <CloseBarButton label={t('close')} onClick={() => openHref(rowPlace.databaseHref)} /> : null}
                     </>
@@ -266,7 +286,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                 )}
                 <EmbeddedDatabaseContext value={(place) => <EmbeddedDatabase {...place} key={place.blockId} onDialogOpen={onDialogOpen} />}>
                     <MemoBody
-                        key={page.id}
+                        key={`${page.id}:${isLocked}`}
                         page={page}
                         isEditable={canEdit}
                         onEditorChange={setEditor}
@@ -275,7 +295,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         onInsertRequest={insertRequests.emit}
                     />
                 </EmbeddedDatabaseContext>
-                {canEdit && writtenEditor !== null ? <InsertTools editor={writtenEditor} pageId={page.id} requests={insertRequests} /> : null}
+                {canWrite && writtenEditor !== null ? <InsertTools editor={writtenEditor} pageId={page.id} requests={insertRequests} /> : null}
             </article>
         </MemoPane>
     )

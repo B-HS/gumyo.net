@@ -7,8 +7,11 @@ import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 
 export type MemoBody = {
-    /** `missing` means that this device has no copy and could not get one. `outdated` means that the hub has a kind of block that this screen does not know. */
-    status: 'loading' | 'ready' | 'missing' | 'outdated'
+    /**
+     * `missing` means that this device has no copy and could not get one. `outdated` means that the hub has a kind of block that this screen does not know.
+     * `locked` means that the password is needed first.
+     */
+    status: 'loading' | 'ready' | 'missing' | 'outdated' | 'locked'
     document: Y.Doc | null
     /** The code of the hub for what it does not take. The edits wait on this device until the user tries again or gives them up. */
     refusal: string | null
@@ -35,6 +38,8 @@ type BodyStoreOptions = {
     delays: BodyStoreDelays
     /** The revision of the body on the hub, as the page tells it. 0 means that nobody has written anything. */
     getRevision: (pageId: string) => number
+    /** The texts of locked memos are kept elsewhere. */
+    isLocked: (pageId: string) => boolean
     /** Sends the edits, and with `everything` also reads what is new. */
     sync: (scope: 'bodies' | 'everything') => Promise<void>
     tellTabs: (pageId: string, update: Uint8Array) => void
@@ -78,6 +83,9 @@ type LiveDocument = Omit<Extract<LiveEvent, { type: 'document' }>, 'type'>
 
 const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
 
+/** What is stored of a memo that was locked before cannot be read here. */
+const findReadable = (body: StoredBody | null) => (body?.encryption === undefined ? body : null)
+
 const isRefusal = (error: unknown) => isApiError(error) && REFUSED_STATUSES.includes(error.status)
 
 /** Keeps edits together as long as the hub can take them in one request. */
@@ -97,6 +105,7 @@ export const createBodyStore = ({
     withDatabase,
     delays,
     getRevision,
+    isLocked,
     sync,
     tellTabs,
     onDraftsChange,
@@ -146,7 +155,18 @@ export const createBodyStore = ({
         onDraftsChange()
     }
 
-    const readWaiting = async () => setWaiting(await withDatabase((database) => database.readEdits()))
+    const readEdits = async () => {
+        const edits = await withDatabase((database) => database.readEdits())
+        return edits.filter(({ pageId, sealed }) => sealed === undefined && !isLocked(pageId))
+    }
+
+    const readWaiting = async () => setWaiting(await readEdits())
+
+    /** What this device has of a memo, without what only the password opens. */
+    const readBody = async (pageId: string) => {
+        const { body, edits } = await withDatabase((database) => database.readBody(pageId))
+        return { body: findReadable(body), edits: edits.filter(({ sealed }) => sealed === undefined) }
+    }
 
     const showSending = (pageId: string, draft: BodyDraft) => {
         const last = store.waiting.get(pageId)
@@ -219,7 +239,7 @@ export const createBodyStore = ({
 
     /** Reads what the hub has and this device does not. Returns `null` when the hub has more than this screen knows. */
     const pull = async (pageId: string) => {
-        const { body: known } = await withDatabase((database) => database.readBody(pageId))
+        const { body: known } = await readBody(pageId)
         const answer = await api.read(pageId, known === null ? null : Y.encodeStateVectorFromUpdate(known.state))
         const session = sessions.get(pageId)
         if (answer.schemaVersion > BODY_SCHEMA_VERSION) {
@@ -232,11 +252,14 @@ export const createBodyStore = ({
             database.commitBody({
                 pageId,
                 doneKeys: [],
-                change: (stored) => ({
-                    pageId,
-                    state: mergeBody([...(stored === null ? [] : [stored.state]), answer.update]),
-                    revision: Math.max(stored?.revision ?? 0, answer.revision),
-                }),
+                change: (found) => {
+                    const stored = findReadable(found)
+                    return {
+                        pageId,
+                        state: mergeBody([...(stored === null ? [] : [stored.state]), answer.update]),
+                        revision: Math.max(stored?.revision ?? 0, answer.revision),
+                    }
+                },
             }),
         )
         if (session !== undefined) {
@@ -248,7 +271,7 @@ export const createBodyStore = ({
     }
 
     const load = async (pageId: string, session: Session) => {
-        const { body, edits } = await withDatabase((database) => database.readBody(pageId))
+        const { body, edits } = await readBody(pageId)
         if (sessions.get(pageId) !== session) return
 
         receive(session, [...(body === null ? [] : [body.state]), ...edits.map(({ update }) => update)])
@@ -299,7 +322,8 @@ export const createBodyStore = ({
     const add = async (pageId: string, update: Uint8Array, doneKeys: readonly number[]) => {
         const receipt = await api.add(pageId, update)
         onSent(receipt.seq)
-        const change = (stored: StoredBody | null) => {
+        const change = (found: StoredBody | null) => {
+            const stored = findReadable(found)
             const revision = stored?.revision ?? 0
             return {
                 pageId,
@@ -340,7 +364,7 @@ export const createBodyStore = ({
                 await sendParts()
             } catch (error) {
                 if (!isApiError(error) || error.code !== BEHIND_CODE) throw error
-                const { edits: left } = await withDatabase((database) => database.readBody(pageId))
+                const { edits: left } = await readBody(pageId)
                 await addAll(pageId, left)
             }
         } catch (error) {
@@ -359,7 +383,7 @@ export const createBodyStore = ({
         /** Sends the edits of all bodies. Run it in one tab at a time, after the pages that they belong to were sent. */
         sendAll: async () => {
             store.firstUnsentAt = null
-            const edits = await withDatabase((database) => database.readEdits())
+            const edits = await readEdits()
             const byPage = Map.groupBy(edits, ({ pageId }) => pageId)
             for (const [pageId, pageEdits] of byPage) if (!refusals.has(pageId) && !outdatedIds.has(pageId)) await send(pageId, pageEdits)
             if (edits.length > 0 || store.waiting.size > 0) await readWaiting()
@@ -369,6 +393,7 @@ export const createBodyStore = ({
         catchUp: async () => {
             for (const [pageId, session] of sessions) {
                 const { body, revision } = session
+                if (isLocked(pageId)) continue
                 if (body.status !== 'missing' && (body.status === 'outdated' || getRevision(pageId) <= revision)) continue
                 try {
                     await pull(pageId)
@@ -393,11 +418,14 @@ export const createBodyStore = ({
                 }
                 session.revision = revision
                 receive(session, [update])
-                const change = (stored: StoredBody | null) => ({
-                    pageId,
-                    state: mergeBody([...(stored === null ? [] : [stored.state]), update]),
-                    revision: revision === (stored?.revision ?? 0) + 1 ? revision : (stored?.revision ?? 0),
-                })
+                const change = (found: StoredBody | null) => {
+                    const stored = findReadable(found)
+                    return {
+                        pageId,
+                        state: mergeBody([...(stored === null ? [] : [stored.state]), update]),
+                        revision: revision === (stored?.revision ?? 0) + 1 ? revision : (stored?.revision ?? 0),
+                    }
+                }
                 await withDatabase((database) => database.commitBody({ pageId, change, doneKeys: [] }))
             } catch (error) {
                 if (!isApiError(error)) console.error('[memo] 다른 기기에서 쓴 글을 저장하지 못했다', error)
@@ -407,11 +435,11 @@ export const createBodyStore = ({
         keep: async (pageIds: readonly string[], canGoOn: () => boolean) => {
             if (store.isKeeping) return
             store.isKeeping = true
-            const isKept = (pageId: string) => outdatedIds.has(pageId) || (keptRevisions.get(pageId) ?? 0) >= getRevision(pageId)
+            const isKept = (pageId: string) => isLocked(pageId) || outdatedIds.has(pageId) || (keptRevisions.get(pageId) ?? 0) >= getRevision(pageId)
             try {
                 for (const pageId of pageIds) {
                     if (isKept(pageId)) continue
-                    const { body } = await withDatabase((database) => database.readBody(pageId))
+                    const { body } = await readBody(pageId)
                     keptRevisions.set(pageId, body?.revision ?? 0)
                     if (isKept(pageId)) continue
                     if (!canGoOn()) return
@@ -435,7 +463,7 @@ export const createBodyStore = ({
         readStored: async () => {
             await readWaiting()
             for (const [pageId, session] of sessions) {
-                const { body } = await withDatabase((database) => database.readBody(pageId))
+                const { body } = await readBody(pageId)
                 if (body === null || body.revision <= session.revision) continue
                 receive(session, [body.state])
                 session.revision = body.revision
@@ -480,10 +508,8 @@ export const createBodyStore = ({
         },
         /** Goes back to what the hub has. */
         discard: async (pageId: string) => {
-            await withDatabase(async (database) => {
-                const { edits } = await database.readBody(pageId)
-                await database.commitBody({ pageId, change: null, doneKeys: edits.map(({ key }) => key) })
-            })
+            const { edits } = await readBody(pageId)
+            await withDatabase((database) => database.commitBody({ pageId, change: null, doneKeys: edits.map(({ key }) => key) }))
             refusals.delete(pageId)
             await readWaiting()
             const session = sessions.get(pageId)
