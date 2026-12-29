@@ -53,6 +53,16 @@
 
 ![휴대전화의 배포한 화면과 배포 창](../images/2026-12-29-memo-public-phone.jpg)
 
+![웹훅과 보낸 기록](../images/2026-12-29-memo-webhook.jpg)
+
+![새 웹훅](../images/2026-12-29-memo-webhook-new.jpg)
+
+![한 번만 보이는 서명 비밀](../images/2026-12-29-memo-webhook-secret.jpg)
+
+![받지 못하는 웹훅](../images/2026-12-29-memo-webhook-failing.jpg)
+
+![휴대전화의 웹훅](../images/2026-12-29-memo-webhook-phone.jpg)
+
 ![편집 이력에서 고른 시점](../images/2026-12-29-memo-history.jpg)
 
 ![바뀐 것만 본 시점](../images/2026-12-29-memo-history-changes.jpg)
@@ -83,6 +93,7 @@
 | 메모. `in` 은 옆에 둘 목록이고 `all`, `publications`, `archive`, `trash`, 폴더의 id 가운데 하나다. 없으면 메모가 든 폴더다 | `/app/p/<id>?in=<목록>` |
 | 첨부 모아 보기. `kind` 는 종류 하나다. 거기서 연 메모의 주소에는 `file=<첨부의 id>` 가 붙고 그 자리로 간다 | `/app/files?kind=<종류>` |
 | 빠른 메모. 다른 앱이 나눈 글, 주소, 제목을 받는다 | `/app/quick?text=&url=&title=` |
+| 웹훅과 보낸 기록 | `/app/settings/webhooks`, `/app/settings/webhooks/<id>` |
 | 편집 이력. 값이 비면 이력만, `now` 면 지금 문서, 시점의 id 면 그 시점이다 | `/app/p/<id>?in=<목록>&history=<시점>` |
 
 - `/` 는 `/app` 으로 보낸다. 소개 화면은 없다. 그래서 로그인 화면에도 돌아가기가 없다.
@@ -248,6 +259,17 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 - 배포한 사람이 밝기를 정하면 그 화면만 `data-theme` 으로 덮는다. 전체 테마는 바꾸지 않는다.
 - 검색 엔진은 `/p/` 만 읽을 수 있고, "검색 엔진에 보이기"를 켠 것만 `index` 와 sitemap 에 나온다.
 - 복제한 메모에는 첨부가 따라오지 않는다.
+
+## 웹훅
+
+`src/entities/memo/webhook`, `src/features/memo/webhook`, `src/widgets/memo/webhooks-pane` 에 있다. 설정 창에서 연다.
+
+- 목록 자리에 웹훅이, 본문 자리에 고른 웹훅의 설정과 보낸 기록이 온다. 이 화면에서는 사이드바에 고른 줄이 없다.
+- 비밀은 만들 때와 새로 만들 때 한 번만 온다. 앱은 어디에도 저장하지 않는다. 복사하지 않고 닫으려 하면 한 번 더 묻는다.
+- 범위는 만들 때만 고른다. hub 가 바꾸는 것을 받지 않는다. 고를 수 있는 것은 폴더와 "모든 메모"다.
+- 앱이 모르는 사건은 이름 그대로 보이고, 고칠 때도 빼지 않는다.
+- 보낸 기록의 상태는 불러온 것 안에서만 거른다. hub 에 상태로 거르는 값이 없다. 남은 것이 있으면 이어서 읽는다.
+- 보낸 기록은 저절로 새로 읽지 않는다. 시험 보내기와 다시 보내기 뒤, 그리고 새로 읽기를 누를 때 읽는다.
 
 ## 내보내기와 인쇄
 
