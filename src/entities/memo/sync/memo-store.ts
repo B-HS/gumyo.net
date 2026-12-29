@@ -267,7 +267,7 @@ export const createMemoStore = ({
             store.views = new Map([...store.views, ...toMap(views)].filter(([id]) => !deletedViewIds.includes(id)))
     }
 
-    /** Takes what the hub has answered to a change of a database, and reads what this has done to the rows. */
+    /** Takes what the hub has answered to a change of a database. What this has done to the rows follows with the next sync, which nobody waits for. */
     const receiveStructure = async (structure: Partial<MemoStructure>) => {
         const received = { sources: [], views: [], deletedSourceIds: [], deletedViewIds: [], ...structure }
         holdStructure(received)
@@ -278,7 +278,7 @@ export const createMemoStore = ({
         } catch (error) {
             console.error('[memo] 데이터베이스의 구조를 기기에 저장하지 못했다', error)
         }
-        await sync()
+        void sync()
     }
 
     const storeAnswer = async (commit: MemoCommit) => {

@@ -325,6 +325,7 @@ describe('보기', () => {
 
         await press(within(views).getByRole('button', { name: '보기 추가' }))
         await waitFor(() => expect(within(views).getAllByRole('link')).toHaveLength(3))
+        await waitFor(() => expect(window.location.search).not.toBe('?view=short'))
         await chooseItem(within(views).getByRole('button', { name: '표 메뉴' }), '보기 지우기')
         await waitFor(() => expect(within(views).getAllByRole('link')).toHaveLength(2))
         expect(hub.structure.listChanges().views).toHaveLength(2)

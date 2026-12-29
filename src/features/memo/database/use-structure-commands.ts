@@ -112,10 +112,14 @@ export const useStructureCommands = () => {
             const last = listViews(views, sources, view.pageId).at(-1)
             changeView(view, { position: createPositionAfter(last?.position ?? null) })
         },
-        convertFolder: (folderId: string) =>
-            run(
+        /** The rows are there when it is done. */
+        convertFolder: async (folderId: string) => {
+            const converted = await run(
                 () => databaseApi.convertFolder(folderId),
                 () => ({}),
-            ),
+            )
+            if (converted !== null) await store.sync()
+            return converted
+        },
     }
 }
