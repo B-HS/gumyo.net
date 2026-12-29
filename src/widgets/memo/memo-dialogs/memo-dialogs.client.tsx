@@ -13,11 +13,13 @@ import { NameDialog } from '@features/name-dialog/name-dialog'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createListHref } from '@shared/memo/lib/memo-route'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
+import { RemoveTagDialog, RenameTagDialog } from '@widgets/memo/memo-dialogs/tag-dialogs.client'
+import { MemoSearch } from '@widgets/memo/memo-search/memo-search.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
-type MemoDialogsProps = { dialog: MemoDialog | null; onClose: () => void }
+type MemoDialogsProps = { dialog: MemoDialog | null; onDialogChange: (dialog: MemoDialog | null) => void }
 
-export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onClose }) => {
+export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) => {
     const t = useTranslations('memo')
     const { pages } = useMemoState()
     const { createFolder, rename, move } = useMemoCommands()
@@ -27,8 +29,12 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onClose }) => {
     if (dialog === null) return null
 
     const handleOpenChange = (isOpen: boolean) => {
-        if (!isOpen) onClose()
+        if (!isOpen) onDialogChange(null)
     }
+
+    if (dialog.type === 'search') return <MemoSearch isOpen onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
+    if (dialog.type === 'rename-tag') return <RenameTagDialog name={dialog.name} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'remove-tag') return <RemoveTagDialog name={dialog.name} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'move') {
         const { page } = dialog

@@ -20,12 +20,12 @@ export const useMemoCommands = () => {
     }
 
     /** Without `folderId` the memo goes to the default folder. Returns the id of the new memo. */
-    const createMemo = (folderId: string | null) => {
+    const createMemo = (folderId: string | null, title = '') => {
         const parentId = folderId ?? findNotesFolder(store.getState().pages)?.id
-        if (parentId !== undefined) return createPage('page', parentId, '')
+        if (parentId !== undefined) return createPage('page', parentId, title)
 
         const id = crypto.randomUUID()
-        store.change({ type: 'page.create', page: { id, kind: 'page', title: '' } })
+        store.change({ type: 'page.create', page: { id, kind: 'page', title } })
         return id
     }
 

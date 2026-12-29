@@ -6,6 +6,8 @@ type KeyboardShortcut = {
     key: string
     hasModifier?: boolean
     hasShift?: boolean
+    /** On a Mac, Option writes another character, so the key is told by its place on the keyboard. */
+    hasAlt?: boolean
     isRepeatable?: boolean
     isAllowedInEditable?: boolean
     isIgnoredInOverlay?: boolean
@@ -19,7 +21,7 @@ const HANGUL_JAMO = /^[ㄱ-ㅣ]$/
 const LETTER_CODE = /^Key([A-Z])$/
 
 /** Reads the Latin letter of the pressed key while a Hangul input source is on, when `event.key` is a jamo. */
-const readKey = ({ key, code }: KeyboardEvent) => ((HANGUL_JAMO.test(key) && LETTER_CODE.exec(code)?.[1]) || key).toLowerCase()
+const readKey = ({ key, code, altKey }: KeyboardEvent) => (((altKey || HANGUL_JAMO.test(key)) && LETTER_CODE.exec(code)?.[1]) || key).toLowerCase()
 
 const isEditable = (target: EventTarget | null) =>
     target instanceof HTMLElement && (target.isContentEditable || target.closest(EDITABLE_SELECTOR) !== null)
@@ -28,13 +30,14 @@ const isInOverlay = (target: EventTarget | null) => target instanceof Element &&
 
 export const useKeyboardShortcut = (shortcuts: readonly KeyboardShortcut[]) => {
     const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
-        if (!(event instanceof KeyboardEvent) || event.defaultPrevented || event.altKey) return
+        if (!(event instanceof KeyboardEvent) || event.defaultPrevented) return
 
         const shortcut = shortcuts.find(
-            ({ key, hasModifier = false, hasShift = false, isAllowedInEditable = false, isIgnoredInOverlay = false }) =>
+            ({ key, hasModifier = false, hasShift = false, hasAlt = false, isAllowedInEditable = false, isIgnoredInOverlay = false }) =>
                 readKey(event) === key.toLowerCase() &&
                 (event.ctrlKey || event.metaKey) === hasModifier &&
                 event.shiftKey === hasShift &&
+                event.altKey === hasAlt &&
                 (isAllowedInEditable || !isEditable(event.target)) &&
                 !(isIgnoredInOverlay && isInOverlay(event.target)),
         )

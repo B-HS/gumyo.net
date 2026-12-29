@@ -40,3 +40,19 @@ test('만든 주소를 다시 읽으면 같은 화면이다', () => {
 test('메모의 주소는 hub 가 백링크를 찾는 모양으로 시작한다', () => {
     expect(createPageHref('0199-abc', { type: 'all' })).toStartWith('/app/p/0199-abc')
 })
+
+describe('lists of tags', () => {
+    const view = { type: 'tags', names: ['일/회의', 'a b'], excluded: ['끝'], isAny: true } as const
+
+    test('an address keeps the tags and how they are combined', () => {
+        const [pathname = '', search] = createListHref(view).split('?')
+        expect(parseMemoRoute(pathname, new URLSearchParams(search))).toEqual({ type: 'list', view: { ...view, names: [...view.names] } })
+        const [page = '', pageSearch] = createPageHref('plan', view).split('?')
+        expect(parseMemoRoute(page, new URLSearchParams(pageSearch))).toMatchObject({
+            type: 'page',
+            pageId: 'plan',
+            view: { names: ['일/회의', 'a b'] },
+        })
+        expect(createListHref({ type: 'tags', names: [], excluded: [], isAny: false })).toBe('/app/tags')
+    })
+})

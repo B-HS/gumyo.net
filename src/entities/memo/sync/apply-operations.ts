@@ -19,6 +19,7 @@ const createPage = ({ page: { parentId = null, position = createPositionAfter(nu
     trashRootId: null,
     documentRevision: null,
     snippet: null,
+    tags: [],
     seq: 0,
     createdAt: changedAt,
     updatedAt: changedAt,

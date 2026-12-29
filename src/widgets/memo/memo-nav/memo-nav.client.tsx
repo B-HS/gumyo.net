@@ -1,11 +1,12 @@
 'use client'
 
-import { FileText, Folder, FolderPlus, Star, Trash2 } from 'lucide-react'
+import { FileText, Folder, FolderPlus, Hash, Search, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { countPagesByFolder, createFolderRows, groupFoldersByParent, isFolder } from '@entities/memo/page/page-tree'
+import { countTaggedPages, listTags } from '@entities/memo/tag/tag-list'
 import { SidebarNavLink } from '@features/app-shell/sidebar-nav-link'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { FolderTree } from '@features/memo/folder-tree/folder-tree'
@@ -15,8 +16,9 @@ import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { NavGroup } from '@features/memo/nav-group/nav-group'
-import { createListHref, createPageHref, isSameView, type MemoListView } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, createTagView, isSameView, type MemoListView } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { ShortcutKbd } from '@shared/ui/shortcut-kbd'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 
@@ -28,6 +30,8 @@ type MemoNavProps = {
 
 const ALL_VIEW: MemoListView = { type: 'all' }
 const TRASH_VIEW: MemoListView = { type: 'trash' }
+const ALL_TAGS_VIEW: MemoListView = { type: 'tags', names: [], excluded: [], isAny: false }
+const TAG_LIMIT = 6
 
 const getHref = (page: MemoPage) =>
     isFolder(page) ? createListHref({ type: 'folder', folderId: page.id }) : createPageHref(page.id, { type: 'all' })
@@ -37,9 +41,10 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
     const { isCollapsed } = useAppSidebar()
     const { pages } = useMemoState()
     const { isOpen, toggle } = useOpenFolders()
-    const { listFolderActions } = usePageActions(onDialogOpen)
+    const { listFolderActions, listTagActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
 
+    const tags = listTags(pages)
     const favorites = listFavorites(pages)
     const rows = createFolderRows(groupFoldersByParent(pages), (folderId) => !isCollapsed && isOpen(folderId))
     const isActive = (other: MemoListView) => view !== null && isSameView(view, other)
@@ -47,6 +52,12 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
     return (
         <nav aria-label={t('menuLabel')} data-slot='memo-nav' className='flex shrink-0 grow flex-col'>
             <NavGroup>
+                <SidebarNavLink
+                    onPress={() => onDialogOpen({ type: 'search' })}
+                    label={t('search')}
+                    icon={<Search />}
+                    trailing={<ShortcutKbd shortcutKey='K' />}
+                />
                 <SidebarNavLink
                     href={createListHref(ALL_VIEW)}
                     label={t('allMemos')}
@@ -95,6 +106,32 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
                     />
                 )}
             </NavGroup>
+            {tags.length > 0 ? (
+                <NavGroup label={t('tags')} isLabelHidden={isCollapsed}>
+                    {tags.slice(0, TAG_LIMIT).map(({ name, count }) => (
+                        <ActionContextMenu key={name} actions={listTagActions(name)}>
+                            <div>
+                                <SidebarNavLink
+                                    href={createListHref(createTagView(name))}
+                                    label={name}
+                                    icon={<Hash />}
+                                    trailing={count}
+                                    isActive={isActive(createTagView(name))}
+                                    linkComponent={MemoLink}
+                                />
+                            </div>
+                        </ActionContextMenu>
+                    ))}
+                    <SidebarNavLink
+                        href={createListHref(ALL_TAGS_VIEW)}
+                        label={t('allTags')}
+                        icon={<Hash />}
+                        trailing={countTaggedPages(pages)}
+                        isActive={isActive(ALL_TAGS_VIEW)}
+                        linkComponent={MemoLink}
+                    />
+                </NavGroup>
+            ) : null}
             <NavGroup>
                 <SidebarNavLink
                     href={createListHref(TRASH_VIEW)}

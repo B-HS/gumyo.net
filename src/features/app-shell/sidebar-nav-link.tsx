@@ -8,8 +8,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import type { LinkComponentType } from '@shared/ui/link-component.type'
 
-export type SidebarNavLinkProps = {
-    href: string
+export type SidebarNavLinkProps = ({ href: string } | { onPress: () => void }) & {
     label: string
     icon?: ReactNode
     isActive?: boolean
@@ -19,16 +18,16 @@ export type SidebarNavLinkProps = {
 }
 
 /**
- * One 36px sidebar row. When the sidebar is collapsed only the icon stays and the label moves to a tooltip.
+ * One 36px sidebar row, a link or with `onPress` a button. When the sidebar is collapsed only the icon stays and the label moves to a tooltip.
  */
 export const SidebarNavLink: FC<SidebarNavLinkProps> = ({
-    href,
     label,
     icon,
     isActive = false,
     isNested = false,
     trailing,
     linkComponent: LinkComponent = Link,
+    ...target
 }) => {
     const { isCollapsed } = useAppSidebar()
 
@@ -47,11 +46,17 @@ export const SidebarNavLink: FC<SidebarNavLinkProps> = ({
             trailing={trailing}
             title={undefined}
             className={cn(
-                'outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',
+                'w-full outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',
                 !isCollapsed && 'px-3.5',
                 isNested && 'ps-10',
             )}>
-            <LinkComponent href={href}>{label}</LinkComponent>
+            {'href' in target ? (
+                <LinkComponent href={target.href}>{label}</LinkComponent>
+            ) : (
+                <button type='button' onClick={target.onPress}>
+                    {label}
+                </button>
+            )}
         </SidebarNavItem>
     )
 

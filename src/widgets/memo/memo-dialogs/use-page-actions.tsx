@@ -69,5 +69,10 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         { key: 'restore', label: t('restore'), icon: <ArchiveRestore />, onSelect: () => restore(page) },
     ]
 
-    return { createFavoriteAction, listMemoActions, listFolderActions, listTrashActions }
+    const listTagActions = (name: string): readonly MemoAction[] => [
+        { key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-tag', name }) },
+        { key: 'remove', label: t('remove'), icon: <Trash2 />, isDestructive: true, onSelect: () => onDialogOpen({ type: 'remove-tag', name }) },
+    ]
+
+    return { listTagActions, createFavoriteAction, listMemoActions, listFolderActions, listTrashActions }
 }

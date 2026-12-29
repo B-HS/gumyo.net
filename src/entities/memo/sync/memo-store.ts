@@ -83,9 +83,9 @@ export const INITIAL_MEMO_STATE: MemoState = {
 type SyncScope = 'bodies' | 'everything'
 
 const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>): MemoPageMap => {
-    const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet }]) => {
+    const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet, tags = pages.get(pageId)?.tags ?? [] }]) => {
         const page = pages.get(pageId)
-        return page === undefined ? [] : [{ ...page, snippet, updatedAt: changedAt > page.updatedAt ? changedAt : page.updatedAt }]
+        return page === undefined ? [] : [{ ...page, snippet, tags, updatedAt: changedAt > page.updatedAt ? changedAt : page.updatedAt }]
     })
     return drafted.length === 0 ? pages : new Map([...pages, ...drafted.map((page) => [page.id, page] as const)])
 }

@@ -14,7 +14,14 @@ export type MemoCommit = {
 export type StoredBody = { pageId: string; state: Uint8Array; revision: number }
 
 /** What was written into a body and may not be on the hub yet. */
-export type BodyEdit = { key: number; pageId: string; update: Uint8Array; changedAt: string; snippet: string }
+export type BodyEdit = {
+    key: number
+    pageId: string
+    update: Uint8Array
+    changedAt: string
+    snippet: string
+    /** Missing on those that an earlier version of the app has stored. */ tags?: readonly string[]
+}
 
 export type BodyCommit = {
     pageId: string

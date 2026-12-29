@@ -1,11 +1,12 @@
 'use client'
 
-import { Ellipsis, FileText, SquarePen, Trash2 } from 'lucide-react'
+import { Ellipsis, FileText, Hash, SquarePen, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { groupPagesByDate, limitSections, listPages } from '@entities/memo/page/page-list'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isFolder, isListed } from '@entities/memo/page/page-tree'
+import { listTags } from '@entities/memo/tag/tag-list'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -13,10 +14,12 @@ import { MemoListRow } from '@features/memo/memo-list-row/memo-list-row'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { TagFilter } from '@features/memo/tag-filter/tag-filter'
+import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
 import { APP_PATH } from '@shared/memo/constants/site'
-import { createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
@@ -47,6 +50,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const { listMemoActions, listFolderActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
     const getSectionTitle = useSectionTitle()
+    const getTagsTitle = useTagsTitle()
     const today = useToday() ?? ''
 
     const isTrash = view.type === 'trash'
@@ -56,7 +60,12 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const memos = listPages(pages, view)
     const hasMore = memos.length > limit
     const sentinelRef = useLoadMoreSentinel({ isEnabled: hasMore, onLoadMore: () => setLimit(limit + ROWS_STEP) })
-    const title = { all: t('allMemos'), trash: t('trash'), folder: folder ? getName(folder) : t('folders') }[view.type]
+    const title = {
+        all: t('allMemos'),
+        trash: t('trash'),
+        folder: folder ? getName(folder) : t('folders'),
+        tags: view.type === 'tags' ? getTagsTitle(view) : '',
+    }[view.type]
 
     const handleCreate = () => openHref(createPageHref(createMemo(folder?.id ?? null), view))
 
@@ -89,6 +98,8 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         if (isUnknownFolder) return <EmptyState title={t('folderUnknownTitle')} description={t('folderUnknownDescription')} icon={<FileText />} />
         if (memos.length === 0 && isTrash)
             return <EmptyState title={t('trashEmptyTitle')} description={t('trashEmptyDescription')} icon={<Trash2 />} />
+        if (memos.length === 0 && view.type === 'tags')
+            return <EmptyState title={t('tagEmptyTitle')} description={t('tagEmptyDescription')} icon={<Hash />} />
         if (memos.length === 0) return <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} icon={<FileText />} />
         if (isTrash) return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
 
@@ -147,6 +158,9 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                     />
                 )
             }>
+            {view.type === 'tags' && status === 'ready' ? (
+                <TagFilter view={view} tags={listTags(pages)} onChange={(next) => openHref(createListHref(next), 'replaceState')} />
+            ) : null}
             {renderContent()}
             {hasMore ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
         </MemoPane>
