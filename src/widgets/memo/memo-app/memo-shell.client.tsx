@@ -19,6 +19,7 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { useNotificationNews } from '@features/memo/notification/use-notification-news'
 import { SIDE_PANE_MEDIA_QUERY } from '@features/memo/side-pane/side-pane'
 import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { SITES } from '@shared/constants/site'
@@ -49,6 +50,7 @@ import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
 import { DatabasePane } from '@widgets/memo/database-pane/database-pane.client'
 import { FilesPane } from '@widgets/memo/files-pane/files-pane.client'
 import { HistoryPane } from '@widgets/memo/history-pane/history-pane.client'
+import { InboxPane } from '@widgets/memo/inbox-pane/inbox-pane.client'
 import { ListPane } from '@widgets/memo/list-pane/list-pane.client'
 import { MemoFooter } from '@widgets/memo/memo-app/memo-footer.client'
 import { resolveView } from '@widgets/memo/memo-app/resolve-view'
@@ -126,8 +128,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         if (route.type === 'asks') return t('ask')
         if (route.type === 'ai-settings') return t('askSettings')
         if (view.type === 'tags') return getTagsTitle(view)
-        if (view.type === 'publications' || view.type === 'archive' || view.type === 'trash' || view.type === 'files' || view.type === 'tasks')
-            return t(view.type)
+        if (view.type !== 'folder' && view.type !== 'all') return t(view.type)
         return listFolder ? getName(listFolder) : t('allMemos')
     }
     const documentTitle = `${opened ? getName(row ?? opened) : getListTitle()} | ${SITE_NAME}`
@@ -178,6 +179,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
+    useNotificationNews()
     useUnsavedChangesWarning(connection !== 'online' && waitingCount > 0)
 
     useEffect(() => {
@@ -192,6 +194,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         if (view.type === 'files')
             return <FilesPane key={createListHref(view)} view={view} selectedId={pageId === null ? null : openedFileId} onDialogOpen={setDialog} />
         if (view.type === 'tasks') return <TasksPane selectedId={pageId} />
+        if (view.type === 'inbox') return <InboxPane selectedId={pageId} />
         return <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
     }
 

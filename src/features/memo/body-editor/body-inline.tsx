@@ -7,14 +7,15 @@ import { BodyTag } from '@features/memo/body-editor/body-tag'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { BodyDate } from '@features/memo/reminder/body-date'
 import { createPageHref } from '@shared/memo/lib/memo-route'
 
 const CODE_CLASS = 'font-mono text-xs'
 
-const listTexts = (...values: readonly unknown[]) => values.filter((value) => typeof value === 'string' && value !== '')
-
 /** A tag, a date, a formula or the name of another memo between the letters of a line. */
-export const BodyInline: FC<NodeViewProps> = ({ editor, node: { type, attrs }, getPos }) => {
+export const BodyInline: FC<NodeViewProps> = (props) => {
+    const { editor, node, getPos } = props
+    const { type, attrs } = node
     const t = useTranslations('memo')
     const { pages } = useMemoState()
     const getName = usePageName()
@@ -53,11 +54,11 @@ export const BodyInline: FC<NodeViewProps> = ({ editor, node: { type, attrs }, g
         )
     }
 
-    const text = listTexts(attrs.latex, attrs.from, attrs.to).join(' ~ ')
+    if (type.name === 'dateMention') return <BodyDate {...props} />
 
     return (
         <NodeViewWrapper as='span' className={CODE_CLASS}>
-            {text}
+            {typeof attrs.latex === 'string' ? attrs.latex : null}
         </NodeViewWrapper>
     )
 }

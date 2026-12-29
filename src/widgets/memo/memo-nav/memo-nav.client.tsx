@@ -2,6 +2,7 @@
 
 import {
     Archive,
+    Bell,
     FileText,
     Folder,
     FolderPlus,
@@ -33,6 +34,7 @@ import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { NavGroup } from '@features/memo/nav-group/nav-group'
+import { useUnreadCount } from '@features/memo/notification/use-unread-count'
 import { useSmartCounts } from '@features/memo/smart-folder/use-smart-counts'
 import { ASK_PATH } from '@shared/memo/constants/site'
 import { createListHref, createTagView, isSameView, type MemoListView, type MemoPagesView } from '@shared/memo/lib/memo-route'
@@ -52,6 +54,7 @@ type MemoNavProps = {
 
 const FILES_VIEW: MemoListView = { type: 'files', kind: null }
 const TASKS_VIEW: MemoListView = { type: 'tasks' }
+const INBOX_VIEW: MemoListView = { type: 'inbox' }
 const ALL_VIEW: MemoPagesView = { type: 'all' }
 const ARCHIVE_VIEW: MemoPagesView = { type: 'archive' }
 const PUBLICATIONS_VIEW: MemoPagesView = { type: 'publications' }
@@ -64,6 +67,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
     const { isCollapsed } = useAppSidebar()
     const { pages, sources } = useMemoState()
     const me = useMe()
+    const unreadCount = useUnreadCount()
     const { isOpen, toggle } = useOpenFolders()
     const { listFolderActions, listDatabaseActions, listSmartFolderActions, listTagActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
@@ -112,6 +116,14 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                         linkComponent={MemoLink}
                     />
                 ) : null}
+                <SidebarNavLink
+                    href={createListHref(INBOX_VIEW)}
+                    label={t('inbox')}
+                    icon={<Bell />}
+                    trailing={unreadCount === 0 ? undefined : unreadCount}
+                    isActive={isActive(INBOX_VIEW)}
+                    linkComponent={MemoLink}
+                />
                 <SidebarNavLink
                     href={createListHref(FILES_VIEW)}
                     label={t('files')}

@@ -1,5 +1,6 @@
 import type { ChainedCommands } from '@tiptap/core'
 import {
+    CalendarDays,
     ChevronRight,
     Code,
     Heading1,
@@ -15,6 +16,7 @@ import {
     Table2,
     Type,
 } from 'lucide-react'
+import { toDateOnly } from '@shared/lib/date-only'
 
 export type BlockCommandId =
     | 'paragraph'
@@ -29,6 +31,7 @@ export type BlockCommandId =
     | 'codeBlock'
     | 'table'
     | 'divider'
+    | 'date'
     | 'syncedBlock'
 
 export type BlockCommand = {
@@ -126,6 +129,18 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
         mark: '---',
         keywords: ['구분선', 'divider', 'line', '区切り線'],
         apply: (chain) => chain.setHorizontalRule(),
+    },
+    {
+        id: 'date',
+        group: 'insert',
+        Icon: CalendarDays,
+        mark: '',
+        keywords: ['날짜', '오늘', '리마인더', 'date', 'today', 'reminder', '日付', '今日', 'リマインダー'],
+        apply: (chain) =>
+            chain.insertContent([
+                { type: 'dateMention', attrs: { from: toDateOnly(new Date()) } },
+                { type: 'text', text: ' ' },
+            ]),
     },
     {
         id: 'syncedBlock',

@@ -5,6 +5,7 @@ import { type FC, useId, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Calendar } from '@sharpening/core/components/calendar'
 import type { MemoDateValue } from '@entities/memo/database/value.schema'
+import { ReminderField } from '@features/memo/reminder/reminder-field'
 import { formatLocalDateTime } from '@shared/lib/date'
 import { fromDateOnly, isDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { SegmentedControl } from '@shared/ui/segmented-control'
@@ -44,7 +45,7 @@ export const DatePickerForm: FC<DatePickerFormProps> = ({ value, onChange }) => 
     const save = (next: { from: string; to: string | null }) => {
         const isTurned = next.to !== null && next.to < next.from
         const [start, end] = isTurned ? [next.to ?? next.from, next.from] : [next.from, next.to]
-        onChange({ from: start, to: end, timeZone: isDateOnly(start) ? null : getLocalZone() })
+        onChange({ from: start, to: end, timeZone: isDateOnly(start) ? null : getLocalZone(), reminder: value?.reminder })
     }
 
     const saveSide = (moment: string) => save(side === 'to' && from !== null ? { from, to: moment } : { from: moment, to })
@@ -76,7 +77,7 @@ export const DatePickerForm: FC<DatePickerFormProps> = ({ value, onChange }) => 
                     ]}
                     value={side}
                     onChange={setSide}
-                    className='border-b border-border'
+                    className='h-9 shrink-0 border-s-0 border-b border-border'
                 />
             )}
             <Calendar
@@ -109,6 +110,14 @@ export const DatePickerForm: FC<DatePickerFormProps> = ({ value, onChange }) => 
                         onChange={(time) => saveSide(createMoment(getDay(chosen), time))}
                     />
                 ) : null}
+                <ReminderField
+                    reminder={value?.reminder ?? null}
+                    hasTime={hasTime}
+                    isDisabled={value === null}
+                    onChange={(reminder) => {
+                        if (value !== null) onChange({ ...value, reminder })
+                    }}
+                />
             </div>
             <div className='flex h-9 items-stretch border-t border-border'>
                 <Button type='button' variant='ghost' size='bar-sm' disabled={value === null} onClick={() => onChange(null)} className='flex-1'>

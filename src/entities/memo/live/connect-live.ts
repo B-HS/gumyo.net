@@ -9,7 +9,9 @@ const documentSchema = z
     .object({ pageId: z.string(), revision: countSchema, schemaVersion: countSchema.nullish(), update: z.string().transform(fromBase64) })
     .transform(({ schemaVersion = null, ...document }): LiveEvent => ({ type: 'document', schemaVersion, ...document }))
 
-const EVENT_SCHEMAS = { changed: changedSchema, document: documentSchema } as const
+const notificationSchema = z.unknown().transform((): LiveEvent => ({ type: 'notification' }))
+
+const EVENT_SCHEMAS = { changed: changedSchema, document: documentSchema, notification: notificationSchema } as const
 const END_EVENTS = ['bye', 'error'] as const
 
 /** Listens to the hub. It never connects again by itself, because a browser would do so every few seconds while the hub is down. */

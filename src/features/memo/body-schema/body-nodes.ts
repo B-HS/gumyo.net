@@ -83,6 +83,6 @@ export const BODY_CARD_NODES = [
 export const BODY_INLINE_NODES = [
     createBodyNode({ name: 'inlineMath', group: 'inline', isInline: true, attributes: ['latex'] }),
     createBodyNode({ name: 'pageMention', group: 'inline', isInline: true, attributes: ['pageId', 'blockId'] }),
-    createBodyNode({ name: 'dateMention', group: 'inline', isInline: true, attributes: ['from', 'to', 'timeZone'] }),
+    createBodyNode({ name: 'dateMention', group: 'inline', isInline: true, attributes: ['from', 'to', 'timeZone', 'reminder', 'reminderId'] }),
     createBodyNode({ name: 'tag', group: 'inline', isInline: true, attributes: ['name'] }),
 ]

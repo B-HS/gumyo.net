@@ -59,7 +59,7 @@ export const TasksPane: FC<TasksPaneProps> = ({ selectedId }) => {
         const name = getName(page)
         const isSelected = page.id === selectedId
         return (
-            <li key={page.id} className={cn('flex min-h-14 items-stretch border-b border-border', isSelected && 'bg-foreground/8')}>
+            <li key={page.id} className={cn('flex min-h-14 items-stretch border-b border-border', isSelected ? 'bg-foreground/8' : 'bg-card')}>
                 <label className='flex w-11 shrink-0 items-center justify-center'>
                     <Checkbox
                         checked={false}

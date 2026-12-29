@@ -131,6 +131,7 @@ export const createMemoStore = ({
     newsDelayMs = NEWS_DELAY_MS,
 }: MemoStoreOptions) => {
     const listeners = new Set<() => void>()
+    const notificationListeners = new Set<() => void>()
     const unstoredIds = new Set<string>()
     const store: {
         state: MemoState
@@ -236,6 +237,10 @@ export const createMemoStore = ({
         onEvent: (event) => {
             if (event.type === 'document') {
                 void bodies.receiveLive(event)
+                return
+            }
+            if (event.type === 'notification') {
+                notificationListeners.forEach((listener) => listener())
                 return
             }
             store.heardSeq = Math.max(store.heardSeq, event.seq)
@@ -538,6 +543,13 @@ export const createMemoStore = ({
             listeners.add(listener)
             return () => {
                 listeners.delete(listener)
+            }
+        },
+        /** `listener` runs when the notifications of the user may be others than before. */
+        listenNotifications: (listener: () => void) => {
+            notificationListeners.add(listener)
+            return () => {
+                notificationListeners.delete(listener)
             }
         },
         start,
