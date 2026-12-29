@@ -765,7 +765,9 @@
             },
             "visibilityLabel": "When a row is open",
             "waitingProperty": "Blocking",
-            "templateRepeat": "Make {name} automatically"
+            "templateRepeat": "Make {name} automatically",
+            "personSearch": "Find a person",
+            "personNone": "Nobody found"
         },
         "deletedDatabase": "The database is in the trash",
         "deletedFolder": "The folder is in the trash",
@@ -1732,6 +1734,11 @@
             "isFull": "There are too many comments.",
             "failed": "That did not work. Try again in a while.",
             "save": "Save"
+        },
+        "presence": {
+            "here": "Here now: {names}",
+            "me": "You, on another screen",
+            "somebody": "Somebody else"
         }
     }
 }

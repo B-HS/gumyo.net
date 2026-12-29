@@ -85,6 +85,7 @@ const setUp = ({
             live.tell = (seq) => onEvent({ type: 'changed', seq })
             return () => undefined
         },
+        sendPresence: mock(async () => 0),
         retryDelaysMs: [RETRY_MS],
         newsDelayMs: RETRY_MS,
         ...options,

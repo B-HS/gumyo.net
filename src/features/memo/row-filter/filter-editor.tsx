@@ -111,9 +111,7 @@ const RuleRow: FC<RuleRowProps> = ({ condition, properties, depth, onChange, onR
                 )}
                 {remove}
             </div>
-            {rule === null ||
-            property === undefined ||
-            (getRuleValueKind(property, rule.operator) === 'none' && property.type !== 'person') ? null : (
+            {rule === null || property === undefined || getRuleValueKind(property, rule.operator) === 'none' ? null : (
                 <RuleValueField rule={rule} property={property} onChange={(value) => onChange({ ...rule, value })} />
             )}
         </li>

@@ -2,11 +2,12 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import type { MemoDateFormat, MemoNumberFormat, MemoProperty, MemoPropertyConfig, StatusGroup } from '@entities/memo/database/database.schema'
-import { findOptions, ME, readRowValue, readText } from '@entities/memo/database/row-value'
+import { findOptions, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoDateValue, MemoMade, MemoValue } from '@entities/memo/database/value.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { usePersonName } from '@features/memo/people/use-person-name'
 import { useToday } from '@shared/hooks/use-today'
 import { countDaysBetweenDateOnly, formatDateOnly, fromDateOnly, isDateOnly, toDateOnly } from '@shared/lib/date-only'
 
@@ -41,6 +42,7 @@ export const useValueText = () => {
     const today = useToday() ?? ''
     const { pages } = useMemoState()
     const getName = usePageName()
+    const writePerson = usePersonName()
 
     const writeNumber = (number: number, format: MemoNumberFormat | undefined) =>
         new Intl.NumberFormat(locale, createNumberOptions(format ?? { unit: 'plain', decimals: null })).format(number)
@@ -83,8 +85,6 @@ export const useValueText = () => {
     const writeDate = ({ from, to }: MemoDateValue, format: MemoDateFormat | undefined) =>
         [from, ...(to === null ? [] : [to])].map((moment) => writeMoment(moment, format)).join(PERIOD_SEPARATOR)
 
-    const writePerson = (id: string) => t(id === ME ? 'database.me' : 'database.somebody')
-
     const writePage = (id: string) => {
         const page = pages.get(id)
         return page === undefined ? t('database.unknownRow') : getName(page)
@@ -96,7 +96,7 @@ export const useValueText = () => {
         if ('number' in made) return writeNumber(made.number, config.number)
         if ('checkbox' in made) return t(made.checkbox ? 'database.checked' : 'database.unchecked')
         if ('date' in made) return writeDate(made.date, config.date)
-        return 'person' in made ? writePerson(ME) : writePage(made.page)
+        return 'person' in made ? writePerson(made.person) : writePage(made.page)
     }
 
     const writeValue = (property: MemoProperty, value: MemoValue | null): string => {
@@ -108,7 +108,7 @@ export const useValueText = () => {
         }
         if ('checkbox' in value) return t(value.checkbox ? 'database.checked' : 'database.unchecked')
         if ('date' in value) return writeDate(value.date, property.config.date)
-        if ('person' in value) return value.person.map(() => writePerson(ME)).join(LIST_SEPARATOR)
+        if ('person' in value) return value.person.map(writePerson).join(LIST_SEPARATOR)
         if ('files' in value) return t('database.fileCount', { count: value.files.length })
         if ('relation' in value) return value.relation.map(writePage).join(LIST_SEPARATOR)
         if ('formula' in value) return writeMade(value.formula, property.config)

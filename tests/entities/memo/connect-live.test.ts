@@ -15,22 +15,28 @@ const setUp = () => {
     const server = setUpFakeEventSource()
     const onEvent = mock()
     const onEnd = mock()
-    const close = connectLive(['a', 'b'], { onEvent, onEnd })
+    const close = connectLive(['a', 'b'], { onEvent, onEnd }, 'this-tab')
     return { ...server, onEvent, onEnd, close }
 }
 
 test('listens for the pages with the cookie of the user, and reads what comes', () => {
     const { addresses, sources, tell, onEvent } = setUp()
-    expect(addresses.map(({ pathname, searchParams }) => [pathname, searchParams.get('pages')])).toEqual([['/api/memo/events', 'a,b']])
+    expect(addresses.map(({ pathname, searchParams }) => [pathname, searchParams.get('pages'), searchParams.get('clientId')])).toEqual([
+        ['/api/memo/events', 'a,b', 'this-tab'],
+    ])
     expect([...sources].map(({ withCredentials }) => withCredentials)).toEqual([true])
 
     tell('changed', { seq: 3 })
     tell('document', { pageId: 'a', revision: 2, update: toBase64(new Uint8Array([1, 2])) })
     tell('changed', { seq: 'three' })
     tell('presence', { clientId: 'c' })
+    tell('presence', { userId: 'u', clientId: 'c', pageId: 'a', state: toBase64(new Uint8Array([3])) })
+    tell('presence', { userId: 'u', clientId: 'c', pageId: 'a', state: null })
     expect(onEvent.mock.calls).toEqual([
         [{ type: 'changed', seq: 3 }],
         [{ type: 'document', pageId: 'a', revision: 2, schemaVersion: null, update: new Uint8Array([1, 2]) }],
+        [{ type: 'presence', userId: 'u', clientId: 'c', pageId: 'a', state: new Uint8Array([3]) }],
+        [{ type: 'presence', userId: 'u', clientId: 'c', pageId: 'a', state: null }],
     ])
 })
 

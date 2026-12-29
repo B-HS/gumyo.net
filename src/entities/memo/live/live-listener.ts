@@ -1,4 +1,4 @@
-import type { ConnectLive, LiveEvent } from '@entities/memo/live/live.type'
+import type { ConnectPages, LiveEvent } from '@entities/memo/live/live.type'
 
 export type LiveDelays = {
     /** After the last change of the pages, so that a walk through the list connects once. */
@@ -10,9 +10,11 @@ export type LiveDelays = {
 }
 
 type LiveListenerOptions = {
-    connect: ConnectLive
+    connect: ConnectPages
     delays: LiveDelays
     onEvent: (event: LiveEvent) => void
+    /** The hub has answered, and tells what happens on these pages from now on. */
+    onConnect?: (pageIds: readonly string[]) => void
     /** Two connections in a row broke. The hub does not say why, so a request has to find out. */
     onLost: () => void
 }
@@ -25,21 +27,32 @@ const JITTER_MIN = 0.5
 const spread = (delay: number) => delay * (JITTER_MIN + Math.random())
 
 /** Keeps one connection to the hub while the page is visible. A tab in the background holds none, because each one costs the hub memory. */
-export const createLiveListener = ({ connect, delays, onEvent, onLost }: LiveListenerOptions) => {
+export const createLiveListener = ({ connect, delays, onEvent, onConnect, onLost }: LiveListenerOptions) => {
     const live: {
         isAwake: boolean
         pageIds: readonly string[]
         heardIds: readonly string[]
         close: (() => void) | null
+        hasAnswered: boolean
         failureCount: number
         connectTimer: ReturnType<typeof setTimeout> | undefined
         pauseTimer: ReturnType<typeof setTimeout> | undefined
-    } = { isAwake: false, pageIds: [], heardIds: [], close: null, failureCount: 0, connectTimer: undefined, pauseTimer: undefined }
+    } = {
+        isAwake: false,
+        pageIds: [],
+        heardIds: [],
+        close: null,
+        hasAnswered: false,
+        failureCount: 0,
+        connectTimer: undefined,
+        pauseTimer: undefined,
+    }
 
     const disconnect = () => {
         clearTimeout(live.connectTimer)
         live.close?.()
         live.close = null
+        live.hasAnswered = false
     }
 
     const connectNow = () => {
@@ -48,10 +61,15 @@ export const createLiveListener = ({ connect, delays, onEvent, onLost }: LiveLis
         live.close = connect(live.heardIds, {
             onEvent: (event) => {
                 live.failureCount = 0
+                if (!live.hasAnswered) {
+                    live.hasAnswered = true
+                    onConnect?.(live.heardIds)
+                }
                 onEvent(event)
             },
             onEnd: () => {
                 live.close = null
+                live.hasAnswered = false
                 const delay = delays.retry[Math.min(live.failureCount, delays.retry.length - 1)] ?? 0
                 live.failureCount += 1
                 live.connectTimer = setTimeout(connectNow, spread(delay))
@@ -83,6 +101,8 @@ export const createLiveListener = ({ connect, delays, onEvent, onLost }: LiveLis
             clearTimeout(live.connectTimer)
             live.connectTimer = setTimeout(connectNow, delays.change)
         },
+        /** Whether the hub tells what happens on the page. */
+        isHearing: (pageId: string) => live.hasAnswered && live.heardIds.includes(pageId),
         stop: () => {
             clearTimeout(live.pauseTimer)
             live.isAwake = false

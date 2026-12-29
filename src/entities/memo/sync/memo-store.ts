@@ -5,6 +5,8 @@ import type { FileApi } from '@entities/memo/file/file.api'
 import type { MemoFileKind } from '@entities/memo/file/file.schema'
 import type { ConnectLive, LiveEvent } from '@entities/memo/live/live.type'
 import { createLiveListener, type LiveDelays } from '@entities/memo/live/live-listener'
+import { createPresence, type PresenceDelays } from '@entities/memo/live/presence'
+import type { SendPresence } from '@entities/memo/live/presence.api'
 import { listKeptPageIds } from '@entities/memo/page/page-list'
 import { isOwn, type MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -66,11 +68,13 @@ export type MemoStoreOptions = {
     /** `onWake` is for when the hub may have something new, as when the user returns to the page, and `onHide` for when the user leaves it. */
     watch: (handlers: { onWake: () => void; onHide: () => void }) => () => void
     connectLive: ConnectLive
+    sendPresence: SendPresence
     liveDelaysMs?: LiveDelays
     retryDelaysMs?: readonly number[]
     bodyDelaysMs?: BodyStoreDelays
     fileDelaysMs?: FileStoreDelays
     newsDelayMs?: number
+    presenceDelaysMs?: PresenceDelays
 }
 
 export type MemoStoreHandlers = {
@@ -84,6 +88,7 @@ const DEFAULT_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000]
 const DEFAULT_BODY_DELAYS_MS: BodyStoreDelays = { send: 1000, sendAtMost: 5000, settle: 6000, version: 120_000, keep: 1000 }
 const DEFAULT_FILE_DELAYS_MS: FileStoreDelays = { retry: DEFAULT_RETRY_DELAYS_MS, arrival: [5_000, 20_000, 60_000], close: 30_000 }
 const DEFAULT_LIVE_DELAYS_MS: LiveDelays = { change: 800, pause: 30_000, retry: [3_000, 15_000, 30_000, 60_000] }
+const DEFAULT_PRESENCE_DELAYS_MS: PresenceDelays = { move: 1000, beat: 15_000, expire: 35_000 }
 /** After the hub told of a change. What this tab has sent itself is answered by then. */
 const NEWS_DELAY_MS = 1500
 /** While the user writes, every edit of theirs is a change too. */
@@ -149,15 +154,18 @@ export const createMemoStore = ({
     tabs,
     watch,
     connectLive,
+    sendPresence,
     liveDelaysMs = DEFAULT_LIVE_DELAYS_MS,
     retryDelaysMs = DEFAULT_RETRY_DELAYS_MS,
     bodyDelaysMs = DEFAULT_BODY_DELAYS_MS,
     fileDelaysMs = DEFAULT_FILE_DELAYS_MS,
     newsDelayMs = NEWS_DELAY_MS,
+    presenceDelaysMs = DEFAULT_PRESENCE_DELAYS_MS,
 }: MemoStoreOptions) => {
     const listeners = new Set<() => void>()
     const notificationListeners = new Set<() => void>()
     const threadListeners = new Set<ThreadListener>()
+    const clientId = crypto.randomUUID()
     const unstoredIds = new Set<string>()
     const store: {
         state: MemoState
@@ -304,9 +312,14 @@ export const createMemoStore = ({
     }
 
     const live = createLiveListener({
-        connect: connectLive,
+        connect: (pageIds, handlers) => connectLive(pageIds, handlers, clientId),
         delays: liveDelaysMs,
+        onConnect: (pageIds) => presence.handleConnect(pageIds),
         onEvent: (event) => {
+            if (event.type === 'presence') {
+                presence.hear(event)
+                return
+            }
             if (event.type === 'document') {
                 if (!isLocked(event.pageId)) void openBodies.receiveLive(event)
                 return
@@ -325,6 +338,8 @@ export const createMemoStore = ({
         },
         onLost: () => void sync(),
     })
+
+    const presence = createPresence({ clientId, send: sendPresence, delays: presenceDelaysMs, isHearing: live.isHearing })
 
     const learnSeqs = (pages: readonly MemoPage[]) => {
         store.knownSeq = pages.filter(isOwn).reduce((last, { seq }) => Math.max(last, seq), store.knownSeq)
@@ -606,12 +621,14 @@ export const createMemoStore = ({
             onWake: () => {
                 store.isHidden = false
                 live.wake()
+                presence.wake()
                 void sync()
                 void files.wake()
             },
             onHide: () => {
                 store.isHidden = true
                 live.pause()
+                presence.leave()
                 void openBodies.leaveVersions()
             },
         })
@@ -632,6 +649,7 @@ export const createMemoStore = ({
             clearTimeout(store.newsTimer)
             store.newsTimer = undefined
             live.stop()
+            presence.stop()
             stopListening()
             stopWatching()
             openBodies.stop()
@@ -662,6 +680,8 @@ export const createMemoStore = ({
                 threadListeners.delete(listener)
             }
         },
+        /** Who else is on the open pages. */
+        presence: { join: presence.join, showCursor: presence.showCursor, move: presence.move },
         start,
         sync,
         change,

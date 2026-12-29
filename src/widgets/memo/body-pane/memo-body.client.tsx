@@ -10,11 +10,12 @@ import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { BodyNotice } from '@features/memo/body-notice/body-notice'
-import { usePagePeople } from '@features/memo/comment/use-page-people'
+import { usePagePeople } from '@features/memo/people/use-page-people'
 import type { MarkedThreads } from '@features/memo/comment/thread-marks'
 import { UnlockForm } from '@features/memo/lock/unlock-form'
 import { useMemoBody } from '@features/memo/memo-store/use-memo-body'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import type { ShownPeer } from '@features/memo/presence/use-peers'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 import { MemoBlocks } from '@widgets/memo/body-pane/memo-blocks.client'
@@ -29,6 +30,7 @@ type MemoBodyProps = {
     onCommentRequest?: (place: ThreadPlace) => void
     /** The conversations about parts of the text. */
     marked: MarkedThreads | null
+    peers: readonly ShownPeer[]
 }
 
 const SKELETON_COUNT = 4
@@ -54,6 +56,7 @@ export const MemoBody: FC<MemoBodyProps> = ({
     onInsertRequest,
     onCommentRequest,
     marked,
+    peers,
 }) => {
     const t = useTranslations('memo')
     const { bodies, sync } = useMemoStore()
@@ -117,6 +120,7 @@ export const MemoBody: FC<MemoBodyProps> = ({
                 onCommentRequest={onCommentRequest}
                 people={people}
                 marked={marked}
+                peers={peers}
             />
         </>
     )

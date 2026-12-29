@@ -46,7 +46,7 @@ export const RelationPicker: FC<RelationPickerProps> = ({ property: { name, conf
 
     return (
         <OptionPicker
-            areRows
+            kind='rows'
             label={name}
             options={choices.map((page) => ({ id: page.id, name: getName(page) }))}
             chosenIds={chosenIds}

@@ -765,7 +765,9 @@
             },
             "visibilityLabel": "행을 열었을 때",
             "waitingProperty": "다음 할 일",
-            "templateRepeat": "{name} 저절로 만들기"
+            "templateRepeat": "{name} 저절로 만들기",
+            "personSearch": "사람 찾기",
+            "personNone": "찾는 사람이 없습니다"
         },
         "deletedDatabase": "데이터베이스를 휴지통으로 옮겼습니다",
         "deletedFolder": "폴더를 휴지통으로 옮겼습니다",
@@ -1732,6 +1734,11 @@
             "isFull": "댓글이 너무 많아 더 남길 수 없습니다.",
             "failed": "댓글을 바꾸지 못했습니다. 잠시 뒤에 다시 해 보세요.",
             "save": "저장"
+        },
+        "presence": {
+            "here": "함께 보는 중: {names}",
+            "me": "나의 다른 화면",
+            "somebody": "다른 사람"
         }
     }
 }

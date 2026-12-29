@@ -16,18 +16,23 @@ const threadSchema = z
     .object({ pageId: z.string(), threadId: z.string() })
     .transform(({ pageId, threadId }): LiveEvent => ({ type: 'thread', pageId, threadId }))
 
+const presenceSchema = z
+    .object({ userId: z.string(), clientId: z.string(), pageId: z.string(), state: z.string().transform(fromBase64).nullable() })
+    .transform((presence): LiveEvent => ({ type: 'presence', ...presence }))
+
 const EVENT_SCHEMAS = {
     changed: changedSchema,
     document: documentSchema,
     notification: notificationSchema,
+    presence: presenceSchema,
     shared: sharedSchema,
     thread: threadSchema,
 } as const
 const END_EVENTS = ['bye', 'error'] as const
 
 /** Listens to the hub. It never connects again by itself, because a browser would do so every few seconds while the hub is down. */
-export const connectLive: ConnectLive = (pageIds, { onEvent, onEnd }) => {
-    const source = new EventSource(createHubUrl('/api/memo/events', { pages: pageIds.join(',') || undefined }), { withCredentials: true })
+export const connectLive: ConnectLive = (pageIds, { onEvent, onEnd }, clientId) => {
+    const source = new EventSource(createHubUrl('/api/memo/events', { pages: pageIds.join(',') || undefined, clientId }), { withCredentials: true })
 
     Object.entries(EVENT_SCHEMAS).forEach(([name, schema]) =>
         source.addEventListener(name, ({ data }: MessageEvent<string>) => {

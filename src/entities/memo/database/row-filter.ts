@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { type MemoProperty, type MemoRowFilter, type PropertyType, STATUS_GROUPS } from '@entities/memo/database/database.schema'
 import { findSpanDays, readDayStart, readMoment, readMomentPeriod, type RowPeriod, rowSpanSchema } from '@entities/memo/database/row-period'
-import { findOptions, ME, readOptionIds, readRelatedIds, readRowValue, readText } from '@entities/memo/database/row-value'
+import { findOptions, ME, readOptionIds, readPeople, readRelatedIds, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
 import { checkCondition, type MemoCalendar } from '@entities/memo/filter/filter'
 import { readCondition, readGroup } from '@entities/memo/filter/filter.schema'
@@ -144,8 +144,6 @@ const createDateTest = (rule: RowRule, calendar: MemoCalendar, canBeEmpty: boole
 }
 
 const TEXT_TYPES: readonly PropertyType[] = ['title', 'text', 'url', 'email', 'phone']
-
-const readPeople = (value: MemoValue | null) => (value !== null && 'person' in value ? value.person : [])
 
 const createValueTest = (rule: RowRule, property: MemoProperty, { calendar, me }: RowContext): ValueTest | null => {
     const { type } = property

@@ -19,6 +19,7 @@ import { useValueText } from '@features/memo/database/use-value-text'
 import { hasEditor, ValueEditor } from '@features/memo/database/value-editor'
 import { ValueView } from '@features/memo/database/value-view'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { usePeople } from '@features/memo/people/people-context'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
 
 type RowPropertiesProps = {
@@ -41,6 +42,7 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
 
     const t = useTranslations('memo')
     const me = useMe()
+    const people = usePeople()
     const { changeCell } = useRowCommands()
     const { page, source } = useSeenRow(storedSource, stored)
     const { writePage } = useValueText()
@@ -56,7 +58,8 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
     const handlePress = (property: MemoProperty) => {
         const value = readRowValue(page, property)
         if (property.type === 'checkbox') changeCell(page, property, value === null ? { checkbox: true } : null)
-        else if (property.type === 'person' && me !== null) changeCell(page, property, value === null ? { person: [me] } : null)
+        else if (property.type === 'person' && people.length === 0 && me !== null)
+            changeCell(page, property, value === null ? { person: [me] } : null)
         else if (hasEditor(property)) setEditingId(property.id)
     }
 

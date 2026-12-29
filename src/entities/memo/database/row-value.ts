@@ -32,7 +32,8 @@ export const readRowValue = (page: MemoPage, { id, type }: MemoProperty): MemoVa
             return createMoment(page.updatedAt)
         case 'created_by':
         case 'edited_by':
-            return { person: [ME] }
+            /** Of the pages of somebody else, only the hub knows who wrote them. */
+            return page.share === null ? { person: [ME] } : null
         default:
             return page.values[id] ?? null
     }
@@ -58,6 +59,8 @@ export const readText = (value: MemoValue | null) => {
 
 /** The ids of the rows that a relation leads to. */
 export const readRelatedIds = (value: MemoValue | null): readonly string[] => (value !== null && 'relation' in value ? value.relation : [])
+
+export const readPeople = (value: MemoValue | null): readonly string[] => (value !== null && 'person' in value ? value.person : [])
 
 /** The ids of the options that a row has. */
 export const readOptionIds = (value: MemoValue | null): readonly string[] => {

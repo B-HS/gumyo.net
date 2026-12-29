@@ -1,6 +1,7 @@
 import { bodyApi } from '@entities/memo/body/body.api'
 import { fileApi } from '@entities/memo/file/file.api'
 import { connectLive } from '@entities/memo/live/connect-live'
+import { sendPresence } from '@entities/memo/live/presence.api'
 import { openIndexedMemoDatabase } from '@entities/memo/sync/indexed-memo-database'
 import { memoApi } from '@entities/memo/sync/memo.api'
 import { createMemoStore, type MemoStoreOptions, type TabMessage } from '@entities/memo/sync/memo-store'
@@ -53,6 +54,7 @@ export const createBrowserMemoStore = (userId: string) => {
         tabs: createTabs(name),
         watch: watchPage,
         connectLive,
+        sendPresence,
         openDatabase: async () => {
             try {
                 return await openIndexedMemoDatabase(name)

@@ -8,10 +8,13 @@ import { cn } from '@sharpening/core/lib/cn'
 import { type MemoOption, type MemoProperty, STATUS_GROUPS } from '@entities/memo/database/database.schema'
 import type { RowRule } from '@entities/memo/database/row-filter'
 import { getRuleValueKind, readSpan, SPAN_PRESETS } from '@entities/memo/database/row-rule-fields'
-import { readRelatedIds } from '@entities/memo/database/row-value'
+import { ME, readRelatedIds } from '@entities/memo/database/row-value'
 import { toDay } from '@entities/memo/database/row-period'
 import { OPTION_COLOR_CLASS } from '@features/memo/database/option-color.constant'
 import { RelationPicker } from '@features/memo/database/relation-picker'
+import { useMe } from '@features/memo/database/use-me'
+import { usePeople } from '@features/memo/people/people-context'
+import { usePersonName } from '@features/memo/people/use-person-name'
 import { useRuleLabel } from '@features/memo/row-filter/use-rule-label'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { ColorSwatch } from '@shared/ui/color-swatch'
@@ -63,14 +66,22 @@ const ChoiceList: FC<{ label: string; choices: readonly Choice[]; chosen: readon
 export const RuleValueField: FC<RuleValueFieldProps> = ({ rule: { operator, value }, property, onChange }) => {
     const t = useTranslations('memo')
     const { getSpanLabel } = useRuleLabel()
+    const me = useMe()
+    const people = usePeople()
+    const namePerson = usePersonName()
 
     const label = t('database.ruleValue', { name: property.name })
 
     switch (getRuleValueKind(property, operator)) {
         case 'none':
-            return property.type === 'person' && operator.endsWith('_of') ? (
-                <p className='text-2xs leading-4 text-muted-foreground'>{t('database.me')}</p>
-            ) : null
+            return null
+        case 'people': {
+            const others = people.filter(({ id }) => id !== me)
+            const ids = [...new Set([ME, ...others.map(({ id }) => id), ...readChosen(value)])]
+            return (
+                <ChoiceList label={label} choices={ids.map((id) => ({ id, name: namePerson(id) }))} chosen={readChosen(value)} onChange={onChange} />
+            )
+        }
         case 'text':
             return (
                 <Input

@@ -5,6 +5,7 @@ import type { FC } from 'react'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { findNewlyShared } from '@entities/memo/access/page-rights'
 import { isDatabase, isFolder } from '@entities/memo/page/page-tree'
+import { PeopleProvider } from '@features/memo/people/people-context'
 import { FolderPicker } from '@features/folder-picker/folder-picker'
 import { useOpenFolders } from '@features/memo/folder-tree/use-open-folders'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -126,7 +127,12 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
         return <PropertyDialog source={source} property={property} view={dialog.view} onOpenChange={handleOpenChange} />
     }
     if (dialog.type === 'rename-view') return <RenameViewDialog view={dialog.view} name={dialog.name} onOpenChange={handleOpenChange} />
-    if (dialog.type === 'view-colors') return <ViewColorsDialog view={dialog.view} properties={dialog.properties} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'view-colors')
+        return (
+            <PeopleProvider page={pages.get(sources.get(dialog.view.sourceId ?? '')?.databaseId ?? '')}>
+                <ViewColorsDialog view={dialog.view} properties={dialog.properties} onOpenChange={handleOpenChange} />
+            </PeopleProvider>
+        )
     if (dialog.type === 'templates') {
         const source = sources.get(dialog.source.id) ?? dialog.source
         return <TemplatesDialog source={source} viewId={dialog.viewId} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
