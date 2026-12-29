@@ -1,13 +1,14 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, ChevronDown, Copy, PencilLine, Plus, Table2, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Copy, PencilLine, Plus, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-import type { MemoView } from '@entities/memo/database/database.schema'
+import type { MemoView, ViewType } from '@entities/memo/database/database.schema'
 import { createPositionBetween } from '@entities/memo/page/page-position'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useViewName } from '@features/memo/database/use-view-name'
+import { DRAWN_VIEW_TYPES, ViewIcon } from '@features/memo/database-view/view-icon'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
@@ -35,9 +36,9 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onDialo
     const move = (after: MemoView | undefined, before: MemoView | undefined) =>
         changeView(selected, { position: createPositionBetween(after?.position ?? null, before?.position ?? null) })
 
-    const handleAdd = async () => {
+    const handleAdd = async (type: ViewType) => {
         if (selected.sourceId === null) return
-        open(await addView({ pageId: selected.pageId, sourceId: selected.sourceId, name: '', type: 'table' }))
+        open(await addView({ pageId: selected.pageId, sourceId: selected.sourceId, name: '', type }))
     }
 
     /** Goes to a neighbor first, so that the first view does not show in between. */
@@ -79,7 +80,7 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onDialo
                                 isSelected ? 'font-semibold text-foreground' : BAR_CELL_STATE_CLASS.IDLE,
                                 isSelected && !isLocked && 'pe-1.5',
                             )}>
-                            <Table2 aria-hidden='true' className='size-3.5 shrink-0' />
+                            <ViewIcon type={view.type} />
                             {getViewName(view)}
                         </MemoLink>
                         {isSelected && !isLocked ? (
@@ -97,9 +98,20 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onDialo
                 )
             })}
             {isLocked ? null : (
-                <BarIconButton line='end' label={t('database.viewAdd')} onClick={() => void handleAdd()}>
-                    <Plus aria-hidden='true' />
-                </BarIconButton>
+                <ActionMenu
+                    align='start'
+                    trigger={
+                        <BarIconButton line='end' label={t('database.viewAdd')}>
+                            <Plus aria-hidden='true' />
+                        </BarIconButton>
+                    }
+                    items={DRAWN_VIEW_TYPES.map((type) => ({
+                        key: type,
+                        label: t(`database.viewType.${type}`),
+                        icon: <ViewIcon type={type} />,
+                        onSelect: () => void handleAdd(type),
+                    }))}
+                />
             )}
         </BarStrip>
     )

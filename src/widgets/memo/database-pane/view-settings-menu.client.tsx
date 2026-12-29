@@ -1,0 +1,225 @@
+'use client'
+
+import { Palette, Settings2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { type FC, useId, useState } from 'react'
+import { Button } from '@sharpening/core/components/button'
+import { Input } from '@sharpening/core/components/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
+import { CARD_SIZES, type MemoCard, type MemoGrouping, type MemoProperty, type MemoView } from '@entities/memo/database/database.schema'
+import { canGroup, listGroupWays } from '@entities/memo/database/row-group'
+import type { ViewGrouping } from '@entities/memo/database/view-rows'
+import { useStructureCommands } from '@features/memo/database/use-structure-commands'
+import { DRAWN_VIEW_TYPES, ViewIcon } from '@features/memo/database-view/view-icon'
+import { BarButton } from '@shared/ui/bar-button'
+import { FormField } from '@shared/ui/form-field'
+import { OptionSelect } from '@shared/ui/option-select'
+import { SegmentedControl } from '@shared/ui/segmented-control'
+import { SwitchField } from '@shared/ui/switch-field'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+type ViewSettingsMenuProps = {
+    view: MemoView
+    properties: readonly MemoProperty[]
+    grouping: ViewGrouping | null
+    onDialogOpen: (dialog: MemoDialog) => void
+}
+
+type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen'> & { onColorsOpen: () => void }
+
+const DEFAULT_CARD: MemoCard = { picture: 'none', size: 'medium', isFitted: false, hasColoredColumns: false }
+const NOTHING = ''
+const DATE_WAYS_START = 'value'
+
+const GroupFields: FC<Omit<SettingsFormProps, 'onColorsOpen'>> = ({ view, properties, grouping }) => {
+    const id = useId()
+    const t = useTranslations('memo')
+    const { changeViewConfig } = useStructureCommands()
+
+    const save = (group: MemoGrouping | undefined) => changeViewConfig(view, { group })
+    const ways = grouping === null ? [] : listGroupWays(grouping.property)
+    const isDate = ways.includes('month')
+    const none = view.type === 'board' ? [] : [{ value: NOTHING, label: t('database.groupNone') }]
+
+    return (
+        <>
+            <FormField label={t('database.group')} htmlFor={`${id}-group`}>
+                <OptionSelect
+                    id={`${id}-group`}
+                    options={[...none, ...properties.filter(canGroup).map((property) => ({ value: property.id, label: property.name }))]}
+                    value={grouping?.property.id ?? NOTHING}
+                    onValueChange={(propertyId) => save(propertyId === NOTHING ? undefined : { propertyId, by: 'value', direction: 'asc' })}
+                />
+            </FormField>
+            {grouping !== null && ways.length > 1 ? (
+                <FormField label={t('database.groupWayLabel')} htmlFor={`${id}-way`}>
+                    <OptionSelect
+                        id={`${id}-way`}
+                        options={ways.map((way) => ({
+                            value: way,
+                            label: t(`database.groupWay.${isDate && way === DATE_WAYS_START ? 'day' : way}`),
+                        }))}
+                        value={grouping.grouping.by}
+                        onValueChange={(by) => save({ ...grouping.grouping, by })}
+                    />
+                </FormField>
+            ) : null}
+            {grouping?.property.type === 'number' ? (
+                <FormField label={t('database.groupSize')} htmlFor={`${id}-size`}>
+                    <Input
+                        id={`${id}-size`}
+                        type='number'
+                        min={0}
+                        step='any'
+                        defaultValue={grouping.grouping.size}
+                        onBlur={({ target: { valueAsNumber } }) =>
+                            save({ ...grouping.grouping, size: valueAsNumber > 0 ? valueAsNumber : undefined })
+                        }
+                        className='font-mono tabular-nums'
+                    />
+                </FormField>
+            ) : null}
+            {grouping === null ? null : (
+                <>
+                    <SwitchField
+                        id={`${id}-reversed`}
+                        label={t('database.groupIsReversed')}
+                        checked={grouping.grouping.direction === 'desc'}
+                        onCheckedChange={(isOn) => save({ ...grouping.grouping, direction: isOn ? 'desc' : 'asc' })}
+                    />
+                    <SwitchField
+                        id={`${id}-empty`}
+                        label={t('database.groupHidesEmpty')}
+                        checked={grouping.grouping.hidesEmpty === true}
+                        onCheckedChange={(hidesEmpty) => save({ ...grouping.grouping, hidesEmpty })}
+                    />
+                </>
+            )}
+        </>
+    )
+}
+
+const CardFields: FC<Pick<SettingsFormProps, 'view' | 'properties'>> = ({ view, properties }) => {
+    const id = useId()
+    const t = useTranslations('memo')
+    const { changeViewConfig } = useStructureCommands()
+
+    const card = view.config.card ?? DEFAULT_CARD
+    const save = (changes: Partial<MemoCard>) => changeViewConfig(view, { card: { ...card, ...changes } })
+    const pictures = properties.filter(({ type }) => type === 'files')
+
+    return (
+        <>
+            <FormField label={t('database.cardSize')} htmlFor={`${id}-size`}>
+                <OptionSelect
+                    id={`${id}-size`}
+                    options={CARD_SIZES.map((size) => ({ value: size, label: t(`database.cardSizeOption.${size}`) }))}
+                    value={card.size}
+                    onValueChange={(size) => save({ size })}
+                />
+            </FormField>
+            {pictures.length > 0 ? (
+                <FormField label={t('database.cardPicture')} htmlFor={`${id}-picture`}>
+                    <OptionSelect
+                        id={`${id}-picture`}
+                        options={[
+                            { value: NOTHING, label: t('database.cardPictureNone') },
+                            ...pictures.map((property) => ({ value: property.id, label: property.name })),
+                        ]}
+                        value={card.picture === 'property' ? (card.propertyId ?? NOTHING) : NOTHING}
+                        onValueChange={(propertyId) =>
+                            save(propertyId === NOTHING ? { picture: 'none', propertyId: undefined } : { picture: 'property', propertyId })
+                        }
+                    />
+                </FormField>
+            ) : null}
+            {card.picture === 'property' ? (
+                <SwitchField
+                    id={`${id}-fitted`}
+                    label={t('database.cardFitted')}
+                    checked={card.isFitted}
+                    onCheckedChange={(isFitted) => save({ isFitted })}
+                />
+            ) : null}
+            {view.type === 'board' ? (
+                <SwitchField
+                    id={`${id}-colored`}
+                    label={t('database.cardColored')}
+                    checked={card.hasColoredColumns}
+                    onCheckedChange={(hasColoredColumns) => save({ hasColoredColumns })}
+                />
+            ) : null}
+        </>
+    )
+}
+
+const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, onColorsOpen }) => {
+    const t = useTranslations('memo')
+    const { changeView } = useStructureCommands()
+
+    return (
+        <>
+            <div className='flex flex-col gap-4 border-b border-border p-3'>
+                <SegmentedControl
+                    aria-label={t('database.layout')}
+                    isFullWidth
+                    options={DRAWN_VIEW_TYPES.map((type) => ({
+                        value: type,
+                        ariaLabel: t(`database.viewType.${type}`),
+                        label: (
+                            <span className='flex flex-col items-center gap-1'>
+                                <ViewIcon type={type} className='size-4' />
+                                <span className='text-2xs leading-normal'>{t(`database.viewType.${type}`)}</span>
+                            </span>
+                        ),
+                    }))}
+                    value={DRAWN_VIEW_TYPES.find((type) => type === view.type) ?? 'table'}
+                    onChange={(type) => changeView(view, { type })}
+                    className='h-auto'
+                    itemClassName='h-14'
+                />
+                {view.type === 'board' || view.type === 'gallery' ? <CardFields view={view} properties={properties} /> : null}
+                <GroupFields view={view} properties={properties} grouping={grouping} />
+            </div>
+            <Button type='button' variant='ghost' size='bar-sm' onClick={onColorsOpen} className='h-9 w-full shrink-0 justify-start px-3'>
+                <Palette aria-hidden='true' />
+                {t('database.colorsCount', { count: view.config.colors?.length ?? 0 })}
+            </Button>
+        </>
+    )
+}
+
+/** How a view looks: as a table, a board, a list or a gallery, and what goes together in it. */
+export const ViewSettingsMenu: FC<ViewSettingsMenuProps> = ({ onDialogOpen, ...props }) => {
+    const [isOpen, setIsOpen] = useState(false)
+    const t = useTranslations('memo')
+
+    return (
+        <Popover open={isOpen} onOpenChange={setIsOpen}>
+            <PopoverTrigger asChild>
+                <div className='flex'>
+                    <BarButton
+                        label={t('database.layout')}
+                        icon={<Settings2 />}
+                        isCollapsible
+                        aria-expanded={isOpen}
+                        onClick={() => setIsOpen(!isOpen)}
+                    />
+                </div>
+            </PopoverTrigger>
+            <PopoverContent
+                align='end'
+                aria-label={t('database.viewSettings')}
+                className='flex max-h-(--radix-popover-content-available-height) w-72 flex-col overflow-y-auto'>
+                <SettingsForm
+                    key={props.view.id}
+                    {...props}
+                    onColorsOpen={() => {
+                        setIsOpen(false)
+                        onDialogOpen({ type: 'view-colors', view: props.view, properties: props.properties })
+                    }}
+                />
+            </PopoverContent>
+        </Popover>
+    )
+}

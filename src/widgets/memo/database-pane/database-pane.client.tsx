@@ -5,8 +5,11 @@ import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { listRows, listViews } from '@entities/memo/database/database-parts'
+import type { MemoValueChanges } from '@entities/memo/database/value.schema'
+import { createFittingValues, findGrouping, listViewRows } from '@entities/memo/database/view-rows'
 import { listWayUp } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { useRowContext } from '@features/memo/database-view/use-row-context'
 import { useRowCommands } from '@features/memo/database/use-row-commands'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
@@ -26,8 +29,12 @@ import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageBar } from '@shared/ui/page-bar'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
-import { DatabaseTable } from '@widgets/memo/database-pane/database-table.client'
+import { FilterMenu } from '@widgets/memo/database-pane/filter-menu.client'
 import { PropertiesMenu } from '@widgets/memo/database-pane/properties-menu.client'
+import { SortMenu } from '@widgets/memo/database-pane/sort-menu.client'
+import { ViewChoiceBar } from '@widgets/memo/database-pane/view-choice-bar'
+import { ViewContent } from '@widgets/memo/database-pane/view-content.client'
+import { ViewSettingsMenu } from '@widgets/memo/database-pane/view-settings-menu.client'
 import { ViewTabs } from '@widgets/memo/database-pane/view-tabs.client'
 import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
@@ -46,6 +53,9 @@ const NO_ROWS: ReadonlySet<string> = new Set()
 /** A database with its views. A row opens beside it. */
 export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, onDialogOpen }) => {
     const [chosenIds, setChosenIds] = useState(NO_ROWS)
+    /** New rows stay until the user goes to another view, also when they do not fit its conditions yet. */
+    const [added, setAdded] = useState<{ viewId: string | null; rowIds: ReadonlySet<string> }>({ viewId: null, rowIds: NO_ROWS })
+    const [filterOpened, setFilterOpened] = useState<string | null | undefined>(undefined)
 
     const t = useTranslations('memo')
     const { pages, sources, views: allViews, connection } = useMemoState()
@@ -57,8 +67,12 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const views = listViews(allViews, sources, database.id)
     const view = views.find(({ id }) => id === viewId) ?? views[0]
     const source = view?.sourceId ? sources.get(view.sourceId) : undefined
+    const context = useRowContext(source)
     const rows = source === undefined ? [] : listRows(pages, source.id)
-    const chosenRows = rows.filter(({ id }) => chosenIds.has(id))
+    const keptIds = added.viewId === view?.id ? added.rowIds : NO_ROWS
+    const shown = source === undefined || view === undefined ? { rows, groups: null } : listViewRows(rows, source, view, context, keptIds)
+    const grouping = source === undefined || view === undefined ? null : findGrouping(source, view)
+    const chosenRows = shown.rows.filter(({ id }) => chosenIds.has(id))
 
     const isTrashed = database.trashedAt !== null
     const isLocked = isTrashed || database.isReadOnly
@@ -67,8 +81,11 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const getRowHref = (id: string) => createDatabaseHref(database.id, view?.id ?? null, id)
     const openRow = (id: string) => openHref(getRowHref(id))
 
-    const handleCreate = () => {
-        if (source !== undefined) openRow(createRow(source))
+    const addRow = (values: MemoValueChanges = {}, title = '') => {
+        if (source === undefined || view === undefined) return ''
+        const id = createRow(source, { ...createFittingValues(source, view), ...values }, title)
+        setAdded({ viewId: view.id, rowIds: new Set([...keptIds, id]) })
+        return id
     }
 
     const handleRemove = (gone: readonly MemoPage[]) => {
@@ -104,19 +121,24 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
             return <EmptyState title={t('database.notHereTitle')} description={t('database.notHereDescription')} icon={<Database />} />
         }
         return (
-            <DatabaseTable
-                key={view.id}
+            <ViewContent
+                key={`${view.id} ${view.type}`}
                 source={source}
                 view={view}
-                rows={rows}
+                shown={shown}
+                isFiltered={shown.rows.length < rows.length}
+                grouping={grouping}
+                context={context}
                 isLocked={isLocked}
                 isReadOnly={isTrashed}
                 openedRowId={rowId}
                 chosenRowIds={new Set(chosenRows.map(({ id }) => id))}
                 getRowHref={getRowHref}
                 listRowActions={listRowActions}
+                onRowCreate={addRow}
                 onRowOpen={openRow}
                 onRowsChoose={setChosenIds}
+                onFilter={setFilterOpened}
                 onDialogOpen={onDialogOpen}
             />
         )
@@ -127,7 +149,13 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
             return <span className='text-2xs leading-normal tabular-nums'>{t('database.chosenRows', { count: chosenRows.length })}</span>
         if (connection !== 'online') return <ConnectionStatus />
         if (source === undefined) return null
-        return <span className='text-2xs leading-normal text-muted-foreground tabular-nums'>{t('database.rowCount', { count: rows.length })}</span>
+        return (
+            <span className='text-2xs leading-normal text-muted-foreground tabular-nums'>
+                {shown.rows.length < rows.length
+                    ? t('database.rowCountShown', { count: shown.rows.length, total: rows.length })
+                    : t('database.rowCount', { count: rows.length })}
+            </span>
+        )
     }
 
     const renderActions = () => {
@@ -140,7 +168,14 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                 </>
             )
         return (
-            <BarButton tone='primary' line='none' label={t('database.addRow')} icon={<Plus />} className='max-md:min-w-28' onClick={handleCreate} />
+            <BarButton
+                tone='primary'
+                line='none'
+                label={t('database.addRow')}
+                icon={<Plus />}
+                className='max-md:min-w-28'
+                onClick={() => openRow(addRow())}
+            />
         )
     }
 
@@ -215,10 +250,20 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                 ) : null}
             </header>
             {view === undefined || source === undefined ? null : (
-                <div className='flex h-9 shrink-0 items-stretch border-y border-border bg-muted/35'>
-                    <ViewTabs views={views} selected={view} isLocked={isLocked} onDialogOpen={onDialogOpen} />
-                    {isLocked ? null : <PropertiesMenu source={source} view={view} onDialogOpen={onDialogOpen} />}
-                </div>
+                <>
+                    <div className='flex h-9 shrink-0 items-stretch border-y border-border bg-muted/35'>
+                        <ViewTabs views={views} selected={view} isLocked={isLocked} onDialogOpen={onDialogOpen} />
+                        <FilterMenu view={view} context={context} opened={filterOpened} onOpenedChange={setFilterOpened} />
+                        <SortMenu view={view} properties={context.properties} />
+                        {isLocked ? null : (
+                            <>
+                                <ViewSettingsMenu view={view} properties={context.properties} grouping={grouping} onDialogOpen={onDialogOpen} />
+                                <PropertiesMenu source={source} view={view} onDialogOpen={onDialogOpen} />
+                            </>
+                        )}
+                    </div>
+                    <ViewChoiceBar view={view} properties={context.properties} isLocked={isLocked} />
+                </>
             )}
             {renderContent()}
             <BottomBar status={renderStatus()} actions={renderActions()} className='max-md:sticky max-md:bottom-0 max-md:z-20' />

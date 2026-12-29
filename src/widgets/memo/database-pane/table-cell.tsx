@@ -4,12 +4,13 @@ import { ExternalLink, PanelRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type PointerEvent, useEffect, useRef } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-import type { MemoProperty } from '@entities/memo/database/database.schema'
+import type { MemoProperty, OptionColor } from '@entities/memo/database/database.schema'
 import { readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { type EditStep, ValueEditor } from '@features/memo/database/value-editor'
 import { ValueView } from '@features/memo/database/value-view'
+import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
@@ -30,6 +31,7 @@ type TableCellProps = {
     editingText: string | null | undefined
     isLocked: boolean
     isFrozen: boolean
+    color: OptionColor | null
     /** The corner by which the chosen cells are drawn on over others. */
     hasFillHandle: boolean
     onPress: (event: PointerEvent<HTMLElement>) => void
@@ -64,6 +66,7 @@ export const TableCell: FC<TableCellProps> = ({
     editingText,
     isLocked,
     isFrozen,
+    color,
     hasFillHandle,
     onPress,
     onReach,
@@ -101,6 +104,7 @@ export const TableCell: FC<TableCellProps> = ({
             onDoubleClick={onDoublePress}
             className={cn(
                 'group/cell relative h-9 border-e border-b border-border bg-background px-2.5 align-middle outline-none last:border-e-0 focus-visible:outline-none',
+                color !== null && ROW_COLOR_CLASS[color],
                 isFrozen && 'md:sticky md:start-9 md:z-10',
                 isChosen && 'bg-[color-mix(in_oklab,var(--sp-foreground)_6%,var(--sp-background))]',
                 isActive && 'z-10 shadow-[inset_0_0_0_1px_var(--sp-foreground)] md:data-[frozen=true]:z-20',

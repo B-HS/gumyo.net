@@ -1,0 +1,76 @@
+'use client'
+
+import type { FC } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
+import type { MemoProperty, OptionColor } from '@entities/memo/database/database.schema'
+import { readRowValue } from '@entities/memo/database/row-value'
+import type { MemoPage } from '@entities/memo/page/page.schema'
+import { ValueView } from '@features/memo/database/value-view'
+import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
+import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
+import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
+import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { usePageName } from '@features/memo/memo-store/use-page-name'
+
+type DatabaseListProps = {
+    label: string
+    rows: readonly MemoPage[]
+    /** What stands at the end of a line. Narrow screens show it below the title. */
+    properties: readonly MemoProperty[]
+    openedRowId: string | null
+    getRowHref: (rowId: string) => string
+    listRowActions: (row: MemoPage) => readonly MemoAction[]
+    findColor: (row: MemoPage) => OptionColor | null
+}
+
+/** The rows of a view as plain lines, which leaves the most room for titles. */
+export const DatabaseList: FC<DatabaseListProps> = ({ label, rows, properties, openedRowId, getRowHref, listRowActions, findColor }) => {
+    const getName = usePageName()
+
+    const renderValues = (page: MemoPage) =>
+        properties.flatMap((property) => {
+            const value = readRowValue(page, property)
+            if (value === null) return []
+            return [
+                <span key={property.id} className='flex min-w-0 shrink-0 items-center gap-1.5'>
+                    <span className='sr-only'>{property.name}</span>
+                    <ValueView property={property} value={value} />
+                </span>,
+            ]
+        })
+
+    return (
+        <ul aria-label={label} className='flex shrink-0 flex-col'>
+            {rows.map((page) => {
+                const color = findColor(page)
+                const isOpened = page.id === openedRowId
+                return (
+                    <ActionContextMenu key={page.id} actions={listRowActions(page)}>
+                        <li className='flex border-b border-border'>
+                            <MemoLink
+                                href={getRowHref(page.id)}
+                                draggable={false}
+                                aria-current={isOpened ? 'true' : undefined}
+                                className={cn(
+                                    'flex min-h-10 min-w-0 flex-1 flex-col justify-center gap-x-4 gap-y-1 px-4 py-2 text-xs transition-colors outline-none hover:bg-muted/40 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset md:flex-row md:items-center md:justify-between md:px-5',
+                                    color !== null && ROW_COLOR_CLASS[color],
+                                    isOpened && 'bg-foreground/8',
+                                )}>
+                                <span
+                                    className={cn(
+                                        'min-w-0 leading-normal font-medium max-md:wrap-anywhere md:flex-1 md:truncate',
+                                        page.title === '' && 'text-muted-foreground',
+                                    )}>
+                                    {getName(page)}
+                                </span>
+                                <span className='flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-2xs text-muted-foreground md:max-w-3/5 md:flex-nowrap md:overflow-hidden'>
+                                    {renderValues(page)}
+                                </span>
+                            </MemoLink>
+                        </li>
+                    </ActionContextMenu>
+                )
+            })}
+        </ul>
+    )
+}

@@ -625,6 +625,7 @@ export const setUpFakeMemoHub = ({
         },
         getHistory: (pageId: string) => histories.get(pageId) ?? [],
         getPage: (id: string) => hub.pages.get(id),
+        listRows: (sourceId: string) => [...hub.pages.values()].filter((page) => page.sourceId === sourceId),
         /** The body as the editor would read it. */
         getBody: (id: string): JSONContent => yXmlFragmentToProseMirrorRootNode(getDocument(id).getXmlFragment(BODY_FIELD), schema).toJSON(),
         /** Refuses every edit with a code, until it gets `null`. */

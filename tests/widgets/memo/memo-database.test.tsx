@@ -255,7 +255,7 @@ describe('표', () => {
 describe('속성', () => {
     test('열의 메뉴에서 옮기고 숨긴 것은 그 보기에만 남는다', async () => {
         const hub = await startTable()
-        await chooseItem(within(table()).getByRole('button', { name: /비용/ }), '앞으로 옮기기')
+        await chooseItem(within(table()).getByRole('button', { name: '비용' }), '앞으로 옮기기')
         const listHeads = () =>
             within(table())
                 .getAllByRole('columnheader')
@@ -263,7 +263,7 @@ describe('속성', () => {
                 .map((head) => head.textContent)
         expect(listHeads()).toEqual(['이름', '비용', '상태', '배포'])
 
-        await chooseItem(within(table()).getByRole('button', { name: /배포/ }), '이 보기에서 숨기기')
+        await chooseItem(within(table()).getByRole('button', { name: '배포' }), '이 보기에서 숨기기')
         expect(listHeads()).toEqual(['이름', '비용', '상태'])
         await waitFor(() =>
             expect(hub.structure.getView('every')?.config.properties?.map(({ isVisible }) => isVisible)).toEqual([true, true, true, false]),
@@ -282,13 +282,13 @@ describe('속성', () => {
         await type(within(dialog).getByRole('textbox', { name: '선택지 이름' }), '웹')
         await press(within(dialog).getByRole('button', { name: '속성 추가' }))
 
-        await waitFor(() => expect(within(table()).getByRole('button', { name: /분야/ })).toBeDefined())
+        await waitFor(() => expect(within(table()).getByRole('button', { name: '분야' })).toBeDefined())
         expect(hub.structure.sources.get('source')?.properties.at(-1)).toMatchObject({ name: '분야', type: 'select', options: [{ name: '웹' }] })
     })
 
     test('종류를 바꾸기 전에 잃는 값을 알리고, 이름이 겹치면 그대로 둔다', async () => {
         const hub = await startTable()
-        await chooseItem(within(table()).getByRole('button', { name: /비용/ }), '속성 고치기')
+        await chooseItem(within(table()).getByRole('button', { name: '비용' }), '속성 고치기')
         const dialog = await screen.findByRole('dialog', { name: '속성 고치기' })
         await type(within(dialog).getByRole('combobox', { name: '종류' }), 'date')
         expect(await within(dialog).findByText('값 1개 가운데 1개가 없어집니다.')).toBeDefined()
@@ -306,9 +306,9 @@ describe('속성', () => {
     test('인터넷이 없으면 구조는 그대로고, 값은 고칠 수 있다', async () => {
         const hub = await startTable()
         hub.setOffline(true)
-        await chooseItem(within(table()).getByRole('button', { name: /비용/ }), '속성 지우기')
+        await chooseItem(within(table()).getByRole('button', { name: '비용' }), '속성 지우기')
         await waitFor(() => expect(showToast.error.mock.calls[0]?.[0]).toBe('구조를 바꾸려면 인터넷에 연결되어 있어야 합니다.'))
-        expect(within(table()).getByRole('button', { name: /비용/ })).toBeDefined()
+        expect(within(table()).getByRole('button', { name: '비용' })).toBeDefined()
 
         await point(cellOf('백업', '배포'))
         expect(await within(pane()).findByText(/보내지 못한 변경 1개/)).toBeDefined()
@@ -323,10 +323,10 @@ describe('보기', () => {
         expect(window.location.search).toBe('?view=short')
         expect(within(table()).getAllByRole('columnheader')).toHaveLength(2)
 
-        await press(within(views).getByRole('button', { name: '보기 추가' }))
+        await chooseItem(within(views).getByRole('button', { name: '보기 추가' }), '리스트')
         await waitFor(() => expect(within(views).getAllByRole('link')).toHaveLength(3))
         await waitFor(() => expect(window.location.search).not.toBe('?view=short'))
-        await chooseItem(within(views).getByRole('button', { name: '표 메뉴' }), '보기 지우기')
+        await chooseItem(within(views).getByRole('button', { name: '리스트 메뉴' }), '보기 지우기')
         await waitFor(() => expect(within(views).getAllByRole('link')).toHaveLength(2))
         expect(hub.structure.listChanges().views).toHaveLength(2)
     })
