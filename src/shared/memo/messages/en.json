@@ -273,6 +273,7 @@
             "barLonger": "End a day later",
             "barShorter": "End a day earlier",
             "barSooner": "A day earlier",
+            "blockerProperty": "Blocked by",
             "boardEmptyDescription": "Add a status or a select property, and every option becomes a column.",
             "boardEmptyTitle": "There is nothing to make columns of",
             "boardMoveTo": "Move to {name}",
@@ -390,6 +391,9 @@
                 "short": "Dec 29",
                 "year_month_day": "2026.12.29"
             },
+            "dependencies": "Rows to finish first",
+            "dependenciesHint": "Timelines connect them with arrows.",
+            "dependenciesNeedDate": "Add a date property first.",
             "drag": "Move {name}",
             "dragCancelled": "Not moved. It is number {position} of {total}.",
             "dragDropped": "Dropped as number {position} of {total}.",
@@ -461,6 +465,8 @@
             "lastView": "The last view cannot be deleted.",
             "layout": "Layout",
             "limit": "No more can be added. The limit is reached.",
+            "linkNew": "Make a new property",
+            "linkNone": "Off",
             "lock": "Lock structure",
             "locked": "This database is locked. Unlock it to change it.",
             "lockedNotice": "The structure is locked. Values can still be changed.",
@@ -536,6 +542,13 @@
             "optionSearchOrCreate": "Find or create",
             "optionTwice": "It is not saved, because the name is already there.",
             "options": "Options",
+            "parentProperty": "Parent item",
+            "partAdd": "Add sub-item",
+            "partLeave": "Take out of parent",
+            "parts": "Sub-items",
+            "partsFold": "Sub-items of {name}",
+            "partsHint": "Puts rows inside rows. Tables and lists fold them.",
+            "partsProperty": "Sub-items",
             "periodBack": "Earlier",
             "periodOn": "Later",
             "prefix": "Before the number",
@@ -593,6 +606,7 @@
             "rowCount": "{count, plural, one {# row} other {# rows}}",
             "rowCountShown": "{count} of {total} rows",
             "rowCreate": "Create row \"{name}\"",
+            "rowLinks": "Row links and tasks",
             "rowNone": "No matching rows",
             "rowSearch": "Search rows",
             "rowSearchOrCreate": "Search or create a row",
@@ -644,6 +658,13 @@
                 "number": "Number",
                 "ring": "Ring"
             },
+            "shift": "When dates change",
+            "shiftOption": {
+                "keep_gaps": "Move them by as much",
+                "never": "Leave the waiting rows",
+                "when_overlapping": "Move them only when they overlap"
+            },
+            "skipsWeekends": "Do not start on weekends",
             "somebody": "Somebody else",
             "sortAdd": "Add a sort",
             "sortAsc": "Ascending",
@@ -675,6 +696,12 @@
                 "todo": "Not started"
             },
             "table": "Table",
+            "taskDate": "Due date",
+            "taskDateNone": "No due date",
+            "taskPerson": "Assignee",
+            "taskPersonNone": "Every row is mine",
+            "tasksHint": "Gathers unfinished rows under My tasks in the sidebar.",
+            "tasksNeedStatus": "Add a status or checkbox property first.",
             "templateAdd": "New template",
             "templateDefault": "Use {name} by default",
             "templateFailed": "Could not use the template. Check your connection.",
@@ -732,7 +759,8 @@
                 "hidden_when_empty": "Hidden when empty",
                 "shown": "Always shown"
             },
-            "visibilityLabel": "When a row is open"
+            "visibilityLabel": "When a row is open",
+            "waitingProperty": "Blocking"
         },
         "deletedDatabase": "The database is in the trash",
         "deletedFolder": "The folder is in the trash",
@@ -1232,6 +1260,18 @@
         "weekStart": {
             "sunday": "Sunday",
             "monday": "Monday"
+        },
+        "tasks": "My tasks",
+        "tasksEmptyTitle": "Nothing to do",
+        "tasksEmptyDescription": "Unfinished rows of databases that hold tasks gather here.",
+        "taskFinish": "Finish {name}",
+        "taskDone": "Finished {name}.",
+        "taskPeriod": {
+            "overdue": "Overdue",
+            "today": "Today",
+            "soon": "Next 7 days",
+            "later": "Later",
+            "undated": "No due date"
         }
     }
 }

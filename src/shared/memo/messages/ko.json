@@ -273,6 +273,7 @@
             "barLonger": "끝을 하루 늘리기",
             "barShorter": "끝을 하루 줄이기",
             "barSooner": "하루 앞당기기",
+            "blockerProperty": "먼저 할 일",
             "boardEmptyDescription": "상태나 선택 속성을 추가하면 선택지마다 열이 생깁니다.",
             "boardEmptyTitle": "열을 나눌 속성이 없습니다",
             "boardMoveTo": "옮기기: {name}",
@@ -390,6 +391,9 @@
                 "short": "12월 29일",
                 "year_month_day": "2026.12.29"
             },
+            "dependencies": "먼저 끝나야 하는 행",
+            "dependenciesHint": "타임라인에서 화살표로 잇습니다.",
+            "dependenciesNeedDate": "날짜 속성을 먼저 만들어야 합니다.",
             "drag": "{name} 옮기기",
             "dragCancelled": "옮기지 않았습니다. {total}개 가운데 {position}번째입니다.",
             "dragDropped": "{total}개 가운데 {position}번째에 놓았습니다.",
@@ -461,6 +465,8 @@
             "lastView": "하나 남은 보기는 지울 수 없습니다.",
             "layout": "모양",
             "limit": "개수 제한에 닿아 더 만들 수 없습니다.",
+            "linkNew": "새 속성으로 만들기",
+            "linkNone": "쓰지 않음",
             "lock": "구조 잠그기",
             "locked": "잠긴 데이터베이스입니다. 잠금을 풀고 바꿔 주세요.",
             "lockedNotice": "구조가 잠겨 있습니다. 값은 그대로 고칠 수 있습니다.",
@@ -536,6 +542,13 @@
             "optionSearchOrCreate": "찾거나 새로 만들기",
             "optionTwice": "같은 이름이 있어서 저장되지 않습니다.",
             "options": "선택지",
+            "parentProperty": "상위 항목",
+            "partAdd": "하위 항목 추가",
+            "partLeave": "상위 항목에서 빼기",
+            "parts": "하위 항목",
+            "partsFold": "{name}의 하위 항목",
+            "partsHint": "행 안에 행을 넣습니다. 표와 리스트에서 접고 폅니다.",
+            "partsProperty": "하위 항목",
             "periodBack": "이전",
             "periodOn": "다음",
             "prefix": "번호 앞에 붙일 글자",
@@ -593,6 +606,7 @@
             "rowCount": "{count}행",
             "rowCountShown": "{total}행 가운데 {count}행",
             "rowCreate": "\"{name}\" 행 만들기",
+            "rowLinks": "행의 관계와 할 일",
             "rowNone": "맞는 행이 없습니다",
             "rowSearch": "행 찾기",
             "rowSearchOrCreate": "행을 찾거나 만들기",
@@ -644,6 +658,13 @@
                 "number": "숫자",
                 "ring": "고리"
             },
+            "shift": "날짜를 바꾸면",
+            "shiftOption": {
+                "keep_gaps": "같은 만큼 함께 옮기기",
+                "never": "기다리는 행은 그대로 두기",
+                "when_overlapping": "겹칠 때만 뒤로 옮기기"
+            },
+            "skipsWeekends": "주말에 시작하지 않기",
             "somebody": "다른 사람",
             "sortAdd": "정렬 추가",
             "sortAsc": "오름차순",
@@ -675,6 +696,12 @@
                 "todo": "시작 전"
             },
             "table": "표",
+            "taskDate": "기한",
+            "taskDateNone": "기한 없음",
+            "taskPerson": "맡은 사람",
+            "taskPersonNone": "모든 행이 내 일",
+            "tasksHint": "끝나지 않은 행을 사이드바의 내 할 일에 모읍니다.",
+            "tasksNeedStatus": "상태나 체크박스 속성을 먼저 만들어야 합니다.",
             "templateAdd": "새 템플릿",
             "templateDefault": "{name} 기본으로 쓰기",
             "templateFailed": "템플릿으로 만들지 못했습니다. 인터넷 연결을 확인하세요.",
@@ -732,7 +759,8 @@
                 "hidden_when_empty": "비어 있으면 숨기기",
                 "shown": "항상 보이기"
             },
-            "visibilityLabel": "행을 열었을 때"
+            "visibilityLabel": "행을 열었을 때",
+            "waitingProperty": "다음 할 일"
         },
         "deletedDatabase": "데이터베이스를 휴지통으로 옮겼습니다",
         "deletedFolder": "폴더를 휴지통으로 옮겼습니다",
@@ -1232,6 +1260,18 @@
         "weekStart": {
             "sunday": "일요일",
             "monday": "월요일"
+        },
+        "tasks": "내 할 일",
+        "tasksEmptyTitle": "할 일이 없습니다",
+        "tasksEmptyDescription": "데이터베이스에서 할 일로 정한 행 가운데 끝나지 않은 것이 여기에 모입니다.",
+        "taskFinish": "{name} 끝내기",
+        "taskDone": "{name}을(를) 끝냈습니다.",
+        "taskPeriod": {
+            "overdue": "지남",
+            "today": "오늘",
+            "soon": "다음 7일",
+            "later": "나중",
+            "undated": "기한 없음"
         }
     }
 }

@@ -15,6 +15,7 @@ import type {
     SortDirection,
 } from '@entities/memo/database/database.schema'
 import { parseValue } from '@entities/memo/database/parse-value'
+import type { RowLine } from '@entities/memo/database/row-tree'
 import { isWritten, readRowValue } from '@entities/memo/database/row-value'
 import type { MemoValue, MemoValueChanges } from '@entities/memo/database/value.schema'
 import { cn } from '@sharpening/core/lib/cn'
@@ -53,7 +54,11 @@ type DatabaseTableProps = {
     label: string
     source: MemoSource
     view: MemoView
-    rows: readonly MemoPage[]
+    lines: readonly RowLine[]
+    /** All rows, those that are folded away included. They count in what stands below the columns. */
+    countedRows: readonly MemoPage[]
+    /** Whether rows can be parts of others. */
+    isTree: boolean
     /** Nobody changes how the database is made, and the rows only show what they have when it is in the trash. */
     isLocked: boolean
     isReadOnly: boolean
@@ -67,6 +72,7 @@ type DatabaseTableProps = {
     onRowCreate: (values?: MemoValueChanges, title?: string) => string
     onRowOpen: (rowId: string) => void
     onRowsChoose: (rowIds: ReadonlySet<string>) => void
+    onRowToggle: (rowId: string) => void
     onSort: (propertyId: string, direction: SortDirection) => void
     onFilter: (propertyId: string) => void
     /** `undefined` for a property that makes no groups. */
@@ -107,7 +113,9 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     label,
     source,
     view,
-    rows,
+    lines,
+    countedRows,
+    isTree,
     isLocked,
     isReadOnly,
     openedRowId,
@@ -118,6 +126,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     onRowCreate,
     onRowOpen,
     onRowsChoose,
+    onRowToggle,
     onSort,
     onFilter,
     getGroupAction,
@@ -137,7 +146,9 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     const { writeCell } = useValueText()
     const { changeCell, changeCells } = useRowCommands()
     const { changeViewConfig, duplicateProperty, removeProperty } = useStructureCommands()
-    const { start, end } = useRowWindow(bodyRef, rows.length)
+    const { start, end } = useRowWindow(bodyRef, lines.length)
+
+    const rows = lines.map(({ page }) => page)
 
     const arranged = arrangeProperties(source, view)
     const columns = arranged.filter(({ shown }) => shown.isVisible)
@@ -230,6 +241,12 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
         const cell = active ?? firstCell
         if (cell === null) return
 
+        if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            event.preventDefault()
+            const isOpen = lines.find(({ page }) => page.id === cell.rowId)?.isOpen ?? null
+            if (isOpen !== null && isOpen === (event.key === 'ArrowLeft')) onRowToggle(cell.rowId)
+            return
+        }
         const step = getGridStep(event.key, event.metaKey || event.ctrlKey)
         if (step !== null) {
             event.preventDefault()
@@ -422,7 +439,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
         }
     }, [])
 
-    const renderCell = (page: MemoPage, rowIndex: number, property: MemoProperty, columnIndex: number) => {
+    const renderCell = ({ page, depth, isOpen }: RowLine, rowIndex: number, property: MemoProperty, columnIndex: number) => {
         const cell = { rowId: page.id, propertyId: property.id }
         const isActive = active !== null && isSameCell(active, cell)
         return (
@@ -439,6 +456,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                 editingText={editing !== null && isSameCell(editing.cell, cell) ? editing.text : undefined}
                 isLocked={isLocked}
                 isFrozen={columnIndex === 0}
+                branch={isTree && property.type === 'title' ? { depth, isOpen, onToggle: () => onRowToggle(page.id) } : null}
                 color={findColor(page, property.id) ?? findColor(page)}
                 hasFillHandle={!isReadOnly && bounds !== null && fillTo === null && rowIndex === bounds.bottom && columnIndex === bounds.end}
                 onPress={(event) => handleCellPress(event, cell)}
@@ -454,7 +472,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     return (
         <div className='flex w-max min-w-full shrink-0 flex-col'>
             <table
-                role='grid'
+                role={isTree ? 'treegrid' : 'grid'}
                 aria-label={label}
                 aria-rowcount={rows.length + HEAD_ROWS}
                 aria-colcount={columns.length + HEAD_COLUMNS}
@@ -521,11 +539,13 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                             <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: start * ROW_HEIGHT_PX }} className='p-0' />
                         </tr>
                     ) : null}
-                    {rows.slice(start, end).map((page, index) => (
+                    {lines.slice(start, end).map(({ page, depth, isOpen }, index) => (
                         <ActionContextMenu key={page.id} actions={listRowActions(page)}>
                             <tr
                                 data-row-id={page.id}
                                 aria-rowindex={start + index + HEAD_ROWS + 1}
+                                aria-level={isTree ? depth + 1 : undefined}
+                                aria-expanded={isOpen ?? undefined}
                                 className={page.id === openedRowId ? OPENED_ROW_CLASS : 'group/row'}>
                                 <td
                                     role='gridcell'
@@ -538,7 +558,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                                         onToggle={() => toggleRow(page.id)}
                                     />
                                 </td>
-                                {properties.map((property, columnIndex) => renderCell(page, start + index, property, columnIndex))}
+                                {properties.map((property, columnIndex) => renderCell({ page, depth, isOpen }, start + index, property, columnIndex))}
                             </tr>
                         </ActionContextMenu>
                     ))}
@@ -558,7 +578,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                                     className={cn('h-8 border-b border-border bg-background p-0', index === 0 && 'md:sticky md:start-9 md:z-10')}>
                                     <CalculationMenu
                                         property={property}
-                                        rows={rows}
+                                        rows={countedRows}
                                         chosen={calculations.find(({ propertyId }) => propertyId === property.id)?.function ?? null}
                                         isLocked={isLocked}
                                         onChoose={(name) => changeCalculation(property.id, name)}

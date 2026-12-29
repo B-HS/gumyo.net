@@ -3,9 +3,11 @@
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoProperty, OptionColor } from '@entities/memo/database/database.schema'
+import type { RowLine } from '@entities/memo/database/row-tree'
 import { readRowValue } from '@entities/memo/database/row-value'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { ValueView } from '@features/memo/database/value-view'
+import { BranchToggle } from '@features/memo/database-view/branch-toggle'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
@@ -14,17 +16,33 @@ import { usePageName } from '@features/memo/memo-store/use-page-name'
 
 type DatabaseListProps = {
     label: string
-    rows: readonly MemoPage[]
+    lines: readonly RowLine[]
+    /** Whether rows can be parts of others. */
+    isTree: boolean
     /** What stands at the end of a line. Narrow screens show it below the title. */
     properties: readonly MemoProperty[]
     openedRowId: string | null
     getRowHref: (rowId: string) => string
     listRowActions: (row: MemoPage) => readonly MemoAction[]
     findColor: (row: MemoPage) => OptionColor | null
+    onRowToggle: (rowId: string) => void
 }
 
+const DEPTH_STEP_PX = 20
+const EDGE_PX = 12
+
 /** The rows of a view as plain lines, which leaves the most room for titles. */
-export const DatabaseList: FC<DatabaseListProps> = ({ label, rows, properties, openedRowId, getRowHref, listRowActions, findColor }) => {
+export const DatabaseList: FC<DatabaseListProps> = ({
+    label,
+    lines,
+    isTree,
+    properties,
+    openedRowId,
+    getRowHref,
+    listRowActions,
+    findColor,
+    onRowToggle,
+}) => {
     const getName = usePageName()
 
     const renderValues = (page: MemoPage) =>
@@ -41,12 +59,17 @@ export const DatabaseList: FC<DatabaseListProps> = ({ label, rows, properties, o
 
     return (
         <ul aria-label={label} className='flex shrink-0 flex-col'>
-            {rows.map((page) => {
+            {lines.map(({ page, depth, isOpen }) => {
                 const color = findColor(page)
                 const isOpened = page.id === openedRowId
                 return (
                     <ActionContextMenu key={page.id} actions={listRowActions(page)}>
                         <li className='flex border-b border-border'>
+                            {isTree ? (
+                                <span style={{ paddingInlineStart: EDGE_PX + depth * DEPTH_STEP_PX }} className='flex h-10 shrink-0 items-center'>
+                                    <BranchToggle isOpen={isOpen} name={getName(page)} onToggle={() => onRowToggle(page.id)} />
+                                </span>
+                            ) : null}
                             <MemoLink
                                 href={getRowHref(page.id)}
                                 draggable={false}
@@ -55,6 +78,7 @@ export const DatabaseList: FC<DatabaseListProps> = ({ label, rows, properties, o
                                     'flex min-h-10 min-w-0 flex-1 flex-col justify-center gap-x-4 gap-y-1 px-4 py-2 text-xs transition-colors outline-none hover:bg-muted/40 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset md:flex-row md:items-center md:justify-between md:px-5',
                                     color !== null && ROW_COLOR_CLASS[color],
                                     isOpened && 'bg-foreground/8',
+                                    isTree && 'ps-1.5 md:ps-1.5',
                                 )}>
                                 <span
                                     className={cn(

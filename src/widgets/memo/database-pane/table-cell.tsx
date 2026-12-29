@@ -12,6 +12,7 @@ import { type EditStep, ValueEditor } from '@features/memo/database/value-editor
 import { ValueView } from '@features/memo/database/value-view'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { BranchToggle } from '@features/memo/database-view/branch-toggle'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 
@@ -31,6 +32,8 @@ type TableCellProps = {
     editingText: string | null | undefined
     isLocked: boolean
     isFrozen: boolean
+    /** Where the row stands among the ones that it is a part of. `null` in a table without parts, and in the cells after the title. */
+    branch: { depth: number; isOpen: boolean | null; onToggle: () => void } | null
     color: OptionColor | null
     /** The corner by which the chosen cells are drawn on over others. */
     hasFillHandle: boolean
@@ -42,6 +45,7 @@ type TableCellProps = {
     onEditEnd: (step: EditStep) => void
 }
 
+const DEPTH_STEP_PX = 20
 const WEB_ADDRESS = /^https?:\/\//i
 
 const getOutsideHref = (value: MemoValue | null) => {
@@ -66,6 +70,7 @@ export const TableCell: FC<TableCellProps> = ({
     editingText,
     isLocked,
     isFrozen,
+    branch,
     color,
     hasFillHandle,
     onPress,
@@ -110,7 +115,10 @@ export const TableCell: FC<TableCellProps> = ({
                 isActive && 'z-10 shadow-[inset_0_0_0_1px_var(--sp-foreground)] md:data-[frozen=true]:z-20',
             )}
             data-frozen={isFrozen}>
-            <div className={cn('flex min-w-0 items-center gap-1.5', property.type === 'number' && 'justify-end')}>
+            <div
+                style={branch === null ? undefined : { paddingInlineStart: branch.depth * DEPTH_STEP_PX }}
+                className={cn('flex min-w-0 items-center gap-1.5', property.type === 'number' && 'justify-end')}>
+                {branch === null ? null : <BranchToggle isOpen={branch.isOpen} name={getName(page)} onToggle={branch.onToggle} />}
                 {isTitle ? (
                     <MemoLink
                         href={href}

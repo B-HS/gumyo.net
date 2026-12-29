@@ -55,6 +55,7 @@ import { resolveView } from '@widgets/memo/memo-app/resolve-view'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { MemoDialogs } from '@widgets/memo/memo-dialogs/memo-dialogs.client'
 import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
+import { TasksPane } from '@widgets/memo/tasks-pane/tasks-pane.client'
 import { WebhookPane } from '@widgets/memo/webhooks-pane/webhook-pane.client'
 import { WebhooksPane } from '@widgets/memo/webhooks-pane/webhooks-pane.client'
 import { VersionPane } from '@widgets/memo/version-pane/version-pane.client'
@@ -125,7 +126,8 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         if (route.type === 'asks') return t('ask')
         if (route.type === 'ai-settings') return t('askSettings')
         if (view.type === 'tags') return getTagsTitle(view)
-        if (view.type === 'publications' || view.type === 'archive' || view.type === 'trash' || view.type === 'files') return t(view.type)
+        if (view.type === 'publications' || view.type === 'archive' || view.type === 'trash' || view.type === 'files' || view.type === 'tasks')
+            return t(view.type)
         return listFolder ? getName(listFolder) : t('allMemos')
     }
     const documentTitle = `${opened ? getName(row ?? opened) : getListTitle()} | ${SITE_NAME}`
@@ -189,6 +191,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
             return <HistoryPane key={historyPage.id} page={historyPage} view={view} selected={history ?? ''} onDialogOpen={setDialog} />
         if (view.type === 'files')
             return <FilesPane key={createListHref(view)} view={view} selectedId={pageId === null ? null : openedFileId} onDialogOpen={setDialog} />
+        if (view.type === 'tasks') return <TasksPane selectedId={pageId} />
         return <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
     }
 

@@ -37,6 +37,14 @@ export const listProperties = ({ properties }: MemoSource): readonly MemoPropert
 
 export const listDeletedProperties = ({ properties }: MemoSource): readonly MemoProperty[] => properties.filter(({ deletedAt }) => deletedAt !== null)
 
+/** The name itself, or with the first number that makes it one that no property has yet. */
+export const findFreeName = (source: MemoSource, name: string) => {
+    const taken = new Set(listProperties(source).map((property) => property.name))
+    if (!taken.has(name)) return name
+    const count = Array.from({ length: taken.size + 1 }, (_, index) => index + 2).find((number) => !taken.has(`${name} ${number}`))
+    return `${name} ${count ?? taken.size + 2}`
+}
+
 export type PropertyInView = { property: MemoProperty; shown: ShownProperty }
 
 /** Every property in the order of the view. The title is always there, and at the front unless the view says otherwise. */

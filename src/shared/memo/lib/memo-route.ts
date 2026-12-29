@@ -10,7 +10,10 @@ export type MemoFilesView = { type: 'files'; kind: string | null }
 export type MemoPagesView =
     { type: 'all' } | { type: 'archive' } | { type: 'publications' } | { type: 'trash' } | { type: 'folder'; folderId: string } | MemoTagsView
 
-export type MemoListView = MemoPagesView | MemoFilesView
+/** What is still to do in the databases whose rows are tasks. */
+export type MemoTasksView = { type: 'tasks' }
+
+export type MemoListView = MemoPagesView | MemoFilesView | MemoTasksView
 
 /**
  * `page` carries the list that it was opened from, or `null` when the address does not say.
@@ -33,6 +36,7 @@ const PUBLICATIONS_SEGMENT = 'publications'
 const TRASH_SEGMENT = 'trash'
 const TAGS_SEGMENT = 'tags'
 const FILES_SEGMENT = 'files'
+const TASKS_SEGMENT = 'tasks'
 const KIND_PARAM = 'kind'
 const FILE_PARAM = 'file'
 const TAG_PARAM = 'tag'
@@ -68,6 +72,7 @@ const parseView = (search: MemoSearch): MemoListView | null => {
     if (value === null || !ID_PATTERN.test(value)) return null
     if (isPlainSegment(value)) return { type: value }
     if (value === FILES_SEGMENT) return parseFilesView(search)
+    if (value === TASKS_SEGMENT) return { type: value }
     return value === TAGS_SEGMENT ? parseTagsView(search) : { type: 'folder', folderId: value }
 }
 
@@ -111,6 +116,7 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     const [segment, id, ...rest] = pathname.slice(APP_PATH.length + 1).split('/')
     if (rest.length > 0) return null
     if (id === undefined && segment === TAGS_SEGMENT) return { type: 'list', view: parseTagsView(search) }
+    if (id === undefined && segment === TASKS_SEGMENT) return { type: 'list', view: { type: segment } }
     if (id === undefined && segment === FILES_SEGMENT) return { type: 'list', view: parseFilesView(search) }
     if (id === undefined) return segment !== undefined && isPlainSegment(segment) ? { type: 'list', view: { type: segment } } : null
     if (!ID_PATTERN.test(id)) return null
