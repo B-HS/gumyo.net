@@ -23,6 +23,7 @@ const SERVER_ORIGIN = 'http://localhost:3000'
 const NOT_FOUND_PATH = '/sites'
 const NOT_FOUND_PATHS_WITH_NONCE = new Map([
     ['gumyo.net', '/sites/gumyo/not-found'],
+    ['memo.gumyo.net', '/sites/memo/not-found'],
     ['trend.gumyo.net', '/sites/trender/not-found'],
 ])
 
@@ -35,6 +36,7 @@ const HOME_PATHS = {
     'iidx.hyns.dev': '/sites/iidx-rank/ko',
     'keyboard.gumyo.net': '/sites/keyboard-studio',
     'luck.gumyo.net': '/sites/luck',
+    'memo.gumyo.net': '/sites/memo',
     'resume.gumyo.net': '/sites/resume',
     'photo.hyns.dev': '/sites/scan-cropper/en',
     'storage.gumyo.net': '/sites/storage',
@@ -51,6 +53,7 @@ const LOCAL_HOME_PATHS = {
     'iidx-rank.localhost:3000': '/sites/iidx-rank/ko',
     'keyboard-studio.localhost:3000': '/sites/keyboard-studio',
     'luck.localhost:3000': '/sites/luck',
+    'memo.localhost:3000': '/sites/memo',
     'resume.localhost:3000': '/sites/resume',
     'scan-cropper.localhost:3000': '/sites/scan-cropper/en',
     'storage.localhost:3000': '/sites/storage',
@@ -189,6 +192,7 @@ describe('로그인 API', () => {
         'calendar.gumyo.net',
         'gumyo.net',
         'mail.gumyo.net',
+        'memo.gumyo.net',
         'resume.gumyo.net',
         'rirekisyo.gumyo.net',
         'storage.gumyo.net',
@@ -209,6 +213,7 @@ describe('로그인 API', () => {
         'calendar.gumyo.net',
         'gumyo.net',
         'mail.gumyo.net',
+        'memo.gumyo.net',
         'resume.gumyo.net',
         'rirekisyo.gumyo.net',
         'storage.gumyo.net',
@@ -530,6 +535,7 @@ describe('로그인이 필요한 화면', () => {
     test.each([
         ['calendar.gumyo.net', '/calendar?month=2', '/login?next=%2Fcalendar%3Fmonth%3D2'],
         ['calendar.gumyo.net', '/calendar/x', '/login?next=%2Fcalendar%2Fx'],
+        ['memo.gumyo.net', '/app/p/1?in=all', '/login?next=%2Fapp%2Fp%2F1%3Fin%3Dall'],
         ['trip.gumyo.net', '/trips/3?tab=a', '/login?next=%2Ftrips%2F3%3Ftab%3Da'],
         ['trip.gumyo.net', '/settings', '/login?next=%2Fsettings'],
         ['trip.gumyo.net', '/en/settings/ai', '/en/login?next=%2Fen%2Fsettings%2Fai'],
@@ -620,6 +626,7 @@ describe('머리글', () => {
             'gumyo.net',
             'luck.gumyo.net',
             'mail.gumyo.net',
+            'memo.gumyo.net',
             'photo.hyns.dev',
             'storage.gumyo.net',
             'trend.gumyo.net',

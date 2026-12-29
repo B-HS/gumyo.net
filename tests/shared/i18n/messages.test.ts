@@ -5,8 +5,10 @@ import iidxRankJa from '@shared/iidx-rank/messages/ja.json'
 import iidxRankKo from '@shared/iidx-rank/messages/ko.json'
 import { SCAN_CROPPER_CATALOGS } from '@shared/scan-cropper/i18n/catalogs'
 import { STORAGE_CATALOGS } from '@shared/storage/i18n/catalogs'
+import { MEMO_CATALOGS } from '@shared/memo/i18n/catalogs'
 import mailEn from '@shared/mail/messages/en.json'
 import mailKo from '@shared/mail/messages/ko.json'
+import memoKo from '@shared/memo/messages/ko.json'
 import portfolioJa from '@shared/portfolio/messages/ja.json'
 import portfolioKo from '@shared/portfolio/messages/ko.json'
 import rbmsEn from '@shared/rbms/messages/en.json'
@@ -24,6 +26,7 @@ const CATALOGS = [
     ['common', COMMON_MESSAGES],
     ['iidx-rank', { ko: iidxRankKo, ja: iidxRankJa, en: iidxRankEn }],
     ['mail', { ko: mailKo, en: mailEn }],
+    ['memo', MEMO_CATALOGS],
     ['portfolio', { ko: portfolioKo, ja: portfolioJa }],
     ['rbms', { ko: rbmsKo, ja: rbmsJa, en: rbmsEn }],
     ['scan-cropper', SCAN_CROPPER_CATALOGS],
@@ -53,7 +56,7 @@ test.each(CATALOGS)('%s 에 빈 문구가 없고 영어와 일본어에 한글�
     expect(Object.values(translations).flatMap((messages) => listMessages(messages).filter(isMixed))).toEqual([])
 })
 
-const SITE_MESSAGES = [iidxRankKo, mailKo, portfolioKo, rbmsKo, scanCropperKo, storageKo, tripKo]
+const SITE_MESSAGES = [iidxRankKo, mailKo, memoKo, portfolioKo, rbmsKo, scanCropperKo, storageKo, tripKo]
 
 const listGroups = (messages: object) =>
     listMessages(messages).flatMap(([key]) => {

@@ -1,0 +1,120 @@
+'use client'
+
+import { useQuery } from '@tanstack/react-query'
+import { SquarePen } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { useSearchParams } from 'next/navigation'
+import { type FC, useEffect, useState } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
+import { sessionQueryOptions } from '@entities/auth/session.query'
+import type { SessionUser } from '@entities/auth/session.schema'
+import { useReloadOnViewerChange } from '@entities/auth/use-reload-on-viewer-change'
+import { AppShell } from '@features/app-shell/app-shell'
+import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
+import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { openHref } from '@features/memo/memo-link/open-href'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { SITES } from '@shared/constants/site'
+import { useMediaQuery } from '@shared/hooks/use-media-query'
+import { useSitePathname } from '@shared/hooks/use-site-pathname'
+import { APP_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
+import { createListHref, createPageHref, parseMemoRoute } from '@shared/memo/lib/memo-route'
+import { BarButton } from '@shared/ui/bar-button'
+import { BrandLink } from '@shared/ui/brand-link'
+import { PageBar } from '@shared/ui/page-bar'
+import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
+import { ListPane } from '@widgets/memo/list-pane/list-pane.client'
+import { MemoFooter } from '@widgets/memo/memo-app/memo-footer.client'
+import { resolveView } from '@widgets/memo/memo-app/resolve-view'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+import { MemoDialogs } from '@widgets/memo/memo-dialogs/memo-dialogs.client'
+import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
+
+type MemoShellProps = { user: SessionUser; defaultCollapsed: boolean }
+
+const TIGHT_MEDIA_QUERY = '(min-width: 48rem) and (max-width: 65.99rem)'
+const { name: SITE_NAME } = SITES.memo
+
+/** Sidebar, list and memo side by side. From 53rem all of them are there, from 48rem either the list or the memo, and below that one of the three. */
+export const MemoShell: FC<MemoShellProps> = ({ user, defaultCollapsed }) => {
+    const [dialog, setDialog] = useState<MemoDialog | null>(null)
+
+    const t = useTranslations('memo')
+    const pathname = useSitePathname()
+    const searchParams = useSearchParams()
+    const isTight = useMediaQuery(TIGHT_MEDIA_QUERY)
+    const { pages } = useMemoState()
+    const { createMemo } = useMemoCommands()
+    const getName = usePageName()
+
+    const route = parseMemoRoute(pathname, searchParams) ?? { type: 'home' }
+    const view = resolveView(route, pages)
+    const pageId = route.type === 'page' ? route.pageId : null
+    const page = pageId === null ? undefined : pages.get(pageId)
+    const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
+    const listTitle = listFolder ? getName(listFolder) : t(view.type === 'trash' ? 'trash' : 'allMemos')
+    const documentTitle = `${page ? getName(page) : listTitle} | ${SITE_NAME}`
+
+    const handleCreate = () => openHref(createPageHref(createMemo(null), { type: 'all' }))
+
+    useQuery(sessionQueryOptions())
+    useReloadOnViewerChange(user.id)
+
+    useEffect(() => {
+        document.title = documentTitle
+    }, [documentTitle])
+
+    return (
+        <AppShell
+            brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
+            nav={<MemoNav view={view} onDialogOpen={setDialog} />}
+            footer={<MemoFooter user={user} />}
+            labels={{
+                navigation: t('menuLabel'),
+                description: t('menuDescription'),
+                open: t('menuOpen'),
+                close: t('menuClose'),
+                expand: t('menuExpand'),
+                collapse: t('menuCollapse'),
+            }}
+            cookieName={SIDEBAR_COOKIE_NAME}
+            defaultCollapsed={defaultCollapsed}
+            isTight={isTight}>
+            <div className='flex min-w-0 flex-1 md:min-h-0'>
+                <section
+                    aria-label={t('folders')}
+                    data-slot='folder-screen'
+                    className={cn('min-w-0 flex-1 flex-col bg-sidebar text-sidebar-foreground md:hidden', route.type === 'home' ? 'flex' : 'hidden')}>
+                    <PageBar title={SITE_NAME} isSticky />
+                    <MemoNav view={null} onDialogOpen={setDialog} />
+                    <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
+                        <MemoFooter user={user} />
+                        <BarButton
+                            tone='primary'
+                            line='none'
+                            label={t('createMemo')}
+                            icon={<SquarePen />}
+                            className='min-w-28'
+                            onClick={handleCreate}
+                        />
+                    </div>
+                </section>
+                <div
+                    data-slot='list-column'
+                    className={cn(
+                        'min-w-0 flex-1 border-border md:min-h-0 min-[53rem]:flex min-[53rem]:w-context-panel min-[53rem]:flex-none min-[53rem]:border-e',
+                        route.type === 'list' && 'flex',
+                        route.type === 'home' && 'hidden md:flex',
+                        route.type === 'page' && 'hidden',
+                    )}>
+                    <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
+                </div>
+                <div data-slot='body-column' className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', route.type === 'page' ? 'flex' : 'hidden')}>
+                    <BodyPane view={view} pageId={pageId} onDialogOpen={setDialog} />
+                </div>
+            </div>
+            <MemoDialogs dialog={dialog} onClose={() => setDialog(null)} />
+        </AppShell>
+    )
+}

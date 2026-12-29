@@ -7,6 +7,7 @@ import { GET as getIidxRank } from '@app/sites/iidx-rank/robots.txt/route'
 import { GET as getKeyboardStudio } from '@app/sites/keyboard-studio/robots.txt/route'
 import { GET as getLuck } from '@app/sites/luck/robots.txt/route'
 import { GET as getMail } from '@app/sites/mail/robots.txt/route'
+import { GET as getMemo } from '@app/sites/memo/robots.txt/route'
 import { GET as getPortfolio } from '@app/sites/portfolio/robots.txt/route'
 import { GET as getRbms } from '@app/sites/rbms/robots.txt/route'
 import { GET as getResume } from '@app/sites/resume/robots.txt/route'
@@ -44,6 +45,7 @@ describe('사이트의 robots.txt', () => {
         ['keyboard-studio', getKeyboardStudio],
         ['luck', getLuck],
         ['mail', getMail],
+        ['memo', getMemo],
         ['rirekisyo', getRirekisyo],
         ['trender', getTrender],
     ])('sitemap 이 없는 %s 에는 Sitemap 줄이 없다', async (_site, get) => {
@@ -78,6 +80,7 @@ describe('사이트의 robots.txt', () => {
 
     test.each([
         ['mail', getMail],
+        ['memo', getMemo],
         ['rirekisyo', getRirekisyo],
         ['trender', getTrender],
     ])('%s 는 전체를 막고 Allow 를 적지 않는다', async (_site, get) => {

@@ -1,0 +1,78 @@
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
+import { IDBFactory } from 'fake-indexeddb'
+import { openIndexedMemoDatabase } from '@entities/memo/sync/indexed-memo-database'
+import type { MemoDatabase } from '@entities/memo/sync/memo-database'
+import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-database'
+import type { QueuedOperation } from '@entities/memo/sync/operation.type'
+import { createMemoPage } from '@tests/support/create-memo-page'
+
+const createQueued = (id: string, order: number): QueuedOperation => ({
+    id,
+    order,
+    changedAt: '2026-12-29T03:00:00.000Z',
+    operation: { type: 'page.trash', pageId: 'plan' },
+})
+
+const openInNewBrowser = () => {
+    globalThis.indexedDB = new IDBFactory()
+    return openIndexedMemoDatabase('memo-test')
+}
+
+afterEach(() => {
+    Reflect.deleteProperty(globalThis, 'indexedDB')
+})
+
+const databases: readonly (readonly [string, () => Promise<MemoDatabase>])[] = [
+    ['IndexedDB', openInNewBrowser],
+    ['the memory', async () => createMemoryMemoDatabase()],
+]
+
+describe.each(databases)('a database in %s', (_, open) => {
+    test('begins empty', async () => {
+        const database = await open()
+
+        expect(await database.readAll()).toEqual({ pages: [], queue: [], cursor: null })
+        expect(await database.readProgress()).toEqual({ queue: [], cursor: null })
+    })
+
+    test('returns the waiting changes in their order', async () => {
+        const database = await open()
+        await database.enqueue([createQueued('b', 2)])
+        await database.enqueue([createQueued('a', 3), createQueued('c', 1)])
+
+        expect((await database.readProgress()).queue.map(({ id }) => id)).toEqual(['c', 'b', 'a'])
+    })
+
+    test('stores an answer of the hub and drops what it has answered', async () => {
+        const database = await open()
+        await database.enqueue([createQueued('a', 1), createQueued('b', 2)])
+        await database.commit({
+            pages: [createMemoPage({ id: 'old' }), createMemoPage({ id: 'plan' })],
+            deletedPageIds: [],
+            cursor: null,
+            doneIds: [],
+        })
+        await database.commit({ pages: [createMemoPage({ id: 'plan', title: '계획' })], deletedPageIds: ['old'], cursor: '7', doneIds: ['a'] })
+
+        const { pages, queue } = await database.readAll()
+        expect(pages.map(({ id, title }) => [id, title])).toEqual([['plan', '계획']])
+        expect(queue.map(({ id }) => id)).toEqual(['b'])
+        expect((await database.readProgress()).cursor).toBe('7')
+    })
+})
+
+test('keeps everything in IndexedDB until the user signs out', async () => {
+    const database = await openInNewBrowser()
+    await database.enqueue([createQueued('a', 1)])
+    expect((await (await openIndexedMemoDatabase('memo-test')).readAll()).queue).toHaveLength(1)
+
+    await database.destroy()
+    expect((await (await openIndexedMemoDatabase('memo-test')).readAll()).queue).toHaveLength(0)
+})
+
+test('rejects where the browser has no IndexedDB', async () => {
+    const consoleError = spyOn(console, 'error').mockImplementation(() => undefined)
+
+    expect(openIndexedMemoDatabase('memo-test')).rejects.toBeInstanceOf(Error)
+    consoleError.mockRestore()
+})

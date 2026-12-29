@@ -1,0 +1,131 @@
+'use client'
+
+import { ArchiveRestore, Ellipsis, FileText, Star } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import type { FC, ReactNode } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
+import type { MemoPage } from '@entities/memo/page/page.schema'
+import { listWayUp } from '@entities/memo/page/page-tree'
+import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
+import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { MemoTime } from '@features/memo/memo-time/memo-time'
+import { TitleField } from '@features/memo/title-field/title-field'
+import { useToday } from '@shared/hooks/use-today'
+import { createListHref, createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
+import { ActionMenu } from '@shared/ui/action-menu'
+import { BarButton } from '@shared/ui/bar-button'
+import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { EmptyState } from '@shared/ui/empty-state'
+import { ListSkeleton } from '@shared/ui/list-skeleton'
+import { PageBarBack } from '@shared/ui/page-bar-back'
+import { PageBarTrail } from '@shared/ui/page-bar-trail'
+import { MemoBlocks } from '@widgets/memo/body-pane/memo-blocks.client'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
+
+type BodyPaneProps = { view: MemoListView; pageId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
+
+/** The memo that is open, or a word on why there is none. */
+export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
+    const t = useTranslations('memo')
+    const { status, isComplete, pages } = useMemoState()
+    const { rename, toggleFavorite, restore } = useMemoCommands()
+    const { listMemoActions } = usePageActions(onDialogOpen)
+    const getName = usePageName()
+    const today = useToday() ?? ''
+
+    const page = pageId === null ? undefined : pages.get(pageId)
+    const lead = (
+        <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
+            <PageBarBack variant='icon' href={createListHref(view)} label={t('backToList')} linkComponent={MemoLink} />
+        </div>
+    )
+
+    if (page === undefined) {
+        const isPending = status === 'loading' || (status === 'ready' && !isComplete)
+        const createNotice = (): ReactNode => {
+            if (pageId === null) return <EmptyState title={t('notChosenTitle')} description={t('notChosenDescription')} icon={<FileText />} />
+            if (isPending) return <ListSkeleton label={t('bodyLabel')} />
+            return <EmptyState title={t('memoUnknownTitle')} description={t('memoUnknownDescription')} icon={<FileText />} />
+        }
+
+        return (
+            <MemoPane label={t('bodyLabel')} lead={lead}>
+                {createNotice()}
+            </MemoPane>
+        )
+    }
+
+    const isTrashed = page.trashedAt !== null
+    const isFavorite = page.favoritePosition !== null
+    const canEdit = !isTrashed && !page.isReadOnly
+
+    const toCrumb = (crumb: MemoPage) => ({
+        label: getName(crumb),
+        href: crumb.kind === 'folder' ? createListHref({ type: 'folder', folderId: crumb.id }) : createPageHref(crumb.id, view),
+    })
+    const crumbs = isTrashed
+        ? [{ label: t('trash'), href: createListHref({ type: 'trash' }) }]
+        : listWayUp(pages, page.parentId).toReversed().map(toCrumb)
+
+    return (
+        <MemoPane
+            label={t('bodyLabel')}
+            lead={lead}
+            scrollKey={page.id}
+            trail={
+                <PageBarTrail label={t('bodyLabel')} items={[...crumbs, { label: getName(page) }]} linkComponent={MemoLink} className='max-md:flex' />
+            }
+            end={
+                isTrashed ? (
+                    <BarButton label={t('restore')} icon={<ArchiveRestore />} onClick={() => restore(page)} />
+                ) : (
+                    <>
+                        <BarIconButton
+                            isWide
+                            label={t(isFavorite ? 'favoriteRemove' : 'favoriteAdd')}
+                            onClick={() => toggleFavorite(page)}
+                            className={cn(isFavorite && 'text-foreground')}>
+                            <Star aria-hidden='true' className={cn(isFavorite && 'fill-current')} />
+                        </BarIconButton>
+                        <ActionMenu
+                            trigger={
+                                <BarIconButton isWide label={t('more')}>
+                                    <Ellipsis aria-hidden='true' />
+                                </BarIconButton>
+                            }
+                            items={listMemoActions(page)}
+                        />
+                    </>
+                )
+            }
+            status={
+                <p className='flex min-w-0 items-center gap-1.5 truncate text-2xs leading-normal text-muted-foreground'>
+                    {t('lastEdited')}
+                    <MemoTime value={page.updatedAt} today={today} />
+                </p>
+            }>
+            <article className='mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
+                <header className='flex flex-col gap-2'>
+                    {canEdit ? (
+                        <TitleField
+                            key={page.id}
+                            title={page.title}
+                            label={t('titleLabel')}
+                            placeholder={t('nameless')}
+                            isNew={page.seq === 0 && page.title === ''}
+                            onSave={(title) => rename(page, title)}
+                        />
+                    ) : (
+                        <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{getName(page)}</h1>
+                    )}
+                    <p className='text-2xs leading-normal text-muted-foreground'>{t(isTrashed ? 'trashNotice' : 'bodyReadOnly')}</p>
+                </header>
+                <MemoBlocks page={page} />
+            </article>
+        </MemoPane>
+    )
+}

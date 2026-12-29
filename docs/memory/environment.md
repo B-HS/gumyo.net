@@ -15,7 +15,7 @@
 
 | 이름 | 쓰임 | 비웠을 때 |
 | --- | --- | --- |
-| `NEXT_PUBLIC_HUB_API_URL` | 브라우저가 hub 를 부르는 주소. gumyo, mail, storage, trender 의 CSP 에도 들어간다 | 개발은 `http://localhost:9999`. 운영은 그 주소를 쓰는 요청이 500 이다. 이 네 사이트는 모든 주소가 500 이다 |
+| `NEXT_PUBLIC_HUB_API_URL` | 브라우저가 hub 를 부르는 주소. gumyo, mail, memo, storage, trender 의 CSP 에도 들어간다 | 개발은 `http://localhost:9999`. 운영은 그 주소를 쓰는 요청이 500 이다. 이 다섯 사이트는 모든 주소가 500 이다 |
 | `HUB_API_URL` | 서버가 hub 를 부르는 주소. 운영에서는 방문자의 주소 머리글을 덮어쓰는 프록시를 거치지 않는 내부 주소를 넣는다. 거치면 모든 방문자가 hub 의 요청 한도 하나를 나눠 쓴다 | 위의 공개 주소 |
 | `NEXT_PUBLIC_HUB_UPLOAD_URL` | 파일을 바로 받는 주소. storage 의 올리기와 CSP, mail 의 본문 정화가 쓴다. hub 가 직접 받으므로 비워 둔다 | hub 의 공개 주소 |
 | `<접두사>_SITE_URL` | 시험 호스트의 주소. `BLOG_`, `CALENDAR_`, `GUMYO_`, `MAIL_`, `RBMS_`, `RESUME_`, `RIREKISYO_`, `STORAGE_`, `TRENDER_` 가 읽고 `TRIP_` 은 개발에서만 읽는다. 서버를 띄울 때 한 번 읽고, 빌드할 때 만드는 응답에는 빌드할 때의 값이 들어간다 | 운영 주소. 운영에는 넣지 않는다 |

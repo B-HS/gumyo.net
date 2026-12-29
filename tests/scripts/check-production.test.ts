@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
-import { findProductionProblems, PRODUCTION_URLS } from '@scripts/check-production'
-import { SITES } from '@shared/constants/site'
+import { findProductionProblems, PRODUCTION_URLS, SITES_NOT_OPEN } from '@scripts/check-production'
+import { SITE_IDS, SITES } from '@shared/constants/site'
 
 const NOW = new Date('2027-01-01T00:00:00Z')
 const URL_A = 'https://a.example.test/'
@@ -25,8 +25,8 @@ const createProbe = (answers: Record<string, (number | Error)[]>, certificateEnd
     }
 }
 
-test('첫 화면이 있는 사이트와 상태 주소를 모두 본다', () => {
-    const origins = Object.values(SITES).map(({ origin }) => origin)
+test('열린 사이트 가운데 첫 화면이 있는 것과 상태 주소를 모두 본다', () => {
+    const origins = SITE_IDS.filter((site) => !SITES_NOT_OPEN.includes(site)).map((site) => SITES[site].origin)
 
     expect(PRODUCTION_URLS).toHaveLength(origins.length + 1)
     for (const origin of origins) expect(PRODUCTION_URLS.some((url) => url.startsWith(`${origin}/`))).toBe(true)

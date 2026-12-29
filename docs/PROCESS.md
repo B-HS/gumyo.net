@@ -1,6 +1,6 @@
 # 진행 상황
 
-최종 갱신: 2026-12-27. 이어서 작업할 때는 [HANDOFF.md](./HANDOFF.md) 를 먼저 읽는다. 고칠 문제는 [알려진 문제](./quality-assurance/known-issues.md), 배포 전후에 볼 것은 [검증 문서](./quality-assurance/verification.md)에 있다.
+최종 갱신: 2026-12-29. 이어서 작업할 때는 [HANDOFF.md](./HANDOFF.md) 를 먼저 읽는다. 고칠 문제는 [알려진 문제](./quality-assurance/known-issues.md), 배포 전후에 볼 것은 [검증 문서](./quality-assurance/verification.md)에 있다.
 
 앱을 이 레포로 옮긴 일, Sharpening 적용, hub 와 로컬에서 연동한 일(1~3절)은 끝나서 [이력](./history/2026-12-23-monorepo-migration.md)으로 옮겼다. 남은 항목은 아래 "확인과 전환" 에 있다.
 
@@ -179,7 +179,16 @@ hub:
 - [x] 화면 그림을 지금의 화면으로 새로 찍고 b-hub 는 구성도로 교체
 - [x] 옛 주소를 합친 프로젝트로 이동, 두 언어의 화면과 PDF 확인
 
-## 6. 나중에 정할 것
+## 6. memo (2026-12-29 시작)
+
+계정마다 쓰는 메모장이다. 화면은 2026-12-29 에 승인받은 시안을 따르고, 순서는 hub 의 문서가 정한다. [사이트 문서](./memory/sites/memo.md)
+
+- [x] W1. 사이트, 로그인, 틀, 사이드바, 목록, 폴더와 메모의 만들기와 옮기기, 기기 저장과 대기열
+- [ ] 도메인을 연다: DNS, 인증서, nginx 의 `server_name`. 연 뒤에 `scripts/check-production.ts` 의 `SITES_NOT_OPEN` 에서 뺀다
+- [ ] W2. 본문 편집기
+- [ ] 1단계가 끝나면 관리자가 아닌 사람에게도 연다
+
+## 7. 나중에 정할 것
 
 - Sharpening 소스를 이 레포로 옮길지 여부
 - TypeScript 의 `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noImplicitOverride` 를 켤지. 합치기 전에는 luck 만 켰고, 전체에 켜면 calendar, keyboard-studio, trip 에서 오류가 났다
