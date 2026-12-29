@@ -19,6 +19,8 @@ export const MEMO_QUERY_KEY = {
     THREADS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'threads', pageId] as const,
     THREADS_OF: (pageId: string, state: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'threads', pageId, state] as const,
     THREAD: (threadId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'thread', threadId] as const,
+    /** The buttons and automations of a page. */
+    AUTOMATIONS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'automations', pageId] as const,
     WEBHOOKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'webhooks'] as const,
     /** What was sent to a webhook. */
     DELIVERIES: (webhookId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'deliveries', webhookId] as const,

@@ -1,8 +1,10 @@
 import type { MemoSourceMap } from '@entities/memo/database/database-parts'
+import type { MemoSource } from '@entities/memo/database/database.schema'
 
 /** The name or the id of a property, where a formula reads one. */
 const PROPERTY_CALL = /(\bprop\(\s*)"((?:[^"\\]|\\.)*)"/g
 const QUOTED = /["\\]/g
+const ESCAPED = /\\(.)/g
 /** What the user is writing right before the caret. */
 const WORD_BEFORE_CARET = /[\p{L}\p{N}_]*$/u
 
@@ -14,6 +16,15 @@ export const nameProperties = (expression: string, sources: MemoSourceMap) => {
     return expression.replaceAll(PROPERTY_CALL, (call, start: string, id: string) => {
         const name = names.get(id)
         return name === undefined ? call : `${start}"${name.replaceAll(QUOTED, '\\$&')}"`
+    })
+}
+
+/** Keeps a formula from breaking once a property gets another name. For what the hub stores just as it comes. */
+export const identifyProperties = (expression: string, { properties }: MemoSource) => {
+    const ids = new Map(properties.filter(({ deletedAt }) => deletedAt === null).map(({ id, name }) => [name.toLowerCase(), id] as const))
+    return expression.replaceAll(PROPERTY_CALL, (call, start: string, name: string) => {
+        const id = ids.get(name.replaceAll(ESCAPED, '$1').toLowerCase())
+        return id === undefined ? call : `${start}"${id}"`
     })
 }
 

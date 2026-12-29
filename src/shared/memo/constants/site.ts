@@ -8,6 +8,8 @@ export const WEBHOOKS_PATH = '/app/settings/webhooks'
 export const INVITE_PATH = '/app/invite'
 /** Stands before the id of somebody who is mentioned. Nothing opens there. */
 export const USER_PATH = '/app/u/'
+/** A button in a text. Nothing opens there. */
+export const BUTTON_PATH = '/app/b/'
 export const ASK_PATH = '/app/ask'
 export const AI_SETTINGS_PATH = '/app/settings/ai'
 export const LOGIN_PATH = '/login'

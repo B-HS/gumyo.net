@@ -29,6 +29,7 @@ import { applyOperations } from '@entities/memo/sync/apply-operations'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
 import { listTags } from '@entities/memo/tag/tag-list'
 import type { MemoOperation } from '@entities/memo/sync/operation.type'
+import type { Automation } from '@entities/memo/automation/automation.schema'
 import type { MemoThread } from '@entities/memo/comment/comment.schema'
 import { type Webhook, type WebhookDelivery, webhookSchema } from '@entities/memo/webhook/webhook.schema'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
@@ -39,6 +40,7 @@ import { createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoView } from '@tests/support/create-memo-source'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createFakeMemoAccess, type FakeReceived } from '@tests/support/fake-memo-access'
+import { createFakeMemoAutomations } from '@tests/support/fake-memo-automations'
 import { createFakeMemoComments } from '@tests/support/fake-memo-comments'
 import { createFakeMemoDevices } from '@tests/support/fake-memo-devices'
 import { createFakeMemoNotifications, type FakeNotification } from '@tests/support/fake-memo-notifications'
@@ -70,6 +72,7 @@ type FakeMemoHubOptions = {
     deliveries?: readonly WebhookDelivery[]
     /** What people say about pages. */
     threads?: readonly MemoThread[]
+    automations?: readonly Automation[]
     /** The AIs that the user has connected. */
     providers?: readonly AiProvider[]
     asks?: readonly FakeAsk[]
@@ -154,6 +157,7 @@ export const setUpFakeMemoHub = ({
     webhooks: firstWebhooks = [],
     deliveries: firstDeliveries = [],
     threads = [],
+    automations: firstAutomations = [],
     providers: firstProviders = [],
     asks: firstAsks = [],
     index: firstIndex = NO_INDEX,
@@ -517,6 +521,9 @@ export const setUpFakeMemoHub = ({
     const quickNotes: unknown[] = []
     const devices = createFakeMemoDevices(firstDevices)
     const notifications = createFakeMemoNotifications({ notifications: firstNotifications, schedules })
+    const automations = createFakeMemoAutomations(firstAutomations, (sourceId) => structure.sources.get(sourceId)?.databaseId)
+    /** What was put into a text without an editor. */
+    const insertions: { pageId: string; body: unknown }[] = []
     const vault = createFakeMemoVault()
     const settingsChanges: unknown[] = []
     const settings: { value: MemoSettings } = { value: DEFAULT_MEMO_SETTINGS }
@@ -679,6 +686,7 @@ export const setUpFakeMemoHub = ({
             return createDataResponse({ heardBy: 0 })
         }
         if (pathname.startsWith('/api/memo/threads/')) return talk.answerThread(pathname.slice('/api/memo/threads/'.length), method, body)
+        if (pathname.startsWith('/api/memo/automations')) return automations.answer(pathname.slice('/api/memo/automations'.length), method, body)
         if (pathname.startsWith('/api/memo/comments/')) return talk.answerComment(pathname.slice('/api/memo/comments/'.length), method, body)
         if (pathname.startsWith('/api/memo/access-requests/')) return sharing.answerRequest(pathname.split('/').at(-1) ?? '', body)
         if (pathname === '/api/memo/pages/import') return importPages(body)
@@ -752,8 +760,12 @@ export const setUpFakeMemoHub = ({
                 return convertFolder(pageId)
             case 'publication':
                 return answerPublication(pageId, method, body)
+            case 'automations':
+                return automations.answerPage(pageId)
             case 'blocks':
-                return createDataResponse(blocks[pageId] ?? [])
+                if (method !== 'POST') return createDataResponse(blocks[pageId] ?? [])
+                insertions.push({ pageId, body })
+                return createDataResponse({ revision: 1, seq: hub.seq, blockIds: [] })
             case 'lock':
             case 'unlock':
                 return answerLocked(pageId, part, method, body, headers)
@@ -803,6 +815,8 @@ export const setUpFakeMemoHub = ({
         calls,
         sharing,
         talk,
+        automations,
+        insertions,
         structure,
         vault,
         transfer,

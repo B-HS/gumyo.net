@@ -97,6 +97,30 @@
         cursor: default;
     }
 
+    .memo-body a[href^='/app/b/']:not(.memo-apart a) {
+        display: inline-block;
+        border: 1px solid var(--sp-border);
+        background: var(--sp-background);
+        padding: 0.125rem 0.625rem;
+        color: var(--sp-foreground);
+        font-size: var(--sp-text-xs);
+        font-weight: 500;
+        line-height: 1.25rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 150ms;
+    }
+
+    .memo-body a[href^='/app/b/']:hover:not(.memo-apart a) {
+        background: var(--sp-muted);
+        text-decoration: none;
+    }
+
+    .memo-body .memo-button-busy {
+        opacity: 0.4;
+        cursor: progress;
+    }
+
     .memo-body .memo-thread {
         background: color-mix(in oklab, var(--sp-signal) 16%, transparent);
         cursor: pointer;

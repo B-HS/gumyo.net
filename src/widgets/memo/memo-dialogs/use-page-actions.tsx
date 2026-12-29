@@ -2,6 +2,7 @@
 
 import {
     Archive,
+    CirclePlay,
     ArchiveRestore,
     Bookmark,
     Copy,
@@ -109,6 +110,14 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         onSelect: () => onDialogOpen({ type: 'share', page, tab: 'web' }),
     })
 
+    /** The buttons in the text of a memo. */
+    const createButtonsAction = (page: MemoPage): MemoAction => ({
+        key: 'buttons',
+        label: t('automation.buttons'),
+        icon: <CirclePlay />,
+        onSelect: () => onDialogOpen({ type: 'automations', page }),
+    })
+
     const createExportAction = (root: MemoPage): MemoAction => ({
         key: 'export',
         label: t('transfer.export'),
@@ -177,6 +186,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
                           icon: <Bookmark />,
                           onSelect: () => onDialogOpen({ type: 'keep-version', pageId: page.id }),
                       },
+                      createButtonsAction(page),
                   ]
                 : []),
             { key: 'copy-markdown', label: t('markdownCopy'), icon: <Copy />, onSelect: () => void copyMarkdown(page) },

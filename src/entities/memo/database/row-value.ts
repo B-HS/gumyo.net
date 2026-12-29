@@ -3,7 +3,7 @@ import type { MemoMade, MemoValue, MemoValueChanges } from '@entities/memo/datab
 import type { MemoPage } from '@entities/memo/page/page.schema'
 
 /** The page itself knows these, or the hub works them out. Nobody writes them. */
-const READ_TYPES: readonly PropertyType[] = ['rollup', 'formula', 'unique_id', 'created_time', 'created_by', 'edited_time', 'edited_by']
+const READ_TYPES: readonly PropertyType[] = ['rollup', 'formula', 'unique_id', 'created_time', 'created_by', 'edited_time', 'edited_by', 'button']
 
 const LIST_SEPARATOR = ', '
 

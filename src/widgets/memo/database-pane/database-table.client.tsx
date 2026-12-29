@@ -35,6 +35,7 @@ import {
 } from '@features/memo/database/grid-range'
 import { readGridText, writeGridText } from '@features/memo/database/grid-text'
 import { useMe } from '@features/memo/database/use-me'
+import { useButtons } from '@features/memo/automation/buttons-context'
 import { usePeople } from '@features/memo/people/people-context'
 import { type CellChange, useRowCommands } from '@features/memo/database/use-row-commands'
 import { ROW_HEIGHT_PX, useRowWindow } from '@features/memo/database/use-row-window'
@@ -144,6 +145,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     const t = useTranslations('memo')
     const me = useMe()
     const people = usePeople()
+    const { press } = useButtons()
     const getName = usePageName()
     const { writeCell } = useValueText()
     const { changeCell, changeCells } = useRowCommands()
@@ -205,6 +207,14 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
         }
         if (property.type !== 'person' || me === null || people.length > 0) return false
         changeCell(page, property, value === null ? { person: [me] } : null)
+        return true
+    }
+
+    /** What Enter does on a cell with a button. */
+    const pressButton = ({ rowId, propertyId }: GridCell) => {
+        const automationId = findProperty(propertyId)?.config.automationId
+        if (automationId === undefined) return false
+        press({ automationId, pageId: source.databaseId, rowId })
         return true
     }
 
@@ -276,7 +286,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
         if (isReadOnly) return
         if (event.key === 'Enter' || event.key === 'F2' || event.key === ' ') {
             event.preventDefault()
-            if (!toggle(cell)) edit(cell)
+            if (!pressButton(cell) && !toggle(cell)) edit(cell)
             return
         }
         if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -458,6 +468,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                 shouldFocus={hasFocus}
                 editingText={editing !== null && isSameCell(editing.cell, cell) ? editing.text : undefined}
                 isLocked={isLocked}
+                isReadOnly={isReadOnly}
                 isFrozen={columnIndex === 0}
                 branch={isTree && property.type === 'title' ? { depth, isOpen, onToggle: () => onRowToggle(page.id) } : null}
                 color={findColor(page, property.id) ?? findColor(page)}
