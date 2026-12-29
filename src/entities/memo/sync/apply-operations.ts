@@ -70,11 +70,21 @@ const listRestored = (pages: MemoPageMap, page: MemoPage) => {
         .map((other) => ({ ...other, trashedAt: null, expiresAt: null, trashRootId: null, ...(other.id === page.id ? { parentId } : {}) }))
 }
 
+/** The new page, and the rows on the other side of its relations. */
+const listCreated = (pages: MemoPageMap, sources: MemoSourceMap, page: MemoPage): readonly MemoPage[] => {
+    const related = Object.entries(page.values).flatMap(([id, value]) =>
+        'relation' in value ? [[id, { add: value.relation, remove: [] }] as const] : [],
+    )
+    if (related.length === 0) return [page]
+    const values = Object.fromEntries(Object.entries(page.values).filter(([, value]) => !('relation' in value)))
+    return changeRelations(new Map([...pages, [page.id, { ...page, values }]]), sources, page, Object.fromEntries(related))
+}
+
 const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperation, sources: MemoSourceMap): readonly MemoPage[] => {
     if (operation.type === 'page.create') {
         if (pages.has(operation.page.id)) return []
         const page = createPage(operation, changedAt)
-        if (!isGone(pages, page.parentId)) return [page]
+        if (!isGone(pages, page.parentId)) return listCreated(pages, sources, page)
         const parentId = findNotesFolder(pages)?.id ?? null
         return [{ ...page, parentId, position: createLastPosition(pages, parentId) }]
     }

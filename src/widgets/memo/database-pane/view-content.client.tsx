@@ -8,12 +8,15 @@ import { listVisibleProperties } from '@entities/memo/database/database-parts'
 import type { MemoGroupKey, MemoProperty, MemoSource, MemoView, SortDirection } from '@entities/memo/database/database.schema'
 import type { RowContext } from '@entities/memo/database/row-filter'
 import { canGroup, createGroupValue } from '@entities/memo/database/row-group'
+import { createBlockerReader } from '@entities/memo/database/row-dependencies'
 import { canMoveBars, findDateSource } from '@entities/memo/database/row-bars'
 import type { RowGroup } from '@entities/memo/database/row-group'
 import { isWritten } from '@entities/memo/database/row-value'
+import { createRowLines, findParentProperty } from '@entities/memo/database/row-tree'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import { createColorFinder, getSorts, type ViewGrouping, type ViewRows } from '@entities/memo/database/view-rows'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { useFoldedRows } from '@features/memo/database-view/use-folded-rows'
 import { useGroupName } from '@features/memo/database-view/use-group-name'
 import { useViewChoice } from '@features/memo/database-view/use-view-choice'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
@@ -81,10 +84,12 @@ export const ViewContent: FC<ViewContentProps> = ({
     const getGroupName = useGroupName()
     const { changeSorts } = useViewChoice()
     const { changeViewConfig } = useStructureCommands()
+    const { foldedIds, toggle } = useFoldedRows()
 
     const label = t(`database.viewType.${view.type}`)
     const isTable = view.type === 'table'
     const dates = findDateSource(source, view)
+    const parentProperty = findParentProperty(source)
     const properties = listVisibleProperties(source, view).flatMap(({ property }) => (property.type === 'title' ? [] : [property]))
     const findColor = createColorFinder(view, context)
 
@@ -106,11 +111,17 @@ export const ViewContent: FC<ViewContentProps> = ({
 
     const renderCards = (rows: readonly MemoPage[], name: string, key: MemoGroupKey) => {
         const limit = limits.get(key) ?? ROWS_STEP
-        const parts = { label: name, rows: rows.slice(0, limit), properties, openedRowId, getRowHref, listRowActions, findColor }
+        const isGallery = view.type === 'gallery'
+        const lines = createRowLines(rows, isGallery ? null : parentProperty, foldedIds)
+        const parts = { label: name, properties, openedRowId, getRowHref, listRowActions, findColor }
         return (
             <>
-                {view.type === 'gallery' ? <DatabaseGallery {...parts} card={view.config.card} /> : <DatabaseList {...parts} />}
-                <MoreRowsButton count={rows.length - limit} onPress={() => setLimits(new Map([...limits, [key, limit + ROWS_STEP]]))} />
+                {isGallery ? (
+                    <DatabaseGallery {...parts} rows={rows.slice(0, limit)} card={view.config.card} />
+                ) : (
+                    <DatabaseList {...parts} lines={lines.slice(0, limit)} isTree={parentProperty !== null} onRowToggle={toggle} />
+                )}
+                <MoreRowsButton count={lines.length - limit} onPress={() => setLimits(new Map([...limits, [key, limit + ROWS_STEP]]))} />
             </>
         )
     }
@@ -122,7 +133,9 @@ export const ViewContent: FC<ViewContentProps> = ({
                 label={name}
                 source={source}
                 view={view}
-                rows={rows}
+                lines={createRowLines(rows, parentProperty, foldedIds)}
+                countedRows={rows}
+                isTree={parentProperty !== null}
                 isLocked={isLocked}
                 isReadOnly={isReadOnly}
                 openedRowId={openedRowId}
@@ -133,6 +146,7 @@ export const ViewContent: FC<ViewContentProps> = ({
                 onRowCreate={(own, title) => onRowCreate({ ...values, ...own }, title)}
                 onRowOpen={onRowOpen}
                 onRowsChoose={onRowsChoose}
+                onRowToggle={toggle}
                 onSort={sort}
                 onFilter={onFilter}
                 getGroupAction={getGroupAction}
@@ -176,6 +190,7 @@ export const ViewContent: FC<ViewContentProps> = ({
             return (
                 <DatabaseTimeline
                     {...parts}
+                    readBlockers={createBlockerReader(source)}
                     groups={shown.groups}
                     renderGroupHead={renderGroupHead}
                     scale={view.config.scale}

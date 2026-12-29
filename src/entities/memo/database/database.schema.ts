@@ -124,6 +124,20 @@ const propertiesSchema = z
     .array(propertySchema.nullable().catch(null))
     .transform((properties): readonly MemoProperty[] => properties.filter((property) => property !== null))
 
+/** What the hub does with the rows that wait for one whose dates have changed. */
+export const SHIFTS = ['never', 'when_overlapping', 'keep_gaps'] as const
+
+/** `relationId` leads to the rows that have to be done before. */
+const dependenciesSchema = z.object({
+    relationId: z.string(),
+    dateId: z.string(),
+    shift: z.enum(SHIFTS).default('never'),
+    skipsWeekends: z.boolean().default(false),
+})
+
+/** What makes the rows of a source tasks. With `personId` only the rows that name the user are theirs. */
+const tasksSchema = z.object({ statusId: z.string(), dateId: z.string().nullish(), personId: z.string().nullish() })
+
 /** A change replaces all of it, so what the app does not know is kept. */
 const sourceSettingsSchema = z.looseObject({
     layout: z.record(z.string(), z.enum(VISIBILITIES).catch('shown')).catch({}),
@@ -134,6 +148,10 @@ const sourceSettingsSchema = z.looseObject({
         .record(z.string(), z.record(z.string(), z.enum(TEMPLATE_FILLINGS)))
         .optional()
         .catch(undefined),
+    /** The relation that leads from a row to the one that it is a part of. */
+    parentId: z.string().nullish().catch(undefined),
+    dependencies: dependenciesSchema.nullish().catch(undefined),
+    tasks: tasksSchema.nullish().catch(undefined),
 })
 
 export const memoSourceSchema = z.object({
@@ -260,6 +278,8 @@ export type MemoScale = (typeof SCALES)[number]
 export type OptionColor = (typeof OPTION_COLORS)[number]
 export type StatusGroup = (typeof STATUS_GROUPS)[number]
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
+export type SourceDependencies = z.output<typeof dependenciesSchema>
+export type SourceTasks = z.output<typeof tasksSchema>
 export type TemplateFilling = (typeof TEMPLATE_FILLINGS)[number]
 export type PropertyVisibility = (typeof VISIBILITIES)[number]
 export type ViewType = (typeof VIEW_TYPES)[number]

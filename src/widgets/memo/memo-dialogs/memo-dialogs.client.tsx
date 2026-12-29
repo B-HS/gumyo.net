@@ -22,6 +22,7 @@ import {
     RenameAskDialog,
 } from '@widgets/memo/memo-dialogs/ask-dialogs.client'
 import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDialog } from '@widgets/memo/memo-dialogs/database-dialogs.client'
+import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
@@ -106,6 +107,7 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
         const source = sources.get(dialog.source.id) ?? dialog.source
         return <TemplatesDialog source={source} viewId={dialog.viewId} onOpenChange={handleOpenChange} />
     }
+    if (dialog.type === 'row-links') return <RowLinksDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
     if (dialog.type === 'import-csv') return <CsvDialog source={dialog.source} onOpenChange={handleOpenChange} />
     if (dialog.type === 'sources') return <SourcesDialog database={dialog.database} onOpenChange={handleOpenChange} />
 

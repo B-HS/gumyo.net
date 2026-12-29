@@ -25,6 +25,7 @@ export type MemoDialog =
     /** `viewId` is the one that stays on the screen while a template is open. */
     | { type: 'templates'; source: MemoSource; viewId: string }
     | { type: 'import-csv'; source: MemoSource }
+    | { type: 'row-links'; source: MemoSource }
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
     | { type: 'publish'; page: MemoPage }

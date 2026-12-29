@@ -1,12 +1,20 @@
 'use client'
 
-import { Palette, Settings2 } from 'lucide-react'
+import { Palette, Settings2, Workflow } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useId, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
-import { CARD_SIZES, type MemoCard, type MemoGrouping, type MemoProperty, type MemoView, VIEW_TYPES } from '@entities/memo/database/database.schema'
+import {
+    CARD_SIZES,
+    type MemoCard,
+    type MemoGrouping,
+    type MemoProperty,
+    type MemoSource,
+    type MemoView,
+    VIEW_TYPES,
+} from '@entities/memo/database/database.schema'
 import { type DateSource, getTimelineScale, listDateProperties, TIMELINE_SCALE_NAMES } from '@entities/memo/database/row-bars'
 import { canGroup, listGroupWays } from '@entities/memo/database/row-group'
 import type { ViewGrouping } from '@entities/memo/database/view-rows'
@@ -20,6 +28,7 @@ import { SwitchField } from '@shared/ui/switch-field'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type ViewSettingsMenuProps = {
+    source: MemoSource
     view: MemoView
     properties: readonly MemoProperty[]
     grouping: ViewGrouping | null
@@ -27,7 +36,7 @@ type ViewSettingsMenuProps = {
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
-type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen'> & { onColorsOpen: () => void }
+type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen' | 'source'> & { onColorsOpen: () => void; onLinksOpen: () => void }
 
 const DEFAULT_CARD: MemoCard = { picture: 'none', size: 'medium', isFitted: false, hasColoredColumns: false }
 const NOTHING = ''
@@ -210,7 +219,7 @@ const DateFields: FC<Pick<SettingsFormProps, 'view' | 'properties'> & { dates: D
     )
 }
 
-const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, dates, onColorsOpen }) => {
+const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, dates, onColorsOpen, onLinksOpen }) => {
     const t = useTranslations('memo')
     const { changeView } = useStructureCommands()
 
@@ -239,16 +248,25 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, dates
                 {view.type === 'calendar' || view.type === 'timeline' ? <DateFields view={view} properties={properties} dates={dates} /> : null}
                 {view.type === 'calendar' ? null : <GroupFields view={view} properties={properties} grouping={grouping} />}
             </div>
-            <Button type='button' variant='ghost' size='bar-sm' onClick={onColorsOpen} className='h-9 w-full shrink-0 justify-start px-3'>
+            <Button
+                type='button'
+                variant='ghost'
+                size='bar-sm'
+                onClick={onColorsOpen}
+                className='h-9 w-full shrink-0 justify-start border-b border-border px-3'>
                 <Palette aria-hidden='true' />
                 {t('database.colorsCount', { count: view.config.colors?.length ?? 0 })}
+            </Button>
+            <Button type='button' variant='ghost' size='bar-sm' onClick={onLinksOpen} className='h-9 w-full shrink-0 justify-start px-3'>
+                <Workflow aria-hidden='true' />
+                {t('database.rowLinks')}
             </Button>
         </>
     )
 }
 
 /** How a view looks: as a table, a board, a list or a gallery, and what goes together in it. */
-export const ViewSettingsMenu: FC<ViewSettingsMenuProps> = ({ onDialogOpen, ...props }) => {
+export const ViewSettingsMenu: FC<ViewSettingsMenuProps> = ({ source, onDialogOpen, ...props }) => {
     const [isOpen, setIsOpen] = useState(false)
     const t = useTranslations('memo')
 
@@ -275,6 +293,10 @@ export const ViewSettingsMenu: FC<ViewSettingsMenuProps> = ({ onDialogOpen, ...p
                     onColorsOpen={() => {
                         setIsOpen(false)
                         onDialogOpen({ type: 'view-colors', view: props.view, properties: props.properties })
+                    }}
+                    onLinksOpen={() => {
+                        setIsOpen(false)
+                        onDialogOpen({ type: 'row-links', source })
                     }}
                 />
             </PopoverContent>

@@ -1,15 +1,17 @@
 'use client'
 
-import { ArchiveRestore, Database, Ellipsis, FileDown, FileUp, PanelRight, Star, Trash2 } from 'lucide-react'
+import { ArchiveRestore, CornerDownRight, CornerLeftUp, Database, Ellipsis, FileDown, FileUp, PanelRight, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { listRows, listTemplates, listViews } from '@entities/memo/database/database-parts'
 import { findDateSource } from '@entities/memo/database/row-bars'
+import { findParentProperty, readParentId } from '@entities/memo/database/row-tree'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import { createFittingValues, findGrouping, listViewRows } from '@entities/memo/database/view-rows'
 import { listWayUp } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { useFoldedRows } from '@features/memo/database-view/use-folded-rows'
 import { useRowContext } from '@features/memo/database-view/use-row-context'
 import { useRowCommands } from '@features/memo/database/use-row-commands'
 import { useCsv } from '@features/memo/database/use-csv'
@@ -67,7 +69,8 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const t = useTranslations('memo')
     const { pages, sources, views: allViews, connection } = useMemoState()
     const { rename, toggleFavorite, restore, toggleReadOnly } = useMemoCommands()
-    const { createRow, removeRows } = useRowCommands()
+    const { createRow, changeCell, removeRows } = useRowCommands()
+    const { unfold } = useFoldedRows()
     const { createRowOf } = useTemplateCommands()
     const { downloadCsv } = useCsv()
     const { listDatabaseActions, listTrashActions } = usePageActions(onDialogOpen)
@@ -118,11 +121,40 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
         if (gone.some(({ id }) => id === rowId)) openHref(createDatabaseHref(database.id, view?.id ?? null), 'replaceState')
     }
 
+    const listPartActions = (row: MemoPage): readonly MemoAction[] => {
+        const parentProperty = source === undefined ? null : findParentProperty(source)
+        if (parentProperty === null) return []
+        const hasParent = readParentId(row, parentProperty) !== null
+        return [
+            {
+                key: 'add-part',
+                label: t('database.partAdd'),
+                icon: <CornerDownRight />,
+                onSelect: () => {
+                    const id = addRow({ [parentProperty.id]: { relation: [row.id] } })
+                    unfold(row.id)
+                    openRow(id)
+                },
+            },
+            ...(hasParent
+                ? [
+                      {
+                          key: 'leave-parent',
+                          label: t('database.partLeave'),
+                          icon: <CornerLeftUp />,
+                          onSelect: () => changeCell(row, parentProperty, null),
+                      },
+                  ]
+                : []),
+        ]
+    }
+
     const listRowActions = (row: MemoPage): readonly MemoAction[] => [
         { key: 'open', label: t('database.openRow'), icon: <PanelRight />, onSelect: () => openRow(row.id) },
         ...(isTrashed
             ? []
             : [
+                  ...listPartActions(row),
                   {
                       key: 'remove',
                       label: t('remove'),
@@ -303,6 +335,7 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                         {isLocked ? null : (
                             <>
                                 <ViewSettingsMenu
+                                    source={source}
                                     view={view}
                                     properties={context.properties}
                                     grouping={grouping}

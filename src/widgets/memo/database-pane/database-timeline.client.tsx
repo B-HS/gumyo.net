@@ -14,6 +14,7 @@ import {
     readRowBar,
     TIMELINE_SCALES,
 } from '@entities/memo/database/row-bars'
+import { isTooSoon } from '@entities/memo/database/row-dependencies'
 import type { RowGroup } from '@entities/memo/database/row-group'
 import { addMonthsToDateOnly, findFirstDay } from '@entities/memo/database/row-period'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -24,6 +25,7 @@ import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { addDaysToDateOnly, countDaysBetweenDateOnly, formatDateOnly, formatDateOnlyRange, fromDateOnly } from '@shared/lib/date-only'
+import { DependencyArrows } from '@widgets/memo/database-pane/dependency-arrows'
 import { PeriodBar } from '@widgets/memo/database-pane/period-bar'
 import { RowBarLink } from '@widgets/memo/database-pane/row-bar-link'
 
@@ -42,6 +44,8 @@ type DatabaseTimelineProps = {
     getRowHref: (rowId: string) => string
     listRowActions: (row: MemoPage) => readonly MemoAction[]
     findColor: (row: MemoPage) => OptionColor | null
+    /** The ids of the rows that have to be done before a row. `null` when the rows do not wait for each other. */
+    readBlockers: ((row: MemoPage) => readonly string[]) | null
 }
 
 const VIEWPORT_SELECTOR = '[data-slot=virtual-scroll-viewport]'
@@ -67,6 +71,7 @@ export const DatabaseTimeline: FC<DatabaseTimelineProps> = ({
     getRowHref,
     listRowActions,
     findColor,
+    readBlockers,
 }) => {
     const { today, weekStartsOn } = useMemoCalendar()
     const trackRef = useRef<HTMLDivElement>(null)
@@ -153,6 +158,28 @@ export const DatabaseTimeline: FC<DatabaseTimelineProps> = ({
         )
     }
 
+    /** The first line of every row that is drawn. The heads of groups are as high as rows. */
+    const shownIds =
+        groups === null
+            ? rows.map(({ id }) => id)
+            : groups.flatMap((group) => [null, ...(renderGroupHead(group).isOpen ? group.rows.map(({ id }) => id) : [])])
+    const findBar = (page: MemoPage | undefined) => {
+        const stored = page === undefined ? null : readRowBar(page, dates)
+        return stored === null ? null : preview(stored)
+    }
+
+    const renderArrows = (page: MemoPage) => {
+        const bar = readBlockers === null ? null : findBar(page)
+        if (readBlockers === null || bar === null || !isInside(bar.from)) return null
+        const sources = readBlockers(page).flatMap((id) => {
+            const blocker = findBar(rows.find((other) => other.id === id))
+            const at = shownIds.indexOf(id)
+            if (blocker === null || at < 0 || !isInside(blocker.to)) return []
+            return [{ id, end: getOffset(blocker.to) + dayWidth, line: at, isTooSoon: isTooSoon(bar, blocker) }]
+        })
+        return sources.length === 0 ? null : <DependencyArrows sources={sources} start={getOffset(bar.from)} line={shownIds.indexOf(page.id)} />
+    }
+
     const renderRow = (page: MemoPage, key: string) => (
         <li key={key} className='flex h-9 border-b border-border'>
             {hasTitles ? (
@@ -168,6 +195,7 @@ export const DatabaseTimeline: FC<DatabaseTimelineProps> = ({
                 </span>
             ) : null}
             <span className='relative block shrink-0' style={{ width }}>
+                {renderArrows(page)}
                 {renderBar(page)}
             </span>
         </li>

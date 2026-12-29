@@ -7,6 +7,7 @@ import {
     FolderPlus,
     Globe,
     Hash,
+    ListTodo,
     Paperclip,
     Search,
     SlidersHorizontal,
@@ -17,12 +18,14 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
+import { hasTasks, listTasks } from '@entities/memo/database/task-list'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
 import { getPageHref } from '@entities/memo/page/page-href'
 import { countPagesByFolder, createFolderRows, groupPlacesByParent, isDatabase, listSmartFolders } from '@entities/memo/page/page-tree'
 import { countTaggedPages, listTags } from '@entities/memo/tag/tag-list'
 import { SidebarNavLink } from '@features/app-shell/sidebar-nav-link'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
+import { useMe } from '@features/memo/database/use-me'
 import { FolderTree } from '@features/memo/folder-tree/folder-tree'
 import { useOpenFolders } from '@features/memo/folder-tree/use-open-folders'
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
@@ -48,6 +51,7 @@ type MemoNavProps = {
 }
 
 const FILES_VIEW: MemoListView = { type: 'files', kind: null }
+const TASKS_VIEW: MemoListView = { type: 'tasks' }
 const ALL_VIEW: MemoPagesView = { type: 'all' }
 const ARCHIVE_VIEW: MemoPagesView = { type: 'archive' }
 const PUBLICATIONS_VIEW: MemoPagesView = { type: 'publications' }
@@ -58,7 +62,8 @@ const TAG_LIMIT = 6
 export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialogOpen }) => {
     const t = useTranslations('memo')
     const { isCollapsed } = useAppSidebar()
-    const { pages } = useMemoState()
+    const { pages, sources } = useMemoState()
+    const me = useMe()
     const { isOpen, toggle } = useOpenFolders()
     const { listFolderActions, listDatabaseActions, listSmartFolderActions, listTagActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
@@ -97,6 +102,16 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                     isActive={isActive(ALL_VIEW)}
                     linkComponent={MemoLink}
                 />
+                {hasTasks(sources) ? (
+                    <SidebarNavLink
+                        href={createListHref(TASKS_VIEW)}
+                        label={t('tasks')}
+                        icon={<ListTodo />}
+                        trailing={listTasks(pages, sources, me).length}
+                        isActive={isActive(TASKS_VIEW)}
+                        linkComponent={MemoLink}
+                    />
+                ) : null}
                 <SidebarNavLink
                     href={createListHref(FILES_VIEW)}
                     label={t('files')}

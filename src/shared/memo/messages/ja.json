@@ -273,6 +273,7 @@
             "barLonger": "終わりを1日延ばす",
             "barShorter": "終わりを1日縮める",
             "barSooner": "1日早める",
+            "blockerProperty": "先にやること",
             "boardEmptyDescription": "ステータスか選択プロパティを追加すると、選択肢ごとに列ができます。",
             "boardEmptyTitle": "列に分けるプロパティがありません",
             "boardMoveTo": "移動: {name}",
@@ -390,6 +391,9 @@
                 "short": "12月29日",
                 "year_month_day": "2026.12.29"
             },
+            "dependencies": "先に終えるべき行",
+            "dependenciesHint": "タイムラインで矢印でつなぎます。",
+            "dependenciesNeedDate": "先に日付プロパティを作ってください。",
             "drag": "{name}を移動",
             "dragCancelled": "移動しませんでした。{total}件中{position}番目です。",
             "dragDropped": "{total}件中{position}番目に置きました。",
@@ -461,6 +465,8 @@
             "lastView": "最後のビューは削除できません。",
             "layout": "レイアウト",
             "limit": "これ以上追加できません。上限に達しました。",
+            "linkNew": "新しいプロパティで作る",
+            "linkNone": "使わない",
             "lock": "構造をロック",
             "locked": "ロックされたデータベースです。ロックを解除して変更してください。",
             "lockedNotice": "構造がロックされています。値は変更できます。",
@@ -536,6 +542,13 @@
             "optionSearchOrCreate": "検索または作成",
             "optionTwice": "同じ名前があるため保存されません。",
             "options": "選択肢",
+            "parentProperty": "親項目",
+            "partAdd": "サブ項目を追加",
+            "partLeave": "親項目から外す",
+            "parts": "サブ項目",
+            "partsFold": "{name}のサブ項目",
+            "partsHint": "行の中に行を入れます。表とリストで折りたためます。",
+            "partsProperty": "サブ項目",
             "periodBack": "前へ",
             "periodOn": "次へ",
             "prefix": "番号の前の文字",
@@ -593,6 +606,7 @@
             "rowCount": "{count}行",
             "rowCountShown": "{total}行中{count}行",
             "rowCreate": "「{name}」の行を作成",
+            "rowLinks": "行の関係とタスク",
             "rowNone": "一致する行がありません",
             "rowSearch": "行を検索",
             "rowSearchOrCreate": "行を検索または作成",
@@ -644,6 +658,13 @@
                 "number": "数値",
                 "ring": "リング"
             },
+            "shift": "日付を変えたとき",
+            "shiftOption": {
+                "keep_gaps": "同じだけ一緒に移す",
+                "never": "待っている行はそのまま",
+                "when_overlapping": "重なるときだけ後ろへ移す"
+            },
+            "skipsWeekends": "週末に始めない",
             "somebody": "ほかのユーザー",
             "sortAdd": "並べ替えを追加",
             "sortAsc": "昇順",
@@ -675,6 +696,12 @@
                 "todo": "未着手"
             },
             "table": "表",
+            "taskDate": "期限",
+            "taskDateNone": "期限なし",
+            "taskPerson": "担当者",
+            "taskPersonNone": "すべての行が自分のタスク",
+            "tasksHint": "終わっていない行をサイドバーの自分のタスクに集めます。",
+            "tasksNeedStatus": "先にステータスかチェックボックスのプロパティを作ってください。",
             "templateAdd": "新しいテンプレート",
             "templateDefault": "{name}を既定にする",
             "templateFailed": "テンプレートから作成できませんでした。接続を確認してください。",
@@ -732,7 +759,8 @@
                 "hidden_when_empty": "空のときは非表示",
                 "shown": "常に表示"
             },
-            "visibilityLabel": "行を開いたとき"
+            "visibilityLabel": "行を開いたとき",
+            "waitingProperty": "次にやること"
         },
         "deletedDatabase": "データベースをゴミ箱に移しました",
         "deletedFolder": "フォルダーをゴミ箱に移しました",
@@ -1232,6 +1260,18 @@
         "weekStart": {
             "sunday": "日曜日",
             "monday": "月曜日"
+        },
+        "tasks": "自分のタスク",
+        "tasksEmptyTitle": "タスクはありません",
+        "tasksEmptyDescription": "データベースでタスクに決めた行のうち、終わっていないものがここに集まります。",
+        "taskFinish": "{name}を終える",
+        "taskDone": "{name}を終えました。",
+        "taskPeriod": {
+            "overdue": "期限切れ",
+            "today": "今日",
+            "soon": "次の7日間",
+            "later": "あとで",
+            "undated": "期限なし"
         }
     }
 }
