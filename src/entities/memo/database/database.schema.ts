@@ -31,7 +31,9 @@ export const NUMBER_UNITS = ['plain', 'with_commas', 'percent', 'won', 'dollar',
 export const NUMBER_SHAPES = ['number', 'bar', 'ring'] as const
 export const DAY_FORMATS = ['full', 'short', 'year_month_day', 'month_day_year', 'day_month_year', 'relative'] as const
 export const TIME_FORMATS = ['twelve_hours', 'twenty_four_hours', 'hidden'] as const
-export const VIEW_TYPES = ['table', 'board', 'list', 'gallery', 'calendar', 'timeline', 'chart'] as const
+export const VIEW_TYPES = ['table', 'board', 'list', 'gallery', 'calendar', 'timeline', 'chart', 'dashboard'] as const
+/** The views that show the rows of a source. */
+export const SOURCE_VIEW_TYPES = VIEW_TYPES.filter((type) => type !== 'dashboard')
 export const GROUP_WAYS = ['value', 'status_group', 'letter', 'week', 'month', 'year'] as const
 export const SCALES = ['hours', 'day', 'week', 'two_weeks', 'month', 'quarter', 'year'] as const
 export const CARD_PICTURES = ['none', 'cover', 'content', 'property'] as const
@@ -62,7 +64,8 @@ export const CALCULATION_FUNCTIONS = [
 export const CHART_TYPES = ['column', 'bar', 'line', 'donut', 'number'] as const
 export const CHART_STACKS = ['normal', 'percent', 'side_by_side'] as const
 export const CHART_SORTS = ['group', 'ascending', 'descending'] as const
-export const CHART_HEIGHTS = ['small', 'medium', 'large'] as const
+/** How high a chart is, or a row of a dashboard. */
+export const VIEW_HEIGHTS = ['small', 'medium', 'large'] as const
 /** What a rollup can make of the rows that a relation leads to. Counting for each group is only for views. */
 export const ROLLUP_FUNCTIONS = ['show_original', 'show_unique', ...CALCULATION_FUNCTIONS] as const
 /** How the page of a row shows a property. */
@@ -236,7 +239,7 @@ export const chartSchema = z.looseObject({
     value: calculationSchema.nullish().catch(null),
     stack: z.enum(CHART_STACKS).catch('normal').default('normal'),
     sort: z.enum(CHART_SORTS).catch('group').default('group'),
-    height: z.enum(CHART_HEIGHTS).catch('medium').default('medium'),
+    height: z.enum(VIEW_HEIGHTS).catch('medium').default('medium'),
     /** Whether every group also has what came before it. */
     isCumulative: z.boolean().default(false),
     isSmooth: z.boolean().default(false),
@@ -252,6 +255,24 @@ export const chartSchema = z.looseObject({
     max: z.number().nullish().catch(null),
     lines: z.array(referenceLineSchema).readonly().catch([]).default([]),
     caption: z.string().default(''),
+})
+
+/** Several views at once. Each of them belongs to the dashboard and names it as its block. */
+const dashboardSchema = z.object({
+    rows: z
+        .array(
+            z.object({
+                height: z.enum(VIEW_HEIGHTS).catch('medium').default('medium'),
+                widgets: z.array(z.object({ viewId: z.string(), width: z.number().int().positive() })).readonly(),
+            }),
+        )
+        .readonly()
+        .default([]),
+    /** What has to be true in every view of a source. */
+    filters: z
+        .array(z.object({ sourceId: z.string(), filter: memoRowFilterSchema }))
+        .readonly()
+        .default([]),
 })
 
 /** A change replaces all of it, so what the app does not know is kept. */
@@ -274,6 +295,7 @@ const viewConfigSchema = z.looseObject({
     hasTable: z.boolean().optional().catch(undefined),
     card: cardSchema.optional().catch(undefined),
     chart: chartSchema.optional().catch(undefined),
+    dashboard: dashboardSchema.optional().catch(undefined),
 })
 
 /** What the user has chosen only for themselves. It takes the place of what the view says. */
@@ -317,6 +339,7 @@ export type RollupFunction = (typeof ROLLUP_FUNCTIONS)[number]
 export type MemoColorRule = z.output<typeof colorRuleSchema>
 export type MemoCard = z.output<typeof cardSchema>
 export type MemoChart = z.output<typeof chartSchema>
+export type MemoDashboard = z.output<typeof dashboardSchema>
 export type ChartLine = z.output<typeof referenceLineSchema>
 export type ChartType = (typeof CHART_TYPES)[number]
 export type MemoScale = (typeof SCALES)[number]
@@ -327,4 +350,5 @@ export type SourceDependencies = z.output<typeof dependenciesSchema>
 export type SourceTasks = z.output<typeof tasksSchema>
 export type TemplateFilling = (typeof TEMPLATE_FILLINGS)[number]
 export type PropertyVisibility = (typeof VISIBILITIES)[number]
+export type SourceViewType = (typeof SOURCE_VIEW_TYPES)[number]
 export type ViewType = (typeof VIEW_TYPES)[number]

@@ -5,6 +5,7 @@ import type { ChartProps } from '@features/memo/chart/chart-drawing.type'
 type DonutChartProps = ChartProps & { total: string; writeShare: (share: number) => string }
 
 const SIZE_CLASS = { small: 'size-36', medium: 'size-52', large: 'size-72' } as const
+const TOTAL_CLASS = { small: 'text-sm', medium: 'text-xl', large: 'text-2xl' } as const
 const VIEW_SIZE = 42
 const CENTER = VIEW_SIZE / 2
 const WHOLE = 100
@@ -44,7 +45,11 @@ export const DonutChart: FC<DonutChartProps> = ({ drawing: { chart, groups, labe
                         )
                     })}
                 </svg>
-                <span className='pointer-events-none absolute inset-0 flex items-center justify-center text-xl leading-none font-semibold'>
+                <span
+                    className={cn(
+                        'pointer-events-none absolute inset-0 flex items-center justify-center leading-none font-semibold',
+                        TOTAL_CLASS[chart.height],
+                    )}>
                     {total}
                 </span>
             </div>

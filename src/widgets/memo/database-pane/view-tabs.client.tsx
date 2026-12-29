@@ -4,13 +4,15 @@ import { ArrowLeft, ArrowRight, ChevronDown, Copy, PencilLine, Plus, Trash2 } fr
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-import { type MemoView, VIEW_TYPES, type ViewType } from '@entities/memo/database/database.schema'
+import { listSources } from '@entities/memo/database/database-parts'
+import { type MemoView, SOURCE_VIEW_TYPES, VIEW_TYPES, type ViewType } from '@entities/memo/database/database.schema'
 import { createPositionBetween } from '@entities/memo/page/page-position'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useViewName } from '@features/memo/database/use-view-name'
 import { ViewIcon } from '@features/memo/database-view/view-icon'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BAR_CELL_STATE_CLASS } from '@shared/ui/bar-cell-class.constant'
@@ -30,6 +32,7 @@ type ViewTabsProps = {
 /** The views of a database side by side. The one that is shown has a menu. */
 export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onSelect, onDialogOpen }) => {
     const t = useTranslations('memo')
+    const { sources } = useMemoState()
     const getViewName = useViewName()
     const { addView, changeView, duplicateView, removeView } = useStructureCommands()
 
@@ -46,15 +49,17 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onSelec
         changeView(selected, { position: createPositionBetween(after?.position ?? null, before?.position ?? null) })
 
     const handleAdd = async (type: ViewType) => {
-        if (selected.sourceId === null) return
-        const { pageId, sourceId, blockId } = selected
-        open(await addView({ pageId, sourceId, name: '', type, ...(blockId === null ? {} : { blockId }) }))
+        const { pageId, blockId } = selected
+        const sourceId = selected.sourceId ?? listSources(sources, pageId)[0]?.id
+        const place = { pageId, name: '', type, ...(blockId === null ? {} : { blockId }) }
+        if (type === 'dashboard') open(await addView(place))
+        else if (sourceId !== undefined) open(await addView({ ...place, sourceId }))
     }
 
     /** Goes to a neighbor first, so that the first view does not show in between. */
     const handleRemove = () => {
         open(views[index + 1] ?? views[index - 1] ?? null)
-        void removeView(selected.id)
+        void removeView(selected)
     }
 
     const items: readonly ActionMenuItem[] = [
@@ -64,7 +69,7 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onSelec
             icon: <PencilLine />,
             onSelect: () => onDialogOpen({ type: 'rename-view', view: selected, name: getViewName(selected) }),
         },
-        { key: 'duplicate', label: t('database.viewDuplicate'), icon: <Copy />, onSelect: () => void duplicateView(selected.id).then(open) },
+        { key: 'duplicate', label: t('database.viewDuplicate'), icon: <Copy />, onSelect: () => void duplicateView(selected).then(open) },
         ...(index > 0
             ? [{ key: 'back', label: t('database.columnBack'), icon: <ArrowLeft />, onSelect: () => move(views[index - 2], views[index - 1]) }]
             : []),
@@ -122,7 +127,7 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onSelec
                             <Plus aria-hidden='true' />
                         </BarIconButton>
                     }
-                    items={VIEW_TYPES.map((type) => ({
+                    items={(selected.blockId === null ? VIEW_TYPES : SOURCE_VIEW_TYPES).map((type) => ({
                         key: type,
                         label: t(`database.viewType.${type}`),
                         icon: <ViewIcon type={type} />,

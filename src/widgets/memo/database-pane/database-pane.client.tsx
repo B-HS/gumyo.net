@@ -1,6 +1,7 @@
 'use client'
 
 import { ArchiveRestore, Ellipsis, FileDown, FileUp, Star } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
@@ -40,6 +41,9 @@ type DatabasePaneProps = {
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
+/** Few databases have one, so its code only comes when it is wanted. */
+const DashboardPane = dynamic(() => import('@widgets/memo/database-pane/dashboard-pane.client').then((module) => module.DashboardPane))
+
 /** A database with its views. A row opens beside it. */
 export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, onDialogOpen }) => {
     const t = useTranslations('memo')
@@ -56,13 +60,14 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
 
     const views = listViews(allViews, sources, database.id)
     const view = views.find(({ id }) => id === viewId) ?? views[0]
+    const leaveRow = () => openHref(createDatabaseHref(database.id, view?.id ?? null), 'replaceState')
     const state = useShownView({
         view,
         isLocked,
         isReadOnly,
         rowId,
         getRowHref: (id) => createDatabaseHref(database.id, view?.id ?? null, id),
-        onRowLeave: () => openHref(createDatabaseHref(database.id, view?.id ?? null), 'replaceState'),
+        onRowLeave: leaveRow,
     })
     const { stored } = state
 
@@ -167,9 +172,24 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                     <p className='text-2xs leading-normal text-muted-foreground'>{t('database.lockedNotice')}</p>
                 ) : null}
             </header>
-            <ViewToolbar state={state} views={views} onDialogOpen={onDialogOpen} />
-            <ViewBody state={state} onDialogOpen={onDialogOpen} />
-            <ViewFoot state={state} onDialogOpen={onDialogOpen} className='max-md:sticky max-md:bottom-0 max-md:z-20' />
+            {view?.type === 'dashboard' ? (
+                <DashboardPane
+                    key={view.id}
+                    dashboard={view}
+                    views={views}
+                    isLocked={isLocked}
+                    isReadOnly={isReadOnly}
+                    rowId={rowId}
+                    onRowLeave={leaveRow}
+                    onDialogOpen={onDialogOpen}
+                />
+            ) : (
+                <>
+                    <ViewToolbar state={state} views={views} onDialogOpen={onDialogOpen} />
+                    <ViewBody state={state} onDialogOpen={onDialogOpen} />
+                    <ViewFoot state={state} onDialogOpen={onDialogOpen} className='max-md:sticky max-md:bottom-0 max-md:z-20' />
+                </>
+            )}
         </section>
     )
 }

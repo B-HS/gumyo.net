@@ -758,7 +758,8 @@
                 "list": "리스트",
                 "table": "표",
                 "timeline": "타임라인",
-                "chart": "차트"
+                "chart": "차트",
+                "dashboard": "대시보드"
             },
             "views": "보기",
             "visibility": {
@@ -1945,6 +1946,45 @@
             "lineColor": "선의 색",
             "lineAdd": "기준선 추가",
             "lineRemove": "{position}번째 기준선 지우기"
+        },
+        "dashboard": {
+            "add": "칸 더하기",
+            "addDescription": "대시보드에 함께 보일 것을 하나 더합니다.",
+            "addSubmit": "더하기",
+            "name": "이름",
+            "nameHint": "비우면 보기의 종류를 이름으로 씁니다.",
+            "source": "어디의 행",
+            "count": "칸 {count}개",
+            "emptyTitle": "아직 비어 있습니다",
+            "emptyDescription": "표와 차트, 캘린더를 한 화면에 모아 둘 수 있습니다.",
+            "filter": "{name}에 함께 쓰는 조건",
+            "conditions": "모든 칸에 함께 쓰는 조건",
+            "edit": "{name}에 보일 것 고르기",
+            "drag": "{name} 옮기기",
+            "dragOver": "{name} 자리",
+            "dragDropped": "{name} 자리로 옮겼습니다.",
+            "step": {
+                "back": "앞으로 옮기기",
+                "on": "뒤로 옮기기",
+                "up": "줄을 위로",
+                "down": "줄을 아래로"
+            },
+            "remove": "칸 지우기",
+            "size": "크기",
+            "width": "폭",
+            "widthHint": "한 줄은 12칸입니다. 자리가 모자라면 다음 줄로 갑니다.",
+            "widthOption": {
+                "3": "4분의 1",
+                "4": "3분의 1",
+                "5": "12분의 5",
+                "6": "절반",
+                "7": "12분의 7",
+                "8": "3분의 2",
+                "9": "4분의 3",
+                "12": "전체"
+            },
+            "widthOther": "12칸 가운데 {width}칸",
+            "height": "줄의 높이"
         }
     }
 }

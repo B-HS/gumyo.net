@@ -6,7 +6,7 @@ import { type FC, type RefObject, useId, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
 import { getChart } from '@entities/memo/database/chart'
-import { CHART_HEIGHTS, type ChartLine, type ChartType, type MemoChart, type MemoView, OPTION_COLORS } from '@entities/memo/database/database.schema'
+import { type ChartLine, type ChartType, type MemoChart, type MemoView, OPTION_COLORS, VIEW_HEIGHTS } from '@entities/memo/database/database.schema'
 import { OPTION_COLOR_CLASS } from '@features/memo/database/option-color.constant'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { DialogForm } from '@shared/ui/dialog-form'
@@ -83,7 +83,7 @@ const ChartStyleForm: FC<ChartStyleDialogProps & { firstRef: RefObject<HTMLSelec
                         <OptionSelect
                             ref={firstRef}
                             id={`${id}-height`}
-                            options={CHART_HEIGHTS.map((height) => ({ value: height, label: t(`database.cardSizeOption.${height}`) }))}
+                            options={VIEW_HEIGHTS.map((height) => ({ value: height, label: t(`database.cardSizeOption.${height}`) }))}
                             value={draft.height}
                             onValueChange={(height) => change({ height })}
                         />
