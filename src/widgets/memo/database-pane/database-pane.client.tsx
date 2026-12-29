@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { listRows, listViews } from '@entities/memo/database/database-parts'
+import { findDateSource } from '@entities/memo/database/row-bars'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import { createFittingValues, findGrouping, listViewRows } from '@entities/memo/database/view-rows'
 import { listWayUp } from '@entities/memo/page/page-tree'
@@ -257,7 +258,13 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                         <SortMenu view={view} properties={context.properties} />
                         {isLocked ? null : (
                             <>
-                                <ViewSettingsMenu view={view} properties={context.properties} grouping={grouping} onDialogOpen={onDialogOpen} />
+                                <ViewSettingsMenu
+                                    view={view}
+                                    properties={context.properties}
+                                    grouping={grouping}
+                                    dates={findDateSource(source, view)}
+                                    onDialogOpen={onDialogOpen}
+                                />
                                 <PropertiesMenu source={source} view={view} onDialogOpen={onDialogOpen} />
                             </>
                         )}

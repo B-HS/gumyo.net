@@ -3,7 +3,9 @@ import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { MemoView } from '@entities/memo/database/database.schema'
+import type { MemoPage } from '@entities/memo/page/page.schema'
 import { SetLocaleContext } from '@shared/i18n/use-set-locale'
+import { addDaysToDateOnly, toDateOnly } from '@shared/lib/date-only'
 import memoKo from '@shared/memo/messages/ko.json'
 import { createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoOption, createMemoProperty, createMemoSource, createMemoView } from '@tests/support/create-memo-source'
@@ -45,6 +47,7 @@ const PROPERTIES = [
         ],
     }),
     createMemoProperty('number', { id: 'cost', name: '비용' }),
+    createMemoProperty('date', { id: 'due', name: '기한' }),
 ]
 const SOURCES = [createMemoSource({ id: 'source', databaseId: 'tasks', properties: PROPERTIES })]
 
@@ -70,21 +73,25 @@ const openContextMenu = async (element: HTMLElement) => {
     return screen.findByRole('menu')
 }
 
-const start = async (view: Partial<MemoView> = {}, path = '/app/p/tasks') => {
-    window.history.replaceState(null, '', path)
+const PATH = '/app/p/tasks'
+
+const start = async (view: Partial<MemoView> = {}, rows: readonly MemoPage[] = []) => {
+    window.history.replaceState(null, '', PATH)
     const views = [createMemoView({ id: 'every', pageId: 'tasks', sourceId: 'source', ...view })]
-    const hub = setUpFakeMemoHub({ pages: PAGES, sources: SOURCES, views })
+    const hub = setUpFakeMemoHub({ pages: [...PAGES, ...rows], sources: SOURCES, views })
     const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
     render(
         <Wrapper>
             <SetLocaleContext value={() => undefined}>
                 <TooltipProvider>
-                    <MemoApp user={USER} renderedAddress={path} defaultCollapsed={false} />
+                    <MemoApp user={USER} renderedAddress={PATH} defaultCollapsed={false} />
                 </TooltipProvider>
             </SetLocaleContext>
         </Wrapper>,
     )
-    await waitFor(() => expect(within(pane()).getAllByRole('link', { name: /표 화면/ }).length).toBeGreaterThan(0), { timeout: FIRST_SCREEN_MS })
+    await waitFor(() => expect(within(pane()).getAllByRole('link', { name: rows.length === 0 ? /표 화면/ : /회의/ }).length).toBeGreaterThan(0), {
+        timeout: FIRST_SCREEN_MS,
+    })
     return hub
 }
 
@@ -227,5 +234,65 @@ describe('다른 모양', () => {
         const classOf = (name: RegExp) => within(pane()).getByRole('link', { name }).className
         expect(classOf(/표 화면/)).toContain('color-mix')
         expect(classOf(/알림/)).not.toContain('color-mix')
+    })
+})
+
+describe('날짜로 보기', () => {
+    const today = toDateOnly(new Date())
+    const DATED = [
+        createRow('meeting', '회의', 'a3', { due: { date: { from: today, to: null, timeZone: null } } }),
+        createRow('trip', '여행', 'a4', { due: { date: { from: addDaysToDateOnly(today, -900), to: null, timeZone: null } } }),
+    ]
+    const bar = (name: RegExp) => within(pane()).getByRole('link', { name })
+
+    test('캘린더는 날짜가 있는 행만 그 날에 두고, 메뉴로 하루 미룬다', async () => {
+        const hub = await start({ type: 'calendar' }, DATED)
+        expect(within(pane()).queryAllByRole('link', { name: /표 화면/ })).toHaveLength(0)
+        expect(within(pane()).getByRole('button', { name: '날짜 없음 3' })).toBeDefined()
+
+        const menu = await openContextMenu(bar(/회의/))
+        await press(within(menu).getByRole('menuitem', { name: '하루 미루기' }))
+        const tomorrow = addDaysToDateOnly(today, 1)
+        await waitFor(() => expect(hub.getPage('meeting')?.values.due).toEqual({ date: { from: tomorrow, to: null, timeZone: null } }))
+    })
+
+    test('캘린더의 날에서 만든 행은 그 날짜를 갖는다', async () => {
+        const hub = await start({ type: 'calendar' }, DATED)
+        const cell = pane().querySelector(`[data-day='${today}']`)
+        if (!(cell instanceof HTMLElement)) throw new Error('오늘이 없다')
+        await press(within(cell).getByRole('button', { name: /에 새 행/ }))
+        await waitFor(() => expect(hub.listRows('source').at(-1)?.values.due).toEqual({ date: { from: today, to: null, timeZone: null } }))
+    })
+
+    test('막대를 끌면 놓은 날로 옮겨지고, 행은 열리지 않는다', async () => {
+        const hub = await start({ type: 'calendar' }, DATED)
+        const to = addDaysToDateOnly(today, 3)
+        const days = [today, to]
+        document.elementsFromPoint = (x) => {
+            const cell = document.createElement('div')
+            cell.setAttribute('data-day', days[x] ?? today)
+            return [cell]
+        }
+        await act(async () => {
+            fireEvent.pointerDown(bar(/회의/), { button: 0, pointerType: 'mouse', clientX: 0 })
+            fireEvent.pointerMove(window, { clientX: 1 })
+            fireEvent.pointerUp(window, { clientX: 1 })
+            fireEvent.click(bar(/회의/))
+        })
+        expect(window.location.search).toBe('')
+        await waitFor(() => expect(hub.getPage('meeting')?.values.due).toEqual({ date: { from: to, to: null, timeZone: null } }))
+    })
+
+    test('타임라인은 멀리 있는 행으로 가는 단추를 두고, 눈금을 바꾼다', async () => {
+        const hub = await start({ type: 'timeline' }, DATED)
+        expect(within(pane()).getAllByRole('link', { name: /회의/ })).toHaveLength(2)
+        expect(within(pane()).getAllByRole('link', { name: /여행/ })).toHaveLength(1)
+        await press(within(pane()).getByRole('button', { name: /로 가기/ }))
+        expect(within(pane()).getAllByRole('link', { name: /여행/ })).toHaveLength(2)
+
+        await press(within(pane()).getByRole('button', { name: '모양' }))
+        const form = await screen.findByRole('dialog', { name: '보기 설정' })
+        await type(within(form).getByRole('combobox', { name: '눈금' }), 'quarter')
+        await waitFor(() => expect(hub.structure.getView('every')?.config.scale).toBe('quarter'))
     })
 })

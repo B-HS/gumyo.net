@@ -1,6 +1,6 @@
 'use client'
 
-import { Columns3, ListFilter } from 'lucide-react'
+import { CalendarX2, Columns3, ListFilter } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, Fragment, type ReactNode, useState } from 'react'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
@@ -8,6 +8,8 @@ import { listVisibleProperties } from '@entities/memo/database/database-parts'
 import type { MemoGroupKey, MemoProperty, MemoSource, MemoView, SortDirection } from '@entities/memo/database/database.schema'
 import type { RowContext } from '@entities/memo/database/row-filter'
 import { canGroup, createGroupValue } from '@entities/memo/database/row-group'
+import { canMoveBars, findDateSource } from '@entities/memo/database/row-bars'
+import type { RowGroup } from '@entities/memo/database/row-group'
 import { isWritten } from '@entities/memo/database/row-value'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import { createColorFinder, getSorts, type ViewGrouping, type ViewRows } from '@entities/memo/database/view-rows'
@@ -18,6 +20,8 @@ import { useStructureCommands } from '@features/memo/database/use-structure-comm
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { EmptyState } from '@shared/ui/empty-state'
 import { DatabaseBoard } from '@widgets/memo/database-pane/database-board.client'
+import { DatabaseCalendar } from '@widgets/memo/database-pane/database-calendar.client'
+import { DatabaseTimeline } from '@widgets/memo/database-pane/database-timeline.client'
 import { DatabaseGallery } from '@widgets/memo/database-pane/database-gallery'
 import { DatabaseList } from '@widgets/memo/database-pane/database-list'
 import { DatabaseTable } from '@widgets/memo/database-pane/database-table.client'
@@ -79,7 +83,8 @@ export const ViewContent: FC<ViewContentProps> = ({
     const { changeViewConfig } = useStructureCommands()
 
     const label = t(`database.viewType.${view.type}`)
-    const isTable = view.type !== 'board' && view.type !== 'list' && view.type !== 'gallery'
+    const isTable = view.type === 'table'
+    const dates = findDateSource(source, view)
     const properties = listVisibleProperties(source, view).flatMap(({ property }) => (property.type === 'title' ? [] : [property]))
     const findColor = createColorFinder(view, context)
 
@@ -136,6 +141,51 @@ export const ViewContent: FC<ViewContentProps> = ({
         )
     }
 
+    const renderGroupHead = ({ key, rows }: RowGroup) => {
+        const isOpen = !folded.includes(key)
+        const values = createValues(key)
+        const head =
+            grouping === null ? null : (
+                <GroupHead
+                    groupKey={key}
+                    view={grouping}
+                    count={rows.length}
+                    isOpen={isOpen}
+                    onToggle={() => setFolded(isOpen ? [...folded, key] : folded.filter((other) => other !== key))}
+                    onCreate={isReadOnly || values === undefined ? null : () => onRowOpen(onRowCreate(values))}
+                />
+            )
+        return { head, isOpen }
+    }
+
+    const renderDates = () => {
+        if (dates === null)
+            return <EmptyState title={t('database.noDateTitle')} description={t('database.noDateDescription')} icon={<CalendarX2 />} />
+        const parts = {
+            label,
+            rows: shown.rows,
+            dates,
+            properties: properties.filter(({ id }) => id !== dates.start.id && id !== dates.end?.id),
+            isReadOnly,
+            openedRowId,
+            getRowHref,
+            listRowActions,
+            findColor,
+        }
+        if (view.type === 'timeline')
+            return (
+                <DatabaseTimeline
+                    {...parts}
+                    groups={shown.groups}
+                    renderGroupHead={renderGroupHead}
+                    scale={view.config.scale}
+                    hasTitles={view.config.hasTable !== false}
+                />
+            )
+        const create = (day: string) => onRowOpen(onRowCreate({ [dates.start.id]: { date: { from: day, to: null, timeZone: null } } }))
+        return <DatabaseCalendar {...parts} onRowCreate={!isReadOnly && canMoveBars(dates) ? create : null} />
+    }
+
     const renderContent = () => {
         if (view.type === 'board') {
             if (grouping === null || shown.groups === null)
@@ -158,23 +208,17 @@ export const ViewContent: FC<ViewContentProps> = ({
                 />
             )
         }
+        if (view.type === 'calendar' || view.type === 'timeline') return renderDates()
         if (isFiltered && shown.rows.length === 0)
             return <EmptyState title={t('database.nothingFitsTitle')} description={t('database.nothingFitsDescription')} icon={<ListFilter />} />
         if (grouping === null || shown.groups === null) return renderRows(shown.rows, label, EVERYTHING)
-        return shown.groups.map(({ key, rows }) => {
-            const isOpen = !folded.includes(key)
-            const values = createValues(key)
+        return shown.groups.map((group) => {
+            const { head, isOpen } = renderGroupHead(group)
+            const { key, rows } = group
             return (
                 <Fragment key={JSON.stringify(key)}>
-                    <GroupHead
-                        groupKey={key}
-                        view={grouping}
-                        count={rows.length}
-                        isOpen={isOpen}
-                        onToggle={() => setFolded(isOpen ? [...folded, key] : folded.filter((other) => other !== key))}
-                        onCreate={isReadOnly || values === undefined ? null : () => onRowOpen(onRowCreate(values))}
-                    />
-                    {isOpen ? renderRows(rows, `${label}, ${getGroupName(key, grouping)}`, key, values) : null}
+                    {head}
+                    {isOpen ? renderRows(rows, `${label}, ${getGroupName(key, grouping)}`, key, createValues(key)) : null}
                 </Fragment>
             )
         })

@@ -4,11 +4,11 @@ import { ArrowLeft, ArrowRight, ChevronDown, Copy, PencilLine, Plus, Trash2 } fr
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-import type { MemoView, ViewType } from '@entities/memo/database/database.schema'
+import { type MemoView, VIEW_TYPES, type ViewType } from '@entities/memo/database/database.schema'
 import { createPositionBetween } from '@entities/memo/page/page-position'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useViewName } from '@features/memo/database/use-view-name'
-import { DRAWN_VIEW_TYPES, ViewIcon } from '@features/memo/database-view/view-icon'
+import { ViewIcon } from '@features/memo/database-view/view-icon'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
@@ -105,7 +105,7 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onDialo
                             <Plus aria-hidden='true' />
                         </BarIconButton>
                     }
-                    items={DRAWN_VIEW_TYPES.map((type) => ({
+                    items={VIEW_TYPES.map((type) => ({
                         key: type,
                         label: t(`database.viewType.${type}`),
                         icon: <ViewIcon type={type} />,

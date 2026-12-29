@@ -6,11 +6,12 @@ import { type FC, useId, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
-import { CARD_SIZES, type MemoCard, type MemoGrouping, type MemoProperty, type MemoView } from '@entities/memo/database/database.schema'
+import { CARD_SIZES, type MemoCard, type MemoGrouping, type MemoProperty, type MemoView, VIEW_TYPES } from '@entities/memo/database/database.schema'
+import { type DateSource, getTimelineScale, listDateProperties, TIMELINE_SCALE_NAMES } from '@entities/memo/database/row-bars'
 import { canGroup, listGroupWays } from '@entities/memo/database/row-group'
 import type { ViewGrouping } from '@entities/memo/database/view-rows'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
-import { DRAWN_VIEW_TYPES, ViewIcon } from '@features/memo/database-view/view-icon'
+import { ViewIcon } from '@features/memo/database-view/view-icon'
 import { BarButton } from '@shared/ui/bar-button'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
@@ -22,6 +23,7 @@ type ViewSettingsMenuProps = {
     view: MemoView
     properties: readonly MemoProperty[]
     grouping: ViewGrouping | null
+    dates: DateSource | null
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
@@ -31,7 +33,7 @@ const DEFAULT_CARD: MemoCard = { picture: 'none', size: 'medium', isFitted: fals
 const NOTHING = ''
 const DATE_WAYS_START = 'value'
 
-const GroupFields: FC<Omit<SettingsFormProps, 'onColorsOpen'>> = ({ view, properties, grouping }) => {
+const GroupFields: FC<Pick<SettingsFormProps, 'view' | 'properties' | 'grouping'>> = ({ view, properties, grouping }) => {
     const id = useId()
     const t = useTranslations('memo')
     const { changeViewConfig } = useStructureCommands()
@@ -153,7 +155,62 @@ const CardFields: FC<Pick<SettingsFormProps, 'view' | 'properties'>> = ({ view, 
     )
 }
 
-const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, onColorsOpen }) => {
+const DateFields: FC<Pick<SettingsFormProps, 'view' | 'properties'> & { dates: DateSource | null }> = ({ view, properties, dates }) => {
+    const id = useId()
+    const t = useTranslations('memo')
+    const { changeViewConfig } = useStructureCommands()
+
+    if (dates === null) return null
+    const choices = listDateProperties(properties).map((property) => ({ value: property.id, label: property.name }))
+
+    return (
+        <>
+            <FormField label={t('database.dateProperty')} htmlFor={`${id}-start`}>
+                <OptionSelect
+                    id={`${id}-start`}
+                    options={choices}
+                    value={dates.start.id}
+                    onValueChange={(datePropertyId) => changeViewConfig(view, { datePropertyId })}
+                />
+            </FormField>
+            {choices.length > 1 ? (
+                <FormField label={t('database.endProperty')} htmlFor={`${id}-end`}>
+                    <OptionSelect
+                        id={`${id}-end`}
+                        options={[
+                            { value: NOTHING, label: t('database.endPropertyNone') },
+                            ...choices.filter(({ value }) => value !== dates.start.id),
+                        ]}
+                        value={dates.end?.id ?? NOTHING}
+                        onValueChange={(endPropertyId) =>
+                            changeViewConfig(view, { endPropertyId: endPropertyId === NOTHING ? undefined : endPropertyId })
+                        }
+                    />
+                </FormField>
+            ) : null}
+            {view.type === 'timeline' ? (
+                <>
+                    <FormField label={t('database.scale')} htmlFor={`${id}-scale`}>
+                        <OptionSelect
+                            id={`${id}-scale`}
+                            options={TIMELINE_SCALE_NAMES.map((scale) => ({ value: scale, label: t(`database.scaleOption.${scale}`) }))}
+                            value={getTimelineScale(view.config.scale)}
+                            onValueChange={(scale) => changeViewConfig(view, { scale })}
+                        />
+                    </FormField>
+                    <SwitchField
+                        id={`${id}-titles`}
+                        label={t('database.hasTitles')}
+                        checked={view.config.hasTable !== false}
+                        onCheckedChange={(hasTable) => changeViewConfig(view, { hasTable })}
+                    />
+                </>
+            ) : null}
+        </>
+    )
+}
+
+const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, dates, onColorsOpen }) => {
     const t = useTranslations('memo')
     const { changeView } = useStructureCommands()
 
@@ -162,8 +219,8 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, onCol
             <div className='flex flex-col gap-4 border-b border-border p-3'>
                 <SegmentedControl
                     aria-label={t('database.layout')}
-                    isFullWidth
-                    options={DRAWN_VIEW_TYPES.map((type) => ({
+                    columns={3}
+                    options={VIEW_TYPES.map((type) => ({
                         value: type,
                         ariaLabel: t(`database.viewType.${type}`),
                         label: (
@@ -173,13 +230,14 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, onCol
                             </span>
                         ),
                     }))}
-                    value={DRAWN_VIEW_TYPES.find((type) => type === view.type) ?? 'table'}
+                    value={view.type}
                     onChange={(type) => changeView(view, { type })}
                     className='h-auto'
                     itemClassName='h-14'
                 />
                 {view.type === 'board' || view.type === 'gallery' ? <CardFields view={view} properties={properties} /> : null}
-                <GroupFields view={view} properties={properties} grouping={grouping} />
+                {view.type === 'calendar' || view.type === 'timeline' ? <DateFields view={view} properties={properties} dates={dates} /> : null}
+                {view.type === 'calendar' ? null : <GroupFields view={view} properties={properties} grouping={grouping} />}
             </div>
             <Button type='button' variant='ghost' size='bar-sm' onClick={onColorsOpen} className='h-9 w-full shrink-0 justify-start px-3'>
                 <Palette aria-hidden='true' />
