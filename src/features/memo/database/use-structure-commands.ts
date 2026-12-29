@@ -97,18 +97,23 @@ export const useStructureCommands = () => {
                 () => databaseApi.addView({ id: crypto.randomUUID(), ...view }),
                 (added) => ({ views: [added] }),
             ),
-        duplicateView: (id: string) =>
-            run(
+        /** The hub also copies the views of a dashboard, so the app asks for them. */
+        duplicateView: async ({ id, type }: Pick<MemoView, 'id' | 'type'>) => {
+            const copied = await run(
                 () => databaseApi.duplicateView(id),
                 (copy) => ({ views: [copy] }),
-            ),
-        removeView: (id: string) =>
+            )
+            if (copied !== null && type === 'dashboard') await store.sync()
+            return copied
+        },
+        /** The views of a dashboard go with it. */
+        removeView: ({ id }: Pick<MemoView, 'id'>) =>
             run(
                 async () => {
                     await databaseApi.removeView(id)
                     return true
                 },
-                () => ({ deletedViewIds: [id] }),
+                () => ({ deletedViewIds: [id, ...[...store.getState().views.values()].flatMap((view) => (view.blockId === id ? [view.id] : []))] }),
             ),
         changeView,
         /** The hub replaces the whole configuration, so what does not change goes along. */

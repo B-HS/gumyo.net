@@ -56,6 +56,7 @@ export type ViewRows = { rows: readonly MemoPage[]; groups: readonly RowGroup[] 
 
 /**
  * The rows that a view shows, in its order, and in its groups when it has them.
+ * `also` is what a dashboard says for all of its views.
  * `keptIds` are rows that stay whatever the conditions say, so that a new one is not gone before the user has written anything.
  */
 export const listViewRows = (
@@ -64,10 +65,12 @@ export const listViewRows = (
     view: MemoView,
     context: Omit<RowContext, 'properties'>,
     keptIds: ReadonlySet<string> = new Set(),
+    also: MemoRowFilter | null = null,
 ): ViewRows => {
     const properties = listProperties(source)
-    const test = createRowTest(getFilter(view), { ...context, properties })
-    const shown = sortRows(test === null ? rows : rows.filter((page) => keptIds.has(page.id) || test(page)), getSorts(view), properties)
+    const tests = [getFilter(view), ...(also === null ? [] : [also])].flatMap((filter) => createRowTest(filter, { ...context, properties }) ?? [])
+    const fitting = rows.filter((page) => keptIds.has(page.id) || tests.every((test) => test(page)))
+    const shown = sortRows(fitting, getSorts(view), properties)
     const found = findGrouping(source, view)
     if (found === null) return { rows: shown, groups: null }
     const hidden = found.grouping.hidden ?? []

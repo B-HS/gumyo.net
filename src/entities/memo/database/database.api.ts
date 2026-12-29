@@ -48,7 +48,12 @@ export type NewProperty = Pick<MemoProperty, 'name' | 'type'> & {
 export type PropertyChanges = Partial<Pick<MemoProperty, 'name' | 'config' | 'description'>> & { mirror?: { name: string } | null }
 export type NewOption = Pick<MemoOption, 'id' | 'name'> & Partial<Pick<MemoOption, 'color' | 'group' | 'position'>>
 export type OptionChanges = Partial<Pick<MemoOption, 'name' | 'color' | 'group' | 'position'>>
-export type NewView = Pick<MemoView, 'id' | 'pageId' | 'name' | 'type'> & { sourceId: string; blockId?: string; config?: MemoView['config'] }
+export type NewView = Pick<MemoView, 'id' | 'pageId' | 'name' | 'type'> & {
+    /** Only a dashboard has none. */
+    sourceId?: string
+    blockId?: string
+    config?: MemoView['config']
+}
 
 /** What the values say counts more than the template. */
 export type NewTemplateRow = Pick<MemoPage, 'id' | 'parentId' | 'position'> & { sourceId: string; templateId: string; values: MemoValueChanges }

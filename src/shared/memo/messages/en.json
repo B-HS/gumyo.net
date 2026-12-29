@@ -758,7 +758,8 @@
                 "list": "List",
                 "table": "Table",
                 "timeline": "Timeline",
-                "chart": "Chart"
+                "chart": "Chart",
+                "dashboard": "Dashboard"
             },
             "views": "Views",
             "visibility": {
@@ -1945,6 +1946,45 @@
             "lineColor": "Color of the line",
             "lineAdd": "Add a line",
             "lineRemove": "Remove reference line {position}"
+        },
+        "dashboard": {
+            "add": "Add a view",
+            "addDescription": "One more thing to see on the dashboard.",
+            "addSubmit": "Add",
+            "name": "Name",
+            "nameHint": "Without a name it is called after its kind.",
+            "source": "Rows of",
+            "count": "{count, plural, one {# view} other {# views}}",
+            "emptyTitle": "Nothing here yet",
+            "emptyDescription": "Put tables, charts and calendars together on one screen.",
+            "filter": "Conditions for all of {name}",
+            "conditions": "Conditions for all views",
+            "edit": "Choose what {name} shows",
+            "drag": "Move {name}",
+            "dragOver": "At the place of {name}",
+            "dragDropped": "Moved to the place of {name}.",
+            "step": {
+                "back": "Move back",
+                "on": "Move on",
+                "up": "Move the row up",
+                "down": "Move the row down"
+            },
+            "remove": "Remove the view",
+            "size": "Size",
+            "width": "Width",
+            "widthHint": "A row has 12 columns. What does not fit goes to the next row.",
+            "widthOption": {
+                "3": "A quarter",
+                "4": "A third",
+                "5": "5 of 12",
+                "6": "Half",
+                "7": "7 of 12",
+                "8": "Two thirds",
+                "9": "Three quarters",
+                "12": "Whole row"
+            },
+            "widthOther": "{width} of 12",
+            "height": "Height of the row"
         }
     }
 }

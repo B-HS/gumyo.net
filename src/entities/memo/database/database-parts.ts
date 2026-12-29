@@ -16,16 +16,15 @@ export const listSources = (sources: MemoSourceMap, databaseId: string) =>
 export const listTrashedSources = (sources: MemoSourceMap, databaseId: string) =>
     [...sources.values()].filter((source) => source.databaseId === databaseId && source.trashedAt !== null).toSorted(byPosition)
 
-/** The tabs of a database. A view whose source is in the trash shows nothing. */
-export const listViews = (views: MemoViewMap, sources: MemoSourceMap, databaseId: string) =>
-    [...views.values()]
-        .filter(
-            ({ pageId, blockId, sourceId }) =>
-                pageId === databaseId && blockId === null && sourceId !== null && sources.get(sourceId)?.trashedAt === null,
-        )
-        .toSorted(byPosition)
+/** Whether there is something to show. A view whose source is in the trash shows nothing, and a dashboard has no source of its own. */
+const isShown = ({ type, sourceId }: MemoView, sources: MemoSourceMap) =>
+    sourceId === null ? type === 'dashboard' : sources.get(sourceId)?.trashedAt === null
 
-/** The views that a block in the text of a page shows. */
+/** The tabs of a database. */
+export const listViews = (views: MemoViewMap, sources: MemoSourceMap, databaseId: string) =>
+    [...views.values()].filter((view) => view.pageId === databaseId && view.blockId === null && isShown(view, sources)).toSorted(byPosition)
+
+/** The views that a block in the text of a page shows, or a dashboard. */
 export const listEmbeddedViews = (views: MemoViewMap, sources: MemoSourceMap, pageId: string, blockId: string) =>
     [...views.values()]
         .filter(

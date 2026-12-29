@@ -4,7 +4,7 @@ import { CornerDownRight, CornerLeftUp, PanelRight, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { listRows, listTemplates } from '@entities/memo/database/database-parts'
-import type { MemoView } from '@entities/memo/database/database.schema'
+import type { MemoRowFilter, MemoView } from '@entities/memo/database/database.schema'
 import { findParentProperty, readParentId } from '@entities/memo/database/row-tree'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import { createFittingValues, findGrouping, listViewRows } from '@entities/memo/database/view-rows'
@@ -27,6 +27,8 @@ type ShownViewOptions = {
     /** The row that is open beside the view. */
     rowId: string | null
     getRowHref: (rowId: string) => string
+    /** What the dashboard around the view says. */
+    also?: MemoRowFilter | null
     /** Called when the row that is open beside the view is gone. */
     onRowLeave: () => void
 }
@@ -35,7 +37,7 @@ const NO_PAGES: readonly MemoPage[] = []
 const NO_ROWS: ReadonlySet<string> = new Set()
 
 /** The rows of a view with everything that can be done with them, for a database that has the screen and for one in a text. */
-export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, onRowLeave }: ShownViewOptions) => {
+export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, also, onRowLeave }: ShownViewOptions) => {
     const [chosenIds, setChosenIds] = useState(NO_ROWS)
     /** New rows stay until the user goes to another view, also when they do not fit its conditions yet. */
     const [added, setAdded] = useState<{ viewId: string | null; rowIds: ReadonlySet<string> }>({ viewId: null, rowIds: NO_ROWS })
@@ -52,7 +54,7 @@ export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, on
     const { source, rows } = useSeenSource(stored, stored === undefined ? NO_PAGES : listRows(pages, stored.id))
     const context = useRowContext(source)
     const keptIds = added.viewId === view?.id ? added.rowIds : NO_ROWS
-    const shown = source === undefined || view === undefined ? { rows, groups: null } : listViewRows(rows, source, view, context, keptIds)
+    const shown = source === undefined || view === undefined ? { rows, groups: null } : listViewRows(rows, source, view, context, keptIds, also)
     const grouping = source === undefined || view === undefined ? null : findGrouping(source, view)
     const chosenRows = shown.rows.filter(({ id }) => chosenIds.has(id))
     const templates = stored === undefined ? NO_PAGES : listTemplates(pages, stored.id)

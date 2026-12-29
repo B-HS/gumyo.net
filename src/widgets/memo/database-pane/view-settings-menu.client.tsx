@@ -13,7 +13,7 @@ import {
     type MemoProperty,
     type MemoSource,
     type MemoView,
-    VIEW_TYPES,
+    SOURCE_VIEW_TYPES,
 } from '@entities/memo/database/database.schema'
 import { type DateSource, getTimelineScale, listDateProperties, TIMELINE_SCALE_NAMES } from '@entities/memo/database/row-bars'
 import { canGroup, listGroupWays } from '@entities/memo/database/row-group'
@@ -244,7 +244,7 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgr
                 <SegmentedControl
                     aria-label={t('database.layout')}
                     columns={3}
-                    options={VIEW_TYPES.map((type) => ({
+                    options={SOURCE_VIEW_TYPES.map((type) => ({
                         value: type,
                         ariaLabel: t(`database.viewType.${type}`),
                         label: (
@@ -254,7 +254,7 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgr
                             </span>
                         ),
                     }))}
-                    value={view.type}
+                    value={SOURCE_VIEW_TYPES.find((type) => type === view.type) ?? 'table'}
                     onChange={(type) => changeView(view, { type })}
                     className='h-auto'
                     itemClassName='h-14'

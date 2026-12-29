@@ -758,7 +758,8 @@
                 "list": "リスト",
                 "table": "表",
                 "timeline": "タイムライン",
-                "chart": "グラフ"
+                "chart": "グラフ",
+                "dashboard": "ダッシュボード"
             },
             "views": "ビュー",
             "visibility": {
@@ -1945,6 +1946,45 @@
             "lineColor": "線の色",
             "lineAdd": "基準線を追加",
             "lineRemove": "{position}番目の基準線を削除"
+        },
+        "dashboard": {
+            "add": "ビューを追加",
+            "addDescription": "ダッシュボードに一緒に表示するものを追加します。",
+            "addSubmit": "追加",
+            "name": "名前",
+            "nameHint": "空にするとビューの種類が名前になります。",
+            "source": "どこの行",
+            "count": "ビュー{count}個",
+            "emptyTitle": "まだ何もありません",
+            "emptyDescription": "表やグラフ、カレンダーを一つの画面にまとめられます。",
+            "filter": "{name} に共通の条件",
+            "conditions": "すべてのビューに共通の条件",
+            "edit": "{name} に表示するものを選ぶ",
+            "drag": "{name} を移動",
+            "dragOver": "{name} の位置",
+            "dragDropped": "{name} の位置に移動しました。",
+            "step": {
+                "back": "前へ移動",
+                "on": "後ろへ移動",
+                "up": "行を上へ",
+                "down": "行を下へ"
+            },
+            "remove": "ビューを削除",
+            "size": "大きさ",
+            "width": "幅",
+            "widthHint": "1行は12列です。入りきらないものは次の行に移ります。",
+            "widthOption": {
+                "3": "4分の1",
+                "4": "3分の1",
+                "5": "12分の5",
+                "6": "半分",
+                "7": "12分の7",
+                "8": "3分の2",
+                "9": "4分の3",
+                "12": "全体"
+            },
+            "widthOther": "12列のうち{width}列",
+            "height": "行の高さ"
         }
     }
 }
