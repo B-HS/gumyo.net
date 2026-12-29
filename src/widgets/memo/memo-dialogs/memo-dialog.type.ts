@@ -13,6 +13,7 @@ export type MemoDialog =
     | { type: 'move'; page: MemoPage }
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
+    | { type: 'publish'; page: MemoPage }
     | { type: 'search' }
     | { type: 'quick-note'; note: SharedNote }
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }

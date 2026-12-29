@@ -29,6 +29,8 @@ export const memoPageSchema = z.object({
     /** From then on the trash hides it. The hub deletes nothing by itself. */
     expiresAt: isoDateStringSchema.nullable().default(null),
     trashRootId: z.string().nullable(),
+    /** The memo has an address of its own that others can open. */
+    isPublished: z.boolean().default(false),
     documentRevision: countSchema.nullable(),
     snippet: z.string().nullable(),
     /** The names of the tags in the text. */

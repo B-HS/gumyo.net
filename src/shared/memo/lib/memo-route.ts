@@ -7,7 +7,8 @@ export type MemoTagsView = { type: 'tags'; names: readonly string[]; excluded: r
 export type MemoFilesView = { type: 'files'; kind: string | null }
 
 /** A list of memos. */
-export type MemoPagesView = { type: 'all' } | { type: 'archive' } | { type: 'trash' } | { type: 'folder'; folderId: string } | MemoTagsView
+export type MemoPagesView =
+    { type: 'all' } | { type: 'archive' } | { type: 'publications' } | { type: 'trash' } | { type: 'folder'; folderId: string } | MemoTagsView
 
 export type MemoListView = MemoPagesView | MemoFilesView
 
@@ -22,6 +23,7 @@ const VIEW_PARAM = 'in'
 const HISTORY_PARAM = 'history'
 const ALL_SEGMENT = 'all'
 const ARCHIVE_SEGMENT = 'archive'
+const PUBLICATIONS_SEGMENT = 'publications'
 const TRASH_SEGMENT = 'trash'
 const TAGS_SEGMENT = 'tags'
 const FILES_SEGMENT = 'files'
@@ -39,8 +41,8 @@ export const HISTORY_NOW = 'now'
 
 type MemoSearch = Pick<URLSearchParams, 'get' | 'getAll'>
 
-const isPlainSegment = (value: string): value is 'all' | 'archive' | 'trash' =>
-    value === ALL_SEGMENT || value === ARCHIVE_SEGMENT || value === TRASH_SEGMENT
+const isPlainSegment = (value: string): value is 'all' | 'archive' | 'publications' | 'trash' =>
+    value === ALL_SEGMENT || value === ARCHIVE_SEGMENT || value === PUBLICATIONS_SEGMENT || value === TRASH_SEGMENT
 
 const parseTagsView = (search: MemoSearch): MemoTagsView => ({
     type: TAGS_SEGMENT,

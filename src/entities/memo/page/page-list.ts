@@ -47,6 +47,8 @@ export const listPages = (pages: MemoPageMap, view: MemoPagesView) => {
     if (view.type === 'trash') return all.filter((page) => page.id === page.trashRootId && !hasExpired(page)).toSorted(byDeletion)
     if (view.type === 'archive') return all.filter((page) => isArchiveRoot(pages, page)).toSorted(byArchiving)
 
+    if (view.type === 'publications') return all.filter((page) => page.isPublished && page.trashedAt === null).toSorted(byEdit)
+
     const isInView = (page: MemoPage) => {
         if (view.type === 'folder') return isWithinFolder(pages, page, view.folderId)
         return view.type === 'all' || isInTags(page, view)
