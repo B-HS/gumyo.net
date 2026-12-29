@@ -9,7 +9,7 @@ export type MemoOperation =
     | {
           type: 'page.create'
           page: { id: string; kind: MemoPage['kind']; parentId?: string | null; position?: string; title: string } & Partial<
-              Pick<MemoPage, 'filter'>
+              Pick<MemoPage, 'filter' | 'isTemplate'>
           > & { sourceId?: string; values?: MemoValueChanges }
       }
     | { type: 'page.update'; pageId: string; changes: Partial<Pick<MemoPage, 'title' | 'isPinned' | 'isReadOnly' | 'style' | 'filter'>> }

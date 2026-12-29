@@ -8,11 +8,12 @@ import {
     memoViewSchema,
     type PropertyType,
 } from '@entities/memo/database/database.schema'
-import { memoMadeSchema, memoValuesSchema } from '@entities/memo/database/value.schema'
-import { memoPageSchema } from '@entities/memo/page/page.schema'
+import { memoMadeSchema, type MemoValueChanges, memoValuesSchema } from '@entities/memo/database/value.schema'
+import { type MemoPage, memoPageSchema } from '@entities/memo/page/page.schema'
 import { createApiDataSchema } from '@shared/api/api-envelope'
-import { clientFetch } from '@shared/api/client-fetch'
+import { clientFetch, sendBrowserRequest } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
+import { parseApiResponse } from '@shared/api/parse-api-response'
 
 const sourceSchema = createApiDataSchema(memoSourceSchema)
 const viewSchema = createApiDataSchema(memoViewSchema)
@@ -28,6 +29,7 @@ const formulaCheckSchema = createApiDataSchema(
         value: memoMadeSchema.nullable().catch(null),
     }),
 )
+const csvReceiptSchema = createApiDataSchema(z.object({ source: memoSourceSchema, rowCount: z.number(), lostCount: z.number() }))
 const conversionSchema = createApiDataSchema(z.object({ valueCount: z.number(), lostCount: z.number() }))
 
 const createUrl = (kind: string, id: string, part = '') => createHubUrl(`/api/memo/${kind}/${encodeURIComponent(id)}${part}`)
@@ -46,6 +48,9 @@ export type PropertyChanges = Partial<Pick<MemoProperty, 'name' | 'config' | 'de
 export type NewOption = Pick<MemoOption, 'id' | 'name'> & Partial<Pick<MemoOption, 'color' | 'group' | 'position'>>
 export type OptionChanges = Partial<Pick<MemoOption, 'name' | 'color' | 'group' | 'position'>>
 export type NewView = Pick<MemoView, 'id' | 'pageId' | 'name' | 'type'> & { sourceId: string; config?: MemoView['config'] }
+
+/** What the values say counts more than the template. */
+export type NewTemplateRow = Pick<MemoPage, 'id' | 'parentId' | 'position'> & { sourceId: string; templateId: string; values: MemoValueChanges }
 
 /** How databases are made. The hub answers with the whole source, in which the properties and options stand in their order. */
 export const databaseApi = {
@@ -82,6 +87,20 @@ export const databaseApi = {
             body: { properties: propertyIds, limit: ROWS_AT_ONCE, ...(cursor === null ? {} : { cursor }) },
             signal,
         }),
+    /** The row gets everything that the template has, with what is below it. */
+    addRowOf: (row: NewTemplateRow) =>
+        clientFetch(createHubUrl('/api/memo/pages'), createApiDataSchema(memoPageSchema), {
+            method: 'POST',
+            body: { ...row, kind: 'page', title: '' },
+        }),
+    readCsv: async (sourceId: string, viewId: string) => {
+        const response = await sendBrowserRequest(createHubUrl(`/api/memo/sources/${encodeURIComponent(sourceId)}/csv`, { viewId }))
+        if (!response.ok) return parseApiResponse(response, z.never())
+        return response.blob()
+    },
+    /** Adds the lines as rows. The same `id` adds them once however often it is sent. */
+    addCsv: (sourceId: string, piece: { id: string; csv: string }) =>
+        clientFetch(createUrl('sources', sourceId, '/csv'), csvReceiptSchema, { method: 'POST', body: piece }),
     readRow: async (pageId: string, signal: AbortSignal) => (await clientFetch(createUrl('pages', pageId), rowSchema, { signal })).values,
     checkFormula: (formula: { sourceId: string; expression: string; pageId: string | null }, signal: AbortSignal) =>
         clientFetch(createHubUrl('/api/memo/formulas/check'), formulaCheckSchema, { method: 'POST', body: formula, signal }),

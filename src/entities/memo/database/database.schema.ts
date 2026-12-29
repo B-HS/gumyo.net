@@ -63,6 +63,9 @@ export const ROLLUP_FUNCTIONS = ['show_original', 'show_unique', ...CALCULATION_
 /** How the page of a row shows a property. */
 export const VISIBILITIES = ['shown', 'hidden_when_empty', 'hidden'] as const
 
+/** What a property has as soon as a row is made of a template. */
+export const TEMPLATE_FILLINGS = ['today', 'now', 'me'] as const
+
 const numberFormatSchema = z.looseObject({
     unit: z.enum(NUMBER_UNITS).catch('plain'),
     decimals: z.number().nullish().catch(null),
@@ -121,7 +124,17 @@ const propertiesSchema = z
     .array(propertySchema.nullable().catch(null))
     .transform((properties): readonly MemoProperty[] => properties.filter((property) => property !== null))
 
-const sourceSettingsSchema = z.looseObject({ layout: z.record(z.string(), z.enum(VISIBILITIES).catch('shown')).catch({}) })
+/** A change replaces all of it, so what the app does not know is kept. */
+const sourceSettingsSchema = z.looseObject({
+    layout: z.record(z.string(), z.enum(VISIBILITIES).catch('shown')).catch({}),
+    /** What the button for new rows begins with. */
+    defaultTemplateId: z.string().optional().catch(undefined),
+    /** What templates leave open until somebody makes a row of them, by template and property. */
+    templates: z
+        .record(z.string(), z.record(z.string(), z.enum(TEMPLATE_FILLINGS)))
+        .optional()
+        .catch(undefined),
+})
 
 export const memoSourceSchema = z.object({
     id: z.string(),
@@ -247,5 +260,6 @@ export type MemoScale = (typeof SCALES)[number]
 export type OptionColor = (typeof OPTION_COLORS)[number]
 export type StatusGroup = (typeof STATUS_GROUPS)[number]
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
+export type TemplateFilling = (typeof TEMPLATE_FILLINGS)[number]
 export type PropertyVisibility = (typeof VISIBILITIES)[number]
 export type ViewType = (typeof VIEW_TYPES)[number]
