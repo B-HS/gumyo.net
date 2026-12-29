@@ -137,6 +137,7 @@ export const createFakeMemoStructure = ({ sources: firstSources, views: firstVie
             if (kind === 'sources') return answerSource(id, part, method, sent)
             if (kind === 'properties') return answerProperty(id, part, method, sent)
             if (kind === 'options') return answerOption(id, method, sent)
+            if (method === 'GET') return createDataResponse({ sources: [...sources.values()].filter(({ databaseId }) => databaseId === id) })
             return saveSource(createMemoSource({ id: `${id}-source-${sources.size + 1}`, databaseId: id, position: `a${sources.size}`, ...sent }))
         },
     }

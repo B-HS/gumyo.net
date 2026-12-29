@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { Editor, type JSONContent } from '@tiptap/core'
 import type { MemoFileInfo } from '@entities/memo/file/file.schema'
-import { createFileBlock, insertBlocks } from '@features/memo/attachment/insert-blocks'
+import { createFileBlock } from '@entities/memo/file/create-file-block'
+import { insertBlocks } from '@features/memo/attachment/insert-blocks'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 
 const paragraph = (text = ''): JSONContent => ({ type: 'paragraph', content: text === '' ? [] : [{ type: 'text', text }] })

@@ -70,6 +70,9 @@ const setUp = ({
         vaultApi: createFakeVaultApi().api,
         sendFilesExclusively: (task) => task(),
         openDatabase: async () => database,
+        importJobs: { read: async () => null, write: mock(), writeProgress: mock(), clear: mock(async () => undefined) },
+        startImport: () => () => undefined,
+        holdImport: async () => null,
         runExclusively: (task) => task(),
         tabs: { notify, listen: () => () => undefined },
         watch: ({ onWake }) => {

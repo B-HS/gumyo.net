@@ -43,6 +43,7 @@ import { SmartFolderDialog } from '@widgets/memo/memo-dialogs/smart-folder-dialo
 import { RemoveTagDialog, RenameTagDialog } from '@widgets/memo/memo-dialogs/tag-dialogs.client'
 import { TemplateRepeatDialog } from '@widgets/memo/memo-dialogs/template-repeat-dialog.client'
 import { TemplatesDialog } from '@widgets/memo/memo-dialogs/templates-dialog.client'
+import { ExportDialog, ImportDialog } from '@widgets/memo/memo-dialogs/transfer-dialogs.client'
 import { EmptyTrashDialog, RemoveForGoodDialog } from '@widgets/memo/memo-dialogs/trash-dialogs.client'
 import { KeepVersionDialog, RemoveVersionDialog, RenameVersionDialog } from '@widgets/memo/memo-dialogs/version-dialogs.client'
 import { RemoveWebhookDialog, RenewWebhookSecretDialog, WebhookDialog } from '@widgets/memo/memo-dialogs/webhook-dialogs.client'
@@ -130,6 +131,8 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
         )
     }
     if (dialog.type === 'row-links') return <RowLinksDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'import') return <ImportDialog onOpenChange={handleOpenChange} />
+    if (dialog.type === 'export') return <ExportDialog root={dialog.root} onOpenChange={handleOpenChange} />
     if (dialog.type === 'import-csv') return <CsvDialog source={dialog.source} onOpenChange={handleOpenChange} />
     if (dialog.type === 'sources') return <SourcesDialog database={dialog.database} onOpenChange={handleOpenChange} />
 

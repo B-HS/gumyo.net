@@ -1490,6 +1490,90 @@
             "passwordChanged": "New password saved",
             "passwordShort": "It has fewer than {count} characters.",
             "file": "Locked file"
+        },
+        "transfer": {
+            "import": "Import",
+            "importDescription": "Bring memos over from other apps with their folders and pictures.",
+            "export": "Export",
+            "exportAll": "Puts all {count, number} {count, plural, one {memo} other {memos}} into one ZIP that opens without the app.",
+            "exportSome": "Puts the {count, number} {count, plural, one {item} other {items}} of “{name}” into one ZIP that opens without the app.",
+            "everything": "All memos",
+            "folderName": "Imported memos",
+            "choose": "Choose files",
+            "types": "ZIP, Markdown, text, HTML, Evernote, CSV",
+            "drop": "Drop the files to import here",
+            "chosen": "Chosen files",
+            "source": {
+                "files": "Put many memos into one ZIP with their folders.",
+                "notion": "From Notion, choose the ZIP of a \"Markdown & CSV\" export without unpacking it.",
+                "evernote": "From Evernote, export a notebook as an .enex file."
+            },
+            "reading": "Reading the files",
+            "importing": "Importing memos",
+            "sendingFile": "Uploading {name}",
+            "progress": "{done, number} / {count, number}",
+            "goesOn": "It goes on when you close this window. Closing the tab stops it, and you can continue when you open it again.",
+            "goesOnHere": "It goes on when you close this window. This device has too little space to continue after you close the tab.",
+            "pause": "Stop",
+            "resume": "Continue",
+            "discard": "Give up",
+            "openFolder": "Open folder",
+            "imported": "Imported {count, number} {count, plural, one {item} other {items}}.",
+            "stopped": {
+                "paused": "The import is stopped.",
+                "offline": "The connection was lost. You can continue once you are online.",
+                "signed-out": "You were signed out. You can continue after you sign in again.",
+                "too-large": "The files are too large.",
+                "failed": "Something went wrong. You can continue or give up."
+            },
+            "stoppedAt": "{count, number} {count, plural, one {item is} other {items are}} here already and will stay if you give up.",
+            "left": "{count, number} left out",
+            "importReason": {
+                "unreadable": "The file cannot be read.",
+                "encrypted": "The archive has a password.",
+                "too-long": "The text is over 1 MB, so only the title came along.",
+                "file-refused": "The file is too large, or your storage is full.",
+                "unused-file": "No memo uses this file.",
+                "refused": "The server did not accept it.",
+                "rows-unmatched": "The table came along, but {count, number} {count, plural, one {text} other {texts}} of its rows could not be placed.",
+                "cells-lost": "{count, number} {count, plural, one {value does} other {values do}} not fit the property."
+            },
+            "needsConnection": "This needs a connection. Try again in a moment.",
+            "finishedNews": "The import is done.",
+            "stoppedNews": "The import has stopped.",
+            "leftNews": "An import is not finished yet.",
+            "show": "Show",
+            "format": "Format",
+            "formatName": {
+                "markdown": "Markdown",
+                "html": "HTML"
+            },
+            "formatHint": {
+                "markdown": "Best for moving to another app or importing again. Databases become CSV files.",
+                "html": "Best for reading in a browser. Databases become CSV files."
+            },
+            "lockedLeft": "{count, number} locked {count, plural, one {memo stays} other {memos stay}} out. Open your locked memos first to include them.",
+            "lockedInclude": "Include {count, number} locked {count, plural, one {memo} other {memos}}",
+            "lockedWarning": "Anyone who gets the file can read them.",
+            "preparing": "Preparing the memos",
+            "exporting": "Making the archive",
+            "staysOpen": "Keep this window open until it is done.",
+            "exported": "Downloaded an archive with {count, number} {count, plural, one {item} other {items}}.",
+            "exportSubmit": "Make ZIP",
+            "exportReason": {
+                "locked": "The memo is locked.",
+                "gone": "The memo is gone.",
+                "missing-file": "The content of the file could not be read.",
+                "refused": "The server did not hand it out."
+            },
+            "exportFailed": {
+                "offline": "The connection was lost. Try again.",
+                "signed-out": "You were signed out. Sign in again.",
+                "too-large": "It is over 4 GB. Export the folders one by one.",
+                "failed": "Something went wrong. Try again."
+            },
+            "settingsImport": "Bring memos in from Notion, Evernote, Markdown or HTML files.",
+            "settingsExport": "Download all memos and their files as one ZIP."
         }
     }
 }

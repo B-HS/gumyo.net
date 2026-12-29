@@ -1490,6 +1490,90 @@
             "passwordChanged": "新しいパスワードを保存しました",
             "passwordShort": "{count}文字未満です。",
             "file": "ロックされた添付ファイル"
+        },
+        "transfer": {
+            "import": "取り込み",
+            "importDescription": "ほかのアプリのメモをフォルダーや画像ごと移します。",
+            "export": "書き出し",
+            "exportAll": "すべてのメモ {count, number}件をアプリなしで開ける ZIP 一つにまとめます。",
+            "exportSome": "「{name}」の {count, number}件をアプリなしで開ける ZIP 一つにまとめます。",
+            "everything": "すべてのメモ",
+            "folderName": "取り込んだメモ",
+            "choose": "ファイルを選択",
+            "types": "ZIP、Markdown、テキスト、HTML、Evernote、CSV",
+            "drop": "ここに置くと取り込むファイルになります",
+            "chosen": "選択したファイル",
+            "source": {
+                "files": "複数のメモはフォルダーごと ZIP にまとめると一度に取り込めます。",
+                "notion": "Notion は「マークダウンと CSV」で書き出した ZIP を展開せずに選びます。",
+                "evernote": "Evernote はノートブックを .enex ファイルで書き出して選びます。"
+            },
+            "reading": "ファイルを読み込み中",
+            "importing": "メモを取り込み中",
+            "sendingFile": "{name} をアップロード中",
+            "progress": "{done, number} / {count, number}",
+            "goesOn": "このウィンドウを閉じても取り込みは続きます。タブを閉じると止まり、開き直すと続きから再開できます。",
+            "goesOnHere": "このウィンドウを閉じても取り込みは続きます。この端末の空きが足りないため、タブを閉じると再開できません。",
+            "pause": "停止",
+            "resume": "続きから取り込む",
+            "discard": "やめる",
+            "openFolder": "フォルダーを開く",
+            "imported": "{count, number}件を取り込みました。",
+            "stopped": {
+                "paused": "取り込みを停止しました。",
+                "offline": "接続が切れて止まりました。つながったら再開できます。",
+                "signed-out": "ログインが切れて止まりました。もう一度ログインすると再開できます。",
+                "too-large": "ファイルが大きすぎて止まりました。",
+                "failed": "エラーで止まりました。再開するか、やめることができます。"
+            },
+            "stoppedAt": "{count, number}件まで取り込み済みで、やめても残ります。",
+            "left": "取り込めなかったもの {count, number}件",
+            "importReason": {
+                "unreadable": "読み込めないファイルです。",
+                "encrypted": "パスワード付きの ZIP です。",
+                "too-long": "本文が 1MB を超えるため、題名だけ取り込みました。",
+                "file-refused": "ファイルが大きすぎるか、容量が足りません。",
+                "unused-file": "どのメモでも使われていないファイルです。",
+                "refused": "サーバーが受け付けませんでした。",
+                "rows-unmatched": "表は取り込みましたが、行の本文 {count, number}件は入れる場所が見つかりませんでした。",
+                "cells-lost": "プロパティに合わない値 {count, number}件が抜けました。"
+            },
+            "needsConnection": "サーバーへの接続が必要です。しばらくしてからもう一度お試しください。",
+            "finishedNews": "メモの取り込みが終わりました。",
+            "stoppedNews": "メモの取り込みが止まりました。",
+            "leftNews": "取り込みの途中のメモが残っています。",
+            "show": "表示",
+            "format": "形式",
+            "formatName": {
+                "markdown": "Markdown",
+                "html": "HTML"
+            },
+            "formatHint": {
+                "markdown": "ほかのアプリへ移すときや取り込み直すときに向いています。データベースは CSV になります。",
+                "html": "ブラウザーでそのまま読むときに向いています。データベースは CSV になります。"
+            },
+            "lockedLeft": "ロック中のメモ {count, number}件は含まれません。含めるには先にロックを開いてください。",
+            "lockedInclude": "ロック中のメモ {count, number}件も含める",
+            "lockedWarning": "ファイルを受け取った人なら誰でも読めるようになります。",
+            "preparing": "書き出すメモを準備中",
+            "exporting": "ZIP を作成中",
+            "staysOpen": "終わるまでこのウィンドウを開いておいてください。",
+            "exported": "{count, number}件をまとめてダウンロードしました。",
+            "exportSubmit": "ZIP を作成",
+            "exportReason": {
+                "locked": "ロック中のメモです。",
+                "gone": "すでに削除されたメモです。",
+                "missing-file": "ファイルの内容を受け取れませんでした。",
+                "refused": "サーバーから受け取れませんでした。"
+            },
+            "exportFailed": {
+                "offline": "接続が切れて作成できませんでした。もう一度お試しください。",
+                "signed-out": "ログインが切れました。もう一度ログインしてください。",
+                "too-large": "4GB を超えるため一つにまとめられません。フォルダーごとに書き出してください。",
+                "failed": "エラーで作成できませんでした。もう一度お試しください。"
+            },
+            "settingsImport": "Notion、Evernote、Markdown、HTML のファイルからメモを取り込みます。",
+            "settingsExport": "すべてのメモと添付を ZIP 一つでダウンロードします。"
         }
     }
 }

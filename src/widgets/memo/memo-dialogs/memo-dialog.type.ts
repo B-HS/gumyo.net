@@ -47,6 +47,9 @@ export type MemoDialog =
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }
     | { type: 'settings' }
     | { type: 'notifications' }
+    | { type: 'import' }
+    /** `null` is for everything. */
+    | { type: 'export'; root: MemoPage | null }
     | { type: 'lock'; page: MemoPage }
     | { type: 'remove-lock'; page: MemoPage }
     | { type: 'lock-settings' }

@@ -55,7 +55,9 @@ const measureMedia = (blob: Blob, kind: 'video' | 'audio') =>
 
 const measure = (blob: Blob, kind: MemoFileKind) => {
     if (blob.type.startsWith('image/')) return measureImage(blob)
-    return kind === 'video' || kind === 'audio' ? measureMedia(blob, kind) : NO_MEASURES
+    /** Workers cannot open sounds and videos. */
+    const canMeasure = (kind === 'video' || kind === 'audio') && typeof document !== 'undefined'
+    return canMeasure ? measureMedia(blob, kind) : NO_MEASURES
 }
 
 /** What a file is, as far as this browser can tell. A picture that it cannot open has no size. */

@@ -1,16 +1,8 @@
 import type { Editor, JSONContent } from '@tiptap/core'
 import { Selection } from '@tiptap/pm/state'
 import { insertPoint } from '@tiptap/pm/transform'
-import type { MemoFileInfo } from '@entities/memo/file/file.schema'
 
 const PARAGRAPH = 'paragraph'
-
-/** The block for a file. A picture that this browser cannot open is shown as a file. */
-export const createFileBlock = (fileId: string, { kind, name, width }: MemoFileInfo): JSONContent => {
-    if (kind === 'image' && width !== null) return { type: 'image', attrs: { fileId } }
-    if (kind === 'video') return { type: 'video', attrs: { fileId } }
-    return kind === 'audio' ? { type: 'audio', attrs: { fileId } } : { type: 'file', attrs: { fileId, name } }
-}
 
 /** Where a block goes: to the drop, in place of the empty line of the cursor, or below its line. */
 const findPlace = ({ state: { doc, selection, schema } }: Editor, type: string, droppedAt: number | null) => {

@@ -20,6 +20,7 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { useImportNews } from '@features/memo/transfer/use-import-news'
 import { useNotificationNews } from '@features/memo/notification/use-notification-news'
 import { usePushUpkeep } from '@features/memo/push/use-push-upkeep'
 import { SIDE_PANE_MEDIA_QUERY } from '@features/memo/side-pane/side-pane'
@@ -183,6 +184,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
     useNotificationNews()
+    useImportNews({ isShown: dialog?.type === 'import', onOpen: () => setDialog({ type: 'import' }) })
     usePushUpkeep()
     useIdleLock()
     useUnsavedChangesWarning(connection !== 'online' && waitingCount > 0)

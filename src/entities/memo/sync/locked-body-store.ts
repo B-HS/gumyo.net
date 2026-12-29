@@ -580,6 +580,16 @@ export const createLockedBodyStore = ({
                 document?.destroy()
             }),
         /** What encrypts a new file of a memo that is open. */
+        /** The text of a locked memo with what this device has not sent yet, or `null` while nobody has opened the vault. */
+        read: async (pageId: string) => {
+            const page = getPage(pageId)
+            if (page === null || !vault.isOpen(page.encryption.keyId)) return null
+            const text = await readText(pageId, page.revision)
+            const edits = (await readEdits(pageId)).filter(isOwn)
+            const content = joinContents(await Promise.all([openText(pageId, text.encryption, text.state), ...edits.map(openEdit)]))
+            learnFiles(pageId, await vault.openPageKey(text.encryption, pageId), content.files)
+            return { document: createDocument(content.update), files: content.files }
+        },
         getFileLock: (pageId: string) => {
             const lock = sessions.get(pageId)?.lock ?? null
             return lock === null ? null : { key: lock.key, pageId }
