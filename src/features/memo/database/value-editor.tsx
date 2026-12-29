@@ -2,12 +2,14 @@
 
 import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
 import { cn } from '@sharpening/core/lib/cn'
 import { OPTION_COLORS, type MemoProperty, type PropertyType } from '@entities/memo/database/database.schema'
 import { parseValue } from '@entities/memo/database/parse-value'
 import { createOptionValue, hasOptions, isWritten, readOptionIds, readText } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
+import { createPlaceDraft, PlaceFields, readPlaceDraft } from '@features/memo/map/place-fields'
 import { DatePickerForm } from '@features/memo/database/date-picker-form'
 import { FileListForm } from '@features/memo/database/file-list-form'
 import { OptionPicker } from '@features/memo/database/option-picker'
@@ -32,7 +34,7 @@ type ValueEditorProps = {
 }
 
 const TEXT_TYPES: readonly PropertyType[] = ['title', 'text', 'number', 'url', 'email', 'phone']
-const POPOVER_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status', 'date', 'files', 'relation', 'person']
+const POPOVER_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status', 'date', 'files', 'relation', 'person', 'place']
 
 /** Whether a press opens something to change the value with. A checkbox changes at once, and so does a person where nobody else sees the database. */
 export const hasEditor = (property: MemoProperty) => isWritten(property) && (isTextEdited(property) || POPOVER_TYPES.includes(property.type))
@@ -185,5 +187,53 @@ const PopoverEditor: FC<ValueEditorProps> = ({ property, value, initialText, isL
     )
 }
 
+/** A place has several parts, so it is saved once the user is done with all of them. */
+const PlaceEditor: FC<ValueEditorProps> = ({ property: { name }, value, onSave, onClose }) => {
+    const [place] = useState(value !== null && 'place' in value ? value.place : null)
+    const [draft, setDraft] = useState(() => createPlaceDraft(place))
+    const t = useTranslations('memo')
+
+    const isEmpty = draft.position === null && draft.name.trim() === ''
+    const finish = () => {
+        const next = readPlaceDraft(draft)
+        if (next !== null && JSON.stringify(next) !== JSON.stringify(place)) onSave({ place: next })
+        else if (isEmpty && place !== null) onSave(null)
+        onClose('stay')
+    }
+
+    return (
+        <Popover
+            open
+            onOpenChange={(isOpen) => {
+                if (!isOpen) finish()
+            }}>
+            <PopoverTrigger asChild>
+                <span aria-hidden='true' className='pointer-events-none absolute inset-0' />
+            </PopoverTrigger>
+            <PopoverContent
+                align='start'
+                sideOffset={0}
+                aria-label={t('database.edit', { name })}
+                onKeyDown={(event) => event.stopPropagation()}
+                className='flex max-h-(--radix-popover-content-available-height) w-80 flex-col gap-3 overflow-y-auto p-3'>
+                <PlaceFields draft={draft} onChange={setDraft} />
+                <div className='flex justify-end gap-2'>
+                    {draft.position === null ? null : (
+                        <Button type='button' variant='outline' size='sm' onClick={() => setDraft(createPlaceDraft(null))}>
+                            {t('map.clear')}
+                        </Button>
+                    )}
+                    <Button type='button' size='sm' onClick={finish}>
+                        {t('map.done')}
+                    </Button>
+                </div>
+            </PopoverContent>
+        </Popover>
+    )
+}
+
 /** Changes what a row has in a property. It lies over the cell around it, which has to be `relative`. */
-export const ValueEditor: FC<ValueEditorProps> = (props) => (isTextEdited(props.property) ? <TextEditor {...props} /> : <PopoverEditor {...props} />)
+export const ValueEditor: FC<ValueEditorProps> = (props) => {
+    if (isTextEdited(props.property)) return <TextEditor {...props} />
+    return props.property.type === 'place' ? <PlaceEditor {...props} /> : <PopoverEditor {...props} />
+}

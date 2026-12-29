@@ -57,10 +57,15 @@ type ViewContentProps = {
     className?: string
 }
 
-/** Most views are no charts, so the code that draws them only comes when it is wanted. */
+/** Most views are none of these, so the code that draws them only comes when it is wanted. */
 const DatabaseChart = dynamic(() => import('@widgets/memo/database-pane/database-chart.client').then((module) => module.DatabaseChart))
 
+const DatabaseMap = dynamic(() => import('@widgets/memo/database-pane/database-map.client').then((module) => module.DatabaseMap))
+const DatabaseFeed = dynamic(() => import('@widgets/memo/database-pane/database-feed.client').then((module) => module.DatabaseFeed))
+
 const ROWS_STEP = 100
+/** The rows of a feed are long. */
+const FEED_STEP = 20
 const EVERYTHING = 'everything'
 
 /** The rows of a view in the way that it wants them: as a table, a board, a list or cards. */
@@ -117,18 +122,20 @@ export const ViewContent: FC<ViewContentProps> = ({
         canGroup(property) ? () => changeViewConfig(view, { group: { propertyId: property.id, by: 'value', direction: 'asc' } }) : undefined
 
     const renderCards = (rows: readonly MemoPage[], name: string, key: MemoGroupKey) => {
-        const limit = limits.get(key) ?? ROWS_STEP
+        const isFeed = view.type === 'feed'
         const isGallery = view.type === 'gallery'
-        const lines = createRowLines(rows, isGallery ? null : parentProperty, foldedIds)
+        const step = isFeed ? FEED_STEP : ROWS_STEP
+        const limit = limits.get(key) ?? step
+        const lines = createRowLines(rows, isGallery || isFeed ? null : parentProperty, foldedIds)
         const parts = { label: name, properties, openedRowId, getRowHref, listRowActions, findColor }
         return (
             <>
-                {isGallery ? (
-                    <DatabaseGallery {...parts} rows={rows.slice(0, limit)} card={view.config.card} />
-                ) : (
+                {isGallery ? <DatabaseGallery {...parts} rows={rows.slice(0, limit)} card={view.config.card} /> : null}
+                {isFeed ? <DatabaseFeed {...parts} rows={rows.slice(0, limit)} /> : null}
+                {isGallery || isFeed ? null : (
                     <DatabaseList {...parts} lines={lines.slice(0, limit)} isTree={parentProperty !== null} onRowToggle={toggle} />
                 )}
-                <MoreRowsButton count={lines.length - limit} onPress={() => setLimits(new Map([...limits, [key, limit + ROWS_STEP]]))} />
+                <MoreRowsButton count={lines.length - limit} onPress={() => setLimits(new Map([...limits, [key, limit + step]]))} />
             </>
         )
     }
@@ -234,6 +241,10 @@ export const ViewContent: FC<ViewContentProps> = ({
         if (isFiltered && shown.rows.length === 0)
             return <EmptyState title={t('database.nothingFitsTitle')} description={t('database.nothingFitsDescription')} icon={<ListFilter />} />
         if (view.type === 'chart') return <DatabaseChart source={source} view={view} shown={shown} grouping={grouping} getRowHref={getRowHref} />
+        if (view.type === 'map')
+            return (
+                <DatabaseMap source={source} view={view} rows={shown.rows} openedRowId={openedRowId} getRowHref={getRowHref} findColor={findColor} />
+            )
         if (grouping === null || shown.groups === null) return renderRows(shown.rows, label, EVERYTHING)
         return shown.groups.map((group) => {
             const { head, isOpen } = renderGroupHead(group)

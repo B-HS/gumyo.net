@@ -52,6 +52,7 @@ export const readText = (value: MemoValue | null) => {
     if ('text' in value) return value.text
     if ('url' in value) return value.url
     if ('email' in value) return value.email
+    if ('place' in value) return value.place.name
     if ('rollup' in value) return readMadeText(value.rollup)
     if ('formula' in value) return readMadeText(value.formula)
     return 'phone' in value ? value.phone : ''

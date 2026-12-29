@@ -42,6 +42,7 @@ const OPERATORS: Partial<Record<PropertyType, readonly RowOperator[]>> = {
     url: TEXT_OPERATORS,
     email: TEXT_OPERATORS,
     phone: TEXT_OPERATORS,
+    place: TEXT_OPERATORS,
     number: NUMBER_OPERATORS,
     unique_id: NUMBER_OPERATORS,
     checkbox: ['is'],

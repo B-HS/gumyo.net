@@ -143,7 +143,7 @@ describe('양식', () => {
             audience: 'anyone',
             isAnonymous: false,
             questions: [
-                { propertyId: 'where', type: 'place', text: '어디서' },
+                { propertyId: 'where', type: 'later', text: '어디서' },
                 { propertyId: 'name', type: 'title', text: '이름', isRequired: true },
             ],
         })
