@@ -1,0 +1,156 @@
+'use client'
+
+import { type AnyExtension, type Editor, isMarkActive, type JSONContent } from '@tiptap/core'
+import { Collaboration } from '@tiptap/extension-collaboration'
+import { Placeholder } from '@tiptap/extensions'
+import type { EditorState } from '@tiptap/pm/state'
+import { useEditor } from '@tiptap/react'
+import { useTranslations } from 'next-intl'
+import { type RefObject, useEffect, useEffectEvent, useState } from 'react'
+import type { XmlFragment } from 'yjs'
+import { readTransferredFiles } from '@features/memo/attachment/dropped-files'
+import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
+import { BlockIds } from '@features/memo/body-editor/block-ids'
+import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
+import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { openBodyLink } from '@features/memo/body-editor/open-body-link'
+import { TagInput } from '@features/memo/body-editor/tag-input'
+import { CalculationExtension, switchCalculation } from '@features/memo/calculation/calculation-extension'
+import { createEventChannel } from '@features/rich-text/create-event-channel'
+import { cn } from '@sharpening/core/lib/cn'
+
+type BodyEditorOptions = {
+    /** Read once, like the extensions and the content. What is written goes into it. */
+    fragment: XmlFragment
+    createExtensions: () => AnyExtension[]
+    /** What the document is before the fragment fills it. */
+    content?: JSONContent
+    label: string
+    className?: string
+    isEditable: boolean
+    /** Shows what a sum comes to behind its `=`. */
+    showsResults: boolean
+    /** The menus at the cursor get the keys before the text does. */
+    keyHandlerRefs: readonly RefObject<KeyHandler | null>[]
+    /** `true` while the user composes a character. What comes from elsewhere has to wait then. */
+    onHoldChange: (isHeld: boolean) => void
+    onFocus: (editor: Editor) => void
+    onLinkRequest: () => void
+}
+
+type FileTransfer = { files: readonly File[]; droppedAt: number | null }
+
+const LINK_KEY = 'k'
+const EDITOR_CLASS = 'memo-body outline-none'
+
+/** The shortcut of links only means a link on chosen letters or on a link. Otherwise it opens the search. */
+const isLinkActive = (state: EditorState) => isMarkActive(state, 'link')
+
+/** An editor on a part of a shared body: a whole memo, or a synced block of one. */
+export const useBodyEditor = ({
+    fragment,
+    createExtensions,
+    content,
+    label,
+    className,
+    isEditable,
+    showsResults,
+    keyHandlerRefs,
+    onHoldChange,
+    onFocus,
+    onLinkRequest,
+}: BodyEditorOptions) => {
+    const t = useTranslations('memo')
+    const insertFiles = useInsertFiles()
+    const requestLink = useEffectEvent(onLinkRequest)
+    const changeHold = useEffectEvent(onHoldChange)
+    const takeFocus = useEffectEvent(onFocus)
+
+    const [holds] = useState(() => createEventChannel<boolean>())
+    const [transfers] = useState(() => createEventChannel<FileTransfer>())
+    const [linkRequests] = useState(() => createEventChannel<void>())
+    const [extensions] = useState(() => [
+        ...createExtensions(),
+        Collaboration.configure({ fragment }),
+        BlockIds,
+        BodyShortcuts,
+        TagInput,
+        CalculationExtension,
+        Placeholder.configure({ placeholder: t('bodyPlaceholder') }),
+    ])
+
+    const editor = useEditor({
+        extensions,
+        content,
+        immediatelyRender: false,
+        shouldRerenderOnTransaction: false,
+        editable: isEditable,
+        enableContentCheck: true,
+        onContentError: ({ error }) => console.error('[memo] 편집기가 모르는 내용이 본문에 있다', error),
+        editorProps: {
+            attributes: { 'role': 'textbox', 'aria-multiline': 'true', 'aria-label': label, 'class': cn(EDITOR_CLASS, className) },
+            handleKeyDown: (view, event) => {
+                if (keyHandlerRefs.some(({ current }) => current?.(event) === true)) return true
+                const isLinkShortcut =
+                    (event.metaKey || event.ctrlKey) &&
+                    !event.shiftKey &&
+                    !event.altKey &&
+                    event.key.toLowerCase() === LINK_KEY &&
+                    (!view.state.selection.empty || isLinkActive(view.state))
+                if (isLinkShortcut) linkRequests.emit()
+                return isLinkShortcut
+            },
+            handleClick: (view, _pos, event) => {
+                const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+                const href = link?.getAttribute('href')
+                if (!href || (view.editable && !event.metaKey && !event.ctrlKey)) return false
+                openBodyLink(href)
+                return true
+            },
+            handlePaste: (_view, event) => {
+                const files = readTransferredFiles(event.clipboardData)
+                if (files.length > 0) transfers.emit({ files, droppedAt: null })
+                return files.length > 0
+            },
+            handleDrop: (view, event, _slice, isMoved) => {
+                const files = isMoved ? [] : readTransferredFiles(event.dataTransfer)
+                if (files.length === 0) return false
+                transfers.emit({ files, droppedAt: view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? null })
+                return true
+            },
+            handleDOMEvents: {
+                compositionstart: () => holds.emit(true),
+                compositionend: () => holds.emit(false),
+            },
+        },
+    })
+
+    const addFiles = useEffectEvent(({ files, droppedAt }: FileTransfer) => {
+        if (editor?.isEditable === true) void insertFiles(editor, files, droppedAt)
+    })
+
+    useEffect(() => transfers.subscribe((transfer) => addFiles(transfer)), [transfers])
+
+    useEffect(() => linkRequests.subscribe(() => requestLink()), [linkRequests])
+
+    useEffect(() => holds.subscribe((isHeld) => changeHold(isHeld)), [holds])
+
+    useEffect(() => {
+        if (editor === null) return
+        const handleFocus = () => takeFocus(editor)
+        editor.on('focus', handleFocus)
+        return () => {
+            editor.off('focus', handleFocus)
+        }
+    }, [editor])
+
+    useEffect(() => {
+        editor?.setEditable(isEditable, false)
+    }, [editor, isEditable])
+
+    useEffect(() => {
+        if (editor !== null) switchCalculation(editor, showsResults)
+    }, [editor, showsResults])
+
+    return editor
+}

@@ -19,6 +19,7 @@ type MemoBodyProps = {
     page: MemoPage
     isEditable: boolean
     onEditorChange: (editor: Editor | null) => void
+    onSyncedEditorChange: (editor: Editor | null) => void
     onLinkRequest: () => void
     onInsertRequest: (kind: InsertKind) => void
 }
@@ -37,7 +38,7 @@ const BodyEditor = dynamic(() => import('@features/memo/body-editor/body-editor'
 })
 
 /** The text of a memo in the editor, or a word on why it is not there. */
-export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, onLinkRequest, onInsertRequest }) => {
+export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, onSyncedEditorChange, onLinkRequest, onInsertRequest }) => {
     const t = useTranslations('memo')
     const { bodies, sync } = useMemoStore()
     const { settings } = useMemoState()
@@ -85,11 +86,13 @@ export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, 
             )}
             <BodyEditor
                 key={document.guid}
+                pageId={page.id}
                 document={document}
                 label={t('bodyLabel')}
                 isEditable={isEditable && refusal === null}
                 showsResults={settings.client.showsResults ?? true}
                 onEditorChange={onEditorChange}
+                onSyncedEditorChange={onSyncedEditorChange}
                 onHoldChange={(isHeld) => bodies.setHeld(page.id, isHeld)}
                 onLinkRequest={onLinkRequest}
                 onInsertRequest={onInsertRequest}

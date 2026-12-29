@@ -203,9 +203,10 @@ const Block: FC<BlockProps> = (props) => {
         case 'callout':
         case 'columnList':
         case 'column':
-        case 'syncedBlock':
         case 'tabList':
             return <div data-body-node={node.type}>{blocks}</div>
+        case 'syncedBlock':
+            return node.content === undefined || node.content.length === 0 ? null : <div data-body-node={node.type}>{blocks}</div>
         case 'tab':
             return (
                 <section data-body-node='tab'>

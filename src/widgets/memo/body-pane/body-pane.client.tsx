@@ -66,6 +66,7 @@ const BodyCount = dynamic(() => import('@features/memo/body-editor/body-count').
 /** The memo that is open, or a word on why there is none. */
 export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quotedPart, rowPlace, isAsking, onAskToggle, onDialogOpen }) => {
     const [editor, setEditor] = useState<Editor | null>(null)
+    const [syncedEditor, setSyncedEditor] = useState<Editor | null>(null)
     const [isLinkOpen, setIsLinkOpen] = useState(false)
     const [insertRequests] = useState(() => createEventChannel<InsertKind>())
 
@@ -120,6 +121,8 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     const historyHref = createPageHref(page.id, view, '')
     const canEdit = !isTrashed && !page.isReadOnly
 
+    /** The text that the cursor is in, which is that of another memo in a copy of a synced block. */
+    const writtenEditor = syncedEditor ?? editor
     const toolProps = { isLinkOpen, onLinkOpenChange: setIsLinkOpen, onInsertRequest: insertRequests.emit }
 
     /** A press below the text goes on writing at its end. */
@@ -146,11 +149,11 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
             toolbar={
                 canEdit ? (
                     <div className='max-md:hidden print:hidden'>
-                        {editor === null ? <ToolbarSpace /> : <BodyToolbar editor={editor} {...toolProps} />}
+                        {writtenEditor === null ? <ToolbarSpace /> : <BodyToolbar editor={writtenEditor} {...toolProps} />}
                     </div>
                 ) : null
             }
-            phoneBar={canEdit && editor !== null ? <BodyKeyboardBar editor={editor} {...toolProps} /> : null}
+            phoneBar={canEdit && writtenEditor !== null ? <BodyKeyboardBar editor={writtenEditor} {...toolProps} /> : null}
             trail={
                 <PageBarTrail
                     label={t('bodyLabel')}
@@ -261,10 +264,11 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     page={page}
                     isEditable={canEdit}
                     onEditorChange={setEditor}
+                    onSyncedEditorChange={setSyncedEditor}
                     onLinkRequest={() => setIsLinkOpen(true)}
                     onInsertRequest={insertRequests.emit}
                 />
-                {canEdit && editor !== null ? <InsertTools editor={editor} requests={insertRequests} /> : null}
+                {canEdit && writtenEditor !== null ? <InsertTools editor={writtenEditor} requests={insertRequests} /> : null}
             </article>
         </MemoPane>
     )

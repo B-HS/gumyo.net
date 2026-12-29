@@ -13,6 +13,7 @@ export type BodyViews = BodyViewLabels & {
     cardNames: readonly string[]
     inline: NodeViewRenderer
     inlineNames: readonly string[]
+    synced: NodeViewRenderer
 }
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
@@ -122,7 +123,10 @@ const createHeadingView =
     }
 
 /** Puts the parts of the editor that can be pressed onto the plain schema. */
-export const addBodyViews = (extensions: readonly AnyExtension[], { card, cardNames, inline, inlineNames, ...labels }: BodyViews): AnyExtension[] => {
+export const addBodyViews = (
+    extensions: readonly AnyExtension[],
+    { card, cardNames, inline, inlineNames, synced, ...labels }: BodyViews,
+): AnyExtension[] => {
     const addView = (extension: AnyExtension) => {
         if (!(extension instanceof Node)) return extension
         if (cardNames.includes(extension.name)) return extension.extend({ addNodeView: () => card })
@@ -132,6 +136,8 @@ export const addBodyViews = (extensions: readonly AnyExtension[], { card, cardNa
                 return extension.extend({ addNodeView: () => createTaskItemView(labels) })
             case 'heading':
                 return extension.extend({ addNodeView: () => createHeadingView(labels) })
+            case 'syncedBlock':
+                return extension.extend({ addNodeView: () => synced })
             case 'details':
                 return extension.configure({
                     renderToggleButton: ({ element, isOpen }: { element: HTMLButtonElement; isOpen: boolean }) => {

@@ -186,7 +186,8 @@
         font-size: var(--sp-text-sm);
     }
 
-    .memo-body > .memo-heading:first-child {
+    .memo-body > .memo-heading:first-child,
+    .memo-body [data-node-view-content-react] > .memo-heading:first-child {
         margin-top: 0;
     }
 
@@ -241,7 +242,7 @@
         display: none;
     }
 
-    .memo-body :is(ul, ol, li > div, blockquote, details, [data-type='detailsContent'], [data-body-node]:not(span)) {
+    .memo-body :is(ul, ol, li > div, blockquote, details, [data-type='detailsContent'], [data-node-view-content-react], [data-body-node]:not(span)) {
         display: flex;
         flex-direction: column;
         gap: 0.375rem;

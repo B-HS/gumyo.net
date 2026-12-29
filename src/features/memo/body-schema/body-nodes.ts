@@ -1,8 +1,11 @@
 import { mergeAttributes, Node, type NodeConfig } from '@tiptap/core'
+import { Fragment } from '@tiptap/pm/model'
 
 type BodyNodeOptions = { name: string; attributes: readonly string[]; content?: string; group?: string; isInline?: boolean }
 
 export const BODY_NODE_ATTRIBUTE = 'data-body-node'
+export const SOURCE_PAGE_ATTRIBUTE = 'data-source-page-id'
+export const SOURCE_BLOCK_ATTRIBUTE = 'data-source-block-id'
 
 const createBodyNode = ({ name, attributes, content, group = 'block', isInline = false }: BodyNodeOptions) => {
     const tag = isInline ? 'span' : 'div'
@@ -25,6 +28,30 @@ const createBodyNode = ({ name, attributes, content, group = 'block', isInline =
     return Node.create(config)
 }
 
+const createSourceAttribute = (name: string, htmlName: string) => ({
+    default: null,
+    keepOnSplit: false,
+    parseHTML: (element: HTMLElement) => element.getAttribute(htmlName),
+    renderHTML: (attributes: Record<string, unknown>) => (typeof attributes[name] === 'string' ? { [htmlName]: attributes[name] } : {}),
+})
+
+/** A block whose copies show the same content. A copy is empty and points to its original. Only a copy can be pasted: the content of an original comes along without its frame. */
+const SyncedBlockNode = createBodyNode({ name: 'syncedBlock', content: 'block*', attributes: ['id', 'sourcePageId', 'sourceBlockId'] }).extend({
+    addAttributes() {
+        return {
+            ...this.parent?.(),
+            sourcePageId: createSourceAttribute('sourcePageId', SOURCE_PAGE_ATTRIBUTE),
+            sourceBlockId: createSourceAttribute('sourceBlockId', SOURCE_BLOCK_ATTRIBUTE),
+        }
+    },
+    parseHTML: () => [
+        {
+            tag: `div[${BODY_NODE_ATTRIBUTE}=syncedBlock][${SOURCE_PAGE_ATTRIBUTE}][${SOURCE_BLOCK_ATTRIBUTE}]`,
+            getContent: () => Fragment.empty,
+        },
+    ],
+})
+
 /** Blocks that hold other blocks. */
 export const BODY_CONTAINER_NODES = [
     createBodyNode({ name: 'callout', content: 'block+', attributes: ['id', 'icon', 'color', 'background'] }),
@@ -32,7 +59,7 @@ export const BODY_CONTAINER_NODES = [
     createBodyNode({ name: 'column', content: 'block+', group: '', attributes: ['width'] }),
     createBodyNode({ name: 'tabList', content: 'tab+', attributes: ['id'] }),
     createBodyNode({ name: 'tab', content: 'block+', group: '', attributes: ['id', 'title', 'icon'] }),
-    createBodyNode({ name: 'syncedBlock', content: 'block*', attributes: ['id', 'sourcePageId', 'sourceBlockId'] }),
+    SyncedBlockNode,
 ]
 
 /** Blocks without text of their own. The editor shows them as cards. */

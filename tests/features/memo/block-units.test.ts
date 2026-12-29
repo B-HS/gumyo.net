@@ -2,7 +2,16 @@ import { describe, expect, test } from 'bun:test'
 import { getSchema } from '@tiptap/core'
 import { Node } from '@tiptap/pm/model'
 import { EditorState } from '@tiptap/pm/state'
-import { duplicateUnit, findNeighbor, findUnitAt, listUnits, moveUnit, removeUnit } from '@features/memo/body-editor/block-units'
+import {
+    canSyncUnit,
+    duplicateUnit,
+    findNeighbor,
+    findUnitAt,
+    listUnits,
+    moveUnit,
+    removeUnit,
+    syncUnit,
+} from '@features/memo/body-editor/block-units'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -111,4 +120,25 @@ test('a copy has new ids, and the last block that is removed leaves an empty lin
     removeUnit(removed, 0)
     expect(removed.doc.childCount).toBe(1)
     expect(removed.doc.textContent).toBe('')
+})
+
+describe('making a synced block', () => {
+    const sync = (state: EditorState, text: string) => {
+        const { tr } = state
+        if (!syncUnit(tr, findText(tr.doc, text))) return null
+        tr.doc.check()
+        return describeNode(tr.doc)
+    }
+
+    test('takes in a block, and the whole list of an item', () => {
+        expect(sync(NOTE, 'a')).toBe('syncedBlock(a) ul(li(b ul(li(c))) li(d)) e tl(ti(f))')
+        expect(sync(NOTE, 'c')).toBe('a syncedBlock(ul(li(b ul(li(c))) li(d))) e tl(ti(f))')
+    })
+
+    test('does not put one into another', () => {
+        const state = createState({ type: 'syncedBlock', attrs: { id: 's' }, content: [p('a')] }, { type: 'blockquote', content: [p('b')] })
+        expect(canSyncUnit(state.doc, 0)).toBe(false)
+        expect(canSyncUnit(state.doc, findText(state.doc, 'a'))).toBe(false)
+        expect(canSyncUnit(state.doc, findText(state.doc, 'b'))).toBe(true)
+    })
 })

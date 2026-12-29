@@ -11,6 +11,7 @@ import {
     type LucideIcon,
     Minus,
     Quote,
+    Repeat2,
     Table2,
     Type,
 } from 'lucide-react'
@@ -28,6 +29,7 @@ export type BlockCommandId =
     | 'codeBlock'
     | 'table'
     | 'divider'
+    | 'syncedBlock'
 
 export type BlockCommand = {
     id: BlockCommandId
@@ -124,6 +126,14 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
         mark: '---',
         keywords: ['구분선', 'divider', 'line', '区切り線'],
         apply: (chain) => chain.setHorizontalRule(),
+    },
+    {
+        id: 'syncedBlock',
+        group: 'insert',
+        Icon: Repeat2,
+        mark: '',
+        keywords: ['동기화블록', '같은내용', 'synced', 'sync', '同期ブロック'],
+        apply: (chain) => chain.clearNodes().wrapIn('syncedBlock'),
     },
 ]
 

@@ -1,7 +1,7 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArrowDown, ArrowUp, Copy, GripVertical, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, GripVertical, Repeat2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -13,7 +13,17 @@ import {
     DropdownMenuTrigger,
 } from '@sharpening/core/components/dropdown-menu'
 import { cn } from '@sharpening/core/lib/cn'
-import { type DropSide, duplicateUnit, findNeighbor, findUnitAt, listUnits, moveUnit, removeUnit } from '@features/memo/body-editor/block-units'
+import {
+    canSyncUnit,
+    type DropSide,
+    duplicateUnit,
+    findNeighbor,
+    findUnitAt,
+    listUnits,
+    moveUnit,
+    removeUnit,
+    syncUnit,
+} from '@features/memo/body-editor/block-units'
 
 type BlockHandleProps = { editor: Editor; frameRef: RefObject<HTMLDivElement | null> }
 
@@ -180,6 +190,12 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef }) => {
                             <Copy aria-hidden='true' />
                             {t('blockDuplicate')}
                         </DropdownMenuItem>
+                        {isOpen && canSyncUnit(editor.state.doc, place.pos) ? (
+                            <DropdownMenuItem onSelect={() => change(syncUnit)}>
+                                <Repeat2 aria-hidden='true' />
+                                {t('synced.make')}
+                            </DropdownMenuItem>
+                        ) : null}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onSelect={() => change(removeUnit)} className='text-destructive focus:text-destructive'>
                             <Trash2 aria-hidden='true' />

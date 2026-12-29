@@ -232,6 +232,19 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 - 링크는 http, https, mailto, tel 과 `/app/p/<id>` 만 받는다. 이 사이트의 메모 주소는 경로로 줄여 저장한다. 그래야 hub 가 백링크를 찾는다. 고치는 동안에는 Command 나 Ctrl 을 누른 채 눌러야 열린다.
 - 편집기는 따로 받는 코드다. 목록과 제목이 먼저 보인다.
 
+## 동기화 블록
+
+`src/entities/memo/body/synced-block.ts`, `src/features/memo/synced-block`, `src/features/memo/body-editor/synced-text.tsx` 에 있다.
+
+- 원본은 내용이 든 `syncedBlock` 이고, 복사본은 비어 있으면서 `sourcePageId` 와 `sourceBlockId` 로 원본을 가리킨다. 내용은 원본의 메모에만 있다.
+- 복사본은 원본 메모의 문서를 열고 그 블록(`Y.XmlElement`)에 편집기를 하나 더 붙인다. 그래서 어디서 고쳐도 원본의 메모에 저장되고, 저장과 실시간은 본문과 같은 길로 간다. 같은 메모 안의 복사본도 된다.
+- 안쪽 편집기의 맨 위 노드는 `doc` 이 아니라 `syncedBlock` 이다. y-tiptap 이 이름이 다르면 멈추고, 맨 위 노드에 없는 속성은 원본에서 지운다. 그래서 원본의 속성을 처음 내용으로 넘긴다(`create-synced-extensions.ts`).
+- 복사본 안의 다른 복사본, 원본 안에 든 자기 복사본, 지난 버전의 복사본은 이름만 보인다. 서로를 넣은 두 블록이 끝없이 열리지 않게 한다. 동기화 블록 안에는 새 동기화 블록을 만들지 못한다.
+- 복사는 `copy` 이벤트에 HTML 을 직접 넣는다. 메모에 붙이면 복사본이 되고, 다른 앱에 붙이면 원본 메모의 링크가 된다. 원본을 글과 함께 골라 복사하면 틀 없이 내용만 붙는다.
+- 글 도구와 넣기는 커서가 있는 편집기에 쓴다. 본문의 글자 수와 태그는 원본의 메모에서만 센다.
+- 원본을 지우거나 동기화를 풀면 복사본은 원본이 없다고 알린다. 복사본에서 연결을 끊으면 그때의 내용이 새 id 로 남는다.
+- 웹에 배포한 페이지에서는 원본만 보인다. hub 가 복사본의 내용을 주지 않으므로 빈 복사본은 그리지 않는다.
+
 ## 첨부
 
 `src/entities/memo/file`, `src/entities/memo/sync/file-store.ts`, `src/features/memo/attachment`, `src/features/memo/drawing` 에 있다. 용량은 보관함(storage)과 나눠 쓴다.
