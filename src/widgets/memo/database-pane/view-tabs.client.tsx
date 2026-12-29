@@ -29,6 +29,9 @@ type ViewTabsProps = {
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
+/** A text shows rows. What stands on its own is in the database. */
+const EMBEDDED_VIEW_TYPES = SOURCE_VIEW_TYPES.filter((type) => type !== 'form')
+
 /** The views of a database side by side. The one that is shown has a menu. */
 export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onSelect, onDialogOpen }) => {
     const t = useTranslations('memo')
@@ -127,7 +130,7 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onSelec
                             <Plus aria-hidden='true' />
                         </BarIconButton>
                     }
-                    items={(selected.blockId === null ? VIEW_TYPES : SOURCE_VIEW_TYPES).map((type) => ({
+                    items={(selected.blockId === null ? VIEW_TYPES : EMBEDDED_VIEW_TYPES).map((type) => ({
                         key: type,
                         label: t(`database.viewType.${type}`),
                         icon: <ViewIcon type={type} />,

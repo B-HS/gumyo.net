@@ -52,7 +52,7 @@ export const ColumnChart: FC<ChartProps> = ({ drawing, onGroupOpen }) => {
                     <span
                         className='absolute inset-x-0 mb-1 flex justify-center text-2xs leading-none font-medium whitespace-nowrap text-foreground tabular-nums'
                         style={{ bottom: placeMark({ from: 0, to: top }, scale).end }}>
-                        {drawn.text}
+                        <span className='bg-background px-0.5'>{drawn.text}</span>
                     </span>
                 ) : null}
             </span>

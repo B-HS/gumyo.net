@@ -9,6 +9,7 @@ import { findSubgrouping } from '@entities/memo/database/view-rows'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { FilterMenu } from '@widgets/memo/database-pane/filter-menu.client'
+import { FormMenu } from '@widgets/memo/database-pane/form-menu.client'
 import { PropertiesMenu } from '@widgets/memo/database-pane/properties-menu.client'
 import { SortMenu } from '@widgets/memo/database-pane/sort-menu.client'
 import type { ShownView } from '@widgets/memo/database-pane/use-shown-view'
@@ -33,13 +34,20 @@ export const ViewToolbar: FC<ViewToolbarProps> = ({ state, views, onViewSelect, 
     if (view === undefined || source === undefined) return null
 
     const database = pages.get(source.databaseId)
+    const isForm = view.type === 'form'
 
     return (
         <>
             <div className='flex h-9 shrink-0 items-stretch border-y border-border bg-muted/35'>
                 <ViewTabs views={views} selected={view} isLocked={isLocked} onSelect={onViewSelect} onDialogOpen={onDialogOpen} />
-                <FilterMenu view={view} context={context} opened={filterOpened} onOpenedChange={setFilterOpened} />
-                <SortMenu view={view} properties={context.properties} />
+                {isForm ? (
+                    <FormMenu source={source} view={view} isLocked={isLocked} />
+                ) : (
+                    <>
+                        <FilterMenu view={view} context={context} opened={filterOpened} onOpenedChange={setFilterOpened} />
+                        <SortMenu view={view} properties={context.properties} />
+                    </>
+                )}
                 {isLocked ? null : (
                     <>
                         <ViewSettingsMenu
@@ -51,7 +59,7 @@ export const ViewToolbar: FC<ViewToolbarProps> = ({ state, views, onViewSelect, 
                             dates={findDateSource(source, view)}
                             onDialogOpen={onDialogOpen}
                         />
-                        <PropertiesMenu source={source} view={view} onDialogOpen={onDialogOpen} />
+                        {isForm ? null : <PropertiesMenu source={source} view={view} onDialogOpen={onDialogOpen} />}
                         {database === undefined ? null : (
                             <BarIconButton label={t('title')} onClick={() => onDialogOpen({ type: 'automations', page: database })}>
                                 <Zap aria-hidden='true' />
@@ -60,7 +68,7 @@ export const ViewToolbar: FC<ViewToolbarProps> = ({ state, views, onViewSelect, 
                     </>
                 )}
             </div>
-            <ViewChoiceBar view={view} properties={context.properties} isLocked={isLocked} />
+            {isForm ? null : <ViewChoiceBar view={view} properties={context.properties} isLocked={isLocked} />}
         </>
     )
 }

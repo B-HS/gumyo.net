@@ -26,6 +26,8 @@ type AddWidgetFormProps = {
 }
 
 const NAME_MAX_LENGTH = 100
+/** A form asks somebody else, who does not see the dashboard. */
+const WIDGET_TYPES = SOURCE_VIEW_TYPES.filter((type) => type !== 'form')
 
 const AddWidgetForm: FC<AddWidgetFormProps> = ({ dashboard, firstRef, isPending, onSubmit }) => {
     const { pages, sources } = useMemoState()
@@ -67,7 +69,7 @@ const AddWidgetForm: FC<AddWidgetFormProps> = ({ dashboard, firstRef, isPending,
                 <SegmentedControl
                     aria-label={t('database.layout')}
                     columns={4}
-                    options={SOURCE_VIEW_TYPES.map((option) => ({
+                    options={WIDGET_TYPES.map((option) => ({
                         value: option,
                         ariaLabel: t(`database.viewType.${option}`),
                         label: (

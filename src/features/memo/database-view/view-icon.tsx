@@ -1,4 +1,4 @@
-import { Calendar, ChartColumn, ChartNoAxesGantt, Columns3, LayoutDashboard, LayoutGrid, List, type LucideIcon, Table2 } from 'lucide-react'
+import { Calendar, ChartColumn, ChartNoAxesGantt, ClipboardList, Columns3, LayoutDashboard, LayoutGrid, List, type LucideIcon, Table2 } from 'lucide-react'
 import type { FC } from 'react'
 import type { ViewType } from '@entities/memo/database/database.schema'
 
@@ -10,6 +10,7 @@ const VIEW_ICONS = {
     calendar: Calendar,
     timeline: ChartNoAxesGantt,
     chart: ChartColumn,
+    form: ClipboardList,
     dashboard: LayoutDashboard,
 } as const satisfies Record<ViewType, LucideIcon>
 

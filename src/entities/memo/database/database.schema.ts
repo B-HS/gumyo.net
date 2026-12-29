@@ -31,7 +31,7 @@ export const NUMBER_UNITS = ['plain', 'with_commas', 'percent', 'won', 'dollar',
 export const NUMBER_SHAPES = ['number', 'bar', 'ring'] as const
 export const DAY_FORMATS = ['full', 'short', 'year_month_day', 'month_day_year', 'day_month_year', 'relative'] as const
 export const TIME_FORMATS = ['twelve_hours', 'twenty_four_hours', 'hidden'] as const
-export const VIEW_TYPES = ['table', 'board', 'list', 'gallery', 'calendar', 'timeline', 'chart', 'dashboard'] as const
+export const VIEW_TYPES = ['table', 'board', 'list', 'gallery', 'calendar', 'timeline', 'chart', 'form', 'dashboard'] as const
 /** The views that show the rows of a source. */
 export const SOURCE_VIEW_TYPES = VIEW_TYPES.filter((type) => type !== 'dashboard')
 export const GROUP_WAYS = ['value', 'status_group', 'letter', 'week', 'month', 'year'] as const
@@ -66,6 +66,10 @@ export const CHART_STACKS = ['normal', 'percent', 'side_by_side'] as const
 export const CHART_SORTS = ['group', 'ascending', 'descending'] as const
 /** How high a chart is, or a row of a dashboard. */
 export const VIEW_HEIGHTS = ['small', 'medium', 'large'] as const
+/** Who can answer a form: whoever has its address, whoever has an account, or those who may see the database anyway. */
+export const FORM_AUDIENCES = ['anyone', 'signed_in', 'members'] as const
+/** What those who are signed in may do with their answer afterwards. */
+export const RESPONDENT_ROLES = ['viewer', 'commenter', 'editor'] as const
 /** What a rollup can make of the rows that a relation leads to. Counting for each group is only for views. */
 export const ROLLUP_FUNCTIONS = ['show_original', 'show_unique', ...CALCULATION_FUNCTIONS] as const
 /** How the page of a row shows a property. */
@@ -275,6 +279,35 @@ const dashboardSchema = z.object({
         .default([]),
 })
 
+/** How a question of a form looks, and when it is there. */
+export const questionShapeSchema = z.object({
+    isRequired: z.boolean().default(false),
+    isLong: z.boolean().default(false),
+    isDropdown: z.boolean().default(false),
+    maxChoices: z.number().int().positive().nullish(),
+    /** One of these answers to a question before: the ids of options, or `true` and `false`. */
+    shownIf: z.object({ propertyId: z.string(), anyOf: z.array(z.string()).readonly() }).nullish(),
+})
+
+/** Without a text of its own a question has the name of its property. */
+const formQuestionSchema = questionShapeSchema.extend({ propertyId: z.string(), text: z.string().optional(), description: z.string().optional() })
+
+/** Asks somebody else for a row. */
+export const formSchema = z.looseObject({
+    isOpen: z.boolean().default(false),
+    closesAt: z.string().nullish(),
+    audience: z.enum(FORM_AUDIENCES).catch('anyone').default('anyone'),
+    title: z.string().default(''),
+    description: z.string().default(''),
+    questions: z.array(formQuestionSchema).readonly().default([]),
+    submitLabel: z.string().default(''),
+    doneTitle: z.string().default(''),
+    doneText: z.string().default(''),
+    isAnonymous: z.boolean().default(false),
+    /** Without this they do not see it again. */
+    respondentRole: z.enum(RESPONDENT_ROLES).nullish(),
+})
+
 /** A change replaces all of it, so what the app does not know is kept. */
 const viewConfigSchema = z.looseObject({
     filter: memoRowFilterSchema.optional().catch(undefined),
@@ -296,6 +329,7 @@ const viewConfigSchema = z.looseObject({
     card: cardSchema.optional().catch(undefined),
     chart: chartSchema.optional().catch(undefined),
     dashboard: dashboardSchema.optional().catch(undefined),
+    form: formSchema.optional().catch(undefined),
 })
 
 /** What the user has chosen only for themselves. It takes the place of what the view says. */
@@ -340,6 +374,10 @@ export type MemoColorRule = z.output<typeof colorRuleSchema>
 export type MemoCard = z.output<typeof cardSchema>
 export type MemoChart = z.output<typeof chartSchema>
 export type MemoDashboard = z.output<typeof dashboardSchema>
+export type MemoForm = z.output<typeof formSchema>
+export type FormQuestion = z.output<typeof formQuestionSchema>
+export type FormAudience = (typeof FORM_AUDIENCES)[number]
+export type RespondentRole = (typeof RESPONDENT_ROLES)[number]
 export type ChartLine = z.output<typeof referenceLineSchema>
 export type ChartType = (typeof CHART_TYPES)[number]
 export type MemoScale = (typeof SCALES)[number]
