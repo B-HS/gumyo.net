@@ -13,7 +13,7 @@ import { ResumeContent } from '@widgets/resume/resume-content/resume-content'
 import { ResumeEditControls } from '@widgets/resume/resume-edit-controls/resume-edit-controls'
 import { getInvalidFieldNames } from '@widgets/resume/resume-editor/get-invalid-field-names'
 
-type ResumeEditorProps = { lang: ResumeLang }
+type ResumeEditorProps = { lang: ResumeLang; hasProfilePicture?: boolean }
 
 type ResumeEdit = { initial: WebResumeData; draft: WebResumeData; revision: string | undefined; isTyping: boolean }
 
@@ -24,7 +24,7 @@ const LEAVE_LABELS = {
     cancel: '계속 편집',
 }
 
-export const ResumeEditor: FC<ResumeEditorProps> = ({ lang }) => {
+export const ResumeEditor: FC<ResumeEditorProps> = ({ lang, hasProfilePicture }) => {
     const [edit, setEdit] = useState<ResumeEdit | null>(null)
 
     const queryClient = useQueryClient()
@@ -60,7 +60,12 @@ export const ResumeEditor: FC<ResumeEditorProps> = ({ lang }) => {
     return (
         <>
             <div inert={updateMutation.isPending} onInput={() => setTyping(true)} onBlur={() => setTyping(false)}>
-                <ResumeContent resume={edit?.draft ?? data.webResume} lang={lang} onChange={isEditing ? changeDraft : undefined} />
+                <ResumeContent
+                    resume={edit?.draft ?? data.webResume}
+                    lang={lang}
+                    hasProfilePicture={hasProfilePicture}
+                    onChange={isEditing ? changeDraft : undefined}
+                />
             </div>
             {isAdmin || isEditing ? (
                 <ResumeEditControls

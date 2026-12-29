@@ -1,6 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import type { FC } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { localizedFrom, withLangValue } from '@entities/web-resume/localized-text'
 import type { LocalizedText, WebResumeProfile } from '@entities/web-resume/web-resume.type'
@@ -21,13 +23,14 @@ export type IntroduceProps = {
     profile: WebResumeProfile
     lang: keyof LocalizedText
     labels: IntroduceLabels
+    picture?: { src: string; width: number; height: number }
     edit?: { onProfileChange: (profile: WebResumeProfile) => void }
 }
 
 /**
- * Name, contacts and introduction lines at the top of the resume. `line` and `removeLine` are templates that get the position as `{index}`.
+ * Name, contacts and introduction lines at the top of the resume. The `picture` stands on the right of them. `line` and `removeLine` are templates that get the position as `{index}`.
  */
-export const Introduce: FC<IntroduceProps> = ({ profile, lang, labels, edit }) => {
+export const Introduce: FC<IntroduceProps> = ({ profile, lang, labels, picture, edit }) => {
     const changeProfile = (partial: Partial<WebResumeProfile>) => edit?.onProfileChange({ ...profile, ...partial })
 
     const changeTextItem = (index: number, value: string) => {
@@ -38,8 +41,8 @@ export const Introduce: FC<IntroduceProps> = ({ profile, lang, labels, edit }) =
     const changeLine = (index: number, value: string) =>
         changeProfile({ introduce: profile.introduce.with(index, withLangValue(profile.introduce[index], lang, value)) })
 
-    return (
-        <div data-slot='introduce' className='flex flex-col gap-1.5 p-1.5 pt-3'>
+    const introduction = (
+        <div data-slot='introduce' className={cn('flex flex-col gap-1.5 p-1.5 pt-3', picture && 'min-w-0 flex-1')}>
             <div className='flex flex-wrap items-baseline gap-1.25 leading-tight'>
                 <h1 className='text-xl font-extrabold'>
                     {NAME_FIELDS.map(({ name, reading }, index) => (
@@ -120,6 +123,21 @@ export const Introduce: FC<IntroduceProps> = ({ profile, lang, labels, edit }) =
                     </li>
                 ) : null}
             </ul>
+        </div>
+    )
+
+    if (!picture) return introduction
+
+    return (
+        <div className='flex items-start gap-2'>
+            {introduction}
+            <Image
+                {...picture}
+                alt={`${profile.lastName} ${profile.firstName}`}
+                unoptimized
+                loading='eager'
+                className='mt-3 mr-1.5 h-32 w-auto shrink-0 not-print:max-md:h-24'
+            />
         </div>
     )
 }
