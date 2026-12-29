@@ -11,6 +11,9 @@ export const memoDateSchema = z.object({
     reminder: reminderSchema.nullish().catch(undefined),
 })
 
+/** `name` is what somebody calls it, and `address` is empty when nobody has written it. */
+export const memoPlaceSchema = z.object({ name: z.string(), address: z.string().default(''), latitude: z.number(), longitude: z.number() })
+
 const madeSchema = z.union([
     z.object({ text: z.string() }),
     z.object({ number: z.number() }),
@@ -35,6 +38,7 @@ export const memoValueSchema = z.union([
     z.object({ status: z.string() }),
     z.object({ multi_select: ids }),
     z.object({ date: memoDateSchema }),
+    z.object({ place: memoPlaceSchema }),
     z.object({ person: ids }),
     z.object({ files: ids }),
     z.object({ relation: ids }),
@@ -52,4 +56,5 @@ export type MemoValues = Readonly<Record<string, MemoValue>>
 /** `null` empties a property. */
 export type MemoValueChanges = Readonly<Record<string, MemoValue | null>>
 export type MemoDateValue = z.output<typeof memoDateSchema>
+export type MemoPlace = z.output<typeof memoPlaceSchema>
 export type MemoMade = z.output<typeof memoMadeSchema>

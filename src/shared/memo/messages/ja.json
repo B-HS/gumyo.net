@@ -592,7 +592,8 @@
                 "title": "名前",
                 "unique_id": "ID",
                 "url": "URL",
-                "button": "ボタン"
+                "button": "ボタン",
+                "place": "場所"
             },
             "relationBack": "{name}（反対側）",
             "relationChoose": "データベースを選択",
@@ -760,7 +761,9 @@
                 "timeline": "タイムライン",
                 "chart": "グラフ",
                 "dashboard": "ダッシュボード",
-                "form": "フォーム"
+                "form": "フォーム",
+                "map": "地図",
+                "feed": "フィード"
             },
             "views": "ビュー",
             "visibility": {
@@ -2073,6 +2076,35 @@
             "closedTitle": "このフォームは受け付けていません",
             "closedDescription": "まだ開いていないか、締め切りを過ぎています。",
             "draftKept": "書いている間はこの端末に残ります。"
+        },
+        "map": {
+            "role": "地図",
+            "property": "場所",
+            "height": "高さ",
+            "closer": "拡大",
+            "farther": "縮小",
+            "fit": "全体を表示",
+            "choose": "地図で場所を選ぶ",
+            "name": "名前",
+            "address": "住所",
+            "position": "位置",
+            "positionHint": "地図を押すか、緯度と経度、または地図アプリのリンクを貼り付けてください。",
+            "positionWrong": "位置を読み取れません。短いリンクは開いてからコピーしてください。",
+            "clear": "場所を消す",
+            "done": "完了",
+            "gathered": "{count}行",
+            "approach": "拡大して見る",
+            "noPlaceTitle": "場所のプロパティがありません",
+            "noPlaceDescription": "場所のプロパティを追加すると、行が地図に表示されます。",
+            "without": "場所のない{count}行は地図にありません。"
+        },
+        "feed": {
+            "open": "続きを読む",
+            "empty": "本文がありません。",
+            "locked": "ロックされたメモです。開いて読んでください。",
+            "offline": "本文を取得できませんでした。メモを開くと、この端末にあるものが表示されます。",
+            "loading": "{name} の本文",
+            "block": "ここでは表示できないブロック"
         }
     }
 }

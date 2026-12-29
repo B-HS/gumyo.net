@@ -592,7 +592,8 @@
                 "title": "Name",
                 "unique_id": "ID",
                 "url": "URL",
-                "button": "Button"
+                "button": "Button",
+                "place": "Place"
             },
             "relationBack": "{name} (other side)",
             "relationChoose": "Choose a database",
@@ -760,7 +761,9 @@
                 "timeline": "Timeline",
                 "chart": "Chart",
                 "dashboard": "Dashboard",
-                "form": "Form"
+                "form": "Form",
+                "map": "Map",
+                "feed": "Feed"
             },
             "views": "Views",
             "visibility": {
@@ -2073,6 +2076,35 @@
             "closedTitle": "This form is closed",
             "closedDescription": "It is not open yet, or its time is over.",
             "draftKept": "Kept on this device while you write."
+        },
+        "map": {
+            "role": "map",
+            "property": "Place",
+            "height": "Height",
+            "closer": "Closer",
+            "farther": "Farther",
+            "fit": "Show everything",
+            "choose": "Choose the place on the map",
+            "name": "Name",
+            "address": "Address",
+            "position": "Where it is",
+            "positionHint": "Press the map, or paste a latitude and a longitude or a link from a map.",
+            "positionWrong": "No place was found in it. Open a short link first, and copy the long one.",
+            "clear": "Clear",
+            "done": "Done",
+            "gathered": "{count, plural, one {# row} other {# rows}}",
+            "approach": "Look closer",
+            "noPlaceTitle": "There is no property for places",
+            "noPlaceDescription": "Add a property for places to see the rows on a map.",
+            "without": "{count, plural, one {# row has} other {# rows have}} no place and {count, plural, one {is} other {are}} not on the map."
+        },
+        "feed": {
+            "open": "Read on",
+            "empty": "There is no text.",
+            "locked": "This memo is locked. Open it to read it.",
+            "offline": "The text could not be read. Open the memo to see what this device has.",
+            "loading": "Text of {name}",
+            "block": "A block that cannot be shown here"
         }
     }
 }

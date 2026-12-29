@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
-import { BLOG_IMAGE_HOST } from '@shared/constants/remote-image-hosts'
+import { BLOG_IMAGE_HOST, MAP_TILE_ORIGIN } from '@shared/constants/remote-image-hosts'
 import { getSiteConfig, type SiteId, SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
@@ -126,7 +126,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             'Content-Security-Policy': createContentSecurityPolicy({
                 script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],
                 style: [INLINE],
-                img: ['data:', 'blob:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS],
+                img: ['data:', 'blob:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS, MAP_TILE_ORIGIN],
                 media: ['blob:', ...getDriveDownloadSources()],
                 connect: [...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]), SIGNED_FILE_HOST, ...LOCAL_MODEL_HOSTS],
                 font: [],

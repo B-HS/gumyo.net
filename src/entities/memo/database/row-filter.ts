@@ -143,7 +143,7 @@ const createDateTest = (rule: RowRule, calendar: MemoCalendar, canBeEmpty: boole
     }
 }
 
-const TEXT_TYPES: readonly PropertyType[] = ['title', 'text', 'url', 'email', 'phone']
+const TEXT_TYPES: readonly PropertyType[] = ['title', 'text', 'url', 'email', 'phone', 'place']
 
 const createValueTest = (rule: RowRule, property: MemoProperty, { calendar, me }: RowContext): ValueTest | null => {
     const { type } = property

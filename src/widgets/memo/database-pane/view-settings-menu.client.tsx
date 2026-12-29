@@ -27,6 +27,7 @@ import { OptionSelect } from '@shared/ui/option-select'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
 import { ChartFields } from '@widgets/memo/database-pane/chart-fields'
+import { MapFields } from '@widgets/memo/database-pane/map-fields'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type ViewSettingsMenuProps = {
@@ -39,7 +40,7 @@ type ViewSettingsMenuProps = {
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
-type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen' | 'source'> & {
+type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen'> & {
     onColorsOpen: () => void
     onLinksOpen: () => void
     onChartOpen: () => void
@@ -231,7 +232,7 @@ const DateFields: FC<Pick<SettingsFormProps, 'view' | 'properties'> & { dates: D
     )
 }
 
-const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgrouping, dates, onColorsOpen, onLinksOpen, onChartOpen }) => {
+const SettingsForm: FC<SettingsFormProps> = ({ source, view, properties, grouping, subgrouping, dates, onColorsOpen, onLinksOpen, onChartOpen }) => {
     const t = useTranslations('memo')
     const { changeView } = useStructureCommands()
 
@@ -265,7 +266,8 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgr
                 {view.type === 'board' || view.type === 'gallery' ? <CardFields view={view} properties={properties} /> : null}
                 {view.type === 'calendar' || view.type === 'timeline' ? <DateFields view={view} properties={properties} dates={dates} /> : null}
                 {chartType === null ? null : <ChartFields view={view} properties={properties} isSplit={canSplit && subgrouping !== null} />}
-                {isForm || view.type === 'calendar' || chartType === 'number' ? null : (
+                {view.type === 'map' ? <MapFields source={source} view={view} /> : null}
+                {isForm || view.type === 'map' || view.type === 'calendar' || chartType === 'number' ? null : (
                     <GroupFields view={view} properties={properties} grouping={grouping} />
                 )}
                 {canSplit ? <GroupFields view={view} properties={properties} grouping={subgrouping} isInside /> : null}
@@ -325,6 +327,7 @@ export const ViewSettingsMenu: FC<ViewSettingsMenuProps> = ({ source, onDialogOp
                 <SettingsForm
                     key={props.view.id}
                     {...props}
+                    source={source}
                     onColorsOpen={() => {
                         setIsOpen(false)
                         onDialogOpen({ type: 'view-colors', view: props.view, properties: props.properties })

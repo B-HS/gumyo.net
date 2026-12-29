@@ -17,6 +17,7 @@ export const PROPERTY_TYPES = [
     'url',
     'email',
     'phone',
+    'place',
     'relation',
     'rollup',
     'formula',
@@ -31,7 +32,7 @@ export const NUMBER_UNITS = ['plain', 'with_commas', 'percent', 'won', 'dollar',
 export const NUMBER_SHAPES = ['number', 'bar', 'ring'] as const
 export const DAY_FORMATS = ['full', 'short', 'year_month_day', 'month_day_year', 'day_month_year', 'relative'] as const
 export const TIME_FORMATS = ['twelve_hours', 'twenty_four_hours', 'hidden'] as const
-export const VIEW_TYPES = ['table', 'board', 'list', 'gallery', 'calendar', 'timeline', 'chart', 'form', 'dashboard'] as const
+export const VIEW_TYPES = ['table', 'board', 'list', 'gallery', 'calendar', 'timeline', 'chart', 'map', 'feed', 'form', 'dashboard'] as const
 /** The views that show the rows of a source. */
 export const SOURCE_VIEW_TYPES = VIEW_TYPES.filter((type) => type !== 'dashboard')
 export const GROUP_WAYS = ['value', 'status_group', 'letter', 'week', 'month', 'year'] as const
@@ -64,7 +65,7 @@ export const CALCULATION_FUNCTIONS = [
 export const CHART_TYPES = ['column', 'bar', 'line', 'donut', 'number'] as const
 export const CHART_STACKS = ['normal', 'percent', 'side_by_side'] as const
 export const CHART_SORTS = ['group', 'ascending', 'descending'] as const
-/** How high a chart is, or a row of a dashboard. */
+/** How high a chart or a map is, or a row of a dashboard. */
 export const VIEW_HEIGHTS = ['small', 'medium', 'large'] as const
 /** Who can answer a form: whoever has its address, whoever has an account, or those who may see the database anyway. */
 export const FORM_AUDIENCES = ['anyone', 'signed_in', 'members'] as const
@@ -261,6 +262,9 @@ export const chartSchema = z.looseObject({
     caption: z.string().default(''),
 })
 
+/** Where the rows of a view are. */
+const mapSchema = z.object({ propertyId: z.string(), height: z.enum(VIEW_HEIGHTS).catch('medium').default('medium') })
+
 /** Several views at once. Each of them belongs to the dashboard and names it as its block. */
 const dashboardSchema = z.object({
     rows: z
@@ -328,6 +332,7 @@ const viewConfigSchema = z.looseObject({
     hasTable: z.boolean().optional().catch(undefined),
     card: cardSchema.optional().catch(undefined),
     chart: chartSchema.optional().catch(undefined),
+    map: mapSchema.optional().catch(undefined),
     dashboard: dashboardSchema.optional().catch(undefined),
     form: formSchema.optional().catch(undefined),
 })

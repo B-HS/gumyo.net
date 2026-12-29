@@ -592,7 +592,8 @@
                 "title": "이름",
                 "unique_id": "번호",
                 "url": "URL",
-                "button": "버튼"
+                "button": "버튼",
+                "place": "장소"
             },
             "relationBack": "{name} (반대쪽)",
             "relationChoose": "데이터베이스 고르기",
@@ -760,7 +761,9 @@
                 "timeline": "타임라인",
                 "chart": "차트",
                 "dashboard": "대시보드",
-                "form": "양식"
+                "form": "양식",
+                "map": "지도",
+                "feed": "피드"
             },
             "views": "보기",
             "visibility": {
@@ -2073,6 +2076,35 @@
             "closedTitle": "답을 받지 않는 양식입니다",
             "closedDescription": "아직 열지 않았거나 마감이 지났습니다.",
             "draftKept": "쓰는 동안 이 기기에 남겨 둡니다."
+        },
+        "map": {
+            "role": "지도",
+            "property": "장소",
+            "height": "높이",
+            "closer": "가까이",
+            "farther": "멀리",
+            "fit": "모두 보이게",
+            "choose": "지도에서 자리 고르기",
+            "name": "이름",
+            "address": "주소",
+            "position": "자리",
+            "positionHint": "지도를 누르거나, 위도와 경도 또는 지도 앱에서 복사한 주소를 붙여 넣으세요.",
+            "positionWrong": "자리를 읽지 못했습니다. 짧은 주소는 연 뒤에 복사해 주세요.",
+            "clear": "장소 지우기",
+            "done": "마치기",
+            "gathered": "행 {count}개",
+            "approach": "가까이 보기",
+            "noPlaceTitle": "장소 속성이 없습니다",
+            "noPlaceDescription": "속성에 장소를 더하면 행이 지도에 보입니다.",
+            "without": "장소가 없는 행 {count}개는 지도에 없습니다."
+        },
+        "feed": {
+            "open": "이어서 읽기",
+            "empty": "본문이 없습니다.",
+            "locked": "잠긴 메모입니다. 열어서 읽으세요.",
+            "offline": "본문을 가져오지 못했습니다. 메모를 열면 기기에 있는 것이 보입니다.",
+            "loading": "{name}의 본문",
+            "block": "여기서 볼 수 없는 블록"
         }
     }
 }

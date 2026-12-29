@@ -8,6 +8,8 @@ import {
     LayoutGrid,
     List,
     type LucideIcon,
+    Map as MapIcon,
+    Rows3,
     Table2,
 } from 'lucide-react'
 import type { FC } from 'react'
@@ -21,6 +23,8 @@ const VIEW_ICONS = {
     calendar: Calendar,
     timeline: ChartNoAxesGantt,
     chart: ChartColumn,
+    map: MapIcon,
+    feed: Rows3,
     form: ClipboardList,
     dashboard: LayoutDashboard,
 } as const satisfies Record<ViewType, LucideIcon>
