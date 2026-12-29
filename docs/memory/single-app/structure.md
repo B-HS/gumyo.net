@@ -16,6 +16,7 @@
 | `keyboard-studio` | keyboard.gumyo.net | keyboard-studio.localhost:3000 | `KEYBOARD_` |
 | `luck` | luck.gumyo.net | luck.localhost:3000 | `LUCK_` |
 | `mail` | mail.gumyo.net | mail.localhost:3000 | `MAIL_` |
+| `memo` | memo.gumyo.net | memo.localhost:3000 | `MEMO_` |
 | `portfolio` | pf.hyns.dev | portfolio.localhost:3000 | `PORTFOLIO_` |
 | `rbms` | bms.hyuns.uk | rbms.localhost:3000 | `RBMS_` |
 | `resume` | resume.gumyo.net | resume.localhost:3000 | `RESUME_` |
@@ -32,7 +33,7 @@
 - 코드의 표에는 이름, 기본 언어, 언어별 접두사 칸도 있다.
 - mail 의 언어는 한국어와 영어 둘이고 주소는 늘 `/ko` 나 `/en` 으로 시작한다. portfolio 는 한국어와 일본어 둘이고 늘 `/ko` 나 `/ja` 로 시작한다. 두 사이트는 기본 언어도 주소에서 숨기지 않는다.
 - 표에는 운영 주소만 상수로 두고, 환경변수로 주소를 덮어쓰는 일은 서버 전용 파일 `src/shared/server/site-origin.ts` 로 나눈다.
-- 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, mail, rbms, resume, rirekisyo, storage, trender 는 `always`, trip 은 `development`, 나머지는 `null` 이다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
+- 덮어쓰는 환경변수의 이름은 접두사에 `SITE_URL` 을 붙인다. 예: `GUMYO_SITE_URL`. 사이트 표의 `originOverride` 칸이 덮어쓰는 때를 정한다. hub 로그인을 쓰는 blog, calendar, gumyo, mail, memo, rbms, resume, rirekisyo, storage, trender 는 `always`, trip 은 `development`, 나머지는 `null` 이다. 공통 파일에 사이트 이름을 적지 않으려고 표의 칸으로 둔다.
 - hub 로그인을 시험하는 사이트는 운영 주소와 겹치지 않는 시험 호스트를 쓴다. 시험 호스트는 위 환경변수로 넣는다. 시험 호스트와 쿠키 범위는 문서와 사이트 표에 적지 않는다.
 
 ## 루트 폴더
@@ -375,7 +376,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 두 길은 두 곳이 다르다. nginx 는 경로의 `%2F` 를 `/` 로 풀고 `//` 를 하나로 합쳐 넘기지만 proxy 는 그대로 넘긴다. `/api/` 뒤의 값에 빗금이 든 id 를 쓰지 않는다. 끝 슬래시는 proxy 가 떼고 308 로 보내고 nginx 는 떼지 않는다. trip 의 공개 API 만 nginx 에도 같은 이동을 적는다. 쓰고 있는 프로그램이 있어서다.
 - 없어진 화면과 API 주소는 `site-proxy-config.ts` 의 `movedPaths` 에 새 화면과 함께 적는다. 쿼리는 넘기지 않는다. 로그인 제공자가 붙인 코드가 새 화면의 주소에 남지 않게 한다. nginx 가 hub 로 넘기는 `/api/` 아래의 것은 nginx 에도 적는다.
 - nginx 의 `location ^~ /api/` 는 `proxy_pass` 에 경로를 적어 앞부분을 바꾼다. `rewrite` 의 정규식은 줄바꿈이 든 주소에 맞지 않아 바꾸지 않은 주소가 hub 로 간다. 정규식 `location` 에서는 `$uri` 를 넘기지 않고 이름을 붙인 묶음으로 주소를 다시 만든다. 정규식의 `$` 는 끝의 줄바꿈을 허용한다.
-- blog, calendar, gumyo, mail, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank, rbms, trip 은 `/api/*` 가 모두 hub 로 가므로 여기에 들지 않는다.
+- blog, calendar, gumyo, mail, memo, resume, storage, trender 는 `/api/auth/*` 를 hub 로 넘긴다. iidx-rank, rbms, trip 은 `/api/*` 가 모두 hub 로 가므로 여기에 들지 않는다.
 - hub 로 넘기는 `/api/auth/*` 가운데 `admin` 은 사용자 관리 화면이 있는 gumyo 만 넘긴다(`hasHubUserAdmin`). `list-sessions` 는 쓰는 화면이 없어 어디에서도 넘기지 않는다. 나머지는 404 다. 관리 화면의 세션 목록은 `/api/admin/sessions` 를 쓴다.
 - `/api` 와 `/og` 로 시작하는 주소는 모든 사이트에서 언어와 로그인 처리를 하지 않는다. 그 아래에 화면을 두지 않는다.
 - 주소와 쿼리는 요청 머리글 `x-request-path` 에 싣는다. 방문자가 보낸 같은 이름의 값은 덮어쓴다.
@@ -389,7 +390,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 서버 코드는 `revalidate-site-path.ts` 를 쓴다. 언어 경로가 있는 사이트는 `/sites/trip/[locale]/(shell)/...` 같은 경로 형식과 `page` 를 넘겨 모든 언어를 함께 갱신한다. 괄호로 묶은 폴더 이름도 적는다. 빠뜨리면 오류 없이 갱신되지 않는다.
 - `next/navigation` 의 `usePathname` 과 `next/cache` 의 `revalidatePath` 를 위 두 파일 밖에서 가져오면 ESLint 오류로 막는다.
 - 없는 주소는 사이트의 `[...rest]/page.tsx` 가 `notFound()` 를 부르고 그 사이트의 `not-found.tsx` 가 그린다. 언어 경로가 있으면 `[locale]/[...rest]` 다. `[...rest]` 는 첫 화면을 받지 않으므로 첫 화면이 없는 gumyo 는 `page.tsx` 에서도 `notFound()` 를 부른다.
-- CSP 에 nonce 를 쓰는 사이트(`hasNonce`: gumyo, trender)에는 미리 만든 화면을 보내지 않는다. nonce 는 요청마다 다르고 빌드 때 만든 HTML 에는 넣을 수 없어 스크립트가 모두 막힌다. 인코딩이 깨진 주소, `/sites/*`, 닫아 둔 `/api/auth` 의 주소는 다른 사이트에서는 전역 404 이고, 이 두 사이트에서는 proxy 가 요청 머리글과 함께 자기 `[...rest]` 로 보낸다. `/` 에 `page.tsx` 가 없으면 전역 404 가 나온다. `check-sites.ts` 가 404 의 스크립트마다 nonce 가 있는지 본다.
+- CSP 에 nonce 를 쓰는 사이트(`hasNonce`: gumyo, memo, trender)에는 미리 만든 화면을 보내지 않는다. nonce 는 요청마다 다르고 빌드 때 만든 HTML 에는 넣을 수 없어 스크립트가 모두 막힌다. 인코딩이 깨진 주소, `/sites/*`, 닫아 둔 `/api/auth` 의 주소는 다른 사이트에서는 전역 404 이고, 이 세 사이트에서는 proxy 가 요청 머리글과 함께 자기 `[...rest]` 로 보낸다. `/` 에 `page.tsx` 가 없으면 전역 404 가 나온다. `check-sites.ts` 가 404 의 스크립트마다 nonce 가 있는지 본다.
 - `notFound()` 로 나온 404 는 상태와 제목만 서버에서 오고 본문은 브라우저가 그린다. Next 의 동작이다. 브라우저가 그릴 때는 `not-found.tsx` 의 제목을 쓰지 않으므로 `[...rest]/page.tsx` 가 같은 메타데이터를 다시 내보낸다.
 - root layout 이 부른 `notFound()` 는 사이트의 `not-found.tsx` 까지 오지 않고 `src/app/not-found.tsx` 가 그린다. 언어 처리를 건너뛰는 점이 있는 주소와 resume 의 모르는 언어가 여기에 든다. root layout 의 `generateMetadata` 에서는 `notFound()` 를 부르지 않는다. 부르면 이 404 의 제목이 빈다. 제목은 `check-sites.ts` 가 검사한다.
 - 개발 서버의 404 에서는 콘솔에 script 태그 오류가 나온다. 운영 빌드에서는 나오지 않는다.
@@ -416,7 +417,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 공통 컴포넌트는 번역 함수를 부르지 않고 문구를 속성으로 받는다. 한국어만 쓰는 사이트끼리 함께 쓰는 `features` 와 `entities` 는 문구를 그 폴더에 한국어로 둔다. calendar 와 gumyo 의 일정, blog 와 trender 의 마크다운이 여기에 든다. `src/shared/ui` 에는 이 예외가 없다.
 - next-intl 의 요청 설정은 앱에 하나다. proxy 가 사이트 이름을 요청 머리글 `x-site` 에 넣고 `src/app/i18n/request.ts` 가 그 값으로 문구와 시간대를 고른다. 머리글 이름은 `src/shared/constants/site.ts` 의 `SITE_REQUEST_HEADER` 하나를 함께 쓴다. 언어도 proxy 가 `x-locale`(`src/shared/i18n/locale.ts` 의 `LOCALE_REQUEST_HEADER`)에 넣는다. 언어를 proxy 에서 정하는 사이트가 모두 같은 이름을 쓴다. 이 설정으로 문구를 고르는 사이트는 iidx-rank, mail, portfolio, rbms, trip 이다. mail 에는 한국어와 영어, portfolio 에는 한국어와 일본어만 있다. 브라우저가 보낸 같은 이름의 머리글은 proxy 가 덮어쓰거나 지운다. 시간대는 iidx-rank 가 Asia/Tokyo, mail, portfolio, rbms 가 Asia/Seoul, trip 이 UTC 다.
 - 요청 머리글을 읽으면 그 화면은 정적으로 만들어지지 않는다. `next/root-params` 는 Route Handler 와 Server Action 에서 쓸 수 없다.
-- 전역 문구 타입은 iidx-rank, mail, portfolio, rbms, scan-cropper, storage, trip 을 모두 받는다.
+- 전역 문구 타입은 iidx-rank, mail, memo, portfolio, rbms, scan-cropper, storage, trip 을 모두 받는다.
 
 ## CSS, 글꼴, 아이콘
 
