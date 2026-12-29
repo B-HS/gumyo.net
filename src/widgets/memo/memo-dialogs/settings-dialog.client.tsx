@@ -8,7 +8,7 @@ import { MEMO_SORT_FIELDS, WEEK_STARTS } from '@entities/memo/settings/settings.
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useMemoSettings } from '@features/memo/memo-store/use-memo-settings'
-import { WEBHOOKS_PATH } from '@shared/memo/constants/site'
+import { AI_SETTINGS_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
 import { FormField } from '@shared/ui/form-field'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
@@ -20,10 +20,31 @@ export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = (
     const { settings } = useMemoState()
     const { changeSettings } = useMemoSettings()
 
-    const handleWebhooksOpen = () => {
+    const openScreen = (path: string) => {
         onOpenChange(false)
-        openHref(WEBHOOKS_PATH)
+        openHref(path)
     }
+
+    const renderScreenRow = (path: string, title: string, hint: string) => (
+        <div className='flex items-center justify-between gap-4'>
+            <div className='flex min-w-0 flex-col gap-1'>
+                <p className='text-xs leading-4 font-medium'>{title}</p>
+                <p id={`${id}${path}`} className='text-xs leading-relaxed text-muted-foreground'>
+                    {hint}
+                </p>
+            </div>
+            <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                aria-label={`${title}: ${t('settingsWebhooksOpen')}`}
+                aria-describedby={`${id}${path}`}
+                onClick={() => openScreen(path)}
+                className='shrink-0'>
+                {t('settingsWebhooksOpen')}
+            </Button>
+        </div>
+    )
 
     return (
         <Dialog open onOpenChange={onOpenChange}>
@@ -71,23 +92,8 @@ export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = (
                             isFullWidth
                         />
                     </FormField>
-                    <div className='flex items-center justify-between gap-4'>
-                        <div className='flex min-w-0 flex-col gap-1'>
-                            <p className='text-xs leading-4 font-medium'>{t('webhooks')}</p>
-                            <p id={`${id}-webhooks`} className='text-xs leading-relaxed text-muted-foreground'>
-                                {t('settingsWebhooksHint')}
-                            </p>
-                        </div>
-                        <Button
-                            type='button'
-                            variant='outline'
-                            size='sm'
-                            aria-describedby={`${id}-webhooks`}
-                            onClick={handleWebhooksOpen}
-                            className='shrink-0'>
-                            {t('settingsWebhooksOpen')}
-                        </Button>
-                    </div>
+                    {renderScreenRow(AI_SETTINGS_PATH, t('askSettings'), t('settingsAskHint'))}
+                    {renderScreenRow(WEBHOOKS_PATH, t('webhooks'), t('settingsWebhooksHint'))}
                 </div>
             </DialogContent>
         </Dialog>

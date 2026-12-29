@@ -43,6 +43,8 @@ const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, SIGNED_FILE_HOST]
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
 const SPOTIFY_ALBUM_IMAGE_HOST = 'https://i.scdn.co'
 const GUMYO_CONSOLE_PATH = /^\/(?:admin|manage)(?:\/|$)/
+/** A model that the user runs on the same computer answers questions about the memos. */
+const LOCAL_MODEL_HOSTS = ['http://localhost:*', 'http://127.0.0.1:*']
 const MEMO_APP_PATH = /^\/app(?:\/|$)/
 
 const getHubOrigin = () => new URL(getHubUrl()).origin
@@ -126,7 +128,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                 style: [INLINE],
                 img: ['data:', 'blob:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS],
                 media: ['blob:', ...getDriveDownloadSources()],
-                connect: [...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]), SIGNED_FILE_HOST],
+                connect: [...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]), SIGNED_FILE_HOST, ...LOCAL_MODEL_HOSTS],
                 font: [],
                 frame: ['blob:', ...getDriveDownloadSources()],
                 worker: [],

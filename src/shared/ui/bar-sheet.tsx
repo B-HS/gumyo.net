@@ -8,7 +8,8 @@ import { OverlayBar } from '@shared/ui/overlay-bar'
 
 export type BarSheetProps = PropsWithChildren<{
     isOpen: boolean
-    size: 'menu' | 'detail' | 'chat'
+    /** `rise` comes from below and leaves the top of the page in sight. */
+    size: 'menu' | 'detail' | 'chat' | 'rise'
     title: ReactNode
     accessibleTitle?: string
     description: string
@@ -34,6 +35,7 @@ const SIZE_STYLE = {
     },
     detail: { side: 'right', variant: 'panel', className: 'w-80 bg-card', line: 'border-border' },
     chat: { side: 'right', variant: 'panel', className: 'w-full max-w-full bg-card sm:max-w-md', line: 'border-border' },
+    rise: { side: 'bottom', variant: 'panel', className: 'h-[85dvh] bg-card', line: 'border-border' },
 } as const
 
 /**

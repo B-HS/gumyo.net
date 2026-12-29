@@ -1,6 +1,6 @@
 'use client'
 
-import { Archive, FileText, Folder, FolderPlus, Globe, Hash, Paperclip, Search, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
+import { Archive, FileText, Folder, FolderPlus, Globe, Hash, Paperclip, Search, SlidersHorizontal, Sparkles, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
@@ -17,6 +17,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { NavGroup } from '@features/memo/nav-group/nav-group'
 import { useSmartCounts } from '@features/memo/smart-folder/use-smart-counts'
+import { ASK_PATH } from '@shared/memo/constants/site'
 import { createListHref, createPageHref, createTagView, isSameView, type MemoListView, type MemoPagesView } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { ShortcutKbd } from '@shared/ui/shortcut-kbd'
@@ -26,6 +27,7 @@ import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 type MemoNavProps = {
     /** `null` on the screen of a phone that shows only the folders. */
     view: MemoListView | null
+    isAsking: boolean
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
@@ -40,7 +42,7 @@ const TAG_LIMIT = 6
 const getHref = (page: MemoPage) =>
     page.kind === 'page' ? createPageHref(page.id, { type: 'all' }) : createListHref({ type: 'folder', folderId: page.id })
 
-export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
+export const MemoNav: FC<MemoNavProps> = ({ view, isAsking, onDialogOpen }) => {
     const t = useTranslations('memo')
     const { isCollapsed } = useAppSidebar()
     const { pages } = useMemoState()
@@ -65,6 +67,14 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
                     label={t('search')}
                     icon={<Search />}
                     trailing={<ShortcutKbd shortcutKey='K' />}
+                />
+                <SidebarNavLink
+                    href={ASK_PATH}
+                    label={t('ask')}
+                    icon={<Sparkles />}
+                    trailing={<ShortcutKbd shortcutKey='J' />}
+                    isActive={isAsking}
+                    linkComponent={MemoLink}
                 />
                 <SidebarNavLink
                     href={createListHref(ALL_VIEW)}

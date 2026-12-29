@@ -546,3 +546,7 @@
         break-after: avoid;
     }
 }
+
+::highlight(memo-quote) {
+    background-color: color-mix(in oklab, var(--sp-signal) 24%, transparent);
+}

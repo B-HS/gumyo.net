@@ -21,7 +21,8 @@ type CodexCredentials = { accessToken: string; idToken?: string; refreshToken?: 
 
 /** Credentials of a new connection. A connection to the same provider gets these instead of its old ones. */
 export type AiConnectInput = { displayName?: string } & (
-    { provider: 'codex'; credentials: CodexCredentials } | { provider: Exclude<AiProviderName, 'codex'>; credentials: { apiKey: string } }
+    | { provider: 'codex'; credentials: CodexCredentials | { apiKey: string } }
+    | { provider: Exclude<AiProviderName, 'codex'>; credentials: { apiKey: string } }
 )
 
 export type AiProviderChanges = { displayName?: string; status?: AiSwitchStatus }

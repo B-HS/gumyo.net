@@ -1,11 +1,11 @@
 import { z } from 'zod'
-import { AI_STREAM_INTERRUPTED_CODE, parseSseFrame } from '@entities/ai/ai.api'
 import type { AiProviderName } from '@entities/ai/ai.type'
 import { aiSessionMessageSchema, aiSessionSchema } from '@entities/mail/ai-session/ai-session.schema'
 import { createApiDataSchema, createApiPageSchema, createPathIdSchema } from '@shared/api/api-envelope'
 import { ApiError, toNetworkError } from '@shared/api/api-error'
 import { clientFetch, sendBrowserRequest } from '@shared/api/client-fetch'
 import { type ApiRequestInit, createRequestInit } from '@shared/api/create-request-init'
+import { parseSseFrame, STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
 import { createHubUrl, type HubQuery } from '@shared/api/hub-url'
 import { parseApiResponse } from '@shared/api/parse-api-response'
 import { HTTP_STATUS } from '@shared/constants/http-status'
@@ -101,7 +101,7 @@ export const streamAiSessionAnswer = async ({ sessionId, ...question }: AiSessio
     try {
         while (true) {
             const { done, value } = await readChunk(reader)
-            if (done) throw new ApiError(AI_STREAM_INTERRUPTED_CODE, undefined, { status: HTTP_STATUS.NETWORK_FAILURE })
+            if (done) throw new ApiError(STREAM_INTERRUPTED_CODE, undefined, { status: HTTP_STATUS.NETWORK_FAILURE })
 
             buffer += decoder.decode(value, { stream: true })
             const frames = buffer.split(FRAME_SEPARATOR)

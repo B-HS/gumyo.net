@@ -1,4 +1,4 @@
-import { AI_STREAM_INTERRUPTED_CODE } from '@entities/ai/ai.api'
+import { STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
 import { isApiError } from '@shared/api/api-error'
 import { getRetryMessage } from '@shared/rirekisyo/lib/get-retry-message'
 import { RIREKISYO_MESSAGES } from '@shared/rirekisyo/messages/ja'
@@ -11,7 +11,7 @@ const MESSAGE_BY_CODE = new Map<string, string>([
     ['UNAUTHORIZED', signedOut],
     ['VALIDATION_ERROR', tooLong],
     ['PAYLOAD_TOO_LARGE', tooLong],
-    [AI_STREAM_INTERRUPTED_CODE, interrupted],
+    [STREAM_INTERRUPTED_CODE, interrupted],
     ['AI_PROVIDER_NOT_FOUND', noConnection],
     ['AI_CREDENTIALS_INVALID', reauthRequired],
     ['AI_REAUTH_REQUIRED', reauthRequired],

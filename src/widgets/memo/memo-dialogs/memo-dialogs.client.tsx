@@ -12,6 +12,14 @@ import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { NameDialog } from '@features/name-dialog/name-dialog'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createListHref } from '@shared/memo/lib/memo-route'
+import {
+    ConnectAiDialog,
+    DisconnectAiDialog,
+    IndexDialog,
+    LocalAiDialog,
+    RemoveAskDialog,
+    RenameAskDialog,
+} from '@widgets/memo/memo-dialogs/ask-dialogs.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
 import { PublishDialog } from '@widgets/memo/memo-dialogs/publish-dialog.client'
@@ -52,6 +60,14 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'webhook') return <WebhookDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
     if (dialog.type === 'renew-webhook-secret') return <RenewWebhookSecretDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-webhook') return <RemoveWebhookDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
+
+    if (dialog.type === 'connect-ai') return <ConnectAiDialog provider={dialog.provider} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'disconnect-ai') return <DisconnectAiDialog connection={dialog.connection} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'local-ai') return <LocalAiDialog onOpenChange={handleOpenChange} />
+    if (dialog.type === 'start-index' || dialog.type === 'stop-index')
+        return <IndexDialog isStart={dialog.type === 'start-index'} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'rename-ask') return <RenameAskDialog ask={dialog.ask} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'remove-ask') return <RemoveAskDialog ask={dialog.ask} isOpen={dialog.isOpen} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'keep-version') return <KeepVersionDialog pageId={dialog.pageId} onOpenChange={handleOpenChange} />
     if (dialog.type === 'rename-version')

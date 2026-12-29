@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { z } from 'zod'
-import { AI_STREAM_INTERRUPTED_CODE, getAiModels, getAiProviders, parseSseFrame, refreshAiModels, streamAiChat } from '@entities/ai/ai.api'
+import { getAiModels, getAiProviders, refreshAiModels, streamAiChat } from '@entities/ai/ai.api'
+import { parseSseFrame, STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
 import { stubHub } from '@tests/support/stub-hub'
 import { withoutDom } from '@tests/support/without-dom'
 
@@ -198,7 +199,7 @@ describe('streamAiChat', () => {
 
         const { received, error } = await ask()
         expect(received).toEqual(['안'])
-        expect(error).toMatchObject({ name: 'ApiError', code: AI_STREAM_INTERRUPTED_CODE, status: 0 })
+        expect(error).toMatchObject({ name: 'ApiError', code: STREAM_INTERRUPTED_CODE, status: 0 })
     })
 
     test.each(['event: delta\ndata: {"txt":"안"}\n\n', 'event: delta\ndata: 안\n\n', 'event: error\ndata: {}\n\n'])(

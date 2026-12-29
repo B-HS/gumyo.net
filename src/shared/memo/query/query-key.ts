@@ -13,6 +13,13 @@ export const MEMO_QUERY_KEY = {
     WEBHOOKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'webhooks'] as const,
     /** What was sent to a webhook. */
     DELIVERIES: (webhookId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'deliveries', webhookId] as const,
+    /** The conversations about the memos. */
+    ASKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'asks'] as const,
+    ASK_MESSAGES: (askId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'ask-messages', askId] as const,
+    /** How the memos are prepared for questions. */
+    INDEX: [...QUERY_KEY.VIEWER.ALL, 'memo', 'index'] as const,
+    /** The models that answer on this computer. The key of the server is left out. */
+    LOCAL_MODELS: (address: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'local-models', address] as const,
     HISTORY: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'history', pageId] as const,
     VERSION: (pageId: string, versionId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'version', pageId, versionId] as const,
     COMPARISON: (pageId: string, versionId: string, earlierId: string | null) =>
