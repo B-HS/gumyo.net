@@ -18,9 +18,10 @@ const LINK_ICON_STROKE_WIDTH = 1.25
 const LINK_CLASS = 'inline-flex items-center gap-0.75 text-blue-950'
 
 /**
- * One line of the resume header. `labels` names the fields in the order of `items` while editing.
+ * One line of the resume header. `labels` names the fields in the order of `items` while editing. Empty items are only shown while editing.
  */
 export const ResumeHeaderList: FC<ResumeHeaderListProps> = ({ type, items, labels, isFullWidth = false, edit }) => {
+    const shownItems = edit ? items : items.filter((item) => item !== '')
     const LinkIcon = LINK_ICON[type]
     const icon = LinkIcon ? <LinkIcon aria-hidden='true' className='size-3.75' strokeWidth={LINK_ICON_STROKE_WIDTH} /> : null
 
@@ -44,10 +45,10 @@ export const ResumeHeaderList: FC<ResumeHeaderListProps> = ({ type, items, label
 
     return (
         <ul data-slot='header-list' className={cn('flex items-center text-sm font-medium', isFullWidth && 'w-full')}>
-            {items.map((item, index) => (
+            {shownItems.map((item, index) => (
                 <li key={index} className='inline-flex items-center'>
                     {renderItem(item, index)}
-                    {index < items.length - 1 ? (
+                    {index < shownItems.length - 1 ? (
                         <span aria-hidden='true' className='px-1 text-muted-foreground'>
                             •
                         </span>
