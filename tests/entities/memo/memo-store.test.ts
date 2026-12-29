@@ -56,6 +56,8 @@ const setUp = ({
     const store = createMemoStore({
         api,
         bodyApi,
+        fileApi: { read: mock(), readContent: mock(), send: mock() },
+        sendFilesExclusively: (task) => task(),
         openDatabase: async () => database,
         runExclusively: (task) => task(),
         tabs: { notify, listen: () => () => undefined },

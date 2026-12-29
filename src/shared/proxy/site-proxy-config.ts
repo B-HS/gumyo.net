@@ -124,9 +124,11 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             'Content-Security-Policy': createContentSecurityPolicy({
                 script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],
                 style: [INLINE],
-                img: ['data:', 'blob:', ...STORAGE_AVATAR_HOSTS],
-                connect: [getHubOrigin()],
+                img: ['data:', 'blob:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS],
+                media: ['blob:', ...getDriveDownloadSources()],
+                connect: [...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]), SIGNED_FILE_HOST],
                 font: [],
+                frame: ['blob:', ...getDriveDownloadSources()],
                 worker: [],
                 manifest: [],
             }),

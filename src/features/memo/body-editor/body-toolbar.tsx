@@ -19,6 +19,7 @@ import {
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
+import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/insert-kind'
 import { runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
 import { LinkPopover } from '@features/memo/body-editor/link-popover'
 import { TableMenu } from '@features/memo/body-editor/table-menu'
@@ -36,7 +37,12 @@ type Toggle = {
     apply: (chain: ChainedCommands) => ChainedCommands
 }
 
-type BodyToolbarProps = { editor: Editor; isLinkOpen: boolean; onLinkOpenChange: (isOpen: boolean) => void }
+type BodyToolbarProps = {
+    editor: Editor
+    isLinkOpen: boolean
+    onLinkOpenChange: (isOpen: boolean) => void
+    onInsertRequest: (kind: InsertKind) => void
+}
 
 const TOGGLES: readonly Toggle[] = [
     { id: 'bold', Icon: Bold, shortcut: { shortcutKey: 'B' }, apply: (chain) => chain.toggleBold() },
@@ -51,8 +57,10 @@ const TOGGLES: readonly Toggle[] = [
     { id: 'blockquote', Icon: Quote, apply: (chain) => chain.toggleBlockquote() },
 ]
 
+const PINNED_INSERTS = INSERT_COMMANDS.filter(({ id }) => id === 'file' || id === 'drawing')
+
 /** The bar over the text, from 768px. */
-export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOpenChange }) => {
+export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOpenChange, onInsertRequest }) => {
     const t = useTranslations('memo')
     const { style, options } = useBlockStyle(editor)
     const { activeIds, allowedIds } = useEditorState({
@@ -64,7 +72,24 @@ export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOp
     })
 
     return (
-        <EditorToolbar label={t('toolbar')} pinned={<LinkPopover editor={editor} isOpen={isLinkOpen} onOpenChange={onLinkOpenChange} />}>
+        <EditorToolbar
+            label={t('toolbar')}
+            pinned={
+                <>
+                    <LinkPopover editor={editor} isOpen={isLinkOpen} onOpenChange={onLinkOpenChange} />
+                    {PINNED_INSERTS.map(({ id, Icon }) => (
+                        <EditorToolbarButton
+                            key={id}
+                            label={t(`blockName.${id}`)}
+                            line='start'
+                            isWide
+                            disabled={!editor.isEditable}
+                            onClick={() => onInsertRequest(id)}>
+                            <Icon aria-hidden='true' />
+                        </EditorToolbarButton>
+                    ))}
+                </>
+            }>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                     <BarButton

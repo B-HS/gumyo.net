@@ -3,7 +3,13 @@ import { APP_PATH } from '@shared/memo/constants/site'
 /** `names` are the tags that a memo must have, or one of them with `isAny`. Without any name every memo with a tag is in the list. */
 export type MemoTagsView = { type: 'tags'; names: readonly string[]; excluded: readonly string[]; isAny: boolean }
 
-export type MemoListView = { type: 'all' } | { type: 'archive' } | { type: 'trash' } | { type: 'folder'; folderId: string } | MemoTagsView
+/** Every file of the memos, or those of one kind. */
+export type MemoFilesView = { type: 'files'; kind: string | null }
+
+/** A list of memos. */
+export type MemoPagesView = { type: 'all' } | { type: 'archive' } | { type: 'trash' } | { type: 'folder'; folderId: string } | MemoTagsView
+
+export type MemoListView = MemoPagesView | MemoFilesView
 
 /**
  * `page` carries the list that it was opened from, or `null` when the address does not say.
@@ -18,6 +24,9 @@ const ALL_SEGMENT = 'all'
 const ARCHIVE_SEGMENT = 'archive'
 const TRASH_SEGMENT = 'trash'
 const TAGS_SEGMENT = 'tags'
+const FILES_SEGMENT = 'files'
+const KIND_PARAM = 'kind'
+const FILE_PARAM = 'file'
 const TAG_PARAM = 'tag'
 const EXCLUDED_PARAM = 'not'
 const ANY_PARAM = 'any'
@@ -40,10 +49,15 @@ const parseTagsView = (search: MemoSearch): MemoTagsView => ({
     isAny: search.get(ANY_PARAM) !== null,
 })
 
+const parseId = (value: string | null) => (value !== null && ID_PATTERN.test(value) ? value : null)
+
+const parseFilesView = (search: MemoSearch): MemoFilesView => ({ type: FILES_SEGMENT, kind: parseId(search.get(KIND_PARAM)) })
+
 const parseView = (search: MemoSearch): MemoListView | null => {
     const value = search.get(VIEW_PARAM)
     if (value === null || !ID_PATTERN.test(value)) return null
     if (isPlainSegment(value)) return { type: value }
+    if (value === FILES_SEGMENT) return parseFilesView(search)
     return value === TAGS_SEGMENT ? parseTagsView(search) : { type: 'folder', folderId: value }
 }
 
@@ -58,6 +72,11 @@ const listTagEntries = ({ names, excluded, isAny }: MemoTagsView) => [
     ...(isAny ? [[ANY_PARAM, '1']] : []),
 ]
 
+const listViewEntries = (view: MemoListView) => {
+    if (view.type === 'files') return view.kind === null ? [] : [[KIND_PARAM, view.kind]]
+    return view.type === 'tags' ? listTagEntries(view) : []
+}
+
 const createQuery = (entries: string[][]) => (entries.length === 0 ? '' : `?${new URLSearchParams(entries).toString()}`)
 
 /** Reads an address below `/app`, or returns `null` for one that the app does not have. */
@@ -68,6 +87,7 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     const [segment, id, ...rest] = pathname.slice(APP_PATH.length + 1).split('/')
     if (rest.length > 0) return null
     if (id === undefined && segment === TAGS_SEGMENT) return { type: 'list', view: parseTagsView(search) }
+    if (id === undefined && segment === FILES_SEGMENT) return { type: 'list', view: parseFilesView(search) }
     if (id === undefined) return segment !== undefined && isPlainSegment(segment) ? { type: 'list', view: { type: segment } } : null
     if (!ID_PATTERN.test(id)) return null
     if (segment === FOLDER_SEGMENT) return { type: 'list', view: { type: 'folder', folderId: id } }
@@ -76,7 +96,7 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
 
 export const createListHref = (view: MemoListView) => {
     if (view.type === 'folder') return `${APP_PATH}/${FOLDER_SEGMENT}/${view.folderId}`
-    return `${APP_PATH}/${view.type}${view.type === 'tags' ? createQuery(listTagEntries(view)) : ''}`
+    return `${APP_PATH}/${view.type}${createQuery(listViewEntries(view))}`
 }
 
 /** The hub looks for the path of this address in the text to find which pages link to which, so it must stay `/app/p/<id>`. */
@@ -84,10 +104,17 @@ export const createPageHref = (pageId: string, view: MemoListView, history: stri
     const name = view.type === 'folder' ? view.folderId : view.type
     return `${APP_PATH}/${PAGE_SEGMENT}/${pageId}${createQuery([
         [VIEW_PARAM, name],
-        ...(view.type === 'tags' ? listTagEntries(view) : []),
+        ...listViewEntries(view),
         ...(history === null ? [] : [[HISTORY_PARAM, history]]),
     ])}`
 }
+
+/** A memo at one of its files. */
+export const createFileHref = (pageId: string, view: MemoListView, fileId: string) =>
+    `${createPageHref(pageId, view)}&${new URLSearchParams({ [FILE_PARAM]: fileId }).toString()}`
+
+/** The file that a memo was opened for. */
+export const getOpenedFileId = (search: MemoSearch) => parseId(search.get(FILE_PARAM))
 
 /** The list of the memos with one tag. */
 export const createTagView = (name: string): MemoTagsView => ({ type: 'tags', names: [name], excluded: [], isAny: false })

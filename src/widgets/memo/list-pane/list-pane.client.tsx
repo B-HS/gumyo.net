@@ -23,7 +23,7 @@ import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
 import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { APP_PATH } from '@shared/memo/constants/site'
-import { createListHref, createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, type MemoPagesView } from '@shared/memo/lib/memo-route'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
@@ -38,7 +38,7 @@ import { useSectionTitle } from '@widgets/memo/list-pane/use-section-title'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 
-type ListPaneProps = { view: MemoListView; selectedId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
+type ListPaneProps = { view: MemoPagesView; selectedId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
 
 const ROWS_STEP = 60
 const SKELETON_COUNT = 8

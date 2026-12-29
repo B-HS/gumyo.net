@@ -3,18 +3,21 @@
 import type { Editor } from '@tiptap/core'
 import { useTranslations } from 'next-intl'
 import type { FC, RefObject } from 'react'
+import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/insert-kind'
 import { BLOCK_COMMANDS, findBlockCommands } from '@features/memo/body-editor/block-commands.constant'
 import { CursorMenu, type CursorQuery, type KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { readSlashQuery } from '@features/memo/body-editor/cursor-query'
 
-type SlashMenuProps = { editor: Editor; keyHandlerRef: RefObject<KeyHandler | null> }
+type SlashMenuProps = { editor: Editor; keyHandlerRef: RefObject<KeyHandler | null>; onInsertRequest: (kind: InsertKind) => void }
+
+const COMMANDS = [...BLOCK_COMMANDS, ...INSERT_COMMANDS.map((command) => ({ ...command, group: 'insert' as const, mark: '' }))]
 
 /** The blocks to choose from after a slash. */
-export const SlashMenu: FC<SlashMenuProps> = ({ editor, keyHandlerRef }) => {
+export const SlashMenu: FC<SlashMenuProps> = ({ editor, keyHandlerRef, onInsertRequest }) => {
     const t = useTranslations('memo')
 
     const listItems = (text: string) =>
-        findBlockCommands(text).map(({ id, group, Icon, mark }) => ({
+        findBlockCommands(text, COMMANDS).map(({ id, group, Icon, mark }) => ({
             id,
             label: t(`blockName.${id}`),
             Icon,
@@ -22,10 +25,18 @@ export const SlashMenu: FC<SlashMenuProps> = ({ editor, keyHandlerRef }) => {
             group: text === '' ? t(group === 'text' ? 'blockGroupText' : 'blockGroupInsert') : undefined,
         }))
 
-    const handleSelect = (commandId: string, { from, to }: CursorQuery) =>
-        BLOCK_COMMANDS.find(({ id }) => id === commandId)
-            ?.apply(editor.chain().focus().deleteRange({ from, to }))
-            .run()
+    const handleSelect = (commandId: string, { from, to }: CursorQuery) => {
+        const chain = editor.chain().focus().deleteRange({ from, to })
+        const block = BLOCK_COMMANDS.find(({ id }) => id === commandId)
+        if (block !== undefined) {
+            block.apply(chain).run()
+            return
+        }
+        const insert = INSERT_COMMANDS.find(({ id }) => id === commandId)
+        if (insert === undefined) return
+        chain.run()
+        onInsertRequest(insert.id)
+    }
 
     return (
         <CursorMenu

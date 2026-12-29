@@ -2,23 +2,30 @@
 
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
-import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Keyboard, ListChecks, Type } from 'lucide-react'
+import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Keyboard, ListChecks, Paperclip, Type } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Toolbar } from 'radix-ui'
 import type { FC } from 'react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import { cn } from '@sharpening/core/lib/cn'
+import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/insert-kind'
 import { findNeighbor, findSelectedUnit } from '@features/memo/body-editor/block-units'
 import { moveSelectedUnit, runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
 import { LinkPopover } from '@features/memo/body-editor/link-popover'
 import { TableMenu } from '@features/memo/body-editor/table-menu'
 import { useBlockStyle } from '@features/memo/body-editor/use-block-style'
 import { useKeyboardInset } from '@shared/hooks/use-keyboard-inset'
+import { ActionMenu } from '@shared/ui/action-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BarStrip } from '@shared/ui/bar-strip'
 import { RadioMenuGroup } from '@shared/ui/radio-menu-group'
 
-type BodyKeyboardBarProps = { editor: Editor; isLinkOpen: boolean; onLinkOpenChange: (isOpen: boolean) => void }
+type BodyKeyboardBarProps = {
+    editor: Editor
+    isLinkOpen: boolean
+    onLinkOpenChange: (isOpen: boolean) => void
+    onInsertRequest: (kind: InsertKind) => void
+}
 
 const CELL_CLASS = 'w-12 min-w-12 flex-1 first:border-s-0'
 const ITEM_TYPES = ['taskItem', 'listItem'] as const
@@ -26,7 +33,7 @@ const ITEM_TYPES = ['taskItem', 'listItem'] as const
 const findItemType = (editor: Editor) => ITEM_TYPES.find((type) => editor.isActive(type))
 
 /** The bar above the keyboard of a phone. It takes the place of the bottom bar while the text has the focus, and keeps the focus there. */
-export const BodyKeyboardBar: FC<BodyKeyboardBarProps> = ({ editor, isLinkOpen, onLinkOpenChange }) => {
+export const BodyKeyboardBar: FC<BodyKeyboardBarProps> = ({ editor, isLinkOpen, onLinkOpenChange, onInsertRequest }) => {
     const t = useTranslations('memo')
     const inset = useKeyboardInset()
     const { style, options } = useBlockStyle(editor)
@@ -91,6 +98,21 @@ export const BodyKeyboardBar: FC<BodyKeyboardBarProps> = ({ editor, isLinkOpen, 
                 </BarIconButton>
                 <TableMenu editor={editor} className={cn(CELL_CLASS, 'border-s border-e-0')} />
                 <LinkPopover editor={editor} isOpen={isLinkOpen} onOpenChange={onLinkOpenChange} className={CELL_CLASS} />
+                <ActionMenu
+                    trigger={
+                        <BarIconButton label={t('insertMenu')} hasTooltip={false} className={CELL_CLASS}>
+                            <Paperclip aria-hidden='true' />
+                        </BarIconButton>
+                    }
+                    align='center'
+                    side='top'
+                    items={INSERT_COMMANDS.map(({ id, Icon }) => ({
+                        key: id,
+                        label: t(`blockName.${id}`),
+                        icon: <Icon />,
+                        onSelect: () => onInsertRequest(id),
+                    }))}
+                />
                 <BarIconButton label={t('outdent')} hasTooltip={false} disabled={!canOutdent} className={CELL_CLASS} onClick={outdent}>
                     <IndentDecrease aria-hidden='true' />
                 </BarIconButton>

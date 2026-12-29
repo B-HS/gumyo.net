@@ -1,5 +1,5 @@
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody } from '@entities/memo/sync/memo-database'
+import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
@@ -9,9 +9,12 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
     const queue = new Map<string, QueuedOperation>()
     const bodies = new Map<string, StoredBody>()
     const edits = new Map<number, BodyEdit>()
+    const files = new Map<string, StoredFile>()
     const progress: { cursor: string | null; lastKey: number; settings: MemoSettings | null } = { cursor: null, lastKey: 0, settings: null }
 
     const readQueue = () => sortQueue([...queue.values()])
+    const listFiles = (isWaiting: boolean) =>
+        [...files.values()].filter((file) => file.isWaiting === isWaiting).toSorted((left, right) => left.usedAt - right.usedAt)
 
     return {
         readAll: async () => ({ pages: [...pages.values()], queue: readQueue(), cursor: progress.cursor, settings: progress.settings }),
@@ -46,7 +49,19 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
         writeSettings: async (settings) => {
             progress.settings = settings
         },
+        readFile: async (id) => files.get(id) ?? null,
+        listWaitingFileIds: async () => listFiles(true).map(({ id }) => id),
+        writeFile: async (file, limit) => {
+            files.set(file.id, file)
+            listFiles(false)
+                .slice(0, -limit)
+                .forEach(({ id }) => files.delete(id))
+        },
+        removeFile: async (id) => {
+            files.delete(id)
+        },
         destroy: async () => {
+            files.clear()
             pages.clear()
             queue.clear()
             bodies.clear()

@@ -1,6 +1,6 @@
 'use client'
 
-import { Archive, FileText, Folder, FolderPlus, Hash, Search, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
+import { Archive, FileText, Folder, FolderPlus, Hash, Paperclip, Search, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
@@ -17,7 +17,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { NavGroup } from '@features/memo/nav-group/nav-group'
 import { useSmartCounts } from '@features/memo/smart-folder/use-smart-counts'
-import { createListHref, createPageHref, createTagView, isSameView, type MemoListView } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, createTagView, isSameView, type MemoListView, type MemoPagesView } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { ShortcutKbd } from '@shared/ui/shortcut-kbd'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
@@ -29,9 +29,10 @@ type MemoNavProps = {
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
-const ALL_VIEW: MemoListView = { type: 'all' }
-const ARCHIVE_VIEW: MemoListView = { type: 'archive' }
-const TRASH_VIEW: MemoListView = { type: 'trash' }
+const FILES_VIEW: MemoListView = { type: 'files', kind: null }
+const ALL_VIEW: MemoPagesView = { type: 'all' }
+const ARCHIVE_VIEW: MemoPagesView = { type: 'archive' }
+const TRASH_VIEW: MemoPagesView = { type: 'trash' }
 const ALL_TAGS_VIEW: MemoListView = { type: 'tags', names: [], excluded: [], isAny: false }
 const TAG_LIMIT = 6
 
@@ -69,6 +70,13 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
                     icon={<FileText />}
                     trailing={listPages(pages, ALL_VIEW).length}
                     isActive={isActive(ALL_VIEW)}
+                    linkComponent={MemoLink}
+                />
+                <SidebarNavLink
+                    href={createListHref(FILES_VIEW)}
+                    label={t('files')}
+                    icon={<Paperclip />}
+                    isActive={view?.type === 'files'}
                     linkComponent={MemoLink}
                 />
             </NavGroup>

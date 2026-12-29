@@ -1,4 +1,5 @@
 import { bodyApi } from '@entities/memo/body/body.api'
+import { fileApi } from '@entities/memo/file/file.api'
 import { connectLive } from '@entities/memo/live/connect-live'
 import { openIndexedMemoDatabase } from '@entities/memo/sync/indexed-memo-database'
 import { memoApi } from '@entities/memo/sync/memo.api'
@@ -44,6 +45,7 @@ export const createBrowserMemoStore = (userId: string) => {
     return createMemoStore({
         api: memoApi,
         bodyApi,
+        fileApi,
         tabs: createTabs(name),
         watch: watchPage,
         connectLive,
@@ -57,6 +59,9 @@ export const createBrowserMemoStore = (userId: string) => {
         },
         runExclusively: async (task) => {
             await navigator.locks.request(name, task)
+        },
+        sendFilesExclusively: async (task) => {
+            await navigator.locks.request(`${name}-files`, task)
         },
     })
 }

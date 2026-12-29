@@ -4,10 +4,11 @@ import type { Editor } from '@tiptap/core'
 import { ArchiveRestore, Ellipsis, FileText, History, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import { type FC, type MouseEvent, type ReactNode, useState } from 'react'
+import { type FC, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { listWayUp } from '@entities/memo/page/page-tree'
+import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
@@ -15,6 +16,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { TitleField } from '@features/memo/title-field/title-field'
+import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { useToday } from '@shared/hooks/use-today'
 import { createListHref, createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
 import { ActionMenu } from '@shared/ui/action-menu'
@@ -29,7 +31,13 @@ import { SaveStatus } from '@widgets/memo/body-pane/save-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 
-type BodyPaneProps = { view: MemoListView; pageId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
+type BodyPaneProps = {
+    view: MemoListView
+    pageId: string | null
+    /** The text shows this file first. */
+    openedFileId: string | null
+    onDialogOpen: (dialog: MemoDialog) => void
+}
 
 const ToolbarSpace: FC = () => <div className='h-9 shrink-0 border-b border-border bg-muted/30' />
 
@@ -37,12 +45,14 @@ const BodyToolbar = dynamic(() => import('@features/memo/body-editor/body-toolba
     loading: () => <ToolbarSpace />,
 })
 const BodyKeyboardBar = dynamic(() => import('@features/memo/body-editor/body-keyboard-bar').then((module) => module.BodyKeyboardBar))
+const InsertTools = dynamic(() => import('@features/memo/attachment/insert-tools').then((module) => module.InsertTools))
 const BodyCount = dynamic(() => import('@features/memo/body-editor/body-count').then((module) => module.BodyCount))
 
 /** The memo that is open, or a word on why there is none. */
-export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
+export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, onDialogOpen }) => {
     const [editor, setEditor] = useState<Editor | null>(null)
     const [isLinkOpen, setIsLinkOpen] = useState(false)
+    const [insertRequests] = useState(() => createEventChannel<InsertKind>())
 
     const t = useTranslations('memo')
     const { status, isComplete, pages } = useMemoState()
@@ -50,6 +60,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
     const { listBodyActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
     const today = useToday() ?? ''
+
+    useEffect(() => {
+        if (editor === null || openedFileId === null) return
+        const element = editor.view.dom.querySelector(`[data-file-id="${openedFileId}"]`)
+        element?.scrollIntoView({ block: 'center' })
+    }, [editor, openedFileId])
 
     const page = pageId === null ? undefined : pages.get(pageId)
     const lead = (
@@ -78,7 +94,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
     const historyHref = createPageHref(page.id, view, '')
     const canEdit = !isTrashed && !page.isReadOnly
 
-    const toolProps = { isLinkOpen, onLinkOpenChange: setIsLinkOpen }
+    const toolProps = { isLinkOpen, onLinkOpenChange: setIsLinkOpen, onInsertRequest: insertRequests.emit }
 
     /** A press below the text goes on writing at its end. */
     const handleSpacePress = (event: MouseEvent<HTMLElement>) => {
@@ -182,7 +198,15 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
                     ) : null}
                     {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
                 </header>
-                <MemoBody key={page.id} page={page} isEditable={canEdit} onEditorChange={setEditor} onLinkRequest={() => setIsLinkOpen(true)} />
+                <MemoBody
+                    key={page.id}
+                    page={page}
+                    isEditable={canEdit}
+                    onEditorChange={setEditor}
+                    onLinkRequest={() => setIsLinkOpen(true)}
+                    onInsertRequest={insertRequests.emit}
+                />
+                {canEdit && editor !== null ? <InsertTools editor={editor} requests={insertRequests} /> : null}
             </article>
         </MemoPane>
     )

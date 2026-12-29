@@ -6,7 +6,7 @@ import { isListed, isWithinFolder, type MemoPageMap } from '@entities/memo/page/
 import type { MemoPage, MemoSort } from '@entities/memo/page/page.schema'
 import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { hasTag } from '@entities/memo/tag/tag-name'
-import type { MemoListView, MemoTagsView } from '@shared/memo/lib/memo-route'
+import type { MemoPagesView, MemoTagsView } from '@shared/memo/lib/memo-route'
 
 /** `month` and `year` carry what the heading names: `2026-11` and `2025`. `others` are all that are not pinned, where nothing is grouped. */
 export type MemoSectionKey = 'pinned' | 'others' | 'today' | 'yesterday' | 'week' | 'month' | `month:${string}` | `year:${string}`
@@ -42,7 +42,7 @@ const isArchiveRoot = (pages: MemoPageMap, { archivedAt, trashedAt, parentId }: 
 export const countExpired = (pages: MemoPageMap) => [...pages.values()].filter((page) => page.id === page.trashRootId && hasExpired(page)).length
 
 /** The pages of a list. In the trash those are what was deleted itself, without what went there together with it and without what has expired. */
-export const listPages = (pages: MemoPageMap, view: MemoListView) => {
+export const listPages = (pages: MemoPageMap, view: MemoPagesView) => {
     const all = [...pages.values()]
     if (view.type === 'trash') return all.filter((page) => page.id === page.trashRootId && !hasExpired(page)).toSorted(byDeletion)
     if (view.type === 'archive') return all.filter((page) => isArchiveRoot(pages, page)).toSorted(byArchiving)

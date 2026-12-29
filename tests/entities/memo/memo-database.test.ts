@@ -74,6 +74,25 @@ test.each([
     expect((await database.readAll()).settings).toEqual(DEFAULT_MEMO_SETTINGS)
 })
 
+test.each(databases)('%s keeps files and drops the oldest that the hub has', async (_name, open) => {
+    const database = await open()
+    const info = { kind: 'file', name: 'a.txt', mimeType: 'text/plain', sizeBytes: 1, width: null, height: null, durationMs: null } as const
+    const write = (id: string, usedAt: number, isWaiting: boolean) => database.writeFile({ id, blob: new Blob([id]), info, usedAt, isWaiting }, 2)
+    await write('waiting', 1, true)
+    await write('old', 2, false)
+    await write('new', 4, false)
+    await write('newest', 5, false)
+
+    const found = await Promise.all(['waiting', 'old', 'new', 'newest'].map(async (id) => (await database.readFile(id))?.id ?? null))
+    expect(found).toEqual(['waiting', null, 'new', 'newest'])
+    expect(await database.listWaitingFileIds()).toEqual(['waiting'])
+
+    await write('waiting', 6, false)
+    expect(await database.listWaitingFileIds()).toEqual([])
+    await database.removeFile('newest')
+    expect(await database.readFile('newest')).toBeNull()
+})
+
 test('keeps everything in IndexedDB until the user signs out', async () => {
     const database = await openInNewBrowser()
     await database.enqueue([createQueued('a', 1)])

@@ -1,3 +1,4 @@
+import type { MemoFile } from '@entities/memo/file/file.schema'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import type { MemoVersion } from '@entities/memo/history/history.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -20,3 +21,5 @@ export type MemoDialog =
     | { type: 'remove-version'; pageId: string; version: MemoVersion; nextHref: string }
     | { type: 'remove-for-good'; page: MemoPage }
     | { type: 'empty-trash' }
+    | { type: 'rename-file'; file: MemoFile }
+    | { type: 'remove-file'; file: MemoFile }

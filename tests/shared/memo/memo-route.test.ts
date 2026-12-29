@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { createListHref, createPageHref, isSameView, parseMemoRoute } from '@shared/memo/lib/memo-route'
+import { createFileHref, createListHref, createPageHref, getOpenedFileId, isSameView, parseMemoRoute } from '@shared/memo/lib/memo-route'
 
 const parse = (address: string) => {
     const { pathname, searchParams } = new URL(address, 'https://memo.gumyo.net')
@@ -59,5 +59,24 @@ describe('lists of tags', () => {
             view: { names: ['일/회의', 'a b'] },
         })
         expect(createListHref({ type: 'tags', names: [], excluded: [], isAny: false })).toBe('/app/tags')
+    })
+})
+
+describe('첨부 모아 보기의 주소', () => {
+    test('종류를 담고, 거기서 연 메모도 첨부로 돌아간다', () => {
+        const view = { type: 'files', kind: 'image' } as const
+
+        expect(createListHref(view)).toBe('/app/files?kind=image')
+        expect(createListHref({ type: 'files', kind: null })).toBe('/app/files')
+        expect(parse('/app/files?kind=image')).toEqual({ type: 'list', view })
+        expect(parse(createPageHref('plan', view))).toEqual({ type: 'page', pageId: 'plan', view, history: null })
+    })
+
+    test('메모를 그 파일이 있는 자리에서 연다', () => {
+        const address = createFileHref('plan', { type: 'files', kind: null }, 'photo')
+
+        expect(address).toBe('/app/p/plan?in=files&file=photo')
+        expect(getOpenedFileId(new URLSearchParams(address.split('?')[1]))).toBe('photo')
+        expect(getOpenedFileId(new URLSearchParams('file=a%2Fb'))).toBeNull()
     })
 })

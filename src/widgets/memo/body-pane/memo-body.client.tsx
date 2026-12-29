@@ -7,6 +7,7 @@ import type { FC } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { BodyNotice } from '@features/memo/body-notice/body-notice'
 import { useMemoBody } from '@features/memo/memo-store/use-memo-body'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
@@ -14,7 +15,13 @@ import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 import { MemoBlocks } from '@widgets/memo/body-pane/memo-blocks.client'
 
-type MemoBodyProps = { page: MemoPage; isEditable: boolean; onEditorChange: (editor: Editor | null) => void; onLinkRequest: () => void }
+type MemoBodyProps = {
+    page: MemoPage
+    isEditable: boolean
+    onEditorChange: (editor: Editor | null) => void
+    onLinkRequest: () => void
+    onInsertRequest: (kind: InsertKind) => void
+}
 
 const SKELETON_COUNT = 4
 const TOO_LARGE_CODE = 'MEMO_DOCUMENT_TOO_LARGE'
@@ -30,7 +37,7 @@ const BodyEditor = dynamic(() => import('@features/memo/body-editor/body-editor'
 })
 
 /** The text of a memo in the editor, or a word on why it is not there. */
-export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, onLinkRequest }) => {
+export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, onLinkRequest, onInsertRequest }) => {
     const t = useTranslations('memo')
     const { bodies, sync } = useMemoStore()
     const { status, document, refusal } = useMemoBody(page.id)
@@ -83,6 +90,7 @@ export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, 
                 onEditorChange={onEditorChange}
                 onHoldChange={(isHeld) => bodies.setHeld(page.id, isHeld)}
                 onLinkRequest={onLinkRequest}
+                onInsertRequest={onInsertRequest}
             />
         </>
     )
