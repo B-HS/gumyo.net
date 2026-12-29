@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { IDBFactory } from 'fake-indexeddb'
 import { openIndexedMemoDatabase } from '@entities/memo/sync/indexed-memo-database'
+import { DEFAULT_MEMO_SETTINGS } from '@entities/memo/settings/settings.schema'
 import type { MemoDatabase } from '@entities/memo/sync/memo-database'
 import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-database'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
@@ -31,7 +32,7 @@ describe.each(databases)('a database in %s', (_, open) => {
     test('begins empty', async () => {
         const database = await open()
 
-        expect(await database.readAll()).toEqual({ pages: [], queue: [], cursor: null })
+        expect(await database.readAll()).toEqual({ pages: [], queue: [], cursor: null, settings: null })
         expect(await database.readProgress()).toEqual({ queue: [], cursor: null })
     })
 
@@ -59,6 +60,18 @@ describe.each(databases)('a database in %s', (_, open) => {
         expect(queue.map(({ id }) => id)).toEqual(['b'])
         expect((await database.readProgress()).cursor).toBe('7')
     })
+})
+
+test.each([
+    ['IndexedDB', openInNewBrowser],
+    ['memory', async () => createMemoryMemoDatabase()],
+])('%s keeps the settings until there are new ones', async (_name, open) => {
+    const database = await open()
+    await database.writeSettings({ ...DEFAULT_MEMO_SETTINGS, weekStartsOn: 'monday' })
+    await database.commit({ pages: [], deletedPageIds: [], cursor: '1', doneIds: [] })
+    expect((await database.readAll()).settings?.weekStartsOn).toBe('monday')
+    await database.commit({ pages: [], deletedPageIds: [], cursor: '2', doneIds: [], settings: DEFAULT_MEMO_SETTINGS })
+    expect((await database.readAll()).settings).toEqual(DEFAULT_MEMO_SETTINGS)
 })
 
 test('keeps everything in IndexedDB until the user signs out', async () => {

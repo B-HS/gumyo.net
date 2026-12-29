@@ -1,29 +1,22 @@
+import { type DateSpan, type MemoCondition, type MemoFilter, readCondition, readGroup } from '@entities/memo/filter/filter.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import type { WeekStart } from '@entities/memo/settings/settings.schema'
 import { hasTag } from '@entities/memo/tag/tag-name'
 import { addDaysToDateOnly, toDateOnly } from '@shared/lib/date-only'
 
-export type DateUnit = 'day' | 'week' | 'month'
-/** A period that has today in it. */
-export type DateSpan = { last: number; unit: DateUnit } | { this: DateUnit }
-export type DateField = 'editedAt' | 'createdAt'
-
-/** One condition, as the hub takes it. */
-export type MemoCondition =
-    | { field: 'tag'; operator: 'any_of' | 'all_of' | 'none_of'; value: readonly string[] }
-    | { field: 'attachment'; operator: 'any_of'; value: readonly string[] }
-    | { field: 'attachment'; operator: 'not_empty' }
-    | { field: DateField; operator: 'within'; value: DateSpan }
-    | { field: DateField; operator: 'is'; value: string }
-    | { field: 'checklist'; operator: 'is'; value: 'any' | 'unchecked' | 'checked' }
-    | { field: 'pinned' | 'favorite'; operator: 'is'; value: boolean }
-
-export type MemoFilter = { match: 'all' | 'any'; conditions: readonly MemoCondition[] }
+/** What the periods of a condition count from. `today` is the day in the time zone of the browser. */
+export type MemoCalendar = { today: string; weekStartsOn: WeekStart }
 
 const DAYS_OF_WEEK = 7
 const MONTH_START = '-01'
 const YEAR_MONTH_LENGTH = 7
 
-const startOfWeek = (today: string) => addDaysToDateOnly(today, -new Date(`${today}T00:00:00Z`).getUTCDay())
+const WEEKDAY = { sunday: 0, monday: 1 } as const satisfies Record<WeekStart, number>
+
+const startOfWeek = ({ today, weekStartsOn }: MemoCalendar) => {
+    const weekday = new Date(`${today}T00:00:00Z`).getUTCDay()
+    return addDaysToDateOnly(today, -((weekday - WEEKDAY[weekStartsOn] + DAYS_OF_WEEK) % DAYS_OF_WEEK))
+}
 
 const subtractMonths = (today: string, count: number) => {
     const date = new Date(`${today}T00:00:00Z`)
@@ -34,15 +27,16 @@ const subtractMonths = (today: string, count: number) => {
     return date.toISOString().slice(0, today.length)
 }
 
-/** The first day of a period, which goes on until today. Weeks begin on Sunday, as they do on the hub unless the user has chosen otherwise. */
-const getFirstDay = (span: DateSpan, today: string) => {
-    if ('this' in span) return { day: today, week: startOfWeek(today), month: `${today.slice(0, YEAR_MONTH_LENGTH)}${MONTH_START}` }[span.this]
+/** The first day of a period, which goes on until today. */
+const getFirstDay = (span: DateSpan, calendar: MemoCalendar) => {
+    const { today } = calendar
+    if ('this' in span) return { day: today, week: startOfWeek(calendar), month: `${today.slice(0, YEAR_MONTH_LENGTH)}${MONTH_START}` }[span.this]
     if (span.unit === 'month') return addDaysToDateOnly(subtractMonths(today, span.last), 1)
     return addDaysToDateOnly(today, 1 - span.last * (span.unit === 'week' ? DAYS_OF_WEEK : 1))
 }
 
 /** Whether a page fits, or `null` when only the hub knows, because it depends on the text or the files. */
-export const checkCondition = (page: MemoPage, condition: MemoCondition, today: string): boolean | null => {
+export const checkCondition = (page: MemoPage, condition: MemoCondition, calendar: MemoCalendar): boolean | null => {
     switch (condition.field) {
         case 'tag': {
             const { operator, value } = condition
@@ -52,7 +46,7 @@ export const checkCondition = (page: MemoPage, condition: MemoCondition, today: 
         case 'editedAt':
         case 'createdAt': {
             const day = toDateOnly(new Date(condition.field === 'editedAt' ? page.updatedAt : page.createdAt))
-            return condition.operator === 'is' ? day === condition.value : day >= getFirstDay(condition.value, today) && day <= today
+            return condition.operator === 'is' ? day === condition.value : day >= getFirstDay(condition.value, calendar) && day <= calendar.today
         }
         case 'pinned':
             return page.isPinned === condition.value
@@ -60,5 +54,28 @@ export const checkCondition = (page: MemoPage, condition: MemoCondition, today: 
             return (page.favoritePosition !== null) === condition.value
         default:
             return null
+    }
+}
+
+type PageTest = (page: MemoPage) => boolean | null
+
+const createRuleTest = (rule: unknown, calendar: MemoCalendar): PageTest => {
+    const condition = readCondition(rule)
+    if (condition !== null) return (page) => checkCondition(page, condition, calendar)
+
+    const group = readGroup(rule)
+    return group === null ? () => null : createFilterTest(group, calendar)
+}
+
+/** Tells for each page whether it fits, or `null` when only the hub knows. */
+export const createFilterTest = ({ match, conditions }: MemoFilter, calendar: MemoCalendar): PageTest => {
+    const tests = conditions.map((condition) => createRuleTest(condition, calendar))
+    const decisive = match === 'any'
+
+    return (page) => {
+        const results = tests.map((test) => test(page))
+        if (results.includes(decisive)) return decisive
+        if (results.includes(null)) return null
+        return results.length === 0 || !decisive
     }
 }

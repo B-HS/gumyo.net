@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import type { BodyApi } from '@entities/memo/body/body.api'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { DEFAULT_MEMO_SETTINGS } from '@entities/memo/settings/settings.schema'
 import type { MemoApi } from '@entities/memo/sync/memo.api'
 import { createMemoStore, type MemoStoreHandlers, type MemoStoreOptions } from '@entities/memo/sync/memo-store'
 import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-database'
@@ -39,6 +40,7 @@ const setUp = ({
     const api = {
         readOverview: mock<MemoApi['readOverview']>(async () => ({ folders: [NOTES], recentPages: [] })),
         readChanges: mock<MemoApi['readChanges']>(async (cursor) => createChanges(cursor === null ? { pages } : { nextCursor: cursor })),
+        changeSettings: mock<MemoApi['changeSettings']>(async (changes) => ({ ...DEFAULT_MEMO_SETTINGS, ...changes })),
         send: mock<MemoApi['send']>(async (queue) => queue.map(({ id }) => ({ id, status: 'applied' as const }))),
     }
     const wake: { call: () => void } = { call: () => undefined }
@@ -328,5 +330,35 @@ describe('when the hub tells of a change', () => {
         live.tell(9)
         await rest()
         expect(api.readChanges).toHaveBeenCalledTimes(readCount + 1)
+    })
+})
+
+describe('settings', () => {
+    test('come with the changes and are on this device the next time', async () => {
+        const database = createMemoryMemoDatabase()
+        const { api, start, waitFor } = setUp({ database })
+        api.readChanges.mockImplementationOnce(async () =>
+            createChanges({ pages: [NOTES], settings: { ...DEFAULT_MEMO_SETTINGS, defaultSort: 'title' } }),
+        )
+        start()
+        await waitFor(({ settings }) => settings.defaultSort === 'title')
+        expect((await database.readAll()).settings?.defaultSort).toBe('title')
+    })
+
+    test('change at once, and go back when the hub cannot be reached', async () => {
+        const { api, store, start, waitFor } = setUp()
+        start()
+        await waitFor(({ isComplete }) => isComplete)
+        await store.changeSettings({ weekStartsOn: 'monday' })
+        expect(store.getState().settings.weekStartsOn).toBe('monday')
+
+        api.changeSettings.mockImplementationOnce(async () => {
+            throw new ApiError('NETWORK', 'offline')
+        })
+        const failed = store.changeSettings({ defaultSort: 'title' })
+        expect(store.getState().settings.defaultSort).toBe('title')
+        expect(failed).rejects.toBeInstanceOf(ApiError)
+        await failed.catch(() => undefined)
+        expect(store.getState().settings).toMatchObject({ defaultSort: 'editedAt', weekStartsOn: 'monday' })
     })
 })

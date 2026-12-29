@@ -1,12 +1,15 @@
+import { createFilterTest, type MemoCalendar } from '@entities/memo/filter/filter'
+import type { MemoFilter } from '@entities/memo/filter/filter.schema'
+import { getSortedTime, type MemoListOrder } from '@entities/memo/page/page-order'
 import { comparePositions } from '@entities/memo/page/page-position'
 import { isListed, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
-import type { MemoPage } from '@entities/memo/page/page.schema'
+import type { MemoPage, MemoSort } from '@entities/memo/page/page.schema'
 import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { hasTag } from '@entities/memo/tag/tag-name'
 import type { MemoListView, MemoTagsView } from '@shared/memo/lib/memo-route'
 
-/** `month` and `year` carry what the heading names: `2026-11` and `2025`. */
-export type MemoSectionKey = 'pinned' | 'today' | 'yesterday' | 'week' | 'month' | `month:${string}` | `year:${string}`
+/** `month` and `year` carry what the heading names: `2026-11` and `2025`. `others` are all that are not pinned, where nothing is grouped. */
+export type MemoSectionKey = 'pinned' | 'others' | 'today' | 'yesterday' | 'week' | 'month' | `month:${string}` | `year:${string}`
 
 export type MemoSection = { key: MemoSectionKey; pages: readonly MemoPage[] }
 
@@ -41,6 +44,16 @@ export const listPages = (pages: MemoPageMap, view: MemoListView) => {
     return all.filter((page) => page.kind === 'page' && isListed(page) && isInView(page)).toSorted(byEdit)
 }
 
+/** The memos that fit the conditions of a smart folder. `isCertain` is false when the hub has to be asked, because a condition is about what this device does not know. */
+export const listFilteredPages = (pages: MemoPageMap, filter: MemoFilter, calendar: MemoCalendar) => {
+    const fits = createFilterTest(filter, calendar)
+    const tested = [...pages.values()].filter((page) => page.kind === 'page' && isListed(page)).map((page) => ({ page, isFitting: fits(page) }))
+    return {
+        pages: tested.filter(({ isFitting }) => isFitting === true).map(({ page }) => page),
+        isCertain: tested.every(({ isFitting }) => isFitting !== null),
+    }
+}
+
 export const listFavorites = (pages: MemoPageMap) =>
     [...pages.values()]
         .filter((page) => page.favoritePosition !== null && isListed(page))
@@ -53,10 +66,8 @@ export const listKeptPageIds = (pages: MemoPageMap, recentCount: number): readon
     return [...new Set([...favorites, ...memos.filter(({ isPinned }) => isPinned), ...memos.slice(0, recentCount)].map(({ id }) => id))]
 }
 
-const getSectionKey = ({ isPinned, updatedAt }: MemoPage, today: string): MemoSectionKey => {
-    if (isPinned) return 'pinned'
-
-    const day = toDateOnly(new Date(updatedAt))
+const getSectionKey = (page: MemoPage, today: string, sort: MemoSort): MemoSectionKey => {
+    const day = toDateOnly(new Date(getSortedTime(page, sort)))
     const age = countDaysBetweenDateOnly(day, today)
     if (age <= 0) return 'today'
     if (age === 1) return 'yesterday'
@@ -67,9 +78,14 @@ const getSectionKey = ({ isPinned, updatedAt }: MemoPage, today: string): MemoSe
     return year === today.slice(0, YEAR_LENGTH) ? `month:${day.slice(0, YEAR_MONTH_LENGTH)}` : `year:${year}`
 }
 
-/** Puts pages that are sorted by their last edit under headings, pinned ones first. `today` is the day in the time zone of the browser. */
-export const groupPagesByDate = (pages: readonly MemoPage[], today: string): readonly MemoSection[] => {
-    const sections = [...Map.groupBy(pages, (page) => getSectionKey(page, today))].map(([key, items]) => ({ key, pages: items }))
+/** Puts sorted pages under headings, pinned ones first. Titles have no dates to group by. `today` is the day in the time zone of the browser. */
+export const groupPages = (pages: readonly MemoPage[], today: string, { sort, isGrouped }: MemoListOrder): readonly MemoSection[] => {
+    const hasDates = isGrouped && sort.field !== 'title'
+    const getKey = (page: MemoPage) => {
+        if (page.isPinned) return 'pinned'
+        return hasDates ? getSectionKey(page, today, sort) : 'others'
+    }
+    const sections = [...Map.groupBy(pages, getKey)].map(([key, items]) => ({ key, pages: items }))
     return [...sections.filter(({ key }) => key === 'pinned'), ...sections.filter(({ key }) => key !== 'pinned')]
 }
 

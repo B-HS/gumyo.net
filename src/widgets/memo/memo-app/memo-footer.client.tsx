@@ -1,7 +1,9 @@
 'use client'
 
+import { Settings } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
+import { DropdownMenuItem } from '@sharpening/core/components/dropdown-menu'
 import type { SessionUser } from '@entities/auth/session.schema'
 import { AccountMenu } from '@features/account-menu/account-menu'
 import { SidebarFooter } from '@features/app-shell/sidebar-footer'
@@ -9,11 +11,12 @@ import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useSetLocale } from '@shared/i18n/use-set-locale'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { useMemoSignOut } from '@widgets/memo/memo-app/use-memo-sign-out'
 
-type MemoFooterProps = { user: SessionUser }
+type MemoFooterProps = { user: SessionUser; onDialogOpen: (dialog: MemoDialog) => void }
 
-export const MemoFooter: FC<MemoFooterProps> = ({ user }) => {
+export const MemoFooter: FC<MemoFooterProps> = ({ user, onDialogOpen }) => {
     const [isAsking, setIsAsking] = useState(false)
 
     const t = useTranslations()
@@ -42,8 +45,12 @@ export const MemoFooter: FC<MemoFooterProps> = ({ user }) => {
                         labels={{ trigger: t.raw('memo.accountMenu'), signOut: t('memo.logout') }}
                         isCollapsed={isCollapsed}
                         isSigningOut={isPending}
-                        onSignOut={handleSignOut}
-                    />
+                        onSignOut={handleSignOut}>
+                        <DropdownMenuItem onSelect={() => onDialogOpen({ type: 'settings' })}>
+                            <Settings aria-hidden='true' className='text-muted-foreground' />
+                            {t('memo.settings')}
+                        </DropdownMenuItem>
+                    </AccountMenu>
                 }
             />
             <ConfirmDialog

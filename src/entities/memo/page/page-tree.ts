@@ -18,6 +18,8 @@ const NOTES_FOLDER_NAME = 'notes'
 
 export const isFolder = ({ kind }: MemoPage) => kind === 'folder'
 
+export const isSmartFolder = ({ kind }: MemoPage) => kind === 'smart_folder'
+
 /** Whether a page belongs in the lists, which is neither in the trash nor in the archive. */
 export const isListed = ({ trashedAt, archivedAt }: MemoPage) => trashedAt === null && archivedAt === null
 
@@ -75,6 +77,10 @@ export const countPagesByFolder = (pages: MemoPageMap): ReadonlyMap<string, numb
     })
     return counts
 }
+
+/** Smart folders have no place in the tree. */
+export const listSmartFolders = (pages: MemoPageMap) =>
+    [...pages.values()].filter((page) => isSmartFolder(page) && isListed(page)).toSorted(byPosition)
 
 export const createLastPosition = (pages: MemoPageMap, parentId: string | null) => {
     const positions = [...pages.values()].filter((page) => page.parentId === parentId).map(({ position }) => position)

@@ -1,4 +1,4 @@
-import type { DateField, DateSpan, MemoCondition } from '@entities/memo/filter/filter'
+import type { DateField, DateSpan, MemoCondition } from '@entities/memo/filter/filter.schema'
 import { isTagName } from '@entities/memo/tag/tag-name'
 import { addDaysToDateOnly } from '@shared/lib/date-only'
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { ArchiveRestore, FolderInput, FolderPlus, PencilLine, Pin, PinOff, Star, StarOff, Trash2 } from 'lucide-react'
+import { ArchiveRestore, FolderInput, FolderPlus, PencilLine, Pin, PinOff, SlidersHorizontal, Star, StarOff, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isNotesFolder } from '@entities/memo/page/page-tree'
@@ -65,6 +65,22 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         ]
     }
 
+    const listSmartFolderActions = (folder: MemoPage): readonly MemoAction[] => [
+        createFavoriteAction(folder),
+        {
+            key: 'edit',
+            label: t('smartFolderEdit'),
+            icon: <SlidersHorizontal />,
+            onSelect: () =>
+                onDialogOpen({
+                    type: 'smart-folder',
+                    folder,
+                    draft: { name: folder.title, filter: folder.filter ?? { match: 'all', conditions: [] } },
+                }),
+        },
+        createRemoveAction(folder),
+    ]
+
     const listTrashActions = (page: MemoPage): readonly MemoAction[] => [
         { key: 'restore', label: t('restore'), icon: <ArchiveRestore />, onSelect: () => restore(page) },
     ]
@@ -74,5 +90,5 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         { key: 'remove', label: t('remove'), icon: <Trash2 />, isDestructive: true, onSelect: () => onDialogOpen({ type: 'remove-tag', name }) },
     ]
 
-    return { listTagActions, createFavoriteAction, listMemoActions, listFolderActions, listTrashActions }
+    return { listTagActions, createFavoriteAction, listMemoActions, listFolderActions, listSmartFolderActions, listTrashActions }
 }

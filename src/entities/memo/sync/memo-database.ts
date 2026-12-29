@@ -1,4 +1,5 @@
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 export type MemoCommit = {
@@ -8,6 +9,8 @@ export type MemoCommit = {
     cursor: string | null
     /** Changes that the hub has answered. */
     doneIds: readonly string[]
+    /** Missing when they have not changed. */
+    settings?: MemoSettings
 }
 
 /** A body as the hub has it. */
@@ -20,7 +23,8 @@ export type BodyEdit = {
     update: Uint8Array
     changedAt: string
     snippet: string
-    /** Missing on those that an earlier version of the app has stored. */ tags?: readonly string[]
+    /** Missing on those that an earlier version of the app has stored. */
+    tags?: readonly string[]
 }
 
 export type BodyCommit = {
@@ -33,7 +37,7 @@ export type BodyCommit = {
 
 /** What this device keeps for one user. */
 export type MemoDatabase = {
-    readAll: () => Promise<{ pages: MemoPage[]; queue: QueuedOperation[]; cursor: string | null }>
+    readAll: () => Promise<{ pages: MemoPage[]; queue: QueuedOperation[]; cursor: string | null; settings: MemoSettings | null }>
     readProgress: () => Promise<{ queue: QueuedOperation[]; cursor: string | null }>
     enqueue: (queue: readonly QueuedOperation[]) => Promise<void>
     commit: (commit: MemoCommit) => Promise<void>
@@ -43,6 +47,7 @@ export type MemoDatabase = {
     addEdit: (edit: Omit<BodyEdit, 'key'>) => Promise<void>
     /** Returns the body as it is afterwards. */
     commitBody: (commit: BodyCommit) => Promise<StoredBody | null>
+    writeSettings: (settings: MemoSettings) => Promise<void>
     /** Deletes everything. The database cannot be used afterwards. */
     destroy: () => Promise<void>
 }

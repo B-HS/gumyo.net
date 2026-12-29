@@ -90,7 +90,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         <AppShell
             brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
             nav={<MemoNav view={view} onDialogOpen={setDialog} />}
-            footer={<MemoFooter user={user} />}
+            footer={<MemoFooter user={user} onDialogOpen={setDialog} />}
             labels={{
                 navigation: t('menuLabel'),
                 description: t('menuDescription'),
@@ -110,7 +110,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     <PageBar title={SITE_NAME} isSticky />
                     <MemoNav view={null} onDialogOpen={setDialog} />
                     <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
-                        <MemoFooter user={user} />
+                        <MemoFooter user={user} onDialogOpen={setDialog} />
                         <BarButton
                             tone='primary'
                             line='none'

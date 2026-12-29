@@ -56,9 +56,9 @@ const openMenu = async (element: HTMLElement) => {
 const choose = async (element: HTMLElement, name: string) => press(within(await openMenu(element)).getByRole('menuitem', { name }))
 const folderRow = (name: RegExp) => within(screen.getAllByRole('tree')[0]).getByRole('treeitem', { name })
 
-const start = async (path = '/app') => {
+const start = async (path = '/app', pages = PAGES) => {
     window.history.replaceState(null, '', path)
-    const hub = setUpFakeMemoHub({ pages: PAGES, bodies: BODIES })
+    const hub = setUpFakeMemoHub({ pages, bodies: BODIES })
     const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
     render(
         <Wrapper>
@@ -371,14 +371,15 @@ describe('태그의 목록', () => {
 })
 
 test('Option N 으로 새 메모를 만든다', async () => {
-    await start()
+    const hub = await start()
     await waitFor(() => expect(listTitles()).toHaveLength(3))
     await act(async () => fireEvent.keyDown(window, { key: 'Dead', code: 'KeyN', altKey: true }))
     expect(listTitles()).toHaveLength(4)
+    await waitFor(() => expect(hub.sent).toHaveLength(1))
 })
 
 test('찾기 창에서 Option N 은 적은 말로 새 메모를 만든다', async () => {
-    await start()
+    const hub = await start()
     await waitFor(() => expect(listTitles()).toHaveLength(3))
     await act(async () => fireEvent.keyDown(window, { key: 'k', code: 'KeyK', metaKey: true }))
     const input = await screen.findByRole('combobox', { name: '찾기' })
@@ -386,5 +387,83 @@ test('찾기 창에서 Option N 은 적은 말로 새 메모를 만든다', asyn
     await act(async () => fireEvent.keyDown(input, { key: 'Dead', code: 'KeyN', altKey: true }))
     await waitFor(() => expect(screen.queryByRole('dialog') === null).toBe(true))
     expect(listTitles()).toHaveLength(4)
-    expect(listTitles()).toContain('장보기')
+    await waitFor(() => expect(hub.sent).toHaveLength(1))
+    expect(hub.sent[0]).toMatchObject({ page: { title: '장보기' } })
+})
+
+describe('스마트 폴더', () => {
+    const smartLink = (name: RegExp) => screen.findAllByRole('link', { name })
+    const save = () => press(within(screen.getByRole('dialog')).getByRole('button', { name: '저장' }))
+
+    test('찾은 조건을 저장하면 맞는 메모가 모인다', async () => {
+        const hub = await start()
+        await waitFor(() => expect(listTitles()).toHaveLength(3))
+        await act(async () => fireEvent.keyDown(window, { key: 'k', code: 'KeyK', metaKey: true }))
+        const input = await screen.findByRole('combobox', { name: '찾기' })
+        await act(async () => fireEvent.change(input, { target: { value: '#업무' } }))
+        await press(screen.getByRole('option', { name: '이 조건을 스마트 폴더로 저장' }))
+
+        const name = await screen.findByRole('textbox', { name: '이름' })
+        expect(screen.getByRole('status').textContent).toBe('맞는 메모 2개')
+        await act(async () => fireEvent.change(name, { target: { value: '일' } }))
+        await save()
+
+        expect(await smartLink(/^일/)).not.toHaveLength(0)
+        expect(listTitles()).toEqual(['배포 순서', '주간 회의록'])
+        await waitFor(() => expect(hub.sent).toHaveLength(1))
+        expect(hub.sent[0]).toMatchObject({
+            type: 'page.create',
+            page: { kind: 'smart_folder', title: '일', parentId: null, filter: { conditions: [{ field: 'tag', value: ['업무'] }] } },
+        })
+    })
+
+    test('조건을 바꾸고, hub 만 아는 조건은 hub 에 묻는다', async () => {
+        const smart = createMemoFolder({
+            id: 'smart',
+            kind: 'smart_folder',
+            title: '고정한 것',
+            filter: { match: 'all', conditions: [{ field: 'pinned', operator: 'is', value: true }] },
+        })
+        const hub = await start('/app/f/smart', [...PAGES, smart])
+        await waitFor(() => expect(listTitles()).toEqual(['배포 순서']))
+        expect(hub.searches).toEqual([])
+
+        await choose((await smartLink(/^고정한 것/))[0]!, '이름과 조건 바꾸기')
+        const field = await screen.findByRole('combobox', { name: '조건의 종류' })
+        await act(async () => fireEvent.change(field, { target: { value: 'checklist' } }))
+        expect(hub.searches).toEqual([])
+        await save()
+        await waitFor(() => expect(hub.searches).toHaveLength(1))
+        expect(hub.searches[0]).toMatchObject({ filter: { conditions: [{ field: 'checklist', operator: 'is', value: 'unchecked' }] } })
+        await waitFor(() => expect(listTitles()).toHaveLength(3))
+    })
+})
+
+describe('정렬', () => {
+    const openSort = async () => {
+        const trigger = within(list()).getByRole('button', { name: '정렬' })
+        await act(async () => trigger.focus())
+        await act(async () => fireEvent.keyDown(trigger, { key: 'Enter' }))
+        return screen.findByRole('menu')
+    }
+
+    test('폴더마다 따로 정하고 기본으로 되돌린다', async () => {
+        const hub = await start('/app/f/work')
+        await waitFor(() => expect(listTitles()).toEqual(['배포 순서', '주간 회의록']))
+        await press(within(await openSort()).getByRole('menuitemradio', { name: '제목' }))
+        await press(within(await openSort()).getByRole('menuitemradio', { name: '가나다 거꾸로' }))
+        await waitFor(() => expect(hub.getPage('work')?.style).toEqual({ sort: { field: 'title', direction: 'desc' } }))
+        expect(within(list()).getByRole('region', { name: '메모' })).toBeDefined()
+
+        await press(within(await openSort()).getByRole('menuitem', { name: '기본 정렬로 되돌리기' }))
+        await waitFor(() => expect(hub.getPage('work')?.style).toEqual({}))
+    })
+
+    test('모든 메모의 정렬은 설정에 남는다', async () => {
+        const hub = await start()
+        await waitFor(() => expect(listTitles()).toHaveLength(3))
+        await press(within(await openSort()).getByRole('menuitemradio', { name: '제목' }))
+        expect(listTitles()).toEqual(['배포 순서', '장보기', '주간 회의록'])
+        await waitFor(() => expect(hub.settingsChanges).toEqual([{ defaultSort: 'title' }]))
+    })
 })

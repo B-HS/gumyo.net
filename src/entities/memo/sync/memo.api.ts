@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { memoPageSchema } from '@entities/memo/page/page.schema'
+import { type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { clientFetch } from '@shared/api/client-fetch'
@@ -14,6 +15,8 @@ const changesSchema = createApiDataSchema(
     z.object({
         pages: z.array(memoPageSchema),
         deleted: z.array(z.object({ entity: z.string(), id: z.string() })),
+        /** All of them, when one has changed. */
+        settings: memoSettingsSchema.nullish(),
         nextCursor: z.string(),
         hasMore: z.boolean(),
     }),
@@ -50,6 +53,12 @@ export const memoApi = {
         })
         return results
     },
+    changeSettings: (changes: Partial<MemoSettings>) =>
+        clientFetch(createHubUrl('/api/memo/settings'), createApiDataSchema(memoSettingsSchema), {
+            method: 'PATCH',
+            body: changes,
+            signal: createSignal(),
+        }),
 }
 
 export type MemoApi = typeof memoApi
