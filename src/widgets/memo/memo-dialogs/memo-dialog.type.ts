@@ -25,6 +25,7 @@ export type MemoDialog =
     | { type: 'property'; source: MemoSource; property: MemoProperty | null; view: MemoView | null }
     | { type: 'rename-view'; view: MemoView; name: string }
     | { type: 'view-colors'; view: MemoView; properties: readonly MemoProperty[] }
+    | { type: 'chart-style'; view: MemoView }
     | { type: 'sources'; database: MemoPage }
     /** `viewId` is the one that stays on the screen while a template is open. */
     | { type: 'templates'; source: MemoSource; viewId: string }

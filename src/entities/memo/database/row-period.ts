@@ -46,6 +46,12 @@ const addUnits = (day: string, unit: PeriodUnit, count: number) => {
     return addMonthsToDateOnly(day, unit === 'month' ? count : count * MONTHS_OF_YEAR)
 }
 
+/** The first days of all periods from one up to another one, or `null` when there are more than that. */
+export const listPeriods = (first: string, last: string, unit: PeriodUnit, limit: number): readonly string[] | null => {
+    const days = Array.from({ length: limit + 1 }, (_, index) => addUnits(first, unit, index)).filter((day) => day <= last)
+    return days.length > limit ? null : days
+}
+
 /** The first day of the week, month or year that a day is in. */
 export const findFirstDay = (day: string, way: MemoGroupWay | PeriodUnit, weekStartsOn: WeekStart) => {
     if (way === 'week') return addDaysToDateOnly(day, -((toUtc(day).getUTCDay() - WEEKDAY[weekStartsOn] + DAYS_OF_WEEK) % DAYS_OF_WEEK))

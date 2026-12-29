@@ -1,6 +1,7 @@
 'use client'
 
 import { CalendarX2, Columns3, ListFilter } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { type FC, Fragment, type ReactNode, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
@@ -55,6 +56,9 @@ type ViewContentProps = {
     onDialogOpen: (dialog: MemoDialog) => void
     className?: string
 }
+
+/** Most views are no charts, so the code that draws them only comes when it is wanted. */
+const DatabaseChart = dynamic(() => import('@widgets/memo/database-pane/database-chart.client').then((module) => module.DatabaseChart))
 
 const ROWS_STEP = 100
 const EVERYTHING = 'everything'
@@ -229,6 +233,7 @@ export const ViewContent: FC<ViewContentProps> = ({
         if (view.type === 'calendar' || view.type === 'timeline') return renderDates()
         if (isFiltered && shown.rows.length === 0)
             return <EmptyState title={t('database.nothingFitsTitle')} description={t('database.nothingFitsDescription')} icon={<ListFilter />} />
+        if (view.type === 'chart') return <DatabaseChart source={source} view={view} shown={shown} grouping={grouping} getRowHref={getRowHref} />
         if (grouping === null || shown.groups === null) return renderRows(shown.rows, label, EVERYTHING)
         return shown.groups.map((group) => {
             const { head, isOpen } = renderGroupHead(group)

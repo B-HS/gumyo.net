@@ -31,15 +31,26 @@ const COLUMN_TYPES: readonly PropertyType[] = ['status', 'select', 'multi_select
 
 export type ViewGrouping = { grouping: MemoGrouping; property: MemoProperty }
 
-/** How the rows are put into groups. A board has no other way to show them, so it finds one by itself. */
-export const findGrouping = (source: MemoSource, { type, config }: MemoView): ViewGrouping | null => {
+const readGrouping = (properties: readonly MemoProperty[], grouping: MemoGrouping | undefined): ViewGrouping | null => {
+    const property = properties.find((other) => other.id === grouping?.propertyId && canGroup(other))
+    return grouping === undefined || property === undefined ? null : { grouping, property }
+}
+
+/** Whether a view has nothing to show without groups. */
+export const needsGroups = ({ type, config }: MemoView) => type === 'board' || (type === 'chart' && config.chart?.type !== 'number')
+
+/** How the rows are put into groups. A board has no other way to show them, so it finds one by itself, and so does a chart. */
+export const findGrouping = (source: MemoSource, view: MemoView): ViewGrouping | null => {
     const properties = listProperties(source)
-    const said = properties.find((property) => property.id === config.group?.propertyId && canGroup(property))
-    if (config.group !== undefined && said !== undefined) return { grouping: config.group, property: said }
-    if (type !== 'board') return null
+    const said = readGrouping(properties, view.config.group)
+    if (said !== null) return said
+    if (!needsGroups(view)) return null
     const property = COLUMN_TYPES.flatMap((wanted) => properties.find((other) => other.type === wanted) ?? [])[0]
     return property === undefined ? null : { grouping: { propertyId: property.id, by: 'value', direction: 'asc' }, property }
 }
+
+/** How the rows of a group are put into groups once more. */
+export const findSubgrouping = (source: MemoSource, { config }: MemoView) => readGrouping(listProperties(source), config.subgroup)
 
 export type ViewRows = { rows: readonly MemoPage[]; groups: readonly RowGroup[] | null }
 

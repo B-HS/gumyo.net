@@ -757,7 +757,8 @@
                 "gallery": "Gallery",
                 "list": "List",
                 "table": "Table",
-                "timeline": "Timeline"
+                "timeline": "Timeline",
+                "chart": "Chart"
             },
             "views": "Views",
             "visibility": {
@@ -1874,6 +1875,76 @@
             "valueWrong": "A value or condition does not fit its property.",
             "formulaWrong": "The formula cannot be worked out.",
             "stopped": "It has stopped because something could not be done."
+        },
+        "chart": {
+            "title": "{value} by {group}",
+            "rows": "Rows",
+            "valueOf": "{calculation} of {name}",
+            "nothing": "None",
+            "rest": "Others",
+            "whole": "Total",
+            "legend": "What the colors mean",
+            "asTable": "As a table",
+            "asChart": "As a chart",
+            "rowsOf": "{value}, {rows}",
+            "noRows": "No row belongs here.",
+            "noGroupTitle": "Nothing to group by",
+            "noGroupDescription": "Add a select, status or checkbox property, or choose what to group by in the settings of the view.",
+            "emptyTitle": "Nothing to draw",
+            "emptyDescription": "The chart shows up here once there are rows.",
+            "type": "Kind of chart",
+            "typeOption": {
+                "column": "Columns",
+                "bar": "Bars",
+                "line": "Lines",
+                "donut": "Donut",
+                "number": "Number"
+            },
+            "value": "What to count",
+            "calculation": "Calculation",
+            "split": "Split by color",
+            "stack": "Stacking",
+            "stackOption": {
+                "normal": "Stacked",
+                "percent": "Stacked to 100%",
+                "side_by_side": "Side by side"
+            },
+            "sort": "Order",
+            "sortOption": {
+                "group": "As the groups are",
+                "ascending": "Smallest first",
+                "descending": "Largest first"
+            },
+            "style": "Look of the chart",
+            "styleDescription": "Its color, axis, texts and reference lines.",
+            "height": "Height",
+            "color": "Color",
+            "colorHint": "For charts that are not split by color.",
+            "colorDefault": "Default",
+            "flag": {
+                "hasLegend": "Show what the colors mean",
+                "hasLabels": "Show numbers on the bars",
+                "hasGrid": "Show grid lines",
+                "isSmooth": "Smooth lines",
+                "isFilled": "Fill below the lines",
+                "hidesZero": "Hide groups with 0",
+                "isCumulative": "Add up what came before"
+            },
+            "min": "Axis from",
+            "max": "Axis to",
+            "auto": "Automatic",
+            "boundsWrong": "The start has to be below the end.",
+            "groupLabel": "Name of the group axis",
+            "valueLabel": "Name of the value axis",
+            "numberLabel": "Name of the number",
+            "caption": "Caption",
+            "lines": "Reference lines",
+            "lineName": "Reference line {position}",
+            "lineValue": "Value",
+            "lineLabel": "Name",
+            "lineColor": "Color of the line",
+            "lineAdd": "Add a line",
+            "lineRemove": "Remove reference line {position}"
         }
     }
 }

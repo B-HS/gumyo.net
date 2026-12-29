@@ -757,7 +757,8 @@
                 "gallery": "ギャラリー",
                 "list": "リスト",
                 "table": "表",
-                "timeline": "タイムライン"
+                "timeline": "タイムライン",
+                "chart": "グラフ"
             },
             "views": "ビュー",
             "visibility": {
@@ -1874,6 +1875,76 @@
             "valueWrong": "入れる値か条件がプロパティと合いません。",
             "formulaWrong": "数式を計算できません。",
             "stopped": "できないことがあったため停止しました。"
+        },
+        "chart": {
+            "title": "{group}ごとの{value}",
+            "rows": "行の数",
+            "valueOf": "{name}の{calculation}",
+            "nothing": "なし",
+            "rest": "その他",
+            "whole": "全体",
+            "legend": "色の意味",
+            "asTable": "表で見る",
+            "asChart": "グラフで見る",
+            "rowsOf": "{value}、{rows}",
+            "noRows": "ここに当てはまる行はありません。",
+            "noGroupTitle": "まとめるプロパティがありません",
+            "noGroupDescription": "セレクト、ステータス、チェックボックスのプロパティを作るか、ビューの設定でまとめるプロパティを選ぶとグラフが表示されます。",
+            "emptyTitle": "描くものがありません",
+            "emptyDescription": "行を追加すると、ここにグラフが表示されます。",
+            "type": "グラフの種類",
+            "typeOption": {
+                "column": "縦棒",
+                "bar": "横棒",
+                "line": "折れ線",
+                "donut": "ドーナツ",
+                "number": "数字"
+            },
+            "value": "何を数えるか",
+            "calculation": "計算",
+            "split": "色で分ける",
+            "stack": "積み重ね方",
+            "stackOption": {
+                "normal": "積み重ねる",
+                "percent": "割合で積み重ねる",
+                "side_by_side": "並べる"
+            },
+            "sort": "順番",
+            "sortOption": {
+                "group": "グループの順",
+                "ascending": "小さい順",
+                "descending": "大きい順"
+            },
+            "style": "グラフの見た目",
+            "styleDescription": "色と軸、表示する文字、基準線を決めます。",
+            "height": "高さ",
+            "color": "色",
+            "colorHint": "色で分けていないグラフに使います。",
+            "colorDefault": "標準",
+            "flag": {
+                "hasLegend": "色の名前を表示",
+                "hasLabels": "棒の上に数字を表示",
+                "hasGrid": "目盛り線を表示",
+                "isSmooth": "線をなめらかに",
+                "isFilled": "線の下を薄く塗る",
+                "hidesZero": "0のグループを隠す",
+                "isCumulative": "前の分まで足す"
+            },
+            "min": "軸の始まり",
+            "max": "軸の終わり",
+            "auto": "自動",
+            "boundsWrong": "始まりは終わりより小さくしてください。",
+            "groupLabel": "グループ軸の名前",
+            "valueLabel": "値の軸の名前",
+            "numberLabel": "数字の名前",
+            "caption": "説明",
+            "lines": "基準線",
+            "lineName": "{position}番目の基準線",
+            "lineValue": "値",
+            "lineLabel": "名前",
+            "lineColor": "線の色",
+            "lineAdd": "基準線を追加",
+            "lineRemove": "{position}番目の基準線を削除"
         }
     }
 }

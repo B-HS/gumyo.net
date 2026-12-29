@@ -26,6 +26,7 @@ import {
     RenameAskDialog,
 } from '@widgets/memo/memo-dialogs/ask-dialogs.client'
 import { AutomationsDialog } from '@widgets/memo/memo-dialogs/automations-dialog.client'
+import { ChartStyleDialog } from '@widgets/memo/memo-dialogs/chart-style-dialog.client'
 import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDialog } from '@widgets/memo/memo-dialogs/database-dialogs.client'
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
@@ -143,6 +144,7 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
         )
     }
     if (dialog.type === 'rename-view') return <RenameViewDialog view={dialog.view} name={dialog.name} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'chart-style') return <ChartStyleDialog view={dialog.view} onOpenChange={handleOpenChange} />
     if (dialog.type === 'view-colors')
         return (
             <PeopleProvider page={pages.get(sources.get(dialog.view.sourceId ?? '')?.databaseId ?? '')}>

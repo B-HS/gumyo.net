@@ -71,6 +71,14 @@ const calculateDates = (name: (typeof DATES)[number], values: readonly MemoValue
 
 const isIn = <Name extends string>(names: readonly Name[], name: string): name is Name => names.some((other) => other === name)
 
+/** What the number of a calculation stands for, or `null` when it does not come to one single number. */
+export const getNumberType = (name: CalculationFunction) => {
+    if (isIn(NUMBERS, name)) return 'number'
+    if (name === 'date_range') return 'days'
+    if (isIn(DATES, name) || isIn(GROUPS, name)) return null
+    return name.startsWith('percent') ? 'share' : 'count'
+}
+
 /** Works out one number for the rows of a view or of a group. */
 export const calculateRows = (rows: readonly MemoPage[], property: MemoProperty, name: CalculationFunction): Calculated => {
     const values = rows.flatMap((page) => readRowValue(page, property) ?? [])

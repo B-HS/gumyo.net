@@ -757,7 +757,8 @@
                 "gallery": "갤러리",
                 "list": "리스트",
                 "table": "표",
-                "timeline": "타임라인"
+                "timeline": "타임라인",
+                "chart": "차트"
             },
             "views": "보기",
             "visibility": {
@@ -1874,6 +1875,76 @@
             "valueWrong": "넣을 값이나 조건이 속성과 맞지 않습니다.",
             "formulaWrong": "수식을 계산할 수 없습니다.",
             "stopped": "할 수 없는 일이 있어 멈췄습니다."
+        },
+        "chart": {
+            "title": "{group}별 {value}",
+            "rows": "행 수",
+            "valueOf": "{name} {calculation}",
+            "nothing": "없음",
+            "rest": "나머지",
+            "whole": "전체",
+            "legend": "색이 뜻하는 것",
+            "asTable": "표로 보기",
+            "asChart": "차트로 보기",
+            "rowsOf": "{value}, {rows}",
+            "noRows": "여기에 해당하는 행이 없습니다.",
+            "noGroupTitle": "묶을 속성이 없습니다",
+            "noGroupDescription": "선택, 상태, 체크 속성을 만들거나 보기 설정에서 묶을 속성을 고르면 차트가 나옵니다.",
+            "emptyTitle": "그릴 것이 없습니다",
+            "emptyDescription": "행을 더하면 여기에 차트가 나옵니다.",
+            "type": "차트 종류",
+            "typeOption": {
+                "column": "세로 막대",
+                "bar": "가로 막대",
+                "line": "꺾은선",
+                "donut": "도넛",
+                "number": "숫자"
+            },
+            "value": "무엇을 셀까요",
+            "calculation": "계산",
+            "split": "색으로 나누기",
+            "stack": "쌓는 방법",
+            "stackOption": {
+                "normal": "쌓기",
+                "percent": "비율로 쌓기",
+                "side_by_side": "나란히"
+            },
+            "sort": "순서",
+            "sortOption": {
+                "group": "묶음 순서대로",
+                "ascending": "작은 것부터",
+                "descending": "큰 것부터"
+            },
+            "style": "차트 모양",
+            "styleDescription": "색과 축, 적을 글, 기준선을 정합니다.",
+            "height": "높이",
+            "color": "색",
+            "colorHint": "색으로 나누지 않은 차트에 씁니다.",
+            "colorDefault": "기본",
+            "flag": {
+                "hasLegend": "색의 이름 보이기",
+                "hasLabels": "막대 위에 숫자 보이기",
+                "hasGrid": "눈금선 보이기",
+                "isSmooth": "선을 부드럽게",
+                "isFilled": "선 아래를 옅게 채우기",
+                "hidesZero": "0인 묶음 숨기기",
+                "isCumulative": "앞의 것까지 더하기"
+            },
+            "min": "축의 시작",
+            "max": "축의 끝",
+            "auto": "자동",
+            "boundsWrong": "시작이 끝보다 작아야 합니다.",
+            "groupLabel": "묶음 축의 이름",
+            "valueLabel": "값 축의 이름",
+            "numberLabel": "숫자의 이름",
+            "caption": "설명",
+            "lines": "기준선",
+            "lineName": "{position}번째 기준선",
+            "lineValue": "값",
+            "lineLabel": "이름",
+            "lineColor": "선의 색",
+            "lineAdd": "기준선 추가",
+            "lineRemove": "{position}번째 기준선 지우기"
         }
     }
 }
