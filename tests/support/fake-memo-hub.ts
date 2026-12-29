@@ -14,6 +14,7 @@ import type { MemoOperation } from '@entities/memo/sync/operation.type'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
 import { createMemoFile } from '@tests/support/create-memo-file'
+import { createMemoPage } from '@tests/support/create-memo-page'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -114,6 +115,7 @@ export const setUpFakeMemoHub = ({
     const histories = new Map(Object.entries(history))
     const markdowns: string[] = []
     const searches: unknown[] = []
+    const quickNotes: unknown[] = []
     const settingsChanges: unknown[] = []
     const settings: { value: MemoSettings } = { value: DEFAULT_MEMO_SETTINGS }
     const tagChanges: unknown[] = []
@@ -240,6 +242,14 @@ export const setUpFakeMemoHub = ({
         if (pathname === '/api/memo/link-preview')
             return createDataResponse({ url: searchParams.get('url'), title: '한국의 산', description: '이름과 높이' })
 
+        if (pathname === '/api/memo/quick-notes') {
+            const page = createMemoPage({ id: 'quick', title: readText(body), seq: hub.seq + 1 })
+            hub.seq += 1
+            hub.pages = new Map([...hub.pages, [page.id, page]])
+            quickNotes.push(body)
+            return createDataResponse({ page, isNew: true })
+        }
+
         const [, pageId = '', part] = /^\/api\/memo\/pages\/([^/]+)(?:\/(.+))?$/.exec(pathname) ?? []
         if (part === undefined && pageId !== '' && method === 'DELETE') return deletePages(({ trashRootId }) => trashRootId === pageId)
         if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
@@ -290,6 +300,7 @@ export const setUpFakeMemoHub = ({
         sent,
         versions,
         searches,
+        quickNotes,
         settingsChanges,
         tagChanges,
         deletedIds,

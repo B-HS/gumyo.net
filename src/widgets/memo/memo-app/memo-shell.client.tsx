@@ -24,6 +24,7 @@ import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { APP_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
+import { EMPTY_NOTE, readSharedNote } from '@shared/memo/lib/quick-note-address'
 import { createListHref, createPageHref, getOpenedFileId, HISTORY_NOW, parseMemoRoute } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { BrandLink } from '@shared/ui/brand-link'
@@ -81,11 +82,26 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     }
     const documentTitle = `${page ? getName(page) : getListTitle()} | ${SITE_NAME}`
 
+    const sharedNote = isHydrated ? readSharedNote(pathname, searchParams) : null
+
+    const handleDialogChange = (next: MemoDialog | null) => {
+        setDialog(next)
+        if (sharedNote !== null) openHref(APP_PATH, 'replaceState')
+    }
+
     const handleCreate = () => openHref(createPageHref(createMemo(null), { type: 'all' }))
 
     useKeyboardShortcut([
         { key: SEARCH_KEY, hasModifier: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => setDialog({ type: 'search' }) },
         { key: NEW_KEY, hasAlt: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => handleCreate() },
+        {
+            key: NEW_KEY,
+            hasAlt: true,
+            hasShift: true,
+            isAllowedInEditable: true,
+            isIgnoredInOverlay: true,
+            onTrigger: () => setDialog({ type: 'quick-note', note: EMPTY_NOTE }),
+        },
     ])
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
@@ -159,7 +175,10 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     )}
                 </div>
             </div>
-            <MemoDialogs dialog={dialog} onDialogChange={setDialog} />
+            <MemoDialogs
+                dialog={dialog ?? (sharedNote === null ? null : { type: 'quick-note', note: sharedNote })}
+                onDialogChange={handleDialogChange}
+            />
         </AppShell>
     )
 }

@@ -423,7 +423,7 @@ export const createMemoStore = ({
     /** Shows at once and is taken back when the hub cannot be reached, because settings do not wait in the queue. */
     const changeSettings = async (changes: Partial<MemoSettings>) => {
         const { settings: before } = store.state
-        show({ settings: { ...before, ...changes } })
+        show({ settings: { ...before, ...changes, client: { ...before.client, ...changes.client } } })
         try {
             const settings = await api.changeSettings(changes)
             show({ settings })

@@ -308,3 +308,52 @@ describe('태그', () => {
         expect(editor.getText()).toContain('#회의')
     })
 })
+
+describe('줄 끝의 계산', () => {
+    const readLines = (editor: Editor) => editor.getText({ blockSeparator: '|' })
+    const findAnswer = () => document.querySelector('.memo-result')?.firstChild?.textContent
+
+    const startWith = async (...lines: string[]) => {
+        const hub = await start('/app/p/trip', { trip: lines.map(paragraph) })
+        const editor = await findEditor()
+        await act(async () => editor.commands.focus('end'))
+        return { hub, editor }
+    }
+
+    test('답이 흐리게 보이고 Tab 으로 받는다', async () => {
+        const { editor } = await startWith('18,000 + 6,400 + 3,100')
+        expect(findAnswer()).toBeUndefined()
+        await write(editor, ' =')
+        expect(findAnswer()).toBe('27,500')
+        expect(readLines(editor)).toBe('18,000 + 6,400 + 3,100 =')
+
+        await pressKey(editor, { key: 'Tab' })
+        expect(readLines(editor)).toBe('18,000 + 6,400 + 3,100 = 27,500')
+        expect(findAnswer()).toBeUndefined()
+    })
+
+    test('위의 줄에서 값을 준 이름을 쓰고, Enter 는 답을 받고 줄을 바꾼다', async () => {
+        const { editor } = await startWith('단가 = 1,500', '수량 = 2 + 1', '단가 * 수량')
+        await write(editor, ' = ')
+        await pressKey(editor, { key: 'Enter' })
+        expect(readLines(editor)).toBe('단가 = 1,500|수량 = 2 + 1|단가 * 수량 = 4,500|')
+    })
+
+    test('답을 누르면 받는다', async () => {
+        const { editor } = await startWith('2 + 3')
+        await write(editor, '=')
+        await act(async () => fireEvent.pointerDown(body().querySelector('.memo-result')!))
+        expect(readLines(editor)).toBe('2 + 3= 5')
+    })
+
+    test('설정에서 끄면 나오지 않는다', async () => {
+        const { hub, editor } = await startWith('2 + 3')
+        await write(editor, ' =')
+        expect(findAnswer()).toBe('5')
+        await act(async () => fireEvent.keyDown(screen.getAllByRole('button', { name: /계정 메뉴/ })[0]!, { key: 'Enter' }))
+        await press(await screen.findByRole('menuitem', { name: '설정' }))
+        await press(await screen.findByRole('switch', { name: '계산의 답 보이기' }))
+        expect(hub.settingsChanges).toEqual([{ client: { showsResults: false } }])
+        await waitFor(() => expect(findAnswer()).toBeUndefined())
+    })
+})
