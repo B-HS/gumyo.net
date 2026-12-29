@@ -1,0 +1,63 @@
+{
+    "slug": "22-taide",
+    "kind": "toy",
+    "order": 4,
+    "category": "AI · Desktop App",
+    "since": "2026-08",
+    "ongoing": true,
+    "status": "active",
+    "stack": ["Rust", "egui", "wgpu", "tokio", "LSP"],
+    "links": [
+        {
+            "kind": "source",
+            "label": "B-HS/TAIDE",
+            "href": "https://github.com/B-HS/TAIDE"
+        },
+        {
+            "kind": "other",
+            "label": "Releases",
+            "href": "https://github.com/B-HS/TAIDE/releases/latest"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "01-main.png",
+            "width": 1920,
+            "height": 1200
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "TAIDE",
+            "subtitle": "터미널 AI 에이전트와 함께 쓰는 macOS IDE",
+            "tagline": "에디터 · 터미널 · Git · 코딩 에이전트를 하나의 창에서 사용하는 macOS 용 IDE 입니다.\n코어부터 화면까지 Rust 로 작성했으며, 네이티브 프로세스 하나로 동작합니다.",
+            "why": "Claude Code 같은 터미널 에이전트와 함께 쓰기에 맞는, 가벼운 개인용 IDE 가 필요했습니다.\nVS Code 의 편집 · Git 경험과 터미널을 Electron 의 무게 없이 하나의 네이티브 앱에 담고자 했습니다.",
+            "highlights": [
+                "프로젝트 · 탭 · 터미널 · LSP 상태를 Rust 코어가 소유하고, egui 화면은 GPU (wgpu) 로 표시만 담당",
+                "Claude Code · Codex · Gemini CLI · opencode · pi 의 작업 중 / 응답 대기 상태를 배지와 macOS 알림으로 표시",
+                "18개 언어의 Language Server 연동, VS Code 단축키 · 멀티 커서 · TextMate 하이라이팅",
+                "실제 pty 기반 터미널, hunk · 줄 단위 스테이징과 커밋 그래프를 갖춘 Git 패널",
+                "Anthropic · Gemini · Codex · Ollama Cloud 를 이용한 인라인 완성 · 편집 · 커밋 메시지 생성",
+                "서명 · 공증한 앱으로 배포, 한 · 영 · 일 3개 국어"
+            ],
+            "pride": "v0.3.0 까지의 Tauri + React 앱을 v0.5.0 에서 Rust 로 전면 재작성했습니다.\n화면 기술을 모두 바꾸면서도 기존 설정 · 프로젝트 · 테마 · 단축키 · 스니펫은 그대로 이어지도록 했습니다.",
+            "notes": ["macOS 11 이상 · Apple Silicon 지원", "시스템 웹뷰는 HTML · 비디오 · 오디오 미리보기에만 사용"]
+        },
+        "ja": {
+            "title": "TAIDE",
+            "subtitle": "ターミナル AI エージェントと使う macOS IDE",
+            "tagline": "エディタ · ターミナル · Git · コーディングエージェントを 1 つのウィンドウで使える macOS 向け IDE です。\nコアから画面まで Rust で書かれており、1 つのネイティブプロセスで動作します。",
+            "why": "Claude Code のようなターミナルエージェントと併用しやすい、軽量な個人用 IDE が必要でした。\nVS Code の編集 · Git 体験とターミナルを、Electron の重さなしに 1 つのネイティブアプリへまとめたいと考えました。",
+            "highlights": [
+                "プロジェクト · タブ · ターミナル · LSP の状態は Rust コアが保持し、egui の画面は GPU (wgpu) での表示のみを担当",
+                "Claude Code · Codex · Gemini CLI · opencode · pi の作業中 / 応答待ちの状態をバッジと macOS 通知で表示",
+                "18 言語の Language Server 連携、VS Code のショートカット · マルチカーソル · TextMate ハイライト",
+                "実際の pty を使うターミナル、hunk · 行単位のステージングとコミットグラフを備えた Git パネル",
+                "Anthropic · Gemini · Codex · Ollama Cloud によるインライン補完 · 編集 · コミットメッセージ生成",
+                "署名 · 公証済みアプリとして配布、韓 · 英 · 日 3 言語"
+            ],
+            "pride": "v0.3.0 までの Tauri + React アプリを、v0.5.0 で Rust に全面的に書き直しました。\n画面の技術をすべて替えながらも、既存の設定 · プロジェクト · テーマ · ショートカット · スニペットはそのまま引き継がれるようにしました。",
+            "notes": ["macOS 11 以降 · Apple Silicon に対応", "システム WebView は HTML · 動画 · 音声のプレビューにのみ使用"]
+        }
+    }
+}

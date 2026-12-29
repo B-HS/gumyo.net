@@ -131,7 +131,13 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             ...(MEMO_APP_PATH.test(pathname) ? { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } : {}),
         }),
     },
-    'portfolio': { resolveLocale: createPrefixedLocaleRewriter('portfolio') },
+    'portfolio': {
+        movedPaths: [
+            { pattern: /^((?:\/(?:ko|ja))?)\/(?:01-bblog|03-badge|07-trender|08-calendar)$/, destination: '$1/20-gumyo-net' },
+            { pattern: /^((?:\/(?:ko|ja))?)\/05-scrollbar-toc$/, destination: '$1/21-sharpening' },
+        ],
+        resolveLocale: createPrefixedLocaleRewriter('portfolio'),
+    },
     'rbms': {
         hubApiPrefix: '/api/rbms',
         hubFilePattern: /^\/tables\/[\w-]+\/(?:header|data)\.json$/,

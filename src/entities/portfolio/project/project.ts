@@ -1,13 +1,8 @@
 import 'server-only'
 import { z } from 'zod'
-import bblog from '@entities/portfolio/project/data/01-bblog.json'
 import kataru from '@entities/portfolio/project/data/02-kataru.json'
-import badge from '@entities/portfolio/project/data/03-badge.json'
 import naverWebtoonBookmarker from '@entities/portfolio/project/data/04-naver-webtoon-bookmarker.json'
-import scrollbarToc from '@entities/portfolio/project/data/05-scrollbar-toc.json'
 import snowby from '@entities/portfolio/project/data/06-snowby.json'
-import trender from '@entities/portfolio/project/data/07-trender.json'
-import calendar from '@entities/portfolio/project/data/08-calendar.json'
 import esp32Weather from '@entities/portfolio/project/data/09-esp32-weather.json'
 import bHub from '@entities/portfolio/project/data/10-b-hub.json'
 import bdminVue from '@entities/portfolio/project/data/11-bdmin-vue.json'
@@ -19,6 +14,9 @@ import designStudio from '@entities/portfolio/project/data/16-design-studio.json
 import innerAdmin from '@entities/portfolio/project/data/17-inner-admin.json'
 import logispro from '@entities/portfolio/project/data/18-logispro.json'
 import rBms from '@entities/portfolio/project/data/19-r-bms.json'
+import gumyoNet from '@entities/portfolio/project/data/20-gumyo-net.json'
+import sharpening from '@entities/portfolio/project/data/21-sharpening.json'
+import taide from '@entities/portfolio/project/data/22-taide.json'
 import { type Project, projectSchema } from '@entities/portfolio/project/project.schema'
 import { getSiteRoot } from '@shared/constants/site'
 import type { PortfolioLocale } from '@shared/portfolio/constants/site'
@@ -28,14 +26,9 @@ const KIND_ORDER = ['product', 'toy'] as const satisfies readonly Project['kind'
 const PROJECTS = z
     .array(projectSchema)
     .parse([
-        bblog,
         kataru,
-        badge,
         naverWebtoonBookmarker,
-        scrollbarToc,
         snowby,
-        trender,
-        calendar,
         esp32Weather,
         bHub,
         bdminVue,
@@ -47,6 +40,9 @@ const PROJECTS = z
         innerAdmin,
         logispro,
         rBms,
+        gumyoNet,
+        sharpening,
+        taide,
     ])
     .toSorted((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.order - b.order)
 

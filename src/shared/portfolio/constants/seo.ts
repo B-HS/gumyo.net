@@ -21,8 +21,10 @@ export const PORTFOLIO_KEYWORDS = [
     'Frontend Engineer',
     'AI Engineer',
     'Flunti',
-    'BBlog',
-    'scrollbar-toc',
+    'gumyo.net',
+    'b-hub',
+    'Sharpening',
+    'TAIDE',
     'Next.js',
     'React',
 ]

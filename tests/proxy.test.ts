@@ -428,7 +428,7 @@ describe('주소에 있는 언어', () => {
         ['mail.gumyo.net', '/en/mail/settings', '/sites/mail/en/mail/settings', 'en'],
         ['pf.hyns.dev', '/ko', '/sites/portfolio/ko', 'ko'],
         ['pf.hyns.dev', '/ko/print', '/sites/portfolio/ko/print', 'ko'],
-        ['portfolio.localhost:3000', '/ja/01-bblog', '/sites/portfolio/ja/01-bblog', 'ja'],
+        ['portfolio.localhost:3000', '/ja/02-kataru', '/sites/portfolio/ja/02-kataru', 'ja'],
     ])('%s%s', (host, path, expected, locale) => {
         const response = send(host, path)
 
@@ -462,9 +462,19 @@ describe('주소에 있는 언어', () => {
         expect(readTarget('/')).toBe('/ko')
         expect(readTarget('/', { 'accept-language': 'ja' })).toBe('/ja')
         expect(readTarget('/', { 'accept-language': 'en' })).toBe('/ko')
-        expect(readTarget('/01-bblog')).toBe('/ko/01-bblog')
-        expect(getRewrittenPath(send('pf.hyns.dev', '/01-bblog/01-main.png'))).toBe('/sites/portfolio/01-bblog/01-main.png')
+        expect(readTarget('/02-kataru')).toBe('/ko/02-kataru')
+        expect(getRewrittenPath(send('pf.hyns.dev', '/02-kataru/01-main.png'))).toBe('/sites/portfolio/02-kataru/01-main.png')
         expect(getRewrittenPath(send('pf.hyns.dev', '/og/site'))).toBe('/sites/portfolio/og/site')
+    })
+
+    test.each([
+        ['/ko/01-bblog', '/ko/20-gumyo-net'],
+        ['/ja/03-badge', '/ja/20-gumyo-net'],
+        ['/ko/07-trender', '/ko/20-gumyo-net'],
+        ['/08-calendar', '/20-gumyo-net'],
+        ['/ja/05-scrollbar-toc', '/ja/21-sharpening'],
+    ])('portfolio 의 합친 프로젝트 %s 는 %s 로 보낸다', (path, expected) => {
+        expect(getRedirectPath(send('pf.hyns.dev', path))).toBe(expected)
     })
 
     test('고른 언어의 쿠키와 언어별 주소가 응답에 있다', () => {

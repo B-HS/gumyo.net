@@ -29,9 +29,9 @@ describe('프로젝트 목록', () => {
     })
 
     test('목록에 없는 주소는 null 이다', () => {
-        expect(getProject('01-bblog')?.i18n.ko.title).toBe('BBlog')
+        expect(getProject('02-kataru')?.i18n.ko.title).toBe('kataru')
         expect(getProject('toString')).toBeNull()
-        expect(getProject('bblog')).toBeNull()
+        expect(getProject('kataru')).toBeNull()
     })
 
     test('카드에는 그 언어의 제목과 요약만 있다', () => {

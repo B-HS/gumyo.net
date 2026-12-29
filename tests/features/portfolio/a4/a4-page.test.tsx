@@ -29,7 +29,7 @@ test('프로젝트의 구역을 정해진 순서로 보인다', () => {
 })
 
 test('자료가 없는 구역은 숨기고 링크가 없으면 공개 불가라고 적는다', () => {
-    render(<A4Page project={createFirstPart(readProject('01-bblog'))} locale='ko' />)
+    render(<A4Page project={createFirstPart(readProject('02-kataru'))} locale='ko' />)
 
     expect(getHeadings()).toEqual(['만든 이유', '코멘트', '주요 특징'])
     expect(screen.queryAllByRole('link')).toEqual([])
@@ -37,9 +37,9 @@ test('자료가 없는 구역은 숨기고 링크가 없으면 공개 불가라�
 })
 
 test('역따옴표로 감싼 글은 역따옴표 없이 코드로 보인다', () => {
-    const { container } = render(<A4Page project={readProject('03-badge')} locale='ko' />)
+    const { container } = render(<A4Page project={readProject('20-gumyo-net')} locale='ko' />)
 
-    expect([...container.querySelectorAll('code')].map(({ textContent }) => textContent)).toContain('@vercel/og')
+    expect([...container.querySelectorAll('code')].map(({ textContent }) => textContent)).toContain('proxy.ts')
     expect(container.textContent).not.toContain('`')
 })
 
@@ -50,8 +50,8 @@ test('표지에는 프로젝트가 종류마다 1번부터 있다', () => {
     )
 
     const items = within(screen.getByRole('region', { name: 'Toy' })).getAllByRole('listitem')
-    expect(items).toHaveLength(12)
-    expect(items[0]?.textContent).toBe('01BBlog — 개인 블로그')
+    expect(items).toHaveLength(10)
+    expect(items[0]?.textContent).toBe('01gumyo.net — 개인 사이트 16개를 담은 통합 웹 앱')
 })
 
 test('그림 쪽에는 앞의 네 장을 공개 주소로 넣는다', () => {

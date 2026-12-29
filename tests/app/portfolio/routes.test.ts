@@ -10,7 +10,7 @@ test('sitemap 에는 첫 화면과 프로젝트가 언어마다 있고 인쇄 �
     const urls = entries.map(({ url }) => url)
 
     expect(urls).toHaveLength((getProjects().length + 1) * 2)
-    expect(urls).toEqual(expect.arrayContaining(['https://pf.hyns.dev/ko', 'https://pf.hyns.dev/ja/01-bblog']))
+    expect(urls).toEqual(expect.arrayContaining(['https://pf.hyns.dev/ko', 'https://pf.hyns.dev/ja/02-kataru']))
     expect(urls.filter((url) => url.includes('print'))).toEqual([])
     expect(entries[0]?.alternates?.languages).toEqual({
         'ko': 'https://pf.hyns.dev/ko',
