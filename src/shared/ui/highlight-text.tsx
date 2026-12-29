@@ -7,6 +7,7 @@ type HighlightTextProps = {
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+/** Marks every word of `query` in the text. */
 export const HighlightText: FC<HighlightTextProps> = ({ text, query }) => {
     const terms = (query ?? '').trim().split(/\s+/).filter(Boolean)
     if (terms.length === 0) return text
