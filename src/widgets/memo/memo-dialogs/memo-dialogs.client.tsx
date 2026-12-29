@@ -46,7 +46,7 @@ type MemoDialogsProps = { dialog: MemoDialog | null; onDialogChange: (dialog: Me
 
 export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) => {
     const t = useTranslations('memo')
-    const { pages } = useMemoState()
+    const { pages, sources } = useMemoState()
     const { createFolder, rename, move } = useMemoCommands()
     const { open } = useOpenFolders()
     const getName = usePageName()
@@ -92,8 +92,12 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
 
     if (dialog.type === 'create-database') return <CreateDatabaseDialog parentId={dialog.parentId} onOpenChange={handleOpenChange} />
     if (dialog.type === 'convert-folder') return <ConvertFolderDialog folder={dialog.folder} onOpenChange={handleOpenChange} />
-    if (dialog.type === 'property')
-        return <PropertyDialog source={dialog.source} property={dialog.property} view={dialog.view} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'property') {
+        /** Views show rollups and formulas as something else, and here they are what they are. */
+        const source = sources.get(dialog.source.id) ?? dialog.source
+        const property = source.properties.find(({ id }) => id === dialog.property?.id) ?? null
+        return <PropertyDialog source={source} property={property} view={dialog.view} onOpenChange={handleOpenChange} />
+    }
     if (dialog.type === 'rename-view') return <RenameViewDialog view={dialog.view} name={dialog.name} onOpenChange={handleOpenChange} />
     if (dialog.type === 'view-colors') return <ViewColorsDialog view={dialog.view} properties={dialog.properties} onOpenChange={handleOpenChange} />
     if (dialog.type === 'sources') return <SourcesDialog database={dialog.database} onOpenChange={handleOpenChange} />

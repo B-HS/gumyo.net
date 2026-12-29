@@ -15,6 +15,7 @@ import {
 } from '@entities/memo/ask/ask.schema'
 import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
 import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
+import type { MemoValues } from '@entities/memo/database/value.schema'
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import { type MemoFile, memoFileSchema } from '@entities/memo/file/file.schema'
 import type { MemoHistoryEntry, MemoVersion } from '@entities/memo/history/history.schema'
@@ -63,6 +64,8 @@ type FakeMemoHubOptions = {
     index?: IndexSettings
     sources?: readonly MemoSource[]
     views?: readonly MemoView[]
+    /** What the hub works out for the rows. */
+    madeValues?: Readonly<Record<string, MemoValues>>
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -82,6 +85,7 @@ const questionSchema = z.object({ content: z.string(), provider: z.string(), mod
 const localAnswerSchema = z.object({ question: z.string(), content: z.string(), modelId: z.string(), sources: z.array(askSourceSchema) })
 const connectSchema = z.object({ provider: aiProviderNameSchema, credentials: z.object({ apiKey: z.string() }) })
 const newPageSchema = z.object({ id: z.string(), title: z.string(), markdown: z.string() })
+const formulaSchema = z.object({ expression: z.string() })
 const appendSchema = z.object({ append: z.string() })
 
 const writeEvent = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
@@ -113,6 +117,7 @@ export const setUpFakeMemoHub = ({
     index: firstIndex = NO_INDEX,
     sources = [],
     views = [],
+    madeValues = {},
 }: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
@@ -138,10 +143,25 @@ export const setUpFakeMemoHub = ({
         listValues: (propertyId) => [...hub.pages.values()].flatMap(({ values }) => values[propertyId] ?? []),
     })
     const sent: ({ id: string } & MemoOperation)[] = []
+    const made = new Map(Object.entries(madeValues))
+    const checkedFormulas: string[] = []
+
+    const checkFormula = (body: unknown) => {
+        const { expression } = formulaSchema.parse(body)
+        checkedFormulas.push(expression)
+        const place = expression.indexOf('nothing')
+        if (place >= 0) return createDataResponse({ error: { message: 'nothing 은 없는 함수입니다', position: place }, result: null, value: null })
+        return createDataResponse({ error: null, result: { type: 'number' }, expression, value: { number: 42 } })
+    }
+
+    const queryRows = (sourceId: string) => {
+        const rows = [...hub.pages.values()].filter((page) => page.sourceId === sourceId)
+        return createDataResponse({ items: rows.map(({ id }) => ({ id, values: made.get(id) ?? {} })), nextCursor: null })
+    }
 
     const carryOut = (mutation: { id: string } & MemoOperation) => {
         const { id, ...operation } = mutation
-        const changed = applyOperations(hub.pages, [{ id, order: 0, changedAt: new Date().toISOString(), operation }])
+        const changed = applyOperations(hub.pages, [{ id, order: 0, changedAt: new Date().toISOString(), operation }], structure.sources)
         structure.carryOut(id, operation)
         if (operation.type === 'page.create' && operation.page.kind === 'database') structure.addDatabase(operation.page.id)
         hub.seq += 1
@@ -514,6 +534,9 @@ export const setUpFakeMemoHub = ({
             )
         }
 
+        const queriedId = /^\/api\/memo\/sources\/([^/]+)\/query$/.exec(pathname)?.[1]
+        if (queriedId !== undefined) return queryRows(queriedId)
+        if (pathname === '/api/memo/formulas/check') return checkFormula(body)
         const structured = structure.answer(pathname, method, body)
         if (structured !== null) return structured
         if (pathname.startsWith(FILES_PATH)) return answerFile(pathname.slice(FILES_PATH.length), method, body, searchParams.get('kind'))
@@ -544,6 +567,7 @@ export const setUpFakeMemoHub = ({
 
         const [, pageId = '', part] = /^\/api\/memo\/pages\/([^/]+)(?:\/(.+))?$/.exec(pathname) ?? []
         if (part === undefined && pageId !== '' && method === 'DELETE') return deletePages(({ trashRootId }) => trashRootId === pageId)
+        if (part === undefined && hub.pages.has(pageId)) return createDataResponse({ ...hub.pages.get(pageId), values: made.get(pageId) ?? {} })
         if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
         switch (part) {
             case 'convert':
@@ -596,6 +620,8 @@ export const setUpFakeMemoHub = ({
     return {
         calls,
         structure,
+        made,
+        checkedFormulas,
         live,
         writeElsewhere,
         sent,

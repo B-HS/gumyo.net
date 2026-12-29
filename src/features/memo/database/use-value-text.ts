@@ -1,7 +1,7 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import type { MemoDateFormat, MemoNumberFormat, MemoProperty, StatusGroup } from '@entities/memo/database/database.schema'
+import type { MemoDateFormat, MemoNumberFormat, MemoProperty, MemoPropertyConfig, StatusGroup } from '@entities/memo/database/database.schema'
 import { findOptions, ME, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoDateValue, MemoMade, MemoValue } from '@entities/memo/database/value.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -90,12 +90,12 @@ export const useValueText = () => {
         return page === undefined ? t('database.unknownRow') : getName(page)
     }
 
-    const writeMade = (made: MemoMade, property: MemoProperty): string => {
-        if ('list' in made) return made.list.map((part) => writeMade(part, property)).join(LIST_SEPARATOR)
+    const writeMade = (made: MemoMade, config: Pick<MemoPropertyConfig, 'number' | 'date'>): string => {
+        if ('list' in made) return made.list.map((part) => writeMade(part, config)).join(LIST_SEPARATOR)
         if ('text' in made) return made.text
-        if ('number' in made) return writeNumber(made.number, property.config.number)
+        if ('number' in made) return writeNumber(made.number, config.number)
         if ('checkbox' in made) return t(made.checkbox ? 'database.checked' : 'database.unchecked')
-        if ('date' in made) return writeDate(made.date, property.config.date)
+        if ('date' in made) return writeDate(made.date, config.date)
         return 'person' in made ? writePerson(ME) : writePage(made.page)
     }
 
@@ -111,8 +111,8 @@ export const useValueText = () => {
         if ('person' in value) return value.person.map(() => writePerson(ME)).join(LIST_SEPARATOR)
         if ('files' in value) return t('database.fileCount', { count: value.files.length })
         if ('relation' in value) return value.relation.map(writePage).join(LIST_SEPARATOR)
-        if ('formula' in value) return writeMade(value.formula, property)
-        if ('rollup' in value) return writeMade(value.rollup, property)
+        if ('formula' in value) return writeMade(value.formula, property.config)
+        if ('rollup' in value) return writeMade(value.rollup, property.config)
         const options = findOptions(property, value)
         return options.length > 0 ? options.map(({ name }) => name).join(LIST_SEPARATOR) : readText(value)
     }
@@ -121,6 +121,7 @@ export const useValueText = () => {
         writeNumber,
         writeDate,
         writeValue,
+        writeMade,
         writeCell: (page: MemoPage, property: MemoProperty) => writeValue(property, readRowValue(page, property)),
         writePage,
         writeStatusGroup: (group: StatusGroup) => t(`database.statusGroup.${group}`),

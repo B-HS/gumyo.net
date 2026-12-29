@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import type { MemoProperty, MemoSource } from '@entities/memo/database/database.schema'
-import { createDefaultValues, readRowValue, readText } from '@entities/memo/database/row-value'
+import { createDefaultValues, readRelatedIds, readRowValue, readText } from '@entities/memo/database/row-value'
+import { compareRelated } from '@entities/memo/database/relation-change'
 import type { MemoValue, MemoValueChanges } from '@entities/memo/database/value.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { createLastPosition } from '@entities/memo/page/page-tree'
@@ -17,14 +18,22 @@ export type CellChange = { page: MemoPage; property: MemoProperty; value: MemoVa
 const UNDO_DURATION_MS = 8000
 const LINE_BREAKS = /\s*[\r\n]+\s*/g
 
+/** Only what differs goes to the hub, because other devices may add rows at the same time. */
+const createRelationChanges = (cells: readonly CellChange[]) =>
+    Object.fromEntries(
+        cells.map(({ page, property, value }) => [property.id, compareRelated(readRelatedIds(readRowValue(page, property)), readRelatedIds(value))]),
+    )
+
 const createOperations = (changes: readonly CellChange[]): readonly MemoOperation[] =>
     [...Map.groupBy(changes, ({ page }) => page.id)].flatMap(([pageId, cells]) => {
         const title = cells.findLast(({ property }) => property.type === 'title')
-        const others = cells.filter(({ property }) => property.type !== 'title')
+        const relations = cells.filter(({ property }) => property.type === 'relation')
+        const others = cells.filter(({ property }) => property.type !== 'title' && property.type !== 'relation')
         const values: MemoValueChanges = Object.fromEntries(others.map(({ property, value }) => [property.id, value]))
         const renamed = title === undefined ? null : readText(title.value).replace(LINE_BREAKS, ' ').slice(0, TITLE_MAX_LENGTH)
         return [
             ...(renamed === null ? [] : [{ type: 'page.update' as const, pageId, changes: { title: renamed } }]),
+            ...(relations.length === 0 ? [] : [{ type: 'relation.change' as const, pageId, values: createRelationChanges(relations) }]),
             ...(others.length === 0 ? [] : [{ type: 'value.set' as const, pageId, values }]),
         ]
     })

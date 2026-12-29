@@ -34,6 +34,24 @@ export const createFakeMemoStructure = ({ sources: firstSources, views: firstVie
     const changeProperties = (source: MemoSource, change: (property: MemoProperty) => MemoProperty) =>
         saveSource({ ...source, properties: source.properties.map(change) })
 
+    /** Lets the source that a relation leads to show it from there. */
+    const addMirror = (sourceId: string, relation: MemoProperty, name: string) => {
+        const target = sources.get(relation.config.relation?.sourceId ?? '')
+        if (target === undefined) return
+        const mirror = createMemoProperty('relation', {
+            id: `${relation.id}-mirror`,
+            name,
+            mirrorOf: relation.id,
+            config: { relation: { sourceId } },
+        })
+        saveSource({ ...target, properties: [...target.properties, mirror] })
+    }
+
+    const removeMirror = (relationId: string) =>
+        [...sources.values()].forEach((source) =>
+            saveSource({ ...source, properties: source.properties.filter(({ mirrorOf }) => mirrorOf !== relationId) }),
+        )
+
     const answerSource = (id: string, part: string | undefined, method: string, body: object) => {
         const source = sources.get(id)
         if (source === undefined) return createErrorResponse(404, 'MEMO_SOURCE_NOT_FOUND', id)
@@ -42,7 +60,9 @@ export const createFakeMemoStructure = ({ sources: firstSources, views: firstVie
         if (part !== 'properties') return saveSource({ ...source, ...body })
         const sent: Partial<MemoProperty> = body
         if (source.properties.some(({ name }) => name === sent.name)) return createErrorResponse(409, 'MEMO_NAME_TAKEN', `${sent.name}`)
-        const property = createMemoProperty(sent.type ?? 'text', { ...sent, id: sent.id ?? 'new-property' })
+        const { mirror, ...said }: Partial<MemoProperty> & { mirror?: { name: string } } = sent
+        const property = createMemoProperty(sent.type ?? 'text', { ...said, id: sent.id ?? 'new-property' })
+        if (mirror !== undefined) addMirror(source.id, property, mirror.name)
         return saveSource({ ...source, properties: [...source.properties, property] })
     }
 
@@ -62,7 +82,12 @@ export const createFakeMemoStructure = ({ sources: firstSources, views: firstVie
             const option = createMemoOption({ id: 'new-option', name: '', ...body })
             return changeProperties(source, (property) => (isIt(property) ? { ...property, options: [...property.options, option] } : property))
         }
-        return method === 'DELETE' ? changeIt({ deletedAt: DELETED_AT }) : changeIt(body)
+        if (method === 'DELETE') return changeIt({ deletedAt: DELETED_AT })
+        const { mirror, ...changes }: Partial<MemoProperty> & { mirror?: { name: string } | null } = body
+        const relation = source.properties.find(isIt)
+        if (mirror === null) removeMirror(id)
+        if (mirror !== undefined && mirror !== null && relation !== undefined) addMirror(source.id, relation, mirror.name)
+        return changeIt(changes)
     }
 
     const answerOption = (id: string, method: string, body: object) => {

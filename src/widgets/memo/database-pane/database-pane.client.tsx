@@ -12,6 +12,7 @@ import { listWayUp } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { useRowContext } from '@features/memo/database-view/use-row-context'
 import { useRowCommands } from '@features/memo/database/use-row-commands'
+import { useSeenSource } from '@features/memo/database/use-seen-source'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -49,6 +50,7 @@ type DatabasePaneProps = {
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
+const NO_PAGES: readonly MemoPage[] = []
 const NO_ROWS: ReadonlySet<string> = new Set()
 
 /** A database with its views. A row opens beside it. */
@@ -67,9 +69,9 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
 
     const views = listViews(allViews, sources, database.id)
     const view = views.find(({ id }) => id === viewId) ?? views[0]
-    const source = view?.sourceId ? sources.get(view.sourceId) : undefined
+    const stored = view?.sourceId ? sources.get(view.sourceId) : undefined
+    const { source, rows } = useSeenSource(stored, stored === undefined ? NO_PAGES : listRows(pages, stored.id))
     const context = useRowContext(source)
-    const rows = source === undefined ? [] : listRows(pages, source.id)
     const keptIds = added.viewId === view?.id ? added.rowIds : NO_ROWS
     const shown = source === undefined || view === undefined ? { rows, groups: null } : listViewRows(rows, source, view, context, keptIds)
     const grouping = source === undefined || view === undefined ? null : findGrouping(source, view)

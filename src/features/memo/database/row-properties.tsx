@@ -1,19 +1,24 @@
 'use client'
 
-import { ChevronDown, ChevronUp, ExternalLink, Plus } from 'lucide-react'
+import { ChevronDown, ChevronUp, ExternalLink, Pencil, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { listProperties } from '@entities/memo/database/database-parts'
 import type { MemoProperty, MemoSource } from '@entities/memo/database/database.schema'
-import { isWritten, readRowValue, readText } from '@entities/memo/database/row-value'
+import { isWritten, readRelatedIds, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { PropertyIcon } from '@features/memo/database/property-icon'
+import { RowChip } from '@features/memo/database/row-chip'
 import { useMe } from '@features/memo/database/use-me'
 import { useRowCommands } from '@features/memo/database/use-row-commands'
+import { useSeenRow } from '@features/memo/database/use-seen-source'
+import { useValueText } from '@features/memo/database/use-value-text'
 import { hasEditor, ValueEditor } from '@features/memo/database/value-editor'
 import { ValueView } from '@features/memo/database/value-view'
+import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { createDatabaseHref } from '@shared/memo/lib/memo-route'
 
 type RowPropertiesProps = {
     page: MemoPage
@@ -29,13 +34,15 @@ const WEB_ADDRESS = /^https?:\/\//i
 const toWebAddress = (text: string) => (WEB_ADDRESS.test(text) ? text : `https://${text}`)
 
 /** What a row has in the properties of its source, above its text. Those that the source hides on pages come after a press. */
-export const RowProperties: FC<RowPropertiesProps> = ({ page, source, isEditable, isLocked, onPropertyOpen }) => {
+export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: storedSource, isEditable, isLocked, onPropertyOpen }) => {
     const [editingId, setEditingId] = useState<string | null>(null)
     const [showsAll, setShowsAll] = useState(false)
 
     const t = useTranslations('memo')
     const me = useMe()
     const { changeCell } = useRowCommands()
+    const { page, source } = useSeenRow(storedSource, stored)
+    const { writePage } = useValueText()
 
     const properties = listProperties(source).filter(({ type }) => type !== 'title')
     const isShown = (property: MemoProperty) => {
@@ -52,6 +59,14 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page, source, isEditable
         else if (hasEditor(property)) setEditingId(property.id)
     }
 
+    const renderRelated = (id: string) => (
+        <MemoLink
+            href={createDatabaseHref(id)}
+            className='flex max-w-full min-w-0 outline-none hover:underline focus-visible:ring-1 focus-visible:ring-ring'>
+            <RowChip name={writePage(id)} className='max-w-full' />
+        </MemoLink>
+    )
+
     const renderValue = (property: MemoProperty) => {
         const value = readRowValue(page, property)
         const view = value === null && property.type !== 'checkbox' ? null : <ValueView property={property} value={value} isWrapped />
@@ -59,6 +74,27 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page, source, isEditable
             return (
                 <div className='flex min-h-8 min-w-0 flex-1 items-center px-2.5 py-1.5 text-xs'>
                     {view ?? <span className='text-muted-foreground'>{t('database.empty')}</span>}
+                </div>
+            )
+        const relatedIds = readRelatedIds(value)
+        if (relatedIds.length > 0)
+            return (
+                <div className='flex min-h-8 min-w-0 flex-1 items-start gap-1 py-1.5 ps-2.5 pe-1'>
+                    <ul className='flex min-w-0 flex-1 flex-wrap gap-1'>
+                        {relatedIds.map((id) => (
+                            <li key={id} className='flex max-w-full min-w-0'>
+                                {renderRelated(id)}
+                            </li>
+                        ))}
+                    </ul>
+                    <Button
+                        type='button'
+                        variant='ghost'
+                        size='icon-xs'
+                        aria-label={t('database.edit', { name: property.name })}
+                        onClick={() => handlePress(property)}>
+                        <Pencil aria-hidden='true' />
+                    </Button>
                 </div>
             )
         return (
@@ -89,7 +125,7 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page, source, isEditable
                                         'flex min-w-0 flex-1 items-center gap-2 px-1 text-start text-xs text-muted-foreground transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
                                         !isLocked && 'hover:text-foreground',
                                     )}>
-                                    <PropertyIcon type={property.type} />
+                                    <PropertyIcon type={property.madeBy ?? property.type} />
                                     <span className='truncate leading-normal'>{property.name}</span>
                                 </button>
                             </dt>

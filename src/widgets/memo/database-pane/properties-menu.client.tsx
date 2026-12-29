@@ -46,7 +46,7 @@ const PropertyRow: FC<PropertyRowProps> = ({ column: { property, shown }, onEdit
                 type='button'
                 onClick={onEdit}
                 className='flex h-full min-w-0 flex-1 items-center gap-2 text-start text-xs outline-none hover:underline focus-visible:underline'>
-                <PropertyIcon type={property.type} />
+                <PropertyIcon type={property.madeBy ?? property.type} />
                 <span className={cn('truncate leading-normal', !shown.isVisible && 'text-muted-foreground')}>{property.name}</span>
             </button>
             {property.type === 'title' ? null : (
@@ -120,7 +120,7 @@ export const PropertiesMenu: FC<PropertiesMenuProps> = ({ source, view, onDialog
                             </h3>
                             {deleted.map((property) => (
                                 <div key={property.id} className='flex h-9 items-center gap-2 border-b border-border ps-3 pe-1 text-muted-foreground'>
-                                    <PropertyIcon type={property.type} />
+                                    <PropertyIcon type={property.madeBy ?? property.type} />
                                     <span className='min-w-0 flex-1 truncate text-xs leading-normal'>{property.name}</span>
                                     <Button
                                         type='button'

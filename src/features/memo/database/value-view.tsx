@@ -8,6 +8,7 @@ import { findOptions, hasOptions } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
 import { OPTION_COLOR_CLASS } from '@features/memo/database/option-color.constant'
 import { OptionChip } from '@features/memo/database/option-chip'
+import { RowChip } from '@features/memo/database/row-chip'
 import { useValueText } from '@features/memo/database/use-value-text'
 
 type ValueViewProps = {
@@ -52,7 +53,7 @@ const NumberShape: FC<{ number: number; format: MemoNumberFormat }> = ({ number,
 
 /** What a row has in a property, as it is read. */
 export const ValueView: FC<ValueViewProps> = ({ property, value, isWrapped = false }) => {
-    const { writeValue } = useValueText()
+    const { writeValue, writePage } = useValueText()
 
     if (property.type === 'checkbox') {
         const isChecked = value !== null && 'checkbox' in value && value.checkbox
@@ -73,6 +74,15 @@ export const ValueView: FC<ValueViewProps> = ({ property, value, isWrapped = fal
             <span className={cn('flex min-w-0 gap-1', isWrapped ? 'flex-wrap' : 'overflow-hidden')}>
                 {findOptions(property, value).map((option) => (
                     <OptionChip key={option.id} option={option} className={isWrapped ? 'max-w-full' : undefined} />
+                ))}
+            </span>
+        )
+
+    if ('relation' in value)
+        return (
+            <span className={cn('flex min-w-0 gap-1', isWrapped ? 'flex-wrap' : 'overflow-hidden')}>
+                {value.relation.map((id) => (
+                    <RowChip key={id} name={writePage(id)} className={isWrapped ? 'max-w-full' : undefined} />
                 ))}
             </span>
         )

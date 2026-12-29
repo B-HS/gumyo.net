@@ -20,7 +20,7 @@ export type RowOperator =
     | 'group_none_of'
 
 /** What a condition compares with, which decides how the user writes it. */
-export type RuleValueKind = 'none' | 'text' | 'number' | 'flag' | 'options' | 'groups' | 'day' | 'days' | 'span'
+export type RuleValueKind = 'none' | 'text' | 'number' | 'flag' | 'options' | 'rows' | 'groups' | 'day' | 'days' | 'span'
 
 /** How deep groups of conditions can be inside of each other. */
 export const MAX_FILTER_DEPTH = 3
@@ -53,6 +53,7 @@ const OPERATORS: Partial<Record<PropertyType, readonly RowOperator[]>> = {
     created_time: DATE_OPERATORS.slice(0, -PRESENCE_OPERATORS.length),
     edited_time: DATE_OPERATORS.slice(0, -PRESENCE_OPERATORS.length),
     files: PRESENCE_OPERATORS,
+    relation: SEVERAL_OPERATORS,
 }
 
 /** The operators that the app offers for a property, the most common one first. */
@@ -68,6 +69,7 @@ export const getRuleValueKind = (property: MemoProperty, operator: string): Rule
     if (operator.startsWith('group_')) return 'groups'
     if (property.type === 'checkbox') return 'flag'
     if (hasOptions(property)) return 'options'
+    if (property.type === 'relation') return 'rows'
     if (property.type === 'number' || property.type === 'unique_id') return 'number'
     return listOperators(property).some((other) => other === 'within') ? 'day' : 'text'
 }
@@ -83,6 +85,7 @@ const createRuleValue = (property: MemoProperty, operator: string, today: string
         case 'flag':
             return true
         case 'options':
+        case 'rows':
         case 'groups':
             return []
         case 'day':

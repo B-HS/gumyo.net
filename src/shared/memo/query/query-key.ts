@@ -24,5 +24,11 @@ export const MEMO_QUERY_KEY = {
     VERSION: (pageId: string, versionId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'version', pageId, versionId] as const,
     COMPARISON: (pageId: string, versionId: string, earlierId: string | null) =>
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'comparison', pageId, versionId, earlierId] as const,
+    /** What the hub works out for the rows of a source, and for one row. */
+    HUB_VALUES: (sourceId: string, propertyIds: readonly string[], version: number) =>
+        [...QUERY_KEY.VIEWER.ALL, 'memo', 'hub-values', sourceId, propertyIds, version] as const,
+    ROW_VALUES: (pageId: string, version: number) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'row-values', pageId, version] as const,
+    FORMULA_CHECK: (sourceId: string, expression: string, pageId: string | null) =>
+        [...QUERY_KEY.VIEWER.ALL, 'memo', 'formula-check', sourceId, expression, pageId] as const,
     SEARCH: (words: string, filter: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'search', words, filter] as const,
 } as const

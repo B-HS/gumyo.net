@@ -9,9 +9,13 @@ import { OptionChip } from '@features/memo/database/option-chip'
 import { OptionRow } from '@features/option-combobox/option-row'
 import { isConfirmEnter } from '@shared/lib/keyboard'
 
+type PickedItem = Pick<MemoOption, 'id' | 'name'> & Partial<MemoOption>
+
 type OptionPickerProps = {
     label: string
-    options: readonly MemoOption[]
+    options: readonly PickedItem[]
+    /** Rows of a source instead of options. They have no colors, and there can be many. */
+    areRows?: boolean
     chosenIds: readonly string[]
     /** What is typed first, when a letter has opened it. */
     initialQuery: string
@@ -20,8 +24,15 @@ type OptionPickerProps = {
     onCreate?: (name: string) => void
 }
 
+const MAX_SHOWN = 50
+
+const TEXTS = {
+    options: { search: 'optionSearch', searchOrCreate: 'optionSearchOrCreate', create: 'optionCreate', none: 'optionNone' },
+    rows: { search: 'rowSearch', searchOrCreate: 'rowSearchOrCreate', create: 'rowCreate', none: 'rowNone' },
+} as const
+
 /** The list of options in a popover, with a box that searches them. */
-export const OptionPicker: FC<OptionPickerProps> = ({ label, options, chosenIds, initialQuery, onToggle, onCreate }) => {
+export const OptionPicker: FC<OptionPickerProps> = ({ label, options, areRows = false, chosenIds, initialQuery, onToggle, onCreate }) => {
     const listRef = useRef<HTMLDivElement>(null)
     const [query, setQuery] = useState(initialQuery)
     const [activeIndex, setActiveIndex] = useState(0)
@@ -31,7 +42,8 @@ export const OptionPicker: FC<OptionPickerProps> = ({ label, options, chosenIds,
 
     const name = query.trim()
     const words = name.toLowerCase()
-    const found = options.filter((option) => option.name.toLowerCase().includes(words))
+    const texts = TEXTS[areRows ? 'rows' : 'options']
+    const found = options.filter((option) => option.name.toLowerCase().includes(words)).slice(0, MAX_SHOWN)
     const canCreate = onCreate !== undefined && name !== '' && !options.some((option) => option.name.toLowerCase() === words)
     const count = found.length + (canCreate ? 1 : 0)
     const currentIndex = Math.min(activeIndex, count - 1)
@@ -64,14 +76,14 @@ export const OptionPicker: FC<OptionPickerProps> = ({ label, options, chosenIds,
         <>
             <Input
                 role='combobox'
-                aria-label={t('database.optionSearch')}
+                aria-label={t(`database.${texts.search}`)}
                 aria-expanded
                 aria-controls={listId}
                 aria-autocomplete='list'
                 aria-activedescendant={count > 0 ? getRowId(currentIndex) : undefined}
                 autoComplete='off'
                 value={query}
-                placeholder={t(onCreate === undefined ? 'database.optionSearch' : 'database.optionSearchOrCreate')}
+                placeholder={t(`database.${onCreate === undefined ? texts.search : texts.searchOrCreate}`)}
                 onChange={(event) => {
                     setQuery(event.target.value)
                     setActiveIndex(0)
@@ -88,9 +100,13 @@ export const OptionPicker: FC<OptionPickerProps> = ({ label, options, chosenIds,
                         isSelected={chosenIds.includes(option.id)}
                         onActivate={() => setActiveIndex(index)}
                         onChoose={() => choose(index)}>
-                        <span className='flex min-w-0 flex-1'>
-                            <OptionChip option={option} className='shrink' />
-                        </span>
+                        {areRows ? (
+                            <span className='min-w-0 flex-1 truncate leading-normal'>{option.name}</span>
+                        ) : (
+                            <span className='flex min-w-0 flex-1'>
+                                <OptionChip option={{ color: null, ...option }} className='shrink' />
+                            </span>
+                        )}
                         {chosenIds.includes(option.id) ? <Check aria-hidden='true' className='text-signal' /> : null}
                     </OptionRow>
                 ))}
@@ -101,12 +117,12 @@ export const OptionPicker: FC<OptionPickerProps> = ({ label, options, chosenIds,
                         onActivate={() => setActiveIndex(found.length)}
                         onChoose={() => choose(found.length)}>
                         <Plus aria-hidden='true' className='text-muted-foreground' />
-                        <span className='min-w-0 flex-1 truncate leading-normal'>{t('database.optionCreate', { name })}</span>
+                        <span className='min-w-0 flex-1 truncate leading-normal'>{t(`database.${texts.create}`, { name })}</span>
                     </OptionRow>
                 ) : null}
             </div>
             <div role='status'>
-                {count === 0 ? <p className='px-3 py-4 text-center text-2xs text-muted-foreground'>{t('database.optionNone')}</p> : null}
+                {count === 0 ? <p className='px-3 py-4 text-center text-2xs text-muted-foreground'>{t(`database.${texts.none}`)}</p> : null}
             </div>
         </>
     )

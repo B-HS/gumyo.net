@@ -39,6 +39,7 @@ export const useStructureCommands = () => {
                         MEMO_NAME_TAKEN: t('database.nameTaken'),
                         MEMO_LIMIT_REACHED: t('database.limit'),
                         MEMO_PAGE_READ_ONLY: t('database.locked'),
+                        MEMO_FORMULA_INVALID: t('database.formulaInvalid'),
                         MEMO_LAST_VIEW: t('database.lastView'),
                         MEMO_LAST_SOURCE: t('database.lastSource'),
                         MEMO_FOLDER_HAS_FOLDERS: t('database.folderHasFolders'),

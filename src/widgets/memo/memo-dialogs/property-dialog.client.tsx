@@ -4,23 +4,27 @@ import { useTranslations } from 'next-intl'
 import { type FC, type RefObject, useId, useRef, useState } from 'react'
 import { Input } from '@sharpening/core/components/input'
 import {
-    DAY_FORMATS,
     type MemoProperty,
     type MemoPropertyConfig,
     type MemoSource,
     type MemoView,
-    NUMBER_SHAPES,
-    NUMBER_UNITS,
     PROPERTY_TYPES,
     type PropertyType,
-    TIME_FORMATS,
     VISIBILITIES,
 } from '@entities/memo/database/database.schema'
-import { arrangeProperties } from '@entities/memo/database/database-parts'
+import { arrangeProperties, type MemoSourceMap } from '@entities/memo/database/database-parts'
+import { nameProperties } from '@entities/memo/database/formula-text'
 import { createOptionDrafts, listNewOptions, listOptionSteps, type OptionStep } from '@entities/memo/database/option-draft'
+import { findOtherSide } from '@entities/memo/database/relation-change'
 import { hasOptions } from '@entities/memo/database/row-value'
 import { OptionListForm } from '@features/memo/database/option-list-form'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { DateFormatFields } from '@features/memo/property-form/date-format-fields'
+import { FormulaField } from '@features/memo/property-form/formula-field'
+import { NumberFormatFields } from '@features/memo/property-form/number-format-fields'
+import { RelationFields } from '@features/memo/property-form/relation-fields'
+import { RollupFields } from '@features/memo/property-form/rollup-fields'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
@@ -45,12 +49,10 @@ type Conversion = { valueCount: number; lostCount: number }
 const NAME_MAX_LENGTH = 100
 const PREFIX_MAX_LENGTH = 10
 const PREFIX_PATTERN = /[^A-Za-z0-9]/g
-const FULL_BY_DEFAULT = 100
-const AUTO = 'auto'
-const DECIMALS = ['0', '1', '2', '3', '4'] as const
-/** Each of these needs another source or a formula to begin with. */
+/** What a property of these types has says nothing in another one. */
 const CONNECTED_TYPES: readonly PropertyType[] = ['title', 'relation', 'rollup', 'formula']
 const FREE_TYPES = PROPERTY_TYPES.filter((type) => !CONNECTED_TYPES.includes(type))
+const NEW_TYPES = PROPERTY_TYPES.filter((type) => type !== 'title')
 
 const createStatusDrafts = (names: readonly [string, string, string]) =>
     createOptionDrafts([
@@ -59,13 +61,28 @@ const createStatusDrafts = (names: readonly [string, string, string]) =>
         { id: crypto.randomUUID(), name: names[2], color: 'green', group: 'complete', position: 'a2' },
     ]).map((draft) => ({ ...draft, isNew: true }))
 
+/** Whether everything is there that the type cannot do without. */
+const isConfigComplete = (type: PropertyType, { relation, rollup, formula }: MemoPropertyConfig) => {
+    if (type === 'relation') return relation !== undefined
+    if (type === 'rollup') return rollup !== undefined
+    return type !== 'formula' || (formula?.expression ?? '').trim() !== ''
+}
+
+/** People write formulas with the names of the properties. */
+const writeConfig = (config: MemoPropertyConfig, sources: MemoSourceMap): MemoPropertyConfig =>
+    config.formula === undefined ? config : { ...config, formula: { expression: nameProperties(config.formula.expression, sources) } }
+
 const isSameConfig = (left: MemoPropertyConfig, right: MemoPropertyConfig) => JSON.stringify(left) === JSON.stringify(right)
 
 const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, isPending, onSubmit }) => {
     const id = useId()
     const [name, setName] = useState(property?.name ?? '')
     const [type, setType] = useState<PropertyType>(property?.type ?? 'text')
-    const [config, setConfig] = useState<MemoPropertyConfig>(property?.config ?? {})
+    const { sources } = useMemoState()
+    const otherSide = property?.type === 'relation' && property.mirrorOf === null ? findOtherSide(sources, property) : null
+    const [firstConfig] = useState<MemoPropertyConfig>(() => writeConfig(property?.config ?? {}, sources))
+    const [config, setConfig] = useState(firstConfig)
+    const [mirrorName, setMirrorName] = useState(otherSide?.name ?? null)
     const [drafts, setDrafts] = useState(() => createOptionDrafts(property?.options ?? []))
     const [visibility, setVisibility] = useState(source.settings.layout[property?.id ?? ''] ?? 'shown')
     const [conversion, setConversion] = useState<Conversion | null>(null)
@@ -79,13 +96,14 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
     /** The hub makes the options of a changed property from what the rows have. */
     const hasDrafts = hasOptions({ type }) && !hasOtherType
     const canChangeType = property === null || !CONNECTED_TYPES.includes(property.type)
-    const number = config.number ?? { unit: 'plain', shape: 'number' }
-    const date = config.date ?? { day: 'full', time: 'twelve_hours' }
+    const changedTypes = canChangeType ? FREE_TYPES : [type]
+    const typeChoices = property === null ? NEW_TYPES : changedTypes
 
     const handleTypeChange = async (next: PropertyType) => {
         setType(next)
         setConversion(null)
         if (property === null) {
+            setConfig({})
             const names = [t('database.statusGroup.todo'), t('database.statusGroup.in_progress'), t('database.statusGroup.complete')] as const
             setDrafts(next === 'status' ? createStatusDrafts(names) : [])
             return
@@ -106,6 +124,7 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
             type,
             config,
             ...(hasOptions({ type }) ? { options: listNewOptions(drafts) } : {}),
+            ...(type === 'relation' && mirrorName !== null ? { mirror: { name: mirrorName.trim() } } : {}),
         })
         if (changed === null) return false
         if ((view?.config.properties ?? []).length > 0 && view !== null) {
@@ -118,10 +137,15 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
     const change = async (changed: MemoProperty) => {
         if (hasOtherType && (await changeType(changed.id, type)) === null) return false
         const newName = name.trim()
-        if (newName !== changed.name || !isSameConfig(config, changed.config)) {
-            const changes = { ...(newName === changed.name ? {} : { name: newName }), ...(isSameConfig(config, changed.config) ? {} : { config }) }
-            if ((await changeProperty(changed.id, changes)) === null) return false
+        const isMirrorNew = (otherSide === null) !== (mirrorName === null)
+        const changes = {
+            ...(newName === changed.name ? {} : { name: newName }),
+            ...(isSameConfig(config, firstConfig) ? {} : { config }),
+            ...(isMirrorNew ? { mirror: mirrorName === null ? null : { name: mirrorName.trim() } } : {}),
         }
+        if (Object.keys(changes).length > 0 && (await changeProperty(changed.id, changes)) === null) return false
+        if (otherSide !== null && mirrorName !== null && mirrorName.trim() !== otherSide.name)
+            if ((await changeProperty(otherSide.id, { name: mirrorName.trim() })) === null) return false
         for (const step of hasDrafts ? listOptionSteps(changed.options, drafts) : []) {
             if ((await runStep(changed.id, step)) === null) return false
         }
@@ -133,7 +157,12 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
         <DialogForm
             submitLabel={t(property === null ? 'database.propertyAdd' : 'webhookSave')}
             cancelLabel={t('cancel')}
-            canSubmit={name.trim() !== '' && drafts.every((draft) => draft.isNew || draft.name.trim() !== '')}
+            canSubmit={
+                name.trim() !== '' &&
+                mirrorName?.trim() !== '' &&
+                isConfigComplete(type, config) &&
+                drafts.every((draft) => draft.isNew || draft.name.trim() !== '')
+            }
             isPending={isPending}
             onSubmit={() => onSubmit(property === null ? create() : change(property))}>
             <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
@@ -160,78 +189,34 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
                             id={`${id}-type`}
                             aria-describedby={`${id}-type-hint`}
                             disabled={!canChangeType}
-                            options={(canChangeType ? FREE_TYPES : [type]).map((value) => ({ value, label: t(`database.propertyType.${value}`) }))}
+                            options={typeChoices.map((value) => ({ value, label: t(`database.propertyType.${value}`) }))}
                             value={type}
                             onValueChange={(next) => void handleTypeChange(next)}
                         />
                     </FormField>
                 )}
-                {type === 'number' ? (
-                    <div className='grid grid-cols-2 gap-3'>
-                        <FormField label={t('database.numberUnit')} htmlFor={`${id}-unit`}>
-                            <OptionSelect
-                                id={`${id}-unit`}
-                                options={NUMBER_UNITS.map((value) => ({ value, label: t(`database.unit.${value}`) }))}
-                                value={number.unit}
-                                onValueChange={(unit) => setConfig({ ...config, number: { ...number, unit } })}
-                            />
-                        </FormField>
-                        <FormField label={t('database.numberDecimals')} htmlFor={`${id}-decimals`}>
-                            <OptionSelect
-                                id={`${id}-decimals`}
-                                options={[
-                                    { value: AUTO, label: t('database.numberDecimalsAuto') },
-                                    ...DECIMALS.map((value) => ({ value, label: t('database.numberDecimalsCount', { count: Number(value) }) })),
-                                ]}
-                                value={number.decimals === null || number.decimals === undefined ? AUTO : String(number.decimals)}
-                                onValueChange={(value) =>
-                                    setConfig({ ...config, number: { ...number, decimals: value === AUTO ? undefined : Number(value) } })
-                                }
-                            />
-                        </FormField>
-                        <FormField label={t('database.numberShape')} htmlFor={`${id}-shape`}>
-                            <OptionSelect
-                                id={`${id}-shape`}
-                                options={NUMBER_SHAPES.map((value) => ({ value, label: t(`database.shape.${value}`) }))}
-                                value={number.shape}
-                                onValueChange={(shape) => setConfig({ ...config, number: { ...number, shape } })}
-                            />
-                        </FormField>
-                        {number.shape === 'number' ? null : (
-                            <FormField label={t('database.numberFull')} htmlFor={`${id}-full`}>
-                                <Input
-                                    id={`${id}-full`}
-                                    type='number'
-                                    min={0}
-                                    inputMode='decimal'
-                                    value={number.full ?? FULL_BY_DEFAULT}
-                                    onChange={(event) =>
-                                        setConfig({ ...config, number: { ...number, full: Math.max(0, Number(event.target.value)) } })
-                                    }
-                                />
-                            </FormField>
-                        )}
-                    </div>
+                {type === 'relation' ? (
+                    <RelationFields
+                        source={source}
+                        property={property}
+                        config={config}
+                        mirrorName={mirrorName}
+                        onChange={setConfig}
+                        onMirrorNameChange={setMirrorName}
+                    />
                 ) : null}
+                {type === 'rollup' ? <RollupFields source={source} property={property} config={config} onChange={setConfig} /> : null}
+                {type === 'formula' ? (
+                    <FormulaField
+                        source={source}
+                        propertyId={property?.id ?? null}
+                        expression={config.formula?.expression ?? ''}
+                        onChange={(expression) => setConfig({ ...config, formula: { expression } })}
+                    />
+                ) : null}
+                {type === 'number' ? <NumberFormatFields config={config} onChange={setConfig} /> : null}
                 {type === 'date' || type === 'created_time' || type === 'edited_time' ? (
-                    <div className='grid grid-cols-2 gap-3'>
-                        <FormField label={t('database.dateDay')} htmlFor={`${id}-day`}>
-                            <OptionSelect
-                                id={`${id}-day`}
-                                options={DAY_FORMATS.map((value) => ({ value, label: t(`database.dayFormat.${value}`) }))}
-                                value={date.day}
-                                onValueChange={(day) => setConfig({ ...config, date: { ...date, day } })}
-                            />
-                        </FormField>
-                        <FormField label={t('database.dateTime')} htmlFor={`${id}-time`}>
-                            <OptionSelect
-                                id={`${id}-time`}
-                                options={TIME_FORMATS.map((value) => ({ value, label: t(`database.timeFormat.${value}`) }))}
-                                value={date.time}
-                                onValueChange={(time) => setConfig({ ...config, date: { ...date, time } })}
-                            />
-                        </FormField>
-                    </div>
+                    <DateFormatFields config={config} onChange={setConfig} />
                 ) : null}
                 {type === 'unique_id' ? (
                     <FormField label={t('database.prefix')} htmlFor={`${id}-prefix`} hint={t('database.prefixHint')}>

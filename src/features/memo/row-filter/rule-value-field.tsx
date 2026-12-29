@@ -8,8 +8,10 @@ import { cn } from '@sharpening/core/lib/cn'
 import { type MemoOption, type MemoProperty, STATUS_GROUPS } from '@entities/memo/database/database.schema'
 import type { RowRule } from '@entities/memo/database/row-filter'
 import { getRuleValueKind, readSpan, SPAN_PRESETS } from '@entities/memo/database/row-rule-fields'
+import { readRelatedIds } from '@entities/memo/database/row-value'
 import { toDay } from '@entities/memo/database/row-period'
 import { OPTION_COLOR_CLASS } from '@features/memo/database/option-color.constant'
+import { RelationPicker } from '@features/memo/database/relation-picker'
 import { useRuleLabel } from '@features/memo/row-filter/use-rule-label'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { ColorSwatch } from '@shared/ui/color-swatch'
@@ -103,6 +105,17 @@ export const RuleValueField: FC<RuleValueFieldProps> = ({ rule: { operator, valu
             )
         case 'options':
             return <ChoiceList label={label} choices={property.options} chosen={readChosen(value)} onChange={onChange} />
+        case 'rows':
+            return (
+                <div className='border border-border'>
+                    <RelationPicker
+                        property={{ ...property, config: { ...property.config, isSingle: undefined } }}
+                        value={{ relation: readChosen(value) }}
+                        initialQuery=''
+                        onChange={(next) => onChange(readRelatedIds(next))}
+                    />
+                </div>
+            )
         case 'groups':
             return (
                 <ChoiceList

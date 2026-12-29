@@ -15,7 +15,7 @@ const madeSchema = z.union([
 ])
 
 /** What a formula or a rollup comes to. */
-const madeOrListSchema = z.union([madeSchema, z.object({ list: z.array(madeSchema).readonly() })])
+export const memoMadeSchema = z.union([madeSchema, z.object({ list: z.array(madeSchema).readonly() })])
 
 /** What a row has in one property. The name of its only key is the type of the property. */
 export const memoValueSchema = z.union([
@@ -32,8 +32,8 @@ export const memoValueSchema = z.union([
     z.object({ person: ids }),
     z.object({ files: ids }),
     z.object({ relation: ids }),
-    z.object({ rollup: madeOrListSchema }),
-    z.object({ formula: madeOrListSchema }),
+    z.object({ rollup: memoMadeSchema }),
+    z.object({ formula: memoMadeSchema }),
 ])
 
 /** By the ids of the properties. What is empty is missing, and so is what the app cannot read. */
@@ -46,4 +46,4 @@ export type MemoValues = Readonly<Record<string, MemoValue>>
 /** `null` empties a property. */
 export type MemoValueChanges = Readonly<Record<string, MemoValue | null>>
 export type MemoDateValue = z.output<typeof dateValueSchema>
-export type MemoMade = z.output<typeof madeOrListSchema>
+export type MemoMade = z.output<typeof memoMadeSchema>

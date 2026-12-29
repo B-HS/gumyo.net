@@ -92,7 +92,7 @@ export const SortMenu: FC<SortMenuProps> = ({ view, properties }) => {
     const { changeSorts } = useViewChoice()
 
     const sorts = getSorts(view)
-    const unused = properties.filter(({ id }) => !sorts.some((sort) => getSortId(sort) === id))
+    const unused = properties.filter(({ id, type }) => type !== 'relation' && !sorts.some((sort) => getSortId(sort) === id))
     const save = (next: readonly MemoRowSort[]) => changeSorts(view, next)
 
     return (
@@ -146,7 +146,7 @@ export const SortMenu: FC<SortMenuProps> = ({ view, properties }) => {
                             items={unused.map((property) => ({
                                 key: property.id,
                                 label: property.name,
-                                icon: <PropertyIcon type={property.type} />,
+                                icon: <PropertyIcon type={property.madeBy ?? property.type} />,
                                 onSelect: () => save([...sorts, { propertyId: property.id, direction: 'asc' }]),
                             }))}
                         />

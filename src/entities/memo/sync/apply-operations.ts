@@ -1,4 +1,5 @@
-import type { MemoViewMap } from '@entities/memo/database/database-parts'
+import type { MemoSourceMap, MemoViewMap } from '@entities/memo/database/database-parts'
+import { changeRelations } from '@entities/memo/database/relation-change'
 import type { MemoValueChanges, MemoValues } from '@entities/memo/database/value.schema'
 import { createPositionAfter } from '@entities/memo/page/page-position'
 import { createLastPosition, findNotesFolder, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
@@ -69,7 +70,7 @@ const listRestored = (pages: MemoPageMap, page: MemoPage) => {
         .map((other) => ({ ...other, trashedAt: null, expiresAt: null, trashRootId: null, ...(other.id === page.id ? { parentId } : {}) }))
 }
 
-const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperation): readonly MemoPage[] => {
+const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperation, sources: MemoSourceMap): readonly MemoPage[] => {
     if (operation.type === 'page.create') {
         if (pages.has(operation.page.id)) return []
         const page = createPage(operation, changedAt)
@@ -89,6 +90,8 @@ const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperati
         }
         case 'value.set':
             return [{ ...page, values: changeValues(page.values, operation.values) }]
+        case 'relation.change':
+            return changeRelations(pages, sources, page, operation.values)
         case 'page.move':
             return [{ ...page, ...leaveSource(page, operation.parentId), parentId: operation.parentId, position: operation.position }]
         case 'page.favorite':
@@ -107,9 +110,9 @@ const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperati
 }
 
 /** Shows what the pages look like once the hub has carried out the waiting changes. It follows the rules of the hub, whose answer replaces the guess. */
-export const applyOperations = (pages: MemoPageMap, queue: readonly QueuedOperation[]): MemoPageMap =>
+export const applyOperations = (pages: MemoPageMap, queue: readonly QueuedOperation[], sources: MemoSourceMap = new Map()): MemoPageMap =>
     queue.reduce<MemoPageMap>((current, queued) => {
-        const changed = listChanged(current, queued)
+        const changed = listChanged(current, queued, sources)
         return changed.length === 0 ? current : new Map([...current, ...changed.map((page) => [page.id, page] as const)])
     }, pages)
 
