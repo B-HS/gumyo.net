@@ -1,8 +1,13 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
+import { CirclePlay } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type RefObject, useId, useRef, useState } from 'react'
+import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
+import { automationsQueryOptions } from '@entities/memo/automation/automation.query'
+import type { Automation } from '@entities/memo/automation/automation.schema'
 import {
     type MemoProperty,
     type MemoPropertyConfig,
@@ -17,6 +22,7 @@ import { nameProperties } from '@entities/memo/database/formula-text'
 import { createOptionDrafts, listNewOptions, listOptionSteps, type OptionStep } from '@entities/memo/database/option-draft'
 import { findOtherSide } from '@entities/memo/database/relation-change'
 import { hasOptions } from '@entities/memo/database/row-value'
+import { useAutomationCommands } from '@features/memo/automation/use-automation-commands'
 import { OptionListForm } from '@features/memo/database/option-list-form'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
@@ -29,6 +35,7 @@ import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type PropertyDialogProps = {
     source: MemoSource
@@ -36,6 +43,7 @@ type PropertyDialogProps = {
     /** Shows a new property from the beginning. */
     view: MemoView | null
     onOpenChange: (isOpen: boolean) => void
+    onDialogOpen: (dialog: MemoDialog) => void
 }
 
 type PropertyFormProps = Omit<PropertyDialogProps, 'onOpenChange'> & {
@@ -50,7 +58,7 @@ const NAME_MAX_LENGTH = 100
 const PREFIX_MAX_LENGTH = 10
 const PREFIX_PATTERN = /[^A-Za-z0-9]/g
 /** What a property of these types has says nothing in another one. */
-const CONNECTED_TYPES: readonly PropertyType[] = ['title', 'relation', 'rollup', 'formula']
+const CONNECTED_TYPES: readonly PropertyType[] = ['title', 'relation', 'rollup', 'formula', 'button']
 const FREE_TYPES = PROPERTY_TYPES.filter((type) => !CONNECTED_TYPES.includes(type))
 const NEW_TYPES = PROPERTY_TYPES.filter((type) => type !== 'title')
 
@@ -74,11 +82,11 @@ const writeConfig = (config: MemoPropertyConfig, sources: MemoSourceMap): MemoPr
 
 const isSameConfig = (left: MemoPropertyConfig, right: MemoPropertyConfig) => JSON.stringify(left) === JSON.stringify(right)
 
-const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, isPending, onSubmit }) => {
+const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, isPending, onSubmit, onDialogOpen }) => {
     const id = useId()
     const [name, setName] = useState(property?.name ?? '')
     const [type, setType] = useState<PropertyType>(property?.type ?? 'text')
-    const { sources } = useMemoState()
+    const { pages, sources } = useMemoState()
     const otherSide = property?.type === 'relation' && property.mirrorOf === null ? findOtherSide(sources, property) : null
     const [firstConfig] = useState<MemoPropertyConfig>(() => writeConfig(property?.config ?? {}, sources))
     const [config, setConfig] = useState(firstConfig)
@@ -90,6 +98,11 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
     const t = useTranslations('memo')
     const { addProperty, changeProperty, changeType, tryType, changeVisibility, changeViewConfig, addOption, changeOption, removeOption } =
         useStructureCommands()
+
+    const { add: addAutomation } = useAutomationCommands()
+    const { data: automations } = useQuery({ ...automationsQueryOptions(source.databaseId), enabled: property?.type === 'button' })
+    const button = automations?.find((automation) => automation.id === property?.config.automationId)
+    const database = pages.get(source.databaseId)
 
     const isTitle = type === 'title'
     const hasOtherType = property !== null && property.type !== type
@@ -116,13 +129,25 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
         return step.type === 'add' ? addOption(propertyId, step.option) : changeOption(step.id, step.changes)
     }
 
+    /** The button itself comes first, and what it does after the property is there. */
+    const createButton = async () => {
+        if (type !== 'button') return null
+        return addAutomation({ pageId: null, sourceId: source.id, viewId: null, name: name.trim(), trigger: { type: 'button' }, actions: [] })
+    }
+
+    const openButton = (automation: Automation) => {
+        if (database !== undefined) onDialogOpen({ type: 'automation', page: database, automation, sourceId: source.id, isFromList: false })
+    }
+
     const create = async () => {
+        const button = await createButton()
+        if (type === 'button' && button === null) return false
         const propertyId = crypto.randomUUID()
         const changed = await addProperty(source.id, {
             id: propertyId,
             name: name.trim(),
             type,
-            config,
+            config: button === null ? config : { ...config, automationId: button.id },
             ...(hasOptions({ type }) ? { options: listNewOptions(drafts) } : {}),
             ...(type === 'relation' && mirrorName !== null ? { mirror: { name: mirrorName.trim() } } : {}),
         })
@@ -131,7 +156,10 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
             const shown = arrangeProperties(source, view).map((column) => column.shown)
             changeViewConfig(view, { properties: [...shown, { propertyId, isVisible: true }] })
         }
-        return visibility === 'shown' || (await changeVisibility(changed, propertyId, visibility)) !== null
+        if (visibility !== 'shown' && (await changeVisibility(changed, propertyId, visibility)) === null) return false
+        if (button === null) return true
+        openButton(button)
+        return false
     }
 
     const change = async (changed: MemoProperty) => {
@@ -214,6 +242,12 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
                         onChange={(expression) => setConfig({ ...config, formula: { expression } })}
                     />
                 ) : null}
+                {button === undefined ? null : (
+                    <Button type='button' variant='outline' size='sm' onClick={() => openButton(button)} className='self-start'>
+                        <CirclePlay aria-hidden='true' />
+                        {t('automation.buttonEdit')}
+                    </Button>
+                )}
                 {type === 'number' ? <NumberFormatFields config={config} onChange={setConfig} /> : null}
                 {type === 'date' || type === 'created_time' || type === 'edited_time' ? (
                     <DateFormatFields config={config} onChange={setConfig} />

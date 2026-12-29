@@ -1,6 +1,6 @@
-import { Database, Image, Link2, type LucideIcon, Paperclip, Pencil } from 'lucide-react'
+import { CirclePlay, Database, Image, Link2, type LucideIcon, Paperclip, Pencil } from 'lucide-react'
 
-export type InsertKind = 'image' | 'file' | 'drawing' | 'bookmark' | 'database'
+export type InsertKind = 'image' | 'file' | 'drawing' | 'bookmark' | 'database' | 'button'
 
 export type InsertCommand = { id: InsertKind; Icon: LucideIcon; keywords: readonly string[] }
 
@@ -10,5 +10,6 @@ export const INSERT_COMMANDS: readonly InsertCommand[] = [
     { id: 'file', Icon: Paperclip, keywords: ['파일', '첨부', 'file', 'attachment', 'pdf', 'ファイル'] },
     { id: 'drawing', Icon: Pencil, keywords: ['그리기', '손그림', 'drawing', 'sketch', '手書き'] },
     { id: 'database', Icon: Database, keywords: ['데이터베이스', 'database', 'linkedview', 'データベース'] },
+    { id: 'button', Icon: CirclePlay, keywords: ['버튼', 'button', 'ボタン'] },
     { id: 'bookmark', Icon: Link2, keywords: ['북마크', 'bookmark', 'webpage', 'ブックマーク'] },
 ]

@@ -1,5 +1,6 @@
 import type { ReceivedInvite } from '@entities/memo/access/access.schema'
 import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
+import type { Automation } from '@entities/memo/automation/automation.schema'
 import type { Ask } from '@entities/memo/ask/ask.schema'
 import type { MemoProperty, MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoFile } from '@entities/memo/file/file.schema'
@@ -28,6 +29,10 @@ export type MemoDialog =
     /** `viewId` is the one that stays on the screen while a template is open. */
     | { type: 'templates'; source: MemoSource; viewId: string }
     | { type: 'template-repeat'; source: MemoSource; viewId: string; template: MemoPage }
+    /** The buttons and automations of a database, or the buttons in the text of a memo. */
+    | { type: 'automations'; page: MemoPage }
+    /** `null` is for a new one. `sourceId` is `null` for a button in a text. */
+    | { type: 'automation'; page: MemoPage; automation: Automation | null; sourceId: string | null; isFromList: boolean }
     | { type: 'import-csv'; source: MemoSource }
     | { type: 'row-links'; source: MemoSource }
     | { type: 'rename-tag'; name: string }

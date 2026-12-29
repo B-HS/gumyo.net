@@ -8,6 +8,7 @@ import type { MemoProperty, OptionColor } from '@entities/memo/database/database
 import { readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { RowButton } from '@features/memo/automation/row-button'
 import { type EditStep, ValueEditor } from '@features/memo/database/value-editor'
 import { ValueView } from '@features/memo/database/value-view'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
@@ -31,6 +32,7 @@ type TableCellProps = {
     /** `undefined` while it is only read, and otherwise what was typed to begin with. */
     editingText: string | null | undefined
     isLocked: boolean
+    isReadOnly: boolean
     isFrozen: boolean
     /** Where the row stands among the ones that it is a part of. `null` in a table without parts, and in the cells after the title. */
     branch: { depth: number; isOpen: boolean | null; onToggle: () => void } | null
@@ -69,6 +71,7 @@ export const TableCell: FC<TableCellProps> = ({
     shouldFocus,
     editingText,
     isLocked,
+    isReadOnly,
     isFrozen,
     branch,
     color,
@@ -131,9 +134,9 @@ export const TableCell: FC<TableCellProps> = ({
                         )}>
                         {getName(page)}
                     </MemoLink>
-                ) : (
-                    <ValueView property={property} value={value} />
-                )}
+                ) : null}
+                {isTitle || property.type === 'button' ? null : <ValueView property={property} value={value} />}
+                {property.type === 'button' ? <RowButton page={page} property={property} isDisabled={isReadOnly} tabIndex={-1} /> : null}
                 {isTitle ? (
                     <PanelRight aria-hidden='true' className='ms-auto hidden size-3.5 shrink-0 text-muted-foreground group-hover/cell:block' />
                 ) : null}

@@ -22,9 +22,11 @@ const DrawingDialog = dynamic(() => import('@features/memo/drawing/drawing-dialo
 
 const EmbedDialog = dynamic(() => import('@features/memo/embedded-database/embed-dialog').then((module) => module.EmbedDialog))
 
+const InsertButtonDialog = dynamic(() => import('@features/memo/automation/insert-button-dialog').then((module) => module.InsertButtonDialog))
+
 const PICTURE_TYPES = 'image/*,video/*'
 
-/** Asks for what goes into the text: files, a drawing, a database or an address. A browser opens its file window only during the press itself, so a request must come straight from one. */
+/** Asks for what goes into the text: files, a drawing, a database, a button or an address. A browser opens its file window only during the press itself, so a request must come straight from one. */
 export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) => {
     const pictureInputRef = useRef<HTMLInputElement>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
@@ -57,6 +59,7 @@ export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) 
                 />
             ) : null}
             {openKind === 'database' ? <EmbedDialog editor={editor} pageId={pageId} onOpenChange={handleOpenChange} /> : null}
+            {openKind === 'button' ? <InsertButtonDialog editor={editor} pageId={pageId} onOpenChange={handleOpenChange} /> : null}
             {openKind === 'bookmark' ? (
                 <BookmarkDialog
                     onInsert={(bookmark) => void insertBlocks(editor, [{ type: 'bookmark', attrs: bookmark }])}

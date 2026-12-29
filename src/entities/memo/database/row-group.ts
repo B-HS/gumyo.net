@@ -16,7 +16,7 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 /** Rows that have the same in one property. `key` is the option, the person, the first day, the number, the text, or `null` for nothing. */
 export type RowGroup = { key: MemoGroupKey; rows: readonly MemoPage[] }
 
-const UNGROUPED_TYPES: readonly PropertyType[] = ['files', 'rollup', 'formula']
+const UNGROUPED_TYPES: readonly PropertyType[] = ['files', 'rollup', 'formula', 'button']
 const DATE_TYPES: readonly PropertyType[] = ['date', 'created_time', 'edited_time']
 const TEXT_TYPES: readonly PropertyType[] = ['title', 'text', 'url', 'email', 'phone']
 

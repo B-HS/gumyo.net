@@ -1,8 +1,12 @@
 'use client'
 
+import { Zap } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { MemoView } from '@entities/memo/database/database.schema'
 import { findDateSource } from '@entities/memo/database/row-bars'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { FilterMenu } from '@widgets/memo/database-pane/filter-menu.client'
 import { PropertiesMenu } from '@widgets/memo/database-pane/properties-menu.client'
 import { SortMenu } from '@widgets/memo/database-pane/sort-menu.client'
@@ -22,8 +26,12 @@ type ViewToolbarProps = {
 
 /** The views of a database side by side, and what can be chosen for the one that is shown. */
 export const ViewToolbar: FC<ViewToolbarProps> = ({ state, views, onViewSelect, onDialogOpen }) => {
+    const t = useTranslations('memo.automation')
+    const { pages } = useMemoState()
     const { view, source, context, grouping, isLocked, filterOpened, setFilterOpened } = state
     if (view === undefined || source === undefined) return null
+
+    const database = pages.get(source.databaseId)
 
     return (
         <>
@@ -42,6 +50,11 @@ export const ViewToolbar: FC<ViewToolbarProps> = ({ state, views, onViewSelect, 
                             onDialogOpen={onDialogOpen}
                         />
                         <PropertiesMenu source={source} view={view} onDialogOpen={onDialogOpen} />
+                        {database === undefined ? null : (
+                            <BarIconButton label={t('title')} onClick={() => onDialogOpen({ type: 'automations', page: database })}>
+                                <Zap aria-hidden='true' />
+                            </BarIconButton>
+                        )}
                     </>
                 )}
             </div>

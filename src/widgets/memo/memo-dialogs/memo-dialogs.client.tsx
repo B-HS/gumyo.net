@@ -6,6 +6,7 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 import { findNewlyShared } from '@entities/memo/access/page-rights'
 import { isDatabase, isFolder } from '@entities/memo/page/page-tree'
 import { PeopleProvider } from '@features/memo/people/people-context'
+import { AutomationDialog } from '@features/memo/automation/automation-dialog'
 import { FolderPicker } from '@features/folder-picker/folder-picker'
 import { useOpenFolders } from '@features/memo/folder-tree/use-open-folders'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -24,6 +25,7 @@ import {
     RemoveAskDialog,
     RenameAskDialog,
 } from '@widgets/memo/memo-dialogs/ask-dialogs.client'
+import { AutomationsDialog } from '@widgets/memo/memo-dialogs/automations-dialog.client'
 import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDialog } from '@widgets/memo/memo-dialogs/database-dialogs.client'
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
@@ -124,7 +126,21 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
         /** Views show rollups and formulas as something else, and here they are what they are. */
         const source = sources.get(dialog.source.id) ?? dialog.source
         const property = source.properties.find(({ id }) => id === dialog.property?.id) ?? null
-        return <PropertyDialog source={source} property={property} view={dialog.view} onOpenChange={handleOpenChange} />
+        return <PropertyDialog source={source} property={property} view={dialog.view} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
+    }
+    if (dialog.type === 'automations') return <AutomationsDialog page={dialog.page} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
+    if (dialog.type === 'automation') {
+        const { page, automation, sourceId, isFromList } = dialog
+        return (
+            <PeopleProvider page={pages.get(page.id) ?? page}>
+                <AutomationDialog
+                    automation={automation}
+                    pageId={page.id}
+                    source={sources.get(sourceId ?? '')}
+                    onOpenChange={(isOpen) => !isOpen && onDialogChange(isFromList ? { type: 'automations', page } : null)}
+                />
+            </PeopleProvider>
+        )
     }
     if (dialog.type === 'rename-view') return <RenameViewDialog view={dialog.view} name={dialog.name} onOpenChange={handleOpenChange} />
     if (dialog.type === 'view-colors')

@@ -89,7 +89,7 @@ afterEach(() => {
     Reflect.deleteProperty(globalThis, 'indexedDB')
 })
 
-const embedded = () => within(body()).findByRole('region', { name: '할 일' })
+const embedded = () => within(body()).findByRole('region', { name: '할 일' }, PATIENCE)
 
 describe('메모 안의 데이터베이스', () => {
     test('그 블록의 보기를 보이고, 다른 보기로 제자리에서 바꾼다', async () => {

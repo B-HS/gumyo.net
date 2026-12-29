@@ -25,6 +25,7 @@ export const PROPERTY_TYPES = [
     'created_by',
     'edited_time',
     'edited_by',
+    'button',
 ] as const
 export const NUMBER_UNITS = ['plain', 'with_commas', 'percent', 'won', 'dollar', 'euro', 'yen', 'yuan', 'pound'] as const
 export const NUMBER_SHAPES = ['number', 'bar', 'ring'] as const
@@ -90,6 +91,8 @@ const propertyConfigSchema = z.looseObject({
         .looseObject({ relationId: z.string(), propertyId: z.string(), function: z.enum(ROLLUP_FUNCTIONS) })
         .optional()
         .catch(undefined),
+    /** What a press of the button does. */
+    automationId: z.string().optional().catch(undefined),
     /** Names properties by their ids. */
     formula: z.looseObject({ expression: z.string() }).optional().catch(undefined),
 })
@@ -173,7 +176,7 @@ const rowSortSchema = z.union([
     z.object({ field: z.enum(['editedAt', 'createdAt', 'title']), direction: directionSchema }),
 ])
 
-const rowFilterSchema = z.object({ match: z.enum(['all', 'any']).default('all'), conditions: z.array(z.unknown()).readonly() })
+export const memoRowFilterSchema = z.object({ match: z.enum(['all', 'any']).default('all'), conditions: z.array(z.unknown()).readonly() })
 
 const shownPropertySchema = z.looseObject({
     propertyId: z.string(),
@@ -198,7 +201,7 @@ const groupingSchema = z.looseObject({
 const calculationSchema = z.object({ propertyId: z.string(), function: z.enum(CALCULATION_FUNCTIONS) })
 
 const colorRuleSchema = z.looseObject({
-    filter: rowFilterSchema,
+    filter: memoRowFilterSchema,
     color: z.enum(OPTION_COLORS),
     /** Colors only this property. */
     propertyId: z.string().nullish(),
@@ -217,7 +220,7 @@ const cardSchema = z.looseObject({
 
 /** A change replaces all of it, so what the app does not know is kept. */
 const viewConfigSchema = z.looseObject({
-    filter: rowFilterSchema.optional().catch(undefined),
+    filter: memoRowFilterSchema.optional().catch(undefined),
     sorts: z.array(rowSortSchema).readonly().optional().catch(undefined),
     /** In their order. Those that are missing here come after them and are hidden, unless none is here. */
     properties: z.array(shownPropertySchema).readonly().optional().catch(undefined),
@@ -236,7 +239,7 @@ const viewConfigSchema = z.looseObject({
 
 /** What the user has chosen only for themselves. It takes the place of what the view says. */
 const viewPreferenceSchema = z.object({
-    filter: rowFilterSchema.optional().catch(undefined),
+    filter: memoRowFilterSchema.optional().catch(undefined),
     sorts: z.array(rowSortSchema).readonly().optional().catch(undefined),
 })
 
@@ -264,7 +267,7 @@ export type MemoViewConfig = z.output<typeof viewConfigSchema>
 export type MemoViewPreference = NonNullable<MemoView['preference']>
 export type ShownProperty = z.output<typeof shownPropertySchema>
 export type MemoRowSort = z.output<typeof rowSortSchema>
-export type MemoRowFilter = z.output<typeof rowFilterSchema>
+export type MemoRowFilter = z.output<typeof memoRowFilterSchema>
 export type SortDirection = z.output<typeof directionSchema>
 export type MemoGrouping = z.output<typeof groupingSchema>
 export type MemoGroupKey = z.output<typeof groupKeySchema>

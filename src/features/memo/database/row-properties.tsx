@@ -9,6 +9,7 @@ import { listProperties } from '@entities/memo/database/database-parts'
 import type { MemoProperty, MemoSource } from '@entities/memo/database/database.schema'
 import { isWritten, readRelatedIds, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { RowButton } from '@features/memo/automation/row-button'
 import { canFill, FillingMenu } from '@features/memo/database/filling-menu'
 import { PropertyIcon } from '@features/memo/database/property-icon'
 import { RowChip } from '@features/memo/database/row-chip'
@@ -79,6 +80,12 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
             return value === null && property.type !== 'checkbox' ? null : <ValueView property={property} value={value} isWrapped />
         }
         const view = createView()
+        if (property.type === 'button')
+            return (
+                <div className='flex min-h-9 min-w-0 flex-1 items-center px-2.5 py-1.5'>
+                    <RowButton page={page} property={property} isDisabled={!isEditable} />
+                </div>
+            )
         if (!isEditable || !isWritten(property))
             return (
                 <div className='flex min-h-8 min-w-0 flex-1 items-center px-2.5 py-1.5 text-xs'>

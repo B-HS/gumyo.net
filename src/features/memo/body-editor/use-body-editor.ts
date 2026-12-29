@@ -4,13 +4,17 @@ import { type AnyExtension, type Editor, isMarkActive, type JSONContent } from '
 import { Collaboration } from '@tiptap/extension-collaboration'
 import { Placeholder } from '@tiptap/extensions'
 import type { EditorState } from '@tiptap/pm/state'
+import type { EditorView } from '@tiptap/pm/view'
 import { useEditor } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 import { type RefObject, useEffect, useEffectEvent, useState } from 'react'
 import type { XmlFragment } from 'yjs'
+import { readButtonId } from '@entities/memo/automation/button-link'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { readTransferredFiles } from '@features/memo/attachment/dropped-files'
 import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
+import { useButtons } from '@features/memo/automation/buttons-context'
+import { readButtonAt, readButtonBlock, RunningButtons, showRunning } from '@features/memo/automation/running-buttons'
 import { createBodyOwner } from '@features/memo/body-editor/body-owner'
 import { BlockIds } from '@features/memo/body-editor/block-ids'
 import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
@@ -46,6 +50,8 @@ type BodyEditorOptions = {
     onCommentRequest?: (place: ThreadPlace) => void
 }
 
+type ButtonClick = { view: EditorView; pos: number; automationId: string }
+
 type FileTransfer = { files: readonly File[]; droppedAt: number | null }
 
 const LINK_KEY = 'k'
@@ -73,13 +79,19 @@ export const useBodyEditor = ({
 }: BodyEditorOptions) => {
     const t = useTranslations('memo')
     const insertFiles = useInsertFiles()
+    const { press, running } = useButtons()
     const requestLink = useEffectEvent(onLinkRequest)
     const requestComment = useEffectEvent((place: ThreadPlace) => onCommentRequest?.(place))
     const changeHold = useEffectEvent(onHoldChange)
     const takeFocus = useEffectEvent(onFocus)
 
+    const pressButton = useEffectEvent(({ state }: EditorView, pos: number, automationId: string) =>
+        press({ automationId, pageId, rowId: null, block: readButtonBlock(state, pos) }),
+    )
+
     const [holds] = useState(() => createEventChannel<boolean>())
     const [transfers] = useState(() => createEventChannel<FileTransfer>())
+    const [buttonPresses] = useState(() => createEventChannel<ButtonClick>())
     const [commentRequests] = useState(() => createEventChannel<ThreadPlace>())
     const [linkRequests] = useState(() => createEventChannel<void>())
     const [extensions] = useState(() => [
@@ -91,6 +103,7 @@ export const useBodyEditor = ({
         TagInput,
         ThreadMarks,
         PeerCursors,
+        RunningButtons,
         CalculationExtension,
         Placeholder.configure({ placeholder: t('bodyPlaceholder') }),
     ])
@@ -111,6 +124,11 @@ export const useBodyEditor = ({
                     commentRequests.emit(readThreadPlace(view))
                     return true
                 }
+                const automationId = event.key === 'Enter' && (event.metaKey || event.ctrlKey) ? readButtonAt(view.state) : null
+                if (automationId !== null) {
+                    buttonPresses.emit({ view, pos: view.state.selection.from, automationId })
+                    return true
+                }
                 const isLinkShortcut =
                     (event.metaKey || event.ctrlKey) &&
                     !event.shiftKey &&
@@ -120,10 +138,16 @@ export const useBodyEditor = ({
                 if (isLinkShortcut) linkRequests.emit()
                 return isLinkShortcut
             },
-            handleClick: (view, _pos, event) => {
+            handleClick: (view, pos, event) => {
                 const link = event.target instanceof Element ? event.target.closest('a[href]') : null
                 const href = link?.getAttribute('href')
-                if (!href || (view.editable && !event.metaKey && !event.ctrlKey)) return false
+                if (!href) return false
+                const automationId = readButtonId(href)
+                if (automationId !== null) {
+                    buttonPresses.emit({ view, pos, automationId })
+                    return true
+                }
+                if (view.editable && !event.metaKey && !event.ctrlKey) return false
                 openBodyLink(href)
                 return true
             },
@@ -148,6 +172,12 @@ export const useBodyEditor = ({
     const addFiles = useEffectEvent(({ files, droppedAt }: FileTransfer) => {
         if (editor?.isEditable === true) void insertFiles(editor, files, droppedAt)
     })
+
+    useEffect(() => buttonPresses.subscribe(({ view, pos, automationId }) => pressButton(view, pos, automationId)), [buttonPresses])
+
+    useEffect(() => {
+        if (editor !== null) showRunning(editor, running)
+    }, [editor, running])
 
     useEffect(() => transfers.subscribe((transfer) => addFiles(transfer)), [transfers])
 
