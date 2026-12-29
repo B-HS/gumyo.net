@@ -1,0 +1,87 @@
+{
+    "slug": "21-sharpening",
+    "kind": "toy",
+    "order": 3,
+    "category": "Design System",
+    "since": "2026-12",
+    "ongoing": true,
+    "status": "active",
+    "stack": ["React 19", "TypeScript", "Tailwind 4", "shadcn/ui", "React Native", "Playwright", "Bun"],
+    "links": [
+        {
+            "kind": "live",
+            "label": "Showcase",
+            "href": "https://b-hs.github.io/Sharpening/"
+        },
+        {
+            "kind": "npm",
+            "label": "@sharpening/core",
+            "href": "https://www.npmjs.com/package/@sharpening/core"
+        },
+        {
+            "kind": "source",
+            "label": "B-HS/Sharpening",
+            "href": "https://github.com/B-HS/Sharpening"
+        }
+    ],
+    "screenshots": [
+        {
+            "file": "01-home.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "file": "02-components.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "file": "03-paas-console.png",
+            "width": 1600,
+            "height": 900
+        },
+        {
+            "file": "04-scrollbar-toc.png",
+            "width": 1600,
+            "height": 900
+        }
+    ],
+    "i18n": {
+        "ko": {
+            "title": "Sharpening",
+            "subtitle": "토큰 기반 디자인 시스템 + npm 패키지",
+            "tagline": "하나의 디자인 토큰으로 순수 CSS · React · React Native 를 함께 지원하는 디자인 시스템입니다.\n그림자 없이 `1px` 선과 각진 면으로 정보를 촘촘하게 나누며, gumyo.net 의 사이트들에 적용해 사용하고 있습니다.",
+            "why": "토이마다 화면의 모양이 조금씩 달라, 비슷한 컴포넌트를 매번 다시 만들고 있었습니다.\nR-BMS · BBlog · scrollbar-toc 등에서 쓰던 시각 언어를 하나의 토큰과 컴포넌트로 정리했습니다.",
+            "highlights": [
+                "토큰 JSON 에서 CSS 변수 · Tailwind 테마 · React Native 토큰을 함께 생성",
+                "npm 패키지 4개 배포 (`core` · `css` · `scrollbar-toc` · `native`), React 컴포넌트 81종과 shadcn 레지스트리 제공",
+                "scrollbar-toc 통합: 스크롤바 옆에 목차를 그리는 의존성 없는 라이브러리에 현재 위치 · 키보드 · RTL 지원 추가",
+                "Playwright 로 화면 폭 5종 × 프리셋 4종의 스냅샷과 간격 · 포커스 · 모달 동작을 검사",
+                "Claude Code · Gemini CLI · OpenCode 용 Skill 3종과 설치 스크립트 배포"
+            ],
+            "pride": "규칙을 문서로만 두지 않고 토큰 · 테스트 · AI Skill 로 옮겨, 사람과 AI 도구가 같은 기준으로 화면을 만들 수 있게 했습니다.\n빈 Next.js 앱에 패키지를 설치해 빌드하고 동작을 확인하는 과정까지 자동화했습니다.",
+            "notes": [
+                "scrollbar-toc 는 2025-09 에 단독 npm 라이브러리로 시작해 2026-12 에 통합",
+                "버전 태그를 올리면 GitHub Actions 가 검사 후 npm 에 게시 (trusted publishing), MIT 라이선스"
+            ]
+        },
+        "ja": {
+            "title": "Sharpening",
+            "subtitle": "トークンベースのデザインシステム + npm パッケージ",
+            "tagline": "1 つのデザイントークンで純粋な CSS · React · React Native をまとめてサポートするデザインシステムです。\n影を使わず `1px` の線と角ばった面で情報を密に区切り、gumyo.net の各サイトに適用して使用しています。",
+            "why": "Toys ごとに画面の見た目が少しずつ異なり、似たコンポーネントを毎回作り直していました。\nR-BMS · BBlog · scrollbar-toc などで使っていた視覚言語を、1 つのトークンとコンポーネントに整理しました。",
+            "highlights": [
+                "トークン JSON から CSS 変数 · Tailwind テーマ · React Native トークンをまとめて生成",
+                "npm パッケージ 4 つを公開 (`core` · `css` · `scrollbar-toc` · `native`)、React コンポーネント 81 種と shadcn レジストリを提供",
+                "scrollbar-toc を統合: スクロールバーの隣に目次を描く依存ゼロのライブラリに、現在位置 · キーボード · RTL 対応を追加",
+                "Playwright で画面幅 5 種 × プリセット 4 種のスナップショットと、間隔 · フォーカス · モーダルの動作を検査",
+                "Claude Code · Gemini CLI · OpenCode 向けの Skill 3 種とインストールスクリプトを配布"
+            ],
+            "pride": "ルールを文書だけに留めず、トークン · テスト · AI Skill に落とし込み、人と AI ツールが同じ基準で画面を作れるようにしました。\n空の Next.js アプリにパッケージをインストールし、ビルドと動作を確認する工程まで自動化しています。",
+            "notes": [
+                "scrollbar-toc は 2025-09 に単独の npm ライブラリとして始まり、2026-12 に統合",
+                "バージョンタグを push すると GitHub Actions が検査後に npm へ公開 (trusted publishing)、MIT ライセンス"
+            ]
+        }
+    }
+}

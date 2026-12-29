@@ -170,7 +170,16 @@ hub:
 
 - 원본 레포에 `chore/cve-deps-<날짜>` 브랜치로 올라오던 의존성 보안 갱신. 이 레포에는 아직 없다. 원본 레포는 보관해서 이제 받지 않는다. 만드는 쪽의 대상을 바꿔야 한다.
 
-## 5. 나중에 정할 것
+## 5. 포트폴리오의 개인 프로젝트 재편 (2026-12-29 지시)
+
+규칙과 결정은 [portfolio 문서](./memory/sites/portfolio.md)에 있다.
+
+- [x] 합친 프로젝트 다섯(BBlog, Badge, trender, Calendar, scrollbar-toc)을 빼고 gumyo.net, Sharpening, TAIDE 추가
+- [x] b-hub(Rust 전환), R-BMS(1.0.6), ESP32, kataru 의 글을 지금 상태로 갱신
+- [x] 화면 그림을 지금의 화면으로 새로 찍고 b-hub 는 구성도로 교체
+- [x] 옛 주소를 합친 프로젝트로 이동, 두 언어의 화면과 PDF 확인
+
+## 6. 나중에 정할 것
 
 - Sharpening 소스를 이 레포로 옮길지 여부
 - TypeScript 의 `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noImplicitOverride` 를 켤지. 합치기 전에는 luck 만 켰고, 전체에 켜면 calendar, keyboard-studio, trip 에서 오류가 났다

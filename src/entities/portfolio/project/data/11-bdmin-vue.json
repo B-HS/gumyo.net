@@ -1,7 +1,7 @@
 {
     "slug": "11-bdmin-vue",
     "kind": "toy",
-    "order": 6,
+    "order": 10,
     "category": "Backend",
     "since": "2023-10",
     "until": "2023-11",
