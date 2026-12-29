@@ -63,6 +63,18 @@
 
 ![휴대전화의 웹훅](../images/2026-12-29-memo-webhook-phone.jpg)
 
+![질문하기](../images/2026-12-29-memo-ask.jpg)
+
+![메모 옆의 질문하기](../images/2026-12-29-memo-ask-side.jpg)
+
+![답을 쓰는 중](../images/2026-12-29-memo-ask-running.jpg)
+
+![AI 고르기](../images/2026-12-29-memo-ask-setup.jpg)
+
+![질문 설정](../images/2026-12-29-memo-ask-settings.jpg)
+
+![휴대전화의 질문하기](../images/2026-12-29-memo-ask-phone.jpg)
+
 ![편집 이력에서 고른 시점](../images/2026-12-29-memo-history.jpg)
 
 ![바뀐 것만 본 시점](../images/2026-12-29-memo-history-changes.jpg)
@@ -94,6 +106,8 @@
 | 첨부 모아 보기. `kind` 는 종류 하나다. 거기서 연 메모의 주소에는 `file=<첨부의 id>` 가 붙고 그 자리로 간다 | `/app/files?kind=<종류>` |
 | 빠른 메모. 다른 앱이 나눈 글, 주소, 제목을 받는다 | `/app/quick?text=&url=&title=` |
 | 웹훅과 보낸 기록 | `/app/settings/webhooks`, `/app/settings/webhooks/<id>` |
+| 질문하기 | `/app/ask`, `/app/ask/<id>` |
+| 답을 쓰는 AI 와 찾는 방법 | `/app/settings/ai` |
 | 편집 이력. 값이 비면 이력만, `now` 면 지금 문서, 시점의 id 면 그 시점이다 | `/app/p/<id>?in=<목록>&history=<시점>` |
 
 - `/` 는 `/app` 으로 보낸다. 소개 화면은 없다. 그래서 로그인 화면에도 돌아가기가 없다.
@@ -271,6 +285,30 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 - 보낸 기록의 상태는 불러온 것 안에서만 거른다. hub 에 상태로 거르는 값이 없다. 남은 것이 있으면 이어서 읽는다.
 - 보낸 기록은 저절로 새로 읽지 않는다. 시험 보내기와 다시 보내기 뒤, 그리고 새로 읽기를 누를 때 읽는다.
 
+## 질문하기
+
+`src/entities/memo/ask`, `src/features/memo/ask`, `src/widgets/memo/ask-pane` 에 있다. 사이드바, 본문 막대의 단추, `Cmd J` 로 연다. 메모를 보고 있으면 옆 칸에, 아니면 `/app/ask` 에 열린다.
+
+- 대화의 id 는 브라우저가 짓는다. hub 에 없는 id 의 주소는 아직 묻지 않은 새 대화다. 첫 질문을 보낼 때 hub 에 만든다. 같은 id 로 다시 만들어도 하나다.
+- 도는 답은 `createAskRuns` 가 화면 밖에서 갖고 있다. 다른 화면으로 가도 답이 이어지고, 끝나면 대화의 캐시에 붙는다. 멈추면 hub 에는 아무것도 남지 않고 질문은 입력 칸으로 돌아온다.
+- hub 의 사건은 `sources`, `delta`, `done` 이다. `delta` 를 이은 글에는 없는 번호가 있을 수 있어 끝나면 `done` 의 글로 바꾼다. SSE 를 읽는 코드는 `src/shared/api/event-stream.ts` 에 있고 다른 사이트의 AI 대화도 이것을 쓴다.
+- 답의 `[2]` 는 `#memo-source-2` 링크로 바꿔 그리고 누름을 가로챈다. 코드 안의 것과 출처가 없는 번호는 그대로 둔다. 그림은 글자만 남긴다. 그림의 주소로 글이 새어 나갈 수 있기 때문이다.
+- 번호를 누르면 메모가 그 블록에서 열리고, 인용한 글이 이어지는 블록까지 색이 칠해진다. 색은 CSS 의 `::highlight` 로 칠해서 본문을 고치지 않는다. 1024px 보다 좁으면 옆 칸을 닫고 메모만 보인다.
+- "메모로 저장"과 "이 메모에 넣기"는 번호를 빼고 끝에 출처의 링크를 적는다. hub 의 Markdown 으로 쓰기(`POST /pages`, `PATCH /pages/{id}/markdown`)를 쓰므로 연결되어 있어야 한다.
+- "글자로만 찾았습니다"는 묻고 있는 답과 방금 받은 답에만 붙는다. hub 가 지난 답에는 적어 두지 않는다.
+- 범위는 모든 메모, 지금 메모, 폴더, 태그 하나다. 다른 프로그램이 정한 범위는 "다른 범위"로 보이고 바꾸기 전에는 그대로 둔다.
+
+### 답을 쓰는 AI
+
+- Claude, Codex, Ollama Cloud 는 hub 의 AI 연결(`/api/ai/providers`)을 쓴다. gumyo.net 의 관리 화면에서 이은 것과 같은 연결이다. 메모에서는 셋 다 API 키로만 잇는다. 키는 요청에만 있고 캐시에 남지 않는다.
+- 이 컴퓨터의 AI 는 OpenAI 의 모양(`/v1/models`, `/v1/chat/completions`)으로 말한다. 주소, 키, 모델은 이 브라우저의 `localStorage` 에만 있고 로그아웃하면 지운다. hub 에서 질문의 글(`prompt`)을 받아 직접 묻고, 답을 `answers` 로 보낸다.
+- 주소는 `http://localhost` 와 `http://127.0.0.1` 만 받는다. https 화면에서 다른 http 주소는 브라우저가 막고, CSP 도 이 둘만 연다. Safari 는 이 둘도 막는다. 서버에서 이 사이트의 접속(CORS)을 허용해야 한다. Ollama 는 `OLLAMA_ORIGINS` 다.
+- 뜻으로 찾기는 `/api/memo/rag/settings` 의 `indexer` 다. 켤 때 글이 준비하는 서버로 간다고 묻는다.
+
+### 옆 칸
+
+`SidePane`(`src/features/memo/side-pane`)은 본문 옆 320px 이다. 1024px 부터 본문 옆에 서고, 좁으면 위를 덮고, 휴대전화에서는 아래에서 올라온다. 열려 있으면 1440px 보다 좁을 때 사이드바를 접고, 1280px 보다 좁을 때 목록을 숨긴다. 댓글도 여기에 놓는다.
+
 ## 내보내기와 인쇄
 
 - Markdown 은 hub 가 만든다. 보내지 못한 글을 먼저 보내고 받는다. Safari 는 누른 바로 그때만 클립보드에 쓰게 하므로 글이 아니라 글의 약속을 넘긴다.
@@ -292,4 +330,4 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 
 ## CSP
 
-nonce 가 있는 스크립트만 실행한다. 서비스 워커의 요청에는 `sw.js` 의 응답에 붙은 CSP 가 적용된다. `worker-src` 를 적지 않으면 `script-src` 의 `strict-dynamic` 을 따라간다. `connect-src` 는 hub, 올리는 서버, 첨부가 있는 R2 다. `img-src` 는 `data:`, `blob:`, hub, R2, GitHub 와 Google 의 프로필 그림이고, `media-src` 와 `frame-src`(PDF)는 `blob:`, hub, R2 다.
+nonce 가 있는 스크립트만 실행한다. 서비스 워커의 요청에는 `sw.js` 의 응답에 붙은 CSP 가 적용된다. `worker-src` 를 적지 않으면 `script-src` 의 `strict-dynamic` 을 따라간다. `connect-src` 는 hub, 올리는 서버, 첨부가 있는 R2, 이 컴퓨터의 AI(`localhost`, `127.0.0.1`)다. `img-src` 는 `data:`, `blob:`, hub, R2, GitHub 와 Google 의 프로필 그림이고, `media-src` 와 `frame-src`(PDF)는 `blob:`, hub, R2 다.
