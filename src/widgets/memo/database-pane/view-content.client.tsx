@@ -1,0 +1,193 @@
+'use client'
+
+import { Columns3, ListFilter } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { type FC, Fragment, type ReactNode, useState } from 'react'
+import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
+import { listVisibleProperties } from '@entities/memo/database/database-parts'
+import type { MemoGroupKey, MemoProperty, MemoSource, MemoView, SortDirection } from '@entities/memo/database/database.schema'
+import type { RowContext } from '@entities/memo/database/row-filter'
+import { canGroup, createGroupValue } from '@entities/memo/database/row-group'
+import { isWritten } from '@entities/memo/database/row-value'
+import type { MemoValueChanges } from '@entities/memo/database/value.schema'
+import { createColorFinder, getSorts, type ViewGrouping, type ViewRows } from '@entities/memo/database/view-rows'
+import type { MemoPage } from '@entities/memo/page/page.schema'
+import { useGroupName } from '@features/memo/database-view/use-group-name'
+import { useViewChoice } from '@features/memo/database-view/use-view-choice'
+import { useStructureCommands } from '@features/memo/database/use-structure-commands'
+import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
+import { EmptyState } from '@shared/ui/empty-state'
+import { DatabaseBoard } from '@widgets/memo/database-pane/database-board.client'
+import { DatabaseGallery } from '@widgets/memo/database-pane/database-gallery'
+import { DatabaseList } from '@widgets/memo/database-pane/database-list'
+import { DatabaseTable } from '@widgets/memo/database-pane/database-table.client'
+import { GroupHead } from '@widgets/memo/database-pane/group-head'
+import { MoreRowsButton } from '@widgets/memo/database-pane/more-rows-button'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+type ViewContentProps = {
+    source: MemoSource
+    view: MemoView
+    shown: ViewRows
+    /** Whether there are rows that the conditions leave out. */
+    isFiltered: boolean
+    grouping: ViewGrouping | null
+    context: RowContext
+    isLocked: boolean
+    isReadOnly: boolean
+    openedRowId: string | null
+    chosenRowIds: ReadonlySet<string>
+    getRowHref: (rowId: string) => string
+    listRowActions: (row: MemoPage) => readonly MemoAction[]
+    /** Adds a row that shows up in the view, and returns its id. */
+    onRowCreate: (values?: MemoValueChanges, title?: string) => string
+    onRowOpen: (rowId: string) => void
+    onRowsChoose: (rowIds: ReadonlySet<string>) => void
+    onFilter: (propertyId: string) => void
+    onDialogOpen: (dialog: MemoDialog) => void
+}
+
+const ROWS_STEP = 100
+const EVERYTHING = 'everything'
+
+/** The rows of a view in the way that it wants them: as a table, a board, a list or cards. */
+export const ViewContent: FC<ViewContentProps> = ({
+    source,
+    view,
+    shown,
+    isFiltered,
+    grouping,
+    context,
+    isLocked,
+    isReadOnly,
+    openedRowId,
+    chosenRowIds,
+    getRowHref,
+    listRowActions,
+    onRowCreate,
+    onRowOpen,
+    onRowsChoose,
+    onFilter,
+    onDialogOpen,
+}) => {
+    const [folded, setFolded] = useState<readonly MemoGroupKey[]>([])
+    const [limits, setLimits] = useState<ReadonlyMap<MemoGroupKey, number>>(new Map())
+
+    const t = useTranslations('memo')
+    const getGroupName = useGroupName()
+    const { changeSorts } = useViewChoice()
+    const { changeViewConfig } = useStructureCommands()
+
+    const label = t(`database.viewType.${view.type}`)
+    const isTable = view.type !== 'board' && view.type !== 'list' && view.type !== 'gallery'
+    const properties = listVisibleProperties(source, view).flatMap(({ property }) => (property.type === 'title' ? [] : [property]))
+    const findColor = createColorFinder(view, context)
+
+    /** `undefined` when no row can be put into the group. */
+    const createValues = (key: MemoGroupKey): MemoValueChanges | undefined => {
+        if (grouping === null || !isWritten(grouping.property)) return undefined
+        const value = createGroupValue(grouping.property, grouping.grouping, key)
+        return value === undefined ? undefined : { [grouping.property.id]: value }
+    }
+
+    const sort = (propertyId: string, direction: SortDirection) =>
+        changeSorts(view, [
+            { propertyId, direction },
+            ...getSorts(view).filter((other) => !('propertyId' in other) || other.propertyId !== propertyId),
+        ])
+
+    const getGroupAction = (property: MemoProperty) =>
+        canGroup(property) ? () => changeViewConfig(view, { group: { propertyId: property.id, by: 'value', direction: 'asc' } }) : undefined
+
+    const renderCards = (rows: readonly MemoPage[], name: string, key: MemoGroupKey) => {
+        const limit = limits.get(key) ?? ROWS_STEP
+        const parts = { label: name, rows: rows.slice(0, limit), properties, openedRowId, getRowHref, listRowActions, findColor }
+        return (
+            <>
+                {view.type === 'gallery' ? <DatabaseGallery {...parts} card={view.config.card} /> : <DatabaseList {...parts} />}
+                <MoreRowsButton count={rows.length - limit} onPress={() => setLimits(new Map([...limits, [key, limit + ROWS_STEP]]))} />
+            </>
+        )
+    }
+
+    const renderRows = (rows: readonly MemoPage[], name: string, key: MemoGroupKey, values: MemoValueChanges = {}): ReactNode => {
+        if (!isTable) return renderCards(rows, name, key)
+        return (
+            <DatabaseTable
+                label={name}
+                source={source}
+                view={view}
+                rows={rows}
+                isLocked={isLocked}
+                isReadOnly={isReadOnly}
+                openedRowId={openedRowId}
+                chosenRowIds={chosenRowIds}
+                getRowHref={getRowHref}
+                listRowActions={listRowActions}
+                findColor={findColor}
+                onRowCreate={(own, title) => onRowCreate({ ...values, ...own }, title)}
+                onRowOpen={onRowOpen}
+                onRowsChoose={onRowsChoose}
+                onSort={sort}
+                onFilter={onFilter}
+                getGroupAction={getGroupAction}
+                onDialogOpen={onDialogOpen}
+            />
+        )
+    }
+
+    const renderContent = () => {
+        if (view.type === 'board') {
+            if (grouping === null || shown.groups === null)
+                return <EmptyState title={t('database.boardEmptyTitle')} description={t('database.boardEmptyDescription')} icon={<Columns3 />} />
+            return (
+                <DatabaseBoard
+                    source={source}
+                    view={view}
+                    grouping={grouping}
+                    groups={shown.groups}
+                    properties={properties}
+                    isSorted={getSorts(view).length > 0}
+                    isLocked={isLocked}
+                    isReadOnly={isReadOnly}
+                    openedRowId={openedRowId}
+                    getRowHref={getRowHref}
+                    listRowActions={listRowActions}
+                    findColor={findColor}
+                    onRowCreate={(key) => onRowOpen(onRowCreate(createValues(key)))}
+                />
+            )
+        }
+        if (isFiltered && shown.rows.length === 0)
+            return <EmptyState title={t('database.nothingFitsTitle')} description={t('database.nothingFitsDescription')} icon={<ListFilter />} />
+        if (grouping === null || shown.groups === null) return renderRows(shown.rows, label, EVERYTHING)
+        return shown.groups.map(({ key, rows }) => {
+            const isOpen = !folded.includes(key)
+            const values = createValues(key)
+            return (
+                <Fragment key={JSON.stringify(key)}>
+                    <GroupHead
+                        groupKey={key}
+                        view={grouping}
+                        count={rows.length}
+                        isOpen={isOpen}
+                        onToggle={() => setFolded(isOpen ? [...folded, key] : folded.filter((other) => other !== key))}
+                        onCreate={isReadOnly || values === undefined ? null : () => onRowOpen(onRowCreate(values))}
+                    />
+                    {isOpen ? renderRows(rows, `${label}, ${getGroupName(key, grouping)}`, key, values) : null}
+                </Fragment>
+            )
+        })
+    }
+
+    return (
+        <VirtualScroll
+            orientation='both'
+            enableDragSwipe={false}
+            enableWheelHorizontal={false}
+            className='isolate flex min-w-0 flex-1 flex-col md:min-h-0'
+            viewportClassName='relative flex flex-1 flex-col focus-visible:-outline-offset-1 md:min-h-0'>
+            {renderContent()}
+        </VirtualScroll>
+    )
+}

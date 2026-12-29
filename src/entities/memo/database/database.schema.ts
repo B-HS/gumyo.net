@@ -31,6 +31,33 @@ export const NUMBER_SHAPES = ['number', 'bar', 'ring'] as const
 export const DAY_FORMATS = ['full', 'short', 'year_month_day', 'month_day_year', 'day_month_year', 'relative'] as const
 export const TIME_FORMATS = ['twelve_hours', 'twenty_four_hours', 'hidden'] as const
 export const VIEW_TYPES = ['table', 'board', 'list', 'gallery', 'calendar', 'timeline'] as const
+export const GROUP_WAYS = ['value', 'status_group', 'letter', 'week', 'month', 'year'] as const
+export const SCALES = ['hours', 'day', 'week', 'two_weeks', 'month', 'quarter', 'year'] as const
+export const CARD_PICTURES = ['none', 'cover', 'content', 'property'] as const
+export const CARD_SIZES = ['small', 'medium', 'large'] as const
+export const CALCULATION_FUNCTIONS = [
+    'count',
+    'count_values',
+    'count_unique',
+    'count_empty',
+    'count_not_empty',
+    'percent_empty',
+    'percent_not_empty',
+    'sum',
+    'average',
+    'median',
+    'min',
+    'max',
+    'range',
+    'earliest',
+    'latest',
+    'date_range',
+    'checked',
+    'unchecked',
+    'percent_checked',
+    'count_per_group',
+    'percent_per_group',
+] as const
 /** How the page of a row shows a property. */
 export const VISIBILITIES = ['shown', 'hidden_when_empty', 'hidden'] as const
 
@@ -112,12 +139,56 @@ const shownPropertySchema = z.looseObject({
     isWrapped: z.boolean().optional(),
 })
 
+const groupKeySchema = z.union([z.string(), z.number(), z.boolean(), z.null()])
+
+const groupingSchema = z.looseObject({
+    propertyId: z.string(),
+    by: z.enum(GROUP_WAYS).default('value'),
+    /** How many numbers go into one group. */
+    size: z.number().positive().optional().catch(undefined),
+    direction: directionSchema,
+    /** Leaves out the options that no row has. */
+    hidesEmpty: z.boolean().optional().catch(undefined),
+    hidden: z.array(groupKeySchema).readonly().optional().catch(undefined),
+})
+
+const calculationSchema = z.object({ propertyId: z.string(), function: z.enum(CALCULATION_FUNCTIONS) })
+
+const colorRuleSchema = z.looseObject({
+    filter: rowFilterSchema,
+    color: z.enum(OPTION_COLORS),
+    /** Colors only this property. */
+    propertyId: z.string().nullish(),
+})
+
+const cardSchema = z.looseObject({
+    picture: z.enum(CARD_PICTURES).catch('none').default('none'),
+    /** The property with the files, if that is where the picture comes from. */
+    propertyId: z.string().nullish(),
+    size: z.enum(CARD_SIZES).catch('medium').default('medium'),
+    /** Shows the whole picture instead of filling the card with it. */
+    isFitted: z.boolean().default(false),
+    /** Whether the columns of a board have the colors of their options. */
+    hasColoredColumns: z.boolean().default(false),
+})
+
 /** A change replaces all of it, so what the app does not know is kept. */
 const viewConfigSchema = z.looseObject({
     filter: rowFilterSchema.optional().catch(undefined),
     sorts: z.array(rowSortSchema).readonly().optional().catch(undefined),
     /** In their order. Those that are missing here come after them and are hidden, unless none is here. */
     properties: z.array(shownPropertySchema).readonly().optional().catch(undefined),
+    group: groupingSchema.optional().catch(undefined),
+    calculations: z.array(calculationSchema).readonly().optional().catch(undefined),
+    /** The first one that a row fits decides. */
+    colors: z.array(colorRuleSchema).readonly().optional().catch(undefined),
+    /** Where calendars and timelines put a row. */
+    datePropertyId: z.string().optional().catch(undefined),
+    /** Where a bar ends, if the dates have no end of their own. */
+    endPropertyId: z.string().optional().catch(undefined),
+    scale: z.enum(SCALES).optional().catch(undefined),
+    hasTable: z.boolean().optional().catch(undefined),
+    card: cardSchema.optional().catch(undefined),
 })
 
 /** What the user has chosen only for themselves. It takes the place of what the view says. */
@@ -151,6 +222,15 @@ export type MemoViewPreference = NonNullable<MemoView['preference']>
 export type ShownProperty = z.output<typeof shownPropertySchema>
 export type MemoRowSort = z.output<typeof rowSortSchema>
 export type MemoRowFilter = z.output<typeof rowFilterSchema>
+export type SortDirection = z.output<typeof directionSchema>
+export type MemoGrouping = z.output<typeof groupingSchema>
+export type MemoGroupKey = z.output<typeof groupKeySchema>
+export type MemoGroupWay = (typeof GROUP_WAYS)[number]
+export type MemoCalculation = z.output<typeof calculationSchema>
+export type CalculationFunction = (typeof CALCULATION_FUNCTIONS)[number]
+export type MemoColorRule = z.output<typeof colorRuleSchema>
+export type MemoCard = z.output<typeof cardSchema>
+export type MemoScale = (typeof SCALES)[number]
 export type OptionColor = (typeof OPTION_COLORS)[number]
 export type StatusGroup = (typeof STATUS_GROUPS)[number]
 export type PropertyType = (typeof PROPERTY_TYPES)[number]

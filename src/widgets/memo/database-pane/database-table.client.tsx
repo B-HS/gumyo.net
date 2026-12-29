@@ -4,12 +4,21 @@ import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type ClipboardEvent, type FC, type FocusEvent, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { arrangeProperties, type PropertyInView } from '@entities/memo/database/database-parts'
-import type { MemoProperty, MemoSource, MemoView, PropertyType } from '@entities/memo/database/database.schema'
+import type {
+    CalculationFunction,
+    MemoProperty,
+    MemoSource,
+    MemoView,
+    OptionColor,
+    PropertyType,
+    SortDirection,
+} from '@entities/memo/database/database.schema'
 import { parseValue } from '@entities/memo/database/parse-value'
 import { isWritten, readRowValue } from '@entities/memo/database/row-value'
-import type { MemoValue } from '@entities/memo/database/value.schema'
+import type { MemoValue, MemoValueChanges } from '@entities/memo/database/value.schema'
+import { cn } from '@sharpening/core/lib/cn'
+import { getSorts } from '@entities/memo/database/view-rows'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import {
     createSingleRange,
@@ -33,12 +42,15 @@ import { type EditStep, hasEditor, isTextEdited } from '@features/memo/database/
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { CalculationMenu } from '@widgets/memo/database-pane/calculation-menu'
 import { ColumnHead } from '@widgets/memo/database-pane/column-head'
 import { RowCheckbox } from '@widgets/memo/database-pane/row-checkbox'
 import { TableCell } from '@widgets/memo/database-pane/table-cell'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type DatabaseTableProps = {
+    /** Tells several tables of one view apart. */
+    label: string
     source: MemoSource
     view: MemoView
     rows: readonly MemoPage[]
@@ -50,8 +62,15 @@ type DatabaseTableProps = {
     chosenRowIds: ReadonlySet<string>
     getRowHref: (rowId: string) => string
     listRowActions: (row: MemoPage) => readonly MemoAction[]
+    findColor: (row: MemoPage, propertyId?: string | null) => OptionColor | null
+    /** Adds a row that shows up here, and returns its id. */
+    onRowCreate: (values?: MemoValueChanges, title?: string) => string
     onRowOpen: (rowId: string) => void
     onRowsChoose: (rowIds: ReadonlySet<string>) => void
+    onSort: (propertyId: string, direction: SortDirection) => void
+    onFilter: (propertyId: string) => void
+    /** `undefined` for a property that makes no groups. */
+    getGroupAction: (property: MemoProperty) => (() => void) | undefined
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
@@ -63,11 +82,16 @@ const HEAD_COLUMNS = 1
 const PASTED_ROWS_LIMIT = 500
 const PRIMARY_BUTTON = 0
 const VIEWPORT_SELECTOR = '[data-slot=virtual-scroll-viewport]'
-const HEAD_HEIGHT_PX = 32
 /** Opaque, because the frozen cells lie over the others. */
 const OPENED_ROW_CLASS = '[&>td]:bg-[color-mix(in_oklab,var(--sp-foreground)_8%,var(--sp-background))]'
 
 const getWidth = ({ property, shown }: PropertyInView) => shown.width ?? DEFAULT_WIDTHS[property.type] ?? DEFAULT_WIDTH_PX
+
+/** What the user most likely wants to know about a column. */
+const getFirstCalculation = ({ type }: MemoProperty): CalculationFunction => {
+    if (type === 'number') return 'sum'
+    return type === 'checkbox' ? 'percent_checked' : 'count_not_empty'
+}
 
 /** What an input method calls a key that it takes for itself. */
 const COMPOSED_KEY = 'Process'
@@ -77,9 +101,10 @@ const isTyped = ({ key, ctrlKey, metaKey, altKey }: KeyboardEvent) =>
 
 /**
  * The rows of a source as a table that is used like a spreadsheet: the arrow keys move, Enter and typing change, Shift chooses several cells,
- * and what is copied goes to other spreadsheets and comes from them. Only the rows near the screen are drawn.
+ * and what is copied goes to other spreadsheets and comes from them. Only the rows near the screen are drawn. It scrolls with what is around it.
  */
 export const DatabaseTable: FC<DatabaseTableProps> = ({
+    label,
     source,
     view,
     rows,
@@ -89,8 +114,13 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     chosenRowIds,
     getRowHref,
     listRowActions,
+    findColor,
+    onRowCreate,
     onRowOpen,
     onRowsChoose,
+    onSort,
+    onFilter,
+    getGroupAction,
     onDialogOpen,
 }) => {
     const bodyRef = useRef<HTMLTableSectionElement>(null)
@@ -105,7 +135,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     const me = useMe()
     const getName = usePageName()
     const { writeCell } = useValueText()
-    const { createRow, changeCell, changeCells } = useRowCommands()
+    const { changeCell, changeCells } = useRowCommands()
     const { changeViewConfig, duplicateProperty, removeProperty } = useStructureCommands()
     const { start, end } = useRowWindow(bodyRef, rows.length)
 
@@ -118,7 +148,11 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     const filledBounds = bounds === null || fillTo === null ? bounds : { ...bounds, bottom: Math.max(bounds.bottom, fillTo) }
     const firstCell: GridCell | null = rows[0] && properties[0] ? { rowId: rows[0].id, propertyId: properties[0].id } : null
     const tabStop = active ?? firstCell
+    const sorts = getSorts(view)
     const widths = columns.map((column) => (draggedWidth?.propertyId === column.property.id ? draggedWidth.width : getWidth(column)))
+    const chosenHere = rows.filter(({ id }) => chosenRowIds.has(id)).length
+    const calculations = view.config.calculations ?? []
+    const hasFoot = calculations.length > 0
     const tableWidth = widths.reduce((sum, width) => sum + width, CHECKBOX_WIDTH_PX)
 
     const findRow = (rowId: string) => rows.find(({ id }) => id === rowId)
@@ -126,10 +160,12 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
 
     /** Brings a row near enough to be drawn. The cell itself goes on from there. */
     const revealRow = (rowId: string) => {
-        const viewport = bodyRef.current?.closest(VIEWPORT_SELECTOR)
+        const body = bodyRef.current
+        const viewport = body?.closest(VIEWPORT_SELECTOR)
         const index = shape.rowIds.indexOf(rowId)
-        if (!viewport || index < 0 || (index >= start && index < end)) return
-        viewport.scrollTo({ top: Math.max(0, index * ROW_HEIGHT_PX - viewport.clientHeight / 2 + HEAD_HEIGHT_PX) })
+        if (!body || !viewport || index < 0 || (index >= start && index < end)) return
+        const above = body.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop
+        viewport.scrollTo({ top: Math.max(0, above + index * ROW_HEIGHT_PX - viewport.clientHeight / 2) })
     }
 
     const chooseRange = (next: GridRange) => {
@@ -272,7 +308,8 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                 return { property, text, value: isWritten(property) ? parseValue(property, text) : undefined }
             })
             const title = parsed.find(({ property }) => property.type === 'title')?.text ?? ''
-            createRow(source, Object.fromEntries(parsed.flatMap(({ property, value }) => (value === undefined ? [] : [[property.id, value]]))), title)
+            const values = Object.fromEntries(parsed.flatMap(({ property, value }) => (value === undefined ? [] : [[property.id, value]])))
+            onRowCreate(values, title)
         })
     }
 
@@ -331,6 +368,16 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
         if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false)
     }
 
+    const toggleAll = () => {
+        const others = [...chosenRowIds].filter((id) => !shape.rowIds.includes(id))
+        onRowsChoose(new Set(chosenHere === rows.length ? others : [...others, ...shape.rowIds]))
+    }
+
+    const changeCalculation = (propertyId: string, name: CalculationFunction | null) => {
+        const others = calculations.filter((calculation) => calculation.propertyId !== propertyId)
+        changeViewConfig(view, { calculations: name === null ? others : [...others, { propertyId, function: name }] })
+    }
+
     const saveColumns = (next: readonly PropertyInView[]) => changeViewConfig(view, { properties: next.map(({ shown }) => shown) })
 
     const changeShown = (propertyId: string, changes: Partial<PropertyInView['shown']>) =>
@@ -348,7 +395,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     }
 
     const handleAdd = () => {
-        const id = createRow(source)
+        const id = onRowCreate()
         const [property] = properties
         if (property === undefined) return
         const cell = { rowId: id, propertyId: property.id }
@@ -392,6 +439,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                 editingText={editing !== null && isSameCell(editing.cell, cell) ? editing.text : undefined}
                 isLocked={isLocked}
                 isFrozen={columnIndex === 0}
+                color={findColor(page, property.id) ?? findColor(page)}
                 hasFillHandle={!isReadOnly && bounds !== null && fillTo === null && rowIndex === bounds.bottom && columnIndex === bounds.end}
                 onPress={(event) => handleCellPress(event, cell)}
                 onReach={() => handleCellReach(cell)}
@@ -404,115 +452,133 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     }
 
     return (
-        <VirtualScroll
-            orientation='both'
-            enableDragSwipe={false}
-            enableWheelHorizontal={false}
-            className='isolate flex min-w-0 flex-1 flex-col md:min-h-0'
-            viewportClassName='relative flex-1 focus-visible:-outline-offset-1 md:min-h-0'>
-            <div className='flex w-max min-w-full flex-col'>
-                <table
-                    role='grid'
-                    aria-label={t('database.table')}
-                    aria-rowcount={rows.length + HEAD_ROWS}
-                    aria-colcount={columns.length + HEAD_COLUMNS}
-                    aria-multiselectable='true'
-                    aria-readonly={isReadOnly}
-                    onKeyDown={handleKeyDown}
-                    onCopy={handleCopy}
-                    onCut={handleCopy}
-                    onPaste={handlePaste}
-                    onBlur={handleBlur}
-                    style={{ width: tableWidth }}
-                    className='table-fixed border-separate border-spacing-0 text-xs'>
-                    <colgroup>
-                        <col style={{ width: CHECKBOX_WIDTH_PX }} />
-                        {columns.map(({ property }, index) => (
-                            <col key={property.id} style={{ width: widths[index] }} />
+        <div className='flex w-max min-w-full shrink-0 flex-col'>
+            <table
+                role='grid'
+                aria-label={label}
+                aria-rowcount={rows.length + HEAD_ROWS}
+                aria-colcount={columns.length + HEAD_COLUMNS}
+                aria-multiselectable='true'
+                aria-readonly={isReadOnly}
+                onKeyDown={handleKeyDown}
+                onCopy={handleCopy}
+                onCut={handleCopy}
+                onPaste={handlePaste}
+                onBlur={handleBlur}
+                style={{ width: tableWidth }}
+                className='table-fixed border-separate border-spacing-0 text-xs'>
+                <colgroup>
+                    <col style={{ width: CHECKBOX_WIDTH_PX }} />
+                    {columns.map(({ property }, index) => (
+                        <col key={property.id} style={{ width: widths[index] }} />
+                    ))}
+                </colgroup>
+                <thead className='md:sticky md:top-0 md:z-20'>
+                    <tr aria-rowindex={1}>
+                        <th
+                            scope='col'
+                            aria-colindex={1}
+                            className='h-8 border-e border-b border-border bg-[color-mix(in_oklab,var(--sp-muted)_45%,var(--sp-background))] p-0 md:sticky md:start-0 md:z-20'>
+                            <RowCheckbox
+                                label={t('database.chooseAll')}
+                                checked={rows.length > 0 && chosenHere === rows.length ? true : chosenHere > 0 && 'indeterminate'}
+                                isDisabled={isReadOnly || rows.length === 0}
+                                onToggle={toggleAll}
+                            />
+                        </th>
+                        {columns.map((column, index) => (
+                            <ColumnHead
+                                key={column.property.id}
+                                property={column.property}
+                                columnIndex={index + HEAD_COLUMNS + 1}
+                                width={widths[index] ?? DEFAULT_WIDTH_PX}
+                                isFrozen={index === 0}
+                                isLocked={isLocked}
+                                canMoveBack={index > 0}
+                                canMoveOn={index < columns.length - 1}
+                                onEdit={() => onDialogOpen({ type: 'property', source, property: column.property, view })}
+                                onMove={(step) => moveColumn(column, step)}
+                                onHide={() => changeShown(column.property.id, { isVisible: false })}
+                                sort={sorts.find((sort) => 'propertyId' in sort && sort.propertyId === column.property.id)?.direction ?? null}
+                                onSort={(direction) => onSort(column.property.id, direction)}
+                                onFilter={() => onFilter(column.property.id)}
+                                onGroup={getGroupAction(column.property)}
+                                onCalculate={hasFoot ? undefined : () => changeCalculation(column.property.id, getFirstCalculation(column.property))}
+                                onDuplicate={() => void duplicateProperty(column.property.id)}
+                                onRemove={() => void removeProperty(column.property)}
+                                onWidthChange={(width) => setDraggedWidth({ propertyId: column.property.id, width })}
+                                onWidthSave={(width) => {
+                                    setDraggedWidth(null)
+                                    changeShown(column.property.id, { width })
+                                }}
+                            />
                         ))}
-                    </colgroup>
-                    <thead className='md:sticky md:top-0 md:z-20'>
-                        <tr aria-rowindex={1}>
-                            <th
-                                scope='col'
-                                aria-colindex={1}
-                                className='h-8 border-e border-b border-border bg-[color-mix(in_oklab,var(--sp-muted)_45%,var(--sp-background))] p-0 md:sticky md:start-0 md:z-20'>
-                                <RowCheckbox
-                                    label={t('database.chooseAll')}
-                                    checked={rows.length > 0 && chosenRowIds.size === rows.length ? true : chosenRowIds.size > 0 && 'indeterminate'}
-                                    isDisabled={isReadOnly || rows.length === 0}
-                                    onToggle={() => onRowsChoose(new Set(chosenRowIds.size === rows.length ? [] : shape.rowIds))}
-                                />
-                            </th>
-                            {columns.map((column, index) => (
-                                <ColumnHead
-                                    key={column.property.id}
-                                    property={column.property}
-                                    columnIndex={index + HEAD_COLUMNS + 1}
-                                    width={widths[index] ?? DEFAULT_WIDTH_PX}
-                                    isFrozen={index === 0}
-                                    isLocked={isLocked}
-                                    canMoveBack={index > 0}
-                                    canMoveOn={index < columns.length - 1}
-                                    onEdit={() => onDialogOpen({ type: 'property', source, property: column.property, view })}
-                                    onMove={(step) => moveColumn(column, step)}
-                                    onHide={() => changeShown(column.property.id, { isVisible: false })}
-                                    onDuplicate={() => void duplicateProperty(column.property.id)}
-                                    onRemove={() => void removeProperty(column.property)}
-                                    onWidthChange={(width) => setDraggedWidth({ propertyId: column.property.id, width })}
-                                    onWidthSave={(width) => {
-                                        setDraggedWidth(null)
-                                        changeShown(column.property.id, { width })
-                                    }}
-                                />
+                    </tr>
+                </thead>
+                <tbody ref={bodyRef}>
+                    {start > 0 ? (
+                        <tr aria-hidden='true'>
+                            <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: start * ROW_HEIGHT_PX }} className='p-0' />
+                        </tr>
+                    ) : null}
+                    {rows.slice(start, end).map((page, index) => (
+                        <ActionContextMenu key={page.id} actions={listRowActions(page)}>
+                            <tr
+                                data-row-id={page.id}
+                                aria-rowindex={start + index + HEAD_ROWS + 1}
+                                className={page.id === openedRowId ? OPENED_ROW_CLASS : 'group/row'}>
+                                <td
+                                    role='gridcell'
+                                    aria-colindex={1}
+                                    className='h-9 border-e border-b border-border bg-background p-0 md:sticky md:start-0 md:z-10'>
+                                    <RowCheckbox
+                                        label={t('database.chooseRow', { name: getName(page) })}
+                                        checked={chosenRowIds.has(page.id)}
+                                        isDisabled={isReadOnly}
+                                        onToggle={() => toggleRow(page.id)}
+                                    />
+                                </td>
+                                {properties.map((property, columnIndex) => renderCell(page, start + index, property, columnIndex))}
+                            </tr>
+                        </ActionContextMenu>
+                    ))}
+                    {end < rows.length ? (
+                        <tr aria-hidden='true'>
+                            <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: (rows.length - end) * ROW_HEIGHT_PX }} className='p-0' />
+                        </tr>
+                    ) : null}
+                </tbody>
+                {hasFoot ? (
+                    <tfoot className='group/foot'>
+                        <tr aria-rowindex={rows.length + HEAD_ROWS + 1}>
+                            <td className='h-8 border-b border-border bg-background p-0 md:sticky md:start-0 md:z-10' />
+                            {properties.map((property, index) => (
+                                <td
+                                    key={property.id}
+                                    className={cn('h-8 border-b border-border bg-background p-0', index === 0 && 'md:sticky md:start-9 md:z-10')}>
+                                    <CalculationMenu
+                                        property={property}
+                                        rows={rows}
+                                        chosen={calculations.find(({ propertyId }) => propertyId === property.id)?.function ?? null}
+                                        isLocked={isLocked}
+                                        onChoose={(name) => changeCalculation(property.id, name)}
+                                    />
+                                </td>
                             ))}
                         </tr>
-                    </thead>
-                    <tbody ref={bodyRef}>
-                        {start > 0 ? (
-                            <tr aria-hidden='true'>
-                                <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: start * ROW_HEIGHT_PX }} className='p-0' />
-                            </tr>
-                        ) : null}
-                        {rows.slice(start, end).map((page, index) => (
-                            <ActionContextMenu key={page.id} actions={listRowActions(page)}>
-                                <tr
-                                    data-row-id={page.id}
-                                    aria-rowindex={start + index + HEAD_ROWS + 1}
-                                    className={page.id === openedRowId ? OPENED_ROW_CLASS : 'group/row'}>
-                                    <td
-                                        role='gridcell'
-                                        aria-colindex={1}
-                                        className='h-9 border-e border-b border-border bg-background p-0 md:sticky md:start-0 md:z-10'>
-                                        <RowCheckbox
-                                            label={t('database.chooseRow', { name: getName(page) })}
-                                            checked={chosenRowIds.has(page.id)}
-                                            isDisabled={isReadOnly}
-                                            onToggle={() => toggleRow(page.id)}
-                                        />
-                                    </td>
-                                    {properties.map((property, columnIndex) => renderCell(page, start + index, property, columnIndex))}
-                                </tr>
-                            </ActionContextMenu>
-                        ))}
-                        {end < rows.length ? (
-                            <tr aria-hidden='true'>
-                                <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: (rows.length - end) * ROW_HEIGHT_PX }} className='p-0' />
-                            </tr>
-                        ) : null}
-                    </tbody>
-                </table>
-                {isReadOnly ? null : (
-                    <button
-                        type='button'
-                        onClick={handleAdd}
-                        style={{ width: tableWidth }}
-                        className='flex h-9 max-w-full items-center gap-2 border-b border-border px-3 text-xs text-muted-foreground transition-colors outline-none hover:bg-muted/40 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
-                        <Plus aria-hidden='true' className='size-3.5' />
-                        {t('database.addRow')}
-                    </button>
-                )}
-            </div>
-        </VirtualScroll>
+                    </tfoot>
+                ) : null}
+            </table>
+            {isReadOnly ? null : (
+                <button
+                    type='button'
+                    onClick={handleAdd}
+                    style={{ width: tableWidth }}
+                    className='flex h-9 max-w-full items-center gap-2 border-b border-border px-3 text-xs text-muted-foreground transition-colors outline-none hover:bg-muted/40 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
+                    <Plus aria-hidden='true' className='size-3.5' />
+                    {t('database.addRow')}
+                </button>
+            )}
+        </div>
     )
 }

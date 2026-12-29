@@ -20,6 +20,7 @@ export type MemoDialog =
     /** `null` is for a new property, which `view` then shows. */
     | { type: 'property'; source: MemoSource; property: MemoProperty | null; view: MemoView | null }
     | { type: 'rename-view'; view: MemoView; name: string }
+    | { type: 'view-colors'; view: MemoView; properties: readonly MemoProperty[] }
     | { type: 'sources'; database: MemoPage }
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }

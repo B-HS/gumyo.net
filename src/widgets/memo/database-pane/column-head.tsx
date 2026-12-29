@@ -1,10 +1,10 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, Copy, EyeOff, Lock, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, EyeOff, Group, ListFilter, Lock, Sigma, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-import type { MemoProperty } from '@entities/memo/database/database.schema'
+import type { MemoProperty, SortDirection } from '@entities/memo/database/database.schema'
 import { PropertyIcon } from '@features/memo/database/property-icon'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 
@@ -16,6 +16,14 @@ type ColumnHeadProps = {
     isLocked: boolean
     canMoveBack: boolean
     canMoveOn: boolean
+    /** `null` while the view does not sort by it. */
+    sort: SortDirection | null
+    onSort: (direction: SortDirection) => void
+    onFilter: () => void
+    /** `undefined` for a property that makes no groups. */
+    onGroup?: () => void
+    /** Only while no column has a calculation. After that the row below the table offers them. */
+    onCalculate?: () => void
     onEdit: () => void
     onMove: (step: 1 | -1) => void
     onHide: () => void
@@ -27,6 +35,7 @@ type ColumnHeadProps = {
 }
 
 const KEY_STEP_PX = 16
+const SORT_NAMES = { asc: 'ascending', desc: 'descending' } as const satisfies Record<SortDirection, string>
 export const MIN_COLUMN_WIDTH = 64
 export const MAX_COLUMN_WIDTH = 800
 
@@ -41,6 +50,11 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
     isLocked,
     canMoveBack,
     canMoveOn,
+    sort,
+    onSort,
+    onFilter,
+    onGroup,
+    onCalculate,
     onEdit,
     onMove,
     onHide,
@@ -54,6 +68,7 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
     const t = useTranslations('memo')
 
     const isTitle = property.type === 'title'
+    const SortIcon = sort === 'desc' ? ArrowDown : ArrowUp
 
     const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
         event.preventDefault()
@@ -87,6 +102,11 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
 
     const items: readonly ActionMenuItem[] = [
         { key: 'edit', label: t('database.propertyEdit'), icon: <SlidersHorizontal />, onSelect: onEdit },
+        { key: 'asc', label: t('database.sortByAsc'), icon: <ArrowUp />, onSelect: () => onSort('asc') },
+        { key: 'desc', label: t('database.sortByDesc'), icon: <ArrowDown />, onSelect: () => onSort('desc') },
+        { key: 'filter', label: t('database.filterBy'), icon: <ListFilter />, onSelect: onFilter },
+        ...(onGroup === undefined ? [] : [{ key: 'group', label: t('database.groupBy'), icon: <Group />, onSelect: onGroup }]),
+        ...(onCalculate === undefined ? [] : [{ key: 'calculate', label: t('database.calculateAdd'), icon: <Sigma />, onSelect: onCalculate }]),
         ...(canMoveBack ? [{ key: 'back', label: t('database.columnBack'), icon: <ArrowLeft />, onSelect: () => onMove(-1) }] : []),
         ...(canMoveOn ? [{ key: 'on', label: t('database.columnOn'), icon: <ArrowRight />, onSelect: () => onMove(1) }] : []),
         ...(isTitle
@@ -102,6 +122,7 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
         <>
             <PropertyIcon type={property.type} className='size-3' />
             <span className='min-w-0 truncate leading-normal'>{property.name}</span>
+            {sort === null ? null : <SortIcon aria-hidden='true' className='size-3 shrink-0 text-foreground' />}
             {isLocked && isTitle ? <Lock aria-hidden='true' className='size-3 shrink-0' /> : null}
         </>
     )
@@ -111,6 +132,7 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
         <th
             scope='col'
             aria-colindex={columnIndex}
+            aria-sort={sort === null ? undefined : SORT_NAMES[sort]}
             className={cn(
                 'relative h-8 border-e border-b border-border bg-[color-mix(in_oklab,var(--sp-muted)_45%,var(--sp-background))] p-0 last:border-e-0',
                 isFrozen && 'md:sticky md:start-9 md:z-20',
