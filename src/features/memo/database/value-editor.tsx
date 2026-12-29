@@ -12,6 +12,7 @@ import { DatePickerForm } from '@features/memo/database/date-picker-form'
 import { FileListForm } from '@features/memo/database/file-list-form'
 import { OptionPicker } from '@features/memo/database/option-picker'
 import { RelationPicker } from '@features/memo/database/relation-picker'
+import { PersonPicker } from '@features/memo/people/person-picker'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 
 /** Where to go on after the edit: to the cell below, the next one, the one before, or nowhere. */
@@ -31,9 +32,9 @@ type ValueEditorProps = {
 }
 
 const TEXT_TYPES: readonly PropertyType[] = ['title', 'text', 'number', 'url', 'email', 'phone']
-const POPOVER_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status', 'date', 'files', 'relation']
+const POPOVER_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status', 'date', 'files', 'relation', 'person']
 
-/** Whether a press opens something to change the value with. A checkbox and a person change at once. */
+/** Whether a press opens something to change the value with. A checkbox changes at once, and so does a person where nobody else sees the database. */
 export const hasEditor = (property: MemoProperty) => isWritten(property) && (isTextEdited(property) || POPOVER_TYPES.includes(property.type))
 
 /** Whether the value is written as text. */
@@ -150,6 +151,7 @@ const PopoverEditor: FC<ValueEditorProps> = ({ property, value, initialText, isL
                     onDone={() => onClose('stay')}
                 />
             )
+        if (type === 'person') return <PersonPicker label={name} value={value} initialQuery={initialText ?? ''} onChange={onSave} />
         if (type === 'files') return <FileListForm rowId={rowId} value={value} onChange={onSave} />
         return (
             <DatePickerForm

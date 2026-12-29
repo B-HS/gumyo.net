@@ -56,6 +56,7 @@ import { AskPane } from '@widgets/memo/ask-pane/ask-pane.client'
 import { AsksPane } from '@widgets/memo/ask-pane/asks-pane.client'
 import { SideAsk } from '@widgets/memo/ask-pane/side-ask.client'
 import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
+import { PeopleProvider } from '@features/memo/people/people-context'
 import { DatabasePane } from '@widgets/memo/database-pane/database-pane.client'
 import { FilesPane } from '@widgets/memo/files-pane/files-pane.client'
 import { HistoryPane } from '@widgets/memo/history-pane/history-pane.client'
@@ -257,7 +258,9 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
             return (
                 <>
                     {row === undefined || isRowBeside ? (
-                        <DatabasePane key={database.id} database={database} viewId={viewId} rowId={row?.id ?? null} onDialogOpen={setDialog} />
+                        <PeopleProvider key={database.id} page={database}>
+                            <DatabasePane database={database} viewId={viewId} rowId={row?.id ?? null} onDialogOpen={setDialog} />
+                        </PeopleProvider>
                     ) : null}
                     {row === undefined ? null : (
                         <div

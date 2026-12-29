@@ -103,6 +103,7 @@ const MODEL_NAMES = ['Sonnet', 'Haiku'] as const
 const ASKED_AT = '2026-12-29T10:00:00.000Z'
 
 const newAskSchema = askSchema.pick({ id: true, scope: true, title: true }).partial()
+const presenceSchema = z.strictObject({ clientId: z.string(), pageId: z.string(), state: z.string().nullable() })
 const questionSchema = z.object({ content: z.string(), provider: z.string(), modelId: z.string() })
 const localAnswerSchema = z.object({ question: z.string(), content: z.string(), modelId: z.string(), sources: z.array(askSourceSchema) })
 const connectSchema = z.object({ provider: aiProviderNameSchema, credentials: z.object({ apiKey: z.string() }) })
@@ -190,6 +191,7 @@ export const setUpFakeMemoHub = ({
         refusal: null,
     }
     const live = setUpFakeEventSource()
+    const presences: z.infer<typeof presenceSchema>[] = []
     const structure = createFakeMemoStructure({
         sources,
         views,
@@ -672,6 +674,10 @@ export const setUpFakeMemoHub = ({
             return createDataResponse({ items, nextCursor: null })
         }
         if (pathname.startsWith('/api/memo/invites')) return sharing.answerInvites(pathname.slice('/api/memo/invites'.length), method, body)
+        if (pathname === '/api/memo/presence') {
+            presences.push(presenceSchema.parse(body))
+            return createDataResponse({ heardBy: 0 })
+        }
         if (pathname.startsWith('/api/memo/threads/')) return talk.answerThread(pathname.slice('/api/memo/threads/'.length), method, body)
         if (pathname.startsWith('/api/memo/comments/')) return talk.answerComment(pathname.slice('/api/memo/comments/'.length), method, body)
         if (pathname.startsWith('/api/memo/access-requests/')) return sharing.answerRequest(pathname.split('/').at(-1) ?? '', body)
@@ -806,6 +812,8 @@ export const setUpFakeMemoHub = ({
         checkedFormulas,
         csvPieces,
         live,
+        presences,
+        getText: (pageId: string) => getDocument(pageId).getXmlFragment(BODY_FIELD),
         writeElsewhere,
         sent,
         versions,

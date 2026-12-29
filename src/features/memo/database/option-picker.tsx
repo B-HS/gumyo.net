@@ -11,11 +11,17 @@ import { isConfirmEnter } from '@shared/lib/keyboard'
 
 type PickedItem = Pick<MemoOption, 'id' | 'name'> & Partial<MemoOption>
 
+const TEXTS = {
+    options: { search: 'optionSearch', searchOrCreate: 'optionSearchOrCreate', create: 'optionCreate', none: 'optionNone' },
+    rows: { search: 'rowSearch', searchOrCreate: 'rowSearchOrCreate', create: 'rowCreate', none: 'rowNone' },
+    people: { search: 'personSearch', searchOrCreate: 'personSearch', create: 'personSearch', none: 'personNone' },
+} as const
+
 type OptionPickerProps = {
     label: string
     options: readonly PickedItem[]
-    /** Rows of a source instead of options. They have no colors, and there can be many. */
-    areRows?: boolean
+    /** Rows and people have no colors. */
+    kind?: keyof typeof TEXTS
     chosenIds: readonly string[]
     /** What is typed first, when a letter has opened it. */
     initialQuery: string
@@ -26,13 +32,8 @@ type OptionPickerProps = {
 
 const MAX_SHOWN = 50
 
-const TEXTS = {
-    options: { search: 'optionSearch', searchOrCreate: 'optionSearchOrCreate', create: 'optionCreate', none: 'optionNone' },
-    rows: { search: 'rowSearch', searchOrCreate: 'rowSearchOrCreate', create: 'rowCreate', none: 'rowNone' },
-} as const
-
 /** The list of options in a popover, with a box that searches them. */
-export const OptionPicker: FC<OptionPickerProps> = ({ label, options, areRows = false, chosenIds, initialQuery, onToggle, onCreate }) => {
+export const OptionPicker: FC<OptionPickerProps> = ({ label, options, kind = 'options', chosenIds, initialQuery, onToggle, onCreate }) => {
     const listRef = useRef<HTMLDivElement>(null)
     const [query, setQuery] = useState(initialQuery)
     const [activeIndex, setActiveIndex] = useState(0)
@@ -42,7 +43,7 @@ export const OptionPicker: FC<OptionPickerProps> = ({ label, options, areRows = 
 
     const name = query.trim()
     const words = name.toLowerCase()
-    const texts = TEXTS[areRows ? 'rows' : 'options']
+    const texts = TEXTS[kind]
     const found = options.filter((option) => option.name.toLowerCase().includes(words)).slice(0, MAX_SHOWN)
     const canCreate = onCreate !== undefined && name !== '' && !options.some((option) => option.name.toLowerCase() === words)
     const count = found.length + (canCreate ? 1 : 0)
@@ -100,7 +101,7 @@ export const OptionPicker: FC<OptionPickerProps> = ({ label, options, areRows = 
                         isSelected={chosenIds.includes(option.id)}
                         onActivate={() => setActiveIndex(index)}
                         onChoose={() => choose(index)}>
-                        {areRows ? (
+                        {kind !== 'options' ? (
                             <span className='min-w-0 flex-1 truncate leading-normal'>{option.name}</span>
                         ) : (
                             <span className='flex min-w-0 flex-1'>

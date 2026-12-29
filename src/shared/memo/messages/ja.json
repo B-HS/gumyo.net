@@ -765,7 +765,9 @@
             },
             "visibilityLabel": "行を開いたとき",
             "waitingProperty": "次にやること",
-            "templateRepeat": "{name}を自動で作成"
+            "templateRepeat": "{name}を自動で作成",
+            "personSearch": "人を探す",
+            "personNone": "見つかりません"
         },
         "deletedDatabase": "データベースをゴミ箱に移しました",
         "deletedFolder": "フォルダーをゴミ箱に移しました",
@@ -1732,6 +1734,11 @@
             "isFull": "コメントが多すぎるため、これ以上残せません。",
             "failed": "コメントを変更できませんでした。しばらくしてからもう一度お試しください。",
             "save": "保存"
+        },
+        "presence": {
+            "here": "いま一緒に見ている人: {names}",
+            "me": "自分の別の画面",
+            "somebody": "ほかの人"
         }
     }
 }

@@ -20,7 +20,7 @@ export type RowOperator =
     | 'group_none_of'
 
 /** What a condition compares with, which decides how the user writes it. */
-export type RuleValueKind = 'none' | 'text' | 'number' | 'flag' | 'options' | 'rows' | 'groups' | 'day' | 'days' | 'span'
+export type RuleValueKind = 'none' | 'text' | 'number' | 'flag' | 'options' | 'rows' | 'people' | 'groups' | 'day' | 'days' | 'span'
 
 /** How deep groups of conditions can be inside of each other. */
 export const MAX_FILTER_DEPTH = 3
@@ -63,7 +63,8 @@ export const isRowOperator = (property: MemoProperty, operator: string): operato
     listOperators(property).some((other) => other === operator)
 
 export const getRuleValueKind = (property: MemoProperty, operator: string): RuleValueKind => {
-    if (operator === 'empty' || operator === 'not_empty' || property.type === 'person') return 'none'
+    if (operator === 'empty' || operator === 'not_empty') return 'none'
+    if (property.type === 'person') return 'people'
     if (operator === 'within') return 'span'
     if (operator === 'between') return 'days'
     if (operator.startsWith('group_')) return 'groups'
@@ -77,7 +78,9 @@ export const getRuleValueKind = (property: MemoProperty, operator: string): Rule
 const createRuleValue = (property: MemoProperty, operator: string, today: string): unknown => {
     switch (getRuleValueKind(property, operator)) {
         case 'none':
-            return property.type === 'person' && operator.endsWith('_of') ? [ME] : undefined
+            return undefined
+        case 'people':
+            return [ME]
         case 'text':
             return ''
         case 'number':
@@ -104,7 +107,7 @@ export const createRowRule = (property: MemoProperty, today: string): RowRule =>
 
 /** Keeps what the user has written as long as the new operator compares with the same kind of thing. */
 export const changeOperator = (rule: RowRule, operator: RowOperator, property: MemoProperty, today: string): RowRule => {
-    const isSame = getRuleValueKind(property, rule.operator) === getRuleValueKind(property, operator) && property.type !== 'person'
+    const isSame = getRuleValueKind(property, rule.operator) === getRuleValueKind(property, operator)
     return { ...rule, operator, value: isSame ? rule.value : createRuleValue(property, operator, today) }
 }
 

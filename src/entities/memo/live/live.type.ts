@@ -7,8 +7,15 @@ export type LiveEvent =
     | { type: 'notification' }
     /** Somebody has said something about a page that this tab listens for, or has taken it back. */
     | { type: 'thread'; pageId: string; threadId: string }
+    /** Somebody is on a page that this tab listens for, or with `null` has left it. */
+    | { type: 'presence'; userId: string; clientId: string; pageId: string; state: Uint8Array | null }
     /** What was written into a page that this tab listens for. */
     | { type: 'document'; pageId: string; revision: number; schemaVersion: number | null; update: Uint8Array }
 
+type LiveHandlers = { onEvent: (event: LiveEvent) => void; onEnd: () => void }
+
 /** Opens one connection. `onEnd` is called once when it breaks or the hub ends it. Returns what closes it without a call. */
-export type ConnectLive = (pageIds: readonly string[], handlers: { onEvent: (event: LiveEvent) => void; onEnd: () => void }) => () => void
+export type ConnectPages = (pageIds: readonly string[], handlers: LiveHandlers) => () => void
+
+/** `clientId` is the name of this tab, so that it does not hear of itself. */
+export type ConnectLive = (pageIds: readonly string[], handlers: LiveHandlers, clientId: string) => () => void

@@ -19,6 +19,7 @@ import { openBodyLink } from '@features/memo/body-editor/open-body-link'
 import { TagInput } from '@features/memo/body-editor/tag-input'
 import { ThreadMarks } from '@features/memo/comment/thread-marks'
 import { readThreadPlace } from '@features/memo/comment/thread-place'
+import { PeerCursors } from '@features/memo/presence/peer-cursors'
 import { CalculationExtension, switchCalculation } from '@features/memo/calculation/calculation-extension'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { cn } from '@sharpening/core/lib/cn'
@@ -89,6 +90,7 @@ export const useBodyEditor = ({
         BodyShortcuts,
         TagInput,
         ThreadMarks,
+        PeerCursors,
         CalculationExtension,
         Placeholder.configure({ placeholder: t('bodyPlaceholder') }),
     ])

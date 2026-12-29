@@ -7,6 +7,7 @@ import { canEdit, hasRole } from '@entities/memo/access/page-rights'
 import { listEmbeddedViews } from '@entities/memo/database/database-parts'
 import type { EmbeddedDatabasePlace } from '@features/memo/embedded-database/embedded-database-context'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { PeopleProvider } from '@features/memo/people/people-context'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
@@ -43,26 +44,28 @@ export const EmbeddedDatabase: FC<EmbeddedDatabaseProps> = ({ pageId, blockId, d
     const name = getName(database)
 
     return (
-        <section
-            aria-label={name}
-            data-slot='embedded-database'
-            className='memo-apart flex min-w-0 flex-1 flex-col border border-border bg-background text-sm leading-normal whitespace-normal'>
-            <header className='flex h-9 shrink-0 items-stretch bg-card'>
-                <MemoLink
-                    href={createDatabaseHref(databaseId)}
-                    className='flex min-w-0 flex-1 items-center gap-2 px-3 text-xs outline-none hover:underline focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
-                    <Table2 aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
-                    <span className='min-w-0 truncate leading-normal font-semibold'>{name}</span>
-                </MemoLink>
-                <BarIconButton line='none' label={t('database.openWhole')} href={createDatabaseHref(databaseId)} linkComponent={MemoLink}>
-                    <Maximize2 aria-hidden='true' />
-                </BarIconButton>
-            </header>
-            <ViewToolbar state={state} views={views} onViewSelect={setViewId} onDialogOpen={onDialogOpen} />
-            <div className='-mb-px flex max-h-112 min-h-0 flex-col'>
-                <ViewBody state={state} onDialogOpen={onDialogOpen} className='min-h-0' />
-            </div>
-            <ViewFoot state={state} placement='section' onDialogOpen={onDialogOpen} />
-        </section>
+        <PeopleProvider page={database}>
+            <section
+                aria-label={name}
+                data-slot='embedded-database'
+                className='memo-apart flex min-w-0 flex-1 flex-col border border-border bg-background text-sm leading-normal whitespace-normal'>
+                <header className='flex h-9 shrink-0 items-stretch bg-card'>
+                    <MemoLink
+                        href={createDatabaseHref(databaseId)}
+                        className='flex min-w-0 flex-1 items-center gap-2 px-3 text-xs outline-none hover:underline focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
+                        <Table2 aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
+                        <span className='min-w-0 truncate leading-normal font-semibold'>{name}</span>
+                    </MemoLink>
+                    <BarIconButton line='none' label={t('database.openWhole')} href={createDatabaseHref(databaseId)} linkComponent={MemoLink}>
+                        <Maximize2 aria-hidden='true' />
+                    </BarIconButton>
+                </header>
+                <ViewToolbar state={state} views={views} onViewSelect={setViewId} onDialogOpen={onDialogOpen} />
+                <div className='-mb-px flex max-h-112 min-h-0 flex-col'>
+                    <ViewBody state={state} onDialogOpen={onDialogOpen} className='min-h-0' />
+                </div>
+                <ViewFoot state={state} placement='section' onDialogOpen={onDialogOpen} />
+            </section>
+        </PeopleProvider>
     )
 }

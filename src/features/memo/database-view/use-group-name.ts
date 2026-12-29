@@ -4,8 +4,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { MemoGroupKey } from '@entities/memo/database/database.schema'
 import type { ViewGrouping } from '@entities/memo/database/view-rows'
 import { hasOptions } from '@entities/memo/database/row-value'
-import { useMe } from '@features/memo/database/use-me'
 import { useValueText } from '@features/memo/database/use-value-text'
+import { usePersonName } from '@features/memo/people/use-person-name'
 import { addDaysToDateOnly, formatDateOnlyRange, fromDateOnly, isDateOnly } from '@shared/lib/date-only'
 
 const LAST_DAY_OF_WEEK = 6
@@ -15,7 +15,7 @@ const YEAR_LENGTH = 4
 export const useGroupName = () => {
     const locale = useLocale()
     const t = useTranslations('memo')
-    const me = useMe()
+    const namePerson = usePersonName()
     const { writeNumber, writeDate, writePage, writeStatusGroup } = useValueText()
 
     const nameDay = (day: string, { grouping: { by }, property }: ViewGrouping) => {
@@ -35,8 +35,7 @@ export const useGroupName = () => {
         }
         if (key === 'todo' || key === 'in_progress' || key === 'complete') if (grouping.by === 'status_group') return writeStatusGroup(key)
         if (hasOptions(property)) return property.options.find(({ id }) => id === key)?.name ?? ''
-        if (property.type === 'person' || property.type === 'created_by' || property.type === 'edited_by')
-            return t(key === me || key === 'me' ? 'database.me' : 'database.somebody')
+        if (property.type === 'person' || property.type === 'created_by' || property.type === 'edited_by') return namePerson(key)
         if (property.type === 'relation') return writePage(key)
         return isDateOnly(key) && grouping.by !== 'letter' ? nameDay(key, view) : key
     }

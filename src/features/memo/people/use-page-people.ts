@@ -10,11 +10,15 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 const NOBODY: readonly MemoPerson[] = []
 const FRESH_MS = 300_000
 
+/** Whether others may see a page: it is of somebody else, or it or something above it is shared. */
+export const useIsShared = (page: MemoPage | undefined) => {
+    const { pages } = useMemoState()
+    return page !== undefined && (page.share !== null || listWayUp(pages, page.id).some((above) => above.isShared))
+}
+
 /** The people who see a page. Nobody is asked for while only its owner does. */
 export const usePagePeople = (page: MemoPage | undefined) => {
-    const { pages } = useMemoState()
-    const isShared = page !== undefined && (page.share !== null || listWayUp(pages, page.id).some((above) => above.isShared))
-
+    const isShared = useIsShared(page)
     const { data } = useQuery({
         ...accessQueryOptions(page?.id ?? ''),
         enabled: isShared,

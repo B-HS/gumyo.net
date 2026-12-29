@@ -20,6 +20,9 @@ import { TagMenu } from '@features/memo/body-editor/tag-menu'
 import { useBodyEditor } from '@features/memo/body-editor/use-body-editor'
 import { CommentBubble } from '@features/memo/comment/comment-bubble'
 import { type MarkedThreads, showThreads, showThreadText } from '@features/memo/comment/thread-marks'
+import { readTextCursor, showPeers } from '@features/memo/presence/peer-cursors'
+import type { ShownPeer } from '@features/memo/presence/use-peers'
+import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { type SyncedPlace, SyncedPlaceContext } from '@features/memo/synced-block/synced-place'
 
 type BodyEditorProps = {
@@ -45,8 +48,13 @@ type BodyEditorProps = {
     people: readonly MemoPerson[]
     /** The conversations about parts of the text. */
     marked: MarkedThreads | null
+    /** The others on the page, whose cursors stand in the text. */
+    peers: readonly ShownPeer[]
 }
 
+const MOVING_EVENTS = ['selectionUpdate', 'focus', 'blur'] as const
+/** The editor takes the character over shortly after its end. */
+const COMPOSITION_END_MS = 60
 const NO_THREADS: MarkedThreads['threads'] = []
 
 /** The text of a memo. What is written goes into the shared document, which the store of the memos keeps and sends. */
@@ -64,6 +72,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({
     onCommentRequest,
     people,
     marked,
+    peers,
 }) => {
     const frameRef = useRef<HTMLDivElement>(null)
     const slashKeyRef = useRef<KeyHandler | null>(null)
@@ -71,6 +80,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({
     const mentionKeyRef = useRef<KeyHandler | null>(null)
 
     const t = useTranslations('memo')
+    const { presence } = useMemoStore()
     const changeEditor = useEffectEvent(onEditorChange)
 
     const editor = useBodyEditor({
@@ -119,6 +129,36 @@ export const BodyEditor: FC<BodyEditorProps> = ({
     useEffect(() => {
         if (editor !== null && activeId !== null && hasActive) showThreadText(editor, activeId)
     }, [editor, activeId, hasActive])
+
+    useEffect(() => {
+        if (editor === null) return
+        const { view } = editor
+        if (!view.composing) {
+            showPeers(editor, peers)
+            return
+        }
+        /** A change beside a character that is being composed would break it off. */
+        const timer = { id: 0 }
+        const handleEnd = () => {
+            timer.id = window.setTimeout(() => showPeers(editor, peers), COMPOSITION_END_MS)
+        }
+        view.dom.addEventListener('compositionend', handleEnd, { once: true })
+        return () => {
+            view.dom.removeEventListener('compositionend', handleEnd)
+            window.clearTimeout(timer.id)
+        }
+    }, [editor, peers])
+
+    useEffect(() => {
+        if (editor === null) return
+        const stopShowing = presence.showCursor(pageId, () => readTextCursor(editor))
+        const handleMove = () => presence.move(pageId)
+        MOVING_EVENTS.forEach((name) => editor.on(name, handleMove))
+        return () => {
+            MOVING_EVENTS.forEach((name) => editor.off(name, handleMove))
+            stopShowing()
+        }
+    }, [editor, pageId, presence])
 
     if (editor === null) return null
 

@@ -8,6 +8,7 @@ import { getRuleValueKind, isRowOperator, readSpan, type RowOperator } from '@en
 import { readCondition, readGroup } from '@entities/memo/filter/filter.schema'
 import { useConditionLabel } from '@features/memo/memo-condition/use-condition-label'
 import { useValueText } from '@features/memo/database/use-value-text'
+import { usePersonName } from '@features/memo/people/use-person-name'
 import { formatDateOnly } from '@shared/lib/date-only'
 
 const OPERATOR_KEYS = {
@@ -48,6 +49,7 @@ export const useRuleLabel = () => {
     const t = useTranslations('memo')
     const getConditionLabel = useConditionLabel()
     const { writePage } = useValueText()
+    const namePerson = usePersonName()
 
     const getSpanLabel = (span: RowSpan) => {
         if ('this' in span) return t('database.spanThis', { unit: span.this })
@@ -59,7 +61,9 @@ export const useRuleLabel = () => {
         const list = readList(value)
         switch (getRuleValueKind(property, operator)) {
             case 'none':
-                return property.type === 'person' ? t('database.me') : ''
+                return ''
+            case 'people':
+                return list.map(namePerson).join(LIST_SEPARATOR)
             case 'flag':
                 return t(value === true ? 'database.checked' : 'database.unchecked')
             case 'options':

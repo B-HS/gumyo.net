@@ -27,6 +27,9 @@ import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
+import { PeopleProvider } from '@features/memo/people/people-context'
+import { PeerFaces } from '@features/memo/presence/peer-faces'
+import { usePeers } from '@features/memo/presence/use-peers'
 import { PublicationNotice } from '@features/memo/publication/publication-notice'
 import { TitleField } from '@features/memo/title-field/title-field'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
@@ -103,6 +106,8 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     const { listBodyActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
     const today = useToday() ?? ''
+    const page = pageId === null ? undefined : pages.get(pageId)
+    const peers = usePeers(page)
 
     useEffect(() => {
         if (editor === null || openedFileId === null) return
@@ -115,7 +120,6 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         return showQuotedPart(editor.view.dom, quotedPart)
     }, [editor, pageId, quotedPart])
 
-    const page = pageId === null ? undefined : pages.get(pageId)
     const isBeside = rowPlace?.isBeside === true
     const lead = isBeside ? null : (
         <div className={cn('flex shrink-0 items-stretch', rowPlace === null && 'min-[53rem]:hidden')}>
@@ -238,6 +242,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     </>
                 ) : (
                     <>
+                        <PeerFaces peers={peers} className='flex shrink-0 items-center gap-1 px-2.5 print:hidden' />
                         {isLocked && !isClosed ? (
                             <BarIconButton isWide label={t('lock.close')} onClick={() => void vault.close()}>
                                 <LockOpen aria-hidden='true' />
@@ -343,13 +348,15 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     ) : null}
                 </header>
                 {source === undefined ? null : (
-                    <RowProperties
-                        page={page}
-                        source={source}
-                        isEditable={canEdit}
-                        isLocked={!canEdit || database === undefined || database.isReadOnly || !mayEdit(database)}
-                        onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}
-                    />
+                    <PeopleProvider page={database}>
+                        <RowProperties
+                            page={page}
+                            source={source}
+                            isEditable={canEdit}
+                            isLocked={!canEdit || database === undefined || database.isReadOnly || !mayEdit(database)}
+                            onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}
+                        />
+                    </PeopleProvider>
                 )}
                 <EmbeddedDatabaseContext value={(place) => <EmbeddedDatabase {...place} key={place.blockId} onDialogOpen={onDialogOpen} />}>
                     <MemoBody
@@ -362,6 +369,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         onInsertRequest={insertRequests.emit}
                         onCommentRequest={canTalk ? talk.onStart : undefined}
                         marked={talk}
+                        peers={peers}
                     />
                 </EmbeddedDatabaseContext>
                 {canWrite && writtenEditor !== null ? <InsertTools editor={writtenEditor} pageId={page.id} requests={insertRequests} /> : null}

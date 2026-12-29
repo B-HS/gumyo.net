@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import type { ConnectLive } from '@entities/memo/live/live.type'
+import type { ConnectPages } from '@entities/memo/live/live.type'
 import { createLiveListener } from '@entities/memo/live/live-listener'
 
 const DELAYS = { change: 5, pause: 10, retry: [10, 20] }
@@ -10,10 +10,11 @@ afterEach(() => stops.splice(0).forEach((stop) => stop()))
 
 const setUp = () => {
     const close = mock()
-    const connect = mock<ConnectLive>(() => close)
+    const connect = mock<ConnectPages>(() => close)
     const onEvent = mock()
     const onLost = mock()
-    const live = createLiveListener({ connect, delays: DELAYS, onEvent, onLost })
+    const onConnect = mock()
+    const live = createLiveListener({ connect, delays: DELAYS, onEvent, onConnect, onLost })
     stops.push(live.stop)
     const getLast = () => connect.mock.calls.at(-1)!
     return {
@@ -22,6 +23,7 @@ const setUp = () => {
         close,
         onEvent,
         onLost,
+        onConnect,
         getPages: () => getLast()[0],
         end: () => getLast()[1].onEnd(),
         tell: () => getLast()[1].onEvent({ type: 'changed', seq: 1 }),
@@ -43,6 +45,19 @@ describe('the live connection', () => {
         live.setPages([])
         await Bun.sleep(DELAYS.change * 3)
         expect(connect).toHaveBeenCalledTimes(2)
+    })
+
+    test('says once that the hub has answered, and for which pages', () => {
+        const { live, onConnect, tell, end } = setUp()
+        live.setPages(['a'])
+        live.wake()
+        expect(live.isHearing('a')).toBe(false)
+        tell()
+        tell()
+        expect(onConnect.mock.calls).toEqual([[['a']]])
+        expect([live.isHearing('a'), live.isHearing('b')]).toEqual([true, false])
+        end()
+        expect(live.isHearing('a')).toBe(false)
     })
 
     test('ends some time after the page was hidden, and begins when it is back', async () => {

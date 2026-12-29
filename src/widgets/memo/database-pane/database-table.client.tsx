@@ -35,6 +35,7 @@ import {
 } from '@features/memo/database/grid-range'
 import { readGridText, writeGridText } from '@features/memo/database/grid-text'
 import { useMe } from '@features/memo/database/use-me'
+import { usePeople } from '@features/memo/people/people-context'
 import { type CellChange, useRowCommands } from '@features/memo/database/use-row-commands'
 import { ROW_HEIGHT_PX, useRowWindow } from '@features/memo/database/use-row-window'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
@@ -142,6 +143,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
 
     const t = useTranslations('memo')
     const me = useMe()
+    const people = usePeople()
     const getName = usePageName()
     const { writeCell } = useValueText()
     const { changeCell, changeCells } = useRowCommands()
@@ -201,7 +203,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
             changeCell(page, property, value === null ? { checkbox: true } : null)
             return true
         }
-        if (property.type !== 'person' || me === null) return false
+        if (property.type !== 'person' || me === null || people.length > 0) return false
         changeCell(page, property, value === null ? { person: [me] } : null)
         return true
     }
@@ -284,6 +286,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
         }
         const property = findProperty(cell.propertyId)
         if (!isTyped(event) || property === undefined || property.type === 'date' || property.type === 'files') return
+        if (property.type === 'person' && people.length === 0) return
         /** The field has the focus before the key arrives, so that a syllable of Hangul or kana begins in it. */
         flushSync(() => edit(cell, ''))
     }

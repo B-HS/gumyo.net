@@ -1,10 +1,8 @@
 import type { Editor } from '@tiptap/core'
 import type { Node } from '@tiptap/pm/model'
 import type { EditorState } from '@tiptap/pm/state'
-import { absolutePositionToRelativePosition, relativePositionToAbsolutePosition, ySyncPluginKey } from '@tiptap/y-tiptap'
-import * as Y from 'yjs'
 import type { MemoThread, ThreadPlace } from '@entities/memo/comment/comment.schema'
-import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
+import { readBinding, resolvePlace, writePlace } from '@features/memo/body-editor/text-binding'
 
 /** Where the text stands that a conversation is about. */
 export type ThreadRange = { from: number; to: number; isBlock: boolean }
@@ -13,19 +11,7 @@ export type ThreadRange = { from: number; to: number; isBlock: boolean }
 const QUOTE_MAX_LENGTH = 1000
 const OBJECT_CHARACTER = '\uFFFC'
 
-type Binding = { doc: Y.Doc; type: Y.XmlFragment; mapping: Parameters<typeof absolutePositionToRelativePosition>[2] }
-
-const readBinding = (state: EditorState): Binding | null => ySyncPluginKey.getState(state)?.binding ?? null
-
 const readText = (node: Node, from = 0, to = node.content.size) => node.textBetween(from, to, '\n', OBJECT_CHARACTER)
-
-const resolvePlace = ({ doc, type, mapping }: Binding, place: string) => {
-    try {
-        return relativePositionToAbsolutePosition(doc, type, Y.decodeRelativePosition(fromBase64(place)), mapping)
-    } catch {
-        return null
-    }
-}
 
 const findBlock = (doc: Node, blockId: string) => {
     const found: { pos: number; node: Node }[] = []
@@ -84,8 +70,7 @@ export const readThreadPlace = ({ state }: Pick<Editor, 'state'>): ThreadPlace =
 
     const binding = readBinding(state)
     if (binding === null) return { blockId, anchor: { quote } }
-    const write = (pos: number) => toBase64(Y.encodeRelativePosition(absolutePositionToRelativePosition(pos, binding.type, binding.mapping)))
-    return { blockId, anchor: { quote, start: write(from), end: write(to) } }
+    return { blockId, anchor: { quote, start: writePlace(binding, from), end: writePlace(binding, to) } }
 }
 
 /** What a block says, for a suggestion to change it. `null` for one that is more than a line of text. */
