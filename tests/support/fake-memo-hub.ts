@@ -1,11 +1,25 @@
+import { getSchema, type JSONContent } from '@tiptap/core'
+import { prosemirrorJSONToYDoc, yXmlFragmentToProseMirrorRootNode } from '@tiptap/y-tiptap'
 import { IDBFactory } from 'fake-indexeddb'
+import * as Y from 'yjs'
+import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
 import type { MemoOperation } from '@entities/memo/sync/operation.type'
+import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
+import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
-type FakeMemoHubOptions = { pages: readonly MemoPage[]; blocks?: Readonly<Record<string, readonly MemoBlock[]>> }
+type FakeMemoHubOptions = {
+    pages: readonly MemoPage[]
+    /** The top blocks of the bodies, as the editor writes them. */
+    bodies?: Readonly<Record<string, JSONContent[]>>
+    blocks?: Readonly<Record<string, readonly MemoBlock[]>>
+    schemaVersion?: number
+}
+
+const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
 
 const LIST_KEYS = { mutations: 'mutations' } as const
 
@@ -15,17 +29,23 @@ const readMutations = (body: unknown): readonly ({ id: string } & MemoOperation)
 }
 
 /** Plays the memo API of the hub in a browser that has nothing yet. `setOffline` cuts the connection. Call `mock.restore()` after each test. */
-export const setUpFakeMemoHub = ({ pages: firstPages, blocks = {} }: FakeMemoHubOptions) => {
+export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, schemaVersion = BODY_SCHEMA_VERSION }: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
         configurable: true,
         value: { request: (_name: string, task: () => Promise<void>) => task() },
     })
 
-    const hub: { pages: ReadonlyMap<string, MemoPage>; seq: number; isOffline: boolean } = {
-        pages: new Map(firstPages.map((page) => [page.id, page])),
+    const documents = new Map(
+        Object.entries(bodies).map(([pageId, content]) => [pageId, prosemirrorJSONToYDoc(schema, { type: 'doc', content }, BODY_FIELD)]),
+    )
+    const hub: { pages: ReadonlyMap<string, MemoPage>; seq: number; isOffline: boolean; refusal: string | null } = {
+        pages: new Map(
+            firstPages.map((page) => [page.id, documents.has(page.id) ? { ...page, documentRevision: page.documentRevision ?? 1 } : page]),
+        ),
         seq: Math.max(1, ...firstPages.map(({ seq }) => seq)),
         isOffline: false,
+        refusal: null,
     }
     const sent: ({ id: string } & MemoOperation)[] = []
 
@@ -36,6 +56,26 @@ export const setUpFakeMemoHub = ({ pages: firstPages, blocks = {} }: FakeMemoHub
         hub.pages = new Map([...changed].map(([pageId, page]) => [pageId, page === hub.pages.get(pageId) ? page : { ...page, seq: hub.seq }]))
         sent.push(mutation)
         return { id, status: 'applied' }
+    }
+
+    const versions: string[] = []
+
+    const getDocument = (pageId: string) => {
+        const document = documents.get(pageId) ?? new Y.Doc()
+        documents.set(pageId, document)
+        return document
+    }
+
+    const addUpdate = (pageId: string, body: unknown) => {
+        const page = hub.pages.get(pageId)
+        if (page === undefined) return createErrorResponse(404, 'MEMO_PAGE_NOT_FOUND', pageId)
+        if (hub.refusal !== null) return createErrorResponse(409, hub.refusal, pageId)
+        if (typeof body !== 'object' || body === null || !('update' in body) || typeof body.update !== 'string') throw new Error('no update')
+        Y.applyUpdate(getDocument(pageId), fromBase64(body.update))
+        const revision = (page.documentRevision ?? 0) + 1
+        hub.seq += 1
+        hub.pages = new Map([...hub.pages, [pageId, { ...page, documentRevision: revision, seq: hub.seq, updatedAt: new Date().toISOString() }]])
+        return createDataResponse({ revision, seq: hub.seq })
     }
 
     const calls = stubHub(({ path, body }) => {
@@ -51,14 +91,38 @@ export const setUpFakeMemoHub = ({ pages: firstPages, blocks = {} }: FakeMemoHub
         }
         if (pathname === '/api/memo/mutations') return createDataResponse({ seq: hub.seq, results: readMutations(body).map(carryOut) })
 
-        const pageId = /^\/api\/memo\/pages\/([^/]+)\/blocks$/.exec(pathname)?.[1]
-        return pageId === undefined ? createErrorResponse(404, 'NOT_FOUND', pathname) : createDataResponse(blocks[pageId] ?? [])
+        const [, pageId = '', part] = /^\/api\/memo\/pages\/([^/]+)\/(.+)$/.exec(pathname) ?? []
+        switch (part) {
+            case 'blocks':
+                return createDataResponse(blocks[pageId] ?? [])
+            case 'document':
+                return createDataResponse({
+                    revision: hub.pages.get(pageId)?.documentRevision ?? 0,
+                    schemaVersion,
+                    update: toBase64(Y.encodeStateAsUpdate(getDocument(pageId))),
+                    stateVector: toBase64(Y.encodeStateVector(getDocument(pageId))),
+                })
+            case 'document/updates':
+                return addUpdate(pageId, body)
+            case 'versions':
+                versions.push(pageId)
+                return createDataResponse({ id: `${versions.length}` })
+            default:
+                return createErrorResponse(404, 'NOT_FOUND', pathname)
+        }
     })
 
     return {
         calls,
         sent,
+        versions,
         getPage: (id: string) => hub.pages.get(id),
+        /** The body as the editor would read it. */
+        getBody: (id: string): JSONContent => yXmlFragmentToProseMirrorRootNode(getDocument(id).getXmlFragment(BODY_FIELD), schema).toJSON(),
+        /** Refuses every edit with a code, until it gets `null`. */
+        setRefusal: (code: string | null) => {
+            hub.refusal = code
+        },
         setOffline: (isOffline: boolean) => {
             hub.isOffline = isOffline
         },

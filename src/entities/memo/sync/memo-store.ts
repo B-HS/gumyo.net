@@ -1,6 +1,8 @@
+import type { BodyApi } from '@entities/memo/body/body.api'
 import type { MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
+import { type BodyDraft, type BodyStoreDelays, createBodyStore } from '@entities/memo/sync/body-store'
 import { type MemoCommit, type MemoDatabase, sortQueue } from '@entities/memo/sync/memo-database'
 import type { MemoApi, MemoOutcome } from '@entities/memo/sync/memo.api'
 import type { MemoOperation, QueuedOperation } from '@entities/memo/sync/operation.type'
@@ -18,16 +20,21 @@ export type MemoState = {
     connection: 'online' | 'offline' | 'unavailable'
 }
 
+/** What a tab tells the others: that something new is stored, or what was written into a body. */
+export type TabMessage = { type: 'stored' } | { type: 'edit'; pageId: string; update: Uint8Array }
+
 export type MemoStoreOptions = {
     api: MemoApi
+    bodyApi: BodyApi
     openDatabase: () => Promise<MemoDatabase>
     /** Runs one task at a time among all tabs of the user. */
     runExclusively: (task: () => Promise<void>) => Promise<void>
-    /** Other tabs of the user. `listen` hears when one of them has stored something. */
-    tabs: { notify: () => void; listen: (onStored: () => void) => () => void }
-    /** Calls back when the hub may have something new, as when the user returns to the page. */
-    watch: (onWake: () => void) => () => void
+    /** Other tabs of the user. */
+    tabs: { notify: (message: TabMessage) => void; listen: (onMessage: (message: TabMessage) => void) => () => void }
+    /** `onWake` is for when the hub may have something new, as when the user returns to the page, and `onHide` for when the user leaves it. */
+    watch: (handlers: { onWake: () => void; onHide: () => void }) => () => void
     retryDelaysMs?: readonly number[]
+    bodyDelaysMs?: BodyStoreDelays
 }
 
 export type MemoStoreHandlers = {
@@ -38,6 +45,7 @@ export type MemoStoreHandlers = {
 
 const BATCH_SIZE = 100
 const DEFAULT_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000]
+const DEFAULT_BODY_DELAYS_MS: BodyStoreDelays = { send: 1000, sendAtMost: 5000, settle: 6000, version: 120_000 }
 const MS_PER_SECOND = 1000
 const CURSOR_EXPIRED_CODE = 'MEMO_CURSOR_EXPIRED'
 const REFUSED_STATUSES: readonly number[] = [
@@ -49,13 +57,33 @@ const REFUSED_STATUSES: readonly number[] = [
 
 export const INITIAL_MEMO_STATE: MemoState = { status: 'loading', isComplete: false, pages: new Map(), waitingCount: 0, connection: 'online' }
 
+/** `everything` also reads what is new. `bodies` only sends what was written, because that happens every few seconds while the user writes. */
+type SyncScope = 'bodies' | 'everything'
+
+const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>): MemoPageMap => {
+    const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet }]) => {
+        const page = pages.get(pageId)
+        return page === undefined ? [] : [{ ...page, snippet, updatedAt: changedAt > page.updatedAt ? changedAt : page.updatedAt }]
+    })
+    return drafted.length === 0 ? pages : new Map([...pages, ...drafted.map((page) => [page.id, page] as const)])
+}
+
 const toPageMap = (pages: readonly MemoPage[]): MemoPageMap => new Map(pages.map((page) => [page.id, page]))
 
 /**
- * Keeps the tree of memos of one user. What is changed shows at once, is stored on this device and goes to the hub as soon as it can be reached.
+ * Keeps the memos of one user. What is changed shows at once, is stored on this device and goes to the hub as soon as it can be reached.
  * The pages of the hub and the waiting changes are kept apart, so that an answer never takes back what the user has done in the meantime.
  */
-export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch, retryDelaysMs = DEFAULT_RETRY_DELAYS_MS }: MemoStoreOptions) => {
+export const createMemoStore = ({
+    api,
+    bodyApi,
+    openDatabase,
+    runExclusively,
+    tabs,
+    watch,
+    retryDelaysMs = DEFAULT_RETRY_DELAYS_MS,
+    bodyDelaysMs = DEFAULT_BODY_DELAYS_MS,
+}: MemoStoreOptions) => {
     const listeners = new Set<() => void>()
     const unstoredIds = new Set<string>()
     const store: {
@@ -66,7 +94,7 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
         database: Promise<MemoDatabase> | null
         storing: Promise<unknown>
         syncing: Promise<void> | null
-        isSyncNeeded: boolean
+        neededScope: SyncScope | null
         handlers: MemoStoreHandlers | null
         failureCount: number
         retryTimer: ReturnType<typeof setTimeout> | undefined
@@ -78,14 +106,19 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
         database: null,
         storing: Promise.resolve(),
         syncing: null,
-        isSyncNeeded: false,
+        neededScope: null,
         handlers: null,
         failureCount: 0,
         retryTimer: undefined,
     }
 
     const show = (changes: Partial<Pick<MemoState, 'status' | 'isComplete' | 'connection'>> = {}) => {
-        store.state = { ...store.state, ...changes, pages: applyOperations(store.confirmed, store.queue), waitingCount: store.queue.length }
+        store.state = {
+            ...store.state,
+            ...changes,
+            pages: applyDrafts(applyOperations(store.confirmed, store.queue), bodies.getDrafts()),
+            waitingCount: store.queue.length + bodies.getWaitingCount(),
+        }
         listeners.forEach((listener) => listener())
     }
 
@@ -99,6 +132,17 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
         store.storing = result
         return result
     }
+
+    const bodies = createBodyStore({
+        api: bodyApi,
+        withDatabase,
+        delays: bodyDelaysMs,
+        getRevision: (pageId) => store.confirmed.get(pageId)?.documentRevision ?? 0,
+        sync: (scope) => sync(scope),
+        tellTabs: (pageId, update) => tabs.notify({ type: 'edit', pageId, update }),
+        onDraftsChange: () => show(),
+        onRefused: (codes) => store.handlers?.onRefused(codes),
+    })
 
     const readStored = () =>
         withDatabase(async (database) => {
@@ -124,7 +168,7 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
             store.queue = store.queue.filter(({ id }) => !commit.doneIds.includes(id))
         }
         show({ status: 'ready', isComplete: commit.cursor !== null })
-        if (commit.pages.length + commit.deletedPageIds.length + commit.doneIds.length > 0) tabs.notify()
+        if (commit.pages.length + commit.deletedPageIds.length + commit.doneIds.length > 0) tabs.notify({ type: 'stored' })
     }
 
     const showOverview = async () => {
@@ -171,12 +215,18 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
         await readNext(firstCursor)
     }
 
-    const exchange = async () => {
+    const sendBodies = async () => {
+        if (await bodies.sendAll()) tabs.notify({ type: 'stored' })
+    }
+
+    const exchange = async (scope: SyncScope) => {
         const { queue: storedQueue, cursor } = await withDatabase((database) => database.readProgress())
         const queue = sortQueue([...storedQueue, ...store.queue.filter(({ id }) => unstoredIds.has(id))])
+        if (scope === 'bodies' && queue.length === 0) return sendBodies()
         if (cursor === null && store.confirmed.size === 0) await showOverview()
 
         const outcomes = await send(queue)
+        await sendBodies()
         const doneIds = outcomes.map(({ id }) => id)
         try {
             await readChanges(cursor, doneIds)
@@ -184,6 +234,8 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
             if (!isApiError(error) || error.code !== CURSOR_EXPIRED_CODE) throw error
             await readChanges(null, doneIds)
         }
+
+        await bodies.catchUp()
 
         const refusedCodes = outcomes.flatMap((outcome) => (outcome.status === 'rejected' ? [outcome.error.code] : []))
         if (refusedCodes.length > 0) store.handlers?.onRefused(refusedCodes)
@@ -211,22 +263,23 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
     }
 
     const syncUntilDone = async (): Promise<void> => {
-        store.isSyncNeeded = false
+        const scope = store.neededScope ?? 'everything'
+        store.neededScope = null
         clearTimeout(store.retryTimer)
         try {
-            await runExclusively(exchange)
+            await runExclusively(() => exchange(scope))
         } catch (error) {
             if (store.handlers !== null) handleFailure(error)
             return
         }
         store.failureCount = 0
         if (store.state.connection !== 'online') show({ connection: 'online' })
-        if (store.isSyncNeeded && store.handlers !== null) await syncUntilDone()
+        if (store.neededScope !== null && store.handlers !== null) await syncUntilDone()
     }
 
     /** Sends the waiting changes and reads what is new. A call while it runs makes it go around once more. */
-    const sync = () => {
-        store.isSyncNeeded = true
+    const sync = (scope: SyncScope = 'everything') => {
+        store.neededScope = store.neededScope === 'everything' ? store.neededScope : scope
         if (store.handlers === null) return Promise.resolve()
 
         store.syncing ??= syncUntilDone().finally(() => {
@@ -251,7 +304,7 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
                     await database.enqueue(added)
                     added.forEach(({ id }) => unstoredIds.delete(id))
                 })
-                tabs.notify()
+                tabs.notify({ type: 'stored' })
             } catch (error) {
                 console.error('[memo] 바꾼 것을 기기에 저장하지 못했다', error)
             }
@@ -263,11 +316,18 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
     /** Begins to read and to listen. Returns what ends it. */
     const start = (handlers: MemoStoreHandlers) => {
         store.handlers = handlers
-        const stopListening = tabs.listen(() => void readStored())
-        const stopWatching = watch(() => void sync())
+        const readTabs = async () => {
+            await readStored()
+            await bodies.readStored()
+        }
+        const stopListening = tabs.listen((message) => {
+            if (message.type === 'edit') bodies.receiveEdit(message.pageId, message.update)
+            else void readTabs()
+        })
+        const stopWatching = watch({ onWake: () => void sync(), onHide: () => void bodies.leaveVersions() })
         const begin = async () => {
             try {
-                await readStored()
+                await readTabs()
             } catch (error) {
                 console.error('[memo] 기기에 저장한 메모를 읽지 못했다', error)
             }
@@ -280,6 +340,7 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
             clearTimeout(store.retryTimer)
             stopListening()
             stopWatching()
+            bodies.stop()
         }
     }
 
@@ -294,6 +355,7 @@ export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch
         start,
         sync,
         change,
+        bodies,
         /** Deletes what this device has of the user, for the sign-out. */
         forget: () => withDatabase((database) => database.destroy()),
     }

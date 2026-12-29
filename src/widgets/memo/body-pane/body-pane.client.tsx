@@ -1,8 +1,10 @@
 'use client'
 
+import type { Editor } from '@tiptap/core'
 import { ArchiveRestore, Ellipsis, FileText, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { FC, ReactNode } from 'react'
+import dynamic from 'next/dynamic'
+import { type FC, type MouseEvent, type ReactNode, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { listWayUp } from '@entities/memo/page/page-tree'
@@ -22,14 +24,25 @@ import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
-import { MemoBlocks } from '@widgets/memo/body-pane/memo-blocks.client'
+import { MemoBody } from '@widgets/memo/body-pane/memo-body.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 
 type BodyPaneProps = { view: MemoListView; pageId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
 
+const ToolbarSpace: FC = () => <div className='h-9 shrink-0 border-b border-border bg-muted/30' />
+
+const BodyToolbar = dynamic(() => import('@features/memo/body-editor/body-toolbar').then((module) => module.BodyToolbar), {
+    loading: () => <ToolbarSpace />,
+})
+const BodyKeyboardBar = dynamic(() => import('@features/memo/body-editor/body-keyboard-bar').then((module) => module.BodyKeyboardBar))
+const BodyCount = dynamic(() => import('@features/memo/body-editor/body-count').then((module) => module.BodyCount))
+
 /** The memo that is open, or a word on why there is none. */
 export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
+    const [editor, setEditor] = useState<Editor | null>(null)
+    const [isLinkOpen, setIsLinkOpen] = useState(false)
+
     const t = useTranslations('memo')
     const { status, isComplete, pages } = useMemoState()
     const { rename, toggleFavorite, restore } = useMemoCommands()
@@ -63,6 +76,17 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
     const isFavorite = page.favoritePosition !== null
     const canEdit = !isTrashed && !page.isReadOnly
 
+    const toolProps = { isLinkOpen, onLinkOpenChange: setIsLinkOpen }
+
+    /** A press below the text goes on writing at its end. */
+    const handleSpacePress = (event: MouseEvent<HTMLElement>) => {
+        if (event.target !== event.currentTarget || editor === null || !editor.isEditable) return
+        event.preventDefault()
+        const last = editor.state.doc.lastChild
+        if (last?.type.name === 'paragraph') editor.commands.focus('end')
+        else editor.chain().insertContentAt(editor.state.doc.content.size, { type: 'paragraph' }).focus('end').run()
+    }
+
     const toCrumb = (crumb: MemoPage) => ({
         label: getName(crumb),
         href: crumb.kind === 'folder' ? createListHref({ type: 'folder', folderId: crumb.id }) : createPageHref(crumb.id, view),
@@ -76,6 +100,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
             label={t('bodyLabel')}
             lead={lead}
             scrollKey={page.id}
+            toolbar={
+                canEdit ? (
+                    <div className='max-md:hidden'>{editor === null ? <ToolbarSpace /> : <BodyToolbar editor={editor} {...toolProps} />}</div>
+                ) : null
+            }
+            phoneBar={canEdit && editor !== null ? <BodyKeyboardBar editor={editor} {...toolProps} /> : null}
             trail={
                 <PageBarTrail label={t('bodyLabel')} items={[...crumbs, { label: getName(page) }]} linkComponent={MemoLink} className='max-md:flex' />
             }
@@ -103,12 +133,15 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
                 )
             }
             status={
-                <p className='flex min-w-0 items-center gap-1.5 truncate text-2xs leading-normal text-muted-foreground'>
-                    {t('lastEdited')}
-                    <MemoTime value={page.updatedAt} today={today} />
-                </p>
+                <>
+                    {editor === null ? null : <BodyCount editor={editor} />}
+                    <p className='flex min-w-0 items-center gap-1.5 truncate text-2xs leading-normal text-muted-foreground'>
+                        {t('lastEdited')}
+                        <MemoTime value={page.updatedAt} today={today} />
+                    </p>
+                </>
             }>
-            <article className='mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
+            <article onMouseDown={handleSpacePress} className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
                 <header className='flex flex-col gap-2'>
                     {canEdit ? (
                         <TitleField
@@ -118,13 +151,14 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
                             placeholder={t('nameless')}
                             isNew={page.seq === 0 && page.title === ''}
                             onSave={(title) => rename(page, title)}
+                            onEnter={() => editor?.commands.focus('start')}
                         />
                     ) : (
                         <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{getName(page)}</h1>
                     )}
-                    <p className='text-2xs leading-normal text-muted-foreground'>{t(isTrashed ? 'trashNotice' : 'bodyReadOnly')}</p>
+                    {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
                 </header>
-                <MemoBlocks page={page} />
+                <MemoBody key={page.id} page={page} isEditable={canEdit} onEditorChange={setEditor} onLinkRequest={() => setIsLinkOpen(true)} />
             </article>
         </MemoPane>
     )

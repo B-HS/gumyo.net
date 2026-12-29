@@ -1,16 +1,17 @@
+import { bodyApi } from '@entities/memo/body/body.api'
 import { openIndexedMemoDatabase } from '@entities/memo/sync/indexed-memo-database'
 import { memoApi } from '@entities/memo/sync/memo.api'
-import { createMemoStore, type MemoStoreOptions } from '@entities/memo/sync/memo-store'
+import { createMemoStore, type MemoStoreOptions, type TabMessage } from '@entities/memo/sync/memo-store'
 import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-database'
 
 const createTabs = (name: string): MemoStoreOptions['tabs'] => {
     const channels = new Set<BroadcastChannel>()
 
     return {
-        notify: () => channels.forEach((channel) => channel.postMessage(null)),
-        listen: (onStored) => {
+        notify: (message) => channels.forEach((channel) => channel.postMessage(message)),
+        listen: (onMessage) => {
             const channel = new BroadcastChannel(name)
-            channel.onmessage = onStored
+            channel.onmessage = ({ data }: MessageEvent<TabMessage>) => onMessage(data)
             channels.add(channel)
             return () => {
                 channels.delete(channel)
@@ -20,9 +21,10 @@ const createTabs = (name: string): MemoStoreOptions['tabs'] => {
     }
 }
 
-const watchReturn = (onWake: () => void) => {
+const watchPage: MemoStoreOptions['watch'] = ({ onWake, onHide }) => {
     const handleVisibilityChange = () => {
         if (document.visibilityState === 'visible') onWake()
+        else onHide()
     }
 
     window.addEventListener('online', onWake)
@@ -39,8 +41,9 @@ export const createBrowserMemoStore = (userId: string) => {
 
     return createMemoStore({
         api: memoApi,
+        bodyApi,
         tabs: createTabs(name),
-        watch: watchReturn,
+        watch: watchPage,
         openDatabase: async () => {
             try {
                 return await openIndexedMemoDatabase(name)

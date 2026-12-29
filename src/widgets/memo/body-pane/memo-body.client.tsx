@@ -1,0 +1,89 @@
+'use client'
+
+import type { Editor } from '@tiptap/core'
+import { useTranslations } from 'next-intl'
+import dynamic from 'next/dynamic'
+import type { FC } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@sharpening/core/components/button'
+import type { MemoPage } from '@entities/memo/page/page.schema'
+import { BodyNotice } from '@features/memo/body-notice/body-notice'
+import { useMemoBody } from '@features/memo/memo-store/use-memo-body'
+import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { ListSkeleton } from '@shared/ui/list-skeleton'
+import { LoadError } from '@shared/ui/load-error'
+import { MemoBlocks } from '@widgets/memo/body-pane/memo-blocks.client'
+
+type MemoBodyProps = { page: MemoPage; isEditable: boolean; onEditorChange: (editor: Editor | null) => void; onLinkRequest: () => void }
+
+const SKELETON_COUNT = 4
+const TOO_LARGE_CODE = 'MEMO_DOCUMENT_TOO_LARGE'
+
+const BodySkeleton: FC = () => {
+    const t = useTranslations('memo')
+    return <ListSkeleton label={t('bodyLabel')} count={SKELETON_COUNT} />
+}
+
+const BodyEditor = dynamic(() => import('@features/memo/body-editor/body-editor').then((module) => module.BodyEditor), {
+    ssr: false,
+    loading: () => <BodySkeleton />,
+})
+
+/** The text of a memo in the editor, or a word on why it is not there. */
+export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, onLinkRequest }) => {
+    const t = useTranslations('memo')
+    const { bodies, sync } = useMemoStore()
+    const { status, document, refusal } = useMemoBody(page.id)
+
+    const handleDiscard = async () => {
+        await bodies.discard(page.id)
+        toast(t('bodyDiscarded'))
+    }
+
+    if (status === 'outdated')
+        return (
+            <>
+                <BodyNotice text={t('bodyOutdated')}>
+                    <Button type='button' size='sm' variant='outline' onClick={() => window.location.reload()}>
+                        {t('bodyReload')}
+                    </Button>
+                </BodyNotice>
+                <MemoBlocks page={page} />
+            </>
+        )
+    if (status === 'missing')
+        return (
+            <LoadError
+                title={t('bodyMissingTitle')}
+                description={t('bodyMissingDescription')}
+                retryLabel={t('retry')}
+                onRetry={() => sync()}
+                className='p-0'
+            />
+        )
+    if (status === 'loading' || document === null) return <BodySkeleton />
+
+    return (
+        <>
+            {refusal === null ? null : (
+                <BodyNotice text={t(refusal === TOO_LARGE_CODE ? 'bodyRefusedLarge' : 'bodyRefused')}>
+                    <Button type='button' size='sm' variant='outline' onClick={() => void bodies.retry(page.id)}>
+                        {t('retry')}
+                    </Button>
+                    <Button type='button' size='sm' variant='ghost' onClick={() => void handleDiscard()}>
+                        {t('bodyDiscard')}
+                    </Button>
+                </BodyNotice>
+            )}
+            <BodyEditor
+                key={document.guid}
+                document={document}
+                label={t('bodyLabel')}
+                isEditable={isEditable && refusal === null}
+                onEditorChange={onEditorChange}
+                onHoldChange={(isHeld) => bodies.setHeld(page.id, isHeld)}
+                onLinkRequest={onLinkRequest}
+            />
+        </>
+    )
+}

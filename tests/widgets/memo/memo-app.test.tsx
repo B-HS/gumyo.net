@@ -37,12 +37,8 @@ const PAGES = [
     createMemoPage({ id: 'deploy', title: '배포 순서', parentId: 'server', isPinned: true, updatedAt: '2026-01-02T00:00:00.000Z' }),
     createMemoPage({ id: 'shopping', title: '장보기', parentId: 'notes', updatedAt: NOW }),
 ]
-const BLOCKS = {
-    weekly: [
-        { id: 'b1', parentId: null, type: 'heading', text: '할 일', props: { level: 1 } },
-        { id: 'b2', parentId: null, type: 'taskItem', text: '초안 쓰기', isChecked: true, props: {} },
-        { id: 'b3', parentId: null, type: 'image', text: '', props: {} },
-    ],
+const BODIES = {
+    weekly: [{ type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: '할 일' }] }],
 }
 
 const list = () => screen.getByRole('region', { name: '메모 목록' })
@@ -61,7 +57,7 @@ const folderRow = (name: RegExp) => within(screen.getAllByRole('tree')[0]).getBy
 
 const start = async (path = '/app') => {
     window.history.replaceState(null, '', path)
-    const hub = setUpFakeMemoHub({ pages: PAGES, blocks: BLOCKS })
+    const hub = setUpFakeMemoHub({ pages: PAGES, bodies: BODIES })
     const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
     render(
         <Wrapper>
@@ -120,15 +116,13 @@ describe('목록', () => {
 })
 
 describe('메모', () => {
-    test('누르면 본문을 받아 보이고, 아직 그리지 못하는 블록은 그렇다고 적는다', async () => {
+    test('누르면 본문을 받아 보인다', async () => {
         await start('/app/f/work')
         await waitFor(() => expect(listTitles()).toHaveLength(2))
         await press(within(list()).getByRole('link', { name: /주간 회의록/ }))
 
         expect(window.location.pathname + window.location.search).toBe('/app/p/weekly?in=work')
         expect(await within(body()).findByRole('heading', { name: '할 일' })).toBeDefined()
-        expect(within(body()).getByRole('checkbox', { name: '끝냄: 초안 쓰기' }).getAttribute('aria-checked')).toBe('true')
-        expect(within(body()).getByText('아직 보여 주지 못하는 내용입니다')).toBeDefined()
         expect(document.title).toBe('주간 회의록 | Memo')
     })
 

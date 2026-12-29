@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import type { BodyApi } from '@entities/memo/body/body.api'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { MemoApi } from '@entities/memo/sync/memo.api'
 import { createMemoStore, type MemoStoreHandlers, type MemoStoreOptions } from '@entities/memo/sync/memo-store'
@@ -12,6 +13,7 @@ type Changes = Awaited<ReturnType<MemoApi['readChanges']>>
 const NOTES = createMemoFolder({ id: 'notes', systemName: 'notes' })
 const PLAN = createMemoPage({ id: 'plan', parentId: 'notes', title: '계획' })
 const RETRY_MS = 5
+const EMPTY_UPDATE = new Uint8Array([0, 0])
 
 const createChanges = (changes: Partial<Changes> = {}): Changes => ({ pages: [], deleted: [], nextCursor: '1', hasMore: false, ...changes })
 
@@ -43,12 +45,18 @@ const setUp = ({
     const onRefused = mock<MemoStoreHandlers['onRefused']>()
     const onSignedOut = mock<MemoStoreHandlers['onSignedOut']>()
     const notify = mock()
+    const bodyApi: BodyApi = {
+        read: mock<BodyApi['read']>(async () => ({ revision: 0, schemaVersion: 1, update: EMPTY_UPDATE, stateVector: new Uint8Array([0]) })),
+        add: mock<BodyApi['add']>(async () => ({ revision: 1 })),
+        leaveVersion: mock<BodyApi['leaveVersion']>(async () => null),
+    }
     const store = createMemoStore({
         api,
+        bodyApi,
         openDatabase: async () => database,
         runExclusively: (task) => task(),
         tabs: { notify, listen: () => () => undefined },
-        watch: (onWake) => {
+        watch: ({ onWake }) => {
             wake.call = onWake
             return () => undefined
         },
