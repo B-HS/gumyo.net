@@ -1,6 +1,7 @@
 import type { MemoFile } from '@entities/memo/file/file.schema'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import type { MemoVersion } from '@entities/memo/history/history.schema'
+import type { Webhook } from '@entities/memo/webhook/webhook.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { SharedNote } from '@shared/memo/lib/quick-note-address'
 
@@ -14,6 +15,10 @@ export type MemoDialog =
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
     | { type: 'publish'; page: MemoPage }
+    /** `null` is for a new one. */
+    | { type: 'webhook'; webhook: Webhook | null }
+    | { type: 'renew-webhook-secret'; webhook: Webhook }
+    | { type: 'remove-webhook'; webhook: Webhook }
     | { type: 'search' }
     | { type: 'quick-note'; note: SharedNote }
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }

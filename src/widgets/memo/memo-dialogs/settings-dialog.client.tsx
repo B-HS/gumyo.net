@@ -2,10 +2,13 @@
 
 import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
+import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import { MEMO_SORT_FIELDS, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
+import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useMemoSettings } from '@features/memo/memo-store/use-memo-settings'
+import { WEBHOOKS_PATH } from '@shared/memo/constants/site'
 import { FormField } from '@shared/ui/form-field'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
@@ -16,6 +19,11 @@ export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = (
     const t = useTranslations('memo')
     const { settings } = useMemoState()
     const { changeSettings } = useMemoSettings()
+
+    const handleWebhooksOpen = () => {
+        onOpenChange(false)
+        openHref(WEBHOOKS_PATH)
+    }
 
     return (
         <Dialog open onOpenChange={onOpenChange}>
@@ -63,6 +71,23 @@ export const SettingsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }> = (
                             isFullWidth
                         />
                     </FormField>
+                    <div className='flex items-center justify-between gap-4'>
+                        <div className='flex min-w-0 flex-col gap-1'>
+                            <p className='text-xs leading-4 font-medium'>{t('webhooks')}</p>
+                            <p id={`${id}-webhooks`} className='text-xs leading-relaxed text-muted-foreground'>
+                                {t('settingsWebhooksHint')}
+                            </p>
+                        </div>
+                        <Button
+                            type='button'
+                            variant='outline'
+                            size='sm'
+                            aria-describedby={`${id}-webhooks`}
+                            onClick={handleWebhooksOpen}
+                            className='shrink-0'>
+                            {t('settingsWebhooksOpen')}
+                        </Button>
+                    </div>
                 </div>
             </DialogContent>
         </Dialog>

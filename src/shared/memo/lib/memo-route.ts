@@ -1,4 +1,4 @@
-import { APP_PATH, QUICK_NOTE_PATH } from '@shared/memo/constants/site'
+import { APP_PATH, QUICK_NOTE_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
 
 /** `names` are the tags that a memo must have, or one of them with `isAny`. Without any name every memo with a tag is in the list. */
 export type MemoTagsView = { type: 'tags'; names: readonly string[]; excluded: readonly string[]; isAny: boolean }
@@ -17,7 +17,10 @@ export type MemoListView = MemoPagesView | MemoFilesView
  * `history` is `null` for the memo itself, the id of a version of it, `HISTORY_NOW`, or empty for the list of what was done.
  */
 export type MemoRoute =
-    { type: 'home' } | { type: 'list'; view: MemoListView } | { type: 'page'; pageId: string; view: MemoListView | null; history: string | null }
+    | { type: 'home' }
+    | { type: 'webhooks'; webhookId: string | null }
+    | { type: 'list'; view: MemoListView }
+    | { type: 'page'; pageId: string; view: MemoListView | null; history: string | null }
 
 const VIEW_PARAM = 'in'
 const HISTORY_PARAM = 'history'
@@ -81,12 +84,20 @@ const listViewEntries = (view: MemoListView) => {
 
 const createQuery = (entries: string[][]) => (entries.length === 0 ? '' : `?${new URLSearchParams(entries).toString()}`)
 
+const parseWebhooksRoute = (pathname: string): MemoRoute | null => {
+    if (pathname === WEBHOOKS_PATH) return { type: 'webhooks', webhookId: null }
+    const webhookId = parseId(pathname.slice(WEBHOOKS_PATH.length + 1))
+    return webhookId === null ? null : { type: 'webhooks', webhookId }
+}
+
 /** Reads an address below `/app`, or returns `null` for one that the app does not have. */
 export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute | null => {
     if (pathname === APP_PATH) return { type: 'home' }
     if (!pathname.startsWith(`${APP_PATH}/`)) return null
 
     if (pathname === QUICK_NOTE_PATH) return { type: 'home' }
+    if (pathname === WEBHOOKS_PATH || pathname.startsWith(`${WEBHOOKS_PATH}/`)) return parseWebhooksRoute(pathname)
+
     const [segment, id, ...rest] = pathname.slice(APP_PATH.length + 1).split('/')
     if (rest.length > 0) return null
     if (id === undefined && segment === TAGS_SEGMENT) return { type: 'list', view: parseTagsView(search) }
@@ -111,6 +122,8 @@ export const createPageHref = (pageId: string, view: MemoListView, history: stri
         ...(history === null ? [] : [[HISTORY_PARAM, history]]),
     ])}`
 }
+
+export const createWebhookHref = (webhookId: string) => `${WEBHOOKS_PATH}/${webhookId}`
 
 /** A memo at one of its files. */
 export const createFileHref = (pageId: string, view: MemoListView, fileId: string) =>
