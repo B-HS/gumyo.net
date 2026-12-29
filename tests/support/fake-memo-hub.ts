@@ -6,6 +6,7 @@ import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-docume
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
+import { DEFAULT_MEMO_SETTINGS, type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
 import { listTags } from '@entities/memo/tag/tag-list'
 import type { MemoOperation } from '@entities/memo/sync/operation.type'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
@@ -65,6 +66,8 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
 
     const versions: string[] = []
     const searches: unknown[] = []
+    const settingsChanges: unknown[] = []
+    const settings: { value: MemoSettings } = { value: DEFAULT_MEMO_SETTINGS }
     const tagChanges: unknown[] = []
 
     const getDocument = (pageId: string) => {
@@ -105,6 +108,11 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
                 return page.kind === 'page' && text.includes(readText(body)) ? [{ ...page, excerpt: text }] : []
             })
             return createDataResponse({ items, nextCursor: null })
+        }
+        if (pathname === '/api/memo/settings') {
+            settingsChanges.push(body)
+            settings.value = memoSettingsSchema.parse(Object.assign({}, settings.value, body))
+            return createDataResponse(settings.value)
         }
         if (pathname === '/api/memo/tags') return createDataResponse(listTags(hub.pages).map(({ name }) => ({ id: `id-${name}`, name })))
         if (pathname.startsWith('/api/memo/tags/')) {
@@ -153,6 +161,7 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
         sent,
         versions,
         searches,
+        settingsChanges,
         tagChanges,
         getPage: (id: string) => hub.pages.get(id),
         /** The body as the editor would read it. */

@@ -1,0 +1,18 @@
+import { z } from 'zod'
+
+export const WEEK_STARTS = ['sunday', 'monday'] as const
+export const MEMO_SORT_FIELDS = ['editedAt', 'createdAt', 'title'] as const
+
+/** What the user has chosen for all memos. `client` belongs to the apps, which share it. */
+export const memoSettingsSchema = z.object({
+    weekStartsOn: z.enum(WEEK_STARTS).catch('sunday'),
+    defaultSort: z.enum(MEMO_SORT_FIELDS).catch('editedAt'),
+    client: z.looseObject({ groupsLists: z.boolean().optional().catch(undefined) }).catch({}),
+})
+
+export type MemoSettings = z.infer<typeof memoSettingsSchema>
+export type WeekStart = (typeof WEEK_STARTS)[number]
+export type MemoSortField = (typeof MEMO_SORT_FIELDS)[number]
+
+/** Before the user has chosen anything, the hub sends no settings. */
+export const DEFAULT_MEMO_SETTINGS: MemoSettings = { weekStartsOn: 'sunday', defaultSort: 'editedAt', client: {} }

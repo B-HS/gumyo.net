@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { groupPagesByDate, limitSections, listFavorites, listPages } from '@entities/memo/page/page-list'
+import { createSort } from '@entities/memo/page/page-order'
+import { groupPages, limitSections, listFavorites, listPages } from '@entities/memo/page/page-list'
 import { createMemoFolder, createMemoPage, createMemoPageMap } from '@tests/support/create-memo-page'
 
 const TRASHED_AT = '2026-12-28T00:00:00.000Z'
@@ -30,7 +31,7 @@ test('lists no favorite that is in the trash', () => {
     expect(listFavorites(pages).map(({ id }) => id)).toEqual(['second'])
 })
 
-describe('groupPagesByDate', () => {
+describe('groupPages', () => {
     const dated = [
         createMemoPage({ id: 'today', updatedAt: '2026-12-29T03:00:00.000Z' }),
         createMemoPage({ id: 'yesterday', updatedAt: '2026-12-28T03:00:00.000Z' }),
@@ -40,7 +41,7 @@ describe('groupPagesByDate', () => {
         createMemoPage({ id: 'october', updatedAt: '2026-10-10T12:00:00.000Z' }),
         createMemoPage({ id: 'last-year', updatedAt: '2025-12-29T12:00:00.000Z' }),
     ]
-    const sections = groupPagesByDate(dated, '2026-12-29')
+    const sections = groupPages(dated, '2026-12-29', { sort: createSort('editedAt'), isGrouped: true })
 
     test('puts the pinned pages first and names the months of this year', () => {
         expect(sections.map(({ key }) => key)).toEqual(['pinned', 'today', 'yesterday', 'week', 'month', 'month:2026-10', 'year:2025'])

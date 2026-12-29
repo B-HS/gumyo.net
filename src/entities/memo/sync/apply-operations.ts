@@ -5,10 +5,15 @@ import type { MemoOperation, QueuedOperation } from '@entities/memo/sync/operati
 
 type Create = Extract<MemoOperation, { type: 'page.create' }>
 
-const createPage = ({ page: { parentId = null, position = createPositionAfter(null), ...page } }: Create, changedAt: string): MemoPage => ({
+const createPage = (
+    { page: { parentId = null, position = createPositionAfter(null), filter = null, ...page } }: Create,
+    changedAt: string,
+): MemoPage => ({
     ...page,
     parentId,
     position,
+    filter,
+    style: null,
     systemName: null,
     favoritePosition: null,
     isPinned: false,

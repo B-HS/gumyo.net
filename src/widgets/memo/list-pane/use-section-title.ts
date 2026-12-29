@@ -15,6 +15,8 @@ export const useSectionTitle = () => {
         switch (key) {
             case 'pinned':
                 return t('pinned')
+            case 'others':
+                return t('sectionOthers')
             case 'today':
                 return t('sectionToday')
             case 'yesterday':

@@ -1,12 +1,12 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { FileText, Folder, FolderPlus, Search, SquarePen, Trash2 } from 'lucide-react'
+import { FileText, Folder, FolderPlus, Search, SlidersHorizontal, SquarePen, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@sharpening/core/components/dialog'
 import { Kbd } from '@sharpening/core/components/kbd'
-import type { MemoCondition } from '@entities/memo/filter/filter'
+import type { MemoCondition } from '@entities/memo/filter/filter.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { findFolderOf } from '@entities/memo/page/page-tree'
 import { parseSearch } from '@entities/memo/search/parse-search'
@@ -23,6 +23,7 @@ import { useIsMacPlatform } from '@shared/hooks/use-is-mac-platform'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
 import { useToday } from '@shared/hooks/use-today'
 import { isConfirmEnter } from '@shared/lib/keyboard'
+import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createListHref, createPageHref } from '@shared/memo/lib/memo-route'
 import { ConditionBar } from '@shared/ui/condition-bar'
 import { CountText } from '@shared/ui/count-text'
@@ -35,6 +36,9 @@ type SearchCommandEntry = { id: string; label: string; icon: ReactNode; shortcut
 const QUERY_DELAY_MS = 250
 const RECENT_COUNT = 10
 const NEW_MEMO_ID = 'create-memo'
+const SMART_FOLDER_ID = 'smart-folder'
+/** They take what was typed, so they stay whatever it is. */
+const FIXED_COMMANDS: readonly string[] = [NEW_MEMO_ID, SMART_FOLDER_ID]
 const NEW_MEMO_KEY = 'n'
 const NEW_MEMO_SHORTCUT = { mac: '⌥N', others: 'Alt+N' } as const
 
@@ -56,7 +60,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
     const [activeIndex, setActiveIndex] = useState(0)
 
     const t = useTranslations('memo')
-    const { pages, connection } = useMemoState()
+    const { pages, connection, settings } = useMemoState()
     const { createMemo } = useMemoCommands()
     const getName = usePageName()
     const getConditionLabel = useConditionLabel()
@@ -65,6 +69,10 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
 
     const { words, phrases } = parseSearch(text, today, keptTexts)
     const conditions = phrases.map(({ condition }) => condition)
+    const textConditions = words
+        .split(' ')
+        .filter(Boolean)
+        .map((word): MemoCondition => ({ field: 'text', operator: 'contains', value: word }))
     const isEmpty = words === '' && conditions.length === 0
     const request = useDebounce(JSON.stringify({ words, conditions }), QUERY_DELAY_MS)
     const asked: { words: string; conditions: readonly MemoCondition[] } = JSON.parse(request)
@@ -73,7 +81,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
         enabled: connection === 'online' && (asked.words !== '' || asked.conditions.length > 0),
     })
 
-    const local = searchPages(pages, { words, conditions, today, getName })
+    const local = searchPages(pages, { words, conditions, calendar: { today, weekStartsOn: settings.weekStartsOn }, getName })
     const isAnswered = data !== undefined && request === JSON.stringify({ words, conditions })
     const found = isAnswered && !isEmpty ? data.items : []
     const foundIds = new Set(found.map(({ id }) => id))
@@ -93,11 +101,22 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
             shortcut: isMac ? NEW_MEMO_SHORTCUT.mac : NEW_MEMO_SHORTCUT.others,
             run: () => openHref(createPageHref(createMemo(null, words), { type: 'all' })),
         },
+        {
+            id: SMART_FOLDER_ID,
+            label: t(isEmpty ? 'smartFolderCreate' : 'smartFolderSave'),
+            icon: <SlidersHorizontal />,
+            run: () =>
+                onDialogOpen({
+                    type: 'smart-folder',
+                    folder: null,
+                    draft: { name: text.trim().slice(0, TITLE_MAX_LENGTH), filter: { match: 'all', conditions: [...conditions, ...textConditions] } },
+                }),
+        },
         { id: 'create-folder', label: t('createFolder'), icon: <FolderPlus />, run: () => onDialogOpen({ type: 'create-folder', parentId: null }) },
         { id: 'all', label: t('allMemos'), icon: <FileText />, run: () => openHref(createListHref({ type: 'all' })) },
         { id: 'trash', label: t('trash'), icon: <Trash2 />, run: () => openHref(createListHref({ type: 'trash' })) },
     ]
-    const commands = allCommands.filter(({ id, label }) => id === NEW_MEMO_ID || label.toLowerCase().includes(words.toLowerCase()))
+    const commands = allCommands.filter(({ id, label }) => FIXED_COMMANDS.includes(id) || label.toLowerCase().includes(words.toLowerCase()))
 
     const openPage = (page: MemoPage) => {
         const folder = findFolderOf(pages, page)

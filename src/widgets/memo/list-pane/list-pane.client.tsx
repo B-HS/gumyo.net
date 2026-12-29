@@ -1,11 +1,13 @@
 'use client'
 
-import { Ellipsis, FileText, Hash, SquarePen, Trash2 } from 'lucide-react'
+import { Ellipsis, FileText, Hash, SlidersHorizontal, SquarePen, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
-import { groupPagesByDate, limitSections, listPages } from '@entities/memo/page/page-list'
+import { groupPages, limitSections, listPages } from '@entities/memo/page/page-list'
+import { getListOrder, getSortedTime, sortPages } from '@entities/memo/page/page-order'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { isFolder, isListed } from '@entities/memo/page/page-tree'
+import { isListed, isSmartFolder } from '@entities/memo/page/page-tree'
+import { createTagsFilter } from '@entities/memo/tag/tag-filter'
 import { listTags } from '@entities/memo/tag/tag-list'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -14,6 +16,7 @@ import { MemoListRow } from '@features/memo/memo-list-row/memo-list-row'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { useSmartPages } from '@features/memo/smart-folder/use-smart-pages'
 import { TagFilter } from '@features/memo/tag-filter/tag-filter'
 import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
@@ -29,6 +32,7 @@ import { LoadError } from '@shared/ui/load-error'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
 import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
+import { ListOrderMenu } from '@widgets/memo/list-pane/list-order-menu'
 import { useSectionTitle } from '@widgets/memo/list-pane/use-section-title'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
@@ -38,16 +42,16 @@ type ListPaneProps = { view: MemoListView; selectedId: string | null; onDialogOp
 const ROWS_STEP = 60
 const SKELETON_COUNT = 8
 
-/** The memos of a folder, of all folders or of the trash. Give it the list as `key`, so that a new one starts at its top. */
+/** The memos of a folder or a smart folder, of some tags, of all folders or of the trash. Give it the list as `key`, so that a new one starts at its top. */
 export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) => {
     const [limit, setLimit] = useState(ROWS_STEP)
     const [swipedId, setSwipedId] = useState<string | null>(null)
 
     const t = useTranslations('memo')
-    const { status, isComplete, connection, pages } = useMemoState()
+    const { status, isComplete, connection, pages, settings } = useMemoState()
     const store = useMemoStore()
     const { createMemo } = useMemoCommands()
-    const { listMemoActions, listFolderActions, listTrashActions } = usePageActions(onDialogOpen)
+    const { listMemoActions, listFolderActions, listSmartFolderActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
     const getSectionTitle = useSectionTitle()
     const getTagsTitle = useTagsTitle()
@@ -55,9 +59,12 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
 
     const isTrash = view.type === 'trash'
     const found = view.type === 'folder' ? pages.get(view.folderId) : undefined
-    const folder = found !== undefined && isFolder(found) && isListed(found) ? found : null
+    const folder = found !== undefined && found.kind !== 'page' && isListed(found) ? found : null
     const isUnknownFolder = view.type === 'folder' && folder === null
-    const memos = listPages(pages, view)
+    const isSmart = folder !== null && isSmartFolder(folder)
+    const smart = useSmartPages(folder?.filter ?? null)
+    const order = getListOrder(folder, settings)
+    const memos = isTrash ? listPages(pages, view) : sortPages(isSmart ? smart.pages : listPages(pages, view), order.sort, getName)
     const hasMore = memos.length > limit
     const sentinelRef = useLoadMoreSentinel({ isEnabled: hasMore, onLoadMore: () => setLimit(limit + ROWS_STEP) })
     const title = {
@@ -67,10 +74,26 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         tags: view.type === 'tags' ? getTagsTitle(view) : '',
     }[view.type]
 
-    const handleCreate = () => openHref(createPageHref(createMemo(folder?.id ?? null), view))
+    const handleCreate = () =>
+        isSmart ? openHref(createPageHref(createMemo(null), { type: 'all' })) : openHref(createPageHref(createMemo(folder?.id ?? null), view))
+
+    const menuLabel = isSmart ? 'smartFolderActions' : 'folderActions'
+    const listActions = () => {
+        if (folder !== null) return isSmart ? listSmartFolderActions(folder) : listFolderActions(folder)
+        if (view.type !== 'tags' || view.names.length + view.excluded.length === 0) return []
+        return [
+            {
+                key: 'save',
+                label: t('smartFolderSave'),
+                icon: <SlidersHorizontal />,
+                onSelect: () => onDialogOpen({ type: 'smart-folder', folder: null, draft: { name: title, filter: createTagsFilter(view) } }),
+            },
+        ]
+    }
 
     const getPreview = (page: MemoPage) => {
-        if (!isFolder(page)) return page.snippet || t('bodyEmpty')
+        if (page.kind === 'page') return page.snippet || t('bodyEmpty')
+        if (isSmartFolder(page)) return t('smartFolders')
         return t('countMemo', { count: [...pages.values()].filter(({ kind, trashRootId }) => kind === 'page' && trashRootId === page.id).length })
     }
 
@@ -81,7 +104,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             href={createPageHref(page.id, view)}
             title={getName(page)}
             preview={getPreview(page)}
-            time={page.trashedAt ?? page.updatedAt}
+            time={page.trashedAt ?? getSortedTime(page, order.sort)}
             today={today}
             isSelected={page.id === selectedId}
             isSwipeOpen={page.id === swipedId}
@@ -96,6 +119,11 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         if (status === 'failed')
             return <LoadError title={t('loadFailedTitle')} description={t('loadFailedDescription')} retryLabel={t('retry')} onRetry={store.sync} />
         if (isUnknownFolder) return <EmptyState title={t('folderUnknownTitle')} description={t('folderUnknownDescription')} icon={<FileText />} />
+        if (isSmart && smart.status === 'loading') return <ListSkeleton label={t('listLabel')} variant='double' count={SKELETON_COUNT} />
+        if (isSmart && smart.status === 'failed')
+            return <EmptyState title={t('smartFolderFailedTitle')} description={t('smartFolderFailedDescription')} icon={<SlidersHorizontal />} />
+        if (memos.length === 0 && isSmart)
+            return <EmptyState title={t('smartFolderEmptyTitle')} description={t('smartFolderEmptyDescription')} icon={<SlidersHorizontal />} />
         if (memos.length === 0 && isTrash)
             return <EmptyState title={t('trashEmptyTitle')} description={t('trashEmptyDescription')} icon={<Trash2 />} />
         if (memos.length === 0 && view.type === 'tags')
@@ -103,7 +131,8 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         if (memos.length === 0) return <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} icon={<FileText />} />
         if (isTrash) return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
 
-        const sections = groupPagesByDate(memos, today)
+        const sections = groupPages(memos, today, order)
+        if (sections.length === 1 && sections[0]?.key === 'others') return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
         return limitSections(sections, limit).map(({ key, pages: shown }) => (
             <section key={key} aria-label={getSectionTitle(key)}>
                 <SectionBar
@@ -126,16 +155,19 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                 </div>
             }
             end={
-                folder ? (
-                    <ActionMenu
-                        trigger={
-                            <BarIconButton label={t('folderActions')}>
-                                <Ellipsis aria-hidden='true' />
-                            </BarIconButton>
-                        }
-                        items={listFolderActions(folder)}
-                    />
-                ) : null
+                isTrash || isUnknownFolder ? null : (
+                    <>
+                        <ListOrderMenu folder={folder} />
+                        <ActionMenu
+                            trigger={
+                                <BarIconButton label={t(menuLabel)}>
+                                    <Ellipsis aria-hidden='true' />
+                                </BarIconButton>
+                            }
+                            items={listActions()}
+                        />
+                    </>
+                )
             }
             status={
                 connection === 'online' ? (

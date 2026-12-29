@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { checkCondition, type MemoCondition } from '@entities/memo/filter/filter'
+import { checkCondition } from '@entities/memo/filter/filter'
+import type { MemoCondition } from '@entities/memo/filter/filter.schema'
 import { searchFolders, searchPages } from '@entities/memo/search/search-pages'
 import { countTaggedPages, listTags } from '@entities/memo/tag/tag-list'
 import { isTagName } from '@entities/memo/tag/tag-name'
 import { createMemoFolder, createMemoPage, createMemoPageMap } from '@tests/support/create-memo-page'
 
-const TODAY = '2026-12-30'
+const CALENDAR = { today: '2026-12-30', weekStartsOn: 'sunday' } as const
 const at = (day: string) => new Date(`${day}T12:00:00`).toISOString()
 
 const PAGES = createMemoPageMap(
@@ -16,7 +17,8 @@ const PAGES = createMemoPageMap(
     createMemoPage({ id: 'gone', title: '지운 회의', trashedAt: at('2026-12-29'), tags: ['지움'] }),
 )
 const getName = ({ title }: { title: string }) => title
-const search = (words: string, ...conditions: MemoCondition[]) => searchPages(PAGES, { words, conditions, today: TODAY, getName }).map(({ id }) => id)
+const search = (words: string, ...conditions: MemoCondition[]) =>
+    searchPages(PAGES, { words, conditions, calendar: CALENDAR, getName }).map(({ id }) => id)
 
 describe('the search on this device', () => {
     test('puts fitting titles first and leaves out the trash', () => {
@@ -40,7 +42,7 @@ test.each([
     [{ this: 'month' }, '2026-12-01', '2026-11-30'],
 ] as const)('the period %p begins on %s', (value, first, before) => {
     const check = (day: string) =>
-        checkCondition(createMemoPage({ id: 'a', updatedAt: at(day) }), { field: 'editedAt', operator: 'within', value }, TODAY)
+        checkCondition(createMemoPage({ id: 'a', updatedAt: at(day) }), { field: 'editedAt', operator: 'within', value }, CALENDAR)
     expect([check(first), check(before)]).toEqual([true, false])
 })
 

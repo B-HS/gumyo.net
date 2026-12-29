@@ -13,6 +13,8 @@ import { NameDialog } from '@features/name-dialog/name-dialog'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createListHref } from '@shared/memo/lib/memo-route'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
+import { SettingsDialog } from '@widgets/memo/memo-dialogs/settings-dialog.client'
+import { SmartFolderDialog } from '@widgets/memo/memo-dialogs/smart-folder-dialog.client'
 import { RemoveTagDialog, RenameTagDialog } from '@widgets/memo/memo-dialogs/tag-dialogs.client'
 import { MemoSearch } from '@widgets/memo/memo-search/memo-search.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
@@ -35,6 +37,9 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'search') return <MemoSearch isOpen onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'rename-tag') return <RenameTagDialog name={dialog.name} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-tag') return <RemoveTagDialog name={dialog.name} onOpenChange={handleOpenChange} />
+
+    if (dialog.type === 'smart-folder') return <SmartFolderDialog folder={dialog.folder} draft={dialog.draft} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'move') {
         const { page } = dialog

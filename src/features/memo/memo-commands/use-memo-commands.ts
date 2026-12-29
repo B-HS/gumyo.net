@@ -2,8 +2,9 @@
 
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import type { MemoPage } from '@entities/memo/page/page.schema'
-import { createLastFavoritePosition, createLastPosition, findNotesFolder, isFolder } from '@entities/memo/page/page-tree'
+import type { MemoFilter } from '@entities/memo/filter/filter.schema'
+import type { MemoPage, MemoPageStyle } from '@entities/memo/page/page.schema'
+import { createLastFavoritePosition, createLastPosition, findNotesFolder } from '@entities/memo/page/page-tree'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 
 const UNDO_DURATION_MS = 5000
@@ -31,6 +32,20 @@ export const useMemoCommands = () => {
 
     const createFolder = (parentId: string | null, name: string) => createPage('folder', parentId, name)
 
+    const createSmartFolder = (name: string, filter: MemoFilter) => {
+        const id = crypto.randomUUID()
+        const position = createLastPosition(store.getState().pages, null)
+        store.change({ type: 'page.create', page: { id, kind: 'smart_folder', parentId: null, position, title: name, filter } })
+        return id
+    }
+
+    const changeSmartFolder = ({ id: pageId }: MemoPage, title: string, filter: MemoFilter) =>
+        store.change({ type: 'page.update', pageId, changes: { title, filter } })
+
+    /** The hub replaces the whole style, so what does not change goes along. */
+    const changeStyle = ({ id: pageId, style }: MemoPage, changes: Partial<MemoPageStyle>) =>
+        store.change({ type: 'page.update', pageId, changes: { style: { ...style, ...changes } } })
+
     const rename = ({ id: pageId }: MemoPage, title: string) => store.change({ type: 'page.update', pageId, changes: { title } })
 
     const togglePin = ({ id: pageId, isPinned }: MemoPage) => store.change({ type: 'page.update', pageId, changes: { isPinned: !isPinned } })
@@ -52,11 +67,11 @@ export const useMemoCommands = () => {
 
     const remove = (page: MemoPage) => {
         store.change({ type: 'page.trash', pageId: page.id })
-        toast(t(isFolder(page) ? 'deletedFolder' : 'deletedMemo'), {
+        toast(t(page.kind === 'page' ? 'deletedMemo' : 'deletedFolder'), {
             duration: UNDO_DURATION_MS,
             action: { label: t('undo'), onClick: () => store.change({ type: 'page.restore', pageId: page.id }) },
         })
     }
 
-    return { createMemo, createFolder, rename, togglePin, toggleFavorite, move, remove, restore }
+    return { createMemo, createFolder, createSmartFolder, changeSmartFolder, changeStyle, rename, togglePin, toggleFavorite, move, remove, restore }
 }

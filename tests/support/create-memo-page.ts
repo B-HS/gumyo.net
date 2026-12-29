@@ -8,6 +8,8 @@ export const createMemoPage = (page: Partial<MemoPage> & Pick<MemoPage, 'id'>): 
     parentId: null,
     position: 'a0',
     title: '',
+    style: null,
+    filter: null,
     favoritePosition: null,
     isPinned: false,
     isReadOnly: false,

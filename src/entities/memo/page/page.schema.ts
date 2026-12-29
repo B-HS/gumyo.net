@@ -1,7 +1,14 @@
 import { z } from 'zod'
+import { memoFilterSchema } from '@entities/memo/filter/filter.schema'
+import { MEMO_SORT_FIELDS } from '@entities/memo/settings/settings.schema'
 import { countSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 
 const PAGE_KINDS = ['page', 'folder', 'smart_folder'] as const
+
+const sortSchema = z.object({ field: z.enum(MEMO_SORT_FIELDS), direction: z.enum(['asc', 'desc']).default('asc') })
+
+/** A change replaces all of it, so what the app does not know is kept. */
+const styleSchema = z.looseObject({ sort: sortSchema.optional().catch(undefined), groupsByDate: z.boolean().optional().catch(undefined) })
 
 export const memoPageSchema = z.object({
     id: z.string(),
@@ -10,6 +17,10 @@ export const memoPageSchema = z.object({
     parentId: z.string().nullable(),
     position: z.string(),
     title: z.string(),
+    /** Only of folders and smart folders so far: how their list is sorted. */
+    style: styleSchema.nullable().default(null),
+    /** What a smart folder shows. */
+    filter: memoFilterSchema.nullable().default(null),
     favoritePosition: z.string().nullable(),
     isPinned: z.boolean(),
     isReadOnly: z.boolean(),
@@ -27,4 +38,6 @@ export const memoPageSchema = z.object({
     updatedAt: isoDateStringSchema,
 })
 
+export type MemoSort = z.infer<typeof sortSchema>
+export type MemoPageStyle = z.infer<typeof styleSchema>
 export type MemoPage = z.infer<typeof memoPageSchema>

@@ -1,13 +1,15 @@
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody } from '@entities/memo/sync/memo-database'
+import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 3
+const VERSION = 4
 
 const STORE = { PAGES: 'pages', QUEUE: 'queue', META: 'meta', BODIES: 'bodies', BODY_EDITS: 'body-edits' } as const
 const WAITING_STORES: readonly string[] = [STORE.QUEUE, STORE.BODY_EDITS]
 const CURSOR_KEY = 'cursor'
+const SETTINGS_KEY = 'settings'
 const PAGE_INDEX = 'pageId'
 
 const toPromise = <Result>(request: IDBRequest<Result>) =>
@@ -60,8 +62,14 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         readAll: async () => {
             const transaction = database.transaction([STORE.PAGES, STORE.QUEUE, STORE.META])
             const pagesRequest: IDBRequest<MemoPage[]> = transaction.objectStore(STORE.PAGES).getAll()
-            const [pages, queue, cursor] = await Promise.all([toPromise(pagesRequest), readQueue(transaction), readCursor(transaction)])
-            return { pages, queue, cursor }
+            const settingsRequest: IDBRequest<MemoSettings | undefined> = transaction.objectStore(STORE.META).get(SETTINGS_KEY)
+            const [pages, queue, cursor, settings = null] = await Promise.all([
+                toPromise(pagesRequest),
+                readQueue(transaction),
+                readCursor(transaction),
+                toPromise(settingsRequest),
+            ])
+            return { pages, queue, cursor, settings }
         },
         readProgress: async () => {
             const transaction = database.transaction([STORE.QUEUE, STORE.META])
@@ -73,7 +81,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             queue.forEach((queued) => transaction.objectStore(STORE.QUEUE).put(queued))
             await waitUntilDone(transaction)
         },
-        commit: async ({ pages, deletedPageIds, cursor, doneIds }) => {
+        commit: async ({ pages, deletedPageIds, cursor, doneIds, settings }) => {
             const transaction = database.transaction([STORE.PAGES, STORE.QUEUE, STORE.META, STORE.BODIES], 'readwrite')
             pages.forEach((page) => transaction.objectStore(STORE.PAGES).put(page))
             deletedPageIds.forEach((id) => {
@@ -82,6 +90,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             })
             doneIds.forEach((id) => transaction.objectStore(STORE.QUEUE).delete(id))
             transaction.objectStore(STORE.META).put(cursor, CURSOR_KEY)
+            if (settings !== undefined) transaction.objectStore(STORE.META).put(settings, SETTINGS_KEY)
             await waitUntilDone(transaction)
         },
         readBody: async (pageId) => {
@@ -109,6 +118,11 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             doneKeys.forEach((key) => transaction.objectStore(STORE.BODY_EDITS).delete(key))
             await waitUntilDone(transaction)
             return body
+        },
+        writeSettings: async (settings) => {
+            const transaction = database.transaction(STORE.META, 'readwrite')
+            transaction.objectStore(STORE.META).put(settings, SETTINGS_KEY)
+            await waitUntilDone(transaction)
         },
         destroy: async () => {
             database.close()

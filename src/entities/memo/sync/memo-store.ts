@@ -4,6 +4,7 @@ import { createLiveListener, type LiveDelays } from '@entities/memo/live/live-li
 import { listKeptPageIds } from '@entities/memo/page/page-list'
 import type { MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { DEFAULT_MEMO_SETTINGS, type MemoSettings } from '@entities/memo/settings/settings.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
 import { type BodyDraft, type BodyStoreDelays, createBodyStore } from '@entities/memo/sync/body-store'
 import { type MemoCommit, type MemoDatabase, sortQueue } from '@entities/memo/sync/memo-database'
@@ -19,6 +20,7 @@ export type MemoState = {
     isComplete: boolean
     /** With the changes that the hub does not have yet. */
     pages: MemoPageMap
+    settings: MemoSettings
     waitingCount: number
     connection: 'online' | 'offline' | 'unavailable'
     /** The hub takes longer than usual. */
@@ -74,6 +76,7 @@ export const INITIAL_MEMO_STATE: MemoState = {
     status: 'loading',
     isComplete: false,
     pages: new Map(),
+    settings: DEFAULT_MEMO_SETTINGS,
     waitingCount: 0,
     connection: 'online',
     isSlow: false,
@@ -146,7 +149,7 @@ export const createMemoStore = ({
         isHidden: false,
     }
 
-    const show = (changes: Partial<Pick<MemoState, 'status' | 'isComplete' | 'connection' | 'isSlow'>> = {}) => {
+    const show = (changes: Partial<Pick<MemoState, 'status' | 'isComplete' | 'connection' | 'isSlow' | 'settings'>> = {}) => {
         store.state = {
             ...store.state,
             ...changes,
@@ -213,10 +216,11 @@ export const createMemoStore = ({
 
     const readStored = () =>
         withDatabase(async (database) => {
-            const { pages, queue, cursor } = await database.readAll()
+            const { pages, queue, cursor, settings } = await database.readAll()
             store.confirmed = toPageMap(pages)
             if (cursor !== null) learnSeqs(pages)
             store.queue = sortQueue([...queue, ...store.queue.filter(({ id }) => unstoredIds.has(id))])
+            if (settings !== null) show({ settings })
             show(pages.length > 0 ? { status: 'ready', isComplete: cursor !== null } : {})
         })
 
@@ -235,8 +239,9 @@ export const createMemoStore = ({
             commit.doneIds.forEach((id) => unstoredIds.delete(id))
             store.queue = store.queue.filter(({ id }) => !commit.doneIds.includes(id))
         }
-        show({ status: 'ready', isComplete: commit.cursor !== null })
-        if (commit.pages.length + commit.deletedPageIds.length + commit.doneIds.length > 0) tabs.notify({ type: 'stored' })
+        show({ status: 'ready', isComplete: commit.cursor !== null, settings: commit.settings ?? store.state.settings })
+        if (commit.pages.length + commit.deletedPageIds.length + commit.doneIds.length > 0 || commit.settings !== undefined)
+            tabs.notify({ type: 'stored' })
     }
 
     const showOverview = async () => {
@@ -266,7 +271,7 @@ export const createMemoStore = ({
         const knownIds = new Set<string>()
 
         const readNext = async (cursor: string | null): Promise<void> => {
-            const { pages, deleted, nextCursor, hasMore } = await api.readChanges(cursor)
+            const { pages, deleted, settings, nextCursor, hasMore } = await api.readChanges(cursor)
             const isEverything = firstCursor === null
             pages.forEach(({ id }) => knownIds.add(id))
             const forgottenIds = isEverything && !hasMore ? [...store.confirmed.keys()].filter((id) => !knownIds.has(id)) : []
@@ -276,6 +281,7 @@ export const createMemoStore = ({
                 deletedPageIds: [...deleted.filter(({ entity }) => entity === 'page').map(({ id }) => id), ...forgottenIds],
                 cursor: isEverything && hasMore ? null : nextCursor,
                 doneIds: hasMore ? [] : doneIds,
+                settings: settings ?? undefined,
             })
             if (hasMore) await readNext(nextCursor)
         }
@@ -391,6 +397,21 @@ export const createMemoStore = ({
         void storeChange()
     }
 
+    /** Shows at once and is taken back when the hub cannot be reached, because settings do not wait in the queue. */
+    const changeSettings = async (changes: Partial<MemoSettings>) => {
+        const { settings: before } = store.state
+        show({ settings: { ...before, ...changes } })
+        try {
+            const settings = await api.changeSettings(changes)
+            show({ settings })
+            await withDatabase((database) => database.writeSettings(settings))
+            tabs.notify({ type: 'stored' })
+        } catch (error) {
+            show({ settings: before })
+            throw error
+        }
+    }
+
     /** Begins to read and to listen. Returns what ends it. */
     const start = (handlers: MemoStoreHandlers) => {
         store.handlers = handlers
@@ -448,6 +469,7 @@ export const createMemoStore = ({
         start,
         sync,
         change,
+        changeSettings,
         bodies,
         /** Deletes what this device has of the user, for the sign-out. */
         forget: () => withDatabase((database) => database.destroy()),
