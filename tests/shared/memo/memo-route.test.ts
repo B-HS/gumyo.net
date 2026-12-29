@@ -1,10 +1,20 @@
 import { describe, expect, test } from 'bun:test'
-import { createFileHref, createListHref, createPageHref, getOpenedFileId, isSameView, parseMemoRoute } from '@shared/memo/lib/memo-route'
+import {
+    createDatabaseHref,
+    createFileHref,
+    createListHref,
+    createPageHref,
+    getOpenedFileId,
+    isSameView,
+    parseMemoRoute,
+} from '@shared/memo/lib/memo-route'
 
 const parse = (address: string) => {
     const { pathname, searchParams } = new URL(address, 'https://memo.gumyo.net')
     return parseMemoRoute(pathname, searchParams)
 }
+
+const PLAIN = { viewId: null, rowId: null } as const
 
 describe('parseMemoRoute', () => {
     test.each([
@@ -12,15 +22,15 @@ describe('parseMemoRoute', () => {
         ['/app/all', { type: 'list', view: { type: 'all' } }],
         ['/app/trash', { type: 'list', view: { type: 'trash' } }],
         ['/app/f/work', { type: 'list', view: { type: 'folder', folderId: 'work' } }],
-        ['/app/p/plan', { type: 'page', pageId: 'plan', view: null, history: null }],
-        ['/app/p/plan?in=all', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: null }],
-        ['/app/p/plan?in=archive', { type: 'page', pageId: 'plan', view: { type: 'archive' }, history: null }],
-        ['/app/p/plan?in=all&history=', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: '' }],
-        ['/app/p/plan?in=all&history=v1', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: 'v1' }],
-        ['/app/p/plan?in=all&history=a%2Fb', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: '' }],
+        ['/app/p/plan', { type: 'page', pageId: 'plan', view: null, history: null, ...PLAIN }],
+        ['/app/p/plan?in=all', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: null, ...PLAIN }],
+        ['/app/p/plan?in=archive', { type: 'page', pageId: 'plan', view: { type: 'archive' }, history: null, ...PLAIN }],
+        ['/app/p/plan?in=all&history=', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: '', ...PLAIN }],
+        ['/app/p/plan?in=all&history=v1', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: 'v1', ...PLAIN }],
+        ['/app/p/plan?in=all&history=a%2Fb', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: '', ...PLAIN }],
         ['/app/archive', { type: 'list', view: { type: 'archive' } }],
-        ['/app/p/plan?in=work', { type: 'page', pageId: 'plan', view: { type: 'folder', folderId: 'work' }, history: null }],
-        ['/app/p/plan?in=a%2Fb', { type: 'page', pageId: 'plan', view: null, history: null }],
+        ['/app/p/plan?in=work', { type: 'page', pageId: 'plan', view: { type: 'folder', folderId: 'work' }, history: null, ...PLAIN }],
+        ['/app/p/plan?in=a%2Fb', { type: 'page', pageId: 'plan', view: null, history: null, ...PLAIN }],
     ] as const)('%s 를 읽는다', (address, route) => {
         expect(parse(address)).toEqual(route)
     })
@@ -33,11 +43,23 @@ describe('parseMemoRoute', () => {
     )
 })
 
+test('데이터베이스의 주소는 보기와 옆에 연 행을 담는다', () => {
+    expect(createDatabaseHref('tasks')).toBe('/app/p/tasks')
+    expect(parse(createDatabaseHref('tasks', 'by-day', 'row-1'))).toEqual({
+        type: 'page',
+        pageId: 'tasks',
+        view: null,
+        history: null,
+        viewId: 'by-day',
+        rowId: 'row-1',
+    })
+})
+
 test('만든 주소를 다시 읽으면 같은 화면이다', () => {
     const view = { type: 'folder', folderId: 'work' } as const
 
     expect(parse(createListHref(view))).toEqual({ type: 'list', view })
-    expect(parse(createPageHref('plan', view))).toEqual({ type: 'page', pageId: 'plan', view, history: null })
+    expect(parse(createPageHref('plan', view))).toEqual({ type: 'page', pageId: 'plan', view, history: null, ...PLAIN })
     expect(isSameView(view, { type: 'folder', folderId: 'work' })).toBe(true)
     expect(isSameView(view, { type: 'all' })).toBe(false)
 })
@@ -69,7 +91,7 @@ describe('첨부 모아 보기의 주소', () => {
         expect(createListHref(view)).toBe('/app/files?kind=image')
         expect(createListHref({ type: 'files', kind: null })).toBe('/app/files')
         expect(parse('/app/files?kind=image')).toEqual({ type: 'list', view })
-        expect(parse(createPageHref('plan', view))).toEqual({ type: 'page', pageId: 'plan', view, history: null })
+        expect(parse(createPageHref('plan', view))).toEqual({ type: 'page', pageId: 'plan', view, history: null, ...PLAIN })
     })
 
     test('메모를 그 파일이 있는 자리에서 연다', () => {

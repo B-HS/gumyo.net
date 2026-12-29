@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { memoSourceSchema, memoViewSchema } from '@entities/memo/database/database.schema'
+import { memoValuesSchema } from '@entities/memo/database/value.schema'
 import { memoPageSchema } from '@entities/memo/page/page.schema'
 import { type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
@@ -14,6 +16,10 @@ const overviewSchema = createApiDataSchema(z.object({ folders: z.array(memoPageS
 const changesSchema = createApiDataSchema(
     z.object({
         pages: z.array(memoPageSchema),
+        /** What the rows among them have in their properties, by the id of the page. */
+        values: z.record(z.string(), memoValuesSchema).default({}),
+        sources: z.array(memoSourceSchema).default([]),
+        views: z.array(memoViewSchema).default([]),
         deleted: z.array(z.object({ entity: z.string(), id: z.string() })),
         /** All of them, when one has changed. */
         settings: memoSettingsSchema.nullish(),

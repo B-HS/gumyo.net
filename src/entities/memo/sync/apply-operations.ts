@@ -1,3 +1,5 @@
+import type { MemoViewMap } from '@entities/memo/database/database-parts'
+import type { MemoValueChanges, MemoValues } from '@entities/memo/database/value.schema'
 import { createPositionAfter } from '@entities/memo/page/page-position'
 import { createLastPosition, findNotesFolder, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -5,14 +7,24 @@ import type { MemoOperation, QueuedOperation } from '@entities/memo/sync/operati
 
 type Create = Extract<MemoOperation, { type: 'page.create' }>
 
+const changeValues = (values: MemoValues, changes: MemoValueChanges): MemoValues =>
+    Object.fromEntries(Object.entries({ ...values, ...changes }).flatMap(([id, value]) => (value === null ? [] : [[id, value]])))
+
+/** A row that goes somewhere else is a memo like the others from then on. */
+const leaveSource = ({ parentId }: MemoPage, nextParentId: string | null) => (parentId === nextParentId ? {} : { sourceId: null, itemNumber: null })
+
 const createPage = (
-    { page: { parentId = null, position = createPositionAfter(null), filter = null, ...page } }: Create,
+    { page: { parentId = null, position = createPositionAfter(null), filter = null, sourceId, values = {}, ...page } }: Create,
     changedAt: string,
 ): MemoPage => ({
     ...page,
     parentId,
     position,
     filter,
+    sourceId: sourceId ?? null,
+    values: changeValues({}, values),
+    itemNumber: null,
+    isTemplate: false,
     style: null,
     systemName: null,
     favoritePosition: null,
@@ -66,6 +78,7 @@ const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperati
         return [{ ...page, parentId, position: createLastPosition(pages, parentId) }]
     }
 
+    if (!('pageId' in operation)) return []
     const page = pages.get(operation.pageId)
     if (page === undefined) return []
 
@@ -74,8 +87,10 @@ const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperati
             const isRenamed = operation.changes.title !== undefined && operation.changes.title !== page.title
             return [{ ...page, ...operation.changes, updatedAt: isRenamed ? changedAt : page.updatedAt }]
         }
+        case 'value.set':
+            return [{ ...page, values: changeValues(page.values, operation.values) }]
         case 'page.move':
-            return [{ ...page, parentId: operation.parentId, position: operation.position }]
+            return [{ ...page, ...leaveSource(page, operation.parentId), parentId: operation.parentId, position: operation.position }]
         case 'page.favorite':
             return [{ ...page, favoritePosition: operation.position }]
         case 'page.trash':
@@ -97,3 +112,12 @@ export const applyOperations = (pages: MemoPageMap, queue: readonly QueuedOperat
         const changed = listChanged(current, queued)
         return changed.length === 0 ? current : new Map([...current, ...changed.map((page) => [page.id, page] as const)])
     }, pages)
+
+/** The same for the views of databases. */
+export const applyViewOperations = (views: MemoViewMap, queue: readonly QueuedOperation[]): MemoViewMap =>
+    queue.reduce<MemoViewMap>((current, { operation }) => {
+        const view = 'viewId' in operation ? current.get(operation.viewId) : undefined
+        if (view === undefined || !('viewId' in operation)) return current
+        const changed = operation.type === 'view.update' ? { ...view, ...operation.changes } : { ...view, preference: operation.preference }
+        return new Map([...current, [view.id, changed]])
+    }, views)

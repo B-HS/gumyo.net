@@ -9,12 +9,17 @@ import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 
 const UNDO_DURATION_MS = 5000
 
+const getKindKey = ({ kind }: MemoPage, act: 'deleted' | 'archived') => {
+    if (kind === 'database') return `${act}Database` as const
+    return kind === 'page' ? (`${act}Memo` as const) : (`${act}Folder` as const)
+}
+
 /** What the user can do with memos and folders. Everything shows at once and reaches the hub later. */
 export const useMemoCommands = () => {
     const store = useMemoStore()
     const t = useTranslations('memo')
 
-    const createPage = (kind: 'page' | 'folder', parentId: string | null, title: string) => {
+    const createPage = (kind: 'page' | 'folder' | 'database', parentId: string | null, title: string) => {
         const id = crypto.randomUUID()
         store.change({ type: 'page.create', page: { id, kind, parentId, position: createLastPosition(store.getState().pages, parentId), title } })
         return id
@@ -31,6 +36,8 @@ export const useMemoCommands = () => {
     }
 
     const createFolder = (parentId: string | null, name: string) => createPage('folder', parentId, name)
+
+    const createDatabase = (parentId: string | null, name: string) => createPage('database', parentId, name)
 
     const createSmartFolder = (name: string, filter: MemoFilter) => {
         const id = crypto.randomUUID()
@@ -50,6 +57,10 @@ export const useMemoCommands = () => {
 
     const togglePin = ({ id: pageId, isPinned }: MemoPage) => store.change({ type: 'page.update', pageId, changes: { isPinned: !isPinned } })
 
+    /** Nobody changes a page that is locked, and of a database only how it is made. */
+    const toggleReadOnly = ({ id: pageId, isReadOnly }: MemoPage) =>
+        store.change({ type: 'page.update', pageId, changes: { isReadOnly: !isReadOnly } })
+
     const toggleFavorite = ({ id: pageId, favoritePosition }: MemoPage) =>
         store.change({
             type: 'page.favorite',
@@ -67,7 +78,7 @@ export const useMemoCommands = () => {
 
     const remove = (page: MemoPage) => {
         store.change({ type: 'page.trash', pageId: page.id })
-        toast(t(page.kind === 'page' ? 'deletedMemo' : 'deletedFolder'), {
+        toast(t(getKindKey(page, 'deleted')), {
             duration: UNDO_DURATION_MS,
             action: { label: t('undo'), onClick: () => store.change({ type: 'page.restore', pageId: page.id }) },
         })
@@ -75,7 +86,7 @@ export const useMemoCommands = () => {
 
     const archive = (page: MemoPage) => {
         store.change({ type: 'page.archive', pageId: page.id })
-        toast(t(page.kind === 'page' ? 'archivedMemo' : 'archivedFolder'), {
+        toast(t(getKindKey(page, 'archived')), {
             duration: UNDO_DURATION_MS,
             action: { label: t('undo'), onClick: () => store.change({ type: 'page.unarchive', pageId: page.id }) },
         })
@@ -91,6 +102,8 @@ export const useMemoCommands = () => {
         unarchive,
         createMemo,
         createFolder,
+        createDatabase,
+        toggleReadOnly,
         createSmartFolder,
         changeSmartFolder,
         changeStyle,

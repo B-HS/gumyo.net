@@ -18,19 +18,29 @@ const NOTES_FOLDER_NAME = 'notes'
 
 export const isFolder = ({ kind }: MemoPage) => kind === 'folder'
 
+export const isDatabase = ({ kind }: MemoPage) => kind === 'database'
+
+/** A memo of its own, which belongs in the lists of memos. The rows of a database only belong there. */
+export const isMemo = ({ kind, sourceId }: MemoPage) => kind === 'page' && sourceId === null
+
 export const isSmartFolder = ({ kind }: MemoPage) => kind === 'smart_folder'
 
-/** Whether a page belongs in the lists, which is neither in the trash nor in the archive. */
-export const isListed = ({ trashedAt, archivedAt }: MemoPage) => trashedAt === null && archivedAt === null
+/** Whether a page belongs in the lists, which is neither in the trash nor in the archive, and no template for others. */
+export const isListed = ({ trashedAt, archivedAt, isTemplate }: MemoPage) => trashedAt === null && archivedAt === null && !isTemplate
 
 const byPosition = (left: MemoPage, right: MemoPage) => comparePositions(left.position, right.position) || comparePositions(left.id, right.id)
 
-/** Every folder that is shown, in the order of its neighbors. A folder whose parent is not shown goes to the top, so that none gets out of reach. */
-export const groupFoldersByParent = (pages: MemoPageMap) => {
-    const folders = [...pages.values()].filter((page) => isFolder(page) && isListed(page)).toSorted(byPosition)
+const groupByShownParent = (pages: MemoPageMap, isShown: (page: MemoPage) => boolean) => {
+    const folders = [...pages.values()].filter((page) => isShown(page) && isListed(page)).toSorted(byPosition)
     const folderIds = new Set(folders.map(({ id }) => id))
     return Map.groupBy(folders, ({ parentId }) => (parentId !== null && folderIds.has(parentId) ? parentId : null))
 }
+
+/** Every folder that is shown, in the order of its neighbors. A folder whose parent is not shown goes to the top, so that none gets out of reach. */
+export const groupFoldersByParent = (pages: MemoPageMap) => groupByShownParent(pages, isFolder)
+
+/** The same with the databases, which stand among the folders. */
+export const groupPlacesByParent = (pages: MemoPageMap) => groupByShownParent(pages, (page) => isFolder(page) || isDatabase(page))
 
 export type MemoFolderGroups = ReturnType<typeof groupFoldersByParent>
 
@@ -58,6 +68,10 @@ export const listWayUp = (pages: MemoPageMap, pageId: string | null, way: readon
 
 export const findFolderOf = (pages: MemoPageMap, page: MemoPage) => listWayUp(pages, page.parentId).find(isFolder) ?? null
 
+/** The folder or the database that a page is in. */
+export const findPlaceOf = (pages: MemoPageMap, page: MemoPage) =>
+    listWayUp(pages, page.parentId).find((other) => isFolder(other) || isDatabase(other)) ?? null
+
 /** The folder that takes new memos. Every user has it, and it cannot be renamed, moved or deleted. */
 export const isNotesFolder = ({ systemName }: MemoPage) => systemName === NOTES_FOLDER_NAME
 
@@ -66,11 +80,15 @@ export const findNotesFolder = (pages: MemoPageMap) => [...pages.values()].find(
 export const isWithinFolder = (pages: MemoPageMap, page: MemoPage, folderId: string) =>
     listWayUp(pages, page.parentId).some(({ id }) => id === folderId)
 
-/** Counts the pages in every folder, those of the folders below it included. */
+/** Counts the pages in every folder, those of the folders below it included, and the rows of every database. */
 export const countPagesByFolder = (pages: MemoPageMap): ReadonlyMap<string, number> => {
     const counts = new Map<string, number>()
     pages.forEach((page) => {
         if (page.kind !== 'page' || !isListed(page)) return
+        if (page.sourceId !== null) {
+            if (page.parentId !== null) counts.set(page.parentId, (counts.get(page.parentId) ?? 0) + 1)
+            return
+        }
         listWayUp(pages, page.parentId)
             .filter(isFolder)
             .forEach(({ id }) => counts.set(id, (counts.get(id) ?? 0) + 1))

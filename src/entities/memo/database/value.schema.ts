@@ -1,0 +1,49 @@
+import { z } from 'zod'
+
+const ids = z.array(z.string()).readonly()
+
+/** `from` and `to` are both days as `2027-02-03`, or both moments as `2027-02-03T04:00:00.000Z`. */
+const dateValueSchema = z.object({ from: z.string(), to: z.string().nullable().default(null), timeZone: z.string().nullable().default(null) })
+
+const madeSchema = z.union([
+    z.object({ text: z.string() }),
+    z.object({ number: z.number() }),
+    z.object({ checkbox: z.boolean() }),
+    z.object({ date: dateValueSchema }),
+    z.object({ person: z.string() }),
+    z.object({ page: z.string() }),
+])
+
+/** What a formula or a rollup comes to. */
+const madeOrListSchema = z.union([madeSchema, z.object({ list: z.array(madeSchema).readonly() })])
+
+/** What a row has in one property. The name of its only key is the type of the property. */
+export const memoValueSchema = z.union([
+    z.object({ text: z.string() }),
+    z.object({ url: z.string() }),
+    z.object({ email: z.string() }),
+    z.object({ phone: z.string() }),
+    z.object({ number: z.number() }),
+    z.object({ checkbox: z.boolean() }),
+    z.object({ select: z.string() }),
+    z.object({ status: z.string() }),
+    z.object({ multi_select: ids }),
+    z.object({ date: dateValueSchema }),
+    z.object({ person: ids }),
+    z.object({ files: ids }),
+    z.object({ relation: ids }),
+    z.object({ rollup: madeOrListSchema }),
+    z.object({ formula: madeOrListSchema }),
+])
+
+/** By the ids of the properties. What is empty is missing, and so is what the app cannot read. */
+export const memoValuesSchema = z
+    .record(z.string(), memoValueSchema.nullable().catch(null))
+    .transform((values): MemoValues => Object.fromEntries(Object.entries(values).flatMap(([id, value]) => (value === null ? [] : [[id, value]]))))
+
+export type MemoValue = z.output<typeof memoValueSchema>
+export type MemoValues = Readonly<Record<string, MemoValue>>
+/** `null` empties a property. */
+export type MemoValueChanges = Readonly<Record<string, MemoValue | null>>
+export type MemoDateValue = z.output<typeof dateValueSchema>
+export type MemoMade = z.output<typeof madeOrListSchema>

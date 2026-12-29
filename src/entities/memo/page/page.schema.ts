@@ -1,9 +1,10 @@
 import { z } from 'zod'
+import { memoValuesSchema } from '@entities/memo/database/value.schema'
 import { memoFilterSchema } from '@entities/memo/filter/filter.schema'
 import { MEMO_SORT_FIELDS } from '@entities/memo/settings/settings.schema'
 import { countSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 
-const PAGE_KINDS = ['page', 'folder', 'smart_folder'] as const
+const PAGE_KINDS = ['page', 'folder', 'smart_folder', 'database'] as const
 
 const sortSchema = z.object({ field: z.enum(MEMO_SORT_FIELDS), direction: z.enum(['asc', 'desc']).default('asc') })
 
@@ -15,6 +16,14 @@ export const memoPageSchema = z.object({
     kind: z.enum(PAGE_KINDS).catch('page'),
     systemName: z.string().nullable(),
     parentId: z.string().nullable(),
+    /** The source of a database whose row it is. */
+    sourceId: z.string().nullable().default(null),
+    /** Counts the rows of the source. The hub gives it, so a new row waits for it. */
+    itemNumber: z.number().nullable().default(null),
+    /** Rows are made of it. It is no row itself. */
+    isTemplate: z.boolean().default(false),
+    /** What a row has in the properties of its source. */
+    values: memoValuesSchema.default({}),
     position: z.string(),
     title: z.string(),
     /** Only of folders and smart folders so far: how their list is sorted. */

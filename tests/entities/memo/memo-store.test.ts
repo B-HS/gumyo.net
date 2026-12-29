@@ -16,7 +16,16 @@ const PLAN = createMemoPage({ id: 'plan', parentId: 'notes', title: '계획' })
 const RETRY_MS = 5
 const EMPTY_UPDATE = new Uint8Array([0, 0])
 
-const createChanges = (changes: Partial<Changes> = {}): Changes => ({ pages: [], deleted: [], nextCursor: '1', hasMore: false, ...changes })
+const createChanges = (changes: Partial<Changes> = {}): Changes => ({
+    pages: [],
+    values: {},
+    sources: [],
+    views: [],
+    deleted: [],
+    nextCursor: '1',
+    hasMore: false,
+    ...changes,
+})
 
 const stops: (() => void)[] = []
 

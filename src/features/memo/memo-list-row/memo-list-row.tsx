@@ -1,10 +1,10 @@
 'use client'
 
-import { Folder, SlidersHorizontal } from 'lucide-react'
+import { Folder, SlidersHorizontal, Table2 } from 'lucide-react'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { isFolder, isSmartFolder } from '@entities/memo/page/page-tree'
+import { isDatabase, isFolder, isSmartFolder } from '@entities/memo/page/page-tree'
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -47,6 +47,7 @@ export const MemoListRow: FC<MemoListRowProps> = ({
         <>
             <span className='flex items-center gap-2'>
                 {isFolder(page) ? <Folder aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
+                {isDatabase(page) ? <Table2 aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
                 {isSmartFolder(page) ? <SlidersHorizontal aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
                 <span className='min-w-0 flex-1 truncate text-xs leading-normal font-medium text-foreground'>{title}</span>
                 <MemoTime value={time} today={today} />

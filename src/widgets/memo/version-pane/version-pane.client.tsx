@@ -5,6 +5,7 @@ import { Ellipsis, History, PencilLine, RotateCcw, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, useId, useState } from 'react'
+import { getPageHref } from '@entities/memo/page/page-href'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { memoComparisonQueryOptions } from '@features/memo/body-compare/comparison.query'
 import { BodyNotice } from '@features/memo/body-notice/body-notice'
@@ -58,7 +59,7 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
     const { data } = comparison
 
     const listHref = createPageHref(page.id, view, '')
-    const memoHref = createPageHref(page.id, view)
+    const memoHref = getPageHref(page, view)
 
     const handleRestore = async () => {
         setIsRestoring(true)

@@ -1,17 +1,18 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { FileText, Folder, FolderPlus, Search, SlidersHorizontal, SquarePen, Trash2 } from 'lucide-react'
+import { FileText, Folder, FolderPlus, Search, SlidersHorizontal, SquarePen, Table2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@sharpening/core/components/dialog'
 import { Kbd } from '@sharpening/core/components/kbd'
 import type { MemoCondition } from '@entities/memo/filter/filter.schema'
+import { getPageHref } from '@entities/memo/page/page-href'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { findFolderOf } from '@entities/memo/page/page-tree'
+import { findFolderOf, findPlaceOf, isDatabase } from '@entities/memo/page/page-tree'
 import { parseSearch } from '@entities/memo/search/parse-search'
 import { memoSearchQueryOptions } from '@entities/memo/search/search.query'
-import { searchFolders, searchPages } from '@entities/memo/search/search-pages'
+import { searchPlaces, searchPages } from '@entities/memo/search/search-pages'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { useConditionLabel } from '@features/memo/memo-condition/use-condition-label'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -91,7 +92,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
               ...found.map(({ excerpt, ...page }) => ({ page: pages.get(page.id) ?? page, excerpt })),
               ...local.filter(({ id }) => !foundIds.has(id)).map((page) => ({ page, excerpt: undefined })),
           ]
-    const folders = conditions.length === 0 ? searchFolders(pages, words, getName) : []
+    const places = conditions.length === 0 ? searchPlaces(pages, words, getName) : []
 
     const allCommands: readonly SearchCommandEntry[] = [
         {
@@ -113,6 +114,12 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
                 }),
         },
         { id: 'create-folder', label: t('createFolder'), icon: <FolderPlus />, run: () => onDialogOpen({ type: 'create-folder', parentId: null }) },
+        {
+            id: 'create-database',
+            label: t('database.create'),
+            icon: <Table2 />,
+            run: () => onDialogOpen({ type: 'create-database', parentId: null }),
+        },
         { id: 'all', label: t('allMemos'), icon: <FileText />, run: () => openHref(createListHref({ type: 'all' })) },
         { id: 'trash', label: t('trash'), icon: <Trash2 />, run: () => openHref(createListHref({ type: 'trash' })) },
     ]
@@ -120,11 +127,11 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
 
     const openPage = (page: MemoPage) => {
         const folder = findFolderOf(pages, page)
-        openHref(createPageHref(page.id, folder === null ? { type: 'all' } : { type: 'folder', folderId: folder.id }))
+        openHref(getPageHref(page, folder === null ? { type: 'all' } : { type: 'folder', folderId: folder.id }))
     }
 
     const options = [
-        ...folders.map((folder) => ({ id: folder.id, run: () => void openHref(createListHref({ type: 'folder', folderId: folder.id })) })),
+        ...places.map((place) => ({ id: place.id, run: () => void openHref(getPageHref(place)) })),
         ...memos.map(({ page }) => ({ id: page.id, run: () => openPage(page) })),
         ...commands,
     ]
@@ -224,26 +231,26 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
                 </div>
             )}
             <div id={listId} role='listbox' aria-label={t('search')} tabIndex={-1} className='max-h-[60dvh] min-h-0 overflow-y-auto outline-none'>
-                {folders.map((folder) => (
+                {places.map((place) => (
                     <SearchRow
-                        key={folder.id}
-                        {...createOptionProps(folder.id)}
-                        icon={<Folder aria-hidden='true' />}
-                        title={getName(folder)}
-                        place={t('folders')}
+                        key={place.id}
+                        {...createOptionProps(place.id)}
+                        icon={isDatabase(place) ? <Table2 aria-hidden='true' /> : <Folder aria-hidden='true' />}
+                        title={getName(place)}
+                        place={t(isDatabase(place) ? 'database.label' : 'folders')}
                         today={today}
                         words={words}
                     />
                 ))}
                 {memos.map(({ page, excerpt }) => {
-                    const folder = findFolderOf(pages, page)
+                    const place = findPlaceOf(pages, page)
                     return (
                         <SearchRow
                             key={page.id}
                             {...createOptionProps(page.id)}
                             icon={<FileText aria-hidden='true' />}
                             title={getName(page)}
-                            place={folder === null ? undefined : getName(folder)}
+                            place={place === null ? undefined : getName(place)}
                             text={(excerpt ?? page.snippet) || t('bodyEmpty')}
                             time={page.updatedAt}
                             today={today}
@@ -251,7 +258,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
                         />
                     )
                 })}
-                {memos.length + folders.length === 0 ? (
+                {memos.length + places.length === 0 ? (
                     <p className='border-b border-border py-10 text-center text-xs text-muted-foreground'>{t('searchNothing')}</p>
                 ) : null}
                 <div role='group' aria-label={t('searchCommands')} className='flex flex-col p-1'>

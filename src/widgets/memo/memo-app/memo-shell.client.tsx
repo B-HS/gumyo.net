@@ -10,6 +10,7 @@ import { sessionQueryOptions } from '@entities/auth/session.query'
 import type { SessionUser } from '@entities/auth/session.schema'
 import { useReloadOnViewerChange } from '@entities/auth/use-reload-on-viewer-change'
 import type { AskSource } from '@entities/memo/ask/ask.schema'
+import { isDatabase } from '@entities/memo/page/page-tree'
 import { AppShell } from '@features/app-shell/app-shell'
 import type { QuotedPart } from '@features/memo/ask/quoted-part'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
@@ -28,7 +29,15 @@ import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { APP_PATH, ASK_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
 import { EMPTY_NOTE, readSharedNote } from '@shared/memo/lib/quick-note-address'
-import { createAskHref, createListHref, createPageHref, getOpenedFileId, HISTORY_NOW, parseMemoRoute } from '@shared/memo/lib/memo-route'
+import {
+    createAskHref,
+    createDatabaseHref,
+    createListHref,
+    createPageHref,
+    getOpenedFileId,
+    HISTORY_NOW,
+    parseMemoRoute,
+} from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { BrandLink } from '@shared/ui/brand-link'
 import { PageBar } from '@shared/ui/page-bar'
@@ -37,6 +46,7 @@ import { AskPane } from '@widgets/memo/ask-pane/ask-pane.client'
 import { AsksPane } from '@widgets/memo/ask-pane/asks-pane.client'
 import { SideAsk } from '@widgets/memo/ask-pane/side-ask.client'
 import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
+import { DatabasePane } from '@widgets/memo/database-pane/database-pane.client'
 import { FilesPane } from '@widgets/memo/files-pane/files-pane.client'
 import { HistoryPane } from '@widgets/memo/history-pane/history-pane.client'
 import { ListPane } from '@widgets/memo/list-pane/list-pane.client'
@@ -90,13 +100,23 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const page = pageId === null ? undefined : pages.get(pageId)
     const webhookId = route.type === 'webhooks' ? route.webhookId : null
     const askId = route.type === 'asks' ? route.askId : null
+    const folderPage = view.type === 'folder' && route.type === 'list' ? pages.get(view.folderId) : undefined
+    const opened = page ?? folderPage
+    /** Databases take the place of the list as well, because tables are wide. */
+    const database = opened !== undefined && isDatabase(opened) ? opened : null
+    const row = database === null || route.type !== 'page' || route.rowId === null ? undefined : pages.get(route.rowId)
+    const isRowBeside = row !== undefined && hasSidePane
+    /** A row that was opened by itself. From a list it is like any other memo. */
+    const rowDatabaseId =
+        page !== undefined && page.sourceId !== null && page.trashedAt === null && route.type === 'page' && route.view === null ? page.parentId : null
+    const viewId = route.type === 'page' ? route.viewId : null
     const isAskScreen = route.type === 'asks' || route.type === 'ai-settings'
-    const isBody = route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
+    const isBody = database !== null || route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
     const isList = route.type !== 'home' && !isBody
-    const isSideOpen = sideAskId !== null && page !== undefined
+    const isSideOpen = sideAskId !== null && page !== undefined && database === null
     const history = route.type === 'page' ? route.history : null
     /** The history takes the place of the list. What is in the trash has to come back first. */
-    const historyPage = history !== null && page !== undefined && page.trashedAt === null ? page : null
+    const historyPage = history !== null && page !== undefined && database === null && page.trashedAt === null ? page : null
     const isHistoryList = historyPage !== null && history === ''
     const versionId = history === null || history === '' || history === HISTORY_NOW ? null : history
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
@@ -108,7 +128,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         if (view.type === 'publications' || view.type === 'archive' || view.type === 'trash' || view.type === 'files') return t(view.type)
         return listFolder ? getName(listFolder) : t('allMemos')
     }
-    const documentTitle = `${page ? getName(page) : getListTitle()} | ${SITE_NAME}`
+    const documentTitle = `${opened ? getName(row ?? opened) : getListTitle()} | ${SITE_NAME}`
 
     const sharedNote = isHydrated ? readSharedNote(pathname, searchParams) : null
 
@@ -140,7 +160,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
             hasModifier: true,
             isAllowedInEditable: true,
             isIgnoredInOverlay: true,
-            onTrigger: () => (page === undefined ? void openHref(ASK_PATH) : toggleSideAsk()),
+            onTrigger: () => (page === undefined || database !== null ? void openHref(ASK_PATH) : toggleSideAsk()),
         },
         { key: SEARCH_KEY, hasModifier: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => setDialog({ type: 'search' }) },
         { key: NEW_KEY, hasAlt: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => handleCreate() },
@@ -184,6 +204,31 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     onDialogOpen={setDialog}
                 />
             )
+        if (database !== null)
+            return (
+                <>
+                    {row === undefined || isRowBeside ? (
+                        <DatabasePane key={database.id} database={database} viewId={viewId} rowId={row?.id ?? null} onDialogOpen={setDialog} />
+                    ) : null}
+                    {row === undefined ? null : (
+                        <div
+                            data-slot='row-column'
+                            className={cn('flex min-w-0 flex-1 md:min-h-0', isRowBeside && 'max-w-xl border-s border-border')}>
+                            <BodyPane
+                                key={row.id}
+                                view={view}
+                                pageId={row.id}
+                                openedFileId={null}
+                                quotedPart={null}
+                                rowPlace={{ databaseHref: createDatabaseHref(database.id, viewId), isBeside: isRowBeside }}
+                                isAsking={false}
+                                onAskToggle={() => void openHref(ASK_PATH)}
+                                onDialogOpen={setDialog}
+                            />
+                        </div>
+                    )}
+                </>
+            )
         if (historyPage === null || versionId === null)
             return (
                 <BodyPane
@@ -191,6 +236,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     pageId={pageId}
                     openedFileId={openedFileId}
                     quotedPart={quotedPart}
+                    rowPlace={rowDatabaseId === null ? null : { databaseHref: createDatabaseHref(rowDatabaseId), isBeside: false }}
                     isAsking={isSideOpen}
                     onAskToggle={toggleSideAsk}
                     onDialogOpen={setDialog}
@@ -202,7 +248,14 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     return (
         <AppShell
             brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
-            nav={<MemoNav view={route.type === 'webhooks' || isAskScreen ? null : view} isAsking={isAskScreen} onDialogOpen={setDialog} />}
+            nav={
+                <MemoNav
+                    view={route.type === 'webhooks' || isAskScreen ? null : view}
+                    databaseId={database?.id ?? rowDatabaseId}
+                    isAsking={isAskScreen}
+                    onDialogOpen={setDialog}
+                />
+            }
             footer={<MemoFooter user={user} onDialogOpen={setDialog} />}
             labels={{
                 navigation: t('menuLabel'),
@@ -221,7 +274,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     data-slot='folder-screen'
                     className={cn('min-w-0 flex-1 flex-col bg-sidebar text-sidebar-foreground md:hidden', route.type === 'home' ? 'flex' : 'hidden')}>
                     <PageBar title={SITE_NAME} isSticky />
-                    <MemoNav view={null} isAsking={false} onDialogOpen={setDialog} />
+                    <MemoNav view={null} databaseId={null} isAsking={false} onDialogOpen={setDialog} />
                     <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
                         <MemoFooter user={user} onDialogOpen={setDialog} />
                         <BarButton
@@ -242,6 +295,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                         route.type === 'home' && 'hidden md:flex',
                         isBody && (isHistoryList ? 'flex' : 'hidden'),
                         isSideOpen && 'min-[53rem]:max-xl:hidden',
+                        (database !== null || (rowDatabaseId !== null && historyPage === null)) && 'min-[53rem]:hidden',
                     )}>
                     {renderListColumn()}
                 </div>

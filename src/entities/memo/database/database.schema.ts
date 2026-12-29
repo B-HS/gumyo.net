@@ -1,0 +1,158 @@
+import { z } from 'zod'
+import { memoValueSchema } from '@entities/memo/database/value.schema'
+
+export const OPTION_COLORS = ['gray', 'brown', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'red'] as const
+export const STATUS_GROUPS = ['todo', 'in_progress', 'complete'] as const
+export const PROPERTY_TYPES = [
+    'title',
+    'text',
+    'number',
+    'select',
+    'multi_select',
+    'status',
+    'date',
+    'person',
+    'files',
+    'checkbox',
+    'url',
+    'email',
+    'phone',
+    'relation',
+    'rollup',
+    'formula',
+    'unique_id',
+    'created_time',
+    'created_by',
+    'edited_time',
+    'edited_by',
+] as const
+export const NUMBER_UNITS = ['plain', 'with_commas', 'percent', 'won', 'dollar', 'euro', 'yen', 'yuan', 'pound'] as const
+export const NUMBER_SHAPES = ['number', 'bar', 'ring'] as const
+export const DAY_FORMATS = ['full', 'short', 'year_month_day', 'month_day_year', 'day_month_year', 'relative'] as const
+export const TIME_FORMATS = ['twelve_hours', 'twenty_four_hours', 'hidden'] as const
+export const VIEW_TYPES = ['table', 'board', 'list', 'gallery', 'calendar', 'timeline'] as const
+/** How the page of a row shows a property. */
+export const VISIBILITIES = ['shown', 'hidden_when_empty', 'hidden'] as const
+
+const numberFormatSchema = z.looseObject({
+    unit: z.enum(NUMBER_UNITS).catch('plain'),
+    decimals: z.number().nullish().catch(null),
+    shape: z.enum(NUMBER_SHAPES).catch('number'),
+    /** What a full bar or ring stands for. */
+    full: z.number().nullish().catch(null),
+    color: z.enum(OPTION_COLORS).nullish().catch(null),
+})
+
+const dateFormatSchema = z.looseObject({ day: z.enum(DAY_FORMATS).catch('full'), time: z.enum(TIME_FORMATS).catch('twelve_hours') })
+
+/** A change replaces all of it, so what the app does not know is kept. */
+const propertyConfigSchema = z.looseObject({
+    number: numberFormatSchema.optional().catch(undefined),
+    date: dateFormatSchema.optional().catch(undefined),
+    /** What stands before the numbers, as in `TASK-12`. */
+    prefix: z.string().optional().catch(undefined),
+    isSingle: z.boolean().optional().catch(undefined),
+    default: memoValueSchema.optional().catch(undefined),
+    relation: z.looseObject({ sourceId: z.string() }).optional().catch(undefined),
+})
+
+const optionSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    color: z.enum(OPTION_COLORS).nullable().catch(null),
+    /** Only options of a status have this. */
+    group: z.enum(STATUS_GROUPS).nullable().catch(null),
+    position: z.string(),
+})
+
+const propertySchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    type: z.enum(PROPERTY_TYPES),
+    config: propertyConfigSchema,
+    description: z.string().nullable(),
+    position: z.string(),
+    /** Deleted ones can be brought back for a while. */
+    deletedAt: z.string().nullable(),
+    options: z.array(optionSchema).readonly(),
+})
+
+/** Properties of a type that the app does not know are left out. */
+const propertiesSchema = z
+    .array(propertySchema.nullable().catch(null))
+    .transform((properties): readonly MemoProperty[] => properties.filter((property) => property !== null))
+
+const sourceSettingsSchema = z.looseObject({ layout: z.record(z.string(), z.enum(VISIBILITIES).catch('shown')).catch({}) })
+
+export const memoSourceSchema = z.object({
+    id: z.string(),
+    databaseId: z.string(),
+    title: z.string(),
+    position: z.string(),
+    settings: sourceSettingsSchema,
+    /** Its rows are in the trash as well, and come back with it. */
+    trashedAt: z.string().nullable(),
+    properties: propertiesSchema,
+})
+
+const directionSchema = z.enum(['asc', 'desc']).default('asc')
+
+/** Something that every page has, or a property. */
+const rowSortSchema = z.union([
+    z.object({ propertyId: z.string(), direction: directionSchema }),
+    z.object({ field: z.enum(['editedAt', 'createdAt', 'title']), direction: directionSchema }),
+])
+
+const rowFilterSchema = z.object({ match: z.enum(['all', 'any']).default('all'), conditions: z.array(z.unknown()).readonly() })
+
+const shownPropertySchema = z.looseObject({
+    propertyId: z.string(),
+    isVisible: z.boolean().default(true),
+    width: z.number().optional(),
+    isWrapped: z.boolean().optional(),
+})
+
+/** A change replaces all of it, so what the app does not know is kept. */
+const viewConfigSchema = z.looseObject({
+    filter: rowFilterSchema.optional().catch(undefined),
+    sorts: z.array(rowSortSchema).readonly().optional().catch(undefined),
+    /** In their order. Those that are missing here come after them and are hidden, unless none is here. */
+    properties: z.array(shownPropertySchema).readonly().optional().catch(undefined),
+})
+
+/** What the user has chosen only for themselves. It takes the place of what the view says. */
+const viewPreferenceSchema = z.object({
+    filter: rowFilterSchema.optional().catch(undefined),
+    sorts: z.array(rowSortSchema).readonly().optional().catch(undefined),
+})
+
+export const memoViewSchema = z.object({
+    id: z.string(),
+    /** The database, or the page with the view in its text. */
+    pageId: z.string(),
+    sourceId: z.string().nullable(),
+    blockId: z.string().nullable(),
+    name: z.string(),
+    type: z.enum(VIEW_TYPES).catch('table'),
+    config: viewConfigSchema,
+    position: z.string(),
+    preference: viewPreferenceSchema.nullish().transform((preference) => preference ?? null),
+})
+
+export type MemoOption = z.output<typeof optionSchema>
+export type MemoProperty = z.output<typeof propertySchema>
+export type MemoPropertyConfig = z.output<typeof propertyConfigSchema>
+export type MemoNumberFormat = z.output<typeof numberFormatSchema>
+export type MemoDateFormat = z.output<typeof dateFormatSchema>
+export type MemoSource = z.output<typeof memoSourceSchema>
+export type MemoView = z.output<typeof memoViewSchema>
+export type MemoViewConfig = z.output<typeof viewConfigSchema>
+export type MemoViewPreference = NonNullable<MemoView['preference']>
+export type ShownProperty = z.output<typeof shownPropertySchema>
+export type MemoRowSort = z.output<typeof rowSortSchema>
+export type MemoRowFilter = z.output<typeof rowFilterSchema>
+export type OptionColor = (typeof OPTION_COLORS)[number]
+export type StatusGroup = (typeof STATUS_GROUPS)[number]
+export type PropertyType = (typeof PROPERTY_TYPES)[number]
+export type PropertyVisibility = (typeof VISIBILITIES)[number]
+export type ViewType = (typeof VIEW_TYPES)[number]

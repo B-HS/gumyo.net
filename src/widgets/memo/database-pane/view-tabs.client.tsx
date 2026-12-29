@@ -1,0 +1,106 @@
+'use client'
+
+import { ArrowLeft, ArrowRight, ChevronDown, Copy, PencilLine, Plus, Table2, Trash2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import type { FC } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
+import type { MemoView } from '@entities/memo/database/database.schema'
+import { createPositionBetween } from '@entities/memo/page/page-position'
+import { useStructureCommands } from '@features/memo/database/use-structure-commands'
+import { useViewName } from '@features/memo/database/use-view-name'
+import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { openHref } from '@features/memo/memo-link/open-href'
+import { createDatabaseHref } from '@shared/memo/lib/memo-route'
+import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
+import { BAR_CELL_STATE_CLASS } from '@shared/ui/bar-cell-class.constant'
+import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { BarStrip } from '@shared/ui/bar-strip'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+type ViewTabsProps = { views: readonly MemoView[]; selected: MemoView; isLocked: boolean; onDialogOpen: (dialog: MemoDialog) => void }
+
+/** The views of a database side by side. The one that is shown has a menu. */
+export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onDialogOpen }) => {
+    const t = useTranslations('memo')
+    const getViewName = useViewName()
+    const { addView, changeView, duplicateView, removeView } = useStructureCommands()
+
+    const index = views.indexOf(selected)
+
+    const open = (view: Pick<MemoView, 'id' | 'pageId'> | null) => {
+        if (view !== null) openHref(createDatabaseHref(view.pageId, view.id))
+    }
+
+    /** Puts the view between two others. */
+    const move = (after: MemoView | undefined, before: MemoView | undefined) =>
+        changeView(selected, { position: createPositionBetween(after?.position ?? null, before?.position ?? null) })
+
+    const handleAdd = async () => {
+        if (selected.sourceId === null) return
+        open(await addView({ pageId: selected.pageId, sourceId: selected.sourceId, name: '', type: 'table' }))
+    }
+
+    /** Goes to a neighbor first, so that the first view does not show in between. */
+    const handleRemove = () => {
+        open(views[index + 1] ?? views[index - 1] ?? null)
+        void removeView(selected.id)
+    }
+
+    const items: readonly ActionMenuItem[] = [
+        {
+            key: 'rename',
+            label: t('rename'),
+            icon: <PencilLine />,
+            onSelect: () => onDialogOpen({ type: 'rename-view', view: selected, name: getViewName(selected) }),
+        },
+        { key: 'duplicate', label: t('database.viewDuplicate'), icon: <Copy />, onSelect: () => void duplicateView(selected.id).then(open) },
+        ...(index > 0
+            ? [{ key: 'back', label: t('database.columnBack'), icon: <ArrowLeft />, onSelect: () => move(views[index - 2], views[index - 1]) }]
+            : []),
+        ...(index < views.length - 1
+            ? [{ key: 'on', label: t('database.columnOn'), icon: <ArrowRight />, onSelect: () => move(views[index + 1], views[index + 2]) }]
+            : []),
+        ...(views.length > 1
+            ? [{ key: 'remove', label: t('database.viewRemove'), icon: <Trash2 />, isDestructive: true, onSelect: handleRemove }]
+            : []),
+    ]
+
+    return (
+        <BarStrip role='navigation' aria-label={t('database.views')} className='flex-1'>
+            {views.map((view) => {
+                const isSelected = view === selected
+                return (
+                    <div key={view.id} className={cn('flex shrink-0 items-stretch border-e border-border', isSelected && 'bg-card')}>
+                        <MemoLink
+                            href={createDatabaseHref(view.pageId, view.id)}
+                            aria-current={isSelected ? 'page' : undefined}
+                            className={cn(
+                                'flex items-center gap-1.5 px-3.5 text-xs leading-none font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+                                isSelected ? 'font-semibold text-foreground' : BAR_CELL_STATE_CLASS.IDLE,
+                                isSelected && !isLocked && 'pe-1.5',
+                            )}>
+                            <Table2 aria-hidden='true' className='size-3.5 shrink-0' />
+                            {getViewName(view)}
+                        </MemoLink>
+                        {isSelected && !isLocked ? (
+                            <ActionMenu
+                                align='start'
+                                trigger={
+                                    <BarIconButton line='none' label={t('database.viewMenu', { name: getViewName(view) })} className='w-7'>
+                                        <ChevronDown aria-hidden='true' />
+                                    </BarIconButton>
+                                }
+                                items={items}
+                            />
+                        ) : null}
+                    </div>
+                )
+            })}
+            {isLocked ? null : (
+                <BarIconButton line='end' label={t('database.viewAdd')} onClick={() => void handleAdd()}>
+                    <Plus aria-hidden='true' />
+                </BarIconButton>
+            )}
+        </BarStrip>
+    )
+}

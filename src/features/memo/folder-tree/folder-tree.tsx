@@ -1,11 +1,11 @@
 'use client'
 
-import { ChevronRight, Folder, FolderOpen } from 'lucide-react'
+import { ChevronRight, Folder, FolderOpen, Table2 } from 'lucide-react'
 import { type FC, type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, useRef, useState } from 'react'
 import { SidebarNavItem } from '@sharpening/core/components/sidebar'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { type MemoFolderRow, resolveTreeKey } from '@entities/memo/page/page-tree'
+import { isDatabase, type MemoFolderRow, resolveTreeKey } from '@entities/memo/page/page-tree'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 
 type FolderTreeProps = {
@@ -24,7 +24,12 @@ const BASE_PADDING_PX = 14
 const INDENT_PX = 16
 const MAX_INDENT_DEPTH = 6
 
-/** Folders as rows of the sidebar. One of them takes the Tab key, and the arrow keys go on from there. */
+const getPlaceIcon = (page: MemoPage, isExpanded: boolean) => {
+    if (isDatabase(page)) return Table2
+    return isExpanded ? FolderOpen : Folder
+}
+
+/** Folders and databases as rows of the sidebar. One of them takes the Tab key, and the arrow keys go on from there. */
 export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedId, getName, getHref, renderMenu, onToggle }) => {
     const linkRefs = useRef(new Map<string, HTMLAnchorElement>())
     const [focusedId, setFocusedId] = useState<string | null>(null)
@@ -51,7 +56,7 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
         <div role='tree' aria-label={label} data-slot='folder-tree' className='flex flex-col'>
             {rows.map(({ folder, depth, hasChildren, isExpanded, position, siblingCount }) => {
                 const isSelected = folder.id === selectedId
-                const FolderIcon = isExpanded ? FolderOpen : Folder
+                const PlaceIcon = getPlaceIcon(folder, isExpanded)
 
                 return (
                     <div key={folder.id} role='none' className='flex flex-col'>
@@ -77,7 +82,7 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
                                                 />
                                             ) : null}
                                         </span>
-                                        <FolderIcon className='-ms-1.5 size-4' />
+                                        <PlaceIcon className='-ms-1.5 size-4' />
                                     </span>
                                 }
                                 style={{ paddingInlineStart: `${BASE_PADDING_PX + Math.min(depth, MAX_INDENT_DEPTH) * INDENT_PX}px` }}

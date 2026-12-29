@@ -6,7 +6,8 @@ import { type FC, useState } from 'react'
 import { countExpired, groupPages, limitSections, listPages } from '@entities/memo/page/page-list'
 import { getListOrder, getSortedTime, sortPages } from '@entities/memo/page/page-order'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { isListed, isSmartFolder, isWithinFolder } from '@entities/memo/page/page-tree'
+import { getPageHref } from '@entities/memo/page/page-href'
+import { isDatabase, isListed, isSmartFolder, isWithinFolder } from '@entities/memo/page/page-tree'
 import { createTagsFilter } from '@entities/memo/tag/tag-filter'
 import { listTags } from '@entities/memo/tag/tag-list'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
@@ -72,7 +73,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     /** Lists of what was put away or published have no order to choose and nothing to write into. */
     const isAside = isTrash || isArchive || isPublications
     const found = view.type === 'folder' ? pages.get(view.folderId) : undefined
-    const folder = found !== undefined && found.kind !== 'page' && isListed(found) ? found : null
+    const folder = found !== undefined && found.kind !== 'page' && !isDatabase(found) && isListed(found) ? found : null
     const isUnknownFolder = view.type === 'folder' && folder === null
     const isSmart = folder !== null && isSmartFolder(folder)
     const smart = useSmartPages(folder?.filter ?? null)
@@ -113,7 +114,8 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         if (isPublications) return t('countMemo', { count: listPages(pages, { type: 'folder', folderId: page.id }).length })
         const isPutAwayWith = (other: MemoPage) =>
             isTrash ? other.trashRootId === page.id : other.archivedAt === page.archivedAt && isWithinFolder(pages, other, page.id)
-        return t('countMemo', { count: [...pages.values()].filter((other) => other.kind === 'page' && isPutAwayWith(other)).length })
+        const count = [...pages.values()].filter((other) => other.kind === 'page' && isPutAwayWith(other)).length
+        return isDatabase(page) ? t('database.rowCount', { count }) : t('countMemo', { count })
     }
 
     const getDescription = (page: MemoPage) => {
@@ -132,7 +134,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         <MemoListRow
             key={page.id}
             page={page}
-            href={isPublications && page.kind !== 'page' ? createListHref({ type: 'folder', folderId: page.id }) : createPageHref(page.id, view)}
+            href={isDatabase(page) || (isPublications && page.kind !== 'page') ? getPageHref(page) : createPageHref(page.id, view)}
             title={getName(page)}
             preview={getDescription(page)}
             time={page.trashedAt ?? (isArchive ? page.archivedAt : null) ?? getSortedTime(page, order.sort)}

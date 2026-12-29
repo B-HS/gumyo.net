@@ -2,7 +2,7 @@ import { createFilterTest, type MemoCalendar } from '@entities/memo/filter/filte
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import { getSortedTime, type MemoListOrder } from '@entities/memo/page/page-order'
 import { comparePositions } from '@entities/memo/page/page-position'
-import { isListed, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
+import { isListed, isMemo, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage, MemoSort } from '@entities/memo/page/page.schema'
 import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { hasTag } from '@entities/memo/tag/tag-name'
@@ -54,7 +54,8 @@ export const listPages = (pages: MemoPageMap, view: MemoPagesView) => {
         return view.type === 'all' || isInTags(page, view)
     }
 
-    return all.filter((page) => page.kind === 'page' && isListed(page) && isInView(page)).toSorted(byEdit)
+    const isOfView = view.type === 'tags' ? ({ kind }: MemoPage) => kind === 'page' : isMemo
+    return all.filter((page) => isOfView(page) && isListed(page) && isInView(page)).toSorted(byEdit)
 }
 
 /** The memos that fit the conditions of a smart folder. `isCertain` is false when the hub has to be asked, because a condition is about what this device does not know. */
@@ -74,7 +75,7 @@ export const listFavorites = (pages: MemoPageMap) =>
 
 /** The memos that this device keeps with their text: the favorites, the pinned ones and those edited last. */
 export const listKeptPageIds = (pages: MemoPageMap, recentCount: number): readonly string[] => {
-    const memos = listPages(pages, { type: 'all' })
+    const memos = [...pages.values()].filter((page) => page.kind === 'page' && isListed(page)).toSorted(byEdit)
     const favorites = listFavorites(pages).filter(({ kind }) => kind === 'page')
     return [...new Set([...favorites, ...memos.filter(({ isPinned }) => isPinned), ...memos.slice(0, recentCount)].map(({ id }) => id))]
 }
