@@ -15,6 +15,10 @@ export const MEMO_QUERY_KEY = {
     ACCESS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'access', pageId] as const,
     /** The invites that the user got. */
     RECEIVED_INVITES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'received-invites'] as const,
+    /** What people say about a page. */
+    THREADS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'threads', pageId] as const,
+    THREADS_OF: (pageId: string, state: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'threads', pageId, state] as const,
+    THREAD: (threadId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'thread', threadId] as const,
     WEBHOOKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'webhooks'] as const,
     /** What was sent to a webhook. */
     DELIVERIES: (webhookId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'deliveries', webhookId] as const,

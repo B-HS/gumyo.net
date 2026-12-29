@@ -3,6 +3,8 @@ import type { CursorQuery } from '@features/memo/body-editor/cursor-menu'
 
 const SLASH_PATTERN = /(?:^|\s)\/([^\s/]{0,20})$/
 const TAG_PATTERN = /(?:^|\s)#([\p{L}\p{N}_/-]{0,100})$/u
+/** Names have spaces in them, so it goes on until nobody is called like that. */
+const PERSON_PATTERN = /(?:^|\s)@([^\n@\uFFFC]{0,40})$/u
 const OBJECT_CHARACTER = '\uFFFC'
 
 const readQuery = ({ selection }: EditorState, pattern: RegExp): CursorQuery | null => {
@@ -16,9 +18,14 @@ const readQuery = ({ selection }: EditorState, pattern: RegExp): CursorQuery | n
 export const readSlashQuery = (state: EditorState) =>
     state.selection.$from.parent.type.name === 'paragraph' ? readQuery(state, SLASH_PATTERN) : null
 
-/** What the user has typed after a `#`. In code it stays a `#`. */
-export const readTagQuery = (state: EditorState) => {
+const readTextQuery = (state: EditorState, pattern: RegExp) => {
     const { parent } = state.selection.$from
     const isCode = parent.type.spec.code === true || state.selection.$from.marks().some(({ type }) => type.name === 'code')
-    return parent.isTextblock && !isCode ? readQuery(state, TAG_PATTERN) : null
+    return parent.isTextblock && !isCode ? readQuery(state, pattern) : null
 }
+
+/** What the user has typed after a `#`. In code it stays a `#`. */
+export const readTagQuery = (state: EditorState) => readTextQuery(state, TAG_PATTERN)
+
+/** The name that the user types after an `@`. */
+export const readPersonQuery = (state: EditorState) => readTextQuery(state, PERSON_PATTERN)

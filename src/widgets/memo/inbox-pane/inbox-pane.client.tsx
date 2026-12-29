@@ -36,7 +36,7 @@ import { useNotificationText } from '@features/memo/notification/use-notificatio
 import { getSnoozeEnd, SNOOZE_CHOICES } from '@features/memo/reminder/snooze-choices'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { APP_PATH } from '@shared/memo/constants/site'
-import { createListHref, createPageHref } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, createThreadHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -142,9 +142,10 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
     )
 
     /** An invite waits in the list of what is shared. */
-    const getHref = ({ kind, pageId }: MemoNotification) => {
+    const getHref = ({ kind, pageId, data }: MemoNotification) => {
         if (kind === 'invite') return createListHref({ type: 'shared' })
-        return pageId !== null && pages.has(pageId) ? createPageHref(pageId, { type: 'inbox' }) : null
+        if (pageId === null || !pages.has(pageId)) return null
+        return data.threadId == null ? createPageHref(pageId, { type: 'inbox' }) : createThreadHref(pageId, { type: 'inbox' }, data.threadId)
     }
 
     const renderNotification = (item: MemoNotification) => {

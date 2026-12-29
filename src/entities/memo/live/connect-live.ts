@@ -12,7 +12,17 @@ const documentSchema = z
 const notificationSchema = z.unknown().transform((): LiveEvent => ({ type: 'notification' }))
 const sharedSchema = z.unknown().transform((): LiveEvent => ({ type: 'shared' }))
 
-const EVENT_SCHEMAS = { changed: changedSchema, document: documentSchema, notification: notificationSchema, shared: sharedSchema } as const
+const threadSchema = z
+    .object({ pageId: z.string(), threadId: z.string() })
+    .transform(({ pageId, threadId }): LiveEvent => ({ type: 'thread', pageId, threadId }))
+
+const EVENT_SCHEMAS = {
+    changed: changedSchema,
+    document: documentSchema,
+    notification: notificationSchema,
+    shared: sharedSchema,
+    thread: threadSchema,
+} as const
 const END_EVENTS = ['bye', 'error'] as const
 
 /** Listens to the hub. It never connects again by itself, because a browser would do so every few seconds while the hub is down. */

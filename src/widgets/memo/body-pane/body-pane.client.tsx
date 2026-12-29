@@ -1,18 +1,22 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArchiveRestore, Ellipsis, FileText, Globe, History, LockOpen, Maximize2, Sparkles, Star, UserPlus, Users } from 'lucide-react'
+import { ArchiveRestore, Ellipsis, FileText, Globe, History, LockOpen, Maximize2, MessageSquare, Sparkles, Star, UserPlus, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
-import { canEdit as mayEdit, canShare } from '@entities/memo/access/page-rights'
+import { canEdit as mayEdit, canShare, hasRole } from '@entities/memo/access/page-rights'
+import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
 import { isOwn, listWayUp } from '@entities/memo/page/page-tree'
 import { ShareNotice } from '@features/memo/access/share-notice'
 import { type QuotedPart, showQuotedPart } from '@features/memo/ask/quoted-part'
+import { readPressedThread } from '@features/memo/comment/thread-element'
+import type { MarkedThreads } from '@features/memo/comment/thread-marks'
+import { hasComments } from '@features/memo/comment/use-threads'
 import { RowProperties } from '@features/memo/database/row-properties'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { EmbeddedDatabaseContext } from '@features/memo/embedded-database/embedded-database-context'
@@ -44,6 +48,15 @@ import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 /** The database that a row is open from, and whether the database is still there beside it. */
 export type RowPlace = { databaseHref: string; isBeside: boolean }
 
+/** What people say about the page, which stands beside it. */
+export type PageTalk = MarkedThreads & {
+    isOpen: boolean
+    onToggle: () => void
+    onOpen: (threadId: string) => void
+    onStart: (place: ThreadPlace) => void
+    onEditorChange: (editor: Editor | null) => void
+}
+
 type BodyPaneProps = {
     view: MemoListView
     pageId: string | null
@@ -53,6 +66,8 @@ type BodyPaneProps = {
     quotedPart: QuotedPart | null
     /** Where the page is a row that is open without the list of memos. */
     rowPlace: RowPlace | null
+    /** `null` where there is no room for comments. */
+    talk: PageTalk | null
     isAsking: boolean
     onAskToggle: () => void
     onDialogOpen: (dialog: MemoDialog) => void
@@ -69,7 +84,7 @@ const InsertTools = dynamic(() => import('@features/memo/attachment/insert-tools
 const BodyCount = dynamic(() => import('@features/memo/body-editor/body-count').then((module) => module.BodyCount))
 
 /** The memo that is open, or a word on why there is none. */
-export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quotedPart, rowPlace, isAsking, onAskToggle, onDialogOpen }) => {
+export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quotedPart, rowPlace, talk, isAsking, onAskToggle, onDialogOpen }) => {
     const [editor, setEditor] = useState<Editor | null>(null)
     const [syncedEditor, setSyncedEditor] = useState<Editor | null>(null)
     const [isLinkOpen, setIsLinkOpen] = useState(false)
@@ -152,7 +167,19 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
 
     /** The text that the cursor is in, which is that of another memo in a copy of a synced block. */
     const writtenEditor = syncedEditor ?? editor
-    const toolProps = { isLinkOpen, onLinkOpenChange: setIsLinkOpen, onInsertRequest: insertRequests.emit }
+    const canTalk = talk !== null && hasComments(page) && hasRole(page, 'commenter')
+    /** What is said about a synced copy belongs to the memo of the original. */
+    const toolProps = {
+        isLinkOpen,
+        onLinkOpenChange: setIsLinkOpen,
+        onInsertRequest: insertRequests.emit,
+        onCommentRequest: canTalk && syncedEditor === null ? talk.onStart : undefined,
+    }
+
+    const handleEditorChange = (next: Editor | null) => {
+        setEditor(next)
+        talk?.onEditorChange(next)
+    }
 
     /** A press below the text goes on writing at its end. */
     const handleSpacePress = (event: MouseEvent<HTMLElement>) => {
@@ -161,6 +188,11 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         const last = editor.state.doc.lastChild
         if (last?.type.name === 'paragraph') editor.commands.focus('end')
         else editor.chain().insertContentAt(editor.state.doc.content.size, { type: 'paragraph' }).focus('end').run()
+    }
+
+    const handleThreadPress = ({ target }: MouseEvent<HTMLElement>) => {
+        const threadId = readPressedThread(target)
+        if (threadId !== null) talk?.onOpen(threadId)
     }
 
     const source = page.sourceId === null ? undefined : sources.get(page.sourceId)
@@ -216,6 +248,20 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 <Sparkles aria-hidden='true' />
                             </BarIconButton>
                         )}
+                        {talk === null || !hasComments(page) ? null : (
+                            <BarIconButton
+                                isWide
+                                label={t('comment.title')}
+                                text={
+                                    talk.threads.length === 0 ? undefined : (
+                                        <span className='font-mono text-2xs tabular-nums'>{talk.threads.length}</span>
+                                    )
+                                }
+                                isActive={talk.isOpen}
+                                onClick={talk.onToggle}>
+                                <MessageSquare aria-hidden='true' />
+                            </BarIconButton>
+                        )}
                         {isBeside ? (
                             <BarIconButton isWide label={t('database.openWhole')} href={createDatabaseHref(page.id)} linkComponent={MemoLink}>
                                 <Maximize2 aria-hidden='true' />
@@ -268,7 +314,10 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     </SaveStatus>
                 </>
             }>
-            <article onMouseDown={handleSpacePress} className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
+            <article
+                onMouseDown={handleSpacePress}
+                onClick={handleThreadPress}
+                className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
                 <header className='flex flex-col gap-2'>
                     {isTrashed ? null : <PublicationNotice page={page} />}
                     {isTrashed ? null : <ShareNotice page={page} onOpen={() => onDialogOpen({ type: 'share', page, tab: 'people' })} />}
@@ -307,10 +356,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         key={`${page.id}:${isLocked}`}
                         page={page}
                         isEditable={canEdit}
-                        onEditorChange={setEditor}
+                        onEditorChange={handleEditorChange}
                         onSyncedEditorChange={setSyncedEditor}
                         onLinkRequest={() => setIsLinkOpen(true)}
                         onInsertRequest={insertRequests.emit}
+                        onCommentRequest={canTalk ? talk.onStart : undefined}
+                        marked={talk}
                     />
                 </EmbeddedDatabaseContext>
                 {canWrite && writtenEditor !== null ? <InsertTools editor={writtenEditor} pageId={page.id} requests={insertRequests} /> : null}

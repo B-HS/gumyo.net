@@ -5,16 +5,21 @@ import { EditorContent } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 import { type FC, useEffect, useEffectEvent, useRef } from 'react'
 import type { Doc } from 'yjs'
+import type { MemoPerson } from '@entities/memo/access/access.schema'
 import { BODY_FIELD } from '@entities/memo/body/body-document'
+import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { BlockHandle } from '@features/memo/body-editor/block-handle'
 import { createFoldExtension } from '@features/memo/body-editor/fold-extension'
 import { createViewedExtensions } from '@features/memo/body-editor/create-viewed-extensions'
 import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { MentionMenu } from '@features/memo/body-editor/mention-menu'
 import { SlashMenu } from '@features/memo/body-editor/slash-menu'
 import { SyncedText } from '@features/memo/body-editor/synced-text'
 import { TagMenu } from '@features/memo/body-editor/tag-menu'
 import { useBodyEditor } from '@features/memo/body-editor/use-body-editor'
+import { CommentBubble } from '@features/memo/comment/comment-bubble'
+import { type MarkedThreads, showThreads, showThreadText } from '@features/memo/comment/thread-marks'
 import { type SyncedPlace, SyncedPlaceContext } from '@features/memo/synced-block/synced-place'
 
 type BodyEditorProps = {
@@ -34,7 +39,15 @@ type BodyEditorProps = {
     onLinkRequest: () => void
     /** Asks for something to put into the text. It comes straight from a press or a key. */
     onInsertRequest: (kind: InsertKind) => void
+    /** Wants to say something about a part of the text. Missing for those who may not. */
+    onCommentRequest?: (place: ThreadPlace) => void
+    /** Who can be called with an `@`. */
+    people: readonly MemoPerson[]
+    /** The conversations about parts of the text. */
+    marked: MarkedThreads | null
 }
+
+const NO_THREADS: MarkedThreads['threads'] = []
 
 /** The text of a memo. What is written goes into the shared document, which the store of the memos keeps and sends. */
 export const BodyEditor: FC<BodyEditorProps> = ({
@@ -48,10 +61,14 @@ export const BodyEditor: FC<BodyEditorProps> = ({
     onHoldChange,
     onLinkRequest,
     onInsertRequest,
+    onCommentRequest,
+    people,
+    marked,
 }) => {
     const frameRef = useRef<HTMLDivElement>(null)
     const slashKeyRef = useRef<KeyHandler | null>(null)
     const tagKeyRef = useRef<KeyHandler | null>(null)
+    const mentionKeyRef = useRef<KeyHandler | null>(null)
 
     const t = useTranslations('memo')
     const changeEditor = useEffectEvent(onEditorChange)
@@ -64,10 +81,11 @@ export const BodyEditor: FC<BodyEditorProps> = ({
         className: 'min-h-24',
         isEditable,
         showsResults,
-        keyHandlerRefs: [slashKeyRef, tagKeyRef],
+        keyHandlerRefs: [slashKeyRef, tagKeyRef, mentionKeyRef],
         onHoldChange,
         onFocus: () => onSyncedEditorChange(null),
         onLinkRequest,
+        onCommentRequest,
     })
 
     const place: SyncedPlace = {
@@ -91,6 +109,17 @@ export const BodyEditor: FC<BodyEditorProps> = ({
         return () => changeEditor(null)
     }, [editor])
 
+    const { threads = NO_THREADS, activeId = null, draft = null } = marked ?? {}
+    const hasActive = threads.some(({ id }) => id === activeId)
+
+    useEffect(() => {
+        if (editor !== null) showThreads(editor, { threads, activeId, draft })
+    }, [editor, threads, activeId, draft])
+
+    useEffect(() => {
+        if (editor !== null && activeId !== null && hasActive) showThreadText(editor, activeId)
+    }, [editor, activeId, hasActive])
+
     if (editor === null) return null
 
     return (
@@ -100,8 +129,10 @@ export const BodyEditor: FC<BodyEditorProps> = ({
                     <EditorContent editor={editor} />
                     <SlashMenu editor={editor} keyHandlerRef={slashKeyRef} onInsertRequest={onInsertRequest} />
                     <TagMenu editor={editor} keyHandlerRef={tagKeyRef} />
+                    <MentionMenu editor={editor} people={people} keyHandlerRef={mentionKeyRef} />
+                    {onCommentRequest === undefined || isEditable ? null : <CommentBubble editor={editor} onRequest={onCommentRequest} />}
                 </div>
-                <BlockHandle editor={editor} frameRef={frameRef} />
+                <BlockHandle editor={editor} frameRef={frameRef} onCommentRequest={onCommentRequest} />
             </div>
         </SyncedPlaceContext>
     )

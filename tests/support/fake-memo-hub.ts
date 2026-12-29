@@ -29,6 +29,7 @@ import { applyOperations } from '@entities/memo/sync/apply-operations'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
 import { listTags } from '@entities/memo/tag/tag-list'
 import type { MemoOperation } from '@entities/memo/sync/operation.type'
+import type { MemoThread } from '@entities/memo/comment/comment.schema'
 import { type Webhook, type WebhookDelivery, webhookSchema } from '@entities/memo/webhook/webhook.schema'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
@@ -38,6 +39,7 @@ import { createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoView } from '@tests/support/create-memo-source'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createFakeMemoAccess, type FakeReceived } from '@tests/support/fake-memo-access'
+import { createFakeMemoComments } from '@tests/support/fake-memo-comments'
 import { createFakeMemoDevices } from '@tests/support/fake-memo-devices'
 import { createFakeMemoNotifications, type FakeNotification } from '@tests/support/fake-memo-notifications'
 import { createFakeMemoVault } from '@tests/support/fake-memo-vault'
@@ -66,6 +68,8 @@ type FakeMemoHubOptions = {
     webhooks?: readonly Webhook[]
     /** What was sent to every webhook, the newest first. */
     deliveries?: readonly WebhookDelivery[]
+    /** What people say about pages. */
+    threads?: readonly MemoThread[]
     /** The AIs that the user has connected. */
     providers?: readonly AiProvider[]
     asks?: readonly FakeAsk[]
@@ -148,6 +152,7 @@ export const setUpFakeMemoHub = ({
     publications: firstPublications = [],
     webhooks: firstWebhooks = [],
     deliveries: firstDeliveries = [],
+    threads = [],
     providers: firstProviders = [],
     asks: firstAsks = [],
     index: firstIndex = NO_INDEX,
@@ -163,6 +168,7 @@ export const setUpFakeMemoHub = ({
     links = {},
 }: FakeMemoHubOptions) => {
     const sharing = createFakeMemoAccess({ received, access, invites, links })
+    const talk = createFakeMemoComments(threads, { id: 'user-1', name: '김하늘', image: null })
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
         configurable: true,
@@ -666,6 +672,8 @@ export const setUpFakeMemoHub = ({
             return createDataResponse({ items, nextCursor: null })
         }
         if (pathname.startsWith('/api/memo/invites')) return sharing.answerInvites(pathname.slice('/api/memo/invites'.length), method, body)
+        if (pathname.startsWith('/api/memo/threads/')) return talk.answerThread(pathname.slice('/api/memo/threads/'.length), method, body)
+        if (pathname.startsWith('/api/memo/comments/')) return talk.answerComment(pathname.slice('/api/memo/comments/'.length), method, body)
         if (pathname.startsWith('/api/memo/access-requests/')) return sharing.answerRequest(pathname.split('/').at(-1) ?? '', body)
         if (pathname === '/api/memo/pages/import') return importPages(body)
         if (pathname === '/api/memo/pages/export') return exportPages(body)
@@ -729,6 +737,7 @@ export const setUpFakeMemoHub = ({
         if (part === undefined && hub.pages.has(pageId)) return createDataResponse({ ...hub.pages.get(pageId), values: made.get(pageId) ?? {} })
         const [, blockId] = /^blocks\/([^/]+)\/convert$/.exec(part ?? '') ?? []
         if (blockId !== undefined) return convertBlock(pageId, blockId, newDatabaseSchema.parse(body))
+        if (part === 'threads') return talk.answerPage(pageId, method, body, searchParams.get('state'))
         const shared = part === undefined ? null : sharing.answerPage(pageId, part, method, body)
         if (shared !== null) return shared
         if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
@@ -787,6 +796,7 @@ export const setUpFakeMemoHub = ({
     return {
         calls,
         sharing,
+        talk,
         structure,
         vault,
         transfer,

@@ -12,6 +12,7 @@ import {
     ListChecks,
     ListOrdered,
     type LucideIcon,
+    MessageSquarePlus,
     Quote,
     Strikethrough,
     Underline,
@@ -19,11 +20,13 @@ import {
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
+import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/insert-kind'
 import { runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
 import { LinkPopover } from '@features/memo/body-editor/link-popover'
 import { TableMenu } from '@features/memo/body-editor/table-menu'
 import { useBlockStyle } from '@features/memo/body-editor/use-block-style'
+import { readThreadPlace } from '@features/memo/comment/thread-place'
 import { BarButton } from '@shared/ui/bar-button'
 import { EditorToolbar } from '@shared/ui/editor-toolbar'
 import { EditorToolbarButton } from '@shared/ui/editor-toolbar-button'
@@ -42,6 +45,8 @@ type BodyToolbarProps = {
     isLinkOpen: boolean
     onLinkOpenChange: (isOpen: boolean) => void
     onInsertRequest: (kind: InsertKind) => void
+    /** Missing where nobody may say anything about the text. */
+    onCommentRequest?: (place: ThreadPlace) => void
 }
 
 const TOGGLES: readonly Toggle[] = [
@@ -57,10 +62,11 @@ const TOGGLES: readonly Toggle[] = [
     { id: 'blockquote', Icon: Quote, apply: (chain) => chain.toggleBlockquote() },
 ]
 
+export const COMMENT_SHORTCUT = { shortcutKey: 'M', hasShiftModifier: true }
 const PINNED_INSERTS = INSERT_COMMANDS.filter(({ id }) => id === 'file' || id === 'drawing')
 
 /** The bar over the text, from 768px. */
-export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOpenChange, onInsertRequest }) => {
+export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOpenChange, onInsertRequest, onCommentRequest }) => {
     const t = useTranslations('memo')
     const { style, options } = useBlockStyle(editor)
     const { activeIds, allowedIds } = useEditorState({
@@ -76,6 +82,16 @@ export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOp
             label={t('toolbar')}
             pinned={
                 <>
+                    {onCommentRequest === undefined ? null : (
+                        <EditorToolbarButton
+                            label={t('comment.add')}
+                            line='start'
+                            isWide
+                            shortcut={COMMENT_SHORTCUT}
+                            onClick={() => onCommentRequest(readThreadPlace(editor))}>
+                            <MessageSquarePlus aria-hidden='true' />
+                        </EditorToolbarButton>
+                    )}
                     <LinkPopover editor={editor} isOpen={isLinkOpen} onOpenChange={onLinkOpenChange} />
                     {PINNED_INSERTS.map(({ id, Icon }) => (
                         <EditorToolbarButton

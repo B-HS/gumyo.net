@@ -52,6 +52,7 @@ const TASKS_SEGMENT = 'tasks'
 const INBOX_SEGMENT = 'inbox'
 const KIND_PARAM = 'kind'
 const FILE_PARAM = 'file'
+const THREAD_PARAM = 'thread'
 const TAG_PARAM = 'tag'
 const EXCLUDED_PARAM = 'not'
 const ANY_PARAM = 'any'
@@ -176,6 +177,12 @@ export const createFileHref = (pageId: string, view: MemoListView, fileId: strin
     `${createPageHref(pageId, view)}&${new URLSearchParams({ [FILE_PARAM]: fileId }).toString()}`
 
 /** The file that a memo was opened for. */
+/** A memo with one of the conversations about it. */
+export const createThreadHref = (pageId: string, view: MemoListView, threadId: string) =>
+    `${createPageHref(pageId, view)}&${new URLSearchParams({ [THREAD_PARAM]: threadId }).toString()}`
+
+export const getOpenedThreadId = (search: MemoSearch) => parseId(search.get(THREAD_PARAM))
+
 export const getOpenedFileId = (search: MemoSearch) => parseId(search.get(FILE_PARAM))
 
 /** The list of the memos with one tag. */

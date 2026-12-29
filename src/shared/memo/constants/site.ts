@@ -6,6 +6,8 @@ export const QUICK_NOTE_PATH = '/app/quick'
 export const WEBHOOKS_PATH = '/app/settings/webhooks'
 /** The token of the invite stands behind the `#`. */
 export const INVITE_PATH = '/app/invite'
+/** Stands before the id of somebody who is mentioned. Nothing opens there. */
+export const USER_PATH = '/app/u/'
 export const ASK_PATH = '/app/ask'
 export const AI_SETTINGS_PATH = '/app/settings/ai'
 export const LOGIN_PATH = '/login'
@@ -23,5 +25,7 @@ export const FILE_NAME_MAX_LENGTH = 255
 export const QUESTION_MAX_LENGTH = 4000
 /** Longest message with which the user asks to be let into a page. */
 export const REQUEST_MESSAGE_MAX_LENGTH = 500
+/** Longest comment that the hub takes. */
+export const COMMENT_MAX_LENGTH = 10_000
 /** Longest name of a conversation that the hub takes. */
 export const ASK_TITLE_MAX_LENGTH = 255

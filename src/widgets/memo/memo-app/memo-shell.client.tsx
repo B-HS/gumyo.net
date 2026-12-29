@@ -1,8 +1,10 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import type { Editor } from '@tiptap/core'
 import { SquarePen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 import { type FC, useEffect, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
@@ -10,9 +12,11 @@ import { sessionQueryOptions } from '@entities/auth/session.query'
 import type { SessionUser } from '@entities/auth/session.schema'
 import { useReloadOnViewerChange } from '@entities/auth/use-reload-on-viewer-change'
 import type { AskSource } from '@entities/memo/ask/ask.schema'
+import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { isDatabase } from '@entities/memo/page/page-tree'
 import { AppShell } from '@features/app-shell/app-shell'
 import type { QuotedPart } from '@features/memo/ask/quoted-part'
+import { useOpenThreads } from '@features/memo/comment/use-threads'
 import { useIdleLock } from '@features/memo/lock/use-idle-lock'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -40,6 +44,7 @@ import {
     createListHref,
     createPageHref,
     getOpenedFileId,
+    getOpenedThreadId,
     HISTORY_NOW,
     parseMemoRoute,
 } from '@shared/memo/lib/memo-route'
@@ -67,7 +72,11 @@ import { WebhookPane } from '@widgets/memo/webhooks-pane/webhook-pane.client'
 import { WebhooksPane } from '@widgets/memo/webhooks-pane/webhooks-pane.client'
 import { VersionPane } from '@widgets/memo/version-pane/version-pane.client'
 
+type TalkState = { address: string | null; isOpen: boolean; threadId: string | null; draft: ThreadPlace | null }
+
 type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
+
+const CommentsPane = dynamic(() => import('@widgets/memo/comments-pane/comments-pane.client').then((module) => module.CommentsPane))
 
 const TIGHT_MEDIA_QUERY = '(min-width: 48rem) and (max-width: 65.99rem)'
 /** Beside the side pane the sidebar shows only its icons, unless the window is wide. */
@@ -82,6 +91,9 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const [dialog, setDialog] = useState<MemoDialog | null>(null)
     /** The conversation beside the memo. */
     const [sideAskId, setSideAskId] = useState<string | null>(null)
+    /** What stands beside the memo, and for which address. A link to a comment opens it by itself. */
+    const [talkState, setTalkState] = useState<TalkState>({ address: null, isOpen: false, threadId: null, draft: null })
+    const [bodyEditor, setBodyEditor] = useState<Editor | null>(null)
     /** The conversation that the list of them begins with. It has no address of its own until something is asked. */
     const [draftAskId, setDraftAskId] = useState(() => crypto.randomUUID())
     const [quotedPart, setQuotedPart] = useState<QuotedPart | null>(null)
@@ -121,7 +133,15 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const isAskScreen = route.type === 'asks' || route.type === 'ai-settings'
     const isBody = database !== null || route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
     const isList = route.type !== 'home' && !isBody
-    const isSideOpen = sideAskId !== null && page !== undefined && database === null
+    const talkedPage = database === null ? page : undefined
+    const linkedThreadId = isHydrated ? getOpenedThreadId(searchParams) : null
+    const talkAddress = `${pageId}:${linkedThreadId}`
+    const isTalkHere = talkState.address === talkAddress
+    const isTalkOpen = talkedPage !== undefined && (isTalkHere || linkedThreadId === null ? talkState.isOpen : true)
+    const activeThreadId = isTalkHere ? talkState.threadId : linkedThreadId
+    const threadDraft = isTalkHere ? talkState.draft : null
+    const isAskOpen = sideAskId !== null && talkedPage !== undefined && !isTalkOpen
+    const isSideOpen = isAskOpen || isTalkOpen
     const history = route.type === 'page' ? route.history : null
     /** The history takes the place of the list. What is in the trash has to come back first. */
     const historyPage =
@@ -154,7 +174,13 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
 
     const handleCreate = () => openHref(createPageHref(createMemo(null), { type: 'all' }))
 
-    const toggleSideAsk = () => setSideAskId(sideAskId === null ? crypto.randomUUID() : null)
+    const changeTalk = (changes: Partial<Omit<TalkState, 'address'>>) =>
+        setTalkState({ address: talkAddress, isOpen: isTalkOpen, threadId: activeThreadId, draft: threadDraft, ...changes })
+
+    const toggleSideAsk = () => {
+        setSideAskId(isAskOpen ? null : crypto.randomUUID())
+        changeTalk({ isOpen: false, threadId: null, draft: null })
+    }
 
     const handleAskStart = () => {
         if (askId !== null) return
@@ -166,6 +192,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const handleSourceOpen = (fromAskId: string, { pageId: sourcePageId, blockId, quote }: AskSource) => {
         setQuotedPart({ pageId: sourcePageId, blockId, quote })
         setSideAskId(hasSidePane ? fromAskId : null)
+        setTalkState({ address: null, isOpen: false, threadId: null, draft: null })
         if (sourcePageId !== pageId) openHref(createPageHref(sourcePageId, { type: 'all' }))
     }
 
@@ -188,6 +215,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
             onTrigger: () => setDialog({ type: 'quick-note', note: EMPTY_NOTE }),
         },
     ])
+    const threads = useOpenThreads(talkedPage)
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
@@ -242,6 +270,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                                 openedFileId={null}
                                 quotedPart={null}
                                 rowPlace={{ databaseHref: createDatabaseHref(database.id, viewId), isBeside: isRowBeside }}
+                                talk={null}
                                 isAsking={false}
                                 onAskToggle={() => void openHref(ASK_PATH)}
                                 onDialogOpen={setDialog}
@@ -258,7 +287,17 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     openedFileId={openedFileId}
                     quotedPart={quotedPart}
                     rowPlace={rowDatabaseId === null ? null : { databaseHref: createDatabaseHref(rowDatabaseId), isBeside: false }}
-                    isAsking={isSideOpen}
+                    talk={{
+                        threads,
+                        activeId: isTalkOpen ? activeThreadId : null,
+                        draft: isTalkOpen ? threadDraft : null,
+                        isOpen: isTalkOpen,
+                        onToggle: () => changeTalk({ isOpen: !isTalkOpen, threadId: null, draft: null }),
+                        onOpen: (threadId) => changeTalk({ isOpen: true, threadId, draft: null }),
+                        onStart: (draft) => changeTalk({ isOpen: true, threadId: null, draft }),
+                        onEditorChange: setBodyEditor,
+                    }}
+                    isAsking={isAskOpen}
                     onAskToggle={toggleSideAsk}
                     onDialogOpen={setDialog}
                 />
@@ -325,10 +364,22 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', isBody && !isHistoryList ? 'flex' : 'hidden')}>
                     {renderBodyColumn()}
                 </div>
-                {isSideOpen ? (
+                {isTalkOpen ? (
+                    <CommentsPane
+                        key={talkedPage.id}
+                        page={talkedPage}
+                        editor={bodyEditor}
+                        activeId={activeThreadId}
+                        draft={threadDraft}
+                        onActiveChange={(threadId) => changeTalk({ threadId, draft: null })}
+                        onDraftEnd={() => changeTalk({ draft: null })}
+                        onClose={() => changeTalk({ isOpen: false, threadId: null, draft: null })}
+                    />
+                ) : null}
+                {isAskOpen ? (
                     <SideAsk
                         askId={sideAskId}
-                        page={page}
+                        page={talkedPage}
                         onRenew={() => setSideAskId(crypto.randomUUID())}
                         onClose={() => setSideAskId(null)}
                         onSourceOpen={(source) => handleSourceOpen(sideAskId, source)}

@@ -27,6 +27,7 @@ const notificationDataSchema = z.looseObject({
     failure: text,
     outcome: text,
     blockId: text,
+    threadId: text,
     isGranted: z.boolean().nullish().catch(null),
 })
 
