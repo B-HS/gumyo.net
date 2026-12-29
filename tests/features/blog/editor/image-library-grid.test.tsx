@@ -44,11 +44,13 @@ const chooseMenu = async (name: string) => {
     await act(async () => fireEvent.click(screen.getByRole('menuitem', { name })))
 }
 
-const confirmDelete = (name: string) =>
-    act(async () => {
-        fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name }))
+const confirmDelete = async (name: string) => {
+    const dialog = await screen.findByRole('alertdialog')
+    await act(async () => {
+        fireEvent.click(within(dialog).getByRole('button', { name }))
         await Bun.sleep(20)
     })
+}
 
 test('이름의 대괄호를 이스케이프해 본문에 넣는다', async () => {
     const { onInsert } = renderGrid()
