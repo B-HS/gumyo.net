@@ -9,6 +9,7 @@ import { listProperties } from '@entities/memo/database/database-parts'
 import type { MemoProperty, MemoSource } from '@entities/memo/database/database.schema'
 import { isWritten, readRelatedIds, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { canFill, FillingMenu } from '@features/memo/database/filling-menu'
 import { PropertyIcon } from '@features/memo/database/property-icon'
 import { RowChip } from '@features/memo/database/row-chip'
 import { useMe } from '@features/memo/database/use-me'
@@ -69,7 +70,12 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
 
     const renderValue = (property: MemoProperty) => {
         const value = readRowValue(page, property)
-        const view = value === null && property.type !== 'checkbox' ? null : <ValueView property={property} value={value} isWrapped />
+        const filling = page.isTemplate ? source.settings.templates?.[page.id]?.[property.id] : undefined
+        const createView = () => {
+            if (filling !== undefined) return <span>{t(`database.filling.${filling}`)}</span>
+            return value === null && property.type !== 'checkbox' ? null : <ValueView property={property} value={value} isWrapped />
+        }
+        const view = createView()
         if (!isEditable || !isWritten(property))
             return (
                 <div className='flex min-h-8 min-w-0 flex-1 items-center px-2.5 py-1.5 text-xs'>
@@ -141,6 +147,9 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
                                             <ExternalLink aria-hidden='true' />
                                         </a>
                                     </Button>
+                                ) : null}
+                                {page.isTemplate && isEditable && !isLocked && canFill(property) ? (
+                                    <FillingMenu source={storedSource} templateId={page.id} property={property} />
                                 ) : null}
                                 {editingId === property.id ? (
                                     <ValueEditor

@@ -15,7 +15,7 @@ import {
 } from '@entities/memo/ask/ask.schema'
 import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
 import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
-import type { MemoValues } from '@entities/memo/database/value.schema'
+import { type MemoValues, memoValuesSchema } from '@entities/memo/database/value.schema'
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import { type MemoFile, memoFileSchema } from '@entities/memo/file/file.schema'
 import type { MemoHistoryEntry, MemoVersion } from '@entities/memo/history/history.schema'
@@ -84,6 +84,15 @@ const newAskSchema = askSchema.pick({ id: true, scope: true, title: true }).part
 const questionSchema = z.object({ content: z.string(), provider: z.string(), modelId: z.string() })
 const localAnswerSchema = z.object({ question: z.string(), content: z.string(), modelId: z.string(), sources: z.array(askSourceSchema) })
 const connectSchema = z.object({ provider: aiProviderNameSchema, credentials: z.object({ apiKey: z.string() }) })
+const templateRowSchema = z.object({
+    id: z.string(),
+    sourceId: z.string(),
+    parentId: z.string(),
+    position: z.string(),
+    templateId: z.string(),
+    values: memoValuesSchema,
+})
+const csvSchema = z.object({ id: z.string(), csv: z.string() })
 const newPageSchema = z.object({ id: z.string(), title: z.string(), markdown: z.string() })
 const formulaSchema = z.object({ expression: z.string() })
 const appendSchema = z.object({ append: z.string() })
@@ -145,6 +154,7 @@ export const setUpFakeMemoHub = ({
     const sent: ({ id: string } & MemoOperation)[] = []
     const made = new Map(Object.entries(madeValues))
     const checkedFormulas: string[] = []
+    const csvPieces: { id: string; csv: string }[] = []
 
     const checkFormula = (body: unknown) => {
         const { expression } = formulaSchema.parse(body)
@@ -376,6 +386,33 @@ export const setUpFakeMemoHub = ({
     /** What was written as Markdown: whole memos and what went below the text of others. */
     const writtenMarkdowns: { pageId: string; title?: string; markdown: string }[] = []
 
+    /** A row with what a template has. */
+    const createFromTemplate = ({ templateId, values, ...row }: z.output<typeof templateRowSchema>) => {
+        const template = hub.pages.get(templateId)
+        if (template === undefined) return createErrorResponse(404, 'MEMO_PAGE_NOT_FOUND', templateId)
+        hub.seq += 1
+        hub.pages = new Map([
+            ...hub.pages,
+            [row.id, createMemoPage({ ...row, title: template.title, values: { ...template.values, ...values }, seq: hub.seq })],
+        ])
+        return createDataResponse(hub.pages.get(row.id))
+    }
+
+    /** Reads the first column as titles, and has one cell that it cannot read. */
+    const answerCsv = (sourceId: string, method: string, body: unknown) => {
+        if (method === 'GET') return new Response('\ufeff이름\r\n', { headers: { 'content-type': 'text/csv' } })
+        const piece = csvSchema.parse(body)
+        csvPieces.push(piece)
+        const source = structure.sources.get(sourceId)
+        const lines = piece.csv.split('\n').slice(1)
+        hub.seq += 1
+        const rows = lines.map((line, index) =>
+            createMemoPage({ id: `${piece.id}-${index}`, title: line.split(',')[0], sourceId, parentId: source?.databaseId, seq: hub.seq }),
+        )
+        hub.pages = new Map([...hub.pages, ...rows.map((row) => [row.id, row] as const)])
+        return createDataResponse({ source, rowCount: rows.length, lostCount: 1 })
+    }
+
     const createFromMarkdown = (body: unknown) => {
         const { id, title, markdown } = newPageSchema.parse(body)
         hub.seq += 1
@@ -537,6 +574,8 @@ export const setUpFakeMemoHub = ({
         const queriedId = /^\/api\/memo\/sources\/([^/]+)\/query$/.exec(pathname)?.[1]
         if (queriedId !== undefined) return queryRows(queriedId)
         if (pathname === '/api/memo/formulas/check') return checkFormula(body)
+        const csvId = /^\/api\/memo\/sources\/([^/]+)\/csv$/.exec(pathname)?.[1]
+        if (csvId !== undefined) return answerCsv(csvId, method, body)
         const structured = structure.answer(pathname, method, body)
         if (structured !== null) return structured
         if (pathname.startsWith(FILES_PATH)) return answerFile(pathname.slice(FILES_PATH.length), method, body, searchParams.get('kind'))
@@ -554,7 +593,10 @@ export const setUpFakeMemoHub = ({
             if (method === 'PUT') index.value = { ...index.value, ...indexSettingsSchema.partial().parse(body) }
             return createDataResponse(index.value)
         }
-        if (pathname === '/api/memo/pages' && method === 'POST') return createFromMarkdown(body)
+        if (pathname === '/api/memo/pages' && method === 'POST') {
+            const row = templateRowSchema.safeParse(body)
+            return row.success ? createFromTemplate(row.data) : createFromMarkdown(body)
+        }
         if (pathname === '/api/memo/publications') return createDataResponse([...publications.values()])
 
         if (pathname === '/api/memo/quick-notes') {
@@ -622,6 +664,7 @@ export const setUpFakeMemoHub = ({
         structure,
         made,
         checkedFormulas,
+        csvPieces,
         live,
         writeElsewhere,
         sent,

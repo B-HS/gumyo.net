@@ -15,7 +15,7 @@ const changeValues = (values: MemoValues, changes: MemoValueChanges): MemoValues
 const leaveSource = ({ parentId }: MemoPage, nextParentId: string | null) => (parentId === nextParentId ? {} : { sourceId: null, itemNumber: null })
 
 const createPage = (
-    { page: { parentId = null, position = createPositionAfter(null), filter = null, sourceId, values = {}, ...page } }: Create,
+    { page: { parentId = null, position = createPositionAfter(null), filter = null, sourceId, values = {}, isTemplate = false, ...page } }: Create,
     changedAt: string,
 ): MemoPage => ({
     ...page,
@@ -25,7 +25,7 @@ const createPage = (
     sourceId: sourceId ?? null,
     values: changeValues({}, values),
     itemNumber: null,
-    isTemplate: false,
+    isTemplate,
     style: null,
     systemName: null,
     favoritePosition: null,

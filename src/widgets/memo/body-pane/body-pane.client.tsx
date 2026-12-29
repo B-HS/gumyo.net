@@ -249,6 +249,9 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         <p className='text-2xs leading-normal text-muted-foreground'>{t('archiveNotice')}</p>
                     ) : null}
                     {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
+                    {page.isTemplate ? (
+                        <p className='border-s border-signal ps-2.5 text-2xs leading-normal text-muted-foreground'>{t('database.templateNotice')}</p>
+                    ) : null}
                 </header>
                 {source === undefined ? null : (
                     <RowProperties

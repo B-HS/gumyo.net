@@ -63,6 +63,9 @@ export const useStructureCommands = () => {
         /** The rows go to the trash with it, and come back with it. */
         trashSource: (id: string) => runForSource(() => databaseApi.trashSource(id)),
         restoreSource: (id: string) => runForSource(() => databaseApi.restoreSource(id)),
+        /** The hub replaces all settings, so what does not change goes along. */
+        changeSettings: ({ id, settings }: MemoSource, changes: Partial<MemoSource['settings']>) =>
+            runForSource(() => databaseApi.changeSource(id, { settings: { ...settings, ...changes } })),
         /** How the pages of the rows show a property. */
         changeVisibility: ({ id, settings }: MemoSource, propertyId: string, visibility: PropertyVisibility) =>
             runForSource(() => databaseApi.changeSource(id, { settings: { ...settings, layout: { ...settings.layout, [propertyId]: visibility } } })),

@@ -29,6 +29,10 @@ export const listViews = (views: MemoViewMap, sources: MemoSourceMap, databaseId
 export const listRows = (pages: MemoPageMap, sourceId: string): readonly MemoPage[] =>
     [...pages.values()].filter((page) => page.sourceId === sourceId && isListed(page)).toSorted(byPosition)
 
+/** What new rows can begin with. Views do not show them. */
+export const listTemplates = (pages: MemoPageMap, sourceId: string): readonly MemoPage[] =>
+    [...pages.values()].filter((page) => page.sourceId === sourceId && page.isTemplate && page.trashedAt === null).toSorted(byPosition)
+
 export const listProperties = ({ properties }: MemoSource): readonly MemoProperty[] => properties.filter(({ deletedAt }) => deletedAt === null)
 
 export const listDeletedProperties = ({ properties }: MemoSource): readonly MemoProperty[] => properties.filter(({ deletedAt }) => deletedAt !== null)

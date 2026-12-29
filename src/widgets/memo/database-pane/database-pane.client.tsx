@@ -1,10 +1,10 @@
 'use client'
 
-import { ArchiveRestore, Database, Ellipsis, PanelRight, Plus, Star, Trash2 } from 'lucide-react'
+import { ArchiveRestore, Database, Ellipsis, FileDown, FileUp, PanelRight, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-import { listRows, listViews } from '@entities/memo/database/database-parts'
+import { listRows, listTemplates, listViews } from '@entities/memo/database/database-parts'
 import { findDateSource } from '@entities/memo/database/row-bars'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import { createFittingValues, findGrouping, listViewRows } from '@entities/memo/database/view-rows'
@@ -12,7 +12,9 @@ import { listWayUp } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { useRowContext } from '@features/memo/database-view/use-row-context'
 import { useRowCommands } from '@features/memo/database/use-row-commands'
+import { useCsv } from '@features/memo/database/use-csv'
 import { useSeenSource } from '@features/memo/database/use-seen-source'
+import { useTemplateCommands } from '@features/memo/database/use-template-commands'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -32,6 +34,7 @@ import { PageBar } from '@shared/ui/page-bar'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { FilterMenu } from '@widgets/memo/database-pane/filter-menu.client'
+import { NewRowButton } from '@widgets/memo/database-pane/new-row-button'
 import { PropertiesMenu } from '@widgets/memo/database-pane/properties-menu.client'
 import { SortMenu } from '@widgets/memo/database-pane/sort-menu.client'
 import { ViewChoiceBar } from '@widgets/memo/database-pane/view-choice-bar'
@@ -58,12 +61,15 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const [chosenIds, setChosenIds] = useState(NO_ROWS)
     /** New rows stay until the user goes to another view, also when they do not fit its conditions yet. */
     const [added, setAdded] = useState<{ viewId: string | null; rowIds: ReadonlySet<string> }>({ viewId: null, rowIds: NO_ROWS })
+    const [isCopying, setIsCopying] = useState(false)
     const [filterOpened, setFilterOpened] = useState<string | null | undefined>(undefined)
 
     const t = useTranslations('memo')
     const { pages, sources, views: allViews, connection } = useMemoState()
     const { rename, toggleFavorite, restore, toggleReadOnly } = useMemoCommands()
     const { createRow, removeRows } = useRowCommands()
+    const { createRowOf } = useTemplateCommands()
+    const { downloadCsv } = useCsv()
     const { listDatabaseActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
 
@@ -77,6 +83,8 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const grouping = source === undefined || view === undefined ? null : findGrouping(source, view)
     const chosenRows = shown.rows.filter(({ id }) => chosenIds.has(id))
 
+    const templates = stored === undefined ? NO_PAGES : listTemplates(pages, stored.id)
+
     const isTrashed = database.trashedAt !== null
     const isLocked = isTrashed || database.isReadOnly
     const isFavorite = database.favoritePosition !== null
@@ -84,11 +92,24 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const getRowHref = (id: string) => createDatabaseHref(database.id, view?.id ?? null, id)
     const openRow = (id: string) => openHref(getRowHref(id))
 
+    const keepRow = (keptIn: string, id: string) =>
+        setAdded((former) => ({ viewId: keptIn, rowIds: new Set([...(former.viewId === keptIn ? former.rowIds : NO_ROWS), id]) }))
+
     const addRow = (values: MemoValueChanges = {}, title = '') => {
         if (source === undefined || view === undefined) return ''
         const id = createRow(source, { ...createFittingValues(source, view), ...values }, title)
-        setAdded({ viewId: view.id, rowIds: new Set([...keptIds, id]) })
+        keepRow(view.id, id)
         return id
+    }
+
+    const addRowOf = async (template: MemoPage | null) => {
+        if (template === null || stored === undefined || view === undefined) return openRow(addRow())
+        setIsCopying(true)
+        const id = await createRowOf(stored, template, createFittingValues(stored, view), () => openRow(addRow()))
+        setIsCopying(false)
+        if (id === null) return
+        keepRow(view.id, id)
+        openRow(id)
     }
 
     const handleRemove = (gone: readonly MemoPage[]) => {
@@ -111,6 +132,24 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                   },
               ]),
     ]
+
+    const listCsvActions = (): readonly MemoAction[] =>
+        stored === undefined || view === undefined
+            ? []
+            : [
+                  {
+                      key: 'export-csv',
+                      label: t('database.csvExport'),
+                      icon: <FileDown />,
+                      onSelect: () => void downloadCsv(stored.id, view.id, getName(database)),
+                  },
+                  {
+                      key: 'import-csv',
+                      label: t('database.csvImport'),
+                      icon: <FileUp />,
+                      onSelect: () => onDialogOpen({ type: 'import-csv', source: stored }),
+                  },
+              ]
 
     const crumbs = isTrashed
         ? [{ label: t('trash'), href: createListHref({ type: 'trash' }) }]
@@ -171,13 +210,12 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                 </>
             )
         return (
-            <BarButton
-                tone='primary'
-                line='none'
-                label={t('database.addRow')}
-                icon={<Plus />}
-                className='max-md:min-w-28'
-                onClick={() => openRow(addRow())}
+            <NewRowButton
+                templates={templates}
+                defaultTemplate={templates.find(({ id }) => id === source.settings.defaultTemplateId)}
+                isBusy={isCopying}
+                onCreate={(template) => void addRowOf(template)}
+                onManage={() => view !== undefined && onDialogOpen({ type: 'templates', source, viewId: view.id })}
             />
         )
     }
@@ -221,7 +259,11 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                                         <Ellipsis aria-hidden='true' />
                                     </BarIconButton>
                                 }
-                                items={listDatabaseActions(database).slice(1)}
+                                items={[
+                                    ...listDatabaseActions(database).slice(1, -2),
+                                    ...listCsvActions(),
+                                    ...listDatabaseActions(database).slice(-2),
+                                ]}
                             />
                         </>
                     )

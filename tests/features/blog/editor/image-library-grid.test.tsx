@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { BlogImage } from '@entities/blog-image/blog-image.schema'
 import { EDITOR_TOAST } from '@features/blog/editor/editor.constant'
 import type { ImageLibraryGridProps } from '@features/blog/editor/image-library-grid'
@@ -39,9 +39,14 @@ const renderGrid = (props: Partial<ImageLibraryGridProps> = {}) => {
     return { onInsert, onRetry }
 }
 
+/** A dialog that has just closed takes the focus a moment later, which closes a menu that is already open. So the choice follows at once. */
 const chooseMenu = async (name: string) => {
-    await act(async () => fireEvent.keyDown(screen.getByRole('button', { name: '바다 [1] 이미지 메뉴' }), { key: 'Enter' }))
-    await act(async () => fireEvent.click(screen.getByRole('menuitem', { name })))
+    await waitFor(() => {
+        const isOpen = screen.queryAllByRole('menuitem').length > 0
+        if (!isOpen) fireEvent.keyDown(screen.getByRole('button', { name: '바다 [1] 이미지 메뉴' }), { key: 'Enter' })
+        fireEvent.click(screen.getByRole('menuitem', { name }))
+    })
+    await act(async () => Bun.sleep(0))
 }
 
 const confirmDelete = async (name: string) => {
