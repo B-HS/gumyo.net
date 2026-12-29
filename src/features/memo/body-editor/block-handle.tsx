@@ -1,7 +1,7 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArrowDown, ArrowUp, Copy, Database, GripVertical, Repeat2, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, Database, GripVertical, MessageSquarePlus, Repeat2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -13,6 +13,7 @@ import {
     DropdownMenuTrigger,
 } from '@sharpening/core/components/dropdown-menu'
 import { cn } from '@sharpening/core/lib/cn'
+import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import {
     canSyncUnit,
     type DropSide,
@@ -28,7 +29,11 @@ import {
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useSyncedPlace } from '@features/memo/synced-block/synced-place'
 
-type BlockHandleProps = { editor: Editor; frameRef: RefObject<HTMLDivElement | null> }
+type BlockHandleProps = {
+    editor: Editor
+    frameRef: RefObject<HTMLDivElement | null>
+    onCommentRequest?: (place: ThreadPlace) => void
+}
 
 type Place = { pos: number; left: number; top: number }
 type Drop = { pos: number; side: DropSide; left: number; top: number; width: number }
@@ -44,7 +49,7 @@ const getElement = (editor: Editor, pos: number) => {
 }
 
 /** Moves, copies or removes the block under the mouse. It can be dragged, and a press opens its menu. Fingers have the bar above the keyboard instead. */
-export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef }) => {
+export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef, onCommentRequest }) => {
     const dragRef = useRef<{ startY: number; isMoving: boolean } | null>(null)
     const [place, setPlace] = useState<Place | null>(null)
     const [drop, setDrop] = useState<Drop | null>(null)
@@ -135,6 +140,7 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef }) => {
     const above = findStep(-1)
     const below = findStep(1)
     const convertible = place === null || !isOpen ? null : findConvertible(editor.state.doc, place.pos)
+    const placeId: unknown = place === null || !isOpen ? null : editor.state.doc.nodeAt(place.pos)?.attrs.id
     const isBusy = isOpen || drop !== null
 
     useEffect(() => {
@@ -196,6 +202,12 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef }) => {
                             <Copy aria-hidden='true' />
                             {t('blockDuplicate')}
                         </DropdownMenuItem>
+                        {onCommentRequest === undefined || typeof placeId !== 'string' ? null : (
+                            <DropdownMenuItem onSelect={() => onCommentRequest({ blockId: placeId, anchor: null })}>
+                                <MessageSquarePlus aria-hidden='true' />
+                                {t('comment.add')}
+                            </DropdownMenuItem>
+                        )}
                         {isOpen && canSyncUnit(editor.state.doc, place.pos) ? (
                             <DropdownMenuItem onSelect={() => change(syncUnit)}>
                                 <Repeat2 aria-hidden='true' />

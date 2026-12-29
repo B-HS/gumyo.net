@@ -3,7 +3,7 @@ import type { BodyApi } from '@entities/memo/body/body.api'
 import type { MemoSourceMap, MemoViewMap } from '@entities/memo/database/database-parts'
 import type { FileApi } from '@entities/memo/file/file.api'
 import type { MemoFileKind } from '@entities/memo/file/file.schema'
-import type { ConnectLive } from '@entities/memo/live/live.type'
+import type { ConnectLive, LiveEvent } from '@entities/memo/live/live.type'
 import { createLiveListener, type LiveDelays } from '@entities/memo/live/live-listener'
 import { listKeptPageIds } from '@entities/memo/page/page-list'
 import { isOwn, type MemoPageMap } from '@entities/memo/page/page-tree'
@@ -115,6 +115,8 @@ export const INITIAL_MEMO_STATE: MemoState = {
 /** `everything` also reads what is new. `bodies` only sends what was written, because that happens every few seconds while the user writes. */
 type SyncScope = 'bodies' | 'everything'
 
+type ThreadListener = (event: Extract<LiveEvent, { type: 'thread' }>) => void
+
 const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>): MemoPageMap => {
     const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet, tags }]) => {
         const page = pages.get(pageId)
@@ -155,6 +157,7 @@ export const createMemoStore = ({
 }: MemoStoreOptions) => {
     const listeners = new Set<() => void>()
     const notificationListeners = new Set<() => void>()
+    const threadListeners = new Set<ThreadListener>()
     const unstoredIds = new Set<string>()
     const store: {
         state: MemoState
@@ -310,6 +313,10 @@ export const createMemoStore = ({
             }
             if (event.type === 'notification') {
                 notificationListeners.forEach((listener) => listener())
+                return
+            }
+            if (event.type === 'thread') {
+                threadListeners.forEach((listener) => listener(event))
                 return
             }
             if (event.type === 'shared') store.hasSharedNews = true
@@ -646,6 +653,13 @@ export const createMemoStore = ({
             notificationListeners.add(listener)
             return () => {
                 notificationListeners.delete(listener)
+            }
+        },
+        /** `listener` runs when a conversation about an open page has changed. */
+        listenThreads: (listener: ThreadListener) => {
+            threadListeners.add(listener)
+            return () => {
+                threadListeners.delete(listener)
             }
         },
         start,

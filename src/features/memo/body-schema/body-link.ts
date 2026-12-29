@@ -1,3 +1,4 @@
+import { isMentionLink } from '@entities/memo/comment/mention-text'
 import { APP_PATH } from '@shared/memo/constants/site'
 
 const WEB_PROTOCOLS: readonly string[] = ['http:', 'https:', 'mailto:', 'tel:']
@@ -7,7 +8,8 @@ const LOOKS_LIKE_HOST = /^[^\s/?#:@]+\.[^\s/?#:@.]{2,}(?:[/?#:].*)?$/
 export const isMemoLink = (href: string) => href.startsWith(MEMO_PATH)
 
 /** Tells whether a body may hold a link. Others, such as scripts, are neither stored nor opened. */
-export const isBodyLink = (href: string) => isMemoLink(href) || (URL.canParse(href) && WEB_PROTOCOLS.includes(new URL(href).protocol))
+export const isBodyLink = (href: string) =>
+    isMemoLink(href) || isMentionLink(href) || (URL.canParse(href) && WEB_PROTOCOLS.includes(new URL(href).protocol))
 
 /** Makes a link of what the user has typed, or returns `null`. The address of a memo of this site becomes a path, by which the hub finds what points to it. */
 export const toBodyLink = (text: string, origin: string) => {

@@ -89,6 +89,31 @@
         text-decoration-color: var(--sp-foreground);
     }
 
+    .memo-body a[href^='/app/u/'] {
+        padding-inline: 0.125rem;
+        background: var(--sp-muted);
+        font-weight: 500;
+        text-decoration-line: none;
+        cursor: default;
+    }
+
+    .memo-body .memo-thread {
+        background: color-mix(in oklab, var(--sp-signal) 16%, transparent);
+        cursor: pointer;
+    }
+
+    .memo-body .memo-thread.is-active {
+        background: color-mix(in oklab, var(--sp-signal) 32%, transparent);
+    }
+
+    .memo-body .memo-thread.is-block {
+        background: color-mix(in oklab, var(--sp-signal) 8%, transparent);
+    }
+
+    .memo-body .memo-thread.is-block.is-active {
+        background: color-mix(in oklab, var(--sp-signal) 16%, transparent);
+    }
+
     .memo-body code:not(pre code) {
         border: 1px solid var(--sp-border);
         background: color-mix(in oklab, var(--sp-muted) 45%, transparent);

@@ -6,9 +6,12 @@ import dynamic from 'next/dynamic'
 import type { FC } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
+import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { BodyNotice } from '@features/memo/body-notice/body-notice'
+import { usePagePeople } from '@features/memo/comment/use-page-people'
+import type { MarkedThreads } from '@features/memo/comment/thread-marks'
 import { UnlockForm } from '@features/memo/lock/unlock-form'
 import { useMemoBody } from '@features/memo/memo-store/use-memo-body'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
@@ -23,6 +26,9 @@ type MemoBodyProps = {
     onSyncedEditorChange: (editor: Editor | null) => void
     onLinkRequest: () => void
     onInsertRequest: (kind: InsertKind) => void
+    onCommentRequest?: (place: ThreadPlace) => void
+    /** The conversations about parts of the text. */
+    marked: MarkedThreads | null
 }
 
 const SKELETON_COUNT = 4
@@ -39,10 +45,20 @@ const BodyEditor = dynamic(() => import('@features/memo/body-editor/body-editor'
 })
 
 /** The text of a memo in the editor, or a word on why it is not there. */
-export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, onSyncedEditorChange, onLinkRequest, onInsertRequest }) => {
+export const MemoBody: FC<MemoBodyProps> = ({
+    page,
+    isEditable,
+    onEditorChange,
+    onSyncedEditorChange,
+    onLinkRequest,
+    onInsertRequest,
+    onCommentRequest,
+    marked,
+}) => {
     const t = useTranslations('memo')
     const { bodies, sync } = useMemoStore()
     const { settings } = useMemoState()
+    const people = usePagePeople(page)
     const { status, document, refusal } = useMemoBody(page.id)
 
     const handleDiscard = async () => {
@@ -98,6 +114,9 @@ export const MemoBody: FC<MemoBodyProps> = ({ page, isEditable, onEditorChange, 
                 onHoldChange={(isHeld) => bodies.setHeld(page.id, isHeld)}
                 onLinkRequest={onLinkRequest}
                 onInsertRequest={onInsertRequest}
+                onCommentRequest={onCommentRequest}
+                people={people}
+                marked={marked}
             />
         </>
     )

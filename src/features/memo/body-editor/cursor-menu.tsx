@@ -3,10 +3,9 @@
 import type { Editor } from '@tiptap/core'
 import type { EditorState } from '@tiptap/pm/state'
 import { useEditorState } from '@tiptap/react'
-import type { LucideIcon } from 'lucide-react'
-import { type FC, Fragment, type RefObject, useImperativeHandle, useState } from 'react'
+import { type FC, type RefObject, useImperativeHandle, useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
-import { cn } from '@sharpening/core/lib/cn'
+import { type Choice, ChoiceList } from '@features/memo/body-editor/choice-list'
 
 /** What the user has typed after the sign that opens a menu. `from` is before the sign. */
 export type CursorQuery = { text: string; from: number; to: number }
@@ -14,7 +13,7 @@ export type CursorQuery = { text: string; from: number; to: number }
 /** Handles a key before the editor does. Returns whether it did. */
 export type KeyHandler = (event: KeyboardEvent) => boolean
 
-export type CursorMenuItem = { id: string; label: string; Icon: LucideIcon; mark?: string; group?: string }
+export type CursorMenuItem = Choice
 
 type CursorMenuProps = {
     editor: Editor
@@ -91,39 +90,7 @@ export const CursorMenu: FC<CursorMenuProps> = ({ editor, label, keyHandlerRef, 
                 onOpenAutoFocus={(event) => event.preventDefault()}
                 onCloseAutoFocus={(event) => event.preventDefault()}
                 className='max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto p-1'>
-                <div role='listbox' aria-label={label}>
-                    {items.map((item, index) => (
-                        <Fragment key={item.id}>
-                            {item.group !== undefined && item.group !== items[index - 1]?.group ? (
-                                <div
-                                    role='presentation'
-                                    className={cn(
-                                        'flex h-7 items-center px-2 text-2xs text-muted-foreground',
-                                        index > 0 && '-mx-1 mt-1 border-t border-border px-3',
-                                    )}>
-                                    {item.group}
-                                </div>
-                            ) : null}
-                            <div
-                                role='option'
-                                aria-selected={index === activeIndex}
-                                ref={index === activeIndex ? (element) => element?.scrollIntoView({ block: 'nearest' }) : undefined}
-                                onPointerMove={() => index !== activeIndex && setActive(index)}
-                                onMouseDown={(event) => event.preventDefault()}
-                                onClick={() => select(item)}
-                                className={cn(
-                                    'flex h-7 cursor-default items-center gap-2 rounded-[var(--sp-radius-control)] px-2 text-xs leading-none select-none',
-                                    index === activeIndex && 'bg-muted',
-                                )}>
-                                <item.Icon aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
-                                <span className='min-w-0 truncate leading-normal'>{item.label}</span>
-                                <span aria-hidden='true' className='ms-auto font-mono text-3xs tracking-widest text-muted-foreground'>
-                                    {item.mark}
-                                </span>
-                            </div>
-                        </Fragment>
-                    ))}
-                </div>
+                <ChoiceList label={label} items={items} activeIndex={activeIndex} onActiveChange={setActive} onSelect={select} />
             </PopoverContent>
         </Popover>
     )

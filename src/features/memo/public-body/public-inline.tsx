@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from 'react'
 import type { PublicNode } from '@entities/memo/publication/public-page.schema'
+import { isMentionLink } from '@entities/memo/comment/mention-text'
 import { isBodyLink, isMemoLink } from '@features/memo/body-schema/body-link'
 import { readText } from '@features/memo/public-body/read-attributes'
 import { createPublicHref } from '@shared/memo/lib/public-address'
@@ -19,8 +20,9 @@ const MARK_TAGS: Readonly<Record<string, 'strong' | 'em' | 's' | 'u' | 'mark' | 
     code: 'code',
 }
 
-/** A link to another memo leads to where that is published. */
+/** A link to another memo leads to where that is published. Of somebody who was mentioned only the name is left. */
 const wrapLink = (children: ReactNode, href: string, slug: string) => {
+    if (isMentionLink(href)) return children
     if (isMemoLink(href)) return <a href={createPublicHref(slug, MEMO_LINK.exec(href)?.[1] ?? null)}>{children}</a>
     return (
         <a href={href} target='_blank' rel='noopener noreferrer nofollow'>

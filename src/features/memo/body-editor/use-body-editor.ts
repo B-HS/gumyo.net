@@ -8,6 +8,7 @@ import { useEditor } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 import { type RefObject, useEffect, useEffectEvent, useState } from 'react'
 import type { XmlFragment } from 'yjs'
+import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { readTransferredFiles } from '@features/memo/attachment/dropped-files'
 import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
 import { createBodyOwner } from '@features/memo/body-editor/body-owner'
@@ -16,6 +17,8 @@ import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
 import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { openBodyLink } from '@features/memo/body-editor/open-body-link'
 import { TagInput } from '@features/memo/body-editor/tag-input'
+import { ThreadMarks } from '@features/memo/comment/thread-marks'
+import { readThreadPlace } from '@features/memo/comment/thread-place'
 import { CalculationExtension, switchCalculation } from '@features/memo/calculation/calculation-extension'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { cn } from '@sharpening/core/lib/cn'
@@ -39,11 +42,13 @@ type BodyEditorOptions = {
     onHoldChange: (isHeld: boolean) => void
     onFocus: (editor: Editor) => void
     onLinkRequest: () => void
+    onCommentRequest?: (place: ThreadPlace) => void
 }
 
 type FileTransfer = { files: readonly File[]; droppedAt: number | null }
 
 const LINK_KEY = 'k'
+const COMMENT_KEY = 'm'
 const EDITOR_CLASS = 'memo-body outline-none'
 
 /** The shortcut of links only means a link on chosen letters or on a link. Otherwise it opens the search. */
@@ -63,15 +68,18 @@ export const useBodyEditor = ({
     onHoldChange,
     onFocus,
     onLinkRequest,
+    onCommentRequest,
 }: BodyEditorOptions) => {
     const t = useTranslations('memo')
     const insertFiles = useInsertFiles()
     const requestLink = useEffectEvent(onLinkRequest)
+    const requestComment = useEffectEvent((place: ThreadPlace) => onCommentRequest?.(place))
     const changeHold = useEffectEvent(onHoldChange)
     const takeFocus = useEffectEvent(onFocus)
 
     const [holds] = useState(() => createEventChannel<boolean>())
     const [transfers] = useState(() => createEventChannel<FileTransfer>())
+    const [commentRequests] = useState(() => createEventChannel<ThreadPlace>())
     const [linkRequests] = useState(() => createEventChannel<void>())
     const [extensions] = useState(() => [
         ...createExtensions(),
@@ -80,6 +88,7 @@ export const useBodyEditor = ({
         BlockIds,
         BodyShortcuts,
         TagInput,
+        ThreadMarks,
         CalculationExtension,
         Placeholder.configure({ placeholder: t('bodyPlaceholder') }),
     ])
@@ -96,6 +105,10 @@ export const useBodyEditor = ({
             attributes: { 'role': 'textbox', 'aria-multiline': 'true', 'aria-label': label, 'class': cn(EDITOR_CLASS, className) },
             handleKeyDown: (view, event) => {
                 if (keyHandlerRefs.some(({ current }) => current?.(event) === true)) return true
+                if ((event.metaKey || event.ctrlKey) && event.shiftKey && !event.altKey && event.key.toLowerCase() === COMMENT_KEY) {
+                    commentRequests.emit(readThreadPlace(view))
+                    return true
+                }
                 const isLinkShortcut =
                     (event.metaKey || event.ctrlKey) &&
                     !event.shiftKey &&
@@ -137,6 +150,8 @@ export const useBodyEditor = ({
     useEffect(() => transfers.subscribe((transfer) => addFiles(transfer)), [transfers])
 
     useEffect(() => linkRequests.subscribe(() => requestLink()), [linkRequests])
+
+    useEffect(() => commentRequests.subscribe((place) => requestComment(place)), [commentRequests])
 
     useEffect(() => holds.subscribe((isHeld) => changeHold(isHeld)), [holds])
 
