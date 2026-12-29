@@ -41,6 +41,7 @@ import { createMemoView } from '@tests/support/create-memo-source'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createFakeMemoAccess, type FakeReceived } from '@tests/support/fake-memo-access'
 import { createFakeMemoAutomations } from '@tests/support/fake-memo-automations'
+import { createFakeMemoCalendar, type FakeCalendar, NO_CALENDAR } from '@tests/support/fake-memo-calendar'
 import { createFakeMemoComments } from '@tests/support/fake-memo-comments'
 import { createFakeMemoDevices } from '@tests/support/fake-memo-devices'
 import { createFakeMemoNotifications, type FakeNotification } from '@tests/support/fake-memo-notifications'
@@ -90,6 +91,7 @@ type FakeMemoHubOptions = {
     access?: Readonly<Record<string, MemoAccess>>
     invites?: readonly ReceivedInvite[]
     links?: Readonly<Record<string, FakeReceived>>
+    calendar?: Partial<FakeCalendar>
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -171,6 +173,7 @@ export const setUpFakeMemoHub = ({
     access = {},
     invites = [],
     links = {},
+    calendar: firstCalendar = {},
 }: FakeMemoHubOptions) => {
     const sharing = createFakeMemoAccess({ received, access, invites, links })
     const talk = createFakeMemoComments(threads, { id: 'user-1', name: '김하늘', image: null })
@@ -650,11 +653,22 @@ export const setUpFakeMemoHub = ({
         return createDataResponse(hub.pages.get(folderId))
     }
 
+    const calendar = createFakeMemoCalendar({
+        calendar: { ...NO_CALENDAR, ...firstCalendar },
+        getPageTitle: (pageId) => hub.pages.get(pageId)?.title ?? '',
+        createPage: (page) => {
+            hub.seq += 1
+            hub.pages = new Map([...hub.pages, [page.id, createMemoPage({ ...page, seq: hub.seq })]])
+        },
+    })
+
     const calls = stubHub(({ path, body, method, headers }) => {
         if (hub.isOffline) throw new TypeError('Failed to fetch')
 
         const { pathname, searchParams } = new URL(path, window.location.origin)
         const listed = [...hub.pages.values()]
+        const planned = calendar.answer(pathname, method, body, searchParams)
+        if (planned !== null) return planned
         if (pathname === '/api/memo/bootstrap')
             return createDataResponse({ folders: listed.filter(({ kind }) => kind === 'folder'), recentPages: listed.slice(0, 1) })
         if (pathname === '/api/memo/changes') {
@@ -695,6 +709,7 @@ export const setUpFakeMemoHub = ({
         if (pathname === '/api/memo/settings') {
             settingsChanges.push(body)
             settings.value = memoSettingsSchema.parse(Object.assign({}, settings.value, body))
+            if (settings.value.showsCalendar !== null) calendar.choose(settings.value.showsCalendar)
             return createDataResponse(settings.value)
         }
         if (pathname === '/api/memo/tags') return createDataResponse(listTags(hub.pages).map(({ name }) => ({ id: `id-${name}`, name })))
@@ -813,6 +828,7 @@ export const setUpFakeMemoHub = ({
 
     return {
         calls,
+        calendar,
         sharing,
         talk,
         automations,
