@@ -1,6 +1,6 @@
 'use client'
 
-import { Palette, Settings2, Workflow } from 'lucide-react'
+import { ChartColumn, Palette, Settings2, Workflow } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useId, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -17,7 +17,8 @@ import {
 } from '@entities/memo/database/database.schema'
 import { type DateSource, getTimelineScale, listDateProperties, TIMELINE_SCALE_NAMES } from '@entities/memo/database/row-bars'
 import { canGroup, listGroupWays } from '@entities/memo/database/row-group'
-import type { ViewGrouping } from '@entities/memo/database/view-rows'
+import { getChart } from '@entities/memo/database/chart'
+import { needsGroups, type ViewGrouping } from '@entities/memo/database/view-rows'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { ViewIcon } from '@features/memo/database-view/view-icon'
 import { BarButton } from '@shared/ui/bar-button'
@@ -25,6 +26,7 @@ import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
+import { ChartFields } from '@widgets/memo/database-pane/chart-fields'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type ViewSettingsMenuProps = {
@@ -32,29 +34,39 @@ type ViewSettingsMenuProps = {
     view: MemoView
     properties: readonly MemoProperty[]
     grouping: ViewGrouping | null
+    subgrouping: ViewGrouping | null
     dates: DateSource | null
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
-type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen' | 'source'> & { onColorsOpen: () => void; onLinksOpen: () => void }
+type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen' | 'source'> & {
+    onColorsOpen: () => void
+    onLinksOpen: () => void
+    onChartOpen: () => void
+}
 
 const DEFAULT_CARD: MemoCard = { picture: 'none', size: 'medium', isFitted: false, hasColoredColumns: false }
 const NOTHING = ''
 const DATE_WAYS_START = 'value'
 
-const GroupFields: FC<Pick<SettingsFormProps, 'view' | 'properties' | 'grouping'>> = ({ view, properties, grouping }) => {
+type GroupFieldsProps = Pick<SettingsFormProps, 'view' | 'properties' | 'grouping'> & {
+    /** Whether these are the groups inside of the groups. */
+    isInside?: boolean
+}
+
+const GroupFields: FC<GroupFieldsProps> = ({ view, properties, grouping, isInside = false }) => {
     const id = useId()
     const t = useTranslations('memo')
     const { changeViewConfig } = useStructureCommands()
 
-    const save = (group: MemoGrouping | undefined) => changeViewConfig(view, { group })
+    const save = (group: MemoGrouping | undefined) => changeViewConfig(view, isInside ? { subgroup: group } : { group })
     const ways = grouping === null ? [] : listGroupWays(grouping.property)
     const isDate = ways.includes('month')
-    const none = view.type === 'board' ? [] : [{ value: NOTHING, label: t('database.groupNone') }]
+    const none = !isInside && needsGroups(view) ? [] : [{ value: NOTHING, label: t('database.groupNone') }]
 
     return (
         <>
-            <FormField label={t('database.group')} htmlFor={`${id}-group`}>
+            <FormField label={t(isInside ? 'chart.split' : 'database.group')} htmlFor={`${id}-group`}>
                 <OptionSelect
                     id={`${id}-group`}
                     options={[...none, ...properties.filter(canGroup).map((property) => ({ value: property.id, label: property.name }))]}
@@ -90,7 +102,7 @@ const GroupFields: FC<Pick<SettingsFormProps, 'view' | 'properties' | 'grouping'
                     />
                 </FormField>
             ) : null}
-            {grouping === null ? null : (
+            {grouping === null || isInside ? null : (
                 <>
                     <SwitchField
                         id={`${id}-reversed`}
@@ -219,9 +231,12 @@ const DateFields: FC<Pick<SettingsFormProps, 'view' | 'properties'> & { dates: D
     )
 }
 
-const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, dates, onColorsOpen, onLinksOpen }) => {
+const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, subgrouping, dates, onColorsOpen, onLinksOpen, onChartOpen }) => {
     const t = useTranslations('memo')
     const { changeView } = useStructureCommands()
+
+    const chartType = view.type === 'chart' ? getChart(view).type : null
+    const canSplit = chartType !== null && chartType !== 'number' && chartType !== 'donut'
 
     return (
         <>
@@ -246,8 +261,21 @@ const SettingsForm: FC<SettingsFormProps> = ({ view, properties, grouping, dates
                 />
                 {view.type === 'board' || view.type === 'gallery' ? <CardFields view={view} properties={properties} /> : null}
                 {view.type === 'calendar' || view.type === 'timeline' ? <DateFields view={view} properties={properties} dates={dates} /> : null}
-                {view.type === 'calendar' ? null : <GroupFields view={view} properties={properties} grouping={grouping} />}
+                {chartType === null ? null : <ChartFields view={view} properties={properties} isSplit={canSplit && subgrouping !== null} />}
+                {view.type === 'calendar' || chartType === 'number' ? null : <GroupFields view={view} properties={properties} grouping={grouping} />}
+                {canSplit ? <GroupFields view={view} properties={properties} grouping={subgrouping} isInside /> : null}
             </div>
+            {chartType === null ? null : (
+                <Button
+                    type='button'
+                    variant='ghost'
+                    size='bar-sm'
+                    onClick={onChartOpen}
+                    className='h-9 w-full shrink-0 justify-start border-b border-border px-3'>
+                    <ChartColumn aria-hidden='true' />
+                    {t('chart.style')}
+                </Button>
+            )}
             <Button
                 type='button'
                 variant='ghost'
@@ -293,6 +321,10 @@ export const ViewSettingsMenu: FC<ViewSettingsMenuProps> = ({ source, onDialogOp
                     onColorsOpen={() => {
                         setIsOpen(false)
                         onDialogOpen({ type: 'view-colors', view: props.view, properties: props.properties })
+                    }}
+                    onChartOpen={() => {
+                        setIsOpen(false)
+                        onDialogOpen({ type: 'chart-style', view: props.view })
                     }}
                     onLinksOpen={() => {
                         setIsOpen(false)

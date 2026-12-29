@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { MemoView } from '@entities/memo/database/database.schema'
 import { findDateSource } from '@entities/memo/database/row-bars'
+import { findSubgrouping } from '@entities/memo/database/view-rows'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { FilterMenu } from '@widgets/memo/database-pane/filter-menu.client'
@@ -46,6 +47,7 @@ export const ViewToolbar: FC<ViewToolbarProps> = ({ state, views, onViewSelect, 
                             view={view}
                             properties={context.properties}
                             grouping={grouping}
+                            subgrouping={findSubgrouping(source, view)}
                             dates={findDateSource(source, view)}
                             onDialogOpen={onDialogOpen}
                         />
