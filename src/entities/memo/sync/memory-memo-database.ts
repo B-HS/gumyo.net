@@ -1,3 +1,4 @@
+import type { StoredCalendar } from '@entities/memo/calendar/stored-calendar'
 import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
@@ -14,7 +15,14 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
     const bodies = new Map<string, StoredBody>()
     const edits = new Map<number, BodyEdit>()
     const files = new Map<string, StoredFile>()
-    const progress: { cursor: string | null; lastKey: number; settings: MemoSettings | null; vault: readonly VaultKey[] | null } = {
+    const progress: {
+        cursor: string | null
+        lastKey: number
+        settings: MemoSettings | null
+        vault: readonly VaultKey[] | null
+        calendar: StoredCalendar | null
+    } = {
+        calendar: null,
         cursor: null,
         lastKey: 0,
         settings: null,
@@ -74,6 +82,10 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
         },
         writeSettings: async (settings) => {
             progress.settings = settings
+        },
+        readCalendar: async () => progress.calendar,
+        writeCalendar: async (calendar) => {
+            progress.calendar = calendar
         },
         readVault: async () => progress.vault,
         writeVault: async (keys) => {

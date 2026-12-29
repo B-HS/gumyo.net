@@ -10,11 +10,14 @@ import { addDaysToDateOnly, countDaysBetweenDateOnly, isDateOnly } from '@shared
 /** Where calendars and timelines read the days of a row. `end` is a property of its own for the last day. */
 export type DateSource = { start: MemoProperty; end: MemoProperty | null }
 
-/** The days of a row, the last one included. */
-export type RowBar = { page: MemoPage; from: string; to: string }
+/** Days from one to another, both included. */
+export type DayBar = { from: string; to: string }
+
+/** The days of a row. */
+export type RowBar = DayBar & { page: MemoPage }
 
 /** A bar in a part of the calendar. `start` counts days from the first one that is shown. */
-export type PlacedBar = RowBar & { start: number; span: number; isStart: boolean; isEnd: boolean; lane: number }
+export type PlacedBar<Bar extends DayBar = RowBar> = Bar & { start: number; span: number; isStart: boolean; isEnd: boolean; lane: number }
 
 /** What a drag does: it moves the whole bar, or one of its ends. */
 export type BarChange = { kind: 'move' | 'start' | 'end'; days: number }
@@ -46,7 +49,7 @@ export const readRowBar = (page: MemoPage, { start, end }: DateSource): RowBar |
 }
 
 /** Keeps an end from going past the other one. */
-export const changeBar = <Bar extends Pick<RowBar, 'from' | 'to'>>(bar: Bar, { kind, days }: BarChange): Bar => {
+export const changeBar = <Bar extends DayBar>(bar: Bar, { kind, days }: BarChange): Bar => {
     const from = kind === 'end' ? bar.from : addDaysToDateOnly(bar.from, days)
     const to = kind === 'start' ? bar.to : addDaysToDateOnly(bar.to, days)
     if (from <= to) return { ...bar, from, to }
@@ -82,14 +85,14 @@ export const createBarValues = (page: MemoPage, { start, end }: DateSource, chan
     }
 }
 
-const compareBars = (left: RowBar, right: RowBar) => {
+const compareBars = (left: DayBar, right: DayBar) => {
     if (left.from !== right.from) return left.from < right.from ? -1 : 1
     return countDaysBetweenDateOnly(left.to, right.to)
 }
 
 /** Puts bars side by side into the days from `firstDay` on. Bars on the same day get different lanes, the longest one the first. */
-export const placeBars = (bars: readonly RowBar[], firstDay: string, length: number): readonly PlacedBar[] =>
-    bars.toSorted(compareBars).reduce<readonly PlacedBar[]>((placed, bar) => {
+export const placeBars = <Bar extends DayBar>(bars: readonly Bar[], firstDay: string, length: number): readonly PlacedBar<Bar>[] =>
+    bars.toSorted(compareBars).reduce<readonly PlacedBar<Bar>[]>((placed, bar) => {
         const [first, last] = [countDaysBetweenDateOnly(firstDay, bar.from), countDaysBetweenDateOnly(firstDay, bar.to)]
         if (last < 0 || first >= length) return placed
         const start = Math.max(0, first)

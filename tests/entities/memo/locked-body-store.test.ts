@@ -10,6 +10,7 @@ import type { MemoDatabase } from '@entities/memo/sync/memo-database'
 import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-database'
 import { createVault } from '@entities/memo/vault/create-vault'
 import { sealContent, unsealContent } from '@entities/memo/vault/sealed-content'
+import { createTaskQueue } from '@shared/lib/create-task-queue'
 import { ApiError } from '@shared/api/api-error'
 import { createMemoFile } from '@tests/support/create-memo-file'
 import { createFakeVaultApi } from '@tests/support/fake-vault-api'
@@ -90,6 +91,8 @@ const setUpHub = (update: Uint8Array) => {
             onSignedOut: () => undefined,
         })
         const connection = { isCut: false }
+        /** Like in the app, where a sync waits for the one before it. */
+        const runInTurn = createTaskQueue(1)
         const store = createLockedBodyStore({
             api: fake.api,
             bodyApi,
@@ -104,7 +107,7 @@ const setUpHub = (update: Uint8Array) => {
             },
             sync: async () => {
                 if (connection.isCut) return
-                await store.sendAll()
+                await runInTurn(() => store.sendAll())
             },
             tellTabs: mock(),
             onDraftsChange: () => undefined,

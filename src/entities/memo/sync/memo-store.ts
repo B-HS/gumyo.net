@@ -1,5 +1,6 @@
 import { listPartsOf, takeReceived } from '@entities/memo/access/take-received'
 import type { BodyApi } from '@entities/memo/body/body.api'
+import { EMPTY_CALENDAR, type StoredCalendar } from '@entities/memo/calendar/stored-calendar'
 import type { MemoSourceMap, MemoViewMap } from '@entities/memo/database/database-parts'
 import type { FileApi } from '@entities/memo/file/file.api'
 import type { MemoFileKind } from '@entities/memo/file/file.schema'
@@ -121,6 +122,7 @@ export const INITIAL_MEMO_STATE: MemoState = {
 type SyncScope = 'bodies' | 'everything'
 
 type ThreadListener = (event: Extract<LiveEvent, { type: 'thread' }>) => void
+type ConnectionListener = (event: Extract<LiveEvent, { type: 'calendar' | 'connected' }>) => void
 
 const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>): MemoPageMap => {
     const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet, tags }]) => {
@@ -165,6 +167,7 @@ export const createMemoStore = ({
     const listeners = new Set<() => void>()
     const notificationListeners = new Set<() => void>()
     const threadListeners = new Set<ThreadListener>()
+    const connectionListeners = new Set<ConnectionListener>()
     const clientId = crypto.randomUUID()
     const unstoredIds = new Set<string>()
     const store: {
@@ -326,6 +329,10 @@ export const createMemoStore = ({
             }
             if (event.type === 'notification') {
                 notificationListeners.forEach((listener) => listener())
+                return
+            }
+            if (event.type === 'calendar' || event.type === 'connected') {
+                connectionListeners.forEach((listener) => listener(event))
                 return
             }
             if (event.type === 'thread') {
@@ -672,6 +679,25 @@ export const createMemoStore = ({
             return () => {
                 notificationListeners.delete(listener)
             }
+        },
+        /** `listener` runs when the calendar has changed, or what a page is connected to. */
+        listenConnections: (listener: ConnectionListener) => {
+            connectionListeners.add(listener)
+            return () => {
+                connectionListeners.delete(listener)
+            }
+        },
+        /** The calendar as this device has last seen it. */
+        calendar: {
+            /** Resolves to `null` when nothing was seen, or when this device cannot store anything. */
+            read: () => withDatabase((database) => database.readCalendar()).catch(() => null),
+            update: async (change: (calendar: StoredCalendar) => StoredCalendar) => {
+                try {
+                    await withDatabase(async (database) => database.writeCalendar(change((await database.readCalendar()) ?? EMPTY_CALENDAR)))
+                } catch (error) {
+                    console.error('[memo] 캘린더를 기기에 저장하지 못했다', error)
+                }
+            },
         },
         /** `listener` runs when a conversation about an open page has changed. */
         listenThreads: (listener: ThreadListener) => {

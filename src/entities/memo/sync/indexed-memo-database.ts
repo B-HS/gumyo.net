@@ -1,3 +1,4 @@
+import type { StoredCalendar } from '@entities/memo/calendar/stored-calendar'
 import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
@@ -24,6 +25,7 @@ const FILE_STORES: readonly string[] = [STORE.FILES, STORE.WAITING_FILES]
 const CURSOR_KEY = 'cursor'
 const SETTINGS_KEY = 'settings'
 const VAULT_KEY = 'vault'
+const CALENDAR_KEY = 'calendar'
 const PAGE_INDEX = 'pageId'
 const USE_INDEX = 'usedAt'
 
@@ -173,6 +175,15 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         writeVault: async (keys) => {
             const transaction = database.transaction(STORE.META, 'readwrite')
             transaction.objectStore(STORE.META).put(keys, VAULT_KEY)
+            await waitUntilDone(transaction)
+        },
+        readCalendar: async () => {
+            const request: IDBRequest<StoredCalendar | undefined> = database.transaction(STORE.META).objectStore(STORE.META).get(CALENDAR_KEY)
+            return (await toPromise(request)) ?? null
+        },
+        writeCalendar: async (calendar) => {
+            const transaction = database.transaction(STORE.META, 'readwrite')
+            transaction.objectStore(STORE.META).put(calendar, CALENDAR_KEY)
             await waitUntilDone(transaction)
         },
         readFile: async (id) => {

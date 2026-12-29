@@ -17,6 +17,7 @@ import { isDatabase } from '@entities/memo/page/page-tree'
 import { AppShell } from '@features/app-shell/app-shell'
 import type { QuotedPart } from '@features/memo/ask/quoted-part'
 import { useOpenThreads } from '@features/memo/comment/use-threads'
+import { useEventNews } from '@features/memo/calendar/use-event-news'
 import { useIdleLock } from '@features/memo/lock/use-idle-lock'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -58,6 +59,8 @@ import { SideAsk } from '@widgets/memo/ask-pane/side-ask.client'
 import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
 import { PeopleProvider } from '@features/memo/people/people-context'
 import { DatabasePane } from '@widgets/memo/database-pane/database-pane.client'
+import { AgendaPane } from '@widgets/memo/calendar-pane/agenda-pane.client'
+import { EventPane } from '@widgets/memo/calendar-pane/event-pane.client'
 import { FilesPane } from '@widgets/memo/files-pane/files-pane.client'
 import { HistoryPane } from '@widgets/memo/history-pane/history-pane.client'
 import { InboxPane } from '@widgets/memo/inbox-pane/inbox-pane.client'
@@ -77,6 +80,7 @@ type TalkState = { address: string | null; isOpen: boolean; threadId: string | n
 
 type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
 
+const MonthPane = dynamic(() => import('@widgets/memo/calendar-pane/month-pane.client').then((module) => module.MonthPane))
 const CommentsPane = dynamic(() => import('@widgets/memo/comments-pane/comments-pane.client').then((module) => module.CommentsPane))
 
 const TIGHT_MEDIA_QUERY = '(min-width: 48rem) and (max-width: 65.99rem)'
@@ -132,6 +136,9 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         page !== undefined && page.sourceId !== null && page.trashedAt === null && route.type === 'page' && route.view === null ? page.parentId : null
     const viewId = route.type === 'page' ? route.viewId : null
     const isAskScreen = route.type === 'asks' || route.type === 'ai-settings'
+    /** The month stands beside the list of the day. Where there is room for one of them it is the month, and on a phone the list. */
+    const calendar = route.type === 'list' && route.view.type === 'calendar' ? route.view : null
+    const isEvent = calendar?.event != null
     const isBody = database !== null || route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
     const isList = route.type !== 'home' && !isBody
     const talkedPage = database === null ? page : undefined
@@ -221,6 +228,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
     useNotificationNews()
+    useEventNews()
     useImportNews({ isShown: dialog?.type === 'import', onOpen: () => setDialog({ type: 'import' }) })
     usePushUpkeep()
     useIdleLock()
@@ -238,6 +246,12 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         if (view.type === 'files')
             return <FilesPane key={createListHref(view)} view={view} selectedId={pageId === null ? null : openedFileId} onDialogOpen={setDialog} />
         if (view.type === 'tasks') return <TasksPane selectedId={pageId} />
+        if (view.type === 'calendar')
+            return view.event === null ? (
+                <AgendaPane view={view} selectedPageId={pageId} onDialogOpen={setDialog} />
+            ) : (
+                <EventPane key={`${view.event.uid}:${view.event.date}`} place={view.event} onDialogOpen={setDialog} />
+            )
         if (view.type === 'inbox') return <InboxPane selectedId={pageId} onDialogOpen={setDialog} />
         return <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
     }
@@ -254,6 +268,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     onDialogOpen={setDialog}
                 />
             )
+        if (calendar !== null) return <MonthPane view={calendar} onDialogOpen={setDialog} />
         if (database !== null)
             return (
                 <>
@@ -355,6 +370,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     className={cn(
                         'min-w-0 flex-1 border-border md:min-h-0 print:hidden min-[53rem]:flex min-[53rem]:w-context-panel min-[53rem]:flex-none min-[53rem]:border-e',
                         isList && 'flex',
+                        calendar !== null && !isEvent && 'md:max-[53rem]:hidden',
                         route.type === 'home' && 'hidden md:flex',
                         isBody && (isHistoryList ? 'flex' : 'hidden'),
                         isSideOpen && 'min-[53rem]:max-xl:hidden',
@@ -364,7 +380,11 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                 </div>
                 <div
                     data-slot='body-column'
-                    className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', isBody && !isHistoryList ? 'flex' : 'hidden')}>
+                    className={cn(
+                        'min-w-0 flex-1 md:min-h-0 min-[53rem]:flex',
+                        isBody && !isHistoryList ? 'flex' : 'hidden',
+                        calendar !== null && !isEvent && 'md:flex',
+                    )}>
                     {renderBodyColumn()}
                 </div>
                 {isTalkOpen ? (

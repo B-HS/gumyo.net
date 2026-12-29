@@ -1,3 +1,4 @@
+import type { StoredCalendar } from '@entities/memo/calendar/stored-calendar'
 import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoFileInfo } from '@entities/memo/file/file.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -80,6 +81,9 @@ export type MemoDatabase = {
     /** The wrapped keys of the locked memos. */
     readVault: () => Promise<readonly VaultKey[] | null>
     writeVault: (keys: readonly VaultKey[]) => Promise<void>
+    /** What was last seen of the calendar. */
+    readCalendar: () => Promise<StoredCalendar | null>
+    writeCalendar: (calendar: StoredCalendar) => Promise<void>
     readFile: (id: string) => Promise<StoredFile | null>
     /** The files that the hub does not have yet, the oldest first. */
     listWaitingFileIds: () => Promise<string[]>

@@ -1,3 +1,4 @@
+import type { CalendarEventChanges, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import type { ReceivedInvite } from '@entities/memo/access/access.schema'
 import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
 import type { Automation } from '@entities/memo/automation/automation.schema'
@@ -37,6 +38,13 @@ export type MemoDialog =
     | { type: 'automation'; page: MemoPage; automation: Automation | null; sourceId: string | null; isFromList: boolean }
     | { type: 'import-csv'; source: MemoSource }
     | { type: 'row-links'; source: MemoSource }
+    /** With `page` the new event is connected to that memo. */
+    | { type: 'new-event'; day: string; page: MemoPage | null }
+    | { type: 'event'; event: CalendarOccurrence }
+    | { type: 'move-event'; event: CalendarOccurrence; changes: CalendarEventChanges }
+    | { type: 'remove-event'; event: CalendarOccurrence }
+    | { type: 'connect-memo'; event: CalendarOccurrence }
+    | { type: 'connect-event'; page: MemoPage }
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
     | { type: 'share'; page: MemoPage; tab: ShareTab }

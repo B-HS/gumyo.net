@@ -37,6 +37,12 @@ const isDone = (page: MemoPage, status: MemoProperty) => {
     return findOptions(status, value)[0]?.group === 'complete'
 }
 
+/** Whether a row is a task that is done. */
+export const isDoneRow = (page: MemoPage, source: MemoSource) => {
+    const found = findTaskProperties(source)
+    return found !== null && isDone(page, found.status)
+}
+
 /** What a task has once it is done, or `null` when its status has no option for that. */
 export const createDoneValue = ({ type, options }: MemoProperty): MemoValue | null => {
     if (type === 'checkbox') return { checkbox: true }
