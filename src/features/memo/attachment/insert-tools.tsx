@@ -1,0 +1,60 @@
+'use client'
+
+import type { Editor } from '@tiptap/core'
+import dynamic from 'next/dynamic'
+import { type FC, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { BookmarkDialog } from '@features/memo/attachment/bookmark-dialog'
+import { insertBlocks } from '@features/memo/attachment/insert-blocks'
+import type { InsertKind } from '@features/memo/attachment/insert-kind'
+import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
+import { useDrawingFiles } from '@features/memo/drawing/use-drawing-files'
+import type { createEventChannel } from '@features/rich-text/create-event-channel'
+import { FilePickerInput } from '@shared/ui/file-picker-input'
+
+type InsertToolsProps = { editor: Editor; requests: ReturnType<typeof createEventChannel<InsertKind>> }
+
+const DrawingDialog = dynamic(() => import('@features/memo/drawing/drawing-dialog').then((module) => module.DrawingDialog))
+
+const PICTURE_TYPES = 'image/*,video/*'
+
+/** Asks for what goes into the text: files, a drawing or an address. A browser opens its file window only during the press itself, so a request must come straight from one. */
+export const InsertTools: FC<InsertToolsProps> = ({ editor, requests }) => {
+    const pictureInputRef = useRef<HTMLInputElement>(null)
+    const fileInputRef = useRef<HTMLInputElement>(null)
+    const [openKind, setOpenKind] = useState<'drawing' | 'bookmark' | null>(null)
+
+    const insertFiles = useInsertFiles()
+    const { save } = useDrawingFiles()
+
+    const handleRequest = useEffectEvent((kind: InsertKind) => {
+        if (kind === 'image') pictureInputRef.current?.click()
+        else if (kind === 'file') fileInputRef.current?.click()
+        else setOpenKind(kind)
+    })
+
+    const handleOpenChange = (isOpen: boolean) => {
+        if (!isOpen) setOpenKind(null)
+    }
+
+    useEffect(() => requests.subscribe((kind) => handleRequest(kind)), [requests])
+
+    return (
+        <>
+            <FilePickerInput ref={pictureInputRef} accept={PICTURE_TYPES} multiple onSelect={(files) => void insertFiles(editor, files)} />
+            <FilePickerInput ref={fileInputRef} multiple onSelect={(files) => void insertFiles(editor, files)} />
+            {openKind === 'drawing' ? (
+                <DrawingDialog
+                    drawing={null}
+                    onSave={async (files) => void insertBlocks(editor, [{ type: 'drawing', attrs: await save(files) }])}
+                    onOpenChange={handleOpenChange}
+                />
+            ) : null}
+            {openKind === 'bookmark' ? (
+                <BookmarkDialog
+                    onInsert={(bookmark) => void insertBlocks(editor, [{ type: 'bookmark', attrs: bookmark }])}
+                    onOpenChange={handleOpenChange}
+                />
+            ) : null}
+        </>
+    )
+}

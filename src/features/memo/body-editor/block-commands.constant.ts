@@ -128,7 +128,7 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
 ]
 
 /** The commands whose name begins with or contains the text, those that begin with it first. */
-export const findBlockCommands = (text: string, commands: readonly BlockCommand[] = BLOCK_COMMANDS) => {
+export const findBlockCommands = <Command extends Pick<BlockCommand, 'keywords'>>(text: string, commands: readonly Command[]) => {
     const query = text.toLowerCase()
     const begins = commands.filter(({ keywords }) => keywords.some((keyword) => keyword.startsWith(query)))
     const contains = commands.filter((command) => !begins.includes(command) && command.keywords.some((keyword) => keyword.includes(query)))

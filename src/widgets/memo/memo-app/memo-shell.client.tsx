@@ -24,11 +24,12 @@ import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { APP_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
-import { createListHref, createPageHref, HISTORY_NOW, parseMemoRoute } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, getOpenedFileId, HISTORY_NOW, parseMemoRoute } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { BrandLink } from '@shared/ui/brand-link'
 import { PageBar } from '@shared/ui/page-bar'
 import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
+import { FilesPane } from '@widgets/memo/files-pane/files-pane.client'
 import { HistoryPane } from '@widgets/memo/history-pane/history-pane.client'
 import { ListPane } from '@widgets/memo/list-pane/list-pane.client'
 import { MemoFooter } from '@widgets/memo/memo-app/memo-footer.client'
@@ -64,6 +65,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         type: 'home',
     }
     const view = resolveView(route, pages)
+    const openedFileId = isHydrated ? getOpenedFileId(searchParams) : null
     const pageId = route.type === 'page' ? route.pageId : null
     const page = pageId === null ? undefined : pages.get(pageId)
     const history = route.type === 'page' ? route.history : null
@@ -74,7 +76,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
     const getListTitle = () => {
         if (view.type === 'tags') return getTagsTitle(view)
-        if (view.type === 'archive' || view.type === 'trash') return t(view.type)
+        if (view.type === 'archive' || view.type === 'trash' || view.type === 'files') return t(view.type)
         return listFolder ? getName(listFolder) : t('allMemos')
     }
     const documentTitle = `${page ? getName(page) : getListTitle()} | ${SITE_NAME}`
@@ -93,6 +95,14 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     useEffect(() => {
         document.title = documentTitle
     }, [documentTitle])
+
+    const renderListColumn = () => {
+        if (historyPage !== null)
+            return <HistoryPane key={historyPage.id} page={historyPage} view={view} selected={history ?? ''} onDialogOpen={setDialog} />
+        if (view.type === 'files')
+            return <FilesPane key={createListHref(view)} view={view} selectedId={pageId === null ? null : openedFileId} onDialogOpen={setDialog} />
+        return <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
+    }
 
     return (
         <AppShell
@@ -137,17 +147,13 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                         route.type === 'home' && 'hidden md:flex',
                         route.type === 'page' && (isHistoryList ? 'flex' : 'hidden'),
                     )}>
-                    {historyPage === null ? (
-                        <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
-                    ) : (
-                        <HistoryPane key={historyPage.id} page={historyPage} view={view} selected={history ?? ''} onDialogOpen={setDialog} />
-                    )}
+                    {renderListColumn()}
                 </div>
                 <div
                     data-slot='body-column'
                     className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', route.type === 'page' && !isHistoryList ? 'flex' : 'hidden')}>
                     {historyPage === null || versionId === null ? (
-                        <BodyPane view={view} pageId={pageId} onDialogOpen={setDialog} />
+                        <BodyPane view={view} pageId={pageId} openedFileId={openedFileId} onDialogOpen={setDialog} />
                     ) : (
                         <VersionPane key={versionId} page={historyPage} view={view} versionId={versionId} onDialogOpen={setDialog} />
                     )}

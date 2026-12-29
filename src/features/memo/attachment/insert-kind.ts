@@ -1,0 +1,13 @@
+import { Image, Link2, type LucideIcon, Paperclip, Pencil } from 'lucide-react'
+
+export type InsertKind = 'image' | 'file' | 'drawing' | 'bookmark'
+
+export type InsertCommand = { id: InsertKind; Icon: LucideIcon; keywords: readonly string[] }
+
+/** What has to be chosen or made before it can stand in the text. */
+export const INSERT_COMMANDS: readonly InsertCommand[] = [
+    { id: 'image', Icon: Image, keywords: ['사진', '그림', '영상', 'image', 'photo', 'picture', 'video', '写真', '動画'] },
+    { id: 'file', Icon: Paperclip, keywords: ['파일', '첨부', 'file', 'attachment', 'pdf', 'ファイル'] },
+    { id: 'drawing', Icon: Pencil, keywords: ['그리기', '손그림', 'drawing', 'sketch', '手書き'] },
+    { id: 'bookmark', Icon: Link2, keywords: ['북마크', 'bookmark', 'webpage', 'ブックマーク'] },
+]

@@ -1,3 +1,4 @@
+import type { MemoFileInfo } from '@entities/memo/file/file.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
@@ -35,6 +36,9 @@ export type BodyCommit = {
     doneKeys: readonly number[]
 }
 
+/** The content of a file. While it is waiting, no other place has it. */
+export type StoredFile = { id: string; blob: Blob; info: MemoFileInfo; usedAt: number; isWaiting: boolean }
+
 /** What this device keeps for one user. */
 export type MemoDatabase = {
     readAll: () => Promise<{ pages: MemoPage[]; queue: QueuedOperation[]; cursor: string | null; settings: MemoSettings | null }>
@@ -48,6 +52,12 @@ export type MemoDatabase = {
     /** Returns the body as it is afterwards. */
     commitBody: (commit: BodyCommit) => Promise<StoredBody | null>
     writeSettings: (settings: MemoSettings) => Promise<void>
+    readFile: (id: string) => Promise<StoredFile | null>
+    /** The files that the hub does not have yet, the oldest first. */
+    listWaitingFileIds: () => Promise<string[]>
+    /** Keeps at most `limit` files besides those that wait, and forgets those that were not used for the longest time. */
+    writeFile: (file: StoredFile, limit: number) => Promise<void>
+    removeFile: (id: string) => Promise<void>
     /** Deletes everything. The database cannot be used afterwards. */
     destroy: () => Promise<void>
 }

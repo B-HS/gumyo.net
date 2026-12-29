@@ -45,13 +45,13 @@
         color: inherit;
     }
 
-    .memo-body a {
+    .memo-body a:not([data-slot='file-block'] a, [data-slot='bookmark-block'] a) {
         text-decoration-line: underline;
         text-decoration-color: var(--sp-border);
         text-underline-offset: 4px;
     }
 
-    .memo-body a:hover {
+    .memo-body a:hover:not([data-slot='file-block'] a, [data-slot='bookmark-block'] a) {
         text-decoration-color: var(--sp-foreground);
     }
 
@@ -96,6 +96,18 @@
     .memo-body .ProseMirror-selectednode > :first-child {
         outline: 1px solid var(--sp-ring);
         outline-offset: 1px;
+    }
+
+    @media screen {
+        :is(html[data-theme='dark'], .dark) :is(.memo-drawing, .memo-drawing-ink) {
+            filter: invert(0.92) hue-rotate(180deg);
+        }
+    }
+
+    @media screen and (prefers-color-scheme: dark) {
+        :root:not([data-theme='light'], .light) :is(.memo-drawing, .memo-drawing-ink) {
+            filter: invert(0.92) hue-rotate(180deg);
+        }
     }
 
     .memo-body [data-body-node='columnList'] {

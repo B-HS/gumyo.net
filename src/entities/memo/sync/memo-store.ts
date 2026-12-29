@@ -1,4 +1,5 @@
 import type { BodyApi } from '@entities/memo/body/body.api'
+import type { FileApi } from '@entities/memo/file/file.api'
 import type { ConnectLive } from '@entities/memo/live/live.type'
 import { createLiveListener, type LiveDelays } from '@entities/memo/live/live-listener'
 import { listKeptPageIds } from '@entities/memo/page/page-list'
@@ -7,6 +8,7 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings } from '@entities/memo/settings/settings.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
 import { type BodyDraft, type BodyStoreDelays, createBodyStore } from '@entities/memo/sync/body-store'
+import { createFileStore, type FileStoreDelays } from '@entities/memo/sync/file-store'
 import { type MemoCommit, type MemoDatabase, sortQueue } from '@entities/memo/sync/memo-database'
 import type { MemoApi, MemoOutcome } from '@entities/memo/sync/memo.api'
 import type { MemoOperation, QueuedOperation } from '@entities/memo/sync/operation.type'
@@ -33,9 +35,12 @@ export type TabMessage = { type: 'stored' } | { type: 'edit'; pageId: string; up
 export type MemoStoreOptions = {
     api: MemoApi
     bodyApi: BodyApi
+    fileApi: FileApi
     openDatabase: () => Promise<MemoDatabase>
     /** Runs one task at a time among all tabs of the user. */
     runExclusively: (task: () => Promise<void>) => Promise<void>
+    /** The same for sending files, which takes long and holds nothing else back. */
+    sendFilesExclusively: (task: () => Promise<void>) => Promise<void>
     /** Other tabs of the user. */
     tabs: { notify: (message: TabMessage) => void; listen: (onMessage: (message: TabMessage) => void) => () => void }
     /** `onWake` is for when the hub may have something new, as when the user returns to the page, and `onHide` for when the user leaves it. */
@@ -44,6 +49,7 @@ export type MemoStoreOptions = {
     liveDelaysMs?: LiveDelays
     retryDelaysMs?: readonly number[]
     bodyDelaysMs?: BodyStoreDelays
+    fileDelaysMs?: FileStoreDelays
     newsDelayMs?: number
 }
 
@@ -56,6 +62,7 @@ export type MemoStoreHandlers = {
 const BATCH_SIZE = 100
 const DEFAULT_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000]
 const DEFAULT_BODY_DELAYS_MS: BodyStoreDelays = { send: 1000, sendAtMost: 5000, settle: 6000, version: 120_000, keep: 1000 }
+const DEFAULT_FILE_DELAYS_MS: FileStoreDelays = { retry: DEFAULT_RETRY_DELAYS_MS, arrival: [5_000, 20_000, 60_000], close: 30_000 }
 const DEFAULT_LIVE_DELAYS_MS: LiveDelays = { change: 800, pause: 30_000, retry: [3_000, 15_000, 30_000, 60_000] }
 /** After the hub told of a change. What this tab has sent itself is answered by then. */
 const NEWS_DELAY_MS = 1500
@@ -102,14 +109,17 @@ const toPageMap = (pages: readonly MemoPage[]): MemoPageMap => new Map(pages.map
 export const createMemoStore = ({
     api,
     bodyApi,
+    fileApi,
     openDatabase,
     runExclusively,
+    sendFilesExclusively,
     tabs,
     watch,
     connectLive,
     liveDelaysMs = DEFAULT_LIVE_DELAYS_MS,
     retryDelaysMs = DEFAULT_RETRY_DELAYS_MS,
     bodyDelaysMs = DEFAULT_BODY_DELAYS_MS,
+    fileDelaysMs = DEFAULT_FILE_DELAYS_MS,
     newsDelayMs = NEWS_DELAY_MS,
 }: MemoStoreOptions) => {
     const listeners = new Set<() => void>()
@@ -154,7 +164,7 @@ export const createMemoStore = ({
             ...store.state,
             ...changes,
             pages: applyDrafts(applyOperations(store.confirmed, store.queue), bodies.getDrafts()),
-            waitingCount: store.queue.length + bodies.getWaitingCount(),
+            waitingCount: store.queue.length + bodies.getWaitingCount() + files.getWaitingCount(),
         }
         listeners.forEach((listener) => listener())
     }
@@ -183,6 +193,16 @@ export const createMemoStore = ({
             if (seq === store.knownSeq + 1) store.knownSeq = seq
         },
         onRefused: (codes) => store.handlers?.onRefused(codes),
+    })
+
+    const files = createFileStore({
+        api: fileApi,
+        withDatabase,
+        runExclusively: sendFilesExclusively,
+        delays: fileDelaysMs,
+        onWaitingChange: () => show(),
+        onSent: () => tabs.notify({ type: 'stored' }),
+        onSignedOut: () => store.handlers?.onSignedOut(),
     })
 
     const readNewsSoon = () => {
@@ -356,7 +376,10 @@ export const createMemoStore = ({
             if (store.state.isSlow) show({ isSlow: false })
         }
         store.failureCount = 0
-        if (store.state.connection !== 'online') show({ connection: 'online' })
+        if (store.state.connection !== 'online') {
+            show({ connection: 'online' })
+            void files.wake()
+        }
         if (store.neededScope !== null && store.handlers !== null) await syncUntilDone()
         else if (scope === 'everything') void bodies.keep(listKeptPageIds(store.confirmed, KEPT_COUNT), canKeep)
     }
@@ -415,9 +438,11 @@ export const createMemoStore = ({
     /** Begins to read and to listen. Returns what ends it. */
     const start = (handlers: MemoStoreHandlers) => {
         store.handlers = handlers
+        files.start()
         const readTabs = async () => {
             await readStored()
             await bodies.readStored()
+            await files.readStored()
         }
         const stopListening = tabs.listen((message) => {
             if (message.type === 'edit') bodies.receiveEdit(message.pageId, message.update)
@@ -429,6 +454,7 @@ export const createMemoStore = ({
                 store.isHidden = false
                 live.wake()
                 void sync()
+                void files.wake()
             },
             onHide: () => {
                 store.isHidden = true
@@ -443,6 +469,7 @@ export const createMemoStore = ({
                 console.error('[memo] 기기에 저장한 메모를 읽지 못했다', error)
             }
             await sync()
+            void files.sendAll()
         }
         void begin()
 
@@ -455,6 +482,7 @@ export const createMemoStore = ({
             stopListening()
             stopWatching()
             bodies.stop()
+            files.stop()
         }
     }
 
@@ -471,6 +499,7 @@ export const createMemoStore = ({
         change,
         changeSettings,
         bodies,
+        files,
         /** Deletes what this device has of the user, for the sign-out. */
         forget: () => withDatabase((database) => database.destroy()),
     }

@@ -5,6 +5,9 @@ export const MEMO_QUERY_KEY = {
     BLOCKS: (pageId: string, revision: number) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'blocks', pageId, revision] as const,
     TAG_REMOVAL: (name: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'tag-removal', name] as const,
     FILTERED: (filter: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'filtered', filter] as const,
+    /** Every list of files, whatever kind it shows. */
+    FILES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'files'] as const,
+    FILES_OF: (kind: string | null) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'files', kind] as const,
     HISTORY: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'history', pageId] as const,
     VERSION: (pageId: string, versionId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'version', pageId, versionId] as const,
     COMPARISON: (pageId: string, versionId: string, earlierId: string | null) =>

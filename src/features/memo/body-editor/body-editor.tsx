@@ -9,6 +9,9 @@ import { useTranslations } from 'next-intl'
 import { type FC, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Doc } from 'yjs'
 import { BODY_FIELD } from '@entities/memo/body/body-document'
+import { readTransferredFiles } from '@features/memo/attachment/dropped-files'
+import type { InsertKind } from '@features/memo/attachment/insert-kind'
+import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
 import { BlockHandle } from '@features/memo/body-editor/block-handle'
 import { BlockIds } from '@features/memo/body-editor/block-ids'
 import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
@@ -31,7 +34,11 @@ type BodyEditorProps = {
     /** `true` while the user composes a character. What comes from elsewhere has to wait then. */
     onHoldChange: (isHeld: boolean) => void
     onLinkRequest: () => void
+    /** Asks for something to put into the text. It comes straight from a press or a key. */
+    onInsertRequest: (kind: InsertKind) => void
 }
+
+type FileTransfer = { files: readonly File[]; droppedAt: number | null }
 
 const LINK_KEY = 'k'
 const EDITOR_CLASS = 'memo-body min-h-24 outline-none'
@@ -40,17 +47,19 @@ const EDITOR_CLASS = 'memo-body min-h-24 outline-none'
 const isLinkActive = (state: EditorState) => isMarkActive(state, 'link')
 
 /** The text of a memo. What is written goes into the shared document, which the store of the memos keeps and sends. */
-export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, onEditorChange, onHoldChange, onLinkRequest }) => {
+export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, onEditorChange, onHoldChange, onLinkRequest, onInsertRequest }) => {
     const frameRef = useRef<HTMLDivElement>(null)
     const slashKeyRef = useRef<KeyHandler | null>(null)
     const tagKeyRef = useRef<KeyHandler | null>(null)
 
     const t = useTranslations('memo')
+    const insertFiles = useInsertFiles()
     const requestLink = useEffectEvent(onLinkRequest)
     const changeHold = useEffectEvent(onHoldChange)
     const changeEditor = useEffectEvent(onEditorChange)
 
     const [holds] = useState(() => createEventChannel<boolean>())
+    const [transfers] = useState(() => createEventChannel<FileTransfer>())
     const [linkRequests] = useState(() => createEventChannel<void>())
     const [extensions] = useState(() => [
         ...createViewedExtensions(t),
@@ -89,12 +98,29 @@ export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, o
                 openBodyLink(href)
                 return true
             },
+            handlePaste: (_view, event) => {
+                const files = readTransferredFiles(event.clipboardData)
+                if (files.length > 0) transfers.emit({ files, droppedAt: null })
+                return files.length > 0
+            },
+            handleDrop: (view, event, _slice, isMoved) => {
+                const files = isMoved ? [] : readTransferredFiles(event.dataTransfer)
+                if (files.length === 0) return false
+                transfers.emit({ files, droppedAt: view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? null })
+                return true
+            },
             handleDOMEvents: {
                 compositionstart: () => holds.emit(true),
                 compositionend: () => holds.emit(false),
             },
         },
     })
+
+    const addFiles = useEffectEvent(({ files, droppedAt }: FileTransfer) => {
+        if (editor?.isEditable === true) void insertFiles(editor, files, droppedAt)
+    })
+
+    useEffect(() => transfers.subscribe((transfer) => addFiles(transfer)), [transfers])
 
     useEffect(() => linkRequests.subscribe(() => requestLink()), [linkRequests])
 
@@ -115,7 +141,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({ document, label, isEditable, o
         <div ref={frameRef} data-slot='body-editor' className='relative md:-ms-8 md:ps-8'>
             <div className='relative'>
                 <EditorContent editor={editor} />
-                <SlashMenu editor={editor} keyHandlerRef={slashKeyRef} />
+                <SlashMenu editor={editor} keyHandlerRef={slashKeyRef} onInsertRequest={onInsertRequest} />
                 <TagMenu editor={editor} keyHandlerRef={tagKeyRef} />
             </div>
             <BlockHandle editor={editor} frameRef={frameRef} />

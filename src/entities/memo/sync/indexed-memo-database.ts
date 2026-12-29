@@ -1,16 +1,26 @@
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody } from '@entities/memo/sync/memo-database'
+import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 4
+const VERSION = 5
 
-const STORE = { PAGES: 'pages', QUEUE: 'queue', META: 'meta', BODIES: 'bodies', BODY_EDITS: 'body-edits' } as const
-const WAITING_STORES: readonly string[] = [STORE.QUEUE, STORE.BODY_EDITS]
+const STORE = {
+    PAGES: 'pages',
+    QUEUE: 'queue',
+    META: 'meta',
+    BODIES: 'bodies',
+    BODY_EDITS: 'body-edits',
+    FILES: 'files',
+    WAITING_FILES: 'waiting-files',
+} as const
+const WAITING_STORES: readonly string[] = [STORE.QUEUE, STORE.BODY_EDITS, STORE.WAITING_FILES]
+const FILE_STORES: readonly string[] = [STORE.FILES, STORE.WAITING_FILES]
 const CURSOR_KEY = 'cursor'
 const SETTINGS_KEY = 'settings'
 const PAGE_INDEX = 'pageId'
+const USE_INDEX = 'usedAt'
 
 const toPromise = <Result>(request: IDBRequest<Result>) =>
     new Promise<Result>((resolve, reject) => {
@@ -34,6 +44,9 @@ const createStores = (database: IDBDatabase) => {
     if (!names.includes(STORE.QUEUE)) database.createObjectStore(STORE.QUEUE, { keyPath: 'id' })
     if (!names.includes(STORE.BODY_EDITS))
         database.createObjectStore(STORE.BODY_EDITS, { keyPath: 'key', autoIncrement: true }).createIndex(PAGE_INDEX, 'pageId')
+    FILE_STORES.filter((name) => !database.objectStoreNames.contains(name)).forEach((name) =>
+        database.createObjectStore(name, { keyPath: 'id' }).createIndex(USE_INDEX, 'usedAt'),
+    )
 }
 
 const openDatabase = async (name: string) => {
@@ -122,6 +135,32 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         writeSettings: async (settings) => {
             const transaction = database.transaction(STORE.META, 'readwrite')
             transaction.objectStore(STORE.META).put(settings, SETTINGS_KEY)
+            await waitUntilDone(transaction)
+        },
+        readFile: async (id) => {
+            const transaction = database.transaction(FILE_STORES)
+            const requests: IDBRequest<StoredFile | undefined>[] = FILE_STORES.map((name) => transaction.objectStore(name).get(id))
+            const found = await Promise.all(requests.map(toPromise))
+            return found.find((file) => file !== undefined) ?? null
+        },
+        listWaitingFileIds: async () => {
+            const index = database.transaction(STORE.WAITING_FILES).objectStore(STORE.WAITING_FILES).index(USE_INDEX)
+            return (await toPromise(index.getAllKeys())).map(String)
+        },
+        writeFile: async (file, limit) => {
+            const transaction = database.transaction(FILE_STORES, 'readwrite')
+            const files = transaction.objectStore(STORE.FILES)
+            const waiting = transaction.objectStore(STORE.WAITING_FILES)
+            const [target, other] = file.isWaiting ? [waiting, files] : [files, waiting]
+            target.put(file)
+            other.delete(file.id)
+            const ids = await toPromise(files.index(USE_INDEX).getAllKeys())
+            ids.slice(0, -limit).forEach((id) => files.delete(id))
+            await waitUntilDone(transaction)
+        },
+        removeFile: async (id) => {
+            const transaction = database.transaction(FILE_STORES, 'readwrite')
+            FILE_STORES.forEach((name) => transaction.objectStore(name).delete(id))
             await waitUntilDone(transaction)
         },
         destroy: async () => {

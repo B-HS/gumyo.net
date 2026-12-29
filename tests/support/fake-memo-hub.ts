@@ -4,6 +4,7 @@ import { IDBFactory } from 'fake-indexeddb'
 import * as Y from 'yjs'
 import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
 import type { MemoBlock } from '@entities/memo/body/body.schema'
+import { type MemoFile, memoFileSchema } from '@entities/memo/file/file.schema'
 import type { MemoHistoryEntry, MemoVersion } from '@entities/memo/history/history.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
@@ -12,6 +13,7 @@ import { listTags } from '@entities/memo/tag/tag-list'
 import type { MemoOperation } from '@entities/memo/sync/operation.type'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
+import { createMemoFile } from '@tests/support/create-memo-file'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -26,9 +28,12 @@ type FakeMemoHubOptions = {
     schemaVersion?: number
     /** The newest first. */
     history?: Readonly<Record<string, readonly (FakeVersion | Extract<MemoHistoryEntry, { type: 'activity' }>)[]>>
+    files?: readonly MemoFile[]
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
+
+const FILES_PATH = '/api/memo/files'
 
 const LIST_KEYS = { mutations: 'mutations' } as const
 
@@ -48,6 +53,7 @@ export const setUpFakeMemoHub = ({
     blocks = {},
     schemaVersion = BODY_SCHEMA_VERSION,
     history = {},
+    files: firstFiles = [],
 }: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
@@ -76,6 +82,32 @@ export const setUpFakeMemoHub = ({
         hub.pages = new Map([...changed].map(([pageId, page]) => [pageId, page === hub.pages.get(pageId) ? page : { ...page, seq: hub.seq }]))
         sent.push(mutation)
         return { id, status: 'applied' }
+    }
+
+    const files = new Map(firstFiles.map((file) => [file.id, file]))
+    const fileState: { refusal: string | null } = { refusal: null }
+
+    const answerFile = (path: string, method: string, body: unknown, kind: string | null) => {
+        const [id = '', part] = path.split('/').slice(1)
+        if (id === '')
+            return createDataResponse({ items: [...files.values()].filter((file) => kind === null || file.kind === kind), nextCursor: null })
+        if (id === 'prepare') {
+            if (fileState.refusal !== null) return createErrorResponse(413, fileState.refusal, path)
+            const sent = memoFileSchema.partial().required({ id: true }).parse(body)
+            const file = createMemoFile(sent)
+            files.set(file.id, file)
+            return createDataResponse({ file, upload: null })
+        }
+        const file = files.get(id)
+        if (file === undefined) return createErrorResponse(404, 'MEMO_FILE_NOT_FOUND', id)
+        if (part === 'content') return new Response(`content of ${file.name}`, { headers: { 'Content-Type': file.mimeType ?? '' } })
+        if (method === 'DELETE') {
+            files.delete(id)
+            return createDataResponse({ id })
+        }
+        const changed = method === 'PATCH' ? { ...file, name: readName(body) ?? file.name } : file
+        files.set(id, changed)
+        return createDataResponse({ ...changed, url: file.status === 'ready' ? `${FILES_PATH}/${id}/content` : null })
     }
 
     const versions: string[] = []
@@ -204,6 +236,10 @@ export const setUpFakeMemoHub = ({
             )
         }
 
+        if (pathname.startsWith(FILES_PATH)) return answerFile(pathname.slice(FILES_PATH.length), method, body, searchParams.get('kind'))
+        if (pathname === '/api/memo/link-preview')
+            return createDataResponse({ url: searchParams.get('url'), title: '한국의 산', description: '이름과 높이' })
+
         const [, pageId = '', part] = /^\/api\/memo\/pages\/([^/]+)(?:\/(.+))?$/.exec(pathname) ?? []
         if (part === undefined && pageId !== '' && method === 'DELETE') return deletePages(({ trashRootId }) => trashRootId === pageId)
         if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
@@ -258,6 +294,7 @@ export const setUpFakeMemoHub = ({
         tagChanges,
         deletedIds,
         markdowns,
+        files,
         getHistory: (pageId: string) => histories.get(pageId) ?? [],
         getPage: (id: string) => hub.pages.get(id),
         /** The body as the editor would read it. */
@@ -265,6 +302,10 @@ export const setUpFakeMemoHub = ({
         /** Refuses every edit with a code, until it gets `null`. */
         setRefusal: (code: string | null) => {
             hub.refusal = code
+        },
+        /** Takes no file until it gets `null`. */
+        setFileRefusal: (code: string | null) => {
+            fileState.refusal = code
         },
         setOffline: (isOffline: boolean) => {
             hub.isOffline = isOffline
