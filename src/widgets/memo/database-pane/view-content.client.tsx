@@ -3,6 +3,7 @@
 import { CalendarX2, Columns3, ListFilter } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, Fragment, type ReactNode, useState } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { listVisibleProperties } from '@entities/memo/database/database-parts'
 import type { MemoGroupKey, MemoProperty, MemoSource, MemoView, SortDirection } from '@entities/memo/database/database.schema'
@@ -52,6 +53,7 @@ type ViewContentProps = {
     onRowsChoose: (rowIds: ReadonlySet<string>) => void
     onFilter: (propertyId: string) => void
     onDialogOpen: (dialog: MemoDialog) => void
+    className?: string
 }
 
 const ROWS_STEP = 100
@@ -76,6 +78,7 @@ export const ViewContent: FC<ViewContentProps> = ({
     onRowsChoose,
     onFilter,
     onDialogOpen,
+    className,
 }) => {
     const [folded, setFolded] = useState<readonly MemoGroupKey[]>([])
     const [limits, setLimits] = useState<ReadonlyMap<MemoGroupKey, number>>(new Map())
@@ -244,8 +247,8 @@ export const ViewContent: FC<ViewContentProps> = ({
             orientation='both'
             enableDragSwipe={false}
             enableWheelHorizontal={false}
-            className='isolate flex min-w-0 flex-1 flex-col md:min-h-0'
-            viewportClassName='relative flex flex-1 flex-col focus-visible:-outline-offset-1 md:min-h-0'>
+            className={cn('isolate flex min-w-0 flex-1 flex-col md:min-h-0', className)}
+            viewportClassName={cn('relative flex flex-1 flex-col focus-visible:-outline-offset-1 md:min-h-0', className)}>
             {renderContent()}
         </VirtualScroll>
     )

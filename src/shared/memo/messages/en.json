@@ -169,7 +169,8 @@
             "paragraph": "Body",
             "table": "Table",
             "taskList": "Checklist",
-            "syncedBlock": "Synced block"
+            "syncedBlock": "Synced block",
+            "database": "Database"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -357,6 +358,7 @@
             "columnShow": "Show {name}",
             "columnWidth": "Width of {name}",
             "convert": "Turn into a database",
+            "convertBlock": "Turn into database",
             "convertDescription": "{count, plural, one {The memo in it becomes a row} other {The # memos in it become rows}}. It cannot become a folder again.",
             "convertSubmit": "Turn into a database",
             "convertTitle": "Turn {name} into a database?",
@@ -401,6 +403,7 @@
             "dragMoved": "Moved to number {position} of {total}.",
             "dragPicked": "Picked up number {position} of {total}.",
             "edit": "Edit {name}",
+            "embedDescription": "Choose the database to show in this memo. Its views here are apart from those of the database.",
             "empty": "Empty",
             "endProperty": "Last day",
             "endPropertyNone": "The end of the date",
@@ -1155,6 +1158,18 @@
         "tagShow": "Show memos with this tag",
         "tagToText": "Turn into text",
         "tags": "Tags",
+        "taskDone": "Finished {name}.",
+        "taskFinish": "Finish {name}",
+        "taskPeriod": {
+            "overdue": "Overdue",
+            "today": "Today",
+            "soon": "Next 7 days",
+            "later": "Later",
+            "undated": "No due date"
+        },
+        "tasks": "My tasks",
+        "tasksEmptyDescription": "Unfinished rows of databases that hold tasks gather here.",
+        "tasksEmptyTitle": "Nothing to do",
         "titleLabel": "Title",
         "toolbar": "Text tools",
         "trash": "Trash",
@@ -1260,18 +1275,6 @@
         "weekStart": {
             "sunday": "Sunday",
             "monday": "Monday"
-        },
-        "tasks": "My tasks",
-        "tasksEmptyTitle": "Nothing to do",
-        "tasksEmptyDescription": "Unfinished rows of databases that hold tasks gather here.",
-        "taskFinish": "Finish {name}",
-        "taskDone": "Finished {name}.",
-        "taskPeriod": {
-            "overdue": "Overdue",
-            "today": "Today",
-            "soon": "Next 7 days",
-            "later": "Later",
-            "undated": "No due date"
         }
     }
 }

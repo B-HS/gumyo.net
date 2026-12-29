@@ -32,7 +32,7 @@
         pointer-events: none;
     }
 
-    .memo-body strong {
+    .memo-body strong:not(.memo-apart *) {
         font-weight: var(--sp-weight-semibold);
     }
 
@@ -79,13 +79,13 @@
         color: inherit;
     }
 
-    .memo-body a:not([data-slot='file-block'] a, [data-slot='bookmark-block'] a) {
+    .memo-body a:not([data-slot='file-block'] a, [data-slot='bookmark-block'] a, .memo-apart a) {
         text-decoration-line: underline;
         text-decoration-color: var(--sp-border);
         text-underline-offset: 4px;
     }
 
-    .memo-body a:hover:not([data-slot='file-block'] a, [data-slot='bookmark-block'] a) {
+    .memo-body a:hover:not([data-slot='file-block'] a, [data-slot='bookmark-block'] a, .memo-apart a) {
         text-decoration-color: var(--sp-foreground);
     }
 
@@ -242,7 +242,10 @@
         display: none;
     }
 
-    .memo-body :is(ul, ol, li > div, blockquote, details, [data-type='detailsContent'], [data-node-view-content-react], [data-body-node]:not(span)) {
+    .memo-body
+        :is(ul, ol, li > div, blockquote, details, [data-type='detailsContent'], [data-node-view-content-react], [data-body-node]:not(span)):not(
+            .memo-apart *
+        ) {
         display: flex;
         flex-direction: column;
         gap: 0.375rem;
@@ -252,25 +255,25 @@
         display: grid;
     }
 
-    .memo-body :is(ul, ol):not([data-type='taskList']) {
+    .memo-body :is(ul, ol):not([data-type='taskList'], .memo-apart *) {
         padding-inline-start: 1.5rem;
     }
 
-    .memo-body ul:not([data-type='taskList']) {
+    .memo-body ul:not([data-type='taskList'], .memo-apart *) {
         list-style-type: square;
     }
 
-    .memo-body ol {
+    .memo-body ol:not(.memo-apart *) {
         list-style-type: decimal;
     }
 
-    .memo-body li::marker {
+    .memo-body li:not(.memo-apart *)::marker {
         color: var(--sp-muted-foreground);
         font-family: var(--sp-font-mono);
         font-size: var(--sp-text-2xs);
     }
 
-    .memo-body li > :is(p, ul, ol) + * {
+    .memo-body li > :is(p, ul, ol) + *:not(.memo-apart *) {
         margin-top: 0.375rem;
     }
 
@@ -433,7 +436,7 @@
         padding-block: 0.25rem;
     }
 
-    .memo-body table {
+    .memo-body table:not(.memo-apart *) {
         border-collapse: collapse;
         background: var(--sp-card);
         font-size: var(--sp-text-xs);
@@ -441,7 +444,7 @@
         table-layout: fixed;
     }
 
-    .memo-body :is(td, th) {
+    .memo-body :is(td, th):not(.memo-apart *) {
         position: relative;
         min-width: 6rem;
         border: 1px solid var(--sp-border);
@@ -450,7 +453,7 @@
         vertical-align: top;
     }
 
-    .memo-body th {
+    .memo-body th:not(.memo-apart *) {
         background: color-mix(in oklab, var(--sp-muted) 45%, var(--sp-card));
         color: var(--sp-muted-foreground);
         font-weight: var(--sp-weight-regular);

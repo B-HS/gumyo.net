@@ -25,6 +25,14 @@ export const listViews = (views: MemoViewMap, sources: MemoSourceMap, databaseId
         )
         .toSorted(byPosition)
 
+/** The views that a block in the text of a page shows. */
+export const listEmbeddedViews = (views: MemoViewMap, sources: MemoSourceMap, pageId: string, blockId: string) =>
+    [...views.values()]
+        .filter(
+            (view) => view.pageId === pageId && view.blockId === blockId && view.sourceId !== null && sources.get(view.sourceId)?.trashedAt === null,
+        )
+        .toSorted(byPosition)
+
 /** The rows of a source in the order that the user has put them in. */
 export const listRows = (pages: MemoPageMap, sourceId: string): readonly MemoPage[] =>
     [...pages.values()].filter((page) => page.sourceId === sourceId && isListed(page)).toSorted(byPosition)

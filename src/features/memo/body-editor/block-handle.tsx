@@ -1,7 +1,7 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArrowDown, ArrowUp, Copy, GripVertical, Repeat2, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, Database, GripVertical, Repeat2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -17,6 +17,7 @@ import {
     canSyncUnit,
     type DropSide,
     duplicateUnit,
+    findConvertible,
     findNeighbor,
     findUnitAt,
     listUnits,
@@ -24,6 +25,8 @@ import {
     removeUnit,
     syncUnit,
 } from '@features/memo/body-editor/block-units'
+import { useStructureCommands } from '@features/memo/database/use-structure-commands'
+import { useSyncedPlace } from '@features/memo/synced-block/synced-place'
 
 type BlockHandleProps = { editor: Editor; frameRef: RefObject<HTMLDivElement | null> }
 
@@ -48,6 +51,8 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef }) => {
     const [isOpen, setIsOpen] = useState(false)
 
     const t = useTranslations('memo')
+    const memo = useSyncedPlace()
+    const { convertBlock } = useStructureCommands()
 
     const findPlace = (clientX: number, clientY: number): Place | null => {
         const frame = frameRef.current?.getBoundingClientRect()
@@ -129,6 +134,7 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef }) => {
     const findStep = (step: -1 | 1) => (place === null || !isOpen ? null : findNeighbor(editor.state.doc, place.pos, step))
     const above = findStep(-1)
     const below = findStep(1)
+    const convertible = place === null || !isOpen ? null : findConvertible(editor.state.doc, place.pos)
     const isBusy = isOpen || drop !== null
 
     useEffect(() => {
@@ -196,6 +202,12 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef }) => {
                                 {t('synced.make')}
                             </DropdownMenuItem>
                         ) : null}
+                        {convertible === null || memo === null ? null : (
+                            <DropdownMenuItem onSelect={() => void convertBlock(memo.pageId, convertible.blockId, convertible.title)}>
+                                <Database aria-hidden='true' />
+                                {t('database.convertBlock')}
+                            </DropdownMenuItem>
+                        )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem onSelect={() => change(removeUnit)} className='text-destructive focus:text-destructive'>
                             <Trash2 aria-hidden='true' />

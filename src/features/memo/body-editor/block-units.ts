@@ -191,6 +191,20 @@ export const syncUnit = (tr: Transaction, from: number) => {
     return true
 }
 
+const HEADING = 'heading'
+
+/** The table or the item of a list that a database can be made of, with the heading right above it as a name. */
+export const findConvertible = (doc: Node, from: number): { blockId: string; title: string } | null => {
+    const unit = getUnit(doc, from)
+    if (unit === null || !(unit.node.type.name === 'table' || isItem(unit.node)) || isInSynced(doc.resolve(unit.pos))) return null
+    const { id }: Record<string, unknown> = unit.node.attrs
+    if (typeof id !== 'string') return null
+    const block = doc.resolve(unit.pos)
+    const index = block.index(0)
+    const above = index === 0 ? null : doc.child(index - 1)
+    return { blockId: id, title: above?.type.name === HEADING ? above.textContent : '' }
+}
+
 export const removeUnit = (tr: Transaction, from: number) => {
     const unit = getUnit(tr.doc, from)
     if (unit === null) return false

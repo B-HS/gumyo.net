@@ -169,7 +169,8 @@
             "paragraph": "本文",
             "table": "表",
             "taskList": "チェックリスト",
-            "syncedBlock": "同期ブロック"
+            "syncedBlock": "同期ブロック",
+            "database": "データベース"
         },
         "blockStyle": "文字のスタイル",
         "blockUnsupported": "まだ表示できない内容です",
@@ -357,6 +358,7 @@
             "columnShow": "{name}を表示",
             "columnWidth": "{name}の幅",
             "convert": "データベースに変換",
+            "convertBlock": "データベースに変える",
             "convertDescription": "フォルダーのメモ{count}件が行になります。フォルダーには戻せません。",
             "convertSubmit": "変換",
             "convertTitle": "{name}をデータベースに変換しますか？",
@@ -401,6 +403,7 @@
             "dragMoved": "{total}件中{position}番目に移動しました。",
             "dragPicked": "{total}件中{position}番目を持ち上げました。",
             "edit": "{name}を編集",
+            "embedDescription": "このメモの中に表示するデータベースを選びます。ここのビューはデータベースのビューとは別です。",
             "empty": "空",
             "endProperty": "終了日",
             "endPropertyNone": "日付の終わりに従う",
@@ -1155,6 +1158,18 @@
         "tagShow": "このタグのメモを見る",
         "tagToText": "普通の文字にする",
         "tags": "タグ",
+        "taskDone": "{name}を終えました。",
+        "taskFinish": "{name}を終える",
+        "taskPeriod": {
+            "overdue": "期限切れ",
+            "today": "今日",
+            "soon": "次の7日間",
+            "later": "あとで",
+            "undated": "期限なし"
+        },
+        "tasks": "自分のタスク",
+        "tasksEmptyDescription": "データベースでタスクに決めた行のうち、終わっていないものがここに集まります。",
+        "tasksEmptyTitle": "タスクはありません",
         "titleLabel": "タイトル",
         "toolbar": "テキストツール",
         "trash": "ゴミ箱",
@@ -1260,18 +1275,6 @@
         "weekStart": {
             "sunday": "日曜日",
             "monday": "月曜日"
-        },
-        "tasks": "自分のタスク",
-        "tasksEmptyTitle": "タスクはありません",
-        "tasksEmptyDescription": "データベースでタスクに決めた行のうち、終わっていないものがここに集まります。",
-        "taskFinish": "{name}を終える",
-        "taskDone": "{name}を終えました。",
-        "taskPeriod": {
-            "overdue": "期限切れ",
-            "today": "今日",
-            "soon": "次の7日間",
-            "later": "あとで",
-            "undated": "期限なし"
         }
     }
 }

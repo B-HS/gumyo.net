@@ -8,6 +8,7 @@ import { Toolbar } from 'radix-ui'
 import type { FC } from 'react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import { cn } from '@sharpening/core/lib/cn'
+import { isInSynced } from '@features/memo/body-editor/block-units'
 import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/insert-kind'
 import { findNeighbor, findSelectedUnit } from '@features/memo/body-editor/block-units'
 import { moveSelectedUnit, runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
@@ -106,7 +107,7 @@ export const BodyKeyboardBar: FC<BodyKeyboardBarProps> = ({ editor, isLinkOpen, 
                     }
                     align='center'
                     side='top'
-                    items={INSERT_COMMANDS.map(({ id, Icon }) => ({
+                    items={INSERT_COMMANDS.filter(({ id }) => id !== 'database' || !isInSynced(editor.state.selection.$from)).map(({ id, Icon }) => ({
                         key: id,
                         label: t(`blockName.${id}`),
                         icon: <Icon />,

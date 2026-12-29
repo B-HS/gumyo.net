@@ -15,6 +15,7 @@ import { listViews } from '@entities/memo/database/database-parts'
 import type { MemoProperty, MemoSource, MemoView, MemoViewConfig, PropertyType, PropertyVisibility } from '@entities/memo/database/database.schema'
 import type { MemoStructure } from '@entities/memo/sync/memo-database'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { useSendEverything } from '@features/memo/memo-store/use-send-everything'
 import { getErrorMessage } from '@shared/api/api-error'
 
 /**
@@ -24,6 +25,7 @@ import { getErrorMessage } from '@shared/api/api-error'
 export const useStructureCommands = () => {
     const store = useMemoStore()
     const t = useTranslations('memo')
+    const sendEverything = useSendEverything()
 
     const run = async <Result>(request: () => Promise<Result>, getStructure: (result: Result) => Partial<MemoStructure>) => {
         try {
@@ -115,6 +117,23 @@ export const useStructureCommands = () => {
             const { views, sources } = store.getState()
             const last = listViews(views, sources, view.pageId).at(-1)
             changeView(view, { position: createPositionAfter(last?.position ?? null) })
+        },
+        /** Makes a database of a table or a list in a text. The text has to be with the hub before. Resolves to the id of the database. */
+        convertBlock: async (pageId: string, blockId: string, title: string) => {
+            const id = crypto.randomUUID()
+            try {
+                await sendEverything()
+            } catch {
+                toast.error(t('database.needsConnection'))
+                return null
+            }
+            const converted = await run(
+                () => databaseApi.convertBlock(pageId, blockId, { id, title }),
+                () => ({}),
+            )
+            if (converted === null) return null
+            await store.sync()
+            return id
         },
         /** The rows are there when it is done. */
         convertFolder: async (folderId: string) => {

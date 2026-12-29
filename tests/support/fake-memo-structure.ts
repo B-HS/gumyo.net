@@ -123,6 +123,7 @@ export const createFakeMemoStructure = ({ sources: firstSources, views: firstVie
             sources.set(`${databaseId}-source`, createMemoSource({ id: `${databaseId}-source`, databaseId }))
             saveView(createMemoView({ id: `${databaseId}-view`, pageId: databaseId, sourceId: `${databaseId}-source` }))
         },
+        addView: (view: MemoView) => void saveView(view),
         carryOut: (id: string, operation: MemoOperation) => {
             state.views = applyViewOperations(state.views, [{ id, order: 0, changedAt: DELETED_AT, operation }])
         },
