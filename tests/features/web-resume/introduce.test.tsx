@@ -25,6 +25,15 @@ test('고른 언어로 그리고 메일과 주소는 새 탭으로 연다', () =
     expect(screen.queryAllByRole('textbox')).toHaveLength(0)
 })
 
+test('비운 항목은 구분점까지 숨기고 편집할 때만 빈 칸으로 보인다', () => {
+    const profile = { ...RESUME_PROFILE, location: { ko: '', en: '', jp: '' } }
+    const { rerender } = render(<Introduce profile={profile} lang='ko' labels={INTRODUCE_LABELS} />)
+    expect(screen.getByText('개발자').closest('ul')?.textContent).toBe('개발자•경력 6년')
+
+    rerender(<Introduce profile={profile} lang='ko' labels={INTRODUCE_LABELS} edit={{ onProfileChange: () => {} }} />)
+    expect(screen.getByRole('textbox', { name: '위치' }).textContent).toBe('')
+})
+
 test.each([
     ['성', { lastName: '값' }],
     ['이름 읽기', { firstNameReading: { ...RESUME_PROFILE.firstNameReading, en: '값' } }],
