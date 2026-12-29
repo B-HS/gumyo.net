@@ -1,4 +1,15 @@
-import { Calendar, ChartColumn, ChartNoAxesGantt, ClipboardList, Columns3, LayoutDashboard, LayoutGrid, List, type LucideIcon, Table2 } from 'lucide-react'
+import {
+    Calendar,
+    ChartColumn,
+    ChartNoAxesGantt,
+    ClipboardList,
+    Columns3,
+    LayoutDashboard,
+    LayoutGrid,
+    List,
+    type LucideIcon,
+    Table2,
+} from 'lucide-react'
 import type { FC } from 'react'
 import type { ViewType } from '@entities/memo/database/database.schema'
 
