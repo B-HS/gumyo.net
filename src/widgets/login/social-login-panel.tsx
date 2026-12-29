@@ -43,8 +43,8 @@ export type SocialLoginLabels = SocialSignInLabels & {
 export type SocialLoginPanelProps = LoginColumnProps & {
     user: { name: string } | null
     nextPath: string
-    /** Address of the back link. Pass a public one when `nextPath` needs a session or a role, or the link leads back to this page. */
-    backPath?: string
+    /** Address of the back link. Pass a public one when `nextPath` needs a session or a role, or the link leads back to this page. `null` leaves the link out for a guest, on a site without a public page. */
+    backPath?: string | null
     providers: readonly SocialProvider[]
     errorMessage: string | null
     failedProvider?: SocialProvider | null
@@ -158,7 +158,7 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
                     />
                     <div className={LOGIN_ACTION_ROW_CLASS}>
                         <Button asChild size='lg'>
-                            <Link href={backPath}>
+                            <Link href={backPath ?? nextPath}>
                                 <ArrowLeft aria-hidden='true' />
                                 {labels.back}
                             </Link>
@@ -182,12 +182,14 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
                     labels={labels}
                     emphasis='default'
                     onSignIn={startSignIn}>
-                    <Button asChild variant='outline' size='lg'>
-                        <Link href={backPath}>
-                            <ArrowLeft aria-hidden='true' />
-                            {labels.back}
-                        </Link>
-                    </Button>
+                    {backPath === null ? null : (
+                        <Button asChild variant='outline' size='lg'>
+                            <Link href={backPath}>
+                                <ArrowLeft aria-hidden='true' />
+                                {labels.back}
+                            </Link>
+                        </Button>
+                    )}
                 </SocialSignInButtons>
             )}
         </LoginLayout>
