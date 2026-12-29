@@ -1,0 +1,82 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import type { FC } from 'react'
+import { isFolder } from '@entities/memo/page/page-tree'
+import { FolderPicker } from '@features/folder-picker/folder-picker'
+import { useOpenFolders } from '@features/memo/folder-tree/use-open-folders'
+import { openHref } from '@features/memo/memo-link/open-href'
+import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { NameDialog } from '@features/name-dialog/name-dialog'
+import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
+import { createListHref } from '@shared/memo/lib/memo-route'
+import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+type MemoDialogsProps = { dialog: MemoDialog | null; onClose: () => void }
+
+export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onClose }) => {
+    const t = useTranslations('memo')
+    const { pages } = useMemoState()
+    const { createFolder, rename, move } = useMemoCommands()
+    const { open } = useOpenFolders()
+    const getName = usePageName()
+
+    if (dialog === null) return null
+
+    const handleOpenChange = (isOpen: boolean) => {
+        if (!isOpen) onClose()
+    }
+
+    if (dialog.type === 'move') {
+        const { page } = dialog
+
+        return (
+            <FolderPicker
+                open
+                title={t(isFolder(page) ? 'moveFolderTitle' : 'moveMemoTitle')}
+                description={getName(page)}
+                items={createMoveItems(pages, page, { rootName: t('foldersTop'), getName })}
+                listLabel={t('folders')}
+                emptyLabel={t('moveEmpty')}
+                submitLabel={t('move')}
+                cancelLabel={t('cancel')}
+                onSubmit={async (folderId) => {
+                    move(page, folderId)
+                    return true
+                }}
+                onOpenChange={handleOpenChange}
+            />
+        )
+    }
+
+    const isRename = dialog.type === 'rename-folder'
+
+    const submitName = async (name: string) => {
+        if (isRename) {
+            rename(dialog.folder, name)
+            return true
+        }
+
+        if (dialog.parentId !== null) open(dialog.parentId)
+        openHref(createListHref({ type: 'folder', folderId: createFolder(dialog.parentId, name) }))
+        return true
+    }
+
+    return (
+        <NameDialog
+            open
+            title={t(isRename ? 'rename' : 'createFolder')}
+            label={t('folderName')}
+            initialName={isRename ? dialog.folder.title : ''}
+            maxLength={TITLE_MAX_LENGTH}
+            shouldSelectText={isRename}
+            submitLabel={t(isRename ? 'renameSubmit' : 'createFolderSubmit')}
+            cancelLabel={t('cancel')}
+            onSubmit={submitName}
+            onOpenChange={handleOpenChange}
+        />
+    )
+}

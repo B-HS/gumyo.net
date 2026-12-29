@@ -21,6 +21,8 @@ export type AppShellProps = PropsWithChildren<{
     labels: AppShellLabels
     cookieName: string
     defaultCollapsed?: boolean
+    /** Starts collapsed while it is `true`, for a screen whose columns do not fit beside the whole sidebar. What the user chose for wide screens is kept. */
+    isTight?: boolean
     className?: string
     mainClassName?: string
 }>
@@ -40,18 +42,21 @@ export const AppShell: FC<AppShellProps> = ({
     labels,
     cookieName,
     defaultCollapsed = false,
+    isTight = false,
     className,
     mainClassName,
     children,
 }) => {
     const toggleRef = useRef<HTMLButtonElement>(null)
 
-    const [isRailCollapsed, setIsRailCollapsed] = useState(defaultCollapsed)
+    const [isWideCollapsed, setIsWideCollapsed] = useState(defaultCollapsed)
+    const [isTightCollapsed, setIsTightCollapsed] = useState(true)
     const [isSheetOpen, setIsSheetOpen] = useState(false)
 
     const isMobile = useIsMobile()
     if (isSheetOpen && !isMobile) setIsSheetOpen(false)
 
+    const isRailCollapsed = isTight ? isTightCollapsed : isWideCollapsed
     const isCollapsed = isRailCollapsed && !isMobile
     const ToggleIcon = isCollapsed ? PanelLeftOpen : PanelLeftClose
     const menu = <div className='flex shrink-0 grow flex-col'>{nav}</div>
@@ -66,6 +71,7 @@ export const AppShell: FC<AppShellProps> = ({
         }
 
         const focused = document.activeElement
+        const setIsRailCollapsed = isTight ? setIsTightCollapsed : setIsWideCollapsed
         flushSync(() => setIsRailCollapsed(!isRailCollapsed))
         if (focused?.isConnected === false) toggleRef.current?.focus()
     }
@@ -78,7 +84,7 @@ export const AppShell: FC<AppShellProps> = ({
 
     useKeyboardShortcut([{ key: TOGGLE_KEY, hasModifier: true, isAllowedInEditable: true, onTrigger: toggle }])
 
-    useEffect(() => writeSidebarState(cookieName, isRailCollapsed), [cookieName, isRailCollapsed])
+    useEffect(() => writeSidebarState(cookieName, isWideCollapsed), [cookieName, isWideCollapsed])
 
     return (
         <AppSidebarContext value={{ isCollapsed, labels, openMobile, closeMobile }}>

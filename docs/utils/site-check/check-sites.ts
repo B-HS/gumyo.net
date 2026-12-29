@@ -31,10 +31,10 @@ const COMMON_HEADERS = {
     'referrer-policy': 'strict-origin-when-cross-origin',
     'permissions-policy': 'camera=(), microphone=(), geolocation=()',
 }
-const SITES_WITH_CSP: readonly SiteId[] = ['gumyo', 'luck', 'mail', 'rbms', 'scan-cropper', 'storage', 'trender']
+const SITES_WITH_CSP: readonly SiteId[] = ['gumyo', 'luck', 'mail', 'memo', 'rbms', 'scan-cropper', 'storage', 'trender']
 const SITES_WITHOUT_SUBDOMAIN_HSTS: readonly SiteId[] = ['gumyo']
-const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['mail', 'rirekisyo', 'trender']
-const SITES_WITH_COOKIE_LOCALE: readonly SiteId[] = ['storage']
+const SITES_WITHOUT_INDEXING: readonly SiteId[] = ['mail', 'memo', 'rirekisyo', 'trender']
+const SITES_WITH_COOKIE_LOCALE: readonly SiteId[] = ['memo', 'storage']
 const SITES_WITH_REQUIRED_PREFIX: readonly SiteId[] = ['mail', 'portfolio']
 const SITE_TITLE_NAMES: Partial<Record<SiteId, string>> = { portfolio: OWNER.name }
 const DEFAULT_ICON_COUNT = 1
@@ -53,6 +53,7 @@ const SITE_DOCUMENTS: Partial<Record<SiteId, Partial<SiteDocument>>> = {
     'rbms': { theme: { storageKey: 'rbms-theme', defaultTheme: 'dark' } },
     'resume': { fixedTheme: 'light', theme: null },
     'scan-cropper': { palette: 'warm', fixedTheme: 'light', theme: null },
+    'memo': { theme: undefined },
     'storage': { theme: undefined },
     'trip': { theme: { ...DEFAULT_THEME, hasHotkey: true } },
 }

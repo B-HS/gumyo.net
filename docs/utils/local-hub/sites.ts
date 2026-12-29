@@ -270,6 +270,7 @@ export const SITE_STACKS: Record<SiteId, SiteStack> = {
         prepare: prepareLuck,
     },
     'mail': { ...createHubStack(() => ({})), old: null },
+    'memo': { ...createHubStack(() => ({})), old: null },
     'portfolio': { ...APP_ONLY, old: null },
     'rbms': { ...createHubStack(() => ({}), { hubApp: 'rbms', createEnvironment: createHubRbmsEnvironment }), old: null, prepare: prepareRbms },
     'resume': createHubStack(({ origins }) => ({ NEXT_PUBLIC_API_URL: origins.hub })),

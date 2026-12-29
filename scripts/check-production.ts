@@ -1,5 +1,5 @@
 import { connect } from 'node:tls'
-import { SITES } from '@shared/constants/site'
+import { SITE_IDS, type SiteId, SITES } from '@shared/constants/site'
 
 type Probe = {
     request: (url: string) => Promise<Pick<Response, 'ok' | 'status'>>
@@ -16,11 +16,12 @@ const HTTPS_PORT = 443
 const CERTIFICATE_DAYS = 10
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** The first page of every site that has one, and the addresses that tell whether the servers behind them work. */
+/** Sites whose domain does not lead to the app yet. Take a site out once its address opens. */
+export const SITES_NOT_OPEN: readonly SiteId[] = ['memo']
+
+/** The first page of every open site that has one, and the addresses that tell whether the servers behind them work. */
 export const PRODUCTION_URLS = [
-    ...Object.values(SITES)
-        .filter(({ origin }) => origin !== SITES.gumyo.origin)
-        .map(({ origin }) => `${origin}/`),
+    ...SITE_IDS.filter((site) => site !== 'gumyo' && !SITES_NOT_OPEN.includes(site)).map((site) => `${SITES[site].origin}/`),
     ...HEALTH_URLS,
 ]
 

@@ -126,6 +126,21 @@ describe('AppShell 넓은 화면', () => {
         expect(document.cookie).toContain(`${COOKIE_NAME}=collapsed`)
     })
 
+    test('비좁은 화면에서는 접힌 채로 시작하고, 거기서 펼쳐도 넓은 화면의 상태와 쿠키는 그대로다', () => {
+        const { rerender } = render(shell({ isTight: true }))
+        expect(readState()).toBe('넓음 접힘')
+        expect(document.cookie).toContain(`${COOKIE_NAME}=expanded`)
+
+        fireEvent.click(screen.getByRole('button', { name: LABELS.expand }))
+        expect(readState()).toBe('넓음 펼침')
+
+        rerender(shell({ isTight: false }))
+        fireEvent.click(screen.getByRole('button', { name: LABELS.collapse }))
+        rerender(shell({ isTight: true }))
+        expect(readState()).toBe('넓음 펼침')
+        expect(document.cookie).toContain(`${COOKIE_NAME}=collapsed`)
+    })
+
     test('Cmd+B 와 Ctrl+B 는 입력칸 안에서도 접고, Shift 를 더하면 그대로다', async () => {
         render(shell())
         await pressToggle(screen.getByRole('textbox'))

@@ -1,0 +1,42 @@
+import { describe, expect, test } from 'bun:test'
+import { createListHref, createPageHref, isSameView, parseMemoRoute } from '@shared/memo/lib/memo-route'
+
+const parse = (address: string) => {
+    const { pathname, searchParams } = new URL(address, 'https://memo.gumyo.net')
+    return parseMemoRoute(pathname, searchParams)
+}
+
+describe('parseMemoRoute', () => {
+    test.each([
+        ['/app', { type: 'home' }],
+        ['/app/all', { type: 'list', view: { type: 'all' } }],
+        ['/app/trash', { type: 'list', view: { type: 'trash' } }],
+        ['/app/f/work', { type: 'list', view: { type: 'folder', folderId: 'work' } }],
+        ['/app/p/plan', { type: 'page', pageId: 'plan', view: null }],
+        ['/app/p/plan?in=all', { type: 'page', pageId: 'plan', view: { type: 'all' } }],
+        ['/app/p/plan?in=work', { type: 'page', pageId: 'plan', view: { type: 'folder', folderId: 'work' } }],
+        ['/app/p/plan?in=a%2Fb', { type: 'page', pageId: 'plan', view: null }],
+    ] as const)('%s 를 읽는다', (address, route) => {
+        expect(parse(address)).toEqual(route)
+    })
+
+    test.each(['/', '/application', '/app/', '/app/unknown', '/app/f', '/app/f/', '/app/p/a/b', '/app/f/a%20b', '/app/x/a'])(
+        '%s 는 없는 주소다',
+        (address) => {
+            expect(parse(address)).toBeNull()
+        },
+    )
+})
+
+test('만든 주소를 다시 읽으면 같은 화면이다', () => {
+    const view = { type: 'folder', folderId: 'work' } as const
+
+    expect(parse(createListHref(view))).toEqual({ type: 'list', view })
+    expect(parse(createPageHref('plan', view))).toEqual({ type: 'page', pageId: 'plan', view })
+    expect(isSameView(view, { type: 'folder', folderId: 'work' })).toBe(true)
+    expect(isSameView(view, { type: 'all' })).toBe(false)
+})
+
+test('메모의 주소는 hub 가 백링크를 찾는 모양으로 시작한다', () => {
+    expect(createPageHref('0199-abc', { type: 'all' })).toStartWith('/app/p/0199-abc')
+})

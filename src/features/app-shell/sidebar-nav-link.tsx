@@ -14,6 +14,7 @@ export type SidebarNavLinkProps = {
     icon?: ReactNode
     isActive?: boolean
     isNested?: boolean
+    trailing?: ReactNode
     linkComponent?: LinkComponentType
 }
 
@@ -26,6 +27,7 @@ export const SidebarNavLink: FC<SidebarNavLinkProps> = ({
     icon,
     isActive = false,
     isNested = false,
+    trailing,
     linkComponent: LinkComponent = Link,
 }) => {
     const { isCollapsed } = useAppSidebar()
@@ -42,6 +44,7 @@ export const SidebarNavLink: FC<SidebarNavLinkProps> = ({
             }
             isActive={isActive}
             isCollapsed={isCollapsed}
+            trailing={trailing}
             title={undefined}
             className={cn(
                 'outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring',

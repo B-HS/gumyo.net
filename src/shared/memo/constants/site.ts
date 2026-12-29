@@ -1,0 +1,10 @@
+import type { SocialProvider } from '@shared/constants/auth'
+
+export const APP_PATH = '/app'
+export const LOGIN_PATH = '/login'
+export const LOCALE_COOKIE_NAME = 'memo-locale'
+export const SIDEBAR_COOKIE_NAME = 'memo-sidebar'
+export const LOGIN_PROVIDERS = ['github', 'google'] as const satisfies readonly SocialProvider[]
+
+/** Longest title that the hub takes. */
+export const TITLE_MAX_LENGTH = 1000

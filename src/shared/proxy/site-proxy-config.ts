@@ -43,6 +43,7 @@ const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, SIGNED_FILE_HOST]
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
 const SPOTIFY_ALBUM_IMAGE_HOST = 'https://i.scdn.co'
 const GUMYO_CONSOLE_PATH = /^\/(?:admin|manage)(?:\/|$)/
+const MEMO_APP_PATH = /^\/app(?:\/|$)/
 
 const getHubOrigin = () => new URL(getHubUrl()).origin
 
@@ -112,6 +113,22 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                 worker: ['blob:'],
                 frame: [],
             }),
+        }),
+    },
+    'memo': {
+        isHubAuthForwarded: true,
+        hasNonce: true,
+        resolveLocale: createCookieLocaleReader({ cookieName: 'memo-locale', defaultLocale: SITES.memo.defaultLocale }),
+        session: { protectedPatterns: [MEMO_APP_PATH], loginPath: '/login' },
+        getResponseHeaders: ({ pathname, nonce }) => ({
+            'Content-Security-Policy': createContentSecurityPolicy({
+                script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],
+                style: [INLINE],
+                img: ['data:', 'blob:', ...STORAGE_AVATAR_HOSTS],
+                connect: [getHubOrigin()],
+                font: [],
+            }),
+            ...(MEMO_APP_PATH.test(pathname) ? { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } : {}),
         }),
     },
     'portfolio': {

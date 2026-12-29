@@ -4,7 +4,7 @@
 
 | 방식 | 사이트 | `/api/auth/*` 가 가는 곳 | 계정이 있는 곳 |
 | --- | --- | --- | --- |
-| hub 세션 | blog, calendar, gumyo, mail, resume, rirekisyo, storage, trender | proxy 가 hub 로 넘긴다 | hub |
+| hub 세션 | blog, calendar, gumyo, mail, memo, resume, rirekisyo, storage, trender | proxy 가 hub 로 넘긴다 | hub |
 | hub 세션과 사이트의 프로필 | trip | `/api/*` 를 모두 hub 의 `/api/trip/*` 로 넘긴다 | hub. 프로필은 약관에 동의하면 생긴다. [규칙](./sites/trip.md) |
 | hub 의 사이트 세션 | iidx-rank, rbms | `/api/*` 를 모두 hub 의 `/api/iidx/*`, `/api/rbms/*` 로 넘긴다 | hub 사용자와 그 사이트의 계정. [iidx-rank](./sites/iidx-rank.md#계정), [rbms](./sites/rbms.md) |
 | 없음 | badge, keyboard-studio, luck, portfolio, scan-cropper | 없음 | 없음 |

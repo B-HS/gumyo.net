@@ -12,6 +12,8 @@ export type PageBarProps = PropsWithChildren<{
     description?: ReactNode
     end?: ReactNode
     isSticky?: boolean
+    /** Shows `children` below 768px too, where a bar without a `title` leaves them out. */
+    isContentKept?: boolean
     className?: string
 }>
 
@@ -24,6 +26,7 @@ export const PageBar: FC<PageBarProps> = ({
     description,
     end,
     isSticky = false,
+    isContentKept = false,
     className,
     children,
 }) => (
@@ -44,7 +47,9 @@ export const PageBar: FC<PageBarProps> = ({
                 </div>
             ) : null}
             {lead}
-            <div data-slot='page-bar-content' className={cn('flex min-w-0 flex-1 items-center gap-3 px-3.5', !title && 'max-md:hidden')}>
+            <div
+                data-slot='page-bar-content'
+                className={cn('flex min-w-0 flex-1 items-center gap-3 px-3.5', !title && !isContentKept && 'max-md:hidden')}>
                 {title ? <TitleTag className='min-w-0 truncate text-xs leading-normal font-semibold text-foreground'>{title}</TitleTag> : null}
                 {count}
                 {description ? (
