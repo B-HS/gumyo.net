@@ -1,9 +1,10 @@
 import { getSchema, type JSONContent } from '@tiptap/core'
-import { prosemirrorJSONToYDoc, yXmlFragmentToProseMirrorRootNode } from '@tiptap/y-tiptap'
+import { prosemirrorJSONToYDoc, prosemirrorJSONToYXmlFragment, yXmlFragmentToProseMirrorRootNode } from '@tiptap/y-tiptap'
 import { IDBFactory } from 'fake-indexeddb'
 import * as Y from 'yjs'
 import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
 import type { MemoBlock } from '@entities/memo/body/body.schema'
+import type { MemoHistoryEntry, MemoVersion } from '@entities/memo/history/history.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
@@ -14,12 +15,17 @@ import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
+/** A version with the top blocks that the memo had then. */
+export type FakeVersion = MemoVersion & { content: JSONContent[] }
+
 type FakeMemoHubOptions = {
     pages: readonly MemoPage[]
     /** The top blocks of the bodies, as the editor writes them. */
     bodies?: Readonly<Record<string, JSONContent[]>>
     blocks?: Readonly<Record<string, readonly MemoBlock[]>>
     schemaVersion?: number
+    /** The newest first. */
+    history?: Readonly<Record<string, readonly (FakeVersion | Extract<MemoHistoryEntry, { type: 'activity' }>)[]>>
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -28,13 +34,21 @@ const LIST_KEYS = { mutations: 'mutations' } as const
 
 const readText = (body: unknown) => (typeof body === 'object' && body !== null && 'text' in body && typeof body.text === 'string' ? body.text : '')
 
+const readName = (body: unknown) => (typeof body === 'object' && body !== null && 'name' in body && typeof body.name === 'string' ? body.name : null)
+
 const readMutations = (body: unknown): readonly ({ id: string } & MemoOperation)[] => {
     if (typeof body !== 'object' || body === null || !(LIST_KEYS.mutations in body) || !Array.isArray(body.mutations)) return []
     return body.mutations
 }
 
 /** Plays the memo API of the hub in a browser that has nothing yet. `setOffline` cuts the connection. Call `mock.restore()` after each test. */
-export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, schemaVersion = BODY_SCHEMA_VERSION }: FakeMemoHubOptions) => {
+export const setUpFakeMemoHub = ({
+    pages: firstPages,
+    bodies = {},
+    blocks = {},
+    schemaVersion = BODY_SCHEMA_VERSION,
+    history = {},
+}: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
         configurable: true,
@@ -65,10 +79,13 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
     }
 
     const versions: string[] = []
+    const histories = new Map(Object.entries(history))
+    const markdowns: string[] = []
     const searches: unknown[] = []
     const settingsChanges: unknown[] = []
     const settings: { value: MemoSettings } = { value: DEFAULT_MEMO_SETTINGS }
     const tagChanges: unknown[] = []
+    const deletedIds: string[] = []
 
     const getDocument = (pageId: string) => {
         const document = documents.get(pageId) ?? new Y.Doc()
@@ -88,7 +105,66 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
         return createDataResponse({ revision, seq: hub.seq })
     }
 
-    const calls = stubHub(({ path, body }) => {
+    const readContent = (pageId: string): JSONContent[] =>
+        yXmlFragmentToProseMirrorRootNode(getDocument(pageId).getXmlFragment(BODY_FIELD), schema).toJSON().content ?? []
+
+    const addVersion = (pageId: string, reason: MemoVersion['reason'], name: string | null) => {
+        const entries = histories.get(pageId) ?? []
+        const { title = '', documentRevision } = hub.pages.get(pageId) ?? {}
+        const version: FakeVersion = {
+            id: `version-${entries.length + 1}`,
+            reason,
+            name,
+            title,
+            revision: documentRevision ?? 0,
+            userName: '김하늘',
+            createdAt: new Date().toISOString(),
+            content: readContent(pageId),
+        }
+        histories.set(pageId, [version, ...entries])
+        return version
+    }
+
+    const answerVersion = (pageId: string, path: string, method: string, body: unknown) => {
+        const [id, action] = path.split('/')
+        const entries = histories.get(pageId) ?? []
+        const version = entries.find((entry): entry is FakeVersion => 'content' in entry && entry.id === id)
+        if (version === undefined) return createErrorResponse(404, 'MEMO_VERSION_NOT_FOUND', path)
+        if (method === 'DELETE') {
+            histories.set(
+                pageId,
+                entries.filter((entry) => entry !== version),
+            )
+            return createDataResponse({ id })
+        }
+        if (method === 'PATCH') {
+            const renamed = { ...version, name: readName(body) }
+            histories.set(
+                pageId,
+                entries.map((entry) => (entry === version ? renamed : entry)),
+            )
+            return createDataResponse(renamed)
+        }
+        if (action === 'restore') {
+            addVersion(pageId, 'restore', null)
+            const document = getDocument(pageId)
+            const before = Y.encodeStateVector(document)
+            prosemirrorJSONToYXmlFragment(schema, { type: 'doc', content: version.content }, document.getXmlFragment(BODY_FIELD))
+            return addUpdate(pageId, { update: toBase64(Y.encodeStateAsUpdate(document, before)) })
+        }
+        const document = prosemirrorJSONToYDoc(schema, { type: 'doc', content: version.content }, BODY_FIELD)
+        return createDataResponse({ ...version, schemaVersion, update: toBase64(Y.encodeStateAsUpdate(document)) })
+    }
+
+    const deletePages = (shouldDelete: (page: MemoPage) => boolean) => {
+        const ids = [...hub.pages.values()].filter((page) => page.trashedAt !== null && shouldDelete(page)).map(({ id }) => id)
+        hub.pages = new Map([...hub.pages].filter(([id]) => !ids.includes(id)))
+        ids.forEach((id) => deletedIds.push(id))
+        hub.seq += 1
+        return createDataResponse({ pageCount: ids.length })
+    }
+
+    const calls = stubHub(({ path, body, method }) => {
         if (hub.isOffline) throw new TypeError('Failed to fetch')
 
         const { pathname, searchParams } = new URL(path, window.location.origin)
@@ -97,7 +173,12 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
             return createDataResponse({ folders: listed.filter(({ kind }) => kind === 'folder'), recentPages: listed.slice(0, 1) })
         if (pathname === '/api/memo/changes') {
             const cursor = Number(searchParams.get('cursor') ?? 0)
-            return createDataResponse({ pages: listed.filter(({ seq }) => seq > cursor), deleted: [], nextCursor: `${hub.seq}`, hasMore: false })
+            return createDataResponse({
+                pages: listed.filter(({ seq }) => seq > cursor),
+                deleted: deletedIds.map((id) => ({ entity: 'page', id })),
+                nextCursor: `${hub.seq}`,
+                hasMore: false,
+            })
         }
         if (pathname === '/api/memo/mutations') return createDataResponse({ seq: hub.seq, results: readMutations(body).map(carryOut) })
 
@@ -109,6 +190,7 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
             })
             return createDataResponse({ items, nextCursor: null })
         }
+        if (pathname === '/api/memo/trash') return deletePages(() => true)
         if (pathname === '/api/memo/settings') {
             settingsChanges.push(body)
             settings.value = memoSettingsSchema.parse(Object.assign({}, settings.value, body))
@@ -122,7 +204,9 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
             )
         }
 
-        const [, pageId = '', part] = /^\/api\/memo\/pages\/([^/]+)\/(.+)$/.exec(pathname) ?? []
+        const [, pageId = '', part] = /^\/api\/memo\/pages\/([^/]+)(?:\/(.+))?$/.exec(pathname) ?? []
+        if (part === undefined && pageId !== '' && method === 'DELETE') return deletePages(({ trashRootId }) => trashRootId === pageId)
+        if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
         switch (part) {
             case 'blocks':
                 return createDataResponse(blocks[pageId] ?? [])
@@ -135,7 +219,16 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
                 })
             case 'document/updates':
                 return addUpdate(pageId, body)
+            case 'markdown':
+                markdowns.push(pageId)
+                return createDataResponse({ markdown: '본문\n' })
+            case 'history':
+                return createDataResponse({
+                    items: (histories.get(pageId) ?? []).map((entry) => ('content' in entry ? { ...entry, type: 'version' } : entry)),
+                    nextCursor: null,
+                })
             case 'versions':
+                if (readName(body) !== null) return createDataResponse(addVersion(pageId, 'manual', readName(body)))
                 versions.push(pageId)
                 return createDataResponse({ id: `${versions.length}` })
             default:
@@ -163,6 +256,9 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
         searches,
         settingsChanges,
         tagChanges,
+        deletedIds,
+        markdowns,
+        getHistory: (pageId: string) => histories.get(pageId) ?? [],
         getPage: (id: string) => hub.pages.get(id),
         /** The body as the editor would read it. */
         getBody: (id: string): JSONContent => yXmlFragmentToProseMirrorRootNode(getDocument(id).getXmlFragment(BODY_FIELD), schema).toJSON(),

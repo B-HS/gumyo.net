@@ -11,7 +11,11 @@ const HEIGHT_CLASS_NAME = {
 export const BottomBar: FC<BottomBarProps> = ({ status, actions, placement = 'screen', className }) => (
     <div
         data-slot='bottom-bar'
-        className={cn('flex shrink-0 items-stretch justify-between border-t border-border bg-card', HEIGHT_CLASS_NAME[placement], className)}>
+        className={cn(
+            'flex shrink-0 items-stretch justify-between border-t border-border bg-card print:hidden',
+            HEIGHT_CLASS_NAME[placement],
+            className,
+        )}>
         <div className='flex min-w-0 flex-1 items-center gap-2.5 px-3.5'>{status}</div>
         {actions ? <div className='flex shrink-0 items-stretch'>{actions}</div> : null}
     </div>

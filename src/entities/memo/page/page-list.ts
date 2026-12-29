@@ -23,6 +23,9 @@ const byEdit = (left: MemoPage, right: MemoPage) => comparePositions(right.updat
 const byDeletion = (left: MemoPage, right: MemoPage) =>
     comparePositions(right.trashedAt ?? '', left.trashedAt ?? '') || comparePositions(right.id, left.id)
 
+const byArchiving = (left: MemoPage, right: MemoPage) =>
+    comparePositions(right.archivedAt ?? '', left.archivedAt ?? '') || comparePositions(right.id, left.id)
+
 const hasExpired = ({ expiresAt }: MemoPage) => expiresAt !== null && Date.parse(expiresAt) <= Date.now()
 
 const isInTags = ({ tags }: MemoPage, { names, excluded, isAny }: MemoTagsView) => {
@@ -31,10 +34,18 @@ const isInTags = ({ tags }: MemoPage, { names, excluded, isAny }: MemoTagsView) 
     return isAny ? names.some((name) => hasTag(tags, name)) : names.every((name) => hasTag(tags, name))
 }
 
+/** What was put into the archive itself, without what went there together with it. */
+const isArchiveRoot = (pages: MemoPageMap, { archivedAt, trashedAt, parentId }: MemoPage) =>
+    archivedAt !== null && trashedAt === null && (parentId === null || pages.get(parentId)?.archivedAt !== archivedAt)
+
+/** What the trash still holds although nobody sees it there. It takes up space until the trash is emptied. */
+export const countExpired = (pages: MemoPageMap) => [...pages.values()].filter((page) => page.id === page.trashRootId && hasExpired(page)).length
+
 /** The pages of a list. In the trash those are what was deleted itself, without what went there together with it and without what has expired. */
 export const listPages = (pages: MemoPageMap, view: MemoListView) => {
     const all = [...pages.values()]
     if (view.type === 'trash') return all.filter((page) => page.id === page.trashRootId && !hasExpired(page)).toSorted(byDeletion)
+    if (view.type === 'archive') return all.filter((page) => isArchiveRoot(pages, page)).toSorted(byArchiving)
 
     const isInView = (page: MemoPage) => {
         if (view.type === 'folder') return isWithinFolder(pages, page, view.folderId)

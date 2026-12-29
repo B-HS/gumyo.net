@@ -367,4 +367,72 @@
     .memo-body.resize-cursor {
         cursor: col-resize;
     }
+
+    .memo-comparison :is(.is-added, .is-removed) {
+        box-shadow: inset 4px 0 0 var(--memo-change);
+        background: color-mix(in oklab, var(--memo-change) 20%, transparent);
+        padding: 0.25rem 0.75rem;
+    }
+
+    .memo-comparison .is-added {
+        --memo-change: var(--sp-success);
+    }
+
+    .memo-comparison .is-removed {
+        --memo-change: var(--sp-destructive);
+
+        color: var(--sp-muted-foreground);
+        text-decoration-line: line-through;
+    }
+
+    .memo-comparison tr:is(.is-added, .is-removed) {
+        box-shadow: none;
+    }
+
+    .memo-comparison tr:is(.is-added, .is-removed) > :first-child {
+        box-shadow: inset 4px 0 0 var(--memo-change);
+    }
+
+    .memo-comparison .memo-fold {
+        display: none;
+    }
+
+    .memo-comparison [data-type='detailsContent'][hidden] {
+        display: flex;
+    }
+
+    .is-changed-only .memo-comparison .is-same.is-same {
+        display: none;
+    }
+}
+
+@media print {
+    html[data-theme] {
+        --sp-background: oklch(1 0 0);
+        --sp-card: oklch(1 0 0);
+        --sp-foreground: oklch(0.145 0 0);
+        --sp-card-foreground: oklch(0.145 0 0);
+        --sp-muted: oklch(0.97 0 0);
+        --sp-muted-foreground: oklch(0.45 0 0);
+        --sp-border: oklch(0.83 0 0);
+        --sp-primary: oklch(0.145 0 0);
+        --sp-primary-foreground: oklch(1 0 0);
+        color-scheme: light;
+    }
+
+    .memo-body :is(mark, pre, th, .memo-checkbox) {
+        print-color-adjust: exact;
+    }
+
+    .memo-body .memo-heading > .memo-fold {
+        display: none;
+    }
+
+    .memo-body :is(tr, blockquote, pre, img) {
+        break-inside: avoid;
+    }
+
+    .memo-body .memo-heading {
+        break-after: avoid;
+    }
 }

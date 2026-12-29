@@ -1,7 +1,7 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArchiveRestore, Ellipsis, FileText, Star } from 'lucide-react'
+import { ArchiveRestore, Ellipsis, FileText, History, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, type MouseEvent, type ReactNode, useState } from 'react'
@@ -47,7 +47,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
     const t = useTranslations('memo')
     const { status, isComplete, pages } = useMemoState()
     const { rename, toggleFavorite, restore } = useMemoCommands()
-    const { listMemoActions } = usePageActions(onDialogOpen)
+    const { listBodyActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
     const today = useToday() ?? ''
 
@@ -75,6 +75,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
 
     const isTrashed = page.trashedAt !== null
     const isFavorite = page.favoritePosition !== null
+    const historyHref = createPageHref(page.id, view, '')
     const canEdit = !isTrashed && !page.isReadOnly
 
     const toolProps = { isLinkOpen, onLinkOpenChange: setIsLinkOpen }
@@ -103,7 +104,9 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
             scrollKey={page.id}
             toolbar={
                 canEdit ? (
-                    <div className='max-md:hidden'>{editor === null ? <ToolbarSpace /> : <BodyToolbar editor={editor} {...toolProps} />}</div>
+                    <div className='max-md:hidden print:hidden'>
+                        {editor === null ? <ToolbarSpace /> : <BodyToolbar editor={editor} {...toolProps} />}
+                    </div>
                 ) : null
             }
             phoneBar={canEdit && editor !== null ? <BodyKeyboardBar editor={editor} {...toolProps} /> : null}
@@ -112,9 +115,22 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
             }
             end={
                 isTrashed ? (
-                    <BarButton label={t('restore')} icon={<ArchiveRestore />} onClick={() => restore(page)} />
+                    <>
+                        <ActionMenu
+                            trigger={
+                                <BarIconButton isWide label={t('more')}>
+                                    <Ellipsis aria-hidden='true' />
+                                </BarIconButton>
+                            }
+                            items={listTrashActions(page).slice(1)}
+                        />
+                        <BarButton label={t('restore')} icon={<ArchiveRestore />} onClick={() => restore(page)} />
+                    </>
                 ) : (
                     <>
+                        <BarIconButton isWide label={t('history')} href={historyHref} linkComponent={MemoLink} className='max-md:hidden'>
+                            <History aria-hidden='true' />
+                        </BarIconButton>
                         <BarIconButton
                             isWide
                             label={t(isFavorite ? 'favoriteRemove' : 'favoriteAdd')}
@@ -128,7 +144,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
                                     <Ellipsis aria-hidden='true' />
                                 </BarIconButton>
                             }
-                            items={listMemoActions(page)}
+                            items={listBodyActions(page, view)}
                         />
                     </>
                 )
@@ -137,10 +153,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
                 <>
                     {editor === null ? null : <BodyCount editor={editor} />}
                     <SaveStatus>
-                        <p className='flex min-w-0 items-center gap-1.5 truncate text-2xs leading-normal text-muted-foreground'>
+                        <MemoLink
+                            href={historyHref}
+                            className='flex min-w-0 items-center gap-1.5 truncate text-2xs leading-normal text-muted-foreground hover:text-foreground'>
                             {t('lastEdited')}
                             <MemoTime value={page.updatedAt} today={today} />
-                        </p>
+                        </MemoLink>
                     </SaveStatus>
                 </>
             }>
@@ -159,6 +177,9 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
                     ) : (
                         <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{getName(page)}</h1>
                     )}
+                    {page.archivedAt !== null && !isTrashed ? (
+                        <p className='text-2xs leading-normal text-muted-foreground'>{t('archiveNotice')}</p>
+                    ) : null}
                     {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
                 </header>
                 <MemoBody key={page.id} page={page} isEditable={canEdit} onEditorChange={setEditor} onLinkRequest={() => setIsLinkOpen(true)} />

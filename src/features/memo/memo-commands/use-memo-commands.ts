@@ -73,5 +73,32 @@ export const useMemoCommands = () => {
         })
     }
 
-    return { createMemo, createFolder, createSmartFolder, changeSmartFolder, changeStyle, rename, togglePin, toggleFavorite, move, remove, restore }
+    const archive = (page: MemoPage) => {
+        store.change({ type: 'page.archive', pageId: page.id })
+        toast(t(page.kind === 'page' ? 'archivedMemo' : 'archivedFolder'), {
+            duration: UNDO_DURATION_MS,
+            action: { label: t('undo'), onClick: () => store.change({ type: 'page.unarchive', pageId: page.id }) },
+        })
+    }
+
+    const unarchive = ({ id: pageId }: MemoPage) => {
+        store.change({ type: 'page.unarchive', pageId })
+        toast.success(t('unarchived'))
+    }
+
+    return {
+        archive,
+        unarchive,
+        createMemo,
+        createFolder,
+        createSmartFolder,
+        changeSmartFolder,
+        changeStyle,
+        rename,
+        togglePin,
+        toggleFavorite,
+        move,
+        remove,
+        restore,
+    }
 }

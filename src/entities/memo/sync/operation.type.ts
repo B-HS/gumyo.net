@@ -12,6 +12,9 @@ export type MemoOperation =
     | { type: 'page.favorite'; pageId: string; position: string | null }
     | { type: 'page.trash'; pageId: string }
     | { type: 'page.restore'; pageId: string }
+    /** Takes everything below the page along. */
+    | { type: 'page.archive'; pageId: string }
+    | { type: 'page.unarchive'; pageId: string }
 
 /** A change that the hub may not have yet. `id` lets it happen once however often it is sent. */
 export type QueuedOperation = { id: string; order: number; changedAt: string; operation: MemoOperation }

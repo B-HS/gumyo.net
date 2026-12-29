@@ -37,6 +37,16 @@ const listTrashed = (pages: MemoPageMap, page: MemoPage, trashedAt: string) =>
         .filter((other) => other.trashedAt === null && (other.id === page.id || isWithinFolder(pages, other, page.id)))
         .map((other) => ({ ...other, trashedAt, trashRootId: page.id }))
 
+/** The page and what is below it, as long as it is in the archive for the same reason. */
+const listArchivedWith = (pages: MemoPageMap, page: MemoPage) => {
+    const children = Map.groupBy(pages.values(), ({ parentId }) => parentId)
+    const listFrom = (top: MemoPage): readonly MemoPage[] => [
+        top,
+        ...(children.get(top.id) ?? []).filter((child) => child.trashedAt === null && child.archivedAt === page.archivedAt).flatMap(listFrom),
+    ]
+    return listFrom(page)
+}
+
 const listRestored = (pages: MemoPageMap, page: MemoPage) => {
     const isPlaceLeft = page.parentId === null || (pages.has(page.parentId) && !isGone(pages, page.parentId))
     const parentId = isPlaceLeft ? page.parentId : (findNotesFolder(pages)?.id ?? null)
@@ -71,6 +81,12 @@ const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperati
             return page.trashedAt === null ? listTrashed(pages, page, changedAt) : []
         case 'page.restore':
             return page.trashedAt === null ? [] : listRestored(pages, page)
+        case 'page.archive':
+        case 'page.unarchive': {
+            const isArchived = operation.type === 'page.archive'
+            if (page.trashedAt !== null || (page.archivedAt !== null) === isArchived) return []
+            return listArchivedWith(pages, page).map((other) => ({ ...other, archivedAt: isArchived ? changedAt : null }))
+        }
     }
 }
 

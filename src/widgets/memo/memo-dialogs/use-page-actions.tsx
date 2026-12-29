@@ -1,17 +1,38 @@
 'use client'
 
-import { ArchiveRestore, FolderInput, FolderPlus, PencilLine, Pin, PinOff, SlidersHorizontal, Star, StarOff, Trash2 } from 'lucide-react'
+import {
+    Archive,
+    ArchiveRestore,
+    Bookmark,
+    Copy,
+    Download,
+    History,
+    Printer,
+    FolderInput,
+    FolderPlus,
+    PencilLine,
+    Pin,
+    PinOff,
+    SlidersHorizontal,
+    Star,
+    StarOff,
+    Trash2,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isNotesFolder } from '@entities/memo/page/page-tree'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
+import { useMemoExport } from '@features/memo/memo-export/use-memo-export'
+import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
+import { createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 /** What a row of the list or the tree offers for its page. */
 export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     const t = useTranslations('memo')
-    const { togglePin, toggleFavorite, remove, restore } = useMemoCommands()
+    const { togglePin, toggleFavorite, remove, restore, archive, unarchive } = useMemoCommands()
+    const { copyMarkdown, downloadMarkdown } = useMemoExport()
 
     const createFavoriteAction = (page: MemoPage): MemoAction => {
         const isFavorite = page.favoritePosition !== null
@@ -38,12 +59,58 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         onSelect: () => remove(page),
     })
 
+    const createArchiveAction = (page: MemoPage): MemoAction => ({
+        key: 'archive',
+        label: t(page.archivedAt === null ? 'archivePut' : 'archiveTake'),
+        icon: page.archivedAt === null ? <Archive /> : <ArchiveRestore />,
+        onSelect: () => (page.archivedAt === null ? archive(page) : unarchive(page)),
+    })
+
+    const createRemoveForGoodAction = (page: MemoPage): MemoAction => ({
+        key: 'remove-for-good',
+        label: t('purge'),
+        icon: <Trash2 />,
+        isDestructive: true,
+        onSelect: () => onDialogOpen({ type: 'remove-for-good', page }),
+    })
+
     /** The three of the swipe. The first is short, since its cell is 56px wide. */
     const listMemoActions = (page: MemoPage): readonly MemoAction[] => [
         { key: 'pin', label: t(page.isPinned ? 'unpin' : 'pin'), icon: page.isPinned ? <PinOff /> : <Pin />, onSelect: () => togglePin(page) },
         createMoveAction(page),
         createRemoveAction(page),
     ]
+
+    const listRowMenuActions = (page: MemoPage): readonly MemoAction[] => {
+        const actions = listMemoActions(page)
+        return [...actions.slice(0, -1), createArchiveAction(page), ...actions.slice(-1)]
+    }
+
+    /** Everything that can be done with the memo that is open. */
+    const listBodyActions = (page: MemoPage, view: MemoListView): readonly MemoAction[] => {
+        const actions = listRowMenuActions(page)
+        return [
+            ...actions.slice(0, -1),
+            {
+                key: 'history',
+                label: t('history'),
+                icon: <History />,
+                onSelect: () => openHref(createPageHref(page.id, view, '')),
+            },
+            {
+                key: 'keep-version',
+                label: t('versionKeep'),
+                icon: <Bookmark />,
+                onSelect: () => onDialogOpen({ type: 'keep-version', pageId: page.id }),
+            },
+            { key: 'copy-markdown', label: t('markdownCopy'), icon: <Copy />, onSelect: () => void copyMarkdown(page) },
+            { key: 'download-markdown', label: t('markdownDownload'), icon: <Download />, onSelect: () => void downloadMarkdown(page) },
+            { key: 'print', label: t('print'), icon: <Printer />, onSelect: () => window.print() },
+            ...actions.slice(-1),
+        ]
+    }
+
+    const listArchiveActions = (page: MemoPage): readonly MemoAction[] => [createArchiveAction(page), createRemoveAction(page)]
 
     const listFolderActions = (folder: MemoPage): readonly MemoAction[] => {
         const common: readonly MemoAction[] = [
@@ -61,6 +128,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
             ...common,
             { key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder }) },
             createMoveAction(folder),
+            createArchiveAction(folder),
             createRemoveAction(folder),
         ]
     }
@@ -83,6 +151,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
 
     const listTrashActions = (page: MemoPage): readonly MemoAction[] => [
         { key: 'restore', label: t('restore'), icon: <ArchiveRestore />, onSelect: () => restore(page) },
+        createRemoveForGoodAction(page),
     ]
 
     const listTagActions = (name: string): readonly MemoAction[] => [
@@ -90,5 +159,15 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         { key: 'remove', label: t('remove'), icon: <Trash2 />, isDestructive: true, onSelect: () => onDialogOpen({ type: 'remove-tag', name }) },
     ]
 
-    return { listTagActions, createFavoriteAction, listMemoActions, listFolderActions, listSmartFolderActions, listTrashActions }
+    return {
+        listRowMenuActions,
+        listBodyActions,
+        listArchiveActions,
+        listTagActions,
+        createFavoriteAction,
+        listMemoActions,
+        listFolderActions,
+        listSmartFolderActions,
+        listTrashActions,
+    }
 }

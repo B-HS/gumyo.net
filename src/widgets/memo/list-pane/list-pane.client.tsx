@@ -1,12 +1,12 @@
 'use client'
 
-import { Ellipsis, FileText, Hash, SlidersHorizontal, SquarePen, Trash2 } from 'lucide-react'
+import { Archive, Ellipsis, FileText, Hash, SlidersHorizontal, SquarePen, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
-import { groupPages, limitSections, listPages } from '@entities/memo/page/page-list'
+import { countExpired, groupPages, limitSections, listPages } from '@entities/memo/page/page-list'
 import { getListOrder, getSortedTime, sortPages } from '@entities/memo/page/page-order'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { isListed, isSmartFolder } from '@entities/memo/page/page-tree'
+import { isListed, isSmartFolder, isWithinFolder } from '@entities/memo/page/page-tree'
 import { createTagsFilter } from '@entities/memo/tag/tag-filter'
 import { listTags } from '@entities/memo/tag/tag-list'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
@@ -21,6 +21,7 @@ import { TagFilter } from '@features/memo/tag-filter/tag-filter'
 import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
+import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { APP_PATH } from '@shared/memo/constants/site'
 import { createListHref, createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
 import { ActionMenu } from '@shared/ui/action-menu'
@@ -51,24 +52,30 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const { status, isComplete, connection, pages, settings } = useMemoState()
     const store = useMemoStore()
     const { createMemo } = useMemoCommands()
-    const { listMemoActions, listFolderActions, listSmartFolderActions, listTrashActions } = usePageActions(onDialogOpen)
+    const { listMemoActions, listFolderActions, listSmartFolderActions, listRowMenuActions, listTrashActions, listArchiveActions } =
+        usePageActions(onDialogOpen)
     const getName = usePageName()
     const getSectionTitle = useSectionTitle()
     const getTagsTitle = useTagsTitle()
     const today = useToday() ?? ''
 
     const isTrash = view.type === 'trash'
+    const isArchive = view.type === 'archive'
+    /** Lists of what was put away have no order to choose and nothing to write into. */
+    const isAside = isTrash || isArchive
     const found = view.type === 'folder' ? pages.get(view.folderId) : undefined
     const folder = found !== undefined && found.kind !== 'page' && isListed(found) ? found : null
     const isUnknownFolder = view.type === 'folder' && folder === null
     const isSmart = folder !== null && isSmartFolder(folder)
     const smart = useSmartPages(folder?.filter ?? null)
     const order = getListOrder(folder, settings)
-    const memos = isTrash ? listPages(pages, view) : sortPages(isSmart ? smart.pages : listPages(pages, view), order.sort, getName)
+    const memos = isAside ? listPages(pages, view) : sortPages(isSmart ? smart.pages : listPages(pages, view), order.sort, getName)
+    const expiredCount = countExpired(pages)
     const hasMore = memos.length > limit
     const sentinelRef = useLoadMoreSentinel({ isEnabled: hasMore, onLoadMore: () => setLimit(limit + ROWS_STEP) })
     const title = {
         all: t('allMemos'),
+        archive: t('archive'),
         trash: t('trash'),
         folder: folder ? getName(folder) : t('folders'),
         tags: view.type === 'tags' ? getTagsTitle(view) : '',
@@ -94,7 +101,20 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const getPreview = (page: MemoPage) => {
         if (page.kind === 'page') return page.snippet || t('bodyEmpty')
         if (isSmartFolder(page)) return t('smartFolders')
-        return t('countMemo', { count: [...pages.values()].filter(({ kind, trashRootId }) => kind === 'page' && trashRootId === page.id).length })
+        const isPutAwayWith = (other: MemoPage) =>
+            isTrash ? other.trashRootId === page.id : other.archivedAt === page.archivedAt && isWithinFolder(pages, other, page.id)
+        return t('countMemo', { count: [...pages.values()].filter((other) => other.kind === 'page' && isPutAwayWith(other)).length })
+    }
+
+    const getDescription = (page: MemoPage) => {
+        if (!isTrash || page.expiresAt === null) return getPreview(page)
+        const days = today === '' ? 0 : countDaysBetweenDateOnly(today, toDateOnly(new Date(page.expiresAt)))
+        return `${t('trashDaysLeft', { count: days })} · ${getPreview(page)}`
+    }
+
+    const listRowActions = (page: MemoPage) => {
+        if (isTrash) return listTrashActions(page)
+        return isArchive ? listArchiveActions(page) : listMemoActions(page)
     }
 
     const renderRow = (page: MemoPage) => (
@@ -103,12 +123,13 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             page={page}
             href={createPageHref(page.id, view)}
             title={getName(page)}
-            preview={getPreview(page)}
-            time={page.trashedAt ?? getSortedTime(page, order.sort)}
+            preview={getDescription(page)}
+            time={page.trashedAt ?? (isArchive ? page.archivedAt : null) ?? getSortedTime(page, order.sort)}
             today={today}
             isSelected={page.id === selectedId}
             isSwipeOpen={page.id === swipedId}
-            actions={isTrash ? listTrashActions(page) : listMemoActions(page)}
+            actions={listRowActions(page)}
+            menuActions={isAside ? undefined : listRowMenuActions(page)}
             onSwipeOpenChange={(isOpen) => setSwipedId(isOpen ? page.id : null)}
         />
     )
@@ -126,10 +147,12 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             return <EmptyState title={t('smartFolderEmptyTitle')} description={t('smartFolderEmptyDescription')} icon={<SlidersHorizontal />} />
         if (memos.length === 0 && isTrash)
             return <EmptyState title={t('trashEmptyTitle')} description={t('trashEmptyDescription')} icon={<Trash2 />} />
+        if (memos.length === 0 && isArchive)
+            return <EmptyState title={t('archiveEmptyTitle')} description={t('archiveEmptyDescription')} icon={<Archive />} />
         if (memos.length === 0 && view.type === 'tags')
             return <EmptyState title={t('tagEmptyTitle')} description={t('tagEmptyDescription')} icon={<Hash />} />
         if (memos.length === 0) return <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} icon={<FileText />} />
-        if (isTrash) return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
+        if (isAside) return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
 
         const sections = groupPages(memos, today, order)
         if (sections.length === 1 && sections[0]?.key === 'others') return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
@@ -145,6 +168,17 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         ))
     }
 
+    const renderBarAction = () => {
+        if (isArchive || isUnknownFolder) return null
+        if (isTrash)
+            return memos.length + expiredCount === 0 ? null : (
+                <BarButton label={t('trashEmptying')} icon={<Trash2 />} onClick={() => onDialogOpen({ type: 'empty-trash' })} />
+            )
+        return (
+            <BarButton tone='primary' line='none' label={t('createMemo')} icon={<SquarePen />} className='max-md:min-w-28' onClick={handleCreate} />
+        )
+    }
+
     return (
         <MemoPane
             label={t('listLabel')}
@@ -155,7 +189,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                 </div>
             }
             end={
-                isTrash || isUnknownFolder ? null : (
+                isAside || isUnknownFolder ? null : (
                     <>
                         <ListOrderMenu folder={folder} />
                         <ActionMenu
@@ -172,26 +206,20 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             status={
                 connection === 'online' ? (
                     <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                        {status === 'ready' ? t(isTrash ? 'countItem' : 'countMemo', { count: memos.length }) : null}
+                        {status === 'ready' ? t(isAside ? 'countItem' : 'countMemo', { count: memos.length }) : null}
                     </span>
                 ) : (
                     <ConnectionStatus />
                 )
             }
-            actions={
-                isTrash || isUnknownFolder ? null : (
-                    <BarButton
-                        tone='primary'
-                        line='none'
-                        label={t('createMemo')}
-                        icon={<SquarePen />}
-                        className='max-md:min-w-28'
-                        onClick={handleCreate}
-                    />
-                )
-            }>
+            actions={renderBarAction()}>
             {view.type === 'tags' && status === 'ready' ? (
                 <TagFilter view={view} tags={listTags(pages)} onChange={(next) => openHref(createListHref(next), 'replaceState')} />
+            ) : null}
+            {isTrash && expiredCount > 0 ? (
+                <p className='border-b border-border bg-muted/30 px-3.5 py-2.5 text-2xs leading-4 text-muted-foreground'>
+                    {t('trashExpired', { count: expiredCount })}
+                </p>
             ) : null}
             {renderContent()}
             {hasMore ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
