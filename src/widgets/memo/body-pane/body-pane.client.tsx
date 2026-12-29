@@ -25,6 +25,7 @@ import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { MemoBody } from '@widgets/memo/body-pane/memo-body.client'
+import { SaveStatus } from '@widgets/memo/body-pane/save-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 
@@ -135,10 +136,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, onDialogOpen }) => {
             status={
                 <>
                     {editor === null ? null : <BodyCount editor={editor} />}
-                    <p className='flex min-w-0 items-center gap-1.5 truncate text-2xs leading-normal text-muted-foreground'>
-                        {t('lastEdited')}
-                        <MemoTime value={page.updatedAt} today={today} />
-                    </p>
+                    <SaveStatus>
+                        <p className='flex min-w-0 items-center gap-1.5 truncate text-2xs leading-normal text-muted-foreground'>
+                            {t('lastEdited')}
+                            <MemoTime value={page.updatedAt} today={today} />
+                        </p>
+                    </SaveStatus>
                 </>
             }>
             <article onMouseDown={handleSpacePress} className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>

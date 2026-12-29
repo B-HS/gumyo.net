@@ -1,4 +1,5 @@
 import { bodyApi } from '@entities/memo/body/body.api'
+import { connectLive } from '@entities/memo/live/connect-live'
 import { openIndexedMemoDatabase } from '@entities/memo/sync/indexed-memo-database'
 import { memoApi } from '@entities/memo/sync/memo.api'
 import { createMemoStore, type MemoStoreOptions, type TabMessage } from '@entities/memo/sync/memo-store'
@@ -27,6 +28,7 @@ const watchPage: MemoStoreOptions['watch'] = ({ onWake, onHide }) => {
         else onHide()
     }
 
+    if (document.visibilityState === 'hidden') onHide()
     window.addEventListener('online', onWake)
     document.addEventListener('visibilitychange', handleVisibilityChange)
     return () => {
@@ -44,6 +46,7 @@ export const createBrowserMemoStore = (userId: string) => {
         bodyApi,
         tabs: createTabs(name),
         watch: watchPage,
+        connectLive,
         openDatabase: async () => {
             try {
                 return await openIndexedMemoDatabase(name)

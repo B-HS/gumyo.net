@@ -49,7 +49,7 @@ const getHubOrigin = () => new URL(getHubUrl()).origin
 
 const getDriveDownloadSources = () => [getHubOrigin(), SIGNED_FILE_HOST]
 
-const SCAN_CROPPER_FILE_HEADERS: Readonly<Record<string, Record<string, string>>> = {
+const SERVICE_WORKER_FILE_HEADERS: Readonly<Record<string, Record<string, string>>> = {
     '/sw.js': { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Service-Worker-Allowed': '/' },
     '/sw-assets.json': { 'Cache-Control': 'no-store' },
 }
@@ -127,7 +127,10 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                 img: ['data:', 'blob:', ...STORAGE_AVATAR_HOSTS],
                 connect: [getHubOrigin()],
                 font: [],
+                worker: [],
+                manifest: [],
             }),
+            ...SERVICE_WORKER_FILE_HEADERS[pathname],
             ...(MEMO_APP_PATH.test(pathname) ? { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } : {}),
         }),
     },
@@ -187,7 +190,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                 },
                 { shouldUpgradeInsecureRequests: isProductionHost },
             ),
-            ...SCAN_CROPPER_FILE_HEADERS[pathname],
+            ...SERVICE_WORKER_FILE_HEADERS[pathname],
         }),
     },
     'storage': {

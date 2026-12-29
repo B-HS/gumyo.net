@@ -42,12 +42,13 @@ const setUp = ({
         send: mock<MemoApi['send']>(async (queue) => queue.map(({ id }) => ({ id, status: 'applied' as const }))),
     }
     const wake: { call: () => void } = { call: () => undefined }
+    const live: { tell: (seq: number) => void } = { tell: () => undefined }
     const onRefused = mock<MemoStoreHandlers['onRefused']>()
     const onSignedOut = mock<MemoStoreHandlers['onSignedOut']>()
     const notify = mock()
     const bodyApi: BodyApi = {
         read: mock<BodyApi['read']>(async () => ({ revision: 0, schemaVersion: 1, update: EMPTY_UPDATE, stateVector: new Uint8Array([0]) })),
-        add: mock<BodyApi['add']>(async () => ({ revision: 1 })),
+        add: mock<BodyApi['add']>(async () => ({ revision: 1, seq: 0 })),
         leaveVersion: mock<BodyApi['leaveVersion']>(async () => null),
     }
     const store = createMemoStore({
@@ -60,7 +61,12 @@ const setUp = ({
             wake.call = onWake
             return () => undefined
         },
+        connectLive: (_pageIds, { onEvent }) => {
+            live.tell = (seq) => onEvent({ type: 'changed', seq })
+            return () => undefined
+        },
         retryDelaysMs: [RETRY_MS],
+        newsDelayMs: RETRY_MS,
         ...options,
     })
     const waitFor = (isDone: (state: ReturnType<typeof store.getState>) => boolean) =>
@@ -80,7 +86,7 @@ const setUp = ({
         await store.sync()
     }
 
-    return { api, store, database, notify, onRefused, onSignedOut, waitFor, start, begin, wake }
+    return { api, store, database, notify, onRefused, onSignedOut, waitFor, start, begin, wake, live }
 }
 
 const getTitles = (queue: readonly QueuedOperation[]) =>
@@ -292,4 +298,35 @@ test('forgets everything at the sign-out', async () => {
     await store.forget()
 
     expect((await database.readAll()).pages).toEqual([])
+})
+
+describe('when the hub tells of a change', () => {
+    const rest = () => Bun.sleep(RETRY_MS * 4)
+
+    test('reads it, once for several that come together', async () => {
+        const { api, store, begin, live } = setUp()
+        await begin()
+        const readCount = api.readChanges.mock.calls.length
+        api.readChanges.mockImplementationOnce(async () => createChanges({ pages: [{ ...PLAN, title: '바뀐 계획', seq: 9 }], nextCursor: '2' }))
+        live.tell(8)
+        live.tell(9)
+        await rest()
+        expect(store.getState().pages.get('plan')?.title).toBe('바뀐 계획')
+        expect(api.readChanges).toHaveBeenCalledTimes(readCount + 1)
+    })
+
+    test('asks for nothing that is already here, also when only a deletion raised the number', async () => {
+        const { api, begin, live } = setUp()
+        await begin()
+        const readCount = api.readChanges.mock.calls.length
+        live.tell(PLAN.seq)
+        await rest()
+        expect(api.readChanges).toHaveBeenCalledTimes(readCount)
+
+        live.tell(9)
+        await rest()
+        live.tell(9)
+        await rest()
+        expect(api.readChanges).toHaveBeenCalledTimes(readCount + 1)
+    })
 })

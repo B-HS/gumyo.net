@@ -1,91 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import { join } from 'node:path'
+import { createServer, createStorage, startServiceWorker } from '@tests/support/fake-service-worker'
 
-type Answer = Response | Promise<Response>
-type WorkerEvent = { request?: Request; waitUntil: (work: Promise<unknown>) => void; respondWith: (answer: Answer) => void }
-
-const ORIGIN = 'https://photo.example.test'
 const TEMPLATE = join(import.meta.dir, '../../../scripts/scan-cropper/sw-template.js')
 const CORE_PAGES = ['/', '/ko', '/ja', '/pwa', '/ko/pwa', '/ja/pwa']
 const DECODER = '/_next/static/chunks/heic.js'
 
-const toUrl = (input: string | Request) => new URL(typeof input === 'string' ? input : input.url, ORIGIN)
-
-const createCache = () => {
-    const entries = new Map<string, Response>()
-    return {
-        keys: async () => [...entries.keys()].map((url) => ({ url })),
-        put: async (input: string | Request, response: Response) => void entries.set(toUrl(input).href, response),
-        match: async (input: string | Request, { ignoreSearch = false } = {}) => {
-            const { href, pathname } = toUrl(input)
-            const key = [...entries.keys()].find((url) => (ignoreSearch ? new URL(url).pathname === pathname : url === href))
-            return key === undefined ? undefined : entries.get(key)?.clone()
-        },
-    }
-}
-
-const createStorage = () => {
-    const stores = new Map<string, ReturnType<typeof createCache>>()
-    const open = async (name: string) => stores.get(name) ?? stores.set(name, createCache()).get(name)!
-    return {
-        open,
-        keys: async () => [...stores.keys()],
-        delete: async (name: string) => stores.delete(name),
-        match: async (input: string | Request, options: { ignoreSearch?: boolean }) => {
-            for (const store of stores.values()) {
-                const found = await store.match(input, options)
-                if (found) return found
-            }
-        },
-    }
-}
-
-const createServer = (assets: string[], version = 'v1') => {
-    const broken = new Map<string, number | 'offline'>()
-    const requests: string[] = []
-    const answer = async (input: string | Request) => {
-        const { pathname } = toUrl(input)
-        requests.push(pathname)
-        const failure = broken.get('*') ?? broken.get(pathname)
-        if (failure === 'offline') throw new TypeError('offline')
-        if (failure !== undefined) return new Response('broken', { status: failure })
-        return pathname === '/sw-assets.json' ? Response.json({ version, assets }) : new Response(`server ${pathname}`)
-    }
-    return { answer, broken, requests }
-}
-
-const startWorker = async (version: string, caches: ReturnType<typeof createStorage>, server: ReturnType<typeof createServer>) => {
-    const listeners = new Map<string, (event: WorkerEvent) => void>()
-    const self = {
-        location: { origin: ORIGIN },
-        clients: { claim: async () => undefined },
-        skipWaiting: async () => undefined,
-        addEventListener: (type: string, listener: (event: WorkerEvent) => void) => listeners.set(type, listener),
-    }
-    const code = (await Bun.file(TEMPLATE).text()).replaceAll('__VERSION__', version)
-    new Function('self', 'caches', 'fetch', code)(self, caches, server.answer)
-
-    const dispatch = async (type: string, request?: Request) => {
-        const works: Promise<unknown>[] = []
-        let answer: Answer | undefined
-        listeners.get(type)?.({ request, waitUntil: (work) => void works.push(work), respondWith: (value) => void (answer = value) })
-        await Promise.all(works)
-        return answer
-    }
-    const open = async (path: string, mode = 'cors') => {
-        const request = new Request(new URL(path, ORIGIN))
-        Object.defineProperty(request, 'mode', { value: mode })
-        return dispatch('fetch', request)
-    }
-
-    return {
-        install: () => dispatch('install'),
-        activate: () => dispatch('activate'),
-        openPage: async (path: string) => (await open(path, 'navigate'))?.text(),
-        openAsset: async (path: string) => (await open(path))?.text(),
-        open,
-    }
-}
+const startWorker = (version: string, caches: ReturnType<typeof createStorage>, server: ReturnType<typeof createServer>) =>
+    startServiceWorker({ template: TEMPLATE, values: { __VERSION__: version }, caches, server })
 
 const fillStorage = async (caches: ReturnType<typeof createStorage>, names: string[]) => {
     for (const name of names)

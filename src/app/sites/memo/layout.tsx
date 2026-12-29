@@ -1,5 +1,6 @@
 import type { FC, PropsWithChildren } from 'react'
 import '@app/sites/memo/globals.css'
+import { SITES } from '@shared/constants/site'
 import { createRootMetadata } from '@shared/lib/seo/create-root-metadata'
 import { NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { ROOT_VIEWPORT } from '@shared/lib/seo/root-viewport.constant'
@@ -12,7 +13,16 @@ import { SiteDocument } from '@shared/ui/site-document'
 
 export const generateMetadata = async () => {
     const locale = await getMemoLocale()
-    return createRootMetadata('memo', { description: MEMO_CATALOGS[locale].memo.appDescription, locale, overrides: { robots: NO_INDEX_ROBOTS } })
+    return createRootMetadata('memo', {
+        description: MEMO_CATALOGS[locale].memo.appDescription,
+        locale,
+        overrides: {
+            robots: NO_INDEX_ROBOTS,
+            icons: { icon: '/favicon.ico', apple: '/icons/apple-touch-icon.png' },
+            manifest: '/manifest.webmanifest',
+            appleWebApp: { capable: true, statusBarStyle: 'default', title: SITES.memo.name },
+        },
+    })
 }
 
 export const viewport = ROOT_VIEWPORT

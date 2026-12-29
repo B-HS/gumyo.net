@@ -9,6 +9,7 @@ import { applyOperations } from '@entities/memo/sync/apply-operations'
 import type { MemoOperation } from '@entities/memo/sync/operation.type'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
+import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 type FakeMemoHubOptions = {
@@ -47,6 +48,7 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
         isOffline: false,
         refusal: null,
     }
+    const live = setUpFakeEventSource()
     const sent: ({ id: string } & MemoOperation)[] = []
 
     const carryOut = (mutation: { id: string } & MemoOperation) => {
@@ -112,8 +114,21 @@ export const setUpFakeMemoHub = ({ pages: firstPages, bodies = {}, blocks = {}, 
         }
     })
 
+    /** What another device writes: the hub has it and tells the tabs that are open. */
+    const writeElsewhere = (pageId: string, change: (body: Y.XmlFragment) => void) => {
+        const document = getDocument(pageId)
+        const before = Y.encodeStateVector(document)
+        change(document.getXmlFragment(BODY_FIELD))
+        const update = toBase64(Y.encodeStateAsUpdate(document, before))
+        addUpdate(pageId, { update })
+        live.tell('document', { pageId, revision: hub.pages.get(pageId)?.documentRevision, update })
+        live.tell('changed', { seq: hub.seq })
+    }
+
     return {
         calls,
+        live,
+        writeElsewhere,
         sent,
         versions,
         getPage: (id: string) => hub.pages.get(id),

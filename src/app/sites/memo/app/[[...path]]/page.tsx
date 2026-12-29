@@ -28,7 +28,13 @@ const AppPage: FC<AppPageProps> = async ({ params, searchParams }) => {
             </PublicFrame>
         )
 
-    return <MemoApp user={user} defaultCollapsed={isSidebarCollapsed(cookieStore.get(SIDEBAR_COOKIE_NAME)?.value)} />
+    return (
+        <MemoApp
+            user={user}
+            renderedAddress={`${pathname}${search}`}
+            defaultCollapsed={isSidebarCollapsed(cookieStore.get(SIDEBAR_COOKIE_NAME)?.value)}
+        />
+    )
 }
 
 export default AppPage

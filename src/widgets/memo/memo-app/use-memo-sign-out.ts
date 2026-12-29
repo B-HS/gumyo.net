@@ -6,6 +6,7 @@ import { authClient } from '@entities/auth/auth-client'
 import { useSignOut } from '@entities/auth/use-sign-out'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { LOGIN_PATH } from '@shared/memo/constants/site'
+import { forgetShell } from '@shared/memo/lib/forget-shell'
 import { QUERY_KEY } from '@shared/query/query-key'
 
 const VIEWER_QUERY_KEYS = [QUERY_KEY.VIEWER.ALL]
@@ -17,7 +18,7 @@ export const useMemoSignOut = () => {
 
     const leave = async () => {
         try {
-            await store.forget()
+            await Promise.all([store.forget(), forgetShell()])
         } catch (error) {
             console.error('[memo] 기기에 둔 메모를 지우지 못했다', error)
         }
