@@ -36,6 +36,13 @@ export const listFavorites = (pages: MemoPageMap) =>
         .filter((page) => page.favoritePosition !== null && isListed(page))
         .toSorted((left, right) => comparePositions(left.favoritePosition ?? '', right.favoritePosition ?? '') || comparePositions(left.id, right.id))
 
+/** The memos that this device keeps with their text: the favorites, the pinned ones and those edited last. */
+export const listKeptPageIds = (pages: MemoPageMap, recentCount: number): readonly string[] => {
+    const memos = listPages(pages, { type: 'all' })
+    const favorites = listFavorites(pages).filter(({ kind }) => kind === 'page')
+    return [...new Set([...favorites, ...memos.filter(({ isPinned }) => isPinned), ...memos.slice(0, recentCount)].map(({ id }) => id))]
+}
+
 const getSectionKey = ({ isPinned, updatedAt }: MemoPage, today: string): MemoSectionKey => {
     if (isPinned) return 'pinned'
 

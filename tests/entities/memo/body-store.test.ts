@@ -7,7 +7,7 @@ import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-databa
 import { ApiError } from '@shared/api/api-error'
 
 const PAGE_ID = 'plan'
-const DELAYS: BodyStoreDelays = { send: 5, sendAtMost: 20, settle: 30, version: 40 }
+const DELAYS: BodyStoreDelays = { send: 5, sendAtMost: 20, settle: 30, version: 40, keep: 0 }
 const TEXT = 'text'
 
 /** A hub that joins updates and refuses one whose beginning it does not have. */
@@ -27,13 +27,16 @@ const createHub = () => {
             if (next.store.pendingStructs !== null) throw new ApiError('MEMO_DOCUMENT_BEHIND', '', { status: 409 })
             state.document = next
             state.revision += 1
-            return { revision: state.revision }
+            return { revision: state.revision, seq: state.revision }
         }),
         leaveVersion: mock<BodyApi['leaveVersion']>(async () => null),
     }
+    /** Returns what the hub tells the devices that have the memo open. */
     const write = (text: string) => {
+        const before = Y.encodeStateVector(state.document)
         state.document.getText(TEXT).insert(0, text)
         state.revision += 1
+        return { pageId: PAGE_ID, revision: state.revision, schemaVersion: null, update: Y.encodeStateAsUpdate(state.document, before) }
     }
     return { api, state, write, getText: () => state.document.getText(TEXT).toString() }
 }
@@ -52,6 +55,7 @@ afterEach(() => {
 const setUp = ({ hub = createHub(), database = createMemoryMemoDatabase(), delays = DELAYS } = {}) => {
     const onRefused = mock<(codes: readonly string[]) => void>()
     const tellTabs = mock<(pageId: string, update: Uint8Array) => void>()
+    const onOpenChange = mock<(pageIds: readonly string[]) => void>()
     const connection = { isOffline: false }
     const progress: { syncing: Promise<unknown> } = { syncing: Promise.resolve() }
     const sync = mock((scope: 'bodies' | 'everything') => {
@@ -72,6 +76,8 @@ const setUp = ({ hub = createHub(), database = createMemoryMemoDatabase(), delay
         sync,
         tellTabs,
         onDraftsChange: () => undefined,
+        onOpenChange,
+        onSent: () => undefined,
         onRefused,
     })
     stops.push(store.stop)
@@ -82,7 +88,7 @@ const setUp = ({ hub = createHub(), database = createMemoryMemoDatabase(), delay
         const getText = () => store.getBody(pageId).document!.getText(TEXT)
         return { close, write: (text: string) => getText().insert(getText().length, text), read: () => getText().toString() }
     }
-    return { hub, store, database, sync, tellTabs, onRefused, connection, open }
+    return { hub, store, database, sync, tellTabs, onRefused, onOpenChange, connection, open }
 }
 
 const rest = () => Bun.sleep(DELAYS.sendAtMost)
@@ -311,4 +317,78 @@ test('shows a draft in the lists until the hub has caught up', async () => {
     expect(store.getDrafts().size).toBe(1)
     await Bun.sleep(DELAYS.settle)
     expect(store.getDrafts().size).toBe(0)
+})
+
+describe('what the hub tells at once', () => {
+    test('shows and is stored without another request', async () => {
+        const { hub, database, store, onOpenChange, open } = setUp()
+        const { read, write } = await open()
+        await store.receiveLive(hub.write('가'))
+        expect(read()).toBe('가')
+        expect((await database.readBody(PAGE_ID)).body?.revision).toBe(1)
+
+        write('나')
+        await rest()
+        expect(hub.getText()).toBe('가나')
+        expect(hub.api.read).not.toHaveBeenCalled()
+        expect(onOpenChange.mock.calls).toEqual([[[PAGE_ID]]])
+    })
+
+    test('after a gap the rest is read', async () => {
+        const { hub, store, open } = setUp()
+        const { read } = await open()
+        hub.write('가')
+        await store.receiveLive(hub.write('나'))
+        expect(read()).toBe('나가')
+        expect(hub.api.read).toHaveBeenCalledTimes(1)
+    })
+
+    test('what this tab has written itself changes nothing', async () => {
+        const { hub, database, store, tellTabs, open } = setUp()
+        const { read, write } = await open()
+        write('글')
+        await rest()
+        const update = tellTabs.mock.calls[0]?.[1] ?? new Uint8Array()
+        await store.receiveLive({ pageId: PAGE_ID, revision: 1, schemaVersion: null, update })
+        expect(read()).toBe('글')
+        expect((await database.readBody(PAGE_ID)).body?.revision).toBe(1)
+        expect(hub.api.read).not.toHaveBeenCalled()
+    })
+
+    test('a body of a newer kind is not taken in', async () => {
+        const { hub, store, open } = setUp()
+        await open()
+        const event = hub.write('가')
+        hub.state.schemaVersion = BODY_SCHEMA_VERSION + 1
+        await store.receiveLive({ ...event, schemaVersion: hub.state.schemaVersion })
+        expect(store.getBody(PAGE_ID).status).toBe('outdated')
+    })
+})
+
+describe('keeping bodies for the time without a connection', () => {
+    test('reads each one once, and again after it has changed', async () => {
+        const { hub, database, store } = setUp()
+        hub.write('가')
+        await store.keep([PAGE_ID, 'other'], () => true)
+        await store.keep([PAGE_ID, 'other'], () => true)
+        expect(hub.api.read.mock.calls.map(([pageId]) => pageId)).toEqual([PAGE_ID, 'other'])
+        expect((await database.readBody(PAGE_ID)).body?.revision).toBe(1)
+
+        hub.write('나')
+        await store.keep([PAGE_ID], () => true)
+        expect(hub.api.read).toHaveBeenCalledTimes(3)
+    })
+
+    test('stops when the page is hidden or the hub does not answer', async () => {
+        const { hub, store } = setUp()
+        hub.write('가')
+        await store.keep([PAGE_ID], () => false)
+        expect(hub.api.read).not.toHaveBeenCalled()
+
+        hub.api.read.mockImplementationOnce(async () => {
+            throw new ApiError('RATE_LIMITED', '', { status: 429 })
+        })
+        await store.keep([PAGE_ID, 'other'], () => true)
+        expect(hub.api.read).toHaveBeenCalledTimes(1)
+    })
 })

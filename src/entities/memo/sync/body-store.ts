@@ -1,6 +1,7 @@
 import * as Y from 'yjs'
 import type { BodyApi } from '@entities/memo/body/body.api'
 import { BODY_SCHEMA_VERSION, mergeBody, readBodySnippet } from '@entities/memo/body/body-document'
+import type { LiveEvent } from '@entities/memo/live/live.type'
 import type { BodyEdit, MemoDatabase, StoredBody } from '@entities/memo/sync/memo-database'
 import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
@@ -24,6 +25,8 @@ export type BodyStoreDelays = {
     /** After the last keystroke. The hub needs some seconds to make the snippet of a body. */
     settle: number
     version: number
+    /** Between two bodies that are only read to be there without a connection. */
+    keep: number
 }
 
 type BodyStoreOptions = {
@@ -36,6 +39,9 @@ type BodyStoreOptions = {
     sync: (scope: 'bodies' | 'everything') => Promise<void>
     tellTabs: (pageId: string, update: Uint8Array) => void
     onDraftsChange: () => void
+    onOpenChange: (pageIds: readonly string[]) => void
+    /** The hub has an edit of this tab under this number. */
+    onSent: (seq: number) => void
     onRefused: (codes: readonly string[]) => void
 }
 
@@ -68,6 +74,10 @@ const REFUSED_STATUSES: readonly number[] = [
 
 export const INITIAL_BODY: MemoBody = { status: 'loading', document: null, refusal: null }
 
+type LiveDocument = Omit<Extract<LiveEvent, { type: 'document' }>, 'type'>
+
+const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
+
 const isRefusal = (error: unknown) => isApiError(error) && REFUSED_STATUSES.includes(error.status)
 
 /** Keeps edits together as long as the hub can take them in one request. */
@@ -82,19 +92,41 @@ const splitEdits = (edits: readonly BodyEdit[]) =>
  * Keeps the bodies of the memos that are open, and the edits of all bodies until the hub has them.
  * An edit is stored on this device before it is sent. The tab that syncs sends the edits of every tab.
  */
-export const createBodyStore = ({ api, withDatabase, delays, getRevision, sync, tellTabs, onDraftsChange, onRefused }: BodyStoreOptions) => {
+export const createBodyStore = ({
+    api,
+    withDatabase,
+    delays,
+    getRevision,
+    sync,
+    tellTabs,
+    onDraftsChange,
+    onOpenChange,
+    onSent,
+    onRefused,
+}: BodyStoreOptions) => {
     const sessions = new Map<string, Session>()
     const refusals = new Map<string, string>()
     const outdatedIds = new Set<string>()
+    /** The revisions that this device was seen to have. */
+    const keptRevisions = new Map<string, number>()
     const store: {
         waiting: ReadonlyMap<string, BodyDraft>
         /** Sent, but the lists of the hub do not show it yet. */
         sent: ReadonlyMap<string, BodyDraft>
         isSettling: boolean
+        isKeeping: boolean
         firstUnsentAt: number | null
         sendTimer: ReturnType<typeof setTimeout> | undefined
         settleTimer: ReturnType<typeof setTimeout> | undefined
-    } = { waiting: new Map(), sent: new Map(), isSettling: false, firstUnsentAt: null, sendTimer: undefined, settleTimer: undefined }
+    } = {
+        waiting: new Map(),
+        sent: new Map(),
+        isSettling: false,
+        isKeeping: false,
+        firstUnsentAt: null,
+        sendTimer: undefined,
+        settleTimer: undefined,
+    }
 
     const show = (session: Session, changes: Partial<MemoBody>) => {
         session.body = { ...session.body, ...changes }
@@ -131,6 +163,7 @@ export const createBodyStore = ({ api, withDatabase, delays, getRevision, sync, 
         const delay = Math.min(delays.send, Math.max(0, store.firstUnsentAt + delays.sendAtMost - now))
         store.sendTimer = setTimeout(() => void sync('bodies'), delay)
         store.settleTimer = setTimeout(() => {
+            store.settleTimer = undefined
             store.isSettling = true
             void sync('everything')
         }, delays.settle)
@@ -243,6 +276,7 @@ export const createBodyStore = ({ api, withDatabase, delays, getRevision, sync, 
             versionTimer: undefined,
         }
         sessions.set(pageId, session)
+        onOpenChange([...sessions.keys()])
         listen(pageId, session)
         if (!outdatedIds.has(pageId))
             load(pageId, session).catch((error: unknown) => {
@@ -261,6 +295,7 @@ export const createBodyStore = ({ api, withDatabase, delays, getRevision, sync, 
 
     const add = async (pageId: string, update: Uint8Array, doneKeys: readonly number[]) => {
         const receipt = await api.add(pageId, update)
+        onSent(receipt.seq)
         const change = (stored: StoredBody | null) => {
             const revision = stored?.revision ?? 0
             return {
@@ -344,6 +379,55 @@ export const createBodyStore = ({ api, withDatabase, delays, getRevision, sync, 
             store.sent = new Map()
             onDraftsChange()
         },
+        /** Takes what the hub tells at once about an open body. After a gap it asks for what is missing. */
+        receiveLive: async ({ pageId, revision, schemaVersion, update }: LiveDocument) => {
+            const session = sessions.get(pageId)
+            if (session === undefined || session.body.status !== 'ready' || revision <= session.revision) return
+            try {
+                if (revision > session.revision + 1 || (schemaVersion ?? BODY_SCHEMA_VERSION) > BODY_SCHEMA_VERSION) {
+                    await pull(pageId)
+                    return
+                }
+                session.revision = revision
+                receive(session, [update])
+                const change = (stored: StoredBody | null) => ({
+                    pageId,
+                    state: mergeBody([...(stored === null ? [] : [stored.state]), update]),
+                    revision: revision === (stored?.revision ?? 0) + 1 ? revision : (stored?.revision ?? 0),
+                })
+                await withDatabase((database) => database.commitBody({ pageId, change, doneKeys: [] }))
+            } catch (error) {
+                if (!isApiError(error)) console.error('[memo] 다른 기기에서 쓴 글을 저장하지 못했다', error)
+            }
+        },
+        /** Reads the bodies that this device lacks, one after the other, so that they open without a connection. */
+        keep: async (pageIds: readonly string[], canGoOn: () => boolean) => {
+            if (store.isKeeping) return
+            store.isKeeping = true
+            const isKept = (pageId: string) => outdatedIds.has(pageId) || (keptRevisions.get(pageId) ?? 0) >= getRevision(pageId)
+            try {
+                for (const pageId of pageIds) {
+                    if (isKept(pageId)) continue
+                    const { body } = await withDatabase((database) => database.readBody(pageId))
+                    keptRevisions.set(pageId, body?.revision ?? 0)
+                    if (isKept(pageId)) continue
+                    if (!canGoOn()) return
+                    try {
+                        const pulled = await pull(pageId)
+                        keptRevisions.set(pageId, pulled?.answer.revision ?? 0)
+                    } catch (error) {
+                        if (!isApiError(error) || error.status !== HTTP_STATUS.NOT_FOUND) throw error
+                    }
+                    await wait(delays.keep)
+                }
+            } catch (error) {
+                if (!isApiError(error)) console.error('[memo] 본문을 미리 받지 못했다', error)
+            } finally {
+                store.isKeeping = false
+            }
+        },
+        /** Whether the user has written something in the last seconds. What is new is read when they pause. */
+        isWriting: () => store.settleTimer !== undefined,
         /** Reads what another tab has stored. */
         readStored: async () => {
             await readWaiting()
@@ -372,6 +456,7 @@ export const createBodyStore = ({ api, withDatabase, delays, getRevision, sync, 
                     const current = sessions.get(pageId)
                     if (session.listeners.size > 0 || current?.listeners !== session.listeners) return
                     sessions.delete(pageId)
+                    onOpenChange([...sessions.keys()])
                     void leaveVersion(pageId, current)
                 })
             }
@@ -411,6 +496,7 @@ export const createBodyStore = ({ api, withDatabase, delays, getRevision, sync, 
         stop: () => {
             clearTimeout(store.sendTimer)
             clearTimeout(store.settleTimer)
+            store.settleTimer = undefined
             sessions.forEach(({ versionTimer }) => clearTimeout(versionTimer))
         },
     }

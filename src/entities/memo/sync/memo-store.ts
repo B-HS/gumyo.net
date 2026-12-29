@@ -1,4 +1,7 @@
 import type { BodyApi } from '@entities/memo/body/body.api'
+import type { ConnectLive } from '@entities/memo/live/live.type'
+import { createLiveListener, type LiveDelays } from '@entities/memo/live/live-listener'
+import { listKeptPageIds } from '@entities/memo/page/page-list'
 import type { MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
@@ -18,6 +21,8 @@ export type MemoState = {
     pages: MemoPageMap
     waitingCount: number
     connection: 'online' | 'offline' | 'unavailable'
+    /** The hub takes longer than usual. */
+    isSlow: boolean
 }
 
 /** What a tab tells the others: that something new is stored, or what was written into a body. */
@@ -33,8 +38,11 @@ export type MemoStoreOptions = {
     tabs: { notify: (message: TabMessage) => void; listen: (onMessage: (message: TabMessage) => void) => () => void }
     /** `onWake` is for when the hub may have something new, as when the user returns to the page, and `onHide` for when the user leaves it. */
     watch: (handlers: { onWake: () => void; onHide: () => void }) => () => void
+    connectLive: ConnectLive
+    liveDelaysMs?: LiveDelays
     retryDelaysMs?: readonly number[]
     bodyDelaysMs?: BodyStoreDelays
+    newsDelayMs?: number
 }
 
 export type MemoStoreHandlers = {
@@ -45,7 +53,14 @@ export type MemoStoreHandlers = {
 
 const BATCH_SIZE = 100
 const DEFAULT_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000]
-const DEFAULT_BODY_DELAYS_MS: BodyStoreDelays = { send: 1000, sendAtMost: 5000, settle: 6000, version: 120_000 }
+const DEFAULT_BODY_DELAYS_MS: BodyStoreDelays = { send: 1000, sendAtMost: 5000, settle: 6000, version: 120_000, keep: 1000 }
+const DEFAULT_LIVE_DELAYS_MS: LiveDelays = { change: 800, pause: 30_000, retry: [3_000, 15_000, 30_000, 60_000] }
+/** After the hub told of a change. What this tab has sent itself is answered by then. */
+const NEWS_DELAY_MS = 1500
+/** While the user writes, every edit of theirs is a change too. */
+const NEWS_WRITING_DELAY_MS = 30_000
+const SLOW_MS = 2000
+const KEPT_COUNT = 200
 const MS_PER_SECOND = 1000
 const CURSOR_EXPIRED_CODE = 'MEMO_CURSOR_EXPIRED'
 const REFUSED_STATUSES: readonly number[] = [
@@ -55,7 +70,14 @@ const REFUSED_STATUSES: readonly number[] = [
     HTTP_STATUS.UNPROCESSABLE_ENTITY,
 ]
 
-export const INITIAL_MEMO_STATE: MemoState = { status: 'loading', isComplete: false, pages: new Map(), waitingCount: 0, connection: 'online' }
+export const INITIAL_MEMO_STATE: MemoState = {
+    status: 'loading',
+    isComplete: false,
+    pages: new Map(),
+    waitingCount: 0,
+    connection: 'online',
+    isSlow: false,
+}
 
 /** `everything` also reads what is new. `bodies` only sends what was written, because that happens every few seconds while the user writes. */
 type SyncScope = 'bodies' | 'everything'
@@ -81,8 +103,11 @@ export const createMemoStore = ({
     runExclusively,
     tabs,
     watch,
+    connectLive,
+    liveDelaysMs = DEFAULT_LIVE_DELAYS_MS,
     retryDelaysMs = DEFAULT_RETRY_DELAYS_MS,
     bodyDelaysMs = DEFAULT_BODY_DELAYS_MS,
+    newsDelayMs = NEWS_DELAY_MS,
 }: MemoStoreOptions) => {
     const listeners = new Set<() => void>()
     const unstoredIds = new Set<string>()
@@ -98,6 +123,11 @@ export const createMemoStore = ({
         handlers: MemoStoreHandlers | null
         failureCount: number
         retryTimer: ReturnType<typeof setTimeout> | undefined
+        /** The number of the last change that the hub told of, and of the last one that is here. */
+        heardSeq: number
+        knownSeq: number
+        newsTimer: ReturnType<typeof setTimeout> | undefined
+        isHidden: boolean
     } = {
         state: INITIAL_MEMO_STATE,
         confirmed: new Map(),
@@ -110,9 +140,13 @@ export const createMemoStore = ({
         handlers: null,
         failureCount: 0,
         retryTimer: undefined,
+        heardSeq: 0,
+        knownSeq: 0,
+        newsTimer: undefined,
+        isHidden: false,
     }
 
-    const show = (changes: Partial<Pick<MemoState, 'status' | 'isComplete' | 'connection'>> = {}) => {
+    const show = (changes: Partial<Pick<MemoState, 'status' | 'isComplete' | 'connection' | 'isSlow'>> = {}) => {
         store.state = {
             ...store.state,
             ...changes,
@@ -141,13 +175,47 @@ export const createMemoStore = ({
         sync: (scope) => sync(scope),
         tellTabs: (pageId, update) => tabs.notify({ type: 'edit', pageId, update }),
         onDraftsChange: () => show(),
+        onOpenChange: (pageIds) => live.setPages(pageIds),
+        onSent: (seq) => {
+            if (seq === store.knownSeq + 1) store.knownSeq = seq
+        },
         onRefused: (codes) => store.handlers?.onRefused(codes),
     })
+
+    const readNewsSoon = () => {
+        if (store.newsTimer !== undefined || store.heardSeq <= store.knownSeq) return
+        store.newsTimer = setTimeout(
+            () => {
+                store.newsTimer = undefined
+                if (store.heardSeq > store.knownSeq) void sync()
+            },
+            bodies.isWriting() ? NEWS_WRITING_DELAY_MS : newsDelayMs,
+        )
+    }
+
+    const live = createLiveListener({
+        connect: connectLive,
+        delays: liveDelaysMs,
+        onEvent: (event) => {
+            if (event.type === 'document') {
+                void bodies.receiveLive(event)
+                return
+            }
+            store.heardSeq = Math.max(store.heardSeq, event.seq)
+            readNewsSoon()
+        },
+        onLost: () => void sync(),
+    })
+
+    const learnSeqs = (pages: readonly MemoPage[]) => {
+        store.knownSeq = pages.reduce((last, { seq }) => Math.max(last, seq), store.knownSeq)
+    }
 
     const readStored = () =>
         withDatabase(async (database) => {
             const { pages, queue, cursor } = await database.readAll()
             store.confirmed = toPageMap(pages)
+            if (cursor !== null) learnSeqs(pages)
             store.queue = sortQueue([...queue, ...store.queue.filter(({ id }) => unstoredIds.has(id))])
             show(pages.length > 0 ? { status: 'ready', isComplete: cursor !== null } : {})
         })
@@ -220,6 +288,7 @@ export const createMemoStore = ({
     }
 
     const exchange = async (scope: SyncScope) => {
+        const { heardSeq } = store
         const { queue: storedQueue, cursor } = await withDatabase((database) => database.readProgress())
         const queue = sortQueue([...storedQueue, ...store.queue.filter(({ id }) => unstoredIds.has(id))])
         if (scope === 'bodies' && queue.length === 0) return sendBodies()
@@ -235,6 +304,8 @@ export const createMemoStore = ({
             await readChanges(null, doneIds)
         }
 
+        learnSeqs([...store.confirmed.values()])
+        store.knownSeq = Math.max(store.knownSeq, heardSeq)
         await bodies.catchUp()
 
         const refusedCodes = outcomes.flatMap((outcome) => (outcome.status === 'rejected' ? [outcome.error.code] : []))
@@ -262,19 +333,26 @@ export const createMemoStore = ({
         store.failureCount += 1
     }
 
+    const canKeep = () => store.handlers !== null && !store.isHidden && store.state.connection === 'online'
+
     const syncUntilDone = async (): Promise<void> => {
         const scope = store.neededScope ?? 'everything'
         store.neededScope = null
         clearTimeout(store.retryTimer)
+        const slowTimer = setTimeout(() => show({ isSlow: true }), SLOW_MS)
         try {
             await runExclusively(() => exchange(scope))
         } catch (error) {
             if (store.handlers !== null) handleFailure(error)
             return
+        } finally {
+            clearTimeout(slowTimer)
+            if (store.state.isSlow) show({ isSlow: false })
         }
         store.failureCount = 0
         if (store.state.connection !== 'online') show({ connection: 'online' })
         if (store.neededScope !== null && store.handlers !== null) await syncUntilDone()
+        else if (scope === 'everything') void bodies.keep(listKeptPageIds(store.confirmed, KEPT_COUNT), canKeep)
     }
 
     /** Sends the waiting changes and reads what is new. A call while it runs makes it go around once more. */
@@ -324,7 +402,19 @@ export const createMemoStore = ({
             if (message.type === 'edit') bodies.receiveEdit(message.pageId, message.update)
             else void readTabs()
         })
-        const stopWatching = watch({ onWake: () => void sync(), onHide: () => void bodies.leaveVersions() })
+        live.wake()
+        const stopWatching = watch({
+            onWake: () => {
+                store.isHidden = false
+                live.wake()
+                void sync()
+            },
+            onHide: () => {
+                store.isHidden = true
+                live.pause()
+                void bodies.leaveVersions()
+            },
+        })
         const begin = async () => {
             try {
                 await readTabs()
@@ -338,6 +428,9 @@ export const createMemoStore = ({
         return () => {
             store.handlers = null
             clearTimeout(store.retryTimer)
+            clearTimeout(store.newsTimer)
+            store.newsTimer = undefined
+            live.stop()
             stopListening()
             stopWatching()
             bodies.stop()
