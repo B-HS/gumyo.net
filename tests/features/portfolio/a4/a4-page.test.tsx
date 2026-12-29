@@ -43,6 +43,18 @@ test('역따옴표로 감싼 글은 역따옴표 없이 코드로 보인다', ()
     expect(container.textContent).not.toContain('`')
 })
 
+test('인쇄 화면의 그림은 AutoPrint 가 나눠 받도록 미리 받지 않는다', () => {
+    const project = readProject('12-flunti')
+    render(
+        <>
+            <ScreenshotPage project={project} locale='ko' screenshots={getProjectScreenshots(project)} />
+            <A4Page project={project} locale='ko' badgeLoading='lazy' />
+        </>,
+    )
+
+    expect(new Set(screen.getAllByRole('img').map((image) => image.getAttribute('loading')))).toEqual(new Set(['lazy']))
+})
+
 test('표지에는 프로젝트가 종류마다 1번부터 있다', () => {
     const projects = getProjects()
     render(

@@ -22,7 +22,7 @@ export const ScreenshotPage: FC<ScreenshotPageProps> = ({ project, locale, scree
                     <div
                         key={publicPath}
                         className='relative size-full overflow-hidden border bg-muted max-lg:not-print:aspect-video max-lg:not-print:h-auto'>
-                        <Image src={publicPath} alt={project.i18n[locale].title} fill unoptimized loading='eager' className='object-fill' />
+                        <Image src={publicPath} alt={project.i18n[locale].title} fill unoptimized loading='lazy' className='object-fill' />
                     </div>
                 ))}
             </div>

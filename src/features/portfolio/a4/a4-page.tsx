@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
-import type { FC } from 'react'
+import type { ComponentProps, FC } from 'react'
 import { A4Header } from '@features/portfolio/a4/a4-header'
 import { A4Section } from '@features/portfolio/a4/a4-section'
 import { A4Sheet } from '@features/portfolio/a4/a4-sheet'
@@ -10,9 +10,9 @@ import { getStackBadge } from '@entities/portfolio/project/get-stack-badge'
 import type { Project } from '@entities/portfolio/project/project.schema'
 import type { PortfolioLocale } from '@shared/portfolio/constants/site'
 
-type A4PageProps = { project: Project; locale: PortfolioLocale }
+type A4PageProps = { project: Project; locale: PortfolioLocale; badgeLoading?: ComponentProps<typeof Image>['loading'] }
 
-export const A4Page: FC<A4PageProps> = ({ project, locale }) => {
+export const A4Page: FC<A4PageProps> = ({ project, locale, badgeLoading = 'eager' }) => {
     const t = useTranslations('project')
     const { tagline, why, pride, highlights, roles, notes } = project.i18n[locale]
 
@@ -29,7 +29,7 @@ export const A4Page: FC<A4PageProps> = ({ project, locale }) => {
                     <ul className='flex flex-wrap gap-1.5'>
                         {project.stack.map((name) => (
                             <li key={name}>
-                                <Image {...getStackBadge(name)} alt={name} unoptimized loading='eager' className='h-4.5 w-auto' />
+                                <Image {...getStackBadge(name)} alt={name} unoptimized loading={badgeLoading} className='h-4.5 w-auto' />
                             </li>
                         ))}
                     </ul>

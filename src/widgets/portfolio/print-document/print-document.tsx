@@ -15,7 +15,7 @@ export const PrintDocument: FC<PrintDocumentProps> = ({ locale }) => (
         {getProjects().map((project) => (
             <Fragment key={project.slug}>
                 <ScreenshotPage project={project} locale={locale} screenshots={getProjectScreenshots(project)} />
-                <A4Page project={project} locale={locale} />
+                <A4Page project={project} locale={locale} badgeLoading='lazy' />
             </Fragment>
         ))}
     </main>

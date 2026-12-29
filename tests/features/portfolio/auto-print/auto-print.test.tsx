@@ -4,6 +4,7 @@ import { AutoPrint } from '@features/portfolio/auto-print/auto-print.client'
 
 const PRINT_DELAY_MS = 600
 const IMAGE_WAIT_LIMIT_MS = 15_000
+const MAX_LOADING_IMAGES = 8
 const MICROTASK_TURNS = 20
 
 const print = mock(() => {})
@@ -40,6 +41,29 @@ test('그림을 다 받은 뒤 인쇄 창을 한 번 연다', async () => {
     expect(print).not.toHaveBeenCalled()
 
     resolve()
+    await flush(0)
+    expect(print).toHaveBeenCalledTimes(1)
+})
+
+test('그림을 한꺼번에 받지 않고 정한 수만큼 나눠 받는다', async () => {
+    const downloads = Array.from({ length: MAX_LOADING_IMAGES + 2 }, () => Promise.withResolvers<void>())
+    const images = downloads.map(({ promise }) => {
+        const image = addImage(promise)
+        image.loading = 'lazy'
+        return image
+    })
+    const countLoading = () => images.filter(({ loading }) => loading === 'eager').length
+    render(<AutoPrint />)
+
+    await flush(PRINT_DELAY_MS)
+    expect(countLoading()).toBe(MAX_LOADING_IMAGES)
+
+    downloads[0]?.resolve()
+    await flush(0)
+    expect(countLoading()).toBe(MAX_LOADING_IMAGES + 1)
+    expect(print).not.toHaveBeenCalled()
+
+    downloads.forEach(({ resolve }) => resolve())
     await flush(0)
     expect(print).toHaveBeenCalledTimes(1)
 })
