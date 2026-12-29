@@ -1,6 +1,7 @@
 'use client'
 
-import { Check } from 'lucide-react'
+import { Bell, Check } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoNumberFormat, MemoProperty } from '@entities/memo/database/database.schema'
@@ -53,6 +54,7 @@ const NumberShape: FC<{ number: number; format: MemoNumberFormat }> = ({ number,
 
 /** What a row has in a property, as it is read. */
 export const ValueView: FC<ValueViewProps> = ({ property, value, isWrapped = false }) => {
+    const t = useTranslations('memo')
     const { writeValue, writePage } = useValueText()
 
     if (property.type === 'checkbox') {
@@ -88,6 +90,13 @@ export const ValueView: FC<ValueViewProps> = ({ property, value, isWrapped = fal
         )
 
     const text = writeValue(property, value)
+    if ('date' in value && (value.date.reminder ?? null) !== null)
+        return (
+            <span className='flex max-w-full min-w-0 items-center gap-1.5'>
+                <span className={cn('min-w-0 font-mono leading-normal tabular-nums', isWrapped ? 'wrap-anywhere' : 'truncate')}>{text}</span>
+                <Bell role='img' aria-label={t('reminder')} className='size-3 shrink-0 text-muted-foreground' />
+            </span>
+        )
     const { number: format } = property.config
     if ('number' in value && format !== undefined && format.shape !== 'number')
         return (

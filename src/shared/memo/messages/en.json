@@ -170,7 +170,8 @@
             "table": "Table",
             "taskList": "Checklist",
             "syncedBlock": "Synced block",
-            "database": "Database"
+            "database": "Database",
+            "date": "Date"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -1275,6 +1276,83 @@
         "weekStart": {
             "sunday": "Sunday",
             "monday": "Monday"
-        }
+        },
+        "reminder": "Reminder",
+        "reminderNone": "None",
+        "reminderOther": "A time of its own",
+        "reminderBefore": {
+            "PT0M": "At that time",
+            "PT5M": "5 minutes before",
+            "PT10M": "10 minutes before",
+            "PT30M": "30 minutes before",
+            "PT1H": "1 hour before",
+            "P1D": "1 day before"
+        },
+        "reminderMorning": {
+            "PT0M": "That day at 9 AM",
+            "P1D": "The day before at 9 AM",
+            "P2D": "2 days before at 9 AM",
+            "P7D": "A week before at 9 AM"
+        },
+        "reminderRepeat": "Repeat",
+        "repeatNone": "Does not repeat",
+        "repeatOther": "A rule of its own",
+        "repeat": {
+            "daily": "Every day",
+            "weekdays": "Every weekday",
+            "weekly": "Every week",
+            "monthly": "Every month",
+            "yearly": "Every year"
+        },
+        "dateUnknown": "Unknown date",
+        "inbox": "Inbox",
+        "inboxTabs": "Which notifications",
+        "inboxTab": {
+            "inbox": "All",
+            "unread": "Unread",
+            "coming": "Upcoming",
+            "archived": "Put away"
+        },
+        "inboxEmpty": {
+            "inbox": "No notifications",
+            "unread": "Everything is read",
+            "coming": "No reminders to come",
+            "archived": "Nothing put away"
+        },
+        "inboxEmptyDescription": "Set a reminder on a date in a memo, and it is kept here when its time comes.",
+        "inboxFailed": "Could not load the notifications",
+        "inboxUnreadCount": "{count} unread",
+        "notificationMenu": "Notification menu: {name}",
+        "notificationIsUnread": "Unread",
+        "notificationRead": "Mark as read",
+        "notificationUnread": "Mark as unread",
+        "notificationReadAll": "Read all",
+        "notificationArchive": "Put away",
+        "notificationBack": "Back to the inbox",
+        "notificationFailed": "Could not change the notification. Check the connection.",
+        "notificationText": {
+            "reminder": "Reminder, {time}",
+            "mention": "{name} mentioned you: {text}",
+            "comment": "{name} commented: {text}",
+            "reply": "{name} replied: {text}",
+            "assigned": "{name} assigned you: {text}",
+            "reaction": "{name} reacted {emoji}: {text}",
+            "suggestion": "{name} suggested: {text}",
+            "suggestionTaken": "{name} accepted your suggestion",
+            "suggestionLeft": "{name} did not accept your suggestion",
+            "invite": "{name} invited you",
+            "accessRequest": "{name} asked for access",
+            "accessGranted": "Your request for access was granted",
+            "automation": "Automation {name}: {text}",
+            "automationFailed": "An automation failed: {name}",
+            "other": "Something is new"
+        },
+        "reminderComplete": "Done",
+        "snooze": {
+            "minutes": "Again in 10 minutes",
+            "hour": "Again in 1 hour",
+            "morning": "Again tomorrow at 9 AM"
+        },
+        "scheduleTemplate": "Makes a row from a template"
     }
 }

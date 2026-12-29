@@ -170,7 +170,8 @@
             "table": "表",
             "taskList": "チェックリスト",
             "syncedBlock": "同期ブロック",
-            "database": "データベース"
+            "database": "データベース",
+            "date": "日付"
         },
         "blockStyle": "文字のスタイル",
         "blockUnsupported": "まだ表示できない内容です",
@@ -1275,6 +1276,83 @@
         "weekStart": {
             "sunday": "日曜日",
             "monday": "月曜日"
-        }
+        },
+        "reminder": "リマインダー",
+        "reminderNone": "なし",
+        "reminderOther": "個別に決めた時刻",
+        "reminderBefore": {
+            "PT0M": "その時刻",
+            "PT5M": "5分前",
+            "PT10M": "10分前",
+            "PT30M": "30分前",
+            "PT1H": "1時間前",
+            "P1D": "1日前"
+        },
+        "reminderMorning": {
+            "PT0M": "当日の朝9時",
+            "P1D": "前日の朝9時",
+            "P2D": "2日前の朝9時",
+            "P7D": "1週間前の朝9時"
+        },
+        "reminderRepeat": "繰り返し",
+        "repeatNone": "繰り返さない",
+        "repeatOther": "個別に決めた繰り返し",
+        "repeat": {
+            "daily": "毎日",
+            "weekdays": "平日ごと",
+            "weekly": "毎週",
+            "monthly": "毎月",
+            "yearly": "毎年"
+        },
+        "dateUnknown": "不明な日付",
+        "inbox": "受信通知",
+        "inboxTabs": "通知の種類",
+        "inboxTab": {
+            "inbox": "すべて",
+            "unread": "未読",
+            "coming": "予定",
+            "archived": "片付け済み"
+        },
+        "inboxEmpty": {
+            "inbox": "通知はありません",
+            "unread": "すべて読みました",
+            "coming": "予定のリマインダーはありません",
+            "archived": "片付けた通知はありません"
+        },
+        "inboxEmptyDescription": "メモの日付にリマインダーを設定すると、時刻になったときここに残ります。",
+        "inboxFailed": "通知を読み込めませんでした",
+        "inboxUnreadCount": "未読{count}件",
+        "notificationMenu": "通知メニュー: {name}",
+        "notificationIsUnread": "未読",
+        "notificationRead": "既読にする",
+        "notificationUnread": "未読にする",
+        "notificationReadAll": "すべて既読",
+        "notificationArchive": "片付ける",
+        "notificationBack": "受信通知に戻す",
+        "notificationFailed": "通知を変更できませんでした。接続を確認してください。",
+        "notificationText": {
+            "reminder": "リマインダー、{time}",
+            "mention": "{name}さんが呼びました: {text}",
+            "comment": "{name}さんのコメント: {text}",
+            "reply": "{name}さんの返信: {text}",
+            "assigned": "{name}さんが割り当てました: {text}",
+            "reaction": "{name}さんのリアクション {emoji}: {text}",
+            "suggestion": "{name}さんの提案: {text}",
+            "suggestionTaken": "{name}さんが提案を受け入れました",
+            "suggestionLeft": "{name}さんは提案を受け入れませんでした",
+            "invite": "{name}さんが招待しました",
+            "accessRequest": "{name}さんがアクセスをリクエストしました",
+            "accessGranted": "アクセスのリクエストが承認されました",
+            "automation": "オートメーション {name}: {text}",
+            "automationFailed": "オートメーションが失敗しました: {name}",
+            "other": "新しいお知らせがあります"
+        },
+        "reminderComplete": "完了",
+        "snooze": {
+            "minutes": "10分後にもう一度",
+            "hour": "1時間後にもう一度",
+            "morning": "明日の朝9時にもう一度"
+        },
+        "scheduleTemplate": "テンプレートから行を作成"
     }
 }

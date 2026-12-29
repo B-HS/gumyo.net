@@ -170,7 +170,8 @@
             "table": "표",
             "taskList": "체크리스트",
             "syncedBlock": "동기화 블록",
-            "database": "데이터베이스"
+            "database": "데이터베이스",
+            "date": "날짜"
         },
         "blockStyle": "글 모양",
         "blockUnsupported": "아직 보여 주지 못하는 내용입니다",
@@ -1275,6 +1276,83 @@
         "weekStart": {
             "sunday": "일요일",
             "monday": "월요일"
-        }
+        },
+        "reminder": "리마인더",
+        "reminderNone": "없음",
+        "reminderOther": "직접 정한 때",
+        "reminderBefore": {
+            "PT0M": "그때",
+            "PT5M": "5분 전",
+            "PT10M": "10분 전",
+            "PT30M": "30분 전",
+            "PT1H": "1시간 전",
+            "P1D": "하루 전"
+        },
+        "reminderMorning": {
+            "PT0M": "그날 아침 9시",
+            "P1D": "하루 전 아침 9시",
+            "P2D": "이틀 전 아침 9시",
+            "P7D": "일주일 전 아침 9시"
+        },
+        "reminderRepeat": "반복",
+        "repeatNone": "반복 안 함",
+        "repeatOther": "직접 정한 반복",
+        "repeat": {
+            "daily": "매일",
+            "weekdays": "평일마다",
+            "weekly": "매주",
+            "monthly": "매달",
+            "yearly": "매년"
+        },
+        "dateUnknown": "알 수 없는 날짜",
+        "inbox": "받은 알림",
+        "inboxTabs": "알림의 종류",
+        "inboxTab": {
+            "inbox": "전체",
+            "unread": "읽지 않음",
+            "coming": "예정",
+            "archived": "치움"
+        },
+        "inboxEmpty": {
+            "inbox": "받은 알림이 없습니다",
+            "unread": "모두 읽었습니다",
+            "coming": "울릴 리마인더가 없습니다",
+            "archived": "치운 알림이 없습니다"
+        },
+        "inboxEmptyDescription": "메모의 날짜에 리마인더를 정하면 때가 되었을 때 여기에 남습니다.",
+        "inboxFailed": "알림을 불러오지 못했습니다",
+        "inboxUnreadCount": "읽지 않음 {count}개",
+        "notificationMenu": "알림 메뉴: {name}",
+        "notificationIsUnread": "읽지 않음",
+        "notificationRead": "읽음으로 표시",
+        "notificationUnread": "읽지 않음으로 표시",
+        "notificationReadAll": "모두 읽음",
+        "notificationArchive": "치우기",
+        "notificationBack": "받은 알림으로 되돌리기",
+        "notificationFailed": "알림을 바꾸지 못했습니다. 연결을 확인하세요.",
+        "notificationText": {
+            "reminder": "리마인더, {time}",
+            "mention": "{name}님이 불렀습니다: {text}",
+            "comment": "{name}님의 댓글: {text}",
+            "reply": "{name}님의 답글: {text}",
+            "assigned": "{name}님이 맡겼습니다: {text}",
+            "reaction": "{name}님의 반응 {emoji}: {text}",
+            "suggestion": "{name}님의 제안: {text}",
+            "suggestionTaken": "{name}님이 제안을 받아들였습니다",
+            "suggestionLeft": "{name}님이 제안을 받아들이지 않았습니다",
+            "invite": "{name}님이 초대했습니다",
+            "accessRequest": "{name}님이 권한을 요청했습니다",
+            "accessGranted": "권한 요청이 받아들여졌습니다",
+            "automation": "자동화 {name}: {text}",
+            "automationFailed": "자동화가 멈췄습니다: {name}",
+            "other": "새 소식이 있습니다"
+        },
+        "reminderComplete": "완료",
+        "snooze": {
+            "minutes": "10분 뒤에 다시",
+            "hour": "1시간 뒤에 다시",
+            "morning": "내일 아침 9시에 다시"
+        },
+        "scheduleTemplate": "템플릿으로 행 만들기"
     }
 }

@@ -7,8 +7,14 @@ export const MEMO_SORT_FIELDS = ['editedAt', 'createdAt', 'title'] as const
 export const memoSettingsSchema = z.object({
     weekStartsOn: z.enum(WEEK_STARTS).catch('sunday'),
     defaultSort: z.enum(MEMO_SORT_FIELDS).catch('editedAt'),
+    /** Where days begin and end. */
+    timeZone: z.string().catch('Asia/Seoul'),
     /** Whether a quick note goes below the last one. */
     continuesQuickNote: z.boolean().catch(false),
+    /** Whether what is shown outside the app leaves out what a memo is called. */
+    hidesTitles: z.boolean().catch(false),
+    /** The names of those that the user has chosen. */
+    chosen: z.array(z.string()).readonly().catch([]),
     client: z.looseObject({ groupsLists: z.boolean().optional().catch(undefined), showsResults: z.boolean().optional().catch(undefined) }).catch({}),
 })
 
@@ -17,4 +23,12 @@ export type WeekStart = (typeof WEEK_STARTS)[number]
 export type MemoSortField = (typeof MEMO_SORT_FIELDS)[number]
 
 /** Before the user has chosen anything, the hub sends no settings. */
-export const DEFAULT_MEMO_SETTINGS: MemoSettings = { weekStartsOn: 'sunday', defaultSort: 'editedAt', continuesQuickNote: false, client: {} }
+export const DEFAULT_MEMO_SETTINGS: MemoSettings = {
+    weekStartsOn: 'sunday',
+    defaultSort: 'editedAt',
+    timeZone: 'Asia/Seoul',
+    continuesQuickNote: false,
+    hidesTitles: false,
+    chosen: [],
+    client: {},
+}
