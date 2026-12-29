@@ -1,0 +1,370 @@
+@layer components {
+    .memo-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+        font-size: var(--sp-text-sm);
+        line-height: 1.5rem;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        caret-color: var(--sp-foreground);
+    }
+
+    .memo-body > .ProseMirror-widget,
+    .memo-body .ProseMirror-hideselection *::selection {
+        background: transparent;
+    }
+
+    .memo-body :is([data-align='center']) {
+        text-align: center;
+    }
+
+    .memo-body :is([data-align='right']) {
+        text-align: end;
+    }
+
+    .memo-body p.is-empty:first-child:last-child::before,
+    .memo-body p.is-empty::before {
+        float: inline-start;
+        height: 0;
+        color: var(--sp-muted-foreground);
+        content: attr(data-placeholder);
+        pointer-events: none;
+    }
+
+    .memo-body strong {
+        font-weight: var(--sp-weight-semibold);
+    }
+
+    .memo-body u {
+        text-underline-offset: 4px;
+    }
+
+    .memo-body mark {
+        background: color-mix(in oklab, var(--sp-signal) 20%, transparent);
+        color: inherit;
+    }
+
+    .memo-body a {
+        text-decoration-line: underline;
+        text-decoration-color: var(--sp-border);
+        text-underline-offset: 4px;
+    }
+
+    .memo-body a:hover {
+        text-decoration-color: var(--sp-foreground);
+    }
+
+    .memo-body code:not(pre code) {
+        border: 1px solid var(--sp-border);
+        background: color-mix(in oklab, var(--sp-muted) 45%, transparent);
+        padding: 0.0625rem 0.25rem;
+        font-family: var(--sp-font-mono);
+        font-size: var(--sp-text-xs);
+    }
+
+    .memo-body pre {
+        overflow-x: auto;
+        border: 1px solid var(--sp-border);
+        background: color-mix(in oklab, var(--sp-muted) 30%, transparent);
+        padding: 0.5rem 0.75rem;
+        font-family: var(--sp-font-mono);
+        font-size: var(--sp-text-xs);
+        line-height: 1.25rem;
+        overflow-wrap: normal;
+        white-space: pre;
+    }
+
+    .memo-body blockquote,
+    .memo-body [data-body-node='callout'] {
+        border: 1px solid var(--sp-border);
+        border-inline-start-width: 4px;
+        background: color-mix(in oklab, var(--sp-muted) 30%, transparent);
+        padding: 0.5rem 0.75rem;
+        color: var(--sp-muted-foreground);
+        font-size: var(--sp-text-xs);
+        line-height: 1.25rem;
+    }
+
+    .memo-body hr {
+        margin-block: 0.6875rem;
+        border: 0;
+        border-top: 1px solid var(--sp-border);
+    }
+
+    .memo-body hr.ProseMirror-selectednode,
+    .memo-body .ProseMirror-selectednode > :first-child {
+        outline: 1px solid var(--sp-ring);
+        outline-offset: 1px;
+    }
+
+    .memo-body [data-body-node='columnList'] {
+        display: grid;
+        gap: 0.375rem 1rem;
+        grid-auto-columns: minmax(0, 1fr);
+    }
+
+    @media (width >= 48rem) {
+        .memo-body [data-body-node='columnList'] {
+            grid-auto-flow: column;
+        }
+    }
+
+    .memo-body [data-body-node='tab'],
+    .memo-body [data-body-node='syncedBlock'] {
+        border-inline-start: 1px solid var(--sp-border);
+        padding-inline-start: 0.75rem;
+    }
+
+    .memo-heading {
+        position: relative;
+        font-weight: var(--sp-weight-semibold);
+        letter-spacing: var(--sp-tracking-tight);
+        line-height: 1.375;
+    }
+
+    .memo-heading[data-level='1'] {
+        margin-top: 0.75rem;
+        border-bottom: 1px solid var(--sp-border);
+        padding-bottom: 0.375rem;
+        font-size: var(--sp-text-lg);
+    }
+
+    .memo-heading[data-level='2'] {
+        margin-top: 0.75rem;
+        font-size: var(--sp-text-base);
+    }
+
+    .memo-heading:is([data-level='3'], [data-level='4']) {
+        margin-top: 0.375rem;
+        font-size: var(--sp-text-sm);
+    }
+
+    .memo-body > .memo-heading:first-child {
+        margin-top: 0;
+    }
+
+    .memo-fold {
+        display: grid;
+        width: 1.25rem;
+        height: 1.5rem;
+        flex-shrink: 0;
+        place-items: center;
+        color: var(--sp-muted-foreground);
+    }
+
+    .memo-fold:focus-visible {
+        outline: 1px solid var(--sp-ring);
+    }
+
+    .memo-fold svg {
+        width: 0.875rem;
+        height: 0.875rem;
+        fill: none;
+        stroke: currentcolor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+    }
+
+    .memo-fold[aria-expanded='true'] svg {
+        transform: rotate(90deg);
+    }
+
+    .memo-heading > .memo-fold {
+        position: absolute;
+        top: 0;
+        inset-inline-end: 0;
+    }
+
+    @media (hover: hover) {
+        .memo-heading:not(.is-folded, :hover, :focus-within) > .memo-fold {
+            opacity: 0;
+        }
+    }
+
+    .memo-heading > :is(h2, h3, h4, h5) {
+        padding-inline-end: 1.5rem;
+    }
+
+    .memo-heading.is-folded > :is(h2, h3, h4, h5) {
+        color: var(--sp-muted-foreground);
+    }
+
+    .memo-body .is-under-folded.is-under-folded {
+        display: none;
+    }
+
+    .memo-body :is(ul, ol, li > div, blockquote, details, [data-type='detailsContent'], [data-body-node]:not(span)) {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+    }
+
+    .memo-body [data-body-node='columnList'] {
+        display: grid;
+    }
+
+    .memo-body :is(ul, ol):not([data-type='taskList']) {
+        padding-inline-start: 1.5rem;
+    }
+
+    .memo-body ul:not([data-type='taskList']) {
+        list-style-type: square;
+    }
+
+    .memo-body ol {
+        list-style-type: decimal;
+    }
+
+    .memo-body li::marker {
+        color: var(--sp-muted-foreground);
+        font-family: var(--sp-font-mono);
+        font-size: var(--sp-text-2xs);
+    }
+
+    .memo-body li > :is(p, ul, ol) + * {
+        margin-top: 0.375rem;
+    }
+
+    .memo-body [data-type='taskList'] > li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .memo-body [data-type='taskList'] > li > div {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .memo-body [data-type='taskList'] > li > div > * + * {
+        margin-top: 0;
+    }
+
+    .memo-body [data-type='taskList'] > li[data-checked='true'] > div > p:first-child {
+        color: var(--sp-muted-foreground);
+        text-decoration-line: line-through;
+    }
+
+    .memo-checkbox {
+        position: relative;
+        display: grid;
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        margin-block: 0.25rem;
+        place-items: center;
+        border: 1px solid var(--sp-input);
+        border-radius: var(--sp-radius-control);
+        color: var(--sp-primary-foreground);
+        transition-property: color, background-color, border-color;
+        transition-duration: 150ms;
+    }
+
+    .memo-checkbox::after {
+        position: absolute;
+        content: '';
+        inset: -0.375rem;
+    }
+
+    .memo-checkbox:focus-visible {
+        border-color: var(--sp-ring);
+        outline: none;
+    }
+
+    .memo-checkbox svg {
+        width: 0.75rem;
+        height: 0.75rem;
+        fill: none;
+        stroke: currentcolor;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2.5;
+        visibility: hidden;
+    }
+
+    .memo-checkbox[aria-checked='true'] {
+        border-color: var(--sp-primary);
+        background: var(--sp-primary);
+    }
+
+    .memo-checkbox[aria-checked='true'] svg {
+        visibility: visible;
+    }
+
+    .memo-body [data-type='details'] {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+
+    .memo-body [data-type='details'] > div {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.375rem;
+    }
+
+    .memo-body summary {
+        display: block;
+        font-weight: var(--sp-weight-medium);
+        list-style: none;
+    }
+
+    .memo-body [data-type='detailsContent'][hidden] {
+        display: none;
+    }
+
+    .memo-body .tableWrapper {
+        overflow-x: auto;
+        padding-block: 0.25rem;
+    }
+
+    .memo-body table {
+        border-collapse: collapse;
+        background: var(--sp-card);
+        font-size: var(--sp-text-xs);
+        line-height: 1.25rem;
+        table-layout: fixed;
+    }
+
+    .memo-body :is(td, th) {
+        position: relative;
+        min-width: 6rem;
+        border: 1px solid var(--sp-border);
+        padding: 0.375rem 0.75rem;
+        text-align: start;
+        vertical-align: top;
+    }
+
+    .memo-body th {
+        background: color-mix(in oklab, var(--sp-muted) 45%, var(--sp-card));
+        color: var(--sp-muted-foreground);
+        font-weight: var(--sp-weight-regular);
+    }
+
+    .memo-body .selectedCell::after {
+        position: absolute;
+        background: var(--sp-selection);
+        content: '';
+        inset: 0;
+        opacity: 0.4;
+        pointer-events: none;
+    }
+
+    .memo-body .column-resize-handle {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: var(--sp-signal);
+        inset-inline-end: -1px;
+        pointer-events: none;
+    }
+
+    .memo-body.resize-cursor {
+        cursor: col-resize;
+    }
+}

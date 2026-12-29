@@ -15,16 +15,14 @@ type MemoBlocksProps = { page: MemoPage }
 
 const SKELETON_COUNT = 4
 
-/** The text of a memo, to read. It comes from the hub each time, because this device does not keep it yet. */
-export const MemoBlocks: FC<MemoBlocksProps> = ({ page: { id, seq, documentRevision } }) => {
+/** The text of a memo as the hub reads it, for one that the editor of this screen is too old for. */
+export const MemoBlocks: FC<MemoBlocksProps> = ({ page: { id, documentRevision } }) => {
     const t = useTranslations('memo')
-    const isSent = seq > 0
-    const hasText = isSent && documentRevision !== null
+    const hasText = documentRevision !== null
     const { data: blocks, isError, refetch } = useQuery({ ...memoBlocksQueryOptions(id, documentRevision ?? 0), enabled: hasText })
 
     const getCheckboxLabel = ({ text }: MemoBlock) => t('checked', { text: text || t('checkedEmpty') })
 
-    if (!isSent) return <p className='text-sm leading-6 text-muted-foreground'>{t('bodyWaiting')}</p>
     if (!hasText || blocks?.length === 0) return <p className='text-sm leading-6 text-muted-foreground'>{t('bodyEmpty')}</p>
     if (blocks === undefined && isError)
         return (

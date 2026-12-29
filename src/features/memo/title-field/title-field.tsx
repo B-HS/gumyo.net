@@ -3,13 +3,13 @@
 import { type FC, type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 
-type TitleFieldProps = { title: string; label: string; placeholder: string; isNew: boolean; onSave: (title: string) => void }
+type TitleFieldProps = { title: string; label: string; placeholder: string; isNew: boolean; onSave: (title: string) => void; onEnter: () => void }
 
 const SAVE_DELAY_MS = 1000
 const LINE_BREAKS = /\s*[\r\n]+\s*/g
 
-/** The title of a memo. It is saved when the typing pauses, when the field loses the focus and when the memo is left. Give it the memo as `key`. */
-export const TitleField: FC<TitleFieldProps> = ({ title, label, placeholder, isNew, onSave }) => {
+/** The title of a memo. `onEnter` moves on to the text. It is saved when the typing pauses, when the field loses the focus and when the memo is left. Give it the memo as `key`. */
+export const TitleField: FC<TitleFieldProps> = ({ title, label, placeholder, isNew, onSave, onEnter }) => {
     const fieldRef = useRef<HTMLTextAreaElement>(null)
     const [draft, setDraft] = useState<string | null>(null)
 
@@ -23,9 +23,12 @@ export const TitleField: FC<TitleFieldProps> = ({ title, label, placeholder, isN
     }
 
     const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-        if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+        const isLeaving =
+            event.key === 'Enter' || (event.key === 'ArrowDown' && event.currentTarget.selectionStart === event.currentTarget.value.length)
+        if (!isLeaving || event.nativeEvent.isComposing) return
         event.preventDefault()
         event.currentTarget.blur()
+        onEnter()
     }
 
     const saveLater = useEffectEvent(save)

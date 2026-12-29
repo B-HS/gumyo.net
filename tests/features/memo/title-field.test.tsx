@@ -4,8 +4,9 @@ import { TitleField } from '@features/memo/title-field/title-field'
 
 const setUp = (title = '계획') => {
     const onSave = mock<(title: string) => void>()
-    const view = render(<TitleField title={title} label='제목' placeholder='새 메모' isNew={false} onSave={onSave} />)
-    return { onSave, field: screen.getByRole<HTMLTextAreaElement>('textbox', { name: '제목' }), ...view }
+    const onEnter = mock()
+    const view = render(<TitleField title={title} label='제목' placeholder='새 메모' isNew={false} onSave={onSave} onEnter={onEnter} />)
+    return { onSave, onEnter, field: screen.getByRole<HTMLTextAreaElement>('textbox', { name: '제목' }), ...view }
 }
 
 test('saves once when the typing pauses', () => {
@@ -40,4 +41,16 @@ test('saves nothing without a change and keeps the title in one line', () => {
 
     fireEvent.change(field, { target: { value: '첫 줄\n둘째 줄' } })
     expect(field.value).toBe('첫 줄 둘째 줄')
+})
+
+test('Enter saves and moves on to the text, but not while a character is composed', () => {
+    const { onSave, onEnter, field } = setUp()
+    act(() => field.focus())
+    fireEvent.change(field, { target: { value: '하나' } })
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true })
+    expect(onEnter).not.toHaveBeenCalled()
+
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(onSave.mock.calls).toEqual([['하나']])
+    expect(onEnter).toHaveBeenCalledTimes(1)
 })
