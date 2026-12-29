@@ -32,6 +32,7 @@ import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
 import { createAiProvider } from '@tests/support/create-ai-provider'
 import { createMemoFile } from '@tests/support/create-memo-file'
 import { createMemoPage } from '@tests/support/create-memo-page'
+import { createMemoView } from '@tests/support/create-memo-source'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
 import { createFakeMemoStructure } from '@tests/support/fake-memo-structure'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -92,6 +93,7 @@ const templateRowSchema = z.object({
     templateId: z.string(),
     values: memoValuesSchema,
 })
+const newDatabaseSchema = z.object({ id: z.string(), title: z.string() })
 const csvSchema = z.object({ id: z.string(), csv: z.string() })
 const newPageSchema = z.object({ id: z.string(), title: z.string(), markdown: z.string() })
 const formulaSchema = z.object({ expression: z.string() })
@@ -517,6 +519,26 @@ export const setUpFakeMemoHub = ({
         return createDataResponse({ pageCount: ids.length })
     }
 
+    const convertBlock = (pageId: string, blockId: string, { id, title }: { id: string; title: string }) => {
+        const document = getDocument(pageId)
+        const body = document.getXmlFragment(BODY_FIELD)
+        const index = body.toArray().findIndex((part) => part instanceof Y.XmlElement && part.getAttribute('id') === blockId)
+        if (index < 0) return createErrorResponse(404, 'MEMO_BLOCK_NOT_FOUND', blockId)
+        const before = Y.encodeStateVector(document)
+        const link = new Y.XmlElement('childPage')
+        link.setAttribute('id', `${blockId}-view`)
+        link.setAttribute('pageId', id)
+        body.delete(index)
+        body.insert(index, [link])
+        addUpdate(pageId, { update: toBase64(Y.encodeStateAsUpdate(document, before)) })
+        structure.addDatabase(id)
+        structure.addView(createMemoView({ id: `${blockId}-table`, pageId, blockId: `${blockId}-view`, sourceId: `${id}-source` }))
+        hub.seq += 1
+        const page = createMemoPage({ id, title, kind: 'database', parentId: pageId, seq: hub.seq })
+        hub.pages = new Map([...hub.pages, [id, page]])
+        return createDataResponse({ page, revision: hub.pages.get(pageId)?.documentRevision, seq: hub.seq, blockIds: [link.getAttribute('id')] })
+    }
+
     const convertFolder = (folderId: string) => {
         structure.addDatabase(folderId)
         hub.seq += 1
@@ -610,6 +632,8 @@ export const setUpFakeMemoHub = ({
         const [, pageId = '', part] = /^\/api\/memo\/pages\/([^/]+)(?:\/(.+))?$/.exec(pathname) ?? []
         if (part === undefined && pageId !== '' && method === 'DELETE') return deletePages(({ trashRootId }) => trashRootId === pageId)
         if (part === undefined && hub.pages.has(pageId)) return createDataResponse({ ...hub.pages.get(pageId), values: made.get(pageId) ?? {} })
+        const [, blockId] = /^blocks\/([^/]+)\/convert$/.exec(part ?? '') ?? []
+        if (blockId !== undefined) return convertBlock(pageId, blockId, newDatabaseSchema.parse(body))
         if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
         switch (part) {
             case 'convert':

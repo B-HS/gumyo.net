@@ -33,10 +33,10 @@ const byPosition = (left: MemoPage, right: MemoPage) => comparePositions(left.po
 const groupByShownParent = (pages: MemoPageMap, isShown: (page: MemoPage) => boolean) => {
     const folders = [...pages.values()].filter((page) => isShown(page) && isListed(page)).toSorted(byPosition)
     const folderIds = new Set(folders.map(({ id }) => id))
-    return Map.groupBy(folders, ({ parentId }) => (parentId !== null && folderIds.has(parentId) ? parentId : null))
+    return Map.groupBy(folders, ({ parentId }) => listWayUp(pages, parentId).find(({ id }) => folderIds.has(id))?.id ?? null)
 }
 
-/** Every folder that is shown, in the order of its neighbors. A folder whose parent is not shown goes to the top, so that none gets out of reach. */
+/** Every folder that is shown, in the order of its neighbors. One whose parent is not shown, such as a database in a memo, goes to the next place above it, so that none gets out of reach. */
 export const groupFoldersByParent = (pages: MemoPageMap) => groupByShownParent(pages, isFolder)
 
 /** The same with the databases, which stand among the folders. */

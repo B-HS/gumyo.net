@@ -5,6 +5,7 @@ import { EditorState } from '@tiptap/pm/state'
 import {
     canSyncUnit,
     duplicateUnit,
+    findConvertible,
     findNeighbor,
     findUnitAt,
     listUnits,
@@ -140,5 +141,27 @@ describe('making a synced block', () => {
         expect(canSyncUnit(state.doc, 0)).toBe(false)
         expect(canSyncUnit(state.doc, findText(state.doc, 'a'))).toBe(false)
         expect(canSyncUnit(state.doc, findText(state.doc, 'b'))).toBe(true)
+    })
+})
+
+describe('what a database can be made of', () => {
+    const withId = (type: string, id: string, ...content: object[]) => ({ type, attrs: { id }, content })
+    const NAME = { type: 'heading', attrs: { id: 'h', level: 2 }, content: [{ type: 'text', text: 'a' }] }
+    const list = withId('bulletList', 'l', withId('listItem', 'i', p('b')))
+
+    test('is the item of a list, named by the heading above', () => {
+        const { doc } = createState(NAME, list)
+        expect(findConvertible(doc, findText(doc, 'b'))).toEqual({ blockId: 'i', title: 'a' })
+    })
+
+    test('is no paragraph and no part of a synced block', () => {
+        const { doc } = createState(withId('paragraph', 'p', { type: 'text', text: 'a' }), withId('syncedBlock', 's', list))
+        expect(findConvertible(doc, findText(doc, 'a'))).toBeNull()
+        expect(findConvertible(doc, findText(doc, 'b'))).toBeNull()
+    })
+
+    test('has no name without a heading right above', () => {
+        const { doc } = createState(NAME, p('c'), list)
+        expect(findConvertible(doc, findText(doc, 'b'))).toEqual({ blockId: 'i', title: '' })
     })
 })

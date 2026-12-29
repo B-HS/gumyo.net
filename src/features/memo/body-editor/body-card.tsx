@@ -1,21 +1,7 @@
 'use client'
 
 import { type NodeViewProps, NodeViewWrapper } from '@tiptap/react'
-import {
-    AppWindow,
-    CircleHelp,
-    File,
-    FileText,
-    Image,
-    Link2,
-    ListTree,
-    type LucideIcon,
-    Mic,
-    Pencil,
-    Route,
-    SquareFunction,
-    Video,
-} from 'lucide-react'
+import { AppWindow, CircleHelp, File, Image, Link2, ListTree, type LucideIcon, Mic, Pencil, Route, SquareFunction, Video } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { AttachmentBlockProps } from '@features/memo/attachment/attachment-block.type'
@@ -24,33 +10,15 @@ import { BookmarkBlock } from '@features/memo/attachment/bookmark-block'
 import { FileBlock } from '@features/memo/attachment/file-block'
 import { PictureBlock } from '@features/memo/attachment/picture-block'
 import { DrawingBlock } from '@features/memo/drawing/drawing-block'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
-import { useMemoState } from '@features/memo/memo-store/use-memo-store'
-import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
-import { createPageHref } from '@shared/memo/lib/memo-route'
 
 type CardKind =
-    | 'blockMath'
-    | 'tableOfContents'
-    | 'breadcrumb'
-    | 'childPage'
-    | 'pageLink'
-    | 'image'
-    | 'video'
-    | 'audio'
-    | 'file'
-    | 'drawing'
-    | 'bookmark'
-    | 'embed'
-    | 'unsupported'
+    'blockMath' | 'tableOfContents' | 'breadcrumb' | 'image' | 'video' | 'audio' | 'file' | 'drawing' | 'bookmark' | 'embed' | 'unsupported'
 
 const CARD_ICONS: Record<CardKind, LucideIcon> = {
     blockMath: SquareFunction,
     tableOfContents: ListTree,
     breadcrumb: Route,
-    childPage: FileText,
-    pageLink: FileText,
     image: Image,
     video: Video,
     audio: Mic,
@@ -79,24 +47,19 @@ const isCardKind = (name: string): name is CardKind => name in CARD_ICONS
 const readText = (attributes: Record<string, unknown>) =>
     TEXT_ATTRIBUTES.map((name) => attributes[name]).find((value): value is string => typeof value === 'string' && value !== '')
 
-/** A block without text of its own. It leads to the memo or the site that it stands for. */
+/** A block without text of its own. It leads to the site or the file that it stands for. */
 export const BodyCard: FC<NodeViewProps> = (props) => {
     const {
         node: { type, attrs },
     } = props
 
     const t = useTranslations('memo')
-    const { pages } = useMemoState()
-    const getName = usePageName()
 
     const kind = isCardKind(type.name) ? type.name : 'unsupported'
     const Icon = CARD_ICONS[kind]
     const Attachment = isAttachmentKind(kind) ? ATTACHMENTS[kind] : undefined
-    const page = typeof attrs.pageId === 'string' ? pages.get(attrs.pageId) : undefined
-    const isPage = kind === 'childPage' || kind === 'pageLink'
     const url = typeof attrs.url === 'string' && isBodyLink(attrs.url) ? attrs.url : undefined
-    const pageText = page === undefined ? t('memoUnknownTitle') : getName(page)
-    const text = isPage ? pageText : (readText(attrs) ?? t(`blockCard.${kind}`))
+    const text = readText(attrs) ?? t(`blockCard.${kind}`)
     const content = (
         <>
             <Icon aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
@@ -119,11 +82,7 @@ export const BodyCard: FC<NodeViewProps> = (props) => {
 
     return (
         <NodeViewWrapper data-block-id={attrs.id} contentEditable={false} className='flex py-0.5'>
-            {page !== undefined ? (
-                <MemoLink href={createPageHref(page.id, { type: 'all' })} className={`${CARD_CLASS} ${LINK_CLASS}`}>
-                    {content}
-                </MemoLink>
-            ) : url !== undefined ? (
+            {url !== undefined ? (
                 <a href={url} target='_blank' rel='noopener noreferrer nofollow' className={`${CARD_CLASS} ${LINK_CLASS}`}>
                     {content}
                 </a>

@@ -28,7 +28,7 @@ const findPlace = ({ state: { doc, selection, schema } }: Editor, type: string, 
 /** Puts blocks into the text and the cursor below them. The text always ends with a line to write in. */
 export const insertBlocks = (editor: Editor, blocks: readonly JSONContent[], droppedAt: number | null = null) => {
     const [first] = blocks
-    if (first?.type === undefined || !editor.isEditable) return false
+    if (first?.type === undefined || editor.isDestroyed || !editor.isEditable) return false
     const place = findPlace(editor, first.type, droppedAt)
     if (place === null) return false
 

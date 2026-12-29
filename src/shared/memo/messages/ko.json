@@ -169,7 +169,8 @@
             "paragraph": "본문",
             "table": "표",
             "taskList": "체크리스트",
-            "syncedBlock": "동기화 블록"
+            "syncedBlock": "동기화 블록",
+            "database": "데이터베이스"
         },
         "blockStyle": "글 모양",
         "blockUnsupported": "아직 보여 주지 못하는 내용입니다",
@@ -357,6 +358,7 @@
             "columnShow": "{name} 보이기",
             "columnWidth": "{name} 너비",
             "convert": "데이터베이스로 바꾸기",
+            "convertBlock": "데이터베이스로 바꾸기",
             "convertDescription": "폴더의 메모 {count}개가 행이 됩니다. 폴더로 되돌릴 수는 없습니다.",
             "convertSubmit": "바꾸기",
             "convertTitle": "{name} 폴더를 데이터베이스로 바꿀까요?",
@@ -401,6 +403,7 @@
             "dragMoved": "{total}개 가운데 {position}번째로 옮겼습니다.",
             "dragPicked": "{total}개 가운데 {position}번째를 들었습니다.",
             "edit": "{name} 고치기",
+            "embedDescription": "이 메모 안에 보일 데이터베이스를 고릅니다. 여기의 보기는 데이터베이스의 보기와 따로입니다.",
             "empty": "비어 있음",
             "endProperty": "끝나는 날",
             "endPropertyNone": "날짜의 끝을 따름",
@@ -1155,6 +1158,18 @@
         "tagShow": "이 태그의 메모 보기",
         "tagToText": "보통 글로 바꾸기",
         "tags": "태그",
+        "taskDone": "{name}을(를) 끝냈습니다.",
+        "taskFinish": "{name} 끝내기",
+        "taskPeriod": {
+            "overdue": "지남",
+            "today": "오늘",
+            "soon": "다음 7일",
+            "later": "나중",
+            "undated": "기한 없음"
+        },
+        "tasks": "내 할 일",
+        "tasksEmptyDescription": "데이터베이스에서 할 일로 정한 행 가운데 끝나지 않은 것이 여기에 모입니다.",
+        "tasksEmptyTitle": "할 일이 없습니다",
         "titleLabel": "제목",
         "toolbar": "글 도구",
         "trash": "휴지통",
@@ -1260,18 +1275,6 @@
         "weekStart": {
             "sunday": "일요일",
             "monday": "월요일"
-        },
-        "tasks": "내 할 일",
-        "tasksEmptyTitle": "할 일이 없습니다",
-        "tasksEmptyDescription": "데이터베이스에서 할 일로 정한 행 가운데 끝나지 않은 것이 여기에 모입니다.",
-        "taskFinish": "{name} 끝내기",
-        "taskDone": "{name}을(를) 끝냈습니다.",
-        "taskPeriod": {
-            "overdue": "지남",
-            "today": "오늘",
-            "soon": "다음 7일",
-            "later": "나중",
-            "undated": "기한 없음"
         }
     }
 }

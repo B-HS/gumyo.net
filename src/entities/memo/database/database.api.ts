@@ -30,6 +30,7 @@ const formulaCheckSchema = createApiDataSchema(
     }),
 )
 const csvReceiptSchema = createApiDataSchema(z.object({ source: memoSourceSchema, rowCount: z.number(), lostCount: z.number() }))
+const convertedBlockSchema = createApiDataSchema(z.object({ page: memoPageSchema }))
 const conversionSchema = createApiDataSchema(z.object({ valueCount: z.number(), lostCount: z.number() }))
 
 const createUrl = (kind: string, id: string, part = '') => createHubUrl(`/api/memo/${kind}/${encodeURIComponent(id)}${part}`)
@@ -47,7 +48,7 @@ export type NewProperty = Pick<MemoProperty, 'name' | 'type'> & {
 export type PropertyChanges = Partial<Pick<MemoProperty, 'name' | 'config' | 'description'>> & { mirror?: { name: string } | null }
 export type NewOption = Pick<MemoOption, 'id' | 'name'> & Partial<Pick<MemoOption, 'color' | 'group' | 'position'>>
 export type OptionChanges = Partial<Pick<MemoOption, 'name' | 'color' | 'group' | 'position'>>
-export type NewView = Pick<MemoView, 'id' | 'pageId' | 'name' | 'type'> & { sourceId: string; config?: MemoView['config'] }
+export type NewView = Pick<MemoView, 'id' | 'pageId' | 'name' | 'type'> & { sourceId: string; blockId?: string; config?: MemoView['config'] }
 
 /** What the values say counts more than the template. */
 export type NewTemplateRow = Pick<MemoPage, 'id' | 'parentId' | 'position'> & { sourceId: string; templateId: string; values: MemoValueChanges }
@@ -104,6 +105,12 @@ export const databaseApi = {
     readRow: async (pageId: string, signal: AbortSignal) => (await clientFetch(createUrl('pages', pageId), rowSchema, { signal })).values,
     checkFormula: (formula: { sourceId: string; expression: string; pageId: string | null }, signal: AbortSignal) =>
         clientFetch(createHubUrl('/api/memo/formulas/check'), formulaCheckSchema, { method: 'POST', body: formula, signal }),
+    /** Makes a database of a table or a list in a text, and leaves a block there that shows it. */
+    convertBlock: (pageId: string, blockId: string, database: { id: string; title: string }) =>
+        clientFetch(createUrl('pages', pageId, `/blocks/${encodeURIComponent(blockId)}/convert`), convertedBlockSchema, {
+            method: 'POST',
+            body: { kind: 'database', ...database },
+        }),
     /** Makes a database of a folder, and rows of the memos in it. Nothing takes this back. */
     convertFolder: (folderId: string) =>
         clientFetch(createUrl('pages', folderId, '/convert'), createApiDataSchema(memoPageSchema), { method: 'POST', body: { kind: 'database' } }),

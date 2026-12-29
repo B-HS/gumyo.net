@@ -12,6 +12,7 @@ import { listWayUp } from '@entities/memo/page/page-tree'
 import { type QuotedPart, showQuotedPart } from '@features/memo/ask/quoted-part'
 import { RowProperties } from '@features/memo/database/row-properties'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
+import { EmbeddedDatabaseContext } from '@features/memo/embedded-database/embedded-database-context'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -59,6 +60,7 @@ const ToolbarSpace: FC = () => <div className='h-9 shrink-0 border-b border-bord
 const BodyToolbar = dynamic(() => import('@features/memo/body-editor/body-toolbar').then((module) => module.BodyToolbar), {
     loading: () => <ToolbarSpace />,
 })
+const EmbeddedDatabase = dynamic(() => import('@widgets/memo/database-pane/embedded-database.client').then((module) => module.EmbeddedDatabase))
 const BodyKeyboardBar = dynamic(() => import('@features/memo/body-editor/body-keyboard-bar').then((module) => module.BodyKeyboardBar))
 const InsertTools = dynamic(() => import('@features/memo/attachment/insert-tools').then((module) => module.InsertTools))
 const BodyCount = dynamic(() => import('@features/memo/body-editor/body-count').then((module) => module.BodyCount))
@@ -262,16 +264,18 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}
                     />
                 )}
-                <MemoBody
-                    key={page.id}
-                    page={page}
-                    isEditable={canEdit}
-                    onEditorChange={setEditor}
-                    onSyncedEditorChange={setSyncedEditor}
-                    onLinkRequest={() => setIsLinkOpen(true)}
-                    onInsertRequest={insertRequests.emit}
-                />
-                {canEdit && writtenEditor !== null ? <InsertTools editor={writtenEditor} requests={insertRequests} /> : null}
+                <EmbeddedDatabaseContext value={(place) => <EmbeddedDatabase {...place} key={place.blockId} onDialogOpen={onDialogOpen} />}>
+                    <MemoBody
+                        key={page.id}
+                        page={page}
+                        isEditable={canEdit}
+                        onEditorChange={setEditor}
+                        onSyncedEditorChange={setSyncedEditor}
+                        onLinkRequest={() => setIsLinkOpen(true)}
+                        onInsertRequest={insertRequests.emit}
+                    />
+                </EmbeddedDatabaseContext>
+                {canEdit && writtenEditor !== null ? <InsertTools editor={writtenEditor} pageId={page.id} requests={insertRequests} /> : null}
             </article>
         </MemoPane>
     )

@@ -11,17 +11,24 @@ import { useDrawingFiles } from '@features/memo/drawing/use-drawing-files'
 import type { createEventChannel } from '@features/rich-text/create-event-channel'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
 
-type InsertToolsProps = { editor: Editor; requests: ReturnType<typeof createEventChannel<InsertKind>> }
+type InsertToolsProps = {
+    editor: Editor
+    /** The memo that the text belongs to. */
+    pageId: string
+    requests: ReturnType<typeof createEventChannel<InsertKind>>
+}
 
 const DrawingDialog = dynamic(() => import('@features/memo/drawing/drawing-dialog').then((module) => module.DrawingDialog))
 
+const EmbedDialog = dynamic(() => import('@features/memo/embedded-database/embed-dialog').then((module) => module.EmbedDialog))
+
 const PICTURE_TYPES = 'image/*,video/*'
 
-/** Asks for what goes into the text: files, a drawing or an address. A browser opens its file window only during the press itself, so a request must come straight from one. */
-export const InsertTools: FC<InsertToolsProps> = ({ editor, requests }) => {
+/** Asks for what goes into the text: files, a drawing, a database or an address. A browser opens its file window only during the press itself, so a request must come straight from one. */
+export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) => {
     const pictureInputRef = useRef<HTMLInputElement>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
-    const [openKind, setOpenKind] = useState<'drawing' | 'bookmark' | null>(null)
+    const [openKind, setOpenKind] = useState<Exclude<InsertKind, 'image' | 'file'> | null>(null)
 
     const insertFiles = useInsertFiles()
     const { save } = useDrawingFiles()
@@ -49,6 +56,7 @@ export const InsertTools: FC<InsertToolsProps> = ({ editor, requests }) => {
                     onOpenChange={handleOpenChange}
                 />
             ) : null}
+            {openKind === 'database' ? <EmbedDialog editor={editor} pageId={pageId} onOpenChange={handleOpenChange} /> : null}
             {openKind === 'bookmark' ? (
                 <BookmarkDialog
                     onInsert={(bookmark) => void insertBlocks(editor, [{ type: 'bookmark', attrs: bookmark }])}
