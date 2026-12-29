@@ -17,6 +17,10 @@ import {
     SlidersHorizontal,
     Star,
     StarOff,
+    Database,
+    Lock,
+    LockOpen,
+    Table2,
     Trash2,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -32,7 +36,7 @@ import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 /** What a row of the list or the tree offers for its page. */
 export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     const t = useTranslations('memo')
-    const { togglePin, toggleFavorite, remove, restore, archive, unarchive } = useMemoCommands()
+    const { togglePin, toggleFavorite, toggleReadOnly, remove, restore, archive, unarchive } = useMemoCommands()
     const { copyMarkdown, downloadMarkdown } = useMemoExport()
 
     const createFavoriteAction = (page: MemoPage): MemoAction => {
@@ -129,6 +133,12 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
                 icon: <FolderPlus />,
                 onSelect: () => onDialogOpen({ type: 'create-folder', parentId: folder.id }),
             },
+            {
+                key: 'create-database',
+                label: t('database.createInside'),
+                icon: <Table2 />,
+                onSelect: () => onDialogOpen({ type: 'create-database', parentId: folder.id }),
+            },
             createFavoriteAction(folder),
         ]
         if (isNotesFolder(folder)) return common
@@ -138,10 +148,31 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
             { key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder }) },
             createMoveAction(folder),
             createPublishAction(folder),
+            {
+                key: 'convert',
+                label: t('database.convert'),
+                icon: <Database />,
+                onSelect: () => onDialogOpen({ type: 'convert-folder', folder }),
+            },
             createArchiveAction(folder),
             createRemoveAction(folder),
         ]
     }
+
+    const listDatabaseActions = (database: MemoPage): readonly MemoAction[] => [
+        createFavoriteAction(database),
+        { key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder: database }) },
+        createMoveAction(database),
+        { key: 'sources', label: t('database.sources'), icon: <Database />, onSelect: () => onDialogOpen({ type: 'sources', database }) },
+        {
+            key: 'lock',
+            label: t(database.isReadOnly ? 'database.unlock' : 'database.lock'),
+            icon: database.isReadOnly ? <LockOpen /> : <Lock />,
+            onSelect: () => toggleReadOnly(database),
+        },
+        createArchiveAction(database),
+        createRemoveAction(database),
+    ]
 
     const listSmartFolderActions = (folder: MemoPage): readonly MemoAction[] => [
         createFavoriteAction(folder),
@@ -178,6 +209,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         createFavoriteAction,
         listMemoActions,
         listFolderActions,
+        listDatabaseActions,
         listSmartFolderActions,
         listTrashActions,
     }

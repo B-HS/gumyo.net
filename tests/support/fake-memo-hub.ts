@@ -14,6 +14,7 @@ import {
     indexSettingsSchema,
 } from '@entities/memo/ask/ask.schema'
 import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
+import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import { type MemoFile, memoFileSchema } from '@entities/memo/file/file.schema'
 import type { MemoHistoryEntry, MemoVersion } from '@entities/memo/history/history.schema'
@@ -31,6 +32,7 @@ import { createAiProvider } from '@tests/support/create-ai-provider'
 import { createMemoFile } from '@tests/support/create-memo-file'
 import { createMemoPage } from '@tests/support/create-memo-page'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
+import { createFakeMemoStructure } from '@tests/support/fake-memo-structure'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 /** A version with the top blocks that the memo had then. */
@@ -59,6 +61,8 @@ type FakeMemoHubOptions = {
     providers?: readonly AiProvider[]
     asks?: readonly FakeAsk[]
     index?: IndexSettings
+    sources?: readonly MemoSource[]
+    views?: readonly MemoView[]
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -107,6 +111,8 @@ export const setUpFakeMemoHub = ({
     providers: firstProviders = [],
     asks: firstAsks = [],
     index: firstIndex = NO_INDEX,
+    sources = [],
+    views = [],
 }: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
@@ -126,11 +132,18 @@ export const setUpFakeMemoHub = ({
         refusal: null,
     }
     const live = setUpFakeEventSource()
+    const structure = createFakeMemoStructure({
+        sources,
+        views,
+        listValues: (propertyId) => [...hub.pages.values()].flatMap(({ values }) => values[propertyId] ?? []),
+    })
     const sent: ({ id: string } & MemoOperation)[] = []
 
     const carryOut = (mutation: { id: string } & MemoOperation) => {
         const { id, ...operation } = mutation
         const changed = applyOperations(hub.pages, [{ id, order: 0, changedAt: new Date().toISOString(), operation }])
+        structure.carryOut(id, operation)
+        if (operation.type === 'page.create' && operation.page.kind === 'database') structure.addDatabase(operation.page.id)
         hub.seq += 1
         hub.pages = new Map([...changed].map(([pageId, page]) => [pageId, page === hub.pages.get(pageId) ? page : { ...page, seq: hub.seq }]))
         sent.push(mutation)
@@ -447,6 +460,17 @@ export const setUpFakeMemoHub = ({
         return createDataResponse({ pageCount: ids.length })
     }
 
+    const convertFolder = (folderId: string) => {
+        structure.addDatabase(folderId)
+        hub.seq += 1
+        const convert = (page: MemoPage): MemoPage => {
+            if (page.id === folderId) return { ...page, kind: 'database', seq: hub.seq }
+            return page.parentId === folderId ? { ...page, sourceId: `${folderId}-source`, seq: hub.seq } : page
+        }
+        hub.pages = new Map([...hub.pages].map(([id, page]) => [id, convert(page)]))
+        return createDataResponse(hub.pages.get(folderId))
+    }
+
     const calls = stubHub(({ path, body, method }) => {
         if (hub.isOffline) throw new TypeError('Failed to fetch')
 
@@ -456,9 +480,12 @@ export const setUpFakeMemoHub = ({
             return createDataResponse({ folders: listed.filter(({ kind }) => kind === 'folder'), recentPages: listed.slice(0, 1) })
         if (pathname === '/api/memo/changes') {
             const cursor = Number(searchParams.get('cursor') ?? 0)
+            const changed = listed.filter(({ seq }) => seq > cursor)
             return createDataResponse({
-                pages: listed.filter(({ seq }) => seq > cursor),
-                deleted: deletedIds.map((id) => ({ entity: 'page', id })),
+                pages: changed,
+                values: Object.fromEntries(changed.map(({ id, values }) => [id, values])),
+                ...structure.listChanges(),
+                deleted: [...deletedIds.map((id) => ({ entity: 'page', id })), ...structure.listDeleted()],
                 nextCursor: `${hub.seq}`,
                 hasMore: false,
             })
@@ -487,6 +514,8 @@ export const setUpFakeMemoHub = ({
             )
         }
 
+        const structured = structure.answer(pathname, method, body)
+        if (structured !== null) return structured
         if (pathname.startsWith(FILES_PATH)) return answerFile(pathname.slice(FILES_PATH.length), method, body, searchParams.get('kind'))
         if (pathname === '/api/memo/link-preview')
             return createDataResponse({ url: searchParams.get('url'), title: '한국의 산', description: '이름과 높이' })
@@ -517,6 +546,8 @@ export const setUpFakeMemoHub = ({
         if (part === undefined && pageId !== '' && method === 'DELETE') return deletePages(({ trashRootId }) => trashRootId === pageId)
         if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
         switch (part) {
+            case 'convert':
+                return convertFolder(pageId)
             case 'publication':
                 return answerPublication(pageId, method, body)
             case 'blocks':
@@ -564,6 +595,7 @@ export const setUpFakeMemoHub = ({
 
     return {
         calls,
+        structure,
         live,
         writeElsewhere,
         sent,

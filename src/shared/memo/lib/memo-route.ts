@@ -14,6 +14,7 @@ export type MemoListView = MemoPagesView | MemoFilesView
 
 /**
  * `page` carries the list that it was opened from, or `null` when the address does not say.
+ * `viewId` and `rowId` say which view of a database is shown and which of its rows is open beside it.
  * `history` is `null` for the memo itself, the id of a version of it, `HISTORY_NOW`, or empty for the list of what was done.
  */
 export type MemoRoute =
@@ -22,7 +23,7 @@ export type MemoRoute =
     | { type: 'asks'; askId: string | null }
     | { type: 'ai-settings' }
     | { type: 'list'; view: MemoListView }
-    | { type: 'page'; pageId: string; view: MemoListView | null; history: string | null }
+    | { type: 'page'; pageId: string; view: MemoListView | null; history: string | null; viewId: string | null; rowId: string | null }
 
 const VIEW_PARAM = 'in'
 const HISTORY_PARAM = 'history'
@@ -37,6 +38,8 @@ const FILE_PARAM = 'file'
 const TAG_PARAM = 'tag'
 const EXCLUDED_PARAM = 'not'
 const ANY_PARAM = 'any'
+const SHOWN_PARAM = 'view'
+const ROW_PARAM = 'row'
 const FOLDER_SEGMENT = 'f'
 const PAGE_SEGMENT = 'p'
 const ID_PATTERN = /^[\w-]{1,64}$/
@@ -112,7 +115,15 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     if (id === undefined) return segment !== undefined && isPlainSegment(segment) ? { type: 'list', view: { type: segment } } : null
     if (!ID_PATTERN.test(id)) return null
     if (segment === FOLDER_SEGMENT) return { type: 'list', view: { type: 'folder', folderId: id } }
-    return segment === PAGE_SEGMENT ? { type: 'page', pageId: id, view: parseView(search), history: parseHistory(search) } : null
+    if (segment !== PAGE_SEGMENT) return null
+    return {
+        type: 'page',
+        pageId: id,
+        view: parseView(search),
+        history: parseHistory(search),
+        viewId: parseId(search.get(SHOWN_PARAM)),
+        rowId: parseId(search.get(ROW_PARAM)),
+    }
 }
 
 export const createListHref = (view: MemoListView) => {
@@ -129,6 +140,13 @@ export const createPageHref = (pageId: string, view: MemoListView, history: stri
         ...(history === null ? [] : [[HISTORY_PARAM, history]]),
     ])}`
 }
+
+/** A database with one of its views, and maybe with a row beside it. It is a page like the others, so links to it are found as well. */
+export const createDatabaseHref = (databaseId: string, viewId: string | null = null, rowId: string | null = null) =>
+    `${APP_PATH}/${PAGE_SEGMENT}/${databaseId}${createQuery([
+        ...(viewId === null ? [] : [[SHOWN_PARAM, viewId]]),
+        ...(rowId === null ? [] : [[ROW_PARAM, rowId]]),
+    ])}`
 
 /** Any id opens a conversation. One that the hub does not know is new. */
 export const createAskHref = (askId: string) => `${ASK_PATH}/${askId}`

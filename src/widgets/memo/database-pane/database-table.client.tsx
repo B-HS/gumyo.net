@@ -1,0 +1,518 @@
+'use client'
+
+import { Plus } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { type ClipboardEvent, type FC, type FocusEvent, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
+import { arrangeProperties, type PropertyInView } from '@entities/memo/database/database-parts'
+import type { MemoProperty, MemoSource, MemoView, PropertyType } from '@entities/memo/database/database.schema'
+import { parseValue } from '@entities/memo/database/parse-value'
+import { isWritten, readRowValue } from '@entities/memo/database/row-value'
+import type { MemoValue } from '@entities/memo/database/value.schema'
+import type { MemoPage } from '@entities/memo/page/page.schema'
+import {
+    createSingleRange,
+    findBounds,
+    findNextCell,
+    getGridStep,
+    type GridCell,
+    type GridRange,
+    type GridShape,
+    isSameCell,
+    isWithinBounds,
+    moveCell,
+} from '@features/memo/database/grid-range'
+import { readGridText, writeGridText } from '@features/memo/database/grid-text'
+import { useMe } from '@features/memo/database/use-me'
+import { type CellChange, useRowCommands } from '@features/memo/database/use-row-commands'
+import { ROW_HEIGHT_PX, useRowWindow } from '@features/memo/database/use-row-window'
+import { useStructureCommands } from '@features/memo/database/use-structure-commands'
+import { useValueText } from '@features/memo/database/use-value-text'
+import { type EditStep, hasEditor, isTextEdited } from '@features/memo/database/value-editor'
+import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
+import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
+import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { ColumnHead } from '@widgets/memo/database-pane/column-head'
+import { RowCheckbox } from '@widgets/memo/database-pane/row-checkbox'
+import { TableCell } from '@widgets/memo/database-pane/table-cell'
+import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+type DatabaseTableProps = {
+    source: MemoSource
+    view: MemoView
+    rows: readonly MemoPage[]
+    /** Nobody changes how the database is made, and the rows only show what they have when it is in the trash. */
+    isLocked: boolean
+    isReadOnly: boolean
+    /** The row that is open beside the table. */
+    openedRowId: string | null
+    chosenRowIds: ReadonlySet<string>
+    getRowHref: (rowId: string) => string
+    listRowActions: (row: MemoPage) => readonly MemoAction[]
+    onRowOpen: (rowId: string) => void
+    onRowsChoose: (rowIds: ReadonlySet<string>) => void
+    onDialogOpen: (dialog: MemoDialog) => void
+}
+
+const CHECKBOX_WIDTH_PX = 36
+const DEFAULT_WIDTH_PX = 160
+const DEFAULT_WIDTHS: Partial<Record<PropertyType, number>> = { title: 260, checkbox: 88, number: 120, date: 150, unique_id: 100 }
+const HEAD_ROWS = 1
+const HEAD_COLUMNS = 1
+const PASTED_ROWS_LIMIT = 500
+const PRIMARY_BUTTON = 0
+const VIEWPORT_SELECTOR = '[data-slot=virtual-scroll-viewport]'
+const HEAD_HEIGHT_PX = 32
+/** Opaque, because the frozen cells lie over the others. */
+const OPENED_ROW_CLASS = '[&>td]:bg-[color-mix(in_oklab,var(--sp-foreground)_8%,var(--sp-background))]'
+
+const getWidth = ({ property, shown }: PropertyInView) => shown.width ?? DEFAULT_WIDTHS[property.type] ?? DEFAULT_WIDTH_PX
+
+/** What an input method calls a key that it takes for itself. */
+const COMPOSED_KEY = 'Process'
+
+const isTyped = ({ key, ctrlKey, metaKey, altKey }: KeyboardEvent) =>
+    (key === COMPOSED_KEY || [...key].length === 1) && !ctrlKey && !metaKey && !altKey
+
+/**
+ * The rows of a source as a table that is used like a spreadsheet: the arrow keys move, Enter and typing change, Shift chooses several cells,
+ * and what is copied goes to other spreadsheets and comes from them. Only the rows near the screen are drawn.
+ */
+export const DatabaseTable: FC<DatabaseTableProps> = ({
+    source,
+    view,
+    rows,
+    isLocked,
+    isReadOnly,
+    openedRowId,
+    chosenRowIds,
+    getRowHref,
+    listRowActions,
+    onRowOpen,
+    onRowsChoose,
+    onDialogOpen,
+}) => {
+    const bodyRef = useRef<HTMLTableSectionElement>(null)
+    const isPressedRef = useRef(false)
+    const [range, setRange] = useState<GridRange | null>(null)
+    const [hasFocus, setHasFocus] = useState(false)
+    const [editing, setEditing] = useState<{ cell: GridCell; text: string | null } | null>(null)
+    const [fillTo, setFillTo] = useState<number | null>(null)
+    const [draggedWidth, setDraggedWidth] = useState<{ propertyId: string; width: number } | null>(null)
+
+    const t = useTranslations('memo')
+    const me = useMe()
+    const getName = usePageName()
+    const { writeCell } = useValueText()
+    const { createRow, changeCell, changeCells } = useRowCommands()
+    const { changeViewConfig, duplicateProperty, removeProperty } = useStructureCommands()
+    const { start, end } = useRowWindow(bodyRef, rows.length)
+
+    const arranged = arrangeProperties(source, view)
+    const columns = arranged.filter(({ shown }) => shown.isVisible)
+    const properties = columns.map(({ property }) => property)
+    const shape: GridShape = { rowIds: rows.map(({ id }) => id), propertyIds: properties.map(({ id }) => id) }
+    const bounds = range === null ? null : findBounds(shape, range)
+    const active = bounds === null ? null : (range?.to ?? null)
+    const filledBounds = bounds === null || fillTo === null ? bounds : { ...bounds, bottom: Math.max(bounds.bottom, fillTo) }
+    const firstCell: GridCell | null = rows[0] && properties[0] ? { rowId: rows[0].id, propertyId: properties[0].id } : null
+    const tabStop = active ?? firstCell
+    const widths = columns.map((column) => (draggedWidth?.propertyId === column.property.id ? draggedWidth.width : getWidth(column)))
+    const tableWidth = widths.reduce((sum, width) => sum + width, CHECKBOX_WIDTH_PX)
+
+    const findRow = (rowId: string) => rows.find(({ id }) => id === rowId)
+    const findProperty = (propertyId: string) => properties.find(({ id }) => id === propertyId)
+
+    /** Brings a row near enough to be drawn. The cell itself goes on from there. */
+    const revealRow = (rowId: string) => {
+        const viewport = bodyRef.current?.closest(VIEWPORT_SELECTOR)
+        const index = shape.rowIds.indexOf(rowId)
+        if (!viewport || index < 0 || (index >= start && index < end)) return
+        viewport.scrollTo({ top: Math.max(0, index * ROW_HEIGHT_PX - viewport.clientHeight / 2 + HEAD_HEIGHT_PX) })
+    }
+
+    const chooseRange = (next: GridRange) => {
+        revealRow(next.to.rowId)
+        setHasFocus(true)
+        setRange(next)
+    }
+
+    const save = (cell: GridCell, value: MemoValue | null) => {
+        const page = findRow(cell.rowId)
+        const property = findProperty(cell.propertyId)
+        if (page !== undefined && property !== undefined) changeCell(page, property, value)
+    }
+
+    /** What a press or a key does with a cell that has nothing to open. Returns whether there was something to do. */
+    const toggle = (cell: GridCell) => {
+        const page = findRow(cell.rowId)
+        const property = findProperty(cell.propertyId)
+        if (isReadOnly || page === undefined || property === undefined) return false
+        const value = readRowValue(page, property)
+        if (property.type === 'checkbox') {
+            changeCell(page, property, value === null ? { checkbox: true } : null)
+            return true
+        }
+        if (property.type !== 'person' || me === null) return false
+        changeCell(page, property, value === null ? { person: [me] } : null)
+        return true
+    }
+
+    const edit = (cell: GridCell, text: string | null = null) => {
+        const property = findProperty(cell.propertyId)
+        if (isReadOnly || property === undefined || !hasEditor(property)) return
+        setRange(createSingleRange(cell))
+        setHasFocus(true)
+        setEditing({ cell, text })
+    }
+
+    const handleEditEnd = (cell: GridCell, step: EditStep) => {
+        setEditing(null)
+        setHasFocus(true)
+        if (step === 'stay') return
+        const next = step === 'down' ? moveCell(shape, cell, { rows: 1, columns: 0 }) : findNextCell(shape, cell, step === 'next' ? 1 : -1)
+        if (next !== null) chooseRange(createSingleRange(next))
+    }
+
+    const listChosenCells = () => {
+        if (bounds === null) return []
+        return rows
+            .slice(bounds.top, bounds.bottom + 1)
+            .flatMap((page) => properties.slice(bounds.start, bounds.end + 1).map((property) => ({ page, property })))
+    }
+
+    const clearCells = () =>
+        changeCells(
+            listChosenCells()
+                .filter(({ property }) => isWritten(property))
+                .map((cell) => ({ ...cell, value: null })),
+        )
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+        if (!(event.target instanceof HTMLTableCellElement) || editing !== null) return
+        const cell = active ?? firstCell
+        if (cell === null) return
+
+        const step = getGridStep(event.key, event.metaKey || event.ctrlKey)
+        if (step !== null) {
+            event.preventDefault()
+            const to = active === null ? cell : moveCell(shape, cell, step)
+            chooseRange(event.shiftKey && range !== null ? { ...range, to } : createSingleRange(to))
+            return
+        }
+        const hasModifier = event.metaKey || event.ctrlKey
+        if (event.key === 'Enter' && hasModifier) {
+            event.preventDefault()
+            onRowOpen(cell.rowId)
+            return
+        }
+        if (event.key === 'a' && hasModifier && firstCell !== null) {
+            event.preventDefault()
+            const [lastRow, lastProperty] = [rows.at(-1), properties.at(-1)]
+            if (lastRow && lastProperty) setRange({ from: { rowId: lastRow.id, propertyId: lastProperty.id }, to: firstCell })
+            return
+        }
+        if (event.key === 'Escape' && range !== null && !isSameCell(range.from, range.to)) {
+            event.preventDefault()
+            setRange(createSingleRange(cell))
+            return
+        }
+        if (isReadOnly) return
+        if (event.key === 'Enter' || event.key === 'F2' || event.key === ' ') {
+            event.preventDefault()
+            if (!toggle(cell)) edit(cell)
+            return
+        }
+        if (event.key === 'Delete' || event.key === 'Backspace') {
+            event.preventDefault()
+            clearCells()
+            return
+        }
+        const property = findProperty(cell.propertyId)
+        if (!isTyped(event) || property === undefined || property.type === 'date' || property.type === 'files') return
+        /** The field has the focus before the key arrives, so that a syllable of Hangul or kana begins in it. */
+        flushSync(() => edit(cell, ''))
+    }
+
+    const handleCopy = (event: ClipboardEvent<HTMLElement>) => {
+        if (bounds === null || editing !== null) return
+        const lines = rows
+            .slice(bounds.top, bounds.bottom + 1)
+            .map((page) => properties.slice(bounds.start, bounds.end + 1).map((property) => writeCell(page, property)))
+        event.preventDefault()
+        event.clipboardData.setData('text/plain', writeGridText(lines))
+        if (event.type === 'cut' && !isReadOnly) clearCells()
+    }
+
+    const readPasted = (page: MemoPage, lineIndex: number, lines: readonly (readonly string[])[]): readonly CellChange[] => {
+        if (bounds === null) return []
+        const cells = lines[lineIndex % lines.length] ?? []
+        const isRepeated = lines.length === 1 && cells.length === 1
+        const width = isRepeated ? bounds.end - bounds.start + 1 : cells.length
+        return properties.slice(bounds.start, bounds.start + width).flatMap((property, index) => {
+            const text = cells[isRepeated ? 0 : index] ?? ''
+            const value = property.type === 'title' ? { text } : parseValue(property, text)
+            return value === undefined || !isWritten(property) ? [] : [{ page, property, value }]
+        })
+    }
+
+    /** One pasted cell fills everything that is chosen. More lines than there are rows make new ones. */
+    const handlePaste = (event: ClipboardEvent<HTMLElement>) => {
+        if (bounds === null || editing !== null || isReadOnly) return
+        const lines = readGridText(event.clipboardData.getData('text/plain')).slice(0, PASTED_ROWS_LIMIT)
+        if (lines.length === 0) return
+        event.preventDefault()
+        const count = lines.length === 1 ? bounds.bottom - bounds.top + 1 : lines.length
+        const targets = rows.slice(bounds.top, bounds.top + count)
+        changeCells(targets.flatMap((page, index) => readPasted(page, index, lines)))
+        lines.slice(targets.length, count).forEach((cells) => {
+            const parsed = properties.slice(bounds.start, bounds.start + cells.length).map((property, index) => {
+                const text = cells[index] ?? ''
+                return { property, text, value: isWritten(property) ? parseValue(property, text) : undefined }
+            })
+            const title = parsed.find(({ property }) => property.type === 'title')?.text ?? ''
+            createRow(source, Object.fromEntries(parsed.flatMap(({ property, value }) => (value === undefined ? [] : [[property.id, value]]))), title)
+        })
+    }
+
+    const handleCellPress = (event: PointerEvent<HTMLElement>, cell: GridCell) => {
+        if (event.button !== PRIMARY_BUTTON || editing !== null) return
+        const isAgain = active !== null && isSameCell(active, cell)
+        isPressedRef.current = event.pointerType === 'mouse'
+        chooseRange(event.shiftKey && range !== null ? { ...range, to: cell } : createSingleRange(cell))
+        const property = findProperty(cell.propertyId)
+        const isOnLink = event.target instanceof Element && event.target.closest('a') !== null
+        if (event.shiftKey || isOnLink || property === undefined) return
+        if (property.type === 'checkbox') toggle(cell)
+        else if (isAgain && !isTextEdited(property) && !toggle(cell)) edit(cell)
+    }
+
+    const handleCellReach = (cell: GridCell) => {
+        if (!isPressedRef.current || range === null || isSameCell(range.to, cell)) return
+        setRange({ ...range, to: cell })
+    }
+
+    /** Draws the chosen cells on over the rows below, as spreadsheets do. */
+    const handleFillStart = (event: PointerEvent<HTMLElement>) => {
+        event.preventDefault()
+        event.stopPropagation()
+        if (bounds === null) return
+        const { bottom, top } = bounds
+        const height = bottom - top + 1
+        const drag = { to: bottom }
+
+        const handleMove = ({ clientX, clientY }: globalThis.PointerEvent) => {
+            const rowId = document.elementFromPoint(clientX, clientY)?.closest('[data-row-id]')?.getAttribute('data-row-id') ?? ''
+            const index = shape.rowIds.indexOf(rowId)
+            if (index < 0) return
+            drag.to = Math.max(index, bottom)
+            setFillTo(drag.to)
+        }
+        const handleEnd = () => {
+            window.removeEventListener('pointermove', handleMove)
+            setFillTo(null)
+            changeCells(
+                rows.slice(bottom + 1, drag.to + 1).flatMap((page, index) => {
+                    const from = rows[top + (index % height)]
+                    if (from === undefined) return []
+                    return properties
+                        .slice(bounds.start, bounds.end + 1)
+                        .filter(isWritten)
+                        .map((property) => ({ page, property, value: readRowValue(from, property) }))
+                }),
+            )
+        }
+        window.addEventListener('pointermove', handleMove)
+        window.addEventListener('pointerup', handleEnd, { once: true })
+    }
+
+    const handleBlur = (event: FocusEvent<HTMLElement>) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false)
+    }
+
+    const saveColumns = (next: readonly PropertyInView[]) => changeViewConfig(view, { properties: next.map(({ shown }) => shown) })
+
+    const changeShown = (propertyId: string, changes: Partial<PropertyInView['shown']>) =>
+        saveColumns(arranged.map((column) => (column.property.id === propertyId ? { ...column, shown: { ...column.shown, ...changes } } : column)))
+
+    const moveColumn = (column: PropertyInView, step: 1 | -1) => {
+        const neighbor = columns[columns.indexOf(column) + step]
+        if (neighbor === undefined) return
+        saveColumns(
+            arranged.map((other) => {
+                if (other === column) return neighbor
+                return other === neighbor ? column : other
+            }),
+        )
+    }
+
+    const handleAdd = () => {
+        const id = createRow(source)
+        const [property] = properties
+        if (property === undefined) return
+        const cell = { rowId: id, propertyId: property.id }
+        setRange(createSingleRange(cell))
+        setHasFocus(true)
+        setEditing(property.type === 'title' ? { cell, text: null } : null)
+    }
+
+    const toggleRow = (rowId: string) => {
+        const next = new Set(chosenRowIds)
+        if (!next.delete(rowId)) next.add(rowId)
+        onRowsChoose(next)
+    }
+
+    useEffect(() => {
+        const release = () => {
+            isPressedRef.current = false
+        }
+        window.addEventListener('pointerup', release)
+        window.addEventListener('pointercancel', release)
+        return () => {
+            window.removeEventListener('pointerup', release)
+            window.removeEventListener('pointercancel', release)
+        }
+    }, [])
+
+    const renderCell = (page: MemoPage, rowIndex: number, property: MemoProperty, columnIndex: number) => {
+        const cell = { rowId: page.id, propertyId: property.id }
+        const isActive = active !== null && isSameCell(active, cell)
+        return (
+            <TableCell
+                key={property.id}
+                page={page}
+                property={property}
+                href={getRowHref(page.id)}
+                columnIndex={columnIndex + HEAD_COLUMNS + 1}
+                isActive={isActive}
+                isChosen={isWithinBounds(filledBounds, rowIndex, columnIndex)}
+                isTabStop={tabStop !== null && isSameCell(tabStop, cell)}
+                shouldFocus={hasFocus}
+                editingText={editing !== null && isSameCell(editing.cell, cell) ? editing.text : undefined}
+                isLocked={isLocked}
+                isFrozen={columnIndex === 0}
+                hasFillHandle={!isReadOnly && bounds !== null && fillTo === null && rowIndex === bounds.bottom && columnIndex === bounds.end}
+                onPress={(event) => handleCellPress(event, cell)}
+                onReach={() => handleCellReach(cell)}
+                onDoublePress={() => edit(cell)}
+                onFillStart={handleFillStart}
+                onSave={(value) => save(cell, value)}
+                onEditEnd={(step) => handleEditEnd(cell, step)}
+            />
+        )
+    }
+
+    return (
+        <VirtualScroll
+            orientation='both'
+            enableDragSwipe={false}
+            enableWheelHorizontal={false}
+            className='isolate flex min-w-0 flex-1 flex-col md:min-h-0'
+            viewportClassName='relative flex-1 focus-visible:-outline-offset-1 md:min-h-0'>
+            <div className='flex w-max min-w-full flex-col'>
+                <table
+                    role='grid'
+                    aria-label={t('database.table')}
+                    aria-rowcount={rows.length + HEAD_ROWS}
+                    aria-colcount={columns.length + HEAD_COLUMNS}
+                    aria-multiselectable='true'
+                    aria-readonly={isReadOnly}
+                    onKeyDown={handleKeyDown}
+                    onCopy={handleCopy}
+                    onCut={handleCopy}
+                    onPaste={handlePaste}
+                    onBlur={handleBlur}
+                    style={{ width: tableWidth }}
+                    className='table-fixed border-separate border-spacing-0 text-xs'>
+                    <colgroup>
+                        <col style={{ width: CHECKBOX_WIDTH_PX }} />
+                        {columns.map(({ property }, index) => (
+                            <col key={property.id} style={{ width: widths[index] }} />
+                        ))}
+                    </colgroup>
+                    <thead className='md:sticky md:top-0 md:z-20'>
+                        <tr aria-rowindex={1}>
+                            <th
+                                scope='col'
+                                aria-colindex={1}
+                                className='h-8 border-e border-b border-border bg-[color-mix(in_oklab,var(--sp-muted)_45%,var(--sp-background))] p-0 md:sticky md:start-0 md:z-20'>
+                                <RowCheckbox
+                                    label={t('database.chooseAll')}
+                                    checked={rows.length > 0 && chosenRowIds.size === rows.length ? true : chosenRowIds.size > 0 && 'indeterminate'}
+                                    isDisabled={isReadOnly || rows.length === 0}
+                                    onToggle={() => onRowsChoose(new Set(chosenRowIds.size === rows.length ? [] : shape.rowIds))}
+                                />
+                            </th>
+                            {columns.map((column, index) => (
+                                <ColumnHead
+                                    key={column.property.id}
+                                    property={column.property}
+                                    columnIndex={index + HEAD_COLUMNS + 1}
+                                    width={widths[index] ?? DEFAULT_WIDTH_PX}
+                                    isFrozen={index === 0}
+                                    isLocked={isLocked}
+                                    canMoveBack={index > 0}
+                                    canMoveOn={index < columns.length - 1}
+                                    onEdit={() => onDialogOpen({ type: 'property', source, property: column.property, view })}
+                                    onMove={(step) => moveColumn(column, step)}
+                                    onHide={() => changeShown(column.property.id, { isVisible: false })}
+                                    onDuplicate={() => void duplicateProperty(column.property.id)}
+                                    onRemove={() => void removeProperty(column.property)}
+                                    onWidthChange={(width) => setDraggedWidth({ propertyId: column.property.id, width })}
+                                    onWidthSave={(width) => {
+                                        setDraggedWidth(null)
+                                        changeShown(column.property.id, { width })
+                                    }}
+                                />
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody ref={bodyRef}>
+                        {start > 0 ? (
+                            <tr aria-hidden='true'>
+                                <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: start * ROW_HEIGHT_PX }} className='p-0' />
+                            </tr>
+                        ) : null}
+                        {rows.slice(start, end).map((page, index) => (
+                            <ActionContextMenu key={page.id} actions={listRowActions(page)}>
+                                <tr
+                                    data-row-id={page.id}
+                                    aria-rowindex={start + index + HEAD_ROWS + 1}
+                                    className={page.id === openedRowId ? OPENED_ROW_CLASS : 'group/row'}>
+                                    <td
+                                        role='gridcell'
+                                        aria-colindex={1}
+                                        className='h-9 border-e border-b border-border bg-background p-0 md:sticky md:start-0 md:z-10'>
+                                        <RowCheckbox
+                                            label={t('database.chooseRow', { name: getName(page) })}
+                                            checked={chosenRowIds.has(page.id)}
+                                            isDisabled={isReadOnly}
+                                            onToggle={() => toggleRow(page.id)}
+                                        />
+                                    </td>
+                                    {properties.map((property, columnIndex) => renderCell(page, start + index, property, columnIndex))}
+                                </tr>
+                            </ActionContextMenu>
+                        ))}
+                        {end < rows.length ? (
+                            <tr aria-hidden='true'>
+                                <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: (rows.length - end) * ROW_HEIGHT_PX }} className='p-0' />
+                            </tr>
+                        ) : null}
+                    </tbody>
+                </table>
+                {isReadOnly ? null : (
+                    <button
+                        type='button'
+                        onClick={handleAdd}
+                        style={{ width: tableWidth }}
+                        className='flex h-9 max-w-full items-center gap-2 border-b border-border px-3 text-xs text-muted-foreground transition-colors outline-none hover:bg-muted/40 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
+                        <Plus aria-hidden='true' className='size-3.5' />
+                        {t('database.addRow')}
+                    </button>
+                )}
+            </div>
+        </VirtualScroll>
+    )
+}

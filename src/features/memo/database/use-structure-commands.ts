@@ -1,0 +1,121 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
+import {
+    databaseApi,
+    type NewOption,
+    type NewProperty,
+    type NewView,
+    type OptionChanges,
+    type PropertyChanges,
+} from '@entities/memo/database/database.api'
+import { createPositionAfter } from '@entities/memo/page/page-position'
+import { listViews } from '@entities/memo/database/database-parts'
+import type { MemoProperty, MemoSource, MemoView, MemoViewConfig, PropertyType, PropertyVisibility } from '@entities/memo/database/database.schema'
+import type { MemoStructure } from '@entities/memo/sync/memo-database'
+import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { getErrorMessage } from '@shared/api/api-error'
+
+/**
+ * What the user can do with how a database is made. Properties and options need a connection, because two devices that change them apart would
+ * give the values another meaning. Each of these resolves to `null` when it did not work. How a view looks can change without a connection.
+ */
+export const useStructureCommands = () => {
+    const store = useMemoStore()
+    const t = useTranslations('memo')
+
+    const run = async <Result>(request: () => Promise<Result>, getStructure: (result: Result) => Partial<MemoStructure>) => {
+        try {
+            const result = await request()
+            await store.receiveStructure(getStructure(result))
+            return result
+        } catch (error) {
+            toast.error(
+                getErrorMessage(
+                    error,
+                    {
+                        NETWORK: t('database.needsConnection'),
+                        MEMO_NAME_TAKEN: t('database.nameTaken'),
+                        MEMO_LIMIT_REACHED: t('database.limit'),
+                        MEMO_PAGE_READ_ONLY: t('database.locked'),
+                        MEMO_LAST_VIEW: t('database.lastView'),
+                        MEMO_LAST_SOURCE: t('database.lastSource'),
+                        MEMO_FOLDER_HAS_FOLDERS: t('database.folderHasFolders'),
+                        MEMO_ROWS_ARE_PAGES: t('database.folderHasFolders'),
+                    },
+                    t('database.failed'),
+                ),
+            )
+            return null
+        }
+    }
+
+    const runForSource = (request: () => Promise<MemoSource>) => run(request, (source) => ({ sources: [source] }))
+
+    const changeView = ({ id: viewId }: Pick<MemoView, 'id'>, changes: Partial<Pick<MemoView, 'name' | 'type' | 'config' | 'position'>>) =>
+        store.change({ type: 'view.update', viewId, changes })
+
+    return {
+        addSource: (databaseId: string, title: string) => runForSource(() => databaseApi.addSource(databaseId, title)),
+        renameSource: (id: string, title: string) => runForSource(() => databaseApi.changeSource(id, { title })),
+        /** The rows go to the trash with it, and come back with it. */
+        trashSource: (id: string) => runForSource(() => databaseApi.trashSource(id)),
+        restoreSource: (id: string) => runForSource(() => databaseApi.restoreSource(id)),
+        /** How the pages of the rows show a property. */
+        changeVisibility: ({ id, settings }: MemoSource, propertyId: string, visibility: PropertyVisibility) =>
+            runForSource(() => databaseApi.changeSource(id, { settings: { ...settings, layout: { ...settings.layout, [propertyId]: visibility } } })),
+        addProperty: (sourceId: string, property: NewProperty) => runForSource(() => databaseApi.addProperty(sourceId, property)),
+        changeProperty: (id: string, changes: PropertyChanges) => runForSource(() => databaseApi.changeProperty(id, changes)),
+        tryType: (id: string, type: PropertyType) =>
+            run(
+                () => databaseApi.tryType(id, type),
+                () => ({}),
+            ),
+        changeType: (id: string, type: PropertyType) => runForSource(() => databaseApi.changeType(id, type)),
+        duplicateProperty: (id: string) => runForSource(() => databaseApi.duplicateProperty(id)),
+        removeProperty: async ({ id, name }: MemoProperty) => {
+            const source = await runForSource(() => databaseApi.removeProperty(id))
+            if (source !== null)
+                toast(t('database.propertyRemoved', { name }), {
+                    action: { label: t('undo'), onClick: () => void runForSource(() => databaseApi.restoreProperty(id)) },
+                })
+            return source
+        },
+        restoreProperty: (id: string) => runForSource(() => databaseApi.restoreProperty(id)),
+        addOption: (propertyId: string, option: NewOption) => runForSource(() => databaseApi.addOption(propertyId, option)),
+        changeOption: (id: string, changes: OptionChanges) => runForSource(() => databaseApi.changeOption(id, changes)),
+        removeOption: (id: string) => runForSource(() => databaseApi.removeOption(id)),
+        addView: (view: Omit<NewView, 'id'>) =>
+            run(
+                () => databaseApi.addView({ id: crypto.randomUUID(), ...view }),
+                (added) => ({ views: [added] }),
+            ),
+        duplicateView: (id: string) =>
+            run(
+                () => databaseApi.duplicateView(id),
+                (copy) => ({ views: [copy] }),
+            ),
+        removeView: (id: string) =>
+            run(
+                async () => {
+                    await databaseApi.removeView(id)
+                    return true
+                },
+                () => ({ deletedViewIds: [id] }),
+            ),
+        changeView,
+        /** The hub replaces the whole configuration, so what does not change goes along. */
+        changeViewConfig: (view: MemoView, changes: Partial<MemoViewConfig>) => changeView(view, { config: { ...view.config, ...changes } }),
+        moveViewToEnd: (view: MemoView) => {
+            const { views, sources } = store.getState()
+            const last = listViews(views, sources, view.pageId).at(-1)
+            changeView(view, { position: createPositionAfter(last?.position ?? null) })
+        },
+        convertFolder: (folderId: string) =>
+            run(
+                () => databaseApi.convertFolder(folderId),
+                () => ({}),
+            ),
+    }
+}

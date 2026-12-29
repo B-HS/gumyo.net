@@ -1,11 +1,25 @@
 'use client'
 
-import { Archive, FileText, Folder, FolderPlus, Globe, Hash, Paperclip, Search, SlidersHorizontal, Sparkles, Star, Trash2 } from 'lucide-react'
+import {
+    Archive,
+    FileText,
+    Folder,
+    FolderPlus,
+    Globe,
+    Hash,
+    Paperclip,
+    Search,
+    SlidersHorizontal,
+    Sparkles,
+    Star,
+    Table2,
+    Trash2,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
-import type { MemoPage } from '@entities/memo/page/page.schema'
-import { countPagesByFolder, createFolderRows, groupFoldersByParent, listSmartFolders } from '@entities/memo/page/page-tree'
+import { getPageHref } from '@entities/memo/page/page-href'
+import { countPagesByFolder, createFolderRows, groupPlacesByParent, isDatabase, listSmartFolders } from '@entities/memo/page/page-tree'
 import { countTaggedPages, listTags } from '@entities/memo/tag/tag-list'
 import { SidebarNavLink } from '@features/app-shell/sidebar-nav-link'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
@@ -18,7 +32,7 @@ import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { NavGroup } from '@features/memo/nav-group/nav-group'
 import { useSmartCounts } from '@features/memo/smart-folder/use-smart-counts'
 import { ASK_PATH } from '@shared/memo/constants/site'
-import { createListHref, createPageHref, createTagView, isSameView, type MemoListView, type MemoPagesView } from '@shared/memo/lib/memo-route'
+import { createListHref, createTagView, isSameView, type MemoListView, type MemoPagesView } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { ShortcutKbd } from '@shared/ui/shortcut-kbd'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
@@ -27,6 +41,8 @@ import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 type MemoNavProps = {
     /** `null` on the screen of a phone that shows only the folders. */
     view: MemoListView | null
+    /** The database that is open, or the one of the row that is open. */
+    databaseId: string | null
     isAsking: boolean
     onDialogOpen: (dialog: MemoDialog) => void
 }
@@ -39,22 +55,19 @@ const TRASH_VIEW: MemoPagesView = { type: 'trash' }
 const ALL_TAGS_VIEW: MemoListView = { type: 'tags', names: [], excluded: [], isAny: false }
 const TAG_LIMIT = 6
 
-const getHref = (page: MemoPage) =>
-    page.kind === 'page' ? createPageHref(page.id, { type: 'all' }) : createListHref({ type: 'folder', folderId: page.id })
-
-export const MemoNav: FC<MemoNavProps> = ({ view, isAsking, onDialogOpen }) => {
+export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialogOpen }) => {
     const t = useTranslations('memo')
     const { isCollapsed } = useAppSidebar()
     const { pages } = useMemoState()
     const { isOpen, toggle } = useOpenFolders()
-    const { listFolderActions, listSmartFolderActions, listTagActions } = usePageActions(onDialogOpen)
+    const { listFolderActions, listDatabaseActions, listSmartFolderActions, listTagActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
 
     const tags = listTags(pages)
     const smartFolders = listSmartFolders(pages)
     const smartCounts = useSmartCounts(smartFolders)
     const favorites = listFavorites(pages)
-    const rows = createFolderRows(groupFoldersByParent(pages), (folderId) => !isCollapsed && isOpen(folderId))
+    const rows = createFolderRows(groupPlacesByParent(pages), (folderId) => !isCollapsed && isOpen(folderId))
     const archivedCount = listPages(pages, ARCHIVE_VIEW).length
     const publishedCount = listPages(pages, PUBLICATIONS_VIEW).length
     const isActive = (other: MemoListView) => view !== null && isSameView(view, other)
@@ -95,7 +108,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, isAsking, onDialogOpen }) => {
             {favorites.length > 0 ? (
                 <NavGroup label={t('favorites')} isLabelHidden={isCollapsed}>
                     {favorites.map((page) => (
-                        <SidebarNavLink key={page.id} href={getHref(page)} label={getName(page)} icon={<Star />} linkComponent={MemoLink} />
+                        <SidebarNavLink key={page.id} href={getPageHref(page)} label={getName(page)} icon={<Star />} linkComponent={MemoLink} />
                     ))}
                 </NavGroup>
             ) : null}
@@ -103,18 +116,26 @@ export const MemoNav: FC<MemoNavProps> = ({ view, isAsking, onDialogOpen }) => {
                 label={t('folders')}
                 isLabelHidden={isCollapsed}
                 end={
-                    <BarIconButton label={t('createFolder')} line='none' onClick={() => onDialogOpen({ type: 'create-folder', parentId: null })}>
-                        <FolderPlus aria-hidden='true' />
-                    </BarIconButton>
+                    <>
+                        <BarIconButton
+                            label={t('database.create')}
+                            line='none'
+                            onClick={() => onDialogOpen({ type: 'create-database', parentId: null })}>
+                            <Table2 aria-hidden='true' />
+                        </BarIconButton>
+                        <BarIconButton label={t('createFolder')} line='none' onClick={() => onDialogOpen({ type: 'create-folder', parentId: null })}>
+                            <FolderPlus aria-hidden='true' />
+                        </BarIconButton>
+                    </>
                 }>
                 {isCollapsed ? (
                     rows.map(({ folder }) => (
                         <SidebarNavLink
                             key={folder.id}
-                            href={getHref(folder)}
+                            href={getPageHref(folder)}
                             label={getName(folder)}
-                            icon={<Folder />}
-                            isActive={isActive({ type: 'folder', folderId: folder.id })}
+                            icon={isDatabase(folder) ? <Table2 /> : <Folder />}
+                            isActive={folder.id === databaseId || (databaseId === null && isActive({ type: 'folder', folderId: folder.id }))}
                             linkComponent={MemoLink}
                         />
                     ))
@@ -123,10 +144,14 @@ export const MemoNav: FC<MemoNavProps> = ({ view, isAsking, onDialogOpen }) => {
                         label={t('folders')}
                         rows={rows}
                         counts={countPagesByFolder(pages)}
-                        selectedId={view?.type === 'folder' ? view.folderId : null}
+                        selectedId={databaseId ?? (view?.type === 'folder' ? view.folderId : null)}
                         getName={getName}
-                        getHref={getHref}
-                        renderMenu={(folder, row) => <ActionContextMenu actions={listFolderActions(folder)}>{row}</ActionContextMenu>}
+                        getHref={getPageHref}
+                        renderMenu={(place, row) => (
+                            <ActionContextMenu actions={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>
+                                {row}
+                            </ActionContextMenu>
+                        )}
                         onToggle={toggle}
                     />
                 )}
@@ -137,7 +162,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, isAsking, onDialogOpen }) => {
                         <ActionContextMenu key={folder.id} actions={listSmartFolderActions(folder)}>
                             <div>
                                 <SidebarNavLink
-                                    href={getHref(folder)}
+                                    href={getPageHref(folder)}
                                     label={getName(folder)}
                                     icon={<SlidersHorizontal />}
                                     trailing={smartCounts[index]}

@@ -10,6 +10,8 @@ export const usePageName = () => {
 
     return (page: MemoPage) => {
         if (isNotesFolder(page)) return t('notesFolder')
-        return page.title.trim() || t(page.kind === 'page' ? 'nameless' : 'namelessFolder')
+        if (page.title.trim() !== '') return page.title.trim()
+        if (page.kind === 'database') return t('database.nameless')
+        return t(page.kind === 'page' ? 'nameless' : 'namelessFolder')
     }
 }

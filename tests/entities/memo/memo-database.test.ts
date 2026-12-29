@@ -6,6 +6,7 @@ import type { MemoDatabase } from '@entities/memo/sync/memo-database'
 import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-database'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 import { createMemoPage } from '@tests/support/create-memo-page'
+import { createMemoSource, createMemoView } from '@tests/support/create-memo-source'
 
 const createQueued = (id: string, order: number): QueuedOperation => ({
     id,
@@ -32,8 +33,28 @@ describe.each(databases)('a database in %s', (_, open) => {
     test('begins empty', async () => {
         const database = await open()
 
-        expect(await database.readAll()).toEqual({ pages: [], queue: [], cursor: null, settings: null })
+        expect(await database.readAll()).toEqual({ pages: [], sources: [], views: [], queue: [], cursor: null, settings: null })
         expect(await database.readProgress()).toEqual({ queue: [], cursor: null })
+    })
+
+    test('keeps how databases are made, and forgets what the hub has deleted', async () => {
+        const database = await open()
+        const source = createMemoSource({ id: 'source', databaseId: 'tasks' })
+        const views = ['first', 'second'].map((id) => createMemoView({ id, pageId: 'tasks', sourceId: 'source' }))
+        await database.commitStructure({ sources: [source], views, deletedSourceIds: [], deletedViewIds: [] })
+        await database.commit({
+            pages: [],
+            deletedPageIds: [],
+            cursor: '3',
+            doneIds: [],
+            sources: [{ ...source, title: '일' }],
+            deletedViewIds: ['first'],
+        })
+
+        const stored = await database.readAll()
+        expect(stored.sources.map(({ title }) => title)).toEqual(['일'])
+        expect(stored.views.map(({ id }) => id)).toEqual(['second'])
+        expect(stored.cursor).toBe('3')
     })
 
     test('returns the waiting changes in their order', async () => {

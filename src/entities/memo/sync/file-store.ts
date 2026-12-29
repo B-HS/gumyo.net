@@ -83,6 +83,8 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
     const unstored = new Map<string, StoredFile>()
     const refusals = new Map<string, string>()
     const attempts = new Map<string, number>()
+    /** Those that somebody waits for, with what tells them whether the hub has the file. */
+    const arrivals = new Map<string, (isThere: boolean) => void>()
     const read = createTaskQueue(READING_LIMIT)
     const store: {
         waitingIds: readonly string[]
@@ -103,9 +105,19 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
         session.listeners.forEach((listener) => listener())
     }
 
+    const settleArrivals = () => {
+        arrivals.forEach((settle, id) => {
+            const isRefused = refusals.has(id)
+            if (store.waitingIds.includes(id) && !isRefused) return
+            arrivals.delete(id)
+            settle(!isRefused)
+        })
+    }
+
     const readWaiting = async () => {
         const ids = await withDatabase((database) => database.listWaitingFileIds())
         store.waitingIds = [...new Set([...ids, ...unstored.keys()])]
+        settleArrivals()
         onWaitingChange()
     }
 
@@ -187,6 +199,7 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
     const refuse = (id: string, code: string) => {
         refusals.set(id, code)
         show(id, { status: 'refused', refusal: code, percent: 0 })
+        settleArrivals()
     }
 
     /** Returns whether the next files can go on. */
@@ -293,6 +306,12 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
             void sendAll()
             return added.map(({ id, info }) => ({ id, info }))
         },
+        /** Resolves to `true` as soon as the hub has the file, and to `false` when it does not take it. */
+        waitForArrival: (id: string) =>
+            new Promise<boolean>((resolve) => {
+                arrivals.set(id, resolve)
+                settleArrivals()
+            }),
         getFile: (id: string) => sessions.get(id)?.state ?? INITIAL_FILE,
         /** Reads the file when the first one listens, and keeps it for a while after the last one left. */
         subscribe: (id: string, listener: () => void) => {

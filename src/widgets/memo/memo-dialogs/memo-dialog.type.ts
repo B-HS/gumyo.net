@@ -1,5 +1,6 @@
 import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
 import type { Ask } from '@entities/memo/ask/ask.schema'
+import type { MemoProperty, MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoFile } from '@entities/memo/file/file.schema'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import type { MemoVersion } from '@entities/memo/history/history.schema'
@@ -14,6 +15,12 @@ export type MemoDialog =
     | { type: 'create-folder'; parentId: string | null }
     | { type: 'rename-folder'; folder: MemoPage }
     | { type: 'move'; page: MemoPage }
+    | { type: 'create-database'; parentId: string | null }
+    | { type: 'convert-folder'; folder: MemoPage }
+    /** `null` is for a new property, which `view` then shows. */
+    | { type: 'property'; source: MemoSource; property: MemoProperty | null; view: MemoView | null }
+    | { type: 'rename-view'; view: MemoView; name: string }
+    | { type: 'sources'; database: MemoPage }
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
     | { type: 'publish'; page: MemoPage }

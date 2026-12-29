@@ -8,7 +8,7 @@ export const NavGroup: FC<NavGroupProps> = ({ label, isLabelHidden = false, end,
         {label && !isLabelHidden ? (
             <div className='flex h-7 shrink-0 items-stretch justify-between ps-3.5'>
                 <span className='flex items-center text-2xs leading-normal font-medium text-muted-foreground'>{label}</span>
-                {end}
+                {end ? <div className='flex items-stretch'>{end}</div> : null}
             </div>
         ) : null}
         {children}

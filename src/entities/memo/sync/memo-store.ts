@@ -1,4 +1,5 @@
 import type { BodyApi } from '@entities/memo/body/body.api'
+import type { MemoSourceMap, MemoViewMap } from '@entities/memo/database/database-parts'
 import type { FileApi } from '@entities/memo/file/file.api'
 import type { ConnectLive } from '@entities/memo/live/live.type'
 import { createLiveListener, type LiveDelays } from '@entities/memo/live/live-listener'
@@ -6,10 +7,10 @@ import { listKeptPageIds } from '@entities/memo/page/page-list'
 import type { MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings } from '@entities/memo/settings/settings.schema'
-import { applyOperations } from '@entities/memo/sync/apply-operations'
+import { applyOperations, applyViewOperations } from '@entities/memo/sync/apply-operations'
 import { type BodyDraft, type BodyStoreDelays, createBodyStore } from '@entities/memo/sync/body-store'
 import { createFileStore, type FileStoreDelays } from '@entities/memo/sync/file-store'
-import { type MemoCommit, type MemoDatabase, sortQueue } from '@entities/memo/sync/memo-database'
+import { type MemoCommit, type MemoDatabase, type MemoStructure, sortQueue } from '@entities/memo/sync/memo-database'
 import type { MemoApi, MemoOutcome } from '@entities/memo/sync/memo.api'
 import type { MemoOperation, QueuedOperation } from '@entities/memo/sync/operation.type'
 import { isApiError } from '@shared/api/api-error'
@@ -22,6 +23,9 @@ export type MemoState = {
     isComplete: boolean
     /** With the changes that the hub does not have yet. */
     pages: MemoPageMap
+    /** How the databases are made. Only the hub changes this. */
+    sources: MemoSourceMap
+    views: MemoViewMap
     settings: MemoSettings
     waitingCount: number
     connection: 'online' | 'offline' | 'unavailable'
@@ -83,6 +87,8 @@ export const INITIAL_MEMO_STATE: MemoState = {
     status: 'loading',
     isComplete: false,
     pages: new Map(),
+    sources: new Map(),
+    views: new Map(),
     settings: DEFAULT_MEMO_SETTINGS,
     waitingCount: 0,
     connection: 'online',
@@ -100,7 +106,9 @@ const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>)
     return drafted.length === 0 ? pages : new Map([...pages, ...drafted.map((page) => [page.id, page] as const)])
 }
 
-const toPageMap = (pages: readonly MemoPage[]): MemoPageMap => new Map(pages.map((page) => [page.id, page]))
+const toMap = <Item extends { id: string }>(items: readonly Item[]): ReadonlyMap<string, Item> => new Map(items.map((item) => [item.id, item]))
+
+const toPageMap = (pages: readonly MemoPage[]): MemoPageMap => toMap(pages)
 
 /**
  * Keeps the memos of one user. What is changed shows at once, is stored on this device and goes to the hub as soon as it can be reached.
@@ -127,6 +135,8 @@ export const createMemoStore = ({
     const store: {
         state: MemoState
         confirmed: MemoPageMap
+        sources: MemoSourceMap
+        views: MemoViewMap
         queue: readonly QueuedOperation[]
         lastOrder: number
         database: Promise<MemoDatabase> | null
@@ -144,6 +154,8 @@ export const createMemoStore = ({
     } = {
         state: INITIAL_MEMO_STATE,
         confirmed: new Map(),
+        sources: new Map(),
+        views: new Map(),
         queue: [],
         lastOrder: 0,
         database: null,
@@ -164,6 +176,8 @@ export const createMemoStore = ({
             ...store.state,
             ...changes,
             pages: applyDrafts(applyOperations(store.confirmed, store.queue), bodies.getDrafts()),
+            sources: store.sources,
+            views: applyViewOperations(store.views, store.queue),
             waitingCount: store.queue.length + bodies.getWaitingCount() + files.getWaitingCount(),
         }
         listeners.forEach((listener) => listener())
@@ -236,13 +250,36 @@ export const createMemoStore = ({
 
     const readStored = () =>
         withDatabase(async (database) => {
-            const { pages, queue, cursor, settings } = await database.readAll()
+            const { pages, sources, views, queue, cursor, settings } = await database.readAll()
             store.confirmed = toPageMap(pages)
+            store.sources = toMap(sources)
+            store.views = toMap(views)
             if (cursor !== null) learnSeqs(pages)
             store.queue = sortQueue([...queue, ...store.queue.filter(({ id }) => unstoredIds.has(id))])
             if (settings !== null) show({ settings })
             show(pages.length > 0 ? { status: 'ready', isComplete: cursor !== null } : {})
         })
+
+    const holdStructure = ({ sources = [], views = [], deletedSourceIds = [], deletedViewIds = [] }: Partial<MemoStructure>) => {
+        if (sources.length + deletedSourceIds.length > 0)
+            store.sources = new Map([...store.sources, ...toMap(sources)].filter(([id]) => !deletedSourceIds.includes(id)))
+        if (views.length + deletedViewIds.length > 0)
+            store.views = new Map([...store.views, ...toMap(views)].filter(([id]) => !deletedViewIds.includes(id)))
+    }
+
+    /** Takes what the hub has answered to a change of a database, and reads what this has done to the rows. */
+    const receiveStructure = async (structure: Partial<MemoStructure>) => {
+        const received = { sources: [], views: [], deletedSourceIds: [], deletedViewIds: [], ...structure }
+        holdStructure(received)
+        show()
+        try {
+            await withDatabase((database) => database.commitStructure(received))
+            tabs.notify({ type: 'stored' })
+        } catch (error) {
+            console.error('[memo] 데이터베이스의 구조를 기기에 저장하지 못했다', error)
+        }
+        await sync()
+    }
 
     const storeAnswer = async (commit: MemoCommit) => {
         try {
@@ -255,13 +292,15 @@ export const createMemoStore = ({
             commit.deletedPageIds.forEach((id) => confirmed.delete(id))
             store.confirmed = confirmed
         }
+        holdStructure(commit)
         if (commit.doneIds.length > 0) {
             commit.doneIds.forEach((id) => unstoredIds.delete(id))
             store.queue = store.queue.filter(({ id }) => !commit.doneIds.includes(id))
         }
         show({ status: 'ready', isComplete: commit.cursor !== null, settings: commit.settings ?? store.state.settings })
-        if (commit.pages.length + commit.deletedPageIds.length + commit.doneIds.length > 0 || commit.settings !== undefined)
-            tabs.notify({ type: 'stored' })
+        const { sources = [], views = [], deletedSourceIds = [], deletedViewIds = [] } = commit
+        const news = [commit.pages, commit.deletedPageIds, commit.doneIds, sources, views, deletedSourceIds, deletedViewIds]
+        if (news.some((items) => items.length > 0) || commit.settings !== undefined) tabs.notify({ type: 'stored' })
     }
 
     const showOverview = async () => {
@@ -291,14 +330,21 @@ export const createMemoStore = ({
         const knownIds = new Set<string>()
 
         const readNext = async (cursor: string | null): Promise<void> => {
-            const { pages, deleted, settings, nextCursor, hasMore } = await api.readChanges(cursor)
+            const { pages, values, sources, views, deleted, settings, nextCursor, hasMore } = await api.readChanges(cursor)
+            const listDeleted = (entity: string) => deleted.filter((gone) => gone.entity === entity).map(({ id }) => id)
             const isEverything = firstCursor === null
             pages.forEach(({ id }) => knownIds.add(id))
             const forgottenIds = isEverything && !hasMore ? [...store.confirmed.keys()].filter((id) => !knownIds.has(id)) : []
 
             await storeAnswer({
-                pages: pages.filter(({ id, seq }) => seq >= (store.confirmed.get(id)?.seq ?? 0)),
-                deletedPageIds: [...deleted.filter(({ entity }) => entity === 'page').map(({ id }) => id), ...forgottenIds],
+                pages: pages
+                    .filter(({ id, seq }) => seq >= (store.confirmed.get(id)?.seq ?? 0))
+                    .map((page) => ({ ...page, values: values[page.id] ?? {} })),
+                deletedPageIds: [...listDeleted('page'), ...forgottenIds],
+                sources,
+                views,
+                deletedSourceIds: listDeleted('source'),
+                deletedViewIds: listDeleted('view'),
                 cursor: isEverything && hasMore ? null : nextCursor,
                 doneIds: hasMore ? [] : doneIds,
                 settings: settings ?? undefined,
@@ -498,6 +544,7 @@ export const createMemoStore = ({
         sync,
         change,
         changeSettings,
+        receiveStructure,
         bodies,
         files,
         /** Deletes what this device has of the user, for the sign-out. */

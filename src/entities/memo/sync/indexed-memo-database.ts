@@ -1,13 +1,16 @@
+import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
+import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 6
+const VERSION = 7
 
 const STORE = {
     PAGES: 'pages',
+    SOURCES: 'sources',
+    VIEWS: 'views',
     QUEUE: 'queue',
     META: 'meta',
     BODIES: 'bodies',
@@ -39,6 +42,8 @@ const createStores = (database: IDBDatabase) => {
     const names = [...database.objectStoreNames]
     names.filter((name) => !WAITING_STORES.includes(name)).forEach((name) => database.deleteObjectStore(name))
     database.createObjectStore(STORE.PAGES, { keyPath: 'id' })
+    database.createObjectStore(STORE.SOURCES, { keyPath: 'id' })
+    database.createObjectStore(STORE.VIEWS, { keyPath: 'id' })
     database.createObjectStore(STORE.META)
     database.createObjectStore(STORE.BODIES, { keyPath: 'pageId' })
     if (!names.includes(STORE.QUEUE)) database.createObjectStore(STORE.QUEUE, { keyPath: 'id' })
@@ -71,18 +76,32 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         return cursor ?? null
     }
 
+    const writeStructure = (
+        transaction: IDBTransaction,
+        { sources = [], views = [], deletedSourceIds = [], deletedViewIds = [] }: Partial<MemoStructure>,
+    ) => {
+        sources.forEach((source) => transaction.objectStore(STORE.SOURCES).put(source))
+        views.forEach((view) => transaction.objectStore(STORE.VIEWS).put(view))
+        deletedSourceIds.forEach((id) => transaction.objectStore(STORE.SOURCES).delete(id))
+        deletedViewIds.forEach((id) => transaction.objectStore(STORE.VIEWS).delete(id))
+    }
+
     return {
         readAll: async () => {
-            const transaction = database.transaction([STORE.PAGES, STORE.QUEUE, STORE.META])
+            const transaction = database.transaction([STORE.PAGES, STORE.SOURCES, STORE.VIEWS, STORE.QUEUE, STORE.META])
+            const sourcesRequest: IDBRequest<MemoSource[]> = transaction.objectStore(STORE.SOURCES).getAll()
+            const viewsRequest: IDBRequest<MemoView[]> = transaction.objectStore(STORE.VIEWS).getAll()
             const pagesRequest: IDBRequest<MemoPage[]> = transaction.objectStore(STORE.PAGES).getAll()
             const settingsRequest: IDBRequest<MemoSettings | undefined> = transaction.objectStore(STORE.META).get(SETTINGS_KEY)
-            const [pages, queue, cursor, settings = null] = await Promise.all([
+            const [pages, sources, views, queue, cursor, settings = null] = await Promise.all([
                 toPromise(pagesRequest),
+                toPromise(sourcesRequest),
+                toPromise(viewsRequest),
                 readQueue(transaction),
                 readCursor(transaction),
                 toPromise(settingsRequest),
             ])
-            return { pages, queue, cursor, settings }
+            return { pages, sources, views, queue, cursor, settings }
         },
         readProgress: async () => {
             const transaction = database.transaction([STORE.QUEUE, STORE.META])
@@ -94,8 +113,15 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             queue.forEach((queued) => transaction.objectStore(STORE.QUEUE).put(queued))
             await waitUntilDone(transaction)
         },
-        commit: async ({ pages, deletedPageIds, cursor, doneIds, settings }) => {
-            const transaction = database.transaction([STORE.PAGES, STORE.QUEUE, STORE.META, STORE.BODIES], 'readwrite')
+        commitStructure: async (structure) => {
+            const transaction = database.transaction([STORE.SOURCES, STORE.VIEWS], 'readwrite')
+            writeStructure(transaction, structure)
+            await waitUntilDone(transaction)
+        },
+        commit: async ({ pages, deletedPageIds, cursor, doneIds, settings, ...structure }) => {
+            const stores = [STORE.PAGES, STORE.SOURCES, STORE.VIEWS, STORE.QUEUE, STORE.META, STORE.BODIES]
+            const transaction = database.transaction(stores, 'readwrite')
+            writeStructure(transaction, structure)
             pages.forEach((page) => transaction.objectStore(STORE.PAGES).put(page))
             deletedPageIds.forEach((id) => {
                 transaction.objectStore(STORE.PAGES).delete(id)

@@ -4,6 +4,7 @@ import { Bookmark, PencilLine, Trash2 } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { createHistoryRows, findVersionBefore, groupHistoryByDay, type MemoHistoryRow } from '@entities/memo/history/history-list'
+import { getPageHref } from '@entities/memo/page/page-href'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { HistoryRow } from '@features/memo/history-row/history-row'
 import { LineCounts } from '@features/memo/history-row/line-counts'
@@ -48,7 +49,7 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
     const { entries, data, isError, isFetchingNextPage, hasNextPage, refetch, fetchNextPage } = useMemoHistory(page.id, versionId)
     const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage && !isError, onLoadMore: () => void fetchNextPage() })
 
-    const memoHref = createPageHref(page.id, view)
+    const memoHref = getPageHref(page, view)
     const createHref = (history: string) => createPageHref(page.id, view, history)
     const days = groupHistoryByDay(createHistoryRows(entries, page.updatedAt))
     const versionCount = entries.filter(({ type }) => type === 'version').length

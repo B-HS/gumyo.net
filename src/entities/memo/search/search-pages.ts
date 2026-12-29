@@ -1,7 +1,7 @@
 import { checkCondition, type MemoCalendar } from '@entities/memo/filter/filter'
 import type { MemoCondition } from '@entities/memo/filter/filter.schema'
 import { comparePositions } from '@entities/memo/page/page-position'
-import { isListed, type MemoPageMap } from '@entities/memo/page/page-tree'
+import { isDatabase, isFolder, isListed, type MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 
 type SearchPagesOptions = { words: string; conditions: readonly MemoCondition[]; calendar: MemoCalendar; getName: (page: MemoPage) => string }
@@ -27,8 +27,10 @@ export const searchPages = (pages: MemoPageMap, { words, conditions, calendar, g
     return [...found.filter(isInTitle).toSorted(byEdit), ...found.filter((page) => !isInTitle(page)).toSorted(byEdit)]
 }
 
-/** Folders by their name. Without words there are none. */
-export const searchFolders = (pages: MemoPageMap, words: string, getName: (page: MemoPage) => string): readonly MemoPage[] =>
+/** Folders and databases by their name. Without words there are none. */
+export const searchPlaces = (pages: MemoPageMap, words: string, getName: (page: MemoPage) => string): readonly MemoPage[] =>
     words === ''
         ? []
-        : [...pages.values()].filter((page) => page.kind === 'folder' && isListed(page) && getName(page).toLowerCase().includes(words.toLowerCase()))
+        : [...pages.values()].filter(
+              (page) => (isFolder(page) || isDatabase(page)) && isListed(page) && getName(page).toLowerCase().includes(words.toLowerCase()),
+          )

@@ -1,11 +1,14 @@
+import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { type BodyEdit, type MemoDatabase, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
+import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Keeps the memos until the page is closed, for a browser that lets a site store nothing. */
 export const createMemoryMemoDatabase = (): MemoDatabase => {
     const pages = new Map<string, MemoPage>()
+    const sources = new Map<string, MemoSource>()
+    const views = new Map<string, MemoView>()
     const queue = new Map<string, QueuedOperation>()
     const bodies = new Map<string, StoredBody>()
     const edits = new Map<number, BodyEdit>()
@@ -16,11 +19,27 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
     const listFiles = (isWaiting: boolean) =>
         [...files.values()].filter((file) => file.isWaiting === isWaiting).toSorted((left, right) => left.usedAt - right.usedAt)
 
+    const commitStructure = ({ sources: changed = [], views: shown = [], deletedSourceIds = [], deletedViewIds = [] }: Partial<MemoStructure>) => {
+        changed.forEach((source) => sources.set(source.id, source))
+        shown.forEach((view) => views.set(view.id, view))
+        deletedSourceIds.forEach((id) => sources.delete(id))
+        deletedViewIds.forEach((id) => views.delete(id))
+    }
+
     return {
-        readAll: async () => ({ pages: [...pages.values()], queue: readQueue(), cursor: progress.cursor, settings: progress.settings }),
+        readAll: async () => ({
+            pages: [...pages.values()],
+            sources: [...sources.values()],
+            views: [...views.values()],
+            queue: readQueue(),
+            cursor: progress.cursor,
+            settings: progress.settings,
+        }),
         readProgress: async () => ({ queue: readQueue(), cursor: progress.cursor }),
         enqueue: async (added) => added.forEach((queued) => queue.set(queued.id, queued)),
-        commit: async ({ pages: changed, deletedPageIds, cursor, doneIds, settings }) => {
+        commitStructure: async (structure) => commitStructure(structure),
+        commit: async ({ pages: changed, deletedPageIds, cursor, doneIds, settings, ...structure }) => {
+            commitStructure(structure)
             changed.forEach((page) => pages.set(page.id, page))
             deletedPageIds.forEach((id) => {
                 pages.delete(id)
@@ -63,6 +82,8 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
         destroy: async () => {
             files.clear()
             pages.clear()
+            sources.clear()
+            views.clear()
             queue.clear()
             bodies.clear()
             edits.clear()

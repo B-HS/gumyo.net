@@ -207,7 +207,7 @@ describe('폴더', () => {
             within(menu)
                 .getAllByRole('menuitem')
                 .map(({ textContent }) => textContent),
-        ).toEqual(['하위 폴더 만들기', '즐겨찾기에 넣기'])
+        ).toEqual(['하위 폴더 만들기', '안에 새 데이터베이스', '즐겨찾기에 넣기'])
     })
 
     test('화살표로 펼치고 안으로 들어간다', async () => {

@@ -1,17 +1,20 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArchiveRestore, Ellipsis, FileText, Globe, History, Sparkles, Star } from 'lucide-react'
+import { ArchiveRestore, Ellipsis, FileText, Globe, History, Maximize2, Sparkles, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { getPageHref } from '@entities/memo/page/page-href'
 import { listWayUp } from '@entities/memo/page/page-tree'
 import { type QuotedPart, showQuotedPart } from '@features/memo/ask/quoted-part'
+import { RowProperties } from '@features/memo/database/row-properties'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -20,10 +23,11 @@ import { PublicationNotice } from '@features/memo/publication/publication-notice
 import { TitleField } from '@features/memo/title-field/title-field'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { useToday } from '@shared/hooks/use-today'
-import { createListHref, createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
+import { createDatabaseHref, createListHref, createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageBarBack } from '@shared/ui/page-bar-back'
@@ -33,6 +37,9 @@ import { SaveStatus } from '@widgets/memo/body-pane/save-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 
+/** The database that a row is open from, and whether the database is still there beside it. */
+export type RowPlace = { databaseHref: string; isBeside: boolean }
+
 type BodyPaneProps = {
     view: MemoListView
     pageId: string | null
@@ -40,6 +47,8 @@ type BodyPaneProps = {
     openedFileId: string | null
     /** The part that an answer is from, which the text shows first and in color. */
     quotedPart: QuotedPart | null
+    /** Where the page is a row that is open without the list of memos. */
+    rowPlace: RowPlace | null
     isAsking: boolean
     onAskToggle: () => void
     onDialogOpen: (dialog: MemoDialog) => void
@@ -55,13 +64,13 @@ const InsertTools = dynamic(() => import('@features/memo/attachment/insert-tools
 const BodyCount = dynamic(() => import('@features/memo/body-editor/body-count').then((module) => module.BodyCount))
 
 /** The memo that is open, or a word on why there is none. */
-export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quotedPart, isAsking, onAskToggle, onDialogOpen }) => {
+export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quotedPart, rowPlace, isAsking, onAskToggle, onDialogOpen }) => {
     const [editor, setEditor] = useState<Editor | null>(null)
     const [isLinkOpen, setIsLinkOpen] = useState(false)
     const [insertRequests] = useState(() => createEventChannel<InsertKind>())
 
     const t = useTranslations('memo')
-    const { status, isComplete, pages } = useMemoState()
+    const { status, isComplete, pages, sources } = useMemoState()
     const { rename, toggleFavorite, restore } = useMemoCommands()
     const { listBodyActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
@@ -79,9 +88,15 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     }, [editor, pageId, quotedPart])
 
     const page = pageId === null ? undefined : pages.get(pageId)
-    const lead = (
-        <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
-            <PageBarBack variant='icon' href={createListHref(view)} label={t('backToList')} linkComponent={MemoLink} />
+    const isBeside = rowPlace?.isBeside === true
+    const lead = isBeside ? null : (
+        <div className={cn('flex shrink-0 items-stretch', rowPlace === null && 'min-[53rem]:hidden')}>
+            <PageBarBack
+                variant='icon'
+                href={rowPlace?.databaseHref ?? createListHref(view)}
+                label={t(rowPlace === null ? 'backToList' : 'database.back')}
+                linkComponent={MemoLink}
+            />
         </div>
     )
 
@@ -116,10 +131,9 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         else editor.chain().insertContentAt(editor.state.doc.content.size, { type: 'paragraph' }).focus('end').run()
     }
 
-    const toCrumb = (crumb: MemoPage) => ({
-        label: getName(crumb),
-        href: crumb.kind === 'folder' ? createListHref({ type: 'folder', folderId: crumb.id }) : createPageHref(crumb.id, view),
-    })
+    const source = page.sourceId === null ? undefined : sources.get(page.sourceId)
+    const database = source === undefined ? undefined : pages.get(source.databaseId)
+    const toCrumb = (crumb: MemoPage) => ({ label: getName(crumb), href: getPageHref(crumb, view) })
     const crumbs = isTrashed
         ? [{ label: t('trash'), href: createListHref({ type: 'trash' }) }]
         : listWayUp(pages, page.parentId).toReversed().map(toCrumb)
@@ -138,7 +152,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
             }
             phoneBar={canEdit && editor !== null ? <BodyKeyboardBar editor={editor} {...toolProps} /> : null}
             trail={
-                <PageBarTrail label={t('bodyLabel')} items={[...crumbs, { label: getName(page) }]} linkComponent={MemoLink} className='max-md:flex' />
+                <PageBarTrail
+                    label={t('bodyLabel')}
+                    items={isBeside ? [{ label: getName(page) }] : [...crumbs, { label: getName(page) }]}
+                    linkComponent={MemoLink}
+                    className='max-md:flex'
+                />
             }
             end={
                 isTrashed ? (
@@ -155,12 +174,20 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     </>
                 ) : (
                     <>
-                        <BarIconButton isWide label={t('ask')} isActive={isAsking} shortcut={{ shortcutKey: 'J' }} onClick={onAskToggle}>
-                            <Sparkles aria-hidden='true' />
-                        </BarIconButton>
-                        <BarIconButton isWide label={t('history')} href={historyHref} linkComponent={MemoLink} className='max-md:hidden'>
-                            <History aria-hidden='true' />
-                        </BarIconButton>
+                        {isBeside ? null : (
+                            <BarIconButton isWide label={t('ask')} isActive={isAsking} shortcut={{ shortcutKey: 'J' }} onClick={onAskToggle}>
+                                <Sparkles aria-hidden='true' />
+                            </BarIconButton>
+                        )}
+                        {isBeside ? (
+                            <BarIconButton isWide label={t('database.openWhole')} href={createDatabaseHref(page.id)} linkComponent={MemoLink}>
+                                <Maximize2 aria-hidden='true' />
+                            </BarIconButton>
+                        ) : (
+                            <BarIconButton isWide label={t('history')} href={historyHref} linkComponent={MemoLink} className='max-md:hidden'>
+                                <History aria-hidden='true' />
+                            </BarIconButton>
+                        )}
                         <BarIconButton
                             isWide
                             label={t(isFavorite ? 'favoriteRemove' : 'favoriteAdd')}
@@ -180,8 +207,9 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                             label={t(page.isPublished ? 'published' : 'publishShort')}
                             icon={page.isPublished ? <Globe /> : undefined}
                             onClick={() => onDialogOpen({ type: 'publish', page })}
-                            className='max-md:hidden'
+                            className={cn('max-md:hidden', isBeside && 'hidden')}
                         />
+                        {isBeside ? <CloseBarButton label={t('close')} onClick={() => openHref(rowPlace.databaseHref)} /> : null}
                     </>
                 )
             }
@@ -219,6 +247,15 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     ) : null}
                     {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
                 </header>
+                {source === undefined ? null : (
+                    <RowProperties
+                        page={page}
+                        source={source}
+                        isEditable={canEdit}
+                        isLocked={!canEdit || database?.isReadOnly === true}
+                        onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}
+                    />
+                )}
                 <MemoBody
                     key={page.id}
                     page={page}

@@ -1,9 +1,18 @@
+import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
 import type { MemoFileInfo } from '@entities/memo/file/file.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
-export type MemoCommit = {
+/** How the databases are made, and how they show their rows. */
+export type MemoStructure = {
+    sources: readonly MemoSource[]
+    views: readonly MemoView[]
+    deletedSourceIds: readonly string[]
+    deletedViewIds: readonly string[]
+}
+
+export type MemoCommit = Partial<MemoStructure> & {
     pages: readonly MemoPage[]
     deletedPageIds: readonly string[]
     /** Where the next request for changes goes on. `null` while a first read is not complete. */
@@ -41,10 +50,19 @@ export type StoredFile = { id: string; blob: Blob; info: MemoFileInfo; usedAt: n
 
 /** What this device keeps for one user. */
 export type MemoDatabase = {
-    readAll: () => Promise<{ pages: MemoPage[]; queue: QueuedOperation[]; cursor: string | null; settings: MemoSettings | null }>
+    readAll: () => Promise<{
+        pages: MemoPage[]
+        sources: MemoSource[]
+        views: MemoView[]
+        queue: QueuedOperation[]
+        cursor: string | null
+        settings: MemoSettings | null
+    }>
     readProgress: () => Promise<{ queue: QueuedOperation[]; cursor: string | null }>
     enqueue: (queue: readonly QueuedOperation[]) => Promise<void>
     commit: (commit: MemoCommit) => Promise<void>
+    /** For what the hub answers to a change of a database, which comes outside of the other changes. */
+    commitStructure: (structure: MemoStructure) => Promise<void>
     readBody: (pageId: string) => Promise<{ body: StoredBody | null; edits: BodyEdit[] }>
     /** The edits of all bodies in the order they were made. */
     readEdits: () => Promise<BodyEdit[]>

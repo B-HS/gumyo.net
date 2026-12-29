@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { checkCondition } from '@entities/memo/filter/filter'
 import type { MemoCondition } from '@entities/memo/filter/filter.schema'
-import { searchFolders, searchPages } from '@entities/memo/search/search-pages'
+import { searchPlaces, searchPages } from '@entities/memo/search/search-pages'
 import { countTaggedPages, listTags } from '@entities/memo/tag/tag-list'
 import { isTagName } from '@entities/memo/tag/tag-name'
 import { createMemoFolder, createMemoPage, createMemoPageMap } from '@tests/support/create-memo-page'
@@ -24,7 +24,7 @@ describe('the search on this device', () => {
     test('puts fitting titles first and leaves out the trash', () => {
         expect(search('회의')).toEqual(['weekly', 'old', 'prepare'])
         expect(search('회의 전에')).toEqual(['prepare'])
-        expect(searchFolders(PAGES, '자료', getName).map(({ id }) => id)).toEqual(['work'])
+        expect(searchPlaces(PAGES, '자료', getName).map(({ id }) => id)).toEqual(['work'])
     })
 
     test('follows the conditions that it can check, and finds nothing for the others', () => {

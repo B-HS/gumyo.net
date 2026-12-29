@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { isFolder } from '@entities/memo/page/page-tree'
+import type { MemoPage } from '@entities/memo/page/page.schema'
+import { isDatabase, isFolder } from '@entities/memo/page/page-tree'
 import { FolderPicker } from '@features/folder-picker/folder-picker'
 import { useOpenFolders } from '@features/memo/folder-tree/use-open-folders'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -20,8 +21,10 @@ import {
     RemoveAskDialog,
     RenameAskDialog,
 } from '@widgets/memo/memo-dialogs/ask-dialogs.client'
+import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDialog } from '@widgets/memo/memo-dialogs/database-dialogs.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
+import { PropertyDialog } from '@widgets/memo/memo-dialogs/property-dialog.client'
 import { PublishDialog } from '@widgets/memo/memo-dialogs/publish-dialog.client'
 import { QuickNoteDialog } from '@widgets/memo/memo-dialogs/quick-note-dialog.client'
 import { SettingsDialog } from '@widgets/memo/memo-dialogs/settings-dialog.client'
@@ -32,6 +35,11 @@ import { KeepVersionDialog, RemoveVersionDialog, RenameVersionDialog } from '@wi
 import { RemoveWebhookDialog, RenewWebhookSecretDialog, WebhookDialog } from '@widgets/memo/memo-dialogs/webhook-dialogs.client'
 import { MemoSearch } from '@widgets/memo/memo-search/memo-search.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+const getMoveTitleKey = (page: MemoPage) => {
+    if (isDatabase(page)) return 'database.moveTitle' as const
+    return isFolder(page) ? ('moveFolderTitle' as const) : ('moveMemoTitle' as const)
+}
 
 type MemoDialogsProps = { dialog: MemoDialog | null; onDialogChange: (dialog: MemoDialog | null) => void }
 
@@ -81,13 +89,20 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'rename-file') return <RenameFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-file') return <RemoveFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
 
+    if (dialog.type === 'create-database') return <CreateDatabaseDialog parentId={dialog.parentId} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'convert-folder') return <ConvertFolderDialog folder={dialog.folder} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'property')
+        return <PropertyDialog source={dialog.source} property={dialog.property} view={dialog.view} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'rename-view') return <RenameViewDialog view={dialog.view} name={dialog.name} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'sources') return <SourcesDialog database={dialog.database} onOpenChange={handleOpenChange} />
+
     if (dialog.type === 'move') {
         const { page } = dialog
 
         return (
             <FolderPicker
                 open
-                title={t(isFolder(page) ? 'moveFolderTitle' : 'moveMemoTitle')}
+                title={t(getMoveTitleKey(page))}
                 description={getName(page)}
                 items={createMoveItems(pages, page, { rootName: t('foldersTop'), getName })}
                 listLabel={t('folders')}
