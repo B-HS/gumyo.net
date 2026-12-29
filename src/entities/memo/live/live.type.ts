@@ -5,6 +5,10 @@ export type LiveEvent =
     | { type: 'shared' }
     /** The user was told of something, or has read of it on another device. */
     | { type: 'notification' }
+    /** Something in the calendar of the user, wherever it was changed. */
+    | { type: 'calendar' }
+    /** What the user has connected a page to. */
+    | { type: 'connected'; pageId: string }
     /** Somebody has said something about a page that this tab listens for, or has taken it back. */
     | { type: 'thread'; pageId: string; threadId: string }
     /** Somebody is on a page that this tab listens for, or with `null` has left it. */

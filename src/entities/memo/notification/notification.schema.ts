@@ -57,6 +57,8 @@ export const memoScheduleSchema = z.object({
     kind: z.enum(['reminder', 'template']),
     startsAt: isoDateStringSchema,
     timeZone: z.string(),
+    /** The date of a row that it belongs to. Missing for one in a text. */
+    propertyId: z.string().nullish().catch(null),
     repeat: repeatSchema.nullable().catch(null),
     /** Missing when it is over. */
     nextAt: isoDateStringSchema.nullable(),

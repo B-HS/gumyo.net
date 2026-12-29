@@ -11,6 +11,8 @@ const documentSchema = z
 
 const notificationSchema = z.unknown().transform((): LiveEvent => ({ type: 'notification' }))
 const sharedSchema = z.unknown().transform((): LiveEvent => ({ type: 'shared' }))
+const calendarSchema = z.unknown().transform((): LiveEvent => ({ type: 'calendar' }))
+const connectedSchema = z.object({ pageId: z.string() }).transform(({ pageId }): LiveEvent => ({ type: 'connected', pageId }))
 
 const threadSchema = z
     .object({ pageId: z.string(), threadId: z.string() })
@@ -21,7 +23,9 @@ const presenceSchema = z
     .transform((presence): LiveEvent => ({ type: 'presence', ...presence }))
 
 const EVENT_SCHEMAS = {
+    calendar: calendarSchema,
     changed: changedSchema,
+    connected: connectedSchema,
     document: documentSchema,
     notification: notificationSchema,
     presence: presenceSchema,

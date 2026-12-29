@@ -1,3 +1,4 @@
+import { isDateOnly } from '@shared/lib/date-only'
 import { AI_SETTINGS_PATH, APP_PATH, ASK_PATH, INVITE_PATH, QUICK_NOTE_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
 
 /** `names` are the tags that a memo must have, or one of them with `isAny`. Without any name every memo with a tag is in the list. */
@@ -23,7 +24,13 @@ export type MemoTasksView = { type: 'tasks' }
 /** What the user was told, and what is still to ring. */
 export type MemoInboxView = { type: 'inbox' }
 
-export type MemoListView = MemoPagesView | MemoFilesView | MemoTasksView | MemoInboxView
+/** One time that an event happens. */
+export type MemoEventPlace = { uid: string; date: string }
+
+/** The events of the calendar and the dates of the memos. Without a day it is today. */
+export type MemoCalendarView = { type: 'calendar'; day: string | null; event: MemoEventPlace | null }
+
+export type MemoListView = MemoPagesView | MemoFilesView | MemoTasksView | MemoInboxView | MemoCalendarView
 
 /**
  * `page` carries the list that it was opened from, or `null` when the address does not say.
@@ -50,6 +57,11 @@ const TAGS_SEGMENT = 'tags'
 const FILES_SEGMENT = 'files'
 const TASKS_SEGMENT = 'tasks'
 const INBOX_SEGMENT = 'inbox'
+const CALENDAR_SEGMENT = 'calendar'
+const DAY_PARAM = 'day'
+const EVENT_PARAM = 'event'
+const EVENT_DATE_PARAM = 'on'
+const UID_MAX_LENGTH = 255
 const KIND_PARAM = 'kind'
 const FILE_PARAM = 'file'
 const THREAD_PARAM = 'thread'
@@ -80,12 +92,22 @@ const parseId = (value: string | null) => (value !== null && ID_PATTERN.test(val
 
 const parseFilesView = (search: MemoSearch): MemoFilesView => ({ type: FILES_SEGMENT, kind: parseId(search.get(KIND_PARAM)) })
 
+const parseDay = (value: string | null) => (value !== null && isDateOnly(value) ? value : null)
+
+const parseCalendarView = (search: MemoSearch): MemoCalendarView => {
+    const uid = search.get(EVENT_PARAM)
+    const date = parseDay(search.get(EVENT_DATE_PARAM))
+    const isKnown = uid !== null && uid !== '' && uid.length <= UID_MAX_LENGTH && date !== null
+    return { type: CALENDAR_SEGMENT, day: parseDay(search.get(DAY_PARAM)) ?? date, event: isKnown ? { uid, date } : null }
+}
+
 const parseView = (search: MemoSearch): MemoListView | null => {
     const value = search.get(VIEW_PARAM)
     if (value === null || !ID_PATTERN.test(value)) return null
     if (isPlainSegment(value)) return { type: value }
     if (value === FILES_SEGMENT) return parseFilesView(search)
     if (value === TASKS_SEGMENT || value === INBOX_SEGMENT) return { type: value }
+    if (value === CALENDAR_SEGMENT) return { ...parseCalendarView(search), event: null }
     return value === TAGS_SEGMENT ? parseTagsView(search) : { type: 'folder', folderId: value }
 }
 
@@ -100,7 +122,18 @@ const listTagEntries = ({ names, excluded, isAny }: MemoTagsView) => [
     ...(isAny ? [[ANY_PARAM, '1']] : []),
 ]
 
+const listCalendarEntries = ({ day, event }: MemoCalendarView) => [
+    ...(day === null ? [] : [[DAY_PARAM, day]]),
+    ...(event === null
+        ? []
+        : [
+              [EVENT_PARAM, event.uid],
+              [EVENT_DATE_PARAM, event.date],
+          ]),
+]
+
 const listViewEntries = (view: MemoListView) => {
+    if (view.type === 'calendar') return listCalendarEntries(view)
     if (view.type === 'files') return view.kind === null ? [] : [[KIND_PARAM, view.kind]]
     return view.type === 'tags' ? listTagEntries(view) : []
 }
@@ -130,6 +163,7 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     if (rest.length > 0) return null
     if (id === undefined && segment === TAGS_SEGMENT) return { type: 'list', view: parseTagsView(search) }
     if (id === undefined && (segment === TASKS_SEGMENT || segment === INBOX_SEGMENT)) return { type: 'list', view: { type: segment } }
+    if (id === undefined && segment === CALENDAR_SEGMENT) return { type: 'list', view: parseCalendarView(search) }
     if (id === undefined && segment === FILES_SEGMENT) return { type: 'list', view: parseFilesView(search) }
     if (id === undefined) return segment !== undefined && isPlainSegment(segment) ? { type: 'list', view: { type: segment } } : null
     if (!ID_PATTERN.test(id)) return null
@@ -150,12 +184,15 @@ export const createListHref = (view: MemoListView) => {
     return `${APP_PATH}/${view.type}${createQuery(listViewEntries(view))}`
 }
 
+/** An event with the days around it. */
+export const createEventHref = (uid: string, date: string) => createListHref({ type: 'calendar', day: date, event: { uid, date } })
+
 /** The hub looks for the path of this address in the text to find which pages link to which, so it must stay `/app/p/<id>`. */
 export const createPageHref = (pageId: string, view: MemoListView, history: string | null = null) => {
     const name = view.type === 'folder' ? view.folderId : view.type
     return `${APP_PATH}/${PAGE_SEGMENT}/${pageId}${createQuery([
         [VIEW_PARAM, name],
-        ...listViewEntries(view),
+        ...listViewEntries(view.type === 'calendar' ? { ...view, event: null } : view),
         ...(history === null ? [] : [[HISTORY_PARAM, history]]),
     ])}`
 }

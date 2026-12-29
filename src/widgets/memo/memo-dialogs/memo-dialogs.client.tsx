@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import dynamic from 'next/dynamic'
 import type { FC } from 'react'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { findNewlyShared } from '@entities/memo/access/page-rights'
@@ -32,6 +33,7 @@ import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDia
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
+import { ConnectEventDialog, ConnectMemoDialog } from '@widgets/memo/memo-dialogs/connection-dialogs.client'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
 import { ViewColorsDialog } from '@widgets/memo/memo-dialogs/view-colors-dialog.client'
 import {
@@ -56,6 +58,12 @@ import { KeepVersionDialog, RemoveVersionDialog, RenameVersionDialog } from '@wi
 import { RemoveWebhookDialog, RenewWebhookSecretDialog, WebhookDialog } from '@widgets/memo/memo-dialogs/webhook-dialogs.client'
 import { MemoSearch } from '@widgets/memo/memo-search/memo-search.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+const loadEventDialogs = () => import('@widgets/memo/memo-dialogs/event-dialogs.client')
+const NewEventDialog = dynamic(() => loadEventDialogs().then((module) => module.NewEventDialog))
+const EventDialog = dynamic(() => loadEventDialogs().then((module) => module.EventDialog))
+const MoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module.MoveEventDialog))
+const RemoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module.RemoveEventDialog))
 
 const getMoveTitleKey = (page: MemoPage) => {
     if (isDatabase(page)) return 'database.moveTitle' as const
@@ -84,6 +92,14 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'smart-folder') return <SmartFolderDialog folder={dialog.folder} draft={dialog.draft} onOpenChange={handleOpenChange} />
     if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'notifications') return <NotificationsDialog onOpenChange={handleOpenChange} />
+
+    if (dialog.type === 'new-event') return <NewEventDialog day={dialog.day} page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'event') return <EventDialog event={dialog.event} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'move-event') return <MoveEventDialog event={dialog.event} changes={dialog.changes} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'remove-event') return <RemoveEventDialog event={dialog.event} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'connect-memo') return <ConnectMemoDialog event={dialog.event} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'connect-event')
+        return <ConnectEventDialog page={dialog.page} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
 
     if (dialog.type === 'lock') return <LockDialog page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-lock') return <RemoveLockDialog page={dialog.page} onOpenChange={handleOpenChange} />

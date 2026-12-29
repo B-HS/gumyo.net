@@ -13,6 +13,8 @@ export const memoSettingsSchema = z.object({
     continuesQuickNote: z.boolean().catch(false),
     /** Whether what is shown outside the app leaves out what a memo is called. */
     hidesTitles: z.boolean().catch(false),
+    /** Whether the events of the calendar show up here. `null` until the user has chosen. */
+    showsCalendar: z.boolean().nullable().catch(null),
     /** The names of those that the user has chosen. */
     chosen: z.array(z.string()).readonly().catch([]),
     client: z.looseObject({ groupsLists: z.boolean().optional().catch(undefined), showsResults: z.boolean().optional().catch(undefined) }).catch({}),
@@ -29,6 +31,7 @@ export const DEFAULT_MEMO_SETTINGS: MemoSettings = {
     timeZone: 'Asia/Seoul',
     continuesQuickNote: false,
     hidesTitles: false,
+    showsCalendar: null,
     chosen: [],
     client: {},
 }

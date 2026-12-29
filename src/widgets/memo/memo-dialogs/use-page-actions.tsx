@@ -5,6 +5,7 @@ import {
     CirclePlay,
     ArchiveRestore,
     Bookmark,
+    CalendarPlus,
     Copy,
     Download,
     Globe,
@@ -162,15 +163,28 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         return [...staying, ...(canLeavePlace(pages, page) ? [createArchiveAction(page)] : []), ...listShareActions(page), ...going]
     }
 
+    const createConnectAction = (page: MemoPage): MemoAction => ({
+        key: 'connect-event',
+        label: t('connection.event'),
+        icon: <CalendarPlus />,
+        onSelect: () => onDialogOpen({ type: 'connect-event', page }),
+    })
+
     /** Everything that can be done with the memo that is open. */
     const listBodyActions = (page: MemoPage, view: MemoListView): readonly MemoAction[] => {
         const { staying, going } = splitGoing(listRowMenuActions(page))
         const printAction: MemoAction = { key: 'print', label: t('print'), icon: <Printer />, onSelect: () => window.print() }
         /** The hub knows neither the text nor versions of a locked memo, and nobody can take its lock away without opening it. */
         if (page.encryption !== null)
-            return [...staying, ...(openIds.has(page.encryption.keyId) ? [createLockAction(page), printAction] : []), ...going]
+            return [
+                ...staying,
+                createConnectAction(page),
+                ...(openIds.has(page.encryption.keyId) ? [createLockAction(page), printAction] : []),
+                ...going,
+            ]
         return [
             ...staying,
+            createConnectAction(page),
             ...(isOwn(page) ? [createPublishAction(page), createLockAction(page)] : []),
             ...(canEdit(page)
                 ? [

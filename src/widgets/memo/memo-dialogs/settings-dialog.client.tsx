@@ -5,6 +5,7 @@ import { type FC, useId } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import { MEMO_SORT_FIELDS, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
+import { useCalendarUse } from '@features/memo/calendar/use-calendar-use'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useMemoSettings } from '@features/memo/memo-store/use-memo-settings'
@@ -22,6 +23,7 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
     const t = useTranslations('memo')
     const { settings } = useMemoState()
     const { changeSettings } = useMemoSettings()
+    const { isOn, choose } = useCalendarUse()
 
     const openScreen = (path: string) => {
         onOpenChange(false)
@@ -95,6 +97,13 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                             isFullWidth
                         />
                     </FormField>
+                    <SwitchField
+                        id={`${id}-calendar`}
+                        label={t('event.setting')}
+                        description={t('event.settingHint')}
+                        checked={settings.showsCalendar ?? isOn}
+                        onCheckedChange={(showsCalendar) => void choose(showsCalendar)}
+                    />
                     {renderScreenRow('notifications', t('notificationSettings'), t('settingsNotificationsHint'), () =>
                         onDialogOpen({ type: 'notifications' }),
                     )}

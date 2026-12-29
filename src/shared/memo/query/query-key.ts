@@ -33,6 +33,18 @@ export const MEMO_QUERY_KEY = {
     PUSH_STATUS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'push-status'] as const,
     /** What is still to ring. */
     SCHEDULES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'schedules'] as const,
+    /** Whether the calendar shows up among the memos, and the events in it. */
+    CALENDAR: [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar'] as const,
+    CALENDAR_USE: [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'use'] as const,
+    EVENTS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'events'] as const,
+    EVENTS_OF: (startDate: string, endDate: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'events', startDate, endDate] as const,
+    EVENT: (uid: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'event', uid] as const,
+    EVENT_SEARCH: (words: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'search', words] as const,
+    EVENT_GROUPS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'groups'] as const,
+    /** What pages are connected to, and which pages something is connected to. */
+    CONNECTIONS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'connections'] as const,
+    CONNECTIONS_OF: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'connections', 'page', pageId] as const,
+    CONNECTED_PAGES: (kind: string, targets: readonly string[]) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'connections', kind, targets] as const,
     /** The conversations about the memos. */
     ASKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'asks'] as const,
     ASK_MESSAGES: (askId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'ask-messages', askId] as const,

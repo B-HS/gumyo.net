@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
     Archive,
     Bell,
+    CalendarDays,
     FileText,
     Folder,
     FolderPlus,
@@ -64,6 +65,7 @@ type MemoNavProps = {
 }
 
 const FILES_VIEW: MemoListView = { type: 'files', kind: null }
+const CALENDAR_VIEW: MemoListView = { type: 'calendar', day: null, event: null }
 const TASKS_VIEW: MemoListView = { type: 'tasks' }
 const INBOX_VIEW: MemoListView = { type: 'inbox' }
 const ALL_VIEW: MemoPagesView = { type: 'all' }
@@ -149,6 +151,13 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                     icon={<FileText />}
                     trailing={listPages(pages, ALL_VIEW).length}
                     isActive={isActive(ALL_VIEW)}
+                    linkComponent={MemoLink}
+                />
+                <SidebarNavLink
+                    href={createListHref(CALENDAR_VIEW)}
+                    label={t('calendar')}
+                    icon={<CalendarDays />}
+                    isActive={view?.type === 'calendar'}
                     linkComponent={MemoLink}
                 />
                 {hasTasks(pages, sources) ? (
