@@ -1,6 +1,7 @@
 import { Fragment, type Node, type NodeType, type ResolvedPos, Slice } from '@tiptap/pm/model'
 import type { EditorState, Transaction } from '@tiptap/pm/state'
 import { canJoin } from '@tiptap/pm/transform'
+import { SYNCED_BLOCK } from '@entities/memo/body/synced-block'
 
 /** A block that is moved as a whole: a paragraph, a table, or an item with everything below it. */
 export type BlockUnit = { pos: number; node: Node }
@@ -141,17 +142,52 @@ export const findNeighbor = (doc: Node, from: number, step: -1 | 1): BlockUnit |
     return step === -1 ? getLast(doc, { pos: outerPos, node: outer }) : getFirst(doc, { pos: outerPos, node: outer })
 }
 
-const createCopy = (node: Node): Node => {
+/** The same block with new ids. */
+export const copyNode = (node: Node): Node => {
     if (node.isText) return node
     const children: Node[] = []
-    node.forEach((child) => children.push(createCopy(child)))
+    node.forEach((child) => children.push(copyNode(child)))
     return node.type.create({ ...node.attrs, ...('id' in node.attrs ? { id: crypto.randomUUID() } : {}) }, children, node.marks)
 }
 
 export const duplicateUnit = (tr: Transaction, from: number) => {
     const unit = getUnit(tr.doc, from)
     if (unit === null) return false
-    tr.insert(from + unit.node.nodeSize, createCopy(unit.node))
+    tr.insert(from + unit.node.nodeSize, copyNode(unit.node))
+    return true
+}
+
+const isSynced = ({ type }: Node) => type.name === SYNCED_BLOCK
+
+const hasSynced = (node: Node) => {
+    const found = { isThere: isSynced(node) }
+    node.descendants((child) => {
+        found.isThere ||= isSynced(child)
+        return !found.isThere
+    })
+    return found.isThere
+}
+
+/** Whether a position is in the content of a synced block. */
+export const isInSynced = ($pos: ResolvedPos) => Array.from({ length: $pos.depth + 1 }, (_, depth) => $pos.node(depth)).some(isSynced)
+
+/** The block that a synced block would take in, which is the whole list for an item. One in another would only be a link in the copies, so there is none for it. */
+const findSyncable = (doc: Node, from: number): BlockUnit | null => {
+    const $from = doc.resolve(from)
+    const depths = Array.from({ length: $from.depth }, (_, index) => index + 1)
+    const listDepth = depths.find((depth) => isList($from.node(depth)))
+    const unit = listDepth === undefined ? getUnit(doc, from) : { pos: $from.before(listDepth), node: $from.node(listDepth) }
+    return unit === null || isInSynced($from) || hasSynced(unit.node) ? null : unit
+}
+
+export const canSyncUnit = (doc: Node, from: number) => findSyncable(doc, from) !== null
+
+/** Puts a unit into a synced block, so that copies of it can show it elsewhere. */
+export const syncUnit = (tr: Transaction, from: number) => {
+    const unit = findSyncable(tr.doc, from)
+    if (unit === null) return false
+    const { pos, node } = unit
+    tr.replaceWith(pos, pos + node.nodeSize, node.type.schema.nodes[SYNCED_BLOCK]!.create({ id: crypto.randomUUID() }, node))
     return true
 }
 

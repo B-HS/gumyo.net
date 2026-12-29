@@ -4,6 +4,8 @@ import type { Editor } from '@tiptap/core'
 import { useTranslations } from 'next-intl'
 import type { FC, RefObject } from 'react'
 import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/insert-kind'
+import { SYNCED_BLOCK } from '@entities/memo/body/synced-block'
+import { isInSynced } from '@features/memo/body-editor/block-units'
 import { BLOCK_COMMANDS, findBlockCommands } from '@features/memo/body-editor/block-commands.constant'
 import { CursorMenu, type CursorQuery, type KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { readSlashQuery } from '@features/memo/body-editor/cursor-query'
@@ -16,14 +18,17 @@ const COMMANDS = [...BLOCK_COMMANDS, ...INSERT_COMMANDS.map((command) => ({ ...c
 export const SlashMenu: FC<SlashMenuProps> = ({ editor, keyHandlerRef, onInsertRequest }) => {
     const t = useTranslations('memo')
 
-    const listItems = (text: string) =>
-        findBlockCommands(text, COMMANDS).map(({ id, group, Icon, mark }) => ({
+    const listItems = (text: string) => {
+        const isNested = isInSynced(editor.state.selection.$from)
+        const commands = COMMANDS.filter(({ id }) => !(isNested && id === SYNCED_BLOCK))
+        return findBlockCommands(text, commands).map(({ id, group, Icon, mark }) => ({
             id,
             label: t(`blockName.${id}`),
             Icon,
             mark,
             group: text === '' ? t(group === 'text' ? 'blockGroupText' : 'blockGroupInsert') : undefined,
         }))
+    }
 
     const handleSelect = (commandId: string, { from, to }: CursorQuery) => {
         const chain = editor.chain().focus().deleteRange({ from, to })

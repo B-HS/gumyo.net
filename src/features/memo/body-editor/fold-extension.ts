@@ -10,11 +10,11 @@ const headingIdsSchema = z.array(z.string())
 
 const read = () => parseStoredJson(readStoredValue(STORAGE_KEY), headingIdsSchema) ?? []
 
-/** Headings that hide what is below them. This browser remembers which. */
-export const createFoldExtension = () =>
+const write = (foldedIds: readonly string[]) => void writeStoredValue(STORAGE_KEY, JSON.stringify(foldedIds.slice(-MAX_COUNT)))
+
+/** Headings that hide what is below them. This browser remembers which, unless a second text beside the memo asks. */
+export const createFoldExtension = ({ isRemembered = true }: { isRemembered?: boolean } = {}) =>
     Extension.create({
         name: 'foldedHeadings',
-        addProseMirrorPlugins: () => [
-            createFoldPlugin(read(), (foldedIds) => void writeStoredValue(STORAGE_KEY, JSON.stringify(foldedIds.slice(-MAX_COUNT)))),
-        ],
+        addProseMirrorPlugins: () => [createFoldPlugin(read(), isRemembered ? write : () => undefined)],
     })

@@ -168,7 +168,8 @@
             "orderedList": "번호 목록",
             "paragraph": "본문",
             "table": "표",
-            "taskList": "체크리스트"
+            "taskList": "체크리스트",
+            "syncedBlock": "동기화 블록"
         },
         "blockStyle": "글 모양",
         "blockUnsupported": "아직 보여 주지 못하는 내용입니다",
@@ -1049,6 +1050,22 @@
         "sortNewest": "최근 것부터",
         "sortOldest": "오래된 것부터",
         "switchAccount": "계정 바꾸기",
+        "synced": {
+            "make": "동기화 블록으로 만들기",
+            "original": "동기화 블록",
+            "from": "동기화 블록 ·",
+            "card": "동기화 블록: {name}",
+            "menu": "동기화 블록 메뉴",
+            "copy": "복사해서 다른 곳에 붙이기",
+            "copied": "다른 메모에 붙여 넣으면 같은 내용이 함께 보입니다.",
+            "copyFailed": "복사하지 못했습니다.",
+            "unwrap": "동기화 풀기",
+            "unlink": "연결을 끊고 글로 남기기",
+            "text": "동기화 블록의 글: {name}",
+            "missing": "원본이 없습니다. 지웠거나 동기화를 풀었습니다.",
+            "unavailable": "이 기기에 아직 원본이 없습니다. 인터넷에 연결되면 보입니다.",
+            "empty": "원본에 내용이 없습니다."
+        },
         "tableAction": {
             "columnAfter": "오른쪽에 열 넣기",
             "columnBefore": "왼쪽에 열 넣기",

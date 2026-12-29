@@ -168,7 +168,8 @@
             "orderedList": "Numbered list",
             "paragraph": "Body",
             "table": "Table",
-            "taskList": "Checklist"
+            "taskList": "Checklist",
+            "syncedBlock": "Synced block"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -1049,6 +1050,22 @@
         "sortNewest": "Newest first",
         "sortOldest": "Oldest first",
         "switchAccount": "Switch account",
+        "synced": {
+            "make": "Turn into synced block",
+            "original": "Synced block",
+            "from": "Synced block ·",
+            "card": "Synced block: {name}",
+            "menu": "Synced block menu",
+            "copy": "Copy to paste elsewhere",
+            "copied": "Paste it into another memo to show the same content there.",
+            "copyFailed": "Could not copy it.",
+            "unwrap": "Unsync",
+            "unlink": "Unlink and keep the text",
+            "text": "Text of the synced block: {name}",
+            "missing": "The original is gone. It was deleted or unsynced.",
+            "unavailable": "The original is not on this device yet. It appears once you are connected.",
+            "empty": "The original is empty."
+        },
         "tableAction": {
             "columnAfter": "Insert column right",
             "columnBefore": "Insert column left",
