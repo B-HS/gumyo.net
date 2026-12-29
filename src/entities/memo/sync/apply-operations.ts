@@ -22,6 +22,7 @@ const createPage = (
     trashedAt: null,
     expiresAt: null,
     trashRootId: null,
+    isPublished: false,
     documentRevision: null,
     snippet: null,
     tags: [],

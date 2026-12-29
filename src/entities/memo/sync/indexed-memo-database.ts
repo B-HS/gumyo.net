@@ -4,7 +4,7 @@ import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 5
+const VERSION = 6
 
 const STORE = {
     PAGES: 'pages',

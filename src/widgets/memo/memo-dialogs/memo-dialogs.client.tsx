@@ -14,6 +14,7 @@ import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createListHref } from '@shared/memo/lib/memo-route'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
+import { PublishDialog } from '@widgets/memo/memo-dialogs/publish-dialog.client'
 import { QuickNoteDialog } from '@widgets/memo/memo-dialogs/quick-note-dialog.client'
 import { SettingsDialog } from '@widgets/memo/memo-dialogs/settings-dialog.client'
 import { SmartFolderDialog } from '@widgets/memo/memo-dialogs/smart-folder-dialog.client'
@@ -44,6 +45,8 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
 
     if (dialog.type === 'smart-folder') return <SmartFolderDialog folder={dialog.folder} draft={dialog.draft} onOpenChange={handleOpenChange} />
     if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} />
+
+    if (dialog.type === 'publish') return <PublishDialog page={dialog.page} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'keep-version') return <KeepVersionDialog pageId={dialog.pageId} onOpenChange={handleOpenChange} />
     if (dialog.type === 'rename-version')

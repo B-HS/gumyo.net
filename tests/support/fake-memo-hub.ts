@@ -6,6 +6,8 @@ import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-docume
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import { type MemoFile, memoFileSchema } from '@entities/memo/file/file.schema'
 import type { MemoHistoryEntry, MemoVersion } from '@entities/memo/history/history.schema'
+import { NEW_PUBLICATION } from '@entities/memo/publication/publication'
+import { type Publication, publicationSchema } from '@entities/memo/publication/publication.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { applyOperations } from '@entities/memo/sync/apply-operations'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
@@ -30,6 +32,7 @@ type FakeMemoHubOptions = {
     /** The newest first. */
     history?: Readonly<Record<string, readonly (FakeVersion | Extract<MemoHistoryEntry, { type: 'activity' }>)[]>>
     files?: readonly MemoFile[]
+    publications?: readonly Publication[]
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -55,6 +58,7 @@ export const setUpFakeMemoHub = ({
     schemaVersion = BODY_SCHEMA_VERSION,
     history = {},
     files: firstFiles = [],
+    publications: firstPublications = [],
 }: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
@@ -109,6 +113,26 @@ export const setUpFakeMemoHub = ({
         const changed = method === 'PATCH' ? { ...file, name: readName(body) ?? file.name } : file
         files.set(id, changed)
         return createDataResponse({ ...changed, url: file.status === 'ready' ? `${FILES_PATH}/${id}/content` : null })
+    }
+
+    const publications = new Map(firstPublications.map((publication) => [publication.pageId, publication]))
+
+    const answerPublication = (pageId: string, method: string, body: unknown) => {
+        const page = hub.pages.get(pageId)
+        if (page === undefined) return createErrorResponse(404, 'MEMO_PAGE_NOT_FOUND', pageId)
+        hub.seq += 1
+        hub.pages = new Map([...hub.pages, [pageId, { ...page, isPublished: method === 'PUT', seq: hub.seq }]])
+        if (method === 'DELETE') {
+            publications.delete(pageId)
+            return createDataResponse(null)
+        }
+        const former = publications.get(pageId)
+        const { slug = former?.slug ?? `auto-${pageId}`, ...sent } = publicationSchema.partial().parse(body)
+        if ([...publications.values()].some((other) => other.slug === slug && other.pageId !== pageId))
+            return createErrorResponse(409, 'MEMO_SLUG_TAKEN', slug)
+        const saved = { ...NEW_PUBLICATION, ...sent, slug, pageId, createdAt: former?.createdAt ?? '2026-12-29T08:31:00.000Z' }
+        publications.set(pageId, saved)
+        return createDataResponse(saved)
     }
 
     const versions: string[] = []
@@ -242,6 +266,8 @@ export const setUpFakeMemoHub = ({
         if (pathname === '/api/memo/link-preview')
             return createDataResponse({ url: searchParams.get('url'), title: '한국의 산', description: '이름과 높이' })
 
+        if (pathname === '/api/memo/publications') return createDataResponse([...publications.values()])
+
         if (pathname === '/api/memo/quick-notes') {
             const page = createMemoPage({ id: 'quick', title: readText(body), seq: hub.seq + 1 })
             hub.seq += 1
@@ -254,6 +280,8 @@ export const setUpFakeMemoHub = ({
         if (part === undefined && pageId !== '' && method === 'DELETE') return deletePages(({ trashRootId }) => trashRootId === pageId)
         if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
         switch (part) {
+            case 'publication':
+                return answerPublication(pageId, method, body)
             case 'blocks':
                 return createDataResponse(blocks[pageId] ?? [])
             case 'document':
@@ -306,6 +334,7 @@ export const setUpFakeMemoHub = ({
         deletedIds,
         markdowns,
         files,
+        publications,
         getHistory: (pageId: string) => histories.get(pageId) ?? [],
         getPage: (id: string) => hub.pages.get(id),
         /** The body as the editor would read it. */

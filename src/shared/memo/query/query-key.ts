@@ -8,6 +8,8 @@ export const MEMO_QUERY_KEY = {
     /** Every list of files, whatever kind it shows. */
     FILES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'files'] as const,
     FILES_OF: (kind: string | null) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'files', kind] as const,
+    /** What the user has published. */
+    PUBLICATIONS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'publications'] as const,
     HISTORY: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'history', pageId] as const,
     VERSION: (pageId: string, versionId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'version', pageId, versionId] as const,
     COMPARISON: (pageId: string, versionId: string, earlierId: string | null) =>

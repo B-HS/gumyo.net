@@ -6,6 +6,7 @@ import {
     Bookmark,
     Copy,
     Download,
+    Globe,
     History,
     Printer,
     FolderInput,
@@ -66,6 +67,13 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         onSelect: () => (page.archivedAt === null ? archive(page) : unarchive(page)),
     })
 
+    const createPublishAction = (page: MemoPage): MemoAction => ({
+        key: 'publish',
+        label: t('publish'),
+        icon: <Globe />,
+        onSelect: () => onDialogOpen({ type: 'publish', page }),
+    })
+
     const createRemoveForGoodAction = (page: MemoPage): MemoAction => ({
         key: 'remove-for-good',
         label: t('purge'),
@@ -91,6 +99,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         const actions = listRowMenuActions(page)
         return [
             ...actions.slice(0, -1),
+            createPublishAction(page),
             {
                 key: 'history',
                 label: t('history'),
@@ -128,6 +137,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
             ...common,
             { key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder }) },
             createMoveAction(folder),
+            createPublishAction(folder),
             createArchiveAction(folder),
             createRemoveAction(folder),
         ]
@@ -160,6 +170,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     ]
 
     return {
+        createPublishAction,
         listRowMenuActions,
         listBodyActions,
         listArchiveActions,

@@ -1,7 +1,7 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArchiveRestore, Ellipsis, FileText, History, Star } from 'lucide-react'
+import { ArchiveRestore, Ellipsis, FileText, Globe, History, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
@@ -15,6 +15,7 @@ import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
+import { PublicationNotice } from '@features/memo/publication/publication-notice'
 import { TitleField } from '@features/memo/title-field/title-field'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { useToday } from '@shared/hooks/use-today'
@@ -162,6 +163,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, onDial
                             }
                             items={listBodyActions(page, view)}
                         />
+                        <BarButton
+                            label={t(page.isPublished ? 'published' : 'publishShort')}
+                            icon={page.isPublished ? <Globe /> : undefined}
+                            onClick={() => onDialogOpen({ type: 'publish', page })}
+                            className='max-md:hidden'
+                        />
                     </>
                 )
             }
@@ -180,6 +187,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, onDial
             }>
             <article onMouseDown={handleSpacePress} className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
                 <header className='flex flex-col gap-2'>
+                    {isTrashed ? null : <PublicationNotice page={page} />}
                     {canEdit ? (
                         <TitleField
                             key={page.id}

@@ -1,6 +1,6 @@
 'use client'
 
-import { Archive, FileText, Folder, FolderPlus, Hash, Paperclip, Search, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
+import { Archive, FileText, Folder, FolderPlus, Globe, Hash, Paperclip, Search, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
@@ -32,6 +32,7 @@ type MemoNavProps = {
 const FILES_VIEW: MemoListView = { type: 'files', kind: null }
 const ALL_VIEW: MemoPagesView = { type: 'all' }
 const ARCHIVE_VIEW: MemoPagesView = { type: 'archive' }
+const PUBLICATIONS_VIEW: MemoPagesView = { type: 'publications' }
 const TRASH_VIEW: MemoPagesView = { type: 'trash' }
 const ALL_TAGS_VIEW: MemoListView = { type: 'tags', names: [], excluded: [], isAny: false }
 const TAG_LIMIT = 6
@@ -53,6 +54,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
     const favorites = listFavorites(pages)
     const rows = createFolderRows(groupFoldersByParent(pages), (folderId) => !isCollapsed && isOpen(folderId))
     const archivedCount = listPages(pages, ARCHIVE_VIEW).length
+    const publishedCount = listPages(pages, PUBLICATIONS_VIEW).length
     const isActive = (other: MemoListView) => view !== null && isSameView(view, other)
 
     return (
@@ -164,6 +166,16 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
                 </NavGroup>
             ) : null}
             <NavGroup>
+                {publishedCount > 0 ? (
+                    <SidebarNavLink
+                        href={createListHref(PUBLICATIONS_VIEW)}
+                        label={t('publications')}
+                        icon={<Globe />}
+                        trailing={publishedCount}
+                        isActive={isActive(PUBLICATIONS_VIEW)}
+                        linkComponent={MemoLink}
+                    />
+                ) : null}
                 {archivedCount > 0 ? (
                     <SidebarNavLink
                         href={createListHref(ARCHIVE_VIEW)}

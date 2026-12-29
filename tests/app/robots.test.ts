@@ -28,6 +28,7 @@ describe('사이트의 robots.txt', () => {
     test.each([
         ['blog', getBlog, 'https://blog.gumyo.net/sitemap.xml'],
         ['iidx-rank', getIidxRank, 'https://iidx.hyns.dev/sitemap.xml'],
+        ['memo', getMemo, 'https://memo.gumyo.net/sitemap.xml'],
         ['portfolio', getPortfolio, 'https://pf.hyns.dev/sitemap.xml'],
         ['rbms', getRbms, 'https://bms.hyuns.uk/sitemap.xml'],
         ['resume', getResume, 'https://resume.gumyo.net/sitemap.xml'],
@@ -45,7 +46,6 @@ describe('사이트의 robots.txt', () => {
         ['keyboard-studio', getKeyboardStudio],
         ['luck', getLuck],
         ['mail', getMail],
-        ['memo', getMemo],
         ['rirekisyo', getRirekisyo],
         ['trender', getTrender],
     ])('sitemap 이 없는 %s 에는 Sitemap 줄이 없다', async (_site, get) => {
@@ -80,11 +80,15 @@ describe('사이트의 robots.txt', () => {
 
     test.each([
         ['mail', getMail],
-        ['memo', getMemo],
         ['rirekisyo', getRirekisyo],
         ['trender', getTrender],
     ])('%s 는 전체를 막고 Allow 를 적지 않는다', async (_site, get) => {
         expect((await readGroups(get()))[0]).toBe(CLOSED_RULES)
+    })
+
+    test('memo 는 배포한 메모만 연다', async () => {
+        const [common = ''] = await readGroups(getMemo())
+        expect(common).toBe('User-Agent: *\nAllow: /p/\nDisallow: /')
     })
 
     test('blog 는 거른 목록을 막고 원문 주소는 연다', async () => {
