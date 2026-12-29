@@ -78,7 +78,7 @@ hub 는 별도 레포인 API 서버다. 로그인, 글, 일정, 파일, 메일, 
 | import 규칙 검사 | `bun run check:imports` |
 | 포맷 검사 · 쓰기 | `bun run format:check` · `format` |
 | 개발 | `bun run dev`. 사이트는 `http://<사이트>.localhost:3000` 으로 연다 |
-| 빌드 | `bun run build`. `next build` 뒤에 `scripts/scan-cropper/build-pwa.ts` 가 `public/sites/scan-cropper/` 에 `sw.js` 와 `sw-assets.json` 을 만든다. scan-cropper 의 화면이 여섯 장이 아니면 멈춘다 |
+| 빌드 | `bun run build`. `next build` 뒤에 `scripts/scan-cropper/build-pwa.ts` 와 `scripts/memo/build-pwa.ts` 가 `public/sites/<사이트>/` 에 `sw.js` 와 `sw-assets.json` 을 만든다. scan-cropper 의 화면이 여섯 장이 아니면 멈춘다 |
 | 빌드한 서버 실행 | `.next/standalone` 에 `public` 과 `.next/static` 을 복사하고 `HOSTNAME=localhost node server.js`. `NEXT_PUBLIC_HUB_API_URL` 을 넣고 빌드하고 띄운다 |
 | 컨테이너로 띄우기 | `docker compose -f deploy/compose.example.yaml up --build --wait`. 키를 먼저 넣는다. 파일 위의 설명을 따른다. 주소는 `http://<사이트>.localhost:3600` |
 | 배포 | `prod` 에 push 한다. 아래 "배포" 에 있다 |
