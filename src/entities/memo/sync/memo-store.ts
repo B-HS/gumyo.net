@@ -1,0 +1,302 @@
+import type { MemoPageMap } from '@entities/memo/page/page-tree'
+import type { MemoPage } from '@entities/memo/page/page.schema'
+import { applyOperations } from '@entities/memo/sync/apply-operations'
+import { type MemoCommit, type MemoDatabase, sortQueue } from '@entities/memo/sync/memo-database'
+import type { MemoApi, MemoOutcome } from '@entities/memo/sync/memo.api'
+import type { MemoOperation, QueuedOperation } from '@entities/memo/sync/operation.type'
+import { isApiError } from '@shared/api/api-error'
+import { HTTP_STATUS } from '@shared/constants/http-status'
+
+export type MemoState = {
+    /** `failed` means that the hub gave nothing and this device has nothing either. */
+    status: 'loading' | 'ready' | 'failed'
+    /** Whether every page is here. Before that, one that is missing may still come. */
+    isComplete: boolean
+    /** With the changes that the hub does not have yet. */
+    pages: MemoPageMap
+    waitingCount: number
+    connection: 'online' | 'offline' | 'unavailable'
+}
+
+export type MemoStoreOptions = {
+    api: MemoApi
+    openDatabase: () => Promise<MemoDatabase>
+    /** Runs one task at a time among all tabs of the user. */
+    runExclusively: (task: () => Promise<void>) => Promise<void>
+    /** Other tabs of the user. `listen` hears when one of them has stored something. */
+    tabs: { notify: () => void; listen: (onStored: () => void) => () => void }
+    /** Calls back when the hub may have something new, as when the user returns to the page. */
+    watch: (onWake: () => void) => () => void
+    retryDelaysMs?: readonly number[]
+}
+
+export type MemoStoreHandlers = {
+    /** Gets the codes of the changes that the hub did not carry out. They are taken back. */
+    onRefused: (codes: readonly string[]) => void
+    onSignedOut: () => void
+}
+
+const BATCH_SIZE = 100
+const DEFAULT_RETRY_DELAYS_MS = [5_000, 15_000, 30_000, 60_000]
+const MS_PER_SECOND = 1000
+const CURSOR_EXPIRED_CODE = 'MEMO_CURSOR_EXPIRED'
+const REFUSED_STATUSES: readonly number[] = [
+    HTTP_STATUS.BAD_REQUEST,
+    HTTP_STATUS.CONFLICT,
+    HTTP_STATUS.PAYLOAD_TOO_LARGE,
+    HTTP_STATUS.UNPROCESSABLE_ENTITY,
+]
+
+export const INITIAL_MEMO_STATE: MemoState = { status: 'loading', isComplete: false, pages: new Map(), waitingCount: 0, connection: 'online' }
+
+const toPageMap = (pages: readonly MemoPage[]): MemoPageMap => new Map(pages.map((page) => [page.id, page]))
+
+/**
+ * Keeps the tree of memos of one user. What is changed shows at once, is stored on this device and goes to the hub as soon as it can be reached.
+ * The pages of the hub and the waiting changes are kept apart, so that an answer never takes back what the user has done in the meantime.
+ */
+export const createMemoStore = ({ api, openDatabase, runExclusively, tabs, watch, retryDelaysMs = DEFAULT_RETRY_DELAYS_MS }: MemoStoreOptions) => {
+    const listeners = new Set<() => void>()
+    const unstoredIds = new Set<string>()
+    const store: {
+        state: MemoState
+        confirmed: MemoPageMap
+        queue: readonly QueuedOperation[]
+        lastOrder: number
+        database: Promise<MemoDatabase> | null
+        storing: Promise<unknown>
+        syncing: Promise<void> | null
+        isSyncNeeded: boolean
+        handlers: MemoStoreHandlers | null
+        failureCount: number
+        retryTimer: ReturnType<typeof setTimeout> | undefined
+    } = {
+        state: INITIAL_MEMO_STATE,
+        confirmed: new Map(),
+        queue: [],
+        lastOrder: 0,
+        database: null,
+        storing: Promise.resolve(),
+        syncing: null,
+        isSyncNeeded: false,
+        handlers: null,
+        failureCount: 0,
+        retryTimer: undefined,
+    }
+
+    const show = (changes: Partial<Pick<MemoState, 'status' | 'isComplete' | 'connection'>> = {}) => {
+        store.state = { ...store.state, ...changes, pages: applyOperations(store.confirmed, store.queue), waitingCount: store.queue.length }
+        listeners.forEach((listener) => listener())
+    }
+
+    /** Runs one after the other, so that no read overwrites what was changed while it ran. */
+    const withDatabase = <Result>(task: (database: MemoDatabase) => Promise<Result>) => {
+        const run = async () => {
+            store.database ??= openDatabase()
+            return task(await store.database)
+        }
+        const result = store.storing.then(run, run)
+        store.storing = result
+        return result
+    }
+
+    const readStored = () =>
+        withDatabase(async (database) => {
+            const { pages, queue, cursor } = await database.readAll()
+            store.confirmed = toPageMap(pages)
+            store.queue = sortQueue([...queue, ...store.queue.filter(({ id }) => unstoredIds.has(id))])
+            show(pages.length > 0 ? { status: 'ready', isComplete: cursor !== null } : {})
+        })
+
+    const storeAnswer = async (commit: MemoCommit) => {
+        try {
+            await withDatabase((database) => database.commit(commit))
+        } catch (error) {
+            console.error('[memo] 받은 메모를 기기에 저장하지 못했다', error)
+        }
+        if (commit.pages.length > 0 || commit.deletedPageIds.length > 0) {
+            const confirmed = new Map([...store.confirmed, ...toPageMap(commit.pages)])
+            commit.deletedPageIds.forEach((id) => confirmed.delete(id))
+            store.confirmed = confirmed
+        }
+        if (commit.doneIds.length > 0) {
+            commit.doneIds.forEach((id) => unstoredIds.delete(id))
+            store.queue = store.queue.filter(({ id }) => !commit.doneIds.includes(id))
+        }
+        show({ status: 'ready', isComplete: commit.cursor !== null })
+        if (commit.pages.length + commit.deletedPageIds.length + commit.doneIds.length > 0) tabs.notify()
+    }
+
+    const showOverview = async () => {
+        const { folders, recentPages } = await api.readOverview()
+        store.confirmed = toPageMap([...folders, ...recentPages])
+        show({ status: 'ready' })
+    }
+
+    const send = async (queue: readonly QueuedOperation[]): Promise<readonly MemoOutcome[]> => {
+        const [first] = queue
+        if (first === undefined) return []
+
+        const batch = queue.slice(0, BATCH_SIZE)
+        try {
+            return [...(await api.send(batch)), ...(await send(queue.slice(BATCH_SIZE)))]
+        } catch (error) {
+            if (!isApiError(error) || !REFUSED_STATUSES.includes(error.status)) throw error
+            if (batch.length === 1) return [{ id: first.id, status: 'rejected', error: { code: error.code } }, ...(await send(queue.slice(1)))]
+        }
+
+        const half = Math.ceil(batch.length / 2)
+        return [...(await send(batch.slice(0, half))), ...(await send(batch.slice(half))), ...(await send(queue.slice(BATCH_SIZE)))]
+    }
+
+    /** Without a cursor it reads everything, and forgets the pages that the hub no longer has at the end. */
+    const readChanges = async (firstCursor: string | null, doneIds: readonly string[]) => {
+        const knownIds = new Set<string>()
+
+        const readNext = async (cursor: string | null): Promise<void> => {
+            const { pages, deleted, nextCursor, hasMore } = await api.readChanges(cursor)
+            const isEverything = firstCursor === null
+            pages.forEach(({ id }) => knownIds.add(id))
+            const forgottenIds = isEverything && !hasMore ? [...store.confirmed.keys()].filter((id) => !knownIds.has(id)) : []
+
+            await storeAnswer({
+                pages: pages.filter(({ id, seq }) => seq >= (store.confirmed.get(id)?.seq ?? 0)),
+                deletedPageIds: [...deleted.filter(({ entity }) => entity === 'page').map(({ id }) => id), ...forgottenIds],
+                cursor: isEverything && hasMore ? null : nextCursor,
+                doneIds: hasMore ? [] : doneIds,
+            })
+            if (hasMore) await readNext(nextCursor)
+        }
+
+        await readNext(firstCursor)
+    }
+
+    const exchange = async () => {
+        const { queue: storedQueue, cursor } = await withDatabase((database) => database.readProgress())
+        const queue = sortQueue([...storedQueue, ...store.queue.filter(({ id }) => unstoredIds.has(id))])
+        if (cursor === null && store.confirmed.size === 0) await showOverview()
+
+        const outcomes = await send(queue)
+        const doneIds = outcomes.map(({ id }) => id)
+        try {
+            await readChanges(cursor, doneIds)
+        } catch (error) {
+            if (!isApiError(error) || error.code !== CURSOR_EXPIRED_CODE) throw error
+            await readChanges(null, doneIds)
+        }
+
+        const refusedCodes = outcomes.flatMap((outcome) => (outcome.status === 'rejected' ? [outcome.error.code] : []))
+        if (refusedCodes.length > 0) store.handlers?.onRefused(refusedCodes)
+    }
+
+    const getRetryDelay = (error: unknown) => {
+        const waitSeconds = isApiError(error) ? error.details?.retryAfterSeconds : undefined
+        if (typeof waitSeconds === 'number') return waitSeconds * MS_PER_SECOND
+        return retryDelaysMs[Math.min(store.failureCount, retryDelaysMs.length - 1)]
+    }
+
+    const handleFailure = (error: unknown) => {
+        if (isApiError(error) && error.status === HTTP_STATUS.UNAUTHORIZED) {
+            store.handlers?.onSignedOut()
+            return
+        }
+        if (!isApiError(error)) console.error('[memo] 동기화하지 못했다', error)
+
+        show({
+            connection: isApiError(error) && error.code === 'NETWORK' ? 'offline' : 'unavailable',
+            status: store.state.status === 'loading' ? 'failed' : store.state.status,
+        })
+        store.retryTimer = setTimeout(() => void sync(), getRetryDelay(error))
+        store.failureCount += 1
+    }
+
+    const syncUntilDone = async (): Promise<void> => {
+        store.isSyncNeeded = false
+        clearTimeout(store.retryTimer)
+        try {
+            await runExclusively(exchange)
+        } catch (error) {
+            if (store.handlers !== null) handleFailure(error)
+            return
+        }
+        store.failureCount = 0
+        if (store.state.connection !== 'online') show({ connection: 'online' })
+        if (store.isSyncNeeded && store.handlers !== null) await syncUntilDone()
+    }
+
+    /** Sends the waiting changes and reads what is new. A call while it runs makes it go around once more. */
+    const sync = () => {
+        store.isSyncNeeded = true
+        if (store.handlers === null) return Promise.resolve()
+
+        store.syncing ??= syncUntilDone().finally(() => {
+            store.syncing = null
+        })
+        return store.syncing
+    }
+
+    const change = (...operations: readonly MemoOperation[]) => {
+        const changedAt = new Date().toISOString()
+        const added = operations.map((operation) => {
+            store.lastOrder = Math.max(store.lastOrder + 1, Date.now())
+            return { id: crypto.randomUUID(), order: store.lastOrder, changedAt, operation }
+        })
+        added.forEach(({ id }) => unstoredIds.add(id))
+        store.queue = [...store.queue, ...added]
+        show()
+
+        const storeChange = async () => {
+            try {
+                await withDatabase(async (database) => {
+                    await database.enqueue(added)
+                    added.forEach(({ id }) => unstoredIds.delete(id))
+                })
+                tabs.notify()
+            } catch (error) {
+                console.error('[memo] 바꾼 것을 기기에 저장하지 못했다', error)
+            }
+            await sync()
+        }
+        void storeChange()
+    }
+
+    /** Begins to read and to listen. Returns what ends it. */
+    const start = (handlers: MemoStoreHandlers) => {
+        store.handlers = handlers
+        const stopListening = tabs.listen(() => void readStored())
+        const stopWatching = watch(() => void sync())
+        const begin = async () => {
+            try {
+                await readStored()
+            } catch (error) {
+                console.error('[memo] 기기에 저장한 메모를 읽지 못했다', error)
+            }
+            await sync()
+        }
+        void begin()
+
+        return () => {
+            store.handlers = null
+            clearTimeout(store.retryTimer)
+            stopListening()
+            stopWatching()
+        }
+    }
+
+    return {
+        getState: () => store.state,
+        subscribe: (listener: () => void) => {
+            listeners.add(listener)
+            return () => {
+                listeners.delete(listener)
+            }
+        },
+        start,
+        sync,
+        change,
+        /** Deletes what this device has of the user, for the sign-out. */
+        forget: () => withDatabase((database) => database.destroy()),
+    }
+}
+
+export type MemoStore = ReturnType<typeof createMemoStore>
