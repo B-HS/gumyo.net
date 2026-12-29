@@ -2,6 +2,7 @@
 
 import type { FC } from 'react'
 import type { SessionUser } from '@entities/auth/session.schema'
+import { AskRunsProvider } from '@features/memo/ask/ask-runs-provider'
 import { MemoStoreProvider } from '@features/memo/memo-store/memo-store-provider'
 import { MemoShell } from '@widgets/memo/memo-app/memo-shell.client'
 
@@ -14,6 +15,8 @@ type MemoAppProps = {
 
 export const MemoApp: FC<MemoAppProps> = ({ user, renderedAddress, defaultCollapsed }) => (
     <MemoStoreProvider key={user.id} userId={user.id}>
-        <MemoShell user={user} renderedAddress={renderedAddress} defaultCollapsed={defaultCollapsed} />
+        <AskRunsProvider>
+            <MemoShell user={user} renderedAddress={renderedAddress} defaultCollapsed={defaultCollapsed} />
+        </AskRunsProvider>
     </MemoStoreProvider>
 )

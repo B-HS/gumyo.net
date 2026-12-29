@@ -171,7 +171,7 @@ describe('웹훅', () => {
         start('/app/all')
         await act(async () => fireEvent.keyDown((await screen.findAllByRole('button', { name: /계정 메뉴/ }))[0]!, { key: 'Enter' }))
         await press(await screen.findByRole('menuitem', { name: '설정' }))
-        await press(within(await screen.findByRole('dialog', { name: '설정' })).getByRole('button', { name: '열기' }))
+        await press(within(await screen.findByRole('dialog', { name: '설정' })).getByRole('button', { name: '웹훅: 열기' }))
         expect(window.location.pathname).toBe('/app/settings/webhooks')
         expect(await screen.findByText('회의 봇')).toBeTruthy()
     })

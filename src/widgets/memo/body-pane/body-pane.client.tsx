@@ -1,13 +1,14 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArchiveRestore, Ellipsis, FileText, Globe, History, Star } from 'lucide-react'
+import { ArchiveRestore, Ellipsis, FileText, Globe, History, Sparkles, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { listWayUp } from '@entities/memo/page/page-tree'
+import { type QuotedPart, showQuotedPart } from '@features/memo/ask/quoted-part'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -37,6 +38,10 @@ type BodyPaneProps = {
     pageId: string | null
     /** The text shows this file first. */
     openedFileId: string | null
+    /** The part that an answer is from, which the text shows first and in color. */
+    quotedPart: QuotedPart | null
+    isAsking: boolean
+    onAskToggle: () => void
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
@@ -50,7 +55,7 @@ const InsertTools = dynamic(() => import('@features/memo/attachment/insert-tools
 const BodyCount = dynamic(() => import('@features/memo/body-editor/body-count').then((module) => module.BodyCount))
 
 /** The memo that is open, or a word on why there is none. */
-export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, onDialogOpen }) => {
+export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quotedPart, isAsking, onAskToggle, onDialogOpen }) => {
     const [editor, setEditor] = useState<Editor | null>(null)
     const [isLinkOpen, setIsLinkOpen] = useState(false)
     const [insertRequests] = useState(() => createEventChannel<InsertKind>())
@@ -67,6 +72,11 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, onDial
         const element = editor.view.dom.querySelector(`[data-file-id="${openedFileId}"]`)
         element?.scrollIntoView({ block: 'center' })
     }, [editor, openedFileId])
+
+    useEffect(() => {
+        if (editor === null || quotedPart === null || quotedPart.pageId !== pageId) return
+        return showQuotedPart(editor.view.dom, quotedPart)
+    }, [editor, pageId, quotedPart])
 
     const page = pageId === null ? undefined : pages.get(pageId)
     const lead = (
@@ -145,6 +155,9 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, onDial
                     </>
                 ) : (
                     <>
+                        <BarIconButton isWide label={t('ask')} isActive={isAsking} shortcut={{ shortcutKey: 'J' }} onClick={onAskToggle}>
+                            <Sparkles aria-hidden='true' />
+                        </BarIconButton>
                         <BarIconButton isWide label={t('history')} href={historyHref} linkComponent={MemoLink} className='max-md:hidden'>
                             <History aria-hidden='true' />
                         </BarIconButton>

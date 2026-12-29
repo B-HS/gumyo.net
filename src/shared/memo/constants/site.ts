@@ -4,6 +4,8 @@ export const APP_PATH = '/app'
 /** Where other apps share something to. What comes along stays in the browser: the service worker asks the server without it. */
 export const QUICK_NOTE_PATH = '/app/quick'
 export const WEBHOOKS_PATH = '/app/settings/webhooks'
+export const ASK_PATH = '/app/ask'
+export const AI_SETTINGS_PATH = '/app/settings/ai'
 export const LOGIN_PATH = '/login'
 export const LOCALE_COOKIE_NAME = 'memo-locale'
 export const SIDEBAR_COOKIE_NAME = 'memo-sidebar'
@@ -15,3 +17,7 @@ export const TITLE_MAX_LENGTH = 1000
 export const VERSION_NAME_MAX_LENGTH = 100
 /** Longest name of a file that the hub takes. */
 export const FILE_NAME_MAX_LENGTH = 255
+/** Longest question that the hub takes. */
+export const QUESTION_MAX_LENGTH = 4000
+/** Longest name of a conversation that the hub takes. */
+export const ASK_TITLE_MAX_LENGTH = 255

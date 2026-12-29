@@ -2,6 +2,7 @@ import type { FC } from 'react'
 import { Bubble } from '@sharpening/core/components/bubble'
 import { cn } from '@sharpening/core/lib/cn'
 import { AiChatMarkdown, type AiChatMarkdownProps } from '@features/ai-chat/ai-chat-markdown'
+import { stripMarkdownImages } from '@features/ai-chat/strip-markdown-images'
 
 export type AiChatMessageItem = { id: string; role: 'user' | 'assistant'; content: string }
 
@@ -11,7 +12,6 @@ export type AiChatMessageProps = {
     markdownLabels: AiChatMarkdownProps['labels']
 }
 
-const MARKDOWN_IMAGE_PATTERN = /!\[([^\]]*)\]\([^)]*\)/g
 const BUBBLE_CLASS = 'w-fit max-w-[min(85%,40rem)] wrap-anywhere'
 const MARKDOWN_CLASS = [
     'min-w-0 gap-2 text-xs [&>*]:mt-0',
@@ -19,11 +19,6 @@ const MARKDOWN_CLASS = [
     '[&_:is(h1,h2,h3)]:text-sm [&_:is(h4,h5,h6)]:text-xs [&_:is(h1,h2,h3,h4,h5,h6)]:mt-3',
     '[&_:is(h1,h2,h3,h4,h5,h6)>a]:hidden',
 ]
-
-const stripMarkdownImages = (content: string): string => {
-    const stripped = content.replace(MARKDOWN_IMAGE_PATTERN, '$1')
-    return stripped === content ? content : stripMarkdownImages(stripped)
-}
 
 /**
  * One chat bubble. Questions keep their text as typed, and answers are Markdown without images, because an image address could carry private data out.

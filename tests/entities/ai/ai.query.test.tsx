@@ -4,6 +4,7 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import * as aiApi from '@entities/ai/ai.api'
 import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import { ApiError } from '@shared/api/api-error'
+import { STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -268,7 +269,7 @@ describe('getAiErrorMessage', () => {
         [new ApiError('UNAUTHORIZED', '인증이 필요합니다'), '로그인이 끊겼습니다. 다시 로그인하세요.'],
         [new ApiError('AI_REAUTH_REQUIRED', 'AI 프로바이더 재인증이 필요합니다', { status: 401 }), 'AI 프로바이더 재인증이 필요합니다'],
         [new ApiError('NETWORK'), '서버에 연결하지 못했습니다. 네트워크를 확인하세요.'],
-        [new ApiError(aiApi.AI_STREAM_INTERRUPTED_CODE), '답변이 끝나기 전에 연결이 끊겼습니다.'],
+        [new ApiError(STREAM_INTERRUPTED_CODE), '답변이 끝나기 전에 연결이 끊겼습니다.'],
         [new ApiError('INVALID_RESPONSE'), 'AI 요청에 실패했습니다. 잠시 후 다시 시도하세요.'],
         [new Error('boom'), 'AI 요청에 실패했습니다. 잠시 후 다시 시도하세요.'],
     ])('오류 코드를 보이지 않는다: %p', (error, message) => {

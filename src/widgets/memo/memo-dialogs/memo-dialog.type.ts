@@ -1,3 +1,5 @@
+import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
+import type { Ask } from '@entities/memo/ask/ask.schema'
 import type { MemoFile } from '@entities/memo/file/file.schema'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import type { MemoVersion } from '@entities/memo/history/history.schema'
@@ -19,6 +21,14 @@ export type MemoDialog =
     | { type: 'webhook'; webhook: Webhook | null }
     | { type: 'renew-webhook-secret'; webhook: Webhook }
     | { type: 'remove-webhook'; webhook: Webhook }
+    | { type: 'connect-ai'; provider: AiProviderName }
+    | { type: 'disconnect-ai'; connection: AiProvider }
+    | { type: 'local-ai' }
+    | { type: 'start-index' }
+    | { type: 'stop-index' }
+    | { type: 'rename-ask'; ask: Ask }
+    /** `isOpen` is for the conversation on the screen, which then has to go. */
+    | { type: 'remove-ask'; ask: Ask; isOpen: boolean }
     | { type: 'search' }
     | { type: 'quick-note'; note: SharedNote }
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }

@@ -9,13 +9,16 @@ import { cn } from '@sharpening/core/lib/cn'
 import { sessionQueryOptions } from '@entities/auth/session.query'
 import type { SessionUser } from '@entities/auth/session.schema'
 import { useReloadOnViewerChange } from '@entities/auth/use-reload-on-viewer-change'
+import type { AskSource } from '@entities/memo/ask/ask.schema'
 import { AppShell } from '@features/app-shell/app-shell'
+import type { QuotedPart } from '@features/memo/ask/quoted-part'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { SIDE_PANE_MEDIA_QUERY } from '@features/memo/side-pane/side-pane'
 import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { SITES } from '@shared/constants/site'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
@@ -23,12 +26,16 @@ import { useMediaQuery } from '@shared/hooks/use-media-query'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
-import { APP_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
+import { APP_PATH, ASK_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
 import { EMPTY_NOTE, readSharedNote } from '@shared/memo/lib/quick-note-address'
-import { createListHref, createPageHref, getOpenedFileId, HISTORY_NOW, parseMemoRoute } from '@shared/memo/lib/memo-route'
+import { createAskHref, createListHref, createPageHref, getOpenedFileId, HISTORY_NOW, parseMemoRoute } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { BrandLink } from '@shared/ui/brand-link'
 import { PageBar } from '@shared/ui/page-bar'
+import { AiSettingsPane } from '@widgets/memo/ask-pane/ai-settings-pane.client'
+import { AskPane } from '@widgets/memo/ask-pane/ask-pane.client'
+import { AsksPane } from '@widgets/memo/ask-pane/asks-pane.client'
+import { SideAsk } from '@widgets/memo/ask-pane/side-ask.client'
 import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
 import { FilesPane } from '@widgets/memo/files-pane/files-pane.client'
 import { HistoryPane } from '@widgets/memo/history-pane/history-pane.client'
@@ -45,19 +52,29 @@ import { VersionPane } from '@widgets/memo/version-pane/version-pane.client'
 type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
 
 const TIGHT_MEDIA_QUERY = '(min-width: 48rem) and (max-width: 65.99rem)'
+/** Beside the side pane the sidebar shows only its icons, unless the window is wide. */
+const NARROW_MEDIA_QUERY = '(min-width: 48rem) and (max-width: 89.99rem)'
 const SEARCH_KEY = 'k'
+const ASK_KEY = 'j'
 const NEW_KEY = 'n'
 const { name: SITE_NAME } = SITES.memo
 
-/** Sidebar, list and memo side by side. From 53rem all of them are there, from 48rem either the list or the memo, and below that one of the three. */
+/** Sidebar, list and memo side by side, and a pane at the end for questions. From 53rem all of them are there, from 48rem either the list or the memo, and below that one of the three. */
 export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCollapsed }) => {
     const [dialog, setDialog] = useState<MemoDialog | null>(null)
+    /** The conversation beside the memo. */
+    const [sideAskId, setSideAskId] = useState<string | null>(null)
+    /** The conversation that the list of them begins with. It has no address of its own until something is asked. */
+    const [draftAskId, setDraftAskId] = useState(() => crypto.randomUUID())
+    const [quotedPart, setQuotedPart] = useState<QuotedPart | null>(null)
 
     const t = useTranslations('memo')
     const isHydrated = useIsHydrated()
     const pathname = useSitePathname()
     const searchParams = useSearchParams()
     const isTight = useMediaQuery(TIGHT_MEDIA_QUERY)
+    const isNarrow = useMediaQuery(NARROW_MEDIA_QUERY)
+    const hasSidePane = useMediaQuery(SIDE_PANE_MEDIA_QUERY)
     const { pages, connection, waitingCount } = useMemoState()
     const { createMemo } = useMemoCommands()
     const getName = usePageName()
@@ -72,8 +89,11 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const pageId = route.type === 'page' ? route.pageId : null
     const page = pageId === null ? undefined : pages.get(pageId)
     const webhookId = route.type === 'webhooks' ? route.webhookId : null
-    const isList = route.type === 'list' || (route.type === 'webhooks' && webhookId === null)
-    const isBody = route.type === 'page' || webhookId !== null
+    const askId = route.type === 'asks' ? route.askId : null
+    const isAskScreen = route.type === 'asks' || route.type === 'ai-settings'
+    const isBody = route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
+    const isList = route.type !== 'home' && !isBody
+    const isSideOpen = sideAskId !== null && page !== undefined
     const history = route.type === 'page' ? route.history : null
     /** The history takes the place of the list. What is in the trash has to come back first. */
     const historyPage = history !== null && page !== undefined && page.trashedAt === null ? page : null
@@ -82,6 +102,8 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
     const getListTitle = () => {
         if (route.type === 'webhooks') return t('webhooks')
+        if (route.type === 'asks') return t('ask')
+        if (route.type === 'ai-settings') return t('askSettings')
         if (view.type === 'tags') return getTagsTitle(view)
         if (view.type === 'publications' || view.type === 'archive' || view.type === 'trash' || view.type === 'files') return t(view.type)
         return listFolder ? getName(listFolder) : t('allMemos')
@@ -97,7 +119,29 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
 
     const handleCreate = () => openHref(createPageHref(createMemo(null), { type: 'all' }))
 
+    const toggleSideAsk = () => setSideAskId(sideAskId === null ? crypto.randomUUID() : null)
+
+    const handleAskStart = () => {
+        if (askId !== null) return
+        openHref(createAskHref(draftAskId), 'replaceState')
+        setDraftAskId(crypto.randomUUID())
+    }
+
+    /** Opens the memo at the part, and keeps the conversation beside it where there is room. */
+    const handleSourceOpen = (fromAskId: string, { pageId: sourcePageId, blockId, quote }: AskSource) => {
+        setQuotedPart({ pageId: sourcePageId, blockId, quote })
+        setSideAskId(hasSidePane ? fromAskId : null)
+        if (sourcePageId !== pageId) openHref(createPageHref(sourcePageId, { type: 'all' }))
+    }
+
     useKeyboardShortcut([
+        {
+            key: ASK_KEY,
+            hasModifier: true,
+            isAllowedInEditable: true,
+            isIgnoredInOverlay: true,
+            onTrigger: () => (page === undefined ? void openHref(ASK_PATH) : toggleSideAsk()),
+        },
         { key: SEARCH_KEY, hasModifier: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => setDialog({ type: 'search' }) },
         { key: NEW_KEY, hasAlt: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => handleCreate() },
         {
@@ -120,6 +164,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
 
     const renderListColumn = () => {
         if (route.type === 'webhooks') return <WebhooksPane selectedId={webhookId} onDialogOpen={setDialog} />
+        if (isAskScreen) return <AsksPane selectedId={askId} isSettings={route.type === 'ai-settings'} onDialogOpen={setDialog} />
         if (historyPage !== null)
             return <HistoryPane key={historyPage.id} page={historyPage} view={view} selected={history ?? ''} onDialogOpen={setDialog} />
         if (view.type === 'files')
@@ -129,15 +174,35 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
 
     const renderBodyColumn = () => {
         if (route.type === 'webhooks') return <WebhookPane key={webhookId} webhookId={webhookId} onDialogOpen={setDialog} />
+        if (route.type === 'ai-settings') return <AiSettingsPane onDialogOpen={setDialog} />
+        if (route.type === 'asks')
+            return (
+                <AskPane
+                    askId={askId ?? draftAskId}
+                    onStart={handleAskStart}
+                    onSourceOpen={(source) => handleSourceOpen(askId ?? draftAskId, source)}
+                    onDialogOpen={setDialog}
+                />
+            )
         if (historyPage === null || versionId === null)
-            return <BodyPane view={view} pageId={pageId} openedFileId={openedFileId} onDialogOpen={setDialog} />
+            return (
+                <BodyPane
+                    view={view}
+                    pageId={pageId}
+                    openedFileId={openedFileId}
+                    quotedPart={quotedPart}
+                    isAsking={isSideOpen}
+                    onAskToggle={toggleSideAsk}
+                    onDialogOpen={setDialog}
+                />
+            )
         return <VersionPane key={versionId} page={historyPage} view={view} versionId={versionId} onDialogOpen={setDialog} />
     }
 
     return (
         <AppShell
             brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
-            nav={<MemoNav view={route.type === 'webhooks' ? null : view} onDialogOpen={setDialog} />}
+            nav={<MemoNav view={route.type === 'webhooks' || isAskScreen ? null : view} isAsking={isAskScreen} onDialogOpen={setDialog} />}
             footer={<MemoFooter user={user} onDialogOpen={setDialog} />}
             labels={{
                 navigation: t('menuLabel'),
@@ -149,14 +214,14 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
             }}
             cookieName={SIDEBAR_COOKIE_NAME}
             defaultCollapsed={defaultCollapsed}
-            isTight={isTight}>
+            isTight={isTight || (isSideOpen && isNarrow)}>
             <div className='flex min-w-0 flex-1 md:min-h-0'>
                 <section
                     aria-label={t('folders')}
                     data-slot='folder-screen'
                     className={cn('min-w-0 flex-1 flex-col bg-sidebar text-sidebar-foreground md:hidden', route.type === 'home' ? 'flex' : 'hidden')}>
                     <PageBar title={SITE_NAME} isSticky />
-                    <MemoNav view={null} onDialogOpen={setDialog} />
+                    <MemoNav view={null} isAsking={false} onDialogOpen={setDialog} />
                     <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
                         <MemoFooter user={user} onDialogOpen={setDialog} />
                         <BarButton
@@ -176,6 +241,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                         isList && 'flex',
                         route.type === 'home' && 'hidden md:flex',
                         isBody && (isHistoryList ? 'flex' : 'hidden'),
+                        isSideOpen && 'min-[53rem]:max-xl:hidden',
                     )}>
                     {renderListColumn()}
                 </div>
@@ -184,6 +250,16 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', isBody && !isHistoryList ? 'flex' : 'hidden')}>
                     {renderBodyColumn()}
                 </div>
+                {isSideOpen ? (
+                    <SideAsk
+                        askId={sideAskId}
+                        page={page}
+                        onRenew={() => setSideAskId(crypto.randomUUID())}
+                        onClose={() => setSideAskId(null)}
+                        onSourceOpen={(source) => handleSourceOpen(sideAskId, source)}
+                        onDialogOpen={setDialog}
+                    />
+                ) : null}
             </div>
             <MemoDialogs
                 dialog={dialog ?? (sharedNote === null ? null : { type: 'quick-note', note: sharedNote })}

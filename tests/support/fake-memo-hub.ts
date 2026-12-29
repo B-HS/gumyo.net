@@ -2,6 +2,17 @@ import { getSchema, type JSONContent } from '@tiptap/core'
 import { prosemirrorJSONToYDoc, prosemirrorJSONToYXmlFragment, yXmlFragmentToProseMirrorRootNode } from '@tiptap/y-tiptap'
 import { IDBFactory } from 'fake-indexeddb'
 import * as Y from 'yjs'
+import { z } from 'zod'
+import { type AiProvider, aiProviderNameSchema, aiProviderSchema } from '@entities/ai/ai.type'
+import {
+    type Ask,
+    type AskMessage,
+    askSchema,
+    type AskSource,
+    askSourceSchema,
+    type IndexSettings,
+    indexSettingsSchema,
+} from '@entities/memo/ask/ask.schema'
 import { BODY_FIELD, BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
 import type { MemoBlock } from '@entities/memo/body/body.schema'
 import { type MemoFile, memoFileSchema } from '@entities/memo/file/file.schema'
@@ -16,6 +27,7 @@ import type { MemoOperation } from '@entities/memo/sync/operation.type'
 import { type Webhook, type WebhookDelivery, webhookSchema } from '@entities/memo/webhook/webhook.schema'
 import { BODY_SCHEMA_EXTENSIONS } from '@features/memo/body-schema/body-schema-extensions'
 import { fromBase64, toBase64 } from '@shared/memo/lib/base64'
+import { createAiProvider } from '@tests/support/create-ai-provider'
 import { createMemoFile } from '@tests/support/create-memo-file'
 import { createMemoPage } from '@tests/support/create-memo-page'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
@@ -23,6 +35,12 @@ import { createDataResponse, createErrorResponse, stubHub } from '@tests/support
 
 /** A version with the top blocks that the memo had then. */
 export type FakeVersion = MemoVersion & { content: JSONContent[] }
+
+/** A conversation with what was said in it. */
+export type FakeAsk = Ask & { messages: AskMessage[] }
+
+/** What the hub finds for every question, and what the model writes piece by piece. */
+export type FakeAnswer = { usedVectors: boolean; sources: readonly AskSource[]; pieces: readonly string[]; failure?: string }
 
 type FakeMemoHubOptions = {
     pages: readonly MemoPage[]
@@ -37,6 +55,10 @@ type FakeMemoHubOptions = {
     webhooks?: readonly Webhook[]
     /** What was sent to every webhook, the newest first. */
     deliveries?: readonly WebhookDelivery[]
+    /** The AIs that the user has connected. */
+    providers?: readonly AiProvider[]
+    asks?: readonly FakeAsk[]
+    index?: IndexSettings
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -44,6 +66,21 @@ const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
 const NO_CONTENT = 204
 const WEBHOOKS_PATH = '/api/memo/webhooks'
 const FILES_PATH = '/api/memo/files'
+
+const ASKS_PATH = '/api/memo/asks'
+const PROVIDERS_PATH = '/api/ai/providers'
+const NO_INDEX: IndexSettings = { indexer: null, pageCount: 0, indexedPageCount: 0, serverSeenAt: null }
+const MODEL_NAMES = ['Sonnet', 'Haiku'] as const
+const ASKED_AT = '2026-12-29T10:00:00.000Z'
+
+const newAskSchema = askSchema.pick({ id: true, scope: true, title: true }).partial()
+const questionSchema = z.object({ content: z.string(), provider: z.string(), modelId: z.string() })
+const localAnswerSchema = z.object({ question: z.string(), content: z.string(), modelId: z.string(), sources: z.array(askSourceSchema) })
+const connectSchema = z.object({ provider: aiProviderNameSchema, credentials: z.object({ apiKey: z.string() }) })
+const newPageSchema = z.object({ id: z.string(), title: z.string(), markdown: z.string() })
+const appendSchema = z.object({ append: z.string() })
+
+const writeEvent = (event: string, data: unknown) => `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
 
 const LIST_KEYS = { mutations: 'mutations' } as const
 
@@ -67,6 +104,9 @@ export const setUpFakeMemoHub = ({
     publications: firstPublications = [],
     webhooks: firstWebhooks = [],
     deliveries: firstDeliveries = [],
+    providers: firstProviders = [],
+    asks: firstAsks = [],
+    index: firstIndex = NO_INDEX,
 }: FakeMemoHubOptions) => {
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
@@ -206,6 +246,109 @@ export const setUpFakeMemoHub = ({
         const changed = { ...webhook, ...sent }
         webhooks.set(id, changed)
         return createDataResponse(changed)
+    }
+
+    const providers = new Map(firstProviders.map((provider) => [provider.id, provider]))
+    const asks = new Map(firstAsks.map((ask) => [ask.id, ask]))
+    const index = { value: firstIndex }
+    const answer: { value: FakeAnswer; gate: Promise<unknown> } = {
+        value: { usedVectors: false, sources: [], pieces: [] },
+        gate: Promise.resolve(),
+    }
+    const questions: unknown[] = []
+
+    const answerProviders = (path: string, method: string, body: unknown) => {
+        const id = Number(path.slice(1))
+        if (path === '' && method === 'GET') return createDataResponse([...providers.values()])
+        if (path === '') {
+            const { provider, credentials } = connectSchema.parse(body)
+            if (credentials.apiKey === 'wrong') return createErrorResponse(401, 'AI_CREDENTIALS_INVALID', 'invalid x-api-key')
+            const connected = createAiProvider(provider, { id: providers.size + 1 })
+            providers.set(connected.id, connected)
+            return createDataResponse(connected)
+        }
+        const provider = providers.get(id)
+        if (provider === undefined) return createErrorResponse(404, 'AI_PROVIDER_NOT_FOUND', path)
+        if (method === 'DELETE') {
+            providers.delete(id)
+            return createDataResponse({ deleted: true })
+        }
+        const changed = { ...provider, ...aiProviderSchema.partial().parse(body) }
+        providers.set(id, changed)
+        return createDataResponse(changed)
+    }
+
+    const keepAnswer = (ask: FakeAsk, question: string, message: Omit<AskMessage, 'id' | 'role' | 'createdAt'>) => {
+        const count = ask.messages.length
+        const asked = { sources: [], provider: null, modelId: null, createdAt: ASKED_AT }
+        const kept: AskMessage = { ...message, id: `message-${count + 2}`, role: 'assistant', createdAt: ASKED_AT }
+        ask.messages.push({ ...asked, id: `message-${count + 1}`, role: 'user', content: question }, kept)
+        asks.set(ask.id, { ...ask, title: ask.title ?? question, updatedAt: ASKED_AT })
+        return kept
+    }
+
+    const streamAnswer = (ask: FakeAsk, body: unknown) => {
+        const { content, provider, modelId } = questionSchema.parse(body)
+        const { usedVectors, sources, pieces, failure } = answer.value
+        const { gate } = answer
+        const encoder = new TextEncoder()
+        const stream = new ReadableStream<Uint8Array>({
+            start: async (controller) => {
+                const send = (event: string, data: unknown) => controller.enqueue(encoder.encode(writeEvent(event, data)))
+                send('sources', { usedVectors, sources })
+                pieces.forEach((text) => send('delta', { text }))
+                await gate
+                if (failure === undefined) send('done', keepAnswer(ask, content, { content: pieces.join(''), sources, provider, modelId }))
+                else send('error', { code: failure, message: failure })
+                controller.close()
+            },
+        })
+        return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } })
+    }
+
+    const answerAsk = (path: string, method: string, body: unknown) => {
+        const [id = '', part] = path.split('/').slice(1)
+        if (id === '' && method === 'GET')
+            return createDataResponse({ items: [...asks.values()].map((ask) => askSchema.parse(ask)), nextCursor: null })
+        if (id === '') {
+            const sent = newAskSchema.parse(body)
+            const ask: FakeAsk = { title: null, scope: null, createdAt: ASKED_AT, updatedAt: ASKED_AT, messages: [], ...sent, id: sent.id ?? 'ask' }
+            asks.set(ask.id, ask)
+            return createDataResponse(ask)
+        }
+        const ask = asks.get(id)
+        if (ask === undefined) return createErrorResponse(404, 'MEMO_ASK_NOT_FOUND', id)
+        if (part === 'messages' && method === 'GET') return createDataResponse(ask.messages)
+        if (part === 'messages') {
+            questions.push(body)
+            return streamAnswer(ask, body)
+        }
+        if (part === 'prompt') {
+            const { usedVectors, sources } = answer.value
+            return createDataResponse({ system: '메모로만 답한다', messages: [{ role: 'user', content: '조각과 질문' }], usedVectors, sources })
+        }
+        if (part === 'answers') {
+            const { question, ...message } = localAnswerSchema.parse(body)
+            return createDataResponse(keepAnswer(ask, question, { ...message, provider: null }))
+        }
+        if (method === 'DELETE') {
+            asks.delete(id)
+            return new Response(null, { status: NO_CONTENT })
+        }
+        const changed = { ...ask, ...newAskSchema.parse(body) }
+        asks.set(id, changed)
+        return createDataResponse(changed)
+    }
+
+    /** What was written as Markdown: whole memos and what went below the text of others. */
+    const writtenMarkdowns: { pageId: string; title?: string; markdown: string }[] = []
+
+    const createFromMarkdown = (body: unknown) => {
+        const { id, title, markdown } = newPageSchema.parse(body)
+        hub.seq += 1
+        hub.pages = new Map([...hub.pages, [id, createMemoPage({ id, title, seq: hub.seq })]])
+        writtenMarkdowns.push({ pageId: id, title, markdown })
+        return createDataResponse(hub.pages.get(id))
     }
 
     const redeliver = (id: string | undefined) => {
@@ -350,6 +493,16 @@ export const setUpFakeMemoHub = ({
 
         if (pathname.startsWith(WEBHOOKS_PATH)) return answerWebhook(pathname.slice(WEBHOOKS_PATH.length), method, body)
         if (pathname.startsWith('/api/memo/webhook-deliveries/')) return redeliver(pathname.split('/').at(-2))
+        if (pathname.startsWith(ASKS_PATH)) return answerAsk(pathname.slice(ASKS_PATH.length), method, body)
+        if (pathname.startsWith(PROVIDERS_PATH)) return answerProviders(pathname.slice(PROVIDERS_PATH.length), method, body)
+        const modelsOf = /^\/api\/ai\/([a-z]+)\/models$/.exec(pathname)?.[1]
+        if (modelsOf !== undefined)
+            return createDataResponse(MODEL_NAMES.map((name) => ({ modelId: `${modelsOf}-${name.toLowerCase()}`, displayName: name })))
+        if (pathname === '/api/memo/rag/settings') {
+            if (method === 'PUT') index.value = { ...index.value, ...indexSettingsSchema.partial().parse(body) }
+            return createDataResponse(index.value)
+        }
+        if (pathname === '/api/memo/pages' && method === 'POST') return createFromMarkdown(body)
         if (pathname === '/api/memo/publications') return createDataResponse([...publications.values()])
 
         if (pathname === '/api/memo/quick-notes') {
@@ -378,6 +531,10 @@ export const setUpFakeMemoHub = ({
             case 'document/updates':
                 return addUpdate(pageId, body)
             case 'markdown':
+                if (method === 'PATCH') {
+                    writtenMarkdowns.push({ pageId, markdown: appendSchema.parse(body).append })
+                    return createDataResponse({ revision: 1 })
+                }
                 markdowns.push(pageId)
                 return createDataResponse({ markdown: '본문\n' })
             case 'history':
@@ -420,6 +577,16 @@ export const setUpFakeMemoHub = ({
         files,
         publications,
         webhooks,
+        asks,
+        providers,
+        questions,
+        writtenMarkdowns,
+        getIndex: () => index.value,
+        /** Every question gets this answer from now on. The end of it waits for `gate`. */
+        setAnswer: (value: FakeAnswer, gate: Promise<unknown> = Promise.resolve()) => {
+            answer.value = value
+            answer.gate = gate
+        },
         /** The addresses of the webhooks answer with this status from now on. */
         setReceiver: (status: number) => {
             receiver.status = status

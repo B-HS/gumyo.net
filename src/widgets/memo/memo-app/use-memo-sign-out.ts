@@ -4,7 +4,9 @@ import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { authClient } from '@entities/auth/auth-client'
 import { useSignOut } from '@entities/auth/use-sign-out'
+import { LOCAL_MODEL_KEY } from '@entities/memo/ask/local-model'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { removeStoredValue } from '@shared/hooks/use-stored-value'
 import { LOGIN_PATH } from '@shared/memo/constants/site'
 import { forgetShell } from '@shared/memo/lib/forget-shell'
 import { QUERY_KEY } from '@shared/query/query-key'
@@ -17,6 +19,7 @@ export const useMemoSignOut = () => {
     const store = useMemoStore()
 
     const leave = async () => {
+        removeStoredValue(LOCAL_MODEL_KEY)
         try {
             await Promise.all([store.forget(), forgetShell()])
         } catch (error) {

@@ -3,16 +3,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { AI_STREAM_INTERRUPTED_CODE, connectAiProvider, deleteAiProvider, refreshAiModels, streamAiChat, updateAiProvider } from '@entities/ai/ai.api'
+import { connectAiProvider, deleteAiProvider, refreshAiModels, streamAiChat, updateAiProvider } from '@entities/ai/ai.api'
 import type { AiConnectInput, AiProviderChanges } from '@entities/ai/ai.type'
 import { COMMON_ERROR_MESSAGE, getErrorMessage } from '@shared/api/api-error'
+import { STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
 import { QUERY_KEY } from '@shared/query/query-key'
 
 type AiChatSendParams = Parameters<typeof streamAiChat>[0] & Pick<Parameters<typeof streamAiChat>[1], 'onDelta'>
 
 const DEFAULT_ERROR_MESSAGE = 'AI 요청에 실패했습니다. 잠시 후 다시 시도하세요.'
 
-const ERROR_MESSAGE_BY_CODE = { ...COMMON_ERROR_MESSAGE, [AI_STREAM_INTERRUPTED_CODE]: '답변이 끝나기 전에 연결이 끊겼습니다.' }
+const ERROR_MESSAGE_BY_CODE = { ...COMMON_ERROR_MESSAGE, [STREAM_INTERRUPTED_CODE]: '답변이 끝나기 전에 연결이 끊겼습니다.' }
 
 /**
  * Turns a failed AI request into a sentence for the visitor. A failure that carries only a code gives a general sentence, so the code is never shown.
