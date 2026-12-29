@@ -11,6 +11,10 @@ export const MEMO_QUERY_KEY = {
     FILES_OF: (kind: string | null) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'files', kind] as const,
     /** What the user has published. */
     PUBLICATIONS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'publications'] as const,
+    /** Who may see a page. */
+    ACCESS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'access', pageId] as const,
+    /** The invites that the user got. */
+    RECEIVED_INVITES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'received-invites'] as const,
     WEBHOOKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'webhooks'] as const,
     /** What was sent to a webhook. */
     DELIVERIES: (webhookId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'deliveries', webhookId] as const,

@@ -1,14 +1,17 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArchiveRestore, Ellipsis, FileText, Globe, History, LockOpen, Maximize2, Sparkles, Star } from 'lucide-react'
+import { ArchiveRestore, Ellipsis, FileText, Globe, History, LockOpen, Maximize2, Sparkles, Star, UserPlus, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
+import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
+import { canEdit as mayEdit, canShare } from '@entities/memo/access/page-rights'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
-import { listWayUp } from '@entities/memo/page/page-tree'
+import { isOwn, listWayUp } from '@entities/memo/page/page-tree'
+import { ShareNotice } from '@features/memo/access/share-notice'
 import { type QuotedPart, showQuotedPart } from '@features/memo/ask/quoted-part'
 import { RowProperties } from '@features/memo/database/row-properties'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
@@ -115,7 +118,19 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         const createNotice = (): ReactNode => {
             if (pageId === null) return <EmptyState title={t('notChosenTitle')} description={t('notChosenDescription')} icon={<FileText />} />
             if (isPending) return <ListSkeleton label={t('bodyLabel')} />
-            return <EmptyState title={t('memoUnknownTitle')} description={t('memoUnknownDescription')} icon={<FileText />} />
+            return (
+                <EmptyState
+                    title={t('memoUnknownTitle')}
+                    description={t('memoUnknownDescription')}
+                    icon={<FileText />}
+                    action={
+                        <Button type='button' variant='outline' onClick={() => onDialogOpen({ type: 'request-access', pageId })}>
+                            <UserPlus aria-hidden='true' />
+                            {t('share.request')}
+                        </Button>
+                    }
+                />
+            )
         }
 
         return (
@@ -126,10 +141,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     }
 
     const isTrashed = page.trashedAt !== null
+    const isLocked = page.encryption !== null
     const isFavorite = page.favoritePosition !== null
     const historyHref = createPageHref(page.id, view, '')
-    const canEdit = !isTrashed && !page.isReadOnly
-    const isLocked = page.encryption !== null
+    const canEdit = !isTrashed && !page.isReadOnly && mayEdit(page)
+    /** The hub shows what was done with a page only to those who can change it. */
+    const hasHistory = !isLocked && mayEdit(page)
     const isClosed = page.encryption !== null && !openIds.has(page.encryption.keyId)
     const canWrite = canEdit && !isClosed
 
@@ -194,7 +211,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 <LockOpen aria-hidden='true' />
                             </BarIconButton>
                         ) : null}
-                        {isBeside || isLocked ? null : (
+                        {isBeside || isLocked || !isOwn(page) ? null : (
                             <BarIconButton isWide label={t('ask')} isActive={isAsking} shortcut={{ shortcutKey: 'J' }} onClick={onAskToggle}>
                                 <Sparkles aria-hidden='true' />
                             </BarIconButton>
@@ -209,7 +226,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 label={t('history')}
                                 href={historyHref}
                                 linkComponent={MemoLink}
-                                className={cn('max-md:hidden', isLocked && 'hidden')}>
+                                className={cn('max-md:hidden', !hasHistory && 'hidden')}>
                                 <History aria-hidden='true' />
                             </BarIconButton>
                         )}
@@ -229,10 +246,10 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                             items={listBodyActions(page, view)}
                         />
                         <BarButton
-                            label={t(page.isPublished ? 'published' : 'publishShort')}
-                            icon={page.isPublished ? <Globe /> : undefined}
-                            onClick={() => onDialogOpen({ type: 'publish', page })}
-                            className={cn('max-md:hidden', (isBeside || isLocked) && 'hidden')}
+                            label={t(page.isPublished ? 'published' : 'share.title')}
+                            icon={page.isPublished ? <Globe /> : <Users />}
+                            onClick={() => onDialogOpen({ type: 'share', page, tab: page.isPublished ? 'web' : 'people' })}
+                            className={cn('max-md:hidden', (isBeside || !canShare(page)) && 'hidden')}
                         />
                         {isBeside ? <CloseBarButton label={t('close')} onClick={() => openHref(rowPlace.databaseHref)} /> : null}
                     </>
@@ -254,6 +271,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
             <article onMouseDown={handleSpacePress} className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
                 <header className='flex flex-col gap-2'>
                     {isTrashed ? null : <PublicationNotice page={page} />}
+                    {isTrashed ? null : <ShareNotice page={page} onOpen={() => onDialogOpen({ type: 'share', page, tab: 'people' })} />}
                     {canEdit ? (
                         <TitleField
                             key={page.id}
@@ -280,7 +298,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         page={page}
                         source={source}
                         isEditable={canEdit}
-                        isLocked={!canEdit || database?.isReadOnly === true}
+                        isLocked={!canEdit || database === undefined || database.isReadOnly || !mayEdit(database)}
                         onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}
                     />
                 )}

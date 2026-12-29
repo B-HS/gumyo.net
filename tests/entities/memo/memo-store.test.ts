@@ -23,6 +23,8 @@ const createChanges = (changes: Partial<Changes> = {}): Changes => ({
     sources: [],
     views: [],
     deleted: [],
+    received: [],
+    leftSpaceIds: [],
     nextCursor: '1',
     hasMore: false,
     ...changes,

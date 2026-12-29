@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { findNewlyShared } from '@entities/memo/access/page-rights'
 import { isDatabase, isFolder } from '@entities/memo/page/page-tree'
 import { FolderPicker } from '@features/folder-picker/folder-picker'
 import { useOpenFolders } from '@features/memo/folder-tree/use-open-folders'
@@ -13,6 +14,7 @@ import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { NameDialog } from '@features/name-dialog/name-dialog'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createListHref } from '@shared/memo/lib/memo-route'
+import { AcceptInviteDialog, LeavePageDialog, MoveIntoSharedDialog, RequestAccessDialog } from '@widgets/memo/memo-dialogs/access-dialogs.client'
 import {
     ConnectAiDialog,
     DisconnectAiDialog,
@@ -36,9 +38,9 @@ import {
 } from '@widgets/memo/memo-dialogs/lock-dialogs.client'
 import { NotificationsDialog } from '@widgets/memo/memo-dialogs/notifications-dialog.client'
 import { PropertyDialog } from '@widgets/memo/memo-dialogs/property-dialog.client'
-import { PublishDialog } from '@widgets/memo/memo-dialogs/publish-dialog.client'
 import { QuickNoteDialog } from '@widgets/memo/memo-dialogs/quick-note-dialog.client'
 import { SettingsDialog } from '@widgets/memo/memo-dialogs/settings-dialog.client'
+import { ShareDialog } from '@widgets/memo/memo-dialogs/share-dialog.client'
 import { SmartFolderDialog } from '@widgets/memo/memo-dialogs/smart-folder-dialog.client'
 import { RemoveTagDialog, RenameTagDialog } from '@widgets/memo/memo-dialogs/tag-dialogs.client'
 import { TemplateRepeatDialog } from '@widgets/memo/memo-dialogs/template-repeat-dialog.client'
@@ -84,7 +86,12 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'change-lock-password') return <ChangeLockPasswordDialog onOpenChange={handleOpenChange} />
     if (dialog.type === 'reset-lock') return <ResetLockDialog onOpenChange={handleOpenChange} />
 
-    if (dialog.type === 'publish') return <PublishDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'share')
+        return <ShareDialog page={pages.get(dialog.page.id) ?? dialog.page} tab={dialog.tab} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'accept-invite') return <AcceptInviteDialog invite={dialog.invite} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'request-access') return <RequestAccessDialog pageId={dialog.pageId} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'leave-page') return <LeavePageDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'move-into-shared') return <MoveIntoSharedDialog page={dialog.page} folder={dialog.folder} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'webhook') return <WebhookDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
     if (dialog.type === 'renew-webhook-secret') return <RenewWebhookSecretDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
@@ -150,6 +157,11 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
                 submitLabel={t('move')}
                 cancelLabel={t('cancel')}
                 onSubmit={async (folderId) => {
+                    const folder = findNewlyShared(pages, page, folderId)
+                    if (folder !== null) {
+                        onDialogChange({ type: 'move-into-shared', page, folder })
+                        return false
+                    }
                     move(page, folderId)
                     return true
                 }}

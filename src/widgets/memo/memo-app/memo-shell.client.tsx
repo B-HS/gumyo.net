@@ -31,7 +31,8 @@ import { useMediaQuery } from '@shared/hooks/use-media-query'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
-import { APP_PATH, ASK_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
+import { APP_PATH, ASK_PATH, INVITE_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
+import { readInviteToken } from '@shared/memo/lib/invite-address'
 import { EMPTY_NOTE, readSharedNote } from '@shared/memo/lib/quick-note-address'
 import {
     createAskHref,
@@ -57,6 +58,7 @@ import { InboxPane } from '@widgets/memo/inbox-pane/inbox-pane.client'
 import { ListPane } from '@widgets/memo/list-pane/list-pane.client'
 import { MemoFooter } from '@widgets/memo/memo-app/memo-footer.client'
 import { resolveView } from '@widgets/memo/memo-app/resolve-view'
+import { AcceptLinkDialog } from '@widgets/memo/memo-dialogs/access-dialogs.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { MemoDialogs } from '@widgets/memo/memo-dialogs/memo-dialogs.client'
 import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
@@ -137,7 +139,13 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     }
     const documentTitle = `${opened ? getName(row ?? opened) : getListTitle()} | ${SITE_NAME}`
 
+    const isInvite = isHydrated && pathname === INVITE_PATH
     const sharedNote = isHydrated ? readSharedNote(pathname, searchParams) : null
+
+    /** Whoever has accepted is at the memo by then. */
+    const handleInviteLeave = (isOpen: boolean) => {
+        if (!isOpen && window.location.pathname === INVITE_PATH) openHref(APP_PATH, 'replaceState')
+    }
 
     const handleDialogChange = (next: MemoDialog | null) => {
         setDialog(next)
@@ -332,6 +340,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                 dialog={dialog ?? (sharedNote === null ? null : { type: 'quick-note', note: sharedNote })}
                 onDialogChange={handleDialogChange}
             />
+            {isInvite ? <AcceptLinkDialog token={readInviteToken()} onOpenChange={handleInviteLeave} /> : null}
         </AppShell>
     )
 }

@@ -3,7 +3,7 @@ import type { MemoProperty, MemoSource } from '@entities/memo/database/database.
 import { toDay } from '@entities/memo/database/row-period'
 import { findOptions, ME, readRowValue } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
-import { isListed, type MemoPageMap } from '@entities/memo/page/page-tree'
+import { isListed, isOwn, type MemoPageMap } from '@entities/memo/page/page-tree'
 import { comparePositions } from '@entities/memo/page/page-position'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { addDaysToDateOnly } from '@shared/lib/date-only'
@@ -58,14 +58,19 @@ const compareTasks = (left: MemoTask, right: MemoTask) => {
     return comparePositions(left.source.id, right.source.id) || comparePositions(left.page.position, right.page.position)
 }
 
-export const hasTasks = (sources: MemoSourceMap) =>
-    [...sources.values()].some((source) => source.trashedAt === null && findTaskProperties(source) !== null)
+const isOfUser = (pages: MemoPageMap, { databaseId }: MemoSource) => {
+    const database = pages.get(databaseId)
+    return database === undefined || isOwn(database)
+}
 
-/** What the user still has to do in all databases, the most urgent first. The hub answers the same to other apps. */
+export const hasTasks = (pages: MemoPageMap, sources: MemoSourceMap) =>
+    [...sources.values()].some((source) => source.trashedAt === null && isOfUser(pages, source) && findTaskProperties(source) !== null)
+
+/** What the user still has to do in all databases of their own, the most urgent first. The hub answers the same to other apps. */
 export const listTasks = (pages: MemoPageMap, sources: MemoSourceMap, userId: string | null): readonly MemoTask[] => {
     const known = new Map(
         [...sources.values()].flatMap((source) => {
-            const found = source.trashedAt === null ? findTaskProperties(source) : null
+            const found = source.trashedAt === null && isOfUser(pages, source) ? findTaskProperties(source) : null
             return found === null ? [] : [[source.id, { source, ...found }] as const]
         }),
     )

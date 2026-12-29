@@ -22,6 +22,8 @@ export const createMemoPage = (page: Partial<MemoPage> & Pick<MemoPage, 'id'>): 
     expiresAt: null,
     trashRootId: null,
     isPublished: false,
+    isShared: false,
+    share: null,
     encryption: null,
     documentRevision: 1,
     snippet: null,

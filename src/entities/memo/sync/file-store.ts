@@ -48,6 +48,13 @@ type Session = {
     timer: ReturnType<typeof setTimeout> | undefined
 }
 
+type AddOptions = {
+    kind?: MemoFileKind
+    lock?: Pick<FileSecret, 'key' | 'pageId'> | null
+    /** Of a memo of somebody else, who then has the file. */
+    pageId?: string
+}
+
 const SENDING_LIMIT = 3
 const READING_LIMIT = 4
 const STORED_LIMIT = 400
@@ -243,7 +250,7 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
         if (file === null || !file.isWaiting) return true
         show(id, { status: 'sending', percent: 0 })
         try {
-            await api.send({ id, blob: file.blob, info: file.info, onProgress: (percent) => show(id, { percent }) })
+            await api.send({ id, blob: file.blob, info: file.info, pageId: file.pageId, onProgress: (percent) => show(id, { percent }) })
             await finish(file)
             return true
         } catch (error) {
@@ -335,7 +342,7 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
 
     return {
         /** Takes files of the user and returns their ids for the text. They do not wait for the hub. For a locked memo `lock` encrypts them first. */
-        add: async (files: readonly File[], kind?: MemoFileKind, lock: Pick<FileSecret, 'key' | 'pageId'> | null = null) => {
+        add: async (files: readonly File[], { kind, lock = null, pageId }: AddOptions = {}) => {
             const tooLarge = files.some(({ size }) => size > (lock === null ? FILE_MAX_BYTES : SECRET_FILE_MAX_BYTES))
             if (tooLarge) throw new ApiError(TOO_LARGE_CODE)
             const added: { id: string; info: MemoFileInfo }[] = []
@@ -344,7 +351,7 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
                 const id = crypto.randomUUID()
                 if (lock !== null) secrets.set(id, { ...lock, info })
                 const content = lock === null ? { blob: file, info } : await sealFile(file, lock)
-                const stored = { id, ...content, usedAt: Date.now(), isWaiting: true }
+                const stored = { id, ...content, usedAt: Date.now(), isWaiting: true, pageId }
                 if (!(await keep(stored))) unstored.set(id, stored)
                 added.push({ id, info })
             }

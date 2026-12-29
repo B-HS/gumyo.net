@@ -51,8 +51,8 @@ export type BodyCommit = {
     doneKeys: readonly number[]
 }
 
-/** The content of a file. While it is waiting, no other place has it. */
-export type StoredFile = { id: string; blob: Blob; info: MemoFileInfo; usedAt: number; isWaiting: boolean }
+/** The content of a file. While it is waiting, no other place has it. `pageId` is for one that goes to the owner of that page. */
+export type StoredFile = { id: string; blob: Blob; info: MemoFileInfo; usedAt: number; isWaiting: boolean; pageId?: string }
 
 /** What this device keeps for one user. */
 export type MemoDatabase = {

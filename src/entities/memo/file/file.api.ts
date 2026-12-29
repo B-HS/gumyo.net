@@ -6,7 +6,7 @@ import { ApiError } from '@shared/api/api-error'
 import { clientFetch } from '@shared/api/client-fetch'
 import { createHubUrl, getHubUploadUrl } from '@shared/api/hub-url'
 
-type FileUpload = { id: string; blob: Blob; info: MemoFileInfo; onProgress: (percent: number) => void }
+type FileUpload = { id: string; blob: Blob; info: MemoFileInfo; pageId?: string; onProgress: (percent: number) => void }
 
 const PAGE_SIZE = 60
 const TIMEOUT_MS = 30_000
@@ -52,10 +52,21 @@ export const fileApi = {
     list: (kind: MemoFileKind | null, cursor: string, signal?: AbortSignal) =>
         clientFetch(createHubUrl(FILES_PATH, { kind: kind ?? undefined, cursor: cursor || undefined, limit: PAGE_SIZE }), fileListSchema, { signal }),
     /** Tells the hub of a file and sends its content, unless the hub has the same content already. */
-    send: async ({ id, blob, info: { kind, name, mimeType, width, height, durationMs }, onProgress }: FileUpload) => {
+    send: async ({ id, blob, info: { kind, name, mimeType, width, height, durationMs }, pageId, onProgress }: FileUpload) => {
         const { file, upload } = await clientFetch(createHubUrl(`${FILES_PATH}/prepare`), preparedSchema, {
             method: 'POST',
-            body: { id, kind, name, mimeType: mimeType ?? '', sizeBytes: blob.size, fileHash: await createHash(blob), width, height, durationMs },
+            body: {
+                id,
+                pageId,
+                kind,
+                name,
+                mimeType: mimeType ?? '',
+                sizeBytes: blob.size,
+                fileHash: await createHash(blob),
+                width,
+                height,
+                durationMs,
+            },
             signal: AbortSignal.timeout(TIMEOUT_MS),
         })
         if (upload === null) return file

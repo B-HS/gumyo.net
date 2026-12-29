@@ -4,6 +4,7 @@ import { Maximize2, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { AskSource } from '@entities/memo/ask/ask.schema'
+import { canEdit } from '@entities/memo/access/page-rights'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { SidePane } from '@features/memo/side-pane/side-pane'
@@ -44,7 +45,7 @@ export const SideAsk: FC<SideAskProps> = ({ askId, page, onRenew, onClose, onSou
                 key={askId}
                 askId={askId}
                 currentPage={page}
-                canInsert={page.trashedAt === null && !page.isReadOnly}
+                canInsert={page.trashedAt === null && !page.isReadOnly && canEdit(page)}
                 onSourceOpen={onSourceOpen}
                 onDialogOpen={onDialogOpen}
             />

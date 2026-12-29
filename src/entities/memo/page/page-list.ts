@@ -1,8 +1,9 @@
+import { isSharedRoot } from '@entities/memo/access/page-rights'
 import { createFilterTest, type MemoCalendar } from '@entities/memo/filter/filter'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import { getSortedTime, type MemoListOrder } from '@entities/memo/page/page-order'
 import { comparePositions } from '@entities/memo/page/page-position'
-import { isListed, isMemo, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
+import { isListed, isMemo, isOwn, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage, MemoSort } from '@entities/memo/page/page.schema'
 import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { hasTag } from '@entities/memo/tag/tag-name'
@@ -38,16 +39,20 @@ const isInTags = ({ tags }: MemoPage, { names, excluded, isAny }: MemoTagsView) 
 const isArchiveRoot = (pages: MemoPageMap, { archivedAt, trashedAt, parentId }: MemoPage) =>
     archivedAt !== null && trashedAt === null && (parentId === null || pages.get(parentId)?.archivedAt !== archivedAt)
 
+/** What was deleted itself. The trash of somebody else is not for the user, although the page was. */
+const isTrashRoot = (page: MemoPage) => page.id === page.trashRootId && isOwn(page)
+
 /** What the trash still holds although nobody sees it there. It takes up space until the trash is emptied. */
-export const countExpired = (pages: MemoPageMap) => [...pages.values()].filter((page) => page.id === page.trashRootId && hasExpired(page)).length
+export const countExpired = (pages: MemoPageMap) => [...pages.values()].filter((page) => isTrashRoot(page) && hasExpired(page)).length
 
 /** The pages of a list. In the trash those are what was deleted itself, without what went there together with it and without what has expired. */
 export const listPages = (pages: MemoPageMap, view: MemoPagesView) => {
     const all = [...pages.values()]
-    if (view.type === 'trash') return all.filter((page) => page.id === page.trashRootId && !hasExpired(page)).toSorted(byDeletion)
+    if (view.type === 'trash') return all.filter((page) => isTrashRoot(page) && !hasExpired(page)).toSorted(byDeletion)
     if (view.type === 'archive') return all.filter((page) => isArchiveRoot(pages, page)).toSorted(byArchiving)
 
-    if (view.type === 'publications') return all.filter((page) => page.isPublished && page.trashedAt === null).toSorted(byEdit)
+    if (view.type === 'publications') return all.filter((page) => page.isPublished && isOwn(page) && page.trashedAt === null).toSorted(byEdit)
+    if (view.type === 'shared') return all.filter((page) => isSharedRoot(page) && isListed(page)).toSorted(byEdit)
 
     const isInView = (page: MemoPage) => {
         if (view.type === 'folder') return isWithinFolder(pages, page, view.folderId)
@@ -58,10 +63,12 @@ export const listPages = (pages: MemoPageMap, view: MemoPagesView) => {
     return all.filter((page) => isOfView(page) && isListed(page) && isInView(page)).toSorted(byEdit)
 }
 
-/** The memos that fit the conditions of a smart folder. `isCertain` is false when the hub has to be asked, because a condition is about what this device does not know. */
+/** The memos of the user that fit the conditions of a smart folder. `isCertain` is false when the hub has to be asked, because a condition is about what this device does not know. */
 export const listFilteredPages = (pages: MemoPageMap, filter: MemoFilter, calendar: MemoCalendar) => {
     const fits = createFilterTest(filter, calendar)
-    const tested = [...pages.values()].filter((page) => page.kind === 'page' && isListed(page)).map((page) => ({ page, isFitting: fits(page) }))
+    const tested = [...pages.values()]
+        .filter((page) => page.kind === 'page' && isListed(page) && isOwn(page))
+        .map((page) => ({ page, isFitting: fits(page) }))
     return {
         pages: tested.filter(({ isFitting }) => isFitting === true).map(({ page }) => page),
         isCertain: tested.every(({ isFitting }) => isFitting !== null),

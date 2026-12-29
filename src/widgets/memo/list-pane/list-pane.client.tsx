@@ -1,8 +1,9 @@
 'use client'
 
-import { Archive, Ellipsis, FileText, Globe, Hash, SlidersHorizontal, SquarePen, Trash2 } from 'lucide-react'
+import { Archive, Ellipsis, FileText, Globe, Hash, SlidersHorizontal, SquarePen, Trash2, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
+import { canEdit, canTakePages, getRole } from '@entities/memo/access/page-rights'
 import { countExpired, groupPages, limitSections, listPages } from '@entities/memo/page/page-list'
 import { getListOrder, getSortedTime, sortPages } from '@entities/memo/page/page-order'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -10,6 +11,8 @@ import { getPageHref } from '@entities/memo/page/page-href'
 import { isDatabase, isListed, isSmartFolder, isWithinFolder } from '@entities/memo/page/page-tree'
 import { createTagsFilter } from '@entities/memo/tag/tag-filter'
 import { listTags } from '@entities/memo/tag/tag-list'
+import { ReceivedInvites } from '@features/memo/access/received-invites'
+import { useAccessText } from '@features/memo/access/use-access-text'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -55,6 +58,9 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const { createMemo } = useMemoCommands()
     const {
         createPublishAction,
+        listShareActions,
+        listGoingActions,
+        listDatabaseActions,
         listMemoActions,
         listFolderActions,
         listSmartFolderActions,
@@ -62,6 +68,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         listTrashActions,
         listArchiveActions,
     } = usePageActions(onDialogOpen)
+    const { describeRole } = useAccessText()
     const getName = usePageName()
     const getSectionTitle = useSectionTitle()
     const getTagsTitle = useTagsTitle()
@@ -70,8 +77,9 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const isTrash = view.type === 'trash'
     const isArchive = view.type === 'archive'
     const isPublications = view.type === 'publications'
-    /** Lists of what was put away or published have no order to choose and nothing to write into. */
-    const isAside = isTrash || isArchive || isPublications
+    const isShared = view.type === 'shared'
+    /** Lists of what was put away, published or shared have no order to choose and nothing to write into. */
+    const isAside = isTrash || isArchive || isPublications || isShared
     const found = view.type === 'folder' ? pages.get(view.folderId) : undefined
     const folder = found !== undefined && found.kind !== 'page' && !isDatabase(found) && isListed(found) ? found : null
     const isUnknownFolder = view.type === 'folder' && folder === null
@@ -86,6 +94,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         all: t('allMemos'),
         archive: t('archive'),
         publications: t('publications'),
+        shared: t('shared'),
         trash: t('trash'),
         folder: folder ? getName(folder) : t('folders'),
         tags: view.type === 'tags' ? getTagsTitle(view) : '',
@@ -110,6 +119,8 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
 
     const getPreview = (page: MemoPage) => {
         if (page.encryption !== null) return t('lock.preview')
+        if (isShared)
+            return page.share === null ? t('share.isShared') : `${t('share.isOf', { name: page.share.owner.name })} · ${describeRole(getRole(page))}`
         if (page.kind === 'page') return page.snippet || t('bodyEmpty')
         if (isSmartFolder(page)) return t('smartFolders')
         if (isPublications) return t('countMemo', { count: listPages(pages, { type: 'folder', folderId: page.id }).length })
@@ -128,14 +139,28 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const listRowActions = (page: MemoPage) => {
         if (isTrash) return listTrashActions(page)
         if (isPublications) return [createPublishAction(page)]
+        if (isShared) return [...listShareActions(page), ...listGoingActions(page)]
         return isArchive ? listArchiveActions(page) : listMemoActions(page)
+    }
+
+    const listMenuActions = (page: MemoPage) => {
+        if (!isAside) return listRowMenuActions(page)
+        if (!isShared) return undefined
+        if (page.kind === 'page') return listRowMenuActions(page)
+        return isDatabase(page) ? listDatabaseActions(page) : listFolderActions(page)
+    }
+
+    /** What was put away with its content cannot be opened there. */
+    const getRowHref = (page: MemoPage) => {
+        if (page.kind === 'page') return createPageHref(page.id, view)
+        return isTrash || isArchive ? null : getPageHref(page)
     }
 
     const renderRow = (page: MemoPage) => (
         <MemoListRow
             key={page.id}
             page={page}
-            href={isDatabase(page) || (isPublications && page.kind !== 'page') ? getPageHref(page) : createPageHref(page.id, view)}
+            href={getRowHref(page)}
             title={getName(page)}
             preview={getDescription(page)}
             time={page.trashedAt ?? (isArchive ? page.archivedAt : null) ?? getSortedTime(page, order.sort)}
@@ -143,7 +168,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             isSelected={page.id === selectedId}
             isSwipeOpen={page.id === swipedId}
             actions={listRowActions(page)}
-            menuActions={isAside ? undefined : listRowMenuActions(page)}
+            menuActions={listMenuActions(page)}
             onSwipeOpenChange={(isOpen) => setSwipedId(isOpen ? page.id : null)}
         />
     )
@@ -165,6 +190,8 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             return <EmptyState title={t('archiveEmptyTitle')} description={t('archiveEmptyDescription')} icon={<Archive />} />
         if (memos.length === 0 && isPublications)
             return <EmptyState title={t('publicationsEmptyTitle')} description={t('publicationsEmptyDescription')} icon={<Globe />} />
+        if (memos.length === 0 && isShared)
+            return <EmptyState title={t('share.emptyTitle')} description={t('share.emptyDescription')} icon={<Users />} />
         if (memos.length === 0 && view.type === 'tags')
             return <EmptyState title={t('tagEmptyTitle')} description={t('tagEmptyDescription')} icon={<Hash />} />
         if (memos.length === 0) return <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} icon={<FileText />} />
@@ -185,7 +212,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     }
 
     const renderBarAction = () => {
-        if (isArchive || isPublications || isUnknownFolder) return null
+        if (isArchive || isPublications || isShared || isUnknownFolder || (folder !== null && !canTakePages(folder))) return null
         if (isTrash)
             return memos.length + expiredCount === 0 ? null : (
                 <BarButton label={t('trashEmptying')} icon={<Trash2 />} onClick={() => onDialogOpen({ type: 'empty-trash' })} />
@@ -207,7 +234,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             end={
                 isAside || isUnknownFolder ? null : (
                     <>
-                        <ListOrderMenu folder={folder} />
+                        {folder === null || canEdit(folder) ? <ListOrderMenu folder={folder} /> : null}
                         <ActionMenu
                             trigger={
                                 <BarIconButton label={t(menuLabel)}>
@@ -237,6 +264,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                     {t('trashExpired', { count: expiredCount })}
                 </p>
             ) : null}
+            {isShared ? <ReceivedInvites onOpen={(invite) => onDialogOpen({ type: 'accept-invite', invite })} /> : null}
             {renderContent()}
             {hasMore ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
         </MemoPane>

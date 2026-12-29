@@ -63,7 +63,9 @@ const body = () => screen.getByRole('region', { name: '메모 본문' })
 const readNotice = () => document.querySelector('[data-slot="publication-notice"]')?.textContent ?? ''
 const openDialog = async (name: string) => {
     await press(await within(body()).findByRole('button', { name }))
-    const dialog = await screen.findByRole('dialog', { name: '웹에 배포' })
+    const dialog = await screen.findByRole('dialog', { name: '공유' })
+    const tab = within(dialog).getByRole('radio', { name: '웹에 배포' })
+    if (tab.getAttribute('aria-checked') !== 'true') await press(tab)
     await within(dialog).findByRole('textbox', { name: '주소' })
     return within(dialog)
 }
@@ -81,7 +83,7 @@ afterEach(() => {
 describe('웹에 배포', () => {
     test('배포하면 주소를 복사하고 본문 위에 알린다', async () => {
         const hub = await start('/app/p/trip')
-        const dialog = await openDialog('배포')
+        const dialog = await openDialog('공유')
         expect(dialog.getByText('아래에 있는 페이지 1개가 함께 공개됩니다')).toBeTruthy()
         await press(dialog.getByRole('switch', { name: '검색 엔진에 보이기' }))
         fireEvent.change(dialog.getByRole('textbox', { name: '주소' }), { target: { value: 'Jeju Trip' } })

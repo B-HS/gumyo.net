@@ -1,5 +1,6 @@
 'use client'
 
+import { useQuery } from '@tanstack/react-query'
 import {
     Archive,
     Bell,
@@ -16,13 +17,23 @@ import {
     Star,
     Table2,
     Trash2,
+    Users,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
+import { receivedInvitesQueryOptions } from '@entities/memo/access/access.query'
 import { hasTasks, listTasks } from '@entities/memo/database/task-list'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
 import { getPageHref } from '@entities/memo/page/page-href'
-import { countPagesByFolder, createFolderRows, groupPlacesByParent, isDatabase, listSmartFolders } from '@entities/memo/page/page-tree'
+import {
+    countPagesByFolder,
+    createFolderRows,
+    groupPlacesByParent,
+    groupReceivedPlaces,
+    isDatabase,
+    listSmartFolders,
+    type MemoFolderRow,
+} from '@entities/memo/page/page-tree'
 import { countTaggedPages, listTags } from '@entities/memo/tag/tag-list'
 import { SidebarNavLink } from '@features/app-shell/sidebar-nav-link'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
@@ -58,6 +69,7 @@ const INBOX_VIEW: MemoListView = { type: 'inbox' }
 const ALL_VIEW: MemoPagesView = { type: 'all' }
 const ARCHIVE_VIEW: MemoPagesView = { type: 'archive' }
 const PUBLICATIONS_VIEW: MemoPagesView = { type: 'publications' }
+const SHARED_VIEW: MemoPagesView = { type: 'shared' }
 const TRASH_VIEW: MemoPagesView = { type: 'trash' }
 const ALL_TAGS_VIEW: MemoListView = { type: 'tags', names: [], excluded: [], isAny: false }
 const TAG_LIMIT = 6
@@ -78,8 +90,41 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
     const favorites = listFavorites(pages)
     const rows = createFolderRows(groupPlacesByParent(pages), (folderId) => !isCollapsed && isOpen(folderId))
     const archivedCount = listPages(pages, ARCHIVE_VIEW).length
+    const receivedRows = createFolderRows(groupReceivedPlaces(pages), (folderId) => !isCollapsed && isOpen(folderId))
+    const sharedCount = listPages(pages, SHARED_VIEW).length
+    const { data: invites = [] } = useQuery(receivedInvitesQueryOptions())
     const publishedCount = listPages(pages, PUBLICATIONS_VIEW).length
     const isActive = (other: MemoListView) => view !== null && isSameView(view, other)
+
+    const placeCounts = countPagesByFolder(pages)
+
+    /** The narrow sidebar has no room for the arrows of a tree. */
+    const renderPlaces = (label: string, places: readonly MemoFolderRow[]) =>
+        isCollapsed ? (
+            places.map(({ folder }) => (
+                <SidebarNavLink
+                    key={folder.id}
+                    href={getPageHref(folder)}
+                    label={getName(folder)}
+                    icon={isDatabase(folder) ? <Table2 /> : <Folder />}
+                    isActive={folder.id === databaseId || (databaseId === null && isActive({ type: 'folder', folderId: folder.id }))}
+                    linkComponent={MemoLink}
+                />
+            ))
+        ) : (
+            <FolderTree
+                label={label}
+                rows={places}
+                counts={placeCounts}
+                selectedId={databaseId ?? (view?.type === 'folder' ? view.folderId : null)}
+                getName={getName}
+                getHref={getPageHref}
+                renderMenu={(place, row) => (
+                    <ActionContextMenu actions={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
+                )}
+                onToggle={toggle}
+            />
+        )
 
     return (
         <nav aria-label={t('menuLabel')} data-slot='memo-nav' className='flex shrink-0 grow flex-col'>
@@ -106,7 +151,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                     isActive={isActive(ALL_VIEW)}
                     linkComponent={MemoLink}
                 />
-                {hasTasks(sources) ? (
+                {hasTasks(pages, sources) ? (
                     <SidebarNavLink
                         href={createListHref(TASKS_VIEW)}
                         label={t('tasks')}
@@ -155,33 +200,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                         </BarIconButton>
                     </>
                 }>
-                {isCollapsed ? (
-                    rows.map(({ folder }) => (
-                        <SidebarNavLink
-                            key={folder.id}
-                            href={getPageHref(folder)}
-                            label={getName(folder)}
-                            icon={isDatabase(folder) ? <Table2 /> : <Folder />}
-                            isActive={folder.id === databaseId || (databaseId === null && isActive({ type: 'folder', folderId: folder.id }))}
-                            linkComponent={MemoLink}
-                        />
-                    ))
-                ) : (
-                    <FolderTree
-                        label={t('folders')}
-                        rows={rows}
-                        counts={countPagesByFolder(pages)}
-                        selectedId={databaseId ?? (view?.type === 'folder' ? view.folderId : null)}
-                        getName={getName}
-                        getHref={getPageHref}
-                        renderMenu={(place, row) => (
-                            <ActionContextMenu actions={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>
-                                {row}
-                            </ActionContextMenu>
-                        )}
-                        onToggle={toggle}
-                    />
-                )}
+                {renderPlaces(t('folders'), rows)}
             </NavGroup>
             {smartFolders.length > 0 ? (
                 <NavGroup label={t('smartFolders')} isLabelHidden={isCollapsed}>
@@ -225,6 +244,19 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                         isActive={isActive(ALL_TAGS_VIEW)}
                         linkComponent={MemoLink}
                     />
+                </NavGroup>
+            ) : null}
+            {sharedCount + invites.length > 0 ? (
+                <NavGroup label={t('share.nav')} isLabelHidden={isCollapsed}>
+                    <SidebarNavLink
+                        href={createListHref(SHARED_VIEW)}
+                        label={t('shared')}
+                        icon={<Users />}
+                        trailing={sharedCount + invites.length}
+                        isActive={isActive(SHARED_VIEW)}
+                        linkComponent={MemoLink}
+                    />
+                    {receivedRows.length > 0 ? renderPlaces(t('share.receivedFolders'), receivedRows) : null}
                 </NavGroup>
             ) : null}
             <NavGroup>

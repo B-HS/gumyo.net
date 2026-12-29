@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { receivedSpaceSchema } from '@entities/memo/access/access.schema'
 import { memoSourceSchema, memoViewSchema } from '@entities/memo/database/database.schema'
 import { memoValuesSchema } from '@entities/memo/database/value.schema'
 import { memoPageSchema } from '@entities/memo/page/page.schema'
@@ -13,16 +14,24 @@ const TIMEOUT_MS = 30_000
 
 const overviewSchema = createApiDataSchema(z.object({ folders: z.array(memoPageSchema), recentPages: z.array(memoPageSchema) }))
 
+const changedPartsSchema = z.object({
+    pages: z.array(memoPageSchema),
+    /** What the rows among them have in their properties, by the id of the page. */
+    values: z.record(z.string(), memoValuesSchema).default({}),
+    sources: z.array(memoSourceSchema).default([]),
+    views: z.array(memoViewSchema).default([]),
+})
+
+const receivedSchema = receivedSpaceSchema.extend(changedPartsSchema.shape)
+
 const changesSchema = createApiDataSchema(
-    z.object({
-        pages: z.array(memoPageSchema),
-        /** What the rows among them have in their properties, by the id of the page. */
-        values: z.record(z.string(), memoValuesSchema).default({}),
-        sources: z.array(memoSourceSchema).default([]),
-        views: z.array(memoViewSchema).default([]),
+    changedPartsSchema.extend({
         deleted: z.array(z.object({ entity: z.string(), id: z.string() })),
         /** All of them, when one has changed. */
         settings: memoSettingsSchema.nullish(),
+        /** What has changed on the pages of others, and the spaces where the user may not see anything anymore. */
+        received: z.array(receivedSchema).default([]),
+        leftSpaceIds: z.array(z.string()).default([]),
         nextCursor: z.string(),
         hasMore: z.boolean(),
     }),
@@ -39,6 +48,7 @@ const outcomesSchema = createApiDataSchema(
     }),
 )
 
+export type ReceivedSpace = z.output<typeof receivedSchema>
 export type MemoOutcome = z.output<typeof outcomesSchema>['results'][number]
 
 const createSignal = () => AbortSignal.timeout(TIMEOUT_MS)

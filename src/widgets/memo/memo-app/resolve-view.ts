@@ -13,5 +13,6 @@ export const resolveView = (route: MemoRoute, pages: MemoPageMap): MemoListView 
     if (page.archivedAt !== null) return { type: 'archive' }
 
     const folder = findFolderOf(pages, page)
+    if (folder === null && page.share !== null) return { type: 'shared' }
     return folder === null ? { type: 'all' } : { type: 'folder', folderId: folder.id }
 }

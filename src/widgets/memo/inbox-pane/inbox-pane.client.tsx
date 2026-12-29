@@ -36,7 +36,7 @@ import { useNotificationText } from '@features/memo/notification/use-notificatio
 import { getSnoozeEnd, SNOOZE_CHOICES } from '@features/memo/reminder/snooze-choices'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { APP_PATH } from '@shared/memo/constants/site'
-import { createPageHref } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -105,10 +105,18 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
         })),
     ]
 
-    const listActions = ({ id, kind, scheduleId, readAt }: MemoNotification): ActionMenuItem[] => {
+    const listRequestActions = ({ kind, pageId, data }: MemoNotification): ActionMenuItem[] => {
+        const page = pageId === null ? undefined : pages.get(pageId)
+        if (kind !== 'access_request' || data.isGranted === true || page === undefined) return []
+        return [{ key: 'request', label: t('share.requestShow'), onSelect: () => onDialogOpen({ type: 'share', page, tab: 'people' }) }]
+    }
+
+    const listActions = (item: MemoNotification): ActionMenuItem[] => {
+        const { id, kind, scheduleId, readAt } = item
         const isRead = readAt !== null
         const isArchived = tab === 'archived'
         return [
+            ...listRequestActions(item),
             ...(kind === 'reminder' && scheduleId !== null && !isArchived ? listScheduleActions(scheduleId) : []),
             ...(isArchived
                 ? []
@@ -133,9 +141,16 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
         />
     )
 
+    /** An invite waits in the list of what is shared. */
+    const getHref = ({ kind, pageId }: MemoNotification) => {
+        if (kind === 'invite') return createListHref({ type: 'shared' })
+        return pageId !== null && pages.has(pageId) ? createPageHref(pageId, { type: 'inbox' }) : null
+    }
+
     const renderNotification = (item: MemoNotification) => {
         const { id, kind, pageId, readAt, createdAt } = item
         const isUnread = readAt === null
+        const href = getHref(item)
         const isSelected = pageId !== null && pageId === selectedId
         const title = writeTitle(item)
         const Icon = kind === null ? Bell : KIND_ICONS[kind]
@@ -154,11 +169,11 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
         )
         return (
             <li key={id} className={cn(ROW_CLASS, isSelected ? 'bg-foreground/8' : 'bg-card')}>
-                {pageId === null || !pages.has(pageId) ? (
+                {href === null ? (
                     <div className={cn(LINK_CLASS, 'hover:bg-transparent')}>{content}</div>
                 ) : (
                     <MemoLink
-                        href={createPageHref(pageId, { type: 'inbox' })}
+                        href={href}
                         aria-current={isSelected ? 'true' : undefined}
                         onClick={() => {
                             if (isUnread) void read([id])

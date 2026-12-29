@@ -157,6 +157,7 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
                                         value={value}
                                         initialText={null}
                                         isLocked={isLocked}
+                                        rowId={page.id}
                                         onSave={(next) => changeCell(page, property, next)}
                                         onClose={() => setEditingId(null)}
                                     />

@@ -5,7 +5,7 @@ import { ChevronDown, Copy } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useId, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
+import { DialogFooter } from '@sharpening/core/components/dialog'
 import { FieldDescription, FieldError, FieldLabel } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
 import { cn } from '@sharpening/core/lib/cn'
@@ -15,7 +15,6 @@ import { createExpiry, getLastDay, isSlug, NEW_PUBLICATION, SLUG_MAX_LENGTH, toS
 import { publicationsQueryOptions } from '@entities/memo/publication/publication.query'
 import { PUBLIC_THEMES, type PublicationSettings, publicationSettingsSchema } from '@entities/memo/publication/publication.schema'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
-import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { usePublicationCommands } from '@features/memo/publication-commands/use-publication-commands'
 import { useToday } from '@shared/hooks/use-today'
 import { copyText } from '@shared/lib/copy-text'
@@ -29,13 +28,11 @@ import { LoadError } from '@shared/ui/load-error'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
 
-type PublishDialogProps = { page: MemoPage; onOpenChange: (isOpen: boolean) => void }
-
 const ROW_CLASS = 'border-b border-border px-4 py-3'
 const SKELETON_COUNT = 4
 
 /** Publishes a memo, and changes how it is published. Once it is, a change is there at once. */
-export const PublishDialog: FC<PublishDialogProps> = ({ page, onOpenChange }) => {
+export const PublishPanel: FC<{ page: MemoPage }> = ({ page }) => {
     const id = useId()
     const [slug, setSlug] = useState<string | null>(null)
     const [draft, setDraft] = useState<PublicationSettings>(NEW_PUBLICATION)
@@ -45,7 +42,6 @@ export const PublishDialog: FC<PublishDialogProps> = ({ page, onOpenChange }) =>
     const t = useTranslations('memo')
     const { pages } = useMemoState()
     const { save, stop } = usePublicationCommands()
-    const getName = usePageName()
     const today = useToday()
     const { data, isError, refetch } = useQuery(publicationsQueryOptions())
 
@@ -281,15 +277,9 @@ export const PublishDialog: FC<PublishDialogProps> = ({ page, onOpenChange }) =>
     }
 
     return (
-        <Dialog open onOpenChange={onOpenChange}>
-            <DialogContent data-slot='publish-dialog'>
-                <DialogHeader>
-                    <DialogTitle>{t('publish')}</DialogTitle>
-                    <DialogDescription>{getName(page)}</DialogDescription>
-                </DialogHeader>
-                {renderContent()}
-                {renderFooter()}
-            </DialogContent>
-        </Dialog>
+        <>
+            {renderContent()}
+            {renderFooter()}
+        </>
     )
 }

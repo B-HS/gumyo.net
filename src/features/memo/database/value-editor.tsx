@@ -24,6 +24,8 @@ type ValueEditorProps = {
     initialText: string | null
     /** Nobody changes how the database is made. */
     isLocked: boolean
+    /** Whose value it is. */
+    rowId: string
     onSave: (value: MemoValue | null) => void
     onClose: (step: EditStep) => void
 }
@@ -45,7 +47,7 @@ const getInputMode = (type: PropertyType) => {
 
 const writeEdited = (value: MemoValue | null) => (value !== null && 'number' in value ? `${value.number}` : readText(value))
 
-const TextEditor: FC<Omit<ValueEditorProps, 'isLocked'>> = ({ property, value, initialText, onSave, onClose }) => {
+const TextEditor: FC<Omit<ValueEditorProps, 'isLocked' | 'rowId'>> = ({ property, value, initialText, onSave, onClose }) => {
     const fieldRef = useRef<HTMLTextAreaElement>(null)
     const isDoneRef = useRef(false)
     const [draft, setDraft] = useState(initialText ?? writeEdited(value))
@@ -101,7 +103,7 @@ const TextEditor: FC<Omit<ValueEditorProps, 'isLocked'>> = ({ property, value, i
     )
 }
 
-const PopoverEditor: FC<ValueEditorProps> = ({ property, value, initialText, isLocked, onSave, onClose }) => {
+const PopoverEditor: FC<ValueEditorProps> = ({ property, value, initialText, isLocked, rowId, onSave, onClose }) => {
     const t = useTranslations('memo')
     const { addOption } = useStructureCommands()
 
@@ -148,7 +150,7 @@ const PopoverEditor: FC<ValueEditorProps> = ({ property, value, initialText, isL
                     onDone={() => onClose('stay')}
                 />
             )
-        if (type === 'files') return <FileListForm value={value} onChange={onSave} />
+        if (type === 'files') return <FileListForm rowId={rowId} value={value} onChange={onSave} />
         return (
             <DatePickerForm
                 value={value !== null && 'date' in value ? value.date : null}
