@@ -15,6 +15,7 @@ const bytesSchema = z.string().transform(fromBase64)
 
 const bodySchema = createApiDataSchema(z.object({ revision: countSchema, schemaVersion: countSchema, update: bytesSchema, stateVector: bytesSchema }))
 const receiptSchema = createApiDataSchema(z.object({ revision: countSchema, seq: countSchema }))
+const markdownSchema = createApiDataSchema(z.object({ markdown: z.string() }))
 const versionSchema = createApiDataSchema(z.unknown())
 
 const createBodyUrl = (pageId: string, path: string, query?: Parameters<typeof createHubUrl>[1]) =>
@@ -36,6 +37,9 @@ export const bodyApi = {
             signal: AbortSignal.timeout(TIMEOUT_MS),
         })
     },
+    /** The text as Markdown, from what the hub has. */
+    readMarkdown: async (pageId: string) =>
+        (await clientFetch(createBodyUrl(pageId, 'markdown'), markdownSchema, { signal: AbortSignal.timeout(TIMEOUT_MS) })).markdown,
     /** Leaves a version of the memo as it is on the hub. The hub makes none when nothing has changed since the last one. */
     leaveVersion: (pageId: string) =>
         clientFetch(createBodyUrl(pageId, 'versions'), versionSchema, {
@@ -46,4 +50,5 @@ export const bodyApi = {
         }),
 }
 
-export type BodyApi = typeof bodyApi
+/** What the store of the bodies needs. */
+export type BodyApi = Pick<typeof bodyApi, 'read' | 'add' | 'leaveVersion'>

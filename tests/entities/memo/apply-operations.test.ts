@@ -74,4 +74,16 @@ describe('applyOperations', () => {
         expect(restored.get('plan')).toMatchObject({ parentId: 'notes', trashedAt: null })
         expect(restored.get('detail')).toMatchObject({ parentId: 'plan', trashedAt: null })
     })
+
+    test('archives everything below, and takes out only what went there together', () => {
+        const archived = apply({ type: 'page.archive', pageId: 'work' })
+        expect(['work', 'plan', 'detail'].map((id) => archived.get(id)?.archivedAt)).toEqual([CHANGED_AT, CHANGED_AT, CHANGED_AT])
+        expect(archived.get('notes')?.archivedAt).toBeNull()
+
+        const inTrash = apply({ type: 'page.trash', pageId: 'plan' }, { type: 'page.archive', pageId: 'work' })
+        expect(inTrash.get('plan')?.archivedAt).toBeNull()
+
+        const taken = apply({ type: 'page.archive', pageId: 'work' }, { type: 'page.unarchive', pageId: 'work' })
+        expect([...taken.values()].every(({ archivedAt }) => archivedAt === null)).toBe(true)
+    })
 })

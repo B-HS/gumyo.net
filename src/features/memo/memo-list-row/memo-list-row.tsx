@@ -20,7 +20,10 @@ type MemoListRowProps = {
     today: string
     isSelected: boolean
     isSwipeOpen: boolean
+    /** At most three, for the swipe. */
     actions: readonly MemoAction[]
+    /** Without them the menu has the same actions as the swipe. */
+    menuActions?: readonly MemoAction[]
     onSwipeOpenChange: (isOpen: boolean) => void
 }
 
@@ -37,6 +40,7 @@ export const MemoListRow: FC<MemoListRowProps> = ({
     isSelected,
     isSwipeOpen,
     actions,
+    menuActions = actions,
     onSwipeOpenChange,
 }) => {
     const content = (
@@ -52,7 +56,7 @@ export const MemoListRow: FC<MemoListRowProps> = ({
     )
 
     return (
-        <ActionContextMenu actions={actions}>
+        <ActionContextMenu actions={menuActions}>
             <li data-slot='memo-list-row' className='flex h-14 shrink-0 items-stretch border-b border-border bg-card'>
                 <SwipeRow isOpen={isSwipeOpen} actions={actions} onOpenChange={onSwipeOpenChange}>
                     {page.kind !== 'page' ? (

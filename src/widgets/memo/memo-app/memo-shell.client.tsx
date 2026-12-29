@@ -24,17 +24,19 @@ import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { APP_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
-import { createListHref, createPageHref, parseMemoRoute } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, HISTORY_NOW, parseMemoRoute } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { BrandLink } from '@shared/ui/brand-link'
 import { PageBar } from '@shared/ui/page-bar'
 import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
+import { HistoryPane } from '@widgets/memo/history-pane/history-pane.client'
 import { ListPane } from '@widgets/memo/list-pane/list-pane.client'
 import { MemoFooter } from '@widgets/memo/memo-app/memo-footer.client'
 import { resolveView } from '@widgets/memo/memo-app/resolve-view'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { MemoDialogs } from '@widgets/memo/memo-dialogs/memo-dialogs.client'
 import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
+import { VersionPane } from '@widgets/memo/version-pane/version-pane.client'
 
 type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
 
@@ -64,10 +66,16 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const view = resolveView(route, pages)
     const pageId = route.type === 'page' ? route.pageId : null
     const page = pageId === null ? undefined : pages.get(pageId)
+    const history = route.type === 'page' ? route.history : null
+    /** The history takes the place of the list. What is in the trash has to come back first. */
+    const historyPage = history !== null && page !== undefined && page.trashedAt === null ? page : null
+    const isHistoryList = historyPage !== null && history === ''
+    const versionId = history === null || history === '' || history === HISTORY_NOW ? null : history
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
     const getListTitle = () => {
         if (view.type === 'tags') return getTagsTitle(view)
-        return listFolder ? getName(listFolder) : t(view.type === 'trash' ? 'trash' : 'allMemos')
+        if (view.type === 'archive' || view.type === 'trash') return t(view.type)
+        return listFolder ? getName(listFolder) : t('allMemos')
     }
     const documentTitle = `${page ? getName(page) : getListTitle()} | ${SITE_NAME}`
 
@@ -124,15 +132,25 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                 <div
                     data-slot='list-column'
                     className={cn(
-                        'min-w-0 flex-1 border-border md:min-h-0 min-[53rem]:flex min-[53rem]:w-context-panel min-[53rem]:flex-none min-[53rem]:border-e',
+                        'min-w-0 flex-1 border-border md:min-h-0 print:hidden min-[53rem]:flex min-[53rem]:w-context-panel min-[53rem]:flex-none min-[53rem]:border-e',
                         route.type === 'list' && 'flex',
                         route.type === 'home' && 'hidden md:flex',
-                        route.type === 'page' && 'hidden',
+                        route.type === 'page' && (isHistoryList ? 'flex' : 'hidden'),
                     )}>
-                    <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
+                    {historyPage === null ? (
+                        <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
+                    ) : (
+                        <HistoryPane key={historyPage.id} page={historyPage} view={view} selected={history ?? ''} onDialogOpen={setDialog} />
+                    )}
                 </div>
-                <div data-slot='body-column' className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', route.type === 'page' ? 'flex' : 'hidden')}>
-                    <BodyPane view={view} pageId={pageId} onDialogOpen={setDialog} />
+                <div
+                    data-slot='body-column'
+                    className={cn('min-w-0 flex-1 md:min-h-0 min-[53rem]:flex', route.type === 'page' && !isHistoryList ? 'flex' : 'hidden')}>
+                    {historyPage === null || versionId === null ? (
+                        <BodyPane view={view} pageId={pageId} onDialogOpen={setDialog} />
+                    ) : (
+                        <VersionPane key={versionId} page={historyPage} view={view} versionId={versionId} onDialogOpen={setDialog} />
+                    )}
                 </div>
             </div>
             <MemoDialogs dialog={dialog} onDialogChange={setDialog} />

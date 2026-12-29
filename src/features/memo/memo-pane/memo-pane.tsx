@@ -28,7 +28,7 @@ export const MemoPane: FC<MemoPaneProps> = ({ label, trail, toolbar, status, act
         <VirtualScroll
             key={scrollKey}
             className='isolate flex flex-1 flex-col md:min-h-0'
-            viewportClassName='relative flex flex-1 flex-col focus-visible:-outline-offset-1 max-md:overflow-visible md:min-h-0'>
+            viewportClassName='relative flex flex-1 flex-col focus-visible:-outline-offset-1 max-md:overflow-visible md:min-h-0 print:overflow-visible'>
             <div className='flex min-w-0 shrink-0 grow flex-col'>{children}</div>
         </VirtualScroll>
         {phoneBar}

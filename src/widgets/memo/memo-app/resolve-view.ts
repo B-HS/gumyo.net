@@ -10,6 +10,7 @@ export const resolveView = (route: MemoRoute, pages: MemoPageMap): MemoListView 
     const page = pages.get(route.pageId)
     if (page === undefined) return { type: 'all' }
     if (page.trashedAt !== null) return { type: 'trash' }
+    if (page.archivedAt !== null) return { type: 'archive' }
 
     const folder = findFolderOf(pages, page)
     return folder === null ? { type: 'all' } : { type: 'folder', folderId: folder.id }

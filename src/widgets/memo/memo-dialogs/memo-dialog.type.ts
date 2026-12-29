@@ -1,4 +1,5 @@
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
+import type { MemoVersion } from '@entities/memo/history/history.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 
 /** What a smart folder has before the user changes it. */
@@ -13,3 +14,9 @@ export type MemoDialog =
     | { type: 'search' }
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }
     | { type: 'settings' }
+    | { type: 'keep-version'; pageId: string }
+    | { type: 'rename-version'; pageId: string; version: MemoVersion }
+    /** `nextHref` is the screen to show once the version is gone. */
+    | { type: 'remove-version'; pageId: string; version: MemoVersion; nextHref: string }
+    | { type: 'remove-for-good'; page: MemoPage }
+    | { type: 'empty-trash' }

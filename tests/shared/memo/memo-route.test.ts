@@ -12,10 +12,15 @@ describe('parseMemoRoute', () => {
         ['/app/all', { type: 'list', view: { type: 'all' } }],
         ['/app/trash', { type: 'list', view: { type: 'trash' } }],
         ['/app/f/work', { type: 'list', view: { type: 'folder', folderId: 'work' } }],
-        ['/app/p/plan', { type: 'page', pageId: 'plan', view: null }],
-        ['/app/p/plan?in=all', { type: 'page', pageId: 'plan', view: { type: 'all' } }],
-        ['/app/p/plan?in=work', { type: 'page', pageId: 'plan', view: { type: 'folder', folderId: 'work' } }],
-        ['/app/p/plan?in=a%2Fb', { type: 'page', pageId: 'plan', view: null }],
+        ['/app/p/plan', { type: 'page', pageId: 'plan', view: null, history: null }],
+        ['/app/p/plan?in=all', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: null }],
+        ['/app/p/plan?in=archive', { type: 'page', pageId: 'plan', view: { type: 'archive' }, history: null }],
+        ['/app/p/plan?in=all&history=', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: '' }],
+        ['/app/p/plan?in=all&history=v1', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: 'v1' }],
+        ['/app/p/plan?in=all&history=a%2Fb', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: '' }],
+        ['/app/archive', { type: 'list', view: { type: 'archive' } }],
+        ['/app/p/plan?in=work', { type: 'page', pageId: 'plan', view: { type: 'folder', folderId: 'work' }, history: null }],
+        ['/app/p/plan?in=a%2Fb', { type: 'page', pageId: 'plan', view: null, history: null }],
     ] as const)('%s 를 읽는다', (address, route) => {
         expect(parse(address)).toEqual(route)
     })
@@ -32,7 +37,7 @@ test('만든 주소를 다시 읽으면 같은 화면이다', () => {
     const view = { type: 'folder', folderId: 'work' } as const
 
     expect(parse(createListHref(view))).toEqual({ type: 'list', view })
-    expect(parse(createPageHref('plan', view))).toEqual({ type: 'page', pageId: 'plan', view })
+    expect(parse(createPageHref('plan', view))).toEqual({ type: 'page', pageId: 'plan', view, history: null })
     expect(isSameView(view, { type: 'folder', folderId: 'work' })).toBe(true)
     expect(isSameView(view, { type: 'all' })).toBe(false)
 })

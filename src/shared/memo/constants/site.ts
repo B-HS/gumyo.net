@@ -8,3 +8,5 @@ export const LOGIN_PROVIDERS = ['github', 'google'] as const satisfies readonly 
 
 /** Longest title that the hub takes. */
 export const TITLE_MAX_LENGTH = 1000
+/** Longest name of a version that the hub takes. */
+export const VERSION_NAME_MAX_LENGTH = 100

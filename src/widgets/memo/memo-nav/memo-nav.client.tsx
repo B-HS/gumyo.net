@@ -1,6 +1,6 @@
 'use client'
 
-import { FileText, Folder, FolderPlus, Hash, Search, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
+import { Archive, FileText, Folder, FolderPlus, Hash, Search, SlidersHorizontal, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
@@ -30,6 +30,7 @@ type MemoNavProps = {
 }
 
 const ALL_VIEW: MemoListView = { type: 'all' }
+const ARCHIVE_VIEW: MemoListView = { type: 'archive' }
 const TRASH_VIEW: MemoListView = { type: 'trash' }
 const ALL_TAGS_VIEW: MemoListView = { type: 'tags', names: [], excluded: [], isAny: false }
 const TAG_LIMIT = 6
@@ -50,6 +51,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
     const smartCounts = useSmartCounts(smartFolders)
     const favorites = listFavorites(pages)
     const rows = createFolderRows(groupFoldersByParent(pages), (folderId) => !isCollapsed && isOpen(folderId))
+    const archivedCount = listPages(pages, ARCHIVE_VIEW).length
     const isActive = (other: MemoListView) => view !== null && isSameView(view, other)
 
     return (
@@ -154,6 +156,16 @@ export const MemoNav: FC<MemoNavProps> = ({ view, onDialogOpen }) => {
                 </NavGroup>
             ) : null}
             <NavGroup>
+                {archivedCount > 0 ? (
+                    <SidebarNavLink
+                        href={createListHref(ARCHIVE_VIEW)}
+                        label={t('archive')}
+                        icon={<Archive />}
+                        trailing={archivedCount}
+                        isActive={isActive(ARCHIVE_VIEW)}
+                        linkComponent={MemoLink}
+                    />
+                ) : null}
                 <SidebarNavLink
                     href={createListHref(TRASH_VIEW)}
                     label={t('trash')}
