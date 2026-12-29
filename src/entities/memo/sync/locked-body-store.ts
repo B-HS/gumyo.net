@@ -31,7 +31,7 @@ type LockedBodyStoreOptions = {
     sync: (scope: 'bodies' | 'everything') => Promise<void>
     tellTabs: (pageId: string, update: Uint8Array) => void
     onDraftsChange: () => void
-    onSent: (seq: number) => void
+    onSent: (seq: number, pageId: string) => void
 }
 
 /** What the hub has of a locked memo. */
@@ -356,7 +356,7 @@ export const createLockedBodyStore = ({
         const isMoved = getPage(pageId)?.encryption.wrappedKey !== encryption.wrappedKey
         try {
             const receipt = await api.writeText(pageId, revision, { content: edit.update, fileIds }, isMoved ? encryption : undefined)
-            onSent(receipt.seq)
+            onSent(receipt.seq, pageId)
             await withDatabase((database) =>
                 database.commitBody({
                     pageId,
@@ -439,7 +439,7 @@ export const createLockedBodyStore = ({
             const sealed = await sealContent(key, pageId, content)
             try {
                 const receipt = await api.lock(pageId, answer.revision, { content: sealed, fileIds: shownIds }, encryption)
-                onSent(receipt.seq)
+                onSent(receipt.seq, pageId)
                 await withDatabase((database) =>
                     database.commitBody({
                         pageId,
@@ -481,7 +481,7 @@ export const createLockedBodyStore = ({
             const update = Y.encodeStateAsUpdate(document)
             try {
                 const receipt = await api.unlock(pageId, text.revision, update)
-                onSent(receipt.seq)
+                onSent(receipt.seq, pageId)
                 await withDatabase((database) =>
                     database.commitBody({ pageId, change: () => ({ pageId, state: update, revision: receipt.revision }), doneKeys: [] }),
                 )

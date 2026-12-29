@@ -4,9 +4,11 @@ import { ArchiveRestore, Ellipsis, FileDown, FileUp, Star } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
+import { canEdit, hasRole } from '@entities/memo/access/page-rights'
 import { listViews } from '@entities/memo/database/database-parts'
 import { listWayUp } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { ShareNotice } from '@features/memo/access/share-notice'
 import { useCsv } from '@features/memo/database/use-csv'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
@@ -48,7 +50,8 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const getName = usePageName()
 
     const isTrashed = database.trashedAt !== null
-    const isLocked = isTrashed || database.isReadOnly
+    const isLocked = isTrashed || database.isReadOnly || !canEdit(database)
+    const isReadOnly = isTrashed || !hasRole(database, 'content_editor')
     const isFavorite = database.favoritePosition !== null
 
     const views = listViews(allViews, sources, database.id)
@@ -56,7 +59,7 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const state = useShownView({
         view,
         isLocked,
-        isReadOnly: isTrashed,
+        isReadOnly,
         rowId,
         getRowHref: (id) => createDatabaseHref(database.id, view?.id ?? null, id),
         onRowLeave: () => openHref(createDatabaseHref(database.id, view?.id ?? null), 'replaceState'),
@@ -73,12 +76,16 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                       icon: <FileDown />,
                       onSelect: () => void downloadCsv(stored.id, view.id, getName(database)),
                   },
-                  {
-                      key: 'import-csv',
-                      label: t('database.csvImport'),
-                      icon: <FileUp />,
-                      onSelect: () => onDialogOpen({ type: 'import-csv', source: stored }),
-                  },
+                  ...(canEdit(database)
+                      ? [
+                            {
+                                key: 'import-csv',
+                                label: t('database.csvImport'),
+                                icon: <FileUp />,
+                                onSelect: () => onDialogOpen({ type: 'import-csv', source: stored }),
+                            },
+                        ]
+                      : []),
               ]
 
     const crumbs = isTrashed
@@ -112,7 +119,9 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                         </>
                     ) : (
                         <>
-                            {database.isReadOnly ? <BarButton label={t('database.unlock')} onClick={() => toggleReadOnly(database)} /> : null}
+                            {database.isReadOnly && canEdit(database) ? (
+                                <BarButton label={t('database.unlock')} onClick={() => toggleReadOnly(database)} />
+                            ) : null}
                             <BarIconButton
                                 isWide
                                 label={t(isFavorite ? 'favoriteRemove' : 'favoriteAdd')}
@@ -126,11 +135,7 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                                         <Ellipsis aria-hidden='true' />
                                     </BarIconButton>
                                 }
-                                items={[
-                                    ...listDatabaseActions(database).slice(1, -2),
-                                    ...listCsvActions(),
-                                    ...listDatabaseActions(database).slice(-2),
-                                ]}
+                                items={listDatabaseActions(database, listCsvActions()).slice(1)}
                             />
                         </>
                     )
@@ -156,6 +161,7 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
                         onEnter={() => undefined}
                     />
                 )}
+                {isTrashed ? null : <ShareNotice page={database} onOpen={() => onDialogOpen({ type: 'share', page: database, tab: 'people' })} />}
                 {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
                 {database.isReadOnly && !isTrashed ? (
                     <p className='text-2xs leading-normal text-muted-foreground'>{t('database.lockedNotice')}</p>

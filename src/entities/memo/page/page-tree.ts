@@ -20,6 +20,9 @@ export const isFolder = ({ kind }: MemoPage) => kind === 'folder'
 
 export const isDatabase = ({ kind }: MemoPage) => kind === 'database'
 
+/** Whether a page is in the space of the user, and not in that of somebody who shares it. */
+export const isOwn = ({ share }: MemoPage) => share === null
+
 /** A memo of its own, which belongs in the lists of memos. The rows of a database only belong there. */
 export const isMemo = ({ kind, sourceId }: MemoPage) => kind === 'page' && sourceId === null
 
@@ -37,10 +40,17 @@ const groupByShownParent = (pages: MemoPageMap, isShown: (page: MemoPage) => boo
 }
 
 /** Every folder that is shown, in the order of its neighbors. One whose parent is not shown, such as a database in a memo, goes to the next place above it, so that none gets out of reach. */
-export const groupFoldersByParent = (pages: MemoPageMap) => groupByShownParent(pages, isFolder)
+export const groupFoldersByParent = (pages: MemoPageMap) => groupByShownParent(pages, (page) => isFolder(page) && isOwn(page))
 
 /** The same with the databases, which stand among the folders. */
-export const groupPlacesByParent = (pages: MemoPageMap) => groupByShownParent(pages, (page) => isFolder(page) || isDatabase(page))
+export const groupPlacesByParent = (pages: MemoPageMap) => groupByShownParent(pages, (page) => (isFolder(page) || isDatabase(page)) && isOwn(page))
+
+/** The folders and the databases of others that the user may see. */
+export const groupReceivedPlaces = (pages: MemoPageMap) => groupByShownParent(pages, (page) => (isFolder(page) || isDatabase(page)) && !isOwn(page))
+
+/** The folders of the one who shares a page, as far as the user may see them. */
+export const groupFoldersOfSpace = (pages: MemoPageMap, spaceId: string) =>
+    groupByShownParent(pages, (page) => isFolder(page) && page.share?.spaceId === spaceId)
 
 export type MemoFolderGroups = ReturnType<typeof groupFoldersByParent>
 

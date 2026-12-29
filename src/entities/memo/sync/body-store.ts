@@ -46,7 +46,7 @@ type BodyStoreOptions = {
     onDraftsChange: () => void
     onOpenChange: (pageIds: readonly string[]) => void
     /** The hub has an edit of this tab under this number. */
-    onSent: (seq: number) => void
+    onSent: (seq: number, pageId: string) => void
     onRefused: (codes: readonly string[]) => void
 }
 
@@ -321,7 +321,7 @@ export const createBodyStore = ({
 
     const add = async (pageId: string, update: Uint8Array, doneKeys: readonly number[]) => {
         const receipt = await api.add(pageId, update)
-        onSent(receipt.seq)
+        onSent(receipt.seq, pageId)
         const change = (found: StoredBody | null) => {
             const stored = findReadable(found)
             const revision = stored?.revision ?? 0

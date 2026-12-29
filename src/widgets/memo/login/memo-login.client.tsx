@@ -1,9 +1,10 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { FC } from 'react'
+import { type FC, useEffect } from 'react'
 import { isRetryLaterError } from '@shared/api/api-error'
-import { LOGIN_PROVIDERS } from '@shared/memo/constants/site'
+import { INVITE_PATH, LOGIN_PROVIDERS } from '@shared/memo/constants/site'
+import { keepInviteToken } from '@shared/memo/lib/invite-address'
 import { SocialLoginPanel, type SocialLoginPanelProps } from '@widgets/login/social-login-panel'
 
 type MemoLoginProps = Pick<SocialLoginPanelProps, 'user' | 'nextPath' | 'failedProvider'> & { hasFailed: boolean }
@@ -12,6 +13,11 @@ const EYEBROW = 'AUTH'
 
 export const MemoLogin: FC<MemoLoginProps> = ({ hasFailed, failedProvider, ...props }) => {
     const t = useTranslations('memo')
+    const isInvited = props.nextPath === INVITE_PATH
+
+    useEffect(() => {
+        if (isInvited) keepInviteToken()
+    }, [isInvited])
 
     return (
         <SocialLoginPanel

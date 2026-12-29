@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { memoShareSchema } from '@entities/memo/access/access.schema'
 import { memoValuesSchema } from '@entities/memo/database/value.schema'
 import { memoFilterSchema } from '@entities/memo/filter/filter.schema'
 import { MEMO_SORT_FIELDS } from '@entities/memo/settings/settings.schema'
@@ -41,6 +42,10 @@ export const memoPageSchema = z.object({
     trashRootId: z.string().nullable(),
     /** The memo has an address of its own that others can open. */
     isPublished: z.boolean().default(false),
+    /** The user has let others into the page itself. */
+    isShared: z.boolean().default(false),
+    /** Missing for the pages of the user. */
+    share: memoShareSchema.nullable().default(null),
     /** Missing for a memo that is not locked. Of a locked one the hub knows no text. */
     encryption: memoEncryptionSchema.nullable().default(null),
     documentRevision: countSchema.nullable(),

@@ -13,7 +13,8 @@ import { SwipeRow } from '@features/memo/swipe-row/swipe-row'
 
 type MemoListRowProps = {
     page: MemoPage
-    href: string
+    /** `null` for what cannot be opened from the list. */
+    href: string | null
     title: string
     preview: string
     time: string
@@ -61,7 +62,7 @@ export const MemoListRow: FC<MemoListRowProps> = ({
         <ActionContextMenu actions={menuActions}>
             <li data-slot='memo-list-row' className='flex h-14 shrink-0 items-stretch border-b border-border bg-card'>
                 <SwipeRow isOpen={isSwipeOpen} actions={actions} onOpenChange={onSwipeOpenChange}>
-                    {page.kind !== 'page' ? (
+                    {href === null ? (
                         <div className={CONTENT_CLASS}>{content}</div>
                     ) : (
                         <MemoLink

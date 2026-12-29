@@ -1,3 +1,4 @@
+import type { ReceivedInvite } from '@entities/memo/access/access.schema'
 import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
 import type { Ask } from '@entities/memo/ask/ask.schema'
 import type { MemoProperty, MemoSource, MemoView } from '@entities/memo/database/database.schema'
@@ -10,6 +11,8 @@ import type { SharedNote } from '@shared/memo/lib/quick-note-address'
 
 /** What a smart folder has before the user changes it. */
 export type SmartFolderDraft = { name: string; filter: MemoFilter }
+
+export type ShareTab = 'people' | 'web'
 
 export type MemoDialog =
     | { type: 'create-folder'; parentId: string | null }
@@ -29,7 +32,11 @@ export type MemoDialog =
     | { type: 'row-links'; source: MemoSource }
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
-    | { type: 'publish'; page: MemoPage }
+    | { type: 'share'; page: MemoPage; tab: ShareTab }
+    | { type: 'accept-invite'; invite: ReceivedInvite }
+    | { type: 'request-access'; pageId: string }
+    | { type: 'leave-page'; page: MemoPage }
+    | { type: 'move-into-shared'; page: MemoPage; folder: MemoPage }
     /** `null` is for a new one. */
     | { type: 'webhook'; webhook: Webhook | null }
     | { type: 'renew-webhook-secret'; webhook: Webhook }

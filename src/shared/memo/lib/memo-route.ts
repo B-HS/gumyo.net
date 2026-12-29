@@ -1,4 +1,4 @@
-import { AI_SETTINGS_PATH, APP_PATH, ASK_PATH, QUICK_NOTE_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
+import { AI_SETTINGS_PATH, APP_PATH, ASK_PATH, INVITE_PATH, QUICK_NOTE_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
 
 /** `names` are the tags that a memo must have, or one of them with `isAny`. Without any name every memo with a tag is in the list. */
 export type MemoTagsView = { type: 'tags'; names: readonly string[]; excluded: readonly string[]; isAny: boolean }
@@ -8,7 +8,14 @@ export type MemoFilesView = { type: 'files'; kind: string | null }
 
 /** A list of memos. */
 export type MemoPagesView =
-    { type: 'all' } | { type: 'archive' } | { type: 'publications' } | { type: 'trash' } | { type: 'folder'; folderId: string } | MemoTagsView
+    | { type: 'all' }
+    | { type: 'archive' }
+    | { type: 'publications' }
+    /** What the user has let others into, and what others have let the user into. */
+    | { type: 'shared' }
+    | { type: 'trash' }
+    | { type: 'folder'; folderId: string }
+    | MemoTagsView
 
 /** What is still to do in the databases whose rows are tasks. */
 export type MemoTasksView = { type: 'tasks' }
@@ -36,7 +43,9 @@ const HISTORY_PARAM = 'history'
 const ALL_SEGMENT = 'all'
 const ARCHIVE_SEGMENT = 'archive'
 const PUBLICATIONS_SEGMENT = 'publications'
+const SHARED_SEGMENT = 'shared'
 const TRASH_SEGMENT = 'trash'
+const PLAIN_SEGMENTS = [ALL_SEGMENT, ARCHIVE_SEGMENT, PUBLICATIONS_SEGMENT, SHARED_SEGMENT, TRASH_SEGMENT] as const
 const TAGS_SEGMENT = 'tags'
 const FILES_SEGMENT = 'files'
 const TASKS_SEGMENT = 'tasks'
@@ -57,8 +66,7 @@ export const HISTORY_NOW = 'now'
 
 type MemoSearch = Pick<URLSearchParams, 'get' | 'getAll'>
 
-const isPlainSegment = (value: string): value is 'all' | 'archive' | 'publications' | 'trash' =>
-    value === ALL_SEGMENT || value === ARCHIVE_SEGMENT || value === PUBLICATIONS_SEGMENT || value === TRASH_SEGMENT
+const isPlainSegment = (value: string): value is (typeof PLAIN_SEGMENTS)[number] => PLAIN_SEGMENTS.some((segment) => segment === value)
 
 const parseTagsView = (search: MemoSearch): MemoTagsView => ({
     type: TAGS_SEGMENT,
@@ -109,7 +117,7 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     if (pathname === APP_PATH) return { type: 'home' }
     if (!pathname.startsWith(`${APP_PATH}/`)) return null
 
-    if (pathname === QUICK_NOTE_PATH) return { type: 'home' }
+    if (pathname === QUICK_NOTE_PATH || pathname === INVITE_PATH) return { type: 'home' }
     if (pathname === AI_SETTINGS_PATH) return { type: 'ai-settings' }
 
     const webhookId = parseIdBelow(WEBHOOKS_PATH, pathname)

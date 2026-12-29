@@ -1,3 +1,4 @@
+import { listPartsOf, takeReceived } from '@entities/memo/access/take-received'
 import type { BodyApi } from '@entities/memo/body/body.api'
 import type { MemoSourceMap, MemoViewMap } from '@entities/memo/database/database-parts'
 import type { FileApi } from '@entities/memo/file/file.api'
@@ -5,7 +6,7 @@ import type { MemoFileKind } from '@entities/memo/file/file.schema'
 import type { ConnectLive } from '@entities/memo/live/live.type'
 import { createLiveListener, type LiveDelays } from '@entities/memo/live/live-listener'
 import { listKeptPageIds } from '@entities/memo/page/page-list'
-import type { MemoPageMap } from '@entities/memo/page/page-tree'
+import { isOwn, type MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings } from '@entities/memo/settings/settings.schema'
 import { applyOperations, applyViewOperations } from '@entities/memo/sync/apply-operations'
@@ -115,9 +116,11 @@ export const INITIAL_MEMO_STATE: MemoState = {
 type SyncScope = 'bodies' | 'everything'
 
 const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>): MemoPageMap => {
-    const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet, tags = pages.get(pageId)?.tags ?? [] }]) => {
+    const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet, tags }]) => {
         const page = pages.get(pageId)
-        return page === undefined ? [] : [{ ...page, snippet, tags, updatedAt: changedAt > page.updatedAt ? changedAt : page.updatedAt }]
+        if (page === undefined) return []
+        const shownTags = isOwn(page) ? (tags ?? page.tags) : page.tags
+        return [{ ...page, snippet, tags: shownTags, updatedAt: changedAt > page.updatedAt ? changedAt : page.updatedAt }]
     })
     return drafted.length === 0 ? pages : new Map([...pages, ...drafted.map((page) => [page.id, page] as const)])
 }
@@ -170,6 +173,8 @@ export const createMemoStore = ({
         /** The number of the last change that the hub told of, and of the last one that is here. */
         heardSeq: number
         knownSeq: number
+        /** The hub told of a change in the space of somebody else, whose numbers are not those of the user. */
+        hasSharedNews: boolean
         newsTimer: ReturnType<typeof setTimeout> | undefined
         isHidden: boolean
     } = {
@@ -188,6 +193,7 @@ export const createMemoStore = ({
         retryTimer: undefined,
         heardSeq: 0,
         knownSeq: 0,
+        hasSharedNews: false,
         newsTimer: undefined,
         isHidden: false,
     }
@@ -219,8 +225,13 @@ export const createMemoStore = ({
         return result
     }
 
-    const learnSentSeq = (seq: number) => {
-        if (seq === store.knownSeq + 1) store.knownSeq = seq
+    const isOfOthers = (pageId: string) => (store.state.pages.get(pageId)?.share ?? null) !== null
+
+    /** The files of the user need no place. */
+    const getPlaceOfFiles = (pageId: string) => (isOfOthers(pageId) ? pageId : undefined)
+
+    const learnSentSeq = (seq: number, pageId: string) => {
+        if (seq === store.knownSeq + 1 && !isOfOthers(pageId)) store.knownSeq = seq
     }
 
     const isLocked = (pageId: string) => (store.confirmed.get(pageId)?.encryption ?? null) !== null
@@ -276,12 +287,14 @@ export const createMemoStore = ({
 
     const getBodies = (pageId: string) => (isLocked(pageId) ? lockedBodies : openBodies)
 
+    const hasNews = () => store.hasSharedNews || store.heardSeq > store.knownSeq
+
     const readNewsSoon = () => {
-        if (store.newsTimer !== undefined || store.heardSeq <= store.knownSeq) return
+        if (store.newsTimer !== undefined || !hasNews()) return
         store.newsTimer = setTimeout(
             () => {
                 store.newsTimer = undefined
-                if (store.heardSeq > store.knownSeq) void sync()
+                if (hasNews()) void sync()
             },
             openBodies.isWriting() ? NEWS_WRITING_DELAY_MS : newsDelayMs,
         )
@@ -299,14 +312,15 @@ export const createMemoStore = ({
                 notificationListeners.forEach((listener) => listener())
                 return
             }
-            store.heardSeq = Math.max(store.heardSeq, event.seq)
+            if (event.type === 'shared') store.hasSharedNews = true
+            else store.heardSeq = Math.max(store.heardSeq, event.seq)
             readNewsSoon()
         },
         onLost: () => void sync(),
     })
 
     const learnSeqs = (pages: readonly MemoPage[]) => {
-        store.knownSeq = pages.reduce((last, { seq }) => Math.max(last, seq), store.knownSeq)
+        store.knownSeq = pages.filter(isOwn).reduce((last, { seq }) => Math.max(last, seq), store.knownSeq)
     }
 
     const readStored = () =>
@@ -394,21 +408,24 @@ export const createMemoStore = ({
         const knownIds = new Set<string>()
 
         const readNext = async (cursor: string | null): Promise<void> => {
-            const { pages, values, sources, views, deleted, settings, nextCursor, hasMore } = await api.readChanges(cursor)
+            const answer = await api.readChanges(cursor)
+            const { values, deleted, settings, nextCursor, hasMore } = answer
+            const fromOthers = takeReceived(store.confirmed, answer)
+            const pages = [...answer.pages.map((page) => ({ ...page, values: values[page.id] ?? {} })), ...fromOthers.pages]
             const listDeleted = (entity: string) => deleted.filter((gone) => gone.entity === entity).map(({ id }) => id)
             const isEverything = firstCursor === null
             pages.forEach(({ id }) => knownIds.add(id))
             const forgottenIds = isEverything && !hasMore ? [...store.confirmed.keys()].filter((id) => !knownIds.has(id)) : []
+            const deletedPageIds = [...listDeleted('page'), ...fromOthers.deletedPageIds, ...forgottenIds]
+            const lostParts = listPartsOf(store, deletedPageIds)
 
             await storeAnswer({
-                pages: pages
-                    .filter(({ id, seq }) => seq >= (store.confirmed.get(id)?.seq ?? 0))
-                    .map((page) => ({ ...page, values: values[page.id] ?? {} })),
-                deletedPageIds: [...listDeleted('page'), ...forgottenIds],
-                sources,
-                views,
-                deletedSourceIds: listDeleted('source'),
-                deletedViewIds: listDeleted('view'),
+                pages: pages.filter(({ id, seq }) => seq >= (store.confirmed.get(id)?.seq ?? 0)),
+                deletedPageIds,
+                sources: [...answer.sources, ...answer.received.flatMap(({ sources }) => sources)],
+                views: [...answer.views, ...answer.received.flatMap(({ views }) => views)],
+                deletedSourceIds: [...listDeleted('source'), ...lostParts.sourceIds],
+                deletedViewIds: [...listDeleted('view'), ...lostParts.viewIds],
                 cursor: isEverything && hasMore ? null : nextCursor,
                 doneIds: hasMore ? [] : doneIds,
                 settings: settings ?? undefined,
@@ -426,6 +443,7 @@ export const createMemoStore = ({
 
     const exchange = async (scope: SyncScope) => {
         const { heardSeq } = store
+        if (scope === 'everything') store.hasSharedNews = false
         const { queue: storedQueue, cursor } = await withDatabase((database) => database.readProgress())
         const queue = sortQueue([...storedQueue, ...store.queue.filter(({ id }) => unstoredIds.has(id))])
         if (scope === 'bodies' && queue.length === 0) return sendBodies()
@@ -647,10 +665,12 @@ export const createMemoStore = ({
         imports,
         /** Takes files for the text of a memo. Those of a locked memo leave this device encrypted. */
         addFiles: async (pageId: string, added: readonly File[], kind?: MemoFileKind) => {
-            const result = await files.add(added, kind, lockedBodies.getFileLock(pageId))
+            const result = await files.add(added, { kind, lock: lockedBodies.getFileLock(pageId), pageId: getPlaceOfFiles(pageId) })
             lockedBodies.addFiles(pageId, result)
             return result
         },
+        /** Takes files for a property of a row. */
+        addValueFiles: (rowId: string, added: readonly File[]) => files.add(added, { pageId: getPlaceOfFiles(rowId) }),
         vault: {
             load: vault.load,
             isOpen: vault.isOpen,

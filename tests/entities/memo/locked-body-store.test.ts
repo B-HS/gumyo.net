@@ -391,11 +391,9 @@ describe('열고 쓰기', () => {
     test('넣은 파일은 기기와 hub 모두에 암호문으로 있다', async () => {
         const { hub, device } = await setUpLocked()
         await device.show()
-        const added = await device.files.add(
-            [new File(['진단서'], '진단서.pdf', { type: 'application/pdf' })],
-            undefined,
-            device.store.getFileLock(PAGE),
-        )
+        const added = await device.files.add([new File(['진단서'], '진단서.pdf', { type: 'application/pdf' })], {
+            lock: device.store.getFileLock(PAGE),
+        })
         device.store.addFiles(PAGE, added)
         const id = added[0]?.id ?? ''
         addParagraph(device.store.getBody(PAGE).document!, '', { fileId: id })

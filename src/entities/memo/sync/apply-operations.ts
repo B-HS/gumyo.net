@@ -17,6 +17,7 @@ const leaveSource = ({ parentId }: MemoPage, nextParentId: string | null) => (pa
 const createPage = (
     { page: { parentId = null, position = createPositionAfter(null), filter = null, sourceId, values = {}, isTemplate = false, ...page } }: Create,
     changedAt: string,
+    share: MemoPage['share'],
 ): MemoPage => ({
     ...page,
     parentId,
@@ -36,6 +37,8 @@ const createPage = (
     expiresAt: null,
     trashRootId: null,
     isPublished: false,
+    isShared: false,
+    share,
     encryption: null,
     documentRevision: null,
     snippet: null,
@@ -84,10 +87,11 @@ const listCreated = (pages: MemoPageMap, sources: MemoSourceMap, page: MemoPage)
 const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperation, sources: MemoSourceMap): readonly MemoPage[] => {
     if (operation.type === 'page.create') {
         if (pages.has(operation.page.id)) return []
-        const page = createPage(operation, changedAt)
+        const parent = operation.page.parentId == null ? undefined : pages.get(operation.page.parentId)
+        const page = createPage(operation, changedAt, parent?.share ?? null)
         if (!isGone(pages, page.parentId)) return listCreated(pages, sources, page)
         const parentId = findNotesFolder(pages)?.id ?? null
-        return [{ ...page, parentId, position: createLastPosition(pages, parentId) }]
+        return [{ ...page, parentId, share: null, position: createLastPosition(pages, parentId) }]
     }
 
     if (!('pageId' in operation)) return []

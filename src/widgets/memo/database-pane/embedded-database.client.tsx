@@ -3,6 +3,7 @@
 import { Maximize2, Table2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
+import { canEdit, hasRole } from '@entities/memo/access/page-rights'
 import { listEmbeddedViews } from '@entities/memo/database/database-parts'
 import type { EmbeddedDatabasePlace } from '@features/memo/embedded-database/embedded-database-context'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -31,8 +32,8 @@ export const EmbeddedDatabase: FC<EmbeddedDatabaseProps> = ({ pageId, blockId, d
     const databaseId = sources.get(view?.sourceId ?? '')?.databaseId ?? database.id
     const state = useShownView({
         view,
-        isLocked: !isEditable || database.isReadOnly,
-        isReadOnly: false,
+        isLocked: !isEditable || database.isReadOnly || !canEdit(database),
+        isReadOnly: !hasRole(database, 'content_editor'),
         rowId: null,
         getRowHref: (id) => createDatabaseHref(databaseId, null, id),
         onRowLeave: () => undefined,

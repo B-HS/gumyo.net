@@ -5,6 +5,7 @@ import { yXmlFragmentToProseMirrorRootNode } from '@tiptap/y-tiptap'
 import { Copy, Repeat2, Trash2, Unlink } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC, ReactNode } from 'react'
+import { canEdit } from '@entities/memo/access/page-rights'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { copyNode } from '@features/memo/body-editor/block-units'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -57,7 +58,7 @@ const ShownCopy: FC<ShownCopyProps> = ({ source, place, page, editor, node, getP
             block,
             sourcePageId: page.id,
             label: t('synced.text', { name }),
-            isEditable: place.isEditable && !isRefused && !page.isReadOnly && page.trashedAt === null,
+            isEditable: place.isEditable && !isRefused && !page.isReadOnly && canEdit(page) && page.trashedAt === null,
         })
     }
 

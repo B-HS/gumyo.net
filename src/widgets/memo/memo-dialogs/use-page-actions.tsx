@@ -23,11 +23,14 @@ import {
     Table2,
     Trash2,
     FolderDown,
+    LogOut,
+    Users,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { canEdit, canLeavePlace, canShare, canTakePages, isInvitedPage } from '@entities/memo/access/page-rights'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { isNotesFolder } from '@entities/memo/page/page-tree'
+import { isNotesFolder, isOwn } from '@entities/memo/page/page-tree'
 import { useLockCommands } from '@features/memo/lock/use-lock-commands'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
@@ -41,7 +44,10 @@ import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     const t = useTranslations('memo')
     const { togglePin, toggleFavorite, toggleReadOnly, remove, restore, archive, unarchive } = useMemoCommands()
-    const { openIds } = useMemoState().vault
+    const {
+        pages,
+        vault: { openIds },
+    } = useMemoState()
     const { findObstacle } = useLockCommands()
     const { copyMarkdown, downloadMarkdown } = useMemoExport()
 
@@ -70,6 +76,25 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         onSelect: () => remove(page),
     })
 
+    const createLeaveAction = (page: MemoPage): MemoAction => ({
+        key: 'leave',
+        label: t('share.leave'),
+        icon: <LogOut />,
+        isDestructive: true,
+        onSelect: () => onDialogOpen({ type: 'leave-page', page }),
+    })
+
+    /** Whoever was invited to a page gives it up instead of deleting it. */
+    const listGoingActions = (page: MemoPage): readonly MemoAction[] => {
+        if (isInvitedPage(page)) return [createLeaveAction(page)]
+        return canLeavePlace(pages, page) ? [createRemoveAction(page)] : []
+    }
+
+    const listShareActions = (page: MemoPage): readonly MemoAction[] =>
+        canShare(page)
+            ? [{ key: 'share', label: t('share.title'), icon: <Users />, onSelect: () => onDialogOpen({ type: 'share', page, tab: 'people' }) }]
+            : []
+
     const createArchiveAction = (page: MemoPage): MemoAction => ({
         key: 'archive',
         label: t(page.archivedAt === null ? 'archivePut' : 'archiveTake'),
@@ -81,7 +106,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         key: 'publish',
         label: t('publish'),
         icon: <Globe />,
-        onSelect: () => onDialogOpen({ type: 'publish', page }),
+        onSelect: () => onDialogOpen({ type: 'share', page, tab: 'web' }),
     })
 
     const createExportAction = (root: MemoPage): MemoAction => ({
@@ -111,66 +136,84 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
 
     /** The three of the swipe. The first is short, since its cell is 56px wide. */
     const listMemoActions = (page: MemoPage): readonly MemoAction[] => [
-        { key: 'pin', label: t(page.isPinned ? 'unpin' : 'pin'), icon: page.isPinned ? <PinOff /> : <Pin />, onSelect: () => togglePin(page) },
-        createMoveAction(page),
-        createRemoveAction(page),
+        ...(canEdit(page)
+            ? [{ key: 'pin', label: t(page.isPinned ? 'unpin' : 'pin'), icon: page.isPinned ? <PinOff /> : <Pin />, onSelect: () => togglePin(page) }]
+            : []),
+        ...(canLeavePlace(pages, page) ? [createMoveAction(page)] : []),
+        ...listGoingActions(page),
     ]
 
+    const splitGoing = (actions: readonly MemoAction[]) => ({
+        staying: actions.filter(({ isDestructive }) => !isDestructive),
+        going: actions.filter(({ isDestructive }) => isDestructive),
+    })
+
     const listRowMenuActions = (page: MemoPage): readonly MemoAction[] => {
-        const actions = listMemoActions(page)
-        return [...actions.slice(0, -1), createArchiveAction(page), ...actions.slice(-1)]
+        const { staying, going } = splitGoing(listMemoActions(page))
+        return [...staying, ...(canLeavePlace(pages, page) ? [createArchiveAction(page)] : []), ...listShareActions(page), ...going]
     }
 
     /** Everything that can be done with the memo that is open. */
     const listBodyActions = (page: MemoPage, view: MemoListView): readonly MemoAction[] => {
-        const actions = listRowMenuActions(page)
+        const { staying, going } = splitGoing(listRowMenuActions(page))
         const printAction: MemoAction = { key: 'print', label: t('print'), icon: <Printer />, onSelect: () => window.print() }
         /** The hub knows neither the text nor versions of a locked memo, and nobody can take its lock away without opening it. */
         if (page.encryption !== null)
-            return [
-                ...actions.slice(0, -1),
-                ...(openIds.has(page.encryption.keyId) ? [createLockAction(page), printAction] : []),
-                ...actions.slice(-1),
-            ]
+            return [...staying, ...(openIds.has(page.encryption.keyId) ? [createLockAction(page), printAction] : []), ...going]
         return [
-            ...actions.slice(0, -1),
-            createPublishAction(page),
-            createLockAction(page),
-            {
-                key: 'history',
-                label: t('history'),
-                icon: <History />,
-                onSelect: () => openHref(createPageHref(page.id, view, '')),
-            },
-            {
-                key: 'keep-version',
-                label: t('versionKeep'),
-                icon: <Bookmark />,
-                onSelect: () => onDialogOpen({ type: 'keep-version', pageId: page.id }),
-            },
+            ...staying,
+            ...(isOwn(page) ? [createPublishAction(page), createLockAction(page)] : []),
+            ...(canEdit(page)
+                ? [
+                      {
+                          key: 'history',
+                          label: t('history'),
+                          icon: <History />,
+                          onSelect: () => openHref(createPageHref(page.id, view, '')),
+                      },
+                      {
+                          key: 'keep-version',
+                          label: t('versionKeep'),
+                          icon: <Bookmark />,
+                          onSelect: () => onDialogOpen({ type: 'keep-version', pageId: page.id }),
+                      },
+                  ]
+                : []),
             { key: 'copy-markdown', label: t('markdownCopy'), icon: <Copy />, onSelect: () => void copyMarkdown(page) },
             { key: 'download-markdown', label: t('markdownDownload'), icon: <Download />, onSelect: () => void downloadMarkdown(page) },
             printAction,
-            ...actions.slice(-1),
+            ...going,
         ]
     }
 
-    const listArchiveActions = (page: MemoPage): readonly MemoAction[] => [createArchiveAction(page), createRemoveAction(page)]
+    const listArchiveActions = (page: MemoPage): readonly MemoAction[] => [
+        ...(canLeavePlace(pages, page) ? [createArchiveAction(page)] : []),
+        ...listGoingActions(page),
+    ]
+
+    const listRenameActions = (folder: MemoPage): readonly MemoAction[] =>
+        canEdit(folder)
+            ? [{ key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder }) }]
+            : []
 
     const listFolderActions = (folder: MemoPage): readonly MemoAction[] => {
         const common: readonly MemoAction[] = [
-            {
-                key: 'create-folder',
-                label: t('createFolderInside'),
-                icon: <FolderPlus />,
-                onSelect: () => onDialogOpen({ type: 'create-folder', parentId: folder.id }),
-            },
-            {
-                key: 'create-database',
-                label: t('database.createInside'),
-                icon: <Table2 />,
-                onSelect: () => onDialogOpen({ type: 'create-database', parentId: folder.id }),
-            },
+            ...(canTakePages(folder)
+                ? [
+                      {
+                          key: 'create-folder',
+                          label: t('createFolderInside'),
+                          icon: <FolderPlus />,
+                          onSelect: () => onDialogOpen({ type: 'create-folder', parentId: folder.id }),
+                      },
+                      {
+                          key: 'create-database',
+                          label: t('database.createInside'),
+                          icon: <Table2 />,
+                          onSelect: () => onDialogOpen({ type: 'create-database', parentId: folder.id }),
+                      },
+                  ]
+                : []),
             createFavoriteAction(folder),
             createExportAction(folder),
         ]
@@ -178,34 +221,46 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
 
         return [
             ...common,
-            { key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder }) },
-            createMoveAction(folder),
-            createPublishAction(folder),
-            {
-                key: 'convert',
-                label: t('database.convert'),
-                icon: <Database />,
-                onSelect: () => onDialogOpen({ type: 'convert-folder', folder }),
-            },
-            createArchiveAction(folder),
-            createRemoveAction(folder),
+            ...listRenameActions(folder),
+            ...(canLeavePlace(pages, folder) ? [createMoveAction(folder)] : []),
+            ...listShareActions(folder),
+            ...(isOwn(folder)
+                ? [
+                      createPublishAction(folder),
+                      {
+                          key: 'convert',
+                          label: t('database.convert'),
+                          icon: <Database />,
+                          onSelect: () => onDialogOpen({ type: 'convert-folder', folder }),
+                      },
+                  ]
+                : []),
+            ...(canLeavePlace(pages, folder) ? [createArchiveAction(folder)] : []),
+            ...listGoingActions(folder),
         ]
     }
 
-    const listDatabaseActions = (database: MemoPage): readonly MemoAction[] => [
+    /** `more` is what only its own screen offers. */
+    const listDatabaseActions = (database: MemoPage, more: readonly MemoAction[] = []): readonly MemoAction[] => [
         createFavoriteAction(database),
-        { key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder: database }) },
-        createMoveAction(database),
-        { key: 'sources', label: t('database.sources'), icon: <Database />, onSelect: () => onDialogOpen({ type: 'sources', database }) },
-        {
-            key: 'lock',
-            label: t(database.isReadOnly ? 'database.unlock' : 'database.lock'),
-            icon: database.isReadOnly ? <LockOpen /> : <Lock />,
-            onSelect: () => toggleReadOnly(database),
-        },
+        ...listRenameActions(database),
+        ...(canLeavePlace(pages, database) ? [createMoveAction(database)] : []),
+        ...listShareActions(database),
+        ...(canEdit(database)
+            ? [
+                  { key: 'sources', label: t('database.sources'), icon: <Database />, onSelect: () => onDialogOpen({ type: 'sources', database }) },
+                  {
+                      key: 'lock',
+                      label: t(database.isReadOnly ? 'database.unlock' : 'database.lock'),
+                      icon: database.isReadOnly ? <LockOpen /> : <Lock />,
+                      onSelect: () => toggleReadOnly(database),
+                  },
+              ]
+            : []),
         createExportAction(database),
-        createArchiveAction(database),
-        createRemoveAction(database),
+        ...more,
+        ...(canLeavePlace(pages, database) ? [createArchiveAction(database)] : []),
+        ...listGoingActions(database),
     ]
 
     const listSmartFolderActions = (folder: MemoPage): readonly MemoAction[] => [
@@ -236,6 +291,8 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
 
     return {
         createPublishAction,
+        listShareActions,
+        listGoingActions,
         listRowMenuActions,
         listBodyActions,
         listArchiveActions,

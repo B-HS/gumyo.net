@@ -11,7 +11,7 @@ import { useMemoFile } from '@features/memo/memo-store/use-memo-file'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
 
-type FileListFormProps = { value: MemoValue | null; onChange: (value: MemoValue | null) => void }
+type FileListFormProps = { rowId: string; value: MemoValue | null; onChange: (value: MemoValue | null) => void }
 
 const FileRow: FC<{ id: string; onRemove: () => void }> = ({ id, onRemove }) => {
     const t = useTranslations('memo')
@@ -35,10 +35,10 @@ const FileRow: FC<{ id: string; onRemove: () => void }> = ({ id, onRemove }) => 
 }
 
 /** The files of a cell. The hub only takes the value once it has the file, so a new one shows up when it has arrived there. */
-export const FileListForm: FC<FileListFormProps> = ({ value, onChange }) => {
+export const FileListForm: FC<FileListFormProps> = ({ rowId, value, onChange }) => {
     const inputRef = useRef<HTMLInputElement>(null)
     const t = useTranslations('memo')
-    const { files } = useMemoStore()
+    const { files, addValueFiles } = useMemoStore()
 
     const ids = value !== null && 'files' in value ? value.files : []
     const save = (next: readonly string[]) => onChange(next.length === 0 ? null : { files: next })
@@ -46,7 +46,7 @@ export const FileListForm: FC<FileListFormProps> = ({ value, onChange }) => {
     const handleAdd = async (picked: readonly File[]) => {
         if (picked.length === 0) return
         try {
-            const added = await files.add(picked)
+            const added = await addValueFiles(rowId, picked)
             const arrived = await Promise.all(added.map(async ({ id }) => ((await files.waitForArrival(id)) ? [id] : [])))
             save([...ids, ...arrived.flat()])
             if (arrived.some((found) => found.length === 0)) toast.error(t('fileRefusedLarge'))

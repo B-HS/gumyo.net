@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { listWayUp } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { LOCK_FILE_TOO_LARGE_CODE, LOCK_UNSENT_CODE } from '@entities/memo/sync/locked-body-store'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
@@ -15,7 +16,8 @@ export const useLockCommands = () => {
     const sendEverything = useSendEverything()
 
     /** Why a memo cannot be locked, as far as this device knows. */
-    const findObstacle = ({ tags, isPublished, isTemplate, isReadOnly }: MemoPage) => {
+    const findObstacle = ({ id, tags, isPublished, isTemplate, isReadOnly }: MemoPage) => {
+        if (listWayUp(store.getState().pages, id).some(({ isShared }) => isShared)) return t('lock.isShared')
         if (tags.length > 0) return t('lock.hasTags')
         if (isPublished) return t('lock.isPublished')
         if (isTemplate) return t('lock.isTemplate')

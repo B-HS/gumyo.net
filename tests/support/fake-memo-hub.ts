@@ -3,6 +3,7 @@ import { prosemirrorJSONToYDoc, prosemirrorJSONToYXmlFragment, yXmlFragmentToPro
 import { IDBFactory } from 'fake-indexeddb'
 import * as Y from 'yjs'
 import { z } from 'zod'
+import type { MemoAccess, ReceivedInvite } from '@entities/memo/access/access.schema'
 import { type AiProvider, aiProviderNameSchema, aiProviderSchema } from '@entities/ai/ai.type'
 import {
     type Ask,
@@ -36,6 +37,7 @@ import { createMemoFile } from '@tests/support/create-memo-file'
 import { createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoView } from '@tests/support/create-memo-source'
 import { setUpFakeEventSource } from '@tests/support/fake-event-source'
+import { createFakeMemoAccess, type FakeReceived } from '@tests/support/fake-memo-access'
 import { createFakeMemoDevices } from '@tests/support/fake-memo-devices'
 import { createFakeMemoNotifications, type FakeNotification } from '@tests/support/fake-memo-notifications'
 import { createFakeMemoVault } from '@tests/support/fake-memo-vault'
@@ -76,6 +78,11 @@ type FakeMemoHubOptions = {
     notifications?: readonly FakeNotification[]
     schedules?: readonly MemoSchedule[]
     devices?: readonly MemoDevice[]
+    /** What others have let the user see, and who may see which page. */
+    received?: readonly FakeReceived[]
+    access?: Readonly<Record<string, MemoAccess>>
+    invites?: readonly ReceivedInvite[]
+    links?: Readonly<Record<string, FakeReceived>>
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -150,7 +157,12 @@ export const setUpFakeMemoHub = ({
     notifications: firstNotifications = [],
     schedules = [],
     devices: firstDevices = [],
+    received = [],
+    access = {},
+    invites = [],
+    links = {},
 }: FakeMemoHubOptions) => {
+    const sharing = createFakeMemoAccess({ received, access, invites, links })
     globalThis.indexedDB = new IDBFactory()
     Object.defineProperty(navigator, 'locks', {
         configurable: true,
@@ -197,6 +209,10 @@ export const setUpFakeMemoHub = ({
 
     const carryOut = (mutation: { id: string } & MemoOperation) => {
         const { id, ...operation } = mutation
+        if (sharing.takeCreated(operation)) {
+            sent.push(mutation)
+            return { id, status: 'applied' }
+        }
         const changed = applyOperations(hub.pages, [{ id, order: 0, changedAt: new Date().toISOString(), operation }], structure.sources)
         structure.carryOut(id, operation)
         if (operation.type === 'page.create' && operation.page.kind === 'database') structure.addDatabase(operation.page.id)
@@ -633,6 +649,7 @@ export const setUpFakeMemoHub = ({
                 pages: changed,
                 values: Object.fromEntries(changed.map(({ id, values }) => [id, values])),
                 ...structure.listChanges(),
+                ...sharing.listChanges(cursor === 0),
                 deleted: [...deletedIds.map((id) => ({ entity: 'page', id })), ...structure.listDeleted()],
                 nextCursor: `${hub.seq}`,
                 hasMore: false,
@@ -648,6 +665,8 @@ export const setUpFakeMemoHub = ({
             })
             return createDataResponse({ items, nextCursor: null })
         }
+        if (pathname.startsWith('/api/memo/invites')) return sharing.answerInvites(pathname.slice('/api/memo/invites'.length), method, body)
+        if (pathname.startsWith('/api/memo/access-requests/')) return sharing.answerRequest(pathname.split('/').at(-1) ?? '', body)
         if (pathname === '/api/memo/pages/import') return importPages(body)
         if (pathname === '/api/memo/pages/export') return exportPages(body)
         if (pathname === '/api/memo/trash') return deletePages(() => true)
@@ -710,6 +729,8 @@ export const setUpFakeMemoHub = ({
         if (part === undefined && hub.pages.has(pageId)) return createDataResponse({ ...hub.pages.get(pageId), values: made.get(pageId) ?? {} })
         const [, blockId] = /^blocks\/([^/]+)\/convert$/.exec(part ?? '') ?? []
         if (blockId !== undefined) return convertBlock(pageId, blockId, newDatabaseSchema.parse(body))
+        const shared = part === undefined ? null : sharing.answerPage(pageId, part, method, body)
+        if (shared !== null) return shared
         if (part?.startsWith('versions/')) return answerVersion(pageId, part.slice('versions/'.length), method, body)
         switch (part) {
             case 'convert':
@@ -765,6 +786,7 @@ export const setUpFakeMemoHub = ({
 
     return {
         calls,
+        sharing,
         structure,
         vault,
         transfer,

@@ -150,7 +150,15 @@ export const TableCell: FC<TableCellProps> = ({
                 )}
             </div>
             {isEditing ? (
-                <ValueEditor property={property} value={value} initialText={editingText} isLocked={isLocked} onSave={onSave} onClose={onEditEnd} />
+                <ValueEditor
+                    property={property}
+                    value={value}
+                    initialText={editingText}
+                    isLocked={isLocked}
+                    rowId={page.id}
+                    onSave={onSave}
+                    onClose={onEditEnd}
+                />
             ) : null}
             {hasFillHandle && !isEditing ? (
                 <span
