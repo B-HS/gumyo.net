@@ -20,7 +20,11 @@
     }
 
     .memo-body :is([data-align='right']) {
-        text-align: end;
+        text-align: right;
+    }
+
+    .memo-body :is(p, h2, h3, h4, h5):not([dir]) {
+        unicode-bidi: plaintext;
     }
 
     .memo-body :is([data-align='justify']) {
@@ -369,6 +373,90 @@
         line-height: 1.25rem;
         overflow-wrap: normal;
         white-space: pre;
+    }
+
+    .memo-diagram {
+        --mermaid-fontSize: 13px;
+        --mermaid-background: var(--sp-background);
+        --mermaid-mainBkg: var(--sp-card);
+        --mermaid-nodeBorder: var(--sp-foreground);
+        --mermaid-nodeTextColor: var(--sp-foreground);
+        --mermaid-primaryTextColor: var(--sp-foreground);
+        --mermaid-primaryBorderColor: var(--sp-foreground);
+        --mermaid-textColor: var(--sp-foreground);
+        --mermaid-titleColor: var(--sp-foreground);
+        --mermaid-lineColor: var(--sp-muted-foreground);
+        --mermaid-clusterBkg: transparent;
+        --mermaid-clusterBorder: var(--sp-border);
+        --mermaid-edgeLabelBackground: var(--sp-background);
+        --mermaid-flowchartEdgeLabelColor: var(--sp-foreground);
+        --mermaid-erEdgeLabelColor: var(--sp-foreground);
+        --mermaid-erMarkerFill: var(--sp-background);
+        --mermaid-actorBorder: var(--sp-foreground);
+        --mermaid-actorTextColor: var(--sp-foreground);
+        --mermaid-signalColor: var(--sp-foreground);
+        --mermaid-signalTextColor: var(--sp-foreground);
+        --mermaid-noteBkgColor: var(--sp-muted);
+        --mermaid-noteBorderColor: var(--sp-border);
+        --mermaid-noteTextColor: var(--sp-foreground);
+        --mermaid-gridColor: var(--sp-border);
+        --mermaid-pie1: var(--sp-chart-1);
+        --mermaid-pie2: var(--sp-chart-2);
+        --mermaid-pie3: var(--sp-chart-3);
+        --mermaid-pie4: var(--sp-chart-4);
+        --mermaid-pie5: var(--sp-chart-5);
+        --mermaid-pieStrokeColor: var(--sp-background);
+        --mermaid-pieOuterStrokeColor: var(--sp-border);
+        --mermaid-pieTitleTextColor: var(--sp-foreground);
+        --mermaid-pieLegendTextColor: var(--sp-foreground);
+    }
+
+    .memo-diagram rect {
+        rx: 0;
+        ry: 0;
+    }
+
+    .memo-body pre.is-wrapped {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .memo-body [data-body-node='code'] {
+        border: 1px solid var(--sp-border);
+        background: color-mix(in oklab, var(--sp-muted) 30%, transparent);
+    }
+
+    .memo-body [data-body-node='code'] > pre {
+        border: 0;
+        background: none;
+    }
+
+    .memo-body pre :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+        color: var(--sp-muted-foreground);
+    }
+
+    .memo-body pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-section, .hljs-link, .hljs-doctag) {
+        --memo-ink: var(--color-purple-600);
+    }
+
+    .memo-body pre :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-symbol, .hljs-bullet) {
+        --memo-ink: var(--color-green-600);
+    }
+
+    .memo-body pre :is(.hljs-number, .hljs-type, .hljs-built_in, .hljs-variable, .hljs-template-variable, .hljs-params) {
+        --memo-ink: var(--color-orange-600);
+    }
+
+    .memo-body pre :is(.hljs-title, .hljs-name, .hljs-attr, .hljs-attribute, .hljs-property, .hljs-selector-class, .hljs-selector-id) {
+        --memo-ink: var(--color-blue-600);
+    }
+
+    .memo-body pre .hljs-deletion {
+        --memo-ink: var(--color-red-600);
+    }
+
+    .memo-body pre [class*='hljs-']:not(.hljs-comment, .hljs-quote, .hljs-meta) {
+        color: color-mix(in oklab, var(--memo-ink, var(--sp-foreground)) 70%, var(--sp-foreground));
     }
 
     .memo-body blockquote {

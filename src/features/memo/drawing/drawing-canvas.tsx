@@ -97,9 +97,9 @@ export const DrawingCanvas: FC<DrawingCanvasProps> = ({
     }
 
     const erase = (current: readonly DrawingItem[], places: readonly Place[]) =>
-        places.reduce((left, place) => (tool.eraser === 'part' ? erasePartAt : eraseAt)(left, place, ERASER_RADIUS), current)
+        places.reduce<readonly DrawingItem[]>((left, place) => (tool.eraser === 'part' ? erasePartAt : eraseAt)(left, place, ERASER_RADIUS), current)
 
-    const addToStroke = (current: readonly DrawingItem[], points: ReturnType<typeof readPoints>) => {
+    const addToStroke = (current: readonly DrawingItem[], points: ReturnType<typeof readPoints>): readonly DrawingItem[] => {
         const last = current.at(-1)
         if (last?.type !== 'stroke') return current
         return [...current.slice(0, -1), { ...last, points: [...last.points, ...points.flatMap(({ x, y, pressure }) => [x, y, pressure])] }]

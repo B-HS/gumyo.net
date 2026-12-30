@@ -1,5 +1,4 @@
 import {
-    type Drawing,
     DRAWING_COLORS,
     type DrawingItem,
     type DrawingShapeItem,
@@ -142,7 +141,7 @@ const drawItem = (context: CanvasRenderingContext2D, item: DrawingItem, pictures
 /** Draws everything onto the paper, which is white, a picture, or nothing at all. The paper is as wide as the canvas. */
 export const drawPaper = (
     canvas: HTMLCanvasElement,
-    items: Drawing['items'],
+    items: readonly DrawingItem[],
     pictures: OpenedPictures,
     background: CanvasImageSource | 'white' | 'none' = 'white',
 ) => {

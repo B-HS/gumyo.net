@@ -1,4 +1,4 @@
-import type { Drawing } from '@features/memo/drawing/drawing'
+import type { DrawingItem } from '@features/memo/drawing/drawing'
 import type { OpenedPictures } from '@features/memo/drawing/draw-paper'
 
 /** Phones refuse canvases that are larger. */
@@ -54,7 +54,7 @@ export const readPlacedPicture = async (file: Blob) => {
 }
 
 /** Opens the pictures that stand in a drawing. One that cannot be opened is left out. */
-export const openPlacedPictures = async (items: Drawing['items']): Promise<OpenedPictures> => {
+export const openPlacedPictures = async (items: readonly DrawingItem[]): Promise<OpenedPictures> => {
     const data = [...new Set(items.flatMap((item) => (item.type === 'picture' ? [item.data] : [])))]
     const opened = await Promise.all(
         data.map(async (address) => {

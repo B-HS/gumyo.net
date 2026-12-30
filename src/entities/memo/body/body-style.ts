@@ -6,6 +6,7 @@ export const BODY_COLORS = OPTION_COLORS
 export const BODY_FONTS = ['serif', 'mono'] as const
 export const BODY_FONT_SIZES = ['11px', '12px', '16px', '18px', '24px', '32px'] as const
 export const BODY_ALIGNS = ['center', 'right', 'justify'] as const
+export const BODY_DIRECTIONS = ['ltr', 'rtl'] as const
 export const BULLET_STYLES = ['disc', 'dash'] as const
 export const NUMBER_STYLES = ['alpha', 'roman'] as const
 
@@ -13,12 +14,14 @@ export type BodyColor = (typeof BODY_COLORS)[number]
 export type BodyFont = (typeof BODY_FONTS)[number]
 export type BodyFontSize = (typeof BODY_FONT_SIZES)[number]
 export type BodyAlign = (typeof BODY_ALIGNS)[number]
+export type BodyDirection = (typeof BODY_DIRECTIONS)[number]
 export type ListStyle = (typeof BULLET_STYLES)[number] | (typeof NUMBER_STYLES)[number]
 
 const colorSchema = z.enum(BODY_COLORS).nullable().catch(null)
 const fontSchema = z.enum(BODY_FONTS).nullable().catch(null)
 const sizeSchema = z.enum(BODY_FONT_SIZES).nullable().catch(null)
 const alignSchema = z.enum(BODY_ALIGNS).nullable().catch(null)
+const directionSchema = z.enum(BODY_DIRECTIONS).nullable().catch(null)
 const listStyleSchema = z
     .enum([...BULLET_STYLES, ...NUMBER_STYLES])
     .nullable()
@@ -29,6 +32,8 @@ export const readBodyColor = (value: unknown) => colorSchema.parse(value ?? null
 export const readBodyFont = (value: unknown) => fontSchema.parse(value ?? null)
 export const readBodyFontSize = (value: unknown) => sizeSchema.parse(value ?? null)
 export const readBodyAlign = (value: unknown) => alignSchema.parse(value ?? null)
+/** Without one the letters themselves tell in which direction a line goes. */
+export const readBodyDirection = (value: unknown) => directionSchema.parse(value ?? null)
 export const readListStyle = (value: unknown) => listStyleSchema.parse(value ?? null)
 
 type StyleAttributes = Readonly<Record<string, unknown>>
@@ -42,12 +47,13 @@ export const createTextAttributes = ({ color, fontFamily, fontSize }: StyleAttri
 
 export const createMarkerAttributes = ({ color }: StyleAttributes) => dropEmpty({ 'data-paint': readBodyColor(color) })
 
-export const createBlockAttributes = ({ color, background, textAlign, style }: StyleAttributes) =>
+export const createBlockAttributes = ({ color, background, textAlign, style, dir }: StyleAttributes) =>
     dropEmpty({
         'data-ink': readBodyColor(color),
         'data-paint': readBodyColor(background),
         'data-align': readBodyAlign(textAlign),
         'data-list-style': readListStyle(style),
+        'dir': readBodyDirection(dir),
     })
 
 const columnWidthSchema = z.number().min(0.1).max(1).nullable().catch(null)

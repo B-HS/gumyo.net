@@ -188,6 +188,13 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
         return `${isPicture ? '!' : ''}[${escapeMarkdown(label)}](${writeAddress(address)})`
     }
 
+    const writeMap = (node: BodyNode) => {
+        const { latitude, longitude } = node.attrs ?? {}
+        if (typeof latitude !== 'number' || typeof longitude !== 'number') return ''
+        const position = `${latitude},${longitude}`
+        return `[${escapeMarkdown(readTextAttribute(node, 'name') || position)}](geo:${position})`
+    }
+
     const writeTagged = (node: BodyNode) => {
         const tag = BLOCK_TAG.get(node.type) ?? ''
         const { title, width } = node.attrs ?? {}
@@ -254,6 +261,8 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
             case 'bookmark':
             case 'embed':
                 return writeMedia(node)
+            case 'map':
+                return writeMap(node)
             case 'syncedBlock':
                 return content.length === 0 ? writePageLink(node) : writeTagged(node)
             case 'columnList':

@@ -136,7 +136,7 @@ const splitStroke = (stroke: DrawingStroke, place: Place, radius: number): reado
 
 /** Takes away only what is below the eraser. A stroke can fall into two. Anything but a stroke goes as a whole. */
 export const erasePartAt = (items: readonly DrawingItem[], place: Place, radius: number) =>
-    items.flatMap((item) => {
+    items.flatMap((item): readonly DrawingItem[] => {
         if (item.type === 'stroke') return splitStroke(item, place, radius)
         return item.type === 'picture' || !isTouched(item, place, radius) ? [item] : []
     })
@@ -173,10 +173,10 @@ const mapPlaces = <T extends DrawingItem>(item: T, map: (place: Place) => Place)
         ? { ...item, points: writePoints(listPoints(item).map((point) => ({ ...point, ...map(point) }))) }
         : { ...item, ...map({ x: item.x, y: item.y }) }
 
-export const moveItem = (item: DrawingItem, x: number, y: number) => mapPlaces(item, (place) => ({ x: place.x + x, y: place.y + y }))
+export const moveItem = <T extends DrawingItem>(item: T, x: number, y: number) => mapPlaces(item, (place) => ({ x: place.x + x, y: place.y + y }))
 
 /** Makes a thing larger or smaller. `origin` is the place that stays. */
-export const scaleItem = (item: DrawingItem, origin: Place, scale: number): DrawingItem => {
+export const scaleItem = <T extends DrawingItem>(item: T, origin: Place, scale: number): T => {
     const moved = mapPlaces(item, ({ x, y }) => ({ x: origin.x + (x - origin.x) * scale, y: origin.y + (y - origin.y) * scale }))
     if (moved.type === 'shape' || moved.type === 'picture') return { ...moved, width: moved.width * scale, height: moved.height * scale }
     return { ...moved, size: moved.size * scale }

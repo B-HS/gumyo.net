@@ -90,7 +90,7 @@ export const DrawingToolBar: FC<DrawingToolBarProps> = ({
 
     const listOptions = <T extends string>(values: readonly T[], icons: Record<T, LucideIcon>, getName: (value: T) => string) =>
         values.map((value) => {
-            const Icon = icons[value]
+            const Icon: LucideIcon = icons[value]
             return { value, label: <Icon aria-hidden='true' className='size-3.5' />, ariaLabel: getName(value) }
         })
 
