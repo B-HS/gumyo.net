@@ -12,7 +12,6 @@ import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
-import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { LoadError } from '@shared/ui/load-error'
 import { ROOT_FOLDER_NAME } from '@widgets/gumyo/asset-detail/asset-detail.constant'
@@ -67,7 +66,14 @@ export const AssetDialogs: FC<AssetDialogsProps> = ({ asset, userId, changes, op
         }
     }
 
-    const handleMove = (folderId: string | null) => hasSucceeded(changes.move.mutateAsync(folderId))
+    const handleMove = async (folderId: string | null) => {
+        try {
+            await changes.move.mutateAsync(folderId)
+            return true
+        } catch {
+            return false
+        }
+    }
 
     const renderFolderStatus = () => {
         if (folders) return undefined

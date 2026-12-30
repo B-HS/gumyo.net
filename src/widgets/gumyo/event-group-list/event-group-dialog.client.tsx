@@ -5,7 +5,6 @@ import { useCreateGroup, useUpdateGroup } from '@entities/hub-calendar/hub-calen
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import type { CalendarGroupFormValues } from '@entities/hub-calendar/hub-calendar.validate'
 import type { EventColor } from '@shared/constants/event-color'
-import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { EventGroupForm } from '@widgets/gumyo/event-group-list/event-group-form.client'
 
@@ -30,7 +29,14 @@ export const EventGroupDialog: FC<EventGroupDialogProps> = ({ group, open, onOpe
         if (Object.keys(changes).length > 0) await updateGroup({ id, changes })
     }
 
-    const save = (values: CalendarGroupFormValues) => hasSucceeded(group ? change(group, values) : createGroup(values))
+    const save = async (values: CalendarGroupFormValues) => {
+        try {
+            await (group ? change(group, values) : createGroup(values))
+            return true
+        } catch {
+            return false
+        }
+    }
 
     return (
         <SubmitDialog
