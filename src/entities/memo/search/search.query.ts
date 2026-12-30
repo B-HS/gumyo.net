@@ -5,6 +5,7 @@ import { memoPageSchema, type MemoSort } from '@entities/memo/page/page.schema'
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { clientFetch } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
+import { getLocalTimeZone } from '@shared/lib/get-local-time-zone'
 import { MEMO_QUERY_KEY } from '@shared/memo/query/query-key'
 
 const LIMIT = 50
@@ -18,8 +19,6 @@ const foundPagesSchema = createApiDataSchema(z.object({ items: z.array(foundPage
 
 export type FoundMemoPage = z.infer<typeof foundPageSchema>
 
-const getTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
-
 /** Looks through titles, texts and what was read in files. Without `sort` what fits best comes first. */
 export const memoSearchQueryOptions = (words: string, filter: MemoFilter, sort: MemoSort | null = null) =>
     queryOptions({
@@ -31,7 +30,7 @@ export const memoSearchQueryOptions = (words: string, filter: MemoFilter, sort: 
                     text: words === '' ? undefined : words,
                     filter: filter.conditions.length === 0 ? undefined : filter,
                     sorts: sort === null ? undefined : [sort],
-                    timeZone: getTimeZone(),
+                    timeZone: getLocalTimeZone(),
                     limit: LIMIT,
                 },
                 signal,
@@ -43,7 +42,7 @@ export const memoSearchQueryOptions = (words: string, filter: MemoFilter, sort: 
 const readFiltered = async (filter: MemoFilter, signal: AbortSignal, found: readonly string[] = [], cursor?: string): Promise<readonly string[]> => {
     const { items, nextCursor } = await clientFetch(createHubUrl('/api/memo/pages/query'), foundPagesSchema, {
         method: 'POST',
-        body: { filter, timeZone: getTimeZone(), limit: FILTERED_LIMIT, cursor },
+        body: { filter, timeZone: getLocalTimeZone(), limit: FILTERED_LIMIT, cursor },
         signal,
     })
     const ids = [...found, ...items.map(({ id }) => id)]

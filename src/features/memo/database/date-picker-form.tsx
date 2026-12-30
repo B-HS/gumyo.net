@@ -8,6 +8,7 @@ import type { MemoDateValue } from '@entities/memo/database/value.schema'
 import { ReminderField } from '@features/memo/reminder/reminder-field'
 import { formatLocalDateTime } from '@shared/lib/date'
 import { fromDateOnly, isDateOnly, toDateOnly } from '@shared/lib/date-only'
+import { getLocalTimeZone } from '@shared/lib/get-local-time-zone'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
 import { TimeSelect } from '@shared/ui/time-select'
@@ -18,8 +19,6 @@ type Side = 'from' | 'to'
 
 const FIRST_TIME = '09:00'
 const MINUTE_STEP = 5
-
-const getLocalZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
 const getDay = (moment: string) => (isDateOnly(moment) ? moment : toDateOnly(new Date(moment)))
 
@@ -45,7 +44,7 @@ export const DatePickerForm: FC<DatePickerFormProps> = ({ value, onChange }) => 
     const save = (next: { from: string; to: string | null }) => {
         const isTurned = next.to !== null && next.to < next.from
         const [start, end] = isTurned ? [next.to ?? next.from, next.from] : [next.from, next.to]
-        onChange({ from: start, to: end, timeZone: isDateOnly(start) ? null : getLocalZone(), reminder: value?.reminder })
+        onChange({ from: start, to: end, timeZone: isDateOnly(start) ? null : getLocalTimeZone(), reminder: value?.reminder })
     }
 
     const saveSide = (moment: string) => save(side === 'to' && from !== null ? { from, to: moment } : { from: moment, to })

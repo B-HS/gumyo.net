@@ -6,13 +6,14 @@ import { ArrowDown, ArrowUp, IndentDecrease, IndentIncrease, Keyboard, ListCheck
 import { useTranslations } from 'next-intl'
 import { Toolbar } from 'radix-ui'
 import type { FC } from 'react'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
+import { DropdownMenu, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import { cn } from '@sharpening/core/lib/cn'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
+import { BlockStyleMenuContent } from '@features/memo/body-editor/block-style-menu-content'
 import { isInSynced } from '@features/memo/body-editor/block-units'
 import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/insert-kind'
 import { findNeighbor, findSelectedUnit } from '@features/memo/body-editor/block-units'
-import { moveSelectedUnit, runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
+import { moveSelectedUnit } from '@features/memo/body-editor/body-shortcuts'
 import { LinkPopover } from '@features/memo/body-editor/link-popover'
 import { TableMenu } from '@features/memo/table/table-menu'
 import { TextToolsMenu } from '@features/memo/body-editor/text-tools-menu'
@@ -23,7 +24,6 @@ import { useKeyboardInset } from '@shared/hooks/use-keyboard-inset'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BarStrip } from '@shared/ui/bar-strip'
-import { RadioMenuGroup } from '@shared/ui/radio-menu-group'
 
 type BodyKeyboardBarProps = {
     editor: Editor
@@ -85,14 +85,7 @@ export const BodyKeyboardBar: FC<BodyKeyboardBarProps> = ({ editor, isLinkOpen, 
                             <Type aria-hidden='true' />
                         </BarIconButton>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align='start' side='top' onCloseAutoFocus={(event) => event.preventDefault()}>
-                        <RadioMenuGroup
-                            aria-label={t('blockStyle')}
-                            value={style}
-                            options={options}
-                            onChange={(id) => void runBlockCommand(editor, id)}
-                        />
-                    </DropdownMenuContent>
+                    <BlockStyleMenuContent editor={editor} style={style} options={options} side='top' />
                 </DropdownMenu>
                 <BarIconButton
                     label={t('format.taskList')}

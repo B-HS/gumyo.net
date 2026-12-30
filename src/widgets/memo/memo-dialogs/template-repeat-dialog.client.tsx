@@ -9,6 +9,7 @@ import { useTemplateName } from '@features/memo/database/use-template-name'
 import { useTemplateRules } from '@features/memo/reminder/use-template-rules'
 import { formatLocalDateTime } from '@shared/lib/date'
 import { addDaysToDateOnly, toDateOnly } from '@shared/lib/date-only'
+import { getLocalTimeZone } from '@shared/lib/get-local-time-zone'
 import { DateInput } from '@shared/ui/date-input'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
@@ -58,7 +59,7 @@ const TemplateRepeatForm: FC<TemplateRepeatFormProps> = ({ rule, firstRef, isPen
         }
         onSubmit({
             startsAt: new Date(`${day}T${time}:00`).toISOString(),
-            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            timeZone: getLocalTimeZone(),
             repeat,
         })
     }

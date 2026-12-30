@@ -7,8 +7,7 @@ import { Button } from '@sharpening/core/components/button'
 import type { AttachmentBlockProps } from '@features/memo/attachment/attachment-block.type'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
 import { formatLinkHost } from '@shared/lib/format-link-host'
-
-const readText = (value: unknown) => (typeof value === 'string' ? value : '')
+import { readText } from '@shared/memo/lib/read-text'
 
 /** A page on the web with what it says about itself. Its picture stays out, because asking for it would tell the other site who reads the memo. */
 export const BookmarkBlock: FC<Pick<AttachmentBlockProps, 'attributes' | 'editor' | 'deleteNode'>> = ({

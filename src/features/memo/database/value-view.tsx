@@ -14,6 +14,7 @@ import { VerificationChip } from '@features/memo/database/verification-chip'
 import { PersonChip } from '@features/memo/people/person-chip'
 import { usePersonName } from '@features/memo/people/use-person-name'
 import { useValueText } from '@features/memo/database/use-value-text'
+import { clamp } from '@shared/lib/math'
 
 type ValueViewProps = {
     property: MemoProperty
@@ -28,7 +29,7 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
 const getShare = (number: number, { full, unit }: MemoNumberFormat) => {
     const whole = full ?? (unit === 'percent' ? 1 : PERCENT)
-    return whole > 0 ? Math.min(Math.max(number / whole, 0), 1) : 0
+    return whole > 0 ? clamp(number / whole, 0, 1) : 0
 }
 
 const NumberShape: FC<{ number: number; format: MemoNumberFormat }> = ({ number, format }) => {

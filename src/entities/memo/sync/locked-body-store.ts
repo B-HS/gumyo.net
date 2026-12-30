@@ -12,8 +12,7 @@ import type { Vault } from '@entities/memo/vault/create-vault'
 import { type MemoContent, sealContent, unsealContent } from '@entities/memo/vault/sealed-content'
 import type { VaultApi } from '@entities/memo/vault/vault.api'
 import type { MemoEncryption } from '@entities/memo/vault/vault.schema'
-import { ApiError, isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
+import { ApiError, isApiError, isNotFoundError } from '@shared/api/api-error'
 import { createTaskQueue } from '@shared/lib/create-task-queue'
 
 type LockedPage = { revision: number; encryption: MemoEncryption }
@@ -365,7 +364,7 @@ export const createLockedBodyStore = ({
             if (!isApiError(error)) throw error
             if (error.code === STALE_CODE) return (await merge(pageId, await fetchText(pageId))) && send(pageId, attempt + 1)
             if (error.code === NOT_LOCKED_CODE) await release(pageId)
-            else if (error.status === HTTP_STATUS.NOT_FOUND) await forgetEdits(pageId)
+            else if (isNotFoundError(error)) await forgetEdits(pageId)
             else if (isRefusedEdit(error)) refuse(pageId, error.code)
             else throw error
             return false
@@ -394,8 +393,6 @@ export const createLockedBodyStore = ({
         )
     }
 
-    const isGone = (error: unknown) => isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
-
     /**
      * Locks a memo: encrypts its files and its text here and lets the hub forget what it had. Everything that was written has to be on the hub before.
      * A file whose content is gone stays as it is.
@@ -420,7 +417,7 @@ export const createLockedBodyStore = ({
                     newIds.set(id, newId)
                     infos[newId] = info
                 } catch (error) {
-                    if (!isGone(error)) throw error
+                    if (!isNotFoundError(error)) throw error
                 }
             })
             replaceBodyFiles(document, newIds)
@@ -468,7 +465,7 @@ export const createLockedBodyStore = ({
                 try {
                     newIds.set(id, await sendFile(await files.readContent(id), info))
                 } catch (error) {
-                    if (!isGone(error)) throw error
+                    if (!isNotFoundError(error)) throw error
                 }
             })
             replaceBodyFiles(document, newIds)

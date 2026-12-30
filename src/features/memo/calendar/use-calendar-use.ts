@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { readCalendarUse } from '@entities/memo/calendar/calendar-use'
 import { useMemoSettings } from '@features/memo/memo-store/use-memo-settings'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { getLocalTimeZone } from '@shared/lib/get-local-time-zone'
 import { MEMO_QUERY_KEY } from '@shared/memo/query/query-key'
 
 const STALE_MS = 5 * 60_000
@@ -45,7 +46,7 @@ export const useCalendarUse = () => {
         state,
         isOn,
         isPending,
-        timeZone: isOn && data !== undefined ? data.timeZone : Intl.DateTimeFormat().resolvedOptions().timeZone,
+        timeZone: isOn && data !== undefined ? data.timeZone : getLocalTimeZone(),
         choose,
     }
 }

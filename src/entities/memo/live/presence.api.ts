@@ -13,7 +13,7 @@ export const sendPresence = async (clientId: string, pageId: string, state: Uint
         method: 'POST',
         body: { clientId, pageId, state: state === null ? null : toBase64(state) },
         keepalive: true,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        timeoutMs: TIMEOUT_MS,
     })
     return heardBy
 }

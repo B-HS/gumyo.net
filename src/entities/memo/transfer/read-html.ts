@@ -2,7 +2,8 @@ import type { Element, ElementContent, Nodes, Root, RootContent } from 'hast'
 import { toString } from 'hast-util-to-string'
 import rehypeParse from 'rehype-parse'
 import { unified } from 'unified'
-import { type BodyMark, type BodyNode, createText, TEXT_NODE } from '@entities/memo/transfer/body-node'
+import { type BodyMark, type BodyNode, createText, MARK_ORDER, TEXT_NODE } from '@entities/memo/transfer/body-node'
+import { readText } from '@shared/memo/lib/read-text'
 
 type HtmlOptions = {
     /** Gives the address that a link or a picture has in the app, or `null` for one that leads nowhere there. */
@@ -37,7 +38,6 @@ const MARK_OF_STYLE: readonly (readonly [RegExp, string])[] = [
     [/text-decoration[^;]*underline/i, 'underline'],
     [/text-decoration[^;]*line-through/i, 'strike'],
 ]
-const MARK_ORDER = ['link', 'bold', 'italic', 'strike', 'underline', 'highlight', 'code']
 const EVERNOTE_CODE = /-en-codeblock:\s*true/i
 const EVERNOTE_TASKS = /--en-todo:\s*true/i
 const EVERNOTE_CHECKED = /--en-checked:\s*true/i
@@ -48,10 +48,7 @@ const SPACES = /[ \t\r\n\f]+/g
 
 const isElement = (node: Nodes | undefined): node is Element => node?.type === 'element'
 
-const getProperty = ({ properties }: Element, name: string) => {
-    const value = properties[name]
-    return typeof value === 'string' ? value : ''
-}
+const getProperty = ({ properties }: Element, name: string) => readText(properties[name])
 
 const getClasses = ({ properties: { className } }: Element) => (Array.isArray(className) ? className.map(String) : [])
 
