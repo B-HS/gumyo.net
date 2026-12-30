@@ -1,5 +1,6 @@
 import { afterEach, expect, mock, test } from 'bun:test'
 import { dashboardQueryOptions } from '@entities/gumyo/dashboard/dashboard.query'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, stubHub } from '@tests/support/stub-hub'
 
 const read = () => createTestQueryClient().fetchQuery(dashboardQueryOptions())

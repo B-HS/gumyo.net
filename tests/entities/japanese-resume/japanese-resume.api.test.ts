@@ -6,6 +6,7 @@ import {
     japaneseResumeQueryOptions,
 } from '@entities/japanese-resume/japanese-resume.query'
 import { createCareerHistoryContent, createJapaneseResumeContent, createResumeSummary } from '@tests/support/create-japanese-resume'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 const TYPES = ['resume', 'cv', 'web'] as const

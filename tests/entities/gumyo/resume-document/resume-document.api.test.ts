@@ -1,5 +1,6 @@
 import { afterEach, expect, mock, test } from 'bun:test'
 import { resumeListQueryOptions, resumeQueryOptions } from '@entities/gumyo/resume-document/resume-document.query'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, stubHub } from '@tests/support/stub-hub'
 
 const SUMMARY = {

@@ -3,6 +3,7 @@ import { buildCalendarContextText, createCalendarInstructions, CONTEXT_MAX_LENGT
 import { calendarAiContextQueryOptions } from '@entities/calendar/ai-context.query'
 import { type CalendarEventListItem, type CalendarGroup, toOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import { addDaysToDateOnly, countDaysBetweenDateOnly } from '@shared/lib/date-only'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 const TODAY = '2026-07-10'
