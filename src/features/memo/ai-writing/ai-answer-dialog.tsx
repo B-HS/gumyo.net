@@ -21,6 +21,7 @@ import { FormField } from '@shared/ui/form-field'
 import { LoadError } from '@shared/ui/load-error'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type AiAnswerDialogProps = {
     title: string
@@ -111,9 +112,14 @@ export const AiAnswerDialog: FC<AiAnswerDialogProps> = ({ title, description, me
                         </FormField>
                     </div>
                 )}
-                <div aria-live='polite' aria-busy={isWriting} className='max-h-[50dvh] min-h-36 overflow-y-auto overscroll-contain wrap-anywhere'>
+                <ScrollFrame
+                    aria-live='polite'
+                    aria-busy={isWriting}
+                    className='max-h-[50dvh] min-h-36'
+                    viewportClassName='overscroll-contain'
+                    contentClassName='wrap-anywhere'>
                     {renderAnswer()}
-                </div>
+                </ScrollFrame>
                 <DialogFooter>
                     {isWriting ? (
                         <Button type='button' size='sm' variant='outline' onClick={stop}>

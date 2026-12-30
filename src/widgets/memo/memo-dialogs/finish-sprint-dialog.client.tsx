@@ -12,6 +12,7 @@ import { toDateOnly } from '@shared/lib/date-only'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { SwitchField } from '@shared/ui/switch-field'
 
@@ -50,7 +51,7 @@ const FinishSprintForm: FC<FinishSprintFormProps> = ({ openCount, doneCount, nex
             canSubmit
             isPending={false}
             onSubmit={() => onSubmit({ to, startsNext })}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <p className='text-xs leading-normal text-muted-foreground'>{t('database.sprintResult', { done: doneCount, open: openCount })}</p>
                 <FormField label={t('database.sprintOpenTasks')} htmlFor={`${id}-to`}>
                     <OptionSelect
@@ -67,7 +68,7 @@ const FinishSprintForm: FC<FinishSprintFormProps> = ({ openCount, doneCount, nex
                     checked={startsNext}
                     onCheckedChange={setStartsNext}
                 />
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

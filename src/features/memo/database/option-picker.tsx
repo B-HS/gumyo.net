@@ -8,6 +8,7 @@ import type { MemoOption } from '@entities/memo/database/database.schema'
 import { OptionChip } from '@features/memo/database/option-chip'
 import { OptionRow } from '@features/option-combobox/option-row'
 import { isConfirmEnter } from '@shared/lib/keyboard'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type PickedItem = Pick<MemoOption, 'id' | 'name'> & Partial<MemoOption>
 
@@ -92,7 +93,7 @@ export const OptionPicker: FC<OptionPickerProps> = ({ label, options, kind = 'op
                 onKeyDown={handleKeyDown}
                 className='shrink-0 rounded-none border-0 border-b border-border'
             />
-            <div ref={listRef} id={listId} role='listbox' aria-label={label} className='max-h-56 min-h-0 overflow-y-auto p-1 empty:p-0'>
+            <ScrollFrame viewportRef={listRef} id={listId} role='listbox' aria-label={label} className='max-h-56' contentClassName='p-1 empty:p-0'>
                 {found.map((option, index) => (
                     <OptionRow
                         key={option.id}
@@ -121,7 +122,7 @@ export const OptionPicker: FC<OptionPickerProps> = ({ label, options, kind = 'op
                         <span className='min-w-0 flex-1 truncate leading-normal'>{t(`database.${texts.create}`, { name })}</span>
                     </OptionRow>
                 ) : null}
-            </div>
+            </ScrollFrame>
             <div role='status'>
                 {count === 0 ? <p className='px-3 py-4 text-center text-2xs text-muted-foreground'>{t(`database.${texts.none}`)}</p> : null}
             </div>

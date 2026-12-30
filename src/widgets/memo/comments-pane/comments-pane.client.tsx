@@ -24,6 +24,7 @@ import { useToday } from '@shared/hooks/use-today'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type CommentsPaneProps = {
@@ -216,7 +217,7 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
                 onChange={setChosenState}
                 className='h-9 shrink-0 border-s-0 border-b border-border'
             />
-            <div data-slot='comment-list' className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+            <ScrollFrame data-slot='comment-list' className='flex-1' contentClassName='flex flex-col'>
                 {draft === null || !canTalk ? null : renderDraft(draft)}
                 {renderThreads()}
                 <ListEnd
@@ -225,7 +226,7 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
                     isFetchNextPageError={isFetchNextPageError}
                     onLoadMore={fetchNextPage}
                 />
-            </div>
+            </ScrollFrame>
             {canTalk && draft === null && state === 'open' ? (
                 <div className='shrink-0 border-t border-border bg-card p-3.5'>
                     <CommentBox

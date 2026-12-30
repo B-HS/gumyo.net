@@ -11,6 +11,7 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 import { useBlogCommand } from '@features/memo/connection/use-blog-command'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type BlogDraftDialogProps = { page: MemoPage; onOpenChange: (isOpen: boolean) => void }
 
@@ -66,7 +67,7 @@ export const BlogDraftDialog: FC<BlogDraftDialogProps> = ({ page, onOpenChange }
                     canSubmit={!isScheduled}
                     isPending={isPending}
                     onSubmit={() => void submit()}>
-                    <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+                    <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                         {post === undefined ? null : (
                             <div className='flex flex-col gap-2'>
                                 <p id={`${id}-way`} className='text-xs leading-4 font-medium'>
@@ -86,7 +87,7 @@ export const BlogDraftDialog: FC<BlogDraftDialogProps> = ({ page, onOpenChange }
                         )}
                         <p className='text-2xs leading-normal text-muted-foreground'>{t('connection.blogLeftOut')}</p>
                         {renderNotice()}
-                    </div>
+                    </ScrollFrame>
                 </DialogForm>
             </DialogContent>
         </Dialog>

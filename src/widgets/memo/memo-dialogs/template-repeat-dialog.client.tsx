@@ -14,6 +14,7 @@ import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { TimeSelect } from '@shared/ui/time-select'
 
@@ -64,7 +65,7 @@ const TemplateRepeatForm: FC<TemplateRepeatFormProps> = ({ rule, firstRef, isPen
 
     return (
         <DialogForm submitLabel={t('templateRepeatSave')} cancelLabel={t('cancel')} canSubmit isPending={isPending} onSubmit={submit}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <FormField label={t('reminderRepeat')} htmlFor={`${id}-repeat`}>
                     <OptionSelect
                         ref={firstRef}
@@ -92,7 +93,7 @@ const TemplateRepeatForm: FC<TemplateRepeatFormProps> = ({ rule, firstRef, isPen
                         </div>
                     </FormField>
                 )}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

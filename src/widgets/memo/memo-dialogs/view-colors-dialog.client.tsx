@@ -13,6 +13,7 @@ import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { FilterEditor } from '@features/memo/row-filter/filter-editor'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { SwatchSelect } from '@shared/ui/swatch-select'
 
@@ -51,7 +52,7 @@ const ColorsForm: FC<ViewColorsDialogProps & { addRef: RefObject<HTMLButtonEleme
 
     return (
         <DialogForm submitLabel={t('smartFolderSubmit')} cancelLabel={t('cancel')} canSubmit onSubmit={handleSubmit}>
-            <div className='min-h-0 overflow-y-auto'>
+            <ScrollFrame>
                 <ul aria-label={t('database.colors')}>
                     {drafts.map(({ id, rule }, index) => (
                         <li key={id} className='border-b border-border'>
@@ -103,7 +104,7 @@ const ColorsForm: FC<ViewColorsDialogProps & { addRef: RefObject<HTMLButtonEleme
                         </Button>
                     </div>
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

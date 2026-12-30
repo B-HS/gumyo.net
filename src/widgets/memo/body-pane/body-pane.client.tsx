@@ -71,6 +71,7 @@ import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-templates'
 import { MemoBody } from '@widgets/memo/body-pane/memo-body.client'
 import { PageCheckLine } from '@widgets/memo/body-pane/page-check-line.client'
@@ -376,8 +377,10 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 align='end'
                                 aria-label={t('look.title')}
                                 onFocusOutside={(event) => event.preventDefault()}
-                                className='max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1rem)] overflow-y-auto p-0'>
-                                <PageLookForm page={page} isEditable={canEdit} onIconPress={openIconDialog} />
+                                className='flex max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1rem)] flex-col p-0'>
+                                <ScrollFrame>
+                                    <PageLookForm page={page} isEditable={canEdit} onIconPress={openIconDialog} />
+                                </ScrollFrame>
                             </PopoverContent>
                         </Popover>
                         <BarButton

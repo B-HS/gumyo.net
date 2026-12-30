@@ -14,6 +14,7 @@ import { hasTag, isSameTag } from '@entities/memo/tag/tag-name'
 import { useConditionLabel } from '@features/memo/memo-condition/use-condition-label'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type ConditionRowProps = {
     /** `null` is a condition that the app does not know. It can only be taken away. */
@@ -43,26 +44,28 @@ const TagChoice: FC<{ condition: TagCondition; tags: readonly MemoTag[]; onChang
     if (names.length === 0) return <p className='text-2xs leading-4 text-muted-foreground'>{t('conditionNoTags')}</p>
 
     return (
-        <ul aria-label={t('tags')} className='flex max-h-20 flex-wrap gap-1.5 overflow-y-auto pointer-coarse:gap-2.5'>
-            {names.map((name) => {
-                const isChosen = hasTag(condition.value, name)
-                return (
-                    <li key={name} className='flex max-w-full min-w-0'>
-                        <button
-                            type='button'
-                            aria-pressed={isChosen}
-                            onClick={() => toggle(name)}
-                            className={cn(
-                                badgeVariants({ variant: isChosen ? 'default' : 'outline' }),
-                                'relative min-w-0 outline-none focus-visible:border-ring',
-                                COARSE_POINTER_TOUCH_TARGET,
-                            )}>
-                            <span className='truncate leading-normal'>#{name}</span>
-                        </button>
-                    </li>
-                )
-            })}
-        </ul>
+        <ScrollFrame className='max-h-20'>
+            <ul aria-label={t('tags')} className='flex flex-wrap gap-1.5 pointer-coarse:gap-2.5'>
+                {names.map((name) => {
+                    const isChosen = hasTag(condition.value, name)
+                    return (
+                        <li key={name} className='flex max-w-full min-w-0'>
+                            <button
+                                type='button'
+                                aria-pressed={isChosen}
+                                onClick={() => toggle(name)}
+                                className={cn(
+                                    badgeVariants({ variant: isChosen ? 'default' : 'outline' }),
+                                    'relative min-w-0 outline-none focus-visible:border-ring',
+                                    COARSE_POINTER_TOUCH_TARGET,
+                                )}>
+                                <span className='truncate leading-normal'>#{name}</span>
+                            </button>
+                        </li>
+                    )
+                })}
+            </ul>
+        </ScrollFrame>
     )
 }
 

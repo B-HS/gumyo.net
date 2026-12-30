@@ -23,6 +23,7 @@ import { addDaysToDateOnly, countDaysBetweenDateOnly } from '@shared/lib/date-on
 import { createEventHref, createListHref } from '@shared/memo/lib/memo-route'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { DialogForm } from '@shared/ui/dialog-form'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
 type EventFormProps = {
@@ -58,10 +59,10 @@ const EventForm: FC<EventFormProps> = ({ openedWith, isNew, isRecurring, isPendi
             cancelLabel={t('cancel')}
             isPending={isPending}
             onSubmit={handleSubmit((values) => onSubmit(values, scope))}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <CalendarEventFields control={control} groups={groups} labels={labels} />
                 {isRecurring ? <ScopeField value={scope} onChange={setScope} /> : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

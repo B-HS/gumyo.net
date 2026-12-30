@@ -19,6 +19,7 @@ import { SortableRows } from '@features/sortable-rows/sortable-rows'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type SortMenuProps = { view: MemoView; properties: readonly MemoProperty[] }
 
@@ -112,46 +113,48 @@ export const SortMenu: FC<SortMenuProps> = ({ view, properties }) => {
             <PopoverContent
                 align='end'
                 aria-label={t('database.sortLabel', { count: 0 })}
-                className='flex max-h-(--radix-popover-content-available-height) w-80 max-w-(--radix-popover-content-available-width) flex-col overflow-y-auto'>
-                {sorts.length === 0 ? (
-                    <p className='border-b border-border px-3 py-3 text-2xs leading-4 text-muted-foreground'>{t('database.sortNone')}</p>
-                ) : (
-                    <SortableRows
-                        ids={sorts.map(getSortId)}
-                        labels={dragLabels}
-                        onReorder={(from, to) => save(reorderItems([...sorts], { from, to }))}>
-                        {sorts.map((sort, index) => (
-                            <SortRow
-                                key={getSortId(sort)}
-                                id={getSortId(sort)}
-                                name={getSortName(sort)}
-                                sort={sort}
-                                choices={properties.filter((property) => property.id === getSortId(sort) || unused.includes(property))}
-                                onChange={(next) => save(sorts.with(index, next))}
-                                onRemove={() => save(sorts.toSpliced(index, 1))}
+                className='flex max-h-(--radix-popover-content-available-height) w-80 max-w-(--radix-popover-content-available-width) flex-col'>
+                <ScrollFrame contentClassName='flex flex-col'>
+                    {sorts.length === 0 ? (
+                        <p className='border-b border-border px-3 py-3 text-2xs leading-4 text-muted-foreground'>{t('database.sortNone')}</p>
+                    ) : (
+                        <SortableRows
+                            ids={sorts.map(getSortId)}
+                            labels={dragLabels}
+                            onReorder={(from, to) => save(reorderItems([...sorts], { from, to }))}>
+                            {sorts.map((sort, index) => (
+                                <SortRow
+                                    key={getSortId(sort)}
+                                    id={getSortId(sort)}
+                                    name={getSortName(sort)}
+                                    sort={sort}
+                                    choices={properties.filter((property) => property.id === getSortId(sort) || unused.includes(property))}
+                                    onChange={(next) => save(sorts.with(index, next))}
+                                    onRemove={() => save(sorts.toSpliced(index, 1))}
+                                />
+                            ))}
+                        </SortableRows>
+                    )}
+                    {unused.length === 0 || sorts.length >= MAX_SORTS ? null : (
+                        <div className='flex min-h-9 items-center px-1.5'>
+                            <ActionMenu
+                                align='start'
+                                trigger={
+                                    <Button type='button' variant='ghost' size='sm'>
+                                        <Plus aria-hidden='true' />
+                                        {t('database.sortAdd')}
+                                    </Button>
+                                }
+                                items={unused.map((property) => ({
+                                    key: property.id,
+                                    label: property.name,
+                                    icon: <PropertyIcon type={property.madeBy ?? property.type} />,
+                                    onSelect: () => save([...sorts, { propertyId: property.id, direction: 'asc' }]),
+                                }))}
                             />
-                        ))}
-                    </SortableRows>
-                )}
-                {unused.length === 0 || sorts.length >= MAX_SORTS ? null : (
-                    <div className='flex min-h-9 items-center px-1.5'>
-                        <ActionMenu
-                            align='start'
-                            trigger={
-                                <Button type='button' variant='ghost' size='sm'>
-                                    <Plus aria-hidden='true' />
-                                    {t('database.sortAdd')}
-                                </Button>
-                            }
-                            items={unused.map((property) => ({
-                                key: property.id,
-                                label: property.name,
-                                icon: <PropertyIcon type={property.madeBy ?? property.type} />,
-                                onSelect: () => save([...sorts, { propertyId: property.id, direction: 'asc' }]),
-                            }))}
-                        />
-                    </div>
-                )}
+                        </div>
+                    )}
+                </ScrollFrame>
             </PopoverContent>
         </Popover>
     )

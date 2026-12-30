@@ -29,6 +29,7 @@ import { createWritingMessages, TEXT_TASKS, TRANSLATION_TASKS, type WritingTask 
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { EmptyState } from '@shared/ui/empty-state'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type AiWritingDialogProps = { editor: Editor; pageId: string; onOpenChange: (isOpen: boolean) => void }
 
@@ -153,7 +154,7 @@ export const AiWritingDialog: FC<AiWritingDialogProps> = ({ editor, pageId, onOp
                             </Button>
                         </form>
                         {isEmpty ? null : (
-                            <div role='group' aria-label={t('aiWrite.tasks')} className='-mb-px grid overflow-y-auto sm:grid-cols-2'>
+                            <ScrollFrame role='group' aria-label={t('aiWrite.tasks')} className='-mb-px' contentClassName='grid sm:grid-cols-2'>
                                 {TEXT_TASKS.map(renderTask)}
                                 {TRANSLATION_TASKS.map(renderTask)}
                                 {renderTask('continue')}
@@ -161,7 +162,7 @@ export const AiWritingDialog: FC<AiWritingDialogProps> = ({ editor, pageId, onOp
                                     <PencilLine aria-hidden='true' />
                                     <span className='min-w-0 truncate'>{t('aiWrite.suggest')}</span>
                                 </button>
-                            </div>
+                            </ScrollFrame>
                         )}
                     </>
                 )}

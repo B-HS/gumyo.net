@@ -21,6 +21,7 @@ import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
 type DialogProps = { onOpenChange: (isOpen: boolean) => void }
@@ -122,7 +123,7 @@ const WebhookForm: FC<WebhookFormProps> = ({ webhook, nameRef, isPending, onSubm
             canSubmit={name.trim() !== '' && address !== '' && !isAddressWrong && events.length > 0}
             isPending={isPending}
             onSubmit={() => onSubmit(submit())}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <FormField label={t('webhookName')} htmlFor={`${id}-name`}>
                     <Input
                         ref={nameRef}
@@ -178,7 +179,7 @@ const WebhookForm: FC<WebhookFormProps> = ({ webhook, nameRef, isPending, onSubm
                         />
                     </FormField>
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

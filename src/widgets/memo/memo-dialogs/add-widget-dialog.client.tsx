@@ -13,6 +13,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
@@ -55,7 +56,7 @@ const AddWidgetForm: FC<AddWidgetFormProps> = ({ dashboard, firstRef, isPending,
             isPending={isPending}
             canSubmit={sourceId !== ''}
             onSubmit={() => onSubmit(create())}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label={t('dashboard.name')} htmlFor={`${id}-name`} hint={t('dashboard.nameHint')}>
                     <Input
                         ref={firstRef}
@@ -92,7 +93,7 @@ const AddWidgetForm: FC<AddWidgetFormProps> = ({ dashboard, firstRef, isPending,
                         onValueChange={setSourceId}
                     />
                 </FormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

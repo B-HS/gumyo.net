@@ -16,7 +16,7 @@ const TRACK_MARGIN_PX = 4
 const THUMB_CLASS_NAME =
     '[&_[data-slot=virtual-scroll-thumb-x]]:touch-none [&_[data-slot=virtual-scroll-thumb-y]]:touch-none pointer-coarse:[&_[data-slot=virtual-scroll-thumb-y]]:before:absolute pointer-coarse:[&_[data-slot=virtual-scroll-thumb-y]]:before:-inset-y-2 pointer-coarse:[&_[data-slot=virtual-scroll-thumb-y]]:before:-right-0.5 pointer-coarse:[&_[data-slot=virtual-scroll-thumb-y]]:before:-left-4'
 const AREA_CLASS_NAME =
-    'pointer-events-none absolute inset-0 print:hidden [&_.sp-virtual-track]:pointer-events-none [&_[data-visible=true]>*]:pointer-events-auto pointer-fine:[&_[data-scrollable=true]>*]:pointer-events-auto pointer-fine:[:hover>&]:[&_[data-scrollable=true]]:opacity-100'
+    'pointer-events-none absolute inset-0 print:hidden [&_.sp-virtual-track]:pointer-events-none [&_[data-visible=true]>*]:pointer-events-auto pointer-fine:[&_[data-scrollable=true]>*]:pointer-events-auto pointer-fine:[:hover>&]:[&_[data-scrollable=true]]:opacity-100 pointer-fine:[:hover>[contenteditable=false]>&]:[&_[data-scrollable=true]]:opacity-100'
 
 const readScrollTop = (target?: HTMLElement | null) => (target ? target.scrollTop : window.scrollY)
 
@@ -34,6 +34,7 @@ const readThumbTravel = (thumb: Element) => {
  * Scrollbar of the page or of `targetRef`. It drags the vertical thumb itself instead of leaving that to `VirtualScroll`, which touch screens interrupt
  * with a scroll of their own, which starts a smooth scroll of the page for each move, and which jumps when a list grows during the drag.
  * The bar of an element lies over its parent, shows while the mouse is in there, and takes the pointer only on its thumb. Use `ScrollFrame` for one.
+ * In an editor, whose parts have to be kept from being edited, a `contenteditable=false` element may stand between them.
  */
 export const Scrollbar: FC<ScrollbarProps> = ({ targetRef, orientation }) => {
     const dragRef = useRef<ThumbDrag | null>(null)
