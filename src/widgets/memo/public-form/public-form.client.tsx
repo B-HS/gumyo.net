@@ -7,12 +7,13 @@ import { type FC, type FormEvent, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { type AnswerProblem, findProblems, type FormAnswers, NO_ANSWERS, pickAnswers } from '@entities/memo/form/form'
-import { formApi, refusedFieldsSchema } from '@entities/memo/form/form.api'
+import { formApi } from '@entities/memo/form/form.api'
 import type { OpenForm, Thanks } from '@entities/memo/form/form.schema'
 import { Confetti } from '@features/memo/form/confetti'
 import { FormBody } from '@features/memo/form/form-body'
 import { createDraft, createDraftKey, readDraft } from '@features/memo/form/form-draft'
 import { getErrorMessage, isApiError } from '@shared/api/api-error'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { removeStoredValue, useStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value'
 import { createLoginHref } from '@shared/lib/login-path'
@@ -28,10 +29,8 @@ type PublicFormProps = { form: OpenForm }
 const VALUES_PATH = 'values.'
 const ANSWER_SELECTOR = 'input, textarea, select, button'
 
-const listRefused = (error: unknown) => {
-    const refused = refusedFieldsSchema.safeParse(isApiError(error) ? error.details : undefined)
-    return refused.success ? refused.data.fields.flatMap(({ path }) => (path.startsWith(VALUES_PATH) ? [path.slice(VALUES_PATH.length)] : [])) : []
-}
+const listRefused = (error: unknown) =>
+    readRefusedFields(error).flatMap(({ path }) => (path.startsWith(VALUES_PATH) ? [path.slice(VALUES_PATH.length)] : []))
 
 /** For a form that nobody can answer now. */
 export const ClosedForm: FC = () => {

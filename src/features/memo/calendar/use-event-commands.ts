@@ -3,16 +3,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { z } from 'zod'
 import { createEvent, deleteEvent, updateEvent } from '@entities/hub-calendar/hub-calendar.api'
 import type { CalendarEvent, CalendarEventChanges, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import type { CalendarEventFormValues, OccurrenceTarget, RecurrenceScope } from '@entities/hub-calendar/hub-calendar.validate'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
-import { isApiError } from '@shared/api/api-error'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { MEMO_QUERY_KEY } from '@shared/memo/query/query-key'
 import { QUERY_KEY } from '@shared/query/query-key'
 
-const refusalSchema = z.object({ fields: z.array(z.object({ path: z.string() })) })
 const REFUSED_FIELDS = ['scope', 'occurrenceDate', 'endDate'] as const
 
 /** Only one that repeats has to say which of its times is meant. */
@@ -26,8 +24,8 @@ export const useEventCommands = () => {
     const { connection } = useMemoState()
 
     const describe = (error: unknown) => {
-        const refused = refusalSchema.safeParse(isApiError(error) ? error.details : undefined)
-        const field = REFUSED_FIELDS.find((name) => refused.data?.fields.some(({ path }) => path === name))
+        const refused = readRefusedFields(error)
+        const field = REFUSED_FIELDS.find((name) => refused.some(({ path }) => path === name))
         if (field !== undefined) return t(`event.refused.${field}`)
         return t(connection === 'online' ? 'event.failed' : 'event.failedOffline')
     }

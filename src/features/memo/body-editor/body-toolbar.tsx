@@ -19,10 +19,10 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
+import { DropdownMenu, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/insert-kind'
-import { runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
+import { BlockStyleMenuContent } from '@features/memo/body-editor/block-style-menu-content'
 import { LinkPopover } from '@features/memo/body-editor/link-popover'
 import { TableMenu } from '@features/memo/table/table-menu'
 import { TextToolsMenu } from '@features/memo/body-editor/text-tools-menu'
@@ -33,7 +33,6 @@ import { readThreadPlace } from '@features/memo/comment/thread-place'
 import { BarButton } from '@shared/ui/bar-button'
 import { EditorToolbar } from '@shared/ui/editor-toolbar'
 import { EditorToolbarButton } from '@shared/ui/editor-toolbar-button'
-import { RadioMenuGroup } from '@shared/ui/radio-menu-group'
 import type { ShortcutKbdProps } from '@shared/ui/shortcut-kbd'
 
 type Toggle = {
@@ -119,14 +118,7 @@ export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOp
                         disabled={!editor.isEditable}
                     />
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align='start' onCloseAutoFocus={(event) => event.preventDefault()}>
-                    <RadioMenuGroup
-                        aria-label={t('blockStyle')}
-                        value={style}
-                        options={options}
-                        onChange={(id) => void runBlockCommand(editor, id)}
-                    />
-                </DropdownMenuContent>
+                <BlockStyleMenuContent editor={editor} style={style} options={options} />
             </DropdownMenu>
             <StylePopover editor={editor} />
             {TOGGLES.map(({ id, Icon, shortcut, apply }) => (

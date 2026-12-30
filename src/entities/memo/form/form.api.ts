@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import { openFormSchema, thanksSchema } from '@entities/memo/form/form.schema'
 import type { FormAnswers } from '@entities/memo/form/form'
 import { createApiDataSchema } from '@shared/api/api-envelope'
@@ -7,9 +6,6 @@ import { createHubUrl } from '@shared/api/hub-url'
 
 export const formResponseSchema = createApiDataSchema(openFormSchema)
 const thanksResponseSchema = createApiDataSchema(thanksSchema)
-
-/** How the hub names the questions that it has refused. */
-export const refusedFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string() })) })
 
 export const createFormPath = (viewId: string) => `/api/memo/forms/${encodeURIComponent(viewId)}`
 

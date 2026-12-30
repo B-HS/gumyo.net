@@ -7,10 +7,11 @@ import { moveMarkdown } from '@entities/memo/transfer/read-markdown'
 import type { TransferApi } from '@entities/memo/transfer/transfer.api'
 import { isRefusal, tryPatiently } from '@entities/memo/transfer/try-patiently'
 import { writeHtmlPage } from '@entities/memo/transfer/write-html'
-import { escapeMarkdown, FILE_ADDRESS, PAGE_ADDRESS } from '@entities/memo/transfer/write-markdown'
+import { escapeMarkdown } from '@entities/memo/transfer/write-markdown'
 import { ApiError } from '@shared/api/api-error'
 import { createTaskQueue } from '@shared/lib/create-task-queue'
 import { createZipWriter } from '@shared/lib/zip/write-zip'
+import { FILE_PATH, PAGE_PATH } from '@shared/memo/constants/site'
 
 export type ExportApi = Pick<TransferApi, 'exportPages'> &
     Pick<typeof databaseApi, 'readCsv'> & { readFile: FileApi['read']; readContent: FileApi['readContent'] }
@@ -92,12 +93,12 @@ export const runExport = async (job: ExportJob, { api, signal, delaysMs, onProgr
         if (item === undefined) return
         const paths = new Map(await Promise.all(fileIds.map(async (fileId) => [fileId, await getFilePath(fileId)] as const)))
         const resolve = (address: string) => {
-            if (address.startsWith(FILE_ADDRESS)) {
-                const path = paths.get(address.slice(FILE_ADDRESS.length)) ?? null
+            if (address.startsWith(FILE_PATH)) {
+                const path = paths.get(address.slice(FILE_PATH.length)) ?? null
                 return path === null ? `${origin}${address}` : createRelativeAddress(item.path, path)
             }
-            if (!address.startsWith(PAGE_ADDRESS)) return address
-            const [pageId = ''] = address.slice(PAGE_ADDRESS.length).split('#')
+            if (!address.startsWith(PAGE_PATH)) return address
+            const [pageId = ''] = address.slice(PAGE_PATH.length).split('#')
             const target = itemOf.get(pageId)
             return target === undefined ? `${origin}${address}` : createRelativeAddress(item.path, `${target.path}${extension}`)
         }
