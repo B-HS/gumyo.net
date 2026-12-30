@@ -193,7 +193,7 @@ describe('공유받은 메모', () => {
         expect(readNotice()).toBe('김서연 님의 메모보기만 할 수 있음')
         expect(within(body()).queryByRole('button', { name: '질문하기' })).toBeNull()
         const names = await listItems(within(body()).getByRole('button', { name: '더 보기' }))
-        expect(names).toEqual(['공유', '일정, 메일, 파일 잇기', 'Markdown 으로 복사', 'Markdown 파일로 받기', '발표하기', '인쇄'])
+        expect(names).toEqual(['모양', '공유', '일정, 메일, 파일 잇기', 'Markdown 으로 복사', 'Markdown 파일로 받기', '발표하기', '인쇄'])
     })
 
     test('사이드바의 공유에 모이고 주인의 태그는 보이지 않는다', async () => {

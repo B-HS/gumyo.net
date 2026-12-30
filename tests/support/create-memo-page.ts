@@ -12,6 +12,7 @@ export const createMemoPage = (page: Partial<MemoPage> & Pick<MemoPage, 'id'>): 
     values: {},
     position: 'a0',
     title: '',
+    icon: null,
     cover: null,
     style: null,
     filter: null,
