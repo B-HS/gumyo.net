@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
-import { MEMO_SORT_FIELDS, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
+import { MEMO_SORT_FIELDS, SHORTCUT_SETS, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
 import { useCalendarUse } from '@features/memo/calendar/use-calendar-use'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
@@ -88,6 +88,22 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                         checked={settings.sortsCheckedItems}
                         onCheckedChange={(sortsCheckedItems) => changeSettings({ sortsCheckedItems })}
                     />
+                    <SwitchField
+                        id={`${id}-tags`}
+                        label={t('settingsTags')}
+                        description={t('settingsTagsHint')}
+                        checked={settings.detectsTags}
+                        onCheckedChange={(detectsTags) => changeSettings({ detectsTags })}
+                    />
+                    <FormField label={t('settingsShortcuts')} htmlFor={`${id}-shortcuts`} hint={t('settingsShortcutsHint')}>
+                        <SegmentedControl
+                            aria-label={t('settingsShortcuts')}
+                            options={SHORTCUT_SETS.map((set) => ({ value: set, label: t(`shortcutSet.${set}`) }))}
+                            value={settings.client.shortcuts ?? 'notes'}
+                            onChange={(shortcuts) => changeSettings({ client: { shortcuts } })}
+                            isFullWidth
+                        />
+                    </FormField>
                     <SwitchField
                         id={`${id}-quick`}
                         label={t('settingsQuickNote')}

@@ -181,7 +181,8 @@
             "columns5": "5 columns",
             "tabs": "Tabs",
             "tableOfContents": "Table of contents",
-            "breadcrumb": "Breadcrumb"
+            "breadcrumb": "Breadcrumb",
+            "childPage": "Memo inside"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -1209,7 +1210,13 @@
             "mergeOrSplit": "Merge or split cells",
             "rowAfter": "Insert row below",
             "rowBefore": "Insert row above",
-            "headerColumn": "Toggle header column"
+            "headerColumn": "Toggle header column",
+            "rowUp": "Move row up",
+            "rowDown": "Move row down",
+            "columnLeft": "Move column left",
+            "columnRight": "Move column right",
+            "toText": "Turn into text",
+            "fromText": "Make a table of the chosen lines"
         },
         "tagCreate": "Create tag #{name}",
         "tagEmptyDescription": "Write #tag in a text and the memo shows up here.",
@@ -2384,6 +2391,76 @@
             "contentsEmpty": "Headings show up here."
         },
         "settingsSortChecked": "Move checked items to the end",
-        "settingsSortCheckedHint": "A checked item goes to the end of its list."
+        "settingsSortCheckedHint": "A checked item goes to the end of its list.",
+        "mention": {
+            "title": "People, days and memos",
+            "memos": "Memos",
+            "newMemo": "New memo \"{title}\"",
+            "days": "Days",
+            "today": "Today",
+            "tomorrow": "Tomorrow",
+            "yesterday": "Yesterday"
+        },
+        "backlink": {
+            "title": "Memos that link here",
+            "none": "None yet. Type [[ in another memo to link to this one.",
+            "failed": "They could not be loaded."
+        },
+        "blockLink": {
+            "copy": "Copy link to block",
+            "copied": "The link to the block was copied.",
+            "failed": "It could not be copied."
+        },
+        "address": {
+            "title": "How to show the address",
+            "link": "As it is",
+            "named": "As its title",
+            "bookmark": "Bookmark",
+            "memo": "As the name of the memo"
+        },
+        "find": {
+            "open": "Find in memo",
+            "words": "Find",
+            "next": "Next",
+            "previous": "Previous",
+            "count": "{index} of {count}",
+            "none": "None",
+            "replaceOpen": "Show replace",
+            "replacement": "Replace with",
+            "replace": "Replace",
+            "replaceAll": "Replace all",
+            "replaced": "{count} places were replaced.",
+            "case": "Match case",
+            "close": "Close find"
+        },
+        "detected": {
+            "title": "Dates and phone numbers",
+            "date": "Turn into a date",
+            "event": "Create event",
+            "call": "Call",
+            "copy": "Copy number",
+            "copied": "The number was copied."
+        },
+        "settingsTags": "Make tags as you type",
+        "settingsTagsHint": "A word after # becomes a tag when a space follows. When off, you can still pick one from the list after #.",
+        "settingsShortcuts": "Shortcuts in memos",
+        "settingsShortcutsHint": "With Notion, Cmd (Ctrl) Option (Alt) and a number change the kind of a block.",
+        "shortcutSet": {
+            "notes": "Notes (macOS)",
+            "notion": "Notion"
+        },
+        "moveBlocks": {
+            "open": "Move to another memo",
+            "title": "Move blocks",
+            "description": "{count, plural, one {# block goes} other {# blocks go}} to the end of the memo you choose.",
+            "done": "Moved to \"{name}\".",
+            "show": "Show",
+            "failed": "They could not be moved. Check your connection and try again.",
+            "tooMany": "You can move up to {count} blocks at a time."
+        },
+        "tableGrip": {
+            "row": "Row handle",
+            "column": "Column handle"
+        }
     }
 }

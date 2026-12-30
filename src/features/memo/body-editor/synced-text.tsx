@@ -6,6 +6,9 @@ import { useTranslations } from 'next-intl'
 import { type FC, useEffect, useEffectEvent, useRef } from 'react'
 import { createSyncedExtensions } from '@features/memo/body-editor/create-synced-extensions'
 import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
+import { AddressMenu } from '@features/memo/body-editor/address-menu'
+import { DetectedMenu } from '@features/memo/detected/detected-menu'
+import { PageMenu } from '@features/memo/body-editor/page-menu'
 import { SlashMenu } from '@features/memo/body-editor/slash-menu'
 import { TagMenu } from '@features/memo/body-editor/tag-menu'
 import { useBodyEditor } from '@features/memo/body-editor/use-body-editor'
@@ -34,6 +37,8 @@ export const SyncedText: FC<SyncedTextProps> = ({
 }) => {
     const slashKeyRef = useRef<KeyHandler | null>(null)
     const tagKeyRef = useRef<KeyHandler | null>(null)
+    const pageKeyRef = useRef<KeyHandler | null>(null)
+    const addressKeyRef = useRef<KeyHandler | null>(null)
 
     const t = useTranslations('memo')
     const { bodies } = useMemoStore()
@@ -47,7 +52,7 @@ export const SyncedText: FC<SyncedTextProps> = ({
         label,
         isEditable,
         showsResults,
-        keyHandlerRefs: [slashKeyRef, tagKeyRef],
+        keyHandlerRefs: [slashKeyRef, tagKeyRef, pageKeyRef, addressKeyRef],
         onHoldChange: (isHeld) => bodies.setHeld(sourcePageId, isHeld),
         onFocus: onEditorChange,
         onLinkRequest,
@@ -63,6 +68,9 @@ export const SyncedText: FC<SyncedTextProps> = ({
                 <EditorContent editor={editor} />
                 <SlashMenu editor={editor} keyHandlerRef={slashKeyRef} onInsertRequest={onInsertRequest} />
                 <TagMenu editor={editor} keyHandlerRef={tagKeyRef} />
+                <PageMenu editor={editor} pageId={sourcePageId} keyHandlerRef={pageKeyRef} />
+                <DetectedMenu editor={editor} />
+                <AddressMenu editor={editor} keyHandlerRef={addressKeyRef} />
             </div>
         </SyncedPlaceContext>
     )
