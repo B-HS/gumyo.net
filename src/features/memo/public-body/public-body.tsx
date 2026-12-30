@@ -9,6 +9,7 @@ import { createEmbedSource } from '@entities/memo/body/embed-source'
 import { getFrameStyle, type PictureAlign, readAlign, readWidth } from '@features/memo/attachment/picture-size'
 import { createBlockAttributes, createColumnStyle } from '@entities/memo/body/body-style'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
+import { isInkOnly } from '@features/memo/drawing/is-ink-only'
 import { CodeView } from '@features/memo/code/code-view'
 import { EmbedFrame } from '@features/memo/embed/embed-frame'
 import { readMapPlace } from '@features/memo/map/map-place'
@@ -99,7 +100,7 @@ const Picture: FC<BlockProps> = ({ node, slug, labels }) => {
         if (isDrawing)
             return (
                 <span style={getFrameStyle(null, size)} className='relative block max-w-full border border-border'>
-                    <Image src={src} alt={name} fill unoptimized className='memo-drawing object-contain' />
+                    <Image src={src} alt={name} fill unoptimized className={cn('object-contain', isInkOnly(size?.width) && 'memo-drawing')} />
                 </span>
             )
         return (

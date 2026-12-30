@@ -40,7 +40,7 @@ export const DrawingBlock: FC<AttachmentBlockProps> = (props) => {
             {drawing === null ? null : (
                 <DrawingDialog
                     drawing={drawing}
-                    onSave={async (files) => updateAttributes(await save(editor, files))}
+                    onSave={async (changed, pictures) => updateAttributes(await save(editor, changed, pictures))}
                     onOpenChange={(isOpen) => {
                         if (!isOpen) setDrawing(null)
                     }}
