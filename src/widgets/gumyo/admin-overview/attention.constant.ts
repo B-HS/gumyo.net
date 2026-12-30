@@ -9,12 +9,5 @@ export const ATTENTION_ITEMS = [
         href: '/admin/mail/accounts?isActive=true&lastSyncStatus=error',
     },
     { kind: 'aiReauth', label: '다시 로그인할 AI 연결', tone: 'warning', toneLabel: '주의', href: '/admin/ai/providers?status=reauth_required' },
-    {
-        kind: 'weatherKeysNearLimit',
-        label: '한도에 가까운 날씨 키',
-        tone: 'warning',
-        toneLabel: '주의',
-        href: '/admin/weather/keys?sort=usage&order=desc',
-    },
     { kind: 'scheduledPosts', label: '예약 글', tone: 'neutral', toneLabel: '예정', href: '/admin/blog/posts?status=scheduled' },
 ] as const

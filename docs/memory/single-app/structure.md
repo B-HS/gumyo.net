@@ -119,7 +119,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | 블로그 설정과 링크 | `src/entities/site-settings` | `site-link` |
 | 파일 올리기 | `src/entities/upload` | `shared/api/upload-prepared-file` |
 
-- 메일 계정, Spotify, 날씨, 회원처럼 관리 화면만 쓰는 hub 데이터는 `src/entities/gumyo/<이름>` 에 둔다. 다른 사이트가 쓰게 되면 레이어 바로 아래로 올린다.
+- 메일 계정, 회원처럼 관리 화면만 쓰는 hub 데이터는 `src/entities/gumyo/<이름>` 에 둔다. 다른 사이트가 쓰게 되면 레이어 바로 아래로 올린다.
 - trip 의 AI 데이터는 hub AI 와 모양과 주소가 다르다. `src/entities/trip/ai` 에 두고 함수와 조회 키 이름에 `trip` 을 붙인다.
 - iidx-rank 와 trip 의 게시판, 댓글, 차단, 프로필 데이터는 hub 의 표와 응답이 달라 합치지 않는다. 화면 조각만 함께 쓴다.
 

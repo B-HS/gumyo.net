@@ -12,19 +12,15 @@ type OverviewAttentionItem = Pick<StatusBadgeProps, 'tone'> & {
 
 export const AI_REAUTH_STATUS = 'reauth_required'
 
-const KEY_KIND = {
-    apiToken: { label: 'API 토큰', href: '/manage/api-tokens' },
-    weatherKey: { label: '날씨 키', href: '/manage/keys?kind=weather' },
-    spotifyKey: { label: 'Spotify 키', href: '/manage/keys?kind=spotify' },
-} as const satisfies Record<MyOverview['expiring'][number]['kind'], { label: string; href: string }>
-
 const PROVIDER_LABEL = new Map<string, string>(Object.entries(AI_PROVIDER_LABEL))
+
+export const isApiToken = ({ kind }: MyOverview['expiring'][number]) => kind === 'apiToken'
 
 export const isMailFailed = ({ isActive, lastSyncStatus }: MyOverview['mail'][number]) => isActive && lastSyncStatus === 'error'
 
 /**
- * Lists what the user has to fix: AI connections that need a new login, active mail accounts that failed to synchronize, and keys about to expire.
- * The hub decides which keys are close to expiring. AI connections are left out while the hub cannot connect any.
+ * Lists what the user has to fix: AI connections that need a new login, active mail accounts that failed to synchronize, and tokens about to expire.
+ * The hub decides which tokens are close to expiring. AI connections are left out while the hub cannot connect any.
  */
 export const listOverviewAttention = ({ services, ai, mail, expiring }: MyOverview): OverviewAttentionItem[] => [
     ...ai
@@ -45,12 +41,12 @@ export const listOverviewAttention = ({ services, ai, mail, expiring }: MyOvervi
         href: `/manage/mail/accounts/${id}`,
         time: lastSyncAt === null ? null : { prefix: '마지막 동기화', value: lastSyncAt },
     })),
-    ...expiring.map(({ kind, id, name, expiresAt }) => ({
-        id: `${kind}-${id}`,
+    ...expiring.filter(isApiToken).map(({ id, name, expiresAt }) => ({
+        id: `apiToken-${id}`,
         tone: 'warning' as const,
-        title: `${KEY_KIND[kind].label} · ${name || '이름 없음'}`,
+        title: `API 토큰 · ${name || '이름 없음'}`,
         stateLabel: '만료 임박',
-        href: KEY_KIND[kind].href,
+        href: '/manage/api-tokens',
         time: { prefix: '만료', value: expiresAt },
     })),
 ]

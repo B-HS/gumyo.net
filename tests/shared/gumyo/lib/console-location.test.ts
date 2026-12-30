@@ -4,7 +4,7 @@ import { findConsoleLocation, listVisibleMenus } from '@shared/gumyo/lib/console
 
 const READ = ['read']
 const EDITOR = { dashboard: READ, post: READ, comment: READ, taxonomy: READ, image: READ, site: READ, message: READ }
-const OPERATOR = { 'dashboard': READ, 'log': READ, 'device-key': READ, 'metrics': READ, 'weather': READ }
+const OPERATOR = { 'dashboard': READ, 'log': READ, 'device-key': READ, 'metrics': READ }
 
 describe('findConsoleLocation', () => {
     test.each([
@@ -32,7 +32,7 @@ describe('listVisibleMenus', () => {
 
     test('볼 수 있는 탭이 없는 메뉴를 뺀다', () => {
         expect(listLabels(EDITOR)).toEqual(['현황', '블로그', '메시지'])
-        expect(listLabels(OPERATOR)).toEqual(['현황', '날씨', '로그'])
+        expect(listLabels(OPERATOR)).toEqual(['현황', '로그'])
         expect(listLabels({})).toEqual([])
     })
 

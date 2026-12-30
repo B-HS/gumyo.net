@@ -29,7 +29,7 @@
 | 비로그인 | 로그인 화면. 원래 주소와 쿼리로 돌아온다 | 로그인 화면. 위와 같다 |
 | 사용자 | 로그인 화면이 이메일과 이유를 보인다 | 모두 |
 | 편집자 | 현황, 블로그, 메시지 | 모두 |
-| 운영자 | 현황, 날씨, 로그, 수집 토큰 | 모두 |
+| 운영자 | 현황, 로그, 수집 토큰 | 모두 |
 | 관리자 | 모두 | 모두 |
 
 - 권한은 hub 의 세션이 준다. 화면은 역할 이름을 보지 않고 `post:read` 같은 권한만 본다. 두 역할을 함께 가진 사람은 둘을 합친 화면을 본다.
@@ -79,14 +79,8 @@
 | `/admin/resumes` | `resume:read` | 같음 |
 | `/admin/resumes/[resumeId]` | `resume:read` | 같음 |
 | `/admin/sessions` | `session:list` | 같음 |
-| `/admin/spotify/accounts` | `spotify:read` | 같음 |
-| `/admin/spotify/keys` | `spotify:read` | 같음 |
-| `/admin/spotify/widget-tokens` | `spotify:read` | 같음 |
 | `/admin/users` | `user:list` | 같음 |
 | `/admin/users/[userId]` | `user:get` | 같음 |
-| `/admin/weather/cache` | `weather:read` | 같음 |
-| `/admin/weather/keys` | `weather:read` | 같음 |
-| `/admin/weather/logs` | `weather:read` | 같음 |
 | `/manage` | 로그인 | 같음 |
 | `/manage/api-tokens` | 로그인 | `/manage/tokens` |
 | `/manage/calendar/events` | 로그인 | 같음 |
@@ -94,11 +88,9 @@
 | `/manage/calendar/groups` | 로그인 | 같음 |
 | `/manage/calendar/subscription` | 로그인 | 같음 |
 | `/manage/connections/ai` | 로그인 | `/manage/ai/providers` |
-| `/manage/connections/spotify` | 로그인 | `/manage/spotify/accounts` |
 | `/manage/drive/assets` | 로그인 | 같음 |
 | `/manage/drive/assets/[assetId]` | 로그인 | 같음 |
 | `/manage/drive/folders` | 로그인 | 같음 |
-| `/manage/keys` | 로그인 | `/manage/spotify/keys`, `/manage/spotify/widget-tokens`, `/manage/weather/keys` |
 | `/manage/login` | 공개 | `/manage/login/logout`, `/manage/login/social/{provider}` |
 | `/manage/mail/accounts` | 로그인 | 같음 |
 | `/manage/mail/accounts/[accountId]` | 로그인 | 없음(새 화면) |
@@ -167,4 +159,4 @@
 - [x] 운영 빌드: hub 를 끄면 오류 화면과 다시 시도가 나오고, 다시 켠 뒤 누르면 이어진다
 - [x] 운영 빌드: 세션이 끊긴 뒤 변경을 누르면 로그인으로 가고, 로그인하면 조건까지 같은 화면으로 돌아온다
 - [ ] 글과 이력서를 고친 뒤 blog 와 resume 에 바로 보이는지. 세 사이트를 합친 빌드로 본다
-- [ ] Google 과 Spotify 의 실제 연결, 실제 메일 서버의 동기화
+- [ ] Google 의 실제 연결, 실제 메일 서버의 동기화

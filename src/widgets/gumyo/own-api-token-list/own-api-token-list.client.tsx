@@ -24,7 +24,7 @@ import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
-import { getExpiryWarningDays } from '@widgets/gumyo/key-list/key-row'
+import { getExpiryWarningDays } from '@widgets/gumyo/own-api-token-list/get-expiry-warning-days'
 import { ApiTokenIssueForm } from '@widgets/gumyo/own-api-token-list/api-token-issue-form.client'
 
 const ADDRESS = { pathname: '/manage/api-tokens', query: {} }

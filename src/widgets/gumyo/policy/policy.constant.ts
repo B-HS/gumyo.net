@@ -5,13 +5,14 @@ export const POLICY_BAR_TITLE = '개인정보처리방침과 이용약관'
 
 export const POLICY_PAGE_TITLE = '개인정보처리방침과 서비스 이용약관'
 
-const UPDATED_ON = '2026-12-28'
+const PRIVACY_UPDATED_ON = '2026-12-30'
+const TERMS_UPDATED_ON = '2026-12-28'
 
 export const POLICY_DOCUMENTS = [
     {
         id: 'privacy',
         title: '개인정보처리방침',
-        updatedOn: UPDATED_ON,
+        updatedOn: PRIVACY_UPDATED_ON,
         sections: [
             {
                 title: '1. 적용 범위',
@@ -25,7 +26,7 @@ export const POLICY_DOCUMENTS = [
                     '접속: 요청한 주소, IP 주소, 브라우저 정보(user agent), 응답 상태와 시각',
                     '이용: 이용자가 올리거나 작성한 파일, 일정, 이력서, 댓글, 북마크와 읽은 기록, AI 대화, R-BMS의 플레이 기록',
                     '메일 연결: 연결한 메일 계정의 주소와 접속 정보, 그 계정의 메일과 첨부 파일. 접속 정보는 암호화해 저장합니다.',
-                    '외부 계정 연결: Google, Spotify, AI 제공자를 연결할 때 받은 토큰이나 이용자가 입력한 API 키',
+                    '외부 계정 연결: Google, AI 제공자를 연결할 때 받은 토큰이나 이용자가 입력한 API 키',
                 ],
             },
             {
@@ -46,7 +47,6 @@ export const POLICY_DOCUMENTS = [
                     'Google Drive: 올린 파일의 보관',
                     'Google, GitHub: 로그인',
                     'Google Analytics: 블로그의 방문 통계',
-                    'Spotify: 연결한 계정에서 재생 중인 곡의 조회',
                     '이용자가 연결한 AI 제공자: AI 기능을 쓸 때 입력한 내용과 함께 보내기로 고른 메일이나 파일',
                 ],
             },
@@ -76,7 +76,7 @@ export const POLICY_DOCUMENTS = [
     {
         id: 'terms',
         title: '서비스 이용약관',
-        updatedOn: UPDATED_ON,
+        updatedOn: TERMS_UPDATED_ON,
         sections: [
             { title: '1. 목적', text: '본 약관은 gumyo.net(이하 "서비스")이 제공하는 서비스의 이용 조건 및 절차에 관한 사항을 규정합니다.' },
             {
