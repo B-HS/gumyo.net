@@ -19,6 +19,7 @@ import { getKeyUnit } from '@shared/keyboard-studio/lib/get-key-unit'
 import { BarButton } from '@shared/ui/bar-button'
 import { CountText } from '@shared/ui/count-text'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
+import { SCROLLBAR_SPACE_CLASS } from '@shared/ui/scrollbar-space.constant'
 import { Scrollbar } from '@shared/ui/scrollbar.client'
 import { SectionBar } from '@shared/ui/section-bar'
 import { DARK_EDITOR_THEME, LIGHT_EDITOR_THEME } from '@widgets/keyboard-studio/json-editor/json-editor-theme.constant'
@@ -75,7 +76,7 @@ export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, key
     return (
         <div data-slot='json-editor-panel' className='flex h-full min-h-0 flex-col bg-card'>
             <SectionBar title={PANEL_TITLE} className='h-sub-bar' end={<BarButton label='Format' icon={<Braces />} onClick={handleFormat} />} />
-            <div className='relative min-h-0 flex-1 overflow-hidden'>
+            <div className={cn('relative min-h-0 flex-1 overflow-hidden', SCROLLBAR_SPACE_CLASS)}>
                 {isEditorReady ? null : <EditorSkeleton className='pointer-events-none absolute inset-0 px-3 py-2' />}
                 <CodeMirror
                     value={value}
