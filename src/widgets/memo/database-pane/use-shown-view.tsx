@@ -58,6 +58,7 @@ export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, al
     const grouping = source === undefined || view === undefined ? null : findGrouping(source, view)
     const chosenRows = shown.rows.filter(({ id }) => chosenIds.has(id))
     const templates = stored === undefined ? NO_PAGES : listTemplates(pages, stored.id)
+    const defaultTemplate = templates.find(({ id }) => id === stored?.settings.defaultTemplateId)
 
     const openRow = (id: string) => openHref(getRowHref(id))
 
@@ -71,15 +72,19 @@ export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, al
         return id
     }
 
-    const addRowOf = async (template: MemoPage | null) => {
-        if (template === null || stored === undefined || view === undefined) return openRow(addRow())
+    /** Without a template the row is empty. What `values` say counts more than the template. */
+    const addRowOf = async (template: MemoPage | null, values: MemoValueChanges = {}) => {
+        if (template === null || stored === undefined || view === undefined) return openRow(addRow(values))
         setIsCopying(true)
-        const id = await createRowOf(stored, template, createFittingValues(stored, view), () => openRow(addRow()))
+        const id = await createRowOf(stored, template, { ...createFittingValues(stored, view), ...values }, () => openRow(addRow(values)))
         setIsCopying(false)
         if (id === null) return
         keepRow(view.id, id)
         openRow(id)
     }
+
+    /** Opens a new row that begins with what the user has chosen for the source. */
+    const startRow = (values?: MemoValueChanges) => void addRowOf(defaultTemplate ?? null, values)
 
     const removeAll = (gone: readonly MemoPage[]) => {
         removeRows(gone)
@@ -97,9 +102,8 @@ export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, al
                 label: t('database.partAdd'),
                 icon: <CornerDownRight />,
                 onSelect: () => {
-                    const id = addRow({ [parentProperty.id]: { relation: [row.id] } })
                     unfold(row.id)
-                    openRow(id)
+                    startRow({ [parentProperty.id]: { relation: [row.id] } })
                 },
             },
             ...(hasParent
@@ -141,6 +145,7 @@ export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, al
         context,
         grouping,
         templates,
+        defaultTemplate,
         chosenRows,
         rowId,
         isLocked,
@@ -151,6 +156,7 @@ export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, al
         openRow,
         addRow,
         addRowOf,
+        startRow,
         removeAll,
         listRowActions,
         setChosenIds,

@@ -1,5 +1,6 @@
 import type { StoredCalendar } from '@entities/memo/calendar/stored-calendar'
 import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
+import type { HubValues } from '@entities/memo/database/made-values'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
@@ -15,6 +16,7 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
     const bodies = new Map<string, StoredBody>()
     const edits = new Map<number, BodyEdit>()
     const files = new Map<string, StoredFile>()
+    const hubValues = new Map<string, HubValues>()
     const progress: {
         cursor: string | null
         lastKey: number
@@ -36,7 +38,10 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
     const commitStructure = ({ sources: changed = [], views: shown = [], deletedSourceIds = [], deletedViewIds = [] }: Partial<MemoStructure>) => {
         changed.forEach((source) => sources.set(source.id, source))
         shown.forEach((view) => views.set(view.id, view))
-        deletedSourceIds.forEach((id) => sources.delete(id))
+        deletedSourceIds.forEach((id) => {
+            sources.delete(id)
+            hubValues.delete(id)
+        })
         deletedViewIds.forEach((id) => views.delete(id))
     }
 
@@ -87,6 +92,10 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
         writeCalendar: async (calendar) => {
             progress.calendar = calendar
         },
+        readHubValues: async (sourceId) => hubValues.get(sourceId) ?? null,
+        writeHubValues: async (sourceId, values) => {
+            hubValues.set(sourceId, values)
+        },
         readVault: async () => progress.vault,
         writeVault: async (keys) => {
             progress.vault = keys
@@ -110,6 +119,7 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
             queue.clear()
             bodies.clear()
             edits.clear()
+            hubValues.clear()
             progress.cursor = null
             progress.settings = null
             progress.vault = null

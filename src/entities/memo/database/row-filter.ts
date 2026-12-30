@@ -170,7 +170,8 @@ const createValueTest = (rule: RowRule, property: MemoProperty, { calendar, me }
         case 'created_time':
         case 'edited_time':
             return createDateTest(rule, calendar, false)
-        case 'files': {
+        case 'files':
+        case 'verification': {
             const { data } = nothingSchema.safeParse(rule)
             return data === undefined ? null : createPresenceTest(data.operator, isNothing)
         }

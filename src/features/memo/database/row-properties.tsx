@@ -12,16 +12,13 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 import { RowButton } from '@features/memo/automation/row-button'
 import { canFill, FillingMenu } from '@features/memo/database/filling-menu'
 import { PropertyIcon } from '@features/memo/database/property-icon'
-import { RowChip } from '@features/memo/database/row-chip'
+import { RelatedRows } from '@features/memo/database/related-rows'
 import { useMe } from '@features/memo/database/use-me'
 import { useRowCommands } from '@features/memo/database/use-row-commands'
 import { useSeenRow } from '@features/memo/database/use-seen-source'
-import { useValueText } from '@features/memo/database/use-value-text'
 import { hasEditor, ValueEditor } from '@features/memo/database/value-editor'
 import { ValueView } from '@features/memo/database/value-view'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { usePeople } from '@features/memo/people/people-context'
-import { createDatabaseHref } from '@shared/memo/lib/memo-route'
 
 type RowPropertiesProps = {
     page: MemoPage
@@ -46,7 +43,6 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
     const people = usePeople()
     const { changeCell } = useRowCommands()
     const { page, source } = useSeenRow(storedSource, stored)
-    const { writePage } = useValueText()
 
     const properties = listProperties(source).filter(({ type }) => type !== 'title')
     const isShown = (property: MemoProperty) => {
@@ -64,14 +60,6 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
         else if (hasEditor(property)) setEditingId(property.id)
     }
 
-    const renderRelated = (id: string) => (
-        <MemoLink
-            href={createDatabaseHref(id)}
-            className='flex max-w-full min-w-0 outline-none hover:underline focus-visible:ring-1 focus-visible:ring-ring'>
-            <RowChip name={writePage(id)} className='max-w-full' />
-        </MemoLink>
-    )
-
     const renderValue = (property: MemoProperty) => {
         const value = readRowValue(page, property)
         const filling = page.isTemplate ? source.settings.templates?.[page.id]?.[property.id] : undefined
@@ -86,31 +74,28 @@ export const RowProperties: FC<RowPropertiesProps> = ({ page: stored, source: st
                     <RowButton page={page} property={property} isDisabled={!isEditable} />
                 </div>
             )
-        if (!isEditable || !isWritten(property))
-            return (
-                <div className='flex min-h-8 min-w-0 flex-1 items-center px-2.5 py-1.5 text-xs'>
-                    {view ?? <span className='text-muted-foreground'>{t('database.empty')}</span>}
-                </div>
-            )
+        const isFixed = !isEditable || !isWritten(property)
         const relatedIds = readRelatedIds(value)
         if (relatedIds.length > 0)
             return (
                 <div className='flex min-h-8 min-w-0 flex-1 items-start gap-1 py-1.5 ps-2.5 pe-1'>
-                    <ul className='flex min-w-0 flex-1 flex-wrap gap-1'>
-                        {relatedIds.map((id) => (
-                            <li key={id} className='flex max-w-full min-w-0'>
-                                {renderRelated(id)}
-                            </li>
-                        ))}
-                    </ul>
-                    <Button
-                        type='button'
-                        variant='ghost'
-                        size='icon-xs'
-                        aria-label={t('database.edit', { name: property.name })}
-                        onClick={() => handlePress(property)}>
-                        <Pencil aria-hidden='true' />
-                    </Button>
+                    <RelatedRows page={stored} propertyId={property.id} ids={relatedIds} />
+                    {isFixed ? null : (
+                        <Button
+                            type='button'
+                            variant='ghost'
+                            size='icon-xs'
+                            aria-label={t('database.edit', { name: property.name })}
+                            onClick={() => handlePress(property)}>
+                            <Pencil aria-hidden='true' />
+                        </Button>
+                    )}
+                </div>
+            )
+        if (isFixed)
+            return (
+                <div className='flex min-h-8 min-w-0 flex-1 items-center px-2.5 py-1.5 text-xs'>
+                    {view ?? <span className='text-muted-foreground'>{t('database.empty')}</span>}
                 </div>
             )
         return (

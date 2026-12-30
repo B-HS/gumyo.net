@@ -21,6 +21,10 @@ const rowsSchema = createApiDataSchema(
     z.object({ items: z.array(z.object({ id: z.string(), values: memoValuesSchema })), nextCursor: z.string().nullable() }),
 )
 const rowSchema = createApiDataSchema(z.object({ values: memoValuesSchema.default({}) }))
+/** The rows that a relation leads to. The values of a row have only the first of them. */
+const relatedSchema = createApiDataSchema(
+    z.object({ count: z.number(), items: z.array(z.object({ id: z.string(), title: z.string() })), nextCursor: z.string().nullable() }),
+)
 const formulaCheckSchema = createApiDataSchema(
     z.object({
         /** `position` counts letters as browsers do. */
@@ -66,6 +70,9 @@ export const databaseApi = {
         clientFetch(createUrl('sources', id), sourceSchema, { method: 'PATCH', body: changes }),
     trashSource: (id: string) => clientFetch(createUrl('sources', id), sourceSchema, { method: 'DELETE' }),
     restoreSource: (id: string) => clientFetch(createUrl('sources', id, '/restore'), sourceSchema, { method: 'POST' }),
+    /** The rows go with it. */
+    moveSource: (id: string, databaseId: string) =>
+        clientFetch(createUrl('sources', id, '/move'), sourceSchema, { method: 'POST', body: { databaseId } }),
     addProperty: (sourceId: string, property: NewProperty) =>
         clientFetch(createUrl('sources', sourceId, '/properties'), sourceSchema, { method: 'POST', body: property }),
     changeProperty: (id: string, changes: PropertyChanges) =>
@@ -108,6 +115,12 @@ export const databaseApi = {
     addCsv: (sourceId: string, piece: { id: string; csv: string }) =>
         clientFetch(createUrl('sources', sourceId, '/csv'), csvReceiptSchema, { method: 'POST', body: piece }),
     readRow: async (pageId: string, signal: AbortSignal) => (await clientFetch(createUrl('pages', pageId), rowSchema, { signal })).values,
+    readRelated: (pageId: string, propertyId: string, cursor: string, signal: AbortSignal) =>
+        clientFetch(
+            createHubUrl(`/api/memo/pages/${encodeURIComponent(pageId)}/values/${encodeURIComponent(propertyId)}`, cursor === '' ? {} : { cursor }),
+            relatedSchema,
+            { signal },
+        ),
     checkFormula: (formula: { sourceId: string; expression: string; pageId: string | null }, signal: AbortSignal) =>
         clientFetch(createHubUrl('/api/memo/formulas/check'), formulaCheckSchema, { method: 'POST', body: formula, signal }),
     /** Makes a database of a table or a list in a text, and leaves a block there that shows it. */

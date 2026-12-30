@@ -1,6 +1,6 @@
 'use client'
 
-import { PencilLine, Plus, Trash2, Undo2 } from 'lucide-react'
+import { FolderInput, PencilLine, Plus, Trash2, Undo2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -19,6 +19,7 @@ import { NameDialog } from '@features/name-dialog/name-dialog'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { MoveSourceDialog } from '@widgets/memo/memo-dialogs/move-source-dialog.client'
 
 type DialogProps = { onOpenChange: (isOpen: boolean) => void }
 
@@ -105,6 +106,7 @@ export const RenameViewDialog: FC<DialogProps & { view: MemoView; name: string }
 /** The tables behind a database. Each has properties and rows of its own, and a view shows one of them. */
 export const SourcesDialog: FC<DialogProps & { database: MemoPage }> = ({ database, onOpenChange }) => {
     const [named, setNamed] = useState<MemoSource | 'new' | null>(null)
+    const [moved, setMoved] = useState<MemoSource | null>(null)
 
     const t = useTranslations('memo')
     const { pages, sources } = useMemoState()
@@ -126,6 +128,18 @@ export const SourcesDialog: FC<DialogProps & { database: MemoPage }> = ({ databa
         onOpenChange(false)
         return true
     }
+
+    if (moved !== null)
+        return (
+            <MoveSourceDialog
+                source={moved}
+                name={getSourceName(moved)}
+                database={database}
+                onOpenChange={(isOpen) => {
+                    if (!isOpen) setMoved(null)
+                }}
+            />
+        )
 
     if (named !== null)
         return (
@@ -166,6 +180,15 @@ export const SourcesDialog: FC<DialogProps & { database: MemoPage }> = ({ databa
                                 aria-label={t('database.sourceRenameOf', { name: getSourceName(source) })}
                                 onClick={() => setNamed(source)}>
                                 <PencilLine aria-hidden='true' />
+                            </Button>
+                            <Button
+                                type='button'
+                                variant='ghost'
+                                size='icon-sm'
+                                disabled={shown.length === 1}
+                                aria-label={t('database.sourceMoveOf', { name: getSourceName(source) })}
+                                onClick={() => setMoved(source)}>
+                                <FolderInput aria-hidden='true' />
                             </Button>
                             <Button
                                 type='button'

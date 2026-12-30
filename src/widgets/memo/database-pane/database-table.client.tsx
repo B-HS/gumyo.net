@@ -72,6 +72,8 @@ type DatabaseTableProps = {
     findColor: (row: MemoPage, propertyId?: string | null) => OptionColor | null
     /** Adds a row that shows up here, and returns its id. */
     onRowCreate: (values?: MemoValueChanges, title?: string) => string
+    /** Opens a new row of the default template. `null` when there is none, so that the title is written in the table. */
+    onRowStart: (() => void) | null
     onRowOpen: (rowId: string) => void
     onRowsChoose: (rowIds: ReadonlySet<string>) => void
     onRowToggle: (rowId: string) => void
@@ -84,7 +86,7 @@ type DatabaseTableProps = {
 
 const CHECKBOX_WIDTH_PX = 36
 const DEFAULT_WIDTH_PX = 160
-const DEFAULT_WIDTHS: Partial<Record<PropertyType, number>> = { title: 260, checkbox: 88, number: 120, date: 150, unique_id: 100 }
+const DEFAULT_WIDTHS: Partial<Record<PropertyType, number>> = { title: 260, checkbox: 88, number: 120, date: 150, unique_id: 100, verification: 200 }
 const HEAD_ROWS = 1
 const HEAD_COLUMNS = 1
 const PASTED_ROWS_LIMIT = 500
@@ -126,6 +128,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     listRowActions,
     findColor,
     onRowCreate,
+    onRowStart,
     onRowOpen,
     onRowsChoose,
     onRowToggle,
@@ -425,6 +428,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     }
 
     const handleAdd = () => {
+        if (onRowStart !== null) return onRowStart()
         const id = onRowCreate()
         const [property] = properties
         if (property === undefined) return

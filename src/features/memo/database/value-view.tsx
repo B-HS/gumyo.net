@@ -10,6 +10,7 @@ import type { MemoValue } from '@entities/memo/database/value.schema'
 import { OPTION_COLOR_CLASS } from '@features/memo/database/option-color.constant'
 import { OptionChip } from '@features/memo/database/option-chip'
 import { RowChip } from '@features/memo/database/row-chip'
+import { VerificationChip } from '@features/memo/database/verification-chip'
 import { PersonChip } from '@features/memo/people/person-chip'
 import { usePersonName } from '@features/memo/people/use-person-name'
 import { useValueText } from '@features/memo/database/use-value-text'
@@ -102,6 +103,7 @@ export const ValueView: FC<ValueViewProps> = ({ property, value, isWrapped = fal
         )
 
     const text = writeValue(property, value)
+    if ('verification' in value) return <VerificationChip verification={value.verification} text={text} />
     if ('date' in value && (value.date.reminder ?? null) !== null)
         return (
             <span className='flex max-w-full min-w-0 items-center gap-1.5'>

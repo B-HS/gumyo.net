@@ -1,5 +1,6 @@
 import type { StoredCalendar } from '@entities/memo/calendar/stored-calendar'
 import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
+import type { HubValues } from '@entities/memo/database/made-values'
 import type { MemoFileInfo } from '@entities/memo/file/file.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
@@ -84,6 +85,9 @@ export type MemoDatabase = {
     /** What was last seen of the calendar. */
     readCalendar: () => Promise<StoredCalendar | null>
     writeCalendar: (calendar: StoredCalendar) => Promise<void>
+    /** What the hub has last worked out for the rows of a source. It goes with the source. */
+    readHubValues: (sourceId: string) => Promise<HubValues | null>
+    writeHubValues: (sourceId: string, values: HubValues) => Promise<void>
     readFile: (id: string) => Promise<StoredFile | null>
     /** The files that the hub does not have yet, the oldest first. */
     listWaitingFileIds: () => Promise<string[]>

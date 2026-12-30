@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { MemoDateFormat, MemoNumberFormat, MemoProperty, MemoPropertyConfig, StatusGroup } from '@entities/memo/database/database.schema'
 import { findOptions, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoDateValue, MemoMade, MemoValue } from '@entities/memo/database/value.schema'
+import { isVerificationOver } from '@entities/memo/database/verification'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -109,6 +110,12 @@ export const useValueText = () => {
         if ('checkbox' in value) return t(value.checkbox ? 'database.checked' : 'database.unchecked')
         if ('date' in value) return writeDate(value.date, property.config.date)
         if ('person' in value) return value.person.map(writePerson).join(LIST_SEPARATOR)
+        if ('verification' in value) {
+            const { until } = value.verification
+            if (until === null) return t('database.verified')
+            const day = writeMoment(until, property.config.date)
+            return t(isVerificationOver(value.verification, today) ? 'database.verifiedOver' : 'database.verifiedUntil', { day })
+        }
         if ('files' in value) return t('database.fileCount', { count: value.files.length })
         if ('relation' in value) return value.relation.map(writePage).join(LIST_SEPARATOR)
         if ('formula' in value) return writeMade(value.formula, property.config)

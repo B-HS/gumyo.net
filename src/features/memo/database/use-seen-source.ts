@@ -2,11 +2,11 @@
 
 import { useQuery } from '@tanstack/react-query'
 import type { MemoSource } from '@entities/memo/database/database.schema'
-import { hubValuesQueryOptions, rowValuesQueryOptions } from '@entities/memo/database/hub-values.query'
+import { hubValuesQueryOptions, keptValuesQueryOptions, rowValuesQueryOptions } from '@entities/memo/database/hub-values.query'
 import { createMadeReader, type HubValues, listHubProperties } from '@entities/memo/database/made-values'
 import type { MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 
 const NO_VALUES: HubValues = new Map()
 
@@ -19,28 +19,39 @@ const useHubState = (source: MemoSource | undefined) => {
     return { pages, sources, propertyIds, version: findLastSeq(pages), isSettled: waitingCount === 0 }
 }
 
+/** The last answers that this device has seen, while the hub has given none yet or cannot be reached. */
+const useKeptValues = (sourceId: string, isNeeded: boolean) => {
+    const { hubValues } = useMemoStore()
+    const { data } = useQuery({ ...keptValuesQueryOptions(sourceId, hubValues.read), enabled: isNeeded })
+    return isNeeded ? (data ?? NO_VALUES) : NO_VALUES
+}
+
 /** A source and its rows with what rollups and formulas come to. While the hub works something out again, the last answer stays. */
 export const useSeenSource = (source: MemoSource | undefined, rows: readonly MemoPage[]) => {
     const { pages, sources, propertyIds, version, isSettled } = useHubState(source)
-    const { data = NO_VALUES } = useQuery({
-        ...hubValuesQueryOptions(source?.id ?? '', propertyIds, version),
+    const { hubValues } = useMemoStore()
+    const { data } = useQuery({
+        ...hubValuesQueryOptions(source?.id ?? '', propertyIds, version, hubValues.update),
         enabled: propertyIds.length > 0 && isSettled,
         placeholderData: (former) => former,
     })
+    const kept = useKeptValues(source?.id ?? '', propertyIds.length > 0 && data === undefined)
     if (source === undefined) return { source, rows }
 
-    const reader = createMadeReader(pages, sources, data)
+    const reader = createMadeReader(pages, sources, data ?? kept)
     return { source: reader.seeSource(source), rows: rows.map((page) => reader.fillRow(source, page)) }
 }
 
 /** The same for one row that is open by itself. */
 export const useSeenRow = (source: MemoSource, page: MemoPage) => {
     const { pages, sources, propertyIds, version, isSettled } = useHubState(source)
+    const { hubValues } = useMemoStore()
     const { data } = useQuery({
-        ...rowValuesQueryOptions(page.id, version),
+        ...rowValuesQueryOptions(source.id, page.id, version, hubValues.update),
         enabled: propertyIds.length > 0 && isSettled,
         placeholderData: (former) => former,
     })
-    const reader = createMadeReader(pages, sources, data === undefined ? NO_VALUES : new Map([[page.id, data]]))
+    const kept = useKeptValues(source.id, propertyIds.length > 0 && data === undefined)
+    const reader = createMadeReader(pages, sources, data === undefined ? kept : new Map([[page.id, data]]))
     return { source: reader.seeSource(source), page: reader.fillRow(source, page) }
 }

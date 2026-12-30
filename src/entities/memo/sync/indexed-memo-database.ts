@@ -1,5 +1,6 @@
 import type { StoredCalendar } from '@entities/memo/calendar/stored-calendar'
 import type { MemoSource, MemoView } from '@entities/memo/database/database.schema'
+import type { HubValues } from '@entities/memo/database/made-values'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type StoredBody, type StoredFile } from '@entities/memo/sync/memo-database'
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
@@ -41,6 +42,8 @@ const waitUntilDone = (transaction: IDBTransaction) =>
         transaction.onerror = () => reject(transaction.error)
         transaction.onabort = () => reject(transaction.error)
     })
+
+const createHubValuesKey = (sourceId: string) => `hub-values:${sourceId}`
 
 const createStores = (database: IDBDatabase) => {
     const names = [...database.objectStoreNames]
@@ -86,7 +89,10 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
     ) => {
         sources.forEach((source) => transaction.objectStore(STORE.SOURCES).put(source))
         views.forEach((view) => transaction.objectStore(STORE.VIEWS).put(view))
-        deletedSourceIds.forEach((id) => transaction.objectStore(STORE.SOURCES).delete(id))
+        deletedSourceIds.forEach((id) => {
+            transaction.objectStore(STORE.SOURCES).delete(id)
+            transaction.objectStore(STORE.META).delete(createHubValuesKey(id))
+        })
         deletedViewIds.forEach((id) => transaction.objectStore(STORE.VIEWS).delete(id))
     }
 
@@ -118,7 +124,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             await waitUntilDone(transaction)
         },
         commitStructure: async (structure) => {
-            const transaction = database.transaction([STORE.SOURCES, STORE.VIEWS], 'readwrite')
+            const transaction = database.transaction([STORE.SOURCES, STORE.VIEWS, STORE.META], 'readwrite')
             writeStructure(transaction, structure)
             await waitUntilDone(transaction)
         },
@@ -184,6 +190,16 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         writeCalendar: async (calendar) => {
             const transaction = database.transaction(STORE.META, 'readwrite')
             transaction.objectStore(STORE.META).put(calendar, CALENDAR_KEY)
+            await waitUntilDone(transaction)
+        },
+        readHubValues: async (sourceId) => {
+            const store = database.transaction(STORE.META).objectStore(STORE.META)
+            const request: IDBRequest<HubValues | undefined> = store.get(createHubValuesKey(sourceId))
+            return (await toPromise(request)) ?? null
+        },
+        writeHubValues: async (sourceId, values) => {
+            const transaction = database.transaction(STORE.META, 'readwrite')
+            transaction.objectStore(STORE.META).put(values, createHubValuesKey(sourceId))
             await waitUntilDone(transaction)
         },
         readFile: async (id) => {

@@ -48,8 +48,12 @@ type ViewContentProps = {
     chosenRowIds: ReadonlySet<string>
     getRowHref: (rowId: string) => string
     listRowActions: (row: MemoPage) => readonly MemoAction[]
+    /** Whether new rows begin with more than their properties. */
+    hasDefaultTemplate: boolean
     /** Adds a row that shows up in the view, and returns its id. */
     onRowCreate: (values?: MemoValueChanges, title?: string) => string
+    /** Opens a new row that begins as the source says. */
+    onRowStart: (values?: MemoValueChanges) => void
     onRowOpen: (rowId: string) => void
     onRowsChoose: (rowIds: ReadonlySet<string>) => void
     onFilter: (propertyId: string) => void
@@ -82,7 +86,9 @@ export const ViewContent: FC<ViewContentProps> = ({
     chosenRowIds,
     getRowHref,
     listRowActions,
+    hasDefaultTemplate,
     onRowCreate,
+    onRowStart,
     onRowOpen,
     onRowsChoose,
     onFilter,
@@ -158,6 +164,7 @@ export const ViewContent: FC<ViewContentProps> = ({
                 listRowActions={listRowActions}
                 findColor={findColor}
                 onRowCreate={(own, title) => onRowCreate({ ...values, ...own }, title)}
+                onRowStart={hasDefaultTemplate ? () => onRowStart(values) : null}
                 onRowOpen={onRowOpen}
                 onRowsChoose={onRowsChoose}
                 onRowToggle={toggle}
@@ -180,7 +187,7 @@ export const ViewContent: FC<ViewContentProps> = ({
                     count={rows.length}
                     isOpen={isOpen}
                     onToggle={() => setFolded(isOpen ? [...folded, key] : folded.filter((other) => other !== key))}
-                    onCreate={isReadOnly || values === undefined ? null : () => onRowOpen(onRowCreate(values))}
+                    onCreate={isReadOnly || values === undefined ? null : () => onRowStart(values)}
                 />
             )
         return { head, isOpen }
@@ -211,7 +218,7 @@ export const ViewContent: FC<ViewContentProps> = ({
                     hasTitles={view.config.hasTable !== false}
                 />
             )
-        const create = (day: string) => onRowOpen(onRowCreate({ [dates.start.id]: { date: { from: day, to: null, timeZone: null } } }))
+        const create = (day: string) => onRowStart({ [dates.start.id]: { date: { from: day, to: null, timeZone: null } } })
         return <DatabaseCalendar {...parts} onRowCreate={!isReadOnly && canMoveBars(dates) ? create : null} />
     }
 
@@ -233,7 +240,7 @@ export const ViewContent: FC<ViewContentProps> = ({
                     getRowHref={getRowHref}
                     listRowActions={listRowActions}
                     findColor={findColor}
-                    onRowCreate={(key) => onRowOpen(onRowCreate(createValues(key)))}
+                    onRowCreate={(key) => onRowStart(createValues(key))}
                 />
             )
         }
