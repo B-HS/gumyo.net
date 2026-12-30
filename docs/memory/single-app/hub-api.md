@@ -684,15 +684,6 @@
 - `kind` 는 본인용 목록과 같은 규칙으로 정한다. 폴더의 `path` 는 그 폴더 자신으로 끝나고, 폴더마다 조회하지 않고 한 번에 구한다.
 - 파일 목록에는 끝나지 않은 업로드도 모두 나온다. 폴더의 개수와 용량도 그것을 센다. 그래서 본인이 보는 수보다 클 수 있다.
 
-### 예전 파일의 새 주소
-
-- 주소: `POST /api/drive/admin/files/move`, `GET /api/drive/admin/files/addresses`
-- 권한: `drive:write`, `drive:read` (admin)
-- 입력: 없음
-- 출력: 옮기기는 `{ listed, moved, missing, left }`. 목록은 `{ addresses: [{ place, id, title, table, column, old, new, state }] }`. `place` 는 `post`, `postDraft`, `message`, `comment`, `profile`, `state` 는 `moved`(새 키가 있다), `renamed`(도메인만 다르다), `unknown`(아는 파일이 아니다. `new` 가 `null` 이다)이다
-- 옮기기는 40초까지 하고 답한다. `moved` 가 0 이 될 때까지 다시 부른다. 저장소에 없는 그림은 `missing` 에 그 키가 오고 `left` 에 계속 든다.
-- 예전 주소는 그대로 열린다. 화면(`/admin/drive/addresses`)은 목록을 JSON 파일로 받게 한다. 그 파일로 글을 고친다.
-
 ## 메일
 
 ### 메일 계정의 연결 정보

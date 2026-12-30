@@ -41,7 +41,6 @@ export const CONSOLE_QUERY_KEY = {
     DRIVE_ASSETS: createResourceKey('drive-assets'),
     DRIVE_FOLDERS: createResourceKey('drive-folders'),
     DRIVE_MOVES: createResourceKey('drive-moves'),
-    DRIVE_ADDRESSES: createResourceKey('drive-addresses'),
     AI_CONNECTIONS: createResourceKey('ai-connections'),
     AI_SESSIONS: createResourceKey('ai-sessions'),
     AI_PROMPTS: createResourceKey('ai-prompts'),
