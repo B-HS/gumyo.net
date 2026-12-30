@@ -9,6 +9,7 @@ export const CODE_LANGUAGES = [
     { id: 'diff', label: 'Diff' },
     { id: 'dockerfile', label: 'Dockerfile' },
     { id: 'go', label: 'Go' },
+    { id: 'graph', label: 'Graph' },
     { id: 'graphql', label: 'GraphQL' },
     { id: 'xml', label: 'HTML, XML' },
     { id: 'java', label: 'Java' },
@@ -71,6 +72,8 @@ const ALIASES: Readonly<Record<string, CodeLanguage>> = {
 }
 
 export const MERMAID: CodeLanguage = 'mermaid'
+/** Formulas, one in each line. The hub keeps them as a code, like any other. */
+export const GRAPH: CodeLanguage = 'graph'
 
 /** The language of a block of code. `null` for plain text, and for one that the app has no colors for. */
 export const readCodeLanguage = (value: unknown): CodeLanguage | null => {

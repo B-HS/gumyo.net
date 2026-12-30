@@ -7,12 +7,14 @@ import dynamic from 'next/dynamic'
 import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
-import { CODE_LANGUAGES, MERMAID, readCodeLanguage } from '@entities/memo/body/code-language'
+import { CODE_LANGUAGES, GRAPH, MERMAID, readCodeLanguage } from '@entities/memo/body/code-language'
 import { CaptionField } from '@features/memo/attachment/caption-field'
 import { copyText } from '@shared/lib/copy-text'
 import { OptionSelect } from '@shared/ui/option-select'
 
 const DiagramView = dynamic(() => import('@features/memo/code/diagram-view').then((module) => module.DiagramView))
+
+const GraphView = dynamic(() => import('@features/memo/graph/graph-view').then((module) => module.GraphView))
 
 const PLAIN = 'plain'
 const BUTTON_CLASS = 'size-7 rounded-none text-muted-foreground aria-pressed:text-foreground'
@@ -25,7 +27,7 @@ export const CodeBlock: FC<NodeViewProps> = ({ node: { attrs, textContent }, edi
     const t = useTranslations('memo')
     const language = readCodeLanguage(attrs.language)
     const written = typeof attrs.language === 'string' ? attrs.language : ''
-    const isDiagram = language === MERMAID
+    const isDiagram = language === MERMAID || language === GRAPH
     const isWrapped = attrs.isWrapped === true
     const caption = typeof attrs.caption === 'string' ? attrs.caption : ''
     const isEditable = editor.isEditable
@@ -98,7 +100,7 @@ export const CodeBlock: FC<NodeViewProps> = ({ node: { attrs, textContent }, edi
             </pre>
             {isDiagram ? (
                 <div contentEditable={false} className={cn(!isCodeHidden && 'border-t border-border')}>
-                    <DiagramView code={textContent} />
+                    {language === GRAPH ? <GraphView code={textContent} /> : <DiagramView code={textContent} />}
                 </div>
             ) : null}
             {caption === '' && !isCaptionOpen ? null : (
