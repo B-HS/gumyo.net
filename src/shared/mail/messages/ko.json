@@ -157,6 +157,7 @@
         "composeHint": "새 메일 작성",
         "markRead": "읽음으로 표시",
         "markUnread": "읽지 않음으로 표시",
+        "sendToMemo": "메모로 보내기",
         "markAsUnread": "안읽음",
         "moveToFolder": "폴더로 이동",
         "moveToSpam": "스팸으로 이동",

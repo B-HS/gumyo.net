@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps } from 'react'
+import { sessionQueryOptions } from '@entities/auth/session.query'
 import type { MailboxFolder, MailboxMessageDetail } from '@entities/mailbox/mailbox.schema'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createMailboxFolder, createMailboxMessageDetail } from '@tests/support/mail/create-mailbox-data'
-import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
+import { createMailQueryClient, createMailWrapper } from '@tests/support/mail/mail-wrapper'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
 const { showSuccess } = setUpFakeToast()
@@ -46,8 +47,8 @@ const listActions = () =>
 const countReads = (id: number) => calls.filter(({ method, path }) => method === 'GET' && path === `${MESSAGES_PATH}/${id}`).length
 const clickButton = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 
-const renderDetail = (changes: Partial<DetailProps> = {}) => {
-    const Wrapper = createMailWrapper()
+const renderDetail = (changes: Partial<DetailProps> = {}, queryClient = createMailQueryClient()) => {
+    const Wrapper = createMailWrapper(queryClient)
     const handlers = { onReply: mock(), onForward: mock(), onDeleted: mock(), onReplyTargetChange: mock() }
     const createView = (viewChanges: Partial<DetailProps> = {}) => (
         <Wrapper>
@@ -363,4 +364,17 @@ describe('대화', () => {
         await screen.findByText('Body 5')
         expect(onReplyTargetChange.mock.calls.at(-1)).toEqual([null])
     })
+})
+
+test('메모 앱을 쓰는 사람은 메일을 메모로 보낸다', async () => {
+    const queryClient = createMailQueryClient()
+    queryClient.setQueryData(sessionQueryOptions().queryKey, {
+        user: { id: 'u1', name: '김하늘', email: 'sky@example.com', image: null, role: 'admin' },
+        permissions: {},
+    })
+    renderDetail({}, queryClient)
+    await selectMenu('Send to Memo')
+
+    expect(await screen.findByRole('dialog', { name: 'Send to Memo' })).toBeDefined()
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Title' }).value).toBe('Hello')
 })

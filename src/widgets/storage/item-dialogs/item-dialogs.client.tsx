@@ -4,6 +4,7 @@ import { type FC, useState } from 'react'
 import { useStorageStore } from '@features/storage/store/storage-store'
 import { CreateFolderDialog } from '@widgets/storage/item-dialogs/create-folder-dialog.client'
 import { DeleteDialog } from '@widgets/storage/item-dialogs/delete-dialog.client'
+import { MemoDialog } from '@widgets/storage/item-dialogs/memo-dialog.client'
 import { MoveDialog } from '@widgets/storage/item-dialogs/move-dialog.client'
 import { RenameDialog } from '@widgets/storage/item-dialogs/rename-dialog.client'
 
@@ -24,5 +25,6 @@ export const ItemDialogs: FC<ItemDialogsProps> = ({ userId }) => {
     if (dialog?.kind === 'rename') return <RenameDialog {...props} dialog={dialog} />
     if (dialog?.kind === 'move') return <MoveDialog {...props} dialog={dialog} />
     if (dialog?.kind === 'delete') return <DeleteDialog {...props} dialog={dialog} />
+    if (dialog?.kind === 'memo') return <MemoDialog {...props} dialog={dialog} />
     return null
 }

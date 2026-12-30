@@ -5,11 +5,12 @@ import {
     CirclePlay,
     ArchiveRestore,
     Bookmark,
-    CalendarPlus,
     Copy,
     Download,
     Globe,
     History,
+    Link2,
+    Newspaper,
     Printer,
     FolderInput,
     FolderPlus,
@@ -30,6 +31,7 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
+import { useViewer } from '@entities/auth/session.query'
 import { canEdit, canLeavePlace, canShare, canTakePages, isInvitedPage } from '@entities/memo/access/page-rights'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isNotesFolder, isOwn } from '@entities/memo/page/page-tree'
@@ -52,6 +54,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     } = useMemoState()
     const { findObstacle } = useLockCommands()
     const { copyMarkdown, downloadMarkdown } = useMemoExport()
+    const canWriteBlog = useViewer().status === 'admin'
 
     const createFavoriteAction = (page: MemoPage): MemoAction => {
         const isFavorite = page.favoritePosition !== null
@@ -164,11 +167,24 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     }
 
     const createConnectAction = (page: MemoPage): MemoAction => ({
-        key: 'connect-event',
-        label: t('connection.event'),
-        icon: <CalendarPlus />,
-        onSelect: () => onDialogOpen({ type: 'connect-event', page }),
+        key: 'connect',
+        label: t('connection.add'),
+        icon: <Link2 />,
+        onSelect: () => onDialogOpen({ type: 'connect', page }),
     })
+
+    /** Only those who write the blog can. */
+    const listBlogActions = (page: MemoPage): readonly MemoAction[] =>
+        canWriteBlog
+            ? [
+                  {
+                      key: 'blog-draft',
+                      label: t('connection.blog'),
+                      icon: <Newspaper />,
+                      onSelect: () => onDialogOpen({ type: 'blog-draft', page }),
+                  },
+              ]
+            : []
 
     /** Everything that can be done with the memo that is open. */
     const listBodyActions = (page: MemoPage, view: MemoListView): readonly MemoAction[] => {
@@ -185,7 +201,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         return [
             ...staying,
             createConnectAction(page),
-            ...(isOwn(page) ? [createPublishAction(page), createLockAction(page)] : []),
+            ...(isOwn(page) ? [createPublishAction(page), ...listBlogActions(page), createLockAction(page)] : []),
             ...(canEdit(page)
                 ? [
                       {

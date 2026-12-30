@@ -240,8 +240,8 @@ describe('일정과 메모 잇기', () => {
     test('메모에서 일정을 찾아 잇고 끊는다', async () => {
         const hub = await start('/app/p/plan?in=notes')
         await openMenu(await screen.findByRole('button', { name: '더 보기' }, PATIENCE))
-        await press(await screen.findByRole('menuitem', { name: '일정 잇기' }))
-        const dialog = await screen.findByRole('dialog', { name: '일정 잇기' }, PATIENCE)
+        await press(await screen.findByRole('menuitem', { name: '일정, 메일, 파일 잇기' }))
+        const dialog = await screen.findByRole('dialog', { name: '일정, 메일, 파일 잇기' }, PATIENCE)
         fireEvent.change(await within(dialog).findByRole('searchbox', { name: '일정 찾기' }, PATIENCE), { target: { value: '제주' } })
         await press(await within(dialog).findByRole('button', { name: /제주/ }, PATIENCE))
         const connected = await screen.findByRole('region', { name: '이은 것' }, PATIENCE)

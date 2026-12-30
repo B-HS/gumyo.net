@@ -15,6 +15,7 @@ import { PageBar } from '@shared/ui/page-bar'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Timestamp } from '@shared/ui/timestamp'
+import { ArticleMemoButton } from '@widgets/trender/article-memo-button/article-memo-button.client'
 import { ArticleViewedMark } from '@widgets/trender/article-viewed-mark/article-viewed-mark.client'
 import { BookmarkToggle } from '@widgets/trender/bookmark-toggle/bookmark-toggle.client'
 import { RefreshButton } from '@widgets/trender/refresh-button/refresh-button.client'
@@ -52,6 +53,7 @@ const ArticlePage = async ({ params }: ArticlePageProps) => {
                         <>
                             <RefreshButton target={{ type: 'articles', id: article.id }} />
                             <BookmarkToggle target={{ type: 'article', id: article.id }} markTargets={{ articleIds: [article.id] }} />
+                            <ArticleMemoButton article={article} />
                             <BarButton
                                 label='원문 보기'
                                 aria-label='원문 보기 (새 탭에서 열림)'

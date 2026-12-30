@@ -3,6 +3,7 @@
 import { type FC, type ReactElement, useState } from 'react'
 import type { DriveItem } from '@entities/drive/drive.type'
 import { getItemId, isImageAsset } from '@entities/drive/drive.util'
+import { useCanUseMemo } from '@features/memo-clip/use-can-use-memo'
 import { ItemMenu } from '@features/storage/item-menu/item-menu'
 import { type DrivePlace, selectFolderView, useStorageStore } from '@features/storage/store/storage-store'
 import { useDownloadItems } from '@widgets/storage/workspace-data/use-download-items'
@@ -20,6 +21,8 @@ export const DriveItemMenu: FC<DriveItemMenuProps> = ({ userId, item, place = 'c
     const downloadItems = useDownloadItems(userId)
     const openDialog = useStorageStore((state) => state.openDialog)
     const updateFolderView = useStorageStore((state) => state.updateFolderView)
+
+    const canUseMemo = useCanUseMemo()
 
     const targets = selectedTargets.length > 1 ? selectedTargets : [item]
     const [target] = targets
@@ -48,6 +51,9 @@ export const DriveItemMenu: FC<DriveItemMenuProps> = ({ userId, item, place = 'c
                 isSingle && target.kind === 'asset' && isImageAsset(target)
                     ? () => openDialog({ kind: 'preview', asset: target.data, place })
                     : undefined
+            }
+            onSendToMemo={
+                canUseMemo && isSingle && target.kind === 'asset' ? () => openDialog({ kind: 'memo', asset: target.data, place }) : undefined
             }
             onMove={() => openDialog({ kind: 'move', items: targets, place })}
             onDelete={() => openDialog({ kind: 'delete', items: targets, place })}>

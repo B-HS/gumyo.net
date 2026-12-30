@@ -140,6 +140,7 @@
     "nextPageLabel": "次のページ",
     "pageNumberLabel": "{page}ページ",
     "move": "移動",
+    "sendToMemo": "メモに送る",
     "moveTitle": "フォルダへ移動",
     "moveDescription": "{count, plural, =1 {「{name}」の移動先を選んでください。} other {{count}件の移動先を選んでください。}}",
     "moveFolderList": "移動先のフォルダ",

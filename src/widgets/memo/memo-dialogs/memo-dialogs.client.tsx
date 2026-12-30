@@ -33,7 +33,7 @@ import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDia
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
-import { ConnectEventDialog, ConnectMemoDialog } from '@widgets/memo/memo-dialogs/connection-dialogs.client'
+import { ConnectDialog, ConnectMemoDialog } from '@widgets/memo/memo-dialogs/connection-dialogs.client'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
 import { ViewColorsDialog } from '@widgets/memo/memo-dialogs/view-colors-dialog.client'
 import {
@@ -64,6 +64,8 @@ const NewEventDialog = dynamic(() => loadEventDialogs().then((module) => module.
 const EventDialog = dynamic(() => loadEventDialogs().then((module) => module.EventDialog))
 const MoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module.MoveEventDialog))
 const RemoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module.RemoveEventDialog))
+const StoredFileDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/stored-file-dialog.client')).StoredFileDialog)
+const BlogDraftDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/blog-draft-dialog.client')).BlogDraftDialog)
 
 const getMoveTitleKey = (page: MemoPage) => {
     if (isDatabase(page)) return 'database.moveTitle' as const
@@ -98,8 +100,9 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'move-event') return <MoveEventDialog event={dialog.event} changes={dialog.changes} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-event') return <RemoveEventDialog event={dialog.event} onOpenChange={handleOpenChange} />
     if (dialog.type === 'connect-memo') return <ConnectMemoDialog event={dialog.event} onOpenChange={handleOpenChange} />
-    if (dialog.type === 'connect-event')
-        return <ConnectEventDialog page={dialog.page} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
+    if (dialog.type === 'connect') return <ConnectDialog page={dialog.page} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
+    if (dialog.type === 'stored-file') return <StoredFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'blog-draft') return <BlogDraftDialog page={dialog.page} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'lock') return <LockDialog page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-lock') return <RemoveLockDialog page={dialog.page} onOpenChange={handleOpenChange} />

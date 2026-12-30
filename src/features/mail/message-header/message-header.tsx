@@ -33,6 +33,7 @@ export const MessageHeader: FC<MessageHeaderProps> = ({
     onArchive,
     onMoveToSpam,
     onMove,
+    onSendToMemo,
     moveTargets,
 }) => {
     const t = useTranslations('mail')
@@ -101,6 +102,7 @@ export const MessageHeader: FC<MessageHeaderProps> = ({
                                 onArchive={onArchive}
                                 onMoveToSpam={onMoveToSpam}
                                 onMove={onMove}
+                                onSendToMemo={onSendToMemo}
                                 moveTargets={moveTargets}
                             />
                         </DropdownMenuContent>

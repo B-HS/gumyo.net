@@ -31,6 +31,7 @@ export const MessageActionCells: FC<MessageActionCellsProps> = ({
     onArchive,
     onMoveToSpam,
     onMove,
+    onSendToMemo,
     moveTargets,
 }) => {
     const t = useTranslations()
@@ -101,6 +102,7 @@ export const MessageActionCells: FC<MessageActionCellsProps> = ({
                             onArchive={onArchive}
                             onMoveToSpam={onMoveToSpam}
                             onMove={onMove}
+                            onSendToMemo={onSendToMemo}
                             moveTargets={moveTargets}
                         />
                     </DropdownMenuContent>

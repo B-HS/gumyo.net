@@ -17,6 +17,7 @@ import { ThreadRow } from '@features/mail/thread-row/thread-row'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { useMessageActions } from '@widgets/mail/message-detail/use-message-actions'
+import { useSendToMemo } from '@widgets/mail/message-detail/use-send-to-memo'
 
 export type ThreadMessageProps = {
     message: MailboxMessage
@@ -46,6 +47,7 @@ export const ThreadMessage: FC<ThreadMessageProps> = ({
     const { data: detail, isError, isFetching, refetch } = useQuery(mailboxMessageQueryOptions(isExpanded ? message.id : undefined))
     const markRead = useMarkMessagesRead()
     const messageActions = useMessageActions(message)
+    const { onSendToMemo, memoDialog } = useSendToMemo(message)
     const lastItemClass = isLast ? 'border-b-0' : undefined
     const openedId = detail?.id
 
@@ -68,6 +70,7 @@ export const ThreadMessage: FC<ThreadMessageProps> = ({
                         onDelete={() => onDelete(detail.id)}
                         onStar={() => onStar(detail.id, detail.isStarred)}
                         onCollapse={onCollapse}
+                        onSendToMemo={onSendToMemo}
                         {...messageActions}
                     />
                     <MessageBody
@@ -109,6 +112,7 @@ export const ThreadMessage: FC<ThreadMessageProps> = ({
                     {renderContent()}
                 </CollapsibleContent>
             </Collapsible>
+            {memoDialog}
         </div>
     )
 }

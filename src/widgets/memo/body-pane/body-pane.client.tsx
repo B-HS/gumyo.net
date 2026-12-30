@@ -13,8 +13,8 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
 import { isOwn, listWayUp } from '@entities/memo/page/page-tree'
 import { ShareNotice } from '@features/memo/access/share-notice'
-import { PageConnections } from '@features/memo/calendar/page-connections'
 import { type QuotedPart, showQuotedPart } from '@features/memo/ask/quoted-part'
+import { PageConnections } from '@features/memo/connection/page-connections'
 import { readPressedThread } from '@features/memo/comment/thread-element'
 import type { MarkedThreads } from '@features/memo/comment/thread-marks'
 import { hasComments } from '@features/memo/comment/use-threads'
@@ -359,7 +359,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         />
                     </PeopleProvider>
                 )}
-                {isTrashed ? null : <PageConnections page={page} />}
+                {isTrashed ? null : <PageConnections page={page} onFileOpen={(file) => onDialogOpen({ type: 'stored-file', file })} />}
                 <EmbeddedDatabaseContext value={(place) => <EmbeddedDatabase {...place} key={place.blockId} onDialogOpen={onDialogOpen} />}>
                     <MemoBody
                         key={`${page.id}:${isLocked}`}

@@ -6,7 +6,7 @@ import type { CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.typ
 import type { CalendarItem } from '@entities/memo/calendar/calendar-items'
 import { type BarChange, canMoveBars, changeBar, createBarValues } from '@entities/memo/database/row-bars'
 import { canEdit } from '@entities/memo/access/page-rights'
-import { useConnectionCommands } from '@features/memo/calendar/use-connection-commands'
+import { useConnectionCommands } from '@features/memo/connection/use-connection-commands'
 import { useEventCommands } from '@features/memo/calendar/use-event-commands'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { openHref } from '@features/memo/memo-link/open-href'

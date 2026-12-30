@@ -1,6 +1,6 @@
 'use client'
 
-import { Download, Eye, FolderInput, Pencil, Trash2 } from 'lucide-react'
+import { Download, Eye, FolderInput, NotebookPen, Pencil, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { ComponentProps, FC, ReactElement } from 'react'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@sharpening/core/components/context-menu'
@@ -11,12 +11,23 @@ type ItemMenuProps = Pick<ComponentProps<typeof ContextMenu>, 'onOpenChange'> &
         onRename?: () => void
         onDownload?: () => void
         onPreview?: () => void
+        onSendToMemo?: () => void
         onMove: () => void
         onDelete: () => void
     }
 
 /** Adds the menu of a right press or a long press to a file or a folder. An action without its function is left out. */
-export const ItemMenu: FC<ItemMenuProps> = ({ children, onRename, onDownload, onPreview, onMove, onDelete, onOpenChange, onCloseAutoFocus }) => {
+export const ItemMenu: FC<ItemMenuProps> = ({
+    children,
+    onRename,
+    onDownload,
+    onPreview,
+    onSendToMemo,
+    onMove,
+    onDelete,
+    onOpenChange,
+    onCloseAutoFocus,
+}) => {
     const t = useTranslations()
 
     return (
@@ -47,6 +58,12 @@ export const ItemMenu: FC<ItemMenuProps> = ({ children, onRename, onDownload, on
                     <FolderInput aria-hidden='true' />
                     {t('move')}
                 </ContextMenuItem>
+                {onSendToMemo ? (
+                    <ContextMenuItem onSelect={onSendToMemo}>
+                        <NotebookPen aria-hidden='true' />
+                        {t('sendToMemo')}
+                    </ContextMenuItem>
+                ) : null}
                 <ContextMenuSeparator />
                 <ContextMenuItem className='text-destructive focus:text-destructive' onSelect={onDelete}>
                     <Trash2 aria-hidden='true' />

@@ -140,6 +140,7 @@
     "nextPageLabel": "Next page",
     "pageNumberLabel": "Page {page}",
     "move": "Move",
+    "sendToMemo": "Send to Memo",
     "moveTitle": "Move to folder",
     "moveDescription": "{count, plural, =1 {Choose a folder for “{name}”.} other {Choose a folder for {count} items.}}",
     "moveFolderList": "Destination folder",
