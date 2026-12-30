@@ -39,6 +39,10 @@ export type MemoDialog =
     | { type: 'automation'; page: MemoPage; automation: Automation | null; sourceId: string | null; isFromList: boolean }
     | { type: 'import-csv'; source: MemoSource }
     | { type: 'row-links'; source: MemoSource }
+    | { type: 'page-layout'; source: MemoSource }
+    /** `source` is the one of the tasks. */
+    | { type: 'new-sprint'; source: MemoSource }
+    | { type: 'finish-sprint'; source: MemoSource }
     /** With `page` the new event is connected to that memo. */
     | { type: 'new-event'; day: string; page: MemoPage | null }
     | { type: 'event'; event: CalendarOccurrence }
