@@ -4,10 +4,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { FileUser } from 'lucide-react'
 import { type FC, useState } from 'react'
 import type { z } from 'zod'
-import { deleteAnyResumeAction } from '@entities/gumyo/resume-document/resume-document.action'
 import { resumeListQueryOptions } from '@entities/gumyo/resume-document/resume-document.query'
 import type { AnyResumeSummary } from '@entities/gumyo/resume-document/resume-document.schema'
-import { RESUME_ERROR_CODE, RESUME_TYPES } from '@entities/japanese-resume/own-resume.schema'
+import { RESUME_TYPES } from '@entities/japanese-resume/own-resume.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
@@ -21,15 +20,11 @@ import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.con
 import { RESUME_VISIBILITY_LABEL } from '@features/gumyo/resume-label/resume-visibility-label.constant'
 import { createResumeTitleColumn, RESUME_COLUMN } from '@features/gumyo/resume-table/resume-columns'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { callServerAction } from '@shared/api/action-result'
-import { isApiError, isNotFoundError } from '@shared/api/api-error'
-import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
-import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { createDetailHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
-import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
+import { AdminResumeDeleteDialog } from '@widgets/gumyo/resume-list/admin-resume-delete-dialog.client'
 import type { adminResumeListSchema } from '@widgets/gumyo/resume-list/resume-list-query'
 import { ResumeVisibilitySwitch } from '@widgets/gumyo/resume-list/resume-visibility-switch.client'
 import { useUserCondition } from '@widgets/gumyo/user-filter/use-user-condition'
@@ -53,9 +48,6 @@ const VISIBILITY_OPTIONS = [
     { value: 'true', label: RESUME_VISIBILITY_LABEL.PUBLIC },
     { value: 'false', label: RESUME_VISIBILITY_LABEL.PRIVATE },
 ]
-const DELETE_ERROR_MESSAGE = { [RESUME_ERROR_CODE.SHOWN_ON_SITE]: '그 사이에 사이트에 표시되었습니다. 다시 확인하세요.' }
-
-const isShownOnSiteError = (error: unknown) => isApiError(error) && error.code === RESUME_ERROR_CODE.SHOWN_ON_SITE
 
 const getConditions = ({ type, isPublic }: AdminResumeListProps['query']): readonly ListCondition[] => [
     ...(type ? [{ name: '종류', value: RESUME_TYPE_LABEL[type], params: ['type'] }] : []),
@@ -77,12 +69,6 @@ export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, can
         canOpenUsers,
         firstEmail: firstRow?.userEmail,
     })
-    const { mutateAsync: remove } = useConsoleMutation({
-        mutationFn: ({ id, type, isShownOnSite }: AnyResumeSummary) => callServerAction(() => deleteAnyResumeAction(id, type, isShownOnSite)),
-        invalidate: [CONSOLE_QUERY_KEY.RESUMES.ALL],
-        successMessage: '이력서를 삭제했습니다.',
-        toErrorMessage: (error) => getConsoleErrorMessage(error, '이력서를 삭제하지 못했습니다.', DELETE_ERROR_MESSAGE),
-    })
 
     const listSearch = createListSearch(query)
 
@@ -91,19 +77,8 @@ export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, can
         setIsDeleteOpen(true)
     }
 
-    const handleDelete = async () => {
-        if (deleteTarget === null) return true
-
-        try {
-            await remove(deleteTarget)
-            return true
-        } catch (error) {
-            if (isShownOnSiteError(error)) {
-                setDeleteTarget({ ...deleteTarget, isShownOnSite: true })
-                void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL })
-            }
-            return isNotFoundError(error)
-        }
+    const handleDeleted = () => {
+        void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL })
     }
 
     const handleDeleteCloseFocus = (event: Event) => returnFocusToRow(event, deleteTarget?.id)
@@ -161,18 +136,11 @@ export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, can
                     />
                 </div>
             </ConsolePage>
-            <ConfirmDialog
+            <AdminResumeDeleteDialog
+                resume={deleteTarget}
                 open={isDeleteOpen}
                 onOpenChange={setIsDeleteOpen}
-                title={`'${deleteTarget?.title ?? ''}' 이력서를 삭제할까요?`}
-                description={
-                    deleteTarget?.isShownOnSite
-                        ? '사이트에 표시 중인 이력서입니다. 지우면 이력서 사이트의 내용이 바뀝니다. 되돌릴 수 없습니다.'
-                        : `${deleteTarget?.userEmail ?? '사용자'}의 이력서입니다. 내용이 사라지고 되돌릴 수 없습니다.`
-                }
-                cancelLabel='취소'
-                confirmLabel='삭제'
-                onConfirm={handleDelete}
+                onDeleted={handleDeleted}
                 onCloseAutoFocus={handleDeleteCloseFocus}
             />
         </>

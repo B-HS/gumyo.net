@@ -3,9 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { type FC, useState } from 'react'
-import { deleteAnyResumeAction } from '@entities/gumyo/resume-document/resume-document.action'
 import { resumeQueryOptions } from '@entities/gumyo/resume-document/resume-document.query'
-import { RESUME_ERROR_CODE } from '@entities/japanese-resume/own-resume.schema'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { EditorLayout } from '@features/gumyo/editor-detail/editor-layout'
 import { JsonEditor } from '@features/gumyo/json-editor/json-editor.client'
@@ -16,19 +14,16 @@ import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.con
 import { ShownOnSiteBadge } from '@features/gumyo/resume-label/shown-on-site-badge'
 import { RESUME_COLUMN } from '@features/gumyo/resume-table/resume-columns'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { callServerAction } from '@shared/api/action-result'
-import { isApiError, isNotFoundError } from '@shared/api/api-error'
-import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { formatJson } from '@shared/lib/format-json'
 import { BarButton } from '@shared/ui/bar-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
-import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FactList } from '@shared/ui/fact-list'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
 import { maskResumeData } from '@widgets/gumyo/resume-editor/mask-resume-data'
+import { AdminResumeDeleteDialog } from '@widgets/gumyo/resume-list/admin-resume-delete-dialog.client'
 import { ResumeVisibilitySwitch } from '@widgets/gumyo/resume-list/resume-visibility-switch.client'
 
 type AdminResumeViewerProps = {
@@ -45,7 +40,6 @@ type AdminResumeViewerProps = {
 
 const NO_RESUME_ID = 0
 const SKELETON_ROW_COUNT = 12
-const DELETE_ERROR_MESSAGE = { [RESUME_ERROR_CODE.SHOWN_ON_SITE]: '그 사이에 사이트에 표시되었습니다. 다시 확인하세요.' }
 
 const getMaskStatus = (hasPersonalData: boolean, isRevealed: boolean) => {
     if (!hasPersonalData) return '가린 항목이 없습니다'
@@ -56,7 +50,6 @@ const getMaskStatus = (hasPersonalData: boolean, isRevealed: boolean) => {
 export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHref, canWrite, canDelete, canOpenUsers }) => {
     const [revealedId, setRevealedId] = useState<number | null>(null)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
-    const [isRefusedAsShown, setIsRefusedAsShown] = useState(false)
 
     const router = useRouter()
     const queryClient = useQueryClient()
@@ -66,16 +59,6 @@ export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHr
         isFetching,
         refetch,
     } = useQuery({ ...resumeQueryOptions('all', resumeId ?? NO_RESUME_ID), enabled: resumeId !== null })
-    const { mutateAsync: remove, isPending: isRemoving } = useConsoleMutation({
-        mutationFn: ({ id, type, isForced }: { id: number; type: Parameters<typeof deleteAnyResumeAction>[1]; isForced: boolean }) =>
-            callServerAction(() => deleteAnyResumeAction(id, type, isForced)),
-        successMessage: '이력서를 삭제했습니다.',
-        toErrorMessage: (cause) => getConsoleErrorMessage(cause, '이력서를 삭제하지 못했습니다.', DELETE_ERROR_MESSAGE),
-        onSuccess: () => {
-            void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL, refetchType: 'none' })
-            router.replace(listHref)
-        },
-    })
 
     const isGone = resumeId === null || isNotFoundError(error)
 
@@ -101,27 +84,14 @@ export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHr
     }
 
     const { id, type, title, userId, userEmail } = resume
-    const isShownOnSite = resume.isShownOnSite || isRefusedAsShown
     const isRevealed = revealedId === id
     const fullJson = formatJson(resume.data)
     const maskedJson = formatJson(maskResumeData(type, resume.data))
     const hasPersonalData = maskedJson !== fullJson
 
-    const handleAskDelete = () => {
-        setIsRefusedAsShown(false)
-        setIsDeleteOpen(true)
-    }
-
-    const handleDelete = async () => {
-        try {
-            await remove({ id, type, isForced: isShownOnSite })
-            return true
-        } catch (cause) {
-            const isRefused = isApiError(cause) && cause.code === RESUME_ERROR_CODE.SHOWN_ON_SITE
-            if (isRefused) setIsRefusedAsShown(true)
-            if (isRefused || isNotFoundError(cause)) void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL })
-            return isNotFoundError(cause)
-        }
+    const handleDeleted = () => {
+        void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL, refetchType: 'none' })
+        router.replace(listHref)
     }
 
     return (
@@ -164,8 +134,7 @@ export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHr
                                     label: '이력서 삭제',
                                     buttonLabel: '삭제',
                                     isDestructive: true,
-                                    isDisabled: isRemoving,
-                                    onAction: handleAskDelete,
+                                    onAction: () => setIsDeleteOpen(true),
                                 },
                             ]}
                         />
@@ -191,19 +160,7 @@ export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHr
                 />
             }>
             <JsonEditor value={isRevealed ? fullJson : maskedJson} isReadOnly />
-            <ConfirmDialog
-                open={isDeleteOpen}
-                onOpenChange={setIsDeleteOpen}
-                title={`'${title}' 이력서를 삭제할까요?`}
-                description={
-                    isShownOnSite
-                        ? '사이트에 표시 중인 이력서입니다. 지우면 이력서 사이트의 내용이 바뀝니다. 되돌릴 수 없습니다.'
-                        : `${userEmail}의 이력서입니다. 내용이 사라지고 되돌릴 수 없습니다.`
-                }
-                cancelLabel='취소'
-                confirmLabel='삭제'
-                onConfirm={handleDelete}
-            />
+            <AdminResumeDeleteDialog resume={resume} open={isDeleteOpen} onOpenChange={setIsDeleteOpen} onDeleted={handleDeleted} />
         </EditorLayout>
     )
 }
