@@ -1,7 +1,7 @@
 import type { ExportFormat } from '@shared/scan-cropper/constants/scanner'
 import { JPEG_QUALITY } from '@shared/scan-cropper/constants/scanner'
 import { EXPORT_MIME_TYPE } from '@shared/scan-cropper/lib/export-image'
-import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
 
 const WHITE = '#ffffff'
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { INITIAL_INSET_RATIO, type ScanMode } from '@shared/scan-cropper/constants/scanner'
 import { readCanvasImage } from '@shared/scan-cropper/lib/canvas-image'
-import type { Point } from '@shared/scan-cropper/lib/geometry'
+import type { Point } from '@shared/lib/document-scan/geometry'
 import type { LoadedImage, ScanResult } from '@shared/scan-cropper/lib/image.type'
 import { scanImage } from '@shared/scan-cropper/lib/scan'
 

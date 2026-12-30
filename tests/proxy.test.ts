@@ -552,8 +552,14 @@ describe('로그인이 필요한 화면', () => {
         const response = send(host, path)
 
         expect(getRedirectPath(response)).toBe(expected)
-        expectCommonHeaders(response)
+        if (!host.startsWith('memo.')) expectCommonHeaders(response)
         expect(response.headers.has('strict-transport-security')).toBe(true)
+    })
+
+    test('메모의 앱에서만 카메라와 마이크를 물을 수 있다', () => {
+        const getPolicy = (path: string) => send('memo.gumyo.net', path).headers.get('permissions-policy')
+        expect(getPolicy('/app')).toBe('camera=(self), microphone=(self), geolocation=()')
+        expect(getPolicy('/login')).toBe(COMMON_HEADERS['permissions-policy'])
     })
 
     test('그 사이트의 세션 쿠키가 있으면 연다', () => {
