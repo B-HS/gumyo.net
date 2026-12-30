@@ -3012,6 +3012,44 @@
             "copy": "Copy",
             "copied": "Copied.",
             "copyFailed": "Could not copy."
+        },
+        "clipper": {
+            "title": "Memo clipper",
+            "about": "Saves the page that you are on, or what you selected, to your memos.",
+            "loading": "Reading the page",
+            "noToken": "Add a token first, so that it can save to your memos.",
+            "openOptions": "Open settings",
+            "refused": "The token is wrong, or it may not read and write memos.",
+            "unreadable": "The browser does not let extensions read this page, so it cannot be saved.",
+            "failed": "Could not reach the server.",
+            "retry": "Try again",
+            "known": "A quick note already has this address.",
+            "open": "Open memo",
+            "name": "Title",
+            "untitled": "Untitled",
+            "what": "What to save",
+            "part": {
+                "selection": "Selection",
+                "article": "Whole text",
+                "address": "Address only"
+            },
+            "where": "Where to save",
+            "quickNotes": "Quick notes",
+            "note": "Your note",
+            "save": "Save",
+            "saveFailed": "Could not save.",
+            "saved": "Saved.",
+            "saveSelection": "Save selection to memos",
+            "savePage": "Save page to memos",
+            "token": "API token",
+            "tokenHint": "Make a token that may only read and write memo, on the API tokens screen. The extension reads a page only when you press its button or menu.",
+            "tokenKept": "The token is kept in this browser only and goes to the hub alone.",
+            "openTokens": "Open API tokens",
+            "showToken": "Show token",
+            "hideToken": "Hide token",
+            "connect": "Connect",
+            "connected": "Connected to your memos.",
+            "disconnect": "Disconnect"
         }
     }
 }
