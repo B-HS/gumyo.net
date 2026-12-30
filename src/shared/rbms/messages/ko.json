@@ -488,7 +488,7 @@
             "title": "AI 키",
             "loading": "AI 키 불러오는 중",
             "loadError": "AI 키 목록을 불러오지 못했습니다",
-            "footnote": "키 등록, 다시 검증, 모델 목록 조회는 분당 횟수 제한이 있어 잠시 뒤 다시 시도해야 할 수 있습니다."
+            "footnote": "키는 gumyo.net 계정에 하나씩 저장되어 여행, 메일, 메모와 함께 씁니다. 키 등록, 다시 검증, 모델 목록 조회는 분당 횟수 제한이 있어 잠시 뒤 다시 시도해야 할 수 있습니다."
         },
         "providerCard": {
             "registered": "등록됨",
@@ -511,7 +511,7 @@
             "validForbidden": "{provider} 키는 유효하지만 공급자가 일부 요청을 막았습니다. 키 권한 또는 모델 접근을 확인하세요.",
             "removed": "{provider} 키를 삭제했습니다.",
             "removeTitle": "{provider} 키를 삭제할까요?",
-            "removeDescription": "서버에 저장된 암호화된 키를 지우며 되살릴 수 없습니다. 공급자 콘솔의 키는 그대로이므로 필요하면 콘솔에서 직접 취소하세요.",
+            "removeDescription": "서버에 저장된 암호화된 키를 지우며 되살릴 수 없습니다. 같은 키를 쓰는 여행, 메일, 메모에서도 쓸 수 없게 됩니다. 공급자 콘솔의 키는 그대로이므로 필요하면 콘솔에서 직접 취소하세요.",
             "removeConfirm": "삭제"
         },
         "modelPicker": {
@@ -2422,6 +2422,7 @@
             "GAME_ACCOUNT_REQUIRED": "게임 계정을 먼저 연결해 주세요.",
             "GAME_ACCOUNT_LINKED": "이미 연결된 계정이 있어 연결할 수 없습니다.",
             "GAME_PASSWORD_REQUIRED": "게임 비밀번호를 먼저 정해 주세요.",
+            "HUB_ACCOUNT_REQUIRED": "AI 키는 gumyo.net 계정에 저장됩니다. GitHub 또는 Google 로 로그인해 이 게임 계정을 먼저 연결해 주세요.",
             "VIEWER_CHANGED": "다른 창에서 로그인한 사람이 바뀌어 처리하지 않았습니다. 지금 로그인한 계정을 확인해 주세요."
         },
         "httpError": "요청이 실패했습니다 ({status})"

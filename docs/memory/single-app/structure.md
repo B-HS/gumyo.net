@@ -226,6 +226,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/create-sha256.ts` | 파일의 지문(SHA-256) |
 | `src/shared/lib/get-local-time-zone.ts` | 기기의 시간대 이름 |
 | `src/shared/lib/has-succeeded.ts` | 요청이 됐는지만 알려 주기. 실패는 이미 알림으로 보인 곳에서 쓴다 |
+| `src/shared/constants/ai-connection-url.ts` | 콘솔에서 AI 연결을 관리하는 주소. 메일과 메모가 여기로 보낸다 |
 | `src/shared/constants/ai-provider.ts` | AI 회사 이름. 모든 사이트가 같은 이름을 쓴다 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
 | `src/shared/constants/condition-bar-label.ts` | 조건 막대의 문구 |
