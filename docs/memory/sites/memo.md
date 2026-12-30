@@ -373,6 +373,8 @@
 
 ![줄의 메뉴](../images/2026-12-30-memo-row-menu.jpg)
 
+![설정의 본문 첫 줄](../images/2026-12-30-memo-settings.jpg)
+
 ## 주소
 
 | 화면 | 주소 |
