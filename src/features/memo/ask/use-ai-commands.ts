@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { useConnectAiProvider, useDeleteAiProvider, useUpdateAiProvider } from '@entities/ai/ai.query'
-import type { AiProvider, AiProviderName, AiSwitchStatus } from '@entities/ai/ai.type'
+import type { AiKeyProviderName, AiProvider, AiSwitchStatus } from '@entities/ai/ai.type'
 import { indexApi } from '@entities/memo/ask/ask.api'
 import type { IndexSettings } from '@entities/memo/ask/ask.schema'
 import { useAskError } from '@features/memo/ask/use-ask-error'
@@ -27,7 +27,7 @@ export const useAiCommands = () => {
 
     return {
         /** The hub asks the provider first, and rejects a key that does not work. The key is kept nowhere in the browser. */
-        connect: (provider: AiProviderName, apiKey: string) => connect({ provider, credentials: { apiKey } }),
+        connect: (provider: AiKeyProviderName, apiKey: string) => connect({ provider, credentials: { apiKey } }),
         setStatus: ({ id }: AiProvider, status: AiSwitchStatus) => isDone(update({ id, status })),
         disconnect: ({ id }: AiProvider) => isDone(remove(id)),
         chooseIndexer: async (indexer: IndexSettings['indexer']) => {

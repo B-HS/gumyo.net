@@ -1,17 +1,18 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Ellipsis, KeyRound, Pause, PencilLine, Play, Unplug } from 'lucide-react'
+import { Ellipsis, ExternalLink, KeyRound, Pause, PencilLine, Play, Unplug } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
-import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
+import type { AiKeyProviderName, AiProvider, AiProviderName } from '@entities/ai/ai.type'
 import { LOCAL_MODEL_KEY, readLocalModel } from '@entities/memo/ask/local-model'
 import { AI_NAME } from '@features/memo/ask/ai-choice'
 import { useAiCommands } from '@features/memo/ask/use-ai-commands'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
+import { AI_CONNECTION_URL } from '@shared/constants/ai-connection-url'
 import { useStoredValue } from '@shared/hooks/use-stored-value'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
@@ -20,11 +21,11 @@ import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type AiConnectionsProps = { onDialogOpen: (dialog: MemoDialog) => void }
 
-type RowProps = { name: string; state: string; isBad?: boolean; onConnect?: () => void; actions?: readonly MemoAction[] }
+type RowProps = { name: string; state: string; isBad?: boolean; onConnect?: () => void; connectHref?: string; actions?: readonly MemoAction[] }
 
-const PROVIDERS = ['anthropic', 'codex', 'ollama'] as const satisfies readonly AiProviderName[]
+const PROVIDERS = ['anthropic', 'openai', 'codex', 'ollama'] as const satisfies readonly AiProviderName[]
 
-const Row: FC<RowProps> = ({ name, state, isBad = false, onConnect, actions = [] }) => {
+const Row: FC<RowProps> = ({ name, state, isBad = false, onConnect, connectHref, actions = [] }) => {
     const t = useTranslations('memo')
 
     return (
@@ -36,6 +37,14 @@ const Row: FC<RowProps> = ({ name, state, isBad = false, onConnect, actions = []
             {onConnect === undefined ? null : (
                 <Button type='button' size='sm' variant='outline' aria-label={t('aiConnectName', { name })} onClick={onConnect}>
                     {t('aiConnect')}
+                </Button>
+            )}
+            {connectHref === undefined ? null : (
+                <Button size='sm' variant='outline' asChild>
+                    <a href={connectHref} target='_blank' rel='noopener noreferrer' aria-label={t('aiConnectName', { name })}>
+                        {t('aiConnect')}
+                        <ExternalLink aria-hidden='true' className='size-3 text-muted-foreground' />
+                    </a>
                 </Button>
             )}
             <ActionMenu
@@ -50,7 +59,7 @@ const Row: FC<RowProps> = ({ name, state, isBad = false, onConnect, actions = []
     )
 }
 
-/** The AIs that can answer: three that the hub reaches with a key of the user, and one on this computer. */
+/** The AIs that can answer: those that the hub reaches for the user, and one on this computer. Codex takes a login, which the console asks for. */
 export const AiConnections: FC<AiConnectionsProps> = ({ onDialogOpen }) => {
     const t = useTranslations('memo')
     const localModel = readLocalModel(useStoredValue(LOCAL_MODEL_KEY))
@@ -68,13 +77,15 @@ export const AiConnections: FC<AiConnectionsProps> = ({ onDialogOpen }) => {
         )
     if (data === undefined) return <ListSkeleton label={t('ai')} variant='double' count={PROVIDERS.length + 1} />
 
+    const createRenewAction = (provider: AiKeyProviderName): MemoAction => ({
+        key: 'renew',
+        label: t('aiRenewKey'),
+        icon: <KeyRound />,
+        onSelect: () => onDialogOpen({ type: 'connect-ai', provider }),
+    })
+
     const listActions = (connection: AiProvider): readonly MemoAction[] => [
-        {
-            key: 'renew',
-            label: t('aiRenewKey'),
-            icon: <KeyRound />,
-            onSelect: () => onDialogOpen({ type: 'connect-ai', provider: connection.provider }),
-        },
+        ...(connection.provider === 'codex' ? [] : [createRenewAction(connection.provider)]),
         ...(connection.status === 'active'
             ? [{ key: 'pause', label: t('aiPause'), icon: <Pause />, onSelect: () => void setStatus(connection, 'disabled') }]
             : []),
@@ -95,6 +106,7 @@ export const AiConnections: FC<AiConnectionsProps> = ({ onDialogOpen }) => {
             {PROVIDERS.map((provider) => {
                 const connection = data.find((other) => other.provider === provider)
                 const status = connection?.status
+                const canConnect = connection === undefined || status === 'reauth_required'
 
                 return (
                     <Row
@@ -102,11 +114,8 @@ export const AiConnections: FC<AiConnectionsProps> = ({ onDialogOpen }) => {
                         name={AI_NAME[provider]}
                         state={t(status === undefined ? 'aiStatus.none' : `aiStatus.${status}`)}
                         isBad={status === 'reauth_required'}
-                        onConnect={
-                            connection === undefined || status === 'reauth_required'
-                                ? () => onDialogOpen({ type: 'connect-ai', provider })
-                                : undefined
-                        }
+                        onConnect={canConnect && provider !== 'codex' ? () => onDialogOpen({ type: 'connect-ai', provider }) : undefined}
+                        connectHref={canConnect && provider === 'codex' ? AI_CONNECTION_URL : undefined}
                         actions={connection === undefined ? [] : listActions(connection)}
                     />
                 )
