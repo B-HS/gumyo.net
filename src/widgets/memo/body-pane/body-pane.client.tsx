@@ -44,7 +44,6 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
-import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { PeopleProvider } from '@features/memo/people/people-context'
 import { PeerFaces } from '@features/memo/presence/peer-faces'
 import { usePeers } from '@features/memo/presence/use-peers'
@@ -62,6 +61,7 @@ import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { MemoBody } from '@widgets/memo/body-pane/memo-body.client'
+import { PageTimes } from '@widgets/memo/body-pane/page-times.client'
 import { SaveStatus } from '@widgets/memo/body-pane/save-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
@@ -124,7 +124,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         sources,
         vault: { openIds },
     } = useMemoState()
-    const { rename, toggleFavorite, restore } = useMemoCommands()
+    const { rename, toggleFavorite, toggleReadOnly, restore } = useMemoCommands()
     const { listBodyActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
     const today = useToday() ?? ''
@@ -355,12 +355,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                 <>
                     {editor === null ? null : <BodyCount editor={editor} />}
                     <SaveStatus>
-                        <MemoLink
-                            href={historyHref}
-                            className='flex min-w-0 items-center gap-1.5 truncate text-2xs leading-normal text-muted-foreground hover:text-foreground'>
-                            {t('lastEdited')}
-                            <MemoTime value={page.updatedAt} today={today} />
-                        </MemoLink>
+                        <PageTimes page={page} today={today} />
                     </SaveStatus>
                 </>
             }>
@@ -385,6 +380,16 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     ) : (
                         <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{getName(page)}</h1>
                     )}
+                    {page.isReadOnly && !isTrashed && !isLocked && page.kind === 'page' ? (
+                        <p className='flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs leading-normal text-muted-foreground'>
+                            {t('readOnly.notice')}
+                            {mayEdit(page) ? (
+                                <Button type='button' variant='link' size='xs' className='px-0' onClick={() => toggleReadOnly(page)}>
+                                    {t('readOnly.take')}
+                                </Button>
+                            ) : null}
+                        </p>
+                    ) : null}
                     {page.archivedAt !== null && !isTrashed ? (
                         <p className='text-2xs leading-normal text-muted-foreground'>{t('archiveNotice')}</p>
                     ) : null}

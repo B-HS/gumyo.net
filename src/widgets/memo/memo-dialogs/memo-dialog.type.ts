@@ -21,6 +21,9 @@ export type MemoDialog =
     | { type: 'create-folder'; parentId: string | null }
     | { type: 'rename-folder'; folder: MemoPage }
     | { type: 'move'; page: MemoPage }
+    | { type: 'move-many'; pages: readonly MemoPage[] }
+    /** Asks for the password first. */
+    | { type: 'remove-locked'; pages: readonly MemoPage[] }
     /** Blocks of the text of `page`. */
     | { type: 'move-blocks'; page: MemoPage; blockIds: readonly string[] }
     | { type: 'create-database'; parentId: string | null }
@@ -58,7 +61,7 @@ export type MemoDialog =
     | { type: 'accept-invite'; invite: ReceivedInvite }
     | { type: 'request-access'; pageId: string }
     | { type: 'leave-page'; page: MemoPage }
-    | { type: 'move-into-shared'; page: MemoPage; folder: MemoPage }
+    | { type: 'move-into-shared'; pages: readonly MemoPage[]; folder: MemoPage }
     /** `null` is for a new one. */
     | { type: 'webhook'; webhook: Webhook | null }
     | { type: 'renew-webhook-secret'; webhook: Webhook }

@@ -70,5 +70,5 @@ export const MEMO_QUERY_KEY = {
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'related-rows', pageId, propertyId, version] as const,
     FORMULA_CHECK: (sourceId: string, expression: string, pageId: string | null) =>
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'formula-check', sourceId, expression, pageId] as const,
-    SEARCH: (words: string, filter: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'search', words, filter] as const,
+    SEARCH: (words: string, filter: unknown, sort: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'search', words, filter, sort] as const,
 } as const

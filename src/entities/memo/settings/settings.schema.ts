@@ -31,6 +31,8 @@ export const memoSettingsSchema = z.object({
             /** What the app had before `mathResults`. */
             showsResults: z.boolean().optional().catch(undefined),
             shortcuts: z.enum(SHORTCUT_SETS).optional().catch(undefined),
+            /** Whether the menus copy the id of a page, for whoever writes programs with the API. */
+            copiesIds: z.boolean().optional().catch(undefined),
         })
         .catch({}),
 })
