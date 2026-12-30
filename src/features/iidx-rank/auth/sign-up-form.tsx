@@ -2,16 +2,14 @@
 'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useId, type FC } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { FieldGroup } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
+import { AuthSubmit } from '@features/auth/auth-submit'
 import { createPasswordSchema } from '@features/iidx-rank/auth/create-password-schema'
-import { ActionAlert } from '@shared/ui/action-alert'
-import { BusyButton } from '@shared/ui/busy-button'
 import { FormField } from '@shared/ui/form-field'
 import { joinIds } from '@shared/ui/join-ids'
 import { PasswordInput } from '@shared/ui/password-input'
@@ -93,19 +91,15 @@ export const SignUpForm: FC<SignUpFormProps> = ({ errorMessage, isPending, isLoc
                     />
                 </FormField>
             </FieldGroup>
-            {serverError === null ? null : (
-                <ActionAlert
-                    id={serverErrorId}
-                    variant='destructive'
-                    icon={<TriangleAlert />}
-                    title={t('signUpFailed')}
-                    description={serverError}
-                    className='px-4 py-3.5'
-                />
-            )}
-            <BusyButton type='submit' size='lg' isBusy={isPending} busyLabel={t('signingUp')} disabled={isLocked && !isPending}>
-                {t('submitSignUp')}
-            </BusyButton>
+            <AuthSubmit
+                errorId={serverErrorId}
+                errorTitle={t('signUpFailed')}
+                errorMessage={errorMessage}
+                label={t('submitSignUp')}
+                pendingLabel={t('signingUp')}
+                isPending={isPending}
+                isLocked={isLocked}
+            />
         </form>
     )
 }

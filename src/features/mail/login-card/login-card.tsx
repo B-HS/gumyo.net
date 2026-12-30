@@ -1,6 +1,5 @@
 import { useId, type FC } from 'react'
-import { BusyButton } from '@shared/ui/busy-button'
-import { GithubIcon } from '@shared/ui/github-icon'
+import { SocialSignInButtons } from '@features/auth/social-sign-in-buttons'
 
 export type LoginCardProps = {
     title: string
@@ -10,6 +9,9 @@ export type LoginCardProps = {
     isPending: boolean
     onLogin: () => void
 }
+
+const PROVIDER = 'github'
+const PROVIDERS = [PROVIDER] as const
 
 export const LoginCard: FC<LoginCardProps> = ({ title, description, buttonLabel, pendingLabel, isPending, onLogin }) => {
     const headingId = useId()
@@ -23,16 +25,14 @@ export const LoginCard: FC<LoginCardProps> = ({ title, description, buttonLabel,
             </div>
             <div className='flex flex-col gap-3 p-4'>
                 <p className='text-xs text-muted-foreground'>{description}</p>
-                <BusyButton
-                    type='button'
-                    size='lg'
-                    className='w-full'
-                    isBusy={isPending}
-                    busyLabel={pendingLabel}
-                    icon={<GithubIcon aria-hidden='true' />}
-                    onClick={onLogin}>
-                    {buttonLabel}
-                </BusyButton>
+                <SocialSignInButtons
+                    providers={PROVIDERS}
+                    pendingProvider={isPending ? PROVIDER : null}
+                    labels={{ providers: { [PROVIDER]: buttonLabel }, pending: pendingLabel }}
+                    emphasis='default'
+                    layout='stack'
+                    onSignIn={onLogin}
+                />
             </div>
         </section>
     )

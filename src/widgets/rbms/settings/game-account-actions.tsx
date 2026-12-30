@@ -7,6 +7,7 @@ import { useSetAccountPassword, useUnlinkAccount } from '@entities/rbms/account/
 import type { LinkedAccount, NewPasswordInput } from '@entities/rbms/account/account.schema'
 import { isViewerChanged } from '@entities/rbms/auth/require-same-user'
 import { isApiError } from '@shared/api/api-error'
+import { SESSION_NOT_FRESH_ERROR_CODE } from '@shared/constants/hub-viewer'
 import { useRouter } from '@shared/i18n/navigation'
 import { useMutationErrorMessage } from '@shared/rbms/hooks/use-api-error-message'
 import { BarButton } from '@shared/ui/bar-button'
@@ -18,9 +19,8 @@ import { RecentSignInDialog } from '@widgets/rbms/settings/recent-sign-in-dialog
 type GameAccountActionsProps = { userId: string; hubMark: string; account: LinkedAccount }
 
 const SETTINGS_GATE_SELECTOR = '[data-slot=settings-gate]'
-const SESSION_NOT_FRESH_CODE = 'SESSION_NOT_FRESH'
 
-const isSignInExpired = (error: unknown) => isApiError(error) && error.code === SESSION_NOT_FRESH_CODE
+const isSignInExpired = (error: unknown) => isApiError(error) && error.code === SESSION_NOT_FRESH_ERROR_CODE
 
 /**
  * Changes the password of the game account, or unlinks it. An account without a password cannot be unlinked, because nobody could sign in to it.

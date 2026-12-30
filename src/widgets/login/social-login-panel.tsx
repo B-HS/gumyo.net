@@ -19,7 +19,7 @@ import { type ApiError, findErrorMessage, RETRY_LATER_ERROR_MESSAGE } from '@sha
 import type { SocialProvider } from '@shared/constants/auth'
 import { NEXT_PATH_PARAM } from '@shared/lib/login-path'
 import { createSearch } from '@shared/lib/search-params'
-import { QUERY_KEY } from '@shared/query/query-key'
+import { HUB_VIEWER_QUERY_KEYS } from '@shared/query/hub-viewer-query-keys.constant'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
 import { LOGIN_PROVIDER_PARAM } from '@widgets/login/login-provider-param.constant'
@@ -53,7 +53,6 @@ export type SocialLoginPanelProps = LoginColumnProps & {
     getRefusalMessage?: (refusal: ApiError) => string | undefined
 }
 
-const HUB_VIEWER_QUERY_KEYS = [QUERY_KEY.VIEWER.ALL, QUERY_KEY.HUB_CALENDAR.ALL, QUERY_KEY.AI.ALL, QUERY_KEY.DRIVE.ALL]
 const getKoreanRefusalMessage = (refusal: ApiError) => findErrorMessage(refusal, RETRY_LATER_ERROR_MESSAGE)
 const ALERT_CLASS = 'max-w-md px-4 py-3.5'
 

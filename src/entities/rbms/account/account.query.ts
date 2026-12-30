@@ -9,6 +9,7 @@ import { sessionQueryOptions } from '@entities/rbms/auth/auth.query-options'
 import { type SignInInput } from '@entities/rbms/auth/auth.schema'
 import { isViewerChanged, requireSameUser, ViewerChangedError } from '@entities/rbms/auth/require-same-user'
 import { createApiDataSchema } from '@shared/api/api-envelope'
+import { HUB_VIEWER_HEADER } from '@shared/constants/hub-viewer'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { sendRbms } from '@shared/rbms/api/rbms-request'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
@@ -16,7 +17,6 @@ import { removeGameAccountQueries } from '@shared/rbms/query/remove-game-account
 
 const { queryKey: SESSION_QUERY_KEY } = sessionQueryOptions()
 const LINK_API_PATH = `${ACCOUNT_API_PATH}/link`
-const HUB_VIEWER_HEADER = 'X-Hub-Viewer'
 const CHANGED_QUERY_KEYS = [RBMS_QUERY_KEY.ACCOUNT.ALL, SESSION_QUERY_KEY]
 
 /** The user whom the page shows. `mark` is the one that the hub gave with the account. */

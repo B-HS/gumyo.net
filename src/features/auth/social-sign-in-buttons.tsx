@@ -13,7 +13,7 @@ export type SocialSignInButtonsProps = {
     pendingProvider: SocialProvider | null
     labels: SocialSignInLabels
     emphasis: 'default' | 'outline'
-    layout?: 'row' | 'columns'
+    layout?: 'row' | 'columns' | 'stack'
     isLocked?: boolean
     children?: ReactNode
     onSignIn: (provider: SocialProvider) => void
@@ -27,6 +27,7 @@ const PROVIDER_ICON = {
 const LAYOUT_CLASS = {
     row: LOGIN_ACTION_ROW_CLASS,
     columns: 'grid gap-2 sm:grid-cols-2 sm:*:last:odd:col-span-2',
+    stack: 'grid gap-3',
 } as const satisfies Record<NonNullable<SocialSignInButtonsProps['layout']>, string>
 
 /**
