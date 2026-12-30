@@ -27,6 +27,7 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
 import { PageDragArea } from '@features/memo/page-drag/page-drag-area'
+import { useNotedVisits } from '@features/memo/memo-store/use-page-state'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { useImportNews } from '@features/memo/transfer/use-import-news'
 import { useNotificationNews } from '@features/memo/notification/use-notification-news'
@@ -59,7 +60,7 @@ import { AiSettingsPane } from '@widgets/memo/ask-pane/ai-settings-pane.client'
 import { AskPane } from '@widgets/memo/ask-pane/ask-pane.client'
 import { AsksPane } from '@widgets/memo/ask-pane/asks-pane.client'
 import { SideAsk } from '@widgets/memo/ask-pane/side-ask.client'
-import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
+import { BodyPane, type PageTalk } from '@widgets/memo/body-pane/body-pane.client'
 import { PeopleProvider } from '@features/memo/people/people-context'
 import { DatabasePane } from '@widgets/memo/database-pane/database-pane.client'
 import { AgendaPane } from '@widgets/memo/calendar-pane/agenda-pane.client'
@@ -144,14 +145,14 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const isEvent = calendar?.event != null
     const isBody = database !== null || route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
     const isList = route.type !== 'home' && !isBody
-    const talkedPage = database === null ? page : undefined
+    const talkedPage = database === null ? page : row
     const linkedThreadId = isHydrated ? getOpenedThreadId(searchParams) : null
-    const talkAddress = `${pageId}:${linkedThreadId}`
+    const talkAddress = `${talkedPage?.id}:${linkedThreadId}`
     const isTalkHere = talkState.address === talkAddress
     const isTalkOpen = talkedPage !== undefined && (isTalkHere || linkedThreadId === null ? talkState.isOpen : true)
     const activeThreadId = isTalkHere ? talkState.threadId : linkedThreadId
     const threadDraft = isTalkHere ? talkState.draft : null
-    const isAskOpen = sideAskId !== null && talkedPage !== undefined && !isTalkOpen
+    const isAskOpen = sideAskId !== null && database === null && page !== undefined && !isTalkOpen
     const isSideOpen = isAskOpen || isTalkOpen
     const history = route.type === 'page' ? route.history : null
     /** The history takes the place of the list. What is in the trash has to come back first. */
@@ -233,6 +234,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         },
     ])
     const threads = useOpenThreads(talkedPage)
+    useNotedVisits(talkedPage)
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
@@ -246,6 +248,17 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     useEffect(() => {
         document.title = documentTitle
     }, [documentTitle])
+
+    const talk: PageTalk = {
+        threads,
+        activeId: isTalkOpen ? activeThreadId : null,
+        draft: isTalkOpen ? threadDraft : null,
+        isOpen: isTalkOpen,
+        onToggle: () => changeTalk({ isOpen: !isTalkOpen, threadId: null, draft: null }),
+        onOpen: (threadId) => changeTalk({ isOpen: true, threadId, draft: null }),
+        onStart: (draft) => changeTalk({ isOpen: true, threadId: null, draft }),
+        onEditorChange: setBodyEditor,
+    }
 
     const renderListColumn = () => {
         if (route.type === 'webhooks') return <WebhooksPane selectedId={webhookId} onDialogOpen={setDialog} />
@@ -283,13 +296,19 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                 <>
                     {row === undefined || isRowBeside ? (
                         <PeopleProvider key={database.id} page={database}>
-                            <DatabasePane database={database} viewId={viewId} rowId={row?.id ?? null} onDialogOpen={setDialog} />
+                            <div className={cn('flex min-w-0 flex-1 md:min-h-0', isTalkOpen && 'max-2xl:hidden')}>
+                                <DatabasePane database={database} viewId={viewId} rowId={row?.id ?? null} onDialogOpen={setDialog} />
+                            </div>
                         </PeopleProvider>
                     ) : null}
                     {row === undefined ? null : (
                         <div
                             data-slot='row-column'
-                            className={cn('flex min-w-0 flex-1 md:min-h-0', isRowBeside && 'max-w-xl border-s border-border')}>
+                            className={cn(
+                                'flex min-w-0 flex-1 md:min-h-0',
+                                isRowBeside && 'max-w-xl border-s border-border',
+                                isTalkOpen && 'max-2xl:max-w-none max-2xl:border-s-0',
+                            )}>
                             <BodyPane
                                 key={row.id}
                                 view={view}
@@ -297,7 +316,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                                 openedFileId={null}
                                 quotedPart={null}
                                 rowPlace={{ databaseHref: createDatabaseHref(database.id, viewId), isBeside: isRowBeside }}
-                                talk={null}
+                                talk={talk}
                                 isAsking={false}
                                 onAskToggle={() => void openHref(ASK_PATH)}
                                 onDialogOpen={setDialog}
@@ -314,16 +333,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     openedFileId={openedFileId}
                     quotedPart={quotedPart}
                     rowPlace={rowDatabaseId === null ? null : { databaseHref: createDatabaseHref(rowDatabaseId), isBeside: false }}
-                    talk={{
-                        threads,
-                        activeId: isTalkOpen ? activeThreadId : null,
-                        draft: isTalkOpen ? threadDraft : null,
-                        isOpen: isTalkOpen,
-                        onToggle: () => changeTalk({ isOpen: !isTalkOpen, threadId: null, draft: null }),
-                        onOpen: (threadId) => changeTalk({ isOpen: true, threadId, draft: null }),
-                        onStart: (draft) => changeTalk({ isOpen: true, threadId: null, draft }),
-                        onEditorChange: setBodyEditor,
-                    }}
+                    talk={talk}
                     isAsking={isAskOpen}
                     onAskToggle={toggleSideAsk}
                     onDialogOpen={setDialog}
@@ -415,7 +425,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     {isAskOpen ? (
                         <SideAsk
                             askId={sideAskId}
-                            page={talkedPage}
+                            page={page}
                             onRenew={() => setSideAskId(crypto.randomUUID())}
                             onClose={() => setSideAskId(null)}
                             onSourceOpen={(source) => handleSourceOpen(sideAskId, source)}

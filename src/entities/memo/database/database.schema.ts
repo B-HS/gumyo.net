@@ -91,6 +91,19 @@ const numberFormatSchema = z.looseObject({
 
 const dateFormatSchema = z.looseObject({ day: z.enum(DAY_FORMATS).catch('full'), time: z.enum(TIME_FORMATS).catch('twelve_hours') })
 
+/** How many properties can stand below the title. */
+export const MAX_PINNED = 4
+/** Where the other properties of a row are when it is open as a page. */
+export const PROPERTY_PLACES = ['top', 'side'] as const
+
+const pageLayoutSchema = z.object({
+    pinned: z.array(z.string()).max(MAX_PINNED).readonly().catch([]),
+    place: z.enum(PROPERTY_PLACES).catch('top'),
+})
+
+/** `relationId` leads from a row to its sprint. The others belong to the source of the sprints. */
+const sprintsSchema = z.object({ relationId: z.string(), dateId: z.string(), statusId: z.string() })
+
 /** A change replaces all of it, so what the app does not know is kept. */
 const propertyConfigSchema = z.looseObject({
     number: numberFormatSchema.optional().catch(undefined),
@@ -168,6 +181,8 @@ const sourceSettingsSchema = z.looseObject({
     parentId: z.string().nullish().catch(undefined),
     dependencies: dependenciesSchema.nullish().catch(undefined),
     tasks: tasksSchema.nullish().catch(undefined),
+    page: pageLayoutSchema.nullish().catch(undefined),
+    sprints: sprintsSchema.nullish().catch(undefined),
 })
 
 export const memoSourceSchema = z.object({
@@ -392,6 +407,9 @@ export type StatusGroup = (typeof STATUS_GROUPS)[number]
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
 export type SourceDependencies = z.output<typeof dependenciesSchema>
 export type SourceTasks = z.output<typeof tasksSchema>
+export type SourcePageLayout = z.output<typeof pageLayoutSchema>
+export type SourceSprints = z.output<typeof sprintsSchema>
+export type PropertyPlace = (typeof PROPERTY_PLACES)[number]
 export type TemplateFilling = (typeof TEMPLATE_FILLINGS)[number]
 export type PropertyVisibility = (typeof VISIBILITIES)[number]
 export type SourceViewType = (typeof SOURCE_VIEW_TYPES)[number]

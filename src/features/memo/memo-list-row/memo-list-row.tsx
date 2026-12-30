@@ -27,6 +27,8 @@ type MemoListRowProps = {
     time: string
     today: string
     isSelected: boolean
+    /** Somebody else has changed it since the user last had it open. */
+    hasNews?: boolean
     isSwipeOpen: boolean
     /** At most three, for the swipe. */
     actions: readonly MemoAction[]
@@ -53,6 +55,7 @@ export const MemoListRow: FC<MemoListRowProps> = ({
     time,
     today,
     isSelected,
+    hasNews = false,
     isSwipeOpen,
     actions,
     menuActions = actions,
@@ -75,6 +78,11 @@ export const MemoListRow: FC<MemoListRowProps> = ({
         <>
             <span className='flex min-w-0 flex-1 flex-col justify-center gap-0.5'>
                 <span className='flex items-center gap-2'>
+                    {hasNews ? (
+                        <span data-slot='news-dot' className='size-1.5 shrink-0 bg-signal'>
+                            <span className='sr-only'>{t('hasNews')}</span>
+                        </span>
+                    ) : null}
                     {isFolder(page) ? <Folder aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
                     {isDatabase(page) ? <Table2 aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
                     {isSmartFolder(page) ? <SlidersHorizontal aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}

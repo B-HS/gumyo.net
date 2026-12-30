@@ -536,6 +536,7 @@ export const setUpFakeMemoHub = ({
     }
 
     const versions: string[] = []
+    const pageStates: { pageId: string; body: unknown }[] = []
     const histories = new Map(Object.entries(history))
     const markdowns: string[] = []
     const searches: unknown[] = []
@@ -795,6 +796,9 @@ export const setUpFakeMemoHub = ({
         switch (part) {
             case 'convert':
                 return convertFolder(pageId)
+            case 'state':
+                pageStates.push({ pageId, body })
+                return createDataResponse(hub.pages.get(pageId))
             case 'publication':
                 return answerPublication(pageId, method, body)
             case 'views':
@@ -872,6 +876,7 @@ export const setUpFakeMemoHub = ({
         writeElsewhere,
         sent,
         versions,
+        pageStates,
         searches,
         quickNotes,
         settingsChanges,

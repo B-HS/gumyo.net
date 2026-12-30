@@ -21,6 +21,8 @@ export const memoSettingsSchema = z.object({
     mathResults: z.enum(MATH_RESULTS).catch('suggest'),
     /** Whether what is shown outside the app leaves out what a memo is called. */
     hidesTitles: z.boolean().catch(false),
+    /** Whether nobody can call the user with an `@`. */
+    mutesMentions: z.boolean().catch(false),
     /** Whether the events of the calendar show up here. `null` until the user has chosen. */
     showsCalendar: z.boolean().nullable().catch(null),
     /** The names of those that the user has chosen. */
@@ -53,6 +55,7 @@ export const DEFAULT_MEMO_SETTINGS: MemoSettings = {
     detectsTags: true,
     mathResults: 'suggest',
     hidesTitles: false,
+    mutesMentions: false,
     showsCalendar: null,
     chosen: [],
     client: {},

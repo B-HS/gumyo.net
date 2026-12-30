@@ -45,7 +45,7 @@ const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
 const listChildren = (node: BodyNode): Siblings => Array.from({ length: node.childCount }, (_, index) => node.child(index))
 
 /** Two blocks with the same key look the same. Their ids do not matter, because a block that was typed again has a new one. */
-const createKeyReader = () => {
+export const createKeyReader = () => {
     const keys = new WeakMap<BodyNode, string>()
     return (node: BodyNode) => {
         const known = keys.get(node)
@@ -57,7 +57,7 @@ const createKeyReader = () => {
 }
 
 /** The longest row of keys that both have in the same order, as pairs of places. */
-const matchKeys = (left: readonly string[], right: readonly string[]): readonly (readonly [number, number])[] => {
+export const matchKeys = (left: readonly string[], right: readonly string[]): readonly (readonly [number, number])[] => {
     if (left.length === 0 || right.length === 0 || left.length * right.length > MAX_CELLS) return []
 
     const width = right.length + 1
@@ -140,7 +140,7 @@ const createMerger = (marks: Marks) => {
     return merge
 }
 
-const readBody = (update: Uint8Array) => {
+export const readBody = (update: Uint8Array) => {
     const document = new Y.Doc()
     Y.applyUpdate(document, update)
     const body = yXmlFragmentToProseMirrorRootNode(document.getXmlFragment(BODY_FIELD), schema)

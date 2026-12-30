@@ -31,7 +31,8 @@ export const findTaskProperties = (source: MemoSource): TaskProperties | null =>
     }
 }
 
-const isDone = (page: MemoPage, status: MemoProperty) => {
+/** `status` is a status or a checkbox. */
+export const isDoneTask = (page: MemoPage, status: MemoProperty) => {
     const value = readRowValue(page, status)
     if (value !== null && 'checkbox' in value) return value.checkbox
     return findOptions(status, value)[0]?.group === 'complete'
@@ -40,7 +41,7 @@ const isDone = (page: MemoPage, status: MemoProperty) => {
 /** Whether a row is a task that is done. */
 export const isDoneRow = (page: MemoPage, source: MemoSource) => {
     const found = findTaskProperties(source)
-    return found !== null && isDone(page, found.status)
+    return found !== null && isDoneTask(page, found.status)
 }
 
 /** What a task has once it is done, or `null` when its status has no option for that. */
@@ -84,7 +85,7 @@ export const listTasks = (pages: MemoPageMap, sources: MemoSourceMap, userId: st
     return [...pages.values()]
         .flatMap((page) => {
             const found = page.sourceId === null || !isListed(page) ? undefined : known.get(page.sourceId)
-            if (found === undefined || isDone(page, found.status) || !isOf(page, found.person, userId)) return []
+            if (found === undefined || isDoneTask(page, found.status) || !isOf(page, found.person, userId)) return []
             const date = found.date === null ? null : readRowValue(page, found.date)
             return [{ page, source: found.source, status: found.status, day: date !== null && 'date' in date ? toDay(date.date.from) : null }]
         })

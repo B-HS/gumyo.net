@@ -8,7 +8,7 @@ import type { VaultKey } from '@entities/memo/vault/vault.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 10
+const VERSION = 11
 
 const STORE = {
     PAGES: 'pages',
@@ -126,6 +126,11 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         commitStructure: async (structure) => {
             const transaction = database.transaction([STORE.SOURCES, STORE.VIEWS, STORE.META], 'readwrite')
             writeStructure(transaction, structure)
+            await waitUntilDone(transaction)
+        },
+        writePage: async (page) => {
+            const transaction = database.transaction(STORE.PAGES, 'readwrite')
+            transaction.objectStore(STORE.PAGES).put(page)
             await waitUntilDone(transaction)
         },
         commit: async ({ pages, deletedPageIds, cursor, doneIds, settings, ...structure }) => {
