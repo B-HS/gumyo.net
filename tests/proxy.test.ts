@@ -690,6 +690,19 @@ describe('머리글', () => {
         expect(policy).toContain("frame-ancestors 'none'")
     })
 
+    test('memo 는 끼워 넣는 주소만 다른 사이트에서 보이게 한다', () => {
+        const readFrames = (host: string, path: string) => {
+            const { headers } = send(host, path)
+            return [headers.get('x-frame-options'), headers.get('content-security-policy')?.match(/frame-ancestors [^;]+/)?.[0]]
+        }
+
+        expect(readFrames('memo.gumyo.net', '/embed/team')).toEqual([null, 'frame-ancestors *'])
+        ;['/', '/p/team', '/app', '/login', '/embedded', '/app/embed/team'].forEach((path) =>
+            expect(readFrames('memo.gumyo.net', path)).toEqual(['DENY', "frame-ancestors 'none'"]),
+        )
+        expect(readFrames('storage.gumyo.net', '/embed/team')).toEqual(['DENY', "frame-ancestors 'none'"])
+    })
+
     test('scan-cropper 는 운영에서만 https 로 올리고 이동 응답에도 CSP 가 있다', () => {
         const readPolicy = (host: string, path: string) => send(host, path).headers.get('content-security-policy')
 
