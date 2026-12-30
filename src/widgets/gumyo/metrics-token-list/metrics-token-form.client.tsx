@@ -7,6 +7,7 @@ import { Input } from '@sharpening/core/components/input'
 import { METRICS_TOKEN_DEFAULT_DAILY_LIMIT, METRICS_TOKEN_SCOPES, type MetricsTokenInput } from '@entities/gumyo/metrics-token/metrics-token.schema'
 import { ChoiceField } from '@features/gumyo/choice-field/choice-field'
 import { CREDENTIAL_LIFETIMES, type CredentialLifetime } from '@features/gumyo/credential-lifetime/credential-lifetime.constant'
+import { NO_EXPIRY_LABEL } from '@shared/gumyo/constants/label'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { formatCount } from '@shared/ui/format-count'
 import { FormField } from '@shared/ui/form-field'
@@ -20,7 +21,7 @@ type MetricsTokenFormProps = {
     onSubmit: (input: MetricsTokenInput) => void
 }
 
-const LIFETIME_LABEL = { '30d': '30일', '90d': '90일', '1y': '1년', 'forever': '무기한' } as const satisfies Record<CredentialLifetime, string>
+const LIFETIME_LABEL = { '30d': '30일', '90d': '90일', '1y': '1년', 'forever': NO_EXPIRY_LABEL } as const satisfies Record<CredentialLifetime, string>
 
 export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPending, onSubmit }) => {
     const dailyLimitRef = useRef<HTMLInputElement>(null)

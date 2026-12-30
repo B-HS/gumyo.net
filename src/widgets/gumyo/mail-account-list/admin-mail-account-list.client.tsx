@@ -20,6 +20,7 @@ import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-i
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { isNotFoundError } from '@shared/api/api-error'
+import { ACTIVITY_LABEL, ACTIVITY_OPTIONS } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
@@ -44,10 +45,8 @@ type AdminMailAccountListProps = {
 
 const PATHNAME = '/admin/mail/accounts'
 const POLLING_INTERVAL_MS = 5000
-const ACTIVITY_LABEL = { true: '사용 중', false: '사용 중지' } as const
 const PROVIDER_OPTIONS = MAIL_PROVIDERS.map((provider) => ({ value: provider, label: MAIL_PROVIDER_LABEL[provider] }))
 const STATUS_OPTIONS = MAIL_ACCOUNT_SYNC_STATUSES.map((status) => ({ value: status, label: MAIL_ACCOUNT_SYNC_STATUS_LABEL[status] }))
-const ACTIVITY_OPTIONS = Object.entries(ACTIVITY_LABEL).map(([value, label]) => ({ value, label }))
 
 const getConditions = ({ provider, isActive, lastSyncStatus }: AdminMailAccountListProps['query']): readonly ListCondition[] => [
     ...(provider ? [{ name: '제공자', value: MAIL_PROVIDER_LABEL[provider], params: ['provider'] }] : []),

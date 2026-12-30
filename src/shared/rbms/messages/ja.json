@@ -986,10 +986,7 @@
                 "sheetDescription": "追加した曲はリストの末尾に付き、保存するとR-BMSに反映されます。",
                 "metaDescription": "保存ボタンを押すと反映されます。",
                 "apply": "適用",
-                "leaveTitle": "未保存の変更があります",
-                "leaveDescription": "このまま移動すると、変更{count}件({summary})が失われます。",
-                "leaveConfirm": "保存せずに移動",
-                "leaveCancel": "編集を続ける"
+                "leaveDescription": "このまま移動すると、変更{count}件({summary})が失われます。"
             },
             "list": {
                 "created": "フォルダ「{name}」を作成しました。",
@@ -1280,13 +1277,6 @@
             "untitledWithHash": "タイトル未登録 {hash}",
             "artistMissing": "アーティスト未登録",
             "songCount": "{count, number}曲"
-        },
-        "pagination": {
-            "navigation": "ページ移動",
-            "previous": "前のページ",
-            "next": "次のページ",
-            "previousShort": "前へ",
-            "page": "{page}ページ"
         },
         "copyButton": {
             "copied": "コピーしました。",

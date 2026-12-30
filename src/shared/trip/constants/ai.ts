@@ -16,10 +16,4 @@ export type AiReasoningEffort = (typeof AI_REASONING_EFFORTS)[number]
 export const AI_MAX_PROMPT_LENGTH = 8000
 export const AI_MAX_MODEL_LENGTH = 160
 
-export const AI_PROVIDER_LABELS: Record<AiProvider, string> = {
-    openai: 'OpenAI',
-    anthropic: 'Anthropic',
-    ollama: 'Ollama Cloud',
-}
-
 export const isAiProvider = (value: string): value is AiProvider => AI_PROVIDERS.some((provider) => provider === value)

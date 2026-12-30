@@ -1,3 +1,4 @@
+import { POST_STATUS_LABEL } from '@entities/post/post-status.constant'
 import type { PostListStatus } from '@entities/post/post.schema'
 
 export const ARTICLE_LIST_PARAM = {
@@ -31,11 +32,11 @@ export const ARTICLE_STATUS_TO_API = {
 
 export const ARTICLE_STATUS_LABEL = {
     all: '전체',
-    public: '공개',
-    scheduled: '예약',
-    draft: '초안',
-    revising: '작업본',
-    hidden: '숨김',
+    public: POST_STATUS_LABEL.published,
+    scheduled: POST_STATUS_LABEL.scheduled,
+    draft: POST_STATUS_LABEL.draft,
+    revising: POST_STATUS_LABEL.revising,
+    hidden: POST_STATUS_LABEL.hidden,
 } as const satisfies Record<ArticleListStatus, string>
 
 export const ARTICLE_TAG_MATCH = 'all'

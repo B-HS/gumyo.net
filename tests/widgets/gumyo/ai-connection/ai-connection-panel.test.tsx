@@ -84,7 +84,7 @@ test('제공자 셋을 늘 보이고 켜진 연결의 모델만 읽는다', asyn
     const { calls } = await openPanel()
 
     const table = within(screen.getByRole('table', { name: 'AI 연결 목록' }))
-    expect(['Codex', 'Anthropic', 'Ollama'].every((label) => table.queryByText(label) !== null)).toBe(true)
+    expect(['Codex', 'Anthropic', 'Ollama Cloud'].every((label) => table.queryByText(label) !== null)).toBe(true)
     expect(table.getByText('연결 안 됨')).toBeDefined()
     expect(await table.findByText('1개')).toBeDefined()
     expect(screen.getByText('refresh token expired')).toBeDefined()
@@ -95,7 +95,7 @@ test('거절되면 이유를 보이고 입력을 유지한다. 성공하면 현�
     const refusals = [createErrorResponse(401, 'AI_CREDENTIALS_INVALID', '자격증명이 유효하지 않습니다')]
     const { calls, queryClient } = await openPanel((call) => (call.method === 'POST' ? (refusals.shift() ?? respond(call)) : respond(call)))
 
-    await press('Ollama 연결')
+    await press('Ollama Cloud 연결')
     await press('연결')
     expect(screen.getByText('API 키 값을 입력하세요.')).toBeDefined()
     expect(getChanges(calls)).toEqual([])
@@ -119,7 +119,7 @@ test('거절되면 이유를 보이고 입력을 유지한다. 성공하면 현�
 test('확인하는 동안 창이 닫히지 않는다', async () => {
     const answer = Promise.withResolvers<Response>()
     await openPanel((call) => (call.method === 'POST' ? answer.promise : respond(call)))
-    await press('Ollama 연결')
+    await press('Ollama Cloud 연결')
     type('API 키', SECRET)
     await press('연결')
 
@@ -178,6 +178,6 @@ test('AI 가 설정되지 않았으면 안내하고 연결을 막는다', async 
     await openPanel((call) => (call.path === '/api/me/overview' ? createDataResponse(createOverview(false)) : respond(call)))
 
     expect(await screen.findByText('AI 기능이 아직 설정되지 않았습니다')).toBeDefined()
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Ollama 연결' }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Ollama Cloud 연결' }).disabled).toBe(true)
     expect(screen.getByRole<HTMLButtonElement>('button', { name: '다시 연결' }).disabled).toBe(true)
 })

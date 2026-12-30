@@ -1,13 +1,15 @@
 'use client'
 
 import { Inbox } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { useViewerIdentity } from '@entities/iidx-rank/auth/use-viewer-identity'
 import { BOARD_PATHNAME, getBoardListPathname } from '@entities/iidx-rank/board/board-page'
 import { useBoardPosts } from '@entities/iidx-rank/board/board.query'
 import { PageFrame } from '@features/app-shell/page-frame'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
+import type { Locale } from '@shared/i18n/locale'
 import { Link } from '@shared/i18n/navigation'
 import { EmptyState } from '@shared/ui/empty-state'
 import { LoadError } from '@shared/ui/load-error'
@@ -28,6 +30,7 @@ const POSTS_HEADING_ID = 'board-posts-heading'
 
 export const BoardList: FC<BoardListProps> = ({ page, initialUserId }) => {
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const { isAligned, viewerId } = useViewerIdentity(initialUserId)
     const { data, isError, isFetching, refetch } = useBoardPosts(page)
 
@@ -48,14 +51,7 @@ export const BoardList: FC<BoardListProps> = ({ page, initialUserId }) => {
                         totalPages={postList.pagination.totalPages}
                         getHref={getBoardListPathname}
                         linkComponent={Link}
-                        labels={{
-                            nav: t('board.postsPaginationLabel'),
-                            previous: t('board.paginationPrevious'),
-                            previousShort: t('board.paginationPreviousShort'),
-                            next: t('board.paginationNext'),
-                            nextShort: t('ui.next'),
-                            page: t.raw('board.paginationPage'),
-                        }}
+                        labels={{ ...PAGE_NAV_TEXT[locale], nav: t('board.postsPaginationLabel') }}
                     />
                 ) : null
             }>

@@ -63,7 +63,7 @@ test.each([{ isDirty: true }, { isSaving: true }, { operation: 'publish' }] as c
         renderBar({ saved: DRAFT, ...state })
 
         await act(async () => expect(pressList()).toBe(false))
-        await screen.findByRole('alertdialog', { name: '저장하지 않은 변경' })
+        await screen.findByRole('alertdialog', { name: '저장하지 않고 나갈까요?' })
         expect(push).not.toHaveBeenCalled()
 
         await act(async () => fireEvent.click(screen.getByRole('button', { name: '나가기' })))

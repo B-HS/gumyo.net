@@ -69,7 +69,7 @@ test('프롬프트는 주소의 조건으로 읽고 켜진 조건을 모두 보�
         page: '1',
     })
     expect(['검색어', '단계', '사용 여부', '기능'].every((name) => screen.getByRole('link', { name: `${name} 조건 빼기` }))).toBe(true)
-    expect(screen.getByRole('table').textContent).toContain('사용 안 함')
+    expect(screen.getByRole('table').textContent).toContain('사용 중지')
 })
 
 test('제목이 없는 대화는 제목 없음으로 보인다', async () => {

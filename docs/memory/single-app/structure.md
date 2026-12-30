@@ -141,6 +141,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/app/not-found.tsx` | root layout 이 부른 `notFound()` 의 404. `global-not-found.tsx` 를 그대로 쓴다 |
 | `src/widgets/login/login-provider-param.constant.ts` | 실패한 로그인 제공자를 싣는 주소 값의 이름 |
 | `src/widgets/post/post-admin-menu.client.tsx` | 글 관리 메뉴와 데이터 연결 |
+| `src/widgets/post/post-delete-dialog.client.tsx` | 글 삭제 확인. 편집 화면과 관리 메뉴가 함께 쓴다 |
 | `src/features/ai-chat/get-ai-model-fields.ts` | 제공자와 모델을 고르는 칸 만들기 |
 | `src/features/ai-chat/use-ai-conversation.ts` | 캘린더와 이력서의 AI 대화 상태 |
 | `src/features/app-shell/shell-sidebar-slot-context.ts` | 메뉴 아래에 화면의 패널을 넣을 자리. iidx-rank 와 rbms 의 셸이 넘긴다 |
@@ -195,6 +196,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/mailbox/*.ts` | 메일의 계정, 폴더, 글, 임시보관, 동기화 |
 | `src/entities/post-comment/post-comment{,.schema,.action,.client}.ts` | 블로그 댓글 |
 | `src/entities/post/post-admin{,.schema}.ts` | 관리용 글 조회 |
+| `src/entities/post/post-status.constant.ts` | 글 상태의 이름과 색, 발행에 필요한 칸 이름 |
 | `src/entities/post/post{,.schema,.action,.client}.ts` | 블로그 글 |
 | `src/entities/site-settings/site-link*.ts` | 블로그 외부 링크 |
 | `src/entities/site-settings/site-settings{,.schema,.action,.client,.constant}.ts` | 블로그 사이트 설정 |
@@ -217,12 +219,14 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/run-hub-action.ts` | hub 를 부르는 action 의 연결 |
 | `src/shared/api/read-refused-fields.ts` | hub 가 거절한 칸 읽기 |
 | `src/shared/lib/has-succeeded.ts` | 요청이 됐는지만 알려 주기. 실패는 이미 알림으로 보인 곳에서 쓴다 |
+| `src/shared/constants/ai-provider.ts` | AI 회사 이름. 모든 사이트가 같은 이름을 쓴다 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
 | `src/shared/constants/condition-bar-label.ts` | 조건 막대의 문구 |
 | `src/shared/constants/event-color.ts` | 일정 색 목록과 해석 |
 | `src/shared/constants/file-size.ts` | 바이트 단위 상수 |
 | `src/shared/constants/http-status.ts` | HTTP 상태 상수 |
 | `src/shared/constants/korean-theme-labels.ts` | 한국어만 쓰는 사이트의 테마 단추 문구 |
+| `src/shared/constants/{save-bar,leave,page-nav}-text.ts` | 저장 막대, 나가기 확인, 페이지 이동의 세 언어 문구. 사이트의 문구 파일에 다시 적지 않는다 |
 | `src/shared/constants/media-query.ts` | 화면 폭과 포인터 질의 |
 | `src/shared/constants/prose-class-name.ts` | 본문 글 클래스 |
 | `src/shared/constants/remote-image-hosts.ts` | 이미지 허용 호스트 가운데 상수로 두는 것 |
@@ -306,7 +310,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/seo/create-sitemap-entries.ts` | sitemap 항목 |
 | `src/shared/lib/seo/json-ld-nodes.ts` | JSON-LD 공통 노드 |
 | `src/shared/lib/seo/localized-url.ts` | 절대 주소, 언어별 주소와 hreflang |
-| `src/shared/lib/seo/root-viewport.constant.ts` | 기본 viewport |
+| `src/shared/lib/seo/root-viewport.constant.ts` | 휴대폰 주소창의 색. 늘 어둡게 시작하는 iidx-rank 와 rbms 는 `DARK_ROOT_VIEWPORT` 를 쓴다 |
 | `src/shared/lib/seo/serialize-json-ld.ts` | JSON-LD 직렬화 |
 | `src/shared/lib/sidebar-state-cookie.ts` | 사이드바 상태 쿠키 |
 | `src/shared/lib/to-hex.ts` | 바이트를 16진수로 적기 |

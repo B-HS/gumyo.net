@@ -5,32 +5,16 @@ import { saveSiteSettingsAction } from '@entities/site-settings/site-settings.ac
 import { fetchAdminSiteSettings } from '@entities/site-settings/site-settings.client'
 import { SITE_LINK_LIMIT } from '@entities/site-settings/site-link.schema'
 import { SiteSettingsForm, type SiteSettingsFormLabels, type SiteSettingsFormProps } from '@features/site-settings-form/site-settings-form.client'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
 
 export type BlogSettingsFormProps = Pick<SiteSettingsFormProps, 'initial'>
 
 const LABELS = {
     eyebrow: 'SETTINGS',
     title: '사이트 설정',
-    saveBar: {
-        dirty: '저장 안 된 변경',
-        saving: '저장 중',
-        saved: '저장됨',
-        failed: '저장 실패',
-        conflict: '저장 충돌',
-        invalid: '입력 확인 필요',
-        reset: '되돌리기',
-        save: '저장',
-        resetTitle: '변경 되돌리기',
-        resetDescription: '마지막으로 저장한 내용으로 돌아갑니다. 저장하지 않은 변경은 되살릴 수 없습니다.',
-        resetConfirm: '되돌리기',
-        resetCancel: '취소',
-    },
-    leave: {
-        title: '저장하지 않은 변경',
-        description: '이 화면을 떠나면 저장하지 않은 변경이 사라집니다. 떠난 뒤에는 되살릴 수 없습니다.',
-        confirm: '나가기',
-        cancel: '계속 편집',
-    },
+    saveBar: SAVE_BAR_TEXT.ko,
+    leave: LEAVE_TEXT.ko,
     conflict: {
         title: '다른 곳에서 바뀌었습니다',
         description:
@@ -42,7 +26,7 @@ const LABELS = {
     saveFailed: '저장하지 못했습니다. 입력한 내용은 그대로 남아 있으니 잠시 뒤 다시 시도해 주세요.',
     saveFailedByCode: {
         VALIDATION_ERROR: '서버가 입력을 받지 않았습니다. 프로필과 링크의 이름 · 주소를 확인해 주세요.',
-        UNAUTHORIZED: '로그인이 풀렸습니다. 입력한 내용을 따로 복사해 두고 다시 로그인해 주세요.',
+        UNAUTHORIZED: '로그인이 끊겼습니다. 입력한 내용을 따로 복사해 두고 다시 로그인해 주세요.',
         FORBIDDEN: '사이트 설정을 바꿀 권한이 없습니다.',
         NETWORK: '서버에 연결하지 못했습니다. 입력한 내용은 그대로 남아 있으니 연결을 확인한 뒤 다시 시도해 주세요.',
     },

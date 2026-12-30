@@ -2,12 +2,15 @@
 'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type FC, type PropsWithChildren, type SubmitEvent, useId, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Input } from '@sharpening/core/components/input'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { profileFormSchema, type ProfileFormValues } from '@features/storage/profile-form/profile-form.schema'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
+import type { Locale } from '@shared/i18n/locale'
 import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { SettingsRow } from '@shared/ui/settings-row'
@@ -28,6 +31,7 @@ export const ProfileForm: FC<ProfileFormProps> = ({ name, email, onSave, childre
     const [hasFailed, setHasFailed] = useState(false)
 
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const formId = useId()
     const nameId = useId()
     const emailId = useId()
@@ -103,35 +107,8 @@ export const ProfileForm: FC<ProfileFormProps> = ({ name, email, onSave, childre
                     </div>
                 </div>
             </VirtualScroll>
-            <SaveBar
-                status={status}
-                labels={{
-                    dirty: t('saveDirty'),
-                    saving: t('savePending'),
-                    saved: t('saveDone'),
-                    failed: t('saveFailed'),
-                    conflict: t('saveFailed'),
-                    invalid: t('saveInvalid'),
-                    reset: t('resetChanges'),
-                    save: t('ui.save'),
-                    resetTitle: t('resetTitle'),
-                    resetDescription: t('resetDescription'),
-                    resetConfirm: t('resetChanges'),
-                    resetCancel: t('ui.cancel'),
-                }}
-                savedTime={savedTime}
-                formId={formId}
-                onReset={handleReset}
-            />
-            <UnsavedChangesGuard
-                isDirty={isDirty}
-                labels={{
-                    title: t('leaveTitle'),
-                    description: t('leaveDescription'),
-                    confirm: t('leaveConfirm'),
-                    cancel: t('ui.cancel'),
-                }}
-            />
+            <SaveBar status={status} labels={SAVE_BAR_TEXT[locale]} savedTime={savedTime} formId={formId} onReset={handleReset} />
+            <UnsavedChangesGuard isDirty={isDirty} labels={LEAVE_TEXT[locale]} />
         </>
     )
 }

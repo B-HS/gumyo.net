@@ -2,11 +2,12 @@
 
 import type { FC } from 'react'
 import type { AdminPostListItem } from '@entities/post/post-admin.schema'
+import { POST_STATUS_LABEL } from '@entities/post/post-status.constant'
 import { QuickView, type QuickViewProps } from '@features/gumyo/quick-view/quick-view'
 import { CountText } from '@shared/ui/count-text'
 import { TagBadges } from '@shared/ui/tag-badges'
 import { Timestamp } from '@shared/ui/timestamp'
-import { getPostState, getPostTitle, NO_CATEGORY_LABEL, POST_STATUS_LABEL } from '@widgets/gumyo/post-list/post-label.constant'
+import { getPostState, getPostTitle, NO_CATEGORY_LABEL } from '@widgets/gumyo/post-list/post-label.constant'
 
 type PostQuickViewProps = Pick<QuickViewProps, 'isOpen' | 'onOpenChange'> & { post: AdminPostListItem }
 
@@ -23,7 +24,7 @@ export const PostQuickView: FC<PostQuickViewProps> = ({ post, ...props }) => (
             },
             { id: 'category', label: '카테고리', value: post.categoryName ?? NO_CATEGORY_LABEL },
             { id: 'published', label: '공개일', value: post.publishedAt ? <Timestamp value={post.publishedAt} /> : '없음' },
-            { id: 'updated', label: '고친 날', value: <Timestamp value={post.updatedAt} /> },
+            { id: 'updated', label: '고친 시각', value: <Timestamp value={post.updatedAt} /> },
             { id: 'views', label: '조회 수', value: <CountText value={post.views} /> },
             { id: 'comments', label: '댓글 수', value: <CountText value={post.commentCount} /> },
         ]}>

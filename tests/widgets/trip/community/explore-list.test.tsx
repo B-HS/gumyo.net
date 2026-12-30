@@ -56,8 +56,8 @@ describe('ExploreList', () => {
         render(await ExploreList({ sort: 'popular', page: 99 }))
 
         expect(readPublicTripPage).toHaveBeenCalledWith({ sort: 'popular', page: 99 })
-        expect(readHref('이전')).toBe('/explore?sort=popular&page=2')
-        expect(screen.getByRole('link', { name: '3' }).getAttribute('aria-current')).toBe('page')
+        expect(readHref('이전 페이지')).toBe('/explore?sort=popular&page=2')
+        expect(screen.getByRole('link', { name: '3페이지' }).getAttribute('aria-current')).toBe('page')
         expect(screen.getByText('전체 41건')).toBeDefined()
         expect(screen.getByRole('heading', { level: 2, name: TRIP.title })).toBeDefined()
     })

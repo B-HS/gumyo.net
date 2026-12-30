@@ -70,7 +70,7 @@ test('폴더 안에서는 경로를 따라 올라가고, 그 폴더 아래에 �
 
     await screen.findByRole('link', { name: '12월' })
     const trail = screen.getByRole('navigation', { name: '폴더 경로' })
-    expect(within(trail).getByRole('link', { name: '맨 위' }).getAttribute('href')).toBe('/manage/drive/folders')
+    expect(within(trail).getByRole('link', { name: '홈' }).getAttribute('href')).toBe('/manage/drive/folders')
     expect(within(trail).getByRole('link', { name: '문서' }).getAttribute('href')).toBe('/manage/drive/folders?folderId=docs')
 
     fireEvent.click(screen.getByRole('button', { name: '새 폴더' }))
@@ -113,7 +113,7 @@ test('이동할 곳에서 자기 자신과 하위 폴더는 고를 수 없다', 
 
     fireEvent.click(getItem('12월'))
     expect(getItem('12월').getAttribute('aria-selected')).toBe('false')
-    fireEvent.click(getItem('맨 위'))
+    fireEvent.click(getItem('홈'))
     fireEvent.click(within(dialog).getByRole('button', { name: '이동' }))
 
     await waitFor(() => expect(showSuccess).toHaveBeenCalled())
@@ -147,10 +147,10 @@ test('일부만 지워진 실패는 창을 남기고 폴더를 다시 읽는다'
     expect(screen.getByRole('alertdialog')).toBeTruthy()
 })
 
-test('없는 폴더는 안내와 맨 위로 가는 링크를 보인다', async () => {
+test('없는 폴더는 안내와 홈 폴더로 가는 링크를 보인다', async () => {
     renderBrowser('missing')
 
     expect(await screen.findByRole('heading', { name: '없는 폴더입니다' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: '맨 위로' }).getAttribute('href')).toBe('/manage/drive/folders')
+    expect(screen.getByRole('link', { name: '홈 폴더로' }).getAttribute('href')).toBe('/manage/drive/folders')
     expect(screen.queryByRole('button', { name: '새 폴더' })).toBeNull()
 })

@@ -21,6 +21,7 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { useRowSelection } from '@features/gumyo/resource-table/use-row-selection'
 import { OptionCombobox } from '@features/option-combobox/option-combobox'
 import { QuotaBar } from '@features/quota-bar/quota-bar'
+import { ROOT_FOLDER_NAME } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { useSearchNavigation } from '@shared/hooks/use-search-navigation'
@@ -44,7 +45,6 @@ export type AssetListProps = {
     storageOrigin: string
 }
 
-const ROOT_FOLDER_NAME = '홈'
 const ALL_FOLDERS = { value: '__all__', label: '전체 폴더' } as const
 const ROOT_FOLDER = { value: DRIVE_ROOT_FOLDER_ID, label: ROOT_FOLDER_NAME } as const
 const FOLDER_FILTER_LABELS = { search: '폴더 찾기', searchPlaceholder: '폴더 이름', list: '폴더', empty: '폴더가 없습니다.' } as const

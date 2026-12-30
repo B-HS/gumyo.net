@@ -7,21 +7,13 @@ import { LogFeedEndMarker } from '@features/blog/log/log-feed-end-marker'
 import { LOG_END_LABEL } from '@features/blog/log/log-feed.constant'
 import { toLogEntry } from '@features/blog/log/to-log-entry'
 import { createLogPagePath } from '@shared/blog/constants/log-path'
-import { PageNav, type PageNavLabels } from '@shared/ui/page-nav'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
+import { PageNav } from '@shared/ui/page-nav'
 import { LogEntryDelete } from '@widgets/blog/log/log-entry-delete.client'
 
 export type LogPageBoardProps = { page: MessagePage; pageNumber: number }
 
-const LABELS = {
-    nav: '로그 쪽 이동',
-    previous: '이전 쪽',
-    previousShort: '이전',
-    next: '다음 쪽',
-    nextShort: '다음',
-    nextDisabled: '다음 쪽 없음',
-    page: '{page}쪽',
-    unit: '쪽',
-} as const satisfies PageNavLabels
+const LABELS = { ...PAGE_NAV_TEXT.ko, nav: '로그 페이지 이동' }
 
 /** Logs of one page after the first. It is drawn right inside `SiteMain`, which keeps the bar at its end 40px high. */
 export const LogPageBoard: FC<LogPageBoardProps> = ({ page: { content, totalPages, totalElements }, pageNumber }) => {

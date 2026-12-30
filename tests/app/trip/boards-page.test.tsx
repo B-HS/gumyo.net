@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen } from '@testing-library/react'
 import * as nextNavigation from 'next/navigation'
 import type { PostPage } from '@entities/trip/community/community.type'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import ja from '@shared/trip/messages/ja.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { HUB_BOARD, HUB_POST_PAGE } from '@tests/support/trip/hub-community'
@@ -65,7 +66,7 @@ describe('BoardPage', () => {
         await renderBoard({ q: 'a&b', page: 'x' })
 
         expect(readPostPage.mock.calls).toEqual([[{ boardKey: 'free', page: 1, q: 'a&b' }]])
-        expect(screen.getByRole('link', { name: ja.community.pagination.next }).getAttribute('href')).toBe('/ja/boards/free?q=a%26b&page=2')
+        expect(screen.getByRole('link', { name: PAGE_NAV_TEXT.ja.next }).getAttribute('href')).toBe('/ja/boards/free?q=a%26b&page=2')
         expect(screen.getByText('全45件')).toBeDefined()
     })
 

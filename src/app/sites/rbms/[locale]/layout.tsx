@@ -6,6 +6,7 @@ import '@app/sites/rbms/globals.css'
 import { LOCALES } from '@shared/i18n/locale'
 import { SHARPENING_LABELS } from '@shared/i18n/sharpening-labels'
 import { createRootMetadata } from '@shared/lib/seo/create-root-metadata'
+import { DARK_ROOT_VIEWPORT } from '@shared/lib/seo/root-viewport.constant'
 import { SiteProviders } from '@shared/providers/site-providers.client'
 import { RBMS_THEME } from '@shared/rbms/constants/site'
 import { monoFont } from '@shared/ui/fonts'
@@ -19,6 +20,8 @@ const ICONS = {
     ],
     apple: { url: '/apple-icon.png', sizes: '180x180' },
 }
+
+export const viewport = DARK_ROOT_VIEWPORT
 
 export const generateMetadata = async () => {
     const [locale, t] = await Promise.all([getLocale(), getTranslations('pages.site')])

@@ -2,7 +2,7 @@
 'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type FC, type PropsWithChildren, type SubmitEvent, useId, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -26,6 +26,9 @@ import { uploadImage } from '@entities/upload/upload.api'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { ImageField } from '@features/image-field/image-field'
 import { BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
+import type { Locale } from '@shared/i18n/locale'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
 import { getSaveErrorKey } from '@shared/iidx-rank/lib/get-save-error-key'
 import { getUploadErrorKey } from '@shared/iidx-rank/lib/get-upload-error-key'
@@ -67,6 +70,7 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
     const [savedTime, setSavedTime] = useState<string>()
 
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const id = useId()
     const form = useForm<ProfileFormValues>({ resolver: zodResolver(ProfileUpdateInputSchema), defaultValues: toFormValues(profile) })
     const [avatarKey, name] = useWatch({ control: form.control, name: ['avatarKey', 'name'] })
@@ -160,31 +164,10 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
                         savedTime={savedTime}
                         formId={formId}
                         isLocked={isUploading}
-                        labels={{
-                            dirty: t('board.discardConfirmTitle'),
-                            saving: t('common.saving'),
-                            saved: t('settings.saveBar.saved'),
-                            failed: t('settings.saveBar.failed'),
-                            conflict: t('settings.saveBar.conflict'),
-                            invalid: t('settings.saveBar.invalid'),
-                            reset: t('settings.saveBar.reset'),
-                            resetTitle: t('settings.saveBar.resetTitle'),
-                            resetDescription: t('settings.saveBar.resetDescription'),
-                            resetConfirm: t('settings.saveBar.reset'),
-                            resetCancel: t('ui.cancel'),
-                            save: t('ui.save'),
-                        }}
+                        labels={SAVE_BAR_TEXT[locale]}
                         onReset={handleReset}
                     />
-                    <UnsavedChangesGuard
-                        isDirty={isDirty}
-                        labels={{
-                            title: t('board.discardConfirmTitle'),
-                            description: t('board.discardConfirmDescription'),
-                            confirm: t('board.discardConfirm'),
-                            cancel: t('board.discardCancel'),
-                        }}
-                    />
+                    <UnsavedChangesGuard isDirty={isDirty} labels={LEAVE_TEXT[locale]} />
                 </>
             }>
             <form id={formId} noValidate onSubmit={handleFormSubmit} aria-busy={isSaving || isUploading} className='@container/settings min-w-0'>

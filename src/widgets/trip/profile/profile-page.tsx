@@ -1,5 +1,5 @@
 import { FileText, Heart, Map, UserX } from 'lucide-react'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -10,6 +10,8 @@ import { PageFrame } from '@features/app-shell/page-frame'
 import { ProfileHeader } from '@features/profile-header/profile-header'
 import { PostList } from '@features/trip/community/post-list'
 import { PublicTripGrid } from '@features/trip/community/public-trip-grid'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
+import type { Locale } from '@shared/i18n/locale'
 import { Link } from '@shared/i18n/navigation'
 import { getProfilePathname } from '@shared/lib/profile-pathname'
 import { PAGE_PARAM, PROFILE_TAB_PARAM } from '@shared/trip/constants/community'
@@ -29,7 +31,6 @@ export type ProfilePageProps = {
     viewer: { id: string; isAdmin: boolean } | null
 }
 
-const PAGE_LABEL = '{page}'
 const BANNER_SIZES = '100vw'
 
 const readTabPage = async (tab: ProfileTab, username: string, page: number) => {
@@ -45,7 +46,12 @@ const readTabPage = async (tab: ProfileTab, username: string, page: number) => {
 export const ProfilePage: FC<ProfilePageProps> = async ({ profile, username, tab, page, viewer }) => {
     const { isBlocked, isBanned = false } = profile
     const isOwner = viewer?.id === profile.id
-    const [t, tCommunity, content] = await Promise.all([getTranslations('profile'), getTranslations('community'), readTabPage(tab, username, page)])
+    const [t, tCommunity, locale, content] = await Promise.all([
+        getTranslations('profile'),
+        getTranslations('community'),
+        getLocale(),
+        readTabPage(tab, username, page),
+    ])
 
     const sectionTitle = t(`sections.${tab}`)
     const getTabHref = (targetTab: ProfileTab) => `${getProfilePathname(username)}?${PROFILE_TAB_PARAM}=${targetTab}`
@@ -87,14 +93,7 @@ export const ProfilePage: FC<ProfilePageProps> = async ({ profile, username, tab
                                 {tCommunity('board.total', { count: content.total })}
                             </p>
                         }
-                        labels={{
-                            nav: tCommunity('pagination.aria'),
-                            previous: tCommunity('pagination.prev'),
-                            previousShort: tCommunity('pagination.prev'),
-                            next: tCommunity('pagination.next'),
-                            nextShort: tCommunity('pagination.next'),
-                            page: PAGE_LABEL,
-                        }}
+                        labels={PAGE_NAV_TEXT[locale as Locale]}
                     />
                 )
             }>

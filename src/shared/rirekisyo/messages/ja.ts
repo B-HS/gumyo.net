@@ -160,12 +160,6 @@ export const RIREKISYO_MESSAGES = {
             confirm: '上書きする',
             cancel: '入力に戻る',
         },
-        leave: {
-            title: '保存していない内容があります',
-            description: 'このまま移動すると、入力した内容は失われます。',
-            confirm: '移動する',
-            cancel: '入力に戻る',
-        },
     },
     ai: {
         title: 'AIアシスタント',

@@ -86,7 +86,7 @@ test('저장하지 않고 링크를 누르면 묻고, 나가기를 골라야 옮
     renderForm()
     typeTagline('내 소개')
     await act(async () => fireEvent.click(screen.getByRole('link', { name: '글 목록' })))
-    await screen.findByRole('alertdialog', { name: '저장하지 않은 변경' })
+    await screen.findByRole('alertdialog', { name: '저장하지 않고 나갈까요?' })
     expect(push).not.toHaveBeenCalled()
 
     await press('나가기')

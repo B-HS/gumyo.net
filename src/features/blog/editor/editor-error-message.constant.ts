@@ -4,7 +4,7 @@ const SERVER_UNAVAILABLE = '서버가 응답하지 않았습니다. 입력한 �
 
 export const EDITOR_ERROR_MESSAGE = {
     VALIDATION_ERROR: '서버가 입력을 받지 않았습니다. 제목 · 본문 · 카테고리와 예약 시각을 확인해 주세요.',
-    UNAUTHORIZED: '로그인이 풀렸습니다. 입력은 이 브라우저에 백업되어 있으니 다시 로그인한 뒤 시도해 주세요.',
+    UNAUTHORIZED: '로그인이 끊겼습니다. 입력은 이 브라우저에 백업되어 있으니 다시 로그인한 뒤 시도해 주세요.',
     FORBIDDEN: '이 글을 고칠 권한이 없습니다. 관리자 계정으로 다시 로그인해 주세요.',
     NOT_FOUND: '이 글을 찾을 수 없습니다. 다른 곳에서 삭제되었을 수 있으니 내용을 따로 복사해 두세요.',
     [POST_ERROR_CODE.NOT_FOUND]: '이 글을 찾을 수 없습니다. 다른 곳에서 삭제되었을 수 있으니 내용을 따로 복사해 두세요.',

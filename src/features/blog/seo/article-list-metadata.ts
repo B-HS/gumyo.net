@@ -62,7 +62,7 @@ const buildDescription = (source: ArticleListSeoSource) => {
     const description = buildBaseDescription(source)
     if (page <= 1) return description
 
-    return source.result ? `${description} ${page}/${source.result.pagination.totalPages}쪽.` : `${description} ${page}쪽.`
+    return source.result ? `${description} ${page}/${source.result.pagination.totalPages}페이지.` : `${description} ${page}페이지.`
 }
 
 export const isArticleListIndexable = ({ keyword, tagIds, isNoticeOnly, status }: ArticleListQuery) =>
@@ -71,7 +71,7 @@ export const isArticleListIndexable = ({ keyword, tagIds, isNoticeOnly, status }
 export const buildArticleListTitle = (source: ArticleListSeoSource) => {
     const title = buildBaseTitle(source)
 
-    return source.query.page > 1 ? `${title} - ${source.query.page}쪽` : title
+    return source.query.page > 1 ? `${title} - ${source.query.page}페이지` : title
 }
 
 /** Builds the metadata of the post list. Leave `result` out when the search limit stopped the list, and the description has no counts. */
