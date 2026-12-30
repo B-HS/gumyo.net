@@ -3137,6 +3137,44 @@
             "copy": "복사",
             "copied": "복사했습니다.",
             "copyFailed": "복사하지 못했습니다."
+        },
+        "clipper": {
+            "title": "메모 클리퍼",
+            "about": "보고 있는 페이지와 고른 글을 메모에 저장합니다.",
+            "loading": "페이지를 읽는 중",
+            "noToken": "메모에 저장하려면 먼저 토큰을 넣으세요.",
+            "openOptions": "설정 열기",
+            "refused": "토큰이 맞지 않거나 메모의 읽기와 쓰기 권한이 없습니다.",
+            "unreadable": "이 페이지는 브라우저가 읽지 못하게 막아 저장할 수 없습니다.",
+            "failed": "서버에 연결하지 못했습니다.",
+            "retry": "다시 시도",
+            "known": "이 주소를 담은 빠른 메모가 있습니다.",
+            "open": "메모 열기",
+            "name": "제목",
+            "untitled": "제목 없음",
+            "what": "저장할 것",
+            "part": {
+                "selection": "고른 글",
+                "article": "본문",
+                "address": "주소만"
+            },
+            "where": "저장할 곳",
+            "quickNotes": "빠른 메모",
+            "note": "덧붙일 말",
+            "save": "저장",
+            "saveFailed": "저장하지 못했습니다.",
+            "saved": "저장했습니다.",
+            "saveSelection": "고른 글을 메모에 저장",
+            "savePage": "이 페이지를 메모에 저장",
+            "token": "API 토큰",
+            "tokenHint": "API 토큰 화면에서 memo의 읽기와 쓰기 권한만 가진 토큰을 만들어 넣으세요. 이 확장 프로그램은 단추나 메뉴를 누를 때만 그 페이지를 읽습니다.",
+            "tokenKept": "토큰은 이 브라우저에만 저장되고 hub로만 보냅니다.",
+            "openTokens": "API 토큰 화면 열기",
+            "showToken": "토큰 보기",
+            "hideToken": "토큰 가리기",
+            "connect": "연결",
+            "connected": "메모에 연결되어 있습니다.",
+            "disconnect": "연결 끊기"
         }
     }
 }
