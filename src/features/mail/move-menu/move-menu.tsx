@@ -13,6 +13,7 @@ import {
 import { cn } from '@sharpening/core/lib/cn'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { getMoveTargets } from '@features/mail/folder-label/folder-label'
+import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 
 export type MoveMenuProps = {
@@ -39,12 +40,7 @@ export const MoveMenu: FC<MoveMenuProps> = ({ folders, currentFolderId, onMove, 
             <DropdownMenuContent align='end' className='max-h-72 w-56 overflow-y-auto'>
                 <DropdownMenuLabel>{t('mail.moveToFolder')}</DropdownMenuLabel>
                 {targets.length === 0 ? <DropdownMenuItem disabled>{t('mail.noFolderTargets')}</DropdownMenuItem> : null}
-                {targets.map((folder) => (
-                    <DropdownMenuItem key={folder.id} onSelect={() => onMove(folder)}>
-                        <Folder aria-hidden='true' />
-                        <span className='min-w-0 truncate leading-normal'>{folder.name}</span>
-                    </DropdownMenuItem>
-                ))}
+                <MoveMenuItems targets={targets} onMove={onMove} />
             </DropdownMenuContent>
         </DropdownMenu>
     )

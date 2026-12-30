@@ -11,8 +11,10 @@ import { Skeleton } from '@sharpening/core/components/skeleton'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MailboxAccount, MailboxFolder } from '@entities/mailbox/mailbox.schema'
-import { countUnread, FOLDER_ICON, getFolderDisplayType, getFolderLabelKey, getNavigableFolders } from '@features/mail/folder-label/folder-label'
+import { countUnread, FOLDER_ICON, getFolderDisplayType, getNavigableFolders } from '@features/mail/folder-label/folder-label'
+import { useFolderName } from '@features/mail/folder-label/use-folder-name'
 import { Link } from '@shared/mail/i18n/navigation'
+import { LoadingRegion } from '@shared/ui/loading-region'
 
 const SKELETON_ACCOUNT_KEYS = [0, 1]
 const UNREAD_BADGE_LIMIT = 99
@@ -51,11 +53,11 @@ export const AccountRail: FC<AccountRailProps> = ({
     onRetry,
 }) => {
     const t = useTranslations()
+    const getFolderName = useFolderName()
     const currentAccount = accounts.find((account) => account.id === currentAccountId)
     const [firstFolder, ...restFolders] = currentAccount ? getNavigableFolders(foldersByAccount[currentAccount.id] ?? []) : []
 
     const renderFolderItem = (folder: MailboxFolder) => {
-        const labelKey = getFolderLabelKey(folder)
         const FolderIcon = FOLDER_ICON[getFolderDisplayType(folder)]
 
         return (
@@ -67,7 +69,7 @@ export const AccountRail: FC<AccountRailProps> = ({
                 icon={<FolderIcon aria-hidden='true' />}
                 className='w-full'>
                 <button type='button' onClick={() => onFolderSelect(folder)}>
-                    {labelKey ? t(`mail.${labelKey}`) : folder.name}
+                    {getFolderName(folder)}
                 </button>
             </SidebarNavItem>
         )
@@ -89,13 +91,13 @@ export const AccountRail: FC<AccountRailProps> = ({
 
     if (isLoading) {
         return (
-            <div role='status' aria-label={t('common.loading')}>
+            <LoadingRegion label={t('common.loading')}>
                 {SKELETON_ACCOUNT_KEYS.map((accountKey) => (
                     <div key={accountKey} className='flex h-9 items-center justify-center'>
                         <Skeleton className='size-6' />
                     </div>
                 ))}
-            </div>
+            </LoadingRegion>
         )
     }
 

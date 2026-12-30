@@ -8,6 +8,7 @@ import { Checkbox } from '@sharpening/core/components/checkbox'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@sharpening/core/components/context-menu'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
+import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import { cn } from '@sharpening/core/lib/cn'
 import { getSenderName } from '@entities/mailbox/get-sender-name'
 import type { MailboxFolder, MailboxMessage } from '@entities/mailbox/mailbox.schema'
@@ -319,12 +320,7 @@ export const MessageRow: FC<MessageRowProps> = ({
                             {t('moveToFolder')}
                         </ContextMenuSubTrigger>
                         <ContextMenuSubContent className='max-h-72 overflow-y-auto'>
-                            {moveTargets.map((folder) => (
-                                <ContextMenuItem key={folder.id} onSelect={() => onMove(message, folder)}>
-                                    <Folder aria-hidden='true' />
-                                    <span className='min-w-0 truncate leading-normal'>{folder.name}</span>
-                                </ContextMenuItem>
-                            ))}
+                            <MoveMenuItems targets={moveTargets} onMove={(folder) => onMove(message, folder)} Item={ContextMenuItem} />
                         </ContextMenuSubContent>
                     </ContextMenuSub>
                 )}

@@ -29,7 +29,7 @@ import { AiSessionList } from '@features/mail/ai-session-list/ai-session-list'
 import { AiContextChip } from '@features/mail/ai-status/ai-context-chip'
 import { AiSkeleton } from '@features/mail/ai-status/ai-skeleton'
 import { AiUnavailable } from '@features/mail/ai-status/ai-unavailable'
-import { getFolderLabelKey } from '@features/mail/folder-label/folder-label'
+import { useFolderName } from '@features/mail/folder-label/use-folder-name'
 import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { buildContext, prepareMessageTexts } from '@widgets/mail/ai-context/ai-prompt'
@@ -61,6 +61,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
 
     const queryClient = useQueryClient()
     const tMail = useTranslations('mail')
+    const getFolderName = useFolderName()
     const t = useTranslations('mail.ai')
     const getMailErrorMessage = useMailErrorMessage()
 
@@ -82,8 +83,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
 
     const { data: folders } = useQuery(mailboxFoldersQueryOptions(accountId))
     const selectedFolder = folders?.find(({ id }) => id === folderId)
-    const folderLabelKey = selectedFolder && getFolderLabelKey(selectedFolder)
-    const folderLabel = folderLabelKey ? tMail(folderLabelKey) : folderName
+    const folderLabel = selectedFolder ? getFolderName(selectedFolder) : folderName
 
     const { state, contextMessages, isCollecting, hasContext } = useMailContext({
         open,
