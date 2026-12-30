@@ -11,6 +11,7 @@ import { NameDialog } from '@features/name-dialog/name-dialog'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
 import { formatFileSize } from '@shared/lib/format-file-size'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -126,14 +127,7 @@ export const FolderActions: FC<FolderActionsProps> = ({
     const { folder } = action
 
     if (action.kind === 'move') {
-        const handleMove = async (targetId: string | null) => {
-            try {
-                await move({ folderId: folder.id, targetId })
-                return true
-            } catch {
-                return false
-            }
-        }
+        const handleMove = (targetId: string | null) => hasSucceeded(move({ folderId: folder.id, targetId }))
 
         return (
             <FolderPicker

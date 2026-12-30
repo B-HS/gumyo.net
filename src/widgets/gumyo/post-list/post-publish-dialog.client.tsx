@@ -2,11 +2,10 @@
 
 import { useRouter } from 'next/navigation'
 import type { FC } from 'react'
-import { z } from 'zod'
 import { setPostPublishedAction } from '@entities/post/post.action'
 import type { AdminPostListItem } from '@entities/post/post-admin.schema'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
-import { isApiError } from '@shared/api/api-error'
+import { callServerAction } from '@shared/api/action-result'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
 import { ConfirmDialog, type ConfirmDialogProps } from '@shared/ui/confirm-dialog'
@@ -38,12 +37,7 @@ const REQUIRED_FIELD_LABEL = new Map([
     ['categoryId', '카테고리'],
 ])
 
-const missingFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string() })) })
-
-const listMissingFields = (error: unknown) => {
-    const parsed = missingFieldsSchema.safeParse(isApiError(error) ? error.details : undefined)
-    return parsed.success ? parsed.data.fields.flatMap(({ path }) => REQUIRED_FIELD_LABEL.get(path) ?? []) : []
-}
+const listMissingFields = (error: unknown) => readRefusedFields(error).flatMap(({ path }) => REQUIRED_FIELD_LABEL.get(path) ?? [])
 
 const getDescription = (change: PostPublishChange, { hasDraft, isHide }: AdminPostListItem) => {
     if (change === 'publish') return isHide ? '숨긴 글이라 공개해도 숨김을 풀 때까지 방문자에게 보이지 않습니다.' : '방문자가 바로 볼 수 있습니다.'
@@ -57,7 +51,7 @@ export const PostPublishDialog: FC<PostPublishDialogProps> = ({ post, change, is
 
     const text = CHANGE_TEXT[change]
     const { mutateAsync: setPublished } = useConsoleMutation({
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => setPostPublishedAction(post.postId, change === 'publish'))),
+        mutationFn: () => callServerAction(() => setPostPublishedAction(post.postId, change === 'publish')),
         successMessage: text.success,
         toErrorMessage: (error) => {
             const missingFields = listMissingFields(error)

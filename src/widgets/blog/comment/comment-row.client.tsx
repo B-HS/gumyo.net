@@ -17,7 +17,7 @@ import { CommentSecretField } from '@features/blog/comment/comment-secret-field'
 import { CommentForm } from '@features/comment/comment-form'
 import { CommentItem } from '@features/comment/comment-item'
 import { CommentManageMenu } from '@features/comment/comment-manage-menu.client'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { OWNER_USER_ID } from '@shared/blog/constants/site'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { QUERY_KEY } from '@shared/query/query-key'
@@ -58,15 +58,14 @@ export const CommentRow: FC<CommentRowProps> = ({ comment, viewer }) => {
 
     const updateMutation = useToastMutation({
         ...mutationOptions,
-        mutationFn: async (input: CommentUpdateRequest) =>
-            unwrapActionResult(await runServerAction(() => updateCommentAction(commentId, postId, input))),
+        mutationFn: (input: CommentUpdateRequest) => callServerAction(() => updateCommentAction(commentId, postId, input)),
         successMessage: COMMENT_TOAST.UPDATED,
         onSuccess: () => setIsEditing(false),
     })
 
     const hideMutation = useToastMutation({
         ...mutationOptions,
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => adminHideCommentAction(commentId, postId, true))),
+        mutationFn: () => callServerAction(() => adminHideCommentAction(commentId, postId, true)),
         successMessage: COMMENT_TOAST.UPDATED,
     })
 
@@ -74,11 +73,11 @@ export const CommentRow: FC<CommentRowProps> = ({ comment, viewer }) => {
         ...mutationOptions,
         mutationFn: async () => {
             if (isMine) {
-                unwrapActionResult(await runServerAction(() => deleteCommentAction(commentId, postId)))
+                await callServerAction(() => deleteCommentAction(commentId, postId))
                 return
             }
 
-            unwrapActionResult(await runServerAction(() => adminDeleteCommentAction(commentId, postId)))
+            await callServerAction(() => adminDeleteCommentAction(commentId, postId))
         },
         successMessage: COMMENT_TOAST.DELETED,
         onSuccess: () => changeCount(-1),

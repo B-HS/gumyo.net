@@ -5,6 +5,7 @@ import { useCreateEvent } from '@entities/hub-calendar/hub-calendar.query'
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import type { CalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.validate'
 import { getTodayDateOnly } from '@shared/lib/date-only'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { EventCreateForm } from '@widgets/gumyo/event-list/event-create-form.client'
 
@@ -22,14 +23,7 @@ export const EventCreateDialog: FC<EventCreateDialogProps> = ({ open, groups, ti
 
     const { mutateAsync: createEvent } = useCreateEvent()
 
-    const save = async (values: CalendarEventFormValues) => {
-        try {
-            await createEvent(values)
-            return true
-        } catch {
-            return false
-        }
-    }
+    const save = (values: CalendarEventFormValues) => hasSucceeded(createEvent(values))
 
     return (
         <SubmitDialog slot='event-create-dialog' open={open} title='새 일정' initialFocusRef={initialFocusRef} onOpenChange={onOpenChange}>

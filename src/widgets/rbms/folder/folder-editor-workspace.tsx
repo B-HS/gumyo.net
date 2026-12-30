@@ -18,8 +18,8 @@ import { FolderMetaDialog } from '@features/rbms/folder/folder-meta-dialog'
 import { FolderNoteDialog } from '@features/rbms/folder/folder-note-dialog'
 import { FolderTableImportDialog } from '@features/rbms/folder/folder-table-import-dialog'
 import { formatFolderTime } from '@features/rbms/folder/format-folder-time'
+import { isNotFoundError } from '@shared/api/api-error'
 import { isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
 import { useRouter } from '@shared/i18n/navigation'
 import { FOLDERS_PATH } from '@shared/rbms/constants/route'
@@ -142,7 +142,7 @@ export const FolderEditorWorkspace: FC<FolderEditorWorkspaceProps> = ({ folder, 
             return
         }
 
-        const isGone = isApiError(latest.reason) && latest.reason.status === HTTP_STATUS.NOT_FOUND
+        const isGone = isNotFoundError(latest.reason)
         showSaveError(isGone ? latest.reason : error)
     }
 

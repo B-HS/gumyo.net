@@ -1,12 +1,10 @@
-import { z } from 'zod'
 import { MAIL_ERROR_MESSAGE } from '@entities/gumyo/mail-account/mail-account.schema'
 import type { MailConnectionFormValues } from '@features/gumyo/mail-account/mail-connection-form.schema'
 import { isApiError } from '@shared/api/api-error'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 
 type FieldIssue = { name: keyof MailConnectionFormValues; message: string }
-
-const refusedFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string() })) })
 
 const ISSUE_BY_PATH = new Map<string, FieldIssue>([
     ['email', { name: 'email', message: '쓸 수 없는 이메일입니다.' }],
@@ -24,8 +22,7 @@ export const readMailConnectError = (error: unknown, fallback: string): { issues
     if (isApiError(error) && error.code === 'MAIL_ACCOUNT_ALREADY_EXISTS')
         return { issues: [{ name: 'email', message: MAIL_ERROR_MESSAGE.MAIL_ACCOUNT_ALREADY_EXISTS }], message: null }
 
-    const refused = refusedFieldsSchema.safeParse(isApiError(error) ? error.details : undefined)
-    const issues = refused.success ? refused.data.fields.flatMap(({ path }) => ISSUE_BY_PATH.get(path) ?? []) : []
+    const issues = readRefusedFields(error).flatMap(({ path }) => ISSUE_BY_PATH.get(path) ?? [])
     if (issues.length > 0) return { issues, message: null }
 
     return { issues, message: getConsoleErrorMessage(error, fallback, { ...MAIL_ERROR_MESSAGE, VALIDATION_ERROR: '입력을 확인하세요.' }) }

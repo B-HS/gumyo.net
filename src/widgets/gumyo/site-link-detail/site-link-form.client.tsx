@@ -13,7 +13,7 @@ import { type AdminSiteSettings, SITE_SETTINGS_ERROR_CODE, type SiteSettingsSave
 import { EditorLayout } from '@features/gumyo/editor-detail/editor-layout'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
@@ -66,7 +66,7 @@ const REASON_TEXT = new Map([
     ['icon', '아이콘이 지금 규칙에 없습니다.'],
 ])
 
-const requestSave = async (request: SiteSettingsSaveRequest) => unwrapActionResult(await runServerAction(() => saveSiteSettingsAction(request)))
+const requestSave = (request: SiteSettingsSaveRequest) => callServerAction(() => saveSiteSettingsAction(request))
 
 const createNeighborPath = (linkId: number | null) => (linkId === null ? null : createSiteLinkPath(linkId))
 

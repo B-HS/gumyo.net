@@ -15,7 +15,7 @@ import { EditorLayout } from '@features/gumyo/editor-detail/editor-layout'
 import type { JsonIssue } from '@features/gumyo/json-editor/json-issue'
 import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.constant'
 import { OptionCombobox } from '@features/option-combobox/option-combobox'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
@@ -32,7 +32,7 @@ import { ResumeFields } from '@widgets/gumyo/resume-editor/resume-fields.client'
 import {
     checkResumeContent,
     formatResumeContent,
-    readRefusedFields,
+    readRefusedResumeFields,
     resumeFormSchema,
     type ResumeFormValues,
 } from '@widgets/gumyo/resume-editor/resume-form.schema'
@@ -102,7 +102,7 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
         onSuccess: ({ data }) => fillContent(formatResumeContent(data)),
     })
     const create = useConsoleMutation({
-        mutationFn: async (input: ResumeCreateInput) => unwrapActionResult(await runServerAction(() => createResumeAction(input))),
+        mutationFn: (input: ResumeCreateInput) => callServerAction(() => createResumeAction(input)),
         successMessage: '이력서를 만들었습니다.',
         onSuccess: ({ id }) => {
             void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL, refetchType: 'none' })
@@ -128,7 +128,7 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
     }
 
     const handleCreateError = (error: Error) => {
-        const refused = readRefusedFields(error)
+        const refused = readRefusedResumeFields(error)
         setRefusedIssues(refused.issues)
         setHasFailed(true)
         if (refused.titleError) setError('title', { message: refused.titleError }, { shouldFocus: true })

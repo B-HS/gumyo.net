@@ -7,7 +7,7 @@ import {
     issuedApiTokenSchema,
     ownedApiTokenSchema,
 } from '@entities/gumyo/api-token/api-token.schema'
-import { createApiDataSchema, createApiPageSchema, entityIdSchema } from '@shared/api/api-envelope'
+import { createApiDataSchema, createApiPageSchema, deletedApiSchema, entityIdSchema } from '@shared/api/api-envelope'
 import { clientFetch, fetchHub } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 
@@ -19,7 +19,6 @@ const tokenListApiSchema = createApiDataSchema(z.array(apiTokenSchema))
 const choicesApiSchema = createApiDataSchema(apiTokenChoicesSchema)
 const issuedApiSchema = createApiDataSchema(issuedApiTokenSchema)
 const revokedApiSchema = createApiDataSchema(z.object({ id: entityIdSchema }))
-const deletedApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
 
 export const getApiTokens = async (query: ApiTokenListQuery, request = fetchHub) => request(ADMIN_TOKEN_PATH, tokenPageApiSchema, query)
 

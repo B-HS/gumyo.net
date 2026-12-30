@@ -19,7 +19,7 @@ import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.con
 import { RESUME_VISIBILITY_LABEL } from '@features/gumyo/resume-label/resume-visibility-label.constant'
 import { createResumeTitleColumn, RESUME_COLUMN } from '@features/gumyo/resume-table/resume-columns'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
@@ -84,8 +84,7 @@ export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, can
         firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
     })
     const { mutateAsync: remove } = useConsoleMutation({
-        mutationFn: async ({ id, type, isShownOnSite }: AnyResumeSummary) =>
-            unwrapActionResult(await runServerAction(() => deleteAnyResumeAction(id, type, isShownOnSite))),
+        mutationFn: ({ id, type, isShownOnSite }: AnyResumeSummary) => callServerAction(() => deleteAnyResumeAction(id, type, isShownOnSite)),
         invalidate: [CONSOLE_QUERY_KEY.RESUMES.ALL],
         successMessage: '이력서를 삭제했습니다.',
         toErrorMessage: (error) => getConsoleErrorMessage(error, '이력서를 삭제하지 못했습니다.', DELETE_ERROR_MESSAGE),

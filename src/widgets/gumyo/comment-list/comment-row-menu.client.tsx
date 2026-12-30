@@ -5,7 +5,7 @@ import type { FC } from 'react'
 import { adminHideCommentAction } from '@entities/post-comment/post-comment.action'
 import type { AdminCommentRecord } from '@entities/post-comment/post-comment.schema'
 import { CommentManageMenu } from '@features/comment/comment-manage-menu.client'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
 import { getAuthorName, SECRET_NOTE } from '@widgets/gumyo/comment-list/comment-label'
@@ -19,7 +19,7 @@ export const CommentRowMenu: FC<CommentRowMenuProps> = ({ comment, onRequestDele
     const { mutate: setHidden, isPending } = useConsoleMutation({
         mutationFn: async (isHide: boolean) => {
             try {
-                const result = unwrapActionResult(await runServerAction(() => adminHideCommentAction(commentId, postId, isHide)))
+                const result = await callServerAction(() => adminHideCommentAction(commentId, postId, isHide))
                 return { isRequestedHidden: isHide, isStillHidden: result.isHide }
             } catch (error) {
                 if (isMissing(error)) router.refresh()

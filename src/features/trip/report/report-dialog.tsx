@@ -5,6 +5,7 @@ import { type FC, useRef } from 'react'
 import type { ReportCreateInput } from '@entities/trip/community/community.validate'
 import { useSubmitReport } from '@entities/trip/report/report.query'
 import { ReportForm, type ReportFormValues } from '@features/trip/report/report-form'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { SubmitDialog, type SubmitDialogProps } from '@shared/ui/submit-dialog'
 
 export type ReportDialogProps = Pick<SubmitDialogProps, 'open' | 'onOpenChange' | 'onCloseAutoFocus'> & {
@@ -19,14 +20,7 @@ export const ReportDialog: FC<ReportDialogProps> = ({ target, ...dialogProps }) 
     const t = useTranslations('community.moderation')
     const { mutateAsync: submitReport } = useSubmitReport()
 
-    const sendReport = async (values: ReportFormValues) => {
-        try {
-            await submitReport({ kind: target.kind, targetId: target.targetId, ...values })
-            return true
-        } catch {
-            return false
-        }
-    }
+    const sendReport = (values: ReportFormValues) => hasSucceeded(submitReport({ kind: target.kind, targetId: target.targetId, ...values }))
 
     return (
         <SubmitDialog {...dialogProps} slot='report-dialog' title={t('report')} description={t('description')} initialFocusRef={reasonRef}>

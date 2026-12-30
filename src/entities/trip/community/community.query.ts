@@ -18,7 +18,7 @@ import {
 import { fetchComments, fetchPostLike } from '@entities/trip/community/community.api'
 import type { PostLikeState } from '@entities/trip/community/community.type'
 import type { CommentCreateInput, PostCreateInput, PostUpdateInput } from '@entities/trip/community/community.validate'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { optimisticMutationOptions } from '@shared/query/optimistic-mutation'
 import { translateError } from '@shared/trip/lib/translate-error'
@@ -41,7 +41,7 @@ export const usePostLike = (postId: string) => useQuery(postLikeQueryOptions(pos
 export const useCreateComment = (postId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (input: CommentCreateInput) => unwrapActionResult(await runServerAction(() => createCommentAction(postId, input))),
+        mutationFn: (input: CommentCreateInput) => callServerAction(() => createCommentAction(postId, input)),
         successMessage: t('community.toast.commentCreated'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [COMMUNITY.COMMENTS(postId)],
@@ -51,7 +51,7 @@ export const useCreateComment = (postId: string) => {
 export const useDeleteComment = (postId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (commentId: string) => unwrapActionResult(await runServerAction(() => deleteCommentAction(commentId))),
+        mutationFn: (commentId: string) => callServerAction(() => deleteCommentAction(commentId)),
         successMessage: t('community.toast.commentDeleted'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [COMMUNITY.COMMENTS(postId)],
@@ -61,8 +61,7 @@ export const useDeleteComment = (postId: string) => {
 export const useUpdateComment = (postId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async ({ commentId, body }: { commentId: string; body: string }) =>
-            unwrapActionResult(await runServerAction(() => updateCommentAction(commentId, body))),
+        mutationFn: ({ commentId, body }: { commentId: string; body: string }) => callServerAction(() => updateCommentAction(commentId, body)),
         successMessage: t('community.toast.commentUpdated'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [COMMUNITY.COMMENTS(postId)],
@@ -72,7 +71,7 @@ export const useUpdateComment = (postId: string) => {
 export const useAcceptComment = (postId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (commentId: string) => unwrapActionResult(await runServerAction(() => acceptCommentAction(postId, commentId))),
+        mutationFn: (commentId: string) => callServerAction(() => acceptCommentAction(postId, commentId)),
         successMessage: t('community.toast.accepted'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [COMMUNITY.COMMENTS(postId)],
@@ -86,7 +85,7 @@ export const useTogglePostLike = (postId: string) => {
         optimisticMutationOptions<PostLikeState, boolean>({
             queryClient,
             queryKey: COMMUNITY.POST_LIKE(postId),
-            mutationFn: async (liked) => unwrapActionResult(await runServerAction(() => togglePostLikeAction(postId, liked))),
+            mutationFn: (liked) => callServerAction(() => togglePostLikeAction(postId, liked)),
             update: updateLike,
             onError: (error) => toast.error(translateError(t, error)),
         }),
@@ -96,7 +95,7 @@ export const useTogglePostLike = (postId: string) => {
 export const useCreatePost = () => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (input: PostCreateInput) => unwrapActionResult(await runServerAction(() => createPostAction(input))),
+        mutationFn: (input: PostCreateInput) => callServerAction(() => createPostAction(input)),
         successMessage: t('community.toast.postCreated'),
         toErrorMessage: (error) => translateError(t, error),
     })
@@ -105,7 +104,7 @@ export const useCreatePost = () => {
 export const useUpdatePost = (postId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (input: PostUpdateInput) => unwrapActionResult(await runServerAction(() => updatePostAction(postId, input))),
+        mutationFn: (input: PostUpdateInput) => callServerAction(() => updatePostAction(postId, input)),
         successMessage: t('community.toast.postUpdated'),
         toErrorMessage: (error) => translateError(t, error),
     })
@@ -116,7 +115,7 @@ export const useDeletePost = () => {
     const t = useTranslations()
     const queryClient = useQueryClient()
     return useToastMutation({
-        mutationFn: async (postId: string) => unwrapActionResult(await runServerAction(() => deletePostAction(postId))),
+        mutationFn: (postId: string) => callServerAction(() => deletePostAction(postId)),
         successMessage: t('community.toast.postDeleted'),
         toErrorMessage: (error) => translateError(t, error),
         onSuccess: ({ id }) => {
@@ -133,7 +132,7 @@ export const useDeletePost = () => {
 export const useBlockUser = ({ refetchType }: { refetchType?: 'active' | 'none' } = {}) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (userId: string) => unwrapActionResult(await runServerAction(() => blockUserAction(userId))),
+        mutationFn: (userId: string) => callServerAction(() => blockUserAction(userId)),
         successMessage: t('community.toast.blocked'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [COMMUNITY.ALL],
@@ -144,7 +143,7 @@ export const useBlockUser = ({ refetchType }: { refetchType?: 'active' | 'none' 
 export const useUnblockUser = () => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (userId: string) => unwrapActionResult(await runServerAction(() => unblockUserAction(userId))),
+        mutationFn: (userId: string) => callServerAction(() => unblockUserAction(userId)),
         successMessage: t('community.toast.unblocked'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [COMMUNITY.ALL],

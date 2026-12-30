@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { redirect } from 'next/navigation'
-import { type ActionResult, createActionFailure, runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { type ActionResult, callServerAction, createActionFailure, runServerAction, unwrapActionResult } from '@shared/api/action-result'
 import { createSuccessBody } from '@shared/api/api-envelope'
 import { ApiError } from '@shared/api/api-error'
 
@@ -37,4 +37,12 @@ describe('unwrapActionResult', () => {
             expect.objectContaining({ code: 'BLOG_POST_CONFLICT', message: '이미 고쳤다', status: 409, details }),
         )
     })
+})
+
+test('callServerAction 은 data 를 돌려주고, 거절과 끊긴 호출을 ApiError 로 던진다', async () => {
+    const refuse = async (): Promise<ActionResult<number>> => createActionFailure(new ApiError('CONFLICT', '충돌'))
+
+    expect(await callServerAction(async () => createSuccessBody(1))).toBe(1)
+    await expect(callServerAction(refuse)).rejects.toMatchObject({ code: 'CONFLICT', message: '충돌' })
+    await expect(callServerAction(() => Promise.reject(new TypeError('Failed to fetch')))).rejects.toMatchObject({ code: 'NETWORK' })
 })

@@ -19,6 +19,7 @@ import type { CalendarOverlay, ScopeRequest } from '@features/calendar/calendar-
 import { addMonths, computeWeekRows, getMonthGridDates, getMonthGridRange } from '@features/calendar/month-grid/month-grid'
 import { ApiError } from '@shared/api/api-error'
 import { useToday } from '@shared/hooks/use-today'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { useLeaveWhenSignedOut } from '@widgets/calendar/calendar-provider/use-leave-when-signed-out'
 
@@ -28,15 +29,6 @@ type PendingScope = { request: ScopeRequest; settle: (isSaved: boolean) => void 
 const SESSION_QUERY_HASH = hashKey(QUERY_KEY.AUTH.SESSION)
 
 const getMonth = (date: string) => addMonths(date, 0)
-
-const isSaved = async (request: Promise<unknown>) => {
-    try {
-        await request
-        return true
-    } catch {
-        return false
-    }
-}
 
 const isGroupOnly = (changes: CalendarEventChanges) => Object.keys(changes).every((field) => field === 'groupId')
 
@@ -87,9 +79,9 @@ export const CalendarProvider: FC<CalendarProviderProps> = ({ today: serverToday
     }
 
     const sendUpdate = (event: CalendarOccurrence, changes: CalendarEventChanges, target?: OccurrenceTarget) =>
-        isSaved(requestUpdateEvent({ id: event.id, changes, target }))
+        hasSucceeded(requestUpdateEvent({ id: event.id, changes, target }))
 
-    const sendDelete = (event: CalendarOccurrence, target?: OccurrenceTarget) => isSaved(requestDeleteEvent({ id: event.id, target }))
+    const sendDelete = (event: CalendarOccurrence, target?: OccurrenceTarget) => hasSucceeded(requestDeleteEvent({ id: event.id, target }))
 
     const askScope = (request: ScopeRequest) => {
         pendingScope?.settle(false)
@@ -144,13 +136,13 @@ export const CalendarProvider: FC<CalendarProviderProps> = ({ today: serverToday
         selectOccurrence: (event) => setChosenOccurrenceId(event?.occurrenceId ?? null),
         openOverlay: setOverlay,
         closeOverlay: () => setOverlay(null),
-        createEvent: (values) => isSaved(requestCreateEvent(values)),
+        createEvent: (values) => hasSucceeded(requestCreateEvent(values)),
         changeEvent,
         removeEvent,
         answerScope,
-        createGroup: (values) => isSaved(requestCreateGroup(values)),
-        changeGroup: (id, changes) => isSaved(requestUpdateGroup({ id, changes })),
-        removeGroup: (id, moveTo) => isSaved(requestDeleteGroup({ id, moveTo })),
+        createGroup: (values) => hasSucceeded(requestCreateGroup(values)),
+        changeGroup: (id, changes) => hasSucceeded(requestUpdateGroup({ id, changes })),
+        removeGroup: (id, moveTo) => hasSucceeded(requestDeleteGroup({ id, moveTo })),
         focusGrid: () => gridRef.current?.focus({ preventScroll: true }),
     }
 

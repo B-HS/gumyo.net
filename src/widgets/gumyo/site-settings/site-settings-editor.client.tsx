@@ -10,7 +10,7 @@ import { AppSidebarTrigger } from '@features/app-shell/app-sidebar-trigger'
 import { ConsoleTabs } from '@features/gumyo/console-tabs/console-tabs'
 import { SiteSettingsForm } from '@features/site-settings-form/site-settings-form.client'
 import { toSiteSettingsFormValues, toSiteSettingsSaveRequest } from '@features/site-settings-form/site-settings-form.schema'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
@@ -56,7 +56,7 @@ export const SiteSettingsEditor: FC<SiteSettingsEditorProps> = ({ initial, canDe
     const { mutateAsync: deleteInvalidLink } = useToastMutation({
         mutationFn: async (linkId: number) => {
             const request = toSiteSettingsSaveRequest(toSiteSettingsFormValues(settings), settings.version)
-            return unwrapActionResult(await runServerAction(() => saveSiteSettingsAction({ ...request, removeInvalidIds: [linkId] })))
+            return await callServerAction(() => saveSiteSettingsAction({ ...request, removeInvalidIds: [linkId] }))
         },
         successMessage: '링크를 삭제했습니다.',
         toErrorMessage,

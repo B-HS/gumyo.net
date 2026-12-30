@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
-import { ApiError } from '@shared/api/api-error'
-import { fetchQueryOrNotFound, isNotFoundError } from '@shared/rbms/query/fetch-query-or-not-found'
+import { ApiError, isNotFoundError } from '@shared/api/api-error'
+import { fetchQueryOrNotFound } from '@shared/rbms/query/fetch-query-or-not-found'
 
 const run = async (answer: () => Promise<string>) => {
     const queryClient = new QueryClient()

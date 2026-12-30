@@ -14,6 +14,7 @@ import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { createListSearch } from '@shared/gumyo/lib/list-query'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { BarButton } from '@shared/ui/bar-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -57,14 +58,7 @@ export const WeatherCacheList: FC<WeatherCacheListProps> = ({ query, canClear })
         if (!isClearingGrid) clearGrid({ nx, ny }, { onSuccess: focusTable })
     }
 
-    const handleClearAll = async () => {
-        try {
-            await clearAll({})
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleClearAll = () => hasSucceeded(clearAll({}))
 
     const renderDimmed = ({ expiresAt }: CachedForecast, content: ReactNode) => (
         <span className={Date.parse(expiresAt) <= dataUpdatedAt ? 'opacity-50' : undefined}>{content}</span>

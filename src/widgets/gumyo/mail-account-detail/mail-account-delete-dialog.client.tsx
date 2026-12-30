@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import type { FC } from 'react'
 import { useDeleteMailAccount } from '@entities/gumyo/mail-account/mail-account.query'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
 
@@ -21,14 +22,7 @@ export const MailAccountDeleteDialog: FC<MailAccountDeleteDialogProps> = ({ acco
 
     const storedMail = messageCount === undefined ? '받아 둔 메일과' : `받아 둔 메일 ${formatCount(messageCount)}통과`
 
-    const handleConfirm = async () => {
-        try {
-            await deleteAccount(id)
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleConfirm = () => hasSucceeded(deleteAccount(id))
 
     return (
         <ConfirmDialog

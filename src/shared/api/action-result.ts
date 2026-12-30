@@ -29,3 +29,9 @@ export const unwrapActionResult = <Data>(result: ActionResult<Data>) => {
     const { code, message, status, details } = result.error
     throw new ApiError(code, message, { status, details })
 }
+
+/**
+ * Calls a Server Action from the browser and returns its data. A refusal and a rejected call are both thrown as `ApiError`, which is what a mutation expects.
+ * @param action - thunk that calls the Server Action
+ */
+export const callServerAction = async <Data>(action: () => Promise<ActionResult<Data>>) => unwrapActionResult(await runServerAction(action))

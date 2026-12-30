@@ -36,6 +36,15 @@ export const createApiDataSchema = <Data extends z.ZodType>(data: Data) =>
         .transform((body) => body.data)
         .pipe(data)
 
+/** Answer to a request that deleted something. */
+export const deletedApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
+
+/** Answer to a request that changed something and has nothing else to say. */
+export const updatedApiSchema = createApiDataSchema(z.object({ updated: z.literal(true) }))
+
+/** Answer to a request that revoked a token or a key. */
+export const revokedApiSchema = createApiDataSchema(z.object({ revoked: z.literal(true) }))
+
 export const createApiPageSchema = <Item extends z.ZodType>(item: Item) =>
     z
         .object({ success: z.literal(true), data: z.array(item), pagination: paginationSchema })

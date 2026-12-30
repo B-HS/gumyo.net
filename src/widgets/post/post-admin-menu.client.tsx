@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { type FC, useState } from 'react'
 import { deletePostAction, updatePostFlagsAction } from '@entities/post/post.action'
 import { type PostFlag, PostFlags, type PostFlagsProps } from '@features/post-flags/post-flags'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { getErrorMessage, RETRY_LATER_ERROR_MESSAGE } from '@shared/api/api-error'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -74,7 +74,7 @@ export const PostAdminMenu: FC<PostAdminMenuProps> = ({
     const flagMutation = useToastMutation({
         mutationFn: async ({ flag, isOn }: FlagChange) => {
             const patch: Partial<FlagValues> = { [flag]: isOn }
-            return unwrapActionResult(await runServerAction(() => updatePostFlagsAction(postId, { ...patch, revision: savedRevision })))
+            return await callServerAction(() => updatePostFlagsAction(postId, { ...patch, revision: savedRevision }))
         },
         successMessage: '포스트가 수정되었습니다',
         toErrorMessage,
@@ -86,7 +86,7 @@ export const PostAdminMenu: FC<PostAdminMenuProps> = ({
     })
 
     const deleteMutation = useToastMutation({
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => deletePostAction(postId))),
+        mutationFn: () => callServerAction(() => deletePostAction(postId)),
         successMessage: '포스트가 삭제되었습니다',
         toErrorMessage,
         onSuccess: () => (deletedRedirectPath ? router.replace(deletedRedirectPath) : router.refresh()),

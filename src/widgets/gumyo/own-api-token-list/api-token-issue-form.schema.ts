@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { ApiTokenIssueInput } from '@entities/gumyo/api-token/api-token.schema'
-import { isApiError } from '@shared/api/api-error'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 
 export const TOKEN_LIFETIMES = ['30', '90', '365'] as const
 const MAX_TOKEN_NAME_LENGTH = 100
@@ -9,8 +9,6 @@ const NAME_TOO_LONG_MESSAGE = `${MAX_TOKEN_NAME_LENGTH}자까지 입력할 수 �
 const REFUSED_NAME_MESSAGE = '이 이름은 쓸 수 없습니다.'
 const NO_PERMISSION_MESSAGE = '권한을 하나 이상 고르세요.'
 const REFUSED_PERMISSION_MESSAGE = '지금 역할로는 줄 수 없는 권한이 있습니다. 창을 닫고 다시 여세요.'
-
-const refusedFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string(), reason: z.string() })) })
 
 export const apiTokenIssueFormSchema = z.object({
     name: z
@@ -32,8 +30,7 @@ export const toApiTokenInput = ({ name, lifetime, permissions }: ApiTokenIssueFo
 
 /** Sentences for the fields that the hub refused. Both are `undefined` when the failure is not about a field of the form. */
 export const readRefusedTokenFields = (error: unknown): { name?: string; permissions?: string } => {
-    const refused = isApiError(error) ? refusedFieldsSchema.safeParse(error.details) : undefined
-    const fields = refused?.success ? refused.data.fields : []
+    const fields = readRefusedFields(error)
     const nameField = fields.find(({ path }) => path === 'name')
 
     return {

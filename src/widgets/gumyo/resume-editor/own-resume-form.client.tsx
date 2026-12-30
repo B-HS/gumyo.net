@@ -18,7 +18,7 @@ import type { JsonIssue } from '@features/gumyo/json-editor/json-issue'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.constant'
 import { ShownOnSiteBadge } from '@features/gumyo/resume-label/shown-on-site-badge'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
@@ -28,6 +28,7 @@ import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
 import { formatKstTime } from '@shared/lib/date'
 import { downloadBlob } from '@shared/lib/download-blob'
 import { formatFileSize } from '@shared/lib/format-file-size'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -42,7 +43,7 @@ import {
     checkResumeContent,
     countTextBytes,
     isSameContent,
-    readRefusedFields,
+    readRefusedResumeFields,
     type ResumeBase,
     resumeFormSchema,
     type ResumeFormValues,
@@ -108,7 +109,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
     }
 
     const save = useConsoleMutation({
-        mutationFn: async ({ changes }: SaveInput) => unwrapActionResult(await runServerAction(() => updateResumeAction(id, changes))),
+        mutationFn: ({ changes }: SaveInput) => callServerAction(() => updateResumeAction(id, changes)),
         invalidate: [CONSOLE_QUERY_KEY.RESUMES.ALL],
         successMessage: '저장했습니다.',
         onSuccess: ({ revision }, { savedBase }) => {
@@ -126,7 +127,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
         },
     })
     const remove = useConsoleMutation({
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => deleteResumeAction(id, type))),
+        mutationFn: () => callServerAction(() => deleteResumeAction(id, type)),
         successMessage: '이력서를 삭제했습니다.',
         toErrorMessage: (error) => getConsoleErrorMessage(error, '이력서를 삭제하지 못했습니다.'),
         onSuccess: () => {
@@ -149,7 +150,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
             return
         }
 
-        const refused = readRefusedFields(error)
+        const refused = readRefusedResumeFields(error)
         setRefusedIssues(refused.issues)
         setProblem('failed')
         if (refused.titleError) setError('title', { message: refused.titleError }, { shouldFocus: true })
@@ -185,14 +186,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
         if (waitingInput) send(waitingInput)
     }
 
-    const handleDelete = async () => {
-        try {
-            await remove.mutateAsync()
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleDelete = () => hasSucceeded(remove.mutateAsync())
 
     const getStatus = (): SaveStatus => {
         if (save.isPending) return 'saving'

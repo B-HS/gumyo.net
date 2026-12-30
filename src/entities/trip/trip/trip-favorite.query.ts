@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { toggleFavoriteAction } from '@entities/trip/trip/trip-favorite.action'
 import { fetchFavoriteTrips } from '@entities/trip/trip/trip-favorite.api'
 import type { TripSummary } from '@entities/trip/trip/trip.type'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { getErrorMessage, getServerMessage, isApiError } from '@shared/api/api-error'
 import { optimisticMutationOptions } from '@shared/query/optimistic-mutation'
 import { ERROR_MESSAGE } from '@shared/trip/constants/error-message'
@@ -20,8 +20,7 @@ const pickErrorMessage = (error: Error, fallback: string) => {
     return serverMessage !== null && isMessageKey(serverMessage) ? serverMessage : getErrorMessage(error, ERROR_MESSAGE, fallback)
 }
 
-const saveFavorite = async ({ tripId, isFavorite }: FavoriteInput) =>
-    unwrapActionResult(await runServerAction(() => toggleFavoriteAction(tripId, isFavorite)))
+const saveFavorite = ({ tripId, isFavorite }: FavoriteInput) => callServerAction(() => toggleFavoriteAction(tripId, isFavorite))
 
 const markFavorite = (trips: TripSummary[], { tripId, isFavorite }: FavoriteInput) =>
     trips.map((trip) => (trip.id === tripId ? { ...trip, isFavorite } : trip))

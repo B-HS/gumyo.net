@@ -23,6 +23,7 @@ import { ModerationViewFilter } from '@features/trip/report/moderation-view-filt
 import { RemovedPostRow } from '@features/trip/report/removed-post-row'
 import { ReportDetailSheet } from '@features/trip/report/report-detail-sheet'
 import { ReportRow } from '@features/trip/report/report-row'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import type { ModerationView } from '@shared/trip/constants/community'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -41,15 +42,6 @@ const PAGE_LABEL = '{page}'
 const FIRST_PAGE = 1
 
 const EMPTY_KEY = { open: 'empty', handled: 'emptyHandled', removed: 'emptyRemoved' } as const satisfies Record<ModerationView, string>
-
-const isDone = async (request: Promise<unknown>) => {
-    try {
-        await request
-        return true
-    } catch {
-        return false
-    }
-}
 
 /**
  * Open reports with their actions, those that were handled, and the posts that were deleted without a report. The last two can be undone. The server moves a page past the end to the last one, so the page of the answer is shown, not the requested one.
@@ -220,7 +212,7 @@ export const AdminReportsWidget: FC<AdminReportsWidgetProps> = ({ initialPage })
                         confirmLabel={t('community.admin.hide')}
                         onOpenChange={setIsOverlayOpen}
                         onCloseAutoFocus={handleCloseAutoFocus}
-                        onConfirm={() => isDone(hideTarget.mutateAsync(overlay.report.id))}
+                        onConfirm={() => hasSucceeded(hideTarget.mutateAsync(overlay.report.id))}
                     />
                     <ConfirmDialog
                         open={isOpen('suspend')}
@@ -230,7 +222,7 @@ export const AdminReportsWidget: FC<AdminReportsWidgetProps> = ({ initialPage })
                         confirmLabel={t('community.admin.suspend')}
                         onOpenChange={setIsOverlayOpen}
                         onCloseAutoFocus={handleCloseAutoFocus}
-                        onConfirm={() => isDone(banUser.mutateAsync(overlay.report.id))}
+                        onConfirm={() => hasSucceeded(banUser.mutateAsync(overlay.report.id))}
                     />
                 </>
             ) : null}

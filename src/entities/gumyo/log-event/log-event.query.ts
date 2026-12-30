@@ -1,4 +1,4 @@
-import { queryOptions, useQueryClient } from '@tanstack/react-query'
+import { queryOptions } from '@tanstack/react-query'
 import {
     getLogEvent,
     getLogEvents,
@@ -11,9 +11,9 @@ import {
     withLogEventPeriod,
 } from '@entities/gumyo/log-event/log-event.api'
 import type { HubRequest } from '@shared/api/client-fetch'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
-import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 
 type LogEventMutationOptions<Input, Output> = { onSuccess?: (output: Output, input: Input) => void | Promise<void> }
 
@@ -39,25 +39,13 @@ const useLogEventMutation = <Input, Output>(
     change: (input: Input) => Promise<Output>,
     errorMessage: string,
     { onSuccess }: LogEventMutationOptions<Input, Output>,
-) => {
-    const queryClient = useQueryClient()
-
-    const changeOrRefresh = async (input: Input) => {
-        try {
-            return await change(input)
-        } catch (error) {
-            if (isMissing(error)) void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.LOG_EVENTS.ALL })
-            throw error
-        }
-    }
-
-    return useToastMutation({
-        mutationFn: changeOrRefresh,
+) =>
+    useConsoleMutation({
+        mutationFn: change,
         invalidate: CHANGED_KEYS,
         toErrorMessage: (error) => getConsoleErrorMessage(error, errorMessage),
         onSuccess,
     })
-}
 
 /** Marks an event as resolved. A failure shows a toast. The caller shows the one for a success, because it offers to undo. */
 export const useResolveLogEvent = (options: LogEventMutationOptions<number, Awaited<ReturnType<typeof resolveLogEvent>>> = {}) =>
