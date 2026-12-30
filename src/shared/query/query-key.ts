@@ -43,6 +43,7 @@ export const QUERY_KEY = {
     },
     DRIVE: {
         ALL: ['drive'],
+        UPLOAD_LIMITS: ['drive', 'upload-limits'],
         USER: createDriveKey,
         FOLDERS: createDriveFolderKey,
         FOLDER_TREE: (userId: string) => [...createDriveFolderKey(userId), 'tree'] as const,
