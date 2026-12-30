@@ -327,7 +327,7 @@
 
 ![저장소의 파일 잇기](../images/2026-12-29-memo-links-files.jpg)
 
-![블로그 초안으로 보내기](../images/2026-12-29-memo-links-blog.jpg)
+![블로그 초안으로 보내기](../images/2026-12-30-memo-blog-draft.jpg)
 
 ![메일을 메모로 보내기](../images/2026-12-29-memo-links-clip-mail.jpg)
 
