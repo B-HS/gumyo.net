@@ -6,13 +6,14 @@ import { isMentionLink } from '@entities/memo/comment/mention-text'
 import { isBodyLink, isMemoLink } from '@features/memo/body-schema/body-link'
 import { MathView } from '@features/memo/math/math-view'
 import { readText } from '@features/memo/public-body/read-attributes'
+import { PAGE_PATH } from '@shared/memo/constants/site'
 import { createPublicHref } from '@shared/memo/lib/public-address'
 
 type Mark = NonNullable<PublicNode['marks']>[number]
 
 type PublicInlineProps = { nodes: readonly PublicNode[]; slug: string; unnamed: string }
 
-const MEMO_LINK = /^\/app\/p\/([\w-]+)/
+const MEMO_LINK = new RegExp(`^${PAGE_PATH}([\\w-]+)`)
 
 const MARK_TAGS: Readonly<Record<string, 'strong' | 'em' | 's' | 'u' | 'code'>> = {
     bold: 'strong',

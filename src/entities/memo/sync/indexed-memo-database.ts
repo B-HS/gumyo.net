@@ -6,6 +6,7 @@ import { type BodyEdit, type MemoDatabase, type MemoStructure, sortQueue, type S
 import type { MemoSettings } from '@entities/memo/settings/settings.schema'
 import type { VaultKey } from '@entities/memo/vault/vault.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
+import { idbToPromise } from '@shared/lib/idb-to-promise'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
 const VERSION = 13
@@ -29,12 +30,6 @@ const VAULT_KEY = 'vault'
 const CALENDAR_KEY = 'calendar'
 const PAGE_INDEX = 'pageId'
 const USE_INDEX = 'usedAt'
-
-const toPromise = <Result>(request: IDBRequest<Result>) =>
-    new Promise<Result>((resolve, reject) => {
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
-    })
 
 const waitUntilDone = (transaction: IDBTransaction) =>
     new Promise<void>((resolve, reject) => {
@@ -64,7 +59,7 @@ const createStores = (database: IDBDatabase) => {
 const openDatabase = async (name: string) => {
     const request = indexedDB.open(name, VERSION)
     request.onupgradeneeded = () => createStores(request.result)
-    const database = await toPromise(request)
+    const database = await idbToPromise(request)
     database.onversionchange = () => database.close()
     return database
 }
@@ -74,12 +69,12 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
     const database = await openDatabase(name)
 
     const readQueue = async (transaction: IDBTransaction) => {
-        const queue: QueuedOperation[] = await toPromise(transaction.objectStore(STORE.QUEUE).getAll())
+        const queue: QueuedOperation[] = await idbToPromise(transaction.objectStore(STORE.QUEUE).getAll())
         return sortQueue(queue)
     }
 
     const readCursor = async (transaction: IDBTransaction) => {
-        const cursor: string | null | undefined = await toPromise(transaction.objectStore(STORE.META).get(CURSOR_KEY))
+        const cursor: string | null | undefined = await idbToPromise(transaction.objectStore(STORE.META).get(CURSOR_KEY))
         return cursor ?? null
     }
 
@@ -104,12 +99,12 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             const pagesRequest: IDBRequest<MemoPage[]> = transaction.objectStore(STORE.PAGES).getAll()
             const settingsRequest: IDBRequest<MemoSettings | undefined> = transaction.objectStore(STORE.META).get(SETTINGS_KEY)
             const [pages, sources, views, queue, cursor, settings = null] = await Promise.all([
-                toPromise(pagesRequest),
-                toPromise(sourcesRequest),
-                toPromise(viewsRequest),
+                idbToPromise(pagesRequest),
+                idbToPromise(sourcesRequest),
+                idbToPromise(viewsRequest),
                 readQueue(transaction),
                 readCursor(transaction),
-                toPromise(settingsRequest),
+                idbToPromise(settingsRequest),
             ])
             return { pages, sources, views, queue, cursor, settings }
         },
@@ -151,16 +146,16 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             const transaction = database.transaction([STORE.BODIES, STORE.BODY_EDITS])
             const bodyRequest: IDBRequest<StoredBody | undefined> = transaction.objectStore(STORE.BODIES).get(pageId)
             const editsRequest: IDBRequest<BodyEdit[]> = transaction.objectStore(STORE.BODY_EDITS).index(PAGE_INDEX).getAll(pageId)
-            const [body = null, edits] = await Promise.all([toPromise(bodyRequest), toPromise(editsRequest)])
+            const [body = null, edits] = await Promise.all([idbToPromise(bodyRequest), idbToPromise(editsRequest)])
             return { body, edits }
         },
         measureBodies: async () => {
             const request: IDBRequest<StoredBody[]> = database.transaction(STORE.BODIES).objectStore(STORE.BODIES).getAll()
-            return (await toPromise(request)).map(({ pageId, state }) => ({ pageId, size: state.byteLength }))
+            return (await idbToPromise(request)).map(({ pageId, state }) => ({ pageId, size: state.byteLength }))
         },
         readEdits: () => {
             const request: IDBRequest<BodyEdit[]> = database.transaction(STORE.BODY_EDITS).objectStore(STORE.BODY_EDITS).getAll()
-            return toPromise(request)
+            return idbToPromise(request)
         },
         addEdit: async (edit) => {
             const transaction = database.transaction(STORE.BODY_EDITS, 'readwrite')
@@ -171,7 +166,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         commitBody: async ({ pageId, change, doneKeys }) => {
             const transaction = database.transaction([STORE.BODIES, STORE.BODY_EDITS], 'readwrite')
             const request: IDBRequest<StoredBody | undefined> = transaction.objectStore(STORE.BODIES).get(pageId)
-            const stored = (await toPromise(request)) ?? null
+            const stored = (await idbToPromise(request)) ?? null
             const body = change === null ? stored : change(stored)
             if (body !== null && body !== stored) transaction.objectStore(STORE.BODIES).put(body)
             doneKeys.forEach((key) => transaction.objectStore(STORE.BODY_EDITS).delete(key))
@@ -185,7 +180,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         },
         readVault: async () => {
             const request: IDBRequest<readonly VaultKey[] | undefined> = database.transaction(STORE.META).objectStore(STORE.META).get(VAULT_KEY)
-            return (await toPromise(request)) ?? null
+            return (await idbToPromise(request)) ?? null
         },
         writeVault: async (keys) => {
             const transaction = database.transaction(STORE.META, 'readwrite')
@@ -194,7 +189,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         },
         readCalendar: async () => {
             const request: IDBRequest<StoredCalendar | undefined> = database.transaction(STORE.META).objectStore(STORE.META).get(CALENDAR_KEY)
-            return (await toPromise(request)) ?? null
+            return (await idbToPromise(request)) ?? null
         },
         writeCalendar: async (calendar) => {
             const transaction = database.transaction(STORE.META, 'readwrite')
@@ -204,7 +199,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         readHubValues: async (sourceId) => {
             const store = database.transaction(STORE.META).objectStore(STORE.META)
             const request: IDBRequest<HubValues | undefined> = store.get(createHubValuesKey(sourceId))
-            return (await toPromise(request)) ?? null
+            return (await idbToPromise(request)) ?? null
         },
         writeHubValues: async (sourceId, values) => {
             const transaction = database.transaction(STORE.META, 'readwrite')
@@ -214,12 +209,12 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         readFile: async (id) => {
             const transaction = database.transaction(FILE_STORES)
             const requests: IDBRequest<StoredFile | undefined>[] = FILE_STORES.map((name) => transaction.objectStore(name).get(id))
-            const found = await Promise.all(requests.map(toPromise))
+            const found = await Promise.all(requests.map(idbToPromise))
             return found.find((file) => file !== undefined) ?? null
         },
         listWaitingFileIds: async () => {
             const index = database.transaction(STORE.WAITING_FILES).objectStore(STORE.WAITING_FILES).index(USE_INDEX)
-            return (await toPromise(index.getAllKeys())).map(String)
+            return (await idbToPromise(index.getAllKeys())).map(String)
         },
         writeFile: async (file, limit) => {
             const transaction = database.transaction(FILE_STORES, 'readwrite')
@@ -228,7 +223,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
             const [target, other] = file.isWaiting ? [waiting, files] : [files, waiting]
             target.put(file)
             other.delete(file.id)
-            const ids = await toPromise(files.index(USE_INDEX).getAllKeys())
+            const ids = await idbToPromise(files.index(USE_INDEX).getAllKeys())
             ids.slice(0, -limit).forEach((id) => files.delete(id))
             await waitUntilDone(transaction)
         },
@@ -239,7 +234,7 @@ export const openIndexedMemoDatabase = async (name: string): Promise<MemoDatabas
         },
         destroy: async () => {
             database.close()
-            await toPromise(indexedDB.deleteDatabase(name))
+            await idbToPromise(indexedDB.deleteDatabase(name))
         },
     }
 }

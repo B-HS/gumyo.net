@@ -7,6 +7,7 @@ import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import type { MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { addDaysToDateOnly, countDaysBetweenDateOnly } from '@shared/lib/date-only'
+import { clamp } from '@shared/lib/math'
 
 /** The source of the sprints of some tasks, with the properties that make them sprints. */
 export type SprintParts = { relation: MemoProperty; source: MemoSource; date: MemoProperty; status: MemoProperty }
@@ -113,7 +114,7 @@ export const createScopeValues = (scope: SprintScope, run: SprintRun, relation: 
 export const countWeeks = ({ from, to }: Pick<Sprint, 'from' | 'to'>) => {
     if (from === null || to === null) return DEFAULT_SPRINT_WEEKS
     const weeks = Math.round((countDaysBetweenDateOnly(from, to) + 1) / DAYS_OF_WEEK)
-    return Math.min(Math.max(weeks, SPRINT_WEEKS[0]), SPRINT_WEEKS.length)
+    return clamp(weeks, SPRINT_WEEKS[0], SPRINT_WEEKS.length)
 }
 
 /** The last day counts, so two weeks from a Monday end on a Sunday. */

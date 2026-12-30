@@ -15,12 +15,12 @@ import type {
     ImportText,
 } from '@entities/memo/transfer/import.type'
 import { placeFileBlocks } from '@entities/memo/transfer/place-file-blocks'
-import { FILE_ADDRESS } from '@entities/memo/transfer/write-markdown'
 import type { NewImportedPage, TransferApi } from '@entities/memo/transfer/transfer.api'
 import { isRefusal, tryPatiently } from '@entities/memo/transfer/try-patiently'
 import { BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
 import { createTaskQueue } from '@shared/lib/create-task-queue'
 import { ZipError } from '@shared/lib/zip/read-zip'
+import { FILE_PATH } from '@shared/memo/constants/site'
 
 export type ImportApi = Pick<TransferApi, 'importPages' | 'readSourceId' | 'writeMarkdown'> &
     Pick<typeof bodyApi, 'read' | 'add'> & {
@@ -112,7 +112,7 @@ export const runImport = async ({ plan, progress: before, api, signal, delaysMs,
 
     /** Markdown only has a sign for a picture that stands alone. The other files get a block of their own once the page is there. */
     const placeFiles = async (pageId: string, { fileIds, markdown }: ImportText) => {
-        const isInText = markdown.split(BLOCK_GAP).some((block) => block.includes(FILE_ADDRESS) && !LONE_PICTURE.test(block))
+        const isInText = markdown.split(BLOCK_GAP).some((block) => block.includes(FILE_PATH) && !LONE_PICTURE.test(block))
         const infos = new Map([...state.infos].filter(([id]) => fileIds.includes(id)))
         if (!isInText || infos.size === 0) return
         const { update } = await send(() => api.read(pageId, null))

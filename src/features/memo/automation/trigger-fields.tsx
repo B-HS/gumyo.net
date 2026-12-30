@@ -10,6 +10,7 @@ import { ChoiceChips } from '@features/memo/row-filter/choice-chips'
 import { FilterEditor } from '@features/memo/row-filter/filter-editor'
 import { formatLocalDateTime } from '@shared/lib/date'
 import { addDaysToDateOnly, toDateOnly } from '@shared/lib/date-only'
+import { getLocalTimeZone } from '@shared/lib/get-local-time-zone'
 import { DateInput } from '@shared/ui/date-input'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
@@ -31,7 +32,7 @@ const createMoment = (day: string, time: string) => new Date(`${day}T${time}:00`
 export const createTimeTrigger = (): TimeTrigger => ({
     type: 'time',
     startsAt: createMoment(addDaysToDateOnly(toDateOnly(new Date()), 1), FIRST_TIME),
-    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timeZone: getLocalTimeZone(),
     repeat: createRepeat('daily'),
 })
 
@@ -92,7 +93,7 @@ export const TimeTriggerFields: FC<Omit<FieldsProps<TimeTrigger>, 'source'>> = (
     const choice = findRepeatChoice(trigger.repeat) ?? OTHER
 
     const changeStart = (nextDay: string, nextTime: string) =>
-        onChange({ ...trigger, startsAt: createMoment(nextDay, nextTime), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })
+        onChange({ ...trigger, startsAt: createMoment(nextDay, nextTime), timeZone: getLocalTimeZone() })
 
     return (
         <>

@@ -218,6 +218,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/run-action.ts` | Server Action 실행 틀 |
 | `src/shared/api/run-hub-action.ts` | hub 를 부르는 action 의 연결 |
 | `src/shared/api/read-refused-fields.ts` | hub 가 거절한 칸 읽기 |
+| `src/shared/lib/create-sha256.ts` | 파일의 지문(SHA-256) |
+| `src/shared/lib/get-local-time-zone.ts` | 기기의 시간대 이름 |
 | `src/shared/lib/has-succeeded.ts` | 요청이 됐는지만 알려 주기. 실패는 이미 알림으로 보인 곳에서 쓴다 |
 | `src/shared/constants/ai-provider.ts` | AI 회사 이름. 모든 사이트가 같은 이름을 쓴다 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
@@ -254,10 +256,12 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-unsaved-changes-warning.ts` | 저장하지 않은 변경 경고 |
 | `src/shared/i18n/client-locale-provider.tsx` | 화면에서 언어를 바꾸는 provider |
 | `src/shared/i18n/common-messages.ts` | 공통 문구의 언어별 묶음 |
+| `src/shared/i18n/get-request-locale.ts` | 주소에 언어가 없는 사이트의 언어 |
 | `src/shared/i18n/locale.ts` | 언어 코드, 이름, Open Graph 표기 |
 | `src/shared/i18n/navigation.ts` | next-intl 링크와 이동 |
 | `src/shared/i18n/rewrite-locale.ts` | 주소로 정하는 언어 |
 | `src/shared/i18n/routing.ts` | 사이트별 언어 경로 설정 |
+| `src/shared/i18n/save-locale-cookie.ts` | 고른 언어를 쿠키에 저장 |
 | `src/shared/i18n/sharpening-labels.ts` | Sharpening 컴포넌트의 언어별 문구 |
 | `src/shared/i18n/use-set-locale.ts` | 화면 언어 변경 |
 | `src/shared/i18n/use-switch-locale.ts` | 언어 주소로 이동 |
@@ -279,6 +283,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/get-initials.ts` | 이름의 머리글자 |
 | `src/shared/lib/hex-color.ts` | hex 색 검증과 정규화 |
 | `src/shared/lib/history-gate.ts` | `popstate` 를 라우터보다 먼저 받는 곳. 위의 `instrumentation-client.ts` 가 켠다 |
+| `src/shared/lib/idb-to-promise.ts` | IndexedDB 요청 기다리기 |
 | `src/shared/lib/image-file.ts` | 이미지 형식 표와 실제 형식 판별 |
 | `src/shared/lib/image/get-image-source.ts` | 최적화 이미지 속성 만들기 |
 | `src/shared/lib/image/is-optimizable-image-src.ts` | 최적화할 수 있는 주소 판정 |

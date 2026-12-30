@@ -1,14 +1,11 @@
 import { readAiBlock } from '@entities/memo/body/ai-block'
 import { type BodyMark, type BodyNode, readTextAttribute, TEXT_NODE } from '@entities/memo/transfer/body-node'
-import { FILE_PATH } from '@shared/memo/constants/site'
+import { FILE_PATH, PAGE_PATH } from '@shared/memo/constants/site'
 
 type MarkdownOptions = {
     /** What a link to another memo says. */
     getTitle?: (pageId: string) => string | null
 }
-
-export const PAGE_ADDRESS = '/app/p/'
-export const FILE_ADDRESS = FILE_PATH
 
 const UNKNOWN_PAGE = '페이지'
 const MIN_FENCE = 3
@@ -99,7 +96,7 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
         const pageId = readTextAttribute(node, 'pageId') || readTextAttribute(node, 'sourcePageId')
         if (pageId === '') return ''
         const blockId = readTextAttribute(node, 'blockId') || readTextAttribute(node, 'sourceBlockId')
-        return `[${escapeMarkdown(getTitle(pageId) || UNKNOWN_PAGE)}](${PAGE_ADDRESS}${pageId}${blockId === '' ? '' : `#${blockId}`})`
+        return `[${escapeMarkdown(getTitle(pageId) || UNKNOWN_PAGE)}](${PAGE_PATH}${pageId}${blockId === '' ? '' : `#${blockId}`})`
     }
 
     const writeInlineNode = (node: BodyNode) => {
@@ -181,7 +178,7 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
     /** Only pictures have a sign of their own, and the others are links. */
     const writeMedia = (node: BodyNode) => {
         const fileId = readTextAttribute(node, 'fileId')
-        const address = fileId === '' ? readTextAttribute(node, 'url') : `${FILE_ADDRESS}${fileId}`
+        const address = fileId === '' ? readTextAttribute(node, 'url') : `${FILE_PATH}${fileId}`
         if (address === '') return ''
         const isPicture = node.type === 'image' || node.type === 'drawing'
         const name = ['caption', 'name', 'title'].map((attribute) => readTextAttribute(node, attribute)).find(Boolean) ?? ''

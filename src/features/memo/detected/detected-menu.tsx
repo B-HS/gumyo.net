@@ -11,6 +11,7 @@ import { closeDetected, readOpenedPart } from '@features/memo/detected/detected-
 import { type DetectedDay, readDetectedDay } from '@features/memo/detected/find-detected'
 import { copyText } from '@shared/lib/copy-text'
 import { fromDateOnly, toDateOnly } from '@shared/lib/date-only'
+import { getLocalTimeZone } from '@shared/lib/get-local-time-zone'
 
 type DetectedMenuProps = {
     editor: Editor
@@ -22,7 +23,7 @@ const toMoment = ({ day, time }: DetectedDay) => {
     const date = fromDateOnly(day)
     if (time === null || date === undefined) return { from: day }
     date.setHours(time.hour, time.minute)
-    return { from: date.toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }
+    return { from: date.toISOString(), timeZone: getLocalTimeZone() }
 }
 
 /** What can be done with a date or a phone number that was pressed. The focus stays in the text. */

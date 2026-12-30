@@ -38,7 +38,7 @@ export const MailChoice: FC<MailChoiceProps> = ({ isDisabled, onChoose }) => {
             choices={messages.map(({ id, subject, fromAddress, receivedAt, sentAt }) => ({
                 id: String(id),
                 title: subject ?? t('connection.mailUntitled'),
-                detail: [fromAddress?.name ?? fromAddress?.address, formatDay(receivedAt ?? sentAt)].filter(Boolean).join(', '),
+                detail: [fromAddress?.name || fromAddress?.address, formatDay(receivedAt ?? sentAt)].filter(Boolean).join(', '),
                 icon: <Mail aria-hidden='true' />,
             }))}
             isLoading={isPending}

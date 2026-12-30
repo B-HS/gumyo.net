@@ -23,6 +23,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { MemoProperty, SortDirection } from '@entities/memo/database/database.schema'
 import { PropertyIcon } from '@features/memo/database/property-icon'
 import { VisitorContext } from '@features/memo/visitor/visitor-context'
+import { clamp } from '@shared/lib/math'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 
 type ColumnHeadProps = {
@@ -61,7 +62,7 @@ const SORT_NAMES = { asc: 'ascending', desc: 'descending' } as const satisfies R
 export const MIN_COLUMN_WIDTH = 64
 export const MAX_COLUMN_WIDTH = 800
 
-const clampWidth = (width: number) => Math.round(Math.min(Math.max(width, MIN_COLUMN_WIDTH), MAX_COLUMN_WIDTH))
+const clampWidth = (width: number) => Math.round(clamp(width, MIN_COLUMN_WIDTH, MAX_COLUMN_WIDTH))
 
 /** The head of a column, with a menu for the property and an edge that changes the width. */
 export const ColumnHead: FC<ColumnHeadProps> = ({
