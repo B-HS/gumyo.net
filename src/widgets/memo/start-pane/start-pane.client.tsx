@@ -1,6 +1,6 @@
 'use client'
 
-import { FileText, LayoutTemplate, SquarePen, Star } from 'lucide-react'
+import { FileText, Folder, LayoutTemplate, SquarePen, Star, Table2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { FC, ReactNode } from 'react'
 import { groupTasks, listTasks } from '@entities/memo/database/task-list'
@@ -8,7 +8,7 @@ import { listOverdueChecks } from '@entities/memo/page/page-check'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
 import { listFavorites } from '@entities/memo/page/page-list'
-import { findPlaceOf } from '@entities/memo/page/page-tree'
+import { findPlaceOf, isDatabase } from '@entities/memo/page/page-tree'
 import { getEventColor } from '@features/memo/calendar/item-color'
 import { useCalendarItems, useEventGroups } from '@features/memo/calendar/use-calendar-items'
 import { useMe } from '@features/memo/database/use-me'
@@ -41,6 +41,11 @@ type StartPaneProps = { onDialogOpen: (dialog: MemoDialog) => void }
 type StartSectionProps = { title: string; count: number; empty: string; children: ReactNode }
 
 const ROWS = 8
+
+const getFallbackIcon = (page: MemoPage) => {
+    if (page.kind === 'page') return FileText
+    return isDatabase(page) ? Table2 : Folder
+}
 
 const StartSection: FC<StartSectionProps> = ({ title, count, empty, children }) => (
     <section aria-label={title} className='flex min-w-0 flex-col bg-background'>
@@ -82,9 +87,10 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
         return (
             <ListRow
                 key={page.id}
+                className='bg-card'
                 title={getName(page)}
                 description={place === null ? undefined : getName(place)}
-                leading={<PageIcon icon={page.icon} fallback={FileText} className='size-4 text-muted-foreground' />}
+                leading={<PageIcon icon={page.icon} fallback={getFallbackIcon(page)} className='size-4 text-muted-foreground' />}
                 trailing={trailing}
                 href={getPageHref(page)}
                 linkComponent={MemoLink}
@@ -140,6 +146,7 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
                         {tasks.slice(0, ROWS).map(({ page, source, day }) => (
                             <ListRow
                                 key={page.id}
+                                className='bg-card'
                                 title={getName(page)}
                                 description={getSourceName(source)}
                                 trailing={day === null ? null : <span className={day < today ? 'text-destructive' : undefined}>{nameDay(day)}</span>}
@@ -158,6 +165,7 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
                             {templates.map((template) => (
                                 <ListRow
                                     key={template.id}
+                                    className='bg-card'
                                     title={getName(template)}
                                     leading={<PageIcon icon={template.icon} fallback={LayoutTemplate} className='size-4 text-muted-foreground' />}
                                     onClick={() => void createFrom(template, null, { type: 'all' })}

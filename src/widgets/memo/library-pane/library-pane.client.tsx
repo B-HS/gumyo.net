@@ -163,7 +163,7 @@ export const LibraryPane: FC<LibraryPaneProps> = ({ library }) => {
                         options={LIBRARY_KINDS.map((kind) => ({ value: kind, label: t(`library.kind.${kind}`) }))}
                         value={library.kind}
                         onChange={(kind) => change({ kind })}
-                        className='max-md:h-9 max-md:border-b max-md:border-border'
+                        className='border-border max-md:h-9 max-md:border-b md:border-e'
                     />
                     <label className='relative flex min-w-0 flex-1 items-stretch max-md:h-9'>
                         <Search
