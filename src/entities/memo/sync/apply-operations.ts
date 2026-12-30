@@ -48,6 +48,8 @@ const createPage = (
     tags: [],
     createdBy: userId,
     updatedBy: userId,
+    visitedAt: null,
+    notify: null,
     seq: 0,
     createdAt: changedAt,
     updatedAt: changedAt,

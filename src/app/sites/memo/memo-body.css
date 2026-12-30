@@ -933,6 +933,12 @@
         box-shadow: inset 4px 0 0 var(--memo-change);
     }
 
+    .memo-body .memo-authored {
+        box-shadow: inset 3px 0 0 var(--memo-peer);
+        background: color-mix(in oklab, var(--memo-peer) 14%, transparent);
+        padding: 0.25rem 0.75rem;
+    }
+
     .memo-comparison > .memo-heading > .memo-fold.memo-fold {
         display: none;
     }

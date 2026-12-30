@@ -11,6 +11,7 @@ import { createPresence, type PresenceDelays } from '@entities/memo/live/presenc
 import type { SendPresence } from '@entities/memo/live/presence.api'
 import { listKeptPageIds } from '@entities/memo/page/page-list'
 import { isOwn, type MemoPageMap } from '@entities/memo/page/page-tree'
+import { type PageState, pageStateApi } from '@entities/memo/page/page-state.api'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { DEFAULT_MEMO_SETTINGS, type MemoSettings } from '@entities/memo/settings/settings.schema'
 import { applyOperations, applyViewOperations } from '@entities/memo/sync/apply-operations'
@@ -391,6 +392,23 @@ export const createMemoStore = ({
         void sync()
     }
 
+    /** Tells the hub what a page is for the user alone. The hub does not send that around, so this device notes it itself. */
+    const savePageState = async (pageId: string, state: PageState) => {
+        await pageStateApi.save(pageId, state)
+        const page = store.confirmed.get(pageId)
+        if (page === undefined) return
+        const seenAt = Math.max(Date.now(), Date.parse(page.updatedAt))
+        const noted = 'notify' in state ? { ...page, notify: state.notify } : { ...page, visitedAt: new Date(seenAt).toISOString() }
+        store.confirmed = new Map([...store.confirmed, [pageId, noted]])
+        show()
+        try {
+            await withDatabase((database) => database.writePage(noted))
+            tabs.notify({ type: 'stored' })
+        } catch (error) {
+            console.error('[memo] 메모의 상태를 기기에 저장하지 못했다', error)
+        }
+    }
+
     const storeAnswer = async (commit: MemoCommit) => {
         try {
             await withDatabase((database) => database.commit(commit))
@@ -733,6 +751,7 @@ export const createMemoStore = ({
         change,
         changeSettings,
         receiveStructure,
+        savePageState,
         bodies: {
             getBody: (pageId: string) => getBodies(pageId).getBody(pageId),
             subscribe: (pageId: string, listener: () => void) => getBodies(pageId).subscribe(pageId, listener),

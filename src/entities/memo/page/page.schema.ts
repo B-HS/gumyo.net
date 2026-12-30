@@ -8,6 +8,9 @@ import { countSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 
 const PAGE_KINDS = ['page', 'folder', 'smart_folder', 'database'] as const
 
+/** `replies` are conversations that the user is in, and `mentions` only those in which they are called. */
+export const PAGE_NOTIFIES = ['all', 'replies', 'mentions', 'none'] as const
+
 const sortSchema = z.object({ field: z.enum(MEMO_SORT_FIELDS), direction: z.enum(['asc', 'desc']).default('asc') })
 
 /** A change replaces all of it, so what the app does not know is kept. */
@@ -74,12 +77,17 @@ export const memoPageSchema = z.object({
     /** Who has made it, and who has last changed it. Missing when the account is gone. */
     createdBy: z.string().nullable().default(null),
     updatedBy: z.string().nullable().default(null),
+    /** When the user last had it open, on any device. */
+    visitedAt: isoDateStringSchema.nullable().catch(null).default(null),
+    /** `null` for what is usual: everything for the owner, and the own conversations for others. */
+    notify: z.enum(PAGE_NOTIFIES).nullable().catch(null).default(null),
     seq: countSchema,
     createdAt: isoDateStringSchema,
     updatedAt: isoDateStringSchema,
 })
 
 export type MemoSort = z.infer<typeof sortSchema>
+export type PageNotify = (typeof PAGE_NOTIFIES)[number]
 export type MemoCover = z.infer<typeof coverSchema>
 export type MemoPageStyle = z.infer<typeof styleSchema>
 export type MemoPage = z.infer<typeof memoPageSchema>
