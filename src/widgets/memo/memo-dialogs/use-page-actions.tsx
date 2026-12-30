@@ -1,11 +1,20 @@
 'use client'
 
 import {
+    AppWindow,
     Archive,
     ArrowDown,
     ArrowUp,
+    BadgeCheck,
     CirclePlay,
     CopyPlus,
+    HardDriveDownload,
+    HardDriveUpload,
+    LayoutTemplate,
+    PanelRight,
+    SquareArrowOutUpRight,
+    SquarePen,
+    FileText,
     Fingerprint,
     PenLine,
     PenOff,
@@ -42,14 +51,18 @@ import { toast } from 'sonner'
 import { useViewer } from '@entities/auth/session.query'
 import { canEdit, canLeavePlace, canShare, canTakePages, isInvitedPage } from '@entities/memo/access/page-rights'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { getPageHref } from '@entities/memo/page/page-href'
 import { findStep, placeBeside } from '@entities/memo/page/page-placement'
-import { groupPlacesByParent, isNotesFolder, isOwn } from '@entities/memo/page/page-tree'
+import { groupPlacesByParent, isMemo, isNotesFolder, isOwn } from '@entities/memo/page/page-tree'
 import { listClosedMemos } from '@entities/memo/vault/closed-memos'
 import { useLockCommands } from '@features/memo/lock/use-lock-commands'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { useMemoExport } from '@features/memo/memo-export/use-memo-export'
 import { openHref } from '@features/memo/memo-link/open-href'
+import { openPeek } from '@features/memo/memo-link/open-peek'
+import { useKeptPages } from '@features/memo/memo-store/use-kept-pages'
+import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-templates'
 import { useCopyPage } from '@features/memo/memo-commands/use-copy-page'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
@@ -60,6 +73,8 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     const t = useTranslations('memo')
     const { togglePin, toggleFavorite, toggleReadOnly, remove, removeMany, restore, archive, unarchive, place } = useMemoCommands()
     const copyPage = useCopyPage()
+    const { keptIds, keep, release } = useKeptPages()
+    const { saveAsTemplate, createFrom, turnBack } = useMemoTemplates()
     const {
         pages,
         settings: { client },
@@ -221,6 +236,56 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
               ]
             : []
 
+    /** Other ways to open a memo than in the place of the one that is open. */
+    const listOpenActions = (page: MemoPage): readonly MemoAction[] => [
+        { key: 'open-side', label: t('peek.side'), icon: <PanelRight />, onSelect: () => openPeek({ pageId: page.id, place: 'side' }) },
+        { key: 'open-middle', label: t('peek.middle'), icon: <AppWindow />, onSelect: () => openPeek({ pageId: page.id, place: 'middle' }) },
+        {
+            key: 'open-tab',
+            label: t('peek.tab'),
+            icon: <SquareArrowOutUpRight />,
+            onSelect: () => void window.open(getPageHref(page), '_blank', 'noopener'),
+        },
+    ]
+
+    const createKeepAction = (page: MemoPage): MemoAction => {
+        const isKept = keptIds.includes(page.id)
+        const start = () => {
+            keep(page.id)
+            toast.success(t('keep.done'))
+        }
+        return {
+            key: 'keep',
+            label: t(isKept ? 'keep.take' : 'keep.put'),
+            icon: isKept ? <HardDriveUpload /> : <HardDriveDownload />,
+            onSelect: () => (isKept ? release(page.id) : start()),
+        }
+    }
+
+    /** The hub copies the text, so one that it cannot read is no template. */
+    const listSaveAsTemplateActions = (page: MemoPage): readonly MemoAction[] =>
+        isOwn(page) && isMemo(page) && !page.isTemplate && page.encryption === null
+            ? [{ key: 'save-template', label: t('template.save'), icon: <LayoutTemplate />, onSelect: () => void saveAsTemplate(page) }]
+            : []
+
+    const createUseTemplateAction = (template: MemoPage): MemoAction => ({
+        key: 'use-template',
+        label: t('template.use'),
+        icon: <SquarePen />,
+        onSelect: () => void createFrom(template, null, { type: 'all' }),
+    })
+
+    const listTemplateActions = (template: MemoPage): readonly MemoAction[] => [
+        createUseTemplateAction(template),
+        { key: 'turn-back', label: t('template.turnBack'), icon: <FileText />, onSelect: () => turnBack(template) },
+        ...listGoingActions(template),
+    ]
+
+    const listCheckActions = (page: MemoPage): readonly MemoAction[] =>
+        canEdit(page) && !page.isTemplate
+            ? [{ key: 'check', label: t('check.title'), icon: <BadgeCheck />, onSelect: () => onDialogOpen({ type: 'page-check', page }) }]
+            : []
+
     const splitGoing = (actions: readonly MemoAction[]) => ({
         staying: actions.filter(({ isDestructive }) => !isDestructive),
         going: actions.filter(({ isDestructive }) => isDestructive),
@@ -232,6 +297,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
             ...staying,
             ...listCopyActions(page),
             ...(canLeavePlace(pages, page) ? [createArchiveAction(page)] : []),
+            createKeepAction(page),
             ...listShareActions(page),
             ...listIdActions(page),
             ...going,
@@ -260,6 +326,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
 
     /** Everything that can be done with the memo that is open. */
     const listBodyActions = (page: MemoPage, view: MemoListView): readonly MemoAction[] => {
+        if (isMemo(page) && page.isTemplate) return listTemplateActions(page)
         const { staying, going } = splitGoing(listRowMenuActions(page))
         const printAction: MemoAction = { key: 'print', label: t('print'), icon: <Printer />, onSelect: () => window.print() }
         const presentAction: MemoAction = {
@@ -298,6 +365,8 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
                   ]
                 : []),
             ...listReadOnlyActions(page),
+            ...listCheckActions(page),
+            ...listSaveAsTemplateActions(page),
             { key: 'copy-markdown', label: t('markdownCopy'), icon: <Copy />, onSelect: () => void copyMarkdown(page) },
             { key: 'download-markdown', label: t('markdownDownload'), icon: <Download />, onSelect: () => void downloadMarkdown(page) },
             presentAction,
@@ -338,6 +407,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
                   ]
                 : []),
             createFavoriteAction(folder),
+            createKeepAction(folder),
             createExportAction(folder),
         ]
         if (isNotesFolder(folder)) return common
@@ -385,6 +455,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
                   },
               ]
             : []),
+        createKeepAction(database),
         createExportAction(database),
         ...listIdActions(database),
         ...more,
@@ -424,6 +495,8 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
         listShareActions,
         listGoingActions,
         listRowMenuActions,
+        listOpenActions,
+        listTemplateActions,
         listBodyActions,
         listArchiveActions,
         listTagActions,

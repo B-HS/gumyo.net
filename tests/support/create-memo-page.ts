@@ -33,6 +33,8 @@ export const createMemoPage = (page: Partial<MemoPage> & Pick<MemoPage, 'id'>): 
     tags: [],
     createdBy: null,
     updatedBy: null,
+    ownerId: null,
+    verification: null,
     visitedAt: null,
     notify: null,
     seq: 1,

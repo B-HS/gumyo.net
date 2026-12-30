@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
-import { MATH_RESULTS, MEMO_SORT_FIELDS, readMathResults, SHORTCUT_SETS, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
+import { MATH_RESULTS, MEMO_SORT_FIELDS, readMathResults, SHORTCUT_SETS, START_PAGES, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
 import { useCalendarUse } from '@features/memo/calendar/use-calendar-use'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
@@ -13,6 +13,7 @@ import { TEXT_SIZES } from '@features/memo/page-look/text-scale'
 import { useTextSize } from '@features/memo/page-look/use-page-view'
 import { AI_SETTINGS_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
 import { FormField } from '@shared/ui/form-field'
+import { OptionSelect } from '@shared/ui/option-select'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
@@ -62,6 +63,14 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                     <DialogDescription>{t('settingsDescription')}</DialogDescription>
                 </DialogHeader>
                 <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+                    <FormField label={t('startPage.title')} htmlFor={`${id}-start`} hint={t('startPage.hint')}>
+                        <OptionSelect
+                            id={`${id}-start`}
+                            options={START_PAGES.map((page) => ({ value: page, label: t(`startPage.${page}`) }))}
+                            value={settings.client.startPage ?? 'all'}
+                            onValueChange={(startPage) => changeSettings({ client: { startPage } })}
+                        />
+                    </FormField>
                     <FormField label={t('settingsSort')} htmlFor={`${id}-sort`} hint={t('settingsSortHint')}>
                         <SegmentedControl
                             aria-label={t('settingsSort')}
@@ -152,6 +161,7 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                         onDialogOpen({ type: 'notifications' }),
                     )}
                     {renderScreenRow('lock', t('lock.settings'), t('lock.settingsHint'), () => onDialogOpen({ type: 'lock-settings' }))}
+                    {renderScreenRow('kept', t('keep.title'), t('keep.settingsHint'), () => onDialogOpen({ type: 'kept-pages' }))}
                     {renderScreenRow('import', t('transfer.import'), t('transfer.settingsImport'), () => onDialogOpen({ type: 'import' }))}
                     {renderScreenRow('export', t('transfer.export'), t('transfer.settingsExport'), () =>
                         onDialogOpen({ type: 'export', root: null }),

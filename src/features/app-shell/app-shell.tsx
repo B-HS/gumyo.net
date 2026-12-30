@@ -5,6 +5,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { cn } from '@sharpening/core/lib/cn'
+import { type SidebarResize, SidebarResizeHandle } from '@features/app-shell/sidebar-resize-handle'
 import { AppSidebarContext, type AppShellLabels } from '@features/app-shell/use-app-sidebar'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
@@ -23,6 +24,8 @@ export type AppShellProps = PropsWithChildren<{
     defaultCollapsed?: boolean
     /** Starts collapsed while it is `true`, for a screen whose columns do not fit beside the whole sidebar. What the user chose for wide screens is kept. */
     isTight?: boolean
+    /** Lets the user choose how wide the sidebar is. Without it the width is fixed. */
+    resize?: SidebarResize
     className?: string
     mainClassName?: string
 }>
@@ -43,6 +46,7 @@ export const AppShell: FC<AppShellProps> = ({
     cookieName,
     defaultCollapsed = false,
     isTight = false,
+    resize,
     className,
     mainClassName,
     children,
@@ -112,9 +116,11 @@ export const AppShell: FC<AppShellProps> = ({
                         data-slot='sidebar'
                         data-collapsed={isCollapsed}
                         aria-label={labels.navigation}
+                        style={isCollapsed || resize === undefined || resize.width === null ? undefined : { width: resize.width }}
                         className={cn(
                             'hidden shrink-0 flex-col overflow-hidden border-e border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-180 ease-standard md:flex print:hidden',
                             isCollapsed ? 'w-rail-icon' : 'w-rail',
+                            resize !== undefined && 'relative has-data-[dragging=true]:transition-none',
                         )}>
                         <div data-slot='sidebar-header' className='flex h-sub-bar shrink-0 items-center gap-2 border-b border-sidebar-border px-2'>
                             <BarIconButton
@@ -142,6 +148,7 @@ export const AppShell: FC<AppShellProps> = ({
                             className={cn('flex shrink-0 items-stretch border-t border-sidebar-border', isCollapsed ? 'flex-col' : 'h-sub-bar')}>
                             {footer}
                         </div>
+                        {isCollapsed || resize === undefined ? null : <SidebarResizeHandle {...resize} />}
                     </aside>
                 )}
                 <main

@@ -59,6 +59,8 @@ export type MemoStoreOptions = {
     fileApi: FileApi
     vaultApi: VaultApi
     openDatabase: () => Promise<MemoDatabase>
+    /** The memos and folders that the user wants on this device. */
+    readChosenIds?: () => readonly string[]
     /** Keeps the files of an import until all of them are at the hub. */
     importJobs: ImportJobDatabase
     startImport: StartImport
@@ -154,6 +156,7 @@ export const createMemoStore = ({
     fileApi,
     vaultApi,
     openDatabase,
+    readChosenIds = () => [],
     importJobs,
     startImport,
     holdImport,
@@ -546,7 +549,7 @@ export const createMemoStore = ({
     const canKeep = () => store.handlers !== null && !store.isHidden && store.state.connection === 'online'
 
     const keepBodies = async () => {
-        const pageIds = listKeptPageIds(store.confirmed, KEPT_COUNT)
+        const pageIds = listKeptPageIds(store.confirmed, KEPT_COUNT, readChosenIds())
         await openBodies.keep(pageIds, canKeep)
         await lockedBodies.keep(pageIds.filter(isLocked), canKeep)
     }
@@ -711,6 +714,7 @@ export const createMemoStore = ({
                 connectionListeners.delete(listener)
             }
         },
+        measureBodies: () => withDatabase((database) => database.measureBodies()),
         /** The calendar as this device has last seen it. */
         calendar: {
             /** Resolves to `null` when nothing was seen, or when this device cannot store anything. */

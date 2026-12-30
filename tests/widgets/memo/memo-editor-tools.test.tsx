@@ -216,7 +216,7 @@ test('다른 메모의 이름과 태그에서도 찾고, 바꿀 때는 건드리
     await press(within(bar).getByRole('button', { name: '모두 바꾸기' }))
     expect(count()).toContain('/2')
     const written = editor.getJSON().content?.[0]?.content ?? []
-    expect(written.map(({ type, text }) => text ?? type)).toEqual(['공개 전에 ', 'pageMention', '을 본다. 공개 끝 ', 'tag'])
+    expect(written.map((node) => ('text' in node ? node.text : node.type))).toEqual(['공개 전에 ', 'pageMention', '을 본다. 공개 끝 ', 'tag'])
 })
 
 test('붙인 주소를 제목이나 북마크로 바꾼다', async () => {

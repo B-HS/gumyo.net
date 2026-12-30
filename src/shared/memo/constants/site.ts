@@ -13,6 +13,8 @@ export const USER_PATH = '/app/u/'
 /** A button in a text. Nothing opens there. */
 export const BUTTON_PATH = '/app/b/'
 export const ASK_PATH = '/app/ask'
+export const HOME_PATH = '/app/home'
+export const LIBRARY_PATH = '/app/library'
 export const AI_SETTINGS_PATH = '/app/settings/ai'
 export const LOGIN_PATH = '/login'
 export const LOCALE_COOKIE_NAME = 'memo-locale'
