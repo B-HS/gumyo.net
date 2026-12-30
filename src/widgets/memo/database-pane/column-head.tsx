@@ -17,10 +17,11 @@ import {
     WrapText,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { type FC, type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
+import { type FC, type KeyboardEvent, type PointerEvent, use, useRef, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoProperty, SortDirection } from '@entities/memo/database/database.schema'
 import { PropertyIcon } from '@features/memo/database/property-icon'
+import { VisitorContext } from '@features/memo/visitor/visitor-context'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 
 type ColumnHeadProps = {
@@ -86,6 +87,7 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
     const dragRef = useRef<{ x: number; width: number } | null>(null)
     const [isDragging, setIsDragging] = useState(false)
     const t = useTranslations('memo')
+    const isVisitor = use(VisitorContext)
 
     const isTitle = property.type === 'title'
     const SortIcon = sort === 'desc' ? ArrowDown : ArrowUp
@@ -149,7 +151,7 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
             <PropertyIcon type={property.madeBy ?? property.type} className='size-3' />
             <span className='min-w-0 truncate leading-normal'>{property.name}</span>
             {sort === null ? null : <SortIcon aria-hidden='true' className='size-3 shrink-0 text-foreground' />}
-            {isLocked && isTitle ? <Lock aria-hidden='true' className='size-3 shrink-0' /> : null}
+            {isLocked && isTitle && !isVisitor ? <Lock aria-hidden='true' className='size-3 shrink-0' /> : null}
         </>
     )
     const nameClass = 'flex h-full w-full min-w-0 items-center gap-1.5 px-2.5 text-start text-2xs font-medium text-muted-foreground'

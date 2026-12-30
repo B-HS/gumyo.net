@@ -7,7 +7,7 @@ import { usePagePeople } from '@features/memo/people/use-page-people'
 
 const NOBODY: readonly MemoPerson[] = []
 
-const PeopleContext = createContext(NOBODY)
+export const PeopleContext = createContext(NOBODY)
 
 type PeopleProviderProps = PropsWithChildren<{
     /** The database, whose rows can only have people who see it. */

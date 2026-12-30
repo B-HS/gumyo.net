@@ -37,6 +37,13 @@ describe('운영의 CSP', () => {
         )
     })
 
+    test('memo 는 이름으로 장소를 찾는 주소가 있을 때만 그곳에 연결한다', () => {
+        expect(readPolicy('memo')).not.toContain('https://places.example.test')
+        process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL = 'https://places.example.test/search'
+        expect(readPolicy('memo')).toContain("http://127.0.0.1:* https://places.example.test; font-src 'self'")
+        delete process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL
+    })
+
     test('scan-cropper 는 사진 해석에 필요한 eval 과 blob 을 허용한다', () => {
         expect(readPolicy('scan-cropper')).toBe(
             `${FIXED_POLICY}; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests`,

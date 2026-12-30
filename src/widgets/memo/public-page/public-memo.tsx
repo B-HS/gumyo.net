@@ -9,12 +9,23 @@ import { getMemoLocale } from '@shared/memo/i18n/get-memo-locale'
 import { createPublicHref } from '@shared/memo/lib/public-address'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Timestamp } from '@shared/ui/timestamp'
+import { PublicDatabase } from '@widgets/memo/public-page/public-database.client'
+import { PublicEmbedFrame } from '@widgets/memo/public-page/public-embed-frame.client'
 import { PublicMemoFrame } from '@widgets/memo/public-page/public-memo-frame.client'
+import { PublicRowProperties } from '@widgets/memo/public-page/public-row-properties.client'
+import { PublicVisit } from '@widgets/memo/public-page/public-visit.client'
 
 const CONTENTS_FROM = 3
 
-/** A published memo as visitors see it. */
-export const PublicMemo: FC<{ page: PublicPage }> = async ({ page: { site, id, title, content, path, children, updatedAt } }) => {
+type PublicMemoProps = {
+    page: PublicPage
+    /** Another site shows it. */
+    isEmbedded?: boolean
+}
+
+/** A published memo, database or row as visitors see it. */
+export const PublicMemo: FC<PublicMemoProps> = async ({ page, isEmbedded = false }) => {
+    const { site, id, kind, title, content, views, sources, row, path, children, updatedAt } = page
     const locale = await getMemoLocale()
     const t = createTranslator({ locale, messages: MEMO_CATALOGS[locale], namespace: 'memo' })
 
@@ -23,6 +34,98 @@ export const PublicMemo: FC<{ page: PublicPage }> = async ({ page: { site, id, t
     const name = title || t('nameless')
     const createHref = (pageId: string) => createPublicHref(site.slug, pageId === site.rootId ? null : pageId)
 
+    const labels = {
+        unnamed: t('nameless'),
+        file: t('blockCard.file'),
+        picture: t('blockCard.image'),
+        drawing: t('blockCard.drawing'),
+        video: t('blockCard.video'),
+        audio: t('blockCard.audio'),
+        contents: t('publicContents'),
+        getCheckbox: (text: string) => t('checked', { text: text || t('checkedEmpty') }),
+    }
+
+    /** The views that stand in the place of a link to a database. */
+    const renderViews = (blockId: string) => {
+        const shown = views.filter((view) => view.blockId === blockId)
+        return shown.length === 0 ? null : <PublicDatabase slug={site.slug} views={shown} all={views} sources={sources} isInText />
+    }
+
+    const renderHead = () => (
+        <header className='flex flex-col gap-2'>
+            <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{name}</h1>
+            <p className='flex items-center gap-1.5 text-2xs leading-normal text-muted-foreground'>
+                {t('lastEdited')}
+                <Timestamp value={updatedAt} />
+            </p>
+        </header>
+    )
+
+    const renderChildren = () =>
+        children.length === 0 ? null : (
+            <nav aria-label={t('publicChildren')} className='mt-4 flex flex-col gap-2 print:hidden'>
+                <h2 className='text-xs leading-5 font-semibold'>{t('publicChildren')}</h2>
+                <ul className='border-x border-t border-border bg-card'>
+                    {children.map((child) => (
+                        <li key={child.id} className='border-b border-border'>
+                            <a
+                                href={createHref(child.id)}
+                                className='flex min-h-9 items-center gap-2 px-3 py-1.5 text-xs leading-5 hover:bg-muted/60 focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring'>
+                                <FileText aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
+                                <span className='min-w-0 wrap-anywhere'>{child.title || t('nameless')}</span>
+                            </a>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+        )
+
+    const renderDatabase = () => (
+        <div className='flex min-w-0 flex-1 flex-col'>
+            <div className='px-4 pt-6 pb-4 md:px-8 md:pt-8'>{renderHead()}</div>
+            <PublicDatabase slug={site.slug} views={views.filter(({ blockId }) => blockId === null)} all={views} sources={sources} />
+            {children.length === 0 ? null : <div className='w-full max-w-3xl px-4 pb-6 md:px-8'>{renderChildren()}</div>}
+        </div>
+    )
+
+    const renderText = () => (
+        <div className='mx-auto flex w-full max-w-5xl flex-1 justify-center gap-8 px-4 py-6 md:px-8 md:py-10'>
+            <article className='flex w-full max-w-3xl min-w-0 flex-col gap-4'>
+                {renderHead()}
+                {row == null || sources[0] === undefined ? null : <PublicRowProperties slug={site.slug} row={row} source={sources[0]} />}
+                {hasContents ? (
+                    <details className='memo-details border border-border bg-card px-3 py-1.5 text-xs leading-6 lg:hidden print:hidden'>
+                        <summary>
+                            <ChevronRight aria-hidden='true' />
+                            {t('publicContents')}
+                        </summary>
+                        <PublicContents headings={headings} label={t('publicContents')} />
+                    </details>
+                ) : null}
+                <PublicBody nodes={content} slug={site.slug} headings={headings} labels={labels} renderViews={renderViews} />
+                {renderChildren()}
+            </article>
+            {hasContents ? (
+                <aside className='sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-52 shrink-0 self-start overflow-y-auto border-s border-border ps-4 lg:block print:hidden'>
+                    <PublicContents headings={headings} label={t('publicContents')} />
+                </aside>
+            ) : null}
+        </div>
+    )
+
+    const visitedId = id === site.rootId ? null : id
+    const main = (
+        <>
+            <PublicVisit slug={site.slug} pageId={visitedId} />
+            {kind === 'database' ? renderDatabase() : renderText()}
+        </>
+    )
+    if (isEmbedded)
+        return (
+            <PublicEmbedFrame slug={site.slug} pageId={visitedId} theme={site.theme}>
+                {main}
+            </PublicEmbedFrame>
+        )
     return (
         <PublicMemoFrame slug={site.slug} name={site.title || t('nameless')} theme={site.theme} allowsDuplicate={site.allowsDuplicate}>
             {path.length > 0 && id !== site.rootId ? (
@@ -34,63 +137,7 @@ export const PublicMemo: FC<{ page: PublicPage }> = async ({ page: { site, id, t
                     />
                 </div>
             ) : null}
-            <div className='mx-auto flex w-full max-w-5xl flex-1 justify-center gap-8 px-4 py-6 md:px-8 md:py-10'>
-                <article className='flex w-full max-w-3xl min-w-0 flex-col gap-4'>
-                    <header className='flex flex-col gap-2'>
-                        <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{name}</h1>
-                        <p className='flex items-center gap-1.5 text-2xs leading-normal text-muted-foreground'>
-                            {t('lastEdited')}
-                            <Timestamp value={updatedAt} />
-                        </p>
-                    </header>
-                    {hasContents ? (
-                        <details className='memo-details border border-border bg-card px-3 py-1.5 text-xs leading-6 lg:hidden print:hidden'>
-                            <summary>
-                                <ChevronRight aria-hidden='true' />
-                                {t('publicContents')}
-                            </summary>
-                            <PublicContents headings={headings} label={t('publicContents')} />
-                        </details>
-                    ) : null}
-                    <PublicBody
-                        nodes={content}
-                        slug={site.slug}
-                        headings={headings}
-                        labels={{
-                            unnamed: t('nameless'),
-                            file: t('blockCard.file'),
-                            picture: t('blockCard.image'),
-                            drawing: t('blockCard.drawing'),
-                            video: t('blockCard.video'),
-                            audio: t('blockCard.audio'),
-                            contents: t('publicContents'),
-                            getCheckbox: (text) => t('checked', { text: text || t('checkedEmpty') }),
-                        }}
-                    />
-                    {children.length > 0 ? (
-                        <nav aria-label={t('publicChildren')} className='mt-4 flex flex-col gap-2 print:hidden'>
-                            <h2 className='text-xs leading-5 font-semibold'>{t('publicChildren')}</h2>
-                            <ul className='border-x border-t border-border bg-card'>
-                                {children.map((child) => (
-                                    <li key={child.id} className='border-b border-border'>
-                                        <a
-                                            href={createHref(child.id)}
-                                            className='flex min-h-9 items-center gap-2 px-3 py-1.5 text-xs leading-5 hover:bg-muted/60 focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring'>
-                                            <FileText aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
-                                            <span className='min-w-0 wrap-anywhere'>{child.title || t('nameless')}</span>
-                                        </a>
-                                    </li>
-                                ))}
-                            </ul>
-                        </nav>
-                    ) : null}
-                </article>
-                {hasContents ? (
-                    <aside className='sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-52 shrink-0 self-start overflow-y-auto border-s border-border ps-4 lg:block print:hidden'>
-                        <PublicContents headings={headings} label={t('publicContents')} />
-                    </aside>
-                ) : null}
-            </div>
+            {main}
         </PublicMemoFrame>
     )
 }

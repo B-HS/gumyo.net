@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { isDatabase, isOwn } from '@entities/memo/page/page-tree'
+import { isOwn } from '@entities/memo/page/page-tree'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { PeoplePanel } from '@widgets/memo/memo-dialogs/people-panel.client'
@@ -21,7 +21,7 @@ export const ShareDialog: FC<ShareDialogProps> = ({ page, tab: firstTab, onOpenC
 
     const t = useTranslations('memo')
     const getName = usePageName()
-    const canPublish = isOwn(page) && !isDatabase(page)
+    const canPublish = isOwn(page)
 
     return (
         <Dialog open onOpenChange={onOpenChange}>
