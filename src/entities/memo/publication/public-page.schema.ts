@@ -25,7 +25,7 @@ const nodeSchema: z.ZodType<PublicNode> = z.object({
     },
 })
 
-const linkSchema = z.object({ id: z.string(), title: z.string() })
+const linkSchema = z.object({ id: z.string(), title: z.string(), icon: memoPageSchema.shape.icon })
 
 export const publicPageSchema = z.object({
     site: z.object({

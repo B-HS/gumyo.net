@@ -2860,7 +2860,13 @@
                 "paw": "動物",
                 "sparkles": "きらめき"
             },
-            "symbolKind": "記号"
+            "symbolKind": "記号",
+            "picture": "画像",
+            "pictureChoose": "画像を選ぶ",
+            "pictureHint": "中央を正方形に切り抜き、小さくして入れます。",
+            "pictureUsed": "使っている画像",
+            "pictureOf": "{name}の画像",
+            "pictureFailed": "この画像をアイコンにできませんでした"
         },
         "look": {
             "title": "見た目",

@@ -85,7 +85,7 @@ export const PublicMemo: FC<PublicMemoProps> = async ({ page, isEmbedded = false
                             <a
                                 href={createHref(child.id)}
                                 className='flex min-h-9 items-center gap-2 px-3 py-1.5 text-xs leading-5 hover:bg-muted/60 focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring'>
-                                <FileText aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
+                                <PageIcon icon={child.icon} fallback={FileText} className='size-3.5 text-muted-foreground' />
                                 <span className='min-w-0 wrap-anywhere'>{child.title || t('nameless')}</span>
                             </a>
                         </li>

@@ -2860,7 +2860,13 @@
                 "paw": "Animal",
                 "sparkles": "Sparkles"
             },
-            "symbolKind": "Symbols"
+            "symbolKind": "Symbols",
+            "picture": "Picture",
+            "pictureChoose": "Choose a picture",
+            "pictureHint": "The square in its middle is made small and kept in the icon.",
+            "pictureUsed": "Pictures in use",
+            "pictureOf": "Picture of {name}",
+            "pictureFailed": "This picture could not be made into an icon"
         },
         "look": {
             "title": "Appearance",

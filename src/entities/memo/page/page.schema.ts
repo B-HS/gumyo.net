@@ -32,10 +32,14 @@ const styleSchema = z.looseObject({
     isGallery: z.boolean().optional().catch(undefined),
 })
 
+const PICTURE_ADDRESS = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/
+
 /** Stands before the name of a page. The app has a picture for the names of symbols that it knows. */
 const iconSchema = z.discriminatedUnion('type', [
     z.object({ type: z.literal('emoji'), value: z.string() }),
     z.object({ type: z.literal('symbol'), name: z.string(), color: z.enum(OPTION_COLORS).optional().catch(undefined) }),
+    /** The whole picture is in the address, so nobody has to ask another server for it. */
+    z.object({ type: z.literal('picture'), data: z.string().regex(PICTURE_ADDRESS) }),
 ])
 
 /** The picture above a page. `offset` is the part of a high one that shows, from its top at 0 to its bottom at 1. */
