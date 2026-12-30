@@ -7,6 +7,7 @@ import { type FC, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import { Toggle } from '@sharpening/core/components/toggle'
+import { useRefreshAiModels } from '@entities/ai/ai.query'
 import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import type { AiProviderName } from '@entities/ai/ai.type'
 import {
@@ -14,7 +15,6 @@ import {
     aiSessionsQueryOptions,
     useCreateAiSession,
     useDeleteAiSession,
-    useRefreshMailAiModels,
     useUpdateAiSession,
 } from '@entities/mail/ai-session/ai-session.query'
 import { AI_CHAT_ERROR_CODE } from '@entities/mail/ai-session/ai-session.schema'
@@ -71,7 +71,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
     const modelsQuery = useQuery({ ...aiModelsQueryOptions(activeProvider ?? undefined), staleTime: AI_CONNECTION_STALE_TIME_MS })
     const models = modelsQuery.data ?? []
     const activeModelId = (models.find(({ modelId }) => modelId === selectedModelId) ?? models[0])?.modelId ?? null
-    const refreshModels = useRefreshMailAiModels()
+    const refreshModels = useRefreshAiModels({ toErrorMessage: () => undefined })
 
     const sessionsQuery = useQuery(aiSessionsQueryOptions(AI_FEATURE_KEY))
     const sessions = sessionsQuery.data ?? []

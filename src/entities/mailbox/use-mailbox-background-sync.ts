@@ -1,12 +1,7 @@
 'use client'
 
-import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from 'react'
-import {
-    getAutosyncIntervalMs,
-    getAutosyncOption,
-    getAutosyncServerOption,
-    subscribeAutosyncOption,
-} from '@entities/mailbox/mailbox-autosync-setting'
+import { useEffect, useEffectEvent, useRef } from 'react'
+import { getAutosyncIntervalMs, useAutosyncOption } from '@entities/mailbox/mailbox-autosync-setting'
 
 const VISIBILITY_THRESHOLD_MS = 60_000
 
@@ -16,8 +11,7 @@ const VISIBILITY_THRESHOLD_MS = 60_000
  */
 export const useMailboxBackgroundSync = (syncAll: () => Promise<void>) => {
     const lastSyncAtRef = useRef(0)
-    const option = useSyncExternalStore(subscribeAutosyncOption, getAutosyncOption, getAutosyncServerOption)
-    const intervalMs = getAutosyncIntervalMs(option)
+    const intervalMs = getAutosyncIntervalMs(useAutosyncOption())
 
     const syncNow = useEffectEvent(() => {
         lastSyncAtRef.current = Date.now()

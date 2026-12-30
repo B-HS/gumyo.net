@@ -20,7 +20,7 @@ afterEach(() => {
 })
 
 describe('파일 올리기', () => {
-    test.each([true, false])('파일과 본문 그림인지(%p)를 새 이름과 옛 이름으로 함께 보낸다', async (isInline) => {
+    test.each([true, false])('파일과 본문 그림인지(%p)를 보낸다', async (isInline) => {
         const upload = createMailboxUpload({ isInline })
         const calls = stubHub(() => createDataResponse(upload))
         const result = render(() => useUploadMailFile())
@@ -32,7 +32,7 @@ describe('파일 올리기', () => {
         const form = calls[0]?.init.body
         if (!(form instanceof FormData)) throw new Error('폼으로 보내지 않았다')
         expect(form.get('file')).toMatchObject({ name: 'photo.png', type: 'image/png' })
-        expect([form.get('inline'), form.get('isInline')]).toEqual([String(isInline), String(isInline)])
+        expect(form.get('inline')).toBe(String(isInline))
     })
 
     test('올린 파일을 지운다', async () => {

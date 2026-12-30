@@ -1,6 +1,7 @@
 import type { InfiniteData, QueryClient, QueryKey } from '@tanstack/react-query'
 import type { MailboxFolder, MailboxMessage, MailboxMessageDetail } from '@entities/mailbox/mailbox.schema'
 import type { MailboxMessageListParams, MarkAllMessagesReadParams, MoveMessagesParams } from '@entities/mailbox/mailbox.type'
+import { captureQueries } from '@shared/query/optimistic-mutation'
 import { QUERY_KEY } from '@shared/query/query-key'
 
 type MessagePages = InfiniteData<{ data: MailboxMessage[] }>
@@ -132,16 +133,7 @@ export const snapshotMailbox = async (queryClient: QueryClient, hasFolderCancel:
     const wasFolderFetching = hasFolderCancel && isFetchingAny(queryClient, [FOLDERS.ALL])
     await Promise.all(cancelledKeys.map((queryKey) => queryClient.cancelQueries({ queryKey })))
 
-    const queryCache = queryClient.getQueryCache()
-    const snapshots = [MESSAGES.ALL, FOLDERS.ALL].flatMap((queryKey) =>
-        queryCache.findAll({ queryKey }).map((query) => ({ query, data: query.state.data })),
-    )
-    const restore = () =>
-        snapshots
-            .filter(({ query }) => queryCache.get(query.queryHash) === query)
-            .forEach(({ query, data }) => queryClient.setQueryData(query.queryKey, data))
-
-    return { restore, wasListFetching, wasFolderFetching }
+    return { restore: captureQueries(queryClient, [MESSAGES.ALL, FOLDERS.ALL]), wasListFetching, wasFolderFetching }
 }
 
 const refetch = (queryClient: QueryClient, queryKeys: readonly QueryKey[]) =>

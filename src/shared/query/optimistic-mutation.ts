@@ -19,13 +19,11 @@ const changeUnsettledCount = (queryClient: QueryClient, queryKey: QueryKey, chan
 }
 
 /**
- * Cancels the running queries under the given keys, keeps their current data and returns a function that puts the data back.
+ * Keeps the current data of the queries under the given keys and returns a function that puts it back. Running queries go on.
  * A query that was removed in the meantime stays as it is, so a late failure does not bring back the data of a visitor who has signed out.
- * Refetch the same keys when the mutation settles, because a cancelled first load is not started again.
  * @param queryKeys - full keys or key prefixes
  */
-export const snapshotQueries = async (queryClient: QueryClient, queryKeys: readonly QueryKey[]) => {
-    await Promise.all(queryKeys.map((queryKey) => queryClient.cancelQueries({ queryKey })))
+export const captureQueries = (queryClient: QueryClient, queryKeys: readonly QueryKey[]) => {
     const queryCache = queryClient.getQueryCache()
     const snapshots = queryKeys.flatMap((queryKey) => queryCache.findAll({ queryKey }).map((query) => ({ query, data: query.state.data })))
 
@@ -33,6 +31,16 @@ export const snapshotQueries = async (queryClient: QueryClient, queryKeys: reado
         snapshots
             .filter(({ query }) => queryCache.get(query.queryHash) === query)
             .forEach(({ query, data }) => queryClient.setQueryData(query.queryKey, data))
+}
+
+/**
+ * Cancels the running queries under the given keys and captures their data as `captureQueries` does.
+ * Refetch the same keys when the mutation settles, because a cancelled first load is not started again.
+ * @param queryKeys - full keys or key prefixes
+ */
+export const snapshotQueries = async (queryClient: QueryClient, queryKeys: readonly QueryKey[]) => {
+    await Promise.all(queryKeys.map((queryKey) => queryClient.cancelQueries({ queryKey })))
+    return captureQueries(queryClient, queryKeys)
 }
 
 /**

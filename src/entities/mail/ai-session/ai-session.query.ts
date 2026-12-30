@@ -1,11 +1,9 @@
 'use client'
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
-import { refreshAiModels } from '@entities/ai/ai.api'
 import { createAiSession, deleteAiSession, getAiSessionMessages, getAiSessions, updateAiSession } from '@entities/mail/ai-session/ai-session.api'
 import type { AiSession } from '@entities/mail/ai-session/ai-session.schema'
 import { MAIL_QUERY_KEY } from '@shared/mail/query/query-key'
-import { QUERY_KEY } from '@shared/query/query-key'
 
 const SESSION_LIST_STALE_TIME_MS = 5 * 60_000
 
@@ -50,19 +48,6 @@ export const useDeleteAiSession = (featureKey: string, { isSilent = false }: { i
         networkMode: 'always',
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: MAIL_QUERY_KEY.AI_SESSION.LIST(featureKey) })
-        },
-    })
-}
-
-/** Fetches the models of a provider again. Unlike the shared hook it shows no Korean toast, because this site has two languages. */
-export const useRefreshMailAiModels = () => {
-    const queryClient = useQueryClient()
-
-    return useMutation({
-        mutationFn: (provider: string) => refreshAiModels(provider),
-        networkMode: 'always',
-        onSuccess: (_result, provider) => {
-            queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.MODELS(provider) })
         },
     })
 }
