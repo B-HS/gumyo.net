@@ -353,6 +353,26 @@
 
 ![휴대전화의 리스트에서 누르는 버튼](../images/2026-12-30-memo-list-button-phone.jpg)
 
+![옆에서 열기](../images/2026-12-30-memo-open-beside.jpg)
+
+![가운데로 열기](../images/2026-12-30-memo-open-middle.jpg)
+
+![홈](../images/2026-12-30-memo-home.jpg)
+
+![휴대전화의 홈](../images/2026-12-30-memo-home-phone.jpg)
+
+![라이브러리](../images/2026-12-30-memo-library-dark.jpg)
+
+![바로 가기 탭과 템플릿 목록](../images/2026-12-30-memo-nav-shortcuts.jpg)
+
+![같은 폴더의 메모](../images/2026-12-30-memo-siblings.jpg)
+
+![메모 확인](../images/2026-12-30-memo-page-check.jpg)
+
+![이 기기에 둘 메모](../images/2026-12-30-memo-kept-pages.jpg)
+
+![줄의 메뉴](../images/2026-12-30-memo-row-menu.jpg)
+
 ## 주소
 
 | 화면 | 주소 |
@@ -363,6 +383,8 @@
 | 양식에 답하는 화면. 로그인이 없어도 열린다 | `/form/<보기의 id>` |
 | 폴더, 스마트 폴더 | `/app/f/<id>` |
 | 태그. `tag` 와 `not` 은 여러 번 쓸 수 있고, `any=1` 이면 하나라도 있는 것이다. 태그가 없으면 태그가 하나라도 있는 메모다 | `/app/tags?tag=<이름>&not=<이름>&any=1` |
+| 홈, 라이브러리, 템플릿. 라이브러리의 `kind`, `sort`, `reversed`, `q` 는 종류, 정렬, 거꾸로, 찾는 말이다 | `/app/home`, `/app/library`, `/app/templates` |
+| 메모를 옆이나 가운데에 함께 열기. 다른 주소의 뒤에 붙는다 | `?beside=<메모의 id>`, `?over=<메모의 id>` |
 | 함께 보는 메모와 받은 초대 | `/app/shared` |
 | 초대 링크. 토큰은 `#` 뒤에 있다 | `/app/invite#<토큰>` |
 | 메모. `in` 은 옆에 둘 목록이고 `all`, `publications`, `archive`, `trash`, 폴더의 id 가운데 하나다. 없으면 메모가 든 폴더다 | `/app/p/<id>?in=<목록>` |
