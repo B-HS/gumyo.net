@@ -141,6 +141,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/app/not-found.tsx` | root layout 이 부른 `notFound()` 의 404. `global-not-found.tsx` 를 그대로 쓴다 |
 | `src/widgets/login/login-provider-param.constant.ts` | 실패한 로그인 제공자를 싣는 주소 값의 이름 |
 | `src/widgets/post/post-admin-menu.client.tsx` | 글 관리 메뉴와 데이터 연결 |
+| `src/features/ai-chat/get-ai-model-fields.ts` | 제공자와 모델을 고르는 칸 만들기 |
+| `src/features/ai-chat/use-ai-conversation.ts` | 캘린더와 이력서의 AI 대화 상태 |
 | `src/features/app-shell/shell-sidebar-slot-context.ts` | 메뉴 아래에 화면의 패널을 넣을 자리. iidx-rank 와 rbms 의 셸이 넘긴다 |
 | `src/features/app-shell/sidebar-cell-class.constant.ts` | 사이드바 바닥 칸의 클래스 |
 | `src/features/auth/login-action-row-class.constant.ts` | 로그인 버튼 줄의 배치 클래스 |
@@ -158,6 +160,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/features/sortable-rows/sortable-rows.tsx` | 끌거나 키보드로 순서를 바꾸는 목록 |
 | `src/features/web-resume/*.{ts,tsx}` | 웹 이력서 화면과 편집 조각 |
 | `src/entities/ai/ai.query-options.ts` | 서버와 브라우저가 함께 쓰는 AI 조회 옵션 |
+| `src/entities/ai/ai-conversation.ts` | hub 에 보내는 AI 대화의 메시지 만들기 |
 | `src/entities/ai/ai.{api,query,type}.ts` | hub AI 연결, 모델, 대화 |
 | `src/entities/auth/auth-client.ts` | 현재 주소의 `/api/auth` 를 부르는 인증 클라이언트 |
 | `src/entities/auth/auth-error.ts` | 인증 오류를 문구 키로 바꾸기 |

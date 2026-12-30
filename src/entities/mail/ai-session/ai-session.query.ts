@@ -2,7 +2,7 @@
 
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { createAiSession, deleteAiSession, getAiSessionMessages, getAiSessions, updateAiSession } from '@entities/mail/ai-session/ai-session.api'
-import type { AiSession } from '@entities/mail/ai-session/ai-session.schema'
+import type { AiSession } from '@entities/ai/ai.type'
 import { MAIL_QUERY_KEY } from '@shared/mail/query/query-key'
 
 const SESSION_LIST_STALE_TIME_MS = 5 * 60_000

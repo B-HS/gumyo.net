@@ -49,3 +49,16 @@ export const aiModelSchema = z.object({
 })
 
 export type AiModel = z.infer<typeof aiModelSchema>
+
+/** A stored conversation without what was said in it. */
+export const aiSessionSchema = z.object({
+    id: z.string(),
+    provider: aiProviderNameSchema,
+    modelId: z.string(),
+    title: z.string().nullable(),
+    featureKey: z.string().nullable(),
+    lastMessageAt: z.string().nullable(),
+    createdAt: z.string(),
+})
+
+export type AiSession = z.infer<typeof aiSessionSchema>

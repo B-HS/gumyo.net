@@ -5,7 +5,7 @@ import { AiChatPanel } from '@features/calendar/ai-chat-panel/ai-chat-panel'
 import { AI_PANEL_INLINE_MEDIA_QUERY } from '@features/calendar/ai-chat-panel/ai-chat-panel.constant'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
-import { useAiConversation } from '@widgets/calendar/ai-chat/use-ai-conversation'
+import { useCalendarAiConversation } from '@widgets/calendar/ai-chat/use-calendar-ai-conversation'
 
 export type AiChatWidgetProps = { isOpen: boolean; onClose: () => void }
 
@@ -13,7 +13,7 @@ export type AiChatWidgetProps = { isOpen: boolean; onClose: () => void }
 export const AiChatWidget: FC<AiChatWidgetProps> = ({ isOpen, onClose }) => {
     const { today, focusGrid } = useCalendar()
     const isInline = useMediaQuery(AI_PANEL_INLINE_MEDIA_QUERY)
-    const conversation = useAiConversation({ isOpen, today })
+    const conversation = useCalendarAiConversation({ isOpen, today })
 
     const handleInlineClose = () => {
         onClose()
