@@ -11,6 +11,7 @@ import { MailServerFields } from '@features/gumyo/mail-account/mail-server-field
 import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import {
     createConnectionChangeSchema,
     describeConnectionChange,
@@ -78,7 +79,7 @@ export const MailConnectionForm: FC<MailConnectionFormProps> = ({ accountId, pro
             canSubmit={hasChanges}
             isPending={isPending}
             onSubmit={() => void handleSubmit((values) => onSubmit(save(values)))()}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <MailConnectField control={control} name='username' label='사용자 이름' hint='비우면 이메일을 씁니다.' isLocked={isPending} />
                 <MailConnectField
                     control={control}
@@ -102,7 +103,7 @@ export const MailConnectionForm: FC<MailConnectionFormProps> = ({ accountId, pro
                 <div role='alert' className='empty:hidden'>
                     {errorMessage ? <ActionAlert variant='destructive' description={errorMessage} /> : null}
                 </div>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

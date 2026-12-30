@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { Replay } from '@entities/rbms/replay/replay.schema'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type ReplayWaterfallProps = Pick<Replay, 'events'> & { durationUs: number }
 
@@ -32,7 +33,7 @@ export const ReplayWaterfall: FC<ReplayWaterfallProps> = ({ events, durationUs }
     const height = getLaneY(lanes.length)
 
     return (
-        <div data-slot='replay-waterfall' className='overflow-x-auto'>
+        <ScrollFrame data-slot='replay-waterfall' orientation='horizontal'>
             <svg
                 width={width}
                 height={height}
@@ -74,6 +75,6 @@ export const ReplayWaterfall: FC<ReplayWaterfallProps> = ({ events, durationUs }
                     />
                 ))}
             </svg>
-        </div>
+        </ScrollFrame>
     )
 }

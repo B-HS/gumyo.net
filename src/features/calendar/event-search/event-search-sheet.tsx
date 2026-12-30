@@ -4,6 +4,7 @@ import type { FC, PropsWithChildren, RefObject } from 'react'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { BarSearchInput } from '@shared/ui/bar-search-input'
 import { BarSheet } from '@shared/ui/bar-sheet'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type EventSearchSheetProps = PropsWithChildren<{
     isOpen: boolean
@@ -20,6 +21,7 @@ const { common, search } = CALENDAR_MESSAGES
 
 export const EventSearchSheet: FC<EventSearchSheetProps> = ({ isOpen, keyword, inputRef, onKeywordChange, onClose, onCloseAutoFocus, children }) => (
     <BarSheet
+        isFilled
         isOpen={isOpen}
         size='detail'
         title={search.title}
@@ -38,6 +40,8 @@ export const EventSearchSheet: FC<EventSearchSheetProps> = ({ isOpen, keyword, i
                 onChange={(event) => onKeywordChange(event.target.value)}
             />
         </div>
-        <div className='flex min-h-0 flex-1 flex-col overflow-y-auto'>{children}</div>
+        <ScrollFrame className='flex-1' contentClassName='flex flex-col'>
+            {children}
+        </ScrollFrame>
     </BarSheet>
 )

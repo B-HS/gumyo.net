@@ -5,6 +5,7 @@ import { type FC, type RefObject, useId, useState } from 'react'
 import { Input } from '@sharpening/core/components/input'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type TokenIssueFormProps = {
     inputRef: RefObject<HTMLInputElement | null>
@@ -23,7 +24,7 @@ export const TokenIssueForm: FC<TokenIssueFormProps> = ({ inputRef, isPending, o
 
     return (
         <DialogForm submitLabel={t('dialogSubmit')} cancelLabel={tUi('cancel')} canSubmit isPending={isPending} onSubmit={() => onSubmit(label)}>
-            <div className='min-h-0 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='p-4'>
                 <FormField label={t('fieldLabel')} htmlFor={id} hint={t('fieldDescription')}>
                     <Input
                         ref={inputRef}
@@ -35,7 +36,7 @@ export const TokenIssueForm: FC<TokenIssueFormProps> = ({ inputRef, isPending, o
                         onChange={({ target }) => setLabel(target.value)}
                     />
                 </FormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

@@ -33,13 +33,13 @@ export const ScrollFrame: FC<ScrollFrameProps> = ({
     const targetRef = viewportRef ?? ownViewportRef
 
     return (
-        <div data-slot='scroll-frame' className={cn('relative flex min-h-0 min-w-0 flex-col', className)}>
+        <div data-slot='scroll-frame' className={cn('relative flex min-h-0 min-w-0 flex-col print:block', className)}>
             <div
                 data-slot='scroll-frame-viewport'
                 {...viewportProps}
                 ref={targetRef}
                 className={cn(
-                    'relative flex min-h-0 min-w-0 flex-auto flex-col [scrollbar-width:none] focus-visible:-outline-offset-1 print:overflow-visible [&::-webkit-scrollbar]:hidden',
+                    'relative flex min-h-0 min-w-0 flex-auto flex-col [scrollbar-width:none] focus-visible:-outline-offset-1 print:block print:overflow-visible [&::-webkit-scrollbar]:hidden',
                     OVERFLOW_CLASS_NAME[orientation],
                     viewportClassName,
                 )}>

@@ -5,6 +5,7 @@ import { Bubble } from '@sharpening/core/components/bubble'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
 import { AiChatMessage, type AiChatMessageItem, type AiChatMessageProps } from '@features/ai-chat/ai-chat-message'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type AiChatMessageListProps<Message extends AiChatMessageItem = AiChatMessageItem> = {
     messages: readonly Message[]
@@ -76,15 +77,16 @@ export const AiChatMessageList = <Message extends AiChatMessageItem>({
     }, [lastQuestionId])
 
     return (
-        <div
-            ref={scrollerRef}
+        <ScrollFrame
+            viewportRef={scrollerRef}
             data-slot='ai-chat-message-list'
             role='log'
             aria-label={labels.list}
             aria-busy={isStreaming || undefined}
             tabIndex={0}
             onScroll={handleScroll}
-            className={cn('relative flex min-h-0 flex-col overflow-y-auto bg-background focus-visible:-outline-offset-1', className)}>
+            className={cn('bg-background', className)}
+            contentClassName='flex flex-col'>
             <div ref={contentRef} className='flex shrink-0 grow flex-col gap-3 p-3'>
                 {isEmpty ? empty : null}
                 {messages.map((message) =>
@@ -107,6 +109,6 @@ export const AiChatMessageList = <Message extends AiChatMessageItem>({
                 ) : null}
                 {error}
             </div>
-        </div>
+        </ScrollFrame>
     )
 }

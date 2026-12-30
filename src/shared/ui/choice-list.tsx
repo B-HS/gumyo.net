@@ -3,6 +3,7 @@
 import { type FC, type ReactNode, useId } from 'react'
 import { BarSearchInput } from '@shared/ui/bar-search-input'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type Choice = { id: string; title: string; detail: ReactNode; icon: ReactNode }
 
@@ -60,7 +61,7 @@ export const ChoiceList: FC<ChoiceListProps> = ({ label, text, onTextChange, cho
                     onChange={({ target }) => onTextChange(target.value)}
                 />
             </label>
-            <div className='h-80 overflow-y-auto'>{renderChoices()}</div>
+            <ScrollFrame className='h-80'>{renderChoices()}</ScrollFrame>
         </div>
     )
 }

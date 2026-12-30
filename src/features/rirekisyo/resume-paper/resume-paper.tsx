@@ -7,6 +7,7 @@ import { ResumeHistoryTable } from '@features/rirekisyo/resume-paper/resume-hist
 import { ResumeInfoTable } from '@features/rirekisyo/resume-paper/resume-info-table'
 import { ResumeTextBox } from '@features/rirekisyo/resume-paper/resume-text-box'
 import { paperFont } from '@shared/rirekisyo/ui/paper-font'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type ResumePaperProps = { content: JapaneseResumeContent; today: Date }
 
@@ -19,7 +20,7 @@ export const ResumePaper: FC<ResumePaperProps> = ({ content, today }) => {
     const emptyRowCount = Math.max(MIN_QUALIFICATION_ROWS - qualifications.length, 0)
 
     return (
-        <div className={cn('document-paper resume-paper mt-4 overflow-x-auto print:mt-0 print:overflow-visible', paperFont.variable)}>
+        <ScrollFrame orientation='horizontal' className='mt-4 print:mt-0' contentClassName={cn('document-paper resume-paper', paperFont.variable)}>
             <section className='resume-sheet'>
                 <ResumeHead content={content} today={today} />
                 <ResumeAddressTable contact={contact} emergency={emergency} />
@@ -35,6 +36,6 @@ export const ResumePaper: FC<ResumePaperProps> = ({ content, today }) => {
                     className='resume-objective'
                 />
             </section>
-        </div>
+        </ScrollFrame>
     )
 }

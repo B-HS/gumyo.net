@@ -10,6 +10,10 @@ const EDITOR_THEME_STYLE = {
     '.cm-scroller': {
         fontFamily: 'var(--sp-font-mono)',
         lineHeight: '1.7',
+        scrollbarWidth: 'none',
+    },
+    '.cm-scroller::-webkit-scrollbar': {
+        display: 'none',
     },
     '.cm-content': {
         caretColor: 'var(--sp-foreground)',

@@ -19,6 +19,7 @@ import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { getFormControlProps } from '@shared/ui/get-form-control-props'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import {
     type ApiTokenIssueFormValues,
     apiTokenIssueFormSchema,
@@ -120,7 +121,7 @@ export const ApiTokenIssueForm: FC<ApiTokenIssueFormProps> = ({ nameRef, choices
             canSubmit={choices !== undefined}
             isPending={isPending}
             onSubmit={() => void handleSubmit((values) => onIssue(requestToken(values)), focusInvalid)()}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label='이름' htmlFor={nameId} labelAside='선택' error={nameError}>
                     <Input
                         ref={nameRef}
@@ -187,7 +188,7 @@ export const ApiTokenIssueForm: FC<ApiTokenIssueFormProps> = ({ nameRef, choices
                         </CollapsibleContent>
                     </Collapsible>
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

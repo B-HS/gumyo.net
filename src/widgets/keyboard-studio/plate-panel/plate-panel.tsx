@@ -17,6 +17,7 @@ import { downloadBlob } from '@shared/lib/download-blob'
 import { CountText } from '@shared/ui/count-text'
 import { EmptyState } from '@shared/ui/empty-state'
 import { FactList } from '@shared/ui/fact-list'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { Section } from '@shared/ui/section'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { PlateMeshPreview } from '@widgets/keyboard-studio/plate-panel/plate-mesh-preview'
@@ -96,24 +97,26 @@ export const PlatePanel: FC<PlatePanelProps> = ({ keyboard }) => {
                 }>
                 {renderPreview()}
             </Section>
-            <aside aria-label='Plate options' className='shrink-0 border-border bg-card max-lg:border-t lg:w-80 lg:overflow-y-auto lg:border-s'>
-                <Section title='Summary'>
-                    <FactList items={summaryItems} />
-                </Section>
-                <PlateOptions options={options} onChange={handleOptionsChange} />
-                <Section title='Download' contentClassName='gap-2 p-3.5'>
-                    {PLATE_FILES.map((plateFile) => (
-                        <Button
-                            key={plateFile.name}
-                            size='sm'
-                            variant={plateFile.variant}
-                            disabled={!plate}
-                            onClick={() => handleDownload(plateFile)}>
-                            <Download aria-hidden='true' />
-                            {plateFile.name}
-                        </Button>
-                    ))}
-                </Section>
+            <aside aria-label='Plate options' className='flex shrink-0 flex-col border-border bg-card max-lg:border-t lg:w-80 lg:border-s'>
+                <ScrollFrame className='flex-1' viewportClassName='max-lg:overflow-visible'>
+                    <Section title='Summary'>
+                        <FactList items={summaryItems} />
+                    </Section>
+                    <PlateOptions options={options} onChange={handleOptionsChange} />
+                    <Section title='Download' contentClassName='gap-2 p-3.5'>
+                        {PLATE_FILES.map((plateFile) => (
+                            <Button
+                                key={plateFile.name}
+                                size='sm'
+                                variant={plateFile.variant}
+                                disabled={!plate}
+                                onClick={() => handleDownload(plateFile)}>
+                                <Download aria-hidden='true' />
+                                {plateFile.name}
+                            </Button>
+                        ))}
+                    </Section>
+                </ScrollFrame>
             </aside>
         </div>
     )

@@ -45,7 +45,7 @@ describe('BadgeOutput', () => {
         const html = buildBadgeOutput([BADGE], { outputFormat: 'html', imageFormat: 'png-2' })
         const panel = screen.getByRole('tabpanel', { name: 'HTML' })
         expect(panel.textContent).toBe(html)
-        expect(panel.tabIndex).toBe(0)
+        expect(panel.querySelector<HTMLElement>('[data-slot=scroll-frame-viewport]')?.tabIndex).toBe(0)
 
         await pressCopy()
         expect(writeText).toHaveBeenLastCalledWith(html)

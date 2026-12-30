@@ -9,6 +9,7 @@ import { GroupFormDialog } from '@features/calendar/sidebar/group-form-dialog'
 import { GroupRow } from '@features/calendar/sidebar/group-row'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SectionBar } from '@shared/ui/section-bar'
 
 type GroupDialog = { kind: 'form' | 'delete'; group: CalendarGroup | null; isOpen: boolean }
@@ -55,18 +56,20 @@ export const GroupSection: FC = () => {
                     </BarIconButton>
                 }
             />
-            <ul ref={listRef} className='min-h-0 flex-1 overflow-x-hidden overflow-y-auto'>
-                {groups.map((group) => (
-                    <li key={group.id}>
-                        <GroupRow
-                            group={group}
-                            onToggle={() => void changeGroup(group.id, { isVisible: !group.isVisible })}
-                            onEdit={() => openDialog('form', group)}
-                            onDelete={() => openDialog('delete', group)}
-                        />
-                    </li>
-                ))}
-            </ul>
+            <ScrollFrame className='flex-1'>
+                <ul ref={listRef}>
+                    {groups.map((group) => (
+                        <li key={group.id}>
+                            <GroupRow
+                                group={group}
+                                onToggle={() => void changeGroup(group.id, { isVisible: !group.isVisible })}
+                                onEdit={() => openDialog('form', group)}
+                                onDelete={() => openDialog('delete', group)}
+                            />
+                        </li>
+                    ))}
+                </ul>
+            </ScrollFrame>
             <GroupFormDialog
                 open={dialog.isOpen && dialog.kind === 'form'}
                 group={dialog.group}

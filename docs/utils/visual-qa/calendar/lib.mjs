@@ -27,8 +27,8 @@ export const AI_PANEL_WIDTH = 400
 export const GROUP_COUNT = 13
 
 const SHEET = '[data-slot=bar-sheet]'
-const SIDEBAR = ':has(> [data-slot=calendar-mini-month]):has(+ main)'
-const SHEET_MENU = `${SHEET} :has(> [data-slot=calendar-mini-month])`
+const SIDEBAR = '[data-slot=scroll-frame]:has([data-slot=calendar-mini-month]):has(+ main)'
+const SHEET_MENU = `${SHEET} [data-slot=scroll-frame] [data-slot=scroll-frame]:has([data-slot=calendar-mini-month])`
 const HEADER = 'header[data-sticky-chrome=header]'
 const AI_PANEL = `:is(aside[aria-label="${ai.title}"], ${SHEET}:has([data-slot=ai-chat-input]))`
 
@@ -52,10 +52,10 @@ export const SELECTORS = {
     miniMonth: `${SIDEBAR} [data-slot=calendar-mini-month]`,
     groupSection: `${SIDEBAR} section[aria-label="${group.title}"]`,
     groupRow: '[role=checkbox][data-group-id]',
-    exportSection: `${SIDEBAR} > section[aria-labelledby]`,
+    exportSection: `${SIDEBAR} section[aria-labelledby]`,
     sheet: SHEET,
     sheetMenu: SHEET_MENU,
-    sheetExportSection: `${SHEET_MENU} > section[aria-labelledby]`,
+    sheetExportSection: `${SHEET_MENU} section[aria-labelledby]`,
     overlay: '[data-slot=sheet-overlay]',
     aiPanel: AI_PANEL,
     aiInput: '[data-slot=ai-chat-input] textarea',

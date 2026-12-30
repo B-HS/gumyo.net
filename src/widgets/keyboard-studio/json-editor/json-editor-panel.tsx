@@ -18,6 +18,8 @@ import { StatusBar } from '@features/keyboard-studio/status-bar/status-bar'
 import { getKeyUnit } from '@shared/keyboard-studio/lib/get-key-unit'
 import { BarButton } from '@shared/ui/bar-button'
 import { CountText } from '@shared/ui/count-text'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
+import { Scrollbar } from '@shared/ui/scrollbar.client'
 import { SectionBar } from '@shared/ui/section-bar'
 import { DARK_EDITOR_THEME, LIGHT_EDITOR_THEME } from '@widgets/keyboard-studio/json-editor/json-editor-theme.constant'
 import { jsonHighlight } from '@widgets/keyboard-studio/json-editor/json-highlight'
@@ -45,6 +47,7 @@ const EDITOR_BASIC_SETUP: BasicSetupOptions = {
 /** Puts a new `value` into the editor at once. The wrapper of CodeMirror alone holds it back while the user types, and then writes over what was typed since. */
 export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, keyboard, error }) => {
     const editorRef = useRef<EditorView | null>(null)
+    const scrollerRef = useRef<HTMLElement | null>(null)
     const [isEditorReady, setIsEditorReady] = useState(false)
 
     const { resolvedTheme } = useTheme()
@@ -79,6 +82,7 @@ export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, key
                     onChange={onChange}
                     onCreateEditor={(editor) => {
                         editorRef.current = editor
+                        scrollerRef.current = editor.scrollDOM
                         setIsEditorReady(true)
                     }}
                     theme={resolvedTheme === 'dark' ? DARK_EDITOR_THEME : LIGHT_EDITOR_THEME}
@@ -87,6 +91,7 @@ export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, key
                     height='100%'
                     className='h-full'
                 />
+                {isEditorReady ? <Scrollbar targetRef={scrollerRef} orientation='both' /> : null}
             </div>
             <StatusBar>
                 <span aria-hidden='true' className={cn('size-2 shrink-0 rounded-xs', error ? 'bg-destructive' : 'bg-success')} />
@@ -112,8 +117,8 @@ export const JsonEditorPanel: FC<JsonEditorPanelProps> = ({ value, onChange, key
                                 side='top'
                                 align='start'
                                 aria-label='Layout error'
-                                className='max-h-60 w-80 max-w-[calc(100vw-1rem)] overflow-y-auto p-3 font-mono leading-relaxed wrap-anywhere whitespace-pre-wrap'>
-                                {error}
+                                className='flex max-h-60 w-80 max-w-[calc(100vw-1rem)] flex-col p-0'>
+                                <ScrollFrame contentClassName='p-3 font-mono leading-relaxed wrap-anywhere whitespace-pre-wrap'>{error}</ScrollFrame>
                             </PopoverContent>
                         </Popover>
                     ) : null}

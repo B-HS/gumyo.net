@@ -17,6 +17,7 @@ import { copyText } from '@shared/lib/copy-text'
 import { getChartPath } from '@shared/rbms/constants/route'
 import { DEFAULT_INCLUDE_SCRATCH_AUTO } from '@shared/rbms/constants/scratch-auto'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { AddToFolderMenu } from '@widgets/rbms/add-to-folder-menu/add-to-folder-menu'
 
 export type TableChartDetailsProps = TableChartRecordProps & { entry: TableSnapshotEntry; symbol: string }
@@ -79,7 +80,7 @@ export const TableChartDetails: FC<TableChartDetailsProps> = ({ entry, symbol, .
                 <DialogTitle className='leading-snug wrap-anywhere'>{entry.title || t('browse.table.chartDetails.untitled')}</DialogTitle>
                 <DialogDescription className='wrap-anywhere'>{entry.artist || t('browse.table.chartDetails.noArtist')}</DialogDescription>
             </DialogHeader>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <section aria-label={t('browse.table.chartDetails.sources')} className='flex flex-col gap-2'>
                     {sources.length > 0 ? (
                         <>
@@ -115,7 +116,7 @@ export const TableChartDetails: FC<TableChartDetailsProps> = ({ entry, symbol, .
                         </Button>
                     </dd>
                 </dl>
-            </div>
+            </ScrollFrame>
             <div className='flex flex-wrap items-center gap-2 border-t border-border bg-muted/35 p-3'>
                 <AddToFolderMenu md5={entry.md5} sha256={chart?.sha256} title={entry.title} artist={entry.artist} level={level} placement='button' />
                 {renderRanking()}

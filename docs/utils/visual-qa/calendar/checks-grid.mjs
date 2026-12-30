@@ -263,15 +263,15 @@ const CHECKS = {
                 await checkLayout(opened)
                 await checkBars(opened)
                 await checkMeasures(opened.page, opened.check)
-                const scroll = await opened.page.locator(SELECTORS.grid).evaluate((grid) => {
+                const scroll = await opened.page.locator(SELECTORS.grid).evaluate((grid, weekdayRow) => {
                     grid.scrollTop = grid.scrollHeight
-                    const [weekday, last] = [grid.firstElementChild, [...grid.querySelectorAll('[data-week-row]')].at(-1)].map((item) =>
+                    const [weekday, last] = [grid.querySelector(weekdayRow), [...grid.querySelectorAll('[data-week-row]')].at(-1)].map((item) =>
                         item.getBoundingClientRect(),
                     )
                     const { top, bottom } = grid.getBoundingClientRect()
                     grid.scrollTop = 0
                     return { headerGap: weekday.top - top, endGap: bottom - last.bottom }
-                })
+                }, SELECTORS.weekdayRow)
                 opened.check(
                     '끝까지 내려도 요일 줄이 남고 마지막 주가 아래에 닿는다',
                     isNear(scroll.headerGap, 0) && isNear(scroll.endGap, 0, 1),

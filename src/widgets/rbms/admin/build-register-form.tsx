@@ -6,6 +6,7 @@ import { Input } from '@sharpening/core/components/input'
 import type { ClientBuildInput } from '@entities/rbms/client-build/client-build.schema'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SwitchField } from '@shared/ui/switch-field'
 
 type BuildRegisterFormProps = {
@@ -34,7 +35,7 @@ export const BuildRegisterForm: FC<BuildRegisterFormProps> = ({ inputRef, isPend
             canSubmit={canSubmit}
             isPending={isPending}
             onSubmit={() => onSubmit({ ...draft, released_at: Date.now() })}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label='sha256' htmlFor={`${id}-sha256`} hint={t('sha256Hint')}>
                     <Input
                         ref={inputRef}
@@ -74,7 +75,7 @@ export const BuildRegisterForm: FC<BuildRegisterFormProps> = ({ inputRef, isPend
                     checked={draft.trusted}
                     onCheckedChange={(trusted) => setDraft({ ...draft, trusted })}
                 />
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

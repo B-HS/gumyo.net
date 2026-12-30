@@ -87,6 +87,7 @@ export const AiChatSheet: FC<AiChatSheetProps> = ({
 
     return (
         <BarSheet
+            isFilled
             isOpen={isOpen}
             size='chat'
             title={ai.title}

@@ -9,6 +9,7 @@ import { useFolderFormError } from '@features/rbms/folder/use-folder-form-error'
 import { isConfirmEnter } from '@shared/lib/keyboard'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type FolderMetaFormProps = {
     nameRef: Ref<HTMLInputElement>
@@ -61,7 +62,7 @@ export const FolderMetaForm: FC<FolderMetaFormProps> = ({ nameRef, initialValue,
 
     return (
         <DialogForm submitLabel={submitLabel} cancelLabel={tUi('cancel')} canSubmit isPending={isPending} onSubmit={handleSubmit}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField
                     label={t('name')}
                     htmlFor={nameId}
@@ -99,7 +100,7 @@ export const FolderMetaForm: FC<FolderMetaFormProps> = ({ nameRef, initialValue,
                         {serverError}
                     </p>
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

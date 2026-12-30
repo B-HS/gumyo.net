@@ -392,6 +392,7 @@ export const FolderEditorWorkspace: FC<FolderEditorWorkspaceProps> = ({ folder, 
                 <FolderChartSearchPanel {...searchPanelProps} className='flex-1' />
             </aside>
             <BarSheet
+                isFilled
                 isOpen={isSearchSheetOpen}
                 size='chat'
                 title={t('editor.addCharts')}
