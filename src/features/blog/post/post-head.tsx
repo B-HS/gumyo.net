@@ -8,7 +8,7 @@ import { getPostFacts, type PostFactsSource } from '@features/blog/post/get-post
 import { PostHeader } from '@features/board/post-header'
 import { createCategoryListPath } from '@shared/blog/constants/article-path'
 
-type PostHeadProps = {
+export type PostHeadProps = {
     post: Pick<PostDetail, 'title' | 'categoryId' | 'categoryName' | 'isNotice' | 'isPublished' | 'isHide'> & PostFactsSource
     titleTag?: 'h1' | 'h2'
     hasFactsColumn?: boolean

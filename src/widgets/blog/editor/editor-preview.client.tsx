@@ -12,9 +12,9 @@ import { EditorPreviewBoundary } from '@features/blog/editor/editor-preview-boun
 import { useEditorSession } from '@features/blog/editor/use-editor-session'
 import { validateSchedule } from '@features/blog/editor/validate-schedule'
 import { EDITOR_SCROLL_CLASS } from '@features/blog/markdown-editor/markdown-editor.constant'
-import { POST_MARKDOWN_LABELS } from '@features/blog/post-detail/markdown-labels.constant'
 import { PostHead } from '@features/blog/post/post-head'
 import { TagList } from '@features/blog/tag-list/tag-list'
+import { KOREAN_MARKDOWN_LABELS } from '@features/markdown/korean-markdown-labels.constant'
 import { renderMarkdown } from '@features/markdown/render-markdown'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { createKstIso } from '@shared/lib/date'
@@ -77,7 +77,7 @@ export const EditorPreview: FC = () => {
                     <article className='flex min-w-0 flex-1 flex-col border-t border-border bg-card p-4 sm:p-6'>
                         {hasBody && isHydrated ? (
                             <EditorPreviewBoundary resetKey={deferredDescription}>
-                                <Prose>{renderMarkdown(deferredDescription, { labels: POST_MARKDOWN_LABELS, imageMeta }).content}</Prose>
+                                <Prose>{renderMarkdown(deferredDescription, { labels: KOREAN_MARKDOWN_LABELS, imageMeta }).content}</Prose>
                             </EditorPreviewBoundary>
                         ) : null}
                         {hasBody && !isHydrated ? (

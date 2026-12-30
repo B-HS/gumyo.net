@@ -204,6 +204,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/run-action.ts` | Server Action 실행 틀 |
 | `src/shared/api/run-hub-action.ts` | hub 를 부르는 action 의 연결 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
+| `src/shared/constants/condition-bar-label.ts` | 조건 막대의 문구 |
 | `src/shared/constants/event-color.ts` | 일정 색 목록과 해석 |
 | `src/shared/constants/file-size.ts` | 바이트 단위 상수 |
 | `src/shared/constants/http-status.ts` | HTTP 상태 상수 |

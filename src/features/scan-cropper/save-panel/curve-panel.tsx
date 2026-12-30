@@ -3,8 +3,8 @@
 import { FieldDescription } from '@sharpening/core/components/field'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { formatSigned } from '@features/scan-cropper/save-panel/adjustment-controls'
 import { CurveEditor } from '@features/scan-cropper/save-panel/curve-editor'
+import { SignedSlider } from '@features/scan-cropper/save-panel/signed-slider'
 import {
     CURVE_CHANNELS,
     PARAMETRIC_KEYS,
@@ -16,7 +16,6 @@ import {
 } from '@shared/scan-cropper/lib/color-adjustments'
 import { createParametricCurvePoints } from '@shared/scan-cropper/lib/tone-curve'
 import { ColorSwatch } from '@shared/ui/color-swatch'
-import { LabeledSlider } from '@shared/ui/labeled-slider'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 export type CurvePanelProps = {
@@ -38,7 +37,6 @@ const CHANNEL_COLOR = {
     blue: '#4b74d0',
 } as const satisfies Record<CurveChannel, string>
 const CURVE_MODES = ['points', 'parametric'] as const satisfies readonly CurveMode[]
-const PARAMETRIC_LIMIT = 100
 
 const ignoreChange = () => {}
 
@@ -103,16 +101,10 @@ export const CurvePanel: FC<CurvePanelProps> = ({
                         onChange={ignoreChange}
                     />
                     {PARAMETRIC_KEYS.map((key) => (
-                        <LabeledSlider
-                            isFocusShownOnlyByKeyboard
+                        <SignedSlider
                             key={key}
                             label={t(`parametric.${key}`)}
                             value={parametric[key]}
-                            display={formatSigned(parametric[key])}
-                            min={-PARAMETRIC_LIMIT}
-                            max={PARAMETRIC_LIMIT}
-                            step={1}
-                            hasRangeFill={false}
                             onChange={(value) => onParametricChange(key, value)}
                         />
                     ))}

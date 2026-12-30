@@ -3,9 +3,8 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { FieldDescription, FieldGroup } from '@sharpening/core/components/field'
+import { SignedSlider } from '@features/scan-cropper/save-panel/signed-slider'
 import type { ColorMixerAdjustments, ColorMixerRange, ColorMixerValue } from '@shared/scan-cropper/lib/color-adjustments'
-import { LabeledSlider } from '@shared/ui/labeled-slider'
-import { formatSigned } from '@features/scan-cropper/save-panel/adjustment-controls'
 import { ColorRangeGroup } from '@features/scan-cropper/save-panel/color-range-group'
 
 export type MixerPanelProps = {
@@ -32,10 +31,6 @@ const VALUE_OPTIONS = [
     { value: 'luminance', labelKey: 'adjust.mixer.luminance' },
 ] as const
 
-const VALUE_MIN = -100
-const VALUE_MAX = 100
-const VALUE_STEP = 1
-
 export const MixerPanel: FC<MixerPanelProps> = ({ mixer, range, onRangeChange, onChange }) => {
     const t = useTranslations()
     const activeValue = mixer[range]
@@ -50,16 +45,10 @@ export const MixerPanel: FC<MixerPanelProps> = ({ mixer, range, onRangeChange, o
                 onChange={onRangeChange}
             />
             {VALUE_OPTIONS.map((option) => (
-                <LabeledSlider
-                    isFocusShownOnlyByKeyboard
+                <SignedSlider
                     key={option.value}
                     label={t(option.labelKey)}
                     value={activeValue[option.value]}
-                    display={formatSigned(activeValue[option.value])}
-                    min={VALUE_MIN}
-                    max={VALUE_MAX}
-                    step={VALUE_STEP}
-                    hasRangeFill={false}
                     onChange={(value) => onChange(range, option.value, value)}
                 />
             ))}
