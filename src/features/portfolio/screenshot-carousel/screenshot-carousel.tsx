@@ -5,14 +5,14 @@ import Image from 'next/image'
 import { type FC, type FocusEvent, type PointerEvent, useEffect, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { ProjectScreenshot } from '@entities/portfolio/project/project'
+import { REDUCED_MOTION_MEDIA_QUERY } from '@shared/constants/media-query'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
-import { formatOrdinal } from '@shared/portfolio/lib/format-ordinal'
+import { formatOrdinal } from '@shared/lib/format-ordinal'
 
 type ScreenshotCarouselProps = { screenshots: readonly ProjectScreenshot[]; alt: string }
 
 const AUTO_ADVANCE_MS = 5000
 const SWIPE_THRESHOLD_PX = 50
-const REDUCED_MOTION_MEDIA_QUERY = '(prefers-reduced-motion: reduce)'
 const SLIDE_SIZES = '(min-width: 1123px) 1123px, 100vw'
 const OVERLAY_CLASS = 'absolute bottom-3 border border-border bg-card'
 

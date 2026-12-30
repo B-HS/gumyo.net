@@ -6,6 +6,7 @@ import type { useClipCommands } from '@features/memo-clip/use-clip-commands'
 import { CheckboxField } from '@shared/ui/checkbox-field'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type MemoClipFormProps = {
     kind: ConnectionTarget['kind']
@@ -40,7 +41,7 @@ export const MemoClipForm: FC<MemoClipFormProps> = ({ kind, sourceTitle, onClip,
 
     return (
         <DialogForm submitLabel={t('create')} cancelLabel={t('cancel')} canSubmit isPending={isPending} onSubmit={() => void submit()}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label={t('name')} htmlFor={titleId}>
                     <Input
                         id={titleId}
@@ -61,7 +62,7 @@ export const MemoClipForm: FC<MemoClipFormProps> = ({ kind, sourceTitle, onClip,
                     />
                 ) : null}
                 {renderHint()}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

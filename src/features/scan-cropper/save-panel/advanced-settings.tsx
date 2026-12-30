@@ -1,13 +1,14 @@
 'use client'
 
-import { ChevronDown, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState, type FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
+import { Collapsible, CollapsibleContent } from '@sharpening/core/components/collapsible'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/core/components/tabs'
 import type { ColorMixerRange, CurveChannel, SelectiveRange } from '@shared/scan-cropper/lib/color-adjustments'
 import { BarStrip } from '@shared/ui/bar-strip'
+import { CollapsibleBar } from '@shared/ui/collapsible-bar'
 import { ADJUSTMENT_TABS, type AdjustmentTab } from '@features/scan-cropper/save-panel/adjustment-controls'
 import { AdjustmentFields } from '@features/scan-cropper/save-panel/adjustment-fields'
 import { CurvePanel } from '@features/scan-cropper/save-panel/curve-panel'
@@ -103,11 +104,10 @@ export const AdvancedSettings: FC<AdvancedSettingsProps> = ({ state, maxWidth })
 
     return (
         <Collapsible>
-            <CollapsibleTrigger className='flex h-9 w-full items-center gap-1.5 border-b border-border px-3.5 text-xs font-semibold transition-colors hover:bg-muted/60 focus-visible:-outline-offset-1'>
+            <CollapsibleBar className='border-b border-border'>
                 {t('save.advanced')}
                 {hasChanges ? changedDot : null}
-                <ChevronDown aria-hidden='true' className='ms-auto size-3.5 text-muted-foreground' />
-            </CollapsibleTrigger>
+            </CollapsibleBar>
             <CollapsibleContent>
                 <Tabs value={activeTab} onValueChange={handleTabChange}>
                     <TabsList asChild aria-label={t('save.adjustments')}>

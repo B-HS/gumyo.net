@@ -7,6 +7,7 @@ import { Textarea } from '@sharpening/core/components/textarea'
 import { cn } from '@sharpening/core/lib/cn'
 import { createLineFinder, type JsonIssue } from '@features/gumyo/json-editor/json-issue'
 import { CountText } from '@shared/ui/count-text'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SectionBar } from '@shared/ui/section-bar'
 
 export type JsonEditorProps = {
@@ -94,10 +95,11 @@ export const JsonEditor: FC<JsonEditorProps> = ({ value, title = 'JSON', isReadO
                 />
             </div>
             {hasIssues ? (
-                <div
+                <ScrollFrame
                     id={issuesId}
                     role='status'
-                    className='relative flex max-h-36 shrink-0 flex-col overflow-y-auto border-t border-border bg-card md:sticky md:bottom-0'>
+                    className='max-h-36 shrink-0 border-t border-border bg-card md:sticky md:bottom-0'
+                    contentClassName='flex flex-col'>
                     {locatedIssues.map(({ line, column, path, message }) => (
                         <Button
                             key={`${line} ${column ?? ''} ${path ?? ''} ${message}`}
@@ -114,7 +116,7 @@ export const JsonEditor: FC<JsonEditorProps> = ({ value, title = 'JSON', isReadO
                             <span className='min-w-0 wrap-anywhere'>{message}</span>
                         </Button>
                     ))}
-                </div>
+                </ScrollFrame>
             ) : null}
         </section>
     )

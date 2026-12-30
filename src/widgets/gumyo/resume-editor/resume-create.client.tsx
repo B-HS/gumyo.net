@@ -15,29 +15,30 @@ import { EditorLayout } from '@features/gumyo/editor-detail/editor-layout'
 import type { JsonIssue } from '@features/gumyo/json-editor/json-issue'
 import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.constant'
 import { OptionCombobox } from '@features/option-combobox/option-combobox'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { useDebounce } from '@shared/hooks/use-debounce'
-import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
+import { useSaveShortcut } from '@shared/hooks/use-save-shortcut'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 import { ResumeFields } from '@widgets/gumyo/resume-editor/resume-fields.client'
 import {
     checkResumeContent,
     formatResumeContent,
-    readRefusedFields,
+    readRefusedResumeFields,
     resumeFormSchema,
     type ResumeFormValues,
 } from '@widgets/gumyo/resume-editor/resume-form.schema'
 import { ResumeJsonPanel } from '@widgets/gumyo/resume-editor/resume-json-panel.client'
 import { SiteChangeDialog } from '@widgets/gumyo/resume-editor/site-change-dialog.client'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 type ResumeCreateProps = {
     listHref: string
@@ -48,7 +49,6 @@ type ResumeCreateProps = {
 type ContentSource = { type: ResumeType } | { resumeId: number }
 
 const RESUME_PATH = '/manage/resume'
-const SAVE_KEY = 's'
 const COPY_LIST_LIMIT = 50
 const SEARCH_DELAY_MS = 300
 const FIRST_TYPE = RESUME_TYPES[0]
@@ -102,7 +102,7 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
         onSuccess: ({ data }) => fillContent(formatResumeContent(data)),
     })
     const create = useConsoleMutation({
-        mutationFn: async (input: ResumeCreateInput) => unwrapActionResult(await runServerAction(() => createResumeAction(input))),
+        mutationFn: (input: ResumeCreateInput) => callServerAction(() => createResumeAction(input)),
         successMessage: '이력서를 만들었습니다.',
         onSuccess: ({ id }) => {
             void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL, refetchType: 'none' })
@@ -128,7 +128,7 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
     }
 
     const handleCreateError = (error: Error) => {
-        const refused = readRefusedFields(error)
+        const refused = readRefusedResumeFields(error)
         setRefusedIssues(refused.issues)
         setHasFailed(true)
         if (refused.titleError) setError('title', { message: refused.titleError }, { shouldFocus: true })
@@ -148,22 +148,15 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
         if (!isLocked && isDirty && issues.length === 0) void handleSubmit(handleValidSubmit)()
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isCreating) return 'saving'
-        if (!isDirty) return 'clean'
-        if (issues.length > 0 || errors.title) return 'invalid'
-        return hasFailed ? 'failed' : 'dirty'
-    }
+    const status = getSaveStatus({
+        isSaving: isCreating,
+        isDirty,
+        isInvalid: issues.length > 0 || Boolean(errors.title),
+        problem: hasFailed ? 'failed' : null,
+        hasSaved: false,
+    })
 
-    useKeyboardShortcut([
-        {
-            key: SAVE_KEY,
-            hasModifier: true,
-            isAllowedInEditable: true,
-            isIgnoredInOverlay: true,
-            onTrigger: () => formRef.current?.requestSubmit(),
-        },
-    ])
+    useSaveShortcut(() => formRef.current?.requestSubmit())
 
     return (
         <EditorLayout
@@ -171,7 +164,7 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
             title='새 이력서'
             saveBar={
                 <SaveBar
-                    status={getStatus()}
+                    status={status}
                     labels={SAVE_BAR_LABELS}
                     formId={formId}
                     hasShortcut

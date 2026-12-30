@@ -6,6 +6,7 @@ import { useEditorState } from '@tiptap/react'
 import { type FC, type RefObject, useImperativeHandle, useState } from 'react'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
 import { type Choice, ChoiceList } from '@features/memo/body-editor/choice-list'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 /** What the user has typed after the sign that opens a menu. `from` is before the sign. */
 export type CursorQuery = { text: string; from: number; to: number }
@@ -89,8 +90,10 @@ export const CursorMenu: FC<CursorMenuProps> = ({ editor, label, keyHandlerRef, 
                 role='presentation'
                 onOpenAutoFocus={(event) => event.preventDefault()}
                 onCloseAutoFocus={(event) => event.preventDefault()}
-                className='max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto p-1'>
-                <ChoiceList label={label} items={items} activeIndex={activeIndex} onActiveChange={setActive} onSelect={select} />
+                className='flex max-h-(--radix-popover-content-available-height) w-64 flex-col'>
+                <ScrollFrame contentClassName='p-1'>
+                    <ChoiceList label={label} items={items} activeIndex={activeIndex} onActiveChange={setActive} onSelect={select} />
+                </ScrollFrame>
             </PopoverContent>
         </Popover>
     )

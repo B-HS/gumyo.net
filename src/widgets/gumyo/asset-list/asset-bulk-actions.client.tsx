@@ -14,6 +14,7 @@ import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { formatFileSize } from '@shared/lib/format-file-size'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
@@ -78,14 +79,7 @@ export const AssetBulkActions: FC<AssetBulkActionsProps> = ({ userId, rootFolder
     const isInactive = assets.length === 0 || isPending
     const targetName = getTargetName(targets)
 
-    const change = async (request: BulkRequest) => {
-        try {
-            await mutateAsync(request)
-            return true
-        } catch {
-            return false
-        }
-    }
+    const change = (request: BulkRequest) => hasSucceeded(mutateAsync(request))
 
     const handleAsk = (dialog: BulkDialog) => {
         setTargets(assets)

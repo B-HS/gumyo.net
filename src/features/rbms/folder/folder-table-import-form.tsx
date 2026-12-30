@@ -9,6 +9,7 @@ import type { TableSnapshot, TableSnapshotEntry } from '@entities/rbms/table-sna
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { LoadingRegion } from '@shared/ui/loading-region'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type FolderTableImportFormProps = {
     /** `undefined` until the table has been read. */
@@ -36,7 +37,7 @@ export const FolderTableImportForm: FC<FolderTableImportFormProps> = ({
 
     const titleId = useId()
     const t = useTranslations('pages.folder.tableImport')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
 
     const levels = table?.levels ?? []
     const selectedEntries = levels.filter(({ level }) => selectedLevels.includes(level)).flatMap(({ entries }) => entries)
@@ -56,7 +57,7 @@ export const FolderTableImportForm: FC<FolderTableImportFormProps> = ({
     return (
         <DialogForm
             submitLabel={freshCount > 0 ? t('submitCount', { count: freshCount }) : t('submit')}
-            cancelLabel={tShared('cancel')}
+            cancelLabel={tUi('cancel')}
             canSubmit={freshCount > 0 && overflow <= 0}
             onSubmit={() => onImport(freshEntries)}>
             <div ref={table === undefined ? loadingFocusRef : undefined} tabIndex={-1} className='flex min-h-0 flex-col outline-none'>
@@ -67,7 +68,7 @@ export const FolderTableImportForm: FC<FolderTableImportFormProps> = ({
                     </LoadingRegion>
                 ) : null}
                 {table === undefined ? null : (
-                    <div className='flex min-h-0 flex-col gap-3 overflow-y-auto p-4'>
+                    <ScrollFrame contentClassName='flex flex-col gap-3 p-4'>
                         <div role='group' aria-labelledby={titleId} className='flex flex-col gap-2'>
                             <div className='flex items-center justify-between gap-2'>
                                 <span id={titleId} className='min-w-0 text-xs font-medium text-foreground'>
@@ -103,7 +104,7 @@ export const FolderTableImportForm: FC<FolderTableImportFormProps> = ({
                             <p className='tabular-nums'>{summaries.join(' ')}</p>
                             {overflow > 0 ? <p className='text-destructive'>{t('overflow', { capacity, overflow })}</p> : null}
                         </div>
-                    </div>
+                    </ScrollFrame>
                 )}
             </div>
         </DialogForm>

@@ -25,6 +25,7 @@ import { useSeenSource } from '@features/memo/database/use-seen-source'
 import { useSourceName } from '@features/memo/database/use-source-name'
 import { useViewName } from '@features/memo/database/use-view-name'
 import { useRowContext } from '@features/memo/database-view/use-row-context'
+import { PaneStatus } from '@features/memo/memo-pane/pane-status'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { FilterPopover } from '@features/memo/row-filter/filter-popover'
 import { useRuleLabel } from '@features/memo/row-filter/use-rule-label'
@@ -32,9 +33,9 @@ import { BarButton } from '@shared/ui/bar-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
 import { ConditionBar } from '@shared/ui/condition-bar'
 import { EmptyState } from '@shared/ui/empty-state'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { DashboardWidget } from '@widgets/memo/database-pane/dashboard-widget.client'
 import { ViewTabs } from '@widgets/memo/database-pane/view-tabs.client'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type DashboardPaneProps = {
@@ -107,7 +108,7 @@ const SharedConditions: FC<SharedFilterProps> = (props) => {
 export const DashboardPane: FC<DashboardPaneProps> = ({ dashboard, views, isLocked, isReadOnly, rowId, onRowLeave, onDialogOpen }) => {
     const dndContextId = useId()
     const t = useTranslations('memo')
-    const { sources, views: allViews, connection } = useMemoState()
+    const { sources, views: allViews } = useMemoState()
     const getViewName = useViewName()
 
     const widgets = listEmbeddedViews(allViews, sources, dashboard.pageId, dashboard.id)
@@ -204,18 +205,12 @@ export const DashboardPane: FC<DashboardPaneProps> = ({ dashboard, views, isLock
                       ))}
             </div>
             {isLocked ? null : used.map((source) => <SharedConditions key={source.id} dashboard={dashboard} source={source} commands={commands} />)}
-            <div className='flex min-w-0 flex-1 flex-col md:min-h-0 md:overflow-y-auto'>{renderWidgets()}</div>
+            <ScrollFrame className='flex-1 max-md:min-h-auto' viewportClassName='max-md:overflow-visible' contentClassName='flex flex-col'>
+                {renderWidgets()}
+            </ScrollFrame>
             <BottomBar
                 className='max-md:sticky max-md:bottom-0 max-md:z-20'
-                status={
-                    connection === 'online' ? (
-                        <span className='text-2xs leading-normal text-muted-foreground tabular-nums'>
-                            {t('dashboard.count', { count: widgets.length })}
-                        </span>
-                    ) : (
-                        <ConnectionStatus />
-                    )
-                }
+                status={<PaneStatus>{t('dashboard.count', { count: widgets.length })}</PaneStatus>}
                 actions={canAdd ? <BarButton tone='primary' label={t('dashboard.add')} icon={<Plus />} onClick={add} /> : null}
             />
         </>

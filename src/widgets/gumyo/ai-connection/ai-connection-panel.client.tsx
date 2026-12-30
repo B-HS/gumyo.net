@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, Ellipsis, Pause, Pencil, Play, PlugZap, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
+import { type FC, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import { useDeleteAiProvider, useRefreshAiModels, useUpdateAiProvider } from '@entities/ai/ai.query'
@@ -10,11 +10,14 @@ import { aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import { AI_PROVIDER_NAMES, type AiProvider, type AiProviderName } from '@entities/ai/ai.type'
 import { myOverviewQueryOptions } from '@entities/gumyo/my-overview/my-overview.query'
 import { AiConnectionStatusBadge } from '@features/gumyo/ai-connection/ai-connection-status-badge'
-import { AI_PROVIDER_LABEL } from '@features/gumyo/ai-connection/ai-provider-label.constant'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { NameDialog } from '@features/name-dialog/name-dialog'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
+import { NEVER_USED_LABEL } from '@shared/gumyo/constants/label'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
@@ -41,11 +44,10 @@ const needsReauth = ({ status, statusDetail }: AiProvider) => status === 'reauth
 const getOwnName = ({ provider, displayName }: AiProvider) => (displayName === provider ? '' : displayName)
 
 export const AiConnectionPanel: FC = () => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [target, setTarget] = useState<DialogTarget>({ provider: 'codex', action: 'connect' })
     const [isDialogOpen, setIsDialogOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const queryClient = useQueryClient()
     const { data: connections, isError, refetch } = useQuery(aiProvidersQueryOptions())
     const { data: overview } = useQuery(myOverviewQueryOptions())
@@ -82,12 +84,7 @@ export const AiConnectionPanel: FC = () => {
     const handleRename = async (displayName: string) => {
         if (targetConnection === undefined || displayName === targetConnection.displayName) return true
 
-        try {
-            await updateConnectionAsync({ id: targetConnection.id, displayName })
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(updateConnectionAsync({ id: targetConnection.id, displayName }))
     }
 
     const handleDelete = async () => {
@@ -97,18 +94,13 @@ export const AiConnectionPanel: FC = () => {
             await deleteConnection(targetConnection.id)
             return true
         } catch (error) {
-            return isMissing(error)
+            return isNotFoundError(error)
         } finally {
             void refreshOverview()
         }
     }
 
-    const handleCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-provider-action='${target.provider}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleCloseFocus = (event: Event) => returnFocusToRow(event, target.provider)
 
     const createMenuItems = (connection: AiProvider): ActionMenuItem[] => {
         const { id, provider, status } = connection
@@ -194,7 +186,11 @@ export const AiConnectionPanel: FC = () => {
             label: '마지막 사용',
             render: ({ connection }) => {
                 if (connection === undefined) return null
-                return connection.lastUsedAt ? <Timestamp value={connection.lastUsedAt} /> : <span className={MUTED_CLASS_NAME}>사용 안 함</span>
+                return connection.lastUsedAt ? (
+                    <Timestamp value={connection.lastUsedAt} />
+                ) : (
+                    <span className={MUTED_CLASS_NAME}>{NEVER_USED_LABEL}</span>
+                )
             },
         },
         {
@@ -218,7 +214,7 @@ export const AiConnectionPanel: FC = () => {
                                 variant='ghost'
                                 size='bar-icon'
                                 aria-label={`${AI_PROVIDER_LABEL[provider]} 메뉴`}
-                                data-provider-action={provider}
+                                data-row-action={provider}
                                 className='-me-3.5 w-10 text-muted-foreground hover:text-foreground'>
                                 <Ellipsis aria-hidden='true' />
                             </Button>
@@ -229,7 +225,7 @@ export const AiConnectionPanel: FC = () => {
                         variant='outline'
                         size='xs'
                         aria-label={`${AI_PROVIDER_LABEL[provider]} 연결`}
-                        data-provider-action={provider}
+                        data-row-action={provider}
                         disabled={isBlocked}
                         onClick={() => handleAsk({ provider, action: 'connect' })}>
                         연결

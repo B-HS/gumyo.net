@@ -1,7 +1,7 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FileWarning, RotateCw, TriangleAlert, Upload } from 'lucide-react'
+import { TriangleAlert } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FC, type SubmitEvent, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -13,19 +13,19 @@ import { type AdminSiteSettings, SITE_SETTINGS_ERROR_CODE, type SiteSettingsSave
 import { EditorLayout } from '@features/gumyo/editor-detail/editor-layout'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
-import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
-import { formatKstTime } from '@shared/lib/date'
+import { useSaveShortcut } from '@shared/hooks/use-save-shortcut'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { ActionAlert } from '@shared/ui/action-alert'
-import { BusyButton } from '@shared/ui/busy-button'
+import { ConflictNotice } from '@shared/ui/conflict-notice'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FactList } from '@shared/ui/fact-list'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 import {
@@ -45,6 +45,7 @@ import {
     toSiteLinkFormInput,
 } from '@widgets/gumyo/site-link-detail/site-link-form.schema'
 import { createSiteLinkPath, SITE_LINK_LIST_PATH } from '@widgets/gumyo/site-link-detail/site-link-path'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type SiteLinkFormProps = {
     initialSettings: AdminSiteSettings
@@ -59,18 +60,24 @@ export type SiteLinkFormProps = {
 type SaveInput = { values: SiteLinkFormOutput; isForced: boolean }
 type SaveProblem = 'conflict' | 'failed'
 
-const SAVE_KEY = 's'
 const REASON_TEXT = new Map([
     ['section', '구역이 지금 규칙에 없습니다.'],
     ['href', '주소가 지금 규칙에 맞지 않습니다.'],
     ['icon', '아이콘이 지금 규칙에 없습니다.'],
 ])
 
-const requestSave = async (request: SiteSettingsSaveRequest) => unwrapActionResult(await runServerAction(() => saveSiteSettingsAction(request)))
+const requestSave = (request: SiteSettingsSaveRequest) => callServerAction(() => saveSiteSettingsAction(request))
 
 const createNeighborPath = (linkId: number | null) => (linkId === null ? null : createSiteLinkPath(linkId))
 
 const isConflict = (error: Error) => isApiError(error) && error.code === SITE_SETTINGS_ERROR_CODE.CONFLICT
+
+const CONFLICT_LABELS = {
+    title: '다른 곳에서 먼저 고쳤습니다',
+    description: '다시 불러오면 지금 입력한 내용이 사라집니다. 덮어쓰면 이 링크만 내 내용으로 바뀌고 나머지 설정은 최신 내용으로 남습니다.',
+    reload: '다시 불러오기',
+    overwrite: '내 내용으로 덮어쓰기',
+}
 
 export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLink, linkId, canWrite, canDelete, onMissing }) => {
     const formRef = useRef<HTMLFormElement>(null)
@@ -83,7 +90,6 @@ export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLi
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
     const formId = useId()
-    const conflictTitleId = useId()
     const router = useRouter()
     const savedInput = toSiteLinkFormInput(link)
     const { control, handleSubmit, reset, setFocus, trigger } = useForm<SiteLinkFormInput, unknown, SiteLinkFormOutput>({
@@ -122,7 +128,7 @@ export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLi
             }
 
             applyLatest(saved, savedLink)
-            setSavedTime(formatKstTime(new Date().toISOString()))
+            setSavedTime(getCurrentKstTime())
             if (savedLink.id !== linkId) router.replace(createSiteLinkPath(savedLink.id))
         },
     })
@@ -193,23 +199,15 @@ export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLi
         setProblem(null)
     }
 
-    const getStatus = (): SaveStatus => {
-        if (save.isPending) return 'saving'
-        if (problem === 'conflict') return 'conflict'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (isInvalid) return 'invalid'
-        return problem ?? 'dirty'
-    }
+    const status = getSaveStatus({
+        isSaving: save.isPending,
+        isDirty: isDirty || problem === 'conflict',
+        isInvalid,
+        problem,
+        hasSaved: Boolean(savedTime),
+    })
 
-    useKeyboardShortcut([
-        {
-            key: SAVE_KEY,
-            hasModifier: true,
-            isAllowedInEditable: true,
-            isIgnoredInOverlay: true,
-            onTrigger: () => formRef.current?.requestSubmit(),
-        },
-    ])
+    useSaveShortcut(() => formRef.current?.requestSubmit())
 
     return (
         <EditorLayout
@@ -255,7 +253,7 @@ export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLi
             saveBar={
                 canWrite ? (
                     <SaveBar
-                        status={getStatus()}
+                        status={status}
                         labels={SAVE_BAR_LABELS}
                         savedTime={savedTime}
                         formId={formId}
@@ -266,42 +264,15 @@ export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLi
                 ) : undefined
             }>
             {problem === 'conflict' ? (
-                <div
+                <ConflictNotice
                     ref={conflictRef}
-                    role='group'
-                    aria-labelledby={conflictTitleId}
-                    tabIndex={-1}
-                    className='shrink-0 border-b border-border bg-background p-3.5 outline-none'>
-                    <ActionAlert
-                        variant='destructive'
-                        icon={<FileWarning />}
-                        title='다른 곳에서 먼저 고쳤습니다'
-                        titleId={conflictTitleId}
-                        description='다시 불러오면 지금 입력한 내용이 사라집니다. 덮어쓰면 이 링크만 내 내용으로 바뀌고 나머지 설정은 최신 내용으로 남습니다.'
-                        actions={
-                            <>
-                                <BusyButton
-                                    type='button'
-                                    variant='outline'
-                                    icon={<RotateCw aria-hidden='true' />}
-                                    isBusy={reload.isPending}
-                                    disabled={save.isPending}
-                                    onClick={() => reload.mutate()}>
-                                    다시 불러오기
-                                </BusyButton>
-                                <BusyButton
-                                    type='button'
-                                    variant='destructive'
-                                    icon={<Upload aria-hidden='true' />}
-                                    isBusy={save.isPending}
-                                    disabled={reload.isPending || !isDirty}
-                                    onClick={() => void submit(true)}>
-                                    내 내용으로 덮어쓰기
-                                </BusyButton>
-                            </>
-                        }
-                    />
-                </div>
+                    labels={CONFLICT_LABELS}
+                    isReloading={reload.isPending}
+                    isSaving={save.isPending}
+                    isOverwriteBlocked={!isDirty}
+                    onReload={() => reload.mutate()}
+                    onOverwrite={() => void submit(true)}
+                />
             ) : null}
             {link.reason === null ? null : (
                 <div className='shrink-0 border-b border-border bg-background p-3.5'>

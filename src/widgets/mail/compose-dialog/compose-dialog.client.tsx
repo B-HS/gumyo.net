@@ -49,7 +49,7 @@ export const ComposeDialog: FC<ComposeDialogProps> = ({ open, onOpenChange, defa
     const resolveSignatureHtml = (accountId: number) => buildSignatureHtml(accounts.find((account) => account.id === accountId)?.signature)
     const autosave = useDraftAutosave({ open, initialDraftId: draftMessageId ?? null, resolveSignatureHtml })
     const t = useTranslations('mail')
-    const tc = useTranslations('common')
+    const tUi = useTranslations('ui')
     const isCompact = useIsCompact()
 
     const isResuming = draftMessageId !== undefined
@@ -152,7 +152,7 @@ export const ComposeDialog: FC<ComposeDialogProps> = ({ open, onOpenChange, defa
                     </DialogTitle>
                     <DialogDescription className='sr-only'>{t('composeDescription')}</DialogDescription>
                     <DialogClose asChild>
-                        <Button type='button' variant='ghost' size='bar-icon' aria-label={tc('close')} className='border-s border-border'>
+                        <Button type='button' variant='ghost' size='bar-icon' aria-label={tUi('close')} className='border-s border-border'>
                             <X aria-hidden='true' />
                         </Button>
                     </DialogClose>

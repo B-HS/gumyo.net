@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { POST_REQUIRED_FIELD_LABEL } from '@entities/post/post-status.constant'
 import { createPostAction, discardPostDraftAction, publishPostAction, savePostDraftAction, unpublishPostAction } from '@entities/post/post.action'
 import { fetchPostEditorState } from '@entities/post/post.client'
 import type { PostCreateRequest, PostMutationResult } from '@entities/post/post-admin.schema'
@@ -10,7 +11,6 @@ import {
     AUTOSAVE_MAX_INTERVAL_MS,
     AUTOSAVE_RETRY_MS,
     BACKUP_DEBOUNCE_MS,
-    EDITOR_REQUIRED_FIELD_LABEL,
     EDITOR_TOAST,
     KST_LABEL,
     NEW_POST_REVISION,
@@ -69,7 +69,7 @@ const isDraftProblem = (problem: EditorProblem | null) => problem?.kind === 'inv
 const isPinnedProblem = (problem: EditorProblem | null) =>
     problem?.kind === 'conflict' || problem?.kind === 'unconfirmed' || (problem?.kind === 'error' && problem.intent === 'reload')
 
-const isRequiredField = (field: PropertyKey): field is EditorRequiredField => Object.hasOwn(EDITOR_REQUIRED_FIELD_LABEL, field)
+const isRequiredField = (field: PropertyKey): field is EditorRequiredField => Object.hasOwn(POST_REQUIRED_FIELD_LABEL, field)
 
 const clearTimer = (timerRef: TimerRef) => {
     if (timerRef.current) clearTimeout(timerRef.current)
@@ -487,7 +487,7 @@ export const useEditorController = ({ form, mode, initialSnapshot, handoff }: Us
             if (outcome.status === 'unconfirmed') toast.error(EDITOR_TOAST.CREATE_UNCONFIRMED)
             if (outcome.status === 'invalid' && outcome.problem.kind === 'invalid') toast.error(EDITOR_TOAST.INVALID_DRAFT)
             if (outcome.status === 'invalid' && outcome.problem.kind === 'incomplete') {
-                const description = outcome.problem.fields.map((field) => EDITOR_REQUIRED_FIELD_LABEL[field]).join(', ')
+                const description = outcome.problem.fields.map((field) => POST_REQUIRED_FIELD_LABEL[field]).join(', ')
                 toast.error(EDITOR_TOAST.INCOMPLETE_SCHEDULED, { description })
             }
             if (outcome.status === 'invalid') focusTabWithError(Object.keys(form.formState.errors))

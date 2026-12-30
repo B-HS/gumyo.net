@@ -9,26 +9,24 @@ import { aiJudgeHabitQueryOptions } from '@entities/rbms/ai-judge-habit/ai-judge
 import type { AiJudgeHabit } from '@entities/rbms/ai-judge-habit/ai-judge-habit.schema'
 import { AI_GAUGE_LABEL, type AiGaugeName } from '@entities/rbms/ai-play/ai-play-names.constant'
 import { aiCredentialsQueryOptions, aiUsageQueryOptions } from '@entities/rbms/ai/ai.query-options'
-import { AI_PROVIDER_LABEL } from '@entities/rbms/ai/ai.schema'
 import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
 import { AiUsageMeter } from '@features/rbms/ai-usage/ai-usage-meter'
 import { DashboardPanel } from '@features/rbms/dashboard/dashboard-panel'
 import { DASHBOARD_QUERY_OPTIONS } from '@features/rbms/dashboard/dashboard-query-options.constant'
 import { DashboardQueryState } from '@features/rbms/dashboard/dashboard-query-state'
 import { DashboardSubsection } from '@features/rbms/dashboard/dashboard-subsection'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
 import { Link } from '@shared/i18n/navigation'
 import { DASHBOARD_WIDE_PANEL_CLASS_NAME } from '@shared/rbms/constants/dashboard'
 import { AI_SETTINGS_PATH } from '@shared/rbms/constants/route'
 import { useInView } from '@shared/rbms/hooks/use-in-view'
+import { formatSignedMs } from '@shared/rbms/lib/format'
 import { SectionMoreLink } from '@shared/ui/section-more-link'
 
 const MISSING = '—'
 const PERCENT_SCALE = 100
-const OFFSET_DECIMALS = 1
 
 const formatShare = (share: number | null) => (share === null ? MISSING : `${Math.round(share * PERCENT_SCALE)}%`)
-
-const formatSignedMs = (ms: number) => `${ms > 0 ? '+' : ''}${ms.toFixed(OFFSET_DECIMALS)} ms`
 
 const findTopRescueGauge = (rescues: AiGaugeAdvice['rescues']) => {
     const playsByGauge = rescues

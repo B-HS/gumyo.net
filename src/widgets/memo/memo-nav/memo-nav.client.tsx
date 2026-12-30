@@ -5,7 +5,6 @@ import {
     Archive,
     FileText,
     Folder,
-    FolderPlus,
     Globe,
     Hash,
     House,
@@ -17,6 +16,7 @@ import {
     Search,
     SlidersHorizontal,
     Star,
+    StarOff,
     Table2,
     Trash2,
     Users,
@@ -26,7 +26,6 @@ import type { FC } from 'react'
 import { canLeavePlace } from '@entities/memo/access/page-rights'
 import { receivedInvitesQueryOptions } from '@entities/memo/access/access.query'
 import { hasTasks, listTasks } from '@entities/memo/database/task-list'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@sharpening/core/components/tabs'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
 import { getPageHref } from '@entities/memo/page/page-href'
 import {
@@ -42,24 +41,22 @@ import {
 import { countTaggedPages, listTags } from '@entities/memo/tag/tag-list'
 import { SidebarNavLink } from '@features/app-shell/sidebar-nav-link'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
+import { CreatePlaceMenu } from '@features/memo/create-place-menu/create-place-menu'
 import { useMe } from '@features/memo/database/use-me'
 import { FolderTree } from '@features/memo/folder-tree/folder-tree'
 import { useOpenFolders } from '@features/memo/folder-tree/use-open-folders'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
+import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { useAddressName } from '@features/memo/pins/use-address-name'
 import { usePins } from '@features/memo/pins/use-pins'
-import { useRecentPages } from '@features/memo/memo-store/use-recent-pages'
 import { NavGroup } from '@features/memo/nav-group/nav-group'
 import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { useSmartCounts } from '@features/memo/smart-folder/use-smart-counts'
-import { useStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value'
-import { NAV_TAB_KEY } from '@shared/memo/constants/device-key'
 import { HOME_PATH, LIBRARY_PATH } from '@shared/memo/constants/site'
 import { createListHref, createTagView, isSameView, type MemoListView, type MemoPagesView } from '@shared/memo/lib/memo-route'
-import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { ShortcutKbd } from '@shared/ui/shortcut-kbd'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
@@ -83,8 +80,6 @@ const TRASH_VIEW: MemoPagesView = { type: 'trash' }
 const ALL_TAGS_VIEW: MemoListView = { type: 'tags', names: [], excluded: [], isAny: false }
 const TEMPLATES_VIEW: MemoPagesView = { type: 'templates' }
 const TAG_LIMIT = 6
-const TABS = ['places', 'shortcuts', 'recent'] as const
-const RECENT_LIMIT = 20
 
 export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOpen }) => {
     const t = useTranslations('memo')
@@ -109,12 +104,9 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
 
     const placeCounts = countPagesByFolder(pages)
     const templateCount = listPages(pages, TEMPLATES_VIEW).length
-    const recent = useRecentPages()
     const { pins, toggle: togglePinned } = usePins()
+    const { toggleFavorite } = useMemoCommands()
     const getAddressName = useAddressName()
-    const storedTab = useStoredValue(NAV_TAB_KEY)
-    /** The narrow sidebar has no room for the names of tabs. */
-    const tab = isCollapsed ? 'places' : (TABS.find((name) => name === storedTab) ?? 'places')
 
     /** The narrow sidebar has no room for the arrows of a tree. */
     const renderPlaces = (label: string, places: readonly MemoFolderRow[]) =>
@@ -138,7 +130,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
                 getName={getName}
                 getHref={getPageHref}
                 renderMenu={(place, row) => (
-                    <ActionContextMenu actions={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
+                    <ActionContextMenu items={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
                 )}
                 canMove={(place) => !isNotesFolder(place) && canLeavePlace(pages, place)}
                 onToggle={toggle}
@@ -150,64 +142,84 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
         return label === null ? [] : [{ href, label }]
     })
 
-    const renderHint = (hint: string) => <p className='px-3.5 py-3 text-2xs leading-normal text-muted-foreground'>{hint}</p>
-
-    const renderPins = () =>
-        shownPins.length > 0 ? (
-            <NavGroup label={t('nav.pinned')} isLabelHidden={isCollapsed}>
-                {shownPins.map(({ href, label }) => (
-                    <ActionContextMenu
-                        key={href}
-                        actions={[{ key: 'unpin', label: t('pinView.take'), icon: <PinOff />, onSelect: () => void togglePinned(href) }]}>
-                        <div>
-                            <SidebarNavLink href={href} label={label} icon={<Pin />} linkComponent={MemoLink} />
-                        </div>
-                    </ActionContextMenu>
-                ))}
-            </NavGroup>
-        ) : null
-
-    const renderFavorites = () =>
-        favorites.length > 0 ? (
-            <NavGroup label={t('favorites')} isLabelHidden={isCollapsed}>
-                {favorites.map((page) => (
+    return (
+        <nav aria-label={t('menuLabel')} data-slot='memo-nav' className='flex shrink-0 grow flex-col'>
+            <NavGroup>
+                <SidebarNavLink
+                    onPress={() => onDialogOpen({ type: 'search' })}
+                    label={t('search')}
+                    icon={<Search />}
+                    trailing={<ShortcutKbd shortcutKey='K' />}
+                />
+                <SidebarNavLink href={HOME_PATH} label={t('home.title')} icon={<House />} isActive={screen === 'start'} linkComponent={MemoLink} />
+                <SidebarNavLink
+                    href={createListHref(ALL_VIEW)}
+                    label={t('allMemos')}
+                    icon={<FileText />}
+                    trailing={listPages(pages, ALL_VIEW).length}
+                    isActive={isActive(ALL_VIEW)}
+                    linkComponent={MemoLink}
+                />
+                <SidebarNavLink
+                    href={LIBRARY_PATH}
+                    label={t('library.title')}
+                    icon={<LibraryBig />}
+                    isActive={screen === 'library'}
+                    linkComponent={MemoLink}
+                />
+                {hasTasks(pages, sources) ? (
                     <SidebarNavLink
-                        key={page.id}
-                        href={getPageHref(page)}
-                        label={getName(page)}
-                        icon={<PageIcon icon={page.icon} fallback={Star} className='size-4' />}
+                        href={createListHref(TASKS_VIEW)}
+                        label={t('tasks')}
+                        icon={<ListTodo />}
+                        trailing={listTasks(pages, sources, me).length}
+                        isActive={isActive(TASKS_VIEW)}
                         linkComponent={MemoLink}
                     />
-                ))}
+                ) : null}
             </NavGroup>
-        ) : null
-
-    const renderAllPlaces = () => (
-        <>
-            {renderPins()}
-            {renderFavorites()}
+            {favorites.length + shownPins.length > 0 ? (
+                <NavGroup label={t('favorites')} isLabelHidden={isCollapsed}>
+                    {favorites.map((page) => (
+                        <ActionContextMenu
+                            key={page.id}
+                            items={[{ key: 'favorite', label: t('favoriteRemove'), icon: <StarOff />, onSelect: () => toggleFavorite(page) }]}>
+                            <div>
+                                <SidebarNavLink
+                                    href={getPageHref(page)}
+                                    label={getName(page)}
+                                    icon={<PageIcon icon={page.icon} fallback={Star} className='size-4' />}
+                                    linkComponent={MemoLink}
+                                />
+                            </div>
+                        </ActionContextMenu>
+                    ))}
+                    {shownPins.map(({ href, label }) => (
+                        <ActionContextMenu
+                            key={href}
+                            items={[{ key: 'unpin', label: t('pinView.take'), icon: <PinOff />, onSelect: () => void togglePinned(href) }]}>
+                            <div>
+                                <SidebarNavLink href={href} label={label} icon={<Pin />} linkComponent={MemoLink} />
+                            </div>
+                        </ActionContextMenu>
+                    ))}
+                </NavGroup>
+            ) : null}
             <NavGroup
                 label={t('folders')}
                 isLabelHidden={isCollapsed}
                 end={
-                    <>
-                        <BarIconButton
-                            label={t('database.create')}
-                            line='none'
-                            onClick={() => onDialogOpen({ type: 'create-database', parentId: null })}>
-                            <Table2 aria-hidden='true' />
-                        </BarIconButton>
-                        <BarIconButton label={t('createFolder')} line='none' onClick={() => onDialogOpen({ type: 'create-folder', parentId: null })}>
-                            <FolderPlus aria-hidden='true' />
-                        </BarIconButton>
-                    </>
+                    <CreatePlaceMenu
+                        onFolderCreate={() => onDialogOpen({ type: 'create-folder', parentId: null })}
+                        onDatabaseCreate={() => onDialogOpen({ type: 'create-database', parentId: null })}
+                    />
                 }>
                 {renderPlaces(t('folders'), rows)}
             </NavGroup>
             {smartFolders.length > 0 ? (
                 <NavGroup label={t('smartFolders')} isLabelHidden={isCollapsed}>
                     {smartFolders.map((folder, index) => (
-                        <ActionContextMenu key={folder.id} actions={listSmartFolderActions(folder)}>
+                        <ActionContextMenu key={folder.id} items={listSmartFolderActions(folder)}>
                             <div>
                                 <SidebarNavLink
                                     href={getPageHref(folder)}
@@ -225,7 +237,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
             {tags.length > 0 ? (
                 <NavGroup label={t('tags')} isLabelHidden={isCollapsed}>
                     {tags.slice(0, TAG_LIMIT).map(({ name, count }) => (
-                        <ActionContextMenu key={name} actions={listTagActions(name)}>
+                        <ActionContextMenu key={name} items={listTagActions(name)}>
                             <div>
                                 <SidebarNavLink
                                     href={createListHref(createTagView(name))}
@@ -301,78 +313,6 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
                     linkComponent={MemoLink}
                 />
             </NavGroup>
-        </>
-    )
-
-    return (
-        <nav aria-label={t('menuLabel')} data-slot='memo-nav' className='flex shrink-0 grow flex-col'>
-            <NavGroup>
-                <SidebarNavLink
-                    onPress={() => onDialogOpen({ type: 'search' })}
-                    label={t('search')}
-                    icon={<Search />}
-                    trailing={<ShortcutKbd shortcutKey='K' />}
-                />
-                <SidebarNavLink href={HOME_PATH} label={t('home.title')} icon={<House />} isActive={screen === 'start'} linkComponent={MemoLink} />
-                <SidebarNavLink
-                    href={createListHref(ALL_VIEW)}
-                    label={t('allMemos')}
-                    icon={<FileText />}
-                    trailing={listPages(pages, ALL_VIEW).length}
-                    isActive={isActive(ALL_VIEW)}
-                    linkComponent={MemoLink}
-                />
-                <SidebarNavLink
-                    href={LIBRARY_PATH}
-                    label={t('library.title')}
-                    icon={<LibraryBig />}
-                    isActive={screen === 'library'}
-                    linkComponent={MemoLink}
-                />
-                {hasTasks(pages, sources) ? (
-                    <SidebarNavLink
-                        href={createListHref(TASKS_VIEW)}
-                        label={t('tasks')}
-                        icon={<ListTodo />}
-                        trailing={listTasks(pages, sources, me).length}
-                        isActive={isActive(TASKS_VIEW)}
-                        linkComponent={MemoLink}
-                    />
-                ) : null}
-            </NavGroup>
-            {isCollapsed ? (
-                renderAllPlaces()
-            ) : (
-                <Tabs value={tab} onValueChange={(next) => writeStoredValue(NAV_TAB_KEY, next)}>
-                    <TabsList variant='fitted' aria-label={t('nav.tabs')} className='border-sidebar-border'>
-                        {TABS.map((name) => (
-                            <TabsTrigger key={name} value={name} className='px-2'>
-                                {t(`nav.${name}`)}
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
-                    <TabsContent value='places' className='outline-none'>
-                        {renderAllPlaces()}
-                    </TabsContent>
-                    <TabsContent value='shortcuts' className='outline-none'>
-                        {shownPins.length + favorites.length === 0 ? renderHint(t('nav.shortcutsEmpty')) : null}
-                        {renderPins()}
-                        {renderFavorites()}
-                    </TabsContent>
-                    <TabsContent value='recent' className='outline-none'>
-                        {recent.length === 0 ? renderHint(t('nav.recentEmpty')) : null}
-                        {recent.slice(0, RECENT_LIMIT).map((page) => (
-                            <SidebarNavLink
-                                key={page.id}
-                                href={getPageHref(page)}
-                                label={getName(page)}
-                                icon={<PageIcon icon={page.icon} fallback={isDatabase(page) ? Table2 : FileText} className='size-4' />}
-                                linkComponent={MemoLink}
-                            />
-                        ))}
-                    </TabsContent>
-                </Tabs>
-            )}
         </nav>
     )
 }

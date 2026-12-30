@@ -28,6 +28,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type AutomationContent = Required<Pick<AutomationChanges, 'name' | 'trigger' | 'actions'>>
@@ -133,7 +134,7 @@ export const AutomationForm: FC<AutomationFormProps> = ({ initial, source, submi
             }
             isPending={isPending}
             onSubmit={() => onSubmit({ name: name.trim(), trigger: finishTrigger(), actions: drafts.map(({ action }) => finishAction(action)) })}>
-            <div className='flex min-h-0 flex-col overflow-y-auto'>
+            <ScrollFrame contentClassName='flex flex-col'>
                 <div className='border-b border-border p-4'>
                     <FormField label={t(isButton ? 'buttonName' : 'name')} htmlFor={`${id}-name`}>
                         <Input
@@ -232,7 +233,7 @@ export const AutomationForm: FC<AutomationFormProps> = ({ initial, source, submi
                         </div>
                     ) : null}
                 </section>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

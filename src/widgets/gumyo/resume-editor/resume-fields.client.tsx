@@ -5,6 +5,7 @@ import { type Control, useController } from 'react-hook-form'
 import { Input } from '@sharpening/core/components/input'
 import { EditorSection } from '@features/gumyo/editor-detail/editor-section'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { SwitchField } from '@shared/ui/switch-field'
 import type { ResumeFormValues } from '@widgets/gumyo/resume-editor/resume-form.schema'
 
@@ -32,13 +33,11 @@ export const ResumeFields: FC<ResumeFieldsProps> = ({ control, isLocked, lead })
             <FormField label='제목' htmlFor={titleId} error={titleError}>
                 <Input
                     ref={ref}
-                    id={titleId}
+                    {...getFormControlProps({ id: titleId, error: titleError })}
                     name={name}
                     value={value}
                     readOnly={isLocked}
                     autoComplete='off'
-                    aria-invalid={titleError ? true : undefined}
-                    aria-describedby={titleError ? `${titleId}-error` : undefined}
                     onChange={onChange}
                     onBlur={onBlur}
                 />

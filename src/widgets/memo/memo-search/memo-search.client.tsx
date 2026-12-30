@@ -34,6 +34,7 @@ import { createListHref, createPageHref } from '@shared/memo/lib/memo-route'
 import { ConditionBar } from '@shared/ui/condition-bar'
 import { RadioMenuGroup } from '@shared/ui/radio-menu-group'
 import { CountText } from '@shared/ui/count-text'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type MemoSearchProps = { isOpen: boolean; onOpenChange: (isOpen: boolean) => void; onDialogOpen: (dialog: MemoDialog) => void }
@@ -272,7 +273,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
                     {isEmpty ? <span className='me-auto text-2xs leading-normal text-muted-foreground'>{t('searchRecent')}</span> : count}
                 </div>
             )}
-            <div id={listId} role='listbox' aria-label={t('search')} tabIndex={-1} className='max-h-[60dvh] min-h-0 overflow-y-auto outline-none'>
+            <ScrollFrame id={listId} role='listbox' aria-label={t('search')} tabIndex={-1} className='max-h-[60dvh]' viewportClassName='outline-none'>
                 {places.map((place) => (
                     <SearchRow
                         key={place.id}
@@ -311,7 +312,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
                         <SearchCommand key={id} {...createOptionProps(id)} icon={icon} label={label} shortcut={shortcut} />
                     ))}
                 </div>
-            </div>
+            </ScrollFrame>
             <div className='flex h-9 shrink-0 items-center gap-4 border-t border-border bg-muted/35 px-3.5 text-2xs text-muted-foreground pointer-coarse:hidden'>
                 <span className='flex items-center gap-1.5'>
                     <Kbd>↑↓</Kbd>

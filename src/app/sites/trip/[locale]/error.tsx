@@ -1,11 +1,10 @@
 'use client'
 
-import { House } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { Button } from '@sharpening/core/components/button'
 import { Link } from '@shared/i18n/navigation'
 import { HOME_PATH } from '@shared/trip/constants/route'
+import { HomeButton } from '@shared/ui/home-button'
 import { LoadError } from '@shared/ui/load-error'
 
 const ErrorPage: FC<{ error: unknown; retry: () => void }> = ({ retry }) => {
@@ -19,15 +18,9 @@ const ErrorPage: FC<{ error: unknown; retry: () => void }> = ({ retry }) => {
                 title={t('common.errorTitle')}
                 description={t('common.retryDescription')}
                 retryLabel={t('common.actions.retry')}
+                busyLabel={t('ui.loading')}
                 onRetry={retry}
-                secondaryAction={
-                    <Button asChild variant='outline' size='sm'>
-                        <Link href={HOME_PATH}>
-                            <House aria-hidden='true' />
-                            {t('ui.goHome')}
-                        </Link>
-                    </Button>
-                }
+                secondaryAction={<HomeButton href={HOME_PATH} label={t('ui.goHome')} variant='outline' linkComponent={Link} />}
             />
         </main>
     )

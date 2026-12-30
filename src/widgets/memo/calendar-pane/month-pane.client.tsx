@@ -3,12 +3,11 @@
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { type FC, type PointerEvent, useState } from 'react'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import type { CalendarItem } from '@entities/memo/calendar/calendar-items'
 import { sortItems } from '@entities/memo/calendar/calendar-items'
 import { type BarChange, changeBar } from '@entities/memo/database/row-bars'
-import { addMonthsToDateOnly } from '@entities/memo/database/row-period'
 import { getCalendarRange } from '@features/memo/calendar/calendar-range'
-import { getEventColor } from '@features/memo/calendar/item-color'
 import { useCalendarItems, useEventGroups } from '@features/memo/calendar/use-calendar-items'
 import { useConnectedPages } from '@features/memo/calendar/use-connected-pages'
 import { useEventCommands } from '@features/memo/calendar/use-event-commands'
@@ -18,7 +17,7 @@ import { useDayDrag } from '@features/memo/database-view/use-day-drag'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
-import { fromDateOnly } from '@shared/lib/date-only'
+import { fromDateOnly, getMonthStart } from '@shared/lib/date-only'
 import { createListHref, type MemoCalendarView } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
@@ -29,8 +28,6 @@ import { useCalendarActions } from '@widgets/memo/calendar-pane/use-calendar-act
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type MonthPaneProps = { view: MemoCalendarView; onDialogOpen: (dialog: MemoDialog) => void }
-
-const MONTH_LENGTH = 7
 
 /** The month of the chosen day, with the events, the dates of the rows and the reminders on it. */
 export const MonthPane: FC<MonthPaneProps> = ({ view, onDialogOpen }) => {
@@ -55,8 +52,8 @@ export const MonthPane: FC<MonthPaneProps> = ({ view, onDialogOpen }) => {
 
     /** The first day, or today in its own month. */
     const openMonth = (step: number) => {
-        const first = addMonthsToDateOnly(`${day.slice(0, MONTH_LENGTH)}-01`, step)
-        openDay(first.slice(0, MONTH_LENGTH) === today.slice(0, MONTH_LENGTH) ? today : first)
+        const first = getMonthStart(day, step)
+        openDay(first === getMonthStart(today) ? today : first)
     }
 
     const drop = async (item: CalendarItem, change: BarChange) => {

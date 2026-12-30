@@ -1,6 +1,6 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { File, Upload } from 'lucide-react'
 import Link from 'next/link'
 import type { FC } from 'react'
@@ -21,7 +21,8 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { useRowSelection } from '@features/gumyo/resource-table/use-row-selection'
 import { OptionCombobox } from '@features/option-combobox/option-combobox'
 import { QuotaBar } from '@features/quota-bar/quota-bar'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
+import { ROOT_FOLDER_NAME } from '@shared/gumyo/constants/label'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { useSearchNavigation } from '@shared/hooks/use-search-navigation'
 import { formatFileSize } from '@shared/lib/format-file-size'
@@ -44,7 +45,6 @@ export type AssetListProps = {
     storageOrigin: string
 }
 
-const ROOT_FOLDER_NAME = '홈'
 const ALL_FOLDERS = { value: '__all__', label: '전체 폴더' } as const
 const ROOT_FOLDER = { value: DRIVE_ROOT_FOLDER_ID, label: ROOT_FOLDER_NAME } as const
 const FOLDER_FILTER_LABELS = { search: '폴더 찾기', searchPlaceholder: '폴더 이름', list: '폴더', empty: '폴더가 없습니다.' } as const
@@ -65,22 +65,13 @@ const getConditions = ({ kind, folderId, isPublic }: AssetListAddress, folderLab
 ]
 
 export const AssetList: FC<AssetListProps> = ({ userId, query, storageOrigin }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...assetListQueryOptions(userId, toAssetListQuery(query)),
-        placeholderData: keepPreviousData,
-    })
     const { data: folders = [] } = useQuery(folderTreeQueryOptions(userId))
     const { data: quota, isError: hasQuotaFailed } = useQuery(quotaQueryOptions(userId))
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(ASSET_LIST_PATH, query, { page }),
-    })
-    const rows = isPastEnd ? undefined : data?.data
+    const address = { pathname: ASSET_LIST_PATH, query }
+    const { footer, rows, table } = useConsoleList(assetListQueryOptions(userId, toAssetListQuery(query)), address)
     const selection = useRowSelection(rows?.map(({ id }) => id.toString()) ?? [])
     const { isPending: isNavigating, navigate } = useSearchNavigation()
 
-    const address = { pathname: ASSET_LIST_PATH, query }
     const listSearch = createListSearch(query)
     const folderOptions = [
         ALL_FOLDERS,
@@ -203,7 +194,7 @@ export const AssetList: FC<AssetListProps> = ({ userId, query, storageOrigin }) 
                     <ListToggleGroup {...address} label='공개 여부' param='isPublic' allLabel='전체' options={VISIBILITY_OPTIONS} />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             {quota ? (
                 <QuotaBar
                     used={quota.used}
@@ -217,17 +208,13 @@ export const AssetList: FC<AssetListProps> = ({ userId, query, storageOrigin }) 
                 </p>
             )}
             <ResourceTable
-                {...address}
+                {...table}
                 label='파일 목록'
                 columns={columns}
-                rows={rows}
                 getRowId={({ id }) => id.toString()}
                 getRowName={({ originalName }) => originalName}
                 defaultSort={DEFAULT_SORT}
                 empty={{ title: '파일이 없습니다', description: '보관함에서 파일을 올리면 여기에 나옵니다.', icon: <File /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
                 selection={selection}
             />
         </ConsolePage>

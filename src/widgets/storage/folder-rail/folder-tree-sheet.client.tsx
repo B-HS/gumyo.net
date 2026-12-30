@@ -23,6 +23,7 @@ export const FolderTreeSheet: FC<FolderTreeSheetProps> = ({ userId }) => {
 
     return (
         <BarSheet
+            isFilled
             isOpen={isOpen && isMobile}
             size='menu'
             title={t('folders')}

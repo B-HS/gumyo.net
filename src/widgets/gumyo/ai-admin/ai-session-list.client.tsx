@@ -1,20 +1,21 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
 import { MessagesSquare } from 'lucide-react'
 import type { FC } from 'react'
 import type { z } from 'zod'
 import { aiSessionListQueryOptions } from '@entities/gumyo/ai-admin/ai-admin.query'
-import type { AiSession, aiSessionListQuerySchema } from '@entities/gumyo/ai-admin/ai-admin.schema'
-import { AI_PROVIDER_LABEL, AI_PROVIDER_OPTIONS } from '@features/gumyo/ai-connection/ai-provider-label.constant'
+import type { AdminAiSession, aiSessionListQuerySchema } from '@entities/gumyo/ai-admin/ai-admin.schema'
+import { AI_PROVIDER_OPTIONS } from '@features/gumyo/ai-connection/ai-provider-option.constant'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
+import { UNTITLED_LABEL } from '@shared/gumyo/constants/label'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatCount } from '@shared/ui/format-count'
 import { SearchForm } from '@shared/ui/search-form'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -32,7 +33,6 @@ type AiSessionListProps = {
 
 const PATHNAME = '/admin/ai/sessions'
 const FEATURE_LABEL = '기능'
-const UNTITLED = '제목 없음'
 const MUTED_CLASS_NAME = 'text-2xs text-muted-foreground'
 
 const getConditions = ({ provider, featureKey }: AiSessionListProps['query']): readonly ListCondition[] => [
@@ -41,21 +41,15 @@ const getConditions = ({ provider, featureKey }: AiSessionListProps['query']): r
 ]
 
 export const AiSessionList: FC<AiSessionListProps> = ({ query, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery(aiSessionListQueryOptions(query))
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(aiSessionListQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
 
-    const address = { pathname: PATHNAME, query }
-
-    const columns: readonly ResourceTableColumn<AiSession>[] = [
+    const columns: readonly ResourceTableColumn<AdminAiSession>[] = [
         {
             key: 'user',
             label: '사용자',
@@ -71,7 +65,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({ query, canListUsers, can
                         {title}
                     </span>
                 ) : (
-                    <span className={MUTED_CLASS_NAME}>{UNTITLED}</span>
+                    <span className={MUTED_CLASS_NAME}>{UNTITLED_LABEL}</span>
                 ),
         },
         { key: 'provider', label: '제공자', render: ({ provider }) => AI_PROVIDER_LABEL[provider] },
@@ -125,18 +119,14 @@ export const AiSessionList: FC<AiSessionListProps> = ({ query, canListUsers, can
                     <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             <ResourceTable
-                {...address}
+                {...table}
                 label='AI 대화 목록'
                 columns={columns}
-                rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ id }) => id}
-                getRowName={({ title }) => title ?? UNTITLED}
+                getRowName={({ title }) => title ?? UNTITLED_LABEL}
                 empty={{ title: 'AI 대화가 없습니다', icon: <MessagesSquare /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
             />
         </ConsolePage>
     )

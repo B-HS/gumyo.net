@@ -1,10 +1,8 @@
 'use client'
 
-import { House } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import Link from 'next/link'
 import { type FC, useEffect } from 'react'
-import { Button } from '@sharpening/core/components/button'
+import { HomeButton } from '@shared/ui/home-button'
 import { LoadError } from '@shared/ui/load-error'
 
 type ErrorPageProps = { error: unknown; retry: () => void }
@@ -26,14 +24,7 @@ const ErrorPage: FC<ErrorPageProps> = ({ error, retry }) => {
                 retryLabel={t('memo.retry')}
                 busyLabel={t('ui.loading')}
                 onRetry={retry}
-                secondaryAction={
-                    <Button asChild variant='outline' size='sm'>
-                        <Link href='/'>
-                            <House aria-hidden='true' />
-                            {t('ui.goHome')}
-                        </Link>
-                    </Button>
-                }
+                secondaryAction={<HomeButton label={t('ui.goHome')} variant='outline' />}
             />
         </main>
     )

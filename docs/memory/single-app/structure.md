@@ -119,7 +119,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | 블로그 설정과 링크 | `src/entities/site-settings` | `site-link` |
 | 파일 올리기 | `src/entities/upload` | `shared/api/upload-prepared-file` |
 
-- 메일 계정, Spotify, 날씨, 회원처럼 관리 화면만 쓰는 hub 데이터는 `src/entities/gumyo/<이름>` 에 둔다. 다른 사이트가 쓰게 되면 레이어 바로 아래로 올린다.
+- 메일 계정, 회원처럼 관리 화면만 쓰는 hub 데이터는 `src/entities/gumyo/<이름>` 에 둔다. 다른 사이트가 쓰게 되면 레이어 바로 아래로 올린다.
 - trip 의 AI 데이터는 hub AI 와 모양과 주소가 다르다. `src/entities/trip/ai` 에 두고 함수와 조회 키 이름에 `trip` 을 붙인다.
 - iidx-rank 와 trip 의 게시판, 댓글, 차단, 프로필 데이터는 hub 의 표와 응답이 달라 합치지 않는다. 화면 조각만 함께 쓴다.
 
@@ -141,6 +141,9 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/app/not-found.tsx` | root layout 이 부른 `notFound()` 의 404. `global-not-found.tsx` 를 그대로 쓴다 |
 | `src/widgets/login/login-provider-param.constant.ts` | 실패한 로그인 제공자를 싣는 주소 값의 이름 |
 | `src/widgets/post/post-admin-menu.client.tsx` | 글 관리 메뉴와 데이터 연결 |
+| `src/widgets/post/post-delete-dialog.client.tsx` | 글 삭제 확인. 편집 화면과 관리 메뉴가 함께 쓴다 |
+| `src/features/ai-chat/get-ai-model-fields.ts` | 제공자와 모델을 고르는 칸 만들기 |
+| `src/features/ai-chat/use-ai-conversation.ts` | 캘린더와 이력서의 AI 대화 상태 |
 | `src/features/app-shell/shell-sidebar-slot-context.ts` | 메뉴 아래에 화면의 패널을 넣을 자리. iidx-rank 와 rbms 의 셸이 넘긴다 |
 | `src/features/app-shell/sidebar-cell-class.constant.ts` | 사이드바 바닥 칸의 클래스 |
 | `src/features/auth/login-action-row-class.constant.ts` | 로그인 버튼 줄의 배치 클래스 |
@@ -154,10 +157,12 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/features/og/og-frame-layout.constant.ts` | OG 틀 치수 |
 | `src/features/quota-bar/quota-bar.tsx` | 용량 막대 |
 | `src/features/rich-text/` | Tiptap 편집기와 저장된 본문의 표시. 시작은 `rich-text-editor.tsx` 와 `rich-text-content.tsx` 다 |
-| `src/features/site-settings-form/*.{ts,tsx}` | 블로그 사이트 설정 폼 |
+| `src/features/site-settings-form/*.{ts,tsx}` | 블로그의 프로필과 링크를 고치는 폼. 관리 화면(`/admin/blog/links`)에서만 쓴다 |
 | `src/features/sortable-rows/sortable-rows.tsx` | 끌거나 키보드로 순서를 바꾸는 목록 |
+| `src/features/sortable-rows/use-sortable-row.ts`, `sortable-handle.tsx` | 그 목록의 줄 하나와 줄을 옮기는 손잡이 |
 | `src/features/web-resume/*.{ts,tsx}` | 웹 이력서 화면과 편집 조각 |
 | `src/entities/ai/ai.query-options.ts` | 서버와 브라우저가 함께 쓰는 AI 조회 옵션 |
+| `src/entities/ai/ai-conversation.ts` | hub 에 보내는 AI 대화의 메시지 만들기 |
 | `src/entities/ai/ai.{api,query,type}.ts` | hub AI 연결, 모델, 대화 |
 | `src/entities/auth/auth-client.ts` | 현재 주소의 `/api/auth` 를 부르는 인증 클라이언트 |
 | `src/entities/auth/auth-error.ts` | 인증 오류를 문구 키로 바꾸기 |
@@ -171,18 +176,28 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/auth/use-hub-sign-in.ts` | 위의 주소를 확인하고 옮겨 가기 |
 | `src/entities/auth/use-sign-out.ts` | 로그아웃과 캐시 정리 |
 | `src/entities/auth/use-social-sign-in.ts` | 소셜 로그인 시작 |
+| `src/entities/auth/create-google-link-messages.ts` | Google 연결 거절 코드마다 문장 잇기 |
+| `src/shared/hooks/use-page-restore.ts` | 뒤로 가기로 되살아난 화면에서 대기 풀기 |
+| `src/shared/query/hub-viewer-query-keys.constant.ts` | 로그아웃 때 지울 조회 |
+| `src/shared/constants/hub-viewer.ts` | 화면이 그려진 뒤 로그인한 사람이 바뀌었는지 확인하는 머리글과 오류 코드 |
+| `src/widgets/login/social-login-text.constant.ts` | 로그인 화면의 세 언어 문구. 사이트는 계정이 무엇에 쓰이는지만 넘긴다 |
+| `src/entities/auth/sign-in-reason.ts` | 로그인하지 못하고 돌아온 이유의 세 언어 문장. hub 가 주소에 붙이는 `error` 값을 읽는다 |
 | `src/entities/blog-image/blog-image-admin{,.schema}.ts` | 관리자용 이미지 목록 |
 | `src/entities/blog-image/blog-image.{schema,api,query}.ts` | 블로그 이미지 자산 |
 | `src/entities/blog-message/blog-message{,.schema,.action,.client,.constant}.ts` | 블로그 로그 |
 | `src/entities/category/category{,.schema,.action}.ts` | 글 카테고리 |
 | `src/entities/drive/drive.*.ts` | 파일 보관함의 파일과 폴더 |
 | `src/entities/hub-calendar/hub-calendar.{api,query,type,validate}.ts` | 일정, 그룹, 구독 |
+| `src/entities/hub-calendar/recurrence-text.ts` | 반복 규칙을 한국어 문장으로 바꾸기 |
+| `src/entities/hub-calendar/get-event-color.ts` | 일정의 색. 일정에 없으면 그룹의 색 |
+| `src/entities/hub-calendar/event-default-time.constant.ts` | 종일이 아닌 일정의 처음 시각 |
 | `src/entities/japanese-resume/japanese-resume-content.schema.ts` | 履歴書와 職務経歴書의 칸, 빈 내용, 저장된 문서를 읽는 규칙 |
 | `src/entities/japanese-resume/japanese-resume.{schema,api,query}.ts` | 履歴書와 職務経歴書의 목록, 상세, 만들기, 고치기, 삭제 |
 | `src/entities/japanese-resume/own-resume.schema.ts` | 내 이력서 기록(웹 이력서 포함)의 종류, 주소, 오류 코드, 응답 규격 |
 | `src/entities/mailbox/*.ts` | 메일의 계정, 폴더, 글, 임시보관, 동기화 |
 | `src/entities/post-comment/post-comment{,.schema,.action,.client}.ts` | 블로그 댓글 |
 | `src/entities/post/post-admin{,.schema}.ts` | 관리용 글 조회 |
+| `src/entities/post/post-status.constant.ts` | 글 상태의 이름과 색, 발행에 필요한 칸 이름 |
 | `src/entities/post/post{,.schema,.action,.client}.ts` | 블로그 글 |
 | `src/entities/site-settings/site-link*.ts` | 블로그 외부 링크 |
 | `src/entities/site-settings/site-settings{,.schema,.action,.client,.constant}.ts` | 블로그 사이트 설정 |
@@ -203,10 +218,19 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/retry-wait.ts` | hub 가 알려 준 기다릴 시간을 초, 분, 시간으로 읽기 |
 | `src/shared/api/run-action.ts` | Server Action 실행 틀 |
 | `src/shared/api/run-hub-action.ts` | hub 를 부르는 action 의 연결 |
+| `src/shared/api/read-refused-fields.ts` | hub 가 거절한 칸 읽기 |
+| `src/shared/lib/create-listeners.ts` | 바뀐 것을 듣는 쪽의 모음 |
+| `src/shared/lib/create-sha256.ts` | 파일의 지문(SHA-256) |
+| `src/shared/lib/get-local-time-zone.ts` | 기기의 시간대 이름 |
+| `src/shared/lib/has-succeeded.ts` | 요청이 됐는지만 알려 주기. 실패는 이미 알림으로 보인 곳에서 쓴다 |
+| `src/shared/constants/ai-provider.ts` | AI 회사 이름. 모든 사이트가 같은 이름을 쓴다 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
+| `src/shared/constants/condition-bar-label.ts` | 조건 막대의 문구 |
 | `src/shared/constants/event-color.ts` | 일정 색 목록과 해석 |
 | `src/shared/constants/file-size.ts` | 바이트 단위 상수 |
 | `src/shared/constants/http-status.ts` | HTTP 상태 상수 |
+| `src/shared/constants/korean-theme-labels.ts` | 한국어만 쓰는 사이트의 테마 단추 문구 |
+| `src/shared/constants/{save-bar,leave,page-nav}-text.ts` | 저장 막대, 나가기 확인, 페이지 이동의 세 언어 문구. 사이트의 문구 파일에 다시 적지 않는다 |
 | `src/shared/constants/media-query.ts` | 화면 폭과 포인터 질의 |
 | `src/shared/constants/prose-class-name.ts` | 본문 글 클래스 |
 | `src/shared/constants/remote-image-hosts.ts` | 이미지 허용 호스트 가운데 상수로 두는 것 |
@@ -221,27 +245,34 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-is-hydrated.ts` | hydration 완료 여부 |
 | `src/shared/hooks/use-is-mac-platform.ts` | Mac 여부 |
 | `src/shared/hooks/use-keyboard-shortcut.ts` | 전역 단축키 |
+| `src/shared/hooks/use-save-shortcut.ts` | 폼의 Ctrl/Cmd+S 저장. 확인 창이 떠 있으면 저장하지 않는다 |
 | `src/shared/hooks/use-load-more-sentinel.ts` | 화면 끝에서 다음 목록 요청 |
 | `src/shared/hooks/use-media-query.ts` | useMediaQuery 와 useIsMobile |
 | `src/shared/hooks/use-search-navigation.ts` | 필터 이동과 대기 상태 |
+| `src/shared/hooks/use-service-worker.ts` | 서비스 워커 등록 |
 | `src/shared/hooks/use-site-pathname.ts` | 공개 경로를 돌려주는 경로 hook |
 | `src/shared/hooks/use-stored-value.ts` | 브라우저 저장소 구독 |
 | `src/shared/hooks/use-theme-cycle.ts` | 테마 순환 |
 | `src/shared/hooks/use-toast-mutation.ts` | 결과를 알리는 mutation |
+| `src/shared/hooks/use-secret-mutation.ts` | 비밀번호나 키를 보내고 끝나면 바로 잊는 mutation |
 | `src/shared/hooks/use-today.ts` | 오늘 날짜 |
 | `src/shared/hooks/use-unsaved-changes-warning.ts` | 저장하지 않은 변경 경고 |
 | `src/shared/i18n/client-locale-provider.tsx` | 화면에서 언어를 바꾸는 provider |
 | `src/shared/i18n/common-messages.ts` | 공통 문구의 언어별 묶음 |
+| `src/shared/i18n/get-request-locale.ts` | 주소에 언어가 없는 사이트의 언어 |
 | `src/shared/i18n/locale.ts` | 언어 코드, 이름, Open Graph 표기 |
 | `src/shared/i18n/navigation.ts` | next-intl 링크와 이동 |
 | `src/shared/i18n/rewrite-locale.ts` | 주소로 정하는 언어 |
 | `src/shared/i18n/routing.ts` | 사이트별 언어 경로 설정 |
+| `src/shared/i18n/save-locale-cookie.ts` | 고른 언어를 쿠키에 저장 |
 | `src/shared/i18n/sharpening-labels.ts` | Sharpening 컴포넌트의 언어별 문구 |
 | `src/shared/i18n/use-set-locale.ts` | 화면 언어 변경 |
 | `src/shared/i18n/use-switch-locale.ts` | 언어 주소로 이동 |
+| `src/shared/i18n/use-theme-labels.ts` | 테마 단추의 문구 |
 | `src/shared/lib/commit-focused-input.ts` | 단축키로 저장하기 전에 입력 중인 값을 확정하기 |
 | `src/shared/lib/content-permission.ts` | 작성자와 관리자 권한 판정 |
 | `src/shared/lib/copy-text.ts` | 클립보드 복사 |
+| `src/shared/lib/create-manifest-response.ts` | 앱 설치 정보 응답 |
 | `src/shared/lib/date-only.ts` | 날짜만 있는 값의 형식, 검증, 변환 |
 | `src/shared/lib/date.ts` | 시각 형식 |
 | `src/shared/lib/decode-html-entities.ts` | HTML 문자 참조 풀기 |
@@ -249,18 +280,26 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/download-in-frame.ts` | 숨긴 iframe 으로 내려받기 |
 | `src/shared/lib/escape-markup.ts` | XML 과 HTML 특수문자 처리 |
 | `src/shared/lib/format-file-size.ts` | 파일 크기 표기 |
+| `src/shared/lib/format-json.ts` | 사람이 읽을 JSON 으로 쓰기 |
 | `src/shared/lib/format-link-host.ts` | 링크 주소 줄여 보이기 |
+| `src/shared/lib/format-ordinal.ts` | 두 자리 순번 |
 | `src/shared/lib/get-initials.ts` | 이름의 머리글자 |
 | `src/shared/lib/hex-color.ts` | hex 색 검증과 정규화 |
 | `src/shared/lib/history-gate.ts` | `popstate` 를 라우터보다 먼저 받는 곳. 위의 `instrumentation-client.ts` 가 켠다 |
+| `src/shared/lib/idb-to-promise.ts` | IndexedDB 요청 기다리기 |
 | `src/shared/lib/image-file.ts` | 이미지 형식 표와 실제 형식 판별 |
+| `src/shared/lib/{fit,shrink}-image-file.ts` | 올리기 전에 사진을 검사하고, 너무 크면 브라우저에서 줄이기. 여행과 IIDX 가 쓰고 블로그는 원본을 올린다 |
 | `src/shared/lib/image/get-image-source.ts` | 최적화 이미지 속성 만들기 |
 | `src/shared/lib/image/is-optimizable-image-src.ts` | 최적화할 수 있는 주소 판정 |
 | `src/shared/lib/is-admin-role.ts` | 관리자 역할 판정. 관리 화면의 권한에는 쓰지 않는다 |
+| `src/shared/gumyo/hooks/use-console-list.ts` | 관리 화면 목록의 조회. 앞의 행을 남기고, 끝을 넘은 쪽을 옮기고, `ListFooter` 와 `ResourceTable` 에 넘길 값을 준다. 쪽이 있는 새 목록은 이것을 쓴다 |
 | `src/shared/lib/is-mac-platform.ts` | Mac 판별 |
+| `src/shared/lib/is-record.ts` | 이름이 있는 객체인지 판정 |
 | `src/shared/lib/is-plain-left-click.ts` | 수정 키 없는 왼쪽 클릭 판정 |
+| `src/shared/lib/is-safe-link-url.ts` | 링크로 열어도 되는 주소인지 검사 |
 | `src/shared/lib/keyboard.ts` | 조합 중이 아닌 Enter 판정 |
 | `src/shared/lib/login-path.ts` | 돌아올 주소 검사와 로그인 링크 |
+| `src/shared/lib/list-empty-cells.ts` | 격자의 마지막 줄에 남는 빈칸 |
 | `src/shared/lib/math.ts` | clamp 와 toPercent |
 | `src/shared/lib/nav-active.ts` | 현재 메뉴 판정 |
 | `src/shared/lib/og/create-og-image-response.ts` | OG 이미지 응답 |
@@ -271,6 +310,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/parse-positive-int.ts` | 주소의 숫자 id 해석 |
 | `src/shared/lib/parse-stored-json.ts` | 저장된 JSON 검사 |
 | `src/shared/lib/profile-pathname.ts` | 프로필 주소 |
+| `src/shared/lib/read-as-data-url.ts` | 파일을 data URL 로 읽기 |
 | `src/shared/lib/rich-text/*.ts` | Tiptap 문서 규칙과 추출 |
 | `src/shared/lib/search-params.ts` | 주소 쿼리 읽기와 바꾸기 |
 | `src/shared/lib/seo/create-llms-txt-response.ts` | llms.txt 응답 |
@@ -280,9 +320,10 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/seo/create-sitemap-entries.ts` | sitemap 항목 |
 | `src/shared/lib/seo/json-ld-nodes.ts` | JSON-LD 공통 노드 |
 | `src/shared/lib/seo/localized-url.ts` | 절대 주소, 언어별 주소와 hreflang |
-| `src/shared/lib/seo/root-viewport.constant.ts` | 기본 viewport |
+| `src/shared/lib/seo/root-viewport.constant.ts` | 휴대폰 주소창의 색. 늘 어둡게 시작하는 iidx-rank 와 rbms 는 `DARK_ROOT_VIEWPORT` 를 쓴다 |
 | `src/shared/lib/seo/serialize-json-ld.ts` | JSON-LD 직렬화 |
 | `src/shared/lib/sidebar-state-cookie.ts` | 사이드바 상태 쿠키 |
+| `src/shared/lib/to-hex.ts` | 바이트를 16진수로 적기 |
 | `src/shared/lib/truncate-text.ts` | 글자 수로 자르기 |
 | `src/shared/lib/write-browser-cookie.ts` | 브라우저 쿠키 쓰기 |
 | `src/shared/messages/common/{ko,ja,en}.json` | 뜻이 같은 공통 문구 |
@@ -296,6 +337,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/query/query-client.ts` | QueryClient 기본값 |
 | `src/shared/query/query-key.ts` | 공통 조회 키(세션과 레이어 바로 아래의 공통 데이터) |
 | `src/shared/query/query-provider.tsx` | QueryClientProvider |
+| `src/shared/query/use-request-errors.ts` | 화면에서 실패한 조회와 변경을 모두 듣기 |
 | `src/shared/server/check-server-actions-key.ts` | 받은 Server Action 키가 이미지를 만든 키인지 확인 |
 | `src/shared/server/create-env.ts` | 환경변수 읽기와 검사 |
 | `src/shared/server/get-nonce.ts` | CSP 의 nonce 읽기 |
@@ -312,9 +354,11 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/ui/bar-cell-class.constant.ts` | 막대 칸의 선, 상태, 스크롤 클래스 |
 | `src/shared/ui/cell-focus.ts` | 키보드 초점 판별과 잘린 칸 보이기 |
 | `src/shared/ui/fonts.ts` | 고정폭 글꼴 불러오기 |
+| `src/shared/ui/find-near-control.ts` | 사라지는 줄의 버튼에서 가까운 버튼으로 초점 넘기기 |
 | `src/shared/ui/format-count.ts` | 수의 천 단위 구분 |
 | `src/shared/ui/hex-color-input.tsx` | hex 색 입력칸 |
 | `src/shared/ui/join-ids.ts` | `aria-describedby` 에 넣을 id 묶기 |
+| `src/shared/ui/get-form-control-props.ts` | 입력 칸을 이름표, 도움말, 오류와 잇는 속성 |
 | `src/shared/ui/link-component.type.ts` | `linkComponent` 속성의 타입 |
 | `src/shared/ui/list-near-controls.ts` | 같은 목록에서 가까운 버튼 찾기 |
 | `src/shared/ui/list-row-height.constant.ts` | 목록 행의 높이 |
@@ -323,6 +367,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/ui/page-nav-item.client.tsx` | 쪽 이동 막대의 칸. 링크가 없어질 때 초점을 넘긴다 |
 | `src/shared/ui/prevent-composing-enter.ts` | 한글을 조합하는 중의 Enter 가 폼을 제출하지 않게 막기 |
 | `src/shared/ui/request-leave.ts` | 링크 없이 화면을 떠나는 동작 전에 저장하지 않은 입력을 묻기 |
+| `src/shared/ui/submenu.constant.ts` | 하위 메뉴의 클래스와 자리 |
 | `src/shared/ui/theme-mode.constant.ts` | 테마 세 단계의 순서 |
 | `src/shared/ui/use-focus-handoff.ts` | 사라지는 요소의 초점 넘기기 |
 

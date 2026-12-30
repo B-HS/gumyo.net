@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Users } from 'lucide-react'
 import type { FC } from 'react'
 import { messageFollowListQueryOptions } from '@entities/gumyo/message-follow/message-follow.query'
@@ -10,8 +9,8 @@ import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
 import { useUserCondition } from '@widgets/gumyo/user-filter/use-user-condition'
@@ -30,18 +29,10 @@ const SHORT_ID_LENGTH = 8
 const OLD_DATA_NOTE = '새 팔로우를 만드는 기능이 없어 예전 자료만 있습니다.'
 
 export const FollowList: FC<FollowListProps> = ({ query, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...messageFollowListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { footer, table } = useConsoleList(messageFollowListQueryOptions(query), address)
     const userCondition = useUserCondition({ userId: query.userId, canOpenUsers })
 
-    const address = { pathname: PATHNAME, query }
     const hasToolbar = canListUsers || userCondition !== null
 
     const renderUser = (userId: string, email: string | null) =>
@@ -70,19 +61,15 @@ export const FollowList: FC<FollowListProps> = ({ query, canListUsers, canOpenUs
                     </ListToolbar>
                 ) : undefined
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             <p className='shrink-0 border-b border-border px-3.5 py-2 text-2xs leading-normal text-muted-foreground'>{OLD_DATA_NOTE}</p>
             <ResourceTable
-                {...address}
+                {...table}
                 label='팔로우 목록'
                 columns={columns}
-                rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ followerId, followingId }) => `${followerId}:${followingId}`}
                 getRowName={({ followerId, followerEmail }) => followerEmail ?? followerId}
                 empty={{ title: '팔로우가 없습니다', icon: <Users /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
             />
         </ConsolePage>
     )

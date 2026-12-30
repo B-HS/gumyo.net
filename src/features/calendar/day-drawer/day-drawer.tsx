@@ -2,17 +2,18 @@
 
 import { type FC, useRef, useState } from 'react'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@sharpening/core/components/drawer'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import type { CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
 import { getOccurrenceAnchor } from '@features/calendar/calendar-context/occurrence-anchor'
 import { computeWeekRows } from '@features/calendar/month-grid/month-grid'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
-import { resolveGroupColor } from '@shared/constants/event-color'
 import { formatDateOnly } from '@shared/lib/date-only'
 import { ColorSwatch } from '@shared/ui/color-swatch'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListRow } from '@shared/ui/list-row'
 import { RowList } from '@shared/ui/row-list'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const { common, grid } = CALENDAR_MESSAGES
 
@@ -62,7 +63,7 @@ export const DayDrawer: FC = () => {
                 <DrawerHeader>
                     <DrawerTitle>{formatDateOnly(date)}</DrawerTitle>
                 </DrawerHeader>
-                <div className='min-h-0 flex-1 overflow-y-auto'>
+                <ScrollFrame className='flex-1'>
                     {dayEvents.length > 0 ? (
                         <RowList label={formatDateOnly(date)} hasClosingLine={false}>
                             {dayEvents.map((event) => {
@@ -71,7 +72,7 @@ export const DayDrawer: FC = () => {
                                     <ListRow
                                         key={event.occurrenceId}
                                         title={event.title}
-                                        leading={<ColorSwatch className={resolveGroupColor(event.color ?? group?.color)} />}
+                                        leading={<ColorSwatch className={getEventColor(event, groups)} />}
                                         trailing={group?.name}
                                         isWrapped
                                         onClick={() => handleEventClick(event)}
@@ -82,7 +83,7 @@ export const DayDrawer: FC = () => {
                     ) : (
                         <EmptyState title={grid.noEvents} size='section' />
                     )}
-                </div>
+                </ScrollFrame>
             </DrawerContent>
         </Drawer>
     )

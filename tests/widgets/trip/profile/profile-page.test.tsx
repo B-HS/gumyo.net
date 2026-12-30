@@ -6,6 +6,7 @@ import { isValidElement, type ReactElement } from 'react'
 import type { PostPage } from '@entities/trip/community/community.type'
 import type { PublicProfile } from '@entities/trip/profile/profile.type'
 import type { PublicTripCardPage } from '@entities/trip/trip/trip.type'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import ko from '@shared/trip/messages/ko.json'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
@@ -99,7 +100,7 @@ describe('ProfilePage', () => {
         readProfilePosts.mockResolvedValueOnce({ data: [HUB_POST], pagination: { page: 2, limit: 20, total: 45, totalPages: 3 } })
         await renderPage({ page: 2 })
 
-        expect(getHref(ko.community.pagination.next)).toBe('/u/hyun.seok?tab=posts&page=3')
+        expect(getHref(PAGE_NAV_TEXT.ko.next)).toBe('/u/hyun.seok?tab=posts&page=3')
         expect(screen.getByText('전체 45건')).toBeDefined()
     })
 

@@ -8,7 +8,6 @@ const FAILURE_KEY = {
     RATE_LIMITED: 'auth.errors.RATE_LIMITED',
     SERVER: 'auth.errors.SERVICE_UNAVAILABLE',
     UNKNOWN: 'auth.errors.fallback',
-    UNKNOWN_SOCIAL: 'auth.errors.SOCIAL_ERROR',
 } as const
 
 const KEY_BY_CODE = new Map(
@@ -47,20 +46,8 @@ const KEY_BY_CODE = new Map(
     } as const),
 )
 
-const KEY_BY_SOCIAL_CODE = new Map(
-    Object.entries({
-        account_not_linked: 'auth.errors.SOCIAL_ACCOUNT_NOT_LINKED',
-        unable_to_link_account: 'auth.errors.SOCIAL_ACCOUNT_NOT_LINKED',
-        account_already_linked_to_different_user: 'auth.errors.SOCIAL_ACCOUNT_NOT_LINKED',
-        email_does_not_match: 'auth.errors.SOCIAL_ACCOUNT_NOT_LINKED',
-        access_denied: 'auth.errors.SOCIAL_CANCELLED',
-        email_not_found: 'auth.errors.SOCIAL_EMAIL_MISSING',
-        email_not_verified: 'auth.errors.SOCIAL_EMAIL_MISSING',
-    } as const),
-)
-
-/** Every message key that `getAuthErrorKey` and `getSocialAuthErrorKey` can return. A site that uses them needs all of these in its messages. */
-export const AUTH_ERROR_KEYS = [...new Set([...Object.values(FAILURE_KEY), ...KEY_BY_CODE.values(), ...KEY_BY_SOCIAL_CODE.values()])]
+/** Every message key that `getAuthErrorKey` can return. A site that uses it needs all of these in its messages. */
+export const AUTH_ERROR_KEYS = [...new Set([...Object.values(FAILURE_KEY), ...KEY_BY_CODE.values()])]
 
 /**
  * Picks the message key for a failed auth request. A known code wins over a 5xx status, because a failed consent save sends both.
@@ -73,8 +60,3 @@ export const getAuthErrorKey = (failure: AuthFailure) => {
 
     return KEY_BY_CODE.get(code) ?? (status >= HTTP_STATUS.INTERNAL_SERVER_ERROR ? FAILURE_KEY.SERVER : FAILURE_KEY.UNKNOWN)
 }
-
-/**
- * Picks the message key for the `error` value that a social sign-in adds to the address when it returns.
- */
-export const getSocialAuthErrorKey = (code: string) => KEY_BY_SOCIAL_CODE.get(code) ?? FAILURE_KEY.UNKNOWN_SOCIAL

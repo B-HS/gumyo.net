@@ -12,6 +12,7 @@ import { useStructureCommands } from '@features/memo/database/use-structure-comm
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { SwatchSelect } from '@shared/ui/swatch-select'
 import { SwitchField } from '@shared/ui/switch-field'
@@ -77,7 +78,7 @@ const ChartStyleForm: FC<ChartStyleDialogProps & { firstRef: RefObject<HTMLSelec
 
     return (
         <DialogForm submitLabel={t('smartFolderSubmit')} cancelLabel={t('cancel')} canSubmit={!isUpsideDown} onSubmit={handleSubmit}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 {draft.type === 'number' ? null : (
                     <FormField label={t('chart.height')} htmlFor={`${id}-height`}>
                         <OptionSelect
@@ -226,7 +227,7 @@ const ChartStyleForm: FC<ChartStyleDialogProps & { firstRef: RefObject<HTMLSelec
                         ) : null}
                     </section>
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

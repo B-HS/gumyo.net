@@ -8,6 +8,7 @@ import { SITE_LINK_SECTIONS, siteLinkIconSchema, type SiteLinkSection } from '@e
 import { EditorSection } from '@features/gumyo/editor-detail/editor-section'
 import { SiteLinkIconSelect } from '@features/site-settings-form/site-link-icon-select.client'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { OptionSelect } from '@shared/ui/option-select'
 import { SwitchField } from '@shared/ui/switch-field'
 import type { SiteLinkFormInput, SiteLinkFormOutput } from '@widgets/gumyo/site-link-detail/site-link-form.schema'
@@ -39,10 +40,6 @@ export const SiteLinkFields: FC<SiteLinkFieldsProps> = ({ control, isLocked, isR
     const isHide = useController({ control, name: 'isHide' })
 
     const isBlocked = isLocked || isReadOnly
-    const getErrorProps = (name: string, error: string | undefined) => ({
-        'aria-invalid': error ? true : undefined,
-        'aria-describedby': error ? `${id}-${name}-error` : undefined,
-    })
 
     const handleSectionChange = (nextSection: string) => {
         sectionField.onChange(nextSection)
@@ -60,8 +57,7 @@ export const SiteLinkFields: FC<SiteLinkFieldsProps> = ({ control, isLocked, isR
                 <FormField label='이름' htmlFor={`${id}-label`} error={labelError}>
                     <Input
                         {...label.field}
-                        {...getErrorProps('label', labelError)}
-                        id={`${id}-label`}
+                        {...getFormControlProps({ id: `${id}-label`, error: labelError })}
                         readOnly={isLocked}
                         disabled={isReadOnly}
                         autoComplete='off'
@@ -70,8 +66,7 @@ export const SiteLinkFields: FC<SiteLinkFieldsProps> = ({ control, isLocked, isR
                 <FormField label='주소' htmlFor={`${id}-href`} error={hrefError}>
                     <Input
                         {...href.field}
-                        {...getErrorProps('href', hrefError)}
-                        id={`${id}-href`}
+                        {...getFormControlProps({ id: `${id}-href`, error: hrefError })}
                         type='url'
                         inputMode='url'
                         spellCheck={false}
@@ -88,7 +83,7 @@ export const SiteLinkFields: FC<SiteLinkFieldsProps> = ({ control, isLocked, isR
                     </FieldLabel>
                     <div className='flex min-w-0'>
                         <SiteLinkIconSelect
-                            {...getErrorProps('icon', iconError)}
+                            {...getFormControlProps({ id: `${id}-icon`, error: iconError })}
                             ref={iconRef}
                             value={siteLinkIconSchema.safeParse(iconField.value).data ?? null}
                             label='아이콘'

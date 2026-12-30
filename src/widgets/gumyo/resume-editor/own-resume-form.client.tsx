@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { Download, FileWarning, RotateCw, Upload } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FC, type SubmitEvent, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -18,22 +18,22 @@ import type { JsonIssue } from '@features/gumyo/json-editor/json-issue'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.constant'
 import { ShownOnSiteBadge } from '@features/gumyo/resume-label/shown-on-site-badge'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
-import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
-import { formatKstTime } from '@shared/lib/date'
+import { useSaveShortcut } from '@shared/hooks/use-save-shortcut'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { downloadBlob } from '@shared/lib/download-blob'
 import { formatFileSize } from '@shared/lib/format-file-size'
-import { ActionAlert } from '@shared/ui/action-alert'
-import { BusyButton } from '@shared/ui/busy-button'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
+import { ConflictNotice } from '@shared/ui/conflict-notice'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FactList } from '@shared/ui/fact-list'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
@@ -42,7 +42,7 @@ import {
     checkResumeContent,
     countTextBytes,
     isSameContent,
-    readRefusedFields,
+    readRefusedResumeFields,
     type ResumeBase,
     resumeFormSchema,
     type ResumeFormValues,
@@ -51,12 +51,12 @@ import {
 } from '@widgets/gumyo/resume-editor/resume-form.schema'
 import { ResumeJsonPanel } from '@widgets/gumyo/resume-editor/resume-json-panel.client'
 import { SiteChangeDialog } from '@widgets/gumyo/resume-editor/site-change-dialog.client'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 type OwnResumeFormProps = { resume: OwnResume; listHref: string; isSiteOwner: boolean }
 type SaveInput = { changes: ResumeUpdateInput; savedBase: Omit<ResumeBase, 'revision'> }
 type SaveProblem = 'conflict' | 'failed'
 
-const SAVE_KEY = 's'
 const JSON_MIME_TYPE = 'application/json'
 const NO_ISSUES: readonly JsonIssue[] = []
 
@@ -64,6 +64,13 @@ const downloadJson = (title: string, json: string) => downloadBlob(new Blob([jso
 
 const isFormEqual = (first: ResumeFormValues, second: ResumeFormValues) =>
     first.title === second.title && first.isPublic === second.isPublic && first.json === second.json
+
+const CONFLICT_LABELS = {
+    title: '다른 곳에서 먼저 고쳤습니다',
+    description: '다시 불러오면 지금 입력한 내용이 사라집니다. 덮어쓰면 다른 곳에서 고친 내용이 사라집니다.',
+    reload: '다시 불러오기',
+    overwrite: '내 내용으로 덮어쓰기',
+}
 
 /**
  * Edits one resume of the visitor. Only what changed is sent, because the hub counts content that arrives as an update.
@@ -82,7 +89,6 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
     const formId = useId()
-    const conflictTitleId = useId()
     const router = useRouter()
     const queryClient = useQueryClient()
     const { control, handleSubmit, reset, setError, setFocus } = useForm<ResumeFormValues>({
@@ -108,12 +114,12 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
     }
 
     const save = useConsoleMutation({
-        mutationFn: async ({ changes }: SaveInput) => unwrapActionResult(await runServerAction(() => updateResumeAction(id, changes))),
+        mutationFn: ({ changes }: SaveInput) => callServerAction(() => updateResumeAction(id, changes)),
         invalidate: [CONSOLE_QUERY_KEY.RESUMES.ALL],
         successMessage: '저장했습니다.',
         onSuccess: ({ revision }, { savedBase }) => {
             applyBase({ ...savedBase, revision })
-            setSavedTime(formatKstTime(new Date().toISOString()))
+            setSavedTime(getCurrentKstTime())
         },
     })
     const reload = useConsoleMutation({
@@ -126,7 +132,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
         },
     })
     const remove = useConsoleMutation({
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => deleteResumeAction(id, type))),
+        mutationFn: () => callServerAction(() => deleteResumeAction(id, type)),
         successMessage: '이력서를 삭제했습니다.',
         toErrorMessage: (error) => getConsoleErrorMessage(error, '이력서를 삭제하지 못했습니다.'),
         onSuccess: () => {
@@ -149,7 +155,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
             return
         }
 
-        const refused = readRefusedFields(error)
+        const refused = readRefusedResumeFields(error)
         setRefusedIssues(refused.issues)
         setProblem('failed')
         if (refused.titleError) setError('title', { message: refused.titleError }, { shouldFocus: true })
@@ -185,31 +191,12 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
         if (waitingInput) send(waitingInput)
     }
 
-    const handleDelete = async () => {
-        try {
-            await remove.mutateAsync()
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleDelete = () => hasSucceeded(remove.mutateAsync())
 
-    const getStatus = (): SaveStatus => {
-        if (save.isPending) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (isContentBlocked || errors.title) return 'invalid'
-        return problem ?? 'dirty'
-    }
+    const isInvalid = isContentBlocked || Boolean(errors.title)
+    const status = getSaveStatus({ isSaving: save.isPending, isDirty, isInvalid, problem: isInvalid ? null : problem, hasSaved: Boolean(savedTime) })
 
-    useKeyboardShortcut([
-        {
-            key: SAVE_KEY,
-            hasModifier: true,
-            isAllowedInEditable: true,
-            isIgnoredInOverlay: true,
-            onTrigger: () => formRef.current?.requestSubmit(),
-        },
-    ])
+    useSaveShortcut(() => formRef.current?.requestSubmit())
 
     return (
         <EditorLayout
@@ -249,7 +236,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
             }
             saveBar={
                 <SaveBar
-                    status={getStatus()}
+                    status={status}
                     labels={SAVE_BAR_LABELS}
                     savedTime={savedTime}
                     formId={formId}
@@ -260,42 +247,15 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
                 />
             }>
             {problem === 'conflict' ? (
-                <div
+                <ConflictNotice
                     ref={conflictRef}
-                    role='group'
-                    aria-labelledby={conflictTitleId}
-                    tabIndex={-1}
-                    className='shrink-0 border-b border-border bg-background p-3.5 outline-none'>
-                    <ActionAlert
-                        variant='destructive'
-                        icon={<FileWarning />}
-                        title='다른 곳에서 먼저 고쳤습니다'
-                        titleId={conflictTitleId}
-                        description='다시 불러오면 지금 입력한 내용이 사라집니다. 덮어쓰면 다른 곳에서 고친 내용이 사라집니다.'
-                        actions={
-                            <>
-                                <BusyButton
-                                    type='button'
-                                    variant='outline'
-                                    icon={<RotateCw aria-hidden='true' />}
-                                    isBusy={reload.isPending}
-                                    disabled={save.isPending}
-                                    onClick={() => reload.mutate()}>
-                                    다시 불러오기
-                                </BusyButton>
-                                <BusyButton
-                                    type='button'
-                                    variant='destructive'
-                                    icon={<Upload aria-hidden='true' />}
-                                    isBusy={save.isPending}
-                                    disabled={reload.isPending || isContentBlocked || !isDirty}
-                                    onClick={() => void submit(true)}>
-                                    내 내용으로 덮어쓰기
-                                </BusyButton>
-                            </>
-                        }
-                    />
-                </div>
+                    labels={CONFLICT_LABELS}
+                    isReloading={reload.isPending}
+                    isSaving={save.isPending}
+                    isOverwriteBlocked={isContentBlocked || !isDirty}
+                    onReload={() => reload.mutate()}
+                    onOverwrite={() => void submit(true)}
+                />
             ) : null}
             <form
                 ref={formRef}

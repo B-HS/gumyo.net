@@ -8,7 +8,9 @@ import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { TripGlobeProps } from '@features/trip/globe/trip-globe'
 
 const createLazyGlobe = (variant: GlobeVariant) => {
-    const GlobePlaceholder = () => <Skeleton className={cn('w-full rounded-md', GLOBE_VARIANT_CONFIG[variant].heightClassName)} />
+    const GlobePlaceholder = () => (
+        <Skeleton className={cn('w-full rounded-[var(--sp-radius-control)]', GLOBE_VARIANT_CONFIG[variant].heightClassName)} />
+    )
     return dynamic(() => import('@features/trip/globe/trip-globe').then((module) => module.TripGlobe), { ssr: false, loading: GlobePlaceholder })
 }
 

@@ -19,7 +19,9 @@ import type { PublicHeading } from '@features/memo/public-body/list-headings'
 import { PublicInline } from '@features/memo/public-body/public-inline'
 import { readNumber, readPlainText, readText } from '@features/memo/public-body/read-attributes'
 import { formatLinkHost } from '@shared/lib/format-link-host'
+import { clamp } from '@shared/lib/math'
 import { createPublicFileUrl, createPublicHref } from '@shared/memo/lib/public-address'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type PublicBodyLabels = {
     /** Of a memo or a file without a name. */
@@ -135,11 +137,13 @@ const PublicCode: FC<BlockProps> = ({ node }) => {
             {readCodeLanguage(language) === GRAPH ? <GraphView code={code} /> : null}
             {readCodeLanguage(language) === MERMAID ? <DiagramView code={code} /> : null}
             {[GRAPH, MERMAID].some((drawn) => drawn === readCodeLanguage(language)) ? null : (
-                <pre className={cn(node.attrs?.isWrapped === true && 'is-wrapped')}>
-                    <code>
-                        <CodeView code={code} language={language} />
-                    </code>
-                </pre>
+                <ScrollFrame orientation='horizontal'>
+                    <pre className={node.attrs?.isWrapped === true ? 'is-wrapped' : 'w-max min-w-full'}>
+                        <code>
+                            <CodeView code={code} language={language} />
+                        </code>
+                    </pre>
+                </ScrollFrame>
             )}
             {caption === null ? null : <figcaption className={cn(CAPTION_CLASS, 'border-t border-border px-3 py-1.5')}>{caption}</figcaption>}
         </figure>
@@ -176,7 +180,7 @@ const Block: FC<BlockProps> = (props) => {
         case 'paragraph':
             return <p {...style}>{content.length === 0 ? <br /> : inline}</p>
         case 'heading': {
-            const level = Math.min(Math.max(readNumber(node, 'level') ?? 1, 1), HEADING_TAGS.length)
+            const level = clamp(readNumber(node, 'level') ?? 1, 1, HEADING_TAGS.length)
             const Tag = HEADING_TAGS[level - 1] ?? 'h2'
             return (
                 <div className='memo-heading' data-level={level} {...style}>
@@ -241,11 +245,11 @@ const Block: FC<BlockProps> = (props) => {
             return <hr />
         case 'table':
             return (
-                <div className='tableWrapper'>
+                <ScrollFrame orientation='horizontal' contentClassName='py-1'>
                     <table>
                         <tbody>{blocks}</tbody>
                     </table>
-                </div>
+                </ScrollFrame>
             )
         case 'tableRow':
             return <tr>{blocks}</tr>
@@ -287,9 +291,9 @@ const Block: FC<BlockProps> = (props) => {
             )
         case 'blockMath':
             return (
-                <div className='overflow-x-auto px-3 py-2 text-center'>
+                <ScrollFrame orientation='horizontal' contentClassName='px-3 py-2 text-center'>
                     <MathView latex={readText(node, 'latex') ?? ''} isBlock />
-                </div>
+                </ScrollFrame>
             )
         case 'map': {
             const place = readMapPlace(node.attrs ?? {})

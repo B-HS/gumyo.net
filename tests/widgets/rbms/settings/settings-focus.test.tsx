@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import type { ComponentProps, FC, ReactElement } from 'react'
 import type { AiCredential } from '@entities/rbms/ai/ai.schema'
 import type { SessionUser } from '@entities/rbms/auth/auth.schema'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/rbms/messages/ko.json'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -103,7 +104,7 @@ test('동기화 내용을 닫으면 연 버튼으로 간다', async () => {
     renderWithQuery(<SyncBlobPanel playerId='hong' />)
     const button = await screen.findByRole('button', { name: syncBlobPanel.view })
     press(button)
-    press(await screen.findByRole('button', { name: syncBlobPanel.close }))
+    press(await screen.findByRole('button', { name: common.close }))
 
     await expectFocus(() => button)
 })

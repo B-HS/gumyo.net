@@ -132,7 +132,7 @@ test('해결하지 못하면 행과 고른 것이 남는다', async () => {
     createHub({ changeError: true })
     renderList()
 
-    fireEvent.click(await screen.findByRole('checkbox', { name: '이 쪽의 모든 항목 고르기' }))
+    fireEvent.click(await screen.findByRole('checkbox', { name: '이 페이지의 모든 항목 고르기' }))
     fireEvent.click(screen.getByRole('button', { name: '3개 해결 표시' }))
     await waitFor(() => expect(showError).toHaveBeenCalledWith('권한이 없습니다.'))
     expect(screen.getByRole('button', { name: '3개 해결 표시' })).toBeTruthy()

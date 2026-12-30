@@ -3,7 +3,7 @@
 
 import { type PropsWithChildren, type SubmitEvent, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { type FieldValues, useFormState, type UseFormReturn } from 'react-hook-form'
+import { type FieldValues, FormProvider, useFormState, type UseFormReturn } from 'react-hook-form'
 import type { SaveResult } from '@features/trip/form/save-changed-forms'
 import { useFormScope } from '@features/trip/form/use-save-scope'
 import { isApiError } from '@shared/api/api-error'
@@ -29,7 +29,7 @@ const toFailedResult = (error: unknown): SaveResult => {
 }
 
 /**
- * Form that registers itself in the surrounding `FormScope`, which draws the save button. Enter saves only this form.
+ * Form that registers itself in the surrounding `FormScope`, which draws the save button, and hands itself to the fields inside. Enter saves only this form.
  * The fields are `inert` while they are being saved, so that nothing typed in between is overwritten by the saved values.
  */
 export const TripForm = <TInput extends FieldValues, TValues>({
@@ -105,15 +105,17 @@ export const TripForm = <TInput extends FieldValues, TValues>({
     useEffect(() => () => unregisterForm(id), [id])
 
     return (
-        <form
-            ref={formRef}
-            id={id}
-            noValidate
-            inert={isSaving}
-            className='flex min-w-0 flex-col border-b border-border last-of-type:border-b-0'
-            onSubmit={handleSubmit}>
-            <button type='submit' hidden />
-            {children}
-        </form>
+        <FormProvider {...form}>
+            <form
+                ref={formRef}
+                id={id}
+                noValidate
+                inert={isSaving}
+                className='flex min-w-0 flex-col border-b border-border last-of-type:border-b-0'
+                onSubmit={handleSubmit}>
+                <button type='submit' hidden />
+                {children}
+            </form>
+        </FormProvider>
     )
 }

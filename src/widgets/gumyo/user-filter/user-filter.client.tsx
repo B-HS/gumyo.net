@@ -1,12 +1,11 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
-import { type FC, useState } from 'react'
+import { type FC } from 'react'
 import { userListQueryOptions } from '@entities/gumyo/user/user.query'
 import type { ListCondition } from '@features/gumyo/list-toolbar/list-toolbar'
 import { SearchPicker } from '@features/gumyo/search-picker/search-picker.client'
+import { useRemoteSearch } from '@features/gumyo/search-picker/use-remote-search'
 import { createListHref, type ListAddress } from '@shared/gumyo/lib/list-query'
-import { useDebounce } from '@shared/hooks/use-debounce'
 import { useSearchNavigation } from '@shared/hooks/use-search-navigation'
 
 export type UserFilterProps = ListAddress & {
@@ -16,7 +15,6 @@ export type UserFilterProps = ListAddress & {
     canListUsers: boolean
 }
 
-const SEARCH_DELAY_MS = 300
 const USER_LIMIT = 20
 const LABELS = {
     placeholder: '모든 사용자',
@@ -28,23 +26,15 @@ const LABELS = {
 
 /** Narrows a list to one user, who is found by email or name. Only `userId` goes into the address. */
 export const UserFilter: FC<UserFilterProps> = ({ pathname, query, condition, canListUsers }) => {
-    const [search, setSearch] = useState<string | null>(null)
-
-    const debouncedSearch = useDebounce(search, SEARCH_DELAY_MS)
     const { navigate } = useSearchNavigation()
-    const { data, isPending, isError, refetch } = useQuery({
-        ...userListQueryOptions({ q: search === null || search === '' ? undefined : search, sort: 'email', order: 'asc', limit: USER_LIMIT }),
-        enabled: canListUsers && search !== null && (search === '' || search === debouncedSearch),
+    const { data, ...searchProps } = useRemoteSearch({
+        createOptions: (text) => userListQueryOptions({ q: text || undefined, sort: 'email', order: 'asc', limit: USER_LIMIT }),
+        isEnabled: canListUsers,
     })
 
     if (!canListUsers) return null
 
     const userId = query.userId?.toString()
-
-    const handleSearch = (nextSearch: string) => {
-        setSearch(nextSearch)
-        if (isError && nextSearch === search) void refetch()
-    }
 
     return (
         <SearchPicker
@@ -52,9 +42,7 @@ export const UserFilter: FC<UserFilterProps> = ({ pathname, query, condition, ca
             options={data?.data.map(({ id, email }) => ({ value: id, label: email })) ?? []}
             selected={userId === undefined || condition === null ? null : { value: userId, label: condition.value }}
             labels={LABELS}
-            isSearching={isPending}
-            hasFailed={isError}
-            onSearch={handleSearch}
+            {...searchProps}
             onSelect={(nextUserId) => navigate(createListHref(pathname, query, { userId: nextUserId }))}
         />
     )

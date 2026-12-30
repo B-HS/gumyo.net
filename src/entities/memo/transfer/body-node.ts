@@ -1,5 +1,6 @@
 import * as Y from 'yjs'
 import { BODY_FIELD } from '@entities/memo/body/body-document'
+import { readText } from '@shared/memo/lib/read-text'
 
 export type BodyMark = { type: string; href?: string }
 
@@ -19,16 +20,13 @@ export const TEXT_NODE = 'text'
 
 export const createText = (text: string, marks: readonly BodyMark[] = []): BodyNode => ({ type: TEXT_NODE, text, marks })
 
-export const readTextAttribute = ({ attrs }: BodyNode, name: string) => {
-    const value = attrs?.[name]
-    return typeof value === 'string' ? value : ''
-}
+export const readTextAttribute = ({ attrs }: BodyNode, name: string) => readText(attrs?.[name])
 
 const readHref = (value: unknown) =>
     typeof value === 'object' && value !== null && 'href' in value && typeof value.href === 'string' ? value.href : undefined
 
 /** The same order as in the hub, so that a mark that goes on stays around the others. */
-const MARK_ORDER = ['link', 'bold', 'italic', 'strike', 'underline', 'highlight', 'code']
+export const MARK_ORDER = ['link', 'bold', 'italic', 'strike', 'underline', 'highlight', 'code']
 
 const readMarks = (attributes: TextPart['attributes'] = {}): readonly BodyMark[] =>
     MARK_ORDER.filter((name) => (attributes[name] ?? null) !== null).map((type) =>

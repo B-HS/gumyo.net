@@ -21,7 +21,6 @@ import {
 } from '@shared/trip/constants/route'
 import { setMotionPreference, useReducedMotionPreference } from '@shared/trip/hooks/use-motion-preference'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { requestLeave } from '@shared/ui/request-leave'
 
 export type TripAccountUser = { name: string; email: string; username?: string | null; image?: string | null; role?: string | null }
 
@@ -52,7 +51,7 @@ export const TripAccountMenu: FC<TripAccountMenuProps> = ({ user, isAiEnabled = 
 
     const { name, email, username, image, role } = user
     const links = [
-        { href: HOME_PATH, label: t('common.actions.home'), icon: House, isVisible: true },
+        { href: HOME_PATH, label: t('ui.home'), icon: House, isVisible: true },
         { href: `/u/${username}`, label: t('common.userMenu.profile'), icon: User, isVisible: Boolean(username) },
         { href: PROFILE_SETTINGS_PATH, label: t('common.userMenu.profileSettings'), icon: Settings, isVisible: true },
         { href: AI_SETTINGS_PATH, label: t('common.userMenu.aiSettings'), icon: Bot, isVisible: isAiEnabled },
@@ -67,7 +66,7 @@ export const TripAccountMenu: FC<TripAccountMenuProps> = ({ user, isAiEnabled = 
             labels={{ trigger: `${t('common.userMenu.accountMenu')}, {name}`, signOut: t('common.userMenu.signOut') }}
             isCollapsed={sidebar?.isCollapsed}
             isSigningOut={isPending}
-            onSignOut={() => requestLeave(signOut)}>
+            onSignOut={signOut}>
             {links.map(({ href, label, icon: Icon }) => (
                 <DropdownMenuItem key={href} asChild>
                     <Link href={href}>

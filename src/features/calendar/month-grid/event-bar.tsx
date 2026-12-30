@@ -2,12 +2,12 @@
 
 import type { FC, MouseEvent } from 'react'
 import { useDraggable } from '@dnd-kit/core'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
 import { EventMenu } from '@features/calendar/event-menu/event-menu'
 import { EventResizeHandle } from '@features/calendar/month-grid/event-resize-handle'
 import { COLUMN_WIDTH_PERCENT, EVENT_GAP_PX, EVENT_HEIGHT_PX, EVENT_TINT_OPACITY_CLASS } from '@features/calendar/month-grid/month-grid.constant'
 import type { EventDragData, EventLayout } from '@features/calendar/month-grid/month-grid.type'
-import { getOccurrenceColor } from '@features/calendar/month-grid/occurrence-color'
 import { cn } from '@sharpening/core/lib/cn'
 
 type EventBarProps = { layout: EventLayout; weekIndex: number }
@@ -23,7 +23,7 @@ export const EventBar: FC<EventBarProps> = ({ layout: { event, startCol, span, l
         attributes: { roleDescription: BAR_ROLE_DESCRIPTION },
     })
     const { occurrenceId, title, startDate, endDate, startTime, isAllDay } = event
-    const color = getOccurrenceColor(event, groups)
+    const color = getEventColor(event, groups)
 
     const handleMouseDown = ({ button }: MouseEvent) => {
         if (button === PRIMARY_BUTTON) selectOccurrence(event)

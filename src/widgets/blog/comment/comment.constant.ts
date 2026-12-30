@@ -1,6 +1,6 @@
 import { COMMENT_MAX_LENGTH } from '@entities/post-comment/post-comment.schema'
 import type { CommentFormProps } from '@features/comment/comment-form'
-import { getErrorMessage, RETRY_LATER_ERROR_MESSAGE } from '@shared/api/api-error'
+import { getErrorMessage, COMMON_ERROR_MESSAGE } from '@shared/api/api-error'
 import { formatCount } from '@shared/ui/format-count'
 
 export const COMMENT_SECTION_ID = 'comments'
@@ -30,14 +30,12 @@ export const COMMENT_EDIT_FORM_LABELS = {
 
 const ERROR_FALLBACK = '댓글을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요'
 const ERROR_MESSAGE = {
-    ...RETRY_LATER_ERROR_MESSAGE,
-    UNAUTHORIZED: '로그인이 풀렸습니다. 다시 로그인해 주세요',
+    ...COMMON_ERROR_MESSAGE,
     FORBIDDEN: '댓글이 닫힌 글입니다',
     BLOG_POST_NOT_FOUND: '댓글을 쓸 수 없는 글입니다',
     BLOG_COMMENT_NOT_FOUND: '이미 삭제되었거나 고칠 수 없는 댓글입니다',
     VALIDATION_ERROR: `댓글은 1자 이상 ${formatCount(COMMENT_MAX_LENGTH)}자 이하로 써 주세요`,
     INTERNAL_ERROR: ERROR_FALLBACK,
-    NETWORK: '서버에 연결하지 못했습니다. 네트워크를 확인해 주세요',
 } as const
 
 export const toCommentErrorMessage = (error: Error) => getErrorMessage(error, ERROR_MESSAGE, ERROR_FALLBACK)

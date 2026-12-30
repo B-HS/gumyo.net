@@ -6,6 +6,7 @@ import type { ComponentProps, FC } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { FolderDetail, FolderItem } from '@entities/rbms/folder/folder.schema'
 import type { TableSnapshot } from '@entities/rbms/table-snapshot/table-snapshot.schema'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
 import ko from '@shared/rbms/messages/ko.json'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -241,7 +242,7 @@ test('저장하지 않고 링크로 나가면 묻고, 고친 것이 없으면 �
     fireEvent.click(link)
     expect(screen.getByRole('alertdialog').textContent).toContain('변경 1건(빼기 1)이 사라집니다.')
 
-    press(text.editor.leaveConfirm)
+    press(LEAVE_TEXT.ko.confirm)
     expect(push).toHaveBeenCalledWith('/leaderboards')
     link.remove()
 })

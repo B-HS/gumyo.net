@@ -3,11 +3,12 @@ import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QUERY_KEY } from '@shared/query/query-key'
 import type { SocialLoginPanelProps } from '@widgets/login/social-login-panel'
+import { SOCIAL_LOGIN_TEXT } from '@widgets/login/social-login-text.constant'
 
 type SocialRequest = { provider: string; callbackURL: string; errorCallbackURL: string }
 type RequestOptions = { onError: (context: { response: Response }) => void }
 type AuthAnswer = { data?: { url: string }; error: { code?: string; status: number; message?: string } | null }
-type PanelOverrides = Partial<Pick<SocialLoginPanelProps, 'user' | 'backPath' | 'errorMessage' | 'failedProvider' | 'getRefusalMessage'>>
+type PanelOverrides = Partial<Pick<SocialLoginPanelProps, 'user' | 'backPath' | 'errorMessage' | 'failedProvider' | 'locale'>>
 
 const requestSocial = mock<(request: SocialRequest, options: RequestOptions) => Promise<AuthAnswer>>()
 const requestSignOut = mock<() => Promise<AuthAnswer>>()
@@ -20,39 +21,23 @@ const { SocialLoginPanel } = await import('@widgets/login/social-login-panel')
 
 notifyManager.setScheduler(queueMicrotask)
 
-const LABELS = {
-    eyebrow: 'AUTH',
-    accountLabel: 'GitHub, Google 계정',
-    title: '로그인',
-    description: '로그인하여 시작하세요.',
-    providers: { github: 'GitHub로 계속하기', google: 'Google로 계속하기' },
-    pending: '이동하는 중',
-    signInFailed: '로그인하지 못했습니다',
-    networkFailed: '서버에 연결하지 못했습니다.',
-    tryAgainLater: '잠시 뒤 다시 시도해 주세요.',
-    retry: '다시 시도',
-    signedIn: '{name} 님으로 로그인되어 있습니다',
-    signedInHint: '돌아가거나 로그아웃할 수 있습니다.',
-    back: '돌아가기',
-    signOut: '로그아웃',
-    signingOut: '로그아웃하는 중',
-    signOutFailed: '로그아웃하지 못했습니다',
-}
+const LABELS = SOCIAL_LOGIN_TEXT.ko
 const RETURN_ERROR = 'Google 인증을 마치지 못했습니다.'
 const NEXT_PATH = '/calendar?view=month'
 const USER = { name: '김하늘' }
-const SIGNED_IN_ALERT = `김하늘 님으로 로그인되어 있습니다${LABELS.signedInHint}`
+const SIGNED_IN_ALERT = `김하늘 계정으로 로그인되어 있습니다${LABELS.signedInHint}`
 const OK: AuthAnswer = { data: { url: 'https://provider.example/authorize' }, error: null }
 
 const renderPanel = (props: PanelOverrides = {}, queryClient = new QueryClient()) =>
     render(
         <QueryClientProvider client={queryClient}>
             <SocialLoginPanel
+                locale='ko'
                 user={null}
                 nextPath={NEXT_PATH}
                 providers={['github', 'google']}
                 errorMessage={null}
-                labels={LABELS}
+                description='로그인하여 시작하세요.'
                 featureTitle='주요 기능'
                 features={[]}
                 {...props}
@@ -129,9 +114,9 @@ describe('로그인하기 전', () => {
         })
 
     test.each([
-        [429, undefined, '요청이 많습니다. 37초 뒤 다시 시도하세요.'],
-        [503, undefined, '지금은 사용할 수 없습니다. 37초 뒤 다시 시도하세요.'],
-        [502, undefined, '지금은 사용할 수 없습니다. 잠시 뒤 다시 시도하세요.'],
+        [429, undefined, '요청이 많습니다. 37초 뒤 다시 시도해 주세요.'],
+        [503, undefined, '지금은 사용할 수 없습니다. 37초 뒤 다시 시도해 주세요.'],
+        [502, undefined, '지금은 사용할 수 없습니다. 잠시 뒤 다시 시도해 주세요.'],
         [503, 'SERVICE_NOT_CONFIGURED', LABELS.tryAgainLater],
     ])('%p %p 로 거절되면 이유와 기다릴 시간을 알린다', async (status, code, message) => {
         renderPanel()
@@ -141,12 +126,21 @@ describe('로그인하기 전', () => {
         expect(readAlerts()).toEqual([`${LABELS.signInFailed}${message}${LABELS.retry}`])
     })
 
-    test('사이트가 문구를 넘기면 그것을 쓴다', async () => {
-        renderPanel({ getRefusalMessage: ({ code, details }) => `${code} ${String(details?.retryAfterSeconds)}` })
-        refuse(429)
-        await press(LABELS.providers.github)
+    test.each([
+        ['en', 429, '37', 'Too many requests. Please try again in 37 seconds.'],
+        ['en', 503, null, 'The service is not available right now. Please try again in a moment.'],
+        ['ja', 429, '37', 'リクエストが多すぎます。37 秒後にもう一度お試しください。'],
+        ['ja', 503, null, '現在ご利用いただけません。しばらくしてからもう一度お試しください。'],
+    ] as const)('%s 화면은 그 언어로 알린다', async (locale, status, wait, message) => {
+        const { providers, signInFailed, retry } = SOCIAL_LOGIN_TEXT[locale]
+        requestSocial.mockImplementationOnce(async (_request, { onError }) => {
+            onError({ response: new Response(null, { status, headers: wait === null ? {} : { 'Retry-After': wait } }) })
+            return { error: { status } }
+        })
+        renderPanel({ locale })
+        await press(providers.github)
 
-        expect(readAlerts()).toEqual([`${LABELS.signInFailed}RATE_LIMITED 37${LABELS.retry}`])
+        expect(readAlerts()).toEqual([`${signInFailed}${message}${retry}`])
     })
 
     test('여기서 누른 로그인이 실패하면 그 제공자로 다시 시도하고, 다시 시도하는 동안에도 안내와 초점이 남는다', async () => {

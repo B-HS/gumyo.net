@@ -9,6 +9,7 @@ import type { DeliveryStatus, WebhookDelivery } from '@entities/memo/webhook/web
 import { useEventName } from '@features/memo/webhook/use-event-name'
 import { formatLocalDateTime } from '@shared/lib/date'
 import { BusyButton } from '@shared/ui/busy-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type DeliveryRowProps = { delivery: WebhookDelivery; onSendAgain: () => Promise<unknown> }
 
@@ -67,11 +68,11 @@ export const DeliveryRow: FC<DeliveryRowProps> = ({ delivery, onSendAgain }) => 
                 <div id={id} className='flex flex-col gap-2.5 border-t border-border bg-muted/20 px-3.5 py-3'>
                     <p className='text-2xs leading-4 text-muted-foreground tabular-nums'>{facts.join(' · ')}</p>
                     {failure === null ? null : <p className='font-mono text-2xs leading-4 wrap-anywhere text-destructive'>{failure}</p>}
-                    <pre
-                        aria-label={t('deliveryPayload')}
-                        className='max-h-72 overflow-auto border border-border bg-card px-3 py-2 font-mono text-2xs leading-4'>
-                        {JSON.stringify(payload, null, INDENT)}
-                    </pre>
+                    <ScrollFrame orientation='both' className='max-h-72 border border-border bg-card'>
+                        <pre aria-label={t('deliveryPayload')} className='w-max min-w-full px-3 py-2 font-mono text-2xs leading-4'>
+                            {JSON.stringify(payload, null, INDENT)}
+                        </pre>
+                    </ScrollFrame>
                     <BusyButton
                         variant='outline'
                         isBusy={isSending}

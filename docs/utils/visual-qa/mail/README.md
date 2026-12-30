@@ -23,6 +23,7 @@ NEXT_PUBLIC_HUB_API_URL=http://mail.localhost:3968 HUB_API_URL=http://localhost:
 | 환경변수 | 쓰임 | 기본값 |
 | --- | --- | --- |
 | `MOCK_PORT` | 가짜 API 의 포트 | `3968` |
+| `MOCK_FILLER_COUNT` | Gmail 받은편지함을 채우는 메일의 수. 긴 목록을 볼 때 늘린다. 30통을 넘는 것 가운데 일부는 미리보기가 없어 줄의 높이가 다르다 | `30` |
 | `QA_BASE` | 점검할 앱의 주소 | `http://mail.localhost:3000` |
 | `QA_MOCK` | 가짜 API 의 주소. 앱과 호스트가 같아야 한다 | `http://mail.localhost:3968` |
 | `QA_OUT` | 결과와 그림을 둘 폴더 | 임시 폴더의 `mail-visual-qa` |

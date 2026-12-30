@@ -43,7 +43,7 @@ export const ComposeActionBar: FC<ComposeActionBarProps> = ({ submitLabel, isSub
             <FilePickerInput ref={attachmentInputRef} multiple onSelect={onAttachmentSelect} />
             {onCancel && (
                 <Button type='button' variant='ghost' size='bar' className='border-s border-border' onClick={onCancel}>
-                    {t('common.cancel')}
+                    {t('ui.cancel')}
                 </Button>
             )}
             <Button type='submit' variant='signal' size='bar' className='border-s border-border' disabled={isSubmitDisabled}>

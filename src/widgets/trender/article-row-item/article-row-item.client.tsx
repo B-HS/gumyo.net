@@ -6,7 +6,7 @@ import { useMarkArticleViewed, useMarks } from '@entities/trender/mark/mark.quer
 import { ArticleRow } from '@features/trender/article-row/article-row'
 import { BookmarkToggle } from '@widgets/trender/bookmark-toggle/bookmark-toggle.client'
 
-type ArticleRowItemProps = Pick<ComponentProps<typeof ArticleRow>, 'article' | 'headingTag'> &
+export type ArticleRowItemProps = Pick<ComponentProps<typeof ArticleRow>, 'article' | 'headingTag'> &
     Pick<ComponentProps<typeof BookmarkToggle>, 'isBookmarkedByDefault'> & {
         /** Ids of every article in the same page or section. Rows with the same ids share one request. */
         groupArticleIds: readonly number[]

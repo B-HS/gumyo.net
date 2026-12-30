@@ -2,17 +2,19 @@
 
 import { CalendarX, FilePen, MessageSquareOff, Newspaper, Pin, Send, Undo2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { type FC, useRef, useState } from 'react'
+import { type FC, useState } from 'react'
 import type { AdminPostListItem } from '@entities/post/post-admin.schema'
+import { POST_STATUS_LABEL, POST_STATUS_TONE } from '@entities/post/post-status.constant'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import type { ActionMenuItem } from '@shared/ui/action-menu'
 import { formatCount } from '@shared/ui/format-count'
 import { Timestamp } from '@shared/ui/timestamp'
-import { getPostState, getPostTitle, NO_CATEGORY_LABEL, POST_STATUS_LABEL, POST_STATUS_TONE } from '@widgets/gumyo/post-list/post-label.constant'
+import { getPostState, getPostTitle, NO_CATEGORY_LABEL } from '@widgets/gumyo/post-list/post-label.constant'
 import { getDefaultPostSort, POST_LIST_PATH, type PostListAddress } from '@widgets/gumyo/post-list/post-list-query'
 import { type PostPublishChange, PostPublishDialog } from '@widgets/gumyo/post-list/post-publish-dialog.client'
 import { PostQuickView } from '@widgets/gumyo/post-list/post-quick-view.client'
@@ -41,13 +43,12 @@ const getPublishChange = ({ isPublished, status }: AdminPostListItem): PostPubli
 }
 
 export const PostTable: FC<PostTableProps> = ({ query, posts, totalPages, blogOrigin, canManage }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [quickViewPost, setQuickViewPost] = useState<AdminPostListItem | null>(null)
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
     const [publishTarget, setPublishTarget] = useState<{ post: AdminPostListItem; change: PostPublishChange } | null>(null)
     const [isPublishOpen, setIsPublishOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const router = useRouter()
     const isPastEnd = useLastPage({ page: query.page, totalPages, getHref: (page) => createListHref(POST_LIST_PATH, query, { page }) })
 
@@ -74,12 +75,7 @@ export const PostTable: FC<PostTableProps> = ({ query, posts, totalPages, blogOr
         setIsQuickViewOpen(true)
     }
 
-    const handlePublishCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const menu = contentRef.current?.querySelector<HTMLElement>(`[data-post-menu='${publishTarget?.post.postId}'] button`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(menu ?? table)?.focus()
-    }
+    const handlePublishCloseFocus = (event: Event) => returnFocusToRow(event, publishTarget?.post.postId)
 
     const menuColumn: ResourceTableColumn<AdminPostListItem> = {
         key: 'menu',
@@ -87,7 +83,7 @@ export const PostTable: FC<PostTableProps> = ({ query, posts, totalPages, blogOr
         isPriority: true,
         className: 'w-12 px-0! text-center',
         render: (post) => (
-            <div data-post-menu={post.postId} className='flex h-full items-stretch justify-center'>
+            <div data-row-action={post.postId} className='flex h-full items-stretch justify-center'>
                 <PostAdminMenu
                     postId={post.postId}
                     initialFlags={{ isNotice: post.isNotice, isHide: post.isHide, isComment: post.isComment }}

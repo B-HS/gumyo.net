@@ -5,7 +5,7 @@ import { type Control, useController } from 'react-hook-form'
 import { Input } from '@sharpening/core/components/input'
 import type { MailConnectionFormValues } from '@features/gumyo/mail-account/mail-connection-form.schema'
 import { FormField } from '@shared/ui/form-field'
-import { joinIds } from '@shared/ui/join-ids'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { PasswordInput } from '@shared/ui/password-input'
 
 type MailConnectFieldProps = {
@@ -24,10 +24,8 @@ export const MailConnectField: FC<MailConnectFieldProps> = ({ control, name, lab
     const error = fieldState.error?.message
     const inputProps = {
         ...field,
-        id,
-        'readOnly': isLocked,
-        'aria-invalid': error ? true : undefined,
-        'aria-describedby': joinIds(Boolean(hint) && `${id}-hint`, Boolean(error) && `${id}-error`),
+        ...getFormControlProps({ id, error, hasHint: Boolean(hint) }),
+        readOnly: isLocked,
     }
 
     return (

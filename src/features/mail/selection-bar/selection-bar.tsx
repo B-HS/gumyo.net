@@ -18,9 +18,11 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { getMoveTargets } from '@features/mail/folder-label/folder-label'
 import { MoveMenu } from '@features/mail/move-menu/move-menu'
+import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import { useIsCompact } from '@shared/mail/hooks/use-is-compact'
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/mail/ui/dropdown-menu-sub'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const CELL_CLASS = 'text-foreground'
 const WIDE_CELL_CLASS = 'hidden text-foreground @sm:inline-flex'
@@ -71,12 +73,7 @@ export const SelectionBar: FC<SelectionBarProps> = ({
         return isAllSelected || 'indeterminate'
     }
 
-    const moveItems = moveTargets.map((folder) => (
-        <DropdownMenuItem key={folder.id} onSelect={() => onMove(folder)}>
-            <Folder aria-hidden='true' />
-            <span className='min-w-0 truncate leading-normal'>{folder.name}</span>
-        </DropdownMenuItem>
-    ))
+    const moveItems = <MoveMenuItems targets={moveTargets} onMove={onMove} />
 
     return (
         <div data-slot='selection-bar' className='@container flex h-sub-bar shrink-0 items-stretch border-b border-border bg-background'>
@@ -118,31 +115,35 @@ export const SelectionBar: FC<SelectionBarProps> = ({
                             <Ellipsis aria-hidden='true' />
                         </BarIconButton>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align='end' className='max-h-(--radix-dropdown-menu-content-available-height) w-52 overflow-y-auto'>
-                        <DropdownMenuItem onSelect={onStar}>
-                            <Star aria-hidden='true' />
-                            {t('mail.star')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={onUnstar}>
-                            <Star aria-hidden='true' fill='currentColor' className='text-signal' />
-                            {t('mail.unstar')}
-                        </DropdownMenuItem>
-                        {hasMoveTargets && isCompact ? (
-                            <DropdownMenuGroup>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuLabel>{t('mail.moveToFolder')}</DropdownMenuLabel>
-                                {moveItems}
-                            </DropdownMenuGroup>
-                        ) : null}
-                        {hasMoveTargets && !isCompact ? (
-                            <DropdownMenuSub>
-                                <DropdownMenuSubTrigger>
-                                    <Folder aria-hidden='true' />
-                                    {t('mail.moveToFolder')}
-                                </DropdownMenuSubTrigger>
-                                <DropdownMenuSubContent className='max-h-72 overflow-y-auto'>{moveItems}</DropdownMenuSubContent>
-                            </DropdownMenuSub>
-                        ) : null}
+                    <DropdownMenuContent align='end' className='flex max-h-(--radix-dropdown-menu-content-available-height) w-52 flex-col p-0'>
+                        <ScrollFrame contentClassName='p-1'>
+                            <DropdownMenuItem onSelect={onStar}>
+                                <Star aria-hidden='true' />
+                                {t('mail.star')}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onSelect={onUnstar}>
+                                <Star aria-hidden='true' fill='currentColor' className='text-signal' />
+                                {t('mail.unstar')}
+                            </DropdownMenuItem>
+                            {hasMoveTargets && isCompact ? (
+                                <DropdownMenuGroup>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuLabel>{t('mail.moveToFolder')}</DropdownMenuLabel>
+                                    {moveItems}
+                                </DropdownMenuGroup>
+                            ) : null}
+                            {hasMoveTargets && !isCompact ? (
+                                <DropdownMenuSub>
+                                    <DropdownMenuSubTrigger>
+                                        <Folder aria-hidden='true' />
+                                        {t('mail.moveToFolder')}
+                                    </DropdownMenuSubTrigger>
+                                    <DropdownMenuSubContent className='flex max-h-72 flex-col p-0'>
+                                        <ScrollFrame contentClassName='p-1'>{moveItems}</ScrollFrame>
+                                    </DropdownMenuSubContent>
+                                </DropdownMenuSub>
+                            ) : null}
+                        </ScrollFrame>
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <BarIconButton label={t('common.delete')} disabled={isBusy} onClick={onDelete} className='text-destructive hover:text-destructive'>

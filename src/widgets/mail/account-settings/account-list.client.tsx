@@ -14,6 +14,7 @@ import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { SortableList } from '@shared/mail/ui/sortable-list'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { LoadingRegion } from '@shared/ui/loading-region'
 import { useAccountReorder } from '@widgets/mail/account-reorder/use-account-reorder'
 
 const SKELETON_ROW_COUNT = 2
@@ -70,7 +71,7 @@ export const AccountList: FC<AccountListProps> = ({
     const renderAccounts = () => {
         if (isLoading) {
             return (
-                <div role='status' aria-label={t('common.loading')}>
+                <LoadingRegion label={t('common.loading')}>
                     {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
                         <div key={index} className='flex min-h-14 items-stretch border-b border-border last:border-b-0'>
                             <div className='w-9 shrink-0 border-e border-border' />
@@ -90,7 +91,7 @@ export const AccountList: FC<AccountListProps> = ({
                             </div>
                         </div>
                     ))}
-                </div>
+                </LoadingRegion>
             )
         }
 
@@ -198,7 +199,7 @@ export const AccountList: FC<AccountListProps> = ({
                 onOpenChange={(open) => !open && setDeleteTargetId(null)}
                 title={t('settings.deleteAccountTitle')}
                 description={t('settings.deleteAccountConfirm')}
-                cancelLabel={t('common.cancel')}
+                cancelLabel={t('ui.cancel')}
                 confirmLabel={t('common.delete')}
                 onConfirm={handleConfirmDelete}
             />

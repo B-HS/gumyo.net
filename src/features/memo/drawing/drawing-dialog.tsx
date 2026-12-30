@@ -19,6 +19,7 @@ import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type DrawingDialogProps = {
     /** What to go on with. Read once, when the dialog opens. */
@@ -266,7 +267,7 @@ export const DrawingDialog: FC<DrawingDialogProps> = ({ drawing, photo = null, o
                     </BarIconButton>
                 </DrawingToolBar>
                 <FilePickerInput ref={pictureInputRef} accept={PICTURE_TYPES} onSelect={(files) => void insertPicture(files)} />
-                <div ref={paperRef} className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted/30'>
+                <ScrollFrame viewportRef={paperRef} className='flex-1 bg-muted/30' viewportClassName='overscroll-contain'>
                     <DrawingCanvas
                         label={t('drawingPaper')}
                         items={writing?.index == null ? items : items.toSpliced(writing.index, 1)}
@@ -294,7 +295,7 @@ export const DrawingDialog: FC<DrawingDialogProps> = ({ drawing, photo = null, o
                             />
                         )}
                     </DrawingCanvas>
-                </div>
+                </ScrollFrame>
                 <div className='flex shrink-0 justify-end gap-2 border-t border-border bg-muted/35 p-3'>
                     {photo === null ? (
                         <Button type='button' size='sm' variant='ghost' className='me-auto' onClick={() => setPaperHeight(height + PAPER_STEP)}>

@@ -11,6 +11,7 @@ import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useSetLocale } from '@shared/i18n/use-set-locale'
+import { useThemeLabels } from '@shared/i18n/use-theme-labels'
 import { SETTINGS_PATH } from '@shared/memo/constants/site'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { useMemoSignOut } from '@widgets/memo/memo-app/use-memo-sign-out'
@@ -21,6 +22,7 @@ export const MemoFooter: FC<MemoFooterProps> = ({ user }) => {
     const [isAsking, setIsAsking] = useState(false)
 
     const t = useTranslations()
+    const themeLabels = useThemeLabels()
     const locale = useLocale()
     const setLocale = useSetLocale()
     const { isCollapsed } = useAppSidebar()
@@ -32,12 +34,7 @@ export const MemoFooter: FC<MemoFooterProps> = ({ user }) => {
     return (
         <>
             <SidebarFooter
-                themeLabels={{
-                    system: t('ui.themeSystem'),
-                    light: t('ui.themeLight'),
-                    dark: t('ui.themeDark'),
-                    action: t.raw('ui.themeAction'),
-                }}
+                themeLabels={themeLabels}
                 locale={{ value: locale, label: t.raw('memo.languageLabel'), menuLabel: t('ui.language'), onChange: setLocale }}
                 account={
                     <AccountMenu

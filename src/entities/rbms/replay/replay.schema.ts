@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { chartHashSchema } from '@entities/rbms/chart/chart-ref.schema'
 import { extraSchema, gaugeTypeSchema } from '@entities/rbms/score/score.schema'
 import { countSchema } from '@shared/api/api-envelope'
 
@@ -8,7 +9,7 @@ export const replaySchema = z.object({
     api_version: z.number().int(),
     id: z.string(),
     format: z.string(),
-    chart: z.object({ md5: z.string(), sha256: z.string() }),
+    chart: chartHashSchema,
     score_id: z.string().nullable(),
     mode: z.string(),
     random: z.string(),

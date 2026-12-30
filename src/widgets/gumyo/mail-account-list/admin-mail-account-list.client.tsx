@@ -1,9 +1,9 @@
 'use client'
 
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
 import Link from 'next/link'
-import { type FC, useRef, useState } from 'react'
+import { type FC, useState } from 'react'
 import type { z } from 'zod'
 import { adminMailAccountListQueryOptions, useSetMailAccountActivity } from '@entities/gumyo/mail-account/mail-account.query'
 import { type AdminMailAccount, MAIL_ACCOUNT_SYNC_STATUSES, MAIL_PROVIDERS } from '@entities/gumyo/mail-account/mail-account.schema'
@@ -16,10 +16,13 @@ import { MAIL_PROVIDER_LABEL } from '@features/gumyo/mail-account/mail-provider.
 import { MAIL_ACCOUNT_SYNC_STATUS_LABEL } from '@features/gumyo/mail-account/mail-sync-label.constant'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { isMissing } from '@shared/gumyo/lib/error-message'
-import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { isNotFoundError } from '@shared/api/api-error'
+import { ACTIVITY_LABEL, ACTIVITY_OPTIONS } from '@shared/gumyo/constants/label'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createDetailHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -42,10 +45,8 @@ type AdminMailAccountListProps = {
 
 const PATHNAME = '/admin/mail/accounts'
 const POLLING_INTERVAL_MS = 5000
-const ACTIVITY_LABEL = { true: '사용 중', false: '사용 중지' } as const
 const PROVIDER_OPTIONS = MAIL_PROVIDERS.map((provider) => ({ value: provider, label: MAIL_PROVIDER_LABEL[provider] }))
 const STATUS_OPTIONS = MAIL_ACCOUNT_SYNC_STATUSES.map((status) => ({ value: status, label: MAIL_ACCOUNT_SYNC_STATUS_LABEL[status] }))
-const ACTIVITY_OPTIONS = Object.entries(ACTIVITY_LABEL).map(([value, label]) => ({ value, label }))
 
 const getConditions = ({ provider, isActive, lastSyncStatus }: AdminMailAccountListProps['query']): readonly ListCondition[] => [
     ...(provider ? [{ name: '제공자', value: MAIL_PROVIDER_LABEL[provider], params: ['provider'] }] : []),
@@ -57,30 +58,23 @@ const getPollingInterval = (accounts: readonly AdminMailAccount[] = []) =>
     accounts.some(({ lastSyncStatus }) => lastSyncStatus === 'running') ? POLLING_INTERVAL_MS : false
 
 export const AdminMailAccountList: FC<AdminMailAccountListProps> = ({ query, canWrite, canListUsers, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [disableTarget, setDisableTarget] = useState<AdminMailAccount | null>(null)
     const [isDisableOpen, setIsDisableOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const queryClient = useQueryClient()
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...adminMailAccountListQueryOptions(query),
-        placeholderData: keepPreviousData,
-        refetchInterval: ({ state }) => getPollingInterval(state.data?.data),
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(
+        { ...adminMailAccountListQueryOptions(query), refetchInterval: ({ state }) => getPollingInterval(state.data?.data) },
+        address,
+    )
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
     const { mutateAsync: setActivity } = useSetMailAccountActivity()
 
-    const address = { pathname: PATHNAME, query }
     const listSearch = createListSearch(query)
 
     const handleAskDisable = (account: AdminMailAccount) => {
@@ -95,24 +89,19 @@ export const AdminMailAccountList: FC<AdminMailAccountListProps> = ({ query, can
             await setActivity({ id: disableTarget.id, isActive: false })
             return true
         } catch (error) {
-            if (!isMissing(error)) return false
+            if (!isNotFoundError(error)) return false
             void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL })
             return true
         }
     }
 
-    const handleDisableCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-mail-account-menu='${disableTarget?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleDisableCloseFocus = (event: Event) => returnFocusToRow(event, disableTarget?.id)
 
     const menuColumn: ResourceTableColumn<AdminMailAccount> = {
         key: 'menu',
         label: '메뉴',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
+        className: ROW_ICON_COLUMN_CLASS_NAME,
         render: (account) => <AdminMailAccountRowMenu account={account} onRequestDisable={() => handleAskDisable(account)} />,
     }
     const columns: readonly ResourceTableColumn<AdminMailAccount>[] = [
@@ -183,19 +172,15 @@ export const AdminMailAccountList: FC<AdminMailAccountListProps> = ({ query, can
                         <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='메일 계정 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={({ email }) => email}
                         empty={{ title: '메일 계정이 없습니다', icon: <Mail /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                     />
                 </div>
             </ConsolePage>

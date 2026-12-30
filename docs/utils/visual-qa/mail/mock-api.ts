@@ -1,6 +1,9 @@
 import { deflateSync } from 'node:zlib'
 
 const PORT = Number(process.env.MOCK_PORT ?? 3968)
+const DEFAULT_FILLER_COUNT = 30
+const FILLER_COUNT = Number(process.env.MOCK_FILLER_COUNT ?? DEFAULT_FILLER_COUNT)
+const NO_SNIPPET_INTERVAL = 7
 const NOW = Date.now()
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
@@ -481,11 +484,12 @@ const createSeed = (): State => {
         }
     })
 
-    for (let index = 0; index < 30; index += 1) {
-        const id = 1040 + index
+    for (let index = 0; index < FILLER_COUNT; index += 1) {
+        const olderIndex = index - DEFAULT_FILLER_COUNT
+        const id = olderIndex < 0 ? 1040 + index : 100_000 + index
         const sender = FILLER_SENDERS[index % FILLER_SENDERS.length]
         const subject = `${FILLER_SUBJECTS[index % FILLER_SUBJECTS.length]}${index >= FILLER_SUBJECTS.length ? ` (${Math.floor(index / FILLER_SUBJECTS.length) + 1})` : ''}`
-        const ago = 7 * DAY + index * index * 2 * DAY
+        const ago = 7 * DAY + Math.min(index, DEFAULT_FILLER_COUNT) ** 2 * 2 * DAY + Math.max(olderIndex, 0) * HOUR
         push({
             id,
             accountId: 11,
@@ -508,6 +512,7 @@ const createSeed = (): State => {
                           },
                       ]
                     : [],
+            snippet: olderIndex >= 0 && index % NO_SNIPPET_INTERVAL === 0 ? '' : undefined,
             sentAt: iso(ago),
             receivedAt: iso(ago),
             threadId: `t-${id}`,

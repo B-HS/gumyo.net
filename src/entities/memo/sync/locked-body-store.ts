@@ -4,15 +4,16 @@ import { BODY_SCHEMA_VERSION, mergeBody } from '@entities/memo/body/body-documen
 import { listBodyFileIds, replaceBodyFiles } from '@entities/memo/body/body-files'
 import type { FileApi } from '@entities/memo/file/file.api'
 import type { MemoFileInfo } from '@entities/memo/file/file.schema'
-import { type BodyDraft, INITIAL_BODY, type MemoBody } from '@entities/memo/sync/body-store'
+import { type BodySession, createBodySessions, INITIAL_BODY, type MemoBody, RECEIVED } from '@entities/memo/sync/body-sessions'
+import type { BodyDraft } from '@entities/memo/sync/body-store'
 import { type FileStore, SECRET_FILE_MAX_BYTES, sealFile } from '@entities/memo/sync/file-store'
+import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import type { BodyEdit, MemoDatabase, SealedEdit } from '@entities/memo/sync/memo-database'
 import type { Vault } from '@entities/memo/vault/create-vault'
 import { type MemoContent, sealContent, unsealContent } from '@entities/memo/vault/sealed-content'
 import type { VaultApi } from '@entities/memo/vault/vault.api'
 import type { MemoEncryption } from '@entities/memo/vault/vault.schema'
-import { ApiError, isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
+import { ApiError, isApiError, isNotFoundError } from '@shared/api/api-error'
 import { createTaskQueue } from '@shared/lib/create-task-queue'
 
 type LockedPage = { revision: number; encryption: MemoEncryption }
@@ -37,11 +38,7 @@ type LockedBodyStoreOptions = {
 /** What the hub has of a locked memo. */
 type LockedText = { state: Uint8Array; revision: number; encryption: MemoEncryption }
 
-type Session = {
-    body: MemoBody
-    listeners: Set<() => void>
-    /** What the hub had when the text was last brought together with it. */
-    revision: number
+type Session = BodySession & {
     /** Only while the memo is open. */
     lock: { key: CryptoKey; encryption: MemoEncryption } | null
     files: Readonly<Record<string, MemoFileInfo>>
@@ -51,10 +48,8 @@ type Session = {
     storing: Promise<void> | null
     /** Counts up with every start and end, so that a text that arrives late does not show after the memos were closed. */
     round: number
-    held: Uint8Array[] | null
 }
 
-const RECEIVED = 'received'
 const STALE_CODE = 'MEMO_STALE_DOCUMENT'
 const NOT_LOCKED_CODE = 'MEMO_PAGE_NOT_LOCKED'
 /** The hub already has the text locked. */
@@ -63,13 +58,6 @@ export const LOCK_FILE_TOO_LARGE_CODE = 'MEMO_LOCK_FILE_TOO_LARGE'
 export const LOCK_UNSENT_CODE = 'MEMO_LOCK_UNSENT'
 const ATTEMPT_COUNT = 5
 const FILE_CONCURRENCY = 3
-const REFUSED_STATUSES: readonly number[] = [
-    HTTP_STATUS.BAD_REQUEST,
-    HTTP_STATUS.FORBIDDEN,
-    HTTP_STATUS.CONFLICT,
-    HTTP_STATUS.PAYLOAD_TOO_LARGE,
-    HTTP_STATUS.UNPROCESSABLE_ENTITY,
-]
 const LOCKED_BODY: MemoBody = { status: 'locked', document: null, refusal: null }
 
 const hasCode = (error: unknown, code: string) => isApiError(error) && error.code === code
@@ -106,16 +94,20 @@ export const createLockedBodyStore = ({
     onDraftsChange,
     onSent,
 }: LockedBodyStoreOptions) => {
-    const sessions = new Map<string, Session>()
-    const refusals = new Map<string, string>()
+    const { sessions, refusals, show, receive, refuse, forgetRefusal, view } = createBodySessions<Session>({
+        open: (pageId) => open(pageId),
+        close: (pageId, session) => {
+            const finish = async () => {
+                await session.storing
+                await storeSession(pageId, session)
+                if (session.listeners.size === 0 && sessions.get(pageId) === session) sessions.delete(pageId)
+            }
+            void finish()
+        },
+    })
     const store: { waiting: ReadonlyMap<string, BodyDraft>; sendTimer: ReturnType<typeof setTimeout> | undefined } = {
         waiting: new Map(),
         sendTimer: undefined,
-    }
-
-    const show = (session: Session, changes: Partial<MemoBody>) => {
-        session.body = { ...session.body, ...changes }
-        session.listeners.forEach((listener) => listener())
     }
 
     const readEdits = async (pageId: string) => (await withDatabase((database) => database.readBody(pageId))).edits
@@ -160,13 +152,6 @@ export const createLockedBodyStore = ({
             await database.commitBody({ pageId, change: null, doneKeys })
             return key
         })
-    }
-
-    const receive = (session: Session, updates: readonly Uint8Array[]) => {
-        const { document } = session.body
-        if (document === null) return
-        if (session.held !== null) session.held = [...session.held, ...updates]
-        else updates.forEach((update) => Y.applyUpdate(document, update, RECEIVED))
     }
 
     const readContent = (session: Session): MemoContent | null =>
@@ -332,12 +317,6 @@ export const createLockedBodyStore = ({
         void sync('everything')
     }
 
-    const refuse = (pageId: string, code: string) => {
-        refusals.set(pageId, code)
-        const session = sessions.get(pageId)
-        if (session !== undefined) show(session, { refusal: code })
-    }
-
     const forgetEdits = async (pageId: string) => {
         const doneKeys = (await readEdits(pageId)).filter(isOwn).map(({ key }) => key)
         await withDatabase((database) => database.commitBody({ pageId, change: null, doneKeys }))
@@ -371,8 +350,8 @@ export const createLockedBodyStore = ({
             if (!isApiError(error)) throw error
             if (error.code === STALE_CODE) return (await merge(pageId, await fetchText(pageId))) && send(pageId, attempt + 1)
             if (error.code === NOT_LOCKED_CODE) await release(pageId)
-            else if (error.status === HTTP_STATUS.NOT_FOUND) await forgetEdits(pageId)
-            else if (REFUSED_STATUSES.includes(error.status)) refuse(pageId, error.code)
+            else if (isNotFoundError(error)) await forgetEdits(pageId)
+            else if (isRefusedEdit(error)) refuse(pageId, error.code)
             else throw error
             return false
         }
@@ -400,8 +379,6 @@ export const createLockedBodyStore = ({
         )
     }
 
-    const isGone = (error: unknown) => isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
-
     /**
      * Locks a memo: encrypts its files and its text here and lets the hub forget what it had. Everything that was written has to be on the hub before.
      * A file whose content is gone stays as it is.
@@ -426,7 +403,7 @@ export const createLockedBodyStore = ({
                     newIds.set(id, newId)
                     infos[newId] = info
                 } catch (error) {
-                    if (!isGone(error)) throw error
+                    if (!isNotFoundError(error)) throw error
                 }
             })
             replaceBodyFiles(document, newIds)
@@ -474,7 +451,7 @@ export const createLockedBodyStore = ({
                 try {
                     newIds.set(id, await sendFile(await files.readContent(id), info))
                 } catch (error) {
-                    if (!isGone(error)) throw error
+                    if (!isNotFoundError(error)) throw error
                 }
             })
             replaceBodyFiles(document, newIds)
@@ -496,6 +473,7 @@ export const createLockedBodyStore = ({
     }
 
     return {
+        ...view,
         sendAll: async () => {
             const pageIds = new Set((await withDatabase((database) => database.readEdits())).filter(isOwn).map(({ pageId }) => pageId))
             const sent: boolean[] = []
@@ -555,10 +533,6 @@ export const createLockedBodyStore = ({
                 session.revision = stored.revision
             }
         },
-        receiveEdit: (pageId: string, update: Uint8Array) => {
-            const session = sessions.get(pageId)
-            if (session !== undefined) receive(session, [update])
-        },
         /** Opens what waited for the password. */
         handleOpen: () => {
             sessions.forEach((session, pageId) => {
@@ -579,7 +553,6 @@ export const createLockedBodyStore = ({
                 show(session, LOCKED_BODY)
                 document?.destroy()
             }),
-        /** What encrypts a new file of a memo that is open. */
         /** The text of a locked memo with what this device has not sent yet, or `null` while nobody has opened the vault. */
         read: async (pageId: string) => {
             const page = getPage(pageId)
@@ -590,6 +563,7 @@ export const createLockedBodyStore = ({
             learnFiles(pageId, await vault.openPageKey(text.encryption, pageId), content.files)
             return { document: createDocument(content.update), files: content.files }
         },
+        /** What encrypts a new file of a memo that is open. */
         getFileLock: (pageId: string) => {
             const lock = sessions.get(pageId)?.lock ?? null
             return lock === null ? null : { key: lock.key, pageId }
@@ -601,34 +575,8 @@ export const createLockedBodyStore = ({
         },
         getDrafts: () => store.waiting,
         getWaitingCount: () => store.waiting.size,
-        getBody: (pageId: string) => sessions.get(pageId)?.body ?? INITIAL_BODY,
-        subscribe: (pageId: string, listener: () => void) => {
-            const session = sessions.get(pageId) ?? open(pageId)
-            session.listeners.add(listener)
-            return () => {
-                session.listeners.delete(listener)
-                setTimeout(() => {
-                    if (session.listeners.size > 0 || sessions.get(pageId) !== session) return
-                    const close = async () => {
-                        await session.storing
-                        await storeSession(pageId, session)
-                        if (session.listeners.size === 0 && sessions.get(pageId) === session) sessions.delete(pageId)
-                    }
-                    void close()
-                })
-            }
-        },
-        setHeld: (pageId: string, isHeld: boolean) => {
-            const session = sessions.get(pageId)
-            if (session === undefined || (session.held !== null) === isHeld) return
-            const held = session.held ?? []
-            session.held = isHeld ? [] : null
-            receive(session, held)
-        },
         retry: (pageId: string) => {
-            refusals.delete(pageId)
-            const session = sessions.get(pageId)
-            if (session !== undefined) show(session, { refusal: null })
+            forgetRefusal(pageId)
             return sync('bodies')
         },
         /** Goes back to what the hub has. */

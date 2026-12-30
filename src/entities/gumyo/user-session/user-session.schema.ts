@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { createApiDataSchema, createApiPageSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import { createEnumParam, pageParam, SORT_ORDERS, textParam } from '@shared/gumyo/lib/list-query'
+import { ownerShape } from '@shared/gumyo/lib/owner-shape'
 
 const USER_SESSION_STATES = ['active', 'expired', 'all'] as const
 
@@ -20,8 +21,7 @@ export type UserSessionListQuery = Partial<z.infer<typeof userSessionListQuerySc
 
 const userSessionSchema = z.object({
     id: z.string(),
-    userId: z.string(),
-    userEmail: z.string(),
+    ...ownerShape,
     ipAddress: z.string().nullable(),
     userAgent: z.string().nullable(),
     impersonatedBy: z.string().nullable(),

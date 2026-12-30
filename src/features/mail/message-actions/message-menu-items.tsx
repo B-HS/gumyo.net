@@ -4,8 +4,10 @@ import { Archive, Folder, Forward, Mail, NotebookPen, OctagonAlert, Trash2 } fro
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@sharpening/core/components/dropdown-menu'
+import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/mail/ui/dropdown-menu-sub'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type MessageMenuItemsProps = {
     onForward?: () => void
@@ -59,13 +61,10 @@ export const MessageMenuItems: FC<MessageMenuItemsProps> = ({
                         <Folder aria-hidden='true' />
                         {t('mail.moveToFolder')}
                     </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className='max-h-72 overflow-y-auto'>
-                        {moveTargets.map((folder) => (
-                            <DropdownMenuItem key={folder.id} onSelect={() => onMove(folder)}>
-                                <Folder aria-hidden='true' />
-                                <span className='min-w-0 truncate leading-normal'>{folder.name}</span>
-                            </DropdownMenuItem>
-                        ))}
+                    <DropdownMenuSubContent className='flex max-h-72 flex-col p-0'>
+                        <ScrollFrame contentClassName='p-1'>
+                            <MoveMenuItems targets={moveTargets} onMove={onMove} />
+                        </ScrollFrame>
                     </DropdownMenuSubContent>
                 </DropdownMenuSub>
             )}

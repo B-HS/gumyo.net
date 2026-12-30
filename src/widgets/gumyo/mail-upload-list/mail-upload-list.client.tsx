@@ -1,10 +1,9 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Paperclip, Trash2 } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Paperclip } from 'lucide-react'
+import { type FC, useState } from 'react'
 import type { z } from 'zod'
-import { Button } from '@sharpening/core/components/button'
 import { mailUploadListQueryOptions, mailUploadSummaryQueryOptions, useDeleteMailUpload } from '@entities/gumyo/mail-upload/mail-upload.query'
 import type { MailUpload } from '@entities/gumyo/mail-upload/mail-upload.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
@@ -12,10 +11,13 @@ import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { isMissing } from '@shared/gumyo/lib/error-message'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -46,24 +48,14 @@ const createDeleteDescription = ({ userEmail, sizeBytes }: MailUpload) =>
     `${userEmail} 님이 올린 파일이고 크기는 ${formatFileSize(sizeBytes)}입니다. 작성 중인 메일의 첨부가 빠질 수 있습니다. 되돌릴 수 없습니다.`
 
 export const MailUploadList: FC<MailUploadListProps> = ({ query, canDelete, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [deleteTarget, setDeleteTarget] = useState<MailUpload | null>(null)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...mailUploadListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data: summary } = useQuery(mailUploadSummaryQueryOptions(query))
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(MAIL_UPLOAD_LIST_PATH, query, { page }),
-    })
-    const { mutateAsync: remove } = useDeleteMailUpload()
-
     const address = { pathname: MAIL_UPLOAD_LIST_PATH, query }
+    const { footer, table } = useConsoleList(mailUploadListQueryOptions(query), address)
+    const { mutateAsync: remove } = useDeleteMailUpload()
 
     const handleAskDelete = (upload: MailUpload) => {
         setDeleteTarget(upload)
@@ -73,37 +65,17 @@ export const MailUploadList: FC<MailUploadListProps> = ({ query, canDelete, canO
     const handleDelete = async () => {
         if (deleteTarget === null) return true
 
-        try {
-            await remove(deleteTarget.id)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(remove(deleteTarget.id))
     }
 
-    const handleDeleteCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-mail-upload-delete='${deleteTarget?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleDeleteCloseFocus = (event: Event) => returnFocusToRow(event, deleteTarget?.id)
 
     const deleteColumn: ResourceTableColumn<MailUpload> = {
         key: 'delete',
         label: '삭제',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
-        render: (upload) => (
-            <Button
-                variant='ghost'
-                size='bar-icon'
-                aria-label={`${upload.filename} 삭제`}
-                data-mail-upload-delete={upload.id}
-                onClick={() => handleAskDelete(upload)}
-                className='w-10 text-muted-foreground hover:text-destructive'>
-                <Trash2 aria-hidden='true' />
-            </Button>
-        ),
+        className: ROW_ICON_COLUMN_CLASS_NAME,
+        render: (upload) => <RowRemoveButton label={`${upload.filename} 삭제`} rowId={upload.id} onClick={() => handleAskDelete(upload)} />,
     }
     const columns: readonly ResourceTableColumn<MailUpload>[] = [
         {
@@ -155,27 +127,16 @@ export const MailUploadList: FC<MailUploadListProps> = ({ query, canDelete, canO
                         <ListToggleGroup {...address} label='올린 시각' param='olderThanDays' allLabel='전체' options={AGE_OPTIONS} />
                     </ListToolbar>
                 }
-                bottom={
-                    <ListFooter
-                        {...address}
-                        pagination={data?.pagination}
-                        hasFailed={isError}
-                        note={summary ? `합계 ${formatFileSize(summary.totalBytes)}` : undefined}
-                    />
-                }>
+                bottom={<ListFooter {...footer} note={summary ? `합계 ${formatFileSize(summary.totalBytes)}` : undefined} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='첨부 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={({ filename }) => filename}
                         defaultSort={DEFAULT_SORT}
                         empty={{ title: '올린 첨부가 없습니다', icon: <Paperclip /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                     />
                 </div>
             </ConsolePage>

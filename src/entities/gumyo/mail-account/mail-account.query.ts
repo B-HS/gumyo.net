@@ -19,9 +19,9 @@ import {
 } from '@entities/gumyo/mail-account/mail-account.api'
 import { type AdminMailAccountListQuery, MAIL_ERROR_MESSAGE, type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
 import type { HubRequest } from '@shared/api/client-fetch'
-import { useSecretMutation } from '@shared/gumyo/hooks/use-secret-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
+import { useSecretMutation } from '@shared/hooks/use-secret-mutation'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { optimisticMutationOptions } from '@shared/query/optimistic-mutation'
 

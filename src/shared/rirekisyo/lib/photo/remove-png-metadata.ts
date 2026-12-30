@@ -1,3 +1,4 @@
+import { crc32 } from '@shared/lib/zip/crc32'
 import { concatBytes, createView, readText } from '@shared/rirekisyo/lib/photo/bytes'
 import { createOrientationExif, readExifOrientation, UPRIGHT_ORIENTATION } from '@shared/rirekisyo/lib/photo/exif-orientation'
 
@@ -5,9 +6,6 @@ const SIGNATURE_SIZE = 8
 const LENGTH_SIZE = 4
 const TYPE_SIZE = 4
 const CHUNK_OVERHEAD = 12
-const CRC_POLYNOMIAL = 0xedb88320
-const ALL_BITS = 0xffffffff
-const BITS_PER_BYTE = 8
 const EXIF_TYPE = 'eXIf'
 const END_TYPE = 'IEND'
 const REQUIRED_TYPE_PATTERN = /^[A-Z]/
@@ -15,15 +13,6 @@ const DRAWING_TYPES = new Set([
     ...['tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP', 'mDCV', 'cLLI', 'sBIT', 'bKGD', 'hIST', 'pHYs', 'sPLT'],
     ...['acTL', 'fcTL', 'fdAT'],
 ])
-
-const getCrc = (bytes: Uint8Array) => {
-    let crc = ALL_BITS
-    for (const byte of bytes) {
-        crc ^= byte
-        for (let bit = 0; bit < BITS_PER_BYTE; bit += 1) crc = crc & 1 ? (crc >>> 1) ^ CRC_POLYNOMIAL : crc >>> 1
-    }
-    return (crc ^ ALL_BITS) >>> 0
-}
 
 const createExifChunk = (orientation: number) => {
     const content = createOrientationExif(orientation)
@@ -36,7 +25,7 @@ const createExifChunk = (orientation: number) => {
     )
     chunk.set(content, typeEnd)
     createView(chunk).setUint32(0, content.length)
-    createView(chunk).setUint32(contentEnd, getCrc(chunk.subarray(LENGTH_SIZE, contentEnd)))
+    createView(chunk).setUint32(contentEnd, crc32(chunk.subarray(LENGTH_SIZE, contentEnd)))
     return chunk
 }
 

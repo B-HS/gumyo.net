@@ -27,21 +27,24 @@ export const mailboxAccountsQueryOptions = () =>
         queryFn: () => requestMailbox('/accounts', mailboxAccountListSchema),
     })
 
-const useAccountMutation = <Input, Output>(mutationFn: (input: Input) => Promise<Output>) => {
+const useAccountMutation = <Input, Output>(mutationFn: (input: Input) => Promise<Output>, { gcTime }: { gcTime?: number } = {}) => {
     const queryClient = useQueryClient()
 
     return useMutation({
         meta: ACCOUNT_MUTATION_META,
         mutationFn: (input: Input) => mutationFn(input),
+        gcTime,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: QUERY_KEY.MAILBOX.ACCOUNTS })
         },
     })
 }
 
+/** Adds an account. The input can hold a password, so the caller has to reset the finished request, and the cache then drops it at once. */
 export const useCreateMailboxAccount = () =>
-    useAccountMutation((params: CreateMailboxAccountParams) =>
-        requestMailbox('/accounts', mailboxAccountCreatedSchema, { method: 'POST', body: params }),
+    useAccountMutation(
+        (params: CreateMailboxAccountParams) => requestMailbox('/accounts', mailboxAccountCreatedSchema, { method: 'POST', body: params }),
+        { gcTime: 0 },
     )
 
 export const useUpdateMailboxAccount = () =>

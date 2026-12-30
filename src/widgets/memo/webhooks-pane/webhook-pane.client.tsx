@@ -1,31 +1,30 @@
 'use client'
 
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Ellipsis, KeyRound, PencilLine, RefreshCw, Send, Trash2, Webhook as WebhookIcon } from 'lucide-react'
+import { KeyRound, PencilLine, RefreshCw, Send, Trash2, Webhook as WebhookIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useId, useState } from 'react'
-import { badgeVariants } from '@sharpening/core/components/badge'
 import { deliveriesQueryOptions, webhooksQueryOptions } from '@entities/memo/webhook/webhook.query'
 import { DELIVERY_FILTERS, type DeliveryFilter, type Webhook } from '@entities/memo/webhook/webhook.schema'
+import { ListEnd } from '@features/memo/list-end/list-end'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { FilterChips } from '@features/memo/memo-pane/filter-chips'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
+import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { DeliveryRow } from '@features/memo/webhook/delivery-row'
 import { useEventName } from '@features/memo/webhook/use-event-name'
 import { useWebhookCommands } from '@features/memo/webhook/use-webhook-commands'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { formatLocalDateTime } from '@shared/lib/date'
 import { WEBHOOKS_PATH } from '@shared/memo/constants/site'
-import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { FactList } from '@shared/ui/fact-list'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
 import { SwitchField } from '@shared/ui/switch-field'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
@@ -41,24 +40,23 @@ const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
 
     const t = useTranslations('memo')
     const { sendAgain } = useWebhookCommands()
-    const { data, isError, isFetching, isFetchingNextPage, hasNextPage, refetch, fetchNextPage } = useInfiniteQuery(
+    const { data, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, refetch, fetchNextPage } = useInfiniteQuery(
         deliveriesQueryOptions(webhookId, filter),
     )
-    const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage && !isError, onLoadMore: () => void fetchNextPage() })
 
     const deliveries = (data?.pages ?? []).flatMap(({ items }) => items)
 
     const renderContent = () => {
-        if (data === undefined && isError)
+        if (data === undefined)
             return (
-                <LoadError
-                    title={t('deliveriesFailed')}
-                    description={t('publishLoadFailedDescription')}
-                    retryLabel={t('retry')}
-                    onRetry={() => void refetch()}
+                <UnloadedList
+                    label={t('deliveries')}
+                    count={SKELETON_COUNT}
+                    isError={isError}
+                    failure={{ title: t('deliveriesFailed') }}
+                    onRetry={refetch}
                 />
             )
-        if (data === undefined) return <ListSkeleton label={t('deliveries')} count={SKELETON_COUNT} />
         if (deliveries.length === 0 && !hasNextPage)
             return <EmptyState title={t('deliveriesEmptyTitle')} description={t('deliveriesEmptyDescription')} icon={<Send />} />
         return (
@@ -81,21 +79,19 @@ const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
                     </BarIconButton>
                 }
             />
-            <ul aria-label={t('deliveryFilter')} className='flex shrink-0 flex-wrap gap-1.5 border-b border-border bg-muted/20 px-3.5 py-2'>
-                {DELIVERY_FILTERS.map((value) => (
-                    <li key={value} className='flex'>
-                        <button
-                            type='button'
-                            aria-pressed={value === filter}
-                            onClick={() => setFilter(value)}
-                            className={badgeVariants({ variant: value === filter ? 'default' : 'outline' })}>
-                            {value === 'all' ? t('fileKindAll') : t(`deliveryStatus.${value}`)}
-                        </button>
-                    </li>
-                ))}
-            </ul>
+            <FilterChips
+                label={t('deliveryFilter')}
+                options={DELIVERY_FILTERS.map((value) => ({ value, label: value === 'all' ? t('fileKindAll') : t(`deliveryStatus.${value}`) }))}
+                value={filter}
+                onChange={setFilter}
+            />
             {renderContent()}
-            {hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
+            <ListEnd
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                onLoadMore={fetchNextPage}
+            />
         </>
     )
 }
@@ -113,11 +109,7 @@ export const WebhookPane: FC<WebhookPaneProps> = ({ webhookId, onDialogOpen }) =
     const { data } = useQuery(webhooksQueryOptions())
 
     const webhook = data?.find((other) => other.id === webhookId)
-    const lead = (
-        <div className='flex shrink-0 items-stretch'>
-            <PageBarBack variant='icon' href={WEBHOOKS_PATH} label={t('backToList')} linkComponent={MemoLink} />
-        </div>
-    )
+    const lead = <PaneBack place='always' href={WEBHOOKS_PATH} label={t('backToList')} />
 
     if (webhook === undefined) {
         const isUnknown = webhookId !== null && data !== undefined
@@ -173,14 +165,7 @@ export const WebhookPane: FC<WebhookPaneProps> = ({ webhookId, onDialogOpen }) =
             scrollKey={webhook.id}
             end={
                 <>
-                    <ActionMenu
-                        trigger={
-                            <BarIconButton isWide label={t('more')}>
-                                <Ellipsis aria-hidden='true' />
-                            </BarIconButton>
-                        }
-                        items={actions}
-                    />
+                    <PaneMenu isWide label={t('more')} items={actions} />
                     <BarButton label={t('webhookTest')} icon={<Send />} isBusy={isTesting} onClick={() => void handleTest()} />
                 </>
             }>

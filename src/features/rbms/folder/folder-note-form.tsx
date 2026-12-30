@@ -7,6 +7,7 @@ import { FOLDER_LIMIT, folderNoteFormSchema } from '@entities/rbms/folder/folder
 import { useFolderFormError } from '@features/rbms/folder/use-folder-form-error'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type FolderNoteFormProps = { noteRef: Ref<HTMLInputElement>; initialNote: string; onSubmit: (note: string) => void }
 
@@ -16,7 +17,7 @@ export const FolderNoteForm: FC<FolderNoteFormProps> = ({ noteRef, initialNote, 
 
     const noteId = useId()
     const t = useTranslations('pages.folder.note')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const error = useFolderFormError()(errorCode)
 
     const handleSubmit = () => {
@@ -26,8 +27,8 @@ export const FolderNoteForm: FC<FolderNoteFormProps> = ({ noteRef, initialNote, 
     }
 
     return (
-        <DialogForm submitLabel={t('apply')} cancelLabel={tShared('cancel')} canSubmit onSubmit={handleSubmit}>
-            <div className='min-h-0 overflow-y-auto p-4'>
+        <DialogForm submitLabel={t('apply')} cancelLabel={tUi('cancel')} canSubmit onSubmit={handleSubmit}>
+            <ScrollFrame contentClassName='p-4'>
                 <FormField label={t('label')} htmlFor={noteId} hint={error ? undefined : t('hint', { max: FOLDER_LIMIT.NOTE_MAX })} error={error}>
                     <Input
                         ref={noteRef}
@@ -40,7 +41,7 @@ export const FolderNoteForm: FC<FolderNoteFormProps> = ({ noteRef, initialNote, 
                         onChange={(event) => setNote(event.target.value)}
                     />
                 </FormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

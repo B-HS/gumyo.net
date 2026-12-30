@@ -6,7 +6,7 @@ import { setUpFakeToast } from '@tests/support/fake-toast'
 const { showSuccess, showError } = setUpFakeToast()
 const { useConnectResult } = await import('@shared/gumyo/hooks/use-connect-result')
 
-const PATHNAME = '/manage/connections/spotify'
+const PATHNAME = '/manage/mail/accounts'
 
 const returnWith = (search: string, isConfirmed?: boolean) => {
     window.history.replaceState(null, '', `${PATHNAME}${search}`)

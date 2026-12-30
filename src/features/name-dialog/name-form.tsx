@@ -4,6 +4,8 @@ import { type ChangeEvent, type FC, type Ref, useId, useState } from 'react'
 import { Input } from '@sharpening/core/components/input'
 import { DialogForm, type DialogFormProps } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type NameFormProps = Omit<DialogFormProps, 'canSubmit' | 'children' | 'onSubmit'> & {
     inputRef: Ref<HTMLInputElement>
@@ -41,21 +43,19 @@ export const NameForm: FC<NameFormProps> = ({
 
     return (
         <DialogForm {...formProps} canSubmit={isEmptyAllowed || trimmedName !== ''} onSubmit={() => onSubmit(trimmedName)}>
-            <div className='min-h-0 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='p-4'>
                 <FormField label={label} htmlFor={inputId} error={error}>
                     <Input
                         ref={inputRef}
-                        id={inputId}
+                        {...getFormControlProps({ id: inputId, error })}
                         autoComplete='off'
                         value={name}
                         placeholder={placeholder}
                         maxLength={maxLength}
-                        aria-invalid={error ? true : undefined}
-                        aria-describedby={error ? `${inputId}-error` : undefined}
                         onChange={handleChange}
                     />
                 </FormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

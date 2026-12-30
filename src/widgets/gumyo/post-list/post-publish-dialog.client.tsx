@@ -2,13 +2,14 @@
 
 import { useRouter } from 'next/navigation'
 import type { FC } from 'react'
-import { z } from 'zod'
+import { POST_REQUIRED_FIELD_LABEL } from '@entities/post/post-status.constant'
 import { setPostPublishedAction } from '@entities/post/post.action'
 import type { AdminPostListItem } from '@entities/post/post-admin.schema'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
-import { isApiError } from '@shared/api/api-error'
+import { callServerAction } from '@shared/api/action-result'
+import { isNotFoundError } from '@shared/api/api-error'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { ConfirmDialog, type ConfirmDialogProps } from '@shared/ui/confirm-dialog'
 import { getPostTitle } from '@widgets/gumyo/post-list/post-label.constant'
 
@@ -32,18 +33,9 @@ const CHANGE_TEXT = {
     takeDown: { question: '글을 내릴까요?', confirm: '내리기', success: '글을 내렸습니다.', failure: '글을 내리지 못했습니다.' },
 } as const satisfies Record<PostPublishChange, Record<'question' | 'confirm' | 'success' | 'failure', string>>
 
-const REQUIRED_FIELD_LABEL = new Map([
-    ['title', '제목'],
-    ['description', '본문'],
-    ['categoryId', '카테고리'],
-])
+const REQUIRED_FIELD_LABEL = new Map<unknown, string>(Object.entries(POST_REQUIRED_FIELD_LABEL))
 
-const missingFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string() })) })
-
-const listMissingFields = (error: unknown) => {
-    const parsed = missingFieldsSchema.safeParse(isApiError(error) ? error.details : undefined)
-    return parsed.success ? parsed.data.fields.flatMap(({ path }) => REQUIRED_FIELD_LABEL.get(path) ?? []) : []
-}
+const listMissingFields = (error: unknown) => readRefusedFields(error).flatMap(({ path }) => REQUIRED_FIELD_LABEL.get(path) ?? [])
 
 const getDescription = (change: PostPublishChange, { hasDraft, isHide }: AdminPostListItem) => {
     if (change === 'publish') return isHide ? '숨긴 글이라 공개해도 숨김을 풀 때까지 방문자에게 보이지 않습니다.' : '방문자가 바로 볼 수 있습니다.'
@@ -57,7 +49,7 @@ export const PostPublishDialog: FC<PostPublishDialogProps> = ({ post, change, is
 
     const text = CHANGE_TEXT[change]
     const { mutateAsync: setPublished } = useConsoleMutation({
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => setPostPublishedAction(post.postId, change === 'publish'))),
+        mutationFn: () => callServerAction(() => setPostPublishedAction(post.postId, change === 'publish')),
         successMessage: text.success,
         toErrorMessage: (error) => {
             const missingFields = listMissingFields(error)
@@ -72,8 +64,8 @@ export const PostPublishDialog: FC<PostPublishDialogProps> = ({ post, change, is
             await setPublished()
             return true
         } catch (error) {
-            if (isMissing(error)) router.refresh()
-            return isMissing(error) || listMissingFields(error).length > 0
+            if (isNotFoundError(error)) router.refresh()
+            return isNotFoundError(error) || listMissingFields(error).length > 0
         }
     }
 

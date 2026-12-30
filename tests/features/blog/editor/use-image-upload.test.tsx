@@ -50,8 +50,8 @@ describe('useImageUpload', () => {
     })
 
     test.each([
-        ['UNAUTHORIZED', '로그인이 풀렸습니다. 다시 로그인해 주세요'],
-        ['NETWORK', '서버에 연결하지 못했습니다. 네트워크를 확인해 주세요'],
+        ['UNAUTHORIZED', '로그인이 끊겼습니다. 다시 로그인하세요.'],
+        ['NETWORK', '서버에 연결하지 못했습니다. 네트워크를 확인하세요.'],
         ['UPLOAD_FAILED', '업로드 서버가 이미지를 받지 않았습니다. 잠시 뒤 다시 시도해 주세요'],
         ['UNKNOWN', '이미지 업로드에 실패했습니다'],
     ])('%s 로 실패하면 이유를 알리고 본문을 되돌린다', async (code, message) => {

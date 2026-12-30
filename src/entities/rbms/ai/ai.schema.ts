@@ -3,12 +3,6 @@ import { isApiError } from '@shared/api/api-error'
 
 export const AI_PROVIDERS = ['anthropic', 'openai', 'ollama'] as const
 
-export const AI_PROVIDER_LABEL = {
-    anthropic: 'Anthropic (Claude)',
-    openai: 'OpenAI',
-    ollama: 'Ollama Cloud',
-} as const satisfies Record<AiProvider, string>
-
 const AI_FAILURE_KIND = {
     INVALID_KEY: 'invalid_key',
     FORBIDDEN: 'forbidden',
@@ -148,12 +142,6 @@ export type AiInsight = z.infer<typeof aiInsightSchema>
 export type AiInterpretationMeta = z.infer<typeof aiInterpretationMetaSchema>
 
 export const isAiDataNeed = (need: string): need is AiDataNeed => AI_DATA_NEEDS.some((known) => known === need)
-
-/** Picks the key that AI features run with, by the rule of the server: the chosen provider, or else the key that was registered first. */
-export const selectActiveAiCredential = (credentials: readonly AiCredential[], defaultProvider: AiProvider | null) =>
-    credentials.find(({ provider }) => provider === defaultProvider) ??
-    credentials.toSorted((left, right) => left.created_at - right.created_at)[0] ??
-    null
 
 const readDetail = (error: unknown, name: string) => (isApiError(error) ? error.details?.[name] : undefined)
 

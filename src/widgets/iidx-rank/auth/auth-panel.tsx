@@ -6,11 +6,10 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@sharpening/core/components/button'
 import { DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
-import { Separator } from '@sharpening/core/components/separator'
-import { Typography } from '@sharpening/core/components/typography'
 import { authClient } from '@entities/auth/auth-client'
 import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
 import { getSignInFailureMessage, type SignInFailure } from '@entities/iidx-rank/auth/sign-in-failure'
+import { LoginDivider } from '@features/auth/login-divider'
 import { LoginForm, type LoginValues } from '@features/auth/login-form'
 import { AccountHelp } from '@features/iidx-rank/account-help/account-help'
 import { createPasswordSchema } from '@features/iidx-rank/auth/create-password-schema'
@@ -20,6 +19,7 @@ import { Link } from '@shared/i18n/navigation'
 import { SIGN_IN_ERROR_PARAM } from '@shared/iidx-rank/constants/auth'
 import { PRIVACY_PATHNAME } from '@shared/iidx-rank/constants/site'
 import { mergeSearch } from '@shared/lib/search-params'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type AuthPanelProps = { onSignedIn: () => void }
 type AuthRequest = () => Promise<{ error: { code?: string; status: number; retryAfter?: unknown } | null }>
@@ -84,7 +84,7 @@ export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
                 <DialogTitle>{isSigningUp ? t('auth.signUpTitle') : t('auth.signInTitle')}</DialogTitle>
                 <DialogDescription>{isSigningUp ? t('auth.signUpDescription') : t('auth.signInDescription')}</DialogDescription>
             </DialogHeader>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <div className='flex flex-col gap-3'>
                     <HubSignInButtons
                         messageKey='auth.socialContinue'
@@ -93,13 +93,7 @@ export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
                         isLocked={isPending}
                         onSignIn={(provider) => void signIn({ provider, nextPath: getCurrentPath() })}
                     />
-                    <div className='flex items-center gap-3'>
-                        <Separator className='flex-1' />
-                        <Typography variant='muted' asChild>
-                            <span>{t('auth.socialDivider')}</span>
-                        </Typography>
-                        <Separator className='flex-1' />
-                    </div>
+                    <LoginDivider>{t('auth.socialDivider')}</LoginDivider>
                 </div>
                 {isSigningUp ? (
                     <SignUpForm errorMessage={errorMessage} isPending={isPending} isLocked={isLocked} onSubmit={handleSignUp} />
@@ -131,7 +125,7 @@ export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
                     </Link>
                 </Button>
                 <AccountHelp messageKey='help' className='text-center text-balance' />
-            </div>
+            </ScrollFrame>
         </>
     )
 }

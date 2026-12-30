@@ -10,6 +10,7 @@ import { DrawingCanvas } from '@features/memo/drawing/drawing-canvas'
 import type { DrawingTool } from '@features/memo/drawing/drawing-tool'
 import { StrokePreview } from '@features/memo/drawing/stroke-preview'
 import { useSignatures } from '@features/memo/drawing/use-signatures'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type SignatureDialogProps = {
     onInsert: (strokes: readonly DrawingStroke[]) => void
@@ -46,7 +47,7 @@ export const SignatureDialog: FC<SignatureDialogProps> = ({ onInsert, onOpenChan
                     <DialogTitle>{t('drawingSignature')}</DialogTitle>
                     <DialogDescription>{t('drawingSignatureHint')}</DialogDescription>
                 </DialogHeader>
-                <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+                <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                     {signatures.length === 0 ? null : (
                         <ul aria-label={t('drawingSignatures')} className='flex flex-col divide-y divide-border border border-border'>
                             {signatures.map((signature, index) => (
@@ -86,7 +87,7 @@ export const SignatureDialog: FC<SignatureDialogProps> = ({ onInsert, onOpenChan
                             onChange={setItems}
                         />
                     </div>
-                </div>
+                </ScrollFrame>
                 <DialogFooter>
                     <Button type='button' size='sm' variant='outline' disabled={items.length === 0} onClick={() => setItems([])}>
                         {t('drawingSignatureClear')}

@@ -18,13 +18,14 @@ import { Button } from '@sharpening/core/components/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import { Empty } from '@sharpening/core/components/empty'
 import { Input } from '@sharpening/core/components/input'
-import { ScrollArea } from '@sharpening/core/components/scroll-area'
 import { Skeleton } from '@sharpening/core/components/skeleton'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
-import type { AiSession } from '@entities/mail/ai-session/ai-session.schema'
+import type { AiSession } from '@entities/ai/ai.type'
 import { isConfirmEnter } from '@shared/lib/keyboard'
 import { formatRelativeTime } from '@shared/mail/lib/format-date'
+import { LoadingRegion } from '@shared/ui/loading-region'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
@@ -57,6 +58,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
     const locale = useLocale()
     const t = useTranslations('mail.ai')
     const tCommon = useTranslations('common')
+    const tUi = useTranslations('ui')
 
     const submitRename = (value: string) => {
         const trimmed = value.trim()
@@ -76,14 +78,14 @@ export const AiSessionList: FC<AiSessionListProps> = ({
 
     if (isLoading && sessions.length === 0) {
         return (
-            <div role='status' aria-label={tCommon('loading')} className='flex min-h-0 flex-1 flex-col'>
+            <LoadingRegion label={tCommon('loading')} className='flex min-h-0 flex-1 flex-col'>
                 {SKELETON_ROWS.map((row) => (
                     <div key={row} className='flex h-12 shrink-0 flex-col justify-center gap-1.5 border-b border-border ps-3 pe-2'>
                         <Skeleton className='h-3 w-3/4' />
                         <Skeleton className='h-2.5 w-1/3' />
                     </div>
                 ))}
-            </div>
+            </LoadingRegion>
         )
     }
 
@@ -109,7 +111,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
 
     return (
         <>
-            <ScrollArea className='min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!'>
+            <ScrollFrame className='flex-1'>
                 <ul>
                     {sessions.map((session) => {
                         const isCurrent = session.id === currentSessionId
@@ -168,7 +170,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
                         )
                     })}
                 </ul>
-            </ScrollArea>
+            </ScrollFrame>
             <AlertDialog open={deletingId !== null} onOpenChange={(open) => !open && setDeletingId(null)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
@@ -176,7 +178,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
                         <AlertDialogDescription>{t('deleteConfirmDescription')}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                        <AlertDialogCancel>{tUi('cancel')}</AlertDialogCancel>
                         <AlertDialogAction onClick={confirmDelete}>{t('delete')}</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

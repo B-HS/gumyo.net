@@ -21,6 +21,7 @@ import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
 import { PasswordInput } from '@shared/ui/password-input'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
 type DialogProps = { onOpenChange: (isOpen: boolean) => void }
@@ -155,7 +156,7 @@ const LocalForm: FC<FormProps> = ({ firstRef, isPending, onSubmit }) => {
             canSubmit={localAddress !== null && modelId !== ''}
             isPending={isPending}
             onSubmit={() => onSubmit(submit())}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <FormField label={t('aiLocalAddress')} htmlFor={`${id}-address`} hint={t('aiLocalAddressHint')} error={error ?? undefined}>
                     <Input
                         ref={firstRef}
@@ -205,7 +206,7 @@ const LocalForm: FC<FormProps> = ({ firstRef, isPending, onSubmit }) => {
                         />
                     </FormField>
                 )}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

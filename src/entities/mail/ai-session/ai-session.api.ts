@@ -1,15 +1,12 @@
 import { z } from 'zod'
 import type { AiProviderName } from '@entities/ai/ai.type'
-import { aiSessionMessageSchema, aiSessionSchema } from '@entities/mail/ai-session/ai-session.schema'
+import { aiSessionSchema } from '@entities/ai/ai.type'
+import { aiSessionMessageSchema } from '@entities/mail/ai-session/ai-session.schema'
 import { createApiDataSchema, createApiPageSchema, createPathIdSchema } from '@shared/api/api-envelope'
-import { ApiError, toNetworkError } from '@shared/api/api-error'
-import { clientFetch, sendBrowserRequest } from '@shared/api/client-fetch'
-import { type ApiRequestInit, createRequestInit } from '@shared/api/create-request-init'
-import { parseSseFrame, STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
+import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
+import type { ApiRequestInit } from '@shared/api/create-request-init'
+import { parseEventData, streamHubEvents } from '@shared/api/event-stream'
 import { createHubUrl, type HubQuery } from '@shared/api/hub-url'
-import { parseApiResponse } from '@shared/api/parse-api-response'
-import { HTTP_STATUS } from '@shared/constants/http-status'
-import { parseStoredJson } from '@shared/lib/parse-stored-json'
 
 type AiSessionInput = { provider: AiProviderName; modelId: string; featureKey: string; title?: string }
 
@@ -23,9 +20,6 @@ const SESSION_PATH = '/api/ai/sessions'
 const SESSION_ID_MAX_LENGTH = 64
 const SESSION_LIST_LIMIT = 50
 const SESSION_MESSAGE_LIMIT = 100
-const REQUEST_TIMEOUT_MS = 30_000
-const EVENT_STREAM_MEDIA_TYPE = 'text/event-stream'
-const FRAME_SEPARATOR = /\r?\n\r?\n/
 
 const sessionIdSchema = createPathIdSchema(SESSION_ID_MAX_LENGTH)
 const sessionApiSchema = createApiDataSchema(aiSessionSchema)
@@ -34,12 +28,11 @@ const messagePageApiSchema = createApiPageSchema(aiSessionMessageSchema)
 const deletedApiSchema = createApiDataSchema(z.object({ deleted: z.boolean() }))
 const deltaSchema = z.object({ text: z.string() })
 const doneSchema = z.object({ content: z.string() })
-const streamErrorSchema = z.object({ code: z.string(), message: z.string() })
 
 const createSessionPath = (sessionId: string, suffix = '') => `${SESSION_PATH}/${encodeURIComponent(sessionIdSchema.parse(sessionId))}${suffix}`
 
 const requestHub = <Schema extends z.ZodType>(path: string, schema: Schema, init: ApiRequestInit = {}, query?: HubQuery) =>
-    clientFetch(createHubUrl(path, query), schema, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+    clientFetch(createHubUrl(path, query), schema, { ...init, timeoutMs: REQUEST_TIMEOUT_MS })
 
 export const getAiSessions = async (featureKey: string) =>
     (await requestHub(SESSION_PATH, sessionPageApiSchema, {}, { featureKey, limit: SESSION_LIST_LIMIT })).data
@@ -69,62 +62,23 @@ export const deleteAiSession = async (sessionId: string) => {
     await requestHub(createSessionPath(sessionId), deletedApiSchema, { method: 'DELETE' })
 }
 
-const readChunk = async (reader: ReadableStreamDefaultReader<Uint8Array>) => {
-    try {
-        return await reader.read()
-    } catch (error) {
-        throw toNetworkError(error)
-    }
-}
-
-const parsePayload = <Schema extends z.ZodType>(data: string, schema: Schema) => {
-    const payload = parseStoredJson(data, schema)
-    if (payload === null) throw new ApiError('INVALID_RESPONSE')
-    return payload
-}
-
 /**
  * Sends one question of a stored conversation and passes on the whole answer so far each time it grows. It resolves only when the hub reports the end of the answer.
  * A failure is an `ApiError`, a cut connection included, and a cancelled request keeps its `AbortError`.
  */
 export const streamAiSessionAnswer = async ({ sessionId, ...question }: AiSessionQuestion, { signal, onAnswer }: AnswerHandlers) => {
-    const init = createRequestInit({ method: 'POST', body: question, headers: { Accept: EVENT_STREAM_MEDIA_TYPE }, signal })
-    const response = await sendBrowserRequest(createHubUrl(createSessionPath(sessionId, '/messages/stream')), init)
-    const isEventStream = response.headers.get('Content-Type')?.includes(EVENT_STREAM_MEDIA_TYPE)
-    if (!response.ok || !isEventStream || response.body === null) return parseApiResponse(response, z.never())
-
-    const reader = response.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
+    const url = createHubUrl(createSessionPath(sessionId, '/messages/stream'))
     let answer = ''
 
-    try {
-        while (true) {
-            const { done, value } = await readChunk(reader)
-            if (done) throw new ApiError(STREAM_INTERRUPTED_CODE, undefined, { status: HTTP_STATUS.NETWORK_FAILURE })
-
-            buffer += decoder.decode(value, { stream: true })
-            const frames = buffer.split(FRAME_SEPARATOR)
-            buffer = frames.pop() ?? ''
-
-            for (const frame of frames.map((text) => parseSseFrame(text.replaceAll('\r\n', '\n')))) {
-                signal.throwIfAborted()
-                if (frame?.event === 'delta') {
-                    answer += parsePayload(frame.data, deltaSchema).text
-                    onAnswer(answer)
-                }
-                if (frame?.event === 'done') {
-                    const { content } = parsePayload(frame.data, doneSchema)
-                    if (content !== '') onAnswer(content)
-                    return
-                }
-                if (frame?.event === 'error') {
-                    const { code, message } = parsePayload(frame.data, streamErrorSchema)
-                    throw new ApiError(code, message)
-                }
-            }
+    for await (const { event, data } of streamHubEvents(url, { method: 'POST', body: question, signal })) {
+        if (event === 'delta') {
+            answer += parseEventData(data, deltaSchema).text
+            onAnswer(answer)
         }
-    } finally {
-        reader.cancel().catch(() => undefined)
+        if (event === 'done') {
+            const { content } = parseEventData(data, doneSchema)
+            if (content !== '') onAnswer(content)
+            return
+        }
     }
 }

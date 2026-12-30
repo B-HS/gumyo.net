@@ -51,6 +51,20 @@ describe('clientFetch', () => {
         expect(await clientFetch(createUrl('/api/uploads'), okSchema, { method: 'POST', body })).toBe('image')
     })
 
+    test('정한 시간 안에 답이 없으면 그만둔다', async () => {
+        respond = () => new Promise(() => undefined)
+        const failure = await clientFetch(createUrl('/api/slow'), okSchema, { timeoutMs: 20 }).catch((error: unknown) => error)
+        expect(failure).toMatchObject({ code: 'NETWORK' })
+    })
+
+    test('시간을 정해도 부른 쪽이 먼저 그만둘 수 있다', async () => {
+        respond = () => new Promise(() => undefined)
+        const controller = new AbortController()
+        const request = clientFetch(createUrl('/api/slow'), okSchema, { timeoutMs: 60_000, signal: controller.signal })
+        controller.abort()
+        expect(await request.catch((error: unknown) => error)).toMatchObject({ name: 'AbortError' })
+    })
+
     test('쿠키를 항상 함께 보내도록 요청한다', async () => {
         const fetchSpy = spyOn(globalThis, 'fetch')
 

@@ -3,7 +3,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
@@ -17,7 +17,10 @@ import { TripFormField } from '@features/trip/form-field/trip-form-field'
 import { FORM_ISSUE_OPTIONS } from '@features/trip/form/form-issue'
 import { EMPTY_TO_NULL, FORM_GRID_CLASS } from '@features/trip/form/form-value'
 import { TripDateField } from '@features/trip/form/trip-date-field'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import type { Locale } from '@shared/i18n/locale'
 import { fromDateOnly } from '@shared/lib/date-only'
+import { formatOrdinal } from '@shared/lib/format-ordinal'
 import { DEFAULT_COUNTRY_CODE } from '@shared/trip/constants/countries'
 import { TRIP_DESTINATION_CITY_MAX_LENGTH, TRIP_DESTINATION_MIN_COUNT } from '@shared/trip/constants/trip'
 import type { MessageKey } from '@shared/trip/lib/message-key'
@@ -31,7 +34,6 @@ export type TripCreateFormProps = {
     onSubmit: (values: TripCreateValues) => void
 }
 
-const ROW_NUMBER_PAD = 2
 const ROW_NUMBER_OFFSET = 1
 const EYEBROW_PLACEHOLDER = 'KANSAI / OCTOBER 2026'
 const EMPTY_DESTINATION = { countryCode: DEFAULT_COUNTRY_CODE, city: null } satisfies TripCreateInput['destinations'][number]
@@ -62,7 +64,7 @@ const getIssueKey = (issue: z.core.$ZodRawIssue) => {
 
 export const TripCreateForm: FC<TripCreateFormProps> = ({ id, isCreated, onSubmit }) => {
     const t = useTranslations('trips.create')
-    const tSaveBar = useTranslations('saveBar')
+    const locale = useLocale() as Locale
     const { control, formState, handleSubmit, register } = useForm<TripCreateInput, unknown, TripCreateValues>({
         resolver: zodResolver(tripCreateSchema, { error: getIssueKey }),
         defaultValues: DEFAULT_VALUES,
@@ -96,7 +98,7 @@ export const TripCreateForm: FC<TripCreateFormProps> = ({ id, isCreated, onSubmi
                             return (
                                 <div key={fieldKey} className='flex items-center gap-2'>
                                     <span aria-hidden='true' className='w-5 shrink-0 font-mono text-2xs text-muted-foreground tabular-nums'>
-                                        {String(rowNumber).padStart(ROW_NUMBER_PAD, '0')}
+                                        {formatOrdinal(rowNumber)}
                                     </span>
                                     <Controller
                                         control={control}
@@ -156,15 +158,7 @@ export const TripCreateForm: FC<TripCreateFormProps> = ({ id, isCreated, onSubmi
                     )}
                 </TripFormField>
             </FieldGroup>
-            <UnsavedChangesGuard
-                isDirty={isDirty && !isCreated}
-                labels={{
-                    title: tSaveBar('leaveTitle'),
-                    description: tSaveBar('leaveDescription'),
-                    confirm: tSaveBar('leaveConfirm'),
-                    cancel: tSaveBar('leaveCancel'),
-                }}
-            />
+            <UnsavedChangesGuard isDirty={isDirty && !isCreated} labels={LEAVE_TEXT[locale]} />
         </form>
     )
 }

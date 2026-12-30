@@ -9,24 +9,16 @@ import {
     WEEKS_IN_GRID,
 } from '@features/calendar/month-grid/month-grid.constant'
 import type { EventLayout, WeekRow, WeekSegment } from '@features/calendar/month-grid/month-grid.type'
-import { addDaysToDateOnly, countDaysBetweenDateOnly } from '@shared/lib/date-only'
+import { addDaysToDateOnly, countDaysBetweenDateOnly, getMonthStart } from '@shared/lib/date-only'
 
 type DatePeriod = Pick<CalendarOccurrence, 'startDate' | 'endDate'>
 
-const DATE_ONLY_LENGTH = 10
 const MORE_BUTTON_LANE = MAX_VISIBLE_LANES - 1
 const TITLE_LOCALE = 'ko'
 
-/** Moves by whole months and returns the first day of that month. */
-export const addMonths = (month: string, count: number) => {
-    const date = new Date(`${month}T00:00:00Z`)
-    date.setUTCMonth(date.getUTCMonth() + count, 1)
-    return date.toISOString().slice(0, DATE_ONLY_LENGTH)
-}
-
 /** Lists the 42 days of the grid. Weeks begin on Sunday. */
 export const getMonthGridDates = (month: string) => {
-    const firstDate = addMonths(month, 0)
+    const firstDate = getMonthStart(month)
     const gridStart = addDaysToDateOnly(firstDate, -new Date(`${firstDate}T00:00:00Z`).getUTCDay())
     return Array.from({ length: WEEKS_IN_GRID * DAYS_IN_WEEK }, (_, index) => addDaysToDateOnly(gridStart, index))
 }

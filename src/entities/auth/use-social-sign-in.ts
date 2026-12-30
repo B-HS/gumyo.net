@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { authClient } from '@entities/auth/auth-client'
 import type { AuthFailure } from '@entities/auth/auth-error'
 import type { ApiErrorDetails } from '@shared/api/api-error'
 import { readRetryAfter } from '@shared/api/parse-api-response'
 import type { SocialProvider } from '@shared/constants/auth'
 import { HTTP_STATUS } from '@shared/constants/http-status'
+import { usePageRestore } from '@shared/hooks/use-page-restore'
 import { toSameOriginUrl } from '@shared/lib/login-path'
 
 type SocialSignInOptions = {
@@ -54,14 +55,7 @@ export const useSocialSignIn = ({ client, getCallbackPath, getErrorPath }: Socia
         setPendingProvider(null)
     }
 
-    useEffect(() => {
-        const handlePageShow = ({ persisted }: PageTransitionEvent) => {
-            if (persisted) setPendingProvider(null)
-        }
-
-        window.addEventListener('pageshow', handlePageShow)
-        return () => window.removeEventListener('pageshow', handlePageShow)
-    }, [])
+    usePageRestore(() => setPendingProvider(null))
 
     return { pendingProvider, failure, signIn }
 }

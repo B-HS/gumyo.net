@@ -1,9 +1,10 @@
 import type { FileApi } from '@entities/memo/file/file.api'
 import type { MemoFileInfo, MemoFileKind } from '@entities/memo/file/file.schema'
 import { readFileInfo } from '@entities/memo/file/read-file-info'
+import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import type { MemoDatabase, StoredFile } from '@entities/memo/sync/memo-database'
 import { seal, unseal } from '@entities/memo/vault/vault-crypto'
-import { ApiError, isApiError } from '@shared/api/api-error'
+import { ApiError, isApiError, isNotFoundError } from '@shared/api/api-error'
 import { BYTES_PER_GIGABYTE, BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { createTaskQueue } from '@shared/lib/create-task-queue'
@@ -72,14 +73,6 @@ const ATTEMPT_LIMIT = 5
 const READY = 'ready'
 const OBJECT_URL_PREFIX = 'blob:'
 const TOO_LARGE_CODE = 'DRIVE_FILE_TOO_LARGE'
-const REFUSED_STATUSES: readonly number[] = [
-    HTTP_STATUS.BAD_REQUEST,
-    HTTP_STATUS.FORBIDDEN,
-    HTTP_STATUS.CONFLICT,
-    HTTP_STATUS.PAYLOAD_TOO_LARGE,
-    HTTP_STATUS.UNPROCESSABLE_ENTITY,
-]
-
 export const INITIAL_FILE: MemoFileState = { status: 'loading', info: null, thumbnail: null, url: null, percent: 0, refusal: null }
 
 const isKept = ({ kind, sizeBytes }: MemoFileInfo) =>
@@ -224,7 +217,7 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
             else await showStored(stored)
         } catch (error) {
             if (!isApiError(error)) console.error('[memo] 파일을 읽지 못했다', error)
-            const isGone = isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
+            const isGone = isNotFoundError(error)
             show(id, { status: isGone ? 'gone' : 'failed' })
         }
     }
@@ -262,7 +255,7 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
             }
             const attemptCount = (attempts.get(id) ?? 0) + (isAboutTheHub(error) ? 0 : 1)
             attempts.set(id, attemptCount)
-            if (!REFUSED_STATUSES.includes(error.status) && attemptCount < ATTEMPT_LIMIT) return false
+            if (!isRefusedEdit(error) && attemptCount < ATTEMPT_LIMIT) return false
             refuse(id, error.code)
             return true
         }

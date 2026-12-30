@@ -23,6 +23,7 @@ import { EmptyState } from '@shared/ui/empty-state'
 import { FormField } from '@shared/ui/form-field'
 import { LabeledProgress } from '@shared/ui/labeled-progress'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type AiFillDialogProps = {
     source: MemoSource
@@ -82,7 +83,7 @@ export const AiFillDialog: FC<AiFillDialogProps> = ({ source, property, rows, on
 
     const renderForm = () => (
         <form onSubmit={handleSubmit} className='flex min-h-0 flex-col'>
-            <div className='flex flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label={t('aiFill.instruction')} htmlFor={`${id}-instruction`} hint={t('aiFill.instructionHint')}>
                     <Textarea
                         id={`${id}-instruction`}
@@ -103,7 +104,7 @@ export const AiFillDialog: FC<AiFillDialogProps> = ({ source, property, rows, on
                 </FormField>
                 <CheckboxField label={t('aiFill.emptyOnly')} checked={isEmptyOnly} onCheckedChange={setIsEmptyOnly} />
                 <CheckboxField label={t('aiFill.withText')} description={t('aiFill.withTextHint')} checked={withText} onCheckedChange={setWithText} />
-            </div>
+            </ScrollFrame>
             <DialogFooter>
                 <Button type='button' size='sm' variant='ghost' onClick={() => onOpenChange(false)}>
                     {t('cancel')}
@@ -135,14 +136,16 @@ export const AiFillDialog: FC<AiFillDialogProps> = ({ source, property, rows, on
             {found.length === 0 && !isFilling ? (
                 <p className='px-4 py-6 text-center text-xs leading-normal text-muted-foreground'>{t('aiFill.nothing')}</p>
             ) : (
-                <dl className='max-h-[50dvh] overflow-y-auto overscroll-contain'>
-                    {found.map(({ page, value }) => (
-                        <div key={page.id} className='flex min-w-0 gap-3 border-b border-border px-4 py-2 text-xs leading-5 last:border-b-0'>
-                            <dt className='w-2/5 shrink-0 truncate text-muted-foreground'>{getName(page)}</dt>
-                            <dd className='min-w-0 flex-1 wrap-anywhere'>{writeValue(property, value)}</dd>
-                        </div>
-                    ))}
-                </dl>
+                <ScrollFrame className='max-h-[50dvh]' viewportClassName='overscroll-contain'>
+                    <dl>
+                        {found.map(({ page, value }) => (
+                            <div key={page.id} className='flex min-w-0 gap-3 border-b border-border px-4 py-2 text-xs leading-5 last:border-b-0'>
+                                <dt className='w-2/5 shrink-0 truncate text-muted-foreground'>{getName(page)}</dt>
+                                <dd className='min-w-0 flex-1 wrap-anywhere'>{writeValue(property, value)}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </ScrollFrame>
             )}
             <DialogFooter>
                 {isFilling ? (

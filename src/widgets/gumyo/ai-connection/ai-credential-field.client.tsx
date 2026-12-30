@@ -4,7 +4,7 @@ import { type FC, type RefObject, useId } from 'react'
 import { type Control, useController } from 'react-hook-form'
 import { Input } from '@sharpening/core/components/input'
 import { FormField } from '@shared/ui/form-field'
-import { joinIds } from '@shared/ui/join-ids'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { PasswordInput } from '@shared/ui/password-input'
 import { AI_CREDENTIAL, type AiConnectFormValues, type AiCredentialName } from '@widgets/gumyo/ai-connection/ai-connect-form.schema'
 
@@ -24,17 +24,15 @@ export const AiCredentialField: FC<AiCredentialFieldProps> = ({ control, name, h
     const { label, isOptional } = AI_CREDENTIAL[name]
     const error = fieldState.error?.message
     const inputProps = {
-        id,
-        'ref': inputRef ?? field.ref,
-        'name': field.name,
-        'value': field.value,
-        'autoComplete': 'off',
-        'spellCheck': false,
-        'aria-invalid': error ? true : undefined,
-        'aria-describedby': joinIds(Boolean(hint) && `${id}-hint`, Boolean(error) && `${id}-error`),
-        'onBlur': field.onBlur,
-        'onChange': field.onChange,
-        'className': 'font-mono',
+        ...getFormControlProps({ id, error, hasHint: Boolean(hint) }),
+        ref: inputRef ?? field.ref,
+        name: field.name,
+        value: field.value,
+        autoComplete: 'off',
+        spellCheck: false,
+        onBlur: field.onBlur,
+        onChange: field.onChange,
+        className: 'font-mono',
     } as const
 
     return (

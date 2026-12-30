@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { SITES } from '@shared/constants/site'
+import { createManifestResponse } from '@shared/lib/create-manifest-response'
 import { MAIL_DESCRIPTION } from '@shared/mail/constants/site'
 
 const { name } = SITES.mail
@@ -20,4 +21,4 @@ const MANIFEST = {
 
 export const dynamic = 'force-static'
 
-export const GET = () => Response.json(MANIFEST, { headers: { 'Content-Type': 'application/manifest+json' } })
+export const GET = () => createManifestResponse(MANIFEST)

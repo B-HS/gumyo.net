@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { MoreRowsButton } from '@widgets/memo/database-pane/more-rows-button'
 
 type ChartRowsDialogProps = {
@@ -34,7 +35,7 @@ export const ChartRowsDialog: FC<ChartRowsDialogProps> = ({ name, text, rows, ge
                         {t('chart.rowsOf', { value: text, rows: t('database.rowCount', { count: rows.length }) })}
                     </DialogDescription>
                 </DialogHeader>
-                <div className='min-h-0 overflow-y-auto border-t border-border'>
+                <ScrollFrame className='border-t border-border'>
                     {rows.length === 0 ? <p className='px-4 py-6 text-center text-xs text-muted-foreground'>{t('chart.noRows')}</p> : null}
                     <ul aria-label={name}>
                         {rows.slice(0, limit).map((row) => (
@@ -49,7 +50,7 @@ export const ChartRowsDialog: FC<ChartRowsDialogProps> = ({ name, text, rows, ge
                         ))}
                     </ul>
                     <MoreRowsButton count={rows.length - limit} onPress={() => setLimit(limit + ROWS_STEP)} />
-                </div>
+                </ScrollFrame>
             </DialogContent>
         </Dialog>
     )

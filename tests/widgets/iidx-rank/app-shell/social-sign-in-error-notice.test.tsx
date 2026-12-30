@@ -19,14 +19,9 @@ const open = (address: string) => {
 afterEach(() => window.history.replaceState(null, '', '/'))
 
 test.each([
-    ['access_denied', ko.auth.errors.SOCIAL_CANCELLED],
-    ['account_not_linked', ko.auth.errors.SOCIAL_ACCOUNT_NOT_LINKED],
-    ['BANNED_USER', ko.auth.errors.BANNED_USER],
-    ['cookies_blocked', ko.auth.errors.COOKIES_BLOCKED],
-    ['too_many_requests', ko.auth.errors.RATE_LIMITED],
-    ['internal_error', ko.auth.errors.SERVICE_UNAVAILABLE],
-    ['state_mismatch', ko.auth.errors.SOCIAL_ERROR],
-    ['여기로 전화하세요', ko.auth.errors.SOCIAL_ERROR],
+    ['access_denied', '로그인을 취소했습니다.'],
+    ['BANNED_USER', '이용이 정지된 계정입니다.'],
+    ['여기로 전화하세요', '로그인을 끝내지 못했습니다. 잠시 뒤 다시 시도해 주세요.'],
 ])('%s 의 이유를 알리고 그 값만 지운다', (code, message) => {
     open(`/board?page=3&error=${encodeURIComponent(code)}`)
 

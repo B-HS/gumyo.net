@@ -15,15 +15,15 @@ import { NotifyMenu } from '@features/memo/comment/notify-menu'
 import { ThreadItem } from '@features/memo/comment/thread-item'
 import { findThreadRange, readBlockText } from '@features/memo/comment/thread-place'
 import { useCommentCommands } from '@features/memo/comment/use-comment-commands'
+import { ListEnd } from '@features/memo/list-end/list-end'
+import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { usePagePeople } from '@features/memo/people/use-page-people'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { hasComments, useLinkedThread } from '@features/memo/comment/use-threads'
 import { SidePane } from '@features/memo/side-pane/side-pane'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
 import { EmptyState } from '@shared/ui/empty-state'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type CommentsPaneProps = {
@@ -57,11 +57,10 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
     const { start } = useCommentCommands(page.id)
     const linked = useLinkedThread(activeId)
     const state = chosenState ?? (linked === null || linked.resolvedAt === null ? 'open' : 'resolved')
-    const { data, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
+    const { data, isError, refetch, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = useInfiniteQuery({
         ...threadsQueryOptions(page.id, state),
         enabled: hasComments(page),
     })
-    const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage, onLoadMore: () => void fetchNextPage() })
 
     const threads = data?.pages.flatMap(({ items }) => items)
     const canTalk = hasRole(page, 'commenter') && hasComments(page)
@@ -161,16 +160,17 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
     const renderThreads = () => {
         if (!hasComments(page))
             return <EmptyState title={t('comment.noneTitle')} description={t('comment.noneDescription')} icon={<MessageSquare />} />
-        if (threads === undefined && isError)
+        if (threads === undefined)
             return (
-                <LoadError
-                    title={t('comment.loadFailed')}
-                    description={t('publishLoadFailedDescription')}
-                    retryLabel={t('retry')}
-                    onRetry={() => void refetch()}
+                <UnloadedList
+                    label={t('comment.title')}
+                    variant='double'
+                    count={SKELETON_COUNT}
+                    isError={isError}
+                    failure={{ title: t('comment.loadFailed') }}
+                    onRetry={refetch}
                 />
             )
-        if (threads === undefined) return <ListSkeleton label={t('comment.title')} variant='double' count={SKELETON_COUNT} />
         if (threads.length === 0 && draft === null)
             return (
                 <EmptyState
@@ -217,11 +217,16 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
                 onChange={setChosenState}
                 className='h-9 shrink-0 border-s-0 border-b border-border'
             />
-            <div data-slot='comment-list' className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+            <ScrollFrame data-slot='comment-list' className='flex-1' contentClassName='flex flex-col'>
                 {draft === null || !canTalk ? null : renderDraft(draft)}
                 {renderThreads()}
-                {hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
-            </div>
+                <ListEnd
+                    hasNextPage={hasNextPage}
+                    isFetchingNextPage={isFetchingNextPage}
+                    isFetchNextPageError={isFetchNextPageError}
+                    onLoadMore={fetchNextPage}
+                />
+            </ScrollFrame>
             {canTalk && draft === null && state === 'open' ? (
                 <div className='shrink-0 border-t border-border bg-card p-3.5'>
                     <CommentBox

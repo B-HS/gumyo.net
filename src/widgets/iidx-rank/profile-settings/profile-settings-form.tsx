@@ -2,7 +2,7 @@
 'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type FC, type PropsWithChildren, type SubmitEvent, useId, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -26,16 +26,21 @@ import { uploadImage } from '@entities/upload/upload.api'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { ImageField } from '@features/image-field/image-field'
 import { BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
+import type { Locale } from '@shared/i18n/locale'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
 import { getSaveErrorKey } from '@shared/iidx-rank/lib/get-save-error-key'
 import { getUploadErrorKey } from '@shared/iidx-rank/lib/get-upload-error-key'
-import { formatKstTime } from '@shared/lib/date'
-import { getImageFileIssue } from '@shared/lib/image-file'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { getCurrentKstTime } from '@shared/lib/date'
+import { fitImageFile } from '@shared/lib/fit-image-file'
+import type { ImageFileIssue } from '@shared/lib/image-file'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { SettingsRow } from '@shared/ui/settings-row'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 import { UserAvatar } from '@shared/ui/user-avatar'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 type ProfileSettingsFormProps = PropsWithChildren<{ profile: MyProfile }>
 
@@ -51,7 +56,7 @@ const AVATAR_ISSUE_KEY = {
     empty: 'common.emptyFile',
     unsupportedType: 'settings.avatarTypeError',
     tooLarge: 'settings.avatarSizeError',
-} as const satisfies Record<NonNullable<ReturnType<typeof getImageFileIssue>>, string>
+} as const satisfies Record<ImageFileIssue, string>
 const DESCRIPTION_CLASS_NAME = 'border-b border-border px-3.5 py-2.5 text-2xs leading-4 text-muted-foreground'
 const SECTION_CLASS_NAME = 'last:border-b'
 const SECTION_CONTENT_CLASS_NAME = '*:last:border-b-0'
@@ -66,6 +71,7 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
     const [savedTime, setSavedTime] = useState<string>()
 
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const id = useId()
     const form = useForm<ProfileFormValues>({ resolver: zodResolver(ProfileUpdateInputSchema), defaultValues: toFormValues(profile) })
     const [avatarKey, name] = useWatch({ control: form.control, name: ['avatarKey', 'name'] })
@@ -83,24 +89,24 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
     const handleError = errors.handle && t(errors.handle.type === HANDLE_TAKEN_ERROR_TYPE ? 'settings.handleTaken' : 'settings.handleError')
     const bioError = errors.bio && t('settings.bioError', BIO_LIMIT)
 
-    const getStatus = (): SaveStatus => {
-        if (isSaving) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (Object.keys(errors).length > 0) return 'invalid'
+    const hasFailed = updateProfile.isError && getApiErrorCode(updateProfile.error) !== HANDLE_TAKEN_ERROR_CODE
+    const status = getSaveStatus({
+        isSaving,
+        isDirty,
+        isInvalid: Object.keys(errors).length > 0,
+        problem: hasFailed ? 'failed' : null,
+        hasSaved: Boolean(savedTime),
+    })
 
-        return updateProfile.isError && getApiErrorCode(updateProfile.error) !== HANDLE_TAKEN_ERROR_CODE ? 'failed' : 'dirty'
-    }
-    const status = getStatus()
-
-    const handleAvatarSelect = async (file: File) => {
-        const issue = getImageFileIssue(file, AVATAR_RULE)
-        if (issue) {
-            toast.error(t(AVATAR_ISSUE_KEY[issue], AVATAR_LIMIT))
-            return
-        }
-
+    const handleAvatarSelect = async (chosen: File) => {
         setIsUploading(true)
         try {
+            const { file, issue } = await fitImageFile(chosen, AVATAR_RULE)
+            if (issue !== null) {
+                toast.error(t(AVATAR_ISSUE_KEY[issue], AVATAR_LIMIT))
+                return
+            }
+
             const uploaded = await uploadImage(file, 'avatar', UploadResponseSchema)
             form.setValue('avatarKey', uploaded.id, { shouldDirty: true })
         } catch (error) {
@@ -115,7 +121,7 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
 
         form.reset(toFormValues(saved))
         if (JSON.stringify(currentValues) !== JSON.stringify(submittedValues)) form.reset(currentValues, { keepDefaultValues: true })
-        setSavedTime(formatKstTime(new Date().toISOString()))
+        setSavedTime(getCurrentKstTime())
         void refetchSession()
     }
 
@@ -159,31 +165,10 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
                         savedTime={savedTime}
                         formId={formId}
                         isLocked={isUploading}
-                        labels={{
-                            dirty: t('board.discardConfirmTitle'),
-                            saving: t('common.saving'),
-                            saved: t('settings.saveBar.saved'),
-                            failed: t('settings.saveBar.failed'),
-                            conflict: t('settings.saveBar.conflict'),
-                            invalid: t('settings.saveBar.invalid'),
-                            reset: t('settings.saveBar.reset'),
-                            resetTitle: t('settings.saveBar.resetTitle'),
-                            resetDescription: t('settings.saveBar.resetDescription'),
-                            resetConfirm: t('settings.saveBar.reset'),
-                            resetCancel: t('ui.cancel'),
-                            save: t('ui.save'),
-                        }}
+                        labels={SAVE_BAR_TEXT[locale]}
                         onReset={handleReset}
                     />
-                    <UnsavedChangesGuard
-                        isDirty={isDirty}
-                        labels={{
-                            title: t('board.discardConfirmTitle'),
-                            description: t('board.discardConfirmDescription'),
-                            confirm: t('board.discardConfirm'),
-                            cancel: t('board.discardCancel'),
-                        }}
-                    />
+                    <UnsavedChangesGuard isDirty={isDirty} labels={LEAVE_TEXT[locale]} />
                 </>
             }>
             <form id={formId} noValidate onSubmit={handleFormSubmit} aria-busy={isSaving || isUploading} className='@container/settings min-w-0'>

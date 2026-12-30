@@ -3,6 +3,7 @@ import type { ImportJobDatabase } from '@entities/memo/transfer/import-job-datab
 import type { ImportAnswer } from '@entities/memo/transfer/import-message.type'
 import type { StartImport } from '@entities/memo/transfer/start-import'
 import type { TransferFailure } from '@entities/memo/transfer/try-patiently'
+import { createListeners } from '@shared/lib/create-listeners'
 
 export type ImportState = {
     /** `waiting` is for one that has begun and does not go on by itself. */
@@ -45,7 +46,7 @@ export const INITIAL_IMPORT: ImportState = {
 
 /** Runs one import at a time. It goes on while the user does something else, and after a reload from where it was. */
 export const createImportStore = ({ jobs, start, hold, onPages }: ImportStoreOptions) => {
-    const listeners = new Set<() => void>()
+    const { subscribe, notify } = createListeners()
     const store: { state: ImportState; job: ImportJob | null; stop: (() => void) | null; release: (() => void) | null } = {
         state: INITIAL_IMPORT,
         job: null,
@@ -55,7 +56,7 @@ export const createImportStore = ({ jobs, start, hold, onPages }: ImportStoreOpt
 
     const show = (changes: Partial<ImportState>) => {
         store.state = { ...store.state, ...changes }
-        listeners.forEach((listener) => listener())
+        notify()
     }
 
     const rest = () => {
@@ -131,12 +132,7 @@ export const createImportStore = ({ jobs, start, hold, onPages }: ImportStoreOpt
 
     return {
         getState: () => store.state,
-        subscribe: (listener: () => void) => {
-            listeners.add(listener)
-            return () => {
-                listeners.delete(listener)
-            }
-        },
+        subscribe,
         /** Finds what was left from before. Resolves to whether there is something that can go on. */
         restore: async () => {
             if (store.state.status !== 'idle') return false

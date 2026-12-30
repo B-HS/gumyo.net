@@ -3,6 +3,7 @@ import type { Node as BodyNode } from '@tiptap/pm/model'
 import { createBlockAttributes } from '@entities/memo/body/body-style'
 import { pressCheckbox } from '@features/memo/body-editor/checklist-order'
 import { createFoldToggle, isFoldedDecoration } from '@features/memo/body-editor/folded-headings'
+import { TableFrame } from '@features/memo/table/table-frame'
 
 export type BodyViewLabels = {
     getCheckbox: (text: string) => string
@@ -160,6 +161,8 @@ export const addBodyViews = (
                 return extension.extend({ addNodeView: () => tabs })
             case 'syncedBlock':
                 return extension.extend({ addNodeView: () => synced })
+            case 'table':
+                return extension.configure({ View: TableFrame })
             case 'details':
                 return extension.configure({
                     renderToggleButton: ({ element, isOpen }: { element: HTMLButtonElement; isOpen: boolean }) => {

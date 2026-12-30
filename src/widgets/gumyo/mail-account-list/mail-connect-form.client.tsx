@@ -20,6 +20,7 @@ import { MailTestResult } from '@features/gumyo/mail-account/mail-test-result'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
 import { DialogForm } from '@shared/ui/dialog-form'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { MailConnectField } from '@widgets/gumyo/mail-account-list/mail-connect-field.client'
 import { MailProviderChoices } from '@widgets/gumyo/mail-account-list/mail-provider-choices.client'
 import { readMailConnectError } from '@widgets/gumyo/mail-account-list/read-mail-connect-error'
@@ -110,7 +111,7 @@ export const MailConnectForm: FC<MailConnectFormProps> = ({ providers, returnPat
             canSubmit={isGmail || result?.success === true}
             isPending={isPending}
             onSubmit={handleFormSubmit}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <MailProviderChoices providers={providers} value={chosenId} firstRef={firstRef} isLocked={isPending} onChoose={handleChoose} />
                 {isGmail ? <p className='text-xs leading-relaxed text-muted-foreground'>Google 화면에서 허용하면 이 화면으로 돌아옵니다.</p> : null}
                 {needs?.password ? (
@@ -156,7 +157,7 @@ export const MailConnectForm: FC<MailConnectFormProps> = ({ providers, returnPat
                 <div role='alert' className='empty:hidden'>
                     {errorMessage ? <ActionAlert variant='destructive' description={errorMessage} /> : null}
                 </div>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

@@ -282,8 +282,6 @@
         "conditionUnknown": "A condition from another app",
         "conditionValue": "Value of the condition",
         "connectionUnavailable": "The server does not answer",
-        "continueWithGithub": "Sign in with GitHub",
-        "continueWithGoogle": "Sign in with Google",
         "countItem": "{count, plural, one {# item} other {# items}}",
         "countMemo": "{count, plural, one {# memo} other {# memos}}",
         "createFolder": "New folder",
@@ -930,7 +928,6 @@
         "drawingUnknown": "This screen cannot go on with that drawing",
         "emptyDescription": "Start with New memo below, or move one here from another folder.",
         "emptyTitle": "No memos",
-        "errorNetwork": "The server could not be reached. Check your network.",
         "errorPageTitle": "The page could not be shown",
         "favoriteAdd": "Add to favorites",
         "favoriteRemove": "Remove from favorites",
@@ -1038,7 +1035,6 @@
         "listLabel": "Memo list",
         "loadFailedDescription": "Check your network and try again.",
         "loadFailedTitle": "The memos could not be loaded",
-        "loginAccount": "Account",
         "loginDescription": "Use your gumyo.net account. Memos are kept separately for each account.",
         "loginTitle": "Sign in to Memo",
         "logout": "Sign out",
@@ -1057,6 +1053,13 @@
         "menuLabel": "Memo navigation",
         "menuOpen": "Open the menu",
         "more": "More",
+        "listEnd": {
+            "loading": "Loading",
+            "loadingName": "Loading the next part of the list",
+            "end": "That is everything",
+            "failed": "Could not load the rest",
+            "failedDescription": "What is shown stays here. Check the connection and try again."
+        },
         "move": "Move",
         "moveEmpty": "There is no folder to move to.",
         "moveFolderTitle": "Move the folder",
@@ -1218,13 +1221,9 @@
         "settingsSortHint": "Folders with an order of their own keep it.",
         "settingsWeek": "First day of the week",
         "settingsWeekHint": "Used when you look for “this week”.",
-        "signInFailed": "Sign-in failed",
-        "signInPending": "Going to the sign-in page",
         "signOutFailed": "Sign-out failed",
         "signOutLosesDescription": "{count, plural, one {# change has} other {# changes have}} not reached the server. Signing out now loses {count, plural, one {it} other {them}}.",
         "signOutLosesTitle": "Some changes are not sent yet",
-        "signedIn": "Signed in as {name}",
-        "signingOut": "Signing out",
         "smartFolderActions": "Smart folder menu",
         "smartFolderCreate": "New smart folder",
         "smartFolderDescription": "Memos that fit gather here on their own, whichever folder they are in.",
@@ -1496,6 +1495,7 @@
             "accessGranted": "Your request for access was granted",
             "automation": "Automation {name}: {text}",
             "automationFailed": "An automation failed: {name}",
+            "webhook": "Turned off, because it could not be reached. Check its address.",
             "other": "Something is new"
         },
         "reminderComplete": "Done",
@@ -1521,6 +1521,7 @@
             "access_request": "Access request",
             "assigned": "Assigned to you",
             "automation": "Automation",
+            "webhook": "Webhook turned off",
             "test": "The test notification has arrived",
             "other": "Something new"
         },
@@ -2865,7 +2866,13 @@
                 "paw": "Animal",
                 "sparkles": "Sparkles"
             },
-            "symbolKind": "Symbols"
+            "symbolKind": "Symbols",
+            "picture": "Picture",
+            "pictureChoose": "Choose a picture",
+            "pictureHint": "The square in its middle is made small and kept in the icon.",
+            "pictureUsed": "Pictures in use",
+            "pictureOf": "Picture of {name}",
+            "pictureFailed": "This picture could not be made into an icon"
         },
         "look": {
             "title": "Appearance",
@@ -2920,14 +2927,8 @@
         },
         "siblings": "Memos in the same folder",
         "nav": {
-            "tabs": "What the sidebar shows",
-            "places": "Folders",
-            "shortcuts": "Shortcuts",
-            "recent": "Recent",
             "width": "Width of the sidebar",
-            "pinned": "Pinned views",
-            "shortcutsEmpty": "Favorites and the views that you pin to the sidebar come together here.",
-            "recentEmpty": "Memos that you open on this device come together here."
+            "create": "Create new"
         },
         "pinView": {
             "put": "Pin to the sidebar",
@@ -2937,6 +2938,8 @@
         "home": {
             "title": "Home",
             "recent": "Recently opened",
+            "recentMore": "Show {count} more",
+            "recentLess": "Show fewer",
             "today": "Today",
             "tasks": "My tasks",
             "toCheck": "To check again",
@@ -3181,44 +3184,6 @@
             "label": "App tools",
             "inbox": "Notifications",
             "inboxUnread": "Notifications, {count} unread"
-        },
-        "clipper": {
-            "title": "Memo clipper",
-            "about": "Saves the page that you are on, or what you selected, to your memos.",
-            "loading": "Reading the page",
-            "noToken": "Add a token first, so that it can save to your memos.",
-            "openOptions": "Open settings",
-            "refused": "The token is wrong, or it may not read and write memos.",
-            "unreadable": "The browser does not let extensions read this page, so it cannot be saved.",
-            "failed": "Could not reach the server.",
-            "retry": "Try again",
-            "known": "A quick note already has this address.",
-            "open": "Open memo",
-            "name": "Title",
-            "untitled": "Untitled",
-            "what": "What to save",
-            "part": {
-                "selection": "Selection",
-                "article": "Whole text",
-                "address": "Address only"
-            },
-            "where": "Where to save",
-            "quickNotes": "Quick notes",
-            "note": "Your note",
-            "save": "Save",
-            "saveFailed": "Could not save.",
-            "saved": "Saved.",
-            "saveSelection": "Save selection to memos",
-            "savePage": "Save page to memos",
-            "token": "API token",
-            "tokenHint": "Make a token that may only read and write memo, on the API tokens screen. The extension reads a page only when you press its button or menu.",
-            "tokenKept": "The token is kept in this browser only and goes to the hub alone.",
-            "openTokens": "Open API tokens",
-            "showToken": "Show token",
-            "hideToken": "Hide token",
-            "connect": "Connect",
-            "connected": "Connected to your memos.",
-            "disconnect": "Disconnect"
         }
     }
 }

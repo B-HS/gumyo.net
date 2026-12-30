@@ -20,6 +20,7 @@ import { BarStrip } from '@shared/ui/bar-strip'
 import { CountText } from '@shared/ui/count-text'
 import { EmptyState } from '@shared/ui/empty-state'
 import { RatioText } from '@shared/ui/ratio-text'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type LayoutPanelProps = {
     keyboard: KleKeyboard
@@ -124,21 +125,23 @@ export const LayoutPanel: FC<LayoutPanelProps> = ({
                 </div>
                 <aside
                     aria-label='Key properties'
-                    className='overflow-y-auto border-border bg-card max-lg:max-h-72 max-lg:border-t lg:w-72 lg:shrink-0 lg:border-s'>
-                    {hasSelection ? (
-                        <KeyPropertiesPanel
-                            selectedKeys={selectedKeys}
-                            onUpdateSelected={(updater) => onEditKeys(updateSelection(updater))}
-                            onPreviewSelected={handlePreviewSelected}
-                        />
-                    ) : (
-                        <EmptyState
-                            title='No key selected'
-                            description='Click a key or drag across keys to edit them.'
-                            size='section'
-                            className='h-full'
-                        />
-                    )}
+                    className='flex min-h-0 flex-col border-border bg-card max-lg:max-h-72 max-lg:border-t lg:w-72 lg:shrink-0 lg:border-s'>
+                    <ScrollFrame className='flex-1' contentClassName='flex flex-col'>
+                        {hasSelection ? (
+                            <KeyPropertiesPanel
+                                selectedKeys={selectedKeys}
+                                onUpdateSelected={(updater) => onEditKeys(updateSelection(updater))}
+                                onPreviewSelected={handlePreviewSelected}
+                            />
+                        ) : (
+                            <EmptyState
+                                title='No key selected'
+                                description='Click a key or drag across keys to edit them.'
+                                size='section'
+                                className='flex-1'
+                            />
+                        )}
+                    </ScrollFrame>
                 </aside>
             </div>
             <StatusBar>

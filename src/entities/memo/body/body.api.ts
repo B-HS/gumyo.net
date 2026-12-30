@@ -1,11 +1,10 @@
 import { z } from 'zod'
 import { BODY_SCHEMA_VERSION } from '@entities/memo/body/body-document'
 import { countSchema, createApiDataSchema } from '@shared/api/api-envelope'
-import { clientFetch } from '@shared/api/client-fetch'
+import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 import { fromBase64, toBase64, toBase64Url } from '@shared/memo/lib/base64'
 
-const TIMEOUT_MS = 30_000
 /** A longer one does not fit into the address. The hub then answers with everything. */
 const STATE_VECTOR_MAX_LENGTH = 4096
 /** Browsers finish a request after the page is closed only up to 64 KiB. */
@@ -26,7 +25,7 @@ export const bodyApi = {
     read: (pageId: string, stateVector: Uint8Array | null) => {
         const known = stateVector === null ? '' : toBase64Url(stateVector)
         const query = { stateVector: known !== '' && known.length <= STATE_VECTOR_MAX_LENGTH ? known : undefined }
-        return clientFetch(createBodyUrl(pageId, 'document', query), bodySchema, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+        return clientFetch(createBodyUrl(pageId, 'document', query), bodySchema, { timeoutMs: REQUEST_TIMEOUT_MS })
     },
     add: (pageId: string, update: Uint8Array) => {
         const body = { id: crypto.randomUUID(), schemaVersion: BODY_SCHEMA_VERSION, update: toBase64(update) }
@@ -34,25 +33,25 @@ export const bodyApi = {
             method: 'POST',
             body,
             keepalive: body.update.length < KEEPALIVE_MAX_LENGTH,
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         })
     },
     /** The text as Markdown, from what the hub has. */
     readMarkdown: async (pageId: string) =>
-        (await clientFetch(createBodyUrl(pageId, 'markdown'), markdownSchema, { signal: AbortSignal.timeout(TIMEOUT_MS) })).markdown,
+        (await clientFetch(createBodyUrl(pageId, 'markdown'), markdownSchema, { timeoutMs: REQUEST_TIMEOUT_MS })).markdown,
     /** Writes Markdown below the text. The hub merges it with what is being written on other devices. */
     appendMarkdown: (pageId: string, markdown: string) =>
         clientFetch(createBodyUrl(pageId, 'markdown'), doneSchema, {
             method: 'PATCH',
             body: { append: markdown },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         }),
     /** Makes a memo with a text in the default folder. Sending the same id again makes no other. */
     createFromMarkdown: (memo: { id: string; title: string; markdown: string }) =>
         clientFetch(createHubUrl('/api/memo/pages'), doneSchema, {
             method: 'POST',
             body: { ...memo, kind: 'page' },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         }),
     /** Leaves a version of the memo as it is on the hub. The hub makes none when nothing has changed since the last one. */
     leaveVersion: (pageId: string) =>
@@ -60,7 +59,7 @@ export const bodyApi = {
             method: 'POST',
             body: {},
             keepalive: true,
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         }),
 }
 

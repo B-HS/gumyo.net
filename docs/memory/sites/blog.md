@@ -12,7 +12,7 @@
 | `/article/{id}.md` | 글의 마크다운 원문. proxy 가 `/md/article/{id}` 로 잇는다 |
 | `/log`, `/log/page/{n}` | 로그. 줄마다 `#log-{id}` 가 있다 |
 | `/login` | GitHub 로그인 |
-| `/write`, `/edit/{id}`, `/preview/{id}`, `/settings` | 관리자만 연다. 다른 사람에게는 404 다 |
+| `/write`, `/edit/{id}`, `/preview/{id}` | 관리자만 연다. 다른 사람에게는 404 다 |
 | `/feed.xml`, `/llms.txt`, `/sitemap.xml`, `/robots.txt` | 검색과 구독 |
 | `/og/site`, `/og/article/{id}/{모양}` | 공유 그림 |
 

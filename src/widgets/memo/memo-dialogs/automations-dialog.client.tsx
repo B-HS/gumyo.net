@@ -21,6 +21,7 @@ import { ActionMenu } from '@shared/ui/action-menu'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type AutomationsDialogProps = {
@@ -132,22 +133,24 @@ export const AutomationsDialog: FC<AutomationsDialogProps> = ({ page, onOpenChan
                 />
             )
         return (
-            <ul aria-label={t('title')} className='min-h-0 overflow-y-auto'>
-                {listed.map((automation) => (
-                    <AutomationRow
-                        key={automation.id}
-                        automation={automation}
-                        isEditable={isEditable}
-                        onEdit={() => edit(automation, automation.sourceId)}
-                        onRemove={() => setRemoving(automation)}
-                    />
-                ))}
-                {listed.length === 0 ? (
-                    <li className='border-b border-border px-4 py-3 text-xs leading-5 text-muted-foreground'>
-                        {t(isOfDatabase ? 'empty' : 'emptyButtons')}
-                    </li>
-                ) : null}
-            </ul>
+            <ScrollFrame>
+                <ul aria-label={t('title')}>
+                    {listed.map((automation) => (
+                        <AutomationRow
+                            key={automation.id}
+                            automation={automation}
+                            isEditable={isEditable}
+                            onEdit={() => edit(automation, automation.sourceId)}
+                            onRemove={() => setRemoving(automation)}
+                        />
+                    ))}
+                    {listed.length === 0 ? (
+                        <li className='border-b border-border px-4 py-3 text-xs leading-5 text-muted-foreground'>
+                            {t(isOfDatabase ? 'empty' : 'emptyButtons')}
+                        </li>
+                    ) : null}
+                </ul>
+            </ScrollFrame>
         )
     }
 

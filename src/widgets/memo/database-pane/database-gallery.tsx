@@ -4,8 +4,8 @@ import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoCard, MemoProperty, OptionColor } from '@entities/memo/database/database.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { DragRow } from '@widgets/memo/database-pane/drag-row'
 import { RowCard } from '@widgets/memo/database-pane/row-card'
 
@@ -44,7 +44,7 @@ export const DatabaseGallery: FC<DatabaseGalleryProps> = ({
 }) => (
     <ul aria-label={label} className={cn('grid shrink-0 gap-3 p-4 md:p-5', GRID_CLASS[card?.size ?? 'medium'])}>
         {rows.map((page, index) => (
-            <ActionContextMenu key={page.id} actions={listRowActions(page)}>
+            <ActionContextMenu key={page.id} items={listRowActions(page)}>
                 <DragRow rowId={page.id} index={index} isFixed={isFixed} isSideways className='flex min-w-0'>
                     <RowCard
                         page={page}

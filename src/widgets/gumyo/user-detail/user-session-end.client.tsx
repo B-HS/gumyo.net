@@ -3,6 +3,7 @@
 import type { FC } from 'react'
 import { useEndUserSessions } from '@entities/gumyo/user-session/user-session.query'
 import type { User } from '@entities/gumyo/user/user.schema'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { BarButton } from '@shared/ui/bar-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 
@@ -16,14 +17,7 @@ type UserSessionEndProps = {
 export const UserSessionEnd: FC<UserSessionEndProps> = ({ user, isSelf, activeCount }) => {
     const { mutateAsync: endUserSessions } = useEndUserSessions()
 
-    const handleConfirm = async () => {
-        try {
-            await endUserSessions(user.id)
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleConfirm = () => hasSucceeded(endUserSessions(user.id))
 
     return (
         <ConfirmDialog

@@ -1,10 +1,9 @@
 'use client'
 
 import { type FC, useState } from 'react'
-import { RefreshCw, Search, Settings, SlidersHorizontal } from 'lucide-react'
+import { RefreshCw, Settings, SlidersHorizontal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Badge } from '@sharpening/core/components/badge'
-import { Input } from '@sharpening/core/components/input'
 import { Skeleton } from '@sharpening/core/components/skeleton'
 import { DIFFICULTIES, RANKS } from '@entities/iidx-rank/catalog/catalog.dto'
 import { AppSidebarTrigger } from '@features/app-shell/app-sidebar-trigger'
@@ -13,6 +12,7 @@ import { CheckerModeToggle } from '@features/iidx-rank/checker-mode-toggle/check
 import { type CheckerView, DEFAULT_CHECKER_FILTERS } from '@shared/iidx-rank/constants/checker'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { BarSearchInput } from '@shared/ui/bar-search-input'
 import { ConditionBar, type ConditionBarItem } from '@shared/ui/condition-bar'
 
 export type CheckerToolbarProps = {
@@ -113,20 +113,12 @@ export const CheckerToolbar: FC<CheckerToolbarProps> = ({
                 <div className='flex min-w-0 flex-1 items-stretch'>
                     <AppSidebarTrigger />
                     <div className='relative flex min-w-0 flex-1 items-stretch md:hidden'>
-                        <Search
-                            aria-hidden='true'
-                            className='pointer-events-none absolute inset-s-3 inset-y-0 my-auto size-3.5 text-muted-foreground max-sm:hidden'
-                        />
-                        <Input
-                            type='search'
+                        <BarSearchInput
                             value={view.search}
                             disabled={isLoading}
                             aria-label={t('checker.searchLabel')}
                             placeholder={t('checker.searchPlaceholder')}
-                            enterKeyHint='search'
-                            autoComplete='off'
                             onChange={(event) => onViewChange({ search: event.target.value })}
-                            className='h-full appearance-none rounded-none border-0 px-3 py-0 text-ellipsis focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset sm:ps-9'
                         />
                     </div>
                     <div className='flex min-w-0 items-center gap-3 max-md:sr-only md:px-3.5'>

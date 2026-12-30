@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { chartLevelSchema, chartRefSchema } from '@entities/rbms/chart/chart-ref.schema'
 import { assistGradeSchema, clearLampSchema, playerIdSchema } from '@entities/rbms/score/score.schema'
 import { countSchema } from '@shared/api/api-envelope'
 
@@ -14,7 +15,7 @@ export const activitySchema = z.object({
     max_combo: countSchema,
     played_at: z.number().int(),
     scratch_auto: z.boolean(),
-    chart: z.object({ md5: z.string(), sha256: z.string(), title: z.string(), artist: z.string(), level: z.number().int().nullable() }),
+    chart: chartRefSchema.extend({ level: chartLevelSchema }),
 })
 
 export type Activity = z.infer<typeof activitySchema>

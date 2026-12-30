@@ -19,6 +19,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type SiblingMenuProps = { page: MemoPage; view: MemoListView }
 
@@ -43,15 +44,17 @@ export const SiblingMenu: FC<SiblingMenuProps> = ({ page, view }) => {
                     <ChevronsUpDown aria-hidden='true' className='size-3.5' />
                 </BarIconButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align='start' className='max-h-80 w-64 overflow-y-auto'>
-                <DropdownMenuLabel>{t('siblings')}</DropdownMenuLabel>
-                {siblings.slice(start, start + SHOWN_LIMIT).map((sibling) => (
-                    <DropdownMenuItem key={sibling.id} asChild className={cn(sibling === page && 'bg-foreground/8 font-medium')}>
-                        <MemoLink href={createPageHref(sibling.id, view)} aria-current={sibling === page ? 'page' : undefined}>
-                            <span className='min-w-0 truncate leading-normal'>{getName(sibling)}</span>
-                        </MemoLink>
-                    </DropdownMenuItem>
-                ))}
+            <DropdownMenuContent align='start' className='flex max-h-80 w-64 flex-col p-0'>
+                <ScrollFrame contentClassName='p-1'>
+                    <DropdownMenuLabel>{t('siblings')}</DropdownMenuLabel>
+                    {siblings.slice(start, start + SHOWN_LIMIT).map((sibling) => (
+                        <DropdownMenuItem key={sibling.id} asChild className={cn(sibling === page && 'bg-foreground/8 font-medium')}>
+                            <MemoLink href={createPageHref(sibling.id, view)} aria-current={sibling === page ? 'page' : undefined}>
+                                <span className='min-w-0 truncate leading-normal'>{getName(sibling)}</span>
+                            </MemoLink>
+                        </DropdownMenuItem>
+                    ))}
+                </ScrollFrame>
             </DropdownMenuContent>
         </DropdownMenu>
     )

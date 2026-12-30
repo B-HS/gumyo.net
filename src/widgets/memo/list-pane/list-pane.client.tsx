@@ -3,7 +3,6 @@
 import {
     Archive,
     ChevronDown,
-    Ellipsis,
     FileText,
     Globe,
     Hash,
@@ -33,11 +32,13 @@ import { ReceivedInvites } from '@features/memo/access/received-invites'
 import { useAccessText } from '@features/memo/access/use-access-text'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-templates'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoListCard } from '@features/memo/memo-list-row/memo-list-card'
 import { MemoListRow } from '@features/memo/memo-list-row/memo-list-row'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
+import { PaneStatus } from '@features/memo/memo-pane/pane-status'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { usePins } from '@features/memo/pins/use-pins'
@@ -47,7 +48,6 @@ import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
 import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createListHref, createPageHref, type MemoPagesView } from '@shared/memo/lib/memo-route'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
@@ -55,10 +55,8 @@ import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
 import { ChoiceBar } from '@widgets/memo/list-pane/choice-bar.client'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import { ListOrderMenu } from '@widgets/memo/list-pane/list-order-menu'
 import { useRowChoice } from '@widgets/memo/list-pane/use-row-choice'
 import { useSectionTitle } from '@widgets/memo/list-pane/use-section-title'
@@ -76,7 +74,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const [swipedId, setSwipedId] = useState<string | null>(null)
 
     const t = useTranslations('memo')
-    const { status, isComplete, connection, pages, settings } = useMemoState()
+    const { status, isComplete, pages, settings } = useMemoState()
     const store = useMemoStore()
     const { createMemo } = useMemoCommands()
     const {
@@ -326,14 +324,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         return (
             <>
                 {folder === null || canEdit(folder) ? <ListOrderMenu folder={folder} /> : null}
-                <ActionMenu
-                    trigger={
-                        <BarIconButton label={t(menuLabel)}>
-                            <Ellipsis aria-hidden='true' />
-                        </BarIconButton>
-                    }
-                    items={listActions()}
-                />
+                <PaneMenu label={t(menuLabel)} items={listActions()} />
             </>
         )
     }
@@ -352,23 +343,14 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                     </span>
                 </label>
             )
-        if (connection !== 'online') return <ConnectionStatus />
-        return (
-            <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                {status === 'ready' ? t(isAside ? 'countItem' : 'countMemo', { count: memos.length }) : null}
-            </span>
-        )
+        return <PaneStatus>{status === 'ready' ? t(isAside ? 'countItem' : 'countMemo', { count: memos.length }) : null}</PaneStatus>
     }
 
     return (
         <MemoPane
             label={t('listLabel')}
             title={title}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                </div>
-            }
+            lead={<PaneBack />}
             end={renderEnd()}
             status={renderStatus()}
             actions={isChoosing ? <ChoiceBar chosen={chosen} onDialogOpen={onDialogOpen} /> : renderBarAction()}>

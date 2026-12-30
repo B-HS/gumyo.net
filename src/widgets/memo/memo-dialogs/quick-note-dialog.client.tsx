@@ -17,6 +17,7 @@ import { createPageHref } from '@shared/memo/lib/memo-route'
 import type { SharedNote } from '@shared/memo/lib/quick-note-address'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
 type QuickNoteDialogProps = { note: SharedNote; onOpenChange: (isOpen: boolean) => void }
@@ -58,7 +59,7 @@ const QuickNoteForm: FC<QuickNoteFormProps> = ({ note: { text: sharedText, url, 
             isPending={isPending}
             canSubmit={text.trim() !== '' || url !== null}
             onSubmit={submit}>
-            <div className='flex min-h-0 flex-col gap-3 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-3 p-4'>
                 {url === null ? null : (
                     <div className='flex min-w-0 flex-col gap-0.5 border border-border bg-muted/20 px-3 py-2'>
                         {title === '' ? null : <span className='truncate text-xs leading-5 font-medium'>{title}</span>}
@@ -105,7 +106,7 @@ const QuickNoteForm: FC<QuickNoteFormProps> = ({ note: { text: sharedText, url, 
                         </ul>
                     </section>
                 )}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

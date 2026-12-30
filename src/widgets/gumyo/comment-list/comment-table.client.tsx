@@ -3,20 +3,23 @@
 import { ListFilter, MessageSquareText } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { type FC, useRef, useState } from 'react'
+import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { adminDeleteCommentAction } from '@entities/post-comment/post-comment.action'
 import type { AdminCommentRecord } from '@entities/post-comment/post-comment.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import type { Pagination } from '@shared/api/api-envelope'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -44,13 +47,12 @@ const createExcerpt = (comment: string) => {
 }
 
 export const CommentTable: FC<CommentTableProps> = ({ comments, pagination, blogOrigin, canManage, ...toolbarProps }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [quickViewComment, setQuickViewComment] = useState<AdminCommentRecord | null>(null)
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
     const [deleteTarget, setDeleteTarget] = useState<AdminCommentRecord | null>(null)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { query, canOpenUsers } = toolbarProps
     const router = useRouter()
     const isPastEnd = useLastPage({
@@ -59,8 +61,7 @@ export const CommentTable: FC<CommentTableProps> = ({ comments, pagination, blog
         getHref: (page) => createListHref(COMMENT_LIST_PATH, query, { page }),
     })
     const { mutateAsync: remove } = useConsoleMutation({
-        mutationFn: async ({ commentId, postId }: AdminCommentRecord) =>
-            unwrapActionResult(await runServerAction(() => adminDeleteCommentAction(commentId, postId))),
+        mutationFn: ({ commentId, postId }: AdminCommentRecord) => callServerAction(() => adminDeleteCommentAction(commentId, postId)),
         successMessage: '댓글을 삭제했습니다.',
         toErrorMessage: (error) => getConsoleErrorMessage(error, '댓글을 삭제하지 못했습니다.'),
     })
@@ -84,26 +85,21 @@ export const CommentTable: FC<CommentTableProps> = ({ comments, pagination, blog
             await remove(deleteTarget)
             return true
         } catch (error) {
-            if (!isMissing(error)) return false
+            if (!isNotFoundError(error)) return false
             router.refresh()
             return true
         }
     }
 
-    const handleDeleteCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-comment-menu='${deleteTarget?.commentId}'] button`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleDeleteCloseFocus = (event: Event) => returnFocusToRow(event, deleteTarget?.commentId)
 
     const menuColumn: ResourceTableColumn<AdminCommentRecord> = {
         key: 'menu',
         label: '메뉴',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
+        className: ROW_ICON_COLUMN_CLASS_NAME,
         render: (comment) => (
-            <span data-comment-menu={comment.commentId} className='inline-flex align-middle'>
+            <span data-row-action={comment.commentId} className='inline-flex align-middle'>
                 <CommentRowMenu comment={comment} onRequestDelete={() => handleAskDelete(comment)} />
             </span>
         ),

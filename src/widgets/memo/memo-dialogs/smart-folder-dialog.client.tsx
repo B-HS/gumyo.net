@@ -19,6 +19,7 @@ import { createListHref } from '@shared/memo/lib/memo-route'
 import { CountText } from '@shared/ui/count-text'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import type { SmartFolderDraft } from '@widgets/memo/memo-dialogs/memo-dialog.type'
@@ -71,7 +72,7 @@ const SmartFolderForm: FC<SmartFolderFormProps> = ({ folder, draft, nameRef, onD
             cancelLabel={t('cancel')}
             canSubmit={isComplete && name.trim() !== ''}
             onSubmit={handleSubmit}>
-            <div className='min-h-0 overflow-y-auto'>
+            <ScrollFrame>
                 <div className='border-b border-border p-4'>
                     <FormField label={t('smartFolderName')} htmlFor={nameId}>
                         <Input
@@ -120,7 +121,7 @@ const SmartFolderForm: FC<SmartFolderFormProps> = ({ folder, draft, nameRef, onD
                         </span>
                     ) : null}
                 </div>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

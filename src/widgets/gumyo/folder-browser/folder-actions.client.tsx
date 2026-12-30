@@ -8,9 +8,11 @@ import type { DriveFolderContent, DriveFolderUpdateInput } from '@entities/drive
 import { createFolderPickerItems } from '@features/folder-picker/create-folder-picker-items'
 import { FolderPicker } from '@features/folder-picker/folder-picker'
 import { NameDialog } from '@features/name-dialog/name-dialog'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { formatFileSize } from '@shared/lib/format-file-size'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -126,14 +128,7 @@ export const FolderActions: FC<FolderActionsProps> = ({
     const { folder } = action
 
     if (action.kind === 'move') {
-        const handleMove = async (targetId: string | null) => {
-            try {
-                await move({ folderId: folder.id, targetId })
-                return true
-            } catch {
-                return false
-            }
-        }
+        const handleMove = (targetId: string | null) => hasSucceeded(move({ folderId: folder.id, targetId }))
 
         return (
             <FolderPicker
@@ -159,7 +154,7 @@ export const FolderActions: FC<FolderActionsProps> = ({
             await remove(folder.id)
             return true
         } catch (error) {
-            if (isMissing(error)) return true
+            if (isNotFoundError(error)) return true
             await queryClient.invalidateQueries({ queryKey: QUERY_KEY.DRIVE.USER(userId) })
             return false
         }

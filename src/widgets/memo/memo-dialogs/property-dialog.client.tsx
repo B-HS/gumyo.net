@@ -36,6 +36,7 @@ import { RollupFields } from '@features/memo/property-form/rollup-fields'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
@@ -199,7 +200,7 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
             }
             isPending={isPending}
             onSubmit={() => onSubmit(property === null ? create() : change(property))}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <FormField label={t('database.propertyName')} htmlFor={`${id}-name`}>
                     <Input
                         ref={nameRef}
@@ -287,7 +288,7 @@ const PropertyForm: FC<PropertyFormProps> = ({ source, property, view, nameRef, 
                         />
                     </FormField>
                 )}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

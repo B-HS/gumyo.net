@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { type AiChatMessage, type AiConnectInput, aiModelSchema, type AiProviderChanges, aiProviderSchema } from '@entities/ai/ai.type'
-import { createApiDataSchema, createPathIdSchema, entityIdSchema } from '@shared/api/api-envelope'
+import { createApiDataSchema, createPathIdSchema, deletedApiSchema, entityIdSchema } from '@shared/api/api-envelope'
 import { clientFetch, fetchHub, type HubRequest } from '@shared/api/client-fetch'
 import { parseEventData, streamHubEvents } from '@shared/api/event-stream'
 import { createHubUrl } from '@shared/api/hub-url'
@@ -15,7 +15,6 @@ const providerPathSchema = createPathIdSchema(PROVIDER_MAX_LENGTH)
 const providerApiSchema = createApiDataSchema(aiProviderSchema)
 const providerListApiSchema = createApiDataSchema(z.array(aiProviderSchema))
 const modelListApiSchema = createApiDataSchema(z.array(aiModelSchema))
-const deletedApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
 const deltaSchema = z.object({ text: z.string() })
 
 const createModelsPath = (provider: string) => `${AI_PATH}/${encodeURIComponent(providerPathSchema.parse(provider))}/models`

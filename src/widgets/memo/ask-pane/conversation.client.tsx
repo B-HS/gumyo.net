@@ -24,6 +24,7 @@ import { QUESTION_MAX_LENGTH } from '@shared/memo/constants/site'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { AiConnections } from '@widgets/memo/settings-pane/ai-connections.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
@@ -68,13 +69,13 @@ export const Conversation: FC<ConversationProps> = ({ askId, currentPage, canIns
 
     if (!hasAny && !isLoading)
         return (
-            <div data-slot='ask-setup' className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+            <ScrollFrame data-slot='ask-setup' className='flex-1' contentClassName='flex flex-col'>
                 <div className='flex shrink-0 flex-col gap-1 border-b border-border px-3.5 py-3'>
                     <p className='text-sm leading-6 font-semibold'>{t('askSetupTitle')}</p>
                     <p className='text-xs leading-relaxed text-muted-foreground'>{t('askSetupDescription')}</p>
                 </div>
                 <AiConnections onDialogOpen={onDialogOpen} />
-            </div>
+            </ScrollFrame>
         )
 
     const isRunning = run !== null && run.error === null

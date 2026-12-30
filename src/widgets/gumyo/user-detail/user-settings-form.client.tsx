@@ -9,6 +9,7 @@ import { useSetUserRoles, useUpdateUserQuota } from '@entities/gumyo/user/user.q
 import type { User } from '@entities/gumyo/user/user.schema'
 import { QuotaInput } from '@features/gumyo/quota-input/quota-input'
 import { type QuotaValue, readQuota } from '@features/gumyo/quota-input/quota-value'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { UserRoleChoices } from '@widgets/gumyo/user-detail/user-role-choices'
 import {
     type AdminChange,
@@ -19,11 +20,12 @@ import {
     type UserSettingsFormValues,
 } from '@widgets/gumyo/user-detail/user-settings-form.schema'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type UserSettingsFormProps = {
     user: Pick<User, 'id' | 'email' | 'roles' | 'storageQuotaBytes' | 'storageUsedBytes'>
@@ -45,15 +47,6 @@ const ADMIN_CHANGE_TEXT = {
     'revoke': { title: '관리자 권한을 뺄까요?', description: '관리자만 할 수 있는 일을 더 할 수 없습니다.', confirm: '권한 빼기' },
     'revoke-self': { title: '내 관리자 권한을 뺄까요?', description: '저장하면 이 화면을 더 볼 수 없습니다.', confirm: '권한 빼기' },
 } as const satisfies Record<AdminChange, { title: string; description: string; confirm: string }>
-
-const isDone = async (request: Promise<unknown>) => {
-    try {
-        await request
-        return true
-    } catch {
-        return false
-    }
-}
 
 const isSameValue = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right)
 
@@ -114,7 +107,7 @@ export const UserSettingsForm: FC<UserSettingsFormProps> = ({ user, isSelf, canS
     const saveQuota = async (submitted: QuotaValue | null) => {
         const bytes = submitted && readQuota(submitted).bytes
         if (bytes === null) return true
-        if (!(await isDone(updateUserQuota({ userId: user.id, storageQuotaBytes: bytes })))) return false
+        if (!(await hasSucceeded(updateUserQuota({ userId: user.id, storageQuotaBytes: bytes })))) return false
 
         if (isSameValue(getValues('quota'), submitted)) setValue('quota', null)
         return true
@@ -122,7 +115,7 @@ export const UserSettingsForm: FC<UserSettingsFormProps> = ({ user, isSelf, canS
 
     const saveRoles = async (submitted: string[] | null) => {
         if (submitted === null) return true
-        if (!(await isDone(setUserRoles({ userId: user.id, role: submitted })))) return false
+        if (!(await hasSucceeded(setUserRoles({ userId: user.id, role: submitted })))) return false
 
         if (isSameValue(getValues('roles'), submitted)) setValue('roles', null)
         return true
@@ -137,7 +130,7 @@ export const UserSettingsForm: FC<UserSettingsFormProps> = ({ user, isSelf, canS
 
         const isSaved = isQuotaSaved && areRolesSaved
         setHasFailed(!isSaved)
-        if (isSaved) setSavedTime(formatKstTime(new Date().toISOString()))
+        if (isSaved) setSavedTime(getCurrentKstTime())
         if (areRolesSaved && isLeaving) router.refresh()
     }
 
@@ -168,13 +161,7 @@ export const UserSettingsForm: FC<UserSettingsFormProps> = ({ user, isSelf, canS
         clearResult()
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isSaving) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (isInvalid) return 'invalid'
-
-        return hasFailed ? 'failed' : 'dirty'
-    }
+    const status = getSaveStatus({ isSaving, isDirty, isInvalid, problem: hasFailed ? 'failed' : null, hasSaved: Boolean(savedTime) })
 
     const confirmText = confirmation && ADMIN_CHANGE_TEXT[confirmation.change]
 
@@ -215,7 +202,7 @@ export const UserSettingsForm: FC<UserSettingsFormProps> = ({ user, isSelf, canS
 
     const saveBar =
         canSetRoles || canUpdateQuota ? (
-            <SaveBar status={getStatus()} labels={SAVE_BAR_LABELS} savedTime={savedTime} formId={formId} onReset={handleReset} />
+            <SaveBar status={status} labels={SAVE_BAR_LABELS} savedTime={savedTime} formId={formId} onReset={handleReset} />
         ) : null
 
     return (

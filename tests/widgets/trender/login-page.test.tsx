@@ -63,7 +63,7 @@ describe('로그인 화면', () => {
         getHubSession.mockResolvedValue({ user: { name: '김하늘' } })
         await renderRoute({ next: '/article/1' })
 
-        expect(screen.getByText('김하늘(으)로 로그인되어 있습니다')).toBeDefined()
+        expect(screen.getByText('김하늘 계정으로 로그인되어 있습니다')).toBeDefined()
         expect(readBackHref()).toBe('/article/1')
         expect(screen.getAllByRole('button').map(({ textContent }) => textContent)).toEqual(['로그아웃'])
     })

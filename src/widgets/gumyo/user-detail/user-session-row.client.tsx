@@ -5,6 +5,7 @@ import { Badge } from '@sharpening/core/components/badge'
 import { useEndSession } from '@entities/gumyo/user-session/user-session.query'
 import type { UserSession } from '@entities/gumyo/user-session/user-session.schema'
 import { parseUserAgent } from '@features/gumyo/user-agent/parse-user-agent'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { BarButton } from '@shared/ui/bar-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { ListRow } from '@shared/ui/list-row'
@@ -17,14 +18,7 @@ export const UserSessionRow: FC<UserSessionRowProps> = ({ session: { id, userAge
 
     const device = parseUserAgent(userAgent)
 
-    const handleConfirm = async () => {
-        try {
-            await endSession(id)
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleConfirm = () => hasSucceeded(endSession(id))
 
     return (
         <ListRow

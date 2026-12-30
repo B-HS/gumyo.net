@@ -5,7 +5,10 @@ import type { FC } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
 import { ApiError } from '@shared/api/api-error'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -21,7 +24,7 @@ const schema = z.object({ name: z.string().min(1, 'validation.required'), date: 
 type Values = z.infer<typeof schema>
 
 const DEFAULT_VALUES = { name: '난바', date: '2026-12-25' }
-const saveBar = ko.saveBar
+const saveBar = SAVE_BAR_TEXT.ko
 
 const saveFlights = mock(async (values: Values) => values)
 const saveLodgings = mock(async (values: Values) => values)
@@ -159,7 +162,7 @@ test('올리는 중에는 저장하지 않는다', async () => {
     await pressSave()
 
     expect(saveFlights).not.toHaveBeenCalled()
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: ko.common.actions.save }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: common.save }).disabled).toBe(true)
 })
 
 test('저장하는 동안 다시 눌러도 한 번만 보내고, 그 폼의 입력을 막는다', async () => {
@@ -201,11 +204,11 @@ test('바뀐 입력이 있으면 옮기기 전에 묻고, 나가면 되돌린 �
     await pressSave()
     expect([handleLeave.mock.calls.length, saveFlights.mock.calls.length]).toEqual([1, 0])
 
-    fireEvent.click(screen.getByRole('button', { name: saveBar.leaveCancel }))
+    fireEvent.click(screen.getByRole('button', { name: LEAVE_TEXT.ko.cancel }))
     expect(getName('항공편').value).toBe('KE723')
 
     fireEvent.click(screen.getByRole('button', { name: '다른 탭' }))
-    fireEvent.click(screen.getByRole('button', { name: saveBar.leaveConfirm }))
+    fireEvent.click(screen.getByRole('button', { name: LEAVE_TEXT.ko.confirm }))
     expect(handleLeave).toHaveBeenCalledTimes(2)
     expect(getName('항공편').value).toBe(DEFAULT_VALUES.name)
 })

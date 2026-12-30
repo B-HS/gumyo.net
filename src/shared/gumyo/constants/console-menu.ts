@@ -1,16 +1,13 @@
 import {
     Bot,
     CalendarDays,
-    CloudSun,
     FileUser,
     HardDrive,
     KeyRound,
     LayoutDashboard,
     Mail,
     MessageSquare,
-    Music,
     Newspaper,
-    Plug,
     ScrollText,
     Users,
     type LucideIcon,
@@ -91,24 +88,6 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
             tabs: [{ label: '이력서', href: '/admin/resumes', permission: 'resume:read' }],
         },
         {
-            label: 'Spotify',
-            Icon: Music,
-            tabs: [
-                { label: '계정', href: '/admin/spotify/accounts', permission: 'spotify:read' },
-                { label: 'API 키', href: '/admin/spotify/keys', permission: 'spotify:read' },
-                { label: '위젯 토큰', href: '/admin/spotify/widget-tokens', permission: 'spotify:read' },
-            ],
-        },
-        {
-            label: '날씨',
-            Icon: CloudSun,
-            tabs: [
-                { label: 'API 키', href: '/admin/weather/keys', permission: 'weather:read' },
-                { label: '요청 기록', href: '/admin/weather/logs', permission: 'weather:read' },
-                { label: '예보 캐시', href: '/admin/weather/cache', permission: 'weather:read' },
-            ],
-        },
-        {
             label: 'AI',
             Icon: Bot,
             tabs: [
@@ -167,20 +146,14 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
             tabs: [{ label: '이력서', href: '/manage/resume' }],
         },
         {
-            label: '연결',
-            Icon: Plug,
-            tabs: [
-                { label: 'Spotify', href: '/manage/connections/spotify' },
-                { label: 'AI', href: '/manage/connections/ai' },
-            ],
+            label: 'AI 연결',
+            Icon: Bot,
+            tabs: [{ label: 'AI 연결', href: '/manage/connections/ai' }],
         },
         {
-            label: '키',
+            label: 'API 토큰',
             Icon: KeyRound,
-            tabs: [
-                { label: '키', href: '/manage/keys' },
-                { label: 'API 토큰', href: '/manage/api-tokens' },
-            ],
+            tabs: [{ label: 'API 토큰', href: '/manage/api-tokens' }],
         },
     ],
 }

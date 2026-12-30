@@ -1,9 +1,6 @@
-import type { AiChatMessage } from '@entities/ai/ai.type'
-import { formatRecurrence } from '@entities/calendar/recurrence-text'
 import type { CalendarEvent, CalendarEventListItem, CalendarGroup, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
-import { addDaysToDateOnly, countDaysBetweenDateOnly, DATE_ONLY_FORMAT } from '@shared/lib/date-only'
-
-export type CalendarAiMessage = { id: string; role: 'user' | 'assistant'; content: string }
+import { formatRecurrence } from '@entities/hub-calendar/recurrence-text'
+import { addDaysToDateOnly, countDaysBetweenDateOnly, getMonthStart } from '@shared/lib/date-only'
 
 type CalendarContext = {
     events: readonly CalendarEventListItem[]
@@ -23,8 +20,6 @@ const PAST_MONTHS = 12
 const FUTURE_MONTHS = 12
 const NEARBY_PAST_DAYS = 31
 const NEARBY_FUTURE_DAYS = 92
-const REQUEST_MAX_MESSAGES = 100
-const REQUEST_MESSAGE_MAX_LENGTH = 100_000
 
 const SYSTEM_PROMPT = [
     '당신은 사용자의 캘린더 일정을 도와주는 비서입니다.',
@@ -41,11 +36,6 @@ const STATUS_TEXT: Record<NonNullable<CalendarEvent['status']>, string> = {
     confirmed: '확정',
     tentative: '미정',
     cancelled: '취소됨',
-}
-
-const getMonthStart = (date: string, monthOffset: number) => {
-    const [year, month] = date.split('-').map(Number)
-    return new Date(Date.UTC(year, month - 1 + monthOffset, 1)).toISOString().slice(0, DATE_ONLY_FORMAT.length)
 }
 
 /** Tells which stored events to read, and the shorter period in which recurring events are read day by day. */
@@ -145,39 +135,5 @@ export const buildCalendarContextText = ({ events, occurrences, groups, today }:
     return write(pickNearestLines([...eventLines, ...occurrenceLines], CONTEXT_MAX_LENGTH - write(new Set()).length))
 }
 
-/**
- * Puts the instructions and the calendar before the conversation. The hub takes 100 messages, so the oldest ones are left out.
- * It takes 100,000 characters in a message, so only the beginning of a longer answer is sent. The screen keeps all of it.
- * What remains begins with a question, because some providers refuse a conversation that begins with an answer.
- */
-export const buildCalendarAiMessages = ({
-    contextText,
-    history,
-}: {
-    contextText: string
-    history: readonly CalendarAiMessage[]
-}): AiChatMessage[] => {
-    const instructions: AiChatMessage[] = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'system', content: `${CONTEXT_INTRO}\n\n${contextText}` },
-    ]
-    const recent = history.filter(({ content }) => content.trim() !== '').slice(instructions.length - REQUEST_MAX_MESSAGES)
-    const conversation = recent.slice(
-        Math.max(
-            recent.findIndex(({ role }) => role === 'user'),
-            0,
-        ),
-    )
-
-    return [
-        ...instructions,
-        ...conversation.map(({ role, content }) => ({ role, content: content.slice(0, REQUEST_MESSAGE_MAX_LENGTH).toWellFormed() })),
-    ]
-}
-
-/** Adds a piece of the answer. The first piece begins a new message with `newMessageId`. */
-export const appendAssistantDelta = (messages: readonly CalendarAiMessage[], delta: string, newMessageId: string): CalendarAiMessage[] => {
-    const last = messages.at(-1)
-    if (last?.role !== 'assistant') return [...messages, { id: newMessageId, role: 'assistant', content: delta }]
-    return [...messages.slice(0, -1), { ...last, content: last.content + delta }]
-}
+/** What the AI has to know before the conversation: its rules and the calendar. */
+export const createCalendarInstructions = (contextText: string) => [SYSTEM_PROMPT, `${CONTEXT_INTRO}\n\n${contextText}`]

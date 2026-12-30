@@ -1,10 +1,9 @@
 'use client'
 'use no memo'
 
-import { ChevronDown } from 'lucide-react'
 import { type FC, useId, useState } from 'react'
 import { type FieldPath, useFormContext } from 'react-hook-form'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
+import { Collapsible, CollapsibleContent } from '@sharpening/core/components/collapsible'
 import { Input } from '@sharpening/core/components/input'
 import { Textarea } from '@sharpening/core/components/textarea'
 import type { Badge } from '@entities/badge/badge-set/badge.schema'
@@ -13,9 +12,10 @@ import type { BadgeChanges } from '@features/badge/badge-editor/use-badge-form'
 import { FONT_WEIGHTS, LOCAL_FONTS } from '@shared/badge/constants/font-options'
 import { ICON_OPTIONS } from '@shared/badge/constants/icon-options'
 import { IMAGE_RULE } from '@shared/badge/constants/image-rule'
+import { CollapsibleBar } from '@shared/ui/collapsible-bar'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { HexColorInput } from '@shared/ui/hex-color-input'
-import { joinIds } from '@shared/ui/join-ids'
 import { OptionSelect } from '@shared/ui/option-select'
 
 type BadgeAdvancedFieldsProps = {
@@ -62,11 +62,9 @@ export const BadgeAdvancedFields: FC<BadgeAdvancedFieldsProps> = ({ badge, onCha
     })
 
     const getInputProps = (name: (typeof CHECKED_FIELDS)[number], hasHint = false) => ({
-        'id': getId(name),
-        'autoComplete': 'off',
-        'spellCheck': false,
-        'aria-invalid': Boolean(errors[name]),
-        'aria-describedby': joinIds(hasHint && `${getId(name)}-hint`, errors[name] && `${getId(name)}-error`),
+        ...getFormControlProps({ id: getId(name), error: errors[name], hasHint }),
+        autoComplete: 'off',
+        spellCheck: false,
     })
 
     const saveValidField = async (name: FieldPath<Badge>, select: (values: Badge) => BadgeChanges) => {
@@ -103,15 +101,14 @@ export const BadgeAdvancedFields: FC<BadgeAdvancedFieldsProps> = ({ badge, onCha
     return (
         <Collapsible open={isOpen} onOpenChange={setIsOpen}>
             <h3>
-                <CollapsibleTrigger className='flex h-9 w-full items-center gap-2.5 px-3.5 text-start text-xs font-semibold outline-none hover:bg-muted/60 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
+                <CollapsibleBar>
                     Advanced
                     {!isOpen && problemCount > 0 ? (
                         <span className='text-2xs font-normal text-destructive'>
                             {problemCount === 1 ? '1 field needs fixing' : `${problemCount} fields need fixing`}
                         </span>
                     ) : null}
-                    <ChevronDown aria-hidden='true' className='ms-auto size-3.5 shrink-0 text-muted-foreground' />
-                </CollapsibleTrigger>
+                </CollapsibleBar>
             </h3>
             <CollapsibleContent>
                 <div className='grid grid-cols-2 gap-3.5 border-t border-border p-3.5'>

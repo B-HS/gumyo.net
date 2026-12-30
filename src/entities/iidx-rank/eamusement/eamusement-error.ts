@@ -1,4 +1,4 @@
-import { VIEWER_CHANGED_ERROR_CODE } from '@shared/iidx-rank/constants/viewer'
+import { VIEWER_CHANGED_ERROR_CODE } from '@shared/constants/hub-viewer'
 
 type ImportErrorKey =
     | 'settings.eamusementImportCooldown'

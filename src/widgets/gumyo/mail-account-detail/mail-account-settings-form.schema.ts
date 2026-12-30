@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { MAIL_ACCOUNT_LIMIT, type MailAccountChanges, type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import { formatCount } from '@shared/ui/format-count'
 
 const { DISPLAY_NAME, SIGNATURE } = MAIL_ACCOUNT_LIMIT
 
@@ -8,7 +9,7 @@ export const mailAccountSettingsSchema = z.object({
     displayName: z.string().trim().max(DISPLAY_NAME, `이름은 ${DISPLAY_NAME}자까지 쓸 수 있습니다.`).nullable(),
     signature: z
         .string()
-        .max(SIGNATURE, `서명은 ${SIGNATURE.toLocaleString('ko-KR')}자까지 쓸 수 있습니다.`)
+        .max(SIGNATURE, `서명은 ${formatCount(SIGNATURE)}자까지 쓸 수 있습니다.`)
         .nullable(),
     isActive: z.boolean().nullable(),
 })

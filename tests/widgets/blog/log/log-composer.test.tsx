@@ -116,7 +116,7 @@ describe('다시 보내기', () => {
         renderComposer()
         write('처음 글')
         await publish()
-        await waitFor(() => expect(showError.mock.calls).toEqual([['서버에 연결하지 못했습니다. 네트워크를 확인해 주세요']]))
+        await waitFor(() => expect(showError.mock.calls).toEqual([['서버에 연결하지 못했습니다. 네트워크를 확인하세요.']]))
         expect(getField().value).toBe('처음 글')
         return readSent()[0]?.id ?? ''
     }
@@ -198,7 +198,7 @@ describe('그림', () => {
         createLog.mockResolvedValueOnce(createActionFailure(new ApiError('UNAUTHORIZED')))
         write('그림')
         await publish()
-        await waitFor(() => expect(showError.mock.calls.at(-1)).toEqual(['로그인이 풀렸습니다. 다시 로그인해 주세요']))
+        await waitFor(() => expect(showError.mock.calls.at(-1)).toEqual(['로그인이 끊겼습니다. 다시 로그인하세요.']))
         expect(readSent()[0]?.imageIds).toEqual(['image-1'])
         expect(screen.getByRole('list', { name: '첨부한 이미지' }).children).toHaveLength(1)
 

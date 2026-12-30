@@ -5,7 +5,7 @@ import { Switch } from '@sharpening/core/components/switch'
 import { setResumeVisibilityAction } from '@entities/gumyo/resume-document/resume-document.action'
 import type { AnyResumeSummary } from '@entities/gumyo/resume-document/resume-document.schema'
 import { RESUME_VISIBILITY_LABEL } from '@features/gumyo/resume-label/resume-visibility-label.constant'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
@@ -20,7 +20,7 @@ export const ResumeVisibilitySwitch: FC<ResumeVisibilitySwitchProps> = ({ resume
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
 
     const { mutate, isPending, variables } = useConsoleMutation({
-        mutationFn: async (nextIsPublic: boolean) => unwrapActionResult(await runServerAction(() => setResumeVisibilityAction(id, nextIsPublic))),
+        mutationFn: (nextIsPublic: boolean) => callServerAction(() => setResumeVisibilityAction(id, nextIsPublic)),
         invalidate: [CONSOLE_QUERY_KEY.RESUMES.ALL],
         successMessage: (resume) => `${getLabel(resume.isPublic)}로 바꿨습니다.`,
         toErrorMessage: (error) => getConsoleErrorMessage(error, '공개 여부를 바꾸지 못했습니다.'),

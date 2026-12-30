@@ -1,4 +1,5 @@
 import { EVENT_COLOR_LABEL } from '@shared/constants/event-color'
+import { KOREAN_THEME_LABELS } from '@shared/constants/korean-theme-labels'
 
 /**
  * Korean text of the calendar site, grouped by the part of the screen that shows it. Names in braces are placeholders for `formatLabel`.
@@ -19,7 +20,7 @@ export const CALENDAR_MESSAGES = {
         navigation: '주 메뉴',
         about: '소개',
         login: '로그인',
-        theme: { system: '시스템', light: '라이트', dark: '다크', action: '테마: {current}, 누르면 {next}' },
+        theme: KOREAN_THEME_LABELS,
         account: { trigger: '계정 메뉴, {name}', signOut: '로그아웃' },
         openCalendar: '캘린더 열기',
         signOutFailed: '로그아웃하지 못했습니다.',
@@ -31,32 +32,7 @@ export const CALENDAR_MESSAGES = {
         tryNow: '시작해보세요',
         freeToUse: '무료로 사용할 수 있습니다.',
     },
-    login: {
-        panel: {
-            eyebrow: 'AUTH',
-            accountLabel: 'GitHub, Google 계정',
-            title: '로그인',
-            description: '로그인하여 캘린더를 시작하세요',
-            providers: { github: 'GitHub로 계속하기', google: 'Google로 계속하기' },
-            pending: '이동하는 중',
-            signInFailed: '로그인하지 못했습니다',
-            networkFailed: '서버에 연결하지 못했습니다.',
-            tryAgainLater: '잠시 뒤 다시 시도해 주세요.',
-            retry: '다시 시도',
-            signedIn: '{name} 님으로 로그인되어 있습니다',
-            signedInHint: '돌아가거나 로그아웃할 수 있습니다.',
-            back: '돌아가기',
-            signOut: '로그아웃',
-            signingOut: '로그아웃하는 중',
-            signOutFailed: '로그아웃하지 못했습니다.',
-        },
-        errors: {
-            failed: '다시 시도하세요.',
-            cancelled: '로그인을 취소했습니다.',
-            accountNotLinked: '같은 이메일로 만든 다른 계정이 있습니다. 처음 쓴 방법으로 로그인하세요.',
-            emailMissing: '이메일을 확인할 수 없는 계정입니다.',
-        },
-    },
+    login: { title: '로그인', description: '로그인하여 캘린더를 시작하세요' },
     grid: {
         name: '월간 달력',
         navigation: '달력 이동',
@@ -109,9 +85,6 @@ export const CALENDAR_MESSAGES = {
         create: '새 그룹',
         edit: '그룹 수정',
         delete: '그룹 삭제',
-        deleteDescription: '"{name}" 그룹을 삭제합니다. 되돌릴 수 없습니다.',
-        moveDescription: '이 그룹의 일정 {count}개를 옮길 곳을 고르세요.',
-        noGroup: '그룹 없음',
         fields: { name: '그룹 이름', color: '색상 선택', colors: EVENT_COLOR_LABEL },
     },
     export: {

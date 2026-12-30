@@ -7,7 +7,7 @@ import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { type DayBar, listMonthWeeks, placeBars, type PlacedBar } from '@entities/memo/database/row-bars'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
-import { addDaysToDateOnly, fromDateOnly } from '@shared/lib/date-only'
+import { addDaysToDateOnly, fromDateOnly, getMonthStart } from '@shared/lib/date-only'
 
 /** Where a bar stands in its week. */
 export type BarPlace = { style: CSSProperties; className: string }
@@ -29,7 +29,6 @@ type MonthGridProps<Bar extends DayBar> = {
 
 const DAYS_OF_WEEK = 7
 const LANES = 4
-const MONTH_LENGTH = 7
 const FIRST_LANE_ROW = 2
 
 /** The days of a month with bars over them. Weeks with more bars than there is room for open on a press. */
@@ -71,7 +70,7 @@ export const MonthGrid = <Bar extends DayBar>({
                 role='row'
                 className='relative grid min-h-28 flex-1 grid-cols-7 content-start gap-y-0.5 border-b border-border pb-1.5 md:min-h-32'>
                 {listDays(week).map((day, column) => {
-                    const isOutside = day.slice(0, MONTH_LENGTH) !== month.slice(0, MONTH_LENGTH)
+                    const isOutside = getMonthStart(day) !== getMonthStart(month)
                     const count = placed.filter(({ start, span }) => column >= start && column < start + span).length
                     return (
                         <div

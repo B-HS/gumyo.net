@@ -59,7 +59,7 @@ const renderEditor = () =>
 const press = (name: string) => act(async () => fireEvent.click(screen.getByRole('button', { name })))
 const getEmail = () => screen.getByRole('textbox', { name: '이메일' })
 const hasButton = (name: string) => screen.queryByRole('button', { name }) !== null
-const isAsked = () => screen.queryByRole('alertdialog', { name: '저장하지 않은 변경' }) !== null
+const isAsked = () => screen.queryByRole('alertdialog', { name: '저장하지 않고 나갈까요?' }) !== null
 const warnsBeforeUnload = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
 
 const startEditing = async () => {

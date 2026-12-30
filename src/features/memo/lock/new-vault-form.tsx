@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, type ReactNode, type RefObject, useId, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { HINT_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@entities/memo/vault/vault.schema'
+import { SecretValue } from '@features/issued-secret/secret-value'
 import { copyText } from '@shared/lib/copy-text'
 import { downloadBlob } from '@shared/lib/download-blob'
 import { CheckboxField } from '@shared/ui/checkbox-field'
@@ -11,6 +12,7 @@ import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { Input } from '@sharpening/core/components/input'
 import { PasswordInput } from '@shared/ui/password-input'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type NewPassword = { password: string; hint: string }
 
@@ -117,10 +119,10 @@ export const NewVaultForm: FC<NewVaultFormProps> = ({ firstRef, notices, isPendi
                 canSubmit={isPasswordReady(value)}
                 isPending={isPending}
                 onSubmit={() => onSubmit(handlePrepare())}>
-                <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+                <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                     {notices}
                     <NewPasswordFields firstRef={firstRef} value={value} onChange={setValue} />
-                </div>
+                </ScrollFrame>
             </DialogForm>
         )
 
@@ -134,14 +136,11 @@ export const NewVaultForm: FC<NewVaultFormProps> = ({ firstRef, notices, isPendi
             canSubmit={isKept}
             isPending={isPending}
             onSubmit={() => onSubmit(onReady(commit))}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <p className='text-xs leading-relaxed'>{t('lock.recoveryDescription')}</p>
-                <code
-                    translate='no'
-                    aria-label={t('lock.recoveryCode')}
-                    className='block border border-border bg-muted/40 px-2.5 py-2 font-mono text-xs leading-5 wrap-anywhere select-all'>
+                <SecretValue aria-label={t('lock.recoveryCode')} className='leading-5 wrap-anywhere'>
                     {recoveryCode}
-                </code>
+                </SecretValue>
                 <div className='flex flex-wrap gap-2'>
                     <Button
                         type='button'
@@ -159,7 +158,7 @@ export const NewVaultForm: FC<NewVaultFormProps> = ({ firstRef, notices, isPendi
                     </Button>
                 </div>
                 <CheckboxField label={t('lock.codeKept')} checked={isKept} disabled={isPending} onCheckedChange={setIsKept} />
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

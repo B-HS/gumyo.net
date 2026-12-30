@@ -2,6 +2,7 @@ import type { FC } from 'react'
 import { Checkbox } from '@sharpening/core/components/checkbox'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoBlockRow } from '@entities/memo/body/body-rows'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type BlockViewProps = {
     row: MemoBlockRow
@@ -57,7 +58,11 @@ const BlockContent: FC<BlockViewProps> = ({ row: { block, order }, checkboxLabel
                 </p>
             )
         case 'codeBlock':
-            return <pre className='overflow-x-auto border border-border bg-muted/30 px-3 py-2 font-mono text-xs leading-5'>{text}</pre>
+            return (
+                <ScrollFrame orientation='horizontal' className='border border-border bg-muted/30'>
+                    <pre className='w-max min-w-full px-3 py-2 font-mono text-xs leading-5'>{text}</pre>
+                </ScrollFrame>
+            )
         case 'horizontalRule':
             return (
                 <div className='flex h-6 items-center'>

@@ -12,6 +12,7 @@ import { getTodayDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { DateInput } from '@shared/ui/date-input'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type UserBanFormProps = {
     reasonRef: RefObject<HTMLTextAreaElement | null>
@@ -55,7 +56,7 @@ export const UserBanForm: FC<UserBanFormProps> = ({ reasonRef, isPending, onSubm
             canSubmit
             isPending={isPending}
             onSubmit={() => void handleSubmit(onSubmit)()}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label='사유' htmlFor={reasonId} labelAside='선택'>
                     <Textarea
                         ref={reasonRef}
@@ -100,7 +101,7 @@ export const UserBanForm: FC<UserBanFormProps> = ({ reasonRef, isPending, onSubm
                         />
                     </FormField>
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

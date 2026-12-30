@@ -8,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/compon
 import { type MemoDateValue, memoDateSchema } from '@entities/memo/database/value.schema'
 import { DatePickerForm } from '@features/memo/database/date-picker-form'
 import { useValueText } from '@features/memo/database/use-value-text'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const DATE_FORMAT = { day: 'full', time: 'twenty_four_hours' } as const
 const DATE_CLASS = 'inline-flex items-baseline gap-1 rounded-[var(--sp-radius-control)] bg-muted px-1 text-start text-xs tabular-nums'
@@ -62,8 +63,10 @@ export const BodyDate: FC<Pick<NodeViewProps, 'editor' | 'node' | 'updateAttribu
                     align='start'
                     aria-label={t('blockName.date')}
                     onKeyDown={(event) => event.stopPropagation()}
-                    className='flex max-h-(--radix-popover-content-available-height) w-auto flex-col overflow-y-auto'>
-                    <DatePickerForm value={success ? date : null} onChange={handleChange} />
+                    className='flex max-h-(--radix-popover-content-available-height) w-auto flex-col'>
+                    <ScrollFrame contentClassName='flex flex-col'>
+                        <DatePickerForm value={success ? date : null} onChange={handleChange} />
+                    </ScrollFrame>
                 </PopoverContent>
             </Popover>
         </NodeViewWrapper>

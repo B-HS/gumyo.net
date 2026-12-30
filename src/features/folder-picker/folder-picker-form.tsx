@@ -4,6 +4,7 @@ import { Check, Folder } from 'lucide-react'
 import { type FC, type KeyboardEvent, type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { DialogForm, type DialogFormProps } from '@shared/ui/dialog-form'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type FolderPickerFormProps = Omit<DialogFormProps, 'canSubmit' | 'children' | 'onSubmit'> & {
     listRef: RefObject<HTMLUListElement | null>
@@ -71,45 +72,47 @@ export const FolderPickerForm: FC<FolderPickerFormProps> = ({ listRef, items, st
 
     return (
         <DialogForm {...formProps} isPending={isPending} canSubmit={hasList && selectedItem !== undefined} onSubmit={submit}>
-            {status ? <div className='relative min-h-0 overflow-y-auto'>{status}</div> : null}
+            {status ? <ScrollFrame>{status}</ScrollFrame> : null}
             {!status && !hasList ? <p className='px-4 py-6 text-center text-2xs text-muted-foreground'>{emptyLabel}</p> : null}
             {hasList ? (
-                <ul
-                    ref={listRef}
-                    role='tree'
-                    tabIndex={0}
-                    aria-label={listLabel}
-                    aria-disabled={isPending || undefined}
-                    aria-activedescendant={selectedItem ? getItemId(selectedItem.id) : undefined}
-                    onKeyDown={handleKeyDown}
-                    className='relative max-h-72 min-h-0 overflow-y-auto p-1 outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
-                    {items.map(({ id, name, depth, isDisabled = false }) => {
-                        const isSelected = id === selectedItem?.id
-                        const canSelect = !isDisabled && !isPending
+                <ScrollFrame className='max-h-72 has-[ul:focus-visible]:ring-1 has-[ul:focus-visible]:ring-ring has-[ul:focus-visible]:ring-inset'>
+                    <ul
+                        ref={listRef}
+                        role='tree'
+                        tabIndex={0}
+                        aria-label={listLabel}
+                        aria-disabled={isPending || undefined}
+                        aria-activedescendant={selectedItem ? getItemId(selectedItem.id) : undefined}
+                        onKeyDown={handleKeyDown}
+                        className='p-1 outline-none'>
+                        {items.map(({ id, name, depth, isDisabled = false }) => {
+                            const isSelected = id === selectedItem?.id
+                            const canSelect = !isDisabled && !isPending
 
-                        return (
-                            <li
-                                key={id}
-                                id={getItemId(id)}
-                                role='treeitem'
-                                aria-level={depth + 1}
-                                aria-selected={isSelected}
-                                aria-disabled={isDisabled || undefined}
-                                onClick={() => canSelect && setSelection({ id })}
-                                style={{ paddingInlineStart: `${ROW_PADDING_REM + Math.min(depth, MAX_INDENT_DEPTH) * INDENT_REM}rem` }}
-                                className={cn(
-                                    'flex h-7 cursor-default items-center gap-2 rounded-[var(--sp-radius-control)] pe-2 text-xs transition-colors select-none [&_svg]:block [&_svg]:shrink-0',
-                                    isSelected && 'bg-muted',
-                                    isDisabled && 'opacity-40',
-                                    canSelect && 'hover:bg-muted',
-                                )}>
-                                <Folder aria-hidden='true' className='size-3.5 text-muted-foreground' />
-                                <span className='min-w-0 flex-1 truncate leading-normal'>{name}</span>
-                                {isSelected ? <Check aria-hidden='true' className='size-3 text-signal' /> : null}
-                            </li>
-                        )
-                    })}
-                </ul>
+                            return (
+                                <li
+                                    key={id}
+                                    id={getItemId(id)}
+                                    role='treeitem'
+                                    aria-level={depth + 1}
+                                    aria-selected={isSelected}
+                                    aria-disabled={isDisabled || undefined}
+                                    onClick={() => canSelect && setSelection({ id })}
+                                    style={{ paddingInlineStart: `${ROW_PADDING_REM + Math.min(depth, MAX_INDENT_DEPTH) * INDENT_REM}rem` }}
+                                    className={cn(
+                                        'flex h-7 cursor-default items-center gap-2 rounded-[var(--sp-radius-control)] pe-2 text-xs transition-colors select-none [&_svg]:block [&_svg]:shrink-0',
+                                        isSelected && 'bg-muted',
+                                        isDisabled && 'opacity-40',
+                                        canSelect && 'hover:bg-muted',
+                                    )}>
+                                    <Folder aria-hidden='true' className='size-3.5 text-muted-foreground' />
+                                    <span className='min-w-0 flex-1 truncate leading-normal'>{name}</span>
+                                    {isSelected ? <Check aria-hidden='true' className='size-3 text-signal' /> : null}
+                                </li>
+                            )
+                        })}
+                    </ul>
+                </ScrollFrame>
             ) : null}
         </DialogForm>
     )

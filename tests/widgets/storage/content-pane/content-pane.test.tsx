@@ -87,7 +87,7 @@ describe('쪽 이동', () => {
         expect(queryItem(/^Documents/)).not.toBeNull()
         expect(screen.getByText('21').parentElement?.textContent).toBe('파일 총 21개')
 
-        fireEvent.click(screen.getByRole('button', { name: '다음 쪽' }))
+        fireEvent.click(screen.getByRole('button', { name: '다음 페이지' }))
         expect(queryItem(/^file-1\.jpg/)?.closest('[inert]')).not.toBeNull()
         const nextFile = await findItem(/^file-21\.jpg/)
         expect(nextFile.closest('[inert]')).toBeNull()

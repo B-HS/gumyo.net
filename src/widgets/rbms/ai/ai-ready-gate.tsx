@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import type { FC, PropsWithChildren } from 'react'
 import { aiCredentialsQueryOptions, aiUserSettingQueryOptions } from '@entities/rbms/ai/ai.query-options'
-import { selectActiveAiCredential } from '@entities/rbms/ai/ai.schema'
+import { selectActiveAiCredential } from '@entities/rbms/ai/select-active-ai-credential'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
 import { AiSetupNotice } from '@features/rbms/ai/ai-setup-notice'
 

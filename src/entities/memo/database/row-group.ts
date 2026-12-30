@@ -9,7 +9,7 @@ import {
 import { findFirstDay, toDay } from '@entities/memo/database/row-period'
 import { createOptionValue, hasOptions, readOptionIds, readRelatedIds, readRowValue, readText } from '@entities/memo/database/row-value'
 import type { MemoValue } from '@entities/memo/database/value.schema'
-import type { MemoCalendar } from '@entities/memo/filter/filter'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import { comparePositions } from '@entities/memo/page/page-position'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 

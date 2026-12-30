@@ -21,6 +21,7 @@ import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
 type AccessDialogProps = { onOpenChange: (isOpen: boolean) => void }
@@ -167,7 +168,7 @@ const RequestForm: FC<RequestFormProps> = ({ fieldRef, isPending, onSubmit }) =>
             isPending={isPending}
             canSubmit
             onSubmit={() => onSubmit({ role, message: message.trim() || undefined })}>
-            <div className='flex min-h-0 flex-col gap-3 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-3 p-4'>
                 <FormField label={t('share.requestRole')} htmlFor={`${id}-role`}>
                     <OptionSelect id={`${id}-role`} options={listRoleOptions({ kind: 'page' })} value={role} onValueChange={setRole} />
                 </FormField>
@@ -181,7 +182,7 @@ const RequestForm: FC<RequestFormProps> = ({ fieldRef, isPending, onSubmit }) =>
                         onChange={(event) => setMessage(event.target.value)}
                     />
                 </FormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

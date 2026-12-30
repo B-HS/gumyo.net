@@ -1,4 +1,5 @@
 import { detectImageMime } from '@shared/lib/image-file'
+import { readAsDataUrl } from '@shared/lib/read-as-data-url'
 import { readText } from '@shared/rirekisyo/lib/photo/bytes'
 import { removeGifMetadata } from '@shared/rirekisyo/lib/photo/remove-gif-metadata'
 import { removeHeifMetadata } from '@shared/rirekisyo/lib/photo/remove-heif-metadata'
@@ -21,14 +22,6 @@ const removeMetadata = (bytes: Uint8Array<ArrayBuffer>) => {
     return readText(bytes, 0, BITMAP_MARK.length) === BITMAP_MARK ? bytes : removeSvgMetadata(bytes)
 }
 
-const toDataUrl = (blob: Blob) =>
-    new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = () => reject(reader.error)
-        reader.readAsDataURL(blob)
-    })
-
 /**
  * Reads a chosen picture as the data URL that a document stores. The pixels and the format stay as they are, but what a camera or an editor noted beside the picture, such as the place, is gone.
  * The bytes decide the format, not the type that the browser reports. Returns `null` for a file that cannot be followed and for other formats, such as TIFF.
@@ -36,7 +29,7 @@ const toDataUrl = (blob: Blob) =>
 export const readPhotoFile = async (file: File) => {
     try {
         const bytes = removeMetadata(new Uint8Array(await file.arrayBuffer()))
-        return bytes === null ? null : await toDataUrl(new Blob([bytes], { type: file.type }))
+        return bytes === null ? null : await readAsDataUrl(new Blob([bytes], { type: file.type }))
     } catch {
         return null
     }

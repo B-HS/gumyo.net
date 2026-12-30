@@ -22,9 +22,7 @@ type AskAnswerProps = {
     actions?: { isBusy: boolean; onSave: () => void; onInsert?: () => void }
 }
 
-const MARKDOWN_CLASS = [
-    'min-w-0 gap-2 text-xs [&>*]:mt-0 [&_ol]:text-xs [&_p]:text-xs [&_ul]:text-xs',
-    '[&_:is(h1,h2,h3)]:text-sm [&_:is(h4,h5,h6)]:text-xs [&_:is(h1,h2,h3,h4,h5,h6)]:mt-3 [&_:is(h1,h2,h3,h4,h5,h6)>a]:hidden',
+const CITATION_CLASS = [
     '[&_a[href^="#memo-source-"]]:mx-0.5 [&_a[href^="#memo-source-"]]:inline-flex [&_a[href^="#memo-source-"]]:h-4.5 [&_a[href^="#memo-source-"]]:min-w-4.5',
     '[&_a[href^="#memo-source-"]]:items-center [&_a[href^="#memo-source-"]]:justify-center [&_a[href^="#memo-source-"]]:rounded-[var(--sp-radius-control)]',
     '[&_a[href^="#memo-source-"]]:border [&_a[href^="#memo-source-"]]:border-border [&_a[href^="#memo-source-"]]:bg-muted [&_a[href^="#memo-source-"]]:px-1',
@@ -67,7 +65,8 @@ export const AskAnswer: FC<AskAnswerProps> = ({ content, sources, usedVectors, c
                         <AiChatMarkdown
                             content={linkCitations(stripMarkdownImages(content), sources)}
                             labels={{ checked: t('askChecked'), unchecked: t('askUnchecked') }}
-                            className={MARKDOWN_CLASS}
+                            size='chat'
+                            className={CITATION_CLASS}
                         />
                     </Bubble>
                 </div>

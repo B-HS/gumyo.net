@@ -1,26 +1,11 @@
 import * as Y from 'yjs'
 import { BODY_FIELD } from '@entities/memo/body/body-document'
+import { listFileLinks } from '@entities/memo/body/file-links'
 import { createFileBlock } from '@entities/memo/file/create-file-block'
 import type { MemoFileInfo } from '@entities/memo/file/file.schema'
-import { FILE_ADDRESS } from '@entities/memo/transfer/write-markdown'
-
-type Link = { index: number; length: number; fileId: string }
 
 /** Blocks that take any other block below their line. The cells of a table do not. */
 const HOLDERS: readonly string[] = ['column', 'tab', 'callout', 'detailsContent', 'listItem', 'taskItem', 'blockquote', 'syncedBlock']
-
-const listFileLinks = (text: Y.XmlText): readonly Link[] => {
-    const parts: readonly { insert?: unknown; attributes?: { link?: { href?: unknown } } }[] = text.toDelta()
-    return parts.reduce<{ links: Link[]; index: number }>(
-        ({ links, index }, { insert, attributes }) => {
-            const length = typeof insert === 'string' ? insert.length : 1
-            const href = attributes?.link?.href
-            const isFile = typeof href === 'string' && href.startsWith(FILE_ADDRESS)
-            return { links: isFile ? [...links, { index, length, fileId: href.slice(FILE_ADDRESS.length) }] : links, index: index + length }
-        },
-        { links: [], index: 0 },
-    ).links
-}
 
 const listTexts = (nodes: ReturnType<Y.XmlFragment['toArray']>): readonly Y.XmlText[] =>
     nodes.flatMap((node) => {

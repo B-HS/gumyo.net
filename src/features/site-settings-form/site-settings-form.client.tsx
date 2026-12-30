@@ -1,7 +1,6 @@
 'use client'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FileWarning, RotateCw, Upload } from 'lucide-react'
 import { type FC, type ReactNode, type SubmitEvent, useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useForm, useFormState, useWatch } from 'react-hook-form'
@@ -20,21 +19,20 @@ import {
     toSiteSettingsSaveRequest,
 } from '@features/site-settings-form/site-settings-form.schema'
 import { type ActionResult, runServerAction } from '@shared/api/action-result'
-import { formatKstTime } from '@shared/lib/date'
-import { ActionAlert } from '@shared/ui/action-alert'
-import { BusyButton } from '@shared/ui/busy-button'
+import { getCurrentKstTime } from '@shared/lib/date'
+import { ConflictNotice, type ConflictNoticeLabels } from '@shared/ui/conflict-notice'
 import { PageBar, type PageBarProps } from '@shared/ui/page-bar'
-import { SaveBar, type SaveBarLabels, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar, type SaveBarLabels } from '@shared/ui/save-bar'
 import { UnsavedChangesGuard, type UnsavedChangesGuardProps } from '@shared/ui/unsaved-changes-guard'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type SiteSettingsSaveResult = ActionResult<AdminSiteSettings>
 
 export type SiteSettingsFormLabels = {
-    eyebrow?: string
     title: string
     saveBar: SaveBarLabels
     leave: UnsavedChangesGuardProps['labels']
-    conflict: { title: string; description: string; reload: string; overwrite: string }
+    conflict: ConflictNoticeLabels
     saved: string
     saveFailed: string
     saveFailedByCode?: Readonly<Record<string, string>>
@@ -96,7 +94,6 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
     const [problem, setProblem] = useState<SaveProblem | null>(null)
 
     const formId = useId()
-    const conflictTitleId = useId()
     const { control, getValues, handleSubmit, reset } = useForm<SiteSettingsFormValues>({
         resolver: zodResolver(siteSettingsFormSchema),
         defaultValues: savedValues,
@@ -136,7 +133,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
 
             updateOutsideConflict(() => {
                 applyLatest(result.data.version, latestValues, isEditedMeanwhile ? mergeSavedLinks(currentValues, latestValues) : latestValues)
-                setSavedTime(formatKstTime(new Date().toISOString()))
+                setSavedTime(getCurrentKstTime())
             })
             toast.success(labels.saved)
             return
@@ -199,14 +196,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
         setProblem(null)
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isSaving) return 'saving'
-        if (!isDirty) return savedTime && !problem ? 'saved' : 'clean'
-        if (problem === 'conflict') return 'conflict'
-        if (isInvalid) return 'invalid'
-
-        return problem ?? 'dirty'
-    }
+    const status = getSaveStatus({ isSaving, isDirty, isInvalid, problem, hasSaved: Boolean(savedTime) && !problem })
 
     const reportDirty = useEffectEvent((nextIsDirty: boolean) => onDirtyChange?.(nextIsDirty))
 
@@ -214,46 +204,17 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
 
     return (
         <div data-slot='site-settings-form' className='flex min-h-0 flex-1 flex-col'>
-            <PageBar {...pageBar} eyebrow={labels.eyebrow} title={labels.title} />
+            <PageBar {...pageBar} title={labels.title} />
             {toolbar}
             {problem === 'conflict' ? (
-                <div
+                <ConflictNotice
                     ref={conflictRef}
-                    data-slot='site-settings-conflict'
-                    role='group'
-                    aria-labelledby={conflictTitleId}
-                    tabIndex={-1}
-                    className='shrink-0 border-b border-border bg-background p-3 outline-none sm:px-3.5'>
-                    <ActionAlert
-                        variant='destructive'
-                        icon={<FileWarning />}
-                        title={labels.conflict.title}
-                        titleId={conflictTitleId}
-                        description={labels.conflict.description}
-                        actions={
-                            <>
-                                <BusyButton
-                                    type='button'
-                                    variant='outline'
-                                    icon={<RotateCw aria-hidden='true' />}
-                                    isBusy={pendingWork === 'reloading'}
-                                    disabled={isSaving}
-                                    onClick={handleReload}>
-                                    {labels.conflict.reload}
-                                </BusyButton>
-                                <BusyButton
-                                    type='button'
-                                    variant='destructive'
-                                    icon={<Upload aria-hidden='true' />}
-                                    isBusy={isSaving}
-                                    disabled={pendingWork === 'reloading'}
-                                    onClick={handleOverwrite}>
-                                    {labels.conflict.overwrite}
-                                </BusyButton>
-                            </>
-                        }
-                    />
-                </div>
+                    labels={labels.conflict}
+                    isReloading={pendingWork === 'reloading'}
+                    isSaving={isSaving}
+                    onReload={handleReload}
+                    onOverwrite={handleOverwrite}
+                />
             ) : null}
             <VirtualScroll className='flex min-h-0 flex-1 flex-col' viewportClassName='relative flex min-h-0 flex-1 flex-col'>
                 <div className='flex shrink-0 flex-col overflow-clip'>
@@ -288,7 +249,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
                 />
             </VirtualScroll>
             <SaveBar
-                status={getStatus()}
+                status={status}
                 labels={labels.saveBar}
                 savedTime={savedTime}
                 formId={formId}

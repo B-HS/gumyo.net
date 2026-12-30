@@ -33,11 +33,7 @@ const RESOURCES = [
     { key: 'assets', label: '파일', href: '/manage/drive/assets' },
     { key: 'folders', label: '폴더', href: '/manage/drive/folders' },
     { key: 'resumes', label: '이력서', href: '/manage/resume' },
-    { key: 'spotifyAccounts', label: 'Spotify 계정', href: '/manage/connections/spotify' },
     { key: 'apiTokens', label: 'API 토큰', href: '/manage/api-tokens' },
-    { key: 'weatherKeys', label: '날씨 키', href: '/manage/keys?kind=weather' },
-    { key: 'spotifyKeys', label: 'Spotify 키', href: '/manage/keys?kind=spotify' },
-    { key: 'widgetTokens', label: '위젯 토큰', href: '/manage/keys?kind=widget' },
 ] as const satisfies readonly { key: keyof MyOverview['counts']; label: string; href: string }[]
 
 const createIdentity = ({ user: { name, email, role }, timezone }: ManageOverviewProps): FactListItem[] => [

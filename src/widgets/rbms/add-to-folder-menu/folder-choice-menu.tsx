@@ -21,6 +21,7 @@ import { useFolderErrorMessage } from '@entities/rbms/folder/use-folder-error-me
 import { FolderMetaDialog } from '@features/rbms/folder/folder-meta-dialog'
 import { Link } from '@shared/i18n/navigation'
 import { FOLDERS_PATH } from '@shared/rbms/constants/route'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { FolderMenuButton } from '@widgets/rbms/add-to-folder-menu/folder-menu-button'
 
 type FolderChoiceMenuProps = Pick<ComponentProps<typeof FolderMenuButton>, 'placement'> & {
@@ -40,6 +41,7 @@ export const FolderChoiceMenu: FC<FolderChoiceMenuProps> = ({ placement, chart, 
     const [isToggling, setIsToggling] = useState(false)
 
     const t = useTranslations('browse.folder.addMenu')
+    const tUi = useTranslations('ui')
     const getFolderErrorMessage = useFolderErrorMessage()
     const folderList = useQuery({ ...foldersQueryOptions(), enabled: isOpen })
     const containing = useQuery({ ...foldersContainingQueryOptions(chart.md5), enabled: isOpen })
@@ -90,63 +92,65 @@ export const FolderChoiceMenu: FC<FolderChoiceMenuProps> = ({ placement, chart, 
                 <DropdownMenuContent
                     data-slot='add-to-folder-menu'
                     align='end'
-                    className='max-h-(--radix-dropdown-menu-content-available-height) w-72 max-w-(--radix-dropdown-menu-content-available-width) overflow-y-auto'>
-                    <DropdownMenuLabel className='flex min-w-0 flex-col gap-1'>
-                        <span>{t('title')}</span>
-                        <span className='truncate text-xs leading-normal font-normal tracking-normal text-foreground normal-case'>
-                            {level ? <span className='me-1.5 font-mono font-semibold'>{level}</span> : null}
-                            {chartLabel}
-                        </span>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {!isReady && !isFailed ? (
-                        <DropdownMenuItem disabled role='status'>
-                            {t('loading')}
-                        </DropdownMenuItem>
-                    ) : null}
-                    {!isReady && isFailed ? (
-                        <DropdownMenuItem
-                            onSelect={(event) => {
-                                event.preventDefault()
-                                void folderList.refetch()
-                                void containing.refetch()
-                            }}>
-                            <RotateCw aria-hidden='true' />
-                            {t('retry')}
-                        </DropdownMenuItem>
-                    ) : null}
-                    {isReady && folders.length === 0 ? <DropdownMenuItem disabled>{t('noFolders')}</DropdownMenuItem> : null}
-                    {isReady
-                        ? folders.map((folder) => {
-                              const isContained = containingIds.has(folder.id)
-                              const isFull = !isContained && folder.item_count >= FOLDER_LIMIT.ITEMS_PER_FOLDER
+                    className='flex max-h-(--radix-dropdown-menu-content-available-height) w-72 max-w-(--radix-dropdown-menu-content-available-width) flex-col p-0'>
+                    <ScrollFrame contentClassName='p-1'>
+                        <DropdownMenuLabel className='flex min-w-0 flex-col gap-1'>
+                            <span>{t('title')}</span>
+                            <span className='truncate text-xs leading-normal font-normal tracking-normal text-foreground normal-case'>
+                                {level ? <span className='me-1.5 font-mono font-semibold'>{level}</span> : null}
+                                {chartLabel}
+                            </span>
+                        </DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        {!isReady && !isFailed ? (
+                            <DropdownMenuItem disabled role='status'>
+                                {tUi('loading')}
+                            </DropdownMenuItem>
+                        ) : null}
+                        {!isReady && isFailed ? (
+                            <DropdownMenuItem
+                                onSelect={(event) => {
+                                    event.preventDefault()
+                                    void folderList.refetch()
+                                    void containing.refetch()
+                                }}>
+                                <RotateCw aria-hidden='true' />
+                                {t('retry')}
+                            </DropdownMenuItem>
+                        ) : null}
+                        {isReady && folders.length === 0 ? <DropdownMenuItem disabled>{t('noFolders')}</DropdownMenuItem> : null}
+                        {isReady
+                            ? folders.map((folder) => {
+                                  const isContained = containingIds.has(folder.id)
+                                  const isFull = !isContained && folder.item_count >= FOLDER_LIMIT.ITEMS_PER_FOLDER
 
-                              return (
-                                  <DropdownMenuCheckboxItem
-                                      key={folder.id}
-                                      checked={isContained}
-                                      disabled={isChanging || isFull}
-                                      onSelect={(event) => event.preventDefault()}
-                                      onCheckedChange={(checked) => void toggleFolder(folder, checked)}>
-                                      <span className='min-w-0 flex-1 truncate leading-normal'>{folder.name}</span>
-                                      <span className='shrink-0 text-2xs text-muted-foreground tabular-nums'>
-                                          {isFull ? t('full') : t('itemCount', { count: folder.item_count })}
-                                      </span>
-                                  </DropdownMenuCheckboxItem>
-                              )
-                          })
-                        : null}
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem disabled={isReady && folders.length >= FOLDER_LIMIT.FOLDERS_PER_USER} onSelect={openCreate}>
-                        <FolderPlus aria-hidden='true' />
-                        {t('createAndAdd')}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                        <Link href={FOLDERS_PATH}>
-                            <FolderOpen aria-hidden='true' />
-                            {t('manage')}
-                        </Link>
-                    </DropdownMenuItem>
+                                  return (
+                                      <DropdownMenuCheckboxItem
+                                          key={folder.id}
+                                          checked={isContained}
+                                          disabled={isChanging || isFull}
+                                          onSelect={(event) => event.preventDefault()}
+                                          onCheckedChange={(checked) => void toggleFolder(folder, checked)}>
+                                          <span className='min-w-0 flex-1 truncate leading-normal'>{folder.name}</span>
+                                          <span className='shrink-0 text-2xs text-muted-foreground tabular-nums'>
+                                              {isFull ? t('full') : t('itemCount', { count: folder.item_count })}
+                                          </span>
+                                      </DropdownMenuCheckboxItem>
+                                  )
+                              })
+                            : null}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem disabled={isReady && folders.length >= FOLDER_LIMIT.FOLDERS_PER_USER} onSelect={openCreate}>
+                            <FolderPlus aria-hidden='true' />
+                            {t('createAndAdd')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href={FOLDERS_PATH}>
+                                <FolderOpen aria-hidden='true' />
+                                {t('manage')}
+                            </Link>
+                        </DropdownMenuItem>
+                    </ScrollFrame>
                 </DropdownMenuContent>
             </DropdownMenu>
             <FolderMetaDialog

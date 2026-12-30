@@ -9,6 +9,7 @@ import { sessionQueryOptions } from '@entities/auth/session.query'
 import type { ProfileFormValues } from '@features/storage/profile-form/profile-form.schema'
 import { ApiError, isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { createLoginHref } from '@shared/lib/login-path'
 import { MY_PAGE_PATH } from '@shared/storage/constants/site'
 
@@ -39,12 +40,5 @@ export const useSaveProfile = () => {
         },
     })
 
-    return async (values: ProfileFormValues) => {
-        try {
-            await mutateAsync(values)
-            return true
-        } catch {
-            return false
-        }
-    }
+    return (values: ProfileFormValues) => hasSucceeded(mutateAsync(values))
 }

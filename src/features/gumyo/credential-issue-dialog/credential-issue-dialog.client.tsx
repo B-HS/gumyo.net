@@ -2,7 +2,9 @@
 
 import { useState, type FC, type ReactNode, type RefObject } from 'react'
 import { IssuedSecret } from '@features/issued-secret/issued-secret'
+import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
 export type IssuedCredential = { secret: string; usage?: ReactNode }
@@ -60,18 +62,18 @@ export const CredentialIssueDialog: FC<CredentialIssueDialogProps> = ({
                 onCloseAutoFocus={() => setCredential(null)}>
                 {({ isPending, submit }) =>
                     credential ? (
-                        <div className='flex min-h-0 flex-col overflow-y-auto'>
+                        <ScrollFrame contentClassName='flex flex-col'>
                             <IssuedSecret
                                 title={`${secretName} 발급됨`}
                                 description='지금 복사해 저장하세요. 닫으면 다시 볼 수 없습니다.'
                                 secret={credential.secret}
                                 copyLabel='복사'
-                                copyMessages={{ success: `${secretName} 복사됨`, error: `${secretName} 복사 실패` }}
+                                copyMessages={createCopyMessages(secretName)}
                                 closeLabel='닫기'
                                 onClose={() => setIsLeaving(true)}
                             />
                             {credential.usage ? <div className='border-t border-border p-3.5'>{credential.usage}</div> : null}
-                        </div>
+                        </ScrollFrame>
                     ) : (
                         children({ isPending, issue: (request) => submit(receive(request)) })
                     )

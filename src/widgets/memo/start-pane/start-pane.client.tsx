@@ -2,14 +2,14 @@
 
 import { FileText, Folder, LayoutTemplate, SquarePen, Star, Table2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
-import type { FC, ReactNode } from 'react'
+import { type FC, type ReactNode, useState } from 'react'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import { groupTasks, listTasks } from '@entities/memo/database/task-list'
 import { listOverdueChecks } from '@entities/memo/page/page-check'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
 import { listFavorites } from '@entities/memo/page/page-list'
 import { findPlaceOf, isDatabase } from '@entities/memo/page/page-tree'
-import { getEventColor } from '@features/memo/calendar/item-color'
 import { useCalendarItems, useEventGroups } from '@features/memo/calendar/use-calendar-items'
 import { useMe } from '@features/memo/database/use-me'
 import { useSourceName } from '@features/memo/database/use-source-name'
@@ -18,6 +18,7 @@ import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-template
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -25,20 +26,18 @@ import { useRecentPages } from '@features/memo/memo-store/use-recent-pages'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { fromDateOnly } from '@shared/lib/date-only'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createPageHref } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { ListRow } from '@shared/ui/list-row'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
 import { AgendaRow } from '@widgets/memo/calendar-pane/agenda-row'
 import { useCalendarActions } from '@widgets/memo/calendar-pane/use-calendar-actions'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
+import { ConnectionStatus } from '@features/memo/memo-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type StartPaneProps = { onDialogOpen: (dialog: MemoDialog) => void }
 
-type StartSectionProps = { title: string; count: number; empty: string; children: ReactNode }
+type StartSectionProps = { title: string; count: number; empty: string; end?: ReactNode; children: ReactNode }
 
 const ROWS = 8
 
@@ -47,9 +46,9 @@ const getFallbackIcon = (page: MemoPage) => {
     return isDatabase(page) ? Table2 : Folder
 }
 
-const StartSection: FC<StartSectionProps> = ({ title, count, empty, children }) => (
+const StartSection: FC<StartSectionProps> = ({ title, count, empty, end, children }) => (
     <section aria-label={title} className='flex min-w-0 flex-col bg-background'>
-        <SectionBar title={title} headingTag='h3' count={count === 0 ? undefined : count} />
+        <SectionBar title={title} headingTag='h3' count={count === 0 ? undefined : count} end={end} />
         {count === 0 ? (
             <p className='border-b border-border px-3.5 py-3 text-2xs leading-normal text-muted-foreground'>{empty}</p>
         ) : (
@@ -60,9 +59,11 @@ const StartSection: FC<StartSectionProps> = ({ title, count, empty, children }) 
 
 /** Where a day begins: what was open last, what is on today and what is still to do. */
 export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
+    const [isRecentWhole, setIsRecentWhole] = useState(false)
+
     const locale = useLocale()
     const t = useTranslations('memo')
-    const { pages, sources, connection } = useMemoState()
+    const { pages, sources } = useMemoState()
     const { today: localToday } = useMemoCalendar()
     const { items, today } = useCalendarItems({ from: localToday, to: localToday })
     const groups = useEventGroups()
@@ -75,6 +76,7 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
     const getSourceName = useSourceName()
 
     const favorites = listFavorites(pages)
+    const shownRecent = isRecentWhole ? recent : recent.slice(0, ROWS)
     const toCheck = listOverdueChecks(pages, me, today)
     const tasks = groupTasks(listTasks(pages, sources, me), today).flatMap(({ period, tasks: found }) =>
         period === 'overdue' || period === 'today' ? found : [],
@@ -102,12 +104,8 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
         <MemoPane
             label={t('home.title')}
             title={t('home.title')}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                </div>
-            }
-            status={connection === 'online' ? null : <ConnectionStatus />}
+            lead={<PaneBack />}
+            status={<ConnectionStatus />}
             actions={
                 <BarButton
                     tone='primary'
@@ -120,8 +118,20 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
             }>
             <div className='grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-border'>
                 <div className='flex min-w-0 flex-col'>
-                    <StartSection title={t('home.recent')} count={Math.min(recent.length, ROWS)} empty={t('home.recentEmpty')}>
-                        {recent.slice(0, ROWS).map((page) => renderPage(page))}
+                    <StartSection
+                        title={t('home.recent')}
+                        count={shownRecent.length}
+                        empty={t('home.recentEmpty')}
+                        end={
+                            recent.length > ROWS ? (
+                                <BarButton
+                                    label={isRecentWhole ? t('home.recentLess') : t('home.recentMore', { count: recent.length - ROWS })}
+                                    aria-expanded={isRecentWhole}
+                                    onClick={() => setIsRecentWhole(!isRecentWhole)}
+                                />
+                            ) : undefined
+                        }>
+                        {shownRecent.map((page) => renderPage(page))}
                     </StartSection>
                     <StartSection title={t('favorites')} count={favorites.length} empty={t('home.favoritesEmpty')}>
                         {favorites.map((page) => renderPage(page, <Star aria-hidden='true' className='size-3.5 fill-current' />))}

@@ -1,10 +1,9 @@
 'use client'
 
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileUser, Trash2 } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { FileUser } from 'lucide-react'
+import { type FC, useState } from 'react'
 import type { z } from 'zod'
-import { Button } from '@sharpening/core/components/button'
 import { deleteAnyResumeAction } from '@entities/gumyo/resume-document/resume-document.action'
 import { resumeListQueryOptions } from '@entities/gumyo/resume-document/resume-document.query'
 import type { AnyResumeSummary } from '@entities/gumyo/resume-document/resume-document.schema'
@@ -15,16 +14,19 @@ import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.constant'
 import { RESUME_VISIBILITY_LABEL } from '@features/gumyo/resume-label/resume-visibility-label.constant'
 import { createResumeTitleColumn, RESUME_COLUMN } from '@features/gumyo/resume-table/resume-columns'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
-import { isApiError } from '@shared/api/api-error'
+import { callServerAction } from '@shared/api/action-result'
+import { isApiError, isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
-import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
+import { createDetailHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
@@ -63,35 +65,25 @@ const getConditions = ({ type, isPublic }: AdminResumeListProps['query']): reado
 ]
 
 export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, canDelete, canListUsers, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [deleteTarget, setDeleteTarget] = useState<AnyResumeSummary | null>(null)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const queryClient = useQueryClient()
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...resumeListQueryOptions('all', query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(resumeListQueryOptions('all', query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
     const { mutateAsync: remove } = useConsoleMutation({
-        mutationFn: async ({ id, type, isShownOnSite }: AnyResumeSummary) =>
-            unwrapActionResult(await runServerAction(() => deleteAnyResumeAction(id, type, isShownOnSite))),
+        mutationFn: ({ id, type, isShownOnSite }: AnyResumeSummary) => callServerAction(() => deleteAnyResumeAction(id, type, isShownOnSite)),
         invalidate: [CONSOLE_QUERY_KEY.RESUMES.ALL],
         successMessage: '이력서를 삭제했습니다.',
         toErrorMessage: (error) => getConsoleErrorMessage(error, '이력서를 삭제하지 못했습니다.', DELETE_ERROR_MESSAGE),
     })
 
-    const address = { pathname: PATHNAME, query }
     const listSearch = createListSearch(query)
 
     const handleAskDelete = (resume: AnyResumeSummary) => {
@@ -110,16 +102,11 @@ export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, can
                 setDeleteTarget({ ...deleteTarget, isShownOnSite: true })
                 void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL })
             }
-            return isMissing(error)
+            return isNotFoundError(error)
         }
     }
 
-    const handleDeleteCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-resume-delete='${deleteTarget?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleDeleteCloseFocus = (event: Event) => returnFocusToRow(event, deleteTarget?.id)
 
     const visibilityColumn: ResourceTableColumn<AnyResumeSummary> = canWrite
         ? { ...RESUME_COLUMN.visibility, render: (resume) => <ResumeVisibilitySwitch resume={resume} /> }
@@ -128,18 +115,8 @@ export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, can
         key: 'delete',
         label: '삭제',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
-        render: (resume) => (
-            <Button
-                variant='ghost'
-                size='bar-icon'
-                aria-label={`${resume.title} 삭제`}
-                data-resume-delete={resume.id}
-                onClick={() => handleAskDelete(resume)}
-                className='w-10 text-muted-foreground hover:text-destructive'>
-                <Trash2 aria-hidden='true' />
-            </Button>
-        ),
+        className: ROW_ICON_COLUMN_CLASS_NAME,
+        render: (resume) => <RowRemoveButton label={`${resume.title} 삭제`} rowId={resume.id} onClick={() => handleAskDelete(resume)} />,
     }
     const columns: readonly ResourceTableColumn<AnyResumeSummary>[] = [
         {
@@ -172,19 +149,15 @@ export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, can
                         <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='이력서 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={({ title }) => title}
                         empty={{ title: '이력서가 없습니다', icon: <FileUser /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                     />
                 </div>
             </ConsolePage>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { KeyRound, Plus, Trash2 } from 'lucide-react'
+import { KeyRound, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { type FC, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -24,8 +24,12 @@ import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge, type StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { NEVER_USED_LABEL, NO_EXPIRY_LABEL } from '@shared/gumyo/constants/label'
+import { getConsoleErrorMessage, isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { BarButton } from '@shared/ui/bar-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -76,13 +80,13 @@ const describeDevices = (count: number | undefined) => {
 }
 
 export const MetricsTokenList: FC<MetricsTokenListProps> = ({ query, canWrite, canDelete }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
     const aliasRef = useRef<HTMLInputElement>(null)
 
     const [isIssueOpen, setIsIssueOpen] = useState(false)
     const [revokeTarget, setRevokeTarget] = useState<MetricsToken | null>(null)
     const [isRevokeOpen, setIsRevokeOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data: tokens, dataUpdatedAt, isError, refetch } = useQuery(metricsTokensQueryOptions())
     const { data: devices } = useQuery({ ...metricsDevicesQueryOptions(), enabled: canDelete && Boolean(tokens?.length) })
     const { submit: issueToken } = useIssueMetricsToken()
@@ -111,37 +115,19 @@ export const MetricsTokenList: FC<MetricsTokenListProps> = ({ query, canWrite, c
     const handleRevoke = async () => {
         if (revokeTarget === null) return true
 
-        try {
-            await revokeToken(revokeTarget.id)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(revokeToken(revokeTarget.id))
     }
 
-    const handleRevokeCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-token-revoke='${revokeTarget?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleRevokeCloseFocus = (event: Event) => returnFocusToRow(event, revokeTarget?.id)
 
     const revokeColumn: ResourceTableColumn<MetricsToken> = {
         key: 'revoke',
         label: '폐기',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
+        className: ROW_ICON_COLUMN_CLASS_NAME,
         render: (token) =>
             token.revokedAt === null ? (
-                <Button
-                    variant='ghost'
-                    size='bar-icon'
-                    aria-label={`${token.alias} 폐기`}
-                    data-token-revoke={token.id}
-                    onClick={() => handleAskRevoke(token)}
-                    className='w-10 text-muted-foreground hover:text-destructive'>
-                    <Trash2 aria-hidden='true' />
-                </Button>
+                <RowRemoveButton label={`${token.alias} 폐기`} rowId={token.id} onClick={() => handleAskRevoke(token)} />
             ) : null,
     }
     const columns: readonly ResourceTableColumn<MetricsToken>[] = [
@@ -166,12 +152,13 @@ export const MetricsTokenList: FC<MetricsTokenListProps> = ({ query, canWrite, c
         {
             key: 'expiresAt',
             label: '만료',
-            render: ({ expiresAt }) => (expiresAt ? <Timestamp value={expiresAt} /> : <span className={MUTED_CLASS_NAME}>만료 없음</span>),
+            render: ({ expiresAt }) => (expiresAt ? <Timestamp value={expiresAt} /> : <span className={MUTED_CLASS_NAME}>{NO_EXPIRY_LABEL}</span>),
         },
         {
             key: 'lastUsedAt',
             label: '마지막 사용',
-            render: ({ lastUsedAt }) => (lastUsedAt ? <Timestamp value={lastUsedAt} /> : <span className={MUTED_CLASS_NAME}>사용 안 함</span>),
+            render: ({ lastUsedAt }) =>
+                lastUsedAt ? <Timestamp value={lastUsedAt} /> : <span className={MUTED_CLASS_NAME}>{NEVER_USED_LABEL}</span>,
         },
         {
             key: 'state',

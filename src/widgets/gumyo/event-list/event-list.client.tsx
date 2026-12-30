@@ -1,13 +1,13 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { CalendarDays, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { type FC, useState } from 'react'
 import { calendarEventListQueryOptions, calendarGroupsQueryOptions } from '@entities/hub-calendar/hub-calendar.query'
 import type { CalendarEventListItem } from '@entities/hub-calendar/hub-calendar.type'
 import { UNGROUPED } from '@entities/hub-calendar/hub-calendar.validate'
-import { formatRecurrence } from '@features/gumyo/event-label/recurrence-text'
+import { formatRecurrence } from '@entities/hub-calendar/recurrence-text'
 import { EventPeriod } from '@features/gumyo/event-period/event-period'
 import { GroupLabel } from '@features/gumyo/group-label/group-label'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
@@ -17,8 +17,8 @@ import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createDetailHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatDateOnly } from '@shared/lib/date-only'
 import { BarButton } from '@shared/ui/bar-button'
 import { createPeriodConditions } from '@features/gumyo/list-toolbar/create-period-conditions'
@@ -48,18 +48,10 @@ const SORT_OPTIONS = [
 export const EventList: FC<EventListProps> = ({ query, timezone }) => {
     const [isCreateOpen, setIsCreateOpen] = useState(false)
 
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...calendarEventListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
     const { data: groups = [], isPending: isGroupsPending } = useQuery(calendarGroupsQueryOptions())
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
-
     const address = { pathname: PATHNAME, query }
+    const { footer, table } = useConsoleList(calendarEventListQueryOptions(query), address)
+
     const sortAddress = { pathname: PATHNAME, query: { ...query, sort: query.sort ?? DEFAULT_SORT.key, order: undefined } }
     const listSearch = createListSearch(query)
     const groupOptions = [{ value: UNGROUPED, label: NO_GROUP_TEXT }, ...groups.map(({ id, name }) => ({ value: id, label: name }))]
@@ -144,19 +136,15 @@ export const EventList: FC<EventListProps> = ({ query, timezone }) => {
                         <ListSelect {...sortAddress} label='정렬' param='sort' options={SORT_OPTIONS} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <ResourceTable
-                    {...address}
+                    {...table}
                     label='일정 목록'
                     columns={columns}
-                    rows={isPastEnd ? undefined : data?.data}
                     getRowId={({ id }) => id}
                     getRowName={({ title }) => title}
                     defaultSort={DEFAULT_SORT}
                     empty={{ title: '일정이 없습니다', icon: <CalendarDays /> }}
-                    hasFailed={isError}
-                    isRefreshing={isPlaceholderData}
-                    onRetry={() => refetch()}
                 />
             </ConsolePage>
             <EventCreateDialog open={isCreateOpen} groups={groups} timezone={timezone} onOpenChange={setIsCreateOpen} />

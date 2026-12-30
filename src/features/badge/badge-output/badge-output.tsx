@@ -11,6 +11,7 @@ import { describeFormatProblems, type FormatProblem } from '@entities/badge/badg
 import { copyText } from '@shared/lib/copy-text'
 import { BarButton } from '@shared/ui/bar-button'
 import { OptionSelect, type OptionSelectOption } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type BadgeOutputProps = {
     badges: readonly Badge[]
@@ -71,8 +72,10 @@ export const BadgeOutput: FC<BadgeOutputProps> = ({ badges, outputFormat, imageF
                     />
                 </div>
                 {OUTPUT_FORMATS.map((format) => (
-                    <TabsContent key={format} value={format} className='h-33 overflow-auto bg-sidebar p-3'>
-                        <pre className='font-mono text-xs'>{buildBadgeOutput(badges, { outputFormat: format, imageFormat })}</pre>
+                    <TabsContent key={format} value={format} tabIndex={-1} className='bg-sidebar'>
+                        <ScrollFrame orientation='both' tabIndex={0} className='h-33' contentClassName='p-3'>
+                            <pre className='font-mono text-xs'>{buildBadgeOutput(badges, { outputFormat: format, imageFormat })}</pre>
+                        </ScrollFrame>
                     </TabsContent>
                 ))}
             </Tabs>

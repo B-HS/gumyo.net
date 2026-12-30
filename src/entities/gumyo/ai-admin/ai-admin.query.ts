@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import type { AiSwitchStatus } from '@entities/ai/ai.type'
 import { deleteAiConnection, getAiConnections, getAiPrompts, getAiSessions, switchAiConnection } from '@entities/gumyo/ai-admin/ai-admin.api'
@@ -18,7 +18,6 @@ export const aiConnectionListQueryOptions = (query: AiConnectionListQuery, reque
     queryOptions({
         queryKey: CONSOLE_QUERY_KEY.AI_CONNECTIONS.LIST(query),
         queryFn: () => getAiConnections(query, request),
-        placeholderData: keepPreviousData,
     })
 
 /** @param request - the server passes `fetchAsViewer` to fill the first screen */
@@ -26,7 +25,6 @@ export const aiSessionListQueryOptions = (query: AiSessionListQuery, request?: H
     queryOptions({
         queryKey: CONSOLE_QUERY_KEY.AI_SESSIONS.LIST(query),
         queryFn: () => getAiSessions(query, request),
-        placeholderData: keepPreviousData,
     })
 
 /** @param request - the server passes `fetchAsViewer` to fill the first screen */
@@ -34,7 +32,6 @@ export const aiPromptListQueryOptions = (query: AiPromptListQuery, request?: Hub
     queryOptions({
         queryKey: CONSOLE_QUERY_KEY.AI_PROMPTS.LIST(query),
         queryFn: () => getAiPrompts(query, request),
-        placeholderData: keepPreviousData,
     })
 
 const useInvalidateConnections = () => {

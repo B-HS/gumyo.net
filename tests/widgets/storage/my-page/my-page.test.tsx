@@ -173,6 +173,6 @@ test('저장하지 않은 이름이 있으면 링크로 떠나기 전에 묻는�
     typeName('새 이름')
     fireEvent.click(screen.getByRole('link', { name: /storage/i }))
 
-    expect(await screen.findByRole('alertdialog', { name: '저장하지 않은 변경' })).toBeDefined()
+    expect(await screen.findByRole('alertdialog', { name: '저장하지 않고 나갈까요?' })).toBeDefined()
     expect(router.push).not.toHaveBeenCalled()
 })

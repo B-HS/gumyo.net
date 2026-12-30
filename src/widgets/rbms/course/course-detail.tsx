@@ -12,10 +12,11 @@ import { PageFrame } from '@features/app-shell/page-frame'
 import { CourseSourceNotice } from '@features/rbms/course/course-source-notice'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
+import { PageContent } from '@features/rbms/page-content/page-content'
 import { RowLink } from '@features/rbms/row-link/row-link'
+import { isNotFoundError } from '@shared/api/api-error'
 import { getChartPath } from '@shared/rbms/constants/route'
 import { formatHash } from '@shared/rbms/lib/format'
-import { isNotFoundError } from '@shared/rbms/query/fetch-query-or-not-found'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { Section } from '@shared/ui/section'
 import { CourseRanking } from '@widgets/rbms/course/course-ranking'
@@ -40,7 +41,7 @@ export const CourseDetail: FC<CourseDetailProps> = ({ courseHash, rankingParams 
     if (!course)
         return (
             <PageFrame title={t('browse.course.pageTitle')}>
-                <div ref={contentRef} tabIndex={-1} className='flex min-w-0 grow flex-col outline-none'>
+                <PageContent ref={contentRef}>
                     {error ? (
                         <RbmsLoadError
                             variant='page'
@@ -54,7 +55,7 @@ export const CourseDetail: FC<CourseDetailProps> = ({ courseHash, rankingParams 
                             <Skeleton className='h-20' />
                         </LoadingRegion>
                     )}
-                </div>
+                </PageContent>
             </PageFrame>
         )
 
@@ -88,7 +89,7 @@ export const CourseDetail: FC<CourseDetailProps> = ({ courseHash, rankingParams 
 
     return (
         <PageFrame title={course.name || t('browse.course.pageTitle')} description={chartCountLabel}>
-            <div ref={contentRef} tabIndex={-1} className='flex min-w-0 grow flex-col outline-none'>
+            <PageContent ref={contentRef}>
                 <Section title={t('browse.course.pageTitle')}>
                     <div ref={overviewRef} tabIndex={-1} className='flex min-w-0 flex-col gap-2 p-3.5 outline-none'>
                         <div className='flex flex-wrap gap-1'>
@@ -151,7 +152,7 @@ export const CourseDetail: FC<CourseDetailProps> = ({ courseHash, rankingParams 
                     </Section>
                 ) : null}
                 <CourseRanking courseHash={courseHash} params={rankingParams} />
-            </div>
+            </PageContent>
         </PageFrame>
     )
 }

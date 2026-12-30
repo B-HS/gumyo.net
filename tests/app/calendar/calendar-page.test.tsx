@@ -7,10 +7,10 @@ type Session = { user: { id: string; name: string; email: string }; timezone?: s
 
 class RedirectError extends Error {}
 
-const getHubSession = mock<() => Promise<Session>>()
+const readHubSession = mock<() => Promise<Session>>()
 const fetchAsViewer = mock<(path: string, schema: unknown, query?: unknown) => Promise<unknown[]>>()
 
-mock.module('@entities/auth/session.server', () => ({ getHubSession }))
+mock.module('@entities/auth/session.server', () => ({ readHubSession }))
 mock.module('@shared/api/hub-server-fetch', () => ({ fetchAsViewer }))
 mock.module('@shared/query/query-client', () => ({ getQueryClient: () => new QueryClient() }))
 mock.module('next/navigation', () => ({
@@ -37,8 +37,8 @@ const readContent = async () => {
 }
 
 beforeEach(() => {
-    getHubSession.mockReset()
-    getHubSession.mockResolvedValue({ user: USER, timezone: 'Asia/Seoul' })
+    readHubSession.mockReset()
+    readHubSession.mockResolvedValue({ user: USER, timezone: 'Asia/Seoul' })
     fetchAsViewer.mockReset()
     fetchAsViewer.mockResolvedValue([])
     setSystemTime(new Date('2026-12-31T15:30:00Z'))
@@ -51,7 +51,7 @@ test('검색에 나오지 않고 제목은 캘린더다', () => {
 })
 
 test('비로그인이면 일정을 읽지 않고 로그인 화면으로 보낸다', async () => {
-    getHubSession.mockResolvedValue(null)
+    readHubSession.mockResolvedValue(null)
 
     await expect(CalendarPage({})).rejects.toThrow(new RedirectError(LOGIN_HREF))
     expect(fetchAsViewer).not.toHaveBeenCalled()
@@ -62,7 +62,7 @@ test.each([
     ['America/New_York', '2026-12-31'],
     [undefined, '2027-01-01'],
 ])('UTC 15:30 에 시간대가 %p 이면 오늘은 %p 이고 그 달을 읽는다', async (timezone, expected) => {
-    getHubSession.mockResolvedValue({ user: USER, timezone })
+    readHubSession.mockResolvedValue({ user: USER, timezone })
     const { today, render } = await readContent()
     await render()
 

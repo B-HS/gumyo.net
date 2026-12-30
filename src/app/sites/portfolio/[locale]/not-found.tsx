@@ -1,9 +1,8 @@
-import { House } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { getTranslations } from 'next-intl/server'
-import { Button } from '@sharpening/core/components/button'
 import { Link } from '@shared/portfolio/i18n/navigation'
 import { NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
+import { HomeButton } from '@shared/ui/home-button'
 import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 export const generateMetadata = async () => {
@@ -17,12 +16,7 @@ const NotFoundPage = () => {
     return (
         <main className='flex flex-1 flex-col'>
             <NotFoundNotice title={t('notFound.title')} description={t('notFound.description')}>
-                <Button asChild>
-                    <Link href='/'>
-                        <House aria-hidden='true' />
-                        {t('ui.goHome')}
-                    </Link>
-                </Button>
+                <HomeButton label={t('ui.goHome')} linkComponent={Link} />
             </NotFoundNotice>
         </main>
     )

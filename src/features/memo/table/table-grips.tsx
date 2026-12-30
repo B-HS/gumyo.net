@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { cn } from '@sharpening/core/lib/cn'
 import { LINE_MOVES, TABLE_ACTIONS } from '@features/memo/table/table-actions.constant'
 import { canMoveLine, chooseLine, moveLine, readTable, type TableLine, type TablePlace } from '@features/memo/table/table-lines'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 
 type Span = { start: number; end: number }
 type Drop = { index: number; box: { left: number; top: number; width: number; height: number } }
@@ -158,7 +159,7 @@ export const TableGrips: FC<{ editor: Editor }> = ({ editor }) => {
                         <DropdownMenuItem
                             key={id}
                             onSelect={() => apply(editor.chain().focus()).run()}
-                            className={cn(id.startsWith('delete') && 'text-destructive focus:text-destructive')}>
+                            className={cn(id.startsWith('delete') && DESTRUCTIVE_MENU_ITEM_CLASS)}>
                             {t(`tableAction.${id}`)}
                         </DropdownMenuItem>
                     ))}

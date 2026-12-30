@@ -34,6 +34,7 @@ import { useMemoFile } from '@features/memo/memo-store/use-memo-file'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { useHasBeenSeen } from '@shared/hooks/use-has-been-seen'
 import { clamp } from '@shared/lib/math'
+import { readText } from '@shared/memo/lib/read-text'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { ImageViewer } from '@shared/ui/image-viewer'
 
@@ -52,8 +53,6 @@ const FULL_PERCENT = 100
 const KEY_STEP = 0.05
 const OBJECT_URL_PREFIX = 'blob:'
 const EMPTY_FRAME_CLASS = 'min-h-24'
-
-const readText = (value: unknown) => (typeof value === 'string' ? value : '')
 
 /** A picture, a film or a drawing in the text. Its width can be dragged, and a press shows it large. */
 export const PictureBlock: FC<PictureBlockProps> = ({ kind, fileId, attributes, editor, updateAttributes, deleteNode, onDraw }) => {

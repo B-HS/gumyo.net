@@ -24,6 +24,7 @@ import { ViewIcon } from '@features/memo/database-view/view-icon'
 import { BarButton } from '@shared/ui/bar-button'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
 import { ChartFields } from '@widgets/memo/database-pane/chart-fields'
@@ -360,28 +361,30 @@ export const ViewSettingsMenu: FC<ViewSettingsMenuProps> = ({ source, onDialogOp
             <PopoverContent
                 align='end'
                 aria-label={t('database.viewSettings')}
-                className='flex max-h-(--radix-popover-content-available-height) w-72 flex-col overflow-y-auto'>
-                <SettingsForm
-                    key={props.view.id}
-                    {...props}
-                    source={source}
-                    onColorsOpen={() => {
-                        setIsOpen(false)
-                        onDialogOpen({ type: 'view-colors', view: props.view, properties: props.properties })
-                    }}
-                    onChartOpen={() => {
-                        setIsOpen(false)
-                        onDialogOpen({ type: 'chart-style', view: props.view })
-                    }}
-                    onPageOpen={() => {
-                        setIsOpen(false)
-                        onDialogOpen({ type: 'page-layout', source })
-                    }}
-                    onLinksOpen={() => {
-                        setIsOpen(false)
-                        onDialogOpen({ type: 'row-links', source })
-                    }}
-                />
+                className='flex max-h-(--radix-popover-content-available-height) w-72 flex-col'>
+                <ScrollFrame contentClassName='flex flex-col'>
+                    <SettingsForm
+                        key={props.view.id}
+                        {...props}
+                        source={source}
+                        onColorsOpen={() => {
+                            setIsOpen(false)
+                            onDialogOpen({ type: 'view-colors', view: props.view, properties: props.properties })
+                        }}
+                        onChartOpen={() => {
+                            setIsOpen(false)
+                            onDialogOpen({ type: 'chart-style', view: props.view })
+                        }}
+                        onPageOpen={() => {
+                            setIsOpen(false)
+                            onDialogOpen({ type: 'page-layout', source })
+                        }}
+                        onLinksOpen={() => {
+                            setIsOpen(false)
+                            onDialogOpen({ type: 'row-links', source })
+                        }}
+                    />
+                </ScrollFrame>
             </PopoverContent>
         </Popover>
     )

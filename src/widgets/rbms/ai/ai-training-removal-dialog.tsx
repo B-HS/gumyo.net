@@ -24,7 +24,7 @@ export const AiTrainingRemovalDialog: FC<AiTrainingRemovalDialogProps> = ({
     onCloseAutoFocus,
 }) => {
     const t = useTranslations('pages.ai.training.removal')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const removal = useQuery({ ...aiTrainingRemovalQueryOptions(id), enabled: isOpen })
     const isCounting = removal.fetchStatus !== 'idle' || removal.isPending
     const counts = isCounting || removal.isError ? undefined : removal.data
@@ -54,7 +54,7 @@ export const AiTrainingRemovalDialog: FC<AiTrainingRemovalDialogProps> = ({
             onOpenChange={onOpenChange}
             title={t('title', { title })}
             description={counts === undefined ? renderMissingCounts() : renderCounts(counts)}
-            cancelLabel={tShared('cancel')}
+            cancelLabel={tUi('cancel')}
             confirmLabel={t('confirm')}
             isConfirmDisabled={counts === undefined}
             onConfirm={handleConfirm}

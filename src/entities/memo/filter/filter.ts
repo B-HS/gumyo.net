@@ -1,39 +1,9 @@
-import { type DateSpan, type MemoCondition, type MemoFilter, readCondition, readGroup } from '@entities/memo/filter/filter.schema'
+import { findSpanDays } from '@entities/memo/database/row-period'
+import { type MemoCondition, type MemoFilter, readCondition, readGroup } from '@entities/memo/filter/filter.schema'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import type { WeekStart } from '@entities/memo/settings/settings.schema'
 import { hasTag } from '@entities/memo/tag/tag-name'
-import { addDaysToDateOnly, toDateOnly } from '@shared/lib/date-only'
-
-/** What the periods of a condition count from. `today` is the day in the time zone of the browser. */
-export type MemoCalendar = { today: string; weekStartsOn: WeekStart }
-
-const DAYS_OF_WEEK = 7
-const MONTH_START = '-01'
-const YEAR_MONTH_LENGTH = 7
-
-const WEEKDAY = { sunday: 0, monday: 1 } as const satisfies Record<WeekStart, number>
-
-const startOfWeek = ({ today, weekStartsOn }: MemoCalendar) => {
-    const weekday = new Date(`${today}T00:00:00Z`).getUTCDay()
-    return addDaysToDateOnly(today, -((weekday - WEEKDAY[weekStartsOn] + DAYS_OF_WEEK) % DAYS_OF_WEEK))
-}
-
-const subtractMonths = (today: string, count: number) => {
-    const date = new Date(`${today}T00:00:00Z`)
-    const day = date.getUTCDate()
-    date.setUTCDate(1)
-    date.setUTCMonth(date.getUTCMonth() - count + 1, 0)
-    date.setUTCDate(Math.min(day, date.getUTCDate()))
-    return date.toISOString().slice(0, today.length)
-}
-
-/** The first day of a period, which goes on until today. */
-const getFirstDay = (span: DateSpan, calendar: MemoCalendar) => {
-    const { today } = calendar
-    if ('this' in span) return { day: today, week: startOfWeek(calendar), month: `${today.slice(0, YEAR_MONTH_LENGTH)}${MONTH_START}` }[span.this]
-    if (span.unit === 'month') return addDaysToDateOnly(subtractMonths(today, span.last), 1)
-    return addDaysToDateOnly(today, 1 - span.last * (span.unit === 'week' ? DAYS_OF_WEEK : 1))
-}
+import { toDateOnly } from '@shared/lib/date-only'
 
 /** Whether a page fits, or `null` when only the hub knows, because it depends on the text or the files. */
 export const checkCondition = (page: MemoPage, condition: MemoCondition, calendar: MemoCalendar): boolean | null => {
@@ -46,7 +16,9 @@ export const checkCondition = (page: MemoPage, condition: MemoCondition, calenda
         case 'editedAt':
         case 'createdAt': {
             const day = toDateOnly(new Date(condition.field === 'editedAt' ? page.updatedAt : page.createdAt))
-            return condition.operator === 'is' ? day === condition.value : day >= getFirstDay(condition.value, calendar) && day <= calendar.today
+            if (condition.operator === 'is') return day === condition.value
+            const [first, end] = findSpanDays(condition.value, calendar)
+            return day >= first && day < end
         }
         case 'pinned':
             return page.isPinned === condition.value

@@ -1,5 +1,6 @@
 import { getResumeContentSchema } from '@entities/gumyo/resume-document/resume-content.schema'
 import type { ResumeType } from '@entities/japanese-resume/own-resume.schema'
+import { isRecord } from '@shared/lib/is-record'
 
 export const MASKED_VALUE = '가려짐'
 
@@ -9,8 +10,6 @@ const PERSONAL_PATHS: Record<ResumeType, readonly string[]> = {
     cv: [],
     web: ['profile.birthday', 'profile.location', 'profile.email'],
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const maskAll = (value: unknown): unknown => {
     if (value === '') return value

@@ -21,8 +21,6 @@ const { ConsoleLogin } = await import('@widgets/gumyo/login/console-login')
 
 const EMAIL = 'hong@example.com'
 const FORBIDDEN = '이 계정에는 관리 권한이 없습니다.'
-const EXPIRED = '로그인 요청이 만료됐습니다. 다시 시도하세요.'
-const NOT_LINKED = '이미 다른 방법으로 가입한 이메일입니다. 처음 쓴 방법으로 로그인하세요.'
 
 const createSession = (permissions: Session['permissions'] = {}) => ({ user: { id: 'user-1', name: '홍길동', email: EMAIL }, permissions })
 
@@ -64,14 +62,7 @@ describe('비로그인', () => {
     test.each([
         ['access_denied', '로그인을 취소했습니다.'],
         ['BANNED_USER', '이용이 정지된 계정입니다.'],
-        ['account_not_linked', NOT_LINKED],
-        ['unable_to_link_account', NOT_LINKED],
-        ['state_not_found', EXPIRED],
-        ['state_mismatch', EXPIRED],
-        ['no_code', EXPIRED],
-        ['invalid_code', EXPIRED],
-        ['email_not_found', '이메일을 확인할 수 없는 계정입니다.'],
-        ['<img src=x>', '잠시 뒤 다시 시도하세요.'],
+        ['<img src=x>', '로그인을 끝내지 못했습니다. 잠시 뒤 다시 시도해 주세요.'],
     ])('%s 의 이유를 문장으로 보인다', async (error, message) => {
         await show('manage', { error, error_description: '주소에서 온 글자' })
 
@@ -87,9 +78,9 @@ describe('이미 로그인한 사람', () => {
         ['admin', '//evil.example', '/admin'],
         ['admin', '/admin@evil', '/admin'],
         ['admin', '/administrator', '/admin'],
-        ['admin', '/manage/keys', '/admin'],
+        ['admin', '/manage/api-tokens', '/admin'],
         ['admin', '/admin/login?next=/admin', '/admin'],
-        ['manage', '/manage/keys', '/manage/keys'],
+        ['manage', '/manage/api-tokens', '/manage/api-tokens'],
         ['manage', '/manage/login', '/manage'],
     ] as const)('%s 에서 %s 는 %s 로 간다', async (section, next, expected) => {
         getHubSession.mockResolvedValue(createSession({ dashboard: ['read'] }))

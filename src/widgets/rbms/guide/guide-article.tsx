@@ -3,6 +3,7 @@ import type { FC } from 'react'
 import { Typography } from '@sharpening/core/components/typography'
 import { Link } from '@shared/i18n/navigation'
 import { LOGIN_PATH, SETTINGS_PATH, SIGNUP_PATH } from '@shared/rbms/constants/route'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import type { GuideSection } from '@widgets/rbms/guide/guide-sections'
 
 type GuideArticleProps = { sections: readonly GuideSection[]; advancedSections: readonly GuideSection[] }
@@ -33,9 +34,9 @@ const GuideSectionBlock: FC<{ section: GuideSection }> = ({ section: { id, title
             </dl>
         ) : null}
         {code ? (
-            <pre tabIndex={0} aria-labelledby={`${id}-title`} className='overflow-x-auto bg-muted p-3 font-mono text-xs text-foreground'>
-                {code}
-            </pre>
+            <ScrollFrame orientation='horizontal' role='region' tabIndex={0} aria-labelledby={`${id}-title`} className='bg-muted'>
+                <pre className='w-max min-w-full p-3 font-mono text-xs text-foreground'>{code}</pre>
+            </ScrollFrame>
         ) : null}
     </section>
 )

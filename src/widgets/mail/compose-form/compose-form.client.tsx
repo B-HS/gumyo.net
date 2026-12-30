@@ -2,23 +2,18 @@
 
 import { useTranslations } from 'next-intl'
 import { useEffect, useState, type FC, type SubmitEvent } from 'react'
-import { toast } from 'sonner'
-import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@sharpening/core/components/select'
 import { cn } from '@sharpening/core/lib/cn'
 import type { EmailAddress, MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import type { SendMailParams } from '@entities/mailbox/mailbox.type'
-import { MAX_ATTACHMENT_BYTES } from '@features/mail/attachment/attachment'
 import { ComposeActionBar } from '@features/mail/compose-fields/compose-action-bar'
 import { ComposeFieldRow } from '@features/mail/compose-fields/compose-field-row'
+import { RecipientRows } from '@features/mail/compose-fields/recipient-rows'
 import { UploadList } from '@features/mail/compose-fields/upload-list'
 import { MailEditor } from '@features/mail/mail-editor/mail-editor'
-import { RecipientInput } from '@features/mail/recipient-input/recipient-input'
-import { usePendingRecipientText } from '@features/mail/recipient-input/use-pending-recipient-text'
 import { renderEmailHtml } from '@shared/mail/lib/email-html'
-import { useAttachments } from '@widgets/mail/compose-form/use-attachments'
-import { useContactSuggestions } from '@widgets/mail/compose-form/use-contact-suggestions'
+import { useMailComposer } from '@widgets/mail/compose-form/use-mail-composer'
 
 export type ComposeDraftValues = {
     accountId: number
@@ -70,17 +65,26 @@ export const ComposeForm: FC<ComposeFormProps> = ({
     resolveSignatureHtml,
 }) => {
     const [selectedAccountId, setSelectedAccountId] = useState(defaultAccountId)
-    const [to, setTo] = useState<EmailAddress[]>(defaultValues?.to ?? [])
-    const [cc, setCc] = useState<EmailAddress[]>(defaultValues?.cc ?? [])
-    const [bcc, setBcc] = useState<EmailAddress[]>(defaultValues?.bcc ?? [])
-    const [showBcc, setShowBcc] = useState((defaultValues?.bcc?.length ?? 0) > 0)
     const [subject, setSubject] = useState(defaultValues?.subject ?? '')
-    const [bodyHtml, setBodyHtml] = useState(defaultValues?.body ?? '')
     const [replacementBody, setReplacementBody] = useState<string | undefined>(undefined)
-    const { attachments, isUploading, uploadAttachment, uploadInlineImage, removeAttachment, getAllUploadIds, cleanup } = useAttachments()
-    const { hasPendingRecipientText, handlePendingTextChange } = usePendingRecipientText()
-    const suggestions = useContactSuggestions()
+    const {
+        recipients,
+        bodyHtml,
+        setBodyHtml,
+        isSubmitDisabled,
+        submitMail,
+        cleanup,
+        recipientProps,
+        uploadProps,
+        handleImageUpload,
+        handleAttachmentSelect,
+    } = useMailComposer({
+        defaultRecipients: { to: defaultValues?.to ?? [], cc: defaultValues?.cc ?? [], bcc: defaultValues?.bcc ?? [] },
+        defaultBody: defaultValues?.body,
+        isSubmitting,
+    })
     const t = useTranslations()
+    const { to, cc, bcc } = recipients
 
     const draftStatusLabel = draftStatus && draftStatus !== 'idle' ? t(DRAFT_STATUS_MESSAGE_KEYS[draftStatus]) : undefined
 
@@ -93,39 +97,8 @@ export const ComposeForm: FC<ComposeFormProps> = ({
         setReplacementBody(nextSignatureHtml)
     }
 
-    const handleImageUpload = async (file: File) => {
-        const result = await uploadInlineImage(file)
-        return result?.url ?? null
-    }
-
-    const handleAttachmentSelect = (files: File[]) =>
-        files.forEach((file) => {
-            if (file.size > MAX_ATTACHMENT_BYTES) {
-                toast.error(t('mail.attachmentTooLarge'))
-                return
-            }
-            uploadAttachment(file)
-        })
-
-    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-        event.preventDefault()
-        if (event.target !== event.currentTarget) return
-        if (isSubmitting || isUploading || to.length === 0) return
-        if (hasPendingRecipientText) {
-            toast.error(t('mail.invalidRecipients'))
-            return
-        }
-        const uploadIds = getAllUploadIds(bodyHtml)
-        onSubmit({
-            accountId: selectedAccountId,
-            to,
-            cc: cc.length > 0 ? cc : undefined,
-            bcc: bcc.length > 0 ? bcc : undefined,
-            subject,
-            bodyHtml: renderEmailHtml(bodyHtml),
-            attachmentIds: uploadIds.length > 0 ? uploadIds : undefined,
-        })
-    }
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) =>
+        submitMail(event, (mail) => onSubmit({ ...mail, accountId: selectedAccountId, subject, bodyHtml: renderEmailHtml(bodyHtml) }))
 
     useEffect(() => {
         onCleanup?.(({ hasDraft = true } = {}) => cleanup(hasDraft ? { keepInlineUsedIn: bodyHtml } : undefined))
@@ -151,52 +124,7 @@ export const ComposeForm: FC<ComposeFormProps> = ({
                     </SelectContent>
                 </Select>
             </ComposeFieldRow>
-            <ComposeFieldRow label={t('mail.to')} htmlFor='to'>
-                <RecipientInput
-                    id='to'
-                    placeholder='recipient@example.com'
-                    value={to}
-                    onChange={setTo}
-                    suggestions={suggestions}
-                    onPendingTextChange={handlePendingTextChange('to')}
-                />
-            </ComposeFieldRow>
-            <ComposeFieldRow
-                label={t('mail.cc')}
-                htmlFor='cc'
-                trailing={
-                    !showBcc && (
-                        <Button
-                            type='button'
-                            variant='ghost'
-                            size='bar-sm'
-                            className='border-s border-border text-muted-foreground hover:text-foreground'
-                            onClick={() => setShowBcc(true)}>
-                            {t('mail.addBcc')}
-                        </Button>
-                    )
-                }>
-                <RecipientInput
-                    id='cc'
-                    placeholder='cc@example.com'
-                    value={cc}
-                    onChange={setCc}
-                    suggestions={suggestions}
-                    onPendingTextChange={handlePendingTextChange('cc')}
-                />
-            </ComposeFieldRow>
-            {showBcc && (
-                <ComposeFieldRow label={t('mail.bcc')} htmlFor='bcc'>
-                    <RecipientInput
-                        id='bcc'
-                        placeholder='bcc@example.com'
-                        value={bcc}
-                        onChange={setBcc}
-                        suggestions={suggestions}
-                        onPendingTextChange={handlePendingTextChange('bcc')}
-                    />
-                </ComposeFieldRow>
-            )}
+            <RecipientRows {...recipientProps} />
             <ComposeFieldRow label={t('mail.subject')} htmlFor='subject'>
                 <Input
                     id='subject'
@@ -213,11 +141,11 @@ export const ComposeForm: FC<ComposeFormProps> = ({
                 placeholder={t('mail.writeMessage')}
                 onImageUpload={handleImageUpload}
             />
-            <UploadList attachments={attachments} isUploading={isUploading} onRemove={removeAttachment} />
+            <UploadList {...uploadProps} />
             <ComposeActionBar
                 statusLabel={draftStatusLabel}
                 submitLabel={isSubmitting ? t('common.sending') : t('mail.send')}
-                isSubmitDisabled={!!isSubmitting || isUploading || to.length === 0}
+                isSubmitDisabled={isSubmitDisabled}
                 onAttachmentSelect={handleAttachmentSelect}
             />
         </form>

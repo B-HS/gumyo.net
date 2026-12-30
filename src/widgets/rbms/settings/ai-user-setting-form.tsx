@@ -4,9 +4,10 @@ import { useTranslations } from 'next-intl'
 import { type FC, type SubmitEvent, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { useSaveAiUserSetting } from '@entities/rbms/ai/ai.query'
-import { AI_FORM_LIMIT, AI_PROVIDER_LABEL, type AiCredential, type AiUserSetting } from '@entities/rbms/ai/ai.schema'
+import { AI_FORM_LIMIT, type AiCredential, type AiUserSetting } from '@entities/rbms/ai/ai.schema'
 import { AiLimitNumberField } from '@features/rbms/ai-settings/ai-limit-number-field'
 import { parseLimitInput } from '@features/rbms/ai-settings/parse-limit-input'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
 import { useSingleFlight } from '@shared/rbms/hooks/use-single-flight'
 import { BusyButton } from '@shared/ui/busy-button'
 import { formatCount } from '@shared/ui/format-count'
@@ -22,6 +23,7 @@ export const AiUserSettingForm: FC<AiUserSettingFormProps> = ({ setting, credent
     const [limitDraft, setLimitDraft] = useState<string | null>(null)
 
     const t = useTranslations('settings.userSettingForm')
+    const tUi = useTranslations('ui')
     const id = useId()
     const save = useSaveAiUserSetting()
     const runSave = useSingleFlight()
@@ -82,7 +84,7 @@ export const AiUserSettingForm: FC<AiUserSettingFormProps> = ({ setting, credent
             />
             <div>
                 <BusyButton type='submit' isBusy={save.isPending} disabled={!canSave}>
-                    {t('save')}
+                    {tUi('save')}
                 </BusyButton>
             </div>
         </form>

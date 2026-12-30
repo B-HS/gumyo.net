@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 
 export type TripPrintUrlProps = { url: string }
 

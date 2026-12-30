@@ -10,6 +10,7 @@ import { useFileActions } from '@features/memo/attachment/use-file-actions'
 import { useMemoFile } from '@features/memo/memo-store/use-memo-file'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type FileListFormProps = { rowId: string; value: MemoValue | null; onChange: (value: MemoValue | null) => void }
 
@@ -57,11 +58,13 @@ export const FileListForm: FC<FileListFormProps> = ({ rowId, value, onChange }) 
 
     return (
         <div className='flex min-h-0 flex-col'>
-            <ul className='max-h-56 min-h-0 overflow-y-auto'>
-                {ids.map((id) => (
-                    <FileRow key={id} id={id} onRemove={() => save(ids.filter((other) => other !== id))} />
-                ))}
-            </ul>
+            <ScrollFrame className='max-h-56'>
+                <ul>
+                    {ids.map((id) => (
+                        <FileRow key={id} id={id} onRemove={() => save(ids.filter((other) => other !== id))} />
+                    ))}
+                </ul>
+            </ScrollFrame>
             {ids.length === 0 ? <p className='px-3 py-4 text-center text-2xs text-muted-foreground'>{t('database.fileNone')}</p> : null}
             <FilePickerInput ref={inputRef} multiple onSelect={(picked) => void handleAdd(picked)} />
             <div className='flex h-9 items-stretch border-t border-border'>

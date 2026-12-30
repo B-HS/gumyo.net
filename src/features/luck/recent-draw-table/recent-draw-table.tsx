@@ -9,6 +9,7 @@ import type { NumberMode } from '@features/luck/number-selection/use-number-sele
 import { RecentDrawCell } from '@features/luck/recent-draw-table/recent-draw-cell'
 import { LOTTO_NUMBERS, MY_NUMBER_COUNT } from '@shared/luck/constants/lotto'
 import { formatPeople } from '@shared/luck/lib/format'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { Section } from '@shared/ui/section'
 
 export type RecentDrawTableProps = {
@@ -51,11 +52,13 @@ export const RecentDrawTable: FC<RecentDrawTableProps> = ({ draws, mode, focused
 
     return (
         <Section id='recent' title={`최근 ${draws.length}회`} description={description} isDescriptionKept>
-            <div
+            <ScrollFrame
+                orientation='horizontal'
                 role='region'
                 aria-label='회차별 당첨번호 표'
                 tabIndex={0}
-                className={cn('relative flex-1 overflow-x-auto overflow-y-hidden', FOCUS_CLASS)}>
+                className='flex-1'
+                viewportClassName={FOCUS_CLASS}>
                 <table className='-mb-px w-full min-w-190 table-fixed border-separate border-spacing-0 text-center'>
                     <thead>
                         <tr>
@@ -116,7 +119,7 @@ export const RecentDrawTable: FC<RecentDrawTableProps> = ({ draws, mode, focused
                         })}
                     </tbody>
                 </table>
-            </div>
+            </ScrollFrame>
         </Section>
     )
 }

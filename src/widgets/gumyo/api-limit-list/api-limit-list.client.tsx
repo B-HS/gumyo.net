@@ -1,16 +1,18 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Ellipsis, Gauge, KeyRound, Plus, RotateCcw } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
-import { Button } from '@sharpening/core/components/button'
+import { Gauge, KeyRound, Plus, RotateCcw } from 'lucide-react'
+import { type FC, useState } from 'react'
 import { apiLimitQueryOptions, useResetUserApiLimit } from '@entities/gumyo/api-limit/api-limit.query'
 import type { UserApiLimit } from '@entities/gumyo/api-limit/api-limit.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
@@ -34,13 +36,12 @@ const TOKEN_LIST_PATH = '/admin/api-tokens'
 
 /** How many requests programs may send in a minute: what counts for everybody, and who has a limit of their own. */
 export const ApiLimitList: FC<ApiLimitListProps> = ({ canWrite, canListUsers, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [target, setTarget] = useState<ApiLimitTarget>({ kind: 'default' })
     const [isEditOpen, setIsEditOpen] = useState(false)
     const [resetTarget, setResetTarget] = useState<UserApiLimit | null>(null)
     const [isResetOpen, setIsResetOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, isError, refetch } = useQuery(apiLimitQueryOptions())
     const { mutateAsync: reset } = useResetUserApiLimit()
 
@@ -59,21 +60,10 @@ export const ApiLimitList: FC<ApiLimitListProps> = ({ canWrite, canListUsers, ca
     const handleReset = async () => {
         if (resetTarget === null) return true
 
-        try {
-            await reset(resetTarget.userId)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(reset(resetTarget.userId))
     }
 
-    const handleResetCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const buttons = contentRef.current?.querySelectorAll<HTMLElement>('[data-api-limit]') ?? []
-        const button = [...buttons].find(({ dataset }) => dataset.apiLimit === resetTarget?.userId)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleResetCloseFocus = (event: Event) => returnFocusToRow(event, resetTarget?.userId)
 
     const createMenuItems = (limit: UserApiLimit): ActionMenuItem[] => [
         ...(canWrite
@@ -114,21 +104,9 @@ export const ApiLimitList: FC<ApiLimitListProps> = ({ canWrite, canListUsers, ca
             key: 'menu',
             label: '메뉴',
             isPriority: true,
-            className: 'w-10 px-0! text-center',
+            className: ROW_ICON_COLUMN_CLASS_NAME,
             render: (limit) => (
-                <ActionMenu
-                    items={createMenuItems(limit)}
-                    trigger={
-                        <Button
-                            variant='ghost'
-                            size='bar-icon'
-                            aria-label={`${limit.userEmail} 메뉴`}
-                            data-api-limit={limit.userId}
-                            className='w-10 text-muted-foreground hover:text-foreground'>
-                            <Ellipsis aria-hidden='true' />
-                        </Button>
-                    }
-                />
+                <ActionMenu items={createMenuItems(limit)} trigger={<RowMenuButton aria-label={`${limit.userEmail} 메뉴`} rowId={limit.userId} />} />
             ),
         },
     ]

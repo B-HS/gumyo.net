@@ -3,6 +3,7 @@ import { comparePositions } from '@entities/memo/page/page-position'
 import type { MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import type { ExportItem, ExportTable } from '@entities/memo/transfer/export.type'
+import { createSafeName } from '@shared/memo/lib/create-file-name'
 
 type PlanOptions = {
     pages: MemoPageMap
@@ -11,20 +12,6 @@ type PlanOptions = {
     rootId: string | null
     getName: (page: MemoPage) => string
 }
-
-const FORBIDDEN = /[\\/:*?"<>|\p{Cc}]+/gu
-const NAME_MAX_LENGTH = 80
-const FALLBACK_NAME = 'memo'
-
-const createSafeName = (title: string) =>
-    title
-        .normalize('NFC')
-        .replace(FORBIDDEN, ' ')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .replace(/^\.+/, '')
-        .slice(0, NAME_MAX_LENGTH)
-        .replace(/[. ]+$/, '') || FALLBACK_NAME
 
 /** Gives names within folders, each only once. Windows and macOS do not tell large letters from small ones. */
 export const createPathGiver = (paths: readonly string[] = []) => {

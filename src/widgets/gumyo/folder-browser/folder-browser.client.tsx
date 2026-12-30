@@ -1,10 +1,9 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Ellipsis, Files, Folder, FolderPlus } from 'lucide-react'
+import { Files, Folder, FolderPlus } from 'lucide-react'
 import Link from 'next/link'
-import { type FC, useRef, useState } from 'react'
-import { Button } from '@sharpening/core/components/button'
+import { type FC, useState } from 'react'
 import { DRIVE_ROOT_FOLDER_ID } from '@entities/drive/drive.constant'
 import { getFolderPath, listChildFolders, sumFolderContents } from '@entities/drive/drive.folder'
 import { folderTreeQueryOptions } from '@entities/drive/drive.query'
@@ -13,6 +12,10 @@ import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { RecordMissing } from '@features/gumyo/record-detail/record-missing'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
+import { ROOT_FOLDER_NAME } from '@shared/gumyo/constants/label'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { ActionMenu } from '@shared/ui/action-menu'
@@ -32,19 +35,17 @@ type FolderBrowserProps = {
 
 const PATHNAME = '/manage/drive/folders'
 const ASSETS_PATHNAME = '/manage/drive/assets'
-const ROOT_NAME = '맨 위'
 const NUMBER_CLASS_NAME = 'font-mono text-2xs whitespace-nowrap tabular-nums'
 
 const createFolderHref = (folderId: string) => createListHref(PATHNAME, { folderId }, {})
 const createAssetsHref = (folderId: string) => createListHref(ASSETS_PATHNAME, { folderId }, {})
 
 export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [action, setAction] = useState<FolderAction | null>(null)
     const [actionKey, setActionKey] = useState(0)
     const [isActionOpen, setIsActionOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data: folders, isError, refetch } = useQuery(folderTreeQueryOptions(userId))
 
     const parentId = folderId ?? null
@@ -52,7 +53,7 @@ export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
     const rows = folders ? listChildFolders(folders, parentId) : undefined
     const isMissing = folders !== undefined && parentId !== null && path.length === 0
     const trailItems = [
-        { label: ROOT_NAME, href: parentId === null ? undefined : PATHNAME },
+        { label: ROOT_FOLDER_NAME, href: parentId === null ? undefined : PATHNAME },
         ...path.map(({ id, name }) => ({ label: name, href: id === parentId ? undefined : createFolderHref(id) })),
     ]
 
@@ -65,10 +66,7 @@ export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
     const handleRemovedCloseFocus = (event: Event) => {
         if (action === null || action.kind === 'create') return
 
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-folder-menu='${CSS.escape(action.folder.id)}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
+        returnFocusToRow(event, action.folder.id)
     }
 
     const columns: readonly ResourceTableColumn<DriveFolderContent>[] = [
@@ -121,19 +119,10 @@ export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
             key: 'menu',
             label: '메뉴',
             isPriority: true,
-            className: 'w-10 px-0! text-center',
+            className: ROW_ICON_COLUMN_CLASS_NAME,
             render: (folder) => (
                 <ActionMenu
-                    trigger={
-                        <Button
-                            variant='ghost'
-                            size='bar-icon'
-                            aria-label={`${folder.name} 메뉴`}
-                            data-folder-menu={folder.id}
-                            className='w-10 text-muted-foreground hover:text-foreground'>
-                            <Ellipsis aria-hidden='true' />
-                        </Button>
-                    }
+                    trigger={<RowMenuButton aria-label={`${folder.name} 메뉴`} rowId={folder.id} />}
                     items={[
                         { key: 'rename', label: '이름 바꾸기', onSelect: () => openAction({ kind: 'rename', folder }) },
                         { key: 'move', label: '이동', onSelect: () => openAction({ kind: 'move', folder }) },
@@ -185,7 +174,7 @@ export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
                     )
                 }>
                 {isMissing ? (
-                    <RecordMissing title='없는 폴더입니다' listHref={PATHNAME} listLabel='맨 위로' headingTag='h2' />
+                    <RecordMissing title='없는 폴더입니다' listHref={PATHNAME} listLabel='홈 폴더로' headingTag='h2' />
                 ) : (
                     <div ref={contentRef} className='flex grow flex-col'>
                         <ResourceTable
@@ -209,7 +198,7 @@ export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
                     userId={userId}
                     folders={folders}
                     parentId={parentId}
-                    rootName={ROOT_NAME}
+                    rootName={ROOT_FOLDER_NAME}
                     action={action}
                     open={isActionOpen}
                     onOpenChange={setIsActionOpen}

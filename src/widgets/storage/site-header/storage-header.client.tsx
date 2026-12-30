@@ -12,6 +12,7 @@ import { LoginCell } from '@features/site-header/login-cell'
 import { SITES } from '@shared/constants/site'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useSetLocale } from '@shared/i18n/use-set-locale'
+import { useThemeLabels } from '@shared/i18n/use-theme-labels'
 import { createLoginHref } from '@shared/lib/login-path'
 import { mergeSearch } from '@shared/lib/search-params'
 import { LOGIN_PATH, MY_PAGE_PATH, WORKSPACE_PATH } from '@shared/storage/constants/site'
@@ -23,6 +24,7 @@ import { useStorageSignOut } from '@widgets/storage/site-header/use-storage-sign
 
 export const StorageHeader: FC = () => {
     const t = useTranslations()
+    const themeLabels = useThemeLabels()
     const locale = useLocale()
     const setLocale = useSetLocale()
     const pathname = useSitePathname()
@@ -38,15 +40,7 @@ export const StorageHeader: FC = () => {
             brand={<BrandLink name={SITES.storage.name} />}
             end={
                 <>
-                    <ThemeButton
-                        isWide
-                        labels={{
-                            system: t('ui.themeSystem'),
-                            light: t('ui.themeLight'),
-                            dark: t('ui.themeDark'),
-                            action: t.raw('ui.themeAction'),
-                        }}
-                    />
+                    <ThemeButton isWide labels={themeLabels} />
                     <LocaleDropdown isWide value={locale} label={t.raw('languageLabel')} menuLabel={t('ui.language')} onChange={setLocale} />
                     {user ? (
                         <AccountMenu

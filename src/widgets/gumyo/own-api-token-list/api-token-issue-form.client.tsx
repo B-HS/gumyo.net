@@ -9,15 +9,17 @@ import { Button } from '@sharpening/core/components/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
 import { Field, FieldError, FieldLabel } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
-import { RadioGroup, RadioGroupItem } from '@sharpening/core/components/radio-group'
 import { useIssueMyApiToken } from '@entities/gumyo/api-token/api-token.query'
 import type { GrantablePermission } from '@entities/gumyo/api-token/api-token.schema'
 import { ApiPermissionPicker } from '@features/gumyo/api-permission/api-permission-picker'
+import { ChoiceField } from '@features/gumyo/choice-field/choice-field'
 import type { IssuedCredential } from '@features/gumyo/credential-issue-dialog/credential-issue-dialog.client'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import {
     type ApiTokenIssueFormValues,
     apiTokenIssueFormSchema,
@@ -63,7 +65,6 @@ export const ApiTokenIssueForm: FC<ApiTokenIssueFormProps> = ({ nameRef, choices
     const { submit: issueToken } = useIssueMyApiToken()
 
     const nameId = `${id}-name`
-    const lifetimeLabelId = `${id}-lifetime`
     const permissionsLabelId = `${id}-permissions`
     const nameError = nameState.error?.message
     const permissionsError = permissionsState.error?.message
@@ -120,41 +121,27 @@ export const ApiTokenIssueForm: FC<ApiTokenIssueFormProps> = ({ nameRef, choices
             canSubmit={choices !== undefined}
             isPending={isPending}
             onSubmit={() => void handleSubmit((values) => onIssue(requestToken(values)), focusInvalid)()}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label='이름' htmlFor={nameId} labelAside='선택' error={nameError}>
                     <Input
                         ref={nameRef}
-                        id={nameId}
+                        {...getFormControlProps({ id: nameId, error: nameError })}
                         name={name.name}
                         value={name.value}
                         placeholder='쓰는 곳, 예: 일정 동기화'
                         autoComplete='off'
-                        aria-invalid={nameError ? true : undefined}
-                        aria-describedby={nameError ? `${nameId}-error` : undefined}
                         onBlur={name.onBlur}
                         onChange={name.onChange}
                     />
                 </FormField>
-                <Field>
-                    <FieldLabel id={lifetimeLabelId} asChild>
-                        <span>만료</span>
-                    </FieldLabel>
-                    <RadioGroup
-                        value={lifetime.value}
-                        aria-labelledby={lifetimeLabelId}
-                        onValueChange={lifetime.onChange}
-                        onBlur={lifetime.onBlur}
-                        className='grid-cols-3'>
-                        {TOKEN_LIFETIMES.map((value) => (
-                            <label
-                                key={value}
-                                className='flex h-9 items-center gap-2 border border-border px-2.5 text-xs whitespace-nowrap tabular-nums transition-colors hover:bg-muted/60 has-data-[state=checked]:bg-muted/60'>
-                                <RadioGroupItem value={value} />
-                                {LIFETIME_LABEL[value]}
-                            </label>
-                        ))}
-                    </RadioGroup>
-                </Field>
+                <ChoiceField
+                    label='만료'
+                    options={TOKEN_LIFETIMES.map((value) => ({ value, label: LIFETIME_LABEL[value] }))}
+                    value={lifetime.value}
+                    onChange={lifetime.onChange}
+                    onBlur={lifetime.onBlur}
+                    className='grid-cols-3'
+                />
                 <Field>
                     <FieldLabel id={permissionsLabelId} asChild data-invalid={Boolean(permissionsError)}>
                         <span>권한</span>
@@ -181,15 +168,11 @@ export const ApiTokenIssueForm: FC<ApiTokenIssueFormProps> = ({ nameRef, choices
                 {shownEndpoints.length > 0 ? (
                     <Collapsible className='border border-border'>
                         <CollapsibleTrigger asChild>
-                            <Button
-                                type='button'
-                                variant='ghost'
-                                size='bar-sm'
-                                className='group h-9 w-full justify-between px-2.5 text-xs font-normal'>
+                            <Button type='button' variant='ghost' size='bar-sm' className='h-9 w-full justify-between px-2.5 text-xs font-normal'>
                                 <span>
                                     부를 수 있는 주소 <span className='tabular-nums'>{shownEndpoints.length}개</span>
                                 </span>
-                                <ChevronDown aria-hidden='true' className='transition-transform group-data-[state=open]:rotate-180' />
+                                <ChevronDown aria-hidden='true' />
                             </Button>
                         </CollapsibleTrigger>
                         <CollapsibleContent>
@@ -205,7 +188,7 @@ export const ApiTokenIssueForm: FC<ApiTokenIssueFormProps> = ({ nameRef, choices
                         </CollapsibleContent>
                     </Collapsible>
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

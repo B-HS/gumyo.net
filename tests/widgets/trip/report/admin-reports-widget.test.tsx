@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { notifyManager, QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReportPage, ReportView } from '@entities/trip/community/community.type'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import { type ActionResult, createActionFailure } from '@shared/api/action-result'
 import { createSuccessBody } from '@shared/api/api-envelope'
 import { ApiError } from '@shared/api/api-error'
@@ -165,12 +166,12 @@ describe('AdminReportsWidget', () => {
 
         await screen.findByText('first 글')
         expect(actions.dismissReportAction.mock.calls).toEqual([['second']])
-        expect(screen.queryByRole('navigation', { name: ko.community.pagination.aria })).toBeNull()
+        expect(screen.queryByRole('navigation', { name: PAGE_NAV_TEXT.ko.nav })).toBeNull()
     })
 
     test('다음 쪽을 불러온다', async () => {
         renderWidget()
-        press(ko.community.pagination.next)
+        press(PAGE_NAV_TEXT.ko.next)
 
         expect(await screen.findByText('second 글')).toBeDefined()
     })
@@ -243,7 +244,7 @@ describe('AdminReportsWidget', () => {
     test('다음 쪽을 읽지 못하면 다시 시도할 수 있다', async () => {
         respond.mockImplementationOnce(async () => new Response(null, { status: 500 }))
         renderWidget()
-        press(ko.community.pagination.next)
+        press(PAGE_NAV_TEXT.ko.next)
         expect(await screen.findByText(labels.error)).toBeDefined()
 
         press(labels.retry)

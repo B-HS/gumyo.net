@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import type { AiSwitchStatus } from '@entities/ai/ai.type'
 import {
     type AiConnectionListQuery,
@@ -6,9 +5,9 @@ import {
     type AiPromptListQuery,
     aiPromptSchema,
     type AiSessionListQuery,
-    aiSessionSchema,
+    adminAiSessionSchema,
 } from '@entities/gumyo/ai-admin/ai-admin.schema'
-import { createApiDataSchema, createApiPageSchema, entityIdSchema } from '@shared/api/api-envelope'
+import { createApiDataSchema, createApiPageSchema, deletedApiSchema, entityIdSchema } from '@shared/api/api-envelope'
 import { clientFetch, fetchHub, type HubRequest } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 
@@ -16,10 +15,9 @@ const AI_ADMIN_PATH = '/api/ai/admin'
 const CONNECTIONS_PATH = `${AI_ADMIN_PATH}/providers`
 
 const connectionPageApiSchema = createApiPageSchema(aiConnectionSchema)
-const sessionPageApiSchema = createApiPageSchema(aiSessionSchema)
+const sessionPageApiSchema = createApiPageSchema(adminAiSessionSchema)
 const promptPageApiSchema = createApiPageSchema(aiPromptSchema)
 const connectionApiSchema = createApiDataSchema(aiConnectionSchema)
-const deletedApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
 
 const createConnectionUrl = (id: number) => createHubUrl(`${CONNECTIONS_PATH}/${entityIdSchema.parse(id)}`)
 

@@ -4,7 +4,8 @@ import { type FC, type ReactNode, useEffect, useEffectEvent, useRef } from 'reac
 import { type PanelProps, useDefaultLayout, useGroupRef, usePanelRef } from 'react-resizable-panels'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
 import { readStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value'
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@shared/mail/ui/resizable'
+import { ResizablePanel, ResizablePanelGroup } from '@shared/mail/ui/resizable'
+import { ResizableHandle } from '@shared/ui/resizable-handle'
 
 const NARROW_MEDIA_QUERY = '(max-width: 1279px)'
 const SHELL_GROUP_ID = 'mail-shell-panels'

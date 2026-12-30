@@ -54,7 +54,7 @@
 - 요청 하나가 실패한 자리(저장, 목록, 로그인, 동기화)에서는 429 와 503 에 "언제 다시 하라" 를 함께 알린다. 화면 전체를 그리지 못한 오류 안내(`error.tsx`)는 이유를 받지 못해 시간을 적지 않는다. `Retry-After` 가 있으면 그 시간을, 없으면 "잠시 뒤" 를 적는다. 한국어는 `RETRY_LATER_ERROR_MESSAGE`(`api-error.ts`)를 펼쳐 넣고, 여러 언어의 문구는 `getRetryWait` 의 `unit` 과 `count` 를 받는 `select` 로 쓴다.
 - 로그인 요청의 실패는 `toAuthRefusal` 이 같은 두 코드로 바꾼다. 200 이어도 제공자의 주소가 없는 답은 실패로 다룬다.
 - hub 의 문장은 한국어뿐이다. 다른 언어가 있는 사이트는 코드로 문구를 고른다. mail 은 `requestErrors` 묶음과 `useMailErrorMessage`, rbms 는 `server.error` 와 `useApiErrorMessage`, storage 는 `getDriveErrorMessage`, rirekisyo 는 `getRetryMessage` 와 화면마다의 표다. hub 에 코드가 생기면 여기에 더한다.
-- 다른 사용자가 연결한 계정을 연결하면 `MAIL_OAUTH_ACCOUNT_TAKEN` 이나 `SPOTIFY_OAUTH_ACCOUNT_TAKEN` 으로 돌아온다. 다른 연결 실패처럼 오류 토스트로 알린다.
+- 다른 사용자가 연결한 계정을 연결하면 `MAIL_OAUTH_ACCOUNT_TAKEN` 으로 돌아온다. 다른 연결 실패처럼 오류 토스트로 알린다.
 
 ## 요청 한도
 

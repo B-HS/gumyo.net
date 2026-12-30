@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useState, type FC } from 'react'
 import { toast } from 'sonner'
 import { COMMUNITY_RICH_TEXT_POLICY } from '@entities/trip/community/community-rich-text-policy'
@@ -13,6 +13,9 @@ import { useUploadImage } from '@entities/trip/upload/upload.query'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { PostForm, type PostFormValues } from '@features/board/post-form'
 import type { RichTextImageUpload } from '@features/rich-text/rich-text-editor.type'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
+import type { Locale } from '@shared/i18n/locale'
 import { Link, useRouter } from '@shared/i18n/navigation'
 import { EMPTY_RICH_TEXT_DOCUMENT, type RichTextDocument } from '@shared/lib/rich-text/rich-text-document'
 import { POST_TITLE_MAX_LENGTH, RATING_MAX, RATING_MIN, REVIEW_BOARD_KIND } from '@shared/trip/constants/community'
@@ -32,13 +35,13 @@ const EMPTY_VALUES: PostFormValues = { title: '', body: EMPTY_RICH_TEXT_DOCUMENT
 const RATINGS = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, index) => RATING_MAX - index)
 const REJECT_MESSAGE = {
     type: IMAGE_FILE_ISSUE_MESSAGE.unsupportedType,
-    size: IMAGE_FILE_ISSUE_MESSAGE.tooLarge,
     count: 'validation.tooLarge',
 } as const satisfies Record<Parameters<RichTextImageUpload['onReject']>[0], string>
 
 export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...props }) => {
     const [uploadingCount, setUploadingCount] = useState(0)
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const router = useRouter()
     const post = props.mode === 'edit' ? props.post : null
     const board = props.mode === 'edit' ? props.post.board : props.board
@@ -99,16 +102,11 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
                         titleTooLong: t('validation.titleTooLong'),
                         titleCount: t('community.post.titleCount'),
                         body: t('community.post.bodyLabel'),
-                        submit: t('community.post.submit'),
+                        submit: t('ui.save'),
                         submitting: t('community.post.submitting'),
-                        cancel: t('community.post.cancel'),
-                        unsaved: t('saveBar.dirty'),
-                        leave: {
-                            title: t('saveBar.leaveTitle'),
-                            description: t('saveBar.leaveDescription'),
-                            confirm: t('saveBar.leaveConfirm'),
-                            cancel: t('saveBar.leaveCancel'),
-                        },
+                        cancel: t('ui.cancel'),
+                        unsaved: SAVE_BAR_TEXT[locale].dirty,
+                        leave: LEAVE_TEXT[locale],
                     }}
                     titleMaxLength={POST_TITLE_MAX_LENGTH}
                     optionField={{
@@ -136,7 +134,6 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
                         imageUpload: isUploadEnabled
                             ? {
                                   mimeTypes: UPLOAD_RULE.mimeTypes,
-                                  maxBytes: UPLOAD_RULE.maxBytes,
                                   isUploading: uploadingCount > 0,
                                   upload: handleImageUpload,
                                   onReject: (reason) => toast.error(t(REJECT_MESSAGE[reason]), { id: reason }),
@@ -172,7 +169,7 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
                                 field: t('richEditor.link.label'),
                                 placeholder: t('richEditor.link.placeholder'),
                                 invalid: t('richEditor.link.invalid'),
-                                cancel: t('richEditor.cancel'),
+                                cancel: t('ui.cancel'),
                                 apply: t('richEditor.confirm'),
                             },
                             youtube: {
@@ -182,14 +179,14 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
                                 field: t('richEditor.youtube.label'),
                                 placeholder: t('richEditor.youtube.placeholder'),
                                 invalid: t('richEditor.youtube.invalid'),
-                                cancel: t('richEditor.cancel'),
+                                cancel: t('ui.cancel'),
                                 apply: t('richEditor.confirm'),
                             },
                             imageAlt: {
                                 trigger: t('richEditor.imageAlt.title'),
                                 field: t('richEditor.imageAlt.title'),
                                 hint: t('richEditor.imageAlt.description'),
-                                cancel: t('richEditor.cancel'),
+                                cancel: t('ui.cancel'),
                                 apply: t('richEditor.imageAlt.save'),
                             },
                         },

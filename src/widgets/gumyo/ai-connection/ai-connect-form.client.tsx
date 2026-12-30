@@ -7,6 +7,7 @@ import { type FieldErrors, useController, useForm } from 'react-hook-form'
 import type { AiConnectInput, AiProviderName } from '@entities/ai/ai.type'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import {
     AI_CREDENTIALS_BY_METHOD,
@@ -66,7 +67,7 @@ export const AiConnectForm: FC<AiConnectFormProps> = ({ provider, initialMethod,
             canSubmit
             isPending={isPending}
             onSubmit={() => void handleSubmit((values) => onSubmit(toAiConnectInput(provider, values)), handleInvalid)()}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 {method.value === 'apikey' ? null : (
                     <div className='flex flex-col gap-2'>
                         <SegmentedControl
@@ -94,7 +95,7 @@ export const AiConnectForm: FC<AiConnectFormProps> = ({ provider, initialMethod,
                 <div role='alert' className='empty:hidden'>
                     {error ? <ActionAlert variant='destructive' icon={<TriangleAlert />} description={error} /> : null}
                 </div>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

@@ -1,10 +1,8 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Ellipsis, LogOut, MonitorSmartphone } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
+import { LogOut, MonitorSmartphone } from 'lucide-react'
+import { type FC, useState } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
-import { Button } from '@sharpening/core/components/button'
 import { userSessionListQueryOptions } from '@entities/gumyo/user-session/user-session.query'
 import type { UserSession, UserSessionListQuery } from '@entities/gumyo/user-session/user-session.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
@@ -12,10 +10,14 @@ import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { parseUserAgent } from '@features/gumyo/user-agent/parse-user-agent'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { EXPIRED_LABEL } from '@shared/gumyo/constants/label'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
@@ -45,29 +47,19 @@ const getConditions = ({ state }: UserSessionListQuery): readonly ListCondition[
     state ? [{ name: '상태', value: STATE_LABEL[state], params: ['state'] }] : []
 
 export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [quickViewSession, setQuickViewSession] = useState<UserSession | null>(null)
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
     const [endTarget, setEndTarget] = useState<{ session: UserSession; isEveryDevice: boolean } | null>(null)
     const [isEndOpen, setIsEndOpen] = useState(false)
 
-    const { data, dataUpdatedAt, isError, isPlaceholderData, refetch } = useQuery({
-        ...userSessionListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
+    const address = { pathname: PATHNAME, query }
+    const { dataUpdatedAt, firstRow, footer, table } = useConsoleList(userSessionListQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
-
-    const address = { pathname: PATHNAME, query }
 
     const isExpired = ({ expiresAt }: UserSession) => Date.parse(expiresAt) < dataUpdatedAt
 
@@ -81,31 +73,16 @@ export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, 
         setIsEndOpen(true)
     }
 
-    const handleEndCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const buttons = [...(contentRef.current?.querySelectorAll<HTMLElement>('[data-session-menu]') ?? [])]
-        const button = buttons.find(({ dataset }) => dataset.sessionMenu === endTarget?.session.id)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleEndCloseFocus = (event: Event) => returnFocusToRow(event, endTarget?.session.id)
 
     const menuColumn: ResourceTableColumn<UserSession> = {
         key: 'menu',
         label: '메뉴',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
+        className: ROW_ICON_COLUMN_CLASS_NAME,
         render: (session) => (
             <ActionMenu
-                trigger={
-                    <Button
-                        variant='ghost'
-                        size='bar-icon'
-                        aria-label={`${session.userEmail} ${parseUserAgent(session.userAgent)} 메뉴`}
-                        data-session-menu={session.id}
-                        className='w-10 text-muted-foreground hover:text-foreground'>
-                        <Ellipsis aria-hidden='true' />
-                    </Button>
-                }
+                trigger={<RowMenuButton aria-label={`${session.userEmail} ${parseUserAgent(session.userAgent)} 메뉴`} rowId={session.id} />}
                 items={[
                     { key: 'end-one', label: '이 기기 끊기', icon: <LogOut />, isDestructive: true, onSelect: () => handleAskEnd(session, false) },
                     {
@@ -161,7 +138,7 @@ export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, 
             render: (session) => (
                 <span className='flex items-center gap-2 whitespace-nowrap'>
                     <Timestamp value={session.expiresAt} />
-                    {isExpired(session) ? <span className='text-2xs text-muted-foreground'>만료됨</span> : null}
+                    {isExpired(session) ? <span className='text-2xs text-muted-foreground'>{EXPIRED_LABEL}</span> : null}
                 </span>
             ),
         },
@@ -182,26 +159,23 @@ export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, 
                         <ListToggleGroup {...address} label='상태' param='state' allLabel={STATE_LABEL.active} options={STATE_OPTIONS} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='세션 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id}
                         getRowName={({ userEmail, userAgent }) => `${userEmail} ${parseUserAgent(userAgent)}`}
                         defaultSort={DEFAULT_SORT}
                         empty={{ title: '유효한 세션이 없습니다', icon: <MonitorSmartphone /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                         onQuickView={handleQuickView}
                     />
                 </div>
             </ConsolePage>
             {quickViewSession ? (
                 <SessionQuickView
+                    canOpenUsers={canOpenUsers}
                     session={quickViewSession}
                     isExpired={isExpired(quickViewSession)}
                     isOpen={isQuickViewOpen}

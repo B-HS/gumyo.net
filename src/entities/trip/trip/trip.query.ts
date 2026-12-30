@@ -43,7 +43,7 @@ import type {
     TripBasicsFormInput,
     TripCreateInput,
 } from '@entities/trip/trip/trip.validate'
-import { type ActionResult, runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { type ActionResult, callServerAction } from '@shared/api/action-result'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { optimisticMutationOptions } from '@shared/query/optimistic-mutation'
 import { translateError } from '@shared/trip/lib/translate-error'
@@ -68,7 +68,7 @@ const useTripContentMutation = <Input, Output>({ tripId, action, successMessage 
     const t = useTranslations()
     const queryClient = useQueryClient()
     return useToastMutation({
-        mutationFn: async (input: Input) => unwrapActionResult(await runServerAction(() => action(input, isTripPublic(queryClient, tripId)))),
+        mutationFn: (input: Input) => callServerAction(() => action(input, isTripPublic(queryClient, tripId))),
         successMessage,
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.DETAIL(tripId), ...SUMMARY_KEYS],
@@ -98,7 +98,7 @@ export const useTripLike = (tripId: string) => useQuery({ ...tripLikeQueryOption
 export const useCreateTrip = () => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (input: TripCreateInput) => unwrapActionResult(await runServerAction(() => createTripAction(input))),
+        mutationFn: (input: TripCreateInput) => callServerAction(() => createTripAction(input)),
         successMessage: t('toasts.tripCreated'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.LIST],
@@ -108,7 +108,7 @@ export const useCreateTrip = () => {
 export const useCreateTripFromTemplate = () => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (template: TripTemplateInput) => unwrapActionResult(await runServerAction(() => createTripFromTemplateAction(template))),
+        mutationFn: (template: TripTemplateInput) => callServerAction(() => createTripFromTemplateAction(template)),
         successMessage: t('toasts.sampleTripCreated'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.LIST],
@@ -204,8 +204,7 @@ export const useReorderDays = (tripId: string) => {
         ...optimisticMutationOptions<TripDetail, string[]>({
             queryClient,
             queryKey: TRIP.DETAIL(tripId),
-            mutationFn: async (dayIds) =>
-                unwrapActionResult(await runServerAction(() => reorderDaysAction(tripId, dayIds, isTripPublic(queryClient, tripId)))),
+            mutationFn: (dayIds) => callServerAction(() => reorderDaysAction(tripId, dayIds, isTripPublic(queryClient, tripId))),
             update: (previous, dayIds) => ({ ...previous, days: orderDaysByIds(previous.days, dayIds) }),
             onError: (error) => toast.error(translateError(t, error)),
         }),
@@ -222,8 +221,7 @@ export const useDeleteTrip = () => {
     const t = useTranslations()
     const queryClient = useQueryClient()
     return useToastMutation({
-        mutationFn: async ({ id, isPublic }: Pick<TripSummary, 'id' | 'isPublic'>) =>
-            unwrapActionResult(await runServerAction(() => deleteTripAction(id, isPublic))),
+        mutationFn: ({ id, isPublic }: Pick<TripSummary, 'id' | 'isPublic'>) => callServerAction(() => deleteTripAction(id, isPublic)),
         successMessage: t('toasts.tripDeleted'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: SUMMARY_KEYS,
@@ -237,8 +235,7 @@ export const useImportTrip = (tripId: string) => {
     const t = useTranslations()
     const queryClient = useQueryClient()
     return useToastMutation({
-        mutationFn: async (template: TripTemplateInput) =>
-            unwrapActionResult(await runServerAction(() => importTripAction(tripId, template, isTripPublic(queryClient, tripId)))),
+        mutationFn: (template: TripTemplateInput) => callServerAction(() => importTripAction(tripId, template, isTripPublic(queryClient, tripId))),
         successMessage: t('toasts.tripImported'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.DETAIL(tripId), USER_STATE.TRIP(tripId), ...SUMMARY_KEYS],
@@ -248,7 +245,7 @@ export const useImportTrip = (tripId: string) => {
 export const useExportTrip = (tripId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => exportTripAction(tripId))),
+        mutationFn: () => callServerAction(() => exportTripAction(tripId)),
         toErrorMessage: (error) => translateError(t, error),
     })
 }
@@ -256,7 +253,7 @@ export const useExportTrip = (tripId: string) => {
 export const useUpdateShareSettings = (tripId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (input: ShareSettingsInput) => unwrapActionResult(await runServerAction(() => updateShareSettingsAction(tripId, input))),
+        mutationFn: (input: ShareSettingsInput) => callServerAction(() => updateShareSettingsAction(tripId, input)),
         successMessage: t('toasts.saved'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.DETAIL(tripId)],
@@ -266,7 +263,7 @@ export const useUpdateShareSettings = (tripId: string) => {
 export const useInviteMember = (tripId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (input: MemberInviteInput) => unwrapActionResult(await runServerAction(() => inviteMemberAction(tripId, input))),
+        mutationFn: (input: MemberInviteInput) => callServerAction(() => inviteMemberAction(tripId, input)),
         successMessage: ({ kind }) => t(kind === 'member' ? 'toasts.memberAdded' : 'toasts.inviteSent'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.MEMBERS(tripId)],
@@ -276,8 +273,8 @@ export const useInviteMember = (tripId: string) => {
 export const useUpdateMemberRole = (tripId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async ({ userId, role }: { userId: string; role: MemberRoleInput }) =>
-            unwrapActionResult(await runServerAction(() => updateMemberRoleAction(tripId, userId, role))),
+        mutationFn: ({ userId, role }: { userId: string; role: MemberRoleInput }) =>
+            callServerAction(() => updateMemberRoleAction(tripId, userId, role)),
         successMessage: t('toasts.roleUpdated'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.MEMBERS(tripId)],
@@ -287,7 +284,7 @@ export const useUpdateMemberRole = (tripId: string) => {
 export const useRemoveMember = (tripId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (userId: string) => unwrapActionResult(await runServerAction(() => removeMemberAction(tripId, userId))),
+        mutationFn: (userId: string) => callServerAction(() => removeMemberAction(tripId, userId)),
         successMessage: t('toasts.memberRemoved'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.MEMBERS(tripId)],
@@ -297,7 +294,7 @@ export const useRemoveMember = (tripId: string) => {
 export const useRemoveInvite = (tripId: string) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (inviteId: string) => unwrapActionResult(await runServerAction(() => removeInviteAction(tripId, inviteId))),
+        mutationFn: (inviteId: string) => callServerAction(() => removeInviteAction(tripId, inviteId)),
         successMessage: t('toasts.inviteCanceled'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: [TRIP.MEMBERS(tripId)],
@@ -312,7 +309,7 @@ export const useToggleTripLike = (tripId: string) => {
         ...optimisticMutationOptions<TripLikeState, boolean>({
             queryClient,
             queryKey: TRIP.LIKE(tripId),
-            mutationFn: async (liked) => unwrapActionResult(await runServerAction(() => toggleTripLikeAction(tripId, liked))),
+            mutationFn: (liked) => callServerAction(() => toggleTripLikeAction(tripId, liked)),
             update: updateLike,
             onError: (error) => toast.error(translateError(t, error)),
         }),

@@ -2,9 +2,10 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
 import type { AiChartCandidate } from '@entities/rbms/ai-recommend/ai-recommend.schema'
-import { formatAiRatio, MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
+import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { LampLabel } from '@features/rbms/lamp/lamp-label'
 import { useAiPatternTagLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
+import { MISSING_VALUE } from '@shared/rbms/lib/format'
 import { formatCount } from '@shared/ui/format-count'
 
 type AiChartCandidateListProps<Candidate extends AiChartCandidate> = {

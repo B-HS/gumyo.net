@@ -14,6 +14,7 @@ import { buildArticleListResetHref } from '@features/blog/article-list/build-art
 import { BlogPageBar } from '@features/blog/page-bar/blog-page-bar'
 import { isArticleListIndexable } from '@features/blog/seo/article-list-metadata'
 import { ARTICLE_LIST_PATH } from '@shared/blog/constants/article-path'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import { CountText } from '@shared/ui/count-text'
 import { PageNav } from '@shared/ui/page-nav'
 import { SearchForm } from '@shared/ui/search-form'
@@ -23,7 +24,6 @@ import {
     ARTICLE_LIST_FRAME_CLASS,
     ARTICLE_LIST_LEDGER_LABEL,
     ARTICLE_LIST_PAGE_BAR,
-    ARTICLE_LIST_PAGE_NAV_LABELS,
     ARTICLE_LIST_RESULT_AREA_CLASS,
 } from '@widgets/blog/article-list/article-list-page.constant'
 import { ArticleSearchLimited } from '@widgets/blog/article-list/article-search-limited.client'
@@ -60,7 +60,7 @@ export const ArticleListView: FC<ArticleListViewProps> = ({ list: { query, categ
         if (result.data.length === 0) return <ArticleListEmpty kind='no-match' resetHref={buildArticleListResetHref(query.status)} />
 
         return (
-            <ul aria-label={`${ARTICLE_LIST_LEDGER_LABEL} ${query.page}쪽`} className='-mb-px flex flex-col'>
+            <ul aria-label={`${ARTICLE_LIST_LEDGER_LABEL} ${query.page}페이지`} className='-mb-px flex flex-col'>
                 {result.data.map((post) => (
                     <ArticleLedgerRow key={post.postId} post={post} />
                 ))}
@@ -95,7 +95,7 @@ export const ArticleListView: FC<ArticleListViewProps> = ({ list: { query, categ
                                 totalPages={result.pagination.totalPages}
                                 getHref={(page) => buildArticleListHref({ ...query, page })}
                                 prefetch={false}
-                                labels={ARTICLE_LIST_PAGE_NAV_LABELS}
+                                labels={PAGE_NAV_TEXT.ko}
                                 leading={<CountText label='총' value={result.pagination.total} unit='편' />}
                             />
                         ) : null}

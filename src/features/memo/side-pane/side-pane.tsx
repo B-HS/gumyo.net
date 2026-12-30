@@ -44,6 +44,7 @@ export const SidePane: FC<SidePaneProps> = ({ title, description, actions, onClo
 
     return (
         <BarSheet
+            isFilled
             isOpen
             size={isMobile ? 'rise' : 'detail'}
             title={title}

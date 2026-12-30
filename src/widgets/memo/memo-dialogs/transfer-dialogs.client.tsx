@@ -25,6 +25,7 @@ import { LabeledProgress } from '@shared/ui/labeled-progress'
 import { ListRow } from '@shared/ui/list-row'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { RowList } from '@shared/ui/row-list'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type TransferDialogProps = { onOpenChange: (isOpen: boolean) => void }
@@ -79,15 +80,17 @@ export const ImportDialog: FC<TransferDialogProps> = ({ onOpenChange }) => {
                     ))}
                 </ul>
             ) : (
-                <RowList label={t('transfer.chosen')} className='max-h-48 overflow-y-auto border border-border'>
-                    {files.map(({ name, size }, index) => (
-                        <ListRow
-                            key={index}
-                            title={name}
-                            trailing={<span className='font-mono text-2xs text-muted-foreground tabular-nums'>{formatFileSize(size)}</span>}
-                        />
-                    ))}
-                </RowList>
+                <ScrollFrame className='max-h-48 border border-border'>
+                    <RowList label={t('transfer.chosen')} hasClosingLine={false}>
+                        {files.map(({ name, size }, index) => (
+                            <ListRow
+                                key={index}
+                                title={name}
+                                trailing={<span className='font-mono text-2xs text-muted-foreground tabular-nums'>{formatFileSize(size)}</span>}
+                            />
+                        ))}
+                    </RowList>
+                </ScrollFrame>
             )}
         </>
     )
@@ -159,10 +162,10 @@ export const ImportDialog: FC<TransferDialogProps> = ({ onOpenChange }) => {
                     <DialogTitle>{t('transfer.import')}</DialogTitle>
                     <DialogDescription>{t('transfer.importDescription')}</DialogDescription>
                 </DialogHeader>
-                <div className='relative flex min-h-0 flex-col gap-3 overflow-y-auto p-4'>
+                <ScrollFrame contentClassName='flex flex-col gap-3 p-4'>
                     {renderContent()}
                     <FileDropOverlay isDragging={isDragging} title={t('transfer.drop')} />
-                </div>
+                </ScrollFrame>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button type='button' variant='ghost' size='sm'>
@@ -260,7 +263,7 @@ export const ExportDialog: FC<TransferDialogProps & { root: MemoPage | null }> =
                         {root === null ? t('transfer.exportAll', { count }) : t('transfer.exportSome', { name: getName(root), count })}
                     </DialogDescription>
                 </DialogHeader>
-                <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>{renderContent()}</div>
+                <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>{renderContent()}</ScrollFrame>
                 <DialogFooter>
                     {state.status === 'running' ? (
                         <Button type='button' variant='ghost' size='sm' onClick={stop}>

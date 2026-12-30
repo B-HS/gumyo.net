@@ -5,6 +5,7 @@ import type { ComponentProps, FC } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { PostList, PostSummary } from '@entities/iidx-rank/board/board.dto'
 import { AppShell } from '@features/app-shell/app-shell'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { IdentityTransitionProvider } from '@shared/iidx-rank/providers/identity-transition-provider'
 import { IIDX_QUERY_KEY } from '@shared/iidx-rank/query/query-key'
@@ -98,7 +99,7 @@ describe('게시판 목록', () => {
 
         expect(screen.getByText(ko.board.pageEmptyTitle)).toBeDefined()
         expect(screen.getByRole('link', { name: ko.board.firstPage }).getAttribute('href')).toBe('/board')
-        expect(screen.getByRole('link', { name: ko.board.paginationPrevious }).getAttribute('href')).toBe('/board')
+        expect(screen.getByRole('link', { name: PAGE_NAV_TEXT.ko.previous }).getAttribute('href')).toBe('/board')
     })
 
     test('불러오지 못하면 다시 시도할 수 있다', async () => {

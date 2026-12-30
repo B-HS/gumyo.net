@@ -1,9 +1,10 @@
 import type { RefObject } from 'react'
 import type { BlogImage, UploadedBlogImage } from '@entities/blog-image/blog-image.schema'
 import type { CategoryItem } from '@entities/category/category.schema'
+import type { POST_REQUIRED_FIELD_LABEL } from '@entities/post/post-status.constant'
 import type { PostImageMeta, PostStatus, PostTagRef } from '@entities/post/post.schema'
 import type { TagItem } from '@entities/tag/tag.schema'
-import type { EDITOR_REQUIRED_FIELD_LABEL, EDITOR_TABS, PUBLISH_MODES } from '@features/blog/editor/editor.constant'
+import type { EDITOR_TABS, PUBLISH_MODES } from '@features/blog/editor/editor.constant'
 import type { EditorFormValues } from '@features/blog/editor/editor-form.schema'
 import type { BodyEditorHandle } from '@features/blog/markdown-editor/markdown-editor.type'
 
@@ -21,7 +22,7 @@ export type EditorOperation = 'save' | 'publish' | 'unpublish' | 'discard' | 're
 
 export type ConflictIntent = Extract<EditorOperation, 'save' | 'publish' | 'unpublish'>
 
-export type EditorRequiredField = keyof typeof EDITOR_REQUIRED_FIELD_LABEL
+export type EditorRequiredField = keyof typeof POST_REQUIRED_FIELD_LABEL
 
 export type EditorDraftProblem = { kind: 'invalid' } | { kind: 'incomplete'; fields: readonly EditorRequiredField[] }
 

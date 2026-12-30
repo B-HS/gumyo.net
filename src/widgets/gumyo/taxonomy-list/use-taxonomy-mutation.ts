@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { type ActionResult, runServerAction, unwrapActionResult } from '@shared/api/action-result'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { type ActionResult, callServerAction } from '@shared/api/action-result'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 
 type TaxonomyMutationOptions<Input, Output> = Omit<
@@ -20,9 +20,9 @@ export const useTaxonomyMutation = <Input, Output>({ action, ...options }: Taxon
         ...options,
         mutationFn: async (input) => {
             try {
-                return unwrapActionResult(await runServerAction(() => action(input)))
+                return await callServerAction(() => action(input))
             } catch (error) {
-                if (isMissing(error)) router.refresh()
+                if (isNotFoundError(error)) router.refresh()
                 throw error
             }
         },

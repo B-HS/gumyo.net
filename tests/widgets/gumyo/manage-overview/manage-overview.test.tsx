@@ -11,16 +11,12 @@ mock.module('next/navigation', () => ({ usePathname: () => '/manage', useRouter:
 const { ManageOverview } = await import('@widgets/gumyo/manage-overview/manage-overview.client')
 
 const EMPTY_OVERVIEW: MyOverview = {
-    services: { ai: { isConfigured: false }, spotify: { isConfigured: false }, googleMail: { isConfigured: false } },
+    services: { ai: { isConfigured: false }, googleMail: { isConfigured: false } },
     ai: [],
     mail: [],
     drive: { used: 0, total: 1024 ** 3 },
     counts: {
         apiTokens: 0,
-        weatherKeys: 0,
-        spotifyKeys: 0,
-        widgetTokens: 0,
-        spotifyAccounts: 0,
         events: 0,
         calendarGroups: 0,
         folders: 0,
@@ -55,11 +51,9 @@ test('연결이 하나도 없는 사용자에게 신원과 다음에 할 일을 
     expect(await screen.findByText('확인할 것이 없습니다.')).toBeDefined()
     for (const text of ['홍길동', 'member@example.com', '편집자', 'Asia/Seoul']) expect(screen.getByText(text)).toBeDefined()
     expect(getServiceRow('메일').getByRole('link', { name: '메일 계정 연결' }).getAttribute('href')).toBe('/manage/mail/accounts')
-    for (const name of ['Spotify', 'AI']) {
-        expect(getServiceRow(name).getByText('아직 쓸 수 없습니다.')).toBeDefined()
-        expect(getServiceRow(name).queryByRole('link')).toBeNull()
-    }
-    expect(screen.getByRole('link', { name: '위젯 토큰 0개 보기' }).getAttribute('href')).toBe('/manage/keys?kind=widget')
+    expect(getServiceRow('AI').getByText('아직 쓸 수 없습니다.')).toBeDefined()
+    expect(getServiceRow('AI').queryByRole('link')).toBeNull()
+    expect(screen.getByRole('link', { name: 'API 토큰 0개 보기' }).getAttribute('href')).toBe('/manage/api-tokens')
 })
 
 test('끊긴 연결을 연결됨으로 세지 않는다', async () => {

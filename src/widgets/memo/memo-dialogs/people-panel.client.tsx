@@ -27,6 +27,7 @@ import { BusyButton } from '@shared/ui/busy-button'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SectionBar } from '@shared/ui/section-bar'
 import { SwitchField } from '@shared/ui/switch-field'
 import { UserRow } from '@shared/ui/user-row'
@@ -266,7 +267,7 @@ export const PeoplePanel: FC<PeoplePanelProps> = ({ page, onLeave }) => {
     )
 
     const renderPeople = ({ owner, members, invites, requests, inherits }: MemoAccess) => (
-        <div className='flex min-h-0 flex-col overflow-y-auto'>
+        <ScrollFrame contentClassName='flex flex-col'>
             {canManage ? renderInviting() : null}
             {requests.length > 0 ? (
                 <section aria-label={t('share.requests')}>
@@ -311,7 +312,7 @@ export const PeoplePanel: FC<PeoplePanelProps> = ({ page, onLeave }) => {
                     fieldClassName={ROW_CLASS}
                 />
             ) : null}
-        </div>
+        </ScrollFrame>
     )
 
     if (data !== undefined) return renderPeople(data)

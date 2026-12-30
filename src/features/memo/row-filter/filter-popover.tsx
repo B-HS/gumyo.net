@@ -9,6 +9,7 @@ import type { RowContext } from '@entities/memo/database/row-filter'
 import { createRowRule, pickCompleteRules } from '@entities/memo/database/row-rule-fields'
 import { FilterEditor } from '@features/memo/row-filter/filter-editor'
 import { BarButton } from '@shared/ui/bar-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type FilterPopoverProps = {
     label: string
@@ -63,8 +64,10 @@ export const FilterPopover: FC<FilterPopoverProps> = ({ label, menuLabel, filter
             <PopoverContent
                 align='end'
                 aria-label={menuLabel}
-                className='max-h-(--radix-popover-content-available-height) w-96 max-w-(--radix-popover-content-available-width) overflow-y-auto'>
-                <FilterForm key={opened} filter={filter} context={context} propertyId={opened ?? null} onChange={onChange} />
+                className='flex max-h-(--radix-popover-content-available-height) w-96 max-w-(--radix-popover-content-available-width) flex-col'>
+                <ScrollFrame>
+                    <FilterForm key={opened} filter={filter} context={context} propertyId={opened ?? null} onChange={onChange} />
+                </ScrollFrame>
             </PopoverContent>
         </Popover>
     )

@@ -19,7 +19,6 @@ const THUMBNAIL_WIDTH = 100
 const START_TIMEOUT_MS = 30_000
 
 export type Fixture = { match: RegExp; status?: number; headers?: Record<string, string>; body: string | Uint8Array<ArrayBuffer> }
-type Suite = { upstream?: Fixture[] }
 type ServerAddresses = { port: number; upstreamPort: number; databaseUrl: string }
 
 type CompareTools = {
@@ -30,8 +29,6 @@ type CompareTools = {
     auth: { AUTH_UPSTREAM: Fixture[] }
     ai: { AI_UPSTREAM: Fixture[] }
     mail: { MAIL_UPSTREAM: Fixture[] }
-    spotify: { spotifySuite: Suite }
-    weather: { weatherSuite: Suite }
 }
 
 const TOOL_PATHS = {
@@ -42,8 +39,6 @@ const TOOL_PATHS = {
     auth: 'cases/auth.ts',
     ai: 'cases/ai.ts',
     mail: 'cases/mail.ts',
-    spotify: 'cases/spotify.ts',
-    weather: 'cases/weather.ts',
 } as const satisfies Record<keyof CompareTools, string>
 
 const loadTool = async <Name extends keyof CompareTools>(hubDirectory: string, name: Name): Promise<CompareTools[Name]> =>
@@ -65,13 +60,11 @@ const createGithubFixtures = ({ role, name, githubId, email }: HubOnlyAccount): 
 ]
 
 export const startServices = async (slot: Slot, hubDirectory: string, extraFixtures: Fixture[]) => {
-    const [upstream, auth, ai, mail, spotify, weather] = await Promise.all([
+    const [upstream, auth, ai, mail] = await Promise.all([
         loadTool(hubDirectory, 'upstream'),
         loadTool(hubDirectory, 'auth'),
         loadTool(hubDirectory, 'ai'),
         loadTool(hubDirectory, 'mail'),
-        loadTool(hubDirectory, 'spotify'),
-        loadTool(hubDirectory, 'weather'),
     ])
     upstream.createUpstreamServerAt(slot.ports.services, [
         ...extraFixtures,
@@ -79,8 +72,6 @@ export const startServices = async (slot: Slot, hubDirectory: string, extraFixtu
         ...auth.AUTH_UPSTREAM,
         ...mail.MAIL_UPSTREAM,
         ...ai.AI_UPSTREAM,
-        ...(spotify.spotifySuite.upstream ?? []),
-        ...(weather.weatherSuite.upstream ?? []),
     ])
 }
 

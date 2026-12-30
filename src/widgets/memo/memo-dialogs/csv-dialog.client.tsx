@@ -11,6 +11,7 @@ import { type CsvResult, useCsv } from '@features/memo/database/use-csv'
 import { BusyButton } from '@shared/ui/busy-button'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
 import { LabeledProgress } from '@shared/ui/labeled-progress'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type CsvDialogProps = { source: MemoSource; onOpenChange: (isOpen: boolean) => void }
 
@@ -45,7 +46,7 @@ export const CsvDialog: FC<CsvDialogProps> = ({ source, onOpenChange }) => {
 
     const renderPreview = ({ head, lines, separator }: CsvTable) => (
         <div className='flex min-h-0 flex-col gap-2'>
-            <div className='overflow-auto border border-b-0 border-border'>
+            <ScrollFrame orientation='both' className='border border-b-0 border-border'>
                 <table className='w-full border-collapse text-2xs leading-4'>
                     <thead>
                         <tr className='bg-muted/40'>
@@ -68,7 +69,7 @@ export const CsvDialog: FC<CsvDialogProps> = ({ source, onOpenChange }) => {
                         ))}
                     </tbody>
                 </table>
-            </div>
+            </ScrollFrame>
             <p className='text-2xs leading-4 text-muted-foreground tabular-nums'>{t('database.csvCount', { count: lines.length })}</p>
         </div>
     )
@@ -111,7 +112,7 @@ export const CsvDialog: FC<CsvDialogProps> = ({ source, onOpenChange }) => {
                     <DialogTitle>{t('database.csvImport')}</DialogTitle>
                     <DialogDescription>{t('database.csvDescription')}</DialogDescription>
                 </DialogHeader>
-                <div className='flex min-h-0 flex-col gap-3 overflow-y-auto p-4'>{renderContent()}</div>
+                <ScrollFrame contentClassName='flex flex-col gap-3 p-4'>{renderContent()}</ScrollFrame>
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button type='button' variant='ghost' size='sm' disabled={isPending}>

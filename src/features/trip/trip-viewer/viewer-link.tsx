@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { FC, ReactNode } from 'react'
-import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
 
 export type ViewerLinkProps = {

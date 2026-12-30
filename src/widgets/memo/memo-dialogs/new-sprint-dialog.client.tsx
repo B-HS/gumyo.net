@@ -13,6 +13,7 @@ import { DateInput } from '@shared/ui/date-input'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { SwitchField } from '@shared/ui/switch-field'
 
@@ -43,7 +44,7 @@ const NewSprintForm: FC<NewSprintFormProps> = ({ plan, canStart, firstRef, onSub
             canSubmit={title.trim() !== ''}
             isPending={false}
             onSubmit={() => onSubmit({ title: title.trim(), from, weeks, isStarted })}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <FormField label={t('database.sprintName')} htmlFor={`${id}-title`}>
                     <Input
                         ref={firstRef}
@@ -71,7 +72,7 @@ const NewSprintForm: FC<NewSprintFormProps> = ({ plan, canStart, firstRef, onSub
                 {canStart ? (
                     <SwitchField id={`${id}-start`} label={t('database.sprintStartNow')} checked={isStarted} onCheckedChange={setIsStarted} />
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

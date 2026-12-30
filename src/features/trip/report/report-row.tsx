@@ -9,7 +9,7 @@ import { PostAuthorName } from '@features/trip/post-author/post-author-name'
 import { getReportTargetLabel } from '@features/trip/report/get-report-target-label'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BusyButton } from '@shared/ui/busy-button'
-import { listNearControls } from '@shared/ui/list-near-controls'
+import { findNearControl } from '@shared/ui/find-near-control'
 import { ListRow } from '@shared/ui/list-row'
 import { Timestamp } from '@shared/ui/timestamp'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
@@ -60,12 +60,7 @@ export const ReportRow: FC<ReportRowProps> = ({
             ? { key: 'restore', label: t('community.moderation.restore'), icon: <RotateCcw />, onSelect: onRestore }
             : { key: 'hide', label: t('community.admin.hide'), icon: <EyeOff />, onSelect: onHide }
 
-    const actionsRef = useFocusHandoff((leaving) => {
-        const menu = leaving.querySelector<HTMLElement>(MENU_SELECTOR)
-        const nearMenus = menu ? listNearControls(menu, MENU_SELECTOR) : []
-        const section = leaving.closest('section')
-        return () => nearMenus.find(({ isConnected }) => isConnected) ?? section
-    })
+    const actionsRef = useFocusHandoff(findNearControl(MENU_SELECTOR, (leaving) => leaving.closest('section')))
 
     const items: ActionMenuItem[] = [
         { key: 'dismiss', label: t('community.moderation.dismiss'), icon: <CircleSlash />, isDisabled, onSelect: onDismiss },

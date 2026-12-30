@@ -10,6 +10,7 @@ import { CaldavProfileDialog } from '@features/caldav-profile-dialog/caldav-prof
 import { CopyField } from '@features/gumyo/copy-field/copy-field.client'
 import { RecordColumns } from '@features/gumyo/record-detail/record-columns'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
+import { ACTIVITY_LABEL } from '@shared/gumyo/constants/label'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import type { FactListItem } from '@shared/ui/fact-list'
@@ -27,7 +28,7 @@ const createProperties = ({ isActive, lastAccessedAt, createdAt }: CalendarSubsc
         label: '사용 여부',
         value: (
             <span className='inline-flex'>
-                <StatusBadge tone={isActive ? 'success' : 'neutral'} label={isActive ? '사용 중' : '꺼짐'} />
+                <StatusBadge tone={isActive ? 'success' : 'neutral'} label={ACTIVITY_LABEL[isActive ? 'true' : 'false']} />
             </span>
         ),
     },

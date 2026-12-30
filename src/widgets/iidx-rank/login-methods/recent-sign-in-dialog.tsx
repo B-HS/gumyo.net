@@ -1,34 +1,28 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { FC } from 'react'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
-import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
-import { HubSignInButtons } from '@features/iidx-rank/auth/hub-sign-in-buttons'
+import type { ComponentProps, FC } from 'react'
+import { getAuthErrorKey } from '@entities/auth/auth-error'
+import { RecentSignInDialog as HubRecentSignInDialog } from '@features/auth/recent-sign-in-dialog'
 
-type RecentSignInDialogProps = { open: boolean; onOpenChange: (isOpen: boolean) => void }
+type RecentSignInDialogProps = Pick<ComponentProps<typeof HubRecentSignInDialog>, 'open' | 'onOpenChange'>
 
-/** Asks to visit GitHub or Google again and comes back to this page. */
-export const RecentSignInDialog: FC<RecentSignInDialogProps> = ({ open, onOpenChange }) => {
-    const t = useTranslations('account')
-    const { pendingProvider, failure, signIn } = useHubSignIn()
+export const RecentSignInDialog: FC<RecentSignInDialogProps> = (props) => {
+    const t = useTranslations()
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>{t('recentSignInTitle')}</DialogTitle>
-                    <DialogDescription>{t('recentSignInDescription')}</DialogDescription>
-                </DialogHeader>
-                <div className='p-4'>
-                    <HubSignInButtons
-                        messageKey='auth.socialContinue'
-                        pendingProvider={pendingProvider}
-                        failure={failure}
-                        onSignIn={(provider) => void signIn({ provider, nextPath: window.location.pathname, isFresh: true })}
-                    />
-                </div>
-            </DialogContent>
-        </Dialog>
+        <HubRecentSignInDialog
+            {...props}
+            title={t('account.recentSignInTitle')}
+            description={t('account.recentSignInDescription')}
+            buttonLabels={{
+                providers: {
+                    github: t('auth.socialContinue', { provider: t('auth.providerGithub') }),
+                    google: t('auth.socialContinue', { provider: t('auth.providerGoogle') }),
+                },
+                pending: t('auth.socialRedirecting'),
+            }}
+            getFailureMessage={(failure) => t(getAuthErrorKey(failure))}
+        />
     )
 }

@@ -17,6 +17,7 @@ import { DEFAULT_MEMO_SETTINGS, type MemoSettings } from '@entities/memo/setting
 import { applyOperations, applyViewOperations } from '@entities/memo/sync/apply-operations'
 import { type BodyDraft, type BodyStoreDelays, createBodyStore } from '@entities/memo/sync/body-store'
 import { createFileStore, type FileStoreDelays } from '@entities/memo/sync/file-store'
+import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import { createLockedBodyStore } from '@entities/memo/sync/locked-body-store'
 import { type MemoCommit, type MemoDatabase, type MemoStructure, sortQueue } from '@entities/memo/sync/memo-database'
 import type { MemoApi, MemoOutcome } from '@entities/memo/sync/memo.api'
@@ -26,8 +27,9 @@ import type { ImportJobDatabase } from '@entities/memo/transfer/import-job-datab
 import type { StartImport } from '@entities/memo/transfer/start-import'
 import { createVault, INITIAL_VAULT, type VaultState } from '@entities/memo/vault/create-vault'
 import type { VaultApi } from '@entities/memo/vault/vault.api'
-import { isApiError } from '@shared/api/api-error'
+import { type ApiError, isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
+import { createListeners } from '@shared/lib/create-listeners'
 
 export type MemoState = {
     /** `failed` means that the hub gave nothing and this device has nothing either. */
@@ -104,12 +106,12 @@ const SLOW_MS = 2000
 const KEPT_COUNT = 200
 const MS_PER_SECOND = 1000
 const CURSOR_EXPIRED_CODE = 'MEMO_CURSOR_EXPIRED'
-const REFUSED_STATUSES: readonly number[] = [
-    HTTP_STATUS.BAD_REQUEST,
-    HTTP_STATUS.CONFLICT,
-    HTTP_STATUS.PAYLOAD_TOO_LARGE,
-    HTTP_STATUS.UNPROCESSABLE_ENTITY,
-]
+
+/**
+ * The hub answers each operation on its own, so a 403 for all of them is about the account.
+ * They stay until the account is let in again, because a refused operation is forgotten.
+ */
+const isRefusedOperation = (error: ApiError) => isRefusedEdit(error) && error.status !== HTTP_STATUS.FORBIDDEN
 
 export const INITIAL_MEMO_STATE: MemoState = {
     status: 'loading',
@@ -127,8 +129,8 @@ export const INITIAL_MEMO_STATE: MemoState = {
 /** `everything` also reads what is new. `bodies` only sends what was written, because that happens every few seconds while the user writes. */
 type SyncScope = 'bodies' | 'everything'
 
-type ThreadListener = (event: Extract<LiveEvent, { type: 'thread' }>) => void
-type ConnectionListener = (event: Extract<LiveEvent, { type: 'calendar' | 'connected' }>) => void
+type ThreadEvent = Extract<LiveEvent, { type: 'thread' }>
+type ConnectionEvent = Extract<LiveEvent, { type: 'calendar' | 'connected' }>
 
 const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>, userId: string): MemoPageMap => {
     const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet, tags }]) => {
@@ -173,10 +175,10 @@ export const createMemoStore = ({
     newsDelayMs = NEWS_DELAY_MS,
     presenceDelaysMs = DEFAULT_PRESENCE_DELAYS_MS,
 }: MemoStoreOptions) => {
-    const listeners = new Set<() => void>()
-    const notificationListeners = new Set<() => void>()
-    const threadListeners = new Set<ThreadListener>()
-    const connectionListeners = new Set<ConnectionListener>()
+    const { subscribe, notify } = createListeners()
+    const notificationListeners = createListeners()
+    const threadListeners = createListeners<[event: ThreadEvent]>()
+    const connectionListeners = createListeners<[event: ConnectionEvent]>()
     const clientId = crypto.randomUUID()
     const unstoredIds = new Set<string>()
     const store: {
@@ -235,7 +237,7 @@ export const createMemoStore = ({
             vault: vault.getState(),
             waitingCount: store.queue.length + openBodies.getWaitingCount() + lockedBodies.getWaitingCount() + files.getWaitingCount(),
         }
-        listeners.forEach((listener) => listener())
+        notify()
     }
 
     /** Runs one after the other, so that no read overwrites what was changed while it ran. */
@@ -338,15 +340,15 @@ export const createMemoStore = ({
                 return
             }
             if (event.type === 'notification') {
-                notificationListeners.forEach((listener) => listener())
+                notificationListeners.notify()
                 return
             }
             if (event.type === 'calendar' || event.type === 'connected') {
-                connectionListeners.forEach((listener) => listener(event))
+                connectionListeners.notify(event)
                 return
             }
             if (event.type === 'thread') {
-                threadListeners.forEach((listener) => listener(event))
+                threadListeners.notify(event)
                 return
             }
             if (event.type === 'shared') store.hasSharedNews = true
@@ -451,7 +453,7 @@ export const createMemoStore = ({
         try {
             return [...(await api.send(batch)), ...(await send(queue.slice(BATCH_SIZE)))]
         } catch (error) {
-            if (!isApiError(error) || !REFUSED_STATUSES.includes(error.status)) throw error
+            if (!isApiError(error) || !isRefusedOperation(error)) throw error
             if (batch.length === 1) return [{ id: first.id, status: 'rejected', error: { code: error.code } }, ...(await send(queue.slice(1)))]
         }
 
@@ -694,26 +696,11 @@ export const createMemoStore = ({
 
     return {
         getState: () => store.state,
-        subscribe: (listener: () => void) => {
-            listeners.add(listener)
-            return () => {
-                listeners.delete(listener)
-            }
-        },
+        subscribe,
         /** `listener` runs when the notifications of the user may be others than before. */
-        listenNotifications: (listener: () => void) => {
-            notificationListeners.add(listener)
-            return () => {
-                notificationListeners.delete(listener)
-            }
-        },
+        listenNotifications: notificationListeners.subscribe,
         /** `listener` runs when the calendar has changed, or what a page is connected to. */
-        listenConnections: (listener: ConnectionListener) => {
-            connectionListeners.add(listener)
-            return () => {
-                connectionListeners.delete(listener)
-            }
-        },
+        listenConnections: connectionListeners.subscribe,
         measureBodies: () => withDatabase((database) => database.measureBodies()),
         /** The calendar as this device has last seen it. */
         calendar: {
@@ -742,12 +729,7 @@ export const createMemoStore = ({
             },
         },
         /** `listener` runs when a conversation about an open page has changed. */
-        listenThreads: (listener: ThreadListener) => {
-            threadListeners.add(listener)
-            return () => {
-                threadListeners.delete(listener)
-            }
-        },
+        listenThreads: threadListeners.subscribe,
         /** Who else is on the open pages. */
         presence: { join: presence.join, showCursor: presence.showCursor, move: presence.move },
         start,

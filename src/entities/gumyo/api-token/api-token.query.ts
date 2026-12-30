@@ -10,9 +10,9 @@ import {
 import type { ApiTokenListQuery } from '@entities/gumyo/api-token/api-token.schema'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { type ConsoleMutationFeedback, useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { useSecretMutation } from '@shared/gumyo/hooks/use-secret-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
+import { useSecretMutation } from '@shared/hooks/use-secret-mutation'
 
 const REVOKE_OPTIONS = {
     invalidate: [CONSOLE_QUERY_KEY.API_TOKENS.ALL, CONSOLE_QUERY_KEY.MY_OVERVIEW.ALL],

@@ -10,25 +10,19 @@ import {
     ownMailAccountQueryOptions,
     useTestMailAccount,
 } from '@entities/gumyo/mail-account/mail-account.query'
-import {
-    isRemoteMailFolder,
-    MAIL_ERROR_MESSAGE,
-    type OwnMailAccount,
-    type OwnMailAccountDetail as Account,
-} from '@entities/gumyo/mail-account/mail-account.schema'
+import { isRemoteMailFolder, type OwnMailAccount, type OwnMailAccountDetail as Account } from '@entities/gumyo/mail-account/mail-account.schema'
 import { ownMailSyncLogListQueryOptions, useSyncMail } from '@entities/gumyo/mail-sync/mail-sync.query'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { createGmailConnectUrl } from '@features/gumyo/mail-account/mail-account-url'
+import { MAIL_CONNECT_ERROR_MESSAGE } from '@features/gumyo/mail-account/mail-connect-error.constant'
 import { MailTestResult } from '@features/gumyo/mail-account/mail-test-result'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
-import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
+import { RecordPending } from '@features/gumyo/record-detail/record-pending'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useConnectResult } from '@shared/gumyo/hooks/use-connect-result'
-import { isMissing } from '@shared/gumyo/lib/error-message'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -49,12 +43,7 @@ const WHOLE_LIST_SEARCH = 'page=1'
 const WHOLE_LIST_SCHEMA = z.object({})
 const CONNECT_RESULT = {
     successMessage: '메일 계정을 다시 연결했습니다.',
-    errorMessageByCode: {
-        ...MAIL_ERROR_MESSAGE,
-        MAIL_OAUTH_STATE_INVALID: '연결 요청이 만료됐습니다.',
-        MAIL_OAUTH_EXCHANGE_FAILED: 'Google 이 연결을 거절했습니다.',
-        MAIL_OAUTH_ACCOUNT_TAKEN: '이미 다른 사용자가 연결한 메일 계정입니다.',
-    },
+    errorMessageByCode: MAIL_CONNECT_ERROR_MESSAGE,
 } as const
 
 const createServerText = (host: string, port: number, isEncrypted: boolean) => `${host}:${port}${isEncrypted ? '' : ' (TLS 끔)'}`
@@ -103,7 +92,7 @@ export const OwnMailAccountDetail: FC<OwnMailAccountDetailProps> = ({ accountId 
 
     const { data: account, error } = accountQuery
 
-    if (isMissing(error)) return <MailAccountMissing listHref={listHref} />
+    if (isNotFoundError(error)) return <MailAccountMissing listHref={listHref} />
 
     const lastSyncStatus = isSyncing ? 'running' : (status?.lastSyncStatus ?? account?.lastSyncStatus ?? null)
     const syncHref = createOwnSyncHref(accountId)
@@ -227,10 +216,7 @@ export const OwnMailAccountDetail: FC<OwnMailAccountDetailProps> = ({ accountId 
                     {renderDialogs(account)}
                 </>
             ) : null}
-            {!account && error ? (
-                <LoadError {...LOAD_ERROR_LABELS} variant='page' headingTag='h1' isRetrying={accountQuery.isFetching} onRetry={handleRetry} />
-            ) : null}
-            {!account && !error ? <ListSkeleton label='불러오는 중' count={8} /> : null}
+            {account ? null : <RecordPending error={error} headingTag='h1' isRetrying={accountQuery.isFetching} onRetry={handleRetry} />}
         </PageFrame>
     )
 }

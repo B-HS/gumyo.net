@@ -2,12 +2,12 @@
 
 import { MailOpen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { FC, ReactNode } from 'react'
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@sharpening/core/components/context-menu'
+import type { FC, ReactElement } from 'react'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 
 type FolderContextMenuProps = {
     folderId: number
-    children: ReactNode
+    children: ReactElement
     onMarkAllRead: (folderId: number) => void
 }
 
@@ -15,14 +15,12 @@ export const FolderContextMenu: FC<FolderContextMenuProps> = ({ folderId, childr
     const t = useTranslations('accountMenu')
 
     return (
-        <ContextMenu>
-            <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-            <ContextMenuContent>
-                <ContextMenuItem onClick={() => onMarkAllRead(folderId)}>
-                    <MailOpen aria-hidden='true' />
-                    {t('markAllRead')}
-                </ContextMenuItem>
-            </ContextMenuContent>
-        </ContextMenu>
+        <ActionContextMenu
+            modal
+            items={[
+                { key: 'mark-all-read', label: t('markAllRead'), icon: <MailOpen aria-hidden='true' />, onSelect: () => onMarkAllRead(folderId) },
+            ]}>
+            {children}
+        </ActionContextMenu>
     )
 }

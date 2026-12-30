@@ -1,9 +1,10 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
-import { AI_PROVIDER_LABEL, type AiInterpretationMeta as AiInterpretationMetaData } from '@entities/rbms/ai/ai.schema'
+import type { AiInterpretationMeta as AiInterpretationMetaData } from '@entities/rbms/ai/ai.schema'
 import { AiTokenUsageLine } from '@features/rbms/ai-usage/ai-token-usage-line'
 import { EpochTime } from '@features/rbms/epoch-time/epoch-time'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
 
 type AiInterpretationMetaProps = { meta: AiInterpretationMetaData }
 

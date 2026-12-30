@@ -5,7 +5,7 @@ import { type FC, useState } from 'react'
 import { useSetMailAccountActivity, useStartMailSync } from '@entities/gumyo/mail-account/mail-account.query'
 import type { AdminMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 
@@ -36,7 +36,7 @@ export const AdminMailAccountActions: FC<AdminMailAccountActionsProps> = ({ acco
             return true
         } catch (error) {
             refresh()
-            return isMissing(error)
+            return isNotFoundError(error)
         }
     }
 

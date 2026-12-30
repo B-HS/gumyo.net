@@ -16,6 +16,7 @@ import {
     SmilePlus,
     UserPlus,
     UserRoundCheck,
+    Webhook,
     Zap,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -26,7 +27,10 @@ import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { notificationsQueryOptions, schedulesQueryOptions } from '@entities/memo/notification/notification.query'
 import type { MemoNotification, MemoSchedule, NotificationKind, NotificationShelf } from '@entities/memo/notification/notification.schema'
 import { findRepeatChoice } from '@entities/memo/reminder/reminder-choices'
+import { ListEnd } from '@features/memo/list-end/list-end'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { PaneStatus } from '@features/memo/memo-pane/pane-status'
+import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -34,17 +38,13 @@ import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { useNotificationCommands } from '@features/memo/notification/use-notification-commands'
 import { useNotificationText } from '@features/memo/notification/use-notification-text'
 import { getSnoozeEnd, SNOOZE_CHOICES } from '@features/memo/reminder/snooze-choices'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
-import { createListHref, createPageHref, createSettingsHref, createThreadHref } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, createSettingsHref, createThreadHref, createWebhookHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
 import { EmptyState } from '@shared/ui/empty-state'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { SegmentedControl } from '@shared/ui/segmented-control'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type InboxBoxProps = {
@@ -75,6 +75,7 @@ const KIND_ICONS: Readonly<Record<NotificationKind, LucideIcon>> = {
     access_request: UserPlus,
     assigned: UserRoundCheck,
     automation: Zap,
+    webhook: Webhook,
 }
 
 /** What the user was told of and what is still to ring. It fills a column of a height that is given. */
@@ -82,25 +83,20 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
     const [tab, setTab] = useState<InboxTab>('inbox')
 
     const t = useTranslations('memo')
-    const { pages, connection } = useMemoState()
+    const { pages } = useMemoState()
     const { today } = useMemoCalendar()
     const getName = usePageName()
     const { writeTitle, writeDetail } = useNotificationText()
     const { read, archive, complete, snooze } = useNotificationCommands()
 
     const isComing = tab === 'coming'
-    const { data, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
+    const { data, isError, refetch, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = useInfiniteQuery({
         ...notificationsQueryOptions(isComing ? 'inbox' : tab),
         staleTime: 0,
     })
     const schedules = useQuery({ ...schedulesQueryOptions(), enabled: isComing, staleTime: 0 })
     const items = data?.pages.flatMap((page) => page.items)
     const unreadCount = data?.pages[0]?.unreadCount ?? 0
-
-    const sentinelRef = useLoadMoreSentinel({
-        isEnabled: !isComing && hasNextPage && !isFetchingNextPage,
-        onLoadMore: () => void fetchNextPage(),
-    })
 
     const listScheduleActions = (scheduleId: string): ActionMenuItem[] => [
         { key: 'complete', label: t('reminderComplete'), onSelect: () => void complete(scheduleId) },
@@ -154,6 +150,7 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
     /** An invite waits in the list of what is shared. */
     const getHref = ({ kind, pageId, data }: MemoNotification) => {
         if (kind === 'invite') return createListHref({ type: 'shared' })
+        if (kind === 'webhook') return data.webhookId == null ? createSettingsHref('webhooks') : createWebhookHref(data.webhookId)
         if (pageId === null || !pages.has(pageId)) return null
         return data.threadId == null ? createPageHref(pageId, null) : createThreadHref(pageId, null, data.threadId)
     }
@@ -231,16 +228,17 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
 
     const renderContent = () => {
         const found = isComing ? schedules.data : items
-        if (found === undefined && (isComing ? schedules.isError : isError))
+        if (found === undefined)
             return (
-                <LoadError
-                    title={t('inboxFailed')}
-                    description={t('publishLoadFailedDescription')}
-                    retryLabel={t('retry')}
-                    onRetry={() => void (isComing ? schedules.refetch() : refetch())}
+                <UnloadedList
+                    label={t('inbox')}
+                    variant='double'
+                    count={SKELETON_COUNT}
+                    isError={isComing ? schedules.isError : isError}
+                    failure={{ title: t('inboxFailed') }}
+                    onRetry={isComing ? schedules.refetch : refetch}
                 />
             )
-        if (found === undefined) return <ListSkeleton label={t('inbox')} variant='double' count={SKELETON_COUNT} />
         if (found.length === 0) return renderEmpty()
         return <ul aria-label={t(`inboxTab.${tab}`)}>{isComing ? schedules.data?.map(renderSchedule) : items?.map(renderNotification)}</ul>
     }
@@ -262,19 +260,16 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
                 viewportClassName='relative flex min-h-0 flex-1 flex-col focus-visible:-outline-offset-1'>
                 <div className='flex min-w-0 shrink-0 grow flex-col'>
                     {renderContent()}
-                    {!isComing && hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-10 shrink-0' /> : null}
+                    <ListEnd
+                        hasNextPage={!isComing && hasNextPage}
+                        isFetchingNextPage={isFetchingNextPage}
+                        isFetchNextPageError={isFetchNextPageError}
+                        onLoadMore={fetchNextPage}
+                    />
                 </div>
             </VirtualScroll>
             <BottomBar
-                status={
-                    connection === 'online' ? (
-                        <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                            {t('inboxUnreadCount', { count: unreadCount })}
-                        </span>
-                    ) : (
-                        <ConnectionStatus />
-                    )
-                }
+                status={<PaneStatus>{t('inboxUnreadCount', { count: unreadCount })}</PaneStatus>}
                 actions={
                     <>
                         <BarButton

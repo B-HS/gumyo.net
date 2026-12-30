@@ -1,4 +1,5 @@
 import type { EmailAddress, MailboxMessageDetail } from '@entities/mailbox/mailbox.schema'
+import { toHex } from '@shared/lib/to-hex'
 import { htmlToText } from '@shared/mail/lib/html-to-text'
 import { readMailFrameKey } from '@shared/mail/lib/mail-frame'
 
@@ -25,8 +26,7 @@ const AI_CONTEXT_MAX_CHARS = 100_000
 const CONTEXT_BODY_BUDGET_CHARS = 90_000
 const TRUNCATION_MARKER = '\n[... truncated]'
 
-export const createBoundaryId = () =>
-    Array.from(crypto.getRandomValues(new Uint8Array(BOUNDARY_ID_BYTES)), (byte) => byte.toString(16).padStart(2, '0')).join('')
+export const createBoundaryId = () => toHex(crypto.getRandomValues(new Uint8Array(BOUNDARY_ID_BYTES)))
 
 const yieldToMain = () =>
     new Promise<void>((resolve) => {

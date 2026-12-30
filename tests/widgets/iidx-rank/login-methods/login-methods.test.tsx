@@ -32,6 +32,7 @@ const { LoginMethods } = await import('@widgets/iidx-rank/login-methods/login-me
 const TransitionState: FC = () => <output>{String(useIdentityTransition().isPending)}</output>
 
 let calls: HubCall[] = []
+let queryClient: QueryClient
 let answerChange: () => Response
 
 const open = (connection: Connection | null) => {
@@ -40,12 +41,13 @@ const open = (connection: Connection | null) => {
         if (method !== 'GET') return answerChange()
         return connection ? createDataResponse(connection) : createErrorResponse(503, 'SERVICE_UNAVAILABLE', '실패')
     })
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(
         <IdentityTransitionProvider>
             <LoginMethods viewerId={VIEWER_ID} />
             <TransitionState />
         </IdentityTransitionProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper(queryClient) },
     )
 }
 
@@ -161,6 +163,14 @@ test.each([
     await waitFor(() => expect(getChanges()).toHaveLength(1))
     const headers = calls.find(({ method }) => method !== 'GET')?.headers
     expect([headers?.get('X-Viewer-Id'), headers?.get('X-Hub-Viewer')]).toEqual([VIEWER_ID, HUB.mark])
+})
+
+test('바꾼 비밀번호를 기억해 두지 않는다', async () => {
+    open({ hub: HUB, account: LINKED })
+    await savePassword(NEW_PASSWORD)
+
+    await waitFor(() => expect(getChanges()).toHaveLength(1))
+    await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
 })
 
 test('비밀번호를 저장하지 못하면 창에 이유를 남긴다', async () => {

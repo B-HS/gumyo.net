@@ -2,7 +2,6 @@
     "common": {
         "delete": "Delete",
         "cancel": "Cancel",
-        "save": "Save",
         "close": "Close",
         "loading": "Loading...",
         "sending": "Sending...",
@@ -13,12 +12,16 @@
         "scrollToEnd": "Scroll to latest"
     },
     "auth": {
-        "signIn": "Login",
         "loginDescription": "Sign in to access your mailbox",
-        "loginWithGithub": "Login with GitHub",
-        "loginFailed": "Login failed. Please try again.",
         "logout": "Logout",
-        "logoutFailed": "Logout failed. Please try again."
+        "logoutFailed": "Logout failed. Please try again.",
+        "featureTitle": "What you can do in Mail",
+        "featureAccountsTitle": "All your accounts in one place",
+        "featureAccountsDescription": "Read mail from Gmail, Naver, Daum, and IMAP accounts together.",
+        "featureSearchTitle": "Search the full text",
+        "featureSearchDescription": "Find mail by its subject and body.",
+        "featureAiTitle": "AI assistant",
+        "featureAiDescription": "Ask for summaries and reply drafts."
     },
     "mail": {
         "pageTitle": "Mail",
@@ -260,7 +263,6 @@
             "moreActions": "More actions",
             "rename": "Rename",
             "delete": "Delete",
-            "cancel": "Cancel",
             "deleteConfirmTitle": "Delete conversation?",
             "deleteConfirmDescription": "This conversation will be permanently deleted.",
             "openSettings": "Open settings",

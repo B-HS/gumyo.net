@@ -1,10 +1,8 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { File, Trash2 } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
+import { File } from 'lucide-react'
+import { type FC, useState } from 'react'
 import type { z } from 'zod'
-import { Button } from '@sharpening/core/components/button'
 import { adminDriveAssetListQueryOptions, useDeleteAdminDriveAsset } from '@entities/gumyo/drive-admin/drive-admin.query'
 import type { AdminDriveAsset, StorageTierCode } from '@entities/gumyo/drive-admin/drive-admin.schema'
 import { STORAGE_TIER_LABEL, UPLOAD_STATUS_LABEL } from '@features/gumyo/drive-label/drive-label.constant'
@@ -17,10 +15,14 @@ import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { isMissing } from '@shared/gumyo/lib/error-message'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { ROOT_FOLDER_NAME } from '@shared/gumyo/constants/label'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -47,7 +49,6 @@ type DriveAssetListProps = {
 }
 
 const ROOT_FOLDER_ID = 'root'
-const ROOT_FOLDER_NAME = '홈'
 const DEFAULT_SORT = { key: 'createdAt', order: 'desc' } as const
 const TIER_LABEL = { L1: STORAGE_TIER_LABEL.fast, L3: STORAGE_TIER_LABEL['google-drive'] } as const satisfies Record<StorageTierCode, string>
 const TIER_OPTIONS = Object.entries(TIER_LABEL).map(([value, label]) => ({ value, label }))
@@ -66,27 +67,17 @@ const createDeleteDescription = ({ userEmail, sizeBytes, isPublic }: AdminDriveA
     `소유자 ${userEmail}, 크기 ${formatFileSize(sizeBytes)}, ${isPublic ? DRIVE_VISIBILITY_LABEL.PUBLIC : DRIVE_VISIBILITY_LABEL.PRIVATE} 파일입니다. 사용자의 저장소에서도 사라지고 되돌릴 수 없습니다.`
 
 export const DriveAssetList: FC<DriveAssetListProps> = ({ query, canDelete, canListUsers, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [quickViewAsset, setQuickViewAsset] = useState<AdminDriveAsset | null>(null)
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
     const [deleteTarget, setDeleteTarget] = useState<AdminDriveAsset | null>(null)
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...adminDriveAssetListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(DRIVE_ASSET_LIST_PATH, query, { page }),
-    })
-    const firstAsset = isPlaceholderData ? undefined : data?.data[0]
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
+    const address = { pathname: DRIVE_ASSET_LIST_PATH, query }
+    const { firstRow, footer, table } = useConsoleList(adminDriveAssetListQueryOptions(query), address)
+    const firstAsset = firstRow
     const userCondition = useUserCondition({ userId: query.userId, canOpenUsers, firstEmail: firstAsset?.userEmail })
     const { mutateAsync: remove } = useDeleteAdminDriveAsset()
-
-    const address = { pathname: DRIVE_ASSET_LIST_PATH, query }
 
     const handleQuickView = (asset: AdminDriveAsset) => {
         setQuickViewAsset(asset)
@@ -101,37 +92,17 @@ export const DriveAssetList: FC<DriveAssetListProps> = ({ query, canDelete, canL
     const handleDelete = async () => {
         if (deleteTarget === null) return true
 
-        try {
-            await remove(deleteTarget.id)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(remove(deleteTarget.id))
     }
 
-    const handleDeleteCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-drive-asset-delete='${deleteTarget?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleDeleteCloseFocus = (event: Event) => returnFocusToRow(event, deleteTarget?.id)
 
     const deleteColumn: ResourceTableColumn<AdminDriveAsset> = {
         key: 'delete',
         label: '삭제',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
-        render: (asset) => (
-            <Button
-                variant='ghost'
-                size='bar-icon'
-                aria-label={`${asset.originalName} 삭제`}
-                data-drive-asset-delete={asset.id}
-                onClick={() => handleAskDelete(asset)}
-                className='w-10 text-muted-foreground hover:text-destructive'>
-                <Trash2 aria-hidden='true' />
-            </Button>
-        ),
+        className: ROW_ICON_COLUMN_CLASS_NAME,
+        render: (asset) => <RowRemoveButton label={`${asset.originalName} 삭제`} rowId={asset.id} onClick={() => handleAskDelete(asset)} />,
     }
     const columns: readonly ResourceTableColumn<AdminDriveAsset>[] = [
         {
@@ -229,20 +200,16 @@ export const DriveAssetList: FC<DriveAssetListProps> = ({ query, canDelete, canL
                         <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='파일 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={({ originalName }) => originalName}
                         defaultSort={DEFAULT_SORT}
                         empty={{ title: '파일이 없습니다', icon: <File /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                         onQuickView={handleQuickView}
                     />
                 </div>

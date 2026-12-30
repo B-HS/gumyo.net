@@ -11,7 +11,6 @@ export const dashboardSchema = z.object({
         comments: countSchema.optional(),
         messages: countSchema.optional(),
         mailAccounts: countSchema.optional(),
-        spotifyAccounts: countSchema.optional(),
         events: countSchema.optional(),
         resumes: countSchema.optional(),
         apiTokens: countSchema.optional(),
@@ -19,7 +18,6 @@ export const dashboardSchema = z.object({
     todo: z.array(z.object({ kind: z.string(), count: countSchema })),
     sessions: z.object({ active: countSchema }).optional(),
     drive: z.object({ assets: countSchema, bytes: countSchema }).optional(),
-    weather: z.object({ requests24h: countSchema, failed24h: countSchema }).optional(),
     logs: z.object({ events24h: countSchema, errors24h: countSchema, unresolved: countSchema }).optional(),
     requestsByHour: z.array(hourlyRequestsSchema).optional(),
 })

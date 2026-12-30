@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Flag } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type FC, useRef, useState } from 'react'
 import type { RemovedPost, ReportView } from '@entities/trip/community/community.type'
 import {
@@ -23,6 +23,9 @@ import { ModerationViewFilter } from '@features/trip/report/moderation-view-filt
 import { RemovedPostRow } from '@features/trip/report/removed-post-row'
 import { ReportDetailSheet } from '@features/trip/report/report-detail-sheet'
 import { ReportRow } from '@features/trip/report/report-row'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
+import type { Locale } from '@shared/i18n/locale'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import type { ModerationView } from '@shared/trip/constants/community'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -37,19 +40,9 @@ export type AdminReportsWidgetProps = { initialPage: number }
 
 type Overlay = { kind: 'detail' | 'hide' | 'suspend'; report: ReportView }
 
-const PAGE_LABEL = '{page}'
 const FIRST_PAGE = 1
 
 const EMPTY_KEY = { open: 'empty', handled: 'emptyHandled', removed: 'emptyRemoved' } as const satisfies Record<ModerationView, string>
-
-const isDone = async (request: Promise<unknown>) => {
-    try {
-        await request
-        return true
-    } catch {
-        return false
-    }
-}
 
 /**
  * Open reports with their actions, those that were handled, and the posts that were deleted without a report. The last two can be undone. The server moves a page past the end to the last one, so the page of the answer is shown, not the requested one.
@@ -61,6 +54,7 @@ export const AdminReportsWidget: FC<AdminReportsWidgetProps> = ({ initialPage })
     const [overlay, setOverlay] = useState<Overlay | null>(null)
     const [isOverlayOpen, setIsOverlayOpen] = useState(false)
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const openReports = useQuery({ ...openReportsQueryOptions(page), enabled: view === 'open', placeholderData: keepPreviousData })
     const handledReports = useQuery({ ...handledReportsQueryOptions(page), enabled: view === 'handled', placeholderData: keepPreviousData })
     const removedPosts = useQuery({ ...removedPostsQueryOptions(page), enabled: view === 'removed', placeholderData: keepPreviousData })
@@ -189,14 +183,7 @@ export const AdminReportsWidget: FC<AdminReportsWidgetProps> = ({ initialPage })
                             page={data.pagination.page}
                             totalPages={data.pagination.totalPages}
                             isDisabled={isPlaceholderData}
-                            labels={{
-                                nav: t('community.pagination.aria'),
-                                previous: t('community.pagination.prev'),
-                                previousShort: t('community.pagination.prev'),
-                                next: t('community.pagination.next'),
-                                nextShort: t('community.pagination.next'),
-                                page: PAGE_LABEL,
-                            }}
+                            labels={PAGE_NAV_TEXT[locale]}
                             onPageChange={setPage}
                         />
                     ) : undefined
@@ -220,7 +207,7 @@ export const AdminReportsWidget: FC<AdminReportsWidgetProps> = ({ initialPage })
                         confirmLabel={t('community.admin.hide')}
                         onOpenChange={setIsOverlayOpen}
                         onCloseAutoFocus={handleCloseAutoFocus}
-                        onConfirm={() => isDone(hideTarget.mutateAsync(overlay.report.id))}
+                        onConfirm={() => hasSucceeded(hideTarget.mutateAsync(overlay.report.id))}
                     />
                     <ConfirmDialog
                         open={isOpen('suspend')}
@@ -230,7 +217,7 @@ export const AdminReportsWidget: FC<AdminReportsWidgetProps> = ({ initialPage })
                         confirmLabel={t('community.admin.suspend')}
                         onOpenChange={setIsOverlayOpen}
                         onCloseAutoFocus={handleCloseAutoFocus}
-                        onConfirm={() => isDone(banUser.mutateAsync(overlay.report.id))}
+                        onConfirm={() => hasSucceeded(banUser.mutateAsync(overlay.report.id))}
                     />
                 </>
             ) : null}

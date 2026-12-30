@@ -1,7 +1,6 @@
 import 'server-only'
+import { isNotFoundError } from '@shared/api/api-error'
 import { notFound, unstable_rethrow } from 'next/navigation'
-import { isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
 
 /**
  * Waits for a read that fills the first screen and opens the 404 page when the hub knows no such item.
@@ -12,6 +11,6 @@ export const findOrNotFound = async (read: Promise<unknown>) => {
         await read
     } catch (error) {
         unstable_rethrow(error)
-        if (isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND) notFound()
+        if (isNotFoundError(error)) notFound()
     }
 }

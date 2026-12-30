@@ -1,5 +1,0 @@
-@import 'tailwindcss' source(none);
-@import '../../../src/shared/styles/base.css';
-
-@source '../../../src/{widgets,features}/memo/clipper';
-@source '../../../src/shared/ui';

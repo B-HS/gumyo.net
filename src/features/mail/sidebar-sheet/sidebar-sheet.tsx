@@ -2,10 +2,10 @@
 
 import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useRef, type FC, type ReactNode } from 'react'
+import type { FC, ReactNode } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@sharpening/core/components/sheet'
-import { ScrollThumb } from '@shared/mail/ui/scroll-thumb'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type SidebarSheetProps = {
     open: boolean
@@ -15,7 +15,6 @@ type SidebarSheetProps = {
 }
 
 export const SidebarSheet: FC<SidebarSheetProps> = ({ open, onOpenChange, footer, children }) => {
-    const scrollRef = useRef<HTMLElement>(null)
     const t = useTranslations()
 
     return (
@@ -28,17 +27,14 @@ export const SidebarSheet: FC<SidebarSheetProps> = ({ open, onOpenChange, footer
                     <SheetTitle className='min-w-0 truncate leading-normal'>{t('mail.accounts')}</SheetTitle>
                     <SheetDescription className='sr-only'>{t('mail.sidebarDescription')}</SheetDescription>
                     <SheetClose asChild>
-                        <Button variant='ghost' size='bar-icon' aria-label={t('common.close')} className='border-s border-sidebar-border'>
+                        <Button variant='ghost' size='bar-icon' aria-label={t('ui.close')} className='border-s border-sidebar-border'>
                             <X aria-hidden='true' />
                         </Button>
                     </SheetClose>
                 </SheetHeader>
-                <div className='relative min-h-0 flex-1'>
-                    <nav ref={scrollRef} aria-label={t('mail.accounts')} className='relative h-full overflow-x-hidden overflow-y-auto scrollbar-none'>
-                        {children}
-                    </nav>
-                    <ScrollThumb containerRef={scrollRef} />
-                </div>
+                <ScrollFrame className='flex-1'>
+                    <nav aria-label={t('mail.accounts')}>{children}</nav>
+                </ScrollFrame>
                 <div className='shrink-0 border-t border-sidebar-border pb-[env(safe-area-inset-bottom)]'>
                     <div className='flex h-sub-bar items-stretch'>{footer}</div>
                 </div>

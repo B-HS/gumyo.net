@@ -1,24 +1,7 @@
 import type { LoginFeature } from '@features/auth/login-layout'
 import type { ConsoleSection } from '@shared/gumyo/constants/site'
-import type { SocialLoginLabels } from '@widgets/login/social-login-panel'
 
-type SectionLabels = Pick<SocialLoginLabels, 'title' | 'description'> & { home: string; featureTitle: string; features: readonly LoginFeature[] }
-
-export const LOGIN_LABELS = {
-    eyebrow: 'AUTH',
-    accountLabel: 'Google, GitHub 계정',
-    providers: { google: 'Google로 계속하기', github: 'GitHub로 계속하기' },
-    pending: '이동하는 중',
-    signInFailed: '로그인하지 못했습니다',
-    networkFailed: '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도하세요.',
-    tryAgainLater: '잠시 뒤 다시 시도하세요.',
-    retry: '다시 시도',
-    signedIn: '{name} 계정으로 로그인되어 있습니다',
-    signedInHint: '돌아가거나 로그아웃할 수 있습니다.',
-    signOut: '로그아웃',
-    signingOut: '로그아웃하는 중',
-    signOutFailed: '로그아웃하지 못했습니다',
-} as const satisfies Omit<SocialLoginLabels, 'title' | 'description' | 'back'>
+type SectionLabels = { title: string; description: string; home: string; featureTitle: string; features: readonly LoginFeature[] }
 
 export const NO_PERMISSION_HINT = '이 계정에는 관리 권한이 없습니다.'
 

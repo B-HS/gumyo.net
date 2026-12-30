@@ -104,19 +104,21 @@ test('경로에서 같은 폴더의 메모로 간다', async () => {
     expect(window.location.pathname).toBe('/app/p/release')
 })
 
-test('사이드바의 탭을 바꾸고 보기를 고정하고 너비를 바꾼다', async () => {
+test('보기를 사이드바의 즐겨찾기에 고정했다 빼고, 너비를 바꾼다', async () => {
     const hub = await start('/app/library?kind=page')
     await screen.findByRole('table', { name: '라이브러리' }, PATIENCE)
+    const favorites = () => within(sidebar()).queryByRole('region', { name: '즐겨찾기' })
+    expect(favorites() === null).toBe(true)
     await press(screen.getByRole('button', { name: '사이드바에 고정' }))
     await waitFor(() => expect(hub.settingsChanges).toEqual([{ client: { pins: ['/app/library?kind=page'] } }]), PATIENCE)
-    expect(within(sidebar()).getByRole('link', { name: '라이브러리 · 메모' }).getAttribute('href')).toBe('/app/library?kind=page')
+    const pin = within(favorites() ?? document.body).getByRole('link', { name: '라이브러리 · 메모' })
+    expect(pin.getAttribute('href')).toBe('/app/library?kind=page')
+    expect(within(sidebar()).queryByRole('tab') === null).toBe(true)
+    expect(within(sidebar()).getByRole('tree', { name: '폴더' })).toBeDefined()
 
-    await press(within(screen.getByRole('table')).getByRole('link', { name: '장보기' }))
-    await act(async () => fireEvent.mouseDown(within(sidebar()).getByRole('tab', { name: '최근' })))
-    expect(await within(sidebar()).findByRole('link', { name: '장보기' })).toBeDefined()
-    expect(within(sidebar()).queryByRole('tree') === null).toBe(true)
-    await act(async () => fireEvent.mouseDown(within(sidebar()).getByRole('tab', { name: '바로 가기' })))
-    expect(within(sidebar()).getByRole('link', { name: '라이브러리 · 메모' })).toBeDefined()
+    await act(async () => fireEvent.contextMenu(pin))
+    await press(await screen.findByRole('menuitem', { name: '사이드바에서 빼기' }))
+    await waitFor(() => expect(favorites() === null).toBe(true), PATIENCE)
 
     const line = within(sidebar()).getByRole('separator', { name: '사이드바의 너비' })
     await act(async () => fireEvent.keyDown(line, { key: 'ArrowRight' }))
@@ -168,6 +170,18 @@ test('고른 화면으로 시작하고, 홈에 최근과 다시 확인할 메모
         PATIENCE,
     )
     expect(await within(home).findByRole('link', { name: '규칙' }, PATIENCE)).toBeDefined()
+})
+
+test('최근에 연 메모는 여덟 개를 보이고, 더 보기로 모두 보인다', async () => {
+    const opened = Array.from({ length: 10 }, (_, index) => createMemoPage({ id: `opened-${index}`, title: `연 메모 ${index}`, parentId: 'work' }))
+    window.localStorage.setItem('memo:recent-pages', JSON.stringify(opened.map(({ id }) => id)))
+    await start('/app/home', { pages: [...PAGES, ...opened] })
+    const recent = await screen.findByRole('region', { name: '최근에 연 메모' }, PATIENCE)
+    await waitFor(() => expect(within(recent).getAllByRole('link')).toHaveLength(8), PATIENCE)
+    await press(within(recent).getByRole('button', { name: '2개 더 보기' }))
+    expect(within(recent).getAllByRole('link')).toHaveLength(10)
+    await press(within(recent).getByRole('button', { name: '줄여 보기' }))
+    expect(within(recent).getAllByRole('link')).toHaveLength(8)
 })
 
 test('메모를 템플릿으로 저장하고, 템플릿으로 메모를 만든다', async () => {

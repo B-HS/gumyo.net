@@ -189,6 +189,21 @@ describe('자동화', () => {
         expect(hub.automations.list().find(({ id }) => id === 'stopped')).toMatchObject({ isActive: true, failure: null })
     })
 
+    test('권한이 없어 멈춘 자동화는 hub 가 주는 이름으로 까닭을 말한다', async () => {
+        const stopped = createMemoAutomation({
+            id: 'stopped',
+            pageId: 'tasks',
+            sourceId: 'rows',
+            name: '알리기',
+            trigger: { type: 'rows', on: ['added'], propertyIds: [], filter: null },
+            actions: [{ type: 'webhook', webhookId: 'w' }],
+            isActive: false,
+            failure: { error: { code: 'MEMO_NOT_ALLOWED' } },
+        })
+        await start('/app/p/tasks', [ROW_BUTTON, stopped])
+        await within(await findList()).findByText(/이 일을 할 권한이 없습니다/)
+    })
+
     test('언제와 무엇을 정해 만든다', async () => {
         const hub = await start('/app/p/tasks')
         await press(within(await findList()).getByRole('button', { name: '새 자동화' }))

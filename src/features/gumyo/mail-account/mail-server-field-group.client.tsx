@@ -5,6 +5,7 @@ import { type Control, useController } from 'react-hook-form'
 import { Input } from '@sharpening/core/components/input'
 import type { MailConnectionFormValues } from '@features/gumyo/mail-account/mail-connection-form.schema'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { SwitchField } from '@shared/ui/switch-field'
 
 type MailServerFieldGroupProps = { control: Control<MailConnectionFormValues>; kind: 'imap' | 'smtp'; isLocked: boolean }
@@ -33,26 +34,22 @@ export const MailServerFieldGroup: FC<MailServerFieldGroupProps> = ({ control, k
                 <FormField label='주소' htmlFor={hostId} error={hostError}>
                     <Input
                         {...host}
-                        id={hostId}
+                        {...getFormControlProps({ id: hostId, error: hostError })}
                         placeholder={placeholder}
                         inputMode='url'
                         autoComplete='off'
                         autoCapitalize='none'
                         spellCheck={false}
                         readOnly={isLocked}
-                        aria-invalid={hostError ? true : undefined}
-                        aria-describedby={hostError ? `${hostId}-error` : undefined}
                     />
                 </FormField>
                 <FormField label='포트' htmlFor={portId} error={portError}>
                     <Input
                         {...port}
-                        id={portId}
+                        {...getFormControlProps({ id: portId, error: portError })}
                         inputMode='numeric'
                         autoComplete='off'
                         readOnly={isLocked}
-                        aria-invalid={portError ? true : undefined}
-                        aria-describedby={portError ? `${portId}-error` : undefined}
                         className='font-mono tabular-nums'
                     />
                 </FormField>

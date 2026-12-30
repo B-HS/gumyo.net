@@ -4,7 +4,7 @@ const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const DATE_ONLY_LENGTH = DATE_ONLY_FORMAT.length
 const YEAR_LENGTH = 4
 const DATE_PART_LENGTH = 2
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+export const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 const toUtcDate = (value: string) => new Date(`${value}T00:00:00Z`)
 
@@ -28,6 +28,13 @@ export const fromDateOnly = (value: string | null | undefined) => (value && isDa
 
 export const addDaysToDateOnly = (value: string, days: number) =>
     new Date(toUtcDate(value).getTime() + days * MS_PER_DAY).toISOString().slice(0, DATE_ONLY_LENGTH)
+
+/** Returns the first day of the month of a day, or of the month that lies `monthOffset` months from it. */
+export const getMonthStart = (value: string, monthOffset = 0) => {
+    const date = toUtcDate(value)
+    date.setUTCMonth(date.getUTCMonth() + monthOffset, 1)
+    return date.toISOString().slice(0, DATE_ONLY_LENGTH)
+}
 
 /** Counts the days from one day to another. The result is negative when `to` is the earlier one. */
 export const countDaysBetweenDateOnly = (from: string, to: string) => (toUtcDate(to).getTime() - toUtcDate(from).getTime()) / MS_PER_DAY

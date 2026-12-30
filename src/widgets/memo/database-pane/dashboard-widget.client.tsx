@@ -1,7 +1,7 @@
 'use client'
 
 import { useDraggable, useDroppable } from '@dnd-kit/core'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, Ellipsis, GripVertical, PencilLine, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, GripVertical, PencilLine, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
@@ -13,9 +13,10 @@ import type { DashboardCommands } from '@features/memo/database/use-dashboard-co
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useViewName } from '@features/memo/database/use-view-name'
 import { ViewIcon } from '@features/memo/database-view/view-icon'
+import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
-import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
+import { type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BarStrip } from '@shared/ui/bar-strip'
 import { FilterMenu } from '@widgets/memo/database-pane/filter-menu.client'
@@ -151,14 +152,7 @@ export const DashboardWidget: FC<DashboardWidgetProps> = ({
                             onClick={() => setIsEditing(!isEditing)}>
                             <SlidersHorizontal aria-hidden='true' />
                         </BarIconButton>
-                        <ActionMenu
-                            trigger={
-                                <BarIconButton label={t('database.viewMenu', { name })}>
-                                    <Ellipsis aria-hidden='true' />
-                                </BarIconButton>
-                            }
-                            items={items}
-                        />
+                        <PaneMenu label={t('database.viewMenu', { name })} items={items} />
                     </>
                 )}
             </header>

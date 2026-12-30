@@ -11,8 +11,8 @@ import { buildWiringDiagram, wiringDiagramToSvg } from '@entities/keyboard-studi
 import { InventoryTable } from '@features/keyboard-studio/inventory-table/inventory-table'
 import { WiringDrawing } from '@features/keyboard-studio/wiring-drawing/wiring-drawing'
 import { WiringLegend } from '@features/keyboard-studio/wiring-drawing/wiring-legend'
-import { createZip } from '@shared/keyboard-studio/lib/zip'
 import { downloadBlob } from '@shared/lib/download-blob'
+import { createZipWriter } from '@shared/lib/zip/write-zip'
 import { BarButton } from '@shared/ui/bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { FactTiles } from '@shared/ui/fact-tiles'
@@ -25,7 +25,7 @@ export type BuildPanelProps = {
 }
 
 const WIRING_FILE = { name: 'wiring-diagram.svg', type: 'image/svg+xml' } as const
-const BUNDLE_FILE = { name: 'keyboard-project.zip', type: 'application/zip' } as const
+const BUNDLE_FILE_NAME = 'keyboard-project.zip'
 
 export const BuildPanel: FC<BuildPanelProps> = ({ keyboard, onSaveMeta }) => {
     const summary = buildKeyboardSummary(keyboard)
@@ -54,9 +54,12 @@ export const BuildPanel: FC<BuildPanelProps> = ({ keyboard, onSaveMeta }) => {
         toast.success(`Downloaded ${WIRING_FILE.name}`)
     }
 
-    const handleBundleDownload = () => {
+    const handleBundleDownload = async () => {
         try {
-            downloadBlob(new Blob([createZip(createProjectBundle(keyboard))], { type: BUNDLE_FILE.type }), BUNDLE_FILE.name)
+            const zip = createZipWriter()
+            const createdAt = new Date()
+            for (const { name, data } of createProjectBundle(keyboard)) await zip.add(name, new Blob([data]), createdAt)
+            downloadBlob(zip.finish(), BUNDLE_FILE_NAME)
             toast.success('Downloaded project bundle')
         } catch (error) {
             toast.error(error instanceof Error ? error.message : 'Failed to build project bundle')

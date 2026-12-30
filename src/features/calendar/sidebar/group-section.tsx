@@ -3,12 +3,13 @@
 import { Plus } from 'lucide-react'
 import { type FC, useRef, useState } from 'react'
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
+import { CalendarGroupDeleteDialog } from '@features/calendar-group-form/calendar-group-delete-dialog'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
-import { GroupDeleteDialog } from '@features/calendar/sidebar/group-delete-dialog'
 import { GroupFormDialog } from '@features/calendar/sidebar/group-form-dialog'
 import { GroupRow } from '@features/calendar/sidebar/group-row'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SectionBar } from '@shared/ui/section-bar'
 
 type GroupDialog = { kind: 'form' | 'delete'; group: CalendarGroup | null; isOpen: boolean }
@@ -22,7 +23,7 @@ export const GroupSection: FC = () => {
 
     const [dialog, setDialog] = useState<GroupDialog>({ kind: 'form', group: null, isOpen: false })
 
-    const { groups, changeGroup } = useCalendar()
+    const { groups, changeGroup, removeGroup } = useCalendar()
 
     const openDialog = (kind: GroupDialog['kind'], group: CalendarGroup | null) => {
         returnGroupIdRef.current = group?.id ?? null
@@ -55,18 +56,20 @@ export const GroupSection: FC = () => {
                     </BarIconButton>
                 }
             />
-            <ul ref={listRef} className='min-h-0 flex-1 overflow-x-hidden overflow-y-auto'>
-                {groups.map((group) => (
-                    <li key={group.id}>
-                        <GroupRow
-                            group={group}
-                            onToggle={() => void changeGroup(group.id, { isVisible: !group.isVisible })}
-                            onEdit={() => openDialog('form', group)}
-                            onDelete={() => openDialog('delete', group)}
-                        />
-                    </li>
-                ))}
-            </ul>
+            <ScrollFrame className='flex-1'>
+                <ul ref={listRef}>
+                    {groups.map((group) => (
+                        <li key={group.id}>
+                            <GroupRow
+                                group={group}
+                                onToggle={() => void changeGroup(group.id, { isVisible: !group.isVisible })}
+                                onEdit={() => openDialog('form', group)}
+                                onDelete={() => openDialog('delete', group)}
+                            />
+                        </li>
+                    ))}
+                </ul>
+            </ScrollFrame>
             <GroupFormDialog
                 open={dialog.isOpen && dialog.kind === 'form'}
                 group={dialog.group}
@@ -74,9 +77,12 @@ export const GroupSection: FC = () => {
                 onCloseAutoFocus={handleCloseAutoFocus}
             />
             {dialog.kind === 'delete' && dialog.group ? (
-                <GroupDeleteDialog
+                <CalendarGroupDeleteDialog
+                    key={dialog.group.id}
                     open={dialog.isOpen}
                     group={dialog.group}
+                    groups={groups}
+                    onDelete={removeGroup}
                     onOpenChange={handleOpenChange}
                     onDeleted={handleDeleted}
                     onCloseAutoFocus={handleCloseAutoFocus}

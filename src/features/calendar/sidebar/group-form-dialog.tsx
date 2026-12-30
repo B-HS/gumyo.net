@@ -3,8 +3,8 @@
 import { type FC, useRef } from 'react'
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import type { CalendarGroupFormValues } from '@entities/hub-calendar/hub-calendar.validate'
+import { CalendarGroupForm } from '@features/calendar-group-form/calendar-group-form'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
-import { GroupForm } from '@features/calendar/sidebar/group-form'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import type { EventColor } from '@shared/constants/event-color'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
@@ -17,7 +17,8 @@ export type GroupFormDialogProps = {
     onCloseAutoFocus: (event: Event) => void
 }
 
-const { group: messages } = CALENDAR_MESSAGES
+const { common, group: messages } = CALENDAR_MESSAGES
+const BUSY_LABEL = '저장하는 중'
 const DEFAULT_GROUP_COLOR: EventColor = 'bg-blue-500'
 
 export const GroupFormDialog: FC<GroupFormDialogProps> = ({ open, group, onOpenChange, onCloseAutoFocus }) => {
@@ -36,7 +37,11 @@ export const GroupFormDialog: FC<GroupFormDialogProps> = ({ open, group, onOpenC
             onOpenChange={onOpenChange}
             onCloseAutoFocus={onCloseAutoFocus}>
             {({ isPending, submit }) => (
-                <GroupForm
+                <CalendarGroupForm
+                    labels={messages.fields}
+                    submitLabel={common.save}
+                    cancelLabel={common.cancel}
+                    busyLabel={BUSY_LABEL}
                     defaultValues={{ name: group?.name ?? '', color: group?.color ?? DEFAULT_GROUP_COLOR }}
                     isPending={isPending}
                     onSubmit={(values) => submit(save(values))}

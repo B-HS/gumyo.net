@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import { InlineCodeText } from '@features/portfolio/a4/inline-code-text'
-import { formatOrdinal } from '@shared/portfolio/lib/format-ordinal'
+import { formatOrdinal } from '@shared/lib/format-ordinal'
 
 type NumberedListProps = { items: readonly string[] }
 

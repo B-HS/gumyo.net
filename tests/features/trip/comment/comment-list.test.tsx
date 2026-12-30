@@ -2,6 +2,7 @@ import { describe, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import type { CommentView } from '@entities/trip/community/community.type'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -80,13 +81,13 @@ describe('CommentList', () => {
         expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: labels.editTitle }).value).toBe('reply 본문')
         expect(screen.queryByRole('button', { name: labels.deleteTitle })).toBeNull()
 
-        await press(labels.editSubmit)
+        await press(common.save)
         await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
         expect(onEdit).not.toHaveBeenCalled()
 
         await press(labels.editTitle)
         await type(' 고친 답글 ')
-        await press(labels.editSubmit)
+        await press(common.save)
         await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
         expect(onEdit.mock.calls).toEqual([['reply', '고친 답글']])
     })
@@ -95,7 +96,7 @@ describe('CommentList', () => {
         renderList({ viewer: { id: 'asker' }, onEdit: async () => false })
         await press(labels.editTitle)
         await act(async () => fireEvent.change(screen.getByRole('textbox'), { target: { value: '고친 답글' } }))
-        await press(labels.editSubmit)
+        await press(common.save)
         expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('고친 답글')
 
         await press(labels.cancel)

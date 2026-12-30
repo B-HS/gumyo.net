@@ -4,7 +4,7 @@ import { InputGroup } from '@sharpening/core/components/input-group'
 import { QUOTA_UNITS, type QuotaValue, readQuota } from '@features/gumyo/quota-input/quota-value'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { FormField } from '@shared/ui/form-field'
-import { joinIds } from '@shared/ui/join-ids'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { OptionSelect } from '@shared/ui/option-select'
 
 export type QuotaInputProps = {
@@ -40,13 +40,11 @@ export const QuotaInput: FC<QuotaInputProps> = ({ id, value, usedBytes, error, d
             <InputGroup>
                 <Input
                     ref={ref}
-                    id={id}
+                    {...getFormControlProps({ id, error, hasHint: true })}
                     inputMode='decimal'
                     autoComplete='off'
                     value={value.amount}
                     disabled={disabled}
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={joinIds(`${id}-hint`, Boolean(error) && `${id}-error`)}
                     onChange={(event) => onChange({ ...value, amount: event.target.value })}
                     className='min-w-0 flex-1 font-mono tabular-nums'
                 />

@@ -8,6 +8,8 @@ import { Button } from '@sharpening/core/components/button'
 import { readSlides } from '@features/memo/present/read-slides'
 import { SlideText } from '@features/memo/present/slide-text'
 import { useFullScreen } from '@shared/hooks/use-full-screen'
+import { clamp } from '@shared/lib/math'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type PresentationProps = { pageId: string; name: string; document: Y.Doc; onClose: () => void }
 
@@ -35,7 +37,7 @@ export const Presentation: FC<PresentationProps> = ({ pageId, name, document, on
     const place = t('place', { count: slides.length, index: index + 1 })
 
     const go = (step: number) => {
-        setIndex((current) => Math.min(Math.max(current + step, 0), slides.length - 1))
+        setIndex((current) => clamp(current + step, 0, slides.length - 1))
         stageRef.current?.focus({ preventScroll: true })
         stageRef.current?.scrollTo({ top: 0 })
     }
@@ -55,12 +57,12 @@ export const Presentation: FC<PresentationProps> = ({ pageId, name, document, on
 
     return (
         <div onKeyDown={handleKeyDown} className='flex min-h-0 flex-1 flex-col'>
-            <div ref={stageRef} tabIndex={-1} className='flex min-h-0 flex-1 overflow-y-auto outline-none'>
+            <ScrollFrame viewportRef={stageRef} tabIndex={-1} className='flex-1' viewportClassName='outline-none' contentClassName='flex'>
                 <div key={index} className='m-auto flex w-full max-w-3xl flex-col gap-3 px-5 py-8 [zoom:1.1] md:[zoom:1.5] xl:[zoom:1.9]'>
                     {index === 0 ? <h1 className='text-3xl leading-tight font-semibold tracking-tight'>{name}</h1> : null}
                     <SlideText pageId={pageId} blocks={slides[index] ?? []} label={place} />
                 </div>
-            </div>
+            </ScrollFrame>
             <footer className='flex h-12 shrink-0 items-center gap-1 border-t border-border px-3 pb-[env(safe-area-inset-bottom)] box-content'>
                 <p aria-live='polite' className='min-w-0 flex-1 truncate text-xs text-muted-foreground tabular-nums'>
                     <span className='sr-only'>{place}</span>

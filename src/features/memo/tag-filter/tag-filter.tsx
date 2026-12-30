@@ -2,12 +2,12 @@
 
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { badgeVariants } from '@sharpening/core/components/badge'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoTag } from '@entities/memo/tag/tag-list'
 import { hasTag, isSameTag } from '@entities/memo/tag/tag-name'
-import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
+import { ChoiceBadge } from '@features/memo/choice-badge/choice-badge'
 import type { MemoTagsView } from '@shared/memo/lib/memo-route'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type TagFilterProps = { view: MemoTagsView; tags: readonly MemoTag[]; onChange: (view: MemoTagsView) => void }
@@ -35,30 +35,27 @@ export const TagFilter: FC<TagFilterProps> = ({ view, tags, onChange }) => {
 
     return (
         <div data-slot='tag-filter' className='flex shrink-0 flex-col gap-2 border-b border-border bg-muted/20 px-3.5 py-2'>
-            <ul aria-label={t('tags')} className='flex max-h-24 flex-wrap gap-1.5 overflow-y-auto pointer-coarse:gap-2.5'>
-                {tags.map(({ name }) => {
-                    const isChosen = hasTag(view.names, name)
-                    const isExcluded = hasTag(view.excluded, name)
+            <ScrollFrame className='max-h-24'>
+                <ul aria-label={t('tags')} className='flex flex-wrap gap-1.5 pointer-coarse:gap-2.5'>
+                    {tags.map(({ name }) => {
+                        const isChosen = hasTag(view.names, name)
+                        const isExcluded = hasTag(view.excluded, name)
 
-                    return (
-                        <li key={name} className='flex max-w-full min-w-0'>
-                            <button
-                                type='button'
-                                aria-pressed={isChosen || isExcluded}
-                                aria-label={isExcluded ? t('tagExcluded', { name }) : `#${name}`}
-                                onClick={() => onChange(pressTag(view, name))}
-                                className={cn(
-                                    badgeVariants({ variant: isChosen ? 'default' : 'outline' }),
-                                    'relative min-w-0 outline-none focus-visible:border-ring',
-                                    isExcluded && 'text-muted-foreground line-through',
-                                    COARSE_POINTER_TOUCH_TARGET,
-                                )}>
-                                <span className='truncate leading-normal'>#{name}</span>
-                            </button>
-                        </li>
-                    )
-                })}
-            </ul>
+                        return (
+                            <li key={name} className='flex max-w-full min-w-0'>
+                                <ChoiceBadge
+                                    isChosen={isChosen}
+                                    aria-label={isExcluded ? t('tagExcluded', { name }) : `#${name}`}
+                                    onClick={() => onChange(pressTag(view, name))}
+                                    isPressed={isChosen || isExcluded}
+                                    className={cn(isExcluded && 'text-muted-foreground line-through')}>
+                                    <span className='truncate leading-normal'>#{name}</span>
+                                </ChoiceBadge>
+                            </li>
+                        )
+                    })}
+                </ul>
+            </ScrollFrame>
             {view.names.length >= SEVERAL ? (
                 <SegmentedControl
                     aria-label={t('tagMode')}

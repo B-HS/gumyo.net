@@ -7,7 +7,9 @@ import { connectAiProvider, deleteAiProvider, refreshAiModels, streamAiChat, upd
 import type { AiConnectInput, AiProviderChanges } from '@entities/ai/ai.type'
 import { COMMON_ERROR_MESSAGE, getErrorMessage } from '@shared/api/api-error'
 import { STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
+import { useSecretMutation } from '@shared/hooks/use-secret-mutation'
 import { QUERY_KEY } from '@shared/query/query-key'
+import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 
 type AiChatSendParams = Parameters<typeof streamAiChat>[0] & Pick<Parameters<typeof streamAiChat>[1], 'onDelta'>
 
@@ -20,14 +22,20 @@ const ERROR_MESSAGE_BY_CODE = { ...COMMON_ERROR_MESSAGE, [STREAM_INTERRUPTED_COD
  */
 export const getAiErrorMessage = (error: unknown) => getErrorMessage(error, ERROR_MESSAGE_BY_CODE, DEFAULT_ERROR_MESSAGE)
 
-export const useRefreshAiModels = () => {
+type RefreshModelsMessages = { successMessage?: string; toErrorMessage?: (error: Error) => string | undefined }
+
+/**
+ * Asks a provider for its models again. The failure is told in Korean.
+ * Another language passes its own `toErrorMessage`, and a site that already reports every failure passes one that returns `undefined`.
+ */
+export const useRefreshAiModels = ({ successMessage, toErrorMessage = getAiErrorMessage }: RefreshModelsMessages = {}) => {
     const queryClient = useQueryClient()
 
-    return useMutation({
+    return useToastMutation({
         mutationFn: (provider: string) => refreshAiModels(provider),
-        networkMode: 'always',
         onSuccess: (_result, provider) => queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.MODELS(provider) }),
-        onError: (error) => toast.error(getAiErrorMessage(error)),
+        successMessage,
+        toErrorMessage,
     })
 }
 
@@ -35,24 +43,13 @@ export const useRefreshAiModels = () => {
  * Connects a provider. The credentials stay in the request only: neither the query cache nor the mutation cache keeps them after it ends.
  * `connect` rejects without a toast, so the form can show `getAiErrorMessage` and keep what was typed.
  */
-export const useConnectAiProvider = () => {
-    const queryClient = useQueryClient()
-    const { mutateAsync, reset, isPending } = useMutation({
-        mutationFn: (input: AiConnectInput) => connectAiProvider(input),
-        networkMode: 'always',
-        gcTime: 0,
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.ALL })
-            toast.success('AI 를 연결했습니다.')
-        },
-    })
+export const useConnectAiProvider = (successMessage = 'AI 를 연결했습니다.') => {
+    const { submit, isPending } = useSecretMutation({ mutationFn: connectAiProvider, invalidate: [QUERY_KEY.AI.ALL] })
 
     const connect = async (input: AiConnectInput) => {
-        try {
-            return await mutateAsync(input)
-        } finally {
-            reset()
-        }
+        const connected = await submit(input)
+        toast.success(successMessage)
+        return connected
     }
 
     return { connect, isPending }
@@ -63,28 +60,39 @@ const getUpdateMessage = ({ status }: AiProviderChanges) => {
     return status === 'active' ? '다시 사용합니다.' : '사용을 중지했습니다.'
 }
 
-/** Renames a connection or switches it on or off. The connections are read again after a failure too, because another screen may have changed them. */
-export const useUpdateAiProvider = () => {
+type ProviderMessages<Input> = { getSuccessMessage?: (input: Input) => string | undefined; toErrorMessage?: (error: unknown) => string }
+
+/** Renames a connection or switches it on or off. A site in another language passes its own messages, and none shows where there is none. The connections are read again after a failure too, because another screen may have changed them. */
+export const useUpdateAiProvider = ({
+    getSuccessMessage = getUpdateMessage,
+    toErrorMessage = getAiErrorMessage,
+}: ProviderMessages<AiProviderChanges> = {}) => {
     const queryClient = useQueryClient()
 
     return useMutation({
         mutationFn: ({ id, ...changes }: AiProviderChanges & { id: number }) => updateAiProvider(id, changes),
         networkMode: 'always',
-        onSuccess: (_result, input) => toast.success(getUpdateMessage(input)),
-        onError: (error) => toast.error(getAiErrorMessage(error)),
+        onSuccess: (_result, input) => {
+            const message = getSuccessMessage(input)
+            if (message !== undefined) toast.success(message)
+        },
+        onError: (error) => toast.error(toErrorMessage(error)),
         onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.ALL }),
     })
 }
 
 /** Deletes a connection. Its conversations stay. The connections are read again after a failure too. */
-export const useDeleteAiProvider = () => {
+export const useDeleteAiProvider = ({
+    successMessage = '연결을 삭제했습니다.',
+    toErrorMessage = getAiErrorMessage,
+}: { successMessage?: string } & Pick<ProviderMessages<number>, 'toErrorMessage'> = {}) => {
     const queryClient = useQueryClient()
 
     return useMutation({
         mutationFn: (id: number) => deleteAiProvider(id),
         networkMode: 'always',
-        onSuccess: () => toast.success('연결을 삭제했습니다.'),
-        onError: (error) => toast.error(getAiErrorMessage(error)),
+        onSuccess: () => toast.success(successMessage),
+        onError: (error) => toast.error(toErrorMessage(error)),
         onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.ALL }),
     })
 }

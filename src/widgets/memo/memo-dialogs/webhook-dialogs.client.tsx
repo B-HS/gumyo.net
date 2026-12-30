@@ -8,6 +8,7 @@ import { Input } from '@sharpening/core/components/input'
 import { createFolderRows, groupFoldersByParent, listWayUp } from '@entities/memo/page/page-tree'
 import { isWebhookAddress } from '@entities/memo/webhook/webhook'
 import { type Webhook, WEBHOOK_EVENTS } from '@entities/memo/webhook/webhook.schema'
+import { SecretValue } from '@features/issued-secret/secret-value'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -21,6 +22,7 @@ import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
 type DialogProps = { onOpenChange: (isOpen: boolean) => void }
@@ -62,11 +64,7 @@ export const WebhookSecretDialog: FC<DialogProps & { secret: string }> = ({ secr
                     <DialogDescription>{t('webhookSecretDescription')}</DialogDescription>
                 </DialogHeader>
                 <div className='flex flex-col gap-2 p-4'>
-                    <code
-                        translate='no'
-                        className='block border border-border bg-muted/40 px-2.5 py-2 font-mono text-xs leading-4 break-all select-all'>
-                        {secret}
-                    </code>
+                    <SecretValue>{secret}</SecretValue>
                     <p role='status' className='text-2xs leading-4 text-destructive empty:hidden'>
                         {isAsking && !isCopied ? t('webhookSecretNotCopied') : null}
                     </p>
@@ -122,7 +120,7 @@ const WebhookForm: FC<WebhookFormProps> = ({ webhook, nameRef, isPending, onSubm
             canSubmit={name.trim() !== '' && address !== '' && !isAddressWrong && events.length > 0}
             isPending={isPending}
             onSubmit={() => onSubmit(submit())}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <FormField label={t('webhookName')} htmlFor={`${id}-name`}>
                     <Input
                         ref={nameRef}
@@ -178,7 +176,7 @@ const WebhookForm: FC<WebhookFormProps> = ({ webhook, nameRef, isPending, onSubm
                         />
                     </FormField>
                 ) : null}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

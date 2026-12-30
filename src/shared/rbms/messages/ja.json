@@ -391,7 +391,6 @@
             "issuedTitle": "発行されたトークン",
             "issuedWarning": "このボックスを閉じると再表示できません。今のうちにコピーしてください。",
             "copy": "トークンをコピー",
-            "close": "閉じる",
             "loadError": "トークンの一覧を読み込めませんでした",
             "emptyTitle": "発行したトークンがありません",
             "emptyDescription": "他のツールからR-BMSサーバーに接続するにはトークンが必要です。",
@@ -426,7 +425,6 @@
             "view": "表示",
             "contentTitle": "{key}の内容",
             "download": "ダウンロード",
-            "close": "閉じる",
             "contentLoadError": "設定の内容を読み込めませんでした"
         },
         "rivalPanel": {
@@ -521,7 +519,6 @@
             "notSelected": "未選択",
             "change": "モデルを変更",
             "select": "モデルを選択",
-            "close": "閉じる",
             "changeLabel": "{provider}のモデルを変更",
             "selectLabel": "{provider}のモデルを選択",
             "closeListLabel": "{provider}のモデル一覧を閉じる",
@@ -552,7 +549,6 @@
             "limitPlaceholder": "空欄なら運営者の既定値",
             "limitDescription": "入力トークンと出力トークンの合計です。空欄なら運営者の既定値に従い、値を入力するとその値が優先されます。",
             "limitError": "1以上{max}以下の整数を入力してください。",
-            "save": "保存",
             "saved": "AI設定を保存しました。"
         }
     },
@@ -604,7 +600,6 @@
                 "played": "プレーした譜面数",
                 "plays": "スコア送信数"
             },
-            "summaryLoading": "読み込み中",
             "summaryPlayers": "プレーヤー{count, number}人",
             "loading": "ランキングを読み込み中",
             "loadError": "ランキングを読み込めませんでした",
@@ -928,7 +923,6 @@
                 "signIn": "ログインしてフォルダに追加",
                 "connect": "ゲームアカウントを連携してフォルダに追加",
                 "title": "マイフォルダ",
-                "loading": "読み込み中",
                 "retry": "読み込めませんでした。再試行",
                 "noFolders": "まだフォルダがありません",
                 "full": "満杯",
@@ -992,10 +986,7 @@
                 "sheetDescription": "追加した曲はリストの末尾に付き、保存するとR-BMSに反映されます。",
                 "metaDescription": "保存ボタンを押すと反映されます。",
                 "apply": "適用",
-                "leaveTitle": "未保存の変更があります",
-                "leaveDescription": "このまま移動すると、変更{count}件({summary})が失われます。",
-                "leaveConfirm": "保存せずに移動",
-                "leaveCancel": "編集を続ける"
+                "leaveDescription": "このまま移動すると、変更{count}件({summary})が失われます。"
             },
             "list": {
                 "created": "フォルダ「{name}」を作成しました。",
@@ -1287,14 +1278,6 @@
             "artistMissing": "アーティスト未登録",
             "songCount": "{count, number}曲"
         },
-        "pagination": {
-            "navigation": "ページ移動",
-            "previous": "前のページ",
-            "next": "次のページ",
-            "previousShort": "前へ",
-            "nextShort": "次へ",
-            "page": "{page}ページ"
-        },
         "copyButton": {
             "copied": "コピーしました。",
             "failed": "コピーできませんでした。手動で選択してコピーしてください。"
@@ -1309,11 +1292,6 @@
             "signedOutMeanwhile": "ログインが切れました。もう一度ログインしてください。",
             "tooManyAttempts": "このアカウントに誤ったパスワードが何度も入力されました。{unit, select, second {{count}秒後に} minute {{count}分後に} hour {{count}時間後に} other {しばらくしてから}}もう一度お試しください。",
             "networkError": "サーバーに接続できませんでした。ネットワーク接続を確認してください。",
-            "cookiesBlocked": "ブラウザがCookieをブロックしたか、ログインに時間がかかりすぎました。Cookieを許可してからもう一度お試しください。",
-            "socialCancelled": "GitHub・Googleログインをキャンセルしました。",
-            "socialNotLinked": "別の方法(GitHubまたはGoogle)ですでに使われているメールアドレスです。最初に使った方法でログインしてください。",
-            "socialEmailMissing": "GitHubまたはGoogleから確認済みのメールアドレスを取得できませんでした。メールアドレスの提供に同意しているか確認してください。",
-            "socialFailed": "GitHub・Googleログインを完了できませんでした。しばらくしてからもう一度お試しください。",
             "socialUnavailable": "現在、GitHub・Googleログインを開始できません。しばらくしてからもう一度お試しください。"
         },
         "state": {

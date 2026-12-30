@@ -427,6 +427,7 @@
     }
 
     .memo-body pre {
+        scrollbar-width: none;
         overflow-x: auto;
         border: 1px solid var(--sp-border);
         background: color-mix(in oklab, var(--sp-muted) 30%, transparent);
@@ -436,6 +437,10 @@
         line-height: 1.25rem;
         overflow-wrap: normal;
         white-space: pre;
+    }
+
+    .memo-body :is(pre, .tableWrapper)::-webkit-scrollbar {
+        display: none;
     }
 
     .memo-diagram {
@@ -489,7 +494,7 @@
         background: color-mix(in oklab, var(--sp-muted) 30%, transparent);
     }
 
-    .memo-body [data-body-node='code'] > pre {
+    .memo-body [data-body-node='code'] pre {
         border: 0;
         background: none;
     }
@@ -705,7 +710,7 @@
 
     .memo-body
         :where(ul, ol, li > div, blockquote, details, [data-type='detailsContent'], [data-node-view-content-react], [data-body-node]:not(span)):not(
-            :where(.memo-apart *)
+            :where(.memo-apart *, pre *)
         ) {
         display: flex;
         flex-direction: column;
@@ -925,6 +930,7 @@
     }
 
     .memo-body .tableWrapper {
+        scrollbar-width: none;
         overflow-x: auto;
         padding-block: 0.25rem;
     }

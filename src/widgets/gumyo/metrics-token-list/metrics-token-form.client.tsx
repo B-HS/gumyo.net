@@ -3,21 +3,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { type FC, type RefObject, useId, useRef } from 'react'
 import { type FieldErrors, useController, useForm } from 'react-hook-form'
-import { Field, FieldDescription, FieldLabel } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
-import { RadioGroup, RadioGroupItem } from '@sharpening/core/components/radio-group'
 import { METRICS_TOKEN_DEFAULT_DAILY_LIMIT, METRICS_TOKEN_SCOPES, type MetricsTokenInput } from '@entities/gumyo/metrics-token/metrics-token.schema'
+import { ChoiceField } from '@features/gumyo/choice-field/choice-field'
+import { CREDENTIAL_LIFETIMES, type CredentialLifetime } from '@features/gumyo/credential-lifetime/credential-lifetime.constant'
+import { NO_EXPIRY_LABEL } from '@shared/gumyo/constants/label'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { formatCount } from '@shared/ui/format-count'
 import { FormField } from '@shared/ui/form-field'
-import { joinIds } from '@shared/ui/join-ids'
-import {
-    metricsTokenFormSchema,
-    type MetricsTokenFormValues,
-    toMetricsTokenInput,
-    TOKEN_LIFETIMES,
-    type TokenLifetime,
-} from '@widgets/gumyo/metrics-token-list/metrics-token-form.schema'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
+import { metricsTokenFormSchema, type MetricsTokenFormValues, toMetricsTokenInput } from '@widgets/gumyo/metrics-token-list/metrics-token-form.schema'
 import { METRICS_TOKEN_SCOPE_LABEL } from '@widgets/gumyo/metrics-token-list/metrics-token.constant'
 
 type MetricsTokenFormProps = {
@@ -26,9 +22,7 @@ type MetricsTokenFormProps = {
     onSubmit: (input: MetricsTokenInput) => void
 }
 
-const LIFETIME_LABEL = { '30d': '30일', '90d': '90일', '1y': '1년', 'forever': '무기한' } as const satisfies Record<TokenLifetime, string>
-const CHOICE_CLASS_NAME =
-    'flex h-9 items-center gap-2 border border-border px-2.5 text-xs whitespace-nowrap tabular-nums transition-colors hover:bg-muted/60 has-data-[state=checked]:bg-muted/60'
+const LIFETIME_LABEL = { '30d': '30일', '90d': '90일', '1y': '1년', 'forever': NO_EXPIRY_LABEL } as const satisfies Record<CredentialLifetime, string>
 
 export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPending, onSubmit }) => {
     const dailyLimitRef = useRef<HTMLInputElement>(null)
@@ -45,9 +39,6 @@ export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPendin
     const { field: dailyLimit, fieldState: dailyLimitState } = useController({ control, name: 'dailyLimit' })
 
     const aliasId = `${id}-alias`
-    const scopeLabelId = `${id}-scope`
-    const scopeHintId = `${id}-scope-hint`
-    const lifetimeLabelId = `${id}-lifetime`
     const dailyLimitId = `${id}-daily-limit`
     const aliasError = aliasState.error?.message
     const dailyLimitError = dailyLimitState.error?.message
@@ -65,60 +56,35 @@ export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPendin
             canSubmit
             isPending={isPending}
             onSubmit={() => void handleSubmit((values) => onSubmit(toMetricsTokenInput(values)), handleInvalid)()}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label='별칭' htmlFor={aliasId} error={aliasError}>
                     <Input
                         ref={aliasRef}
-                        id={aliasId}
+                        {...getFormControlProps({ id: aliasId, error: aliasError })}
                         name={alias.name}
                         value={alias.value}
                         autoComplete='off'
-                        aria-invalid={aliasError ? true : undefined}
-                        aria-describedby={aliasError ? `${aliasId}-error` : undefined}
                         onBlur={alias.onBlur}
                         onChange={alias.onChange}
                     />
                 </FormField>
-                <Field>
-                    <FieldLabel id={scopeLabelId} asChild>
-                        <span>범위</span>
-                    </FieldLabel>
-                    <RadioGroup
-                        value={scope.value}
-                        aria-labelledby={scopeLabelId}
-                        aria-describedby={scopeHintId}
-                        onValueChange={scope.onChange}
-                        onBlur={scope.onBlur}
-                        className='grid-cols-2'>
-                        {METRICS_TOKEN_SCOPES.map((value) => (
-                            <label key={value} className={CHOICE_CLASS_NAME}>
-                                <RadioGroupItem value={value} />
-                                {METRICS_TOKEN_SCOPE_LABEL[value]}
-                            </label>
-                        ))}
-                    </RadioGroup>
-                    <FieldDescription id={scopeHintId} role='status'>
-                        {scope.value === 'admin' ? '기록을 읽고 토큰을 발급하고 폐기할 수 있습니다.' : '기록을 보내기만 합니다.'}
-                    </FieldDescription>
-                </Field>
-                <Field>
-                    <FieldLabel id={lifetimeLabelId} asChild>
-                        <span>만료</span>
-                    </FieldLabel>
-                    <RadioGroup
-                        value={lifetime.value}
-                        aria-labelledby={lifetimeLabelId}
-                        onValueChange={lifetime.onChange}
-                        onBlur={lifetime.onBlur}
-                        className='grid-cols-2 sm:grid-cols-4'>
-                        {TOKEN_LIFETIMES.map((value) => (
-                            <label key={value} className={CHOICE_CLASS_NAME}>
-                                <RadioGroupItem value={value} />
-                                {LIFETIME_LABEL[value]}
-                            </label>
-                        ))}
-                    </RadioGroup>
-                </Field>
+                <ChoiceField
+                    label='범위'
+                    options={METRICS_TOKEN_SCOPES.map((value) => ({ value, label: METRICS_TOKEN_SCOPE_LABEL[value] }))}
+                    value={scope.value}
+                    onChange={scope.onChange}
+                    onBlur={scope.onBlur}
+                    hint={scope.value === 'admin' ? '기록을 읽고 토큰을 발급하고 폐기할 수 있습니다.' : '기록을 보내기만 합니다.'}
+                    className='grid-cols-2'
+                />
+                <ChoiceField
+                    label='만료'
+                    options={CREDENTIAL_LIFETIMES.map((value) => ({ value, label: LIFETIME_LABEL[value] }))}
+                    value={lifetime.value}
+                    onChange={lifetime.onChange}
+                    onBlur={lifetime.onBlur}
+                    className='grid-cols-2 sm:grid-cols-4'
+                />
                 <FormField
                     label='하루 한도'
                     htmlFor={dailyLimitId}
@@ -127,19 +93,17 @@ export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPendin
                     error={dailyLimitError}>
                     <Input
                         ref={dailyLimitRef}
-                        id={dailyLimitId}
+                        {...getFormControlProps({ id: dailyLimitId, error: dailyLimitError, hasHint: true })}
                         name={dailyLimit.name}
                         value={dailyLimit.value}
                         inputMode='numeric'
                         autoComplete='off'
-                        aria-invalid={dailyLimitError ? true : undefined}
-                        aria-describedby={joinIds(`${dailyLimitId}-hint`, Boolean(dailyLimitError) && `${dailyLimitId}-error`)}
                         onBlur={dailyLimit.onBlur}
                         onChange={dailyLimit.onChange}
                         className='font-mono tabular-nums'
                     />
                 </FormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

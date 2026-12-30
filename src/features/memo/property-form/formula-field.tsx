@@ -22,6 +22,7 @@ import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { useDebounce } from '@shared/hooks/use-debounce'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type FormulaFieldProps = {
     source: MemoSource
@@ -135,7 +136,7 @@ export const FormulaField: FC<FormulaFieldProps> = ({ source, propertyId, expres
                     />
                 </FormField>
             )}
-            <div className='flex max-h-52 flex-col gap-3 overflow-y-auto border border-border bg-muted/35 p-3'>
+            <ScrollFrame className='max-h-52 border border-border bg-muted/35' contentClassName='flex flex-col gap-3 p-3'>
                 <section aria-label={t('database.properties')} className='flex flex-wrap gap-1.5'>
                     {properties
                         .filter(({ name }) => isShown(name))
@@ -164,7 +165,7 @@ export const FormulaField: FC<FormulaFieldProps> = ({ source, propertyId, expres
                         </section>
                     )
                 })}
-            </div>
+            </ScrollFrame>
         </div>
     )
 }

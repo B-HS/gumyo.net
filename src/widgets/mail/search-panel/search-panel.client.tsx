@@ -1,10 +1,9 @@
 'use client'
 
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { useVirtualizer } from '@tanstack/react-virtual'
 import { Mail, Paperclip, Search, Star, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState, type FC } from 'react'
+import { useRef, useState, type FC } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
 import { ToggleGroup, ToggleGroupItem } from '@sharpening/core/components/toggle-group'
 import { cn } from '@sharpening/core/lib/cn'
@@ -25,10 +24,8 @@ import type { MailboxSearchParams } from '@entities/mailbox/mailbox.type'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { EmptyState } from '@shared/ui/empty-state'
+import { MessageVirtualList } from '@widgets/mail/message-list/message-virtual-list'
 
-const LIST_ITEM_ESTIMATED_HEIGHT = 77
-const LIST_OVERSCAN = 8
-const NEXT_PAGE_SKELETON_COUNT = 3
 const SEARCH_SKELETON_COUNT = 20
 const PANEL_FILL_CLASS = 'min-h-0 flex-1 overflow-hidden'
 const LOCAL_DAY_START_TIME = 'T00:00:00'
@@ -90,15 +87,6 @@ export const SearchPanel: FC<SearchPanelProps> = ({ accountId, onSelectMessage, 
     const messages = data?.pages.flatMap((page) => page.data) ?? []
     const totalResults = data?.pages[0]?.pagination.total ?? 0
 
-    const virtualizer = useVirtualizer({
-        count: messages.length,
-        getScrollElement: () => scrollRef.current,
-        estimateSize: () => LIST_ITEM_ESTIMATED_HEIGHT,
-        overscan: LIST_OVERSCAN,
-        getItemKey: (index) => messages[index].id,
-    })
-    const virtualItems = virtualizer.getVirtualItems()
-
     const filterToggles = [
         { key: 'hasAttachment', isActive: !!parsed.hasAttachment, icon: Paperclip, label: t('search.filterHasAttachment') },
         { key: 'isUnread', isActive: parsed.isRead === false, icon: Mail, label: t('search.filterUnread') },
@@ -156,14 +144,6 @@ export const SearchPanel: FC<SearchPanelProps> = ({ accountId, onSelectMessage, 
         changeQuery(checked ? { ...parsed, includeJunk: true } : removeOperator(parsed, 'includeJunk'))
     }
 
-    useEffect(() => {
-        const lastItem = virtualItems[virtualItems.length - 1]
-        if (!lastItem) return
-        if (lastItem.index >= messages.length - 1 && hasNextPage && !isFetchingNextPage && !isFetchNextPageError) {
-            fetchNextPage()
-        }
-    }, [virtualItems, messages.length, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage])
-
     const renderContent = () => {
         if (!hasCriteria) {
             return <EmptyState icon={<Search />} title={t('search.startTitle')} description={t('search.startHint')} className={EMPTY_CLASS} />
@@ -185,32 +165,24 @@ export const SearchPanel: FC<SearchPanelProps> = ({ accountId, onSelectMessage, 
                 <div className='flex h-8 shrink-0 items-center border-b border-border bg-background px-3 text-2xs text-muted-foreground tabular-nums'>
                     {t('search.resultsCount', { count: totalResults })}
                 </div>
-                <div ref={scrollRef} className='relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain'>
-                    <div className='relative w-full' style={{ height: virtualizer.getTotalSize() }}>
-                        {virtualItems.map((virtualItem) => {
-                            const message = messages[virtualItem.index]
-                            return (
-                                <div
-                                    key={virtualItem.key}
-                                    data-index={virtualItem.index}
-                                    ref={virtualizer.measureElement}
-                                    className='absolute inset-s-0 top-0 w-full'
-                                    style={{ transform: `translateY(${virtualItem.start}px)` }}>
-                                    <MessageRow
-                                        message={message}
-                                        isSelected={selectedMessageId === message.id}
-                                        onSelect={onSelectMessage}
-                                        onStar={handleStar}
-                                        highlightQuery={parsed.q}
-                                        isLastRow={virtualItem.index === messages.length - 1 && !hasNextPage}
-                                    />
-                                </div>
-                            )
-                        })}
-                    </div>
-                    {isFetchingNextPage && !isFetchNextPageError && <MessageRowSkeleton count={NEXT_PAGE_SKELETON_COUNT} />}
-                    {isFetchNextPageError && <MailLoadError onRetry={() => fetchNextPage()} isRetrying={isFetchingNextPage} />}
-                </div>
+                <MessageVirtualList
+                    scrollRef={scrollRef}
+                    messages={messages}
+                    hasNextPage={hasNextPage}
+                    isFetchingNextPage={isFetchingNextPage}
+                    isFetchNextPageError={isFetchNextPageError}
+                    onNextPage={fetchNextPage}
+                    renderRow={(message, { isLastRow }) => (
+                        <MessageRow
+                            message={message}
+                            isSelected={selectedMessageId === message.id}
+                            onSelect={onSelectMessage}
+                            onStar={handleStar}
+                            highlightQuery={parsed.q}
+                            isLastRow={isLastRow}
+                        />
+                    )}
+                />
             </>
         )
     }

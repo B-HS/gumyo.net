@@ -25,7 +25,7 @@ export const SyncBlobPanel: FC<SyncBlobPanelProps> = ({ playerId }) => {
     const [selectedKey, setSelectedKey] = useState<string | null>(null)
 
     const t = useTranslations('settings.syncBlobPanel')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const { data: keys, isError, isFetching, refetch } = useQuery(settingKeysQueryOptions())
     const closeButtonRef = useFocusHandoff(() => () => viewButtonRef.current)
 
@@ -64,7 +64,7 @@ export const SyncBlobPanel: FC<SyncBlobPanelProps> = ({ playerId }) => {
 
         return (
             <DataTable
-                label={keys ? t('caption') : tShared('loading')}
+                label={keys ? t('caption') : tUi('loading')}
                 columns={columns}
                 rows={keys}
                 getRowKey={({ key }) => key}

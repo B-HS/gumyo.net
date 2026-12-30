@@ -12,6 +12,7 @@ import {
     AlertDialogTrigger,
 } from '@sharpening/core/components/alert-dialog'
 import { BusyButton } from '@shared/ui/busy-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type ConfirmDialogProps = {
     title: string
@@ -83,7 +84,7 @@ export const ConfirmDialog: FC<ConfirmDialogProps> = ({
                     <AlertDialogTitle>{title}</AlertDialogTitle>
                     <AlertDialogDescription>{description}</AlertDialogDescription>
                 </AlertDialogHeader>
-                {children ? <div className='min-h-0 overflow-y-auto p-4'>{children}</div> : null}
+                {children ? <ScrollFrame contentClassName='p-4'>{children}</ScrollFrame> : null}
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={isPending}>{cancelLabel}</AlertDialogCancel>
                     <BusyButton

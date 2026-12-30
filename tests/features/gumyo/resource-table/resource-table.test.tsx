@@ -118,8 +118,8 @@ test('고른 행 가운데 목록에서 빠진 것은 선택에서도 빠진다'
     const getState = (name: string) => screen.getByRole('checkbox', { name }).getAttribute('aria-checked')
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'a@example.test 고르기' }))
-    expect(getState('이 쪽의 모든 항목 고르기')).toBe('mixed')
-    fireEvent.click(screen.getByRole('checkbox', { name: '이 쪽의 모든 항목 고르기' }))
+    expect(getState('이 페이지의 모든 항목 고르기')).toBe('mixed')
+    fireEvent.click(screen.getByRole('checkbox', { name: '이 페이지의 모든 항목 고르기' }))
     expect(screen.getByRole('status').textContent).toBe('u1,u2')
 
     rerender(<SelectableTable rows={USERS.slice(1)} />)

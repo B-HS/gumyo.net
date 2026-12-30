@@ -8,10 +8,8 @@ const PRIVACY_MESSAGE_COUNT = 122
 const ENVIRONMENT_NAME = /\b[A-Z][A-Z0-9]*_[A-Z0-9_]+\b/
 
 const RAW_VARIABLES = [
-    ['navigation.themeAction', ['{current}', '{next}']],
     ['navigation.languageCurrent', ['{current}']],
     ['navigation.accountMenu', ['{name}']],
-    ['board.paginationPage', ['{page}']],
     ['board.commentTooLong', ['{max}']],
     ['board.titleTooLong', ['{max}']],
     ['board.editorImageAltHint', ['{max}']],
