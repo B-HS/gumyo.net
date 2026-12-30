@@ -217,6 +217,7 @@ describe('기본 템플릿', () => {
             const row = hub.listRows('rows').find(({ title, isTemplate }) => title === '버그' && !isTemplate)
             expect(row?.values).toEqual({ cost: { number: 300 }, state: { status: 'doing' } })
         }, PATIENCE)
+        await waitFor(() => expect(new URLSearchParams(window.location.search).get('row')).not.toBeNull(), PATIENCE)
     })
 })
 

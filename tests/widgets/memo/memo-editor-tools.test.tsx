@@ -386,5 +386,5 @@ test('손잡이 메뉴에서 고른 블록을 다른 메모로 옮긴다', async
         () => expect(moves).toEqual([['/api/memo/pages/plan/blocks/move', { blockIds: ['id-가', 'id-나'], pageId: 'release', position: 'end' }]]),
         PATIENCE,
     )
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: '블록 옮기기' })).toBeNull(), PATIENCE)
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '블록 옮기기' }) === null).toBe(true), PATIENCE)
 })
