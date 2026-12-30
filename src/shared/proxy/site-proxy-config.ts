@@ -143,8 +143,8 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                     connect: [
                         ...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]),
                         SIGNED_FILE_HOST,
-                        ...LOCAL_MODEL_HOSTS,
                         EXCHANGE_RATE_ORIGIN,
+                        ...LOCAL_MODEL_HOSTS,
                         ...getPlaceSearchOrigins(),
                     ],
                     font: [],
