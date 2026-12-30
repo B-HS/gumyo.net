@@ -6,6 +6,7 @@ import type { PublicNode } from '@entities/memo/publication/public-page.schema'
 import { getFrameStyle, type PictureAlign, readAlign, readWidth } from '@features/memo/attachment/picture-size'
 import { createBlockAttributes, createColumnStyle } from '@entities/memo/body/body-style'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
+import { isInkOnly } from '@features/memo/drawing/is-ink-only'
 import type { PublicHeading } from '@features/memo/public-body/list-headings'
 import { PublicInline } from '@features/memo/public-body/public-inline'
 import { readNumber, readPlainText, readText } from '@features/memo/public-body/read-attributes'
@@ -88,7 +89,7 @@ const Picture: FC<BlockProps> = ({ node, slug, labels }) => {
         if (isDrawing)
             return (
                 <span style={getFrameStyle(null, size)} className='relative block max-w-full border border-border'>
-                    <Image src={src} alt={name} fill unoptimized className='memo-drawing object-contain' />
+                    <Image src={src} alt={name} fill unoptimized className={cn('object-contain', isInkOnly(size?.width) && 'memo-drawing')} />
                 </span>
             )
         return (

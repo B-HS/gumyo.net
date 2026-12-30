@@ -65,7 +65,9 @@ export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) 
             {openKind === 'drawing' ? (
                 <DrawingDialog
                     drawing={null}
-                    onSave={async (files) => void insertBlocks(editor, [{ type: 'drawing', attrs: await save(editor, files) }])}
+                    onSave={async (drawing, pictures) =>
+                        void insertBlocks(editor, [{ type: 'drawing', attrs: await save(editor, drawing, pictures) }])
+                    }
                     onOpenChange={handleOpenChange}
                 />
             ) : null}

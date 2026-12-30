@@ -432,6 +432,10 @@
         outline-offset: 1px;
     }
 
+    .memo-crop {
+        box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
+    }
+
     @media screen {
         :is(html[data-theme='dark'], .dark) :is(.memo-drawing, .memo-drawing-ink) {
             filter: invert(0.92) hue-rotate(180deg);
