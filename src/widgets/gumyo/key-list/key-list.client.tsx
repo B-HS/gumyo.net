@@ -43,7 +43,7 @@ import {
     toWeatherKeyRow,
     toWidgetRow,
 } from '@widgets/gumyo/key-list/key-row'
-import { KeyWidgetSwitch } from '@widgets/gumyo/key-list/key-widget-switch.client'
+import { SpotifyWidgetSwitch } from '@features/gumyo/widget-switch/spotify-widget-switch.client'
 
 type KeyListProps = { query: KeyListQuery }
 
@@ -194,7 +194,9 @@ export const KeyList: FC<KeyListProps> = ({ query }) => {
             key: 'active',
             label: '사용',
             render: (row) =>
-                row.isActive === null ? null : <KeyWidgetSwitch widgetId={row.credentialId} widgetName={getKeyName(row)} isActive={row.isActive} />,
+                row.isActive === null ? null : (
+                    <SpotifyWidgetSwitch scope='own' widgetId={row.credentialId} widgetName={getKeyName(row)} isActive={row.isActive} />
+                ),
         },
         {
             key: 'revoke',

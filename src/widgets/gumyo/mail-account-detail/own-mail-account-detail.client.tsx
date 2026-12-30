@@ -10,15 +10,11 @@ import {
     ownMailAccountQueryOptions,
     useTestMailAccount,
 } from '@entities/gumyo/mail-account/mail-account.query'
-import {
-    isRemoteMailFolder,
-    MAIL_ERROR_MESSAGE,
-    type OwnMailAccount,
-    type OwnMailAccountDetail as Account,
-} from '@entities/gumyo/mail-account/mail-account.schema'
+import { isRemoteMailFolder, type OwnMailAccount, type OwnMailAccountDetail as Account } from '@entities/gumyo/mail-account/mail-account.schema'
 import { ownMailSyncLogListQueryOptions, useSyncMail } from '@entities/gumyo/mail-sync/mail-sync.query'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { createGmailConnectUrl } from '@features/gumyo/mail-account/mail-account-url'
+import { MAIL_CONNECT_ERROR_MESSAGE } from '@features/gumyo/mail-account/mail-connect-error.constant'
 import { MailTestResult } from '@features/gumyo/mail-account/mail-test-result'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
@@ -49,12 +45,7 @@ const WHOLE_LIST_SEARCH = 'page=1'
 const WHOLE_LIST_SCHEMA = z.object({})
 const CONNECT_RESULT = {
     successMessage: '메일 계정을 다시 연결했습니다.',
-    errorMessageByCode: {
-        ...MAIL_ERROR_MESSAGE,
-        MAIL_OAUTH_STATE_INVALID: '연결 요청이 만료됐습니다.',
-        MAIL_OAUTH_EXCHANGE_FAILED: 'Google 이 연결을 거절했습니다.',
-        MAIL_OAUTH_ACCOUNT_TAKEN: '이미 다른 사용자가 연결한 메일 계정입니다.',
-    },
+    errorMessageByCode: MAIL_CONNECT_ERROR_MESSAGE,
 } as const
 
 const createServerText = (host: string, port: number, isEncrypted: boolean) => `${host}:${port}${isEncrypted ? '' : ' (TLS 끔)'}`
