@@ -5,9 +5,11 @@ import {
     AlignLeft,
     AlignRight,
     Captions,
+    Crop,
     Download,
     Ellipsis,
     Image as ImageIcon,
+    Images,
     type LucideIcon,
     Maximize2,
     PencilLine,
@@ -16,6 +18,7 @@ import {
     Video,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { type FC, type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -24,7 +27,9 @@ import type { AttachmentBlockProps } from '@features/memo/attachment/attachment-
 import { CaptionField } from '@features/memo/attachment/caption-field'
 import { FileNote } from '@features/memo/attachment/file-note'
 import { getDraggedWidth, getFrameStyle, PICTURE_WIDTHS, type PictureAlign, readAlign, readWidth } from '@features/memo/attachment/picture-size'
+import { countPictures, resizePictures } from '@features/memo/attachment/resize-pictures'
 import { useFileActions } from '@features/memo/attachment/use-file-actions'
+import { isInkOnly } from '@features/memo/drawing/is-ink-only'
 import { useMemoFile } from '@features/memo/memo-store/use-memo-file'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { useHasBeenSeen } from '@shared/hooks/use-has-been-seen'
@@ -37,6 +42,8 @@ type PictureBlockProps = AttachmentBlockProps & {
     /** Opens a drawing to go on with it. */
     onDraw?: () => void
 }
+
+const PictureEditor = dynamic(() => import('@features/memo/picture-edit/picture-editor').then((module) => module.PictureEditor))
 
 const ALIGN_ICONS: Record<PictureAlign, LucideIcon> = { left: AlignLeft, center: AlignCenter, right: AlignRight }
 const ALIGNS: readonly PictureAlign[] = ['left', 'center', 'right']
@@ -54,6 +61,7 @@ export const PictureBlock: FC<PictureBlockProps> = ({ kind, fileId, attributes, 
     const [draggedWidth, setDraggedWidth] = useState<number | null>(null)
     const [isViewing, setIsViewing] = useState(false)
     const [isCaptionOpen, setIsCaptionOpen] = useState(false)
+    const [editing, setEditing] = useState<'crop' | 'draw' | null>(null)
     const [hasAskedAgain, setHasAskedAgain] = useState(false)
 
     const t = useTranslations('memo')
@@ -71,6 +79,8 @@ export const PictureBlock: FC<PictureBlockProps> = ({ kind, fileId, attributes, 
     const isShown = file.url !== null
     const Icon = kind === 'video' ? Video : ImageIcon
     const canResize = isEditable && kind !== 'drawing' && isShown
+
+    const canEdit = isEditable && kind === 'image' && isShown
 
     const change = (changes: Record<string, unknown>) => updateAttributes(changes)
 
@@ -108,6 +118,12 @@ export const PictureBlock: FC<PictureBlockProps> = ({ kind, fileId, attributes, 
     const items = [
         ...(kind === 'video' || !isShown ? [] : [{ key: 'view', label: t('fileView'), icon: <Maximize2 />, onSelect: () => setIsViewing(true) }]),
         ...(isEditable && onDraw !== undefined ? [{ key: 'draw', label: t('drawingContinue'), icon: <PencilLine />, onSelect: onDraw }] : []),
+        ...(canEdit
+            ? [
+                  { key: 'crop', label: t('pictureCrop'), icon: <Crop />, onSelect: () => setEditing('crop') },
+                  { key: 'draw', label: t('pictureDraw'), icon: <PencilLine />, onSelect: () => setEditing('draw') },
+              ]
+            : []),
         ...(isEditable && kind !== 'drawing'
             ? [
                   { key: 'caption', label: t('fileCaptionWrite'), icon: <Captions />, onSelect: () => setIsCaptionOpen(true) },
@@ -117,6 +133,16 @@ export const PictureBlock: FC<PictureBlockProps> = ({ kind, fileId, attributes, 
                       icon: <Scaling />,
                       onSelect: () => change({ width: share }),
                   })),
+                  ...(countPictures(editor) > 1
+                      ? [
+                            {
+                                key: 'width-all',
+                                label: t('pictureWidthAll', { percent: Math.round((width ?? 1) * FULL_PERCENT) }),
+                                icon: <Images />,
+                                onSelect: () => resizePictures(editor, width ?? 1),
+                            },
+                        ]
+                      : []),
                   ...ALIGNS.map((value) => {
                       const AlignIcon = ALIGN_ICONS[value]
                       return { key: value, label: t(`pictureAlign.${value}`), icon: <AlignIcon />, onSelect: () => change({ align: value }) }
@@ -163,7 +189,7 @@ export const PictureBlock: FC<PictureBlockProps> = ({ kind, fileId, attributes, 
                     draggable={false}
                     onLoad={() => setHasAskedAgain(false)}
                     onError={handleFailure}
-                    className={cn('object-contain', kind === 'drawing' && 'memo-drawing')}
+                    className={cn('object-contain', kind === 'drawing' && isInkOnly(attributes.width) && 'memo-drawing')}
                 />
             </button>
         )
@@ -225,6 +251,16 @@ export const PictureBlock: FC<PictureBlockProps> = ({ kind, fileId, attributes, 
                 }}
                 onLeave={() => editor.commands.focus()}
             />
+            {editing === null ? null : (
+                <PictureEditor
+                    editor={editor}
+                    fileId={fileId}
+                    name={file.info?.name ?? name}
+                    way={editing}
+                    onChange={(next) => change({ fileId: next })}
+                    onOpenChange={() => setEditing(null)}
+                />
+            )}
             {file.url !== null && isViewing ? (
                 <ImageViewer
                     images={[{ id: fileId, url: file.url, alt: name, caption: name }]}
