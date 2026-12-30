@@ -2405,7 +2405,7 @@
             },
             "blog": "블로그 초안으로 보내기",
             "blogHint": "블로그에 초안으로만 들어갑니다. 공개는 블로그에서 직접 합니다.",
-            "blogLeftOut": "첨부와 그림, 댓글, 다른 메모로 가는 링크는 빠집니다. 블로그의 그림은 블로그에서 올려 주세요.",
+            "blogLeftOut": "댓글과 다른 메모로 가는 링크는 빠집니다. 그림과 첨부는 함께 갑니다.",
             "blogWay": "어디에 넣을지",
             "blogAgain": "전에 보낸 글에 다시 넣기: {title}",
             "blogNew": "새 초안 만들기",
@@ -2417,6 +2417,11 @@
             "blogScheduled": "예약한 글은 바꾸지 않습니다. 블로그에서 예약을 풀거나 새 초안을 만드세요.",
             "blogSent": "블로그 초안으로 보냈습니다.",
             "blogMissing": "첨부와 그림 {count}개는 빠졌습니다.",
+            "blogMissingReason": {
+                "noContent": "올리기가 끝나지 않음",
+                "tooLarge": "너무 큼",
+                "unreadable": "읽지 못함"
+            },
             "blogRefused": "이 메모는 블로그로 보낼 수 없습니다.",
             "blogFailed": "블로그로 보내지 못했습니다. 연결을 확인하고 다시 해 보세요.",
             "eventSearch": "일정 찾기",
