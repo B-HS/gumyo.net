@@ -181,7 +181,8 @@
             "columns5": "5段",
             "tabs": "タブ",
             "tableOfContents": "目次",
-            "breadcrumb": "パンくずリスト"
+            "breadcrumb": "パンくずリスト",
+            "childPage": "下位のメモ"
         },
         "blockStyle": "文字のスタイル",
         "blockUnsupported": "まだ表示できない内容です",
@@ -1254,7 +1255,13 @@
             "mergeOrSplit": "セルの結合と分割",
             "rowAfter": "下に行を挿入",
             "rowBefore": "上に行を挿入",
-            "headerColumn": "見出し列を切り替え"
+            "headerColumn": "見出し列を切り替え",
+            "rowUp": "行を上へ",
+            "rowDown": "行を下へ",
+            "columnLeft": "列を左へ",
+            "columnRight": "列を右へ",
+            "toText": "テキストに変える",
+            "fromText": "選んだ行を表にする"
         },
         "tagCreate": "タグ #{name} を作る",
         "tagEmptyDescription": "本文に #タグ と書くとここに集まります。",
@@ -2438,6 +2445,76 @@
             "contentsEmpty": "見出しを書くとここに集まります。"
         },
         "settingsSortChecked": "チェックした項目を下へ",
-        "settingsSortCheckedHint": "チェックするとそのリストの一番下へ移ります。"
+        "settingsSortCheckedHint": "チェックするとそのリストの一番下へ移ります。",
+        "mention": {
+            "title": "人、日付、メモ",
+            "memos": "メモ",
+            "newMemo": "新しいメモ「{title}」",
+            "days": "日付",
+            "today": "今日",
+            "tomorrow": "明日",
+            "yesterday": "昨日"
+        },
+        "backlink": {
+            "title": "このメモへのリンク",
+            "none": "まだありません。ほかのメモで [[ と入力するとこのメモを呼び出せます。",
+            "failed": "読み込めませんでした。"
+        },
+        "blockLink": {
+            "copy": "ブロックのリンクをコピー",
+            "copied": "ブロックのリンクをコピーしました。",
+            "failed": "コピーできませんでした。"
+        },
+        "address": {
+            "title": "貼り付けたアドレスの表示",
+            "link": "そのまま",
+            "named": "タイトルに変える",
+            "bookmark": "ブックマーク",
+            "memo": "メモの名前に変える"
+        },
+        "find": {
+            "open": "メモ内を検索",
+            "words": "検索する言葉",
+            "next": "次へ",
+            "previous": "前へ",
+            "count": "{count}件中{index}件目",
+            "none": "なし",
+            "replaceOpen": "置換を開く",
+            "replacement": "置き換える言葉",
+            "replace": "置換",
+            "replaceAll": "すべて置換",
+            "replaced": "{count}か所を置き換えました。",
+            "case": "大文字と小文字を区別",
+            "close": "検索を閉じる"
+        },
+        "detected": {
+            "title": "日付と電話番号",
+            "date": "日付に変える",
+            "event": "予定を作成",
+            "call": "電話をかける",
+            "copy": "番号をコピー",
+            "copied": "番号をコピーしました。"
+        },
+        "settingsTags": "スペースでタグに変える",
+        "settingsTagsHint": "#の後の言葉は、スペースを入れるとタグになります。オフでも # の後の一覧から選べます。",
+        "settingsShortcuts": "本文のショートカット",
+        "settingsShortcutsHint": "Notion を選ぶと、Cmd(Ctrl) Option(Alt) と数字で種類を変えます。",
+        "shortcutSet": {
+            "notes": "メモ(macOS)",
+            "notion": "Notion"
+        },
+        "moveBlocks": {
+            "open": "別のメモに移動",
+            "title": "ブロックを移動",
+            "description": "{count}個のブロックを選んだメモの最後に移動します。",
+            "done": "「{name}」に移動しました。",
+            "show": "表示",
+            "failed": "移動できませんでした。接続を確認して、もう一度お試しください。",
+            "tooMany": "一度に移動できるのは{count}個までです。"
+        },
+        "tableGrip": {
+            "row": "行のハンドル",
+            "column": "列のハンドル"
+        }
     }
 }

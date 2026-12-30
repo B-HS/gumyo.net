@@ -8,7 +8,7 @@ import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { BodyDate } from '@features/memo/reminder/body-date'
-import { createPageHref } from '@shared/memo/lib/memo-route'
+import { createBlockHref } from '@shared/memo/lib/memo-route'
 
 const CODE_CLASS = 'font-mono text-xs'
 
@@ -27,7 +27,9 @@ export const BodyInline: FC<NodeViewProps> = (props) => {
                 {page === undefined ? (
                     <span className='text-muted-foreground'>{t('memoUnknownTitle')}</span>
                 ) : (
-                    <MemoLink href={createPageHref(page.id, { type: 'all' })} className='underline decoration-border underline-offset-4'>
+                    <MemoLink
+                        href={createBlockHref(page.id, typeof attrs.blockId === 'string' ? attrs.blockId : null)}
+                        className='underline decoration-border underline-offset-4'>
                         {getName(page)}
                     </MemoLink>
                 )}

@@ -100,3 +100,13 @@ export const createFoldAll = ({ tr, doc, selection }: EditorState, isFolded: boo
     if (cover !== undefined) tr.setSelection(TextSelection.create(doc, doc.resolve(0).posAtIndex(cover.index + 1) - 1))
     return changeFolds(tr, (foldedIds) => foldedIds.union(ids))
 }
+
+/** Opens the headings that hide a place. */
+export const unfoldAt = (tr: Transaction, pos: number) => {
+    const { doc } = tr
+    const index = doc.resolve(pos).index(0)
+    const covers = new Set(
+        listFoldable(doc).flatMap((heading) => (heading.index < index && findSection(doc, heading.index).end > index ? [heading.id] : [])),
+    )
+    return covers.size === 0 ? tr : changeFolds(tr, (foldedIds) => foldedIds.difference(covers))
+}
