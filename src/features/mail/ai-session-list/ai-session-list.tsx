@@ -18,7 +18,6 @@ import { Button } from '@sharpening/core/components/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import { Empty } from '@sharpening/core/components/empty'
 import { Input } from '@sharpening/core/components/input'
-import { ScrollArea } from '@sharpening/core/components/scroll-area'
 import { Skeleton } from '@sharpening/core/components/skeleton'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
@@ -26,6 +25,7 @@ import type { AiSession } from '@entities/ai/ai.type'
 import { isConfirmEnter } from '@shared/lib/keyboard'
 import { formatRelativeTime } from '@shared/mail/lib/format-date'
 import { LoadingRegion } from '@shared/ui/loading-region'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
@@ -111,7 +111,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
 
     return (
         <>
-            <ScrollArea className='min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!'>
+            <ScrollFrame className='flex-1'>
                 <ul>
                     {sessions.map((session) => {
                         const isCurrent = session.id === currentSessionId
@@ -170,7 +170,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
                         )
                     })}
                 </ul>
-            </ScrollArea>
+            </ScrollFrame>
             <AlertDialog open={deletingId !== null} onOpenChange={(open) => !open && setDeletingId(null)}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
