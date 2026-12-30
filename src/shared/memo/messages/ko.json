@@ -1655,11 +1655,12 @@
             "everything": "모든 메모",
             "folderName": "가져온 메모",
             "choose": "파일 고르기",
-            "types": "ZIP, Markdown, 텍스트, HTML, Evernote, CSV",
+            "types": "ZIP, Word, PDF, Markdown, 텍스트, HTML, Evernote, CSV",
             "drop": "여기에 놓으면 가져올 파일이 됩니다",
             "chosen": "고른 파일",
             "source": {
                 "files": "여러 메모는 폴더째 ZIP으로 묶어 한 번에 가져옵니다.",
+                "documents": "Word와 PDF는 파일 하나가 메모 하나가 됩니다. PDF는 원래 파일도 함께 붙입니다.",
                 "notion": "Notion은 \"Markdown 및 CSV\"로 내보낸 ZIP을 풀지 않고 고릅니다.",
                 "evernote": "Evernote는 노트북을 .enex 파일로 내보내 고릅니다."
             },

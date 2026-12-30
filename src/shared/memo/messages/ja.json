@@ -1655,11 +1655,12 @@
             "everything": "すべてのメモ",
             "folderName": "取り込んだメモ",
             "choose": "ファイルを選択",
-            "types": "ZIP、Markdown、テキスト、HTML、Evernote、CSV",
+            "types": "ZIP、Word、PDF、Markdown、テキスト、HTML、Evernote、CSV",
             "drop": "ここに置くと取り込むファイルになります",
             "chosen": "選択したファイル",
             "source": {
                 "files": "複数のメモはフォルダーごと ZIP にまとめると一度に取り込めます。",
+                "documents": "WordとPDFはファイル1つがメモ1つになります。PDFは元のファイルも添付します。",
                 "notion": "Notion は「マークダウンと CSV」で書き出した ZIP を展開せずに選びます。",
                 "evernote": "Evernote はノートブックを .enex ファイルで書き出して選びます。"
             },

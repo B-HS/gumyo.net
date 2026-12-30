@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
-import type { OpenedPdf } from '@features/memo/pdf/open-pdf'
+import type { OpenedPdf } from '@entities/memo/file/open-pdf'
 import type { PdfPageDraft } from '@features/memo/pdf/pdf-pages'
 import { PdfPageView } from '@features/memo/pdf/pdf-page-view'
 

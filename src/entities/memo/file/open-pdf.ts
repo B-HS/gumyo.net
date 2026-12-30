@@ -4,6 +4,7 @@ import { PDF_ASSETS_PATH } from '@shared/memo/constants/offline'
 export type OpenedPdf = { document: PDFDocumentProxy; pageCount: number; close: () => void }
 
 const FULL_TURN = 360
+const CAN_FETCH_HERE = typeof document !== 'undefined'
 
 const shared: { worker: PDFWorker | null } = { worker: null }
 
@@ -18,15 +19,18 @@ const getWorker = (library: Awaited<ReturnType<typeof loadLibrary>>) => {
 /** Opens a PDF in a worker of its own. */
 export const openPdf = async (content: Uint8Array): Promise<OpenedPdf> => {
     const library = await loadLibrary()
+    const assetsUrl = CAN_FETCH_HERE ? PDF_ASSETS_PATH : `${globalThis.location.origin}${PDF_ASSETS_PATH}`
     const task = library.getDocument({
         /** The worker takes the bytes away, so it gets its own. */
         data: content.slice(),
         worker: getWorker(library),
-        cMapUrl: `${PDF_ASSETS_PATH}/cmaps/`,
+        cMapUrl: `${assetsUrl}/cmaps/`,
         cMapPacked: true,
-        standardFontDataUrl: `${PDF_ASSETS_PATH}/standard_fonts/`,
+        standardFontDataUrl: `${assetsUrl}/standard_fonts/`,
         /** The policy of the site does not let WebAssembly run. */
         useWasm: false,
+        /** The library needs a page to fetch for its worker, and an import runs without one. */
+        ...(CAN_FETCH_HERE ? {} : { useWorkerFetch: true }),
     })
     const document = await task.promise
     return { document, pageCount: document.numPages, close: () => void task.destroy() }

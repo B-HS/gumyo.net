@@ -1655,11 +1655,12 @@
             "everything": "All memos",
             "folderName": "Imported memos",
             "choose": "Choose files",
-            "types": "ZIP, Markdown, text, HTML, Evernote, CSV",
+            "types": "ZIP, Word, PDF, Markdown, text, HTML, Evernote, CSV",
             "drop": "Drop the files to import here",
             "chosen": "Chosen files",
             "source": {
                 "files": "Put many memos into one ZIP with their folders.",
+                "documents": "Each Word or PDF file becomes one memo. A PDF also comes along as a file.",
                 "notion": "From Notion, choose the ZIP of a \"Markdown & CSV\" export without unpacking it.",
                 "evernote": "From Evernote, export a notebook as an .enex file."
             },

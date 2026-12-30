@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { type FC, useEffect, useState } from 'react'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
-import { getPageSize, openPdf, type OpenedPdf } from '@features/memo/pdf/open-pdf'
+import { getPageSize, openPdf, type OpenedPdf } from '@entities/memo/file/open-pdf'
 import { PdfPageView } from '@features/memo/pdf/pdf-page-view'
 import { LoadingRegion } from '@shared/ui/loading-region'
 

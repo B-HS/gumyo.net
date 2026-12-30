@@ -25,8 +25,11 @@ import type {
 import { matchRows, readRowText } from '@entities/memo/transfer/match-rows'
 import { type ArchiveFile, openArchive } from '@entities/memo/transfer/open-archive'
 import { getContentType, isPictureType } from '@entities/memo/transfer/content-type'
+import { openDocx } from '@entities/memo/transfer/open-docx'
+import { readDocx } from '@entities/memo/transfer/read-docx'
 import { type EnexNote, hashEnexFile, readEnex } from '@entities/memo/transfer/read-enex'
 import { findElement, hasHtmlClass, parseHtml, readHtml, readHtmlText } from '@entities/memo/transfer/read-html'
+import { readPdf } from '@entities/memo/transfer/read-pdf'
 import { addTags, moveMarkdown, readMarkdownFacts, writePlainText } from '@entities/memo/transfer/read-markdown'
 import { FILE_ADDRESS, PAGE_ADDRESS, writeMarkdown } from '@entities/memo/transfer/write-markdown'
 
@@ -40,8 +43,13 @@ const KIND_OF = new Map([
     ['htm', 'html'],
     ['enex', 'enex'],
     ['csv', 'table'],
+    ['docx', 'docx'],
+    ['pdf', 'pdf'],
 ])
-const PAGE_KINDS: readonly string[] = ['markdown', 'text', 'html']
+const PAGE_KINDS: readonly string[] = ['markdown', 'text', 'html', 'docx', 'pdf']
+/** Beside texts in an archive, these belong to the texts. */
+const DOCUMENT_KINDS: readonly string[] = ['docx', 'pdf']
+const TEXT_MAX_LENGTH = 300_000
 /** Notion writes a table twice: as a view shows it, and with all rows. */
 const ALL_ROWS = /_all\.csv$/i
 /** Behind the title of another page, Notion writes where its file is. */
@@ -92,7 +100,11 @@ const dropEmptyLines = (table: CsvTable): CsvTable => ({
 /** Decides what becomes of the files that somebody has chosen, without sending anything. */
 export const planImport = async ({ files: chosen, seed, parentId, memoParentId, name }: Omit<ImportJob, 'progress'>): Promise<ImportPlan> => {
     const archive = await openArchive(chosen)
-    const shared = dropSharedFolder(archive.files.map((file) => ({ ...file, kind: getKind(file.path) })))
+    const opened = archive.files.map((file) => ({ ...file, kind: getKind(file.path) }))
+    const hasPackedTexts = opened.some(({ isPacked, kind }) => isPacked && kind !== 'file' && !DOCUMENT_KINDS.includes(kind))
+    const shared = dropSharedFolder(
+        opened.map((entry) => (hasPackedTexts && entry.isPacked && DOCUMENT_KINDS.includes(entry.kind) ? { ...entry, kind: 'file' } : entry)),
+    )
     const twice = new Set(shared.entries.filter(({ path }) => ALL_ROWS.test(path)).map(({ path }) => path.replace(ALL_ROWS, '.csv')))
     const entries = shared.entries.filter(({ path }) => !twice.has(path))
     const left: ImportLeft[] = [...archive.left]
@@ -169,7 +181,46 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
         return createText(entry, mover, { title: title || null, markdown: writeMarkdown(isTitleTwice ? rest : nodes) })
     }
 
+    const readDocxPage = async (entry: Entry, lost: ReadonlySet<string>) => {
+        const { parts, folderPath, pictures } = await openDocx(await entry.read())
+        const fileIds = new Set<string>()
+        const getPicture = (target: string) => {
+            const path = target.startsWith('/') ? target.slice(1) : joinPath(folderPath, target)
+            const read = pictures.get(path)
+            const type = getContentType(path)
+            const id = ids.create(`${entry.path}#${path}`)
+            if (read === undefined || !isPictureType(type) || lost.has(id)) return null
+            files.set(id, { id, name: getFileName(path), path: `${entry.path}/${getFileName(path)}`, type, read })
+            fileIds.add(id)
+            return `${FILE_ADDRESS}${id}`
+        }
+        const { title, nodes, createdAt, updatedAt } = readDocx(parts, { getPicture })
+        const text = createText(entry, createMover(entry.path, lost), { title, markdown: writeMarkdown(nodes), createdAt, updatedAt })
+        return { ...text, fileIds: [...fileIds] }
+    }
+
+    /** The file itself comes along, because its text is only a guess and a scanned one has none. */
+    const readPdfPage = async (entry: Entry, lost: ReadonlySet<string>) => {
+        const fileId = ids.create(`${entry.path}#file`)
+        const name = getFileName(entry.path)
+        const file: BodyNode = {
+            type: 'paragraph',
+            content: [{ type: 'text', text: name, marks: [{ type: 'link', href: `${FILE_ADDRESS}${fileId}` }] }],
+        }
+        files.set(fileId, { id: fileId, name, path: entry.path, type: getContentType(entry.path), read: entry.read })
+        const nodes = await entry
+            .read()
+            .then(readPdf)
+            .catch(() => [])
+        const isLost = lost.has(fileId)
+        const whole = writeMarkdown(isLost ? nodes : [file, ...nodes])
+        const markdown = whole.length > TEXT_MAX_LENGTH && !isLost ? writeMarkdown([file]) : whole
+        return { ...createText(entry, createMover(entry.path, lost), { title: null, markdown }), fileIds: isLost ? [] : [fileId] }
+    }
+
     const readPage = (entry: Entry) => async (lost: ReadonlySet<string>) => {
+        if (entry.kind === 'docx') return readDocxPage(entry, lost)
+        if (entry.kind === 'pdf') return readPdfPage(entry, lost)
         const file = await readText(entry)
         if (file === null) throw new TypeError('the file is no text')
         if (entry.kind === 'html') return readHtmlPage(entry, file, lost)
