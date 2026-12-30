@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
-import { useRef, useState, type FC } from 'react'
+import { useState, type FC } from 'react'
 import { Sidebar as SidebarFrame } from '@sharpening/core/components/sidebar'
 import { mailboxAccountsQueryOptions } from '@entities/mailbox/mailbox-account.query'
 import { useMailboxFolderMap } from '@entities/mailbox/mailbox-folder.query'
@@ -18,7 +18,7 @@ import { useSidebarCollapsed } from '@features/mail/sidebar-footer/use-sidebar-c
 import { SidebarSheet } from '@features/mail/sidebar-sheet/sidebar-sheet'
 import { useIsCompact } from '@shared/mail/hooks/use-is-compact'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
-import { ScrollThumb } from '@shared/mail/ui/scroll-thumb'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { useAccountReorder } from '@widgets/mail/account-reorder/use-account-reorder'
 
 const MIN_REORDERABLE_ACCOUNT_COUNT = 2
@@ -54,7 +54,6 @@ export const Sidebar: FC<SidebarProps> = ({
     selectedAccountId,
     onAccountSwitch,
 }) => {
-    const scrollRef = useRef<HTMLDivElement>(null)
     const [isReordering, setIsReordering] = useState(false)
     const [isMobileOpenState, setIsMobileOpenState] = useState(false)
     const [accountOpenState, setAccountOpenState] = useState<Record<number, boolean>>({})
@@ -221,12 +220,7 @@ export const Sidebar: FC<SidebarProps> = ({
                 brand={t('accounts')}
                 footer={renderFooter(isSidebarCollapsed)}
                 className='md:hidden lg:flex'>
-                <div className='relative min-h-0 flex-1'>
-                    <div ref={scrollRef} className='relative h-full overflow-x-hidden overflow-y-auto scrollbar-none'>
-                        {renderDesktopNav()}
-                    </div>
-                    <ScrollThumb containerRef={scrollRef} />
-                </div>
+                <ScrollFrame className='flex-1'>{renderDesktopNav()}</ScrollFrame>
             </SidebarFrame>
             <SidebarSheet open={isSheetOpen} onOpenChange={handleMobileOpenChange} footer={renderFooter(false)}>
                 {renderExpandedNav(() => handleMobileOpenChange(false))}

@@ -51,9 +51,8 @@ describe('AiMarkdown 의 글', () => {
 
     test('표는 가로로 스크롤하는 테두리 하나 안에 그리고 칸 안의 줄바꿈을 지킨다', () => {
         const container = renderMarkdown(TABLE)
-        const wrapper = container.querySelector('table')?.parentElement
-        expect(wrapper?.className).toContain('overflow-x-auto')
-        expect(wrapper?.className).toContain('border')
+        const viewport = container.querySelector('table')?.closest('.overflow-x-auto')
+        expect(viewport?.parentElement?.classList.contains('border')).toBe(true)
         expect(container.querySelectorAll('tbody td').length).toBe(2)
         expect(container.querySelectorAll('td br').length).toBe(1)
     })

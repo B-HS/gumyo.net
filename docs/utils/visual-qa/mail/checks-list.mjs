@@ -718,7 +718,7 @@ const CHECKS = {
                     }, SCROLLER(LIST))
                     await page.waitForTimeout(700)
                     const skeleton = await page.evaluate((target) => {
-                        const status = document.querySelector(`${target} .overflow-y-auto > [role=status]`)
+                        const status = document.querySelector(`${target} .overflow-y-auto > div > [role=status]`)
                         if (!status) return null
                         const rows = [...status.children].map((row) => row.getBoundingClientRect().height)
                         return { rows }
