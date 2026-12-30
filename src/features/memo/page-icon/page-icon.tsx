@@ -49,8 +49,8 @@ export const PageIcon: FC<PageIconProps> = ({ icon, fallback: Fallback, classNam
                 className={cn('block shrink-0 object-cover', className)}
             />
         )
-    const Symbol = icon !== null && isPageSymbol(icon.name) ? PAGE_SYMBOLS[icon.name] : Fallback
-    if (Symbol === undefined) return null
+    const PageSymbol = icon !== null && isPageSymbol(icon.name) ? PAGE_SYMBOLS[icon.name] : Fallback
+    if (PageSymbol === undefined) return null
     const color = icon?.type === 'symbol' && isPageSymbol(icon.name) ? icon.color : undefined
-    return <Symbol aria-hidden='true' className={cn('block shrink-0', className, color === undefined ? undefined : COLOR_CLASS[color])} />
+    return <PageSymbol aria-hidden='true' className={cn('block shrink-0', className, color === undefined ? undefined : COLOR_CLASS[color])} />
 }
