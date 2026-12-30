@@ -6,6 +6,7 @@ import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { CONNECT_APPS, CONNECT_TOOLS, type ConnectApp, getConnectUrl, TOKENS_HREF, writeSnippet } from '@features/memo/connect-guide/connect-snippet'
 import { CopyButton } from '@shared/ui/copy-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 const RIGHTS = ['read', 'write', 'delete'] as const
@@ -20,12 +21,14 @@ export const ConnectGuide: FC = () => {
 
     const renderCode = (code: string, name: string) => (
         <div className='flex flex-col border border-border bg-muted/30'>
-            <pre
+            <ScrollFrame
+                orientation='horizontal'
+                role='region'
                 tabIndex={0}
                 aria-label={name}
-                className='overflow-x-auto px-3 py-2.5 font-mono text-xs leading-5 outline-none focus-visible:ring-1 focus-visible:ring-ring'>
-                {code}
-            </pre>
+                viewportClassName='outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
+                <pre className='w-max min-w-full px-3 py-2.5 font-mono text-xs leading-5'>{code}</pre>
+            </ScrollFrame>
             <div className='flex justify-end border-t border-border p-1.5'>
                 <CopyButton text={code} label={t('connectGuide.copy')} aria-label={`${name}: ${t('connectGuide.copy')}`} messages={messages} />
             </div>

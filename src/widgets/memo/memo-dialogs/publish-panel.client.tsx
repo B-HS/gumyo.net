@@ -27,6 +27,7 @@ import { BusyButton } from '@shared/ui/busy-button'
 import { DateInput } from '@shared/ui/date-input'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
 import { PublishPreviewFields } from '@widgets/memo/memo-dialogs/publish-preview-fields.client'
@@ -142,7 +143,7 @@ export const PublishPanel: FC<{ page: MemoPage }> = ({ page }) => {
     }
 
     const renderSettings = () => (
-        <div className='flex min-h-0 flex-col overflow-y-auto'>
+        <ScrollFrame contentClassName='flex flex-col'>
             <div className={cn(ROW_CLASS, 'flex flex-col gap-2 py-4')}>
                 <FieldLabel htmlFor={`${id}-address`} className='leading-4'>
                     {t('publishAddress')}
@@ -267,7 +268,7 @@ export const PublishPanel: FC<{ page: MemoPage }> = ({ page }) => {
                 <PublishPreviewFields key={publication?.createdAt} page={page} preview={settings} onChange={change} className={ROW_CLASS} />
                 {renderEmbed()}
             </div>
-        </div>
+        </ScrollFrame>
     )
 
     const renderContent = () => {

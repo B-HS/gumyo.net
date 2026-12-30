@@ -73,7 +73,7 @@ export const DatabaseMap: FC<DatabaseMapProps> = ({ source, view, rows, openedRo
                     <ActionMenu
                         align='center'
                         linkComponent={MemoLink}
-                        contentClassName='max-h-72 overflow-y-auto'
+                        contentClassName='max-h-72'
                         trigger={
                             <button type='button' className={cn(PIN_CLASS, 'bg-foreground text-background hover:bg-foreground/85')}>
                                 <span className='truncate leading-normal tabular-nums'>{t('map.gathered', { count: pin.rows.length })}</span>

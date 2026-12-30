@@ -16,6 +16,7 @@ import { useStructureCommands } from '@features/memo/database/use-structure-comm
 import { reorderItems } from '@features/sortable-rows/reorder'
 import { SortableRows } from '@features/sortable-rows/sortable-rows'
 import { BarButton } from '@shared/ui/bar-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type PropertiesMenuProps = { source: MemoSource; view: MemoView; onDialogOpen: (dialog: MemoDialog) => void }
@@ -93,7 +94,7 @@ export const PropertiesMenu: FC<PropertiesMenuProps> = ({ source, view, onDialog
                 align='end'
                 aria-label={t('database.properties')}
                 className='flex max-h-(--radix-popover-content-available-height) w-72 flex-col'>
-                <div className='min-h-0 flex-1 overflow-y-auto'>
+                <ScrollFrame className='flex-1'>
                     <SortableRows
                         ids={columns.map(({ property }) => property.id)}
                         labels={dragLabels}
@@ -134,7 +135,7 @@ export const PropertiesMenu: FC<PropertiesMenuProps> = ({ source, view, onDialog
                             ))}
                         </section>
                     ) : null}
-                </div>
+                </ScrollFrame>
                 <Button type='button' variant='ghost' size='bar-sm' onClick={() => openProperty(null)} className='h-9 shrink-0 justify-start px-3'>
                     <Plus aria-hidden='true' />
                     {t('database.propertyAdd')}

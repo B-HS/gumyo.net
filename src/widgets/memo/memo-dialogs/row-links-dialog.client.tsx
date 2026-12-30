@@ -18,6 +18,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { SwitchField } from '@shared/ui/switch-field'
 
@@ -122,7 +123,7 @@ const RowLinksForm: FC<RowLinksFormProps> = ({ source, firstRef, isPending, onSu
             canSubmit={relationId === NOTHING || dateId !== NOTHING}
             isPending={isPending}
             onSubmit={() => onSubmit(save())}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <FormField label={t('database.parts')} htmlFor={`${id}-parent`} hint={t('database.partsHint')}>
                     <OptionSelect
                         ref={firstRef}
@@ -236,7 +237,7 @@ const RowLinksForm: FC<RowLinksFormProps> = ({ source, firstRef, isPending, onSu
                         </FormField>
                     </div>
                 )}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

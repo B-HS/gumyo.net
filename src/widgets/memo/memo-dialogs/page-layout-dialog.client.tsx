@@ -10,6 +10,7 @@ import { CheckboxField } from '@shared/ui/checkbox-field'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
 type PageLayoutDialogProps = { source: MemoSource; onOpenChange: (isOpen: boolean) => void }
@@ -38,7 +39,7 @@ const PageLayoutForm: FC<PageLayoutFormProps> = ({ source, firstRef, isPending, 
             canSubmit
             isPending={isPending}
             onSubmit={() => onSubmit({ pinned, place })}>
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                 <FormField label={t('database.place')} htmlFor={`${id}-place`} hint={t('database.placeHint')}>
                     <OptionSelect
                         ref={firstRef}
@@ -67,7 +68,7 @@ const PageLayoutForm: FC<PageLayoutFormProps> = ({ source, firstRef, isPending, 
                         />
                     ))}
                 </fieldset>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

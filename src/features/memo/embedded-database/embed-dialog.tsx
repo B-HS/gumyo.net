@@ -14,6 +14,7 @@ import { useEmbedDatabase } from '@features/memo/embedded-database/use-embed-dat
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { NameDialog } from '@features/name-dialog/name-dialog'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type EmbedDialogProps = { editor: Editor; pageId: string; onOpenChange: (isOpen: boolean) => void }
 
@@ -71,20 +72,22 @@ export const EmbedDialog: FC<EmbedDialogProps> = ({ editor, pageId, onOpenChange
                     <Plus aria-hidden='true' />
                     {t('database.create')}
                 </Button>
-                <ul aria-label={t('database.sources')} className='min-h-0 overflow-y-auto'>
-                    {found.map((source) => (
-                        <li key={source.id} className='flex border-b border-border'>
-                            <button
-                                type='button'
-                                disabled={isPending}
-                                onClick={() => void choose(source)}
-                                className='flex h-10 min-w-0 flex-1 items-center gap-2 px-4 text-start text-xs outline-none hover:bg-muted/40 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-40'>
-                                <Table2 aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
-                                <span className='min-w-0 truncate leading-normal'>{getSourceName(source)}</span>
-                            </button>
-                        </li>
-                    ))}
-                </ul>
+                <ScrollFrame>
+                    <ul aria-label={t('database.sources')}>
+                        {found.map((source) => (
+                            <li key={source.id} className='flex border-b border-border'>
+                                <button
+                                    type='button'
+                                    disabled={isPending}
+                                    onClick={() => void choose(source)}
+                                    className='flex h-10 min-w-0 flex-1 items-center gap-2 px-4 text-start text-xs outline-none hover:bg-muted/40 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-40'>
+                                    <Table2 aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
+                                    <span className='min-w-0 truncate leading-normal'>{getSourceName(source)}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </ScrollFrame>
             </DialogContent>
         </Dialog>
     )

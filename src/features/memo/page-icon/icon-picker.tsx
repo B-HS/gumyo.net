@@ -13,6 +13,7 @@ import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { PAGE_SYMBOL_NAMES } from '@features/memo/page-icon/page-symbol.constant'
 import { PictureChoice } from '@features/memo/page-icon/picture-choice'
 import { readFirstLetter } from '@shared/lib/read-first-letter'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type IconPickerProps = { icon: MemoIcon | null; onChange: (icon: MemoIcon) => void }
@@ -102,11 +103,11 @@ export const IconPicker: FC<IconPickerProps> = ({ icon, onChange }) => {
                 onChange={setKind}
                 isFullWidth
             />
-            <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto'>
+            <ScrollFrame className='flex-1' contentClassName='flex flex-col gap-3'>
                 {kind === 'emoji' ? renderEmoji() : null}
                 {kind === 'symbol' ? renderSymbols() : null}
                 {kind === 'picture' ? <PictureChoice icon={icon} onChange={onChange} /> : null}
-            </div>
+            </ScrollFrame>
         </div>
     )
 }

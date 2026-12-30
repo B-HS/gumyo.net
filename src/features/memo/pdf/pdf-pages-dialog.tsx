@@ -19,6 +19,7 @@ import { SortableRows } from '@features/sortable-rows/sortable-rows'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type PdfPagesDialogProps = {
     /** The file without what this app has drawn on it. */
@@ -123,7 +124,7 @@ export const PdfPagesDialog: FC<PdfPagesDialogProps> = ({ content, pdf, pages, o
                         <Redo2 aria-hidden='true' />
                     </BarIconButton>
                 </div>
-                <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted/30 p-4'>
+                <ScrollFrame className='flex-1 bg-muted/30' viewportClassName='overscroll-contain' contentClassName='p-4'>
                     <SortableRows isGrid ids={drafts.map(({ id }) => id)} labels={dragLabels} onReorder={handleReorder}>
                         <ol aria-label={t('pdfPages')} className='grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3'>
                             {drafts.map((draft, index) => (
@@ -142,7 +143,7 @@ export const PdfPagesDialog: FC<PdfPagesDialogProps> = ({ content, pdf, pages, o
                             ))}
                         </ol>
                     </SortableRows>
-                </div>
+                </ScrollFrame>
                 <div className='flex shrink-0 justify-end gap-2 border-t border-border bg-muted/35 p-3'>
                     <Button type='button' size='sm' variant='outline' disabled={isSaving} onClick={() => handleOpenChange(false)}>
                         {t('cancel')}

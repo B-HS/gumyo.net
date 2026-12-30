@@ -3,6 +3,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { placeOnScale } from '@entities/memo/database/chart-scale'
 import type { ChartDrawing } from '@features/memo/chart/chart-drawing.type'
 import { PLOT_HEIGHT_CLASS } from '@features/memo/chart/chart-size.constant'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type ChartFrameProps = { drawing: ChartDrawing; minWidth: string; children: ReactNode }
 
@@ -17,7 +18,7 @@ export const ChartFrame: FC<ChartFrameProps> = ({ drawing: { chart, scale, lines
     return (
         <div className='flex min-w-0 flex-col gap-1.5'>
             {chart.valueLabel === '' ? null : <p className='truncate text-2xs leading-normal text-muted-foreground'>{chart.valueLabel}</p>}
-            <div className='overflow-x-auto overflow-y-hidden pt-5'>
+            <ScrollFrame orientation='horizontal' contentClassName='pt-5'>
                 <div className='relative flex w-max min-w-full'>
                     <div
                         aria-hidden='true'
@@ -70,7 +71,7 @@ export const ChartFrame: FC<ChartFrameProps> = ({ drawing: { chart, scale, lines
                         </ul>
                     )}
                 </div>
-            </div>
+            </ScrollFrame>
             {chart.groupLabel === '' ? null : (
                 <p className='truncate text-center text-2xs leading-normal text-muted-foreground'>{chart.groupLabel}</p>
             )}

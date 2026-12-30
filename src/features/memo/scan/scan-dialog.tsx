@@ -18,6 +18,7 @@ import { BarStrip } from '@shared/ui/bar-strip'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type ScanDialogProps = {
@@ -133,7 +134,7 @@ export const ScanDialog: FC<ScanDialogProps> = ({ onSave, onOpenChange }) => {
                     )}
                 </div>
                 <FilePickerInput ref={pictureInputRef} accept={PICTURE_TYPES} multiple onSelect={(files) => void handlePick(files)} />
-                <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted/30'>
+                <ScrollFrame className='flex-1 bg-muted/30' viewportClassName='overscroll-contain'>
                     {openPage === undefined ? (
                         <ScanCamera onTake={handleTake} onPick={() => pictureInputRef.current?.click()} />
                     ) : (
@@ -142,7 +143,7 @@ export const ScanDialog: FC<ScanDialogProps> = ({ onSave, onOpenChange }) => {
                             <ScanResult page={openPage} label={t('scanResult')} side={LARGE_SIDE} className='w-full' />
                         </div>
                     )}
-                </div>
+                </ScrollFrame>
                 <div className='flex h-20 shrink-0 items-stretch border-t border-border bg-card'>
                     <BarStrip className='flex-1 items-center gap-2 px-3'>
                         <Button

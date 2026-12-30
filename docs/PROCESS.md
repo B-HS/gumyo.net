@@ -270,7 +270,7 @@ Sharpening 을 쓰는 곳은 모두 `VirtualScroll` 의 막대를 쓴다. 규칙
 
 - [x] 공통 `ScrollFrame` 과 메일의 모든 칸, 창, 메뉴
 - [x] memo 를 뺀 다른 사이트
-- [ ] memo
+- [x] memo
 - [ ] Sharpening 의 `Textarea`, `Command`, `Combobox`, `DatePicker`. Sharpening 레포에서 고친다
 
 ## 7. 나중에 정할 것

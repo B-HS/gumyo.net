@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import { ListRow } from '@shared/ui/list-row'
 import { RowList } from '@shared/ui/row-list'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type LeftListProps = {
     title: string
@@ -12,10 +13,12 @@ type LeftListProps = {
 export const LeftList: FC<LeftListProps> = ({ title, items }) => (
     <section className='flex min-h-0 flex-col gap-1.5'>
         <h3 className='text-xs leading-4 font-medium tabular-nums'>{title}</h3>
-        <RowList label={title} className='max-h-64 overflow-y-auto border border-border'>
-            {items.map(({ name, reason }, index) => (
-                <ListRow key={index} title={name} description={reason} isWrapped />
-            ))}
-        </RowList>
+        <ScrollFrame className='max-h-64 border border-border'>
+            <RowList label={title} hasClosingLine={false}>
+                {items.map(({ name, reason }, index) => (
+                    <ListRow key={index} title={name} description={reason} isWrapped />
+                ))}
+            </RowList>
+        </ScrollFrame>
     </section>
 )

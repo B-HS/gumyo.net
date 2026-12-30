@@ -14,6 +14,7 @@ import { DateInput } from '@shared/ui/date-input'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type PageCheckDialogProps = { page: MemoPage; onOpenChange: (isOpen: boolean) => void }
@@ -82,7 +83,7 @@ export const PageCheckDialog: FC<PageCheckDialogProps> = ({ page, onOpenChange }
                     <DialogDescription>{t('check.description')}</DialogDescription>
                 </DialogHeader>
                 <DialogForm submitLabel={t('check.submit')} cancelLabel={t('cancel')} canSubmit={today !== ''} onSubmit={handleSubmit}>
-                    <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+                    <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                         <FormField label={t('check.owner')} htmlFor={`${id}-owner`}>
                             <OptionSelect
                                 id={`${id}-owner`}
@@ -120,7 +121,7 @@ export const PageCheckDialog: FC<PageCheckDialogProps> = ({ page, onOpenChange }
                                 </div>
                             </FormField>
                         ) : null}
-                    </div>
+                    </ScrollFrame>
                 </DialogForm>
             </DialogContent>
         </Dialog>

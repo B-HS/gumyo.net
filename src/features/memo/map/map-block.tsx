@@ -10,6 +10,7 @@ import { leaveBlock, takeUnfinished } from '@features/memo/body-editor/insert-un
 import { readMapPlace } from '@features/memo/map/map-place'
 import { createPlaceDraft, type PlaceDraft, PlaceFields } from '@features/memo/map/place-fields'
 import { PlaceMap } from '@features/memo/map/place-map'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type MapBlockProps = Pick<NodeViewProps, 'node' | 'editor' | 'getPos' | 'updateAttributes' | 'deleteNode'>
 
@@ -54,19 +55,21 @@ export const MapBlock: FC<MapBlockProps> = ({ node: { attrs }, editor, getPos, u
                 aria-label={t('map.choosePlace')}
                 onKeyDown={(event) => event.stopPropagation()}
                 onFocusOutside={(event) => event.preventDefault()}
-                className='flex max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] flex-col gap-3 overflow-y-auto p-3'>
-                <PlaceFields draft={draft ?? createPlaceDraft(null)} hasAddress={false} onChange={setDraft} />
-                <div className='flex justify-end'>
-                    <Button
-                        type='button'
-                        size='sm'
-                        onClick={() => {
-                            close()
-                            leaveBlock(editor, getPos)
-                        }}>
-                        {t('map.done')}
-                    </Button>
-                </div>
+                className='flex max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-2rem)] flex-col'>
+                <ScrollFrame contentClassName='flex flex-col gap-3 p-3'>
+                    <PlaceFields draft={draft ?? createPlaceDraft(null)} hasAddress={false} onChange={setDraft} />
+                    <div className='flex justify-end'>
+                        <Button
+                            type='button'
+                            size='sm'
+                            onClick={() => {
+                                close()
+                                leaveBlock(editor, getPos)
+                            }}>
+                            {t('map.done')}
+                        </Button>
+                    </div>
+                </ScrollFrame>
             </PopoverContent>
         </Popover>
     )

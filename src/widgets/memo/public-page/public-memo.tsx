@@ -13,6 +13,7 @@ import { MEMO_CATALOGS } from '@shared/memo/i18n/catalogs'
 import { getMemoLocale } from '@shared/memo/i18n/get-memo-locale'
 import { createPublicFileUrl, createPublicHref } from '@shared/memo/lib/public-address'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { Timestamp } from '@shared/ui/timestamp'
 import { PublicDatabase } from '@widgets/memo/public-page/public-database.client'
 import { PublicEmbedFrame } from '@widgets/memo/public-page/public-embed-frame.client'
@@ -123,8 +124,10 @@ export const PublicMemo: FC<PublicMemoProps> = async ({ page, isEmbedded = false
                     {renderChildren()}
                 </article>
                 {hasContents ? (
-                    <aside className='sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-52 shrink-0 self-start overflow-y-auto border-s border-border ps-4 lg:block print:hidden'>
-                        <PublicContents headings={headings} label={t('publicContents')} />
+                    <aside className='sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-52 shrink-0 flex-col self-start border-s border-border lg:flex print:hidden'>
+                        <ScrollFrame contentClassName='ps-4'>
+                            <PublicContents headings={headings} label={t('publicContents')} />
+                        </ScrollFrame>
                     </aside>
                 ) : null}
             </div>

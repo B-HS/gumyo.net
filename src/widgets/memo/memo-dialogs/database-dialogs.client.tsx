@@ -19,6 +19,7 @@ import { NameDialog } from '@features/name-dialog/name-dialog'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { MoveSourceDialog } from '@widgets/memo/memo-dialogs/move-source-dialog.client'
 
 type DialogProps = { onOpenChange: (isOpen: boolean) => void }
@@ -166,56 +167,58 @@ export const SourcesDialog: FC<DialogProps & { database: MemoPage }> = ({ databa
                     <DialogTitle>{t('database.sources')}</DialogTitle>
                     <DialogDescription>{t('database.sourcesDescription')}</DialogDescription>
                 </DialogHeader>
-                <ul aria-label={t('database.sources')} className='min-h-0 overflow-y-auto'>
-                    {shown.map((source) => (
-                        <li key={source.id} className='flex h-11 items-center gap-1 border-b border-border ps-4 pe-2'>
-                            <span className='min-w-0 flex-1 truncate text-xs leading-normal'>{getSourceName(source)}</span>
-                            <span className='px-2 text-2xs text-muted-foreground tabular-nums'>
-                                {t('database.rowCount', { count: listRows(pages, source.id).length })}
-                            </span>
-                            <Button
-                                type='button'
-                                variant='ghost'
-                                size='icon-sm'
-                                aria-label={t('database.sourceRenameOf', { name: getSourceName(source) })}
-                                onClick={() => setNamed(source)}>
-                                <PencilLine aria-hidden='true' />
-                            </Button>
-                            <Button
-                                type='button'
-                                variant='ghost'
-                                size='icon-sm'
-                                disabled={shown.length === 1}
-                                aria-label={t('database.sourceMoveOf', { name: getSourceName(source) })}
-                                onClick={() => setMoved(source)}>
-                                <FolderInput aria-hidden='true' />
-                            </Button>
-                            <Button
-                                type='button'
-                                variant='ghost'
-                                size='icon-sm'
-                                disabled={shown.length === 1}
-                                aria-label={t('database.sourceRemove', { name: getSourceName(source) })}
-                                onClick={() => void trashSource(source.id)}>
-                                <Trash2 aria-hidden='true' />
-                            </Button>
-                        </li>
-                    ))}
-                    {trashed.map((source) => (
-                        <li key={source.id} className='flex h-11 items-center gap-1 border-b border-border ps-4 pe-2 text-muted-foreground'>
-                            <span className='min-w-0 flex-1 truncate text-xs leading-normal'>{getSourceName(source)}</span>
-                            <span className='px-2 text-2xs'>{t('trash')}</span>
-                            <Button
-                                type='button'
-                                variant='ghost'
-                                size='icon-sm'
-                                aria-label={t('database.sourceRestore', { name: getSourceName(source) })}
-                                onClick={() => void restoreSource(source.id)}>
-                                <Undo2 aria-hidden='true' />
-                            </Button>
-                        </li>
-                    ))}
-                </ul>
+                <ScrollFrame>
+                    <ul aria-label={t('database.sources')}>
+                        {shown.map((source) => (
+                            <li key={source.id} className='flex h-11 items-center gap-1 border-b border-border ps-4 pe-2'>
+                                <span className='min-w-0 flex-1 truncate text-xs leading-normal'>{getSourceName(source)}</span>
+                                <span className='px-2 text-2xs text-muted-foreground tabular-nums'>
+                                    {t('database.rowCount', { count: listRows(pages, source.id).length })}
+                                </span>
+                                <Button
+                                    type='button'
+                                    variant='ghost'
+                                    size='icon-sm'
+                                    aria-label={t('database.sourceRenameOf', { name: getSourceName(source) })}
+                                    onClick={() => setNamed(source)}>
+                                    <PencilLine aria-hidden='true' />
+                                </Button>
+                                <Button
+                                    type='button'
+                                    variant='ghost'
+                                    size='icon-sm'
+                                    disabled={shown.length === 1}
+                                    aria-label={t('database.sourceMoveOf', { name: getSourceName(source) })}
+                                    onClick={() => setMoved(source)}>
+                                    <FolderInput aria-hidden='true' />
+                                </Button>
+                                <Button
+                                    type='button'
+                                    variant='ghost'
+                                    size='icon-sm'
+                                    disabled={shown.length === 1}
+                                    aria-label={t('database.sourceRemove', { name: getSourceName(source) })}
+                                    onClick={() => void trashSource(source.id)}>
+                                    <Trash2 aria-hidden='true' />
+                                </Button>
+                            </li>
+                        ))}
+                        {trashed.map((source) => (
+                            <li key={source.id} className='flex h-11 items-center gap-1 border-b border-border ps-4 pe-2 text-muted-foreground'>
+                                <span className='min-w-0 flex-1 truncate text-xs leading-normal'>{getSourceName(source)}</span>
+                                <span className='px-2 text-2xs'>{t('trash')}</span>
+                                <Button
+                                    type='button'
+                                    variant='ghost'
+                                    size='icon-sm'
+                                    aria-label={t('database.sourceRestore', { name: getSourceName(source) })}
+                                    onClick={() => void restoreSource(source.id)}>
+                                    <Undo2 aria-hidden='true' />
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                </ScrollFrame>
                 <Button type='button' variant='ghost' size='bar-sm' onClick={() => setNamed('new')} className='h-10 shrink-0 justify-start px-4'>
                     <Plus aria-hidden='true' />
                     {t('database.sourceAdd')}

@@ -6,6 +6,7 @@ import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { getPageSize, openPdf, type OpenedPdf } from '@entities/memo/file/open-pdf'
 import { PdfPageView } from '@features/memo/pdf/pdf-page-view'
 import { LoadingRegion } from '@shared/ui/loading-region'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type PdfViewProps = { fileId: string; name: string }
 
@@ -46,13 +47,19 @@ export const PdfView: FC<PdfViewProps> = ({ fileId, name }) => {
 
     return (
         <div className='w-full border border-border bg-muted/30 print:hidden'>
-            <div role='list' aria-label={name} tabIndex={0} className='flex max-h-160 flex-col gap-3 overflow-y-auto overscroll-contain p-3'>
+            <ScrollFrame
+                role='list'
+                aria-label={name}
+                tabIndex={0}
+                className='max-h-160'
+                viewportClassName='overscroll-contain'
+                contentClassName='flex flex-col gap-3 p-3'>
                 {shown.sizes.map((size, index) => (
                     <div key={index} role='listitem'>
                         <PdfPageView label={t('pdfPage', { page: index + 1 })} pdf={shown.pdf} source={index} {...size} />
                     </div>
                 ))}
-            </div>
+            </ScrollFrame>
             <p className='border-t border-border bg-card px-3 py-1.5 font-mono text-2xs leading-normal text-muted-foreground tabular-nums'>
                 {t('pdfPageCount', { count: shown.pdf.pageCount })}
             </p>

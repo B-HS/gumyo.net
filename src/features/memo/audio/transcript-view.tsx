@@ -16,6 +16,7 @@ import { readMarkdownBlocks } from '@features/memo/body-editor/read-markdown-blo
 import { copyText } from '@shared/lib/copy-text'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type TranscriptViewProps = { fileId: string; name: string; editor: Editor; isMeetingOver: boolean; onSeek: (ms: number) => void }
 
@@ -52,7 +53,7 @@ export const TranscriptView: FC<TranscriptViewProps> = ({ fileId, name, editor, 
 
     return (
         <div data-slot='transcript' className='flex min-w-0 flex-col border-t border-border'>
-            <div className='max-h-64 overflow-y-auto overscroll-contain py-1'>
+            <ScrollFrame className='max-h-64' viewportClassName='overscroll-contain' contentClassName='py-1'>
                 {transcript.map(({ startMs, endMs, text: said }) => (
                     <button
                         key={`${startMs}-${endMs}`}
@@ -64,7 +65,7 @@ export const TranscriptView: FC<TranscriptViewProps> = ({ fileId, name, editor, 
                         <span className='min-w-0 wrap-anywhere'>{said}</span>
                     </button>
                 ))}
-            </div>
+            </ScrollFrame>
             <div className='flex flex-wrap items-center gap-1 border-t border-border p-1 print:hidden'>
                 <Button
                     type='button'

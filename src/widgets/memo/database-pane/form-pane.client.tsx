@@ -9,6 +9,7 @@ import type { MemoSource, MemoView } from '@entities/memo/database/database.sche
 import { type AnswerProblem, createOpenForm, type FormAnswers, NO_ANSWERS } from '@entities/memo/form/form'
 import { FormBody } from '@features/memo/form/form-body'
 import { useFormCommands } from '@features/memo/form/use-form-commands'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { FormEditor } from '@widgets/memo/database-pane/form-editor.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
@@ -64,7 +65,7 @@ export const FormPane: FC<FormPaneProps> = ({ source, view, isLocked, className,
     }
 
     return (
-        <div data-slot='form-pane' className={cn('@container isolate flex min-w-0 flex-1 flex-col overflow-y-auto md:min-h-0', className)}>
+        <ScrollFrame data-slot='form-pane' className={cn('flex-1', className)} contentClassName='@container isolate flex flex-col'>
             <p role='status' className='flex min-h-9 shrink-0 items-center gap-2 border-b border-border px-4 py-2 text-2xs leading-4 md:px-5'>
                 <span aria-hidden='true' className={cn('size-2 shrink-0', isOpen ? 'bg-success' : 'bg-muted-foreground/40')} />
                 {renderState()}
@@ -99,6 +100,6 @@ export const FormPane: FC<FormPaneProps> = ({ source, view, isLocked, className,
                     </div>
                 </>
             )}
-        </div>
+        </ScrollFrame>
     )
 }

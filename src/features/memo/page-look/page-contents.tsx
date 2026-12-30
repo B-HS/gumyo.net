@@ -8,6 +8,7 @@ import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
 import { ContentsBlock } from '@features/memo/body-layout/contents-block'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const MIN_HEADINGS = 2
 
@@ -35,14 +36,18 @@ export const PageContents: FC<{ editor: Editor }> = ({ editor }) => {
                             <TableOfContents aria-hidden='true' />
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent align='end' aria-label={t('look.contents')} className='max-h-80 w-64 overflow-y-auto p-3'>
-                        <ContentsBlock editor={editor} />
+                    <PopoverContent align='end' aria-label={t('look.contents')} className='flex max-h-80 w-64 flex-col'>
+                        <ScrollFrame contentClassName='p-3'>
+                            <ContentsBlock editor={editor} />
+                        </ScrollFrame>
                     </PopoverContent>
                 </Popover>
             </div>
-            <div className='pointer-events-auto sticky top-8 me-6 hidden max-h-[calc(100dvh-10rem)] w-48 overflow-y-auto border-s border-border ps-3 @min-[66rem]:block'>
+            <ScrollFrame
+                className='pointer-events-auto sticky top-8 me-6 hidden max-h-[calc(100dvh-10rem)] w-48 border-s border-border @min-[66rem]:flex'
+                contentClassName='ps-3'>
                 <ContentsBlock editor={editor} />
-            </div>
+            </ScrollFrame>
         </aside>
     )
 }

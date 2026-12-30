@@ -23,6 +23,7 @@ import { LabeledProgress } from '@shared/ui/labeled-progress'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 import { PasswordInput } from '@shared/ui/password-input'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
@@ -147,7 +148,7 @@ export const LockDialog: FC<PageDialogProps> = ({ page, onOpenChange }) => {
                         canSubmit={isOpen || password !== ''}
                         isPending={isPending}
                         onSubmit={() => submit(handleLock())}>
-                        <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+                        <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                             <LockNotices />
                             {isOpen ? null : (
                                 <FormField
@@ -172,7 +173,7 @@ export const LockDialog: FC<PageDialogProps> = ({ page, onOpenChange }) => {
                                 </FormField>
                             )}
                             {percent === null ? null : <LabeledProgress label={t('lock.encryptingFiles')} value={percent} />}
-                        </div>
+                        </ScrollFrame>
                     </DialogForm>
                 )
             }}
@@ -271,7 +272,7 @@ export const ChangeLockPasswordDialog: FC<LockDialogProps> = ({ onOpenChange }) 
                     canSubmit={secret !== '' && isPasswordReady(value)}
                     isPending={isPending}
                     onSubmit={() => submit(handleSubmit())}>
-                    <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
+                    <ScrollFrame contentClassName='flex flex-col gap-5 p-4'>
                         <SegmentedControl
                             aria-label={t('lock.proof')}
                             options={[
@@ -303,7 +304,7 @@ export const ChangeLockPasswordDialog: FC<LockDialogProps> = ({ onOpenChange }) 
                             )}
                         </FormField>
                         <NewPasswordFields value={value} onChange={setValue} />
-                    </div>
+                    </ScrollFrame>
                 </DialogForm>
             )}
         </SubmitDialog>

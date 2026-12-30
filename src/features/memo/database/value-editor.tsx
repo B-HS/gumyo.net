@@ -17,6 +17,7 @@ import { RelationPicker } from '@features/memo/database/relation-picker'
 import { VerificationForm } from '@features/memo/database/verification-form'
 import { PersonPicker } from '@features/memo/people/person-picker'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 /** Where to go on after the edit: to the cell below, the next one, the one before, or nowhere. */
 export type EditStep = 'down' | 'next' | 'former' | 'stay'
@@ -180,10 +181,10 @@ const PopoverEditor: FC<ValueEditorProps> = ({ property, value, initialText, isL
                 aria-label={t('database.edit', { name })}
                 onKeyDown={(event) => event.stopPropagation()}
                 className={cn(
-                    'flex max-h-(--radix-popover-content-available-height) flex-col overflow-y-auto',
+                    'flex max-h-(--radix-popover-content-available-height) flex-col',
                     type === 'date' ? 'w-auto' : 'w-(--radix-popover-trigger-width) min-w-56',
                 )}>
-                {renderForm()}
+                <ScrollFrame contentClassName='contents'>{renderForm()}</ScrollFrame>
             </PopoverContent>
         </Popover>
     )
@@ -217,18 +218,20 @@ const PlaceEditor: FC<ValueEditorProps> = ({ property: { name }, value, onSave, 
                 sideOffset={0}
                 aria-label={t('database.edit', { name })}
                 onKeyDown={(event) => event.stopPropagation()}
-                className='flex max-h-(--radix-popover-content-available-height) w-80 flex-col gap-3 overflow-y-auto p-3'>
-                <PlaceFields draft={draft} onChange={setDraft} />
-                <div className='flex justify-end gap-2'>
-                    {draft.position === null ? null : (
-                        <Button type='button' variant='outline' size='sm' onClick={() => setDraft(createPlaceDraft(null))}>
-                            {t('map.clear')}
+                className='flex max-h-(--radix-popover-content-available-height) w-80 flex-col'>
+                <ScrollFrame contentClassName='flex flex-col gap-3 p-3'>
+                    <PlaceFields draft={draft} onChange={setDraft} />
+                    <div className='flex justify-end gap-2'>
+                        {draft.position === null ? null : (
+                            <Button type='button' variant='outline' size='sm' onClick={() => setDraft(createPlaceDraft(null))}>
+                                {t('map.clear')}
+                            </Button>
+                        )}
+                        <Button type='button' size='sm' onClick={finish}>
+                            {t('map.done')}
                         </Button>
-                    )}
-                    <Button type='button' size='sm' onClick={finish}>
-                        {t('map.done')}
-                    </Button>
-                </div>
+                    </div>
+                </ScrollFrame>
             </PopoverContent>
         </Popover>
     )

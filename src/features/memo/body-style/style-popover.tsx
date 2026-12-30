@@ -35,6 +35,7 @@ import {
     setPaint,
 } from '@features/memo/body-style/text-style'
 import { EditorToolbarButton } from '@shared/ui/editor-toolbar-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type StylePopoverProps = {
@@ -120,7 +121,7 @@ export const StylePopover: FC<StylePopoverProps> = ({ editor, className, keepsFo
                     event.preventDefault()
                     editor.commands.focus()
                 }}>
-                <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-3'>
+                <ScrollFrame contentClassName='flex flex-col gap-4 p-3'>
                     <ColorRow
                         label={t('style.ink')}
                         noneLabel={t('style.default')}
@@ -202,7 +203,7 @@ export const StylePopover: FC<StylePopoverProps> = ({ editor, className, keepsFo
                                   isFullWidth
                               />,
                           )}
-                </div>
+                </ScrollFrame>
                 <div className='flex shrink-0 justify-between gap-1 border-t border-border bg-muted/35 p-2'>
                     <Button type='button' variant='ghost' size='sm' onClick={() => run(copyStyle)}>
                         {t('style.copy')}
