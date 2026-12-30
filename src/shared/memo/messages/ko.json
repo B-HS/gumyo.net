@@ -161,6 +161,7 @@
             "details": "접는 글",
             "divider": "구분선",
             "drawing": "그리기",
+            "scan": "문서 스캔",
             "file": "파일",
             "heading1": "머리말",
             "heading2": "부머리말",
@@ -2627,6 +2628,23 @@
         "pdfRemove": "{name} 지우기",
         "pdfFailed": "PDF를 열지 못했습니다. 연결을 확인하고 다시 시도하세요.",
         "pdfLocked": "이 PDF는 고칠 수 없습니다. 암호가 걸렸거나 파일을 받지 못했습니다.",
+        "scan": "스캔",
+        "scanDescription": "종이를 찍으면 모서리를 찾아 반듯하게 펴고 PDF 하나로 모읍니다.",
+        "scanView": "카메라의 화면",
+        "scanStarting": "카메라를 켜는 중",
+        "scanAutomatic": "멈추면 저절로 찍기",
+        "scanTake": "찍기",
+        "scanPick": "사진 고르기",
+        "scanCamera": "카메라로 찍기",
+        "scanRefusedTitle": "카메라를 쓸 수 없습니다",
+        "scanRefusedDescription": "브라우저의 설정에서 이 사이트의 카메라를 허용하거나, 찍어 둔 사진을 고르세요.",
+        "scanMissingTitle": "카메라가 없습니다",
+        "scanMissingDescription": "찍어 둔 사진을 고르면 모서리를 찾아 폅니다.",
+        "scanPhoto": "찍은 사진",
+        "scanResult": "편 모습",
+        "scanOpen": "{page}쪽 고치기",
+        "scanRemove": "이 쪽 지우기",
+        "scanFilter": "필터",
         "math": {
             "title": "수식 고치기",
             "latex": "LaTeX",
@@ -2680,6 +2698,17 @@
             "place": "{count}장 가운데 {index}번째",
             "fullscreen": "전체 화면",
             "close": "발표 마치기"
-        }
+        },
+        "scanFilters": {
+            "color": "색",
+            "grayscale": "회색조",
+            "bw": "흑백",
+            "photo": "사진 그대로"
+        },
+        "scanSave": "{count}쪽 넣기",
+        "scanFailed": "스캔하지 못했습니다. 모서리를 고쳐 다시 시도하세요.",
+        "scanDiscardTitle": "스캔한 것을 버릴까요?",
+        "scanDiscardDescription": "찍은 쪽은 저장되지 않습니다.",
+        "scanContinue": "계속 스캔하기"
     }
 }
