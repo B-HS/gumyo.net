@@ -74,10 +74,8 @@ describe('비로그인', () => {
 
     test.each([
         ['access_denied', '로그인을 취소했습니다.'],
-        ['account_not_linked', '같은 이메일로 만든 다른 계정이 있습니다. 처음 쓴 방법으로 로그인하세요.'],
-        ['email_not_found', '이메일을 확인할 수 없는 계정입니다.'],
-        ['oauth_provider_not_found', '다시 시도하세요.'],
-        ['<b>unknown</b>', '다시 시도하세요.'],
+        ['BANNED_USER', '이용이 정지된 계정입니다.'],
+        ['<b>unknown</b>', '로그인을 끝내지 못했습니다. 잠시 뒤 다시 시도해 주세요.'],
     ])('실패 코드 %p 의 이유를 보인다', async (error, message) => {
         await renderPage({ error })
 
@@ -102,7 +100,7 @@ test('이미 로그인했으면 이름을 알리고 돌아가기가 next 로 간
     getHubSession.mockResolvedValue(SESSION)
     await renderPage({ next: '/calendar' })
 
-    expect(screen.getByRole('alert').textContent).toContain('김하늘 님으로 로그인되어 있습니다')
+    expect(screen.getByRole('alert').textContent).toContain('김하늘 계정으로 로그인되어 있습니다')
     expect(readBackHref()).toBe('/calendar')
     expect(screen.queryByRole('button', { name: 'GitHub로 계속하기' })).toBeNull()
 })

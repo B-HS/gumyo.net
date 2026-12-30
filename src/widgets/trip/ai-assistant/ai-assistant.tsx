@@ -21,6 +21,7 @@ import { AiChatInput } from '@features/ai-chat/ai-chat-input'
 import { AiChatMessageList } from '@features/ai-chat/ai-chat-message-list'
 import { AiChatModelBar } from '@features/ai-chat/ai-chat-model-bar'
 import { AiProposalReview } from '@features/trip/ai-proposal-review/ai-proposal-review'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
 import { useStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value'
 import type { Locale } from '@shared/i18n/locale'
 import { Link } from '@shared/i18n/navigation'
@@ -28,7 +29,6 @@ import { parseStoredJson } from '@shared/lib/parse-stored-json'
 import { truncateText } from '@shared/lib/truncate-text'
 import {
     AI_MAX_PROMPT_LENGTH,
-    AI_PROVIDER_LABELS,
     AI_PROVIDERS,
     AI_REASONING_EFFORTS,
     type AiJobKind,
@@ -188,7 +188,7 @@ export const AiAssistant: FC<AiAssistantProps> = ({ tripId, canEdit, configuredP
                             value: provider,
                             options: AI_PROVIDERS.map((value) => ({
                                 value,
-                                label: AI_PROVIDER_LABELS[value],
+                                label: AI_PROVIDER_LABEL[value],
                                 isDisabled: !configuredProviders.includes(value),
                             })),
                             onValueChange: handleProviderChange,

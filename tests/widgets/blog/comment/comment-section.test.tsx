@@ -160,10 +160,7 @@ describe('쓰기', () => {
         await press('등록')
         await waitFor(() => expect(showError).toHaveBeenCalledTimes(2))
 
-        expect(showError.mock.calls).toEqual([
-            ['로그인이 풀렸습니다. 다시 로그인해 주세요'],
-            ['서버에 연결하지 못했습니다. 네트워크를 확인해 주세요'],
-        ])
+        expect(showError.mock.calls).toEqual([['로그인이 끊겼습니다. 다시 로그인하세요.'], ['서버에 연결하지 못했습니다. 네트워크를 확인하세요.']])
         expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('새 댓글')
         expect(screen.getByRole('checkbox').getAttribute('aria-checked')).toBe('true')
         expect(readHeadCount()).toBe('1개')

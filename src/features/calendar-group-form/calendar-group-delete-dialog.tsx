@@ -1,7 +1,6 @@
 'use client'
 
 import { type FC, useId, useState } from 'react'
-import { useDeleteGroup } from '@entities/hub-calendar/hub-calendar.query'
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import { UNGROUPED } from '@entities/hub-calendar/hub-calendar.validate'
 import { isApiError, isNotFoundError } from '@shared/api/api-error'
@@ -11,12 +10,15 @@ import { FormField } from '@shared/ui/form-field'
 import { formatCount } from '@shared/ui/format-count'
 import { SwatchSelect } from '@shared/ui/swatch-select'
 
-type EventGroupDeleteDialogProps = {
+type CalendarGroupDeleteDialogProps = {
     group: CalendarGroup
     /** Every group of the user as it is known now. */
     groups: readonly CalendarGroup[]
     open: boolean
     onOpenChange: (open: boolean) => void
+    /** Rejects with the error of the hub. Without `moveTo` the hub refuses a group that has events. */
+    onDelete: (request: { id: string; moveTo?: string }) => Promise<unknown>
+    onDeleted?: () => void
     onCloseAutoFocus: (event: Event) => void
 }
 
@@ -26,13 +28,20 @@ const UNGROUPED_OPTION = { value: UNGROUPED, label: '그룹 없음으로 두기'
 /**
  * Asks before a group is deleted, and where its events go when it has any.
  * An event may arrive while the dialog is open. The hub refuses then, the groups are read again, and the same dialog asks for the place.
+ * A group that is already gone counts as deleted.
  */
-export const EventGroupDeleteDialog: FC<EventGroupDeleteDialogProps> = ({ group: openedGroup, groups, open, onOpenChange, onCloseAutoFocus }) => {
+export const CalendarGroupDeleteDialog: FC<CalendarGroupDeleteDialogProps> = ({
+    group: openedGroup,
+    groups,
+    open,
+    onOpenChange,
+    onDelete,
+    onDeleted,
+    onCloseAutoFocus,
+}) => {
     const [isRefused, setIsRefused] = useState(false)
     const [chosenTarget, setChosenTarget] = useState<string>(UNGROUPED)
     const selectId = useId()
-
-    const { mutateAsync: deleteGroup } = useDeleteGroup()
 
     const { id, name, eventCount = 0 } = groups.find((group) => group.id === openedGroup.id) ?? openedGroup
     const hasEvents = eventCount > 0 || isRefused
@@ -50,20 +59,28 @@ export const EventGroupDeleteDialog: FC<EventGroupDeleteDialogProps> = ({ group:
         return `${subject} 지워지지 않습니다. 일정을 둘 곳을 고르세요. 지운 그룹은 되돌릴 수 없습니다.`
     }
 
+    const handleOpenChange = (nextOpen: boolean) => {
+        setIsRefused(false)
+        setChosenTarget(UNGROUPED)
+        onOpenChange(nextOpen)
+    }
+
     const handleConfirm = async () => {
         try {
-            await deleteGroup({ id, moveTo: hasEvents ? moveTo : undefined })
-            return true
+            await onDelete({ id, moveTo: hasEvents ? moveTo : undefined })
         } catch (error) {
             if (isApiError(error) && error.code === HAS_EVENTS_CODE) setIsRefused(true)
-            return isNotFoundError(error) && !groups.some((group) => group.id === moveTo)
+            if (!isNotFoundError(error) || groups.some((group) => group.id === moveTo)) return false
         }
+
+        onDeleted?.()
+        return true
     }
 
     return (
         <ConfirmDialog
             open={open}
-            onOpenChange={onOpenChange}
+            onOpenChange={handleOpenChange}
             title={`'${name}' 그룹을 삭제할까요?`}
             description={<span role={isRefused ? 'alert' : undefined}>{getDescription()}</span>}
             cancelLabel='취소'

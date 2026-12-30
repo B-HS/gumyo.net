@@ -3,7 +3,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
@@ -17,6 +17,8 @@ import { TripFormField } from '@features/trip/form-field/trip-form-field'
 import { FORM_ISSUE_OPTIONS } from '@features/trip/form/form-issue'
 import { EMPTY_TO_NULL, FORM_GRID_CLASS } from '@features/trip/form/form-value'
 import { TripDateField } from '@features/trip/form/trip-date-field'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import type { Locale } from '@shared/i18n/locale'
 import { fromDateOnly } from '@shared/lib/date-only'
 import { formatOrdinal } from '@shared/lib/format-ordinal'
 import { DEFAULT_COUNTRY_CODE } from '@shared/trip/constants/countries'
@@ -62,7 +64,7 @@ const getIssueKey = (issue: z.core.$ZodRawIssue) => {
 
 export const TripCreateForm: FC<TripCreateFormProps> = ({ id, isCreated, onSubmit }) => {
     const t = useTranslations('trips.create')
-    const tSaveBar = useTranslations('saveBar')
+    const locale = useLocale() as Locale
     const { control, formState, handleSubmit, register } = useForm<TripCreateInput, unknown, TripCreateValues>({
         resolver: zodResolver(tripCreateSchema, { error: getIssueKey }),
         defaultValues: DEFAULT_VALUES,
@@ -156,15 +158,7 @@ export const TripCreateForm: FC<TripCreateFormProps> = ({ id, isCreated, onSubmi
                     )}
                 </TripFormField>
             </FieldGroup>
-            <UnsavedChangesGuard
-                isDirty={isDirty && !isCreated}
-                labels={{
-                    title: tSaveBar('leaveTitle'),
-                    description: tSaveBar('leaveDescription'),
-                    confirm: tSaveBar('leaveConfirm'),
-                    cancel: tSaveBar('leaveCancel'),
-                }}
-            />
+            <UnsavedChangesGuard isDirty={isDirty && !isCreated} labels={LEAVE_TEXT[locale]} />
         </form>
     )
 }

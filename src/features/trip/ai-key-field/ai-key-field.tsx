@@ -10,7 +10,8 @@ import { useDeleteAiKey, useSaveAiKey } from '@entities/trip/ai/ai.query'
 import type { AiKeyInput } from '@entities/trip/ai/ai.type'
 import { AI_KEY_MIN_LENGTH, aiKeyInputSchema } from '@entities/trip/ai/ai.validate'
 import { FORM_ISSUE_OPTIONS } from '@features/trip/form/form-issue'
-import { AI_PROVIDER_LABELS, type AiProvider } from '@shared/trip/constants/ai'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
+import type { AiProvider } from '@shared/trip/constants/ai'
 import { translateMessage } from '@shared/trip/lib/message-key'
 import { BarButton } from '@shared/ui/bar-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -44,7 +45,7 @@ export const AiKeyField: FC<AiKeyFieldProps> = ({ provider, hint }) => {
     })
     const secret = useWatch({ control, name: 'key' })
 
-    const providerLabel = AI_PROVIDER_LABELS[provider]
+    const providerLabel = AI_PROVIDER_LABEL[provider]
     const isSaved = hint !== null
     const isPending = saveKey.isPending || deleteKey.isPending
     const errorKey = formState.errors.key?.message

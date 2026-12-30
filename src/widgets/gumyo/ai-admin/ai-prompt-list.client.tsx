@@ -14,6 +14,7 @@ import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { ACTIVITY_LABEL, ACTIVITY_OPTIONS } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
@@ -30,17 +31,10 @@ type AiPromptListProps = {
 
 const PATHNAME = '/admin/ai/prompts'
 const STAGE_OPTIONS = AI_PROMPT_STAGES.map((stage) => ({ value: stage, label: stage }))
-const ACTIVE_LABEL = '사용'
-const INACTIVE_LABEL = '사용 안 함'
-const ACTIVE_OPTIONS = [
-    { value: 'true', label: ACTIVE_LABEL },
-    { value: 'false', label: INACTIVE_LABEL },
-]
-
 const getConditions = ({ stage, featureKey, isActive }: AiPromptListProps['query']): readonly ListCondition[] => [
     ...(stage ? [{ name: '단계', value: stage, params: ['stage'], isMono: true }] : []),
     ...(featureKey ? [{ name: '기능', value: featureKey, params: ['featureKey'], isMono: true }] : []),
-    ...(isActive === undefined ? [] : [{ name: '사용 여부', value: isActive ? ACTIVE_LABEL : INACTIVE_LABEL, params: ['isActive'] }]),
+    ...(isActive === undefined ? [] : [{ name: '사용 여부', value: ACTIVITY_LABEL[isActive ? 'true' : 'false'], params: ['isActive'] }]),
 ]
 
 export const AiPromptList: FC<AiPromptListProps> = ({ query, canListUsers, canOpenUsers }) => {
@@ -91,7 +85,7 @@ export const AiPromptList: FC<AiPromptListProps> = ({ query, canListUsers, canOp
             key: 'isActive',
             label: '사용 여부',
             isPriority: true,
-            render: ({ isActive }) => <StatusBadge tone={isActive ? 'success' : 'neutral'} label={isActive ? ACTIVE_LABEL : INACTIVE_LABEL} />,
+            render: ({ isActive }) => <StatusBadge tone={isActive ? 'success' : 'neutral'} label={ACTIVITY_LABEL[isActive ? 'true' : 'false']} />,
         },
     ]
 
@@ -106,7 +100,7 @@ export const AiPromptList: FC<AiPromptListProps> = ({ query, canListUsers, canOp
                     search={{ label: '이메일이나 이름', placeholder: '이메일, 이름' }}
                     conditions={[...getConditions(query), ...(userCondition ? [userCondition] : [])]}>
                     <ListSelect {...address} label='단계' param='stage' allLabel='전체 단계' options={STAGE_OPTIONS} />
-                    <ListToggleGroup {...address} label='사용 여부' param='isActive' allLabel='전체' options={ACTIVE_OPTIONS} />
+                    <ListToggleGroup {...address} label='사용 여부' param='isActive' allLabel='전체' options={ACTIVITY_OPTIONS} />
                     <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                 </ListToolbar>
             }

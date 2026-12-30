@@ -1,8 +1,7 @@
 'use client'
 
-import { Search } from 'lucide-react'
 import { type FC, type ReactNode, useId } from 'react'
-import { Input } from '@sharpening/core/components/input'
+import { BarSearchInput } from '@shared/ui/bar-search-input'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
@@ -53,17 +52,13 @@ export const ChoiceList: FC<ChoiceListProps> = ({ label, text, onTextChange, cho
     return (
         <div className='flex min-h-0 flex-col'>
             <label htmlFor={id} className='relative flex h-11 shrink-0 items-stretch border-b border-border'>
-                <Search aria-hidden='true' className='pointer-events-none absolute inset-y-0 start-4 my-auto size-3.5 text-muted-foreground' />
-                <Input
+                <BarSearchInput
                     id={id}
-                    type='search'
-                    autoComplete='off'
                     aria-label={label}
                     placeholder={label}
                     value={text}
                     maxLength={MAX_LENGTH}
                     onChange={({ target }) => onTextChange(target.value)}
-                    className='h-full rounded-none border-0 ps-10 pe-4 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'
                 />
             </label>
             <ScrollFrame className='h-80'>{renderChoices()}</ScrollFrame>

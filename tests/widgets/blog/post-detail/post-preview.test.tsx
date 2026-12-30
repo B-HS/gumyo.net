@@ -40,7 +40,7 @@ test.each([
     ['초안', { status: 'draft', isPublished: false }, null, '초안 목록', '/article?status=draft', '수정에서 발행'],
     ['예약', { status: 'scheduled' }, null, '예약 목록', '/article?status=scheduled', '수정에서 예약 변경'],
     ['작업본', {}, DRAFT, '작업본 목록', '/article?status=revising', '수정에서 이어 쓰기'],
-    ['숨김', { isHide: true }, null, '숨김 글 목록', '/article?status=hidden', '수정에서 숨김 해제'],
+    ['숨김', { isHide: true }, null, '숨김 목록', '/article?status=hidden', '수정에서 숨김 해제'],
 ] as const)('%s 글은 상태를 알리고 그 상태의 목록으로 돌아간다', (title, post, draft, backLabel, backHref, actionLabel) => {
     renderPreview(post, draft)
 

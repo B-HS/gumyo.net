@@ -1,12 +1,10 @@
 'use client'
 
-import { House } from 'lucide-react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { FC } from 'react'
-import { Button } from '@sharpening/core/components/button'
 import { type ApiErrorDetails, getKoreanRetryWait } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
+import { HomeButton } from '@shared/ui/home-button'
 import { LoadError, type LoadErrorProps } from '@shared/ui/load-error'
 
 export type ScreenLoadErrorProps = Pick<LoadErrorProps, 'variant' | 'headingTag' | 'className'> & {
@@ -38,17 +36,9 @@ export const ScreenLoadError: FC<ScreenLoadErrorProps> = ({ subject, status, det
             title={status === HTTP_STATUS.TOO_MANY_REQUESTS ? RATE_LIMITED_TITLE : TITLE[subject]}
             description={`${getKoreanRetryWait(details)} 다시 시도해 주세요.`}
             retryLabel='다시 시도'
+            busyLabel='불러오는 중'
             onRetry={onRetry ?? (() => router.refresh())}
-            secondaryAction={
-                variant === 'page' ? (
-                    <Button asChild variant='outline' size='sm'>
-                        <Link href='/'>
-                            <House aria-hidden='true' />
-                            홈으로
-                        </Link>
-                    </Button>
-                ) : null
-            }
+            secondaryAction={variant === 'page' ? <HomeButton label='홈으로' variant='outline' /> : null}
         />
     )
 }

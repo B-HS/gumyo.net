@@ -17,6 +17,8 @@ const TOASTER = { offset: { top: '24px' }, mobileOffset: { top: '24px' }, classN
 
 const notoSans = Noto_Sans_KR({ subsets: ['latin'], variable: '--font-noto-sans-kr' })
 
+export const viewport = { themeColor: '#ffffff' }
+
 export const generateMetadata = async ({ params }: Pick<ResumeLayoutProps, 'params'>) => {
     const { lang } = await params
 

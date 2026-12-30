@@ -7,6 +7,7 @@ import { type FC, useId, useState } from 'react'
 import { badgeVariants } from '@sharpening/core/components/badge'
 import { deliveriesQueryOptions, webhooksQueryOptions } from '@entities/memo/webhook/webhook.query'
 import { DELIVERY_FILTERS, type DeliveryFilter, type Webhook } from '@entities/memo/webhook/webhook.schema'
+import { ListEnd } from '@features/memo/list-end/list-end'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
@@ -15,7 +16,6 @@ import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { DeliveryRow } from '@features/memo/webhook/delivery-row'
 import { useEventName } from '@features/memo/webhook/use-event-name'
 import { useWebhookCommands } from '@features/memo/webhook/use-webhook-commands'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { formatLocalDateTime } from '@shared/lib/date'
 import { WEBHOOKS_PATH } from '@shared/memo/constants/site'
 import { ActionMenu } from '@shared/ui/action-menu'
@@ -41,10 +41,9 @@ const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
 
     const t = useTranslations('memo')
     const { sendAgain } = useWebhookCommands()
-    const { data, isError, isFetching, isFetchingNextPage, hasNextPage, refetch, fetchNextPage } = useInfiniteQuery(
+    const { data, isError, isFetching, isFetchingNextPage, isFetchNextPageError, hasNextPage, refetch, fetchNextPage } = useInfiniteQuery(
         deliveriesQueryOptions(webhookId, filter),
     )
-    const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage && !isError, onLoadMore: () => void fetchNextPage() })
 
     const deliveries = (data?.pages ?? []).flatMap(({ items }) => items)
 
@@ -95,7 +94,12 @@ const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
                 ))}
             </ul>
             {renderContent()}
-            {hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
+            <ListEnd
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                onLoadMore={fetchNextPage}
+            />
         </>
     )
 }

@@ -5,6 +5,7 @@ import { FormProvider, useFormState, type UseFormReturn, useWatch } from 'react-
 import type { DocumentFormValues } from '@entities/rirekisyo/document/document-form.schema'
 import { CvFields } from '@features/rirekisyo/document-form/cv-fields'
 import { ResumeFields } from '@features/rirekisyo/document-form/resume-fields'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
 import { RIREKISYO_MESSAGES } from '@shared/rirekisyo/messages/ja'
 import { BusyButton } from '@shared/ui/busy-button'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
@@ -18,7 +19,7 @@ type DocumentFormProps = {
     onSubmit: (values: DocumentFormValues) => Promise<void>
 }
 
-const { submitting, leave } = RIREKISYO_MESSAGES.form
+const { submitting } = RIREKISYO_MESSAGES.form
 
 /** The browser checks the required title and the number fields. Leaving with unsaved input asks first. It is locked until `onSubmit` settles. */
 export const DocumentForm: FC<DocumentFormProps> = ({ form, submitLabel, isDone = false, onSubmit }) => {
@@ -38,7 +39,7 @@ export const DocumentForm: FC<DocumentFormProps> = ({ form, submitLabel, isDone 
                     {isBusy ? submitting : submitLabel}
                 </BusyButton>
             </form>
-            <UnsavedChangesGuard isDirty={isDirty && !isDone} labels={leave} isHistoryGuarded />
+            <UnsavedChangesGuard isDirty={isDirty && !isDone} labels={LEAVE_TEXT.ja} isHistoryGuarded />
         </FormProvider>
     )
 }

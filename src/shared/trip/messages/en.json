@@ -80,13 +80,7 @@
             "CONSENT_VERSION_MISMATCH": "Please agree to the latest documents.",
             "NETWORK_ERROR": "Could not reach the network. Check your connection and try again.",
             "RATE_LIMITED": "Too many attempts. Please try again in a moment.",
-            "SERVICE_UNAVAILABLE": "Sign-in is unavailable right now. Please try again in a moment.",
-            "SOCIAL_ERROR": "Could not sign in with that account. Please try again.",
-            "SOCIAL_CANCELLED": "Social sign-in was cancelled.",
-            "SOCIAL_EMAIL_MISSING": "That account did not share an email address. Allow access to your email and try again.",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "Another account already uses this email. Log in the way you did before.",
-            "COOKIES_BLOCKED": "Could not finish logging in. Check whether your browser blocks cookies and try again.",
-            "BANNED_USER": "This account is suspended."
+            "SERVICE_UNAVAILABLE": "Sign-in is unavailable right now. Please try again in a moment."
         },
         "consent": {
             "cardTitle": "The documents have changed",
@@ -264,9 +258,6 @@
             "reporter": "Reporter"
         },
         "pagination": {
-            "prev": "Prev",
-            "next": "Next",
-            "aria": "Pagination",
             "more": "More"
         },
         "search": {
@@ -1436,21 +1427,7 @@
         "examplesTitle": "Request examples"
     },
     "saveBar": {
-        "dirty": "Unsaved changes",
-        "saving": "Saving",
-        "saved": "Saved",
-        "failed": "Could not save",
         "failedNamed": "Could not save {names}",
-        "conflict": "Conflict",
-        "invalid": "Check your input",
-        "reset": "Discard",
-        "resetTitle": "Discard changes",
-        "resetDescription": "All unsaved input will be lost.",
-        "resetConfirm": "Discard",
-        "leaveTitle": "Leave without saving",
-        "leaveDescription": "You have unsaved changes. They will be lost if you leave.",
-        "leaveConfirm": "Leave",
-        "leaveCancel": "Keep editing",
         "uploadingBlocked": "You cannot save while an image is uploading."
     }
 }

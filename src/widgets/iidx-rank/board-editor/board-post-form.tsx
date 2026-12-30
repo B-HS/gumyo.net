@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { toast } from 'sonner'
 import { Badge } from '@sharpening/core/components/badge'
@@ -17,6 +17,9 @@ import { uploadImage } from '@entities/upload/upload.api'
 import { PostForm, type PostFormValues } from '@features/board/post-form'
 import type { RichTextImageUpload } from '@features/rich-text/rich-text-editor.type'
 import { BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
+import type { Locale } from '@shared/i18n/locale'
 import { Link } from '@shared/i18n/navigation'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
 import { getUploadErrorKey } from '@shared/iidx-rank/lib/get-upload-error-key'
@@ -47,6 +50,7 @@ const UPLOAD_ERROR_REJECT_REASONS = new Map<string, ImageRejectReason>([
 export const BoardPostForm: FC<BoardPostFormProps> = ({ defaultValues, kindField, submitError, submitLabel, cancelHref, onSubmit }) => {
     const [uploadingCount, setUploadingCount] = useState(0)
     const t = useTranslations()
+    const locale = useLocale() as Locale
 
     const rejectMessages: Record<ImageRejectReason, string> = {
         type: t('board.imageTypeError'),
@@ -109,13 +113,8 @@ export const BoardPostForm: FC<BoardPostFormProps> = ({ defaultValues, kindField
                     submit: submitLabel,
                     submitting: t('board.postSubmitting'),
                     cancel: t('ui.cancel'),
-                    unsaved: t('board.discardConfirmTitle'),
-                    leave: {
-                        title: t('board.discardConfirmTitle'),
-                        description: t('board.discardConfirmDescription'),
-                        confirm: t('board.discardConfirm'),
-                        cancel: t('board.discardCancel'),
-                    },
+                    unsaved: SAVE_BAR_TEXT[locale].dirty,
+                    leave: LEAVE_TEXT[locale],
                 }}
                 titleMaxLength={BOARD_POST_TITLE_MAX_LENGTH}
                 optionField={

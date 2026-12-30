@@ -6,8 +6,9 @@ import { type FC, type MouseEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '@sharpening/core/components/button'
 import { useReorderGroups } from '@entities/gumyo/own-calendar/own-calendar.query'
-import { useCalendarGroups } from '@entities/hub-calendar/hub-calendar.query'
+import { useCalendarGroups, useDeleteGroup } from '@entities/hub-calendar/hub-calendar.query'
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
+import { CalendarGroupDeleteDialog } from '@features/calendar-group-form/calendar-group-delete-dialog'
 import { GroupLabel } from '@features/gumyo/group-label/group-label'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
@@ -20,7 +21,6 @@ import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { CountText } from '@shared/ui/count-text'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
-import { EventGroupDeleteDialog } from '@widgets/gumyo/event-group-list/event-group-delete-dialog.client'
 import { EventGroupDialog } from '@widgets/gumyo/event-group-list/event-group-dialog.client'
 import { EventGroupVisibleSwitch } from '@widgets/gumyo/event-group-list/event-group-visible-switch.client'
 
@@ -49,6 +49,7 @@ export const EventGroupList: FC = () => {
     const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, isError, refetch } = useCalendarGroups()
     const { mutate: reorder } = useReorderGroups()
+    const { mutateAsync: deleteGroup } = useDeleteGroup()
 
     const groups = data && pendingOrder ? sortByIds(data, pendingOrder) : data
 
@@ -143,11 +144,12 @@ export const EventGroupList: FC = () => {
         if (dialog.action === 'edit') return <EventGroupDialog key={dialogKey} {...dialogProps} group={dialog.group} />
 
         return (
-            <EventGroupDeleteDialog
+            <CalendarGroupDeleteDialog
                 key={dialogKey}
                 {...dialogProps}
                 group={dialog.group}
                 groups={groups ?? []}
+                onDelete={deleteGroup}
                 onCloseAutoFocus={handleDeleteCloseFocus(dialog.group.id)}
             />
         )

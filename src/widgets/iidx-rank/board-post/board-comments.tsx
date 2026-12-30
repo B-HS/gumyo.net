@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { type FC, useRef } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -11,6 +11,8 @@ import { useBoardComments, useCreateComment, useDeleteComment } from '@entities/
 import { CommentForm } from '@features/comment/comment-form'
 import { CommentSection } from '@features/comment/comment-section'
 import { CommentSignInPrompt } from '@features/comment/comment-sign-in-prompt'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
+import type { Locale } from '@shared/i18n/locale'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
 import { parsePageParam } from '@shared/lib/pagination'
 import { updateSearchParams } from '@shared/lib/search-params'
@@ -32,6 +34,7 @@ export const BoardComments: FC<BoardCommentsProps> = ({ postId, viewerId }) => {
     const sectionRef = useRef<HTMLDivElement>(null)
 
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const page = parsePageParam(useSearchParams().get(BOARD_COMMENTS_PAGE_PARAM)) ?? FIRST_PAGE
     const commentsQuery = useBoardComments(postId, page)
     const createComment = useCreateComment(postId)
@@ -141,14 +144,7 @@ export const BoardComments: FC<BoardCommentsProps> = ({ postId, viewerId }) => {
                             page={page}
                             totalPages={commentList.pagination.totalPages}
                             onPageChange={(targetPage) => showPage(targetPage, 'pushState')}
-                            labels={{
-                                nav: t('board.commentsPaginationLabel'),
-                                previous: t('board.paginationPrevious'),
-                                previousShort: t('board.paginationPreviousShort'),
-                                next: t('board.paginationNext'),
-                                nextShort: t('ui.next'),
-                                page: t.raw('board.paginationPage'),
-                            }}
+                            labels={{ ...PAGE_NAV_TEXT[locale], nav: t('board.commentsPaginationLabel') }}
                         />
                     ) : null
                 }>

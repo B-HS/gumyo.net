@@ -3,12 +3,6 @@ import { isApiError } from '@shared/api/api-error'
 
 export const AI_PROVIDERS = ['anthropic', 'openai', 'ollama'] as const
 
-export const AI_PROVIDER_LABEL = {
-    anthropic: 'Anthropic (Claude)',
-    openai: 'OpenAI',
-    ollama: 'Ollama Cloud',
-} as const satisfies Record<AiProvider, string>
-
 const AI_FAILURE_KIND = {
     INVALID_KEY: 'invalid_key',
     FORBIDDEN: 'forbidden',

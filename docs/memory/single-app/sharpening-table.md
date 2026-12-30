@@ -48,7 +48,8 @@
 | `src/shared/ui/bottom-bar.tsx` | 없음 | 없음 | 화면 아래 40px 막대와 구역 안 36px 막대에 맞는 컴포넌트가 없다 |
 | `src/shared/ui/save-bar.tsx` | `Marker` | `Marker`, `BottomBar`, `BarButton`, `ConfirmDialog`, `ShortcutKbd` | 저장 상태와 두 버튼을 묶은 막대가 없다. `role='status'` 는 바뀌는 문구를 읽도록 늘 있는 바깥 칸에 둔다 |
 | `src/shared/ui/filter-bar.tsx` | `ArticleFilter` | `BarStrip` | `ArticleFilter` 는 카테고리와 태그가 정해진 글 목록 전용이라 칸을 바꿀 수 없다 |
-| `src/shared/ui/search-form.tsx` | `InputGroup` | `Input`, `Button`(`bar-sm`) | `InputGroup` 은 네 변 테두리가 있어 막대를 채우는 칸이 되지 않는다. JavaScript 가 없을 때의 GET 제출과 다른 조건 유지를 더한다 |
+| `src/shared/ui/bar-search-input.tsx` | `InputGroup` | `Input` | `InputGroup` 은 네 변 테두리가 있다. 막대를 채우는 검색 칸의 돋보기, 여백, 초점을 한 곳에 둔다 |
+| `src/shared/ui/search-form.tsx` | `InputGroup` | `BarSearchInput`, `Button`(`bar-sm`) | `InputGroup` 은 네 변 테두리가 있어 막대를 채우는 칸이 되지 않는다. JavaScript 가 없을 때의 GET 제출과 다른 조건 유지를 더한다 |
 | `src/shared/ui/condition-bar.tsx` | `ArticleFilter` | `Badge`, `Button`, `Typography` | `ArticleFilter` 의 조건 줄은 따로 쓸 수 없고 링크로 뺄 수 없다 |
 | `src/shared/ui/page-nav.tsx` | `Paginator` | `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationEllipsis`, `BottomBar`, `RatioText` | `Paginator` 는 링크 컴포넌트를 받지 않고, 갈 수 없는 쪽도 링크로 남고, 칸의 폭에 따라 번호를 숨기지 못한다 |
 | `src/shared/ui/page-nav-link.tsx` | `PaginationLink` | `PaginationItem`, `PaginationLink`, `LinkPending` | 링크와 버튼을 함께 받는다. flush 링크는 초점에서 시작 쪽 테두리 색과 바깥 표시가 겹쳐 안쪽 1px 한 줄로 바꾼다 |
@@ -121,11 +122,13 @@
 | --- | --- | --- | --- |
 | `src/shared/ui/busy-button.tsx` | `Button` | `Button`, `Spinner` | `Button` 에 처리 중 상태와 `aria-disabled` 모양이 없다. `disabled` 는 초점을 잃는다. 그림과 글자를 함께 그리므로 `asChild` 는 받지 않는다 |
 | `src/shared/ui/retry-button.tsx` | `Button` | `BusyButton` | 돌려받은 Promise 가 끝날 때까지 잠그는 버튼이 없다 |
+| `src/shared/ui/collapsible-bar.tsx` | `Collapsible` | `CollapsibleTrigger` | `CollapsibleTrigger` 에 모양이 없다. 접는 구역의 36px 머리글과 끝의 화살표를 한 곳에 둔다 |
 | `src/shared/ui/copy-button.tsx` | `CodeBlock` 의 복사 버튼 | `Button` | `CodeBlock` 의 복사 버튼은 코드 블록 안에서만 쓰고 따로 내보내지 않는다 |
 | `src/shared/ui/confirm-dialog.tsx` | `AlertDialog` | `AlertDialog`, `BusyButton` | 끝날 때까지 기다리는 규칙을 한 곳에 둔다. `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이라 쓰지 않는다 |
 | `src/shared/ui/unsaved-changes-guard.tsx` | 없음 | `ConfirmDialog` | 링크 이동을 가로채는 컴포넌트가 없다 |
 | `src/shared/ui/action-menu.tsx` | `DropdownMenu` | `DropdownMenu` | 항목 목록에서 링크, 위험 항목, 구분선을 같은 규칙으로 그린다. 메뉴에서 연 창이 닫힐 때 초점이 여는 버튼으로 돌아오게 한다 |
 | `src/shared/ui/action-alert.tsx` | `Alert` | `Alert`, `AlertDescription` | `Alert` 에 버튼 자리가 없다. `AlertTitle` 은 `h5` 라 제목 단계를 건너뛰고 줄 높이가 글자 크기와 같아 두 줄이 붙는다 |
+| `src/shared/ui/home-button.tsx` | `Button` | `Button` | 못 찾은 화면과 불러오지 못한 화면에서 홈으로 가는 단추의 모양을 한 곳에 둔다 |
 | `src/shared/ui/load-error.tsx` | `Alert` | `ActionAlert`, `RetryButton` | 조회 실패의 두 모양(구역, 화면 전체)을 한 곳에 둔다 |
 | `src/shared/ui/page-notice.tsx` | `Empty` | `Typography` | `Empty` 의 제목은 `p` 라 화면 제목으로 쓸 수 없다 |
 | `src/shared/ui/not-found-notice.tsx` | `Empty` | `PageNotice` | 404 의 그림과 `ERROR 404` 표식을 고정한다 |
@@ -269,6 +272,7 @@
 | `src/features/calendar-event-form/calendar-event-date-row.tsx` | `DatePicker` | `FormField`, `DateInput`, `TimeSelect` | 날짜와 시각을 한 줄에 두는 컴포넌트가 없다. 두 칸이 오류 하나를 함께 쓴다 |
 | `src/features/calendar-event-form/calendar-text-field.tsx` | `Input` | `FormField`, `Input` | 오류를 잇고 글자를 조합하는 중의 Enter 를 막는다 |
 | `src/features/calendar-event-form/calendar-color-field.tsx` | `Field` | `Field`, `FieldLabel`, `FieldError`, `ColorPicker` | 입력 하나가 아닌 묶음이라 `FormField` 의 `htmlFor` 를 쓸 수 없다 |
+| `src/features/calendar-group-form/calendar-group-delete-dialog.tsx` | `AlertDialog` | `ConfirmDialog`, `SwatchSelect` | 일정이 남은 그룹을 지울 때 옮길 곳을 묻는다. 달력과 관리 화면이 함께 쓴다 |
 | `src/features/calendar-group-form/calendar-group-fields.tsx` | `Field` | `CalendarTextField`, `CalendarColorField` | 그룹 폼이 없다 |
 | `src/features/calendar-event-form/calendar-event-create-form.tsx` | `DialogForm` | `CalendarEventFields`, `DialogForm` | 일정을 만드는 창의 폼. calendar 와 gumyo 가 단추 글자만 다르게 쓴다 |
 | `src/features/calendar-group-form/calendar-group-form.tsx` | `DialogForm` | `CalendarGroupFields`, `DialogForm` | 그룹을 만들고 고치는 창의 폼. calendar 와 gumyo 가 단추 글자만 다르게 쓴다 |

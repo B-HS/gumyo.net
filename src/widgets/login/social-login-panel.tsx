@@ -14,33 +14,20 @@ import { useSignOut } from '@entities/auth/use-sign-out'
 import { useSocialSignIn } from '@entities/auth/use-social-sign-in'
 import { LOGIN_ACTION_ROW_CLASS } from '@features/auth/login-action-row-class.constant'
 import { LoginLayout, type LoginColumnProps } from '@features/auth/login-layout'
-import { SocialSignInButtons, type SocialSignInLabels } from '@features/auth/social-sign-in-buttons'
-import { type ApiError, findErrorMessage, RETRY_LATER_ERROR_MESSAGE } from '@shared/api/api-error'
+import { SocialSignInButtons } from '@features/auth/social-sign-in-buttons'
+import { findErrorMessage } from '@shared/api/api-error'
 import type { SocialProvider } from '@shared/constants/auth'
+import type { Locale } from '@shared/i18n/locale'
 import { NEXT_PATH_PARAM } from '@shared/lib/login-path'
 import { createSearch } from '@shared/lib/search-params'
 import { HUB_VIEWER_QUERY_KEYS } from '@shared/query/hub-viewer-query-keys.constant'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
 import { LOGIN_PROVIDER_PARAM } from '@widgets/login/login-provider-param.constant'
+import { SOCIAL_LOGIN_TEXT } from '@widgets/login/social-login-text.constant'
 
-export type SocialLoginLabels = SocialSignInLabels & {
-    eyebrow: string
-    accountLabel: string
-    title: string
-    description: string
-    signInFailed: string
-    networkFailed: string
-    tryAgainLater?: string
-    retry: string
-    signedIn: string
-    signedInHint?: string
-    back: string
-    signOut: string
-    signingOut: string
-    signOutFailed: string
-}
 export type SocialLoginPanelProps = LoginColumnProps & {
+    locale: Locale
     user: { name: string } | null
     nextPath: string
     /** Address of the back link. Pass a public one when `nextPath` needs a session or a role, or the link leads back to this page. `null` leaves the link out for a guest, on a site without a public page. */
@@ -48,25 +35,34 @@ export type SocialLoginPanelProps = LoginColumnProps & {
     providers: readonly SocialProvider[]
     errorMessage: string | null
     failedProvider?: SocialProvider | null
-    labels: SocialLoginLabels
-    /** Words a sign-in that the server refused for a while. The default is Korean, so a site with other languages passes its own. */
-    getRefusalMessage?: (refusal: ApiError) => string | undefined
+    /** What the account is for. */
+    description: string
+    /** Each of these takes the place of the common words. */
+    title?: string
+    backLabel?: string
+    signedInHint?: string
 }
 
-const getKoreanRefusalMessage = (refusal: ApiError) => findErrorMessage(refusal, RETRY_LATER_ERROR_MESSAGE)
+const EYEBROW = 'AUTH'
+const PROVIDER_NAME = { github: 'GitHub', google: 'Google' } as const satisfies Record<SocialProvider, string>
 const ALERT_CLASS = 'max-w-md px-4 py-3.5'
 
+/** Sign-in page that every site with a hub login shares, in one of the three languages. */
 export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
+    locale,
     user,
     nextPath,
     backPath = nextPath,
     providers,
     errorMessage,
     failedProvider = null,
-    labels,
-    getRefusalMessage = getKoreanRefusalMessage,
+    description,
+    title,
+    backLabel,
+    signedInHint,
     ...columnProps
 }) => {
+    const labels = SOCIAL_LOGIN_TEXT[locale]
     const requestedProviderRef = useRef(failedProvider)
     const [previousFailure, setPreviousFailure] = useState<AuthFailure | null>(null)
     const [hasSignOutFailed, setHasSignOutFailed] = useState(false)
@@ -90,7 +86,7 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
     const hasSignInFailed = shownFailure !== null || errorMessage !== null
     const canRetry = !user && (shownFailure !== null || failedProvider !== null)
     const refusal = toAuthRefusal(shownFailure)
-    const answerError = (refusal && getRefusalMessage(refusal)) ?? labels.tryAgainLater
+    const answerError = (refusal && findErrorMessage(refusal, labels.refusal)) ?? labels.tryAgainLater
     const requestError = shownFailure?.kind === 'network' ? labels.networkFailed : answerError
     const signInError = shownFailure === null ? errorMessage : requestError
 
@@ -112,10 +108,10 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
     return (
         <LoginLayout
             variant='social'
-            eyebrow={labels.eyebrow}
-            accountLabel={labels.accountLabel}
-            title={labels.title}
-            description={labels.description}
+            eyebrow={EYEBROW}
+            accountLabel={labels.getAccountLabel(providers.map((provider) => PROVIDER_NAME[provider]).join(', '))}
+            title={title ?? labels.title}
+            description={description}
             {...columnProps}>
             {hasSignInFailed && !hasSignOutFailed ? (
                 <ActionAlert
@@ -152,14 +148,14 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
                     <ActionAlert
                         variant='default'
                         title={formatLabel(labels.signedIn, { name: user.name })}
-                        description={labels.signedInHint}
+                        description={signedInHint ?? labels.signedInHint}
                         className={ALERT_CLASS}
                     />
                     <div className={LOGIN_ACTION_ROW_CLASS}>
                         <Button asChild size='lg'>
                             <Link href={backPath ?? nextPath}>
                                 <ArrowLeft aria-hidden='true' />
-                                {labels.back}
+                                {backLabel ?? labels.back}
                             </Link>
                         </Button>
                         <BusyButton
@@ -185,7 +181,7 @@ export const SocialLoginPanel: FC<SocialLoginPanelProps> = ({
                         <Button asChild variant='outline' size='lg'>
                             <Link href={backPath}>
                                 <ArrowLeft aria-hidden='true' />
-                                {labels.back}
+                                {backLabel ?? labels.back}
                             </Link>
                         </Button>
                     )}

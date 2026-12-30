@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import type { FC } from 'react'
+import { POST_REQUIRED_FIELD_LABEL } from '@entities/post/post-status.constant'
 import { setPostPublishedAction } from '@entities/post/post.action'
 import type { AdminPostListItem } from '@entities/post/post-admin.schema'
 import { callServerAction } from '@shared/api/action-result'
@@ -32,11 +33,7 @@ const CHANGE_TEXT = {
     takeDown: { question: '글을 내릴까요?', confirm: '내리기', success: '글을 내렸습니다.', failure: '글을 내리지 못했습니다.' },
 } as const satisfies Record<PostPublishChange, Record<'question' | 'confirm' | 'success' | 'failure', string>>
 
-const REQUIRED_FIELD_LABEL = new Map([
-    ['title', '제목'],
-    ['description', '본문'],
-    ['categoryId', '카테고리'],
-])
+const REQUIRED_FIELD_LABEL = new Map<unknown, string>(Object.entries(POST_REQUIRED_FIELD_LABEL))
 
 const listMissingFields = (error: unknown) => readRefusedFields(error).flatMap(({ path }) => REQUIRED_FIELD_LABEL.get(path) ?? [])
 

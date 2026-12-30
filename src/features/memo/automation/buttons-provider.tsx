@@ -89,7 +89,7 @@ export const ButtonsProvider: FC<PropsWithChildren> = ({ children }) => {
                     error,
                     {
                         MEMO_AUTOMATION_NOT_FOUND: t('gone'),
-                        MEMO_FORBIDDEN: t('noRights'),
+                        MEMO_NOT_ALLOWED: t('noRights'),
                         MEMO_PAGE_NOT_FOUND: t('pageGone'),
                         MEMO_SOURCE_NOT_FOUND: t('sourceGone'),
                         MEMO_WEBHOOK_NOT_FOUND: t('webhookGone'),

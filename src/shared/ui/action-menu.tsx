@@ -11,6 +11,7 @@ import {
     DropdownMenuTrigger,
 } from '@sharpening/core/components/dropdown-menu'
 import { cn } from '@sharpening/core/lib/cn'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
@@ -76,7 +77,7 @@ export const ActionMenu: FC<ActionMenuProps> = ({
                         const itemProps = {
                             'data-action': item.key,
                             'disabled': item.isDisabled,
-                            'className': item.isDestructive ? 'text-destructive focus:text-destructive' : undefined,
+                            'className': item.isDestructive ? DESTRUCTIVE_MENU_ITEM_CLASS : undefined,
                         }
 
                         return (

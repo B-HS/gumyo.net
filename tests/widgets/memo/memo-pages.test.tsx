@@ -16,7 +16,7 @@ const throwNavigation = (kind: string) => (target?: string) => {
 }
 
 mock.module('@entities/auth/auth-client', () => ({ authClient: { signIn: { social: mock() }, signOut: mock() } }))
-mock.module('@entities/auth/session.server', () => ({ getHubSession }))
+mock.module('@entities/auth/session.server', () => ({ getHubSession, readHubSession: getHubSession }))
 mock.module('@widgets/memo/memo-app/memo-app.client', () => ({ MemoApp: ({ user }: { user: { name: string } }) => <p>{`${user.name}의 메모`}</p> }))
 mock.module('next/headers', () => ({ headers: async () => new Headers(), cookies: async () => ({ get: () => undefined }) }))
 mock.module('next/navigation', () => ({
@@ -81,7 +81,7 @@ test('로그인 화면은 GitHub 와 Google 을 두고, 로그인해야 보이�
     renderPage(await LoginPage({ searchParams: Promise.resolve({ next: '/app/f/work' }) }))
 
     expect(screen.getByRole('heading', { name: '메모에 로그인' })).toBeDefined()
-    expect(screen.getByRole('button', { name: 'GitHub로 로그인' })).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Google로 로그인' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'GitHub로 계속하기' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Google로 계속하기' })).toBeDefined()
     expect(screen.queryByRole('link', { name: '돌아가기' })).toBeNull()
 })

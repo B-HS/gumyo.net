@@ -3,6 +3,7 @@
 import type { FC } from 'react'
 import type { AdminCategoryItem } from '@entities/category/category.schema'
 import type { AdminPostCounts } from '@entities/post/post-admin.schema'
+import { POST_STATUS_LABEL } from '@entities/post/post-status.constant'
 import type { TagItem } from '@entities/tag/tag.schema'
 import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
@@ -10,7 +11,7 @@ import { OptionCombobox } from '@features/option-combobox/option-combobox'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { useSearchNavigation } from '@shared/hooks/use-search-navigation'
 import { BarLinkGroup } from '@shared/ui/bar-link-group'
-import { NOTICE_LABEL, POST_STATUS_LABEL } from '@widgets/gumyo/post-list/post-label.constant'
+import { NOTICE_LABEL } from '@widgets/gumyo/post-list/post-label.constant'
 import { POST_KEYWORD_MAX_LENGTH, POST_LIST_PATH, POST_STATUS_FILTERS, type PostListAddress } from '@widgets/gumyo/post-list/post-list-query'
 
 type PostToolbarProps = {

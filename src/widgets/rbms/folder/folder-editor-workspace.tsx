@@ -1,7 +1,7 @@
 'use client'
 
 import { Ellipsis, Import, Pencil, Plus, Save, Trash2, Undo2 } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type FC, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
@@ -19,7 +19,9 @@ import { FolderNoteDialog } from '@features/rbms/folder/folder-note-dialog'
 import { FolderTableImportDialog } from '@features/rbms/folder/folder-table-import-dialog'
 import { formatFolderTime } from '@features/rbms/folder/format-folder-time'
 import { isApiError, isNotFoundError } from '@shared/api/api-error'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
+import type { Locale } from '@shared/i18n/locale'
 import { useRouter } from '@shared/i18n/navigation'
 import { FOLDERS_PATH } from '@shared/rbms/constants/route'
 import { ActionAlert } from '@shared/ui/action-alert'
@@ -95,6 +97,7 @@ export const FolderEditorWorkspace: FC<FolderEditorWorkspaceProps> = ({ folder, 
     const tChanges = useTranslations('browse.folder.changes')
     const tConflict = useTranslations('pages.folder.conflict')
     const tClose = useTranslations('ui')
+    const locale = useLocale() as Locale
     const getFolderErrorMessage = useFolderErrorMessage()
     const { mutateAsync: replaceItems } = useReplaceFolderItems()
     const { mutateAsync: deleteFolder } = useDeleteFolder()
@@ -444,10 +447,8 @@ export const FolderEditorWorkspace: FC<FolderEditorWorkspaceProps> = ({ folder, 
                 isDirty={isDirty}
                 isHistoryGuarded
                 labels={{
-                    title: t('editor.leaveTitle'),
+                    ...LEAVE_TEXT[locale],
                     description: t('editor.leaveDescription', { count: changes.total, summary: changeSummary }),
-                    confirm: t('editor.leaveConfirm'),
-                    cancel: t('editor.leaveCancel'),
                 }}
             />
         </div>

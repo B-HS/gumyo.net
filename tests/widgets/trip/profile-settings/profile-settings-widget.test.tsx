@@ -6,6 +6,7 @@ import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { ProfileSettings } from '@entities/trip/profile/profile.type'
 import type { ProfileUpdateInput } from '@entities/trip/profile/profile.validate'
 import type { UploadedImage } from '@entities/upload/upload.api'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
 import type { ActionResult } from '@shared/api/action-result'
 import ui from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
@@ -111,7 +112,7 @@ test('사진만 바꿔도 저장할 수 있고, 올리는 중에는 저장과 �
 
     await waitFor(() => expect(refresh).toHaveBeenCalled())
     expect(updateProfileAction.mock.calls).toEqual([[{ name: SETTINGS.name, bio: null, avatarUploadId: NEW_AVATAR.id, bannerUploadId: undefined }]])
-    await waitFor(() => expect(screen.getAllByRole('status').some(({ textContent }) => textContent?.includes(ko.saveBar.saved))).toBe(true))
+    await waitFor(() => expect(screen.getAllByRole('status').some(({ textContent }) => textContent?.includes(SAVE_BAR_TEXT.ko.saved))).toBe(true))
 })
 
 test('올리기를 쓸 수 없어도 있던 사진을 지우고, 되돌리면 지우지 않는다', async () => {
@@ -119,8 +120,8 @@ test('올리기를 쓸 수 없어도 있던 사진을 지우고, 되돌리면 �
     expect(getImageButton(labels.form.avatar, labels.image.upload).disabled).toBe(true)
 
     fireEvent.click(getImageButton(labels.form.avatar, labels.image.remove))
-    fireEvent.click(screen.getByRole('button', { name: ko.saveBar.reset }))
-    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: ko.saveBar.resetConfirm }))
+    fireEvent.click(screen.getByRole('button', { name: SAVE_BAR_TEXT.ko.reset }))
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: SAVE_BAR_TEXT.ko.resetConfirm }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
     expect(getImageButton(labels.form.avatar, labels.image.remove).disabled).toBe(false)
 

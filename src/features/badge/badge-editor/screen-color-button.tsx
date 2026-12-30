@@ -29,7 +29,11 @@ export const ScreenColorButton: FC<ScreenColorButtonProps> = ({ label, onPick })
     }
 
     return (
-        <BarIconButton label={label} line='none' className='size-8 shrink-0 rounded-sm border border-input' onClick={handleClick}>
+        <BarIconButton
+            label={label}
+            line='none'
+            className='size-8 shrink-0 rounded-[var(--sp-radius-control)] border border-input'
+            onClick={handleClick}>
             <Pipette />
         </BarIconButton>
     )

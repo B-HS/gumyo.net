@@ -1,9 +1,12 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { FC, PropsWithChildren } from 'react'
 import { FormScopeContext, type SaveScope } from '@features/trip/form/use-save-scope'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
+import type { Locale } from '@shared/i18n/locale'
 import { SaveBar } from '@shared/ui/save-bar'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 
@@ -20,7 +23,7 @@ const SAVED_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', mi
  */
 export const FormScope: FC<FormScopeProps> = ({ scope, children }) => {
     const t = useTranslations('saveBar')
-    const tUi = useTranslations('ui')
+    const locale = useLocale() as Locale
     const { status, savedAt, failedLabels, hasForms, hasUnsavedInput, isBlocked, pendingAction, save, reset, setPendingAction } = scope
 
     const handleShortcut = () => {
@@ -38,18 +41,8 @@ export const FormScope: FC<FormScopeProps> = ({ scope, children }) => {
                 <SaveBar
                     status={status}
                     labels={{
-                        dirty: t('dirty'),
-                        saving: t('saving'),
-                        saved: t('saved'),
-                        failed: failedLabels.length > 0 ? t('failedNamed', { names: failedLabels.join(NAME_SEPARATOR) }) : t('failed'),
-                        conflict: t('conflict'),
-                        invalid: t('invalid'),
-                        reset: t('reset'),
-                        save: tUi('save'),
-                        resetTitle: t('resetTitle'),
-                        resetDescription: t('resetDescription'),
-                        resetConfirm: t('resetConfirm'),
-                        resetCancel: tUi('cancel'),
+                        ...SAVE_BAR_TEXT[locale],
+                        ...(failedLabels.length > 0 && { failed: t('failedNamed', { names: failedLabels.join(NAME_SEPARATOR) }) }),
                     }}
                     savedTime={savedAt ? SAVED_TIME_FORMAT.format(savedAt) : undefined}
                     hasShortcut
@@ -60,12 +53,7 @@ export const FormScope: FC<FormScopeProps> = ({ scope, children }) => {
             ) : null}
             <UnsavedChangesGuard
                 isDirty={hasUnsavedInput}
-                labels={{
-                    title: t('leaveTitle'),
-                    description: t('leaveDescription'),
-                    confirm: t('leaveConfirm'),
-                    cancel: t('leaveCancel'),
-                }}
+                labels={LEAVE_TEXT[locale]}
                 pendingAction={pendingAction}
                 onPendingActionChange={setPendingAction}
             />

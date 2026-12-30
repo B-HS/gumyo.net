@@ -1,6 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useState, type FC } from 'react'
 import { toast } from 'sonner'
 import { COMMUNITY_RICH_TEXT_POLICY } from '@entities/trip/community/community-rich-text-policy'
@@ -13,6 +13,9 @@ import { useUploadImage } from '@entities/trip/upload/upload.query'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { PostForm, type PostFormValues } from '@features/board/post-form'
 import type { RichTextImageUpload } from '@features/rich-text/rich-text-editor.type'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
+import type { Locale } from '@shared/i18n/locale'
 import { Link, useRouter } from '@shared/i18n/navigation'
 import { EMPTY_RICH_TEXT_DOCUMENT, type RichTextDocument } from '@shared/lib/rich-text/rich-text-document'
 import { POST_TITLE_MAX_LENGTH, RATING_MAX, RATING_MIN, REVIEW_BOARD_KIND } from '@shared/trip/constants/community'
@@ -39,6 +42,7 @@ const REJECT_MESSAGE = {
 export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...props }) => {
     const [uploadingCount, setUploadingCount] = useState(0)
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const router = useRouter()
     const post = props.mode === 'edit' ? props.post : null
     const board = props.mode === 'edit' ? props.post.board : props.board
@@ -102,13 +106,8 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
                         submit: t('ui.save'),
                         submitting: t('community.post.submitting'),
                         cancel: t('ui.cancel'),
-                        unsaved: t('saveBar.dirty'),
-                        leave: {
-                            title: t('saveBar.leaveTitle'),
-                            description: t('saveBar.leaveDescription'),
-                            confirm: t('saveBar.leaveConfirm'),
-                            cancel: t('saveBar.leaveCancel'),
-                        },
+                        unsaved: SAVE_BAR_TEXT[locale].dirty,
+                        leave: LEAVE_TEXT[locale],
                     }}
                     titleMaxLength={POST_TITLE_MAX_LENGTH}
                     optionField={{

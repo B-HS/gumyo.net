@@ -15,6 +15,7 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
 import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
+import { ROOT_FOLDER_NAME } from '@shared/gumyo/constants/label'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { ActionMenu } from '@shared/ui/action-menu'
@@ -34,7 +35,6 @@ type FolderBrowserProps = {
 
 const PATHNAME = '/manage/drive/folders'
 const ASSETS_PATHNAME = '/manage/drive/assets'
-const ROOT_NAME = '맨 위'
 const NUMBER_CLASS_NAME = 'font-mono text-2xs whitespace-nowrap tabular-nums'
 
 const createFolderHref = (folderId: string) => createListHref(PATHNAME, { folderId }, {})
@@ -53,7 +53,7 @@ export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
     const rows = folders ? listChildFolders(folders, parentId) : undefined
     const isMissing = folders !== undefined && parentId !== null && path.length === 0
     const trailItems = [
-        { label: ROOT_NAME, href: parentId === null ? undefined : PATHNAME },
+        { label: ROOT_FOLDER_NAME, href: parentId === null ? undefined : PATHNAME },
         ...path.map(({ id, name }) => ({ label: name, href: id === parentId ? undefined : createFolderHref(id) })),
     ]
 
@@ -174,7 +174,7 @@ export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
                     )
                 }>
                 {isMissing ? (
-                    <RecordMissing title='없는 폴더입니다' listHref={PATHNAME} listLabel='맨 위로' headingTag='h2' />
+                    <RecordMissing title='없는 폴더입니다' listHref={PATHNAME} listLabel='홈 폴더로' headingTag='h2' />
                 ) : (
                     <div ref={contentRef} className='flex grow flex-col'>
                         <ResourceTable
@@ -198,7 +198,7 @@ export const FolderBrowser: FC<FolderBrowserProps> = ({ userId, folderId }) => {
                     userId={userId}
                     folders={folders}
                     parentId={parentId}
-                    rootName={ROOT_NAME}
+                    rootName={ROOT_FOLDER_NAME}
                     action={action}
                     open={isActionOpen}
                     onOpenChange={setIsActionOpen}

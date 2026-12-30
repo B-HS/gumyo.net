@@ -1,5 +1,6 @@
 import { isSharedRoot } from '@entities/memo/access/page-rights'
-import { createFilterTest, type MemoCalendar } from '@entities/memo/filter/filter'
+import { createFilterTest } from '@entities/memo/filter/filter'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import { getSortedTime, type MemoListOrder } from '@entities/memo/page/page-order'
 import { comparePositions } from '@entities/memo/page/page-position'

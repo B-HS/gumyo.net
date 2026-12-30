@@ -8,7 +8,6 @@ import type { CalendarGroupFieldsProps } from '@features/calendar-group-form/cal
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import type { InfiniteListEndProps } from '@shared/ui/infinite-list-end'
 import type { ThemeButtonLabels } from '@shared/ui/theme-button'
-import type { SocialLoginLabels } from '@widgets/login/social-login-panel'
 
 const EMOJI_PATTERN = /\p{Extended_Pictographic}/u
 
@@ -29,7 +28,6 @@ test('공통 조각이 받는 문구를 빠짐없이 가진다', () => {
     const labels = {
         account: CALENDAR_MESSAGES.header.account satisfies AccountMenuProps['labels'],
         theme: CALENDAR_MESSAGES.header.theme satisfies ThemeButtonLabels,
-        login: CALENDAR_MESSAGES.login.panel satisfies SocialLoginLabels,
         event: CALENDAR_MESSAGES.event.fields satisfies CalendarEventFieldLabels,
         group: CALENDAR_MESSAGES.group.fields satisfies CalendarGroupFieldsProps['labels'],
         caldav: CALENDAR_MESSAGES.export.caldavProfile satisfies CaldavProfileDialogLabels,

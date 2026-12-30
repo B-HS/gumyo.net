@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AUTH_ERROR_KEYS, getAuthErrorKey, getSocialAuthErrorKey } from '@entities/auth/auth-error'
+import { AUTH_ERROR_KEYS, getAuthErrorKey } from '@entities/auth/auth-error'
 
 const getKey = (status: number, code?: string) => getAuthErrorKey({ kind: 'response', status, code })
 
@@ -76,25 +76,7 @@ describe('가입과 로그인 오류 안내', () => {
     })
 })
 
-describe('외부 로그인 오류 안내', () => {
-    test.each([
-        ['account_not_linked', 'auth.errors.SOCIAL_ACCOUNT_NOT_LINKED'],
-        ['unable_to_link_account', 'auth.errors.SOCIAL_ACCOUNT_NOT_LINKED'],
-        ['account_already_linked_to_different_user', 'auth.errors.SOCIAL_ACCOUNT_NOT_LINKED'],
-        ['email_does_not_match', 'auth.errors.SOCIAL_ACCOUNT_NOT_LINKED'],
-        ['access_denied', 'auth.errors.SOCIAL_CANCELLED'],
-        ['email_not_found', 'auth.errors.SOCIAL_EMAIL_MISSING'],
-        ['email_not_verified', 'auth.errors.SOCIAL_EMAIL_MISSING'],
-    ] as const)('%s 는 %s 다', (code, key) => {
-        expect(getSocialAuthErrorKey(code)).toBe(key)
-    })
-
-    test.each(['state_mismatch', 'toString', ''])('알 수 없는 코드 %p 는 일반 오류로 안내한다', (code) => {
-        expect(getSocialAuthErrorKey(code)).toBe('auth.errors.SOCIAL_ERROR')
-    })
-})
-
-test('문구 파일을 확인할 키 목록에 두 함수가 돌려주는 키가 겹치지 않고 모두 있다', () => {
+test('문구 파일을 확인할 키 목록에 함수가 돌려주는 키가 겹치지 않고 모두 있다', () => {
     const returnedKeys = [
         getAuthErrorKey({ kind: 'network' }),
         getKey(429),
@@ -102,10 +84,6 @@ test('문구 파일을 확인할 키 목록에 두 함수가 돌려주는 키가
         getKey(400),
         getKey(403, 'INVALID_ORIGIN'),
         getKey(500, 'CONSENT_SAVE_FAILED'),
-        getSocialAuthErrorKey('account_not_linked'),
-        getSocialAuthErrorKey('access_denied'),
-        getSocialAuthErrorKey('email_not_found'),
-        getSocialAuthErrorKey(''),
     ]
 
     expect(returnedKeys.filter((key) => !AUTH_ERROR_KEYS.includes(key))).toEqual([])

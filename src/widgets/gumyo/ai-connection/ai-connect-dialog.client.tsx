@@ -3,7 +3,7 @@
 import { type FC, useRef, useState } from 'react'
 import { getAiErrorMessage, useConnectAiProvider } from '@entities/ai/ai.query'
 import type { AiConnectInput, AiProvider, AiProviderName } from '@entities/ai/ai.type'
-import { AI_PROVIDER_LABEL } from '@features/gumyo/ai-connection/ai-provider-label.constant'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
 import { SubmitDialog, type SubmitDialogProps } from '@shared/ui/submit-dialog'
 import type { AiConnectMethod } from '@widgets/gumyo/ai-connection/ai-connect-form.schema'
 import { AiConnectForm } from '@widgets/gumyo/ai-connection/ai-connect-form.client'

@@ -1,6 +1,6 @@
 'use client'
 
-import type { MemoCalendar } from '@entities/memo/filter/filter'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useToday } from '@shared/hooks/use-today'
 

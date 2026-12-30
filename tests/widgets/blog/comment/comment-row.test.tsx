@@ -140,7 +140,7 @@ describe('고치기', () => {
         fireEvent.change(screen.getByRole('textbox'), { target: { value: '고친 댓글' } })
         await press('수정')
 
-        await waitFor(() => expect(showError.mock.calls).toEqual([['로그인이 풀렸습니다. 다시 로그인해 주세요']]))
+        await waitFor(() => expect(showError.mock.calls).toEqual([['로그인이 끊겼습니다. 다시 로그인하세요.']]))
         expect(screen.getByRole<HTMLTextAreaElement>('textbox').value).toBe('고친 댓글')
 
         await press('취소')

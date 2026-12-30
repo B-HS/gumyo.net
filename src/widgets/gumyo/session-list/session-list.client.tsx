@@ -16,6 +16,7 @@ import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { parseUserAgent } from '@features/gumyo/user-agent/parse-user-agent'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { EXPIRED_LABEL } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ActionMenu } from '@shared/ui/action-menu'
@@ -147,7 +148,7 @@ export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, 
             render: (session) => (
                 <span className='flex items-center gap-2 whitespace-nowrap'>
                     <Timestamp value={session.expiresAt} />
-                    {isExpired(session) ? <span className='text-2xs text-muted-foreground'>만료됨</span> : null}
+                    {isExpired(session) ? <span className='text-2xs text-muted-foreground'>{EXPIRED_LABEL}</span> : null}
                 </span>
             ),
         },
@@ -188,6 +189,7 @@ export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, 
             </ConsolePage>
             {quickViewSession ? (
                 <SessionQuickView
+                    canOpenUsers={canOpenUsers}
                     session={quickViewSession}
                     isExpired={isExpired(quickViewSession)}
                     isOpen={isQuickViewOpen}

@@ -11,6 +11,7 @@ import type { PlayerRecentParams } from '@entities/rbms/player/player.schema'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { DanBadgeList } from '@features/rbms/dan/dan-badge-list'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
+import { PageContent } from '@features/rbms/page-content/page-content'
 import { isNotFoundError } from '@shared/api/api-error'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { PlayerRating } from '@widgets/rbms/player/player-rating'
@@ -29,7 +30,7 @@ export const PlayerDetail: FC<PlayerDetailProps> = ({ playerId, recentParams }) 
     if (!player)
         return (
             <PageFrame title={t('browse.player.detail.pageTitle')}>
-                <div ref={contentRef} tabIndex={-1} className='flex min-w-0 grow flex-col outline-none'>
+                <PageContent ref={contentRef}>
                     {error ? (
                         <RbmsLoadError
                             variant='page'
@@ -43,13 +44,13 @@ export const PlayerDetail: FC<PlayerDetailProps> = ({ playerId, recentParams }) 
                             <Skeleton className='h-20' />
                         </LoadingRegion>
                     )}
-                </div>
+                </PageContent>
             </PageFrame>
         )
 
     return (
         <PageFrame title={player.name} description={`@${player.id}`}>
-            <div ref={contentRef} tabIndex={-1} className='flex min-w-0 grow flex-col outline-none'>
+            <PageContent ref={contentRef}>
                 <div className='flex flex-col gap-1.5 border-b border-border bg-card px-3.5 py-3'>
                     <p className='text-lg leading-tight font-semibold tracking-tight wrap-anywhere text-foreground'>{player.name}</p>
                     <p className='font-mono text-2xs text-muted-foreground'>@{player.id}</p>
@@ -64,7 +65,7 @@ export const PlayerDetail: FC<PlayerDetailProps> = ({ playerId, recentParams }) 
                 <PlayerRating playerId={playerId} />
                 <PlayerStats playerId={playerId} />
                 <PlayerRecent playerId={playerId} params={recentParams} />
-            </div>
+            </PageContent>
         </PageFrame>
     )
 }

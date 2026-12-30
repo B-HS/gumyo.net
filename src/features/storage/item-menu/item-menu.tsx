@@ -4,6 +4,7 @@ import { Download, Eye, FolderInput, NotebookPen, Pencil, Trash2 } from 'lucide-
 import { useTranslations } from 'next-intl'
 import type { ComponentProps, FC, ReactElement } from 'react'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@sharpening/core/components/context-menu'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 
 type ItemMenuProps = Pick<ComponentProps<typeof ContextMenu>, 'onOpenChange'> &
     Pick<ComponentProps<typeof ContextMenuContent>, 'onCloseAutoFocus'> & {
@@ -65,7 +66,7 @@ export const ItemMenu: FC<ItemMenuProps> = ({
                     </ContextMenuItem>
                 ) : null}
                 <ContextMenuSeparator />
-                <ContextMenuItem className='text-destructive focus:text-destructive' onSelect={onDelete}>
+                <ContextMenuItem className={DESTRUCTIVE_MENU_ITEM_CLASS} onSelect={onDelete}>
                     <Trash2 aria-hidden='true' />
                     {t('delete')}
                 </ContextMenuItem>

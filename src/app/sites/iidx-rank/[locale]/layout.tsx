@@ -9,9 +9,12 @@ import { IIDX_RANK_OG_IMAGE } from '@shared/iidx-rank/constants/og-image'
 import { IIDX_RANK_THEME } from '@shared/iidx-rank/constants/site'
 import { IdentityTransitionProvider } from '@shared/iidx-rank/providers/identity-transition-provider'
 import { createRootMetadata } from '@shared/lib/seo/create-root-metadata'
+import { DARK_ROOT_VIEWPORT } from '@shared/lib/seo/root-viewport.constant'
 import { SiteProviders } from '@shared/providers/site-providers.client'
 import { monoFont } from '@shared/ui/fonts'
 import { SiteDocument } from '@shared/ui/site-document'
+
+export const viewport = DARK_ROOT_VIEWPORT
 
 export const generateMetadata = async () => {
     const t = await getTranslations('app')

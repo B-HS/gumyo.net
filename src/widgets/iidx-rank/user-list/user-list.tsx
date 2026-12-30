@@ -1,11 +1,13 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { getUserListPathname, USERS_PATHNAME } from '@entities/iidx-rank/profile/profile-page'
 import { useUserList } from '@entities/iidx-rank/profile/profile.query'
 import { PageFrame } from '@features/app-shell/page-frame'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
+import type { Locale } from '@shared/i18n/locale'
 import { Link } from '@shared/i18n/navigation'
 import { getProfilePathname } from '@shared/lib/profile-pathname'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -22,6 +24,7 @@ const FIRST_PAGE = 1
 
 export const UserList: FC<UserListProps> = ({ page }) => {
     const t = useTranslations()
+    const locale = useLocale() as Locale
     const userListQuery = useUserList(page)
     const userList = userListQuery.data
 
@@ -88,14 +91,7 @@ export const UserList: FC<UserListProps> = ({ page }) => {
                         totalPages={userList.pagination.totalPages}
                         getHref={getUserListPathname}
                         linkComponent={Link}
-                        labels={{
-                            nav: t('social.usersPaginationLabel'),
-                            previous: t('board.paginationPrevious'),
-                            previousShort: t('board.paginationPreviousShort'),
-                            next: t('board.paginationNext'),
-                            nextShort: t('ui.next'),
-                            page: t.raw('board.paginationPage'),
-                        }}
+                        labels={{ ...PAGE_NAV_TEXT[locale], nav: t('social.usersPaginationLabel') }}
                     />
                 ) : null
             }>

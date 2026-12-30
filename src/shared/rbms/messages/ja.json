@@ -986,10 +986,7 @@
                 "sheetDescription": "追加した曲はリストの末尾に付き、保存するとR-BMSに反映されます。",
                 "metaDescription": "保存ボタンを押すと反映されます。",
                 "apply": "適用",
-                "leaveTitle": "未保存の変更があります",
-                "leaveDescription": "このまま移動すると、変更{count}件({summary})が失われます。",
-                "leaveConfirm": "保存せずに移動",
-                "leaveCancel": "編集を続ける"
+                "leaveDescription": "このまま移動すると、変更{count}件({summary})が失われます。"
             },
             "list": {
                 "created": "フォルダ「{name}」を作成しました。",
@@ -1281,13 +1278,6 @@
             "artistMissing": "アーティスト未登録",
             "songCount": "{count, number}曲"
         },
-        "pagination": {
-            "navigation": "ページ移動",
-            "previous": "前のページ",
-            "next": "次のページ",
-            "previousShort": "前へ",
-            "page": "{page}ページ"
-        },
         "copyButton": {
             "copied": "コピーしました。",
             "failed": "コピーできませんでした。手動で選択してコピーしてください。"
@@ -1302,11 +1292,6 @@
             "signedOutMeanwhile": "ログインが切れました。もう一度ログインしてください。",
             "tooManyAttempts": "このアカウントに誤ったパスワードが何度も入力されました。{unit, select, second {{count}秒後に} minute {{count}分後に} hour {{count}時間後に} other {しばらくしてから}}もう一度お試しください。",
             "networkError": "サーバーに接続できませんでした。ネットワーク接続を確認してください。",
-            "cookiesBlocked": "ブラウザがCookieをブロックしたか、ログインに時間がかかりすぎました。Cookieを許可してからもう一度お試しください。",
-            "socialCancelled": "GitHub・Googleログインをキャンセルしました。",
-            "socialNotLinked": "別の方法(GitHubまたはGoogle)ですでに使われているメールアドレスです。最初に使った方法でログインしてください。",
-            "socialEmailMissing": "GitHubまたはGoogleから確認済みのメールアドレスを取得できませんでした。メールアドレスの提供に同意しているか確認してください。",
-            "socialFailed": "GitHub・Googleログインを完了できませんでした。しばらくしてからもう一度お試しください。",
             "socialUnavailable": "現在、GitHub・Googleログインを開始できません。しばらくしてからもう一度お試しください。"
         },
         "state": {

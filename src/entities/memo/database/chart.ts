@@ -13,7 +13,7 @@ import { groupRows, type RowGroup } from '@entities/memo/database/row-group'
 import { listPeriods } from '@entities/memo/database/row-period'
 import { hasOptions } from '@entities/memo/database/row-value'
 import { findSubgrouping, type ViewGrouping } from '@entities/memo/database/view-rows'
-import type { MemoCalendar } from '@entities/memo/filter/filter'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 
 /** What the height of a bar stands for. */

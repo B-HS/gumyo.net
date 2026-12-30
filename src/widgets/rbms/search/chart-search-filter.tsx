@@ -1,6 +1,5 @@
 'use client'
 
-import { Search } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC, FormEvent } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -8,6 +7,7 @@ import { Input } from '@sharpening/core/components/input'
 import { ToggleGroup, ToggleGroupItem } from '@sharpening/core/components/toggle-group'
 import { CHART_SEARCH_SORTS, type ChartSearchParams } from '@entities/rbms/chart/chart.schema'
 import { updateSearchParams } from '@shared/lib/search-params'
+import { BarSearchInput } from '@shared/ui/bar-search-input'
 import { BarStrip } from '@shared/ui/bar-strip'
 import { FilterBar } from '@shared/ui/filter-bar'
 import { OptionSelect } from '@shared/ui/option-select'
@@ -61,20 +61,12 @@ export const ChartSearchFilter: FC<ChartSearchFilterProps> = ({ params, columns,
                     onSubmit={handleSubmit}
                     className='flex h-9 min-w-0 shrink-0 items-stretch border-b border-border xl:h-auto xl:w-96 xl:border-e xl:border-b-0'>
                     <label className='relative flex min-w-0 flex-1 items-stretch'>
-                        <Search
-                            aria-hidden='true'
-                            className='pointer-events-none absolute inset-s-3.5 inset-y-0 my-auto size-3.5 text-muted-foreground'
-                        />
-                        <Input
-                            type='search'
+                        <BarSearchInput
                             name='q'
-                            enterKeyHint='search'
-                            autoComplete='off'
                             aria-label={t('filter.keywordLabel')}
                             placeholder={t('filter.keywordPlaceholder')}
                             defaultValue={q}
                             maxLength={CHART_KEYWORD_MAX_LENGTH}
-                            className={`${INPUT_CLASS} ps-9.5 pe-2 text-ellipsis`}
                         />
                     </label>
                     <label className='flex shrink-0 items-stretch border-s border-border ps-3'>

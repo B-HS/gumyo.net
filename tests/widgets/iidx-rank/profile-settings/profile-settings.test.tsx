@@ -3,6 +3,8 @@ import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { renderToString } from 'react-dom/server'
 import type { MyProfile } from '@entities/iidx-rank/profile/profile.dto'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
+import { SAVE_BAR_TEXT } from '@shared/constants/save-bar-text'
 import { VIEWER_CHANGED_ERROR_CODE } from '@shared/constants/hub-viewer'
 import { VIEWER_ID_HEADER } from '@shared/iidx-rank/constants/viewer'
 import ko from '@shared/iidx-rank/messages/ko.json'
@@ -128,7 +130,7 @@ test('저장은 화면의 계정을 함께 보내고, 그동안 더 쓴 글을 �
     expect(showSuccess.mock.calls).toEqual([[ko.settings.saveSuccess]])
     expect(getField(ko.settings.nameLabel).value).toBe('새 이름')
     expect(getField(ko.settings.bioLabel).value).toBe('저장하는 동안 쓴 글')
-    expect(screen.getByText(ko.board.discardConfirmTitle)).toBeDefined()
+    expect(screen.getByText(SAVE_BAR_TEXT.ko.dirty)).toBeDefined()
 })
 
 test('이미 쓰는 핸들은 그 칸에만 알리고 초점을 옮긴다', async () => {
@@ -139,7 +141,7 @@ test('이미 쓰는 핸들은 그 칸에만 알리고 초점을 옮긴다', asyn
 
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe(ko.settings.handleTaken))
     expect(document.activeElement).toBe(getField(ko.settings.handleLabel))
-    expect(screen.getByText(ko.settings.saveBar.invalid)).toBeDefined()
+    expect(screen.getByText(SAVE_BAR_TEXT.ko.invalid)).toBeDefined()
 })
 
 test.each([
@@ -172,10 +174,10 @@ test('사진만 바꿔도 저장할 수 있고 되돌리면 처음 값이 된다
     await waitFor(() => expect(getSaves()).toHaveLength(1))
     expect(JSON.parse(String(getSaves()[0][1]?.body)).avatarKey).toBe(AVATAR_KEY)
 
-    await screen.findByText(new RegExp(ko.settings.saveBar.saved))
+    await screen.findByText(new RegExp(SAVE_BAR_TEXT.ko.saved))
     type(ko.settings.nameLabel, '되돌릴 이름')
-    fireEvent.click(screen.getByRole('button', { name: ko.settings.saveBar.reset }))
-    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: ko.settings.saveBar.reset }))
+    fireEvent.click(screen.getByRole('button', { name: SAVE_BAR_TEXT.ko.reset }))
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: SAVE_BAR_TEXT.ko.reset }))
     await waitFor(() => expect(getField(ko.settings.nameLabel).value).toBe(PROFILE.name))
 })
 
@@ -184,7 +186,7 @@ test('저장하지 않고 링크를 누르면 묻고, 머무르면 입력이 남
     type(ko.settings.nameLabel, '쓰던 이름')
     fireEvent.click(screen.getByRole('link', { name: '게시판' }))
 
-    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: ko.board.discardCancel }))
+    fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: LEAVE_TEXT.ko.cancel }))
     expect(push).not.toHaveBeenCalled()
     expect(getField(ko.settings.nameLabel).value).toBe('쓰던 이름')
 })
@@ -194,7 +196,7 @@ test('저장한 뒤 고쳐서 다시 저장하면 새 값을 보낸다', async (
     openSettings()
     type(ko.settings.nameLabel, '첫 이름')
     await save()
-    await screen.findByText(new RegExp(ko.settings.saveBar.saved))
+    await screen.findByText(new RegExp(SAVE_BAR_TEXT.ko.saved))
 
     type(ko.settings.nameLabel, '둘째 이름')
     await save()

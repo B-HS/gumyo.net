@@ -1,9 +1,11 @@
 import { Compass } from 'lucide-react'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import type { FC } from 'react'
 import { readPublicTripPage } from '@entities/trip/trip/trip-explore.server'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { PublicTripGrid } from '@features/trip/community/public-trip-grid'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
+import type { Locale } from '@shared/i18n/locale'
 import { Link } from '@shared/i18n/navigation'
 import { EXPLORE_SORTS, PAGE_PARAM, SORT_PARAM, type ExploreSort } from '@shared/trip/constants/community'
 import { EXPLORE_PATH } from '@shared/trip/constants/route'
@@ -13,13 +15,11 @@ import { PageNav } from '@shared/ui/page-nav'
 
 export type ExploreListProps = { sort: ExploreSort; page: number }
 
-const PAGE_LABEL = '{page}'
-
 const getExploreHref = (sort: ExploreSort, page?: number) =>
     `${EXPLORE_PATH}?${SORT_PARAM}=${sort}${page === undefined ? '' : `&${PAGE_PARAM}=${page}`}`
 
 export const ExploreList: FC<ExploreListProps> = async ({ sort, page }) => {
-    const [t, trips] = await Promise.all([getTranslations('community'), readPublicTripPage({ sort, page })])
+    const [t, locale, trips] = await Promise.all([getTranslations('community'), getLocale(), readPublicTripPage({ sort, page })])
 
     return (
         <PageFrame
@@ -44,14 +44,7 @@ export const ExploreList: FC<ExploreListProps> = async ({ sort, page }) => {
                         getHref={(targetPage) => getExploreHref(sort, targetPage)}
                         linkComponent={Link}
                         leading={<p className='min-w-0 truncate text-2xs text-muted-foreground'>{t('board.total', { count: trips.total })}</p>}
-                        labels={{
-                            nav: t('pagination.aria'),
-                            previous: t('pagination.prev'),
-                            previousShort: t('pagination.prev'),
-                            next: t('pagination.next'),
-                            nextShort: t('pagination.next'),
-                            page: PAGE_LABEL,
-                        }}
+                        labels={PAGE_NAV_TEXT[locale as Locale]}
                     />
                 )
             }>

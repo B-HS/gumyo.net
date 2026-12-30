@@ -15,7 +15,6 @@ const { AiDataNotice } = await import('@features/rbms/ai-data-notice/ai-data-not
 const { AiUsageMeter } = await import('@features/rbms/ai-usage/ai-usage-meter')
 const { AiWeaknessList } = await import('@features/rbms/ai-weakness/ai-weakness-list')
 const { DanBadgeList } = await import('@features/rbms/dan/dan-badge-list')
-const { usePageNavLabels } = await import('@features/rbms/page-nav/use-page-nav-labels')
 const { PlayDayChart } = await import('@features/rbms/play-days/play-day-chart')
 const { SectionFootnote } = await import('@features/rbms/section-footnote/section-footnote')
 const { ScratchAutoToggle } = await import('@features/rbms/scratch-auto/scratch-auto-toggle')
@@ -114,8 +113,4 @@ test('구역의 설명은 본문 다음에 온다', () => {
     expect(region.lastElementChild).toBe(screen.getByText('설명'))
     expect(region.textContent).toBe('코스본문설명')
     expect(screen.getByText('설명').className).toContain('[[data-slot=section]+&]:border-t-0')
-})
-
-test('쪽 번호의 이름은 PageNav 가 번호를 넣을 수 있게 넘긴다', () => {
-    expect(usePageNavLabels().page).toBe('{page}페이지')
 })

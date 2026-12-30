@@ -1,5 +1,5 @@
 import { MESSAGE_BODY_MAX_LENGTH } from '@entities/blog-message/blog-message.schema'
-import { type ErrorMessageByCode, RETRY_LATER_ERROR_MESSAGE } from '@shared/api/api-error'
+import { type ErrorMessageByCode, COMMON_ERROR_MESSAGE } from '@shared/api/api-error'
 
 export const LOG_COUNT_UNIT = '개'
 
@@ -24,10 +24,8 @@ export const LOG_DELETE_ERROR_FALLBACK = '메시지 삭제에 실패했습니다
 export const LOG_RESEND_ERROR_CODE = { ALREADY_PUBLISHED: 'LOG_ALREADY_PUBLISHED', CHECK_FAILED: 'LOG_CHECK_FAILED' } as const
 
 const LOG_COMMON_ERROR_MESSAGE = {
-    ...RETRY_LATER_ERROR_MESSAGE,
-    UNAUTHORIZED: '로그인이 풀렸습니다. 다시 로그인해 주세요',
+    ...COMMON_ERROR_MESSAGE,
     FORBIDDEN: '로그를 관리할 권한이 없습니다',
-    NETWORK: '서버에 연결하지 못했습니다. 네트워크를 확인해 주세요',
 } as const
 
 export const LOG_PUBLISH_ERROR_MESSAGE = {

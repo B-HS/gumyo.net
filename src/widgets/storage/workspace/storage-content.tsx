@@ -1,7 +1,7 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { redirect } from 'next/navigation'
 import type { FC } from 'react'
-import { getHubSession } from '@entities/auth/session.server'
+import { readHubSession } from '@entities/auth/session.server'
 import { assetListQueryOptions, folderTreeQueryOptions, quotaQueryOptions } from '@entities/drive/drive.query'
 import { fetchAsViewer } from '@shared/api/hub-server-fetch'
 import { getQueryClient } from '@shared/query/query-client'
@@ -29,7 +29,7 @@ export const StorageContent: FC<StorageContentProps> = async ({ userId, folderId
     const folders = queryClient.getQueryData(treeOptions.queryKey)
     if (folderId !== null && folders?.every(({ id }) => id !== folderId)) redirect(createFolderHref(null))
 
-    queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, await getHubSession())
+    queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, await readHubSession())
 
     return (
         <HydrationBoundary state={dehydrate(queryClient)}>

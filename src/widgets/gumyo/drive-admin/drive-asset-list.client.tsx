@@ -20,6 +20,7 @@ import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-i
 import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { ROOT_FOLDER_NAME } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
@@ -49,7 +50,6 @@ type DriveAssetListProps = {
 }
 
 const ROOT_FOLDER_ID = 'root'
-const ROOT_FOLDER_NAME = '홈'
 const DEFAULT_SORT = { key: 'createdAt', order: 'desc' } as const
 const TIER_LABEL = { L1: STORAGE_TIER_LABEL.fast, L3: STORAGE_TIER_LABEL['google-drive'] } as const satisfies Record<StorageTierCode, string>
 const TIER_OPTIONS = Object.entries(TIER_LABEL).map(([value, label]) => ({ value, label }))

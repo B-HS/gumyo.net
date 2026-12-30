@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { PostEditorResponse } from '@entities/post/post-admin.schema'
+import { POST_STATUS_LABEL } from '@entities/post/post-status.constant'
 import type { ArticleListStatus } from '@features/blog/article-list/article-list.constant'
 import { buildArticleListHref } from '@features/blog/article-list/build-article-list-href'
 import { BlogPageBar } from '@features/blog/page-bar/blog-page-bar'
@@ -34,10 +35,10 @@ const createStatusListPath = (status: ArticleListStatus) => buildArticleListHref
 const LIST_TRAIL_ITEM = { label: '글', href: ARTICLE_LIST_PATH }
 const PREVIEW_TRAIL_ITEM = { label: '미리보기' }
 const STATUS_TRAIL = {
-    draft: { label: '초안', href: createStatusListPath('draft') },
-    scheduled: { label: '예약', href: createStatusListPath('scheduled') },
-    revising: { label: '작업본', href: createStatusListPath('revising') },
-    hidden: { label: '숨김 글', href: createStatusListPath('hidden') },
+    draft: { label: POST_STATUS_LABEL.draft, href: createStatusListPath('draft') },
+    scheduled: { label: POST_STATUS_LABEL.scheduled, href: createStatusListPath('scheduled') },
+    revising: { label: POST_STATUS_LABEL.revising, href: createStatusListPath('revising') },
+    hidden: { label: POST_STATUS_LABEL.hidden, href: createStatusListPath('hidden') },
 } as const
 
 const getShownPost = ({ post, draft }: PostEditorResponse) => {

@@ -74,3 +74,31 @@ test('a condition from elsewhere stays among the choices, and one without tags i
     expect(isConditionComplete(createCondition('tag'))).toBe(false)
     expect(isConditionComplete(createCondition('attachment'))).toBe(true)
 })
+
+describe('a period', () => {
+    const fits = (day: string, today: string, value: { last: number; unit: 'day' | 'week' | 'month' } | { this: 'week' | 'month' }) =>
+        checkCondition(
+            createMemoPage({ id: 'page', updatedAt: `${day}T12:00:00` }),
+            { field: 'editedAt', operator: 'within', value },
+            { ...CALENDAR, today },
+        )
+
+    test('counts months back from tomorrow, as the hub does', () => {
+        const month = { last: 1, unit: 'month' } as const
+        expect([fits('2027-01-31', '2027-02-28', month), fits('2027-02-01', '2027-02-28', month)]).toEqual([false, true])
+        expect([fits('2027-02-28', '2027-03-31', month), fits('2027-03-01', '2027-03-31', month)]).toEqual([false, true])
+        expect([fits('2026-11-29', '2026-12-29', month), fits('2026-11-30', '2026-12-29', month)]).toEqual([false, true])
+    })
+
+    test('has today and as many days as it says', () => {
+        const week = { last: 1, unit: 'week' } as const
+        expect(['2026-12-23', '2026-12-24', '2026-12-30', '2026-12-31'].map((day) => fits(day, '2026-12-30', week))).toEqual([
+            false,
+            true,
+            true,
+            false,
+        ])
+        expect(['2026-12-26', '2026-12-27'].map((day) => fits(day, '2026-12-30', { this: 'week' }))).toEqual([false, true])
+        expect(['2026-11-30', '2026-12-01'].map((day) => fits(day, '2026-12-30', { this: 'month' }))).toEqual([false, true])
+    })
+})

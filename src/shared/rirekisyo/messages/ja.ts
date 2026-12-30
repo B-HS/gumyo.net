@@ -13,14 +13,12 @@ export const RIREKISYO_MESSAGES = {
     },
     login: {
         description: 'ログインして始めましょう',
-        providers: { github: 'GitHubでログイン', google: 'Googleでログイン' },
-        pending: '移動中',
-        failed: 'ログインできませんでした',
-        networkFailed: 'サーバーに接続できませんでした。',
-        tryAgain: 'もう一度お試しください。',
-        cancelled: 'ログインをキャンセルしました。',
-        accountNotLinked: '同じメールアドレスの別のアカウントがあります。最初に使った方法でログインしてください。',
-        emailMissing: 'メールアドレスを確認できないアカウントです。',
+        featureTitle: '作成できる書類',
+        features: [
+            { title: '履歴書', description: '証明写真、学歴・職歴、免許・資格を日本式の様式にまとめます。' },
+            { title: '職務経歴書', description: '職務要約と実務経験、技術スタックをまとめます。' },
+            { title: 'AIアシスタント', description: '作成した履歴書・職務経歴書について質問できます。' },
+        ],
     },
     refusal: {
         rateLimited: 'リクエストが多すぎます。',
@@ -160,12 +158,6 @@ export const RIREKISYO_MESSAGES = {
             title: '別の場所で先に更新されています',
             description: '入力した内容で上書きしますか？上書きすると、別の場所で保存された内容は失われます。',
             confirm: '上書きする',
-            cancel: '入力に戻る',
-        },
-        leave: {
-            title: '保存していない内容があります',
-            description: 'このまま移動すると、入力した内容は失われます。',
-            confirm: '移動する',
             cancel: '入力に戻る',
         },
     },

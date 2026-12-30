@@ -80,13 +80,7 @@
             "CONSENT_VERSION_MISMATCH": "最新の文書に同意してください。",
             "NETWORK_ERROR": "ネットワークに接続できませんでした。接続を確認してもう一度お試しください。",
             "RATE_LIMITED": "試行回数が多すぎます。しばらくしてからもう一度お試しください。",
-            "SERVICE_UNAVAILABLE": "現在ログインできません。しばらくしてからもう一度お試しください。",
-            "SOCIAL_ERROR": "ソーシャルアカウントでログインできませんでした。もう一度お試しください。",
-            "SOCIAL_CANCELLED": "ソーシャルログインをキャンセルしました。",
-            "SOCIAL_EMAIL_MISSING": "ソーシャルアカウントからメールアドレスを取得できませんでした。メールアドレスの提供に同意してもう一度お試しください。",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "同じメールアドレスのアカウントがあります。以前と同じ方法でログインしてください。",
-            "COOKIES_BLOCKED": "ログインを完了できませんでした。ブラウザがCookieをブロックしていないか確認して、もう一度お試しください。",
-            "BANNED_USER": "利用が停止されたアカウントです。"
+            "SERVICE_UNAVAILABLE": "現在ログインできません。しばらくしてからもう一度お試しください。"
         },
         "consent": {
             "cardTitle": "規約が変わりました",
@@ -264,9 +258,6 @@
             "reporter": "通報者"
         },
         "pagination": {
-            "prev": "前へ",
-            "next": "次へ",
-            "aria": "ページ移動",
             "more": "もっと見る"
         },
         "search": {
@@ -1436,21 +1427,7 @@
         "examplesTitle": "リクエストの例"
     },
     "saveBar": {
-        "dirty": "未保存の変更",
-        "saving": "保存中",
-        "saved": "保存済み",
-        "failed": "保存できませんでした",
         "failedNamed": "{names}を保存できませんでした",
-        "conflict": "保存の競合",
-        "invalid": "入力を確認してください",
-        "reset": "元に戻す",
-        "resetTitle": "変更を元に戻す",
-        "resetDescription": "保存していない入力はすべて失われます。",
-        "resetConfirm": "元に戻す",
-        "leaveTitle": "保存せずに移動",
-        "leaveDescription": "保存していない変更があります。移動すると失われます。",
-        "leaveConfirm": "移動する",
-        "leaveCancel": "編集を続ける",
         "uploadingBlocked": "画像のアップロード中は保存できません。"
     }
 }

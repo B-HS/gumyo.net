@@ -6,6 +6,7 @@ import type { FC } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
 import ko from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -98,7 +99,7 @@ describe('편집 화면의 탭', () => {
         pressTab('항공·숙소 3')
         expect(isAsked()).toBe(true)
 
-        await answer(ko.saveBar.leaveCancel)
+        await answer(LEAVE_TEXT.ko.cancel)
         expect(isAsked()).toBe(false)
         expect(replace).not.toHaveBeenCalled()
         expect(screen.getByRole<HTMLInputElement>('textbox', { name: '이름' }).value).toBe('교토')
@@ -124,7 +125,7 @@ describe('편집 화면의 탭', () => {
         renderEditor(DETAIL)
         typeName('교토')
         pressTab('항공·숙소 3')
-        await answer(ko.saveBar.leaveConfirm)
+        await answer(LEAVE_TEXT.ko.confirm)
 
         expect(replace).toHaveBeenCalledTimes(1)
         expect(saveForm).not.toHaveBeenCalled()

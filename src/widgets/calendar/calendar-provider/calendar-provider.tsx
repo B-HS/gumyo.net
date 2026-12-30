@@ -150,7 +150,7 @@ export const CalendarProvider: FC<CalendarProviderProps> = ({ today: serverToday
         answerScope,
         createGroup: (values) => isSaved(requestCreateGroup(values)),
         changeGroup: (id, changes) => isSaved(requestUpdateGroup({ id, changes })),
-        removeGroup: (id, moveTo) => isSaved(requestDeleteGroup({ id, moveTo })),
+        removeGroup: requestDeleteGroup,
         focusGrid: () => gridRef.current?.focus({ preventScroll: true }),
     }
 

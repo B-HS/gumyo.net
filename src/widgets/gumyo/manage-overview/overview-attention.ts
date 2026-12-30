@@ -1,6 +1,6 @@
 import type { MyOverview } from '@entities/gumyo/my-overview/my-overview.schema'
-import { AI_PROVIDER_LABEL } from '@features/gumyo/ai-connection/ai-provider-label.constant'
 import type { StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
 
 type OverviewAttentionItem = Pick<StatusBadgeProps, 'tone'> & {
     id: string

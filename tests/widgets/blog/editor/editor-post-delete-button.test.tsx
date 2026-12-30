@@ -1,10 +1,11 @@
 import { beforeEach, expect, mock, test } from 'bun:test'
+import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { EDITOR_TOAST } from '@features/blog/editor/editor.constant'
 import { EditorSessionContext } from '@features/blog/editor/editor-session-context'
 import { type ActionResult, createActionFailure } from '@shared/api/action-result'
-import { ApiError } from '@shared/api/api-error'
+import { ApiError, COMMON_ERROR_MESSAGE } from '@shared/api/api-error'
 import { createEditorSession } from '@tests/support/create-editor-session'
+import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 
 const deletePost = mock<(postId: number) => Promise<ActionResult<{ postId: number }>>>(async (postId) => ({ success: true, data: { postId } }))
@@ -22,6 +23,7 @@ const openDialog = () => {
         <EditorSessionContext value={createEditorSession({ commentCount: 3, markDeleted })}>
             <EditorPostDeleteButton postId={7} />
         </EditorSessionContext>,
+        { wrapper: createQueryWrapper(new QueryClient()) },
     )
     fireEvent.click(screen.getByRole('button', { name: '글 삭제' }))
 
@@ -47,14 +49,14 @@ test('지운 뒤에는 편집 주소를 목록으로 바꾼다', async () => {
     expect(markDeleted).toHaveBeenCalledTimes(1)
     expect(replace.mock.calls).toEqual([['/article']])
     expect(push).not.toHaveBeenCalled()
-    expect(showSuccess).toHaveBeenCalledWith(EDITOR_TOAST.DELETED)
+    expect(showSuccess).toHaveBeenCalledWith('포스트가 삭제되었습니다')
 })
 
 test('지우지 못하면 편집기에 남는다', async () => {
     deletePost.mockResolvedValueOnce(createActionFailure(new ApiError('NETWORK')))
     await press(openDialog(), '삭제')
 
-    expect(showError).toHaveBeenCalledWith(EDITOR_TOAST.DELETE_FAILED)
+    expect(showError).toHaveBeenCalledWith(COMMON_ERROR_MESSAGE.NETWORK)
     expect(markDeleted).not.toHaveBeenCalled()
     expect(replace).not.toHaveBeenCalled()
 })

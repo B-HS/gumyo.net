@@ -5,7 +5,7 @@ import { type FC, useEffect, useEffectEvent, useRef, useState, useTransition } f
 import { useHistoryGuard } from '@shared/hooks/use-history-guard'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
-import { LEAVE_REQUEST_EVENT } from '@shared/ui/request-leave'
+import { LEAVE_REQUEST_EVENT, type LeaveAction } from '@shared/ui/request-leave'
 
 export type UnsavedChangesGuardProps = {
     isDirty: boolean
@@ -48,7 +48,7 @@ export const UnsavedChangesGuard: FC<UnsavedChangesGuardProps> = ({
     const pressedRef = useRef<Element>(null)
     const overlayOpenerRef = useRef<HTMLElement>(null)
 
-    const [leave, setLeave] = useState<(() => void) | null>(null)
+    const [leave, setLeave] = useState<LeaveAction | null>(null)
     const [isLeaving, startLeaving] = useTransition()
 
     const router = useRouter()
@@ -80,7 +80,7 @@ export const UnsavedChangesGuard: FC<UnsavedChangesGuardProps> = ({
         overlayOpenerRef.current.focus({ preventScroll: true })
     }
 
-    const askToLeave = (pressed: Element | null, action: () => void) => {
+    const askToLeave = (pressed: Element | null, action: LeaveAction) => {
         pressedRef.current = pressed
         overlayOpenerRef.current = (pressed && findMenuButton(pressed)) ?? overlayOpenerRef.current
         setLeave(() => action)
@@ -94,7 +94,7 @@ export const UnsavedChangesGuard: FC<UnsavedChangesGuardProps> = ({
         askToLeave(leaving.link, () => router.push(leaving.href))
     })
 
-    const handleLeaveRequest = useEffectEvent((event: CustomEvent<() => void>) => {
+    const handleLeaveRequest = useEffectEvent((event: CustomEvent<LeaveAction>) => {
         event.preventDefault()
         askToLeave(document.activeElement, event.detail)
     })
@@ -113,7 +113,7 @@ export const UnsavedChangesGuard: FC<UnsavedChangesGuardProps> = ({
         }
 
         const askOnClick = (event: MouseEvent) => handleLinkClick(event)
-        const askOnRequest = (event: CustomEvent<() => void>) => handleLeaveRequest(event)
+        const askOnRequest = (event: CustomEvent<LeaveAction>) => handleLeaveRequest(event)
 
         window.addEventListener('focusin', handleFocusIn)
         window.addEventListener('click', askOnClick, true)
