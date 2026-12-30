@@ -103,7 +103,7 @@ describe('로그인', () => {
         expect(document.querySelector('a[href="/write"]')).not.toBeNull()
         const draft = screen.getByRole('menuitem', { name: /초안/ })
         expect([draft.textContent, draft.getAttribute('aria-current')]).toEqual(['초안3편', 'page'])
-        expect(screen.getByRole('menuitem', { name: '사이트 설정' }).getAttribute('href')).toBe('/settings')
+        expect(screen.getByRole('menuitem', { name: '프로필과 링크' }).getAttribute('href')).toBe('https://gumyo.net/admin/blog/links')
         expect(screen.getByText('ADMIN')).toBeTruthy()
     })
 
