@@ -1305,6 +1305,8 @@
         "unpin": "Unpin",
         "versionActions": "Version menu",
         "versionChangedOnly": "Changes only",
+        "versionAuthors": "Color by person",
+        "versionAuthorsHint": "Based on the last 20 versions. Text written together has the color of whoever left the version. Text without a color was there before.",
         "versionChanges": "{added, plural, one {# line} other {# lines}} added, {removed, plural, one {# line} other {# lines}} removed",
         "versionCompared": "Compared with {time}",
         "versionFailed": "Could not change the edit history. Check your connection and try again.",
@@ -1500,6 +1502,8 @@
         },
         "pushHidesTitles": "Hide titles in notifications",
         "pushHidesTitlesHint": "The lock screen shows neither titles nor comments. It applies to all devices.",
+        "mutesMentions": "Mute @ mentions",
+        "mutesMentionsHint": "You are not told when somebody calls you.",
         "notificationSettings": "Notification settings",
         "notificationSettingsDescription": "Where you are told of something while Memo is closed, and what is shown.",
         "settingsNotificationsHint": "Get reminders while Memo is closed.",
@@ -1855,7 +1859,16 @@
             "fileSave": "Download {name}",
             "fileGone": "Deleted",
             "onPropertyOf": "Comment on {name}",
-            "propertyCount": "{name}: {count, plural, one {# comment} other {# comments}}"
+            "propertyCount": "{name}: {count, plural, one {# comment} other {# comments}}",
+            "notify": "Notifications for this memo",
+            "notifyUsualOwner": "Default (all comments)",
+            "notifyUsual": "Default (conversations you are in)",
+            "notifyOption": {
+                "all": "All comments",
+                "replies": "Conversations you are in, and mentions",
+                "mentions": "Mentions only",
+                "none": "None"
+            }
         },
         "presence": {
             "here": "Here now: {names}",
@@ -2438,6 +2451,7 @@
             "contentsEmpty": "Headings show up here."
         },
         "settingsSortChecked": "Move checked items to the end",
-        "settingsSortCheckedHint": "A checked item goes to the end of its list."
+        "settingsSortCheckedHint": "A checked item goes to the end of its list.",
+        "hasNews": "Changed since you last opened it"
     }
 }

@@ -36,6 +36,8 @@ const BLANK_PAGE = {
     tags: [],
     createdBy: null,
     updatedBy: null,
+    visitedAt: null,
+    notify: null,
     seq: 0,
     createdAt: '',
     updatedAt: '',

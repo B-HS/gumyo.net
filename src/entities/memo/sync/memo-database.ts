@@ -69,6 +69,8 @@ export type MemoDatabase = {
     readProgress: () => Promise<{ queue: QueuedOperation[]; cursor: string | null }>
     enqueue: (queue: readonly QueuedOperation[]) => Promise<void>
     commit: (commit: MemoCommit) => Promise<void>
+    /** For what a page is to the user alone, which is no change of the page. */
+    writePage: (page: MemoPage) => Promise<void>
     /** For what the hub answers to a change of a database, which comes outside of the other changes. */
     commitStructure: (structure: MemoStructure) => Promise<void>
     readBody: (pageId: string) => Promise<{ body: StoredBody | null; edits: BodyEdit[] }>

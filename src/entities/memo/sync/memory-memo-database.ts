@@ -57,6 +57,7 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
         readProgress: async () => ({ queue: readQueue(), cursor: progress.cursor }),
         enqueue: async (added) => added.forEach((queued) => queue.set(queued.id, queued)),
         commitStructure: async (structure) => commitStructure(structure),
+        writePage: async (page) => void pages.set(page.id, page),
         commit: async ({ pages: changed, deletedPageIds, cursor, doneIds, settings, ...structure }) => {
             commitStructure(structure)
             changed.forEach((page) => pages.set(page.id, page))

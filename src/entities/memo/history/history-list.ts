@@ -42,3 +42,10 @@ export const findVersionBefore = (entries: readonly MemoHistoryEntry[], versionI
     const index = versions.findIndex(({ id }) => id === versionId)
     return index < 0 ? undefined : versions[index + 1]
 }
+
+/** A version and those before it, the newest first. */
+export const listVersionsUpTo = (entries: readonly MemoHistoryEntry[], versionId: string): readonly MemoVersion[] => {
+    const versions = entries.filter((entry) => entry.type === 'version')
+    const index = versions.findIndex(({ id }) => id === versionId)
+    return index === -1 ? [] : versions.slice(index)
+}

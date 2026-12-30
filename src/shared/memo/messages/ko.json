@@ -1305,6 +1305,8 @@
         "unpin": "고정 풀기",
         "versionActions": "시점 메뉴",
         "versionChangedOnly": "바뀐 것만",
+        "versionAuthors": "사람마다 색으로",
+        "versionAuthorsHint": "최근 버전 20개로 가립니다. 함께 쓴 글은 그 버전을 남긴 사람의 색으로 보입니다. 색이 없는 글은 그 전부터 있던 글입니다.",
         "versionChanges": "더한 줄 {added}개, 지운 줄 {removed}개",
         "versionCompared": "{time} 와 견준 것",
         "versionFailed": "편집 이력을 바꾸지 못했습니다. 연결을 확인하고 다시 시도하세요.",
@@ -1500,6 +1502,8 @@
         },
         "pushHidesTitles": "알림에서 제목 숨기기",
         "pushHidesTitlesHint": "잠금 화면에 메모의 제목과 댓글의 글이 보이지 않습니다. 모든 기기에 적용됩니다.",
+        "mutesMentions": "@로 부르는 알림 받지 않기",
+        "mutesMentionsHint": "다른 사람이 나를 불러도 알리지 않습니다.",
         "notificationSettings": "알림 설정",
         "notificationSettingsDescription": "메모를 닫아 두었을 때 어디서 무엇을 보일지 정합니다.",
         "settingsNotificationsHint": "메모를 닫아 두어도 리마인더를 받습니다.",
@@ -1855,7 +1859,16 @@
             "fileSave": "{name} 받기",
             "fileGone": "지워짐",
             "onPropertyOf": "{name}에 댓글",
-            "propertyCount": "{name}의 댓글 {count}개"
+            "propertyCount": "{name}의 댓글 {count}개",
+            "notify": "이 메모의 알림",
+            "notifyUsualOwner": "기본값 (모든 댓글)",
+            "notifyUsual": "기본값 (내가 있는 대화)",
+            "notifyOption": {
+                "all": "모든 댓글",
+                "replies": "내가 있는 대화와 나를 부른 것",
+                "mentions": "나를 부른 것만",
+                "none": "받지 않기"
+            }
         },
         "presence": {
             "here": "함께 보는 중: {names}",
@@ -2438,6 +2451,7 @@
             "contentsEmpty": "머리말을 쓰면 여기에 모입니다."
         },
         "settingsSortChecked": "체크한 항목을 아래로",
-        "settingsSortCheckedHint": "체크하면 그 목록의 맨 아래로 내려갑니다."
+        "settingsSortCheckedHint": "체크하면 그 목록의 맨 아래로 내려갑니다.",
+        "hasNews": "새로 바뀜"
     }
 }

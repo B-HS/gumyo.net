@@ -15,6 +15,8 @@ export const memoSettingsSchema = z.object({
     sortsCheckedItems: z.boolean().catch(false),
     /** Whether what is shown outside the app leaves out what a memo is called. */
     hidesTitles: z.boolean().catch(false),
+    /** Whether nobody can call the user with an `@`. */
+    mutesMentions: z.boolean().catch(false),
     /** Whether the events of the calendar show up here. `null` until the user has chosen. */
     showsCalendar: z.boolean().nullable().catch(null),
     /** The names of those that the user has chosen. */
@@ -34,6 +36,7 @@ export const DEFAULT_MEMO_SETTINGS: MemoSettings = {
     continuesQuickNote: false,
     sortsCheckedItems: false,
     hidesTitles: false,
+    mutesMentions: false,
     showsCalendar: null,
     chosen: [],
     client: {},

@@ -24,6 +24,7 @@ import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
+import { useNotedVisits } from '@features/memo/memo-store/use-page-state'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { useImportNews } from '@features/memo/transfer/use-import-news'
 import { useNotificationNews } from '@features/memo/notification/use-notification-news'
@@ -224,6 +225,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         },
     ])
     const threads = useOpenThreads(talkedPage)
+    useNotedVisits(talkedPage)
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
     useOfflineCopy()

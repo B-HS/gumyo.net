@@ -11,6 +11,7 @@ import { threadsQueryOptions } from '@entities/memo/comment/comment.query'
 import type { MemoThread, NewSuggestion, ThreadPlace, ThreadState } from '@entities/memo/comment/comment.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { CommentBox } from '@features/memo/comment/comment-box'
+import { NotifyMenu } from '@features/memo/comment/notify-menu'
 import { ThreadItem } from '@features/memo/comment/thread-item'
 import { findThreadRange, readBlockText } from '@features/memo/comment/thread-place'
 import { useCommentCommands } from '@features/memo/comment/use-comment-commands'
@@ -202,7 +203,11 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
     }
 
     return (
-        <SidePane title={t('comment.title')} description={t('comment.description')} onClose={onClose}>
+        <SidePane
+            title={t('comment.title')}
+            description={t('comment.description')}
+            actions={hasComments(page) ? <NotifyMenu page={page} /> : undefined}
+            onClose={onClose}>
             <SegmentedControl
                 aria-label={t('comment.shelf')}
                 variant='flush'

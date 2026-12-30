@@ -1305,6 +1305,8 @@
         "unpin": "固定を外す",
         "versionActions": "時点のメニュー",
         "versionChangedOnly": "変更のみ",
+        "versionAuthors": "人ごとに色分け",
+        "versionAuthorsHint": "直近20個のバージョンで判断します。一緒に書いた文はそのバージョンを残した人の色で表示します。色のない文はそれ以前からあった文です。",
         "versionChanges": "追加 {added} 行、削除 {removed} 行",
         "versionCompared": "{time} との比較",
         "versionFailed": "編集履歴を変更できませんでした。接続を確認してもう一度お試しください。",
@@ -1500,6 +1502,8 @@
         },
         "pushHidesTitles": "通知でタイトルを隠す",
         "pushHidesTitlesHint": "ロック画面にメモのタイトルとコメントの文が表示されません。すべてのデバイスに適用されます。",
+        "mutesMentions": "@で呼ばれた通知を受け取らない",
+        "mutesMentionsHint": "他の人に呼ばれても知らせません。",
         "notificationSettings": "通知の設定",
         "notificationSettingsDescription": "メモを閉じているときに、どこで何を表示するかを決めます。",
         "settingsNotificationsHint": "メモを閉じていてもリマインダーを受け取ります。",
@@ -1855,7 +1859,16 @@
             "fileSave": "{name}をダウンロード",
             "fileGone": "削除済み",
             "onPropertyOf": "{name}にコメント",
-            "propertyCount": "{name}のコメント{count}件"
+            "propertyCount": "{name}のコメント{count}件",
+            "notify": "このメモの通知",
+            "notifyUsualOwner": "既定（すべてのコメント）",
+            "notifyUsual": "既定（自分が参加した会話）",
+            "notifyOption": {
+                "all": "すべてのコメント",
+                "replies": "自分が参加した会話と自分への@",
+                "mentions": "自分への@のみ",
+                "none": "受け取らない"
+            }
         },
         "presence": {
             "here": "いま一緒に見ている人: {names}",
@@ -2438,6 +2451,7 @@
             "contentsEmpty": "見出しを書くとここに集まります。"
         },
         "settingsSortChecked": "チェックした項目を下へ",
-        "settingsSortCheckedHint": "チェックするとそのリストの一番下へ移ります。"
+        "settingsSortCheckedHint": "チェックするとそのリストの一番下へ移ります。",
+        "hasNews": "新しい変更あり"
     }
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { Folder, Lock, SlidersHorizontal, Table2 } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -20,6 +21,8 @@ type MemoListRowProps = {
     time: string
     today: string
     isSelected: boolean
+    /** Somebody else has changed it since the user last had it open. */
+    hasNews?: boolean
     isSwipeOpen: boolean
     /** At most three, for the swipe. */
     actions: readonly MemoAction[]
@@ -39,14 +42,21 @@ export const MemoListRow: FC<MemoListRowProps> = ({
     time,
     today,
     isSelected,
+    hasNews = false,
     isSwipeOpen,
     actions,
     menuActions = actions,
     onSwipeOpenChange,
 }) => {
+    const t = useTranslations('memo')
     const content = (
         <>
             <span className='flex items-center gap-2'>
+                {hasNews ? (
+                    <span data-slot='news-dot' className='size-1.5 shrink-0 bg-signal'>
+                        <span className='sr-only'>{t('hasNews')}</span>
+                    </span>
+                ) : null}
                 {isFolder(page) ? <Folder aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
                 {isDatabase(page) ? <Table2 aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
                 {isSmartFolder(page) ? <SlidersHorizontal aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}

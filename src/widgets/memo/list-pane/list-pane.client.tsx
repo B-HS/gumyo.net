@@ -6,6 +6,8 @@ import { type FC, useState } from 'react'
 import { canEdit, canTakePages, getRole } from '@entities/memo/access/page-rights'
 import { countExpired, groupPages, limitSections, listPages } from '@entities/memo/page/page-list'
 import { getListOrder, getSortedTime, sortPages } from '@entities/memo/page/page-order'
+import { hasNews } from '@entities/memo/page/page-news'
+import { useMe } from '@features/memo/database/use-me'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
 import { isDatabase, isListed, isSmartFolder, isWithinFolder } from '@entities/memo/page/page-tree'
@@ -70,6 +72,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     } = usePageActions(onDialogOpen)
     const { describeRole } = useAccessText()
     const getName = usePageName()
+    const me = useMe()
     const getSectionTitle = useSectionTitle()
     const getTagsTitle = useTagsTitle()
     const today = useToday() ?? ''
@@ -166,6 +169,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             time={page.trashedAt ?? (isArchive ? page.archivedAt : null) ?? getSortedTime(page, order.sort)}
             today={today}
             isSelected={page.id === selectedId}
+            hasNews={page.id !== selectedId && hasNews(page, me)}
             isSwipeOpen={page.id === swipedId}
             actions={listRowActions(page)}
             menuActions={listMenuActions(page)}
