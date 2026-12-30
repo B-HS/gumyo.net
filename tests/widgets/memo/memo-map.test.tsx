@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -135,16 +135,15 @@ describe('지도', () => {
         const hubFetch = globalThis.fetch
         const asked: URL[] = []
         const found = [{ place_id: 7, name: '서울역', display_name: '서울역, 중구, 서울특별시', lat: '37.5546', lon: '126.9707' }]
-        spyOn(globalThis, 'fetch').mockImplementation(
-            Object.assign(
-                async (input: RequestInfo | URL, init?: RequestInit) => {
-                    const url = new URL(input instanceof Request ? input.url : input, window.location.href)
-                    if (url.hostname !== 'places.example') return hubFetch(input, init)
-                    asked.push(url)
-                    return Response.json(url.searchParams.get('q') === '서울역' ? found : [])
-                },
-                { preconnect: hubFetch.preconnect },
-            ),
+        /** The hub answers through a spy already. A second one would take its place. */
+        globalThis.fetch = Object.assign(
+            async (input: RequestInfo | URL, init?: RequestInit) => {
+                const url = new URL(input instanceof Request ? input.url : input, window.location.href)
+                if (url.hostname !== 'places.example') return hubFetch(input, init)
+                asked.push(url)
+                return Response.json(url.searchParams.get('q') === '서울역' ? found : [])
+            },
+            { preconnect: hubFetch.preconnect },
         )
         const row = await screen.findByRole('row', { name: /정하지 않은 곳/ }, PATIENCE)
         await act(async () => fireEvent.doubleClick(row.querySelector('[data-property-id=where]')!))
