@@ -9,7 +9,6 @@ import { cn } from '@sharpening/core/lib/cn'
 import { asksQueryOptions } from '@entities/memo/ask/ask.query'
 import type { Ask } from '@entities/memo/ask/ask.schema'
 import { ListEnd } from '@features/memo/list-end/list-end'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -19,6 +18,7 @@ import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { useToday } from '@shared/hooks/use-today'
 import { createAskHref, createSettingsHref } from '@shared/memo/lib/memo-route'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
@@ -51,7 +51,7 @@ export const AsksPane: FC<AsksPaneProps> = ({ selectedId, onDialogOpen }) => {
         const title = ask.title ?? t('askUntitled')
 
         return (
-            <ActionContextMenu key={ask.id} actions={listActions(ask)}>
+            <ActionContextMenu key={ask.id} items={listActions(ask)}>
                 <li
                     className={cn(
                         'relative flex h-10 shrink-0 items-stretch border-b border-border transition-colors',

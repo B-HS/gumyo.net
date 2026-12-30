@@ -32,11 +32,11 @@ import { GroupLabel } from '@features/memo/database-view/group-label'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
 import { useGroupName } from '@features/memo/database-view/use-group-name'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { GroupHead } from '@widgets/memo/database-pane/group-head'
 import { MoreRowsButton } from '@widgets/memo/database-pane/more-rows-button'
@@ -310,7 +310,7 @@ export const DatabaseBoard: FC<DatabaseBoardProps> = ({
                         const place: CardPlace = { type: 'card', key, lane, page }
                         return (
                             <BoardCard key={page.id} id={createCardId(key, lane, page)} place={place} isFixed={isReadOnly} name={getName(page)}>
-                                <ActionContextMenu actions={listCardActions(place)}>
+                                <ActionContextMenu items={listCardActions(place)}>
                                     <div className='flex min-w-0 flex-1'>
                                         <RowCard
                                             page={page}

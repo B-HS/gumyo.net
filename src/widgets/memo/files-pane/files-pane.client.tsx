@@ -9,7 +9,6 @@ import type { MemoFile, MemoFileKind } from '@entities/memo/file/file.schema'
 import { FileTile } from '@features/memo/attachment/file-tile'
 import { useFileActions } from '@features/memo/attachment/use-file-actions'
 import { ListEnd } from '@features/memo/list-end/list-end'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { FilterChips } from '@features/memo/memo-pane/filter-chips'
@@ -21,6 +20,7 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { createFileHref, createListHref, type MemoFilesView } from '@shared/memo/lib/memo-route'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { EmptyState } from '@shared/ui/empty-state'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
@@ -82,7 +82,7 @@ export const FilesPane: FC<FilesPaneProps> = ({ view, selectedId, onDialogOpen }
                         const size = file.sizeBytes === null ? '' : formatFileSize(file.sizeBytes)
 
                         return (
-                            <ActionContextMenu key={file.id} actions={listActions(file)}>
+                            <ActionContextMenu key={file.id} items={listActions(file)}>
                                 <li data-slot='file-tile' className='flex min-w-0 border-e border-b border-border bg-card'>
                                     <FileTile
                                         file={page === undefined || page.encryption === null ? file : { ...file, name: t('lock.file') }}

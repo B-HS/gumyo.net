@@ -3,9 +3,9 @@
 import type { CSSProperties, FC, MouseEvent, PointerEvent, PropsWithChildren, ReactNode } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { BarChange } from '@entities/memo/database/row-bars'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 
 export type BarFrameProps = {
     href: string
@@ -64,7 +64,7 @@ export const BarFrame: FC<BarFrameOwnProps> = ({
         )
 
     return (
-        <ActionContextMenu actions={actions}>
+        <ActionContextMenu items={actions}>
             <div
                 data-slot={slot}
                 data-kind={kind}

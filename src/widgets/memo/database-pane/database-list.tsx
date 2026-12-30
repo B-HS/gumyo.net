@@ -10,10 +10,10 @@ import { RowButton } from '@features/memo/automation/row-button'
 import { ValueView } from '@features/memo/database/value-view'
 import { BranchToggle } from '@features/memo/database-view/branch-toggle'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { DragRow } from '@widgets/memo/database-pane/drag-row'
 
 type DatabaseListProps = {
@@ -72,7 +72,7 @@ export const DatabaseList: FC<DatabaseListProps> = ({
                 const color = findColor(page)
                 const isOpened = page.id === openedRowId
                 return (
-                    <ActionContextMenu key={page.id} actions={listRowActions(page)}>
+                    <ActionContextMenu key={page.id} items={listRowActions(page)}>
                         <DragRow rowId={page.id} index={index} isFixed={isFixed} className='flex border-b border-border'>
                             {isTree ? (
                                 <span style={{ paddingInlineStart: EDGE_PX + depth * DEPTH_STEP_PX }} className='flex h-10 shrink-0 items-center'>

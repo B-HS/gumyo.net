@@ -45,7 +45,6 @@ import { CreatePlaceMenu } from '@features/memo/create-place-menu/create-place-m
 import { useMe } from '@features/memo/database/use-me'
 import { FolderTree } from '@features/memo/folder-tree/folder-tree'
 import { useOpenFolders } from '@features/memo/folder-tree/use-open-folders'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
@@ -57,6 +56,7 @@ import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { useSmartCounts } from '@features/memo/smart-folder/use-smart-counts'
 import { HOME_PATH, LIBRARY_PATH } from '@shared/memo/constants/site'
 import { createListHref, createTagView, isSameView, type MemoListView, type MemoPagesView } from '@shared/memo/lib/memo-route'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { ShortcutKbd } from '@shared/ui/shortcut-kbd'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
@@ -130,7 +130,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
                 getName={getName}
                 getHref={getPageHref}
                 renderMenu={(place, row) => (
-                    <ActionContextMenu actions={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
+                    <ActionContextMenu items={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
                 )}
                 canMove={(place) => !isNotesFolder(place) && canLeavePlace(pages, place)}
                 onToggle={toggle}
@@ -183,7 +183,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
                     {favorites.map((page) => (
                         <ActionContextMenu
                             key={page.id}
-                            actions={[{ key: 'favorite', label: t('favoriteRemove'), icon: <StarOff />, onSelect: () => toggleFavorite(page) }]}>
+                            items={[{ key: 'favorite', label: t('favoriteRemove'), icon: <StarOff />, onSelect: () => toggleFavorite(page) }]}>
                             <div>
                                 <SidebarNavLink
                                     href={getPageHref(page)}
@@ -197,7 +197,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
                     {shownPins.map(({ href, label }) => (
                         <ActionContextMenu
                             key={href}
-                            actions={[{ key: 'unpin', label: t('pinView.take'), icon: <PinOff />, onSelect: () => void togglePinned(href) }]}>
+                            items={[{ key: 'unpin', label: t('pinView.take'), icon: <PinOff />, onSelect: () => void togglePinned(href) }]}>
                             <div>
                                 <SidebarNavLink href={href} label={label} icon={<Pin />} linkComponent={MemoLink} />
                             </div>
@@ -219,7 +219,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
             {smartFolders.length > 0 ? (
                 <NavGroup label={t('smartFolders')} isLabelHidden={isCollapsed}>
                     {smartFolders.map((folder, index) => (
-                        <ActionContextMenu key={folder.id} actions={listSmartFolderActions(folder)}>
+                        <ActionContextMenu key={folder.id} items={listSmartFolderActions(folder)}>
                             <div>
                                 <SidebarNavLink
                                     href={getPageHref(folder)}
@@ -237,7 +237,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
             {tags.length > 0 ? (
                 <NavGroup label={t('tags')} isLabelHidden={isCollapsed}>
                     {tags.slice(0, TAG_LIMIT).map(({ name, count }) => (
-                        <ActionContextMenu key={name} actions={listTagActions(name)}>
+                        <ActionContextMenu key={name} items={listTagActions(name)}>
                             <div>
                                 <SidebarNavLink
                                     href={createListHref(createTagView(name))}

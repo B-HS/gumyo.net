@@ -29,6 +29,7 @@ import { useStructureCommands } from '@features/memo/database/use-structure-comm
 import { useSyncedPlace } from '@features/memo/synced-block/synced-place'
 import { copyText } from '@shared/lib/copy-text'
 import { createBlockHref } from '@shared/memo/lib/memo-route'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 
 type BlockHandleProps = {
     editor: Editor
@@ -246,7 +247,7 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef, onCommentR
                             </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onSelect={() => change(removeGroup)} className='text-destructive focus:text-destructive'>
+                        <DropdownMenuItem onSelect={() => change(removeGroup)} className={DESTRUCTIVE_MENU_ITEM_CLASS}>
                             <Trash2 aria-hidden='true' />
                             {t('remove')}
                         </DropdownMenuItem>

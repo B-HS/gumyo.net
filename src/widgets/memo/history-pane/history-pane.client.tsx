@@ -9,7 +9,6 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 import { HistoryRow } from '@features/memo/history-row/history-row'
 import { LineCounts } from '@features/memo/history-row/line-counts'
 import { ListEnd } from '@features/memo/list-end/list-end'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { PaneBack } from '@features/memo/memo-pane/pane-back'
@@ -19,6 +18,7 @@ import { useVersionName } from '@features/memo/version-commands/use-version-name
 import { useToday } from '@shared/hooks/use-today'
 import { countDaysBetweenDateOnly } from '@shared/lib/date-only'
 import { createPageHref, HISTORY_NOW, type MemoListView } from '@shared/memo/lib/memo-route'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { CountText } from '@shared/ui/count-text'
@@ -98,7 +98,7 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
 
         const { version } = row
         return (
-            <ActionContextMenu key={row.id} actions={listVersionActions(version, createHref(selected === version.id ? '' : selected))}>
+            <ActionContextMenu key={row.id} items={listVersionActions(version, createHref(selected === version.id ? '' : selected))}>
                 <li className={ROW_CLASS}>
                     <HistoryRow
                         title={getVersionName(version)}
