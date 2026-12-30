@@ -24,7 +24,14 @@ export type PublicBodyLabels = {
     getCheckbox: (text: string) => string
 }
 
-type PublicBodyProps = { nodes: readonly PublicNode[]; slug: string; headings: readonly PublicHeading[]; labels: PublicBodyLabels }
+type PublicBodyProps = {
+    nodes: readonly PublicNode[]
+    slug: string
+    headings: readonly PublicHeading[]
+    labels: PublicBodyLabels
+    /** The views of a database in the place of a block that leads to it, or `null` for a link. */
+    renderViews: (blockId: string) => ReactNode
+}
 
 type BlockProps = Omit<PublicBodyProps, 'nodes'> & { node: PublicNode }
 
@@ -106,9 +113,10 @@ const Picture: FC<BlockProps> = ({ node, slug, labels }) => {
 }
 
 const Block: FC<BlockProps> = (props) => {
-    const { node, slug, headings, labels } = props
+    const { node, ...shared } = props
+    const { slug, headings, labels, renderViews } = shared
     const content = node.content ?? []
-    const blocks = <PublicBlocks nodes={content} slug={slug} headings={headings} labels={labels} />
+    const blocks = <PublicBlocks {...shared} nodes={content} />
     const inline = <PublicInline nodes={content} slug={slug} unnamed={labels.unnamed} />
     const style = createBlockAttributes(node.attrs ?? {})
     const fileId = readText(node, 'fileId')
@@ -173,7 +181,7 @@ const Block: FC<BlockProps> = (props) => {
                         </span>
                     </summary>
                     <div data-type='detailsContent'>
-                        <PublicBlocks nodes={rest.flatMap((part) => part.content ?? [])} slug={slug} headings={headings} labels={labels} />
+                        <PublicBlocks {...shared} nodes={rest.flatMap((part) => part.content ?? [])} />
                     </div>
                 </details>
             )
@@ -238,10 +246,13 @@ const Block: FC<BlockProps> = (props) => {
             return <PublicContents headings={headings} label={labels.contents} />
         case 'childPage':
         case 'pageLink':
-            return pageId === null ? null : (
-                <Card href={createPublicHref(slug, pageId)} icon={<FileText aria-hidden='true' />}>
-                    {readText(node, 'title') ?? labels.unnamed}
-                </Card>
+            if (pageId === null) return null
+            return (
+                renderViews(readText(node, 'id') ?? '') ?? (
+                    <Card href={createPublicHref(slug, pageId)} icon={<FileText aria-hidden='true' />}>
+                        {readText(node, 'title') ?? labels.unnamed}
+                    </Card>
+                )
             )
         case 'image':
         case 'drawing':

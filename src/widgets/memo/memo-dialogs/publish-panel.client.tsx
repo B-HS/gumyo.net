@@ -11,22 +11,26 @@ import { Input } from '@sharpening/core/components/input'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isFolder, isListed, isWithinFolder } from '@entities/memo/page/page-tree'
+import { createEmbedCode } from '@entities/memo/publication/embed-code'
 import { createExpiry, getLastDay, isSlug, NEW_PUBLICATION, SLUG_MAX_LENGTH, toSlug } from '@entities/memo/publication/publication'
 import { publicationsQueryOptions } from '@entities/memo/publication/publication.query'
 import { PUBLIC_THEMES, type PublicationSettings, publicationSettingsSchema } from '@entities/memo/publication/publication.schema'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { usePublicationCommands } from '@features/memo/publication-commands/use-publication-commands'
 import { useToday } from '@shared/hooks/use-today'
 import { copyText } from '@shared/lib/copy-text'
 import { formatLocalDateTime } from '@shared/lib/date'
 import { toDateOnly } from '@shared/lib/date-only'
-import { createPublicHref, PUBLIC_PATH } from '@shared/memo/lib/public-address'
+import { createEmbedHref, createPublicHref, PUBLIC_PATH } from '@shared/memo/lib/public-address'
 import { BusyButton } from '@shared/ui/busy-button'
 import { DateInput } from '@shared/ui/date-input'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
+import { PublishPreviewFields } from '@widgets/memo/memo-dialogs/publish-preview-fields.client'
+import { PublishViews } from '@widgets/memo/memo-dialogs/publish-views.client'
 
 const ROW_CLASS = 'border-b border-border px-4 py-3'
 const SKELETON_COUNT = 4
@@ -41,6 +45,7 @@ export const PublishPanel: FC<{ page: MemoPage }> = ({ page }) => {
 
     const t = useTranslations('memo')
     const { pages } = useMemoState()
+    const getName = usePageName()
     const { save, stop } = usePublicationCommands()
     const today = useToday()
     const { data, isError, refetch } = useQuery(publicationsQueryOptions())
@@ -106,6 +111,36 @@ export const PublishPanel: FC<{ page: MemoPage }> = ({ page }) => {
         )
     }
 
+    const renderEmbed = () => {
+        if (publication === null || !isForEverybody) return null
+        const code = createEmbedCode(`${window.location.origin}${createEmbedHref(publication.slug)}`, publication.title ?? getName(page))
+        return (
+            <div className={cn(ROW_CLASS, 'flex flex-col gap-2')}>
+                <FieldLabel htmlFor={`${id}-embed`} className='leading-4'>
+                    {t('publishEmbed')}
+                </FieldLabel>
+                <div className='flex items-center gap-2'>
+                    <Input
+                        id={`${id}-embed`}
+                        value={code}
+                        readOnly
+                        aria-describedby={`${id}-embed-hint`}
+                        onFocus={({ currentTarget }) => currentTarget.select()}
+                        className='min-w-0 flex-1 font-mono'
+                    />
+                    <Button
+                        type='button'
+                        variant='outline'
+                        onClick={() => void copyText(code, { success: t('publishEmbedCopied'), error: t('publishCopyFailed') })}>
+                        <Copy aria-hidden='true' />
+                        {t('publishEmbedCopy')}
+                    </Button>
+                </div>
+                <FieldDescription id={`${id}-embed-hint`}>{t('publishEmbedHint')}</FieldDescription>
+            </div>
+        )
+    }
+
     const renderSettings = () => (
         <div className='flex min-h-0 flex-col overflow-y-auto'>
             <div className={cn(ROW_CLASS, 'flex flex-col gap-2 py-4')}>
@@ -143,6 +178,7 @@ export const PublishPanel: FC<{ page: MemoPage }> = ({ page }) => {
                     </FieldDescription>
                 )}
             </div>
+            {publication === null ? null : <PublishViews pageId={page.id} className={ROW_CLASS} />}
             {childCount > 0 || isFolder(page) ? (
                 <SwitchField
                     id={`${id}-children`}
@@ -228,6 +264,8 @@ export const PublishPanel: FC<{ page: MemoPage }> = ({ page }) => {
                         isFullWidth
                     />
                 </div>
+                <PublishPreviewFields key={publication?.createdAt} page={page} preview={settings} onChange={change} className={ROW_CLASS} />
+                {renderEmbed()}
             </div>
         </div>
     )
