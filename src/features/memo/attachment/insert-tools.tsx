@@ -26,6 +26,8 @@ type InsertToolsProps = {
     requests: ReturnType<typeof createEventChannel<InsertKind>>
 }
 
+const AiWritingDialog = dynamic(() => import('@features/memo/ai-writing/ai-writing-dialog').then((module) => module.AiWritingDialog))
+
 const DrawingDialog = dynamic(() => import('@features/memo/drawing/drawing-dialog').then((module) => module.DrawingDialog))
 
 const ScanDialog = dynamic(() => import('@features/memo/scan/scan-dialog').then((module) => module.ScanDialog))
@@ -91,6 +93,7 @@ export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) 
                 />
             ) : null}
             {openKind === 'scan' ? <ScanDialog onSave={insertScan} onOpenChange={handleOpenChange} /> : null}
+            {openKind === 'ai' ? <AiWritingDialog editor={editor} pageId={pageId} onOpenChange={handleOpenChange} /> : null}
             {openKind === 'database' ? <EmbedDialog editor={editor} pageId={pageId} onOpenChange={handleOpenChange} /> : null}
             {openKind === 'button' ? <InsertButtonDialog editor={editor} pageId={pageId} onOpenChange={handleOpenChange} /> : null}
             {openKind === 'bookmark' ? (

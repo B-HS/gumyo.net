@@ -91,11 +91,11 @@ export const TranscriptView: FC<TranscriptViewProps> = ({ fileId, name, editor, 
                     title={t('soundSummary')}
                     description={t('soundSummaryDescription')}
                     messages={createSummaryMessages(name, transcript)}
-                    actions={[
+                    actions={(summary) => [
                         {
                             key: 'insert',
                             label: t('soundSummaryInsert'),
-                            onSelect: (summary) => void readMarkdownBlocks(summary).then((blocks) => insertBelowSound(editor, fileId, blocks)),
+                            onSelect: () => void readMarkdownBlocks(summary).then((blocks) => insertBelowSound(editor, fileId, blocks)),
                         },
                     ]}
                     onOpenChange={setIsSummarizing}
