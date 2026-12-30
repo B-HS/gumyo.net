@@ -3169,6 +3169,11 @@
             "copy": "コピー",
             "copied": "コピーしました。",
             "copyFailed": "コピーできませんでした。"
+        },
+        "header": {
+            "label": "アプリのツール",
+            "inbox": "通知",
+            "inboxUnread": "通知、未読{count}件"
         }
     }
 }

@@ -14,6 +14,7 @@ import { useReloadOnViewerChange } from '@entities/auth/use-reload-on-viewer-cha
 import type { AskSource } from '@entities/memo/ask/ask.schema'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { findNewlyShared } from '@entities/memo/access/page-rights'
+import { isOwn } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isDatabase } from '@entities/memo/page/page-tree'
 import { AppShell } from '@features/app-shell/app-shell'
@@ -39,14 +40,14 @@ import { SIDE_PANE_MEDIA_QUERY } from '@features/memo/side-pane/side-pane'
 import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { SITES } from '@shared/constants/site'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
-import { useMediaQuery } from '@shared/hooks/use-media-query'
+import { useIsMobile, useMediaQuery } from '@shared/hooks/use-media-query'
 import { removeStoredValue, useStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value'
 import { NAV_WIDTH_KEY } from '@shared/memo/constants/device-key'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
 import { SETTINGS_SECTIONS } from '@shared/memo/constants/settings-section'
-import { APP_PATH, ASK_PATH, INVITE_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
+import { APP_PATH, ASK_PATH, INBOX_PATH, INVITE_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
 import { readInviteToken } from '@shared/memo/lib/invite-address'
 import { EMPTY_NOTE, readSharedNote } from '@shared/memo/lib/quick-note-address'
 import {
@@ -76,13 +77,14 @@ import { AgendaPane } from '@widgets/memo/calendar-pane/agenda-pane.client'
 import { EventPane } from '@widgets/memo/calendar-pane/event-pane.client'
 import { FilesPane } from '@widgets/memo/files-pane/files-pane.client'
 import { HistoryPane } from '@widgets/memo/history-pane/history-pane.client'
-import { InboxPane } from '@widgets/memo/inbox-pane/inbox-pane.client'
 import { ListPane } from '@widgets/memo/list-pane/list-pane.client'
 import { MemoFooter } from '@widgets/memo/memo-app/memo-footer.client'
 import { resolveView } from '@widgets/memo/memo-app/resolve-view'
 import { AcceptLinkDialog } from '@widgets/memo/memo-dialogs/access-dialogs.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { MemoDialogs } from '@widgets/memo/memo-dialogs/memo-dialogs.client'
+import { HeaderTools } from '@widgets/memo/memo-header/header-tools.client'
+import { PhoneTools } from '@widgets/memo/memo-header/phone-tools.client'
 import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
 import { SettingsList } from '@widgets/memo/settings-pane/settings-list.client'
 import { TasksPane } from '@widgets/memo/tasks-pane/tasks-pane.client'
@@ -119,11 +121,13 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     /** The conversation that the list of them begins with. It has no address of its own until something is asked. */
     const [draftAskId, setDraftAskId] = useState(() => crypto.randomUUID())
     const [quotedPart, setQuotedPart] = useState<QuotedPart | null>(null)
+    const [isInboxChosen, setIsInboxChosen] = useState(false)
 
     const t = useTranslations('memo')
     const isHydrated = useIsHydrated()
     const pathname = useSitePathname()
     const searchParams = useSearchParams()
+    const isMobile = useIsMobile()
     const isTight = useMediaQuery(TIGHT_MEDIA_QUERY)
     const isNarrow = useMediaQuery(NARROW_MEDIA_QUERY)
     const hasSidePane = useMediaQuery(SIDE_PANE_MEDIA_QUERY)
@@ -172,6 +176,8 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const isTalkOpen = talkedPage !== undefined && !isPeekBeside && (isTalkHere || linkedThreadId === null ? talkState.isOpen : true)
     const activeThreadId = isTalkHere ? talkState.threadId : linkedThreadId
     const threadDraft = isTalkHere ? talkState.draft : null
+    /** What is asked beside a memo is about it, so it has to be one that may be read to answer. */
+    const canAskBeside = page !== undefined && database === null && page.encryption === null && isOwn(page)
     const isAskOpen = sideAskId !== null && database === null && page !== undefined && !isTalkOpen && !isPeekBeside
     const isSideOpen = isAskOpen || isTalkOpen || isPeekBeside
     const history = route.type === 'page' ? route.history : null
@@ -192,12 +198,20 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     }
     const documentTitle = `${opened ? getName(row ?? opened) : getListTitle()} | ${SITE_NAME}`
 
+    /** The box has an address too, which notifications of the browser open. */
+    const isInboxAddress = isHydrated && pathname === INBOX_PATH
+    const isInboxOpen = isInboxChosen || isInboxAddress
     const isInvite = isHydrated && pathname === INVITE_PATH
     const sharedNote = isHydrated ? readSharedNote(pathname, searchParams) : null
 
     /** Whoever has accepted is at the memo by then. */
     const handleInviteLeave = (isOpen: boolean) => {
         if (!isOpen && window.location.pathname === INVITE_PATH) openHref(APP_PATH, 'replaceState')
+    }
+
+    const handleInboxOpenChange = (isOpen: boolean) => {
+        setIsInboxChosen(isOpen)
+        if (!isOpen && window.location.pathname === INBOX_PATH) openHref(APP_PATH, 'replaceState')
     }
 
     const handleDialogChange = (next: MemoDialog | null) => {
@@ -248,7 +262,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
             hasModifier: true,
             isAllowedInEditable: true,
             isIgnoredInOverlay: true,
-            onTrigger: () => (page === undefined || database !== null ? void openHref(ASK_PATH) : toggleSideAsk()),
+            onTrigger: () => (canAskBeside ? toggleSideAsk() : void openHref(ASK_PATH)),
         },
         { key: SEARCH_KEY, hasModifier: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => setDialog({ type: 'search' }) },
         { key: NEW_KEY, hasAlt: true, isAllowedInEditable: true, isIgnoredInOverlay: true, onTrigger: () => handleCreate() },
@@ -305,7 +319,6 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
             ) : (
                 <EventPane key={`${view.event.uid}:${view.event.date}`} place={view.event} onDialogOpen={setDialog} />
             )
-        if (view.type === 'inbox') return <InboxPane selectedId={pageId} onDialogOpen={setDialog} />
         return <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
     }
 
@@ -356,7 +369,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                                 rowPlace={{ databaseHref: createDatabaseHref(database.id, viewId), isBeside: isRowBeside }}
                                 talk={talk}
                                 isAsking={false}
-                                onAskToggle={() => void openHref(ASK_PATH)}
+                                onAskToggle={isMobile ? () => void openHref(ASK_PATH) : null}
                                 onDialogOpen={setDialog}
                             />
                         </div>
@@ -373,16 +386,17 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     rowPlace={rowDatabaseId === null ? null : { databaseHref: createDatabaseHref(rowDatabaseId), isBeside: false }}
                     talk={talk}
                     isAsking={isAskOpen}
-                    onAskToggle={toggleSideAsk}
+                    onAskToggle={isMobile ? toggleSideAsk : null}
                     onDialogOpen={setDialog}
                 />
             )
         return <VersionPane key={versionId} page={historyPage} view={view} versionId={versionId} onDialogOpen={setDialog} />
     }
 
+    const shownView = settings !== null || route.type === 'asks' || isWholeScreen ? null : view
+
     const getScreen = () => {
-        if (route.type === 'start' || route.type === 'library') return route.type
-        return route.type === 'asks' ? 'asks' : null
+        return route.type === 'start' || route.type === 'library' ? route.type : null
     }
 
     const renderPeek = (shown: MemoPage) => (
@@ -395,7 +409,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
             rowPlace={{ databaseHref: changePeek(pathname, searchParams, null), isBeside: true }}
             talk={null}
             isAsking={false}
-            onAskToggle={() => void openHref(ASK_PATH)}
+            onAskToggle={null}
             onDialogOpen={setDialog}
         />
     )
@@ -404,14 +418,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         <PageDragArea onFolderDrop={handleFolderDrop} onPlace={place}>
             <AppShell
                 brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
-                nav={
-                    <MemoNav
-                        view={settings !== null || route.type === 'asks' || isWholeScreen ? null : view}
-                        databaseId={database?.id ?? rowDatabaseId}
-                        screen={getScreen()}
-                        onDialogOpen={setDialog}
-                    />
-                }
+                nav={<MemoNav view={shownView} databaseId={database?.id ?? rowDatabaseId} screen={getScreen()} onDialogOpen={setDialog} />}
                 footer={<MemoFooter user={user} />}
                 labels={{
                     navigation: t('menuLabel'),
@@ -430,6 +437,23 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     onWidthChange: (width) =>
                         width === null ? removeStoredValue(NAV_WIDTH_KEY) : void writeStoredValue(NAV_WIDTH_KEY, String(width)),
                 }}>
+                {isMobile ? null : (
+                    <nav
+                        aria-label={t('header.label')}
+                        data-slot='memo-header'
+                        className='hidden h-sub-bar shrink-0 items-stretch justify-end border-b border-border bg-card md:flex print:hidden'>
+                        <HeaderTools
+                            view={shownView}
+                            selectedId={pageId}
+                            isAskScreen={route.type === 'asks'}
+                            isAskBeside={isAskOpen}
+                            onAskToggle={canAskBeside ? toggleSideAsk : null}
+                            isInboxOpen={isInboxOpen}
+                            onInboxOpenChange={handleInboxOpenChange}
+                            onDialogOpen={setDialog}
+                        />
+                    </nav>
+                )}
                 <div className='flex min-w-0 flex-1 md:min-h-0'>
                     <section
                         aria-label={t('folders')}
@@ -438,7 +462,15 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                             'min-w-0 flex-1 flex-col bg-sidebar text-sidebar-foreground md:hidden',
                             route.type === 'home' ? 'flex' : 'hidden',
                         )}>
-                        <PageBar title={SITE_NAME} isSticky />
+                        <PageBar
+                            title={SITE_NAME}
+                            isSticky
+                            end={
+                                isMobile ? (
+                                    <PhoneTools isInboxOpen={isInboxOpen} onInboxOpenChange={handleInboxOpenChange} onDialogOpen={setDialog} />
+                                ) : null
+                            }
+                        />
                         <MemoNav view={null} databaseId={null} screen={null} onDialogOpen={setDialog} />
                         <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
                             <MemoFooter user={user} />

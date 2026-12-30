@@ -168,7 +168,7 @@ describe('앱이 닫혀 있을 때 온 알림', () => {
     test('누르면 그 메모를 새 창에 열고 읽은 것으로 한다', async () => {
         const { server, worker } = await installWithPush({ pages: [{ url: '/login' }] })
         await worker.press(await worker.push(COMMENT))
-        expect(worker.opened).toEqual(['/app/p/trip?in=inbox'])
+        expect(worker.opened).toEqual(['/app/p/trip'])
         expect(server.sent).toEqual([{ path: '/api/memo/notifications/read', body: { ids: [8], value: true } }])
     })
 

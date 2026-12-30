@@ -14,6 +14,8 @@ export const USER_PATH = '/app/u/'
 /** A button in a text. Nothing opens there. */
 export const BUTTON_PATH = '/app/b/'
 export const ASK_PATH = '/app/ask'
+/** Opens the box of what the user was told of, over the first screen. */
+export const INBOX_PATH = '/app/inbox'
 export const HOME_PATH = '/app/home'
 export const LIBRARY_PATH = '/app/library'
 export const LOGIN_PATH = '/login'

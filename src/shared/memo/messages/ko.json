@@ -3169,6 +3169,11 @@
             "copy": "복사",
             "copied": "복사했습니다.",
             "copyFailed": "복사하지 못했습니다."
+        },
+        "header": {
+            "label": "앱의 도구",
+            "inbox": "알림",
+            "inboxUnread": "알림, 읽지 않음 {count}개"
         }
     }
 }

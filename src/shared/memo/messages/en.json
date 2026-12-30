@@ -3169,6 +3169,11 @@
             "copy": "Copy",
             "copied": "Copied.",
             "copyFailed": "Could not copy."
+        },
+        "header": {
+            "label": "App tools",
+            "inbox": "Notifications",
+            "inboxUnread": "Notifications, {count} unread"
         }
     }
 }

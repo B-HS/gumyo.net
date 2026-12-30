@@ -1,6 +1,16 @@
 import { isDateOnly } from '@shared/lib/date-only'
 import { SETTINGS_SECTIONS, type SettingsSection } from '@shared/memo/constants/settings-section'
-import { APP_PATH, ASK_PATH, HOME_PATH, INVITE_PATH, LIBRARY_PATH, QUICK_NOTE_PATH, SETTINGS_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
+import {
+    APP_PATH,
+    ASK_PATH,
+    HOME_PATH,
+    INBOX_PATH,
+    INVITE_PATH,
+    LIBRARY_PATH,
+    QUICK_NOTE_PATH,
+    SETTINGS_PATH,
+    WEBHOOKS_PATH,
+} from '@shared/memo/constants/site'
 
 /** `names` are the tags that a memo must have, or one of them with `isAny`. Without any name every memo with a tag is in the list. */
 export type MemoTagsView = { type: 'tags'; names: readonly string[]; excluded: readonly string[]; isAny: boolean }
@@ -24,16 +34,13 @@ export type MemoPagesView =
 /** What is still to do in the databases whose rows are tasks. */
 export type MemoTasksView = { type: 'tasks' }
 
-/** What the user was told, and what is still to ring. */
-export type MemoInboxView = { type: 'inbox' }
-
 /** One time that an event happens. */
 export type MemoEventPlace = { uid: string; date: string }
 
 /** The events of the calendar and the dates of the memos. Without a day it is today. */
 export type MemoCalendarView = { type: 'calendar'; day: string | null; event: MemoEventPlace | null }
 
-export type MemoListView = MemoPagesView | MemoFilesView | MemoTasksView | MemoInboxView | MemoCalendarView
+export type MemoListView = MemoPagesView | MemoFilesView | MemoTasksView | MemoCalendarView
 
 export const LIBRARY_KINDS = ['all', 'page', 'folder', 'database'] as const
 export const LIBRARY_SORTS = ['editedAt', 'createdAt', 'title', 'folder'] as const
@@ -77,7 +84,8 @@ const PLAIN_SEGMENTS = [ALL_SEGMENT, ARCHIVE_SEGMENT, PUBLICATIONS_SEGMENT, SHAR
 const TAGS_SEGMENT = 'tags'
 const FILES_SEGMENT = 'files'
 const TASKS_SEGMENT = 'tasks'
-const INBOX_SEGMENT = 'inbox'
+/** What the user was told had a list of its own once, and old links still name it. */
+const GONE_SEGMENT = 'inbox'
 const CALENDAR_SEGMENT = 'calendar'
 const DAY_PARAM = 'day'
 const EVENT_PARAM = 'event'
@@ -129,10 +137,10 @@ const parseCalendarView = (search: MemoSearch): MemoCalendarView => {
 
 const parseView = (search: MemoSearch): MemoListView | null => {
     const value = search.get(VIEW_PARAM)
-    if (value === null || !ID_PATTERN.test(value)) return null
+    if (value === null || value === GONE_SEGMENT || !ID_PATTERN.test(value)) return null
     if (isPlainSegment(value)) return { type: value }
     if (value === FILES_SEGMENT) return parseFilesView(search)
-    if (value === TASKS_SEGMENT || value === INBOX_SEGMENT) return { type: value }
+    if (value === TASKS_SEGMENT) return { type: value }
     if (value === CALENDAR_SEGMENT) return { ...parseCalendarView(search), event: null }
     return value === TAGS_SEGMENT ? parseTagsView(search) : { type: 'folder', folderId: value }
 }
@@ -184,7 +192,7 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     if (pathname === APP_PATH) return { type: 'home' }
     if (!pathname.startsWith(`${APP_PATH}/`)) return null
 
-    if (pathname === QUICK_NOTE_PATH || pathname === INVITE_PATH) return { type: 'home' }
+    if (pathname === QUICK_NOTE_PATH || pathname === INVITE_PATH || pathname === INBOX_PATH) return { type: 'home' }
     if (pathname === HOME_PATH) return { type: 'start' }
     if (pathname === LIBRARY_PATH) return { type: 'library', library: parseLibrary(search) }
 
@@ -200,7 +208,7 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     const [segment, id, ...rest] = pathname.slice(APP_PATH.length + 1).split('/')
     if (rest.length > 0) return null
     if (id === undefined && segment === TAGS_SEGMENT) return { type: 'list', view: parseTagsView(search) }
-    if (id === undefined && (segment === TASKS_SEGMENT || segment === INBOX_SEGMENT)) return { type: 'list', view: { type: segment } }
+    if (id === undefined && segment === TASKS_SEGMENT) return { type: 'list', view: { type: segment } }
     if (id === undefined && segment === CALENDAR_SEGMENT) return { type: 'list', view: parseCalendarView(search) }
     if (id === undefined && segment === FILES_SEGMENT) return { type: 'list', view: parseFilesView(search) }
     if (id === undefined) return segment !== undefined && isPlainSegment(segment) ? { type: 'list', view: { type: segment } } : null
@@ -251,15 +259,17 @@ export const changePeek = (pathname: string, search: MemoSearch & { toString: ()
 /** An event with the days around it. */
 export const createEventHref = (uid: string, date: string) => createListHref({ type: 'calendar', day: date, event: { uid, date } })
 
-/** The hub looks for the path of this address in the text to find which pages link to which, so it must stay `/app/p/<id>`. */
-export const createPageHref = (pageId: string, view: MemoListView, history: string | null = null) => {
-    const name = view.type === 'folder' ? view.folderId : view.type
-    return `${APP_PATH}/${PAGE_SEGMENT}/${pageId}${createQuery([
-        [VIEW_PARAM, name],
-        ...listViewEntries(view.type === 'calendar' ? { ...view, event: null } : view),
+const listPlaceEntries = (view: MemoListView) => [
+    [VIEW_PARAM, view.type === 'folder' ? view.folderId : view.type],
+    ...listViewEntries(view.type === 'calendar' ? { ...view, event: null } : view),
+]
+
+/** Without a list the memo opens beside the folder that it is in. The hub looks for the path of this address in the text to find which pages link to which, so it must stay `/app/p/<id>`. */
+export const createPageHref = (pageId: string, view: MemoListView | null, history: string | null = null) =>
+    `${APP_PATH}/${PAGE_SEGMENT}/${pageId}${createQuery([
+        ...(view === null ? [] : listPlaceEntries(view)),
         ...(history === null ? [] : [[HISTORY_PARAM, history]]),
     ])}`
-}
 
 /** A database with one of its views, and maybe with a row beside it. It is a page like the others, so links to it are found as well. */
 export const createDatabaseHref = (databaseId: string, viewId: string | null = null, rowId: string | null = null) =>
@@ -283,10 +293,9 @@ export const createWebhookHref = (webhookId: string) => `${WEBHOOKS_PATH}/${webh
 export const createFileHref = (pageId: string, view: MemoListView, fileId: string) =>
     `${createPageHref(pageId, view)}&${new URLSearchParams({ [FILE_PARAM]: fileId }).toString()}`
 
-/** The file that a memo was opened for. */
 /** A memo with one of the conversations about it. */
-export const createThreadHref = (pageId: string, view: MemoListView, threadId: string) =>
-    `${createPageHref(pageId, view)}&${new URLSearchParams({ [THREAD_PARAM]: threadId }).toString()}`
+export const createThreadHref = (pageId: string, view: MemoListView | null, threadId: string) =>
+    `${createPageHref(pageId, view)}${view === null ? '?' : '&'}${new URLSearchParams({ [THREAD_PARAM]: threadId }).toString()}`
 
 export const getOpenedThreadId = (search: MemoSearch) => parseId(search.get(THREAD_PARAM))
 
@@ -294,6 +303,7 @@ export const getOpenedThreadId = (search: MemoSearch) => parseId(search.get(THRE
 export const createBlockHref = (pageId: string, blockId: string | null) =>
     `${APP_PATH}/${PAGE_SEGMENT}/${pageId}${blockId === null ? '' : `#${blockId}`}`
 
+/** The file that a memo was opened for. */
 export const getOpenedFileId = (search: MemoSearch) => parseId(search.get(FILE_PARAM))
 
 /** The list of the memos with one tag. */
