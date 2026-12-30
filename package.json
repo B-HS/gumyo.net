@@ -5,7 +5,7 @@
     "packageManager": "bun@1.4.5",
     "scripts": {
         "dev": "next dev",
-        "build": "next build && bun scripts/scan-cropper/build-pwa.ts && bun scripts/memo/build-pwa.ts",
+        "build": "next build && bun scripts/scan-cropper/build-pwa.ts && bun scripts/memo/build-pwa.ts && bun scripts/mail/build-pwa.ts",
         "lint": "eslint .",
         "typecheck": "next typegen && tsc --noEmit",
         "test": "bun test --parallel --timeout=60000",

@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { writeServiceWorker } from '@scripts/pwa/write-service-worker'
 import { collectSiteAssets } from '@scripts/scan-cropper/collect-site-assets'
 import { SCAN_CROPPER_CATALOGS } from '@shared/scan-cropper/i18n/catalogs'
 
@@ -21,7 +22,6 @@ const PUBLIC_FILES = [
 const PAGE_COUNT = 6
 const DIGITS = '0123456789'
 const DECODER_MARKS = { HEIC: 'libheif', TIFF: '_binBE' }
-const VERSION_LENGTH = 16
 
 const { pageCount, files } = await collectSiteAssets({
     nextDir: NEXT_DIR,
@@ -35,12 +35,12 @@ const missingDecoders = Object.entries(DECODER_MARKS).filter(([, mark]) => !code
 if (missingDecoders.length > 0) throw new Error(`목록에 해석 코드가 없다: ${missingDecoders.map(([name]) => name).join(', ')}`)
 
 const assets = [...files.map((file) => `/_next/${file}`), ...PUBLIC_FILES, MANIFEST_PATH]
-const hasher = new Bun.CryptoHasher('sha256').update(JSON.stringify(assets))
-for (const path of PUBLIC_FILES) hasher.update(await Bun.file(join(PUBLIC_DIR, path)).bytes())
-hasher.update(await Bun.file(join(NEXT_DIR, `${ROUTE_DIR}${MANIFEST_PATH}.body`)).bytes())
-const version = hasher.digest('hex').slice(0, VERSION_LENGTH)
-
-await Bun.write(join(PUBLIC_DIR, 'sw-assets.json'), `${JSON.stringify({ version, assets }, null, 2)}\n`)
-await Bun.write(join(PUBLIC_DIR, 'sw.js'), (await Bun.file(TEMPLATE).text()).replaceAll('__VERSION__', version))
+const keptFiles = [...PUBLIC_FILES.map((path) => join(PUBLIC_DIR, path)), join(NEXT_DIR, `${ROUTE_DIR}${MANIFEST_PATH}.body`)]
+const version = await writeServiceWorker({
+    publicDir: PUBLIC_DIR,
+    template: await Bun.file(TEMPLATE).text(),
+    ingredients: [JSON.stringify(assets), ...(await Promise.all(keptFiles.map((path) => Bun.file(path).bytes())))],
+    assets,
+})
 
 process.stdout.write(`서비스 워커 ${version}: 파일 ${assets.length}개\n`)
