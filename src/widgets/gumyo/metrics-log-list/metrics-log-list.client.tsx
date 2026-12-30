@@ -1,6 +1,6 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Activity } from 'lucide-react'
 import { type FC, useState } from 'react'
 import { listMetricsFields } from '@entities/gumyo/metrics-log/metrics-field'
@@ -14,8 +14,8 @@ import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
 import { METRICS_LOG_LIST_PATH, type MetricsLogListAddress } from '@widgets/gumyo/metrics-log-list/metrics-log-list-query'
@@ -48,17 +48,12 @@ export const MetricsLogList: FC<MetricsLogListProps> = ({ query }) => {
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
 
     const { data: devices = [] } = useQuery(metricsDevicesQueryOptions())
-    const { data, isError, isPlaceholderData, refetch } = useQuery({ ...metricsLogListQueryOptions(query), placeholderData: keepPreviousData })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(METRICS_LOG_LIST_PATH, query, { page }),
-    })
+    const address = { pathname: METRICS_LOG_LIST_PATH, query }
+    const { footer, rows, table } = useConsoleList(metricsLogListQueryOptions(query), address)
 
     const { deviceId, from, to } = query
-    const address = { pathname: METRICS_LOG_LIST_PATH, query }
     const device = devices.find((item) => item.deviceId === deviceId)
-    const latest = data?.data.find((log) => log.deviceId === deviceId)
+    const latest = rows?.find((log) => log.deviceId === deviceId)
     const fields = latest === undefined ? [] : listMetricsFields(latest.payload)
     const field = query.field ?? fields[0]
     const deviceOptions = devices.map((item) => ({ value: item.deviceId, label: item.hostname ?? item.deviceId }))
@@ -92,19 +87,15 @@ export const MetricsLogList: FC<MetricsLogListProps> = ({ query }) => {
                         <ListDateRange {...address} label='기간' />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} note='7일이 지나면 저장소로 옮김' />}>
+                bottom={<ListFooter {...footer} note='7일이 지나면 저장소로 옮김' />}>
                 {deviceId && field ? <MetricsTrend deviceId={deviceId} field={field} from={from} to={to} /> : null}
                 <ResourceTable
-                    {...address}
+                    {...table}
                     label='수집 기록 목록'
                     columns={COLUMNS}
-                    rows={isPastEnd ? undefined : data?.data}
                     getRowId={({ position }) => position.toString()}
                     getRowName={({ deviceId: id, hostname }) => hostname ?? id}
                     empty={{ title: '받은 기록이 없습니다', icon: <Activity /> }}
-                    hasFailed={isError}
-                    isRefreshing={isPlaceholderData}
-                    onRetry={() => refetch()}
                     onQuickView={handleQuickView}
                 />
             </ConsolePage>

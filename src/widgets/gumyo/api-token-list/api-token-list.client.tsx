@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Gauge, KeyRound, ListChecks, Trash2 } from 'lucide-react'
 import { type FC, useState } from 'react'
 import { apiTokenListQueryOptions, useRevokeApiToken } from '@entities/gumyo/api-token/api-token.query'
@@ -19,9 +18,9 @@ import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { EXPIRED_LABEL, NEVER_USED_LABEL, NO_EXPIRY_LABEL } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatKstDateTime } from '@shared/lib/date'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -66,23 +65,14 @@ export const ApiTokenList: FC<ApiTokenListProps> = ({ query, canRevoke, canOpenU
     const [openPanel, setOpenPanel] = useState<Panel | null>(null)
 
     const { contentRef, returnFocusToRow } = useRowFocusReturn()
-    const { data, dataUpdatedAt, isError, isPlaceholderData, refetch } = useQuery({
-        ...apiTokenListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { dataUpdatedAt, firstRow, footer, table } = useConsoleList(apiTokenListQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
     const { mutateAsync: revoke } = useRevokeApiToken()
-
-    const address = { pathname: PATHNAME, query }
 
     const handleOpen = (panel: Panel, token: OwnedApiToken) => {
         setTarget(token)
@@ -178,19 +168,15 @@ export const ApiTokenList: FC<ApiTokenListProps> = ({ query, canRevoke, canOpenU
                         <ListToggleGroup {...address} label='상태' param='state' allLabel='전체' options={STATE_OPTIONS} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='API 토큰 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={getTokenName}
                         empty={{ title: 'API 토큰이 없습니다', icon: <KeyRound /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                     />
                 </div>
             </ConsolePage>

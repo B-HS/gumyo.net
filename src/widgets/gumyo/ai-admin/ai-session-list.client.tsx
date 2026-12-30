@@ -1,6 +1,5 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
 import { MessagesSquare } from 'lucide-react'
 import type { FC } from 'react'
 import type { z } from 'zod'
@@ -15,8 +14,8 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
 import { UNTITLED_LABEL } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatCount } from '@shared/ui/format-count'
 import { SearchForm } from '@shared/ui/search-form'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -42,19 +41,13 @@ const getConditions = ({ provider, featureKey }: AiSessionListProps['query']): r
 ]
 
 export const AiSessionList: FC<AiSessionListProps> = ({ query, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery(aiSessionListQueryOptions(query))
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(aiSessionListQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
-
-    const address = { pathname: PATHNAME, query }
 
     const columns: readonly ResourceTableColumn<AdminAiSession>[] = [
         {
@@ -126,18 +119,14 @@ export const AiSessionList: FC<AiSessionListProps> = ({ query, canListUsers, can
                     <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             <ResourceTable
-                {...address}
+                {...table}
                 label='AI 대화 목록'
                 columns={columns}
-                rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ id }) => id}
                 getRowName={({ title }) => title ?? UNTITLED_LABEL}
                 empty={{ title: 'AI 대화가 없습니다', icon: <MessagesSquare /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
             />
         </ConsolePage>
     )

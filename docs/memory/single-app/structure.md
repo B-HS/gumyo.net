@@ -284,6 +284,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/image/get-image-source.ts` | 최적화 이미지 속성 만들기 |
 | `src/shared/lib/image/is-optimizable-image-src.ts` | 최적화할 수 있는 주소 판정 |
 | `src/shared/lib/is-admin-role.ts` | 관리자 역할 판정. 관리 화면의 권한에는 쓰지 않는다 |
+| `src/shared/gumyo/hooks/use-console-list.ts` | 관리 화면 목록의 조회. 앞의 행을 남기고, 끝을 넘은 쪽을 옮기고, `ListFooter` 와 `ResourceTable` 에 넘길 값을 준다. 쪽이 있는 새 목록은 이것을 쓴다 |
 | `src/shared/lib/is-mac-platform.ts` | Mac 판별 |
 | `src/shared/lib/is-record.ts` | 이름이 있는 객체인지 판정 |
 | `src/shared/lib/is-plain-left-click.ts` | 수정 키 없는 왼쪽 클릭 판정 |

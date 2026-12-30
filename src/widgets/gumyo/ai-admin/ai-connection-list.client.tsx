@@ -20,7 +20,7 @@ import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
 import { NEVER_USED_LABEL } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
@@ -75,23 +75,18 @@ export const AiConnectionList: FC<AiConnectionListProps> = ({ query, canWrite, c
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
 
     const { contentRef, returnFocusToRow } = useRowFocusReturn()
-    const { data, isError, isPlaceholderData, refetch } = useQuery(aiConnectionListQueryOptions(query))
     const { data: reauthPage } = useQuery(aiConnectionListQueryOptions(REAUTH_COUNT_QUERY))
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(aiConnectionListQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
     const { mutate: switchConnection, mutateAsync: switchConnectionAsync, isPending: isSwitching } = useSwitchAiConnection()
     const { mutateAsync: deleteConnection } = useDeleteAiConnection()
     const menuRef = useFocusHandoff(findRowTable)
 
-    const address = { pathname: PATHNAME, query }
     const reauthCount = reauthPage?.pagination.total ?? 0
     const confirmText = CONFIRM_TEXT[confirmTarget?.action ?? 'disable']
 
@@ -211,19 +206,15 @@ export const AiConnectionList: FC<AiConnectionListProps> = ({ query, canWrite, c
                         ) : null}
                     </>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='AI 연결 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={({ userEmail, displayName }) => `${userEmail} ${displayName}`}
                         empty={{ title: 'AI 연결이 없습니다', icon: <Bot /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                         onQuickView={handleQuickView}
                     />
                 </div>

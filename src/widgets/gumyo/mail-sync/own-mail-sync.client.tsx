@@ -1,6 +1,6 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
 import Link from 'next/link'
 import { type FC, useRef } from 'react'
@@ -12,8 +12,7 @@ import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { MAIL_SYNC_LOG_STATUS_LABEL } from '@features/gumyo/mail-account/mail-sync-label.constant'
 import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
@@ -34,15 +33,10 @@ export const OwnMailSync: FC<OwnMailSyncProps> = ({ query }) => {
 
     const accounts = useQuery(ownMailAccountListQueryOptions())
     const statuses = useOwnSyncStatuses()
-    const { data, isError, isPlaceholderData, refetch } = useQuery({ ...ownMailSyncLogListQueryOptions(query), placeholderData: keepPreviousData })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(OWN_MAIL_SYNC_PATH, query, { page }),
-    })
+    const list = { pathname: OWN_MAIL_SYNC_PATH, query }
+    const { footer, table } = useConsoleList(ownMailSyncLogListQueryOptions(query), list)
 
     const { accountId, status } = query
-    const list = { pathname: OWN_MAIL_SYNC_PATH, query }
     const hasNoAccount = accounts.data?.length === 0
 
     const getAccountText = () => {
@@ -88,7 +82,7 @@ export const OwnMailSync: FC<OwnMailSyncProps> = ({ query }) => {
                     </ListToolbar>
                 )
             }
-            bottom={<ListFooter {...list} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             {hasNoAccount ? (
                 <EmptyState
                     icon={<Mail />}
@@ -108,14 +102,7 @@ export const OwnMailSync: FC<OwnMailSyncProps> = ({ query }) => {
                     aria-label='메일 동기화 영역'
                     className='flex grow flex-col focus-visible:-outline-offset-1'>
                     {renderAccounts()}
-                    <MailSyncLogTable
-                        {...list}
-                        accountPath={OWN_MAIL_ACCOUNT_PATH}
-                        rows={isPastEnd ? undefined : data?.data}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
-                    />
+                    <MailSyncLogTable {...table} accountPath={OWN_MAIL_ACCOUNT_PATH} />
                 </div>
             )}
         </ConsolePage>
