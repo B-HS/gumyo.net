@@ -1,12 +1,10 @@
 'use client'
 
-import { Download, Eye, File, FileText, Image, X } from 'lucide-react'
+import { Download, Eye, File, FileText, Image } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 import type { FC } from 'react'
 import { toast } from 'sonner'
-import { Button } from '@sharpening/core/components/button'
-import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import { Spinner } from '@sharpening/core/components/spinner'
 import type { fetchMailboxAttachment } from '@entities/mailbox/mailbox-attachment.api'
 import type { MailboxAttachment } from '@entities/mailbox/mailbox.schema'
@@ -14,6 +12,7 @@ import { createImageUrl, getVisibleAttachments, isImageAttachment } from '@featu
 import { downloadBlob } from '@shared/lib/download-blob'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { removeDisguisingCharacters } from '@shared/mail/lib/disguising-characters'
+import { ImageViewer } from '@shared/ui/image-viewer'
 
 type ReceivedAttachmentsProps = {
     attachments: MailboxAttachment[]
@@ -93,7 +92,7 @@ export const ReceivedAttachments: FC<ReceivedAttachmentsProps> = ({ attachments,
 
     if (visibleAttachments.length === 0) return null
 
-    const previewFilename = previewAttachment && readFilename(previewAttachment)
+    const previewFilename = (previewAttachment && readFilename(previewAttachment)) ?? t('mail.attachmentUnnamed')
 
     return (
         <div className='border-t border-border'>
@@ -146,37 +145,29 @@ export const ReceivedAttachments: FC<ReceivedAttachmentsProps> = ({ attachments,
                     )
                 })}
             </ul>
-            <Dialog open={!!previewAttachment} onOpenChange={(isOpen) => !isOpen && setPreviewAttachment(null)}>
-                <DialogContent hasCloseButton={false} aria-describedby={undefined} className='max-w-2xl'>
-                    <DialogHeader className='flex-row items-center gap-2 py-3 pe-3'>
-                        <DialogTitle className='min-w-0 flex-1 truncate leading-normal'>{previewFilename ?? t('mail.attachmentUnnamed')}</DialogTitle>
-                        <DialogClose asChild>
-                            <Button variant='ghost' size='icon-xs' aria-label={t('ui.close')}>
-                                <X aria-hidden='true' />
-                            </Button>
-                        </DialogClose>
-                    </DialogHeader>
-                    <div className='flex max-h-[70vh] items-center justify-center overflow-hidden bg-sidebar'>
-                        {previewUrl ? (
-                            <img src={previewUrl} alt={previewFilename ?? ''} className='max-h-[70vh] max-w-full object-contain' />
-                        ) : (
-                            <div className='flex h-40 items-center justify-center'>
-                                <Spinner label={t('common.loading')} />
-                            </div>
-                        )}
-                    </div>
-                    <DialogFooter>
-                        <Button
-                            variant='outline'
-                            size='sm'
-                            disabled={!previewAttachment}
-                            onClick={() => previewAttachment && handleDownload(previewAttachment)}>
-                            <Download aria-hidden='true' />
-                            {t('mail.download')}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            <ImageViewer
+                images={
+                    previewAttachment
+                        ? [
+                              {
+                                  id: String(previewAttachment.id),
+                                  url: previewUrl ?? '',
+                                  alt: previewFilename,
+                                  caption: previewFilename,
+                                  status: previewUrl === null ? 'loading' : undefined,
+                              },
+                          ]
+                        : []
+                }
+                isOpen={previewAttachment !== null}
+                onOpenChange={(isOpen) => !isOpen && setPreviewAttachment(null)}
+                labels={{
+                    title: '{name}',
+                    close: t('ui.close'),
+                    loading: t('common.loading'),
+                    failureMessage: t('mail.attachmentDownloadFailed'),
+                }}
+            />
         </div>
     )
 }

@@ -5,6 +5,7 @@ import StarterKit from '@tiptap/starter-kit'
 import { Color, TextStyle } from '@tiptap/extension-text-style'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { ColorPicker } from '@features/mail/mail-editor/color-picker'
+import { EditorToolbar } from '@shared/ui/editor-toolbar'
 import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
 
 const editors: Editor[] = []
@@ -27,7 +28,9 @@ describe('ColorPicker', () => {
         const editor = createEditor()
         const { getByRole, findByRole } = render(
             <TooltipProvider>
-                <ColorPicker editor={editor} />
+                <EditorToolbar label='Formatting'>
+                    <ColorPicker editor={editor} />
+                </EditorToolbar>
             </TooltipProvider>,
             { wrapper: createMailWrapper() },
         )

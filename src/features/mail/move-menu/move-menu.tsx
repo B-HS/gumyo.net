@@ -10,7 +10,6 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from '@sharpening/core/components/dropdown-menu'
-import { cn } from '@sharpening/core/lib/cn'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { getMoveTargets } from '@features/mail/folder-label/folder-label'
 import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
@@ -34,7 +33,7 @@ export const MoveMenu: FC<MoveMenuProps> = ({ folders, currentFolderId, onMove, 
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <BarIconButton label={t('mail.moveToFolder')} disabled={disabled} className={cn('text-foreground', className)}>
+                <BarIconButton label={t('mail.moveToFolder')} disabled={disabled} className={className}>
                     <Folder aria-hidden='true' />
                 </BarIconButton>
             </DropdownMenuTrigger>

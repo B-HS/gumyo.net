@@ -1,78 +1,64 @@
 'use client'
 
 import { useEditorState, type Editor } from '@tiptap/react'
-import { Link } from 'lucide-react'
+import { Link2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useState, type FC, type SubmitEvent } from 'react'
-import { Button } from '@sharpening/core/components/button'
-import { Input } from '@sharpening/core/components/input'
-import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
-import { EditorToolbarButton } from '@features/mail/mail-editor/editor-toolbar-button'
+import type { FC } from 'react'
+import { RichTextUrlPopover } from '@features/rich-text/rich-text-url-popover'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 
 export type LinkPopoverProps = {
     editor: Editor
 }
 
+const LINK_MARK_TYPE = 'link'
+
+/** Toolbar cell that links the selected words. Without a selection it writes the address as the words of the link. */
 export const LinkPopover: FC<LinkPopoverProps> = ({ editor }) => {
-    const [isOpen, setIsOpen] = useState(false)
-    const [url, setUrl] = useState('')
-    const t = useTranslations('mail.editor')
+    const t = useTranslations()
 
-    const isActive = useEditorState({ editor, selector: ({ editor: current }) => current.isActive('link') })
+    const { linkUrl, isSelectionEmpty } = useEditorState({
+        editor,
+        selector: ({ editor: current }) => {
+            const href: unknown = current.getAttributes(LINK_MARK_TYPE).href
 
-    const handleOpenChange = (nextOpen: boolean) => {
-        if (nextOpen) setUrl(editor.getAttributes('link').href ?? '')
-        setIsOpen(nextOpen)
-    }
+            return {
+                linkUrl: current.isActive(LINK_MARK_TYPE) && typeof href === 'string' ? href : null,
+                isSelectionEmpty: current.state.selection.empty,
+            }
+        },
+    })
 
-    const handleRemove = () => {
-        editor.chain().focus().extendMarkRange('link').unsetLink().run()
-        setIsOpen(false)
-    }
-
-    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-        event.preventDefault()
-        event.stopPropagation()
-        const href = url.trim()
-        if (!href) {
-            handleRemove()
+    const handleApply = (href: string) => {
+        if (isSelectionEmpty && linkUrl === null) {
+            editor
+                .chain()
+                .focus()
+                .insertContent({ type: 'text', text: href, marks: [{ type: LINK_MARK_TYPE, attrs: { href } }] })
+                .run()
             return
         }
-        editor.chain().focus().extendMarkRange('link').setLink({ href }).run()
-        setIsOpen(false)
+
+        editor.chain().focus().extendMarkRange(LINK_MARK_TYPE).setLink({ href }).run()
     }
 
     return (
-        <Popover open={isOpen} onOpenChange={handleOpenChange}>
-            <PopoverTrigger asChild>
-                <EditorToolbarButton label={t('link')} isActive={isActive}>
-                    <Link aria-hidden='true' />
-                </EditorToolbarButton>
-            </PopoverTrigger>
-            <PopoverContent className='w-72' align='start'>
-                <form onSubmit={handleSubmit}>
-                    <div className='p-3'>
-                        <Input
-                            aria-label={t('linkUrl')}
-                            placeholder={t('linkUrl')}
-                            value={url}
-                            onChange={(event) => setUrl(event.target.value)}
-                            className='font-mono'
-                            autoFocus
-                        />
-                    </div>
-                    <div className='flex justify-end gap-2 border-t border-border p-2'>
-                        {isActive && (
-                            <Button type='button' variant='ghost' size='sm' onClick={handleRemove}>
-                                {t('linkRemove')}
-                            </Button>
-                        )}
-                        <Button type='submit' size='sm'>
-                            {t('linkInsert')}
-                        </Button>
-                    </div>
-                </form>
-            </PopoverContent>
-        </Popover>
+        <RichTextUrlPopover
+            isPinned
+            labels={{
+                trigger: t('mail.editor.link'),
+                title: t('mail.editor.link'),
+                field: t('mail.editor.linkUrl'),
+                placeholder: 'https://',
+                invalid: t('mail.editor.linkInvalid'),
+                cancel: t('ui.cancel'),
+                apply: t('mail.editor.linkInsert'),
+            }}
+            icon={<Link2 aria-hidden='true' />}
+            initialUrl={linkUrl ?? ''}
+            isActive={linkUrl !== null}
+            isValidUrl={isSafeLinkUrl}
+            onApply={handleApply}
+        />
     )
 }

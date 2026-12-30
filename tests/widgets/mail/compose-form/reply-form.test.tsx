@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, mock } from 'bun:test'
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createComposeWrapper } from '@tests/support/mail/compose-wrapper'
@@ -35,13 +35,12 @@ const createFile = (name: string, size: number) => Object.defineProperty(new Fil
 
 const selectFiles = (container: HTMLElement, files: File[]) => act(async () => fireEvent.change(getAttachmentInput(container), { target: { files } }))
 
-const insertLinkWithEnter = async ({ findByRole, findByPlaceholderText }: ReturnType<typeof render>) => {
+const insertLinkWithEnter = async ({ findByRole }: ReturnType<typeof render>) => {
     fireEvent.click(await findByRole('button', { name: 'Link' }))
-    const urlInput = await findByPlaceholderText('Enter URL')
+    const urlInput = await findByRole('textbox', { name: 'Link address' })
     fireEvent.change(urlInput, { target: { value: 'https://example.com' } })
-    const linkForm = urlInput.closest('form')
-    if (!linkForm) throw new Error('The link form is missing')
-    fireEvent.submit(linkForm)
+    fireEvent.keyDown(urlInput, { key: 'Enter' })
+    await waitFor(() => expect(document.querySelector('.tiptap-editor a')?.getAttribute('href')).toBe('https://example.com'))
 }
 
 beforeEach(() => {

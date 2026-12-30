@@ -75,6 +75,7 @@
 - 작성 창은 좁은 화면에서도 `Drawer` 가 아니라 전체 화면 `Dialog` 다. 끌다가 닫혀 쓰던 글을 잃지 않게 한다.
 - 답장을 쓰다가 브라우저의 뒤로 가기로 떠나면 답장을 숨긴 채 남긴다. 그 메일로 돌아오면 이어서 쓴다. 다른 메일을 직접 고르거나 답장을 새로 열면 버린다.
 - 날짜와 시각은 다른 사이트와 같은 `Timestamp`, 오류는 `LoadError`(메일의 문구를 넣은 `MailLoadError`), 확인 창은 `ConfirmDialog`, 계정 메뉴는 `AccountMenu`, 환경 설정의 줄은 `SettingsRow` 다. 답장의 머리말에 넣는 날짜만 `formatDateTime` 으로 언어를 따른다. 메일을 받는 사람이 읽는 글이기 때문이다. [바꾸기 전과 후](../images/2026-12-30-mail-shared-parts.png)
+- 막대의 칸은 `BarIconButton`, 폴더 서랍은 `BarSheet`, 받은 그림은 `ImageViewer`, 편집기의 도구 줄과 링크 창은 다른 편집기와 같은 `EditorToolbar`, `RichTextUrlPopover` 다. 편집기 본체와 글자색은 보내는 HTML 이 달라지지 않게 메일에 둔다. [바꾸기 전과 후](../images/2026-12-30-mail-bar-buttons.png)
 - 작성 폼은 react-hook-form 을 쓰지 않는다. 자동 저장이 값의 변화를 직접 듣는다.
 - 글자색 15개와 인용의 색은 보내는 메일에 들어가는 값이라 토큰이 아니라 색 코드로 둔다.
 - 본문의 글자색은 메일이 칠한 배경의 밝기에 맞춘다. 어두운 테마에서 밝은 배경 위의 글자가 사라지지 않게 한다. 배경이 그림뿐인 곳은 가리지 못한다.

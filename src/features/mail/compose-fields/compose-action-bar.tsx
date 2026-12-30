@@ -4,7 +4,7 @@ import { Paperclip } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useRef, type FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
+import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
 
 export type ComposeActionBarProps = {
@@ -26,20 +26,9 @@ export const ComposeActionBar: FC<ComposeActionBarProps> = ({ submitLabel, isSub
             <span aria-live='polite' className='flex min-w-0 flex-1 items-center ps-4 text-2xs text-muted-foreground'>
                 <span className='truncate'>{statusLabel}</span>
             </span>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button
-                        type='button'
-                        variant='ghost'
-                        size='bar-icon'
-                        aria-label={t('mail.addAttachment')}
-                        className='border-s border-border'
-                        onClick={handleAttachmentClick}>
-                        <Paperclip aria-hidden='true' />
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>{t('mail.addAttachment')}</TooltipContent>
-            </Tooltip>
+            <BarIconButton label={t('mail.addAttachment')} onClick={handleAttachmentClick}>
+                <Paperclip aria-hidden='true' />
+            </BarIconButton>
             <FilePickerInput ref={attachmentInputRef} multiple onSelect={onAttachmentSelect} />
             {onCancel && (
                 <Button type='button' variant='ghost' size='bar' className='border-s border-border' onClick={onCancel}>

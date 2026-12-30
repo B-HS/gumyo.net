@@ -1,11 +1,8 @@
 'use client'
 
-import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC, ReactNode } from 'react'
-import { Button } from '@sharpening/core/components/button'
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@sharpening/core/components/sheet'
-import { ScrollFrame } from '@shared/ui/scroll-frame.client'
+import { BarSheet } from '@shared/ui/bar-sheet'
 
 type SidebarSheetProps = {
     open: boolean
@@ -18,27 +15,16 @@ export const SidebarSheet: FC<SidebarSheetProps> = ({ open, onOpenChange, footer
     const t = useTranslations()
 
     return (
-        <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent
-                side='left'
-                hasCloseButton={false}
-                className='w-72 border-sidebar-border bg-sidebar p-0 pt-[env(safe-area-inset-top)] text-sidebar-foreground lg:hidden'>
-                <SheetHeader className='h-sub-bar shrink-0 flex-row items-center justify-between gap-2 border-b border-sidebar-border py-0 ps-3 pe-0'>
-                    <SheetTitle className='min-w-0 truncate leading-normal'>{t('mail.accounts')}</SheetTitle>
-                    <SheetDescription className='sr-only'>{t('mail.sidebarDescription')}</SheetDescription>
-                    <SheetClose asChild>
-                        <Button variant='ghost' size='bar-icon' aria-label={t('ui.close')} className='border-s border-sidebar-border'>
-                            <X aria-hidden='true' />
-                        </Button>
-                    </SheetClose>
-                </SheetHeader>
-                <ScrollFrame className='flex-1'>
-                    <nav aria-label={t('mail.accounts')}>{children}</nav>
-                </ScrollFrame>
-                <div className='shrink-0 border-t border-sidebar-border pb-[env(safe-area-inset-bottom)]'>
-                    <div className='flex h-sub-bar items-stretch'>{footer}</div>
-                </div>
-            </SheetContent>
-        </Sheet>
+        <BarSheet
+            isOpen={open}
+            size='menu'
+            title={t('mail.accounts')}
+            description={t('mail.sidebarDescription')}
+            closeLabel={t('ui.close')}
+            footer={footer}
+            contentClassName='pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] lg:hidden'
+            onOpenChange={onOpenChange}>
+            <nav aria-label={t('mail.accounts')}>{children}</nav>
+        </BarSheet>
     )
 }
