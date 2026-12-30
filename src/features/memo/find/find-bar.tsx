@@ -68,7 +68,7 @@ export const FindBar: FC<FindBarProps> = ({ editor, onClose }) => {
     }, [editor])
 
     return (
-        <div role='search' aria-label={t('find.open')} data-slot='find-bar' onKeyDown={handleKeyDown} className='shrink-0 bg-card print:hidden'>
+        <div role='search' aria-label={t('find.open')} data-slot='find-bar' onKeyDown={handleKeyDown} className='shrink-0 bg-card max-md:sticky max-md:top-sub-bar max-md:z-20 print:hidden'>
             <div className='flex h-9 items-stretch border-b border-border'>
                 <label className='relative flex min-w-0 flex-1 items-stretch'>
                     <Search

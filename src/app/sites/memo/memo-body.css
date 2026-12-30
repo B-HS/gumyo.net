@@ -275,8 +275,8 @@
     }
 
     .memo-body .is-chosen {
-        background: color-mix(in oklab, var(--sp-signal) 14%, transparent);
-        box-shadow: 0 0 0 2px color-mix(in oklab, var(--sp-signal) 14%, transparent);
+        background: color-mix(in oklab, var(--sp-foreground) 10%, transparent);
+        box-shadow: 0 0 0 2px color-mix(in oklab, var(--sp-foreground) 10%, transparent);
     }
 
     .memo-body .memo-match {
