@@ -7,6 +7,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isDatabase, type MemoFolderRow, resolveTreeKey } from '@entities/memo/page/page-tree'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { DraggedRow } from '@features/memo/folder-tree/dragged-row'
 
 type FolderTreeProps = {
     label: string
@@ -17,6 +18,8 @@ type FolderTreeProps = {
     getHref: (folder: MemoPage) => string
     /** Puts the menu of a folder around its row. */
     renderMenu: (folder: MemoPage, row: ReactElement) => ReactNode
+    /** Whether the mouse can take a folder to another place. */
+    canMove: (folder: MemoPage) => boolean
     onToggle: (folderId: string) => void
 }
 
@@ -30,7 +33,7 @@ const getPlaceIcon = (page: MemoPage, isExpanded: boolean) => {
 }
 
 /** Folders and databases as rows of the sidebar. One of them takes the Tab key, and the arrow keys go on from there. */
-export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedId, getName, getHref, renderMenu, onToggle }) => {
+export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedId, getName, getHref, renderMenu, canMove, onToggle }) => {
     const linkRefs = useRef(new Map<string, HTMLAnchorElement>())
     const [focusedId, setFocusedId] = useState<string | null>(null)
 
@@ -59,7 +62,7 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
                 const PlaceIcon = getPlaceIcon(folder, isExpanded)
 
                 return (
-                    <div key={folder.id} role='none' className='flex flex-col'>
+                    <DraggedRow key={folder.id} folder={folder} isFixed={!canMove(folder)}>
                         {renderMenu(
                             folder,
                             <SidebarNavItem
@@ -97,6 +100,7 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
                                     }}
                                     href={getHref(folder)}
                                     role='treeitem'
+                                    draggable={false}
                                     aria-level={depth + 1}
                                     aria-posinset={position}
                                     aria-setsize={siblingCount}
@@ -109,7 +113,7 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
                                 </MemoLink>
                             </SidebarNavItem>,
                         )}
-                    </div>
+                    </DraggedRow>
                 )
             })}
         </div>

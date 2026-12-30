@@ -16,10 +16,14 @@ import { LoadError } from '@shared/ui/load-error'
 import { PasswordInput } from '@shared/ui/password-input'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
 
-type UnlockFormProps = { encryption: MemoEncryption }
+type UnlockFormProps = {
+    encryption: MemoEncryption
+    /** Runs once the memo is open. */
+    onOpen?: () => void
+}
 
 /** Stands in the place of a locked text. The password, or the recovery key, opens all locked memos of this tab. */
-export const UnlockForm: FC<UnlockFormProps> = ({ encryption: { keyId } }) => {
+export const UnlockForm: FC<UnlockFormProps> = ({ encryption: { keyId }, onOpen }) => {
     const id = useId()
     const [secret, setSecret] = useState('')
     const [error, setError] = useState<string>()
@@ -63,7 +67,10 @@ export const UnlockForm: FC<UnlockFormProps> = ({ encryption: { keyId } }) => {
         const isOpen = await (isRecovery ? vault.recover(secret) : vault.open(secret))
         setIsPending(false)
         if (!getState().vault.openIds.has(keyId)) setError(findError(isOpen))
-        else if (isRecovery) toast(t('lock.recovered'))
+        else {
+            if (isRecovery) toast(t('lock.recovered'))
+            onOpen?.()
+        }
     }
 
     const fieldProps = {
