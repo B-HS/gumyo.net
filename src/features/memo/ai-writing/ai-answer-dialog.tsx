@@ -2,7 +2,7 @@
 
 import { Copy, RotateCcw, Square } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { type FC, useEffect, useEffectEvent, useId } from 'react'
+import { type FC, type ReactNode, useEffect, useEffectEvent, useId } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import { Spinner } from '@sharpening/core/components/spinner'
@@ -26,7 +26,9 @@ type AiAnswerDialogProps = {
     description: string
     messages: AiChatMessage[]
     /** What can be done with the answer. The last one is the main one. */
-    actions: readonly { key: string; label: string; onSelect: (text: string) => void }[]
+    actions: (text: string) => readonly { key: string; label: string; isDisabled?: boolean; onSelect: () => void }[]
+    /** Shows a finished answer in another way than as a text. */
+    renderText?: (text: string) => ReactNode
     onOpenChange: (isOpen: boolean) => void
 }
 
@@ -36,7 +38,7 @@ const MARKDOWN_CLASS = [
 ].join(' ')
 
 /** Asks as soon as it opens and shows the answer, which goes into the text only when the user says so. */
-export const AiAnswerDialog: FC<AiAnswerDialogProps> = ({ title, description, messages, actions, onOpenChange }) => {
+export const AiAnswerDialog: FC<AiAnswerDialogProps> = ({ title, description, messages, actions, renderText, onOpenChange }) => {
     const id = useId()
 
     const t = useTranslations('memo')
@@ -77,12 +79,13 @@ export const AiAnswerDialog: FC<AiAnswerDialogProps> = ({ title, description, me
             return (
                 <LoadError title={t('askFailedTitle')} description={getError(error)} retryLabel={t('askAgain')} isActionFitted onRetry={handleAsk} />
             )
-        if (text === '')
+        if (text === '' || (isWriting && renderText !== undefined))
             return (
                 <LoadingRegion label={t('askWriting')} className='grid min-h-36 place-items-center'>
                     <Spinner aria-hidden='true' />
                 </LoadingRegion>
             )
+        if (renderText !== undefined) return renderText(text)
         return (
             <AiChatMarkdown
                 content={stripMarkdownImages(text)}
@@ -127,22 +130,25 @@ export const AiAnswerDialog: FC<AiAnswerDialogProps> = ({ title, description, me
                             <Button type='button' size='icon-sm' variant='ghost' aria-label={t('aiWriteAgain')} onClick={handleAsk}>
                                 <RotateCcw aria-hidden='true' />
                             </Button>
-                            <Button
-                                type='button'
-                                size='icon-sm'
-                                variant='ghost'
-                                aria-label={t('askCopy')}
-                                onClick={() => void copyText(text, { success: t('askCopied'), error: t('askCopyFailed') })}>
-                                <Copy aria-hidden='true' />
-                            </Button>
-                            {actions.map(({ key, label, onSelect }, index) => (
+                            {renderText === undefined ? (
+                                <Button
+                                    type='button'
+                                    size='icon-sm'
+                                    variant='ghost'
+                                    aria-label={t('askCopy')}
+                                    onClick={() => void copyText(text, { success: t('askCopied'), error: t('askCopyFailed') })}>
+                                    <Copy aria-hidden='true' />
+                                </Button>
+                            ) : null}
+                            {actions(text).map(({ key, label, isDisabled, onSelect }, index, all) => (
                                 <Button
                                     key={key}
                                     type='button'
                                     size='sm'
-                                    variant={index === actions.length - 1 ? 'default' : 'outline'}
+                                    disabled={isDisabled}
+                                    variant={index === all.length - 1 ? 'default' : 'outline'}
                                     onClick={() => {
-                                        onSelect(text)
+                                        onSelect()
                                         onOpenChange(false)
                                     }}>
                                     {label}

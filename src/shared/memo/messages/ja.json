@@ -190,7 +190,8 @@
             "inlineMath": "行内の数式",
             "embed": "埋め込み",
             "map": "地図",
-            "graph": "グラフ"
+            "graph": "グラフ",
+            "ai": "AIで書く"
         },
         "blockStyle": "文字のスタイル",
         "blockUnsupported": "まだ表示できない内容です",
@@ -2908,6 +2909,44 @@
                 "larger": "特大"
             },
             "gallery": "ギャラリーで見る"
+        },
+        "aiWrite": {
+            "title": "AIで書く",
+            "chosen": "選んだ文章",
+            "whole": "メモ全体",
+            "chosenCount": "選んだ文章（{count, number}文字）をAIに送ります。",
+            "wholeCount": "メモ全体（{count, number}文字）をAIに送ります。文章を選んでから開くとその部分だけを送ります。",
+            "empty": "何を書くかを入力すると下書きを作ります。",
+            "instruction": "AIへの指示",
+            "placeholder": "この文章をどうするか入力してください",
+            "draftPlaceholder": "例: 1月の旅行の持ち物リスト",
+            "submit": "書く",
+            "tasks": "文章でできること",
+            "replace": "置き換える",
+            "insert": "本文に入れる",
+            "insertBelow": "下に入れる",
+            "moved": "その間に文章が変わったため、下に入れました。",
+            "lockedTitle": "ロックされたメモです",
+            "lockedDescription": "ロックしたメモの文章はAIに送りません。",
+            "suggest": "修正の提案を受ける",
+            "suggestDescription": "直すべき行を探し、メモに提案として残します。承認するまで文章は変わりません。",
+            "nothingToFix": "直すところは見つかりませんでした。",
+            "leaveSuggestions": "{count}件の提案を残す",
+            "suggested": "{count}件の提案をメモに残しました。",
+            "task": {
+                "improve": "読みやすくする",
+                "proofread": "誤字と文法を直す",
+                "shorten": "短くする",
+                "lengthen": "長くする",
+                "polite": "丁寧に",
+                "casual": "くだけた感じに",
+                "summarize": "要約",
+                "todos": "やることを抜き出す",
+                "korean": "韓国語に翻訳",
+                "english": "英語に翻訳",
+                "japanese": "日本語に翻訳",
+                "continue": "続きを書く"
+            }
         }
     }
 }

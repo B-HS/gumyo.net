@@ -190,7 +190,8 @@
             "inlineMath": "Inline equation",
             "embed": "Embed",
             "map": "Map",
-            "graph": "Graph"
+            "graph": "Graph",
+            "ai": "Write with AI"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -2908,6 +2909,44 @@
                 "larger": "Larger"
             },
             "gallery": "View as gallery"
+        },
+        "aiWrite": {
+            "title": "Write with AI",
+            "chosen": "The chosen text",
+            "whole": "The whole memo",
+            "chosenCount": "The chosen text goes to the AI ({count, number} characters).",
+            "wholeCount": "The whole memo goes to the AI ({count, number} characters). Choose some text first to send only that.",
+            "empty": "Say what to write to get a draft.",
+            "instruction": "What to tell the AI",
+            "placeholder": "Say what to do with this text",
+            "draftPlaceholder": "For example: a packing list for a trip in January",
+            "submit": "Write",
+            "tasks": "What to do with the text",
+            "replace": "Replace",
+            "insert": "Insert",
+            "insertBelow": "Insert below",
+            "moved": "The text has changed meanwhile, so the answer was inserted below.",
+            "lockedTitle": "This memo is locked",
+            "lockedDescription": "The text of a locked memo is never sent to an AI.",
+            "suggest": "Suggest corrections",
+            "suggestDescription": "Finds lines to correct and leaves suggestions in the memo. The text stays as it is until you accept them.",
+            "nothingToFix": "Nothing to correct was found.",
+            "leaveSuggestions": "{count, plural, one {Leave # suggestion} other {Leave # suggestions}}",
+            "suggested": "{count, plural, one {# suggestion is} other {# suggestions are}} in the memo.",
+            "task": {
+                "improve": "Improve",
+                "proofread": "Fix spelling and grammar",
+                "shorten": "Make shorter",
+                "lengthen": "Make longer",
+                "polite": "More formal",
+                "casual": "More casual",
+                "summarize": "Summarize",
+                "todos": "Find to-dos",
+                "korean": "Translate into Korean",
+                "english": "Translate into English",
+                "japanese": "Translate into Japanese",
+                "continue": "Continue writing"
+            }
         }
     }
 }
