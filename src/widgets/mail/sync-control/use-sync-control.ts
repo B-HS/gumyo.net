@@ -3,11 +3,11 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { isMailboxSessionExpired } from '@entities/mailbox/mailbox-request'
 import { useSyncMailbox } from '@entities/mailbox/mailbox-sync.query'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { useMailboxBackgroundSync } from '@entities/mailbox/use-mailbox-background-sync'
 import { useMailboxHistoricalSync } from '@entities/mailbox/use-mailbox-historical-sync'
+import { isSessionEnded } from '@shared/api/api-error'
 import { useSyncFailureToast } from '@widgets/mail/sync-control/use-sync-failure-toast'
 
 type SyncControlOptions = {
@@ -68,7 +68,7 @@ export const useSyncControl = ({ accounts, selectedAccountId }: SyncControlOptio
             ({ id, isActive, lastSyncAt }) => isActive && lastSyncAt !== null && !newMessageSyncIdsRef.current.has(id) && !historicalSyncIds.has(id),
         )
         const results = await Promise.allSettled(targets.map(({ id }) => syncNewMessages(id)))
-        const errors = results.flatMap((result) => (result.status === 'rejected' && !isMailboxSessionExpired(result.reason) ? [result.reason] : []))
+        const errors = results.flatMap((result) => (result.status === 'rejected' && !isSessionEnded(result.reason) ? [result.reason] : []))
         const addedCount = results.reduce((total, result) => (result.status === 'fulfilled' ? total + result.value.added : total), 0)
 
         if (errors.length > 0) showSyncFailure(t('mail.syncFailedCount', { count: errors.length }), errors)
