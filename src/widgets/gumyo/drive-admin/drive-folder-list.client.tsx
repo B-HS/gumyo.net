@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Folder } from 'lucide-react'
 import Link from 'next/link'
 import type { FC } from 'react'
@@ -12,7 +11,7 @@ import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { formatCount } from '@shared/ui/format-count'
@@ -41,22 +40,13 @@ const NUMBER_CLASS_NAME = 'font-mono text-2xs whitespace-nowrap tabular-nums'
 const getPathText = ({ name, path }: AdminDriveFolder) => (path.length === 0 ? name : path.map((folder) => folder.name).join(PATH_SEPARATOR))
 
 export const DriveFolderList: FC<DriveFolderListProps> = ({ query, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...adminDriveFolderListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(DRIVE_FOLDER_LIST_PATH, query, { page }),
-    })
+    const address = { pathname: DRIVE_FOLDER_LIST_PATH, query }
+    const { firstRow, footer, table } = useConsoleList(adminDriveFolderListQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
-
-    const address = { pathname: DRIVE_FOLDER_LIST_PATH, query }
 
     const columns: readonly ResourceTableColumn<AdminDriveFolder>[] = [
         {
@@ -115,18 +105,14 @@ export const DriveFolderList: FC<DriveFolderListProps> = ({ query, canListUsers,
                     <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             <ResourceTable
-                {...address}
+                {...table}
                 label='폴더 목록'
                 columns={columns}
-                rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ id }) => id}
                 getRowName={getPathText}
                 empty={{ title: '폴더가 없습니다', icon: <Folder /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
             />
         </ConsolePage>
     )

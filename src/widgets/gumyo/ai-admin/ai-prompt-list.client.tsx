@@ -1,6 +1,5 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
 import { TextQuote } from 'lucide-react'
 import type { FC } from 'react'
 import type { z } from 'zod'
@@ -15,8 +14,8 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { ACTIVITY_LABEL, ACTIVITY_OPTIONS } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
 import { useUserCondition } from '@widgets/gumyo/user-filter/use-user-condition'
 import { UserFilter } from '@widgets/gumyo/user-filter/user-filter.client'
@@ -38,19 +37,13 @@ const getConditions = ({ stage, featureKey, isActive }: AiPromptListProps['query
 ]
 
 export const AiPromptList: FC<AiPromptListProps> = ({ query, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery(aiPromptListQueryOptions(query))
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(aiPromptListQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
-
-    const address = { pathname: PATHNAME, query }
 
     const columns: readonly ResourceTableColumn<AiPrompt>[] = [
         {
@@ -104,18 +97,14 @@ export const AiPromptList: FC<AiPromptListProps> = ({ query, canListUsers, canOp
                     <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             <ResourceTable
-                {...address}
+                {...table}
                 label='AI 프롬프트 목록'
                 columns={columns}
-                rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ id }) => id.toString()}
                 getRowName={({ name }) => name}
                 empty={{ title: 'AI 프롬프트가 없습니다', icon: <TextQuote /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
             />
         </ConsolePage>
     )

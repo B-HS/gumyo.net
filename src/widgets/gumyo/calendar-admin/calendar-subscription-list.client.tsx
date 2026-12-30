@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CalendarSync } from 'lucide-react'
 import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -15,8 +14,8 @@ import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { isNotFoundError } from '@shared/api/api-error'
 import { ACTIVITY_LABEL, ACTIVITY_OPTIONS } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { Timestamp } from '@shared/ui/timestamp'
 import { type CalendarSubscriptionListAddress, toCalendarListQuery } from '@widgets/gumyo/calendar-admin/calendar-list-query'
@@ -81,18 +80,10 @@ export const CalendarSubscriptionList: FC<CalendarSubscriptionListProps> = ({ qu
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
 
     const { contentRef, returnFocusToRow } = useRowFocusReturn()
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...adminCalendarSubscriptionsQueryOptions(toCalendarListQuery(query)),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { footer, refetch, table } = useConsoleList(adminCalendarSubscriptionsQueryOptions(toCalendarListQuery(query)), address)
     const { mutateAsync: setActive } = useSetCalendarSubscriptionActive()
 
-    const address = { pathname: PATHNAME, query }
     const conditions = query.isActive === undefined ? [] : [{ name: '사용 여부', value: getActiveLabel(query.isActive), params: ['isActive'] }]
     const targetText = getSwitchText(target?.isActive ?? true)
 
@@ -151,20 +142,16 @@ export const CalendarSubscriptionList: FC<CalendarSubscriptionListProps> = ({ qu
                         <ListToggleGroup {...address} label='사용 여부' param='isActive' allLabel='전체' options={ACTIVITY_OPTIONS} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='구독 목록'
                         columns={[{ ...createOwnerColumn(canOpenUsers), isPriority: true }, ...COLUMNS, ...(canWrite ? [switchColumn] : [])]}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id}
                         getRowName={getOwnerName}
                         defaultSort={DEFAULT_SORT}
                         empty={{ title: '구독이 없습니다', icon: <CalendarSync /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                     />
                 </div>
             </ConsolePage>

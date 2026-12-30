@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { FC } from 'react'
 import { adminMailSyncLogListQueryOptions, mailSyncSessionListQueryOptions } from '@entities/gumyo/mail-sync/mail-sync.query'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
@@ -10,8 +9,8 @@ import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { MAIL_SYNC_LOG_STATUS_LABEL, MAIL_SYNC_TYPE_LABEL } from '@features/gumyo/mail-account/mail-sync-label.constant'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
 import { MailSyncLogTable } from '@widgets/gumyo/mail-sync/mail-sync-log-table.client'
 import { ADMIN_MAIL_ACCOUNT_PATH, ADMIN_MAIL_SYNC_PATH, type AdminMailSyncAddress, SESSION_VIEW } from '@widgets/gumyo/mail-sync/mail-sync-query'
@@ -52,33 +51,19 @@ export const AdminMailSync: FC<AdminMailSyncProps> = ({ address, canListUsers, c
     const { view, conditions } = address
     const isSessionView = view === SESSION_VIEW
 
-    const logs = useQuery({
-        ...adminMailSyncLogListQueryOptions(isSessionView ? {} : address.conditions),
-        enabled: !isSessionView,
-        placeholderData: keepPreviousData,
-    })
-    const sessions = useQuery({
-        ...mailSyncSessionListQueryOptions(isSessionView ? address.conditions : {}),
-        enabled: isSessionView,
-        placeholderData: keepPreviousData,
-    })
-    const { data, isError, isPlaceholderData, refetch } = isSessionView ? sessions : logs
     const query = { view, ...conditions }
-    const isPastEnd = useLastPage({
-        page: conditions.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(ADMIN_MAIL_SYNC_PATH, query, { page }),
-    })
+    const list = { pathname: ADMIN_MAIL_SYNC_PATH, query }
+    const logs = useConsoleList({ ...adminMailSyncLogListQueryOptions(isSessionView ? {} : address.conditions), enabled: !isSessionView }, list)
+    const sessions = useConsoleList({ ...mailSyncSessionListQueryOptions(isSessionView ? address.conditions : {}), enabled: isSessionView }, list)
+    const { firstRow, footer } = isSessionView ? sessions : logs
     const userCondition = useUserCondition({
         userId: conditions.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
     const accountCondition = useAccountCondition(conditions.accountId)
 
     const { from, to } = conditions
-    const list = { pathname: ADMIN_MAIL_SYNC_PATH, query }
-    const table = { ...list, hasFailed: isError, isRefreshing: isPlaceholderData, onRetry: () => refetch() }
 
     return (
         <ConsolePage
@@ -120,11 +105,11 @@ export const AdminMailSync: FC<AdminMailSyncProps> = ({ address, canListUsers, c
                     <ListDateRange {...list} label='기간' />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...list} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             {isSessionView ? (
-                <MailSyncSessionTable {...table} rows={isPastEnd ? undefined : sessions.data?.data} />
+                <MailSyncSessionTable {...sessions.table} />
             ) : (
-                <MailSyncLogTable {...table} accountPath={ADMIN_MAIL_ACCOUNT_PATH} rows={isPastEnd ? undefined : logs.data?.data} />
+                <MailSyncLogTable {...logs.table} accountPath={ADMIN_MAIL_ACCOUNT_PATH} />
             )}
         </ConsolePage>
     )

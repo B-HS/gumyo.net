@@ -1,6 +1,6 @@
 'use client'
 
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
 import Link from 'next/link'
 import { type FC, useState } from 'react'
@@ -21,8 +21,8 @@ import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { isNotFoundError } from '@shared/api/api-error'
 import { ACTIVITY_LABEL, ACTIVITY_OPTIONS } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createDetailHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -63,24 +63,18 @@ export const AdminMailAccountList: FC<AdminMailAccountListProps> = ({ query, can
 
     const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const queryClient = useQueryClient()
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...adminMailAccountListQueryOptions(query),
-        placeholderData: keepPreviousData,
-        refetchInterval: ({ state }) => getPollingInterval(state.data?.data),
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(
+        { ...adminMailAccountListQueryOptions(query), refetchInterval: ({ state }) => getPollingInterval(state.data?.data) },
+        address,
+    )
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
     const { mutateAsync: setActivity } = useSetMailAccountActivity()
 
-    const address = { pathname: PATHNAME, query }
     const listSearch = createListSearch(query)
 
     const handleAskDisable = (account: AdminMailAccount) => {
@@ -178,19 +172,15 @@ export const AdminMailAccountList: FC<AdminMailAccountListProps> = ({ query, can
                         <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='메일 계정 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={({ email }) => email}
                         empty={{ title: '메일 계정이 없습니다', icon: <Mail /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                     />
                 </div>
             </ConsolePage>
