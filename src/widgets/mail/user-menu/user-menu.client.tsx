@@ -22,7 +22,7 @@ import { useSignOut } from '@entities/auth/use-sign-out'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { Link } from '@shared/mail/i18n/navigation'
 import { endSession } from '@shared/mail/lib/end-session'
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/mail/ui/dropdown-menu-sub'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
 
 const THEME_OPTIONS = ['light', 'dark', 'system'] as const
 

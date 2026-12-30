@@ -4,22 +4,14 @@ import { ChevronRight } from 'lucide-react'
 import { DropdownMenu as RadixDropdownMenu } from 'radix-ui'
 import type { ComponentProps, FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
-
-const DROPDOWN_MENU_SUB_COLLISION_PADDING_PX = 8
-const DROPDOWN_MENU_SUB_ALIGN_OFFSET_PX = -5
+import { SUBMENU_ALIGN_OFFSET_PX, SUBMENU_COLLISION_PADDING_PX, SUBMENU_CONTENT_CLASS, SUBMENU_TRIGGER_CLASS } from '@shared/ui/submenu.constant'
 
 export const DropdownMenuSub: FC<ComponentProps<typeof RadixDropdownMenu.Sub>> = (props) => (
     <RadixDropdownMenu.Sub data-slot='dropdown-menu-sub' {...props} />
 )
 
 export const DropdownMenuSubTrigger: FC<ComponentProps<typeof RadixDropdownMenu.SubTrigger>> = ({ className, children, ...props }) => (
-    <RadixDropdownMenu.SubTrigger
-        data-slot='dropdown-menu-sub-trigger'
-        className={cn(
-            'relative flex h-7 cursor-default items-center gap-2 rounded-[var(--sp-radius-control)] px-2 text-xs leading-none outline-none select-none focus:bg-muted focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[state=open]:bg-muted data-[state=open]:text-foreground [&_svg]:block [&_svg]:size-3.5 [&_svg]:shrink-0',
-            className,
-        )}
-        {...props}>
+    <RadixDropdownMenu.SubTrigger data-slot='dropdown-menu-sub-trigger' className={cn(SUBMENU_TRIGGER_CLASS, className)} {...props}>
         {children}
         <ChevronRight aria-hidden='true' className='ms-auto rtl:rotate-180' />
     </RadixDropdownMenu.SubTrigger>
@@ -27,8 +19,8 @@ export const DropdownMenuSubTrigger: FC<ComponentProps<typeof RadixDropdownMenu.
 
 export const DropdownMenuSubContent: FC<ComponentProps<typeof RadixDropdownMenu.SubContent>> = ({
     className,
-    alignOffset = DROPDOWN_MENU_SUB_ALIGN_OFFSET_PX,
-    collisionPadding = DROPDOWN_MENU_SUB_COLLISION_PADDING_PX,
+    alignOffset = SUBMENU_ALIGN_OFFSET_PX,
+    collisionPadding = SUBMENU_COLLISION_PADDING_PX,
     ...props
 }) => (
     <RadixDropdownMenu.Portal data-slot='dropdown-menu-sub-portal'>
@@ -37,7 +29,8 @@ export const DropdownMenuSubContent: FC<ComponentProps<typeof RadixDropdownMenu.
             alignOffset={alignOffset}
             collisionPadding={collisionPadding}
             className={cn(
-                'z-50 max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(11rem,var(--radix-dropdown-menu-content-available-width))] rounded-none border border-border bg-popover p-1 text-xs text-popover-foreground shadow-lg outline-none data-[state=closed]:animate-sp-overlay-out data-[state=open]:animate-sp-overlay-in',
+                SUBMENU_CONTENT_CLASS,
+                'max-w-(--radix-dropdown-menu-content-available-width) min-w-[min(11rem,var(--radix-dropdown-menu-content-available-width))]',
                 className,
             )}
             {...props}

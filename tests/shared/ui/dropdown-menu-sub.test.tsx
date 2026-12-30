@@ -1,7 +1,7 @@
 import { describe, it, expect, mock } from 'bun:test'
 import { render, fireEvent, waitFor } from '@testing-library/react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/mail/ui/dropdown-menu-sub'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
 
 const openMenu = (trigger: HTMLElement) => {
     fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false })

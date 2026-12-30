@@ -217,6 +217,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/constants/event-color.ts` | 일정 색 목록과 해석 |
 | `src/shared/constants/file-size.ts` | 바이트 단위 상수 |
 | `src/shared/constants/http-status.ts` | HTTP 상태 상수 |
+| `src/shared/constants/korean-theme-labels.ts` | 한국어만 쓰는 사이트의 테마 단추 문구 |
 | `src/shared/constants/media-query.ts` | 화면 폭과 포인터 질의 |
 | `src/shared/constants/prose-class-name.ts` | 본문 글 클래스 |
 | `src/shared/constants/remote-image-hosts.ts` | 이미지 허용 호스트 가운데 상수로 두는 것 |
@@ -251,6 +252,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/i18n/sharpening-labels.ts` | Sharpening 컴포넌트의 언어별 문구 |
 | `src/shared/i18n/use-set-locale.ts` | 화면 언어 변경 |
 | `src/shared/i18n/use-switch-locale.ts` | 언어 주소로 이동 |
+| `src/shared/i18n/use-theme-labels.ts` | 테마 단추의 문구 |
 | `src/shared/lib/commit-focused-input.ts` | 단축키로 저장하기 전에 입력 중인 값을 확정하기 |
 | `src/shared/lib/content-permission.ts` | 작성자와 관리자 권한 판정 |
 | `src/shared/lib/copy-text.ts` | 클립보드 복사 |
@@ -341,6 +343,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/ui/page-nav-item.client.tsx` | 쪽 이동 막대의 칸. 링크가 없어질 때 초점을 넘긴다 |
 | `src/shared/ui/prevent-composing-enter.ts` | 한글을 조합하는 중의 Enter 가 폼을 제출하지 않게 막기 |
 | `src/shared/ui/request-leave.ts` | 링크 없이 화면을 떠나는 동작 전에 저장하지 않은 입력을 묻기 |
+| `src/shared/ui/submenu.constant.ts` | 하위 메뉴의 클래스와 자리 |
 | `src/shared/ui/theme-mode.constant.ts` | 테마 세 단계의 순서 |
 | `src/shared/ui/use-focus-handoff.ts` | 사라지는 요소의 초점 넘기기 |
 

@@ -49,7 +49,7 @@
 
 | 자리 | 이유 |
 | --- | --- |
-| 하위 메뉴(`dropdown-submenu.tsx`) | 1.1.0 에 하위 메뉴가 없다 |
+| 하위 메뉴(`dropdown-submenu.tsx`) | 1.1.0 에 하위 메뉴가 없다. 공통 `src/shared/ui/dropdown-menu-sub.tsx` 로 만든다 |
 | 칸 크기 조절(`resizable.tsx`) | `ResizableSplit` 은 위아래로 나누지 못한다. 크기는 `'32%'` 처럼 단위를 붙인다. 숫자만 넘기면 px 로 읽는다 |
 | 배선도의 선 색 | 화면은 토큰을 섞어 쓰고, 내려받는 SVG 는 고정 색을 쓴다 |
 | 기판 미리보기의 색 | 실물의 색이다 |

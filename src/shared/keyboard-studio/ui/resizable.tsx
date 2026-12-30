@@ -1,7 +1,8 @@
 'use client'
 
 import { type FC, type ReactNode, useId } from 'react'
-import { Group, Panel, Separator } from 'react-resizable-panels'
+import { Group, Panel } from 'react-resizable-panels'
+import { ResizableHandle } from '@shared/ui/resizable-handle'
 
 type ResizablePane = { content: ReactNode; defaultSize: string; minSize: string }
 
@@ -29,11 +30,7 @@ export const Resizable: FC<ResizableProps> = ({ orientation, first, second, hand
                 className='min-h-0 min-w-0'>
                 {first.content}
             </Panel>
-            <Separator
-                data-slot='resizable-handle'
-                aria-label={handleLabel}
-                className='relative w-px shrink-0 bg-border transition-colors outline-none after:absolute after:inset-y-0 after:-inset-x-1.5 hover:bg-ring focus-visible:bg-ring aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:-inset-y-1.5'
-            />
+            <ResizableHandle aria-label={handleLabel} className='focus-visible:bg-ring' />
             <Panel
                 id={`${baseId}-second-${orientation}`}
                 data-slot='resizable-pane'

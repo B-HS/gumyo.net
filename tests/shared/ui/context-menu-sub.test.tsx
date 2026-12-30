@@ -1,7 +1,7 @@
 import { describe, it, expect, mock } from 'bun:test'
 import { render, fireEvent, waitFor } from '@testing-library/react'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '@sharpening/core/components/context-menu'
-import { ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from '@shared/mail/ui/context-menu-sub'
+import { ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from '@shared/ui/context-menu-sub'
 
 const openContextMenu = (target: Element) => {
     fireEvent.pointerDown(target, { button: 2, ctrlKey: false })
