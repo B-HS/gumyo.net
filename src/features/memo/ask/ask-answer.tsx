@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { FC, MouseEvent, ReactNode } from 'react'
 import { Bubble } from '@sharpening/core/components/bubble'
 import { linkCitations, readCitation } from '@entities/memo/ask/answer-text'
-import type { AskSource } from '@entities/memo/ask/ask.schema'
+import type { AskMessage, AskSource } from '@entities/memo/ask/ask.schema'
 import { AiChatMarkdown } from '@features/ai-chat/ai-chat-markdown'
 import { stripMarkdownImages } from '@features/ai-chat/strip-markdown-images'
 import { SourceList } from '@features/memo/ask/source-list'
@@ -15,8 +15,8 @@ import { BusyButton } from '@shared/ui/busy-button'
 type AskAnswerProps = {
     content: string
     sources: readonly AskSource[]
-    /** The words alone were looked for. */
-    isPlain: boolean
+    usedVectors: AskMessage['usedVectors']
+    coverage: AskMessage['coverage']
     onSourceOpen: (source: AskSource) => void
     /** Left out while the answer is still being written. */
     actions?: { isBusy: boolean; onSave: () => void; onInsert?: () => void }
@@ -34,8 +34,11 @@ const MARKDOWN_CLASS = [
 const ACTION_CLASS = 'px-2 text-2xs text-muted-foreground hover:text-foreground'
 
 /** An answer below the memos that it is from. A press on a number in it opens that memo. */
-export const AskAnswer: FC<AskAnswerProps> = ({ content, sources, isPlain, onSourceOpen, actions }) => {
+export const AskAnswer: FC<AskAnswerProps> = ({ content, sources, usedVectors, coverage, onSourceOpen, actions }) => {
     const t = useTranslations('memo')
+
+    const isPlain = coverage !== 'whole' && usedVectors === false && sources.length > 0
+    const note = coverage === 'cut' ? t('askCut') : isPlain ? t('askPlain') : null
 
     const handleClick = (event: MouseEvent) => {
         const link = event.target instanceof Element ? event.target.closest('a') : null
@@ -55,7 +58,7 @@ export const AskAnswer: FC<AskAnswerProps> = ({ content, sources, isPlain, onSou
 
     return (
         <div data-slot='ask-answer' className='flex min-w-0 flex-col items-stretch gap-2'>
-            {isPlain && sources.length > 0 ? <p className='text-2xs leading-4 text-muted-foreground'>{t('askPlain')}</p> : null}
+            {note === null ? null : <p className='text-2xs leading-4 text-muted-foreground'>{note}</p>}
             {sources.length > 0 ? <SourceList sources={sources} onOpen={onSourceOpen} /> : null}
             {content === '' ? null : (
                 <div onClickCapture={handleClick} className='flex min-w-0'>

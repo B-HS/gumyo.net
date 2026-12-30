@@ -7,10 +7,10 @@ import type { MemoAccess, ReceivedInvite } from '@entities/memo/access/access.sc
 import { type AiProvider, aiProviderNameSchema, aiProviderSchema } from '@entities/ai/ai.type'
 import {
     type Ask,
+    type AskFound,
+    askFoundSchema,
     type AskMessage,
     askSchema,
-    type AskSource,
-    askSourceSchema,
     type IndexSettings,
     indexSettingsSchema,
 } from '@entities/memo/ask/ask.schema'
@@ -56,7 +56,7 @@ export type FakeVersion = MemoVersion & { content: JSONContent[] }
 export type FakeAsk = Ask & { messages: AskMessage[] }
 
 /** What the hub finds for every question, and what the model writes piece by piece. */
-export type FakeAnswer = { usedVectors: boolean; sources: readonly AskSource[]; pieces: readonly string[]; failure?: string }
+export type FakeAnswer = AskFound & { pieces: readonly string[]; failure?: string }
 
 type FakeMemoHubOptions = {
     pages: readonly MemoPage[]
@@ -114,7 +114,7 @@ const ASKED_AT = '2026-12-29T10:00:00.000Z'
 const newAskSchema = askSchema.pick({ id: true, scope: true, title: true }).partial()
 const presenceSchema = z.strictObject({ clientId: z.string(), pageId: z.string(), state: z.string().nullable() })
 const questionSchema = z.object({ content: z.string(), provider: z.string(), modelId: z.string() })
-const localAnswerSchema = z.object({ question: z.string(), content: z.string(), modelId: z.string(), sources: z.array(askSourceSchema) })
+const localAnswerSchema = z.object({ question: z.string(), content: z.string(), modelId: z.string(), ...askFoundSchema.shape })
 const connectSchema = z.object({ provider: aiProviderNameSchema, credentials: z.object({ apiKey: z.string() }) })
 const templateRowSchema = z.object({
     id: z.string(),
@@ -397,16 +397,16 @@ export const setUpFakeMemoHub = ({
 
     const streamAnswer = (ask: FakeAsk, body: unknown) => {
         const { content, provider, modelId } = questionSchema.parse(body)
-        const { usedVectors, sources, pieces, failure } = answer.value
+        const { pieces, failure, ...found } = answer.value
         const { gate } = answer
         const encoder = new TextEncoder()
         const stream = new ReadableStream<Uint8Array>({
             start: async (controller) => {
                 const send = (event: string, data: unknown) => controller.enqueue(encoder.encode(writeEvent(event, data)))
-                send('sources', { usedVectors, sources })
+                send('sources', found)
                 pieces.forEach((text) => send('delta', { text }))
                 await gate
-                if (failure === undefined) send('done', keepAnswer(ask, content, { content: pieces.join(''), sources, provider, modelId }))
+                if (failure === undefined) send('done', keepAnswer(ask, content, { content: pieces.join(''), ...found, provider, modelId }))
                 else send('error', { code: failure, message: failure })
                 controller.close()
             },
@@ -432,8 +432,14 @@ export const setUpFakeMemoHub = ({
             return streamAnswer(ask, body)
         }
         if (part === 'prompt') {
-            const { usedVectors, sources } = answer.value
-            return createDataResponse({ system: '메모로만 답한다', messages: [{ role: 'user', content: '조각과 질문' }], usedVectors, sources })
+            const { usedVectors, coverage, sources } = answer.value
+            return createDataResponse({
+                system: '메모로만 답한다',
+                messages: [{ role: 'user', content: '조각과 질문' }],
+                usedVectors,
+                coverage,
+                sources,
+            })
         }
         if (part === 'answers') {
             const { question, ...message } = localAnswerSchema.parse(body)

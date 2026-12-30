@@ -162,6 +162,34 @@ describe('질문하기', () => {
         expect([...hub.asks.values()][0]?.scope).toEqual({ pageIds: ['server'] })
     })
 
+    test('메모 하나를 얼마나 읽었는지 말하고, 지난 답에도 남긴다', async () => {
+        const hub = start('/app/ask/past', { asks: [PAST] })
+        const conversation = await findConversation()
+        expect(await conversation.findByText(/^금요일이에요/)).toBeTruthy()
+        expect(conversation.queryByText('글자로만 찾았습니다')).toBeNull()
+
+        const gate = Promise.withResolvers<void>()
+        hub.setAnswer({ ...FOUND, coverage: 'cut' }, gate.promise)
+        await ask('요약해 줘')
+        expect(await conversation.findByText('메모가 길어 일부만 읽었습니다')).toBeTruthy()
+        expect(conversation.queryByText('글자로만 찾았습니다')).toBeNull()
+        await act(async () => gate.resolve())
+        await waitFor(() => expect(conversation.getAllByRole('button', { name: '메모로 저장' })).toHaveLength(2))
+        expect(conversation.getByText('메모가 길어 일부만 읽었습니다')).toBeTruthy()
+
+        hub.setAnswer({ ...FOUND, coverage: 'whole' })
+        await ask('한 줄로 줄여 줘')
+        await waitFor(() => expect(conversation.getAllByRole('button', { name: '메모로 저장' })).toHaveLength(3))
+        expect(conversation.getAllByText('메모가 길어 일부만 읽었습니다')).toHaveLength(1)
+        expect(conversation.queryByText('글자로만 찾았습니다')).toBeNull()
+    })
+
+    test('지난 답이 글자로만 찾은 것이면 다시 열어도 말한다', async () => {
+        const messages = PAST.messages.map((message) => (message.role === 'assistant' ? { ...message, usedVectors: false } : message))
+        start('/app/ask/past', { asks: [{ ...PAST, messages }] })
+        expect(await (await findConversation()).findByText('글자로만 찾았습니다')).toBeTruthy()
+    })
+
     test('실패하면 까닭을 말하고 같은 질문을 다시 묻는다', async () => {
         const hub = start('/app/ask')
         hub.setAnswer({ ...FOUND, failure: 'RATE_LIMIT_EXCEEDED' })
