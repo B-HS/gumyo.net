@@ -108,6 +108,25 @@ describe('이름 변경', () => {
     })
 })
 
+describe('쓸 수 없는 이름', () => {
+    test.each([
+        ['새 폴더', { kind: 'create-folder', parentId: null }],
+        ['이름 변경', { kind: 'rename', item: photo }],
+    ] as const)('%s 에서 보내지 않고 입력 아래에 알린다', async (_name, dialog) => {
+        const calls = stubHub(() => createDataResponse(null))
+        open(dialog)
+        type(' .. ')
+        press('저장')
+        expect(await screen.findByText('쓸 수 없는 이름입니다.')).toBeDefined()
+
+        type('가'.repeat(256))
+        expect(screen.queryByText('쓸 수 없는 이름입니다.')).toBeNull()
+        press('저장')
+        expect(await screen.findByText('이름은 255자까지 쓸 수 있습니다.')).toBeDefined()
+        expect(calls).toEqual([])
+    })
+})
+
 describe('이동', () => {
     test('고른 폴더로 옮기고 닫는다', async () => {
         const calls = stubHub(({ method }) => createDataResponse(method === 'POST' ? { done: [{ kind: 'asset', id: 1 }], failed: [] } : folders))

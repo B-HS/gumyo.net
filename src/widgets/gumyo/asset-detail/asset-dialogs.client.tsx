@@ -4,9 +4,11 @@ import { useQuery } from '@tanstack/react-query'
 import { type FC, useState } from 'react'
 import { folderTreeQueryOptions } from '@entities/drive/drive.query'
 import type { DriveAssetDetail } from '@entities/drive/drive.type'
+import { getDriveNameIssue } from '@entities/drive/drive.name'
 import { createFolderPickerItems } from '@features/folder-picker/create-folder-picker-items'
 import { FolderPicker } from '@features/folder-picker/folder-picker'
 import { FolderPickerSkeleton } from '@features/folder-picker/folder-picker-skeleton'
+import { DRIVE_NAME_ISSUE_LABEL } from '@features/gumyo/drive-label/drive-label.constant'
 import { NameDialog } from '@features/name-dialog/name-dialog'
 import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
@@ -26,12 +28,11 @@ type AssetDialogsProps = {
     onOpenDialogChange: (dialog: AssetDialog | null) => void
 }
 
-const NAME_MAX_LENGTH = 255
 const NAME_CONFLICT_MESSAGE = '같은 이름이 이미 있습니다. 다른 이름을 쓰세요.'
 
 const getNameError = (error: unknown) => {
     if (isApiError(error) && error.status === HTTP_STATUS.CONFLICT) return NAME_CONFLICT_MESSAGE
-    return getConsoleErrorMessage(error, '이름을 바꾸지 못했습니다.', { VALIDATION_ERROR: '쓸 수 없는 이름입니다. 다른 이름을 쓰세요.' })
+    return getConsoleErrorMessage(error, '이름을 바꾸지 못했습니다.', { VALIDATION_ERROR: DRIVE_NAME_ISSUE_LABEL.invalid })
 }
 
 const closeOnSuccess = async (request: Promise<unknown>) => {
@@ -50,6 +51,12 @@ export const AssetDialogs: FC<AssetDialogsProps> = ({ asset, userId, changes, op
 
     const handleRename = async (name: string) => {
         if (name === asset.originalName) return true
+
+        const issue = getDriveNameIssue(name)
+        if (issue !== null) {
+            setNameError(DRIVE_NAME_ISSUE_LABEL[issue])
+            return false
+        }
 
         try {
             await changes.rename.mutateAsync(name)
@@ -82,7 +89,6 @@ export const AssetDialogs: FC<AssetDialogsProps> = ({ asset, userId, changes, op
                 title='이름 바꾸기'
                 label='파일 이름'
                 initialName={asset.originalName}
-                maxLength={NAME_MAX_LENGTH}
                 error={nameError}
                 shouldSelectText
                 submitLabel='바꾸기'

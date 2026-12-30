@@ -59,6 +59,29 @@ afterEach(() => {
     mock.restore()
 })
 
+const confirmPublishing = () => fireEvent.click(screen.getByRole('button', { name: '공개' }))
+
+test('공개하기 전에 묻고, 취소하면 아무것도 보내지 않는다', async () => {
+    const calls = stubHub(() => createDataResponse({ ...TEXT }))
+    renderDetail(TEXT)
+    fireEvent.click(screen.getByRole('switch', { name: '공개 전환' }))
+    expect(screen.getByRole('alertdialog').textContent).toContain('a.txt · 링크를 아는 사람은 누구나 볼 수 있습니다.')
+
+    fireEvent.click(screen.getByRole('button', { name: '취소' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(calls).toEqual([])
+})
+
+test('비공개로 바꿀 때는 묻지 않는다', async () => {
+    const calls = stubHub(() => createDataResponse(TEXT))
+    renderDetail(PUBLISHED)
+    fireEvent.click(screen.getByRole('switch', { name: '공개 전환' }))
+
+    await waitFor(() => expect(calls).toHaveLength(1))
+    expect(calls[0]).toMatchObject({ body: { isPublic: false } })
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+})
+
 test('공개 전환이 끝날 때까지 잠그고 돌려받은 파일로 바꾼다', async () => {
     const answer = Promise.withResolvers<Response>()
     const calls = stubHub(() => answer.promise)
@@ -66,7 +89,7 @@ test('공개 전환이 끝날 때까지 잠그고 돌려받은 파일로 바꾼�
 
     const toggle = screen.getByRole('switch', { name: '공개 전환' })
     fireEvent.click(toggle)
-    fireEvent.click(toggle)
+    confirmPublishing()
     await waitFor(() => expect(calls).toHaveLength(1))
     expect(calls[0]).toMatchObject({ method: 'PATCH', path: '/api/drive/assets/7', body: { isPublic: true } })
     expect(toggle.hasAttribute('disabled')).toBe(true)
@@ -83,6 +106,7 @@ test('너무 커서 공개하지 못하면 이유를 알리고 비공개로 남�
     stubHub(() => createErrorResponse(413, 'DRIVE_FILE_TOO_LARGE', 'x'))
     renderDetail(TEXT)
     fireEvent.click(screen.getByRole('switch'))
+    confirmPublishing()
 
     await waitFor(() => expect(showError.mock.calls).toEqual([['100MB 가 넘는 파일은 공개할 수 없습니다.']]))
     expect(readView().detailItem).toEqual(toItem(TEXT))
