@@ -6,7 +6,7 @@ import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useEffect, type FC } from 'react'
-import { EditorToolbar } from '@features/mail/mail-editor/editor-toolbar'
+import { MailEditorToolbar } from '@features/mail/mail-editor/mail-editor-toolbar'
 import { ResizableImage } from '@features/mail/mail-editor/resizable-image'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
@@ -82,7 +82,7 @@ export const MailEditor: FC<MailEditorProps> = ({ defaultValue = '', replacement
 
     return (
         <div className='flex min-h-0 flex-1 flex-col'>
-            {editor && <EditorToolbar editor={editor} onImageUpload={onImageUpload} />}
+            {editor && <MailEditorToolbar editor={editor} onImageUpload={onImageUpload} />}
             <ScrollFrame className='flex-1' contentClassName='flex flex-col'>
                 <EditorContent editor={editor} className='flex min-w-0 grow [&_.tiptap]:min-w-0 [&_.tiptap]:flex-1' />
             </ScrollFrame>

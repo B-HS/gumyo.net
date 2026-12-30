@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useState, type FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
-import { EditorToolbarButton } from '@features/mail/mail-editor/editor-toolbar-button'
+import { EditorToolbarButton } from '@shared/ui/editor-toolbar-button'
 
 const EMAIL_SAFE_COLORS = [
     { value: '#000000', labelKey: 'black' },

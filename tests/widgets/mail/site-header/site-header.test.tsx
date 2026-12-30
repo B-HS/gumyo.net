@@ -163,10 +163,12 @@ describe('동기화', () => {
         expect(props.onSyncAll).toHaveBeenCalledTimes(1)
         unmount()
 
-        renderHeader({ isSyncing: true })
+        const { props: syncingProps } = renderHeader({ isSyncing: true })
+        const cell = screen.getByRole('button', { name: 'Sync all accounts' })
+        fireEvent.click(cell)
 
-        expect(screen.getByRole('button', { name: 'Sync all accounts' }).hasAttribute('disabled')).toBe(true)
-        expect(screen.getByRole('status', { name: 'Loading...' })).toBeDefined()
+        expect(cell.getAttribute('aria-busy')).toBe('true')
+        expect(syncingProps.onSyncAll).not.toHaveBeenCalled()
     })
 
     test.each([

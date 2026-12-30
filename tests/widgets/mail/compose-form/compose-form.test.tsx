@@ -35,13 +35,12 @@ const createFile = (name: string, size: number) => Object.defineProperty(new Fil
 
 const selectFiles = (container: HTMLElement, files: File[]) => act(async () => fireEvent.change(getAttachmentInput(container), { target: { files } }))
 
-const insertLinkWithEnter = async ({ findByRole, findByPlaceholderText }: ReturnType<typeof render>) => {
+const insertLinkWithEnter = async ({ findByRole }: ReturnType<typeof render>) => {
     fireEvent.click(await findByRole('button', { name: 'Link' }))
-    const urlInput = await findByPlaceholderText('Enter URL')
+    const urlInput = await findByRole('textbox', { name: 'Link address' })
     fireEvent.change(urlInput, { target: { value: 'https://example.com' } })
-    const linkForm = urlInput.closest('form')
-    if (!linkForm) throw new Error('The link form is missing')
-    fireEvent.submit(linkForm)
+    fireEvent.keyDown(urlInput, { key: 'Enter' })
+    await waitFor(() => expect(document.querySelector('.tiptap-editor a')?.getAttribute('href')).toBe('https://example.com'))
 }
 
 beforeEach(() => {
@@ -173,6 +172,8 @@ describe('ComposeForm editor toolbar', () => {
         const toolbar = await findByRole('toolbar', { name: 'Formatting' })
         const cellNames = Array.from(toolbar.querySelectorAll('button')).map((button) => button.getAttribute('aria-label'))
         expect(cellNames).toEqual([
+            'Undo',
+            'Redo',
             'Bold',
             'Italic',
             'Underline',
@@ -185,13 +186,13 @@ describe('ComposeForm editor toolbar', () => {
             'Ordered List',
             'Blockquote',
             'Horizontal rule',
+            'Remove link',
             'Link',
             'Image',
-            'Undo',
-            'Redo',
         ])
         expect(getByRole('button', { name: 'Bold' }).getAttribute('aria-pressed')).toBe('false')
         expect(getByRole('button', { name: 'Undo' }).hasAttribute('aria-pressed')).toBe(false)
+        expect(getByRole('button', { name: 'Undo' }).hasAttribute('disabled')).toBe(true)
     })
 })
 

@@ -13,9 +13,6 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from '@sharpening/core/components/dropdown-menu'
-import { Spinner } from '@sharpening/core/components/spinner'
-import { Toggle } from '@sharpening/core/components/toggle'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 import { cn } from '@sharpening/core/lib/cn'
 import { UserMenu } from '@widgets/mail/user-menu/user-menu.client'
 import { AccountSwitcher } from '@features/mail/account-switcher/account-switcher'
@@ -25,6 +22,7 @@ import { ThemeCell } from '@features/mail/theme-cell/theme-cell'
 import { aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { formatKstDateTime } from '@shared/lib/date'
+import { BarIconButton } from '@shared/ui/bar-icon-button'
 
 const VIEW_MODES = ['right', 'bottom', 'list'] as const
 
@@ -81,7 +79,6 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
 
     const isAiAvailable = (aiProviders ?? []).some((connection) => connection.status === 'active')
     const canCompose = selectedAccountId !== undefined
-    const canSyncAll = accounts.length > 0 && !isSyncing
 
     const getLastSyncLabel = () => {
         if (lastSyncStatus === 'error') return t('sync.failed')
@@ -146,40 +143,20 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
                             {lastSyncLabel}
                         </span>
                     )}
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <Button
-                                type='button'
-                                variant='ghost'
-                                size='bar-icon'
-                                aria-label={t('mail.syncAllTooltip')}
-                                onClick={onSyncAll}
-                                disabled={!canSyncAll}
-                                className='hidden border-s border-border md:inline-flex'>
-                                {isSyncing ? <Spinner className='size-3.5' label={t('common.loading')} /> : <RotateCw aria-hidden='true' />}
-                            </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                            <span>{t('mail.syncAllTooltip')}</span>
-                            {lastSyncLabel && <span className='text-muted-foreground tabular-nums xl:hidden'>{lastSyncLabel}</span>}
-                        </TooltipContent>
-                    </Tooltip>
+                    <BarIconButton
+                        label={t('mail.syncAllTooltip')}
+                        isBusy={isSyncing}
+                        disabled={accounts.length === 0}
+                        onClick={onSyncAll}
+                        className='hidden md:inline-flex'>
+                        <RotateCw aria-hidden='true' />
+                    </BarIconButton>
                     <DropdownMenu>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        type='button'
-                                        variant='ghost'
-                                        size='bar-icon'
-                                        aria-label={t('mail.viewMode.title')}
-                                        className='hidden border-s border-border lg:inline-flex'>
-                                        <PanelsTopLeft aria-hidden='true' />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                            </TooltipTrigger>
-                            <TooltipContent>{t('mail.viewMode.title')}</TooltipContent>
-                        </Tooltip>
+                        <DropdownMenuTrigger asChild>
+                            <BarIconButton label={t('mail.viewMode.title')} className='hidden lg:inline-flex'>
+                                <PanelsTopLeft aria-hidden='true' />
+                            </BarIconButton>
+                        </DropdownMenuTrigger>
                         <DropdownMenuContent align='end'>
                             <DropdownMenuLabel>{t('mail.viewMode.title')}</DropdownMenuLabel>
                             <DropdownMenuRadioGroup value={viewMode} onValueChange={handleViewModeChange}>
@@ -192,24 +169,11 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
                         </DropdownMenuContent>
                     </DropdownMenu>
                     {isAiAvailable && (
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Toggle
-                                    size='bar'
-                                    pressed={isAiChatOpen}
-                                    onPressedChange={() => onToggleAiChat()}
-                                    aria-label={t('mail.ai.toggle')}
-                                    className={cn(
-                                        'w-10 border-s border-border px-0 text-foreground',
-                                        isAiChatOpen && 'bg-foreground text-background hover:bg-foreground/90 hover:text-background',
-                                    )}>
-                                    <BotMessageSquare aria-hidden='true' />
-                                </Toggle>
-                            </TooltipTrigger>
-                            <TooltipContent>{t('mail.ai.toggle')}</TooltipContent>
-                        </Tooltip>
+                        <BarIconButton label={t('mail.ai.toggle')} isActive={isAiChatOpen} onClick={onToggleAiChat}>
+                            <BotMessageSquare aria-hidden='true' />
+                        </BarIconButton>
                     )}
-                    <ThemeCell className='hidden border-s border-border md:inline-flex' />
+                    <ThemeCell className='hidden md:inline-flex' />
                     <UserMenu
                         user={user}
                         accounts={accounts}
