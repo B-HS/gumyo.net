@@ -12,12 +12,16 @@
         "scrollToEnd": "최신 메시지로 이동"
     },
     "auth": {
-        "signIn": "로그인",
         "loginDescription": "메일함에 접근하려면 로그인하세요",
-        "loginWithGithub": "GitHub로 로그인",
-        "loginFailed": "로그인에 실패했습니다. 다시 시도해 주세요.",
         "logout": "로그아웃",
-        "logoutFailed": "로그아웃에 실패했습니다. 다시 시도해 주세요."
+        "logoutFailed": "로그아웃에 실패했습니다. 다시 시도해 주세요.",
+        "featureTitle": "메일에서 할 수 있는 일",
+        "featureAccountsTitle": "여러 계정을 한곳에서",
+        "featureAccountsDescription": "Gmail, 네이버, 다음, IMAP 계정의 메일을 함께 봅니다.",
+        "featureSearchTitle": "본문까지 검색",
+        "featureSearchDescription": "제목과 본문에서 메일을 찾습니다.",
+        "featureAiTitle": "AI 어시스턴트",
+        "featureAiDescription": "메일을 요약하고 답장 초안을 부탁합니다."
     },
     "mail": {
         "pageTitle": "메일",

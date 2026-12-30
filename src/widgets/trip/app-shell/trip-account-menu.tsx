@@ -21,7 +21,6 @@ import {
 } from '@shared/trip/constants/route'
 import { setMotionPreference, useReducedMotionPreference } from '@shared/trip/hooks/use-motion-preference'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { requestLeave } from '@shared/ui/request-leave'
 
 export type TripAccountUser = { name: string; email: string; username?: string | null; image?: string | null; role?: string | null }
 
@@ -67,7 +66,7 @@ export const TripAccountMenu: FC<TripAccountMenuProps> = ({ user, isAiEnabled = 
             labels={{ trigger: `${t('common.userMenu.accountMenu')}, {name}`, signOut: t('common.userMenu.signOut') }}
             isCollapsed={sidebar?.isCollapsed}
             isSigningOut={isPending}
-            onSignOut={() => requestLeave(signOut)}>
+            onSignOut={signOut}>
             {links.map(({ href, label, icon: Icon }) => (
                 <DropdownMenuItem key={href} asChild>
                     <Link href={href}>

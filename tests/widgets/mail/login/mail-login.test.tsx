@@ -1,22 +1,21 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
-import { setUpFakeToast } from '@tests/support/fake-toast'
-import { MailIntlWrapper } from '@tests/support/mail/mail-wrapper'
+import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
+import type { MailLoginProps } from '@widgets/mail/login/mail-login.client'
 
 const respond = mock<(path: string, body: unknown) => Promise<Response>>()
 
 mock.module('@entities/auth/auth-client', () => ({ authClient: createTestAuthClient(respond) }))
+mock.module('next/navigation', () => ({ useRouter: () => ({ refresh: mock() }) }))
 
-const { showError } = setUpFakeToast()
 const { MailLogin } = await import('@widgets/mail/login/mail-login.client')
 
-const LOGIN_FAILED = 'Login failed. Please try again.'
 const { origin } = window.location
 
-const renderLogin = (hasReturnError = false) => render(<MailLogin hasReturnError={hasReturnError} />, { wrapper: MailIntlWrapper })
-const getLoginButton = () => screen.getByRole('button', { name: /Login with GitHub/ })
-const pressLogin = () => act(async () => fireEvent.click(getLoginButton()))
+const renderLogin = (props: Partial<MailLoginProps> = {}) =>
+    render(<MailLogin user={null} errorMessage={null} {...props} />, { wrapper: createMailWrapper() })
+const pressLogin = () => act(async () => fireEvent.click(screen.getByRole('button', { name: /Continue with GitHub/ })))
 
 beforeEach(() => {
     respond.mockReset()
@@ -31,56 +30,34 @@ describe('메일 로그인 화면', () => {
         await pressLogin()
 
         expect(respond.mock.calls).toEqual([
-            ['/api/auth/sign-in/social', { provider: 'github', callbackURL: `${origin}/mail`, errorCallbackURL: `${origin}/ko/login` }],
+            [
+                '/api/auth/sign-in/social',
+                { provider: 'github', callbackURL: `${origin}/mail`, errorCallbackURL: `${origin}/ko/login?next=%2Fmail&provider=github` },
+            ],
         ])
     })
 
-    it.each([
-        ['HTTP 오류', async () => Response.json({ message: 'Internal Server Error' }, { status: 500 })],
-        ['연결 실패', () => Promise.reject(new Error('network'))],
-    ])('%s 이면 토스트를 띄우고 버튼을 되살린다', async (_name, answer) => {
-        respond.mockImplementation(answer)
+    it('연결하지 못하면 화면에 이유를 남긴다', async () => {
+        respond.mockImplementation(() => Promise.reject(new Error('network')))
         renderLogin()
 
         await pressLogin()
 
-        await waitFor(() => expect(showError.mock.calls).toEqual([[LOGIN_FAILED]]))
-        expect(getLoginButton().getAttribute('aria-disabled')).toBeNull()
+        await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not reach the server.'))
     })
 
-    it.each([
-        [429, 'Too many requests. Please try again in 37 seconds'],
-        [503, 'The service is not available right now. Please try again in 37 seconds'],
-    ])('%p 로 막히면 기다릴 시간을 알린다', async (status, message) => {
-        respond.mockImplementation(async () => new Response(null, { status, headers: { 'Retry-After': '37' } }))
-        renderLogin()
+    it('실패하고 돌아오면 이유를 보이고 GitHub 로 다시 시도한다', async () => {
+        renderLogin({ errorMessage: 'You cancelled signing in.' })
 
-        await pressLogin()
-
-        await waitFor(() => expect(showError.mock.calls).toEqual([[message]]))
-    })
-
-    it('성공하면 이동을 기다리는 동안 다시 누를 수 없다', async () => {
-        renderLogin()
-
-        await pressLogin()
-        await pressLogin()
-
+        expect(screen.getByRole('alert').textContent).toContain('You cancelled signing in.')
+        await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Try again' })))
         expect(respond).toHaveBeenCalledTimes(1)
-        expect(within(getLoginButton()).getByRole('status', { name: 'Loading...' })).toBeDefined()
-        expect(showError).not.toHaveBeenCalled()
     })
 
-    it('GitHub 에서 실패해 돌아오면 토스트로 알린다', async () => {
-        renderLogin(true)
+    it('이미 로그인했으면 메일로 가는 링크를 보인다', () => {
+        renderLogin({ user: { name: 'Haneul' } })
 
-        await waitFor(() => expect(showError.mock.calls).toEqual([[LOGIN_FAILED]]))
-    })
-
-    it('카드의 제목이 h1 이고 카드의 이름이 된다', () => {
-        renderLogin()
-
-        expect(screen.getByRole('region', { name: 'Login' }).contains(screen.getByRole('heading', { level: 1, name: 'Login' }))).toBe(true)
-        expect(showError).not.toHaveBeenCalled()
+        expect(screen.getByRole('alert').textContent).toContain('Signed in as Haneul')
+        expect(screen.getByRole('link', { name: 'Go back' }).getAttribute('href')).toBe('/mail')
     })
 })

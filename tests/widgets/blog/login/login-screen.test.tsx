@@ -20,7 +20,7 @@ const STATS = { postCount: 1234, logCount: 5, topicCount: 2 }
 const renderScreen = (props: Partial<LoginScreenProps> = {}) =>
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <LoginScreen user={null} nextPath={NEXT_PATH} hasFailed={false} tagline='한 줄 소개' stats={STATS} recentPosts={[POST]} {...props} />
+            <LoginScreen user={null} nextPath={NEXT_PATH} errorMessage={null} tagline='한 줄 소개' stats={STATS} recentPosts={[POST]} {...props} />
         </QueryClientProvider>,
     )
 
@@ -50,9 +50,9 @@ test('공개된 글이 없으면 빈 안내를 보인다', () => {
 })
 
 test('실패하고 돌아오면 이유를 보이고 GitHub로 다시 시도한다', async () => {
-    renderScreen({ hasFailed: true })
+    renderScreen({ errorMessage: '로그인을 취소했습니다.' })
 
-    expect(screen.getByRole('alert').textContent).toContain('GitHub 인증을 마치지 못했습니다')
+    expect(screen.getByRole('alert').textContent).toContain('로그인을 취소했습니다.')
     await act(async () => fireEvent.click(screen.getByRole('button', { name: '다시 시도' })))
 
     const [request] = requestSocial.mock.calls[0] ?? []
@@ -63,7 +63,7 @@ test('실패하고 돌아오면 이유를 보이고 GitHub로 다시 시도한�
 test('이미 로그인했으면 계정과 돌아가기, 로그아웃을 보인다', () => {
     renderScreen({ user: { name: '김하늘' } })
 
-    expect(screen.getByRole('alert').textContent).toContain('김하늘(으)로 로그인되어 있습니다')
+    expect(screen.getByRole('alert').textContent).toContain('김하늘 계정으로 로그인되어 있습니다')
     expect(screen.getByRole('link', { name: '돌아가기' }).getAttribute('href')).toBe(NEXT_PATH)
     expect(screen.getByRole('button', { name: '로그아웃' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'GitHub로 계속하기' })).toBeNull()

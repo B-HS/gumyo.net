@@ -1,10 +1,9 @@
 'use client'
 
-import { House } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { Button } from '@sharpening/core/components/button'
 import { getLocalizedPath } from '@shared/lib/seo/localized-url'
+import { HomeButton } from '@shared/ui/home-button'
 import { LoadError } from '@shared/ui/load-error'
 import { ScanCropperHeader } from '@widgets/scan-cropper/site-header/site-header'
 
@@ -22,14 +21,10 @@ const ErrorPage: FC<{ error: unknown; retry: () => void }> = ({ retry }) => {
                     title={t('pageError.title')}
                     description={t('pageError.description')}
                     retryLabel={t('pageError.retry')}
+                    busyLabel={t('ui.loading')}
                     onRetry={retry}
                     secondaryAction={
-                        <Button asChild variant='outline' size='sm'>
-                            <a href={getLocalizedPath('scan-cropper', '/', locale)}>
-                                <House aria-hidden='true' />
-                                {t('ui.goHome')}
-                            </a>
-                        </Button>
+                        <HomeButton href={getLocalizedPath('scan-cropper', '/', locale)} label={t('ui.goHome')} variant='outline' linkComponent='a' />
                     }
                 />
             </main>

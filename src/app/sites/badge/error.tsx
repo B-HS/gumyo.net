@@ -1,7 +1,7 @@
 'use client'
 
 import type { FC } from 'react'
-import { Button } from '@sharpening/core/components/button'
+import { HomeButton } from '@shared/ui/home-button'
 import { LoadError } from '@shared/ui/load-error'
 import { SiteMain } from '@shared/ui/site-main'
 import { BadgeSiteHeader } from '@widgets/badge/site-header/site-header'
@@ -16,12 +16,9 @@ const ErrorPage: FC<{ error: unknown; retry: () => void }> = ({ retry }) => (
                 title='Something went wrong'
                 description='Your badges are kept in this browser.'
                 retryLabel='Try again'
+                busyLabel='Loading'
                 onRetry={retry}
-                secondaryAction={
-                    <Button asChild variant='ghost' size='sm'>
-                        <a href='/'>Go home</a>
-                    </Button>
-                }
+                secondaryAction={<HomeButton label='Go home' variant='outline' linkComponent='a' />}
             />
         </SiteMain>
     </>

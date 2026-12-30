@@ -80,13 +80,7 @@
             "CONSENT_VERSION_MISMATCH": "최신 약관에 동의해 주세요.",
             "NETWORK_ERROR": "네트워크에 연결하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
             "RATE_LIMITED": "시도가 너무 많습니다. 잠시 뒤 다시 시도해 주세요.",
-            "SERVICE_UNAVAILABLE": "지금은 로그인할 수 없습니다. 잠시 뒤 다시 시도해 주세요.",
-            "SOCIAL_ERROR": "소셜 계정으로 로그인하지 못했습니다. 다시 시도해 주세요.",
-            "SOCIAL_CANCELLED": "소셜 로그인을 취소했습니다.",
-            "SOCIAL_EMAIL_MISSING": "소셜 계정에서 이메일을 받지 못했습니다. 이메일 제공에 동의한 뒤 다시 시도해 주세요.",
-            "SOCIAL_ACCOUNT_NOT_LINKED": "같은 이메일을 쓰는 계정이 있습니다. 전에 로그인한 방법으로 로그인해 주세요.",
-            "COOKIES_BLOCKED": "로그인을 마치지 못했습니다. 브라우저가 쿠키를 막고 있는지 확인하고 다시 시도해 주세요.",
-            "BANNED_USER": "이용이 정지된 계정입니다."
+            "SERVICE_UNAVAILABLE": "지금은 로그인할 수 없습니다. 잠시 뒤 다시 시도해 주세요."
         },
         "consent": {
             "cardTitle": "약관이 바뀌었습니다",

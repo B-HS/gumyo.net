@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { FC } from 'react'
 import { GoToTopRail } from '@sharpening/core/components/go-to-top'
 import { getHubSession } from '@entities/auth/session.server'
+import { getSignInReasonMessage } from '@entities/auth/sign-in-reason'
 import { getHomeStats } from '@entities/blog/home-stats'
 import { getPostList } from '@entities/post/post'
 import { getSiteSettings } from '@entities/site-settings/site-settings'
@@ -31,7 +32,7 @@ const LoginPage: FC<LoginPageProps> = async ({ searchParams }) => {
                 <LoginScreen
                     user={session ? { name: session.user.name } : null}
                     nextPath={resolveNextPath(query[NEXT_PATH_PARAM], { fallback: HOME_PATH })}
-                    hasFailed={Boolean(query.error)}
+                    errorMessage={getSignInReasonMessage(query.error, 'ko')}
                     tagline={profile.tagline}
                     stats={stats}
                     recentPosts={recent.data}

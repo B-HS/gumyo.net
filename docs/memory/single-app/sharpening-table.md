@@ -124,6 +124,7 @@
 | `src/shared/ui/unsaved-changes-guard.tsx` | 없음 | `ConfirmDialog` | 링크 이동을 가로채는 컴포넌트가 없다 |
 | `src/shared/ui/action-menu.tsx` | `DropdownMenu` | `DropdownMenu` | 항목 목록에서 링크, 위험 항목, 구분선을 같은 규칙으로 그린다. 메뉴에서 연 창이 닫힐 때 초점이 여는 버튼으로 돌아오게 한다 |
 | `src/shared/ui/action-alert.tsx` | `Alert` | `Alert`, `AlertDescription` | `Alert` 에 버튼 자리가 없다. `AlertTitle` 은 `h5` 라 제목 단계를 건너뛰고 줄 높이가 글자 크기와 같아 두 줄이 붙는다 |
+| `src/shared/ui/home-button.tsx` | `Button` | `Button` | 못 찾은 화면과 불러오지 못한 화면에서 홈으로 가는 단추의 모양을 한 곳에 둔다 |
 | `src/shared/ui/load-error.tsx` | `Alert` | `ActionAlert`, `RetryButton` | 조회 실패의 두 모양(구역, 화면 전체)을 한 곳에 둔다 |
 | `src/shared/ui/page-notice.tsx` | `Empty` | `Typography` | `Empty` 의 제목은 `p` 라 화면 제목으로 쓸 수 없다 |
 | `src/shared/ui/not-found-notice.tsx` | `Empty` | `PageNotice` | 404 의 그림과 `ERROR 404` 표식을 고정한다 |

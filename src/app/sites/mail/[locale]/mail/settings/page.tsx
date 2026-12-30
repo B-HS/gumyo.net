@@ -1,7 +1,7 @@
 import { ChevronLeft } from 'lucide-react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { Button } from '@sharpening/core/components/button'
-import { getHubSession } from '@entities/auth/session.server'
+import { readHubSession } from '@entities/auth/session.server'
 import { SettingsSection } from '@features/mail/settings-section/settings-section'
 import { Link, redirect } from '@shared/mail/i18n/navigation'
 import { AccountManager } from '@widgets/mail/account-settings/account-manager.client'
@@ -10,7 +10,7 @@ import { SyncPreferences } from '@widgets/mail/sync-preferences/sync-preferences
 const LOGIN_PATH = '/login'
 
 const SettingsPage = async () => {
-    const session = await getHubSession()
+    const session = await readHubSession()
     if (session === null) return redirect({ href: LOGIN_PATH, locale: await getLocale() })
 
     const t = await getTranslations('settings')

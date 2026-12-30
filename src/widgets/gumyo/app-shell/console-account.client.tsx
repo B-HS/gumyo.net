@@ -13,7 +13,6 @@ import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { UserRoleBadges } from '@features/gumyo/user-role/user-role-badges'
 import { CONSOLE_SECTIONS, type ConsoleSection, POLICY_PATH } from '@shared/gumyo/constants/site'
 import { HUB_VIEWER_QUERY_KEYS } from '@shared/query/hub-viewer-query-keys.constant'
-import { requestLeave } from '@shared/ui/request-leave'
 
 type ConsoleAccountProps = { section: ConsoleSection; user: SessionUser; canSwitchSection: boolean }
 
@@ -40,7 +39,7 @@ export const ConsoleAccount: FC<ConsoleAccountProps> = ({ section, user, canSwit
             badge={<UserRoleBadges role={role} />}
             isCollapsed={isCollapsed}
             isSigningOut={isPending}
-            onSignOut={() => requestLeave(signOut)}>
+            onSignOut={signOut}>
             {canSwitchSection ? (
                 <DropdownMenuItem asChild>
                     <Link href={otherSection.rootPath}>

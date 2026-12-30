@@ -1,11 +1,12 @@
 'use client'
 
 import { TriangleAlert } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
+import { getSignInReasonMessage } from '@entities/auth/sign-in-reason'
 import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
-import { getReturnedErrorKey, getStartErrorKey } from '@entities/trip/auth/sign-in-error'
+import { getStartErrorKey } from '@entities/trip/auth/sign-in-error'
 import { SocialSignInButtons } from '@features/auth/social-sign-in-buttons'
 import { SOCIAL_PROVIDERS } from '@shared/constants/auth'
 import { Link } from '@shared/i18n/navigation'
@@ -21,19 +22,20 @@ export type LoginWidgetProps = {
 
 export const LoginWidget: FC<LoginWidgetProps> = ({ nextPath, returnedErrorCode }) => {
     const t = useTranslations()
+    const locale = useLocale()
     const { pendingProvider, failure, signIn } = useHubSignIn()
 
-    const returnedErrorKey = returnedErrorCode === null ? null : getReturnedErrorKey(returnedErrorCode)
-    const errorKey = failure === null ? returnedErrorKey : getStartErrorKey(failure)
+    const returnedMessage = returnedErrorCode === null ? null : getSignInReasonMessage(returnedErrorCode, locale)
+    const errorMessage = failure === null ? returnedMessage : t(getStartErrorKey(failure))
 
     return (
         <>
-            {errorKey === null || pendingProvider !== null ? null : (
+            {errorMessage === null || pendingProvider !== null ? null : (
                 <ActionAlert
                     variant='destructive'
                     icon={<TriangleAlert />}
                     title={t('auth.login.failedTitle')}
-                    description={t(errorKey)}
+                    description={errorMessage}
                     className='px-4 py-3.5'
                 />
             )}

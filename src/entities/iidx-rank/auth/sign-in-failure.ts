@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { type AuthFailure, getAuthErrorKey, getSocialAuthErrorKey } from '@entities/auth/auth-error'
+import { type AuthFailure, getAuthErrorKey } from '@entities/auth/auth-error'
 import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 
@@ -11,18 +11,8 @@ const BANNED_USER_CODE = 'BANNED_USER'
 
 const KEY = {
     BANNED_USER: 'auth.errors.BANNED_USER',
-    COOKIES_BLOCKED: 'auth.errors.COOKIES_BLOCKED',
     TOO_MANY_ATTEMPTS: 'auth.errors.TOO_MANY_ATTEMPTS',
 } as const
-
-const KEY_BY_RETURN_CODE = new Map(
-    Object.entries({
-        BANNED_USER: KEY.BANNED_USER,
-        cookies_blocked: KEY.COOKIES_BLOCKED,
-        too_many_requests: 'auth.errors.RATE_LIMITED',
-        internal_error: 'auth.errors.SERVICE_UNAVAILABLE',
-    } as const),
-)
 
 const retryAfterSchema = z.number().positive()
 
@@ -47,6 +37,3 @@ export const getSignInFailureMessage = (failure: SignInFailure) => {
 
     return { key: getAuthErrorKey(failure) }
 }
-
-/** Picks the message key for the reason that the hub adds to the address when somebody comes back without being signed in. */
-export const getReturnErrorKey = (code: string) => KEY_BY_RETURN_CODE.get(code) ?? getSocialAuthErrorKey(code)

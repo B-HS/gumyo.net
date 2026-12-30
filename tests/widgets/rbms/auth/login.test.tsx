@@ -136,9 +136,9 @@ test.each([
 
 test.each([
     ['BANNED_USER', ko.pages.auth.signInBanned],
-    ['access_denied', ko.pages.auth.socialCancelled],
-    ['state_mismatch', ko.pages.auth.cookiesBlocked],
-    ['<b>모르는 값</b>', ko.pages.auth.socialFailed],
+    ['access_denied', '로그인을 취소했습니다.'],
+    ['state_mismatch', '브라우저가 쿠키를 막았거나 로그인하는 데 너무 오래 걸렸습니다. 쿠키를 허용한 뒤 다시 시도해 주세요.'],
+    ['<b>모르는 값</b>', '로그인을 끝내지 못했습니다. 잠시 뒤 다시 시도해 주세요.'],
 ])('hub 에서 %s 로 돌아오면 이유를 보이고, 비밀번호로 로그인하면 지운다', async (code, message) => {
     openLogin(code)
     expect(screen.getByRole('alert').textContent).toBe(`${auth.loginFailed}${message}`)
