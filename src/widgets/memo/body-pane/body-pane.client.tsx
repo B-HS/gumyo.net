@@ -23,6 +23,7 @@ import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { canEdit as mayEdit, canShare, hasRole } from '@entities/memo/access/page-rights'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
+import { getPageLayout } from '@entities/memo/database/page-layout'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
 import { isOwn, listWayUp } from '@entities/memo/page/page-tree'
@@ -33,6 +34,7 @@ import { PageConnections } from '@features/memo/connection/page-connections'
 import { readPressedThread } from '@features/memo/comment/thread-element'
 import type { MarkedThreads } from '@features/memo/comment/thread-marks'
 import { hasComments } from '@features/memo/comment/use-threads'
+import { PinnedProperties } from '@features/memo/database/pinned-properties'
 import { RowProperties } from '@features/memo/database/row-properties'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { EmbeddedDatabaseContext } from '@features/memo/embedded-database/embedded-database-context'
@@ -239,6 +241,8 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
 
     const source = page.sourceId === null ? undefined : sources.get(page.sourceId)
     const database = source === undefined ? undefined : pages.get(source.databaseId)
+    const isStructureLocked = !canEdit || database === undefined || database.isReadOnly || !mayEdit(database)
+    const hasSideProperties = source !== undefined && !isBeside && getPageLayout(source).place === 'side'
     const toCrumb = (crumb: MemoPage) => ({ label: getName(crumb), href: getPageHref(crumb, view) })
     const crumbs = isTrashed
         ? [{ label: t('trash'), href: createListHref({ type: 'trash' }) }]
@@ -368,7 +372,10 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                 onMouseDown={handleSpacePress}
                 onClick={handleThreadPress}
                 onKeyDown={handleKeyDown}
-                className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
+                className={cn(
+                    'mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8',
+                    hasSideProperties && 'xl:relative xl:max-w-5xl xl:pe-88',
+                )}>
                 <header className='flex flex-col gap-2'>
                     {isTrashed ? null : <PublicationNotice page={page} />}
                     {isTrashed ? null : <ShareNotice page={page} onOpen={() => onDialogOpen({ type: 'share', page, tab: 'people' })} />}
@@ -395,11 +402,14 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                 </header>
                 {source === undefined ? null : (
                     <PeopleProvider page={database}>
+                        <PinnedProperties page={page} source={source} isEditable={canEdit} isLocked={isStructureLocked} />
                         <RowProperties
                             page={page}
                             source={source}
                             isEditable={canEdit}
-                            isLocked={!canEdit || database === undefined || database.isReadOnly || !mayEdit(database)}
+                            isLocked={isStructureLocked}
+                            onLayoutOpen={() => onDialogOpen({ type: 'page-layout', source })}
+                            className={cn(hasSideProperties && 'xl:absolute xl:end-8 xl:top-8 xl:w-72')}
                             onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}
                         />
                     </PeopleProvider>
