@@ -26,6 +26,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { ColorPicker } from '@features/mail/mail-editor/color-picker'
 import { EditorToolbarButton } from '@features/mail/mail-editor/editor-toolbar-button'
 import { LinkPopover } from '@features/mail/mail-editor/link-popover'
+import { REDUCED_MOTION_MEDIA_QUERY } from '@shared/constants/media-query'
 import { BAR_SCROLL_CLASS } from '@shared/ui/bar-cell-class.constant'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
 
@@ -42,11 +43,9 @@ type ToolbarAction = {
     isActive?: boolean
 }
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-
 const SCROLL_END_TOLERANCE_PX = 1
 
-const getScrollBehavior = () => (window.matchMedia(REDUCED_MOTION_QUERY).matches ? 'auto' : 'smooth')
+const getScrollBehavior = () => (window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches ? 'auto' : 'smooth')
 
 const isScrolledToEnd = (element: HTMLElement) => Math.abs(element.scrollLeft) >= element.scrollWidth - element.clientWidth - SCROLL_END_TOLERANCE_PX
 

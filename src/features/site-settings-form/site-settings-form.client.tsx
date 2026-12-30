@@ -20,7 +20,7 @@ import {
     toSiteSettingsSaveRequest,
 } from '@features/site-settings-form/site-settings-form.schema'
 import { type ActionResult, runServerAction } from '@shared/api/action-result'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
 import { PageBar, type PageBarProps } from '@shared/ui/page-bar'
@@ -136,7 +136,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
 
             updateOutsideConflict(() => {
                 applyLatest(result.data.version, latestValues, isEditedMeanwhile ? mergeSavedLinks(currentValues, latestValues) : latestValues)
-                setSavedTime(formatKstTime(new Date().toISOString()))
+                setSavedTime(getCurrentKstTime())
             })
             toast.success(labels.saved)
             return

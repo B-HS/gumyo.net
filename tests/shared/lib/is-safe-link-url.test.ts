@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 
 describe('isSafeLinkUrl', () => {
     test.each(['https://example.com', 'http://example.com/path?q=1', 'mailto:stay@example.com', 'tel:+81-6-0000-0000'])(

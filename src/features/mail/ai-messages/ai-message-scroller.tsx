@@ -4,6 +4,7 @@ import { ArrowDown } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type PropsWithChildren, useEffect, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
+import { REDUCED_MOTION_MEDIA_QUERY } from '@shared/constants/media-query'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
 
 type AiMessageScrollerProps = PropsWithChildren<{
@@ -13,7 +14,6 @@ type AiMessageScrollerProps = PropsWithChildren<{
 }>
 
 const END_THRESHOLD_PX = 16
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 /**
  * Scrolling area of the AI conversation. A new question moves it to the end. An answer that grows is followed only while the reader is at the end.
@@ -28,7 +28,7 @@ export const AiMessageScroller: FC<AiMessageScrollerProps> = ({ label, questionC
     const [isAtEnd, setIsAtEnd] = useState(true)
 
     const t = useTranslations('common')
-    const isMotionReduced = useMediaQuery(REDUCED_MOTION_QUERY)
+    const isMotionReduced = useMediaQuery(REDUCED_MOTION_MEDIA_QUERY)
 
     const updatePosition = () => {
         const viewport = viewportRef.current

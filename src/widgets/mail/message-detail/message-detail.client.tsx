@@ -15,6 +15,7 @@ import { MessageBody } from '@features/mail/message-body/message-body'
 import { MessageHeader } from '@features/mail/message-header/message-header'
 import { MessageSkeleton } from '@features/mail/message-header/message-skeleton'
 import { ReceivedAttachments } from '@features/mail/received-attachments/received-attachments'
+import { REDUCED_MOTION_MEDIA_QUERY } from '@shared/constants/media-query'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { ScrollThumb } from '@shared/mail/ui/scroll-thumb'
 import { ThreadMessage } from '@widgets/mail/message-detail/thread-message.client'
@@ -37,10 +38,9 @@ export type MessageDetailProps = Pick<DetailBarProps, 'isSinglePane' | 'onBack'>
 
 type OpenedThread = { threadId: string; messageId: number }
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const MIN_THREAD_LENGTH = 2
 
-const getScrollBehavior = () => (window.matchMedia(REDUCED_MOTION_QUERY).matches ? 'auto' : 'smooth')
+const getScrollBehavior = () => (window.matchMedia(REDUCED_MOTION_MEDIA_QUERY).matches ? 'auto' : 'smooth')
 
 const getTime = ({ receivedAt, sentAt }: MailboxMessage) => new Date(receivedAt ?? sentAt ?? '').getTime()
 

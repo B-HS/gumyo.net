@@ -2,6 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, type ComponentProps, type FC, type FocusEvent } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
+import { REDUCED_MOTION_MEDIA_QUERY } from '@shared/constants/media-query'
 import { BAR_SCROLL_CLASS } from '@shared/ui/bar-cell-class.constant'
 import { revealFocusedCell } from '@shared/ui/cell-focus'
 
@@ -9,7 +10,6 @@ export type BarStripProps = ComponentProps<'div'>
 
 const ACTIVE_CELL_SELECTOR = '[aria-current], [data-state=active], [data-state=on], [aria-pressed=true]'
 const ACTIVE_CELL_ATTRIBUTES = ['aria-current', 'data-state', 'aria-pressed']
-const REDUCED_MOTION_MEDIA_QUERY = '(prefers-reduced-motion: reduce)'
 
 const centerCell = (strip: HTMLElement, cell: Element, behavior: ScrollBehavior) => {
     const stripRect = strip.getBoundingClientRect()

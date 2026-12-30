@@ -12,7 +12,7 @@ import { MAIL_ACCOUNT_LIMIT, MAIL_ERROR_MESSAGE, type OwnMailAccount } from '@en
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { CharacterCount } from '@shared/ui/character-count'
 import { FormField } from '@shared/ui/form-field'
@@ -73,7 +73,7 @@ export const MailAccountSettingsForm: FC<MailAccountSettingsFormProps> = ({ acco
         try {
             await updateAccount({ id: account.id, changes: listAccountChanges(checked, account) })
             FIELD_NAMES.filter((name) => getValues(name) === submitted[name]).forEach((name) => setValue(name, null))
-            setSavedTime(formatKstTime(new Date().toISOString()))
+            setSavedTime(getCurrentKstTime())
         } catch (error) {
             setErrorMessage(getConsoleErrorMessage(error, '저장하지 못했습니다. 잠시 뒤 다시 시도하세요.', MAIL_ERROR_MESSAGE))
             if (isMissing(error)) void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL })

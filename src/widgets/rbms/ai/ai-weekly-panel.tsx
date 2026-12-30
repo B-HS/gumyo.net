@@ -17,13 +17,13 @@ import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { LampLabel } from '@features/rbms/lamp/lamp-label'
 import { ScratchAutoBadge } from '@features/rbms/scratch-auto/scratch-auto-badge'
+import { addDaysToDateOnly } from '@shared/lib/date-only'
 import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
 import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 
-const WEEK_MS = 7 * 86_400_000
-const ISO_DATE_LENGTH = 10
+const DAYS_PER_WEEK = 7
 
 const COUNT_ROWS = [
     { key: 'plays', labelKey: 'plays' },
@@ -38,8 +38,7 @@ const COUNT_ROWS = [
 type TotalRow = { key: string; label: string; current: string; previous: string }
 type FocusRow = NonNullable<AiWeekly['focus']>[number]
 
-const shiftWeek = (start: string, weeks: number) =>
-    new Date(Date.parse(`${start}T00:00:00.000Z`) + weeks * WEEK_MS).toISOString().slice(0, ISO_DATE_LENGTH)
+const shiftWeek = (start: string, weeks: number) => addDaysToDateOnly(start, weeks * DAYS_PER_WEEK)
 
 /** One week next to the week before it. The weeks of the server start on a Monday in UTC. */
 export const AiWeeklyPanel: FC = () => {

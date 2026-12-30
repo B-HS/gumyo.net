@@ -2,17 +2,16 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { AiProfileCell } from '@entities/rbms/ai-profile/ai-profile.schema'
 import { AiDivergingBar } from '@features/rbms/ai/ai-diverging-bar'
-import { formatAiRatio, MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
+import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
+import { formatSignedMs, MISSING_VALUE } from '@shared/rbms/lib/format'
 
 type AiHandBalanceProps = { hands: readonly AiProfileCell[]; lanes: readonly AiProfileCell[] }
 
 const RESIDUAL_FULL_SCALE = 0.1
-const MS_DECIMALS = 1
 
-const formatMeanMs = ({ timing }: AiProfileCell) =>
-    timing === null ? MISSING_VALUE : `${timing.mean_ms > 0 ? '+' : ''}${timing.mean_ms.toFixed(MS_DECIMALS)} ms`
+const formatMeanMs = ({ timing }: AiProfileCell) => (timing === null ? MISSING_VALUE : formatSignedMs(timing.mean_ms))
 
 /** The hands next to the lanes: EX against the level of the play, the BP rate and the mean timing. Lanes are those played after the options. */
 export const AiHandBalance: FC<AiHandBalanceProps> = ({ hands, lanes }) => {

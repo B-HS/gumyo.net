@@ -29,7 +29,7 @@ import { BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
 import { getSaveErrorKey } from '@shared/iidx-rank/lib/get-save-error-key'
 import { getUploadErrorKey } from '@shared/iidx-rank/lib/get-upload-error-key'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { getImageFileIssue } from '@shared/lib/image-file'
 import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
@@ -115,7 +115,7 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
 
         form.reset(toFormValues(saved))
         if (JSON.stringify(currentValues) !== JSON.stringify(submittedValues)) form.reset(currentValues, { keepDefaultValues: true })
-        setSavedTime(formatKstTime(new Date().toISOString()))
+        setSavedTime(getCurrentKstTime())
         void refetchSession()
     }
 

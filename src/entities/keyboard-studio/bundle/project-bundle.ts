@@ -13,7 +13,6 @@ import { buildPlate } from '@entities/keyboard-studio/plate/generate'
 import { concatBuffers } from '@entities/keyboard-studio/plate/to-mesh'
 import { DEFAULT_PLATE_OPTIONS } from '@entities/keyboard-studio/plate/types'
 import { generateKicadPro, generateKicadSch } from '@entities/keyboard-studio/sch/generate-kicad-sch'
-import type { ZipEntry } from '@shared/keyboard-studio/lib/zip'
 
 const KICAD_PROJECT_NAME = 'keyboard'
 
@@ -31,10 +30,11 @@ export const PROJECT_BUNDLE_FILE_NAMES = [
 ] as const
 
 type ProjectBundleFileName = (typeof PROJECT_BUNDLE_FILE_NAMES)[number]
+type ProjectBundleFile = { name: ProjectBundleFileName; data: Uint8Array<ArrayBuffer> | string }
 
-export const createProjectBundle = (keyboard: KleKeyboard): ZipEntry[] => {
+export const createProjectBundle = (keyboard: KleKeyboard): ProjectBundleFile[] => {
     const plate = buildPlate(keyboard.keys, DEFAULT_PLATE_OPTIONS)
-    const dataByName: Record<ProjectBundleFileName, ZipEntry['data']> = {
+    const dataByName: Record<ProjectBundleFileName, ProjectBundleFile['data']> = {
         'layout.json': formatKleJson(serializeKle(keyboard)),
         'plate.stl': new Uint8Array(concatBuffers(plateToStl(plate, DEFAULT_PLATE_OPTIONS.thickness))),
         'plate.dxf': plateToDxf(plate),

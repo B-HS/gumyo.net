@@ -1,12 +1,12 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { AiRecordQueryAnswer, AiRecordQueryRow } from '@entities/rbms/ai-record-query/ai-record-query.schema'
-import { MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { EpochTime } from '@features/rbms/epoch-time/epoch-time'
 import { LampLabel } from '@features/rbms/lamp/lamp-label'
 import { RowLink } from '@features/rbms/row-link/row-link'
 import { ScratchAutoBadge } from '@features/rbms/scratch-auto/scratch-auto-badge'
+import { MISSING_VALUE } from '@shared/rbms/lib/format'
 import { EmptyState } from '@shared/ui/empty-state'
 import { formatCount } from '@shared/ui/format-count'
 

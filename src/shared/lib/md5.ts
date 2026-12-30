@@ -1,6 +1,7 @@
+import { toHex } from '@shared/lib/to-hex'
+
 const BLOCK_BYTES = 64
 const LENGTH_BYTES = 8
-const HEX_RADIX = 16
 const SHIFTS = [
     [7, 12, 17, 22],
     [5, 9, 14, 20],
@@ -38,5 +39,5 @@ export const md5 = (bytes: Uint8Array) => {
         }
         ;[a, b, c, d].forEach((value, index) => (state[index] = ((state[index] ?? 0) + value) | 0))
     }
-    return Array.from(new Uint8Array(state.buffer), (byte) => byte.toString(HEX_RADIX).padStart(2, '0')).join('')
+    return toHex(new Uint8Array(state.buffer))
 }

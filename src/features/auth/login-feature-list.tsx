@@ -1,11 +1,10 @@
 import { useId, type FC } from 'react'
+import { formatOrdinal } from '@shared/lib/format-ordinal'
 import { RowList } from '@shared/ui/row-list'
 import { SectionBar } from '@shared/ui/section-bar'
 
 export type LoginFeature = { title: string; description: string }
 export type LoginFeatureListProps = { title: string; features: readonly LoginFeature[] }
-
-const ORDER_DIGITS = 2
 
 export const LoginFeatureList: FC<LoginFeatureListProps> = ({ title, features }) => {
     const titleId = useId()
@@ -17,7 +16,7 @@ export const LoginFeatureList: FC<LoginFeatureListProps> = ({ title, features })
                 {features.map((feature, index) => (
                     <li key={feature.title} className='flex min-h-14 min-w-0 items-center gap-2.5 border-b border-border px-3.5 py-2'>
                         <span aria-hidden='true' className='shrink-0 font-mono text-2xs text-muted-foreground tabular-nums'>
-                            {String(index + 1).padStart(ORDER_DIGITS, '0')}
+                            {formatOrdinal(index + 1)}
                         </span>
                         <div className='flex min-w-0 flex-col gap-0.5'>
                             <p className='text-xs leading-normal font-medium'>{feature.title}</p>

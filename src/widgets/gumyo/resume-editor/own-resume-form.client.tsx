@@ -25,7 +25,7 @@ import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { downloadBlob } from '@shared/lib/download-blob'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { ActionAlert } from '@shared/ui/action-alert'
@@ -113,7 +113,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
         successMessage: '저장했습니다.',
         onSuccess: ({ revision }, { savedBase }) => {
             applyBase({ ...savedBase, revision })
-            setSavedTime(formatKstTime(new Date().toISOString()))
+            setSavedTime(getCurrentKstTime())
         },
     })
     const reload = useConsoleMutation({

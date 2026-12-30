@@ -1,9 +1,9 @@
 import type { PublicProfile } from '@entities/trip/profile/profile.type'
 import { getSiteConfig } from '@shared/constants/site'
 import type { Locale } from '@shared/i18n/locale'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 import { createProfilePageNode } from '@shared/lib/seo/json-ld-nodes'
 import { getLocalizedPath } from '@shared/lib/seo/localized-url'
-import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
 
 export const createProfileJsonLd = ({ name, username, bio, image, createdAt }: PublicProfile, url: string, locale: Locale) => [
     createProfilePageNode({

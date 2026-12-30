@@ -11,9 +11,10 @@ import { AI_GAUGE_LABEL, AI_OPTION_LABEL } from '@entities/rbms/ai-play/ai-play-
 import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
 import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
-import { formatAiRatio, MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
+import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { useAiPatternTagLabel, useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
+import { MISSING_VALUE } from '@shared/rbms/lib/format'
 import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 
