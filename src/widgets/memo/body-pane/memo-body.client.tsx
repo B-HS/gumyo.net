@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { readMathResults } from '@entities/memo/settings/settings.schema'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { BodyNotice } from '@features/memo/body-notice/body-notice'
 import { usePagePeople } from '@features/memo/people/use-page-people'
@@ -115,7 +116,7 @@ export const MemoBody: FC<MemoBodyProps> = ({
                 document={document}
                 label={t('bodyLabel')}
                 isEditable={isEditable && refusal === null}
-                showsResults={settings.client.showsResults ?? true}
+                mathResults={readMathResults(settings)}
                 onEditorChange={onEditorChange}
                 onSyncedEditorChange={onSyncedEditorChange}
                 onHoldChange={(isHeld) => bodies.setHeld(page.id, isHeld)}

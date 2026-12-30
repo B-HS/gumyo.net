@@ -187,7 +187,8 @@
             "blockMath": "수식",
             "inlineMath": "줄 안 수식",
             "embed": "임베드",
-            "map": "지도"
+            "map": "지도",
+            "graph": "그래프"
         },
         "blockStyle": "글 모양",
         "blockUnsupported": "아직 보여 주지 못하는 내용입니다",
@@ -1191,8 +1192,8 @@
         "settingsGroups": "목록을 날짜로 묶기",
         "settingsQuickNote": "빠른 메모를 이어 쓰기",
         "settingsQuickNoteHint": "끄면 적을 때마다 새 메모를 만듭니다. Option(Alt) Shift N 으로 엽니다.",
-        "settingsResults": "계산의 답 보이기",
-        "settingsResultsHint": "줄 끝에 = 를 쓰면 답이 흐리게 나오고 Tab 이나 Enter 로 받습니다.",
+        "settingsResults": "계산의 답",
+        "settingsResultsHint": "= 로 끝나는 줄의 답입니다. 흐리게 보일 때는 Tab 으로 받습니다. 식이나 위의 값이 바뀌면 받은 답도 바뀝니다.",
         "settingsSort": "목록의 기본 정렬",
         "settingsSortHint": "정렬을 따로 정한 폴더는 그대로 둡니다.",
         "settingsWebhooksHint": "메모가 바뀌면 다른 서비스에 알립니다.",
@@ -2574,6 +2575,30 @@
             "menu": "{name} 메뉴",
             "originalSize": "원래 높이로",
             "toBookmark": "북마크로 바꾸기"
+        },
+        "moveNumber": "숫자 밀어 바꾸기",
+        "mathResults": {
+            "suggest": "흐리게 보이기",
+            "insert": "바로 넣기",
+            "off": "끄기"
+        },
+        "graph": {
+            "plane": "그래프: {formulas}",
+            "surface": "3차원 그래프: {formula}",
+            "surfaceNote": "{formula}, x와 y는 -{reach}에서 {reach}까지, 높이는 {lowest}에서 {highest}까지",
+            "mistake": "그리지 못한 식: {formula}",
+            "closer": "가까이",
+            "farther": "멀리",
+            "reset": "처음 자리로"
+        },
+        "present": {
+            "start": "발표하기",
+            "title": "발표: {name}",
+            "next": "다음 장",
+            "previous": "이전 장",
+            "place": "{count}장 가운데 {index}번째",
+            "fullscreen": "전체 화면",
+            "close": "발표 마치기"
         }
     }
 }

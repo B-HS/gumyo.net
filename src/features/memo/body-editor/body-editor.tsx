@@ -5,6 +5,7 @@ import { EditorContent } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 import { type FC, useEffect, useEffectEvent, useRef } from 'react'
 import type { Doc } from 'yjs'
+import type { MathResults } from '@entities/memo/settings/settings.schema'
 import type { MemoPerson } from '@entities/memo/access/access.schema'
 import { BODY_FIELD } from '@entities/memo/body/body-document'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
@@ -36,7 +37,7 @@ type BodyEditorProps = {
     label: string
     isEditable: boolean
     /** Shows what a sum comes to behind its `=`. */
-    showsResults: boolean
+    mathResults: MathResults
     /** The toolbars stand elsewhere on the screen, so they get the editor from here. */
     onEditorChange: (editor: Editor | null) => void
     /** The editor of the synced block that the cursor is in, whose text belongs to another memo. `null` when it leaves. */
@@ -71,7 +72,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({
     document,
     label,
     isEditable,
-    showsResults,
+    mathResults,
     onEditorChange,
     onSyncedEditorChange,
     onHoldChange,
@@ -102,7 +103,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({
         label,
         className: 'min-h-24',
         isEditable,
-        showsResults,
+        mathResults,
         keyHandlerRefs: [slashKeyRef, tagKeyRef, mentionKeyRef, pageKeyRef, addressKeyRef],
         onHoldChange,
         onFocus: () => onSyncedEditorChange(null),
@@ -118,7 +119,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({
                 key={`${block._item?.id.client}:${block._item?.id.clock}`}
                 block={block}
                 {...options}
-                showsResults={showsResults}
+                mathResults={mathResults}
                 onEditorChange={onSyncedEditorChange}
                 onLinkRequest={onLinkRequest}
                 onInsertRequest={onInsertRequest}

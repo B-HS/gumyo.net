@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
-import { MEMO_SORT_FIELDS, SHORTCUT_SETS, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
+import { MATH_RESULTS, MEMO_SORT_FIELDS, readMathResults, SHORTCUT_SETS, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
 import { useCalendarUse } from '@features/memo/calendar/use-calendar-use'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
@@ -74,13 +74,15 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                         checked={settings.client.groupsLists ?? true}
                         onCheckedChange={(groupsLists) => changeSettings({ client: { groupsLists } })}
                     />
-                    <SwitchField
-                        id={`${id}-results`}
-                        label={t('settingsResults')}
-                        description={t('settingsResultsHint')}
-                        checked={settings.client.showsResults ?? true}
-                        onCheckedChange={(showsResults) => changeSettings({ client: { showsResults } })}
-                    />
+                    <FormField label={t('settingsResults')} htmlFor={`${id}-results`} hint={t('settingsResultsHint')}>
+                        <SegmentedControl
+                            aria-label={t('settingsResults')}
+                            options={MATH_RESULTS.map((choice) => ({ value: choice, label: t(`mathResults.${choice}`) }))}
+                            value={readMathResults(settings)}
+                            onChange={(mathResults) => changeSettings({ mathResults })}
+                            isFullWidth
+                        />
+                    </FormField>
                     <SwitchField
                         id={`${id}-checked`}
                         label={t('settingsSortChecked')}

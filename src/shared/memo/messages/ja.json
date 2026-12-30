@@ -187,7 +187,8 @@
             "blockMath": "数式",
             "inlineMath": "行内の数式",
             "embed": "埋め込み",
-            "map": "地図"
+            "map": "地図",
+            "graph": "グラフ"
         },
         "blockStyle": "文字のスタイル",
         "blockUnsupported": "まだ表示できない内容です",
@@ -1191,8 +1192,8 @@
         "settingsGroups": "一覧を日付でまとめる",
         "settingsQuickNote": "クイックメモを続けて書く",
         "settingsQuickNoteHint": "オフにすると毎回新しいメモを作ります。Option (Alt) Shift N で開きます。",
-        "settingsResults": "計算の答えを表示",
-        "settingsResultsHint": "行の終わりに = を書くと答えが薄く表示され、Tab か Enter で入力できます。",
+        "settingsResults": "計算の答え",
+        "settingsResultsHint": "= で終わる行の答えです。薄く表示されたらTabで受け取ります。式や上の値が変わると答えも変わります。",
         "settingsSort": "一覧の標準の並び順",
         "settingsSortHint": "並び順を個別に決めたフォルダはそのままです。",
         "settingsWebhooksHint": "メモが変わると他のサービスに知らせます。",
@@ -2574,6 +2575,30 @@
             "menu": "{name}のメニュー",
             "originalSize": "元の高さに戻す",
             "toBookmark": "ブックマークに変える"
+        },
+        "moveNumber": "ドラッグして数を変える",
+        "mathResults": {
+            "suggest": "薄く表示",
+            "insert": "すぐに入力",
+            "off": "オフ"
+        },
+        "graph": {
+            "plane": "グラフ: {formulas}",
+            "surface": "3次元グラフ: {formula}",
+            "surfaceNote": "{formula}、xとyは-{reach}から{reach}、高さは{lowest}から{highest}",
+            "mistake": "描画できない式: {formula}",
+            "closer": "拡大",
+            "farther": "縮小",
+            "reset": "最初の位置に戻す"
+        },
+        "present": {
+            "start": "発表する",
+            "title": "発表: {name}",
+            "next": "次のスライド",
+            "previous": "前のスライド",
+            "place": "{count}枚中{index}枚目",
+            "fullscreen": "全画面",
+            "close": "発表を終える"
         }
     }
 }

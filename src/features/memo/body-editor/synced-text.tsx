@@ -15,10 +15,11 @@ import { useBodyEditor } from '@features/memo/body-editor/use-body-editor'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { SyncedPlaceContext, type SyncedTextOptions } from '@features/memo/synced-block/synced-place'
+import type { MathResults } from '@entities/memo/settings/settings.schema'
 import { SYNCED_BLOCK } from '@entities/memo/body/synced-block'
 
 type SyncedTextProps = SyncedTextOptions & {
-    showsResults: boolean
+    mathResults: MathResults
     onEditorChange: (editor: Editor | null) => void
     onLinkRequest: () => void
     onInsertRequest: (kind: InsertKind) => void
@@ -30,7 +31,7 @@ export const SyncedText: FC<SyncedTextProps> = ({
     sourcePageId,
     label,
     isEditable,
-    showsResults,
+    mathResults,
     onEditorChange,
     onLinkRequest,
     onInsertRequest,
@@ -51,7 +52,7 @@ export const SyncedText: FC<SyncedTextProps> = ({
         content: { type: SYNCED_BLOCK, attrs: block.getAttributes() },
         label,
         isEditable,
-        showsResults,
+        mathResults,
         keyHandlerRefs: [slashKeyRef, tagKeyRef, pageKeyRef, addressKeyRef],
         onHoldChange: (isHeld) => bodies.setHeld(sourcePageId, isHeld),
         onFocus: onEditorChange,
