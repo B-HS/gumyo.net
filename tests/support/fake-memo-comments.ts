@@ -10,9 +10,14 @@ const GONE = 'MEMO_COMMENT_NOT_FOUND'
 const newThreadSchema = z.strictObject({
     id: z.string(),
     blockId: z.string().optional(),
+    propertyId: z.string().optional(),
     anchor: z.object({ quote: z.string(), start: z.string().optional(), end: z.string().optional() }).optional(),
     suggestion: z
-        .discriminatedUnion('type', [z.strictObject({ type: z.literal('edit'), text: z.string() }), z.strictObject({ type: z.literal('delete') })])
+        .discriminatedUnion('type', [
+            z.strictObject({ type: z.literal('edit'), text: z.string() }),
+            z.strictObject({ type: z.literal('insert'), markdown: z.string(), position: z.strictObject({ after: z.string() }) }),
+            z.strictObject({ type: z.literal('delete') }),
+        ])
         .optional(),
     comment: z.object({ text: z.string().min(1) }).optional(),
 })
@@ -90,7 +95,8 @@ export const createFakeMemoComments = (first: readonly MemoThread[], me: MemoPer
                 return createDataResponse({ items, nextCursor: null })
             }
             const { id, comment, ...place } = newThreadSchema.parse(body)
-            return save(createMemoThread({ ...place, id, pageId, author: me, text: comment?.text }))
+            const blockId = place.suggestion?.type === 'insert' ? place.suggestion.position.after : (place.blockId ?? null)
+            return save(createMemoThread({ ...place, blockId, id, pageId, author: me, text: comment?.text }))
         },
         answerThread: (path: string, method: string, body: unknown) => {
             const [id = '', part] = path.split('/')

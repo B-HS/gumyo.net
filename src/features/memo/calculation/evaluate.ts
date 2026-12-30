@@ -34,6 +34,7 @@ const FUNCTIONS: ReadonlyMap<string, (value: number) => number> = new Map([
     ['tan', Math.tan],
     ['log', Math.log10],
     ['ln', Math.log],
+    ['exp', Math.exp],
 ])
 
 const readTokens = (given: string): readonly Token[] => {
@@ -141,18 +142,24 @@ const isGroupedSum = (tokens: readonly Token[]) =>
 /** Works out a value that is given to a name, such as `18,000` or `price * 2`. */
 export const evaluate = (text: string, variables: Variables) => calculate(readTokens(text), variables)
 
-/** Works out the sum at the end of a text. Words may stand before it, as in `Total 3 + 4`. */
-export const evaluateEnd = (text: string, variables: Variables): Calculation | null => {
+/** Works out what stands at the end of a text and `isWanted`. Words may stand before it. */
+const findEnd = (text: string, variables: Variables, isWanted: (tokens: readonly Token[]) => boolean): Calculation | null => {
     const tokens = readTokens(text)
     for (const index of tokens.keys()) {
         const before = tokens[index - 1]
         const rest = tokens.slice(index)
         if (isOperator(before) || (index > 0 && isOperator(rest[0]) && rest[0]?.value !== '(')) continue
-        const value = isSum(rest) ? calculate(rest, variables) : null
+        const value = isWanted(rest) ? calculate(rest, variables) : null
         if (value !== null) return { value, isGrouped: isGroupedSum(rest) }
     }
     return null
 }
+
+/** Works out the sum at the end of a text, as in `Total 3 + 4`. */
+export const evaluateEnd = (text: string, variables: Variables) => findEnd(text, variables, isSum)
+
+/** Works out a sum or takes the number at the end of a text, as in `lunch 12.50`. */
+export const evaluateAmount = (text: string, variables: Variables) => findEnd(text, variables, () => true)?.value ?? null
 
 /** Writes a result without the noise of binary fractions. */
 export const formatResult = ({ value, isGrouped }: Calculation) => {

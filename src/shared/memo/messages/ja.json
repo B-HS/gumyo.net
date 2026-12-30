@@ -143,7 +143,8 @@
             "image": "写真",
             "tableOfContents": "目次",
             "unsupported": "まだ表示できない内容です",
-            "video": "動画"
+            "video": "動画",
+            "map": "地図"
         },
         "blockDuplicate": "複製",
         "blockGroupInsert": "挿入",
@@ -181,7 +182,13 @@
             "columns5": "5段",
             "tabs": "タブ",
             "tableOfContents": "目次",
-            "breadcrumb": "パンくずリスト"
+            "breadcrumb": "パンくずリスト",
+            "childPage": "下位のメモ",
+            "blockMath": "数式",
+            "inlineMath": "行内の数式",
+            "embed": "埋め込み",
+            "map": "地図",
+            "graph": "グラフ"
         },
         "blockStyle": "文字のスタイル",
         "blockUnsupported": "まだ表示できない内容です",
@@ -633,7 +640,7 @@
             "rowCountShown": "{total}行中{count}行",
             "rowCreate": "「{name}」の行を作成",
             "rowDown": "下へ移す",
-            "rowLinks": "行の関係とタスク",
+            "rowLinks": "関係、タスク、スプリント",
             "rowNone": "一致する行がありません",
             "rowSearch": "行を検索",
             "rowSearchOrCreate": "行を検索または作成",
@@ -814,7 +821,52 @@
             "verifyTakeBack": "確認を取り消す",
             "verifyUntil": "この日まで確認",
             "relatedFailed": "読み込めませんでした。もう一度",
-            "relatedMore": "つながった行をもっと見る"
+            "relatedMore": "つながった行をもっと見る",
+            "pageLayout": "レイアウト",
+            "pageLayoutTitle": "行ページのレイアウト",
+            "pinned": "タイトルの下に大きく表示",
+            "pinnedHint": "選んだ順に{count}個まで表示します。",
+            "place": "残りのプロパティの位置",
+            "placeHint": "狭い画面では常に本文の上に表示します。",
+            "placeOption": {
+                "top": "本文の上",
+                "side": "本文の横"
+            },
+            "sprints": "スプリント",
+            "sprintsHint": "行を数週間ごとにまとめて進めます。",
+            "sprintsNew": "スプリントの表を新しく作る",
+            "sprintPeriod": "期間",
+            "sprintStatus": "ステータス",
+            "sprintNew": "新しいスプリント",
+            "sprintMake": "作成",
+            "sprintName": "名前",
+            "sprintFrom": "開始日",
+            "sprintLength": "長さ",
+            "sprintLengthHint": "{day}に終わります。",
+            "sprintWeeks": "{count}週間",
+            "sprintStartNow": "すぐに開始",
+            "sprintStart": "開始",
+            "sprintStarted": "{name}を開始しました。",
+            "sprintFinish": "終了",
+            "sprintFinishTitle": "{name}を終了",
+            "sprintFinished": "{name}を終了しました。移したタスク{count}件",
+            "sprintResult": "完了{done}件、残り{open}件",
+            "sprintOpenTasks": "残りのタスク",
+            "sprintToNext": "次へ移す（{name}）",
+            "sprintToNew": "次を作って移す（{name}）",
+            "sprintToBacklog": "バックログへ戻す",
+            "sprintToStay": "そのままにする",
+            "sprintStartNext": "{name}をすぐに開始",
+            "sprintNone": "進行中のスプリントはありません",
+            "sprintProgress": "完了したタスク",
+            "sprintShown": "表示するスプリント",
+            "sprintScope": {
+                "all": "すべて",
+                "current": "現在",
+                "next": "次",
+                "last": "前回",
+                "backlog": "バックログ"
+            }
         },
         "deletedDatabase": "データベースをゴミ箱に移しました",
         "deletedFolder": "フォルダーをゴミ箱に移しました",
@@ -854,15 +906,21 @@
         "drawingDiscardTitle": "描いたものを破棄しますか?",
         "drawingFailed": "絵を読み込めませんでした。接続を確認して、もう一度お試しください。",
         "drawingPaper": "用紙",
+        "drawingPaperMore": "用紙を広げる",
         "drawingSave": "挿入",
+        "drawingSaveFailed": "保存できませんでした。変更は残っています。もう一度お試しください。",
         "drawingSize": "太さ",
         "drawingSizeOption": "太さ {size}",
         "drawingTool": "ツール",
         "drawingTools": {
             "pen": "ペン",
-            "marker": "マーカー",
-            "eraser": "消しゴム"
+            "eraser": "消しゴム",
+            "shape": "図形",
+            "text": "テキスト",
+            "space": "スペースを追加",
+            "select": "選択"
         },
+        "drawingPen": "ペンの種類",
         "drawingUnknown": "この画面では続きを描けない絵です",
         "emptyDescription": "下の「新しいメモ」で始めるか、ほかのフォルダーから移してください。",
         "emptyTitle": "メモがありません",
@@ -1012,6 +1070,16 @@
         },
         "pictureResize": "サイズ: {name}",
         "pictureWidth": "サイズ {percent}%",
+        "pictureWidthAll": "すべての写真を{percent}%に",
+        "pictureCrop": "切り抜きと回転",
+        "pictureCropDescription": "残す部分をドラッグして決めます。",
+        "pictureCropArea": "残す部分",
+        "pictureDraw": "写真に描く",
+        "pictureKeep": "保存",
+        "pictureOpenFailed": "写真を開けませんでした。接続を確認してもう一度お試しください。",
+        "pictureTurnLeft": "左に回転",
+        "pictureTurnRight": "右に回転",
+        "pictureShape": "比率",
         "pin": "固定",
         "pinned": "固定",
         "print": "印刷",
@@ -1140,8 +1208,8 @@
         "settingsGroups": "一覧を日付でまとめる",
         "settingsQuickNote": "クイックメモを続けて書く",
         "settingsQuickNoteHint": "オフにすると毎回新しいメモを作ります。Option (Alt) Shift N で開きます。",
-        "settingsResults": "計算の答えを表示",
-        "settingsResultsHint": "行の終わりに = を書くと答えが薄く表示され、Tab か Enter で入力できます。",
+        "settingsResults": "計算の答え",
+        "settingsResultsHint": "= で終わる行の答えです。薄く表示されたらTabで受け取ります。式や上の値が変わると答えも変わります。",
         "settingsSort": "一覧の標準の並び順",
         "settingsSortHint": "並び順を個別に決めたフォルダはそのままです。",
         "settingsWebhooksHint": "メモが変わると他のサービスに知らせます。",
@@ -1209,7 +1277,13 @@
             "mergeOrSplit": "セルの結合と分割",
             "rowAfter": "下に行を挿入",
             "rowBefore": "上に行を挿入",
-            "headerColumn": "見出し列を切り替え"
+            "headerColumn": "見出し列を切り替え",
+            "rowUp": "行を上へ",
+            "rowDown": "行を下へ",
+            "columnLeft": "列を左へ",
+            "columnRight": "列を右へ",
+            "toText": "テキストに変える",
+            "fromText": "選んだ行を表にする"
         },
         "tagCreate": "タグ #{name} を作る",
         "tagEmptyDescription": "本文に #タグ と書くとここに集まります。",
@@ -1260,6 +1334,8 @@
         "unpin": "固定を外す",
         "versionActions": "時点のメニュー",
         "versionChangedOnly": "変更のみ",
+        "versionAuthors": "人ごとに色分け",
+        "versionAuthorsHint": "直近20個のバージョンで判断します。一緒に書いた文はそのバージョンを残した人の色で表示します。色のない文はそれ以前からあった文です。",
         "versionChanges": "追加 {added} 行、削除 {removed} 行",
         "versionCompared": "{time} との比較",
         "versionFailed": "編集履歴を変更できませんでした。接続を確認してもう一度お試しください。",
@@ -1455,6 +1531,8 @@
         },
         "pushHidesTitles": "通知でタイトルを隠す",
         "pushHidesTitlesHint": "ロック画面にメモのタイトルとコメントの文が表示されません。すべてのデバイスに適用されます。",
+        "mutesMentions": "@で呼ばれた通知を受け取らない",
+        "mutesMentionsHint": "他の人に呼ばれても知らせません。",
         "notificationSettings": "通知の設定",
         "notificationSettingsDescription": "メモを閉じているときに、どこで何を表示するかを決めます。",
         "settingsNotificationsHint": "メモを閉じていてもリマインダーを受け取ります。",
@@ -1559,7 +1637,9 @@
             "passwordChanged": "新しいパスワードを保存しました",
             "passwordShort": "{count}文字未満です。",
             "file": "ロックされた添付ファイル",
-            "isShared": "共有しているメモはロックできません。"
+            "isShared": "共有しているメモはロックできません。",
+            "deleteTitle": "ロックしたメモを削除",
+            "deleteDescription": "削除するにはパスワードを入力してください。"
         },
         "transfer": {
             "import": "取り込み",
@@ -1770,9 +1850,11 @@
             "onProperty": "プロパティ一つ",
             "textGone": "元の文章は削除されました。",
             "suggest": "提案する",
-            "suggestEdit": "変更の提案",
-            "suggestDelete": "削除の提案",
+            "suggestEdit": "修正",
+            "suggestInsert": "下に追加",
+            "suggestDelete": "削除",
             "suggestPlaceholder": "変更後の文章を入力してください。",
+            "insertPlaceholder": "この下に入れる文を入力してください。",
             "reasonPlaceholder": "理由を書けます。",
             "suggested": {
                 "edit": "この変更を提案しています。",
@@ -1801,7 +1883,23 @@
             "stale": "提案の後に文章が変わったため、反映できませんでした。",
             "isFull": "コメントが多すぎるため、これ以上残せません。",
             "failed": "コメントを変更できませんでした。しばらくしてからもう一度お試しください。",
-            "save": "保存"
+            "save": "保存",
+            "files": "添付",
+            "fileAdd": "ファイルを添付",
+            "fileRemove": "{name}を外す",
+            "fileSave": "{name}をダウンロード",
+            "fileGone": "削除済み",
+            "onPropertyOf": "{name}にコメント",
+            "propertyCount": "{name}のコメント{count}件",
+            "notify": "このメモの通知",
+            "notifyUsualOwner": "既定（すべてのコメント）",
+            "notifyUsual": "既定（自分が参加した会話）",
+            "notifyOption": {
+                "all": "すべてのコメント",
+                "replies": "自分が参加した会話と自分への@",
+                "mentions": "自分への@のみ",
+                "none": "受け取らない"
+            }
         },
         "presence": {
             "here": "いま一緒に見ている人: {names}",
@@ -2161,7 +2259,10 @@
             "approach": "拡大して見る",
             "noPlaceTitle": "場所のプロパティがありません",
             "noPlaceDescription": "場所のプロパティを追加すると、行が地図に表示されます。",
-            "without": "場所のない{count}行は地図にありません。"
+            "without": "場所のない{count}行は地図にありません。",
+            "choosePlace": "場所を選ぶ",
+            "edit": "場所を変える",
+            "openNamed": "{name}を地図で開く"
         },
         "feed": {
             "open": "続きを読む",
@@ -2352,7 +2453,13 @@
             },
             "copy": "書式をコピー",
             "paste": "書式をペースト",
-            "clear": "書式を消す"
+            "clear": "書式を消す",
+            "direction": "文字の方向",
+            "directions": {
+                "none": "自動",
+                "ltr": "左から右",
+                "rtl": "右から左"
+            }
         },
         "tool": {
             "open": "文章の整理",
@@ -2384,6 +2491,232 @@
             "contentsEmpty": "見出しを書くとここに集まります。"
         },
         "settingsSortChecked": "チェックした項目を下へ",
-        "settingsSortCheckedHint": "チェックするとそのリストの一番下へ移ります。"
+        "settingsSortCheckedHint": "チェックするとそのリストの一番下へ移ります。",
+        "hasNews": "新しい変更あり",
+        "mention": {
+            "title": "人、日付、メモ",
+            "memos": "メモ",
+            "newMemo": "新しいメモ「{title}」",
+            "days": "日付",
+            "today": "今日",
+            "tomorrow": "明日",
+            "yesterday": "昨日"
+        },
+        "backlink": {
+            "title": "このメモへのリンク",
+            "none": "まだありません。ほかのメモで [[ と入力するとこのメモを呼び出せます。",
+            "failed": "読み込めませんでした。"
+        },
+        "blockLink": {
+            "copy": "ブロックのリンクをコピー",
+            "copied": "ブロックのリンクをコピーしました。",
+            "failed": "コピーできませんでした。"
+        },
+        "address": {
+            "title": "貼り付けたアドレスの表示",
+            "link": "そのまま",
+            "named": "タイトルに変える",
+            "bookmark": "ブックマーク",
+            "memo": "メモの名前に変える",
+            "embed": "埋め込む"
+        },
+        "find": {
+            "open": "メモ内を検索",
+            "words": "検索する言葉",
+            "next": "次へ",
+            "previous": "前へ",
+            "count": "{count}件中{index}件目",
+            "none": "なし",
+            "replaceOpen": "置換を開く",
+            "replacement": "置き換える言葉",
+            "replace": "置換",
+            "replaceAll": "すべて置換",
+            "replaced": "{count}か所を置き換えました。",
+            "case": "大文字と小文字を区別",
+            "close": "検索を閉じる"
+        },
+        "detected": {
+            "title": "日付と電話番号",
+            "date": "日付に変える",
+            "event": "予定を作成",
+            "call": "電話をかける",
+            "copy": "番号をコピー",
+            "copied": "番号をコピーしました。"
+        },
+        "settingsTags": "スペースでタグに変える",
+        "settingsTagsHint": "#の後の言葉は、スペースを入れるとタグになります。オフでも # の後の一覧から選べます。",
+        "settingsShortcuts": "本文のショートカット",
+        "settingsShortcutsHint": "Notion を選ぶと、Cmd(Ctrl) Option(Alt) と数字で種類を変えます。",
+        "shortcutSet": {
+            "notes": "メモ(macOS)",
+            "notion": "Notion"
+        },
+        "moveBlocks": {
+            "open": "別のメモに移動",
+            "title": "ブロックを移動",
+            "description": "{count}個のブロックを選んだメモの最後に移動します。",
+            "done": "「{name}」に移動しました。",
+            "show": "表示",
+            "failed": "移動できませんでした。接続を確認して、もう一度お試しください。",
+            "tooMany": "一度に移動できるのは{count}個までです。"
+        },
+        "tableGrip": {
+            "row": "行のハンドル",
+            "column": "列のハンドル"
+        },
+        "drawingPens": {
+            "pen": "ペン",
+            "fountain": "万年筆",
+            "monoline": "モノライン",
+            "pencil": "鉛筆",
+            "crayon": "クレヨン",
+            "marker": "蛍光ペン"
+        },
+        "drawingEraser": "消し方",
+        "drawingErasers": {
+            "whole": "線ごと",
+            "part": "触れた部分"
+        },
+        "drawingShape": "図形の種類",
+        "drawingShapes": {
+            "line": "線",
+            "arrow": "矢印",
+            "rectangle": "四角形",
+            "ellipse": "円"
+        },
+        "drawingSelectHint": "押すか囲んで選びます",
+        "drawingSpaceHint": "広げたい所から下へドラッグします",
+        "drawingChosen": "{count}個を選択中",
+        "drawingGroup": "グループにする",
+        "drawingUngroup": "グループを解除",
+        "drawingDuplicate": "複製",
+        "drawingRemove": "選んだものを削除",
+        "drawingPicture": "写真を置く",
+        "drawingPictureFailed": "この写真を開けませんでした",
+        "drawingText": "テキストの内容",
+        "drawingSignature": "署名",
+        "drawingSignatureHint": "署名はこのデバイスにだけ残ります。",
+        "drawingSignatures": "保存した署名",
+        "drawingSignatureInsert": "署名{index}を入れる",
+        "drawingSignatureRemove": "署名{index}を削除",
+        "drawingSignaturePaper": "署名を書く場所",
+        "drawingSignatureClear": "書き直す",
+        "drawingSignatureKeep": "保存して入れる",
+        "pictureShapes": {
+            "free": "自由",
+            "square": "1:1",
+            "photo": "4:3",
+            "tall": "3:4",
+            "wide": "16:9"
+        },
+        "pictureHandles": {
+            "nw": "左上",
+            "n": "上",
+            "ne": "右上",
+            "e": "右",
+            "se": "右下",
+            "s": "下",
+            "sw": "左下",
+            "w": "左"
+        },
+        "math": {
+            "title": "数式を編集",
+            "latex": "LaTeX",
+            "empty": "数式を書く",
+            "edit": "数式を編集: {latex}",
+            "hint": "Enterで完了、Shift+Enterで改行します。",
+            "done": "完了"
+        },
+        "code": {
+            "language": "コードの言語",
+            "plain": "テキスト",
+            "wrap": "長い行を折り返す",
+            "copy": "コードをコピー",
+            "copied": "コードをコピーしました。",
+            "show": "コードを表示",
+            "hide": "コードを隠す",
+            "diagram": "ダイアグラム",
+            "diagramFailed": "描画できませんでした。コードを確認してください。"
+        },
+        "embed": {
+            "address": "埋め込むページのアドレス",
+            "insert": "埋め込む",
+            "hint": "{services}のアドレスを埋め込めます。",
+            "refused": "このアドレスはメモの中に表示できません。本文に貼り付けてブックマークにできます。",
+            "remove": "埋め込みを削除",
+            "resize": "高さを変える",
+            "menu": "{name}のメニュー",
+            "originalSize": "元の高さに戻す",
+            "toBookmark": "ブックマークに変える"
+        },
+        "moveNumber": "ドラッグして数を変える",
+        "mathResults": {
+            "suggest": "薄く表示",
+            "insert": "すぐに入力",
+            "off": "オフ"
+        },
+        "graph": {
+            "plane": "グラフ: {formulas}",
+            "surface": "3次元グラフ: {formula}",
+            "surfaceNote": "{formula}、xとyは-{reach}から{reach}、高さは{lowest}から{highest}",
+            "mistake": "描画できない式: {formula}",
+            "closer": "拡大",
+            "farther": "縮小",
+            "reset": "最初の位置に戻す"
+        },
+        "present": {
+            "start": "発表する",
+            "title": "発表: {name}",
+            "next": "次のスライド",
+            "previous": "前のスライド",
+            "place": "{count}枚中{index}枚目",
+            "fullscreen": "全画面",
+            "close": "発表を終える"
+        },
+        "copy": {
+            "start": "複製",
+            "done": "複製しました。",
+            "open": "開く",
+            "needsConnection": "複製には接続が必要です。",
+            "tooMany": "一度に複製できるのは200件までです。",
+            "failed": "複製できませんでした。もう一度お試しください。"
+        },
+        "readOnly": {
+            "put": "編集できないようにする",
+            "take": "編集できるようにする",
+            "notice": "編集できないようにしたメモです。"
+        },
+        "choice": {
+            "start": "複数選択",
+            "finish": "完了",
+            "count": "メモ{count}件",
+            "chosen": "{count}件を選択中",
+            "all": "すべて選択",
+            "row": "{name}を選択",
+            "bar": "選択したメモ",
+            "pin": "ピン留め",
+            "unpin": "ピン留めを外す",
+            "move": "移動",
+            "remove": "削除",
+            "removed": "メモ{count}件を削除しました。",
+            "moveTitle": "選択したメモを移動"
+        },
+        "digest": {
+            "tasks": "タスク{count}件中{done}件完了",
+            "files": "添付{count}件"
+        },
+        "made": "作成日時",
+        "timeSwitch": "作成日時と編集日時を切り替える",
+        "pageId": {
+            "copy": "idをコピー",
+            "done": "idをコピーしました。",
+            "failed": "コピーできませんでした。",
+            "setting": "メニューに「idをコピー」を表示",
+            "settingHint": "APIでプログラムを作るときに使います。"
+        },
+        "folderUp": "上へ",
+        "folderDown": "下へ",
+        "searchSort": "並び順",
+        "searchSortFit": "一致順"
     }
 }

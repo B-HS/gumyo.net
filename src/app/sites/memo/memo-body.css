@@ -20,7 +20,11 @@
     }
 
     .memo-body :is([data-align='right']) {
-        text-align: end;
+        text-align: right;
+    }
+
+    .memo-body :is(p, h2, h3, h4, h5):not([dir]) {
+        unicode-bidi: plaintext;
     }
 
     .memo-body :is([data-align='justify']) {
@@ -48,6 +52,24 @@
         color: var(--sp-muted-foreground);
         cursor: pointer;
         user-select: none;
+    }
+
+    .memo-number-handle {
+        display: inline-block;
+        width: 1.25rem;
+        height: 0.75rem;
+        margin-inline: 0.25rem;
+        border: 1px solid var(--sp-border);
+        background: linear-gradient(var(--sp-muted-foreground), var(--sp-muted-foreground)) center / 1px 0.375rem no-repeat var(--sp-card);
+        cursor: ew-resize;
+        touch-action: none;
+        user-select: none;
+        vertical-align: -0.0625rem;
+    }
+
+    .memo-number-handle:is(:hover, :focus-visible) {
+        border-color: var(--sp-foreground);
+        outline: none;
     }
 
     .memo-result::before {
@@ -260,6 +282,34 @@
         background: color-mix(in oklab, var(--sp-signal) 16%, transparent);
     }
 
+    .memo-body .memo-detected {
+        text-decoration: underline dotted var(--sp-muted-foreground);
+        text-underline-offset: 4px;
+        cursor: pointer;
+    }
+
+    .memo-body.is-choosing {
+        caret-color: transparent;
+    }
+
+    .memo-body.is-choosing ::selection {
+        background: transparent;
+    }
+
+    .memo-body .is-chosen {
+        background: color-mix(in oklab, var(--sp-foreground) 10%, transparent);
+        box-shadow: 0 0 0 2px color-mix(in oklab, var(--sp-foreground) 10%, transparent);
+    }
+
+    .memo-body .memo-match {
+        background: color-mix(in oklab, var(--sp-signal) 24%, transparent);
+    }
+
+    .memo-body .memo-match.is-current {
+        background: var(--sp-signal);
+        color: var(--sp-signal-foreground);
+    }
+
     [data-peer-tone='0'] {
         --memo-peer: oklch(0.5 0.18 260);
     }
@@ -343,6 +393,90 @@
         white-space: pre;
     }
 
+    .memo-diagram {
+        --mermaid-fontSize: 13px;
+        --mermaid-background: var(--sp-background);
+        --mermaid-mainBkg: var(--sp-card);
+        --mermaid-nodeBorder: var(--sp-foreground);
+        --mermaid-nodeTextColor: var(--sp-foreground);
+        --mermaid-primaryTextColor: var(--sp-foreground);
+        --mermaid-primaryBorderColor: var(--sp-foreground);
+        --mermaid-textColor: var(--sp-foreground);
+        --mermaid-titleColor: var(--sp-foreground);
+        --mermaid-lineColor: var(--sp-muted-foreground);
+        --mermaid-clusterBkg: transparent;
+        --mermaid-clusterBorder: var(--sp-border);
+        --mermaid-edgeLabelBackground: var(--sp-background);
+        --mermaid-flowchartEdgeLabelColor: var(--sp-foreground);
+        --mermaid-erEdgeLabelColor: var(--sp-foreground);
+        --mermaid-erMarkerFill: var(--sp-background);
+        --mermaid-actorBorder: var(--sp-foreground);
+        --mermaid-actorTextColor: var(--sp-foreground);
+        --mermaid-signalColor: var(--sp-foreground);
+        --mermaid-signalTextColor: var(--sp-foreground);
+        --mermaid-noteBkgColor: var(--sp-muted);
+        --mermaid-noteBorderColor: var(--sp-border);
+        --mermaid-noteTextColor: var(--sp-foreground);
+        --mermaid-gridColor: var(--sp-border);
+        --mermaid-pie1: var(--sp-chart-1);
+        --mermaid-pie2: var(--sp-chart-2);
+        --mermaid-pie3: var(--sp-chart-3);
+        --mermaid-pie4: var(--sp-chart-4);
+        --mermaid-pie5: var(--sp-chart-5);
+        --mermaid-pieStrokeColor: var(--sp-background);
+        --mermaid-pieOuterStrokeColor: var(--sp-border);
+        --mermaid-pieTitleTextColor: var(--sp-foreground);
+        --mermaid-pieLegendTextColor: var(--sp-foreground);
+    }
+
+    .memo-diagram rect {
+        rx: 0;
+        ry: 0;
+    }
+
+    .memo-body pre.is-wrapped {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .memo-body [data-body-node='code'] {
+        border: 1px solid var(--sp-border);
+        background: color-mix(in oklab, var(--sp-muted) 30%, transparent);
+    }
+
+    .memo-body [data-body-node='code'] > pre {
+        border: 0;
+        background: none;
+    }
+
+    .memo-body pre :is(.hljs-comment, .hljs-quote, .hljs-meta) {
+        color: var(--sp-muted-foreground);
+    }
+
+    .memo-body pre :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-section, .hljs-link, .hljs-doctag) {
+        --memo-ink: var(--color-purple-600);
+    }
+
+    .memo-body pre :is(.hljs-string, .hljs-regexp, .hljs-addition, .hljs-symbol, .hljs-bullet) {
+        --memo-ink: var(--color-green-600);
+    }
+
+    .memo-body pre :is(.hljs-number, .hljs-type, .hljs-built_in, .hljs-variable, .hljs-template-variable, .hljs-params) {
+        --memo-ink: var(--color-orange-600);
+    }
+
+    .memo-body pre :is(.hljs-title, .hljs-name, .hljs-attr, .hljs-attribute, .hljs-property, .hljs-selector-class, .hljs-selector-id) {
+        --memo-ink: var(--color-blue-600);
+    }
+
+    .memo-body pre .hljs-deletion {
+        --memo-ink: var(--color-red-600);
+    }
+
+    .memo-body pre [class*='hljs-']:not(.hljs-comment, .hljs-quote, .hljs-meta) {
+        color: color-mix(in oklab, var(--memo-ink, var(--sp-foreground)) 70%, var(--sp-foreground));
+    }
+
     .memo-body blockquote {
         border: 1px solid var(--sp-border);
         border-inline-start-width: 4px;
@@ -402,6 +536,10 @@
     .memo-body .ProseMirror-selectednode > :first-child {
         outline: 1px solid var(--sp-ring);
         outline-offset: 1px;
+    }
+
+    .memo-crop {
+        box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
     }
 
     @media screen {
@@ -815,6 +953,12 @@
 
     .memo-comparison tr:is(.is-added, .is-removed) > :first-child {
         box-shadow: inset 4px 0 0 var(--memo-change);
+    }
+
+    .memo-body .memo-authored {
+        box-shadow: inset 3px 0 0 var(--memo-peer);
+        background: color-mix(in oklab, var(--memo-peer) 14%, transparent);
+        padding: 0.25rem 0.75rem;
     }
 
     .memo-comparison > .memo-heading > .memo-fold.memo-fold {

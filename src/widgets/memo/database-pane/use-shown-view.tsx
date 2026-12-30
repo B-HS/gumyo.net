@@ -29,6 +29,8 @@ type ShownViewOptions = {
     getRowHref: (rowId: string) => string
     /** What the dashboard around the view says. */
     also?: MemoRowFilter | null
+    /** What new rows have because of that. */
+    starts?: MemoValueChanges
     /** Called when the row that is open beside the view is gone. */
     onRowLeave: () => void
 }
@@ -37,7 +39,7 @@ const NO_PAGES: readonly MemoPage[] = []
 const NO_ROWS: ReadonlySet<string> = new Set()
 
 /** The rows of a view with everything that can be done with them, for a database that has the screen and for one in a text. */
-export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, also, onRowLeave }: ShownViewOptions) => {
+export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, also, starts, onRowLeave }: ShownViewOptions) => {
     const [chosenIds, setChosenIds] = useState(NO_ROWS)
     /** New rows stay until the user goes to another view, also when they do not fit its conditions yet. */
     const [added, setAdded] = useState<{ viewId: string | null; rowIds: ReadonlySet<string> }>({ viewId: null, rowIds: NO_ROWS })
@@ -67,7 +69,7 @@ export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, al
 
     const addRow = (values: MemoValueChanges = {}, title = '') => {
         if (source === undefined || view === undefined) return ''
-        const id = createRow(source, { ...createFittingValues(source, view), ...values }, title)
+        const id = createRow(source, { ...createFittingValues(source, view), ...starts, ...values }, title)
         keepRow(view.id, id)
         return id
     }
@@ -76,7 +78,7 @@ export const useShownView = ({ view, isLocked, isReadOnly, rowId, getRowHref, al
     const addRowOf = async (template: MemoPage | null, values: MemoValueChanges = {}) => {
         if (template === null || stored === undefined || view === undefined) return openRow(addRow(values))
         setIsCopying(true)
-        const id = await createRowOf(stored, template, { ...createFittingValues(stored, view), ...values }, () => openRow(addRow(values)))
+        const id = await createRowOf(stored, template, { ...createFittingValues(stored, view), ...starts, ...values }, () => openRow(addRow(values)))
         setIsCopying(false)
         if (id === null) return
         keepRow(view.id, id)

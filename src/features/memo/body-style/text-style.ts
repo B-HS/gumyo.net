@@ -4,11 +4,13 @@ import type { EditorState, Transaction } from '@tiptap/pm/state'
 import {
     type BodyAlign,
     type BodyColor,
+    type BodyDirection,
     type BodyFont,
     type BodyFontSize,
     type ListStyle,
     readBodyAlign,
     readBodyColor,
+    readBodyDirection,
     readBodyFont,
     readBodyFontSize,
     readListStyle,
@@ -21,6 +23,8 @@ export type TextStyle = {
     font: BodyFont | null
     size: BodyFontSize | null
     align: BodyAlign | null
+    /** Missing where the letters themselves tell it. */
+    direction: BodyDirection | null
     /** The color behind the block, or behind the cell of a table. */
     paint: BodyColor | null
     /** Missing outside a list. */
@@ -86,6 +90,7 @@ export const readTextStyle = (editor: Editor): TextStyle => {
         font: readBodyFont(letters.fontFamily),
         size: readBodyFontSize(letters.fontSize),
         align: readBodyAlign(listTextBlocks(state)[0]?.node.attrs.textAlign),
+        direction: readBodyDirection(listTextBlocks(state)[0]?.node.attrs.dir),
         paint: readBodyColor(listPainted(state)[0]?.node.attrs.background),
         list: list === null ? null : { type: list.type, style: readListStyle(list.node.attrs.style) },
     }
@@ -120,13 +125,17 @@ export const setLetterStyle = ({ state, view }: Editor, change: LetterChange) =>
 export const setMarker = (editor: Editor, color: BodyColor | null) =>
     color === null ? editor.commands.unsetHighlight() : editor.commands.setHighlight({ color })
 
-export const setAlign = ({ state, view }: Editor, align: BodyAlign | null) => {
+const setLineAttribute = ({ state, view }: Editor, name: 'textAlign' | 'dir', value: string | null) => {
     const { tr } = state
     listTextBlocks(state)
         .filter(({ node }) => ALIGNED_BLOCKS.includes(node.type.name))
-        .forEach(({ pos }) => tr.setNodeAttribute(pos, 'textAlign', align))
+        .forEach(({ pos }) => tr.setNodeAttribute(pos, name, value))
     view.dispatch(tr)
 }
+
+export const setAlign = (editor: Editor, align: BodyAlign | null) => setLineAttribute(editor, 'textAlign', align)
+
+export const setDirection = (editor: Editor, direction: BodyDirection | null) => setLineAttribute(editor, 'dir', direction)
 
 export const setPaint = ({ state, view }: Editor, color: BodyColor | null) => {
     const { tr } = state
@@ -148,7 +157,9 @@ export const clearStyle = ({ state, view }: Editor) => {
     const lines = listTextBlocks(state)
     if (selection.empty) lines.forEach(({ pos, node }) => removeLooks(tr, pos + 1, pos + 1 + node.content.size))
     else selection.ranges.forEach(({ $from, $to }) => removeLooks(tr, $from.pos, $to.pos))
-    lines.filter(({ node }) => ALIGNED_BLOCKS.includes(node.type.name)).forEach(({ pos }) => tr.setNodeAttribute(pos, 'textAlign', null))
+    lines
+        .filter(({ node }) => ALIGNED_BLOCKS.includes(node.type.name))
+        .forEach(({ pos }) => tr.setNodeAttribute(pos, 'textAlign', null).setNodeAttribute(pos, 'dir', null))
     listPainted(state).forEach(({ pos }) => tr.setNodeAttribute(pos, 'background', null))
     tr.setStoredMarks([])
     view.dispatch(tr)
@@ -174,7 +185,10 @@ export const copyStyle = ({ state }: Editor) => {
         marks: marks.filter(({ type }) => LOOK_MARKS.includes(type.name)).map(({ type, attrs }) => ({ type: type.name, attrs })),
         block:
             line !== undefined && ALIGNED_BLOCKS.includes(line.node.type.name)
-                ? { type: line.node.type.name, attrs: { textAlign: line.node.attrs.textAlign, level: line.node.attrs.level } }
+                ? {
+                      type: line.node.type.name,
+                      attrs: { textAlign: line.node.attrs.textAlign, dir: line.node.attrs.dir, level: line.node.attrs.level },
+                  }
                 : null,
         paint: readBodyColor(listPainted(state)[0]?.node.attrs.background),
     }
@@ -199,8 +213,8 @@ export const pasteStyle = ({ state, view }: Editor) => {
     lines.forEach(({ pos, node }) => {
         const { block } = style
         if (block === null || !ALIGNED_BLOCKS.includes(node.type.name)) return
-        const { textAlign, level } = block.attrs
-        const attributes = { ...tr.doc.nodeAt(pos)?.attrs, textAlign, ...(level === undefined ? {} : { level }) }
+        const { textAlign, dir, level } = block.attrs
+        const attributes = { ...tr.doc.nodeAt(pos)?.attrs, textAlign, dir, ...(level === undefined ? {} : { level }) }
         const type = schema.nodes[block.type]!
         const { parent } = tr.doc.resolve(pos)
         const canChange = parent.canReplaceWith(tr.doc.resolve(pos).index(), tr.doc.resolve(pos).index() + 1, type)

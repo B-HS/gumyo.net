@@ -2,7 +2,7 @@
 
 import type { Editor } from '@tiptap/core'
 import { type NodeViewProps, NodeViewWrapper } from '@tiptap/react'
-import { AppWindow, CircleHelp, File, Image, Link2, ListTree, type LucideIcon, Mic, Pencil, Route, SquareFunction, Video } from 'lucide-react'
+import { AppWindow, CircleHelp, File, Image, Link2, ListTree, type LucideIcon, MapPin, Mic, Pencil, Route, SquareFunction, Video } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { AttachmentBlockProps } from '@features/memo/attachment/attachment-block.type'
@@ -10,13 +10,18 @@ import { AudioBlock } from '@features/memo/attachment/audio-block'
 import { BookmarkBlock } from '@features/memo/attachment/bookmark-block'
 import { FileBlock } from '@features/memo/attachment/file-block'
 import { PictureBlock } from '@features/memo/attachment/picture-block'
+import { leaveBlock } from '@features/memo/body-editor/insert-unfinished'
 import { DrawingBlock } from '@features/memo/drawing/drawing-block'
 import { BreadcrumbBlock } from '@features/memo/body-layout/breadcrumb-block'
 import { ContentsBlock } from '@features/memo/body-layout/contents-block'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
+import { EmbedBlock } from '@features/memo/embed/embed-block'
+import { MapBlock } from '@features/memo/map/map-block'
+import { MathBlock } from '@features/memo/math/math-block'
+import { createEmbedSource } from '@entities/memo/body/embed-source'
 
 type CardKind =
-    'blockMath' | 'tableOfContents' | 'breadcrumb' | 'image' | 'video' | 'audio' | 'file' | 'drawing' | 'bookmark' | 'embed' | 'unsupported'
+    'blockMath' | 'tableOfContents' | 'breadcrumb' | 'image' | 'video' | 'audio' | 'file' | 'drawing' | 'bookmark' | 'embed' | 'map' | 'unsupported'
 
 const CARD_ICONS: Record<CardKind, LucideIcon> = {
     blockMath: SquareFunction,
@@ -29,6 +34,7 @@ const CARD_ICONS: Record<CardKind, LucideIcon> = {
     drawing: Pencil,
     bookmark: Link2,
     embed: AppWindow,
+    map: MapPin,
     unsupported: CircleHelp,
 }
 const TEXT_ATTRIBUTES = ['title', 'name', 'caption', 'latex', 'url'] as const
@@ -90,6 +96,25 @@ export const BodyCard: FC<NodeViewProps> = (props) => {
         return (
             <NodeViewWrapper data-block-id={attrs.id} contentEditable={false} className='flex py-0.5'>
                 <BookmarkBlock {...props} attributes={attrs} />
+            </NodeViewWrapper>
+        )
+    if (kind === 'blockMath')
+        return (
+            <NodeViewWrapper data-block-id={attrs.id} contentEditable={false}>
+                <MathBlock
+                    latex={typeof attrs.latex === 'string' ? attrs.latex : ''}
+                    isBlock
+                    editor={props.editor}
+                    onChange={(latex) => props.updateAttributes({ latex })}
+                    onRemove={props.deleteNode}
+                    onLeave={() => leaveBlock(props.editor, props.getPos)}
+                />
+            </NodeViewWrapper>
+        )
+    if (kind === 'map' || (kind === 'embed' && (typeof attrs.url !== 'string' || createEmbedSource(attrs.url) !== null)))
+        return (
+            <NodeViewWrapper data-block-id={attrs.id} contentEditable={false} className='flex py-0.5'>
+                {kind === 'map' ? <MapBlock {...props} /> : <EmbedBlock {...props} />}
             </NodeViewWrapper>
         )
 

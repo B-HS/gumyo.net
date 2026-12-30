@@ -3,6 +3,8 @@ import { QUERY_KEY } from '@shared/query/query-key'
 /** Personal data starts with `viewer` so that the shared sign-out clears it. */
 export const MEMO_QUERY_KEY = {
     BLOCKS: (pageId: string, revision: number) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'blocks', pageId, revision] as const,
+    /** The places that point to a page. */
+    BACKLINKS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'backlinks', pageId] as const,
     TAG_REMOVAL: (name: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'tag-removal', name] as const,
     VAULT: (keyId: string | null) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'vault', keyId] as const,
     FILTERED: (filter: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'filtered', filter] as const,
@@ -49,6 +51,8 @@ export const MEMO_QUERY_KEY = {
     /** The conversations about the memos. */
     ASKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'asks'] as const,
     ASK_MESSAGES: (askId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'ask-messages', askId] as const,
+    /** The picture of a diagram that is written as code. */
+    DIAGRAM: (code: string, isDark: boolean) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'diagram', code, isDark] as const,
     /** How the memos are prepared for questions. */
     INDEX: [...QUERY_KEY.VIEWER.ALL, 'memo', 'index'] as const,
     /** The models that answer on this computer. The key of the server is left out. */
@@ -57,6 +61,7 @@ export const MEMO_QUERY_KEY = {
     VERSION: (pageId: string, versionId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'version', pageId, versionId] as const,
     COMPARISON: (pageId: string, versionId: string, earlierId: string | null) =>
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'comparison', pageId, versionId, earlierId] as const,
+    AUTHORS: (pageId: string, versionId: string, count: number) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'authors', pageId, versionId, count] as const,
     /** What the hub works out for the rows of a source, and for one row. */
     HUB_VALUES: (sourceId: string, propertyIds: readonly string[], version: number) =>
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'hub-values', sourceId, propertyIds, version] as const,
@@ -66,5 +71,5 @@ export const MEMO_QUERY_KEY = {
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'related-rows', pageId, propertyId, version] as const,
     FORMULA_CHECK: (sourceId: string, expression: string, pageId: string | null) =>
         [...QUERY_KEY.VIEWER.ALL, 'memo', 'formula-check', sourceId, expression, pageId] as const,
-    SEARCH: (words: string, filter: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'search', words, filter] as const,
+    SEARCH: (words: string, filter: unknown, sort: unknown) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'search', words, filter, sort] as const,
 } as const

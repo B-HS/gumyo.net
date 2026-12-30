@@ -21,6 +21,11 @@ export type MemoDialog =
     | { type: 'create-folder'; parentId: string | null }
     | { type: 'rename-folder'; folder: MemoPage }
     | { type: 'move'; page: MemoPage }
+    | { type: 'move-many'; pages: readonly MemoPage[] }
+    /** Asks for the password first. */
+    | { type: 'remove-locked'; pages: readonly MemoPage[] }
+    /** Blocks of the text of `page`. */
+    | { type: 'move-blocks'; page: MemoPage; blockIds: readonly string[] }
     | { type: 'create-database'; parentId: string | null }
     | { type: 'convert-folder'; folder: MemoPage }
     /** `null` is for a new property, which `view` then shows. */
@@ -39,6 +44,10 @@ export type MemoDialog =
     | { type: 'automation'; page: MemoPage; automation: Automation | null; sourceId: string | null; isFromList: boolean }
     | { type: 'import-csv'; source: MemoSource }
     | { type: 'row-links'; source: MemoSource }
+    | { type: 'page-layout'; source: MemoSource }
+    /** `source` is the one of the tasks. */
+    | { type: 'new-sprint'; source: MemoSource }
+    | { type: 'finish-sprint'; source: MemoSource }
     /** With `page` the new event is connected to that memo. */
     | { type: 'new-event'; day: string; page: MemoPage | null }
     | { type: 'event'; event: CalendarOccurrence }
@@ -48,13 +57,15 @@ export type MemoDialog =
     | { type: 'connect'; page: MemoPage }
     | { type: 'stored-file'; file: ConnectionOf<'file'> }
     | { type: 'blog-draft'; page: MemoPage }
+    /** Shows the text of `page` part by part. */
+    | { type: 'present'; page: MemoPage }
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
     | { type: 'share'; page: MemoPage; tab: ShareTab }
     | { type: 'accept-invite'; invite: ReceivedInvite }
     | { type: 'request-access'; pageId: string }
     | { type: 'leave-page'; page: MemoPage }
-    | { type: 'move-into-shared'; page: MemoPage; folder: MemoPage }
+    | { type: 'move-into-shared'; pages: readonly MemoPage[]; folder: MemoPage }
     /** `null` is for a new one. */
     | { type: 'webhook'; webhook: Webhook | null }
     | { type: 'renew-webhook-secret'; webhook: Webhook }

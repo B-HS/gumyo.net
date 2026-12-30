@@ -1,13 +1,13 @@
 import { Extension } from '@tiptap/core'
-import { createBlockAttributes, readBodyAlign, readBodyColor, readListStyle } from '@entities/memo/body/body-style'
+import { createBlockAttributes, readBodyAlign, readBodyColor, readBodyDirection, readListStyle } from '@entities/memo/body/body-style'
 
 /**
  * What the hub keeps on blocks beyond what Tiptap knows, as `contract/memo/schema.json` of the hub lists it.
  * The editor removes from a shared body every attribute that is not in its schema, so none may be missing here.
  */
 const ATTRIBUTES_BY_TYPE = {
-    paragraph: ['id', 'color', 'background', 'textAlign'],
-    heading: ['id', 'isCollapsible', 'color', 'background', 'textAlign'],
+    paragraph: ['id', 'color', 'background', 'textAlign', 'dir'],
+    heading: ['id', 'isCollapsible', 'color', 'background', 'textAlign', 'dir'],
     blockquote: ['id', 'color', 'background'],
     horizontalRule: ['id'],
     codeBlock: ['id', 'caption', 'isWrapped'],
@@ -28,6 +28,7 @@ const STYLE_READERS: Readonly<Record<string, (element: HTMLElement) => string | 
     color: (element) => readBodyColor(element.dataset.ink),
     background: (element) => readBodyColor(element.dataset.paint),
     textAlign: (element) => readBodyAlign(element.dataset.align),
+    dir: (element) => readBodyDirection(element.getAttribute('dir')),
     style: (element) => readListStyle(element.dataset.listStyle),
 }
 

@@ -2,7 +2,7 @@
 
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, type LucideIcon, Palette } from 'lucide-react'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, type LucideIcon, Palette, PilcrowLeft, PilcrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type ReactNode, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -14,6 +14,7 @@ import {
     BULLET_STYLES,
     NUMBER_STYLES,
     readBodyAlign,
+    readBodyDirection,
     readBodyFont,
     readBodyFontSize,
     readListStyle,
@@ -27,6 +28,7 @@ import {
     pasteStyle,
     readTextStyle,
     setAlign,
+    setDirection,
     setLetterStyle,
     setListStyle,
     setMarker,
@@ -50,6 +52,10 @@ const ALIGNS = [
     { value: 'right', Icon: AlignRight },
     { value: 'justify', Icon: AlignJustify },
 ] as const satisfies readonly { value: string; Icon: LucideIcon }[]
+const DIRECTIONS = [
+    { value: 'ltr', Icon: PilcrowRight },
+    { value: 'rtl', Icon: PilcrowLeft },
+] as const satisfies readonly { value: string; Icon: LucideIcon }[]
 /** The size of a memo without a choice stands between those that can be chosen. */
 const SIZES = [
     ...BODY_FONT_SIZES.slice(0, 2).map((size) => ({ value: size, label: String(Number.parseInt(size, 10)) })),
@@ -70,7 +76,7 @@ export const StylePopover: FC<StylePopoverProps> = ({ editor, className, keepsFo
             isCode: current.isActive('codeBlock'),
         }),
     })
-    const { ink, marker, font, size, align, paint, list } = style
+    const { ink, marker, font, size, align, direction, paint, list } = style
     const listStyles = list?.type === 'orderedList' ? NUMBER_STYLES : BULLET_STYLES
 
     const chooseMarker = (color: BodyColor | null) => {
@@ -161,6 +167,23 @@ export const StylePopover: FC<StylePopoverProps> = ({ editor, className, keepsFo
                             }))}
                             value={align ?? NONE}
                             onChange={(value) => setAlign(editor, readBodyAlign(value))}
+                            isFullWidth
+                        />,
+                    )}
+                    {renderField(
+                        t('style.direction'),
+                        <SegmentedControl
+                            aria-label={t('style.direction')}
+                            options={[
+                                { value: NONE, label: t('style.directions.none') },
+                                ...DIRECTIONS.map(({ value, Icon }) => ({
+                                    value,
+                                    label: <Icon aria-hidden='true' className='size-3.5' />,
+                                    ariaLabel: t(`style.directions.${value}`),
+                                })),
+                            ]}
+                            value={direction ?? NONE}
+                            onChange={(value) => setDirection(editor, readBodyDirection(value))}
                             isFullWidth
                         />,
                     )}

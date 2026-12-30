@@ -8,7 +8,10 @@ import { insertBlocks } from '@features/memo/attachment/insert-blocks'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
 import { useDrawingFiles } from '@features/memo/drawing/use-drawing-files'
+import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
+import { openHref } from '@features/memo/memo-link/open-href'
 import type { createEventChannel } from '@features/rich-text/create-event-channel'
+import { createPageHref } from '@shared/memo/lib/memo-route'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
 
 type InsertToolsProps = {
@@ -30,14 +33,22 @@ const PICTURE_TYPES = 'image/*,video/*'
 export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) => {
     const pictureInputRef = useRef<HTMLInputElement>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
-    const [openKind, setOpenKind] = useState<Exclude<InsertKind, 'image' | 'file'> | null>(null)
+    const [openKind, setOpenKind] = useState<Exclude<InsertKind, 'image' | 'file' | 'childPage'> | null>(null)
 
     const insertFiles = useInsertFiles()
     const { save } = useDrawingFiles()
+    const { createMemo } = useMemoCommands()
+
+    /** Opens the new memo, whose name is empty as long as nobody has written one. */
+    const insertChild = () => {
+        const id = createMemo(pageId)
+        if (insertBlocks(editor, [{ type: 'childPage', attrs: { pageId: id } }])) openHref(createPageHref(id, { type: 'all' }))
+    }
 
     const handleRequest = useEffectEvent((kind: InsertKind) => {
         if (kind === 'image') pictureInputRef.current?.click()
         else if (kind === 'file') fileInputRef.current?.click()
+        else if (kind === 'childPage') insertChild()
         else setOpenKind(kind)
     })
 
@@ -54,7 +65,9 @@ export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) 
             {openKind === 'drawing' ? (
                 <DrawingDialog
                     drawing={null}
-                    onSave={async (files) => void insertBlocks(editor, [{ type: 'drawing', attrs: await save(editor, files) }])}
+                    onSave={async (drawing, pictures) =>
+                        void insertBlocks(editor, [{ type: 'drawing', attrs: await save(editor, drawing, pictures) }])
+                    }
                     onOpenChange={handleOpenChange}
                 />
             ) : null}

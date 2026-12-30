@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { splitCommentFiles } from '@entities/memo/comment/comment-files'
 import type { MemoNotification } from '@entities/memo/notification/notification.schema'
 import { formatLocalDateTime } from '@shared/lib/date'
 
@@ -10,7 +11,8 @@ export const useNotificationText = () => {
 
     const writeDetail = ({ kind, actor, data }: MemoNotification) => {
         const name = actor?.name ?? t('database.somebody')
-        const text = data.text ?? ''
+        const { text: words, files } = splitCommentFiles(data.text ?? '')
+        const text = words === '' ? files.map((file) => file.name).join(', ') : words
         switch (kind) {
             case 'reminder':
                 return data.at == null ? t('reminder') : t('notificationText.reminder', { time: formatLocalDateTime(data.at) })

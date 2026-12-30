@@ -1,15 +1,19 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { FileText, Folder, FolderPlus, Lock, Search, SlidersHorizontal, SquarePen, Table2, Trash2 } from 'lucide-react'
+import { ChevronDown, FileText, Folder, FolderPlus, Lock, Search, SlidersHorizontal, SquarePen, Table2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, type ReactNode, useId, useState } from 'react'
+import { Button } from '@sharpening/core/components/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@sharpening/core/components/dialog'
 import { Kbd } from '@sharpening/core/components/kbd'
 import type { MemoCondition } from '@entities/memo/filter/filter.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { findFolderOf, findPlaceOf, isDatabase } from '@entities/memo/page/page-tree'
+import { createSort, sortPages } from '@entities/memo/page/page-order'
+import { MEMO_SORT_FIELDS } from '@entities/memo/settings/settings.schema'
 import { parseSearch } from '@entities/memo/search/parse-search'
 import { memoSearchQueryOptions } from '@entities/memo/search/search.query'
 import { searchPlaces, searchPages } from '@entities/memo/search/search-pages'
@@ -27,12 +31,17 @@ import { isConfirmEnter } from '@shared/lib/keyboard'
 import { TITLE_MAX_LENGTH } from '@shared/memo/constants/site'
 import { createListHref, createPageHref } from '@shared/memo/lib/memo-route'
 import { ConditionBar } from '@shared/ui/condition-bar'
+import { RadioMenuGroup } from '@shared/ui/radio-menu-group'
 import { CountText } from '@shared/ui/count-text'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type MemoSearchProps = { isOpen: boolean; onOpenChange: (isOpen: boolean) => void; onDialogOpen: (dialog: MemoDialog) => void }
 
 type SearchCommandEntry = { id: string; label: string; icon: ReactNode; shortcut?: string; run: () => void }
+
+const SEARCH_ORDERS = ['fit', ...MEMO_SORT_FIELDS] as const
+
+type SearchOrder = (typeof SEARCH_ORDERS)[number]
 
 const QUERY_DELAY_MS = 250
 const RECENT_COUNT = 10
@@ -59,6 +68,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
     const [text, setText] = useState('')
     const [keptTexts, setKeptTexts] = useState<readonly string[]>([])
     const [activeIndex, setActiveIndex] = useState(0)
+    const [order, setOrder] = useState<SearchOrder>('fit')
 
     const t = useTranslations('memo')
     const { pages, connection, settings } = useMemoState()
@@ -77,8 +87,9 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
     const isEmpty = words === '' && conditions.length === 0
     const request = useDebounce(JSON.stringify({ words, conditions }), QUERY_DELAY_MS)
     const asked: { words: string; conditions: readonly MemoCondition[] } = JSON.parse(request)
+    const sort = order === 'fit' ? null : createSort(order)
     const { data, isFetching, isError } = useQuery({
-        ...memoSearchQueryOptions(asked.words, { match: 'all', conditions: asked.conditions }),
+        ...memoSearchQueryOptions(asked.words, { match: 'all', conditions: asked.conditions }, sort),
         enabled: connection === 'online' && (asked.words !== '' || asked.conditions.length > 0),
     })
 
@@ -86,12 +97,22 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
     const isAnswered = data !== undefined && request === JSON.stringify({ words, conditions })
     const found = isAnswered && !isEmpty ? data.items : []
     const foundIds = new Set(found.map(({ id }) => id))
-    const memos = isEmpty
+    const fitting = isEmpty
         ? local.slice(0, RECENT_COUNT).map((page) => ({ page, excerpt: undefined }))
         : [
               ...found.map(({ excerpt, ...page }) => ({ page: pages.get(page.id) ?? page, excerpt })),
               ...local.filter(({ id }) => !foundIds.has(id)).map((page) => ({ page, excerpt: undefined })),
           ]
+    const getSorted = () => {
+        if (sort === null || isEmpty) return fitting
+        const byId = new Map(fitting.map((entry) => [entry.page.id, entry]))
+        return sortPages(
+            fitting.map(({ page }) => page),
+            sort,
+            getName,
+        ).flatMap(({ id }) => byId.get(id) ?? [])
+    }
+    const memos = getSorted()
     const places = conditions.length === 0 ? searchPlaces(pages, words, getName) : []
 
     const allCommands: readonly SearchCommandEntry[] = [
@@ -176,6 +197,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
     ])
 
     const isLocalOnly = connection !== 'online' || isError
+    const getOrderName = (value: SearchOrder) => t(value === 'fit' ? 'searchSortFit' : `sortField.${value}`)
     const getNote = () => {
         if (isLocalOnly) return t('searchLocalOnly')
         return isFetching && !isAnswered ? t('searching') : null
@@ -184,6 +206,25 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
     const count = (
         <span className='flex items-center gap-2'>
             {note === null ? null : <span className='text-2xs leading-normal text-muted-foreground'>{note}</span>}
+            <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                    <Button type='button' variant='ghost' size='xs' aria-label={`${t('searchSort')}: ${getOrderName(order)}`}>
+                        {getOrderName(order)}
+                        <ChevronDown aria-hidden='true' />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align='end'>
+                    <RadioMenuGroup
+                        aria-label={t('searchSort')}
+                        value={order}
+                        options={SEARCH_ORDERS.map((value) => ({ value, label: getOrderName(value) }))}
+                        onChange={(next) => {
+                            setOrder(next)
+                            setActiveIndex(0)
+                        }}
+                    />
+                </DropdownMenuContent>
+            </DropdownMenu>
             <CountText label={t('searchFound')} value={memos.length} unit={t('searchFoundUnit')} />
         </span>
     )

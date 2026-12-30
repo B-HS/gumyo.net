@@ -9,25 +9,34 @@ import { useEditor } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 import { type RefObject, useEffect, useEffectEvent, useState } from 'react'
 import type { XmlFragment } from 'yjs'
+import type { MathResults } from '@entities/memo/settings/settings.schema'
 import { readButtonId } from '@entities/memo/automation/button-link'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { readTransferredFiles } from '@features/memo/attachment/dropped-files'
 import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
 import { useButtons } from '@features/memo/automation/buttons-context'
 import { readButtonAt, readButtonBlock, RunningButtons, showRunning } from '@features/memo/automation/running-buttons'
+import { MathInput } from '@features/memo/math/math-input'
+import { CodeColors } from '@features/memo/code/code-colors'
 import { createBodyOwner } from '@features/memo/body-editor/body-owner'
 import { BlockIds } from '@features/memo/body-editor/block-ids'
+import { BlockSelection } from '@features/memo/body-editor/block-selection'
 import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
 import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { openBodyLink } from '@features/memo/body-editor/open-body-link'
 import { ChecklistOrder, sortChecklists } from '@features/memo/body-editor/checklist-order'
+import { MarkdownPaste } from '@features/memo/body-editor/markdown-paste'
+import { PastedAddresses } from '@features/memo/body-editor/pasted-address'
+import { chooseWriting, WritingChoicesExtension } from '@features/memo/body-editor/writing-choices'
 import { TagInput } from '@features/memo/body-editor/tag-input'
 import { Tabs } from '@features/memo/body-layout/tabs'
 import { ThreadMarks } from '@features/memo/comment/thread-marks'
+import { DetectedParts } from '@features/memo/detected/detected-parts'
+import { FindMatches } from '@features/memo/find/find-matches'
 import { readThreadPlace } from '@features/memo/comment/thread-place'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { PeerCursors } from '@features/memo/presence/peer-cursors'
-import { CalculationExtension, switchCalculation } from '@features/memo/calculation/calculation-extension'
+import { chooseResults, createCalculationExtension } from '@features/memo/calculation/calculation-extension'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { cn } from '@sharpening/core/lib/cn'
 
@@ -43,7 +52,7 @@ type BodyEditorOptions = {
     className?: string
     isEditable: boolean
     /** Shows what a sum comes to behind its `=`. */
-    showsResults: boolean
+    mathResults: MathResults
     /** The menus at the cursor get the keys before the text does. */
     keyHandlerRefs: readonly RefObject<KeyHandler | null>[]
     /** `true` while the user composes a character. What comes from elsewhere has to wait then. */
@@ -73,7 +82,7 @@ export const useBodyEditor = ({
     label,
     className,
     isEditable,
-    showsResults,
+    mathResults,
     keyHandlerRefs,
     onHoldChange,
     onFocus,
@@ -93,7 +102,8 @@ export const useBodyEditor = ({
     )
 
     const { settings } = useMemoState()
-    const { sortsCheckedItems } = settings
+    const { sortsCheckedItems, detectsTags } = settings
+    const { shortcuts = 'notes' } = settings.client
 
     const [holds] = useState(() => createEventChannel<boolean>())
     const [transfers] = useState(() => createEventChannel<FileTransfer>())
@@ -105,14 +115,22 @@ export const useBodyEditor = ({
         Collaboration.configure({ fragment }),
         createBodyOwner(pageId),
         BlockIds,
+        WritingChoicesExtension,
+        BlockSelection,
         BodyShortcuts,
         TagInput,
         Tabs,
         ChecklistOrder,
         ThreadMarks,
+        FindMatches,
+        PastedAddresses,
+        MarkdownPaste,
+        DetectedParts,
+        MathInput,
+        CodeColors,
         PeerCursors,
         RunningButtons,
-        CalculationExtension,
+        createCalculationExtension({ moveNumber: t('moveNumber') }),
         Placeholder.configure({ placeholder: t('bodyPlaceholder') }),
     ])
 
@@ -209,12 +227,16 @@ export const useBodyEditor = ({
     }, [editor, isEditable])
 
     useEffect(() => {
-        if (editor !== null) switchCalculation(editor, showsResults)
-    }, [editor, showsResults])
+        if (editor !== null) chooseResults(editor, mathResults)
+    }, [editor, mathResults])
 
     useEffect(() => {
         if (editor !== null) sortChecklists(editor, sortsCheckedItems)
     }, [editor, sortsCheckedItems])
+
+    useEffect(() => {
+        if (editor !== null) chooseWriting(editor, { detectsTags, shortcuts })
+    }, [editor, detectsTags, shortcuts])
 
     return editor
 }
