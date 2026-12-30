@@ -6,7 +6,9 @@ import type { AiModel, AiProvider } from '@entities/ai/ai.type'
 import { AiChatInput } from '@features/ai-chat/ai-chat-input'
 import type { AiChatMessageItem } from '@features/ai-chat/ai-chat-message'
 import { AiChatMessageList } from '@features/ai-chat/ai-chat-message-list'
-import { AiChatModelBar, type AiChatModelField } from '@features/ai-chat/ai-chat-model-bar'
+import { AiChatModelBar } from '@features/ai-chat/ai-chat-model-bar'
+import { getAiModelFields } from '@features/ai-chat/get-ai-model-fields'
+import type { AiChatFailure } from '@features/ai-chat/use-ai-conversation'
 import { AI_QUESTION_MAX_LENGTH } from '@features/calendar/ai-chat-panel/ai-chat-panel.constant'
 import { AiChatPanelResizeHandle } from '@features/calendar/ai-chat-panel/ai-chat-panel-resize-handle'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
@@ -18,8 +20,6 @@ import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { OverlayBar } from '@shared/ui/overlay-bar'
 import { RetryButton } from '@shared/ui/retry-button'
-
-export type AiChatFailure = { title: string; description: string }
 
 export type AiChatPanelProps = {
     isOpen: boolean
@@ -80,23 +80,16 @@ export const AiChatPanel: FC<AiChatPanelProps> = ({
     const hasModels = models.length > 0
     const isMissingModels = !hasModels && !isLoadingModels
 
-    const providerField: AiChatModelField = {
-        id: 'provider',
-        label: ai.provider,
-        value: provider,
-        options: providers.map(({ provider: value, displayName }) => ({ value, label: displayName })),
-        onValueChange: onProviderChange,
-    }
-    const modelField: AiChatModelField = {
-        id: 'model',
-        label: ai.model,
-        value: modelId,
-        options: models.map(({ modelId: value, displayName }) => ({ value, label: displayName })),
-        placeholder: hasModels ? undefined : common.loading,
-        isDisabled: !hasModels,
-        onValueChange: onModelChange,
-    }
-    const fields = [...(providers.length > 1 ? [providerField] : []), ...(isMissingModels ? [] : [modelField])]
+    const fields = getAiModelFields({
+        providers,
+        provider,
+        models,
+        modelId,
+        isLoadingModels,
+        labels: { provider: ai.provider, model: ai.model, loading: common.loading },
+        onProviderChange,
+        onModelChange,
+    })
 
     const refreshButton = isMissingModels ? (
         <BarButton label={ai.refreshModels} isBusy={isRefreshingModels} onClick={onRefreshModels} />

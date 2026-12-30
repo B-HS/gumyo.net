@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
-import type { AiSession } from '@entities/mail/ai-session/ai-session.schema'
+import type { AiSession } from '@entities/ai/ai.type'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createMailboxFolder, createMailboxMessage, createMailboxMessageDetail, createMailboxPage } from '@tests/support/mail/create-mailbox-data'

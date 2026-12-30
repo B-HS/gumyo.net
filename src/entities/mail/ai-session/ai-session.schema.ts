@@ -1,18 +1,5 @@
 import { z } from 'zod'
-import { aiProviderSchema } from '@entities/ai/ai.type'
 import type { ApiErrorDetails } from '@shared/api/api-error'
-
-export const aiSessionSchema = z.object({
-    id: z.string(),
-    provider: aiProviderSchema.shape.provider,
-    modelId: z.string(),
-    title: z.string().nullable(),
-    featureKey: z.string().nullable(),
-    lastMessageAt: z.string().nullable(),
-    createdAt: z.string(),
-})
-
-export type AiSession = z.infer<typeof aiSessionSchema>
 
 export const aiSessionMessageSchema = z.object({
     id: z.number(),
