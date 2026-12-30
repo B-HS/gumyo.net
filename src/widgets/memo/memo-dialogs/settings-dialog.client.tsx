@@ -82,6 +82,13 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                         onCheckedChange={(showsResults) => changeSettings({ client: { showsResults } })}
                     />
                     <SwitchField
+                        id={`${id}-checked`}
+                        label={t('settingsSortChecked')}
+                        description={t('settingsSortCheckedHint')}
+                        checked={settings.sortsCheckedItems}
+                        onCheckedChange={(sortsCheckedItems) => changeSettings({ sortsCheckedItems })}
+                    />
+                    <SwitchField
                         id={`${id}-quick`}
                         label={t('settingsQuickNote')}
                         description={t('settingsQuickNoteHint')}

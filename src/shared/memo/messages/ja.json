@@ -172,7 +172,16 @@
             "syncedBlock": "同期ブロック",
             "database": "データベース",
             "date": "日付",
-            "button": "ボタン"
+            "button": "ボタン",
+            "heading4": "最小の見出し",
+            "callout": "コールアウト",
+            "columns2": "2段",
+            "columns3": "3段",
+            "columns4": "4段",
+            "columns5": "5段",
+            "tabs": "タブ",
+            "tableOfContents": "目次",
+            "breadcrumb": "パンくずリスト"
         },
         "blockStyle": "文字のスタイル",
         "blockUnsupported": "まだ表示できない内容です",
@@ -1179,7 +1188,8 @@
             "headerRow": "見出し行の切り替え",
             "mergeOrSplit": "セルの結合と分割",
             "rowAfter": "下に行を挿入",
-            "rowBefore": "上に行を挿入"
+            "rowBefore": "上に行を挿入",
+            "headerColumn": "見出し列を切り替え"
         },
         "tagCreate": "タグ #{name} を作る",
         "tagEmptyDescription": "本文に #タグ と書くとここに集まります。",
@@ -2286,6 +2296,69 @@
             "eventNew": "新しい予定を作ってつなぐ",
             "memoNone": "該当するメモはありません。",
             "failed": "つなげませんでした。接続を確認してもう一度お試しください。"
-        }
+        },
+        "style": {
+            "open": "文字の飾り",
+            "ink": "文字の色",
+            "paint": "ブロックの背景",
+            "default": "標準",
+            "none": "なし",
+            "font": "フォント",
+            "fonts": {
+                "serif": "明朝",
+                "mono": "等幅"
+            },
+            "size": "文字の大きさ",
+            "align": "配置",
+            "aligns": {
+                "none": "左",
+                "center": "中央",
+                "right": "右",
+                "justify": "両端"
+            },
+            "list": "リストの形",
+            "lists": {
+                "square": "四角",
+                "disc": "丸",
+                "dash": "ダッシュ",
+                "number": "1, 2, 3",
+                "alpha": "a, b, c",
+                "roman": "i, ii, iii"
+            },
+            "copy": "書式をコピー",
+            "paste": "書式をペースト",
+            "clear": "書式を消す"
+        },
+        "tool": {
+            "open": "文章の整理",
+            "foldAll": "すべて折りたたむ",
+            "unfoldAll": "すべて開く",
+            "checkAll": "すべてチェック",
+            "uncheckAll": "すべてのチェックを外す",
+            "moveChecked": "チェック済みを下へ",
+            "removeChecked": "チェック済みを削除",
+            "columnAdd": "段を追加",
+            "columnRemove": "この段を削除",
+            "columnUnwrap": "段を解除"
+        },
+        "layout": {
+            "calloutIcon": "コールアウトのアイコン",
+            "calloutLetter": "アイコンにする文字か絵文字",
+            "calloutHint": "空にすると電球になります。",
+            "calloutUnwrap": "コールアウトを解除",
+            "tabs": "タブ",
+            "tabName": "タブの名前",
+            "tabNumber": "タブ{number}",
+            "tabAdd": "タブを追加",
+            "tabMenu": "{name}タブのメニュー",
+            "tabRename": "名前を変更",
+            "tabLeft": "左へ移動",
+            "tabRight": "右へ移動",
+            "tabRemove": "タブを削除",
+            "tabsUnwrap": "タブを解除",
+            "contentsEmpty": "見出しを書くとここに集まります。"
+        },
+        "settingsSortChecked": "チェックした項目を下へ",
+        "settingsSortCheckedHint": "チェックするとそのリストの一番下へ移ります。"
     }
 }

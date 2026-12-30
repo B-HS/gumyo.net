@@ -172,7 +172,16 @@
             "syncedBlock": "동기화 블록",
             "database": "데이터베이스",
             "date": "날짜",
-            "button": "버튼"
+            "button": "버튼",
+            "heading4": "더 작은 머리말",
+            "callout": "콜아웃",
+            "columns2": "2단",
+            "columns3": "3단",
+            "columns4": "4단",
+            "columns5": "5단",
+            "tabs": "탭",
+            "tableOfContents": "목차",
+            "breadcrumb": "경로"
         },
         "blockStyle": "글 모양",
         "blockUnsupported": "아직 보여 주지 못하는 내용입니다",
@@ -1179,7 +1188,8 @@
             "headerRow": "머리 행 바꾸기",
             "mergeOrSplit": "칸 합치기, 나누기",
             "rowAfter": "아래에 행 넣기",
-            "rowBefore": "위에 행 넣기"
+            "rowBefore": "위에 행 넣기",
+            "headerColumn": "머리 열 바꾸기"
         },
         "tagCreate": "'#{name}' 태그 만들기",
         "tagEmptyDescription": "본문에 #태그 를 적으면 여기에 모입니다.",
@@ -2286,6 +2296,69 @@
             "eventNew": "새 일정을 만들어 잇기",
             "memoNone": "맞는 메모가 없습니다.",
             "failed": "잇지 못했습니다. 연결을 확인하고 다시 해 보세요."
-        }
+        },
+        "style": {
+            "open": "글 꾸미기",
+            "ink": "글자색",
+            "paint": "칸 배경",
+            "default": "기본",
+            "none": "없음",
+            "font": "글꼴",
+            "fonts": {
+                "serif": "명조",
+                "mono": "고정폭"
+            },
+            "size": "글자 크기",
+            "align": "정렬",
+            "aligns": {
+                "none": "왼쪽",
+                "center": "가운데",
+                "right": "오른쪽",
+                "justify": "양쪽"
+            },
+            "list": "목록 모양",
+            "lists": {
+                "square": "네모",
+                "disc": "동그라미",
+                "dash": "줄표",
+                "number": "1, 2, 3",
+                "alpha": "a, b, c",
+                "roman": "i, ii, iii"
+            },
+            "copy": "모양 복사",
+            "paste": "모양 붙이기",
+            "clear": "꾸밈 지우기"
+        },
+        "tool": {
+            "open": "글 정리",
+            "foldAll": "모두 접기",
+            "unfoldAll": "모두 펴기",
+            "checkAll": "모두 체크",
+            "uncheckAll": "모두 체크 풀기",
+            "moveChecked": "체크한 것 아래로",
+            "removeChecked": "체크한 것 지우기",
+            "columnAdd": "단 더하기",
+            "columnRemove": "이 단 지우기",
+            "columnUnwrap": "단 풀기"
+        },
+        "layout": {
+            "calloutIcon": "콜아웃 아이콘",
+            "calloutLetter": "아이콘으로 쓸 글자나 이모지",
+            "calloutHint": "비워 두면 전구가 나옵니다.",
+            "calloutUnwrap": "콜아웃 풀기",
+            "tabs": "탭",
+            "tabName": "탭 이름",
+            "tabNumber": "탭 {number}",
+            "tabAdd": "탭 더하기",
+            "tabMenu": "{name} 탭 메뉴",
+            "tabRename": "이름 바꾸기",
+            "tabLeft": "왼쪽으로 옮기기",
+            "tabRight": "오른쪽으로 옮기기",
+            "tabRemove": "탭 지우기",
+            "tabsUnwrap": "탭 풀기",
+            "contentsEmpty": "머리말을 쓰면 여기에 모입니다."
+        },
+        "settingsSortChecked": "체크한 항목을 아래로",
+        "settingsSortCheckedHint": "체크하면 그 목록의 맨 아래로 내려갑니다."
     }
 }
