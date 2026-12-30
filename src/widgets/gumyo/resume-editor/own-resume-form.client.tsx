@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { Download, FileWarning, RotateCw, Upload } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FC, type SubmitEvent, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -24,13 +24,12 @@ import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
-import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
+import { useSaveShortcut } from '@shared/hooks/use-save-shortcut'
 import { getCurrentKstTime } from '@shared/lib/date'
 import { downloadBlob } from '@shared/lib/download-blob'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { hasSucceeded } from '@shared/lib/has-succeeded'
-import { ActionAlert } from '@shared/ui/action-alert'
-import { BusyButton } from '@shared/ui/busy-button'
+import { ConflictNotice } from '@shared/ui/conflict-notice'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FactList } from '@shared/ui/fact-list'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
@@ -58,7 +57,6 @@ type OwnResumeFormProps = { resume: OwnResume; listHref: string; isSiteOwner: bo
 type SaveInput = { changes: ResumeUpdateInput; savedBase: Omit<ResumeBase, 'revision'> }
 type SaveProblem = 'conflict' | 'failed'
 
-const SAVE_KEY = 's'
 const JSON_MIME_TYPE = 'application/json'
 const NO_ISSUES: readonly JsonIssue[] = []
 
@@ -66,6 +64,13 @@ const downloadJson = (title: string, json: string) => downloadBlob(new Blob([jso
 
 const isFormEqual = (first: ResumeFormValues, second: ResumeFormValues) =>
     first.title === second.title && first.isPublic === second.isPublic && first.json === second.json
+
+const CONFLICT_LABELS = {
+    title: '다른 곳에서 먼저 고쳤습니다',
+    description: '다시 불러오면 지금 입력한 내용이 사라집니다. 덮어쓰면 다른 곳에서 고친 내용이 사라집니다.',
+    reload: '다시 불러오기',
+    overwrite: '내 내용으로 덮어쓰기',
+}
 
 /**
  * Edits one resume of the visitor. Only what changed is sent, because the hub counts content that arrives as an update.
@@ -84,7 +89,6 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
     const formId = useId()
-    const conflictTitleId = useId()
     const router = useRouter()
     const queryClient = useQueryClient()
     const { control, handleSubmit, reset, setError, setFocus } = useForm<ResumeFormValues>({
@@ -192,15 +196,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
     const isInvalid = isContentBlocked || Boolean(errors.title)
     const status = getSaveStatus({ isSaving: save.isPending, isDirty, isInvalid, problem: isInvalid ? null : problem, hasSaved: Boolean(savedTime) })
 
-    useKeyboardShortcut([
-        {
-            key: SAVE_KEY,
-            hasModifier: true,
-            isAllowedInEditable: true,
-            isIgnoredInOverlay: true,
-            onTrigger: () => formRef.current?.requestSubmit(),
-        },
-    ])
+    useSaveShortcut(() => formRef.current?.requestSubmit())
 
     return (
         <EditorLayout
@@ -251,42 +247,15 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
                 />
             }>
             {problem === 'conflict' ? (
-                <div
+                <ConflictNotice
                     ref={conflictRef}
-                    role='group'
-                    aria-labelledby={conflictTitleId}
-                    tabIndex={-1}
-                    className='shrink-0 border-b border-border bg-background p-3.5 outline-none'>
-                    <ActionAlert
-                        variant='destructive'
-                        icon={<FileWarning />}
-                        title='다른 곳에서 먼저 고쳤습니다'
-                        titleId={conflictTitleId}
-                        description='다시 불러오면 지금 입력한 내용이 사라집니다. 덮어쓰면 다른 곳에서 고친 내용이 사라집니다.'
-                        actions={
-                            <>
-                                <BusyButton
-                                    type='button'
-                                    variant='outline'
-                                    icon={<RotateCw aria-hidden='true' />}
-                                    isBusy={reload.isPending}
-                                    disabled={save.isPending}
-                                    onClick={() => reload.mutate()}>
-                                    다시 불러오기
-                                </BusyButton>
-                                <BusyButton
-                                    type='button'
-                                    variant='destructive'
-                                    icon={<Upload aria-hidden='true' />}
-                                    isBusy={save.isPending}
-                                    disabled={reload.isPending || isContentBlocked || !isDirty}
-                                    onClick={() => void submit(true)}>
-                                    내 내용으로 덮어쓰기
-                                </BusyButton>
-                            </>
-                        }
-                    />
-                </div>
+                    labels={CONFLICT_LABELS}
+                    isReloading={reload.isPending}
+                    isSaving={save.isPending}
+                    isOverwriteBlocked={isContentBlocked || !isDirty}
+                    onReload={() => reload.mutate()}
+                    onOverwrite={() => void submit(true)}
+                />
             ) : null}
             <form
                 ref={formRef}

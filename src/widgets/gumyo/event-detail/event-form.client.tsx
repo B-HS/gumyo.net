@@ -25,7 +25,7 @@ import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { StatusBadge, type StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
+import { useSaveShortcut } from '@shared/hooks/use-save-shortcut'
 import { formatKstTime } from '@shared/lib/date'
 import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { QUERY_KEY } from '@shared/query/query-key'
@@ -43,7 +43,6 @@ import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type EventFormProps = { event: CalendarEvent; back: NonNullable<EditorLayoutProps['back']>; calendarOrigin: string }
 
-const SAVE_KEY = 's'
 const NO_VALUE = '없음'
 const LINK_SECTION_TITLE = '바로 가기'
 
@@ -169,15 +168,7 @@ export const EventForm: FC<EventFormProps> = ({ event, back, calendarOrigin }) =
 
     useEffect(() => reset(loadedValues), [loadedValues, reset])
 
-    useKeyboardShortcut([
-        {
-            key: SAVE_KEY,
-            hasModifier: true,
-            isAllowedInEditable: true,
-            isIgnoredInOverlay: true,
-            onTrigger: () => formRef.current?.requestSubmit(),
-        },
-    ])
+    useSaveShortcut(() => formRef.current?.requestSubmit())
 
     return (
         <EditorLayout

@@ -241,6 +241,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-is-hydrated.ts` | hydration 완료 여부 |
 | `src/shared/hooks/use-is-mac-platform.ts` | Mac 여부 |
 | `src/shared/hooks/use-keyboard-shortcut.ts` | 전역 단축키 |
+| `src/shared/hooks/use-save-shortcut.ts` | 폼의 Ctrl/Cmd+S 저장. 확인 창이 떠 있으면 저장하지 않는다 |
 | `src/shared/hooks/use-load-more-sentinel.ts` | 화면 끝에서 다음 목록 요청 |
 | `src/shared/hooks/use-media-query.ts` | useMediaQuery 와 useIsMobile |
 | `src/shared/hooks/use-search-navigation.ts` | 필터 이동과 대기 상태 |
