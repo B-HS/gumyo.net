@@ -1649,13 +1649,14 @@
             "everything": "すべてのメモ",
             "folderName": "取り込んだメモ",
             "choose": "ファイルを選択",
-            "types": "ZIP、Markdown、テキスト、HTML、Evernote、CSV",
+            "types": "ZIP、Word、PDF、Markdown、テキスト、HTML、Evernote、CSV",
             "drop": "ここに置くと取り込むファイルになります",
             "chosen": "選択したファイル",
             "source": {
                 "files": "複数のメモはフォルダーごと ZIP にまとめると一度に取り込めます。",
                 "notion": "Notion は「マークダウンと CSV」で書き出した ZIP を展開せずに選びます。",
-                "evernote": "Evernote はノートブックを .enex ファイルで書き出して選びます。"
+                "evernote": "Evernote はノートブックを .enex ファイルで書き出して選びます。",
+                "documents": "WordとPDFはファイル1つがメモ1つになります。PDFは元のファイルも添付します。"
             },
             "reading": "ファイルを読み込み中",
             "importing": "メモを取り込み中",
@@ -3174,6 +3175,44 @@
             "label": "アプリのツール",
             "inbox": "通知",
             "inboxUnread": "通知、未読{count}件"
+        },
+        "clipper": {
+            "title": "メモクリッパー",
+            "about": "見ているページや選んだ文章をメモに保存します。",
+            "loading": "ページを読んでいます",
+            "noToken": "メモに保存するには、先にトークンを入れてください。",
+            "openOptions": "設定を開く",
+            "refused": "トークンが正しくないか、メモを読み書きする権限がありません。",
+            "unreadable": "このページはブラウザが読み取りを許可していないため保存できません。",
+            "failed": "サーバーに接続できませんでした。",
+            "retry": "もう一度試す",
+            "known": "このアドレスを含むクイックメモがあります。",
+            "open": "メモを開く",
+            "name": "タイトル",
+            "untitled": "無題",
+            "what": "保存するもの",
+            "part": {
+                "selection": "選んだ文章",
+                "article": "本文",
+                "address": "アドレスだけ"
+            },
+            "where": "保存先",
+            "quickNotes": "クイックメモ",
+            "note": "ひとこと",
+            "save": "保存",
+            "saveFailed": "保存できませんでした。",
+            "saved": "保存しました。",
+            "saveSelection": "選んだ文章をメモに保存",
+            "savePage": "このページをメモに保存",
+            "token": "APIトークン",
+            "tokenHint": "APIトークンの画面でmemoの読み書きだけができるトークンを作って入れてください。この拡張機能はボタンやメニューを押したときだけそのページを読みます。",
+            "tokenKept": "トークンはこのブラウザだけに保存され、hubにだけ送られます。",
+            "openTokens": "APIトークンの画面を開く",
+            "showToken": "トークンを表示",
+            "hideToken": "トークンを隠す",
+            "connect": "接続",
+            "connected": "メモに接続しています。",
+            "disconnect": "接続を解除"
         }
     }
 }
