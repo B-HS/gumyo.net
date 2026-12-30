@@ -7,10 +7,7 @@ import { commentApi } from '@entities/memo/comment/comment.api'
 import type { MemoThread, NewThread } from '@entities/memo/comment/comment.schema'
 import { keepThread } from '@entities/memo/comment/thread-cache'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
-import { getErrorMessage, isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
-
-const isGone = (error: unknown) => isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
+import { getErrorMessage, isApiError, isNotFoundError } from '@shared/api/api-error'
 
 /** Says something about a page and answers others. The hub keeps all of it, so it needs a connection. Each resolves to whether it worked. */
 export const useCommentCommands = (pageId: string) => {
@@ -49,7 +46,7 @@ export const useCommentCommands = (pageId: string) => {
             const thread = await commentApi.read(threadId)
             keepThread(queryClient, thread.pageId, threadId, thread)
         } catch (error) {
-            if (isGone(error)) keepThread(queryClient, pageId, threadId, null)
+            if (isNotFoundError(error)) keepThread(queryClient, pageId, threadId, null)
             else if (!isApiError(error)) console.error('[memo] 댓글을 다시 읽지 못했다', error)
         }
     }
@@ -58,7 +55,7 @@ export const useCommentCommands = (pageId: string) => {
         try {
             await task()
         } catch (error) {
-            if (!isGone(error)) return report(error)
+            if (!isNotFoundError(error)) return report(error)
         }
         return true
     }

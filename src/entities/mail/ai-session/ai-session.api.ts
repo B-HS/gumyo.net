@@ -3,7 +3,7 @@ import type { AiProviderName } from '@entities/ai/ai.type'
 import { aiSessionSchema } from '@entities/ai/ai.type'
 import { aiSessionMessageSchema } from '@entities/mail/ai-session/ai-session.schema'
 import { createApiDataSchema, createApiPageSchema, createPathIdSchema } from '@shared/api/api-envelope'
-import { clientFetch } from '@shared/api/client-fetch'
+import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import type { ApiRequestInit } from '@shared/api/create-request-init'
 import { parseEventData, streamHubEvents } from '@shared/api/event-stream'
 import { createHubUrl, type HubQuery } from '@shared/api/hub-url'
@@ -20,7 +20,6 @@ const SESSION_PATH = '/api/ai/sessions'
 const SESSION_ID_MAX_LENGTH = 64
 const SESSION_LIST_LIMIT = 50
 const SESSION_MESSAGE_LIMIT = 100
-const REQUEST_TIMEOUT_MS = 30_000
 
 const sessionIdSchema = createPathIdSchema(SESSION_ID_MAX_LENGTH)
 const sessionApiSchema = createApiDataSchema(aiSessionSchema)
@@ -33,7 +32,7 @@ const doneSchema = z.object({ content: z.string() })
 const createSessionPath = (sessionId: string, suffix = '') => `${SESSION_PATH}/${encodeURIComponent(sessionIdSchema.parse(sessionId))}${suffix}`
 
 const requestHub = <Schema extends z.ZodType>(path: string, schema: Schema, init: ApiRequestInit = {}, query?: HubQuery) =>
-    clientFetch(createHubUrl(path, query), schema, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) })
+    clientFetch(createHubUrl(path, query), schema, { ...init, timeoutMs: REQUEST_TIMEOUT_MS })
 
 export const getAiSessions = async (featureKey: string) =>
     (await requestHub(SESSION_PATH, sessionPageApiSchema, {}, { featureKey, limit: SESSION_LIST_LIMIT })).data

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { memoPageSchema } from '@entities/memo/page/page.schema'
 import { createApiDataSchema } from '@shared/api/api-envelope'
-import { clientFetch } from '@shared/api/client-fetch'
+import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 
 export type NewQuickNote = {
@@ -13,8 +13,6 @@ export type NewQuickNote = {
     title?: string
 }
 
-const TIMEOUT_MS = 30_000
-
 const quickNoteSchema = createApiDataSchema(z.object({ page: memoPageSchema, isNew: z.boolean() }))
 
 const foundSchema = createApiDataSchema(z.array(memoPageSchema))
@@ -25,7 +23,7 @@ export const quickNoteApi = {
         clientFetch(createHubUrl('/api/memo/quick-notes'), quickNoteSchema, {
             method: 'POST',
             body: note,
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         }),
     /** The quick notes that have this address in their text. */
     findAbout: (url: string, signal?: AbortSignal) =>

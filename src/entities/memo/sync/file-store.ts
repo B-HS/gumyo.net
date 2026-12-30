@@ -4,7 +4,7 @@ import { readFileInfo } from '@entities/memo/file/read-file-info'
 import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import type { MemoDatabase, StoredFile } from '@entities/memo/sync/memo-database'
 import { seal, unseal } from '@entities/memo/vault/vault-crypto'
-import { ApiError, isApiError } from '@shared/api/api-error'
+import { ApiError, isApiError, isNotFoundError } from '@shared/api/api-error'
 import { BYTES_PER_GIGABYTE, BYTES_PER_MEGABYTE } from '@shared/constants/file-size'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { createTaskQueue } from '@shared/lib/create-task-queue'
@@ -217,7 +217,7 @@ export const createFileStore = ({ api, withDatabase, runExclusively, delays, onW
             else await showStored(stored)
         } catch (error) {
             if (!isApiError(error)) console.error('[memo] 파일을 읽지 못했다', error)
-            const isGone = isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
+            const isGone = isNotFoundError(error)
             show(id, { status: isGone ? 'gone' : 'failed' })
         }
     }

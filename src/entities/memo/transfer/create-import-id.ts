@@ -1,3 +1,4 @@
+import { createSha256 } from '@shared/lib/create-sha256'
 import { md5 } from '@shared/lib/md5'
 
 const HEX_RADIX = 16
@@ -12,7 +13,4 @@ const toUuid = (hex: string) => {
 export const createImportId = (seed: string, key: string) => toUuid(md5(new TextEncoder().encode(`${seed}/${key}`)))
 
 /** The id that the hub gives to a row that comes with a piece of a table. */
-export const createRowId = async (pieceId: string, index: number) => {
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${pieceId}/${index}`))
-    return toUuid(Array.from(new Uint8Array(digest), (byte) => byte.toString(HEX_RADIX).padStart(2, '0')).join(''))
-}
+export const createRowId = async (pieceId: string, index: number) => toUuid(await createSha256(new TextEncoder().encode(`${pieceId}/${index}`)))

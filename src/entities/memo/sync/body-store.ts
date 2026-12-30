@@ -4,8 +4,7 @@ import { BODY_SCHEMA_VERSION, mergeBody, readBodySnippet, readBodyTags } from '@
 import type { LiveEvent } from '@entities/memo/live/live.type'
 import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import type { BodyEdit, MemoDatabase, StoredBody } from '@entities/memo/sync/memo-database'
-import { isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
+import { isApiError, isNotFoundError } from '@shared/api/api-error'
 
 export type MemoBody = {
     /**
@@ -360,7 +359,7 @@ export const createBodyStore = ({
             }
         } catch (error) {
             if (!isApiError(error)) throw error
-            if (error.status === HTTP_STATUS.NOT_FOUND) {
+            if (isNotFoundError(error)) {
                 await withDatabase((database) => database.commitBody({ pageId, change: null, doneKeys: edits.map(({ key }) => key) }))
                 onRefused([error.code])
                 return
@@ -389,7 +388,7 @@ export const createBodyStore = ({
                 try {
                     await pull(pageId)
                 } catch (error) {
-                    if (!isRefusedEdit(error) && !(isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND)) throw error
+                    if (!isRefusedEdit(error) && !isNotFoundError(error)) throw error
                     if (body.status !== 'ready') show(session, { status: 'missing' })
                 }
             }
@@ -438,7 +437,7 @@ export const createBodyStore = ({
                         const pulled = await pull(pageId)
                         keptRevisions.set(pageId, pulled?.answer.revision ?? 0)
                     } catch (error) {
-                        if (!isApiError(error) || error.status !== HTTP_STATUS.NOT_FOUND) throw error
+                        if (!isNotFoundError(error)) throw error
                     }
                     await wait(delays.keep)
                 }

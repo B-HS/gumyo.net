@@ -41,19 +41,19 @@ export const transferApi = {
             await clientFetch(createHubUrl('/api/memo/pages/import'), importedSchema, {
                 method: 'POST',
                 body: { pages },
-                signal: AbortSignal.timeout(TIMEOUT_MS),
+                timeoutMs: TIMEOUT_MS,
             })
         ).results,
     exportPages: (ids: readonly string[]) =>
         clientFetch(createHubUrl('/api/memo/pages/export'), exportedSchema, {
             method: 'POST',
             body: { ids },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: TIMEOUT_MS,
         }),
     /** The first source of a database, which came with it. */
     readSourceId: async (databaseId: string) => {
         const url = createHubUrl(`/api/memo/databases/${encodeURIComponent(databaseId)}`)
-        return (await clientFetch(url, databaseSchema, { signal: AbortSignal.timeout(TIMEOUT_MS) })).sources[0]?.id ?? null
+        return (await clientFetch(url, databaseSchema, { timeoutMs: TIMEOUT_MS })).sources[0]?.id ?? null
     },
     readMarkdown: async (pageId: string, signal?: AbortSignal) =>
         (await clientFetch(createHubUrl(`/api/memo/pages/${encodeURIComponent(pageId)}/markdown`), markdownSchema, { signal })).markdown,
@@ -61,7 +61,7 @@ export const transferApi = {
         clientFetch(createHubUrl(`/api/memo/pages/${encodeURIComponent(pageId)}/markdown`), doneSchema, {
             method: 'PUT',
             body: { markdown },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: TIMEOUT_MS,
         }),
 }
 
