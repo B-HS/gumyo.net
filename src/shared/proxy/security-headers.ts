@@ -1,6 +1,12 @@
 type CspSource = 'script' | 'style' | 'img' | 'connect' | 'font' | 'media' | 'worker' | 'child' | 'frame' | 'manifest'
 
-const FIXED_DIRECTIVES = ["default-src 'self'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "object-src 'none'"]
+const createFixedDirectives = (isEmbeddable: boolean) => [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    `frame-ancestors ${isEmbeddable ? '*' : "'none'"}`,
+    "object-src 'none'",
+]
 
 const HSTS_MAX_AGE_SECONDS = 31_536_000
 
@@ -17,12 +23,13 @@ export const COMMON_SECURITY_HEADERS = {
 export const createStrictTransportSecurity = ({ shouldIncludeSubDomains }: { shouldIncludeSubDomains: boolean }) =>
     `max-age=${HSTS_MAX_AGE_SECONDS}${shouldIncludeSubDomains ? '; includeSubDomains' : ''}`
 
+/** @param options.isEmbeddable - whether other sites may show the page in a frame. Leave out `X-Frame-Options` then, which some browsers still follow. */
 export const createContentSecurityPolicy = (
     sources: Partial<Record<CspSource, readonly string[]>>,
-    { shouldUpgradeInsecureRequests = false }: { shouldUpgradeInsecureRequests?: boolean } = {},
+    { shouldUpgradeInsecureRequests = false, isEmbeddable = false }: { shouldUpgradeInsecureRequests?: boolean; isEmbeddable?: boolean } = {},
 ) =>
     [
-        ...FIXED_DIRECTIVES,
+        ...createFixedDirectives(isEmbeddable),
         ...Object.entries(sources).map(([name, values]) => [`${name}-src 'self'`, ...values].join(' ')),
         ...(shouldUpgradeInsecureRequests ? ['upgrade-insecure-requests'] : []),
     ].join('; ')

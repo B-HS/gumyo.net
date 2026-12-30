@@ -30,6 +30,8 @@ const PUBLICATION: Publication = {
     createdAt: '2026-12-29T08:31:00.000Z',
 }
 
+const PATIENCE = { timeout: 10_000 }
+const originalIndexedDb = globalThis.indexedDB
 const copied: string[] = []
 
 const start = async (path: string, publications: readonly Publication[] = []) => {
@@ -44,6 +46,8 @@ const start = async (path: string, publications: readonly Publication[] = []) =>
         ],
         publications,
     })
+    /** The IndexedDB of the tests cannot store the files of the DOM of the tests, so everything stays in the memory. */
+    Reflect.deleteProperty(globalThis, 'indexedDB')
     const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
     render(
         <Wrapper>
@@ -78,6 +82,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup()
     mock.restore()
+    Object.assign(globalThis, { indexedDB: originalIndexedDb })
 })
 
 describe('웹에 배포', () => {
@@ -125,6 +130,39 @@ describe('웹에 배포', () => {
         await press(dialog.getByRole('button', { name: '주소 바꾸기' }))
         await dialog.findByRole('button', { name: '주소 복사' })
         expect(hub.publications.get('trip')?.slug).toBe('jeju-2027')
+    })
+
+    test('주소와 함께 보일 제목과 설명과 그림을 정한다', async () => {
+        const hub = await start('/app/p/trip', [PUBLICATION])
+        const dialog = await openDialog('배포됨')
+        expect(await dialog.findByText('128')).toBeTruthy()
+        await press(dialog.getByRole('button', { name: '더 정하기' }))
+
+        const title = dialog.getByRole('textbox', { name: '제목' })
+        expect(title).toHaveProperty('value', '우리 여행')
+        fireEvent.change(title, { target: { value: ' ' } })
+        await act(async () => fireEvent.blur(title))
+        await waitFor(() => expect(hub.publications.get('trip')?.title).toBeNull(), PATIENCE)
+        const description = dialog.getByRole('textbox', { name: '설명' })
+        fireEvent.change(description, { target: { value: '사흘 동안의 계획' } })
+        await act(async () => fireEvent.blur(description))
+        await waitFor(() => expect(hub.publications.get('trip')?.description).toBe('사흘 동안의 계획'), PATIENCE)
+
+        const picker = document.querySelector('[role=dialog] input[type=file]')
+        if (picker === null) throw new Error('no picker')
+        await act(async () => fireEvent.change(picker, { target: { files: [new File(['그림'], '바다.png', { type: 'image/png' })] } }))
+        await press(await dialog.findByRole('button', { name: '대표 그림 빼기' }, PATIENCE))
+        await waitFor(() => expect(hub.publications.get('trip')?.imageFileId).toBeNull(), PATIENCE)
+    })
+
+    test('다른 사이트에 넣을 코드를 복사한다', async () => {
+        await start('/app/p/trip', [PUBLICATION])
+        const dialog = await openDialog('배포됨')
+        await press(dialog.getByRole('button', { name: '더 정하기' }))
+        await press(dialog.getByRole('button', { name: '코드 복사' }))
+        expect(copied[0]).toStartWith(`<iframe src="${window.location.origin}/embed/jeju-trip" title="우리 여행"`)
+        await press(dialog.getByRole('switch', { name: '로그인한 사람만 보기' }))
+        await waitFor(() => expect(dialog.queryByRole('button', { name: '코드 복사' })).toBeNull(), PATIENCE)
     })
 
     test('배포를 멈추면 다시 배포할 수 있다', async () => {

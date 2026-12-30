@@ -797,6 +797,8 @@ export const setUpFakeMemoHub = ({
                 return convertFolder(pageId)
             case 'publication':
                 return answerPublication(pageId, method, body)
+            case 'views':
+                return createDataResponse({ total: 128, days: [] })
             case 'automations':
                 return automations.answerPage(pageId)
             case 'blocks':

@@ -20,7 +20,7 @@ const paragraph = (...content: PublicNode[]): PublicNode => ({ type: 'paragraph'
 const heading = (id: string, level: number, text: string): PublicNode => ({ type: 'heading', attrs: { id, level }, content: [write(text)] })
 
 const show = (...nodes: PublicNode[]) =>
-    render(<PublicBody nodes={nodes} slug='weekly-notes' headings={listHeadings(nodes)} labels={LABELS} />).container
+    render(<PublicBody nodes={nodes} slug='weekly-notes' headings={listHeadings(nodes)} labels={LABELS} renderViews={() => null} />).container
 
 afterEach(cleanup)
 
