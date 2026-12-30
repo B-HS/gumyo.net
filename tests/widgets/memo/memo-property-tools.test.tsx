@@ -123,7 +123,8 @@ const startTable = async () => {
 }
 
 const openProperty = async (name: string) => {
-    await openMenu(within(table()).getByRole('button', { name }))
+    const grid = await screen.findByRole('grid', { name: '표' }, PATIENCE)
+    await openMenu(within(grid).getByRole('button', { name }))
     await press(within(await screen.findByRole('menu')).getByRole('menuitem', { name: '속성 고치기' }))
     return screen.findByRole('dialog', { name: '속성 고치기' })
 }
