@@ -13,9 +13,9 @@ import {
 import type { WeatherKeyListQuery, WeatherRequestListQuery } from '@entities/gumyo/weather/weather.schema'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { type ConsoleMutationFeedback, useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { useSecretMutation } from '@shared/gumyo/hooks/use-secret-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
+import { useSecretMutation } from '@shared/hooks/use-secret-mutation'
 
 const { MY_OVERVIEW, WEATHER_CACHE, WEATHER_KEYS, WEATHER_LOGS } = CONSOLE_QUERY_KEY
 

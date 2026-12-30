@@ -39,6 +39,7 @@ export const PasswordMethod: FC<PasswordMethodProps> = ({ viewerId, email, hasPa
     const save = async (input: NewPassword) => {
         try {
             await changePassword.mutateAsync(input)
+            changePassword.reset()
             toast.success(t('account.passwordSuccess'))
             return true
         } catch (error) {

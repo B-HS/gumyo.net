@@ -2,9 +2,9 @@ import { queryOptions } from '@tanstack/react-query'
 import { getMetricsDevices, getMetricsTokens, issueMetricsToken, revokeMetricsToken } from '@entities/gumyo/metrics-token/metrics-token.api'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { useSecretMutation } from '@shared/gumyo/hooks/use-secret-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
+import { useSecretMutation } from '@shared/hooks/use-secret-mutation'
 
 const { METRICS_DEVICES, METRICS_TOKENS } = CONSOLE_QUERY_KEY
 

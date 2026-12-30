@@ -20,9 +20,9 @@ import {
 import type { SpotifyAccountListQuery, SpotifyKeyListQuery, SpotifyWidgetListQuery } from '@entities/gumyo/spotify/spotify.schema'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { type ConsoleMutationFeedback, useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { useSecretMutation } from '@shared/gumyo/hooks/use-secret-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
+import { useSecretMutation } from '@shared/hooks/use-secret-mutation'
 
 type WidgetActivation = Parameters<typeof activateSpotifyWidget>[0]
 type ActivatedWidget = Awaited<ReturnType<typeof activateSpotifyWidget>>
