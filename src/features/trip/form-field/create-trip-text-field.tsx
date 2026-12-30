@@ -1,4 +1,5 @@
 'use client'
+'use no memo'
 
 import type { ComponentProps, FC, ReactNode } from 'react'
 import { type FieldPath, type FieldValues, type RegisterOptions, useFormContext, useFormState } from 'react-hook-form'
@@ -40,8 +41,6 @@ export const createTripTextField = <Values extends FieldValues>(idPrefix: string
         placeholder,
         ...props
     }) => {
-        'use no memo'
-
         const { control, register, getFieldState } = useFormContext<Values>()
         const formState = useFormState({ control, name })
 
