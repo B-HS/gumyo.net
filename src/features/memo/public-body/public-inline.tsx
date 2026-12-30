@@ -1,6 +1,7 @@
 import type { FC, ReactNode } from 'react'
 import type { PublicNode } from '@entities/memo/publication/public-page.schema'
 import { isButtonLink } from '@entities/memo/automation/button-link'
+import { createMarkerAttributes, createTextAttributes } from '@entities/memo/body/body-style'
 import { isMentionLink } from '@entities/memo/comment/mention-text'
 import { isBodyLink, isMemoLink } from '@features/memo/body-schema/body-link'
 import { readText } from '@features/memo/public-body/read-attributes'
@@ -12,12 +13,11 @@ type PublicInlineProps = { nodes: readonly PublicNode[]; slug: string; unnamed: 
 
 const MEMO_LINK = /^\/app\/p\/([\w-]+)/
 
-const MARK_TAGS: Readonly<Record<string, 'strong' | 'em' | 's' | 'u' | 'mark' | 'code'>> = {
+const MARK_TAGS: Readonly<Record<string, 'strong' | 'em' | 's' | 'u' | 'code'>> = {
     bold: 'strong',
     italic: 'em',
     strike: 's',
     underline: 'u',
-    highlight: 'mark',
     code: 'code',
 }
 
@@ -34,6 +34,8 @@ const wrapLink = (children: ReactNode, href: string, slug: string) => {
 
 const wrapMark = (children: ReactNode, { type, attrs }: Mark, slug: string) => {
     if (type === 'link') return typeof attrs?.href === 'string' && isBodyLink(attrs.href) ? wrapLink(children, attrs.href, slug) : children
+    if (type === 'textStyle') return <span {...createTextAttributes(attrs ?? {})}>{children}</span>
+    if (type === 'highlight') return <mark {...createMarkerAttributes(attrs ?? {})}>{children}</mark>
     const Tag = MARK_TAGS[type]
     return Tag === undefined ? children : <Tag>{children}</Tag>
 }

@@ -1,11 +1,20 @@
 import type { ChainedCommands } from '@tiptap/core'
+import type { EditorState } from '@tiptap/pm/state'
 import {
     CalendarDays,
     ChevronRight,
     Code,
     Heading1,
     Heading2,
+    Columns2,
+    Columns3,
+    Columns4,
     Heading3,
+    Heading4,
+    Lightbulb,
+    ListTree,
+    PanelTop,
+    Route,
     List,
     ListChecks,
     ListOrdered,
@@ -16,9 +25,16 @@ import {
     Table2,
     Type,
 } from 'lucide-react'
+import { COLUMN_COUNTS, type ColumnCount, wrapInCallout, wrapInColumns, wrapInTabs } from '@features/memo/body-layout/wrap-block'
 import { toDateOnly } from '@shared/lib/date-only'
 
 export type BlockCommandId =
+    | 'heading4'
+    | 'callout'
+    | 'tabs'
+    | 'tableOfContents'
+    | 'breadcrumb'
+    | `columns${ColumnCount}`
     | 'paragraph'
     | 'heading1'
     | 'heading2'
@@ -47,6 +63,20 @@ export type BlockCommand = {
 
 const NEW_TABLE = { rows: 3, cols: 3, withHeaderRow: true }
 
+/** Runs a change of its own among those of Tiptap, on the text as it is by then. */
+const replaceBlock = (chain: ChainedCommands, change: (state: EditorState) => unknown) => chain.command(({ state }) => change(state) !== null)
+
+const COLUMN_ICONS: Record<ColumnCount, LucideIcon> = { 2: Columns2, 3: Columns3, 4: Columns4, 5: Columns4 }
+
+const COLUMN_COMMANDS = COLUMN_COUNTS.map((count): BlockCommand => ({
+    id: `columns${count}`,
+    group: 'insert',
+    Icon: COLUMN_ICONS[count],
+    mark: '',
+    keywords: [`${count}단`, `단${count}`, `${count}columns`, `columns${count}`, `${count}段`],
+    apply: (chain) => replaceBlock(chain, (state) => wrapInColumns(state, count)),
+}))
+
 export const BLOCK_COMMANDS: readonly BlockCommand[] = [
     { id: 'paragraph', group: 'text', Icon: Type, mark: '', keywords: ['본문', 'text', 'body', '本文'], apply: (chain) => chain.clearNodes() },
     {
@@ -72,6 +102,14 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
         mark: '###',
         keywords: ['작은머리말', '제목3', 'smallheading', 'h3', '小さい見出し'],
         apply: (chain) => chain.clearNodes().setHeading({ level: 3 }),
+    },
+    {
+        id: 'heading4',
+        group: 'text',
+        Icon: Heading4,
+        mark: '####',
+        keywords: ['더작은머리말', '제목4', 'smallestheading', 'h4', '最小の見出し'],
+        apply: (chain) => chain.clearNodes().setHeading({ level: 4 }),
     },
     {
         id: 'taskList',
@@ -121,6 +159,14 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
         keywords: ['코드', 'code', 'コード'],
         apply: (chain) => chain.clearNodes().setCodeBlock(),
     },
+    {
+        id: 'callout',
+        group: 'text',
+        Icon: Lightbulb,
+        mark: '',
+        keywords: ['콜아웃', '강조', 'callout', 'コールアウト'],
+        apply: (chain) => replaceBlock(chain, wrapInCallout),
+    },
     { id: 'table', group: 'insert', Icon: Table2, mark: '', keywords: ['표', 'table', '表'], apply: (chain) => chain.insertTable(NEW_TABLE) },
     {
         id: 'divider',
@@ -149,6 +195,31 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
         mark: '',
         keywords: ['동기화블록', '같은내용', 'synced', 'sync', '同期ブロック'],
         apply: (chain) => chain.clearNodes().wrapIn('syncedBlock'),
+    },
+    ...COLUMN_COMMANDS,
+    {
+        id: 'tabs',
+        group: 'insert',
+        Icon: PanelTop,
+        mark: '',
+        keywords: ['탭', 'tabs', 'タブ'],
+        apply: (chain) => replaceBlock(chain, wrapInTabs),
+    },
+    {
+        id: 'tableOfContents',
+        group: 'insert',
+        Icon: ListTree,
+        mark: '',
+        keywords: ['목차', 'tableofcontents', 'toc', '目次'],
+        apply: (chain) => chain.insertContent({ type: 'tableOfContents' }),
+    },
+    {
+        id: 'breadcrumb',
+        group: 'insert',
+        Icon: Route,
+        mark: '',
+        keywords: ['경로', 'breadcrumb', 'path', 'パンくず'],
+        apply: (chain) => chain.insertContent({ type: 'breadcrumb' }),
     },
 ]
 

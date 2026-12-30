@@ -23,6 +23,7 @@ const TABLE_ACTIONS = [
     { id: 'columnBefore', apply: (chain: ChainedCommands) => chain.addColumnBefore() },
     { id: 'columnAfter', apply: (chain: ChainedCommands) => chain.addColumnAfter() },
     { id: 'headerRow', apply: (chain: ChainedCommands) => chain.toggleHeaderRow() },
+    { id: 'headerColumn', apply: (chain: ChainedCommands) => chain.toggleHeaderColumn() },
     { id: 'mergeOrSplit', apply: (chain: ChainedCommands) => chain.mergeOrSplit() },
     { id: 'deleteRow', apply: (chain: ChainedCommands) => chain.deleteRow() },
     { id: 'deleteColumn', apply: (chain: ChainedCommands) => chain.deleteColumn() },
