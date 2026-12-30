@@ -280,6 +280,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/hex-color.ts` | hex 색 검증과 정규화 |
 | `src/shared/lib/history-gate.ts` | `popstate` 를 라우터보다 먼저 받는 곳. 위의 `instrumentation-client.ts` 가 켠다 |
 | `src/shared/lib/image-file.ts` | 이미지 형식 표와 실제 형식 판별 |
+| `src/shared/lib/{fit,shrink}-image-file.ts` | 올리기 전에 사진을 검사하고, 너무 크면 브라우저에서 줄이기. 여행과 IIDX 가 쓰고 블로그는 원본을 올린다 |
 | `src/shared/lib/image/get-image-source.ts` | 최적화 이미지 속성 만들기 |
 | `src/shared/lib/image/is-optimizable-image-src.ts` | 최적화할 수 있는 주소 판정 |
 | `src/shared/lib/is-admin-role.ts` | 관리자 역할 판정. 관리 화면의 권한에는 쓰지 않는다 |
