@@ -1057,6 +1057,13 @@
         "menuLabel": "Memo navigation",
         "menuOpen": "Open the menu",
         "more": "More",
+        "listEnd": {
+            "loading": "Loading",
+            "loadingName": "Loading the next part of the list",
+            "end": "That is everything",
+            "failed": "Could not load the rest",
+            "failedDescription": "What is shown stays here. Check the connection and try again."
+        },
         "move": "Move",
         "moveEmpty": "There is no folder to move to.",
         "moveFolderTitle": "Move the folder",
@@ -1496,6 +1503,7 @@
             "accessGranted": "Your request for access was granted",
             "automation": "Automation {name}: {text}",
             "automationFailed": "An automation failed: {name}",
+            "webhook": "Turned off, because it could not be reached. Check its address.",
             "other": "Something is new"
         },
         "reminderComplete": "Done",
@@ -1503,7 +1511,6 @@
             "minutes": "Again in 10 minutes",
             "hour": "Again in 1 hour",
             "morning": "Again tomorrow at 9 AM"
-            "webhook": "Turned off, because it could not be reached. Check its address.",
         },
         "scheduleTemplate": "Makes a row from a template",
         "pushApp": "Memo",
@@ -1522,6 +1529,7 @@
             "access_request": "Access request",
             "assigned": "Assigned to you",
             "automation": "Automation",
+            "webhook": "Webhook turned off",
             "test": "The test notification has arrived",
             "other": "Something new"
         },
@@ -1529,7 +1537,6 @@
         "pushStatus": {
             "on": "Reminders and news arrive while Memo is closed.",
             "off": "Your browser will ask whether to allow it.",
-            "webhook": "Webhook turned off",
             "denied": "Notifications of this site are blocked in the settings of the browser. Allow them there first.",
             "unsupported": "This browser cannot receive them. On iPhone and iPad, add Memo to the Home Screen and turn them on there."
         },

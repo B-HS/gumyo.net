@@ -27,6 +27,7 @@ import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { notificationsQueryOptions, schedulesQueryOptions } from '@entities/memo/notification/notification.query'
 import type { MemoNotification, MemoSchedule, NotificationKind, NotificationShelf } from '@entities/memo/notification/notification.schema'
 import { findRepeatChoice } from '@entities/memo/reminder/reminder-choices'
+import { ListEnd } from '@features/memo/list-end/list-end'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
@@ -35,7 +36,6 @@ import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { useNotificationCommands } from '@features/memo/notification/use-notification-commands'
 import { useNotificationText } from '@features/memo/notification/use-notification-text'
 import { getSnoozeEnd, SNOOZE_CHOICES } from '@features/memo/reminder/snooze-choices'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { createListHref, createPageHref, createSettingsHref, createThreadHref, createWebhookHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
@@ -76,8 +76,8 @@ const KIND_ICONS: Readonly<Record<NotificationKind, LucideIcon>> = {
     access_request: UserPlus,
     assigned: UserRoundCheck,
     automation: Zap,
-}
     webhook: Webhook,
+}
 
 /** What the user was told of and what is still to ring. It fills a column of a height that is given. */
 export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose }) => {
@@ -91,18 +91,13 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
     const { read, archive, complete, snooze } = useNotificationCommands()
 
     const isComing = tab === 'coming'
-    const { data, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
+    const { data, isError, refetch, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = useInfiniteQuery({
         ...notificationsQueryOptions(isComing ? 'inbox' : tab),
         staleTime: 0,
     })
     const schedules = useQuery({ ...schedulesQueryOptions(), enabled: isComing, staleTime: 0 })
     const items = data?.pages.flatMap((page) => page.items)
     const unreadCount = data?.pages[0]?.unreadCount ?? 0
-
-    const sentinelRef = useLoadMoreSentinel({
-        isEnabled: !isComing && hasNextPage && !isFetchingNextPage,
-        onLoadMore: () => void fetchNextPage(),
-    })
 
     const listScheduleActions = (scheduleId: string): ActionMenuItem[] => [
         { key: 'complete', label: t('reminderComplete'), onSelect: () => void complete(scheduleId) },
@@ -152,11 +147,11 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
             items={actions}
         />
     )
-        if (kind === 'webhook') return data.webhookId == null ? createSettingsHref('webhooks') : createWebhookHref(data.webhookId)
 
     /** An invite waits in the list of what is shared. */
     const getHref = ({ kind, pageId, data }: MemoNotification) => {
         if (kind === 'invite') return createListHref({ type: 'shared' })
+        if (kind === 'webhook') return data.webhookId == null ? createSettingsHref('webhooks') : createWebhookHref(data.webhookId)
         if (pageId === null || !pages.has(pageId)) return null
         return data.threadId == null ? createPageHref(pageId, null) : createThreadHref(pageId, null, data.threadId)
     }
@@ -265,7 +260,12 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
                 viewportClassName='relative flex min-h-0 flex-1 flex-col focus-visible:-outline-offset-1'>
                 <div className='flex min-w-0 shrink-0 grow flex-col'>
                     {renderContent()}
-                    {!isComing && hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-10 shrink-0' /> : null}
+                    <ListEnd
+                        hasNextPage={!isComing && hasNextPage}
+                        isFetchingNextPage={isFetchingNextPage}
+                        isFetchNextPageError={isFetchNextPageError}
+                        onLoadMore={fetchNextPage}
+                    />
                 </div>
             </VirtualScroll>
             <BottomBar

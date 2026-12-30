@@ -15,11 +15,11 @@ import { NotifyMenu } from '@features/memo/comment/notify-menu'
 import { ThreadItem } from '@features/memo/comment/thread-item'
 import { findThreadRange, readBlockText } from '@features/memo/comment/thread-place'
 import { useCommentCommands } from '@features/memo/comment/use-comment-commands'
+import { ListEnd } from '@features/memo/list-end/list-end'
 import { usePagePeople } from '@features/memo/people/use-page-people'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { hasComments, useLinkedThread } from '@features/memo/comment/use-threads'
 import { SidePane } from '@features/memo/side-pane/side-pane'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
@@ -57,11 +57,10 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
     const { start } = useCommentCommands(page.id)
     const linked = useLinkedThread(activeId)
     const state = chosenState ?? (linked === null || linked.resolvedAt === null ? 'open' : 'resolved')
-    const { data, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } = useInfiniteQuery({
+    const { data, isError, refetch, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = useInfiniteQuery({
         ...threadsQueryOptions(page.id, state),
         enabled: hasComments(page),
     })
-    const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage, onLoadMore: () => void fetchNextPage() })
 
     const threads = data?.pages.flatMap(({ items }) => items)
     const canTalk = hasRole(page, 'commenter') && hasComments(page)
@@ -220,7 +219,12 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
             <div data-slot='comment-list' className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
                 {draft === null || !canTalk ? null : renderDraft(draft)}
                 {renderThreads()}
-                {hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
+                <ListEnd
+                    hasNextPage={hasNextPage}
+                    isFetchingNextPage={isFetchingNextPage}
+                    isFetchNextPageError={isFetchNextPageError}
+                    onLoadMore={fetchNextPage}
+                />
             </div>
             {canTalk && draft === null && state === 'open' ? (
                 <div className='shrink-0 border-t border-border bg-card p-3.5'>

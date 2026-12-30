@@ -9,6 +9,7 @@ import { memoFilesQueryOptions } from '@entities/memo/file/file.query'
 import type { MemoFile, MemoFileKind } from '@entities/memo/file/file.schema'
 import { FileTile } from '@features/memo/attachment/file-tile'
 import { useFileActions } from '@features/memo/attachment/use-file-actions'
+import { ListEnd } from '@features/memo/list-end/list-end'
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -16,7 +17,6 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { APP_PATH } from '@shared/memo/constants/site'
 import { createFileHref, createListHref, type MemoFilesView } from '@shared/memo/lib/memo-route'
@@ -45,8 +45,9 @@ export const FilesPane: FC<FilesPaneProps> = ({ view, selectedId, onDialogOpen }
     const { download } = useFileActions()
 
     const kind = SHOWN_KINDS.find((shown) => shown === view.kind) ?? null
-    const { data, isError, isFetchingNextPage, hasNextPage, refetch, fetchNextPage } = useInfiniteQuery(memoFilesQueryOptions(kind))
-    const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage && !isError, onLoadMore: () => void fetchNextPage() })
+    const { data, isError, isFetchingNextPage, isFetchNextPageError, hasNextPage, refetch, fetchNextPage } = useInfiniteQuery(
+        memoFilesQueryOptions(kind),
+    )
 
     const files = (data?.pages ?? []).flatMap(({ items }) => items).filter(isShown)
 
@@ -125,7 +126,12 @@ export const FilesPane: FC<FilesPaneProps> = ({ view, selectedId, onDialogOpen }
                 ))}
             </ul>
             {renderContent()}
-            {hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
+            <ListEnd
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                onLoadMore={fetchNextPage}
+            />
         </MemoPane>
     )
 }

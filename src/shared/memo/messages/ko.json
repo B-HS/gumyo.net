@@ -1057,6 +1057,13 @@
         "menuLabel": "메모 메뉴",
         "menuOpen": "메뉴 열기",
         "more": "더 보기",
+        "listEnd": {
+            "loading": "불러오는 중",
+            "loadingName": "다음 목록 불러오는 중",
+            "end": "모두 보았습니다",
+            "failed": "이어서 불러오지 못했습니다",
+            "failedDescription": "이미 보이는 것은 그대로 있습니다. 연결을 확인하고 다시 시도하세요."
+        },
         "move": "옮기기",
         "moveEmpty": "옮길 폴더가 없습니다.",
         "moveFolderTitle": "폴더 옮기기",
@@ -1496,6 +1503,7 @@
             "accessGranted": "권한 요청이 받아들여졌습니다",
             "automation": "자동화 {name}: {text}",
             "automationFailed": "자동화가 멈췄습니다: {name}",
+            "webhook": "받지 못해 꺼졌습니다. 주소를 확인하세요.",
             "other": "새 소식이 있습니다"
         },
         "reminderComplete": "완료",
@@ -1503,7 +1511,6 @@
             "minutes": "10분 뒤에 다시",
             "hour": "1시간 뒤에 다시",
             "morning": "내일 아침 9시에 다시"
-            "webhook": "받지 못해 꺼졌습니다. 주소를 확인하세요.",
         },
         "scheduleTemplate": "템플릿으로 행 만들기",
         "pushApp": "메모",
@@ -1522,6 +1529,7 @@
             "access_request": "권한 요청",
             "assigned": "맡은 일",
             "automation": "자동화",
+            "webhook": "웹훅 꺼짐",
             "test": "시험 알림이 잘 왔습니다",
             "other": "새 소식"
         },
@@ -1529,7 +1537,6 @@
         "pushStatus": {
             "on": "메모를 닫아 두어도 리마인더와 새 소식이 옵니다.",
             "off": "켜면 브라우저가 허용할지 묻습니다.",
-            "webhook": "웹훅 꺼짐",
             "denied": "브라우저 설정에서 이 사이트의 알림이 막혀 있습니다. 거기서 허용하면 켤 수 있습니다.",
             "unsupported": "이 브라우저에서는 받을 수 없습니다. iPhone 과 iPad 에서는 홈 화면에 추가한 메모에서 켭니다."
         },

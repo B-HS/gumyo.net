@@ -8,6 +8,7 @@ import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { asksQueryOptions } from '@entities/memo/ask/ask.query'
 import type { Ask } from '@entities/memo/ask/ask.schema'
+import { ListEnd } from '@features/memo/list-end/list-end'
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -15,7 +16,6 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
 import { APP_PATH } from '@shared/memo/constants/site'
 import { createAskHref, createSettingsHref } from '@shared/memo/lib/memo-route'
@@ -36,8 +36,7 @@ export const AsksPane: FC<AsksPaneProps> = ({ selectedId, onDialogOpen }) => {
     const t = useTranslations('memo')
     const today = useToday() ?? ''
     const { connection } = useMemoState()
-    const { data, isError, hasNextPage, isFetchingNextPage, refetch, fetchNextPage } = useInfiniteQuery(asksQueryOptions())
-    const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage && !isError, onLoadMore: () => void fetchNextPage() })
+    const { data, isError, hasNextPage, isFetchingNextPage, isFetchNextPageError, refetch, fetchNextPage } = useInfiniteQuery(asksQueryOptions())
 
     const asks = data?.pages.flatMap(({ items }) => items)
 
@@ -129,7 +128,12 @@ export const AsksPane: FC<AsksPaneProps> = ({ selectedId, onDialogOpen }) => {
                 />
             }>
             {renderContent()}
-            {hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-10 shrink-0' /> : null}
+            <ListEnd
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                onLoadMore={fetchNextPage}
+            />
         </MemoPane>
     )
 }
