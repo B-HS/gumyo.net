@@ -319,6 +319,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/query/query-client.ts` | QueryClient 기본값 |
 | `src/shared/query/query-key.ts` | 공통 조회 키(세션과 레이어 바로 아래의 공통 데이터) |
 | `src/shared/query/query-provider.tsx` | QueryClientProvider |
+| `src/shared/query/use-request-errors.ts` | 화면에서 실패한 조회와 변경을 모두 듣기 |
 | `src/shared/server/check-server-actions-key.ts` | 받은 Server Action 키가 이미지를 만든 키인지 확인 |
 | `src/shared/server/create-env.ts` | 환경변수 읽기와 검사 |
 | `src/shared/server/get-nonce.ts` | CSP 의 nonce 읽기 |

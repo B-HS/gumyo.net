@@ -7,7 +7,7 @@ import { calendarEventsQueryOptions, calendarGroupsQueryOptions } from '@entitie
 import { ViewerChangeReload } from '@features/auth/viewer-change-reload'
 import { CalendarLoading } from '@features/calendar/calendar-loading/calendar-loading'
 import { getMonthGridRange } from '@features/calendar/month-grid/month-grid'
-import { isApiError } from '@shared/api/api-error'
+import { isSessionEnded } from '@shared/api/api-error'
 import { fetchAsViewer } from '@shared/api/hub-server-fetch'
 import { CALENDAR_OG_IMAGE } from '@shared/calendar/constants/og-image'
 import { CALENDAR_DESCRIPTION } from '@shared/calendar/constants/site-description'
@@ -37,7 +37,7 @@ const readFirstScreen = async (today: string) => {
             queryClient.fetchQuery(calendarGroupsQueryOptions(fetchAsViewer)),
         ])
     } catch (error) {
-        if (isApiError(error) && error.code === 'UNAUTHORIZED') redirect(createLoginHref(CALENDAR_PATH))
+        if (isSessionEnded(error)) redirect(createLoginHref(CALENDAR_PATH))
         throw error
     }
     return dehydrate(queryClient)

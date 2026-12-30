@@ -88,6 +88,12 @@ export const isRetryLaterError = (error: unknown): error is ApiError => isApiErr
 /** Whether a request with this status may have been carried out although its answer says or shows that it failed. */
 export const isUnconfirmedStatus = (status: number) => status === HTTP_STATUS.NETWORK_FAILURE || status >= HTTP_STATUS.INTERNAL_SERVER_ERROR
 
+/**
+ * Whether a request failed because the visitor is not signed in any more.
+ * It looks at the code and not at the status alone, because refused credentials of an AI provider also answer with 401.
+ */
+export const isSessionEnded = (error: unknown) => isApiError(error) && error.code === 'UNAUTHORIZED'
+
 /** Returns the text that came with the error, or `null` when it carries only a code, which must not be shown to a visitor. */
 export const getServerMessage = ({ code, message }: ApiError) => (message === code ? null : message)
 

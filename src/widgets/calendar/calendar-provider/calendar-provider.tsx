@@ -21,6 +21,7 @@ import { ApiError } from '@shared/api/api-error'
 import { useToday } from '@shared/hooks/use-today'
 import { getMonthStart } from '@shared/lib/date-only'
 import { QUERY_KEY } from '@shared/query/query-key'
+import { useRequestErrors } from '@shared/query/use-request-errors'
 import { useLeaveWhenSignedOut } from '@widgets/calendar/calendar-provider/use-leave-when-signed-out'
 
 type CalendarProviderProps = PropsWithChildren<{ today: string }>
@@ -153,23 +154,18 @@ export const CalendarProvider: FC<CalendarProviderProps> = ({ today: serverToday
         focusGrid: () => gridRef.current?.focus({ preventScroll: true }),
     }
 
-    const handleRequestError = useEffectEvent((error: unknown) => leaveWhenSignedOut(error))
+    const handleSessionLost = useEffectEvent(() => leaveWhenSignedOut(new ApiError('UNAUTHORIZED')))
 
-    useEffect(() => {
-        const stopWatching = [
+    useRequestErrors(leaveWhenSignedOut)
+
+    useEffect(
+        () =>
             queryClient.getQueryCache().subscribe((event) => {
-                if (event.type !== 'updated') return
-                const { action, query } = event
-                if (action.type === 'error') handleRequestError(action.error)
-                if (query.queryHash === SESSION_QUERY_HASH && action.type === 'success' && !action.manual && action.data === null)
-                    handleRequestError(new ApiError('UNAUTHORIZED'))
+                if (event.type !== 'updated' || event.query.queryHash !== SESSION_QUERY_HASH) return
+                if (event.action.type === 'success' && !event.action.manual && event.action.data === null) handleSessionLost()
             }),
-            queryClient.getMutationCache().subscribe((event) => {
-                if (event.type === 'updated' && event.action.type === 'error') handleRequestError(event.action.error)
-            }),
-        ]
-        return () => stopWatching.forEach((stop) => stop())
-    }, [queryClient])
+        [queryClient],
+    )
 
     return <CalendarContext value={value}>{children}</CalendarContext>
 }
