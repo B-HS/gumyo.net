@@ -12,6 +12,7 @@ import { formatEventPeriod } from '@features/calendar/event-detail/event-period-
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { POINTER_POPOVER_OFFSET_PX, PointerPopoverAnchor } from '@shared/calendar/ui/pointer-popover-anchor'
 import { ColorSwatch } from '@shared/ui/color-swatch'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const { common, event: text } = CALENDAR_MESSAGES
 
@@ -76,7 +77,7 @@ export const EventDetailPopover: FC = () => {
                     <ColorSwatch className={`mt-1 ${getEventColor(event, groups)}`} />
                     <p className='min-w-0 text-sm font-semibold wrap-anywhere'>{event.title}</p>
                 </div>
-                <div className='flex min-h-0 flex-col gap-1 overflow-y-auto p-3 text-xs wrap-anywhere text-muted-foreground'>
+                <ScrollFrame contentClassName='flex flex-col gap-1 p-3 text-xs wrap-anywhere text-muted-foreground'>
                     <p>{period.dates}</p>
                     {period.time ? <p>{period.time}</p> : null}
                     {recurrence ? (
@@ -88,7 +89,7 @@ export const EventDetailPopover: FC = () => {
                     {event.location ? <p>{event.location}</p> : null}
                     {event.description ? <p className='whitespace-pre-wrap'>{event.description}</p> : null}
                     {event.status ? <p>{text.status[event.status]}</p> : null}
-                </div>
+                </ScrollFrame>
                 <DialogFooter className='shrink-0 flex-row justify-end'>
                     <Button type='button' variant='outline' size='sm' onClick={handleEdit}>
                         {common.edit}

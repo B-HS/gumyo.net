@@ -13,6 +13,7 @@ import { ColorSwatch } from '@shared/ui/color-swatch'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListRow } from '@shared/ui/list-row'
 import { RowList } from '@shared/ui/row-list'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const { common, grid } = CALENDAR_MESSAGES
 
@@ -62,7 +63,7 @@ export const DayDrawer: FC = () => {
                 <DrawerHeader>
                     <DrawerTitle>{formatDateOnly(date)}</DrawerTitle>
                 </DrawerHeader>
-                <div className='min-h-0 flex-1 overflow-y-auto'>
+                <ScrollFrame className='flex-1'>
                     {dayEvents.length > 0 ? (
                         <RowList label={formatDateOnly(date)} hasClosingLine={false}>
                             {dayEvents.map((event) => {
@@ -82,7 +83,7 @@ export const DayDrawer: FC = () => {
                     ) : (
                         <EmptyState title={grid.noEvents} size='section' />
                     )}
-                </div>
+                </ScrollFrame>
             </DrawerContent>
         </Drawer>
     )

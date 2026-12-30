@@ -11,6 +11,7 @@ import { useEventDrag } from '@features/calendar/month-grid/use-event-drag'
 import { useGridKeyboard } from '@features/calendar/month-grid/use-grid-keyboard'
 import { WeekRow } from '@features/calendar/month-grid/week-row'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { cn } from '@sharpening/core/lib/cn'
 
 const { name, weekdays } = CALENDAR_MESSAGES.grid
@@ -33,13 +34,16 @@ export const MonthGridView: FC = () => {
 
     return (
         <DndContext {...contextProps}>
-            <div
-                ref={gridRef}
+            <ScrollFrame
+                viewportRef={gridRef}
                 role='grid'
                 aria-label={name}
                 tabIndex={0}
-                className='flex min-h-0 flex-1 flex-col overflow-auto outline-none'
-                onKeyDown={handleKeyDown}>
+                onKeyDown={handleKeyDown}
+                orientation='both'
+                className='flex-1'
+                viewportClassName='outline-none'
+                contentClassName='flex flex-col'>
                 <div role='row' className='sticky top-0 z-30 grid h-8 shrink-0 grid-cols-7 border-b border-border bg-card md:h-sub-bar'>
                     {weekdays.map((weekday, dayIndex) => (
                         <div
@@ -59,7 +63,7 @@ export const MonthGridView: FC = () => {
                         <WeekRow key={row.dates[0]} row={row} weekIndex={weekIndex} resizePreview={resizePreview} />
                     ))}
                 </div>
-            </div>
+            </ScrollFrame>
             <EventDragOverlay event={movedEvent} color={getEventColor(movedEvent, groups)} />
         </DndContext>
     )

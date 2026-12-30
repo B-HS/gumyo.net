@@ -17,6 +17,7 @@ import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import type { PointerAnchor } from '@shared/calendar/ui/pointer-popover-anchor'
 import { resolveGroupColor } from '@shared/constants/event-color'
 import { ColorSwatch } from '@shared/ui/color-swatch'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 /** `children` is one DOM element that takes a ref and `onContextMenu`. */
 export type EventMenuProps = { event: CalendarOccurrence; children: ReactElement }
@@ -74,28 +75,30 @@ export const EventMenu: FC<EventMenuProps> = ({ event, children }) => {
             </ContextMenuTrigger>
             <ContextMenuContent
                 aria-label={text.menu}
-                className='max-h-(--radix-context-menu-content-available-height) w-56 overflow-y-auto'
+                className='flex max-h-(--radix-context-menu-content-available-height) w-56 flex-col p-0'
                 onCloseAutoFocus={handleCloseAutoFocus}
                 onEscapeKeyDown={() => selectOccurrence(null)}>
-                <div role='group' aria-labelledby={groupLabelId}>
-                    <ContextMenuLabel id={groupLabelId}>{text.moveToGroup}</ContextMenuLabel>
-                    {groupItems.map(({ id, name, colorClass }) => (
-                        <ContextMenuItem
-                            key={id ?? ''}
-                            role='menuitemradio'
-                            aria-checked={id === event.groupId}
-                            onSelect={() => handleGroupSelect(id)}>
-                            <ColorSwatch size={8} className={colorClass} />
-                            <span className='min-w-0 truncate leading-normal'>{name}</span>
-                            {id === event.groupId ? <Check aria-hidden='true' className='ms-auto' /> : null}
-                        </ContextMenuItem>
-                    ))}
-                </div>
-                <ContextMenuSeparator />
-                <ContextMenuItem onSelect={handleEditSelect}>{text.edit}</ContextMenuItem>
-                <ContextMenuItem className='text-destructive focus:text-destructive' onSelect={handleDeleteSelect}>
-                    {text.delete}
-                </ContextMenuItem>
+                <ScrollFrame contentClassName='p-1'>
+                    <div role='group' aria-labelledby={groupLabelId}>
+                        <ContextMenuLabel id={groupLabelId}>{text.moveToGroup}</ContextMenuLabel>
+                        {groupItems.map(({ id, name, colorClass }) => (
+                            <ContextMenuItem
+                                key={id ?? ''}
+                                role='menuitemradio'
+                                aria-checked={id === event.groupId}
+                                onSelect={() => handleGroupSelect(id)}>
+                                <ColorSwatch size={8} className={colorClass} />
+                                <span className='min-w-0 truncate leading-normal'>{name}</span>
+                                {id === event.groupId ? <Check aria-hidden='true' className='ms-auto' /> : null}
+                            </ContextMenuItem>
+                        ))}
+                    </div>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem onSelect={handleEditSelect}>{text.edit}</ContextMenuItem>
+                    <ContextMenuItem className='text-destructive focus:text-destructive' onSelect={handleDeleteSelect}>
+                        {text.delete}
+                    </ContextMenuItem>
+                </ScrollFrame>
             </ContextMenuContent>
         </ContextMenu>
     )

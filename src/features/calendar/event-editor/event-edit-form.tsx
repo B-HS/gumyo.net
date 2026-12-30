@@ -16,6 +16,7 @@ import { CalendarEventFields, type CalendarEventFieldsProps } from '@features/ca
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { BusyButton } from '@shared/ui/busy-button'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type EventEditFormProps = Pick<CalendarEventFieldsProps, 'groups'> & {
     event: CalendarOccurrence
@@ -42,9 +43,9 @@ export const EventEditForm: FC<EventEditFormProps> = ({ groups, event, isPending
 
     return (
         <form noValidate onSubmit={handleSubmitEvent} onKeyDown={preventComposingEnter} className='flex min-h-0 flex-col'>
-            <div className='min-h-0 overflow-y-auto p-3'>
+            <ScrollFrame contentClassName='p-3'>
                 <CalendarEventFields control={control} groups={groups} labels={messages.fields} />
-            </div>
+            </ScrollFrame>
             <DialogFooter className='shrink-0'>
                 <Button type='button' variant='ghost' size='sm' disabled={isPending} onClick={onCancel}>
                     {common.cancel}

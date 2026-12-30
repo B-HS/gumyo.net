@@ -8,6 +8,7 @@ import { useMediaQuery } from '@shared/hooks/use-media-query'
 import { BarSheet } from '@shared/ui/bar-sheet'
 import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { OverlayBar } from '@shared/ui/overlay-bar'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type FileDetailPanelProps = FileDetailBodyProps & { isOpen: boolean; onClose: () => void; onRestoreFocus: () => void }
 
@@ -54,9 +55,9 @@ export const FileDetailPanel: FC<FileDetailPanelProps> = ({ isOpen, onClose, onR
                 title={<h2 id={titleId}>{t('detailTitle')}</h2>}
                 end={<CloseBarButton label={t('ui.close')} onClick={handleClose} />}
             />
-            <div tabIndex={0} className='relative flex min-h-0 flex-1 flex-col overflow-y-auto focus-visible:-outline-offset-1'>
+            <ScrollFrame tabIndex={0} className='flex-1' contentClassName='flex flex-col'>
                 <FileDetailBody {...bodyProps} />
-            </div>
+            </ScrollFrame>
         </aside>
     )
 }
