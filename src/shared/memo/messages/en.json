@@ -2930,14 +2930,8 @@
         },
         "siblings": "Memos in the same folder",
         "nav": {
-            "tabs": "What the sidebar shows",
-            "places": "Folders",
-            "shortcuts": "Shortcuts",
-            "recent": "Recent",
             "width": "Width of the sidebar",
-            "pinned": "Pinned views",
-            "shortcutsEmpty": "Favorites and the views that you pin to the sidebar come together here.",
-            "recentEmpty": "Memos that you open on this device come together here."
+            "create": "Create new"
         },
         "pinView": {
             "put": "Pin to the sidebar",
@@ -2947,6 +2941,8 @@
         "home": {
             "title": "Home",
             "recent": "Recently opened",
+            "recentMore": "Show {count} more",
+            "recentLess": "Show fewer",
             "today": "Today",
             "tasks": "My tasks",
             "toCheck": "To check again",

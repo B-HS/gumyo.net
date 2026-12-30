@@ -2930,14 +2930,8 @@
         },
         "siblings": "同じフォルダのメモ",
         "nav": {
-            "tabs": "サイドバーに表示するもの",
-            "places": "フォルダ",
-            "shortcuts": "ショートカット",
-            "recent": "最近",
             "width": "サイドバーの幅",
-            "pinned": "固定したビュー",
-            "shortcutsEmpty": "お気に入りとサイドバーに固定したビューがここに集まります。",
-            "recentEmpty": "この端末で開いたメモがここに集まります。"
+            "create": "新規作成"
         },
         "pinView": {
             "put": "サイドバーに固定",
@@ -2947,6 +2941,8 @@
         "home": {
             "title": "ホーム",
             "recent": "最近開いたメモ",
+            "recentMore": "あと{count}件を表示",
+            "recentLess": "一部だけ表示",
             "today": "今日",
             "tasks": "自分のタスク",
             "toCheck": "もう一度確認するメモ",

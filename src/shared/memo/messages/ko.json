@@ -2930,14 +2930,8 @@
         },
         "siblings": "같은 폴더의 메모",
         "nav": {
-            "tabs": "사이드바에 보일 것",
-            "places": "폴더",
-            "shortcuts": "바로 가기",
-            "recent": "최근",
             "width": "사이드바의 너비",
-            "pinned": "고정한 보기",
-            "shortcutsEmpty": "즐겨찾기에 넣은 메모와 사이드바에 고정한 보기가 여기에 모입니다.",
-            "recentEmpty": "이 기기에서 연 메모가 여기에 모입니다."
+            "create": "새로 만들기"
         },
         "pinView": {
             "put": "사이드바에 고정",
@@ -2947,6 +2941,8 @@
         "home": {
             "title": "홈",
             "recent": "최근에 연 메모",
+            "recentMore": "{count}개 더 보기",
+            "recentLess": "줄여 보기",
             "today": "오늘",
             "tasks": "내 할 일",
             "toCheck": "다시 확인할 메모",
