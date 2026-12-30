@@ -16,6 +16,8 @@ const apply = (...operations: readonly MemoOperation[]) =>
     applyOperations(
         pages,
         operations.map((operation, order) => ({ id: `${order}`, order, changedAt: CHANGED_AT, operation })),
+        undefined,
+        'user-1',
     )
 
 describe('applyOperations', () => {
@@ -42,6 +44,18 @@ describe('applyOperations', () => {
             parentId: 'notes',
             updatedAt,
         })
+    })
+
+    test('knows who has made and changed a page', () => {
+        const changed = apply(
+            { type: 'page.create', page: { id: 'new', kind: 'page', parentId: 'work', position: 'a5', title: '' } },
+            { type: 'value.set', pageId: 'plan', values: { note: { text: '새 값' } } },
+            { type: 'page.update', pageId: 'detail', changes: { isPinned: true } },
+        )
+
+        expect(changed.get('new')).toMatchObject({ createdBy: 'user-1', updatedBy: 'user-1' })
+        expect(changed.get('plan')).toMatchObject({ createdBy: null, updatedBy: 'user-1', updatedAt: CHANGED_AT })
+        expect(changed.get('detail')?.updatedBy).toBeNull()
     })
 
     test('takes everything below into the trash and brings it back', () => {

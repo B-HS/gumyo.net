@@ -1,6 +1,21 @@
 'use client'
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Copy, EyeOff, Group, ListFilter, Lock, Sigma, SlidersHorizontal, Trash2 } from 'lucide-react'
+import {
+    ArrowDown,
+    ArrowLeft,
+    ArrowRight,
+    ArrowUp,
+    Copy,
+    EyeOff,
+    Group,
+    ListFilter,
+    Lock,
+    Minus,
+    Sigma,
+    SlidersHorizontal,
+    Trash2,
+    WrapText,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
@@ -26,6 +41,9 @@ type ColumnHeadProps = {
     onCalculate?: () => void
     onEdit: () => void
     onMove: (step: 1 | -1) => void
+    isWrapped: boolean
+    /** Shows everything on several lines, or only the beginning. */
+    onWrap: (isWrapped: boolean) => void
     onHide: () => void
     onDuplicate: () => void
     onRemove: () => void
@@ -57,6 +75,8 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
     onCalculate,
     onEdit,
     onMove,
+    isWrapped,
+    onWrap,
     onHide,
     onDuplicate,
     onRemove,
@@ -107,6 +127,12 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
         { key: 'filter', label: t('database.filterBy'), icon: <ListFilter />, onSelect: onFilter },
         ...(onGroup === undefined ? [] : [{ key: 'group', label: t('database.groupBy'), icon: <Group />, onSelect: onGroup }]),
         ...(onCalculate === undefined ? [] : [{ key: 'calculate', label: t('database.calculateAdd'), icon: <Sigma />, onSelect: onCalculate }]),
+        {
+            key: 'wrap',
+            label: t(isWrapped ? 'database.columnUnwrap' : 'database.columnWrap'),
+            icon: isWrapped ? <Minus /> : <WrapText />,
+            onSelect: () => onWrap(!isWrapped),
+        },
         ...(canMoveBack ? [{ key: 'back', label: t('database.columnBack'), icon: <ArrowLeft />, onSelect: () => onMove(-1) }] : []),
         ...(canMoveOn ? [{ key: 'on', label: t('database.columnOn'), icon: <ArrowRight />, onSelect: () => onMove(1) }] : []),
         ...(isTitle

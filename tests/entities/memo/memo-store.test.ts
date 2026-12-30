@@ -66,6 +66,7 @@ const setUp = ({
         leaveVersion: mock<BodyApi['leaveVersion']>(async () => null),
     }
     const store = createMemoStore({
+        userId: 'user-1',
         api,
         bodyApi,
         fileApi: { read: mock(), readContent: mock(), send: mock() },

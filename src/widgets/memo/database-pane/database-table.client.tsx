@@ -38,7 +38,7 @@ import { useMe } from '@features/memo/database/use-me'
 import { useButtons } from '@features/memo/automation/buttons-context'
 import { usePeople } from '@features/memo/people/people-context'
 import { type CellChange, useRowCommands } from '@features/memo/database/use-row-commands'
-import { ROW_HEIGHT_PX, useRowWindow } from '@features/memo/database/use-row-window'
+import { useRowWindow } from '@features/memo/database/use-row-window'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useValueText } from '@features/memo/database/use-value-text'
 import { type EditStep, hasEditor, isTextEdited } from '@features/memo/database/value-editor'
@@ -49,6 +49,7 @@ import { CalculationMenu } from '@widgets/memo/database-pane/calculation-menu'
 import { ColumnHead } from '@widgets/memo/database-pane/column-head'
 import { RowCheckbox } from '@widgets/memo/database-pane/row-checkbox'
 import { TableCell } from '@widgets/memo/database-pane/table-cell'
+import { TableRow } from '@widgets/memo/database-pane/table-row'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type DatabaseTableProps = {
@@ -64,6 +65,8 @@ type DatabaseTableProps = {
     /** Nobody changes how the database is made, and the rows only show what they have when it is in the trash. */
     isLocked: boolean
     isReadOnly: boolean
+    /** Nobody changes the order of the rows. */
+    isFixed: boolean
     /** The row that is open beside the table. */
     openedRowId: string | null
     chosenRowIds: ReadonlySet<string>
@@ -122,6 +125,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     isTree,
     isLocked,
     isReadOnly,
+    isFixed,
     openedRowId,
     chosenRowIds,
     getRowHref,
@@ -153,12 +157,12 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     const { writeCell } = useValueText()
     const { changeCell, changeCells } = useRowCommands()
     const { changeViewConfig, duplicateProperty, removeProperty } = useStructureCommands()
-    const { start, end } = useRowWindow(bodyRef, lines.length)
 
     const rows = lines.map(({ page }) => page)
 
     const arranged = arrangeProperties(source, view)
     const columns = arranged.filter(({ shown }) => shown.isVisible)
+    const hasWrapped = columns.some(({ shown }) => shown.isWrapped === true)
     const properties = columns.map(({ property }) => property)
     const shape: GridShape = { rowIds: rows.map(({ id }) => id), propertyIds: properties.map(({ id }) => id) }
     const bounds = range === null ? null : findBounds(shape, range)
@@ -173,6 +177,8 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     const hasFoot = calculations.length > 0
     const tableWidth = widths.reduce((sum, width) => sum + width, CHECKBOX_WIDTH_PX)
 
+    const { start, end, before, after, getOffset } = useRowWindow(bodyRef, shape.rowIds, hasWrapped)
+
     const findRow = (rowId: string) => rows.find(({ id }) => id === rowId)
     const findProperty = (propertyId: string) => properties.find(({ id }) => id === propertyId)
 
@@ -183,7 +189,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
         const index = shape.rowIds.indexOf(rowId)
         if (!body || !viewport || index < 0 || (index >= start && index < end)) return
         const above = body.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop
-        viewport.scrollTo({ top: Math.max(0, above + index * ROW_HEIGHT_PX - viewport.clientHeight / 2) })
+        viewport.scrollTo({ top: Math.max(0, above + getOffset(index) - viewport.clientHeight / 2) })
     }
 
     const chooseRange = (next: GridRange) => {
@@ -474,6 +480,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                 isLocked={isLocked}
                 isReadOnly={isReadOnly}
                 isFrozen={columnIndex === 0}
+                isWrapped={columns[columnIndex]?.shown.isWrapped === true}
                 branch={isTree && property.type === 'title' ? { depth, isOpen, onToggle: () => onRowToggle(page.id) } : null}
                 color={findColor(page, property.id) ?? findColor(page)}
                 hasFillHandle={!isReadOnly && bounds !== null && fillTo === null && rowIndex === bounds.bottom && columnIndex === bounds.end}
@@ -534,6 +541,8 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                                 canMoveOn={index < columns.length - 1}
                                 onEdit={() => onDialogOpen({ type: 'property', source, property: column.property, view })}
                                 onMove={(step) => moveColumn(column, step)}
+                                isWrapped={column.shown.isWrapped === true}
+                                onWrap={(isWrapped) => changeShown(column.property.id, { isWrapped })}
                                 onHide={() => changeShown(column.property.id, { isVisible: false })}
                                 sort={sorts.find((sort) => 'propertyId' in sort && sort.propertyId === column.property.id)?.direction ?? null}
                                 onSort={(direction) => onSort(column.property.id, direction)}
@@ -554,35 +563,34 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                 <tbody ref={bodyRef}>
                     {start > 0 ? (
                         <tr aria-hidden='true'>
-                            <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: start * ROW_HEIGHT_PX }} className='p-0' />
+                            <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: before }} className='p-0' />
                         </tr>
                     ) : null}
                     {lines.slice(start, end).map(({ page, depth, isOpen }, index) => (
                         <ActionContextMenu key={page.id} actions={listRowActions(page)}>
-                            <tr
-                                data-row-id={page.id}
+                            <TableRow
+                                rowId={page.id}
+                                index={start + index}
+                                isFixed={isFixed}
                                 aria-rowindex={start + index + HEAD_ROWS + 1}
                                 aria-level={isTree ? depth + 1 : undefined}
                                 aria-expanded={isOpen ?? undefined}
-                                className={page.id === openedRowId ? OPENED_ROW_CLASS : 'group/row'}>
-                                <td
-                                    role='gridcell'
-                                    aria-colindex={1}
-                                    className='h-9 border-e border-b border-border bg-background p-0 md:sticky md:start-0 md:z-10'>
+                                className={page.id === openedRowId ? OPENED_ROW_CLASS : undefined}
+                                head={
                                     <RowCheckbox
                                         label={t('database.chooseRow', { name: getName(page) })}
                                         checked={chosenRowIds.has(page.id)}
                                         isDisabled={isReadOnly}
                                         onToggle={() => toggleRow(page.id)}
                                     />
-                                </td>
+                                }>
                                 {properties.map((property, columnIndex) => renderCell({ page, depth, isOpen }, start + index, property, columnIndex))}
-                            </tr>
+                            </TableRow>
                         </ActionContextMenu>
                     ))}
                     {end < rows.length ? (
                         <tr aria-hidden='true'>
-                            <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: (rows.length - end) * ROW_HEIGHT_PX }} className='p-0' />
+                            <td colSpan={columns.length + HEAD_COLUMNS} style={{ height: after }} className='p-0' />
                         </tr>
                     ) : null}
                 </tbody>

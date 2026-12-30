@@ -41,17 +41,22 @@ const ACCESS: MemoAccess = {
     invites: [],
     requests: [],
 }
-const PROPERTIES = [createMemoProperty('title', { id: 'title', name: '이름' }), createMemoProperty('person', { id: 'who', name: '맡은 사람' })]
+const PROPERTIES = [
+    createMemoProperty('title', { id: 'title', name: '이름' }),
+    createMemoProperty('edited_by', { id: 'editor', name: '고친 사람' }),
+    createMemoProperty('person', { id: 'who', name: '맡은 사람' }),
+]
 
 const start = async (isShared: boolean, path = '/app/p/tasks') => {
     window.history.replaceState(null, '', path)
-    const row = (id: string, title: string, values = {}) => createMemoPage({ id, title, parentId: 'tasks', sourceId: 'source', values })
+    const row = (id: string, title: string, values = {}, updatedBy: string | null = null) =>
+        createMemoPage({ id, title, parentId: 'tasks', sourceId: 'source', values, updatedBy })
     const hub = setUpFakeMemoHub({
         pages: [
             createMemoFolder({ id: 'notes', systemName: 'notes', title: '메모' }),
             createMemoPage({ id: 'tasks', kind: 'database', title: '할 일', isShared }),
-            row('table', '표 화면', { who: { person: ['u1'] } }),
-            row('alarm', '알림'),
+            row('table', '표 화면', { who: { person: ['u1'] } }, 'u1'),
+            row('alarm', '알림', {}, USER.id),
             row('backup', '백업', { who: { person: ['gone'] } }),
         ],
         sources: [createMemoSource({ id: 'source', databaseId: 'tasks', properties: PROPERTIES })],
@@ -86,6 +91,10 @@ const cellOf = (row: string) => {
     const line = screen.getByRole('checkbox', { name: `${row} 고르기` }).closest('tr') ?? document.body
     return within(line).getAllByRole('gridcell').at(-1) ?? document.body
 }
+const editorOf = (row: string) =>
+    within(cellOf(row).closest('tr') ?? document.body)
+        .getAllByRole('gridcell')
+        .at(-2)?.textContent
 const pressCell = async (cell: HTMLElement) => {
     await act(async () => {
         fireEvent.pointerDown(cell, { button: 0, pointerType: 'mouse' })
@@ -130,4 +139,16 @@ test('filters by somebody else', async () => {
     await waitFor(() => expect(screen.queryByRole('checkbox', { name: '알림 고르기' })).toBeNull())
     expect(cellOf('표 화면').textContent).toBe('김서연')
     expect(await screen.findByText(/맡은 사람.*김서연/)).toBeTruthy()
+})
+
+test('names who has last changed a row, which is the user after a change of theirs', async () => {
+    await start(true)
+    await waitFor(() => expect(editorOf('표 화면')).toBe('김서연'))
+    expect(editorOf('알림')).toBe('나')
+    expect(editorOf('백업')).toBe('')
+
+    await pressCell(cellOf('백업'))
+    const list = await screen.findByRole('listbox', { name: '맡은 사람' })
+    await act(async () => fireEvent.click(within(list).getByRole('option', { name: '김서연' })))
+    expect(editorOf('백업')).toBe('나')
 })
