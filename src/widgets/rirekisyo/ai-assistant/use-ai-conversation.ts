@@ -3,11 +3,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { useAiChatStream } from '@entities/ai/ai.query'
+import { useAiChatStream, useRefreshAiModels } from '@entities/ai/ai.query'
 import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import { japaneseResumeContentsQueryOptions } from '@entities/japanese-resume/japanese-resume.query'
 import { AI_FEATURE_KEY, type AiConversationMessage, appendAnswer, buildAiMessages } from '@entities/rirekisyo/ai/ai-context'
-import { useRefreshModels } from '@entities/rirekisyo/ai/ai.query'
 import { getAiFailureMessage } from '@entities/rirekisyo/ai/get-ai-failure-message'
 import { ApiError } from '@shared/api/api-error'
 import { RIREKISYO_MESSAGES } from '@shared/rirekisyo/messages/ja'
@@ -33,7 +32,7 @@ export const useAiConversation = ({ isOpen }: { isOpen: boolean }) => {
     const modelsQuery = useQuery({ ...aiModelsQueryOptions(provider), enabled: isOpen && provider !== undefined })
     const models = modelsQuery.data ?? []
     const modelId = (models.find((item) => item.modelId === chosenModelId) ?? models[0])?.modelId
-    const refreshModels = useRefreshModels(provider ?? '')
+    const refreshModels = useRefreshAiModels({ successMessage: RIREKISYO_MESSAGES.ai.modelsRefreshed, toErrorMessage: getAiFailureMessage })
     useQuery({ ...japaneseResumeContentsQueryOptions(), enabled: isOpen && provider !== undefined })
 
     const send = async (text: string) => {
@@ -112,7 +111,9 @@ export const useAiConversation = ({ isOpen }: { isOpen: boolean }) => {
         failureMessage,
         onProviderChange: changeProvider,
         onModelChange: setChosenModelId,
-        onRefreshModels: () => refreshModels.mutate(),
+        onRefreshModels: () => {
+            if (provider !== undefined) refreshModels.mutate(provider)
+        },
         onQuestionChange: setQuestion,
         onSend: (text: string) => void send(text),
         onStop: stop,
