@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl'
 import { type FC, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Input } from '@sharpening/core/components/input'
-import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { listClosedMemos } from '@entities/memo/vault/closed-memos'
@@ -26,7 +25,6 @@ import { LoadError } from '@shared/ui/load-error'
 import { PasswordInput } from '@shared/ui/password-input'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
-import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type LockDialogProps = { onOpenChange: (isOpen: boolean) => void }
 type PageDialogProps = LockDialogProps & { page: MemoPage }
@@ -350,63 +348,6 @@ export const ResetLockDialog: FC<LockDialogProps> = ({ onOpenChange }) => {
                 />
             )}
         </SubmitDialog>
-    )
-}
-
-/** What the user can do with the password of the locked memos. */
-export const LockSettingsDialog: FC<LockDialogProps & { onDialogOpen: (dialog: MemoDialog) => void }> = ({ onOpenChange, onDialogOpen }) => {
-    const t = useTranslations('memo')
-    const { pages } = useMemoState()
-    const { keys, isFailed, retry } = useVaultKeys()
-
-    const count = [...pages.values()].filter(({ encryption }) => encryption !== null).length
-
-    const renderContent = () => {
-        if (isFailed)
-            return (
-                <LoadError
-                    title={t('lock.keysMissingTitle')}
-                    description={t('lock.keysMissingDescription')}
-                    retryLabel={t('retry')}
-                    onRetry={retry}
-                />
-            )
-        if (keys === null) return <ListSkeleton label={t('lock.settings')} count={2} />
-        if (findCurrent(keys) === null) return <p className='p-4 text-xs leading-relaxed'>{t('lock.none')}</p>
-        return (
-            <div className='flex min-h-0 flex-col gap-5 overflow-y-auto p-4'>
-                <p className='text-xs leading-relaxed text-muted-foreground'>{t('lock.count', { count })}</p>
-                {(['change', 'reset'] as const).map((act) => (
-                    <div key={act} className='flex items-center justify-between gap-4'>
-                        <div className='flex min-w-0 flex-col gap-1'>
-                            <p className='text-xs leading-4 font-medium'>{t(`lock.${act}`)}</p>
-                            <p className='text-xs leading-relaxed text-muted-foreground'>{t(`lock.${act}Hint`)}</p>
-                        </div>
-                        <Button
-                            type='button'
-                            variant='outline'
-                            size='sm'
-                            aria-label={`${t(`lock.${act}`)}: ${t('settingsWebhooksOpen')}`}
-                            onClick={() => onDialogOpen({ type: act === 'change' ? 'change-lock-password' : 'reset-lock' })}
-                            className='shrink-0'>
-                            {t('settingsWebhooksOpen')}
-                        </Button>
-                    </div>
-                ))}
-            </div>
-        )
-    }
-
-    return (
-        <Dialog open onOpenChange={onOpenChange}>
-            <DialogContent data-slot='lock-settings'>
-                <DialogHeader>
-                    <DialogTitle>{t('lock.settings')}</DialogTitle>
-                    <DialogDescription>{t('lock.settingsDescription')}</DialogDescription>
-                </DialogHeader>
-                {renderContent()}
-            </DialogContent>
-        </Dialog>
     )
 }
 

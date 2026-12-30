@@ -3,7 +3,8 @@ import type { SocialProvider } from '@shared/constants/auth'
 export const APP_PATH = '/app'
 /** Where other apps share something to. What comes along stays in the browser: the service worker asks the server without it. */
 export const QUICK_NOTE_PATH = '/app/quick'
-export const WEBHOOKS_PATH = '/app/settings/webhooks'
+export const SETTINGS_PATH = '/app/settings'
+export const WEBHOOKS_PATH = `${SETTINGS_PATH}/webhooks`
 /** The token of the invite stands behind the `#`. */
 export const INVITE_PATH = '/app/invite'
 /** Stands before the id of somebody who is mentioned. Nothing opens there. */
@@ -15,7 +16,6 @@ export const BUTTON_PATH = '/app/b/'
 export const ASK_PATH = '/app/ask'
 export const HOME_PATH = '/app/home'
 export const LIBRARY_PATH = '/app/library'
-export const AI_SETTINGS_PATH = '/app/settings/ai'
 export const LOGIN_PATH = '/login'
 export const LOCALE_COOKIE_NAME = 'memo-locale'
 export const SIDEBAR_COOKIE_NAME = 'memo-sidebar'

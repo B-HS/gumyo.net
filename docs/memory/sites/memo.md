@@ -81,8 +81,6 @@
 
 ![AI 고르기](../images/2026-12-29-memo-ask-setup.jpg)
 
-![질문 설정](../images/2026-12-29-memo-ask-settings.jpg)
-
 ![휴대전화의 질문하기](../images/2026-12-29-memo-ask-phone.jpg)
 
 ![편집 이력에서 고른 시점](../images/2026-12-29-memo-history.jpg)
@@ -174,12 +172,6 @@
 ![데이터베이스의 날짜와 리마인더](../images/2026-12-29-memo-reminder-cell.jpg)
 
 ![휴대전화의 받은 알림](../images/2026-12-29-memo-inbox-phone.jpg)
-
-![알림 설정](../images/2026-12-29-memo-push.jpg)
-
-![어두운 화면, 알림 설정](../images/2026-12-29-memo-push-dark.jpg)
-
-![휴대전화의 알림 설정](../images/2026-12-29-memo-push-phone.jpg)
 
 ![저절로 행을 만드는 템플릿](../images/2026-12-29-memo-template-rules.jpg)
 
@@ -369,11 +361,21 @@
 
 ![메모 확인](../images/2026-12-30-memo-page-check.jpg)
 
-![이 기기에 둘 메모](../images/2026-12-30-memo-kept-pages.jpg)
-
 ![줄의 메뉴](../images/2026-12-30-memo-row-menu.jpg)
 
-![설정의 본문 첫 줄](../images/2026-12-30-memo-settings.jpg)
+![설정 페이지](../images/2026-12-30-memo-settings-page.jpg)
+
+![어두운 화면, 글쓰기 설정](../images/2026-12-30-memo-settings-writing.jpg)
+
+![AI 설정](../images/2026-12-30-memo-settings-ai.jpg)
+
+![알림 설정](../images/2026-12-30-memo-settings-notifications.jpg)
+
+![이 기기에 둘 메모](../images/2026-12-30-memo-settings-offline.jpg)
+
+![웹훅](../images/2026-12-30-memo-settings-webhooks.jpg)
+
+![휴대전화의 설정](../images/2026-12-30-memo-settings-phone.jpg)
 
 ## 주소
 
@@ -393,9 +395,9 @@
 | 메모와 그 댓글 하나 | `/app/p/<id>?in=<목록>&thread=<대화의 id>` |
 | 첨부 모아 보기. `kind` 는 종류 하나다. 거기서 연 메모의 주소에는 `file=<첨부의 id>` 가 붙고 그 자리로 간다 | `/app/files?kind=<종류>` |
 | 빠른 메모. 다른 앱이 나눈 글, 주소, 제목을 받는다 | `/app/quick?text=&url=&title=` |
-| 웹훅과 보낸 기록 | `/app/settings/webhooks`, `/app/settings/webhooks/<id>` |
+| 설정. 부분은 `general`, `writing`, `calendar`, `notifications`, `lock`, `offline`, `ai`, `connect`, `transfer`, `webhooks`, `developer` 다. `#` 뒤의 이름은 그 설정으로 바로 간다 | `/app/settings`, `/app/settings/<부분>#setting-<이름>` |
+| 웹훅 하나와 보낸 기록 | `/app/settings/webhooks/<id>` |
 | 질문하기 | `/app/ask`, `/app/ask/<id>` |
-| 답을 쓰는 AI 와 찾는 방법 | `/app/settings/ai` |
 | 편집 이력. 값이 비면 이력만, `now` 면 지금 문서, 시점의 id 면 그 시점이다 | `/app/p/<id>?in=<목록>&history=<시점>` |
 
 - `/` 는 `/app` 으로 보낸다. 소개 화면은 없다. 그래서 로그인 화면에도 돌아가기가 없다.
@@ -563,7 +565,7 @@ AI 로 속성 채우기
 
 다른 AI 에서 메모 쓰기
 
-- `ConnectGuide`(`features/memo/connect-guide/connect-guide.tsx`)가 hub 의 MCP 서버(`POST /api/memo/mcp`)를 앱에 넣는 법을 보인다. 설정 페이지에 넣는 부품이고 제 창이나 주소가 없다. 토큰은 gumyo.net 의 API 토큰 화면에서 만들고 이 화면에는 넣지 않는다. 도구의 이름은 b-hub 의 `docs/memory/memo/api.md` 7절과 같아야 한다.
+- `ConnectGuide`(`features/memo/connect-guide/connect-guide.tsx`)가 hub 의 MCP 서버(`POST /api/memo/mcp`)를 앱에 넣는 법을 보인다. 설정 페이지의 `connect` 부분이다. 토큰은 gumyo.net 의 API 토큰 화면에서 만들고 이 화면에는 넣지 않는다. 도구의 이름은 b-hub 의 `docs/memory/memo/api.md` 7절과 같아야 한다.
 - 주소와 토큰을 넣는 앱만 된다. OAuth 로그인만 받는 앱은 hub 에 로그인 화면이 있어야 한다.
 
 결과 사진: `2026-12-30-memo-connect-guide.jpg`.
@@ -665,9 +667,19 @@ AI 로 속성 채우기
 ## 이 기기에 둘 메모
 
 - 고른 메모와 폴더의 id 를 이 브라우저에 두고, 동기화가 끝난 뒤 다른 것보다 먼저 하나씩 받는다(`listKeptPageIds`, `readChosenIds`). 고르지 않아도 즐겨찾기, 고정한 메모, 최근에 고친 200개는 받는다. 그림과 파일은 연 것만 남는다.
-- 관리 창은 기기의 `bodies` 만 센다(`measureBodies`). hub 에는 묻지 않는다.
+- 설정의 "이 기기에 둘 메모"는 기기의 `bodies` 만 센다(`measureBodies`). hub 에는 묻지 않는다.
 
-## 스마트 폴더, 정렬, 설정
+## 설정
+
+`src/widgets/memo/settings-pane`(부분마다 파일 하나), `src/features/memo/settings`(줄의 모양), `src/shared/memo/constants/settings-section.ts` 에 있다.
+
+- 앱 전체에 적용되는 설정은 모두 이 페이지에 있다. 새 설정도 여기에 넣고 창을 따로 만들지 않는다. 메모, 폴더, 데이터베이스 하나에만 적용되는 정렬, 보기, 모양, 공유는 그 자리에 둔다.
+- 다른 화면에는 그 설정으로 가는 링크만 둔다. 주소는 `createSettingsHref(부분, 설정)` 이 만든다. 부분을 열면 그 설정으로 내려가고 초점을 옮긴다.
+- 목록 자리에 부분이, 본문 자리에 고른 부분이 온다. 웹훅은 목록과 웹훅 하나가 차례로 본문 자리에 온다. 휴대전화에서는 한 번에 하나씩 보인다.
+- 줄은 다른 사이트의 설정과 같은 `SettingsRow` 다. 좁으면 이름, 고르는 칸, 설명이 위아래로 선다.
+- 고르면 바로 저장된다. 저장 단추는 없다. 기기에만 두는 것(글자 크기, 이 브라우저의 알림, 이 기기에 둘 메모, 이 컴퓨터의 AI)은 설명에 그렇게 적는다.
+
+## 스마트 폴더, 정렬
 
 - 스마트 폴더는 `kind` 가 `smart_folder` 인 페이지이고 `filter` 에 조건이 있다. 나무에 들어가지 않고 사이드바의 묶음 하나에 모인다. 주소는 폴더와 같다.
 - 조건은 `filter.ts` 가 기기에서 먼저 본다. 답은 맞다, 아니다, 모른다 셋이다. 모르는 메모가 하나라도 있으면 hub 에 물어 id 만 받고, 500개에서 멈춘다. 첨부, 체크리스트, 본문의 말이 그런 조건이다.
@@ -783,9 +795,9 @@ AI 로 속성 채우기
 
 ## 웹훅
 
-`src/entities/memo/webhook`, `src/features/memo/webhook`, `src/widgets/memo/webhooks-pane` 에 있다. 설정 창에서 연다.
+`src/entities/memo/webhook`, `src/features/memo/webhook`, `src/widgets/memo/webhooks-pane` 에 있다. 설정 페이지의 한 부분이다.
 
-- 목록 자리에 웹훅이, 본문 자리에 고른 웹훅의 설정과 보낸 기록이 온다. 이 화면에서는 사이드바에 고른 줄이 없다.
+- 본문 자리에 웹훅의 목록이 오고, 하나를 고르면 그 자리에 설정과 보낸 기록이 온다.
 - 비밀은 만들 때와 새로 만들 때 한 번만 온다. 앱은 어디에도 저장하지 않는다. 복사하지 않고 닫으려 하면 한 번 더 묻는다.
 - 범위는 만들 때만 고른다. hub 가 바꾸는 것을 받지 않는다. 고를 수 있는 것은 폴더와 "모든 메모"다.
 - 앱이 모르는 사건은 이름 그대로 보이고, 고칠 때도 빼지 않는다.
@@ -806,6 +818,8 @@ AI 로 속성 채우기
 - 범위는 모든 메모, 지금 메모, 폴더, 태그 하나다. 다른 프로그램이 정한 범위는 "다른 범위"로 보이고 바꾸기 전에는 그대로 둔다.
 
 ### 답을 쓰는 AI
+
+설정 페이지의 AI 부분이다.
 
 - Claude, Codex, Ollama Cloud 는 hub 의 AI 연결(`/api/ai/providers`)을 쓴다. gumyo.net 의 관리 화면에서 이은 것과 같은 연결이다. 메모에서는 셋 다 API 키로만 잇는다. 키는 요청에만 있고 캐시에 남지 않는다.
 - 이 컴퓨터의 AI 는 OpenAI 의 모양(`/v1/models`, `/v1/chat/completions`)으로 말한다. 주소, 키, 모델은 이 브라우저의 `localStorage` 에만 있고 로그아웃하면 지운다. hub 에서 질문의 글(`prompt`)을 받아 직접 묻고, 답을 `answers` 로 보낸다.
@@ -901,7 +915,7 @@ AI 로 속성 채우기
 `src/features/memo/push`, `src/entities/memo/device`, `scripts/memo/sw-template.js` 에 있다.
 
 - 브라우저의 웹 푸시다. hub 가 `GET /devices` 로 주는 `webPushKey` 로 구독하고 `PUT /devices/{id}` 로 알린다. 기기의 id 는 브라우저가 만들어 localStorage 에 둔다. 다른 사람의 것이면(`MEMO_ID_TAKEN`) 새로 만든다.
-- 브라우저가 묻는 것은 누른 뒤에만 한다. 리마인더를 처음 정할 때 한 번 권하고(`usePushOffer`), 그 뒤로는 "알림 설정"에서 켠다. iPhone 과 iPad 는 홈 화면에 추가한 앱에서만 된다.
+- 브라우저가 묻는 것은 누른 뒤에만 한다. 리마인더를 처음 정할 때 한 번 권하고(`usePushOffer`), 그 뒤로는 설정 페이지의 알림에서 켠다. iPhone 과 iPad 는 홈 화면에 추가한 앱에서만 된다.
 - 하루에 한 번 hub 에 아직 있다고 알린다(`keepPushAlive`). 열쇠가 바뀌었으면 그때 다시 구독한다. 서비스 워커는 주기로 하는 일이 없다.
 - 서비스 워커는 환경변수도 사용자의 언어도 모른다. 앱이 열릴 때 hub 의 주소와 화면의 말을 Cache Storage(`memo-push`)에 적어 둔다. 적은 것이 없어도 알림은 꼭 보인다. 푸시를 받고 아무것도 보이지 않으면 브라우저가 구독을 거둔다.
 - 리마인더의 알림에는 "완료"와 "10분 뒤에 다시"가 있고 앱을 열지 않고 hub 로 보낸다. 안 되면 알림을 다시 보인다. Safari 는 이 단추를 그리지 않는다.

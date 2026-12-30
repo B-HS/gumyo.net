@@ -10,6 +10,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -302,15 +303,14 @@ test('하위 메모를 만들어 연다', async () => {
 
 test('태그로 바꾸기와 단축키를 설정에서 고른다', async () => {
     const hub = await start('/app/p/plan')
-    const editor = await findEditor()
-    await openMenu(screen.getAllByRole('button', { name: /계정 메뉴/ })[0]!)
-    await press(await screen.findByRole('menuitem', { name: '설정' }))
-    const dialog = await screen.findByRole('dialog', { name: '설정' })
-    await press(within(dialog).getByRole('switch', { name: '띄어쓰면 태그로 바꾸기' }))
-    await press(within(dialog).getByRole('radio', { name: 'Notion' }))
+    await findEditor()
+    await visitMemoScreen('/app/settings/writing')
+    const pane = await screen.findByRole('region', { name: '글쓰기' })
+    await press(await within(pane).findByRole('switch', { name: '띄어쓰면 태그로 바꾸기' }))
+    await press(within(pane).getByRole('radio', { name: 'Notion' }))
     await waitFor(() => expect(hub.settingsChanges).toEqual([{ detectsTags: false }, { client: { shortcuts: 'notion' } }]), PATIENCE)
-    await act(async () => fireEvent.keyDown(dialog, { key: 'Escape' }))
-
+    await visitMemoScreen('/app/p/plan')
+    const editor = await findEditor()
     await act(async () => editor.commands.focus('end'))
     await act(async () => fireEvent.keyDown(editor.view.dom, { key: '2', keyCode: 50, ctrlKey: true, altKey: true }))
     expect(editor.getJSON().content?.[0]).toMatchObject({ type: 'heading', attrs: { level: 2 } })

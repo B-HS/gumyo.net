@@ -1,14 +1,6 @@
 import { isDateOnly } from '@shared/lib/date-only'
-import {
-    AI_SETTINGS_PATH,
-    APP_PATH,
-    ASK_PATH,
-    HOME_PATH,
-    INVITE_PATH,
-    LIBRARY_PATH,
-    QUICK_NOTE_PATH,
-    WEBHOOKS_PATH,
-} from '@shared/memo/constants/site'
+import { SETTINGS_SECTIONS, type SettingsSection } from '@shared/memo/constants/settings-section'
+import { APP_PATH, ASK_PATH, HOME_PATH, INVITE_PATH, LIBRARY_PATH, QUICK_NOTE_PATH, SETTINGS_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
 
 /** `names` are the tags that a memo must have, or one of them with `isAny`. Without any name every memo with a tag is in the list. */
 export type MemoTagsView = { type: 'tags'; names: readonly string[]; excluded: readonly string[]; isAny: boolean }
@@ -60,6 +52,7 @@ export type MemoPeek = { pageId: string; place: 'side' | 'middle' }
 /**
  * `home` is the address without anything, which is the list of folders on a phone and all memos elsewhere. `start` is the screen that begins a day.
  * `page` carries the list that it was opened from, or `null` when the address does not say.
+ * `webhookId` is the webhook that is open in the settings.
  * `viewId` and `rowId` say which view of a database is shown and which of its rows is open beside it.
  * `history` is `null` for the memo itself, the id of a version of it, `HISTORY_NOW`, or empty for the list of what was done.
  */
@@ -67,9 +60,8 @@ export type MemoRoute =
     | { type: 'home' }
     | { type: 'start' }
     | { type: 'library'; library: MemoLibrary }
-    | { type: 'webhooks'; webhookId: string | null }
+    | { type: 'settings'; section: SettingsSection | null; webhookId: string | null }
     | { type: 'asks'; askId: string | null }
-    | { type: 'ai-settings' }
     | { type: 'list'; view: MemoListView }
     | { type: 'page'; pageId: string; view: MemoListView | null; history: string | null; viewId: string | null; rowId: string | null }
 
@@ -195,10 +187,13 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     if (pathname === QUICK_NOTE_PATH || pathname === INVITE_PATH) return { type: 'home' }
     if (pathname === HOME_PATH) return { type: 'start' }
     if (pathname === LIBRARY_PATH) return { type: 'library', library: parseLibrary(search) }
-    if (pathname === AI_SETTINGS_PATH) return { type: 'ai-settings' }
 
     const webhookId = parseIdBelow(WEBHOOKS_PATH, pathname)
-    if (webhookId !== undefined) return { type: 'webhooks', webhookId }
+    if (webhookId !== undefined) return { type: 'settings', section: 'webhooks', webhookId }
+    const sectionName = parseIdBelow(SETTINGS_PATH, pathname)
+    if (sectionName === null) return { type: 'settings', section: null, webhookId: null }
+    const section = SETTINGS_SECTIONS.find((name) => name === sectionName)
+    if (section !== undefined) return { type: 'settings', section, webhookId: null }
     const askId = parseIdBelow(ASK_PATH, pathname)
     if (askId !== undefined) return { type: 'asks', askId }
 
@@ -275,6 +270,12 @@ export const createDatabaseHref = (databaseId: string, viewId: string | null = n
 
 /** Any id opens a conversation. One that the hub does not know is new. */
 export const createAskHref = (askId: string) => `${ASK_PATH}/${askId}`
+
+export const createSettingId = (name: string) => `setting-${name}`
+
+/** A part of the settings, and maybe one setting in it. */
+export const createSettingsHref = (section: SettingsSection, setting: string | null = null) =>
+    `${SETTINGS_PATH}/${section}${setting === null ? '' : `#${createSettingId(setting)}`}`
 
 export const createWebhookHref = (webhookId: string) => `${WEBHOOKS_PATH}/${webhookId}`
 
