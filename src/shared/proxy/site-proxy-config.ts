@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
-import { BLOG_IMAGE_HOST, MAP_TILE_ORIGIN } from '@shared/constants/remote-image-hosts'
+import { MAP_TILE_ORIGIN, PUBLIC_FILE_HOSTS } from '@shared/constants/remote-image-hosts'
 import { getSiteConfig, type SiteId, SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
@@ -39,7 +39,7 @@ const PAGE_SCRIPT_SOURCES = [INLINE, ...DEVELOPMENT_SCRIPT_SOURCES]
 
 const SIGNED_FILE_HOST = 'https://*.r2.cloudflarestorage.com'
 const MAIL_MEDIA_SOURCES = ['data:', 'blob:', 'https:', 'http:']
-const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, SIGNED_FILE_HOST]
+const STORAGE_FILE_HOSTS = [...PUBLIC_FILE_HOSTS.map((host) => `https://${host}`), SIGNED_FILE_HOST]
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
 const SPOTIFY_ALBUM_IMAGE_HOST = 'https://i.scdn.co'
 const GUMYO_CONSOLE_PATH = /^\/(?:admin|manage)(?:\/|$)/

@@ -9,6 +9,8 @@
 | iidx-rank | `/api/uploads` | 게시판은 jpeg, png, webp, gif 4MB. 사진은 gif 를 빼고 2MB | `/api/files/<키>`. hub 가 저장소에서 읽어 준다 |
 | trip | `/api/uploads`. hub 가 답한다 | jpeg, png, webp, gif, avif. 3MB, 5천만 화소 | 저장소의 공개 주소 |
 
+hub 의 공개 파일은 `files.gumyo.net` 과 예전 이름인 `blogimg.gumyo.net` 으로 열린다. 어느 주소를 줄지는 hub 의 설정이 정하므로, 웹은 둘을 모두 허용하고 주소를 직접 만들지 않는다. 허용하는 곳은 `src/shared/constants/remote-image-hosts.ts` 하나다. 예전 이름은 옛 글과 이미 보낸 메일에 적혀 있어 지우지 않는다.
+
 mail 의 첨부는 hub 가 받는다. 메일에 관한 규칙은 [mail 문서](./sites/mail.md)에 있다.
 
 ## 사이트의 `/api/uploads` 로 올리기

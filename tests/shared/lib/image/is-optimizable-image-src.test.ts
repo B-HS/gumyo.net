@@ -5,6 +5,7 @@ process.env.IMAGE_DEV_ORIGIN = 'http://localhost:9999/'
 
 test.each([
     ['https://blogimg.gumyo.net/a.png', true],
+    ['https://files.gumyo.net/files/a.webp', true],
     ['HTTPS://BLOGIMG.GUMYO.NET/a.png', true],
     ['http://localhost:9999/images/a.png', true],
     ['https://blogimg.gumyo.net/a.png?w=1', false],
