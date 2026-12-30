@@ -26,7 +26,7 @@ describe('aiProviderSchema', () => {
     })
 
     test('계약에 없는 제공자나 상태를 거절한다', () => {
-        expect(aiProviderSchema.safeParse({ ...provider, provider: 'openai' }).success).toBe(false)
+        expect(aiProviderSchema.safeParse({ ...provider, provider: 'gemini' }).success).toBe(false)
         expect(aiProviderSchema.safeParse({ ...provider, status: 'connected' }).success).toBe(false)
     })
 })

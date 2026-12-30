@@ -80,12 +80,12 @@ const getChanges = (calls: HubCall[]) => calls.filter(({ method }) => method !==
 
 afterEach(() => mock.restore())
 
-test('제공자 셋을 늘 보이고 켜진 연결의 모델만 읽는다', async () => {
+test('제공자 넷을 늘 보이고 켜진 연결의 모델만 읽는다', async () => {
     const { calls } = await openPanel()
 
     const table = within(screen.getByRole('table', { name: 'AI 연결 목록' }))
-    expect(['Codex', 'Anthropic', 'Ollama Cloud'].every((label) => table.queryByText(label) !== null)).toBe(true)
-    expect(table.getByText('연결 안 됨')).toBeDefined()
+    expect(['Codex', 'OpenAI', 'Anthropic', 'Ollama Cloud'].every((label) => table.queryByText(label) !== null)).toBe(true)
+    expect(table.getAllByText('연결 안 됨')).toHaveLength(2)
     expect(await table.findByText('1개')).toBeDefined()
     expect(screen.getByText('refresh token expired')).toBeDefined()
     expect(calls.map(({ path }) => path).filter((path) => path.endsWith('/models'))).toEqual(['/api/ai/anthropic/models'])

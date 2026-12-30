@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { type FC, type RefObject, useId, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
-import type { AiProvider, AiProviderName } from '@entities/ai/ai.type'
+import type { AiKeyProviderName, AiProvider } from '@entities/ai/ai.type'
 import type { Ask } from '@entities/memo/ask/ask.schema'
 import { listLocalModels, LOCAL_ADDRESS_EXAMPLE, LOCAL_MODEL_KEY, readLocalModel, toLocalAddress } from '@entities/memo/ask/local-model'
 import { AI_NAME } from '@features/memo/ask/ai-choice'
@@ -31,7 +31,7 @@ type FormProps = { firstRef: RefObject<HTMLInputElement | null>; isPending: bool
 const KEY_MAX_LENGTH = 512
 const ADDRESS_MAX_LENGTH = 200
 
-const ConnectForm: FC<FormProps & { provider: AiProviderName }> = ({ provider, firstRef, isPending, onSubmit }) => {
+const ConnectForm: FC<FormProps & { provider: AiKeyProviderName }> = ({ provider, firstRef, isPending, onSubmit }) => {
     const id = useId()
     const [apiKey, setApiKey] = useState('')
     const [error, setError] = useState<string | null>(null)
@@ -81,7 +81,7 @@ const ConnectForm: FC<FormProps & { provider: AiProviderName }> = ({ provider, f
 }
 
 /** Gives the hub a key for an AI, or another one in its place. */
-export const ConnectAiDialog: FC<DialogProps & { provider: AiProviderName }> = ({ provider, onOpenChange }) => {
+export const ConnectAiDialog: FC<DialogProps & { provider: AiKeyProviderName }> = ({ provider, onOpenChange }) => {
     const firstRef = useRef<HTMLInputElement>(null)
     const t = useTranslations('memo')
 

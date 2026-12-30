@@ -59,7 +59,7 @@ afterEach(() => mock.restore())
 test('세 목록은 조건을 hub 의 이름으로 보내고 쪽 목록을 받는다', async () => {
     const calls = stubHub(({ path }) => createPageResponse(ITEM_BY_LIST[new URL(path, 'http://hub').pathname.split('/').at(-1) ?? '']))
     const queryClient = new QueryClient()
-    const connectionQuery = parseListQuery(aiConnectionListQuerySchema, 'status=reauth_required&provider=openai&page=2')
+    const connectionQuery = parseListQuery(aiConnectionListQuerySchema, 'status=reauth_required&provider=gemini&page=2')
     const promptQuery = parseListQuery(aiPromptListQuerySchema, 'stage=context&isActive=false')
 
     const connections = await queryClient.fetchQuery(aiConnectionListQueryOptions(connectionQuery))
