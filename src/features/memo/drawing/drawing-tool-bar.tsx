@@ -157,7 +157,7 @@ export const DrawingToolBar: FC<DrawingToolBarProps> = ({
                     value={name}
                     label={t(`drawingColors.${name}`)}
                     style={{ backgroundColor: DRAWING_COLORS[name] }}
-                    className={isInk ? 'memo-drawing-ink' : undefined}
+                    className={isInk ? 'memo-drawing-ink' : 'border-border'}
                 />
             ))}
         </RadioGroup>
