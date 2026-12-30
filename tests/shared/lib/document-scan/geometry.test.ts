@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { measureQuad, orderPoints, solveHomography, type Point, type Quad } from '@shared/scan-cropper/lib/geometry'
+import { measureQuad, orderPoints, solveHomography, type Point, type Quad } from '@shared/lib/document-scan/geometry'
 
 const project = (matrix: readonly number[], point: Point) => {
     const denominator = (matrix[6] ?? 1) * point.x + (matrix[7] ?? 0) * point.y + (matrix[8] ?? 1)

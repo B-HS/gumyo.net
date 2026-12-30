@@ -475,7 +475,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 - 그림 캐시의 키에는 배포 값이 없다. 같은 주소의 그림은 배포하거나 되돌린 뒤에도 만료(4시간)까지 이전 것이 나가고, 그 응답을 받은 브라우저도 4시간 저장한다. 로컬 그림은 import 하고, 문자열 경로를 쓰면 바꿀 때 파일 이름도 바꾼다.
 - 시간대는 `TZ=UTC` 로 고정한다. 이미지는 서버와 같은 CPU 종류로 만든다.
 - 번들러는 Turbopack 하나다. `next build` 를 그대로 쓰고 `--webpack` 과 `turbopack.rules` 는 쓰지 않는다. 이유는 아래 "번들러" 에 있다.
-- `images` 와 `htmlLimitedBots` 는 모든 사이트에 함께 걸린다. 이미지 허용 주소는 호스트를 하나씩 적고 `**` 를 쓰지 않는다. blog 의 호스트는 `remote-image-hosts.ts` 의 상수이고, trip 의 호스트는 `next.config.ts` 가 빌드할 때 `TRIP_R2_PUBLIC_BASE_URL` 에서 읽는다. 최적화한 그림의 보관 시간은 Next 의 기본값 4시간이다. 길게 두면 trip 에서 지운 그림이 그만큼 남는다.
+- `images` 와 `htmlLimitedBots` 는 모든 사이트에 함께 걸린다. 이미지 허용 주소는 호스트를 하나씩 적고 `**` 를 쓰지 않는다. hub 의 공개 파일의 호스트는 `remote-image-hosts.ts` 의 `PUBLIC_FILE_HOSTS` 이고, trip 의 호스트는 `next.config.ts` 가 빌드할 때 `TRIP_R2_PUBLIC_BASE_URL` 에서 읽는다. 최적화한 그림의 보관 시간은 Next 의 기본값 4시간이다. 길게 두면 trip 에서 지운 그림이 그만큼 남는다.
 - `experimental.proxyClientMaxBodySize` 는 설정하지 않는다. proxy 를 거친 본문은 기본 10MB 까지만 전달되고 나머지는 오류 없이 잘린다. 10MB 를 넘는 본문은 KiCad 변환에만 있는데 서버에 설치하지 않는다.
 
 ### 컨테이너

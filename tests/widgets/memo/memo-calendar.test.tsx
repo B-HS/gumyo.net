@@ -243,6 +243,7 @@ describe('일정과 메모 잇기', () => {
         await press(await screen.findByRole('menuitem', { name: '일정, 메일, 파일 잇기' }))
         const dialog = await screen.findByRole('dialog', { name: '일정, 메일, 파일 잇기' }, PATIENCE)
         fireEvent.change(await within(dialog).findByRole('searchbox', { name: '일정 찾기' }, PATIENCE), { target: { value: '제주' } })
+        await waitUntilGone(() => within(dialog).queryAllByRole('button', { name: /주간 회의/ })[0] ?? null)
         await press(await within(dialog).findByRole('button', { name: /제주/ }, PATIENCE))
         const connected = await screen.findByRole('region', { name: '이은 것' }, PATIENCE)
         expect(hub.calendar.listConnections()).toMatchObject([{ pageId: 'plan', uid: 'trip@hub', occurrenceDate: null }])

@@ -1,14 +1,14 @@
 import type { NextRequest } from 'next/server'
 import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
 import { getPlaceSearchUrl } from '@shared/api/place-search-url'
-import { BLOG_IMAGE_HOST, MAP_TILE_ORIGIN } from '@shared/constants/remote-image-hosts'
+import { MAP_TILE_ORIGIN, PUBLIC_FILE_HOSTS } from '@shared/constants/remote-image-hosts'
 import { getSiteConfig, type SiteId, SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
 import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
 import { createLocaleRouting, routing } from '@shared/i18n/routing'
 import { getSiteLocales } from '@shared/lib/seo/localized-url'
 import { createCookieLocaleReader } from '@shared/proxy/locale-step'
-import { createContentSecurityPolicy } from '@shared/proxy/security-headers'
+import { CAPTURING_PERMISSIONS_POLICY, createContentSecurityPolicy } from '@shared/proxy/security-headers'
 import type { SessionStepConfig } from '@shared/proxy/session-step'
 import { EMBED_ORIGINS } from '@shared/constants/embed-origins'
 import { EXCHANGE_RATE_ORIGIN } from '@shared/constants/exchange-rate-origin'
@@ -43,7 +43,7 @@ const PAGE_SCRIPT_SOURCES = [INLINE, ...DEVELOPMENT_SCRIPT_SOURCES]
 
 const SIGNED_FILE_HOST = 'https://*.r2.cloudflarestorage.com'
 const MAIL_MEDIA_SOURCES = ['data:', 'blob:', 'https:', 'http:']
-const STORAGE_FILE_HOSTS = [`https://${BLOG_IMAGE_HOST}`, SIGNED_FILE_HOST]
+const STORAGE_FILE_HOSTS = [...PUBLIC_FILE_HOSTS.map((host) => `https://${host}`), SIGNED_FILE_HOST]
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
 const SPOTIFY_ALBUM_IMAGE_HOST = 'https://i.scdn.co'
 const GUMYO_CONSOLE_PATH = /^\/(?:admin|manage)(?:\/|$)/
@@ -156,7 +156,13 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             ),
             ...(MEMO_EMBED_PATH.test(pathname) ? { 'X-Frame-Options': null } : {}),
             ...SERVICE_WORKER_FILE_HEADERS[pathname],
-            ...(MEMO_APP_PATH.test(pathname) ? { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } : {}),
+            ...(MEMO_APP_PATH.test(pathname)
+                ? {
+                      'Cache-Control': 'private, no-store',
+                      'X-Robots-Tag': 'noindex, nofollow',
+                      'Permissions-Policy': CAPTURING_PERMISSIONS_POLICY,
+                  }
+                : {}),
         }),
     },
     'portfolio': {

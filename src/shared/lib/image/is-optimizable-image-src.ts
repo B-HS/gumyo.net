@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BLOG_IMAGE_HOST } from '@shared/constants/remote-image-hosts'
+import { PUBLIC_FILE_HOSTS } from '@shared/constants/remote-image-hosts'
 import { createEnv } from '@shared/server/create-env'
 
 const REMOTE_IMAGE_PROTOCOL = 'https:'
@@ -24,7 +24,7 @@ export const isOptimizableImageSrc = (src: string) => {
 
     const { protocol, hostname, origin, search } = new URL(src)
     if (search) return false
-    if (protocol === REMOTE_IMAGE_PROTOCOL && hostname === BLOG_IMAGE_HOST) return true
+    if (protocol === REMOTE_IMAGE_PROTOCOL && PUBLIC_FILE_HOSTS.includes(hostname)) return true
 
     return origin === getImageEnv().IMAGE_DEV_ORIGIN
 }
