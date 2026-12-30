@@ -2,7 +2,7 @@
 
 import { FileText, Folder, LayoutTemplate, SquarePen, Star, Table2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
-import type { FC, ReactNode } from 'react'
+import { type FC, type ReactNode, useState } from 'react'
 import { groupTasks, listTasks } from '@entities/memo/database/task-list'
 import { listOverdueChecks } from '@entities/memo/page/page-check'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -38,7 +38,7 @@ import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type StartPaneProps = { onDialogOpen: (dialog: MemoDialog) => void }
 
-type StartSectionProps = { title: string; count: number; empty: string; children: ReactNode }
+type StartSectionProps = { title: string; count: number; empty: string; end?: ReactNode; children: ReactNode }
 
 const ROWS = 8
 
@@ -47,9 +47,9 @@ const getFallbackIcon = (page: MemoPage) => {
     return isDatabase(page) ? Table2 : Folder
 }
 
-const StartSection: FC<StartSectionProps> = ({ title, count, empty, children }) => (
+const StartSection: FC<StartSectionProps> = ({ title, count, empty, end, children }) => (
     <section aria-label={title} className='flex min-w-0 flex-col bg-background'>
-        <SectionBar title={title} headingTag='h3' count={count === 0 ? undefined : count} />
+        <SectionBar title={title} headingTag='h3' count={count === 0 ? undefined : count} end={end} />
         {count === 0 ? (
             <p className='border-b border-border px-3.5 py-3 text-2xs leading-normal text-muted-foreground'>{empty}</p>
         ) : (
@@ -60,6 +60,8 @@ const StartSection: FC<StartSectionProps> = ({ title, count, empty, children }) 
 
 /** Where a day begins: what was open last, what is on today and what is still to do. */
 export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
+    const [isRecentWhole, setIsRecentWhole] = useState(false)
+
     const locale = useLocale()
     const t = useTranslations('memo')
     const { pages, sources, connection } = useMemoState()
@@ -75,6 +77,7 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
     const getSourceName = useSourceName()
 
     const favorites = listFavorites(pages)
+    const shownRecent = isRecentWhole ? recent : recent.slice(0, ROWS)
     const toCheck = listOverdueChecks(pages, me, today)
     const tasks = groupTasks(listTasks(pages, sources, me), today).flatMap(({ period, tasks: found }) =>
         period === 'overdue' || period === 'today' ? found : [],
@@ -120,8 +123,20 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
             }>
             <div className='grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-border'>
                 <div className='flex min-w-0 flex-col'>
-                    <StartSection title={t('home.recent')} count={Math.min(recent.length, ROWS)} empty={t('home.recentEmpty')}>
-                        {recent.slice(0, ROWS).map((page) => renderPage(page))}
+                    <StartSection
+                        title={t('home.recent')}
+                        count={shownRecent.length}
+                        empty={t('home.recentEmpty')}
+                        end={
+                            recent.length > ROWS ? (
+                                <BarButton
+                                    label={isRecentWhole ? t('home.recentLess') : t('home.recentMore', { count: recent.length - ROWS })}
+                                    aria-expanded={isRecentWhole}
+                                    onClick={() => setIsRecentWhole(!isRecentWhole)}
+                                />
+                            ) : undefined
+                        }>
+                        {shownRecent.map((page) => renderPage(page))}
                     </StartSection>
                     <StartSection title={t('favorites')} count={favorites.length} empty={t('home.favoritesEmpty')}>
                         {favorites.map((page) => renderPage(page, <Star aria-hidden='true' className='size-3.5 fill-current' />))}
