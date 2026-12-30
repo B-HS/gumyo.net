@@ -92,6 +92,7 @@ afterEach(() => {
     cleanup()
     mock.restore()
     window.localStorage.clear()
+    delete process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL
     Object.assign(globalThis, { IntersectionObserver: originalIntersectionObserver })
 })
 
@@ -128,12 +129,50 @@ describe('지도', () => {
         expect(await screen.findByText('장소 속성이 없습니다', undefined, PATIENCE)).toBeTruthy()
     })
 
+    test('이름을 찾아 고르면 자리와 주소가 채워진다', async () => {
+        process.env.NEXT_PUBLIC_MEMO_PLACE_SEARCH_URL = 'https://places.example/search'
+        const hub = await start('table')
+        const hubFetch = globalThis.fetch
+        const asked: URL[] = []
+        const found = [{ place_id: 7, name: '서울역', display_name: '서울역, 중구, 서울특별시', lat: '37.5546', lon: '126.9707' }]
+        /** The hub answers through a spy already. A second one would take its place. */
+        globalThis.fetch = Object.assign(
+            async (input: RequestInfo | URL, init?: RequestInit) => {
+                const url = new URL(input instanceof Request ? input.url : input, window.location.href)
+                if (url.hostname !== 'places.example') return hubFetch(input, init)
+                asked.push(url)
+                return Response.json(url.searchParams.get('q') === '서울역' ? found : [])
+            },
+            { preconnect: hubFetch.preconnect },
+        )
+        const row = await screen.findByRole('row', { name: /정하지 않은 곳/ }, PATIENCE)
+        await act(async () => fireEvent.doubleClick(row.querySelector('[data-property-id=where]')!))
+        const editor = await screen.findByRole('dialog', { name: /장소/ }, PATIENCE)
+        const field = within(editor).getByLabelText('이름')
+        await act(async () => fireEvent.change(field, { target: { value: '없는 곳' } }))
+        expect(asked).toEqual([])
+        await press(within(editor).getByRole('button', { name: '찾기' }))
+        expect(await within(editor).findByText(/찾은 곳이 없습니다/, undefined, PATIENCE)).toBeTruthy()
+
+        await act(async () => fireEvent.change(field, { target: { value: '서울역' } }))
+        await act(async () => fireEvent.keyDown(field, { key: 'Enter' }))
+        await press(await within(editor).findByRole('button', { name: /중구/ }, PATIENCE))
+        expect(asked.map(({ searchParams }) => searchParams.get('q'))).toEqual(['없는 곳', '서울역'])
+        await press(within(editor).getByRole('button', { name: '마치기' }))
+        await waitFor(() =>
+            expect(hub.getPage('d')?.values.where).toEqual({
+                place: { name: '서울역', address: '서울역, 중구, 서울특별시', latitude: 37.5546, longitude: 126.9707 },
+            }),
+        )
+    })
+
     test('표에서 주소를 붙여 넣어 장소를 적는다', async () => {
         const hub = await start('table')
         const row = await screen.findByRole('row', { name: /정하지 않은 곳/ }, PATIENCE)
         const cell = row.querySelector<HTMLElement>('[data-property-id=where]')!
         await act(async () => fireEvent.doubleClick(cell))
         const editor = await screen.findByRole('dialog', { name: /장소/ })
+        expect(within(editor).queryByRole('button', { name: '찾기' })).toBeNull()
         await act(async () => fireEvent.change(within(editor).getByLabelText('이름'), { target: { value: '바다' } }))
         await act(async () => fireEvent.change(within(editor).getByLabelText('자리'), { target: { value: '어딘가' } }))
         expect(within(editor).getByText(/자리를 읽지 못했습니다/)).toBeTruthy()

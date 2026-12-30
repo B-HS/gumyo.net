@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server'
 import { getHubUploadUrl, getHubUrl } from '@shared/api/hub-url'
+import { getPlaceSearchUrl } from '@shared/api/place-search-url'
 import { BLOG_IMAGE_HOST, MAP_TILE_ORIGIN } from '@shared/constants/remote-image-hosts'
 import { getSiteConfig, type SiteId, SITES } from '@shared/constants/site'
 import { LOCALES } from '@shared/i18n/locale'
@@ -49,6 +50,12 @@ const LOCAL_MODEL_HOSTS = ['http://localhost:*', 'http://127.0.0.1:*']
 const MEMO_APP_PATH = /^\/app(?:\/|$)/
 
 const getHubOrigin = () => new URL(getHubUrl()).origin
+
+/** The service that finds places by their names, where it is on. */
+const getPlaceSearchOrigins = () => {
+    const url = getPlaceSearchUrl()
+    return url === null ? [] : [new URL(url).origin]
+}
 
 const getDriveDownloadSources = () => [getHubOrigin(), SIGNED_FILE_HOST]
 
@@ -129,7 +136,12 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                 style: [INLINE],
                 img: ['data:', 'blob:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS, MAP_TILE_ORIGIN],
                 media: ['blob:', ...getDriveDownloadSources()],
-                connect: [...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]), SIGNED_FILE_HOST, ...LOCAL_MODEL_HOSTS],
+                connect: [
+                    ...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]),
+                    SIGNED_FILE_HOST,
+                    ...LOCAL_MODEL_HOSTS,
+                    ...getPlaceSearchOrigins(),
+                ],
                 font: [],
                 frame: ['blob:', ...getDriveDownloadSources(), ...EMBED_ORIGINS],
                 worker: [],
