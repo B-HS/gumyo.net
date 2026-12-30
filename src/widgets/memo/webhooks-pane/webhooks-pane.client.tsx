@@ -9,16 +9,14 @@ import { webhooksQueryOptions } from '@entities/memo/webhook/webhook.query'
 import type { Webhook } from '@entities/memo/webhook/webhook.schema'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
-import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneStatus } from '@features/memo/memo-pane/pane-status'
+import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { formatLinkHost } from '@shared/lib/format-link-host'
 import { SETTINGS_PATH } from '@shared/memo/constants/site'
 import { createWebhookHref } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type WebhooksPaneProps = { onDialogOpen: (dialog: MemoDialog) => void }
@@ -28,7 +26,6 @@ const SKELETON_COUNT = 4
 /** The addresses that hear of what happens to the memos, as a part of the settings. */
 export const WebhooksPane: FC<WebhooksPaneProps> = ({ onDialogOpen }) => {
     const t = useTranslations('memo')
-    const { connection } = useMemoState()
     const { data, isError, refetch } = useQuery(webhooksQueryOptions())
 
     const getState = ({ isActive, failingSince }: Webhook) => {
@@ -57,16 +54,17 @@ export const WebhooksPane: FC<WebhooksPaneProps> = ({ onDialogOpen }) => {
     )
 
     const renderContent = () => {
-        if (data === undefined && isError)
+        if (data === undefined)
             return (
-                <LoadError
-                    title={t('webhooksFailed')}
-                    description={t('publishLoadFailedDescription')}
-                    retryLabel={t('retry')}
-                    onRetry={() => void refetch()}
+                <UnloadedList
+                    label={t('webhooks')}
+                    variant='double'
+                    count={SKELETON_COUNT}
+                    isError={isError}
+                    failure={{ title: t('webhooksFailed') }}
+                    onRetry={refetch}
                 />
             )
-        if (data === undefined) return <ListSkeleton label={t('webhooks')} variant='double' count={SKELETON_COUNT} />
         if (data.length === 0)
             return <EmptyState title={t('webhooksEmptyTitle')} description={t('webhooksEmptyDescription')} icon={<WebhookIcon />} />
         return <ul aria-label={t('webhooks')}>{data.map(renderRow)}</ul>
@@ -76,20 +74,8 @@ export const WebhooksPane: FC<WebhooksPaneProps> = ({ onDialogOpen }) => {
         <MemoPane
             label={t('webhooks')}
             title={t('webhooks')}
-            lead={
-                <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
-                    <PageBarBack variant='icon' href={SETTINGS_PATH} label={t('settingsPage.back')} linkComponent={MemoLink} />
-                </div>
-            }
-            status={
-                connection === 'online' ? (
-                    <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                        {data === undefined ? null : t('countItem', { count: data.length })}
-                    </span>
-                ) : (
-                    <ConnectionStatus />
-                )
-            }
+            lead={<PaneBack place='list' href={SETTINGS_PATH} label={t('settingsPage.back')} />}
+            status={<PaneStatus>{data === undefined ? null : t('countItem', { count: data.length })}</PaneStatus>}
             actions={
                 <BarButton
                     tone='primary'

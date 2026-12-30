@@ -11,17 +11,15 @@ import { MiniMonth } from '@features/memo/calendar/mini-month'
 import { useCalendarItems, useEventGroups } from '@features/memo/calendar/use-calendar-items'
 import { useConnectedPages } from '@features/memo/calendar/use-connected-pages'
 import { useEventCommands } from '@features/memo/calendar/use-event-commands'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { addDaysToDateOnly, fromDateOnly } from '@shared/lib/date-only'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createListHref, createPageHref, type MemoCalendarView } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
 import { AgendaRow } from '@widgets/memo/calendar-pane/agenda-row'
 import { CalendarStatus } from '@widgets/memo/calendar-pane/calendar-status'
@@ -108,11 +106,7 @@ export const AgendaPane: FC<AgendaPaneProps> = ({ view, selectedPageId, onDialog
             label={t('calendar')}
             title={t('calendar')}
             scrollKey={day}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                </div>
-            }
+            lead={<PaneBack />}
             toolbar={
                 <div className={selectedPageId === null ? 'md:hidden' : undefined}>
                     <MiniMonth day={day} today={today} countOn={countOn} onDayChange={openDay} />

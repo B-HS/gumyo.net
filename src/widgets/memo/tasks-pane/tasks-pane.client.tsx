@@ -13,17 +13,16 @@ import { useRowCommands } from '@features/memo/database/use-row-commands'
 import { useSourceName } from '@features/memo/database/use-source-name'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneStatus } from '@features/memo/memo-pane/pane-status'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { fromDateOnly } from '@shared/lib/date-only'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createPageHref } from '@shared/memo/lib/memo-route'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 
 type TasksPaneProps = { selectedId: string | null }
 
@@ -35,7 +34,7 @@ export const TasksPane: FC<TasksPaneProps> = ({ selectedId }) => {
     const locale = useLocale()
     const t = useTranslations('memo')
     const me = useMe()
-    const { pages, sources, connection, status } = useMemoState()
+    const { pages, sources, status } = useMemoState()
     const { today } = useMemoCalendar()
     const { changeCell } = useRowCommands()
     const getName = usePageName()
@@ -105,20 +104,8 @@ export const TasksPane: FC<TasksPaneProps> = ({ selectedId }) => {
         <MemoPane
             label={t('tasks')}
             title={t('tasks')}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                </div>
-            }
-            status={
-                connection === 'online' ? (
-                    <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                        {t('countItem', { count: tasks.length })}
-                    </span>
-                ) : (
-                    <ConnectionStatus />
-                )
-            }>
+            lead={<PaneBack />}
+            status={<PaneStatus>{t('countItem', { count: tasks.length })}</PaneStatus>}>
             {renderContent()}
         </MemoPane>
     )

@@ -18,13 +18,11 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
-import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
 import { SETTINGS_SECTIONS, type SettingsSection } from '@shared/memo/constants/settings-section'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createSettingsHref } from '@shared/memo/lib/memo-route'
 import { ListRow } from '@shared/ui/list-row'
-import { PageBarBack } from '@shared/ui/page-bar-back'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
+import { ConnectionStatus } from '@features/memo/memo-pane/connection-status'
 
 type SettingsListProps = {
     /** `null` where the address names none. Beside the list the first one shows then. */
@@ -48,18 +46,9 @@ const ICON: Readonly<Record<SettingsSection, LucideIcon>> = {
 /** Everything that can be set for the whole app, in the place of the list. */
 export const SettingsList: FC<SettingsListProps> = ({ section }) => {
     const t = useTranslations('memo')
-    const { connection } = useMemoState()
 
     return (
-        <MemoPane
-            label={t('settings')}
-            title={t('settings')}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                </div>
-            }
-            status={connection === 'online' ? null : <ConnectionStatus />}>
+        <MemoPane label={t('settings')} title={t('settings')} lead={<PaneBack />} status={<ConnectionStatus />}>
             <ul aria-label={t('settings')}>
                 {SETTINGS_SECTIONS.map((name) => {
                     const Icon = ICON[name]

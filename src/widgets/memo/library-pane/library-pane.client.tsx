@@ -13,6 +13,8 @@ import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneStatus } from '@features/memo/memo-pane/pane-status'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
@@ -20,16 +22,13 @@ import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { usePins } from '@features/memo/pins/use-pins'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createLibraryHref, createPageHref, LIBRARY_KINDS, type MemoLibrary } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { RowTable } from '@shared/ui/row-table'
 import { SegmentedControl } from '@shared/ui/segmented-control'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 
 type LibraryPaneProps = { library: MemoLibrary }
 
@@ -52,7 +51,7 @@ export const LibraryPane: FC<LibraryPaneProps> = ({ library }) => {
     const [limit, setLimit] = useState(ROWS_STEP)
 
     const t = useTranslations('memo')
-    const { pages, status, connection } = useMemoState()
+    const { pages, status } = useMemoState()
     const { createMemo } = useMemoCommands()
     const { isPinned, toggle } = usePins()
     const getName = usePageName()
@@ -145,11 +144,7 @@ export const LibraryPane: FC<LibraryPaneProps> = ({ library }) => {
         <MemoPane
             label={t('library.title')}
             title={t('library.title')}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                </div>
-            }
+            lead={<PaneBack />}
             end={
                 <BarIconButton label={t(isAdded ? 'pinView.take' : 'pinView.put')} onClick={() => void toggle(href)}>
                     {isAdded ? <PinOff aria-hidden='true' /> : <Pin aria-hidden='true' />}
@@ -181,15 +176,7 @@ export const LibraryPane: FC<LibraryPaneProps> = ({ library }) => {
                     </label>
                 </div>
             }
-            status={
-                connection === 'online' ? (
-                    <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                        {t('countItem', { count: rows.length })}
-                    </span>
-                ) : (
-                    <ConnectionStatus />
-                )
-            }
+            status={<PaneStatus>{t('countItem', { count: rows.length })}</PaneStatus>}
             actions={
                 <BarButton
                     tone='primary'

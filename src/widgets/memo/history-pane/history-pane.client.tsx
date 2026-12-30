@@ -1,6 +1,6 @@
 'use client'
 
-import { Bookmark, PencilLine, Trash2 } from 'lucide-react'
+import { Bookmark } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { createHistoryRows, findVersionBefore, groupHistoryByDay, type MemoHistoryRow } from '@entities/memo/history/history-list'
@@ -10,10 +10,10 @@ import { HistoryRow } from '@features/memo/history-row/history-row'
 import { LineCounts } from '@features/memo/history-row/line-counts'
 import { ListEnd } from '@features/memo/list-end/list-end'
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
-import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { useMemoHistory } from '@features/memo/version-commands/use-memo-history'
 import { useVersionName } from '@features/memo/version-commands/use-version-name'
 import { useToday } from '@shared/hooks/use-today'
@@ -22,11 +22,9 @@ import { createPageHref, HISTORY_NOW, type MemoListView } from '@shared/memo/lib
 import { BarButton } from '@shared/ui/bar-button'
 import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { CountText } from '@shared/ui/count-text'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+import { useVersionActions } from '@widgets/memo/memo-dialogs/use-version-actions'
 
 type HistoryPaneProps = {
     page: MemoPage
@@ -45,6 +43,7 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
     const format = useFormatter()
     const today = useToday() ?? ''
     const getVersionName = useVersionName()
+    const listVersionActions = useVersionActions(page.id, onDialogOpen)
     const versionId = selected === '' || selected === HISTORY_NOW ? null : selected
     const { entries, data, isError, isFetchingNextPage, isFetchNextPageError, hasNextPage, refetch, fetchNextPage } = useMemoHistory(
         page.id,
@@ -68,28 +67,6 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
             timeZone: 'UTC',
         })
     }
-
-    const listVersionActions = ({ version }: Extract<MemoHistoryRow, { type: 'version' }>): readonly MemoAction[] => [
-        {
-            key: 'rename',
-            label: t('versionRename'),
-            icon: <PencilLine />,
-            onSelect: () => onDialogOpen({ type: 'rename-version', pageId: page.id, version }),
-        },
-        {
-            key: 'remove',
-            label: t('versionRemove'),
-            icon: <Trash2 />,
-            isDestructive: true,
-            onSelect: () =>
-                onDialogOpen({
-                    type: 'remove-version',
-                    pageId: page.id,
-                    version,
-                    nextHref: createHref(selected === version.id ? '' : selected),
-                }),
-        },
-    ]
 
     const renderRow = (row: MemoHistoryRow) => {
         if (row.type === 'now')
@@ -121,7 +98,7 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
 
         const { version } = row
         return (
-            <ActionContextMenu key={row.id} actions={listVersionActions(row)}>
+            <ActionContextMenu key={row.id} actions={listVersionActions(version, createHref(selected === version.id ? '' : selected))}>
                 <li className={ROW_CLASS}>
                     <HistoryRow
                         title={getVersionName(version)}
@@ -140,11 +117,17 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
     }
 
     const renderContent = () => {
-        if (data === undefined && isError)
+        if (data === undefined)
             return (
-                <LoadError title={t('historyFailed')} description={t('historyFailedDescription')} retryLabel={t('retry')} onRetry={() => refetch()} />
+                <UnloadedList
+                    label={t('history')}
+                    variant='double'
+                    count={SKELETON_COUNT}
+                    isError={isError}
+                    failure={{ title: t('historyFailed'), description: t('historyFailedDescription') }}
+                    onRetry={refetch}
+                />
             )
-        if (data === undefined) return <ListSkeleton label={t('history')} variant='double' count={SKELETON_COUNT} />
         return days.map(({ day, rows }) => (
             <section key={day} aria-label={getDayTitle(day)}>
                 <SectionBar title={getDayTitle(day)} headingTag='h3' count={rows.length} />
@@ -157,11 +140,7 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
         <MemoPane
             label={t('history')}
             title={t('history')}
-            lead={
-                <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
-                    <PageBarBack variant='icon' href={memoHref} label={t('backToMemo')} linkComponent={MemoLink} />
-                </div>
-            }
+            lead={<PaneBack place='list' href={memoHref} label={t('backToMemo')} />}
             end={<CloseBarButton label={t('historyClose')} onClick={() => openHref(memoHref)} className='max-[53rem]:hidden' />}
             status={
                 data === undefined ? null : (

@@ -16,14 +16,13 @@ import { ThreadItem } from '@features/memo/comment/thread-item'
 import { findThreadRange, readBlockText } from '@features/memo/comment/thread-place'
 import { useCommentCommands } from '@features/memo/comment/use-comment-commands'
 import { ListEnd } from '@features/memo/list-end/list-end'
+import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { usePagePeople } from '@features/memo/people/use-page-people'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { hasComments, useLinkedThread } from '@features/memo/comment/use-threads'
 import { SidePane } from '@features/memo/side-pane/side-pane'
 import { useToday } from '@shared/hooks/use-today'
 import { EmptyState } from '@shared/ui/empty-state'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
@@ -161,16 +160,17 @@ export const CommentsPane: FC<CommentsPaneProps> = ({ page, editor, activeId, dr
     const renderThreads = () => {
         if (!hasComments(page))
             return <EmptyState title={t('comment.noneTitle')} description={t('comment.noneDescription')} icon={<MessageSquare />} />
-        if (threads === undefined && isError)
+        if (threads === undefined)
             return (
-                <LoadError
-                    title={t('comment.loadFailed')}
-                    description={t('publishLoadFailedDescription')}
-                    retryLabel={t('retry')}
-                    onRetry={() => void refetch()}
+                <UnloadedList
+                    label={t('comment.title')}
+                    variant='double'
+                    count={SKELETON_COUNT}
+                    isError={isError}
+                    failure={{ title: t('comment.loadFailed') }}
+                    onRetry={refetch}
                 />
             )
-        if (threads === undefined) return <ListSkeleton label={t('comment.title')} variant='double' count={SKELETON_COUNT} />
         if (threads.length === 0 && draft === null)
             return (
                 <EmptyState

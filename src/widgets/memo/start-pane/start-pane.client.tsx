@@ -18,6 +18,7 @@ import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-template
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -25,15 +26,13 @@ import { useRecentPages } from '@features/memo/memo-store/use-recent-pages'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { fromDateOnly } from '@shared/lib/date-only'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createPageHref } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { ListRow } from '@shared/ui/list-row'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
 import { AgendaRow } from '@widgets/memo/calendar-pane/agenda-row'
 import { useCalendarActions } from '@widgets/memo/calendar-pane/use-calendar-actions'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
+import { ConnectionStatus } from '@features/memo/memo-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type StartPaneProps = { onDialogOpen: (dialog: MemoDialog) => void }
@@ -64,7 +63,7 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
 
     const locale = useLocale()
     const t = useTranslations('memo')
-    const { pages, sources, connection } = useMemoState()
+    const { pages, sources } = useMemoState()
     const { today: localToday } = useMemoCalendar()
     const { items, today } = useCalendarItems({ from: localToday, to: localToday })
     const groups = useEventGroups()
@@ -105,12 +104,8 @@ export const StartPane: FC<StartPaneProps> = ({ onDialogOpen }) => {
         <MemoPane
             label={t('home.title')}
             title={t('home.title')}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                </div>
-            }
-            status={connection === 'online' ? null : <ConnectionStatus />}
+            lead={<PaneBack />}
+            status={<ConnectionStatus />}
             actions={
                 <BarButton
                     tone='primary'

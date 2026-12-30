@@ -14,19 +14,16 @@ import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
-import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { useToday } from '@shared/hooks/use-today'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createAskHref, createSettingsHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { EmptyState } from '@shared/ui/empty-state'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
+import { ConnectionStatus } from '@features/memo/memo-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type AsksPaneProps = { selectedId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
@@ -35,7 +32,6 @@ type AsksPaneProps = { selectedId: string | null; onDialogOpen: (dialog: MemoDia
 export const AsksPane: FC<AsksPaneProps> = ({ selectedId, onDialogOpen }) => {
     const t = useTranslations('memo')
     const today = useToday() ?? ''
-    const { connection } = useMemoState()
     const { data, isError, hasNextPage, isFetchingNextPage, isFetchNextPageError, refetch, fetchNextPage } = useInfiniteQuery(asksQueryOptions())
 
     const asks = data?.pages.flatMap(({ items }) => items)
@@ -87,16 +83,7 @@ export const AsksPane: FC<AsksPaneProps> = ({ selectedId, onDialogOpen }) => {
     }
 
     const renderContent = () => {
-        if (asks === undefined && isError)
-            return (
-                <LoadError
-                    title={t('asksFailed')}
-                    description={t('publishLoadFailedDescription')}
-                    retryLabel={t('retry')}
-                    onRetry={() => void refetch()}
-                />
-            )
-        if (asks === undefined) return <ListSkeleton label={t('ask')} />
+        if (asks === undefined) return <UnloadedList label={t('ask')} isError={isError} failure={{ title: t('asksFailed') }} onRetry={refetch} />
         if (asks.length === 0)
             return <EmptyState title={t('asksEmptyTitle')} description={t('asksEmptyDescription')} icon={<MessageCircleQuestionMark />} />
         return <ul aria-label={t('ask')}>{asks.map(renderRow)}</ul>
@@ -106,17 +93,13 @@ export const AsksPane: FC<AsksPaneProps> = ({ selectedId, onDialogOpen }) => {
         <MemoPane
             label={t('asks')}
             title={t('ask')}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                </div>
-            }
+            lead={<PaneBack />}
             end={
                 <BarIconButton isWide label={t('askSettings')} href={createSettingsHref('ai')} linkComponent={MemoLink}>
                     <SlidersHorizontal aria-hidden='true' />
                 </BarIconButton>
             }
-            status={connection === 'online' ? null : <ConnectionStatus />}
+            status={<ConnectionStatus />}
             actions={
                 <BarButton
                     tone='primary'
