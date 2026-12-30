@@ -36,7 +36,7 @@ import { PageLayoutDialog } from '@widgets/memo/memo-dialogs/page-layout-dialog.
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
-import { ConnectDialog, ConnectMemoDialog } from '@widgets/memo/memo-dialogs/connection-dialogs.client'
+import { ConnectDialog, ConnectMemoDialog, MoveBlocksDialog } from '@widgets/memo/memo-dialogs/connection-dialogs.client'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
 import { ViewColorsDialog } from '@widgets/memo/memo-dialogs/view-colors-dialog.client'
 import {
@@ -98,6 +98,7 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'notifications') return <NotificationsDialog onOpenChange={handleOpenChange} />
 
+    if (dialog.type === 'move-blocks') return <MoveBlocksDialog page={dialog.page} blockIds={dialog.blockIds} onOpenChange={handleOpenChange} />
     if (dialog.type === 'new-event') return <NewEventDialog day={dialog.day} page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'event') return <EventDialog event={dialog.event} onOpenChange={handleOpenChange} />
     if (dialog.type === 'move-event') return <MoveEventDialog event={dialog.event} changes={dialog.changes} onOpenChange={handleOpenChange} />

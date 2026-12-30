@@ -1,10 +1,24 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArchiveRestore, Ellipsis, FileText, Globe, History, LockOpen, Maximize2, MessageSquare, Sparkles, Star, UserPlus, Users } from 'lucide-react'
+import {
+    ArchiveRestore,
+    Ellipsis,
+    FileText,
+    Globe,
+    History,
+    LockOpen,
+    Maximize2,
+    MessageSquare,
+    Sparkles,
+    Star,
+    TextSearch,
+    UserPlus,
+    Users,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import { type FC, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
+import { type FC, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { canEdit as mayEdit, canShare, hasRole } from '@entities/memo/access/page-rights'
@@ -15,6 +29,7 @@ import { getPageHref } from '@entities/memo/page/page-href'
 import { isOwn, listWayUp } from '@entities/memo/page/page-tree'
 import { ShareNotice } from '@features/memo/access/share-notice'
 import { type QuotedPart, showQuotedPart } from '@features/memo/ask/quoted-part'
+import { PageBacklinks } from '@features/memo/backlink/page-backlinks'
 import { PageConnections } from '@features/memo/connection/page-connections'
 import { readPressedThread } from '@features/memo/comment/thread-element'
 import type { MarkedThreads } from '@features/memo/comment/thread-marks'
@@ -23,8 +38,10 @@ import { PinnedProperties } from '@features/memo/database/pinned-properties'
 import { RowProperties } from '@features/memo/database/row-properties'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { EmbeddedDatabaseContext } from '@features/memo/embedded-database/embedded-database-context'
+import { FindBar } from '@features/memo/find/find-bar'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { useAddressedBlock } from '@features/memo/memo-link/use-addressed-block'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
@@ -79,6 +96,8 @@ type BodyPaneProps = {
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
+const FIND_KEY = 'f'
+
 const ToolbarSpace: FC = () => <div className='h-9 shrink-0 border-b border-border bg-muted/30' />
 
 const BodyToolbar = dynamic(() => import('@features/memo/body-editor/body-toolbar').then((module) => module.BodyToolbar), {
@@ -94,6 +113,8 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     const [editor, setEditor] = useState<Editor | null>(null)
     const [syncedEditor, setSyncedEditor] = useState<Editor | null>(null)
     const [isLinkOpen, setIsLinkOpen] = useState(false)
+    /** The memo that is searched. Each new object starts over with the words that are chosen in the text. */
+    const [search, setSearch] = useState<{ pageId: string; count: number } | null>(null)
     const [insertRequests] = useState(() => createEventChannel<InsertKind>())
 
     const t = useTranslations('memo')
@@ -111,6 +132,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     const today = useToday() ?? ''
     const page = pageId === null ? undefined : pages.get(pageId)
     const peers = usePeers(page)
+    const blockId = useAddressedBlock()
 
     useEffect(() => {
         if (editor === null || openedFileId === null) return
@@ -122,6 +144,11 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         if (editor === null || quotedPart === null || quotedPart.pageId !== pageId) return
         return showQuotedPart(editor.view.dom, quotedPart)
     }, [editor, pageId, quotedPart])
+
+    useEffect(() => {
+        if (editor === null || pageId === null || blockId === null) return
+        return showQuotedPart(editor.view.dom, { pageId, blockId, quote: null })
+    }, [editor, pageId, blockId])
 
     const isBeside = rowPlace?.isBeside === true
     const lead = isBeside ? null : (
@@ -202,6 +229,16 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         if (threadId !== null) talk?.onOpen(threadId)
     }
 
+    const openFind = () => setSearch({ pageId: page.id, count: (search?.count ?? 0) + 1 })
+
+    /** The browser itself finds nothing in what is folded, and replaces nothing. */
+    const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+        const { metaKey, ctrlKey, shiftKey, altKey, key } = event
+        if (editor === null || !(metaKey || ctrlKey) || shiftKey || altKey || key.toLowerCase() !== FIND_KEY) return
+        event.preventDefault()
+        openFind()
+    }
+
     const source = page.sourceId === null ? undefined : sources.get(page.sourceId)
     const database = source === undefined ? undefined : pages.get(source.databaseId)
     const isStructureLocked = !canEdit || database === undefined || database.isReadOnly || !mayEdit(database)
@@ -211,17 +248,24 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         ? [{ label: t('trash'), href: createListHref({ type: 'trash' }) }]
         : listWayUp(pages, page.parentId).toReversed().map(toCrumb)
 
+    const findActions = editor === null ? [] : [{ key: 'find', label: t('find.open'), icon: <TextSearch />, onSelect: openFind }]
+
     return (
         <MemoPane
             label={t('bodyLabel')}
             lead={lead}
             scrollKey={page.id}
             toolbar={
-                canWrite ? (
-                    <div className='max-md:hidden print:hidden'>
-                        {writtenEditor === null ? <ToolbarSpace /> : <BodyToolbar editor={writtenEditor} {...toolProps} />}
-                    </div>
-                ) : null
+                <>
+                    {canWrite ? (
+                        <div className='max-md:hidden print:hidden'>
+                            {writtenEditor === null ? <ToolbarSpace /> : <BodyToolbar editor={writtenEditor} {...toolProps} />}
+                        </div>
+                    ) : null}
+                    {editor === null || search?.pageId !== page.id ? null : (
+                        <FindBar key={search.count} editor={editor} onClose={() => setSearch(null)} />
+                    )}
+                </>
             }
             phoneBar={canWrite && writtenEditor !== null ? <BodyKeyboardBar editor={writtenEditor} {...toolProps} /> : null}
             trail={
@@ -299,7 +343,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                     <Ellipsis aria-hidden='true' />
                                 </BarIconButton>
                             }
-                            items={listBodyActions(page, view)}
+                            items={[...findActions, ...listBodyActions(page, view)]}
                         />
                         <BarButton
                             label={t(page.isPublished ? 'published' : 'share.title')}
@@ -327,6 +371,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
             <article
                 onMouseDown={handleSpacePress}
                 onClick={handleThreadPress}
+                onKeyDown={handleKeyDown}
                 className={cn(
                     'mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8',
                     hasSideProperties && 'xl:relative xl:max-w-5xl xl:pe-88',
@@ -379,11 +424,14 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         onSyncedEditorChange={setSyncedEditor}
                         onLinkRequest={() => setIsLinkOpen(true)}
                         onInsertRequest={insertRequests.emit}
+                        onMoveRequest={(blockIds) => onDialogOpen({ type: 'move-blocks', page, blockIds })}
+                        onEventRequest={(day) => onDialogOpen({ type: 'new-event', day, page: isLocked ? null : page })}
                         onCommentRequest={canTalk ? talk.onStart : undefined}
                         marked={talk}
                         peers={peers}
                     />
                 </EmbeddedDatabaseContext>
+                {isTrashed || page.seq === 0 ? null : <PageBacklinks key={page.id} page={page} />}
                 {canWrite && writtenEditor !== null ? <InsertTools editor={writtenEditor} pageId={page.id} requests={insertRequests} /> : null}
             </article>
         </MemoPane>

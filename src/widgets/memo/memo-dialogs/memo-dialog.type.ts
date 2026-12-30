@@ -21,6 +21,8 @@ export type MemoDialog =
     | { type: 'create-folder'; parentId: string | null }
     | { type: 'rename-folder'; folder: MemoPage }
     | { type: 'move'; page: MemoPage }
+    /** Blocks of the text of `page`. */
+    | { type: 'move-blocks'; page: MemoPage; blockIds: readonly string[] }
     | { type: 'create-database'; parentId: string | null }
     | { type: 'convert-folder'; folder: MemoPage }
     /** `null` is for a new property, which `view` then shows. */

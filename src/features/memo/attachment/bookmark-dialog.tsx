@@ -2,25 +2,13 @@
 
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
-import { fileApi } from '@entities/memo/file/file.api'
+import { type BookmarkAttributes, readBookmark } from '@features/memo/attachment/read-bookmark'
 import { isMemoLink, toBodyLink } from '@features/memo/body-schema/body-link'
 import { NameDialog } from '@features/name-dialog/name-dialog'
-
-export type BookmarkAttributes = { url: string; title: string | null; description: string | null }
 
 type BookmarkDialogProps = { onInsert: (bookmark: BookmarkAttributes) => void; onOpenChange: (isOpen: boolean) => void }
 
 const WEB_ADDRESS = /^https?:/
-
-/** What the page says about itself. Without a connection the bookmark has only its address. */
-const readBookmark = async (url: string): Promise<BookmarkAttributes> => {
-    try {
-        const { title, description } = await fileApi.previewLink(url)
-        return { url, title, description }
-    } catch {
-        return { url, title: null, description: null }
-    }
-}
 
 /** Asks for the address of a page to keep. */
 export const BookmarkDialog: FC<BookmarkDialogProps> = ({ onInsert, onOpenChange }) => {

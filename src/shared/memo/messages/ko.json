@@ -181,7 +181,8 @@
             "columns5": "5단",
             "tabs": "탭",
             "tableOfContents": "목차",
-            "breadcrumb": "경로"
+            "breadcrumb": "경로",
+            "childPage": "하위 메모"
         },
         "blockStyle": "글 모양",
         "blockUnsupported": "아직 보여 주지 못하는 내용입니다",
@@ -1254,7 +1255,13 @@
             "mergeOrSplit": "칸 합치기, 나누기",
             "rowAfter": "아래에 행 넣기",
             "rowBefore": "위에 행 넣기",
-            "headerColumn": "머리 열 바꾸기"
+            "headerColumn": "머리 열 바꾸기",
+            "rowUp": "행을 위로",
+            "rowDown": "행을 아래로",
+            "columnLeft": "열을 왼쪽으로",
+            "columnRight": "열을 오른쪽으로",
+            "toText": "글로 바꾸기",
+            "fromText": "고른 줄로 표 만들기"
         },
         "tagCreate": "'#{name}' 태그 만들기",
         "tagEmptyDescription": "본문에 #태그 를 적으면 여기에 모입니다.",
@@ -2429,6 +2436,76 @@
             "contentsEmpty": "머리말을 쓰면 여기에 모입니다."
         },
         "settingsSortChecked": "체크한 항목을 아래로",
-        "settingsSortCheckedHint": "체크하면 그 목록의 맨 아래로 내려갑니다."
+        "settingsSortCheckedHint": "체크하면 그 목록의 맨 아래로 내려갑니다.",
+        "mention": {
+            "title": "사람, 날짜, 메모",
+            "memos": "메모",
+            "newMemo": "새 메모 \"{title}\"",
+            "days": "날짜",
+            "today": "오늘",
+            "tomorrow": "내일",
+            "yesterday": "어제"
+        },
+        "backlink": {
+            "title": "이 메모를 가리키는 곳",
+            "none": "아직 없습니다. 다른 메모에서 [[ 를 치면 이 메모를 부를 수 있습니다.",
+            "failed": "불러오지 못했습니다."
+        },
+        "blockLink": {
+            "copy": "블록 링크 복사",
+            "copied": "블록 링크를 복사했습니다.",
+            "failed": "복사하지 못했습니다."
+        },
+        "address": {
+            "title": "붙인 주소를 어떻게 둘지",
+            "link": "주소 그대로",
+            "named": "제목으로 바꾸기",
+            "bookmark": "북마크",
+            "memo": "메모 이름으로 바꾸기"
+        },
+        "find": {
+            "open": "메모 안에서 찾기",
+            "words": "찾을 말",
+            "next": "다음",
+            "previous": "이전",
+            "count": "{count}개 가운데 {index}번째",
+            "none": "없음",
+            "replaceOpen": "바꾸기 열기",
+            "replacement": "바꿀 말",
+            "replace": "바꾸기",
+            "replaceAll": "모두 바꾸기",
+            "replaced": "{count}곳을 바꿨습니다.",
+            "case": "대소문자 구분",
+            "close": "찾기 닫기"
+        },
+        "detected": {
+            "title": "날짜와 전화번호",
+            "date": "날짜로 바꾸기",
+            "event": "일정 만들기",
+            "call": "전화 걸기",
+            "copy": "번호 복사",
+            "copied": "번호를 복사했습니다."
+        },
+        "settingsTags": "띄어쓰면 태그로 바꾸기",
+        "settingsTagsHint": "#낱말 뒤에 띄어 쓰면 태그가 됩니다. 꺼도 # 뒤에 나오는 칸에서 고를 수 있습니다.",
+        "settingsShortcuts": "본문의 단축키",
+        "settingsShortcutsHint": "Notion 을 고르면 Cmd(Ctrl) Option(Alt) 과 숫자로 모양을 바꿉니다.",
+        "shortcutSet": {
+            "notes": "메모(macOS)",
+            "notion": "Notion"
+        },
+        "moveBlocks": {
+            "open": "다른 메모로 옮기기",
+            "title": "블록 옮기기",
+            "description": "블록 {count}개를 고른 메모의 끝으로 옮깁니다.",
+            "done": "\"{name}\"(으)로 옮겼습니다.",
+            "show": "보기",
+            "failed": "옮기지 못했습니다. 연결을 확인하고 다시 시도하세요.",
+            "tooMany": "한 번에 {count}개까지 옮길 수 있습니다."
+        },
+        "tableGrip": {
+            "row": "행 손잡이",
+            "column": "열 손잡이"
+        }
     }
 }
