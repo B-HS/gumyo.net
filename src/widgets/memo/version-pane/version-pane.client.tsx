@@ -7,6 +7,8 @@ import dynamic from 'next/dynamic'
 import { type FC, useId, useState } from 'react'
 import { getPageHref } from '@entities/memo/page/page-href'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { listVersionsUpTo } from '@entities/memo/history/history-list'
+import { memoAuthorsQueryOptions } from '@features/memo/body-compare/authors.query'
 import { memoComparisonQueryOptions } from '@features/memo/body-compare/comparison.query'
 import { BodyNotice } from '@features/memo/body-notice/body-notice'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -35,6 +37,7 @@ type VersionPaneProps = { page: MemoPage; view: MemoListView; versionId: string;
 const TIME_LENGTH = 5
 const SKELETON_COUNT = 4
 
+const BodyAuthors = dynamic(() => import('@features/memo/body-compare/body-authors').then((module) => module.BodyAuthors), { ssr: false })
 const BodyComparison = dynamic(() => import('@features/memo/body-compare/body-comparison').then((module) => module.BodyComparison), { ssr: false })
 
 /** The time alone when both are of the same day. */
@@ -45,18 +48,25 @@ const formatBeside = (time: string, other: string) =>
 export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDialogOpen }) => {
     const switchId = useId()
     const [isChangedOnly, setIsChangedOnly] = useState(false)
+    const [showsAuthors, setShowsAuthors] = useState(false)
     const [isRestoring, setIsRestoring] = useState(false)
 
     const t = useTranslations('memo')
     const getName = usePageName()
     const getVersionName = useVersionName()
-    const { version, earlier, isIncomplete, isPending, isError, refetch } = useMemoHistory(page.id, versionId)
+    const { entries, version, earlier, isIncomplete, isPending, isError, refetch } = useMemoHistory(page.id, versionId)
     const { restore } = useVersionCommands(page.id)
     const comparison = useQuery({
         ...memoComparisonQueryOptions(page.id, versionId, earlier?.id ?? null),
         enabled: version !== undefined && !isIncomplete,
     })
     const { data } = comparison
+    const authors = useQuery({
+        ...memoAuthorsQueryOptions(page.id, listVersionsUpTo(entries, versionId)),
+        enabled: showsAuthors && version !== undefined,
+    })
+    /** The versions of a memo that only one person has are all theirs. */
+    const hasAuthors = new Set(entries.flatMap((entry) => (entry.type === 'version' ? (entry.userName ?? []) : []))).size > 1
 
     const listHref = createPageHref(page.id, view, '')
     const memoHref = getPageHref(page, view)
@@ -75,8 +85,19 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
         return t(formerTitle === null ? 'versionUnchanged' : 'versionTitleChanged')
     }
 
+    const renderAuthorsSwitch = (place: string, className: string) =>
+        hasAuthors ? (
+            <SwitchField
+                id={`${switchId}-authors-${place}`}
+                label={<span className='text-2xs font-normal text-muted-foreground'>{t('versionAuthors')}</span>}
+                checked={showsAuthors}
+                onCheckedChange={setShowsAuthors}
+                fieldClassName={className}
+            />
+        ) : null
+
     const renderSwitch = (place: string, className: string) =>
-        data && data.addedLines + data.removedLines > 0 ? (
+        !showsAuthors && data && data.addedLines + data.removedLines > 0 ? (
             <SwitchField
                 id={`${switchId}-${place}`}
                 label={<span className='text-2xs font-normal text-muted-foreground'>{t('versionChangedOnly')}</span>}
@@ -108,8 +129,18 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
                     onRetry={() => (isError ? refetch() : comparison.refetch())}
                 />
             )
-        if (data === null) return <BodyNotice text={t('bodyOutdated')} />
-        if (data === undefined) return <ListSkeleton label={t('versionLabel')} count={SKELETON_COUNT} />
+        if (showsAuthors && authors.isError)
+            return (
+                <LoadError
+                    title={t('historyFailed')}
+                    description={t('historyFailedDescription')}
+                    retryLabel={t('retry')}
+                    onRetry={() => authors.refetch()}
+                />
+            )
+        if (data === null || (showsAuthors && authors.data === null)) return <BodyNotice text={t('bodyOutdated')} />
+        if (data === undefined || (showsAuthors && authors.data === undefined))
+            return <ListSkeleton label={t('versionLabel')} count={SKELETON_COUNT} />
 
         return (
             <article className='mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8'>
@@ -119,7 +150,11 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
                     )}
                     <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{data.title || t('nameless')}</h1>
                 </header>
-                <BodyComparison key={`${versionId} ${earlier?.id}`} comparison={data} label={t('versionLabel')} isChangedOnly={isChangedOnly} />
+                {showsAuthors && authors.data != null ? (
+                    <BodyAuthors key={versionId} authored={authors.data} label={t('versionLabel')} />
+                ) : (
+                    <BodyComparison key={`${versionId} ${earlier?.id}`} comparison={data} label={t('versionLabel')} isChangedOnly={isChangedOnly} />
+                )}
             </article>
         )
     }
@@ -146,6 +181,7 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
             }
             end={
                 <>
+                    {renderAuthorsSwitch('bar', 'gap-2 px-3.5 max-md:hidden')}
                     {renderSwitch('bar', 'gap-2 px-3.5 max-md:hidden')}
                     {version === undefined ? null : (
                         <ActionMenu
@@ -179,13 +215,18 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
                     <SectionBar
                         headingTag='p'
                         title={
-                            earlier === undefined
+                            earlier === undefined || showsAuthors
                                 ? getVersionName(version)
                                 : t('versionCompared', { time: formatBeside(earlier.createdAt, version.createdAt) })
                         }
-                        description={getChanges()}
+                        description={showsAuthors ? undefined : getChanges()}
                         isDescriptionKept
-                        end={renderSwitch('phone', 'gap-2 px-3.5 md:hidden')}
+                        end={
+                            <>
+                                {renderAuthorsSwitch('phone', 'gap-2 px-3.5 md:hidden')}
+                                {renderSwitch('phone', 'gap-2 px-3.5 md:hidden')}
+                            </>
+                        }
                     />
                 )
             }

@@ -1,16 +1,19 @@
 'use client'
 
-import { User, Users } from 'lucide-react'
+import { Paperclip, User, Users, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Popover as RadixPopover } from 'radix-ui'
-import { type FC, type KeyboardEvent, type SubmitEvent, useId, useRef, useState } from 'react'
+import { type FC, type KeyboardEvent, type ClipboardEvent, type SubmitEvent, useId, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent } from '@sharpening/core/components/popover'
 import { Textarea } from '@sharpening/core/components/textarea'
+import { joinCommentFiles, splitCommentFiles } from '@entities/memo/comment/comment-files'
 import { decodeMentions, encodeMentions, EVERYBODY, findMentioned, type Mentioned, readMentionQuery } from '@entities/memo/comment/mention-text'
 import { ChoiceList } from '@features/memo/body-editor/choice-list'
+import { useCommentFiles } from '@features/memo/comment/use-comment-files'
 import { COMMENT_MAX_LENGTH } from '@shared/memo/constants/site'
 import { BusyButton } from '@shared/ui/busy-button'
+import { FilePickerInput } from '@shared/ui/file-picker-input'
 
 type CommentBoxProps = {
     label: string
@@ -18,6 +21,8 @@ type CommentBoxProps = {
     submitLabel: string
     /** Who can be called with an `@`. */
     people: readonly Mentioned[]
+    /** The page whose owner keeps the files that go along. `null` where none can. */
+    filesPageId?: string | null
     initialText?: string
     isAutoFocused?: boolean
     /** Something else goes along, so that nothing has to be written. */
@@ -35,6 +40,7 @@ export const CommentBox: FC<CommentBoxProps> = ({
     placeholder,
     submitLabel,
     people,
+    filesPageId = null,
     initialText = '',
     isAutoFocused = false,
     canBeEmpty = false,
@@ -43,7 +49,11 @@ export const CommentBox: FC<CommentBoxProps> = ({
 }) => {
     const id = useId()
     const fieldRef = useRef<HTMLTextAreaElement>(null)
-    const [initial] = useState(() => decodeMentions(initialText))
+    const pickerRef = useRef<HTMLInputElement>(null)
+    const [initial] = useState(() => {
+        const { text: words, files: initialFiles } = splitCommentFiles(initialText)
+        return { ...decodeMentions(words), files: initialFiles }
+    })
     const [text, setText] = useState(initial.text)
     const [caret, setCaret] = useState(0)
     const [choice, setChoice] = useState({ from: -1, index: 0 })
@@ -51,13 +61,14 @@ export const CommentBox: FC<CommentBoxProps> = ({
     const [isBusy, setIsBusy] = useState(false)
 
     const t = useTranslations('memo')
+    const files = useCommentFiles(filesPageId ?? '', initial.files)
     const callable: readonly Mentioned[] = people.length === 0 ? [] : [...people, { id: EVERYBODY, name: t('comment.everybody') }]
     const query = callable.length === 0 ? null : readMentionQuery(text, caret)
     const found = query === null || query.from === closedAt ? [] : findMentioned(callable, query.text).slice(0, LIMIT)
     const isFinished = found.length === 1 && found[0]?.name === query?.text
     const items = isFinished ? [] : found.map((person) => ({ id: person.id, label: person.name, Icon: person.id === EVERYBODY ? Users : User }))
     const activeIndex = choice.from === query?.from ? Math.min(choice.index, items.length - 1) : 0
-    const isEmpty = text.trim() === '' && !canBeEmpty
+    const isEmpty = text.trim() === '' && files.listed.length === 0 && !canBeEmpty
 
     const call = ({ label: name }: { label: string }) => {
         if (query === null) return
@@ -70,9 +81,12 @@ export const CommentBox: FC<CommentBoxProps> = ({
     const submit = async () => {
         if (isEmpty || isBusy) return
         setIsBusy(true)
-        const isDone = await onSubmit(encodeMentions(text.trim(), [...callable, ...initial.people]))
+        const sent = await files.send()
+        const isDone = sent !== null && (await onSubmit(joinCommentFiles(encodeMentions(text.trim(), [...callable, ...initial.people]), sent)))
         setIsBusy(false)
-        if (isDone) setText('')
+        if (!isDone) return
+        setText('')
+        files.clear()
     }
 
     const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -103,6 +117,13 @@ export const CommentBox: FC<CommentBoxProps> = ({
         else call(active)
     }
 
+    const handlePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+        const pasted = [...event.clipboardData.files]
+        if (filesPageId === null || pasted.length === 0) return
+        event.preventDefault()
+        files.add(pasted)
+    }
+
     const readCaret = () => setCaret(fieldRef.current?.selectionStart ?? 0)
 
     return (
@@ -128,6 +149,7 @@ export const CommentBox: FC<CommentBoxProps> = ({
                         }}
                         onSelect={readCaret}
                         onKeyDown={handleKeyDown}
+                        onPaste={handlePaste}
                         className='block field-sizing-content max-h-48 min-h-16 resize-none bg-card leading-relaxed max-md:text-base'
                     />
                 </RadixPopover.Anchor>
@@ -148,7 +170,40 @@ export const CommentBox: FC<CommentBoxProps> = ({
                     />
                 </PopoverContent>
             </Popover>
+            {files.listed.length === 0 ? null : (
+                <ul aria-label={t('comment.files')} className='flex min-w-0 flex-wrap gap-1.5'>
+                    {files.listed.map(({ key, name }) => (
+                        <li key={key} className='flex max-w-full min-w-0 items-center border border-border bg-card ps-2 text-2xs'>
+                            <span className='truncate leading-4'>{name}</span>
+                            <Button
+                                type='button'
+                                variant='ghost'
+                                size='icon-xs'
+                                disabled={isBusy}
+                                aria-label={t('comment.fileRemove', { name })}
+                                onClick={() => files.remove(key)}>
+                                <X aria-hidden='true' />
+                            </Button>
+                        </li>
+                    ))}
+                </ul>
+            )}
             <div className='flex items-center justify-end gap-2'>
+                {filesPageId === null ? null : (
+                    <>
+                        <Button
+                            type='button'
+                            variant='ghost'
+                            size='icon-sm'
+                            disabled={isBusy}
+                            aria-label={t('comment.fileAdd')}
+                            onClick={() => pickerRef.current?.click()}
+                            className='me-auto text-muted-foreground'>
+                            <Paperclip aria-hidden='true' />
+                        </Button>
+                        <FilePickerInput ref={pickerRef} multiple onSelect={files.add} />
+                    </>
+                )}
                 {onCancel === undefined ? null : (
                     <Button type='button' variant='ghost' size='sm' disabled={isBusy} onClick={onCancel}>
                         {t('cancel')}
