@@ -4,6 +4,7 @@ import { isButtonLink } from '@entities/memo/automation/button-link'
 import { createMarkerAttributes, createTextAttributes } from '@entities/memo/body/body-style'
 import { isMentionLink } from '@entities/memo/comment/mention-text'
 import { isBodyLink, isMemoLink } from '@features/memo/body-schema/body-link'
+import { MathView } from '@features/memo/math/math-view'
 import { readText } from '@features/memo/public-body/read-attributes'
 import { createPublicHref } from '@shared/memo/lib/public-address'
 
@@ -59,7 +60,7 @@ const InlineNode: FC<{ node: PublicNode; slug: string; unnamed: string }> = ({ n
                 </time>
             )
         case 'inlineMath':
-            return <span className='font-mono text-xs'>{readText(node, 'latex')}</span>
+            return <MathView latex={readText(node, 'latex') ?? ''} />
         default:
             return null
     }

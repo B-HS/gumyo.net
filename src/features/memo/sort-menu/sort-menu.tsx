@@ -24,12 +24,22 @@ type SortMenuProps = {
     onDirectionChange?: (sort: MemoSort) => void
     onFieldChange: (sort: MemoSort) => void
     onGroupedChange: (isGrouped: boolean) => void
+    isGallery: boolean
+    onGalleryChange: (isGallery: boolean) => void
     /** Goes back to the order of the settings. Leave it out where the list has no order of its own. */
     onReset?: () => void
 }
 
 /** How a list is sorted, and whether it is grouped by date. */
-export const SortMenu: FC<SortMenuProps> = ({ order: { sort, isGrouped }, onDirectionChange, onFieldChange, onGroupedChange, onReset }) => {
+export const SortMenu: FC<SortMenuProps> = ({
+    order: { sort, isGrouped },
+    isGallery,
+    onDirectionChange,
+    onFieldChange,
+    onGroupedChange,
+    onGalleryChange,
+    onReset,
+}) => {
     const t = useTranslations('memo')
     const isByTitle = sort.field === 'title'
 
@@ -72,6 +82,9 @@ export const SortMenu: FC<SortMenuProps> = ({ order: { sort, isGrouped }, onDire
                 <DropdownMenuSeparator />
                 <DropdownMenuCheckboxItem checked={isGrouped && !isByTitle} disabled={isByTitle} onCheckedChange={onGroupedChange}>
                     {t('sortGroups')}
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem checked={isGallery} onCheckedChange={onGalleryChange}>
+                    {t('look.gallery')}
                 </DropdownMenuCheckboxItem>
                 {onReset ? (
                     <>

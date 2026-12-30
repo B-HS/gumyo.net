@@ -3,6 +3,8 @@ import type { EditorState } from '@tiptap/pm/state'
 import {
     CalendarDays,
     ChevronRight,
+    AppWindow,
+    ChartSpline,
     Code,
     Heading1,
     Heading2,
@@ -19,12 +21,17 @@ import {
     ListChecks,
     ListOrdered,
     type LucideIcon,
+    MapPin,
     Minus,
+    Pi,
     Quote,
     Repeat2,
+    SquareFunction,
     Table2,
     Type,
 } from 'lucide-react'
+import { GRAPH } from '@entities/memo/body/code-language'
+import { insertUnfinished } from '@features/memo/body-editor/insert-unfinished'
 import { COLUMN_COUNTS, type ColumnCount, wrapInCallout, wrapInColumns, wrapInTabs } from '@features/memo/body-layout/wrap-block'
 import { toDateOnly } from '@shared/lib/date-only'
 
@@ -49,6 +56,11 @@ export type BlockCommandId =
     | 'divider'
     | 'date'
     | 'syncedBlock'
+    | 'blockMath'
+    | 'inlineMath'
+    | 'map'
+    | 'graph'
+    | 'embed'
 
 export type BlockCommand = {
     id: BlockCommandId
@@ -61,6 +73,7 @@ export type BlockCommand = {
     apply: (chain: ChainedCommands) => ChainedCommands
 }
 
+const NEW_GRAPH = 'a = 1\ny = a * x^2'
 const NEW_TABLE = { rows: 3, cols: 3, withHeaderRow: true }
 
 /** Runs a change of its own among those of Tiptap, on the text as it is by then. */
@@ -220,6 +233,46 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
         mark: '',
         keywords: ['경로', 'breadcrumb', 'path', 'パンくず'],
         apply: (chain) => chain.insertContent({ type: 'breadcrumb' }),
+    },
+    {
+        id: 'blockMath',
+        group: 'insert',
+        Icon: SquareFunction,
+        mark: '',
+        keywords: ['수식', '공식', 'math', 'equation', 'latex', '数式'],
+        apply: (chain) => insertUnfinished(chain, 'blockMath', { latex: '' }),
+    },
+    {
+        id: 'inlineMath',
+        group: 'insert',
+        Icon: Pi,
+        mark: '$$x$$',
+        keywords: ['줄안수식', '수식줄안', 'inlinemath', 'inlineequation', '行内数式', '数式行内'],
+        apply: (chain) => insertUnfinished(chain, 'inlineMath', { latex: '' }),
+    },
+    {
+        id: 'graph',
+        group: 'insert',
+        Icon: ChartSpline,
+        mark: '',
+        keywords: ['그래프', '함수', 'graph', 'plot', 'function', 'グラフ'],
+        apply: (chain) => chain.insertContent({ type: 'codeBlock', attrs: { language: GRAPH }, content: [{ type: 'text', text: NEW_GRAPH }] }),
+    },
+    {
+        id: 'embed',
+        group: 'insert',
+        Icon: AppWindow,
+        mark: '',
+        keywords: ['임베드', '유튜브', 'embed', 'youtube', 'vimeo', 'figma', 'spotify', 'codepen', '埋め込み'],
+        apply: (chain) => insertUnfinished(chain, 'embed', { url: null }),
+    },
+    {
+        id: 'map',
+        group: 'insert',
+        Icon: MapPin,
+        mark: '',
+        keywords: ['지도', '장소', 'map', 'place', '地図'],
+        apply: (chain) => insertUnfinished(chain, 'map', { latitude: null }),
     },
 ]
 

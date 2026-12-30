@@ -108,6 +108,13 @@ export const NotificationsDialog: FC<{ onOpenChange: (isOpen: boolean) => void }
                             checked={settings.hidesTitles}
                             onCheckedChange={(hidesTitles) => changeSettings({ hidesTitles })}
                         />
+                        <SwitchField
+                            id={`${id}-mentions`}
+                            label={t('mutesMentions')}
+                            description={t('mutesMentionsHint')}
+                            checked={settings.mutesMentions}
+                            onCheckedChange={(mutesMentions) => changeSettings({ mutesMentions })}
+                        />
                     </div>
                     <h3 className='border-t border-border bg-muted/30 px-4 py-2 text-2xs leading-none font-medium text-muted-foreground'>
                         {t('devices')}

@@ -3,10 +3,11 @@
 import { ArchiveRestore, Ellipsis, FileDown, FileUp, Star } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
-import type { FC } from 'react'
+import { type FC, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { canEdit, hasRole } from '@entities/memo/access/page-rights'
-import { listViews } from '@entities/memo/database/database-parts'
+import { listRows, listViews } from '@entities/memo/database/database-parts'
+import { createScopeFilter, createScopeValues, findSprintParts, readSprintRun, type SprintScope } from '@entities/memo/database/sprints'
 import { listWayUp } from '@entities/memo/page/page-tree'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { ShareNotice } from '@features/memo/access/share-notice'
@@ -26,6 +27,7 @@ import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { PageBar } from '@shared/ui/page-bar'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
+import { SprintBar } from '@widgets/memo/database-pane/sprint-bar'
 import { useShownView } from '@widgets/memo/database-pane/use-shown-view'
 import { ViewBody } from '@widgets/memo/database-pane/view-body'
 import { ViewFoot } from '@widgets/memo/database-pane/view-foot'
@@ -46,6 +48,8 @@ const DashboardPane = dynamic(() => import('@widgets/memo/database-pane/dashboar
 
 /** A database with its views. A row opens beside it. */
 export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, onDialogOpen }) => {
+    const [scope, setScope] = useState<SprintScope>('all')
+
     const t = useTranslations('memo')
     const { pages, sources, views: allViews } = useMemoState()
     const { rename, toggleFavorite, restore, toggleReadOnly } = useMemoCommands()
@@ -61,12 +65,19 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const views = listViews(allViews, sources, database.id)
     const view = views.find(({ id }) => id === viewId) ?? views[0]
     const leaveRow = () => openHref(createDatabaseHref(database.id, view?.id ?? null), 'replaceState')
+    const tasks = view?.sourceId ? sources.get(view.sourceId) : undefined
+    const sprints = tasks === undefined ? null : findSprintParts(tasks, sources)
+    const run = sprints === null ? null : readSprintRun(pages, sprints)
+    const isScopeThere = scope === 'backlog' || (scope !== 'all' && run !== null && run[scope] !== null)
+    const shownScope = isScopeThere ? scope : 'all'
     const state = useShownView({
         view,
         isLocked,
         isReadOnly,
         rowId,
         getRowHref: (id) => createDatabaseHref(database.id, view?.id ?? null, id),
+        also: sprints === null || run === null ? null : createScopeFilter(shownScope, run, sprints.relation),
+        starts: sprints === null || run === null ? undefined : createScopeValues(shownScope, run, sprints.relation),
         onRowLeave: leaveRow,
     })
     const { stored } = state
@@ -186,6 +197,18 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
             ) : (
                 <>
                     <ViewToolbar state={state} views={views} onDialogOpen={onDialogOpen} />
+                    {sprints === null || run === null || tasks === undefined || view?.type === 'form' ? null : (
+                        <SprintBar
+                            source={tasks}
+                            parts={sprints}
+                            run={run}
+                            rows={listRows(pages, tasks.id)}
+                            scope={shownScope}
+                            isReadOnly={isReadOnly}
+                            onScopeChange={setScope}
+                            onDialogOpen={onDialogOpen}
+                        />
+                    )}
                     <ViewBody state={state} onDialogOpen={onDialogOpen} />
                     <ViewFoot state={state} onDialogOpen={onDialogOpen} className='max-md:sticky max-md:bottom-0 max-md:z-20' />
                 </>

@@ -30,10 +30,14 @@ import { AutomationsDialog } from '@widgets/memo/memo-dialogs/automations-dialog
 import { AddWidgetDialog } from '@widgets/memo/memo-dialogs/add-widget-dialog.client'
 import { ChartStyleDialog } from '@widgets/memo/memo-dialogs/chart-style-dialog.client'
 import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDialog } from '@widgets/memo/memo-dialogs/database-dialogs.client'
+import { FinishSprintDialog } from '@widgets/memo/memo-dialogs/finish-sprint-dialog.client'
+import { NewSprintDialog } from '@widgets/memo/memo-dialogs/new-sprint-dialog.client'
+import { PageIconDialog } from '@widgets/memo/memo-dialogs/page-icon-dialog.client'
+import { PageLayoutDialog } from '@widgets/memo/memo-dialogs/page-layout-dialog.client'
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
-import { ConnectDialog, ConnectMemoDialog } from '@widgets/memo/memo-dialogs/connection-dialogs.client'
+import { ConnectDialog, ConnectMemoDialog, MoveBlocksDialog } from '@widgets/memo/memo-dialogs/connection-dialogs.client'
 import { RemoveFileDialog, RenameFileDialog } from '@widgets/memo/memo-dialogs/file-dialogs.client'
 import { ViewColorsDialog } from '@widgets/memo/memo-dialogs/view-colors-dialog.client'
 import {
@@ -41,6 +45,7 @@ import {
     LockDialog,
     LockSettingsDialog,
     RemoveLockDialog,
+    RemoveLockedDialog,
     ResetLockDialog,
 } from '@widgets/memo/memo-dialogs/lock-dialogs.client'
 import { NotificationsDialog } from '@widgets/memo/memo-dialogs/notifications-dialog.client'
@@ -66,6 +71,7 @@ const MoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module
 const RemoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module.RemoveEventDialog))
 const StoredFileDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/stored-file-dialog.client')).StoredFileDialog)
 const BlogDraftDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/blog-draft-dialog.client')).BlogDraftDialog)
+const PresentDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/present-dialog.client')).PresentDialog)
 
 const getMoveTitleKey = (page: MemoPage) => {
     if (isDatabase(page)) return 'database.moveTitle' as const
@@ -77,7 +83,7 @@ type MemoDialogsProps = { dialog: MemoDialog | null; onDialogChange: (dialog: Me
 export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) => {
     const t = useTranslations('memo')
     const { pages, sources } = useMemoState()
-    const { createFolder, rename, move } = useMemoCommands()
+    const { createFolder, rename, moveMany } = useMemoCommands()
     const { open } = useOpenFolders()
     const getName = usePageName()
 
@@ -95,6 +101,7 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'notifications') return <NotificationsDialog onOpenChange={handleOpenChange} />
 
+    if (dialog.type === 'move-blocks') return <MoveBlocksDialog page={dialog.page} blockIds={dialog.blockIds} onOpenChange={handleOpenChange} />
     if (dialog.type === 'new-event') return <NewEventDialog day={dialog.day} page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'event') return <EventDialog event={dialog.event} onOpenChange={handleOpenChange} />
     if (dialog.type === 'move-event') return <MoveEventDialog event={dialog.event} changes={dialog.changes} onOpenChange={handleOpenChange} />
@@ -103,9 +110,12 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'connect') return <ConnectDialog page={dialog.page} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'stored-file') return <StoredFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
     if (dialog.type === 'blog-draft') return <BlogDraftDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'page-icon') return <PageIconDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'present') return <PresentDialog page={dialog.page} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'lock') return <LockDialog page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-lock') return <RemoveLockDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'remove-locked') return <RemoveLockedDialog chosen={dialog.pages} onOpenChange={handleOpenChange} />
     if (dialog.type === 'lock-settings') return <LockSettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'change-lock-password') return <ChangeLockPasswordDialog onOpenChange={handleOpenChange} />
     if (dialog.type === 'reset-lock') return <ResetLockDialog onOpenChange={handleOpenChange} />
@@ -115,7 +125,8 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'accept-invite') return <AcceptInviteDialog invite={dialog.invite} onOpenChange={handleOpenChange} />
     if (dialog.type === 'request-access') return <RequestAccessDialog pageId={dialog.pageId} onOpenChange={handleOpenChange} />
     if (dialog.type === 'leave-page') return <LeavePageDialog page={dialog.page} onOpenChange={handleOpenChange} />
-    if (dialog.type === 'move-into-shared') return <MoveIntoSharedDialog page={dialog.page} folder={dialog.folder} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'move-into-shared')
+        return <MoveIntoSharedDialog pages={dialog.pages} folder={dialog.folder} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'webhook') return <WebhookDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
     if (dialog.type === 'renew-webhook-secret') return <RenewWebhookSecretDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
@@ -183,31 +194,37 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
         )
     }
     if (dialog.type === 'row-links') return <RowLinksDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'page-layout')
+        return <PageLayoutDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'new-sprint')
+        return <NewSprintDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'finish-sprint')
+        return <FinishSprintDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
     if (dialog.type === 'import') return <ImportDialog onOpenChange={handleOpenChange} />
     if (dialog.type === 'export') return <ExportDialog root={dialog.root} onOpenChange={handleOpenChange} />
     if (dialog.type === 'import-csv') return <CsvDialog source={dialog.source} onOpenChange={handleOpenChange} />
     if (dialog.type === 'sources') return <SourcesDialog database={dialog.database} onOpenChange={handleOpenChange} />
 
-    if (dialog.type === 'move') {
-        const { page } = dialog
+    if (dialog.type === 'move' || dialog.type === 'move-many') {
+        const moved = dialog.type === 'move' ? [dialog.page] : dialog.pages
 
         return (
             <FolderPicker
                 open
-                title={t(getMoveTitleKey(page))}
-                description={getName(page)}
-                items={createMoveItems(pages, page, { rootName: t('foldersTop'), getName })}
+                title={t(dialog.type === 'move' ? getMoveTitleKey(dialog.page) : 'choice.moveTitle')}
+                description={dialog.type === 'move' ? getName(dialog.page) : t('choice.count', { count: moved.length })}
+                items={createMoveItems(pages, moved, { rootName: t('foldersTop'), getName })}
                 listLabel={t('folders')}
                 emptyLabel={t('moveEmpty')}
                 submitLabel={t('move')}
                 cancelLabel={t('cancel')}
                 onSubmit={async (folderId) => {
-                    const folder = findNewlyShared(pages, page, folderId)
-                    if (folder !== null) {
-                        onDialogChange({ type: 'move-into-shared', page, folder })
+                    const folder = moved.map((page) => findNewlyShared(pages, page, folderId)).find((found) => found !== null)
+                    if (folder !== undefined) {
+                        onDialogChange({ type: 'move-into-shared', pages: moved, folder })
                         return false
                     }
-                    move(page, folderId)
+                    moveMany(moved, folderId)
                     return true
                 }}
                 onOpenChange={handleOpenChange}

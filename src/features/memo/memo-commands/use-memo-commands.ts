@@ -3,7 +3,9 @@
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
-import type { MemoPage, MemoPageStyle } from '@entities/memo/page/page.schema'
+import type { PagePlacement } from '@entities/memo/page/page-placement'
+import { createPositionAfter } from '@entities/memo/page/page-position'
+import type { MemoCover, MemoIcon, MemoPage, MemoPageStyle } from '@entities/memo/page/page.schema'
 import { createLastFavoritePosition, createLastPosition, findNotesFolder } from '@entities/memo/page/page-tree'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 
@@ -53,6 +55,10 @@ export const useMemoCommands = () => {
     const changeStyle = ({ id: pageId, style }: MemoPage, changes: Partial<MemoPageStyle>) =>
         store.change({ type: 'page.update', pageId, changes: { style: { ...style, ...changes } } })
 
+    const changeIcon = ({ id: pageId }: MemoPage, icon: MemoIcon | null) => store.change({ type: 'page.update', pageId, changes: { icon } })
+
+    const changeCover = ({ id: pageId }: MemoPage, cover: MemoCover | null) => store.change({ type: 'page.update', pageId, changes: { cover } })
+
     const rename = ({ id: pageId }: MemoPage, title: string) => store.change({ type: 'page.update', pageId, changes: { title } })
 
     const togglePin = ({ id: pageId, isPinned }: MemoPage) => store.change({ type: 'page.update', pageId, changes: { isPinned: !isPinned } })
@@ -71,6 +77,30 @@ export const useMemoCommands = () => {
     const move = ({ id: pageId }: MemoPage, parentId: string | null) =>
         store.change({ type: 'page.move', pageId, parentId, position: createLastPosition(store.getState().pages, parentId) })
 
+    /** Puts pages at the end of a folder, in the order they are given in. */
+    const moveMany = (moved: readonly MemoPage[], parentId: string | null) => {
+        const positions = moved.reduce<readonly string[]>(
+            (made, _page, index) => [
+                ...made,
+                index === 0 ? createLastPosition(store.getState().pages, parentId) : createPositionAfter(made[index - 1] ?? null),
+            ],
+            [],
+        )
+        store.change(
+            ...moved.map(({ id: pageId }, index) => ({
+                type: 'page.move' as const,
+                pageId,
+                parentId,
+                position: positions[index] ?? createPositionAfter(null),
+            })),
+        )
+    }
+
+    const place = ({ page: { id: pageId }, parentId, position }: PagePlacement) => store.change({ type: 'page.move', pageId, parentId, position })
+
+    const pinMany = (chosen: readonly MemoPage[], isPinned: boolean) =>
+        store.change(...chosen.map(({ id: pageId }) => ({ type: 'page.update' as const, pageId, changes: { isPinned } })))
+
     const restore = ({ id: pageId }: MemoPage) => {
         store.change({ type: 'page.restore', pageId })
         toast.success(t('restored'))
@@ -81,6 +111,17 @@ export const useMemoCommands = () => {
         toast(t(getKindKey(page, 'deleted')), {
             duration: UNDO_DURATION_MS,
             action: { label: t('undo'), onClick: () => store.change({ type: 'page.restore', pageId: page.id }) },
+        })
+    }
+
+    const removeMany = (chosen: readonly MemoPage[]) => {
+        store.change(...chosen.map(({ id: pageId }) => ({ type: 'page.trash' as const, pageId })))
+        toast(t('choice.removed', { count: chosen.length }), {
+            duration: UNDO_DURATION_MS,
+            action: {
+                label: t('undo'),
+                onClick: () => store.change(...chosen.map(({ id: pageId }) => ({ type: 'page.restore' as const, pageId }))),
+            },
         })
     }
 
@@ -107,11 +148,17 @@ export const useMemoCommands = () => {
         createSmartFolder,
         changeSmartFolder,
         changeStyle,
+        changeIcon,
+        changeCover,
         rename,
         togglePin,
         toggleFavorite,
         move,
+        moveMany,
+        place,
+        pinMany,
         remove,
+        removeMany,
         restore,
     }
 }

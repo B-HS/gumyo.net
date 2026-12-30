@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
+import { canLeavePlace } from '@entities/memo/access/page-rights'
 import { receivedInvitesQueryOptions } from '@entities/memo/access/access.query'
 import { hasTasks, listTasks } from '@entities/memo/database/task-list'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
@@ -32,6 +33,7 @@ import {
     groupPlacesByParent,
     groupReceivedPlaces,
     isDatabase,
+    isNotesFolder,
     listSmartFolders,
     type MemoFolderRow,
 } from '@entities/memo/page/page-tree'
@@ -46,6 +48,7 @@ import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { NavGroup } from '@features/memo/nav-group/nav-group'
+import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { useUnreadCount } from '@features/memo/notification/use-unread-count'
 import { useSmartCounts } from '@features/memo/smart-folder/use-smart-counts'
 import { ASK_PATH } from '@shared/memo/constants/site'
@@ -108,7 +111,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                     key={folder.id}
                     href={getPageHref(folder)}
                     label={getName(folder)}
-                    icon={isDatabase(folder) ? <Table2 /> : <Folder />}
+                    icon={<PageIcon icon={folder.icon} fallback={isDatabase(folder) ? Table2 : Folder} className='size-4' />}
                     isActive={folder.id === databaseId || (databaseId === null && isActive({ type: 'folder', folderId: folder.id }))}
                     linkComponent={MemoLink}
                 />
@@ -124,6 +127,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                 renderMenu={(place, row) => (
                     <ActionContextMenu actions={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
                 )}
+                canMove={(place) => !isNotesFolder(place) && canLeavePlace(pages, place)}
                 onToggle={toggle}
             />
         )
@@ -189,7 +193,13 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
             {favorites.length > 0 ? (
                 <NavGroup label={t('favorites')} isLabelHidden={isCollapsed}>
                     {favorites.map((page) => (
-                        <SidebarNavLink key={page.id} href={getPageHref(page)} label={getName(page)} icon={<Star />} linkComponent={MemoLink} />
+                        <SidebarNavLink
+                            key={page.id}
+                            href={getPageHref(page)}
+                            label={getName(page)}
+                            icon={<PageIcon icon={page.icon} fallback={Star} className='size-4' />}
+                            linkComponent={MemoLink}
+                        />
                     ))}
                 </NavGroup>
             ) : null}
@@ -219,7 +229,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                                 <SidebarNavLink
                                     href={getPageHref(folder)}
                                     label={getName(folder)}
-                                    icon={<SlidersHorizontal />}
+                                    icon={<PageIcon icon={folder.icon} fallback={SlidersHorizontal} className='size-4' />}
                                     trailing={smartCounts[index]}
                                     isActive={isActive({ type: 'folder', folderId: folder.id })}
                                     linkComponent={MemoLink}

@@ -64,14 +64,14 @@ export const useRowCommands = () => {
     const changeCell = (page: MemoPage, property: MemoProperty, value: MemoValue | null) =>
         store.change(...createOperations([{ page, property, value }]))
 
-    /** Changes several cells, and offers to take that back, because it is easy to hit more than was meant. */
-    const changeCells = (changes: readonly CellChange[]) => {
+    /** Changes several cells, and offers to take that back, because it is easy to hit more than was meant. `message` says what that comes to. */
+    const changeCells = (changes: readonly CellChange[], message?: string) => {
         const real = changes.filter(({ page, property, value }) => JSON.stringify(readRowValue(page, property)) !== JSON.stringify(value))
         if (real.length === 0) return
         store.change(...createOperations(real))
-        if (real.length === 1) return
+        if (real.length === 1 && message === undefined) return
         const former = real.map(({ page, property }) => ({ page, property, value: readRowValue(page, property) }))
-        toast(t('database.cellsChanged', { count: real.length }), {
+        toast(message ?? t('database.cellsChanged', { count: real.length }), {
             duration: UNDO_DURATION_MS,
             action: { label: t('undo'), onClick: () => store.change(...createOperations(former)) },
         })

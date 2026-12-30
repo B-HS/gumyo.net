@@ -15,7 +15,7 @@ type SlashMenuProps = { editor: Editor; keyHandlerRef: RefObject<KeyHandler | nu
 const COMMANDS = [...BLOCK_COMMANDS, ...INSERT_COMMANDS.map((command) => ({ ...command, group: 'insert' as const, mark: '' }))]
 
 /** These belong to the memo itself, and not to a part of it that other memos show. */
-const WHOLE_BODY_COMMANDS: readonly string[] = [SYNCED_BLOCK, 'database', 'button']
+const WHOLE_BODY_COMMANDS: readonly string[] = [SYNCED_BLOCK, 'database', 'button', 'childPage']
 
 /** The blocks to choose from after a slash. */
 export const SlashMenu: FC<SlashMenuProps> = ({ editor, keyHandlerRef, onInsertRequest }) => {

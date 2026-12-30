@@ -10,12 +10,10 @@ import { createBlockAttributes, readBodyColor } from '@entities/memo/body/body-s
 import { unwrapAt } from '@features/memo/body-layout/wrap-block'
 import { ColorRow } from '@features/memo/body-style/color-row'
 import { RichTextPopoverField } from '@features/rich-text/rich-text-popover-field'
+import { readFirstLetter } from '@shared/lib/read-first-letter'
 
 const ICON_CLASS = 'memo-callout-icon'
 const ICON_MAX_LENGTH = 16
-
-/** The first thing that a reader sees as one letter, however many code points an emoji has. */
-const readFirstLetter = (text: string) => [...new Intl.Segmenter().segment(text.trim())][0]?.segment ?? null
 
 /** Text that stands out in a box with an icon. */
 export const CalloutBlock: FC<NodeViewProps> = ({ node, editor, getPos, updateAttributes }) => {

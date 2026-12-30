@@ -404,7 +404,7 @@ describe('스마트 폴더', () => {
         await press(screen.getByRole('option', { name: '이 조건을 스마트 폴더로 저장' }))
 
         const name = await screen.findByRole('textbox', { name: '이름' })
-        expect(screen.getByRole('status').textContent).toBe('맞는 메모 2개')
+        expect(within(screen.getByRole('dialog')).getByRole('status').textContent).toBe('맞는 메모 2개')
         await act(async () => fireEvent.change(name, { target: { value: '일' } }))
         await save()
 

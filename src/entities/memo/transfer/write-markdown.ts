@@ -1,4 +1,5 @@
 import { type BodyMark, type BodyNode, readTextAttribute, TEXT_NODE } from '@entities/memo/transfer/body-node'
+import { FILE_PATH } from '@shared/memo/constants/site'
 
 type MarkdownOptions = {
     /** What a link to another memo says. */
@@ -6,7 +7,7 @@ type MarkdownOptions = {
 }
 
 export const PAGE_ADDRESS = '/app/p/'
-export const FILE_ADDRESS = '/app/f/'
+export const FILE_ADDRESS = FILE_PATH
 
 const UNKNOWN_PAGE = '페이지'
 const MIN_FENCE = 3
@@ -187,6 +188,13 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
         return `${isPicture ? '!' : ''}[${escapeMarkdown(label)}](${writeAddress(address)})`
     }
 
+    const writeMap = (node: BodyNode) => {
+        const { latitude, longitude } = node.attrs ?? {}
+        if (typeof latitude !== 'number' || typeof longitude !== 'number') return ''
+        const position = `${latitude},${longitude}`
+        return `[${escapeMarkdown(readTextAttribute(node, 'name') || position)}](geo:${position})`
+    }
+
     const writeTagged = (node: BodyNode) => {
         const tag = BLOCK_TAG.get(node.type) ?? ''
         const { title, width } = node.attrs ?? {}
@@ -253,6 +261,8 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
             case 'bookmark':
             case 'embed':
                 return writeMedia(node)
+            case 'map':
+                return writeMap(node)
             case 'syncedBlock':
                 return content.length === 0 ? writePageLink(node) : writeTagged(node)
             case 'columnList':

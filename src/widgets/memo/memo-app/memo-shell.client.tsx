@@ -13,6 +13,8 @@ import type { SessionUser } from '@entities/auth/session.schema'
 import { useReloadOnViewerChange } from '@entities/auth/use-reload-on-viewer-change'
 import type { AskSource } from '@entities/memo/ask/ask.schema'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
+import { findNewlyShared } from '@entities/memo/access/page-rights'
+import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isDatabase } from '@entities/memo/page/page-tree'
 import { AppShell } from '@features/app-shell/app-shell'
 import type { QuotedPart } from '@features/memo/ask/quoted-part'
@@ -24,6 +26,8 @@ import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
+import { PageDragArea } from '@features/memo/page-drag/page-drag-area'
+import { useNotedVisits } from '@features/memo/memo-store/use-page-state'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { useImportNews } from '@features/memo/transfer/use-import-news'
 import { useNotificationNews } from '@features/memo/notification/use-notification-news'
@@ -56,7 +60,7 @@ import { AiSettingsPane } from '@widgets/memo/ask-pane/ai-settings-pane.client'
 import { AskPane } from '@widgets/memo/ask-pane/ask-pane.client'
 import { AsksPane } from '@widgets/memo/ask-pane/asks-pane.client'
 import { SideAsk } from '@widgets/memo/ask-pane/side-ask.client'
-import { BodyPane } from '@widgets/memo/body-pane/body-pane.client'
+import { BodyPane, type PageTalk } from '@widgets/memo/body-pane/body-pane.client'
 import { PeopleProvider } from '@features/memo/people/people-context'
 import { DatabasePane } from '@widgets/memo/database-pane/database-pane.client'
 import { AgendaPane } from '@widgets/memo/calendar-pane/agenda-pane.client'
@@ -111,7 +115,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const isNarrow = useMediaQuery(NARROW_MEDIA_QUERY)
     const hasSidePane = useMediaQuery(SIDE_PANE_MEDIA_QUERY)
     const { pages, connection, waitingCount } = useMemoState()
-    const { createMemo } = useMemoCommands()
+    const { createMemo, moveMany, place } = useMemoCommands()
     const getName = usePageName()
     const getTagsTitle = useTagsTitle()
 
@@ -141,14 +145,14 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const isEvent = calendar?.event != null
     const isBody = database !== null || route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
     const isList = route.type !== 'home' && !isBody
-    const talkedPage = database === null ? page : undefined
+    const talkedPage = database === null ? page : row
     const linkedThreadId = isHydrated ? getOpenedThreadId(searchParams) : null
-    const talkAddress = `${pageId}:${linkedThreadId}`
+    const talkAddress = `${talkedPage?.id}:${linkedThreadId}`
     const isTalkHere = talkState.address === talkAddress
     const isTalkOpen = talkedPage !== undefined && (isTalkHere || linkedThreadId === null ? talkState.isOpen : true)
     const activeThreadId = isTalkHere ? talkState.threadId : linkedThreadId
     const threadDraft = isTalkHere ? talkState.draft : null
-    const isAskOpen = sideAskId !== null && talkedPage !== undefined && !isTalkOpen
+    const isAskOpen = sideAskId !== null && database === null && page !== undefined && !isTalkOpen
     const isSideOpen = isAskOpen || isTalkOpen
     const history = route.type === 'page' ? route.history : null
     /** The history takes the place of the list. What is in the trash has to come back first. */
@@ -181,6 +185,12 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     }
 
     const handleCreate = () => openHref(createPageHref(createMemo(null), { type: 'all' }))
+
+    const handleFolderDrop = (moved: readonly MemoPage[], folder: MemoPage) => {
+        const shared = moved.map((dropped) => findNewlyShared(pages, dropped, folder.id)).find((found) => found !== null)
+        if (shared === undefined) moveMany(moved, folder.id)
+        else setDialog({ type: 'move-into-shared', pages: moved, folder: shared })
+    }
 
     const changeTalk = (changes: Partial<Omit<TalkState, 'address'>>) =>
         setTalkState({ address: talkAddress, isOpen: isTalkOpen, threadId: activeThreadId, draft: threadDraft, ...changes })
@@ -224,6 +234,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         },
     ])
     const threads = useOpenThreads(talkedPage)
+    useNotedVisits(talkedPage)
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
@@ -237,6 +248,17 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     useEffect(() => {
         document.title = documentTitle
     }, [documentTitle])
+
+    const talk: PageTalk = {
+        threads,
+        activeId: isTalkOpen ? activeThreadId : null,
+        draft: isTalkOpen ? threadDraft : null,
+        isOpen: isTalkOpen,
+        onToggle: () => changeTalk({ isOpen: !isTalkOpen, threadId: null, draft: null }),
+        onOpen: (threadId) => changeTalk({ isOpen: true, threadId, draft: null }),
+        onStart: (draft) => changeTalk({ isOpen: true, threadId: null, draft }),
+        onEditorChange: setBodyEditor,
+    }
 
     const renderListColumn = () => {
         if (route.type === 'webhooks') return <WebhooksPane selectedId={webhookId} onDialogOpen={setDialog} />
@@ -274,13 +296,19 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                 <>
                     {row === undefined || isRowBeside ? (
                         <PeopleProvider key={database.id} page={database}>
-                            <DatabasePane database={database} viewId={viewId} rowId={row?.id ?? null} onDialogOpen={setDialog} />
+                            <div className={cn('flex min-w-0 flex-1 md:min-h-0', isTalkOpen && 'max-2xl:hidden')}>
+                                <DatabasePane database={database} viewId={viewId} rowId={row?.id ?? null} onDialogOpen={setDialog} />
+                            </div>
                         </PeopleProvider>
                     ) : null}
                     {row === undefined ? null : (
                         <div
                             data-slot='row-column'
-                            className={cn('flex min-w-0 flex-1 md:min-h-0', isRowBeside && 'max-w-xl border-s border-border')}>
+                            className={cn(
+                                'flex min-w-0 flex-1 md:min-h-0',
+                                isRowBeside && 'max-w-xl border-s border-border',
+                                isTalkOpen && 'max-2xl:max-w-none max-2xl:border-s-0',
+                            )}>
                             <BodyPane
                                 key={row.id}
                                 view={view}
@@ -288,7 +316,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                                 openedFileId={null}
                                 quotedPart={null}
                                 rowPlace={{ databaseHref: createDatabaseHref(database.id, viewId), isBeside: isRowBeside }}
-                                talk={null}
+                                talk={talk}
                                 isAsking={false}
                                 onAskToggle={() => void openHref(ASK_PATH)}
                                 onDialogOpen={setDialog}
@@ -305,16 +333,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     openedFileId={openedFileId}
                     quotedPart={quotedPart}
                     rowPlace={rowDatabaseId === null ? null : { databaseHref: createDatabaseHref(rowDatabaseId), isBeside: false }}
-                    talk={{
-                        threads,
-                        activeId: isTalkOpen ? activeThreadId : null,
-                        draft: isTalkOpen ? threadDraft : null,
-                        isOpen: isTalkOpen,
-                        onToggle: () => changeTalk({ isOpen: !isTalkOpen, threadId: null, draft: null }),
-                        onOpen: (threadId) => changeTalk({ isOpen: true, threadId, draft: null }),
-                        onStart: (draft) => changeTalk({ isOpen: true, threadId: null, draft }),
-                        onEditorChange: setBodyEditor,
-                    }}
+                    talk={talk}
                     isAsking={isAskOpen}
                     onAskToggle={toggleSideAsk}
                     onDialogOpen={setDialog}
@@ -324,97 +343,102 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     }
 
     return (
-        <AppShell
-            brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
-            nav={
-                <MemoNav
-                    view={route.type === 'webhooks' || isAskScreen ? null : view}
-                    databaseId={database?.id ?? rowDatabaseId}
-                    isAsking={isAskScreen}
-                    onDialogOpen={setDialog}
-                />
-            }
-            footer={<MemoFooter user={user} onDialogOpen={setDialog} />}
-            labels={{
-                navigation: t('menuLabel'),
-                description: t('menuDescription'),
-                open: t('menuOpen'),
-                close: t('menuClose'),
-                expand: t('menuExpand'),
-                collapse: t('menuCollapse'),
-            }}
-            cookieName={SIDEBAR_COOKIE_NAME}
-            defaultCollapsed={defaultCollapsed}
-            isTight={isTight || (isSideOpen && isNarrow)}>
-            <div className='flex min-w-0 flex-1 md:min-h-0'>
-                <section
-                    aria-label={t('folders')}
-                    data-slot='folder-screen'
-                    className={cn('min-w-0 flex-1 flex-col bg-sidebar text-sidebar-foreground md:hidden', route.type === 'home' ? 'flex' : 'hidden')}>
-                    <PageBar title={SITE_NAME} isSticky />
-                    <MemoNav view={null} databaseId={null} isAsking={false} onDialogOpen={setDialog} />
-                    <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
-                        <MemoFooter user={user} onDialogOpen={setDialog} />
-                        <BarButton
-                            tone='primary'
-                            line='none'
-                            label={t('createMemo')}
-                            icon={<SquarePen />}
-                            className='min-w-28'
-                            onClick={handleCreate}
-                        />
-                    </div>
-                </section>
-                <div
-                    data-slot='list-column'
-                    className={cn(
-                        'min-w-0 flex-1 border-border md:min-h-0 print:hidden min-[53rem]:flex min-[53rem]:w-context-panel min-[53rem]:flex-none min-[53rem]:border-e',
-                        isList && 'flex',
-                        calendar !== null && !isEvent && 'md:max-[53rem]:hidden',
-                        route.type === 'home' && 'hidden md:flex',
-                        isBody && (isHistoryList ? 'flex' : 'hidden'),
-                        isSideOpen && 'min-[53rem]:max-xl:hidden',
-                        (database !== null || (rowDatabaseId !== null && historyPage === null)) && 'min-[53rem]:hidden',
-                    )}>
-                    {renderListColumn()}
-                </div>
-                <div
-                    data-slot='body-column'
-                    className={cn(
-                        'min-w-0 flex-1 md:min-h-0 min-[53rem]:flex',
-                        isBody && !isHistoryList ? 'flex' : 'hidden',
-                        calendar !== null && !isEvent && 'md:flex',
-                    )}>
-                    {renderBodyColumn()}
-                </div>
-                {isTalkOpen ? (
-                    <CommentsPane
-                        key={talkedPage.id}
-                        page={talkedPage}
-                        editor={bodyEditor}
-                        activeId={activeThreadId}
-                        draft={threadDraft}
-                        onActiveChange={(threadId) => changeTalk({ threadId, draft: null })}
-                        onDraftEnd={() => changeTalk({ draft: null })}
-                        onClose={() => changeTalk({ isOpen: false, threadId: null, draft: null })}
-                    />
-                ) : null}
-                {isAskOpen ? (
-                    <SideAsk
-                        askId={sideAskId}
-                        page={talkedPage}
-                        onRenew={() => setSideAskId(crypto.randomUUID())}
-                        onClose={() => setSideAskId(null)}
-                        onSourceOpen={(source) => handleSourceOpen(sideAskId, source)}
+        <PageDragArea onFolderDrop={handleFolderDrop} onPlace={place}>
+            <AppShell
+                brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
+                nav={
+                    <MemoNav
+                        view={route.type === 'webhooks' || isAskScreen ? null : view}
+                        databaseId={database?.id ?? rowDatabaseId}
+                        isAsking={isAskScreen}
                         onDialogOpen={setDialog}
                     />
-                ) : null}
-            </div>
-            <MemoDialogs
-                dialog={dialog ?? (sharedNote === null ? null : { type: 'quick-note', note: sharedNote })}
-                onDialogChange={handleDialogChange}
-            />
-            {isInvite ? <AcceptLinkDialog token={readInviteToken()} onOpenChange={handleInviteLeave} /> : null}
-        </AppShell>
+                }
+                footer={<MemoFooter user={user} onDialogOpen={setDialog} />}
+                labels={{
+                    navigation: t('menuLabel'),
+                    description: t('menuDescription'),
+                    open: t('menuOpen'),
+                    close: t('menuClose'),
+                    expand: t('menuExpand'),
+                    collapse: t('menuCollapse'),
+                }}
+                cookieName={SIDEBAR_COOKIE_NAME}
+                defaultCollapsed={defaultCollapsed}
+                isTight={isTight || (isSideOpen && isNarrow)}>
+                <div className='flex min-w-0 flex-1 md:min-h-0'>
+                    <section
+                        aria-label={t('folders')}
+                        data-slot='folder-screen'
+                        className={cn(
+                            'min-w-0 flex-1 flex-col bg-sidebar text-sidebar-foreground md:hidden',
+                            route.type === 'home' ? 'flex' : 'hidden',
+                        )}>
+                        <PageBar title={SITE_NAME} isSticky />
+                        <MemoNav view={null} databaseId={null} isAsking={false} onDialogOpen={setDialog} />
+                        <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
+                            <MemoFooter user={user} onDialogOpen={setDialog} />
+                            <BarButton
+                                tone='primary'
+                                line='none'
+                                label={t('createMemo')}
+                                icon={<SquarePen />}
+                                className='min-w-28'
+                                onClick={handleCreate}
+                            />
+                        </div>
+                    </section>
+                    <div
+                        data-slot='list-column'
+                        className={cn(
+                            'min-w-0 flex-1 border-border md:min-h-0 print:hidden min-[53rem]:flex min-[53rem]:w-context-panel min-[53rem]:flex-none min-[53rem]:border-e',
+                            isList && 'flex',
+                            calendar !== null && !isEvent && 'md:max-[53rem]:hidden',
+                            route.type === 'home' && 'hidden md:flex',
+                            isBody && (isHistoryList ? 'flex' : 'hidden'),
+                            isSideOpen && 'min-[53rem]:max-xl:hidden',
+                            (database !== null || (rowDatabaseId !== null && historyPage === null)) && 'min-[53rem]:hidden',
+                        )}>
+                        {renderListColumn()}
+                    </div>
+                    <div
+                        data-slot='body-column'
+                        className={cn(
+                            'min-w-0 flex-1 md:min-h-0 min-[53rem]:flex',
+                            isBody && !isHistoryList ? 'flex' : 'hidden',
+                            calendar !== null && !isEvent && 'md:flex',
+                        )}>
+                        {renderBodyColumn()}
+                    </div>
+                    {isTalkOpen ? (
+                        <CommentsPane
+                            key={talkedPage.id}
+                            page={talkedPage}
+                            editor={bodyEditor}
+                            activeId={activeThreadId}
+                            draft={threadDraft}
+                            onActiveChange={(threadId) => changeTalk({ threadId, draft: null })}
+                            onDraftEnd={() => changeTalk({ draft: null })}
+                            onClose={() => changeTalk({ isOpen: false, threadId: null, draft: null })}
+                        />
+                    ) : null}
+                    {isAskOpen ? (
+                        <SideAsk
+                            askId={sideAskId}
+                            page={page}
+                            onRenew={() => setSideAskId(crypto.randomUUID())}
+                            onClose={() => setSideAskId(null)}
+                            onSourceOpen={(source) => handleSourceOpen(sideAskId, source)}
+                            onDialogOpen={setDialog}
+                        />
+                    ) : null}
+                </div>
+                <MemoDialogs
+                    dialog={dialog ?? (sharedNote === null ? null : { type: 'quick-note', note: sharedNote })}
+                    onDialogChange={handleDialogChange}
+                />
+                {isInvite ? <AcceptLinkDialog token={readInviteToken()} onOpenChange={handleInviteLeave} /> : null}
+            </AppShell>
+        </PageDragArea>
     )
 }

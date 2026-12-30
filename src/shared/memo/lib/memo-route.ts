@@ -220,6 +220,10 @@ export const createThreadHref = (pageId: string, view: MemoListView, threadId: s
 
 export const getOpenedThreadId = (search: MemoSearch) => parseId(search.get(THREAD_PARAM))
 
+/** A block of a memo. The hub reads the block from this very form of the address, so nothing else may stand in it. */
+export const createBlockHref = (pageId: string, blockId: string | null) =>
+    `${APP_PATH}/${PAGE_SEGMENT}/${pageId}${blockId === null ? '' : `#${blockId}`}`
+
 export const getOpenedFileId = (search: MemoSearch) => parseId(search.get(FILE_PARAM))
 
 /** The list of the memos with one tag. */

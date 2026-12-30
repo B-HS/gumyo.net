@@ -19,6 +19,7 @@ export type BodyViews = BodyViewLabels & {
     callout: NodeViewRenderer
     tabs: NodeViewRenderer
     page: NodeViewRenderer
+    code: NodeViewRenderer
 }
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
@@ -45,7 +46,7 @@ const createButton = (path: string, className: string) => {
     return button
 }
 
-const STYLE_ATTRIBUTES = ['data-ink', 'data-paint', 'data-align'] as const
+const STYLE_ATTRIBUTES = ['data-ink', 'data-paint', 'data-align', 'dir'] as const
 
 const setBlockAttributes = (element: HTMLElement, { attrs }: BodyNode) => {
     if (typeof attrs.id === 'string') element.dataset.blockId = attrs.id
@@ -137,7 +138,7 @@ const createHeadingView =
 /** Puts the parts of the editor that can be pressed onto the plain schema. */
 export const addBodyViews = (
     extensions: readonly AnyExtension[],
-    { card, cardNames, inline, inlineNames, synced, callout, tabs, page, ...labels }: BodyViews,
+    { card, cardNames, inline, inlineNames, synced, callout, tabs, page, code, ...labels }: BodyViews,
 ): AnyExtension[] => {
     const addView = (extension: AnyExtension) => {
         if (!(extension instanceof Node)) return extension
@@ -151,6 +152,8 @@ export const addBodyViews = (
             case 'childPage':
             case 'pageLink':
                 return extension.extend({ addNodeView: () => page })
+            case 'codeBlock':
+                return extension.extend({ addNodeView: () => code })
             case 'callout':
                 return extension.extend({ addNodeView: () => callout })
             case 'tabList':

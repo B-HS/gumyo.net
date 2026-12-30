@@ -116,9 +116,9 @@ export const LeavePageDialog: FC<AccessDialogProps & { page: MemoPage }> = ({ pa
 }
 
 /** Says who will see a page before it goes into a folder that others see. */
-export const MoveIntoSharedDialog: FC<AccessDialogProps & { page: MemoPage; folder: MemoPage }> = ({ page, folder, onOpenChange }) => {
+export const MoveIntoSharedDialog: FC<AccessDialogProps & { pages: readonly MemoPage[]; folder: MemoPage }> = ({ pages, folder, onOpenChange }) => {
     const t = useTranslations('memo')
-    const { move } = useMemoCommands()
+    const { moveMany } = useMemoCommands()
     const getName = usePageName()
     const { data, isPending } = useQuery(accessQueryOptions(folder.id))
 
@@ -140,7 +140,7 @@ export const MoveIntoSharedDialog: FC<AccessDialogProps & { page: MemoPage; fold
             cancelLabel={t('cancel')}
             confirmLabel={t('move')}
             isConfirmDisabled={isPending}
-            onConfirm={() => move(page, folder.id)}
+            onConfirm={() => moveMany(pages, folder.id)}
             onOpenChange={onOpenChange}
         />
     )

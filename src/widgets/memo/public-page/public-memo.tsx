@@ -1,12 +1,17 @@
 import { ChevronRight, FileText } from 'lucide-react'
 import { createTranslator } from 'next-intl'
 import type { FC } from 'react'
+import { cn } from '@sharpening/core/lib/cn'
 import type { PublicPage } from '@entities/memo/publication/public-page.schema'
+import { PageIcon } from '@features/memo/page-icon/page-icon'
+import { CoverColor, CoverPicture } from '@features/memo/page-look/cover-frame'
+import { PaperFrame } from '@features/memo/page-look/paper-frame'
+import { getTextScale } from '@features/memo/page-look/text-scale'
 import { listHeadings } from '@features/memo/public-body/list-headings'
 import { PublicBody, PublicContents } from '@features/memo/public-body/public-body'
 import { MEMO_CATALOGS } from '@shared/memo/i18n/catalogs'
 import { getMemoLocale } from '@shared/memo/i18n/get-memo-locale'
-import { createPublicHref } from '@shared/memo/lib/public-address'
+import { createPublicFileUrl, createPublicHref } from '@shared/memo/lib/public-address'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Timestamp } from '@shared/ui/timestamp'
 import { PublicDatabase } from '@widgets/memo/public-page/public-database.client'
@@ -25,7 +30,7 @@ type PublicMemoProps = {
 
 /** A published memo, database or row as visitors see it. */
 export const PublicMemo: FC<PublicMemoProps> = async ({ page, isEmbedded = false }) => {
-    const { site, id, kind, title, content, views, sources, row, path, children, updatedAt } = page
+    const { site, id, kind, title, icon, cover, style, content, views, sources, row, path, children, updatedAt } = page
     const locale = await getMemoLocale()
     const t = createTranslator({ locale, messages: MEMO_CATALOGS[locale], namespace: 'memo' })
 
@@ -51,8 +56,17 @@ export const PublicMemo: FC<PublicMemoProps> = async ({ page, isEmbedded = false
         return shown.length === 0 ? null : <PublicDatabase slug={site.slug} views={shown} all={views} sources={sources} isInText />
     }
 
+    const isWide = style?.isWide === true
+
+    const renderCover = () => {
+        if (cover === null || cover.type === 'url') return null
+        if (cover.type === 'color') return <CoverColor color={cover.color} />
+        return <CoverPicture source={createPublicFileUrl(site.slug, cover.fileId)} offset={cover.offset} />
+    }
+
     const renderHead = () => (
         <header className='flex flex-col gap-2'>
+            <PageIcon icon={icon} className='size-9' />
             <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{name}</h1>
             <p className='flex items-center gap-1.5 text-2xs leading-normal text-muted-foreground'>
                 {t('lastEdited')}
@@ -82,6 +96,7 @@ export const PublicMemo: FC<PublicMemoProps> = async ({ page, isEmbedded = false
 
     const renderDatabase = () => (
         <div className='flex min-w-0 flex-1 flex-col'>
+            {renderCover()}
             <div className='px-4 pt-6 pb-4 md:px-8 md:pt-8'>{renderHead()}</div>
             <PublicDatabase slug={site.slug} views={views.filter(({ blockId }) => blockId === null)} all={views} sources={sources} />
             {children.length === 0 ? null : <div className='w-full max-w-3xl px-4 pb-6 md:px-8'>{renderChildren()}</div>}
@@ -89,28 +104,31 @@ export const PublicMemo: FC<PublicMemoProps> = async ({ page, isEmbedded = false
     )
 
     const renderText = () => (
-        <div className='mx-auto flex w-full max-w-5xl flex-1 justify-center gap-8 px-4 py-6 md:px-8 md:py-10'>
-            <article className='flex w-full max-w-3xl min-w-0 flex-col gap-4'>
-                {renderHead()}
-                {row == null || sources[0] === undefined ? null : <PublicRowProperties slug={site.slug} row={row} source={sources[0]} />}
+        <PaperFrame style={style} scale={getTextScale({ isSmall: style?.isSmall === true })}>
+            {renderCover()}
+            <div className={cn('mx-auto flex w-full flex-1 justify-center gap-8 px-4 py-6 md:px-8 md:py-10', !isWide && 'max-w-5xl')}>
+                <article className={cn('flex w-full min-w-0 flex-col gap-4', !isWide && 'max-w-3xl')}>
+                    {renderHead()}
+                    {row == null || sources[0] === undefined ? null : <PublicRowProperties slug={site.slug} row={row} source={sources[0]} />}
+                    {hasContents ? (
+                        <details className='memo-details border border-border bg-card px-3 py-1.5 text-xs leading-6 lg:hidden print:hidden'>
+                            <summary>
+                                <ChevronRight aria-hidden='true' />
+                                {t('publicContents')}
+                            </summary>
+                            <PublicContents headings={headings} label={t('publicContents')} />
+                        </details>
+                    ) : null}
+                    <PublicBody nodes={content} slug={site.slug} headings={headings} labels={labels} renderViews={renderViews} />
+                    {renderChildren()}
+                </article>
                 {hasContents ? (
-                    <details className='memo-details border border-border bg-card px-3 py-1.5 text-xs leading-6 lg:hidden print:hidden'>
-                        <summary>
-                            <ChevronRight aria-hidden='true' />
-                            {t('publicContents')}
-                        </summary>
+                    <aside className='sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-52 shrink-0 self-start overflow-y-auto border-s border-border ps-4 lg:block print:hidden'>
                         <PublicContents headings={headings} label={t('publicContents')} />
-                    </details>
+                    </aside>
                 ) : null}
-                <PublicBody nodes={content} slug={site.slug} headings={headings} labels={labels} renderViews={renderViews} />
-                {renderChildren()}
-            </article>
-            {hasContents ? (
-                <aside className='sticky top-20 hidden max-h-[calc(100dvh-6rem)] w-52 shrink-0 self-start overflow-y-auto border-s border-border ps-4 lg:block print:hidden'>
-                    <PublicContents headings={headings} label={t('publicContents')} />
-                </aside>
-            ) : null}
-        </div>
+            </div>
+        </PaperFrame>
     )
 
     const visitedId = id === site.rootId ? null : id
