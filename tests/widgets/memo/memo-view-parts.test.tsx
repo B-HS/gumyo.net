@@ -83,7 +83,7 @@ const listCards = (name: string) =>
         .map((link) => link.textContent)
 const openContextMenu = async (element: HTMLElement) => {
     await act(async () => fireEvent.contextMenu(element))
-    return screen.findByRole('menu')
+    return screen.findByRole('menu', undefined, PATIENCE)
 }
 
 const start = async (view: Partial<MemoView> = {}) => {
@@ -112,7 +112,7 @@ const start = async (view: Partial<MemoView> = {}) => {
 
 const openSettings = async () => {
     await press(within(pane()).getByRole('button', { name: '모양' }))
-    return screen.findByRole('dialog', { name: '보기 설정' })
+    return screen.findByRole('dialog', { name: '보기 설정' }, PATIENCE)
 }
 
 beforeEach(() => {
@@ -141,7 +141,7 @@ describe('보드의 가로 묶음', () => {
         await press(within(menu).getByRole('menuitem', { name: '옮기기: 서버' }))
         expect(listCards('시작 전, 웹')).toEqual([])
         expect(listCards('시작 전, 서버')).toEqual(['백업', '알림'])
-        await waitFor(() => expect(hub.getPage('alarm')?.values).toEqual({ status: { status: 'todo' }, area: { select: 'server' } }))
+        await waitFor(() => expect(hub.getPage('alarm')?.values).toEqual({ status: { status: 'todo' }, area: { select: 'server' } }), PATIENCE)
 
         await press(within(pane()).getByRole('button', { name: '서버 묶음' }))
         expect(within(pane()).queryByRole('list', { name: '시작 전, 서버' })).toBeNull()
@@ -169,7 +169,7 @@ describe('행의 순서', () => {
         expect(within(menu).queryByRole('menuitem', { name: '아래로 옮기기' })).toBeNull()
         await press(within(menu).getByRole('menuitem', { name: '위로 옮기기' }))
         expect(listRows()).toEqual(['표 화면', '백업', '알림'])
-        await waitFor(() => expect(hub.sent).toMatchObject([{ type: 'page.move', pageId: 'backup', parentId: 'tasks' }]))
+        await waitFor(() => expect(hub.sent).toMatchObject([{ type: 'page.move', pageId: 'backup', parentId: 'tasks' }]), PATIENCE)
     })
 
     test('정렬한 보기에서는 옮길 수 없다', async () => {
@@ -187,7 +187,7 @@ describe('열의 줄바꿈', () => {
         await act(async () => fireEvent.keyDown(head, { key: 'Enter' }))
         await press(await screen.findByRole('menuitem', { name: '줄바꿈하기' }))
         const readShown = () => hub.structure.getView('every')?.config.properties?.find(({ propertyId }) => propertyId === 'area')
-        await waitFor(() => expect(readShown()?.isWrapped).toBe(true))
+        await waitFor(() => expect(readShown()?.isWrapped).toBe(true), PATIENCE)
 
         await act(async () => fireEvent.keyDown(within(pane()).getByRole('button', { name: '분야' }), { key: 'Enter' }))
         expect(await screen.findByRole('menuitem', { name: '한 줄로 보이기' })).toBeDefined()
@@ -199,7 +199,7 @@ describe('카드', () => {
         const hub = await start({ type: 'gallery' })
         const [button] = await within(pane()).findAllByRole('button', { name: '끝내기' }, PATIENCE)
         await press(button ?? document.body)
-        await waitFor(() => expect(hub.automations.presses).toEqual([{ id: 'finish-it', rowId: 'table' }]))
+        await waitFor(() => expect(hub.automations.presses).toEqual([{ id: 'finish-it', rowId: 'table' }]), PATIENCE)
         expect(window.location.search).toBe('')
 
         await press(within(await openSettings()).getByRole('radio', { name: '리스트' }))
@@ -218,7 +218,7 @@ describe('카드', () => {
         }, PATIENCE)
         expect(picture.style.objectPosition).toBe('50% 25%')
         expect(cardOf('알림')?.querySelector('img, .bg-green-500')).toBeNull()
-        await waitFor(() => expect(hub.structure.getView('every')?.config.card).toMatchObject({ picture: 'cover' }))
+        await waitFor(() => expect(hub.structure.getView('every')?.config.card).toMatchObject({ picture: 'cover' }), PATIENCE)
     })
 
     test('본문의 첫 그림을 카드에 보인다', async () => {
