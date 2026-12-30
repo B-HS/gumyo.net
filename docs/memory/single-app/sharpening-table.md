@@ -258,6 +258,8 @@
 | `src/features/calendar-event-form/calendar-text-field.tsx` | `Input` | `FormField`, `Input` | 오류를 잇고 글자를 조합하는 중의 Enter 를 막는다 |
 | `src/features/calendar-event-form/calendar-color-field.tsx` | `Field` | `Field`, `FieldLabel`, `FieldError`, `ColorPicker` | 입력 하나가 아닌 묶음이라 `FormField` 의 `htmlFor` 를 쓸 수 없다 |
 | `src/features/calendar-group-form/calendar-group-fields.tsx` | `Field` | `CalendarTextField`, `CalendarColorField` | 그룹 폼이 없다 |
+| `src/features/calendar-event-form/calendar-event-create-form.tsx` | `DialogForm` | `CalendarEventFields`, `DialogForm` | 일정을 만드는 창의 폼. calendar 와 gumyo 가 단추 글자만 다르게 쓴다 |
+| `src/features/calendar-group-form/calendar-group-form.tsx` | `DialogForm` | `CalendarGroupFields`, `DialogForm` | 그룹을 만들고 고치는 창의 폼. calendar 와 gumyo 가 단추 글자만 다르게 쓴다 |
 | `src/features/caldav-profile-dialog/caldav-profile-dialog.tsx` | `Dialog` | `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle` | 열 때마다 입력을 처음 값으로 두려고 폼을 나눴다 |
 | `src/features/caldav-profile-dialog/caldav-profile-form.tsx` | `Dialog` | `DialogForm`, `FormField`, `Input`, `PasswordInput`, `CopyButton` | 연결 정보를 보이고 프로필을 내려받는 폼이 없다. 복사 버튼은 입력과 같은 줄이라 32px 다 |
 

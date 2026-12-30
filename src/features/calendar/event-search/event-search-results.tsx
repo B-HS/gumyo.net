@@ -1,9 +1,9 @@
 'use client'
 
 import type { FC } from 'react'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import type { CalendarEventListItem, CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
-import { resolveGroupColor } from '@shared/constants/event-color'
 import { formatDateOnly, formatDateOnlyRange } from '@shared/lib/date-only'
 import { ColorSwatch } from '@shared/ui/color-swatch'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -40,7 +40,7 @@ export const EventSearchResults: FC<EventSearchResultsProps> = ({ items, groups,
                 <RowList label={search.title}>
                     {items.map((item) => {
                         const description = [formatWhen(item), item.location].filter(Boolean).join(' / ')
-                        const color = resolveGroupColor(item.color ?? groups.find(({ id }) => id === item.groupId)?.color)
+                        const color = getEventColor(item, groups)
 
                         return (
                             <ListRow

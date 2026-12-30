@@ -1,12 +1,12 @@
 'use client'
 
 import type { FC } from 'react'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
 import { EventBar } from '@features/calendar/month-grid/event-bar'
 import { MonthCell } from '@features/calendar/month-grid/month-cell'
 import type { WeekRow as WeekRowData } from '@features/calendar/month-grid/month-grid.type'
 import { MoreEventsButton } from '@features/calendar/month-grid/more-events-button'
-import { getOccurrenceColor } from '@features/calendar/month-grid/occurrence-color'
 import { ResizePreview } from '@features/calendar/month-grid/resize-preview'
 import type { EventResizePreview } from '@features/calendar/month-grid/use-event-drag'
 
@@ -28,7 +28,7 @@ export const WeekRow: FC<WeekRowProps> = ({ row: { dates, layouts, overflowByDay
                     const count = overflowByDay[dayIndex].length
                     return count > 0 && <MoreEventsButton key={date} date={date} dayIndex={dayIndex} count={count} />
                 })}
-                {resizePreview && <ResizePreview preview={resizePreview} weekDates={dates} color={getOccurrenceColor(resizePreview.event, groups)} />}
+                {resizePreview && <ResizePreview preview={resizePreview} weekDates={dates} color={getEventColor(resizePreview.event, groups)} />}
             </div>
         </div>
     )

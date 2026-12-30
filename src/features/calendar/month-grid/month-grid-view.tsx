@@ -2,11 +2,11 @@
 
 import type { FC } from 'react'
 import { DndContext } from '@dnd-kit/core'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import type { CalendarEventPeriod, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
 import { EventDragOverlay } from '@features/calendar/month-grid/event-drag-overlay'
 import { DAYS_IN_WEEK } from '@features/calendar/month-grid/month-grid.constant'
-import { getOccurrenceColor } from '@features/calendar/month-grid/occurrence-color'
 import { useEventDrag } from '@features/calendar/month-grid/use-event-drag'
 import { useGridKeyboard } from '@features/calendar/month-grid/use-grid-keyboard'
 import { WeekRow } from '@features/calendar/month-grid/week-row'
@@ -60,7 +60,7 @@ export const MonthGridView: FC = () => {
                     ))}
                 </div>
             </div>
-            <EventDragOverlay event={movedEvent} color={getOccurrenceColor(movedEvent, groups)} />
+            <EventDragOverlay event={movedEvent} color={getEventColor(movedEvent, groups)} />
         </DndContext>
     )
 }

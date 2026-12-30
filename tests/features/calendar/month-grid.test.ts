@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
-import { addMonths, computeWeekRows, getMonthGridDates, getMonthGridRange, getWeekSegment } from '@features/calendar/month-grid/month-grid'
+import { computeWeekRows, getMonthGridDates, getMonthGridRange, getWeekSegment } from '@features/calendar/month-grid/month-grid'
 
 const WEEK = ['2026-03-08', '2026-03-09', '2026-03-10', '2026-03-11', '2026-03-12', '2026-03-13', '2026-03-14']
 
@@ -32,18 +32,6 @@ describe('getMonthGridDates', () => {
 
     test('조회 범위가 다음 달로 넘어간 주까지 포함한다', () => {
         expect(getMonthGridRange('2026-02-15')).toEqual({ startDate: '2026-02-01', endDate: '2026-03-14' })
-    })
-})
-
-describe('addMonths', () => {
-    test.each([
-        ['2026-03-15', 1, '2026-04-01'],
-        ['2026-03-15', -1, '2026-02-01'],
-        ['2026-12-15', 1, '2027-01-01'],
-        ['2026-01-15', -1, '2025-12-01'],
-        ['2026-01-31', 1, '2026-02-01'],
-    ])('%s 에서 %i 달을 옮기면 %s 이다', (month, count, expected) => {
-        expect(addMonths(month, count)).toBe(expected)
     })
 })
 

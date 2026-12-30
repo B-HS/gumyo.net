@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { formatRecurrence } from '@entities/calendar/recurrence-text'
+import { formatRecurrence } from '@entities/hub-calendar/recurrence-text'
 import type { CalendarEvent } from '@entities/hub-calendar/hub-calendar.type'
 
 const cases: [NonNullable<CalendarEvent['rrule']>, string][] = [
