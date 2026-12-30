@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { createRecorder, type Recorder, type RecorderNews } from '@features/memo/audio/recorder'
 import { RecordingPanel } from '@features/memo/audio/recording-panel'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { createListeners } from '@shared/lib/create-listeners'
 import { MEMO_QUERY_KEY } from '@shared/memo/query/query-key'
 
 const RecorderContext = createContext<Recorder | null>(null)
@@ -18,28 +19,16 @@ const NEWS_KEYS = { saved: 'recordSaved', apart: 'recordApart', downloaded: 'rec
 
 const getServerRecording = () => null
 
-/** Passes news on to whoever shows them now. */
-const createNews = () => {
-    const listeners = new Set<(news: RecorderNews) => void>()
-    return {
-        tell: (news: RecorderNews) => listeners.forEach((listener) => listener(news)),
-        subscribe: (listener: (news: RecorderNews) => void) => {
-            listeners.add(listener)
-            return () => void listeners.delete(listener)
-        },
-    }
-}
-
 /** Holds the one recording of this page and shows it above every screen. */
 export const RecorderProvider: FC<PropsWithChildren> = ({ children }) => {
     const store = useMemoStore()
     const queryClient = useQueryClient()
     const t = useTranslations('memo')
-    const [news] = useState(createNews)
+    const [news] = useState(() => createListeners<[news: RecorderNews]>())
     const [recorder] = useState(() =>
         createRecorder({
             store,
-            onNews: news.tell,
+            onNews: news.notify,
             onTranscript: (fileId) => void queryClient.invalidateQueries({ queryKey: MEMO_QUERY_KEY.TRANSCRIPT(fileId) }),
         }),
     )

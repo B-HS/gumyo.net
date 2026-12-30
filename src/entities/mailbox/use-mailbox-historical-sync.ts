@@ -4,6 +4,7 @@ import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from 'react'
 import { mailboxSyncStatusQueryOptions, useSyncMailbox, useSyncMailboxHistory } from '@entities/mailbox/mailbox-sync.query'
 import { type ApiError, isApiError } from '@shared/api/api-error'
+import { createListeners } from '@shared/lib/create-listeners'
 import { QUERY_KEY } from '@shared/query/query-key'
 
 export type HistoricalSyncState = 'idle' | 'syncing' | 'completed' | 'error'
@@ -39,37 +40,28 @@ const NO_RUNNING_ACCOUNT_IDS: number[] = []
 const accountSyncs = new Map<number, AccountHistoricalSync>()
 const resumeCursors = new Map<number, string>()
 const runningLoops = new Map<number, SyncLoop>()
-const listeners = new Set<() => void>()
+const { subscribe, notify } = createListeners()
 let runningAccountIds = NO_RUNNING_ACCOUNT_IDS
-
-const notifyListeners = () => listeners.forEach((listener) => listener())
-
-const subscribe = (listener: () => void) => {
-    listeners.add(listener)
-    return () => {
-        listeners.delete(listener)
-    }
-}
 
 const getAccountSync = (accountId: number | undefined) =>
     accountId === undefined ? IDLE_ACCOUNT_SYNC : (accountSyncs.get(accountId) ?? IDLE_ACCOUNT_SYNC)
 
 const patchAccountSync = (accountId: number, patch: Partial<AccountHistoricalSync>) => {
     accountSyncs.set(accountId, { ...getAccountSync(accountId), ...patch })
-    notifyListeners()
+    notify()
 }
 
 const registerLoop = (accountId: number, loop: SyncLoop) => {
     runningLoops.set(accountId, loop)
     runningAccountIds = [...runningLoops.keys()]
-    notifyListeners()
+    notify()
 }
 
 const releaseLoop = (accountId: number, loop: SyncLoop) => {
     if (runningLoops.get(accountId) !== loop) return
     runningLoops.delete(accountId)
     runningAccountIds = [...runningLoops.keys()]
-    notifyListeners()
+    notify()
 }
 
 const runLoop = async ({ accountId, abortSignal, queryClient, syncHistory, syncNewMessages }: SyncLoopContext) => {

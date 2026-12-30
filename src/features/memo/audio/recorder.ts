@@ -5,6 +5,7 @@ import { forgetPendingTranscript, keepPendingTranscript, readPendingTranscripts 
 import type { MemoStore } from '@entities/memo/sync/memo-store'
 import { addSound, changeSoundFile, removeSound } from '@features/memo/audio/sound-blocks'
 import { listenToSpeech } from '@features/memo/audio/speech-listener'
+import { createListeners } from '@shared/lib/create-listeners'
 import { downloadBlob } from '@shared/lib/download-blob'
 
 /** Where a recording goes. */
@@ -62,7 +63,7 @@ export const getRecordedMs = ({ status, keptMs, startedAt }: Recording) => keptM
 
 /** Records apart from the screens, so that the user can go on writing, also in another memo. */
 export const createRecorder = ({ store, onNews, onTranscript }: RecorderOptions) => {
-    const listeners = new Set<() => void>()
+    const { subscribe, notify } = createListeners()
     const state: { recording: Recording | null; work: Work | null; isStarting: boolean; finishedMeetingId: string | null } = {
         recording: null,
         work: null,
@@ -72,7 +73,7 @@ export const createRecorder = ({ store, onNews, onTranscript }: RecorderOptions)
 
     const show = (recording: Recording | null) => {
         state.recording = recording
-        listeners.forEach((listener) => listener())
+        notify()
     }
 
     const change = (changes: Partial<Recording>) => {
@@ -199,10 +200,7 @@ export const createRecorder = ({ store, onNews, onTranscript }: RecorderOptions)
     }
 
     return {
-        subscribe: (listener: () => void) => {
-            listeners.add(listener)
-            return () => void listeners.delete(listener)
-        },
+        subscribe,
         getRecording: () => state.recording,
         /** Asks for the microphone and begins. Rejects when there is none or the user does not allow it. Resolves to `false` while it already records. */
         start: async (place: RecordingPlace) => {

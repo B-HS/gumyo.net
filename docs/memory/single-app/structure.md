@@ -218,6 +218,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/run-action.ts` | Server Action 실행 틀 |
 | `src/shared/api/run-hub-action.ts` | hub 를 부르는 action 의 연결 |
 | `src/shared/api/read-refused-fields.ts` | hub 가 거절한 칸 읽기 |
+| `src/shared/lib/create-listeners.ts` | 바뀐 것을 듣는 쪽의 모음 |
 | `src/shared/lib/create-sha256.ts` | 파일의 지문(SHA-256) |
 | `src/shared/lib/get-local-time-zone.ts` | 기기의 시간대 이름 |
 | `src/shared/lib/has-succeeded.ts` | 요청이 됐는지만 알려 주기. 실패는 이미 알림으로 보인 곳에서 쓴다 |
