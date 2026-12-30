@@ -2,10 +2,10 @@
 
 import { type FC, useState } from 'react'
 import type { RecurrenceScope } from '@entities/hub-calendar/hub-calendar.validate'
+import { RecurrenceScopeField } from '@features/calendar-event-form/recurrence-scope-field'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
 import type { ScopeRequest } from '@features/calendar/calendar-context/calendar-overlay.type'
 import { useLastPresent } from '@features/calendar/calendar-context/use-last-present'
-import { RecurrenceScopeField } from '@features/calendar/recurrence-scope/recurrence-scope-field'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { formatDateOnlyRange } from '@shared/lib/date-only'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -43,7 +43,12 @@ export const RecurrenceScopeDialog: FC = () => {
             onConfirm={() => answerScope(scope)}
             onOpenChange={() => void answerScope(null)}
             onCloseAutoFocus={handleCloseAutoFocus}>
-            <RecurrenceScopeField label={title} value={scope} onChange={(nextScope) => setChoice({ request, scope: nextScope })} />
+            <RecurrenceScopeField
+                label={title}
+                options={messages.options}
+                value={scope}
+                onChange={(nextScope) => setChoice({ request, scope: nextScope })}
+            />
         </ConfirmDialog>
     )
 }
