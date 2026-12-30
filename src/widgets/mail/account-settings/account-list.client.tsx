@@ -6,14 +6,15 @@ import { type FC, useState } from 'react'
 import { Avatar, AvatarFallback } from '@sharpening/core/components/avatar'
 import { Badge } from '@sharpening/core/components/badge'
 import { Button } from '@sharpening/core/components/button'
-import { Empty } from '@sharpening/core/components/empty'
 import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { AccountReorderHandle } from '@features/mail/account-reorder/account-reorder-handle'
+import { formatKstDateTime } from '@shared/lib/date'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { SortableList } from '@shared/mail/ui/sortable-list'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { EmptyState } from '@shared/ui/empty-state'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { useAccountReorder } from '@widgets/mail/account-reorder/use-account-reorder'
 
@@ -53,7 +54,7 @@ export const AccountList: FC<AccountListProps> = ({
     const { reorder, announcements } = useAccountReorder(accounts)
 
     const formatSyncTime = (lastSyncAt: string | null) =>
-        lastSyncAt ? t('sync.lastSynced', { time: new Date(lastSyncAt).toLocaleString() }) : t('sync.notSynced')
+        lastSyncAt ? t('sync.lastSynced', { time: formatKstDateTime(lastSyncAt) }) : t('sync.notSynced')
 
     const getStatusBadge = (lastSyncStatus: string | null) => {
         if (lastSyncStatus === 'error') return { label: t('settings.statusError'), variant: 'destructive' as const }
@@ -98,7 +99,7 @@ export const AccountList: FC<AccountListProps> = ({
         if (isError) return <MailLoadError title={t('mail.accountsLoadError')} onRetry={onRetryLoad} isRetrying={isRetryingLoad} />
 
         if (accounts.length === 0) {
-            return <Empty title={t('settings.noAccounts')} icon={<AtSign aria-hidden='true' className='size-6' />} className='flex-1' />
+            return <EmptyState icon={<AtSign />} title={t('settings.noAccounts')} />
         }
 
         return (

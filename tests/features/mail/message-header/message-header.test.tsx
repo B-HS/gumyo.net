@@ -82,7 +82,8 @@ describe('MessageHeader', () => {
     it('받은 날짜를 time 요소로 보여 준다', () => {
         const message = createMailboxMessageDetail({ receivedAt: '2026-01-15T10:00:00Z' })
         const { container } = renderWithProviders(<MessageHeader {...defaultProps} message={message} />)
-        expect(container.querySelector('time')?.getAttribute('dateTime')).toBe('2026-01-15T10:00:00Z')
+        expect(container.querySelector('time')?.getAttribute('dateTime')).toBe('2026-01-15T19:00:00+09:00')
+        expect(container.querySelector('time')?.textContent).toBe('2026.01.15 19:00')
     })
 
     describe('스레드 항목 머리 (onCollapse)', () => {

@@ -1,15 +1,16 @@
 'use client'
 
 import { Paperclip } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
 import { cn } from '@sharpening/core/lib/cn'
 import { getSenderName } from '@entities/mailbox/get-sender-name'
 import type { MailboxMessage } from '@entities/mailbox/mailbox.schema'
+import { getInitials } from '@shared/lib/get-initials'
 import { getFaviconUrl } from '@shared/mail/lib/favicon'
-import { formatRelativeTime } from '@shared/mail/lib/format-date'
 import { sanitizeSnippet } from '@shared/mail/lib/sanitize-snippet'
+import { Timestamp } from '@shared/ui/timestamp'
 
 export type ThreadRowProps = {
     message: MailboxMessage
@@ -20,7 +21,6 @@ export type ThreadRowProps = {
 /** Folded message of a thread. Pressing it opens the message. */
 export const ThreadRow: FC<ThreadRowProps> = ({ message, onExpand, className }) => {
     const t = useTranslations('mail')
-    const locale = useLocale()
 
     const senderName = getSenderName(message) ?? t('unknownSender')
     const date = message.receivedAt ?? message.sentAt
@@ -36,7 +36,7 @@ export const ThreadRow: FC<ThreadRowProps> = ({ message, onExpand, className }) 
             )}>
             <Avatar aria-hidden='true' className='size-6 shrink-0'>
                 <AvatarImage src={getFaviconUrl(message.fromAddress?.address ?? '') ?? undefined} alt='' />
-                <AvatarFallback>{senderName.charAt(0).toUpperCase()}</AvatarFallback>
+                <AvatarFallback className='text-3xs'>{getInitials(senderName)}</AvatarFallback>
             </Avatar>
             <span
                 className={cn('max-w-40 shrink-0 truncate text-xs leading-normal text-foreground', message.isRead ? 'font-medium' : 'font-semibold')}>
@@ -48,11 +48,7 @@ export const ThreadRow: FC<ThreadRowProps> = ({ message, onExpand, className }) 
             {message.hasAttachments && (
                 <Paperclip role='img' aria-label={t('search.filterHasAttachment')} className='size-3.5 shrink-0 text-muted-foreground' />
             )}
-            {date && (
-                <time dateTime={date} className='shrink-0 text-2xs text-muted-foreground tabular-nums'>
-                    {formatRelativeTime(date, locale)}
-                </time>
-            )}
+            {date && <Timestamp value={date} />}
         </button>
     )
 }

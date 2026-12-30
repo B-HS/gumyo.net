@@ -172,12 +172,12 @@ describe('동기화', () => {
     test.each([
         ['error', 'Sync failed'],
         ['running', 'Syncing...'],
-        ['success', /^Updated/],
+        ['success', /^Last synced/],
     ])('마지막 상태가 %s 이면 그에 맞는 글을 보인다', (lastSyncStatus, label) => {
         renderHeader({ lastSyncAt: new Date().toISOString(), lastSyncStatus })
 
         expect(screen.getByText(label)).toBeDefined()
-        expect(screen.queryAllByText(/^Updated/)).toHaveLength(lastSyncStatus === 'success' ? 1 : 0)
+        expect(screen.queryAllByText(/^Last synced/)).toHaveLength(lastSyncStatus === 'success' ? 1 : 0)
     })
 })
 

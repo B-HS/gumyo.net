@@ -4,7 +4,6 @@ import { Mail, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useId, useState, type FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
-import { Empty } from '@sharpening/core/components/empty'
 import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { MailboxAccount, MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { AccountRow } from '@features/mail/account-tree/account-row'
@@ -13,6 +12,7 @@ import { FolderNavItem } from '@features/mail/account-tree/folder-nav-item'
 import { countUnread, FOLDER_ICON, getFolderDisplayType, getNavigableFolders } from '@features/mail/folder-label/folder-label'
 import { useFolderName } from '@features/mail/folder-label/use-folder-name'
 import { Link } from '@shared/mail/i18n/navigation'
+import { EmptyState } from '@shared/ui/empty-state'
 import { LoadingRegion } from '@shared/ui/loading-region'
 
 const SKELETON_ACCOUNT_KEYS = [0, 1]
@@ -120,9 +120,9 @@ export const AccountTreeNav: FC<AccountTreeNavProps> = ({
 
     if (accounts.length === 0) {
         return (
-            <Empty
+            <EmptyState
                 className='min-h-0 bg-sidebar px-2 py-8'
-                icon={<Mail aria-hidden='true' className='size-6' />}
+                icon={<Mail />}
                 title={t('mail.noAccountsSidebar')}
                 description={t('mail.noAccountsSidebarDesc')}
                 action={

@@ -1,22 +1,18 @@
 'use client'
 
-import { hasLocale, useLocale, useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
 import type { FC } from 'react'
-import { Label } from '@sharpening/core/components/label'
-import { NativeSelect } from '@sharpening/core/components/native-select'
 import { AUTOSYNC_OPTIONS, setAutosyncOption, useAutosyncOption } from '@entities/mailbox/mailbox-autosync-setting'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { LOCALE_NAME } from '@shared/i18n/locale'
 import { usePathname, useRouter } from '@shared/mail/i18n/navigation'
 import { mailRouting } from '@shared/mail/i18n/routing'
+import { OptionSelect } from '@shared/ui/option-select'
+import { SettingsRow } from '@shared/ui/settings-row'
+import { THEME_MODES } from '@shared/ui/theme-mode.constant'
 
-const THEME_OPTIONS = ['light', 'dark', 'system'] as const
-const DEFAULT_THEME_OPTION = 'system'
-const ROW_CLASS = 'flex items-center justify-between gap-4 border-b border-border px-4 py-3 last:border-b-0'
-const TEXT_CLASS = 'flex min-w-0 flex-col gap-1'
-const DESCRIPTION_CLASS = 'text-2xs text-muted-foreground'
-const SELECT_CLASS = 'w-36 shrink-0'
+const DEFAULT_THEME_MODE = 'system'
 
 export const SyncPreferences: FC = () => {
     const t = useTranslations()
@@ -27,80 +23,45 @@ export const SyncPreferences: FC = () => {
     const isHydrated = useIsHydrated()
     const autosync = useAutosyncOption()
 
-    const storedTheme = THEME_OPTIONS.find((option) => option === theme) ?? DEFAULT_THEME_OPTION
+    const storedTheme = THEME_MODES.find((mode) => mode === theme) ?? DEFAULT_THEME_MODE
 
-    const handleAutosyncChange = (value: string) => {
-        const option = AUTOSYNC_OPTIONS.find((item) => item === value)
-        if (option) setAutosyncOption(option)
-    }
-
-    const handleLocaleChange = (value: string) => {
-        if (hasLocale(mailRouting.locales, value)) router.replace(pathname, { locale: value })
-    }
+    const autosyncOptions = AUTOSYNC_OPTIONS.map((option) => ({
+        value: option,
+        label: option === 'off' ? t('settings.autoSyncOff') : t('settings.autoSyncMinutes', { count: Number(option) }),
+    }))
+    const localeOptions = mailRouting.locales.map((option) => ({ value: option, label: LOCALE_NAME[option] }))
+    const themeOptions = THEME_MODES.map((mode) => ({ value: mode, label: t(`mail.theme.${mode}`) }))
 
     return (
-        <div className='flex flex-col'>
-            <div className={ROW_CLASS}>
-                <div className={TEXT_CLASS}>
-                    <Label htmlFor='autosync'>{t('settings.autoSync')}</Label>
-                    <p id='autosync-desc' className={DESCRIPTION_CLASS}>
-                        {t('settings.autoSyncDesc')}
-                    </p>
-                </div>
-                <NativeSelect
+        <div className='@container/settings -mb-px'>
+            <SettingsRow label={t('settings.autoSync')} htmlFor='autosync' description={t('settings.autoSyncDesc')} descriptionId='autosync-desc'>
+                <OptionSelect
                     id='autosync'
                     aria-describedby='autosync-desc'
-                    className={SELECT_CLASS}
+                    options={autosyncOptions}
                     value={autosync}
-                    onChange={({ target }) => handleAutosyncChange(target.value)}>
-                    {AUTOSYNC_OPTIONS.map((option) => (
-                        <option key={option} value={option}>
-                            {option === 'off' ? t('settings.autoSyncOff') : t('settings.autoSyncMinutes', { count: Number(option) })}
-                        </option>
-                    ))}
-                </NativeSelect>
-            </div>
-            <div className={ROW_CLASS}>
-                <div className={TEXT_CLASS}>
-                    <Label htmlFor='language'>{t('settings.language')}</Label>
-                    <p id='language-desc' className={DESCRIPTION_CLASS}>
-                        {t('settings.languageDesc')}
-                    </p>
-                </div>
-                <NativeSelect
+                    onValueChange={setAutosyncOption}
+                />
+            </SettingsRow>
+            <SettingsRow label={t('settings.language')} htmlFor='language' description={t('settings.languageDesc')} descriptionId='language-desc'>
+                <OptionSelect
                     id='language'
                     aria-describedby='language-desc'
-                    className={SELECT_CLASS}
+                    options={localeOptions}
                     value={locale}
-                    onChange={({ target }) => handleLocaleChange(target.value)}>
-                    {mailRouting.locales.map((option) => (
-                        <option key={option} value={option}>
-                            {LOCALE_NAME[option]}
-                        </option>
-                    ))}
-                </NativeSelect>
-            </div>
-            <div className={ROW_CLASS}>
-                <div className={TEXT_CLASS}>
-                    <Label htmlFor='theme'>{t('mail.theme.title')}</Label>
-                    <p id='theme-desc' className={DESCRIPTION_CLASS}>
-                        {t('settings.themeDesc')}
-                    </p>
-                </div>
-                <NativeSelect
+                    onValueChange={(nextLocale) => router.replace(pathname, { locale: nextLocale })}
+                />
+            </SettingsRow>
+            <SettingsRow label={t('mail.theme.title')} htmlFor='theme' description={t('settings.themeDesc')} descriptionId='theme-desc'>
+                <OptionSelect
                     id='theme'
                     aria-describedby='theme-desc'
-                    className={SELECT_CLASS}
-                    value={isHydrated ? storedTheme : DEFAULT_THEME_OPTION}
+                    options={themeOptions}
+                    value={isHydrated ? storedTheme : DEFAULT_THEME_MODE}
                     disabled={!isHydrated}
-                    onChange={({ target }) => setTheme(target.value)}>
-                    {THEME_OPTIONS.map((option) => (
-                        <option key={option} value={option}>
-                            {t(`mail.theme.${option}`)}
-                        </option>
-                    ))}
-                </NativeSelect>
-            </div>
+                    onValueChange={setTheme}
+                />
+            </SettingsRow>
         </div>
     )
 }
