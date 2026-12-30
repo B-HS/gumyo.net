@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { countSchema, createApiDataSchema, createApiPageSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
+import { ownerShape } from '@shared/gumyo/lib/owner-shape'
 
 export const MAIL_PROVIDERS = ['gmail', 'naver', 'daum', 'imap'] as const
 export const MAIL_ACCOUNT_SYNC_STATUSES = ['pending', 'running', 'success', 'error'] as const
@@ -26,8 +27,7 @@ const portSchema = z.number().int().positive()
 
 const mailAccountOverviewSchema = z.object({
     id: entityIdSchema,
-    userId: z.string(),
-    userEmail: z.string(),
+    ...ownerShape,
     provider: mailProviderSchema,
     email: z.string(),
     isActive: z.boolean(),

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
 import { cn } from '@sharpening/core/lib/cn'
+import { getSenderName } from '@entities/mailbox/get-sender-name'
 import type { MailboxMessage } from '@entities/mailbox/mailbox.schema'
 import { getFaviconUrl } from '@shared/mail/lib/favicon'
 import { formatRelativeTime } from '@shared/mail/lib/format-date'
@@ -21,7 +22,7 @@ export const ThreadRow: FC<ThreadRowProps> = ({ message, onExpand, className }) 
     const t = useTranslations('mail')
     const locale = useLocale()
 
-    const senderName = message.fromAddress?.name || message.fromAddress?.address || t('unknownSender')
+    const senderName = getSenderName(message) ?? t('unknownSender')
     const date = message.receivedAt ?? message.sentAt
 
     return (

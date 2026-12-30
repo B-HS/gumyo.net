@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import type { AdminMessageDetail } from '@entities/blog-message/blog-message.schema'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
+import { EMPTY_BODY_LABEL } from '@shared/gumyo/constants/label'
 import { BarButton } from '@shared/ui/bar-button'
 import { PlainText } from '@shared/ui/plain-text'
 import { Section } from '@shared/ui/section'
@@ -35,7 +36,7 @@ export const MessageOriginal: FC<MessageOriginalProps> = ({ message: { replyToId
                 <Timestamp value={original.createdAt} />
                 {original.deletedAt === null ? null : <StatusBadge tone='danger' label='삭제됨' />}
             </div>
-            <PlainText className='text-xs leading-5'>{original.body.trim() || '본문 없음'}</PlainText>
+            <PlainText className='text-xs leading-5'>{original.body.trim() || EMPTY_BODY_LABEL}</PlainText>
         </Section>
     )
 }

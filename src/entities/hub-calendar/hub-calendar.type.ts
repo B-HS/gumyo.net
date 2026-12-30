@@ -5,7 +5,7 @@ import { addDaysToDateOnly, countDaysBetweenDateOnly, isDateOnly } from '@shared
 
 const optionalOf = <Schema extends z.ZodType>(schema: Schema) => z.preprocess((value) => value ?? undefined, schema.optional())
 
-const dateOnlySchema = z.string().refine(isDateOnly)
+export const dateOnlySchema = z.string().refine(isDateOnly)
 const optionalTextSchema = optionalOf(z.string())
 const optionalNumberSchema = optionalOf(z.number())
 
@@ -24,6 +24,12 @@ export const toInclusiveEndDate = (startDate: string, exclusiveEndDate: string) 
     const lastDate = addDaysToDateOnly(exclusiveEndDate, -1)
     return lastDate < startDate ? startDate : lastDate
 }
+
+/** Gives an event of the hub the day it ends on. The hub ends an all-day event on the day after that one. */
+export const withInclusiveEndDate = <Event extends { startDate: string; endDate: string; isAllDay: boolean }>(event: Event) => ({
+    ...event,
+    endDate: event.isAllDay ? toInclusiveEndDate(event.startDate, event.endDate) : event.endDate,
+})
 
 /**
  * Reads an event sent by the hub. The `id` is the hub `uid`, which every occurrence of a recurring event shares.
@@ -47,11 +53,7 @@ export const calendarEventSchema = z
         createdAt: optionalOf(isoDateStringSchema),
         updatedAt: optionalOf(isoDateStringSchema),
     })
-    .transform(({ uid, ...event }) => ({
-        ...event,
-        id: uid,
-        endDate: event.isAllDay ? toInclusiveEndDate(event.startDate, event.endDate) : event.endDate,
-    }))
+    .transform(({ uid, ...event }) => ({ ...withInclusiveEndDate(event), id: uid }))
 
 export type CalendarEvent = z.output<typeof calendarEventSchema>
 

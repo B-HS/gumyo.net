@@ -13,6 +13,7 @@ import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/li
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { UNTITLED_LABEL } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatCount } from '@shared/ui/format-count'
@@ -32,7 +33,6 @@ type AiSessionListProps = {
 
 const PATHNAME = '/admin/ai/sessions'
 const FEATURE_LABEL = '기능'
-const UNTITLED = '제목 없음'
 const MUTED_CLASS_NAME = 'text-2xs text-muted-foreground'
 
 const getConditions = ({ provider, featureKey }: AiSessionListProps['query']): readonly ListCondition[] => [
@@ -71,7 +71,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({ query, canListUsers, can
                         {title}
                     </span>
                 ) : (
-                    <span className={MUTED_CLASS_NAME}>{UNTITLED}</span>
+                    <span className={MUTED_CLASS_NAME}>{UNTITLED_LABEL}</span>
                 ),
         },
         { key: 'provider', label: '제공자', render: ({ provider }) => AI_PROVIDER_LABEL[provider] },
@@ -132,7 +132,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({ query, canListUsers, can
                 columns={columns}
                 rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ id }) => id}
-                getRowName={({ title }) => title ?? UNTITLED}
+                getRowName={({ title }) => title ?? UNTITLED_LABEL}
                 empty={{ title: 'AI 대화가 없습니다', icon: <MessagesSquare /> }}
                 hasFailed={isError}
                 isRefreshing={isPlaceholderData}

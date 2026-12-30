@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { chartHashSchema } from '@entities/rbms/chart/chart-ref.schema'
 import { danSystemIdSchema } from '@entities/rbms/dan/dan.schema'
 import { extraSchema } from '@entities/rbms/score/score.schema'
 
@@ -6,7 +7,7 @@ export const courseMetaSchema = z.object({
     course_hash: z.string(),
     name: z.string(),
     lntype: z.number().int(),
-    charts: z.array(z.object({ md5: z.string(), sha256: z.string() })),
+    charts: z.array(chartHashSchema),
     constraint: z.array(z.string()),
     trophy: z.array(z.object({ name: z.string(), scorerate: z.number(), smissrate: z.number() })),
     extra: extraSchema,

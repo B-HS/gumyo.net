@@ -2,12 +2,11 @@ import { z } from 'zod'
 import { AI_CONNECTION_STATUSES, AI_PROVIDER_NAMES, aiProviderNameSchema, aiProviderSchema } from '@entities/ai/ai.type'
 import { countSchema } from '@shared/api/api-envelope'
 import { booleanParam, createEnumParam, pageParam, textParam } from '@shared/gumyo/lib/list-query'
+import { ownerShape } from '@shared/gumyo/lib/owner-shape'
 
 export const AI_PROMPT_STAGES = ['system', 'context', 'user', 'assistant'] as const
 
 const aiPromptStageSchema = z.enum(AI_PROMPT_STAGES)
-
-const ownerShape = { userId: z.string(), userEmail: z.string() }
 
 /** A connection of any user. The hub leaves its credentials out. */
 export const aiConnectionSchema = aiProviderSchema.extend(ownerShape)

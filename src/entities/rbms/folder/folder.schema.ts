@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { chartRefSchema } from '@entities/rbms/chart/chart-ref.schema'
 
 export const FOLDER_LIMIT = {
     FOLDERS_PER_USER: 50,
@@ -41,11 +42,7 @@ export const folderSummarySchema = z.object({
     updated_at: z.number().int(),
 })
 
-const folderItemSchema = z.object({
-    md5: z.string(),
-    sha256: z.string(),
-    title: z.string(),
-    artist: z.string(),
+const folderItemSchema = chartRefSchema.extend({
     note: z.string(),
     download_url: z.string().optional(),
 })

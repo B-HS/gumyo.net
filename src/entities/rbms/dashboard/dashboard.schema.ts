@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import { activitySchema } from '@entities/rbms/activity/activity.schema'
-import { assistGradeSchema, clearLampSchema } from '@entities/rbms/score/score.schema'
+import { chartLevelSchema, chartRefSchema } from '@entities/rbms/chart/chart-ref.schema'
+import { playDaySchema } from '@entities/rbms/player/play-day.schema'
+import { lampCountSchema } from '@entities/rbms/score/lamp-count.schema'
+import { clearLampSchema } from '@entities/rbms/score/score.schema'
 import { countSchema } from '@shared/api/api-envelope'
 
 export const DASHBOARD_CALENDAR_DAYS = 182
@@ -11,7 +14,7 @@ const DASHBOARD_GRADE_GROUPS = ['F', 'E', 'D', 'C', 'B', 'A', 'AA', 'AAA', 'MAX'
 
 const rivalOvertakeSchema = z.object({
     player: z.object({ id: z.string(), name: z.string() }),
-    chart: z.object({ md5: z.string(), sha256: z.string(), title: z.string(), artist: z.string() }),
+    chart: chartRefSchema,
     ex_score: countSchema,
     your_ex_score: countSchema,
     scratch_auto: z.boolean(),
@@ -42,17 +45,13 @@ export const dashboardOverviewSchema = z.object({
     rank: dashboardRankSchema,
 })
 
-const dashboardPlayDaySchema = z.object({ date: z.string(), plays: countSchema, play_ms: countSchema })
-
 export const dashboardCalendarSchema = z.object({
-    days: z.array(dashboardPlayDaySchema),
+    days: z.array(playDaySchema),
     total_plays: countSchema,
     active_days: countSchema,
     streak_days: countSchema,
     best_streak_days: countSchema,
 })
-
-const dashboardLampCountSchema = z.object({ clear: clearLampSchema, assist_grade: assistGradeSchema, count: countSchema })
 
 const dashboardLevelProgressSchema = z.object({
     level: z.string(),
@@ -60,7 +59,7 @@ const dashboardLevelProgressSchema = z.object({
     played: countSchema,
     cleared: countSchema,
     hard_or_better: countSchema,
-    lamps: z.array(dashboardLampCountSchema),
+    lamps: z.array(lampCountSchema),
 })
 
 export const dashboardTableProgressSchema = z.object({
@@ -69,7 +68,7 @@ export const dashboardTableProgressSchema = z.object({
     symbol: z.string(),
     total: countSchema,
     played: countSchema,
-    lamps: z.array(dashboardLampCountSchema),
+    lamps: z.array(lampCountSchema),
     levels: z.array(dashboardLevelProgressSchema),
 })
 
@@ -92,7 +91,7 @@ export const dashboardReplaysSchema = z.object({
         z.object({
             id: z.string(),
             created_at: z.number().int(),
-            chart: z.object({ md5: z.string(), sha256: z.string(), title: z.string(), level: z.number().int().nullable() }),
+            chart: chartRefSchema.omit({ artist: true }).extend({ level: chartLevelSchema }),
             clear: clearLampSchema.nullable(),
             ex_score: countSchema.nullable(),
         }),

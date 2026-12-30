@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { mailAccountSyncStatusSchema } from '@entities/gumyo/mail-account/mail-account.schema'
 import { countSchema, createApiDataSchema, createApiPageSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
+import { ownerShape } from '@shared/gumyo/lib/owner-shape'
 
 export const MAIL_SYNC_LOG_STATUSES = ['running', 'success', 'error'] as const
 export const MAIL_SYNC_SESSION_STATUSES = ['running', 'paused', 'completed', 'error'] as const
@@ -52,14 +53,13 @@ const mailSyncLogSchema = z.object({
     createdAt: isoDateStringSchema,
 })
 
-const adminMailSyncLogSchema = mailSyncLogSchema.extend({ userId: z.string(), userEmail: z.string() })
+const adminMailSyncLogSchema = mailSyncLogSchema.extend(ownerShape)
 
 const mailSyncSessionSchema = z.object({
     id: entityIdSchema,
     accountId: entityIdSchema,
     accountEmail: z.string(),
-    userId: z.string(),
-    userEmail: z.string(),
+    ...ownerShape,
     folderId: entityIdSchema.nullable(),
     folderName: z.string().nullable(),
     syncType: syncTypeSchema,

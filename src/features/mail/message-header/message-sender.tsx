@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@sharpening/core/components/avatar'
+import { getSenderName } from '@entities/mailbox/get-sender-name'
 import type { EmailAddress, MailboxMessageDetail } from '@entities/mailbox/mailbox.schema'
 import { getFaviconUrl } from '@shared/mail/lib/favicon'
 import { formatDateTime } from '@shared/mail/lib/format-date'
@@ -18,7 +19,7 @@ export const MessageSender: FC<MessageSenderProps> = ({ message }) => {
     const t = useTranslations('mail')
     const locale = useLocale()
 
-    const senderName = message.fromAddress?.name || message.fromAddress?.address || t('unknownSender')
+    const senderName = getSenderName(message) ?? t('unknownSender')
     const senderEmail = message.fromAddress?.address ?? ''
     const date = message.receivedAt ?? message.sentAt
 
