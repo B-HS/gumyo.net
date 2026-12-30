@@ -99,6 +99,48 @@ afterEach(() => {
     Object.assign(globalThis, { createImageBitmap: originalCreateImageBitmap, IntersectionObserver: originalIntersectionObserver })
 })
 
+/** Lets the canvases of the tests take in a picture and give one back. */
+const setUpPictures = () => {
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalWidth', { configurable: true, get: () => 800 })
+    Object.defineProperty(HTMLImageElement.prototype, 'naturalHeight', { configurable: true, get: () => 600 })
+    Object.assign(HTMLImageElement.prototype, { decode: async () => undefined })
+    const sizes: (readonly [number, number])[] = []
+    spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, callback, type) {
+        sizes.push([this.width, this.height])
+        callback(new Blob(['cut'], { type }))
+    })
+    return sizes
+}
+
+describe('사진 고치기', () => {
+    test('돌려서 저장하면 새 파일이 되고 설명은 남는다', async () => {
+        const sizes = setUpPictures()
+        const hub = await start('/app/p/trip')
+        const editor = await findEditor()
+        await within(body()).findByRole('img', { name: '숙소 앞' })
+        await choose('숙소 앞 메뉴', '자르기, 돌리기')
+        const dialog = within(await screen.findByRole('dialog', { name: '자르기, 돌리기' }))
+        await press(dialog.getByRole('button', { name: '오른쪽으로 돌리기' }))
+        await press(dialog.getByRole('radio', { name: '1:1' }))
+        await press(dialog.getByRole('button', { name: '저장' }))
+
+        await waitFor(() => expect(findBlock(editor, 'image')?.attrs?.fileId).not.toBe('photo'))
+        const { fileId, caption } = findBlock(editor, 'image')?.attrs ?? {}
+        expect(caption).toBe('숙소 앞')
+        expect(sizes).toEqual([[600, 600]])
+        await waitFor(() => expect(hub.files.get(fileId)).toMatchObject({ kind: 'image', name: '바다.png' }))
+    })
+
+    test('모든 사진을 한 번에 같은 크기로 바꾼다', async () => {
+        const picture = (width: number | null) => ({ type: 'image', attrs: { fileId: 'photo', caption: `${width}`, width } })
+        await start('/app/p/trip', { trip: [picture(0.5), picture(null), picture(1)] })
+        const editor = await findEditor()
+        await within(body()).findByRole('img', { name: '0.5' })
+        await choose('0.5 메뉴', '모든 사진을 50%로')
+        expect(editor.getJSON().content.flatMap(({ type, attrs }) => (type === 'image' ? [attrs?.width] : []))).toEqual([0.5, 0.5, 0.5])
+    })
+})
+
 describe('본문의 첨부', () => {
     test('사진과 파일과 북마크가 보인다', async () => {
         await start('/app/p/trip')
