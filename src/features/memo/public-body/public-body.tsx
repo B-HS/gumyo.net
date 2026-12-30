@@ -4,7 +4,7 @@ import Image from 'next/image'
 import type { FC, ReactNode } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { PublicNode } from '@entities/memo/publication/public-page.schema'
-import { MERMAID, readCodeLanguage } from '@entities/memo/body/code-language'
+import { GRAPH, MERMAID, readCodeLanguage } from '@entities/memo/body/code-language'
 import { createEmbedSource } from '@entities/memo/body/embed-source'
 import { getFrameStyle, type PictureAlign, readAlign, readWidth } from '@features/memo/attachment/picture-size'
 import { createBlockAttributes, createColumnStyle } from '@entities/memo/body/body-style'
@@ -43,6 +43,7 @@ type PublicBodyProps = {
 
 type BlockProps = Omit<PublicBodyProps, 'nodes'> & { node: PublicNode }
 
+const GraphView = dynamic(() => import('@features/memo/graph/graph-view').then((module) => module.GraphView))
 const DiagramView = dynamic(() => import('@features/memo/code/diagram-view').then((module) => module.DiagramView))
 
 const HEADING_TAGS = ['h2', 'h3', 'h4', 'h5'] as const
@@ -130,9 +131,9 @@ const PublicCode: FC<BlockProps> = ({ node }) => {
 
     return (
         <figure data-body-node='code'>
-            {readCodeLanguage(language) === MERMAID ? (
-                <DiagramView code={code} />
-            ) : (
+            {readCodeLanguage(language) === GRAPH ? <GraphView code={code} /> : null}
+            {readCodeLanguage(language) === MERMAID ? <DiagramView code={code} /> : null}
+            {[GRAPH, MERMAID].some((drawn) => drawn === readCodeLanguage(language)) ? null : (
                 <pre className={cn(node.attrs?.isWrapped === true && 'is-wrapped')}>
                     <code>
                         <CodeView code={code} language={language} />

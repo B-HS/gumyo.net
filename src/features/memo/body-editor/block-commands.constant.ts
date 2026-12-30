@@ -4,6 +4,7 @@ import {
     CalendarDays,
     ChevronRight,
     AppWindow,
+    ChartSpline,
     Code,
     Heading1,
     Heading2,
@@ -29,6 +30,7 @@ import {
     Table2,
     Type,
 } from 'lucide-react'
+import { GRAPH } from '@entities/memo/body/code-language'
 import { insertUnfinished } from '@features/memo/body-editor/insert-unfinished'
 import { COLUMN_COUNTS, type ColumnCount, wrapInCallout, wrapInColumns, wrapInTabs } from '@features/memo/body-layout/wrap-block'
 import { toDateOnly } from '@shared/lib/date-only'
@@ -57,6 +59,7 @@ export type BlockCommandId =
     | 'blockMath'
     | 'inlineMath'
     | 'map'
+    | 'graph'
     | 'embed'
 
 export type BlockCommand = {
@@ -70,6 +73,7 @@ export type BlockCommand = {
     apply: (chain: ChainedCommands) => ChainedCommands
 }
 
+const NEW_GRAPH = 'a = 1\ny = a * x^2'
 const NEW_TABLE = { rows: 3, cols: 3, withHeaderRow: true }
 
 /** Runs a change of its own among those of Tiptap, on the text as it is by then. */
@@ -245,6 +249,14 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
         mark: '$$x$$',
         keywords: ['줄안수식', '수식줄안', 'inlinemath', 'inlineequation', '行内数式', '数式行内'],
         apply: (chain) => insertUnfinished(chain, 'inlineMath', { latex: '' }),
+    },
+    {
+        id: 'graph',
+        group: 'insert',
+        Icon: ChartSpline,
+        mark: '',
+        keywords: ['그래프', '함수', 'graph', 'plot', 'function', 'グラフ'],
+        apply: (chain) => chain.insertContent({ type: 'codeBlock', attrs: { language: GRAPH }, content: [{ type: 'text', text: NEW_GRAPH }] }),
     },
     {
         id: 'embed',

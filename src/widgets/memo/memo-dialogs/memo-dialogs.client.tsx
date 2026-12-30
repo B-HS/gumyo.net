@@ -66,6 +66,7 @@ const MoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module
 const RemoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module.RemoveEventDialog))
 const StoredFileDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/stored-file-dialog.client')).StoredFileDialog)
 const BlogDraftDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/blog-draft-dialog.client')).BlogDraftDialog)
+const PresentDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/present-dialog.client')).PresentDialog)
 
 const getMoveTitleKey = (page: MemoPage) => {
     if (isDatabase(page)) return 'database.moveTitle' as const
@@ -104,6 +105,7 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'connect') return <ConnectDialog page={dialog.page} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'stored-file') return <StoredFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
     if (dialog.type === 'blog-draft') return <BlogDraftDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'present') return <PresentDialog page={dialog.page} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'lock') return <LockDialog page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-lock') return <RemoveLockDialog page={dialog.page} onOpenChange={handleOpenChange} />

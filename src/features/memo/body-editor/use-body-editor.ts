@@ -9,6 +9,7 @@ import { useEditor } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 import { type RefObject, useEffect, useEffectEvent, useState } from 'react'
 import type { XmlFragment } from 'yjs'
+import type { MathResults } from '@entities/memo/settings/settings.schema'
 import { readButtonId } from '@entities/memo/automation/button-link'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { readTransferredFiles } from '@features/memo/attachment/dropped-files'
@@ -35,7 +36,7 @@ import { FindMatches } from '@features/memo/find/find-matches'
 import { readThreadPlace } from '@features/memo/comment/thread-place'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { PeerCursors } from '@features/memo/presence/peer-cursors'
-import { CalculationExtension, switchCalculation } from '@features/memo/calculation/calculation-extension'
+import { chooseResults, createCalculationExtension } from '@features/memo/calculation/calculation-extension'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { cn } from '@sharpening/core/lib/cn'
 
@@ -51,7 +52,7 @@ type BodyEditorOptions = {
     className?: string
     isEditable: boolean
     /** Shows what a sum comes to behind its `=`. */
-    showsResults: boolean
+    mathResults: MathResults
     /** The menus at the cursor get the keys before the text does. */
     keyHandlerRefs: readonly RefObject<KeyHandler | null>[]
     /** `true` while the user composes a character. What comes from elsewhere has to wait then. */
@@ -81,7 +82,7 @@ export const useBodyEditor = ({
     label,
     className,
     isEditable,
-    showsResults,
+    mathResults,
     keyHandlerRefs,
     onHoldChange,
     onFocus,
@@ -129,7 +130,7 @@ export const useBodyEditor = ({
         CodeColors,
         PeerCursors,
         RunningButtons,
-        CalculationExtension,
+        createCalculationExtension({ moveNumber: t('moveNumber') }),
         Placeholder.configure({ placeholder: t('bodyPlaceholder') }),
     ])
 
@@ -226,8 +227,8 @@ export const useBodyEditor = ({
     }, [editor, isEditable])
 
     useEffect(() => {
-        if (editor !== null) switchCalculation(editor, showsResults)
-    }, [editor, showsResults])
+        if (editor !== null) chooseResults(editor, mathResults)
+    }, [editor, mathResults])
 
     useEffect(() => {
         if (editor !== null) sortChecklists(editor, sortsCheckedItems)

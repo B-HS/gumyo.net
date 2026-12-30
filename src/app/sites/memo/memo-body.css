@@ -54,6 +54,24 @@
         user-select: none;
     }
 
+    .memo-number-handle {
+        display: inline-block;
+        width: 1.25rem;
+        height: 0.75rem;
+        margin-inline: 0.25rem;
+        border: 1px solid var(--sp-border);
+        background: linear-gradient(var(--sp-muted-foreground), var(--sp-muted-foreground)) center / 1px 0.375rem no-repeat var(--sp-card);
+        cursor: ew-resize;
+        touch-action: none;
+        user-select: none;
+        vertical-align: -0.0625rem;
+    }
+
+    .memo-number-handle:is(:hover, :focus-visible) {
+        border-color: var(--sp-foreground);
+        outline: none;
+    }
+
     .memo-result::before {
         content: ' ';
         white-space: pre;

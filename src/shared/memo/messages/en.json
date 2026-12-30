@@ -187,7 +187,8 @@
             "blockMath": "Equation",
             "inlineMath": "Inline equation",
             "embed": "Embed",
-            "map": "Map"
+            "map": "Map",
+            "graph": "Graph"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -1146,8 +1147,8 @@
         "settingsGroups": "Group lists by date",
         "settingsQuickNote": "Continue the last quick note",
         "settingsQuickNoteHint": "When off, each one becomes a new memo. Open it with Option (Alt) Shift N.",
-        "settingsResults": "Show results of sums",
-        "settingsResultsHint": "End a line with = to see the result. Tab or Enter writes it down.",
+        "settingsResults": "Answers of sums",
+        "settingsResultsHint": "For lines that end with =. A suggested answer is taken with Tab. Answers follow when their sum or a value above changes.",
         "settingsSort": "Default order of lists",
         "settingsSortHint": "Folders with an order of their own keep it.",
         "settingsWebhooksHint": "Tells other services when memos change.",
@@ -2506,6 +2507,30 @@
             "menu": "Menu of {name}",
             "originalSize": "Original height",
             "toBookmark": "Turn into a bookmark"
+        },
+        "moveNumber": "Drag to change the number",
+        "mathResults": {
+            "suggest": "Suggest",
+            "insert": "Insert",
+            "off": "Off"
+        },
+        "graph": {
+            "plane": "Graph: {formulas}",
+            "surface": "3D graph: {formula}",
+            "surfaceNote": "{formula}, x and y from -{reach} to {reach}, height from {lowest} to {highest}",
+            "mistake": "Could not draw: {formula}",
+            "closer": "Zoom in",
+            "farther": "Zoom out",
+            "reset": "Back to the start"
+        },
+        "present": {
+            "start": "Present",
+            "title": "Presentation: {name}",
+            "next": "Next slide",
+            "previous": "Previous slide",
+            "place": "Slide {index} of {count}",
+            "fullscreen": "Full screen",
+            "close": "End presentation"
         }
     }
 }

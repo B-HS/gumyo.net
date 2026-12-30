@@ -11,6 +11,7 @@ import {
     History,
     Link2,
     Newspaper,
+    Presentation,
     Printer,
     FolderInput,
     FolderPlus,
@@ -190,12 +191,18 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
     const listBodyActions = (page: MemoPage, view: MemoListView): readonly MemoAction[] => {
         const { staying, going } = splitGoing(listRowMenuActions(page))
         const printAction: MemoAction = { key: 'print', label: t('print'), icon: <Printer />, onSelect: () => window.print() }
+        const presentAction: MemoAction = {
+            key: 'present',
+            label: t('present.start'),
+            icon: <Presentation />,
+            onSelect: () => onDialogOpen({ type: 'present', page }),
+        }
         /** The hub knows neither the text nor versions of a locked memo, and nobody can take its lock away without opening it. */
         if (page.encryption !== null)
             return [
                 ...staying,
                 createConnectAction(page),
-                ...(openIds.has(page.encryption.keyId) ? [createLockAction(page), printAction] : []),
+                ...(openIds.has(page.encryption.keyId) ? [createLockAction(page), presentAction, printAction] : []),
                 ...going,
             ]
         return [
@@ -221,6 +228,7 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
                 : []),
             { key: 'copy-markdown', label: t('markdownCopy'), icon: <Copy />, onSelect: () => void copyMarkdown(page) },
             { key: 'download-markdown', label: t('markdownDownload'), icon: <Download />, onSelect: () => void downloadMarkdown(page) },
+            presentAction,
             printAction,
             ...going,
         ]

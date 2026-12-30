@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 export const WEEK_STARTS = ['sunday', 'monday'] as const
 export const SHORTCUT_SETS = ['notes', 'notion'] as const
+export const MATH_RESULTS = ['suggest', 'insert', 'off'] as const
 export const MEMO_SORT_FIELDS = ['editedAt', 'createdAt', 'title'] as const
 
 /** What the user has chosen for all memos. `client` belongs to the apps, which share it. */
@@ -16,6 +17,8 @@ export const memoSettingsSchema = z.object({
     sortsCheckedItems: z.boolean().catch(false),
     /** Whether a word after `#` becomes a tag when a space follows. */
     detectsTags: z.boolean().catch(true),
+    /** Whether the answer of a sum is shown behind it, written down at once, or neither. */
+    mathResults: z.enum(MATH_RESULTS).catch('suggest'),
     /** Whether what is shown outside the app leaves out what a memo is called. */
     hidesTitles: z.boolean().catch(false),
     /** Whether the events of the calendar show up here. `null` until the user has chosen. */
@@ -25,6 +28,7 @@ export const memoSettingsSchema = z.object({
     client: z
         .looseObject({
             groupsLists: z.boolean().optional().catch(undefined),
+            /** What the app had before `mathResults`. */
             showsResults: z.boolean().optional().catch(undefined),
             shortcuts: z.enum(SHORTCUT_SETS).optional().catch(undefined),
         })
@@ -32,6 +36,7 @@ export const memoSettingsSchema = z.object({
 })
 
 export type MemoSettings = z.infer<typeof memoSettingsSchema>
+export type MathResults = (typeof MATH_RESULTS)[number]
 export type ShortcutSet = (typeof SHORTCUT_SETS)[number]
 export type WeekStart = (typeof WEEK_STARTS)[number]
 export type MemoSortField = (typeof MEMO_SORT_FIELDS)[number]
@@ -44,8 +49,13 @@ export const DEFAULT_MEMO_SETTINGS: MemoSettings = {
     continuesQuickNote: false,
     sortsCheckedItems: false,
     detectsTags: true,
+    mathResults: 'suggest',
     hidesTitles: false,
     showsCalendar: null,
     chosen: [],
     client: {},
 }
+
+/** Somebody who had turned the answers off before there were three choices still has them off. */
+export const readMathResults = ({ mathResults, chosen, client }: MemoSettings): MathResults =>
+    client.showsResults === false && !chosen.includes('mathResults') ? 'off' : mathResults

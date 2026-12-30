@@ -50,6 +50,8 @@ export type MemoDialog =
     | { type: 'connect'; page: MemoPage }
     | { type: 'stored-file'; file: ConnectionOf<'file'> }
     | { type: 'blog-draft'; page: MemoPage }
+    /** Shows the text of `page` part by part. */
+    | { type: 'present'; page: MemoPage }
     | { type: 'rename-tag'; name: string }
     | { type: 'remove-tag'; name: string }
     | { type: 'share'; page: MemoPage; tab: ShareTab }
