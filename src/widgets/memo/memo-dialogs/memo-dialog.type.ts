@@ -71,8 +71,6 @@ export type MemoDialog =
     | { type: 'webhook'; webhook: Webhook | null }
     | { type: 'renew-webhook-secret'; webhook: Webhook }
     | { type: 'remove-webhook'; webhook: Webhook }
-    /** How an AI app outside gets to the memos. */
-    | { type: 'connect-guide' }
     | { type: 'connect-ai'; provider: AiProviderName }
     | { type: 'disconnect-ai'; connection: AiProvider }
     | { type: 'local-ai' }

@@ -71,7 +71,6 @@ const MoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module
 const RemoveEventDialog = dynamic(() => loadEventDialogs().then((module) => module.RemoveEventDialog))
 const StoredFileDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/stored-file-dialog.client')).StoredFileDialog)
 const BlogDraftDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/blog-draft-dialog.client')).BlogDraftDialog)
-const ConnectGuideDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/connect-guide-dialog.client')).ConnectGuideDialog)
 const PresentDialog = dynamic(async () => (await import('@widgets/memo/memo-dialogs/present-dialog.client')).PresentDialog)
 
 const getMoveTitleKey = (page: MemoPage) => {
@@ -133,7 +132,6 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'renew-webhook-secret') return <RenewWebhookSecretDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-webhook') return <RemoveWebhookDialog webhook={dialog.webhook} onOpenChange={handleOpenChange} />
 
-    if (dialog.type === 'connect-guide') return <ConnectGuideDialog onOpenChange={handleOpenChange} />
     if (dialog.type === 'connect-ai') return <ConnectAiDialog provider={dialog.provider} onOpenChange={handleOpenChange} />
     if (dialog.type === 'disconnect-ai') return <DisconnectAiDialog connection={dialog.connection} onOpenChange={handleOpenChange} />
     if (dialog.type === 'local-ai') return <LocalAiDialog onOpenChange={handleOpenChange} />

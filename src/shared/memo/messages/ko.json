@@ -2977,7 +2977,6 @@
         },
         "connectGuide": {
             "title": "다른 AI에서 메모 쓰기",
-            "settingHint": "Claude Code, Codex 같은 앱이 메모를 찾고 쓰게 합니다.",
             "description": "MCP를 쓰는 AI 앱에 주소와 토큰을 넣으면 그 앱이 메모를 찾고 씁니다. 잠근 메모는 읽을 수 없습니다.",
             "makeToken": "1. 토큰 만들기",
             "makeTokenHint": "권한 목록의 memo 가운데 필요한 것만 고르세요. 토큰은 만들 때 한 번만 보입니다. 이 화면에는 넣지 않습니다.",

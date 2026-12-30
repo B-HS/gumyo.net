@@ -539,7 +539,7 @@ AI 로 속성 채우기
 
 다른 AI 에서 메모 쓰기
 
-- 설정의 "다른 AI에서 메모 쓰기"가 hub 의 MCP 서버(`POST /api/memo/mcp`)를 앱에 넣는 법을 보인다(`features/memo/connect-guide`). 토큰은 gumyo.net 의 API 토큰 화면에서 만들고 이 화면에는 넣지 않는다. 도구의 이름은 b-hub 의 `docs/memory/memo/api.md` 7절과 같아야 한다.
+- `ConnectGuide`(`features/memo/connect-guide/connect-guide.tsx`)가 hub 의 MCP 서버(`POST /api/memo/mcp`)를 앱에 넣는 법을 보인다. 설정 페이지에 넣는 부품이고 제 창이나 주소가 없다. 토큰은 gumyo.net 의 API 토큰 화면에서 만들고 이 화면에는 넣지 않는다. 도구의 이름은 b-hub 의 `docs/memory/memo/api.md` 7절과 같아야 한다.
 - 주소와 토큰을 넣는 앱만 된다. OAuth 로그인만 받는 앱은 hub 에 로그인 화면이 있어야 한다.
 
 결과 사진: `2026-12-30-memo-connect-guide.jpg`.

@@ -2977,7 +2977,6 @@
         },
         "connectGuide": {
             "title": "Use memos from other AI apps",
-            "settingHint": "Lets apps such as Claude Code and Codex find and write memos.",
             "description": "Give the address and a token to an AI app that speaks MCP, and it can find and write memos. It cannot read locked memos.",
             "makeToken": "1. Make a token",
             "makeTokenHint": "Under memo in the permissions, choose only what you need. The token shows once, when you make it. It never goes into this screen.",
