@@ -17,6 +17,7 @@ import { DEFAULT_MEMO_SETTINGS, type MemoSettings } from '@entities/memo/setting
 import { applyOperations, applyViewOperations } from '@entities/memo/sync/apply-operations'
 import { type BodyDraft, type BodyStoreDelays, createBodyStore } from '@entities/memo/sync/body-store'
 import { createFileStore, type FileStoreDelays } from '@entities/memo/sync/file-store'
+import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import { createLockedBodyStore } from '@entities/memo/sync/locked-body-store'
 import { type MemoCommit, type MemoDatabase, type MemoStructure, sortQueue } from '@entities/memo/sync/memo-database'
 import type { MemoApi, MemoOutcome } from '@entities/memo/sync/memo.api'
@@ -26,7 +27,7 @@ import type { ImportJobDatabase } from '@entities/memo/transfer/import-job-datab
 import type { StartImport } from '@entities/memo/transfer/start-import'
 import { createVault, INITIAL_VAULT, type VaultState } from '@entities/memo/vault/create-vault'
 import type { VaultApi } from '@entities/memo/vault/vault.api'
-import { isApiError } from '@shared/api/api-error'
+import { type ApiError, isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 
 export type MemoState = {
@@ -104,12 +105,12 @@ const SLOW_MS = 2000
 const KEPT_COUNT = 200
 const MS_PER_SECOND = 1000
 const CURSOR_EXPIRED_CODE = 'MEMO_CURSOR_EXPIRED'
-const REFUSED_STATUSES: readonly number[] = [
-    HTTP_STATUS.BAD_REQUEST,
-    HTTP_STATUS.CONFLICT,
-    HTTP_STATUS.PAYLOAD_TOO_LARGE,
-    HTTP_STATUS.UNPROCESSABLE_ENTITY,
-]
+
+/**
+ * The hub answers each operation on its own, so a 403 for all of them is about the account.
+ * They stay until the account is let in again, because a refused operation is forgotten.
+ */
+const isRefusedOperation = (error: ApiError) => isRefusedEdit(error) && error.status !== HTTP_STATUS.FORBIDDEN
 
 export const INITIAL_MEMO_STATE: MemoState = {
     status: 'loading',
@@ -451,7 +452,7 @@ export const createMemoStore = ({
         try {
             return [...(await api.send(batch)), ...(await send(queue.slice(BATCH_SIZE)))]
         } catch (error) {
-            if (!isApiError(error) || !REFUSED_STATUSES.includes(error.status)) throw error
+            if (!isApiError(error) || !isRefusedOperation(error)) throw error
             if (batch.length === 1) return [{ id: first.id, status: 'rejected', error: { code: error.code } }, ...(await send(queue.slice(1)))]
         }
 

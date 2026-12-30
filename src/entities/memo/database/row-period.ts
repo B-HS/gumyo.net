@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { MemoGroupWay } from '@entities/memo/database/database.schema'
-import type { MemoCalendar } from '@entities/memo/filter/filter'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import type { WeekStart } from '@entities/memo/settings/settings.schema'
 import { addDaysToDateOnly, fromDateOnly, isDateOnly, toDateOnly } from '@shared/lib/date-only'
 

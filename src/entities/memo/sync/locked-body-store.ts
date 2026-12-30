@@ -6,6 +6,7 @@ import type { FileApi } from '@entities/memo/file/file.api'
 import type { MemoFileInfo } from '@entities/memo/file/file.schema'
 import { type BodyDraft, INITIAL_BODY, type MemoBody } from '@entities/memo/sync/body-store'
 import { type FileStore, SECRET_FILE_MAX_BYTES, sealFile } from '@entities/memo/sync/file-store'
+import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import type { BodyEdit, MemoDatabase, SealedEdit } from '@entities/memo/sync/memo-database'
 import type { Vault } from '@entities/memo/vault/create-vault'
 import { type MemoContent, sealContent, unsealContent } from '@entities/memo/vault/sealed-content'
@@ -63,13 +64,6 @@ export const LOCK_FILE_TOO_LARGE_CODE = 'MEMO_LOCK_FILE_TOO_LARGE'
 export const LOCK_UNSENT_CODE = 'MEMO_LOCK_UNSENT'
 const ATTEMPT_COUNT = 5
 const FILE_CONCURRENCY = 3
-const REFUSED_STATUSES: readonly number[] = [
-    HTTP_STATUS.BAD_REQUEST,
-    HTTP_STATUS.FORBIDDEN,
-    HTTP_STATUS.CONFLICT,
-    HTTP_STATUS.PAYLOAD_TOO_LARGE,
-    HTTP_STATUS.UNPROCESSABLE_ENTITY,
-]
 const LOCKED_BODY: MemoBody = { status: 'locked', document: null, refusal: null }
 
 const hasCode = (error: unknown, code: string) => isApiError(error) && error.code === code
@@ -372,7 +366,7 @@ export const createLockedBodyStore = ({
             if (error.code === STALE_CODE) return (await merge(pageId, await fetchText(pageId))) && send(pageId, attempt + 1)
             if (error.code === NOT_LOCKED_CODE) await release(pageId)
             else if (error.status === HTTP_STATUS.NOT_FOUND) await forgetEdits(pageId)
-            else if (REFUSED_STATUSES.includes(error.status)) refuse(pageId, error.code)
+            else if (isRefusedEdit(error)) refuse(pageId, error.code)
             else throw error
             return false
         }

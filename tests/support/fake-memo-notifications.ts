@@ -5,6 +5,8 @@ import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub
 
 export type FakeNotification = MemoNotification & { archivedAt: string | null }
 
+/** Long enough for a screen to show that it waits. */
+const ANSWER_MS = 20
 const TOLD_AT = '2026-12-29T00:00:00.000Z'
 const selectionSchema = z.object({ ids: z.array(z.number()).optional(), value: z.boolean().default(true) })
 const snoozeSchema = z.object({ until: z.string() })
@@ -37,16 +39,24 @@ type FakeMemoNotificationsOptions = { notifications: readonly FakeNotification[]
 /** Plays how the hub tells the user of something. */
 export const createFakeMemoNotifications = ({ notifications: first, schedules: firstSchedules }: FakeMemoNotificationsOptions) => {
     const state: { items: readonly FakeNotification[]; schedules: readonly MemoSchedule[] } = { items: first, schedules: firstSchedules }
+    const paging = { size: Infinity, isBroken: false, requestCount: 0 }
 
     const isInInbox = ({ archivedAt }: FakeNotification) => archivedAt === null
     const countUnread = () => state.items.filter((item) => isInInbox(item) && item.readAt === null).length
 
-    const list = (shelf: string | null) => {
+    const list = async (shelf: string | null, cursor: string | null) => {
+        const start = Number(cursor ?? 0)
+        if (start > 0) {
+            paging.requestCount += 1
+            await Bun.sleep(ANSWER_MS)
+        }
+        if (start > 0 && paging.isBroken) return createErrorResponse(503, 'SERVICE_UNAVAILABLE', shelf ?? '')
         const items = state.items.filter((item) => {
             if (shelf === 'archived') return !isInInbox(item)
             return isInInbox(item) && (shelf !== 'unread' || item.readAt === null)
         })
-        return createDataResponse({ items, nextCursor: null, unreadCount: countUnread() })
+        const end = start + paging.size
+        return createDataResponse({ items: items.slice(start, end), nextCursor: end < items.length ? `${end}` : null, unreadCount: countUnread() })
     }
 
     const change = (body: unknown, part: 'readAt' | 'archivedAt') => {
@@ -76,15 +86,17 @@ export const createFakeMemoNotifications = ({ notifications: first, schedules: f
     }
 
     return {
+        /** Gives the list out in parts, and refuses every part after the first one while it is broken. */
+        paging,
         getItems: () => state.items,
         getSchedules: () => state.schedules,
         add: (item: FakeNotification) => {
             state.items = [item, ...state.items]
         },
         /** `null` for an address that is about something else. */
-        answer: (pathname: string, search: URLSearchParams, method: string, body: unknown): Response | null => {
+        answer: (pathname: string, search: URLSearchParams, method: string, body: unknown): Response | Promise<Response> | null => {
             const [kind, id, part] = pathname.replace('/api/memo/', '').split('/')
-            if (kind === 'notifications' && id === undefined) return list(search.get('state'))
+            if (kind === 'notifications' && id === undefined) return list(search.get('state'), search.get('cursor'))
             if (kind === 'notifications') return change(body, id === 'read' ? 'readAt' : 'archivedAt')
             if (kind === 'pages' && id !== undefined && part === 'recurrence') return method === 'DELETE' ? stopRepeating(id) : repeat(id, body)
             if (kind !== 'schedules') return null

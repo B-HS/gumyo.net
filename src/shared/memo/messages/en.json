@@ -1057,6 +1057,13 @@
         "menuLabel": "Memo navigation",
         "menuOpen": "Open the menu",
         "more": "More",
+        "listEnd": {
+            "loading": "Loading",
+            "loadingName": "Loading the next part of the list",
+            "end": "That is everything",
+            "failed": "Could not load the rest",
+            "failedDescription": "What is shown stays here. Check the connection and try again."
+        },
         "move": "Move",
         "moveEmpty": "There is no folder to move to.",
         "moveFolderTitle": "Move the folder",
@@ -1496,6 +1503,7 @@
             "accessGranted": "Your request for access was granted",
             "automation": "Automation {name}: {text}",
             "automationFailed": "An automation failed: {name}",
+            "webhook": "Turned off, because it could not be reached. Check its address.",
             "other": "Something is new"
         },
         "reminderComplete": "Done",
@@ -1521,6 +1529,7 @@
             "access_request": "Access request",
             "assigned": "Assigned to you",
             "automation": "Automation",
+            "webhook": "Webhook turned off",
             "test": "The test notification has arrived",
             "other": "Something new"
         },

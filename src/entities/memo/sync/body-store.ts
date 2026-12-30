@@ -2,6 +2,7 @@ import * as Y from 'yjs'
 import type { BodyApi } from '@entities/memo/body/body.api'
 import { BODY_SCHEMA_VERSION, mergeBody, readBodySnippet, readBodyTags } from '@entities/memo/body/body-document'
 import type { LiveEvent } from '@entities/memo/live/live.type'
+import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import type { BodyEdit, MemoDatabase, StoredBody } from '@entities/memo/sync/memo-database'
 import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
@@ -69,14 +70,6 @@ const ISO_MINUTE_LENGTH = 16
 const UPDATE_MAX_BYTES = 700_000
 const BEHIND_CODE = 'MEMO_DOCUMENT_BEHIND'
 const OUTDATED_CODE = 'MEMO_CLIENT_OUTDATED'
-const REFUSED_STATUSES: readonly number[] = [
-    HTTP_STATUS.BAD_REQUEST,
-    HTTP_STATUS.FORBIDDEN,
-    HTTP_STATUS.CONFLICT,
-    HTTP_STATUS.PAYLOAD_TOO_LARGE,
-    HTTP_STATUS.UNPROCESSABLE_ENTITY,
-]
-
 export const INITIAL_BODY: MemoBody = { status: 'loading', document: null, refusal: null }
 
 type LiveDocument = Omit<Extract<LiveEvent, { type: 'document' }>, 'type'>
@@ -85,8 +78,6 @@ const wait = (delay: number) => new Promise((resolve) => setTimeout(resolve, del
 
 /** What is stored of a memo that was locked before cannot be read here. */
 const findReadable = (body: StoredBody | null) => (body?.encryption === undefined ? body : null)
-
-const isRefusal = (error: unknown) => isApiError(error) && REFUSED_STATUSES.includes(error.status)
 
 /** Keeps edits together as long as the hub can take them in one request. */
 const splitEdits = (edits: readonly BodyEdit[]) =>
@@ -374,7 +365,7 @@ export const createBodyStore = ({
                 onRefused([error.code])
                 return
             }
-            if (!isRefusal(error)) throw error
+            if (!isRefusedEdit(error)) throw error
             refuse(pageId, error.code)
         }
     }
@@ -398,7 +389,7 @@ export const createBodyStore = ({
                 try {
                     await pull(pageId)
                 } catch (error) {
-                    if (!isRefusal(error) && !(isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND)) throw error
+                    if (!isRefusedEdit(error) && !(isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND)) throw error
                     if (body.status !== 'ready') show(session, { status: 'missing' })
                 }
             }

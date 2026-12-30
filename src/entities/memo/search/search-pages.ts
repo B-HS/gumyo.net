@@ -1,4 +1,5 @@
-import { checkCondition, type MemoCalendar } from '@entities/memo/filter/filter'
+import { checkCondition } from '@entities/memo/filter/filter'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import type { MemoCondition } from '@entities/memo/filter/filter.schema'
 import { comparePositions } from '@entities/memo/page/page-position'
 import { isDatabase, isFolder, isListed, type MemoPageMap } from '@entities/memo/page/page-tree'

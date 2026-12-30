@@ -8,7 +8,7 @@ import { addMonthsToDateOnly, findSpanDays } from '@entities/memo/database/row-p
 import { sortRows } from '@entities/memo/database/row-sort'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import { createFittingValues, listViewRows } from '@entities/memo/database/view-rows'
-import type { MemoCalendar } from '@entities/memo/filter/filter'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoOption, createMemoProperty, createMemoSource, createMemoView } from '@tests/support/create-memo-source'
