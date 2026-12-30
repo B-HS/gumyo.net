@@ -167,15 +167,11 @@ export const ApiTokenIssueForm: FC<ApiTokenIssueFormProps> = ({ nameRef, choices
                 {shownEndpoints.length > 0 ? (
                     <Collapsible className='border border-border'>
                         <CollapsibleTrigger asChild>
-                            <Button
-                                type='button'
-                                variant='ghost'
-                                size='bar-sm'
-                                className='group h-9 w-full justify-between px-2.5 text-xs font-normal'>
+                            <Button type='button' variant='ghost' size='bar-sm' className='h-9 w-full justify-between px-2.5 text-xs font-normal'>
                                 <span>
                                     부를 수 있는 주소 <span className='tabular-nums'>{shownEndpoints.length}개</span>
                                 </span>
-                                <ChevronDown aria-hidden='true' className='transition-transform group-data-[state=open]:rotate-180' />
+                                <ChevronDown aria-hidden='true' />
                             </Button>
                         </CollapsibleTrigger>
                         <CollapsibleContent>

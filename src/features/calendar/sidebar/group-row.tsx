@@ -9,6 +9,7 @@ import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { resolveGroupColor } from '@shared/constants/event-color'
 import { ColorSwatch } from '@shared/ui/color-swatch'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 
 export type GroupRowProps = {
     group: CalendarGroup
@@ -51,7 +52,7 @@ export const GroupRow: FC<GroupRowProps> = ({ group: { id, name, color, isVisibl
             <ContextMenuContent>
                 <ContextMenuItem onSelect={onEdit}>{messages.edit}</ContextMenuItem>
                 <ContextMenuSeparator />
-                <ContextMenuItem onSelect={onDelete} className='text-destructive focus:text-destructive'>
+                <ContextMenuItem onSelect={onDelete} className={DESTRUCTIVE_MENU_ITEM_CLASS}>
                     {messages.delete}
                 </ContextMenuItem>
             </ContextMenuContent>
