@@ -2401,7 +2401,7 @@
             },
             "blog": "Send to the blog as a draft",
             "blogHint": "It becomes only a draft. You publish it in the blog yourself.",
-            "blogLeftOut": "Files, pictures, comments and links to other memos are left out. Add pictures in the blog.",
+            "blogLeftOut": "Comments and links to other memos are left out. Pictures and files go along.",
             "blogWay": "Where to put it",
             "blogAgain": "The post from before: {title}",
             "blogNew": "A new draft",
@@ -2413,6 +2413,11 @@
             "blogScheduled": "A scheduled post is left alone. Cancel the schedule in the blog or make a new draft.",
             "blogSent": "Sent to the blog as a draft.",
             "blogMissing": "{count} files and pictures were left out.",
+            "blogMissingReason": {
+                "noContent": "not uploaded yet",
+                "tooLarge": "too large",
+                "unreadable": "could not be read"
+            },
             "blogRefused": "This memo cannot be sent to the blog.",
             "blogFailed": "It could not be sent to the blog. Check your connection and try again.",
             "eventSearch": "Find an event",
