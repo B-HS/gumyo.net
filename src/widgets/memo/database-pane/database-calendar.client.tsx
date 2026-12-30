@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import type { MemoProperty, OptionColor } from '@entities/memo/database/database.schema'
 import { canMoveBars, type DateSource, readRowBar } from '@entities/memo/database/row-bars'
-import { addMonthsToDateOnly } from '@entities/memo/database/row-period'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { findDayAt } from '@features/memo/database-view/find-day-at'
 import { MonthGrid } from '@features/memo/database-view/month-grid'
@@ -12,7 +11,7 @@ import { useBarActions } from '@features/memo/database-view/use-bar-actions'
 import { useBarDrag } from '@features/memo/database-view/use-bar-drag'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
-import { fromDateOnly } from '@shared/lib/date-only'
+import { fromDateOnly, getMonthStart } from '@shared/lib/date-only'
 import { PeriodBar } from '@widgets/memo/database-pane/period-bar'
 import { RowBarLink } from '@widgets/memo/database-pane/row-bar-link'
 
@@ -29,8 +28,6 @@ type DatabaseCalendarProps = {
     /** `null` when nobody can write the day. */
     onRowCreate: ((day: string) => void) | null
 }
-
-const MONTH_LENGTH = 7
 
 /** The rows of a view on the days of a month. */
 export const DatabaseCalendar: FC<DatabaseCalendarProps> = ({
@@ -64,7 +61,7 @@ export const DatabaseCalendar: FC<DatabaseCalendarProps> = ({
                 title={title}
                 undated={undated}
                 getRowHref={getRowHref}
-                onMove={(step) => setMonth(addMonthsToDateOnly(`${month.slice(0, MONTH_LENGTH)}-01`, step))}
+                onMove={(step) => setMonth(getMonthStart(month, step))}
                 onToday={() => setMonth(today)}
             />
             <MonthGrid
