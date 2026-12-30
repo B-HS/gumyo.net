@@ -1,10 +1,9 @@
 'use client'
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Ellipsis, LogOut, MonitorSmartphone } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
+import { LogOut, MonitorSmartphone } from 'lucide-react'
+import { type FC, useState } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
-import { Button } from '@sharpening/core/components/button'
 import { userSessionListQueryOptions } from '@entities/gumyo/user-session/user-session.query'
 import type { UserSession, UserSessionListQuery } from '@entities/gumyo/user-session/user-session.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
@@ -12,6 +11,9 @@ import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { parseUserAgent } from '@features/gumyo/user-agent/parse-user-agent'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
@@ -45,13 +47,12 @@ const getConditions = ({ state }: UserSessionListQuery): readonly ListCondition[
     state ? [{ name: '상태', value: STATE_LABEL[state], params: ['state'] }] : []
 
 export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [quickViewSession, setQuickViewSession] = useState<UserSession | null>(null)
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
     const [endTarget, setEndTarget] = useState<{ session: UserSession; isEveryDevice: boolean } | null>(null)
     const [isEndOpen, setIsEndOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, dataUpdatedAt, isError, isPlaceholderData, refetch } = useQuery({
         ...userSessionListQueryOptions(query),
         placeholderData: keepPreviousData,
@@ -81,31 +82,16 @@ export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, 
         setIsEndOpen(true)
     }
 
-    const handleEndCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const buttons = [...(contentRef.current?.querySelectorAll<HTMLElement>('[data-session-menu]') ?? [])]
-        const button = buttons.find(({ dataset }) => dataset.sessionMenu === endTarget?.session.id)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleEndCloseFocus = (event: Event) => returnFocusToRow(event, endTarget?.session.id)
 
     const menuColumn: ResourceTableColumn<UserSession> = {
         key: 'menu',
         label: '메뉴',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
+        className: ROW_ICON_COLUMN_CLASS_NAME,
         render: (session) => (
             <ActionMenu
-                trigger={
-                    <Button
-                        variant='ghost'
-                        size='bar-icon'
-                        aria-label={`${session.userEmail} ${parseUserAgent(session.userAgent)} 메뉴`}
-                        data-session-menu={session.id}
-                        className='w-10 text-muted-foreground hover:text-foreground'>
-                        <Ellipsis aria-hidden='true' />
-                    </Button>
-                }
+                trigger={<RowMenuButton aria-label={`${session.userEmail} ${parseUserAgent(session.userAgent)} 메뉴`} rowId={session.id} />}
                 items={[
                     { key: 'end-one', label: '이 기기 끊기', icon: <LogOut />, isDestructive: true, onSelect: () => handleAskEnd(session, false) },
                     {

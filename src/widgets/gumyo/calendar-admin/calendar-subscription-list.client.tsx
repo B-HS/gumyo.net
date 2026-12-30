@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CalendarSync } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
+import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { adminCalendarSubscriptionsQueryOptions, useSetCalendarSubscriptionActive } from '@entities/gumyo/calendar-admin/calendar-admin.query'
 import type { AdminCalendarSubscription } from '@entities/gumyo/calendar-admin/calendar-admin.schema'
@@ -11,6 +11,7 @@ import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { isMissing } from '@shared/gumyo/lib/error-message'
@@ -80,11 +81,10 @@ const COLUMNS: readonly ResourceTableColumn<AdminCalendarSubscription>[] = [
 
 /** Calendars that users read in the calendar of their phone. The secret addresses are not here, not even in part. */
 export const CalendarSubscriptionList: FC<CalendarSubscriptionListProps> = ({ query, canWrite, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [target, setTarget] = useState<AdminCalendarSubscription | null>(null)
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, isError, isPlaceholderData, refetch } = useQuery({
         ...adminCalendarSubscriptionsQueryOptions(toCalendarListQuery(query)),
         placeholderData: keepPreviousData,
@@ -118,12 +118,7 @@ export const CalendarSubscriptionList: FC<CalendarSubscriptionListProps> = ({ qu
         }
     }
 
-    const handleCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-subscription-switch='${target?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleCloseFocus = (event: Event) => returnFocusToRow(event, target?.id)
 
     const switchColumn: ResourceTableColumn<AdminCalendarSubscription> = {
         key: 'switch',
@@ -138,7 +133,7 @@ export const CalendarSubscriptionList: FC<CalendarSubscriptionListProps> = ({ qu
                     variant='outline'
                     size='xs'
                     aria-label={`${getOwnerName(subscription)} ${action}`}
-                    data-subscription-switch={subscription.id}
+                    data-row-action={subscription.id}
                     onClick={() => handleAsk(subscription)}>
                     {action}
                 </Button>

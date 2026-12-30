@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { KeyRound, Plus, Trash2 } from 'lucide-react'
+import { KeyRound, Plus } from 'lucide-react'
 import { type FC, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { myApiTokenChoicesQueryOptions, myApiTokensQueryOptions, useRevokeMyApiToken } from '@entities/gumyo/api-token/api-token.query'
@@ -14,7 +14,10 @@ import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { QuickView } from '@features/gumyo/quick-view/quick-view'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { formatKstDateTime } from '@shared/lib/date'
 import { BarButton } from '@shared/ui/bar-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -33,13 +36,13 @@ const describeRevoke = ({ lastUsedAt }: ApiToken) =>
 
 /** Tokens of the visitor, which programs use to call the API. */
 export const OwnApiTokenList: FC = () => {
-    const contentRef = useRef<HTMLDivElement>(null)
     const nameRef = useRef<HTMLInputElement>(null)
 
     const [isIssueOpen, setIsIssueOpen] = useState(false)
     const [target, setTarget] = useState<ApiToken | null>(null)
     const [openPanel, setOpenPanel] = useState<'view' | 'revoke' | null>(null)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, dataUpdatedAt, isError, refetch } = useQuery(myApiTokensQueryOptions())
     const choices = useQuery(myApiTokenChoicesQueryOptions())
     const { mutateAsync: revoke } = useRevokeMyApiToken()
@@ -54,20 +57,10 @@ export const OwnApiTokenList: FC = () => {
     const handleRevoke = async () => {
         if (target === null) return true
 
-        try {
-            await revoke(target.id)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(revoke(target.id))
     }
 
-    const handleRevokeCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-token-revoke='${target?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleRevokeCloseFocus = (event: Event) => returnFocusToRow(event, target?.id)
 
     const renderExpiry = ({ expiresAt }: ApiToken) => {
         if (expiresAt === null) return <span className='text-2xs text-muted-foreground'>만료 없음</span>
@@ -129,18 +122,8 @@ export const OwnApiTokenList: FC = () => {
             key: 'revoke',
             label: '폐기',
             isPriority: true,
-            className: 'w-10 px-0! text-center',
-            render: (token) => (
-                <Button
-                    variant='ghost'
-                    size='bar-icon'
-                    aria-label={`${getTokenName(token)} 폐기`}
-                    data-token-revoke={token.id}
-                    onClick={() => handleOpen('revoke', token)}
-                    className='w-10 text-muted-foreground hover:text-destructive'>
-                    <Trash2 aria-hidden='true' />
-                </Button>
-            ),
+            className: ROW_ICON_COLUMN_CLASS_NAME,
+            render: (token) => <RowRemoveButton label={`${getTokenName(token)} 폐기`} rowId={token.id} onClick={() => handleOpen('revoke', token)} />,
         },
     ]
 

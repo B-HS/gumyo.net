@@ -1,15 +1,17 @@
 'use client'
 
-import { ChevronDown, Ellipsis, Plus, Tags } from 'lucide-react'
+import { ChevronDown, Plus, Tags } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { type FC, useRef, useState } from 'react'
-import { Button } from '@sharpening/core/components/button'
+import { type FC, useState } from 'react'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { ActionMenu } from '@shared/ui/action-menu'
@@ -41,12 +43,11 @@ const KIND_OPTIONS = [
 ]
 
 export const TaxonomyTable: FC<TaxonomyTableProps> = ({ rows, query, canWrite, canDelete }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [dialog, setDialog] = useState<TaxonomyDialog | null>(null)
     const [dialogKey, setDialogKey] = useState(0)
     const [isDialogOpen, setIsDialogOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const router = useRouter()
 
     const address = { pathname: PATHNAME, query }
@@ -59,30 +60,16 @@ export const TaxonomyTable: FC<TaxonomyTableProps> = ({ rows, query, canWrite, c
         setIsDialogOpen(true)
     }
 
-    const handleDeleteCloseFocus = (row: TaxonomyRow) => (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-taxonomy-menu='${getTaxonomyRowId(row)}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleDeleteCloseFocus = (row: TaxonomyRow) => (event: Event) => returnFocusToRow(event, getTaxonomyRowId(row))
 
     const menuColumn: ResourceTableColumn<TaxonomyRow> = {
         key: 'menu',
         label: '메뉴',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
+        className: ROW_ICON_COLUMN_CLASS_NAME,
         render: (row) => (
             <ActionMenu
-                trigger={
-                    <Button
-                        variant='ghost'
-                        size='bar-icon'
-                        aria-label={`${row.name} ${TAXONOMY_KIND_LABEL[row.kind]} 메뉴`}
-                        data-taxonomy-menu={getTaxonomyRowId(row)}
-                        className='w-10 text-muted-foreground hover:text-foreground'>
-                        <Ellipsis aria-hidden='true' />
-                    </Button>
-                }
+                trigger={<RowMenuButton aria-label={`${row.name} ${TAXONOMY_KIND_LABEL[row.kind]} 메뉴`} rowId={getTaxonomyRowId(row)} />}
                 items={[
                     ...(canWrite ? [{ key: 'rename', label: '이름 바꾸기', onSelect: () => openDialog({ action: 'rename', row }) }] : []),
                     ...(canDelete
