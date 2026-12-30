@@ -4,9 +4,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { type FC, useState } from 'react'
 import { createFolder, deleteFolder, updateFolder } from '@entities/drive/drive.api'
 import { sumFolderContents } from '@entities/drive/drive.folder'
+import { getDriveNameIssue } from '@entities/drive/drive.name'
 import type { DriveFolderContent, DriveFolderUpdateInput } from '@entities/drive/drive.type'
 import { createFolderPickerItems } from '@features/folder-picker/create-folder-picker-items'
 import { FolderPicker } from '@features/folder-picker/folder-picker'
+import { DRIVE_NAME_ISSUE_LABEL } from '@features/gumyo/drive-label/drive-label.constant'
 import { NameDialog } from '@features/name-dialog/name-dialog'
 import { isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
@@ -33,20 +35,12 @@ type FolderActionsProps = {
     onRemovedCloseAutoFocus: (event: Event) => void
 }
 
-const NAME_MAX_LENGTH = 255
-const PARENT_DIRECTORY_NAME = '..'
-const INVALID_NAME_MESSAGE = '쓸 수 없는 이름입니다.'
 const FOLDER_ERROR_MESSAGE = {
     DRIVE_FOLDER_NAME_DUPLICATE: '같은 이름의 폴더가 이미 있습니다.',
     DRIVE_FOLDER_CIRCULAR_REF: '자기 자신이나 그 안의 폴더로는 옮길 수 없습니다.',
     DRIVE_FOLDER_NOT_FOUND: '이미 없는 폴더입니다.',
-    VALIDATION_ERROR: INVALID_NAME_MESSAGE,
+    VALIDATION_ERROR: DRIVE_NAME_ISSUE_LABEL.invalid,
 } as const
-
-const getNameIssue = (name: string) => {
-    if (name === PARENT_DIRECTORY_NAME) return INVALID_NAME_MESSAGE
-    return [...name].length > NAME_MAX_LENGTH ? `${NAME_MAX_LENGTH}자까지 쓸 수 있습니다.` : undefined
-}
 
 /** The dialog of one action on a folder. Mount it with a new `key` for every action, so that no earlier error is left. */
 export const FolderActions: FC<FolderActionsProps> = ({
@@ -93,9 +87,9 @@ export const FolderActions: FC<FolderActionsProps> = ({
         const handleSubmit = async (name: string) => {
             if (name === folder?.name) return true
 
-            const issue = getNameIssue(name)
-            if (issue !== undefined) {
-                setNameError(issue)
+            const issue = getDriveNameIssue(name)
+            if (issue !== null) {
+                setNameError(DRIVE_NAME_ISSUE_LABEL[issue])
                 return false
             }
 
