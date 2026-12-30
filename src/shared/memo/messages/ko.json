@@ -2860,7 +2860,13 @@
                 "paw": "동물",
                 "sparkles": "반짝임"
             },
-            "symbolKind": "기호"
+            "symbolKind": "기호",
+            "picture": "그림",
+            "pictureChoose": "그림 고르기",
+            "pictureHint": "가운데를 정사각형으로 잘라 작게 줄여 넣습니다.",
+            "pictureUsed": "쓰고 있는 그림",
+            "pictureOf": "{name}의 그림",
+            "pictureFailed": "이 그림을 아이콘으로 쓰지 못했습니다"
         },
         "look": {
             "title": "모양",

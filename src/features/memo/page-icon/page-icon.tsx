@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import Image from 'next/image'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { OptionColor } from '@entities/memo/database/database.schema'
@@ -12,6 +13,8 @@ type PageIconProps = {
     /** Its size, as `size-4`. */
     className?: string
 }
+
+const PICTURE_PX = 128
 
 const COLOR_CLASS = {
     gray: 'text-slate-500',
@@ -32,6 +35,19 @@ export const PageIcon: FC<PageIconProps> = ({ icon, fallback: Fallback, classNam
             <span aria-hidden='true' data-slot='page-icon' className={cn('@container-[size] flex shrink-0 items-center justify-center', className)}>
                 <span className='text-[88cqw] leading-none'>{icon.value}</span>
             </span>
+        )
+    if (icon?.type === 'picture')
+        return (
+            <Image
+                src={icon.data}
+                alt=''
+                width={PICTURE_PX}
+                height={PICTURE_PX}
+                unoptimized
+                draggable={false}
+                data-slot='page-icon'
+                className={cn('block shrink-0 object-cover', className)}
+            />
         )
     const Symbol = icon !== null && isPageSymbol(icon.name) ? PAGE_SYMBOLS[icon.name] : Fallback
     if (Symbol === undefined) return null

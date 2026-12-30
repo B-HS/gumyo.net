@@ -8,7 +8,7 @@ import type { VaultKey } from '@entities/memo/vault/vault.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 
 /** Raise it when a stored page needs a field that it did not have. The pages are read from the hub again, and the waiting changes stay. */
-const VERSION = 12
+const VERSION = 13
 
 const STORE = {
     PAGES: 'pages',
