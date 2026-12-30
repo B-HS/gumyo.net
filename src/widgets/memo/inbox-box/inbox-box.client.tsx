@@ -29,6 +29,8 @@ import type { MemoNotification, MemoSchedule, NotificationKind, NotificationShel
 import { findRepeatChoice } from '@entities/memo/reminder/reminder-choices'
 import { ListEnd } from '@features/memo/list-end/list-end'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { PaneStatus } from '@features/memo/memo-pane/pane-status'
+import { UnloadedList } from '@features/memo/memo-pane/unloaded-list'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -42,10 +44,7 @@ import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
 import { EmptyState } from '@shared/ui/empty-state'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { SegmentedControl } from '@shared/ui/segmented-control'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type InboxBoxProps = {
@@ -84,7 +83,7 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
     const [tab, setTab] = useState<InboxTab>('inbox')
 
     const t = useTranslations('memo')
-    const { pages, connection } = useMemoState()
+    const { pages } = useMemoState()
     const { today } = useMemoCalendar()
     const getName = usePageName()
     const { writeTitle, writeDetail } = useNotificationText()
@@ -229,16 +228,17 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
 
     const renderContent = () => {
         const found = isComing ? schedules.data : items
-        if (found === undefined && (isComing ? schedules.isError : isError))
+        if (found === undefined)
             return (
-                <LoadError
-                    title={t('inboxFailed')}
-                    description={t('publishLoadFailedDescription')}
-                    retryLabel={t('retry')}
-                    onRetry={() => void (isComing ? schedules.refetch() : refetch())}
+                <UnloadedList
+                    label={t('inbox')}
+                    variant='double'
+                    count={SKELETON_COUNT}
+                    isError={isComing ? schedules.isError : isError}
+                    failure={{ title: t('inboxFailed') }}
+                    onRetry={isComing ? schedules.refetch : refetch}
                 />
             )
-        if (found === undefined) return <ListSkeleton label={t('inbox')} variant='double' count={SKELETON_COUNT} />
         if (found.length === 0) return renderEmpty()
         return <ul aria-label={t(`inboxTab.${tab}`)}>{isComing ? schedules.data?.map(renderSchedule) : items?.map(renderNotification)}</ul>
     }
@@ -269,15 +269,7 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
                 </div>
             </VirtualScroll>
             <BottomBar
-                status={
-                    connection === 'online' ? (
-                        <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                            {t('inboxUnreadCount', { count: unreadCount })}
-                        </span>
-                    ) : (
-                        <ConnectionStatus />
-                    )
-                }
+                status={<PaneStatus>{t('inboxUnreadCount', { count: unreadCount })}</PaneStatus>}
                 actions={
                     <>
                         <BarButton

@@ -9,7 +9,7 @@ import type { EmailAddress } from '@entities/mailbox/mailbox.schema'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { isConfirmEnter } from '@shared/lib/keyboard'
 import { parseRecipientList, RECIPIENT_SEPARATOR_PATTERN } from '@shared/mail/lib/email'
-import { PopoverAnchor } from '@shared/mail/ui/popover-anchor'
+import { PopoverAnchor } from '@shared/ui/popover-anchor'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const MAX_SUGGESTIONS = 8

@@ -57,7 +57,7 @@
 - `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이다. 요청이 끝날 때까지 기다리려면 `ConfirmDialog` 를 쓴다.
 - 창과 메뉴는 `body` 에 붙는다. 화면 안쪽 요소에 준 CSS 변수와 클래스를 물려받지 못하므로 함께 쓸 값은 `:root` 나 `body` 에 둔다.
 - `PopoverContent` 는 대화상자 역할인데 제목 컴포넌트가 없다. `aria-label` 을 준다.
-- `Popover` 에 anchor 가 없다. 누른 자리에 띄우려면 `radix-ui` 의 `Popover.Anchor` 를 감싼다. 예: `src/shared/calendar/ui/pointer-popover-anchor.tsx`.
+- `Popover` 에 anchor 가 없다. 누른 자리에 띄우려면 `src/shared/ui/popover-anchor.tsx` 를 쓴다. 예: `src/shared/calendar/ui/pointer-popover-anchor.tsx`.
 - `DropdownMenu` 와 `ContextMenu` 에는 하위 메뉴와 위험 항목 모양이 없다. 선택지가 적으면 같은 메뉴에 라디오로 펼치고, 위험 항목은 `src/shared/ui/action-menu.tsx` 처럼 글자색을 준다.
 - `ContextMenuTrigger` 는 `asChild` 가 없으면 `span` 으로 감싸 배치가 깨진다. 안쪽 요소가 `contextmenu` 의 전파나 기본 동작을 막으면 메뉴가 열리지 않는다.
 - `Drawer` 는 아래쪽에만 붙고 닫기 버튼을 끌 수 없다. 옆에서 나오는 창은 `Sheet` 를 쓴다.

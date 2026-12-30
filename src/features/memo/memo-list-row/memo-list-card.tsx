@@ -7,7 +7,6 @@ import type { FC } from 'react'
 import { Checkbox } from '@sharpening/core/components/checkbox'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { DigestCounts } from '@features/memo/memo-list-row/memo-digest'
@@ -17,6 +16,7 @@ import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { usePageDrag } from '@features/memo/page-drag/use-page-drag'
 import { PageMark } from '@features/memo/page-icon/page-mark'
 import { useHasBeenSeen } from '@shared/hooks/use-has-been-seen'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 
 type MemoListCardProps = {
     page: MemoPage
@@ -131,7 +131,7 @@ export const MemoListCard: FC<MemoListCardProps> = ({
     }
 
     return (
-        <ActionContextMenu actions={choice === undefined ? menuActions : []}>
+        <ActionContextMenu items={choice === undefined ? menuActions : []}>
             <li
                 ref={setNodeRef}
                 {...listeners}

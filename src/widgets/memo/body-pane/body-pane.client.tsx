@@ -1,25 +1,9 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import {
-    ArchiveRestore,
-    Ellipsis,
-    FileText,
-    Globe,
-    History,
-    LockOpen,
-    Maximize2,
-    MessageSquare,
-    Palette,
-    Sparkles,
-    Star,
-    TextSearch,
-    UserPlus,
-    Users,
-} from 'lucide-react'
+import { FileText, Globe, History, LockOpen, Maximize2, MessageSquare, Palette, Sparkles, TextSearch, UserPlus, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import { Popover as PopoverParts } from 'radix-ui'
 import { type FC, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent } from '@sharpening/core/components/popover'
@@ -46,7 +30,11 @@ import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useAddressedBlock } from '@features/memo/memo-link/use-addressed-block'
 import { openHref } from '@features/memo/memo-link/open-href'
+import { FavoriteButton } from '@features/memo/memo-pane/favorite-button'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
+import { TrashButtons } from '@features/memo/memo-pane/trash-buttons'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { PageIcon } from '@features/memo/page-icon/page-icon'
@@ -63,14 +51,13 @@ import { TitleField } from '@features/memo/title-field/title-field'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { useToday } from '@shared/hooks/use-today'
 import { createDatabaseHref, createListHref, createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
-import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
+import { PopoverAnchor } from '@shared/ui/popover-anchor'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-templates'
 import { MemoBody } from '@widgets/memo/body-pane/memo-body.client'
@@ -142,7 +129,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         settings: { client, firstLine },
         vault: { openIds },
     } = useMemoState()
-    const { rename, toggleFavorite, toggleReadOnly, restore } = useMemoCommands()
+    const { rename, toggleReadOnly } = useMemoCommands()
     const { listBodyActions, listTrashActions } = usePageActions(onDialogOpen)
     const { createFrom } = useMemoTemplates()
     const getName = usePageName()
@@ -169,14 +156,11 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
 
     const isBeside = rowPlace?.isBeside === true
     const lead = isBeside ? null : (
-        <div className={cn('flex shrink-0 items-stretch', rowPlace === null && 'min-[53rem]:hidden')}>
-            <PageBarBack
-                variant='icon'
-                href={rowPlace?.databaseHref ?? createListHref(view)}
-                label={t(rowPlace === null ? 'backToList' : 'database.back')}
-                linkComponent={MemoLink}
-            />
-        </div>
+        <PaneBack
+            place={rowPlace === null ? 'list' : 'always'}
+            href={rowPlace?.databaseHref ?? createListHref(view)}
+            label={t(rowPlace === null ? 'backToList' : 'database.back')}
+        />
     )
 
     if (page === undefined) {
@@ -208,7 +192,6 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
 
     const isTrashed = page.trashedAt !== null
     const isLocked = page.encryption !== null
-    const isFavorite = page.favoritePosition !== null
     const historyHref = createPageHref(page.id, view, '')
     const canEdit = !isTrashed && !page.isReadOnly && mayEdit(page)
     /** The hub shows what was done with a page only to those who can change it. */
@@ -301,17 +284,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
             }
             end={
                 isTrashed ? (
-                    <>
-                        <ActionMenu
-                            trigger={
-                                <BarIconButton isWide label={t('more')}>
-                                    <Ellipsis aria-hidden='true' />
-                                </BarIconButton>
-                            }
-                            items={listTrashActions(page).slice(1)}
-                        />
-                        <BarButton label={t('restore')} icon={<ArchiveRestore />} onClick={() => restore(page)} />
-                    </>
+                    <TrashButtons page={page} actions={listTrashActions(page)} />
                 ) : (
                     <>
                         <PeerFaces peers={peers} className='flex shrink-0 items-center gap-1 px-2.5 print:hidden' />
@@ -353,26 +326,13 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 <History aria-hidden='true' />
                             </BarIconButton>
                         )}
-                        <BarIconButton
-                            isWide
-                            label={t(isFavorite ? 'favoriteRemove' : 'favoriteAdd')}
-                            onClick={() => toggleFavorite(page)}
-                            className={cn(isFavorite && 'text-foreground')}>
-                            <Star aria-hidden='true' className={cn(isFavorite && 'fill-current')} />
-                        </BarIconButton>
+                        <FavoriteButton page={page} />
                         <Popover open={isLookOpen} onOpenChange={setIsLookOpen}>
-                            <PopoverParts.Anchor asChild>
+                            <PopoverAnchor asChild>
                                 <div className='flex items-stretch'>
-                                    <ActionMenu
-                                        trigger={
-                                            <BarIconButton isWide label={t('more')}>
-                                                <Ellipsis aria-hidden='true' />
-                                            </BarIconButton>
-                                        }
-                                        items={[...findActions, lookAction, ...listBodyActions(page, view)]}
-                                    />
+                                    <PaneMenu isWide label={t('more')} items={[...findActions, lookAction, ...listBodyActions(page, view)]} />
                                 </div>
-                            </PopoverParts.Anchor>
+                            </PopoverAnchor>
                             <PopoverContent
                                 align='end'
                                 aria-label={t('look.title')}

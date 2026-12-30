@@ -3,16 +3,14 @@
 import { X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { badgeVariants } from '@sharpening/core/components/badge'
 import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
-import { cn } from '@sharpening/core/lib/cn'
 import { CONDITION_FIELDS, createCondition, listPresets, TAG_OPERATORS } from '@entities/memo/filter/condition-fields'
 import type { MemoCondition } from '@entities/memo/filter/filter.schema'
 import type { MemoTag } from '@entities/memo/tag/tag-list'
 import { hasTag, isSameTag } from '@entities/memo/tag/tag-name'
+import { ChoiceBadge } from '@features/memo/choice-badge/choice-badge'
 import { useConditionLabel } from '@features/memo/memo-condition/use-condition-label'
-import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { OptionSelect } from '@shared/ui/option-select'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
@@ -50,17 +48,9 @@ const TagChoice: FC<{ condition: TagCondition; tags: readonly MemoTag[]; onChang
                     const isChosen = hasTag(condition.value, name)
                     return (
                         <li key={name} className='flex max-w-full min-w-0'>
-                            <button
-                                type='button'
-                                aria-pressed={isChosen}
-                                onClick={() => toggle(name)}
-                                className={cn(
-                                    badgeVariants({ variant: isChosen ? 'default' : 'outline' }),
-                                    'relative min-w-0 outline-none focus-visible:border-ring',
-                                    COARSE_POINTER_TOUCH_TARGET,
-                                )}>
+                            <ChoiceBadge isChosen={isChosen} onClick={() => toggle(name)}>
                                 <span className='truncate leading-normal'>#{name}</span>
-                            </button>
+                            </ChoiceBadge>
                         </li>
                     )
                 })}

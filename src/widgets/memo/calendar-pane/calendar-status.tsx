@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { getLocalTimeZone } from '@shared/lib/get-local-time-zone'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
+import { ConnectionStatus } from '@features/memo/memo-pane/connection-status'
 
 /** Says that nothing can be changed without a connection, or where the clocks are when that is not here. */
 export const CalendarStatus: FC<{ timeZone: string }> = ({ timeZone }) => {

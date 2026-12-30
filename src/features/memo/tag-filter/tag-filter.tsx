@@ -2,11 +2,10 @@
 
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { badgeVariants } from '@sharpening/core/components/badge'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoTag } from '@entities/memo/tag/tag-list'
 import { hasTag, isSameTag } from '@entities/memo/tag/tag-name'
-import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
+import { ChoiceBadge } from '@features/memo/choice-badge/choice-badge'
 import type { MemoTagsView } from '@shared/memo/lib/memo-route'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SegmentedControl } from '@shared/ui/segmented-control'
@@ -44,19 +43,14 @@ export const TagFilter: FC<TagFilterProps> = ({ view, tags, onChange }) => {
 
                         return (
                             <li key={name} className='flex max-w-full min-w-0'>
-                                <button
-                                    type='button'
-                                    aria-pressed={isChosen || isExcluded}
+                                <ChoiceBadge
+                                    isChosen={isChosen}
                                     aria-label={isExcluded ? t('tagExcluded', { name }) : `#${name}`}
                                     onClick={() => onChange(pressTag(view, name))}
-                                    className={cn(
-                                        badgeVariants({ variant: isChosen ? 'default' : 'outline' }),
-                                        'relative min-w-0 outline-none focus-visible:border-ring',
-                                        isExcluded && 'text-muted-foreground line-through',
-                                        COARSE_POINTER_TOUCH_TARGET,
-                                    )}>
+                                    isPressed={isChosen || isExcluded}
+                                    className={cn(isExcluded && 'text-muted-foreground line-through')}>
                                     <span className='truncate leading-normal'>#{name}</span>
-                                </button>
+                                </ChoiceBadge>
                             </li>
                         )
                     })}

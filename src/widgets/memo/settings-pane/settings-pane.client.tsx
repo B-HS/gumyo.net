@@ -3,11 +3,10 @@
 import { useTranslations } from 'next-intl'
 import { type FC, useEffect } from 'react'
 import { ConnectGuide } from '@features/memo/connect-guide/connect-guide'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
 import type { SettingsSection } from '@shared/memo/constants/settings-section'
 import { SETTINGS_PATH } from '@shared/memo/constants/site'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { AiSettings } from '@widgets/memo/settings-pane/ai-settings.client'
 import { CalendarSettings } from '@widgets/memo/settings-pane/calendar-settings.client'
@@ -68,11 +67,7 @@ export const SettingsPane: FC<SettingsPaneProps> = ({ section, onDialogOpen }) =
         <MemoPane
             label={t(`settingsPage.name.${section}`)}
             title={t(`settingsPage.name.${section}`)}
-            lead={
-                <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
-                    <PageBarBack variant='icon' href={SETTINGS_PATH} label={t('settingsPage.back')} linkComponent={MemoLink} />
-                </div>
-            }>
+            lead={<PaneBack place='list' href={SETTINGS_PATH} label={t('settingsPage.back')} />}>
             <div className='@container/settings flex min-w-0 flex-col'>{renderContent()}</div>
         </MemoPane>
     )

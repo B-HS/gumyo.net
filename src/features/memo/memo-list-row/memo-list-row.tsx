@@ -6,7 +6,6 @@ import type { FC, MouseEvent } from 'react'
 import { Checkbox } from '@sharpening/core/components/checkbox'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { DigestCounts, DigestPicture } from '@features/memo/memo-list-row/memo-digest'
@@ -14,6 +13,7 @@ import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { PageMark } from '@features/memo/page-icon/page-mark'
 import { usePageDrag } from '@features/memo/page-drag/use-page-drag'
 import { SwipeRow } from '@features/memo/swipe-row/swipe-row'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 
 /** `isRange` chooses everything up to the row. */
 export type RowChoice = { isChosen: boolean; onToggle: (isRange: boolean) => void }
@@ -138,7 +138,7 @@ export const MemoListRow: FC<MemoListRowProps> = ({
     }
 
     return (
-        <ActionContextMenu actions={choice === undefined ? menuActions : []}>
+        <ActionContextMenu items={choice === undefined ? menuActions : []}>
             <li
                 ref={setNodeRef}
                 {...listeners}

@@ -4,7 +4,6 @@ import { type NodeViewProps, NodeViewContent, NodeViewWrapper, useEditorState } 
 import type { Transaction } from '@tiptap/pm/state'
 import { ArrowLeft, ArrowRight, ChevronDown, PencilLine, Plus, Trash2, Ungroup } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Popover as RadixPopover } from 'radix-ui'
 import { type FC, type KeyboardEvent, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent } from '@sharpening/core/components/popover'
@@ -13,6 +12,7 @@ import { addTab, changeTab, listTabs, openTab, readOpenTab, renameTab } from '@f
 import { unwrapAt } from '@features/memo/body-layout/wrap-block'
 import { RichTextPopoverField } from '@features/rich-text/rich-text-popover-field'
 import { ActionMenu } from '@shared/ui/action-menu'
+import { PopoverAnchor } from '@shared/ui/popover-anchor'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const TAB_CLASS = 'flex h-8 max-w-48 shrink-0 items-center border-b-2 px-3 text-xs outline-none focus-visible:ring-1 focus-visible:ring-ring'
@@ -60,7 +60,7 @@ export const TabsBlock: FC<NodeViewProps> = ({ node, editor, getPos }) => {
         <NodeViewWrapper data-body-node='tabList' data-block-id={node.attrs.id}>
             <div contentEditable={false} data-slot='tab-bar' className='flex items-stretch border-b border-border select-none print:hidden'>
                 <Popover open={isRenaming} onOpenChange={setIsRenaming}>
-                    <RadixPopover.Anchor asChild>
+                    <PopoverAnchor asChild>
                         <ScrollFrame
                             role='tablist'
                             aria-label={t('layout.tabs')}
@@ -87,7 +87,7 @@ export const TabsBlock: FC<NodeViewProps> = ({ node, editor, getPos }) => {
                                 </button>
                             ))}
                         </ScrollFrame>
-                    </RadixPopover.Anchor>
+                    </PopoverAnchor>
                     <PopoverContent align='start' aria-label={t('layout.tabName')} className='w-72 max-w-[calc(100vw-2rem)]'>
                         <RichTextPopoverField
                             labels={{ field: t('layout.tabName'), cancel: t('cancel'), apply: t('layout.tabRename') }}

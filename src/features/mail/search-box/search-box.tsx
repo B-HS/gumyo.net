@@ -9,7 +9,7 @@ import { InputGroup, InputGroupAddon } from '@sharpening/core/components/input-g
 import { Popover } from '@sharpening/core/components/popover'
 import { cn } from '@sharpening/core/lib/cn'
 import { focusFirstSearchItem, RecentSearchPopover } from '@features/mail/search-box/recent-search-popover'
-import { PopoverAnchor } from '@shared/mail/ui/popover-anchor'
+import { PopoverAnchor } from '@shared/ui/popover-anchor'
 
 const SEARCH_DEBOUNCE_MS = 300
 

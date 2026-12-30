@@ -2,11 +2,10 @@
 
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { badgeVariants } from '@sharpening/core/components/badge'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoOption } from '@entities/memo/database/database.schema'
+import { ChoiceBadge } from '@features/memo/choice-badge/choice-badge'
 import { OPTION_COLOR_CLASS } from '@features/memo/database/option-color.constant'
-import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { ColorSwatch } from '@shared/ui/color-swatch'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
@@ -29,20 +28,15 @@ export const ChoiceChips: FC<ChoiceChipsProps> = ({ label, choices, chosen, onCh
                     const isChosen = chosen.includes(id)
                     return (
                         <li key={id} className='flex max-w-full min-w-0'>
-                            <button
-                                type='button'
-                                aria-pressed={isChosen}
+                            <ChoiceBadge
+                                isChosen={isChosen}
                                 onClick={() => onChange(isChosen ? chosen.filter((other) => other !== id) : [...chosen, id])}
-                                className={cn(
-                                    badgeVariants({ variant: isChosen ? 'default' : 'outline' }),
-                                    'relative min-w-0 gap-1.5 outline-none focus-visible:border-ring',
-                                    COARSE_POINTER_TOUCH_TARGET,
-                                )}>
+                                className='gap-1.5'>
                                 {color === undefined ? null : (
                                     <ColorSwatch size={8} className={cn('border-0', OPTION_COLOR_CLASS[color ?? 'gray'])} />
                                 )}
                                 <span className='truncate leading-normal'>{name}</span>
-                            </button>
+                            </ChoiceBadge>
                         </li>
                     )
                 })}

@@ -2,13 +2,13 @@
 
 import { ArrowDown, ArrowUp, Clock, MailOpen, RotateCw } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import type { FC, ReactNode } from 'react'
-import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@sharpening/core/components/context-menu'
+import type { FC, ReactElement } from 'react'
 import { Spinner } from '@sharpening/core/components/spinner'
+import { ActionContextMenu, type ActionContextMenuItem } from '@shared/ui/action-context-menu'
 
 type AccountContextMenuProps = {
     accountId: number
-    children: ReactNode
+    children: ReactElement
     onSync: (accountId: number) => void
     onHistoricalSync: (accountId: number) => void
     onMarkAllRead: (accountId: number) => void
@@ -34,37 +34,52 @@ export const AccountContextMenu: FC<AccountContextMenuProps> = ({
     const t = useTranslations()
     const hasReorderItems = onMoveUp !== undefined || onMoveDown !== undefined
 
+    const items: readonly ActionContextMenuItem[] = [
+        {
+            key: 'sync',
+            label: t('accountMenu.sync'),
+            icon: isSyncing ? <Spinner label={t('common.loading')} /> : <RotateCw aria-hidden='true' />,
+            isDisabled: isSyncing,
+            onSelect: () => onSync(accountId),
+        },
+        {
+            key: 'historical-sync',
+            label: t('accountMenu.historicalSync'),
+            icon: <Clock aria-hidden='true' />,
+            isDisabled: isSyncing,
+            onSelect: () => onHistoricalSync(accountId),
+        },
+        {
+            key: 'mark-all-read',
+            label: t('accountMenu.markAllRead'),
+            icon: <MailOpen aria-hidden='true' />,
+            isApart: true,
+            onSelect: () => onMarkAllRead(accountId),
+        },
+        ...(hasReorderItems
+            ? [
+                  {
+                      key: 'move-up',
+                      label: t('mail.reorder.moveUp'),
+                      icon: <ArrowUp aria-hidden='true' />,
+                      isApart: true,
+                      isDisabled: !canMoveUp || onMoveUp === undefined,
+                      onSelect: () => onMoveUp?.(accountId),
+                  },
+                  {
+                      key: 'move-down',
+                      label: t('mail.reorder.moveDown'),
+                      icon: <ArrowDown aria-hidden='true' />,
+                      isDisabled: !canMoveDown || onMoveDown === undefined,
+                      onSelect: () => onMoveDown?.(accountId),
+                  },
+              ]
+            : []),
+    ]
+
     return (
-        <ContextMenu>
-            <ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
-            <ContextMenuContent className='w-52'>
-                <ContextMenuItem onClick={() => onSync(accountId)} disabled={isSyncing}>
-                    {isSyncing ? <Spinner label={t('common.loading')} /> : <RotateCw aria-hidden='true' />}
-                    {t('accountMenu.sync')}
-                </ContextMenuItem>
-                <ContextMenuItem onClick={() => onHistoricalSync(accountId)} disabled={isSyncing}>
-                    <Clock aria-hidden='true' />
-                    {t('accountMenu.historicalSync')}
-                </ContextMenuItem>
-                <ContextMenuSeparator />
-                <ContextMenuItem onClick={() => onMarkAllRead(accountId)}>
-                    <MailOpen aria-hidden='true' />
-                    {t('accountMenu.markAllRead')}
-                </ContextMenuItem>
-                {hasReorderItems && (
-                    <>
-                        <ContextMenuSeparator />
-                        <ContextMenuItem onClick={() => onMoveUp?.(accountId)} disabled={!canMoveUp || onMoveUp === undefined}>
-                            <ArrowUp aria-hidden='true' />
-                            {t('mail.reorder.moveUp')}
-                        </ContextMenuItem>
-                        <ContextMenuItem onClick={() => onMoveDown?.(accountId)} disabled={!canMoveDown || onMoveDown === undefined}>
-                            <ArrowDown aria-hidden='true' />
-                            {t('mail.reorder.moveDown')}
-                        </ContextMenuItem>
-                    </>
-                )}
-            </ContextMenuContent>
-        </ContextMenu>
+        <ActionContextMenu modal items={items} contentClassName='w-52'>
+            {children}
+        </ActionContextMenu>
     )
 }

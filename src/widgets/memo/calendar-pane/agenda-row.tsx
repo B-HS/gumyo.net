@@ -6,9 +6,9 @@ import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { CalendarItem } from '@entities/memo/calendar/calendar-items'
 import { useItemText } from '@features/memo/calendar/use-item-text'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 
 type AgendaRowProps = {
     item: CalendarItem
@@ -32,7 +32,7 @@ export const AgendaRow: FC<AgendaRowProps> = ({ item, day, href, colorClassName,
 
     return (
         <li className={cn('border-b border-border', isSelected ? 'bg-foreground/8' : 'bg-card')}>
-            <ActionContextMenu actions={actions}>
+            <ActionContextMenu items={actions}>
                 <MemoLink
                     href={href}
                     data-kind={item.kind}

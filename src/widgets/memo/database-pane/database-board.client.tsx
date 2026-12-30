@@ -17,7 +17,7 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { useCombinedRefs } from '@dnd-kit/utilities'
-import { ArrowRight, Ellipsis, EyeOff, Plus, Rows3 } from 'lucide-react'
+import { ArrowRight, EyeOff, Plus, Rows3 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, Fragment, type ReactNode, useId, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -32,11 +32,11 @@ import { GroupLabel } from '@features/memo/database-view/group-label'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
 import { useGroupName } from '@features/memo/database-view/use-group-name'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
+import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
-import { ActionMenu } from '@shared/ui/action-menu'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { GroupHead } from '@widgets/memo/database-pane/group-head'
 import { MoreRowsButton } from '@widgets/memo/database-pane/more-rows-button'
@@ -248,12 +248,10 @@ export const DatabaseBoard: FC<DatabaseBoardProps> = ({
                     <span className='font-mono text-2xs text-muted-foreground tabular-nums'>{rows.length}</span>
                 </span>
                 {isLocked ? null : (
-                    <ActionMenu
-                        trigger={
-                            <BarIconButton line='none' label={t('database.groupMenu', { name })} className='w-8'>
-                                <Ellipsis aria-hidden='true' />
-                            </BarIconButton>
-                        }
+                    <PaneMenu
+                        line='none'
+                        label={t('database.groupMenu', { name })}
+                        className='w-8'
                         items={[
                             {
                                 key: 'hide',
@@ -312,7 +310,7 @@ export const DatabaseBoard: FC<DatabaseBoardProps> = ({
                         const place: CardPlace = { type: 'card', key, lane, page }
                         return (
                             <BoardCard key={page.id} id={createCardId(key, lane, page)} place={place} isFixed={isReadOnly} name={getName(page)}>
-                                <ActionContextMenu actions={listCardActions(place)}>
+                                <ActionContextMenu items={listCardActions(place)}>
                                     <div className='flex min-w-0 flex-1'>
                                         <RowCard
                                             page={page}

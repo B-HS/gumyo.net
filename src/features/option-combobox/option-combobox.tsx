@@ -1,17 +1,14 @@
 'use client'
 
-import { Check, ChevronsUpDown, Plus } from 'lucide-react'
-import { type ChangeEvent, type FC, type KeyboardEvent, type ReactNode, type Ref, useId, useRef, useState } from 'react'
+import { Check, ChevronsUpDown } from 'lucide-react'
+import { type FC, type KeyboardEvent, type ReactNode, type Ref, useId, useRef, useState } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
 import { Button } from '@sharpening/core/components/button'
-import { Input } from '@sharpening/core/components/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
-import { OptionRow } from '@features/option-combobox/option-row'
-import { isConfirmEnter } from '@shared/lib/keyboard'
+import { OptionList } from '@features/option-combobox/option-list'
 import { CountText } from '@shared/ui/count-text'
-import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type OptionComboboxOption = { value: string; label: string; code?: string; keywords?: readonly string[]; count?: number; isMono?: boolean }
 
@@ -73,7 +70,6 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
     const searchRef = useRef<HTMLInputElement>(null)
     const [isOpen, setIsOpen] = useState(false)
     const [query, setQuery] = useState('')
-    const [activeIndex, setActiveIndex] = useState(0)
     const listboxId = useId()
 
     const trimmedQuery = query.trim()
@@ -92,11 +88,6 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
             const isSelected = selectedOptions.includes(option)
             return { option, isSelected, isDisabled: isLimitReached && !isSelected }
         })
-    const createIndex = rows.length
-    const enabledIndexes = [...rows.flatMap((row, index) => (row.isDisabled ? [] : [index])), ...(canCreate ? [createIndex] : [])]
-    const currentIndex = enabledIndexes.includes(activeIndex) ? activeIndex : enabledIndexes.at(0)
-    const getRowId = (index: number) => `${listboxId}-${index}`
-    const currentRowId = currentIndex === undefined ? undefined : getRowId(currentIndex)
     const valueText = triggerText ?? selectedOption?.label
     const badgeCount = variant === 'bar' && selection.isMultiple ? selection.value.length : 0
 
@@ -107,7 +98,6 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
 
     const openList = (firstQuery = '') => {
         changeQuery(firstQuery)
-        setActiveIndex(firstQuery === '' && !selection.isMultiple ? options.findIndex(({ value }) => value === selection.value) : 0)
         setIsOpen(true)
     }
 
@@ -121,9 +111,7 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
     }
 
     const chooseRow = (index: number) => {
-        if (!enabledIndexes.includes(index)) return
-
-        if (index === createIndex) onCreate?.(trimmedQuery)
+        if (index === rows.length) onCreate?.(trimmedQuery)
         else changeValue(rows[index])
 
         if (!selection.isMultiple) {
@@ -131,9 +119,7 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
             return
         }
 
-        if (isQueryKept || query === '') return
-        changeQuery('')
-        setActiveIndex(0)
+        if (!isQueryKept && query !== '') changeQuery('')
     }
 
     const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -146,34 +132,12 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
         openList(isLetter && !COMPOSED_LETTER.test(event.key) ? event.key : '')
     }
 
-    const handleQueryChange = (event: ChangeEvent<HTMLInputElement>) => {
-        changeQuery(event.target.value)
-        setActiveIndex(0)
-    }
-
-    const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.nativeEvent.isComposing || currentIndex === undefined) return
-
-        if (isConfirmEnter(event)) {
-            event.preventDefault()
-            chooseRow(currentIndex)
-            return
-        }
-
-        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
-
-        event.preventDefault()
-        const step = event.key === 'ArrowDown' ? 1 : -1
-        const nextIndex = enabledIndexes.at((enabledIndexes.indexOf(currentIndex) + step) % enabledIndexes.length) ?? currentIndex
-        setActiveIndex(nextIndex)
-        document.getElementById(getRowId(nextIndex))?.scrollIntoView({ block: 'nearest' })
-    }
-
     const handleOpenAutoFocus = (event: Event) => {
         event.preventDefault()
         searchRef.current?.focus({ preventScroll: true })
         searchRef.current?.setSelectionRange(query.length, query.length)
-        if (currentRowId) document.getElementById(currentRowId)?.scrollIntoView({ block: 'nearest' })
+        const activeId = searchRef.current?.getAttribute('aria-activedescendant')
+        if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
     }
 
     return (
@@ -210,61 +174,32 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
                 aria-label={label}
                 onOpenAutoFocus={handleOpenAutoFocus}
                 className='flex max-h-(--radix-popover-content-available-height) w-(--radix-popover-trigger-width) min-w-56 flex-col'>
-                <Input
-                    ref={searchRef}
-                    role='combobox'
-                    aria-label={labels.search}
-                    aria-expanded={isOpen}
-                    aria-controls={listboxId}
-                    aria-autocomplete='list'
-                    aria-activedescendant={currentRowId}
-                    autoComplete='off'
-                    value={query}
-                    placeholder={labels.searchPlaceholder}
-                    onChange={handleQueryChange}
-                    onKeyDown={handleSearchKeyDown}
-                    className='shrink-0 rounded-none border-0 border-b border-border'
-                />
-                <ScrollFrame
+                <OptionList
                     id={listboxId}
-                    role='listbox'
-                    aria-label={labels.list}
-                    aria-multiselectable={selection.isMultiple}
-                    className='max-h-56'
-                    contentClassName='p-1 empty:p-0'>
-                    {rows.map(({ option, isSelected, isDisabled: isRowDisabled }, index) => (
-                        <OptionRow
-                            key={option.value}
-                            id={getRowId(index)}
-                            isActive={index === currentIndex}
-                            isSelected={isSelected}
-                            isDisabled={isRowDisabled}
-                            onActivate={() => setActiveIndex(index)}
-                            onChoose={() => chooseRow(index)}>
-                            {option.code ? <span className={CODE_CLASS}>{option.code}</span> : null}
-                            <span className={cn('min-w-0 flex-1 truncate leading-normal', option.isMono && 'font-mono')}>{option.label}</span>
-                            {option.count === undefined ? null : <CountText value={option.count} />}
-                            {isSelected || option.count !== undefined ? (
-                                <Check aria-hidden='true' className={cn('text-signal', !isSelected && 'invisible')} />
-                            ) : null}
-                        </OptionRow>
-                    ))}
-                    {canCreate ? (
-                        <OptionRow
-                            id={getRowId(createIndex)}
-                            isActive={createIndex === currentIndex}
-                            onActivate={() => setActiveIndex(createIndex)}
-                            onChoose={() => chooseRow(createIndex)}>
-                            <Plus aria-hidden='true' className='text-muted-foreground' />
-                            <span className='min-w-0 flex-1 truncate leading-normal'>
-                                {formatLabel(labels.create ?? '{label}', { label: trimmedQuery })}
-                            </span>
-                        </OptionRow>
-                    ) : null}
-                </ScrollFrame>
-                <div role='status'>
-                    {rows.length === 0 && !canCreate ? <p className='px-3 py-4 text-center text-2xs text-muted-foreground'>{labels.empty}</p> : null}
-                </div>
+                    searchRef={searchRef}
+                    labels={labels}
+                    query={query}
+                    rows={rows.map(({ option, isSelected, isDisabled: isRowDisabled }) => ({
+                        key: option.value,
+                        isSelected,
+                        isDisabled: isRowDisabled,
+                        content: (
+                            <>
+                                {option.code ? <span className={CODE_CLASS}>{option.code}</span> : null}
+                                <span className={cn('min-w-0 flex-1 truncate leading-normal', option.isMono && 'font-mono')}>{option.label}</span>
+                                {option.count === undefined ? null : <CountText value={option.count} />}
+                                {isSelected || option.count !== undefined ? (
+                                    <Check aria-hidden='true' className={cn('text-signal', !isSelected && 'invisible')} />
+                                ) : null}
+                            </>
+                        ),
+                    }))}
+                    createLabel={canCreate ? formatLabel(labels.create ?? '{label}', { label: trimmedQuery }) : undefined}
+                    initialIndex={query === '' && !selection.isMultiple ? options.findIndex(({ value }) => value === selection.value) : 0}
+                    isMultiple={selection.isMultiple}
+                    onQueryChange={changeQuery}
+                    onChoose={chooseRow}
+                />
                 {footer ? <div className='flex h-9 shrink-0 items-stretch justify-between border-t border-border'>{footer}</div> : null}
             </PopoverContent>
         </Popover>

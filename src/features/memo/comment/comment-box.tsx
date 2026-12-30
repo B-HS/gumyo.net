@@ -2,7 +2,6 @@
 
 import { Paperclip, User, Users, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Popover as RadixPopover } from 'radix-ui'
 import { type FC, type KeyboardEvent, type ClipboardEvent, type SubmitEvent, useId, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent } from '@sharpening/core/components/popover'
@@ -14,6 +13,7 @@ import { useCommentFiles } from '@features/memo/comment/use-comment-files'
 import { COMMENT_MAX_LENGTH } from '@shared/memo/constants/site'
 import { BusyButton } from '@shared/ui/busy-button'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
+import { PopoverAnchor } from '@shared/ui/popover-anchor'
 
 type CommentBoxProps = {
     label: string
@@ -132,7 +132,7 @@ export const CommentBox: FC<CommentBoxProps> = ({
                 {label}
             </label>
             <Popover open={items.length > 0} onOpenChange={(isOpen) => !isOpen && setClosedAt(query?.from ?? null)}>
-                <RadixPopover.Anchor asChild>
+                <PopoverAnchor asChild>
                     <Textarea
                         ref={fieldRef}
                         id={`${id}-field`}
@@ -152,7 +152,7 @@ export const CommentBox: FC<CommentBoxProps> = ({
                         onPaste={handlePaste}
                         className='block field-sizing-content max-h-48 min-h-16 resize-none bg-card leading-relaxed max-md:text-base'
                     />
-                </RadixPopover.Anchor>
+                </PopoverAnchor>
                 <PopoverContent
                     align='start'
                     role='presentation'

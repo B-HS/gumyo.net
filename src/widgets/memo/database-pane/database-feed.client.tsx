@@ -12,13 +12,13 @@ import type { MemoPage } from '@entities/memo/page/page.schema'
 import { BlockView } from '@features/memo/block-view/block-view'
 import { ValueView } from '@features/memo/database/value-view'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { useHasBeenSeen } from '@shared/hooks/use-has-been-seen'
 import { useToday } from '@shared/hooks/use-today'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 
 type DatabaseFeedProps = {
@@ -94,7 +94,7 @@ export const DatabaseFeed: FC<DatabaseFeedProps> = ({ label, rows, properties, o
                     return value === null ? [] : [{ property, value }]
                 })
                 return (
-                    <ActionContextMenu key={page.id} actions={listRowActions(page)}>
+                    <ActionContextMenu key={page.id} items={listRowActions(page)}>
                         <li>
                             <article
                                 aria-label={getName(page)}
