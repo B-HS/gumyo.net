@@ -3,11 +3,8 @@ import {
     mailboxAccountSchema,
     mailboxDraftSchema,
     mailboxFolderSchema,
-    mailboxHistoricalSyncSchema,
     mailboxMessageDetailSchema,
     mailboxMessageSchema,
-    mailboxSyncSchema,
-    mailboxSyncStatusSchema,
 } from '@entities/mailbox/mailbox.schema'
 import {
     createMailboxAccount,
@@ -64,26 +61,5 @@ test('모르는 폴더 종류는 custom, 모르는 메일 회사는 imap 으로 
     expect(mailboxAccountSchema.parse({ ...createMailboxAccount(), provider: 'other', lastSyncStatus: 'running' })).toMatchObject({
         provider: 'imap',
         lastSyncStatus: 'running',
-    })
-})
-
-describe('동기화', () => {
-    test('건너뛰었다는 표시가 없는 응답도 받는다', () => {
-        const summary = { added: 2, updated: 1, deleted: 0, durationMs: 120 }
-
-        expect(mailboxSyncSchema.parse(summary)).toEqual({ ...summary, isSkipped: false })
-        expect(mailboxSyncSchema.parse({ ...summary, isSkipped: true }).isSkipped).toBe(true)
-    })
-
-    test('전체 수를 모르면 0 이 된다', () => {
-        const batch = { synced: 100, totalEstimate: null, syncedSoFar: 100, cursor: null, hasMore: false, folderId: 1, sessionId: 1 }
-        const progress = { status: 'running', totalEstimate: null, syncedCount: null, progressPercent: null, startedAt: null }
-
-        expect(mailboxHistoricalSyncSchema.parse(batch).totalEstimate).toBe(0)
-        expect(mailboxSyncStatusSchema.parse({ lastSyncAt: null, lastSyncStatus: null, historicalSync: progress, latestLog: null })).toEqual({
-            lastSyncAt: null,
-            lastSyncStatus: null,
-            historicalSync: { ...progress, status: 'running', totalEstimate: 0, syncedCount: 0, progressPercent: 0 },
-        })
     })
 })

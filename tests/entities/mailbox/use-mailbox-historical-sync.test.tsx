@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
-import type { z } from 'zod'
-import type { mailboxHistoricalSyncSchema } from '@entities/mailbox/mailbox.schema'
+import type { MailboxHistoryBatch } from '@entities/mailbox/mailbox-sync.schema'
 import { useMailboxHistoricalSync } from '@entities/mailbox/use-mailbox-historical-sync'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createMailboxSyncStatus } from '@tests/support/mail/create-mailbox-data'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 type Answer = () => Response | Promise<Response>
@@ -16,7 +16,7 @@ const SYNC_PATH = '/api/mail/sync'
 let nextAccountId = 1000
 let answers: Answer[] = []
 let answerNewMessages: Answer
-let historicalSync: { status: string; totalEstimate: number; syncedCount: number } | null = null
+let historicalSync: { status: 'running' | 'paused' | 'error'; totalEstimate: number; syncedCount: number } | null = null
 let calls: ReturnType<typeof stubHub> = []
 
 const createAccountId = () => {
@@ -24,7 +24,7 @@ const createAccountId = () => {
     return nextAccountId
 }
 
-const createBatch = (changes: Partial<z.output<typeof mailboxHistoricalSyncSchema>> = {}): Answer => {
+const createBatch = (changes: Partial<MailboxHistoryBatch> = {}): Answer => {
     const batch = { synced: 0, totalEstimate: 0, syncedSoFar: 0, cursor: null, hasMore: false, folderId: 1, sessionId: 1, ...changes }
     return () => createDataResponse(batch)
 }
@@ -47,10 +47,10 @@ const renderSync = (accountId: number | undefined, queryClient = new QueryClient
 beforeEach(() => {
     answers = []
     historicalSync = null
-    answerNewMessages = () => createDataResponse({ added: 0, updated: 0, deleted: 0, durationMs: 1 })
+    answerNewMessages = () => createDataResponse({ added: 0, updated: 0, deleted: 0, durationMs: 1, isSkipped: false })
     calls = stubHub(({ path }) => {
         if (path === SYNC_PATH) return answerNewMessages()
-        if (path !== HISTORY_PATH) return createDataResponse({ lastSyncAt: null, lastSyncStatus: null, historicalSync })
+        if (path !== HISTORY_PATH) return createDataResponse(createMailboxSyncStatus({ historicalSync }))
         const [answer, ...rest] = answers
         answers = rest
         return answer?.() ?? createErrorResponse(500, 'UNEXPECTED', '준비하지 않은 요청')
@@ -82,7 +82,11 @@ describe('지난 메일 받기', () => {
         await act(() => result.current.start())
 
         expect(result.current).toMatchObject({ state: 'completed', progress: { synced: 250, totalEstimate: 300 }, error: null })
-        expect(listBodies(HISTORY_PATH)).toEqual([{ accountId }, { accountId, cursor: 'page2' }, { accountId, cursor: 'page3' }])
+        expect(listBodies(HISTORY_PATH)).toEqual([
+            { accountId },
+            { accountId, folderId: 1, cursor: 'page2' },
+            { accountId, folderId: 1, cursor: 'page3' },
+        ])
     })
 
     test('커서가 나아가지 않으면 멈춘다', async () => {

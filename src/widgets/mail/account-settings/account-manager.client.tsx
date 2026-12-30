@@ -6,17 +6,15 @@ import { type FC, useState } from 'react'
 import { toast } from 'sonner'
 import {
     mailboxAccountsQueryOptions,
-    useCreateMailboxAccount,
     useDeleteMailboxAccount,
     useTestMailboxAccount,
     useUpdateMailboxAccount,
 } from '@entities/mailbox/mailbox-account.query'
+import type { MailboxAccountChanges } from '@entities/mailbox/mailbox-connection.schema'
 import { useSyncMailbox } from '@entities/mailbox/mailbox-sync.query'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
-import type { CreateMailboxAccountParams, UpdateMailboxAccountParams } from '@entities/mailbox/mailbox.type'
 import { isApiError } from '@shared/api/api-error'
 import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
-import { useRouter } from '@shared/mail/i18n/navigation'
 import { Section } from '@shared/ui/section'
 import { AccountAddSection } from '@widgets/mail/account-settings/account-add-section.client'
 import { AccountEditDialog } from '@widgets/mail/account-settings/account-edit-dialog.client'
@@ -25,16 +23,13 @@ import { useGmailReturn } from '@widgets/mail/account-settings/use-gmail-return'
 import { useSyncFailureToast } from '@widgets/mail/sync-control/use-sync-failure-toast'
 
 export const AccountManager: FC = () => {
-    const [isAddOpen, setIsAddOpen] = useState(false)
     const [editAccount, setEditAccount] = useState<MailboxAccount | null>(null)
     const [runningActions, setRunningActions] = useState<AccountAction[]>([])
 
     const t = useTranslations()
-    const router = useRouter()
     const getMailErrorMessage = useMailErrorMessage()
     const showSyncFailure = useSyncFailureToast()
     const { data: accounts = [], isLoading, isError, isRefetching, refetch } = useQuery(mailboxAccountsQueryOptions())
-    const { mutate: createAccount, reset: forgetCreatedAccount, isPending: isCreatePending } = useCreateMailboxAccount()
     const { mutate: updateAccount, isPending: isUpdatePending } = useUpdateMailboxAccount()
     const { mutateAsync: deleteAccount } = useDeleteMailboxAccount()
     const { mutateAsync: testAccount } = useTestMailboxAccount()
@@ -51,20 +46,9 @@ export const AccountManager: FC = () => {
         void work.finally(() => setRunningActions((actions) => actions.filter((item) => item !== action)))
     }
 
-    const handleCreate = (params: CreateMailboxAccountParams) =>
-        createAccount(params, {
-            onSuccess: ({ id }) => {
-                toast.success(t('settings.accountAdded'))
-                setIsAddOpen(false)
-                router.push(`/mail?accountId=${id}`)
-            },
-            onError: showActionError,
-            onSettled: forgetCreatedAccount,
-        })
-
-    const handleUpdate = (accountId: number, params: UpdateMailboxAccountParams) =>
+    const handleUpdate = (accountId: number, changes: MailboxAccountChanges) =>
         updateAccount(
-            { accountId, params },
+            { id: accountId, changes },
             {
                 onSuccess: () => {
                     toast.success(t('settings.accountUpdated'))
@@ -122,7 +106,7 @@ export const AccountManager: FC = () => {
                 />
             </Section>
             <Section title={t('settings.addAccountSection')} className='border-b-0'>
-                <AccountAddSection open={isAddOpen} onOpenChange={setIsAddOpen} onCreate={handleCreate} isCreatePending={isCreatePending} />
+                <AccountAddSection />
             </Section>
             <AccountEditDialog account={editAccount} onClose={() => setEditAccount(null)} onUpdate={handleUpdate} isUpdatePending={isUpdatePending} />
         </>

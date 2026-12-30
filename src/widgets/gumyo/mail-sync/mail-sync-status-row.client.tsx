@@ -6,9 +6,10 @@ import { type FC, useState } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@sharpening/core/lib/cn'
 import { mailFoldersQueryOptions } from '@entities/gumyo/mail-account/mail-account.query'
-import { isRemoteMailFolder, MAIL_ERROR_MESSAGE, type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import { MAIL_ERROR_MESSAGE } from '@entities/gumyo/mail-account/mail-account.schema'
 import { useSyncMail } from '@entities/gumyo/mail-sync/mail-sync.query'
-import type { MailSyncStatus } from '@entities/gumyo/mail-sync/mail-sync.schema'
+import type { MailboxSyncStatus } from '@entities/mailbox/mailbox-sync.schema'
+import { isRemoteMailboxFolder, type MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { MailAccountStatus } from '@features/gumyo/mail-account/mail-account-status'
 import { isApiError } from '@shared/api/api-error'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
@@ -23,9 +24,9 @@ import { useMailHistorySync } from '@widgets/gumyo/mail-sync/use-mail-history-sy
 import { useRetryWait } from '@widgets/gumyo/mail-sync/use-retry-wait'
 
 type MailSyncStatusRowProps = {
-    account: OwnMailAccount
+    account: MailboxAccount
     /** `undefined` until it has arrived. */
-    status: MailSyncStatus | undefined
+    status: MailboxSyncStatus | undefined
 }
 
 const INBOX_LABEL = '받은편지함'
@@ -48,7 +49,7 @@ export const MailSyncStatusRow: FC<MailSyncStatusRowProps> = ({ account, status 
 
     const { data: folders = [], isLoadingError: hasFolderError } = useQuery({
         ...mailFoldersQueryOptions(id),
-        select: (items) => items.filter(isRemoteMailFolder),
+        select: (items) => items.filter(isRemoteMailboxFolder),
     })
     const { mutate: syncMail, isPending: isSyncing } = useSyncMail()
     const syncWait = useRetryWait()
@@ -61,8 +62,10 @@ export const MailSyncStatusRow: FC<MailSyncStatusRowProps> = ({ account, status 
         setHistoryError(getHistoryErrorMessage(error))
     }
 
+    const pausedFolderId = status?.hasMore ? (status.folderId ?? undefined) : undefined
     const history = useMailHistorySync({
         accountId: id,
+        interruptedFolderId: isActive && status?.historicalSync === null ? pausedFolderId : undefined,
         onComplete: (folderId) => toast.success(`${email} 의 ${getFolderName(folderId)} 지난 메일을 모두 받았습니다.`),
         onFail: handleHistoryFail,
     })
@@ -71,7 +74,6 @@ export const MailSyncStatusRow: FC<MailSyncStatusRowProps> = ({ account, status 
     const lastSyncAt = status?.lastSyncAt ?? account.lastSyncAt
     const lastSyncStatus = isSyncing ? 'running' : (status?.lastSyncStatus ?? account.lastSyncStatus)
     const isFetchedElsewhere = !history.isBusy && status?.historicalSync?.status === 'running'
-    const pausedFolderId = status?.hasMore ? (status.folderId ?? undefined) : undefined
     const inbox = folders.find(({ type }) => type === 'inbox') ?? folders[0]
     const folderId = chosenFolderId ?? history.folderId ?? pausedFolderId ?? inbox?.id
     const canResume = folderId !== undefined && (folderId === pausedFolderId || history.hasPosition(folderId))

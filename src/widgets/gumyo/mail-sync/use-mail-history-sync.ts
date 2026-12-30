@@ -1,22 +1,29 @@
 'use client'
 
 import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useSyncMailHistory } from '@entities/gumyo/mail-sync/mail-sync.query'
-import type { MailHistoryBatch } from '@entities/gumyo/mail-sync/mail-sync.schema'
+import { fetchMailboxHistory } from '@entities/mailbox/fetch-mailbox-history'
+import type { MailboxHistoryBatch } from '@entities/mailbox/mailbox-sync.schema'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 
 type Position = { cursor?: string; sessionId?: number; earlierCount: number; sessionCount: number; total: number | null }
 type Positions = Readonly<Record<number, Position | undefined>>
 type HistorySyncState = 'idle' | 'running' | 'stopping' | 'stopped' | 'failed'
 
-type MailHistorySyncOptions = { accountId: number; onComplete: (folderId: number) => void; onFail: (error: unknown) => void }
+type MailHistorySyncOptions = {
+    accountId: number
+    /** Folder of a round that was interrupted and that nobody goes on with. The hook then does, once, unless this window has already fetched from it. */
+    interruptedFolderId: number | undefined
+    onComplete: (folderId: number) => void
+    onFail: (error: unknown) => void
+}
 
 const START: Position = { earlierCount: 0, sessionCount: 0, total: null }
 const NO_POSITIONS: Positions = {}
 
 /** The hub starts to count again after a failure, although it goes on from the same cursor. */
-const moveOn = ({ sessionId, earlierCount, sessionCount }: Position, batch: MailHistoryBatch): Position => ({
+const moveOn = ({ sessionId, earlierCount, sessionCount }: Position, batch: MailboxHistoryBatch): Position => ({
     cursor: batch.cursor ?? undefined,
     sessionId: batch.sessionId,
     earlierCount: sessionId === undefined || sessionId === batch.sessionId ? earlierCount : earlierCount + sessionCount,
@@ -26,11 +33,12 @@ const moveOn = ({ sessionId, earlierCount, sessionCount }: Position, batch: Mail
 
 /**
  * Fetches the older mail of one folder of an own account batch by batch until there is no more, `stop` is called, a batch fails or the screen is left.
- * It never starts again by itself, and the next `start` of the same folder goes on where it ended,
+ * It does not start again by itself after that, and the next `start` of the same folder goes on where it ended,
  * even after the screen was left and opened again. Without a folder the hub takes the inbox.
  */
-export const useMailHistorySync = ({ accountId, onComplete, onFail }: MailHistorySyncOptions) => {
+export const useMailHistorySync = ({ accountId, interruptedFolderId, onComplete, onFail }: MailHistorySyncOptions) => {
     const canContinueRef = useRef(false)
+    const didResumeRef = useRef(false)
 
     const [state, setState] = useState<HistorySyncState>('idle')
     const [folderId, setFolderId] = useState<number>()
@@ -49,32 +57,43 @@ export const useMailHistorySync = ({ accountId, onComplete, onFail }: MailHistor
     const position = folderId === undefined ? undefined : positions[folderId]
     const progress = position ? { synced: position.earlierCount + position.sessionCount, total: position.total } : null
 
-    const fetchRest = async (from: Position, requestedId?: number): Promise<void> => {
-        const batch = await fetchBatch({ accountId, folderId: requestedId, cursor: from.cursor })
-        const next = moveOn(from, batch)
-        setFolderId(batch.hasMore ? batch.folderId : undefined)
-        queryClient.setQueryData<Positions>(positionsKey, (current) => ({ ...current, [batch.folderId]: batch.hasMore ? next : undefined }))
-
-        if (!batch.hasMore) {
-            setState('idle')
-            onComplete(batch.folderId)
-            return
-        }
-        if (canContinueRef.current) return fetchRest(next, batch.folderId)
-        setState('stopped')
-    }
-
     const start = async (requestedId?: number) => {
         if (isBusy) return
         canContinueRef.current = true
         setState('running')
         setFolderId(requestedId)
 
-        try {
-            await fetchRest((requestedId === undefined ? undefined : positions[requestedId]) ?? START, requestedId)
-        } catch (error) {
+        let current = (requestedId === undefined ? undefined : positions[requestedId]) ?? START
+        let currentFolderId = requestedId
+
+        const saveBatch = (batch: MailboxHistoryBatch) => {
+            current = moveOn(current, batch)
+            currentFolderId = batch.folderId
+            const next = batch.hasMore ? current : undefined
+            setFolderId(batch.hasMore ? batch.folderId : undefined)
+            queryClient.setQueryData<Positions>(positionsKey, (saved) => ({ ...saved, [batch.folderId]: next }))
+        }
+
+        const fail = (error: unknown) => {
             setState('failed')
             onFail(error)
+        }
+
+        try {
+            const end = await fetchMailboxHistory({
+                accountId,
+                folderId: requestedId,
+                cursor: current.cursor,
+                fetchBatch,
+                onBatch: saveBatch,
+                shouldStop: () => !canContinueRef.current,
+            })
+            if (end === 'stopped') return setState('stopped')
+            if (end !== 'completed') return fail(end)
+            setState('idle')
+            if (currentFolderId !== undefined) onComplete(currentFolderId)
+        } catch (error) {
+            fail(error)
         }
     }
 
@@ -82,6 +101,16 @@ export const useMailHistorySync = ({ accountId, onComplete, onFail }: MailHistor
         canContinueRef.current = false
         setState('stopping')
     }
+
+    const resume = useEffectEvent((interruptedId: number) => {
+        if (positions[interruptedId] === undefined) void start(interruptedId)
+    })
+
+    useEffect(() => {
+        if (interruptedFolderId === undefined || didResumeRef.current) return
+        didResumeRef.current = true
+        resume(interruptedFolderId)
+    }, [interruptedFolderId])
 
     useEffect(
         () => () => {

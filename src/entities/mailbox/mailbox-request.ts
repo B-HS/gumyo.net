@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import { createApiDataSchema, createApiPageSchema } from '@shared/api/api-envelope'
-import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
+import { clientFetch, type HubRequest, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import type { ApiRequestInit } from '@shared/api/create-request-init'
 import { createHubUrl, type HubQuery } from '@shared/api/hub-url'
 import { isSessionEnded } from '@shared/api/api-error'
@@ -33,6 +33,9 @@ export const requestMailbox = async <Data extends z.ZodType>(path: string, dataS
  */
 export const requestMailboxPage = async <Item extends z.ZodType>(path: string, itemSchema: Item, query?: HubQuery) =>
     sendMailboxRequest(path, createApiPageSchema(itemSchema), { query })
+
+/** `fetchHub` that gives up after 30 seconds. */
+export const fetchMailbox: HubRequest = (path, schema, query) => clientFetch(createHubUrl(path, query), schema, { timeoutMs: REQUEST_TIMEOUT_MS })
 
 /** Options for every mailbox query. Reading a message marks it as read on the hub, so returning to the window must not read it again. */
 export const MAILBOX_QUERY_DEFAULTS = {

@@ -1,13 +1,13 @@
 'use client'
 
 import type { FC } from 'react'
-import type { OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
-import type { MailSyncStatus } from '@entities/gumyo/mail-sync/mail-sync.schema'
+import type { MailboxSyncStatus } from '@entities/mailbox/mailbox-sync.schema'
+import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { RowList } from '@shared/ui/row-list'
 import { Section } from '@shared/ui/section'
 import { MailSyncStatusRow } from '@widgets/gumyo/mail-sync/mail-sync-status-row.client'
 
-type MailSyncStatusRowsProps = { accounts: readonly OwnMailAccount[]; statuses: readonly MailSyncStatus[] | undefined }
+type MailSyncStatusRowsProps = { accounts: readonly MailboxAccount[]; statuses: readonly MailboxSyncStatus[] | undefined }
 
 const TITLE = '계정별 상태'
 

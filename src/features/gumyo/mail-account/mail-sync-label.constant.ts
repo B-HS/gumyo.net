@@ -1,12 +1,12 @@
-import type { MailAccountSyncStatus } from '@entities/gumyo/mail-account/mail-account.schema'
 import type { MailSyncLogStatus, MailSyncType } from '@entities/gumyo/mail-sync/mail-sync.schema'
+import type { MailboxAccountSyncStatus } from '@entities/mailbox/mailbox.schema'
 
 export const MAIL_ACCOUNT_SYNC_STATUS_LABEL = {
     pending: '동기화 대기',
     running: '동기화 중',
     success: '동기화 완료',
     error: '동기화 실패',
-} as const satisfies Record<MailAccountSyncStatus, string>
+} as const satisfies Record<MailboxAccountSyncStatus, string>
 
 export const MAIL_SYNC_LOG_STATUS_LABEL = {
     running: '진행 중',

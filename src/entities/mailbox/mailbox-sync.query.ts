@@ -1,9 +1,10 @@
 'use client'
 
 import { queryOptions, skipToken, useMutation, useQueryClient } from '@tanstack/react-query'
-import { MAILBOX_QUERY_DEFAULTS, requestMailbox } from '@entities/mailbox/mailbox-request'
-import { mailboxHistoricalSyncSchema, mailboxSyncSchema, mailboxSyncStatusSchema } from '@entities/mailbox/mailbox.schema'
-import type { SyncMailboxHistoryParams, SyncMailboxParams } from '@entities/mailbox/mailbox.type'
+import { fetchMailbox, MAILBOX_QUERY_DEFAULTS } from '@entities/mailbox/mailbox-request'
+import { getMailboxSyncStatus, syncMailbox, syncMailboxHistory } from '@entities/mailbox/mailbox-sync.api'
+import type { MailboxHistoryParams } from '@entities/mailbox/mailbox-sync.schema'
+import { REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import { QUERY_KEY } from '@shared/query/query-key'
 
 const SYNC_STATUS_POLL_MS = 3000
@@ -13,7 +14,7 @@ export const mailboxSyncStatusQueryOptions = (accountId: number | undefined) =>
     queryOptions({
         ...MAILBOX_QUERY_DEFAULTS,
         queryKey: QUERY_KEY.MAILBOX.SYNC_STATUS(accountId),
-        queryFn: accountId === undefined ? skipToken : () => requestMailbox('/sync/status', mailboxSyncStatusSchema, { query: { accountId } }),
+        queryFn: accountId === undefined ? skipToken : () => getMailboxSyncStatus(accountId, fetchMailbox),
         refetchInterval: ({ state }) => (state.data?.historicalSync?.status === 'running' ? SYNC_STATUS_POLL_MS : false),
     })
 
@@ -23,7 +24,7 @@ export const useSyncMailbox = () => {
 
     return useMutation({
         meta: { suppressErrorToast: true },
-        mutationFn: (params: SyncMailboxParams) => requestMailbox('/sync', mailboxSyncSchema, { method: 'POST', body: params }),
+        mutationFn: (params: Parameters<typeof syncMailbox>[0]) => syncMailbox(params, REQUEST_TIMEOUT_MS),
         onSuccess: (_result, { accountId }) => {
             queryClient.invalidateQueries({ queryKey: QUERY_KEY.MAILBOX.MESSAGES.ALL })
             queryClient.invalidateQueries({ queryKey: QUERY_KEY.MAILBOX.FOLDERS.ALL })
@@ -37,6 +38,5 @@ export const useSyncMailbox = () => {
 export const useSyncMailboxHistory = () =>
     useMutation({
         meta: { suppressErrorToast: true },
-        mutationFn: (params: SyncMailboxHistoryParams) =>
-            requestMailbox('/sync/historical', mailboxHistoricalSyncSchema, { method: 'POST', body: params }),
+        mutationFn: (params: MailboxHistoryParams) => syncMailboxHistory(params, REQUEST_TIMEOUT_MS),
     })

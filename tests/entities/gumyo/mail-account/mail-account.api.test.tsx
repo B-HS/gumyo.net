@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { notifyManager, QueryClient, useQuery } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
-import type { NewMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import type { NewMailboxAccount } from '@entities/mailbox/mailbox-connection.schema'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
@@ -11,8 +11,9 @@ notifyManager.setScheduler(queueMicrotask)
 
 const { showSuccess, showError } = setUpFakeToast()
 
-const { getAdminMailAccount, getAdminMailAccounts, getMailFolders, getMailProviders, getOwnMailAccount, updateMailAccount, updateMailConnection } =
-    await import('@entities/gumyo/mail-account/mail-account.api')
+const { getAdminMailAccount, getAdminMailAccounts } = await import('@entities/gumyo/mail-account/mail-account.api')
+const { getMailboxAccount, getMailboxFolders, getMailboxProviders, updateMailboxAccount, updateMailboxConnection } =
+    await import('@entities/mailbox/mailbox-account.api')
 const {
     ownMailAccountListQueryOptions,
     useCreateMailAccount,
@@ -61,7 +62,7 @@ const connection = {
     smtpPort: 587,
     smtpTls: true,
 }
-const newAccount: NewMailAccount = {
+const newAccount: NewMailboxAccount = {
     provider: 'imap',
     email: 'me@mail.test',
     credentials: { password: PASSWORD },
@@ -106,7 +107,7 @@ describe('메일 계정 조회', () => {
         )
 
         expect((await getAdminMailAccount(7)).folders).toEqual([{ ...folder, lastReceivedAt: AT }])
-        expect((await getOwnMailAccount(7)).connection).toEqual(connection)
+        expect((await getMailboxAccount(7)).connection).toEqual(connection)
     })
 
     test('폴더는 계정을 정해 읽고, 서버 주소가 없는 제공자도 읽는다', async () => {
@@ -127,9 +128,9 @@ describe('메일 계정 조회', () => {
             ),
         )
 
-        expect(await getMailFolders(7)).toEqual([{ ...folder, accountId: 7, remoteFolderId: 'INBOX' }])
+        expect(await getMailboxFolders(7)).toEqual([{ ...folder, type: 'inbox', accountId: 7, remoteFolderId: 'INBOX', parentId: null }])
         expect(calls[0]?.path).toBe('/api/mail/folders?accountId=7')
-        expect((await getMailProviders()).map(({ id, isAvailable }) => [id, isAvailable])).toEqual([
+        expect((await getMailboxProviders()).map(({ id, isAvailable }) => [id, isAvailable])).toEqual([
             ['gmail', false],
             ['imap', true],
         ])
@@ -140,8 +141,8 @@ describe('메일 계정 변경', () => {
     test('비운 이름은 null 로, 바꾸지 않은 값은 빼고 보낸다', async () => {
         const calls = stubHub(() => createDataResponse({ updated: true }))
 
-        await updateMailAccount({ id: 7, changes: { displayName: null } })
-        await updateMailConnection({ id: 7, changes: { smtpTls: true } })
+        await updateMailboxAccount({ id: 7, changes: { displayName: null } })
+        await updateMailboxConnection({ id: 7, changes: { smtpTls: true } })
         expect(calls.map(({ method, path, body }) => [method, path, body])).toEqual([
             ['PATCH', '/api/mail/accounts/7', { displayName: null }],
             ['PATCH', '/api/mail/accounts/7/connection', { smtpTls: true }],

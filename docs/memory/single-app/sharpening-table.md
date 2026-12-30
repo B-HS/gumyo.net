@@ -336,8 +336,8 @@
 | `src/features/gumyo/event-period/event-period.tsx` | 없음 | 없음 | 일정의 시계 값을 바꾸지 않고 보인다. `Timestamp` 는 한국 시각으로 바꾼다 |
 | `src/features/gumyo/drive-label/storage-tier-text.tsx` | 없음 | 없음 | hub 의 저장 위치 값을 이름으로 바꾼 글자다 |
 | `src/features/gumyo/{request-table/request-columns,resume-table/resume-columns}.tsx` | `DataTable` 의 열 | `Timestamp`, `UserCell`, 상태 배지 | 본인과 관리자, 여러 기록 화면이 함께 쓰는 열을 한 번만 정한다 |
-| `src/features/gumyo/mail-account/{mail-server-fields.client,mail-server-field-group.client}.tsx` | `Field` | `FormField`, `Input`, `SwitchField` | 받는 서버와 보내는 서버의 같은 입력 묶음이다. 연결 창과 연결 정보 변경 창이 함께 쓴다 |
-| `src/features/gumyo/mail-account/{mail-folder-list,mail-sync-log-rows,mail-test-result}.tsx` | `Item` | `ListRow`, `CountText`, `Timestamp`, 상태 배지 | 본인과 관리자의 메일 계정 상세가 함께 쓰는 줄이다 |
+| `src/features/mail-account-form/{mail-connect-form,mail-connect-field,mail-provider-choices,mail-server-fields,mail-server-field-group}.client.tsx`, `mail-test-result.tsx` | `Field`, `RadioGroup` | `DialogForm`, `FormField`, `Input`, `PasswordInput`, `SwitchField`, `Marker` | 메일 계정을 연결하는 폼이다. 메일과 관리 화면의 연결 창, 관리 화면의 연결 정보 변경 창이 함께 쓴다 |
+| `src/features/gumyo/mail-account/{mail-folder-list,mail-sync-log-rows}.tsx` | `Item` | `ListRow`, `CountText`, `Timestamp`, 상태 배지 | 본인과 관리자의 메일 계정 상세가 함께 쓰는 줄이다 |
 
 ### 화면
 

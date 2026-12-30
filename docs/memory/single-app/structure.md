@@ -151,6 +151,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/features/caldav-profile-dialog/create-caldav-profile.ts` | CalDAV 프로필 파일의 내용 |
 | `src/features/comment/comment-layout.constant.ts` | 댓글 폼 자리의 높이와 답글 들여쓰기 |
 | `src/features/folder-picker/create-folder-picker-items.ts` | 폴더 목록을 고르기 창의 행으로 바꾸기 |
+| `src/features/mail-account-form/` | 비밀번호로 메일 계정을 연결하는 폼과 서버 입력, 연결 확인의 결과. 문구는 `MailAccountFormLabels` 로 받는다. 시작은 `mail-connect-form.client.tsx` 다 |
 | `src/features/markdown/` | 마크다운과 외부 HTML 본문의 변환, 정화, 표시. 시작은 `render-markdown.ts` 와 `render-html.ts` 다 |
 | `src/features/og/fit-og-headline.ts` | OG 제목 크기 맞춤 |
 | `src/features/og/measure-og-text.ts` | OG 글자 폭 계산 |
@@ -195,6 +196,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/japanese-resume/japanese-resume.{schema,api,query}.ts` | 履歴書와 職務経歴書의 목록, 상세, 만들기, 고치기, 삭제 |
 | `src/entities/japanese-resume/own-resume.schema.ts` | 내 이력서 기록(웹 이력서 포함)의 종류, 주소, 오류 코드, 응답 규격 |
 | `src/entities/mailbox/*.ts` | 메일의 계정, 폴더, 글, 임시보관, 동기화 |
+| `src/entities/mailbox/mailbox-{account,sync}.api.ts`, `mailbox-{connection,sync}.schema.ts` | 본인 메일 계정의 조회와 변경, 동기화. 메일과 관리 화면이 함께 쓴다 |
+| `src/entities/mailbox/fetch-mailbox-history.ts` | 지난 메일을 끝까지 나눠 받기 |
 | `src/entities/post-comment/post-comment{,.schema,.action,.client}.ts` | 블로그 댓글 |
 | `src/entities/post/post-admin{,.schema}.ts` | 관리용 글 조회 |
 | `src/entities/post/post-status.constant.ts` | 글 상태의 이름과 색, 발행에 필요한 칸 이름 |

@@ -8,7 +8,9 @@ import { useController, useForm, useFormState } from 'react-hook-form'
 import { Input } from '@sharpening/core/components/input'
 import { Textarea } from '@sharpening/core/components/textarea'
 import { useUpdateMailAccount } from '@entities/gumyo/mail-account/mail-account.query'
-import { MAIL_ACCOUNT_LIMIT, MAIL_ERROR_MESSAGE, type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import { MAIL_ERROR_MESSAGE } from '@entities/gumyo/mail-account/mail-account.schema'
+import { MAILBOX_ACCOUNT_LIMIT } from '@entities/mailbox/mailbox-connection.schema'
+import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { isNotFoundError } from '@shared/api/api-error'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
@@ -32,7 +34,7 @@ import {
 import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type MailAccountSettingsFormProps = {
-    account: Pick<OwnMailAccount, 'id' | 'displayName' | 'signature' | 'isActive'>
+    account: Pick<MailboxAccount, 'id' | 'displayName' | 'signature' | 'isActive'>
     /** Place of the save bar outside the scroll area. */
     bottomSlot: HTMLElement | null
 }
@@ -121,7 +123,7 @@ export const MailAccountSettingsForm: FC<MailAccountSettingsFormProps> = ({ acco
                 <FormField
                     label='서명'
                     htmlFor={signatureId}
-                    labelAside={<CharacterCount length={shown.signature.length} maxLength={MAIL_ACCOUNT_LIMIT.SIGNATURE} label='서명 글자 수' />}
+                    labelAside={<CharacterCount length={shown.signature.length} maxLength={MAILBOX_ACCOUNT_LIMIT.SIGNATURE} label='서명 글자 수' />}
                     error={errors.signature?.message}>
                     <Textarea
                         {...signature}

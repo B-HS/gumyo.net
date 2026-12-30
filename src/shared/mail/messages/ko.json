@@ -90,7 +90,6 @@
         "noSubject": "(제목 없음)",
         "writeMessage": "메시지를 작성하세요...",
         "accounts": "계정",
-        "appPassword": "앱 비밀번호",
         "syncAll": "전체 동기화",
         "syncAllTooltip": "모든 계정 동기화",
         "newMail": "새 메일",
@@ -304,26 +303,10 @@
         "addMailAccount": "메일 계정 추가",
         "editAccount": "계정 수정",
         "accountId": "아이디",
-        "accountIdPlaceholder": "이메일 또는 아이디",
-        "username": "사용자명",
-        "usernamePlaceholder": "아이디와 다른 경우 입력",
         "displayName": "표시 이름",
         "signature": "서명",
         "signatureDesc": "새 메일과 답장 끝에 자동으로 추가됩니다.",
         "signaturePlaceholder": "서명 내용",
-        "provider": "메일 제공자",
-        "customImap": "사용자 IMAP",
-        "providerNaver": "네이버",
-        "providerDaum": "다음",
-        "imapHost": "IMAP 호스트",
-        "imapPort": "IMAP 포트",
-        "smtpHost": "SMTP 호스트",
-        "smtpPort": "SMTP 포트",
-        "imapTls": "IMAP SSL/TLS",
-        "smtpTls": "SMTP SSL/TLS",
-        "invalidEmail": "올바른 이메일 주소를 입력하세요",
-        "invalidPort": "포트는 1~65535 사이여야 합니다",
-        "hostRequired": "서버 주소를 입력하세요",
         "isActive": "활성",
         "isActiveDesc": "이 계정을 자동으로 동기화합니다",
         "addAccountDesc": "IMAP/SMTP 메일 계정을 연결합니다.",
@@ -379,6 +362,61 @@
         "actionFailed": "실패: {message}",
         "deleteAccountTitle": "이 계정을 삭제할까요?",
         "deleteAccountConfirm": "계정과 동기화된 메일이 이 앱에서 삭제됩니다. 되돌릴 수 없습니다."
+    },
+    "accountForm": {
+        "service": "메일 서비스",
+        "provider": {
+            "naver": "네이버 메일",
+            "daum": "다음 메일",
+            "imap": "직접 입력(IMAP)"
+        },
+        "unavailable": "아직 설정되지 않아 연결할 수 없습니다: {names}",
+        "loadError": "메일 서비스를 불러오지 못했습니다",
+        "field": {
+            "email": "이메일",
+            "displayName": "표시 이름",
+            "username": "사용자 이름",
+            "password": "비밀번호",
+            "host": "주소",
+            "port": "포트",
+            "tls": "TLS 로 연결"
+        },
+        "server": {
+            "imap": "받는 서버(IMAP)",
+            "smtp": "보내는 서버(SMTP)"
+        },
+        "optional": "선택",
+        "usernameHint": "비우면 이메일을 씁니다.",
+        "passwordHint": "메일 설정에서 IMAP 사용을 켜야 합니다. 2단계 인증을 쓰면 앱 비밀번호를 입력하세요.",
+        "tlsOffHint": "비밀번호가 암호화되지 않은 채 전송될 수 있습니다.",
+        "showPassword": "비밀번호 보기",
+        "hidePassword": "비밀번호 숨기기",
+        "testing": "확인하는 중",
+        "testHint": "연결을 확인한 뒤 저장할 수 있습니다.",
+        "result": {
+            "title": "연결 확인 결과",
+            "imap": "받기",
+            "smtp": "보내기",
+            "success": "성공",
+            "failure": "실패"
+        },
+        "invalid": {
+            "email": "이메일 주소를 입력하세요.",
+            "password": "비밀번호를 입력하세요.",
+            "host": "서버 주소를 입력하세요.",
+            "port": "포트는 1부터 {max}까지의 숫자입니다.",
+            "tooLong": "{max}자까지 쓸 수 있습니다."
+        },
+        "refused": {
+            "email": "쓸 수 없는 이메일입니다.",
+            "displayName": "쓸 수 없는 이름입니다.",
+            "username": "쓸 수 없는 사용자 이름입니다.",
+            "password": "쓸 수 없는 비밀번호입니다.",
+            "host": "연결할 수 없는 주소입니다.",
+            "port": "쓸 수 없는 포트입니다."
+        },
+        "testFailed": "연결을 확인하지 못했습니다.",
+        "saveFailed": "메일 계정을 연결하지 못했습니다."
     },
     "accountMenu": {
         "sync": "동기화",

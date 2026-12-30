@@ -3,8 +3,9 @@
 import { arrayMove } from '@dnd-kit/sortable'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
-import { sortMailboxAccounts, useReorderMailboxAccounts } from '@entities/mailbox/mailbox-account.query'
+import { useReorderMailboxAccounts } from '@entities/mailbox/mailbox-account.query'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
+import { sortMailboxAccounts } from '@entities/mailbox/sort-mailbox-accounts'
 import type { SortableRowsLabels } from '@features/sortable-rows/sortable-rows'
 
 const MOVE_UP_STEP = -1

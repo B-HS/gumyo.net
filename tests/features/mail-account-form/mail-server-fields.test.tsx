@@ -3,16 +3,21 @@ import { expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { FC } from 'react'
 import { useForm } from 'react-hook-form'
-import { type MailConnectionFormValues, mailConnectionFormSchema, toMailServerValues } from '@features/gumyo/mail-account/mail-connection-form.schema'
-import { MailServerFields } from '@features/gumyo/mail-account/mail-server-fields.client'
-import { MailTestResult } from '@features/gumyo/mail-account/mail-test-result'
+import { MAIL_ACCOUNT_FORM_LABELS } from '@features/gumyo/mail-account/mail-account-form-labels.constant'
+import {
+    type MailConnectionFormValues,
+    createMailConnectionFormSchema,
+    toMailServerValues,
+} from '@features/mail-account-form/mail-connection-form.schema'
+import { MailServerFields } from '@features/mail-account-form/mail-server-fields.client'
+import { MailTestResult } from '@features/mail-account-form/mail-test-result'
 import { createGmailConnectUrl } from '@features/gumyo/mail-account/mail-account-url'
 
 const handleSubmit = mock<(values: MailConnectionFormValues) => void>()
 
 const Form: FC = () => {
     const form = useForm<MailConnectionFormValues>({
-        resolver: zodResolver(mailConnectionFormSchema),
+        resolver: zodResolver(createMailConnectionFormSchema(MAIL_ACCOUNT_FORM_LABELS.invalid)),
         defaultValues: {
             provider: 'imap',
             email: 'user@example.com',
@@ -25,7 +30,7 @@ const Form: FC = () => {
 
     return (
         <form onSubmit={(event) => void form.handleSubmit(handleSubmit)(event)}>
-            <MailServerFields control={form.control} />
+            <MailServerFields control={form.control} labels={MAIL_ACCOUNT_FORM_LABELS} />
             <button type='submit'>확인</button>
         </form>
     )
@@ -63,7 +68,12 @@ test('기본 포트를 채우고 두 서버의 입력을 따로 보낸다', asyn
 })
 
 test('받기와 보내기의 결과와 서버가 준 이유를 따로 보인다', () => {
-    render(<MailTestResult result={{ imap: { success: true }, smtp: { success: false, error: 'the mail server does not answer' } }} />)
+    render(
+        <MailTestResult
+            result={{ imap: { success: true }, smtp: { success: false, error: 'the mail server does not answer' } }}
+            labels={MAIL_ACCOUNT_FORM_LABELS.result}
+        />,
+    )
 
     expect(screen.getAllByRole('definition').map(({ textContent }) => textContent)).toEqual(['성공', '실패the mail server does not answer'])
 })

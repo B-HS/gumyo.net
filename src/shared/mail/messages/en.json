@@ -90,7 +90,6 @@
         "noSubject": "(No subject)",
         "writeMessage": "Write your message...",
         "accounts": "Accounts",
-        "appPassword": "App Password",
         "syncAll": "Sync All",
         "syncAllTooltip": "Sync all accounts",
         "newMail": "New Mail",
@@ -304,26 +303,10 @@
         "addMailAccount": "Add Mail Account",
         "editAccount": "Edit Account",
         "accountId": "ID",
-        "accountIdPlaceholder": "Email or ID",
-        "username": "Username",
-        "usernamePlaceholder": "Enter if different from ID",
         "displayName": "Display Name",
         "signature": "Signature",
         "signatureDesc": "Added to the end of new messages and replies.",
         "signaturePlaceholder": "Your signature",
-        "provider": "Provider",
-        "customImap": "Custom IMAP",
-        "providerNaver": "Naver",
-        "providerDaum": "Daum",
-        "imapHost": "IMAP Host",
-        "imapPort": "IMAP Port",
-        "smtpHost": "SMTP Host",
-        "smtpPort": "SMTP Port",
-        "imapTls": "IMAP SSL/TLS",
-        "smtpTls": "SMTP SSL/TLS",
-        "invalidEmail": "Enter a valid email address",
-        "invalidPort": "Port must be between 1 and 65535",
-        "hostRequired": "Enter a server address",
         "isActive": "Active",
         "isActiveDesc": "Automatically sync this account",
         "addAccountDesc": "Connect an IMAP/SMTP mail account.",
@@ -379,6 +362,61 @@
         "actionFailed": "Failed: {message}",
         "deleteAccountTitle": "Remove this account?",
         "deleteAccountConfirm": "The account and its synced mail will be removed from this app. This cannot be undone."
+    },
+    "accountForm": {
+        "service": "Mail service",
+        "provider": {
+            "naver": "Naver Mail",
+            "daum": "Daum Mail",
+            "imap": "Other (IMAP)"
+        },
+        "unavailable": "Not set up yet: {names}",
+        "loadError": "Could not load the mail services",
+        "field": {
+            "email": "Email",
+            "displayName": "Display name",
+            "username": "Username",
+            "password": "Password",
+            "host": "Address",
+            "port": "Port",
+            "tls": "Connect with TLS"
+        },
+        "server": {
+            "imap": "Incoming server (IMAP)",
+            "smtp": "Outgoing server (SMTP)"
+        },
+        "optional": "Optional",
+        "usernameHint": "Your email is used when this is empty.",
+        "passwordHint": "Turn IMAP on in your mail settings. With two-step verification, enter an app password.",
+        "tlsOffHint": "Your password may be sent without encryption.",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password",
+        "testing": "Testing",
+        "testHint": "You can add the account once the connection has been tested.",
+        "result": {
+            "title": "Connection test result",
+            "imap": "Receiving",
+            "smtp": "Sending",
+            "success": "Passed",
+            "failure": "Failed"
+        },
+        "invalid": {
+            "email": "Enter an email address.",
+            "password": "Enter a password.",
+            "host": "Enter a server address.",
+            "port": "The port is a number from 1 to {max}.",
+            "tooLong": "Use up to {max} characters."
+        },
+        "refused": {
+            "email": "This email cannot be used.",
+            "displayName": "This name cannot be used.",
+            "username": "This username cannot be used.",
+            "password": "This password cannot be used.",
+            "host": "This address cannot be reached.",
+            "port": "This port cannot be used."
+        },
+        "testFailed": "Could not test the connection.",
+        "saveFailed": "Could not add the account."
     },
     "accountMenu": {
         "sync": "Sync",

@@ -1,23 +1,22 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { getAdminMailAccount, getAdminMailAccounts, setMailAccountActivity, startMailSync } from '@entities/gumyo/mail-account/mail-account.api'
+import { type AdminMailAccountListQuery, MAIL_ERROR_MESSAGE } from '@entities/gumyo/mail-account/mail-account.schema'
 import {
-    createMailAccount,
-    deleteMailAccount,
-    getAdminMailAccount,
-    getAdminMailAccounts,
-    getMailFolders,
-    getMailProviders,
-    getOwnMailAccount,
-    getOwnMailAccounts,
-    reorderMailAccounts,
-    setMailAccountActivity,
-    startMailSync,
-    testMailAccount,
-    testNewMailAccount,
-    updateMailAccount,
-    updateMailConnection,
-} from '@entities/gumyo/mail-account/mail-account.api'
-import { type AdminMailAccountListQuery, MAIL_ERROR_MESSAGE, type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+    createMailboxAccount,
+    deleteMailboxAccount,
+    getMailboxAccount,
+    getMailboxAccounts,
+    getMailboxFolders,
+    getMailboxProviders,
+    reorderMailboxAccounts,
+    testMailboxAccount,
+    testNewMailboxAccount,
+    updateMailboxAccount,
+    updateMailboxConnection,
+} from '@entities/mailbox/mailbox-account.api'
+import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
+import { sortMailboxAccounts } from '@entities/mailbox/sort-mailbox-accounts'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
@@ -44,9 +43,6 @@ const SYNC_START_KEYS = [
 
 const toErrorMessage = (fallback: string) => (error: Error) => getConsoleErrorMessage(error, fallback, MAIL_ERROR_MESSAGE)
 
-const sortByIds = (accounts: readonly OwnMailAccount[], ids: readonly number[]) =>
-    accounts.toSorted((first, second) => ids.indexOf(first.id) - ids.indexOf(second.id))
-
 export const adminMailAccountListQueryOptions = (query: AdminMailAccountListQuery, request?: HubRequest) =>
     queryOptions({
         queryKey: CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.LIST({ scope: 'all', ...query }),
@@ -60,25 +56,25 @@ export const adminMailAccountQueryOptions = (id: number, request?: HubRequest) =
     })
 
 export const ownMailAccountListQueryOptions = (request?: HubRequest) =>
-    queryOptions({ queryKey: OWN_LIST_KEY, queryFn: () => getOwnMailAccounts(request) })
+    queryOptions({ queryKey: OWN_LIST_KEY, queryFn: () => getMailboxAccounts(request) })
 
 export const ownMailAccountQueryOptions = (id: number, request?: HubRequest) =>
     queryOptions({
         queryKey: [...CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.DETAIL(id), 'own'] as const,
-        queryFn: () => getOwnMailAccount(id, request),
+        queryFn: () => getMailboxAccount(id, request),
     })
 
 /** Reads the folders of one own account. The hub has no list for all accounts at once. */
 export const mailFoldersQueryOptions = (accountId: number, request?: HubRequest) =>
     queryOptions({
         queryKey: CONSOLE_QUERY_KEY.MAIL_FOLDERS.LIST({ accountId }),
-        queryFn: () => getMailFolders(accountId, request),
+        queryFn: () => getMailboxFolders(accountId, request),
     })
 
 export const mailProvidersQueryOptions = (request?: HubRequest) =>
     queryOptions({
         queryKey: [...CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL, 'providers'] as const,
-        queryFn: () => getMailProviders(request),
+        queryFn: () => getMailboxProviders(request),
     })
 
 /** Turns the account of any user on or off. */
@@ -99,23 +95,23 @@ export const useStartMailSync = () =>
         toErrorMessage: toErrorMessage('동기화를 시작하지 못했습니다.'),
     })
 
-export const useCreateMailAccount = () => useSecretMutation({ mutationFn: createMailAccount, invalidate: MAILBOX_KEYS })
+export const useCreateMailAccount = () => useSecretMutation({ mutationFn: createMailboxAccount, invalidate: MAILBOX_KEYS })
 
-export const useTestNewMailAccount = () => useSecretMutation({ mutationFn: testNewMailAccount })
+export const useTestNewMailAccount = () => useSecretMutation({ mutationFn: testNewMailboxAccount })
 
 export const useTestMailAccount = () =>
-    useToastMutation({ mutationFn: testMailAccount, toErrorMessage: toErrorMessage('연결을 확인하지 못했습니다.') })
+    useToastMutation({ mutationFn: testMailboxAccount, toErrorMessage: toErrorMessage('연결을 확인하지 못했습니다.') })
 
 /** Saves the name, the signature or the state of an own account. It shows no toast, so the form has to show how it ended. */
-export const useUpdateMailAccount = () => useToastMutation({ mutationFn: updateMailAccount, invalidate: [CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL] })
+export const useUpdateMailAccount = () => useToastMutation({ mutationFn: updateMailboxAccount, invalidate: [CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL] })
 
 /** Changes how an own account is reached. The hub drops the stored mail when it becomes another mailbox. */
-export const useUpdateMailConnection = () => useSecretMutation({ mutationFn: updateMailConnection, invalidate: MAILBOX_KEYS })
+export const useUpdateMailConnection = () => useSecretMutation({ mutationFn: updateMailboxConnection, invalidate: MAILBOX_KEYS })
 
 /** Deletes an own account. Its open screen is not read again, because that would only answer 404. Leave it in `onDeleted`. */
 export const useDeleteMailAccount = (onDeleted?: () => void) =>
     useToastMutation({
-        mutationFn: deleteMailAccount,
+        mutationFn: deleteMailboxAccount,
         invalidate: MAILBOX_KEYS,
         refetchType: 'none',
         onSuccess: onDeleted,
@@ -128,11 +124,11 @@ export const useReorderMailAccounts = () => {
     const queryClient = useQueryClient()
 
     return useMutation({
-        ...optimisticMutationOptions<OwnMailAccount[], readonly number[]>({
+        ...optimisticMutationOptions<MailboxAccount[], readonly number[]>({
             queryClient,
             queryKey: OWN_LIST_KEY,
-            mutationFn: reorderMailAccounts,
-            update: sortByIds,
+            mutationFn: reorderMailboxAccounts,
+            update: sortMailboxAccounts,
             onError: (error) => toast.error(toErrorMessage('순서를 저장하지 못했습니다.')(error)),
         }),
         scope: ORDER_SCOPE,

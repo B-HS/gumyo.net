@@ -1,8 +1,9 @@
 import { z } from 'zod'
-import { MAIL_ACCOUNT_LIMIT, type MailAccountChanges, type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import { MAILBOX_ACCOUNT_LIMIT, type MailboxAccountChanges } from '@entities/mailbox/mailbox-connection.schema'
+import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { formatCount } from '@shared/ui/format-count'
 
-const { DISPLAY_NAME, SIGNATURE } = MAIL_ACCOUNT_LIMIT
+const { DISPLAY_NAME, SIGNATURE } = MAILBOX_ACCOUNT_LIMIT
 
 /** `null` is a field that was not touched, so that it keeps following the value of the hub. */
 export const mailAccountSettingsSchema = z.object({
@@ -16,7 +17,7 @@ export const mailAccountSettingsSchema = z.object({
 
 export type MailAccountSettingsValues = z.infer<typeof mailAccountSettingsSchema>
 
-type SavedSettings = Pick<OwnMailAccount, 'displayName' | 'signature' | 'isActive'>
+type SavedSettings = Pick<MailboxAccount, 'displayName' | 'signature' | 'isActive'>
 
 /** Values on the screen: what was typed, else what the hub has. */
 export const toShownAccountSettings = ({ displayName, signature, isActive }: MailAccountSettingsValues, saved: SavedSettings) => ({
@@ -33,7 +34,7 @@ const listTextChange = (text: string | null, saved: string | null) => {
 }
 
 /** The typed values that differ from the hub. An emptied text becomes `null`, which clears it there. */
-export const listAccountChanges = ({ displayName, signature, isActive }: MailAccountSettingsValues, saved: SavedSettings): MailAccountChanges => ({
+export const listAccountChanges = ({ displayName, signature, isActive }: MailAccountSettingsValues, saved: SavedSettings): MailboxAccountChanges => ({
     displayName: listTextChange(displayName === null ? null : displayName.trim(), saved.displayName),
     signature: listTextChange(signature, saved.signature),
     isActive: isActive === null || isActive === saved.isActive ? undefined : isActive,

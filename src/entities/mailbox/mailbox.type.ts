@@ -1,4 +1,4 @@
-import type { EmailAddress, MailboxAccount } from '@entities/mailbox/mailbox.schema'
+import type { EmailAddress } from '@entities/mailbox/mailbox.schema'
 
 type MailCopyRecipients = {
     cc?: EmailAddress[]
@@ -25,29 +25,6 @@ export type ForwardMailParams = MailCopyRecipients & {
     bodyHtml?: string
     attachmentIds?: number[]
 }
-
-export type CreateImapAccountParams = {
-    provider: Exclude<MailboxAccount['provider'], 'gmail'>
-    email: string
-    displayName?: string
-    credentials: { username?: string; password: string }
-    imapHost?: string
-    imapPort?: number
-    imapTls?: boolean
-    smtpHost?: string
-    smtpPort?: number
-    smtpTls?: boolean
-}
-
-type CreateGmailAccountParams = {
-    provider: 'gmail'
-    email: string
-    betterAuthAccountId: string
-}
-
-export type CreateMailboxAccountParams = CreateImapAccountParams | CreateGmailAccountParams
-
-export type UpdateMailboxAccountParams = Partial<Pick<MailboxAccount, 'displayName' | 'isActive' | 'signature'>>
 
 export type MailboxMessageListParams = {
     accountId?: number
@@ -83,17 +60,6 @@ export type MarkAllMessagesReadParams = {
 export type MoveMessagesParams = {
     messageIds: number[]
     targetFolderId: number
-}
-
-export type SyncMailboxParams = {
-    accountId: number
-    folderId?: number
-}
-
-export type SyncMailboxHistoryParams = {
-    accountId: number
-    batchSize?: number
-    cursor?: string
 }
 
 export type UpdateMailboxDraftParams = MailCopyRecipients & {

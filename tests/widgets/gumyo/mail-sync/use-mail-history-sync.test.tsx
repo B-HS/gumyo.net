@@ -11,14 +11,16 @@ const BATCH = { synced: 10, totalEstimate: 30, syncedSoFar: 10, sessionId: 1 }
 const createBatch = (syncedSoFar: number, cursor: string | null, sessionId = 1) =>
     createDataResponse({ synced: 10, totalEstimate: 30, syncedSoFar, cursor, hasMore: cursor !== null, folderId: 8, sessionId })
 
-const openHook = (respond: (count: number) => Response | Promise<Response>) => {
+const openHook = (respond: (count: number) => Response | Promise<Response>, interruptedFolderId?: number) => {
     const [onComplete, onFail] = [mock(), mock()]
     let count = 0
     const calls = stubHub(() => {
         count += 1
         return respond(count)
     })
-    const hook = renderHook(() => useMailHistorySync({ accountId: 3, onComplete, onFail }), { wrapper: createQueryWrapper(new QueryClient()) })
+    const hook = renderHook(() => useMailHistorySync({ accountId: 3, interruptedFolderId, onComplete, onFail }), {
+        wrapper: createQueryWrapper(new QueryClient()),
+    })
     return { ...hook, onComplete, onFail, getBodies: () => calls.map(({ body }) => body) }
 }
 
@@ -58,7 +60,9 @@ test('폴더 둘을 받다가 화면을 떠나도 돌아오면 둘 다 받던 �
         return createDataResponse({ ...BATCH, cursor: `c${folderId}`, hasMore: true, folderId })
     })
     const open = () =>
-        renderHook(() => useMailHistorySync({ accountId: 3, onComplete: mock(), onFail: mock() }), { wrapper: createQueryWrapper(queryClient) })
+        renderHook(() => useMailHistorySync({ accountId: 3, interruptedFolderId: undefined, onComplete: mock(), onFail: mock() }), {
+            wrapper: createQueryWrapper(queryClient),
+        })
 
     const first = open()
     for (const folderId of [8, 9]) {
@@ -132,4 +136,32 @@ test('다른 폴더는 처음부터 받고, 받다 멈춘 폴더로 돌아오면
         { accountId: 3, folderId: 8, cursor: 'c1' },
     ])
     expect(onComplete.mock.calls).toEqual([[9], [8]])
+})
+
+test('끊긴 채 남은 폴더는 화면을 열 때 스스로 한 번 이어 받고, 실패하면 다시 시작하지 않는다', async () => {
+    const { result, onFail, getBodies, rerender } = openHook(
+        (count) => (count === 1 ? createBatch(10, 'c1') : createErrorResponse(502, 'MAIL_PROVIDER_ERROR', 'closed')),
+        8,
+    )
+
+    await waitFor(() => expect(result.current.state).toBe('failed'))
+    expect(getBodies()).toEqual([
+        { accountId: 3, folderId: 8 },
+        { accountId: 3, folderId: 8, cursor: 'c1' },
+    ])
+    expect(onFail).toHaveBeenCalledTimes(1)
+
+    rerender()
+    await Bun.sleep(20)
+    expect(getBodies()).toHaveLength(2)
+})
+
+test('같은 위치만 돌아오면 끝없이 부르지 않고 실패로 끝낸다', async () => {
+    const { result, onFail, getBodies } = openHook(() => createBatch(10, 'c1'))
+
+    await act(() => result.current.start(8))
+
+    expect(getBodies()).toHaveLength(2)
+    expect(onFail).toHaveBeenCalledTimes(1)
+    expect(result.current.state).toBe('failed')
 })
