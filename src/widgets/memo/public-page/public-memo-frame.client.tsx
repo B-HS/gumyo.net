@@ -11,6 +11,7 @@ import type { PublicTheme } from '@entities/memo/publication/publication.schema'
 import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { useSetLocale } from '@shared/i18n/use-set-locale'
+import { useThemeLabels } from '@shared/i18n/use-theme-labels'
 import { createLoginHref } from '@shared/lib/login-path'
 import { LOGIN_PATH } from '@shared/memo/constants/site'
 import { createPageHref } from '@shared/memo/lib/memo-route'
@@ -28,6 +29,7 @@ export const PublicMemoFrame: FC<PublicMemoFrameProps> = ({ slug, name, theme, a
     const [isCopying, setIsCopying] = useState(false)
 
     const t = useTranslations()
+    const themeLabels = useThemeLabels()
     const locale = useLocale()
     const setLocale = useSetLocale()
 
@@ -70,17 +72,7 @@ export const PublicMemoFrame: FC<PublicMemoFrameProps> = ({ slug, name, theme, a
                                 className='border-s border-border'
                             />
                         ) : null}
-                        {isThemeChosen ? null : (
-                            <ThemeButton
-                                isWide
-                                labels={{
-                                    system: t('ui.themeSystem'),
-                                    light: t('ui.themeLight'),
-                                    dark: t('ui.themeDark'),
-                                    action: t.raw('ui.themeAction'),
-                                }}
-                            />
-                        )}
+                        {isThemeChosen ? null : <ThemeButton isWide labels={themeLabels} />}
                         <LocaleDropdown isWide value={locale} label={t.raw('memo.languageLabel')} menuLabel={t('ui.language')} onChange={setLocale} />
                     </>
                 }
