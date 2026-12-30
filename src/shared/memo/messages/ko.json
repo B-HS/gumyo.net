@@ -1637,7 +1637,9 @@
             "passwordChanged": "새 비밀번호를 저장했습니다",
             "passwordShort": "{count}자보다 짧습니다.",
             "file": "잠긴 첨부",
-            "isShared": "다른 사람과 함께 보는 메모는 잠글 수 없습니다."
+            "isShared": "다른 사람과 함께 보는 메모는 잠글 수 없습니다.",
+            "deleteTitle": "잠긴 메모 지우기",
+            "deleteDescription": "비밀번호를 넣어야 지울 수 있습니다."
         },
         "transfer": {
             "import": "가져오기",
@@ -2670,6 +2672,51 @@
             "place": "{count}장 가운데 {index}번째",
             "fullscreen": "전체 화면",
             "close": "발표 마치기"
-        }
+        },
+        "copy": {
+            "start": "복제",
+            "done": "복제했습니다.",
+            "open": "열기",
+            "needsConnection": "연결되면 복제할 수 있습니다.",
+            "tooMany": "한꺼번에 200개까지 복제할 수 있습니다.",
+            "failed": "복제하지 못했습니다. 다시 시도하세요."
+        },
+        "readOnly": {
+            "put": "고칠 수 없게 하기",
+            "take": "다시 고칠 수 있게 하기",
+            "notice": "고칠 수 없게 해 둔 메모입니다."
+        },
+        "choice": {
+            "start": "여러 개 고르기",
+            "finish": "마치기",
+            "count": "메모 {count}개",
+            "chosen": "{count}개 고름",
+            "all": "모두 고르기",
+            "row": "{name} 고르기",
+            "bar": "고른 메모",
+            "pin": "고정",
+            "unpin": "고정 풀기",
+            "move": "옮기기",
+            "remove": "지우기",
+            "removed": "메모 {count}개를 지웠습니다.",
+            "moveTitle": "고른 메모 옮기기"
+        },
+        "digest": {
+            "tasks": "할 일 {count}개 가운데 {done}개 끝냄",
+            "files": "첨부 {count}개"
+        },
+        "made": "만든 시각",
+        "timeSwitch": "만든 시각과 고친 시각 바꿔 보기",
+        "pageId": {
+            "copy": "id 복사",
+            "done": "id를 복사했습니다.",
+            "failed": "복사하지 못했습니다.",
+            "setting": "메뉴에 id 복사 보이기",
+            "settingHint": "API로 프로그램을 만들 때 씁니다."
+        },
+        "folderUp": "위로",
+        "folderDown": "아래로",
+        "searchSort": "찾은 순서",
+        "searchSortFit": "맞는 순서"
     }
 }
