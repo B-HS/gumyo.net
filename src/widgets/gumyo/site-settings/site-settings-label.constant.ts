@@ -17,7 +17,7 @@ export const SITE_SETTINGS_LABELS = {
     saveFailed: '저장하지 못했습니다. 입력한 내용은 그대로 남아 있으니 잠시 뒤 다시 시도해 주세요.',
     saveFailedByCode: {
         VALIDATION_ERROR: '서버가 입력을 받지 않았습니다. 프로필과 링크의 이름 · 주소를 확인해 주세요.',
-        UNAUTHORIZED: '로그인이 풀렸습니다. 입력한 내용을 따로 복사해 두고 다시 로그인해 주세요.',
+        UNAUTHORIZED: '로그인이 끊겼습니다. 입력한 내용을 따로 복사해 두고 다시 로그인해 주세요.',
         FORBIDDEN: '이 변경을 저장할 권한이 없습니다.',
         NETWORK: '서버에 연결하지 못했습니다. 입력한 내용은 그대로 남아 있으니 연결을 확인한 뒤 다시 시도해 주세요.',
     },

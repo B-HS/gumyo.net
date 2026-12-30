@@ -81,7 +81,7 @@ afterEach(() => mock.restore())
 test('내 토큰과 한도를 보이고, 권한을 누르면 모두 보인다', async () => {
     await renderList()
     expect(screen.getByText('hub_…ab12')).toBeDefined()
-    expect(screen.getByText('지남')).toBeDefined()
+    expect(screen.getByText('만료됨')).toBeDefined()
     expect(screen.getByText('요청 한도 1분에 60회 · 내 토큰을 모두 합쳐 셉니다')).toBeDefined()
 
     await press('일정 동기화 권한 3개 보기')

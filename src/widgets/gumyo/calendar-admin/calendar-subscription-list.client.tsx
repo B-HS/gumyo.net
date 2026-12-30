@@ -14,6 +14,7 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { isNotFoundError } from '@shared/api/api-error'
+import { ACTIVITY_LABEL, ACTIVITY_OPTIONS } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -32,11 +33,6 @@ type CalendarSubscriptionListProps = {
 
 const PATHNAME = '/admin/calendar/subscriptions'
 const DEFAULT_SORT = { key: 'createdAt', order: 'desc' } as const
-const ACTIVE_LABEL = { true: '사용 중', false: '꺼짐' } as const
-const ACTIVE_OPTIONS = [
-    { value: 'true', label: ACTIVE_LABEL.true },
-    { value: 'false', label: ACTIVE_LABEL.false },
-]
 const TURN_OFF_TEXT = { action: '연동 끊기', question: '달력 연동을 끊을까요?', description: '이 사용자의 휴대폰 달력 연동이 멈춥니다.' } as const
 const TURN_ON_TEXT = {
     action: '다시 켜기',
@@ -44,7 +40,7 @@ const TURN_ON_TEXT = {
     description: '주소가 새로 만들어져 사용자가 다시 등록해야 합니다.',
 } as const
 
-const getActiveLabel = (isActive: boolean) => (isActive ? ACTIVE_LABEL.true : ACTIVE_LABEL.false)
+const getActiveLabel = (isActive: boolean) => ACTIVITY_LABEL[isActive ? 'true' : 'false']
 const getSwitchText = (isActive: boolean) => (isActive ? TURN_OFF_TEXT : TURN_ON_TEXT)
 const getOwnerName = ({ userEmail }: Pick<AdminCalendarSubscription, 'userEmail'>) => userEmail ?? UNKNOWN_OWNER_TEXT
 
@@ -152,7 +148,7 @@ export const CalendarSubscriptionList: FC<CalendarSubscriptionListProps> = ({ qu
                         label='구독'
                         search={{ label: '이름이나 이메일', placeholder: '이름이나 이메일' }}
                         conditions={conditions}>
-                        <ListToggleGroup {...address} label='사용 여부' param='isActive' allLabel='전체' options={ACTIVE_OPTIONS} />
+                        <ListToggleGroup {...address} label='사용 여부' param='isActive' allLabel='전체' options={ACTIVITY_OPTIONS} />
                     </ListToolbar>
                 }
                 bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>

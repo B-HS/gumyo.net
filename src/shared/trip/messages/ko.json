@@ -264,9 +264,6 @@
             "reporter": "신고자"
         },
         "pagination": {
-            "prev": "이전",
-            "next": "다음",
-            "aria": "페이지 이동",
             "more": "더 보기"
         },
         "search": {
@@ -1436,21 +1433,7 @@
         "examplesTitle": "요청 예시"
     },
     "saveBar": {
-        "dirty": "저장 안 된 변경",
-        "saving": "저장 중",
-        "saved": "저장됨",
-        "failed": "저장 실패",
         "failedNamed": "{names} 저장 실패",
-        "conflict": "저장 충돌",
-        "invalid": "입력 확인 필요",
-        "reset": "되돌리기",
-        "resetTitle": "변경 되돌리기",
-        "resetDescription": "저장하지 않은 입력이 모두 사라집니다.",
-        "resetConfirm": "되돌리기",
-        "leaveTitle": "저장하지 않고 나가기",
-        "leaveDescription": "저장하지 않은 변경이 있습니다. 나가면 사라집니다.",
-        "leaveConfirm": "나가기",
-        "leaveCancel": "계속 편집",
         "uploadingBlocked": "이미지를 올리는 중에는 저장할 수 없습니다."
     }
 }

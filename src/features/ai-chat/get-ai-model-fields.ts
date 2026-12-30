@@ -1,5 +1,8 @@
 import type { AiModel, AiProvider } from '@entities/ai/ai.type'
 import type { AiChatModelField } from '@features/ai-chat/ai-chat-model-bar'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
+
+const LABEL_BY_PROVIDER = new Map<string, string>(Object.entries(AI_PROVIDER_LABEL))
 
 type AiModelChoice = {
     providers: readonly Pick<AiProvider, 'provider' | 'displayName'>[]
@@ -28,7 +31,7 @@ export const getAiModelFields = ({
         id: 'provider',
         label: labels.provider,
         value: provider,
-        options: providers.map(({ provider: value, displayName }) => ({ value, label: displayName })),
+        options: providers.map(({ provider: value, displayName }) => ({ value, label: LABEL_BY_PROVIDER.get(value) ?? displayName })),
         onValueChange: onProviderChange,
     }
     const modelField: AiChatModelField = {

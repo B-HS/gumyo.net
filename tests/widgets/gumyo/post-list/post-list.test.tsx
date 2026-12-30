@@ -57,7 +57,7 @@ test('주소의 조건을 hub 의 이름으로 보내고 이름으로 보인다'
         order: 'asc',
         page: 2,
     })
-    expect(['검색어: 러스트', '상태: 작업본 있음', '카테고리: 개발', '태그: bun', '공지: 공지만'].every((text) => screen.getByText(text))).toBe(true)
+    expect(['검색어: 러스트', '상태: 작업본', '카테고리: 개발', '태그: bun', '공지: 공지만'].every((text) => screen.getByText(text))).toBe(true)
     expect(screen.getByRole('link', { name: '예약 1' }).getAttribute('href')).toContain('status=scheduled')
 })
 

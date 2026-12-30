@@ -18,6 +18,7 @@ import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-i
 import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { EXPIRED_LABEL, NEVER_USED_LABEL, NO_EXPIRY_LABEL } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
@@ -53,7 +54,7 @@ const getTokenName = ({ name }: OwnedApiToken) => name || '이름 없는 토큰'
 const describeLimit = (perMinute: number | null) => (perMinute === null ? '제한 없음' : `1분에 ${formatCount(perMinute)}회`)
 
 const getRevokeDescription = ({ userEmail, lastUsedAt }: OwnedApiToken) => {
-    const usage = lastUsedAt ? `마지막 사용 ${formatKstDateTime(lastUsedAt)}` : '쓴 적 없음'
+    const usage = lastUsedAt ? `마지막 사용 ${formatKstDateTime(lastUsedAt)}` : NEVER_USED_LABEL
     return `${userEmail} · ${usage}. 이 토큰을 쓰는 곳에서 더는 접속할 수 없고 되돌릴 수 없습니다.`
 }
 
@@ -106,14 +107,14 @@ export const ApiTokenList: FC<ApiTokenListProps> = ({ query, canRevoke, canOpenU
         expiresAt ? (
             <span className='inline-flex items-center gap-2 whitespace-nowrap'>
                 <Timestamp value={expiresAt} />
-                {Date.parse(expiresAt) < dataUpdatedAt ? <span className={MUTED_CLASS_NAME}>만료됨</span> : null}
+                {Date.parse(expiresAt) < dataUpdatedAt ? <span className={MUTED_CLASS_NAME}>{EXPIRED_LABEL}</span> : null}
             </span>
         ) : (
-            <span className={MUTED_CLASS_NAME}>만료 없음</span>
+            <span className={MUTED_CLASS_NAME}>{NO_EXPIRY_LABEL}</span>
         )
 
     const renderLastUse = ({ lastUsedAt }: OwnedApiToken) =>
-        lastUsedAt ? <Timestamp value={lastUsedAt} /> : <span className={MUTED_CLASS_NAME}>쓴 적 없음</span>
+        lastUsedAt ? <Timestamp value={lastUsedAt} /> : <span className={MUTED_CLASS_NAME}>{NEVER_USED_LABEL}</span>
 
     const columns: readonly ResourceTableColumn<OwnedApiToken>[] = [
         {

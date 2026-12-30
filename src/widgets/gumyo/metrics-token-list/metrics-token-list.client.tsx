@@ -28,6 +28,7 @@ import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-i
 import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge, type StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
+import { NEVER_USED_LABEL, NO_EXPIRY_LABEL } from '@shared/gumyo/constants/label'
 import { getConsoleErrorMessage, isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { BarButton } from '@shared/ui/bar-button'
@@ -151,12 +152,13 @@ export const MetricsTokenList: FC<MetricsTokenListProps> = ({ query, canWrite, c
         {
             key: 'expiresAt',
             label: '만료',
-            render: ({ expiresAt }) => (expiresAt ? <Timestamp value={expiresAt} /> : <span className={MUTED_CLASS_NAME}>만료 없음</span>),
+            render: ({ expiresAt }) => (expiresAt ? <Timestamp value={expiresAt} /> : <span className={MUTED_CLASS_NAME}>{NO_EXPIRY_LABEL}</span>),
         },
         {
             key: 'lastUsedAt',
             label: '마지막 사용',
-            render: ({ lastUsedAt }) => (lastUsedAt ? <Timestamp value={lastUsedAt} /> : <span className={MUTED_CLASS_NAME}>사용 안 함</span>),
+            render: ({ lastUsedAt }) =>
+                lastUsedAt ? <Timestamp value={lastUsedAt} /> : <span className={MUTED_CLASS_NAME}>{NEVER_USED_LABEL}</span>,
         },
         {
             key: 'state',

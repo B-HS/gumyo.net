@@ -12,6 +12,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { authClient } from '@entities/auth/auth-client'
 import type { SessionUser } from '@entities/auth/session.schema'
 import { useSignOut } from '@entities/auth/use-sign-out'
+import { POST_STATUS_LABEL } from '@entities/post/post-status.constant'
 import { adminPostCountsQueryOptions } from '@entities/post/post.client'
 import { AccountMenu } from '@features/account-menu/account-menu'
 import { ARTICLE_LIST_PATH } from '@shared/blog/constants/article-path'
@@ -27,10 +28,10 @@ const MENU_LABELS = { trigger: '계정 메뉴, {name}', signOut: '로그아웃' 
 const SIGN_OUT_FAILED_MESSAGE = '로그아웃하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
 
 const ADMIN_STATUS_LINKS = [
-    { status: 'draft', label: '초안', Icon: FilePenLine },
-    { status: 'scheduled', label: '예약', Icon: CalendarClock },
-    { status: 'revising', label: '작업본', Icon: FileDiff },
-    { status: 'hidden', label: '숨김 글', Icon: EyeOff },
+    { status: 'draft', label: POST_STATUS_LABEL.draft, Icon: FilePenLine },
+    { status: 'scheduled', label: POST_STATUS_LABEL.scheduled, Icon: CalendarClock },
+    { status: 'revising', label: POST_STATUS_LABEL.revising, Icon: FileDiff },
+    { status: 'hidden', label: POST_STATUS_LABEL.hidden, Icon: EyeOff },
 ] as const
 
 type ViewerMenuProps = { user: SessionUser; isAdmin: boolean }

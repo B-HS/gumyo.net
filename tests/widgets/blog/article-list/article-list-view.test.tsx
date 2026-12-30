@@ -60,7 +60,7 @@ describe('ArticleListView', () => {
     test('수만 막히면 목록을 그대로 보인다', () => {
         renderList({ ...LIST, query: { ...LIST.query, keyword: 'bun' }, hasConditions: true })
 
-        expect(within(screen.getByRole('list', { name: '글 목록 1쪽' })).getByRole('link', { name: POST.title })).toBeDefined()
+        expect(within(screen.getByRole('list', { name: '글 목록 1페이지' })).getByRole('link', { name: POST.title })).toBeDefined()
         expect(screen.queryByRole('alert')).toBeNull()
     })
 

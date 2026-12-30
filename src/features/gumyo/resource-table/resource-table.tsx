@@ -93,7 +93,7 @@ export const ResourceTable = <Row,>({
               head: (
                   <TableHead key='selection' className={CHECKBOX_CELL_CLASS_NAME}>
                       <Checkbox
-                          aria-label='이 쪽의 모든 항목 고르기'
+                          aria-label='이 페이지의 모든 항목 고르기'
                           checked={selection.selectedIds.length > 0 && !selection.isAllSelected ? 'indeterminate' : selection.isAllSelected}
                           disabled={isLoading}
                           onCheckedChange={(checked) => selection.toggleAll(checked === true)}

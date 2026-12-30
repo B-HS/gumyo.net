@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
 import { notifyManager } from '@tanstack/react-query'
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { type FC, useState } from 'react'
 import { renderWithCalendar } from '@tests/support/calendar/render-with-calendar'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
@@ -38,6 +38,7 @@ const resizeTo = (width: number) => {
 }
 
 beforeEach(() => {
+    window.localStorage.clear()
     process.env.NEXT_PUBLIC_HUB_API_URL = 'https://hub.test'
     replace.mockClear()
     resizeTo(WIDE_PX)
@@ -122,6 +123,17 @@ test('답을 받는 중에 닫거나 폭이 바뀌어도 대화, 쓰던 질문, 
     expect(screen.getByRole<HTMLSelectElement>('combobox', { name: '모델' }).value).toBe('small')
     expect(screen.getByRole('separator').getAttribute('aria-valuenow')).toBe('416')
     expect(readQuestions()).toEqual([expect.objectContaining({ provider: 'ollama', modelId: 'small', featureKey: 'calendar' })])
+})
+
+test('화면을 새로 열어도 마지막에 고른 모델이 남는다', async () => {
+    const readModel = () => screen.getByRole<HTMLSelectElement>('combobox', { name: '모델' }).value
+    await renderWidget(() => undefined)
+    expect(readModel()).toBe('large')
+    fireEvent.change(screen.getByRole('combobox', { name: '모델' }), { target: { value: 'small' } })
+    cleanup()
+
+    await renderWidget(() => undefined)
+    expect(readModel()).toBe('small')
 })
 
 test('일정을 읽지 못하면 묻지 않고 알리며, 다시 보내면 같은 질문을 한 번만 보낸다', async () => {

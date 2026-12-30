@@ -986,10 +986,7 @@
                 "sheetDescription": "넣은 곡은 목록 끝에 붙고, 저장해야 R-BMS 에 반영됩니다.",
                 "metaDescription": "저장 버튼을 눌러야 반영됩니다.",
                 "apply": "적용",
-                "leaveTitle": "저장하지 않은 변경이 있습니다",
-                "leaveDescription": "이대로 나가면 변경 {count}건({summary})이 사라집니다.",
-                "leaveConfirm": "저장하지 않고 나가기",
-                "leaveCancel": "계속 편집"
+                "leaveDescription": "이대로 나가면 변경 {count}건({summary})이 사라집니다."
             },
             "list": {
                 "created": "''{name}'' 폴더를 만들었습니다.",
@@ -1280,13 +1277,6 @@
             "untitledWithHash": "제목 미등록 {hash}",
             "artistMissing": "아티스트 미등록",
             "songCount": "{count, number}곡"
-        },
-        "pagination": {
-            "navigation": "페이지 이동",
-            "previous": "이전 페이지",
-            "next": "다음 페이지",
-            "previousShort": "이전",
-            "page": "{page}페이지"
         },
         "copyButton": {
             "copied": "복사했습니다.",

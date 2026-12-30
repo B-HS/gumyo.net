@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import * as navigation from 'next/navigation'
 import type { Comment } from '@entities/iidx-rank/board/board.dto'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { createPagination } from '@tests/support/create-pagination'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -102,7 +103,7 @@ test('쪽 이동은 뒤로 돌아올 수 있게 방문 기록을 남긴다', asy
     answer(() => respondList([createComment(1)], 31))
     open()
     const historyLength = window.history.length
-    fireEvent.click(await screen.findByRole('button', { name: ko.board.paginationNext }))
+    fireEvent.click(await screen.findByRole('button', { name: PAGE_NAV_TEXT.ko.next }))
 
     expect(window.location.search).toBe('?comments=2')
     expect(window.history.length).toBe(historyLength + 1)

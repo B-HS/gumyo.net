@@ -17,6 +17,7 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
 import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
+import { EXPIRED_LABEL, NEVER_USED_LABEL, NO_EXPIRY_LABEL } from '@shared/gumyo/constants/label'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { formatKstDateTime } from '@shared/lib/date'
 import { BarButton } from '@shared/ui/bar-button'
@@ -63,13 +64,13 @@ export const OwnApiTokenList: FC = () => {
     const handleRevokeCloseFocus = (event: Event) => returnFocusToRow(event, target?.id)
 
     const renderExpiry = ({ expiresAt }: ApiToken) => {
-        if (expiresAt === null) return <span className='text-2xs text-muted-foreground'>만료 없음</span>
+        if (expiresAt === null) return <span className='text-2xs text-muted-foreground'>{NO_EXPIRY_LABEL}</span>
         const days = getExpiryWarningDays(expiresAt, dataUpdatedAt)
 
         return (
             <span className='inline-flex items-center gap-1.5 whitespace-nowrap'>
                 <Timestamp value={expiresAt} format='date' />
-                {days === 0 ? <span className='text-2xs text-destructive'>지남</span> : null}
+                {days === 0 ? <span className='text-2xs text-destructive'>{EXPIRED_LABEL}</span> : null}
                 {days ? <span className='text-2xs text-warning'>{days}일 남음</span> : null}
             </span>
         )
@@ -115,7 +116,7 @@ export const OwnApiTokenList: FC = () => {
             key: 'lastUsedAt',
             label: '마지막 사용',
             render: ({ lastUsedAt }) =>
-                lastUsedAt === null ? <span className='text-2xs text-muted-foreground'>쓴 적 없음</span> : <Timestamp value={lastUsedAt} />,
+                lastUsedAt === null ? <span className='text-2xs text-muted-foreground'>{NEVER_USED_LABEL}</span> : <Timestamp value={lastUsedAt} />,
         },
         { key: 'createdAt', label: '만든 날', render: ({ createdAt }) => <Timestamp value={createdAt} format='date' /> },
         {

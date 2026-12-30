@@ -264,9 +264,6 @@
             "reporter": "Reporter"
         },
         "pagination": {
-            "prev": "Prev",
-            "next": "Next",
-            "aria": "Pagination",
             "more": "More"
         },
         "search": {
@@ -1436,21 +1433,7 @@
         "examplesTitle": "Request examples"
     },
     "saveBar": {
-        "dirty": "Unsaved changes",
-        "saving": "Saving",
-        "saved": "Saved",
-        "failed": "Could not save",
         "failedNamed": "Could not save {names}",
-        "conflict": "Conflict",
-        "invalid": "Check your input",
-        "reset": "Discard",
-        "resetTitle": "Discard changes",
-        "resetDescription": "All unsaved input will be lost.",
-        "resetConfirm": "Discard",
-        "leaveTitle": "Leave without saving",
-        "leaveDescription": "You have unsaved changes. They will be lost if you leave.",
-        "leaveConfirm": "Leave",
-        "leaveCancel": "Keep editing",
         "uploadingBlocked": "You cannot save while an image is uploading."
     }
 }

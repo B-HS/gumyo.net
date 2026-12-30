@@ -10,12 +10,13 @@ import { aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import { AI_PROVIDER_NAMES, type AiProvider, type AiProviderName } from '@entities/ai/ai.type'
 import { myOverviewQueryOptions } from '@entities/gumyo/my-overview/my-overview.query'
 import { AiConnectionStatusBadge } from '@features/gumyo/ai-connection/ai-connection-status-badge'
-import { AI_PROVIDER_LABEL } from '@features/gumyo/ai-connection/ai-provider-label.constant'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { NameDialog } from '@features/name-dialog/name-dialog'
 import { isNotFoundError } from '@shared/api/api-error'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
+import { NEVER_USED_LABEL } from '@shared/gumyo/constants/label'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ActionAlert } from '@shared/ui/action-alert'
@@ -185,7 +186,11 @@ export const AiConnectionPanel: FC = () => {
             label: '마지막 사용',
             render: ({ connection }) => {
                 if (connection === undefined) return null
-                return connection.lastUsedAt ? <Timestamp value={connection.lastUsedAt} /> : <span className={MUTED_CLASS_NAME}>사용 안 함</span>
+                return connection.lastUsedAt ? (
+                    <Timestamp value={connection.lastUsedAt} />
+                ) : (
+                    <span className={MUTED_CLASS_NAME}>{NEVER_USED_LABEL}</span>
+                )
             },
         },
         {

@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import { USER_LIST_PAGE_SIZE, type UserList as UserListData } from '@entities/iidx-rank/profile/profile.dto'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { createPagination } from '@tests/support/create-pagination'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -57,7 +58,7 @@ describe('사용자 목록', () => {
         expect(within(rows[0]).getByRole('link', { name: '이름 0' }).getAttribute('href')).toBe('/u/player_0')
         expect(rows[0].textContent).toContain('@player_0')
         expect(rows[0].textContent).toContain(`${ko.social.usersUpdatedAt}2026.12.25 09:30`)
-        expect(screen.getByRole('link', { name: ko.board.paginationNext }).getAttribute('href')).toBe('/users?page=2')
+        expect(screen.getByRole('link', { name: PAGE_NAV_TEXT.ko.next }).getAttribute('href')).toBe('/users?page=2')
         expect(request.mock.calls.map(([input]) => String(input))).toEqual(['/api/users?page=1'])
     })
 
@@ -78,7 +79,7 @@ describe('사용자 목록', () => {
         expect(screen.getByRole('link', { name: ko.social.usersFirstPage }).getAttribute('href')).toBe('/users')
         const nav = screen.getByRole('navigation', { name: ko.social.usersPaginationLabel })
         expect(nav.querySelector('[aria-current]')).toBeNull()
-        expect(within(nav).getByRole('link', { name: ko.board.paginationPrevious })).toBeDefined()
+        expect(within(nav).getByRole('link', { name: PAGE_NAV_TEXT.ko.previous })).toBeDefined()
     })
 
     test('불러오지 못하면 다시 시도할 수 있다', async () => {

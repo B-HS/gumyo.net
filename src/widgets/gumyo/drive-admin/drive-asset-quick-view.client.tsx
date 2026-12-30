@@ -9,6 +9,7 @@ import { StorageTierText } from '@features/gumyo/drive-label/storage-tier-text'
 import { UploadStatusBadge } from '@features/gumyo/drive-label/upload-status-badge'
 import { QuickView, type QuickViewProps } from '@features/gumyo/quick-view/quick-view'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { ROOT_FOLDER_NAME } from '@shared/gumyo/constants/label'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { formatCount } from '@shared/ui/format-count'
@@ -36,7 +37,7 @@ export const DriveAssetQuickView: FC<DriveAssetQuickViewProps> = ({ asset, canOp
                     </span>
                 ),
             },
-            { id: 'folder', label: '폴더', value: asset.folderName ?? '홈' },
+            { id: 'folder', label: '폴더', value: asset.folderName ?? ROOT_FOLDER_NAME },
             { id: 'type', label: '형식', value: asset.mimeType, isMono: true },
             { id: 'size', label: '크기', value: formatFileSize(asset.sizeBytes), isMono: true },
             { id: 'tier', label: '저장 위치', value: <StorageTierText storageTiers={asset.storageTiers} /> },
@@ -44,7 +45,7 @@ export const DriveAssetQuickView: FC<DriveAssetQuickViewProps> = ({ asset, canOp
             { id: 'visibility', label: '공개', value: <DriveVisibilityBadge isPublic={asset.isPublic} /> },
             { id: 'access', label: '조회 수', value: formatCount(asset.accessCount), isMono: true },
             { id: 'last-viewed', label: '마지막 조회', value: asset.lastViewedAt ? <Timestamp value={asset.lastViewedAt} /> : '조회 없음' },
-            { id: 'created', label: '만든 날', value: <Timestamp value={asset.createdAt} /> },
+            { id: 'created', label: '만든 시각', value: <Timestamp value={asset.createdAt} /> },
         ]}>
         <div className='flex shrink-0 border-b border-border'>
             <Button asChild variant='ghost' size='bar' className='h-10 flex-1'>

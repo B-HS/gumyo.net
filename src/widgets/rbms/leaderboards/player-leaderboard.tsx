@@ -16,11 +16,12 @@ import { DanBadgeList } from '@features/rbms/dan/dan-badge-list'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
 import { PageContent } from '@features/rbms/page-content/page-content'
-import { usePageNavLabels } from '@features/rbms/page-nav/use-page-nav-labels'
 import { RowLink } from '@features/rbms/row-link/row-link'
 import { ScratchAutoToggle } from '@features/rbms/scratch-auto/scratch-auto-toggle'
 import { SectionFootnote } from '@features/rbms/section-footnote/section-footnote'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import { useSearchNavigation } from '@shared/hooks/use-search-navigation'
+import type { Locale } from '@shared/i18n/locale'
 import { getPathname, Link } from '@shared/i18n/navigation'
 import { getPageOffset } from '@shared/lib/pagination'
 import { getPlayerPath } from '@shared/rbms/constants/route'
@@ -46,8 +47,7 @@ export const PlayerLeaderboard: FC<PlayerLeaderboardProps> = ({ params }) => {
     const t = useTranslations('browse.leaderboard')
     const tRoute = useTranslations('pages.route.leaderboards')
     const tUi = useTranslations('ui')
-    const locale = useLocale()
-    const pageNavLabels = usePageNavLabels()
+    const locale = useLocale() as Locale
     const { isPending: isNavigating, navigate } = useSearchNavigation()
     const { data, isError, refetch } = useQuery(playerLeaderboardQueryOptions(params))
 
@@ -168,7 +168,7 @@ export const PlayerLeaderboard: FC<PlayerLeaderboardProps> = ({ params }) => {
                         totalPages={data.pagination.totalPages}
                         getHref={(page) => createLeaderboardHref({ ...params, page })}
                         linkComponent={Link}
-                        labels={pageNavLabels}
+                        labels={PAGE_NAV_TEXT[locale]}
                     />
                 ) : null
             }>

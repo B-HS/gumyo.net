@@ -6,6 +6,7 @@ import type { FC } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { SavedDay, TripDayDetail, TripDetail } from '@entities/trip/trip/trip.type'
 import type { DayInput } from '@entities/trip/trip/trip.validate'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
 import type { ActionResult } from '@shared/api/action-result'
 import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
@@ -163,11 +164,11 @@ describe('다른 날짜로 옮기기', () => {
         renderTab()
         typeTitle('밤 도착')
         pick(/교토/)
-        await answer(ko.saveBar.leaveCancel)
+        await answer(LEAVE_TEXT.ko.cancel)
         expect([getPicked(), getTitle().value]).toEqual(['10.01도착', '밤 도착'])
 
         fireEvent.click(screen.getByRole('button', { name: dayList.add }))
-        await answer(ko.saveBar.leaveConfirm)
+        await answer(LEAVE_TEXT.ko.confirm)
         expect([getPicked(), getTitle().value]).toEqual([undefined, ''])
         expect(saveDayAction).not.toHaveBeenCalled()
     })

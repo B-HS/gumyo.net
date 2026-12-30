@@ -43,7 +43,7 @@ test('모든 화면에 피드 주소가 있다', () => {
 })
 
 test('로그의 둘째 쪽은 제목과 주소에 쪽 번호가 있다', () => {
-    expect(buildLogMetadata(2, SETTINGS)).toMatchObject({ title: '로그 - 2쪽', alternates: { canonical: `${ORIGIN}/log/page/2` } })
+    expect(buildLogMetadata(2, SETTINGS)).toMatchObject({ title: '로그 - 2페이지', alternates: { canonical: `${ORIGIN}/log/page/2` } })
 })
 
 test('글은 마크다운 주소와 발행 정보를 담는다', () => {
@@ -82,8 +82,8 @@ describe('글 목록', () => {
         const found = buildArticleListMetadata(source, SETTINGS)
         const limited = buildArticleListMetadata({ ...source, result: undefined }, SETTINGS)
 
-        expect(found).toHaveProperty('description', '"bun" 검색 결과 글 34편입니다. 2/2쪽.')
-        expect(limited).toHaveProperty('description', '"bun" 검색 결과 글입니다. 2쪽.')
+        expect(found).toHaveProperty('description', '"bun" 검색 결과 글 34편입니다. 2/2페이지.')
+        expect(limited).toHaveProperty('description', '"bun" 검색 결과 글입니다. 2페이지.')
         expect(limited.title).toBe(found.title)
     })
 })

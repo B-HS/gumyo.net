@@ -1,23 +1,8 @@
 import type { AdminPostListItem } from '@entities/post/post-admin.schema'
-import type { StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
+import type { PostStatusName } from '@entities/post/post-status.constant'
 import { UNTITLED_LABEL } from '@shared/gumyo/constants/label'
 
-type PostState = 'published' | 'scheduled' | 'draft' | 'hidden'
-
-export const POST_STATUS_LABEL = {
-    published: '공개',
-    scheduled: '예약',
-    draft: '초안',
-    hidden: '숨김',
-    revising: '작업본 있음',
-} as const satisfies Record<PostState | 'revising', string>
-
-export const POST_STATUS_TONE = {
-    published: 'success',
-    scheduled: 'warning',
-    draft: 'neutral',
-    hidden: 'neutral',
-} as const satisfies Record<PostState, StatusBadgeProps['tone']>
+type PostState = Exclude<PostStatusName, 'revising'>
 
 export const NOTICE_LABEL = { true: '공지만', false: '공지 제외' } as const
 

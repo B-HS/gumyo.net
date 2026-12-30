@@ -2,6 +2,7 @@ import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import ko from '@shared/rbms/messages/ko.json'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
@@ -196,9 +197,9 @@ describe('플레이 기록', () => {
 
         expect(screen.getByText('41판')).toBeTruthy()
         expect(readHref('둘째 쪽의 곡')).toBe(`/charts/${'a'.repeat(64)}`)
-        expect(readHref(ko.pages.pagination.next)).toBe('/players/alice?page=3')
-        expect(readHref(ko.pages.pagination.previous)).toBe('/players/alice')
-        expect(screen.getByRole('link', { name: ko.pages.pagination.next }).dataset.scroll).toBe('false')
+        expect(readHref(PAGE_NAV_TEXT.ko.next)).toBe('/players/alice?page=3')
+        expect(readHref(PAGE_NAV_TEXT.ko.previous)).toBe('/players/alice')
+        expect(screen.getByRole('link', { name: PAGE_NAV_TEXT.ko.next }).dataset.scroll).toBe('false')
     })
 
     test('기록이 없으면 쪽 이동을 그리지 않는다', () => {

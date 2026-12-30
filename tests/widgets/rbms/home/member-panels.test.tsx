@@ -240,7 +240,7 @@ describe('AI 현황', () => {
     test('키, 사용량, 판정 습관, 판을 가장 많이 구한 게이지를 보인다', () => {
         openStatus(fixture.judgeHabit, fixture.gaugeAdvice)
 
-        expect(screen.getByText('등록된 키: Anthropic (Claude)')).toBeTruthy()
+        expect(screen.getByText('등록된 키: Anthropic')).toBeTruthy()
         expect(screen.getByText('3 / 30 회')).toBeTruthy()
         expect(screen.getByText('FAST 55% · 평균 오차 -4.3 ms · 오프셋 제안: 노트가 늦게 보이도록 내리기 (+4.0 ms)')).toBeTruthy()
         expect(screen.getByText('실패한 판을 가장 많이 구한 게이지: EASY (4판)')).toBeTruthy()

@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { type ComponentProps, type FC, useRef } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Skeleton } from '@sharpening/core/components/skeleton'
@@ -9,9 +9,10 @@ import { useSessionUser } from '@entities/rbms/auth/auth.query'
 import { playerRecentQueryOptions } from '@entities/rbms/player/player.query-options'
 import type { PlayerRecentParams } from '@entities/rbms/player/player.schema'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
-import { usePageNavLabels } from '@features/rbms/page-nav/use-page-nav-labels'
 import { ScoreRow } from '@features/rbms/score/score-row'
 import { SectionFootnote } from '@features/rbms/section-footnote/section-footnote'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
+import type { Locale } from '@shared/i18n/locale'
 import { Link } from '@shared/i18n/navigation'
 import { createSearch } from '@shared/lib/search-params'
 import { getChartPath, getPlayerPath } from '@shared/rbms/constants/route'
@@ -32,7 +33,7 @@ const StillLink: FC<ComponentProps<typeof Link>> = (props) => <Link {...props} s
 export const PlayerRecent: FC<PlayerRecentProps> = ({ playerId, params }) => {
     const contentRef = useRef<HTMLDivElement>(null)
     const t = useTranslations()
-    const pageNavLabels = usePageNavLabels()
+    const locale = useLocale() as Locale
     const { user } = useSessionUser()
     const { data: recent, isError, isFetching, refetch } = useQuery(playerRecentQueryOptions(playerId, params))
     const isOwnRecord = user?.loginId === playerId
@@ -102,7 +103,7 @@ export const PlayerRecent: FC<PlayerRecentProps> = ({ playerId, params }) => {
                         <PageNav
                             page={params.page}
                             totalPages={recent.pagination.totalPages}
-                            labels={pageNavLabels}
+                            labels={PAGE_NAV_TEXT[locale]}
                             placement='section'
                             linkComponent={StillLink}
                             getHref={getPageHref}

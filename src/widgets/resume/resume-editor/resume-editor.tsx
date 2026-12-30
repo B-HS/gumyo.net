@@ -7,6 +7,7 @@ import { useViewer } from '@entities/auth/session.query'
 import { webResumeQueryOptions } from '@entities/web-resume/web-resume.api'
 import { useGetWebResume, useUpdateWebResume } from '@entities/web-resume/web-resume.query'
 import { type WebResumeData, webResumeInputSchema } from '@entities/web-resume/web-resume.type'
+import { LEAVE_TEXT } from '@shared/constants/leave-text'
 import type { ResumeLang } from '@shared/resume/constants/site'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 import { ResumeContent } from '@widgets/resume/resume-content/resume-content'
@@ -17,12 +18,7 @@ type ResumeEditorProps = { lang: ResumeLang; hasProfilePicture?: boolean }
 
 type ResumeEdit = { initial: WebResumeData; draft: WebResumeData; revision: string | undefined; isTyping: boolean }
 
-const LEAVE_LABELS = {
-    title: '저장하지 않은 변경',
-    description: '이 화면을 떠나면 고친 내용이 사라집니다.',
-    confirm: '나가기',
-    cancel: '계속 편집',
-}
+const LEAVE_LABELS = { ...LEAVE_TEXT.ko, description: '이 화면을 떠나면 고친 내용이 사라집니다.' }
 
 export const ResumeEditor: FC<ResumeEditorProps> = ({ lang, hasProfilePicture }) => {
     const [edit, setEdit] = useState<ResumeEdit | null>(null)

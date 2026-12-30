@@ -43,6 +43,6 @@ test('로그가 더 있으면 옮기지 않는다', () => {
 test('마지막 쪽에는 가장 오래된 로그의 날짜와 다음 쪽이 없다는 이름이 있다', () => {
     renderBoard(['a'], 2)
     expect(screen.getByText('첫 로그')).toBeTruthy()
-    expect(screen.getByRole('button', { name: '다음 쪽 없음' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: '이전 쪽' }).getAttribute('href')).toBe('/log')
+    expect(screen.getByRole('button', { name: '다음 페이지 없음' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: '이전 페이지' }).getAttribute('href')).toBe('/log')
 })

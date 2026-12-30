@@ -11,9 +11,10 @@ import { PageFrame } from '@features/app-shell/page-frame'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
 import { PageContent } from '@features/rbms/page-content/page-content'
-import { usePageNavLabels } from '@features/rbms/page-nav/use-page-nav-labels'
 import { RowLink } from '@features/rbms/row-link/row-link'
+import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import { useSearchNavigation } from '@shared/hooks/use-search-navigation'
+import type { Locale } from '@shared/i18n/locale'
 import { getPathname, Link } from '@shared/i18n/navigation'
 import { getChartPath } from '@shared/rbms/constants/route'
 import { formatBpmRange, formatChartTitle, formatHash } from '@shared/rbms/lib/format'
@@ -37,9 +38,8 @@ export const ChartSearch: FC<ChartSearchProps> = ({ params }) => {
     const t = useTranslations('browse.search')
     const tRoute = useTranslations('pages.route.search')
     const tShared = useTranslations('pages.shared')
-    const locale = useLocale()
+    const locale = useLocale() as Locale
     const searchParams = useSearchParams()
-    const pageNavLabels = usePageNavLabels()
     const { isPending: isNavigating, navigate } = useSearchNavigation()
     const { data, isError, refetch } = useQuery(chartSearchQueryOptions(params))
 
@@ -152,7 +152,7 @@ export const ChartSearch: FC<ChartSearchProps> = ({ params }) => {
                         totalPages={data.pagination.totalPages}
                         getHref={(page) => createChartSearchHref({ ...params, page }, shownColumns)}
                         linkComponent={Link}
-                        labels={pageNavLabels}
+                        labels={PAGE_NAV_TEXT[locale]}
                     />
                 ) : null
             }>

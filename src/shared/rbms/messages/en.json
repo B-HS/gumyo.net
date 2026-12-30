@@ -986,10 +986,7 @@
                 "sheetDescription": "Added charts go to the end of the list, and you need to save for them to apply in R-BMS.",
                 "metaDescription": "Changes apply only after you press Save.",
                 "apply": "Apply",
-                "leaveTitle": "You have unsaved changes",
-                "leaveDescription": "If you leave now, {count, plural, one {# change} other {# changes}} ({summary}) will be lost.",
-                "leaveConfirm": "Leave without saving",
-                "leaveCancel": "Keep editing"
+                "leaveDescription": "If you leave now, {count, plural, one {# change} other {# changes}} ({summary}) will be lost."
             },
             "list": {
                 "created": "Created the folder ''{name}''.",
@@ -1280,13 +1277,6 @@
             "untitledWithHash": "Untitled {hash}",
             "artistMissing": "Artist not registered",
             "songCount": "{count, plural, one {# song} other {# songs}}"
-        },
-        "pagination": {
-            "navigation": "Page navigation",
-            "previous": "Previous page",
-            "next": "Next page",
-            "previousShort": "Previous",
-            "page": "Page {page}"
         },
         "copyButton": {
             "copied": "Copied.",

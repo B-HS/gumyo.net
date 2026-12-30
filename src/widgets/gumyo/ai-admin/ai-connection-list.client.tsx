@@ -7,7 +7,7 @@ import type { z } from 'zod'
 import { aiConnectionListQueryOptions, useDeleteAiConnection, useSwitchAiConnection } from '@entities/gumyo/ai-admin/ai-admin.query'
 import type { AiConnection, aiConnectionListQuerySchema } from '@entities/gumyo/ai-admin/ai-admin.schema'
 import { AiConnectionStatusBadge } from '@features/gumyo/ai-connection/ai-connection-status-badge'
-import { AI_PROVIDER_LABEL, AI_PROVIDER_OPTIONS } from '@features/gumyo/ai-connection/ai-provider-label.constant'
+import { AI_PROVIDER_OPTIONS } from '@features/gumyo/ai-connection/ai-provider-option.constant'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
@@ -18,6 +18,8 @@ import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-i
 import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { AI_PROVIDER_LABEL } from '@shared/constants/ai-provider'
+import { NEVER_USED_LABEL } from '@shared/gumyo/constants/label'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
@@ -177,7 +179,7 @@ export const AiConnectionList: FC<AiConnectionListProps> = ({ query, canWrite, c
             key: 'lastUsedAt',
             label: '마지막 사용',
             render: ({ lastUsedAt }) =>
-                lastUsedAt ? <Timestamp value={lastUsedAt} /> : <span className='text-2xs text-muted-foreground'>사용 안 함</span>,
+                lastUsedAt ? <Timestamp value={lastUsedAt} /> : <span className='text-2xs text-muted-foreground'>{NEVER_USED_LABEL}</span>,
         },
         { key: 'createdAt', label: '만든 날', render: ({ createdAt }) => <Timestamp value={createdAt} format='date' /> },
         ...(canWrite || canDelete ? [menuColumn] : []),
@@ -227,7 +229,12 @@ export const AiConnectionList: FC<AiConnectionListProps> = ({ query, canWrite, c
                 </div>
             </ConsolePage>
             {quickViewConnection ? (
-                <AiConnectionQuickView connection={quickViewConnection} isOpen={isQuickViewOpen} onOpenChange={setIsQuickViewOpen} />
+                <AiConnectionQuickView
+                    canOpenUsers={canOpenUsers}
+                    connection={quickViewConnection}
+                    isOpen={isQuickViewOpen}
+                    onOpenChange={setIsQuickViewOpen}
+                />
             ) : null}
             <ConfirmDialog
                 open={isConfirmOpen}
