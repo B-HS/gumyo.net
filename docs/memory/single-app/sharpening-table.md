@@ -22,6 +22,8 @@
 | `src/shared/ui/theme-button.tsx` | 없음 | `BarIconButton` | 테마 전환 컴포넌트가 없다 |
 | `src/shared/ui/locale-dropdown.tsx` | `DropdownMenu` | `DropdownMenu`, `BarIconButton`, `RadioMenuGroup` | 언어 메뉴 컴포넌트가 없다 |
 | `src/shared/ui/radio-menu-group.tsx` | `DropdownMenuRadioGroup` | `DropdownMenuRadioGroup`, `DropdownMenuRadioItem` | 값이 문자열로 돌아오고 고른 값을 다시 눌러도 알린다. 값의 타입을 좁히고 같은 값을 거른다 |
+| `src/shared/ui/{dropdown,context}-menu-sub.tsx` | 없음 | radix-ui | 1.1.0 에 하위 메뉴가 없다 |
+| `src/shared/ui/resizable-handle.tsx` | 없음 | `react-resizable-panels` | 두 칸의 크기를 바꾸는 선이 없다 |
 | `src/shared/ui/shortcut-kbd.tsx` | `Kbd` | `Kbd` | 기기에 따라 글쇠 표기를 고르는 기능이 없다 |
 | `src/shared/ui/github-icon.ts` | 없음 | 없음 | 그림을 싣지 않는다. `lucide-react` 에도 없다 |
 | `src/shared/ui/link-pending.tsx` | 없음 | 없음 | Next 의 이동 상태를 읽는 표시다 |

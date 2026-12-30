@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'bun:test'
 import { render } from '@testing-library/react'
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@shared/mail/ui/resizable'
+import { ResizablePanel, ResizablePanelGroup } from '@shared/mail/ui/resizable'
+import { ResizableHandle } from '@shared/ui/resizable-handle'
 
 describe('ResizableHandle', () => {
     it('굵은 막대 없이 1px 선만 그린다', () => {

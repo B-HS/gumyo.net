@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@sharpening/core/components/dropdown-menu'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/mail/ui/dropdown-menu-sub'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
 
 export type MessageMenuItemsProps = {
     onForward?: () => void

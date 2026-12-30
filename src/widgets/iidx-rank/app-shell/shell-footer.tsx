@@ -6,23 +6,20 @@ import { SidebarFooter } from '@features/app-shell/sidebar-footer'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { LoginCell } from '@features/site-header/login-cell'
 import { useSwitchLocale } from '@shared/i18n/use-switch-locale'
+import { useThemeLabels } from '@shared/i18n/use-theme-labels'
 
 type ShellFooterProps = { account: ReactNode }
 
 export const ShellFooter: FC<ShellFooterProps> = ({ account }) => {
     const t = useTranslations()
+    const themeLabels = useThemeLabels()
     const locale = useLocale()
     const { isCollapsed } = useAppSidebar()
     const { isPending, switchLocale } = useSwitchLocale()
 
     return (
         <SidebarFooter
-            themeLabels={{
-                system: t('navigation.themeSystem'),
-                light: t('navigation.themeLight'),
-                dark: t('navigation.themeDark'),
-                action: t.raw('navigation.themeAction'),
-            }}
+            themeLabels={themeLabels}
             locale={{
                 value: locale,
                 label: t.raw('navigation.languageCurrent'),

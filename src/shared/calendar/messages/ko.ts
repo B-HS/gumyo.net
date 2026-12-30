@@ -1,4 +1,5 @@
 import { EVENT_COLOR_LABEL } from '@shared/constants/event-color'
+import { KOREAN_THEME_LABELS } from '@shared/constants/korean-theme-labels'
 
 /**
  * Korean text of the calendar site, grouped by the part of the screen that shows it. Names in braces are placeholders for `formatLabel`.
@@ -19,7 +20,7 @@ export const CALENDAR_MESSAGES = {
         navigation: '주 메뉴',
         about: '소개',
         login: '로그인',
-        theme: { system: '시스템', light: '라이트', dark: '다크', action: '테마: {current}, 누르면 {next}' },
+        theme: KOREAN_THEME_LABELS,
         account: { trigger: '계정 메뉴, {name}', signOut: '로그아웃' },
         openCalendar: '캘린더 열기',
         signOutFailed: '로그아웃하지 못했습니다.',
