@@ -45,6 +45,7 @@ export const PlayerLeaderboard: FC<PlayerLeaderboardProps> = ({ params }) => {
 
     const t = useTranslations('browse.leaderboard')
     const tRoute = useTranslations('pages.route.leaderboards')
+    const tUi = useTranslations('ui')
     const locale = useLocale()
     const pageNavLabels = usePageNavLabels()
     const { isPending: isNavigating, navigate } = useSearchNavigation()
@@ -118,7 +119,7 @@ export const PlayerLeaderboard: FC<PlayerLeaderboardProps> = ({ params }) => {
 
     const getSummary = () => {
         if (isFailed) return MISSING
-        return data === undefined ? t('summaryLoading') : t('summaryPlayers', { count: data.pagination.total })
+        return data === undefined ? tUi('loading') : t('summaryPlayers', { count: data.pagination.total })
     }
 
     const openLeaderboard = (changes: Partial<PlayerLeaderboardParams>) =>

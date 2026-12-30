@@ -20,6 +20,7 @@ export type BlockUserDialogProps = {
  */
 export const BlockUserDialog: FC<BlockUserDialogProps> = ({ userId, refetchType, onBlocked, ...dialogProps }) => {
     const t = useTranslations('community.post')
+    const tUi = useTranslations('ui')
     const { mutateAsync: blockUser } = useBlockUser({ refetchType })
 
     const handleConfirm = async () => {
@@ -38,7 +39,7 @@ export const BlockUserDialog: FC<BlockUserDialogProps> = ({ userId, refetchType,
             {...dialogProps}
             title={t('blockTitle')}
             description={t('blockDescription')}
-            cancelLabel={t('cancel')}
+            cancelLabel={tUi('cancel')}
             confirmLabel={t('block')}
             pendingLabel={t('blocking')}
             onConfirm={handleConfirm}

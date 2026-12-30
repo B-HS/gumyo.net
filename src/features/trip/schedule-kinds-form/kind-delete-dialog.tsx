@@ -26,6 +26,7 @@ export const KindDeleteDialog: FC<KindDeleteDialogProps> = ({ open, name, usage,
     const [chosenId, setChosenId] = useState<string | null>(null)
 
     const t = useTranslations('tripEditor.kinds')
+    const tUi = useTranslations('ui')
     const isUsed = usage.total > 0
     const replacement = options.find(({ value }) => value === chosenId) ?? options.at(0)
 
@@ -46,7 +47,7 @@ export const KindDeleteDialog: FC<KindDeleteDialogProps> = ({ open, name, usage,
             open={open}
             title={t('deleteTitle', { name })}
             description={getDescription()}
-            cancelLabel={t('cancel')}
+            cancelLabel={tUi('cancel')}
             confirmLabel={t('delete')}
             onOpenChange={onOpenChange}
             onConfirm={handleConfirm}

@@ -151,7 +151,7 @@ export const ReceivedAttachments: FC<ReceivedAttachmentsProps> = ({ attachments,
                     <DialogHeader className='flex-row items-center gap-2 py-3 pe-3'>
                         <DialogTitle className='min-w-0 flex-1 truncate leading-normal'>{previewFilename ?? t('mail.attachmentUnnamed')}</DialogTitle>
                         <DialogClose asChild>
-                            <Button variant='ghost' size='icon-xs' aria-label={t('common.close')}>
+                            <Button variant='ghost' size='icon-xs' aria-label={t('ui.close')}>
                                 <X aria-hidden='true' />
                             </Button>
                         </DialogClose>

@@ -38,7 +38,7 @@ export const FolderListPanel: FC = () => {
 
     const router = useRouter()
     const t = useTranslations('browse.folder')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const getFolderErrorMessage = useFolderErrorMessage()
     const { data: folders, isLoadingError, refetch } = useQuery(foldersQueryOptions())
     const createFolder = useCreateFolder()
@@ -196,7 +196,7 @@ export const FolderListPanel: FC = () => {
                 title={t('deleteConfirmTitle')}
                 description={t('deleteConfirmDescription', { name: deleteTarget?.name ?? '', count: deleteTarget?.item_count ?? 0 })}
                 confirmLabel={t('deleteConfirm')}
-                cancelLabel={tShared('cancel')}
+                cancelLabel={tUi('cancel')}
                 onConfirm={handleDelete}
                 onOpenChange={(isOpen) => !isOpen && setDeleteTarget(null)}
                 onCloseAutoFocus={handleDeleteCloseAutoFocus}

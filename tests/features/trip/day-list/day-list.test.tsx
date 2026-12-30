@@ -2,6 +2,7 @@ import { afterAll, beforeEach, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MotionGlobalConfig } from 'motion/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -63,7 +64,7 @@ test('취소하면 지우지 않고 누른 버튼으로 초점이 돌아간다',
     const button = askSecondDelete()
     expect(screen.queryByText('10.02 교토의 일정과 경로가 함께 삭제됩니다.')).not.toBeNull()
 
-    await answer(dayList.cancel)
+    await answer(common.cancel)
     expect(onDelete).not.toHaveBeenCalled()
     expect(document.activeElement).toBe(button)
 })

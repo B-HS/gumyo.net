@@ -7,7 +7,7 @@ import { Button } from '@sharpening/core/components/button'
 import { DialogClose } from '@sharpening/core/components/dialog'
 
 export const DialogCloseButton: FC = () => {
-    const t = useTranslations('common')
+    const tUi = useTranslations('ui')
 
     return (
         <DialogClose asChild>
@@ -15,7 +15,7 @@ export const DialogCloseButton: FC = () => {
                 type='button'
                 variant='ghost'
                 size='icon-xs'
-                aria-label={t('close')}
+                aria-label={tUi('close')}
                 className='absolute inset-e-3 top-3 text-muted-foreground hover:text-foreground'>
                 <X aria-hidden='true' />
             </Button>

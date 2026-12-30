@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ApiToken } from '@entities/trip/developer-api/token.validate'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
@@ -137,7 +138,7 @@ describe('DeveloperApiSettings', () => {
         const logError = spyOn(console, 'error').mockImplementation(() => {})
         renderSettings([ACTIVE])
 
-        fireEvent.click(openRevokeDialog().getByRole('button', { name: ko.common.actions.cancel }))
+        fireEvent.click(openRevokeDialog().getByRole('button', { name: common.cancel }))
         await waitFor(() => expect(screen.queryAllByRole('alertdialog').length).toBe(0))
         expect(respond).not.toHaveBeenCalled()
 

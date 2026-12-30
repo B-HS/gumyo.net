@@ -54,7 +54,7 @@ export const CommentReplies: FC<CommentRepliesProps> = ({ thread, isFormOpen, on
                                     ...getCommentFormLabels(t),
                                     field: t('community.comments.reply'),
                                     placeholder: t('community.comments.replyPlaceholder'),
-                                    cancel: t('community.comments.cancel'),
+                                    cancel: t('ui.cancel'),
                                 }}
                                 onSubmit={handleSubmit}
                                 onCancel={() => onFormOpenChange(false)}

@@ -27,6 +27,7 @@ export type ReportFormProps = {
 export const ReportForm: FC<ReportFormProps> = ({ reasonRef, isPending, onSubmit }) => {
     const formId = useId()
     const t = useTranslations('community')
+    const tUi = useTranslations('ui')
     const { control, formState, handleSubmit, register } = useForm<z.input<typeof reportFormSchema>, unknown, ReportFormValues>({
         resolver: zodResolver(reportFormSchema),
         defaultValues: { memo: '' },
@@ -45,7 +46,7 @@ export const ReportForm: FC<ReportFormProps> = ({ reasonRef, isPending, onSubmit
             isPending={isPending}
             submitLabel={t('moderation.report')}
             busyLabel={t('moderation.reporting')}
-            cancelLabel={t('moderation.cancel')}
+            cancelLabel={tUi('cancel')}
             onSubmit={submitForm}>
             <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
                 <Controller

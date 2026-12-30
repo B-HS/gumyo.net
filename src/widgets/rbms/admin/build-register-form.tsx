@@ -22,7 +22,7 @@ export const BuildRegisterForm: FC<BuildRegisterFormProps> = ({ inputRef, isPend
     const [draft, setDraft] = useState(EMPTY_BUILD)
 
     const t = useTranslations('browse.admin.builds')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const id = useId()
 
     const canSubmit = draft.sha256.length === SHA256_LENGTH && draft.version !== '' && draft.platform !== ''
@@ -30,7 +30,7 @@ export const BuildRegisterForm: FC<BuildRegisterFormProps> = ({ inputRef, isPend
     return (
         <DialogForm
             submitLabel={t('submit')}
-            cancelLabel={tShared('cancel')}
+            cancelLabel={tUi('cancel')}
             canSubmit={canSubmit}
             isPending={isPending}
             onSubmit={() => onSubmit({ ...draft, released_at: Date.now() })}>

@@ -22,9 +22,9 @@ export const CommentEditForm: FC<CommentEditFormProps> = ({ commentId, body, onS
             labels={{
                 ...getCommentFormLabels(t),
                 field: t('community.comments.editTitle'),
-                submit: t('community.comments.editSubmit'),
+                submit: t('ui.save'),
                 submitting: t('community.comments.editSubmitting'),
-                cancel: t('community.comments.cancel'),
+                cancel: t('ui.cancel'),
             }}
             onSubmit={onSubmit}
             onCancel={onCancel}

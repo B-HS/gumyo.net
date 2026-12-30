@@ -72,7 +72,7 @@ export const AccountEditForm: FC<AccountEditFormProps> = ({ account, onSubmit, i
             </form>
             <DialogFooter>
                 <Button type='submit' size='sm' form={formId} disabled={isSubmitting}>
-                    {isSubmitting ? t('common.saving') : t('common.save')}
+                    {isSubmitting ? t('common.saving') : t('ui.save')}
                 </Button>
             </DialogFooter>
         </>

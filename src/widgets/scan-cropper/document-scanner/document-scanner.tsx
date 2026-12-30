@@ -100,7 +100,7 @@ export const DocumentScanner: FC = () => {
                 title={t('home.dialogTitle')}
                 description={t('home.dialogBody')}
                 cancelLabel={t('home.dialogCancel')}
-                confirmLabel={t('home.dialogConfirm')}
+                confirmLabel={t('ui.goHome')}
                 onConfirm={handleHomeConfirm}
             />
         </div>

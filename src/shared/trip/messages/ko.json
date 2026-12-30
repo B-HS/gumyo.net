@@ -31,11 +31,8 @@
         "actions": {
             "start": "시작하기",
             "login": "로그인",
-            "home": "홈",
-            "cancel": "취소",
             "delete": "삭제",
             "deleting": "삭제 중…",
-            "save": "저장",
             "retry": "다시 시도"
         },
         "footer": {
@@ -178,7 +175,6 @@
             "edit": "수정",
             "delete": "삭제",
             "deleting": "삭제 중…",
-            "cancel": "취소",
             "list": "목록",
             "block": "차단",
             "blocking": "차단 중…",
@@ -195,7 +191,6 @@
             "tripLabel": "연결할 트립",
             "bodyLabel": "본문",
             "tripPlaceholder": "첨부 안 함",
-            "submit": "저장",
             "submitting": "저장 중…",
             "manage": "글 관리",
             "titleCount": "제목 글자 수"
@@ -227,7 +222,6 @@
             "manage": "댓글 관리",
             "tooLong": "{max}자를 넘었습니다.",
             "editTitle": "댓글 수정",
-            "editSubmit": "저장",
             "editSubmitting": "저장 중…"
         },
         "report": {
@@ -802,7 +796,6 @@
         },
         "uploadDisabled": "저장소가 설정되지 않았습니다.",
         "uploading": "이미지를 올리는 중입니다.",
-        "cancel": "취소",
         "confirm": "확인",
         "link": {
             "title": "링크",
@@ -960,7 +953,6 @@
             "deleteTitle": "날짜 삭제",
             "deleteDefault": "이 날짜의 일정과 경로가 함께 삭제됩니다.",
             "deleteDescription": "{day}의 일정과 경로가 함께 삭제됩니다.",
-            "cancel": "취소",
             "delete": "삭제"
         },
         "infoSection": {
@@ -1047,7 +1039,6 @@
             "deleteUnused": "이 종류를 쓰는 일정이 없습니다. 저장할 때 목록에서 제거합니다.",
             "replacement": "대체 종류",
             "replacementPlaceholder": "대체 종류 선택",
-            "cancel": "취소",
             "delete": "삭제",
             "usedAfterReplace": "이번에 옮긴 일정까지 {count}건이 이 종류를 씁니다."
         },
@@ -1128,7 +1119,6 @@
             "confirmTitle": "JSON으로 교체",
             "importSummary": "{title} · 날짜 {days}개 · 예매 {bookings}개",
             "replaceWarning": "현재 내용이 모두 교체됩니다. 체크·메모도 초기화됩니다.",
-            "cancel": "취소",
             "confirmImport": "가져오기",
             "invalidJsonAt": "{path} 값이 올바르지 않습니다."
         },
@@ -1152,7 +1142,6 @@
             "cancelInviteAria": "{email} 초대 취소",
             "removeTitle": "멤버 삭제",
             "removeDescription": "{name} 님은 더 이상 이 여행을 볼 수 없습니다.",
-            "cancel": "취소",
             "remove": "삭제",
             "loadFailed": "멤버를 불러오지 못했습니다",
             "cancelInviteTitle": "초대 취소",
@@ -1192,7 +1181,6 @@
         "resetDescription": "{title}의 완료 표시가 모두 해제됩니다. 다른 날짜와 메모는 그대로 유지됩니다.",
         "defaultDayTitle": "선택한 날짜",
         "reset": "초기화",
-        "cancel": "취소",
         "infoTitle": "여행 정보와 확인 사항",
         "viewTabsAria": "보기 선택",
         "bookingsTitle": "예매 체크리스트",
@@ -1392,7 +1380,6 @@
         "deleteDialog": {
             "title": "트립 삭제",
             "description": "{title}의 날짜별 일정과 예매 목록, 멤버가 함께 삭제됩니다. 되돌릴 수 없습니다.",
-            "cancel": "취소",
             "delete": "삭제",
             "deleting": "삭제 중…"
         },

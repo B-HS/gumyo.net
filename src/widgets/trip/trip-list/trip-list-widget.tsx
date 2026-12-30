@@ -273,7 +273,7 @@ export const TripListWidget: FC<TripListWidgetProps> = ({ userId, initialRoute =
                 onOpenChange={setIsDeleteOpen}
                 title={t('deleteDialog.title')}
                 description={t('deleteDialog.description', { title: deleteTarget?.title ?? '' })}
-                cancelLabel={t('deleteDialog.cancel')}
+                cancelLabel={tUi('cancel')}
                 confirmLabel={t('deleteDialog.delete')}
                 pendingLabel={t('deleteDialog.deleting')}
                 onConfirm={handleConfirmDelete}

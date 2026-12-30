@@ -21,6 +21,7 @@ type AiKeyFormProps = {
 /** Asks for an API key. The key never becomes a state, and the input is emptied before the key is sent. */
 export const AiKeyForm: FC<AiKeyFormProps> = ({ inputRef, inputId, label, submitLabel, isPending, onSubmitKey, onCancel }) => {
     const t = useTranslations('pages')
+    const tUi = useTranslations('ui')
 
     const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault()
@@ -50,12 +51,12 @@ export const AiKeyForm: FC<AiKeyFormProps> = ({ inputRef, inputId, label, submit
                 />
             </FormField>
             <div className='flex gap-2'>
-                <BusyButton type='submit' isBusy={isPending} busyLabel={t('shared.loading')}>
+                <BusyButton type='submit' isBusy={isPending} busyLabel={tUi('loading')}>
                     {submitLabel}
                 </BusyButton>
                 {onCancel && (
                     <Button type='button' variant='ghost' size='sm' onClick={onCancel}>
-                        {t('shared.cancel')}
+                        {tUi('cancel')}
                     </Button>
                 )}
             </div>

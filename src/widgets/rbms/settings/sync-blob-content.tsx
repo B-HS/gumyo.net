@@ -13,7 +13,7 @@ type SyncBlobContentProps = { playerId: string; settingKey: string; closeButtonR
 
 export const SyncBlobContent: FC<SyncBlobContentProps> = ({ playerId, settingKey, closeButtonRef, onClose }) => {
     const t = useTranslations('settings.syncBlobPanel')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const { data: blob, isError, isFetching, refetch } = useQuery(settingQueryOptions(playerId, settingKey))
 
     const renderContent = () => {
@@ -25,7 +25,7 @@ export const SyncBlobContent: FC<SyncBlobContentProps> = ({ playerId, settingKey
             )
 
         if (isError) return <SettingsLoadError title={t('contentLoadError')} isRetrying={isFetching} onRetry={refetch} />
-        return <ListSkeleton label={tShared('loading')} hasClosingLine={false} />
+        return <ListSkeleton label={tUi('loading')} hasClosingLine={false} />
     }
 
     return (
@@ -41,7 +41,7 @@ export const SyncBlobContent: FC<SyncBlobContentProps> = ({ playerId, settingKey
                             href={`data:text/plain;charset=utf-8,${encodeURIComponent(blob.content)}`}
                         />
                     )}
-                    <BarButton ref={closeButtonRef} label={t('close')} onClick={onClose} />
+                    <BarButton ref={closeButtonRef} label={tUi('close')} onClick={onClose} />
                 </>
             }>
             {renderContent()}

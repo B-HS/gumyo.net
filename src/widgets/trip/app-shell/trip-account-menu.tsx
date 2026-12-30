@@ -52,7 +52,7 @@ export const TripAccountMenu: FC<TripAccountMenuProps> = ({ user, isAiEnabled = 
 
     const { name, email, username, image, role } = user
     const links = [
-        { href: HOME_PATH, label: t('common.actions.home'), icon: House, isVisible: true },
+        { href: HOME_PATH, label: t('ui.home'), icon: House, isVisible: true },
         { href: `/u/${username}`, label: t('common.userMenu.profile'), icon: User, isVisible: Boolean(username) },
         { href: PROFILE_SETTINGS_PATH, label: t('common.userMenu.profileSettings'), icon: Settings, isVisible: true },
         { href: AI_SETTINGS_PATH, label: t('common.userMenu.aiSettings'), icon: Bot, isVisible: isAiEnabled },

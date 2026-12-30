@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import type { ComponentProps, FC, ReactElement } from 'react'
 import type { AccountConnection } from '@entities/rbms/account/account.schema'
 import type { SessionUser } from '@entities/rbms/auth/auth.schema'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/rbms/messages/ko.json'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -26,7 +27,7 @@ const { RivalPanel } = await import('@widgets/rbms/settings/rival-panel')
 const { SettingsTabs } = await import('@widgets/rbms/settings/settings-tabs')
 const { parseSettingsTab } = await import('@widgets/rbms/settings/settings-tab.constant')
 
-const { gameAccount, profilePanel, providerCard, recentSignIn, rivalPanel, usagePanel, userSettingForm } = ko.settings
+const { gameAccount, profilePanel, providerCard, recentSignIn, rivalPanel, usagePanel } = ko.settings
 const HUB = { name: '홍길동', email: 'ho***@example.test', mark: '7d'.repeat(16) }
 const ACCOUNT = { id: 'hong', name: '홍', linked_at: 1_780_000_000_000, has_password: true }
 const USER: SessionUser = { id: 'user-1', name: '홍길동', email: null, image: null, role: 'user', loginId: 'hong' }
@@ -276,5 +277,5 @@ test('등록한 키를 읽지 못했으면 AI 설정의 폼을 그리지 않는�
 
     expect(await screen.findByText(usagePanel.loadError)).toBeTruthy()
     expect(screen.getByText(usagePanel.todayCalls)).toBeTruthy()
-    expect(screen.queryByText(userSettingForm.save) === null).toBe(true)
+    expect(screen.queryByText(common.save) === null).toBe(true)
 })

@@ -116,7 +116,7 @@ export const AiKeyField: FC<AiKeyFieldProps> = ({ provider, hint }) => {
                 open={isConfirmOpen}
                 title={t('ai.deleteKeyTitle')}
                 description={t('ai.deleteKeyDescription', { provider: providerLabel })}
-                cancelLabel={t('common.actions.cancel')}
+                cancelLabel={t('ui.cancel')}
                 confirmLabel={t('common.actions.delete')}
                 pendingLabel={t('common.actions.deleting')}
                 onOpenChange={setIsConfirmOpen}

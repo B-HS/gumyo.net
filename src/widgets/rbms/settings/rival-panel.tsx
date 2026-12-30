@@ -33,7 +33,7 @@ export const RivalPanel: FC<RivalPanelProps> = ({ playerId }) => {
     const [draft, setDraft] = useState('')
 
     const t = useTranslations('settings.rivalPanel')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const { data: rivals, isError, isFetching, refetch } = useQuery(rivalsQueryOptions(playerId))
     const save = useSaveRivals(playerId)
     const runSave = useSingleFlight()
@@ -113,7 +113,7 @@ export const RivalPanel: FC<RivalPanelProps> = ({ playerId }) => {
 
         return (
             <DataTable
-                label={rivals ? t('caption') : tShared('loading')}
+                label={rivals ? t('caption') : tUi('loading')}
                 columns={columns}
                 rows={rivals}
                 getRowKey={({ id }) => id}

@@ -2,8 +2,7 @@
     "home": {
         "dialogTitle": "スキャンを終了",
         "dialogBody": "現在の写真・四隅・スキャン結果は失われます。",
-        "dialogCancel": "編集を続ける",
-        "dialogConfirm": "ホームへ"
+        "dialogCancel": "編集を続ける"
     },
     "header": {
         "replacePhoto": "写真を変更",

@@ -34,6 +34,7 @@ export const TokenPanel: FC = () => {
 
     const t = useTranslations('settings.tokenPanel')
     const tPages = useTranslations('pages')
+    const tUi = useTranslations('ui')
     const { data: tokens, isError, isFetching, refetch } = useQuery(apiTokensQueryOptions())
     const issue = useIssueApiToken()
     const revoke = useRevokeApiToken()
@@ -114,7 +115,7 @@ export const TokenPanel: FC = () => {
 
         return (
             <DataTable
-                label={tokens ? t('caption') : tPages('shared.loading')}
+                label={tokens ? t('caption') : tUi('loading')}
                 columns={columns}
                 rows={tokens}
                 getRowKey={({ id }) => id}
@@ -136,7 +137,7 @@ export const TokenPanel: FC = () => {
                         secret={issuedToken}
                         copyLabel={t('copy')}
                         copyMessages={{ success: tPages('copyButton.copied'), error: tPages('copyButton.failed') }}
-                        closeLabel={t('close')}
+                        closeLabel={tUi('close')}
                         onClose={() => setIssuedToken(null)}
                     />
                 </div>
@@ -157,7 +158,7 @@ export const TokenPanel: FC = () => {
                 open={isRevokeOpen}
                 title={t('revokeTitle')}
                 description={t('revokeDescription', { name: revokeTarget?.label || revokeTarget?.id || '' })}
-                cancelLabel={tPages('shared.cancel')}
+                cancelLabel={tUi('cancel')}
                 confirmLabel={t('revokeConfirm')}
                 onConfirm={revokeToken}
                 onOpenChange={setIsRevokeOpen}
