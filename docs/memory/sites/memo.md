@@ -514,7 +514,7 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 
 PDF
 
-- 본문에 펼치면 `pdfjs-dist` 가 모든 쪽을 그린다. 화면에 들어온 쪽만 그리고, 읽는 일은 워커(`pdf.worker.ts`)가 한다. 오래된 브라우저를 위해 `legacy` 빌드를 쓴다. 사이트의 CSP 가 WebAssembly 를 막으므로 `useWasm` 은 끈다. JPEG 2000 과 JBIG2 로 된 그림은 느리거나 비어 보일 수 있다.
+- 본문에 펼치면 `pdfjs-dist` 가 모든 쪽을 그린다. 화면에 들어온 쪽만 그리고, 읽는 일은 워커(`entities/memo/file/pdf.worker.ts`)가 한다. 오래된 브라우저를 위해 `legacy` 빌드를 쓴다. 사이트의 CSP 가 WebAssembly 를 막으므로 `useWasm` 은 끈다. JPEG 2000 과 JBIG2 로 된 그림은 느리거나 비어 보일 수 있다.
 - 글꼴이 들어 있지 않은 PDF 에 필요한 파일(cmaps, standard_fonts, 2.5MB)은 `scripts/memo/build-pwa.ts` 가 `public/sites/memo/pdf` 로 복사한다. 필요한 것만 그때 받는다.
 - 쪽을 옮기고, 돌리고, 지우고, 빈 쪽을 넣는 일은 `pdf-lib` 가 한다(`edit-pdf.ts`). 쪽의 내용은 다시 그리지 않아서 글자가 그대로 글자로 남는다. 지운 쪽의 내용은 파일에서도 없앤다.
 - 쪽에 그린 것은 도장 주석(`Stamp`)이다. 이름이 `memo-marks` 이고, 이어 그릴 원본(`MemoMarks`)과 그릴 때의 방향(`MemoTurn`)을 함께 적는다. 다른 프로그램에서도 보이고, 여기서 다시 열면 떼어 내고 이어 그린다.
@@ -1079,7 +1079,7 @@ AI 로 속성 채우기
 
 ## 가져오기와 내보내기
 
-`src/entities/memo/transfer`(읽고 쓰는 일), `src/features/memo/transfer`(화면의 상태), `src/widgets/memo/memo-dialogs/transfer-dialogs.client.tsx`(창)에 있다. ZIP 은 브라우저의 `DecompressionStream`, `CompressionStream` 으로 읽고 쓴다(`src/shared/lib/zip`). 더한 라이브러리는 없다.
+`src/entities/memo/transfer`(읽고 쓰는 일), `src/features/memo/transfer`(화면의 상태), `src/widgets/memo/memo-dialogs/transfer-dialogs.client.tsx`(창)에 있다. ZIP 은 브라우저의 `DecompressionStream`, `CompressionStream` 으로 읽고 쓴다(`src/shared/lib/zip`). 가져오기만을 위해 더한 라이브러리는 없다.
 
 - 둘 다 워커에서 돈다(`src/shared/lib/start-beside.ts`). 워커가 시작되지 않는 브라우저에서는 같은 코드를 페이지에서 돌린다. 멈추면 워커를 바로 끝낸다.
 - 가져오기는 파일마다 id 를 먼저 정한다. id 는 작업마다의 `seed` 와 묶음 안의 자리로 만들어서, 같은 파일은 언제나 같은 id 가 된다. 끊긴 뒤에 다시 보내도 hub 가 같은 것으로 안다.
@@ -1088,12 +1088,17 @@ AI 로 속성 채우기
 - 새 폴더 하나에 모두 넣는다. 메모가 하나뿐이면 기본 폴더에 넣는다.
 - 마크다운에는 그림의 표시만 있다. 영상, 소리, PDF 와 글 사이의 그림은 링크로 들어간 뒤, 그 메모의 본문을 받아 링크의 자리에 블록을 넣는다(`place-file-blocks.ts`). 블록이 없으면 hub 가 쓰지 않는 첨부로 보고 지운다.
 - HTML 과 Evernote 의 글은 편집기의 블록과 같은 모양으로 읽고(`read-html.ts`), hub 와 같은 규칙으로 마크다운을 쓴다(`write-markdown.ts`). hub 의 `markdown.rs` 가 바뀌면 함께 고친다.
+- Word(`.docx`)는 ZIP 안의 XML 을 바로 읽는다(`open-docx.ts`, `read-docx.ts`, `src/shared/lib/read-xml.ts`). 제목, 글의 모양, 링크, 목록, 체크 상자, 표, 그림, 글 상자, 각주를 옮긴다. 머리글과 바닥글, 댓글, 지운 글은 옮기지 않는다. 수식은 글자로만 들어간다. EMF 와 WMF 그림은 브라우저가 볼 수 없어 빠진다. `.doc` 는 읽지 못한다.
+- PDF 는 `pdfjs-dist` 로 글자의 자리를 읽어 줄과 문단과 제목을 짐작한다(`read-pdf.ts`). 짐작이므로 원래 파일을 늘 함께 붙인다. 스캔한 PDF, 암호가 걸린 PDF, 글이 30만 자를 넘는 PDF 는 파일만 붙는다. 표는 줄마다의 글로 들어간다. 세 쪽부터는 쪽마다 되풀이되는 첫 줄과 끝 줄을 뺀다.
+- 묶음에 다른 글이 있으면 그 안의 Word 와 PDF 는 그 글의 첨부다. 없으면 하나하나가 메모다.
 - Notion 은 "Markdown 및 CSV" 의 ZIP 이다. 이름 끝의 32자리 id 로 링크를 잇는다. `_all.csv` 가 있으면 그것만 쓴다. CSV 를 먼저 넣고, 행의 id 를 hub 와 같은 셈(`SHA-256("<조각 id>/<순서>")`)으로 알아내 행의 본문을 `PUT /pages/{id}/markdown` 으로 넣는다. 제목이 같은 행이 여럿이면 속성의 값이 가장 많이 같은 행을 고른다. hub 가 만든 행의 수가 다르면 본문을 넣지 않고 알린다.
 - 빠진 것은 이름과 이유를 모두 보인다. 쓰이지 않은 첨부, 1MB 를 넘는 글, 속성에 맞지 않는 값의 수도 든다.
 - 내보내기는 `POST /pages/export` 로 50개씩 받는다. 폴더의 모양대로 두고, 첨부는 `files/` 에 모으고, 링크를 묶음 안의 상대 주소로 바꾼다. 묶음에 없는 메모의 링크는 앱의 주소로 남는다. 데이터베이스는 CSV 와 본문이 있는 행이다. 휴지통, 템플릿, 스마트 폴더는 넣지 않는다.
 - HTML 은 태그를 스스로 쓴다(`write-html.ts`). 앱이 아는 태그만 남기고 나머지는 글로 적으며, `javascript:` 주소를 지운다.
 - 잠긴 메모는 열려 있고 사용자가 고른 때만 넣는다. 이 기기에서 풀어 워커에 넘긴다.
 - ZIP64 를 쓰지 않으므로 4GB 까지다. 읽는 쪽은 ZIP64 도 읽는다.
+
+결과 사진: `2026-12-30-memo-import-documents.jpg`.
 
 ## 메모 하나의 Markdown 과 인쇄
 

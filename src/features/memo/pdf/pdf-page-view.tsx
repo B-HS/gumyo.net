@@ -4,7 +4,7 @@ import { type FC, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { drawPaper } from '@features/memo/drawing/draw-paper'
 import { openPlacedPictures } from '@features/memo/drawing/open-picture'
-import { drawPage, type OpenedPdf } from '@features/memo/pdf/open-pdf'
+import { drawPage, type OpenedPdf } from '@entities/memo/file/open-pdf'
 import { getShownSize, type PageMarks } from '@features/memo/pdf/pdf-pages'
 import { useHasBeenSeen } from '@shared/hooks/use-has-been-seen'
 

@@ -29,8 +29,8 @@ import { SegmentedControl } from '@shared/ui/segmented-control'
 
 type TransferDialogProps = { onOpenChange: (isOpen: boolean) => void }
 
-const ACCEPT = '.zip,.md,.markdown,.txt,.html,.htm,.enex,.csv'
-const SOURCES = ['files', 'notion', 'evernote'] as const
+const ACCEPT = '.zip,.md,.markdown,.txt,.html,.htm,.enex,.csv,.docx,.pdf'
+const SOURCES = ['files', 'documents', 'notion', 'evernote'] as const
 const NOTE_CLASS = 'text-xs leading-relaxed text-muted-foreground'
 
 /** Brings memos in from other applications. It goes on after the dialog is closed. */
