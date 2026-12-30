@@ -14,8 +14,8 @@ import { FONT_WEIGHTS, LOCAL_FONTS } from '@shared/badge/constants/font-options'
 import { ICON_OPTIONS } from '@shared/badge/constants/icon-options'
 import { IMAGE_RULE } from '@shared/badge/constants/image-rule'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { HexColorInput } from '@shared/ui/hex-color-input'
-import { joinIds } from '@shared/ui/join-ids'
 import { OptionSelect } from '@shared/ui/option-select'
 
 type BadgeAdvancedFieldsProps = {
@@ -62,11 +62,9 @@ export const BadgeAdvancedFields: FC<BadgeAdvancedFieldsProps> = ({ badge, onCha
     })
 
     const getInputProps = (name: (typeof CHECKED_FIELDS)[number], hasHint = false) => ({
-        'id': getId(name),
-        'autoComplete': 'off',
-        'spellCheck': false,
-        'aria-invalid': Boolean(errors[name]),
-        'aria-describedby': joinIds(hasHint && `${getId(name)}-hint`, errors[name] && `${getId(name)}-error`),
+        ...getFormControlProps({ id: getId(name), error: errors[name], hasHint }),
+        autoComplete: 'off',
+        spellCheck: false,
     })
 
     const saveValidField = async (name: FieldPath<Badge>, select: (values: Badge) => BadgeChanges) => {

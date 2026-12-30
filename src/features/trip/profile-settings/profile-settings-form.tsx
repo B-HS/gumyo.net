@@ -21,6 +21,7 @@ import { useRouter } from '@shared/i18n/navigation'
 import { PROFILE_BIO_MAX_LENGTH, PROFILE_NAME_MAX_LENGTH } from '@shared/trip/constants/community'
 import { UPLOAD_IMAGE_ACCEPT } from '@shared/trip/constants/upload'
 import { translateMessage } from '@shared/trip/lib/message-key'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { SettingsRow } from '@shared/ui/settings-row'
 import { UserAvatar } from '@shared/ui/user-avatar'
 
@@ -125,21 +126,17 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ settings, is
             />
             <SettingsRow label={t('profile.form.name')} htmlFor={nameId} error={nameError} errorId={`${nameId}-error`}>
                 <Input
-                    id={nameId}
+                    {...getFormControlProps({ id: nameId, error: nameError })}
                     autoComplete='nickname'
                     maxLength={PROFILE_NAME_MAX_LENGTH}
-                    aria-invalid={Boolean(nameError)}
-                    aria-describedby={nameError ? `${nameId}-error` : undefined}
                     {...form.register('name')}
                 />
             </SettingsRow>
             <SettingsRow isWide label={t('profile.form.bio')} htmlFor={bioId} error={bioError} errorId={`${bioId}-error`}>
                 <Textarea
-                    id={bioId}
+                    {...getFormControlProps({ id: bioId, error: bioError })}
                     className='field-sizing-content max-h-80 min-h-20 resize-none'
                     maxLength={PROFILE_BIO_MAX_LENGTH}
-                    aria-invalid={Boolean(bioError)}
-                    aria-describedby={bioError ? `${bioId}-error` : undefined}
                     {...form.register('bio', EMPTY_TO_NULL)}
                 />
             </SettingsRow>

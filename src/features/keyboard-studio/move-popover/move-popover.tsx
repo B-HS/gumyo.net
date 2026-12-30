@@ -14,6 +14,7 @@ import { KEY_UNIT_MM } from '@entities/keyboard-studio/kle/geometry'
 import { parseNumericInput } from '@shared/keyboard-studio/lib/kle-field'
 import { BarButton } from '@shared/ui/bar-button'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
 import { SwitchField } from '@shared/ui/switch-field'
 
@@ -76,11 +77,9 @@ export const MovePopover: FC<MovePopoverProps> = ({ isDisabled, onMove }) => {
                                     <FormField key={axis} label={axis} htmlFor={fieldId} error={error}>
                                         <InputGroup>
                                             <Input
-                                                id={fieldId}
+                                                {...getFormControlProps({ id: fieldId, error })}
                                                 inputMode='decimal'
                                                 autoComplete='off'
-                                                aria-invalid={error !== undefined}
-                                                aria-describedby={error ? `${fieldId}-error` : undefined}
                                                 onKeyDown={preventComposingEnter}
                                                 className='font-mono tabular-nums'
                                                 {...register(axis)}

@@ -18,6 +18,7 @@ import { BarButton } from '@shared/ui/bar-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
 import { CharacterCount } from '@shared/ui/character-count'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { joinIds } from '@shared/ui/join-ids'
 import type { LinkComponentType } from '@shared/ui/link-component.type'
 import { UnsavedChangesGuard, type UnsavedChangesGuardProps } from '@shared/ui/unsaved-changes-guard'
@@ -153,13 +154,11 @@ export const PostForm: FC<PostFormProps> = ({
                             className='gap-2 *:first:h-4'>
                             <Input
                                 {...field}
-                                id={titleId}
+                                {...getFormControlProps({ id: titleId, error: titleError })}
                                 autoComplete='off'
                                 maxLength={titleMaxLength}
                                 placeholder={labels.titlePlaceholder}
                                 readOnly={isLocked}
-                                aria-invalid={titleError !== undefined}
-                                aria-describedby={titleError ? `${titleId}-error` : undefined}
                                 className='h-9 text-sm'
                             />
                         </FormField>

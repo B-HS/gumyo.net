@@ -40,7 +40,7 @@ describe('MovePopover', () => {
 
         expect(await screen.findByText('Enter a number')).toBeTruthy()
         expect(screen.getByLabelText('dx').getAttribute('aria-invalid')).toBe('true')
-        expect(screen.getByLabelText('dy').getAttribute('aria-invalid')).toBe('false')
+        expect(screen.getByLabelText('dy').hasAttribute('aria-invalid')).toBe(false)
         expect(screen.getByRole('dialog', { name: 'Move selection' })).toBeTruthy()
         expect(onMove).not.toHaveBeenCalled()
     })

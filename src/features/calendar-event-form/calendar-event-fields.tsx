@@ -12,6 +12,7 @@ import { CalendarTextField } from '@features/calendar-event-form/calendar-text-f
 import { resolveGroupColor, type EventColor } from '@shared/constants/event-color'
 import { CheckboxField } from '@shared/ui/checkbox-field'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { SwatchSelect } from '@shared/ui/swatch-select'
 
 export type CalendarEventFieldLabels = Record<
@@ -73,10 +74,8 @@ export const CalendarEventFields: FC<CalendarEventFieldsProps> = ({ control, gro
                         <FormField label={labels.description} htmlFor={descriptionId} error={error?.message}>
                             <Textarea
                                 {...field}
-                                id={descriptionId}
+                                {...getFormControlProps({ id: descriptionId, error })}
                                 value={value ?? ''}
-                                aria-invalid={error ? true : undefined}
-                                aria-describedby={error ? `${descriptionId}-error` : undefined}
                                 className='field-sizing-content max-h-80 resize-none'
                             />
                         </FormField>
@@ -119,12 +118,10 @@ export const CalendarEventFields: FC<CalendarEventFieldsProps> = ({ control, gro
                     render={({ field: { value, onChange }, fieldState: { error } }) => (
                         <FormField label={labels.group} htmlFor={groupId} error={error?.message}>
                             <SwatchSelect
-                                id={groupId}
+                                {...getFormControlProps({ id: groupId, error })}
                                 options={groupOptions}
                                 value={value ?? NO_GROUP_VALUE}
                                 placeholder={labels.group}
-                                aria-invalid={error ? true : undefined}
-                                aria-describedby={error ? `${groupId}-error` : undefined}
                                 onValueChange={(nextValue) => onChange(nextValue === NO_GROUP_VALUE ? null : nextValue)}
                             />
                         </FormField>

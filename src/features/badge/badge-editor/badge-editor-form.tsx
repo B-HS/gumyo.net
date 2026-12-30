@@ -13,6 +13,7 @@ import { fitBadgeWidth } from '@features/badge/fit-badge-width/fit-badge-width'
 import { FONT_WEIGHTS, LOCAL_FONTS } from '@shared/badge/constants/font-options'
 import { IMAGE_RULE } from '@shared/badge/constants/image-rule'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { OptionSelect, type OptionSelectOption } from '@shared/ui/option-select'
 
 type BadgeEditorFormProps = PropsWithChildren<{
@@ -75,11 +76,9 @@ export const BadgeEditorForm: FC<BadgeEditorFormProps> = ({ badge, onChange, chi
                 <div className={GROUP_CLASS_NAME}>
                     <FormField label='Text' htmlFor={textId} error={errors.text?.message} className='col-span-2'>
                         <Input
-                            id={textId}
+                            {...getFormControlProps({ id: textId, error: errors.text })}
                             autoComplete='off'
                             spellCheck={false}
-                            aria-invalid={Boolean(errors.text)}
-                            aria-describedby={errors.text && `${textId}-error`}
                             {...register('text', { onChange: () => saveValidField('text', ({ text }) => ({ text })) })}
                         />
                     </FormField>
@@ -98,14 +97,12 @@ export const BadgeEditorForm: FC<BadgeEditorFormProps> = ({ badge, onChange, chi
                         return (
                             <FormField key={name} label={label} htmlFor={id} error={error}>
                                 <Input
-                                    id={id}
+                                    {...getFormControlProps({ id, error })}
                                     type='number'
                                     inputMode='numeric'
                                     min={IMAGE_RULE.SIDE_MIN}
                                     max={IMAGE_RULE.SIDE_MAX}
                                     className='font-mono'
-                                    aria-invalid={Boolean(error)}
-                                    aria-describedby={error && `${id}-error`}
                                     {...register(name, { valueAsNumber: true, onChange: () => saveValidField(name, select) })}
                                 />
                             </FormField>

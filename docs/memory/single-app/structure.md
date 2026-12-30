@@ -312,9 +312,11 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/ui/bar-cell-class.constant.ts` | 막대 칸의 선, 상태, 스크롤 클래스 |
 | `src/shared/ui/cell-focus.ts` | 키보드 초점 판별과 잘린 칸 보이기 |
 | `src/shared/ui/fonts.ts` | 고정폭 글꼴 불러오기 |
+| `src/shared/ui/find-near-control.ts` | 사라지는 줄의 버튼에서 가까운 버튼으로 초점 넘기기 |
 | `src/shared/ui/format-count.ts` | 수의 천 단위 구분 |
 | `src/shared/ui/hex-color-input.tsx` | hex 색 입력칸 |
 | `src/shared/ui/join-ids.ts` | `aria-describedby` 에 넣을 id 묶기 |
+| `src/shared/ui/get-form-control-props.ts` | 입력 칸을 이름표, 도움말, 오류와 잇는 속성 |
 | `src/shared/ui/link-component.type.ts` | `linkComponent` 속성의 타입 |
 | `src/shared/ui/list-near-controls.ts` | 같은 목록에서 가까운 버튼 찾기 |
 | `src/shared/ui/list-row-height.constant.ts` | 목록 행의 높이 |
