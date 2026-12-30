@@ -248,7 +248,7 @@ describe('SiteSettingsForm', () => {
         await press('저장')
         await waitForStatus('저장 충돌')
         expect([screen.getByRole('alert').textContent?.includes('다른 곳에서 바뀌었습니다'), getInput('이름').value]).toEqual([true, '김하늘'])
-        expect(readActiveSlot()).toBe('site-settings-conflict')
+        expect(readActiveSlot()).toBe('conflict-notice')
 
         await pressWithKeyboard('내 내용으로 덮어쓰기')
         await waitForStatus('저장됨')

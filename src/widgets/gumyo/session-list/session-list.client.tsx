@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { LogOut, MonitorSmartphone } from 'lucide-react'
 import { type FC, useState } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
@@ -17,8 +16,8 @@ import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-
 import { parseUserAgent } from '@features/gumyo/user-agent/parse-user-agent'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { EXPIRED_LABEL } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
@@ -54,22 +53,13 @@ export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, 
     const [isEndOpen, setIsEndOpen] = useState(false)
 
     const { contentRef, returnFocusToRow } = useRowFocusReturn()
-    const { data, dataUpdatedAt, isError, isPlaceholderData, refetch } = useQuery({
-        ...userSessionListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { dataUpdatedAt, firstRow, footer, table } = useConsoleList(userSessionListQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
-
-    const address = { pathname: PATHNAME, query }
 
     const isExpired = ({ expiresAt }: UserSession) => Date.parse(expiresAt) < dataUpdatedAt
 
@@ -169,20 +159,16 @@ export const SessionList: FC<SessionListProps> = ({ query, viewerId, canRevoke, 
                         <ListToggleGroup {...address} label='상태' param='state' allLabel={STATE_LABEL.active} options={STATE_OPTIONS} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='세션 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id}
                         getRowName={({ userEmail, userAgent }) => `${userEmail} ${parseUserAgent(userAgent)}`}
                         defaultSort={DEFAULT_SORT}
                         empty={{ title: '유효한 세션이 없습니다', icon: <MonitorSmartphone /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                         onQuickView={handleQuickView}
                     />
                 </div>

@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CalendarX2 } from 'lucide-react'
 import type { FC } from 'react'
 import { deletedCalendarEventsQueryOptions } from '@entities/gumyo/calendar-admin/calendar-admin.query'
@@ -10,8 +9,8 @@ import { ListDateRange } from '@features/gumyo/list-toolbar/list-date-range.clie
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { Timestamp } from '@shared/ui/timestamp'
 import { type DeletedEventListAddress, toDeletedEventListQuery } from '@widgets/gumyo/calendar-admin/calendar-list-query'
 import { createOwnerColumn } from '@widgets/gumyo/calendar-admin/create-owner-column'
@@ -53,22 +52,13 @@ const COLUMNS: readonly ResourceTableColumn<DeletedCalendarEvent>[] = [
 ]
 
 export const DeletedEventList: FC<DeletedEventListProps> = ({ query, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...deletedCalendarEventsQueryOptions(toDeletedEventListQuery(query)),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(deletedCalendarEventsQueryOptions(toDeletedEventListQuery(query)), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
-
-    const address = { pathname: PATHNAME, query }
 
     return (
         <ConsolePage
@@ -85,19 +75,15 @@ export const DeletedEventList: FC<DeletedEventListProps> = ({ query, canListUser
                     <ListDateRange {...address} label='지운 기간' />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             <ResourceTable
-                {...address}
+                {...table}
                 label='삭제한 일정 목록'
                 columns={[createOwnerColumn(canOpenUsers), ...COLUMNS]}
-                rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ uid, userId, deletedAt }) => `${userId}/${uid}/${deletedAt}`}
                 getRowName={({ uid }) => uid}
                 defaultSort={DEFAULT_SORT}
                 empty={{ title: '삭제한 일정이 없습니다', icon: <CalendarX2 /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
             />
         </ConsolePage>
     )

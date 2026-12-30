@@ -157,7 +157,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/features/og/og-frame-layout.constant.ts` | OG 틀 치수 |
 | `src/features/quota-bar/quota-bar.tsx` | 용량 막대 |
 | `src/features/rich-text/` | Tiptap 편집기와 저장된 본문의 표시. 시작은 `rich-text-editor.tsx` 와 `rich-text-content.tsx` 다 |
-| `src/features/site-settings-form/*.{ts,tsx}` | 블로그 사이트 설정 폼 |
+| `src/features/site-settings-form/*.{ts,tsx}` | 블로그의 프로필과 링크를 고치는 폼. 관리 화면(`/admin/blog/links`)에서만 쓴다 |
 | `src/features/sortable-rows/sortable-rows.tsx` | 끌거나 키보드로 순서를 바꾸는 목록 |
 | `src/features/web-resume/*.{ts,tsx}` | 웹 이력서 화면과 편집 조각 |
 | `src/entities/ai/ai.query-options.ts` | 서버와 브라우저가 함께 쓰는 AI 조회 옵션 |
@@ -243,6 +243,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-is-hydrated.ts` | hydration 완료 여부 |
 | `src/shared/hooks/use-is-mac-platform.ts` | Mac 여부 |
 | `src/shared/hooks/use-keyboard-shortcut.ts` | 전역 단축키 |
+| `src/shared/hooks/use-save-shortcut.ts` | 폼의 Ctrl/Cmd+S 저장. 확인 창이 떠 있으면 저장하지 않는다 |
 | `src/shared/hooks/use-load-more-sentinel.ts` | 화면 끝에서 다음 목록 요청 |
 | `src/shared/hooks/use-media-query.ts` | useMediaQuery 와 useIsMobile |
 | `src/shared/hooks/use-search-navigation.ts` | 필터 이동과 대기 상태 |
@@ -285,9 +286,11 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/history-gate.ts` | `popstate` 를 라우터보다 먼저 받는 곳. 위의 `instrumentation-client.ts` 가 켠다 |
 | `src/shared/lib/idb-to-promise.ts` | IndexedDB 요청 기다리기 |
 | `src/shared/lib/image-file.ts` | 이미지 형식 표와 실제 형식 판별 |
+| `src/shared/lib/{fit,shrink}-image-file.ts` | 올리기 전에 사진을 검사하고, 너무 크면 브라우저에서 줄이기. 여행과 IIDX 가 쓰고 블로그는 원본을 올린다 |
 | `src/shared/lib/image/get-image-source.ts` | 최적화 이미지 속성 만들기 |
 | `src/shared/lib/image/is-optimizable-image-src.ts` | 최적화할 수 있는 주소 판정 |
 | `src/shared/lib/is-admin-role.ts` | 관리자 역할 판정. 관리 화면의 권한에는 쓰지 않는다 |
+| `src/shared/gumyo/hooks/use-console-list.ts` | 관리 화면 목록의 조회. 앞의 행을 남기고, 끝을 넘은 쪽을 옮기고, `ListFooter` 와 `ResourceTable` 에 넘길 값을 준다. 쪽이 있는 새 목록은 이것을 쓴다 |
 | `src/shared/lib/is-mac-platform.ts` | Mac 판별 |
 | `src/shared/lib/is-record.ts` | 이름이 있는 객체인지 판정 |
 | `src/shared/lib/is-plain-left-click.ts` | 수정 키 없는 왼쪽 클릭 판정 |

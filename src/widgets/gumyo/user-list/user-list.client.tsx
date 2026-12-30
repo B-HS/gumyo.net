@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Users } from 'lucide-react'
 import Link from 'next/link'
 import { type FC, useState } from 'react'
@@ -15,8 +14,8 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { UserRoleBadges } from '@features/gumyo/user-role/user-role-badges'
 import { USER_ROLE_LABEL } from '@features/gumyo/user-role/user-role.constant'
 import { UserStatus } from '@features/gumyo/user-status/user-status'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createDetailHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
@@ -48,17 +47,9 @@ export const UserList: FC<UserListProps> = ({ query, canOpenUsers }) => {
     const [quickViewUser, setQuickViewUser] = useState<User | null>(null)
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
 
-    const { data, dataUpdatedAt, isError, isPlaceholderData, refetch } = useQuery({
-        ...userListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
-
     const address = { pathname: PATHNAME, query }
+    const { dataUpdatedAt, footer, table } = useConsoleList(userListQueryOptions(query), address)
+
     const listSearch = createListSearch(query)
 
     const getDetailHref = ({ id }: User) => createDetailHref(`${PATHNAME}/${encodeURIComponent(id)}`, listSearch)
@@ -148,19 +139,15 @@ export const UserList: FC<UserListProps> = ({ query, canOpenUsers }) => {
                         <ListToggleGroup {...address} label='차단' param='banned' allLabel='전체' options={BANNED_OPTIONS} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <ResourceTable
-                    {...address}
+                    {...table}
                     label='사용자 목록'
                     columns={columns}
-                    rows={isPastEnd ? undefined : data?.data}
                     getRowId={({ id }) => id}
                     getRowName={({ email }) => email}
                     defaultSort={DEFAULT_SORT}
                     empty={{ title: '사용자가 없습니다', icon: <Users /> }}
-                    hasFailed={isError}
-                    isRefreshing={isPlaceholderData}
-                    onRetry={() => refetch()}
                     onQuickView={handleQuickView}
                 />
             </ConsolePage>

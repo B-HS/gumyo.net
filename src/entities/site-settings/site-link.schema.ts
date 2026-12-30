@@ -85,3 +85,11 @@ export const SITE_LINK_INPUT_SCHEMA = {
     about: aboutLinkInputSchema,
     tools: aboutLinkInputSchema.extend({ href: z.url({ protocol: TOOL_LINK_PROTOCOL }).max(SITE_LINK_LIMIT.HREF_MAX) }),
 } as const satisfies Record<SiteLinkSection, z.ZodType>
+
+/** Whether a link of the section may have this address. After `mailto:` there must be a real mail address. */
+export const isSiteLinkHref = (section: SiteLinkSection, href: string) => {
+    if (!SITE_LINK_INPUT_SCHEMA[section].shape.href.safeParse(href).success) return false
+
+    const { protocol, pathname } = new URL(href)
+    return protocol !== MAILTO_PROTOCOL || z.email().safeParse(pathname).success
+}
