@@ -181,10 +181,10 @@
 
 ### 역할 변경
 
-- 주소: `POST /api/auth/admin/set-role`, `POST /api/auth/admin/update-user`, `POST /api/auth/admin/ban-user`, `POST /api/auth/admin/remove-user`, `DELETE /api/blog/admin/users/{id}`
+- 주소: `POST /api/auth/admin/set-role`, `POST /api/auth/admin/update-user`, `POST /api/auth/admin/ban-user`, `POST /api/auth/admin/remove-user`
 - 권한: `user:set-role`, `user:update`, `user:ban`, `user:delete` (admin)
-- 출력: 마지막 admin 의 역할을 빼거나, 차단하거나, 지우는 요청은 409 `LAST_ADMIN` 이다. `DELETE /api/blog/admin/users/{id}` 는 자기 자신이면 400(`id`, `invalid_value`)이고, 없는 사용자는 200 이다
-- `/api/auth/admin/*` 의 오류는 봉투 없이 `{ message, code }` 다. blog 의 경로에는 봉투가 있다.
+- 출력: 마지막 admin 의 역할을 빼거나, 차단하거나, 지우는 요청은 409 `LAST_ADMIN` 이다. `remove-user` 는 자기 자신이면 400(`YOU_CANNOT_REMOVE_YOURSELF`)이고, 없는 사용자는 404(`USER_NOT_FOUND`)다
+- `/api/auth/admin/*` 의 오류는 봉투 없이 `{ message, code }` 다.
 - 차단된 관리자는 남은 관리자로 세지 않는다. 기간이 끝난 차단은 차단으로 보지 않는다.
 
 ### 세션 관리
