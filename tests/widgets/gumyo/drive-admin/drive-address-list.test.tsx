@@ -25,7 +25,9 @@ const ADDRESSES = [
 
 const openList = async (answers: (() => Response)[] = [], canMove = true) => {
     const calls = stubHub(({ method }: HubCall) =>
-        method === 'POST' ? (answers.shift() ?? (() => createErrorResponse('INTERNAL_ERROR', 500)))() : createDataResponse({ addresses: ADDRESSES }),
+        method === 'POST'
+            ? (answers.shift() ?? (() => createErrorResponse(500, 'INTERNAL_ERROR', 'failed')))()
+            : createDataResponse({ addresses: ADDRESSES }),
     )
     render(
         <TooltipProvider>
