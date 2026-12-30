@@ -13,6 +13,7 @@ import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
 import { Resizable } from '@shared/keyboard-studio/ui/resizable'
 import { EmptyState } from '@shared/ui/empty-state'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { BuildPanel } from '@widgets/keyboard-studio/build-panel/build-panel'
 import { JsonEditorPanel } from '@widgets/keyboard-studio/json-editor/json-editor-panel'
 import { LayoutPanel } from '@widgets/keyboard-studio/layout-panel/layout-panel'
@@ -39,7 +40,7 @@ const STUDIO_TABS: readonly { value: StudioTab; label: string }[] = [
     { value: 'build', label: 'Build' },
 ]
 
-const TAB_CONTENT_CLASS_NAME = 'h-full overflow-auto data-[state=inactive]:hidden'
+const TAB_CONTENT_CLASS_NAME = 'h-full data-[state=inactive]:hidden'
 
 const DEFAULT_PRESET = KLE_PRESETS.find(({ id }) => id === 'ansi-60') ?? KLE_PRESETS[0]
 const INITIAL_JSON = formatKleJson(DEFAULT_PRESET.raw)
@@ -154,14 +155,35 @@ export const Studio: FC = () => {
                                             waitingState
                                         )}
                                     </TabsContent>
-                                    <TabsContent forceMount value='plate' className={TAB_CONTENT_CLASS_NAME}>
-                                        {keyboard ? <PlatePanel keyboard={keyboard} /> : waitingState}
+                                    <TabsContent forceMount value='plate' tabIndex={-1} className={TAB_CONTENT_CLASS_NAME}>
+                                        <ScrollFrame
+                                            orientation='both'
+                                            tabIndex={0}
+                                            className='h-full'
+                                            viewportClassName='block'
+                                            contentClassName='contents'>
+                                            {keyboard ? <PlatePanel keyboard={keyboard} /> : waitingState}
+                                        </ScrollFrame>
                                     </TabsContent>
-                                    <TabsContent forceMount value='pcb' className={TAB_CONTENT_CLASS_NAME}>
-                                        {keyboard ? <PcbPanel keyboard={keyboard} /> : waitingState}
+                                    <TabsContent forceMount value='pcb' tabIndex={-1} className={TAB_CONTENT_CLASS_NAME}>
+                                        <ScrollFrame
+                                            orientation='both'
+                                            tabIndex={0}
+                                            className='h-full'
+                                            viewportClassName='block'
+                                            contentClassName='contents'>
+                                            {keyboard ? <PcbPanel keyboard={keyboard} /> : waitingState}
+                                        </ScrollFrame>
                                     </TabsContent>
-                                    <TabsContent forceMount value='build' className={TAB_CONTENT_CLASS_NAME}>
-                                        {keyboard ? <BuildPanel keyboard={keyboard} onSaveMeta={handleSaveMeta} /> : waitingState}
+                                    <TabsContent forceMount value='build' tabIndex={-1} className={TAB_CONTENT_CLASS_NAME}>
+                                        <ScrollFrame
+                                            orientation='both'
+                                            tabIndex={0}
+                                            className='h-full'
+                                            viewportClassName='block'
+                                            contentClassName='contents'>
+                                            {keyboard ? <BuildPanel keyboard={keyboard} onSaveMeta={handleSaveMeta} /> : waitingState}
+                                        </ScrollFrame>
                                     </TabsContent>
                                 </div>
                             </Tabs>

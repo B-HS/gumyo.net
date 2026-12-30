@@ -6,13 +6,14 @@ import { ICON_OPTIONS } from '@shared/badge/constants/icon-options'
 import { revealFocusedCell } from '@shared/ui/cell-focus'
 import { EmptyState } from '@shared/ui/empty-state'
 import { LineGrid } from '@shared/ui/line-grid'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SectionBar } from '@shared/ui/section-bar'
 
 type IconLibraryProps = { onAdd: (icon: string) => void; searchRef?: Ref<HTMLInputElement> }
 
 const GRID_CLASS = [
-    'auto-cols-[4.75rem] grid-flow-col grid-cols-none overflow-x-auto overflow-y-hidden',
-    'min-[680px]:auto-cols-auto min-[680px]:grid-flow-row min-[680px]:grid-cols-6 min-[680px]:overflow-visible',
+    'auto-cols-[4.75rem] grid-flow-col grid-cols-none',
+    'min-[680px]:auto-cols-auto min-[680px]:grid-flow-row min-[680px]:grid-cols-6',
     'min-[1100px]:grid-cols-3',
 ].join(' ')
 
@@ -42,19 +43,29 @@ export const IconLibrary: FC<IconLibraryProps> = ({ onAdd, searchRef }) => {
                 {icons.length === 0 ? <EmptyState size='inline' title='No icons found' description='Try another name.' className='min-h-18' /> : null}
             </div>
             {icons.length > 0 ? (
-                <LineGrid frameClassName='border-border bg-card min-[680px]:border-b' className={GRID_CLASS} onFocus={revealFocusedCell}>
-                    {icons.map(({ value, label }) => (
-                        <li key={value} className='min-w-0'>
-                            <button
-                                type='button'
-                                onClick={() => onAdd(value)}
-                                className='flex h-18 w-full flex-col items-center justify-center gap-2 px-1 text-2xs text-muted-foreground outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
-                                <img src={`/static/icon/${value}.svg`} alt='' width={22} height={22} className='size-5.5 rounded-sm bg-white p-0.5' />
-                                <span className='max-w-full truncate'>{label}</span>
-                            </button>
-                        </li>
-                    ))}
-                </LineGrid>
+                <ScrollFrame orientation='horizontal' onFocus={revealFocusedCell}>
+                    <LineGrid
+                        frameClassName='border-border bg-card max-[679px]:w-max max-[679px]:min-w-full min-[680px]:border-b'
+                        className={GRID_CLASS}>
+                        {icons.map(({ value, label }) => (
+                            <li key={value} className='min-w-0'>
+                                <button
+                                    type='button'
+                                    onClick={() => onAdd(value)}
+                                    className='flex h-18 w-full flex-col items-center justify-center gap-2 px-1 text-2xs text-muted-foreground outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
+                                    <img
+                                        src={`/static/icon/${value}.svg`}
+                                        alt=''
+                                        width={22}
+                                        height={22}
+                                        className='size-5.5 rounded-sm bg-white p-0.5'
+                                    />
+                                    <span className='max-w-full truncate'>{label}</span>
+                                </button>
+                            </li>
+                        ))}
+                    </LineGrid>
+                </ScrollFrame>
             ) : null}
         </section>
     )

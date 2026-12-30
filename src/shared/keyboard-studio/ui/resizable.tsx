@@ -3,6 +3,7 @@
 import { type FC, type ReactNode, useId } from 'react'
 import { Group, Panel } from 'react-resizable-panels'
 import { ResizableHandle } from '@shared/ui/resizable-handle'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type ResizablePane = { content: ReactNode; defaultSize: string; minSize: string }
 
@@ -27,8 +28,11 @@ export const Resizable: FC<ResizableProps> = ({ orientation, first, second, hand
                 data-slot='resizable-pane'
                 defaultSize={first.defaultSize}
                 minSize={first.minSize}
-                className='min-h-0 min-w-0'>
-                {first.content}
+                className='min-h-0 min-w-0'
+                style={{ overflow: 'hidden' }}>
+                <ScrollFrame className='h-full' viewportClassName='block' contentClassName='contents'>
+                    {first.content}
+                </ScrollFrame>
             </Panel>
             <ResizableHandle aria-label={handleLabel} className='focus-visible:bg-ring' />
             <Panel
@@ -36,8 +40,11 @@ export const Resizable: FC<ResizableProps> = ({ orientation, first, second, hand
                 data-slot='resizable-pane'
                 defaultSize={second.defaultSize}
                 minSize={second.minSize}
-                className='min-h-0 min-w-0'>
-                {second.content}
+                className='min-h-0 min-w-0'
+                style={{ overflow: 'hidden' }}>
+                <ScrollFrame className='h-full' viewportClassName='block' contentClassName='contents'>
+                    {second.content}
+                </ScrollFrame>
             </Panel>
         </Group>
     )
