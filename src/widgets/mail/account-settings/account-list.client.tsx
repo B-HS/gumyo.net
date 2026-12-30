@@ -1,25 +1,19 @@
 'use client'
 
-import { AtSign, RotateCw, SquarePen, Trash2 } from 'lucide-react'
+import { AtSign } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
-import { Avatar, AvatarFallback } from '@sharpening/core/components/avatar'
-import { Badge } from '@sharpening/core/components/badge'
-import { Button } from '@sharpening/core/components/button'
 import { Skeleton } from '@sharpening/core/components/skeleton'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
-import { AccountReorderHandle } from '@features/mail/account-reorder/account-reorder-handle'
-import { formatKstDateTime } from '@shared/lib/date'
+import { SortableRows } from '@features/sortable-rows/sortable-rows'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
-import { SortableList } from '@shared/mail/ui/sortable-list'
-import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { EmptyState } from '@shared/ui/empty-state'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { useAccountReorder } from '@widgets/mail/account-reorder/use-account-reorder'
+import { AccountListRow } from '@widgets/mail/account-settings/account-list-row.client'
 
 const SKELETON_ROW_COUNT = 2
-const PROVIDER_INITIAL: Record<MailboxAccount['provider'], string> = { gmail: 'G', naver: 'N', daum: 'D', imap: 'IM' }
 
 export type AccountAction = { accountId: number; type: 'test' | 'delete' | 'sync' }
 
@@ -51,16 +45,7 @@ export const AccountList: FC<AccountListProps> = ({
     const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null)
 
     const t = useTranslations()
-    const { reorder, announcements } = useAccountReorder(accounts)
-
-    const formatSyncTime = (lastSyncAt: string | null) =>
-        lastSyncAt ? t('sync.lastSynced', { time: formatKstDateTime(lastSyncAt) }) : t('sync.notSynced')
-
-    const getStatusBadge = (lastSyncStatus: string | null) => {
-        if (lastSyncStatus === 'error') return { label: t('settings.statusError'), variant: 'destructive' as const }
-        if (lastSyncStatus === 'success') return { label: t('settings.statusSynced'), variant: 'success' as const }
-        return { label: t('settings.statusNotSynced'), variant: 'outline' as const }
-    }
+    const { orderedAccounts, sortableProps } = useAccountReorder(accounts)
 
     const isRunning = (accountId: number, type: AccountAction['type']) =>
         runningActions.some((action) => action.accountId === accountId && action.type === type)
@@ -103,92 +88,23 @@ export const AccountList: FC<AccountListProps> = ({
         }
 
         return (
-            <SortableList
-                as='ul'
-                label={t('settings.connectedAccounts')}
-                items={accounts}
-                onReorder={reorder}
-                announcements={announcements}
-                renderItem={(account, { itemProps, handleProps }) => {
-                    const status = getStatusBadge(account.lastSyncStatus)
-                    const syncLabel = formatSyncTime(account.lastSyncAt)
-
-                    return (
-                        <li
-                            {...itemProps}
-                            className='flex min-h-14 items-stretch border-b border-border bg-card last:border-b-0 data-[dragging=true]:bg-muted'>
-                            <AccountReorderHandle
-                                account={account}
-                                handleProps={handleProps}
-                                className='h-auto w-9 shrink-0 self-stretch border-e border-border'
-                            />
-                            <div className='@container flex min-w-0 flex-1'>
-                                <div className='flex min-w-0 flex-1 flex-col gap-2 px-3 py-2.5 @xl:flex-row @xl:items-center @xl:justify-between @xl:gap-3'>
-                                    <div className='flex min-w-0 items-center gap-3'>
-                                        <Avatar>
-                                            <AvatarFallback>{PROVIDER_INITIAL[account.provider]}</AvatarFallback>
-                                        </Avatar>
-                                        <div className='flex min-w-0 flex-col gap-1'>
-                                            <div className='flex min-w-0 items-center gap-1.5'>
-                                                <span className='min-w-0 truncate text-xs font-medium'>{account.displayName ?? account.email}</span>
-                                                <Badge variant='outline' className='shrink-0 font-mono'>
-                                                    {account.provider}
-                                                </Badge>
-                                                <Badge variant={status.variant} className='shrink-0'>
-                                                    {status.label}
-                                                </Badge>
-                                            </div>
-                                            <p className='truncate text-2xs text-muted-foreground tabular-nums'>
-                                                {account.displayName ? `${account.email} · ${syncLabel}` : syncLabel}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className='flex shrink-0 flex-wrap items-center gap-1.5 pointer-coarse:gap-4'>
-                                        {account.lastSyncStatus === 'error' ? (
-                                            <BusyButton
-                                                type='button'
-                                                variant='outline'
-                                                isBusy={isRunning(account.id, 'sync')}
-                                                busyLabel={t('common.loading')}
-                                                icon={<RotateCw aria-hidden='true' />}
-                                                onClick={() => onRetrySync(account.id)}>
-                                                {t('settings.retrySync')}
-                                            </BusyButton>
-                                        ) : null}
-                                        <BusyButton
-                                            type='button'
-                                            variant='outline'
-                                            isBusy={isRunning(account.id, 'test')}
-                                            busyLabel={t('common.loading')}
-                                            onClick={() => onTest(account.id)}>
-                                            {t('common.testConnection')}
-                                        </BusyButton>
-                                        <Button
-                                            type='button'
-                                            variant='ghost'
-                                            size='icon-sm'
-                                            aria-label={t('settings.editAccount')}
-                                            onClick={() => onOpenEdit(account)}>
-                                            <SquarePen aria-hidden='true' />
-                                        </Button>
-                                        <BusyButton
-                                            type='button'
-                                            variant='ghost'
-                                            size='icon-sm'
-                                            aria-label={t('common.delete')}
-                                            isBusy={isRunning(account.id, 'delete')}
-                                            busyLabel={t('common.loading')}
-                                            icon={<Trash2 aria-hidden='true' />}
-                                            onClick={() => setDeleteTargetId(account.id)}
-                                            className='text-destructive hover:bg-destructive/10 hover:text-destructive'
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </li>
-                    )
-                }}
-            />
+            <SortableRows {...sortableProps}>
+                <ul aria-label={t('settings.connectedAccounts')}>
+                    {orderedAccounts.map((account) => (
+                        <AccountListRow
+                            key={account.id}
+                            account={account}
+                            isTesting={isRunning(account.id, 'test')}
+                            isDeleting={isRunning(account.id, 'delete')}
+                            isSyncing={isRunning(account.id, 'sync')}
+                            onOpenEdit={() => onOpenEdit(account)}
+                            onDelete={() => setDeleteTargetId(account.id)}
+                            onTest={() => onTest(account.id)}
+                            onRetrySync={() => onRetrySync(account.id)}
+                        />
+                    ))}
+                </ul>
+            </SortableRows>
         )
     }
 

@@ -62,7 +62,7 @@ export const useTestMailboxAccount = () =>
         mutationFn: (accountId: number) => requestMailbox(`/accounts/${accountId}/test`, mailboxAccountTestSchema, { method: 'POST' }),
     })
 
-const sortAccounts = (accounts: MailboxAccount[], accountIds: number[]) => {
+export const sortMailboxAccounts = (accounts: MailboxAccount[], accountIds: number[]) => {
     const positions = new Map(accountIds.map((id, index) => [id, index]))
     const getPosition = ({ id }: MailboxAccount) => positions.get(id) ?? accountIds.length
     return accounts.toSorted((first, second) => getPosition(first) - getPosition(second))
@@ -77,7 +77,7 @@ export const useReorderMailboxAccounts = () => {
             queryClient,
             queryKey: QUERY_KEY.MAILBOX.ACCOUNTS,
             mutationFn: (accountIds) => requestMailbox('/accounts/order', mailboxAcknowledgementSchema, { method: 'PUT', body: { accountIds } }),
-            update: sortAccounts,
+            update: sortMailboxAccounts,
         }),
     )
 }

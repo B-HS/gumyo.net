@@ -10,7 +10,6 @@ import { useMarkAllMessagesRead } from '@entities/mailbox/mailbox-message.mutati
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import type { MarkAllMessagesReadParams } from '@entities/mailbox/mailbox.type'
 import { AccountRail } from '@features/mail/account-rail/account-rail'
-import { AccountReorderHandle } from '@features/mail/account-reorder/account-reorder-handle'
 import { AccountReorderList } from '@features/mail/account-tree/account-reorder-list'
 import { AccountTreeNav } from '@features/mail/account-tree/account-tree-nav'
 import { SidebarFooterCells } from '@features/mail/sidebar-footer/sidebar-footer-cells'
@@ -65,7 +64,7 @@ export const Sidebar: FC<SidebarProps> = ({
     const foldersQuery = useMailboxFolderMap(accounts.map((account) => account.id))
     const foldersByAccount = foldersQuery.data
     const markAllRead = useMarkAllMessagesRead()
-    const { reorder, moveUp, moveDown, canMoveUp, canMoveDown, announcements } = useAccountReorder(accounts)
+    const { orderedAccounts, sortableProps, moveUp, moveDown, canMoveUp, canMoveDown } = useAccountReorder(accounts)
 
     const isSidebarCollapsed = isCollapsed ?? storedCollapse.isCollapsed
     const isSheetOpen = isCompact && (isMobileOpen ?? isMobileOpenState)
@@ -127,18 +126,10 @@ export const Sidebar: FC<SidebarProps> = ({
         if (isReorderingActive) {
             return (
                 <AccountReorderList
-                    accounts={accounts}
+                    {...sortableProps}
+                    accounts={orderedAccounts}
                     foldersByAccount={foldersByAccount}
                     syncingAccountIds={syncingAccountIds}
-                    onReorder={reorder}
-                    announcements={announcements}
-                    renderHandle={(account, handleProps) => (
-                        <AccountReorderHandle
-                            account={account}
-                            handleProps={handleProps}
-                            className='w-8 border-e border-sidebar-border hover:bg-sidebar-accent/70 pointer-coarse:w-11'
-                        />
-                    )}
                     onSync={onSync}
                     onHistoricalSync={onHistoricalSync}
                     onMarkAllRead={(accountId) => handleMarkAllRead({ accountId })}
@@ -161,7 +152,7 @@ export const Sidebar: FC<SidebarProps> = ({
                     />
                 )}
                 <AccountTreeNav
-                    accounts={accounts}
+                    accounts={orderedAccounts}
                     foldersByAccount={foldersByAccount}
                     selectedFolderId={selectedFolderId}
                     starredAccountId={starredAccountId}
