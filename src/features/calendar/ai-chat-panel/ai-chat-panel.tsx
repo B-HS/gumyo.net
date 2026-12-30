@@ -143,6 +143,7 @@ export const AiChatPanel: FC<AiChatPanelProps> = ({
     if (layout === 'sheet') {
         return (
             <BarSheet
+                isFilled
                 isOpen={isOpen}
                 size='chat'
                 title={ai.title}

@@ -11,6 +11,7 @@ import { formatLabel } from '@sharpening/core/lib/labels'
 import { OptionRow } from '@features/option-combobox/option-row'
 import { isConfirmEnter } from '@shared/lib/keyboard'
 import { CountText } from '@shared/ui/count-text'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type OptionComboboxOption = { value: string; label: string; code?: string; keywords?: readonly string[]; count?: number; isMono?: boolean }
 
@@ -224,12 +225,13 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
                     onKeyDown={handleSearchKeyDown}
                     className='shrink-0 rounded-none border-0 border-b border-border'
                 />
-                <div
+                <ScrollFrame
                     id={listboxId}
                     role='listbox'
                     aria-label={labels.list}
                     aria-multiselectable={selection.isMultiple}
-                    className='max-h-56 min-h-0 overflow-y-auto p-1 empty:p-0'>
+                    className='max-h-56'
+                    contentClassName='p-1 empty:p-0'>
                     {rows.map(({ option, isSelected, isDisabled: isRowDisabled }, index) => (
                         <OptionRow
                             key={option.value}
@@ -259,7 +261,7 @@ export const OptionCombobox: FC<OptionComboboxProps> = ({
                             </span>
                         </OptionRow>
                     ) : null}
-                </div>
+                </ScrollFrame>
                 <div role='status'>
                     {rows.length === 0 && !canCreate ? <p className='px-3 py-4 text-center text-2xs text-muted-foreground'>{labels.empty}</p> : null}
                 </div>

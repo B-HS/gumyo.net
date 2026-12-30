@@ -84,6 +84,7 @@ export const CalendarScreen: FC = () => {
                 {hasAi ? <AiChatWidget isOpen={isAiOpen} onClose={() => setIsAiOpen(false)} /> : null}
             </div>
             <BarSheet
+                isFilled
                 isOpen={isMenuOpen}
                 size='menu'
                 title={<BrandLink name={getSiteConfig('calendar').name} variant='sidebar' />}

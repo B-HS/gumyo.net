@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import { type FC, type ReactNode, useId } from 'react'
 import { Input } from '@sharpening/core/components/input'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type Choice = { id: string; title: string; detail: ReactNode; icon: ReactNode }
 
@@ -65,7 +66,7 @@ export const ChoiceList: FC<ChoiceListProps> = ({ label, text, onTextChange, cho
                     className='h-full rounded-none border-0 ps-10 pe-4 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'
                 />
             </label>
-            <div className='h-80 overflow-y-auto'>{renderChoices()}</div>
+            <ScrollFrame className='h-80'>{renderChoices()}</ScrollFrame>
         </div>
     )
 }

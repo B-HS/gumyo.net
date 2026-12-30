@@ -9,6 +9,7 @@ import { CopyButton } from '@shared/ui/copy-button'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { PasswordInput } from '@shared/ui/password-input'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type CaldavProfileDialogLabels = Record<
     | 'title'
@@ -67,7 +68,7 @@ export const CaldavProfileForm: FC<CaldavProfileFormProps> = ({ caldavUrl, token
 
     return (
         <DialogForm submitLabel={labels.save} cancelLabel={labels.cancel} canSubmit={profileName !== ''} onSubmit={saveProfile}>
-            <div className='relative grid min-h-0 gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='grid gap-4 p-4'>
                 <FormField label={labels.name} htmlFor={fieldIds.name}>
                     <Input id={fieldIds.name} value={name} placeholder={labels.defaultName} onChange={(event) => setName(event.target.value)} />
                 </FormField>
@@ -109,7 +110,7 @@ export const CaldavProfileForm: FC<CaldavProfileFormProps> = ({ caldavUrl, token
                         />
                     </div>
                 </FormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

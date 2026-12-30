@@ -7,6 +7,7 @@ import { CheckboxField } from '@shared/ui/checkbox-field'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { PasswordInput } from '@shared/ui/password-input'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type NewPasswordValues = { password: string; shouldRevokeOthers: boolean }
 
@@ -55,7 +56,7 @@ export const NewPasswordForm: FC<NewPasswordFormProps> = ({ inputRef, username, 
             canSubmit={password !== ''}
             isPending={isPending}
             onSubmit={submit}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 {username === undefined ? null : <input type='text' name='username' autoComplete='username' value={username} readOnly hidden />}
                 <FormField label={labels.password} htmlFor={id} error={passwordError}>
                     <PasswordInput
@@ -79,7 +80,7 @@ export const NewPasswordForm: FC<NewPasswordFormProps> = ({ inputRef, username, 
                 {errorMessage === null || isPending ? null : (
                     <ActionAlert variant='destructive' icon={<TriangleAlert />} title={labels.failed} description={errorMessage} />
                 )}
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

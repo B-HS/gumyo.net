@@ -51,7 +51,7 @@
 
 ### 창과 메뉴
 
-- `DialogContent`, `AlertDialogContent`, `PopoverContent` 에는 안쪽 여백이 없다. 머리와 바닥 밖의 본문은 `p-4` 로 감싸고, 길어질 수 있으면 `min-h-0 overflow-y-auto` 를 함께 준다.
+- `DialogContent`, `AlertDialogContent`, `PopoverContent` 에는 안쪽 여백이 없다. 머리와 바닥 밖의 본문은 `p-4` 로 감싸고, 길어질 수 있으면 `<ScrollFrame contentClassName='p-4'>` 로 감싼다.
 - 창과 시트의 닫기 버튼에는 툴팁을 달지 않는다. 열리자마자 툴팁이 뜨고 Esc 를 두 번 눌러야 닫힌다. `src/shared/ui/close-bar-button.tsx` 를 쓴다.
 - 본문이 없는 `AlertDialog` 는 머리의 아래 선과 바닥의 위 선이 겹쳐 2px 이 된다. `src/shared/ui/confirm-dialog.tsx` 가 머리의 선을 뺀다.
 - `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이다. 요청이 끝날 때까지 기다리려면 `ConfirmDialog` 를 쓴다.
@@ -92,8 +92,11 @@
 - `VirtualScroll` 은 다시 그릴 때마다 막대를 숨기는 타이머를 지운다. 막대가 뜬 순간 화면이 다시 그려지면 다음 스크롤까지 남을 수 있다. 길이는 첫 자식의 크기로 재므로 늦게 오는 내용은 요소 하나로 감싼다. 가로 목록을 마우스로 끌면 바로 다음 클릭 한 번을 막는다.
 - 브라우저의 기본 스크롤 막대를 보이지 않는다(사용자 결정 2026-12-30). 스크롤되는 칸은 `overflow-y-auto` 대신 `src/shared/ui/scroll-frame.client.tsx` 의 `ScrollFrame` 으로 만든다. 크기와 `max-h-*` 는 `className`, 여백과 배치는 `contentClassName` 에 준다. 목록이 스스로 스크롤을 다루면 `viewportRef` 를 넘기고, 이벤트와 `role` 은 스크롤되는 요소에 붙는다.
 - 스크롤되는 메뉴와 팝오버는 바깥을 `flex max-h-* flex-col p-0` 으로 두고 안에 `ScrollFrame contentClassName='p-1'` 을 넣는다. 바깥이 스크롤되면 막대도 함께 밀린다.
-- `VirtualScroll` 을 바로 쓰지 않는다. 창에는 `page-scroll-tools.tsx`, 칸에는 `ScrollFrame` 을 쓴다. 터치로 막대를 끌면 끊기고 목록이 늘면 튀어서 `scrollbar.client.tsx` 가 끄는 일을 대신한다. [기록](../bug/2026-12-28-page-scrollbar-touch-drag.md)
+- 새 화면에서는 `VirtualScroll` 을 바로 쓰지 않는다. 이미 바로 쓴 곳은 막대가 같으므로 둔다. 창에는 `page-scroll-tools.tsx`, 칸에는 `ScrollFrame` 을 쓴다. 터치로 막대를 끌면 끊기고 목록이 늘면 튀어서 `scrollbar.client.tsx` 가 끄는 일을 대신한다. [기록](../bug/2026-12-28-page-scrollbar-touch-drag.md)
 - `ScrollFrame` 의 막대는 스크롤되는 요소의 형제라 내용이 다시 그려져도 숨기는 타이머가 지워지지 않는다. 막대의 빈 자리는 누를 수 없어 줄 끝의 버튼을 가리지 않는다. 대신 빈 자리를 눌러 건너뛰지 못한다.
+- `BarSheet` 의 내용이 시트를 채우고 스스로 스크롤하면(검색 칸 아래의 목록, 대화) `isFilled` 를 준다. 없으면 안쪽 목록이 줄지 않아 시트 전체가 스크롤된다.
+- CodeMirror 처럼 스크롤되는 요소를 직접 만드는 편집기에는 `Scrollbar` 를 편집기의 형제로 두고 `targetRef` 에 그 요소를 넘긴다. 예: `src/widgets/keyboard-studio/json-editor/json-editor-panel.tsx`
+- `Textarea`, `Command`, `Combobox`, `DatePicker` 의 안쪽 막대는 아직 브라우저의 것이다. Sharpening 을 고쳐야 한다. 폭이 모자라면 옆으로 미는 막대(`BAR_SCROLL_CLASS`, `BarStrip`)와 옆으로 넘기는 사진 줄은 막대를 숨긴다.
 - `ScrollArea` 의 안쪽은 `display: table` 이라 말줄임이 되지 않는다. 말줄임이 있는 목록은 `ScrollFrame` 을 쓴다.
 - `ScrollbarToc` 는 창의 스크롤 막대 자리에 목차를 겹쳐 그린다. 본문 오른쪽에 `data-slot='scrollbar-toc-rail'` 인 빈 칸을 두고 그 칸에는 아무것도 넣지 않는다. 이 칸에 포인터를 올리면 목차가 펼쳐진다. `scrollOffset` 을 넘기면 스크롤 막대와 자리가 어긋난다. 1024px 미만과 터치 기기에서는 숨으므로 다른 목차를 함께 둔다. 예: `src/widgets/blog/post-detail/post-detail.tsx`.
 - 말줄임하는 글자에 `leading-none` 을 주면 g, p, y 의 아래가 잘린다.

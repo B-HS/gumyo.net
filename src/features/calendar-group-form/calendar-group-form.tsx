@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { calendarGroupFormSchema, type CalendarGroupFormValues } from '@entities/hub-calendar/hub-calendar.validate'
 import { CalendarGroupFields, type CalendarGroupFieldsProps } from '@features/calendar-group-form/calendar-group-fields'
 import { DialogForm, type DialogFormProps } from '@shared/ui/dialog-form'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type CalendarGroupFormProps = Pick<CalendarGroupFieldsProps, 'labels'> &
     Pick<DialogFormProps, 'submitLabel' | 'cancelLabel' | 'busyLabel'> & {
@@ -20,9 +21,9 @@ export const CalendarGroupForm: FC<CalendarGroupFormProps> = ({ labels, defaultV
 
     return (
         <DialogForm {...buttonLabels} canSubmit isPending={isPending} onSubmit={() => void handleSubmit(onSubmit)()}>
-            <div className='min-h-0 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='p-4'>
                 <CalendarGroupFields control={control} labels={labels} />
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

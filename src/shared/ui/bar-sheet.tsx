@@ -5,6 +5,7 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@
 import { cn } from '@sharpening/core/lib/cn'
 import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { OverlayBar } from '@shared/ui/overlay-bar'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type BarSheetProps = PropsWithChildren<{
     isOpen: boolean
@@ -18,6 +19,8 @@ export type BarSheetProps = PropsWithChildren<{
     headerActions?: ReactNode
     footer?: ReactNode
     contentClassName?: string
+    /** Set it when the content fills the sheet and scrolls by itself, such as a list below a search box. */
+    isFilled?: boolean
     /** Takes the focus when the sheet opens, in place of its first button. */
     initialFocusRef?: RefObject<HTMLElement | null>
     onOpenChange: (isOpen: boolean) => void
@@ -52,6 +55,7 @@ export const BarSheet: FC<BarSheetProps> = ({
     headerActions,
     footer,
     contentClassName,
+    isFilled = false,
     initialFocusRef,
     onOpenChange,
     onCloseAutoFocus,
@@ -91,9 +95,9 @@ export const BarSheet: FC<BarSheetProps> = ({
                         </>
                     }
                 />
-                <div tabIndex={0} className='relative flex min-h-0 flex-1 flex-col overflow-y-auto focus-visible:-outline-offset-1'>
+                <ScrollFrame tabIndex={0} className='flex-1' contentClassName={isFilled ? 'contents' : 'flex flex-col'}>
                     {children}
-                </div>
+                </ScrollFrame>
                 {footer ? <div className={cn('flex h-sub-bar shrink-0 items-stretch border-t', line)}>{footer}</div> : null}
             </SheetContent>
         </Sheet>

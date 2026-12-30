@@ -7,6 +7,7 @@ import { DEFAULT_EVENT_TIMES } from '@entities/hub-calendar/event-default-time.c
 import { calendarEventFormSchema, type CalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.validate'
 import { CalendarEventFields, type CalendarEventFieldsProps } from '@features/calendar-event-form/calendar-event-fields'
 import { DialogForm, type DialogFormProps } from '@shared/ui/dialog-form'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type CalendarEventCreateFormProps = Pick<CalendarEventFieldsProps, 'groups' | 'labels'> &
     Pick<DialogFormProps, 'submitLabel' | 'cancelLabel' | 'busyLabel'> & {
@@ -43,9 +44,9 @@ export const CalendarEventCreateForm: FC<CalendarEventCreateFormProps> = ({
 
     return (
         <DialogForm {...buttonLabels} canSubmit isPending={isPending} onSubmit={() => void handleSubmit((values) => onSubmit(values))()}>
-            <div className='min-h-0 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='p-4'>
                 <CalendarEventFields control={control} groups={groups} labels={labels} />
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }
