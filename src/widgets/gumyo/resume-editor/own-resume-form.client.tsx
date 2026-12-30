@@ -34,7 +34,7 @@ import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FactList } from '@shared/ui/fact-list'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
@@ -52,6 +52,7 @@ import {
 } from '@widgets/gumyo/resume-editor/resume-form.schema'
 import { ResumeJsonPanel } from '@widgets/gumyo/resume-editor/resume-json-panel.client'
 import { SiteChangeDialog } from '@widgets/gumyo/resume-editor/site-change-dialog.client'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 type OwnResumeFormProps = { resume: OwnResume; listHref: string; isSiteOwner: boolean }
 type SaveInput = { changes: ResumeUpdateInput; savedBase: Omit<ResumeBase, 'revision'> }
@@ -188,12 +189,8 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
 
     const handleDelete = () => hasSucceeded(remove.mutateAsync())
 
-    const getStatus = (): SaveStatus => {
-        if (save.isPending) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (isContentBlocked || errors.title) return 'invalid'
-        return problem ?? 'dirty'
-    }
+    const isInvalid = isContentBlocked || Boolean(errors.title)
+    const status = getSaveStatus({ isSaving: save.isPending, isDirty, isInvalid, problem: isInvalid ? null : problem, hasSaved: Boolean(savedTime) })
 
     useKeyboardShortcut([
         {
@@ -243,7 +240,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
             }
             saveBar={
                 <SaveBar
-                    status={getStatus()}
+                    status={status}
                     labels={SAVE_BAR_LABELS}
                     savedTime={savedTime}
                     formId={formId}

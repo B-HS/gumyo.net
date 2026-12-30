@@ -16,7 +16,8 @@ import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { RecordColumns } from '@features/gumyo/record-detail/record-columns'
 import { RecordHeader } from '@features/gumyo/record-detail/record-header'
-import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
+import { RecordPending } from '@features/gumyo/record-detail/record-pending'
+import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
 import { isMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { copyText } from '@shared/lib/copy-text'
@@ -26,8 +27,6 @@ import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
 import { formatCount } from '@shared/ui/format-count'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -44,7 +43,7 @@ export type AssetDetailProps = { assetId: number; userId: string; listSearch: st
 const SKELETON_ROW_COUNT = 8
 const PATH_SEPARATOR = ' / '
 const COPY_LABEL = '공개 주소 복사'
-const COPY_MESSAGES = { success: '공개 주소 복사됨', error: '공개 주소 복사 실패' }
+const COPY_MESSAGES = createCopyMessages('공개 주소')
 
 const DOWNLOAD_BLOCK_REASON = {
     preparing: '올리기가 끝나면 내려받을 수 있습니다.',
@@ -216,10 +215,9 @@ export const AssetDetail: FC<AssetDetailProps> = ({ assetId, userId, listSearch 
                     <AssetDialogs asset={asset} userId={userId} changes={changes} openDialog={openDialog} onOpenDialogChange={setOpenDialog} />
                 </>
             ) : null}
-            {!asset && error ? (
-                <LoadError {...LOAD_ERROR_LABELS} variant='page' headingTag='h1' isRetrying={isFetching} onRetry={() => void refetch()} />
-            ) : null}
-            {!asset && !error ? <ListSkeleton label='불러오는 중' count={SKELETON_ROW_COUNT} /> : null}
+            {asset ? null : (
+                <RecordPending error={error} headingTag='h1' isRetrying={isFetching} onRetry={refetch} skeletonRowCount={SKELETON_ROW_COUNT} />
+            )}
         </PageFrame>
     )
 }

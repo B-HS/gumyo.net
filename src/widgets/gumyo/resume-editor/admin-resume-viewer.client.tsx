@@ -11,22 +11,21 @@ import { EditorLayout } from '@features/gumyo/editor-detail/editor-layout'
 import { JsonEditor } from '@features/gumyo/json-editor/json-editor.client'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { RecordMissing } from '@features/gumyo/record-detail/record-missing'
+import { RecordPending } from '@features/gumyo/record-detail/record-pending'
 import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.constant'
 import { ShownOnSiteBadge } from '@features/gumyo/resume-label/shown-on-site-badge'
 import { RESUME_COLUMN } from '@features/gumyo/resume-table/resume-columns'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
-import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
+import { formatJson } from '@shared/lib/format-json'
 import { BarButton } from '@shared/ui/bar-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FactList } from '@shared/ui/fact-list'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
 import { maskResumeData } from '@widgets/gumyo/resume-editor/mask-resume-data'
@@ -46,10 +45,7 @@ type AdminResumeViewerProps = {
 
 const NO_RESUME_ID = 0
 const SKELETON_ROW_COUNT = 12
-const JSON_INDENT = 4
 const DELETE_ERROR_MESSAGE = { [RESUME_ERROR_CODE.SHOWN_ON_SITE]: '그 사이에 사이트에 표시되었습니다. 다시 확인하세요.' }
-
-const formatJson = (data: unknown) => JSON.stringify(data, null, JSON_INDENT) ?? ''
 
 const getMaskStatus = (hasPersonalData: boolean, isRevealed: boolean) => {
     if (!hasPersonalData) return '가린 항목이 없습니다'
@@ -86,17 +82,15 @@ export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHr
     if (isGone || !resume) {
         const renderNotice = () => {
             if (isGone) return <RecordMissing title='이력서를 찾을 수 없습니다' listHref={listHref} listLabel='이력서 목록' headingTag='h2' />
-            if (error)
-                return (
-                    <LoadError
-                        {...LOAD_ERROR_LABELS}
-                        title='이력서를 불러오지 못했습니다'
-                        variant='page'
-                        isRetrying={isFetching}
-                        onRetry={() => void refetch()}
-                    />
-                )
-            return <ListSkeleton label='불러오는 중' count={SKELETON_ROW_COUNT} />
+            return (
+                <RecordPending
+                    error={error}
+                    errorTitle='이력서를 불러오지 못했습니다'
+                    isRetrying={isFetching}
+                    onRetry={refetch}
+                    skeletonRowCount={SKELETON_ROW_COUNT}
+                />
+            )
         }
 
         return (

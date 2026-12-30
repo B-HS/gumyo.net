@@ -265,6 +265,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/download-in-frame.ts` | 숨긴 iframe 으로 내려받기 |
 | `src/shared/lib/escape-markup.ts` | XML 과 HTML 특수문자 처리 |
 | `src/shared/lib/format-file-size.ts` | 파일 크기 표기 |
+| `src/shared/lib/format-json.ts` | 사람이 읽을 JSON 으로 쓰기 |
 | `src/shared/lib/format-link-host.ts` | 링크 주소 줄여 보이기 |
 | `src/shared/lib/format-ordinal.ts` | 두 자리 순번 |
 | `src/shared/lib/get-initials.ts` | 이름의 머리글자 |
@@ -275,6 +276,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/image/is-optimizable-image-src.ts` | 최적화할 수 있는 주소 판정 |
 | `src/shared/lib/is-admin-role.ts` | 관리자 역할 판정. 관리 화면의 권한에는 쓰지 않는다 |
 | `src/shared/lib/is-mac-platform.ts` | Mac 판별 |
+| `src/shared/lib/is-record.ts` | 이름이 있는 객체인지 판정 |
 | `src/shared/lib/is-plain-left-click.ts` | 수정 키 없는 왼쪽 클릭 판정 |
 | `src/shared/lib/is-safe-link-url.ts` | 링크로 열어도 되는 주소인지 검사 |
 | `src/shared/lib/keyboard.ts` | 조합 중이 아닌 Enter 판정 |

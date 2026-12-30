@@ -9,6 +9,7 @@ import {
 } from '@entities/keyboard-studio/kle/key'
 import { DEFAULT_ALIGNMENT, LABEL_MAP } from '@entities/keyboard-studio/kle/label-map.constant'
 import type { KleKey, KleKeyboard } from '@entities/keyboard-studio/kle/types'
+import { isRecord } from '@shared/lib/is-record'
 
 export const MAX_KEY_COUNT = 1_000
 export const KEY_LIMIT_MESSAGE = 'Layouts are limited to 1,000 keys'
@@ -29,8 +30,6 @@ export const exceedsGeometryLimit = (key: KleKey) =>
     )
 
 type UnknownRecord = Record<string, unknown>
-
-const isRecord = (value: unknown): value is UnknownRecord => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const asNumber = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : undefined)
 

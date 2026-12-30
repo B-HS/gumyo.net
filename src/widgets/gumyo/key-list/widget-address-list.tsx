@@ -1,5 +1,6 @@
 import type { FC } from 'react'
 import type { IssuedSpotifyWidget } from '@entities/gumyo/spotify/spotify.schema'
+import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
 import { CopyButton } from '@shared/ui/copy-button'
 
 type WidgetAddressListProps = { urls: IssuedSpotifyWidget['urls'] }
@@ -17,12 +18,7 @@ export const WidgetAddressList: FC<WidgetAddressListProps> = ({ urls }) => (
             <li key={key} className='flex min-w-0 flex-col gap-1.5'>
                 <div className='flex items-center justify-between gap-3'>
                     <span className='text-xs leading-4 font-medium'>{label}</span>
-                    <CopyButton
-                        text={urls[key]}
-                        label='복사'
-                        aria-label={`${label} 복사`}
-                        messages={{ success: `${label} 복사됨`, error: `${label} 복사 실패` }}
-                    />
+                    <CopyButton text={urls[key]} label='복사' aria-label={`${label} 복사`} messages={createCopyMessages(label)} />
                 </div>
                 <code translate='no' className='block border border-border bg-muted/40 px-2.5 py-2 font-mono text-2xs leading-4 break-all select-all'>
                     {urls[key]}

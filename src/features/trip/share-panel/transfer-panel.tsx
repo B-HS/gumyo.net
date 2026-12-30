@@ -9,6 +9,7 @@ import { Button } from '@sharpening/core/components/button'
 import { useExportTrip, useImportTrip } from '@entities/trip/trip/trip.query'
 import { FORM_SECTION_CONTENT_CLASS } from '@features/trip/form/form-value'
 import { downloadBlob } from '@shared/lib/download-blob'
+import { formatJson } from '@shared/lib/format-json'
 import { type TripTemplate, tripTemplateSchema } from '@shared/trip/lib/trip-template'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -20,7 +21,6 @@ export type TransferPanelProps = {
     shareSlug: string | null
 }
 
-const JSON_INDENT = 4
 const JSON_MIME_TYPE = 'application/json'
 const IMPORT_ACCEPT = `${JSON_MIME_TYPE},.json`
 
@@ -48,7 +48,7 @@ export const TransferPanel: FC<TransferPanelProps> = ({ tripId, shareSlug }) => 
     const handleExport = () =>
         exportTrip.mutate(undefined, {
             onSuccess: (exported) => {
-                const blob = new Blob([JSON.stringify(exported, null, JSON_INDENT)], { type: JSON_MIME_TYPE })
+                const blob = new Blob([formatJson(exported)], { type: JSON_MIME_TYPE })
                 downloadBlob(blob, `trip-${shareSlug ?? tripId}.json`)
                 toast.success(t('exportSuccess'))
             },

@@ -5,6 +5,7 @@ import { type OwnResume, RESUME_TITLE_MAX_LENGTH, type ResumeType, resumeTypeSch
 import { type JsonIssue, readJson, toFieldIssues } from '@features/gumyo/json-editor/json-issue'
 import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { BYTES_PER_KILOBYTE } from '@shared/constants/file-size'
+import { formatJson } from '@shared/lib/format-json'
 
 export const resumeFormSchema = z.object({
     type: resumeTypeSchema,
@@ -20,7 +21,6 @@ export type ResumeBase = ResumeFormValues & { data: unknown; revision: string }
 
 type ResumeContentCheck = { data: unknown; isReadable: boolean; issues: readonly JsonIssue[]; droppedPaths: readonly string[] }
 
-const JSON_INDENT = 4
 const MAX_CONTENT_BYTES = 1900 * BYTES_PER_KILOBYTE
 const DATA_PREFIX_PATTERN = /^data(?=[.[]|$)\.?/
 
@@ -48,7 +48,7 @@ const listDroppedPaths = (value: unknown, kept: unknown, path = ''): string[] =>
 
 export const countTextBytes = (text: string) => new TextEncoder().encode(text).length
 
-export const formatResumeContent = (data: unknown) => JSON.stringify(data ?? null, null, JSON_INDENT)
+export const formatResumeContent = (data: unknown) => formatJson(data ?? null)
 
 /** Whether two contents hold the same values. The order of names and the spacing do not count. */
 export const isSameContent = (first: unknown, second: unknown) => hashKey([first]) === hashKey([second])

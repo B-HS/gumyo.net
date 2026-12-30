@@ -26,7 +26,7 @@ import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 import { ResumeFields } from '@widgets/gumyo/resume-editor/resume-fields.client'
 import {
@@ -38,6 +38,7 @@ import {
 } from '@widgets/gumyo/resume-editor/resume-form.schema'
 import { ResumeJsonPanel } from '@widgets/gumyo/resume-editor/resume-json-panel.client'
 import { SiteChangeDialog } from '@widgets/gumyo/resume-editor/site-change-dialog.client'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 type ResumeCreateProps = {
     listHref: string
@@ -148,12 +149,13 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
         if (!isLocked && isDirty && issues.length === 0) void handleSubmit(handleValidSubmit)()
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isCreating) return 'saving'
-        if (!isDirty) return 'clean'
-        if (issues.length > 0 || errors.title) return 'invalid'
-        return hasFailed ? 'failed' : 'dirty'
-    }
+    const status = getSaveStatus({
+        isSaving: isCreating,
+        isDirty,
+        isInvalid: issues.length > 0 || Boolean(errors.title),
+        problem: hasFailed ? 'failed' : null,
+        hasSaved: false,
+    })
 
     useKeyboardShortcut([
         {
@@ -171,7 +173,7 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
             title='새 이력서'
             saveBar={
                 <SaveBar
-                    status={getStatus()}
+                    status={status}
                     labels={SAVE_BAR_LABELS}
                     formId={formId}
                     hasShortcut

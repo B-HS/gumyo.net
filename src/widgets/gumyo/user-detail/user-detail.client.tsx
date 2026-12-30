@@ -11,10 +11,10 @@ import { type User, userListQuerySchema } from '@entities/gumyo/user/user.schema
 import { PageFrame } from '@features/app-shell/page-frame'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordHeader } from '@features/gumyo/record-detail/record-header'
+import { RecordPending } from '@features/gumyo/record-detail/record-pending'
 import { UserRoleBadges } from '@features/gumyo/user-role/user-role-badges'
 import { UserStatus } from '@features/gumyo/user-status/user-status'
 import { QuotaBar } from '@features/quota-bar/quota-bar'
-import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
 import { isMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { copyText } from '@shared/lib/copy-text'
@@ -23,8 +23,6 @@ import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BarLinkGroup } from '@shared/ui/bar-link-group'
 import type { FactTile } from '@shared/ui/fact-tiles'
 import { formatCount } from '@shared/ui/format-count'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Timestamp } from '@shared/ui/timestamp'
 import { UserAvatar } from '@shared/ui/user-avatar'
@@ -171,10 +169,7 @@ export const UserDetailScreen: FC<UserDetailScreenProps> = ({ userId, isSelf, ad
                     )}
                 </>
             ) : null}
-            {!detail && error ? (
-                <LoadError {...LOAD_ERROR_LABELS} variant='page' headingTag='h1' isRetrying={isFetching} onRetry={() => void refetch()} />
-            ) : null}
-            {!detail && !error ? <ListSkeleton label='불러오는 중' count={8} /> : null}
+            {detail ? null : <RecordPending error={error} headingTag='h1' isRetrying={isFetching} onRetry={refetch} />}
         </PageFrame>
     )
 }
