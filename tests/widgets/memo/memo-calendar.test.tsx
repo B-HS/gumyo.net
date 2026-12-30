@@ -12,6 +12,7 @@ import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { createMemoSchedule } from '@tests/support/fake-memo-notifications'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { waitForSearch } from '@tests/support/wait-for-search'
 
 const PATIENCE = { timeout: 10_000 }
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
@@ -243,7 +244,7 @@ describe('일정과 메모 잇기', () => {
         await press(await screen.findByRole('menuitem', { name: '일정, 메일, 파일 잇기' }))
         const dialog = await screen.findByRole('dialog', { name: '일정, 메일, 파일 잇기' }, PATIENCE)
         fireEvent.change(await within(dialog).findByRole('searchbox', { name: '일정 찾기' }, PATIENCE), { target: { value: '제주' } })
-        await waitUntilGone(() => within(dialog).queryAllByRole('button', { name: /주간 회의/ })[0] ?? null)
+        await waitForSearch(hub.calls, '/api/calendar/events/search', '제주')
         await press(await within(dialog).findByRole('button', { name: /제주/ }, PATIENCE))
         const connected = await screen.findByRole('region', { name: '이은 것' }, PATIENCE)
         expect(hub.calendar.listConnections()).toMatchObject([{ pageId: 'plan', uid: 'trip@hub', occurrenceDate: null }])

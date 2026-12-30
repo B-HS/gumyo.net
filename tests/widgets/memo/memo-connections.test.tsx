@@ -14,6 +14,7 @@ import { createMailboxMessage } from '@tests/support/mail/create-mailbox-data'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
+import { waitForSearch } from '@tests/support/wait-for-search'
 
 const PATIENCE = { timeout: 10_000 }
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
@@ -147,7 +148,7 @@ describe('다른 사이트의 것 잇기', () => {
         const dialog = await chooseItem('일정, 메일, 파일 잇기')
         await press(dialog.getByRole('radio', { name: '메일' }))
         fireEvent.change(await dialog.findByRole('searchbox', { name: '메일 찾기' }), { target: { value: '견적' } })
-        await waitFor(() => expect(dialog.queryByRole('button', { name: /초대장/ }) === null).toBe(true), PATIENCE)
+        await waitForSearch(hub.calls, '/api/mail/messages/search', '견적')
         await press(await dialog.findByRole('button', { name: /견적서/ }, PATIENCE))
         expect(await within(await findConnected()).findByRole('link', { name: /견적서/ }, PATIENCE)).toBeDefined()
         expect(hub.calendar.listLinks()).toMatchObject([{ pageId: 'plan', kind: 'mail', messageId: 12 }])
