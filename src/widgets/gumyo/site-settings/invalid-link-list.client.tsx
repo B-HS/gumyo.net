@@ -1,10 +1,10 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
 import { type FC, useId } from 'react'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
+import { Collapsible, CollapsibleContent } from '@sharpening/core/components/collapsible'
 import type { InvalidSiteLink } from '@entities/site-settings/site-link.schema'
 import { BarButton } from '@shared/ui/bar-button'
+import { CollapsibleBar } from '@shared/ui/collapsible-bar'
 import { CountText } from '@shared/ui/count-text'
 import { ListRow } from '@shared/ui/list-row'
 import { RowList } from '@shared/ui/row-list'
@@ -42,14 +42,13 @@ export const InvalidLinkList: FC<InvalidLinkListProps> = ({ links, linkDetailPat
     return (
         <Collapsible asChild open={open} onOpenChange={onOpenChange}>
             <section data-slot='invalid-link-list' aria-labelledby={titleId} className='flex shrink-0 flex-col border-b border-border bg-card'>
-                <h2 className='flex h-9'>
-                    <CollapsibleTrigger className='flex min-w-0 flex-1 items-center gap-2.5 px-3.5 text-start hover:bg-muted/45 focus-visible:-outline-offset-1'>
-                        <span id={titleId} className='truncate text-xs leading-normal font-semibold text-destructive'>
+                <h2>
+                    <CollapsibleBar>
+                        <span id={titleId} className='truncate text-destructive'>
                             {TITLE}
                         </span>
                         <CountText value={links.length} unit='개' />
-                        <ChevronDown aria-hidden='true' className='ms-auto size-3.5 shrink-0 text-muted-foreground' />
-                    </CollapsibleTrigger>
+                    </CollapsibleBar>
                 </h2>
                 <CollapsibleContent>
                     <p id={lockId} className='border-t border-border px-3.5 py-2 text-2xs leading-normal text-muted-foreground'>

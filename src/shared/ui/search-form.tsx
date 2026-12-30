@@ -1,12 +1,11 @@
 'use client'
 
 import { useEffect, useRef, type FC, type FormEvent } from 'react'
-import { Search } from 'lucide-react'
 import { Button } from '@sharpening/core/components/button'
-import { Input } from '@sharpening/core/components/input'
 import { cn } from '@sharpening/core/lib/cn'
 import { useSearchNavigation } from '@shared/hooks/use-search-navigation'
 import { createSearch } from '@shared/lib/search-params'
+import { BarSearchInput } from '@shared/ui/bar-search-input'
 
 export type SearchFormProps = {
     action: string
@@ -65,18 +64,13 @@ export const SearchForm: FC<SearchFormProps> = ({
                 value && keptName !== name ? <input key={keptName} type='hidden' name={keptName} value={value} /> : null,
             )}
             <label className='relative flex min-w-0 flex-1 items-stretch'>
-                <Search aria-hidden='true' className='pointer-events-none absolute inset-s-3.5 inset-y-0 my-auto size-3.5 text-muted-foreground' />
-                <Input
+                <BarSearchInput
                     ref={inputRef}
-                    type='search'
                     name={name}
-                    enterKeyHint='search'
-                    autoComplete='off'
                     aria-label={inputLabel}
                     placeholder={placeholder}
                     defaultValue={defaultValue}
                     maxLength={maxLength}
-                    className='h-full appearance-none rounded-none border-0 py-0 ps-9.5 pe-3.5 text-ellipsis focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-search-cancel-button]:hidden'
                 />
             </label>
             <Button type='submit' variant='ghost' size='bar-sm' className='min-w-20 border-s border-border'>

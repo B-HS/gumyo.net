@@ -1,12 +1,11 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
 import type { FC } from 'react'
-import { Button } from '@sharpening/core/components/button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
+import { Collapsible, CollapsibleContent } from '@sharpening/core/components/collapsible'
 import { Typography } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
 import type { TocItem } from '@features/markdown/toc.type'
+import { CollapsibleBar } from '@shared/ui/collapsible-bar'
 import { CountText } from '@shared/ui/count-text'
 
 export type PostTocCollapsibleProps = {
@@ -27,16 +26,13 @@ export const PostTocCollapsible: FC<PostTocCollapsibleProps> = ({ items, classNa
 
     return (
         <Collapsible data-slot='post-toc' className={cn('flex min-w-0 flex-col bg-card lg:not-pointer-coarse:hidden', className)}>
-            <CollapsibleTrigger asChild>
-                <Button type='button' variant='ghost' size='bar' className='h-9 w-full min-w-0 justify-start gap-2.5 px-3.5'>
-                    <Typography asChild variant='eyebrow' className='shrink-0 font-mono'>
-                        <span>CONTENTS</span>
-                    </Typography>
-                    <span className='text-xs leading-normal font-semibold text-foreground'>목차</span>
-                    <CountText value={items.length} />
-                    <ChevronDown aria-hidden='true' className='ms-auto size-3.5 shrink-0 text-muted-foreground' />
-                </Button>
-            </CollapsibleTrigger>
+            <CollapsibleBar>
+                <Typography asChild variant='eyebrow' className='shrink-0 font-mono'>
+                    <span>CONTENTS</span>
+                </Typography>
+                <span>목차</span>
+                <CountText value={items.length} />
+            </CollapsibleBar>
             <CollapsibleContent>
                 <nav aria-label='목차'>
                     <ol className='flex flex-col border-t border-border'>

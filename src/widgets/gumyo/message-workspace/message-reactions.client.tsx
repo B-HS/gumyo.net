@@ -1,9 +1,9 @@
 'use client'
 
-import { ChevronDown } from 'lucide-react'
 import { type FC, useId } from 'react'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@sharpening/core/components/collapsible'
+import { Collapsible, CollapsibleContent } from '@sharpening/core/components/collapsible'
 import type { AdminMessageDetail } from '@entities/blog-message/blog-message.schema'
+import { CollapsibleBar } from '@shared/ui/collapsible-bar'
 import { CountText } from '@shared/ui/count-text'
 import { formatCount } from '@shared/ui/format-count'
 import { ListRow } from '@shared/ui/list-row'
@@ -29,16 +29,13 @@ export const MessageReactions: FC<MessageReactionsProps> = ({ title, count, reac
     return (
         <Collapsible asChild>
             <section aria-labelledby={titleId} className='flex shrink-0 flex-col border-b border-border bg-card'>
-                <h2 className='flex h-9'>
-                    <CollapsibleTrigger
-                        disabled={isEmpty}
-                        className='flex min-w-0 flex-1 items-center gap-2.5 px-3.5 text-start enabled:hover:bg-muted/45 focus-visible:-outline-offset-1'>
-                        <span id={titleId} className='truncate text-xs leading-normal font-semibold text-foreground'>
+                <h2>
+                    <CollapsibleBar disabled={isEmpty}>
+                        <span id={titleId} className='truncate'>
                             {title}
                         </span>
                         <CountText value={count} unit='명' />
-                        {isEmpty ? null : <ChevronDown aria-hidden='true' className='ms-auto size-3.5 shrink-0 text-muted-foreground' />}
-                    </CollapsibleTrigger>
+                    </CollapsibleBar>
                 </h2>
                 <CollapsibleContent>
                     {count > reactions.length ? (

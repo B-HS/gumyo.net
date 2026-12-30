@@ -96,7 +96,7 @@ export const HexColorInput: FC<HexColorInputProps> = ({ id, value, label, picker
                 value={pickerColor ?? currentColor ?? DEFAULT_PICKER_COLOR}
                 aria-label={pickerLabel}
                 onInput={(event) => previewColor(event.currentTarget.value)}
-                className='size-8 shrink-0 cursor-pointer rounded-sm border border-input bg-transparent p-1 outline-none focus-visible:border-ring'
+                className='size-8 shrink-0 cursor-pointer rounded-[var(--sp-radius-control)] border border-input bg-transparent p-1 outline-none focus-visible:border-ring'
             />
             <Input
                 id={id}

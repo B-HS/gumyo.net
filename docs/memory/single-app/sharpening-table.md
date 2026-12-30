@@ -46,7 +46,8 @@
 | `src/shared/ui/bottom-bar.tsx` | 없음 | 없음 | 화면 아래 40px 막대와 구역 안 36px 막대에 맞는 컴포넌트가 없다 |
 | `src/shared/ui/save-bar.tsx` | `Marker` | `Marker`, `BottomBar`, `BarButton`, `ConfirmDialog`, `ShortcutKbd` | 저장 상태와 두 버튼을 묶은 막대가 없다. `role='status'` 는 바뀌는 문구를 읽도록 늘 있는 바깥 칸에 둔다 |
 | `src/shared/ui/filter-bar.tsx` | `ArticleFilter` | `BarStrip` | `ArticleFilter` 는 카테고리와 태그가 정해진 글 목록 전용이라 칸을 바꿀 수 없다 |
-| `src/shared/ui/search-form.tsx` | `InputGroup` | `Input`, `Button`(`bar-sm`) | `InputGroup` 은 네 변 테두리가 있어 막대를 채우는 칸이 되지 않는다. JavaScript 가 없을 때의 GET 제출과 다른 조건 유지를 더한다 |
+| `src/shared/ui/bar-search-input.tsx` | `InputGroup` | `Input` | `InputGroup` 은 네 변 테두리가 있다. 막대를 채우는 검색 칸의 돋보기, 여백, 초점을 한 곳에 둔다 |
+| `src/shared/ui/search-form.tsx` | `InputGroup` | `BarSearchInput`, `Button`(`bar-sm`) | `InputGroup` 은 네 변 테두리가 있어 막대를 채우는 칸이 되지 않는다. JavaScript 가 없을 때의 GET 제출과 다른 조건 유지를 더한다 |
 | `src/shared/ui/condition-bar.tsx` | `ArticleFilter` | `Badge`, `Button`, `Typography` | `ArticleFilter` 의 조건 줄은 따로 쓸 수 없고 링크로 뺄 수 없다 |
 | `src/shared/ui/page-nav.tsx` | `Paginator` | `Pagination`, `PaginationContent`, `PaginationItem`, `PaginationEllipsis`, `BottomBar`, `RatioText` | `Paginator` 는 링크 컴포넌트를 받지 않고, 갈 수 없는 쪽도 링크로 남고, 칸의 폭에 따라 번호를 숨기지 못한다 |
 | `src/shared/ui/page-nav-link.tsx` | `PaginationLink` | `PaginationItem`, `PaginationLink`, `LinkPending` | 링크와 버튼을 함께 받는다. flush 링크는 초점에서 시작 쪽 테두리 색과 바깥 표시가 겹쳐 안쪽 1px 한 줄로 바꾼다 |
@@ -119,6 +120,7 @@
 | --- | --- | --- | --- |
 | `src/shared/ui/busy-button.tsx` | `Button` | `Button`, `Spinner` | `Button` 에 처리 중 상태와 `aria-disabled` 모양이 없다. `disabled` 는 초점을 잃는다. 그림과 글자를 함께 그리므로 `asChild` 는 받지 않는다 |
 | `src/shared/ui/retry-button.tsx` | `Button` | `BusyButton` | 돌려받은 Promise 가 끝날 때까지 잠그는 버튼이 없다 |
+| `src/shared/ui/collapsible-bar.tsx` | `Collapsible` | `CollapsibleTrigger` | `CollapsibleTrigger` 에 모양이 없다. 접는 구역의 36px 머리글과 끝의 화살표를 한 곳에 둔다 |
 | `src/shared/ui/copy-button.tsx` | `CodeBlock` 의 복사 버튼 | `Button` | `CodeBlock` 의 복사 버튼은 코드 블록 안에서만 쓰고 따로 내보내지 않는다 |
 | `src/shared/ui/confirm-dialog.tsx` | `AlertDialog` | `AlertDialog`, `BusyButton` | 끝날 때까지 기다리는 규칙을 한 곳에 둔다. `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이라 쓰지 않는다 |
 | `src/shared/ui/unsaved-changes-guard.tsx` | 없음 | `ConfirmDialog` | 링크 이동을 가로채는 컴포넌트가 없다 |

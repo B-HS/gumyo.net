@@ -9,6 +9,7 @@ import type { CourseCatalogCourse } from '@entities/rbms/course/course.schema'
 import { CourseSourceNotice } from '@features/rbms/course/course-source-notice'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
+import { PageContent } from '@features/rbms/page-content/page-content'
 import { RowLink } from '@features/rbms/row-link/row-link'
 import { SectionFootnote } from '@features/rbms/section-footnote/section-footnote'
 import { getCoursePath } from '@shared/rbms/constants/route'
@@ -100,9 +101,5 @@ export const CourseCatalog: FC = () => {
         )
     }
 
-    return (
-        <div ref={contentRef} tabIndex={-1} className='flex min-w-0 grow flex-col outline-none'>
-            {renderContent()}
-        </div>
-    )
+    return <PageContent ref={contentRef}>{renderContent()}</PageContent>
 }
