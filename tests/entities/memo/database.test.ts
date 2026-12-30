@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { memoSourceSchema } from '@entities/memo/database/database.schema'
+import { cleanDefault } from '@entities/memo/database/default-value'
 import { arrangeProperties, listRows, listSources, listViews } from '@entities/memo/database/database-parts'
 import { addOptionDraft, createOptionDrafts, hasEarlierNamesake, listOptionSteps, moveOptionDraft } from '@entities/memo/database/option-draft'
 import { parseDay, parseNumber, parseValue } from '@entities/memo/database/parse-value'
@@ -143,5 +144,17 @@ describe('options while they are written', () => {
             { type: 'add', option: { name: '막힘', color: 'purple', group: 'todo' } },
         ])
         expect(hasEarlierNamesake([first, { ...second, name: '시작 전 ' }], 1)).toBe(true)
+    })
+})
+
+describe('기본값', () => {
+    test('아무 말도 하지 않는 기본값과 없어진 선택지는 버리고, 다른 설정은 그대로 둔다', () => {
+        const config = { prefix: 'A', default: { multi_select: ['todo', 'gone'] } }
+
+        expect(cleanDefault(config, 'multi_select', OPTIONS)).toEqual({ prefix: 'A', default: { multi_select: ['todo'] } })
+        expect(cleanDefault(config, 'multi_select', [])).toEqual({ prefix: 'A' })
+        expect(cleanDefault({ default: { text: ' ' } }, 'text', [])).toEqual({})
+        expect(cleanDefault({ default: { checkbox: false } }, 'checkbox', [])).toEqual({})
+        expect(cleanDefault({ default: { number: 0 } }, 'number', [])).toEqual({ default: { number: 0 } })
     })
 })
