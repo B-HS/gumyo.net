@@ -1,5 +1,7 @@
 import { z } from 'zod'
-import type { CalendarUse } from '@entities/memo/connection/connection.schema'
+import type { DriveAsset } from '@entities/drive/drive.type'
+import type { MailboxMessage } from '@entities/mailbox/mailbox.schema'
+import type { CalendarUse } from '@entities/memo/calendar/calendar-use'
 import { addDaysToDateOnly, countDaysBetweenDateOnly } from '@shared/lib/date-only'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
 
@@ -24,14 +26,33 @@ export type FakeGroup = { id: string; name: string; color: string; sortOrder: nu
 
 export type FakeConnection = { id: string; pageId: string; kind: string; uid: string; occurrenceDate: string | null; title: string }
 
+/** Something of another site that a memo is connected to, as the hub tells it. */
+export type FakeLink = { id: string; pageId: string; title: string; detail: unknown } & (
+    | { kind: 'mail'; messageId: number }
+    | { kind: 'article'; articleId: number }
+    | { kind: 'file'; assetId: number }
+    | { kind: 'post'; postId: number }
+)
+
 export type FakeCalendar = {
+    links: readonly FakeLink[]
+    mails: readonly MailboxMessage[]
+    files: readonly DriveAsset[]
     use: CalendarUse
     events: readonly FakeEvent[]
     groups: readonly FakeGroup[]
     connections: readonly FakeConnection[]
 }
 
-export const NO_CALENDAR: FakeCalendar = { use: { state: 'off', timeZone: 'Asia/Seoul' }, events: [], groups: [], connections: [] }
+export const NO_CALENDAR: FakeCalendar = {
+    use: { state: 'off', timeZone: 'Asia/Seoul' },
+    events: [],
+    groups: [],
+    connections: [],
+    links: [],
+    mails: [],
+    files: [],
+}
 
 const NO_CONTENT = 204
 const MADE_AT = '2026-12-30T00:00:00.000Z'
@@ -54,6 +75,10 @@ const changesSchema = z
 const targetSchema = z.object({ scope: z.enum(['one', 'following', 'all']).optional(), occurrenceDate: z.string().optional() })
 const connectionTargetSchema = z.object({ kind: z.literal('event'), uid: z.string(), occurrenceDate: z.string().nullable() })
 const newConnectionSchema = connectionTargetSchema.extend({ id: z.string() })
+const linkTargetSchema = z.discriminatedUnion('kind', [
+    z.object({ id: z.string(), kind: z.literal('mail'), messageId: z.number() }),
+    z.object({ id: z.string(), kind: z.literal('file'), assetId: z.number() }),
+])
 const querySchema = z.object({ targets: z.array(z.string()) })
 const clipSchema = z.object({
     page: z.object({ id: z.string(), title: z.string(), parentId: z.string().optional() }),
@@ -120,6 +145,40 @@ export const createFakeMemoCalendar = ({ calendar, getPageTitle, createPage }: F
         state.connections = [...state.connections, connection]
         return connection
     }
+
+    const link = (pageId: string, body: unknown): FakeLink | null => {
+        const target = linkTargetSchema.parse(body)
+        if (target.kind === 'mail') {
+            const mail = state.mails.find(({ id }) => id === target.messageId)
+            if (mail === undefined) return null
+            const detail = { accountId: mail.accountId, from: mail.fromAddress, snippet: mail.snippet, receivedAt: mail.receivedAt }
+            return { pageId, ...target, title: mail.subject ?? '', detail }
+        }
+        const file = state.files.find(({ id }) => id === target.assetId)
+        if (file === undefined) return null
+        const { mimeType, kind: type, sizeBytes, folderId, thumbnail } = file
+        return { pageId, ...target, title: file.originalName, detail: { mimeType, type, sizeBytes, folderId, thumbnail } }
+    }
+
+    const answerPage = (pageId: string, method: string, body: unknown) => {
+        if (method === 'GET')
+            return createDataResponse([
+                ...state.connections.filter((connection) => connection.pageId === pageId).map(describe),
+                ...state.links.filter((other) => other.pageId === pageId).map((other) => ({ ...other, createdAt: MADE_AT })),
+            ])
+        const event = newConnectionSchema.safeParse(body)
+        if (event.success) {
+            const made = connect(pageId, event.data)
+            return made === null ? createErrorResponse(404, 'CALENDAR_EVENT_NOT_FOUND', pageId) : createDataResponse(describe(made))
+        }
+        const made = link(pageId, body)
+        if (made === null) return createErrorResponse(404, 'NOT_FOUND', pageId)
+        state.links = [...state.links, made]
+        return createDataResponse(made)
+    }
+
+    const listFound = <Item>(items: readonly Item[]) =>
+        Response.json({ success: true, data: items, pagination: { page: 1, limit: 30, total: items.length, totalPages: 1 } })
 
     const change = (event: FakeEvent, body: unknown) => {
         const { scope, occurrenceDate } = targetSchema.parse(body)
@@ -190,14 +249,16 @@ export const createFakeMemoCalendar = ({ calendar, getPageTitle, createPage }: F
             )
         }
         if (pathname.startsWith('/api/memo/connections/')) {
-            state.connections = state.connections.filter(({ id }) => id !== pathname.split('/').at(-1))
+            const removedId = pathname.split('/').at(-1)
+            state.connections = state.connections.filter(({ id }) => id !== removedId)
+            state.links = state.links.filter(({ id }) => id !== removedId)
             return new Response(null, { status: NO_CONTENT })
         }
+        if (pathname === '/api/mail/messages/search')
+            return listFound(state.mails.filter(({ subject }) => (subject ?? '').includes(search.get('q') ?? '')))
+        if (pathname === '/api/drive/assets') return listFound(state.files.filter(({ originalName }) => originalName.includes(search.get('q') ?? '')))
         const pageId = /^\/api\/memo\/pages\/([^/]+)\/connections$/.exec(pathname)?.[1]
-        if (pageId === undefined) return null
-        if (method === 'GET') return createDataResponse(state.connections.filter((connection) => connection.pageId === pageId).map(describe))
-        const made = connect(pageId, newConnectionSchema.parse(body))
-        return made === null ? createErrorResponse(404, 'CALENDAR_EVENT_NOT_FOUND', pageId) : createDataResponse(describe(made))
+        return pageId === undefined ? null : answerPage(pageId, method, body)
     }
 
     return {
@@ -207,6 +268,10 @@ export const createFakeMemoCalendar = ({ calendar, getPageTitle, createPage }: F
         },
         listEvents: () => state.events,
         listConnections: () => state.connections,
+        listLinks: () => state.links,
+        setLinks: (links: readonly FakeLink[]) => {
+            state.links = links
+        },
         addEvent: (event: FakeEvent) => {
             state.events = [...state.events, event]
         },

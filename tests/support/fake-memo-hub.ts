@@ -92,6 +92,8 @@ type FakeMemoHubOptions = {
     invites?: readonly ReceivedInvite[]
     links?: Readonly<Record<string, FakeReceived>>
     calendar?: Partial<FakeCalendar>
+    /** Answers before the rest of the hub does. `null` leaves it to the rest. */
+    answer?: (call: { pathname: string; method: string; body: unknown }) => Response | null
 }
 
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
@@ -174,6 +176,7 @@ export const setUpFakeMemoHub = ({
     invites = [],
     links = {},
     calendar: firstCalendar = {},
+    answer: answerFirst,
 }: FakeMemoHubOptions) => {
     const sharing = createFakeMemoAccess({ received, access, invites, links })
     const talk = createFakeMemoComments(threads, { id: 'user-1', name: '김하늘', image: null })
@@ -667,6 +670,8 @@ export const setUpFakeMemoHub = ({
 
         const { pathname, searchParams } = new URL(path, window.location.origin)
         const listed = [...hub.pages.values()]
+        const given = answerFirst?.({ pathname, method, body }) ?? null
+        if (given !== null) return given
         const planned = calendar.answer(pathname, method, body, searchParams)
         if (planned !== null) return planned
         if (pathname === '/api/memo/bootstrap')

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
+import { sessionQueryOptions } from '@entities/auth/session.query'
 import type { DriveItem } from '@entities/drive/drive.type'
 import { type DrivePlace, selectFolderView, useStorageStore } from '@features/storage/store/storage-store'
 import * as downloadInFrameModule from '@shared/lib/download-in-frame'
@@ -32,12 +33,14 @@ const select = (...selectedItems: DriveItem[]) => useStorageStore.getState().upd
 const readSelected = () => selectFolderView(FOLDER_ID)(useStorageStore.getState()).selectedItems
 const listActions = () => screen.getAllByRole('menuitem').map(({ textContent }) => textContent)
 
-const openMenu = (item: DriveItem, place?: DrivePlace) => {
+const ADMIN = { id: 'u1', name: '김하늘', email: 'sky@example.com', image: null, role: 'admin' }
+
+const openMenu = (item: DriveItem, place?: DrivePlace, queryClient = new QueryClient()) => {
     render(
         <DriveItemMenu userId='u1' item={item} place={place}>
             <button type='button'>항목</button>
         </DriveItemMenu>,
-        { wrapper: createQueryWrapper(new QueryClient()) },
+        { wrapper: createQueryWrapper(queryClient) },
     )
     fireEvent.contextMenu(screen.getByRole('button', { name: '항목' }))
 }
@@ -69,6 +72,17 @@ describe('메뉴의 항목', () => {
         openMenu(image)
 
         expect(listActions()).toEqual(['다운로드', '이동', '삭제'])
+    })
+
+    test.each<[string, DriveItem, string[]]>([
+        ['파일은 보낸다', text, ['이름 변경', '다운로드', '이동', '메모로 보내기', '삭제']],
+        ['폴더는 보내지 않는다', folder, ['이름 변경', '이동', '삭제']],
+    ])('메모 앱을 쓰는 사람은 메모로 보낸다: %s', (_name, item, actions) => {
+        const queryClient = new QueryClient()
+        queryClient.setQueryData(sessionQueryOptions().queryKey, { user: ADMIN, permissions: {} })
+        openMenu(item, 'content', queryClient)
+
+        expect(listActions()).toEqual(actions)
     })
 })
 
