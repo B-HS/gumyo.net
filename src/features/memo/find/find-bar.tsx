@@ -8,6 +8,8 @@ import { type FC, type KeyboardEvent, useEffect, useEffectEvent, useState } from
 import { toast } from 'sonner'
 import { Input } from '@sharpening/core/components/input'
 import { findWords, readFound, replaceMatch, replaceMatches, stepMatch, stopFinding } from '@features/memo/find/find-matches'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 
@@ -29,12 +31,18 @@ export const FindBar: FC<FindBarProps> = ({ editor, onClose }) => {
     const [replacement, setReplacement] = useState<string | null>(null)
 
     const t = useTranslations('memo')
+    const { pages } = useMemoState()
+    const getName = usePageName()
     const { count, index, isEditable } = useEditorState({
         editor,
         selector: ({ editor: current }) => ({ ...readFound(current), isEditable: current.isEditable }),
     })
 
-    const look = (query: { words?: string; isCaseSensitive?: boolean }) => findWords(editor, { words, isCaseSensitive, ...query })
+    const getPageName = (pageId: string) => {
+        const page = pages.get(pageId)
+        return page === undefined ? null : getName(page)
+    }
+    const look = (query: { words?: string; isCaseSensitive?: boolean }) => findWords(editor, { words, isCaseSensitive, getPageName, ...query })
     const start = useEffectEvent(() => look({}))
 
     const close = () => {
