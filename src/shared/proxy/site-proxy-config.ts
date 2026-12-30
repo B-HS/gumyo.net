@@ -8,7 +8,7 @@ import { createLocaleRewriter, type LocaleStepResult } from '@shared/i18n/rewrit
 import { createLocaleRouting, routing } from '@shared/i18n/routing'
 import { getSiteLocales } from '@shared/lib/seo/localized-url'
 import { createCookieLocaleReader } from '@shared/proxy/locale-step'
-import { createContentSecurityPolicy } from '@shared/proxy/security-headers'
+import { CAPTURING_PERMISSIONS_POLICY, createContentSecurityPolicy } from '@shared/proxy/security-headers'
 import type { SessionStepConfig } from '@shared/proxy/session-step'
 import { EMBED_ORIGINS } from '@shared/constants/embed-origins'
 import { EXCHANGE_RATE_ORIGIN } from '@shared/constants/exchange-rate-origin'
@@ -156,7 +156,13 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             ),
             ...(MEMO_EMBED_PATH.test(pathname) ? { 'X-Frame-Options': null } : {}),
             ...SERVICE_WORKER_FILE_HEADERS[pathname],
-            ...(MEMO_APP_PATH.test(pathname) ? { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } : {}),
+            ...(MEMO_APP_PATH.test(pathname)
+                ? {
+                      'Cache-Control': 'private, no-store',
+                      'X-Robots-Tag': 'noindex, nofollow',
+                      'Permissions-Policy': CAPTURING_PERMISSIONS_POLICY,
+                  }
+                : {}),
         }),
     },
     'portfolio': {
