@@ -1,8 +1,7 @@
 import { removeStoredValue } from '@shared/hooks/use-stored-value'
+import { PWA_CACHE_PREFIX } from '@shared/mail/constants/pwa'
 
 export const RECENT_SEARCHES_STORAGE_KEY = 'mail-recent-searches'
-
-const PWA_CACHE_PREFIX = 'mail-pwa-'
 
 const clearPwaCaches = async () => {
     if (typeof caches === 'undefined') return
