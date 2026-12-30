@@ -1,7 +1,7 @@
 'use client'
 
 import { useQueryClient } from '@tanstack/react-query'
-import { type ComponentProps, type FC, useState } from 'react'
+import { type FC, useState } from 'react'
 import { deleteAnyResumeAction } from '@entities/gumyo/resume-document/resume-document.action'
 import type { AnyResumeSummary } from '@entities/gumyo/resume-document/resume-document.schema'
 import { RESUME_ERROR_CODE } from '@entities/japanese-resume/own-resume.schema'
@@ -10,11 +10,14 @@ import { isApiError, isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
-import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { ConfirmDialog, type ConfirmDialogProps } from '@shared/ui/confirm-dialog'
 
 type DeletableResume = Pick<AnyResumeSummary, 'id' | 'type' | 'title' | 'userEmail' | 'isShownOnSite'>
 
-type AdminResumeDeleteDialogProps = Pick<ComponentProps<typeof ConfirmDialog>, 'open' | 'onOpenChange' | 'onCloseAutoFocus'> & {
+type AdminResumeDeleteDialogProps = {
+    open: boolean
+    onOpenChange: (open: boolean) => void
+    onCloseAutoFocus?: ConfirmDialogProps['onCloseAutoFocus']
     /** `null` until a resume has been picked. It stays while the dialog closes, so the text does not change on the way out. */
     resume: DeletableResume | null
     onDeleted: () => void
