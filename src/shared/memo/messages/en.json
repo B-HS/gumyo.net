@@ -163,6 +163,8 @@
             "drawing": "Drawing",
             "scan": "Scan document",
             "recording": "Recording",
+            "meeting": "Meeting notes",
+            "aiBlock": "AI block",
             "file": "File",
             "heading1": "Heading",
             "heading2": "Subheading",
@@ -2715,6 +2717,7 @@
         "scanDiscardDescription": "The pages are not saved.",
         "scanContinue": "Keep scanning",
         "recording": "Recording",
+        "meeting": "Meeting notes",
         "recordPause": "Pause",
         "recordResume": "Resume",
         "recordFinish": "Done",
@@ -2735,6 +2738,7 @@
         "recordHearing": "What is said appears here.",
         "recordListenTitle": "Turn on transcription?",
         "recordListenDescription": "To turn speech into text, this browser sends the sound to the company that makes it, such as Google or Apple. Tell the others in the room as well. Nothing is sent when you only record.",
+        "meetingListenDescription": "Meeting notes need the speech as text. For that, this browser sends the sound to the company that makes it, such as Google or Apple. Tell the others in the room as well. Without it, only the sound is recorded.",
         "transcript": "Transcript",
         "transcriptEmpty": "There is no transcript. Turn on transcription while you record to get one.",
         "transcriptLoadFailed": "The transcript could not be loaded",
@@ -2744,6 +2748,7 @@
         "soundSummarize": "Summarize",
         "soundSummary": "Summary of the sound",
         "soundSummaryDescription": "The transcript goes to the AI that you chose.",
+        "minutesDescription": "The transcript and what this memo says go to the AI that you chose.",
         "soundSummaryInsert": "Insert below the sound",
         "aiWriteAgain": "Write again",
         "copy": {
@@ -2947,6 +2952,28 @@
                 "japanese": "Translate into Japanese",
                 "continue": "Continue writing"
             }
+        },
+        "aiBlock": {
+            "menu": "AI block menu",
+            "edit": "Edit the request",
+            "release": "Turn into text",
+            "placeholder": "For example: sum up this memo in three lines and list what is left to do"
+        },
+        "aiFill": {
+            "menu": "Fill with AI",
+            "title": "Fill in {name}",
+            "description": "The titles and properties of the rows go to the AI that you chose. You see the values before they go into the table.",
+            "instruction": "What should it write?",
+            "instructionHint": "Leave it empty to go by the name of the property.",
+            "placeholder": "For example: sum up the row in one line",
+            "emptyOnly": "Only empty cells",
+            "withText": "Send the text of the rows too",
+            "withTextHint": "Up to the first 4,000 characters of each row.",
+            "start": "{count, plural, one {Fill # row} other {Fill # rows}}",
+            "filling": "Filling in",
+            "nothing": "No values were found. Say in more detail what to write.",
+            "apply": "{count, plural, one {Insert # value} other {Insert # values}}",
+            "applied": "{count, plural, one {# value was} other {# values were}} filled in."
         }
     }
 }

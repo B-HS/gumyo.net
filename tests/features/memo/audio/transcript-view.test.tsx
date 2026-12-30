@@ -41,7 +41,7 @@ const start = async () => {
     const seek = mock()
     render(
         <QueryClientProvider client={new QueryClient()}>
-            <TranscriptView fileId='sound' name='회의' editor={editor} onSeek={seek} />
+            <TranscriptView fileId='sound' name='회의' editor={editor} isMeetingOver={false} onSeek={seek} />
         </QueryClientProvider>,
     )
     await screen.findByText('시작할게요')

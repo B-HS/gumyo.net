@@ -32,7 +32,8 @@ export const useAiAnswer = () => {
         setAnswer((current) => (current.status === 'writing' ? { ...current, status: current.text === '' ? 'idle' : 'done' } : current))
     }
 
-    const ask = async (choice: AiChoice, messages: AiChatMessage[]) => {
+    /** `onDone` gets the whole answer. */
+    const ask = async (choice: AiChoice, messages: AiChatMessage[], onDone?: (text: string) => void) => {
         controllerRef.current?.abort()
         const controller = new AbortController()
         controllerRef.current = controller
@@ -40,12 +41,18 @@ export const useAiAnswer = () => {
         const change = (update: (current: AiAnswer) => AiAnswer) => {
             if (!signal.aborted) setAnswer(update)
         }
+        const written = { text: '' }
+        const handleDelta = (text: string) => {
+            written.text += text
+            change((current) => ({ ...current, text: written.text }))
+        }
         setAnswer({ status: 'writing', text: '', error: null })
         try {
-            await askAi(choice, messages, { signal, onDelta: (text) => change((current) => ({ ...current, text: current.text + text })) })
-            change((current) =>
-                current.text.trim() === '' ? { status: 'failed', text: '', error: new ApiError('INVALID_RESPONSE') } : { ...current, status: 'done' },
-            )
+            await askAi(choice, messages, { signal, onDelta: handleDelta })
+            if (signal.aborted) return
+            if (written.text.trim() === '') throw new ApiError('INVALID_RESPONSE')
+            setAnswer({ status: 'done', text: written.text, error: null })
+            onDone?.(written.text)
         } catch (error) {
             change((current) => ({ ...current, status: 'failed', error }))
         }

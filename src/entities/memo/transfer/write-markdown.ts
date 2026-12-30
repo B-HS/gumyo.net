@@ -1,3 +1,4 @@
+import { readAiBlock } from '@entities/memo/body/ai-block'
 import { type BodyMark, type BodyNode, readTextAttribute, TEXT_NODE } from '@entities/memo/transfer/body-node'
 import { FILE_PATH } from '@shared/memo/constants/site'
 
@@ -272,8 +273,9 @@ export const writeMarkdown = (nodes: readonly BodyNode[], { getTitle = () => nul
                 return writeTagged(node)
             case 'tableOfContents':
             case 'breadcrumb':
-            case 'unsupported':
                 return ''
+            case 'unsupported':
+                return readAiBlock(node.attrs ?? {})?.answer.trim() ?? ''
             default:
                 return content.some(isInlineNode) ? writeInline(content) : writeBlocks(content)
         }
