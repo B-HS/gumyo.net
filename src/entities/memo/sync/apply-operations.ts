@@ -17,11 +17,13 @@ const leaveSource = ({ parentId }: MemoPage, nextParentId: string | null) => (pa
 const createPage = (
     { page: { parentId = null, position = createPositionAfter(null), filter = null, sourceId, values = {}, isTemplate = false, ...page } }: Create,
     changedAt: string,
+    userId: string | null,
     share: MemoPage['share'],
 ): MemoPage => ({
     ...page,
     parentId,
     position,
+    cover: null,
     filter,
     sourceId: sourceId ?? null,
     values: changeValues({}, values),
@@ -42,7 +44,10 @@ const createPage = (
     encryption: null,
     documentRevision: null,
     snippet: null,
+    digest: null,
     tags: [],
+    createdBy: userId,
+    updatedBy: userId,
     seq: 0,
     createdAt: changedAt,
     updatedAt: changedAt,
@@ -84,11 +89,16 @@ const listCreated = (pages: MemoPageMap, sources: MemoSourceMap, page: MemoPage)
     return changeRelations(new Map([...pages, [page.id, { ...page, values }]]), sources, page, Object.fromEntries(related))
 }
 
-const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperation, sources: MemoSourceMap): readonly MemoPage[] => {
+const listChanged = (
+    pages: MemoPageMap,
+    { operation, changedAt }: QueuedOperation,
+    sources: MemoSourceMap,
+    userId: string | null,
+): readonly MemoPage[] => {
     if (operation.type === 'page.create') {
         if (pages.has(operation.page.id)) return []
         const parent = operation.page.parentId == null ? undefined : pages.get(operation.page.parentId)
-        const page = createPage(operation, changedAt, parent?.share ?? null)
+        const page = createPage(operation, changedAt, userId, parent?.share ?? null)
         if (!isGone(pages, page.parentId)) return listCreated(pages, sources, page)
         const parentId = findNotesFolder(pages)?.id ?? null
         return [{ ...page, parentId, share: null, position: createLastPosition(pages, parentId) }]
@@ -101,10 +111,10 @@ const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperati
     switch (operation.type) {
         case 'page.update': {
             const isRenamed = operation.changes.title !== undefined && operation.changes.title !== page.title
-            return [{ ...page, ...operation.changes, updatedAt: isRenamed ? changedAt : page.updatedAt }]
+            return [{ ...page, ...operation.changes, ...(isRenamed ? { updatedAt: changedAt, updatedBy: userId } : {}) }]
         }
         case 'value.set':
-            return [{ ...page, values: changeValues(page.values, operation.values) }]
+            return [{ ...page, values: changeValues(page.values, operation.values), updatedAt: changedAt, updatedBy: userId }]
         case 'relation.change':
             return changeRelations(pages, sources, page, operation.values)
         case 'page.move':
@@ -124,10 +134,15 @@ const listChanged = (pages: MemoPageMap, { operation, changedAt }: QueuedOperati
     }
 }
 
-/** Shows what the pages look like once the hub has carried out the waiting changes. It follows the rules of the hub, whose answer replaces the guess. */
-export const applyOperations = (pages: MemoPageMap, queue: readonly QueuedOperation[], sources: MemoSourceMap = new Map()): MemoPageMap =>
+/** Shows what the pages look like once the hub has carried out the waiting changes of a user. It follows the rules of the hub, whose answer replaces the guess. */
+export const applyOperations = (
+    pages: MemoPageMap,
+    queue: readonly QueuedOperation[],
+    sources: MemoSourceMap = new Map(),
+    userId: string | null = null,
+): MemoPageMap =>
     queue.reduce<MemoPageMap>((current, queued) => {
-        const changed = listChanged(current, queued, sources)
+        const changed = listChanged(current, queued, sources, userId)
         return changed.length === 0 ? current : new Map([...current, ...changed.map((page) => [page.id, page] as const)])
     }, pages)
 

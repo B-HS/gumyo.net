@@ -52,6 +52,18 @@ export const findGrouping = (source: MemoSource, view: MemoView): ViewGrouping |
 /** How the rows of a group are put into groups once more. */
 export const findSubgrouping = (source: MemoSource, { config }: MemoView) => readGrouping(listProperties(source), config.subgroup)
 
+/** The rows of a board one below the other as well. `null` when the view does not ask for it, or asks for the same as its columns. */
+export const listLanes = (
+    source: MemoSource,
+    view: MemoView,
+    rows: readonly MemoPage[],
+    calendar: RowContext['calendar'],
+): { view: ViewGrouping; groups: readonly RowGroup[] } | null => {
+    const found = findSubgrouping(source, view)
+    if (found === null || found.property.id === findGrouping(source, view)?.property.id) return null
+    return { view: found, groups: groupRows(rows, found.grouping, found.property, calendar) }
+}
+
 export type ViewRows = { rows: readonly MemoPage[]; groups: readonly RowGroup[] | null }
 
 /**

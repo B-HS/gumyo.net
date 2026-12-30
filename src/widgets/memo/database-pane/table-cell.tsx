@@ -35,6 +35,8 @@ type TableCellProps = {
     isLocked: boolean
     isReadOnly: boolean
     isFrozen: boolean
+    /** Shows everything on several lines instead of the beginning on one. */
+    isWrapped: boolean
     /** Where the row stands among the ones that it is a part of. `null` in a table without parts, and in the cells after the title. */
     branch: { depth: number; isOpen: boolean | null; onToggle: () => void } | null
     color: OptionColor | null
@@ -75,6 +77,7 @@ export const TableCell: FC<TableCellProps> = ({
     isLocked,
     isReadOnly,
     isFrozen,
+    isWrapped,
     branch,
     color,
     hasFillHandle,
@@ -116,6 +119,7 @@ export const TableCell: FC<TableCellProps> = ({
                 'group/cell relative h-9 border-e border-b border-border bg-background px-2.5 align-middle outline-none last:border-e-0 focus-visible:outline-none',
                 color !== null && ROW_COLOR_CLASS[color],
                 isFrozen && 'md:sticky md:start-9 md:z-10',
+                isWrapped && 'py-2',
                 isChosen && 'bg-[color-mix(in_oklab,var(--sp-foreground)_6%,var(--sp-background))]',
                 isActive && 'z-10 shadow-[inset_0_0_0_1px_var(--sp-foreground)] md:data-[frozen=true]:z-20',
             )}
@@ -130,14 +134,15 @@ export const TableCell: FC<TableCellProps> = ({
                         draggable={false}
                         tabIndex={-1}
                         className={cn(
-                            'relative min-w-0 truncate leading-normal font-medium underline-offset-2 outline-none hover:underline',
+                            'relative min-w-0 leading-normal font-medium underline-offset-2 outline-none hover:underline',
+                            isWrapped ? 'wrap-anywhere' : 'truncate',
                             page.title === '' && 'text-muted-foreground',
                             COARSE_POINTER_TOUCH_TARGET,
                         )}>
                         {getName(page)}
                     </MemoLink>
                 ) : null}
-                {isTitle || property.type === 'button' ? null : <ValueView property={property} value={value} />}
+                {isTitle || property.type === 'button' ? null : <ValueView property={property} value={value} isWrapped={isWrapped} />}
                 {property.type === 'button' ? <RowButton page={page} property={property} isDisabled={isReadOnly} tabIndex={-1} /> : null}
                 {isTitle ? (
                     <PanelRight aria-hidden='true' className='ms-auto hidden size-3.5 shrink-0 text-muted-foreground group-hover/cell:block' />

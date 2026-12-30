@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarX2, Columns3, ListFilter } from 'lucide-react'
+import { ArrowDown, ArrowUp, CalendarX2, Columns3, ListFilter } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { type FC, Fragment, type ReactNode, useState } from 'react'
@@ -14,15 +14,17 @@ import { createBlockerReader } from '@entities/memo/database/row-dependencies'
 import { canMoveBars, findDateSource } from '@entities/memo/database/row-bars'
 import type { RowGroup } from '@entities/memo/database/row-group'
 import { isWritten } from '@entities/memo/database/row-value'
-import { createRowLines, findParentProperty } from '@entities/memo/database/row-tree'
+import { createRowLines, findParentProperty, readParentId } from '@entities/memo/database/row-tree'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
-import { createColorFinder, getSorts, type ViewGrouping, type ViewRows } from '@entities/memo/database/view-rows'
+import { createColorFinder, getSorts, listLanes, type ViewGrouping, type ViewRows } from '@entities/memo/database/view-rows'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { useFoldedRows } from '@features/memo/database-view/use-folded-rows'
 import { useGroupName } from '@features/memo/database-view/use-group-name'
 import { useViewChoice } from '@features/memo/database-view/use-view-choice'
+import { createRowSteps } from '@entities/memo/database/card-move'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
+import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { EmptyState } from '@shared/ui/empty-state'
 import { DatabaseBoard } from '@widgets/memo/database-pane/database-board.client'
 import { DatabaseCalendar } from '@widgets/memo/database-pane/database-calendar.client'
@@ -32,6 +34,7 @@ import { DatabaseList } from '@widgets/memo/database-pane/database-list'
 import { DatabaseTable } from '@widgets/memo/database-pane/database-table.client'
 import { GroupHead } from '@widgets/memo/database-pane/group-head'
 import { MoreRowsButton } from '@widgets/memo/database-pane/more-rows-button'
+import { RowDragArea } from '@widgets/memo/database-pane/row-drag-area.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type ViewContentProps = {
@@ -71,6 +74,8 @@ const ROWS_STEP = 100
 /** The rows of a feed are long. */
 const FEED_STEP = 20
 const EVERYTHING = 'everything'
+/** Where rows can be put into another order, besides boards. */
+const MOVED_TYPES: readonly MemoView['type'][] = ['table', 'list', 'gallery']
 
 /** The rows of a view in the way that it wants them: as a table, a board, a list or cards. */
 export const ViewContent: FC<ViewContentProps> = ({
@@ -98,6 +103,7 @@ export const ViewContent: FC<ViewContentProps> = ({
     const [folded, setFolded] = useState<readonly MemoGroupKey[]>([])
     const [limits, setLimits] = useState<ReadonlyMap<MemoGroupKey, number>>(new Map())
 
+    const store = useMemoStore()
     const t = useTranslations('memo')
     const getGroupName = useGroupName()
     const { changeSorts } = useViewChoice()
@@ -127,26 +133,69 @@ export const ViewContent: FC<ViewContentProps> = ({
     const getGroupAction = (property: MemoProperty) =>
         canGroup(property) ? () => changeViewConfig(view, { group: { propertyId: property.id, by: 'value', direction: 'asc' } }) : undefined
 
+    const isSorted = getSorts(view).length > 0
+    const isFixed = isReadOnly || isSorted || !MOVED_TYPES.includes(view.type)
+
+    /** The parts of one row stay together, so they only change places among themselves. */
+    const listNeighbors = (rows: readonly MemoPage[], rowId: string) => {
+        const row = rows.find(({ id }) => id === rowId)
+        if (parentProperty === null || row === undefined || view.type === 'gallery') return rows
+        const findParent = (page: MemoPage) => {
+            const parentId = readParentId(page, parentProperty)
+            return rows.some(({ id }) => id === parentId) ? parentId : null
+        }
+        const parentId = findParent(row)
+        return rows.filter((other) => findParent(other) === parentId)
+    }
+
+    /** The same as dragging, for those who do not drag. */
+    const listActionsAmong = (rows: readonly MemoPage[]) => (row: MemoPage) => {
+        const actions = listRowActions(row)
+        if (isFixed) return actions
+        const neighbors = listNeighbors(rows, row.id)
+        const index = neighbors.findIndex(({ id }) => id === row.id)
+        const createMove = (key: 'up' | 'down', other: MemoPage | undefined): readonly MemoAction[] =>
+            other === undefined
+                ? []
+                : [
+                      {
+                          key,
+                          label: t(key === 'up' ? 'database.rowUp' : 'database.rowDown'),
+                          icon: key === 'up' ? <ArrowUp /> : <ArrowDown />,
+                          onSelect: () => store.change(...createRowSteps(source, neighbors, row.id, other.id)),
+                      },
+                  ]
+        return [...actions.slice(0, 1), ...createMove('up', neighbors[index - 1]), ...createMove('down', neighbors[index + 1]), ...actions.slice(1)]
+    }
+
     const renderCards = (rows: readonly MemoPage[], name: string, key: MemoGroupKey) => {
         const isFeed = view.type === 'feed'
         const isGallery = view.type === 'gallery'
         const step = isFeed ? FEED_STEP : ROWS_STEP
         const limit = limits.get(key) ?? step
         const lines = createRowLines(rows, isGallery || isFeed ? null : parentProperty, foldedIds)
-        const parts = { label: name, properties, openedRowId, getRowHref, listRowActions, findColor }
+        const parts = {
+            label: name,
+            properties,
+            openedRowId,
+            isReadOnly,
+            getRowHref,
+            listRowActions: listActionsAmong(rows),
+            findColor,
+        }
         return (
             <>
-                {isGallery ? <DatabaseGallery {...parts} rows={rows.slice(0, limit)} card={view.config.card} /> : null}
+                {isGallery ? <DatabaseGallery {...parts} isFixed={isFixed} rows={rows.slice(0, limit)} card={view.config.card} /> : null}
                 {isFeed ? <DatabaseFeed {...parts} rows={rows.slice(0, limit)} /> : null}
                 {isGallery || isFeed ? null : (
-                    <DatabaseList {...parts} lines={lines.slice(0, limit)} isTree={parentProperty !== null} onRowToggle={toggle} />
+                    <DatabaseList {...parts} isFixed={isFixed} lines={lines.slice(0, limit)} isTree={parentProperty !== null} onRowToggle={toggle} />
                 )}
                 <MoreRowsButton count={lines.length - limit} onPress={() => setLimits(new Map([...limits, [key, limit + step]]))} />
             </>
         )
     }
 
-    const renderRows = (rows: readonly MemoPage[], name: string, key: MemoGroupKey, values: MemoValueChanges = {}): ReactNode => {
+    const renderLines = (rows: readonly MemoPage[], name: string, key: MemoGroupKey, values: MemoValueChanges = {}): ReactNode => {
         if (!isTable) return renderCards(rows, name, key)
         return (
             <DatabaseTable
@@ -158,10 +207,11 @@ export const ViewContent: FC<ViewContentProps> = ({
                 isTree={parentProperty !== null}
                 isLocked={isLocked}
                 isReadOnly={isReadOnly}
+                isFixed={isFixed}
                 openedRowId={openedRowId}
                 chosenRowIds={chosenRowIds}
                 getRowHref={getRowHref}
-                listRowActions={listRowActions}
+                listRowActions={listActionsAmong(rows)}
                 findColor={findColor}
                 onRowCreate={(own, title) => onRowCreate({ ...values, ...own }, title)}
                 onRowStart={hasDefaultTemplate ? () => onRowStart(values) : null}
@@ -175,6 +225,12 @@ export const ViewContent: FC<ViewContentProps> = ({
             />
         )
     }
+
+    const renderRows = (rows: readonly MemoPage[], name: string, key: MemoGroupKey, values?: MemoValueChanges) => (
+        <RowDragArea source={source} rows={rows} listNeighbors={(rowId) => listNeighbors(rows, rowId)}>
+            {renderLines(rows, name, key, values)}
+        </RowDragArea>
+    )
 
     const renderGroupHead = ({ key, rows }: RowGroup) => {
         const isOpen = !folded.includes(key)
@@ -232,15 +288,16 @@ export const ViewContent: FC<ViewContentProps> = ({
                     view={view}
                     grouping={grouping}
                     groups={shown.groups}
+                    lanes={listLanes(source, view, shown.rows, context.calendar)}
                     properties={properties}
-                    isSorted={getSorts(view).length > 0}
+                    isSorted={isSorted}
                     isLocked={isLocked}
                     isReadOnly={isReadOnly}
                     openedRowId={openedRowId}
                     getRowHref={getRowHref}
                     listRowActions={listRowActions}
                     findColor={findColor}
-                    onRowCreate={(key) => onRowStart(createValues(key))}
+                    onRowCreate={(key, laneValues) => onRowStart({ ...createValues(key), ...laneValues })}
                 />
             )
         }

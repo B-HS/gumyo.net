@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { MemoGrouping, MemoRowFilter, MemoRowSort } from '@entities/memo/database/database.schema'
-import { createCardSteps } from '@entities/memo/database/card-move'
+import { createCardSteps, createRowSteps } from '@entities/memo/database/card-move'
 import { calculateRows } from '@entities/memo/database/row-calculation'
 import { createRowTest, type RowContext } from '@entities/memo/database/row-filter'
 import { createGroupValue, groupRows } from '@entities/memo/database/row-group'
@@ -301,5 +301,30 @@ describe('a card that is moved', () => {
         expect(createCardSteps(source, view, { page: a, from: 'done', to: 'done', rows: [a], before: null }, false)).toEqual([])
         const letters = { grouping: { propertyId: 'title', by: 'letter', direction: 'asc' } as const, property: TITLE }
         expect(createCardSteps(source, letters, { page: a, from: 'A', to: 'B', rows: [b], before: null }, false)).toEqual([])
+    })
+
+    test('gets the values of a column and of a lane at once, or none of them', () => {
+        const lane = { view: { grouping: { propertyId: 'tags', by: 'value', direction: 'asc' } as const, property: TAGS }, from: 'food', to: null }
+        expect(createCardSteps(source, view, { page: a, from: 'done', to: 'todo', rows: [], before: null }, true, lane)).toEqual([
+            { type: 'value.set', pageId: 'a', values: { status: { status: 'todo' }, tags: { multi_select: ['move'] } } },
+        ])
+        const letters = { view: { grouping: { propertyId: 'title', by: 'letter', direction: 'asc' } as const, property: TITLE }, from: 'A', to: 'B' }
+        expect(createCardSteps(source, view, { page: a, from: 'done', to: 'todo', rows: [], before: null }, true, letters)).toEqual([])
+    })
+
+    test('a row takes the place of the one that it is put on, whichever side it comes from', () => {
+        const move = (rowId: string, overId: string) => {
+            const [step] = createRowSteps(source, [a, b, c, d], rowId, overId)
+            const position = step?.type === 'page.move' ? step.position : ''
+            return [a, b, c, d]
+                .map((page) => (page.id === rowId ? { ...page, position } : page))
+                .toSorted((left, right) => (left.position < right.position ? -1 : 1))
+                .map(({ id }) => id)
+        }
+        expect(move('a', 'c')).toEqual(['b', 'c', 'a', 'd'])
+        expect(move('d', 'b')).toEqual(['a', 'd', 'b', 'c'])
+        expect(move('a', 'd')).toEqual(['b', 'c', 'd', 'a'])
+        expect(createRowSteps(source, [a, b], 'a', 'a')).toEqual([])
+        expect(createRowSteps(source, [a, b], 'a', 'gone')).toEqual([])
     })
 })

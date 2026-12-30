@@ -6,6 +6,7 @@ import type { MemoProperty, OptionColor } from '@entities/memo/database/database
 import type { RowLine } from '@entities/memo/database/row-tree'
 import { readRowValue } from '@entities/memo/database/row-value'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { RowButton } from '@features/memo/automation/row-button'
 import { ValueView } from '@features/memo/database/value-view'
 import { BranchToggle } from '@features/memo/database-view/branch-toggle'
 import { ROW_COLOR_CLASS } from '@features/memo/database-view/row-color.constant'
@@ -13,6 +14,7 @@ import { ActionContextMenu } from '@features/memo/memo-action/action-context-men
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { DragRow } from '@widgets/memo/database-pane/drag-row'
 
 type DatabaseListProps = {
     label: string
@@ -22,6 +24,9 @@ type DatabaseListProps = {
     /** What stands at the end of a line. Narrow screens show it below the title. */
     properties: readonly MemoProperty[]
     openedRowId: string | null
+    isReadOnly: boolean
+    /** Nobody changes the order of the rows. */
+    isFixed: boolean
     getRowHref: (rowId: string) => string
     listRowActions: (row: MemoPage) => readonly MemoAction[]
     findColor: (row: MemoPage) => OptionColor | null
@@ -38,12 +43,16 @@ export const DatabaseList: FC<DatabaseListProps> = ({
     isTree,
     properties,
     openedRowId,
+    isReadOnly,
+    isFixed,
     getRowHref,
     listRowActions,
     findColor,
     onRowToggle,
 }) => {
     const getName = usePageName()
+
+    const buttons = properties.filter(({ type }) => type === 'button')
 
     const renderValues = (page: MemoPage) =>
         properties.flatMap((property) => {
@@ -59,12 +68,12 @@ export const DatabaseList: FC<DatabaseListProps> = ({
 
     return (
         <ul aria-label={label} className='flex shrink-0 flex-col'>
-            {lines.map(({ page, depth, isOpen }) => {
+            {lines.map(({ page, depth, isOpen }, index) => {
                 const color = findColor(page)
                 const isOpened = page.id === openedRowId
                 return (
                     <ActionContextMenu key={page.id} actions={listRowActions(page)}>
-                        <li className='flex border-b border-border'>
+                        <DragRow rowId={page.id} index={index} isFixed={isFixed} className='flex border-b border-border'>
                             {isTree ? (
                                 <span style={{ paddingInlineStart: EDGE_PX + depth * DEPTH_STEP_PX }} className='flex h-10 shrink-0 items-center'>
                                     <BranchToggle isOpen={isOpen} name={getName(page)} onToggle={() => onRowToggle(page.id)} />
@@ -91,7 +100,14 @@ export const DatabaseList: FC<DatabaseListProps> = ({
                                     {renderValues(page)}
                                 </span>
                             </MemoLink>
-                        </li>
+                            {buttons.length === 0 ? null : (
+                                <span className='flex max-w-2/5 shrink-0 flex-wrap items-center gap-1 px-2 py-1.5 md:pe-5'>
+                                    {buttons.map((property) => (
+                                        <RowButton key={property.id} page={page} property={property} isDisabled={isReadOnly} />
+                                    ))}
+                                </span>
+                            )}
+                        </DragRow>
                     </ActionContextMenu>
                 )
             })}
