@@ -1503,6 +1503,7 @@
             "minutes": "Again in 10 minutes",
             "hour": "Again in 1 hour",
             "morning": "Again tomorrow at 9 AM"
+            "webhook": "Turned off, because it could not be reached. Check its address.",
         },
         "scheduleTemplate": "Makes a row from a template",
         "pushApp": "Memo",
@@ -1528,6 +1529,7 @@
         "pushStatus": {
             "on": "Reminders and news arrive while Memo is closed.",
             "off": "Your browser will ask whether to allow it.",
+            "webhook": "Webhook turned off",
             "denied": "Notifications of this site are blocked in the settings of the browser. Allow them there first.",
             "unsupported": "This browser cannot receive them. On iPhone and iPad, add Memo to the Home Screen and turn them on there."
         },

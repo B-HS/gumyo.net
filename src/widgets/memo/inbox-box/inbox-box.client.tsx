@@ -16,6 +16,7 @@ import {
     SmilePlus,
     UserPlus,
     UserRoundCheck,
+    Webhook,
     Zap,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -35,7 +36,7 @@ import { useNotificationCommands } from '@features/memo/notification/use-notific
 import { useNotificationText } from '@features/memo/notification/use-notification-text'
 import { getSnoozeEnd, SNOOZE_CHOICES } from '@features/memo/reminder/snooze-choices'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
-import { createListHref, createPageHref, createSettingsHref, createThreadHref } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, createSettingsHref, createThreadHref, createWebhookHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
@@ -76,6 +77,7 @@ const KIND_ICONS: Readonly<Record<NotificationKind, LucideIcon>> = {
     assigned: UserRoundCheck,
     automation: Zap,
 }
+    webhook: Webhook,
 
 /** What the user was told of and what is still to ring. It fills a column of a height that is given. */
 export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose }) => {
@@ -150,6 +152,7 @@ export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose 
             items={actions}
         />
     )
+        if (kind === 'webhook') return data.webhookId == null ? createSettingsHref('webhooks') : createWebhookHref(data.webhookId)
 
     /** An invite waits in the list of what is shared. */
     const getHref = ({ kind, pageId, data }: MemoNotification) => {
