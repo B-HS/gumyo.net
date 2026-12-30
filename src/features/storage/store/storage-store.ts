@@ -21,6 +21,7 @@ export type StorageDialog = { place?: DrivePlace } & (
     | { kind: 'move'; items: readonly DriveItem[] }
     | { kind: 'delete'; items: readonly DriveItem[] }
     | { kind: 'preview'; asset: DriveAsset }
+    | { kind: 'memo'; asset: DriveAsset }
 )
 
 type FolderView = { page: number; selectedItems: readonly DriveItem[]; detailItem: DriveItem | null }

@@ -1,4 +1,4 @@
-import type { CalendarUse } from '@entities/memo/connection/connection.schema'
+import type { CalendarUse } from '@entities/memo/calendar/calendar-use'
 import type { CalendarGroup, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 
 /** The events of some days, as the hub had them. */

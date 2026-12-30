@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { connectionApi } from '@entities/memo/connection/connection.api'
+import { readCalendarUse } from '@entities/memo/calendar/calendar-use'
 import { useMemoSettings } from '@features/memo/memo-store/use-memo-settings'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { MEMO_QUERY_KEY } from '@shared/memo/query/query-key'
@@ -18,7 +18,7 @@ export const useCalendarUse = () => {
         queryKey: MEMO_QUERY_KEY.CALENDAR_USE,
         queryFn: async ({ signal }) => {
             try {
-                const use = await connectionApi.readCalendarUse(signal)
+                const use = await readCalendarUse(signal)
                 await calendar.update((kept) => ({ ...kept, use }))
                 return use
             } catch (error) {

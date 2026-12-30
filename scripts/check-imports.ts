@@ -37,6 +37,7 @@ const SITES_WITH_REQUEST_MESSAGES: readonly SiteId[] = ['iidx-rank', 'mail', 'po
 const SHARED_DATA_FOLDERS: Partial<Record<SiteId, string>> = {
     calendar: 'src/entities/hub-calendar',
     mail: 'src/entities/mailbox',
+    memo: 'src/entities/hub-memo',
     resume: 'src/entities/web-resume',
     rirekisyo: 'src/entities/japanese-resume',
     storage: 'src/entities/drive',

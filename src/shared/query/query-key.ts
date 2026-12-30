@@ -6,6 +6,8 @@ const createDriveAssetKey = (userId: string) => [...createDriveKey(userId), 'ass
 
 const JAPANESE_RESUME_KEY = ['viewer', 'japanese-resume'] as const
 
+const HUB_MEMO_CONNECTION_KEY = ['viewer', 'memo', 'connections'] as const
+
 const MAILBOX_FOLDER_KEY = ['mailbox', 'folders'] as const
 const MAILBOX_MESSAGE_KEY = ['mailbox', 'messages'] as const
 
@@ -49,6 +51,13 @@ export const QUERY_KEY = {
         ASSET_DETAIL: (userId: string, assetId: number) => [...createDriveAssetKey(userId), 'detail', assetId] as const,
         QUOTA: (userId: string) => [...createDriveKey(userId), 'quota'] as const,
         KIND_USAGE: (userId: string) => [...createDriveKey(userId), 'kind-usage'] as const,
+    },
+    HUB_MEMO: {
+        /** What pages are connected to, and which pages something is connected to. */
+        CONNECTIONS: HUB_MEMO_CONNECTION_KEY,
+        CONNECTIONS_OF: (pageId: string) => [...HUB_MEMO_CONNECTION_KEY, 'page', pageId] as const,
+        CONNECTED_PAGES: (kind: string, targets: readonly string[]) => [...HUB_MEMO_CONNECTION_KEY, kind, targets] as const,
+        FOUND: (words: string) => ['viewer', 'memo', 'found', words] as const,
     },
     JAPANESE_RESUME: {
         ALL: JAPANESE_RESUME_KEY,

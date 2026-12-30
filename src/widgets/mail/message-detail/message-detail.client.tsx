@@ -19,6 +19,7 @@ import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { ScrollThumb } from '@shared/mail/ui/scroll-thumb'
 import { ThreadMessage } from '@widgets/mail/message-detail/thread-message.client'
 import { useMessageActions } from '@widgets/mail/message-detail/use-message-actions'
+import { useSendToMemo } from '@widgets/mail/message-detail/use-send-to-memo'
 
 export type ReplyTarget = {
     messageId: number
@@ -72,6 +73,7 @@ export const MessageDetail: FC<MessageDetailProps> = ({
     const starMessages = useStarMessages()
     const unstarMessages = useUnstarMessages()
     const messageActions = useMessageActions(message)
+    const { onSendToMemo, memoDialog } = useSendToMemo(message)
 
     const threadId = threadMessages.length >= MIN_THREAD_LENGTH ? message?.threadId : undefined
     const sortedMessages = threadId ? threadMessages.toSorted((a, b) => getTime(a) - getTime(b)) : []
@@ -218,6 +220,7 @@ export const MessageDetail: FC<MessageDetailProps> = ({
                     htmlContent={message.bodyHtml}
                     fetchAttachment={fetchMailboxAttachment}
                 />
+                {memoDialog}
             </>,
         ),
         {
@@ -228,6 +231,7 @@ export const MessageDetail: FC<MessageDetailProps> = ({
                     onForward={() => onForward(message.id)}
                     onDelete={() => handleDelete(message.id)}
                     onStar={() => handleStar(message.id, message.isStarred)}
+                    onSendToMemo={onSendToMemo}
                     {...messageActions}
                 />
             ),

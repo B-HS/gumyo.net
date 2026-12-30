@@ -4,8 +4,8 @@ import { CalendarX2, Ellipsis, Link2, PencilLine, SquarePen } from 'lucide-react
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import type { CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
+import type { ConnectedPageOf } from '@entities/hub-memo/hub-memo.schema'
 import { toEventItem } from '@entities/memo/calendar/calendar-items'
-import type { ConnectedPage } from '@entities/memo/connection/connection.schema'
 import { findRepeatChoice } from '@entities/memo/reminder/reminder-choices'
 import { repeatSchema } from '@entities/memo/reminder/reminder.schema'
 import { ConnectedPageRow } from '@features/memo/calendar/connected-page-row'
@@ -13,7 +13,7 @@ import { getEventColor } from '@features/memo/calendar/item-color'
 import { useCalendarUse } from '@features/memo/calendar/use-calendar-use'
 import { useEventGroups } from '@features/memo/calendar/use-calendar-items'
 import { useConnectedPages } from '@features/memo/calendar/use-connected-pages'
-import { useConnectionCommands } from '@features/memo/calendar/use-connection-commands'
+import { useConnectionCommands } from '@features/memo/connection/use-connection-commands'
 import { useEvent } from '@features/memo/calendar/use-event'
 import { useEventCommands } from '@features/memo/calendar/use-event-commands'
 import { useItemText } from '@features/memo/calendar/use-item-text'
@@ -100,7 +100,7 @@ export const EventPane: FC<EventPaneProps> = ({ place, onDialogOpen }) => {
         setIsWriting(false)
     }
 
-    const renderPages = (found: readonly ConnectedPage[], hasDate: boolean) => (
+    const renderPages = (found: readonly ConnectedPageOf<'event'>[], hasDate: boolean) => (
         <ul>
             {found.map((connected) => (
                 <ConnectedPageRow

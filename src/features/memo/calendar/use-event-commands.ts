@@ -10,6 +10,7 @@ import type { CalendarEventFormValues, OccurrenceTarget, RecurrenceScope } from 
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { isApiError } from '@shared/api/api-error'
 import { MEMO_QUERY_KEY } from '@shared/memo/query/query-key'
+import { QUERY_KEY } from '@shared/query/query-key'
 
 const refusalSchema = z.object({ fields: z.array(z.object({ path: z.string() })) })
 const REFUSED_FIELDS = ['scope', 'occurrenceDate', 'endDate'] as const
@@ -37,7 +38,7 @@ export const useEventCommands = () => {
             const result = await task()
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: MEMO_QUERY_KEY.CALENDAR }),
-                queryClient.invalidateQueries({ queryKey: MEMO_QUERY_KEY.CONNECTIONS }),
+                queryClient.invalidateQueries({ queryKey: QUERY_KEY.HUB_MEMO.CONNECTIONS }),
             ])
             return result
         } catch (error) {

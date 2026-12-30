@@ -3,7 +3,7 @@
 import { FileText, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import type { ConnectedPage } from '@entities/memo/connection/connection.schema'
+import type { ConnectedPageOf } from '@entities/hub-memo/hub-memo.schema'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -12,7 +12,7 @@ import { createPageHref } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 
 type ConnectedPageRowProps = {
-    connected: ConnectedPage
+    connected: ConnectedPageOf<'event'>
     /** The day of the calendar that the memo opens beside. */
     day: string
     hasDate: boolean

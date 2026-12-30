@@ -1,6 +1,6 @@
 'use client'
 
-import { Archive, Folder, Forward, Mail, OctagonAlert, Trash2 } from 'lucide-react'
+import { Archive, Folder, Forward, Mail, NotebookPen, OctagonAlert, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@sharpening/core/components/dropdown-menu'
@@ -14,6 +14,7 @@ export type MessageMenuItemsProps = {
     onArchive?: () => void
     onMoveToSpam?: () => void
     onMove?: (folder: MailboxFolder) => void
+    onSendToMemo?: () => void
     moveTargets?: MailboxFolder[]
 }
 
@@ -27,6 +28,7 @@ export const MessageMenuItems: FC<MessageMenuItemsProps> = ({
     onArchive,
     onMoveToSpam,
     onMove,
+    onSendToMemo,
     moveTargets = [],
 }) => {
     const t = useTranslations()
@@ -71,6 +73,12 @@ export const MessageMenuItems: FC<MessageMenuItemsProps> = ({
                 <DropdownMenuItem onSelect={onMoveToSpam}>
                     <OctagonAlert aria-hidden='true' />
                     {t('mail.moveToSpam')}
+                </DropdownMenuItem>
+            )}
+            {onSendToMemo && (
+                <DropdownMenuItem onSelect={onSendToMemo}>
+                    <NotebookPen aria-hidden='true' />
+                    {t('mail.sendToMemo')}
                 </DropdownMenuItem>
             )}
             {onDelete && (

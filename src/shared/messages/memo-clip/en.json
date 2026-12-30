@@ -1,0 +1,25 @@
+{
+    "memoClip": {
+        "title": "Send to Memo",
+        "connected": "Connected memos",
+        "openInNewTab": "Opens in a new tab",
+        "mode": "Where to send it",
+        "new": "New memo",
+        "existing": "Existing memo",
+        "name": "Title",
+        "isTask": "Begin with a to-do",
+        "includesText": "Copy the text of the mail",
+        "includesTextHint": "Whoever you share the memo with can read the copied text. Without it only the title is copied, and only you see the connected mail.",
+        "articleHint": "The beginning of the article and its address are copied.",
+        "fileHint": "The file is connected and not copied. Only you see it.",
+        "create": "Make a memo",
+        "cancel": "Cancel",
+        "search": "Find a memo",
+        "none": "No memo matches.",
+        "untitled": "Untitled",
+        "created": "The memo was made.",
+        "joined": "It was connected to the memo.",
+        "open": "Open",
+        "failed": "It could not be sent to Memo. Check your connection and try again."
+    }
+}

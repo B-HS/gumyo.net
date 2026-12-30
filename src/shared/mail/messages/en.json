@@ -157,6 +157,7 @@
         "composeHint": "Compose a new message",
         "markRead": "Mark as read",
         "markUnread": "Mark as unread",
+        "sendToMemo": "Send to Memo",
         "markAsUnread": "Unread",
         "moveToFolder": "Move to folder",
         "moveToSpam": "Move to spam",
