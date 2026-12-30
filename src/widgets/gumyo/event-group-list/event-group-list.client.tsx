@@ -1,8 +1,8 @@
 'use client'
 
-import { ArrowDown, ArrowUp, CalendarDays, Ellipsis, Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, CalendarDays, Plus } from 'lucide-react'
 import Link from 'next/link'
-import { type FC, type MouseEvent, useRef, useState } from 'react'
+import { type FC, type MouseEvent, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Button } from '@sharpening/core/components/button'
 import { useReorderGroups } from '@entities/gumyo/own-calendar/own-calendar.query'
@@ -12,6 +12,9 @@ import { GroupLabel } from '@features/gumyo/group-label/group-label'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
@@ -38,13 +41,12 @@ const sortByIds = (groups: readonly CalendarGroup[], groupIds: readonly string[]
 
 /** Groups of the signed-in user. A new order is shown at once and is dropped when the saved one has been read. */
 export const EventGroupList: FC = () => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [pendingOrder, setPendingOrder] = useState<readonly string[] | null>(null)
     const [dialog, setDialog] = useState<GroupDialog | null>(null)
     const [dialogKey, setDialogKey] = useState(0)
     const [isDialogOpen, setIsDialogOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, isError, refetch } = useCalendarGroups()
     const { mutate: reorder } = useReorderGroups()
 
@@ -69,12 +71,7 @@ export const EventGroupList: FC = () => {
         reorder(nextOrder, { onSettled: () => setPendingOrder(null) })
     }
 
-    const handleDeleteCloseFocus = (groupId: string) => (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-group-menu='${CSS.escape(groupId)}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleDeleteCloseFocus = (groupId: string) => (event: Event) => returnFocusToRow(event, groupId)
 
     const columns: readonly ResourceTableColumn<CalendarGroup>[] = [
         {
@@ -125,19 +122,10 @@ export const EventGroupList: FC = () => {
             key: 'menu',
             label: '메뉴',
             isPriority: true,
-            className: 'w-10 px-0! text-center',
+            className: ROW_ICON_COLUMN_CLASS_NAME,
             render: (group) => (
                 <ActionMenu
-                    trigger={
-                        <Button
-                            variant='ghost'
-                            size='bar-icon'
-                            aria-label={`${group.name} 그룹 메뉴`}
-                            data-group-menu={group.id}
-                            className={`${ICON_BUTTON_CLASS_NAME} w-10`}>
-                            <Ellipsis aria-hidden='true' />
-                        </Button>
-                    }
+                    trigger={<RowMenuButton aria-label={`${group.name} 그룹 메뉴`} rowId={group.id} />}
                     items={[
                         { key: 'edit', label: '이름과 색 바꾸기', onSelect: () => openDialog({ action: 'edit', group }) },
                         { key: 'delete', label: '삭제', isDestructive: true, onSelect: () => openDialog({ action: 'delete', group }) },

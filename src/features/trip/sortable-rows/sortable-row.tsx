@@ -8,10 +8,10 @@ import { useTranslations } from 'next-intl'
 import type { FC, PropsWithChildren } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
+import { formatOrdinal } from '@shared/lib/format-ordinal'
 import { MOTION_EASE_STANDARD, MOTION_FADE_DURATION } from '@shared/trip/lib/motion'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 
-const ROW_NUMBER_PAD = 2
 const ROW_NUMBER_OFFSET = 1
 
 export type SortableRowProps = PropsWithChildren<{
@@ -58,7 +58,7 @@ export const SortableRow: FC<SortableRowProps> = ({ id, index, removeLabel, onRe
                         <GripVertical aria-hidden='true' />
                     </Button>
                     <span className='font-mono text-2xs leading-none text-muted-foreground tabular-nums'>
-                        {String(index + ROW_NUMBER_OFFSET).padStart(ROW_NUMBER_PAD, '0')}
+                        {formatOrdinal(index + ROW_NUMBER_OFFSET)}
                     </span>
                 </div>
                 <div className='min-w-0 flex-1'>{children}</div>

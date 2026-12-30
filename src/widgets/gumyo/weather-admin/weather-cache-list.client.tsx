@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { CloudSun, Eraser } from 'lucide-react'
-import { type FC, type ReactNode, useRef } from 'react'
+import { type FC, type ReactNode } from 'react'
 import type { z } from 'zod'
 import { Button } from '@sharpening/core/components/button'
 import { forecastCacheQueryOptions, useClearForecastCache } from '@entities/gumyo/weather/weather.query'
@@ -12,8 +12,10 @@ import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { createListSearch } from '@shared/gumyo/lib/list-query'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { BarButton } from '@shared/ui/bar-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -41,8 +43,7 @@ const toBaseInstant = ({ baseDate, baseTime }: Pick<CachedForecast, 'baseDate' |
     `${baseDate}${baseTime}`.replace(BASE_TIME_PATTERN, '$1-$2-$3T$4:$5:00+09:00')
 
 export const WeatherCacheList: FC<WeatherCacheListProps> = ({ query, canClear }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
+    const { contentRef, focusTable } = useRowFocusReturn()
     const { data, dataUpdatedAt, isError, refetch } = useQuery(forecastCacheQueryOptions())
     const { mutate: clearGrid, isPending: isClearingGrid } = useClearForecastCache()
     const { mutateAsync: clearAll } = useClearForecastCache()
@@ -51,20 +52,11 @@ export const WeatherCacheList: FC<WeatherCacheListProps> = ({ query, canClear })
     const entries = data?.entries
     const rows = entries?.filter(({ kind }) => query.kind === undefined || kind === query.kind)
 
-    const focusTable = () => contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')?.focus()
-
     const handleClearGrid = ({ nx, ny }: CachedForecast) => {
         if (!isClearingGrid) clearGrid({ nx, ny }, { onSuccess: focusTable })
     }
 
-    const handleClearAll = async () => {
-        try {
-            await clearAll({})
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleClearAll = () => hasSucceeded(clearAll({}))
 
     const renderDimmed = ({ expiresAt }: CachedForecast, content: ReactNode) => (
         <span className={Date.parse(expiresAt) <= dataUpdatedAt ? 'opacity-50' : undefined}>{content}</span>

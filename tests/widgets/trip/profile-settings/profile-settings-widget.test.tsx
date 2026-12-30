@@ -7,6 +7,7 @@ import type { ProfileSettings } from '@entities/trip/profile/profile.type'
 import type { ProfileUpdateInput } from '@entities/trip/profile/profile.validate'
 import type { UploadedImage } from '@entities/upload/upload.api'
 import type { ActionResult } from '@shared/api/action-result'
+import ui from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
@@ -14,7 +15,7 @@ import { mockNextIntl } from '@tests/support/next-intl'
 import type { ProfileSettingsWidgetProps } from '@widgets/trip/profile-settings/profile-settings-widget'
 
 const { showError } = setUpFakeToast()
-const { profile: labels, common, community, auth, error: errors } = ko
+const { profile: labels, community, auth, error: errors } = ko
 
 const SETTINGS: ProfileSettings = { name: '하늘', username: 'haneul', image: null, bannerUrl: null, bio: null }
 const NEW_AVATAR: UploadedImage = { id: '00000000-0000-4000-8000-000000000001', url: 'https://images.example.test/avatar.png' }
@@ -62,7 +63,7 @@ const renderWidget = (props: Partial<ProfileSettingsWidgetProps> = {}) => {
     )
 }
 
-const getSaveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: common.actions.save })
+const getSaveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: ui.save })
 const getUsernameButton = () => screen.getByRole('button', { name: labels.username.submit })
 const getImageButton = (label: string, action: string) => screen.getByRole<HTMLButtonElement>('button', { name: `${label} ${action}` })
 const selectAvatar = () =>

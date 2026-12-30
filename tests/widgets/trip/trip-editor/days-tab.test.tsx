@@ -7,6 +7,7 @@ import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { SavedDay, TripDayDetail, TripDetail } from '@entities/trip/trip/trip.type'
 import type { DayInput } from '@entities/trip/trip/trip.validate'
 import type { ActionResult } from '@shared/api/action-result'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -190,7 +191,7 @@ describe('날짜 지우기', () => {
         expect(deleteDayAction).toHaveBeenCalledTimes(1)
         expect(screen.queryByRole('alertdialog')).not.toBeNull()
 
-        await answer(dayList.cancel)
+        await answer(common.cancel)
         expect([getPicked(), getTitle().value]).toEqual(['10.01도착', '밤 도착'])
     })
 

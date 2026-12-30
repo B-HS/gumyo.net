@@ -5,11 +5,10 @@ import { TriangleAlert } from 'lucide-react'
 import { type FC, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
-import { z } from 'zod'
 import { useUpdateMailConnection } from '@entities/gumyo/mail-account/mail-account.query'
 import type { MailConnectionFormValues } from '@features/gumyo/mail-account/mail-connection-form.schema'
 import { MailServerFields } from '@features/gumyo/mail-account/mail-server-fields.client'
-import { isApiError } from '@shared/api/api-error'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
 import {
@@ -32,12 +31,7 @@ export type MailConnectionFormProps = {
 
 const STORED_PASSWORD_HINT = '저장됨. 비밀번호를 바꿀 때만 입력하세요.'
 
-const passwordRefusalSchema = z.object({ fields: z.array(z.object({ path: z.string() })) })
-
-const isPasswordRefused = (error: unknown) => {
-    const refusal = passwordRefusalSchema.safeParse(isApiError(error) ? error.details : undefined)
-    return refusal.success && refusal.data.fields.some(({ path }) => path === 'credentials')
-}
+const isPasswordRefused = (error: unknown) => readRefusedFields(error).some(({ path }) => path === 'credentials')
 
 export const MailConnectionForm: FC<MailConnectionFormProps> = ({ accountId, provider, target, isPending, onSubmit }) => {
     const [errorMessage, setErrorMessage] = useState<string | null>(null)

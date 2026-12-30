@@ -3,7 +3,7 @@ import { createFilterTest, type MemoCalendar } from '@entities/memo/filter/filte
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import { getSortedTime, type MemoListOrder } from '@entities/memo/page/page-order'
 import { comparePositions } from '@entities/memo/page/page-position'
-import { isListed, isMemo, isOwn, isWithinFolder, type MemoPageMap } from '@entities/memo/page/page-tree'
+import { isListed, isMemo, isMemoTemplate, isOwn, isWithinFolder, listWayUp, type MemoPageMap } from '@entities/memo/page/page-tree'
 import type { MemoPage, MemoSort } from '@entities/memo/page/page.schema'
 import { countDaysBetweenDateOnly, toDateOnly } from '@shared/lib/date-only'
 import { hasTag } from '@entities/memo/tag/tag-name'
@@ -51,6 +51,7 @@ export const listPages = (pages: MemoPageMap, view: MemoPagesView) => {
     if (view.type === 'trash') return all.filter((page) => isTrashRoot(page) && !hasExpired(page)).toSorted(byDeletion)
     if (view.type === 'archive') return all.filter((page) => isArchiveRoot(pages, page)).toSorted(byArchiving)
 
+    if (view.type === 'templates') return all.filter((page) => isMemoTemplate(page) && isOwn(page)).toSorted(byEdit)
     if (view.type === 'publications') return all.filter((page) => page.isPublished && isOwn(page) && page.trashedAt === null).toSorted(byEdit)
     if (view.type === 'shared') return all.filter((page) => isSharedRoot(page) && isListed(page)).toSorted(byEdit)
 
@@ -80,11 +81,25 @@ export const listFavorites = (pages: MemoPageMap) =>
         .filter((page) => page.favoritePosition !== null && isListed(page))
         .toSorted((left, right) => comparePositions(left.favoritePosition ?? '', right.favoritePosition ?? '') || comparePositions(left.id, right.id))
 
-/** The memos that this device keeps with their text: the favorites, the pinned ones and those edited last. */
-export const listKeptPageIds = (pages: MemoPageMap, recentCount: number): readonly string[] => {
+/** The memos that the user wants on this device, those in the chosen folders and databases included. */
+export const listChosenPages = (pages: MemoPageMap, chosenIds: readonly string[]) =>
+    chosenIds.length === 0
+        ? []
+        : [...pages.values()].filter(
+              (page) => page.kind === 'page' && isListed(page) && listWayUp(pages, page.id).some(({ id }) => chosenIds.includes(id)),
+          )
+
+/** The memos that this device keeps with their text: those that the user wants there, the favorites, the pinned ones and those edited last. */
+export const listKeptPageIds = (pages: MemoPageMap, recentCount: number, chosenIds: readonly string[] = []): readonly string[] => {
     const memos = [...pages.values()].filter((page) => page.kind === 'page' && isListed(page)).toSorted(byEdit)
     const favorites = listFavorites(pages).filter(({ kind }) => kind === 'page')
-    return [...new Set([...favorites, ...memos.filter(({ isPinned }) => isPinned), ...memos.slice(0, recentCount)].map(({ id }) => id))]
+    return [
+        ...new Set(
+            [...listChosenPages(pages, chosenIds), ...favorites, ...memos.filter(({ isPinned }) => isPinned), ...memos.slice(0, recentCount)].map(
+                ({ id }) => id,
+            ),
+        ),
+    ]
 }
 
 const getSectionKey = (page: MemoPage, today: string, sort: MemoSort): MemoSectionKey => {

@@ -11,19 +11,19 @@ import { JsonEditor } from '@features/gumyo/json-editor/json-editor.client'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordColumns } from '@features/gumyo/record-detail/record-columns'
 import { RecordHeader } from '@features/gumyo/record-detail/record-header'
+import { RecordPending } from '@features/gumyo/record-detail/record-pending'
 import { SeverityBadge } from '@features/gumyo/severity-badge/severity-badge'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
-import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
+import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
 import { isMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { copyText } from '@shared/lib/copy-text'
+import { formatJson } from '@shared/lib/format-json'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
 import { EmptyState } from '@shared/ui/empty-state'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -34,7 +34,6 @@ import { useRecordNeighbors } from '@widgets/gumyo/record-nav/use-record-neighbo
 
 export type LogEventDetailProps = { eventId: number; listSearch: string | undefined; canWrite: boolean }
 
-const JSON_INDENT = 4
 const DETAILS_TITLE = '자세한 내용'
 
 const createFilterHref = (condition: Partial<Pick<LogEvent, 'correlationId' | 'errorCode' | 'deviceId'>>) =>
@@ -82,7 +81,7 @@ const createMenuItems = ({ correlationId, errorCode, deviceId }: LogEvent): Acti
                   key: 'copy-correlation',
                   label: '상관 ID 복사',
                   icon: <Copy />,
-                  onSelect: () => void copyText(correlationId, { success: '상관 ID 복사됨', error: '상관 ID 복사 실패' }),
+                  onSelect: () => void copyText(correlationId, createCopyMessages('상관 ID')),
               },
           ]
         : []),
@@ -170,7 +169,7 @@ export const LogEventDetail: FC<LogEventDetailProps> = ({ eventId, listSearch, c
                     />
                     <RecordColumns properties={createProperties(event)}>
                         {hasDetails(event.details) ? (
-                            <JsonEditor title={DETAILS_TITLE} value={JSON.stringify(event.details, null, JSON_INDENT)} isReadOnly />
+                            <JsonEditor title={DETAILS_TITLE} value={formatJson(event.details)} isReadOnly />
                         ) : (
                             <Section title={DETAILS_TITLE} className='grow'>
                                 <EmptyState title='자세한 내용이 없습니다.' size='section' />
@@ -179,10 +178,7 @@ export const LogEventDetail: FC<LogEventDetailProps> = ({ eventId, listSearch, c
                     </RecordColumns>
                 </>
             ) : null}
-            {!event && error ? (
-                <LoadError {...LOAD_ERROR_LABELS} variant='page' headingTag='h1' isRetrying={isFetching} onRetry={() => void refetch()} />
-            ) : null}
-            {!event && !error ? <ListSkeleton label='불러오는 중' count={8} /> : null}
+            {event ? null : <RecordPending error={error} headingTag='h1' isRetrying={isFetching} onRetry={refetch} />}
         </PageFrame>
     )
 }

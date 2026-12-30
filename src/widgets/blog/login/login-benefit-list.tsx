@@ -1,11 +1,11 @@
 import type { FC } from 'react'
+import { formatOrdinal } from '@shared/lib/format-ordinal'
 import { ListRow } from '@shared/ui/list-row'
 import { RowList } from '@shared/ui/row-list'
 import { SectionBar } from '@shared/ui/section-bar'
 import { LOGIN_BENEFITS } from '@widgets/blog/login/login-benefits.constant'
 
 const TITLE_ID = 'login-benefits-title'
-const ORDER_DIGITS = 2
 
 export const LoginBenefitList: FC = () => (
     <section data-slot='login-benefits' aria-labelledby={TITLE_ID} className='border-t border-border'>
@@ -18,7 +18,7 @@ export const LoginBenefitList: FC = () => (
                     description={description}
                     leading={
                         <span aria-hidden='true' className='font-mono text-2xs text-muted-foreground tabular-nums'>
-                            {String(index + 1).padStart(ORDER_DIGITS, '0')}
+                            {formatOrdinal(index + 1)}
                         </span>
                     }
                 />

@@ -4,6 +4,7 @@ import { Download } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { OWNER } from '@shared/constants/site'
+import { useThemeLabels } from '@shared/i18n/use-theme-labels'
 import { OWNER_GITHUB_URL, PORTFOLIO_LOCALES } from '@shared/portfolio/constants/site'
 import { Link } from '@shared/portfolio/i18n/navigation'
 import { BarButton } from '@shared/ui/bar-button'
@@ -16,6 +17,7 @@ import { ThemeButton } from '@shared/ui/theme-button'
 
 export const PortfolioSiteHeader: FC = () => {
     const t = useTranslations()
+    const themeLabels = useThemeLabels()
     const currentLocale = useLocale()
 
     return (
@@ -50,15 +52,7 @@ export const PortfolioSiteHeader: FC = () => {
                         target='_blank'
                         rel='noopener noreferrer'
                     />
-                    <ThemeButton
-                        isWide
-                        labels={{
-                            system: t('ui.themeSystem'),
-                            light: t('ui.themeLight'),
-                            dark: t('ui.themeDark'),
-                            action: t.raw('ui.themeAction'),
-                        }}
-                    />
+                    <ThemeButton isWide labels={themeLabels} />
                     <BarIconButton isWide label={t('header.exportPdf')} href='/print' linkComponent={Link} target='_blank' rel='noopener noreferrer'>
                         <Download aria-hidden='true' />
                     </BarIconButton>

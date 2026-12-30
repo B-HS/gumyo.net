@@ -1,15 +1,13 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { AiProfile } from '@entities/rbms/ai-profile/ai-profile.schema'
-import { clamp } from '@shared/lib/math'
+import { getExRange } from '@features/rbms/ai/get-ex-range'
 
 type DensityLimitMiniProps = { density: AiProfile['density'] }
 
 const VIEW = { WIDTH: 160, HEIGHT: 56 } as const
 const PLOT = { LEFT: 4, RIGHT: 156, TOP: 4, BOTTOM: 52 } as const
 const DEFAULT_BIN_WIDTH = 2
-const EX_RANGE_PADDING = 0.02
-const EX_RANGE_MIN_SPAN = 0.1
 const POINT_RADIUS = 1.5
 const DASH = '3 3'
 const HALF = 0.5
@@ -29,8 +27,7 @@ export const DensityLimitMini: FC<DensityLimitMiniProps> = ({ density }) => {
     ].flatMap(({ nps, ...limit }) => (nps === null ? [] : [{ ...limit, nps }]))
     const maxNps = Math.max(DEFAULT_BIN_WIDTH, ...bins.map(({ center }) => center), ...limits.map(({ nps }) => nps))
     const exValues = [...bins.map(({ ex_fit }) => ex_fit), ...(density.baseline_ex === null ? [] : [density.baseline_ex])]
-    const minEx = clamp(Math.min(...exValues) - EX_RANGE_PADDING, 0, 1)
-    const maxEx = clamp(Math.max(minEx + EX_RANGE_MIN_SPAN, Math.max(...exValues) + EX_RANGE_PADDING), 0, 1)
+    const { min: minEx, max: maxEx } = getExRange(exValues)
 
     const getX = (nps: number) => PLOT.LEFT + (nps / maxNps) * (PLOT.RIGHT - PLOT.LEFT)
     const getY = (ratio: number) => PLOT.BOTTOM - ((ratio - minEx) / (maxEx - minEx)) * (PLOT.BOTTOM - PLOT.TOP)

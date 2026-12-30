@@ -6,6 +6,7 @@ import {
     formatDateOnlyMonthDay,
     formatDateOnlyRange,
     fromDateOnly,
+    getMonthStart,
     getTodayDateOnly,
     isDateOnly,
     toDateOnly,
@@ -114,5 +115,17 @@ describe('날짜 표기', () => {
         expect(formatDateOnlyRange({ startDate: '2026-10-01', endDate: '2026-10-07' })).toBe('2026.10.01 – 10.07')
         expect(formatDateOnlyRange({ startDate: '2026-12-30', endDate: '2027-01-02' })).toBe('2026.12.30 – 2027.01.02')
         expect(formatDateOnlyRange({ startDate: '2026-10-01', endDate: '2026-10-01' })).toBe('2026.10.01')
+    })
+})
+
+describe('getMonthStart', () => {
+    test.each([
+        ['2026-03-15', 1, '2026-04-01'],
+        ['2026-03-15', -1, '2026-02-01'],
+        ['2026-12-15', 1, '2027-01-01'],
+        ['2026-01-15', -1, '2025-12-01'],
+        ['2026-01-31', 1, '2026-02-01'],
+    ])('%s 에서 %i 달을 옮기면 %s 이다', (month, count, expected) => {
+        expect(getMonthStart(month, count)).toBe(expected)
     })
 })

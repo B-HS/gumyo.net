@@ -26,6 +26,9 @@ export const isOwn = ({ share }: MemoPage) => share === null
 /** A memo of its own, which belongs in the lists of memos. The rows of a database only belong there. */
 export const isMemo = ({ kind, sourceId }: MemoPage) => kind === 'page' && sourceId === null
 
+/** A memo that others are made of. Those of a database only make its rows. */
+export const isMemoTemplate = (page: MemoPage) => isMemo(page) && page.isTemplate && page.trashedAt === null
+
 export const isSmartFolder = ({ kind }: MemoPage) => kind === 'smart_folder'
 
 /** Whether a page belongs in the lists, which is neither in the trash nor in the archive, and no template for others. */
@@ -119,6 +122,10 @@ export const createLastFavoritePosition = (pages: MemoPageMap) => {
     const positions = [...pages.values()].flatMap(({ favoritePosition }) => favoritePosition ?? [])
     return createPositionAfter(positions.toSorted(comparePositions).at(-1) ?? null)
 }
+
+/** The memos that stand beside one in its folder, itself included. */
+export const listSiblings = (pages: MemoPageMap, page: MemoPage) =>
+    isMemo(page) && isListed(page) ? [...pages.values()].filter((other) => isMemo(other) && isListed(other) && other.parentId === page.parentId) : []
 
 const focusRow = (row: MemoFolderRow | undefined): MemoTreeAction | null => (row ? { type: 'focus', folderId: row.folder.id } : null)
 

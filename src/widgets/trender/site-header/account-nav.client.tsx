@@ -12,13 +12,12 @@ import { LoginCell } from '@features/site-header/login-cell'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { createLoginHref } from '@shared/lib/login-path'
 import { mergeSearch } from '@shared/lib/search-params'
-import { QUERY_KEY } from '@shared/query/query-key'
+import { HUB_VIEWER_QUERY_KEYS } from '@shared/query/hub-viewer-query-keys.constant'
 import { BAR_CELL_STATE_CLASS } from '@shared/ui/bar-cell-class.constant'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 
 const LOGIN_PATH = '/login'
 const BOOKMARKS_PATH = '/bookmarks'
-const VIEWER_QUERY_KEYS = [QUERY_KEY.VIEWER.ALL]
 const ACCOUNT_LABELS = { trigger: '계정 메뉴, {name}', signOut: '로그아웃' }
 
 /** Header cells that depend on who is looking. `children` goes between the bookmarks and the account. */
@@ -29,7 +28,7 @@ export const AccountNav: FC<PropsWithChildren> = ({ children }) => {
     const searchParams = useSearchParams()
     const { isPending: isSigningOut, signOut } = useSignOut({
         client: authClient,
-        viewerQueryKeys: VIEWER_QUERY_KEYS,
+        viewerQueryKeys: HUB_VIEWER_QUERY_KEYS,
         onSignedOut: () => router.refresh(),
         onError: () => toast.error('로그아웃하지 못했습니다'),
     })

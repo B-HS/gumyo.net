@@ -2,7 +2,7 @@
 
 import type { FC } from 'react'
 import { deleteTagAction } from '@entities/tag/tag.action'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage, isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
 import type { TagRow } from '@widgets/gumyo/taxonomy-list/taxonomy-row'
@@ -23,12 +23,7 @@ export const TagDeleteDialog: FC<TagDeleteDialogProps> = ({ tag: { id, name, pos
     })
 
     const handleConfirm = async () => {
-        try {
-            await remove(undefined)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(remove(undefined))
     }
 
     return (

@@ -11,6 +11,7 @@ import { ColorRow } from '@features/memo/body-style/color-row'
 import { EMOJI_GROUPS } from '@features/memo/page-icon/emoji.constant'
 import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { PAGE_SYMBOL_NAMES } from '@features/memo/page-icon/page-symbol.constant'
+import { PictureChoice } from '@features/memo/page-icon/picture-choice'
 import { readFirstLetter } from '@shared/lib/read-first-letter'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
@@ -20,7 +21,7 @@ const EMOJI_GROUP_NAMES = ['objects', 'faces', 'nature', 'food', 'activities', '
 const CELL_CLASS = 'size-9 [content-visibility:auto]'
 const IS_PICTURE = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u
 
-/** Emoji and symbols for a page. The field takes every other emoji from the keyboard of the system. */
+/** Emoji, symbols and own pictures for a page. The field takes every other emoji from the keyboard of the system. */
 export const IconPicker: FC<IconPickerProps> = ({ icon, onChange }) => {
     const [kind, setKind] = useState<MemoIcon['type']>(icon?.type ?? 'emoji')
     const [color, setColor] = useState<BodyColor | null>(icon?.type === 'symbol' ? (icon.color ?? null) : null)
@@ -95,12 +96,17 @@ export const IconPicker: FC<IconPickerProps> = ({ icon, onChange }) => {
                 options={[
                     { value: 'emoji', label: t('icon.emoji') },
                     { value: 'symbol', label: t('icon.symbolKind') },
+                    { value: 'picture', label: t('icon.picture') },
                 ]}
                 value={kind}
                 onChange={setKind}
                 isFullWidth
             />
-            <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto'>{kind === 'emoji' ? renderEmoji() : renderSymbols()}</div>
+            <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto'>
+                {kind === 'emoji' ? renderEmoji() : null}
+                {kind === 'symbol' ? renderSymbols() : null}
+                {kind === 'picture' ? <PictureChoice icon={icon} onChange={onChange} /> : null}
+            </div>
         </div>
     )
 }

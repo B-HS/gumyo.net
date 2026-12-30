@@ -7,7 +7,7 @@ import { TagList } from '@features/blog/tag-list/tag-list'
 import { SITE_TRACK } from '@shared/constants/site-track'
 import { FactTiles } from '@shared/ui/fact-tiles'
 
-type PostDetailFactsProps = {
+export type PostDetailFactsProps = {
     post: Pick<PostDetail, 'tags'> & PostFactsSource
     commentCountValue?: ReactNode
     className?: string

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { driveAssetSchema, driveFolderSchema, type UploadStatus } from '@entities/drive/drive.type'
 import { countSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import type { SortOrder } from '@shared/gumyo/lib/list-query'
+import { ownerShape } from '@shared/gumyo/lib/owner-shape'
 
 export const STORAGE_TIER_CODES = ['L1', 'L3'] as const
 
@@ -25,8 +26,6 @@ export const readStorageTiers = (storageTiers: string): StorageTier[] => {
     return STORAGE_TIER_CODES.filter((code) => codes.includes(code)).map((code) => TIER_BY_CODE[code])
 }
 
-const ownerSchema = z.object({ userId: z.string(), userEmail: z.string() })
-
 export const adminDriveAssetSchema = driveAssetSchema
     .pick({
         id: true,
@@ -40,7 +39,7 @@ export const adminDriveAssetSchema = driveAssetSchema
         createdAt: true,
     })
     .extend({
-        ...ownerSchema.shape,
+        ...ownerShape,
         folderName: z.string().nullable(),
         accessCount: countSchema,
         lastViewedAt: isoDateStringSchema.nullable(),
@@ -49,7 +48,7 @@ export const adminDriveAssetSchema = driveAssetSchema
 export type AdminDriveAsset = z.infer<typeof adminDriveAssetSchema>
 
 export const adminDriveFolderSchema = driveFolderSchema.omit({ updatedAt: true }).extend({
-    userEmail: ownerSchema.shape.userEmail,
+    userEmail: ownerShape.userEmail,
     path: z.array(driveFolderSchema.pick({ id: true, name: true })),
     assetCount: countSchema,
     totalBytes: countSchema,
@@ -57,7 +56,8 @@ export const adminDriveFolderSchema = driveFolderSchema.omit({ updatedAt: true }
 
 export type AdminDriveFolder = z.infer<typeof adminDriveFolderSchema>
 
-export const driveMoveSchema = ownerSchema.extend({
+export const driveMoveSchema = z.object({
+    ...ownerShape,
     id: entityIdSchema,
     assetId: entityIdSchema,
     originalName: z.string(),

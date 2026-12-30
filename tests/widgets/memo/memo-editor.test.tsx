@@ -11,6 +11,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -350,10 +351,11 @@ describe('줄 끝의 계산', () => {
         const { hub, editor } = await startWith('2 + 3')
         await write(editor, ' =')
         expect(findAnswer()).toBe('5')
-        await act(async () => fireEvent.keyDown(screen.getAllByRole('button', { name: /계정 메뉴/ })[0]!, { key: 'Enter' }))
-        await press(await screen.findByRole('menuitem', { name: '설정' }))
+        await visitMemoScreen('/app/settings/writing')
         await press(within(await screen.findByRole('radiogroup', { name: '계산의 답' })).getByRole('radio', { name: '끄기' }))
         expect(hub.settingsChanges).toEqual([{ mathResults: 'off' }])
+        await visitMemoScreen('/app/p/plan')
+        await findEditor()
         await waitFor(() => expect(findAnswer()).toBeUndefined())
     })
 })

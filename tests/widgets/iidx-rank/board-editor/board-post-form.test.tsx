@@ -6,6 +6,7 @@ import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { boardPostQueryOptions } from '@entities/iidx-rank/board/board.query-options'
 import type { Post } from '@entities/iidx-rank/board/board.dto'
 import ko from '@shared/iidx-rank/messages/ko.json'
+import common from '@shared/messages/common/ko.json'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
@@ -181,7 +182,7 @@ describe('본문의 그림', () => {
             content: { type: 'doc', content: [{ type: 'image', attrs: { src: 'https://example.com/a.png' } }] },
         })
         await fillTitle('바꾼 글')
-        await press(ko.board.postUpdateSubmit)
+        await press(common.save)
 
         expect(await screen.findByText(ko.board.contentForeignImage)).toBeDefined()
         expect(calls).toEqual([])
@@ -193,7 +194,7 @@ describe('글 수정', () => {
         const calls = stubApi(() => createDataResponse(POST))
         await openEdit(POST)
         await fillTitle('바꾼 글')
-        await press(ko.board.postUpdateSubmit)
+        await press(common.save)
 
         await waitFor(() => expect(push.mock.calls).toEqual([[`/board/${POST.id}`]]))
         expect(calls.filter(({ method }) => method === 'PATCH').map(({ path, body }) => ({ path, body }))).toEqual([

@@ -149,12 +149,6 @@ export type AiInterpretationMeta = z.infer<typeof aiInterpretationMetaSchema>
 
 export const isAiDataNeed = (need: string): need is AiDataNeed => AI_DATA_NEEDS.some((known) => known === need)
 
-/** Picks the key that AI features run with, by the rule of the server: the chosen provider, or else the key that was registered first. */
-export const selectActiveAiCredential = (credentials: readonly AiCredential[], defaultProvider: AiProvider | null) =>
-    credentials.find(({ provider }) => provider === defaultProvider) ??
-    credentials.toSorted((left, right) => left.created_at - right.created_at)[0] ??
-    null
-
 const readDetail = (error: unknown, name: string) => (isApiError(error) ? error.details?.[name] : undefined)
 
 /** The data that an AI call lacked, or `null` for any other failure. The hub does not name it, and `AiDataNotice` shows a general text then. */

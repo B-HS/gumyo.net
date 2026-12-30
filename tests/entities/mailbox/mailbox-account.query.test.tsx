@@ -89,6 +89,15 @@ describe('계정 변경', () => {
         ])
     })
 
+    test('추가할 때 보낸 비밀번호는 부른 쪽이 정리하면 바로 사라진다', async () => {
+        stubHub(() => createDataResponse({ id: 4 }))
+        const result = render(() => useCreateMailboxAccount())
+
+        await act(async () => result.current.mutateAsync(NEW_ACCOUNT))
+        await act(async () => result.current.reset())
+        await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
+    })
+
     test('연결 시험의 결과를 그대로 돌려준다', async () => {
         const answer = { success: false, error: 'login refused' }
         const calls = stubHub(() => createDataResponse(answer))

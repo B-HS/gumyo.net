@@ -6,11 +6,9 @@ import {
     aiSessionsQueryOptions,
     useCreateAiSession,
     useDeleteAiSession,
-    useRefreshMailAiModels,
     useUpdateAiSession,
 } from '@entities/mail/ai-session/ai-session.query'
 import { MAIL_QUERY_KEY } from '@shared/mail/query/query-key'
-import { QUERY_KEY } from '@shared/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -129,18 +127,5 @@ describe('대화 바꾸기', () => {
         const failure = await act(() => result.current.remove.mutateAsync('s1').catch((error: unknown) => error))
         expect(failure).toMatchObject({ code: 'AI_SESSION_NOT_FOUND', status: 404 })
         expect(isListInvalidated()).toBe(false)
-    })
-})
-
-describe('모델 갱신', () => {
-    test('POST 로 갱신하고 그 제공자의 모델을 다시 읽게 한다', async () => {
-        const calls = stubHub(() => createDataResponse([]))
-        const queryClient = createQueryClient()
-        queryClient.setQueryData<unknown>(QUERY_KEY.AI.MODELS('codex'), [])
-        const { result } = renderHook(() => useRefreshMailAiModels(), { wrapper: createQueryWrapper(queryClient) })
-
-        await act(() => result.current.mutateAsync('codex'))
-        expect(calls.map(({ method, path }) => [method, path])).toEqual([['POST', '/api/ai/codex/models/refresh']])
-        expect(queryClient.getQueryState(QUERY_KEY.AI.MODELS('codex'))?.isInvalidated).toBe(true)
     })
 })

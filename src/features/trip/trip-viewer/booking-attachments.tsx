@@ -4,7 +4,7 @@ import type { TripBookingAttachment } from '@entities/trip/trip/trip.type'
 import { AttachmentImages } from '@features/attachment-images/attachment-images'
 import { toAttachmentImage } from '@features/trip/booking-attachment/to-attachment-image'
 import { ViewerLink } from '@features/trip/trip-viewer/viewer-link'
-import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 
 export type BookingAttachmentsProps = {
     attachments: readonly TripBookingAttachment[]

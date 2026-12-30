@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
 import Link from 'next/link'
-import { type FC, useRef, useState } from 'react'
+import { type FC, useState } from 'react'
 import type { z } from 'zod'
 import { adminMailAccountListQueryOptions, useSetMailAccountActivity } from '@entities/gumyo/mail-account/mail-account.query'
 import { type AdminMailAccount, MAIL_ACCOUNT_SYNC_STATUSES, MAIL_PROVIDERS } from '@entities/gumyo/mail-account/mail-account.schema'
@@ -16,6 +16,8 @@ import { MAIL_PROVIDER_LABEL } from '@features/gumyo/mail-account/mail-provider.
 import { MAIL_ACCOUNT_SYNC_STATUS_LABEL } from '@features/gumyo/mail-account/mail-sync-label.constant'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { isMissing } from '@shared/gumyo/lib/error-message'
@@ -57,11 +59,10 @@ const getPollingInterval = (accounts: readonly AdminMailAccount[] = []) =>
     accounts.some(({ lastSyncStatus }) => lastSyncStatus === 'running') ? POLLING_INTERVAL_MS : false
 
 export const AdminMailAccountList: FC<AdminMailAccountListProps> = ({ query, canWrite, canListUsers, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [disableTarget, setDisableTarget] = useState<AdminMailAccount | null>(null)
     const [isDisableOpen, setIsDisableOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const queryClient = useQueryClient()
     const { data, isError, isPlaceholderData, refetch } = useQuery({
         ...adminMailAccountListQueryOptions(query),
@@ -101,18 +102,13 @@ export const AdminMailAccountList: FC<AdminMailAccountListProps> = ({ query, can
         }
     }
 
-    const handleDisableCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-mail-account-menu='${disableTarget?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleDisableCloseFocus = (event: Event) => returnFocusToRow(event, disableTarget?.id)
 
     const menuColumn: ResourceTableColumn<AdminMailAccount> = {
         key: 'menu',
         label: '메뉴',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
+        className: ROW_ICON_COLUMN_CLASS_NAME,
         render: (account) => <AdminMailAccountRowMenu account={account} onRequestDisable={() => handleAskDisable(account)} />,
     }
     const columns: readonly ResourceTableColumn<AdminMailAccount>[] = [

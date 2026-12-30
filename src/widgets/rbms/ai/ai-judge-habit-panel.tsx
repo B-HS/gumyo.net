@@ -8,14 +8,14 @@ import { useInterpretAiJudgeHabit } from '@entities/rbms/ai-judge-habit/ai-judge
 import { aiJudgeHabitQueryOptions } from '@entities/rbms/ai-judge-habit/ai-judge-habit.query-options'
 import type { AiJudgeHabit } from '@entities/rbms/ai-judge-habit/ai-judge-habit.schema'
 import type { AiEvidenceGrade } from '@entities/rbms/ai/ai.schema'
-import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
 import { AiInsightList } from '@features/rbms/ai/ai-insight-list'
-import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
+import { AiInterpretBlock } from '@features/rbms/ai/ai-interpret-block'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
 import { AiSubsection } from '@features/rbms/ai/ai-subsection'
 import { AiTagTimingChart } from '@features/rbms/ai/ai-tag-timing-chart'
-import { formatAiMs, formatAiRatio, formatSignedCount, MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
+import { formatAiMs, formatAiRatio, formatSignedCount } from '@features/rbms/ai/format-ai-value'
 import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
+import { MISSING_VALUE } from '@shared/rbms/lib/format'
 import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 
@@ -168,16 +168,9 @@ export const AiJudgeHabitPanel: FC = () => {
                     {renderEvidence(avgjudge.grade)}
                 </section>
                 {renderGreen(green)}
-                {notice === null ? null : <AiDataNotice need={notice.need} />}
-                <AiInterpretSection
-                    label={t('aiLabel')}
-                    meta={answer}
-                    isPending={interpret.isPending}
-                    error={interpret.error}
-                    isBlocked={notice !== null}
-                    onInterpret={() => interpret.mutate({})}>
-                    {answer === null ? null : renderAnswer(answer.output)}
-                </AiInterpretSection>
+                <AiInterpretBlock label={t('aiLabel')} notice={notice} interpret={interpret} input={{}} answer={answer}>
+                    {renderAnswer}
+                </AiInterpretBlock>
             </>
         )
     }

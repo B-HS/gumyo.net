@@ -3,6 +3,7 @@
 import { useId, type ComponentProps, type FC } from 'react'
 import { Input } from '@sharpening/core/components/input'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
 
 export type CalendarTextFieldProps = Omit<ComponentProps<typeof Input>, 'id' | 'aria-invalid' | 'aria-describedby' | 'onKeyDown'> & {
@@ -18,13 +19,7 @@ export const CalendarTextField: FC<CalendarTextFieldProps> = ({ label, error, ..
 
     return (
         <FormField label={label} htmlFor={id} error={error}>
-            <Input
-                {...props}
-                id={id}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? `${id}-error` : undefined}
-                onKeyDown={preventComposingEnter}
-            />
+            <Input {...props} {...getFormControlProps({ id, error })} onKeyDown={preventComposingEnter} />
         </FormField>
     )
 }

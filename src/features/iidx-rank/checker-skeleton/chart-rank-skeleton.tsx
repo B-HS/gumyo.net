@@ -5,9 +5,9 @@ import { Skeleton } from '@sharpening/core/components/skeleton'
 import { Typography } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
 import type { DisplayPreferencesInput } from '@entities/iidx-rank/preferences/preferences.dto'
-import { getChartEmptyCells } from '@features/iidx-rank/chart-card-grid/get-chart-empty-cells'
-import { CHART_CARD_GRID_CLASS_NAME } from '@shared/iidx-rank/constants/checker'
+import { CHART_CARD_GRID_CLASS_NAME, CHART_EMPTY_CELL_LAYOUTS } from '@shared/iidx-rank/constants/checker'
 import { CHART_CARD_BODY_CLASS_NAMES } from '@shared/iidx-rank/constants/display'
+import { listEmptyCells } from '@shared/lib/list-empty-cells'
 
 export type ChartRankSkeletonProps = {
     label: string
@@ -51,7 +51,7 @@ export const ChartRankSkeleton: FC<ChartRankSkeletonProps> = ({ label, standardC
                                         <Skeleton className='h-3 w-3/5' />
                                     </Card>
                                 ))}
-                                {getChartEmptyCells(group.count).map(({ id, className }) => (
+                                {listEmptyCells(group.count, CHART_EMPTY_CELL_LAYOUTS).map(({ id, className }) => (
                                     <div key={id} className={cn('min-w-0', className)}>
                                         <Card className={cn('border-0', CHART_CARD_BODY_CLASS_NAMES[versionDisplay])} />
                                     </div>

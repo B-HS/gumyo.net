@@ -28,6 +28,7 @@ type Dialog = 'report' | 'block' | 'delete'
 export const PostActions: FC<PostActionsProps> = ({ post, viewer }) => {
     const [openDialog, setOpenDialog] = useState<Dialog | null>(null)
     const t = useTranslations('community')
+    const tUi = useTranslations('ui')
     const router = useRouter()
     const { mutateAsync: deletePost } = useDeletePost()
 
@@ -86,7 +87,7 @@ export const PostActions: FC<PostActionsProps> = ({ post, viewer }) => {
                 {...getDialogProps('delete')}
                 title={t('post.deleteTitle')}
                 description={t('post.deleteDescription')}
-                cancelLabel={t('post.cancel')}
+                cancelLabel={tUi('cancel')}
                 confirmLabel={t('post.delete')}
                 pendingLabel={t('post.deleting')}
                 onConfirm={handleDelete}

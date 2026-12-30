@@ -20,12 +20,13 @@ import {
     toSiteSettingsSaveRequest,
 } from '@features/site-settings-form/site-settings-form.schema'
 import { type ActionResult, runServerAction } from '@shared/api/action-result'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
 import { PageBar, type PageBarProps } from '@shared/ui/page-bar'
-import { SaveBar, type SaveBarLabels, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar, type SaveBarLabels } from '@shared/ui/save-bar'
 import { UnsavedChangesGuard, type UnsavedChangesGuardProps } from '@shared/ui/unsaved-changes-guard'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type SiteSettingsSaveResult = ActionResult<AdminSiteSettings>
 
@@ -136,7 +137,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
 
             updateOutsideConflict(() => {
                 applyLatest(result.data.version, latestValues, isEditedMeanwhile ? mergeSavedLinks(currentValues, latestValues) : latestValues)
-                setSavedTime(formatKstTime(new Date().toISOString()))
+                setSavedTime(getCurrentKstTime())
             })
             toast.success(labels.saved)
             return
@@ -199,14 +200,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
         setProblem(null)
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isSaving) return 'saving'
-        if (!isDirty) return savedTime && !problem ? 'saved' : 'clean'
-        if (problem === 'conflict') return 'conflict'
-        if (isInvalid) return 'invalid'
-
-        return problem ?? 'dirty'
-    }
+    const status = getSaveStatus({ isSaving, isDirty, isInvalid, problem, hasSaved: Boolean(savedTime) && !problem })
 
     const reportDirty = useEffectEvent((nextIsDirty: boolean) => onDirtyChange?.(nextIsDirty))
 
@@ -288,7 +282,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
                 />
             </VirtualScroll>
             <SaveBar
-                status={getStatus()}
+                status={status}
                 labels={labels.saveBar}
                 savedTime={savedTime}
                 formId={formId}

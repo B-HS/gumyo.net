@@ -22,6 +22,7 @@ export const AiUserSettingForm: FC<AiUserSettingFormProps> = ({ setting, credent
     const [limitDraft, setLimitDraft] = useState<string | null>(null)
 
     const t = useTranslations('settings.userSettingForm')
+    const tUi = useTranslations('ui')
     const id = useId()
     const save = useSaveAiUserSetting()
     const runSave = useSingleFlight()
@@ -82,7 +83,7 @@ export const AiUserSettingForm: FC<AiUserSettingFormProps> = ({ setting, credent
             />
             <div>
                 <BusyButton type='submit' isBusy={save.isPending} disabled={!canSave}>
-                    {t('save')}
+                    {tUi('save')}
                 </BusyButton>
             </div>
         </form>

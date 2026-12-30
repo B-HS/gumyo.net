@@ -15,6 +15,7 @@ import { BlockUserDialog } from '@features/trip/report/block-user-dialog'
 import { ReportDialog } from '@features/trip/report/report-dialog'
 import { getPathname, Link, useRouter } from '@shared/i18n/navigation'
 import type { ContentViewer } from '@shared/lib/content-permission'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { createLoginHref } from '@shared/lib/login-path'
 import { COMMENT_BODY_MAX_LENGTH } from '@shared/trip/constants/community'
 import { BOARDS_PATH, LOGIN_PATH } from '@shared/trip/constants/route'
@@ -30,15 +31,6 @@ export type CommentsWidgetProps = {
 type Overlay = { kind: CommentActionKind; comment: CommentView }
 
 const COMMENT_FIELD_ID = 'comment-create'
-
-const isDone = async (request: Promise<unknown>) => {
-    try {
-        await request
-        return true
-    } catch {
-        return false
-    }
-}
 
 /**
  * Comments of one post. Call `prefetchComments` in the page, so that the first list comes from the server.
@@ -64,7 +56,7 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ post, viewer }) => {
         return comments.length === 0 ? 'empty' : 'ready'
     }
 
-    const saveComment = (parentId: string | null, body: string) => isDone(createComment.mutateAsync({ parentId, body }))
+    const saveComment = (parentId: string | null, body: string) => hasSucceeded(createComment.mutateAsync({ parentId, body }))
 
     const openOverlay = (kind: CommentActionKind, comment: CommentView) => {
         setOverlay({ kind, comment })
@@ -138,7 +130,7 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ post, viewer }) => {
                         viewer={viewer}
                         onAction={openOverlay}
                         onReply={saveComment}
-                        onEdit={(commentId, body) => isDone(updateComment.mutateAsync({ commentId, body }))}
+                        onEdit={(commentId, body) => hasSucceeded(updateComment.mutateAsync({ commentId, body }))}
                     />
                 ) : null}
             </CommentSection>
@@ -152,7 +144,7 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ post, viewer }) => {
                         cancelLabel={t('community.comments.cancel')}
                         confirmLabel={t('community.comments.delete')}
                         pendingLabel={t('community.comments.deleting')}
-                        onConfirm={() => isDone(deleteComment.mutateAsync(overlay.comment.id))}
+                        onConfirm={() => hasSucceeded(deleteComment.mutateAsync(overlay.comment.id))}
                     />
                     <ConfirmDialog
                         {...dialogProps}
@@ -163,7 +155,7 @@ export const CommentsWidget: FC<CommentsWidgetProps> = ({ post, viewer }) => {
                         cancelLabel={t('community.comments.cancel')}
                         confirmLabel={t('community.comments.accept')}
                         pendingLabel={t('community.comments.accepting')}
-                        onConfirm={() => isDone(acceptComment.mutateAsync(overlay.comment.id))}
+                        onConfirm={() => hasSucceeded(acceptComment.mutateAsync(overlay.comment.id))}
                     />
                     <BlockUserDialog
                         {...dialogProps}

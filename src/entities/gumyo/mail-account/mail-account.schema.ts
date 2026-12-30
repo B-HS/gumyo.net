@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { countSchema, createApiDataSchema, createApiPageSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
+import { ownerShape } from '@shared/gumyo/lib/owner-shape'
 
 export const MAIL_PROVIDERS = ['gmail', 'naver', 'daum', 'imap'] as const
 export const MAIL_ACCOUNT_SYNC_STATUSES = ['pending', 'running', 'success', 'error'] as const
@@ -26,8 +27,7 @@ const portSchema = z.number().int().positive()
 
 const mailAccountOverviewSchema = z.object({
     id: entityIdSchema,
-    userId: z.string(),
-    userEmail: z.string(),
+    ...ownerShape,
     provider: mailProviderSchema,
     email: z.string(),
     isActive: z.boolean(),
@@ -106,8 +106,6 @@ export const mailConnectionTestApiSchema = createApiDataSchema(mailConnectionTes
 export const mailAccountActivityApiSchema = createApiDataSchema(z.object({ id: entityIdSchema, isActive: z.boolean() }))
 export const mailSyncStartApiSchema = createApiDataSchema(z.object({ accountId: entityIdSchema, state: z.enum(['started', 'already-running']) }))
 export const createdMailAccountApiSchema = createApiDataSchema(z.object({ id: entityIdSchema }))
-export const updatedMailAccountApiSchema = createApiDataSchema(z.object({ updated: z.literal(true) }))
-export const deletedMailAccountApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
 
 export type MailProvider = z.infer<typeof mailProviderSchema>
 export type MailAccountSyncStatus = z.infer<typeof mailAccountSyncStatusSchema>

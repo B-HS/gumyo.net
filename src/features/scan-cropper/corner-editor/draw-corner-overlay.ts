@@ -1,4 +1,4 @@
-import type { Point } from '@shared/scan-cropper/lib/geometry'
+import type { Point } from '@shared/lib/document-scan/geometry'
 import { clamp } from '@shared/lib/math'
 
 export type DisplaySize = {

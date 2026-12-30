@@ -7,6 +7,7 @@ import { type FC, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
 import { Toggle } from '@sharpening/core/components/toggle'
+import { useRefreshAiModels } from '@entities/ai/ai.query'
 import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import type { AiProviderName } from '@entities/ai/ai.type'
 import {
@@ -14,7 +15,6 @@ import {
     aiSessionsQueryOptions,
     useCreateAiSession,
     useDeleteAiSession,
-    useRefreshMailAiModels,
     useUpdateAiSession,
 } from '@entities/mail/ai-session/ai-session.query'
 import { AI_CHAT_ERROR_CODE } from '@entities/mail/ai-session/ai-session.schema'
@@ -29,7 +29,7 @@ import { AiSessionList } from '@features/mail/ai-session-list/ai-session-list'
 import { AiContextChip } from '@features/mail/ai-status/ai-context-chip'
 import { AiSkeleton } from '@features/mail/ai-status/ai-skeleton'
 import { AiUnavailable } from '@features/mail/ai-status/ai-unavailable'
-import { getFolderLabelKey } from '@features/mail/folder-label/folder-label'
+import { useFolderName } from '@features/mail/folder-label/use-folder-name'
 import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
 import { buildContext, prepareMessageTexts } from '@widgets/mail/ai-context/ai-prompt'
@@ -61,6 +61,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
 
     const queryClient = useQueryClient()
     const tMail = useTranslations('mail')
+    const getFolderName = useFolderName()
     const t = useTranslations('mail.ai')
     const getMailErrorMessage = useMailErrorMessage()
 
@@ -71,7 +72,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
     const modelsQuery = useQuery({ ...aiModelsQueryOptions(activeProvider ?? undefined), staleTime: AI_CONNECTION_STALE_TIME_MS })
     const models = modelsQuery.data ?? []
     const activeModelId = (models.find(({ modelId }) => modelId === selectedModelId) ?? models[0])?.modelId ?? null
-    const refreshModels = useRefreshMailAiModels()
+    const refreshModels = useRefreshAiModels({ toErrorMessage: () => undefined })
 
     const sessionsQuery = useQuery(aiSessionsQueryOptions(AI_FEATURE_KEY))
     const sessions = sessionsQuery.data ?? []
@@ -82,8 +83,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
 
     const { data: folders } = useQuery(mailboxFoldersQueryOptions(accountId))
     const selectedFolder = folders?.find(({ id }) => id === folderId)
-    const folderLabelKey = selectedFolder && getFolderLabelKey(selectedFolder)
-    const folderLabel = folderLabelKey ? tMail(folderLabelKey) : folderName
+    const folderLabel = selectedFolder ? getFolderName(selectedFolder) : folderName
 
     const { state, contextMessages, isCollecting, hasContext } = useMailContext({
         open,

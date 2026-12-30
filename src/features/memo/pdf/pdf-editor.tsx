@@ -8,7 +8,7 @@ import type { MemoFileKind } from '@entities/memo/file/file.schema'
 import { getBodyOwner } from '@features/memo/body-editor/body-owner'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { openEditablePdf } from '@features/memo/pdf/edit-pdf'
-import { openPdf, type OpenedPdf } from '@features/memo/pdf/open-pdf'
+import { openPdf, type OpenedPdf } from '@entities/memo/file/open-pdf'
 import type { PdfPageDraft } from '@features/memo/pdf/pdf-pages'
 import { PdfPagesDialog } from '@features/memo/pdf/pdf-pages-dialog'
 

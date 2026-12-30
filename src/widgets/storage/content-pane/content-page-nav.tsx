@@ -24,7 +24,7 @@ export const ContentPageNav: FC<ContentPageNavProps> = ({ page, totalPages, tota
                 previous: t('previousPageLabel'),
                 previousShort: t('previousPage'),
                 next: t('nextPageLabel'),
-                nextShort: t('nextPage'),
+                nextShort: t('ui.next'),
                 last: t('pageNumberLabel', { page: totalPages }),
                 page: t('pageNumberLabel', { page: PAGE_PLACEHOLDER }),
             }}

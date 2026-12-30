@@ -1,3 +1,5 @@
+import { isDateOnly } from '@shared/lib/date-only'
+
 export type ParsedSearchQuery = {
     q: string
     fromAddress?: string
@@ -15,14 +17,6 @@ export type SearchOperatorKey =
     'fromAddress' | 'toAddress' | 'hasAttachment' | 'isRead' | 'isStarred' | 'after' | 'before' | 'allAccounts' | 'includeJunk'
 
 const TOKEN_PATTERN = /(\w+):"([^"]*)"|(\w+):(\S+)|"([^"]*)"|(\S+)/g
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-
-const isValidDate = (value: string) => {
-    if (!DATE_PATTERN.test(value)) return false
-    const parsed = new Date(`${value}T00:00:00.000Z`)
-    if (Number.isNaN(parsed.getTime())) return false
-    return parsed.toISOString().slice(0, 10) === value
-}
 
 const applyOperator = (target: ParsedSearchQuery, key: string, value: string, raw: string, freeText: string[]) => {
     const lowerKey = key.toLowerCase()
@@ -52,11 +46,11 @@ const applyOperator = (target: ParsedSearchQuery, key: string, value: string, ra
         target.isStarred = true
         return
     }
-    if (lowerKey === 'after' && isValidDate(value)) {
+    if (lowerKey === 'after' && isDateOnly(value)) {
         target.after = value
         return
     }
-    if (lowerKey === 'before' && isValidDate(value)) {
+    if (lowerKey === 'before' && isDateOnly(value)) {
         target.before = value
         return
     }

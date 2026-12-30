@@ -1,13 +1,11 @@
 import { z } from 'zod'
-import { toInclusiveEndDate } from '@entities/hub-calendar/hub-calendar.type'
+import { dateOnlySchema, withInclusiveEndDate } from '@entities/hub-calendar/hub-calendar.type'
 import { EVENT_STATUSES } from '@entities/hub-calendar/hub-calendar.validate'
 import { countSchema, createPathIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import type { SortOrder } from '@shared/gumyo/lib/list-query'
-import { isDateOnly } from '@shared/lib/date-only'
 
 const SUBSCRIPTION_ID_MAX_LENGTH = 255
 
-const dateOnlySchema = z.string().refine(isDateOnly)
 const optionalTimeSchema = z
     .string()
     .nullish()
@@ -40,7 +38,7 @@ export const adminCalendarEventSchema = z
         createdAt: isoDateStringSchema,
         updatedAt: isoDateStringSchema,
     })
-    .transform((event) => ({ ...event, endDate: event.isAllDay ? toInclusiveEndDate(event.startDate, event.endDate) : event.endDate }))
+    .transform(withInclusiveEndDate)
 
 export type AdminCalendarEvent = z.output<typeof adminCalendarEventSchema>
 

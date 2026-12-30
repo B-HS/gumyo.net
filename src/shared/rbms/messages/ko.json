@@ -391,7 +391,6 @@
             "issuedTitle": "발급된 토큰",
             "issuedWarning": "이 상자를 닫으면 다시 볼 수 없습니다. 지금 복사해 두세요.",
             "copy": "토큰 복사",
-            "close": "닫기",
             "loadError": "토큰 목록을 불러오지 못했습니다",
             "emptyTitle": "발급한 토큰이 없습니다",
             "emptyDescription": "다른 도구에서 R-BMS 서버에 접속할 때 토큰이 필요합니다.",
@@ -426,7 +425,6 @@
             "view": "보기",
             "contentTitle": "{key} 내용",
             "download": "다운로드",
-            "close": "닫기",
             "contentLoadError": "설정 내용을 불러오지 못했습니다"
         },
         "rivalPanel": {
@@ -521,7 +519,6 @@
             "notSelected": "선택 안 됨",
             "change": "모델 변경",
             "select": "모델 선택",
-            "close": "닫기",
             "changeLabel": "{provider} 모델 변경",
             "selectLabel": "{provider} 모델 선택",
             "closeListLabel": "{provider} 모델 목록 닫기",
@@ -552,7 +549,6 @@
             "limitPlaceholder": "비워 두면 운영자 기본값",
             "limitDescription": "입력 토큰과 출력 토큰의 합입니다. 비워 두면 운영자 기본값을 따르고, 값을 넣으면 그 값이 먼저 적용됩니다.",
             "limitError": "1 이상 {max} 이하의 정수를 입력하세요.",
-            "save": "저장",
             "saved": "AI 설정을 저장했습니다."
         }
     },
@@ -604,7 +600,6 @@
                 "played": "플레이한 차트 수",
                 "plays": "점수 제출 수"
             },
-            "summaryLoading": "불러오는 중",
             "summaryPlayers": "플레이어 {count, number}명",
             "loading": "순위 불러오는 중",
             "loadError": "순위를 불러오지 못했습니다",
@@ -928,7 +923,6 @@
                 "signIn": "로그인하고 폴더에 넣기",
                 "connect": "게임 계정을 연결하고 폴더에 넣기",
                 "title": "내 폴더",
-                "loading": "불러오는 중",
                 "retry": "불러오지 못했습니다. 다시 시도",
                 "noFolders": "아직 폴더가 없습니다",
                 "full": "가득 참",
@@ -1292,7 +1286,6 @@
             "previous": "이전 페이지",
             "next": "다음 페이지",
             "previousShort": "이전",
-            "nextShort": "다음",
             "page": "{page}페이지"
         },
         "copyButton": {

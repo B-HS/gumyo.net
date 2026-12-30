@@ -2,8 +2,7 @@ import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
 import { folderQueryOptions } from '@entities/rbms/folder/folder.query-options'
 import { tableSnapshotQueryOptions } from '@entities/rbms/table-snapshot/table-snapshot.query-options'
-import { isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
+import { isNotFoundError } from '@shared/api/api-error'
 import { getQueryClient } from '@shared/query/query-client'
 import { fetchRbmsAsViewer, fetchRbmsCatalog } from '@shared/rbms/api/rbms-server-request'
 import { FOLDER_TABLE_ID } from '@widgets/rbms/folder/folder-table.constant'
@@ -21,6 +20,6 @@ export const loadFolder = async (queryClient: QueryClient, folderId: string) => 
         getQueryClient().fetchQuery(tableSnapshotQueryOptions(FOLDER_TABLE_ID, fetchRbmsCatalog)),
     ])
 
-    if (folder.status === 'rejected') return isApiError(folder.reason) && folder.reason.status === HTTP_STATUS.NOT_FOUND ? null : NO_LABELS
+    if (folder.status === 'rejected') return isNotFoundError(folder.reason) ? null : NO_LABELS
     return table.status === 'fulfilled' ? pickLevelLabels(folder.value.items, table.value) : NO_LABELS
 }

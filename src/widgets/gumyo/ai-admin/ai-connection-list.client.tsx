@@ -1,10 +1,9 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Bot, Ellipsis, Pause, Play, Trash2 } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
+import { Bot, Pause, Play, Trash2 } from 'lucide-react'
+import { type FC, useState } from 'react'
 import type { z } from 'zod'
-import { Button } from '@sharpening/core/components/button'
 import { aiConnectionListQueryOptions, useDeleteAiConnection, useSwitchAiConnection } from '@entities/gumyo/ai-admin/ai-admin.query'
 import type { AiConnection, aiConnectionListQuerySchema } from '@entities/gumyo/ai-admin/ai-admin.schema'
 import { AiConnectionStatusBadge } from '@features/gumyo/ai-connection/ai-connection-status-badge'
@@ -12,11 +11,15 @@ import { AI_PROVIDER_LABEL, AI_PROVIDER_OPTIONS } from '@features/gumyo/ai-conne
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
+import { findRowTable } from '@features/gumyo/resource-table/find-row-table'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -63,20 +66,13 @@ const getConditions = ({ provider, status }: AiConnectionListProps['query']): re
 
 const needsReauth = ({ status, statusDetail }: AiConnection) => status === 'reauth_required' || (status === 'disabled' && statusDetail !== null)
 
-const findTable = (leaving: HTMLElement) => {
-    const table = leaving.closest<HTMLElement>('[data-slot=resource-table]')
-
-    return () => table
-}
-
 export const AiConnectionList: FC<AiConnectionListProps> = ({ query, canWrite, canDelete, canListUsers, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [quickViewConnection, setQuickViewConnection] = useState<AiConnection | null>(null)
     const [isQuickViewOpen, setIsQuickViewOpen] = useState(false)
     const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget | null>(null)
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, isError, isPlaceholderData, refetch } = useQuery(aiConnectionListQueryOptions(query))
     const { data: reauthPage } = useQuery(aiConnectionListQueryOptions(REAUTH_COUNT_QUERY))
     const isPastEnd = useLastPage({
@@ -91,7 +87,7 @@ export const AiConnectionList: FC<AiConnectionListProps> = ({ query, canWrite, c
     })
     const { mutate: switchConnection, mutateAsync: switchConnectionAsync, isPending: isSwitching } = useSwitchAiConnection()
     const { mutateAsync: deleteConnection } = useDeleteAiConnection()
-    const menuRef = useFocusHandoff(findTable)
+    const menuRef = useFocusHandoff(findRowTable)
 
     const address = { pathname: PATHNAME, query }
     const reauthCount = reauthPage?.pagination.total ?? 0
@@ -111,20 +107,12 @@ export const AiConnectionList: FC<AiConnectionListProps> = ({ query, canWrite, c
         if (confirmTarget === null) return true
 
         const { connection, action } = confirmTarget
-        try {
-            await (action === 'delete' ? deleteConnection(connection.id) : switchConnectionAsync({ id: connection.id, status: 'disabled' }))
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(
+            action === 'delete' ? deleteConnection(connection.id) : switchConnectionAsync({ id: connection.id, status: 'disabled' }),
+        )
     }
 
-    const handleConfirmCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-connection-menu='${confirmTarget?.connection.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleConfirmCloseFocus = (event: Event) => returnFocusToRow(event, confirmTarget?.connection.id)
 
     const createMenuItems = (connection: AiConnection): ActionMenuItem[] => [
         ...(canWrite && connection.status !== 'active'
@@ -158,22 +146,12 @@ export const AiConnectionList: FC<AiConnectionListProps> = ({ query, canWrite, c
         key: 'menu',
         label: '메뉴',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
+        className: ROW_ICON_COLUMN_CLASS_NAME,
         render: (connection) => (
             <ActionMenu
                 label={canWrite && needsReauth(connection) ? REAUTH_NOTE : undefined}
                 items={createMenuItems(connection)}
-                trigger={
-                    <Button
-                        ref={menuRef}
-                        variant='ghost'
-                        size='bar-icon'
-                        aria-label={`${connection.userEmail} ${connection.displayName} 메뉴`}
-                        data-connection-menu={connection.id}
-                        className='w-10 text-muted-foreground hover:text-foreground'>
-                        <Ellipsis aria-hidden='true' />
-                    </Button>
-                }
+                trigger={<RowMenuButton ref={menuRef} aria-label={`${connection.userEmail} ${connection.displayName} 메뉴`} rowId={connection.id} />}
             />
         ),
     }

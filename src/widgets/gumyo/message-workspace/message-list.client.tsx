@@ -17,8 +17,8 @@ import { getPageOffset } from '@shared/lib/pagination'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { CountText } from '@shared/ui/count-text'
 import { EmptyState } from '@shared/ui/empty-state'
+import { findNearControl } from '@shared/ui/find-near-control'
 import { formatCount } from '@shared/ui/format-count'
-import { listNearControls } from '@shared/ui/list-near-controls'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageNav } from '@shared/ui/page-nav'
 import { RowList } from '@shared/ui/row-list'
@@ -72,10 +72,7 @@ export const MessageList: FC<MessageListProps> = ({ query, list, selectedId, can
     })
     const userCondition = useUserCondition({ userId: query.userId, canOpenUsers, firstEmail: messages[0]?.userEmail })
     const { remove, restore, isBusy } = useMessageDelete({ canRestore })
-    const actionRef = useFocusHandoff((leaving) => {
-        const nearActions = listNearControls(leaving, ACTION_SELECTOR)
-        return () => nearActions.find(({ isConnected }) => isConnected)
-    })
+    const actionRef = useFocusHandoff(findNearControl(ACTION_SELECTOR))
 
     const address = { pathname: MESSAGE_LIST_PATH, query }
 

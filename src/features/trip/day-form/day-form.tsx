@@ -3,7 +3,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { FC } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import type { SavedDay, TripScheduleKind } from '@entities/trip/trip/trip.type'
 import { dayInputSchema, type DayInput, type DayValues } from '@entities/trip/trip/trip.validate'
 import { DayFactFields } from '@features/trip/day-form/day-fact-fields'
@@ -30,14 +30,12 @@ export const DayForm: FC<DayFormProps> = ({ heading, scheduleKinds, defaultValue
     const form = useForm<DayInput, unknown, DayValues>({ resolver: zodResolver(dayInputSchema, FORM_ISSUE_OPTIONS), defaultValues })
 
     return (
-        <FormProvider {...form}>
-            <TripForm form={form} label={heading} onSubmit={async (values) => toSavedDayValues(values, await onSubmit(values))}>
-                <DayOverviewFields heading={heading} />
-                <DayFactFields />
-                <DayRouteFields />
-                <DayScheduleFields kinds={scheduleKinds} />
-                <DayNoteFields />
-            </TripForm>
-        </FormProvider>
+        <TripForm form={form} label={heading} onSubmit={async (values) => toSavedDayValues(values, await onSubmit(values))}>
+            <DayOverviewFields heading={heading} />
+            <DayFactFields />
+            <DayRouteFields />
+            <DayScheduleFields kinds={scheduleKinds} />
+            <DayNoteFields />
+        </TripForm>
     )
 }

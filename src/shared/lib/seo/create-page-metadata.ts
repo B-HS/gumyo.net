@@ -25,6 +25,14 @@ type PageMetadataInput = {
 
 export const NO_INDEX_ROBOTS = { index: false, follow: false } as const satisfies Metadata['robots']
 
+/** For a site that is not open to everyone. Search engines may not keep a copy or its pictures either. */
+export const PRIVATE_SITE_ROBOTS = {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: { index: false, follow: false, noimageindex: true },
+} as const satisfies Metadata['robots']
+
 export const NO_INDEX_FOLLOW_ROBOTS = { index: false, follow: true } as const satisfies Metadata['robots']
 
 /**

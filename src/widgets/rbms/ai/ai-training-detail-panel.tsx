@@ -16,8 +16,7 @@ import { AiTrainingSectionStrip } from '@features/rbms/ai/ai-training-section-st
 import { AiTrainingSectionTrend } from '@features/rbms/ai/ai-training-section-trend'
 import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { EpochTime } from '@features/rbms/epoch-time/epoch-time'
-import { isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
+import { isNotFoundError } from '@shared/api/api-error'
 import { Link, useRouter } from '@shared/i18n/navigation'
 import { copyText } from '@shared/lib/copy-text'
 import { useAiTrainingFocusLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
@@ -45,7 +44,7 @@ export const AiTrainingDetailPanel: FC<AiTrainingDetailPanelProps> = ({ chartId 
     const getFocusLabel = useAiTrainingFocusLabel()
     const { data: chart, error, ...query } = useQuery(aiTrainingChartQueryOptions(chartId))
 
-    if (chart === undefined && isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND) return <AiTrainingNotFound />
+    if (chart === undefined && isNotFoundError(error)) return <AiTrainingNotFound />
     if (chart === undefined)
         return (
             <Section title={t('detail.title')} contentClassName='p-3.5'>

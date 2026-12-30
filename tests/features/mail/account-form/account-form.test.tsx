@@ -135,7 +135,7 @@ describe('보내기', () => {
             'true',
             'true',
             'true',
-            'false',
+            null,
         ])
         expect(onSubmit).not.toHaveBeenCalled()
     })

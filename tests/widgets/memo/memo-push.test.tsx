@@ -97,8 +97,8 @@ afterEach(() => {
 })
 
 const openSettings = async () => {
-    await press(await screen.findByRole('button', { name: '알림 설정' }))
-    return within(await screen.findByRole('dialog', { name: '알림 설정' }))
+    await press(await screen.findByRole('link', { name: '알림 설정' }))
+    return within(await screen.findByRole('region', { name: '알림' }))
 }
 const HERE = '이 브라우저에서 알림 받기'
 
@@ -174,7 +174,7 @@ test('기기에 시험 알림을 보내고, 쓰지 않는 기기를 뺀다', asy
 test('제목을 숨기는 설정은 모든 기기에 적용된다', async () => {
     const hub = await start('/app/inbox')
     const dialog = await openSettings()
-    await press(dialog.getByRole('switch', { name: '알림에서 제목 숨기기' }))
+    await press(await dialog.findByRole('switch', { name: '알림에서 제목 숨기기' }))
     await waitFor(() => expect(hub.settingsChanges).toEqual([{ hidesTitles: true }]))
 })
 

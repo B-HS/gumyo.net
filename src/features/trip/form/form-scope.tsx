@@ -20,7 +20,7 @@ const SAVED_TIME_FORMAT = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', mi
  */
 export const FormScope: FC<FormScopeProps> = ({ scope, children }) => {
     const t = useTranslations('saveBar')
-    const tActions = useTranslations('common.actions')
+    const tUi = useTranslations('ui')
     const { status, savedAt, failedLabels, hasForms, hasUnsavedInput, isBlocked, pendingAction, save, reset, setPendingAction } = scope
 
     const handleShortcut = () => {
@@ -45,11 +45,11 @@ export const FormScope: FC<FormScopeProps> = ({ scope, children }) => {
                         conflict: t('conflict'),
                         invalid: t('invalid'),
                         reset: t('reset'),
-                        save: tActions('save'),
+                        save: tUi('save'),
                         resetTitle: t('resetTitle'),
                         resetDescription: t('resetDescription'),
                         resetConfirm: t('resetConfirm'),
-                        resetCancel: tActions('cancel'),
+                        resetCancel: tUi('cancel'),
                     }}
                     savedTime={savedAt ? SAVED_TIME_FORMAT.format(savedAt) : undefined}
                     hasShortcut

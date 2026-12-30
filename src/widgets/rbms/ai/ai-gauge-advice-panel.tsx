@@ -8,12 +8,12 @@ import { useInterpretAiGaugeAdvice } from '@entities/rbms/ai-gauge-advice/ai-gau
 import { aiGaugeAdviceQueryOptions } from '@entities/rbms/ai-gauge-advice/ai-gauge-advice.query-options'
 import type { AiGaugeAdvice } from '@entities/rbms/ai-gauge-advice/ai-gauge-advice.schema'
 import { AI_GAUGE_LABEL, AI_OPTION_LABEL } from '@entities/rbms/ai-play/ai-play-names.constant'
-import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
-import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
+import { AiInterpretBlock } from '@features/rbms/ai/ai-interpret-block'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
-import { formatAiRatio, MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
+import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { useAiPatternTagLabel, useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
+import { MISSING_VALUE } from '@shared/rbms/lib/format'
 import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 
@@ -123,16 +123,9 @@ export const AiGaugeAdvicePanel: FC = () => {
                     </p>
                 )}
                 {drop_contexts ? renderDropContexts(drop_contexts) : null}
-                {notice === null ? null : <AiDataNotice need={notice.need} />}
-                <AiInterpretSection
-                    label={t('aiLabel')}
-                    meta={answer}
-                    isPending={interpret.isPending}
-                    error={interpret.error}
-                    isBlocked={notice !== null}
-                    onInterpret={() => interpret.mutate({})}>
-                    {answer === null ? null : renderAnswer(answer.output)}
-                </AiInterpretSection>
+                <AiInterpretBlock label={t('aiLabel')} notice={notice} interpret={interpret} input={{}} answer={answer}>
+                    {renderAnswer}
+                </AiInterpretBlock>
             </>
         )
     }

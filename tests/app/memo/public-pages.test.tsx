@@ -16,6 +16,7 @@ const { default: PublicMemoPage, generateMetadata } = await import('@app/sites/m
 const { PublicMemo } = await import('@widgets/memo/public-page/public-memo')
 const { default: sitemap } = await import('@app/sites/memo/sitemap')
 
+const PICTURE = 'data:image/webp;base64,bG9nbw=='
 const PAGE = {
     site: {
         slug: 'jeju-trip',
@@ -32,7 +33,10 @@ const PAGE = {
     updatedAt: '2026-12-29T08:31:00.000Z',
     content: [{ type: 'paragraph', content: [{ type: 'text', text: '바다가 보이는 쪽' }] }],
     path: [{ id: 'trip', title: '우리 여행' }],
-    children: [{ id: 'list', title: '가져갈 것' }],
+    children: [
+        { id: 'list', title: '가져갈 것', icon: { type: 'picture', data: PICTURE } },
+        { id: 'route', title: '가는 길', icon: { type: 'picture', data: 'https://other.example.com/look.png' } },
+    ],
 }
 
 const createProps = (...page: string[]) => ({ params: Promise.resolve({ slug: 'jeju-trip', page }) })
@@ -66,6 +70,7 @@ describe('배포한 메모의 화면', () => {
         expect(screen.getByText('바다가 보이는 쪽')).toBeTruthy()
         expect(screen.getAllByRole('link', { name: '우리 여행' }).map((link) => link.getAttribute('href'))).toEqual(['/p/jeju-trip', '/p/jeju-trip'])
         expect(screen.getByRole('link', { name: '가져갈 것' }).getAttribute('href')).toBe('/p/jeju-trip/list')
+        expect([...container.querySelectorAll('nav img')].map((image) => image.getAttribute('src'))).toEqual([PICTURE])
         expect(container.querySelector('[data-slot="public-memo"]')?.getAttribute('data-theme')).toBe('dark')
     })
 

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { KEY_KINDS } from '@widgets/gumyo/key-list/key-row'
 import { isApiError } from '@shared/api/api-error'
 
@@ -11,8 +12,6 @@ const DAYS_BY_LIFETIME = { '30d': 30, '90d': 90, '1y': 365, 'forever': undefined
 const NAME_TOO_LONG_MESSAGE = `${MAX_KEY_NAME_LENGTH}자까지 입력할 수 있습니다.`
 const REFUSED_MESSAGE = '이 값은 쓸 수 없습니다.'
 const ACCOUNT_GONE_MESSAGE = '이미 끊긴 계정입니다.'
-
-const refusedFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string(), reason: z.string() })) })
 
 export const keyIssueFormSchema = z
     .object({
@@ -40,11 +39,9 @@ export const toKeyInput = ({ name, lifetime, spotifyAccountId }: KeyIssueFormVal
 
 /** Sentences for the fields that the hub refused. Both are `undefined` when the failure is not about a field of the form. */
 export const readRefusedKeyFields = (error: unknown): { name?: string; spotifyAccountId?: string } => {
-    if (!isApiError(error)) return {}
-    if (error.code === 'SPOTIFY_ACCOUNT_NOT_FOUND') return { spotifyAccountId: ACCOUNT_GONE_MESSAGE }
+    if (isApiError(error) && error.code === 'SPOTIFY_ACCOUNT_NOT_FOUND') return { spotifyAccountId: ACCOUNT_GONE_MESSAGE }
 
-    const refused = refusedFieldsSchema.safeParse(error.details)
-    const fields = refused.success ? refused.data.fields : []
+    const fields = readRefusedFields(error)
     const nameField = fields.find(({ path }) => path === 'name')
     const accountField = fields.find(({ path }) => path === 'spotifyAccountId')
 

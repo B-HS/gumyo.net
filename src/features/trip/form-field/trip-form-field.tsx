@@ -4,9 +4,9 @@ import { useTranslations } from 'next-intl'
 import type { FC, ReactNode } from 'react'
 import { translateMessage } from '@shared/trip/lib/message-key'
 import { FormField, type FormFieldProps } from '@shared/ui/form-field'
-import { joinIds } from '@shared/ui/join-ids'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 
-export type TripFormControlProps = { 'id': string; 'aria-invalid': boolean; 'aria-describedby': string | undefined }
+export type TripFormControlProps = ReturnType<typeof getFormControlProps>
 
 export type TripFormFieldProps = Omit<FormFieldProps, 'children'> & { children: (control: TripFormControlProps) => ReactNode }
 
@@ -18,11 +18,7 @@ export const TripFormField: FC<TripFormFieldProps> = ({ htmlFor, hint, error, ch
 
     return (
         <FormField htmlFor={htmlFor} hint={hint} error={error && translateMessage(t, error)} {...props}>
-            {children({
-                'id': htmlFor,
-                'aria-invalid': Boolean(error),
-                'aria-describedby': joinIds(hint ? `${htmlFor}-hint` : null, error ? `${htmlFor}-error` : null),
-            })}
+            {children(getFormControlProps({ id: htmlFor, error, hasHint: Boolean(hint) }))}
         </FormField>
     )
 }

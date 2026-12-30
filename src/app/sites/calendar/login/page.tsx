@@ -5,6 +5,7 @@ import { HOME_FEATURES } from '@shared/calendar/constants/marketing'
 import { CALENDAR_OG_IMAGE } from '@shared/calendar/constants/og-image'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { NEXT_PATH_PARAM, resolveNextPath } from '@shared/lib/login-path'
+import { readFirstParam } from '@shared/lib/search-params'
 import { createPageMetadata, NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { SiteMain } from '@shared/ui/site-main'
 import { SiteHeader } from '@widgets/calendar/site-header/site-header'
@@ -35,7 +36,7 @@ export const metadata = createPageMetadata('calendar', {
 const LoginPage: FC<LoginPageProps> = async ({ searchParams }) => {
     const [query, session] = await Promise.all([searchParams, getHubSession()])
     const nextPath = resolveNextPath(query[NEXT_PATH_PARAM], { fallback: CALENDAR_PATH })
-    const [errorCode] = [query.error].flat()
+    const errorCode = readFirstParam(query.error)
 
     return (
         <div className='flex min-h-dvh flex-col'>

@@ -22,6 +22,8 @@
 | `src/shared/ui/theme-button.tsx` | 없음 | `BarIconButton` | 테마 전환 컴포넌트가 없다 |
 | `src/shared/ui/locale-dropdown.tsx` | `DropdownMenu` | `DropdownMenu`, `BarIconButton`, `RadioMenuGroup` | 언어 메뉴 컴포넌트가 없다 |
 | `src/shared/ui/radio-menu-group.tsx` | `DropdownMenuRadioGroup` | `DropdownMenuRadioGroup`, `DropdownMenuRadioItem` | 값이 문자열로 돌아오고 고른 값을 다시 눌러도 알린다. 값의 타입을 좁히고 같은 값을 거른다 |
+| `src/shared/ui/{dropdown,context}-menu-sub.tsx` | 없음 | radix-ui | 1.1.0 에 하위 메뉴가 없다 |
+| `src/shared/ui/resizable-handle.tsx` | 없음 | `react-resizable-panels` | 두 칸의 크기를 바꾸는 선이 없다 |
 | `src/shared/ui/shortcut-kbd.tsx` | `Kbd` | `Kbd` | 기기에 따라 글쇠 표기를 고르는 기능이 없다 |
 | `src/shared/ui/github-icon.ts` | 없음 | 없음 | 그림을 싣지 않는다. `lucide-react` 에도 없다 |
 | `src/shared/ui/link-pending.tsx` | 없음 | 없음 | Next 의 이동 상태를 읽는 표시다 |
@@ -81,6 +83,7 @@
 | `src/features/quota-bar/quota-bar.tsx` | `Progress` | `LabeledProgress` | 쓴 용량과 한도의 글자, 80% 와 95% 에서 바뀌는 색을 정한다 |
 | `src/shared/ui/fact-list.tsx` | `LogInfoList` | `Typography` eyebrow | `LogInfoList` 는 `ul` 이고 값이 문자열뿐이며 늘 자른다. `time`, 스위치, 여러 줄, 두 열을 넣지 못한다 |
 | `src/shared/ui/fact-tiles.tsx` | `UserCard` 의 `stats` | `typographyVariants` 의 metric, submetric | `UserCard` 의 수치 칸은 따로 내보내지 않는다 |
+| `src/shared/ui/stack-bar.tsx` | `Progress` | 없음 | 한 막대를 여러 조각으로 나눌 수 없다. 이름에 조각마다의 수를 적는다 |
 | `src/shared/ui/tag-badges.tsx` | `Badge` | `Badge`, `badgeVariants` | `Badge` 에는 `asChild` 가 없어 링크 태그는 `badgeVariants` 를 쓴다 |
 | `src/shared/ui/color-swatch.tsx` | `Marker` | 없음 | `Marker` 는 색이 다섯 가지뿐이다 |
 | `src/shared/ui/plain-text.tsx` | 없음 | 없음 | 줄바꿈과 빈칸을 그대로 보이는 문단이 없다 |
@@ -157,6 +160,7 @@
 | `src/features/app-shell/app-sidebar-trigger.tsx` | `Button` `bar-icon` | `BarIconButton` | 셸의 상태와 이름을 잇는다. 툴팁은 끈다. 셸 밖에서는 그리지 않는다 |
 | `src/features/app-shell/page-frame-bar.tsx` | 없음 | `PageBar` | 셸 안에서만 휴대폰에서 막대를 위에 붙인다. 공개 틀에는 붙는 머리말이 따로 있다 |
 | `src/features/app-shell/page-frame.tsx` | 없음 | `VirtualScroll`, `PageFrameBar`, `PageBarBack` | 제목 막대, 도구 줄, 스크롤 본문, 하단 바를 묶는 화면 틀이 없다. 본문 끝의 1px 를 잘라 하단 바의 위 선과 겹치지 않게 한다 |
+| `src/features/app-shell/not-found-frame.tsx` | 없음 | `PageFrame`, `NotFoundNotice` | 셸 안에서 없는 항목을 알리는 화면이다. 항목 이름과 갈 곳을 속성으로 받는다 |
 | `src/features/app-shell/sidebar-nav.tsx` | `Sidebar` | `SidebarNavLink` | 이름 있는 `nav` 와 하위 메뉴의 켜짐 판정을 더한다 |
 | `src/features/app-shell/sidebar-nav-link.tsx` | `SidebarNavItem` | `SidebarNavItem`, `Tooltip`, `CountText` | 접힌 항목의 `title` 은 초점에서 보이지 않아 비우고 `Tooltip` 을 쓴다. 개수는 0 을 흐리게 하고 천 단위를 끊으려고 `CountText` 로 이름 칸 안에 넣는다. `trailing` 으로 옮길 수 있다 |
 | `src/features/app-shell/shell-sidebar-portal.tsx` | 없음 | 없음 | 화면의 패널을 사이드바의 메뉴 아래에 그린다. 휴대폰의 메뉴가 닫혀 있으면 그리지 않는다 |
@@ -176,7 +180,13 @@
 | `src/features/auth/login-feature-list.tsx` | `Item` | `SectionBar`, `RowList` | `Item` 은 번호 자리가 없고 `py-2` 로 높이가 정해져 56px 두 줄 행을 맞출 수 없다 |
 | `src/features/auth/social-sign-in-buttons.tsx` | `Button` | `BusyButton`, `GithubIcon` | 제공자마다 그림과 문구를 고르고, 하나를 누르면 모두 잠근다. `Button` 에는 처리 중 상태가 없다 |
 | `src/features/auth/google-icon.tsx` | 없음 | 없음 | 상표 그림이 없다. 색 코드를 적지 않고 `currentColor` 한 색으로 그린다 |
-| `src/features/auth/login-form.tsx` | `Field` | `FieldGroup`, `Input`, `FormField`, `PasswordInput`, `ActionAlert`, `BusyButton` | 로그인 폼이 없다. 입력 오류와 서버 오류를 입력의 `aria-describedby` 로 잇는다 |
+| `src/features/auth/login-form.tsx` | `Field` | `FieldGroup`, `Input`, `FormField`, `PasswordInput`, `AuthSubmit` | 로그인 폼이 없다. 입력 오류와 서버 오류를 입력의 `aria-describedby` 로 잇는다 |
+| `src/features/auth/auth-submit.tsx` | 없음 | `ActionAlert`, `BusyButton` | 로그인과 가입 폼 끝의 서버 오류와 보내기 버튼이다. 보내는 동안 오류를 감춰 같은 문장도 다시 읽히게 한다 |
+| `src/features/auth/login-divider.tsx` | `Separator` | `Typography` | 가운데에 글자가 있는 선이 없다 |
+| `src/features/auth/new-password-form.tsx` | `Field` | `DialogForm`, `FormField`, `PasswordInput`, `CheckboxField`, `ActionAlert` | 새 비밀번호 폼이 없다. 규칙과 문구는 사이트가 넘긴다 |
+| `src/features/auth/recent-sign-in-dialog.tsx` | `Dialog` | `SocialSignInButtons`, `FieldError` | 다시 로그인하기를 묻는 창이다. 이 페이지로 돌아온다 |
+| `src/features/auth/connect-section.tsx` | 없음 | `Section`, `Typography` | 사이트 계정을 잇는 화면의 한 단계다 |
+| `src/features/auth/connect-identity-section.tsx` | 없음 | `Section`, `UserIdentity`, `BusyButton` | 누구로 로그인했는지와 로그아웃을 한 줄에 둔다 |
 | `src/features/profile-header/profile-header.tsx` | `UserCard` | `BannerFrame`, `UserAvatar`, `FactTiles`, `PlainText` | `UserCard` 는 소개의 줄바꿈을 지우고 긴 이름을 자르며 아바타 크기가 고정이고 버튼 자리가 없다 |
 | `src/features/sortable-rows/sortable-rows.tsx` | 없음 | 없음 | 순서를 바꾸는 목록이 없다. 화면 낭독 안내를 사이트의 언어로 받는다 |
 | `src/features/image-field/image-field.tsx` | `Attachment` | `BannerFrame`, `SettingsRow`, `BusyButton`, `Button`, `FilePickerInput` | `Attachment` 는 파일 이름과 크기만 받고 미리보기와 고르기 자리가 없다 |
@@ -258,6 +268,8 @@
 | `src/features/calendar-event-form/calendar-text-field.tsx` | `Input` | `FormField`, `Input` | 오류를 잇고 글자를 조합하는 중의 Enter 를 막는다 |
 | `src/features/calendar-event-form/calendar-color-field.tsx` | `Field` | `Field`, `FieldLabel`, `FieldError`, `ColorPicker` | 입력 하나가 아닌 묶음이라 `FormField` 의 `htmlFor` 를 쓸 수 없다 |
 | `src/features/calendar-group-form/calendar-group-fields.tsx` | `Field` | `CalendarTextField`, `CalendarColorField` | 그룹 폼이 없다 |
+| `src/features/calendar-event-form/calendar-event-create-form.tsx` | `DialogForm` | `CalendarEventFields`, `DialogForm` | 일정을 만드는 창의 폼. calendar 와 gumyo 가 단추 글자만 다르게 쓴다 |
+| `src/features/calendar-group-form/calendar-group-form.tsx` | `DialogForm` | `CalendarGroupFields`, `DialogForm` | 그룹을 만들고 고치는 창의 폼. calendar 와 gumyo 가 단추 글자만 다르게 쓴다 |
 | `src/features/caldav-profile-dialog/caldav-profile-dialog.tsx` | `Dialog` | `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle` | 열 때마다 입력을 처음 값으로 두려고 폼을 나눴다 |
 | `src/features/caldav-profile-dialog/caldav-profile-form.tsx` | `Dialog` | `DialogForm`, `FormField`, `Input`, `PasswordInput`, `CopyButton` | 연결 정보를 보이고 프로필을 내려받는 폼이 없다. 복사 버튼은 입력과 같은 줄이라 32px 다 |
 
@@ -287,6 +299,7 @@
 | 파일 | 가장 가까운 Sharpening | 안에서 쓰는 것 | 직접 만든 이유와 못 쓰는 속성 |
 | --- | --- | --- | --- |
 | `src/features/gumyo/resource-table/{resource-table,resource-table-skeleton,sort-head}.tsx` | `DataTable` | `RowTable`, `Table` 의 조각, `Checkbox`, `Skeleton`, `RefreshRegion`, `EmptyState`, `LoadError`, `LinkPending` | `DataTable` 은 받은 행만 정렬하고 행 선택이 없다. 이 표는 쪽마다 hub 가 정렬하므로 머리가 주소를 바꾸는 링크다. 좁은 폭에서 먼저 보일 열, 불러오는 중과 빈 결과와 실패도 여기서 정한다 |
+| `src/features/gumyo/resource-table/{row-menu-button,row-remove-button}.tsx` | `Button` | `Button` | 목록 한 줄의 메뉴와 지우기 단추. `data-row-action` 에 줄의 번호를 달아, 창이 닫힌 뒤 `use-row-focus-return.ts` 가 초점을 돌려줄 곳을 찾는다. 칸의 폭은 `row-icon-column.constant.ts` |
 | `src/features/gumyo/list-toolbar/{list-toolbar,list-select.client,list-date-range.client,list-toggle-group}.tsx` | `ToggleGroup`, `NativeSelect` | `FilterBar`, `SearchForm`, `ConditionBar`, `OptionSelect`, `DateInput`, `BarLinkGroup` | 고른 조건을 주소에 쓰고 첫 쪽으로 돌아가는 규칙을 한 곳에 둔다 |
 | `src/features/gumyo/list-footer/list-footer.tsx` | `Pagination` | `BottomBar` 안의 `PageNav`, `CountText` | 전체 수와 지금 범위를 함께 보이는 40px 하단 바의 내용이 없다 |
 | `src/features/gumyo/quick-view/quick-view.tsx` | `Sheet` | `BarSheet`, `FactList`, `Button` | 목록에서 여는 속성 패널의 머리, 속성, "전체 보기" 의 배치를 한 곳에 둔다 |

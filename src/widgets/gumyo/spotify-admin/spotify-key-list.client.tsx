@@ -1,18 +1,20 @@
 'use client'
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { KeyRound, Trash2 } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
-import { Button } from '@sharpening/core/components/button'
+import { KeyRound } from 'lucide-react'
+import { type FC, useState } from 'react'
 import { spotifyKeyListQueryOptions, useRevokeSpotifyKey } from '@entities/gumyo/spotify/spotify.query'
 import type { OwnedSpotifyKey, SpotifyKeyListQuery } from '@entities/gumyo/spotify/spotify.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -34,11 +36,10 @@ const { KEYS } = SPOTIFY_ADMIN_PATH
 const getKeyName = ({ name, accountName }: OwnedSpotifyKey) => name ?? `${accountName}의 이름 없는 키`
 
 export const SpotifyKeyList: FC<SpotifyKeyListProps> = ({ query, canDelete, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [revokeTarget, setRevokeTarget] = useState<OwnedSpotifyKey | null>(null)
     const [isRevokeOpen, setIsRevokeOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, isError, isPlaceholderData, refetch } = useQuery({ ...spotifyKeyListQueryOptions(query), placeholderData: keepPreviousData })
     const isPastEnd = useLastPage({
         page: query.page,
@@ -59,37 +60,17 @@ export const SpotifyKeyList: FC<SpotifyKeyListProps> = ({ query, canDelete, canO
     const handleRevoke = async () => {
         if (revokeTarget === null) return true
 
-        try {
-            await revoke(revokeTarget.id)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(revoke(revokeTarget.id))
     }
 
-    const handleRevokeCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-key-revoke='${revokeTarget?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleRevokeCloseFocus = (event: Event) => returnFocusToRow(event, revokeTarget?.id)
 
     const revokeColumn: ResourceTableColumn<OwnedSpotifyKey> = {
         key: 'revoke',
         label: '폐기',
         isPriority: true,
-        className: 'w-10 px-0! text-center',
-        render: (key) => (
-            <Button
-                variant='ghost'
-                size='bar-icon'
-                aria-label={`${getKeyName(key)} 폐기`}
-                data-key-revoke={key.id}
-                onClick={() => handleAskRevoke(key)}
-                className='w-10 text-muted-foreground hover:text-destructive'>
-                <Trash2 aria-hidden='true' />
-            </Button>
-        ),
+        className: ROW_ICON_COLUMN_CLASS_NAME,
+        render: (key) => <RowRemoveButton label={`${getKeyName(key)} 폐기`} rowId={key.id} onClick={() => handleAskRevoke(key)} />,
     }
     const columns: readonly ResourceTableColumn<OwnedSpotifyKey>[] = [
         {

@@ -20,15 +20,13 @@ import { Link } from '@shared/i18n/navigation'
 import { DASHBOARD_WIDE_PANEL_CLASS_NAME } from '@shared/rbms/constants/dashboard'
 import { AI_SETTINGS_PATH } from '@shared/rbms/constants/route'
 import { useInView } from '@shared/rbms/hooks/use-in-view'
+import { formatSignedMs } from '@shared/rbms/lib/format'
 import { SectionMoreLink } from '@shared/ui/section-more-link'
 
 const MISSING = '—'
 const PERCENT_SCALE = 100
-const OFFSET_DECIMALS = 1
 
 const formatShare = (share: number | null) => (share === null ? MISSING : `${Math.round(share * PERCENT_SCALE)}%`)
-
-const formatSignedMs = (ms: number) => `${ms > 0 ? '+' : ''}${ms.toFixed(OFFSET_DECIMALS)} ms`
 
 const findTopRescueGauge = (rescues: AiGaugeAdvice['rescues']) => {
     const playsByGauge = rescues

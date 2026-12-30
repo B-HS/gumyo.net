@@ -2,7 +2,7 @@ import { afterEach, expect, spyOn, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { PDFDocument } from 'pdf-lib'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
-import type { OpenedPdf } from '@features/memo/pdf/open-pdf'
+import type { OpenedPdf } from '@entities/memo/file/open-pdf'
 import memoKo from '@shared/memo/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 

@@ -3,7 +3,6 @@ import {
     adminMailAccountApiSchema,
     adminMailAccountListApiSchema,
     createdMailAccountApiSchema,
-    deletedMailAccountApiSchema,
     type MailAccountChanges,
     type MailConnectionChanges,
     mailAccountActivityApiSchema,
@@ -14,8 +13,8 @@ import {
     type NewMailAccount,
     ownMailAccountApiSchema,
     ownMailAccountListApiSchema,
-    updatedMailAccountApiSchema,
 } from '@entities/gumyo/mail-account/mail-account.schema'
+import { deletedApiSchema, updatedApiSchema } from '@shared/api/api-envelope'
 import { clientFetch, fetchHub, type HubRequest } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 
@@ -50,13 +49,13 @@ export const testNewMailAccount = (account: NewMailAccount) =>
 export const testMailAccount = (id: number) => clientFetch(createHubUrl(`${OWN_PATH}/${id}/test`), mailConnectionTestApiSchema, { method: 'POST' })
 
 export const updateMailAccount = ({ id, changes }: { id: number; changes: MailAccountChanges }) =>
-    clientFetch(createHubUrl(`${OWN_PATH}/${id}`), updatedMailAccountApiSchema, { method: 'PATCH', body: changes })
+    clientFetch(createHubUrl(`${OWN_PATH}/${id}`), updatedApiSchema, { method: 'PATCH', body: changes })
 
 export const updateMailConnection = ({ id, changes }: { id: number; changes: MailConnectionChanges }) =>
-    clientFetch(createHubUrl(`${OWN_PATH}/${id}/connection`), updatedMailAccountApiSchema, { method: 'PATCH', body: changes })
+    clientFetch(createHubUrl(`${OWN_PATH}/${id}/connection`), updatedApiSchema, { method: 'PATCH', body: changes })
 
-export const deleteMailAccount = (id: number) => clientFetch(createHubUrl(`${OWN_PATH}/${id}`), deletedMailAccountApiSchema, { method: 'DELETE' })
+export const deleteMailAccount = (id: number) => clientFetch(createHubUrl(`${OWN_PATH}/${id}`), deletedApiSchema, { method: 'DELETE' })
 
 /** Saves the order of the accounts. The hub refuses it unless every account of the user is named once. */
 export const reorderMailAccounts = (accountIds: readonly number[]) =>
-    clientFetch(createHubUrl(`${OWN_PATH}/order`), updatedMailAccountApiSchema, { method: 'PUT', body: { accountIds } })
+    clientFetch(createHubUrl(`${OWN_PATH}/order`), updatedApiSchema, { method: 'PUT', body: { accountIds } })

@@ -30,6 +30,7 @@ export const DayList: FC<DayListProps> = ({ days, selectedDayId, onSelect, onCre
     const triggerRef = useRef<Element>(null)
 
     const t = useTranslations('tripEditor.dayList')
+    const tUi = useTranslations('ui')
     const [deletingDay, setDeletingDay] = useState<DayListItem | null>(null)
     const [isConfirmOpen, setIsConfirmOpen] = useState(false)
 
@@ -101,7 +102,7 @@ export const DayList: FC<DayListProps> = ({ days, selectedDayId, onSelect, onCre
                 open={isConfirmOpen}
                 title={t('deleteTitle')}
                 description={deletingDay ? t('deleteDescription', { day: `${deletingDay.shortLabel} ${deletingDay.title}` }) : t('deleteDefault')}
-                cancelLabel={t('cancel')}
+                cancelLabel={tUi('cancel')}
                 confirmLabel={t('delete')}
                 onOpenChange={setIsConfirmOpen}
                 onConfirm={handleDelete}

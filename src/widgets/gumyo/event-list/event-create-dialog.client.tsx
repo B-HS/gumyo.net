@@ -4,9 +4,11 @@ import { type FC, useRef } from 'react'
 import { useCreateEvent } from '@entities/hub-calendar/hub-calendar.query'
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import type { CalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.validate'
+import { CalendarEventCreateForm } from '@features/calendar-event-form/calendar-event-create-form'
+import { EVENT_FIELD_LABEL } from '@features/gumyo/event-label/event-field-label.constant'
 import { getTodayDateOnly } from '@shared/lib/date-only'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
-import { EventCreateForm } from '@widgets/gumyo/event-list/event-create-form.client'
 
 type EventCreateDialogProps = {
     open: boolean
@@ -22,21 +24,18 @@ export const EventCreateDialog: FC<EventCreateDialogProps> = ({ open, groups, ti
 
     const { mutateAsync: createEvent } = useCreateEvent()
 
-    const save = async (values: CalendarEventFormValues) => {
-        try {
-            await createEvent(values)
-            return true
-        } catch {
-            return false
-        }
-    }
+    const save = (values: CalendarEventFormValues) => hasSucceeded(createEvent(values))
 
     return (
         <SubmitDialog slot='event-create-dialog' open={open} title='새 일정' initialFocusRef={initialFocusRef} onOpenChange={onOpenChange}>
             {({ isPending, submit }) => (
-                <EventCreateForm
+                <CalendarEventCreateForm
                     groups={groups}
-                    today={getTodayDateOnly(timezone)}
+                    labels={EVENT_FIELD_LABEL}
+                    submitLabel='만들기'
+                    cancelLabel='취소'
+                    busyLabel='만드는 중'
+                    date={getTodayDateOnly(timezone)}
                     defaultGroupId={groups.find(({ isVisible }) => isVisible)?.id ?? null}
                     isPending={isPending}
                     onSubmit={(values) => submit(save(values))}

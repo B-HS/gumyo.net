@@ -3,9 +3,9 @@
 import type { FC } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
-import { addMonths } from '@features/calendar/month-grid/month-grid'
 import { DAYS_IN_WEEK, WEEKS_IN_GRID } from '@features/calendar/month-grid/month-grid.constant'
 import type { EventDropData } from '@features/calendar/month-grid/month-grid.type'
+import { getMonthStart } from '@shared/lib/date-only'
 import { cn } from '@sharpening/core/lib/cn'
 
 type MonthCellProps = { date: string; dayIndex: number; weekIndex: number }
@@ -15,7 +15,7 @@ const DAY_START = 8
 export const MonthCell: FC<MonthCellProps> = ({ date, dayIndex, weekIndex }) => {
     const { today, gridMonth, selectedDate, selectDate, openOverlay } = useCalendar()
     const { setNodeRef, isOver } = useDroppable({ id: `cell-${date}`, data: { date } satisfies EventDropData })
-    const isInMonth = addMonths(date, 0) === gridMonth
+    const isInMonth = getMonthStart(date) === gridMonth
     const isToday = date === today
     const isSelected = date === selectedDate
 

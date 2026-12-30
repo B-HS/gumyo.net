@@ -21,8 +21,9 @@ import {
 } from '@entities/hub-calendar/hub-calendar.api'
 import type { CalendarEventChanges, CalendarGroup, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import { type OccurrenceTarget, VALIDATION_MESSAGE } from '@entities/hub-calendar/hub-calendar.validate'
-import { COMMON_ERROR_MESSAGE, getErrorMessage, isApiError } from '@shared/api/api-error'
+import { COMMON_ERROR_MESSAGE, getErrorMessage } from '@shared/api/api-error'
 import type { HubRequest } from '@shared/api/client-fetch'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { addDaysToDateOnly, countDaysBetweenDateOnly } from '@shared/lib/date-only'
 import { optimisticMutationOptions } from '@shared/query/optimistic-mutation'
 import { QUERY_KEY } from '@shared/query/query-key'
@@ -50,12 +51,10 @@ const REFUSED_FIELD_MESSAGE = new Map([
     ['endDate', VALIDATION_MESSAGE.endDateBeforeStartDate],
 ])
 
-const refusedFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string() })) })
-
-const findRefusedFieldMessage = (error: unknown) => {
-    const refused = refusedFieldsSchema.safeParse(isApiError(error) ? error.details : undefined)
-    return refused.data?.fields.map(({ path }) => REFUSED_FIELD_MESSAGE.get(path)).find((message) => message !== undefined)
-}
+const findRefusedFieldMessage = (error: unknown) =>
+    readRefusedFields(error)
+        .map(({ path }) => REFUSED_FIELD_MESSAGE.get(path))
+        .find((message) => message !== undefined)
 
 /**
  * Turns a failed calendar request into a sentence for the visitor. A failure that carries only a code gives a general sentence, so the code is never shown.

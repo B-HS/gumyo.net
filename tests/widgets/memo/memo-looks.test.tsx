@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
+import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
 import { QueryClient } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -7,8 +7,10 @@ import memoKo from '@shared/memo/messages/ko.json'
 import { createMemoFolder, createMemoPage } from '@tests/support/create-memo-page'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
+import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -18,6 +20,7 @@ mock.module('@entities/auth/auth-client', () => ({
 mockMemoNavigation()
 mockNextIntl(memoKo)
 
+const toast = setUpFakeToast()
 const { MemoApp } = await import('@widgets/memo/memo-app/memo-app.client')
 
 const paragraph = (value: string) => ({ type: 'paragraph', content: [{ type: 'text', text: value }] })
@@ -134,6 +137,69 @@ test('아이콘을 고르면 제목과 목록에 보이고, 다른 이모지는 
     expect(within(list()).getByText('\u{1F9D1}\u200D\u{1F680}')).toBeDefined()
 })
 
+/** The canvases of the tests hold no pixels, so what they draw and write is made up. */
+const drawAs = (bytes: string) => {
+    const context = { drawImage: mock(), getImageData: () => ({ data: new Uint8ClampedArray([0, 0, 0, 255]) }) }
+    const spies = [
+        spyOn(HTMLImageElement.prototype, 'decode').mockImplementation(async function (this: HTMLImageElement) {
+            Object.defineProperties(this, { naturalWidth: { value: 400 }, naturalHeight: { value: 300 } })
+        }),
+        spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => Object.assign(Object.create(null), context)),
+        spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback, type) => callback(new Blob([bytes], { type }))),
+    ]
+    return { context, restore: () => spies.forEach((spy) => spy.mockRestore()) }
+}
+
+const pickPicture = (file: File) =>
+    act(async () => fireEvent.change(document.querySelector('[data-slot=page-icon-dialog] input[type=file]')!, { target: { files: [file] } }))
+
+test('내 그림을 줄여 아이콘으로 쓰고, 다른 폴더에서 다시 고른다', async () => {
+    const hub = await start()
+    const drawing = drawAs('logo')
+    const picture = { type: 'picture', data: `data:image/webp;base64,${btoa('logo')}` } as const
+    try {
+        const look = await openLook()
+        await press(look.getByRole('button', { name: '아이콘 고르기' }))
+        const dialog = within(await screen.findByRole('dialog', { name: '아이콘' }))
+        await press(dialog.getByRole('radio', { name: '그림' }))
+        expect(dialog.queryByRole('region', { name: '쓰고 있는 그림' }) === null).toBe(true)
+        await pickPicture(new File(['photo'], 'logo.jpg', { type: 'image/jpeg' }))
+        await waitFor(() => expect(hub.getPage('plan')?.icon).toEqual(picture), PATIENCE)
+        expect(drawing.context.drawImage.mock.lastCall?.slice(1)).toEqual([50, 0, 300, 300, 0, 0, 128, 128])
+    } finally {
+        drawing.restore()
+    }
+    const getSources = (place: HTMLElement) => [...place.querySelectorAll('img')].map((image) => image.getAttribute('src'))
+    expect(getSources(list())).toEqual([picture.data])
+    expect(getSources(body())).toEqual([picture.data])
+
+    const tree = screen.getAllByRole('tree', { name: '폴더' })[0]!
+    await act(async () => fireEvent.contextMenu(within(tree).getByText('업무')))
+    await press(await screen.findByRole('menuitem', { name: '아이콘 고르기' }))
+    const again = within(await screen.findByRole('dialog', { name: '아이콘' }))
+    await press(again.getByRole('radio', { name: '그림' }))
+    await press(again.getByRole('button', { name: '계획의 그림' }))
+    await waitFor(() => expect(hub.getPage('work')?.icon).toEqual(picture), PATIENCE)
+    expect(getSources(tree)).toEqual([picture.data])
+})
+
+test('열지 못하는 그림이면 아이콘이 그대로다', async () => {
+    const hub = await start()
+    const decode = spyOn(HTMLImageElement.prototype, 'decode').mockRejectedValue(new Error('no picture'))
+    try {
+        const look = await openLook()
+        await press(look.getByRole('button', { name: '아이콘 고르기' }))
+        const dialog = within(await screen.findByRole('dialog', { name: '아이콘' }))
+        await press(dialog.getByRole('radio', { name: '그림' }))
+        await pickPicture(new File(['text'], 'logo.png', { type: 'image/png' }))
+        await waitFor(() => expect(toast.showError).toHaveBeenCalledWith('이 그림을 아이콘으로 쓰지 못했습니다'), PATIENCE)
+        expect(dialog.getByRole('button', { name: '그림 고르기' }).getAttribute('aria-busy')).toBeNull()
+        expect(hub.sent).toHaveLength(0)
+    } finally {
+        decode.mockRestore()
+    }
+})
+
 test('폴더를 갤러리로 보고, 카드에서도 메모를 고른다', async () => {
     const hub = await start('/app/f/work')
     await openMenu(within(list()).getByRole('button', { name: '정렬' }))
@@ -150,8 +216,12 @@ test('폴더를 갤러리로 보고, 카드에서도 메모를 고른다', async
 test('떠 있는 목차는 설정에 남고 제목으로 데려간다', async () => {
     const hub = await start()
     const look = await openLook()
-    await press(look.getByRole('switch', { name: '떠 있는 목차' }))
+    await press(look.getByRole('link', { name: '모든 메모의 목차와 글자 크기 정하기' }))
+    const field = await screen.findByRole('switch', { name: '떠 있는 목차' })
+    await waitFor(() => expect(document.activeElement).toBe(field))
+    await press(field)
     await waitFor(() => expect(hub.settingsChanges).toContainEqual({ client: { showsContents: true } }), PATIENCE)
+    await visitMemoScreen('/app/p/plan?in=work')
     const contents = within(await within(body()).findByRole('complementary', { name: '떠 있는 목차' }, PATIENCE))
     expect(contents.getByRole('button', { name: '둘째' })).toBeDefined()
 })

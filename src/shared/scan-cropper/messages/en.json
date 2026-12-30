@@ -2,8 +2,7 @@
     "home": {
         "dialogTitle": "Leave scan",
         "dialogBody": "Your current photo, corners, and scan result will be lost.",
-        "dialogCancel": "Keep editing",
-        "dialogConfirm": "Go home"
+        "dialogCancel": "Keep editing"
     },
     "header": {
         "replacePhoto": "Replace",

@@ -10,6 +10,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const PATIENCE = { timeout: 4_000 }
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
@@ -261,10 +262,8 @@ describe('잠긴 메모 열기', () => {
 
 describe('잠금 설정', () => {
     const openLockSettings = async () => {
-        await openMenu((await screen.findAllByRole('button', { name: /계정 메뉴/ }))[0]!)
-        await press(await screen.findByRole('menuitem', { name: '설정' }))
-        await press(within(await screen.findByRole('dialog', { name: '설정' })).getByRole('button', { name: '잠금: 열기' }))
-        return within(await screen.findByRole('dialog', { name: '잠금' }))
+        await visitMemoScreen('/app/settings/lock')
+        return within(await screen.findByRole('region', { name: '잠금' }))
     }
 
     test('정한 비밀번호가 없으면 어디서 정하는지 알린다', async () => {
@@ -276,7 +275,7 @@ describe('잠금 설정', () => {
     test('비밀번호를 바꾸면 새 비밀번호로 열린다', async () => {
         start()
         await lockFirst()
-        await press((await openLockSettings()).getByRole('button', { name: '비밀번호 바꾸기: 열기' }))
+        await press(await (await openLockSettings()).findByRole('button', { name: '비밀번호 바꾸기: 시작' }, PATIENCE))
         const dialog = within(await screen.findByRole('dialog', { name: '비밀번호 바꾸기' }))
         await write(dialog.getByLabelText('지금 비밀번호'), '틀린 비밀번호 하나')
         await write(dialog.getByLabelText('새 비밀번호'), NEXT_PASSWORD)
@@ -287,6 +286,7 @@ describe('잠금 설정', () => {
         await press(dialog.getByRole('button', { name: '바꾸기' }))
         await waitForClosed()
 
+        await visitMemoScreen('/app/p/secret')
         const form = await closeLock()
         await write(form.getByLabelText('비밀번호'), NEXT_PASSWORD)
         await press(form.getByRole('button', { name: '열기' }))
@@ -297,7 +297,7 @@ describe('잠금 설정', () => {
         const hub = start()
         await lockFirst()
         hub.vault.state.isOld = true
-        await press((await openLockSettings()).getByRole('button', { name: '비밀번호 재설정: 열기' }))
+        await press(await (await openLockSettings()).findByRole('button', { name: '비밀번호 재설정: 시작' }, PATIENCE))
         const dialog = within(await screen.findByRole('dialog', { name: '비밀번호 재설정' }))
         await write(dialog.getByLabelText('새 비밀번호'), NEXT_PASSWORD)
         await write(dialog.getByLabelText('비밀번호 한 번 더'), NEXT_PASSWORD)

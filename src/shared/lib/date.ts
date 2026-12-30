@@ -45,6 +45,9 @@ export const formatKstDateTime = (iso: string) => joinDateTime(toKstParts(iso))
 
 export const formatKstTime = (iso: string) => joinTime(toKstParts(iso))
 
+/** The time in Korea right now, such as `09:30`, for a note that something was saved. */
+export const getCurrentKstTime = () => formatKstTime(new Date().toISOString())
+
 export const formatKstIso = (iso: string) => {
     const { year, month, day, hour, minute, second } = toKstParts(iso)
     return `${year}-${month}-${day}T${hour}:${minute}:${second}${KST_OFFSET_SUFFIX}`

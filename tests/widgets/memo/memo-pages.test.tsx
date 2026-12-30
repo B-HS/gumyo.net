@@ -58,7 +58,8 @@ describe('앱의 주소', () => {
     })
 
     test('앱에 없는 주소는 404 다', () => {
-        expect(openApp(['settings'])).rejects.toThrow('not-found')
+        expect(openApp(['nowhere'])).rejects.toThrow('not-found')
+        expect(openApp(['settings', 'nowhere'])).rejects.toThrow('not-found')
     })
 
     test('관리자에게만 메모를 연다', async () => {

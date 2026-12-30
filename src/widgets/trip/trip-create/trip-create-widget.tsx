@@ -31,7 +31,7 @@ export const TripCreateWidget: FC = () => {
 
     const formId = useId()
     const t = useTranslations('trips.create')
-    const tActions = useTranslations('common.actions')
+    const tUi = useTranslations('ui')
     const router = useRouter()
     const createTrip = useCreateTrip()
     const createFromTemplate = useCreateTripFromTemplate()
@@ -75,7 +75,7 @@ export const TripCreateWidget: FC = () => {
                     }
                     actions={
                         <>
-                            <BarButton label={tActions('cancel')} href={TRIPS_PATH} linkComponent={Link} />
+                            <BarButton label={tUi('cancel')} href={TRIPS_PATH} linkComponent={Link} />
                             <BarButton
                                 type='submit'
                                 form={formId}

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type FC } from 'react'
 import { drawCornerOverlay, drawPhoto, type DisplaySize } from '@features/scan-cropper/corner-editor/draw-corner-overlay'
 import { useCornerDrag } from '@features/scan-cropper/corner-editor/use-corner-drag'
-import type { Point } from '@shared/scan-cropper/lib/geometry'
+import type { Point } from '@shared/lib/document-scan/geometry'
 
 type CornerEditorProps = {
     image: HTMLCanvasElement

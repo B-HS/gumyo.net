@@ -9,7 +9,7 @@ import { MAX_DAILY_LIMIT, weatherKeyLimitSchema } from '@entities/gumyo/weather/
 import { DialogForm } from '@shared/ui/dialog-form'
 import { formatCount } from '@shared/ui/format-count'
 import { FormField } from '@shared/ui/form-field'
-import { joinIds } from '@shared/ui/join-ids'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 
 export type WeatherLimitFormProps = {
     inputRef: RefObject<HTMLInputElement | null>
@@ -55,14 +55,12 @@ export const WeatherLimitForm: FC<WeatherLimitFormProps> = ({ inputRef, dailyLim
                 <FormField label='하루 한도' htmlFor={id} hint={`1~${formatCount(MAX_DAILY_LIMIT)}`} error={error?.message}>
                     <Input
                         ref={inputRef}
-                        id={id}
+                        {...getFormControlProps({ id, error, hasHint: true })}
                         name={field.name}
                         inputMode='numeric'
                         autoComplete='off'
                         value={field.value}
                         disabled={isPending}
-                        aria-invalid={error ? true : undefined}
-                        aria-describedby={joinIds(`${id}-hint`, Boolean(error) && `${id}-error`)}
                         onBlur={field.onBlur}
                         onChange={field.onChange}
                         className='font-mono tabular-nums'

@@ -6,6 +6,7 @@ import { Button } from '@sharpening/core/components/button'
 import { Input } from '@sharpening/core/components/input'
 import { InputGroup, InputGroupAddon } from '@sharpening/core/components/input-group'
 import { cn } from '@sharpening/core/lib/cn'
+import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
 import { copyText } from '@shared/lib/copy-text'
 
 export type CopyFieldProps = { id?: string; label: string; value: string; className?: string }
@@ -21,7 +22,7 @@ export const CopyField: FC<CopyFieldProps> = ({ id, label, value, className }) =
 
     const isShown = shownValue === value
 
-    const handleCopy = () => copyText(value, { success: `${label} 복사됨`, error: `${label} 복사 실패` })
+    const handleCopy = () => copyText(value, createCopyMessages(label))
 
     return (
         <InputGroup data-slot='copy-field' className={className}>

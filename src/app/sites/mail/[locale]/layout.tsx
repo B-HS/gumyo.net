@@ -7,6 +7,7 @@ import '@app/sites/mail/globals.css'
 import { SITES } from '@shared/constants/site'
 import { DEFAULT_SITE_THEME } from '@shared/constants/site-theme'
 import { SHARPENING_LABELS } from '@shared/i18n/sharpening-labels'
+import { PRIVATE_SITE_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { createRootMetadata } from '@shared/lib/seo/create-root-metadata'
 import { ROOT_VIEWPORT } from '@shared/lib/seo/root-viewport.constant'
 import { MAIL_DESCRIPTION } from '@shared/mail/constants/site'
@@ -16,14 +17,12 @@ import { SiteProviders } from '@shared/providers/site-providers.client'
 import { monoFont } from '@shared/ui/fonts'
 import { SiteDocument } from '@shared/ui/site-document'
 
-const NO_INDEX_ROBOTS = { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false, noimageindex: true } }
-
 export const generateMetadata = async () =>
     createRootMetadata('mail', {
         description: MAIL_DESCRIPTION,
         locale: await getLocale(),
         overrides: {
-            robots: NO_INDEX_ROBOTS,
+            robots: PRIVATE_SITE_ROBOTS,
             icons: { icon: '/favicon.ico', apple: '/icons/apple-touch-icon.png' },
             manifest: '/manifest.webmanifest',
             appleWebApp: { capable: true, statusBarStyle: 'default', title: SITES.mail.name },

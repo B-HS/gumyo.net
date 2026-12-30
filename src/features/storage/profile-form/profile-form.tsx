@@ -8,10 +8,11 @@ import { useForm, useWatch } from 'react-hook-form'
 import { Input } from '@sharpening/core/components/input'
 import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { profileFormSchema, type ProfileFormValues } from '@features/storage/profile-form/profile-form.schema'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { SettingsRow } from '@shared/ui/settings-row'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type ProfileFormProps = PropsWithChildren<{
     name: string
@@ -63,13 +64,13 @@ export const ProfileForm: FC<ProfileFormProps> = ({ name, email, onSave, childre
         setHasFailed(false)
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isSubmitting) return 'saving'
-        if (!isDirty) return savedTime && !hasFailed ? 'saved' : 'clean'
-        if (isInvalid) return 'invalid'
-
-        return hasFailed ? 'failed' : 'dirty'
-    }
+    const status = getSaveStatus({
+        isSaving: isSubmitting,
+        isDirty,
+        isInvalid,
+        problem: hasFailed ? 'failed' : null,
+        hasSaved: Boolean(savedTime) && !hasFailed,
+    })
 
     return (
         <>
@@ -103,7 +104,7 @@ export const ProfileForm: FC<ProfileFormProps> = ({ name, email, onSave, childre
                 </div>
             </VirtualScroll>
             <SaveBar
-                status={getStatus()}
+                status={status}
                 labels={{
                     dirty: t('saveDirty'),
                     saving: t('savePending'),

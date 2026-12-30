@@ -1,6 +1,6 @@
 import type { FC } from 'react'
+import { UsageExample } from '@features/gumyo/credential-issue-dialog/usage-example'
 import { createHubUrl } from '@shared/api/hub-url'
-import { CopyButton } from '@shared/ui/copy-button'
 
 export type ApiTokenUsageExampleProps = { permissions: readonly string[] }
 
@@ -25,15 +25,5 @@ export const ApiTokenUsageExample: FC<ApiTokenUsageExampleProps> = ({ permission
     const path = EXAMPLES.find(({ permission }) => permissions.includes(permission))?.path ?? OPEN_PATH
     const command = `curl -H 'Authorization: Bearer ${TOKEN_PLACEHOLDER}' '${createHubUrl(path)}'`
 
-    return (
-        <div className='flex min-w-0 flex-col items-start gap-2'>
-            <p className='text-2xs leading-relaxed text-muted-foreground'>
-                요청의 <code className='font-mono text-foreground'>Authorization</code> 머리글에 토큰을 넣습니다.
-            </p>
-            <code translate='no' className='block w-full border border-border bg-muted/40 px-2.5 py-2 font-mono text-2xs leading-4 break-all'>
-                {command}
-            </code>
-            <CopyButton text={command} label='예시 복사' messages={{ success: '예시 복사됨', error: '예시 복사 실패' }} />
-        </div>
-    )
+    return <UsageExample header='Authorization' credential='토큰을' command={command} />
 }

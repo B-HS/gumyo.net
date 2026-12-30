@@ -8,12 +8,12 @@ import { OPTION_COLORS } from '@entities/memo/database/database.schema'
 import { type MemoPage, PAGE_FONTS, PAGE_PAPERS } from '@entities/memo/page/page.schema'
 import { ColorRow } from '@features/memo/body-style/color-row'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
-import { useMemoSettings } from '@features/memo/memo-store/use-memo-settings'
-import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { useCoverFile } from '@features/memo/page-look/use-cover-file'
 import { WHOLE_ZOOM } from '@features/memo/page-look/text-scale'
 import { PAGE_THEMES, usePageView, ZOOM } from '@features/memo/page-look/use-page-view'
+import { createSettingsHref } from '@shared/memo/lib/memo-route'
 import { FilePickerInput } from '@shared/ui/file-picker-input'
 import { FormField } from '@shared/ui/form-field'
 import { LabeledSlider } from '@shared/ui/labeled-slider'
@@ -36,8 +36,6 @@ export const PageLookForm: FC<PageLookFormProps> = ({ page, isEditable, onIconPr
 
     const id = useId()
     const t = useTranslations('memo')
-    const { settings } = useMemoState()
-    const { changeSettings } = useMemoSettings()
     const { changeStyle, changeCover } = useMemoCommands()
     const { view, changeView } = usePageView(page.id)
     const putCover = useCoverFile()
@@ -123,13 +121,6 @@ export const PageLookForm: FC<PageLookFormProps> = ({ page, isEditable, onIconPr
         <div data-slot='page-look' className='flex flex-col'>
             {isEditable ? renderShared() : null}
             <div className='flex flex-col gap-4 p-4'>
-                <SwitchField
-                    id={`${id}-contents`}
-                    label={t('look.contents')}
-                    description={t('look.contentsHint')}
-                    checked={settings.client.showsContents === true}
-                    onCheckedChange={(showsContents) => changeSettings({ client: { showsContents } })}
-                />
                 <p className='text-2xs leading-4 text-muted-foreground'>{t('look.here')}</p>
                 <LabeledSlider
                     label={t('look.zoom')}
@@ -155,6 +146,9 @@ export const PageLookForm: FC<PageLookFormProps> = ({ page, isEditable, onIconPr
                         isFullWidth
                     />
                 </FormField>
+                <MemoLink href={createSettingsHref('general', 'contents')} className='self-start text-2xs leading-4 underline underline-offset-2'>
+                    {t('settingsPage.allMemosLook')}
+                </MemoLink>
             </div>
         </div>
     )

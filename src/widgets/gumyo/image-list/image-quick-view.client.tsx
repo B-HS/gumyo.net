@@ -3,6 +3,7 @@
 import type { FC } from 'react'
 import { QuickView, type QuickViewProps } from '@features/gumyo/quick-view/quick-view'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { UNTITLED_LABEL } from '@shared/gumyo/constants/label'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { CopyButton } from '@shared/ui/copy-button'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
@@ -26,7 +27,7 @@ export const ImageQuickView: FC<ImageQuickViewProps> = ({ image, canOpenUsers, .
             {posts.map(({ postId, title, isDraft, href }) => (
                 <li key={postId}>
                     <ExternalAnchor href={href} newTabHint=' 새 탭에서 열림' className={POST_LINK_CLASS_NAME}>
-                        {title || '제목 없음'}
+                        {title || UNTITLED_LABEL}
                     </ExternalAnchor>
                     {isDraft ? <span className='text-muted-foreground'> (작업본)</span> : null}
                 </li>

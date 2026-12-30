@@ -56,7 +56,7 @@ export const ApiTokenList: FC<ApiTokenListProps> = ({ userId, tokens, now }) => 
                         {t('developerApi.revokeConfirm')}
                     </>
                 }
-                cancelLabel={t('common.actions.cancel')}
+                cancelLabel={t('ui.cancel')}
                 confirmLabel={t('developerApi.revoke')}
                 onOpenChange={setIsAsking}
                 onConfirm={confirmRevoke}

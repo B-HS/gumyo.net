@@ -9,6 +9,7 @@ import { SiteNav } from '@features/site-header/site-nav.client'
 import { SITES } from '@shared/constants/site'
 import { getPathname, Link, usePathname } from '@shared/i18n/navigation'
 import { useSwitchLocale } from '@shared/i18n/use-switch-locale'
+import { useThemeLabels } from '@shared/i18n/use-theme-labels'
 import { createLoginHref } from '@shared/lib/login-path'
 import { mergeSearch } from '@shared/lib/search-params'
 import { DEFAULT_BOARDS } from '@shared/trip/constants/community'
@@ -24,6 +25,7 @@ const AUTH_PATHS: readonly string[] = [LOGIN_PATH, WELCOME_PATH]
 
 export const TripSiteHeader: FC = () => {
     const t = useTranslations()
+    const themeLabels = useThemeLabels()
     const locale = useLocale()
     const pathname = usePathname()
     const searchParams = useSearchParams()
@@ -59,15 +61,7 @@ export const TripSiteHeader: FC = () => {
                     {status === 'guest' ? (
                         <BarButton label={t('common.actions.start')} href={loginHref} linkComponent={Link} className='max-sm:hidden' />
                     ) : null}
-                    <ThemeButton
-                        isWide
-                        labels={{
-                            system: t('ui.themeSystem'),
-                            light: t('ui.themeLight'),
-                            dark: t('ui.themeDark'),
-                            action: t.raw('ui.themeAction'),
-                        }}
-                    />
+                    <ThemeButton isWide labels={themeLabels} />
                     <LocaleDropdown
                         isWide
                         value={locale}

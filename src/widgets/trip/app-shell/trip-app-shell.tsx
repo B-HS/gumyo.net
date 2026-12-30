@@ -10,6 +10,7 @@ import { FavoriteNav } from '@features/trip/favorite-nav/favorite-nav'
 import { SITES } from '@shared/constants/site'
 import { Link, usePathname } from '@shared/i18n/navigation'
 import { useSwitchLocale } from '@shared/i18n/use-switch-locale'
+import { useThemeLabels } from '@shared/i18n/use-theme-labels'
 import { HOME_PATH } from '@shared/trip/constants/route'
 import { SIDEBAR_COOKIE_NAME } from '@shared/trip/constants/site'
 import { BrandLink } from '@shared/ui/brand-link'
@@ -24,6 +25,7 @@ export type TripAppShellProps = PropsWithChildren<{ user: TripAccountUser & { id
  */
 export const TripAppShell: FC<TripAppShellProps> = ({ user, isAiEnabled, defaultCollapsed, children }) => {
     const t = useTranslations()
+    const themeLabels = useThemeLabels()
     const locale = useLocale()
     const pathname = usePathname()
 
@@ -48,12 +50,7 @@ export const TripAppShell: FC<TripAppShellProps> = ({ user, isAiEnabled, default
                 }
                 footer={
                     <SidebarFooter
-                        themeLabels={{
-                            system: t('ui.themeSystem'),
-                            light: t('ui.themeLight'),
-                            dark: t('ui.themeDark'),
-                            action: t.raw('ui.themeAction'),
-                        }}
+                        themeLabels={themeLabels}
                         locale={{
                             value: locale,
                             label: t.raw('common.localeAction'),

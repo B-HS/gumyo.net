@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
+import { getSenderName } from '@entities/mailbox/get-sender-name'
 import { mailboxAccountsQueryOptions } from '@entities/mailbox/mailbox-account.query'
 import { mailboxMessageQueryOptions } from '@entities/mailbox/mailbox-message.query'
 import { useForwardMail, useReplyMail } from '@entities/mailbox/mailbox-send.query'
@@ -59,9 +60,9 @@ export const ReplySection: FC<ReplySectionProps> = ({ value, onChange, defaultMe
         replyMutation.mutate({ messageId, params: { ...params, to } }, { onSuccess: createSentHandler(t('replySent')) })
     }
 
-    const createAttribution = ({ fromAddress, receivedAt, sentAt }: MailboxMessageDetail) => {
-        const name = fromAddress?.name || fromAddress?.address
-        const date = receivedAt ?? sentAt
+    const createAttribution = (message: MailboxMessageDetail) => {
+        const name = getSenderName(message)
+        const date = message.receivedAt ?? message.sentAt
         if (!name) return ''
         return date ? t('replyAttribution', { name, date: formatDateTime(date, locale) }) : t('replyAttributionNoDate', { name })
     }

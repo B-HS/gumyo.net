@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { KeyRound, Plus, Trash2 } from 'lucide-react'
+import { KeyRound, Plus } from 'lucide-react'
 import { type FC, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import {
@@ -18,8 +18,11 @@ import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UsageMeter } from '@features/gumyo/usage-meter/usage-meter'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatKstDateTime } from '@shared/lib/date'
 import { ActionAlert } from '@shared/ui/action-alert'
@@ -43,7 +46,7 @@ import {
     toWeatherKeyRow,
     toWidgetRow,
 } from '@widgets/gumyo/key-list/key-row'
-import { KeyWidgetSwitch } from '@widgets/gumyo/key-list/key-widget-switch.client'
+import { SpotifyWidgetSwitch } from '@features/gumyo/widget-switch/spotify-widget-switch.client'
 
 type KeyListProps = { query: KeyListQuery }
 
@@ -68,13 +71,13 @@ const describeUse = ({ kind, lastUsedAt, usage }: KeyRow) => {
 const describeRevoke = (row: KeyRow) => [...describeUse(row), REVOKE_RESULT[row.kind]].filter(Boolean).join(' ')
 
 export const KeyList: FC<KeyListProps> = ({ query }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
     const nameRef = useRef<HTMLInputElement>(null)
 
     const [isIssueOpen, setIsIssueOpen] = useState(false)
     const [revokeTarget, setRevokeTarget] = useState<KeyRow | null>(null)
     const [isRevokeOpen, setIsRevokeOpen] = useState(false)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const weatherKeys = useQuery(myWeatherKeysQueryOptions())
     const spotifyKeys = useQuery(mySpotifyKeysQueryOptions())
     const widgets = useQuery(mySpotifyWidgetsQueryOptions())
@@ -116,20 +119,10 @@ export const KeyList: FC<KeyListProps> = ({ query }) => {
             widget: revokeWidget,
         } as const satisfies Record<KeyKind, (id: number) => Promise<unknown>>
 
-        try {
-            await revokeByKind[revokeTarget.kind](revokeTarget.credentialId)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(revokeByKind[revokeTarget.kind](revokeTarget.credentialId))
     }
 
-    const handleRevokeCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-key-revoke='${revokeTarget?.rowId}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleRevokeCloseFocus = (event: Event) => returnFocusToRow(event, revokeTarget?.rowId)
 
     const renderExpiry = ({ expiresAt }: KeyRow) => {
         if (expiresAt === null) return null
@@ -194,24 +187,16 @@ export const KeyList: FC<KeyListProps> = ({ query }) => {
             key: 'active',
             label: '사용',
             render: (row) =>
-                row.isActive === null ? null : <KeyWidgetSwitch widgetId={row.credentialId} widgetName={getKeyName(row)} isActive={row.isActive} />,
+                row.isActive === null ? null : (
+                    <SpotifyWidgetSwitch scope='own' widgetId={row.credentialId} widgetName={getKeyName(row)} isActive={row.isActive} />
+                ),
         },
         {
             key: 'revoke',
             label: '폐기',
             isPriority: true,
-            className: 'w-10 px-0! text-center',
-            render: (row) => (
-                <Button
-                    variant='ghost'
-                    size='bar-icon'
-                    aria-label={`${getKeyName(row)} 폐기`}
-                    data-key-revoke={row.rowId}
-                    onClick={() => handleAskRevoke(row)}
-                    className='w-10 text-muted-foreground hover:text-destructive'>
-                    <Trash2 aria-hidden='true' />
-                </Button>
-            ),
+            className: ROW_ICON_COLUMN_CLASS_NAME,
+            render: (row) => <RowRemoveButton label={`${getKeyName(row)} 폐기`} rowId={row.rowId} onClick={() => handleAskRevoke(row)} />,
         },
     ]
 

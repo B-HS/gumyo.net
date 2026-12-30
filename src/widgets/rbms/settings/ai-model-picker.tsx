@@ -25,6 +25,7 @@ export const AiModelPicker: FC<AiModelPickerProps> = ({ provider, model }) => {
     const [isOpen, setIsOpen] = useState(false)
 
     const t = useTranslations('settings.modelPicker')
+    const tUi = useTranslations('ui')
     const manualInputId = useId()
     const getApiErrorMessage = useApiErrorMessage()
     const { data: models, isError, error, isFetching, refetch } = useQuery({ ...aiModelsQueryOptions(provider), enabled: isOpen })
@@ -92,7 +93,7 @@ export const AiModelPicker: FC<AiModelPickerProps> = ({ provider, model }) => {
                     aria-expanded={isOpen}
                     aria-label={isOpen ? t('closeListLabel', { provider: providerLabel }) : t(`${openAction}Label`, { provider: providerLabel })}
                     onClick={() => setIsOpen(!isOpen)}>
-                    {isOpen ? t('close') : t(openAction)}
+                    {isOpen ? tUi('close') : t(openAction)}
                 </Button>
             </div>
             {model === null && !isOpen && <p className='text-2xs leading-4 text-warning'>{t('noModelWarning')}</p>}

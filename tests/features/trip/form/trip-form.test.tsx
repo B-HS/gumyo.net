@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { ApiError } from '@shared/api/api-error'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -159,7 +160,7 @@ test('올리는 중에는 저장하지 않는다', async () => {
     await pressSave()
 
     expect(saveFlights).not.toHaveBeenCalled()
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: ko.common.actions.save }).disabled).toBe(true)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: common.save }).disabled).toBe(true)
 })
 
 test('저장하는 동안 다시 눌러도 한 번만 보내고, 그 폼의 입력을 막는다', async () => {

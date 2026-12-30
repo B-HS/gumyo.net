@@ -8,6 +8,7 @@ import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { SplitPane } from '@features/gumyo/split-view/split-pane'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { EMPTY_BODY_LABEL } from '@shared/gumyo/constants/label'
 import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { BarButton } from '@shared/ui/bar-button'
 import { BottomBar } from '@shared/ui/bottom-bar'
@@ -88,7 +89,7 @@ export const MessageDetail: FC<MessageDetailProps> = ({ message, images, query, 
                     <Timestamp value={message.createdAt} />
                     <UserCell userId={message.userId} email={message.userEmail} canOpenUsers={canOpenUsers} />
                 </div>
-                <PlainText className='text-sm leading-6'>{message.body.trim() || '본문 없음'}</PlainText>
+                <PlainText className='text-sm leading-6'>{message.body.trim() || EMPTY_BODY_LABEL}</PlainText>
             </div>
             {images.length > 0 ? (
                 <Section title='그림' count={images.length} countUnit='개' contentClassName='p-3.5'>

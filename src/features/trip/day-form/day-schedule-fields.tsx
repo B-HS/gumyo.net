@@ -5,9 +5,9 @@ import type { FC } from 'react'
 import { useFieldArray, useFormContext } from 'react-hook-form'
 import type { TripScheduleKind } from '@entities/trip/trip/trip.type'
 import type { DayInput, DayValues } from '@entities/trip/trip/trip.validate'
-import { DayRowsSection } from '@features/trip/day-form/day-rows-section'
 import { DayScheduleRow } from '@features/trip/day-form/day-schedule-row'
 import type { ScheduleItemInput } from '@features/trip/form/trip-form.schema'
+import { SortableRowsSection } from '@features/trip/sortable-rows/sortable-rows-section'
 
 export type DayScheduleFieldsProps = { kinds: readonly TripScheduleKind[] }
 
@@ -19,7 +19,7 @@ export const DayScheduleFields: FC<DayScheduleFieldsProps> = ({ kinds }) => {
     const { fields, append, move, remove } = useFieldArray({ control, name: 'scheduleItems', keyName: 'fieldKey' })
 
     return (
-        <DayRowsSection
+        <SortableRowsSection
             title={t('timelineTitle')}
             addLabel={t('addSchedule')}
             removeLabel={t('removeSchedule')}

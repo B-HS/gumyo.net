@@ -34,7 +34,7 @@ test('문구 키로 온 오류를 번역하고 도움말과 함께 입력칸에 
 test('오류와 도움말이 없으면 설명을 잇지 않는다', () => {
     const control = renderField({})
 
-    expect([control.getAttribute('aria-invalid'), control.hasAttribute('aria-describedby')]).toEqual(['false', false])
+    expect([control.getAttribute('aria-invalid'), control.hasAttribute('aria-describedby')]).toEqual([null, false])
     expect(screen.queryByRole('alert')).toBeNull()
 })
 

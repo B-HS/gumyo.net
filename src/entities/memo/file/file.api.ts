@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { type MemoFileInfo, type MemoFileKind, memoFileSchema } from '@entities/memo/file/file.schema'
+import { type MemoFileInfo, type MemoFileKind, memoFileSchema, type Transcript, transcriptSchema } from '@entities/memo/file/file.schema'
 import { sendToUploadServer, toUploadError } from '@entities/upload/send-to-upload-server'
 import { countSchema, createApiDataSchema } from '@shared/api/api-envelope'
 import { ApiError } from '@shared/api/api-error'
@@ -17,6 +17,7 @@ const HEX_BYTE_LENGTH = 2
 
 const fileSchema = createApiDataSchema(memoFileSchema)
 const fileDetailSchema = createApiDataSchema(memoFileSchema.extend({ url: z.string().nullable() }))
+const transcriptFileSchema = createApiDataSchema(z.object({ transcript: transcriptSchema.nullable() }))
 const fileListSchema = createApiDataSchema(z.object({ items: z.array(memoFileSchema), nextCursor: z.string().nullable() }))
 const preparedSchema = createApiDataSchema(
     z.object({
@@ -81,6 +82,10 @@ export const fileApi = {
         return file
     },
     rename: (id: string, name: string) => clientFetch(createFileUrl(id), fileSchema, { method: 'PATCH', body: { name } }),
+    /** What was heard in a sound. The hub also looks through it in a search. */
+    readTranscript: async (id: string, signal?: AbortSignal) =>
+        (await clientFetch(createFileUrl(id), transcriptFileSchema, { signal })).transcript ?? [],
+    writeTranscript: (id: string, transcript: Transcript) => clientFetch(createFileUrl(id), fileSchema, { method: 'PATCH', body: { transcript } }),
     /** Takes the file out of every text. Nothing brings it back. */
     remove: (id: string) => clientFetch(createFileUrl(id), nothingSchema, { method: 'DELETE' }),
     /** What a page on the web says about itself. A page that cannot be read has no title. */

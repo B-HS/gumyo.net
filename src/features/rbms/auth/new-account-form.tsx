@@ -2,17 +2,15 @@
 'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { FieldGroup } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
+import { AuthSubmit } from '@features/auth/auth-submit'
 import { DISPLAY_NAME_MAX_LENGTH, LOGIN_ID_MAX_LENGTH, LOGIN_ID_MIN_LENGTH, RESERVED_LOGIN_ID } from '@features/rbms/auth/account-limit.constant'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@shared/constants/auth'
-import { ActionAlert } from '@shared/ui/action-alert'
-import { BusyButton } from '@shared/ui/busy-button'
 import { FormField } from '@shared/ui/form-field'
 import { joinIds } from '@shared/ui/join-ids'
 import { PasswordInput } from '@shared/ui/password-input'
@@ -118,19 +116,15 @@ export const NewAccountForm: FC<NewAccountFormProps> = ({
                     <PasswordInput autoComplete='new-password' {...passwordLabels} {...getInputProps('passwordConfirm')} />
                 </FormField>
             </FieldGroup>
-            {serverError === null ? null : (
-                <ActionAlert
-                    id={serverErrorId}
-                    variant='destructive'
-                    icon={<TriangleAlert />}
-                    title={t('signupFailed')}
-                    description={serverError}
-                    className='px-4 py-3.5'
-                />
-            )}
-            <BusyButton type='submit' size='lg' isBusy={isPending} busyLabel={t('signingUp')} disabled={isLocked && !isPending}>
-                {submitLabel}
-            </BusyButton>
+            <AuthSubmit
+                errorId={serverErrorId}
+                errorTitle={t('signupFailed')}
+                errorMessage={errorMessage}
+                label={submitLabel}
+                pendingLabel={t('signingUp')}
+                isPending={isPending}
+                isLocked={isLocked}
+            />
         </form>
     )
 }

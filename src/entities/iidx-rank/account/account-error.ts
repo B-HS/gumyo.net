@@ -1,8 +1,7 @@
 import { getSignInFailureMessage, toSignInFailure } from '@entities/iidx-rank/auth/sign-in-failure'
-import { VIEWER_CHANGED_ERROR_CODE } from '@shared/iidx-rank/constants/viewer'
+import { SESSION_NOT_FRESH_ERROR_CODE, VIEWER_CHANGED_ERROR_CODE } from '@shared/constants/hub-viewer'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
 
-const SESSION_NOT_FRESH_CODE = 'SESSION_NOT_FRESH'
 const SIGNED_OUT_CODES = ['AUTH_REQUIRED', 'HUB_SESSION_REQUIRED']
 
 const KEY_BY_CODE = new Map(
@@ -19,7 +18,7 @@ const KEY_BY_CODE = new Map(
 )
 
 /** Whether the change needs another visit to GitHub or Google, because the last one was more than a day ago. */
-export const isSessionNotFresh = (error: unknown) => getApiErrorCode(error) === SESSION_NOT_FRESH_CODE
+export const isSessionNotFresh = (error: unknown) => getApiErrorCode(error) === SESSION_NOT_FRESH_ERROR_CODE
 
 /** Whether nobody who came from GitHub or Google is signed in any more. */
 export const isSignedOut = (error: unknown) => SIGNED_OUT_CODES.includes(getApiErrorCode(error))

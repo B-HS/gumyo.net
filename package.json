@@ -5,6 +5,7 @@
     "packageManager": "bun@1.4.5",
     "scripts": {
         "dev": "next dev",
+        "build:clipper": "bun scripts/memo/build-clipper.ts",
         "build": "next build && bun scripts/scan-cropper/build-pwa.ts && bun scripts/memo/build-pwa.ts",
         "lint": "eslint .",
         "typecheck": "next typegen && tsc --noEmit",
@@ -68,6 +69,7 @@
         "lowlight": "3.3.0",
         "lucide-react": "^1.95.0",
         "lz-string": "^1.5.0",
+        "mediabunny": "1.66.8",
         "mermaid": "13.0.0",
         "motion": "13.2.0",
         "next": "16.4.6",
@@ -126,6 +128,7 @@
         "eslint": "^9.39.4",
         "eslint-config-next": "16.4.6",
         "fake-indexeddb": "^6.2.9",
+        "postcss": "^8.5.33",
         "prettier": "^3.10.3",
         "tailwindcss": "^4.3.5",
         "typescript": "^5.9.3"

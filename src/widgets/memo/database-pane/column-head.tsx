@@ -14,6 +14,7 @@ import {
     Sigma,
     SlidersHorizontal,
     Trash2,
+    WandSparkles,
     WrapText,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -40,6 +41,8 @@ type ColumnHeadProps = {
     onGroup?: () => void
     /** Only while no column has a calculation. After that the row below the table offers them. */
     onCalculate?: () => void
+    /** `undefined` for a property that nobody can write into. */
+    onAiFill?: () => void
     onEdit: () => void
     onMove: (step: 1 | -1) => void
     isWrapped: boolean
@@ -74,6 +77,7 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
     onFilter,
     onGroup,
     onCalculate,
+    onAiFill,
     onEdit,
     onMove,
     isWrapped,
@@ -129,6 +133,7 @@ export const ColumnHead: FC<ColumnHeadProps> = ({
         { key: 'filter', label: t('database.filterBy'), icon: <ListFilter />, onSelect: onFilter },
         ...(onGroup === undefined ? [] : [{ key: 'group', label: t('database.groupBy'), icon: <Group />, onSelect: onGroup }]),
         ...(onCalculate === undefined ? [] : [{ key: 'calculate', label: t('database.calculateAdd'), icon: <Sigma />, onSelect: onCalculate }]),
+        ...(onAiFill === undefined ? [] : [{ key: 'ai', label: t('aiFill.menu'), icon: <WandSparkles />, onSelect: onAiFill }]),
         {
             key: 'wrap',
             label: t(isWrapped ? 'database.columnUnwrap' : 'database.columnWrap'),

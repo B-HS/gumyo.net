@@ -7,7 +7,7 @@ import { Input } from '@sharpening/core/components/input'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { formatCount } from '@shared/ui/format-count'
 import { FormField } from '@shared/ui/form-field'
-import { joinIds } from '@shared/ui/join-ids'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import {
     type ApiLimitFormInput,
     type ApiLimitFormValues,
@@ -69,14 +69,12 @@ export const ApiLimitForm: FC<ApiLimitFormProps> = ({ inputRef, userRef, needsUs
                     error={limitError}>
                     <Input
                         ref={inputRef}
-                        id={limitId}
+                        {...getFormControlProps({ id: limitId, error: limitError, hasHint: true })}
                         name={limit.name}
                         inputMode='numeric'
                         autoComplete='off'
                         value={limit.value}
                         disabled={isPending}
-                        aria-invalid={limitError ? true : undefined}
-                        aria-describedby={joinIds(`${limitId}-hint`, Boolean(limitError) && `${limitId}-error`)}
                         onBlur={limit.onBlur}
                         onChange={limit.onChange}
                         className='font-mono tabular-nums'

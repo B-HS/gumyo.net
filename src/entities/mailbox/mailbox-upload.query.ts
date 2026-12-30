@@ -6,16 +6,14 @@ import { mailboxAcknowledgementSchema, mailboxUploadSchema } from '@entities/mai
 
 type MailFile = { file: File; isInline: boolean }
 
-const INLINE_FIELD_NAMES = ['inline', 'isInline']
-
 const createUploadForm = ({ file, isInline }: MailFile) => {
     const form = new FormData()
     form.append('file', file)
-    INLINE_FIELD_NAMES.forEach((name) => form.append(name, String(isInline)))
+    form.append('inline', String(isInline))
     return form
 }
 
-/** Uploads a file for a message that is being written. `isInline` marks a picture of the body, sent under the field names of both hub versions. */
+/** Uploads a file for a message that is being written. `isInline` marks a picture of the body. */
 export const useUploadMailFile = () =>
     useMutation({
         mutationFn: (mailFile: MailFile) => requestMailbox('/uploads', mailboxUploadSchema, { method: 'POST', body: createUploadForm(mailFile) }),

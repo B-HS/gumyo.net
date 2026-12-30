@@ -103,6 +103,34 @@ describe('useRefreshAiModels', () => {
     })
 })
 
+describe('useRefreshAiModels 의 문구', () => {
+    test('받은 문구로 성공과 실패를 알린다', async () => {
+        let isRefused = false
+        stubHub(() => (isRefused ? createErrorResponse(502, 'AI_MODEL_FETCH_FAILED', '실패') : createDataResponse([])))
+        const { result } = renderHook(
+            () => useRefreshAiModels({ successMessage: '更新しました。', toErrorMessage: () => '更新できませんでした。' }),
+            {
+                wrapper: createWrapper(),
+            },
+        )
+
+        await act(async () => result.current.mutate('ollama'))
+        await waitFor(() => expect(showSuccess.mock.calls).toEqual([['更新しました。']]))
+        isRefused = true
+        await act(async () => result.current.mutate('ollama'))
+        await waitFor(() => expect(showError.mock.calls).toEqual([['更新できませんでした。']]))
+    })
+
+    test('문구가 없으면 실패를 알리지 않는다', async () => {
+        stubHub(() => createErrorResponse(502, 'AI_MODEL_FETCH_FAILED', '실패'))
+        const { result } = renderHook(() => useRefreshAiModels({ toErrorMessage: () => undefined }), { wrapper: createWrapper() })
+
+        await act(async () => result.current.mutate('ollama'))
+        await waitFor(() => expect(result.current.isError).toBe(true))
+        expect(showError).not.toHaveBeenCalled()
+    })
+})
+
 describe('연결 바꾸기', () => {
     const connection = {
         id: 7,

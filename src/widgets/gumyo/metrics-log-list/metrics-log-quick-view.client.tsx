@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { CodeBlock } from '@sharpening/core/components/code-block'
 import type { MetricsLog } from '@entities/gumyo/metrics-log/metrics-log.schema'
 import { QuickView, type QuickViewProps } from '@features/gumyo/quick-view/quick-view'
+import { formatJson } from '@shared/lib/format-json'
 import { Timestamp } from '@shared/ui/timestamp'
 
 type MetricsLogQuickViewProps = Pick<QuickViewProps, 'isOpen' | 'onOpenChange'> & { log: MetricsLog }
@@ -26,7 +27,7 @@ export const MetricsLogQuickView: FC<MetricsLogQuickViewProps> = ({ log, ...prop
                 { id: 'received', label: '받은 시각', value: <Timestamp value={receivedAt} /> },
             ]}>
             <div className='p-3.5'>
-                <CodeBlock code={JSON.stringify(payload, null, JSON_INDENT)} />
+                <CodeBlock code={formatJson(payload, JSON_INDENT)} />
             </div>
         </QuickView>
     )

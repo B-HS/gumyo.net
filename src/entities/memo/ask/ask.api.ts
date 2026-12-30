@@ -6,7 +6,6 @@ import {
     askPromptSchema,
     askSchema,
     type AskScope,
-    type AskSource,
     type IndexSettings,
     indexSettingsSchema,
 } from '@entities/memo/ask/ask.schema'
@@ -69,7 +68,7 @@ export const askApi = {
     createPrompt: (id: string, content: string, signal: AbortSignal) =>
         clientFetch(createUrl(id, '/prompt'), promptOneSchema, { method: 'POST', body: { content }, signal }),
     /** Keeps what a model on this device has answered. */
-    addAnswer: (id: string, answer: { question: string; content: string; modelId: string; sources: readonly AskSource[] }) =>
+    addAnswer: (id: string, answer: AskFound & { question: string; content: string; modelId: string }) =>
         clientFetch(createUrl(id, '/answers'), messageOneSchema, { method: 'POST', body: answer }),
 }
 

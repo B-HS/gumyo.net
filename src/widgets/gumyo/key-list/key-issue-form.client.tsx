@@ -6,12 +6,11 @@ import { type FC, type RefObject, useId, useRef } from 'react'
 import { type FieldErrors, useController, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
-import { Field, FieldLabel } from '@sharpening/core/components/field'
 import { Input } from '@sharpening/core/components/input'
-import { RadioGroup, RadioGroupItem } from '@sharpening/core/components/radio-group'
 import { useIssueSpotifyKey, useIssueSpotifyWidget } from '@entities/gumyo/spotify/spotify.query'
 import type { SpotifyAccount } from '@entities/gumyo/spotify/spotify.schema'
 import { useIssueWeatherKey } from '@entities/gumyo/weather/weather.query'
+import { ChoiceField } from '@features/gumyo/choice-field/choice-field'
 import type { IssuedCredential } from '@features/gumyo/credential-issue-dialog/credential-issue-dialog.client'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { ActionAlert } from '@shared/ui/action-alert'
@@ -47,8 +46,6 @@ const ISSUE_ERROR_MESSAGE = {
     CREDENTIAL_LIMIT_EXCEEDED: '종류마다 20개까지 발급할 수 있습니다. 쓰지 않는 것을 먼저 폐기하세요.',
     VALIDATION_ERROR: '입력을 확인하세요.',
 }
-const CHOICE_CLASS_NAME =
-    'flex h-9 items-center gap-2 border border-border px-2.5 text-xs whitespace-nowrap tabular-nums transition-colors hover:bg-muted/60 has-data-[state=checked]:bg-muted/60'
 
 const describeAccount = (account: SpotifyAccount) => {
     const name = getSpotifyAccountName(account)
@@ -79,10 +76,8 @@ export const KeyIssueForm: FC<KeyIssueFormProps> = ({ nameRef, defaultKind, acco
     const { submit: issueSpotifyKey } = useIssueSpotifyKey()
     const { submit: issueSpotifyWidget } = useIssueSpotifyWidget()
 
-    const kindLabelId = `${id}-kind`
     const nameId = `${id}-name`
     const accountId = `${id}-account`
-    const lifetimeLabelId = `${id}-lifetime`
     const nameError = nameState.error?.message
     const accountError = accountState.error?.message
     const needsAccount = kind.value !== 'weather'
@@ -182,24 +177,14 @@ export const KeyIssueForm: FC<KeyIssueFormProps> = ({ nameRef, defaultKind, acco
             isPending={isPending}
             onSubmit={() => void handleSubmit((values) => onIssue(requestKey(values)), handleInvalid)()}>
             <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
-                <Field>
-                    <FieldLabel id={kindLabelId} asChild>
-                        <span>종류</span>
-                    </FieldLabel>
-                    <RadioGroup
-                        value={kind.value}
-                        aria-labelledby={kindLabelId}
-                        onValueChange={kind.onChange}
-                        onBlur={kind.onBlur}
-                        className='grid-cols-1 sm:grid-cols-3'>
-                        {KEY_KINDS.map((value) => (
-                            <label key={value} className={CHOICE_CLASS_NAME}>
-                                <RadioGroupItem value={value} />
-                                {KEY_KIND_LABEL[value]}
-                            </label>
-                        ))}
-                    </RadioGroup>
-                </Field>
+                <ChoiceField
+                    label='종류'
+                    options={KEY_KINDS.map((value) => ({ value, label: KEY_KIND_LABEL[value] }))}
+                    value={kind.value}
+                    onChange={kind.onChange}
+                    onBlur={kind.onBlur}
+                    className='grid-cols-1 sm:grid-cols-3'
+                />
                 <FormField label='이름' htmlFor={nameId} labelAside='선택' error={nameError}>
                     <Input
                         ref={nameRef}
@@ -215,24 +200,14 @@ export const KeyIssueForm: FC<KeyIssueFormProps> = ({ nameRef, defaultKind, acco
                 </FormField>
                 {needsAccount ? renderAccountField() : null}
                 {kind.value === 'widget' ? null : (
-                    <Field>
-                        <FieldLabel id={lifetimeLabelId} asChild>
-                            <span>만료</span>
-                        </FieldLabel>
-                        <RadioGroup
-                            value={lifetime.value}
-                            aria-labelledby={lifetimeLabelId}
-                            onValueChange={lifetime.onChange}
-                            onBlur={lifetime.onBlur}
-                            className='grid-cols-2 sm:grid-cols-4'>
-                            {KEY_LIFETIMES.map((value) => (
-                                <label key={value} className={CHOICE_CLASS_NAME}>
-                                    <RadioGroupItem value={value} />
-                                    {LIFETIME_LABEL[value]}
-                                </label>
-                            ))}
-                        </RadioGroup>
-                    </Field>
+                    <ChoiceField
+                        label='만료'
+                        options={KEY_LIFETIMES.map((value) => ({ value, label: LIFETIME_LABEL[value] }))}
+                        value={lifetime.value}
+                        onChange={lifetime.onChange}
+                        onBlur={lifetime.onBlur}
+                        className='grid-cols-2 sm:grid-cols-4'
+                    />
                 )}
             </div>
         </DialogForm>

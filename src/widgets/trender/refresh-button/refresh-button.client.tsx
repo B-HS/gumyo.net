@@ -5,7 +5,7 @@ import type { FC } from 'react'
 import { useViewer } from '@entities/auth/session.query'
 import { refreshTrender } from '@entities/trender/trender.action'
 import { RevalidateButton } from '@features/trender/revalidate-button/revalidate-button'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 
 export type RefreshButtonProps = { target: Parameters<typeof refreshTrender>[0] }
 
@@ -15,7 +15,7 @@ export const RefreshButton: FC<RefreshButtonProps> = ({ target }) => {
     const router = useRouter()
 
     const handleRefresh = async () => {
-        unwrapActionResult(await runServerAction(() => refreshTrender(target)))
+        await callServerAction(() => refreshTrender(target))
         router.refresh()
     }
 

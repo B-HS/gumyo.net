@@ -5,7 +5,7 @@ import type { FC } from 'react'
 import { useEndSession, useEndUserSessions, userSessionListQueryOptions } from '@entities/gumyo/user-session/user-session.query'
 import type { UserSession } from '@entities/gumyo/user-session/user-session.schema'
 import { parseUserAgent } from '@features/gumyo/user-agent/parse-user-agent'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
 
@@ -49,12 +49,7 @@ export const SessionEndDialog: FC<SessionEndDialogProps> = ({
     const everyText = `${userEmail} · ${getCountText(data?.pagination.total, isError)}${isOwn ? SELF_NOTE : ''}`
 
     const handleConfirm = async () => {
-        try {
-            await (isEveryDevice ? endUserSessions(userId) : endSession(id))
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(isEveryDevice ? endUserSessions(userId) : endSession(id))
     }
 
     return (

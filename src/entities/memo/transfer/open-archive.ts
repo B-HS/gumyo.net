@@ -2,7 +2,12 @@ import { getExtension, getFileName, getFolderPath, tidyPath } from '@entities/me
 import type { ImportLeft } from '@entities/memo/transfer/import.type'
 import { readZip, ZipError } from '@shared/lib/zip/read-zip'
 
-export type ArchiveFile = { path: string; modifiedAt: Date | null; read: () => Promise<Blob> }
+export type ArchiveFile = {
+    path: string
+    modifiedAt: Date | null
+    /** Whether it came in an archive. */ isPacked: boolean
+    read: () => Promise<Blob>
+}
 
 type Archive = { files: readonly ArchiveFile[]; left: readonly ImportLeft[] }
 
@@ -26,7 +31,7 @@ const openZip = async (blob: Blob, path: string, folderPath: string, depth: numb
             if (HIDDEN.test(entry.path)) continue
             if (getExtension(entryPath) === ZIP && depth < MAX_DEPTH)
                 opened.push(await openZip(await entry.read(), entryPath, getFolderPath(entryPath), depth + 1))
-            else opened.push({ files: [{ path: entryPath, modifiedAt: entry.modifiedAt, read: entry.read }], left: [] })
+            else opened.push({ files: [{ path: entryPath, modifiedAt: entry.modifiedAt, isPacked: true, read: entry.read }], left: [] })
         }
         return join(opened)
     } catch (error) {
@@ -42,7 +47,7 @@ export const openArchive = async (files: readonly File[]): Promise<Archive> => {
         const path = tidyPath(file.webkitRelativePath || file.name)
         if (getExtension(path) === ZIP) opened.push(await openZip(file, path, files.length > 1 ? path.slice(0, -ZIP.length - 1) : '', 1))
         else if (!HIDDEN.test(path))
-            opened.push({ files: [{ path, modifiedAt: new Date(file.lastModified), read: () => Promise.resolve(file) }], left: [] })
+            opened.push({ files: [{ path, modifiedAt: new Date(file.lastModified), isPacked: false, read: () => Promise.resolve(file) }], left: [] })
     }
     return join(opened)
 }

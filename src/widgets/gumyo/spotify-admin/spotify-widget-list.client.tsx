@@ -12,13 +12,13 @@ import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { SpotifyWidgetSwitch } from '@features/gumyo/widget-switch/spotify-widget-switch.client'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
 import { getSpotifyConditions } from '@widgets/gumyo/spotify-admin/get-spotify-conditions'
 import { SPOTIFY_ACTIVE_LABEL, SPOTIFY_ACTIVE_OPTIONS, SPOTIFY_ADMIN_PATH } from '@widgets/gumyo/spotify-admin/spotify-admin.constant'
-import { SpotifyWidgetSwitch } from '@widgets/gumyo/spotify-admin/spotify-widget-switch.client'
 import { useUserCondition } from '@widgets/gumyo/user-filter/use-user-condition'
 
 type SpotifyWidgetListProps = {
@@ -77,7 +77,7 @@ export const SpotifyWidgetList: FC<SpotifyWidgetListProps> = ({ query, canWrite,
             isPriority: true,
             render: (widget) =>
                 canWrite ? (
-                    <SpotifyWidgetSwitch widget={widget} widgetName={getWidgetName(widget)} />
+                    <SpotifyWidgetSwitch scope='all' widgetId={widget.id} widgetName={getWidgetName(widget)} isActive={widget.isActive} />
                 ) : (
                     <StatusBadge
                         tone={widget.isActive ? 'success' : 'neutral'}

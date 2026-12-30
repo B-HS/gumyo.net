@@ -8,22 +8,21 @@ import { Button } from '@sharpening/core/components/button'
 import { useInterpretAiWeekly } from '@entities/rbms/ai-weekly/ai-weekly.query'
 import { aiWeeklyQueryOptions } from '@entities/rbms/ai-weekly/ai-weekly.query-options'
 import type { AiWeekly } from '@entities/rbms/ai-weekly/ai-weekly.schema'
-import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
 import { AiInsightList } from '@features/rbms/ai/ai-insight-list'
-import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
+import { AiInterpretBlock } from '@features/rbms/ai/ai-interpret-block'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
 import { AiSubsection } from '@features/rbms/ai/ai-subsection'
 import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { DataTable, type DataTableColumn } from '@features/rbms/data-table/data-table'
 import { LampLabel } from '@features/rbms/lamp/lamp-label'
 import { ScratchAutoBadge } from '@features/rbms/scratch-auto/scratch-auto-badge'
+import { addDaysToDateOnly } from '@shared/lib/date-only'
 import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
 import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 
-const WEEK_MS = 7 * 86_400_000
-const ISO_DATE_LENGTH = 10
+const DAYS_PER_WEEK = 7
 
 const COUNT_ROWS = [
     { key: 'plays', labelKey: 'plays' },
@@ -38,8 +37,7 @@ const COUNT_ROWS = [
 type TotalRow = { key: string; label: string; current: string; previous: string }
 type FocusRow = NonNullable<AiWeekly['focus']>[number]
 
-const shiftWeek = (start: string, weeks: number) =>
-    new Date(Date.parse(`${start}T00:00:00.000Z`) + weeks * WEEK_MS).toISOString().slice(0, ISO_DATE_LENGTH)
+const shiftWeek = (start: string, weeks: number) => addDaysToDateOnly(start, weeks * DAYS_PER_WEEK)
 
 /** One week next to the week before it. The weeks of the server start on a Monday in UTC. */
 export const AiWeeklyPanel: FC = () => {
@@ -165,24 +163,15 @@ export const AiWeeklyPanel: FC = () => {
                 ) : null}
                 {focus.length === 0 ? null : renderFocus(focus)}
                 {lamp_changes.length === 0 ? null : renderLampChanges(lamp_changes)}
-                {notice === null ? null : <AiDataNotice need={notice.need} />}
-                <AiInterpretSection
-                    label={t('aiLabel')}
-                    meta={answer}
-                    isPending={interpret.isPending}
-                    error={interpret.error}
-                    isBlocked={notice !== null}
-                    onInterpret={() => interpret.mutate({ week: shownWeek.start })}>
-                    {answer === null ? null : (
+                <AiInterpretBlock label={t('aiLabel')} notice={notice} interpret={interpret} input={{ week: shownWeek.start }} answer={answer}>
+                    {(output) => (
                         <>
-                            <p className='text-xs leading-5 font-medium break-keep'>{answer.output.headline}</p>
-                            <AiInsightList label={t('highlightsLabel')} insights={answer.output.highlights} />
-                            <p className='text-xs leading-5 break-keep text-muted-foreground'>
-                                {t('nextWeekNote', { text: answer.output.next_week })}
-                            </p>
+                            <p className='text-xs leading-5 font-medium break-keep'>{output.headline}</p>
+                            <AiInsightList label={t('highlightsLabel')} insights={output.highlights} />
+                            <p className='text-xs leading-5 break-keep text-muted-foreground'>{t('nextWeekNote', { text: output.next_week })}</p>
                         </>
                     )}
-                </AiInterpretSection>
+                </AiInterpretBlock>
             </>
         )
     }

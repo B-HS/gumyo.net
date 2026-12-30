@@ -12,7 +12,8 @@ export type StreamEvent = { event: string; data: string }
 export const STREAM_INTERRUPTED_CODE = 'AI_STREAM_INTERRUPTED'
 
 const MEDIA_TYPE = 'text/event-stream'
-const FRAME_SEPARATOR = '\n\n'
+const FRAME_SEPARATOR = /\r?\n\r?\n/
+const LINE_SEPARATOR = /\r?\n/
 const EVENT_FIELD = 'event:'
 const DATA_FIELD = 'data:'
 const DEFAULT_EVENT_NAME = 'message'
@@ -23,7 +24,7 @@ const listFieldValues = (lines: readonly string[], field: string) =>
     lines.filter((line) => line.startsWith(field)).map((line) => line.slice(field.length).replace(/^ /, ''))
 
 export const parseSseFrame = (frame: string): StreamEvent | null => {
-    const lines = frame.split('\n')
+    const lines = frame.split(LINE_SEPARATOR)
     const data = listFieldValues(lines, DATA_FIELD)
     if (data.length === 0) return null
 
@@ -77,7 +78,7 @@ export const readEvents = async function* (body: ReadableStream<Uint8Array>, sig
 export const streamHubEvents = async function* (url: string, init: ApiRequestInit & { signal: AbortSignal }) {
     const response = await sendBrowserRequest(url, createRequestInit({ ...init, headers: { Accept: MEDIA_TYPE } }))
     const isEventStream = response.headers.get('Content-Type')?.includes(MEDIA_TYPE)
-    if (!isEventStream || response.body === null) {
+    if (!response.ok || !isEventStream || response.body === null) {
         await parseApiResponse(response, z.never())
         return
     }

@@ -2,16 +2,10 @@
 
 import { hasLocale, useLocale, useTranslations } from 'next-intl'
 import { useTheme } from 'next-themes'
-import { type FC, useSyncExternalStore } from 'react'
+import type { FC } from 'react'
 import { Label } from '@sharpening/core/components/label'
 import { NativeSelect } from '@sharpening/core/components/native-select'
-import {
-    AUTOSYNC_OPTIONS,
-    getAutosyncOption,
-    getAutosyncServerOption,
-    setAutosyncOption,
-    subscribeAutosyncOption,
-} from '@entities/mailbox/mailbox-autosync-setting'
+import { AUTOSYNC_OPTIONS, setAutosyncOption, useAutosyncOption } from '@entities/mailbox/mailbox-autosync-setting'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { LOCALE_NAME } from '@shared/i18n/locale'
 import { usePathname, useRouter } from '@shared/mail/i18n/navigation'
@@ -31,7 +25,7 @@ export const SyncPreferences: FC = () => {
     const pathname = usePathname()
     const { theme, setTheme } = useTheme()
     const isHydrated = useIsHydrated()
-    const autosync = useSyncExternalStore(subscribeAutosyncOption, getAutosyncOption, getAutosyncServerOption)
+    const autosync = useAutosyncOption()
 
     const storedTheme = THEME_OPTIONS.find((option) => option === theme) ?? DEFAULT_THEME_OPTION
 

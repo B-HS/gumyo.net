@@ -7,14 +7,14 @@ import { AI_GAUGE_LABEL } from '@entities/rbms/ai-play/ai-play-names.constant'
 import { useInterpretAiCoach } from '@entities/rbms/ai-play/ai-play.query'
 import { aiCoachQueryOptions } from '@entities/rbms/ai-play/ai-play.query-options'
 import type { AiCoach } from '@entities/rbms/ai-play/ai-play.schema'
-import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
-import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
+import { AiInterpretBlock } from '@features/rbms/ai/ai-interpret-block'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
 import { AiSegmentChart } from '@features/rbms/ai/ai-segment-chart'
-import { formatAiRatio, MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
+import { formatAiRatio } from '@features/rbms/ai/format-ai-value'
 import { EpochTime } from '@features/rbms/epoch-time/epoch-time'
 import { LampLabel } from '@features/rbms/lamp/lamp-label'
 import { useAiPatternTagLabel, useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
+import { MISSING_VALUE } from '@shared/rbms/lib/format'
 import { formatCount } from '@shared/ui/format-count'
 import { Section } from '@shared/ui/section'
 
@@ -196,16 +196,9 @@ export const AiCoachPanel: FC<AiCoachPanelProps> = ({ scoreId }) => {
             <>
                 {renderPlay(view)}
                 {analysis === null ? null : renderAnalysis(analysis, answer?.output ?? null)}
-                {notice === null ? null : <AiDataNotice need={notice.need} />}
-                <AiInterpretSection
-                    label={t('aiLabel')}
-                    meta={answer}
-                    isPending={interpret.isPending}
-                    error={interpret.error}
-                    isBlocked={notice !== null}
-                    onInterpret={() => interpret.mutate({})}>
-                    {answer === null ? null : renderAnswer(answer.output)}
-                </AiInterpretSection>
+                <AiInterpretBlock label={t('aiLabel')} notice={notice} interpret={interpret} input={{}} answer={answer}>
+                    {renderAnswer}
+                </AiInterpretBlock>
             </>
         )
     }

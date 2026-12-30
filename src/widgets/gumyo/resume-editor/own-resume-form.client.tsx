@@ -18,22 +18,23 @@ import type { JsonIssue } from '@features/gumyo/json-editor/json-issue'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.constant'
 import { ShownOnSiteBadge } from '@features/gumyo/resume-label/shown-on-site-badge'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { downloadBlob } from '@shared/lib/download-blob'
 import { formatFileSize } from '@shared/lib/format-file-size'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FactList } from '@shared/ui/fact-list'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
@@ -42,7 +43,7 @@ import {
     checkResumeContent,
     countTextBytes,
     isSameContent,
-    readRefusedFields,
+    readRefusedResumeFields,
     type ResumeBase,
     resumeFormSchema,
     type ResumeFormValues,
@@ -51,6 +52,7 @@ import {
 } from '@widgets/gumyo/resume-editor/resume-form.schema'
 import { ResumeJsonPanel } from '@widgets/gumyo/resume-editor/resume-json-panel.client'
 import { SiteChangeDialog } from '@widgets/gumyo/resume-editor/site-change-dialog.client'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 type OwnResumeFormProps = { resume: OwnResume; listHref: string; isSiteOwner: boolean }
 type SaveInput = { changes: ResumeUpdateInput; savedBase: Omit<ResumeBase, 'revision'> }
@@ -108,12 +110,12 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
     }
 
     const save = useConsoleMutation({
-        mutationFn: async ({ changes }: SaveInput) => unwrapActionResult(await runServerAction(() => updateResumeAction(id, changes))),
+        mutationFn: ({ changes }: SaveInput) => callServerAction(() => updateResumeAction(id, changes)),
         invalidate: [CONSOLE_QUERY_KEY.RESUMES.ALL],
         successMessage: '저장했습니다.',
         onSuccess: ({ revision }, { savedBase }) => {
             applyBase({ ...savedBase, revision })
-            setSavedTime(formatKstTime(new Date().toISOString()))
+            setSavedTime(getCurrentKstTime())
         },
     })
     const reload = useConsoleMutation({
@@ -126,7 +128,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
         },
     })
     const remove = useConsoleMutation({
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => deleteResumeAction(id, type))),
+        mutationFn: () => callServerAction(() => deleteResumeAction(id, type)),
         successMessage: '이력서를 삭제했습니다.',
         toErrorMessage: (error) => getConsoleErrorMessage(error, '이력서를 삭제하지 못했습니다.'),
         onSuccess: () => {
@@ -149,7 +151,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
             return
         }
 
-        const refused = readRefusedFields(error)
+        const refused = readRefusedResumeFields(error)
         setRefusedIssues(refused.issues)
         setProblem('failed')
         if (refused.titleError) setError('title', { message: refused.titleError }, { shouldFocus: true })
@@ -185,21 +187,10 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
         if (waitingInput) send(waitingInput)
     }
 
-    const handleDelete = async () => {
-        try {
-            await remove.mutateAsync()
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleDelete = () => hasSucceeded(remove.mutateAsync())
 
-    const getStatus = (): SaveStatus => {
-        if (save.isPending) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (isContentBlocked || errors.title) return 'invalid'
-        return problem ?? 'dirty'
-    }
+    const isInvalid = isContentBlocked || Boolean(errors.title)
+    const status = getSaveStatus({ isSaving: save.isPending, isDirty, isInvalid, problem: isInvalid ? null : problem, hasSaved: Boolean(savedTime) })
 
     useKeyboardShortcut([
         {
@@ -249,7 +240,7 @@ export const OwnResumeForm: FC<OwnResumeFormProps> = ({ resume, listHref, isSite
             }
             saveBar={
                 <SaveBar
-                    status={getStatus()}
+                    status={status}
                     labels={SAVE_BAR_LABELS}
                     savedTime={savedTime}
                     formId={formId}

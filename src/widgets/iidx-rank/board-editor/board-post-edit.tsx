@@ -49,7 +49,7 @@ export const BoardPostEdit: FC<BoardPostEditProps> = ({ initialPost, initialUser
             defaultValues={{ kind: post.kind, title: post.title, content: post.content }}
             kindField={post.kind === BOARD_POST_KIND.NOTICE ? 'readOnly' : 'hidden'}
             submitError={updatePost.error ? t(getBoardErrorKey(getApiErrorCode(updatePost.error)) ?? 'board.postUpdateError') : undefined}
-            submitLabel={t('board.postUpdateSubmit')}
+            submitLabel={t('ui.save')}
             cancelHref={postPath}
             onSubmit={async ({ title, content }) => {
                 await updatePost.mutateAsync({ title, content })

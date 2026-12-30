@@ -3,7 +3,7 @@
 import { type FC, useRef } from 'react'
 import { useUpdateWeatherKeyLimit } from '@entities/gumyo/weather/weather.query'
 import type { OwnedWeatherKey } from '@entities/gumyo/weather/weather.schema'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 import { WeatherLimitForm } from '@widgets/gumyo/weather-admin/weather-limit-form.client'
 
@@ -20,12 +20,7 @@ export const WeatherLimitDialog: FC<WeatherLimitDialogProps> = ({ weatherKey: { 
     const { mutateAsync: updateLimit } = useUpdateWeatherKeyLimit()
 
     const save = async (nextLimit: number) => {
-        try {
-            await updateLimit({ id, dailyLimit: nextLimit })
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(updateLimit({ id, dailyLimit: nextLimit }))
     }
 
     return (

@@ -2,9 +2,9 @@ import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
 import type { AiProfile, AiProfileCell } from '@entities/rbms/ai-profile/ai-profile.schema'
-import { MISSING_VALUE } from '@features/rbms/ai/format-ai-value'
 import { useAiWeaknessLabel } from '@shared/rbms/hooks/use-ai-weakness-label'
 import { formatAiWeaknessValue } from '@shared/rbms/lib/ai-weakness-key'
+import { MISSING_VALUE } from '@shared/rbms/lib/format'
 import { formatCount } from '@shared/ui/format-count'
 
 type AiBpContextListProps = {

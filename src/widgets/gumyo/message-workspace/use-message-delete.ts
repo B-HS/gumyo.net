@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { adminDeleteMessageAction, adminRestoreMessageAction } from '@entities/blog-message/blog-message.action'
-import { type ActionResult, runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { type ActionResult, callServerAction } from '@shared/api/action-result'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 
@@ -21,7 +21,7 @@ export const useMessageDelete = ({ canRestore }: MessageDeleteOptions) => {
 
     const run = async <Data>(action: () => Promise<ActionResult<Data>>) => {
         try {
-            return unwrapActionResult(await runServerAction(action))
+            return await callServerAction(action)
         } catch (error) {
             if (isMissing(error)) router.refresh()
             throw error

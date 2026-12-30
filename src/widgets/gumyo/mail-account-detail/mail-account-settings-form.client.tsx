@@ -12,12 +12,12 @@ import { MAIL_ACCOUNT_LIMIT, MAIL_ERROR_MESSAGE, type OwnMailAccount } from '@en
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { CharacterCount } from '@shared/ui/character-count'
 import { FormField } from '@shared/ui/form-field'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { SwitchField } from '@shared/ui/switch-field'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
@@ -27,6 +27,7 @@ import {
     type MailAccountSettingsValues,
     toShownAccountSettings,
 } from '@widgets/gumyo/mail-account-detail/mail-account-settings-form.schema'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type MailAccountSettingsFormProps = {
     account: Pick<OwnMailAccount, 'id' | 'displayName' | 'signature' | 'isActive'>
@@ -73,7 +74,7 @@ export const MailAccountSettingsForm: FC<MailAccountSettingsFormProps> = ({ acco
         try {
             await updateAccount({ id: account.id, changes: listAccountChanges(checked, account) })
             FIELD_NAMES.filter((name) => getValues(name) === submitted[name]).forEach((name) => setValue(name, null))
-            setSavedTime(formatKstTime(new Date().toISOString()))
+            setSavedTime(getCurrentKstTime())
         } catch (error) {
             setErrorMessage(getConsoleErrorMessage(error, '저장하지 못했습니다. 잠시 뒤 다시 시도하세요.', MAIL_ERROR_MESSAGE))
             if (isMissing(error)) void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL })
@@ -90,13 +91,13 @@ export const MailAccountSettingsForm: FC<MailAccountSettingsFormProps> = ({ acco
         clearResult()
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isPending) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (isInvalid) return 'invalid'
-
-        return errorMessage === null ? 'dirty' : 'failed'
-    }
+    const status = getSaveStatus({
+        isSaving: isPending,
+        isDirty,
+        isInvalid,
+        problem: errorMessage === null ? null : 'failed',
+        hasSaved: Boolean(savedTime),
+    })
 
     return (
         <Section title='계정 설정'>
@@ -149,7 +150,7 @@ export const MailAccountSettingsForm: FC<MailAccountSettingsFormProps> = ({ acco
             </form>
             {bottomSlot
                 ? createPortal(
-                      <SaveBar status={getStatus()} labels={SAVE_BAR_LABELS} savedTime={savedTime} formId={formId} onReset={handleReset} />,
+                      <SaveBar status={status} labels={SAVE_BAR_LABELS} savedTime={savedTime} formId={formId} onReset={handleReset} />,
                       bottomSlot,
                   )
                 : null}

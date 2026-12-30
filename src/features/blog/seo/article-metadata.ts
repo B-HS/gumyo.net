@@ -1,8 +1,9 @@
 import type { PostDetail, PostDetailResponse } from '@entities/post/post.schema'
-import { buildArticleOgAlt, buildArticleOgUrl, OG_IMAGE_SIZE } from '@features/blog/seo/og-image-url'
+import { buildArticleOgAlt, buildArticleOgUrl } from '@features/blog/seo/og-image-url'
 import { ARTICLE_DESCRIPTION_MAX_LENGTH, ARTICLE_MARKDOWN_SUFFIX, HOME_PATH, RSS_ALTERNATE_TYPE } from '@features/blog/seo/seo.constant'
 import { createArticlePath } from '@shared/blog/constants/article-path'
 import { getBlogUrl } from '@shared/blog/server/get-blog-url'
+import { OG_IMAGE_SIZE } from '@shared/lib/og/og-image-size.constant'
 import { createPageMetadata } from '@shared/lib/seo/create-page-metadata'
 import { truncateText } from '@shared/lib/truncate-text'
 

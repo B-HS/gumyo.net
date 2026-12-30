@@ -1,19 +1,21 @@
 'use client'
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Ellipsis, Gauge, KeyRound, ScrollText, Trash2 } from 'lucide-react'
-import { type FC, useRef, useState } from 'react'
-import { Button } from '@sharpening/core/components/button'
+import { Gauge, KeyRound, ScrollText, Trash2 } from 'lucide-react'
+import { type FC, useState } from 'react'
 import { useRevokeWeatherKey, weatherKeyListQueryOptions } from '@entities/gumyo/weather/weather.query'
 import type { OwnedWeatherKey, WeatherKeyListQuery } from '@entities/gumyo/weather/weather.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListToolbar } from '@features/gumyo/list-toolbar/list-toolbar'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowMenuButton } from '@features/gumyo/resource-table/row-menu-button'
+import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UsageMeter } from '@features/gumyo/usage-meter/usage-meter'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -39,11 +41,10 @@ const REQUEST_LIST_PATH = '/admin/weather/logs'
 const getKeyName = ({ id, name }: Pick<OwnedWeatherKey, 'id' | 'name'>) => name ?? `키 ${id}`
 
 export const WeatherKeyList: FC<WeatherKeyListProps> = ({ query, canWrite, canDelete, canOpenUsers }) => {
-    const contentRef = useRef<HTMLDivElement>(null)
-
     const [target, setTarget] = useState<OwnedWeatherKey | null>(null)
     const [openDialog, setOpenDialog] = useState<'limit' | 'revoke' | null>(null)
 
+    const { contentRef, returnFocusToRow } = useRowFocusReturn()
     const { data, dataUpdatedAt, isError, isPlaceholderData, refetch } = useQuery({
         ...weatherKeyListQueryOptions(query),
         placeholderData: keepPreviousData,
@@ -70,20 +71,10 @@ export const WeatherKeyList: FC<WeatherKeyListProps> = ({ query, canWrite, canDe
     const handleRevoke = async () => {
         if (target === null) return true
 
-        try {
-            await revoke(target.id)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(revoke(target.id))
     }
 
-    const handleRevokeCloseFocus = (event: Event) => {
-        event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-weather-key='${target?.id}']`)
-        const table = contentRef.current?.querySelector<HTMLElement>('[data-slot=resource-table]')
-        ;(button ?? table)?.focus()
-    }
+    const handleRevokeCloseFocus = (event: Event) => returnFocusToRow(event, target?.id)
 
     const createMenuItems = (weatherKey: OwnedWeatherKey): ActionMenuItem[] => [
         ...(canWrite ? [{ key: 'limit', label: '한도 바꾸기', icon: <Gauge />, onSelect: () => handleOpen('limit', weatherKey) }] : []),
@@ -153,20 +144,11 @@ export const WeatherKeyList: FC<WeatherKeyListProps> = ({ query, canWrite, canDe
             key: 'menu',
             label: '메뉴',
             isPriority: true,
-            className: 'w-10 px-0! text-center',
+            className: ROW_ICON_COLUMN_CLASS_NAME,
             render: (weatherKey) => (
                 <ActionMenu
                     items={createMenuItems(weatherKey)}
-                    trigger={
-                        <Button
-                            variant='ghost'
-                            size='bar-icon'
-                            aria-label={`${weatherKey.userEmail} ${getKeyName(weatherKey)} 메뉴`}
-                            data-weather-key={weatherKey.id}
-                            className='w-10 text-muted-foreground hover:text-foreground'>
-                            <Ellipsis aria-hidden='true' />
-                        </Button>
-                    }
+                    trigger={<RowMenuButton aria-label={`${weatherKey.userEmail} ${getKeyName(weatherKey)} 메뉴`} rowId={weatherKey.id} />}
                 />
             ),
         },

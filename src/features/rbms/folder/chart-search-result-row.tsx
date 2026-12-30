@@ -6,7 +6,7 @@ import type { FC } from 'react'
 import { Badge } from '@sharpening/core/components/badge'
 import { formatHash } from '@shared/rbms/lib/format'
 import { BarButton } from '@shared/ui/bar-button'
-import { listNearControls } from '@shared/ui/list-near-controls'
+import { findNearControl } from '@shared/ui/find-near-control'
 import { ListRow } from '@shared/ui/list-row'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
 
@@ -36,10 +36,7 @@ export const ChartSearchResultRow: FC<ChartSearchResultRowProps> = ({
 }) => {
     const t = useTranslations('pages.folder.searchResult')
     const tShared = useTranslations('pages.shared')
-    const handoffRef = useFocusHandoff((button) => {
-        const nearButtons = listNearControls(button, ADD_BUTTON_SELECTOR)
-        return () => nearButtons.find((nearButton) => nearButton.isConnected)
-    })
+    const handoffRef = useFocusHandoff(findNearControl(ADD_BUTTON_SELECTOR))
 
     const displayTitle = title.trim() || tShared('untitledWithHash', { hash: formatHash(md5) })
 

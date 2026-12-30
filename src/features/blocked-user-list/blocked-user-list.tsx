@@ -1,11 +1,11 @@
 'use client'
 
-import { useId, useRef, type FC, type ReactNode } from 'react'
+import { useId, type FC, type ReactNode } from 'react'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { BusyButton } from '@shared/ui/busy-button'
 import { EmptyState } from '@shared/ui/empty-state'
+import { findNearControl } from '@shared/ui/find-near-control'
 import type { LinkComponentType } from '@shared/ui/link-component.type'
-import { listNearControls } from '@shared/ui/list-near-controls'
 import { RowList } from '@shared/ui/row-list'
 import { SectionBar } from '@shared/ui/section-bar'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
@@ -26,12 +26,8 @@ export type BlockedUserListProps = {
  * Section of the users a member has blocked. When the row of a pressed button goes away, the keyboard focus moves to the next button, or to the section.
  */
 export const BlockedUserList: FC<BlockedUserListProps> = ({ users, pendingId, status, labels, linkComponent, onUnblock }) => {
-    const sectionRef = useRef<HTMLElement>(null)
     const titleId = useId()
-    const handoffRef = useFocusHandoff((leaving) => {
-        const nearButtons = listNearControls(leaving, 'button')
-        return () => nearButtons.find(({ isConnected }) => isConnected) ?? sectionRef.current
-    })
+    const handoffRef = useFocusHandoff(findNearControl('button', (leaving) => leaving.closest('section')))
 
     const list =
         users.length === 0 ? (
@@ -64,7 +60,6 @@ export const BlockedUserList: FC<BlockedUserListProps> = ({ users, pendingId, st
 
     return (
         <section
-            ref={sectionRef}
             data-slot='blocked-user-list'
             aria-labelledby={titleId}
             tabIndex={-1}

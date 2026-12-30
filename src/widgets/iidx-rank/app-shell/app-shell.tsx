@@ -37,7 +37,7 @@ export const IidxAppShell: FC<IidxAppShellProps> = ({ account, defaultCollapsed,
                 {children}
             </AppShell>
             <div className='md:hidden'>
-                <PageScrollTools goToTopLabel={t('navigation.goToTop')} />
+                <PageScrollTools goToTopLabel={t('ui.goToTop')} />
             </div>
         </ShellSidebarSlotContext>
     )

@@ -19,6 +19,7 @@ export const AiModelIdForm: FC<AiModelIdFormProps> = ({ inputId, label, isPendin
     const [modelId, setModelId] = useState('')
 
     const t = useTranslations('pages')
+    const tUi = useTranslations('ui')
 
     const trimmedModelId = modelId.trim()
 
@@ -43,7 +44,7 @@ export const AiModelIdForm: FC<AiModelIdFormProps> = ({ inputId, label, isPendin
                 />
             </FormField>
             <div>
-                <BusyButton type='submit' variant='outline' isBusy={isPending} busyLabel={t('shared.loading')} disabled={trimmedModelId === ''}>
+                <BusyButton type='submit' variant='outline' isBusy={isPending} busyLabel={tUi('loading')} disabled={trimmedModelId === ''}>
                     {t('ai.modelIdForm.submit')}
                 </BusyButton>
             </div>

@@ -1,13 +1,17 @@
 'use client'
 
-import { Link2 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { FileText, Link2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type RefObject, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Textarea } from '@sharpening/core/components/textarea'
 import { quickNoteApi } from '@entities/memo/quick-note/quick-note.api'
+import { quickNotesAboutQueryOptions } from '@entities/memo/quick-note/quick-note.query'
+import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { formatLinkHost } from '@shared/lib/format-link-host'
 import { createPageHref } from '@shared/memo/lib/memo-route'
 import type { SharedNote } from '@shared/memo/lib/quick-note-address'
@@ -23,13 +27,27 @@ type QuickNoteFormProps = {
     isPending: boolean
     hasFailed: boolean
     onSubmit: (text: string) => void
+    /** Leaves for a memo that was already there. */
+    onLeave: () => void
 }
 
-const QuickNoteForm: FC<QuickNoteFormProps> = ({ note: { text: sharedText, url, title }, textRef, isPending, hasFailed, onSubmit }) => {
+const SHOWN_NOTES = 3
+
+/** The address, when nothing else was pasted. */
+const readPastedUrl = (text: string) => {
+    const pasted = text.trim()
+    return /^https?:\/\/\S+$/.test(pasted) && URL.canParse(pasted) ? pasted : null
+}
+
+const QuickNoteForm: FC<QuickNoteFormProps> = ({ note: { text: sharedText, url, title }, textRef, isPending, hasFailed, onSubmit, onLeave }) => {
     const [text, setText] = useState(sharedText)
+    const [pastedUrl, setPastedUrl] = useState<string | null>(null)
 
     const id = useId()
     const t = useTranslations('memo')
+
+    const getName = usePageName()
+    const { data: found = [] } = useQuery(quickNotesAboutQueryOptions(url ?? pastedUrl))
 
     const submit = () => onSubmit(text.trim())
 
@@ -59,6 +77,7 @@ const QuickNoteForm: FC<QuickNoteFormProps> = ({ note: { text: sharedText, url, 
                         aria-invalid={hasFailed || undefined}
                         aria-describedby={hasFailed ? `${id}-error` : undefined}
                         onChange={(event) => setText(event.target.value)}
+                        onPaste={(event) => setPastedUrl(readPastedUrl(event.clipboardData.getData('text/plain')) ?? pastedUrl)}
                         onKeyDown={(event) => {
                             if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || isPending) return
                             event.preventDefault()
@@ -66,6 +85,26 @@ const QuickNoteForm: FC<QuickNoteFormProps> = ({ note: { text: sharedText, url, 
                         }}
                     />
                 </FormField>
+                {found.length === 0 ? null : (
+                    <section aria-label={t('quickNoteFound')} className='flex min-w-0 flex-col border border-border'>
+                        <p className='border-b border-border bg-muted/30 px-3 py-1.5 text-2xs leading-4 text-muted-foreground'>
+                            {t('quickNoteFound')}
+                        </p>
+                        <ul className='divide-y divide-border'>
+                            {found.slice(0, SHOWN_NOTES).map((page) => (
+                                <li key={page.id}>
+                                    <MemoLink
+                                        href={createPageHref(page.id, { type: 'all' })}
+                                        onClick={onLeave}
+                                        className='flex min-w-0 items-center gap-2 px-3 py-2 text-xs leading-5 outline-none hover:bg-muted/40 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
+                                        <FileText aria-hidden='true' className='size-3.5 shrink-0 text-muted-foreground' />
+                                        <span className='truncate'>{getName(page)}</span>
+                                    </MemoLink>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
             </div>
         </DialogForm>
     )
@@ -110,6 +149,7 @@ export const QuickNoteDialog: FC<QuickNoteDialogProps> = ({ note, onOpenChange }
                     isPending={isPending}
                     hasFailed={hasFailed}
                     onSubmit={(text) => submit(handleSubmit(text))}
+                    onLeave={() => onOpenChange(false)}
                 />
             )}
         </SubmitDialog>

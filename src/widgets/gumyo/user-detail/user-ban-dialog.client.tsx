@@ -3,6 +3,7 @@
 import { type FC, useRef } from 'react'
 import { useBanUser } from '@entities/gumyo/user/user.query'
 import type { User } from '@entities/gumyo/user/user.schema'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { toBanSeconds, type UserBanFormValues } from '@widgets/gumyo/user-detail/user-ban-dialog.schema'
 import { UserBanForm } from '@widgets/gumyo/user-detail/user-ban-form.client'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
@@ -26,14 +27,8 @@ export const UserBanDialog: FC<UserBanDialogProps> = ({ user, activeSessionCount
 
     const { mutateAsync: banUser } = useBanUser()
 
-    const ban = async (values: UserBanFormValues) => {
-        try {
-            await banUser({ userId: user.id, banReason: values.reason, banExpiresIn: toBanSeconds(values) })
-            return true
-        } catch {
-            return false
-        }
-    }
+    const ban = (values: UserBanFormValues) =>
+        hasSucceeded(banUser({ userId: user.id, banReason: values.reason, banExpiresIn: toBanSeconds(values) }))
 
     return (
         <SubmitDialog

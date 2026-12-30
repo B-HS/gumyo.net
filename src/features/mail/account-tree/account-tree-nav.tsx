@@ -10,8 +10,10 @@ import type { MailboxAccount, MailboxFolder } from '@entities/mailbox/mailbox.sc
 import { AccountRow } from '@features/mail/account-tree/account-row'
 import { FolderContextMenu } from '@features/mail/account-tree/folder-context-menu'
 import { FolderNavItem } from '@features/mail/account-tree/folder-nav-item'
-import { countUnread, FOLDER_ICON, getFolderDisplayType, getFolderLabelKey, getNavigableFolders } from '@features/mail/folder-label/folder-label'
+import { countUnread, FOLDER_ICON, getFolderDisplayType, getNavigableFolders } from '@features/mail/folder-label/folder-label'
+import { useFolderName } from '@features/mail/folder-label/use-folder-name'
 import { Link } from '@shared/mail/i18n/navigation'
+import { LoadingRegion } from '@shared/ui/loading-region'
 
 const SKELETON_ACCOUNT_KEYS = [0, 1]
 const SKELETON_FOLDER_KEYS = [0, 1, 2]
@@ -57,6 +59,7 @@ export const AccountTreeNav: FC<AccountTreeNavProps> = ({
 }) => {
     const [internalOpenState, setInternalOpenState] = useState<Record<number, boolean>>({})
     const t = useTranslations()
+    const getFolderName = useFolderName()
     const folderListIdPrefix = useId()
     const resolvedOpenState = openState ?? internalOpenState
 
@@ -80,14 +83,12 @@ export const AccountTreeNav: FC<AccountTreeNavProps> = ({
     )
 
     const renderFolderItem = (folder: MailboxFolder) => {
-        const labelKey = getFolderLabelKey(folder)
-
         return (
             <li key={folder.id}>
                 <FolderContextMenu folderId={folder.id} onMarkAllRead={(folderId) => onMarkAllRead({ folderId })}>
                     <FolderNavItem
                         icon={FOLDER_ICON[getFolderDisplayType(folder)]}
-                        label={labelKey ? t(`mail.${labelKey}`) : folder.name}
+                        label={getFolderName(folder)}
                         isActive={selectedFolderId === folder.id}
                         unreadCount={folder.unreadCount}
                         onClick={() => onFolderSelect(folder)}
@@ -99,7 +100,7 @@ export const AccountTreeNav: FC<AccountTreeNavProps> = ({
 
     if (isLoading) {
         return (
-            <div role='status' aria-label={t('common.loading')}>
+            <LoadingRegion label={t('common.loading')}>
                 {SKELETON_ACCOUNT_KEYS.map((accountKey) => (
                     <div key={accountKey} className='border-b border-sidebar-border pb-1 last:border-b-0'>
                         <div className='flex h-9 items-center ps-3 pointer-coarse:h-11'>
@@ -113,7 +114,7 @@ export const AccountTreeNav: FC<AccountTreeNavProps> = ({
                         ))}
                     </div>
                 ))}
-            </div>
+            </LoadingRegion>
         )
     }
 

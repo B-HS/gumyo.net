@@ -2,7 +2,7 @@ import { MAX_DECODED_PIXELS } from '@shared/scan-cropper/constants/scanner'
 import type { IFD } from 'utif'
 import { checkTiffDirectories } from '@shared/scan-cropper/lib/check-tiff-directories'
 import { ImageLoadError } from '@shared/scan-cropper/lib/errors'
-import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
 
 const CHANNEL_COUNT = 4
 const WIDTH_TAG = 't256'

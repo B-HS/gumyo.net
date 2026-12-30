@@ -49,6 +49,8 @@ const createPage = (
     tags: [],
     createdBy: userId,
     updatedBy: userId,
+    ownerId: null,
+    verification: null,
     visitedAt: null,
     notify: null,
     seq: 0,
@@ -113,8 +115,17 @@ const listChanged = (
 
     switch (operation.type) {
         case 'page.update': {
-            const isRenamed = operation.changes.title !== undefined && operation.changes.title !== page.title
-            return [{ ...page, ...operation.changes, ...(isRenamed ? { updatedAt: changedAt, updatedBy: userId } : {}) }]
+            const { verification, ...changes } = operation.changes
+            const isRenamed = changes.title !== undefined && changes.title !== page.title
+            const checked = verification == null ? null : { until: verification.until, by: userId, at: changedAt }
+            return [
+                {
+                    ...page,
+                    ...changes,
+                    ...(verification === undefined ? {} : { verification: checked }),
+                    ...(isRenamed ? { updatedAt: changedAt, updatedBy: userId } : {}),
+                },
+            ]
         }
         case 'value.set':
             return [{ ...page, values: changeValues(page.values, operation.values), updatedAt: changedAt, updatedBy: userId }]

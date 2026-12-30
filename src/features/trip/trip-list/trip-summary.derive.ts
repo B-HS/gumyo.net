@@ -1,12 +1,12 @@
 import type { TripSummary } from '@entities/trip/trip/trip.type'
 import type { GlobeEndpointInput, GlobePointInput } from '@features/trip/globe/globe-math'
 import type { TripStatusTone } from '@features/trip/trip-list/trip-status.constant'
+import { MS_PER_DAY } from '@shared/lib/date-only'
 import { AIRPORTS, asAirportCode, isAirportCode } from '@shared/trip/constants/airports'
 import { COUNTRIES, countryName, isCountryCode } from '@shared/trip/constants/countries'
 import { HOME_AIRPORT_CODE } from '@shared/trip/constants/trip'
 import { formatTripDateRange } from '@shared/trip/lib/format-trip-date'
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000
 const ROUTE_KEY_SEPARATOR = '-'
 const ROUTE_ARROW = ' → '
 const ROUTE_LABEL_SEPARATOR = ' · '

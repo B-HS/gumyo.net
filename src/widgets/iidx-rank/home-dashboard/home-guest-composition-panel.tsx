@@ -1,21 +1,21 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { DIFFICULTIES } from '@entities/iidx-rank/catalog/catalog.dto'
 import { BarCountList } from '@features/iidx-rank/bar-count-list/bar-count-list'
+import { formatCount } from '@shared/ui/format-count'
 import { HomeCatalogPanel } from '@widgets/iidx-rank/home-dashboard/home-catalog-panel'
 
 const LABEL_CLASS_NAME = 'w-24'
 
 export const HomeGuestCompositionPanel: FC = () => {
     const t = useTranslations()
-    const locale = useLocale()
     const toItem = (id: string, label: string, count: number, total: number) => ({
         id,
         label,
         ratio: count / total,
-        value: count.toLocaleString(locale),
+        value: formatCount(count),
         isMuted: count === 0,
     })
 

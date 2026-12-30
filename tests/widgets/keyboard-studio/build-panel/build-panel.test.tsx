@@ -33,12 +33,13 @@ afterEach(() => {
     clickAnchor.mockReset()
 })
 
-test('배선도와 묶음을 옛 앱과 같은 이름과 형식으로 내려받는다', () => {
+test('배선도와 묶음을 옛 앱과 같은 이름과 형식으로 내려받는다', async () => {
     render(<BuildPanel keyboard={createPresetKeyboard('Alpha')} onSaveMeta={mock()} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'wiring-diagram.svg' }))
     fireEvent.click(screen.getByRole('button', { name: 'Download project bundle (.zip)' }))
 
+    await waitFor(() => expect(downloads).toHaveLength(2))
     expect(downloads.map(({ blob, fileName }) => [fileName, blob.type])).toEqual([
         ['wiring-diagram.svg', 'image/svg+xml'],
         ['keyboard-project.zip', 'application/zip'],

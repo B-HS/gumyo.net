@@ -5,9 +5,10 @@ import { Mail, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { type FC, useState } from 'react'
 import { mailFoldersQueryOptions, ownMailAccountListQueryOptions, useReorderMailAccounts } from '@entities/gumyo/mail-account/mail-account.query'
-import { MAIL_ERROR_MESSAGE, type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import { type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { MailAccountStatus } from '@features/gumyo/mail-account/mail-account-status'
+import { MAIL_CONNECT_ERROR_MESSAGE } from '@features/gumyo/mail-account/mail-connect-error.constant'
 import { MAIL_PROVIDER_LABEL } from '@features/gumyo/mail-account/mail-provider.constant'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
@@ -24,12 +25,7 @@ const PATHNAME = '/manage/mail/accounts'
 const ADDRESS = { pathname: PATHNAME, query: {} }
 const CONNECT_RESULT = {
     successMessage: '메일 계정을 연결했습니다.',
-    errorMessageByCode: {
-        ...MAIL_ERROR_MESSAGE,
-        MAIL_OAUTH_STATE_INVALID: '연결 요청이 만료됐습니다.',
-        MAIL_OAUTH_EXCHANGE_FAILED: 'Google 이 연결을 거절했습니다.',
-        MAIL_OAUTH_ACCOUNT_TAKEN: '이미 다른 사용자가 연결한 메일 계정입니다.',
-    },
+    errorMessageByCode: MAIL_CONNECT_ERROR_MESSAGE,
 } as const
 const MUTED_CLASS_NAME = 'text-2xs text-muted-foreground'
 const SKELETON_ROW_COUNT = 5

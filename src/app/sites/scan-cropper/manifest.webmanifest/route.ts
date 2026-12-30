@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { SITES } from '@shared/constants/site'
+import { createManifestResponse } from '@shared/lib/create-manifest-response'
 import { SITE_SHORT_NAME, WARM_THEME_COLOR } from '@shared/scan-cropper/constants/site'
 import { SCAN_CROPPER_CATALOGS } from '@shared/scan-cropper/i18n/catalogs'
 
@@ -38,4 +39,4 @@ const MANIFEST = {
 
 export const dynamic = 'force-static'
 
-export const GET = () => Response.json(MANIFEST, { headers: { 'Content-Type': 'application/manifest+json' } })
+export const GET = () => createManifestResponse(MANIFEST)

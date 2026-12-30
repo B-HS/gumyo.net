@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, ArrowRight, ChevronDown, Copy, PencilLine, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Copy, PencilLine, Pin, PinOff, Plus, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
@@ -13,6 +13,7 @@ import { ViewIcon } from '@features/memo/database-view/view-icon'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
+import { usePins } from '@features/memo/pins/use-pins'
 import { createDatabaseHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BAR_CELL_STATE_CLASS } from '@shared/ui/bar-cell-class.constant'
@@ -39,7 +40,16 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onSelec
     const getViewName = useViewName()
     const { addView, changeView, duplicateView, removeView } = useStructureCommands()
 
+    const { isPinned, toggle } = usePins()
+
     const index = views.indexOf(selected)
+    const href = createDatabaseHref(selected.pageId, selected.id)
+    const pinAction: ActionMenuItem = {
+        key: 'pin',
+        label: t(isPinned(href) ? 'pinView.take' : 'pinView.put'),
+        icon: isPinned(href) ? <PinOff /> : <Pin />,
+        onSelect: () => void toggle(href),
+    }
 
     const open = (view: Pick<MemoView, 'id' | 'pageId'> | null) => {
         if (view === null) return
@@ -73,6 +83,7 @@ export const ViewTabs: FC<ViewTabsProps> = ({ views, selected, isLocked, onSelec
             onSelect: () => onDialogOpen({ type: 'rename-view', view: selected, name: getViewName(selected) }),
         },
         { key: 'duplicate', label: t('database.viewDuplicate'), icon: <Copy />, onSelect: () => void duplicateView(selected).then(open) },
+        ...(onSelect === undefined ? [pinAction] : []),
         ...(index > 0
             ? [{ key: 'back', label: t('database.columnBack'), icon: <ArrowLeft />, onSelect: () => move(views[index - 2], views[index - 1]) }]
             : []),

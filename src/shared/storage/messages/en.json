@@ -85,7 +85,6 @@
     "filterVideo": "Video",
     "filterAudio": "Audio",
     "previousPage": "Previous",
-    "nextPage": "Next",
     "moveSuccess": "Moved successfully.",
     "retry": "Retry",
     "loadError": "Failed to load",

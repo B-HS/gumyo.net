@@ -9,7 +9,7 @@ import type { SpotifyAccount } from '@entities/gumyo/spotify/spotify.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
 import { useConnectResult } from '@shared/gumyo/hooks/use-connect-result'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BarButton } from '@shared/ui/bar-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -54,12 +54,7 @@ export const SpotifyConnection: FC = () => {
     const handleDelete = async () => {
         if (deleteTarget === null) return true
 
-        try {
-            await deleteAccount(deleteTarget.id)
-            return true
-        } catch (error) {
-            return isMissing(error)
-        }
+        return isDoneOrMissing(deleteAccount(deleteTarget.id))
     }
 
     const handleDeleteCloseFocus = (event: Event) => {

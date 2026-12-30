@@ -77,7 +77,7 @@ export const ImageBrowser: FC<ImageBrowserProps> = ({ query, images, pagination,
 
     const handleDeleteCloseFocus = (event: Event) => {
         event.preventDefault()
-        const button = contentRef.current?.querySelector<HTMLElement>(`[data-image-actions='${deleteTarget?.id}']`)
+        const button = contentRef.current?.querySelector<HTMLElement>(`[data-row-action='${deleteTarget?.id}']`)
         ;(button ?? contentRef.current)?.focus()
     }
 

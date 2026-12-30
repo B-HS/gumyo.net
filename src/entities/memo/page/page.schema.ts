@@ -32,10 +32,14 @@ const styleSchema = z.looseObject({
     isGallery: z.boolean().optional().catch(undefined),
 })
 
+const PICTURE_ADDRESS = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/
+
 /** Stands before the name of a page. The app has a picture for the names of symbols that it knows. */
 const iconSchema = z.discriminatedUnion('type', [
     z.object({ type: z.literal('emoji'), value: z.string() }),
     z.object({ type: z.literal('symbol'), name: z.string(), color: z.enum(OPTION_COLORS).optional().catch(undefined) }),
+    /** The whole picture is in the address, so nobody has to ask another server for it. */
+    z.object({ type: z.literal('picture'), data: z.string().regex(PICTURE_ADDRESS) }),
 ])
 
 /** The picture above a page. `offset` is the part of a high one that shows, from its top at 0 to its bottom at 1. */
@@ -52,6 +56,13 @@ const digestSchema = z.object({
     fileCount: countSchema.default(0),
     /** The first picture. */
     imageId: z.string().nullable().default(null),
+})
+
+/** Somebody has looked whether what a memo says is still right. `until` is missing where that has no end. */
+const verificationSchema = z.object({
+    until: z.string().nullable().default(null),
+    by: z.string().nullable().default(null),
+    at: isoDateStringSchema.nullable().default(null),
 })
 
 export const memoPageSchema = z.object({
@@ -100,6 +111,9 @@ export const memoPageSchema = z.object({
     /** Who has made it, and who has last changed it. Missing when the account is gone. */
     createdBy: z.string().nullable().default(null),
     updatedBy: z.string().nullable().default(null),
+    /** Who takes care of it. */
+    ownerId: z.string().nullable().default(null),
+    verification: verificationSchema.nullable().catch(null).default(null),
     /** When the user last had it open, on any device. */
     visitedAt: isoDateStringSchema.nullable().catch(null).default(null),
     /** `null` for what is usual: everything for the owner, and the own conversations for others. */

@@ -29,6 +29,8 @@ export type MemoCommit = Partial<MemoStructure> & {
 /** A body as the hub has it. With `encryption` nobody can read the `state` without the password. */
 export type StoredBody = { pageId: string; state: Uint8Array; revision: number; encryption?: MemoEncryption }
 
+export type BodySize = { pageId: string; size: number }
+
 /** Of an edit of a locked memo. It is the whole text, made from what the hub had at `revision`. */
 export type SealedEdit = { encryption: MemoEncryption; revision: number; fileIds: readonly string[] }
 
@@ -74,6 +76,8 @@ export type MemoDatabase = {
     /** For what the hub answers to a change of a database, which comes outside of the other changes. */
     commitStructure: (structure: MemoStructure) => Promise<void>
     readBody: (pageId: string) => Promise<{ body: StoredBody | null; edits: BodyEdit[] }>
+    /** Which memos are here with their text, and how many bytes that takes. */
+    measureBodies: () => Promise<readonly BodySize[]>
     /** The edits of all bodies in the order they were made. */
     readEdits: () => Promise<BodyEdit[]>
     /** Returns the key of the edit. */

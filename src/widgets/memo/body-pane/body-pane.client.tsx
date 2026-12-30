@@ -29,7 +29,7 @@ import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import { getPageLayout } from '@entities/memo/database/page-layout'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { getPageHref } from '@entities/memo/page/page-href'
-import { isOwn, listWayUp } from '@entities/memo/page/page-tree'
+import { isMemoTemplate, isOwn, listWayUp } from '@entities/memo/page/page-tree'
 import { ShareNotice } from '@features/memo/access/share-notice'
 import { type QuotedPart, showQuotedPart } from '@features/memo/ask/quoted-part'
 import { PageBacklinks } from '@features/memo/backlink/page-backlinks'
@@ -58,6 +58,7 @@ import { PeopleProvider } from '@features/memo/people/people-context'
 import { PeerFaces } from '@features/memo/presence/peer-faces'
 import { usePeers } from '@features/memo/presence/use-peers'
 import { PublicationNotice } from '@features/memo/publication/publication-notice'
+import { startText } from '@features/memo/body-editor/start-text'
 import { TitleField } from '@features/memo/title-field/title-field'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { useToday } from '@shared/hooks/use-today'
@@ -70,9 +71,12 @@ import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
+import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-templates'
 import { MemoBody } from '@widgets/memo/body-pane/memo-body.client'
+import { PageCheckLine } from '@widgets/memo/body-pane/page-check-line.client'
 import { PageTimes } from '@widgets/memo/body-pane/page-times.client'
 import { SaveStatus } from '@widgets/memo/body-pane/save-status'
+import { SiblingMenu } from '@widgets/memo/body-pane/sibling-menu.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
 
@@ -100,7 +104,8 @@ type BodyPaneProps = {
     /** `null` where there is no room for comments. */
     talk: PageTalk | null
     isAsking: boolean
-    onAskToggle: () => void
+    /** `null` where the button for questions is in the header of the app. */
+    onAskToggle: (() => void) | null
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
@@ -133,11 +138,12 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         isComplete,
         pages,
         sources,
-        settings: { client },
+        settings: { client, firstLine },
         vault: { openIds },
     } = useMemoState()
     const { rename, toggleFavorite, toggleReadOnly, restore } = useMemoCommands()
     const { listBodyActions, listTrashActions } = usePageActions(onDialogOpen)
+    const { createFrom } = useMemoTemplates()
     const getName = usePageName()
     const today = useToday() ?? ''
     const page = pageId === null ? undefined : pages.get(pageId)
@@ -282,12 +288,15 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
             }
             phoneBar={canWrite && writtenEditor !== null ? <BodyKeyboardBar editor={writtenEditor} {...toolProps} /> : null}
             trail={
-                <PageBarTrail
-                    label={t('bodyLabel')}
-                    items={isBeside ? [{ label: getName(page) }] : [...crumbs, { label: getName(page) }]}
-                    linkComponent={MemoLink}
-                    className='max-md:flex'
-                />
+                <>
+                    <PageBarTrail
+                        label={t('bodyLabel')}
+                        items={isBeside ? [{ label: getName(page) }] : [...crumbs, { label: getName(page) }]}
+                        linkComponent={MemoLink}
+                        className='max-md:flex'
+                    />
+                    {isBeside ? null : <SiblingMenu page={page} view={view} />}
+                </>
             }
             end={
                 isTrashed ? (
@@ -310,7 +319,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 <LockOpen aria-hidden='true' />
                             </BarIconButton>
                         ) : null}
-                        {isBeside || isLocked || !isOwn(page) ? null : (
+                        {onAskToggle === null || isBeside || isLocked || !isOwn(page) ? null : (
                             <BarIconButton isWide label={t('ask')} isActive={isAsking} shortcut={{ shortcutKey: 'J' }} onClick={onAskToggle}>
                                 <Sparkles aria-hidden='true' />
                             </BarIconButton>
@@ -423,7 +432,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 placeholder={t('nameless')}
                                 isNew={page.seq === 0 && page.title === ''}
                                 onSave={(title) => rename(page, title)}
-                                onEnter={() => editor?.commands.focus('start')}
+                                onEnter={() => editor !== null && startText(editor, firstLine)}
                             />
                         ) : (
                             <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{getName(page)}</h1>
@@ -442,9 +451,24 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                             <p className='text-2xs leading-normal text-muted-foreground'>{t('archiveNotice')}</p>
                         ) : null}
                         {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
+                        <PageCheckLine
+                            page={page}
+                            today={today}
+                            onOpen={isTrashed || !mayEdit(page) ? undefined : () => onDialogOpen({ type: 'page-check', page })}
+                        />
                         {page.isTemplate ? (
-                            <p className='border-s border-signal ps-2.5 text-2xs leading-normal text-muted-foreground'>
-                                {t('database.templateNotice')}
+                            <p className='flex flex-wrap items-center gap-x-3 gap-y-1 border-s border-signal ps-2.5 text-2xs leading-normal text-muted-foreground'>
+                                {t(isMemoTemplate(page) ? 'template.notice' : 'database.templateNotice')}
+                                {isMemoTemplate(page) ? (
+                                    <Button
+                                        type='button'
+                                        variant='link'
+                                        size='xs'
+                                        className='px-0'
+                                        onClick={() => void createFrom(page, null, { type: 'all' })}>
+                                        {t('template.use')}
+                                    </Button>
+                                ) : null}
                             </p>
                         ) : null}
                     </header>

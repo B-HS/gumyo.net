@@ -2,6 +2,7 @@
 
 import { useState, type FC, type ReactNode, type RefObject } from 'react'
 import { IssuedSecret } from '@features/issued-secret/issued-secret'
+import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
 
@@ -66,7 +67,7 @@ export const CredentialIssueDialog: FC<CredentialIssueDialogProps> = ({
                                 description='지금 복사해 저장하세요. 닫으면 다시 볼 수 없습니다.'
                                 secret={credential.secret}
                                 copyLabel='복사'
-                                copyMessages={{ success: `${secretName} 복사됨`, error: `${secretName} 복사 실패` }}
+                                copyMessages={createCopyMessages(secretName)}
                                 closeLabel='닫기'
                                 onClose={() => setIsLeaving(true)}
                             />

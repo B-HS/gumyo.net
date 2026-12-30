@@ -18,9 +18,10 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { getMoveTargets } from '@features/mail/folder-label/folder-label'
 import { MoveMenu } from '@features/mail/move-menu/move-menu'
+import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import { useIsCompact } from '@shared/mail/hooks/use-is-compact'
-import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/mail/ui/dropdown-menu-sub'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
 
 const CELL_CLASS = 'text-foreground'
 const WIDE_CELL_CLASS = 'hidden text-foreground @sm:inline-flex'
@@ -71,12 +72,7 @@ export const SelectionBar: FC<SelectionBarProps> = ({
         return isAllSelected || 'indeterminate'
     }
 
-    const moveItems = moveTargets.map((folder) => (
-        <DropdownMenuItem key={folder.id} onSelect={() => onMove(folder)}>
-            <Folder aria-hidden='true' />
-            <span className='min-w-0 truncate leading-normal'>{folder.name}</span>
-        </DropdownMenuItem>
-    ))
+    const moveItems = <MoveMenuItems targets={moveTargets} onMove={onMove} />
 
     return (
         <div data-slot='selection-bar' className='@container flex h-sub-bar shrink-0 items-stretch border-b border-border bg-background'>

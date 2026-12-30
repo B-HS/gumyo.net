@@ -8,14 +8,16 @@ import { Checkbox } from '@sharpening/core/components/checkbox'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from '@sharpening/core/components/context-menu'
 import { Spinner } from '@sharpening/core/components/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
+import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import { cn } from '@sharpening/core/lib/cn'
+import { getSenderName } from '@entities/mailbox/get-sender-name'
 import type { MailboxFolder, MailboxMessage } from '@entities/mailbox/mailbox.schema'
+import { ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from '@shared/ui/context-menu-sub'
 import { HighlightText } from '@shared/ui/highlight-text'
 import { useLongPress } from '@shared/mail/hooks/use-long-press'
 import { useSwipeActions } from '@shared/mail/hooks/use-swipe-actions'
 import { formatRelativeTime } from '@shared/mail/lib/format-date'
 import { sanitizeSnippet } from '@shared/mail/lib/sanitize-snippet'
-import { ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from '@shared/mail/ui/context-menu-sub'
 
 const DESTRUCTIVE_MENU_ITEM_CLASS = 'text-destructive focus:bg-destructive/10 focus:text-destructive'
 const HIDDEN_WHILE_ROW_ACTIONS_CLASS = 'group-hover:invisible [@media(hover:hover)]:group-has-[:focus-visible]:invisible'
@@ -75,7 +77,7 @@ export const MessageRow: FC<MessageRowProps> = ({
     const t = useTranslations('mail')
     const tc = useTranslations('common')
     const locale = useLocale()
-    const senderName = message.fromAddress?.name || message.fromAddress?.address || t('unknownSender')
+    const senderName = getSenderName(message) ?? t('unknownSender')
     const subject = message.subject ?? t('noSubject')
     const date = message.receivedAt ?? message.sentAt
     const isUnread = !message.isRead
@@ -318,12 +320,7 @@ export const MessageRow: FC<MessageRowProps> = ({
                             {t('moveToFolder')}
                         </ContextMenuSubTrigger>
                         <ContextMenuSubContent className='max-h-72 overflow-y-auto'>
-                            {moveTargets.map((folder) => (
-                                <ContextMenuItem key={folder.id} onSelect={() => onMove(message, folder)}>
-                                    <Folder aria-hidden='true' />
-                                    <span className='min-w-0 truncate leading-normal'>{folder.name}</span>
-                                </ContextMenuItem>
-                            ))}
+                            <MoveMenuItems targets={moveTargets} onMove={(folder) => onMove(message, folder)} Item={ContextMenuItem} />
                         </ContextMenuSubContent>
                     </ContextMenuSub>
                 )}
