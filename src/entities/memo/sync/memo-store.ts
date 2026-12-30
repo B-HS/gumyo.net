@@ -2,6 +2,7 @@ import { listPartsOf, takeReceived } from '@entities/memo/access/take-received'
 import type { BodyApi } from '@entities/memo/body/body.api'
 import { EMPTY_CALENDAR, type StoredCalendar } from '@entities/memo/calendar/stored-calendar'
 import type { MemoSourceMap, MemoViewMap } from '@entities/memo/database/database-parts'
+import type { HubValues } from '@entities/memo/database/made-values'
 import type { FileApi } from '@entities/memo/file/file.api'
 import type { MemoFileKind } from '@entities/memo/file/file.schema'
 import type { ConnectLive, LiveEvent } from '@entities/memo/live/live.type'
@@ -696,6 +697,20 @@ export const createMemoStore = ({
                     await withDatabase(async (database) => database.writeCalendar(change((await database.readCalendar()) ?? EMPTY_CALENDAR)))
                 } catch (error) {
                     console.error('[memo] 캘린더를 기기에 저장하지 못했다', error)
+                }
+            },
+        },
+        /** What the hub has last worked out for the rows of a source, as this device has seen it. */
+        hubValues: {
+            /** Resolves to `null` when nothing was seen, or when this device cannot store anything. */
+            read: (sourceId: string) => withDatabase((database) => database.readHubValues(sourceId)).catch(() => null),
+            update: async (sourceId: string, change: (values: HubValues) => HubValues) => {
+                try {
+                    await withDatabase(async (database) =>
+                        database.writeHubValues(sourceId, change((await database.readHubValues(sourceId)) ?? new Map())),
+                    )
+                } catch (error) {
+                    console.error('[memo] 수식의 결과를 기기에 저장하지 못했다', error)
                 }
             },
         },

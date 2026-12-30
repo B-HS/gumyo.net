@@ -78,7 +78,7 @@ export const isTriggerReady = (trigger: AutomationTrigger) => trigger.type !== '
 
 /** The properties that an action can write into. */
 export const listGivenProperties = (properties: readonly MemoProperty[]) =>
-    properties.filter((property) => property.type !== 'title' && property.type !== 'files' && isWritten(property))
+    properties.filter((property) => property.type !== 'title' && property.type !== 'files' && property.type !== 'verification' && isWritten(property))
 
 /** Where the value of a property comes from. */
 export const GIVEN_WAYS = ['fixed', 'today', 'now', 'actor', 'row', 'formula', 'empty'] as const

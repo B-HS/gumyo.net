@@ -99,6 +99,7 @@ type FakeMemoHubOptions = {
 const schema = getSchema([...BODY_SCHEMA_EXTENSIONS])
 
 const NO_CONTENT = 204
+const RELATED_AT_ONCE = 100
 const WEBHOOKS_PATH = '/api/memo/webhooks'
 const DEVICES_PATH = '/api/memo/devices'
 const FILES_PATH = '/api/memo/files'
@@ -446,6 +447,20 @@ export const setUpFakeMemoHub = ({
     /** What was written as Markdown: whole memos and what went below the text of others. */
     const writtenMarkdowns: { pageId: string; title?: string; markdown: string }[] = []
 
+    /** The titles of the rows that a relation leads to, by the page and the property. */
+    const related = new Map<string, readonly string[]>()
+
+    const answerRelated = (pageId: string, propertyId: string, cursor: string | null) => {
+        const titles = related.get(`${pageId}/${propertyId}`) ?? []
+        const start = Number(cursor ?? 0)
+        const end = start + RELATED_AT_ONCE
+        return createDataResponse({
+            count: titles.length,
+            items: titles.slice(start, end).map((title, index) => ({ id: `related-${start + index}`, title, icon: null })),
+            nextCursor: end < titles.length ? `${end}` : null,
+        })
+    }
+
     /** A row with what a template has. */
     const createFromTemplate = ({ templateId, values, ...row }: z.output<typeof templateRowSchema>) => {
         const template = hub.pages.get(templateId)
@@ -770,6 +785,8 @@ export const setUpFakeMemoHub = ({
         if (part === undefined && pageId !== '' && method === 'DELETE') return deletePages(({ trashRootId }) => trashRootId === pageId)
         if (part === undefined && hub.pages.has(pageId)) return createDataResponse({ ...hub.pages.get(pageId), values: made.get(pageId) ?? {} })
         const [, blockId] = /^blocks\/([^/]+)\/convert$/.exec(part ?? '') ?? []
+        const [, relationId] = /^values\/([^/]+)$/.exec(part ?? '') ?? []
+        if (relationId !== undefined) return answerRelated(pageId, relationId, searchParams.get('cursor'))
         if (blockId !== undefined) return convertBlock(pageId, blockId, newDatabaseSchema.parse(body))
         if (part === 'threads') return talk.answerPage(pageId, method, body, searchParams.get('state'))
         const shared = part === undefined ? null : sharing.answerPage(pageId, part, method, body)
@@ -844,6 +861,7 @@ export const setUpFakeMemoHub = ({
         notifications,
         devices,
         made,
+        related,
         checkedFormulas,
         csvPieces,
         live,

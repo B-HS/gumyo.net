@@ -14,6 +14,7 @@ import { DatePickerForm } from '@features/memo/database/date-picker-form'
 import { FileListForm } from '@features/memo/database/file-list-form'
 import { OptionPicker } from '@features/memo/database/option-picker'
 import { RelationPicker } from '@features/memo/database/relation-picker'
+import { VerificationForm } from '@features/memo/database/verification-form'
 import { PersonPicker } from '@features/memo/people/person-picker'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 
@@ -34,7 +35,7 @@ type ValueEditorProps = {
 }
 
 const TEXT_TYPES: readonly PropertyType[] = ['title', 'text', 'number', 'url', 'email', 'phone']
-const POPOVER_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status', 'date', 'files', 'relation', 'person', 'place']
+const POPOVER_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status', 'date', 'files', 'relation', 'person', 'place', 'verification']
 
 /** Whether a press opens something to change the value with. A checkbox changes at once, and so does a person where nobody else sees the database. */
 export const hasEditor = (property: MemoProperty) => isWritten(property) && (isTextEdited(property) || POPOVER_TYPES.includes(property.type))
@@ -154,6 +155,7 @@ const PopoverEditor: FC<ValueEditorProps> = ({ property, value, initialText, isL
                 />
             )
         if (type === 'person') return <PersonPicker label={name} value={value} initialQuery={initialText ?? ''} onChange={onSave} />
+        if (type === 'verification') return <VerificationForm name={name} value={value} onChange={onSave} onDone={() => onClose('stay')} />
         if (type === 'files') return <FileListForm rowId={rowId} value={value} onChange={onSave} />
         return (
             <DatePickerForm

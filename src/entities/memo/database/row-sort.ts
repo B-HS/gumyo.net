@@ -16,6 +16,7 @@ const readPropertyKey =
         if (value === null) return null
         if ('number' in value) return value.number
         if ('date' in value) return readMoment(value.date.from)
+        if ('verification' in value) return value.verification.at === null ? null : readMoment(value.verification.at)
         if ('person' in value) return value.person[0] ?? null
         const [option] = findOptions(property, value)
         if (option !== undefined) return property.options.indexOf(option)

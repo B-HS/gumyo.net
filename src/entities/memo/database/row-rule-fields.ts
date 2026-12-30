@@ -55,6 +55,7 @@ const OPERATORS: Partial<Record<PropertyType, readonly RowOperator[]>> = {
     edited_time: DATE_OPERATORS.slice(0, -PRESENCE_OPERATORS.length),
     files: PRESENCE_OPERATORS,
     relation: SEVERAL_OPERATORS,
+    verification: PRESENCE_OPERATORS,
 }
 
 /** The operators that the app offers for a property, the most common one first. */

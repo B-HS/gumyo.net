@@ -44,6 +44,8 @@ export const useStructureCommands = () => {
                         MEMO_FORMULA_INVALID: t('database.formulaInvalid'),
                         MEMO_LAST_VIEW: t('database.lastView'),
                         MEMO_LAST_SOURCE: t('database.lastSource'),
+                        MEMO_TREE_CYCLE: t('database.sourceBelowItself'),
+                        MEMO_TREE_TOO_DEEP: t('database.sourceTooDeep'),
                         MEMO_FOLDER_HAS_FOLDERS: t('database.folderHasFolders'),
                         MEMO_ROWS_ARE_PAGES: t('database.folderHasFolders'),
                     },
@@ -65,6 +67,18 @@ export const useStructureCommands = () => {
         /** The rows go to the trash with it, and come back with it. */
         trashSource: (id: string) => runForSource(() => databaseApi.trashSource(id)),
         restoreSource: (id: string) => runForSource(() => databaseApi.restoreSource(id)),
+        /** The rows are at the hub before it, and the app asks for them and for the views afterwards. */
+        moveSource: async (id: string, databaseId: string) => {
+            try {
+                await sendEverything()
+            } catch {
+                toast.error(t('database.needsConnection'))
+                return null
+            }
+            const moved = await runForSource(() => databaseApi.moveSource(id, databaseId))
+            if (moved !== null) await store.sync()
+            return moved
+        },
         /** The hub replaces all settings, so what does not change goes along. */
         changeSettings: ({ id, settings }: MemoSource, changes: Partial<MemoSource['settings']>) =>
             runForSource(() => databaseApi.changeSource(id, { settings: { ...settings, ...changes } })),

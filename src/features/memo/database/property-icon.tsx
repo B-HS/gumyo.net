@@ -1,4 +1,5 @@
 import {
+    BadgeCheck,
     CirclePlay,
     AtSign,
     Calculator,
@@ -48,6 +49,7 @@ const PROPERTY_ICONS = {
     edited_time: Clock,
     edited_by: User,
     button: CirclePlay,
+    verification: BadgeCheck,
 } as const satisfies Record<PropertyType, LucideIcon>
 
 export const PropertyIcon: FC<{ type: PropertyType; className?: string }> = ({ type, className = 'size-3.5' }) => {
