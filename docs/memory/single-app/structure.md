@@ -178,7 +178,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-page-restore.ts` | 뒤로 가기로 되살아난 화면에서 대기 풀기 |
 | `src/shared/query/hub-viewer-query-keys.constant.ts` | 로그아웃 때 지울 조회 |
 | `src/shared/constants/hub-viewer.ts` | 화면이 그려진 뒤 로그인한 사람이 바뀌었는지 확인하는 머리글과 오류 코드 |
-| `src/widgets/login/github-login-label.constant.ts` | GitHub 하나로 로그인하는 한국어 화면의 문구 |
+| `src/widgets/login/social-login-text.constant.ts` | 로그인 화면의 세 언어 문구. 사이트는 계정이 무엇에 쓰이는지만 넘긴다 |
+| `src/entities/auth/sign-in-reason.ts` | 로그인하지 못하고 돌아온 이유의 세 언어 문장. hub 가 주소에 붙이는 `error` 값을 읽는다 |
 | `src/entities/blog-image/blog-image-admin{,.schema}.ts` | 관리자용 이미지 목록 |
 | `src/entities/blog-image/blog-image.{schema,api,query}.ts` | 블로그 이미지 자산 |
 | `src/entities/blog-message/blog-message{,.schema,.action,.client,.constant}.ts` | 블로그 로그 |
