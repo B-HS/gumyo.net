@@ -2,8 +2,7 @@
     "home": {
         "dialogTitle": "스캔 종료",
         "dialogBody": "현재 사진과 꼭짓점, 스캔 결과가 모두 사라집니다.",
-        "dialogCancel": "계속 편집",
-        "dialogConfirm": "홈으로"
+        "dialogCancel": "계속 편집"
     },
     "header": {
         "replacePhoto": "사진 바꾸기",

@@ -198,7 +198,7 @@ export const AccountList: FC<AccountListProps> = ({
                 onOpenChange={(open) => !open && setDeleteTargetId(null)}
                 title={t('settings.deleteAccountTitle')}
                 description={t('settings.deleteAccountConfirm')}
-                cancelLabel={t('common.cancel')}
+                cancelLabel={t('ui.cancel')}
                 confirmLabel={t('common.delete')}
                 onConfirm={handleConfirmDelete}
             />

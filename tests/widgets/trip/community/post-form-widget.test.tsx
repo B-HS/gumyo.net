@@ -5,6 +5,7 @@ import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import * as uploadApi from '@entities/upload/upload.api'
 import type { RichTextDocument } from '@shared/lib/rich-text/rich-text-document'
+import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -92,7 +93,7 @@ const getButton = (name: string) => screen.getByRole<HTMLButtonElement>('button'
 const getTitle = () => screen.getByRole('textbox', { name: labels.titleLabel })
 const getBody = () => screen.getByRole('textbox', { name: labels.bodyLabel })
 const fillTitle = (value: string) => act(async () => fireEvent.change(getTitle(), { target: { value } }))
-const pressSubmit = () => act(async () => fireEvent.click(getButton(labels.submit)))
+const pressSubmit = () => act(async () => fireEvent.click(getButton(common.save)))
 const pickImage = (container: HTMLElement) =>
     act(async () => {
         const input = container.querySelector('input[type=file]')
@@ -144,10 +145,10 @@ describe('글쓰기', () => {
         const container = await renderWidget({ mode: 'edit', post: createPost(createBody('본문')), isUploadEnabled: true })
         await fillTitle('바꾼 글')
         await pickImage(container)
-        expect(getButton(labels.submit).disabled).toBe(true)
+        expect(getButton(common.save).disabled).toBe(true)
 
         await act(async () => reject(new Error('offline')))
-        await waitFor(() => expect(getButton(labels.submit).disabled).toBe(false))
+        await waitFor(() => expect(getButton(common.save).disabled).toBe(false))
         expect(showError).toHaveBeenCalledTimes(1)
         expect(getBody().querySelector('img')).toBeNull()
     })
@@ -188,7 +189,7 @@ describe('글 수정', () => {
         await pressSubmit()
         await waitFor(() => expect(showError).toHaveBeenCalledTimes(1))
         expect(updatePostAction.mock.calls).toEqual([[POST_ID, { title: '바꾼 글', body: createBody('본문'), tripId: LINKED_TRIP.id, rating: null }]])
-        expect([getButton(labels.submit).disabled, router.push.mock.calls.length]).toEqual([false, 0])
+        expect([getButton(common.save).disabled, router.push.mock.calls.length]).toEqual([false, 0])
     })
 
     test.each([

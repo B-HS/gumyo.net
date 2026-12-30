@@ -16,7 +16,7 @@ export const FolderNoteForm: FC<FolderNoteFormProps> = ({ noteRef, initialNote, 
 
     const noteId = useId()
     const t = useTranslations('pages.folder.note')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const error = useFolderFormError()(errorCode)
 
     const handleSubmit = () => {
@@ -26,7 +26,7 @@ export const FolderNoteForm: FC<FolderNoteFormProps> = ({ noteRef, initialNote, 
     }
 
     return (
-        <DialogForm submitLabel={t('apply')} cancelLabel={tShared('cancel')} canSubmit onSubmit={handleSubmit}>
+        <DialogForm submitLabel={t('apply')} cancelLabel={tUi('cancel')} canSubmit onSubmit={handleSubmit}>
             <div className='min-h-0 overflow-y-auto p-4'>
                 <FormField label={t('label')} htmlFor={noteId} hint={error ? undefined : t('hint', { max: FOLDER_LIMIT.NOTE_MAX })} error={error}>
                     <Input

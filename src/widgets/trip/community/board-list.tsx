@@ -28,6 +28,7 @@ export type BoardListProps = {
 export const BoardList: FC<BoardListProps> = ({ board, posts: { data, pagination }, query, isSignedIn }) => {
     const t = useTranslations('community')
     const tBoards = useTranslations('community.boards')
+    const tUi = useTranslations('ui')
     const locale = useLocale()
 
     const { name, description } = getBoardLabel(tBoards, board)
@@ -79,11 +80,11 @@ export const BoardList: FC<BoardListProps> = ({ board, posts: { data, pagination
                         ) : null
                     }
                     labels={{
-                        nav: t('pagination.aria'),
+                        nav: tUi('pagination'),
                         previous: t('pagination.prev'),
                         previousShort: t('pagination.prev'),
-                        next: t('pagination.next'),
-                        nextShort: t('pagination.next'),
+                        next: tUi('next'),
+                        nextShort: tUi('next'),
                         page: PAGE_LABEL,
                     }}
                 />

@@ -31,11 +31,8 @@
         "actions": {
             "start": "はじめる",
             "login": "ログイン",
-            "home": "ホーム",
-            "cancel": "キャンセル",
             "delete": "削除",
             "deleting": "削除中…",
-            "save": "保存",
             "retry": "再試行"
         },
         "footer": {
@@ -178,7 +175,6 @@
             "edit": "編集",
             "delete": "削除",
             "deleting": "削除中…",
-            "cancel": "キャンセル",
             "list": "一覧",
             "block": "ブロック",
             "blocking": "ブロック中…",
@@ -195,7 +191,6 @@
             "tripLabel": "関連付けるトリップ",
             "bodyLabel": "本文",
             "tripPlaceholder": "添付なし",
-            "submit": "保存",
             "submitting": "保存中…",
             "manage": "投稿の管理",
             "titleCount": "タイトルの文字数"
@@ -227,7 +222,6 @@
             "manage": "コメントの管理",
             "tooLong": "{max}文字を超えています。",
             "editTitle": "コメントを編集",
-            "editSubmit": "保存",
             "editSubmitting": "保存中…"
         },
         "report": {
@@ -802,7 +796,6 @@
         },
         "uploadDisabled": "画像ストレージが設定されていないためアップロードできません。",
         "uploading": "画像をアップロード中です。",
-        "cancel": "キャンセル",
         "confirm": "確認",
         "link": {
             "title": "リンク",
@@ -960,7 +953,6 @@
             "deleteTitle": "日付の削除",
             "deleteDefault": "この日の行程とルートが一緒に削除されます。",
             "deleteDescription": "{day}の行程とルートが一緒に削除されます。",
-            "cancel": "キャンセル",
             "delete": "削除"
         },
         "infoSection": {
@@ -1047,7 +1039,6 @@
             "deleteUnused": "この種類を使う行程はありません。保存時に一覧から削除します。",
             "replacement": "代替種類",
             "replacementPlaceholder": "代替種類を選択",
-            "cancel": "キャンセル",
             "delete": "削除",
             "usedAfterReplace": "今回移した予定を含めて{count}件がこの種類を使っています。"
         },
@@ -1128,7 +1119,6 @@
             "confirmTitle": "JSON で置き換え",
             "importSummary": "{title} · 日付{days}件 · 予約{bookings}件",
             "replaceWarning": "現在の内容はすべて置き換えられ、チェックとメモも初期化されます。",
-            "cancel": "キャンセル",
             "confirmImport": "インポート",
             "invalidJsonAt": "{path} の値が正しくありません。"
         },
@@ -1152,7 +1142,6 @@
             "cancelInviteAria": "{email}への招待を取り消す",
             "removeTitle": "メンバーの削除",
             "removeDescription": "{name}はこの旅行を閲覧できなくなります。",
-            "cancel": "キャンセル",
             "remove": "削除",
             "loadFailed": "メンバーを読み込めませんでした",
             "cancelInviteTitle": "招待の取り消し",
@@ -1192,7 +1181,6 @@
         "resetDescription": "{title}の完了マークがすべて解除されます。他の日付とメモはそのまま維持されます。",
         "defaultDayTitle": "選択した日",
         "reset": "初期化",
-        "cancel": "キャンセル",
         "infoTitle": "旅行情報と確認事項",
         "viewTabsAria": "表示選択",
         "bookingsTitle": "予約チェックリスト",
@@ -1392,7 +1380,6 @@
         "deleteDialog": {
             "title": "旅行の削除",
             "description": "{title}の日別行程と予約一覧、メンバーが一緒に削除されます。元に戻せません。",
-            "cancel": "キャンセル",
             "delete": "削除",
             "deleting": "削除中…"
         },

@@ -40,6 +40,7 @@ export const FolderChoiceMenu: FC<FolderChoiceMenuProps> = ({ placement, chart, 
     const [isToggling, setIsToggling] = useState(false)
 
     const t = useTranslations('browse.folder.addMenu')
+    const tUi = useTranslations('ui')
     const getFolderErrorMessage = useFolderErrorMessage()
     const folderList = useQuery({ ...foldersQueryOptions(), enabled: isOpen })
     const containing = useQuery({ ...foldersContainingQueryOptions(chart.md5), enabled: isOpen })
@@ -101,7 +102,7 @@ export const FolderChoiceMenu: FC<FolderChoiceMenuProps> = ({ placement, chart, 
                     <DropdownMenuSeparator />
                     {!isReady && !isFailed ? (
                         <DropdownMenuItem disabled role='status'>
-                            {t('loading')}
+                            {tUi('loading')}
                         </DropdownMenuItem>
                     ) : null}
                     {!isReady && isFailed ? (

@@ -391,7 +391,6 @@
             "issuedTitle": "発行されたトークン",
             "issuedWarning": "このボックスを閉じると再表示できません。今のうちにコピーしてください。",
             "copy": "トークンをコピー",
-            "close": "閉じる",
             "loadError": "トークンの一覧を読み込めませんでした",
             "emptyTitle": "発行したトークンがありません",
             "emptyDescription": "他のツールからR-BMSサーバーに接続するにはトークンが必要です。",
@@ -426,7 +425,6 @@
             "view": "表示",
             "contentTitle": "{key}の内容",
             "download": "ダウンロード",
-            "close": "閉じる",
             "contentLoadError": "設定の内容を読み込めませんでした"
         },
         "rivalPanel": {
@@ -521,7 +519,6 @@
             "notSelected": "未選択",
             "change": "モデルを変更",
             "select": "モデルを選択",
-            "close": "閉じる",
             "changeLabel": "{provider}のモデルを変更",
             "selectLabel": "{provider}のモデルを選択",
             "closeListLabel": "{provider}のモデル一覧を閉じる",
@@ -552,7 +549,6 @@
             "limitPlaceholder": "空欄なら運営者の既定値",
             "limitDescription": "入力トークンと出力トークンの合計です。空欄なら運営者の既定値に従い、値を入力するとその値が優先されます。",
             "limitError": "1以上{max}以下の整数を入力してください。",
-            "save": "保存",
             "saved": "AI設定を保存しました。"
         }
     },
@@ -604,7 +600,6 @@
                 "played": "プレーした譜面数",
                 "plays": "スコア送信数"
             },
-            "summaryLoading": "読み込み中",
             "summaryPlayers": "プレーヤー{count, number}人",
             "loading": "ランキングを読み込み中",
             "loadError": "ランキングを読み込めませんでした",
@@ -928,7 +923,6 @@
                 "signIn": "ログインしてフォルダに追加",
                 "connect": "ゲームアカウントを連携してフォルダに追加",
                 "title": "マイフォルダ",
-                "loading": "読み込み中",
                 "retry": "読み込めませんでした。再試行",
                 "noFolders": "まだフォルダがありません",
                 "full": "満杯",
@@ -1292,7 +1286,6 @@
             "previous": "前のページ",
             "next": "次のページ",
             "previousShort": "前へ",
-            "nextShort": "次へ",
             "page": "{page}ページ"
         },
         "copyButton": {

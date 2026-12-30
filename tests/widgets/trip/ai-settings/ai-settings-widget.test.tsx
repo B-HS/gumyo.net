@@ -5,6 +5,7 @@ import type { AiKeyInput, AiKeyStatus } from '@entities/trip/ai/ai.type'
 import { type ActionResult, createActionFailure } from '@shared/api/action-result'
 import { createSuccessBody } from '@shared/api/api-envelope'
 import { ApiError } from '@shared/api/api-error'
+import common from '@shared/messages/common/ko.json'
 import type { AiProvider } from '@shared/trip/constants/ai'
 import messages from '@shared/trip/messages/ko.json'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -98,7 +99,7 @@ describe('AiSettingsWidget', () => {
         renderSettings(SAVED)
         fireEvent.click(getButton(TEXT.deleteKey, 'OpenAI'))
         expect(screen.getByText(TEXT.deleteKeyDescription.replace('{provider}', 'OpenAI'))).toBeDefined()
-        fireEvent.click(screen.getByRole('button', { name: messages.common.actions.cancel }))
+        fireEvent.click(screen.getByRole('button', { name: common.cancel }))
         await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
         expect(deleteAiKeyAction).not.toHaveBeenCalled()
 

@@ -28,6 +28,7 @@ export const AiProviderCard: FC<AiProviderCardProps> = ({ provider, credential, 
 
     const t = useTranslations('settings.providerCard')
     const tPages = useTranslations('pages')
+    const tUi = useTranslations('ui')
     const headingId = useId()
     const register = useRegisterAiCredential()
     const validate = useValidateAiCredential()
@@ -114,7 +115,7 @@ export const AiProviderCard: FC<AiProviderCardProps> = ({ provider, credential, 
                                 }
                                 title={t('removeTitle', { provider: label })}
                                 description={t('removeDescription')}
-                                cancelLabel={tPages('shared.cancel')}
+                                cancelLabel={tUi('cancel')}
                                 confirmLabel={t('removeConfirm')}
                                 onConfirm={handleRemove}
                                 onCloseAutoFocus={handleRemoveCloseFocus}

@@ -31,11 +31,8 @@
         "actions": {
             "start": "Get started",
             "login": "Log in",
-            "home": "Home",
-            "cancel": "Cancel",
             "delete": "Delete",
             "deleting": "Deleting…",
-            "save": "Save",
             "retry": "Try again"
         },
         "footer": {
@@ -178,7 +175,6 @@
             "edit": "Edit",
             "delete": "Delete",
             "deleting": "Deleting…",
-            "cancel": "Cancel",
             "list": "List",
             "block": "Block",
             "blocking": "Blocking…",
@@ -195,7 +191,6 @@
             "tripLabel": "Trip to link",
             "bodyLabel": "Body",
             "tripPlaceholder": "No attachment",
-            "submit": "Save",
             "submitting": "Saving…",
             "manage": "Manage post",
             "titleCount": "Title length"
@@ -227,7 +222,6 @@
             "manage": "Manage comment",
             "tooLong": "Over the limit of {max} characters.",
             "editTitle": "Edit comment",
-            "editSubmit": "Save",
             "editSubmitting": "Saving…"
         },
         "report": {
@@ -802,7 +796,6 @@
         },
         "uploadDisabled": "Image storage is not configured, so uploads are unavailable.",
         "uploading": "Uploading image…",
-        "cancel": "Cancel",
         "confirm": "Confirm",
         "link": {
             "title": "Link",
@@ -960,7 +953,6 @@
             "deleteTitle": "Delete day",
             "deleteDefault": "This date's schedules and routes will be deleted together.",
             "deleteDescription": "Schedules and routes for {day} will be deleted together.",
-            "cancel": "Cancel",
             "delete": "Delete"
         },
         "infoSection": {
@@ -1047,7 +1039,6 @@
             "deleteUnused": "No schedules use this kind. It will be removed on save.",
             "replacement": "Replacement kind",
             "replacementPlaceholder": "Select a replacement",
-            "cancel": "Cancel",
             "delete": "Delete",
             "usedAfterReplace": "{count} items use this kind, including the ones you just moved."
         },
@@ -1128,7 +1119,6 @@
             "confirmTitle": "Replace with JSON",
             "importSummary": "{title} · {days} dates · {bookings} bookings",
             "replaceWarning": "All current content will be replaced. Checks and memos will also reset.",
-            "cancel": "Cancel",
             "confirmImport": "Import",
             "invalidJsonAt": "The value at {path} is not valid."
         },
@@ -1152,7 +1142,6 @@
             "cancelInviteAria": "Cancel invitation for {email}",
             "removeTitle": "Remove member",
             "removeDescription": "{name} will no longer be able to view this trip.",
-            "cancel": "Cancel",
             "remove": "Remove",
             "loadFailed": "Could not load the members",
             "cancelInviteTitle": "Cancel invitation",
@@ -1192,7 +1181,6 @@
         "resetDescription": "Completion marks for {title} will be cleared. Other days and notes stay as they are.",
         "defaultDayTitle": "Selected day",
         "reset": "Reset",
-        "cancel": "Cancel",
         "infoTitle": "Travel info and confirmations",
         "viewTabsAria": "View selection",
         "bookingsTitle": "Booking checklist",
@@ -1392,7 +1380,6 @@
         "deleteDialog": {
             "title": "Delete trip",
             "description": "The itinerary, bookings and members of {title} will be deleted together. This cannot be undone.",
-            "cancel": "Cancel",
             "delete": "Delete",
             "deleting": "Deleting…"
         },

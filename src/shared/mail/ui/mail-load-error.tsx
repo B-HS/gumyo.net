@@ -41,7 +41,7 @@ export const MailLoadError: FC<MailLoadErrorProps> = ({ title, description, onRe
                     </BusyButton>
                     {onCancel ? (
                         <Button type='button' variant='ghost' size='sm' onClick={onCancel}>
-                            {t('common.cancel')}
+                            {t('ui.cancel')}
                         </Button>
                     ) : null}
                 </div>

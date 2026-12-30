@@ -39,6 +39,7 @@ export const TransferPanel: FC<TransferPanelProps> = ({ tripId, shareSlug }) => 
     const importButtonRef = useRef<HTMLButtonElement>(null)
 
     const t = useTranslations('tripEditor')
+    const tUi = useTranslations('ui')
     const exportTrip = useExportTrip(tripId)
     const importTrip = useImportTrip(tripId)
     const [template, setTemplate] = useState<TripTemplate | null>(null)
@@ -112,7 +113,7 @@ export const TransferPanel: FC<TransferPanelProps> = ({ tripId, shareSlug }) => 
                         <span className='mt-1 block'>{t('share.replaceWarning')}</span>
                     </>
                 }
-                cancelLabel={t('share.cancel')}
+                cancelLabel={tUi('cancel')}
                 confirmLabel={t('share.confirmImport')}
                 pendingLabel={t('share.importing')}
                 isDestructive={false}

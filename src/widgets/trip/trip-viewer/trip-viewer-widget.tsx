@@ -189,7 +189,7 @@ export const TripViewerWidget: FC<TripViewerWidgetProps> = ({
                         trigger={<BarButton isCollapsible icon={<RotateCcw />} label={t('tripViewer.resetChecks')} />}
                         title={t('tripViewer.resetTitle')}
                         description={t('tripViewer.resetDescription', { title: activeDay.title || t('tripViewer.defaultDayTitle') })}
-                        cancelLabel={t('tripViewer.cancel')}
+                        cancelLabel={t('ui.cancel')}
                         confirmLabel={t('tripViewer.reset')}
                         onConfirm={() => resetDayChecks.mutate({ dayId: activeDay.id, scheduleItemIds: activeDay.scheduleItems.map(({ id }) => id) })}
                     />

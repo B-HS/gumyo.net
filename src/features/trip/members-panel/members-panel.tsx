@@ -32,6 +32,7 @@ export const MembersPanel: FC<MembersPanelProps> = ({ tripId }) => {
 
     const t = useTranslations('tripEditor.members')
     const tCommon = useTranslations('common')
+    const tUi = useTranslations('ui')
     const { data, isError, refetch } = useTripMembers(tripId)
     const removeMember = useRemoveMember(tripId)
     const removeInvite = useRemoveInvite(tripId)
@@ -127,7 +128,7 @@ export const MembersPanel: FC<MembersPanelProps> = ({ tripId }) => {
             <ConfirmDialog
                 {...confirmText}
                 open={isConfirmOpen}
-                cancelLabel={t('cancel')}
+                cancelLabel={tUi('cancel')}
                 onOpenChange={setIsConfirmOpen}
                 onConfirm={handleRemove}
                 onCloseAutoFocus={handleCloseAutoFocus}

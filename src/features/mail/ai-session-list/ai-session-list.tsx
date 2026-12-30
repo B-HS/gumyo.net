@@ -57,6 +57,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
     const locale = useLocale()
     const t = useTranslations('mail.ai')
     const tCommon = useTranslations('common')
+    const tUi = useTranslations('ui')
 
     const submitRename = (value: string) => {
         const trimmed = value.trim()
@@ -176,7 +177,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
                         <AlertDialogDescription>{t('deleteConfirmDescription')}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                        <AlertDialogCancel>{tUi('cancel')}</AlertDialogCancel>
                         <AlertDialogAction onClick={confirmDelete}>{t('delete')}</AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>

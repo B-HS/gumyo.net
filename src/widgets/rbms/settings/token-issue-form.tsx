@@ -18,11 +18,11 @@ export const TokenIssueForm: FC<TokenIssueFormProps> = ({ inputRef, isPending, o
     const [label, setLabel] = useState('')
 
     const t = useTranslations('settings.tokenPanel')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const id = useId()
 
     return (
-        <DialogForm submitLabel={t('dialogSubmit')} cancelLabel={tShared('cancel')} canSubmit isPending={isPending} onSubmit={() => onSubmit(label)}>
+        <DialogForm submitLabel={t('dialogSubmit')} cancelLabel={tUi('cancel')} canSubmit isPending={isPending} onSubmit={() => onSubmit(label)}>
             <div className='min-h-0 overflow-y-auto p-4'>
                 <FormField label={t('fieldLabel')} htmlFor={id} hint={t('fieldDescription')}>
                     <Input

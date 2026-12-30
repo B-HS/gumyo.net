@@ -14,10 +14,10 @@ const PLACEHOLDERS = [
 
 /** Four blank panels that fit the home of a member and of a visitor alike. */
 export const HomeSkeleton: FC = () => {
-    const t = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
 
     return PLACEHOLDERS.map(({ id, className }) => (
-        <LoadingRegion key={id} label={t('loading')} className={cn('flex min-h-48 flex-col bg-card p-3.5', className)}>
+        <LoadingRegion key={id} label={tUi('loading')} className={cn('flex min-h-48 flex-col bg-card p-3.5', className)}>
             <Skeleton className='min-h-0 flex-1' />
         </LoadingRegion>
     ))

@@ -2,7 +2,6 @@
     "common": {
         "delete": "Delete",
         "cancel": "Cancel",
-        "save": "Save",
         "close": "Close",
         "loading": "Loading...",
         "sending": "Sending...",
@@ -260,7 +259,6 @@
             "moreActions": "More actions",
             "rename": "Rename",
             "delete": "Delete",
-            "cancel": "Cancel",
             "deleteConfirmTitle": "Delete conversation?",
             "deleteConfirmDescription": "This conversation will be permanently deleted.",
             "openSettings": "Open settings",

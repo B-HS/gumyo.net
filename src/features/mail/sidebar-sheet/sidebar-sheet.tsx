@@ -28,7 +28,7 @@ export const SidebarSheet: FC<SidebarSheetProps> = ({ open, onOpenChange, footer
                     <SheetTitle className='min-w-0 truncate leading-normal'>{t('mail.accounts')}</SheetTitle>
                     <SheetDescription className='sr-only'>{t('mail.sidebarDescription')}</SheetDescription>
                     <SheetClose asChild>
-                        <Button variant='ghost' size='bar-icon' aria-label={t('common.close')} className='border-s border-sidebar-border'>
+                        <Button variant='ghost' size='bar-icon' aria-label={t('ui.close')} className='border-s border-sidebar-border'>
                             <X aria-hidden='true' />
                         </Button>
                     </SheetClose>

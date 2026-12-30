@@ -31,7 +31,7 @@ export const FolderMetaForm: FC<FolderMetaFormProps> = ({ nameRef, initialValue,
 
     const id = useId()
     const t = useTranslations('pages.folder.meta')
-    const tShared = useTranslations('pages.shared')
+    const tUi = useTranslations('ui')
     const getFormError = useFolderFormError()
 
     const nameId = `${id}-name`
@@ -60,7 +60,7 @@ export const FolderMetaForm: FC<FolderMetaFormProps> = ({ nameRef, initialValue,
     }
 
     return (
-        <DialogForm submitLabel={submitLabel} cancelLabel={tShared('cancel')} canSubmit isPending={isPending} onSubmit={handleSubmit}>
+        <DialogForm submitLabel={submitLabel} cancelLabel={tUi('cancel')} canSubmit isPending={isPending} onSubmit={handleSubmit}>
             <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
                 <FormField
                     label={t('name')}
