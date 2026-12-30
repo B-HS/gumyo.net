@@ -84,13 +84,14 @@ export const useRevokeSpotifyKey = (feedback?: ConsoleMutationFeedback<number, A
 export const useRevokeMySpotifyKey = (feedback?: ConsoleMutationFeedback<number, Awaited<ReturnType<typeof revokeMySpotifyKey>>>) =>
     useConsoleMutation({ ...REVOKE_KEY_OPTIONS, mutationFn: revokeMySpotifyKey, ...feedback })
 
-/** Turns a widget of any user on or off. The caller shows the success, with an undo button. */
-export const useActivateSpotifyWidget = (feedback?: ConsoleMutationFeedback<WidgetActivation, ActivatedWidget>) =>
-    useConsoleMutation({ ...ACTIVATE_WIDGET_OPTIONS, mutationFn: activateSpotifyWidget, ...feedback })
+type WidgetFeedback = ConsoleMutationFeedback<WidgetActivation, ActivatedWidget>
 
-/** Turns a widget of the visitor on or off. The caller shows the success, with an undo button. */
-export const useActivateMySpotifyWidget = (feedback?: ConsoleMutationFeedback<WidgetActivation, ActivatedWidget>) =>
-    useConsoleMutation({ ...ACTIVATE_WIDGET_OPTIONS, mutationFn: activateMySpotifyWidget, ...feedback })
+/**
+ * Turns a widget on or off. The caller shows the success, with an undo button.
+ * @param scope - `own` for a widget of the visitor, `all` for one of any user
+ */
+export const useActivateSpotifyWidget = (scope: 'own' | 'all', feedback?: WidgetFeedback) =>
+    useConsoleMutation({ ...ACTIVATE_WIDGET_OPTIONS, mutationFn: scope === 'own' ? activateMySpotifyWidget : activateSpotifyWidget, ...feedback })
 
 /** Takes the ID of a widget of the visitor. */
 export const useRevokeMySpotifyWidget = (feedback?: ConsoleMutationFeedback<number, Awaited<ReturnType<typeof revokeMySpotifyWidget>>>) =>
