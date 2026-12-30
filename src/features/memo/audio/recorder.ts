@@ -15,6 +15,8 @@ export type RecordingPlace = {
     name: string
     /** The sound that goes on. */
     earlier: { fileId: string; durationMs: number } | null
+    /** What is said becomes the minutes of a meeting. */
+    isMeeting?: boolean
 }
 
 export type Recording = RecordingPlace & {
@@ -61,7 +63,12 @@ export const getRecordedMs = ({ status, keptMs, startedAt }: Recording) => keptM
 /** Records apart from the screens, so that the user can go on writing, also in another memo. */
 export const createRecorder = ({ store, onNews, onTranscript }: RecorderOptions) => {
     const listeners = new Set<() => void>()
-    const state: { recording: Recording | null; work: Work | null; isStarting: boolean } = { recording: null, work: null, isStarting: false }
+    const state: { recording: Recording | null; work: Work | null; isStarting: boolean; finishedMeetingId: string | null } = {
+        recording: null,
+        work: null,
+        isStarting: false,
+        finishedMeetingId: null,
+    }
 
     const show = (recording: Recording | null) => {
         state.recording = recording
@@ -149,6 +156,7 @@ export const createRecorder = ({ store, onNews, onTranscript }: RecorderOptions)
                       .then(async (former) => ({ ...(await join([former, content])), isJoined: true }))
                       .catch(own)
         const fileId = await saveSound(recording, joined.content, joined.extension)
+        if (recording.isMeeting === true && heard.length > 0) state.finishedMeetingId = fileId
         const body = getBody(pageId)
         const isApart = earlier !== null && !joined.isJoined
         if (body === null) throw new Error('the text of the recording is closed')
@@ -246,6 +254,11 @@ export const createRecorder = ({ store, onNews, onTranscript }: RecorderOptions)
         },
         stopListening: forgetListening,
         finish,
+        /** The sound of a meeting that is over and has no minutes yet. */
+        getFinishedMeeting: () => state.finishedMeetingId,
+        forgetFinishedMeeting: () => {
+            state.finishedMeetingId = null
+        },
         /** Throws the recording away. A sound that went on stays as it was. */
         discard: async () => {
             const { work, recording } = state

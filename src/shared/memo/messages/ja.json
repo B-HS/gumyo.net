@@ -163,6 +163,8 @@
             "drawing": "手書き",
             "scan": "書類をスキャン",
             "recording": "録音",
+            "meeting": "議事録",
+            "aiBlock": "AIブロック",
             "file": "ファイル",
             "heading1": "見出し",
             "heading2": "小見出し",
@@ -2715,6 +2717,7 @@
         "scanDiscardDescription": "撮ったページは保存されません。",
         "scanContinue": "スキャンを続ける",
         "recording": "録音",
+        "meeting": "議事録",
         "recordPause": "一時停止",
         "recordResume": "再開",
         "recordFinish": "完了",
@@ -2735,6 +2738,7 @@
         "recordHearing": "話した内容がここに表示されます。",
         "recordListenTitle": "文字起こしをオンにしますか？",
         "recordListenDescription": "このブラウザは音声を文字にするため、ブラウザの提供元（GoogleやAppleなど）に音声を送ります。一緒にいる人にも伝えてください。録音だけのときは送りません。",
+        "meetingListenDescription": "議事録を書くには音声を文字にする必要があります。そのためこのブラウザは音声を提供元（GoogleやAppleなど）に送ります。一緒にいる人にも伝えてください。オンにしなければ録音だけをします。",
         "transcript": "文字起こし",
         "transcriptEmpty": "文字起こしはありません。録音中に文字起こしをオンにするとここに残ります。",
         "transcriptLoadFailed": "文字起こしを読み込めませんでした",
@@ -2744,6 +2748,7 @@
         "soundSummarize": "要約",
         "soundSummary": "音声の要約",
         "soundSummaryDescription": "文字起こしを選んだAIに送って要約します。",
+        "minutesDescription": "文字起こしとこのメモに書いたことを選んだAIに送って議事録を書きます。",
         "soundSummaryInsert": "音声の下に入れる",
         "aiWriteAgain": "書き直す",
         "copy": {
@@ -2947,6 +2952,28 @@
                 "japanese": "日本語に翻訳",
                 "continue": "続きを書く"
             }
+        },
+        "aiBlock": {
+            "menu": "AIブロックのメニュー",
+            "edit": "指示を直す",
+            "release": "本文の文章にする",
+            "placeholder": "例: このメモを3行で要約して残りの作業を書いて"
+        },
+        "aiFill": {
+            "menu": "AIで埋める",
+            "title": "{name}を埋める",
+            "description": "行のタイトルとプロパティを選んだAIに送って値を受け取ります。値を確認してから表に入れます。",
+            "instruction": "何を埋めますか？",
+            "instructionHint": "空のままならプロパティの名前を見て埋めます。",
+            "placeholder": "例: 内容を1行で要約",
+            "emptyOnly": "空のセルだけ埋める",
+            "withText": "行の本文も送る",
+            "withTextHint": "行ごとに先頭の4,000文字まで送ります。",
+            "start": "{count}行を埋める",
+            "filling": "埋めています",
+            "nothing": "埋める値が見つかりませんでした。何を埋めるかもっと詳しく書いてください。",
+            "apply": "{count}件の値を入れる",
+            "applied": "{count}件の値を埋めました。"
         }
     }
 }

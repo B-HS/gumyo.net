@@ -9,6 +9,7 @@ import { useRecorder } from '@features/memo/audio/recorder-provider'
 import { getBodyOwner } from '@features/memo/body-editor/body-owner'
 import { formatLocalDateTime } from '@shared/lib/date'
 
+const MEETING_LEVEL = 2
 const REFUSED = 'NotAllowedError'
 
 /** Begins a recording and says why it could not. */
@@ -33,10 +34,13 @@ export const useInsertRecording = () => {
     const t = useTranslations('memo')
     const start = useStartRecording()
 
-    return async (editor: Editor) => {
+    return async (editor: Editor, isMeeting = false) => {
         const fileId = crypto.randomUUID()
-        const name = `${t('recording')} ${formatLocalDateTime(new Date().toISOString())}`
-        if (await start({ pageId: getBodyOwner(editor), blockFileId: fileId, name, earlier: null }))
-            insertBlocks(editor, [{ type: 'audio', attrs: { fileId, caption: name } }])
+        const name = `${t(isMeeting ? 'meeting' : 'recording')} ${formatLocalDateTime(new Date().toISOString())}`
+        if (await start({ pageId: getBodyOwner(editor), blockFileId: fileId, name, earlier: null, isMeeting }))
+            insertBlocks(editor, [
+                ...(isMeeting ? [{ type: 'heading', attrs: { level: MEETING_LEVEL }, content: [{ type: 'text', text: name }] }] : []),
+                { type: 'audio', attrs: { fileId, caption: name } },
+            ])
     }
 }

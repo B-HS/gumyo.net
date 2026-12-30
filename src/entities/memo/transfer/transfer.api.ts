@@ -27,6 +27,7 @@ const exportedSchema = createApiDataSchema(
     }),
 )
 const databaseSchema = createApiDataSchema(z.object({ sources: z.array(z.object({ id: z.string() })) }))
+const markdownSchema = createApiDataSchema(z.object({ markdown: z.string() }))
 const doneSchema = createApiDataSchema(z.unknown())
 
 export type NewImportedPage = Pick<ImportPage, 'id' | 'parentId' | 'kind' | 'title'> &
@@ -54,6 +55,8 @@ export const transferApi = {
         const url = createHubUrl(`/api/memo/databases/${encodeURIComponent(databaseId)}`)
         return (await clientFetch(url, databaseSchema, { signal: AbortSignal.timeout(TIMEOUT_MS) })).sources[0]?.id ?? null
     },
+    readMarkdown: async (pageId: string, signal?: AbortSignal) =>
+        (await clientFetch(createHubUrl(`/api/memo/pages/${encodeURIComponent(pageId)}/markdown`), markdownSchema, { signal })).markdown,
     writeMarkdown: (pageId: string, markdown: string) =>
         clientFetch(createHubUrl(`/api/memo/pages/${encodeURIComponent(pageId)}/markdown`), doneSchema, {
             method: 'PUT',
