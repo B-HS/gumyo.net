@@ -10,6 +10,7 @@ import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
 import { getBodyOwner } from '@features/memo/body-editor/body-owner'
 import { useDrawingFiles } from '@features/memo/drawing/use-drawing-files'
+import { useInsertRecording } from '@features/memo/audio/use-start-recording'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { openHref } from '@features/memo/memo-link/open-href'
@@ -60,10 +61,13 @@ export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) 
         if (added !== undefined) insertBlocks(editor, [{ type: 'file', attrs: { fileId: added.id, name, view: 'preview' } }])
     }
 
+    const record = useInsertRecording()
+
     const handleRequest = useEffectEvent((kind: InsertKind) => {
         if (kind === 'image') pictureInputRef.current?.click()
         else if (kind === 'file') fileInputRef.current?.click()
         else if (kind === 'childPage') insertChild()
+        else if (kind === 'recording') void record(editor)
         else setOpenKind(kind)
     })
 

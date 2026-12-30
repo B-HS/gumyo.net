@@ -49,6 +49,7 @@ export const MEMO_QUERY_KEY = {
     EVENT: (uid: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'event', uid] as const,
     EVENT_SEARCH: (words: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'search', words] as const,
     /** What a search finds in the storage, and one of its files. */
+    TRANSCRIPT: (fileId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'transcript', fileId] as const,
     STORED_FILES: (words: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'stored-files', words] as const,
     STORED_FILE: (assetId: number) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'stored-file', assetId] as const,
     EVENT_GROUPS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'groups'] as const,

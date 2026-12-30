@@ -1,9 +1,8 @@
-import { Extension, type JSONContent } from '@tiptap/core'
+import { Extension } from '@tiptap/core'
 import { Fragment, Slice } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
-import type { BodyNode } from '@entities/memo/transfer/body-node'
-import { toBodyLink } from '@features/memo/body-schema/body-link'
+import { readMarkdownBlocks } from '@features/memo/body-editor/read-markdown-blocks'
 
 const HTML = 'text/html'
 const PLAIN = 'text/plain'
@@ -25,23 +24,13 @@ const SIGNS: readonly RegExp[] = [
 
 export const looksLikeMarkdown = (text: string) => SIGNS.some((sign) => sign.test(text))
 
-const toContent = ({ type, attrs, content, text, marks }: BodyNode): JSONContent => ({
-    type,
-    text,
-    attrs,
-    content: content?.map(toContent),
-    marks: marks?.map(({ type: name, href }) => ({ type: name, attrs: href === undefined ? {} : { href } })),
-})
-
 const insertText = ({ state, dispatch }: Pick<EditorView, 'state' | 'dispatch'>, slice: Slice) =>
     dispatch(state.tr.replaceSelection(slice).scrollIntoView().setMeta('paste', true))
 
 const insertMarkdown = async (view: EditorView, text: string, plain: Slice) => {
-    const resolve = (address: string) => toBodyLink(address, window.location.origin)
     const readSlice = async () => {
         try {
-            const { readMarkdownNodes } = await import('@entities/memo/transfer/markdown-nodes')
-            const nodes = readMarkdownNodes(text, resolve).map((node) => view.state.schema.nodeFromJSON(toContent(node)))
+            const nodes = (await readMarkdownBlocks(text)).map((node) => view.state.schema.nodeFromJSON(node))
             nodes.forEach((node) => node.check())
             return nodes.length === 0 ? plain : Slice.maxOpen(Fragment.from(nodes))
         } catch (error) {
