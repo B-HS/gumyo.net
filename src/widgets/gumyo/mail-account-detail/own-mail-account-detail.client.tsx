@@ -10,15 +10,17 @@ import {
     ownMailAccountQueryOptions,
     useTestMailAccount,
 } from '@entities/gumyo/mail-account/mail-account.query'
-import { isRemoteMailFolder, type OwnMailAccount, type OwnMailAccountDetail as Account } from '@entities/gumyo/mail-account/mail-account.schema'
 import { ownMailSyncLogListQueryOptions, useSyncMail } from '@entities/gumyo/mail-sync/mail-sync.query'
+import type { MailboxAccountDetail as Account } from '@entities/mailbox/mailbox-connection.schema'
+import { isRemoteMailboxFolder, type MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { createGmailConnectUrl } from '@features/gumyo/mail-account/mail-account-url'
 import { MAIL_CONNECT_ERROR_MESSAGE } from '@features/gumyo/mail-account/mail-connect-error.constant'
-import { MailTestResult } from '@features/gumyo/mail-account/mail-test-result'
+import { MAIL_ACCOUNT_FORM_LABELS } from '@features/gumyo/mail-account/mail-account-form-labels.constant'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { RecordPending } from '@features/gumyo/record-detail/record-pending'
+import { MailTestResult } from '@features/mail-account-form/mail-test-result'
 import { isNotFoundError } from '@shared/api/api-error'
 import { useConnectResult } from '@shared/gumyo/hooks/use-connect-result'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
@@ -84,7 +86,7 @@ export const OwnMailAccountDetail: FC<OwnMailAccountDetailProps> = ({ accountId 
         listPath: OWN_MAIL_ACCOUNT_PATH,
         schema: WHOLE_LIST_SCHEMA,
         createOptions: () => ownMailAccountListQueryOptions(),
-        getId: ({ id }: OwnMailAccount) => id,
+        getId: ({ id }: MailboxAccount) => id,
         createPath: (id) => `${OWN_MAIL_ACCOUNT_PATH}/${id}`,
     })
 
@@ -135,7 +137,7 @@ export const OwnMailAccountDetail: FC<OwnMailAccountDetailProps> = ({ accountId 
             ) : null}
             <MailAccountDeleteDialog
                 account={{ id, email }}
-                messageCount={folders.data?.filter(isRemoteMailFolder).reduce((total, { messageCount }) => total + messageCount, 0)}
+                messageCount={folders.data?.filter(isRemoteMailboxFolder).reduce((total, { messageCount }) => total + messageCount, 0)}
                 listHref={listHref}
                 open={openDialog === 'delete'}
                 onOpenChange={(isOpen) => setOpenDialog(isOpen ? 'delete' : null)}
@@ -207,7 +209,7 @@ export const OwnMailAccountDetail: FC<OwnMailAccountDetailProps> = ({ accountId 
                                         메일 서버에 연결하는 중입니다.
                                     </p>
                                 ) : (
-                                    <MailTestResult result={testResult} />
+                                    <MailTestResult result={testResult} labels={MAIL_ACCOUNT_FORM_LABELS.result} />
                                 )}
                             </Section>
                         ) : null}

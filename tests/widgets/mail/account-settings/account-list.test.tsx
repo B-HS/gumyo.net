@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createMailboxAccount } from '@tests/support/mail/create-mailbox-data'
 import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
+import { moveSortableRow } from '@tests/support/move-sortable-row'
 import { createDataResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 import { AccountList, type AccountListProps } from '@widgets/mail/account-settings/account-list.client'
 
@@ -121,18 +122,18 @@ test('진행 중인 일의 버튼만 막는다', () => {
 })
 
 describe('순서', () => {
-    test('손잡이의 화살표로 옮긴 순서를 저장한다', async () => {
+    test('손잡이로 옮긴 순서를 저장한다', async () => {
         renderList()
 
-        fireEvent.keyDown(screen.getByRole('button', { name: 'Reorder Two' }), { key: 'ArrowUp', code: 'ArrowUp' })
+        await moveSortableRow(screen.getByRole('button', { name: 'Reorder Two' }), screen.getAllByRole('listitem'), 'ArrowUp')
 
         await waitFor(() => expect(calls).toMatchObject([{ method: 'PUT', path: '/api/mail/accounts/order', body: { accountIds: [2, 1] } }]))
     })
 
-    test('처음 계정은 위로 옮기지 않는다', () => {
+    test('처음 계정은 위로 옮기지 않는다', async () => {
         renderList()
 
-        fireEvent.keyDown(screen.getByRole('button', { name: 'Reorder One' }), { key: 'ArrowUp', code: 'ArrowUp' })
+        await moveSortableRow(screen.getByRole('button', { name: 'Reorder One' }), screen.getAllByRole('listitem'), 'ArrowUp')
 
         expect(calls).toEqual([])
     })

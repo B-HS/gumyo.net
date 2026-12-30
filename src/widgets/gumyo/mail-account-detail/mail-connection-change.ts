@@ -1,12 +1,14 @@
-import type { MailConnection, MailConnectionChanges, OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import type { MailboxConnection, MailboxConnectionChanges } from '@entities/mailbox/mailbox-connection.schema'
+import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
+import { MAIL_ACCOUNT_FORM_LABELS } from '@features/gumyo/mail-account/mail-account-form-labels.constant'
 import {
+    createMailConnectionValuesSchema,
     listMailServerIssues,
     type MailConnectionFormValues,
-    mailConnectionValuesSchema,
-} from '@features/gumyo/mail-account/mail-connection-form.schema'
+} from '@features/mail-account-form/mail-connection-form.schema'
 
 /** Connection of an account that signs in with a password, as the hub stores it now. */
-export type MailConnectionTarget = Pick<OwnMailAccount, 'email'> & { connection: MailConnection }
+export type MailConnectionTarget = Pick<MailboxAccount, 'email'> & { connection: MailboxConnection }
 
 const SERVER_KEYS = [
     { host: 'imapHost', port: 'imapPort', tls: 'imapTls' },
@@ -59,7 +61,7 @@ export const describeConnectionChange = (values: MailConnectionFormValues, { ema
     }
 
     const newUsername = username === email ? null : username
-    const changes: MailConnectionChanges = {
+    const changes: MailboxConnectionChanges = {
         credentials: values.password === '' ? undefined : { password: values.password, username: isUsernameChanged ? newUsername : undefined },
         imapHost: pickChanged(values.imapHost.trim(), connection.imapHost),
         imapPort: pickChanged(Number(values.imapPort.trim()), connection.imapPort),
@@ -79,8 +81,8 @@ export const describeConnectionChange = (values: MailConnectionFormValues, { ema
 
 /** Checks a change of the connection. The password is only required when the hub would refuse the change without it. */
 export const createConnectionChangeSchema = (target: MailConnectionTarget) =>
-    mailConnectionValuesSchema.superRefine((values, context) => {
-        listMailServerIssues(values, true).forEach((issue) => context.addIssue({ code: 'custom', ...issue }))
+    createMailConnectionValuesSchema(MAIL_ACCOUNT_FORM_LABELS.invalid).superRefine((values, context) => {
+        listMailServerIssues(values, MAIL_ACCOUNT_FORM_LABELS.invalid).forEach((issue) => context.addIssue({ code: 'custom', ...issue }))
         if (values.password === '' && describeConnectionChange(values, target).passwordReason !== null)
-            context.addIssue({ code: 'custom', path: ['password'], message: '비밀번호를 입력하세요.' })
+            context.addIssue({ code: 'custom', path: ['password'], message: MAIL_ACCOUNT_FORM_LABELS.invalid.password })
     })

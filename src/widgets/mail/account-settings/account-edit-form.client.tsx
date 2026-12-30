@@ -8,19 +8,17 @@ import { Button } from '@sharpening/core/components/button'
 import { DialogFooter } from '@sharpening/core/components/dialog'
 import { Input } from '@sharpening/core/components/input'
 import { Textarea } from '@sharpening/core/components/textarea'
+import { MAILBOX_ACCOUNT_LIMIT, type MailboxAccountChanges } from '@entities/mailbox/mailbox-connection.schema'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
-import type { UpdateMailboxAccountParams } from '@entities/mailbox/mailbox.type'
 import { FormField } from '@shared/ui/form-field'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SwitchField } from '@shared/ui/switch-field'
 
-const DISPLAY_NAME_MAX_LENGTH = 100
-const SIGNATURE_MAX_LENGTH = 10000
 const SIGNATURE_ROWS = 4
 
 type AccountEditFormProps = {
     account: MailboxAccount
-    onSubmit: (params: UpdateMailboxAccountParams) => void
+    onSubmit: (changes: MailboxAccountChanges) => void
     isSubmitting: boolean
 }
 
@@ -45,14 +43,14 @@ export const AccountEditForm: FC<AccountEditFormProps> = ({ account, onSubmit, i
                         <Input id='edit-accountId' value={account.email} disabled />
                     </FormField>
                     <FormField label={t('settings.displayName')} htmlFor='edit-displayName'>
-                        <Input {...register('displayName')} id='edit-displayName' maxLength={DISPLAY_NAME_MAX_LENGTH} />
+                        <Input {...register('displayName')} id='edit-displayName' maxLength={MAILBOX_ACCOUNT_LIMIT.DISPLAY_NAME} />
                     </FormField>
                     <FormField label={t('settings.signature')} htmlFor='edit-signature' hint={t('settings.signatureDesc')}>
                         <Textarea
                             {...register('signature')}
                             id='edit-signature'
                             rows={SIGNATURE_ROWS}
-                            maxLength={SIGNATURE_MAX_LENGTH}
+                            maxLength={MAILBOX_ACCOUNT_LIMIT.SIGNATURE}
                             placeholder={t('settings.signaturePlaceholder')}
                             aria-describedby='edit-signature-hint'
                         />

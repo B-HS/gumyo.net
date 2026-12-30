@@ -1,72 +1,63 @@
 'use client'
 
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
-import { z } from 'zod'
-import { MAILBOX_QUERY_DEFAULTS, requestMailbox } from '@entities/mailbox/mailbox-request'
+import { type QueryKey, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-    type MailboxAccount,
-    mailboxAccountCreatedSchema,
-    mailboxAccountSchema,
-    mailboxAccountTestSchema,
-    mailboxAcknowledgementSchema,
-} from '@entities/mailbox/mailbox.schema'
-import type { CreateMailboxAccountParams, UpdateMailboxAccountParams } from '@entities/mailbox/mailbox.type'
+    createMailboxAccount,
+    deleteMailboxAccount,
+    getMailboxAccounts,
+    getMailboxProviders,
+    reorderMailboxAccounts,
+    testMailboxAccount,
+    testNewMailboxAccount,
+    updateMailboxAccount,
+} from '@entities/mailbox/mailbox-account.api'
+import { fetchMailbox, MAILBOX_QUERY_DEFAULTS } from '@entities/mailbox/mailbox-request'
+import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
+import { sortMailboxAccounts } from '@entities/mailbox/sort-mailbox-accounts'
+import { useSecretMutation } from '@shared/hooks/use-secret-mutation'
 import { optimisticMutationOptions } from '@shared/query/optimistic-mutation'
 import { QUERY_KEY } from '@shared/query/query-key'
 
-type AccountUpdate = { accountId: number; params: UpdateMailboxAccountParams }
-
 const ACCOUNT_MUTATION_META = { suppressErrorToast: true }
-
-const mailboxAccountListSchema = z.array(mailboxAccountSchema)
+const ACCOUNT_KEYS: readonly QueryKey[] = [QUERY_KEY.MAILBOX.ACCOUNTS]
 
 export const mailboxAccountsQueryOptions = () =>
     queryOptions({
         ...MAILBOX_QUERY_DEFAULTS,
         queryKey: QUERY_KEY.MAILBOX.ACCOUNTS,
-        queryFn: () => requestMailbox('/accounts', mailboxAccountListSchema),
+        queryFn: () => getMailboxAccounts(fetchMailbox),
     })
 
-const useAccountMutation = <Input, Output>(mutationFn: (input: Input) => Promise<Output>, { gcTime }: { gcTime?: number } = {}) => {
+export const mailboxProvidersQueryOptions = () =>
+    queryOptions({
+        ...MAILBOX_QUERY_DEFAULTS,
+        queryKey: QUERY_KEY.MAILBOX.PROVIDERS,
+        queryFn: () => getMailboxProviders(fetchMailbox),
+    })
+
+const useAccountMutation = <Input, Output>(mutationFn: (input: Input) => Promise<Output>) => {
     const queryClient = useQueryClient()
 
     return useMutation({
         meta: ACCOUNT_MUTATION_META,
         mutationFn: (input: Input) => mutationFn(input),
-        gcTime,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: QUERY_KEY.MAILBOX.ACCOUNTS })
         },
     })
 }
 
-/** Adds an account. The input can hold a password, so the caller has to reset the finished request, and the cache then drops it at once. */
-export const useCreateMailboxAccount = () =>
-    useAccountMutation(
-        (params: CreateMailboxAccountParams) => requestMailbox('/accounts', mailboxAccountCreatedSchema, { method: 'POST', body: params }),
-        { gcTime: 0 },
-    )
+/** Adds an account. The password is forgotten as soon as `submit` settles. */
+export const useCreateMailboxAccount = () => useSecretMutation({ mutationFn: createMailboxAccount, invalidate: ACCOUNT_KEYS })
 
-export const useUpdateMailboxAccount = () =>
-    useAccountMutation(({ accountId, params }: AccountUpdate) =>
-        requestMailbox(`/accounts/${accountId}`, mailboxAcknowledgementSchema, { method: 'PATCH', body: params }),
-    )
+export const useTestNewMailboxAccount = () => useSecretMutation({ mutationFn: testNewMailboxAccount })
 
-export const useDeleteMailboxAccount = () =>
-    useAccountMutation((accountId: number) => requestMailbox(`/accounts/${accountId}`, mailboxAcknowledgementSchema, { method: 'DELETE' }))
+export const useUpdateMailboxAccount = () => useAccountMutation(updateMailboxAccount)
 
-/** Tries to sign in to the mail server. A refused sign-in resolves with `success: false`. */
+export const useDeleteMailboxAccount = () => useAccountMutation(deleteMailboxAccount)
+
 export const useTestMailboxAccount = () =>
-    useMutation({
-        meta: ACCOUNT_MUTATION_META,
-        mutationFn: (accountId: number) => requestMailbox(`/accounts/${accountId}/test`, mailboxAccountTestSchema, { method: 'POST' }),
-    })
-
-const sortAccounts = (accounts: MailboxAccount[], accountIds: number[]) => {
-    const positions = new Map(accountIds.map((id, index) => [id, index]))
-    const getPosition = ({ id }: MailboxAccount) => positions.get(id) ?? accountIds.length
-    return accounts.toSorted((first, second) => getPosition(first) - getPosition(second))
-}
+    useMutation({ meta: ACCOUNT_MUTATION_META, mutationFn: (accountId: number) => testMailboxAccount(accountId) })
 
 /** Saves the order of the accounts and shows it before the hub answers. */
 export const useReorderMailboxAccounts = () => {
@@ -76,8 +67,8 @@ export const useReorderMailboxAccounts = () => {
         optimisticMutationOptions<MailboxAccount[], number[]>({
             queryClient,
             queryKey: QUERY_KEY.MAILBOX.ACCOUNTS,
-            mutationFn: (accountIds) => requestMailbox('/accounts/order', mailboxAcknowledgementSchema, { method: 'PUT', body: { accountIds } }),
-            update: sortAccounts,
+            mutationFn: reorderMailboxAccounts,
+            update: sortMailboxAccounts,
         }),
     )
 }

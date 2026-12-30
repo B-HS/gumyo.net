@@ -3,7 +3,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { AUTOSYNC_STORAGE_KEY } from '@entities/mailbox/mailbox-autosync-setting'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { setUpFakeToast } from '@tests/support/fake-toast'
-import { createMailboxAccount } from '@tests/support/mail/create-mailbox-data'
+import { createMailboxAccount, createMailboxSyncStatus } from '@tests/support/mail/create-mailbox-data'
 import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -23,7 +23,7 @@ let calls: ReturnType<typeof stubHub> = []
 const answerSync =
     (added = 0): Answer =>
     () =>
-        createDataResponse({ added, updated: 0, deleted: 0, durationMs: 1 })
+        createDataResponse({ added, updated: 0, deleted: 0, durationMs: 1, isSkipped: false })
 const answerFailure =
     (code: string): Answer =>
     () =>
@@ -47,7 +47,7 @@ beforeEach(() => {
     answerHistory = () => createDataResponse({ synced: 0, totalEstimate: 0, syncedSoFar: 0, cursor: null, hasMore: false, folderId: 1, sessionId: 1 })
     calls = stubHub(({ path }) => {
         if (path === HISTORY_PATH) return answerHistory()
-        if (path !== SYNC_PATH) return createDataResponse({ lastSyncAt: null, lastSyncStatus: null, historicalSync: null })
+        if (path !== SYNC_PATH) return createDataResponse(createMailboxSyncStatus())
         const [answer = answerSync(), ...rest] = answers
         answers = rest
         return answer()

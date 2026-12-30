@@ -5,7 +5,7 @@ import { Mail, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { type FC, useState } from 'react'
 import { mailFoldersQueryOptions, ownMailAccountListQueryOptions, useReorderMailAccounts } from '@entities/gumyo/mail-account/mail-account.query'
-import { type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { MailAccountStatus } from '@features/gumyo/mail-account/mail-account-status'
 import { MAIL_CONNECT_ERROR_MESSAGE } from '@features/gumyo/mail-account/mail-connect-error.constant'
@@ -46,7 +46,7 @@ export const OwnMailAccountList: FC = () => {
         }),
     )
 
-    const columns: readonly ResourceTableColumn<OwnMailAccount>[] = [
+    const columns: readonly ResourceTableColumn<MailboxAccount>[] = [
         {
             key: 'order',
             label: '순서',

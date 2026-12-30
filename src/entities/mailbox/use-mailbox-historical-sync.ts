@@ -2,7 +2,9 @@
 
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef, useSyncExternalStore } from 'react'
+import { fetchMailboxHistory } from '@entities/mailbox/fetch-mailbox-history'
 import { mailboxSyncStatusQueryOptions, useSyncMailbox, useSyncMailboxHistory } from '@entities/mailbox/mailbox-sync.query'
+import type { MailboxHistoryBatch } from '@entities/mailbox/mailbox-sync.schema'
 import { type ApiError, isApiError } from '@shared/api/api-error'
 import { createListeners } from '@shared/lib/create-listeners'
 import { QUERY_KEY } from '@shared/query/query-key'
@@ -33,7 +35,7 @@ type SyncLoopContext = {
 }
 
 const INVALIDATE_EVERY_BATCHES = 5
-const MAX_SYNC_BATCHES = 10_000
+const UNKNOWN_TOTAL = 0
 const IDLE_ACCOUNT_SYNC: AccountHistoricalSync = { state: 'idle', progress: { synced: 0, totalEstimate: 0 }, error: null }
 const NO_RUNNING_ACCOUNT_IDS: number[] = []
 
@@ -76,36 +78,30 @@ const runLoop = async ({ accountId, abortSignal, queryClient, syncHistory, syncN
     }
 
     patchAccountSync(accountId, { state: 'syncing', error: null })
-    let cursor = resumeCursors.get(accountId)
-    let batchCount = 0
+
+    const saveBatch = ({ cursor, hasMore, syncedSoFar, totalEstimate }: MailboxHistoryBatch, count: number) => {
+        if (cursor === null || !hasMore) resumeCursors.delete(accountId)
+        else resumeCursors.set(accountId, cursor)
+        patchAccountSync(accountId, { progress: { synced: syncedSoFar, totalEstimate: totalEstimate ?? UNKNOWN_TOTAL } })
+        if (count % INVALIDATE_EVERY_BATCHES === 0) invalidateLists()
+    }
 
     try {
-        while (!abortSignal.isAborted) {
-            const batch = await syncHistory({ accountId, cursor })
-            const nextCursor = batch.cursor ?? undefined
-            if (nextCursor === undefined) resumeCursors.delete(accountId)
-            else resumeCursors.set(accountId, nextCursor)
-            patchAccountSync(accountId, { progress: { synced: batch.syncedSoFar, totalEstimate: batch.totalEstimate } })
-            batchCount += 1
+        const end = await fetchMailboxHistory({
+            accountId,
+            cursor: resumeCursors.get(accountId),
+            fetchBatch: syncHistory,
+            onBatch: saveBatch,
+            shouldStop: () => abortSignal.isAborted,
+        })
+        if (end === 'stalled' || end === 'batch-limit') return fail({ code: end })
 
-            if (batchCount % INVALIDATE_EVERY_BATCHES === 0) invalidateLists()
-
-            if (!batch.hasMore) {
-                resumeCursors.delete(accountId)
-                patchAccountSync(accountId, { state: 'completed' })
-                invalidateLists()
-                await Promise.allSettled([syncNewMessages({ accountId })])
-                queryClient.invalidateQueries({ queryKey: QUERY_KEY.MAILBOX.ACCOUNTS })
-                return
-            }
-
-            if (nextCursor === cursor) return fail({ code: 'stalled' })
-            if (batchCount >= MAX_SYNC_BATCHES) return fail({ code: 'batch-limit' })
-
-            cursor = nextCursor
-        }
-        patchAccountSync(accountId, { state: 'idle' })
+        patchAccountSync(accountId, { state: end === 'completed' ? 'completed' : 'idle' })
         invalidateLists()
+        if (end === 'stopped') return
+
+        await Promise.allSettled([syncNewMessages({ accountId })])
+        queryClient.invalidateQueries({ queryKey: QUERY_KEY.MAILBOX.ACCOUNTS })
     } catch (error) {
         fail({ code: 'failed', reason: isApiError(error) ? error : null })
     }
@@ -188,7 +184,11 @@ export const useMailboxHistoricalSync = (accountId: number | undefined) => {
 
     const shownSync: AccountHistoricalSync =
         accountSync.state === 'idle' && serverSync?.status === 'running'
-            ? { ...accountSync, state: 'syncing', progress: { synced: serverSync.syncedCount, totalEstimate: serverSync.totalEstimate } }
+            ? {
+                  ...accountSync,
+                  state: 'syncing',
+                  progress: { synced: serverSync.syncedCount ?? 0, totalEstimate: serverSync.totalEstimate ?? UNKNOWN_TOTAL },
+              }
             : accountSync
 
     return { ...shownSync, runningAccountIds: currentRunningAccountIds, start, startAccount, stop }

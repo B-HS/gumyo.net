@@ -14,6 +14,7 @@ export const useSecretMutation = <Input, Output>({ mutationFn, invalidate = [] }
     const { mutateAsync, reset, isPending } = useMutation({
         mutationFn: (input: Input) => mutationFn(input),
         networkMode: 'always',
+        meta: { suppressErrorToast: true },
         gcTime: 0,
         onSuccess: () => Promise.all(invalidate.map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
     })

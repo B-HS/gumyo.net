@@ -1,9 +1,11 @@
 import { z } from 'zod'
 import { entityIdSchema } from '@shared/api/api-envelope'
 
-const MAILBOX_PROVIDERS = ['gmail', 'naver', 'daum', 'imap'] as const
+export const MAILBOX_PROVIDERS = ['gmail', 'naver', 'daum', 'imap'] as const
 const MAILBOX_FOLDER_TYPES = ['inbox', 'starred', 'sent', 'drafts', 'trash', 'spam', 'archive', 'custom'] as const
-const HISTORICAL_SYNC_STATUSES = ['running', 'paused', 'completed', 'error'] as const
+export const MAILBOX_ACCOUNT_SYNC_STATUSES = ['pending', 'running', 'success', 'error'] as const
+
+const LOCAL_FOLDER_PREFIX = '__local_'
 
 const textSchema = z.string().catch('')
 const nullableTextSchema = z.string().nullable().catch(null)
@@ -24,26 +26,28 @@ const emailAddressListSchema = z
         }),
     )
 
+export const mailboxProviderSchema = z.enum(MAILBOX_PROVIDERS)
+export const mailboxAccountSyncStatusSchema = z.enum(MAILBOX_ACCOUNT_SYNC_STATUSES)
+
 export const mailboxAccountSchema = z.object({
     id: entityIdSchema,
-    provider: z.enum(MAILBOX_PROVIDERS).catch('imap'),
+    provider: mailboxProviderSchema.catch('imap'),
     email: z.string(),
     displayName: nullableTextSchema,
     signature: nullableTextSchema,
     isActive: z.boolean(),
     lastSyncAt: nullableTextSchema,
-    lastSyncStatus: nullableTextSchema,
+    lastSyncStatus: mailboxAccountSyncStatusSchema.nullable().catch(null),
 })
 
+export type MailboxProvider = z.output<typeof mailboxProviderSchema>
+export type MailboxAccountSyncStatus = z.output<typeof mailboxAccountSyncStatusSchema>
 export type MailboxAccount = z.output<typeof mailboxAccountSchema>
-
-export const mailboxAccountCreatedSchema = z.object({ id: entityIdSchema })
-
-export const mailboxAccountTestSchema = z.object({ success: z.boolean(), error: z.string().optional().catch(undefined) })
 
 export const mailboxFolderSchema = z.object({
     id: entityIdSchema,
     accountId: entityIdSchema,
+    remoteFolderId: textSchema,
     name: textSchema,
     type: z.enum(MAILBOX_FOLDER_TYPES).catch('custom'),
     parentId: entityIdSchema.nullable().catch(null),
@@ -52,6 +56,9 @@ export const mailboxFolderSchema = z.object({
 })
 
 export type MailboxFolder = z.output<typeof mailboxFolderSchema>
+
+/** Whether a folder is on the mail server too. The hub keeps its own folder for drafts, which has nothing to fetch. */
+export const isRemoteMailboxFolder = ({ remoteFolderId }: Pick<MailboxFolder, 'remoteFolderId'>) => !remoteFolderId.startsWith(LOCAL_FOLDER_PREFIX)
 
 export const mailboxMessageSchema = z.object({
     id: entityIdSchema,
@@ -112,39 +119,6 @@ export const mailboxUploadSchema = z.object({
 export type MailboxUpload = z.output<typeof mailboxUploadSchema>
 
 export const mailboxSentSchema = z.object({ messageId: textSchema })
-
-export const mailboxSyncSchema = z.object({
-    added: numberSchema,
-    updated: numberSchema,
-    deleted: numberSchema,
-    durationMs: numberSchema,
-    isSkipped: z.boolean().default(false),
-})
-
-/** Reads one batch of older messages. An unknown `totalEstimate` becomes 0, which the progress bar already treats as unknown. */
-export const mailboxHistoricalSyncSchema = z.object({
-    synced: numberSchema,
-    totalEstimate: numberSchema,
-    syncedSoFar: numberSchema,
-    cursor: z.string().nullable(),
-    hasMore: z.boolean(),
-    folderId: entityIdSchema,
-    sessionId: entityIdSchema,
-})
-
-export const mailboxSyncStatusSchema = z.object({
-    lastSyncAt: nullableTextSchema,
-    lastSyncStatus: nullableTextSchema,
-    historicalSync: z
-        .object({
-            status: z.enum(HISTORICAL_SYNC_STATUSES).catch('error'),
-            totalEstimate: numberSchema,
-            syncedCount: numberSchema,
-            progressPercent: numberSchema,
-            startedAt: nullableTextSchema,
-        })
-        .nullable(),
-})
 
 /** Accepts any `data` of a change whose answer no screen reads. */
 export const mailboxAcknowledgementSchema = z.unknown()

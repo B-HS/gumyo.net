@@ -25,11 +25,25 @@ const FAILED_ACCOUNT = createMailboxAccount({
     signature: 'My signature',
 })
 const WORK_ACCOUNT = createMailboxAccount({ id: 8, email: 'work@example.com', displayName: 'Work' })
+const PASSED = { success: true, imap: { success: true }, smtp: { success: true } }
+const SERVER = { host: null, port: 993, tls: true }
+const PROVIDERS = (['gmail', 'naver', 'daum', 'imap'] as const).map((id) => ({
+    id,
+    method: id === 'gmail' ? 'oauth' : 'password',
+    isAvailable: true,
+    imap: SERVER,
+    smtp: SERVER,
+}))
 const SETTINGS_PATH = '/en/mail/settings'
 const GMAIL_SCOPES = ['https://www.googleapis.com/auth/gmail.modify', 'https://www.googleapis.com/auth/gmail.send']
 
-const renderManager = (accounts: MailboxAccount[], respond: (call: HubCall) => Response | Promise<Response> = () => createDataResponse({})) => {
-    const calls = stubHub((call) => (call.method === 'GET' ? createDataResponse(accounts) : respond(call)))
+const acknowledge = ({ method }: HubCall) => createDataResponse(method === 'DELETE' ? { deleted: true } : { updated: true })
+
+const renderManager = (accounts: MailboxAccount[], respond: (call: HubCall) => Response | Promise<Response> = acknowledge) => {
+    const calls = stubHub((call) => {
+        if (call.method !== 'GET') return respond(call)
+        return createDataResponse(call.path === '/api/mail/providers' ? PROVIDERS : accounts)
+    })
     render(<AccountManager />, { wrapper: createMailWrapper() })
     const findChanges = () => calls.filter(({ method }) => method !== 'GET')
     return { calls, findChanges }
@@ -67,7 +81,9 @@ describe('구역', () => {
 
 describe('줄의 동작', () => {
     test('다시 동기화하고 새 메일의 수를 알린다', async () => {
-        const { findChanges } = renderManager([FAILED_ACCOUNT], () => createDataResponse({ added: 3, updated: 0, deleted: 0, durationMs: 5 }))
+        const { findChanges } = renderManager([FAILED_ACCOUNT], () =>
+            createDataResponse({ added: 3, updated: 0, deleted: 0, durationMs: 5, isSkipped: false }),
+        )
 
         await clickButton('Retry sync')
 
@@ -85,7 +101,7 @@ describe('줄의 동작', () => {
     })
 
     test('메일 서버가 거절하면 그 이유를 알린다', async () => {
-        renderManager([WORK_ACCOUNT], () => createDataResponse({ success: false, error: 'Bad login' }))
+        renderManager([WORK_ACCOUNT], () => createDataResponse({ ...PASSED, success: false, error: 'Bad login' }))
 
         await clickButton('Test Connection')
 
@@ -99,11 +115,11 @@ describe('줄의 동작', () => {
         buttons.forEach((button) => fireEvent.click(button))
         await waitFor(() => expect(answers.size).toBe(2))
 
-        answers.get('/api/mail/accounts/7/test')?.(createDataResponse({ success: true }))
+        answers.get('/api/mail/accounts/7/test')?.(createDataResponse(PASSED))
 
         await waitFor(() => expect(showSuccess).toHaveBeenCalledTimes(1))
         await waitFor(() => expect(buttons.map((button) => button.getAttribute('aria-busy'))).toEqual([null, 'true']))
-        answers.get('/api/mail/accounts/8/test')?.(createDataResponse({ success: true }))
+        answers.get('/api/mail/accounts/8/test')?.(createDataResponse(PASSED))
         await waitFor(() => expect(showSuccess).toHaveBeenCalledTimes(2))
     })
 })
@@ -184,38 +200,62 @@ describe('고치기', () => {
 })
 
 describe('IMAP 계정', () => {
-    test('바닥의 버튼으로 보내고 새 계정을 연다', async () => {
-        const { findChanges } = renderManager([], () => createDataResponse({ id: 42 }))
+    const openForm = async (respond?: (call: HubCall) => Response) => {
+        const manager = renderManager([], respond)
         await clickButton('Add IMAP Account')
-        const dialog = screen.getByRole('dialog', { name: 'Add Mail Account' })
+        const dialog = within(screen.getByRole('dialog', { name: 'Add Mail Account' }))
+        fireEvent.click(await dialog.findByRole('radio', { name: 'Naver Mail' }))
+        return { ...manager, dialog }
+    }
 
-        fireEvent.change(within(dialog).getByLabelText('Provider'), { target: { value: 'naver' } })
-        fill('ID', 'me@example.com')
-        fill('App Password', 'test-password')
-        fireEvent.click(within(dialog).getByRole('button', { name: 'Add Account' }))
+    test('연결을 확인한 값만 추가하고 새 계정을 연다', async () => {
+        const { findChanges, dialog } = await openForm(({ path }) => createDataResponse(path.endsWith('/test') ? PASSED : { id: 42 }))
+        const addButton = dialog.getByRole<HTMLButtonElement>('button', { name: 'Add Account' })
+        expect(dialog.queryByRole('radio', { name: 'Gmail' })).toBeNull()
+        expect(dialog.queryByRole('group', { name: 'Incoming server (IMAP)' })).toBeNull()
+
+        fill('Email', 'me@example.com')
+        fill('Password', 'test-password')
+        expect(addButton.disabled).toBe(true)
+        fireEvent.click(dialog.getByRole('button', { name: 'Test Connection' }))
+        await waitFor(() => expect(addButton.disabled).toBe(false))
+        fireEvent.click(addButton)
 
         await waitFor(() => expect(push).toHaveBeenCalledWith('/mail?accountId=42'))
-        expect(findChanges()).toMatchObject([
-            {
-                method: 'POST',
-                path: '/api/mail/accounts',
-                body: { provider: 'naver', email: 'me@example.com', imapHost: 'imap.naver.com', credentials: { password: 'test-password' } },
-            },
+        const body = { provider: 'naver', email: 'me@example.com', credentials: { password: 'test-password' } }
+        expect(findChanges().map(({ path, body: sent }) => [path, sent])).toEqual([
+            ['/api/mail/accounts/test', body],
+            ['/api/mail/accounts', body],
         ])
         expect(showSuccess).toHaveBeenCalledWith('Account added')
+        await waitForDialogToClose()
     })
 
     test('값이 틀리면 창을 두고 칸마다 알린다', async () => {
-        const { findChanges } = renderManager([])
-        await clickButton('Add IMAP Account')
-        const dialog = screen.getByRole('dialog', { name: 'Add Mail Account' })
+        const { findChanges, dialog } = await openForm()
+        fireEvent.click(dialog.getByRole('radio', { name: 'Other (IMAP)' }))
 
-        const form = dialog.querySelector('form')
-        if (form) fireEvent.submit(form)
+        fireEvent.click(dialog.getByRole('button', { name: 'Test Connection' }))
 
-        expect(await screen.findByText('Enter a valid email address')).toBeDefined()
-        expect(screen.getAllByText('Enter a server address')).toHaveLength(2)
+        expect(await screen.findByText('Enter an email address.')).toBeDefined()
+        expect(screen.getAllByText('Enter a server address.')).toHaveLength(2)
         expect(findChanges()).toEqual([])
+    })
+
+    test('이미 연결한 계정이면 이메일 아래에만 알린다', async () => {
+        const { dialog } = await openForm(({ path }) =>
+            path.endsWith('/test') ? createDataResponse(PASSED) : createErrorResponse(409, 'MAIL_ACCOUNT_ALREADY_EXISTS', 'exists'),
+        )
+        const addButton = dialog.getByRole<HTMLButtonElement>('button', { name: 'Add Account' })
+        fill('Email', 'me@example.com')
+        fill('Password', 'test-password')
+        fireEvent.click(dialog.getByRole('button', { name: 'Test Connection' }))
+        await waitFor(() => expect(addButton.disabled).toBe(false))
+        fireEvent.click(addButton)
+
+        await waitFor(() => expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBe('true'))
+        expect(showError).not.toHaveBeenCalled()
+        expect(push).not.toHaveBeenCalled()
     })
 })
 

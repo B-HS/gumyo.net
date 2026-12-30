@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { MAIL_SYNC_LOG_STATUSES, MAIL_SYNC_SESSION_STATUSES, MAIL_SYNC_TYPES } from '@entities/gumyo/mail-sync/mail-sync.schema'
+import { MAILBOX_SYNC_LOG_STATUSES, MAILBOX_SYNC_SESSION_STATUSES, MAILBOX_SYNC_TYPES } from '@entities/mailbox/mailbox-sync.schema'
 import { createEnumParam, dateParam, pageParam, parseListQuery, textParam } from '@shared/gumyo/lib/list-query'
 
 export const ADMIN_MAIL_SYNC_PATH = '/admin/mail/sync'
@@ -11,11 +11,11 @@ export const SESSION_VIEW = 'sessions' as const
 const MAX_ACCOUNT_ID = 2 ** 31 - 1
 
 const accountIdParam = z.string().transform(Number).pipe(z.number().int().positive().max(MAX_ACCOUNT_ID)).optional().catch(undefined)
-const logStatusParam = createEnumParam(MAIL_SYNC_LOG_STATUSES)
+const logStatusParam = createEnumParam(MAILBOX_SYNC_LOG_STATUSES)
 const viewSchema = z.object({ view: createEnumParam([SESSION_VIEW]) })
 const recordFields = { accountId: accountIdParam, userId: textParam, from: dateParam, to: dateParam, page: pageParam }
-const logListSchema = z.object({ ...recordFields, status: logStatusParam, syncType: createEnumParam(MAIL_SYNC_TYPES) })
-const sessionListSchema = z.object({ ...recordFields, status: createEnumParam(MAIL_SYNC_SESSION_STATUSES) })
+const logListSchema = z.object({ ...recordFields, status: logStatusParam, syncType: createEnumParam(MAILBOX_SYNC_TYPES) })
+const sessionListSchema = z.object({ ...recordFields, status: createEnumParam(MAILBOX_SYNC_SESSION_STATUSES) })
 
 /** Conditions in the address of the records of the own accounts. */
 export const ownMailSyncSchema = z.object({ accountId: accountIdParam, status: logStatusParam, page: pageParam })

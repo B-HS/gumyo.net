@@ -5,6 +5,7 @@ import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { MailboxAccount, MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { createMailboxAccount, createMailboxFolder } from '@tests/support/mail/create-mailbox-data'
 import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
+import { moveSortableRow } from '@tests/support/move-sortable-row'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 import { Sidebar } from '@widgets/mail/sidebar/sidebar.client'
 
@@ -166,7 +167,7 @@ describe('Sidebar', () => {
     })
 
     describe('계정 순서', () => {
-        test('푸터의 순서 편집을 켜면 손잡이만 있는 계정 행이 되고 화살표로 옮긴 순서를 저장한다', async () => {
+        test('푸터의 순서 편집을 켜면 손잡이만 있는 계정 행이 되고 손잡이로 옮긴 순서를 저장한다', async () => {
             const { getByRole, queryByRole } = await renderSidebar()
 
             fireEvent.click(getByRole('button', { name: 'Reorder accounts' }))
@@ -175,7 +176,8 @@ describe('Sidebar', () => {
             expect(queryByRole('button', { name: 'Sync now' })).toBeNull()
             expect(queryByRole('button', { name: 'Sent' })).toBeNull()
 
-            fireEvent.keyDown(getByRole('button', { name: 'Reorder Work' }), { key: 'ArrowDown', code: 'ArrowDown' })
+            const rows = accounts.map(({ email }) => getByRole('region', { name: email }))
+            await moveSortableRow(getByRole('button', { name: 'Reorder Work' }), rows, 'ArrowDown')
 
             await waitFor(() => expect(findCall('/accounts/order')?.body).toEqual({ accountIds: [2, 1, 3] }))
         })

@@ -1,20 +1,24 @@
-import { describe, expect, mock, test } from 'bun:test'
-import { render, fireEvent, within } from '@testing-library/react'
+import { afterEach, describe, expect, mock, test } from 'bun:test'
+import { fireEvent, render, waitFor, within } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
-import { AccountReorderHandle } from '@features/mail/account-reorder/account-reorder-handle'
 import { AccountReorderList } from '@features/mail/account-tree/account-reorder-list'
-import type { SortableListAnnouncements } from '@shared/mail/ui/sortable-list'
+import type { SortableRowsLabels } from '@features/sortable-rows/sortable-rows'
 import { createMailboxAccount, createMailboxFolder } from '@tests/support/mail/create-mailbox-data'
 import { MailIntlWrapper } from '@tests/support/mail/mail-wrapper'
+import { moveSortableRow } from '@tests/support/move-sortable-row'
 
-const ANNOUNCEMENTS: SortableListAnnouncements = {
+const LABELS: SortableRowsLabels = {
     instructions: 'hint',
-    onPickUp: () => 'picked',
-    onMove: ({ position }) => `moved to ${position}`,
-    onDrop: () => 'dropped',
-    onCancel: () => 'cancelled',
+    pickedUp: () => 'picked',
+    moved: ({ id, position }) => `${id} moved to ${position}`,
+    dropped: ({ id, position }) => `${id} dropped at ${position}`,
+    cancelled: () => 'cancelled',
 }
+
+afterEach(() => {
+    mock.restore()
+})
 
 const WORK = createMailboxAccount({ id: 1, displayName: 'Work', email: 'work@example.com', lastSyncStatus: 'error' })
 const HOME = createMailboxAccount({ id: 2, displayName: 'Home', email: 'home@example.com' })
@@ -26,9 +30,9 @@ const renderList = (overrides: Partial<ListProps> = {}) => {
         accounts: [WORK, HOME],
         foldersByAccount: { 1: [createMailboxFolder({ id: 11, accountId: 1, unreadCount: 4 })], 2: [] },
         syncingAccountIds: new Set<number>(),
+        ids: ['1', '2'],
+        labels: LABELS,
         onReorder: mock(),
-        announcements: ANNOUNCEMENTS,
-        renderHandle: (account, handleProps) => <AccountReorderHandle account={account} handleProps={handleProps} />,
         onSync: mock(),
         onHistoricalSync: mock(),
         onMarkAllRead: mock(),
@@ -72,12 +76,13 @@ describe('AccountReorderList', () => {
         expect(getByRole('region', { name: 'home@example.com' }).className).toContain('last:border-b-0')
     })
 
-    test('손잡이에서 아래 화살표를 누르면 바뀐 전체 순서로 onReorder 를 부른다', () => {
-        const { getByRole, props } = renderList()
+    test('손잡이를 스페이스로 집어 화살표로 옮기고 놓으면 옮긴 자리를 알리고 읽어 준다', async () => {
+        const { getByRole, getAllByRole, props } = renderList()
 
-        fireEvent.keyDown(getByRole('button', { name: 'Reorder Work' }), { key: 'ArrowDown', code: 'ArrowDown' })
+        await moveSortableRow(getByRole('button', { name: 'Reorder Work' }), getAllByRole('region'), 'ArrowDown')
 
-        expect(props.onReorder).toHaveBeenCalledWith([2, 1])
+        await waitFor(() => expect(props.onReorder).toHaveBeenCalledWith(0, 1))
+        expect(getByRole('status').textContent).toBe('1 dropped at 2')
     })
 
     test('편집 중에도 계정 메뉴의 아래로 이동을 쓸 수 있다', async () => {

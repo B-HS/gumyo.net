@@ -1,5 +1,6 @@
 import type { FC } from 'react'
-import type { AdminMailAccount, MailAccountSyncStatus } from '@entities/gumyo/mail-account/mail-account.schema'
+import type { AdminMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import type { MailboxAccountSyncStatus } from '@entities/mailbox/mailbox.schema'
 import { MAIL_ACCOUNT_SYNC_STATUS_LABEL } from '@features/gumyo/mail-account/mail-sync-label.constant'
 import { StatusBadge, type StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
 
@@ -10,7 +11,7 @@ const TONE_BY_STATUS = {
     running: 'warning',
     success: 'success',
     error: 'danger',
-} as const satisfies Record<MailAccountSyncStatus, StatusBadgeProps['tone']>
+} as const satisfies Record<MailboxAccountSyncStatus, StatusBadgeProps['tone']>
 
 /** State of a mail account in one badge. An account that is turned off says so even when its last synchronization failed. */
 export const MailAccountStatus: FC<MailAccountStatusProps> = ({ isActive, lastSyncStatus }) => {

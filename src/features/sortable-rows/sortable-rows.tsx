@@ -9,6 +9,7 @@ import {
     useSensors,
     type Announcements,
     type DragEndEvent,
+    type Modifier,
     type UniqueIdentifier,
 } from '@dnd-kit/core'
 import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -16,21 +17,24 @@ import { useId, type FC, type PropsWithChildren } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { resolveReorder } from '@features/sortable-rows/reorder'
 
-type RowPosition = { position: number; total: number }
+type RowPlace = { id: string; position: number; total: number }
 
-/** Text for screen readers. The functions get the place of the row in the list, counted from 1. */
-export type SortableRowsLabels = { instructions: string } & Record<'pickedUp' | 'moved' | 'dropped' | 'cancelled', (place: RowPosition) => string>
+/** Text for screen readers. The functions get the id of the moving row and its place in the list, counted from 1. */
+export type SortableRowsLabels = { instructions: string } & Record<'pickedUp' | 'moved' | 'dropped' | 'cancelled', (place: RowPlace) => string>
 
 export type SortableRowsProps = PropsWithChildren<{
     ids: string[]
     labels: SortableRowsLabels
     onReorder: (from: number, to: number) => void
-    /** Whether the rows stand beside each other and wrap. */
+    /** Whether the rows stand beside each other and wrap. Other rows move only up and down. */
     isGrid?: boolean
     className?: string
 }>
 
 const POINTER_ACTIVATION_DISTANCE = 4
+
+const keepColumn: Modifier = ({ transform }) => ({ ...transform, x: 0 })
+const COLUMN_MODIFIERS = [keepColumn]
 
 /** List whose rows move by dragging or with the keyboard. Each row calls `useSortable` with its id. */
 export const SortableRows: FC<SortableRowsProps> = ({ ids, labels, onReorder, isGrid = false, className, children }) => {
@@ -40,13 +44,13 @@ export const SortableRows: FC<SortableRowsProps> = ({ ids, labels, onReorder, is
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
     )
 
-    const getPosition = (id: UniqueIdentifier) => ({ position: ids.indexOf(String(id)) + 1, total: ids.length })
+    const getPlace = (id: UniqueIdentifier, targetId = id) => ({ id: String(id), position: ids.indexOf(String(targetId)) + 1, total: ids.length })
 
     const announcements: Announcements = {
-        onDragStart: ({ active }) => labels.pickedUp(getPosition(active.id)),
-        onDragOver: ({ over }) => (over ? labels.moved(getPosition(over.id)) : undefined),
-        onDragEnd: ({ active, over }) => labels.dropped(getPosition((over ?? active).id)),
-        onDragCancel: ({ active }) => labels.cancelled(getPosition(active.id)),
+        onDragStart: ({ active }) => labels.pickedUp(getPlace(active.id)),
+        onDragOver: ({ active, over }) => (over ? labels.moved(getPlace(active.id, over.id)) : undefined),
+        onDragEnd: ({ active, over }) => labels.dropped(getPlace(active.id, over?.id)),
+        onDragCancel: ({ active }) => labels.cancelled(getPlace(active.id)),
     }
 
     const handleDragEnd = (event: DragEndEvent) => {
@@ -62,6 +66,7 @@ export const SortableRows: FC<SortableRowsProps> = ({ ids, labels, onReorder, is
             id={dndContextId}
             sensors={sensors}
             collisionDetection={closestCenter}
+            modifiers={isGrid ? undefined : COLUMN_MODIFIERS}
             accessibility={{ announcements, screenReaderInstructions: { draggable: labels.instructions } }}
             onDragEnd={handleDragEnd}>
             <SortableContext items={ids} strategy={isGrid ? rectSortingStrategy : verticalListSortingStrategy}>

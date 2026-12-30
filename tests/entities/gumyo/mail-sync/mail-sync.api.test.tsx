@@ -10,8 +10,8 @@ notifyManager.setScheduler(queueMicrotask)
 
 const { showSuccess, showError } = setUpFakeToast()
 
-const { getAdminMailSyncLogs, getMailSyncSessions, getMailSyncStatus, getMailSyncStatuses, getOwnMailSyncLogs, syncMailHistory } =
-    await import('@entities/gumyo/mail-sync/mail-sync.api')
+const { getAdminMailSyncLogs, getMailSyncSessions, getOwnMailSyncLogs } = await import('@entities/gumyo/mail-sync/mail-sync.api')
+const { getMailboxSyncStatus, getMailboxSyncStatuses, syncMailboxHistory } = await import('@entities/mailbox/mailbox-sync.api')
 const { mailSyncStatusListQueryOptions, useSyncMail } = await import('@entities/gumyo/mail-sync/mail-sync.query')
 
 const AT = '2026-12-25T00:30:00.000Z'
@@ -77,8 +77,8 @@ describe('동기화 상태와 기록', () => {
     test('계정을 정하면 하나를, 정하지 않으면 배열을 받는다', async () => {
         const calls = stubHub(({ path }) => createDataResponse(path.includes('?') ? status : [status]))
 
-        expect(await getMailSyncStatus(7)).toMatchObject({ accountId: 7, hasMore: true })
-        expect(await getMailSyncStatuses()).toHaveLength(1)
+        expect(await getMailboxSyncStatus(7)).toMatchObject({ accountId: 7, hasMore: true })
+        expect(await getMailboxSyncStatuses()).toHaveLength(1)
         expect(calls.map(({ path }) => path)).toEqual(['/api/mail/sync/status?accountId=7', '/api/mail/sync/status'])
     })
 
@@ -100,7 +100,7 @@ describe('동기화 상태와 기록', () => {
         const calls = stubHub(({ method }) => (method === 'POST' ? createDataResponse(batch) : createPageResponse([log])))
 
         expect((await getOwnMailSyncLogs({ accountId: 7, status: 'error' })).pagination.total).toBe(1)
-        expect(await syncMailHistory({ accountId: 7, folderId: 1, cursor: 'now' })).toEqual(batch)
+        expect(await syncMailboxHistory({ accountId: 7, folderId: 1, cursor: 'now' })).toEqual(batch)
         expect(calls.map(({ path, body }) => [path, body])).toEqual([
             ['/api/mail/sync/logs?accountId=7&status=error', undefined],
             ['/api/mail/sync/historical', { accountId: 7, folderId: 1, cursor: 'now' }],

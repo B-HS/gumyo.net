@@ -67,6 +67,7 @@ export const QUERY_KEY = {
     },
     MAILBOX: {
         ACCOUNTS: ['mailbox', 'accounts'],
+        PROVIDERS: ['mailbox', 'providers'],
         FOLDERS: {
             ALL: MAILBOX_FOLDER_KEY,
             LIST: (accountId: number | undefined) => [...MAILBOX_FOLDER_KEY, accountId] as const,

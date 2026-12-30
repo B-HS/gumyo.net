@@ -6,8 +6,12 @@ import { type FC, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useUpdateMailConnection } from '@entities/gumyo/mail-account/mail-account.query'
-import type { MailConnectionFormValues } from '@features/gumyo/mail-account/mail-connection-form.schema'
-import { MailServerFields } from '@features/gumyo/mail-account/mail-server-fields.client'
+import { getMailConnectErrorMessage } from '@features/gumyo/mail-account/get-mail-connect-error-message'
+import { MAIL_ACCOUNT_FORM_LABELS } from '@features/gumyo/mail-account/mail-account-form-labels.constant'
+import { listRefusedMailFields } from '@features/mail-account-form/list-refused-mail-fields'
+import { MailConnectField } from '@features/mail-account-form/mail-connect-field.client'
+import type { MailConnectionFormValues } from '@features/mail-account-form/mail-connection-form.schema'
+import { MailServerFields } from '@features/mail-account-form/mail-server-fields.client'
 import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
@@ -19,8 +23,6 @@ import {
     PASSWORD_REASON,
     toConnectionValues,
 } from '@widgets/gumyo/mail-account-detail/mail-connection-change'
-import { MailConnectField } from '@widgets/gumyo/mail-account-list/mail-connect-field.client'
-import { readMailConnectError } from '@widgets/gumyo/mail-account-list/read-mail-connect-error'
 
 export type MailConnectionFormProps = {
     accountId: number
@@ -53,8 +55,8 @@ export const MailConnectionForm: FC<MailConnectionFormProps> = ({ accountId, pro
             return
         }
 
-        const { issues, message } = readMailConnectError(error, '연결 정보를 바꾸지 못했습니다.')
-        setErrorMessage(message)
+        const issues = listRefusedMailFields(error, MAIL_ACCOUNT_FORM_LABELS)
+        setErrorMessage(issues.length > 0 ? null : getMailConnectErrorMessage(error, '연결 정보를 바꾸지 못했습니다.'))
         issues.forEach((issue, index) => setError(issue.name, { message: issue.message }, { shouldFocus: index === 0 }))
     }
 
@@ -80,16 +82,22 @@ export const MailConnectionForm: FC<MailConnectionFormProps> = ({ accountId, pro
             isPending={isPending}
             onSubmit={() => void handleSubmit((values) => onSubmit(save(values)))()}>
             <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
-                <MailConnectField control={control} name='username' label='사용자 이름' hint='비우면 이메일을 씁니다.' isLocked={isPending} />
+                <MailConnectField
+                    control={control}
+                    name='username'
+                    labels={MAIL_ACCOUNT_FORM_LABELS}
+                    hint={MAIL_ACCOUNT_FORM_LABELS.usernameHint}
+                    isLocked={isPending}
+                />
                 <MailConnectField
                     control={control}
                     name='password'
-                    label='비밀번호'
+                    labels={MAIL_ACCOUNT_FORM_LABELS}
                     isOptional={passwordReason === null}
                     hint={passwordReason ?? STORED_PASSWORD_HINT}
                     isLocked={isPending}
                 />
-                <MailServerFields control={control} isLocked={isPending} />
+                <MailServerFields control={control} labels={MAIL_ACCOUNT_FORM_LABELS} isLocked={isPending} />
                 <div role='status' className='empty:hidden'>
                     {isMailboxReplaced ? (
                         <ActionAlert

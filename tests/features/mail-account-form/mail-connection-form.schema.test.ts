@@ -1,10 +1,11 @@
 import { expect, test } from 'bun:test'
+import { MAIL_ACCOUNT_FORM_LABELS } from '@features/gumyo/mail-account/mail-account-form-labels.constant'
 import {
     type MailConnectionFormValues,
-    mailConnectionFormSchema,
+    createMailConnectionFormSchema,
     toMailServerValues,
     toNewMailAccount,
-} from '@features/gumyo/mail-account/mail-connection-form.schema'
+} from '@features/mail-account-form/mail-connection-form.schema'
 
 const SERVERS = { imap: { host: null, port: 993, tls: true }, smtp: { host: null, port: 587, tls: true } }
 const VALUES: MailConnectionFormValues = {
@@ -18,7 +19,7 @@ const VALUES: MailConnectionFormValues = {
 const HOSTS = { imapHost: 'imap.example.com', smtpHost: 'smtp.example.com' }
 
 const listInvalidNames = (changes: Partial<MailConnectionFormValues>) => {
-    const { error } = mailConnectionFormSchema.safeParse({ ...VALUES, ...changes })
+    const { error } = createMailConnectionFormSchema(MAIL_ACCOUNT_FORM_LABELS.invalid).safeParse({ ...VALUES, ...changes })
     return (error?.issues ?? []).map(({ path }) => path.join('.')).toSorted()
 }
 

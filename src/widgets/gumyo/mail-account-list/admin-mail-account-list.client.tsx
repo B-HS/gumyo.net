@@ -6,7 +6,8 @@ import Link from 'next/link'
 import { type FC, useState } from 'react'
 import type { z } from 'zod'
 import { adminMailAccountListQueryOptions, useSetMailAccountActivity } from '@entities/gumyo/mail-account/mail-account.query'
-import { type AdminMailAccount, MAIL_ACCOUNT_SYNC_STATUSES, MAIL_PROVIDERS } from '@entities/gumyo/mail-account/mail-account.schema'
+import { type AdminMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import { MAILBOX_ACCOUNT_SYNC_STATUSES, MAILBOX_PROVIDERS } from '@entities/mailbox/mailbox.schema'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
 import { ListToggleGroup } from '@features/gumyo/list-toolbar/list-toggle-group'
@@ -45,8 +46,8 @@ type AdminMailAccountListProps = {
 
 const PATHNAME = '/admin/mail/accounts'
 const POLLING_INTERVAL_MS = 5000
-const PROVIDER_OPTIONS = MAIL_PROVIDERS.map((provider) => ({ value: provider, label: MAIL_PROVIDER_LABEL[provider] }))
-const STATUS_OPTIONS = MAIL_ACCOUNT_SYNC_STATUSES.map((status) => ({ value: status, label: MAIL_ACCOUNT_SYNC_STATUS_LABEL[status] }))
+const PROVIDER_OPTIONS = MAILBOX_PROVIDERS.map((provider) => ({ value: provider, label: MAIL_PROVIDER_LABEL[provider] }))
+const STATUS_OPTIONS = MAILBOX_ACCOUNT_SYNC_STATUSES.map((status) => ({ value: status, label: MAIL_ACCOUNT_SYNC_STATUS_LABEL[status] }))
 
 const getConditions = ({ provider, isActive, lastSyncStatus }: AdminMailAccountListProps['query']): readonly ListCondition[] => [
     ...(provider ? [{ name: '제공자', value: MAIL_PROVIDER_LABEL[provider], params: ['provider'] }] : []),

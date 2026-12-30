@@ -1,7 +1,8 @@
 import { TriangleAlert } from 'lucide-react'
 import type { FC, PropsWithChildren } from 'react'
-import type { AdminMailAccount, AdminMailFolder, MailFolder } from '@entities/gumyo/mail-account/mail-account.schema'
+import type { AdminMailAccount, AdminMailFolder } from '@entities/gumyo/mail-account/mail-account.schema'
 import type { MailSyncLog } from '@entities/gumyo/mail-sync/mail-sync.schema'
+import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { MailAccountStatus } from '@features/gumyo/mail-account/mail-account-status'
 import { createMailFolderList } from '@features/gumyo/mail-account/mail-folder-list'
 import { MAIL_PROVIDER_LABEL } from '@features/gumyo/mail-account/mail-provider.constant'
@@ -31,7 +32,7 @@ export type MailAccountOverviewProps = PropsWithChildren<
         account: Pick<AdminMailAccount, 'email' | 'provider' | 'isActive' | 'lastSyncAt' | 'lastSyncStatus'>
         /** Why the latest synchronization failed. */
         lastError: string | null
-        folders: MailRecords<AdminMailFolder | MailFolder>
+        folders: MailRecords<AdminMailFolder | MailboxFolder>
         logs: MailRecords<MailSyncLog>
         /** Screen with all records of the account. */
         syncHref: string

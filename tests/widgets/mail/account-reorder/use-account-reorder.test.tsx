@@ -35,12 +35,22 @@ describe('useAccountReorder', () => {
         const { result } = renderHook(() => useAccountReorder(ACCOUNTS), { wrapper: createMailWrapper() })
 
         act(() => result.current.moveUp(3))
-        await waitFor(() => expect(calls).toHaveLength(1))
+        await waitFor(() => expect(result.current.orderedAccounts).toBe(ACCOUNTS))
         expect(calls[0]?.body).toEqual({ accountIds: [1, 3, 2] })
 
-        act(() => result.current.reorder([3, 2, 1]))
+        act(() => result.current.sortableProps.onReorder(0, 2))
         await waitFor(() => expect(calls).toHaveLength(2))
-        expect(calls[1]?.body).toEqual({ accountIds: [3, 2, 1] })
+        expect(calls[1]?.body).toEqual({ accountIds: [2, 3, 1] })
+    })
+
+    test('저장하기 전부터 새 순서를 보이고, 저장이 끝나면 받은 순서를 따른다', async () => {
+        const { result } = renderHook(() => useAccountReorder(ACCOUNTS), { wrapper: createMailWrapper() })
+
+        act(() => result.current.sortableProps.onReorder(0, 1))
+        expect(result.current.orderedAccounts.map(({ id }) => id)).toEqual([2, 1, 3])
+        expect(result.current.sortableProps.ids).toEqual(['2', '1', '3'])
+
+        await waitFor(() => expect(result.current.orderedAccounts).toBe(ACCOUNTS))
     })
 
     test('목록 끝에서는 이동할 수 없다고 알리고 요청을 보내지 않는다', async () => {
@@ -60,12 +70,12 @@ describe('useAccountReorder', () => {
 
     test('스크린리더 안내 문구를 계정 이름과 위치로 만든다', () => {
         const { result } = renderHook(() => useAccountReorder(ACCOUNTS), { wrapper: createMailWrapper() })
-        const { announcements } = result.current
+        const { labels } = result.current.sortableProps
 
-        expect(announcements.instructions).toContain('arrow keys')
-        expect(announcements.onPickUp({ id: 1, position: 1, total: 3 })).toBe('Picked up Work. Position 1 of 3.')
-        expect(announcements.onMove({ id: 2, position: 1, total: 3 })).toBe('home@example.com moved to position 1 of 3.')
-        expect(announcements.onDrop({ id: 3, position: 2, total: 3 })).toBe('Side dropped at position 2 of 3.')
-        expect(announcements.onCancel({ id: 1, position: 1, total: 3 })).toBe('Reordering cancelled. Work stays at position 1.')
+        expect(labels.instructions).toContain('arrow keys')
+        expect(labels.pickedUp({ id: '1', position: 1, total: 3 })).toBe('Picked up Work. Position 1 of 3.')
+        expect(labels.moved({ id: '2', position: 1, total: 3 })).toBe('home@example.com moved to position 1 of 3.')
+        expect(labels.dropped({ id: '3', position: 2, total: 3 })).toBe('Side dropped at position 2 of 3.')
+        expect(labels.cancelled({ id: '1', position: 1, total: 3 })).toBe('Reordering cancelled. Work stays at position 1.')
     })
 })

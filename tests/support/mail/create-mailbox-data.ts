@@ -1,4 +1,5 @@
 import type { z } from 'zod'
+import type { MailboxSyncStatus } from '@entities/mailbox/mailbox-sync.schema'
 import type {
     MailboxAccount,
     MailboxAttachment,
@@ -26,6 +27,7 @@ export const createMailboxAccount = (changes: Partial<MailboxAccount> = {}): Mai
 export const createMailboxFolder = (changes: Partial<MailboxFolder> = {}): MailboxFolder => ({
     id: 1,
     accountId: 1,
+    remoteFolderId: 'INBOX',
     name: 'Inbox',
     type: 'inbox',
     parentId: null,
@@ -101,4 +103,20 @@ export const createMailboxUpload = (changes: Partial<MailboxUpload> = {}): Mailb
 export const createMailboxPage = <Item>(data: Item[], { page = 1, totalPages = 1 } = {}) => ({
     data,
     pagination: { page, limit: 20, total: data.length, totalPages },
+})
+
+type HistoricalSync = NonNullable<MailboxSyncStatus['historicalSync']>
+
+/** `historicalSync` needs only the values that the test is about. */
+export const createMailboxSyncStatus = ({ historicalSync = null }: { historicalSync?: Partial<HistoricalSync> | null } = {}) => ({
+    accountId: 1,
+    lastSyncAt: null,
+    lastSyncStatus: null,
+    historicalSync:
+        historicalSync === null ? null : { totalEstimate: null, syncedCount: null, progressPercent: null, startedAt: null, ...historicalSync },
+    latestLog: null,
+    errorMessage: null,
+    folderId: null,
+    lastBatchAt: null,
+    hasMore: historicalSync !== null,
 })

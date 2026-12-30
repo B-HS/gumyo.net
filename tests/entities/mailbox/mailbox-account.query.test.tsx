@@ -17,7 +17,7 @@ import { createDataResponse, createErrorResponse, stubHub } from '@tests/support
 notifyManager.setScheduler(queueMicrotask)
 
 const { ACCOUNTS } = QUERY_KEY.MAILBOX
-const NEW_ACCOUNT = { provider: 'imap', email: 'a@example.com', credentials: { password: 'test' } } as const
+const NEW_ACCOUNT = { provider: 'naver', email: 'a@example.com', credentials: { password: 'test' } } as const
 
 const showGlobalError = mock()
 
@@ -68,12 +68,17 @@ test('계정 목록을 읽는다', async () => {
 
 describe('계정 변경', () => {
     test('추가, 수정, 삭제는 정한 주소로 보내고 목록을 다시 읽게 한다', async () => {
-        const calls = stubHub(({ method }) => createDataResponse(method === 'POST' ? { id: 4 } : { updated: true }))
+        const answers = new Map<string | undefined, object>([
+            ['POST', { id: 4 }],
+            ['PATCH', { updated: true }],
+            ['DELETE', { deleted: true }],
+        ])
+        const calls = stubHub(({ method }) => createDataResponse(answers.get(method)))
         const result = render(useAccountChanges)
 
-        const changes = [
-            async () => result.current.create.mutateAsync(NEW_ACCOUNT),
-            async () => result.current.update.mutateAsync({ accountId: 1, params: { isActive: false } }),
+        const changes: (() => Promise<unknown>)[] = [
+            async () => result.current.create.submit(NEW_ACCOUNT),
+            async () => result.current.update.mutateAsync({ id: 1, changes: { isActive: false } }),
             async () => result.current.remove.mutateAsync(1),
         ]
         for (const change of changes) {
@@ -89,17 +94,16 @@ describe('계정 변경', () => {
         ])
     })
 
-    test('추가할 때 보낸 비밀번호는 부른 쪽이 정리하면 바로 사라진다', async () => {
+    test('추가할 때 보낸 비밀번호는 끝나면 바로 사라진다', async () => {
         stubHub(() => createDataResponse({ id: 4 }))
         const result = render(() => useCreateMailboxAccount())
 
-        await act(async () => result.current.mutateAsync(NEW_ACCOUNT))
-        await act(async () => result.current.reset())
+        await act(async () => result.current.submit(NEW_ACCOUNT))
         await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
     })
 
     test('연결 시험의 결과를 그대로 돌려준다', async () => {
-        const answer = { success: false, error: 'login refused' }
+        const answer = { success: false, error: 'login refused', imap: { success: false, error: 'login refused' }, smtp: { success: true } }
         const calls = stubHub(() => createDataResponse(answer))
         const result = render(() => useTestMailboxAccount())
 
@@ -113,8 +117,8 @@ describe('계정 변경', () => {
 
         await act(async () => {
             await Promise.allSettled([
-                result.current.create.mutateAsync(NEW_ACCOUNT),
-                result.current.update.mutateAsync({ accountId: 1, params: { displayName: null } }),
+                result.current.create.submit(NEW_ACCOUNT),
+                result.current.update.mutateAsync({ id: 1, changes: { displayName: null } }),
                 result.current.remove.mutateAsync(1),
                 result.current.test.mutateAsync(1),
             ])

@@ -24,7 +24,7 @@ export const GmailConnectCard: FC = () => {
     const { user } = useViewer()
     const { data: linkedAccounts, isFetched, isFetching, refetch } = useQuery(linkedAccountsQueryOptions(user?.id))
     const { data: accounts } = useQuery(mailboxAccountsQueryOptions())
-    const { mutate: createAccount, isPending } = useCreateMailboxAccount()
+    const { submit: createAccount, isPending } = useCreateMailboxAccount()
     const getGoogleErrorMessage = useGoogleErrorMessage()
     const getMailErrorMessage = useMailErrorMessage()
     const { isLinking, linkGoogle } = useLinkGoogle({
@@ -39,17 +39,15 @@ export const GmailConnectCard: FC = () => {
     const isGmailAllowed = googleAccount !== undefined && hasGmailScopes(googleAccount)
     const canConnectGmail = googleAccount !== undefined && accounts?.every(({ provider }) => provider !== 'gmail') === true
 
-    const handleConnect = (betterAuthAccountId: string) =>
-        createAccount(
-            { provider: 'gmail', email: user.email, betterAuthAccountId },
-            {
-                onSuccess: ({ id }) => {
-                    toast.success(t('settings.gmailConnected'))
-                    router.push(`/mail?accountId=${id}`)
-                },
-                onError: (error) => toast.error((isApiError(error) ? getMailErrorMessage(error) : null) ?? t('common.error')),
-            },
-        )
+    const handleConnect = async (betterAuthAccountId: string) => {
+        try {
+            const { id } = await createAccount({ provider: 'gmail', email: user.email, betterAuthAccountId })
+            toast.success(t('settings.gmailConnected'))
+            router.push(`/mail?accountId=${id}`)
+        } catch (error) {
+            toast.error((isApiError(error) ? getMailErrorMessage(error) : null) ?? t('common.error'))
+        }
+    }
 
     const getStatus = () => {
         if (linkedAccounts === undefined) {

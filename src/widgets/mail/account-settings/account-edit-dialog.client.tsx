@@ -3,15 +3,15 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
+import type { MailboxAccountChanges } from '@entities/mailbox/mailbox-connection.schema'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
-import type { UpdateMailboxAccountParams } from '@entities/mailbox/mailbox.type'
 import { DialogCloseButton } from '@features/mail/account-form/dialog-close-button'
 import { AccountEditForm } from '@widgets/mail/account-settings/account-edit-form.client'
 
 type AccountEditDialogProps = {
     account: MailboxAccount | null
     onClose: () => void
-    onUpdate: (accountId: number, params: UpdateMailboxAccountParams) => void
+    onUpdate: (accountId: number, changes: MailboxAccountChanges) => void
     isUpdatePending: boolean
 }
 
@@ -29,7 +29,7 @@ export const AccountEditDialog: FC<AccountEditDialogProps> = ({ account, onClose
                     <AccountEditForm
                         key={account.id}
                         account={account}
-                        onSubmit={(params) => onUpdate(account.id, params)}
+                        onSubmit={(changes) => onUpdate(account.id, changes)}
                         isSubmitting={isUpdatePending}
                     />
                 ) : null}

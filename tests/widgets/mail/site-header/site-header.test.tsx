@@ -175,7 +175,7 @@ describe('동기화', () => {
         ['error', 'Sync failed'],
         ['running', 'Syncing...'],
         ['success', /^Last synced/],
-    ])('마지막 상태가 %s 이면 그에 맞는 글을 보인다', (lastSyncStatus, label) => {
+    ] as const)('마지막 상태가 %s 이면 그에 맞는 글을 보인다', (lastSyncStatus, label) => {
         renderHeader({ lastSyncAt: new Date().toISOString(), lastSyncStatus })
 
         expect(screen.getByText(label)).toBeDefined()
