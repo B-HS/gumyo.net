@@ -40,7 +40,7 @@ const openMenu = async (changes: Partial<ComponentProps<typeof UserMenu>> = {}) 
         </SiteProviders>,
         { wrapper: createMailWrapper() },
     )
-    const trigger = screen.getByRole('button', { name: 'Account menu' })
+    const trigger = screen.getByRole('button', { name: 'Account menu, Owner' })
     fireEvent.keyDown(trigger, { key: 'Enter' })
     await screen.findByRole('menu')
     return { props, trigger }
@@ -58,19 +58,19 @@ beforeEach(() => {
 afterAll(() => replace.mockRestore())
 
 describe('머리', () => {
-    test('버튼은 머리글자를 넣은 막대의 칸이다', async () => {
+    test('버튼은 머리글자를 넣은 공통 계정 칸이다', async () => {
         const { trigger } = await openMenu()
 
-        expect(trigger.getAttribute('data-size')).toBe('bar-icon')
+        expect(trigger.getAttribute('data-slot')).toBe('account-menu')
         expect(trigger.textContent).toBe('O')
     })
 
     test('이름과 이메일, 마지막 동기화 상태를 보인다', async () => {
-        await openMenu({ lastSyncLabel: 'Updated 5 minutes ago' })
+        await openMenu({ lastSyncLabel: 'Last synced 2026.12.25 09:30' })
 
         expect(screen.getByText('Owner')).toBeDefined()
         expect(screen.getByText('owner@example.com')).toBeDefined()
-        expect(screen.getByText('Updated 5 minutes ago').className).toContain('xl:hidden')
+        expect(screen.getByText('Last synced 2026.12.25 09:30').className).toContain('xl:hidden')
     })
 })
 
@@ -152,6 +152,15 @@ describe('로그아웃', () => {
         await waitFor(() => expect(replace.mock.calls).toEqual([['/en/login']]))
         expect(localStorage.getItem(RECENT_SEARCHES_STORAGE_KEY)).toBeNull()
         expect(showError).not.toHaveBeenCalled()
+    })
+
+    test('끝날 때까지 칸이 바쁘다고 알린다', async () => {
+        respondToSignOut.mockImplementation(() => new Promise(() => undefined))
+        const { trigger } = await openMenu()
+
+        fireEvent.click(await findItem('Logout'))
+
+        await waitFor(() => expect(trigger.getAttribute('aria-busy')).toBe('true'))
     })
 
     test.each<[string, () => Promise<Response>]>([

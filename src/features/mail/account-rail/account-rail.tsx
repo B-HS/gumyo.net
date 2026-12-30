@@ -3,7 +3,6 @@
 import { CircleAlert, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { Avatar, AvatarFallback } from '@sharpening/core/components/avatar'
 import { Button } from '@sharpening/core/components/button'
 import { Separator } from '@sharpening/core/components/separator'
 import { SidebarNavItem } from '@sharpening/core/components/sidebar'
@@ -15,6 +14,7 @@ import { countUnread, FOLDER_ICON, getFolderDisplayType, getNavigableFolders } f
 import { useFolderName } from '@features/mail/folder-label/use-folder-name'
 import { Link } from '@shared/mail/i18n/navigation'
 import { LoadingRegion } from '@shared/ui/loading-region'
+import { UserAvatar } from '@shared/ui/user-avatar'
 
 const SKELETON_ACCOUNT_KEYS = [0, 1]
 const UNREAD_BADGE_LIMIT = 99
@@ -33,8 +33,6 @@ type AccountRailProps = {
     isRetrying?: boolean
     onRetry?: () => void
 }
-
-const readInitial = (account: MailboxAccount) => (Array.from(account.displayName ?? account.email)[0] ?? '').toUpperCase()
 
 const formatUnreadBadge = (count: number) => (count > UNREAD_BADGE_LIMIT ? `${UNREAD_BADGE_LIMIT}+` : String(count))
 
@@ -150,9 +148,7 @@ export const AccountRail: FC<AccountRailProps> = ({
                                 'relative flex h-9 w-full items-center justify-center transition-colors focus-visible:-outline-offset-1',
                                 isCurrent ? 'bg-sidebar-accent' : 'hover:bg-sidebar-accent/70',
                             )}>
-                            <Avatar className='size-6'>
-                                <AvatarFallback>{readInitial(account)}</AvatarFallback>
-                            </Avatar>
+                            <UserAvatar name={account.displayName ?? account.email} avatarUrl={null} size={24} />
                             {unreadCount > 0 && (
                                 <span
                                     aria-hidden='true'

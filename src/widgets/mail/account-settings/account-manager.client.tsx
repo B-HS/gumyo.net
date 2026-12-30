@@ -14,10 +14,10 @@ import {
 import { useSyncMailbox } from '@entities/mailbox/mailbox-sync.query'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import type { CreateMailboxAccountParams, UpdateMailboxAccountParams } from '@entities/mailbox/mailbox.type'
-import { SettingsSection } from '@features/mail/settings-section/settings-section'
 import { isApiError } from '@shared/api/api-error'
 import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 import { useRouter } from '@shared/mail/i18n/navigation'
+import { Section } from '@shared/ui/section'
 import { AccountAddSection } from '@widgets/mail/account-settings/account-add-section.client'
 import { AccountEditDialog } from '@widgets/mail/account-settings/account-edit-dialog.client'
 import { type AccountAction, AccountList } from '@widgets/mail/account-settings/account-list.client'
@@ -107,15 +107,7 @@ export const AccountManager: FC = () => {
 
     return (
         <>
-            <SettingsSection
-                title={t('settings.connectedAccounts')}
-                trailing={
-                    isAccountCountVisible ? (
-                        <span className='shrink-0 text-2xs text-muted-foreground tabular-nums'>
-                            {t('settings.accountsCount', { count: accounts.length })}
-                        </span>
-                    ) : null
-                }>
+            <Section title={t('settings.connectedAccounts')} count={isAccountCountVisible ? accounts.length : undefined} className='border-b-0'>
                 <AccountList
                     accounts={accounts}
                     isLoading={isLoading}
@@ -128,10 +120,10 @@ export const AccountManager: FC = () => {
                     onRetrySync={handleRetrySync}
                     runningActions={runningActions}
                 />
-            </SettingsSection>
-            <SettingsSection title={t('settings.addAccountSection')}>
+            </Section>
+            <Section title={t('settings.addAccountSection')} className='border-b-0'>
                 <AccountAddSection open={isAddOpen} onOpenChange={setIsAddOpen} onCreate={handleCreate} isCreatePending={isCreatePending} />
-            </SettingsSection>
+            </Section>
             <AccountEditDialog account={editAccount} onClose={() => setEditAccount(null)} onUpdate={handleUpdate} isUpdatePending={isUpdatePending} />
         </>
     )

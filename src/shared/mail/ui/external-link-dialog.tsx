@@ -1,20 +1,9 @@
 'use client'
 
-import { ExternalLink } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@sharpening/core/components/alert-dialog'
-import { buttonVariants } from '@sharpening/core/components/button'
 import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
+import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 
 type ExternalLinkDialogProps = {
     url: string | null
@@ -30,22 +19,15 @@ export const ExternalLinkDialog: FC<ExternalLinkDialogProps> = ({ url, onClose }
     }
 
     return (
-        <AlertDialog open={url !== null} onOpenChange={(isOpen) => !isOpen && onClose()}>
-            <AlertDialogContent data-slot='external-link-dialog'>
-                <AlertDialogHeader className='border-b-0'>
-                    <AlertDialogTitle className='inline-flex items-center gap-1.5 leading-none [&_svg]:block [&_svg]:shrink-0'>
-                        <ExternalLink aria-hidden='true' className='size-3.5' />
-                        {t('mail.externalLink.title')}
-                    </AlertDialogTitle>
-                    <AlertDialogDescription className='wrap-anywhere'>{url}</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                    <AlertDialogAction className={buttonVariants({ variant: 'default', size: 'sm' })} onClick={handleOpen}>
-                        {t('mail.externalLink.open')}
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+            open={url !== null}
+            onOpenChange={(isOpen) => !isOpen && onClose()}
+            title={t('mail.externalLink.title')}
+            description={<span className='wrap-anywhere'>{url}</span>}
+            cancelLabel={t('common.cancel')}
+            confirmLabel={t('mail.externalLink.open')}
+            isDestructive={false}
+            onConfirm={handleOpen}
+        />
     )
 }

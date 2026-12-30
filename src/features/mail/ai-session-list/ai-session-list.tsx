@@ -1,7 +1,7 @@
 'use client'
 
 import { Ellipsis, MessagesSquare, RotateCw, SquarePen, Trash2 } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, useState } from 'react'
 import { Alert } from '@sharpening/core/components/alert'
 import {
@@ -23,9 +23,9 @@ import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
 import type { AiSession } from '@entities/ai/ai.type'
 import { isConfirmEnter } from '@shared/lib/keyboard'
-import { formatRelativeTime } from '@shared/mail/lib/format-date'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
+import { Timestamp } from '@shared/ui/timestamp'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
@@ -55,7 +55,6 @@ export const AiSessionList: FC<AiSessionListProps> = ({
     const [editingId, setEditingId] = useState<string | null>(null)
     const [deletingId, setDeletingId] = useState<string | null>(null)
 
-    const locale = useLocale()
     const t = useTranslations('mail.ai')
     const tCommon = useTranslations('common')
     const tUi = useTranslations('ui')
@@ -137,9 +136,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
                                             <span className='w-full truncate text-xs leading-normal font-medium'>
                                                 {session.title || t('noTitle')}
                                             </span>
-                                            <span className='text-2xs text-muted-foreground tabular-nums'>
-                                                {formatRelativeTime(session.lastMessageAt ?? session.createdAt, locale)}
-                                            </span>
+                                            <Timestamp value={session.lastMessageAt ?? session.createdAt} />
                                         </button>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>

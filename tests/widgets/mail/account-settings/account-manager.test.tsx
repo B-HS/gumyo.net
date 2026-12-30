@@ -59,8 +59,8 @@ describe('구역', () => {
     test('계정 수와 두 구역을 보인다', async () => {
         renderManager([FAILED_ACCOUNT, WORK_ACCOUNT])
 
-        expect(await screen.findByText('2 accounts')).toBeDefined()
-        expect(screen.getByRole('region', { name: 'Connected Accounts' })).toBeDefined()
+        const section = await screen.findByRole('region', { name: 'Connected Accounts' })
+        await waitFor(() => expect(section.querySelector('[data-slot=count-text]')?.textContent).toBe('2'))
         expect(screen.getByRole('region', { name: 'Add Account' })).toBeDefined()
     })
 })

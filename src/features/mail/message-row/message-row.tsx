@@ -1,7 +1,7 @@
 'use client'
 
 import { Archive, Folder, Mail, MailOpen, Paperclip, Reply, Star, Trash2 } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { FC, PointerEvent, ReactNode } from 'react'
 import { Button, type ButtonProps } from '@sharpening/core/components/button'
 import { Checkbox } from '@sharpening/core/components/checkbox'
@@ -16,9 +16,9 @@ import { ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from '@s
 import { HighlightText } from '@shared/ui/highlight-text'
 import { useLongPress } from '@shared/mail/hooks/use-long-press'
 import { useSwipeActions } from '@shared/mail/hooks/use-swipe-actions'
-import { formatRelativeTime } from '@shared/mail/lib/format-date'
 import { sanitizeSnippet } from '@shared/mail/lib/sanitize-snippet'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
+import { Timestamp } from '@shared/ui/timestamp'
 
 const DESTRUCTIVE_MENU_ITEM_CLASS = 'text-destructive focus:bg-destructive/10 focus:text-destructive'
 const HIDDEN_WHILE_ROW_ACTIONS_CLASS = 'group-hover:invisible [@media(hover:hover)]:group-has-[:focus-visible]:invisible'
@@ -77,7 +77,6 @@ export const MessageRow: FC<MessageRowProps> = ({
 }) => {
     const t = useTranslations('mail')
     const tc = useTranslations('common')
-    const locale = useLocale()
     const senderName = getSenderName(message) ?? t('unknownSender')
     const subject = message.subject ?? t('noSubject')
     const date = message.receivedAt ?? message.sentAt
@@ -203,16 +202,7 @@ export const MessageRow: FC<MessageRowProps> = ({
                     <span className={cn('min-w-0 flex-1 truncate text-sm leading-5', isUnread ? 'font-semibold' : 'font-normal')}>
                         <HighlightText text={senderName} query={highlightQuery} />
                     </span>
-                    {date && (
-                        <time
-                            dateTime={date}
-                            className={cn(
-                                'shrink-0 text-2xs leading-5 text-muted-foreground tabular-nums',
-                                hasRowActions && HIDDEN_WHILE_ROW_ACTIONS_CLASS,
-                            )}>
-                            {formatRelativeTime(date, locale)}
-                        </time>
-                    )}
+                    {date && <Timestamp value={date} className={cn('leading-5', hasRowActions && HIDDEN_WHILE_ROW_ACTIONS_CLASS)} />}
                 </div>
                 <div className='flex h-4 items-center gap-2'>
                     <span className={cn('min-w-0 flex-1 truncate text-xs leading-4 text-foreground', isUnread ? 'font-semibold' : 'font-normal')}>

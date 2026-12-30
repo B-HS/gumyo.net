@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { BotMessageSquare, Menu, PanelsTopLeft, RotateCw, SquarePen } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import {
@@ -24,7 +24,7 @@ import { useRecentSearches } from '@features/mail/search-box/use-recent-searches
 import { ThemeCell } from '@features/mail/theme-cell/theme-cell'
 import { aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
-import { formatRelativeTime } from '@shared/mail/lib/format-date'
+import { formatKstDateTime } from '@shared/lib/date'
 
 const VIEW_MODES = ['right', 'bottom', 'list'] as const
 
@@ -76,7 +76,6 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
     onOpenMobileSidebar,
 }) => {
     const t = useTranslations()
-    const locale = useLocale()
     const { data: aiProviders } = useQuery(aiProvidersQueryOptions())
     const { recentSearches, add: addRecentSearch, remove: removeRecentSearch, clear: clearRecentSearches } = useRecentSearches()
 
@@ -88,7 +87,7 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
         if (lastSyncStatus === 'error') return t('sync.failed')
         if (lastSyncStatus === 'running') return t('sync.syncing')
         if (!lastSyncAt) return null
-        return t('sync.updatedAgo', { time: formatRelativeTime(lastSyncAt, locale) })
+        return t('sync.lastSynced', { time: formatKstDateTime(lastSyncAt) })
     }
     const lastSyncLabel = getLastSyncLabel()
 
@@ -220,7 +219,6 @@ export const SiteHeader: FC<SiteHeaderProps> = ({
                         onSyncAll={onSyncAll}
                         isSyncing={isSyncing}
                         lastSyncLabel={lastSyncLabel}
-                        className='border-s border-border'
                     />
                 </div>
             </div>

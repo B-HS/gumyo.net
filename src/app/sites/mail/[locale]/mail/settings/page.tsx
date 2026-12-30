@@ -2,8 +2,8 @@ import { ChevronLeft } from 'lucide-react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { Button } from '@sharpening/core/components/button'
 import { readHubSession } from '@entities/auth/session.server'
-import { SettingsSection } from '@features/mail/settings-section/settings-section'
 import { Link, redirect } from '@shared/mail/i18n/navigation'
+import { Section } from '@shared/ui/section'
 import { AccountManager } from '@widgets/mail/account-settings/account-manager.client'
 import { SyncPreferences } from '@widgets/mail/sync-preferences/sync-preferences.client'
 
@@ -33,9 +33,9 @@ const SettingsPage = async () => {
             </header>
             <main className='grid flex-1 grid-cols-1 gap-px bg-border lg:grid-cols-2 2xl:grid-cols-3'>
                 <AccountManager />
-                <SettingsSection title={t('preferencesTitle')} className='lg:col-span-2 2xl:col-span-1'>
+                <Section title={t('preferencesTitle')} className='border-b-0 lg:col-span-2 2xl:col-span-1'>
                     <SyncPreferences />
-                </SettingsSection>
+                </Section>
             </main>
         </div>
     )
