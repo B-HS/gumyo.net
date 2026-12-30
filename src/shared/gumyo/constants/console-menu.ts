@@ -83,6 +83,7 @@ export const CONSOLE_MENUS: Readonly<Record<ConsoleSection, readonly ConsoleMenu
                 { label: '파일', href: '/admin/drive/assets', permission: 'drive:read' },
                 { label: '폴더', href: '/admin/drive/folders', permission: 'drive:read' },
                 { label: '이동 기록', href: '/admin/drive/lifecycle-logs', permission: 'drive:read' },
+                { label: '예전 주소', href: '/admin/drive/addresses', permission: 'drive:read' },
             ],
         },
         {

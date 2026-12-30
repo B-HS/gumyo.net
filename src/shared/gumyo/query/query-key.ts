@@ -41,6 +41,7 @@ export const CONSOLE_QUERY_KEY = {
     DRIVE_ASSETS: createResourceKey('drive-assets'),
     DRIVE_FOLDERS: createResourceKey('drive-folders'),
     DRIVE_MOVES: createResourceKey('drive-moves'),
+    DRIVE_ADDRESSES: createResourceKey('drive-addresses'),
     SPOTIFY_ACCOUNTS: createResourceKey('spotify-accounts'),
     SPOTIFY_KEYS: createResourceKey('spotify-keys'),
     SPOTIFY_WIDGETS: createResourceKey('spotify-widgets'),

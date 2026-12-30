@@ -4,7 +4,7 @@
 
 | 사이트 | 보내는 곳 | 받는 것 | 읽는 주소 |
 | --- | --- | --- | --- |
-| blog | hub 의 `/upload-blog-image` | jpeg, png, webp, gif. 10MB | 그림 전용 주소. 주소가 본문에 저장된다 |
+| blog | hub 의 `/upload?kind=picture`(hub 가 준 주소를 그대로 쓴다) | jpeg, png, webp, gif. 10MB | 그림 전용 주소. 주소가 본문에 저장된다 |
 | storage | hub 의 `/upload` | hub 의 용량 응답이 정한다 | hub 가 주는 짧은 시간만 열리는 주소 |
 | iidx-rank | `/api/uploads` | 게시판은 jpeg, png, webp, gif 4MB. 사진은 gif 를 빼고 2MB | `/api/files/<키>`. hub 가 저장소에서 읽어 준다 |
 | trip | `/api/uploads`. hub 가 답한다 | jpeg, png, webp, gif, avif. 3MB, 5천만 화소 | 저장소의 공개 주소 |

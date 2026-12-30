@@ -14,7 +14,7 @@ const { BLOG_IMAGE_ERROR_CODE, BLOG_IMAGE_FILE_RULE } = await import('@entities/
 const hub = setUpFakeHub()
 
 const TICKET = { assetId: 'asset-1', s3Key: 'blog/asset-1.webp', uploadToken: 'token' }
-const UPLOAD_URL = 'https://upload.test/upload-blog-image'
+const UPLOAD_URL = 'https://upload.test/upload?kind=picture'
 const IMAGE_URL = 'https://image.test/asset-1.webp'
 const PNG = new File(['image'], 'a.png', { type: 'image/png' })
 

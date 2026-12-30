@@ -1,5 +1,12 @@
 import { queryOptions, useQueryClient } from '@tanstack/react-query'
-import { deleteAdminDriveAsset, listAdminDriveAssets, listAdminDriveFolders, listDriveMoves } from '@entities/gumyo/drive-admin/drive-admin.api'
+import {
+    deleteAdminDriveAsset,
+    listAdminDriveAssets,
+    listAdminDriveFolders,
+    listDriveMoves,
+    listWrittenAddresses,
+    moveFiles,
+} from '@entities/gumyo/drive-admin/drive-admin.api'
 import type { AdminDriveAssetListQuery, AdminDriveFolderListQuery, DriveMoveListQuery } from '@entities/gumyo/drive-admin/drive-admin.schema'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
@@ -24,6 +31,21 @@ export const driveMoveListQueryOptions = (query: DriveMoveListQuery, request?: H
     queryOptions({
         queryKey: CONSOLE_QUERY_KEY.DRIVE_MOVES.LIST(query),
         queryFn: () => listDriveMoves(query, request),
+    })
+
+export const writtenAddressListQueryOptions = (request?: HubRequest) =>
+    queryOptions({
+        queryKey: CONSOLE_QUERY_KEY.DRIVE_ADDRESSES.ALL,
+        queryFn: () => listWrittenAddresses(request),
+    })
+
+/** Copies pictures to their new addresses. The former ones stay open, so this can be done again at any time. */
+export const useMoveFiles = () =>
+    useToastMutation({
+        mutationFn: moveFiles,
+        successMessage: ({ moved, left }) => (moved > 0 || left === 0 ? '새 주소로 복사했습니다.' : '더 복사할 그림이 없습니다.'),
+        toErrorMessage: (error) => getConsoleErrorMessage(error, '복사하다가 멈췄습니다. 다시 누르면 이어서 합니다.'),
+        invalidate: [CONSOLE_QUERY_KEY.DRIVE_ADDRESSES.ALL],
     })
 
 /** Deletes a file of any user. The lists are read again too when someone else deleted it first. */
