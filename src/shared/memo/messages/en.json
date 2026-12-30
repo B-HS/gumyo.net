@@ -1638,7 +1638,9 @@
             "passwordChanged": "New password saved",
             "passwordShort": "It has fewer than {count} characters.",
             "file": "Locked file",
-            "isShared": "A shared memo cannot be locked."
+            "isShared": "A shared memo cannot be locked.",
+            "deleteTitle": "Delete a locked memo",
+            "deleteDescription": "Enter the password to delete it."
         },
         "transfer": {
             "import": "Import",
@@ -2709,6 +2711,51 @@
         "scanFailed": "It could not be scanned. Correct the corners and try again.",
         "scanDiscardTitle": "Discard the scan?",
         "scanDiscardDescription": "The pages are not saved.",
-        "scanContinue": "Keep scanning"
+        "scanContinue": "Keep scanning",
+        "copy": {
+            "start": "Duplicate",
+            "done": "Duplicated.",
+            "open": "Open",
+            "needsConnection": "Duplicating needs a connection.",
+            "tooMany": "Up to 200 pages can be duplicated at once.",
+            "failed": "Could not duplicate. Try again."
+        },
+        "readOnly": {
+            "put": "Make read-only",
+            "take": "Allow editing again",
+            "notice": "This memo is read-only."
+        },
+        "choice": {
+            "start": "Select memos",
+            "finish": "Done",
+            "count": "{count, plural, one {# memo} other {# memos}}",
+            "chosen": "{count} selected",
+            "all": "Select all",
+            "row": "Select {name}",
+            "bar": "Selected memos",
+            "pin": "Pin",
+            "unpin": "Unpin",
+            "move": "Move",
+            "remove": "Delete",
+            "removed": "{count, plural, one {# memo} other {# memos}} deleted.",
+            "moveTitle": "Move the selected memos"
+        },
+        "digest": {
+            "tasks": "{done} of {count} tasks done",
+            "files": "{count, plural, one {# attachment} other {# attachments}}"
+        },
+        "made": "Created",
+        "timeSwitch": "Switch between the time created and edited",
+        "pageId": {
+            "copy": "Copy id",
+            "done": "Copied the id.",
+            "failed": "Could not copy.",
+            "setting": "Show Copy id in menus",
+            "settingHint": "For writing programs with the API."
+        },
+        "folderUp": "Move up",
+        "folderDown": "Move down",
+        "searchSort": "Order of results",
+        "searchSortFit": "Best match"
     }
 }

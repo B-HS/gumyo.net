@@ -7,10 +7,13 @@ import { Input } from '@sharpening/core/components/input'
 import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { listClosedMemos } from '@entities/memo/vault/closed-memos'
 import type { VaultKey } from '@entities/memo/vault/vault.schema'
 import { EMPTY_PASSWORD, isPasswordReady, NewPasswordFields, NewVaultForm } from '@features/memo/lock/new-vault-form'
+import { UnlockForm } from '@features/memo/lock/unlock-form'
 import { useLockCommands } from '@features/memo/lock/use-lock-commands'
 import { useVaultKeys } from '@features/memo/lock/use-vault-keys'
+import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { getErrorMessage } from '@shared/api/api-error'
@@ -402,6 +405,46 @@ export const LockSettingsDialog: FC<LockDialogProps & { onDialogOpen: (dialog: M
                     <DialogDescription>{t('lock.settingsDescription')}</DialogDescription>
                 </DialogHeader>
                 {renderContent()}
+            </DialogContent>
+        </Dialog>
+    )
+}
+
+/** Deletes locked memos for whoever can open them. */
+export const RemoveLockedDialog: FC<LockDialogProps & { chosen: readonly MemoPage[] }> = ({ chosen, onOpenChange }) => {
+    const t = useTranslations('memo')
+    const { getState } = useMemoStore()
+    const {
+        pages,
+        vault: { openIds },
+    } = useMemoState()
+    const { remove, removeMany } = useMemoCommands()
+    const getName = usePageName()
+    const closed = listClosedMemos(pages, chosen, openIds)[0]
+
+    /** Some may have been locked with an earlier password, which is asked for next. */
+    const handleOpen = () => {
+        const { pages: current, vault } = getState()
+        if (listClosedMemos(current, chosen, vault.openIds).length > 0) return
+        const [first] = chosen
+        if (chosen.length === 1 && first !== undefined) remove(first)
+        else removeMany(chosen)
+        onOpenChange(false)
+    }
+
+    return (
+        <Dialog open onOpenChange={onOpenChange}>
+            <DialogContent data-slot='remove-locked-dialog'>
+                <DialogHeader>
+                    <DialogTitle>{t('lock.deleteTitle')}</DialogTitle>
+                    <DialogDescription>
+                        {closed === undefined ? '' : `${getName(closed)} · `}
+                        {t('lock.deleteDescription')}
+                    </DialogDescription>
+                </DialogHeader>
+                <div className='p-4'>
+                    {closed?.encryption ? <UnlockForm key={closed.encryption.keyId} encryption={closed.encryption} onOpen={handleOpen} /> : null}
+                </div>
             </DialogContent>
         </Dialog>
     )

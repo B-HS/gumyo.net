@@ -1638,7 +1638,9 @@
             "passwordChanged": "新しいパスワードを保存しました",
             "passwordShort": "{count}文字未満です。",
             "file": "ロックされた添付ファイル",
-            "isShared": "共有しているメモはロックできません。"
+            "isShared": "共有しているメモはロックできません。",
+            "deleteTitle": "ロックしたメモを削除",
+            "deleteDescription": "削除するにはパスワードを入力してください。"
         },
         "transfer": {
             "import": "取り込み",
@@ -2709,6 +2711,51 @@
         "scanFailed": "スキャンできませんでした。角を直してもう一度お試しください。",
         "scanDiscardTitle": "スキャンを破棄しますか？",
         "scanDiscardDescription": "撮ったページは保存されません。",
-        "scanContinue": "スキャンを続ける"
+        "scanContinue": "スキャンを続ける",
+        "copy": {
+            "start": "複製",
+            "done": "複製しました。",
+            "open": "開く",
+            "needsConnection": "複製には接続が必要です。",
+            "tooMany": "一度に複製できるのは200件までです。",
+            "failed": "複製できませんでした。もう一度お試しください。"
+        },
+        "readOnly": {
+            "put": "編集できないようにする",
+            "take": "編集できるようにする",
+            "notice": "編集できないようにしたメモです。"
+        },
+        "choice": {
+            "start": "複数選択",
+            "finish": "完了",
+            "count": "メモ{count}件",
+            "chosen": "{count}件を選択中",
+            "all": "すべて選択",
+            "row": "{name}を選択",
+            "bar": "選択したメモ",
+            "pin": "ピン留め",
+            "unpin": "ピン留めを外す",
+            "move": "移動",
+            "remove": "削除",
+            "removed": "メモ{count}件を削除しました。",
+            "moveTitle": "選択したメモを移動"
+        },
+        "digest": {
+            "tasks": "タスク{count}件中{done}件完了",
+            "files": "添付{count}件"
+        },
+        "made": "作成日時",
+        "timeSwitch": "作成日時と編集日時を切り替える",
+        "pageId": {
+            "copy": "idをコピー",
+            "done": "idをコピーしました。",
+            "failed": "コピーできませんでした。",
+            "setting": "メニューに「idをコピー」を表示",
+            "settingHint": "APIでプログラムを作るときに使います。"
+        },
+        "folderUp": "上へ",
+        "folderDown": "下へ",
+        "searchSort": "並び順",
+        "searchSortFit": "一致順"
     }
 }

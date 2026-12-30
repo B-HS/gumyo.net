@@ -97,6 +97,13 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                         checked={settings.detectsTags}
                         onCheckedChange={(detectsTags) => changeSettings({ detectsTags })}
                     />
+                    <SwitchField
+                        id={`${id}-ids`}
+                        label={t('pageId.setting')}
+                        description={t('pageId.settingHint')}
+                        checked={settings.client.copiesIds === true}
+                        onCheckedChange={(copiesIds) => changeSettings({ client: { copiesIds } })}
+                    />
                     <FormField label={t('settingsShortcuts')} htmlFor={`${id}-shortcuts`} hint={t('settingsShortcutsHint')}>
                         <SegmentedControl
                             aria-label={t('settingsShortcuts')}

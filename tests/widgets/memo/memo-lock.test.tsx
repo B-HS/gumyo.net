@@ -222,6 +222,22 @@ describe('잠긴 메모 열기', () => {
         await waitFor(() => expect(pane().textContent).toContain(TEXT), PATIENCE)
     }, 30_000)
 
+    test('닫힌 메모는 비밀번호를 넣어야 지워진다', async () => {
+        const hub = start()
+        await lockFirst()
+        await closeLock()
+        await chooseInMenu('지우기')
+        const dialog = within(await screen.findByRole('dialog', { name: '잠긴 메모 지우기' }))
+        await write(await dialog.findByLabelText('비밀번호', undefined, PATIENCE), '틀린 비밀번호')
+        await press(dialog.getByRole('button', { name: '열기' }))
+        await dialog.findByText('비밀번호가 맞지 않습니다.', undefined, PATIENCE)
+        expect(hub.getPage('secret')?.trashedAt).toBeNull()
+        await write(dialog.getByLabelText('비밀번호'), PASSWORD)
+        await press(dialog.getByRole('button', { name: '열기' }))
+        await waitFor(() => expect(hub.getPage('secret')?.trashedAt).not.toBeNull(), PATIENCE)
+        await waitForClosed()
+    })
+
     test('8분 동안 손대지 않으면 저절로 잠긴다', async () => {
         start()
         await lockFirst()

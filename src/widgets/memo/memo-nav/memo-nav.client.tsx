@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
+import { canLeavePlace } from '@entities/memo/access/page-rights'
 import { receivedInvitesQueryOptions } from '@entities/memo/access/access.query'
 import { hasTasks, listTasks } from '@entities/memo/database/task-list'
 import { listFavorites, listPages } from '@entities/memo/page/page-list'
@@ -32,6 +33,7 @@ import {
     groupPlacesByParent,
     groupReceivedPlaces,
     isDatabase,
+    isNotesFolder,
     listSmartFolders,
     type MemoFolderRow,
 } from '@entities/memo/page/page-tree'
@@ -124,6 +126,7 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, isAsking, onDialog
                 renderMenu={(place, row) => (
                     <ActionContextMenu actions={isDatabase(place) ? listDatabaseActions(place) : listFolderActions(place)}>{row}</ActionContextMenu>
                 )}
+                canMove={(place) => !isNotesFolder(place) && canLeavePlace(pages, place)}
                 onToggle={toggle}
             />
         )

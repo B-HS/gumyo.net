@@ -1,9 +1,10 @@
 'use client'
 
-import { Archive, Ellipsis, FileText, Globe, Hash, SlidersHorizontal, SquarePen, Trash2, Users } from 'lucide-react'
+import { Archive, Ellipsis, FileText, Globe, Hash, ListChecks, SlidersHorizontal, SquarePen, Trash2, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
-import { canEdit, canTakePages, getRole } from '@entities/memo/access/page-rights'
+import { Checkbox } from '@sharpening/core/components/checkbox'
+import { canEdit, canLeavePlace, canTakePages, getRole } from '@entities/memo/access/page-rights'
 import { countExpired, groupPages, limitSections, listPages } from '@entities/memo/page/page-list'
 import { getListOrder, getSortedTime, sortPages } from '@entities/memo/page/page-order'
 import { hasNews } from '@entities/memo/page/page-news'
@@ -38,8 +39,10 @@ import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
+import { ChoiceBar } from '@widgets/memo/list-pane/choice-bar.client'
 import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import { ListOrderMenu } from '@widgets/memo/list-pane/list-order-menu'
+import { useRowChoice } from '@widgets/memo/list-pane/use-row-choice'
 import { useSectionTitle } from '@widgets/memo/list-pane/use-section-title'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { usePageActions } from '@widgets/memo/memo-dialogs/use-page-actions'
@@ -91,6 +94,8 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const order = getListOrder(folder, settings)
     const memos = isAside ? listPages(pages, view) : sortPages(isSmart ? smart.pages : listPages(pages, view), order.sort, getName)
     const expiredCount = countExpired(pages)
+    const sections = groupPages(memos, today, order)
+    const { isChoosing, chosen, start, startRange, toggle, chooseAll, finish } = useRowChoice(sections.flatMap((section) => section.pages))
     const hasMore = memos.length > limit
     const sentinelRef = useLoadMoreSentinel({ isEnabled: hasMore, onLoadMore: () => setLimit(limit + ROWS_STEP) })
     const title = {
@@ -107,7 +112,9 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         isSmart ? openHref(createPageHref(createMemo(null), { type: 'all' })) : openHref(createPageHref(createMemo(folder?.id ?? null), view))
 
     const menuLabel = isSmart ? 'smartFolderActions' : 'folderActions'
-    const listActions = () => {
+    const chooseAction = { key: 'choose', label: t('choice.start'), icon: <ListChecks />, onSelect: start }
+
+    const listOwnActions = () => {
         if (folder !== null) return isSmart ? listSmartFolderActions(folder) : listFolderActions(folder)
         if (view.type !== 'tags' || view.names.length + view.excluded.length === 0) return []
         return [
@@ -118,6 +125,14 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                 onSelect: () => onDialogOpen({ type: 'smart-folder', folder: null, draft: { name: title, filter: createTagsFilter(view) } }),
             },
         ]
+    }
+
+    const listActions = () => (memos.length === 0 ? listOwnActions() : [chooseAction, ...listOwnActions()])
+
+    /** A row that is chosen takes the others along. */
+    const listMovedIds = (page: MemoPage) => {
+        if (isAside || !canLeavePlace(pages, page)) return []
+        return chosen.includes(page) ? chosen.map(({ id }) => id) : [page.id]
     }
 
     const getPreview = (page: MemoPage) => {
@@ -173,6 +188,9 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             isSwipeOpen={page.id === swipedId}
             actions={listRowActions(page)}
             menuActions={listMenuActions(page)}
+            choice={isChoosing ? { isChosen: chosen.includes(page), onToggle: (isRange) => toggle(page.id, isRange) } : undefined}
+            movedIds={listMovedIds(page)}
+            onRangeStart={isAside ? undefined : () => startRange(selectedId, page.id)}
             onSwipeOpenChange={(isOpen) => setSwipedId(isOpen ? page.id : null)}
         />
     )
@@ -201,7 +219,6 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         if (memos.length === 0) return <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} icon={<FileText />} />
         if (isAside) return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
 
-        const sections = groupPages(memos, today, order)
         if (sections.length === 1 && sections[0]?.key === 'others') return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
         return limitSections(sections, limit).map(({ key, pages: shown }) => (
             <section key={key} aria-label={getSectionTitle(key)}>
@@ -226,6 +243,46 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         )
     }
 
+    const renderEnd = () => {
+        if (isAside || isUnknownFolder) return null
+        if (isChoosing) return <BarButton label={t('choice.finish')} onClick={finish} />
+        return (
+            <>
+                {folder === null || canEdit(folder) ? <ListOrderMenu folder={folder} /> : null}
+                <ActionMenu
+                    trigger={
+                        <BarIconButton label={t(menuLabel)}>
+                            <Ellipsis aria-hidden='true' />
+                        </BarIconButton>
+                    }
+                    items={listActions()}
+                />
+            </>
+        )
+    }
+
+    const renderStatus = () => {
+        if (isChoosing)
+            return (
+                <label className='flex min-w-0 cursor-pointer items-center gap-2'>
+                    <Checkbox
+                        aria-label={t('choice.all')}
+                        checked={chosen.length > 0 && chosen.length < memos.length ? 'indeterminate' : chosen.length > 0}
+                        onCheckedChange={(isOn) => chooseAll(isOn === true)}
+                    />
+                    <span role='status' className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
+                        {t('choice.chosen', { count: chosen.length })}
+                    </span>
+                </label>
+            )
+        if (connection !== 'online') return <ConnectionStatus />
+        return (
+            <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
+                {status === 'ready' ? t(isAside ? 'countItem' : 'countMemo', { count: memos.length }) : null}
+            </span>
+        )
+    }
+
     return (
         <MemoPane
             label={t('listLabel')}
@@ -235,31 +292,9 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                     <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
                 </div>
             }
-            end={
-                isAside || isUnknownFolder ? null : (
-                    <>
-                        {folder === null || canEdit(folder) ? <ListOrderMenu folder={folder} /> : null}
-                        <ActionMenu
-                            trigger={
-                                <BarIconButton label={t(menuLabel)}>
-                                    <Ellipsis aria-hidden='true' />
-                                </BarIconButton>
-                            }
-                            items={listActions()}
-                        />
-                    </>
-                )
-            }
-            status={
-                connection === 'online' ? (
-                    <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                        {status === 'ready' ? t(isAside ? 'countItem' : 'countMemo', { count: memos.length }) : null}
-                    </span>
-                ) : (
-                    <ConnectionStatus />
-                )
-            }
-            actions={renderBarAction()}>
+            end={renderEnd()}
+            status={renderStatus()}
+            actions={isChoosing ? <ChoiceBar chosen={chosen} onDialogOpen={onDialogOpen} /> : renderBarAction()}>
             {view.type === 'tags' && status === 'ready' ? (
                 <TagFilter view={view} tags={listTags(pages)} onChange={(next) => openHref(createListHref(next), 'replaceState')} />
             ) : null}

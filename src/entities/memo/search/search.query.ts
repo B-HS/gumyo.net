@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
-import { memoPageSchema } from '@entities/memo/page/page.schema'
+import { memoPageSchema, type MemoSort } from '@entities/memo/page/page.schema'
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { clientFetch } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
@@ -20,16 +20,17 @@ export type FoundMemoPage = z.infer<typeof foundPageSchema>
 
 const getTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
-/** Looks through titles, texts and what was read in files. */
-export const memoSearchQueryOptions = (words: string, filter: MemoFilter) =>
+/** Looks through titles, texts and what was read in files. Without `sort` what fits best comes first. */
+export const memoSearchQueryOptions = (words: string, filter: MemoFilter, sort: MemoSort | null = null) =>
     queryOptions({
-        queryKey: MEMO_QUERY_KEY.SEARCH(words, filter),
+        queryKey: MEMO_QUERY_KEY.SEARCH(words, filter, sort),
         queryFn: ({ signal }) =>
             clientFetch(createHubUrl('/api/memo/pages/query'), foundPagesSchema, {
                 method: 'POST',
                 body: {
                     text: words === '' ? undefined : words,
                     filter: filter.conditions.length === 0 ? undefined : filter,
+                    sorts: sort === null ? undefined : [sort],
                     timeZone: getTimeZone(),
                     limit: LIMIT,
                 },
