@@ -9,13 +9,15 @@ import { Input } from '@sharpening/core/components/input'
 import { Textarea } from '@sharpening/core/components/textarea'
 import { useUpdateMailAccount } from '@entities/gumyo/mail-account/mail-account.query'
 import { MAIL_ACCOUNT_LIMIT, MAIL_ERROR_MESSAGE, type OwnMailAccount } from '@entities/gumyo/mail-account/mail-account.schema'
+import { isNotFoundError } from '@shared/api/api-error'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { getCurrentKstTime } from '@shared/lib/date'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { CharacterCount } from '@shared/ui/character-count'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
 import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
@@ -77,7 +79,7 @@ export const MailAccountSettingsForm: FC<MailAccountSettingsFormProps> = ({ acco
             setSavedTime(getCurrentKstTime())
         } catch (error) {
             setErrorMessage(getConsoleErrorMessage(error, '저장하지 못했습니다. 잠시 뒤 다시 시도하세요.', MAIL_ERROR_MESSAGE))
-            if (isMissing(error)) void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL })
+            if (isNotFoundError(error)) void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL })
         }
     }
 
@@ -111,11 +113,9 @@ export const MailAccountSettingsForm: FC<MailAccountSettingsFormProps> = ({ acco
                 <FormField label='이름' htmlFor={nameId} labelAside='선택' error={errors.displayName?.message}>
                     <Input
                         {...displayName}
-                        id={nameId}
+                        {...getFormControlProps({ id: nameId, error: errors.displayName })}
                         value={shown.displayName}
                         autoComplete='off'
-                        aria-invalid={errors.displayName ? true : undefined}
-                        aria-describedby={errors.displayName ? `${nameId}-error` : undefined}
                     />
                 </FormField>
                 <FormField
@@ -125,11 +125,9 @@ export const MailAccountSettingsForm: FC<MailAccountSettingsFormProps> = ({ acco
                     error={errors.signature?.message}>
                     <Textarea
                         {...signature}
-                        id={signatureId}
+                        {...getFormControlProps({ id: signatureId, error: errors.signature })}
                         value={shown.signature}
                         rows={4}
-                        aria-invalid={errors.signature ? true : undefined}
-                        aria-describedby={errors.signature ? `${signatureId}-error` : undefined}
                         className='max-h-80'
                     />
                 </FormField>

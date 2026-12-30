@@ -12,19 +12,14 @@ import type { SpotifyAccount } from '@entities/gumyo/spotify/spotify.schema'
 import { useIssueWeatherKey } from '@entities/gumyo/weather/weather.query'
 import { ChoiceField } from '@features/gumyo/choice-field/choice-field'
 import type { IssuedCredential } from '@features/gumyo/credential-issue-dialog/credential-issue-dialog.client'
+import { CREDENTIAL_LIFETIMES, type CredentialLifetime } from '@features/gumyo/credential-lifetime/credential-lifetime.constant'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { OptionSelect } from '@shared/ui/option-select'
-import {
-    KEY_LIFETIMES,
-    type KeyIssueFormValues,
-    keyIssueFormSchema,
-    type KeyLifetime,
-    readRefusedKeyFields,
-    toKeyInput,
-} from '@widgets/gumyo/key-list/key-issue-form.schema'
+import { type KeyIssueFormValues, keyIssueFormSchema, readRefusedKeyFields, toKeyInput } from '@widgets/gumyo/key-list/key-issue-form.schema'
 import { getSpotifyAccountName, KEY_KIND_LABEL, KEY_KINDS, type KeyKind } from '@widgets/gumyo/key-list/key-row'
 import { KeyUsageExample } from '@widgets/gumyo/key-list/key-usage-example'
 import { WidgetAddressList } from '@widgets/gumyo/key-list/widget-address-list'
@@ -41,7 +36,7 @@ type KeyIssueFormProps = {
 }
 
 const CONNECTION_PATH = '/manage/connections/spotify'
-const LIFETIME_LABEL = { '30d': '30일', '90d': '90일', '1y': '1년', 'forever': '만료 없음' } as const satisfies Record<KeyLifetime, string>
+const LIFETIME_LABEL = { '30d': '30일', '90d': '90일', '1y': '1년', 'forever': '만료 없음' } as const satisfies Record<CredentialLifetime, string>
 const ISSUE_ERROR_MESSAGE = {
     CREDENTIAL_LIMIT_EXCEEDED: '종류마다 20개까지 발급할 수 있습니다. 쓰지 않는 것을 먼저 폐기하세요.',
     VALIDATION_ERROR: '입력을 확인하세요.',
@@ -154,13 +149,11 @@ export const KeyIssueForm: FC<KeyIssueFormProps> = ({ nameRef, defaultKind, acco
             <FormField label='Spotify 계정' htmlFor={accountId} error={accountError}>
                 <OptionSelect
                     ref={accountRef}
-                    id={accountId}
+                    {...getFormControlProps({ id: accountId, error: accountError })}
                     name={account.name}
                     value={account.value}
                     placeholder='계정 고르기'
                     options={accounts.map((item) => ({ value: item.id.toString(), label: describeAccount(item) }))}
-                    aria-invalid={accountError ? true : undefined}
-                    aria-describedby={accountError ? `${accountId}-error` : undefined}
                     onBlur={account.onBlur}
                     onValueChange={account.onChange}
                 />
@@ -188,12 +181,10 @@ export const KeyIssueForm: FC<KeyIssueFormProps> = ({ nameRef, defaultKind, acco
                 <FormField label='이름' htmlFor={nameId} labelAside='선택' error={nameError}>
                     <Input
                         ref={nameRef}
-                        id={nameId}
+                        {...getFormControlProps({ id: nameId, error: nameError })}
                         name={name.name}
                         value={name.value}
                         autoComplete='off'
-                        aria-invalid={nameError ? true : undefined}
-                        aria-describedby={nameError ? `${nameId}-error` : undefined}
                         onBlur={name.onBlur}
                         onChange={name.onChange}
                     />
@@ -202,7 +193,7 @@ export const KeyIssueForm: FC<KeyIssueFormProps> = ({ nameRef, defaultKind, acco
                 {kind.value === 'widget' ? null : (
                     <ChoiceField
                         label='만료'
-                        options={KEY_LIFETIMES.map((value) => ({ value, label: LIFETIME_LABEL[value] }))}
+                        options={CREDENTIAL_LIFETIMES.map((value) => ({ value, label: LIFETIME_LABEL[value] }))}
                         value={lifetime.value}
                         onChange={lifetime.onChange}
                         onBlur={lifetime.onBlur}

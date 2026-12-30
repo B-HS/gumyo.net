@@ -11,7 +11,7 @@ import { ConsoleTabs } from '@features/gumyo/console-tabs/console-tabs'
 import { SiteSettingsForm } from '@features/site-settings-form/site-settings-form.client'
 import { toSiteSettingsFormValues, toSiteSettingsSaveRequest } from '@features/site-settings-form/site-settings-form.schema'
 import { callServerAction } from '@shared/api/action-result'
-import { isApiError } from '@shared/api/api-error'
+import { isApiError, isSessionEnded } from '@shared/api/api-error'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -34,7 +34,7 @@ const loadLatest = async () => {
     try {
         return await fetchAdminSiteSettings()
     } catch (error) {
-        if (isApiError(error) && error.code === SIGNED_OUT_CODE) void leaveForLogin('admin')
+        if (isSessionEnded(error)) void leaveForLogin('admin')
         throw error
     }
 }

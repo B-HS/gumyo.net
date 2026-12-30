@@ -5,9 +5,10 @@ import type { FC } from 'react'
 import { setPostPublishedAction } from '@entities/post/post.action'
 import type { AdminPostListItem } from '@entities/post/post-admin.schema'
 import { callServerAction } from '@shared/api/action-result'
+import { isNotFoundError } from '@shared/api/api-error'
 import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { ConfirmDialog, type ConfirmDialogProps } from '@shared/ui/confirm-dialog'
 import { getPostTitle } from '@widgets/gumyo/post-list/post-label.constant'
 
@@ -66,8 +67,8 @@ export const PostPublishDialog: FC<PostPublishDialogProps> = ({ post, change, is
             await setPublished()
             return true
         } catch (error) {
-            if (isMissing(error)) router.refresh()
-            return isMissing(error) || listMissingFields(error).length > 0
+            if (isNotFoundError(error)) router.refresh()
+            return isNotFoundError(error) || listMissingFields(error).length > 0
         }
     }
 

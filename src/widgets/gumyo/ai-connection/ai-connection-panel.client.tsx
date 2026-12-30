@@ -15,7 +15,8 @@ import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { NameDialog } from '@features/name-dialog/name-dialog'
-import { isDoneOrMissing, isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
+import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
@@ -92,7 +93,7 @@ export const AiConnectionPanel: FC = () => {
             await deleteConnection(targetConnection.id)
             return true
         } catch (error) {
-            return isMissing(error)
+            return isNotFoundError(error)
         } finally {
             void refreshOverview()
         }

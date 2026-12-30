@@ -6,17 +6,12 @@ import { type FieldErrors, useController, useForm } from 'react-hook-form'
 import { Input } from '@sharpening/core/components/input'
 import { METRICS_TOKEN_DEFAULT_DAILY_LIMIT, METRICS_TOKEN_SCOPES, type MetricsTokenInput } from '@entities/gumyo/metrics-token/metrics-token.schema'
 import { ChoiceField } from '@features/gumyo/choice-field/choice-field'
+import { CREDENTIAL_LIFETIMES, type CredentialLifetime } from '@features/gumyo/credential-lifetime/credential-lifetime.constant'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { formatCount } from '@shared/ui/format-count'
 import { FormField } from '@shared/ui/form-field'
-import { joinIds } from '@shared/ui/join-ids'
-import {
-    metricsTokenFormSchema,
-    type MetricsTokenFormValues,
-    toMetricsTokenInput,
-    TOKEN_LIFETIMES,
-    type TokenLifetime,
-} from '@widgets/gumyo/metrics-token-list/metrics-token-form.schema'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
+import { metricsTokenFormSchema, type MetricsTokenFormValues, toMetricsTokenInput } from '@widgets/gumyo/metrics-token-list/metrics-token-form.schema'
 import { METRICS_TOKEN_SCOPE_LABEL } from '@widgets/gumyo/metrics-token-list/metrics-token.constant'
 
 type MetricsTokenFormProps = {
@@ -25,7 +20,7 @@ type MetricsTokenFormProps = {
     onSubmit: (input: MetricsTokenInput) => void
 }
 
-const LIFETIME_LABEL = { '30d': '30일', '90d': '90일', '1y': '1년', 'forever': '무기한' } as const satisfies Record<TokenLifetime, string>
+const LIFETIME_LABEL = { '30d': '30일', '90d': '90일', '1y': '1년', 'forever': '무기한' } as const satisfies Record<CredentialLifetime, string>
 
 export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPending, onSubmit }) => {
     const dailyLimitRef = useRef<HTMLInputElement>(null)
@@ -63,12 +58,10 @@ export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPendin
                 <FormField label='별칭' htmlFor={aliasId} error={aliasError}>
                     <Input
                         ref={aliasRef}
-                        id={aliasId}
+                        {...getFormControlProps({ id: aliasId, error: aliasError })}
                         name={alias.name}
                         value={alias.value}
                         autoComplete='off'
-                        aria-invalid={aliasError ? true : undefined}
-                        aria-describedby={aliasError ? `${aliasId}-error` : undefined}
                         onBlur={alias.onBlur}
                         onChange={alias.onChange}
                     />
@@ -84,7 +77,7 @@ export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPendin
                 />
                 <ChoiceField
                     label='만료'
-                    options={TOKEN_LIFETIMES.map((value) => ({ value, label: LIFETIME_LABEL[value] }))}
+                    options={CREDENTIAL_LIFETIMES.map((value) => ({ value, label: LIFETIME_LABEL[value] }))}
                     value={lifetime.value}
                     onChange={lifetime.onChange}
                     onBlur={lifetime.onBlur}
@@ -98,13 +91,11 @@ export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPendin
                     error={dailyLimitError}>
                     <Input
                         ref={dailyLimitRef}
-                        id={dailyLimitId}
+                        {...getFormControlProps({ id: dailyLimitId, error: dailyLimitError, hasHint: true })}
                         name={dailyLimit.name}
                         value={dailyLimit.value}
                         inputMode='numeric'
                         autoComplete='off'
-                        aria-invalid={dailyLimitError ? true : undefined}
-                        aria-describedby={joinIds(`${dailyLimitId}-hint`, Boolean(dailyLimitError) && `${dailyLimitId}-error`)}
                         onBlur={dailyLimit.onBlur}
                         onChange={dailyLimit.onChange}
                         className='font-mono tabular-nums'

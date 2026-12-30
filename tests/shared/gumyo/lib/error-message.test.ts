@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
-import { ApiError } from '@shared/api/api-error'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { ApiError, isNotFoundError } from '@shared/api/api-error'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 
 const FALLBACK = '끊지 못했습니다.'
 const ENGLISH = 'Something went wrong'
@@ -19,9 +19,9 @@ test('모르는 코드와 다른 오류는 hub 의 영어 대신 기본 문장�
 test('없는 대상은 코드가 달라도 이미 없는 항목이다', () => {
     const error = new ApiError('SESSION_NOT_FOUND', ENGLISH, { status: 404 })
 
-    expect(isMissing(error)).toBe(true)
+    expect(isNotFoundError(error)).toBe(true)
     expect(getConsoleErrorMessage(error, FALLBACK)).toBe('이미 없는 항목입니다.')
-    expect(isMissing(new ApiError('FORBIDDEN'))).toBe(false)
+    expect(isNotFoundError(new ApiError('FORBIDDEN'))).toBe(false)
 })
 
 test('요청이 많을 때는 아는 만큼만 남은 시간을 적는다', () => {

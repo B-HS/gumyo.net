@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { adminMailAccountQueryOptions } from '@entities/gumyo/mail-account/mail-account.query'
 import type { ListCondition } from '@features/gumyo/list-toolbar/list-toolbar'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
 
 const ACCOUNT_CONDITION = { name: '계정', params: ['accountId'] } as const
 const FIRST_ID = 1
@@ -13,6 +13,6 @@ export const useAccountCondition = (accountId: number | undefined): ListConditio
     const { data, error } = useQuery({ ...adminMailAccountQueryOptions(accountId ?? FIRST_ID), enabled: accountId !== undefined })
 
     if (accountId === undefined) return null
-    if (isMissing(error)) return { ...ACCOUNT_CONDITION, value: '없는 계정' }
+    if (isNotFoundError(error)) return { ...ACCOUNT_CONDITION, value: '없는 계정' }
     return { ...ACCOUNT_CONDITION, value: data?.email ?? '고른 계정' }
 }

@@ -5,13 +5,9 @@ import {
     METRICS_TOKEN_SCOPES,
     type MetricsTokenInput,
 } from '@entities/gumyo/metrics-token/metrics-token.schema'
+import { CREDENTIAL_LIFETIMES, DAYS_BY_CREDENTIAL_LIFETIME } from '@features/gumyo/credential-lifetime/credential-lifetime.constant'
 import { formatCount } from '@shared/ui/format-count'
 
-export const TOKEN_LIFETIMES = ['30d', '90d', '1y', 'forever'] as const
-
-export type TokenLifetime = (typeof TOKEN_LIFETIMES)[number]
-
-const DAYS_BY_LIFETIME = { '30d': 30, '90d': 90, '1y': 365, 'forever': undefined } as const satisfies Record<TokenLifetime, number | undefined>
 const WHOLE_NUMBER = /^\d+$/
 
 const isDailyLimit = (value: string) =>
@@ -24,7 +20,7 @@ export const metricsTokenFormSchema = z.object({
         .min(1, '별칭을 입력하세요.')
         .refine((value) => [...value].length <= METRICS_TOKEN_MAX_ALIAS_LENGTH, `${METRICS_TOKEN_MAX_ALIAS_LENGTH}자까지 입력할 수 있습니다.`),
     scope: z.enum(METRICS_TOKEN_SCOPES),
-    lifetime: z.enum(TOKEN_LIFETIMES),
+    lifetime: z.enum(CREDENTIAL_LIFETIMES),
     dailyLimit: z
         .string()
         .trim()
@@ -37,6 +33,6 @@ export type MetricsTokenFormValues = z.infer<typeof metricsTokenFormSchema>
 export const toMetricsTokenInput = ({ alias, scope, lifetime, dailyLimit }: MetricsTokenFormValues): MetricsTokenInput => ({
     alias,
     scope,
-    expiresInDays: DAYS_BY_LIFETIME[lifetime],
+    expiresInDays: DAYS_BY_CREDENTIAL_LIFETIME[lifetime],
     dailyLimit: dailyLimit === '' ? undefined : Number(dailyLimit),
 })
