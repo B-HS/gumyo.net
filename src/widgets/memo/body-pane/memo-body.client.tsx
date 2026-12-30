@@ -27,6 +27,8 @@ type MemoBodyProps = {
     onSyncedEditorChange: (editor: Editor | null) => void
     onLinkRequest: () => void
     onInsertRequest: (kind: InsertKind) => void
+    onEventRequest: (day: string) => void
+    onMoveRequest: (blockIds: readonly string[]) => void
     onCommentRequest?: (place: ThreadPlace) => void
     /** The conversations about parts of the text. */
     marked: MarkedThreads | null
@@ -54,6 +56,8 @@ export const MemoBody: FC<MemoBodyProps> = ({
     onSyncedEditorChange,
     onLinkRequest,
     onInsertRequest,
+    onEventRequest,
+    onMoveRequest,
     onCommentRequest,
     marked,
     peers,
@@ -117,6 +121,8 @@ export const MemoBody: FC<MemoBodyProps> = ({
                 onHoldChange={(isHeld) => bodies.setHeld(page.id, isHeld)}
                 onLinkRequest={onLinkRequest}
                 onInsertRequest={onInsertRequest}
+                onEventRequest={onEventRequest}
+                onMoveRequest={page.encryption === null ? onMoveRequest : undefined}
                 onCommentRequest={onCommentRequest}
                 people={people}
                 marked={marked}

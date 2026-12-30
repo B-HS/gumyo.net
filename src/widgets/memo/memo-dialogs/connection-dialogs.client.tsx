@@ -1,27 +1,22 @@
 'use client'
 
-import { FileText } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type PropsWithChildren, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
 import type { CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import type { ConnectionTarget } from '@entities/hub-memo/hub-memo.schema'
-import { listPages } from '@entities/memo/page/page-list'
-import { findFolderOf } from '@entities/memo/page/page-tree'
+import { canEdit } from '@entities/memo/access/page-rights'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { EventChoice } from '@features/memo/connection/event-choice'
 import { FileChoice } from '@features/memo/connection/file-choice'
 import { MailChoice } from '@features/memo/connection/mail-choice'
 import { useConnectionCommands } from '@features/memo/connection/use-connection-commands'
-import { useMemoState } from '@features/memo/memo-store/use-memo-store'
-import { usePageName } from '@features/memo/memo-store/use-page-name'
-import { ChoiceList } from '@shared/ui/choice-list'
+import { MemoPicker } from '@features/memo/memo-picker/memo-picker'
+import { useMoveBlocks } from '@features/memo/body-editor/use-move-blocks'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type DialogProps = { onOpenChange: (isOpen: boolean) => void }
-
-const CHOICE_LIMIT = 30
 
 const ConnectionDialog: FC<PropsWithChildren<DialogProps & { title: string; description: string }>> = ({
     title,
@@ -42,44 +37,37 @@ const ConnectionDialog: FC<PropsWithChildren<DialogProps & { title: string; desc
 
 /** Finds a memo for an event. */
 export const ConnectMemoDialog: FC<DialogProps & { event: CalendarOccurrence }> = ({ event, onOpenChange }) => {
-    const [text, setText] = useState('')
-    const [isPending, setIsPending] = useState(false)
-
     const t = useTranslations('memo')
-    const { pages } = useMemoState()
-    const getName = usePageName()
     const { connect } = useConnectionCommands()
 
-    const words = text.trim().toLocaleLowerCase()
-    const found = listPages(pages, { type: 'all' })
-        .filter((page) => getName(page).toLocaleLowerCase().includes(words))
-        .slice(0, CHOICE_LIMIT)
-
-    const describe = (page: MemoPage) => {
-        const folder = findFolderOf(pages, page)
-        return folder === null ? '' : getName(folder)
-    }
-
     const choose = async (pageId: string) => {
-        setIsPending(true)
         const occurrenceDate = event.rrule === undefined ? null : event.occurrenceDate
-        const isDone = await connect(pageId, { kind: 'event', uid: event.id, occurrenceDate })
-        setIsPending(false)
-        if (isDone) onOpenChange(false)
+        if (await connect(pageId, { kind: 'event', uid: event.id, occurrenceDate })) onOpenChange(false)
     }
 
     return (
         <ConnectionDialog title={t('event.pickMemo')} description={t('event.pickMemoHint')} onOpenChange={onOpenChange}>
-            <ChoiceList
-                label={t('event.pickMemoSearch')}
-                text={text}
-                onTextChange={setText}
-                choices={found.map((page) => ({ id: page.id, title: getName(page), detail: describe(page), icon: <FileText aria-hidden='true' /> }))}
-                isLoading={false}
-                emptyText={t('connection.memoNone')}
-                isDisabled={isPending}
-                onChoose={(id) => void choose(id)}
-            />
+            <MemoPicker onChoose={choose} />
+        </ConnectionDialog>
+    )
+}
+
+/** Finds the memo that blocks go to. */
+export const MoveBlocksDialog: FC<DialogProps & { page: MemoPage; blockIds: readonly string[] }> = ({ page, blockIds, onOpenChange }) => {
+    const t = useTranslations('memo')
+    const moveBlocks = useMoveBlocks()
+
+    const canTake = (target: MemoPage) => target.id !== page.id && target.encryption === null && !target.isReadOnly && canEdit(target)
+    const choose = async (targetId: string) => {
+        if (await moveBlocks(page, blockIds, targetId)) onOpenChange(false)
+    }
+
+    return (
+        <ConnectionDialog
+            title={t('moveBlocks.title')}
+            description={t('moveBlocks.description', { count: blockIds.length })}
+            onOpenChange={onOpenChange}>
+            <MemoPicker isChoosable={canTake} onChoose={choose} />
         </ConnectionDialog>
     )
 }

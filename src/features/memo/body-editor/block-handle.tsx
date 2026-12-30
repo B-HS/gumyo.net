@@ -1,7 +1,7 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { ArrowDown, ArrowUp, Copy, Database, GripVertical, MessageSquarePlus, Repeat2, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, Database, FileOutput, GripVertical, Link2, MessageSquarePlus, Repeat2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type PointerEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -15,24 +15,27 @@ import {
 import { cn } from '@sharpening/core/lib/cn'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
 import {
-    canSyncUnit,
-    type DropSide,
-    duplicateUnit,
-    findConvertible,
-    findNeighbor,
-    findUnitAt,
-    listUnits,
-    moveUnit,
-    removeUnit,
-    syncUnit,
-} from '@features/memo/body-editor/block-units'
+    type BlockGroup,
+    duplicateGroup,
+    findGroupAt,
+    findGroupNeighbor,
+    moveGroup,
+    removeGroup,
+    stepGroup,
+} from '@features/memo/body-editor/block-group'
+import { chooseBlock } from '@features/memo/body-editor/block-selection'
+import { canSyncUnit, type DropSide, findConvertible, findUnitAt, listUnits, syncUnit } from '@features/memo/body-editor/block-units'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useSyncedPlace } from '@features/memo/synced-block/synced-place'
+import { copyText } from '@shared/lib/copy-text'
+import { createBlockHref } from '@shared/memo/lib/memo-route'
 
 type BlockHandleProps = {
     editor: Editor
     frameRef: RefObject<HTMLDivElement | null>
     onCommentRequest?: (place: ThreadPlace) => void
+    /** Wants to put blocks into another memo. Missing where the hub cannot read the text. */
+    onMoveRequest?: (blockIds: readonly string[]) => void
 }
 
 type Place = { pos: number; left: number; top: number }
@@ -49,7 +52,7 @@ const getElement = (editor: Editor, pos: number) => {
 }
 
 /** Moves, copies or removes the block under the mouse. It can be dragged, and a press opens its menu. Fingers have the bar above the keyboard instead. */
-export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef, onCommentRequest }) => {
+export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef, onCommentRequest, onMoveRequest }) => {
     const dragRef = useRef<{ startY: number; isMoving: boolean } | null>(null)
     const [place, setPlace] = useState<Place | null>(null)
     const [drop, setDrop] = useState<Drop | null>(null)
@@ -111,13 +114,20 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef, onCommentR
         setDrop(findDrop(event.clientY))
     }
 
-    const handlePointerUp = () => {
+    /** Shows what the menu is about. Several chosen blocks stay chosen when the handle is one of theirs. */
+    const openMenu = (pos: number) => {
+        if (findGroupAt(editor.state, pos).length === 1) chooseBlock(editor, pos)
+        setIsOpen(true)
+    }
+
+    const handlePointerUp = ({ shiftKey }: PointerEvent<HTMLButtonElement>) => {
         if (dragRef.current?.isMoving === true && drop !== null && place !== null) {
             const { tr } = editor.state
-            if (moveUnit(tr, place.pos, drop.pos, drop.side) !== null) editor.view.dispatch(tr)
+            if (moveGroup(tr, findGroupAt(editor.state, place.pos), drop.pos, drop.side)) editor.view.dispatch(tr)
             setPlace(null)
-        } else if (dragRef.current !== null) {
-            setIsOpen(true)
+        } else if (dragRef.current !== null && place !== null) {
+            if (shiftKey) chooseBlock(editor, place.pos, true)
+            else openMenu(place.pos)
         }
         dragRef.current = null
         setDrop(null)
@@ -128,19 +138,26 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef, onCommentR
         setDrop(null)
     }
 
-    const change = (apply: (tr: Editor['state']['tr'], pos: number) => unknown) => {
+    const change = (apply: (tr: Editor['state']['tr'], group: BlockGroup) => unknown) => {
         if (place === null) return
         const { tr } = editor.state
-        apply(tr, place.pos)
+        apply(tr, findGroupAt(editor.state, place.pos))
         if (tr.docChanged) editor.view.dispatch(tr)
         setPlace(null)
     }
 
-    const findStep = (step: -1 | 1) => (place === null || !isOpen ? null : findNeighbor(editor.state.doc, place.pos, step))
-    const above = findStep(-1)
-    const below = findStep(1)
-    const convertible = place === null || !isOpen ? null : findConvertible(editor.state.doc, place.pos)
-    const placeId: unknown = place === null || !isOpen ? null : editor.state.doc.nodeAt(place.pos)?.attrs.id
+    const copyLink = (pageId: string, blockId: string) =>
+        void copyText(new URL(createBlockHref(pageId, blockId), window.location.origin).href, {
+            success: t('blockLink.copied'),
+            error: t('blockLink.failed'),
+        })
+
+    const group = place === null || !isOpen ? [] : findGroupAt(editor.state, place.pos)
+    const canStep = (step: -1 | 1) => findGroupNeighbor(editor.state.doc, group, step) !== null
+    const isSingle = group.length === 1
+    const blockIds = group.map((pos): unknown => editor.state.doc.nodeAt(pos)?.attrs.id).filter((id) => typeof id === 'string')
+    const convertible = place === null || !isSingle ? null : findConvertible(editor.state.doc, place.pos)
+    const placeId: unknown = isSingle ? blockIds[0] : null
     const isBusy = isOpen || drop !== null
 
     useEffect(() => {
@@ -186,30 +203,38 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef, onCommentR
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align='start' onCloseAutoFocus={(event) => event.preventDefault()}>
-                        <DropdownMenuItem
-                            disabled={above === null}
-                            onSelect={() => change((tr, pos) => above && moveUnit(tr, pos, above.pos, 'before'))}>
+                        <DropdownMenuItem disabled={!canStep(-1)} onSelect={() => change((tr, chosen) => stepGroup(tr, chosen, -1))}>
                             <ArrowUp aria-hidden='true' />
                             {t('blockMoveUp')}
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                            disabled={below === null}
-                            onSelect={() => change((tr, pos) => below && moveUnit(tr, pos, below.pos, 'after'))}>
+                        <DropdownMenuItem disabled={!canStep(1)} onSelect={() => change((tr, chosen) => stepGroup(tr, chosen, 1))}>
                             <ArrowDown aria-hidden='true' />
                             {t('blockMoveDown')}
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => change(duplicateUnit)}>
+                        <DropdownMenuItem onSelect={() => change(duplicateGroup)}>
                             <Copy aria-hidden='true' />
                             {t('blockDuplicate')}
                         </DropdownMenuItem>
+                        {onMoveRequest === undefined || blockIds.length === 0 ? null : (
+                            <DropdownMenuItem onSelect={() => onMoveRequest(blockIds)}>
+                                <FileOutput aria-hidden='true' />
+                                {t('moveBlocks.open')}
+                            </DropdownMenuItem>
+                        )}
+                        {memo === null || typeof placeId !== 'string' ? null : (
+                            <DropdownMenuItem onSelect={() => copyLink(memo.pageId, placeId)}>
+                                <Link2 aria-hidden='true' />
+                                {t('blockLink.copy')}
+                            </DropdownMenuItem>
+                        )}
                         {onCommentRequest === undefined || typeof placeId !== 'string' ? null : (
                             <DropdownMenuItem onSelect={() => onCommentRequest({ blockId: placeId, anchor: null })}>
                                 <MessageSquarePlus aria-hidden='true' />
                                 {t('comment.add')}
                             </DropdownMenuItem>
                         )}
-                        {isOpen && canSyncUnit(editor.state.doc, place.pos) ? (
-                            <DropdownMenuItem onSelect={() => change(syncUnit)}>
+                        {isSingle && canSyncUnit(editor.state.doc, place.pos) ? (
+                            <DropdownMenuItem onSelect={() => change((tr, [pos]) => pos !== undefined && syncUnit(tr, pos))}>
                                 <Repeat2 aria-hidden='true' />
                                 {t('synced.make')}
                             </DropdownMenuItem>
@@ -221,7 +246,7 @@ export const BlockHandle: FC<BlockHandleProps> = ({ editor, frameRef, onCommentR
                             </DropdownMenuItem>
                         )}
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem onSelect={() => change(removeUnit)} className='text-destructive focus:text-destructive'>
+                        <DropdownMenuItem onSelect={() => change(removeGroup)} className='text-destructive focus:text-destructive'>
                             <Trash2 aria-hidden='true' />
                             {t('remove')}
                         </DropdownMenuItem>

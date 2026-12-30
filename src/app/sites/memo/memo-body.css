@@ -260,6 +260,34 @@
         background: color-mix(in oklab, var(--sp-signal) 16%, transparent);
     }
 
+    .memo-body .memo-detected {
+        text-decoration: underline dotted var(--sp-muted-foreground);
+        text-underline-offset: 4px;
+        cursor: pointer;
+    }
+
+    .memo-body.is-choosing {
+        caret-color: transparent;
+    }
+
+    .memo-body.is-choosing ::selection {
+        background: transparent;
+    }
+
+    .memo-body .is-chosen {
+        background: color-mix(in oklab, var(--sp-signal) 14%, transparent);
+        box-shadow: 0 0 0 2px color-mix(in oklab, var(--sp-signal) 14%, transparent);
+    }
+
+    .memo-body .memo-match {
+        background: color-mix(in oklab, var(--sp-signal) 24%, transparent);
+    }
+
+    .memo-body .memo-match.is-current {
+        background: var(--sp-signal);
+        color: var(--sp-signal-foreground);
+    }
+
     [data-peer-tone='0'] {
         --memo-peer: oklch(0.5 0.18 260);
     }
