@@ -1,9 +1,11 @@
 import { expect, mock, test } from 'bun:test'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { GroupSection } from '@features/calendar/sidebar/group-section'
+import { ApiError } from '@shared/api/api-error'
 import { HIDDEN_GROUP, renderWithCalendar, VISIBLE_GROUP } from '@tests/support/calendar/render-with-calendar'
 
 const EMPTY_GROUP = { ...VISIBLE_GROUP, id: 'empty', name: '빈 그룹', eventCount: 0 }
+const HIDDEN_OPTION = `'${HIDDEN_GROUP.name}' 그룹으로 옮기기`
 
 const getRow = (name: string) => screen.getByRole('checkbox', { name })
 const getAddButton = () => screen.getByRole('button', { name: '새 그룹' })
@@ -81,34 +83,46 @@ test('일정이 없는 그룹은 묻기만 하고 지운 뒤 추가 버튼으로
 
     await press('삭제')
 
-    expect(calendar.removeGroup).toHaveBeenCalledWith(EMPTY_GROUP.id, undefined)
+    expect(calendar.removeGroup).toHaveBeenCalledWith({ id: EMPTY_GROUP.id, moveTo: undefined })
     await expectFocus(getAddButton)
+})
+
+test('이미 지워진 그룹이면 지운 것으로 보고 창을 닫는다', async () => {
+    const removeGroup = mock(async () => {
+        throw new ApiError('NOT_FOUND')
+    })
+    renderWithCalendar(<GroupSection />, { groups: [EMPTY_GROUP], removeGroup })
+    pressOnRow(EMPTY_GROUP.name, 'Delete')
+    await press('삭제')
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
 })
 
 test('일정이 있는 그룹은 고른 그룹으로 옮기고 지운다', async () => {
     const { calendar } = renderWithCalendar(<GroupSection />)
     pressOnRow(VISIBLE_GROUP.name, 'Backspace')
-    const target = screen.getByRole('combobox', { name: '이 그룹의 일정 2개를 옮길 곳을 고르세요.' })
-    expect(target.textContent).toBe('그룹 없음')
+    const target = screen.getByRole('combobox', { name: '일정을 둘 곳' })
+    expect(target.textContent).toBe('그룹 없음으로 두기')
 
     fireEvent.keyDown(target, { key: 'Enter' })
-    expect(screen.getAllByRole('option').map(({ textContent }) => textContent)).toEqual(['그룹 없음', HIDDEN_GROUP.name])
-    fireEvent.keyDown(screen.getByRole('option', { name: HIDDEN_GROUP.name }), { key: 'Enter' })
+    expect(screen.getAllByRole('option').map(({ textContent }) => textContent)).toEqual(['그룹 없음으로 두기', HIDDEN_OPTION])
+    fireEvent.keyDown(screen.getByRole('option', { name: HIDDEN_OPTION }), { key: 'Enter' })
     await press('삭제')
 
-    expect(calendar.removeGroup).toHaveBeenCalledWith(VISIBLE_GROUP.id, HIDDEN_GROUP.id)
+    expect(calendar.removeGroup).toHaveBeenCalledWith({ id: VISIBLE_GROUP.id, moveTo: HIDDEN_GROUP.id })
 })
 
 test('그 사이 일정이 생겨 거절되면 창이 남아 옮길 곳을 묻는다', async () => {
-    const removeGroup = mock(async (_id: string, moveTo?: string) => moveTo !== undefined)
-    const { update } = renderWithCalendar(<GroupSection />, { groups: [EMPTY_GROUP], removeGroup })
+    const removeGroup = mock(async ({ moveTo }: { id: string; moveTo?: string }) => {
+        if (moveTo === undefined) throw new ApiError('CALENDAR_GROUP_HAS_EVENTS')
+    })
+    renderWithCalendar(<GroupSection />, { groups: [EMPTY_GROUP], removeGroup })
     pressOnRow(EMPTY_GROUP.name, 'Delete')
     await press('삭제')
-    expect(screen.getByRole('alertdialog')).toBeTruthy()
+    expect(await screen.findByText(/이 그룹의 일정은 지워지지 않습니다/)).toBeTruthy()
 
-    update({ groups: [{ ...EMPTY_GROUP, eventCount: 1 }] })
     await press('삭제')
 
-    expect(removeGroup).toHaveBeenLastCalledWith(EMPTY_GROUP.id, 'none')
+    expect(removeGroup).toHaveBeenLastCalledWith({ id: EMPTY_GROUP.id, moveTo: 'none' })
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
 })
