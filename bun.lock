@@ -15,9 +15,9 @@
         "@next/third-parties": "16.4.6",
         "@react-three/drei": "10.7.8",
         "@react-three/fiber": "9.7.0",
-        "@sharpening/core": "1.1.0",
-        "@sharpening/css": "1.1.0",
-        "@sharpening/scrollbar-toc": "1.1.0",
+        "@sharpening/core": "1.2.0",
+        "@sharpening/css": "1.2.0",
+        "@sharpening/scrollbar-toc": "1.2.0",
         "@tanstack/react-query": "^5.104.1",
         "@tanstack/react-virtual": "^3.14.5",
         "@tiptap/core": "3.35.3",
@@ -652,11 +652,11 @@
 
     "@schummar/icu-type-parser": ["@schummar/icu-type-parser@1.21.5", "", {}, "sha512-bXHSaW5jRTmke9Vd0h5P7BtWZG9Znqb8gSDxZnxaGSJnGwPLDPfS+3g0BKzeWqzgZPsIVZkM7m2tbo18cm5HBw=="],
 
-    "@sharpening/core": ["@sharpening/core@1.1.0", "", { "peerDependencies": { "@sharpening/css": "^1.1.0", "@sharpening/scrollbar-toc": "^1.1.0", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "lucide-react": "^1.0.0", "radix-ui": "^1.0.0", "react": "^19.0.0", "react-dom": "^19.0.0", "sonner": "^2.0.0", "tailwind-merge": "^3.0.0" } }, "sha512-uUCvtzqVn5FWPTF0nNqRHpYhAvjSCiiqDoOJc2yJofmaEoqBBmViPxCLykpYh3inlw7rcTu9npaDeXs5+MKOpg=="],
+    "@sharpening/core": ["@sharpening/core@1.2.0", "", { "peerDependencies": { "@sharpening/css": "^1.2.0", "@sharpening/scrollbar-toc": "^1.2.0", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "lucide-react": "^1.0.0", "radix-ui": "^1.0.0", "react": "^19.0.0", "react-dom": "^19.0.0", "sonner": "^2.0.0", "tailwind-merge": "^3.0.0" } }, "sha512-ecPUNIz7ixVTcn+75ULsu7JvrA2G4r0+NgljcmPTDS6z79tgfDIYJ5IIL/pjzszeXXdVgZ2TMvnSS/iRBC1uxQ=="],
 
-    "@sharpening/css": ["@sharpening/css@1.1.0", "", {}, "sha512-NIVRVcAwGSm+uTwaMxgHp3to2g8Vygg3nIhN3++ivALOtpeF7cs5wqTozJcavvbXc1pHWs8o0R67WTPFmSKaPA=="],
+    "@sharpening/css": ["@sharpening/css@1.2.0", "", {}, "sha512-HloZtUkOcHd7lD7NzFwKJ12WI7G9EfMDn9QgnP1A2px0VNarVIYeKkbM/y1oXZJv4/6MCbbIwHiDyC8ICzYRKQ=="],
 
-    "@sharpening/scrollbar-toc": ["@sharpening/scrollbar-toc@1.1.0", "", {}, "sha512-MAjRW4NQd3Lh18qE9b3Zj2uj4gtEshiGbBZKkgWJfnJwEyIiiIqwsPQm03ewqjPhLqXDs3ui5cNAZAXKxjicgg=="],
+    "@sharpening/scrollbar-toc": ["@sharpening/scrollbar-toc@1.2.0", "", {}, "sha512-hj2Z/YmrWX7kiVwu0kkCFd8vj3k3o8p3hGOS8KR4YFtP3p2BiOyMrRXJ4/mG36cs/x/1WJkiHwkasyuwC+406g=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
