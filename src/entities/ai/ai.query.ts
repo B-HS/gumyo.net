@@ -7,6 +7,7 @@ import { connectAiProvider, deleteAiProvider, refreshAiModels, streamAiChat, upd
 import type { AiConnectInput, AiProviderChanges } from '@entities/ai/ai.type'
 import { COMMON_ERROR_MESSAGE, getErrorMessage } from '@shared/api/api-error'
 import { STREAM_INTERRUPTED_CODE } from '@shared/api/event-stream'
+import { useSecretMutation } from '@shared/hooks/use-secret-mutation'
 import { QUERY_KEY } from '@shared/query/query-key'
 
 type AiChatSendParams = Parameters<typeof streamAiChat>[0] & Pick<Parameters<typeof streamAiChat>[1], 'onDelta'>
@@ -36,23 +37,12 @@ export const useRefreshAiModels = () => {
  * `connect` rejects without a toast, so the form can show `getAiErrorMessage` and keep what was typed.
  */
 export const useConnectAiProvider = () => {
-    const queryClient = useQueryClient()
-    const { mutateAsync, reset, isPending } = useMutation({
-        mutationFn: (input: AiConnectInput) => connectAiProvider(input),
-        networkMode: 'always',
-        gcTime: 0,
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: QUERY_KEY.AI.ALL })
-            toast.success('AI 를 연결했습니다.')
-        },
-    })
+    const { submit, isPending } = useSecretMutation({ mutationFn: connectAiProvider, invalidate: [QUERY_KEY.AI.ALL] })
 
     const connect = async (input: AiConnectInput) => {
-        try {
-            return await mutateAsync(input)
-        } finally {
-            reset()
-        }
+        const connected = await submit(input)
+        toast.success('AI 를 연결했습니다.')
+        return connected
     }
 
     return { connect, isPending }

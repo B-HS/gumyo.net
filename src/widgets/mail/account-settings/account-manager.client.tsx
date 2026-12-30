@@ -34,7 +34,7 @@ export const AccountManager: FC = () => {
     const getMailErrorMessage = useMailErrorMessage()
     const showSyncFailure = useSyncFailureToast()
     const { data: accounts = [], isLoading, isError, isRefetching, refetch } = useQuery(mailboxAccountsQueryOptions())
-    const { mutate: createAccount, isPending: isCreatePending } = useCreateMailboxAccount()
+    const { mutate: createAccount, reset: forgetCreatedAccount, isPending: isCreatePending } = useCreateMailboxAccount()
     const { mutate: updateAccount, isPending: isUpdatePending } = useUpdateMailboxAccount()
     const { mutateAsync: deleteAccount } = useDeleteMailboxAccount()
     const { mutateAsync: testAccount } = useTestMailboxAccount()
@@ -59,6 +59,7 @@ export const AccountManager: FC = () => {
                 router.push(`/mail?accountId=${id}`)
             },
             onError: showActionError,
+            onSettled: forgetCreatedAccount,
         })
 
     const handleUpdate = (accountId: number, params: UpdateMailboxAccountParams) =>

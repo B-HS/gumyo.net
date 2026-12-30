@@ -231,6 +231,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-stored-value.ts` | 브라우저 저장소 구독 |
 | `src/shared/hooks/use-theme-cycle.ts` | 테마 순환 |
 | `src/shared/hooks/use-toast-mutation.ts` | 결과를 알리는 mutation |
+| `src/shared/hooks/use-secret-mutation.ts` | 비밀번호나 키를 보내고 끝나면 바로 잊는 mutation |
 | `src/shared/hooks/use-today.ts` | 오늘 날짜 |
 | `src/shared/hooks/use-unsaved-changes-warning.ts` | 저장하지 않은 변경 경고 |
 | `src/shared/i18n/client-locale-provider.tsx` | 화면에서 언어를 바꾸는 provider |
