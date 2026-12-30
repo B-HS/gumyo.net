@@ -16,7 +16,6 @@ import en from '@shared/messages/memo-clip/en.json'
 import ja from '@shared/messages/memo-clip/ja.json'
 import ko from '@shared/messages/memo-clip/ko.json'
 import { ListRow } from '@shared/ui/list-row'
-import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { SectionBar } from '@shared/ui/section-bar'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
@@ -50,20 +49,18 @@ const MemoClipContent: FC<Omit<MemoClipDialogProps, 'locale'>> = ({ source: { ta
                 {connected.length > 0 ? (
                     <section aria-label={t('connected')}>
                         <SectionBar title={t('connected')} count={connected.length} headingTag='h3' />
-                        <ScrollFrame className='max-h-36'>
-                            <ul>
-                                {connected.map(({ id, page }) => (
-                                    <ListRow
-                                        key={id}
-                                        title={page.title === '' ? t('untitled') : page.title}
-                                        leading={<FileText aria-hidden='true' className='size-3.5 text-muted-foreground' />}
-                                        href={createMemoPageUrl(page.id)}
-                                        isExternal
-                                        linkTitle={t('openInNewTab')}
-                                    />
-                                ))}
-                            </ul>
-                        </ScrollFrame>
+                        <ul className='max-h-36 overflow-y-auto'>
+                            {connected.map(({ id, page }) => (
+                                <ListRow
+                                    key={id}
+                                    title={page.title === '' ? t('untitled') : page.title}
+                                    leading={<FileText aria-hidden='true' className='size-3.5 text-muted-foreground' />}
+                                    href={createMemoPageUrl(page.id)}
+                                    isExternal
+                                    linkTitle={t('openInNewTab')}
+                                />
+                            ))}
+                        </ul>
                     </section>
                 ) : null}
                 <SegmentedControl
