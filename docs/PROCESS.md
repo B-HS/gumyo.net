@@ -270,6 +270,8 @@ hub:
     - [x] 목록 칸: 뒤로 단추, 연결 상태, 불러오는 중과 실패, 거르는 칩, 고르는 배지, 더 보기 메뉴, 즐겨찾기, 휴지통 단추, 버전 메뉴를 하나씩만
     - [x] 막대: 달력과 타임라인, 데이터베이스 달력의 막대 틀을 `bar-frame` 하나로
     - [x] 공통 부품: 오른쪽 단추 메뉴, 찾아서 고르는 목록, 주소 창, 순서를 바꾸는 줄, 팝오버를 붙일 자리, AI 답의 글자 크기. 메모가 아닌 앱의 같은 부품도 함께 옮김
+    - [x] AI 연결과 비밀 값: 연결, 멈춤, 끊기의 요청은 `entities/ai` 의 훅 하나로, 비밀 값을 보이는 칸은 `secret-value.tsx` 하나로. 관리 화면의 연결 표와 메모의 연결 목록은 하는 일이 달라 화면은 따로 둔다
+    - [x] 예시 답: 기간과 거르기, Markdown 의 답을 `tests/fixtures/memo` 의 파일로 두고 테스트가 읽는다. hub 도 같은 파일을 `contract/memo` 에 둔다
 
 ### 스크롤 막대 (2026-12-30 지시)
 
@@ -279,7 +281,7 @@ Sharpening 을 쓰는 곳은 모두 `VirtualScroll` 의 막대를 쓴다. 규칙
 - [x] memo 를 뺀 다른 사이트
 - [x] memo
 - [x] 가로 막대가 표의 맨 아랫줄을 가리지 않게 자리 두기
-- [ ] Sharpening 의 `Textarea`, `Command`, `Combobox`, `DatePicker`. Sharpening 레포에서 고친다
+- [x] Sharpening 의 `Textarea`, `Command`, `Combobox`, `DatePicker`. Sharpening 1.2.0 에서 고쳤고 그 버전으로 올렸다
 
 ## 7. 나중에 정할 것
 

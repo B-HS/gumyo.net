@@ -7,7 +7,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { listMonthWeeks } from '@entities/memo/database/row-bars'
 import { addMonthsToDateOnly } from '@entities/memo/database/row-period'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
-import { addDaysToDateOnly, fromDateOnly } from '@shared/lib/date-only'
+import { addDaysToDateOnly, fromDateOnly, getMonthStart } from '@shared/lib/date-only'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 
 type MiniMonthProps = {
@@ -18,7 +18,6 @@ type MiniMonthProps = {
 }
 
 const DAYS_OF_WEEK = 7
-const MONTH_LENGTH = 7
 
 /** The month of a day as small numbers, with a mark under those that have something on them. */
 export const MiniMonth: FC<MiniMonthProps> = ({ day: selected, today, countOn, onDayChange }) => {
@@ -64,7 +63,7 @@ export const MiniMonth: FC<MiniMonthProps> = ({ day: selected, today, countOn, o
                             onClick={() => onDayChange(day)}
                             className={cn(
                                 'relative flex h-9 items-center justify-center font-mono text-2xs tabular-nums outline-none hover:bg-muted focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset md:h-8',
-                                day.slice(0, MONTH_LENGTH) !== selected.slice(0, MONTH_LENGTH) && 'text-muted-foreground/60',
+                                getMonthStart(day) !== getMonthStart(selected) && 'text-muted-foreground/60',
                                 day === today && 'font-semibold underline underline-offset-2',
                                 isSelected && 'bg-foreground text-background hover:bg-foreground',
                             )}>

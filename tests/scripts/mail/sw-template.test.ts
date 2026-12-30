@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it } from 'bun:test'
+import { join } from 'node:path'
+import { PWA_CACHE_PREFIX } from '@shared/mail/constants/pwa'
 
 const ORIGIN = 'https://mail.example.com'
-const OLD_CACHE_NAME = 'mail-pwa-v1'
+const CACHE_NAME = 'mail-pwa-now'
+const OLD_CACHE_NAMES = ['mail-pwa-v2', 'mail-pwa-before'] as const
 
 type FakeRequest = { url: string; method: string; mode: string }
 type FakeResponse = { ok: boolean; type: string; redirected: boolean; body: string; clone: () => FakeResponse }
@@ -13,7 +16,8 @@ type Listeners = {
     fetch?: (event: FetchEvent) => void
 }
 
-const source = await Bun.file(`${import.meta.dir}/../../../public/sites/mail/sw.js`).text()
+const template = await Bun.file(join(import.meta.dir, '../../../scripts/mail/sw-template.js')).text()
+const source = template.replaceAll('__CACHE_PREFIX__', PWA_CACHE_PREFIX).replaceAll('__VERSION__', 'now')
 
 const toUrl = (target: FakeRequest | string) => new URL(typeof target === 'string' ? target : target.url, ORIGIN).href
 
@@ -35,6 +39,7 @@ const fakeCaches = {
         return {
             addAll: async (paths: string[]) => paths.forEach((path) => store.set(toUrl(path), createResponse(path))),
             put: async (request: FakeRequest, response: FakeResponse) => store.set(toUrl(request), response),
+            match: async (target: FakeRequest | string) => store.get(toUrl(target)),
         }
     },
     keys: async () => [...stores.keys()],
@@ -109,13 +114,24 @@ describe('서비스 워커', () => {
         expect(await navigate('/ko/mail/settings')).toBeUndefined()
     })
 
-    it('활성화할 때 이미 설치된 옛 캐시를 지운다', async () => {
-        openStore(OLD_CACHE_NAME).set(`${ORIGIN}/ko/mail?q=secret-term`, createResponse('old'))
+    it('활성화하면 바로 앞 버전만 남기고 더 오래된 것을 지운다', async () => {
+        OLD_CACHE_NAMES.forEach((name) => openStore(name).set(`${ORIGIN}/ko/mail`, createResponse(name)))
+        openStore('other').set(`${ORIGIN}/other`, createResponse('other'))
 
         await runLifecycle('install')
         await runLifecycle('activate')
 
-        expect(stores.has(OLD_CACHE_NAME)).toBe(false)
-        expect(stores.size).toBe(1)
+        expect([...stores.keys()]).toEqual(['mail-pwa-before', 'other', CACHE_NAME])
+    })
+
+    it('새 버전에 받아 둔 화면이 있으면 앞 버전의 것보다 먼저 쓴다', async () => {
+        const [, before] = OLD_CACHE_NAMES
+        openStore(before).set(`${ORIGIN}/ko/mail`, createResponse('old'))
+        openStore(before).set(`${ORIGIN}/ko/mail/settings`, createResponse('old settings'))
+        await navigate('/ko/mail')
+        isOffline = true
+
+        expect((await navigate('/ko/mail'))?.body).toBe(`${ORIGIN}/ko/mail`)
+        expect((await navigate('/ko/mail/settings'))?.body).toBe('old settings')
     })
 })

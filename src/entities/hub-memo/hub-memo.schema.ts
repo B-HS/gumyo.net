@@ -90,7 +90,14 @@ export const foundPagesSchema = z.object({
 })
 
 /** The post that a page was sent to, and how many files and pictures of the page are not in it. */
-export const blogDraftSchema = z.object({ connection: z.object({ postId: entityIdSchema }), missingFileCount: z.number() })
+/** Why a file of a memo did not get into the draft. */
+export const MISSING_FILE_REASONS = ['noContent', 'tooLarge', 'unreadable'] as const
+
+export const blogDraftSchema = z.object({
+    connection: z.object({ postId: entityIdSchema }),
+    missingFileCount: z.number(),
+    missingFiles: z.array(z.object({ name: z.string(), reason: z.enum(MISSING_FILE_REASONS).catch('unreadable') })).default([]),
+})
 
 export type EventTarget = { kind: 'event'; uid: string; occurrenceDate: string | null }
 
@@ -102,6 +109,7 @@ export type MemoConnection = z.output<typeof memoConnectionSchema>
 export type ConnectionOf<Kind extends MemoConnection['kind']> = Extract<MemoConnection, { kind: Kind }>
 export type ConnectedPage = z.output<typeof connectedPageSchema>
 export type ConnectedPageOf<Kind extends ConnectedPage['kind']> = Extract<ConnectedPage, { kind: Kind }>
+export type BlogDraft = z.output<typeof blogDraftSchema>
 export type EventDetail = z.output<typeof eventDetailSchema>
 export type FoundPage = z.output<typeof foundPagesSchema>['items'][number]
 
