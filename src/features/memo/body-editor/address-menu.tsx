@@ -1,9 +1,10 @@
 'use client'
 
 import type { Editor } from '@tiptap/core'
-import { Bookmark, Heading, Link2 } from 'lucide-react'
+import { AppWindow, Bookmark, Heading, Link2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC, RefObject } from 'react'
+import { createEmbedSource } from '@entities/memo/body/embed-source'
 import { insertBlocks } from '@features/memo/attachment/insert-blocks'
 import { readBookmark } from '@features/memo/attachment/read-bookmark'
 import { CursorMenu, type CursorQuery, type KeyHandler } from '@features/memo/body-editor/cursor-menu'
@@ -31,10 +32,12 @@ export const AddressMenu: FC<AddressMenuProps> = ({ editor, keyHandlerRef }) => 
     const t = useTranslations('memo')
 
     const listItems = () => {
-        const isMemo = MEMO_ADDRESS.test(readPastedAddress(editor.state)?.href ?? '')
+        const href = readPastedAddress(editor.state)?.href ?? ''
+        const isMemo = MEMO_ADDRESS.test(href)
         return [
             { id: 'link', label: t('address.link'), Icon: Link2 },
             { id: 'named', label: t(isMemo ? 'address.memo' : 'address.named'), Icon: Heading },
+            ...(createEmbedSource(href) === null ? [] : [{ id: 'embed', label: t('address.embed'), Icon: AppWindow }]),
             ...(isMemo ? [] : [{ id: 'bookmark', label: t('address.bookmark'), Icon: Bookmark }]),
         ]
     }
@@ -48,9 +51,9 @@ export const AddressMenu: FC<AddressMenuProps> = ({ editor, keyHandlerRef }) => 
             editor.chain().focus().insertContentAt({ from, to }, { type: 'pageMention', attrs: { pageId, blockId } }).run()
             return
         }
-        if (id === 'bookmark') {
+        if (id === 'bookmark' || id === 'embed') {
             editor.chain().focus().deleteRange({ from, to }).run()
-            insertBlocks(editor, [{ type: 'bookmark', attrs: await readBookmark(href) }])
+            insertBlocks(editor, [id === 'embed' ? { type: 'embed', attrs: { url: href } } : { type: 'bookmark', attrs: await readBookmark(href) }])
             return
         }
         const { title } = await readBookmark(href)

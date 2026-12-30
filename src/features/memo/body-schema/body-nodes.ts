@@ -124,6 +124,11 @@ export const BODY_CARD_NODES = [
         copied: ['url', 'title', 'description', 'imageUrl'],
     }),
     createBodyNode({ name: 'embed', attributes: ['id', 'url', 'height'], copied: ['url', 'height'] }),
+    createBodyNode({
+        name: 'map',
+        attributes: ['id', 'latitude', 'longitude', 'zoom', 'name', 'height'],
+        copied: ['latitude', 'longitude', 'zoom', 'name', 'height'],
+    }),
     createBodyNode({ name: 'unsupported', attributes: ['id', 'type', 'data'] }),
 ]
 

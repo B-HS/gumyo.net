@@ -115,4 +115,27 @@ describe('배포한 메모의 본문', () => {
                 .map((link) => link.getAttribute('href')),
         ).toEqual(['#one', '#two'])
     })
+
+    test('수식, 색이 있는 코드, 넣은 화면, 쓰는 방향을 그린다', () => {
+        const container = show(
+            { ...paragraph(write('שלום'), { type: 'inlineMath', attrs: { latex: 'x^2' } }), attrs: { dir: 'rtl' } },
+            { type: 'blockMath', attrs: { latex: '\\frac{1}{2}' } },
+            { type: 'codeBlock', attrs: { language: 'ts', isWrapped: true, caption: '첫 줄' }, content: [write('const a = 1')] },
+            { type: 'embed', attrs: { url: 'https://vimeo.com/76979871', height: 5000 } },
+            { type: 'embed', attrs: { url: 'https://example.com/a' } },
+        )
+        expect(container.querySelector('p')?.getAttribute('dir')).toBe('rtl')
+        expect(container.querySelectorAll('.katex')).toHaveLength(2)
+        expect(container.querySelector('.hljs-keyword')?.textContent).toBe('const')
+        expect(container.querySelector('pre')?.classList.contains('is-wrapped')).toBe(true)
+        expect(screen.getByText('첫 줄')).toBeTruthy()
+        const frame = container.querySelector('iframe')
+        expect([frame?.getAttribute('src'), frame?.style.height]).toEqual(['https://player.vimeo.com/video/76979871?dnt=1', '1200px'])
+        expect(screen.getByRole('link', { name: 'example.com/a' }).getAttribute('href')).toBe('https://example.com/a')
+    })
+
+    test('수식은 링크나 다른 페이지의 그림을 넣지 못한다', () => {
+        const container = show({ type: 'blockMath', attrs: { latex: '\\href{javascript:alert(1)}{x} \\includegraphics{https://example.com/a.png}' } })
+        expect(container.querySelector('a, img')).toBeNull()
+    })
 })

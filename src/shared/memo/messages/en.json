@@ -143,7 +143,8 @@
             "image": "Photo",
             "tableOfContents": "Table of contents",
             "unsupported": "This cannot be shown yet",
-            "video": "Video"
+            "video": "Video",
+            "map": "Map"
         },
         "blockDuplicate": "Duplicate",
         "blockGroupInsert": "Insert",
@@ -182,7 +183,11 @@
             "tabs": "Tabs",
             "tableOfContents": "Table of contents",
             "breadcrumb": "Breadcrumb",
-            "childPage": "Memo inside"
+            "childPage": "Memo inside",
+            "blockMath": "Equation",
+            "inlineMath": "Inline equation",
+            "embed": "Embed",
+            "map": "Map"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -2168,7 +2173,10 @@
             "approach": "Look closer",
             "noPlaceTitle": "There is no property for places",
             "noPlaceDescription": "Add a property for places to see the rows on a map.",
-            "without": "{count, plural, one {# row has} other {# rows have}} no place and {count, plural, one {is} other {are}} not on the map."
+            "without": "{count, plural, one {# row has} other {# rows have}} no place and {count, plural, one {is} other {are}} not on the map.",
+            "choosePlace": "Choose a place",
+            "edit": "Change place",
+            "openNamed": "Open {name} on the map"
         },
         "feed": {
             "open": "Read on",
@@ -2359,7 +2367,13 @@
             },
             "copy": "Copy style",
             "paste": "Paste style",
-            "clear": "Clear style"
+            "clear": "Clear style",
+            "direction": "Writing direction",
+            "directions": {
+                "none": "Auto",
+                "ltr": "Left to right",
+                "rtl": "Right to left"
+            }
         },
         "tool": {
             "open": "Text tools",
@@ -2416,7 +2430,8 @@
             "link": "As it is",
             "named": "As its title",
             "bookmark": "Bookmark",
-            "memo": "As the name of the memo"
+            "memo": "As the name of the memo",
+            "embed": "Embed"
         },
         "find": {
             "open": "Find in memo",
@@ -2461,6 +2476,36 @@
         "tableGrip": {
             "row": "Row handle",
             "column": "Column handle"
+        },
+        "math": {
+            "title": "Edit equation",
+            "latex": "LaTeX",
+            "empty": "Write an equation",
+            "edit": "Edit equation: {latex}",
+            "hint": "Enter finishes, Shift+Enter starts a new line.",
+            "done": "Done"
+        },
+        "code": {
+            "language": "Language of the code",
+            "plain": "Plain text",
+            "wrap": "Wrap long lines",
+            "copy": "Copy code",
+            "copied": "The code was copied.",
+            "show": "Show code",
+            "hide": "Hide code",
+            "diagram": "Diagram",
+            "diagramFailed": "It could not be drawn. Check the code."
+        },
+        "embed": {
+            "address": "Address of the page to embed",
+            "insert": "Embed",
+            "hint": "Works with addresses from {services}.",
+            "refused": "This address cannot be shown inside a memo. Paste it into the text to keep it as a bookmark.",
+            "remove": "Remove embed",
+            "resize": "Change height",
+            "menu": "Menu of {name}",
+            "originalSize": "Original height",
+            "toBookmark": "Turn into a bookmark"
         }
     }
 }

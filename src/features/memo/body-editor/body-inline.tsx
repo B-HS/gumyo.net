@@ -4,17 +4,17 @@ import { type NodeViewProps, NodeViewWrapper } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { BodyTag } from '@features/memo/body-editor/body-tag'
+import { MathBlock } from '@features/memo/math/math-block'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { leaveBlock } from '@features/memo/body-editor/insert-unfinished'
 import { BodyDate } from '@features/memo/reminder/body-date'
 import { createBlockHref } from '@shared/memo/lib/memo-route'
 
-const CODE_CLASS = 'font-mono text-xs'
-
 /** A tag, a date, a formula or the name of another memo between the letters of a line. */
 export const BodyInline: FC<NodeViewProps> = (props) => {
-    const { editor, node, getPos } = props
+    const { editor, node, getPos, updateAttributes, deleteNode } = props
     const { type, attrs } = node
     const t = useTranslations('memo')
     const { pages } = useMemoState()
@@ -59,8 +59,15 @@ export const BodyInline: FC<NodeViewProps> = (props) => {
     if (type.name === 'dateMention') return <BodyDate {...props} />
 
     return (
-        <NodeViewWrapper as='span' className={CODE_CLASS}>
-            {typeof attrs.latex === 'string' ? attrs.latex : null}
+        <NodeViewWrapper as='span'>
+            <MathBlock
+                latex={typeof attrs.latex === 'string' ? attrs.latex : ''}
+                isBlock={false}
+                editor={editor}
+                onChange={(latex) => updateAttributes({ latex })}
+                onRemove={deleteNode}
+                onLeave={() => leaveBlock(editor, getPos)}
+            />
         </NodeViewWrapper>
     )
 }

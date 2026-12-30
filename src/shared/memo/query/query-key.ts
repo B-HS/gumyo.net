@@ -51,6 +51,8 @@ export const MEMO_QUERY_KEY = {
     /** The conversations about the memos. */
     ASKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'asks'] as const,
     ASK_MESSAGES: (askId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'ask-messages', askId] as const,
+    /** The picture of a diagram that is written as code. */
+    DIAGRAM: (code: string, isDark: boolean) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'diagram', code, isDark] as const,
     /** How the memos are prepared for questions. */
     INDEX: [...QUERY_KEY.VIEWER.ALL, 'memo', 'index'] as const,
     /** The models that answer on this computer. The key of the server is left out. */

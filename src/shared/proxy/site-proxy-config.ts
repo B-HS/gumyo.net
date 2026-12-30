@@ -10,6 +10,7 @@ import { getSiteLocales } from '@shared/lib/seo/localized-url'
 import { createCookieLocaleReader } from '@shared/proxy/locale-step'
 import { createContentSecurityPolicy } from '@shared/proxy/security-headers'
 import type { SessionStepConfig } from '@shared/proxy/session-step'
+import { EMBED_ORIGINS } from '@shared/constants/embed-origins'
 
 type SiteResponseContext = { pathname: string; isProductionHost: boolean; nonce: string }
 
@@ -145,7 +146,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
                         ...getPlaceSearchOrigins(),
                     ],
                     font: [],
-                    frame: ['blob:', ...getDriveDownloadSources()],
+                    frame: ['blob:', ...getDriveDownloadSources(), ...EMBED_ORIGINS],
                     worker: [],
                     manifest: [],
                 },

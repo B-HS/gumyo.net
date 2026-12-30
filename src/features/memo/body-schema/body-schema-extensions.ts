@@ -1,6 +1,7 @@
 import { type AnyExtension, InputRule, Mark, wrappingInputRule } from '@tiptap/core'
 import { Blockquote } from '@tiptap/extension-blockquote'
 import { Code } from '@tiptap/extension-code'
+import { CodeBlock } from '@tiptap/extension-code-block'
 import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details'
 import { Heading } from '@tiptap/extension-heading'
 import { Highlight } from '@tiptap/extension-highlight'
@@ -95,11 +96,13 @@ export const BODY_SCHEMA_EXTENSIONS: readonly AnyExtension[] = [
         orderedList: false,
         link: false,
         code: false,
+        codeBlock: false,
         heading: false,
         blockquote: false,
         dropcursor: { width: 1, color: 'var(--sp-signal)' },
     }),
     Code.extend({ excludes: '' }),
+    CodeBlock,
     Heading.configure({ levels: [...BODY_HEADING_LEVELS] }),
     BodyBlockquote,
     BodyAttributes,

@@ -16,6 +16,8 @@ type MapCanvasProps = {
     label: string
     /** What the map shows until the user moves it. */
     positions: readonly Position[]
+    /** How close the map is. Without it all of the positions are to be seen. */
+    zoom?: number | null
     isWheelFree?: boolean
     className?: string
     onPress?: (position: Position) => void
@@ -26,13 +28,14 @@ type MapCanvasProps = {
 const FALLBACK_SIZE = { width: 640, height: 400 }
 
 /** A map that can be moved. The pictures come from OpenStreetMap, and only once the map is on the screen. */
-export const MapCanvas: FC<MapCanvasProps> = ({ label, positions, isWheelFree = false, className, onPress, renderPins }) => {
+export const MapCanvas: FC<MapCanvasProps> = ({ label, positions, zoom = null, isWheelFree = false, className, onPress, renderPins }) => {
     const [size, setSize] = useState(FALLBACK_SIZE)
     const [moved, setMoved] = useState<MapView | null>(null)
 
     const t = useTranslations('memo.map')
     const { ref: seenRef, hasBeenSeen } = useHasBeenSeen()
-    const view = moved ?? fitMap(positions, size)
+    const fitted = fitMap(positions, size)
+    const view = moved ?? (zoom === null ? fitted : { ...fitted, zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(zoom))) })
     /** The map stays as it is, although it would fit the new place in another way. */
     const handlePress = (position: Position) => {
         setMoved(view)

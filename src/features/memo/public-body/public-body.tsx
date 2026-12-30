@@ -1,11 +1,19 @@
 import { ChevronRight, FileText, Lightbulb, Link2, Mic, Paperclip } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import type { FC, ReactNode } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { PublicNode } from '@entities/memo/publication/public-page.schema'
+import { MERMAID, readCodeLanguage } from '@entities/memo/body/code-language'
+import { createEmbedSource } from '@entities/memo/body/embed-source'
 import { getFrameStyle, type PictureAlign, readAlign, readWidth } from '@features/memo/attachment/picture-size'
 import { createBlockAttributes, createColumnStyle } from '@entities/memo/body/body-style'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
+import { CodeView } from '@features/memo/code/code-view'
+import { EmbedFrame } from '@features/memo/embed/embed-frame'
+import { readMapPlace } from '@features/memo/map/map-place'
+import { PlaceMap } from '@features/memo/map/place-map'
+import { MathView } from '@features/memo/math/math-view'
 import type { PublicHeading } from '@features/memo/public-body/list-headings'
 import { PublicInline } from '@features/memo/public-body/public-inline'
 import { readNumber, readPlainText, readText } from '@features/memo/public-body/read-attributes'
@@ -34,6 +42,8 @@ type PublicBodyProps = {
 }
 
 type BlockProps = Omit<PublicBodyProps, 'nodes'> & { node: PublicNode }
+
+const DiagramView = dynamic(() => import('@features/memo/code/diagram-view').then((module) => module.DiagramView))
 
 const HEADING_TAGS = ['h2', 'h3', 'h4', 'h5'] as const
 const ALIGN_CLASS: Record<PictureAlign, string> = { left: 'items-start', center: 'items-center', right: 'items-end' }
@@ -112,6 +122,43 @@ const Picture: FC<BlockProps> = ({ node, slug, labels }) => {
     )
 }
 
+/** A code in colors, or the diagram that it describes. */
+const PublicCode: FC<BlockProps> = ({ node }) => {
+    const code = readPlainText(node)
+    const language = readText(node, 'language')
+    const caption = readText(node, 'caption')
+
+    return (
+        <figure data-body-node='code'>
+            {readCodeLanguage(language) === MERMAID ? (
+                <DiagramView code={code} />
+            ) : (
+                <pre className={cn(node.attrs?.isWrapped === true && 'is-wrapped')}>
+                    <code>
+                        <CodeView code={code} language={language} />
+                    </code>
+                </pre>
+            )}
+            {caption === null ? null : <figcaption className={cn(CAPTION_CLASS, 'border-t border-border px-3 py-1.5')}>{caption}</figcaption>}
+        </figure>
+    )
+}
+
+const PublicEmbed: FC<BlockProps> = ({ node }) => {
+    const url = readText(node, 'url')
+    if (url === null || !isBodyLink(url)) return null
+    const source = createEmbedSource(url)
+    if (source === null) return <OutsideCard url={url}>{null}</OutsideCard>
+    return (
+        <div data-slot='embed-block' className='w-full border border-border'>
+            <EmbedFrame source={source} title={`${source.service}, ${formatLinkHost(url)}`} height={readNumber(node, 'height')} />
+            <a href={url} target='_blank' rel='noopener noreferrer nofollow' className='hidden px-3 py-1.5 text-xs wrap-anywhere print:block'>
+                {url}
+            </a>
+        </div>
+    )
+}
+
 const Block: FC<BlockProps> = (props) => {
     const { node, ...shared } = props
     const { slug, headings, labels, renderViews } = shared
@@ -187,11 +234,7 @@ const Block: FC<BlockProps> = (props) => {
             )
         }
         case 'codeBlock':
-            return (
-                <pre>
-                    <code>{readPlainText(node)}</code>
-                </pre>
-            )
+            return <PublicCode {...props} />
         case 'horizontalRule':
             return <hr />
         case 'table':
@@ -241,7 +284,15 @@ const Block: FC<BlockProps> = (props) => {
                 </section>
             )
         case 'blockMath':
-            return <p className='overflow-x-auto font-mono text-xs'>{readText(node, 'latex')}</p>
+            return (
+                <div className='overflow-x-auto px-3 py-2 text-center'>
+                    <MathView latex={readText(node, 'latex') ?? ''} isBlock />
+                </div>
+            )
+        case 'map': {
+            const place = readMapPlace(node.attrs ?? {})
+            return place === null ? null : <PlaceMap place={place} />
+        }
         case 'tableOfContents':
             return <PublicContents headings={headings} label={labels.contents} />
         case 'childPage':
@@ -274,8 +325,9 @@ const Block: FC<BlockProps> = (props) => {
                     {readText(node, 'name') ?? labels.file}
                 </Card>
             )
-        case 'bookmark':
         case 'embed':
+            return <PublicEmbed {...props} />
+        case 'bookmark':
             return url === null || !isBodyLink(url) ? null : <OutsideCard url={url}>{readText(node, 'title')}</OutsideCard>
         default:
             return null

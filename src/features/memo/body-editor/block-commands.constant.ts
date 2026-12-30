@@ -3,6 +3,7 @@ import type { EditorState } from '@tiptap/pm/state'
 import {
     CalendarDays,
     ChevronRight,
+    AppWindow,
     Code,
     Heading1,
     Heading2,
@@ -19,12 +20,16 @@ import {
     ListChecks,
     ListOrdered,
     type LucideIcon,
+    MapPin,
     Minus,
+    Pi,
     Quote,
     Repeat2,
+    SquareFunction,
     Table2,
     Type,
 } from 'lucide-react'
+import { insertUnfinished } from '@features/memo/body-editor/insert-unfinished'
 import { COLUMN_COUNTS, type ColumnCount, wrapInCallout, wrapInColumns, wrapInTabs } from '@features/memo/body-layout/wrap-block'
 import { toDateOnly } from '@shared/lib/date-only'
 
@@ -49,6 +54,10 @@ export type BlockCommandId =
     | 'divider'
     | 'date'
     | 'syncedBlock'
+    | 'blockMath'
+    | 'inlineMath'
+    | 'map'
+    | 'embed'
 
 export type BlockCommand = {
     id: BlockCommandId
@@ -220,6 +229,38 @@ export const BLOCK_COMMANDS: readonly BlockCommand[] = [
         mark: '',
         keywords: ['경로', 'breadcrumb', 'path', 'パンくず'],
         apply: (chain) => chain.insertContent({ type: 'breadcrumb' }),
+    },
+    {
+        id: 'blockMath',
+        group: 'insert',
+        Icon: SquareFunction,
+        mark: '',
+        keywords: ['수식', '공식', 'math', 'equation', 'latex', '数式'],
+        apply: (chain) => insertUnfinished(chain, 'blockMath', { latex: '' }),
+    },
+    {
+        id: 'inlineMath',
+        group: 'insert',
+        Icon: Pi,
+        mark: '$$x$$',
+        keywords: ['줄안수식', '수식줄안', 'inlinemath', 'inlineequation', '行内数式', '数式行内'],
+        apply: (chain) => insertUnfinished(chain, 'inlineMath', { latex: '' }),
+    },
+    {
+        id: 'embed',
+        group: 'insert',
+        Icon: AppWindow,
+        mark: '',
+        keywords: ['임베드', '유튜브', 'embed', 'youtube', 'vimeo', 'figma', 'spotify', 'codepen', '埋め込み'],
+        apply: (chain) => insertUnfinished(chain, 'embed', { url: null }),
+    },
+    {
+        id: 'map',
+        group: 'insert',
+        Icon: MapPin,
+        mark: '',
+        keywords: ['지도', '장소', 'map', 'place', '地図'],
+        apply: (chain) => insertUnfinished(chain, 'map', { latitude: null }),
     },
 ]
 

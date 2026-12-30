@@ -4,6 +4,7 @@ import { BodyCard } from '@features/memo/body-editor/body-card'
 import { BodyInline } from '@features/memo/body-editor/body-inline'
 import { addBodyViews } from '@features/memo/body-editor/body-views'
 import { BODY_CARD_NODES, BODY_INLINE_NODES } from '@features/memo/body-schema/body-nodes'
+import { CodeBlock } from '@features/memo/code/code-block'
 import { CalloutBlock } from '@features/memo/body-layout/callout-block'
 import { TabsBlock } from '@features/memo/body-layout/tabs-block'
 import { PageCard } from '@features/memo/embedded-database/page-card'
@@ -33,6 +34,7 @@ export const createViewedExtensions = (t: ReturnType<typeof useTranslations<'mem
                 !(EDITOR_EVENTS.includes(type) || type.startsWith('drag')),
         }),
         callout: ReactNodeViewRenderer(CalloutBlock, { stopEvent: isBesideContent }),
+        code: ReactNodeViewRenderer(CodeBlock, { stopEvent: isBesideContent }),
         tabs: ReactNodeViewRenderer(TabsBlock, { stopEvent: isBesideContent }),
         inline: ReactNodeViewRenderer(BodyInline),
         inlineNames: INLINE_NAMES,
