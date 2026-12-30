@@ -1,8 +1,6 @@
 import { BLOG_IMAGE_ERROR_CODE } from '@entities/blog-image/blog-image.schema'
 import { type ErrorMessageByCode, COMMON_ERROR_MESSAGE } from '@shared/api/api-error'
-import type { getImageFileIssue } from '@shared/lib/image-file'
-
-type ImageFileIssue = NonNullable<ReturnType<typeof getImageFileIssue>>
+import type { ImageFileIssue } from '@shared/lib/image-file'
 
 export const IMAGE_FILE_ISSUE_MESSAGE = {
     empty: '빈 파일은 업로드할 수 없습니다',

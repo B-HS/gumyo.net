@@ -48,9 +48,8 @@ const CONTENT_CLASS_NAME = cn(
     '[&_.ProseMirror-selectednode]:outline-1 [&_.ProseMirror-selectednode]:-outline-offset-1 [&_.ProseMirror-selectednode]:outline-ring',
 )
 
-const getRejectReason = (file: File, imageCount: number, { mimeTypes, maxBytes }: RichTextImageUpload, { maxImages = Infinity }: RichTextPolicy) => {
+const getRejectReason = (file: File, imageCount: number, { mimeTypes }: RichTextImageUpload, { maxImages = Infinity }: RichTextPolicy) => {
     if (!mimeTypes.includes(file.type)) return 'type'
-    if (file.size > maxBytes) return 'size'
     return imageCount >= maxImages ? 'count' : null
 }
 

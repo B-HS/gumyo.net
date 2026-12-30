@@ -35,7 +35,6 @@ const EMPTY_VALUES: PostFormValues = { title: '', body: EMPTY_RICH_TEXT_DOCUMENT
 const RATINGS = Array.from({ length: RATING_MAX - RATING_MIN + 1 }, (_, index) => RATING_MAX - index)
 const REJECT_MESSAGE = {
     type: IMAGE_FILE_ISSUE_MESSAGE.unsupportedType,
-    size: IMAGE_FILE_ISSUE_MESSAGE.tooLarge,
     count: 'validation.tooLarge',
 } as const satisfies Record<Parameters<RichTextImageUpload['onReject']>[0], string>
 
@@ -135,7 +134,6 @@ export const PostFormWidget: FC<PostFormWidgetProps> = ({ isUploadEnabled, ...pr
                         imageUpload: isUploadEnabled
                             ? {
                                   mimeTypes: UPLOAD_RULE.mimeTypes,
-                                  maxBytes: UPLOAD_RULE.maxBytes,
                                   isUploading: uploadingCount > 0,
                                   upload: handleImageUpload,
                                   onReject: (reason) => toast.error(t(REJECT_MESSAGE[reason]), { id: reason }),

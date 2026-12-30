@@ -33,7 +33,8 @@ import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
 import { getSaveErrorKey } from '@shared/iidx-rank/lib/get-save-error-key'
 import { getUploadErrorKey } from '@shared/iidx-rank/lib/get-upload-error-key'
 import { getCurrentKstTime } from '@shared/lib/date'
-import { getImageFileIssue } from '@shared/lib/image-file'
+import { fitImageFile } from '@shared/lib/fit-image-file'
+import type { ImageFileIssue } from '@shared/lib/image-file'
 import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { SettingsRow } from '@shared/ui/settings-row'
@@ -55,7 +56,7 @@ const AVATAR_ISSUE_KEY = {
     empty: 'common.emptyFile',
     unsupportedType: 'settings.avatarTypeError',
     tooLarge: 'settings.avatarSizeError',
-} as const satisfies Record<NonNullable<ReturnType<typeof getImageFileIssue>>, string>
+} as const satisfies Record<ImageFileIssue, string>
 const DESCRIPTION_CLASS_NAME = 'border-b border-border px-3.5 py-2.5 text-2xs leading-4 text-muted-foreground'
 const SECTION_CLASS_NAME = 'last:border-b'
 const SECTION_CONTENT_CLASS_NAME = '*:last:border-b-0'
@@ -97,15 +98,15 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
         hasSaved: Boolean(savedTime),
     })
 
-    const handleAvatarSelect = async (file: File) => {
-        const issue = getImageFileIssue(file, AVATAR_RULE)
-        if (issue) {
-            toast.error(t(AVATAR_ISSUE_KEY[issue], AVATAR_LIMIT))
-            return
-        }
-
+    const handleAvatarSelect = async (chosen: File) => {
         setIsUploading(true)
         try {
+            const { file, issue } = await fitImageFile(chosen, AVATAR_RULE)
+            if (issue !== null) {
+                toast.error(t(AVATAR_ISSUE_KEY[issue], AVATAR_LIMIT))
+                return
+            }
+
             const uploaded = await uploadImage(file, 'avatar', UploadResponseSchema)
             form.setValue('avatarKey', uploaded.id, { shouldDirty: true })
         } catch (error) {
