@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 export const WEEK_STARTS = ['sunday', 'monday'] as const
+export const SHORTCUT_SETS = ['notes', 'notion'] as const
 export const MEMO_SORT_FIELDS = ['editedAt', 'createdAt', 'title'] as const
 
 /** What the user has chosen for all memos. `client` belongs to the apps, which share it. */
@@ -13,6 +14,8 @@ export const memoSettingsSchema = z.object({
     continuesQuickNote: z.boolean().catch(false),
     /** Whether a checked item goes to the end of its list. */
     sortsCheckedItems: z.boolean().catch(false),
+    /** Whether a word after `#` becomes a tag when a space follows. */
+    detectsTags: z.boolean().catch(true),
     /** Whether what is shown outside the app leaves out what a memo is called. */
     hidesTitles: z.boolean().catch(false),
     /** Whether nobody can call the user with an `@`. */
@@ -21,10 +24,17 @@ export const memoSettingsSchema = z.object({
     showsCalendar: z.boolean().nullable().catch(null),
     /** The names of those that the user has chosen. */
     chosen: z.array(z.string()).readonly().catch([]),
-    client: z.looseObject({ groupsLists: z.boolean().optional().catch(undefined), showsResults: z.boolean().optional().catch(undefined) }).catch({}),
+    client: z
+        .looseObject({
+            groupsLists: z.boolean().optional().catch(undefined),
+            showsResults: z.boolean().optional().catch(undefined),
+            shortcuts: z.enum(SHORTCUT_SETS).optional().catch(undefined),
+        })
+        .catch({}),
 })
 
 export type MemoSettings = z.infer<typeof memoSettingsSchema>
+export type ShortcutSet = (typeof SHORTCUT_SETS)[number]
 export type WeekStart = (typeof WEEK_STARTS)[number]
 export type MemoSortField = (typeof MEMO_SORT_FIELDS)[number]
 
@@ -35,6 +45,7 @@ export const DEFAULT_MEMO_SETTINGS: MemoSettings = {
     timeZone: 'Asia/Seoul',
     continuesQuickNote: false,
     sortsCheckedItems: false,
+    detectsTags: true,
     hidesTitles: false,
     mutesMentions: false,
     showsCalendar: null,

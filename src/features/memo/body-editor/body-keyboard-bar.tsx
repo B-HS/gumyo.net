@@ -14,7 +14,7 @@ import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/inse
 import { findNeighbor, findSelectedUnit } from '@features/memo/body-editor/block-units'
 import { moveSelectedUnit, runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
 import { LinkPopover } from '@features/memo/body-editor/link-popover'
-import { TableMenu } from '@features/memo/body-editor/table-menu'
+import { TableMenu } from '@features/memo/table/table-menu'
 import { TextToolsMenu } from '@features/memo/body-editor/text-tools-menu'
 import { useBlockStyle } from '@features/memo/body-editor/use-block-style'
 import { StylePopover } from '@features/memo/body-style/style-popover'

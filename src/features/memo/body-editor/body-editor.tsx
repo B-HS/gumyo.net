@@ -14,15 +14,19 @@ import { createFoldExtension } from '@features/memo/body-editor/fold-extension'
 import { createViewedExtensions } from '@features/memo/body-editor/create-viewed-extensions'
 import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { MentionMenu } from '@features/memo/body-editor/mention-menu'
+import { AddressMenu } from '@features/memo/body-editor/address-menu'
+import { PageMenu } from '@features/memo/body-editor/page-menu'
 import { SlashMenu } from '@features/memo/body-editor/slash-menu'
 import { SyncedText } from '@features/memo/body-editor/synced-text'
 import { TagMenu } from '@features/memo/body-editor/tag-menu'
 import { useBodyEditor } from '@features/memo/body-editor/use-body-editor'
 import { CommentBubble } from '@features/memo/comment/comment-bubble'
 import { type MarkedThreads, showThreads, showThreadText } from '@features/memo/comment/thread-marks'
+import { DetectedMenu } from '@features/memo/detected/detected-menu'
 import { readTextCursor, showPeers } from '@features/memo/presence/peer-cursors'
 import type { ShownPeer } from '@features/memo/presence/use-peers'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
+import { TableGrips } from '@features/memo/table/table-grips'
 import { type SyncedPlace, SyncedPlaceContext } from '@features/memo/synced-block/synced-place'
 
 type BodyEditorProps = {
@@ -42,6 +46,10 @@ type BodyEditorProps = {
     onLinkRequest: () => void
     /** Asks for something to put into the text. It comes straight from a press or a key. */
     onInsertRequest: (kind: InsertKind) => void
+    /** Wants to put blocks into another memo. Missing where the hub cannot read the text. */
+    onMoveRequest?: (blockIds: readonly string[]) => void
+    /** Wants an event on a day that the text names. */
+    onEventRequest?: (day: string) => void
     /** Wants to say something about a part of the text. Missing for those who may not. */
     onCommentRequest?: (place: ThreadPlace) => void
     /** Who can be called with an `@`. */
@@ -69,6 +77,8 @@ export const BodyEditor: FC<BodyEditorProps> = ({
     onHoldChange,
     onLinkRequest,
     onInsertRequest,
+    onEventRequest,
+    onMoveRequest,
     onCommentRequest,
     people,
     marked,
@@ -78,6 +88,8 @@ export const BodyEditor: FC<BodyEditorProps> = ({
     const slashKeyRef = useRef<KeyHandler | null>(null)
     const tagKeyRef = useRef<KeyHandler | null>(null)
     const mentionKeyRef = useRef<KeyHandler | null>(null)
+    const pageKeyRef = useRef<KeyHandler | null>(null)
+    const addressKeyRef = useRef<KeyHandler | null>(null)
 
     const t = useTranslations('memo')
     const { presence } = useMemoStore()
@@ -91,7 +103,7 @@ export const BodyEditor: FC<BodyEditorProps> = ({
         className: 'min-h-24',
         isEditable,
         showsResults,
-        keyHandlerRefs: [slashKeyRef, tagKeyRef, mentionKeyRef],
+        keyHandlerRefs: [slashKeyRef, tagKeyRef, mentionKeyRef, pageKeyRef, addressKeyRef],
         onHoldChange,
         onFocus: () => onSyncedEditorChange(null),
         onLinkRequest,
@@ -169,10 +181,14 @@ export const BodyEditor: FC<BodyEditorProps> = ({
                     <EditorContent editor={editor} />
                     <SlashMenu editor={editor} keyHandlerRef={slashKeyRef} onInsertRequest={onInsertRequest} />
                     <TagMenu editor={editor} keyHandlerRef={tagKeyRef} />
-                    <MentionMenu editor={editor} people={people} keyHandlerRef={mentionKeyRef} />
+                    <MentionMenu editor={editor} pageId={pageId} people={people} keyHandlerRef={mentionKeyRef} />
+                    <PageMenu editor={editor} pageId={pageId} keyHandlerRef={pageKeyRef} />
+                    <AddressMenu editor={editor} keyHandlerRef={addressKeyRef} />
+                    <TableGrips editor={editor} />
+                    <DetectedMenu editor={editor} onEventRequest={onEventRequest} />
                     {onCommentRequest === undefined || isEditable ? null : <CommentBubble editor={editor} onRequest={onCommentRequest} />}
                 </div>
-                <BlockHandle editor={editor} frameRef={frameRef} onCommentRequest={onCommentRequest} />
+                <BlockHandle editor={editor} frameRef={frameRef} onCommentRequest={onCommentRequest} onMoveRequest={onMoveRequest} />
             </div>
         </SyncedPlaceContext>
     )

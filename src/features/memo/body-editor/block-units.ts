@@ -16,6 +16,9 @@ const FRAME_TYPES: readonly string[] = ['columnList', 'tabList', ...LIST_TYPES]
 const isItem = (node: Node) => ITEM_TYPES.includes(node.type.name)
 const isList = (node: Node) => LIST_TYPES.includes(node.type.name)
 
+/** Whether blocks stand below each other in there, as they do not in a table. */
+export const isBlockHolder = (node: Node) => CONTAINER_TYPES.includes(node.type.name) || isList(node)
+
 /** The first paragraph of an item is its text, and moves with the item. */
 const isUnit = (node: Node, parent: Node, index: number) => {
     if (isItem(node)) return isList(parent)
@@ -150,10 +153,11 @@ export const copyNode = (node: Node): Node => {
     return node.type.create({ ...node.attrs, ...('id' in node.attrs ? { id: crypto.randomUUID() } : {}) }, children, node.marks)
 }
 
-export const duplicateUnit = (tr: Transaction, from: number) => {
+/** The copy goes below the block unless it has a place. */
+export const duplicateUnit = (tr: Transaction, from: number, place?: number) => {
     const unit = getUnit(tr.doc, from)
     if (unit === null) return false
-    tr.insert(from + unit.node.nodeSize, copyNode(unit.node))
+    tr.insert(place ?? from + unit.node.nodeSize, copyNode(unit.node))
     return true
 }
 
