@@ -8,6 +8,7 @@ import { getPageHref } from '@entities/memo/page/page-href'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { HistoryRow } from '@features/memo/history-row/history-row'
 import { LineCounts } from '@features/memo/history-row/line-counts'
+import { ListEnd } from '@features/memo/list-end/list-end'
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
@@ -15,7 +16,6 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoHistory } from '@features/memo/version-commands/use-memo-history'
 import { useVersionName } from '@features/memo/version-commands/use-version-name'
-import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
 import { countDaysBetweenDateOnly } from '@shared/lib/date-only'
 import { createPageHref, HISTORY_NOW, type MemoListView } from '@shared/memo/lib/memo-route'
@@ -46,8 +46,10 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
     const today = useToday() ?? ''
     const getVersionName = useVersionName()
     const versionId = selected === '' || selected === HISTORY_NOW ? null : selected
-    const { entries, data, isError, isFetchingNextPage, hasNextPage, refetch, fetchNextPage } = useMemoHistory(page.id, versionId)
-    const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage && !isError, onLoadMore: () => void fetchNextPage() })
+    const { entries, data, isError, isFetchingNextPage, isFetchNextPageError, hasNextPage, refetch, fetchNextPage } = useMemoHistory(
+        page.id,
+        versionId,
+    )
 
     const memoHref = getPageHref(page, view)
     const createHref = (history: string) => createPageHref(page.id, view, history)
@@ -175,7 +177,12 @@ export const HistoryPane: FC<HistoryPaneProps> = ({ page, view, selected, onDial
                 />
             }>
             {renderContent()}
-            {hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-14 shrink-0' /> : null}
+            <ListEnd
+                hasNextPage={hasNextPage}
+                isFetchingNextPage={isFetchingNextPage}
+                isFetchNextPageError={isFetchNextPageError}
+                onLoadMore={fetchNextPage}
+            />
         </MemoPane>
     )
 }

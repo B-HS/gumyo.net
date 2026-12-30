@@ -196,6 +196,21 @@ describe('a change', () => {
         expect(getTitles(api.send.mock.calls.at(-1)?.[0] ?? [])).toEqual(['하나', '둘'])
     })
 
+    test('stays on the device while the hub does not let the account in', async () => {
+        const { api, store, begin, onRefused, waitFor } = setUp()
+        await begin()
+        api.send.mockImplementationOnce(async () => {
+            throw new ApiError('FORBIDDEN')
+        })
+        store.change({ type: 'page.update', pageId: 'plan', changes: { title: '남는 제목' } })
+
+        await waitFor(({ connection }) => connection === 'unavailable')
+        expect(store.getState()).toMatchObject({ waitingCount: 1 })
+        await waitFor(({ waitingCount }) => waitingCount === 0)
+        expect(getTitles(api.send.mock.calls.at(-1)?.[0] ?? [])).toEqual(['남는 제목'])
+        expect(onRefused).not.toHaveBeenCalled()
+    })
+
     test('is taken back when the hub refuses it', async () => {
         const { api, store, begin, onRefused, waitFor } = setUp()
         await begin()

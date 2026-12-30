@@ -11,7 +11,7 @@ const REASON_KEYS = {
     MEMO_PAGE_NOT_FOUND: 'pageGone',
     MEMO_SOURCE_NOT_FOUND: 'sourceGone',
     MEMO_WEBHOOK_NOT_FOUND: 'webhookGone',
-    MEMO_FORBIDDEN: 'noRights',
+    MEMO_NOT_ALLOWED: 'noRights',
     MEMO_VALUE_INVALID: 'valueWrong',
 } as const
 

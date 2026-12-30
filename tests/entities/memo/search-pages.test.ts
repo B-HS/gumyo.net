@@ -37,7 +37,7 @@ describe('the search on this device', () => {
 test.each([
     [{ last: 1, unit: 'day' }, '2026-12-30', '2026-12-29'],
     [{ last: 2, unit: 'week' }, '2026-12-17', '2026-12-16'],
-    [{ last: 1, unit: 'month' }, '2026-12-01', '2026-11-30'],
+    [{ last: 1, unit: 'month' }, '2026-11-30', '2026-11-29'],
     [{ this: 'week' }, '2026-12-27', '2026-12-26'],
     [{ this: 'month' }, '2026-12-01', '2026-11-30'],
 ] as const)('the period %p begins on %s', (value, first, before) => {

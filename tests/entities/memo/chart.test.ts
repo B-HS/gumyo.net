@@ -4,7 +4,7 @@ import { createChartScale, createLinePath, placeOnScale } from '@entities/memo/d
 import { chartSchema, type MemoChart, type MemoViewConfig } from '@entities/memo/database/database.schema'
 import type { MemoValueChanges } from '@entities/memo/database/value.schema'
 import { findGrouping, listViewRows } from '@entities/memo/database/view-rows'
-import type { MemoCalendar } from '@entities/memo/filter/filter'
+import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import { createMemoPage } from '@tests/support/create-memo-page'
 import { createMemoOption, createMemoProperty, createMemoSource, createMemoView } from '@tests/support/create-memo-source'
 
