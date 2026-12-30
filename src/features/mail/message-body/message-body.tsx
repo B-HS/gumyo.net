@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import type { ComponentProps, FC } from 'react'
 import { SandboxedHtml } from '@features/mail/message-body/sandboxed-html'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type MessageBodyProps = Omit<ComponentProps<typeof SandboxedHtml>, 'html'> & {
     htmlContent: string | null
@@ -15,9 +16,9 @@ export const MessageBody: FC<MessageBodyProps> = ({ htmlContent, textContent, ..
 
     if (htmlContent) {
         return (
-            <div data-mail-body className='overflow-x-auto overflow-y-hidden px-4 py-4'>
+            <ScrollFrame data-mail-body orientation='horizontal' viewportClassName='px-4 py-4'>
                 <SandboxedHtml html={htmlContent} {...props} />
-            </div>
+            </ScrollFrame>
         )
     }
 

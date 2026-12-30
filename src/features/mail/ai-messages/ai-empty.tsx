@@ -4,6 +4,7 @@ import { BotMessageSquare } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Empty } from '@sharpening/core/components/empty'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type AiEmptyProps = {
     hasContext: boolean
@@ -15,7 +16,7 @@ export const AiEmpty: FC<AiEmptyProps> = ({ hasContext, onSelectSuggestion }) =>
     const suggestions = [t('suggestions.summarize'), t('suggestions.draftReply'), t('suggestions.actionItems'), t('suggestions.keyQuestions')]
 
     return (
-        <div className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+        <ScrollFrame className='flex-1' contentClassName='flex flex-col'>
             <Empty
                 className='flex-1 bg-background'
                 icon={<BotMessageSquare aria-hidden='true' className='size-6' />}
@@ -36,6 +37,6 @@ export const AiEmpty: FC<AiEmptyProps> = ({ hasContext, onSelectSuggestion }) =>
                     ))}
                 </ul>
             )}
-        </div>
+        </ScrollFrame>
     )
 }

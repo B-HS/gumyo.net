@@ -23,6 +23,7 @@ import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import { Link } from '@shared/mail/i18n/navigation'
 import { endSession } from '@shared/mail/lib/end-session'
 import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const THEME_OPTIONS = ['light', 'dark', 'system'] as const
 
@@ -93,19 +94,21 @@ export const UserMenu: FC<UserMenuProps> = ({
                             <Users aria-hidden='true' />
                             {t('mail.switchAccount')}
                         </DropdownMenuSubTrigger>
-                        <DropdownMenuSubContent className='max-h-72 w-64 overflow-y-auto'>
-                            <DropdownMenuRadioGroup value={selectedAccountId?.toString()} onValueChange={handleAccountChange}>
-                                {accounts.map((account) => (
-                                    <DropdownMenuRadioItem key={account.id} value={account.id.toString()} title={account.email}>
-                                        <span className='min-w-0 truncate leading-normal'>{account.displayName ?? account.email}</span>
-                                    </DropdownMenuRadioItem>
-                                ))}
-                            </DropdownMenuRadioGroup>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem onSelect={onAddAccount}>
-                                <Plus aria-hidden='true' />
-                                {t('mail.addAccount')}
-                            </DropdownMenuItem>
+                        <DropdownMenuSubContent className='flex max-h-72 w-64 flex-col p-0'>
+                            <ScrollFrame contentClassName='p-1'>
+                                <DropdownMenuRadioGroup value={selectedAccountId?.toString()} onValueChange={handleAccountChange}>
+                                    {accounts.map((account) => (
+                                        <DropdownMenuRadioItem key={account.id} value={account.id.toString()} title={account.email}>
+                                            <span className='min-w-0 truncate leading-normal'>{account.displayName ?? account.email}</span>
+                                        </DropdownMenuRadioItem>
+                                    ))}
+                                </DropdownMenuRadioGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onSelect={onAddAccount}>
+                                    <Plus aria-hidden='true' />
+                                    {t('mail.addAccount')}
+                                </DropdownMenuItem>
+                            </ScrollFrame>
                         </DropdownMenuSubContent>
                     </DropdownMenuSub>
                 )}

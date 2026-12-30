@@ -15,6 +15,7 @@ import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { getMoveTargets } from '@features/mail/folder-label/folder-label'
 import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type MoveMenuProps = {
     folders: MailboxFolder[]
@@ -37,10 +38,12 @@ export const MoveMenu: FC<MoveMenuProps> = ({ folders, currentFolderId, onMove, 
                     <Folder aria-hidden='true' />
                 </BarIconButton>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='max-h-72 w-56 overflow-y-auto'>
-                <DropdownMenuLabel>{t('mail.moveToFolder')}</DropdownMenuLabel>
-                {targets.length === 0 ? <DropdownMenuItem disabled>{t('mail.noFolderTargets')}</DropdownMenuItem> : null}
-                <MoveMenuItems targets={targets} onMove={onMove} />
+            <DropdownMenuContent align='end' className='flex max-h-72 w-56 flex-col p-0'>
+                <ScrollFrame contentClassName='p-1'>
+                    <DropdownMenuLabel>{t('mail.moveToFolder')}</DropdownMenuLabel>
+                    {targets.length === 0 ? <DropdownMenuItem disabled>{t('mail.noFolderTargets')}</DropdownMenuItem> : null}
+                    <MoveMenuItems targets={targets} onMove={onMove} />
+                </ScrollFrame>
             </DropdownMenuContent>
         </DropdownMenu>
     )

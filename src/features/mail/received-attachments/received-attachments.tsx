@@ -156,7 +156,7 @@ export const ReceivedAttachments: FC<ReceivedAttachmentsProps> = ({ attachments,
                             </Button>
                         </DialogClose>
                     </DialogHeader>
-                    <div className='flex max-h-[70vh] items-center justify-center overflow-auto bg-sidebar'>
+                    <div className='flex max-h-[70vh] items-center justify-center overflow-hidden bg-sidebar'>
                         {previewUrl ? (
                             <img src={previewUrl} alt={previewFilename ?? ''} className='max-h-[70vh] max-w-full object-contain' />
                         ) : (

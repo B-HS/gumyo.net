@@ -7,6 +7,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@sharpening/core/compon
 import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type MessageMenuItemsProps = {
     onForward?: () => void
@@ -60,8 +61,10 @@ export const MessageMenuItems: FC<MessageMenuItemsProps> = ({
                         <Folder aria-hidden='true' />
                         {t('mail.moveToFolder')}
                     </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent className='max-h-72 overflow-y-auto'>
-                        <MoveMenuItems targets={moveTargets} onMove={onMove} />
+                    <DropdownMenuSubContent className='flex max-h-72 flex-col p-0'>
+                        <ScrollFrame contentClassName='p-1'>
+                            <MoveMenuItems targets={moveTargets} onMove={onMove} />
+                        </ScrollFrame>
                     </DropdownMenuSubContent>
                 </DropdownMenuSub>
             )}

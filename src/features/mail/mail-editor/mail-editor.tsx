@@ -8,6 +8,7 @@ import StarterKit from '@tiptap/starter-kit'
 import { useEffect, type FC } from 'react'
 import { EditorToolbar } from '@features/mail/mail-editor/editor-toolbar'
 import { ResizableImage } from '@features/mail/mail-editor/resizable-image'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type MailEditorProps = {
     defaultValue?: string
@@ -18,7 +19,7 @@ export type MailEditorProps = {
 }
 
 const IMAGE_MIME_PREFIX = 'image/'
-const EDITOR_CLASS_NAME = 'tiptap-editor prose prose-sm max-w-none flex-1 px-4 py-3 outline-none overflow-y-auto'
+const EDITOR_CLASS_NAME = 'tiptap-editor prose prose-sm max-w-none flex-1 px-4 py-3 outline-none'
 
 const isImage = ({ type }: Pick<File, 'type'>) => type.startsWith(IMAGE_MIME_PREFIX)
 
@@ -82,7 +83,9 @@ export const MailEditor: FC<MailEditorProps> = ({ defaultValue = '', replacement
     return (
         <div className='flex min-h-0 flex-1 flex-col'>
             {editor && <EditorToolbar editor={editor} onImageUpload={onImageUpload} />}
-            <EditorContent editor={editor} className='flex min-h-0 flex-1 [&_.tiptap]:flex-1 [&_.tiptap]:overflow-y-auto' />
+            <ScrollFrame className='flex-1' contentClassName='flex flex-col'>
+                <EditorContent editor={editor} className='flex min-w-0 grow [&_.tiptap]:min-w-0 [&_.tiptap]:flex-1' />
+            </ScrollFrame>
         </div>
     )
 }

@@ -9,6 +9,7 @@ import type { CreateMailboxAccountParams } from '@entities/mailbox/mailbox.type'
 import { AccountForm } from '@features/mail/account-form/account-form'
 import { DialogCloseButton } from '@features/mail/account-form/dialog-close-button'
 import { GmailOAuthButton } from '@features/mail/gmail-oauth-button/gmail-oauth-button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { GmailConnectCard } from '@widgets/mail/gmail-connect/gmail-connect-card.client'
 
 type AccountAddSectionProps = {
@@ -39,9 +40,9 @@ export const AccountAddSection: FC<AccountAddSectionProps> = ({ open, onOpenChan
                             <DialogTitle>{t('settings.addMailAccount')}</DialogTitle>
                             <DialogDescription>{t('settings.addAccountDesc')}</DialogDescription>
                         </DialogHeader>
-                        <div className='min-h-0 overflow-y-auto p-4'>
+                        <ScrollFrame contentClassName='p-4'>
                             <AccountForm id={formId} hasSubmitButton={false} onSubmit={onCreate} isSubmitting={isCreatePending} />
-                        </div>
+                        </ScrollFrame>
                         <DialogFooter>
                             <Button type='submit' size='sm' form={formId} disabled={isCreatePending}>
                                 {isCreatePending ? t('common.saving') : t('settings.addAccount')}
