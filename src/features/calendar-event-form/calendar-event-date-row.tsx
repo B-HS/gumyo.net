@@ -5,6 +5,7 @@ import { useController, type Control } from 'react-hook-form'
 import type { CalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.validate'
 import { DateInput } from '@shared/ui/date-input'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { TimeSelect, type TimeSelectProps } from '@shared/ui/time-select'
 
 export type CalendarEventDateRowProps = {
@@ -41,11 +42,9 @@ export const CalendarEventDateRow: FC<CalendarEventDateRowProps> = ({ control, s
         <FormField label={label} htmlFor={id} error={dateError ?? timeError}>
             <div ref={rowRef} className='flex min-w-0 flex-wrap items-center gap-1.5'>
                 <DateInput
-                    id={id}
+                    {...getFormControlProps({ id, error: dateError })}
                     ariaLabel={label}
                     value={date.field.value}
-                    aria-invalid={dateError ? true : undefined}
-                    aria-describedby={dateError ? `${id}-error` : undefined}
                     onChange={date.field.onChange}
                     className='min-w-0 flex-1 basis-34 md:basis-29'
                 />

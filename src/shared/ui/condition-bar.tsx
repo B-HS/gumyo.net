@@ -9,8 +9,8 @@ import { Typography } from '@sharpening/core/components/typography'
 import { cn } from '@sharpening/core/lib/cn'
 import { formatLabel } from '@sharpening/core/lib/labels'
 import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
+import { findNearControl } from '@shared/ui/find-near-control'
 import { LinkPending } from '@shared/ui/link-pending'
-import { listNearControls } from '@shared/ui/list-near-controls'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
 
 export type ConditionBarItem = { id: string; label: string; name: string; isMono?: boolean } & ({ removeHref: string } | { onRemove: () => void })
@@ -33,10 +33,7 @@ const REMOVE_CLASS_NAME = cn(
  * Without any condition left the bar is not drawn, so after the last one or the reset the caller moves the focus, for example to the list.
  */
 export const ConditionBar: FC<ConditionBarProps> = ({ labels, items, result, ...reset }) => {
-    const handoffRef = useFocusHandoff((leaving) => {
-        const nearControls = listNearControls(leaving, 'a, button')
-        return () => nearControls.find(({ isConnected }) => isConnected)
-    })
+    const handoffRef = useFocusHandoff(findNearControl('a, button'))
 
     if (items.length === 0) return null
 

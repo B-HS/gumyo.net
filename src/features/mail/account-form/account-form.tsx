@@ -12,6 +12,7 @@ import { NativeSelect } from '@sharpening/core/components/native-select'
 import type { MailboxAccount } from '@entities/mailbox/mailbox.schema'
 import type { CreateImapAccountParams } from '@entities/mailbox/mailbox.type'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import { SwitchField } from '@shared/ui/switch-field'
 
 const IMAP_PROVIDERS = ['imap', 'naver', 'daum'] as const
@@ -109,11 +110,6 @@ export const AccountForm: FC<AccountFormProps> = ({ onSubmit, account, isSubmitt
             smtpPort: Number(smtpPort),
         })
 
-    const getErrorProps = (name: 'email' | 'imapHost' | 'imapPort' | 'smtpHost' | 'smtpPort') => ({
-        'aria-invalid': errors[name] !== undefined,
-        'aria-describedby': errors[name] ? `${name}-error` : undefined,
-    })
-
     const getSubmitLabel = () => {
         if (isSubmitting) return t('common.saving')
         if (account) return t('settings.editAccount')
@@ -131,7 +127,12 @@ export const AccountForm: FC<AccountFormProps> = ({ onSubmit, account, isSubmitt
             </FormField>
 
             <FormField label={t('settings.accountId')} htmlFor='email' error={errors.email?.message}>
-                <Input {...register('email')} {...getErrorProps('email')} id='email' type='text' placeholder={t('settings.accountIdPlaceholder')} />
+                <Input
+                    {...register('email')}
+                    {...getFormControlProps({ id: 'email', error: errors.email })}
+                    type='text'
+                    placeholder={t('settings.accountIdPlaceholder')}
+                />
             </FormField>
 
             <FormField label={t('settings.username')} htmlFor='username'>
@@ -148,10 +149,15 @@ export const AccountForm: FC<AccountFormProps> = ({ onSubmit, account, isSubmitt
 
             <div className={HOST_PORT_GRID_CLASS}>
                 <FormField label={t('settings.imapHost')} htmlFor='imapHost' error={errors.imapHost?.message}>
-                    <Input {...register('imapHost')} {...getErrorProps('imapHost')} id='imapHost' />
+                    <Input {...register('imapHost')} {...getFormControlProps({ id: 'imapHost', error: errors.imapHost })} />
                 </FormField>
                 <FormField label={t('settings.imapPort')} htmlFor='imapPort' error={errors.imapPort?.message}>
-                    <Input {...register('imapPort')} {...getErrorProps('imapPort')} id='imapPort' inputMode='numeric' className='tabular-nums' />
+                    <Input
+                        {...register('imapPort')}
+                        {...getFormControlProps({ id: 'imapPort', error: errors.imapPort })}
+                        inputMode='numeric'
+                        className='tabular-nums'
+                    />
                 </FormField>
             </div>
             <Controller
@@ -164,10 +170,15 @@ export const AccountForm: FC<AccountFormProps> = ({ onSubmit, account, isSubmitt
 
             <div className={HOST_PORT_GRID_CLASS}>
                 <FormField label={t('settings.smtpHost')} htmlFor='smtpHost' error={errors.smtpHost?.message}>
-                    <Input {...register('smtpHost')} {...getErrorProps('smtpHost')} id='smtpHost' />
+                    <Input {...register('smtpHost')} {...getFormControlProps({ id: 'smtpHost', error: errors.smtpHost })} />
                 </FormField>
                 <FormField label={t('settings.smtpPort')} htmlFor='smtpPort' error={errors.smtpPort?.message}>
-                    <Input {...register('smtpPort')} {...getErrorProps('smtpPort')} id='smtpPort' inputMode='numeric' className='tabular-nums' />
+                    <Input
+                        {...register('smtpPort')}
+                        {...getFormControlProps({ id: 'smtpPort', error: errors.smtpPort })}
+                        inputMode='numeric'
+                        className='tabular-nums'
+                    />
                 </FormField>
             </div>
             <Controller

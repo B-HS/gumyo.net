@@ -6,6 +6,7 @@ import { userListQueryOptions } from '@entities/gumyo/user/user.query'
 import { OptionCombobox } from '@features/option-combobox/option-combobox'
 import { useDebounce } from '@shared/hooks/use-debounce'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 
 export type ApiLimitUserFieldProps = {
     id: string
@@ -47,7 +48,7 @@ export const ApiLimitUserField: FC<ApiLimitUserFieldProps> = ({ id, ref, value, 
         <FormField label='사용자' htmlFor={id} error={error}>
             <OptionCombobox
                 ref={ref}
-                id={id}
+                {...getFormControlProps({ id, error })}
                 label='사용자'
                 options={users.map((user) => ({ value: user.id, label: user.email, keywords: [search] }))}
                 value={value === '' ? null : value}
@@ -55,8 +56,6 @@ export const ApiLimitUserField: FC<ApiLimitUserFieldProps> = ({ id, ref, value, 
                 placeholder='사용자 고르기'
                 labels={{ ...LABELS, empty: getEmptyText() }}
                 isDisabled={disabled}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? `${id}-error` : undefined}
                 onChange={handleChange}
                 onQueryChange={(query) => setSearch(query.trim())}
             />
