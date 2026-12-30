@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ScrollText } from 'lucide-react'
 import Link from 'next/link'
 import type { FC } from 'react'
@@ -12,7 +11,7 @@ import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { useRowSelection } from '@features/gumyo/resource-table/use-row-selection'
 import { SeverityBadge } from '@features/gumyo/severity-badge/severity-badge'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { Timestamp } from '@shared/ui/timestamp'
 import { useFocusHandoff } from '@shared/ui/use-focus-handoff'
@@ -54,21 +53,12 @@ const findNextAction = (leaving: HTMLElement) => {
 }
 
 export const LogEventList: FC<LogEventListProps> = ({ query, canWrite, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...logEventListQueryOptions(toLogEventListQuery(query)),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(LOG_EVENT_LIST_PATH, query, { page }),
-    })
-    const rows = isPastEnd ? undefined : data?.data
+    const address = { pathname: LOG_EVENT_LIST_PATH, query }
+    const { footer, rows, table } = useConsoleList(logEventListQueryOptions(toLogEventListQuery(query)), address)
     const selection = useRowSelection(rows?.map(({ id }) => id.toString()) ?? [])
     const { resolve, reopen, isBusy } = useLogEventResolution()
     const actionRef = useFocusHandoff(findNextAction)
 
-    const address = { pathname: LOG_EVENT_LIST_PATH, query }
     const listSearch = createListSearch(query)
     const plainView = getPlainView(query)
     const unresolvedIds = (rows ?? [])
@@ -156,19 +146,16 @@ export const LogEventList: FC<LogEventListProps> = ({ query, canWrite, canListUs
                 ) : undefined
             }
             toolbar={<LogEventToolbar query={query} canListUsers={canListUsers} canOpenUsers={canOpenUsers} />}
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} note={RETENTION_NOTE} />}>
+            bottom={<ListFooter {...footer} note={RETENTION_NOTE} />}>
             <ResourceTable
+                {...table}
                 pathname={LOG_EVENT_LIST_PATH}
                 query={plainView === null ? query : {}}
                 label='로그 이벤트 목록'
                 columns={columns}
-                rows={rows}
                 getRowId={({ id }) => id.toString()}
                 getRowName={({ id, errorCode }) => `${errorCode} ${id}`}
                 empty={EMPTY_BY_VIEW[plainView ?? 'all']}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
                 selection={canWrite ? selection : undefined}
             />
         </ConsolePage>

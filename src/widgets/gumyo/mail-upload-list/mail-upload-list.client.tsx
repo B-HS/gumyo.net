@@ -1,6 +1,6 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Paperclip } from 'lucide-react'
 import { type FC, useState } from 'react'
 import type { z } from 'zod'
@@ -15,9 +15,9 @@ import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-i
 import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -52,19 +52,10 @@ export const MailUploadList: FC<MailUploadListProps> = ({ query, canDelete, canO
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
     const { contentRef, returnFocusToRow } = useRowFocusReturn()
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...mailUploadListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
     const { data: summary } = useQuery(mailUploadSummaryQueryOptions(query))
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(MAIL_UPLOAD_LIST_PATH, query, { page }),
-    })
-    const { mutateAsync: remove } = useDeleteMailUpload()
-
     const address = { pathname: MAIL_UPLOAD_LIST_PATH, query }
+    const { footer, table } = useConsoleList(mailUploadListQueryOptions(query), address)
+    const { mutateAsync: remove } = useDeleteMailUpload()
 
     const handleAskDelete = (upload: MailUpload) => {
         setDeleteTarget(upload)
@@ -136,27 +127,16 @@ export const MailUploadList: FC<MailUploadListProps> = ({ query, canDelete, canO
                         <ListToggleGroup {...address} label='올린 시각' param='olderThanDays' allLabel='전체' options={AGE_OPTIONS} />
                     </ListToolbar>
                 }
-                bottom={
-                    <ListFooter
-                        {...address}
-                        pagination={data?.pagination}
-                        hasFailed={isError}
-                        note={summary ? `합계 ${formatFileSize(summary.totalBytes)}` : undefined}
-                    />
-                }>
+                bottom={<ListFooter {...footer} note={summary ? `합계 ${formatFileSize(summary.totalBytes)}` : undefined} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='첨부 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={({ filename }) => filename}
                         defaultSort={DEFAULT_SORT}
                         empty={{ title: '올린 첨부가 없습니다', icon: <Paperclip /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                     />
                 </div>
             </ConsolePage>

@@ -3,7 +3,7 @@ import { formatLabel } from '@sharpening/core/lib/labels'
 import {
     type AdminSiteLink,
     FALLBACK_SITE_LINK_ICON,
-    SITE_LINK_INPUT_SCHEMA,
+    isSiteLinkHref,
     SITE_LINK_LIMIT,
     SITE_LINK_SECTIONS,
     siteLinkIconSchema,
@@ -84,7 +84,7 @@ const readLinkHrefError = (section: SiteLinkSection, href: string): SiteSettings
     if (!href) return 'linkHrefEmpty'
     if (countCharacters(href) > SITE_LINK_LIMIT.HREF_MAX) return 'linkHrefTooLong'
 
-    return SITE_LINK_INPUT_SCHEMA[section].shape.href.safeParse(href).success ? null : HREF_INVALID_CODE[section]
+    return isSiteLinkHref(section, href) ? null : HREF_INVALID_CODE[section]
 }
 
 const listActiveRows = <Row extends Pick<SiteLinkRow, 'isRemoved'>>(rows: readonly Row[]) => rows.filter(({ isRemoved }) => !isRemoved)

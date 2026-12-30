@@ -21,7 +21,7 @@ import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { useDebounce } from '@shared/hooks/use-debounce'
-import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
+import { useSaveShortcut } from '@shared/hooks/use-save-shortcut'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
@@ -49,7 +49,6 @@ type ResumeCreateProps = {
 type ContentSource = { type: ResumeType } | { resumeId: number }
 
 const RESUME_PATH = '/manage/resume'
-const SAVE_KEY = 's'
 const COPY_LIST_LIMIT = 50
 const SEARCH_DELAY_MS = 300
 const FIRST_TYPE = RESUME_TYPES[0]
@@ -157,15 +156,7 @@ export const ResumeCreate: FC<ResumeCreateProps> = ({ listHref, isSiteOwner }) =
         hasSaved: false,
     })
 
-    useKeyboardShortcut([
-        {
-            key: SAVE_KEY,
-            hasModifier: true,
-            isAllowedInEditable: true,
-            isIgnoredInOverlay: true,
-            onTrigger: () => formRef.current?.requestSubmit(),
-        },
-    ])
+    useSaveShortcut(() => formRef.current?.requestSubmit())
 
     return (
         <EditorLayout

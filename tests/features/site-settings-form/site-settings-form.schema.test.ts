@@ -57,6 +57,7 @@ describe('siteSettingsFormSchema', () => {
         ['주소가 비면', { href: '' }, 'about.0.href: linkHrefEmpty'],
         ['주소가 길면', { href: `https://example.com/${'x'.repeat(500)}` }, 'about.0.href: linkHrefTooLong'],
         ['http 주소면', { href: 'http://example.com' }, 'about.0.href: aboutHrefInvalid'],
+        ['mailto: 뒤가 메일 주소가 아니면', { href: 'mailto:haneul' }, 'about.0.href: aboutHrefInvalid'],
     ])('링크는 %s 막는다', (_, row, error) => {
         expect(readErrors(withAbout(row))).toEqual([error])
     })

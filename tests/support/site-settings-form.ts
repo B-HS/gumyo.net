@@ -22,7 +22,7 @@ export const SITE_SETTINGS: AdminSiteSettings = {
 }
 
 export const SITE_SETTINGS_LABELS: SiteSettingsFormLabels = {
-    title: '사이트 설정',
+    title: '프로필과 링크',
     saveBar: {
         dirty: '저장 안 된 변경',
         saving: '저장 중',

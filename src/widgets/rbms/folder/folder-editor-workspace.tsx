@@ -20,7 +20,7 @@ import { FolderTableImportDialog } from '@features/rbms/folder/folder-table-impo
 import { formatFolderTime } from '@features/rbms/folder/format-folder-time'
 import { isApiError, isNotFoundError } from '@shared/api/api-error'
 import { LEAVE_TEXT } from '@shared/constants/leave-text'
-import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
+import { useSaveShortcut } from '@shared/hooks/use-save-shortcut'
 import type { Locale } from '@shared/i18n/locale'
 import { useRouter } from '@shared/i18n/navigation'
 import { FOLDERS_PATH } from '@shared/rbms/constants/route'
@@ -62,9 +62,7 @@ type FolderEditorWorkspaceProps = {
 type FolderEdit = { base: FolderBase; draft: FolderDraft }
 type EditorDialog = 'meta' | 'import' | 'delete'
 
-const SAVE_KEY = 's'
 const SAVE_KEY_SHORTCUTS = 'Meta+S Control+S'
-const CONFIRM_DIALOG_SELECTOR = '[role=alertdialog]'
 const DIALOG_SELECTOR = '[role=dialog]'
 const REMOVE_BUTTON_SELECTOR = '[data-action=remove]'
 
@@ -232,16 +230,11 @@ export const FolderEditorWorkspace: FC<FolderEditorWorkspaceProps> = ({ folder, 
         return true
     }
 
-    useKeyboardShortcut([
-        {
-            key: SAVE_KEY,
-            hasModifier: true,
-            isAllowedInEditable: true,
-            onTrigger: () => {
-                if (dialog === null && noteTarget === null && document.querySelector(CONFIRM_DIALOG_SELECTOR) === null) handleSave()
-            },
-        },
-    ])
+    const saveUnlessDialogOpen = () => {
+        if (dialog === null && noteTarget === null) handleSave()
+    }
+
+    useSaveShortcut(saveUnlessDialogOpen, { isIgnoredInOverlay: false })
 
     const addButton = (className: string) => (
         <Button type='button' variant='outline' size='sm' className={className} onClick={() => setIsSearchSheetOpen(true)}>

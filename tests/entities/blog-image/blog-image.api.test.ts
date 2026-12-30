@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { z } from 'zod'
 import { type sendToUploadServer, toUploadError, type UploadServerResult } from '@entities/upload/send-to-upload-server'
-import { getImageFileIssue } from '@shared/lib/image-file'
+import { getImageFileIssue, type ImageFileIssue } from '@shared/lib/image-file'
 import { setUpFakeHub, TIMESTAMP } from '@tests/support/fake-hub'
 
 const send = mock<typeof sendToUploadServer>()
@@ -122,7 +122,7 @@ describe('목록과 삭제', () => {
 })
 
 describe('파일 규칙', () => {
-    test.each([
+    test.each<[string, ImageFileIssue | null]>([
         ['image/jpeg', null],
         ['image/png', null],
         ['image/webp', null],

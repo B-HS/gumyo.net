@@ -11,6 +11,8 @@ type ImageMime = keyof typeof IMAGE_EXTENSION_BY_MIME
 /** `maxPixels` is checked only on the server, because the browser does not know the pixels before it opens the file. */
 export type ImageFileRule = { maxBytes: number; mimeTypes: readonly ImageMime[]; maxPixels?: number }
 
+export type ImageFileIssue = 'empty' | 'unsupportedType' | 'tooLarge'
+
 type ImageSignature = { mime: ImageMime; parts: readonly { offset: number; bytes: readonly number[] }[] }
 
 const toBytes = (text: string) => Array.from(text, (character) => character.charCodeAt(0))
@@ -35,7 +37,7 @@ export const detectImageMime = (bytes: Uint8Array) =>
     IMAGE_SIGNATURES.find(({ parts }) => parts.every((part) => part.bytes.every((byte, index) => bytes[part.offset + index] === byte)))?.mime ?? null
 
 /** Checks a chosen file before the upload. It only guides the visitor, so the server must check the size and the bytes again. */
-export const getImageFileIssue = ({ size, type }: Pick<File, 'size' | 'type'>, { maxBytes, mimeTypes }: ImageFileRule) => {
+export const getImageFileIssue = ({ size, type }: Pick<File, 'size' | 'type'>, { maxBytes, mimeTypes }: ImageFileRule): ImageFileIssue | null => {
     if (size <= 0) return 'empty'
     if (!mimeTypes.some((mime) => mime === type)) return 'unsupportedType'
     return size > maxBytes ? 'tooLarge' : null

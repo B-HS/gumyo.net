@@ -12,17 +12,15 @@ const EDITOR_LABEL = '본문'
 const UPLOADED_URL = 'https://cdn.example.com/photo.jpg'
 const YOUTUBE_URL = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 const LINK_URL = 'HTTPS://example.com'
-const MAX_BYTES = 100
 
 const { actions, link, youtube, imageAlt } = RICH_TEXT_TEST_LABELS
 
 const text = (value: string, marks?: RichTextDocument['marks']): RichTextDocument => ({ type: 'text', text: value, ...(marks && { marks }) })
 const createDocument = (...content: RichTextDocument[]): RichTextDocument => ({ type: 'doc', content })
-const createFile = (name = 'photo.jpg', type = 'image/jpeg', size = 1) => new File(['x'.repeat(size)], name, { type })
+const createFile = (name = 'photo.jpg', type = 'image/jpeg') => new File(['x'], name, { type })
 
 const createUpload = (options: Partial<RichTextImageUpload> = {}) => ({
     mimeTypes: ['image/jpeg', 'image/png'],
-    maxBytes: MAX_BYTES,
     isUploading: false,
     upload: mock<RichTextImageUpload['upload']>(async () => UPLOADED_URL),
     onReject: mock<RichTextImageUpload['onReject']>(),
@@ -264,14 +262,14 @@ describe('이미지', () => {
         expect(screen.queryByRole('textbox', { name: imageAlt.field })).toBeNull()
     })
 
-    test('형식, 크기, 수를 넘으면 올리지 않고 이유를 알린다', async () => {
+    test('형식이 다르거나 수를 넘으면 올리지 않고 이유를 알린다', async () => {
         const onReject = mock<RichTextImageUpload['onReject']>()
         const imageUpload = createUpload({ onReject })
         const images = Array.from({ length: 2 }, () => ({ type: 'image', attrs: { src: UPLOADED_URL } }))
         const { container } = await renderEditor({ imageUpload, policy: { ...WEB_POLICY, maxImages: 2 }, content: createDocument(...images) })
-        await pickFiles(container, [createFile('a.svg', 'image/svg+xml'), createFile('b.jpg', 'image/jpeg', MAX_BYTES + 1), createFile()])
+        await pickFiles(container, [createFile('a.svg', 'image/svg+xml'), createFile()])
 
-        expect(onReject.mock.calls).toEqual([['type'], ['size'], ['count']])
+        expect(onReject.mock.calls).toEqual([['type'], ['count']])
         expect(imageUpload.upload).not.toHaveBeenCalled()
     })
 

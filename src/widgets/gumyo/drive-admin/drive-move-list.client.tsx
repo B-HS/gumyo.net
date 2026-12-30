@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ArrowRight, ArrowRightLeft } from 'lucide-react'
 import type { FC } from 'react'
 import type { z } from 'zod'
@@ -16,8 +15,8 @@ import { type ListCondition, ListToolbar } from '@features/gumyo/list-toolbar/li
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { Timestamp } from '@shared/ui/timestamp'
 import { ConsolePage } from '@widgets/gumyo/console-page/console-page'
 import { DRIVE_MOVE_LIST_PATH, type driveMoveListSchema } from '@widgets/gumyo/drive-admin/drive-admin-query'
@@ -43,19 +42,10 @@ const getConditions = ({ action, from, to, assetId }: DriveMoveListProps['query'
 ]
 
 export const DriveMoveList: FC<DriveMoveListProps> = ({ query, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...driveMoveListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(DRIVE_MOVE_LIST_PATH, query, { page }),
-    })
-    const firstMove = isPlaceholderData ? undefined : data?.data[0]
-    const userCondition = useUserCondition({ userId: query.userId, canOpenUsers, firstEmail: firstMove?.userEmail })
-
     const address = { pathname: DRIVE_MOVE_LIST_PATH, query }
+    const { firstRow, footer, table } = useConsoleList(driveMoveListQueryOptions(query), address)
+    const firstMove = firstRow
+    const userCondition = useUserCondition({ userId: query.userId, canOpenUsers, firstEmail: firstMove?.userEmail })
 
     const columns: readonly ResourceTableColumn<DriveMove>[] = [
         { key: 'createdAt', label: '시각', isPriority: true, render: ({ createdAt }) => <Timestamp value={createdAt} /> },
@@ -112,18 +102,14 @@ export const DriveMoveList: FC<DriveMoveListProps> = ({ query, canListUsers, can
                     <ListDateRange {...address} label='기간' />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             <ResourceTable
-                {...address}
+                {...table}
                 label='이동 기록 목록'
                 columns={columns}
-                rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ id }) => id.toString()}
                 getRowName={({ originalName }) => originalName}
                 empty={{ title: '이동 기록이 없습니다', icon: <ArrowRightLeft /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
             />
         </ConsolePage>
     )

@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CalendarDays } from 'lucide-react'
 import Link from 'next/link'
 import type { FC } from 'react'
@@ -13,7 +12,7 @@ import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { EVENT_COLOR_LABEL, isEventColor } from '@shared/constants/event-color'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatCount } from '@shared/ui/format-count'
 import type { CalendarGroupListAddress } from '@widgets/gumyo/calendar-admin/calendar-list-query'
@@ -72,22 +71,13 @@ const COLUMNS: readonly ResourceTableColumn<AdminCalendarGroup>[] = [
 ]
 
 export const CalendarGroupList: FC<CalendarGroupListProps> = ({ query, canListUsers, canOpenUsers }) => {
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...adminCalendarGroupsQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(PATHNAME, query, { page }),
-    })
+    const address = { pathname: PATHNAME, query }
+    const { firstRow, footer, table } = useConsoleList(adminCalendarGroupsQueryOptions(query), address)
     const userCondition = useUserCondition({
         userId: query.userId,
         canOpenUsers,
-        firstEmail: isPlaceholderData ? undefined : data?.data[0]?.userEmail,
+        firstEmail: firstRow?.userEmail,
     })
-
-    const address = { pathname: PATHNAME, query }
 
     return (
         <ConsolePage
@@ -102,18 +92,14 @@ export const CalendarGroupList: FC<CalendarGroupListProps> = ({ query, canListUs
                     <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                 </ListToolbar>
             }
-            bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+            bottom={<ListFooter {...footer} />}>
             <ResourceTable
-                {...address}
+                {...table}
                 label='일정 그룹 목록'
                 columns={[createOwnerColumn(canOpenUsers), ...COLUMNS]}
-                rows={isPastEnd ? undefined : data?.data}
                 getRowId={({ id }) => id}
                 getRowName={({ name }) => name}
                 empty={{ title: '일정 그룹이 없습니다', icon: <CalendarDays /> }}
-                hasFailed={isError}
-                isRefreshing={isPlaceholderData}
-                onRetry={() => refetch()}
             />
         </ConsolePage>
     )

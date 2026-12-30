@@ -44,8 +44,8 @@ export type RichTextEditorLabels = {
 
 export type RichTextImageUpload = {
     mimeTypes: readonly string[]
-    maxBytes: number
     isUploading: boolean
+    /** Also checks the size, because a large photo may be made smaller first. Resolves to `null` after it told the user why there is no picture. */
     upload: (file: File) => Promise<string | null>
-    onReject: (reason: 'type' | 'size' | 'count') => void
+    onReject: (reason: 'type' | 'count') => void
 }

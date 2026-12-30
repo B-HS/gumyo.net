@@ -1,6 +1,5 @@
 'use client'
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { File } from 'lucide-react'
 import { type FC, useState } from 'react'
 import type { z } from 'zod'
@@ -21,9 +20,9 @@ import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-butto
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { ROOT_FOLDER_NAME } from '@shared/gumyo/constants/label'
-import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
+import { useConsoleList } from '@shared/gumyo/hooks/use-console-list'
 import { isDoneOrMissing } from '@shared/gumyo/lib/error-message'
-import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
+import { createListSearch } from '@shared/gumyo/lib/list-query'
 import { formatFileSize } from '@shared/lib/format-file-size'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -74,20 +73,11 @@ export const DriveAssetList: FC<DriveAssetListProps> = ({ query, canDelete, canL
     const [isDeleteOpen, setIsDeleteOpen] = useState(false)
 
     const { contentRef, returnFocusToRow } = useRowFocusReturn()
-    const { data, isError, isPlaceholderData, refetch } = useQuery({
-        ...adminDriveAssetListQueryOptions(query),
-        placeholderData: keepPreviousData,
-    })
-    const isPastEnd = useLastPage({
-        page: query.page,
-        totalPages: isPlaceholderData ? undefined : data?.pagination.totalPages,
-        getHref: (page) => createListHref(DRIVE_ASSET_LIST_PATH, query, { page }),
-    })
-    const firstAsset = isPlaceholderData ? undefined : data?.data[0]
+    const address = { pathname: DRIVE_ASSET_LIST_PATH, query }
+    const { firstRow, footer, table } = useConsoleList(adminDriveAssetListQueryOptions(query), address)
+    const firstAsset = firstRow
     const userCondition = useUserCondition({ userId: query.userId, canOpenUsers, firstEmail: firstAsset?.userEmail })
     const { mutateAsync: remove } = useDeleteAdminDriveAsset()
-
-    const address = { pathname: DRIVE_ASSET_LIST_PATH, query }
 
     const handleQuickView = (asset: AdminDriveAsset) => {
         setQuickViewAsset(asset)
@@ -210,20 +200,16 @@ export const DriveAssetList: FC<DriveAssetListProps> = ({ query, canDelete, canL
                         <UserFilter {...address} condition={userCondition} canListUsers={canListUsers} />
                     </ListToolbar>
                 }
-                bottom={<ListFooter {...address} pagination={data?.pagination} hasFailed={isError} />}>
+                bottom={<ListFooter {...footer} />}>
                 <div ref={contentRef} className='flex grow flex-col'>
                     <ResourceTable
-                        {...address}
+                        {...table}
                         label='파일 목록'
                         columns={columns}
-                        rows={isPastEnd ? undefined : data?.data}
                         getRowId={({ id }) => id.toString()}
                         getRowName={({ originalName }) => originalName}
                         defaultSort={DEFAULT_SORT}
                         empty={{ title: '파일이 없습니다', icon: <File /> }}
-                        hasFailed={isError}
-                        isRefreshing={isPlaceholderData}
-                        onRetry={() => refetch()}
                         onQuickView={handleQuickView}
                     />
                 </div>
