@@ -2,12 +2,12 @@
 
 import { type FC, useRef, useState } from 'react'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@sharpening/core/components/drawer'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import type { CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
 import { getOccurrenceAnchor } from '@features/calendar/calendar-context/occurrence-anchor'
 import { computeWeekRows } from '@features/calendar/month-grid/month-grid'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
-import { resolveGroupColor } from '@shared/constants/event-color'
 import { formatDateOnly } from '@shared/lib/date-only'
 import { ColorSwatch } from '@shared/ui/color-swatch'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -71,7 +71,7 @@ export const DayDrawer: FC = () => {
                                     <ListRow
                                         key={event.occurrenceId}
                                         title={event.title}
-                                        leading={<ColorSwatch className={resolveGroupColor(event.color ?? group?.color)} />}
+                                        leading={<ColorSwatch className={getEventColor(event, groups)} />}
                                         trailing={group?.name}
                                         isWrapped
                                         onClick={() => handleEventClick(event)}

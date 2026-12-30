@@ -16,9 +16,10 @@ import type { CalendarEventChanges, CalendarOccurrence } from '@entities/hub-cal
 import type { OccurrenceTarget, RecurrenceScope } from '@entities/hub-calendar/hub-calendar.validate'
 import { CalendarContext, type CalendarContextValue } from '@features/calendar/calendar-context/calendar-context'
 import type { CalendarOverlay, ScopeRequest } from '@features/calendar/calendar-context/calendar-overlay.type'
-import { addMonths, computeWeekRows, getMonthGridDates, getMonthGridRange } from '@features/calendar/month-grid/month-grid'
+import { computeWeekRows, getMonthGridDates, getMonthGridRange } from '@features/calendar/month-grid/month-grid'
 import { ApiError } from '@shared/api/api-error'
 import { useToday } from '@shared/hooks/use-today'
+import { getMonthStart } from '@shared/lib/date-only'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { useLeaveWhenSignedOut } from '@widgets/calendar/calendar-provider/use-leave-when-signed-out'
 
@@ -26,8 +27,6 @@ type CalendarProviderProps = PropsWithChildren<{ today: string }>
 type PendingScope = { request: ScopeRequest; settle: (isSaved: boolean) => void }
 
 const SESSION_QUERY_HASH = hashKey(QUERY_KEY.AUTH.SESSION)
-
-const getMonth = (date: string) => addMonths(date, 0)
 
 const isSaved = async (request: Promise<unknown>) => {
     try {
@@ -42,7 +41,7 @@ const isGroupOnly = (changes: CalendarEventChanges) => Object.keys(changes).ever
 
 export const CalendarProvider: FC<CalendarProviderProps> = ({ today: serverToday, children }) => {
     const gridRef = useRef<HTMLDivElement>(null)
-    const [month, setMonth] = useState(() => getMonth(serverToday))
+    const [month, setMonth] = useState(() => getMonthStart(serverToday))
     const [gridMonth, setGridMonth] = useState(month)
     const [selectedDate, setSelectedDate] = useState<string | null>(serverToday)
     const [chosenOccurrenceId, setChosenOccurrenceId] = useState<string | null>(null)
@@ -77,12 +76,12 @@ export const CalendarProvider: FC<CalendarProviderProps> = ({ today: serverToday
     }
 
     const showMonth = (offset: number) => {
-        moveToMonth(addMonths(month, offset))
+        moveToMonth(getMonthStart(month, offset))
         setSelectedDate(null)
     }
 
     const showDate = (date: string) => {
-        moveToMonth(getMonth(date))
+        moveToMonth(getMonthStart(date))
         setSelectedDate(date)
     }
 

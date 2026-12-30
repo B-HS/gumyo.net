@@ -6,6 +6,7 @@ import { ExternalLink, Repeat } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { type FC, type SubmitEvent, useEffect, useId, useRef, useState } from 'react'
 import { useForm, useFormState, useWatch } from 'react-hook-form'
+import { DEFAULT_EVENT_TIMES } from '@entities/hub-calendar/event-default-time.constant'
 import { deleteEvent } from '@entities/hub-calendar/hub-calendar.api'
 import { calendarGroupsQueryOptions, getCalendarErrorMessage, useUpdateEvent } from '@entities/hub-calendar/hub-calendar.query'
 import { type CalendarEvent, toCalendarEventChanges, toCalendarEventFormValues } from '@entities/hub-calendar/hub-calendar.type'
@@ -15,11 +16,11 @@ import {
     type EVENT_STATUSES,
     isSameFieldValue,
 } from '@entities/hub-calendar/hub-calendar.validate'
+import { formatRecurrence } from '@entities/hub-calendar/recurrence-text'
 import { CalendarEventFields } from '@features/calendar-event-form/calendar-event-fields'
 import { EditorLayout, type EditorLayoutProps } from '@features/gumyo/editor-detail/editor-layout'
 import { EditorSection } from '@features/gumyo/editor-detail/editor-section'
 import { EVENT_FIELD_LABEL } from '@features/gumyo/event-label/event-field-label.constant'
-import { formatRecurrence } from '@features/gumyo/event-label/recurrence-text'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { StatusBadge, type StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
@@ -41,7 +42,6 @@ import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 export type EventFormProps = { event: CalendarEvent; back: NonNullable<EditorLayoutProps['back']>; calendarOrigin: string }
 
 const SAVE_KEY = 's'
-const DEFAULT_TIMES = { startTime: '09:00', endTime: '10:00' }
 const NO_VALUE = '없음'
 const LINK_SECTION_TITLE = '바로 가기'
 
@@ -66,7 +66,7 @@ const EVENT_STATUS = {
 
 const toOpenedValues = (event: CalendarEvent): CalendarEventFormValues => ({
     ...toCalendarEventFormValues(event),
-    ...(event.isAllDay ? DEFAULT_TIMES : {}),
+    ...(event.isAllDay ? DEFAULT_EVENT_TIMES : {}),
 })
 
 const createProperties = (event: CalendarEvent): FactListItem[] => [

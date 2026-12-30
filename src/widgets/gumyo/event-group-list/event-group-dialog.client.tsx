@@ -4,9 +4,9 @@ import { type FC, useRef } from 'react'
 import { useCreateGroup, useUpdateGroup } from '@entities/hub-calendar/hub-calendar.query'
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import type { CalendarGroupFormValues } from '@entities/hub-calendar/hub-calendar.validate'
-import type { EventColor } from '@shared/constants/event-color'
+import { CalendarGroupForm } from '@features/calendar-group-form/calendar-group-form'
+import { EVENT_COLOR_LABEL, type EventColor } from '@shared/constants/event-color'
 import { SubmitDialog } from '@shared/ui/submit-dialog'
-import { EventGroupForm } from '@widgets/gumyo/event-group-list/event-group-form.client'
 
 type EventGroupDialogProps = {
     /** Group to change. Without it the dialog adds one. */
@@ -16,6 +16,7 @@ type EventGroupDialogProps = {
 }
 
 const DEFAULT_COLOR: EventColor = 'bg-blue-500'
+const FIELD_LABELS = { name: '이름', color: '색', colors: EVENT_COLOR_LABEL }
 
 /** Asks for the name and the color of a group. A changed group sends only what differs, so a color outside the nine choices stays. */
 export const EventGroupDialog: FC<EventGroupDialogProps> = ({ group, open, onOpenChange }) => {
@@ -46,7 +47,10 @@ export const EventGroupDialog: FC<EventGroupDialogProps> = ({ group, open, onOpe
             initialFocusRef={initialFocusRef}
             onOpenChange={onOpenChange}>
             {({ isPending, submit }) => (
-                <EventGroupForm
+                <CalendarGroupForm
+                    labels={FIELD_LABELS}
+                    cancelLabel='취소'
+                    busyLabel='저장하는 중'
                     defaultValues={{ name: group?.name ?? '', color: group?.color ?? DEFAULT_COLOR }}
                     submitLabel={group ? '저장' : '추가'}
                     isPending={isPending}

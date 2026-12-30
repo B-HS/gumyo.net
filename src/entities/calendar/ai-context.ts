@@ -1,7 +1,7 @@
 import type { AiChatMessage } from '@entities/ai/ai.type'
-import { formatRecurrence } from '@entities/calendar/recurrence-text'
 import type { CalendarEvent, CalendarEventListItem, CalendarGroup, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
-import { addDaysToDateOnly, countDaysBetweenDateOnly, DATE_ONLY_FORMAT } from '@shared/lib/date-only'
+import { formatRecurrence } from '@entities/hub-calendar/recurrence-text'
+import { addDaysToDateOnly, countDaysBetweenDateOnly, getMonthStart } from '@shared/lib/date-only'
 
 export type CalendarAiMessage = { id: string; role: 'user' | 'assistant'; content: string }
 
@@ -41,11 +41,6 @@ const STATUS_TEXT: Record<NonNullable<CalendarEvent['status']>, string> = {
     confirmed: '확정',
     tentative: '미정',
     cancelled: '취소됨',
-}
-
-const getMonthStart = (date: string, monthOffset: number) => {
-    const [year, month] = date.split('-').map(Number)
-    return new Date(Date.UTC(year, month - 1 + monthOffset, 1)).toISOString().slice(0, DATE_ONLY_FORMAT.length)
 }
 
 /** Tells which stored events to read, and the shorter period in which recurring events are read day by day. */

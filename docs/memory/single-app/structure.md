@@ -177,6 +177,9 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/category/category{,.schema,.action}.ts` | 글 카테고리 |
 | `src/entities/drive/drive.*.ts` | 파일 보관함의 파일과 폴더 |
 | `src/entities/hub-calendar/hub-calendar.{api,query,type,validate}.ts` | 일정, 그룹, 구독 |
+| `src/entities/hub-calendar/recurrence-text.ts` | 반복 규칙을 한국어 문장으로 바꾸기 |
+| `src/entities/hub-calendar/get-event-color.ts` | 일정의 색. 일정에 없으면 그룹의 색 |
+| `src/entities/hub-calendar/event-default-time.constant.ts` | 종일이 아닌 일정의 처음 시각 |
 | `src/entities/japanese-resume/japanese-resume-content.schema.ts` | 履歴書와 職務経歴書의 칸, 빈 내용, 저장된 문서를 읽는 규칙 |
 | `src/entities/japanese-resume/japanese-resume.{schema,api,query}.ts` | 履歴書와 職務経歴書의 목록, 상세, 만들기, 고치기, 삭제 |
 | `src/entities/japanese-resume/own-resume.schema.ts` | 내 이력서 기록(웹 이력서 포함)의 종류, 주소, 오류 코드, 응답 규격 |

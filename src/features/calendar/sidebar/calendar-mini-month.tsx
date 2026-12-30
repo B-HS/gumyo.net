@@ -4,8 +4,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { useCalendar } from '@features/calendar/calendar-context/calendar-context'
-import { addMonths, getMonthGridDates } from '@features/calendar/month-grid/month-grid'
+import { getMonthGridDates } from '@features/calendar/month-grid/month-grid'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
+import { getMonthStart } from '@shared/lib/date-only'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 
 const { grid } = CALENDAR_MESSAGES
@@ -35,7 +36,7 @@ export const CalendarMiniMonth: FC = () => {
                     </span>
                 ))}
                 {getMonthGridDates(monthDate).map((date) => {
-                    const isInMonth = addMonths(date, 0) === addMonths(monthDate, 0)
+                    const isInMonth = getMonthStart(date) === getMonthStart(monthDate)
                     return (
                         <span
                             key={date}
