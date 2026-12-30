@@ -15,6 +15,8 @@ import { readTransferredFiles } from '@features/memo/attachment/dropped-files'
 import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
 import { useButtons } from '@features/memo/automation/buttons-context'
 import { readButtonAt, readButtonBlock, RunningButtons, showRunning } from '@features/memo/automation/running-buttons'
+import { MathInput } from '@features/memo/math/math-input'
+import { CodeColors } from '@features/memo/code/code-colors'
 import { createBodyOwner } from '@features/memo/body-editor/body-owner'
 import { BlockIds } from '@features/memo/body-editor/block-ids'
 import { BlockSelection } from '@features/memo/body-editor/block-selection'
@@ -123,6 +125,8 @@ export const useBodyEditor = ({
         PastedAddresses,
         MarkdownPaste,
         DetectedParts,
+        MathInput,
+        CodeColors,
         PeerCursors,
         RunningButtons,
         CalculationExtension,

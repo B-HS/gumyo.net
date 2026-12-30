@@ -32,7 +32,8 @@ export const PastedAddresses = Extension.create({
                 apply: (transaction, address) => {
                     const next: PastedAddress | null | undefined = transaction.getMeta(addressKey)
                     if (next !== undefined) return next
-                    return address === null || transaction.docChanged || transaction.selection.from !== address.to ? null : address
+                    const isOwnChange = transaction.docChanged && transaction.getMeta('appendedTransaction') === undefined
+                    return address === null || isOwnChange || transaction.selection.from !== address.to ? null : address
                 },
             },
             props: {

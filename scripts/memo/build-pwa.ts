@@ -14,10 +14,12 @@ const PUBLIC_FILES = ['/icons/icon-192.png', '/icons/icon-512.png', '/icons/appl
 const ASCII = Array.from({ length: 95 }, (_, index) => String.fromCharCode(index + 32)).join('')
 /** Stands only in the editor, which is a chunk of `import()`. */
 const EDITOR_MARK = 'memo-folded-headings'
+/** Stands only in the file that draws diagrams, which has more than two megabytes. */
+const DIAGRAM_MARK = 'Load mermaid once'
 const VERSION_LENGTH = 16
 
 const sources = await Promise.all(SOURCE_FILES.map((file) => Bun.file(join(ROUTE_DIR, file)).text()))
-const files = await collectAssets({ nextDir: NEXT_DIR, sources, text: `${JSON.stringify(MEMO_CATALOGS)}${ASCII}` })
+const files = await collectAssets({ nextDir: NEXT_DIR, sources, text: `${JSON.stringify(MEMO_CATALOGS)}${ASCII}`, leftOutMark: DIAGRAM_MARK })
 
 const codes = await Promise.all(files.filter((file) => file.endsWith('.js')).map((file) => Bun.file(join(NEXT_DIR, file)).text()))
 if (!codes.some((code) => code.includes(EDITOR_MARK))) throw new Error('목록에 메모 편집기의 코드가 없다')

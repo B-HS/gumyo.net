@@ -12,7 +12,7 @@ import { FormField } from '@shared/ui/form-field'
 /** A place that may still miss where it is. */
 export type PlaceDraft = Omit<MemoPlace, keyof Position> & { position: Position | null }
 
-type PlaceFieldsProps = { draft: PlaceDraft; onChange: (draft: PlaceDraft) => void }
+type PlaceFieldsProps = { draft: PlaceDraft; hasAddress?: boolean; onChange: (draft: PlaceDraft) => void }
 
 const NAME_MAX_LENGTH = 200
 const ADDRESS_MAX_LENGTH = 500
@@ -27,7 +27,7 @@ export const readPlaceDraft = ({ name, address, position }: PlaceDraft): MemoPla
     position === null ? null : { name: name.trim() || address.trim() || writePosition(position), address: address.trim(), ...position }
 
 /** What a place is called and where it is. The user presses the map, or pastes the address of a map that they have found it on. */
-export const PlaceFields: FC<PlaceFieldsProps> = ({ draft, onChange }) => {
+export const PlaceFields: FC<PlaceFieldsProps> = ({ draft, hasAddress = true, onChange }) => {
     const { position } = draft
     /** A place that was written starts the map anew, so that it shows it. */
     const [writtenCount, setWrittenCount] = useState(0)
@@ -60,14 +60,16 @@ export const PlaceFields: FC<PlaceFieldsProps> = ({ draft, onChange }) => {
                     onChange={({ target }) => onChange({ ...draft, name: target.value })}
                 />
             </FormField>
-            <FormField label={t('address')} htmlFor={`${id}-address`}>
-                <Input
-                    id={`${id}-address`}
-                    value={draft.address}
-                    maxLength={ADDRESS_MAX_LENGTH}
-                    onChange={({ target }) => onChange({ ...draft, address: target.value })}
-                />
-            </FormField>
+            {hasAddress ? (
+                <FormField label={t('address')} htmlFor={`${id}-address`}>
+                    <Input
+                        id={`${id}-address`}
+                        value={draft.address}
+                        maxLength={ADDRESS_MAX_LENGTH}
+                        onChange={({ target }) => onChange({ ...draft, address: target.value })}
+                    />
+                </FormField>
+            ) : null}
             <FormField label={t('position')} htmlFor={`${id}-position`} hint={t('positionHint')} error={isWrong ? t('positionWrong') : undefined}>
                 <Input
                     id={`${id}-position`}

@@ -143,7 +143,8 @@
             "image": "사진",
             "tableOfContents": "목차",
             "unsupported": "아직 보여 주지 못하는 내용입니다",
-            "video": "영상"
+            "video": "영상",
+            "map": "지도"
         },
         "blockDuplicate": "복제",
         "blockGroupInsert": "넣기",
@@ -182,7 +183,11 @@
             "tabs": "탭",
             "tableOfContents": "목차",
             "breadcrumb": "경로",
-            "childPage": "하위 메모"
+            "childPage": "하위 메모",
+            "blockMath": "수식",
+            "inlineMath": "줄 안 수식",
+            "embed": "임베드",
+            "map": "지도"
         },
         "blockStyle": "글 모양",
         "blockUnsupported": "아직 보여 주지 못하는 내용입니다",
@@ -2143,7 +2148,10 @@
             "approach": "가까이 보기",
             "noPlaceTitle": "장소 속성이 없습니다",
             "noPlaceDescription": "속성에 장소를 더하면 행이 지도에 보입니다.",
-            "without": "장소가 없는 행 {count}개는 지도에 없습니다."
+            "without": "장소가 없는 행 {count}개는 지도에 없습니다.",
+            "choosePlace": "장소 고르기",
+            "edit": "장소 바꾸기",
+            "openNamed": "{name}, 지도에서 열기"
         },
         "feed": {
             "open": "이어서 읽기",
@@ -2334,7 +2342,13 @@
             },
             "copy": "모양 복사",
             "paste": "모양 붙이기",
-            "clear": "꾸밈 지우기"
+            "clear": "꾸밈 지우기",
+            "direction": "쓰는 방향",
+            "directions": {
+                "none": "자동",
+                "ltr": "왼쪽에서 오른쪽",
+                "rtl": "오른쪽에서 왼쪽"
+            }
         },
         "tool": {
             "open": "글 정리",
@@ -2391,7 +2405,8 @@
             "link": "주소 그대로",
             "named": "제목으로 바꾸기",
             "bookmark": "북마크",
-            "memo": "메모 이름으로 바꾸기"
+            "memo": "메모 이름으로 바꾸기",
+            "embed": "화면으로 넣기"
         },
         "find": {
             "open": "메모 안에서 찾기",
@@ -2436,6 +2451,36 @@
         "tableGrip": {
             "row": "행 손잡이",
             "column": "열 손잡이"
+        },
+        "math": {
+            "title": "수식 고치기",
+            "latex": "LaTeX",
+            "empty": "수식 쓰기",
+            "edit": "수식 고치기: {latex}",
+            "hint": "Enter 로 마치고, Shift+Enter 로 줄을 바꿉니다.",
+            "done": "마치기"
+        },
+        "code": {
+            "language": "코드의 언어",
+            "plain": "글",
+            "wrap": "긴 줄 바꾸기",
+            "copy": "코드 복사",
+            "copied": "코드를 복사했습니다.",
+            "show": "코드 보기",
+            "hide": "코드 가리기",
+            "diagram": "다이어그램",
+            "diagramFailed": "그리지 못했습니다. 코드를 확인하세요."
+        },
+        "embed": {
+            "address": "넣을 화면의 주소",
+            "insert": "넣기",
+            "hint": "{services}의 주소를 넣을 수 있습니다.",
+            "refused": "이 주소는 메모 안에 펼칠 수 없습니다. 본문에 붙여 넣어 북마크로 둘 수 있습니다.",
+            "remove": "넣은 화면 지우기",
+            "resize": "높이 바꾸기",
+            "menu": "{name} 메뉴",
+            "originalSize": "원래 높이로",
+            "toBookmark": "북마크로 바꾸기"
         }
     }
 }

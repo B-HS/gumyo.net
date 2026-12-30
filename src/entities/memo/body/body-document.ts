@@ -1,7 +1,7 @@
 import * as Y from 'yjs'
 
 /** The version of `contract/memo/schema.json` of the hub that the editor knows. A body of a later one is only read, because the editor would drop what it does not know. */
-export const BODY_SCHEMA_VERSION = 2
+export const BODY_SCHEMA_VERSION = 3
 
 /** The fragment of the document that holds the body. */
 export const BODY_FIELD = 'body'
