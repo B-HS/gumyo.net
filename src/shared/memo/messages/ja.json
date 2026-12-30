@@ -2616,6 +2616,16 @@
             "sw": "左下",
             "w": "左"
         },
+        "pdfEdit": "ページを整理",
+        "pdfPages": "PDFのページ",
+        "pdfPage": "{page}ページ",
+        "pdfPageCount": "{count}ページ",
+        "pdfDraw": "{name}に描く",
+        "pdfTurn": "{name}を右に回転",
+        "pdfInsert": "{name}の後に空白ページを追加",
+        "pdfRemove": "{name}を削除",
+        "pdfFailed": "PDFを開けませんでした。接続を確認してもう一度お試しください。",
+        "pdfLocked": "このPDFは変更できません。パスワードで保護されているか、ファイルを取得できませんでした。",
         "math": {
             "title": "数式を編集",
             "latex": "LaTeX",

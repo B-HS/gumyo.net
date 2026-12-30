@@ -1,7 +1,8 @@
 'use client'
 
-import { ChevronsDownUp, ChevronsUpDown, Download, Ellipsis, Paperclip, PencilLine, Trash2 } from 'lucide-react'
+import { ChevronsDownUp, ChevronsUpDown, Download, Ellipsis, Files, Paperclip, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import dynamic from 'next/dynamic'
 import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import type { AttachmentBlockProps } from '@features/memo/attachment/attachment-block.type'
@@ -14,12 +15,18 @@ import { formatFileSize } from '@shared/lib/format-file-size'
 import { FILE_NAME_MAX_LENGTH } from '@shared/memo/constants/site'
 import { ActionMenu } from '@shared/ui/action-menu'
 
+const PdfEditor = dynamic(() => import('@features/memo/pdf/pdf-editor').then((module) => module.PdfEditor))
+
+const PdfView = dynamic(() => import('@features/memo/pdf/pdf-view').then((module) => module.PdfView))
+
 const PREVIEW = 'preview'
+const PDF_TYPE = 'application/pdf'
 const PRESS_CLASS =
     'flex min-w-0 flex-1 items-center gap-2 px-3 py-1.5 text-start hover:bg-muted/60 focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-ring'
 
 /** A file in the text. A PDF opens in a new tab or right here, and any other file is saved. */
 export const FileBlock: FC<AttachmentBlockProps> = ({ fileId, attributes, editor, updateAttributes, deleteNode }) => {
+    const [isEditing, setIsEditing] = useState(false)
     const [isRenaming, setIsRenaming] = useState(false)
 
     const t = useTranslations('memo')
@@ -27,7 +34,7 @@ export const FileBlock: FC<AttachmentBlockProps> = ({ fileId, attributes, editor
     const { download, rename } = useFileActions()
     const file = useMemoFile(fileId, hasBeenSeen)
 
-    const isPdf = file.info?.kind === 'pdf'
+    const isPdf = file.info?.kind === 'pdf' || file.info?.mimeType === PDF_TYPE
     const name = (typeof attributes.name === 'string' && attributes.name) || file.info?.name || t('blockCard.file')
     const isOpen = isPdf && attributes.view === PREVIEW && file.url !== null
     const size = file.info?.sizeBytes ?? null
@@ -41,6 +48,7 @@ export const FileBlock: FC<AttachmentBlockProps> = ({ fileId, attributes, editor
                       icon: isOpen ? <ChevronsDownUp /> : <ChevronsUpDown />,
                       onSelect: () => updateAttributes({ view: isOpen ? null : PREVIEW }),
                   },
+                  ...(file.url === null ? [] : [{ key: 'pages', label: t('pdfEdit'), icon: <Files />, onSelect: () => setIsEditing(true) }]),
               ]
             : []),
         ...(editor.isEditable ? [{ key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => setIsRenaming(true) }] : []),
@@ -81,10 +89,18 @@ export const FileBlock: FC<AttachmentBlockProps> = ({ fileId, attributes, editor
                     items={items}
                 />
             </div>
-            {isOpen && file.url !== null ? (
-                <iframe src={file.url} title={name} className='h-120 w-full border border-border bg-card print:hidden' />
-            ) : null}
+            {isOpen && file.url !== null ? <PdfView key={fileId} fileId={fileId} name={name} /> : null}
             <FileNote fileId={fileId} file={file} />
+            {isEditing ? (
+                <PdfEditor
+                    editor={editor}
+                    fileId={fileId}
+                    name={file.info?.name ?? name}
+                    kind={file.info?.kind}
+                    onChange={(next) => updateAttributes({ fileId: next })}
+                    onOpenChange={setIsEditing}
+                />
+            ) : null}
             {isRenaming ? (
                 <NameDialog
                     open

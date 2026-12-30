@@ -6,8 +6,8 @@ type CollectOptions = {
     sources: readonly string[]
     /** The characters for which the fonts are kept. */
     text: string
-    /** Stands in a script that is too large to keep. What asks for it has to do without it when there is no connection. */
-    leftOutMark?: string
+    /** Each stands in a script that is too large to keep. What asks for it has to do without it when there is no connection. */
+    leftOutMarks?: readonly string[]
 }
 
 const STATIC_REFERENCE = /static\/(?:chunks|media|css)\/[\w.~/-]+\.(?:js|css|woff2|wasm|png|svg|json)/g
@@ -43,7 +43,7 @@ const listScriptReferences = (code: string) => [...code.matchAll(STATIC_REFERENC
  * Lists the static files that a site needs without a connection. It follows the paths written inside the code and the CSS, because Turbopack
  * leaves the chunks of `import()` out of the manifests of a page. Fonts split by `unicode-range` are kept only when `text` uses them.
  */
-export const collectAssets = async ({ nextDir, sources, text, leftOutMark }: CollectOptions) => {
+export const collectAssets = async ({ nextDir, sources, text, leftOutMarks = [] }: CollectOptions) => {
     const codePoints = [...new Set(text)].map((character) => character.codePointAt(0) ?? 0)
     const found = new Set(sources.flatMap(listScriptReferences))
 
@@ -53,7 +53,7 @@ export const collectAssets = async ({ nextDir, sources, text, leftOutMark }: Col
 
         if (file.endsWith('.js')) {
             const code = await source.text()
-            if (leftOutMark !== undefined && code.includes(leftOutMark)) found.delete(file)
+            if (leftOutMarks.some((mark) => code.includes(mark))) found.delete(file)
             else listScriptReferences(code).forEach((reference) => found.add(reference))
         }
         if (file.endsWith('.css')) listCssReferences(file, await source.text(), codePoints).forEach((reference) => found.add(reference))

@@ -2616,6 +2616,16 @@
             "sw": "Bottom left",
             "w": "Left"
         },
+        "pdfEdit": "Edit pages",
+        "pdfPages": "Pages of the PDF",
+        "pdfPage": "Page {page}",
+        "pdfPageCount": "{count, plural, one {# page} other {# pages}}",
+        "pdfDraw": "Draw on {name}",
+        "pdfTurn": "Rotate {name} right",
+        "pdfInsert": "Add an empty page after {name}",
+        "pdfRemove": "Delete {name}",
+        "pdfFailed": "The PDF could not be opened. Check your connection and try again.",
+        "pdfLocked": "This PDF cannot be changed. It is protected by a password, or it could not be loaded.",
         "math": {
             "title": "Edit equation",
             "latex": "LaTeX",
