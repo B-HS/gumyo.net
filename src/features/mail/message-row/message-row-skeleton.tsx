@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Skeleton } from '@sharpening/core/components/skeleton'
 import { cn } from '@sharpening/core/lib/cn'
+import { LoadingRegion } from '@shared/ui/loading-region'
 
 const DEFAULT_SKELETON_ROW_COUNT = 5
 
@@ -14,7 +15,7 @@ export const MessageRowSkeleton: FC<MessageRowSkeletonProps> = ({ count = DEFAUL
     const t = useTranslations('common')
 
     return (
-        <div role='status' aria-label={t('loading')} className={cn('flex flex-col bg-card', className)}>
+        <LoadingRegion label={t('loading')} className={cn('flex flex-col bg-card', className)}>
             {Array.from({ length: count }, (_, index) => (
                 <div key={index} aria-hidden='true' className='flex gap-3 border-b border-border py-2.5 ps-3 pe-3 last:border-b-0'>
                     <div className='flex h-5 w-4 shrink-0 items-center justify-center'>
@@ -34,6 +35,6 @@ export const MessageRowSkeleton: FC<MessageRowSkeletonProps> = ({ count = DEFAUL
                     </div>
                 </div>
             ))}
-        </div>
+        </LoadingRegion>
     )
 }

@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Skeleton } from '@sharpening/core/components/skeleton'
+import { LoadingRegion } from '@shared/ui/loading-region'
 
 type AiSkeletonProps = {
     hasModelBar?: boolean
@@ -10,7 +11,7 @@ export const AiSkeleton: FC<AiSkeletonProps> = ({ hasModelBar = true }) => {
     const t = useTranslations('common')
 
     return (
-        <div role='status' aria-label={t('loading')} className='flex min-h-0 flex-1 flex-col'>
+        <LoadingRegion label={t('loading')} className='flex min-h-0 flex-1 flex-col'>
             {hasModelBar && (
                 <div aria-hidden='true' className='flex h-9 shrink-0 items-stretch border-b border-border bg-background'>
                     <div className='flex min-w-0 flex-1 items-center ps-3'>
@@ -32,6 +33,6 @@ export const AiSkeleton: FC<AiSkeletonProps> = ({ hasModelBar = true }) => {
                     <Skeleton className='h-8 w-20' />
                 </div>
             </div>
-        </div>
+        </LoadingRegion>
     )
 }
