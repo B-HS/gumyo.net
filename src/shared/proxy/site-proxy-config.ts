@@ -45,7 +45,6 @@ const SIGNED_FILE_HOST = 'https://*.r2.cloudflarestorage.com'
 const MAIL_MEDIA_SOURCES = ['data:', 'blob:', 'https:', 'http:']
 const STORAGE_FILE_HOSTS = [...PUBLIC_FILE_HOSTS.map((host) => `https://${host}`), SIGNED_FILE_HOST]
 const STORAGE_AVATAR_HOSTS = ['https://avatars.githubusercontent.com', 'https://lh3.googleusercontent.com']
-const SPOTIFY_ALBUM_IMAGE_HOST = 'https://i.scdn.co'
 const GUMYO_CONSOLE_PATH = /^\/(?:admin|manage)(?:\/|$)/
 /** A model that the user runs on the same computer answers questions about the memos. */
 const LOCAL_MODEL_HOSTS = ['http://localhost:*', 'http://127.0.0.1:*']
@@ -91,7 +90,7 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
             'Content-Security-Policy': createContentSecurityPolicy({
                 script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],
                 style: [INLINE],
-                img: ['data:', 'blob:', getHubOrigin(), ...STORAGE_FILE_HOSTS, ...STORAGE_AVATAR_HOSTS, SPOTIFY_ALBUM_IMAGE_HOST],
+                img: ['data:', 'blob:', getHubOrigin(), ...STORAGE_FILE_HOSTS, ...STORAGE_AVATAR_HOSTS],
                 connect: [getHubOrigin()],
                 font: [],
                 frame: getDriveDownloadSources(),

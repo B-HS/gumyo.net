@@ -40,13 +40,9 @@ const EXPIRED_CODEX = {
     statusDetail: 'refresh token expired',
     displayName: 'codex',
 }
-const COUNTS = Object.fromEntries(
-    ['apiTokens', 'weatherKeys', 'spotifyKeys', 'widgetTokens', 'spotifyAccounts', 'events', 'calendarGroups', 'folders', 'assets', 'resumes'].map(
-        (name) => [name, 0],
-    ),
-)
+const COUNTS = Object.fromEntries(['apiTokens', 'events', 'calendarGroups', 'folders', 'assets', 'resumes'].map((name) => [name, 0]))
 const createOverview = (isConfigured: boolean) => ({
-    services: { ai: { isConfigured }, spotify: { isConfigured }, googleMail: { isConfigured } },
+    services: { ai: { isConfigured }, googleMail: { isConfigured } },
     ai: [],
     mail: [],
     drive: { used: 0, total: 0 },

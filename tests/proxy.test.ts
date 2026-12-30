@@ -682,7 +682,7 @@ describe('머리글', () => {
             return [headers.get('cache-control'), headers.get('x-robots-tag')]
         }
 
-        ;['/admin', '/admin/login', '/admin/users?page=2', '/manage', '/manage/keys'].forEach((path) => {
+        ;['/admin', '/admin/login', '/admin/users?page=2', '/manage', '/manage/api-tokens'].forEach((path) => {
             expect(readHeaders('gumyo.net', path)).toEqual(['private, no-store', 'noindex, nofollow'])
         })
         ;['/', '/policy', '/administrator', '/x/admin'].forEach((path) => expect(readHeaders('gumyo.net', path)).toEqual([null, null]))

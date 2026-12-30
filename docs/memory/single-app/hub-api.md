@@ -37,7 +37,7 @@
 | --- | --- |
 | admin | 모두 |
 | editor | dashboard, post, comment, taxonomy, image, site, message |
-| operator | dashboard, log, device-key, metrics, weather |
+| operator | dashboard, log, device-key, metrics |
 
 목록:
 
@@ -56,11 +56,11 @@
 개인정보와 캐시:
 
 - 로그인 쿠키가 있는 요청, 쿠키를 주는 응답, 관리 경로의 응답은 `private, no-store` 다. 그림과 ICS 처럼 스스로 값을 정한 응답은 그대로다.
-- 날씨 호출 기록의 `userEmail` 과 `ip`, 요청 기록의 `userEmail` 과 `userAgent`, 팔로우 목록의 두 이메일은 요청한 사람에게 `user:get` 이 있을 때만 채운다. 없으면 `null` 이다.
+- 요청 기록의 `userEmail` 과 `userAgent`, 팔로우 목록의 두 이메일은 요청한 사람에게 `user:get` 이 있을 때만 채운다. 없으면 `null` 이다.
 
 출처:
 
-- 쿠키 세션과 권한으로 여는 관리 기능은 `https://gumyo.net` 과 `CONSOLE_URL` 에 적은 시험 주소에서 온 브라우저 요청만 받는다. `/api/admin/*`, `/api/<도메인>/admin/*`, `/api/auth/admin/*`, 세션으로 여는 `/api/metrics/*`, `/api/logs` 의 조회와 해결과 기기 키, 날씨 키의 한도 변경이 여기에 든다. 읽기와 쓰기에 같은 규칙을 적용한다.
+- 쿠키 세션과 권한으로 여는 관리 기능은 `https://gumyo.net` 과 `CONSOLE_URL` 에 적은 시험 주소에서 온 브라우저 요청만 받는다. `/api/admin/*`, `/api/<도메인>/admin/*`, `/api/auth/admin/*`, 세션으로 여는 `/api/metrics/*`, `/api/logs` 의 조회와 해결과 기기 키가 여기에 든다. 읽기와 쓰기에 같은 규칙을 적용한다.
 - 다른 사이트가 직접 부르는 관리 기능에는 그 사이트의 출처를 더한다. `https://blog.gumyo.net` 은 `/api/blog/admin/*`, `/api/blog/images`, 글과 카테고리와 태그와 로그의 쓰기를 부를 수 있다. `https://resume.gumyo.net` 은 `PATCH /api/resume/web` 을 부를 수 있다. `/api/blog/admin/users` 는 사용자를 다루므로 blog 에서도 받지 않는다.
 - 블로그의 공개 경로를 읽는 요청은 출처를 보고 거절하지 않는다. blog 와 `gumyo.net` 이 아닌 출처에는 로그인한 편집자에게도 방문자용 응답을 준다. 초안, 숨긴 글, 남의 비밀 댓글이 빠지고 본인의 비밀 댓글은 보인다. 신뢰하는 다른 사이트에서 댓글을 쓸 때도 편집자는 방문자와 같은 규칙을 따른다.
 - 쿠키가 붙은 쓰기 요청에 `Origin` 이 있으면 신뢰하는 출처인지 확인한다. 앱의 서버가 보내는 요청에는 `Origin` 이 없으므로 그대로 받는다. `/api/auth/*` 는 다르다. 쿠키로 쓰는 요청에 `Origin` 이 없으면 거절하므로 앱의 서버가 이 경로에 쓸 때는 `Origin` 을 넣는다.
@@ -104,13 +104,13 @@
 
 ### 로그인과 연결 뒤 돌아가기
 
-- 주소: `POST /api/auth/sign-in/social` 과 `/api/auth/*` 의 쓰기, `GET /api/auth/error`, `GET /api/mail/accounts/connect/google`, `GET /api/mail/accounts/connect/google/callback`, `GET /api/spotify/accounts/connect`, `GET /api/spotify/accounts/connect/callback`
+- 주소: `POST /api/auth/sign-in/social` 과 `/api/auth/*` 의 쓰기, `GET /api/auth/error`, `GET /api/mail/accounts/connect/google`, `GET /api/mail/accounts/connect/google/callback`
 - 입력: `callbackURL` 과 `errorCallbackURL` 에 `https://gumyo.net/...` 절대 주소를 받는다
-- 출력: 돌아갈 주소가 없으면 `gumyo.net` 의 화면으로 보낸다. 허용하지 않는 주소는 로그인에서는 거절하고, 연결에서는 없는 것으로 본다. 로그인은 `/manage`, 로그인 실패는 `/manage/login?error=`, 메일 연결은 `/manage/mail/accounts`, Spotify 연결은 `/manage/connections/spotify` 다. 연결의 결과는 주소에 `success=true` 나 `error=` 로 붙는다
+- 출력: 돌아갈 주소가 없으면 `gumyo.net` 의 화면으로 보낸다. 허용하지 않는 주소는 로그인에서는 거절하고, 연결에서는 없는 것으로 본다. 로그인은 `/manage`, 로그인 실패는 `/manage/login?error=`, 메일 연결은 `/manage/mail/accounts` 다. 연결의 결과는 주소에 `success=true` 나 `error=` 로 붙는다
 - 화면 주소의 앞부분은 환경변수 `CONSOLE_URL` 로 받는다. 비우면 모든 주소가 전과 같고, 로그인이 끊긴 연결도 401 그대로다.
 - 연결을 시작하거나 마칠 때 로그인이 끊겨 있으면 JSON 대신 `/manage/login` 으로 보낸다. 돌아갈 곳이 `/admin` 이나 `/manage` 자신 또는 그 아래일 때만 `next` 가 있다. 돌아갈 곳이 다른 사이트면 그 주소에 `error=UNAUTHORIZED` 를 붙여 보낸다.
-- 관리 화면으로 돌아가는 주소에는 `email` 과 `spotifyUserId` 가 없다. 다른 사이트로 돌아갈 때는 있다. 외부 앱이 연결한 이메일을 알림에 쓴다.
-- 취소하면 `error=oauth_denied` 다. 메일은 `MAIL_OAUTH_STATE_INVALID`, `MAIL_OAUTH_EXCHANGE_FAILED`, `MAIL_OAUTH_ACCOUNT_TAKEN` 과 `MAIL_ACCOUNT_LIMIT_EXCEEDED` 같은 hub 의 코드, Spotify 는 `SPOTIFY_OAUTH_STATE_INVALID`, `SPOTIFY_OAUTH_EXCHANGE_FAILED`, `SPOTIFY_OAUTH_ACCOUNT_TAKEN`, `unknown` 도 온다.
+- 관리 화면으로 돌아가는 주소에는 `email` 이 없다. 다른 사이트로 돌아갈 때는 있다. 외부 앱이 연결한 이메일을 알림에 쓴다.
+- 취소하면 `error=oauth_denied` 다. 메일은 `MAIL_OAUTH_STATE_INVALID`, `MAIL_OAUTH_EXCHANGE_FAILED`, `MAIL_OAUTH_ACCOUNT_TAKEN` 과 `MAIL_ACCOUNT_LIMIT_EXCEEDED` 같은 hub 의 코드도 온다.
 - OAuth 제공자에 등록한 콜백 주소는 hub 에 그대로 남으므로 바꾸지 않는다.
 
 ### 검증 오류의 위치
@@ -126,29 +126,27 @@
 
 - 주소: 한도가 있는 모든 경로의 429 응답. 먼저 필요한 곳은 `GET /api/blog/posts?keyword=`, `POST /api/blog/comments`, `PATCH /api/blog/comments/{id}`, `POST /api/ai/completions/stream` 이다
 - 권한: 각 경로의 권한 그대로
-- 출력: 429 에 `Retry-After`(초)를 붙인다. 브라우저가 `Retry-After` 와 `x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-reset` 을 읽을 수 있게 CORS 의 공개 머리글에 넣는다. 본문은 그대로다. 최근 24시간을 세는 날씨 키, 기기 키, metrics 토큰의 429 에는 `Retry-After` 가 없다. 풀리는 시각이 정해져 있지 않다
+- 출력: 429 에 `Retry-After`(초)를 붙인다. 브라우저가 `Retry-After` 와 `x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-reset` 을 읽을 수 있게 CORS 의 공개 머리글에 넣는다. 본문은 그대로다. 최근 24시간을 세는 기기 키, metrics 토큰의 429 에는 `Retry-After` 가 없다. 풀리는 시각이 정해져 있지 않다
 - 댓글의 분당 한도와 하루 한도를 모두 넘기면 더 오래 기다리는 쪽의 머리글을 준다.
 
-### 토큰과 키 발급
+### 토큰 발급
 
-- 주소: `POST /api/auth/token`, `POST /api/weather/keys`, `POST /api/spotify/keys`, `POST /api/spotify/widget-tokens`
+- 주소: `POST /api/auth/token`
 - 권한: 로그인한 본인
-- 입력: 앞의 세 경로에 `expiresInDays`(1~365, 선택)를 더한다
-- 출력: `token` 또는 `key` 옆에 `id`, `name`, `createdAt` 을 더한다. 앞의 세 경로는 `expiresAt`, 날씨 키는 `dailyLimit`, 위젯 토큰은 `urls: { image, widget, data }` 도 준다
-- `expiresInDays` 가 없으면 원래의 기본값을 쓴다. API 토큰은 90일, 나머지는 만료 없음이다.
+- 입력: `expiresInDays`(1~365, 선택)를 더한다
+- 출력: `token` 옆에 `id`, `name`, `expiresAt`, `createdAt` 을 더한다
+- `expiresInDays` 가 없으면 기본값인 90일을 쓴다.
 - API 토큰은 `permissions`(이름의 배열)도 받는다. 보내지 않으면 전처럼 R-BMS 의 관리 주소만 연다. 역할에 없는 권한을 보내면 400 이고 `fields` 의 `path` 가 `permissions[0]` 이다. 응답과 목록에 `last4` 와 `permissions` 가 있다.
 - 고를 수 있는 권한은 `GET /api/auth/token/permissions` 가 준다. `{ permissions: [{ name, reach, resource, action, endpoints }], open, perMinute }` 이고 `perMinute` 가 null 이면 한도가 없다.
-- 위젯 토큰에는 만료일 열이 없다. 만료 대신 켜기와 끄기로 관리한다.
 - 원문은 이 응답에서만 준다. 응답을 캐시하지 않는다.
-- 종류마다 사용자당 20개까지 만든다. 넘으면 400 `CREDENTIAL_LIMIT_EXCEEDED` 다. 만료된 것도 폐기할 때까지 센다.
+- 사용자당 20개까지 만든다. 넘으면 400 `CREDENTIAL_LIMIT_EXCEEDED` 다. 만료된 것도 폐기할 때까지 센다.
 
-### 내 토큰과 키의 폐기
+### 내 토큰의 폐기
 
-- 주소: `DELETE /api/auth/token/{id}`, `GET /api/auth/token`, `DELETE /api/weather/keys/{id}`, `PATCH /api/weather/keys/{id}/limit`, `DELETE /api/spotify/keys/{id}`, `DELETE /api/spotify/widget-tokens/{id}`, `PATCH /api/spotify/widget-tokens/{id}/active`
-- 권한: 로그인한 본인. 날씨 키의 한도 변경은 `weather:write` (admin, operator)
+- 주소: `DELETE /api/auth/token/{id}`, `GET /api/auth/token`
+- 권한: 로그인한 본인.
 - 출력: 토큰 목록에 `expiresAt` 을 더한다. 토큰 폐기는 `{ deleted: true }`. 나머지 응답은 그대로이고, 대상이 없거나 본인 것이 아니면 404 다
 - 토큰 원문으로 폐기하는 `DELETE /api/auth/token` 은 남긴다.
-- 날씨 키와 Spotify 키의 404 는 `NOT_FOUND` 로, 위젯 토큰은 `SPOTIFY_WIDGET_TOKEN_NOT_FOUND` 로 답한다.
 
 ## 현황, 사용자, 로그
 
@@ -156,7 +154,7 @@
 
 - 주소: `GET /api/me/overview`
 - 권한: 로그인한 본인
-- 출력: `{ services: { ai, spotify, googleMail }, ai: [{ id, provider, status, statusDetail }], mail: [{ id, email, isActive, lastSyncAt, lastSyncStatus }], drive: { used, total }, counts: { apiTokens, weatherKeys, spotifyKeys, widgetTokens, spotifyAccounts, events, calendarGroups, folders, assets, resumes }, expiring: [{ kind, id, name, expiresAt }] }`. `services` 의 값은 `{ isConfigured }` 다. `expiring` 의 `kind` 는 `apiToken`, `weatherKey`, `spotifyKey` 다
+- 출력: `{ services: { ai, googleMail }, ai: [{ id, provider, status, statusDetail }], mail: [{ id, email, isActive, lastSyncAt, lastSyncStatus }], drive: { used, total }, counts: { apiTokens, events, calendarGroups, folders, assets, resumes }, expiring: [{ kind, id, name, expiresAt }] }`. `services` 의 값은 `{ isConfigured }` 다. `expiring` 의 `kind` 는 `apiToken` 이다
 - 다시 인증해야 하는 AI 연결을 정상으로 세지 않는다.
 - `expiring` 은 앞으로 14일 안에 끝나는 것이고 이미 끝난 것은 넣지 않는다. 날짜는 상수다.
 
@@ -164,11 +162,11 @@
 
 - 주소: `GET /api/admin/dashboard`
 - 권한: `dashboard:read` (admin, editor, operator). 항목은 자원별 권한으로 거른다
-- 출력: `{ counts: { users, posts, comments, messages, mailAccounts, spotifyAccounts, events, resumes, apiTokens }, todo: [{ kind, count }], sessions: { active }, drive: { assets, bytes }, weather: { requests24h, failed24h }, logs: { events24h, errors24h, unresolved }, requestsByHour?: [{ hour, count, errorCount }] }`. `kind` 는 `unresolvedErrors`(미해결 오류), `failedMailSyncs`(실패한 메일 동기화), `aiReauth`(다시 인증할 AI 연결), `weatherKeysNearLimit`(한도에 가까운 날씨 키), `scheduledPosts`(예약 글)다
-- 볼 권한이 없는 항목은 응답에서 뺀다. `counts` 와 `todo` 에는 볼 수 있는 것만 있고, `sessions`, `drive`, `weather`, `logs` 도 통째로 빠질 수 있다. `todo` 는 0건인 항목도 준다.
+- 출력: `{ counts: { users, posts, comments, messages, mailAccounts, events, resumes, apiTokens }, todo: [{ kind, count }], sessions: { active }, drive: { assets, bytes }, logs: { events24h, errors24h, unresolved }, requestsByHour?: [{ hour, count, errorCount }] }`. `kind` 는 `unresolvedErrors`(미해결 오류), `failedMailSyncs`(실패한 메일 동기화), `aiReauth`(다시 인증할 AI 연결), `scheduledPosts`(예약 글)다
+- 볼 권한이 없는 항목은 응답에서 뺀다. `counts` 와 `todo` 에는 볼 수 있는 것만 있고, `sessions`, `drive`, `logs` 도 통째로 빠질 수 있다. `todo` 는 0건인 항목도 준다.
 - 세션은 살아 있는 것만 센다.
 - `requestsByHour` 는 요청 기록에서 읽고 `log:read` 가 있는 사람에게만 준다. `hour` 는 `2026-01-01T15:00:00.000Z` 모양의 시작 시각이다. 지금 시간까지 24시간이고 요청이 없는 시간은 빠진다.
-- `unresolvedErrors` 는 ERROR 이상인 미해결 기록, `failedMailSyncs` 는 마지막 동기화가 실패한 켜진 계정, `weatherKeysNearLimit` 는 최근 24시간에 한도의 80% 이상을 쓴 유효한 키의 수다.
+- `unresolvedErrors` 는 ERROR 이상인 미해결 기록, `failedMailSyncs` 는 마지막 동기화가 실패한 켜진 계정의 수다.
 - `scheduledPosts` 는 `GET /api/blog/posts?status=scheduled` 의 전체 수와 같다. 숨긴 글은 빼고, 공개로 표시했지만 공개 시각이 없는 글은 넣는다.
 - 최근 가입한 사용자와 최근 오류는 "사용자 관리" 와 "이벤트 로그" 의 목록을 쓴다.
 
@@ -247,7 +245,7 @@
 - 권한: `log:read` (admin, operator)
 - 입력: `path`(경로의 일부), `status`(100~599), `failedOnly`, `userId`, `from`, `to`, `page`, `limit`(1~200, 기본 30)
 - 출력: 쪽 목록 `{ id, method, path, statusCode, userId, userEmail, ip, userAgent, durationMs, errorCode, createdAt }`. 정기 작업의 결과에는 `requestLogDeleted` 가 있다
-- 요청을 1초 또는 200건 단위로 묶어서 기록한다. 화면에는 그만큼 늦게 나온다. 상태 확인, 로그 수신, metrics 수신, Spotify 위젯 조회는 기록하지 않는다.
+- 요청을 1초 또는 200건 단위로 묶어서 기록한다. 화면에는 그만큼 늦게 나온다. 상태 확인, 로그 수신, metrics 수신은 기록하지 않는다.
 - 경로에 든 토큰은 이벤트 로그와 같은 함수로 가리고, 쿼리는 저장하지 않는다.
 - `userEmail` 과 `userAgent` 는 `user:get` 이 있는 사람에게만 채운다.
 - 90일이 지난 기록은 정기 정리가 지운다.
@@ -775,43 +773,7 @@
 - 입력: `q`(파일 이름), `userId`, `olderThanDays`(1~3650), `page`, `limit`, `sort`(`createdAt`, `size`), `order`. 합계는 앞의 세 조건만 받는다
 - 출력: 쪽 목록 `{ id, userId, userEmail, filename, mimeType, sizeBytes, isInline, createdAt }`. 합계 `{ count, totalBytes }`. 삭제는 `{ id }`. 없으면 404 `MAIL_UPLOAD_NOT_FOUND`
 
-## Spotify, 날씨, AI
-
-### Spotify 계정 목록
-
-- 주소: `GET /api/spotify/accounts`, `GET /api/spotify/accounts/{id}`, `PATCH /api/spotify/accounts/{id}`, `DELETE /api/spotify/accounts/{id}`, `GET /api/spotify/accounts/connect/callback`
-- 권한: 로그인한 본인
-- 입력: 수정의 `displayName` 에 `null` 을 받는다. 빈 문자열과 공백도 이름을 비운다
-- 출력: 목록과 한 건에 `isLinked`(로그인 연결이 살아 있는지), `keyCount`, `widgetTokenCount` 를 더한다
-- `isLinked` 는 로그인 정보에 access token 이 남아 있을 때만 `true` 다. refresh token 이 없으면 access token 이 만료되기 전까지만 `true` 다. Spotify 가 access token 과 갱신을 모두 거절하면 `false` 가 된다.
-- 다시 연결해도 있는 이름을 바꾸지 않는다. 이름이 비어 있을 때만 Spotify 의 이름을 넣는다.
-- 삭제하면 키와 위젯 토큰, 연결에 쓴 로그인 정보도 함께 지운다. 다른 Spotify 계정이 같은 로그인 정보를 쓰면 남긴다. 화면은 지워질 키와 위젯의 수를 보여 준다.
-
-### Spotify 관리
-
-- 주소: `GET /api/spotify/admin/accounts`, `GET /api/spotify/admin/keys`, `GET /api/spotify/admin/widget-tokens`, `DELETE /api/spotify/admin/keys/{id}`, `PATCH /api/spotify/admin/widget-tokens/{id}`
-- 권한: `spotify:read`, `spotify:delete`, `spotify:write` (admin)
-- 입력: `q`(이메일과 이름), `userId`, `page`, `limit`. 계정은 `isActive`, 키는 `accountId`, 위젯 토큰은 `accountId` 와 `isActive` 도 받는다. 수정은 `{ isActive }`
-- 출력: 계정 `{ id, userId, userEmail, spotifyUserId, displayName, email, isActive, isLinked, keyCount, widgetTokenCount, createdAt, updatedAt }`. 키 `{ id, userId, userEmail, spotifyAccountId, accountName, name, expiresAt, lastUsedAt, createdAt }`. 위젯 토큰 `{ id, userId, userEmail, spotifyAccountId, accountName, name, isActive, createdAt, updatedAt }`. 모두 쪽 목록이다. 폐기는 `{ id }`, 수정은 `{ id, isActive }`. 없는 키는 404 `NOT_FOUND`, 없는 위젯은 404 `SPOTIFY_WIDGET_TOKEN_NOT_FOUND`
-- 계정의 `q` 는 사용자 이메일, Spotify 이메일, 표시 이름을 찾는다. 키와 위젯의 `q` 는 사용자 이메일과 그 이름을 찾는다.
-- `accountName` 은 표시 이름이고, 없으면 `spotifyUserId` 다. `isLinked` 는 "Spotify 계정 목록" 과 같다.
-
-### 날씨 키와 호출 기록 관리
-
-- 주소: `GET /api/weather/admin/keys`, `DELETE /api/weather/admin/keys/{id}`, `GET /api/weather/admin/logs`, `GET /api/weather/current`, `GET /api/weather/ultra-short`, `GET /api/weather/short-term`. 호출 기록에 격자를 남기고 응답은 그대로다
-- 권한: `weather:read`, `weather:delete` (admin, operator)
-- 입력: 키는 `q`(이메일과 이름), `userId`, `page`, `limit`, `sort`(`createdAt`, `lastUsedAt`, `usage`), `order`. 기록은 `q`(주소), `status`, `failedOnly`, `keyId`, `userId`, `from`, `to`, `page`, `limit`
-- 출력: 키 `{ id, userId, userEmail, name, dailyLimit, todayUsage, expiresAt, lastUsedAt, createdAt }`. 기록 `{ id, keyId, keyName, userId, userEmail, endpoint, nx, ny, statusCode, durationMs, errorCode, ip, createdAt }`. 모두 쪽 목록이다. 폐기는 `{ id }`. 없으면 404
-- `todayUsage` 는 본인용과 같은 이름이고 최근 24시간의 수다.
-- 기록의 `userEmail` 과 `ip` 는 `user:get` 이 있는 사람에게만 채운다.
-
-### 날씨 예보 캐시
-
-- 주소: `GET /api/weather/admin/cache`, `DELETE /api/weather/admin/cache`
-- 권한: `weather:read`, `weather:delete` (admin, operator)
-- 입력: 비우기는 쿼리 `nx`, `ny`, `kind`(모두 선택)
-- 출력: `{ capacity, entries: [{ kind, nx, ny, baseDate, baseTime, expiresAt, isNoData }] }`. 비우기는 `{ removed }`
-- `kind` 는 `current`, `ultra-short`, `short-term` 이다. `capacity` 는 2000 이다. 발표 판(`/version`)의 캐시는 보이지도 비우지도 않는다.
+## AI
 
 ### AI 연결 직후의 모델 목록
 
