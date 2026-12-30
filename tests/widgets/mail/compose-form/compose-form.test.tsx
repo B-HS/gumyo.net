@@ -349,6 +349,19 @@ describe('ComposeForm attachments', () => {
         expect(onSubmit.mock.calls[0][0].bodyHtml).toStartWith('<!DOCTYPE html>')
     })
 
+    it('refuses a file that runs as a program before anything is sent', async () => {
+        const quota = { used: 0, total: 1, remaining: 1, limits: { maxFileBytes: 1, blockedExtensions: ['jar'] } }
+        mock.restore()
+        calls = stubHub(({ method, path }) => createDataResponse(path === '/api/drive/quota' ? quota : method === 'POST' ? PDF : []))
+        const { container, findByText } = renderFilled()
+        await waitFor(() => expect(listCalls('GET')).toContain('/api/drive/quota'))
+
+        await selectFiles(container, [createFile('Setup.JAR', 1), createFile('a.pdf', 1)])
+        await findByText('a.pdf')
+        expect(showError.mock.calls).toEqual([['Setup.JAR: this kind of file cannot be attached for security reasons']])
+        expect(listCalls('POST')).toHaveLength(1)
+    })
+
     it('hands over a cleanup that keeps the pictures the body still shows', async () => {
         const image = createMailboxUpload({ id: 8, filename: 'used.png', url: 'https://files.example.com/used.png', isInline: true })
         const uploads = [PDF, image].values()
