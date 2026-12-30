@@ -66,7 +66,7 @@ const TOGGLES: readonly Toggle[] = [
 ]
 
 export const COMMENT_SHORTCUT = { shortcutKey: 'M', hasShiftModifier: true }
-const PINNED_INSERTS = INSERT_COMMANDS.filter(({ id }) => id === 'file' || id === 'drawing')
+const PINNED_INSERTS = INSERT_COMMANDS.filter(({ id }) => id === 'ai' || id === 'file' || id === 'drawing')
 
 /** The bar over the text, from 768px. */
 export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOpenChange, onInsertRequest, onCommentRequest }) => {

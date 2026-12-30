@@ -1,11 +1,12 @@
-import { CirclePlay, Database, FilePlus, Image, Link2, type LucideIcon, Mic, Paperclip, Pencil, ScanLine } from 'lucide-react'
+import { CirclePlay, Database, FilePlus, Image, Link2, type LucideIcon, Mic, Paperclip, Pencil, ScanLine, WandSparkles } from 'lucide-react'
 
-export type InsertKind = 'image' | 'file' | 'drawing' | 'scan' | 'recording' | 'bookmark' | 'database' | 'button' | 'childPage'
+export type InsertKind = 'image' | 'file' | 'drawing' | 'scan' | 'recording' | 'ai' | 'bookmark' | 'database' | 'button' | 'childPage'
 
 export type InsertCommand = { id: InsertKind; Icon: LucideIcon; keywords: readonly string[] }
 
 /** What has to be chosen or made before it can stand in the text. */
 export const INSERT_COMMANDS: readonly InsertCommand[] = [
+    { id: 'ai', Icon: WandSparkles, keywords: ['ai', '인공지능', '써줘', '번역', '요약', 'write', 'translate', 'summarize', '翻訳', '要約'] },
     { id: 'childPage', Icon: FilePlus, keywords: ['하위메모', '하위페이지', '새메모', 'page', 'subpage', 'memo', '下位のメモ'] },
     { id: 'image', Icon: Image, keywords: ['사진', '그림', '영상', 'image', 'photo', 'picture', 'video', '写真', '動画'] },
     { id: 'file', Icon: Paperclip, keywords: ['파일', '첨부', 'file', 'attachment', 'pdf', 'ファイル'] },
