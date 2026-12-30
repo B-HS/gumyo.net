@@ -1,5 +1,6 @@
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { toast } from 'sonner'
 import type { AiChatMessageItem } from '@features/ai-chat/ai-chat-message'
 import { AiChatMessageList, type AiChatMessageListProps } from '@features/ai-chat/ai-chat-message-list'
 
@@ -139,4 +140,73 @@ describe('AiChatMessageList 의 스크롤', () => {
         update({ messages: [QUESTION, ANSWER, { id: 'q2', role: 'user', content: '둘째 질문' }, { ...ANSWER, id: 'a2' }] })
         expect(getList().scrollTop).toBe(300)
     })
+})
+
+describe('AiChatMessageList 의 끝으로 가는 버튼', () => {
+    const labels = { ...LABELS, scrollToEnd: '맨 아래로' }
+    const findButton = () => screen.queryByRole('button', { name: '맨 아래로', hidden: true })
+
+    test('문구를 넘긴 화면에만 있고 끝에서는 숨는다', () => {
+        renderList()
+        expect(findButton()).toBeNull()
+
+        cleanup()
+        renderList({ labels })
+        expect(findButton()?.hasAttribute('inert')).toBe(true)
+
+        scrollTo(300)
+        expect(findButton()?.hasAttribute('inert')).toBe(false)
+    })
+
+    test('누르면 끝으로 가고 가는 동안 늘어난 답변도 따라간다', () => {
+        renderList({ labels })
+        scrollTo(300)
+        const scrollToPosition = mock()
+        getList().scrollTo = scrollToPosition
+        fireEvent.click(screen.getByRole('button', { name: '맨 아래로' }))
+        expect(scrollToPosition).toHaveBeenCalledWith({ top: 1000, behavior: 'smooth' })
+
+        grow(1400)
+        expect(getList().scrollTop).toBe(1400)
+    })
+})
+
+describe('AiChatMessageList 의 답변 버튼', () => {
+    const labels = { ...LABELS, answerActions: { copy: '복사', copied: '복사함', copyFailed: '복사 실패', regenerate: '다시 답하기' } }
+    const second: AiChatMessageItem[] = [
+        { id: 'q2', role: 'user', content: '둘째 질문' },
+        { id: 'a2', role: 'assistant', content: '둘째 답변' },
+    ]
+
+    test('답변마다 복사가 있고 다시 답하기는 마지막 답변에만 있다', () => {
+        const onRegenerate = mock()
+        renderList({ messages: [QUESTION, ANSWER, ...second], labels, onRegenerate })
+
+        expect(screen.getAllByRole('button', { name: '복사' })).toHaveLength(2)
+        fireEvent.click(screen.getByRole('button', { name: '다시 답하기' }))
+        expect(onRegenerate).toHaveBeenCalledTimes(1)
+    })
+
+    test('쓰는 중인 답변과 질문에는 버튼이 없다', () => {
+        renderList({ messages: [QUESTION, ANSWER], labels, isStreaming: true, onRegenerate: mock() })
+        expect(screen.queryAllByRole('button')).toEqual([])
+    })
+
+    test('답변의 원래 글을 복사하고 결과를 알린다', async () => {
+        const writeText = spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
+        const showSuccess = spyOn(toast, 'success')
+        renderList({ messages: [QUESTION, { ...ANSWER, content: '**첫** 답변' }], labels })
+        fireEvent.click(screen.getByRole('button', { name: '복사' }))
+
+        await waitFor(() => expect(showSuccess).toHaveBeenCalledWith('복사함'))
+        expect(writeText).toHaveBeenCalledWith('**첫** 답변')
+        writeText.mockRestore()
+        showSuccess.mockRestore()
+    })
+})
+
+test('답변을 그리는 함수를 넘기면 질문은 그대로 두고 답변에만 쓴다', () => {
+    renderList({ renderAnswer: (content) => <em>{content}</em> })
+    expect(getList().querySelector('em')?.textContent).toBe('첫 답변')
+    expect(getList().querySelectorAll('em')).toHaveLength(1)
 })

@@ -25,13 +25,11 @@ export const AiSkeleton: FC<AiSkeletonProps> = ({ hasModelBar = true }) => {
                 <Skeleton className='h-3 w-48 max-w-full' />
                 <Skeleton className='h-3 w-64 max-w-full' />
             </div>
-            <div
-                aria-hidden='true'
-                className='flex shrink-0 flex-col gap-2 border-t border-border bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'>
-                <Skeleton className='h-16 w-full' />
-                <div className='flex justify-end'>
-                    <Skeleton className='h-8 w-20' />
+            <div aria-hidden='true' className='shrink-0 border-t border-border bg-card'>
+                <div className='p-3.5'>
+                    <Skeleton className='h-20 w-full' />
                 </div>
+                <div className='h-9 border-t border-border' />
             </div>
         </LoadingRegion>
     )

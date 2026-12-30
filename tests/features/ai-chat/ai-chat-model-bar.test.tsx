@@ -48,3 +48,18 @@ test('모델이 없으면 안내 문구가 보이고 막힌다', () => {
     expect(getSelect('모델').selectedOptions[0]?.textContent).toBe('모델이 없습니다')
     expect(getSelect('모델').disabled).toBe(true)
 })
+
+test('찾는 문구를 넘긴 칸은 찾아서 고르는 목록을 연다', async () => {
+    const onValueChange = mock()
+    render(
+        <AiChatModelBar
+            label='답변 설정'
+            fields={[{ id: 'model', label: '모델', value: 'large', options: MODELS, searchPlaceholder: '모델 찾기', onValueChange }]}
+        />,
+    )
+    fireEvent.click(screen.getByRole('combobox', { name: '모델' }))
+    fireEvent.change(await screen.findByPlaceholderText('모델 찾기'), { target: { value: 'sma' } })
+    fireEvent.click(screen.getByRole('option', { name: 'Small' }))
+
+    expect(onValueChange).toHaveBeenCalledWith('small')
+})

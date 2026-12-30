@@ -121,6 +121,7 @@ export const AiChatPanel: FC<AiChatPanelProps> = ({
                 isPending={isAnswering && messages.at(-1)?.role === 'user'}
                 isStreaming={isAnswering}
                 labels={ai.messages}
+                onRegenerate={onResend}
                 empty={<EmptyState title={ai.description} icon={<BotMessageSquare />} className='bg-background' />}
                 error={renderNotice()}
                 className='flex-1'

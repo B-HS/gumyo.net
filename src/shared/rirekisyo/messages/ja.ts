@@ -182,6 +182,13 @@ export const RIREKISYO_MESSAGES = {
             user: '質問',
             assistant: '回答',
             markdown: { checked: '完了', unchecked: '未完了' },
+            scrollToEnd: '一番下へ',
+            answerActions: {
+                copy: '回答をコピー',
+                copied: '回答をコピーしました',
+                copyFailed: 'コピーできませんでした。',
+                regenerate: 'もう一度回答する',
+            },
         },
         noConnection: '利用できるAIの接続がありません。AIの接続設定を確認してください。',
         answerFailed: 'AIチャットに失敗しました',

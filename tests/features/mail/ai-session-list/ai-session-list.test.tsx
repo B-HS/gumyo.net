@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { AiSession } from '@entities/ai/ai.type'
 import { AiSessionList, type AiSessionListProps } from '@features/mail/ai-session-list/ai-session-list'
 import { MailIntlWrapper } from '@tests/support/mail/mail-wrapper'
@@ -16,7 +16,7 @@ const createSession = (session: Partial<AiSession> = {}): AiSession => ({
 })
 
 const renderList = (props: Partial<AiSessionListProps> = {}) => {
-    const handlers = { onSelect: mock(), onDelete: mock(), onRename: mock() }
+    const handlers = { onSelect: mock(), onDelete: mock<AiSessionListProps['onDelete']>(async () => undefined), onRename: mock(), onRetry: mock() }
     const { container } = render(<AiSessionList sessions={[createSession()]} currentSessionId={null} isLoading={false} {...handlers} {...props} />, {
         wrapper: MailIntlWrapper,
     })
@@ -98,5 +98,17 @@ describe('지난 AI 대화 목록', () => {
         await chooseAction('Delete')
         fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
         expect(onDelete.mock.calls).toEqual([['s1']])
+        await waitFor(() => expect(screen.queryByRole('alertdialog') === null).toBe(true))
+    })
+
+    test('지우지 못하면 창을 닫지 않는다', async () => {
+        const logError = spyOn(console, 'error').mockImplementation(() => undefined)
+        renderList({ onDelete: () => Promise.reject(new Error('failed')) })
+        await chooseAction('Delete')
+        fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
+
+        await waitFor(() => expect(logError).toHaveBeenCalled())
+        expect(screen.queryByRole('alertdialog')).not.toBeNull()
+        logError.mockRestore()
     })
 })

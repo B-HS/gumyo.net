@@ -8,8 +8,7 @@
         "saving": "저장 중...",
         "testConnection": "연결 테스트",
         "error": "문제가 발생했습니다",
-        "validationError": "입력값이 올바르지 않습니다",
-        "scrollToEnd": "최신 메시지로 이동"
+        "validationError": "입력값이 올바르지 않습니다"
     },
     "auth": {
         "loginDescription": "메일함에 접근하려면 로그인하세요",
@@ -232,6 +231,13 @@
             }
         },
         "ai": {
+            "question": "질문",
+            "answer": "답변",
+            "checked": "완료",
+            "unchecked": "미완료",
+            "copyFailed": "복사하지 못했습니다.",
+            "scrollToEnd": "맨 아래로",
+            "modelBar": "모델 선택",
             "toggle": "AI 어시스턴트",
             "title": "AI 어시스턴트",
             "close": "닫기",
@@ -245,16 +251,15 @@
             "history": "대화 기록",
             "historyEmpty": "저장된 대화가 없습니다.",
             "noTitle": "제목 없음",
-            "copy": "복사",
-            "copied": "복사됨",
-            "regenerate": "다시 생성",
+            "copy": "답변 복사",
+            "copied": "답변을 복사했습니다.",
+            "regenerate": "다시 답하기",
             "retry": "다시 시도",
             "generating": "응답 생성 중",
             "startTitle": "메일에 대해 무엇이든 물어보세요",
             "modelPlaceholder": "모델",
             "modelSearch": "모델 검색",
             "provider": "AI 제공자",
-            "providerCurrent": "AI 제공자: {name}",
             "historyLoadError": "대화 기록을 불러오지 못했어요.",
             "providersLoadError": "AI 제공자를 불러오지 못했어요",
             "modelsLoadError": "모델 목록을 불러오지 못했어요",

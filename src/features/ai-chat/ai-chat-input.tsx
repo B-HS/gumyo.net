@@ -19,6 +19,8 @@ export type AiChatInputProps = {
     isBusy?: boolean
     actions: readonly [AiChatInputAction, ...AiChatInputAction[]]
     cancel?: { label: string; onCancel: () => void }
+    /** Sits at the start of the bar below the box, such as what the AI reads for the answer. */
+    info?: ReactNode
     onValueChange: (value: string) => void
 }
 
@@ -38,6 +40,7 @@ export const AiChatInput: FC<AiChatInputProps> = ({
     isBusy = false,
     actions,
     cancel,
+    info,
     onValueChange,
 }) => {
     const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -90,7 +93,8 @@ export const AiChatInput: FC<AiChatInputProps> = ({
                 />
             </div>
             <div className='flex h-9 items-stretch border-t border-border'>
-                <div className='flex min-w-0 flex-1 items-center justify-end px-3.5'>
+                <div className='flex min-w-0 flex-1 items-center justify-end gap-2.5 px-3.5'>
+                    {info ? <div className='me-auto flex min-w-0 items-center'>{info}</div> : null}
                     {maxLength === undefined ? null : <CharacterCount length={value.length} maxLength={maxLength} />}
                 </div>
                 {secondaryActions.map((action, index) => (

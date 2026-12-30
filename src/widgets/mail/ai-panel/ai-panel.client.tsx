@@ -1,12 +1,10 @@
 'use client'
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BotMessageSquare, Clock, X } from 'lucide-react'
+import { Clock, SendHorizontal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { Button } from '@sharpening/core/components/button'
-import { Toggle } from '@sharpening/core/components/toggle'
 import { useRefreshAiModels } from '@entities/ai/ai.query'
 import { aiModelsQueryOptions, aiProvidersQueryOptions } from '@entities/ai/ai.query-options'
 import type { AiProviderName } from '@entities/ai/ai.type'
@@ -20,11 +18,11 @@ import {
 import { AI_CHAT_ERROR_CODE } from '@entities/mail/ai-session/ai-session.schema'
 import { useAiSessionStream } from '@entities/mail/ai-session/use-ai-session-stream'
 import { mailboxFoldersQueryOptions } from '@entities/mailbox/mailbox-folder.query'
-import { AiInput } from '@features/mail/ai-input/ai-input'
-import { AiEmpty } from '@features/mail/ai-messages/ai-empty'
-import { AiMessages } from '@features/mail/ai-messages/ai-messages'
+import { AiChatInput } from '@features/ai-chat/ai-chat-input'
+import { AiChatMessageList } from '@features/ai-chat/ai-chat-message-list'
+import { AiMarkdown } from '@features/mail/ai-markdown/ai-markdown'
 import { AiModelBar } from '@features/mail/ai-model-bar/ai-model-bar'
-import { AiProviderMenu } from '@features/mail/ai-model-bar/ai-provider-menu'
+import { AiEmpty } from '@features/mail/ai-status/ai-empty'
 import { AiSessionList } from '@features/mail/ai-session-list/ai-session-list'
 import { AiContextChip } from '@features/mail/ai-status/ai-context-chip'
 import { AiSkeleton } from '@features/mail/ai-status/ai-skeleton'
@@ -32,6 +30,11 @@ import { AiUnavailable } from '@features/mail/ai-status/ai-unavailable'
 import { useFolderName } from '@features/mail/folder-label/use-folder-name'
 import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
+import { BarButton } from '@shared/ui/bar-button'
+import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { CloseBarButton } from '@shared/ui/close-bar-button'
+import { LoadError } from '@shared/ui/load-error'
+import { OverlayBar } from '@shared/ui/overlay-bar'
 import { buildContext, prepareMessageTexts } from '@widgets/mail/ai-context/ai-prompt'
 import { useMailContext } from '@widgets/mail/ai-context/use-mail-context'
 
@@ -58,6 +61,7 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
     const [selectedModelId, setSelectedModelId] = useState<string | null>(null)
     const [currentSessionId, setCurrentSessionId] = useState<string | null>(null)
     const [isHistoryOpen, setIsHistoryOpen] = useState(false)
+    const [question, setQuestion] = useState('')
 
     const queryClient = useQueryClient()
     const tMail = useTranslations('mail')
@@ -96,6 +100,9 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
 
     const quoteToggleLabel = tMail('quoteToggle')
     const isStreaming = status === 'streaming'
+    const messages = turns.flatMap(({ role, content }, index) =>
+        role === 'assistant' && content === '' ? [] : [{ id: String(index), role, content }],
+    )
     const lastQuestion = turns.findLast(({ role }) => role === 'user')
     const canRegenerate = !!currentSessionId && !!activeModelId && !!lastQuestion && !isCollecting
 
@@ -108,6 +115,8 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
         return error.code === AI_CHAT_ERROR_CODE.VALIDATION ? t('errorInvalidRequest') : t('errorFallback')
     }
 
+    const errorText = getErrorText()
+
     const startNewChat = () => {
         conversationRef.current += 1
         setCurrentSessionId(null)
@@ -115,8 +124,11 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
         reset()
     }
 
-    const changeProvider = (provider: AiProviderName) => {
-        setSelectedProvider(provider)
+    const changeProvider = (value: string) => {
+        const nextProvider = activeProviders.find(({ provider }) => provider === value)
+        if (!nextProvider) return
+
+        setSelectedProvider(nextProvider.provider)
         setSelectedModelId(null)
         startNewChat()
     }
@@ -140,8 +152,8 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
         }
     }
 
-    const removeSession = (sessionId: string) => {
-        deleteSession.mutate(sessionId)
+    const removeSession = async (sessionId: string) => {
+        await deleteSession.mutateAsync(sessionId)
         if (sessionId === currentSessionId) startNewChat()
     }
 
@@ -182,7 +194,11 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
         return true
     }
 
-    const sendQuestion = (question: string) => requestAnswer(question, send)
+    const sendQuestion = async (text: string) => {
+        setQuestion('')
+        const isSent = await requestAnswer(text, send)
+        if (!isSent) setQuestion((current) => (current === '' ? text : current))
+    }
 
     const retryQuestion = () => {
         if (currentSessionId) void retry()
@@ -217,20 +233,40 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
                 {turns.length === 0 ? (
                     <AiEmpty hasContext={hasContext && !isCollecting} onSelectSuggestion={sendQuestion} />
                 ) : (
-                    <AiMessages
-                        turns={turns}
+                    <AiChatMessageList
+                        messages={messages}
+                        isPending={isStreaming && messages.at(-1)?.role === 'user'}
                         isStreaming={isStreaming}
-                        error={getErrorText()}
+                        labels={{
+                            list: t('title'),
+                            pending: t('generating'),
+                            user: t('question'),
+                            assistant: t('answer'),
+                            markdown: { checked: t('checked'), unchecked: t('unchecked') },
+                            scrollToEnd: t('scrollToEnd'),
+                            answerActions: { copy: t('copy'), copied: t('copied'), copyFailed: t('copyFailed'), regenerate: t('regenerate') },
+                        }}
+                        renderAnswer={(content) => <AiMarkdown content={content} />}
                         onRegenerate={canRegenerate ? regenerate : undefined}
-                        onRetry={retryQuestion}
+                        error={
+                            errorText ? (
+                                <LoadError isActionFitted title={errorText} retryLabel={t('retry')} onRetry={retryQuestion} className='p-0' />
+                            ) : null
+                        }
+                        className='flex-1'
                     />
                 )}
-                <AiInput
-                    onSend={sendQuestion}
-                    onStop={stop}
-                    isStreaming={isStreaming}
+                <AiChatInput
+                    canSubmitWithEnter
+                    value={question}
+                    label={t('question')}
+                    placeholder={t('inputPlaceholder')}
                     isDisabled={!activeModelId || isCollecting}
-                    contextSlot={<AiContextChip state={state} isCollecting={isCollecting} />}
+                    isBusy={isStreaming}
+                    actions={[{ label: t('send'), icon: <SendHorizontal />, onSubmit: sendQuestion }]}
+                    cancel={{ label: t('stop'), onCancel: stop }}
+                    info={<AiContextChip state={state} isCollecting={isCollecting} />}
+                    onValueChange={setQuestion}
                 />
             </>
         )
@@ -257,64 +293,40 @@ export const AiPanel: FC<AiPanelProps> = ({ open, onClose, accountId, folderId, 
             return <MailLoadError title={t('providersLoadError')} onRetry={() => providersQuery.refetch()} isRetrying={providersQuery.isFetching} />
         }
         if (!activeProvider) return <AiUnavailable variant='no-provider' />
-        if (modelsQuery.isSuccess && models.length === 0) {
-            return (
-                <>
-                    {activeProviders.length > 1 && (
-                        <div className='flex h-9 shrink-0 items-stretch border-b border-border bg-background'>
-                            <AiProviderMenu
-                                providers={activeProviders}
-                                value={activeProvider}
-                                onChange={changeProvider}
-                                className='border-e border-border'
-                            />
-                        </div>
-                    )}
-                    <AiUnavailable variant='no-model' onRefresh={() => refreshModels.mutate(activeProvider)} isRefreshing={refreshModels.isPending} />
-                </>
-            )
-        }
+        const isMissingModels = modelsQuery.isSuccess && models.length === 0
+
         return (
             <>
                 <AiModelBar
                     providers={activeProviders}
                     provider={activeProvider}
-                    onProviderChange={changeProvider}
                     models={models}
-                    modelId={activeModelId}
+                    modelId={activeModelId ?? ''}
+                    isLoadingModels={modelsQuery.isPending}
+                    isRefreshing={refreshModels.isPending}
+                    onProviderChange={changeProvider}
                     onModelChange={setSelectedModelId}
                     onRefresh={() => refreshModels.mutate(activeProvider)}
-                    isRefreshing={refreshModels.isPending}
                 />
-                {renderChat()}
+                {isMissingModels ? <AiUnavailable variant='no-model' /> : renderChat()}
             </>
         )
     }
 
     return (
-        <aside aria-label={t('title')} className='flex h-full min-h-0 flex-col bg-background'>
-            <div className='flex h-sub-bar shrink-0 items-stretch justify-between border-b border-border bg-background'>
-                <div className='flex min-w-0 items-center gap-2 ps-3'>
-                    <BotMessageSquare aria-hidden='true' className='size-4 shrink-0' />
-                    <h2 className='truncate text-xs font-semibold'>{isHistoryOpen ? t('history') : t('title')}</h2>
-                </div>
-                <div className='flex shrink-0 items-stretch'>
-                    <Toggle
-                        size='bar'
-                        pressed={isHistoryOpen}
-                        onPressedChange={setIsHistoryOpen}
-                        aria-label={t('history')}
-                        className='w-10 border-s border-border px-0'>
-                        <Clock aria-hidden='true' />
-                    </Toggle>
-                    <Button variant='ghost' size='bar-sm' className='border-s border-border' onClick={startNewChat}>
-                        {t('newChat')}
-                    </Button>
-                    <Button variant='ghost' size='bar-icon' aria-label={t('close')} className='border-s border-border' onClick={onClose}>
-                        <X aria-hidden='true' />
-                    </Button>
-                </div>
-            </div>
+        <aside aria-label={t('title')} className='flex h-full min-h-0 flex-col bg-card pb-[env(safe-area-inset-bottom)]'>
+            <OverlayBar
+                title={<h2>{isHistoryOpen ? t('history') : t('title')}</h2>}
+                end={
+                    <>
+                        <BarIconButton label={t('history')} isActive={isHistoryOpen} onClick={() => setIsHistoryOpen(!isHistoryOpen)}>
+                            <Clock aria-hidden='true' />
+                        </BarIconButton>
+                        <BarButton label={t('newChat')} onClick={startNewChat} />
+                        <CloseBarButton label={t('close')} onClick={onClose} />
+                    </>
+                }
+            />
             {renderBody()}
         </aside>
     )
