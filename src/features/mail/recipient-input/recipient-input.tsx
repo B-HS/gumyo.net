@@ -6,14 +6,13 @@ import { useEffect, useId, useRef, useState, type ClipboardEvent, type FC, type 
 import { Popover, PopoverContent } from '@sharpening/core/components/popover'
 import { cn } from '@sharpening/core/lib/cn'
 import type { EmailAddress } from '@entities/mailbox/mailbox.schema'
+import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { isConfirmEnter } from '@shared/lib/keyboard'
 import { parseRecipientList, RECIPIENT_SEPARATOR_PATTERN } from '@shared/mail/lib/email'
 import { PopoverAnchor } from '@shared/mail/ui/popover-anchor'
 
 const MAX_SUGGESTIONS = 8
 const BLUR_CLOSE_DELAY_MS = 150
-const COARSE_POINTER_TOUCH_TARGET =
-    'pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-(--sp-dim-touch-min) pointer-coarse:after:-translate-1/2'
 
 export type RecipientInputProps = {
     value: EmailAddress[]

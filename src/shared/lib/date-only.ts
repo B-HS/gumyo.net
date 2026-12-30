@@ -4,7 +4,7 @@ const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 const DATE_ONLY_LENGTH = DATE_ONLY_FORMAT.length
 const YEAR_LENGTH = 4
 const DATE_PART_LENGTH = 2
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+export const MS_PER_DAY = 24 * 60 * 60 * 1000
 
 const toUtcDate = (value: string) => new Date(`${value}T00:00:00Z`)
 

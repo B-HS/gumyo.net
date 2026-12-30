@@ -19,7 +19,7 @@ import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -122,7 +122,7 @@ export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLi
             }
 
             applyLatest(saved, savedLink)
-            setSavedTime(formatKstTime(new Date().toISOString()))
+            setSavedTime(getCurrentKstTime())
             if (savedLink.id !== linkId) router.replace(createSiteLinkPath(savedLink.id))
         },
     })

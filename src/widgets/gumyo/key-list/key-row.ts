@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { SpotifyAccount, SpotifyKey, SpotifyWidget } from '@entities/gumyo/spotify/spotify.schema'
 import type { WeatherKey } from '@entities/gumyo/weather/weather.schema'
 import { createEnumParam, SORT_ORDERS, type SortOrder, textParam } from '@shared/gumyo/lib/list-query'
+import { MS_PER_DAY } from '@shared/lib/date-only'
 
 export const KEY_KINDS = ['weather', 'spotify', 'widget'] as const
 const KEY_SORTS = ['name', 'usage', 'lastUsedAt', 'expiresAt', 'createdAt'] as const
@@ -37,7 +38,6 @@ export const keyListQuerySchema = z.object({
 
 export type KeyListQuery = z.infer<typeof keyListQuerySchema>
 
-const MS_PER_DAY = 24 * 60 * 60 * 1000
 const EXPIRY_WARNING_DAYS = 14
 
 type Credential = { id: number; name: string | null; createdAt: string }

@@ -4,6 +4,7 @@ import { Badge } from '@sharpening/core/components/badge'
 import type { AiEvidenceGrade } from '@entities/rbms/ai/ai.schema'
 import { AiDivergingBar } from '@features/rbms/ai/ai-diverging-bar'
 import { clamp } from '@shared/lib/math'
+import { formatSignedMs } from '@shared/rbms/lib/format'
 
 type AiTagTimingRow = { key: string; label: string; deviationMs: number; sdMs: number; fastShare: number; evidence?: AiEvidenceGrade }
 type AiTagTimingChartProps = { label: string; rows: readonly AiTagTimingRow[] }
@@ -11,9 +12,7 @@ type AiTagTimingChartProps = { label: string; rows: readonly AiTagTimingRow[] }
 const HALF_PERCENT = 50
 const PERCENT_SCALE = 100
 const MIN_SCALE_MS = 5
-const MS_DECIMALS = 1
-
-const formatSignedMs = (ms: number) => `${ms > 0 ? '+' : ''}${ms.toFixed(MS_DECIMALS)} ms`
+const SPREAD_DECIMALS = 1
 
 /** Mean error of each pattern, SLOW to the left and FAST to the right, with its spread as a line. */
 export const AiTagTimingChart: FC<AiTagTimingChartProps> = ({ label, rows }) => {
@@ -50,7 +49,7 @@ export const AiTagTimingChart: FC<AiTagTimingChartProps> = ({ label, rows }) => 
                         <span className='flex flex-wrap items-center gap-1'>
                             {t('profile.timingRow', {
                                 deviation: formatSignedMs(deviationMs),
-                                sd: sdMs.toFixed(MS_DECIMALS),
+                                sd: sdMs.toFixed(SPREAD_DECIMALS),
                                 fast: Math.round(fastShare * PERCENT_SCALE),
                             })}
                             {evidence ? <Badge variant='outline'>{t(`evidence.${evidence}`)}</Badge> : null}

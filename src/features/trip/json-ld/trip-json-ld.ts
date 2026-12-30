@@ -1,6 +1,6 @@
 import type { PublicTrip } from '@entities/trip/trip/trip.type'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 import type { JsonLdNode } from '@shared/lib/seo/serialize-json-ld'
-import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
 
 type Flight = PublicTrip['flights'][number]
 type Lodging = PublicTrip['lodgings'][number]

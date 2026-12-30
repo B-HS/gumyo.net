@@ -9,6 +9,7 @@ import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
 import type { HistoricalSyncError, HistoricalSyncState } from '@entities/mailbox/use-mailbox-historical-sync'
 import { useMailErrorMessage } from '@shared/mail/hooks/use-mail-error-message'
+import { formatCount } from '@shared/ui/format-count'
 
 const MAX_PERCENT = 100
 
@@ -45,12 +46,12 @@ export const SyncBanner: FC<SyncBannerProps> = ({ state, progress, error, isSync
         if (state === 'idle') return t('sync.initialSync')
         if (progress.totalEstimate > 0) {
             return t('sync.progressText', {
-                synced: progress.synced.toLocaleString(),
-                total: progress.totalEstimate.toLocaleString(),
+                synced: formatCount(progress.synced),
+                total: formatCount(progress.totalEstimate),
                 percent,
             })
         }
-        if (progress.synced > 0) return t('sync.syncingCount', { count: progress.synced.toLocaleString() })
+        if (progress.synced > 0) return t('sync.syncingCount', { count: formatCount(progress.synced) })
         return t('sync.syncing')
     }
 

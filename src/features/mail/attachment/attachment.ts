@@ -1,4 +1,5 @@
 import type { MailboxAttachment } from '@entities/mailbox/mailbox.schema'
+import { readAsDataUrl } from '@shared/lib/read-as-data-url'
 
 export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024
 
@@ -48,14 +49,6 @@ export const parseCidUrl = (url: string | null) => {
 }
 
 export const isImageAttachment = (attachment: MailboxAttachment) => !!attachment.mimeType?.startsWith('image/')
-
-const readAsDataUrl = (blob: Blob) =>
-    new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = () => reject(reader.error)
-        reader.readAsDataURL(blob)
-    })
 
 export const createImageUrl = async (blob: Blob) => {
     const type = blob.type.split(';')[0].trim().toLowerCase()

@@ -1,12 +1,13 @@
 import { z } from 'zod'
 import { countSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import { booleanParam, createEnumParam, dateParam, pageParam, SORT_ORDERS, textParam } from '@shared/gumyo/lib/list-query'
+import { formatCount } from '@shared/ui/format-count'
 
 const WEATHER_KEY_SORTS = ['createdAt', 'lastUsedAt', 'usage'] as const
 export const FORECAST_KINDS = ['current', 'ultra-short', 'short-term'] as const
 export const MAX_DAILY_LIMIT = 100_000
 
-const DAILY_LIMIT_MESSAGE = `1~${MAX_DAILY_LIMIT.toLocaleString('ko-KR')} 사이의 정수를 입력하세요.`
+const DAILY_LIMIT_MESSAGE = `1~${formatCount(MAX_DAILY_LIMIT)} 사이의 정수를 입력하세요.`
 
 export const weatherKeySchema = z.object({
     id: entityIdSchema,

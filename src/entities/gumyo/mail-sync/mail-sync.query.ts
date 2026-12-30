@@ -20,6 +20,7 @@ import type {
 import type { HubRequest } from '@shared/api/client-fetch'
 import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
+import { formatCount } from '@shared/ui/format-count'
 
 const POLLING_INTERVAL_MS = 5000
 
@@ -36,7 +37,7 @@ const getPollingInterval = (statuses: readonly MailSyncStatus[] = []) =>
 
 const createSyncMessage = ({ added, isSkipped }: MailSyncResult) => {
     if (isSkipped) return '이미 동기화 중입니다.'
-    return added > 0 ? `새 메일 ${added.toLocaleString('ko-KR')}통을 받았습니다.` : '새 메일이 없습니다.'
+    return added > 0 ? `새 메일 ${formatCount(added)}통을 받았습니다.` : '새 메일이 없습니다.'
 }
 
 /** Reads how the own accounts were synchronized, every five seconds while one of them is being synchronized and the window is visible. */

@@ -20,7 +20,7 @@ import {
     type UserSettingsFormValues,
 } from '@widgets/gumyo/user-detail/user-settings-form.schema'
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
-import { formatKstTime } from '@shared/lib/date'
+import { getCurrentKstTime } from '@shared/lib/date'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
@@ -129,7 +129,7 @@ export const UserSettingsForm: FC<UserSettingsFormProps> = ({ user, isSelf, canS
 
         const isSaved = isQuotaSaved && areRolesSaved
         setHasFailed(!isSaved)
-        if (isSaved) setSavedTime(formatKstTime(new Date().toISOString()))
+        if (isSaved) setSavedTime(getCurrentKstTime())
         if (areRolesSaved && isLeaving) router.refresh()
     }
 

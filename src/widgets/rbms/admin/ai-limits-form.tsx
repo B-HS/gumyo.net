@@ -7,8 +7,8 @@ import { useSaveAiOperatorLimits } from '@entities/rbms/ai/ai.query'
 import { AI_FORM_LIMIT, type AiOperatorLimits } from '@entities/rbms/ai/ai.schema'
 import { AiLimitNumberField } from '@features/rbms/ai-settings/ai-limit-number-field'
 import { parseLimitInput } from '@features/rbms/ai-settings/parse-limit-input'
-import { formatKstDateTime } from '@shared/lib/date'
 import { useSingleFlight } from '@shared/rbms/hooks/use-single-flight'
+import { formatEpochDateTime } from '@shared/rbms/lib/format'
 import { BusyButton } from '@shared/ui/busy-button'
 
 type AiLimitsFormProps = { limits: AiOperatorLimits }
@@ -90,9 +90,7 @@ export const AiLimitsForm: FC<AiLimitsFormProps> = ({ limits }) => {
                     {t('save')}
                 </BusyButton>
                 <span className='text-2xs leading-4 text-muted-foreground'>
-                    {limits.updated_at === null
-                        ? t('neverChanged')
-                        : t('lastChanged', { time: formatKstDateTime(new Date(limits.updated_at).toISOString()) })}
+                    {limits.updated_at === null ? t('neverChanged') : t('lastChanged', { time: formatEpochDateTime(limits.updated_at) })}
                 </span>
             </div>
         </form>

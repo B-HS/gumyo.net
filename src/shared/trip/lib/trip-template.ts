@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isDateOnly } from '@shared/lib/date-only'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 import { AIRPORT_CODES } from '@shared/trip/constants/airports'
 import { COUNTRY_CODES } from '@shared/trip/constants/countries'
 import {
@@ -20,7 +21,6 @@ import {
     TRIP_LENGTH_MIN,
 } from '@shared/trip/constants/trip'
 import { UPLOAD_ATTACHMENT_KINDS } from '@shared/trip/constants/upload'
-import { isSafeLinkUrl } from '@shared/trip/lib/is-safe-link-url'
 
 const HTTP_URL_PATTERN = /^https?:\/\//
 const DATE_ISSUE = 'validation.dateInvalid'

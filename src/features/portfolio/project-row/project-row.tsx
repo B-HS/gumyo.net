@@ -6,7 +6,7 @@ import { Toggle } from '@sharpening/core/components/toggle'
 import { ProjectCard } from '@features/portfolio/project-row/project-card'
 import { useHorizontalWheel } from '@features/portfolio/project-row/use-horizontal-wheel'
 import type { ProjectCardData } from '@entities/portfolio/project/project'
-import { formatOrdinal } from '@shared/portfolio/lib/format-ordinal'
+import { formatOrdinal } from '@shared/lib/format-ordinal'
 
 type ProjectRowProps = { label: string; projects: readonly ProjectCardData[] }
 

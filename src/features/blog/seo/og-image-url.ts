@@ -1,7 +1,6 @@
 import type { SiteSettings } from '@entities/site-settings/site-settings'
 import { getBlogUrl } from '@shared/blog/server/get-blog-url'
-
-type OgImageSize = { width: number; height: number }
+import { OG_IMAGE_SIZE, type OgImageVariant } from '@shared/lib/og/og-image-size.constant'
 
 type ArticleOgImageSource = { postId: number; updatedAt: string; publishedAt: string | null }
 
@@ -14,17 +13,6 @@ const FNV_OFFSET_BASIS = 0x811c9dc5
 const FNV_PRIME = 0x01000193
 
 export type SiteOgSource = Pick<SiteSettings, 'profile' | 'githubHref'>
-
-const OG_IMAGE_VARIANTS = ['card', 'wide', 'standard', 'square'] as const
-
-type OgImageVariant = (typeof OG_IMAGE_VARIANTS)[number]
-
-export const OG_IMAGE_SIZE = {
-    card: { width: 1200, height: 630 },
-    wide: { width: 1200, height: 675 },
-    standard: { width: 1200, height: 900 },
-    square: { width: 1200, height: 1200 },
-} as const satisfies Record<OgImageVariant, OgImageSize>
 
 export const SITE_OG_IMAGE_SIZE = OG_IMAGE_SIZE.card
 

@@ -1,7 +1,7 @@
 import { type FC, useId } from 'react'
 import type { Project } from '@entities/portfolio/project/project.schema'
+import { formatOrdinal } from '@shared/lib/format-ordinal'
 import type { PortfolioLocale } from '@shared/portfolio/constants/site'
-import { formatOrdinal } from '@shared/portfolio/lib/format-ordinal'
 
 export type CoverProjectListProps = { title: string; projects: readonly Project[]; locale: PortfolioLocale }
 

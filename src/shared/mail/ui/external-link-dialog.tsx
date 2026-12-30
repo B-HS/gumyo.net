@@ -14,17 +14,11 @@ import {
     AlertDialogTitle,
 } from '@sharpening/core/components/alert-dialog'
 import { buttonVariants } from '@sharpening/core/components/button'
+import { isSafeLinkUrl } from '@shared/lib/is-safe-link-url'
 
 type ExternalLinkDialogProps = {
     url: string | null
     onClose: () => void
-}
-
-const OPENABLE_PROTOCOLS = ['http:', 'https:', 'mailto:', 'tel:']
-
-const openExternalUrl = (url: string) => {
-    const protocol = URL.parse(url)?.protocol
-    if (protocol && OPENABLE_PROTOCOLS.includes(protocol)) window.open(url, '_blank', 'noopener,noreferrer')
 }
 
 /** Shows the address of a link from a message or an AI answer before it opens in a new tab. It is open while `url` is set. Only web, mail and phone addresses open. */
@@ -32,7 +26,7 @@ export const ExternalLinkDialog: FC<ExternalLinkDialogProps> = ({ url, onClose }
     const t = useTranslations()
 
     const handleOpen = () => {
-        if (url) openExternalUrl(url)
+        if (url && isSafeLinkUrl(url)) window.open(url, '_blank', 'noopener,noreferrer')
     }
 
     return (

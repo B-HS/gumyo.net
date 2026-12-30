@@ -1,4 +1,5 @@
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+import { MS_PER_DAY } from '@shared/lib/date-only'
+
 const NIGHTS_TO_DAYS_OFFSET = 1
 
 type TripLengthSource = {

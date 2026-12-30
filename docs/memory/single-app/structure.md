@@ -234,6 +234,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/hooks/use-load-more-sentinel.ts` | 화면 끝에서 다음 목록 요청 |
 | `src/shared/hooks/use-media-query.ts` | useMediaQuery 와 useIsMobile |
 | `src/shared/hooks/use-search-navigation.ts` | 필터 이동과 대기 상태 |
+| `src/shared/hooks/use-service-worker.ts` | 서비스 워커 등록 |
 | `src/shared/hooks/use-site-pathname.ts` | 공개 경로를 돌려주는 경로 hook |
 | `src/shared/hooks/use-stored-value.ts` | 브라우저 저장소 구독 |
 | `src/shared/hooks/use-theme-cycle.ts` | 테마 순환 |
@@ -253,6 +254,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/commit-focused-input.ts` | 단축키로 저장하기 전에 입력 중인 값을 확정하기 |
 | `src/shared/lib/content-permission.ts` | 작성자와 관리자 권한 판정 |
 | `src/shared/lib/copy-text.ts` | 클립보드 복사 |
+| `src/shared/lib/create-manifest-response.ts` | 앱 설치 정보 응답 |
 | `src/shared/lib/date-only.ts` | 날짜만 있는 값의 형식, 검증, 변환 |
 | `src/shared/lib/date.ts` | 시각 형식 |
 | `src/shared/lib/decode-html-entities.ts` | HTML 문자 참조 풀기 |
@@ -261,6 +263,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/escape-markup.ts` | XML 과 HTML 특수문자 처리 |
 | `src/shared/lib/format-file-size.ts` | 파일 크기 표기 |
 | `src/shared/lib/format-link-host.ts` | 링크 주소 줄여 보이기 |
+| `src/shared/lib/format-ordinal.ts` | 두 자리 순번 |
 | `src/shared/lib/get-initials.ts` | 이름의 머리글자 |
 | `src/shared/lib/hex-color.ts` | hex 색 검증과 정규화 |
 | `src/shared/lib/history-gate.ts` | `popstate` 를 라우터보다 먼저 받는 곳. 위의 `instrumentation-client.ts` 가 켠다 |
@@ -270,6 +273,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/is-admin-role.ts` | 관리자 역할 판정. 관리 화면의 권한에는 쓰지 않는다 |
 | `src/shared/lib/is-mac-platform.ts` | Mac 판별 |
 | `src/shared/lib/is-plain-left-click.ts` | 수정 키 없는 왼쪽 클릭 판정 |
+| `src/shared/lib/is-safe-link-url.ts` | 링크로 열어도 되는 주소인지 검사 |
 | `src/shared/lib/keyboard.ts` | 조합 중이 아닌 Enter 판정 |
 | `src/shared/lib/login-path.ts` | 돌아올 주소 검사와 로그인 링크 |
 | `src/shared/lib/math.ts` | clamp 와 toPercent |
@@ -282,6 +286,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/parse-positive-int.ts` | 주소의 숫자 id 해석 |
 | `src/shared/lib/parse-stored-json.ts` | 저장된 JSON 검사 |
 | `src/shared/lib/profile-pathname.ts` | 프로필 주소 |
+| `src/shared/lib/read-as-data-url.ts` | 파일을 data URL 로 읽기 |
 | `src/shared/lib/rich-text/*.ts` | Tiptap 문서 규칙과 추출 |
 | `src/shared/lib/search-params.ts` | 주소 쿼리 읽기와 바꾸기 |
 | `src/shared/lib/seo/create-llms-txt-response.ts` | llms.txt 응답 |
@@ -294,6 +299,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/lib/seo/root-viewport.constant.ts` | 기본 viewport |
 | `src/shared/lib/seo/serialize-json-ld.ts` | JSON-LD 직렬화 |
 | `src/shared/lib/sidebar-state-cookie.ts` | 사이드바 상태 쿠키 |
+| `src/shared/lib/to-hex.ts` | 바이트를 16진수로 적기 |
 | `src/shared/lib/truncate-text.ts` | 글자 수로 자르기 |
 | `src/shared/lib/write-browser-cookie.ts` | 브라우저 쿠키 쓰기 |
 | `src/shared/messages/common/{ko,ja,en}.json` | 뜻이 같은 공통 문구 |

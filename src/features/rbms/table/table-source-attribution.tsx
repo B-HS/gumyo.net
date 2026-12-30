@@ -1,14 +1,12 @@
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { TableSnapshotSummary } from '@entities/rbms/table-snapshot/table-snapshot.schema'
-import { formatKstDateTime } from '@shared/lib/date'
+import { formatEpochDateTime } from '@shared/rbms/lib/format'
 import { ExternalAnchor } from '@shared/ui/external-anchor'
 
 type TableSourceAttributionProps = { source: NonNullable<TableSnapshotSummary['source']> }
 
 const DATA_HASH_PREVIEW_LENGTH = 12
-
-const formatEpochTime = (value: number) => formatKstDateTime(new Date(value).toISOString())
 
 /** Where a copied table comes from and when the server read it. */
 export const TableSourceAttribution: FC<TableSourceAttributionProps> = ({ source }) => {
@@ -29,8 +27,8 @@ export const TableSourceAttribution: FC<TableSourceAttributionProps> = ({ source
                 </ExternalAnchor>
             </p>
             <p className='text-muted-foreground tabular-nums'>
-                {t('source.fetchedAt', { date: formatEpochTime(source.fetched_at) })} ·{' '}
-                {t('source.checkedAt', { date: formatEpochTime(source.checked_at) })} · SHA-256{' '}
+                {t('source.fetchedAt', { date: formatEpochDateTime(source.fetched_at) })} ·{' '}
+                {t('source.checkedAt', { date: formatEpochDateTime(source.checked_at) })} · SHA-256{' '}
                 <code className='font-mono'>{source.data_sha256.slice(0, DATA_HASH_PREVIEW_LENGTH)}</code>
             </p>
         </section>

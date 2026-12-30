@@ -1,5 +1,15 @@
 import { expect, test } from 'bun:test'
-import { formatChartTitle, formatHash, formatHoursMinutes, formatPercent, formatRating, getMaxExScore } from '@shared/rbms/lib/format'
+import {
+    formatChartTitle,
+    formatEpochDateTime,
+    formatHash,
+    formatHoursMinutes,
+    formatPercent,
+    formatRating,
+    formatSignedMs,
+    getMaxExScore,
+    MISSING_VALUE,
+} from '@shared/rbms/lib/format'
 
 const SHA256 = 'b1946ac92492d2347c6235b4d2611184'
 
@@ -34,4 +44,13 @@ test('EX 만점은 노트마다 2점이다', () => {
 test('제목이 비면 받은 이름표에 해시를 붙인다', () => {
     expect(formatChartTitle({ title: '  ', sha256: SHA256 }, 'Untitled')).toBe('Untitled b1946ac9…')
     expect(formatChartTitle({ title: ' Song ', sha256: SHA256 }, 'Untitled')).toBe('Song')
+})
+
+test('서버의 밀리초를 한국 때로 적고, 읽을 수 없는 값은 줄표로 적는다', () => {
+    expect(formatEpochDateTime(Date.UTC(2026, 0, 2, 3, 4))).toContain('12:04')
+    expect(formatEpochDateTime(Number.NaN)).toBe(MISSING_VALUE)
+})
+
+test('어긋난 때는 부호와 소수 한 자리로 적는다', () => {
+    expect([3.24, 0, -1.96].map(formatSignedMs)).toEqual(['+3.2 ms', '0.0 ms', '-2.0 ms'])
 })
