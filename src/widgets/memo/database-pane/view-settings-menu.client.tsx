@@ -48,18 +48,22 @@ type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen'> & {
 
 const DEFAULT_CARD: MemoCard = { picture: 'none', size: 'medium', isFitted: false, hasColoredColumns: false }
 const NOTHING = ''
+const COVER = 'cover'
+const CONTENT = 'content'
+const PICTURE_VALUES = { none: NOTHING, cover: COVER, content: CONTENT } as const satisfies Record<Exclude<MemoCard['picture'], 'property'>, string>
 const DATE_WAYS_START = 'value'
 
 type GroupFieldsProps = Pick<SettingsFormProps, 'view' | 'properties' | 'grouping'> & {
-    /** Whether these are the groups inside of the groups. */
-    isInside?: boolean
+    /** What the groups inside of the groups are called, if these are them. */
+    insideLabel?: string
 }
 
-const GroupFields: FC<GroupFieldsProps> = ({ view, properties, grouping, isInside = false }) => {
+const GroupFields: FC<GroupFieldsProps> = ({ view, properties, grouping, insideLabel }) => {
     const id = useId()
     const t = useTranslations('memo')
     const { changeViewConfig } = useStructureCommands()
 
+    const isInside = insideLabel !== undefined
     const save = (group: MemoGrouping | undefined) => changeViewConfig(view, isInside ? { subgroup: group } : { group })
     const ways = grouping === null ? [] : listGroupWays(grouping.property)
     const isDate = ways.includes('month')
@@ -67,7 +71,7 @@ const GroupFields: FC<GroupFieldsProps> = ({ view, properties, grouping, isInsid
 
     return (
         <>
-            <FormField label={t(isInside ? 'chart.split' : 'database.group')} htmlFor={`${id}-group`}>
+            <FormField label={insideLabel ?? t('database.group')} htmlFor={`${id}-group`}>
                 <OptionSelect
                     id={`${id}-group`}
                     options={[...none, ...properties.filter(canGroup).map((property) => ({ value: property.id, label: property.name }))]}
@@ -103,7 +107,7 @@ const GroupFields: FC<GroupFieldsProps> = ({ view, properties, grouping, isInsid
                     />
                 </FormField>
             ) : null}
-            {grouping === null || isInside ? null : (
+            {grouping === null || (isInside && view.type !== 'board') ? null : (
                 <>
                     <SwitchField
                         id={`${id}-reversed`}
@@ -132,6 +136,12 @@ const CardFields: FC<Pick<SettingsFormProps, 'view' | 'properties'>> = ({ view, 
     const save = (changes: Partial<MemoCard>) => changeViewConfig(view, { card: { ...card, ...changes } })
     const pictures = properties.filter(({ type }) => type === 'files')
 
+    const savePicture = (value: string) => {
+        if (value === NOTHING) save({ picture: 'none', propertyId: undefined })
+        else if (value === COVER || value === CONTENT) save({ picture: value, propertyId: undefined })
+        else save({ picture: 'property', propertyId: value })
+    }
+
     return (
         <>
             <FormField label={t('database.cardSize')} htmlFor={`${id}-size`}>
@@ -142,22 +152,20 @@ const CardFields: FC<Pick<SettingsFormProps, 'view' | 'properties'>> = ({ view, 
                     onValueChange={(size) => save({ size })}
                 />
             </FormField>
-            {pictures.length > 0 ? (
-                <FormField label={t('database.cardPicture')} htmlFor={`${id}-picture`}>
-                    <OptionSelect
-                        id={`${id}-picture`}
-                        options={[
-                            { value: NOTHING, label: t('database.cardPictureNone') },
-                            ...pictures.map((property) => ({ value: property.id, label: property.name })),
-                        ]}
-                        value={card.picture === 'property' ? (card.propertyId ?? NOTHING) : NOTHING}
-                        onValueChange={(propertyId) =>
-                            save(propertyId === NOTHING ? { picture: 'none', propertyId: undefined } : { picture: 'property', propertyId })
-                        }
-                    />
-                </FormField>
-            ) : null}
-            {card.picture === 'property' ? (
+            <FormField label={t('database.cardPicture')} htmlFor={`${id}-picture`}>
+                <OptionSelect
+                    id={`${id}-picture`}
+                    options={[
+                        { value: NOTHING, label: t('database.cardPictureNone') },
+                        { value: COVER, label: t('database.cardPictureCover') },
+                        { value: CONTENT, label: t('database.cardPictureContent') },
+                        ...pictures.map((property) => ({ value: property.id, label: property.name })),
+                    ]}
+                    value={card.picture === 'property' ? (card.propertyId ?? NOTHING) : PICTURE_VALUES[card.picture]}
+                    onValueChange={savePicture}
+                />
+            </FormField>
+            {card.picture !== 'none' ? (
                 <SwitchField
                     id={`${id}-fitted`}
                     label={t('database.cardFitted')}
@@ -270,7 +278,15 @@ const SettingsForm: FC<SettingsFormProps> = ({ source, view, properties, groupin
                 {isForm || view.type === 'map' || view.type === 'calendar' || chartType === 'number' ? null : (
                     <GroupFields view={view} properties={properties} grouping={grouping} />
                 )}
-                {canSplit ? <GroupFields view={view} properties={properties} grouping={subgrouping} isInside /> : null}
+                {canSplit ? <GroupFields view={view} properties={properties} grouping={subgrouping} insideLabel={t('chart.split')} /> : null}
+                {view.type === 'board' ? (
+                    <GroupFields
+                        view={view}
+                        properties={properties.filter(({ id }) => id !== grouping?.property.id)}
+                        grouping={subgrouping}
+                        insideLabel={t('database.lanes')}
+                    />
+                ) : null}
             </div>
             {chartType === null ? null : (
                 <Button

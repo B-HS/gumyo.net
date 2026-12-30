@@ -13,6 +13,22 @@ const sortSchema = z.object({ field: z.enum(MEMO_SORT_FIELDS), direction: z.enum
 /** A change replaces all of it, so what the app does not know is kept. */
 const styleSchema = z.looseObject({ sort: sortSchema.optional().catch(undefined), groupsByDate: z.boolean().optional().catch(undefined) })
 
+/** The picture above a page. `offset` is the part of a high one that shows, from its top at 0 to its bottom at 1. */
+const coverSchema = z.discriminatedUnion('type', [
+    z.object({ type: z.literal('color'), color: z.string() }),
+    z.object({ type: z.literal('file'), fileId: z.string(), offset: z.number().default(0) }),
+    z.object({ type: z.literal('url'), url: z.string(), offset: z.number().default(0) }),
+])
+
+/** What the hub has counted in the text. */
+const digestSchema = z.object({
+    taskCount: countSchema.default(0),
+    doneCount: countSchema.default(0),
+    fileCount: countSchema.default(0),
+    /** The first picture. */
+    imageId: z.string().nullable().default(null),
+})
+
 export const memoPageSchema = z.object({
     id: z.string(),
     kind: z.enum(PAGE_KINDS).catch('page'),
@@ -28,6 +44,7 @@ export const memoPageSchema = z.object({
     values: memoValuesSchema.default({}),
     position: z.string(),
     title: z.string(),
+    cover: coverSchema.nullable().catch(null).default(null),
     /** Only of folders and smart folders so far: how their list is sorted. */
     style: styleSchema.nullable().default(null),
     /** What a smart folder shows. */
@@ -50,6 +67,8 @@ export const memoPageSchema = z.object({
     encryption: memoEncryptionSchema.nullable().default(null),
     documentRevision: countSchema.nullable(),
     snippet: z.string().nullable(),
+    /** `null` for a text without any of these, and for a locked one. */
+    digest: digestSchema.nullable().catch(null).default(null),
     /** The names of the tags in the text. */
     tags: z.array(z.string()).readonly().default([]),
     seq: countSchema,
@@ -58,5 +77,6 @@ export const memoPageSchema = z.object({
 })
 
 export type MemoSort = z.infer<typeof sortSchema>
+export type MemoCover = z.infer<typeof coverSchema>
 export type MemoPageStyle = z.infer<typeof styleSchema>
 export type MemoPage = z.infer<typeof memoPageSchema>
