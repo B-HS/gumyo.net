@@ -180,6 +180,22 @@ describe('블로그 초안으로 보내기', () => {
         expect(call?.body).toEqual({ id: expect.any(String), isNew: true, overwrites: false })
     })
 
+    test('그림이 많아 나중에 다시 오라고 하면 같은 번호로 이어서 보낸다', async () => {
+        const hub = await start({}, ({ pathname }) => {
+            if (pathname !== DRAFT_PATH) return null
+            if (hub.calls.filter(({ path }) => path === DRAFT_PATH).length < 2)
+                return Response.json({ success: false, error: { code: 'SERVICE_UNAVAILABLE' } }, { status: 503, headers: { 'Retry-After': '1' } })
+            return createDataResponse({ ...sent, missingFileCount: 1, missingFiles: [{ name: '파도.mp4', reason: 'tooLarge' }] })
+        })
+        const dialog = await chooseItem('블로그 초안으로 보내기')
+        expect(dialog.getByText('댓글과 다른 메모로 가는 링크는 빠집니다. 그림과 첨부는 함께 갑니다.')).toBeDefined()
+        await press(dialog.getByRole('button', { name: '초안으로 보내기' }))
+        await waitUntilClosed()
+        const ids = hub.calls.filter(({ path }) => path === DRAFT_PATH).map(({ body }) => body)
+        expect(ids).toHaveLength(2)
+        expect(ids[0]).toEqual(ids[1])
+    })
+
     test('블로그에서 고친 글은 물어본 뒤에만 덮어쓴다', async () => {
         const hub = await start({ links: [createPost('draft')] }, ({ pathname, body }) => {
             if (pathname !== DRAFT_PATH) return null

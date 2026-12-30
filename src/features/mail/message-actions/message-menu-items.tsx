@@ -6,6 +6,7 @@ import type { FC } from 'react'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@sharpening/core/components/dropdown-menu'
 import { MoveMenuItems } from '@features/mail/move-menu/move-menu-items'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 import { DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '@shared/ui/dropdown-menu-sub'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
@@ -19,8 +20,6 @@ export type MessageMenuItemsProps = {
     onSendToMemo?: () => void
     moveTargets?: MailboxFolder[]
 }
-
-const DESTRUCTIVE_ITEM_CLASS = 'text-destructive focus:bg-destructive/10 focus:text-destructive'
 
 /** Items of the menu of one message. An action without a handler is left out. */
 export const MessageMenuItems: FC<MessageMenuItemsProps> = ({
@@ -83,7 +82,7 @@ export const MessageMenuItems: FC<MessageMenuItemsProps> = ({
             {onDelete && (
                 <>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem className={DESTRUCTIVE_ITEM_CLASS} onSelect={onDelete}>
+                    <DropdownMenuItem className={DESTRUCTIVE_MENU_ITEM_CLASS} onSelect={onDelete}>
                         <Trash2 aria-hidden='true' />
                         {t('common.delete')}
                     </DropdownMenuItem>

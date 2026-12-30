@@ -1,6 +1,6 @@
 # Sharpening 컴포넌트를 쓸 때 주의할 점
 
-기준은 `@sharpening/core` 와 `@sharpening/css` 1.1.0 이다. 버전을 올리면 이 문서의 제약이 남아 있는지 먼저 확인한다.
+기준은 `@sharpening/core` 와 `@sharpening/css` 1.2.0 이다. 버전을 올리면 이 문서의 제약이 남아 있는지 먼저 확인한다.
 
 ## 대상 파일
 
@@ -89,7 +89,7 @@
 - `MediaImage` 는 불러오기 전과 JavaScript 가 돌기 전에 투명하다. 서버 HTML 에서 바로 보여야 하는 그림에는 `img` 나 `next/image` 를 쓴다. 감싼 요소가 `div` 라 문단 안에 넣지 못한다. 비율은 `containerClassName` 으로 잡는다.
 - `AvatarImage` 는 브라우저가 `src` 를 다 받은 뒤에야 그려서 서버 HTML 에 없다. `srcSet` 을 함께 주면 다른 크기를 한 번 더 받을 수 있으므로 알맞은 크기의 `src` 하나만 넘긴다. 예: `src/shared/blog/lib/image/create-avatar-image-src.ts`.
 - `ImageLightbox` 는 `srcSet` 을 받지 않고 밀어서 넘기지 못한다. 작은 그림을 먼저 보이려면 `previewUrl`, 불러오는 중과 실패는 `status` 를 넘긴다.
-- `VirtualScroll` 은 다시 그릴 때마다 막대를 숨기는 타이머를 지운다. 막대가 뜬 순간 화면이 다시 그려지면 다음 스크롤까지 남을 수 있다. 길이는 첫 자식의 크기로 재므로 늦게 오는 내용은 요소 하나로 감싼다. 가로 목록을 마우스로 끌면 바로 다음 클릭 한 번을 막는다.
+- `VirtualScroll` 의 막대 길이는 첫 자식의 크기로 재므로 늦게 오는 내용은 요소 하나로 감싼다. 가로 목록을 마우스로 끌면 바로 다음 클릭 한 번을 막는다.
 - 브라우저의 기본 스크롤 막대를 보이지 않는다(사용자 결정 2026-12-30). 스크롤되는 칸은 `overflow-y-auto` 대신 `src/shared/ui/scroll-frame.client.tsx` 의 `ScrollFrame` 으로 만든다. 크기와 `max-h-*` 는 `className`, 여백과 배치는 `contentClassName` 에 준다. 목록이 스스로 스크롤을 다루면 `viewportRef` 를 넘기고, 이벤트와 `role` 은 스크롤되는 요소에 붙는다.
 - 스크롤되는 메뉴와 팝오버는 바깥을 `flex max-h-* flex-col p-0` 으로 두고 안에 `ScrollFrame contentClassName='p-1'` 을 넣는다. 바깥이 스크롤되면 막대도 함께 밀린다.
 - 새 화면에서는 `VirtualScroll` 을 바로 쓰지 않는다. 이미 바로 쓴 곳은 막대가 같으므로 둔다. 창에는 `page-scroll-tools.tsx`, 칸에는 `ScrollFrame` 을 쓴다. 터치로 막대를 끌면 끊기고 목록이 늘면 튀어서 `scrollbar.client.tsx` 가 끄는 일을 대신한다. [기록](../bug/2026-12-28-page-scrollbar-touch-drag.md)
@@ -97,7 +97,7 @@
 - 옆으로 넘치는 칸은 가로 막대의 자리 10px 을 아래에 둔다(`scrollbar-space.constant.ts`). 넘치지 않을 때, 터치 화면, 인쇄에서는 두지 않는다. `ScrollFrame` 은 스스로 두고, `Scrollbar` 를 직접 쓰면 그 부모에 `SCROLLBAR_SPACE_CLASS` 를 준다.
 - `BarSheet` 의 내용이 시트를 채우고 스스로 스크롤하면(검색 칸 아래의 목록, 대화) `isFilled` 를 준다. 없으면 안쪽 목록이 줄지 않아 시트 전체가 스크롤된다.
 - CodeMirror 처럼 스크롤되는 요소를 직접 만드는 편집기에는 `Scrollbar` 를 편집기의 형제로 두고 `targetRef` 에 그 요소를 넘긴다. 예: `src/widgets/keyboard-studio/json-editor/json-editor-panel.tsx`. 글 편집기 안에서는 `contenteditable=false` 인 요소로 감싼다. 메모의 표는 `src/features/memo/table/table-frame.tsx` 가 한다.
-- `Textarea`, `Command`, `Combobox`, `DatePicker` 의 안쪽 막대는 아직 브라우저의 것이다. Sharpening 을 고쳐야 한다. 폭이 모자라면 옆으로 미는 막대(`BAR_SCROLL_CLASS`, `BarStrip`)와 옆으로 넘기는 사진 줄은 막대를 숨긴다.
+- `Textarea`, `Command`, `Combobox`, `DatePicker` 는 1.2.0 부터 안쪽 막대를 스스로 그린다. `ScrollFrame` 으로 감싸지 않는다. `Textarea` 는 막대를 그리는 요소를 바로 앞의 형제로 두고 CSS anchor 로 겹친다. 부모에서 첫 자식을 고르는 스타일은 이 요소에 걸리고, 부모가 스크롤되는 칸이면 `ScrollFrame` 처럼 `relative` 여야 막대가 칸 밖으로 나가지 않는다. 폭이 모자라면 옆으로 미는 막대(`BAR_SCROLL_CLASS`, `BarStrip`)와 옆으로 넘기는 사진 줄은 막대를 숨긴다.
 - `ScrollArea` 의 안쪽은 `display: table` 이라 말줄임이 되지 않는다. 말줄임이 있는 목록은 `ScrollFrame` 을 쓴다.
 - `ScrollbarToc` 는 창의 스크롤 막대 자리에 목차를 겹쳐 그린다. 본문 오른쪽에 `data-slot='scrollbar-toc-rail'` 인 빈 칸을 두고 그 칸에는 아무것도 넣지 않는다. 이 칸에 포인터를 올리면 목차가 펼쳐진다. `scrollOffset` 을 넘기면 스크롤 막대와 자리가 어긋난다. 1024px 미만과 터치 기기에서는 숨으므로 다른 목차를 함께 둔다. 예: `src/widgets/blog/post-detail/post-detail.tsx`.
 - 말줄임하는 글자에 `leading-none` 을 주면 g, p, y 의 아래가 잘린다.

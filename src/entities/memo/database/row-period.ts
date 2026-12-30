@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { MemoGroupWay } from '@entities/memo/database/database.schema'
 import type { MemoCalendar } from '@entities/memo/filter/memo-calendar.type'
 import type { WeekStart } from '@entities/memo/settings/settings.schema'
-import { addDaysToDateOnly, fromDateOnly, isDateOnly, toDateOnly } from '@shared/lib/date-only'
+import { addDaysToDateOnly, fromDateOnly, getMonthStart, isDateOnly, toDateOnly } from '@shared/lib/date-only'
 
 export const PERIOD_UNITS = ['day', 'week', 'month', 'year'] as const
 
@@ -24,7 +24,6 @@ export type RowPeriod = { from: number; to: number }
 
 const DAYS_OF_WEEK = 7
 const MONTHS_OF_YEAR = 12
-const YEAR_MONTH_LENGTH = 7
 const YEAR_LENGTH = 4
 const DATE_LENGTH = 10
 const WEEKDAY = { sunday: 0, monday: 1 } as const satisfies Record<WeekStart, number>
@@ -55,7 +54,7 @@ export const listPeriods = (first: string, last: string, unit: PeriodUnit, limit
 /** The first day of the week, month or year that a day is in. */
 export const findFirstDay = (day: string, way: MemoGroupWay | PeriodUnit, weekStartsOn: WeekStart) => {
     if (way === 'week') return addDaysToDateOnly(day, -((toUtc(day).getUTCDay() - WEEKDAY[weekStartsOn] + DAYS_OF_WEEK) % DAYS_OF_WEEK))
-    if (way === 'month') return `${day.slice(0, YEAR_MONTH_LENGTH)}-01`
+    if (way === 'month') return getMonthStart(day)
     return way === 'year' ? `${day.slice(0, YEAR_LENGTH)}-01-01` : day
 }
 

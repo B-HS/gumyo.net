@@ -13,6 +13,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { getSenderName } from '@entities/mailbox/get-sender-name'
 import type { MailboxFolder, MailboxMessage } from '@entities/mailbox/mailbox.schema'
 import { ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger } from '@shared/ui/context-menu-sub'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 import { HighlightText } from '@shared/ui/highlight-text'
 import { useLongPress } from '@shared/mail/hooks/use-long-press'
 import { useSwipeActions } from '@shared/mail/hooks/use-swipe-actions'
@@ -20,7 +21,6 @@ import { sanitizeSnippet } from '@shared/mail/lib/sanitize-snippet'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { Timestamp } from '@shared/ui/timestamp'
 
-const DESTRUCTIVE_MENU_ITEM_CLASS = 'text-destructive focus:bg-destructive/10 focus:text-destructive'
 const HIDDEN_WHILE_ROW_ACTIONS_CLASS = 'group-hover:invisible [@media(hover:hover)]:group-has-[:focus-visible]:invisible'
 const PRIMARY_BUTTON = 0
 const ALWAYS_SHOWN_ROW_ACTION_COUNT = 2

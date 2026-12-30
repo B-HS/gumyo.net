@@ -8,6 +8,7 @@ import { Input } from '@sharpening/core/components/input'
 import { createFolderRows, groupFoldersByParent, listWayUp } from '@entities/memo/page/page-tree'
 import { isWebhookAddress } from '@entities/memo/webhook/webhook'
 import { type Webhook, WEBHOOK_EVENTS } from '@entities/memo/webhook/webhook.schema'
+import { SecretValue } from '@features/issued-secret/secret-value'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -63,11 +64,7 @@ export const WebhookSecretDialog: FC<DialogProps & { secret: string }> = ({ secr
                     <DialogDescription>{t('webhookSecretDescription')}</DialogDescription>
                 </DialogHeader>
                 <div className='flex flex-col gap-2 p-4'>
-                    <code
-                        translate='no'
-                        className='block border border-border bg-muted/40 px-2.5 py-2 font-mono text-xs leading-4 break-all select-all'>
-                        {secret}
-                    </code>
+                    <SecretValue>{secret}</SecretValue>
                     <p role='status' className='text-2xs leading-4 text-destructive empty:hidden'>
                         {isAsking && !isCopied ? t('webhookSecretNotCopied') : null}
                     </p>

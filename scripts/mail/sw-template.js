@@ -1,10 +1,19 @@
-const CACHE_NAME = 'mail-pwa-v2'
+const CACHE_PREFIX = '__CACHE_PREFIX__'
+const CACHE_NAME = `${CACHE_PREFIX}__VERSION__`
 
 const PRECACHE_ASSETS = ['/icons/icon-192x192.png', '/icons/icon-512x512.png']
 
 const STATIC_PATH_PREFIXES = ['/_next/static/', '/icons/']
 
 const isStaticAsset = (url) => STATIC_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))
+
+/** The version before stays, because it holds the page that is open now until the next visit. Everything older goes. */
+const deleteOldCaches = async () => {
+    const names = (await caches.keys()).filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+    await Promise.all(names.slice(0, -1).map((name) => caches.delete(name)))
+}
+
+const findCopy = async (target) => (await (await caches.open(CACHE_NAME)).match(target)) ?? caches.match(target)
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
@@ -16,12 +25,7 @@ self.addEventListener('install', (event) => {
 })
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches
-            .keys()
-            .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
-            .then(() => self.clients.claim()),
-    )
+    event.waitUntil(deleteOldCaches().then(() => self.clients.claim()))
 })
 
 self.addEventListener('fetch', (event) => {
@@ -44,6 +48,6 @@ self.addEventListener('fetch', (event) => {
                 }
                 return response
             })
-            .catch(() => caches.match(isNavigation ? url.pathname : event.request)),
+            .catch(() => findCopy(isNavigation ? url.pathname : event.request)),
     )
 })

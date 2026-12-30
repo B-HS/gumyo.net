@@ -2,6 +2,7 @@
 
 import { type FC, useId } from 'react'
 import { Button } from '@sharpening/core/components/button'
+import { SecretValue } from '@features/issued-secret/secret-value'
 import { CopyButton } from '@shared/ui/copy-button'
 
 export type IssuedSecretProps = {
@@ -28,9 +29,7 @@ export const IssuedSecret: FC<IssuedSecretProps> = ({ title, description, secret
                 </p>
                 <p className='text-2xs leading-relaxed text-muted-foreground'>{description}</p>
             </div>
-            <code translate='no' className='block border border-border bg-muted/40 px-2.5 py-2 font-mono text-xs leading-4 break-all select-all'>
-                {secret}
-            </code>
+            <SecretValue>{secret}</SecretValue>
             <div className='flex flex-col gap-2 sm:flex-row'>
                 <CopyButton text={secret} label={copyLabel} messages={copyMessages} />
                 <Button type='button' variant='ghost' size='sm' onClick={onClose}>

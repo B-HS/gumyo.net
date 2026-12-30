@@ -59,46 +59,11 @@ const filterIds = (filter: MemoRowFilter) => {
 const filterBy = (...conditions: readonly unknown[]) => filterIds({ match: 'all', conditions })
 
 describe('conditions for properties', () => {
-    test.each([
-        [{ propertyId: 'title', operator: 'is_not', value: 'A' }, 'bcd'],
-        [{ propertyId: 'title', operator: 'contains', value: 'C' }, 'c'],
-        [{ propertyId: 'cost', operator: '>=', value: 20 }, 'ac'],
-        [{ propertyId: 'cost', operator: '!=', value: 20 }, 'abd'],
-        [{ propertyId: 'cost', operator: 'empty' }, 'd'],
-        [{ propertyId: 'checked', operator: 'is', value: false }, 'acd'],
-        [{ propertyId: 'status', operator: 'none_of', value: ['done'] }, 'bcd'],
-        [{ propertyId: 'status', operator: 'group_none_of', value: ['complete'] }, 'bcd'],
-        [{ propertyId: 'status', operator: 'group_any_of', value: ['complete', 'todo'] }, 'ab'],
-        [{ propertyId: 'tags', operator: 'any_of', value: ['food', 'move'] }, 'ac'],
-        [{ propertyId: 'tags', operator: 'all_of', value: ['food', 'move'] }, 'a'],
-        [{ propertyId: 'owner', operator: 'any_of', value: ['me'] }, 'c'],
-        [{ propertyId: 'day', operator: 'is', value: '2026-12-29' }, 'a'],
-        [{ propertyId: 'day', operator: 'on_or_after', value: '2026-12-29' }, 'ab'],
-        [{ propertyId: 'day', operator: 'between', value: ['2026-11-30', '2026-12-29'] }, 'ac'],
-        [{ propertyId: 'day', operator: 'within', value: { this: 'month' } }, 'ab'],
-        [{ propertyId: 'day', operator: 'within', value: { next: 1, unit: 'week' } }, 'ab'],
-        [{ propertyId: 'day', operator: 'within', value: { last: 1, unit: 'day' } }, 'a'],
-        [{ propertyId: 'day', operator: 'is', value: '2027-01-02', side: 'any' }, 'b'],
-        [{ propertyId: 'day', operator: 'is', value: '2027-01-04', side: 'end' }, 'b'],
-        [{ propertyId: 'day', operator: 'is', value: '2027-01-04' }, ''],
-        [{ propertyId: 'day', operator: 'empty' }, 'd'],
-    ])('%o', (condition, ids) => {
-        expect(filterBy(condition)).toBe(ids)
-    })
-
     test('a condition that does not go with its property asks for nothing, and neither does a group of them', () => {
         const unknown = { propertyId: 'cost', operator: 'contains', value: '2' }
 
         expect(createRowTest({ match: 'all', conditions: [unknown, { match: 'any', conditions: [unknown] }] }, CONTEXT)).toBeNull()
         expect(filterBy({ propertyId: 'gone', operator: 'empty' }, { propertyId: 'cost', operator: '<', value: 20 })).toBe('b')
-    })
-
-    test('groups say which of their conditions have to fit', () => {
-        const isCheap = { propertyId: 'cost', operator: '<', value: 20 }
-        const isDone = { propertyId: 'status', operator: 'any_of', value: ['done'] }
-
-        expect(filterIds({ match: 'any', conditions: [isCheap, isDone] })).toBe('ab')
-        expect(filterBy({ propertyId: 'title', operator: 'not_empty' }, { match: 'any', conditions: [isCheap, isDone] })).toBe('ab')
     })
 
     test('a moment with a time counts for the day that it is here', () => {

@@ -1,6 +1,6 @@
 # Sharpening 대조표
 
-`src/shared/ui`, `src/features`, `src/widgets` 의 공통 화면 조각마다 가장 가까운 Sharpening 컴포넌트, 안에서 쓰는 것, 직접 만든 이유를 적는다. 기준은 `@sharpening/core` 와 `@sharpening/css` 1.1.0 이다. 함정과 문구를 넘기는 방법은 [Sharpening 문서](../sharpening-components.md), 모양과 값은 [화면 기준](./ui-spec.md)에 있다.
+`src/shared/ui`, `src/features`, `src/widgets` 의 공통 화면 조각마다 가장 가까운 Sharpening 컴포넌트, 안에서 쓰는 것, 직접 만든 이유를 적는다. 기준은 `@sharpening/core` 와 `@sharpening/css` 1.2.0 이다. 함정과 문구를 넘기는 방법은 [Sharpening 문서](../sharpening-components.md), 모양과 값은 [화면 기준](./ui-spec.md)에 있다.
 
 - 새 조각을 만들면 그 묶음의 표에 한 줄을 더한다. 이유를 적을 수 없으면 Sharpening 의 것을 쓴다.
 - 화면을 그리지 않는 파일(`*.constant.ts`, 타입, 계산 함수)은 적지 않는다.
@@ -22,7 +22,7 @@
 | `src/shared/ui/theme-button.tsx` | 없음 | `BarIconButton` | 테마 전환 컴포넌트가 없다 |
 | `src/shared/ui/locale-dropdown.tsx` | `DropdownMenu` | `DropdownMenu`, `BarIconButton`, `RadioMenuGroup` | 언어 메뉴 컴포넌트가 없다 |
 | `src/shared/ui/radio-menu-group.tsx` | `DropdownMenuRadioGroup` | `DropdownMenuRadioGroup`, `DropdownMenuRadioItem` | 값이 문자열로 돌아오고 고른 값을 다시 눌러도 알린다. 값의 타입을 좁히고 같은 값을 거른다 |
-| `src/shared/ui/{dropdown,context}-menu-sub.tsx` | 없음 | radix-ui | 1.1.0 에 하위 메뉴가 없다 |
+| `src/shared/ui/{dropdown,context}-menu-sub.tsx` | 없음 | radix-ui | 1.2.0 에도 하위 메뉴가 없다 |
 | `src/shared/ui/resizable-handle.tsx` | 없음 | `react-resizable-panels` | 두 칸의 크기를 바꾸는 선이 없다 |
 | `src/shared/ui/shortcut-kbd.tsx` | `Kbd` | `Kbd` | 기기에 따라 글쇠 표기를 고르는 기능이 없다 |
 | `src/shared/ui/github-icon.ts` | 없음 | 없음 | 그림을 싣지 않는다. `lucide-react` 에도 없다 |
