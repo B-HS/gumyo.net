@@ -12,6 +12,7 @@ import {
 } from '@sharpening/core/components/dropdown-menu'
 import { cn } from '@sharpening/core/lib/cn'
 import type { LinkComponentType } from '@shared/ui/link-component.type'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 export type ActionMenuItem = { key: string; label: string; icon?: ReactNode; isDestructive?: boolean; isDisabled?: boolean } & (
     { href: string } | { onSelect: () => void }
@@ -58,40 +59,42 @@ export const ActionMenu: FC<ActionMenuProps> = ({
                 data-slot='action-menu'
                 align={align}
                 side={side}
-                className={cn('max-w-(--radix-dropdown-menu-content-available-width)', contentClassName)}>
-                {label ? <DropdownMenuLabel>{label}</DropdownMenuLabel> : null}
-                {items.map((item, index) => {
-                    const content = (
-                        <>
-                            {item.icon ? (
-                                <span aria-hidden='true' className='shrink-0'>
-                                    {item.icon}
-                                </span>
-                            ) : null}
-                            <span className='min-w-0 truncate leading-normal'>{item.label}</span>
-                        </>
-                    )
-                    const itemProps = {
-                        'data-action': item.key,
-                        'disabled': item.isDisabled,
-                        'className': item.isDestructive ? 'text-destructive focus:text-destructive' : undefined,
-                    }
+                className={cn('flex max-w-(--radix-dropdown-menu-content-available-width) flex-col p-0', contentClassName)}>
+                <ScrollFrame contentClassName='p-1'>
+                    {label ? <DropdownMenuLabel>{label}</DropdownMenuLabel> : null}
+                    {items.map((item, index) => {
+                        const content = (
+                            <>
+                                {item.icon ? (
+                                    <span aria-hidden='true' className='shrink-0'>
+                                        {item.icon}
+                                    </span>
+                                ) : null}
+                                <span className='min-w-0 truncate leading-normal'>{item.label}</span>
+                            </>
+                        )
+                        const itemProps = {
+                            'data-action': item.key,
+                            'disabled': item.isDisabled,
+                            'className': item.isDestructive ? 'text-destructive focus:text-destructive' : undefined,
+                        }
 
-                    return (
-                        <Fragment key={item.key}>
-                            {index > 0 && index === firstDestructiveIndex ? <DropdownMenuSeparator /> : null}
-                            {'href' in item ? (
-                                <DropdownMenuItem asChild {...itemProps}>
-                                    <LinkComponent href={item.href}>{content}</LinkComponent>
-                                </DropdownMenuItem>
-                            ) : (
-                                <DropdownMenuItem {...itemProps} onSelect={() => handleSelect(item.onSelect)}>
-                                    {content}
-                                </DropdownMenuItem>
-                            )}
-                        </Fragment>
-                    )
-                })}
+                        return (
+                            <Fragment key={item.key}>
+                                {index > 0 && index === firstDestructiveIndex ? <DropdownMenuSeparator /> : null}
+                                {'href' in item ? (
+                                    <DropdownMenuItem asChild {...itemProps}>
+                                        <LinkComponent href={item.href}>{content}</LinkComponent>
+                                    </DropdownMenuItem>
+                                ) : (
+                                    <DropdownMenuItem {...itemProps} onSelect={() => handleSelect(item.onSelect)}>
+                                        {content}
+                                    </DropdownMenuItem>
+                                )}
+                            </Fragment>
+                        )
+                    })}
+                </ScrollFrame>
             </DropdownMenuContent>
         </DropdownMenu>
     )

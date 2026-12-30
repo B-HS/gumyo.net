@@ -4,13 +4,14 @@ import { NodeViewContent, type NodeViewProps, NodeViewWrapper } from '@tiptap/re
 import { Captions, Copy, WrapText } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import { type FC, useState } from 'react'
+import { type FC, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { CODE_LANGUAGES, GRAPH, MERMAID, readCodeLanguage } from '@entities/memo/body/code-language'
 import { CaptionField } from '@features/memo/attachment/caption-field'
 import { copyText } from '@shared/lib/copy-text'
 import { OptionSelect } from '@shared/ui/option-select'
+import { Scrollbar } from '@shared/ui/scrollbar.client'
 
 const DiagramView = dynamic(() => import('@features/memo/code/diagram-view').then((module) => module.DiagramView))
 
@@ -21,6 +22,7 @@ const BUTTON_CLASS = 'size-7 rounded-none text-muted-foreground aria-pressed:tex
 
 /** A code with its language, and the picture of one that describes a diagram. */
 export const CodeBlock: FC<NodeViewProps> = ({ node: { attrs, textContent }, editor, updateAttributes }) => {
+    const codeRef = useRef<HTMLPreElement>(null)
     const [isCaptionOpen, setIsCaptionOpen] = useState(false)
     const [isCodeHidden, setIsCodeHidden] = useState(!editor.isEditable)
 
@@ -95,9 +97,14 @@ export const CodeBlock: FC<NodeViewProps> = ({ node: { attrs, textContent }, edi
                     </Button>
                 </div>
             </div>
-            <pre className={cn(isWrapped && 'is-wrapped', isDiagram && isCodeHidden && 'hidden')}>
-                <NodeViewContent<'code'> as='code' style={{ whiteSpace: 'inherit' }} />
-            </pre>
+            <div className={cn('relative', isDiagram && isCodeHidden && 'hidden')}>
+                <pre ref={codeRef} className={cn(isWrapped && 'is-wrapped')}>
+                    <NodeViewContent<'code'> as='code' style={{ whiteSpace: 'inherit' }} />
+                </pre>
+                <div contentEditable={false}>
+                    <Scrollbar targetRef={codeRef} orientation='horizontal' />
+                </div>
+            </div>
             {isDiagram ? (
                 <div contentEditable={false} className={cn(!isCodeHidden && 'border-t border-border')}>
                     {language === GRAPH ? <GraphView code={textContent} /> : <DiagramView code={textContent} />}

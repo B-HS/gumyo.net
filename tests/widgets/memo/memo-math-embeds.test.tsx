@@ -162,7 +162,7 @@ test('Mermaid 코드는 그림으로 보이고 코드를 가릴 수 있다', asy
     const diagram = await screen.findByRole('img', { name: '다이어그램' }, PATIENCE)
     expect(diagram.textContent).toContain('시안')
     await press(screen.getByRole('button', { name: '코드 가리기' }))
-    expect(editor.view.dom.querySelector('pre')?.classList.contains('hidden')).toBe(true)
+    expect(editor.view.dom.querySelector('pre')?.closest('.hidden')).not.toBeNull()
 })
 
 test('붙인 유튜브 주소를 화면으로 넣고 북마크로 바꾼다', async () => {

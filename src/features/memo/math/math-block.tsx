@@ -4,12 +4,13 @@ import type { Editor } from '@tiptap/core'
 import { SquareFunction } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import { type FC, type KeyboardEvent, useState } from 'react'
+import { type FC, type ReactElement, type KeyboardEvent, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
 import { Textarea } from '@sharpening/core/components/textarea'
 import { cn } from '@sharpening/core/lib/cn'
 import { takeUnfinished } from '@features/memo/body-editor/insert-unfinished'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type MathBlockProps = {
     latex: string
@@ -61,25 +62,30 @@ export const MathBlock: FC<MathBlockProps> = ({ latex, isBlock, editor, onChange
         ) : (
             <MathView latex={shown} isBlock={isBlock} />
         )
-    const frameClass = isBlock ? 'block w-full overflow-x-auto px-3 py-2 text-center' : 'inline-block max-w-full overflow-x-auto align-bottom'
+    const frameClass = isBlock
+        ? 'block w-max min-w-full px-3 py-2 text-center'
+        : 'inline-block max-w-full [scrollbar-width:none] overflow-x-auto align-bottom [&::-webkit-scrollbar]:hidden'
+    const renderFrame = (frame: ReactElement) => (isBlock ? <ScrollFrame orientation='horizontal'>{frame}</ScrollFrame> : frame)
 
-    if (!editor.isEditable) return <span className={frameClass}>{formula}</span>
+    if (!editor.isEditable) return renderFrame(<span className={frameClass}>{formula}</span>)
 
     return (
         <Popover open={isOpen} onOpenChange={handleOpenChange}>
-            <PopoverTrigger asChild>
-                <button
-                    type='button'
-                    aria-label={shown === '' ? t('math.empty') : t('math.edit', { latex: shown })}
-                    data-slot='math-block'
-                    className={cn(
-                        frameClass,
-                        'cursor-pointer outline-none hover:bg-muted/60 focus-visible:ring-1 focus-visible:ring-ring',
-                        isOpen && 'bg-muted/60',
-                    )}>
-                    {formula}
-                </button>
-            </PopoverTrigger>
+            {renderFrame(
+                <PopoverTrigger asChild>
+                    <button
+                        type='button'
+                        aria-label={shown === '' ? t('math.empty') : t('math.edit', { latex: shown })}
+                        data-slot='math-block'
+                        className={cn(
+                            frameClass,
+                            'cursor-pointer outline-none hover:bg-muted/60 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+                            isOpen && 'bg-muted/60',
+                        )}>
+                        {formula}
+                    </button>
+                </PopoverTrigger>,
+            )}
             <PopoverContent
                 align={isBlock ? 'center' : 'start'}
                 aria-label={t('math.title')}

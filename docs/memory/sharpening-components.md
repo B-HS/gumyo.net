@@ -95,7 +95,7 @@
 - 새 화면에서는 `VirtualScroll` 을 바로 쓰지 않는다. 이미 바로 쓴 곳은 막대가 같으므로 둔다. 창에는 `page-scroll-tools.tsx`, 칸에는 `ScrollFrame` 을 쓴다. 터치로 막대를 끌면 끊기고 목록이 늘면 튀어서 `scrollbar.client.tsx` 가 끄는 일을 대신한다. [기록](../bug/2026-12-28-page-scrollbar-touch-drag.md)
 - `ScrollFrame` 의 막대는 스크롤되는 요소의 형제라 내용이 다시 그려져도 숨기는 타이머가 지워지지 않는다. 막대의 빈 자리는 누를 수 없어 줄 끝의 버튼을 가리지 않는다. 대신 빈 자리를 눌러 건너뛰지 못한다.
 - `BarSheet` 의 내용이 시트를 채우고 스스로 스크롤하면(검색 칸 아래의 목록, 대화) `isFilled` 를 준다. 없으면 안쪽 목록이 줄지 않아 시트 전체가 스크롤된다.
-- CodeMirror 처럼 스크롤되는 요소를 직접 만드는 편집기에는 `Scrollbar` 를 편집기의 형제로 두고 `targetRef` 에 그 요소를 넘긴다. 예: `src/widgets/keyboard-studio/json-editor/json-editor-panel.tsx`
+- CodeMirror 처럼 스크롤되는 요소를 직접 만드는 편집기에는 `Scrollbar` 를 편집기의 형제로 두고 `targetRef` 에 그 요소를 넘긴다. 예: `src/widgets/keyboard-studio/json-editor/json-editor-panel.tsx`. 글 편집기 안에서는 `contenteditable=false` 인 요소로 감싼다. 메모의 표는 `src/features/memo/table/table-frame.tsx` 가 한다.
 - `Textarea`, `Command`, `Combobox`, `DatePicker` 의 안쪽 막대는 아직 브라우저의 것이다. Sharpening 을 고쳐야 한다. 폭이 모자라면 옆으로 미는 막대(`BAR_SCROLL_CLASS`, `BarStrip`)와 옆으로 넘기는 사진 줄은 막대를 숨긴다.
 - `ScrollArea` 의 안쪽은 `display: table` 이라 말줄임이 되지 않는다. 말줄임이 있는 목록은 `ScrollFrame` 을 쓴다.
 - `ScrollbarToc` 는 창의 스크롤 막대 자리에 목차를 겹쳐 그린다. 본문 오른쪽에 `data-slot='scrollbar-toc-rail'` 인 빈 칸을 두고 그 칸에는 아무것도 넣지 않는다. 이 칸에 포인터를 올리면 목차가 펼쳐진다. `scrollOffset` 을 넘기면 스크롤 막대와 자리가 어긋난다. 1024px 미만과 터치 기기에서는 숨으므로 다른 목차를 함께 둔다. 예: `src/widgets/blog/post-detail/post-detail.tsx`.
