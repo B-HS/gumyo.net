@@ -1,10 +1,10 @@
 import type { ScanMode } from '@shared/scan-cropper/constants/scanner'
 import { MAX_OUTPUT_PIXELS, MIN_OUTPUT_SIDE } from '@shared/scan-cropper/constants/scanner'
-import { toBlackAndWhite, toGrayscale } from '@shared/scan-cropper/lib/enhance'
+import { toBlackAndWhite, toGrayscale } from '@shared/lib/document-scan/enhance'
 import { ScanError } from '@shared/scan-cropper/lib/errors'
-import { measureQuad, orderPoints, type Point, type Quad, type QuadSize } from '@shared/scan-cropper/lib/geometry'
-import { warpPerspective } from '@shared/scan-cropper/lib/warp'
-import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import { measureQuad, orderPoints, type Point, type Quad, type QuadSize } from '@shared/lib/document-scan/geometry'
+import { warpPerspective } from '@shared/lib/document-scan/warp'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
 
 const CONVEXITY_EPSILON = 0.5
 

@@ -17,7 +17,9 @@ export const WEBHOOK_EVENTS = [
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number]
 
 export const DELIVERY_STATUSES = ['waiting', 'sending', 'delivered', 'failed'] as const
+export const DELIVERY_FILTERS = ['all', 'delivered', 'waiting', 'failed'] as const
 
+export type DeliveryFilter = (typeof DELIVERY_FILTERS)[number]
 export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number]
 
 export const webhookSchema = z.object({

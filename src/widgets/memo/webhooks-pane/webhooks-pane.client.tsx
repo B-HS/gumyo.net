@@ -11,7 +11,7 @@ import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { formatLinkHost } from '@shared/lib/format-link-host'
-import { APP_PATH } from '@shared/memo/constants/site'
+import { SETTINGS_PATH } from '@shared/memo/constants/site'
 import { createWebhookHref } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -21,12 +21,12 @@ import { PageBarBack } from '@shared/ui/page-bar-back'
 import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
-type WebhooksPaneProps = { selectedId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
+type WebhooksPaneProps = { onDialogOpen: (dialog: MemoDialog) => void }
 
 const SKELETON_COUNT = 4
 
-/** The addresses that hear of what happens to the memos, in the place of the list. */
-export const WebhooksPane: FC<WebhooksPaneProps> = ({ selectedId, onDialogOpen }) => {
+/** The addresses that hear of what happens to the memos, as a part of the settings. */
+export const WebhooksPane: FC<WebhooksPaneProps> = ({ onDialogOpen }) => {
     const t = useTranslations('memo')
     const { connection } = useMemoState()
     const { data, isError, refetch } = useQuery(webhooksQueryOptions())
@@ -40,11 +40,7 @@ export const WebhooksPane: FC<WebhooksPaneProps> = ({ selectedId, onDialogOpen }
         <li key={webhook.id} className='flex h-14 shrink-0 items-stretch border-b border-border bg-card'>
             <MemoLink
                 href={createWebhookHref(webhook.id)}
-                aria-current={webhook.id === selectedId ? 'true' : undefined}
-                className={cn(
-                    'flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3.5 transition-colors outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
-                    webhook.id === selectedId ? 'bg-foreground/8' : 'hover:bg-muted/60',
-                )}>
+                className='flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-3.5 transition-colors outline-none hover:bg-muted/60 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
                 <span className='flex items-center gap-2'>
                     <span className='min-w-0 flex-1 truncate text-xs leading-normal font-medium'>{webhook.name}</span>
                     <span
@@ -81,8 +77,8 @@ export const WebhooksPane: FC<WebhooksPaneProps> = ({ selectedId, onDialogOpen }
             label={t('webhooks')}
             title={t('webhooks')}
             lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
+                <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
+                    <PageBarBack variant='icon' href={SETTINGS_PATH} label={t('settingsPage.back')} linkComponent={MemoLink} />
                 </div>
             }
             status={

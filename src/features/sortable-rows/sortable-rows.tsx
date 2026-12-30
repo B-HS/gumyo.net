@@ -11,7 +11,7 @@ import {
     type DragEndEvent,
     type UniqueIdentifier,
 } from '@dnd-kit/core'
-import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useId, type FC, type PropsWithChildren } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { resolveReorder } from '@features/sortable-rows/reorder'
@@ -25,13 +25,15 @@ export type SortableRowsProps = PropsWithChildren<{
     ids: string[]
     labels: SortableRowsLabels
     onReorder: (from: number, to: number) => void
+    /** Whether the rows stand beside each other and wrap. */
+    isGrid?: boolean
     className?: string
 }>
 
 const POINTER_ACTIVATION_DISTANCE = 4
 
-/** Vertical list whose rows move by dragging or with the keyboard. Each row calls `useSortable` with its id. */
-export const SortableRows: FC<SortableRowsProps> = ({ ids, labels, onReorder, className, children }) => {
+/** List whose rows move by dragging or with the keyboard. Each row calls `useSortable` with its id. */
+export const SortableRows: FC<SortableRowsProps> = ({ ids, labels, onReorder, isGrid = false, className, children }) => {
     const dndContextId = useId()
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: POINTER_ACTIVATION_DISTANCE } }),
@@ -62,7 +64,7 @@ export const SortableRows: FC<SortableRowsProps> = ({ ids, labels, onReorder, cl
             collisionDetection={closestCenter}
             accessibility={{ announcements, screenReaderInstructions: { draggable: labels.instructions } }}
             onDragEnd={handleDragEnd}>
-            <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+            <SortableContext items={ids} strategy={isGrid ? rectSortingStrategy : verticalListSortingStrategy}>
                 <div className={cn('flex min-w-0 flex-col', className)}>{children}</div>
             </SortableContext>
         </DndContext>

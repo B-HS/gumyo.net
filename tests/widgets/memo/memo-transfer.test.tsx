@@ -14,6 +14,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const PATIENCE = { timeout: 4_000 }
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
@@ -67,9 +68,8 @@ const start = (path?: string) => {
 
 const openFromSettings = async (name: string) => {
     await screen.findAllByText('집안일', undefined, PATIENCE)
-    await openMenu(screen.getAllByRole('button', { name: /계정 메뉴/ })[0]!)
-    await press(await screen.findByRole('menuitem', { name: '설정' }))
-    await press(within(await screen.findByRole('dialog', { name: '설정' })).getByRole('button', { name: `${name}: 열기` }))
+    await visitMemoScreen('/app/settings/transfer')
+    await press(await screen.findByRole('button', { name: `${name}: 시작` }))
     return within(await screen.findByRole('dialog', { name }, PATIENCE))
 }
 

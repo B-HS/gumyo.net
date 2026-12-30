@@ -7,6 +7,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { isDatabase, type MemoFolderRow, resolveTreeKey } from '@entities/memo/page/page-tree'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { DraggedRow } from '@features/memo/folder-tree/dragged-row'
 
 type FolderTreeProps = {
@@ -59,7 +60,6 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
         <div role='tree' aria-label={label} data-slot='folder-tree' className='flex flex-col'>
             {rows.map(({ folder, depth, hasChildren, isExpanded, position, siblingCount }) => {
                 const isSelected = folder.id === selectedId
-                const PlaceIcon = getPlaceIcon(folder, isExpanded)
 
                 return (
                     <DraggedRow key={folder.id} folder={folder} isFixed={!canMove(folder)}>
@@ -85,7 +85,7 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
                                                 />
                                             ) : null}
                                         </span>
-                                        <PlaceIcon className='-ms-1.5 size-4' />
+                                        <PageIcon icon={folder.icon} fallback={getPlaceIcon(folder, isExpanded)} className='-ms-1.5 size-4' />
                                     </span>
                                 }
                                 style={{ paddingInlineStart: `${BASE_PADDING_PX + Math.min(depth, MAX_INDENT_DEPTH) * INDENT_PX}px` }}

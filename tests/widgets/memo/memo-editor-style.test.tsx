@@ -10,6 +10,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -200,12 +201,12 @@ test('목차는 머리말을 따라 바뀌고, 경로는 폴더로 간다', asyn
 
 test('설정을 켜면 체크한 항목이 목록 아래로 내려간다', async () => {
     const hub = await start('/app/p/plan', { plan: [{ type: 'taskList', content: [task('가', false), task('나', false)] }] })
-    const editor = await findEditor()
-    await openMenu(screen.getAllByRole('button', { name: /계정 메뉴/ })[0]!)
-    await press(await screen.findByRole('menuitem', { name: '설정' }))
+    await findEditor()
+    await visitMemoScreen('/app/settings/writing')
     await press(await screen.findByRole('switch', { name: '체크한 항목을 아래로' }))
     await waitFor(() => expect(hub.settingsChanges).toEqual([{ sortsCheckedItems: true }]), PATIENCE)
-    await act(async () => fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' }))
+    await visitMemoScreen('/app/p/plan')
+    const editor = await findEditor()
     await press(await within(body()).findByRole('checkbox', { name: '끝냄: 가' }))
     expect(readText(editor)).toBe('나 가')
 

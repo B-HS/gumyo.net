@@ -136,7 +136,7 @@ const writeDetail = ({ kind, data }) => {
 }
 
 /** Whoever is invited does not see the memo before they accept, which the list of notifications offers. */
-const findHref = ({ kind, pageId }) => (pageId && kind !== 'invite' ? `${APP_PATH}/p/${pageId}?in=inbox` : INBOX_PATH)
+const findHref = ({ kind, pageId }) => (pageId && kind !== 'invite' ? `${APP_PATH}/p/${pageId}` : INBOX_PATH)
 
 /** A title that is missing was hidden by the user, and an empty one was never given. */
 const findTitle = ({ title }, texts) => {

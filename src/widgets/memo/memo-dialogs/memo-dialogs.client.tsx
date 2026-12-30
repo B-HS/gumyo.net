@@ -32,6 +32,8 @@ import { ChartStyleDialog } from '@widgets/memo/memo-dialogs/chart-style-dialog.
 import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDialog } from '@widgets/memo/memo-dialogs/database-dialogs.client'
 import { FinishSprintDialog } from '@widgets/memo/memo-dialogs/finish-sprint-dialog.client'
 import { NewSprintDialog } from '@widgets/memo/memo-dialogs/new-sprint-dialog.client'
+import { PageCheckDialog } from '@widgets/memo/memo-dialogs/page-check-dialog.client'
+import { PageIconDialog } from '@widgets/memo/memo-dialogs/page-icon-dialog.client'
 import { PageLayoutDialog } from '@widgets/memo/memo-dialogs/page-layout-dialog.client'
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
@@ -42,15 +44,12 @@ import { ViewColorsDialog } from '@widgets/memo/memo-dialogs/view-colors-dialog.
 import {
     ChangeLockPasswordDialog,
     LockDialog,
-    LockSettingsDialog,
     RemoveLockDialog,
     RemoveLockedDialog,
     ResetLockDialog,
 } from '@widgets/memo/memo-dialogs/lock-dialogs.client'
-import { NotificationsDialog } from '@widgets/memo/memo-dialogs/notifications-dialog.client'
 import { PropertyDialog } from '@widgets/memo/memo-dialogs/property-dialog.client'
 import { QuickNoteDialog } from '@widgets/memo/memo-dialogs/quick-note-dialog.client'
-import { SettingsDialog } from '@widgets/memo/memo-dialogs/settings-dialog.client'
 import { ShareDialog } from '@widgets/memo/memo-dialogs/share-dialog.client'
 import { SmartFolderDialog } from '@widgets/memo/memo-dialogs/smart-folder-dialog.client'
 import { RemoveTagDialog, RenameTagDialog } from '@widgets/memo/memo-dialogs/tag-dialogs.client'
@@ -97,8 +96,6 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'remove-tag') return <RemoveTagDialog name={dialog.name} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'smart-folder') return <SmartFolderDialog folder={dialog.folder} draft={dialog.draft} onOpenChange={handleOpenChange} />
-    if (dialog.type === 'settings') return <SettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
-    if (dialog.type === 'notifications') return <NotificationsDialog onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'move-blocks') return <MoveBlocksDialog page={dialog.page} blockIds={dialog.blockIds} onOpenChange={handleOpenChange} />
     if (dialog.type === 'new-event') return <NewEventDialog day={dialog.day} page={dialog.page} onOpenChange={handleOpenChange} />
@@ -109,12 +106,13 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'connect') return <ConnectDialog page={dialog.page} onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'stored-file') return <StoredFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
     if (dialog.type === 'blog-draft') return <BlogDraftDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'page-icon') return <PageIconDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'page-check') return <PageCheckDialog page={pages.get(dialog.page.id) ?? dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'present') return <PresentDialog page={dialog.page} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'lock') return <LockDialog page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-lock') return <RemoveLockDialog page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'remove-locked') return <RemoveLockedDialog chosen={dialog.pages} onOpenChange={handleOpenChange} />
-    if (dialog.type === 'lock-settings') return <LockSettingsDialog onOpenChange={handleOpenChange} onDialogOpen={onDialogChange} />
     if (dialog.type === 'change-lock-password') return <ChangeLockPasswordDialog onOpenChange={handleOpenChange} />
     if (dialog.type === 'reset-lock') return <ResetLockDialog onOpenChange={handleOpenChange} />
 

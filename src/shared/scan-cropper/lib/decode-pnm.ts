@@ -1,6 +1,6 @@
 import { MAX_DECODED_PIXELS } from '@shared/scan-cropper/constants/scanner'
 import { ImageLoadError } from '@shared/scan-cropper/lib/errors'
-import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
 
 const MAX_CHANNEL_VALUE = 65535
 const WHITE = 255

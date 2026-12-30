@@ -10,6 +10,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -186,6 +187,39 @@ test('메모 안에서 찾고 바꾼다', async () => {
     await waitFor(() => expect(JSON.stringify(hub.getBody('plan').content)).toContain('배와'), PATIENCE)
 })
 
+test('다른 메모의 이름과 태그에서도 찾고, 바꿀 때는 건드리지 않는다', async () => {
+    const line = {
+        type: 'paragraph',
+        content: [
+            { type: 'text', text: '배포 전에 ' },
+            { type: 'pageMention', attrs: { pageId: 'release', blockId: null } },
+            { type: 'text', text: '을 본다. 배포 끝 ' },
+            { type: 'tag', attrs: { name: '배포' } },
+        ],
+    }
+    await start('/app/p/plan', { plan: [line] })
+    const editor = await findEditor()
+    await act(async () => fireEvent.keyDown(editor.view.dom, { key: 'f', ctrlKey: true }))
+    const bar = await screen.findByRole('search', { name: '메모 안에서 찾기' })
+    const words = within(bar).getByRole('searchbox', { name: '찾을 말' })
+    const count = () => within(bar).getByRole('status').textContent
+    await act(async () => fireEvent.change(words, { target: { value: '배포 목록을' } }))
+    expect(count()).toContain('1/1')
+    await act(async () => fireEvent.change(words, { target: { value: '배포' } }))
+    expect(count()).toContain('1/4')
+
+    await press(within(bar).getByRole('button', { name: '바꾸기 열기' }))
+    await act(async () => fireEvent.change(within(bar).getByRole('textbox', { name: '바꿀 말' }), { target: { value: '공개' } }))
+    await press(within(bar).getByRole('button', { name: '바꾸기' }))
+    expect(count()).toContain('1/3')
+    await press(within(bar).getByRole('button', { name: '바꾸기' }))
+    expect(count()).toContain('2/3')
+    await press(within(bar).getByRole('button', { name: '모두 바꾸기' }))
+    expect(count()).toContain('/2')
+    const written = editor.getJSON().content?.[0]?.content ?? []
+    expect(written.map((node) => ('text' in node ? node.text : node.type))).toEqual(['공개 전에 ', 'pageMention', '을 본다. 공개 끝 ', 'tag'])
+})
+
 test('붙인 주소를 제목이나 북마크로 바꾼다', async () => {
     await start('/app/p/plan', { plan: [paragraph('보기')] })
     const editor = await findEditor()
@@ -269,15 +303,14 @@ test('하위 메모를 만들어 연다', async () => {
 
 test('태그로 바꾸기와 단축키를 설정에서 고른다', async () => {
     const hub = await start('/app/p/plan')
-    const editor = await findEditor()
-    await openMenu(screen.getAllByRole('button', { name: /계정 메뉴/ })[0]!)
-    await press(await screen.findByRole('menuitem', { name: '설정' }))
-    const dialog = await screen.findByRole('dialog', { name: '설정' })
-    await press(within(dialog).getByRole('switch', { name: '띄어쓰면 태그로 바꾸기' }))
-    await press(within(dialog).getByRole('radio', { name: 'Notion' }))
+    await findEditor()
+    await visitMemoScreen('/app/settings/writing')
+    const pane = await screen.findByRole('region', { name: '글쓰기' })
+    await press(await within(pane).findByRole('switch', { name: '띄어쓰면 태그로 바꾸기' }))
+    await press(within(pane).getByRole('radio', { name: 'Notion' }))
     await waitFor(() => expect(hub.settingsChanges).toEqual([{ detectsTags: false }, { client: { shortcuts: 'notion' } }]), PATIENCE)
-    await act(async () => fireEvent.keyDown(dialog, { key: 'Escape' }))
-
+    await visitMemoScreen('/app/p/plan')
+    const editor = await findEditor()
     await act(async () => editor.commands.focus('end'))
     await act(async () => fireEvent.keyDown(editor.view.dom, { key: '2', keyCode: 50, ctrlKey: true, altKey: true }))
     expect(editor.getJSON().content?.[0]).toMatchObject({ type: 'heading', attrs: { level: 2 } })

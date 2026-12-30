@@ -17,8 +17,8 @@ import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { useToday } from '@shared/hooks/use-today'
-import { AI_SETTINGS_PATH, APP_PATH } from '@shared/memo/constants/site'
-import { createAskHref } from '@shared/memo/lib/memo-route'
+import { APP_PATH } from '@shared/memo/constants/site'
+import { createAskHref, createSettingsHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
@@ -29,10 +29,10 @@ import { PageBarBack } from '@shared/ui/page-bar-back'
 import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
-type AsksPaneProps = { selectedId: string | null; isSettings: boolean; onDialogOpen: (dialog: MemoDialog) => void }
+type AsksPaneProps = { selectedId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
 
 /** What was asked before, in the place of the list. */
-export const AsksPane: FC<AsksPaneProps> = ({ selectedId, isSettings, onDialogOpen }) => {
+export const AsksPane: FC<AsksPaneProps> = ({ selectedId, onDialogOpen }) => {
     const t = useTranslations('memo')
     const today = useToday() ?? ''
     const { connection } = useMemoState()
@@ -113,7 +113,7 @@ export const AsksPane: FC<AsksPaneProps> = ({ selectedId, isSettings, onDialogOp
                 </div>
             }
             end={
-                <BarIconButton isWide label={t('askSettings')} href={AI_SETTINGS_PATH} linkComponent={MemoLink} isActive={isSettings}>
+                <BarIconButton isWide label={t('askSettings')} href={createSettingsHref('ai')} linkComponent={MemoLink}>
                     <SlidersHorizontal aria-hidden='true' />
                 </BarIconButton>
             }

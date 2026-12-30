@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { type WebhookChanges, webhookDeliverySchema, type WebhookDraft, webhookSchema } from '@entities/memo/webhook/webhook.schema'
+import {
+    type DeliveryFilter,
+    type WebhookChanges,
+    webhookDeliverySchema,
+    type WebhookDraft,
+    webhookSchema,
+} from '@entities/memo/webhook/webhook.schema'
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { clientFetch } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
@@ -24,9 +30,13 @@ export const webhookApi = {
     renewSecret: (id: string) => clientFetch(createUrl(id, '/secret'), withSecretSchema, { method: 'POST' }),
     /** Sends something that means nothing and waits for the answer. */
     test: (id: string) => clientFetch(createUrl(id, '/test'), deliverySchema, { method: 'POST' }),
-    listDeliveries: (id: string, cursor: string, signal?: AbortSignal) =>
+    listDeliveries: (id: string, filter: DeliveryFilter, cursor: string, signal?: AbortSignal) =>
         clientFetch(
-            createHubUrl(`${WEBHOOKS_PATH}/${encodeURIComponent(id)}/deliveries`, { cursor: cursor || undefined, limit: PAGE_SIZE }),
+            createHubUrl(`${WEBHOOKS_PATH}/${encodeURIComponent(id)}/deliveries`, {
+                status: filter === 'all' ? undefined : filter,
+                cursor: cursor || undefined,
+                limit: PAGE_SIZE,
+            }),
             deliveriesSchema,
             { signal },
         ),

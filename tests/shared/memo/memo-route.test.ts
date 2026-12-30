@@ -4,6 +4,7 @@ import {
     createFileHref,
     createListHref,
     createPageHref,
+    createThreadHref,
     getOpenedFileId,
     isSameView,
     parseMemoRoute,
@@ -30,6 +31,8 @@ describe('parseMemoRoute', () => {
         ['/app/p/plan?in=all&history=a%2Fb', { type: 'page', pageId: 'plan', view: { type: 'all' }, history: '', ...PLAIN }],
         ['/app/archive', { type: 'list', view: { type: 'archive' } }],
         ['/app/p/plan?in=work', { type: 'page', pageId: 'plan', view: { type: 'folder', folderId: 'work' }, history: null, ...PLAIN }],
+        ['/app/p/plan?in=inbox', { type: 'page', pageId: 'plan', view: null, history: null, ...PLAIN }],
+        ['/app/inbox', { type: 'home' }],
         ['/app/p/plan?in=a%2Fb', { type: 'page', pageId: 'plan', view: null, history: null, ...PLAIN }],
     ] as const)('%s 를 읽는다', (address, route) => {
         expect(parse(address)).toEqual(route)
@@ -101,4 +104,10 @@ describe('첨부 모아 보기의 주소', () => {
         expect(getOpenedFileId(new URLSearchParams(address.split('?')[1]))).toBe('photo')
         expect(getOpenedFileId(new URLSearchParams('file=a%2Fb'))).toBeNull()
     })
+})
+
+test('목록을 말하지 않는 주소를 만든다', () => {
+    expect(createPageHref('plan', null)).toBe('/app/p/plan')
+    expect(createThreadHref('plan', null, 't-1')).toBe('/app/p/plan?thread=t-1')
+    expect(createThreadHref('plan', { type: 'all' }, 't-1')).toBe('/app/p/plan?in=all&thread=t-1')
 })

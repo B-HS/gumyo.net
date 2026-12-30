@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { useState, type FC } from 'react'
-import type { Point } from '@shared/scan-cropper/lib/geometry'
+import type { Point } from '@shared/lib/document-scan/geometry'
 import messages from '@shared/scan-cropper/messages/ko.json'
 import { mockNextIntl } from '@tests/support/next-intl'
 

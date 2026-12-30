@@ -5,9 +5,8 @@ import { Ellipsis, KeyRound, PencilLine, RefreshCw, Send, Trash2, Webhook as Web
 import { useTranslations } from 'next-intl'
 import { type FC, useId, useState } from 'react'
 import { badgeVariants } from '@sharpening/core/components/badge'
-import { type DeliveryFilter, fitsFilter } from '@entities/memo/webhook/webhook'
 import { deliveriesQueryOptions, webhooksQueryOptions } from '@entities/memo/webhook/webhook.query'
-import type { Webhook } from '@entities/memo/webhook/webhook.schema'
+import { DELIVERY_FILTERS, type DeliveryFilter, type Webhook } from '@entities/memo/webhook/webhook.schema'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
@@ -31,11 +30,10 @@ import { SectionBar } from '@shared/ui/section-bar'
 import { SwitchField } from '@shared/ui/switch-field'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
-type WebhookPaneProps = { webhookId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
+type WebhookPaneProps = { webhookId: string; onDialogOpen: (dialog: MemoDialog) => void }
 
 type DeliveriesProps = { webhookId: string }
 
-const FILTERS = ['all', 'delivered', 'waiting', 'failed'] as const satisfies readonly DeliveryFilter[]
 const SKELETON_COUNT = 6
 
 const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
@@ -43,10 +41,12 @@ const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
 
     const t = useTranslations('memo')
     const { sendAgain } = useWebhookCommands()
-    const { data, isError, isFetching, isFetchingNextPage, hasNextPage, refetch, fetchNextPage } = useInfiniteQuery(deliveriesQueryOptions(webhookId))
+    const { data, isError, isFetching, isFetchingNextPage, hasNextPage, refetch, fetchNextPage } = useInfiniteQuery(
+        deliveriesQueryOptions(webhookId, filter),
+    )
     const sentinelRef = useLoadMoreSentinel({ isEnabled: hasNextPage && !isFetchingNextPage && !isError, onLoadMore: () => void fetchNextPage() })
 
-    const deliveries = (data?.pages ?? []).flatMap(({ items }) => items).filter((delivery) => fitsFilter(delivery, filter))
+    const deliveries = (data?.pages ?? []).flatMap(({ items }) => items)
 
     const renderContent = () => {
         if (data === undefined && isError)
@@ -82,7 +82,7 @@ const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
                 }
             />
             <ul aria-label={t('deliveryFilter')} className='flex shrink-0 flex-wrap gap-1.5 border-b border-border bg-muted/20 px-3.5 py-2'>
-                {FILTERS.map((value) => (
+                {DELIVERY_FILTERS.map((value) => (
                     <li key={value} className='flex'>
                         <button
                             type='button'
@@ -100,7 +100,7 @@ const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
     )
 }
 
-/** One webhook with what was sent to it, in the place of the memo. */
+/** One webhook with what was sent to it, as a part of the settings. */
 export const WebhookPane: FC<WebhookPaneProps> = ({ webhookId, onDialogOpen }) => {
     const id = useId()
     const [isTesting, setIsTesting] = useState(false)
@@ -114,7 +114,7 @@ export const WebhookPane: FC<WebhookPaneProps> = ({ webhookId, onDialogOpen }) =
 
     const webhook = data?.find((other) => other.id === webhookId)
     const lead = (
-        <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
+        <div className='flex shrink-0 items-stretch'>
             <PageBarBack variant='icon' href={WEBHOOKS_PATH} label={t('backToList')} linkComponent={MemoLink} />
         </div>
     )

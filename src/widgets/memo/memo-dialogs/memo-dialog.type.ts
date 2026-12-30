@@ -20,6 +20,8 @@ export type ShareTab = 'people' | 'web'
 export type MemoDialog =
     | { type: 'create-folder'; parentId: string | null }
     | { type: 'rename-folder'; folder: MemoPage }
+    | { type: 'page-icon'; page: MemoPage }
+    | { type: 'page-check'; page: MemoPage }
     | { type: 'move'; page: MemoPage }
     | { type: 'move-many'; pages: readonly MemoPage[] }
     /** Asks for the password first. */
@@ -81,14 +83,11 @@ export type MemoDialog =
     | { type: 'search' }
     | { type: 'quick-note'; note: SharedNote }
     | { type: 'smart-folder'; folder: MemoPage | null; draft: SmartFolderDraft }
-    | { type: 'settings' }
-    | { type: 'notifications' }
     | { type: 'import' }
     /** `null` is for everything. */
     | { type: 'export'; root: MemoPage | null }
     | { type: 'lock'; page: MemoPage }
     | { type: 'remove-lock'; page: MemoPage }
-    | { type: 'lock-settings' }
     | { type: 'change-lock-password' }
     | { type: 'reset-lock' }
     | { type: 'keep-version'; pageId: string }

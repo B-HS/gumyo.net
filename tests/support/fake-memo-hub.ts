@@ -7,10 +7,10 @@ import type { MemoAccess, ReceivedInvite } from '@entities/memo/access/access.sc
 import { type AiProvider, aiProviderNameSchema, aiProviderSchema } from '@entities/ai/ai.type'
 import {
     type Ask,
+    type AskFound,
+    askFoundSchema,
     type AskMessage,
     askSchema,
-    type AskSource,
-    askSourceSchema,
     type IndexSettings,
     indexSettingsSchema,
 } from '@entities/memo/ask/ask.schema'
@@ -56,7 +56,7 @@ export type FakeVersion = MemoVersion & { content: JSONContent[] }
 export type FakeAsk = Ask & { messages: AskMessage[] }
 
 /** What the hub finds for every question, and what the model writes piece by piece. */
-export type FakeAnswer = { usedVectors: boolean; sources: readonly AskSource[]; pieces: readonly string[]; failure?: string }
+export type FakeAnswer = AskFound & { pieces: readonly string[]; failure?: string }
 
 type FakeMemoHubOptions = {
     pages: readonly MemoPage[]
@@ -92,6 +92,7 @@ type FakeMemoHubOptions = {
     invites?: readonly ReceivedInvite[]
     links?: Readonly<Record<string, FakeReceived>>
     calendar?: Partial<FakeCalendar>
+    settings?: Partial<MemoSettings>
     /** Answers before the rest of the hub does. `null` leaves it to the rest. */
     answer?: (call: { pathname: string; method: string; body: unknown }) => Response | null
 }
@@ -113,15 +114,16 @@ const ASKED_AT = '2026-12-29T10:00:00.000Z'
 const newAskSchema = askSchema.pick({ id: true, scope: true, title: true }).partial()
 const presenceSchema = z.strictObject({ clientId: z.string(), pageId: z.string(), state: z.string().nullable() })
 const questionSchema = z.object({ content: z.string(), provider: z.string(), modelId: z.string() })
-const localAnswerSchema = z.object({ question: z.string(), content: z.string(), modelId: z.string(), sources: z.array(askSourceSchema) })
+const localAnswerSchema = z.object({ question: z.string(), content: z.string(), modelId: z.string(), ...askFoundSchema.shape })
 const connectSchema = z.object({ provider: aiProviderNameSchema, credentials: z.object({ apiKey: z.string() }) })
 const templateRowSchema = z.object({
     id: z.string(),
-    sourceId: z.string(),
-    parentId: z.string(),
-    position: z.string(),
+    sourceId: z.string().nullable().default(null),
+    parentId: z.string().nullable().default(null),
+    position: z.string().default('a9'),
     templateId: z.string(),
-    values: memoValuesSchema,
+    title: z.string().default(''),
+    values: memoValuesSchema.default({}),
 })
 const newDatabaseSchema = z.object({ id: z.string(), title: z.string() })
 const csvSchema = z.object({ id: z.string(), csv: z.string() })
@@ -177,6 +179,7 @@ export const setUpFakeMemoHub = ({
     invites = [],
     links = {},
     calendar: firstCalendar = {},
+    settings: firstSettings = {},
     answer: answerFirst,
 }: FakeMemoHubOptions) => {
     const sharing = createFakeMemoAccess({ received, access, invites, links })
@@ -303,7 +306,7 @@ export const setUpFakeMemoHub = ({
         }
     }
 
-    const answerWebhook = (path: string, method: string, body: unknown) => {
+    const answerWebhook = (path: string, method: string, body: unknown, wanted: string | null) => {
         const [id = '', part] = path.split('/').slice(1)
         if (id === '' && method === 'GET') return createDataResponse([...webhooks.values()])
         const sent = webhookSchema.partial().parse(body ?? {})
@@ -325,7 +328,8 @@ export const setUpFakeMemoHub = ({
         const webhook = webhooks.get(id)
         if (webhook === undefined) return createErrorResponse(404, 'MEMO_WEBHOOK_NOT_FOUND', id)
         if (part === 'secret') return createDataResponse({ ...webhook, secret: 'whsec_second' })
-        if (part === 'deliveries') return createDataResponse({ items: deliveries, nextCursor: null })
+        if (part === 'deliveries')
+            return createDataResponse({ items: deliveries.filter(({ status }) => wanted === null || status === wanted), nextCursor: null })
         if (part === 'test') {
             const createdAt = new Date().toISOString()
             const delivery = deliver({
@@ -393,16 +397,16 @@ export const setUpFakeMemoHub = ({
 
     const streamAnswer = (ask: FakeAsk, body: unknown) => {
         const { content, provider, modelId } = questionSchema.parse(body)
-        const { usedVectors, sources, pieces, failure } = answer.value
+        const { pieces, failure, ...found } = answer.value
         const { gate } = answer
         const encoder = new TextEncoder()
         const stream = new ReadableStream<Uint8Array>({
             start: async (controller) => {
                 const send = (event: string, data: unknown) => controller.enqueue(encoder.encode(writeEvent(event, data)))
-                send('sources', { usedVectors, sources })
+                send('sources', found)
                 pieces.forEach((text) => send('delta', { text }))
                 await gate
-                if (failure === undefined) send('done', keepAnswer(ask, content, { content: pieces.join(''), sources, provider, modelId }))
+                if (failure === undefined) send('done', keepAnswer(ask, content, { content: pieces.join(''), ...found, provider, modelId }))
                 else send('error', { code: failure, message: failure })
                 controller.close()
             },
@@ -428,8 +432,14 @@ export const setUpFakeMemoHub = ({
             return streamAnswer(ask, body)
         }
         if (part === 'prompt') {
-            const { usedVectors, sources } = answer.value
-            return createDataResponse({ system: '메모로만 답한다', messages: [{ role: 'user', content: '조각과 질문' }], usedVectors, sources })
+            const { usedVectors, coverage, sources } = answer.value
+            return createDataResponse({
+                system: '메모로만 답한다',
+                messages: [{ role: 'user', content: '조각과 질문' }],
+                usedVectors,
+                coverage,
+                sources,
+            })
         }
         if (part === 'answers') {
             const { question, ...message } = localAnswerSchema.parse(body)
@@ -468,7 +478,7 @@ export const setUpFakeMemoHub = ({
         hub.seq += 1
         hub.pages = new Map([
             ...hub.pages,
-            [row.id, createMemoPage({ ...row, title: template.title, values: { ...template.values, ...values }, seq: hub.seq })],
+            [row.id, createMemoPage({ ...row, title: row.title || template.title, values: { ...template.values, ...values }, seq: hub.seq })],
         ])
         return createDataResponse(hub.pages.get(row.id))
     }
@@ -548,7 +558,7 @@ export const setUpFakeMemoHub = ({
     const insertions: { pageId: string; body: unknown }[] = []
     const vault = createFakeMemoVault()
     const settingsChanges: unknown[] = []
-    const settings: { value: MemoSettings } = { value: DEFAULT_MEMO_SETTINGS }
+    const settings: { value: MemoSettings } = { value: { ...DEFAULT_MEMO_SETTINGS, ...firstSettings } }
     const tagChanges: unknown[] = []
     const deletedIds: string[] = []
 
@@ -701,6 +711,7 @@ export const setUpFakeMemoHub = ({
                 ...structure.listChanges(),
                 ...sharing.listChanges(cursor === 0),
                 deleted: [...deletedIds.map((id) => ({ entity: 'page', id })), ...structure.listDeleted()],
+                settings: cursor === 0 ? settings.value : null,
                 nextCursor: `${hub.seq}`,
                 hasMore: false,
             })
@@ -757,7 +768,7 @@ export const setUpFakeMemoHub = ({
         if (pathname === '/api/memo/link-preview')
             return createDataResponse({ url: searchParams.get('url'), title: '한국의 산', description: '이름과 높이' })
 
-        if (pathname.startsWith(WEBHOOKS_PATH)) return answerWebhook(pathname.slice(WEBHOOKS_PATH.length), method, body)
+        if (pathname.startsWith(WEBHOOKS_PATH)) return answerWebhook(pathname.slice(WEBHOOKS_PATH.length), method, body, searchParams.get('status'))
         if (pathname.startsWith('/api/memo/webhook-deliveries/')) return redeliver(pathname.split('/').at(-2))
         if (pathname.startsWith(ASKS_PATH)) return answerAsk(pathname.slice(ASKS_PATH.length), method, body)
         if (pathname.startsWith(PROVIDERS_PATH)) return answerProviders(pathname.slice(PROVIDERS_PATH.length), method, body)

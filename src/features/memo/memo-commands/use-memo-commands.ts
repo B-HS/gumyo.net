@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import type { PagePlacement } from '@entities/memo/page/page-placement'
 import { createPositionAfter } from '@entities/memo/page/page-position'
-import type { MemoPage, MemoPageStyle } from '@entities/memo/page/page.schema'
+import type { MemoCover, MemoIcon, MemoPage, MemoPageStyle } from '@entities/memo/page/page.schema'
 import { createLastFavoritePosition, createLastPosition, findNotesFolder } from '@entities/memo/page/page-tree'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 
@@ -55,6 +55,10 @@ export const useMemoCommands = () => {
     const changeStyle = ({ id: pageId, style }: MemoPage, changes: Partial<MemoPageStyle>) =>
         store.change({ type: 'page.update', pageId, changes: { style: { ...style, ...changes } } })
 
+    const changeIcon = ({ id: pageId }: MemoPage, icon: MemoIcon | null) => store.change({ type: 'page.update', pageId, changes: { icon } })
+
+    const changeCover = ({ id: pageId }: MemoPage, cover: MemoCover | null) => store.change({ type: 'page.update', pageId, changes: { cover } })
+
     const rename = ({ id: pageId }: MemoPage, title: string) => store.change({ type: 'page.update', pageId, changes: { title } })
 
     const togglePin = ({ id: pageId, isPinned }: MemoPage) => store.change({ type: 'page.update', pageId, changes: { isPinned: !isPinned } })
@@ -62,6 +66,10 @@ export const useMemoCommands = () => {
     /** Nobody changes a page that is locked, and of a database only how it is made. */
     const toggleReadOnly = ({ id: pageId, isReadOnly }: MemoPage) =>
         store.change({ type: 'page.update', pageId, changes: { isReadOnly: !isReadOnly } })
+
+    /** What does not change is left out, because the hub writes down anew who has checked a memo. */
+    const changeCheck = ({ id: pageId }: MemoPage, changes: { ownerId: string | null; verification?: { until: string | null } | null }) =>
+        store.change({ type: 'page.update', pageId, changes })
 
     const toggleFavorite = ({ id: pageId, favoritePosition }: MemoPage) =>
         store.change({
@@ -144,6 +152,9 @@ export const useMemoCommands = () => {
         createSmartFolder,
         changeSmartFolder,
         changeStyle,
+        changeIcon,
+        changeCover,
+        changeCheck,
         rename,
         togglePin,
         toggleFavorite,

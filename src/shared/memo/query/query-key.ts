@@ -25,6 +25,10 @@ export const MEMO_QUERY_KEY = {
     THREAD: (threadId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'thread', threadId] as const,
     /** The buttons and automations of a page. */
     AUTOMATIONS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'automations', pageId] as const,
+    /** The quick notes with an address in their text. */
+    QUICK_NOTES_ABOUT: (url: string | null) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'quick-notes-about', url] as const,
+    /** The texts that are on this device. */
+    KEPT_BODIES: [...QUERY_KEY.VIEWER.ALL, 'memo', 'kept-bodies'] as const,
     WEBHOOKS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'webhooks'] as const,
     /** What was sent to a webhook. */
     DELIVERIES: (webhookId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'deliveries', webhookId] as const,
@@ -45,6 +49,7 @@ export const MEMO_QUERY_KEY = {
     EVENT: (uid: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'event', uid] as const,
     EVENT_SEARCH: (words: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'search', words] as const,
     /** What a search finds in the storage, and one of its files. */
+    TRANSCRIPT: (fileId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'transcript', fileId] as const,
     STORED_FILES: (words: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'stored-files', words] as const,
     STORED_FILE: (assetId: number) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'stored-file', assetId] as const,
     EVENT_GROUPS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'calendar', 'groups'] as const,

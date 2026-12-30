@@ -1,6 +1,6 @@
 import { MAX_DECODED_PIXELS } from '@shared/scan-cropper/constants/scanner'
 import { ImageLoadError } from '@shared/scan-cropper/lib/errors'
-import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
 
 const HEADER_SIZE = 18
 const getColorMapEntryBytes = (depth: number) => Math.max(1, Math.ceil(depth / 8))

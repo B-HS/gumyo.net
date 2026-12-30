@@ -10,6 +10,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -176,10 +177,9 @@ test('설정을 켜면 메뉴에서 id 를 복사한다', async () => {
     await start('/app/f/work')
     expect(within(await openRowMenu('계획')).queryByRole('menuitem', { name: 'id 복사' })).toBeNull()
     await act(async () => fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' }))
-    await openMenu(screen.getAllByRole('button', { name: /계정 메뉴/ })[0]!)
-    await press(await screen.findByRole('menuitem', { name: '설정' }))
+    await visitMemoScreen('/app/settings/developer')
     await press(await screen.findByRole('switch', { name: '메뉴에 id 복사 보이기' }))
-    await act(async () => fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' }))
+    await visitMemoScreen('/app/f/work')
     await press(within(await openRowMenu('계획')).getByRole('menuitem', { name: 'id 복사' }))
     expect(texts).toEqual(['plan'])
 })

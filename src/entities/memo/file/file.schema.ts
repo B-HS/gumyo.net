@@ -29,3 +29,8 @@ export type MemoFile = z.output<typeof memoFileSchema>
 
 /** What a block shows of a file, also of one that only this device has. */
 export type MemoFileInfo = Pick<MemoFile, 'kind' | 'name' | 'mimeType' | 'sizeBytes' | 'width' | 'height' | 'durationMs'>
+
+/** What is said in a sound, in order. */
+export const transcriptSchema = z.array(z.object({ startMs: z.number(), endMs: z.number(), text: z.string() }))
+
+export type Transcript = z.output<typeof transcriptSchema>
