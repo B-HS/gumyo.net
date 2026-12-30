@@ -1,14 +1,11 @@
 import { z } from 'zod'
+import { CREDENTIAL_LIFETIMES, DAYS_BY_CREDENTIAL_LIFETIME } from '@features/gumyo/credential-lifetime/credential-lifetime.constant'
 import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { KEY_KINDS } from '@widgets/gumyo/key-list/key-row'
 import { isApiError } from '@shared/api/api-error'
 
-export const KEY_LIFETIMES = ['30d', '90d', '1y', 'forever'] as const
 const MAX_KEY_NAME_LENGTH = 100
 
-export type KeyLifetime = (typeof KEY_LIFETIMES)[number]
-
-const DAYS_BY_LIFETIME = { '30d': 30, '90d': 90, '1y': 365, 'forever': undefined } as const satisfies Record<KeyLifetime, number | undefined>
 const NAME_TOO_LONG_MESSAGE = `${MAX_KEY_NAME_LENGTH}자까지 입력할 수 있습니다.`
 const REFUSED_MESSAGE = '이 값은 쓸 수 없습니다.'
 const ACCOUNT_GONE_MESSAGE = '이미 끊긴 계정입니다.'
@@ -20,7 +17,7 @@ export const keyIssueFormSchema = z
             .string()
             .trim()
             .refine((value) => [...value].length <= MAX_KEY_NAME_LENGTH, NAME_TOO_LONG_MESSAGE),
-        lifetime: z.enum(KEY_LIFETIMES),
+        lifetime: z.enum(CREDENTIAL_LIFETIMES),
         spotifyAccountId: z.string(),
     })
     .refine(({ kind, spotifyAccountId }) => kind === 'weather' || spotifyAccountId !== '', {
@@ -33,7 +30,7 @@ export type KeyIssueFormValues = z.infer<typeof keyIssueFormSchema>
 /** Turns checked form values into what the hub takes. A key without a name is sent without one. */
 export const toKeyInput = ({ name, lifetime, spotifyAccountId }: KeyIssueFormValues) => ({
     name: name === '' ? undefined : name,
-    expiresInDays: DAYS_BY_LIFETIME[lifetime],
+    expiresInDays: DAYS_BY_CREDENTIAL_LIFETIME[lifetime],
     spotifyAccountId: Number(spotifyAccountId),
 })
 

@@ -15,7 +15,7 @@ import { RecordPending } from '@features/gumyo/record-detail/record-pending'
 import { UserRoleBadges } from '@features/gumyo/user-role/user-role-badges'
 import { UserStatus } from '@features/gumyo/user-status/user-status'
 import { QuotaBar } from '@features/quota-bar/quota-bar'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { copyText } from '@shared/lib/copy-text'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
@@ -77,7 +77,7 @@ export const UserDetailScreen: FC<UserDetailScreenProps> = ({ userId, isSelf, ad
         createPath: createUserPath,
     })
 
-    if (isMissing(error)) return <UserMissing listHref={listHref} />
+    if (isNotFoundError(error)) return <UserMissing listHref={listHref} />
 
     const pathname = createUserPath(userId)
     const tab = access.canReadLogs && address.tab === 'requests' ? 'requests' : 'overview'

@@ -14,8 +14,8 @@ import { RecordHeader } from '@features/gumyo/record-detail/record-header'
 import { RecordPending } from '@features/gumyo/record-detail/record-pending'
 import { SeverityBadge } from '@features/gumyo/severity-badge/severity-badge'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
+import { isNotFoundError } from '@shared/api/api-error'
 import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
-import { isMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { copyText } from '@shared/lib/copy-text'
 import { formatJson } from '@shared/lib/format-json'
@@ -102,7 +102,7 @@ export const LogEventDetail: FC<LogEventDetailProps> = ({ eventId, listSearch, c
     })
     const { resolve, reopen, isBusy } = useLogEventResolution()
 
-    if (isMissing(error)) return <LogEventMissing listHref={listHref} />
+    if (isNotFoundError(error)) return <LogEventMissing listHref={listHref} />
 
     const isResolved = event !== undefined && event.resolvedAt !== null
 

@@ -19,8 +19,8 @@ import type { ResourceTableColumn } from '@features/gumyo/resource-table/resourc
 import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { isMissing } from '@shared/gumyo/lib/error-message'
 import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -96,7 +96,7 @@ export const AdminMailAccountList: FC<AdminMailAccountListProps> = ({ query, can
             await setActivity({ id: disableTarget.id, isActive: false })
             return true
         } catch (error) {
-            if (!isMissing(error)) return false
+            if (!isNotFoundError(error)) return false
             void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.MAIL_ACCOUNTS.ALL })
             return true
         }

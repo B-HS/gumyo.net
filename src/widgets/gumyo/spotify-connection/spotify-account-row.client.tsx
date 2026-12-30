@@ -10,7 +10,7 @@ import { useUpdateMySpotifyAccount } from '@entities/gumyo/spotify/spotify.query
 import type { SpotifyAccount } from '@entities/gumyo/spotify/spotify.schema'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { NameDialog } from '@features/name-dialog/name-dialog'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { CountText } from '@shared/ui/count-text'
@@ -45,7 +45,7 @@ export const SpotifyAccountRow: FC<SpotifyAccountRowProps> = ({ account, canConn
             toast.success(message)
             return true
         } catch (error) {
-            return isMissing(error)
+            return isNotFoundError(error)
         }
     }
 

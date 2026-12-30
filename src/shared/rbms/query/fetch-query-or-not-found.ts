@@ -1,7 +1,6 @@
 import type { FetchQueryOptions, QueryClient, QueryKey } from '@tanstack/react-query'
 import { notFound } from 'next/navigation'
-import { isNotFoundError } from '@shared/api/api-error'
-import { isApiError } from '@shared/api/api-error'
+import { isApiError, isNotFoundError } from '@shared/api/api-error'
 
 /**
  * Reads a query on the server and answers 404 when the hub says that it does not exist. Await it at the top of a page, before anything is sent.

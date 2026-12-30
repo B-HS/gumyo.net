@@ -6,8 +6,9 @@ import { adminHideCommentAction } from '@entities/post-comment/post-comment.acti
 import type { AdminCommentRecord } from '@entities/post-comment/post-comment.schema'
 import { CommentManageMenu } from '@features/comment/comment-manage-menu.client'
 import { callServerAction } from '@shared/api/action-result'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { getAuthorName, SECRET_NOTE } from '@widgets/gumyo/comment-list/comment-label'
 
 type CommentRowMenuProps = { comment: AdminCommentRecord; onRequestDelete: () => void }
@@ -22,7 +23,7 @@ export const CommentRowMenu: FC<CommentRowMenuProps> = ({ comment, onRequestDele
                 const result = await callServerAction(() => adminHideCommentAction(commentId, postId, isHide))
                 return { isRequestedHidden: isHide, isStillHidden: result.isHide }
             } catch (error) {
-                if (isMissing(error)) router.refresh()
+                if (isNotFoundError(error)) router.refresh()
                 throw error
             }
         },

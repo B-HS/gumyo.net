@@ -22,10 +22,10 @@ import { RESUME_VISIBILITY_LABEL } from '@features/gumyo/resume-label/resume-vis
 import { createResumeTitleColumn, RESUME_COLUMN } from '@features/gumyo/resume-table/resume-columns'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { callServerAction } from '@shared/api/action-result'
-import { isApiError } from '@shared/api/api-error'
+import { isApiError, isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { createDetailHref, createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -110,7 +110,7 @@ export const AdminResumeList: FC<AdminResumeListProps> = ({ query, canWrite, can
                 setDeleteTarget({ ...deleteTarget, isShownOnSite: true })
                 void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL })
             }
-            return isMissing(error)
+            return isNotFoundError(error)
         }
     }
 

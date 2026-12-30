@@ -17,9 +17,9 @@ import { ShownOnSiteBadge } from '@features/gumyo/resume-label/shown-on-site-bad
 import { RESUME_COLUMN } from '@features/gumyo/resume-table/resume-columns'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { callServerAction } from '@shared/api/action-result'
-import { isApiError } from '@shared/api/api-error'
+import { isApiError, isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CONSOLE_QUERY_KEY } from '@shared/gumyo/query/query-key'
 import { formatJson } from '@shared/lib/format-json'
 import { BarButton } from '@shared/ui/bar-button'
@@ -77,7 +77,7 @@ export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHr
         },
     })
 
-    const isGone = resumeId === null || isMissing(error)
+    const isGone = resumeId === null || isNotFoundError(error)
 
     if (isGone || !resume) {
         const renderNotice = () => {
@@ -119,8 +119,8 @@ export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHr
         } catch (cause) {
             const isRefused = isApiError(cause) && cause.code === RESUME_ERROR_CODE.SHOWN_ON_SITE
             if (isRefused) setIsRefusedAsShown(true)
-            if (isRefused || isMissing(cause)) void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL })
-            return isMissing(cause)
+            if (isRefused || isNotFoundError(cause)) void queryClient.invalidateQueries({ queryKey: CONSOLE_QUERY_KEY.RESUMES.ALL })
+            return isNotFoundError(cause)
         }
     }
 

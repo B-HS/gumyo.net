@@ -4,8 +4,8 @@ import { type FC, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { deleteCategoryAction } from '@entities/category/category.action'
 import { CATEGORY_ERROR_CODE } from '@entities/category/category.schema'
-import { isApiError } from '@shared/api/api-error'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { isApiError, isNotFoundError } from '@shared/api/api-error'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FormField } from '@shared/ui/form-field'
 import { formatCount } from '@shared/ui/format-count'
@@ -74,7 +74,7 @@ export const CategoryDeleteDialog: FC<CategoryDeleteDialogProps> = ({ category, 
                 return false
             }
             toast.error(getConsoleErrorMessage(cause, '카테고리를 삭제하지 못했습니다.', DELETE_ERROR_MESSAGE))
-            return isMissing(cause)
+            return isNotFoundError(cause)
         }
     }
 

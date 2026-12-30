@@ -19,8 +19,8 @@ import { MailTestResult } from '@features/gumyo/mail-account/mail-test-result'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { RecordPending } from '@features/gumyo/record-detail/record-pending'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useConnectResult } from '@shared/gumyo/hooks/use-connect-result'
-import { isMissing } from '@shared/gumyo/lib/error-message'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
@@ -92,7 +92,7 @@ export const OwnMailAccountDetail: FC<OwnMailAccountDetailProps> = ({ accountId 
 
     const { data: account, error } = accountQuery
 
-    if (isMissing(error)) return <MailAccountMissing listHref={listHref} />
+    if (isNotFoundError(error)) return <MailAccountMissing listHref={listHref} />
 
     const lastSyncStatus = isSyncing ? 'running' : (status?.lastSyncStatus ?? account?.lastSyncStatus ?? null)
     const syncHref = createOwnSyncHref(accountId)
