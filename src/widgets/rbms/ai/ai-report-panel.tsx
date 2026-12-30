@@ -7,10 +7,9 @@ import { aiProfileQueryOptions } from '@entities/rbms/ai-profile/ai-profile.quer
 import { useInterpretAiReport } from '@entities/rbms/ai-report/ai-report.query'
 import { aiReportQueryOptions } from '@entities/rbms/ai-report/ai-report.query-options'
 import type { AiReport } from '@entities/rbms/ai-report/ai-report.schema'
-import { AiDataNotice } from '@features/rbms/ai-data-notice/ai-data-notice'
 import { AiWeaknessList } from '@features/rbms/ai-weakness/ai-weakness-list'
 import { AiInsightList } from '@features/rbms/ai/ai-insight-list'
-import { AiInterpretSection } from '@features/rbms/ai/ai-interpret-section'
+import { AiInterpretBlock } from '@features/rbms/ai/ai-interpret-block'
 import { AiPanelStatus } from '@features/rbms/ai/ai-panel-status'
 import { AiTagResidualList } from '@features/rbms/ai/ai-tag-residual-list'
 import { formatAiMs, formatAiRatio } from '@features/rbms/ai/format-ai-value'
@@ -121,16 +120,9 @@ export const AiReportPanel: FC = () => {
                 )}
                 {lanes.length === 0 ? null : renderLanes(lanes)}
                 {renderHabits(view)}
-                {notice === null ? null : <AiDataNotice need={notice.need} />}
-                <AiInterpretSection
-                    label={t('aiLabel')}
-                    meta={answer}
-                    isPending={interpret.isPending}
-                    error={interpret.error}
-                    isBlocked={notice !== null}
-                    onInterpret={() => interpret.mutate({})}>
-                    {answer === null ? null : renderAnswer(answer.output)}
-                </AiInterpretSection>
+                <AiInterpretBlock label={t('aiLabel')} notice={notice} interpret={interpret} input={{}} answer={answer}>
+                    {renderAnswer}
+                </AiInterpretBlock>
             </>
         )
     }
