@@ -474,6 +474,7 @@ nginx 가 IP 하나에 동시에 32개까지만 받고 넘으면 429 로 답한�
 ## 편집기
 
 - 스키마는 `src/features/memo/body-schema` 이고 hub 의 `contract/memo/schema.json` 과 똑같아야 한다. Yjs 를 붙인 편집기는 모르는 블록과 속성을 문서에서 지우고, 지운 것이 다른 기기로 퍼진다. `tests/fixtures/memo` 의 계약 사본과 표본으로 견준다. hub 의 계약이 바뀌면 사본, 스키마, `BODY_SCHEMA_VERSION` 을 함께 고치고 hub 를 먼저 배포한다.
+- 웹과 hub 가 따로 계산하는 기간, 거르기, Markdown 은 `tests/fixtures/memo` 의 `periods.json`, `row-filters.json`, `document.md` 로 답을 맞춘다(`tests/entities/memo/contract.test.ts`). 규칙을 바꾸면 이 파일을 먼저 고치고 hub 의 `contract/memo` 에도 같은 파일을 둔다.
 - hub 의 문서가 더 높은 버전이면 편집기를 열지 않고 hub 의 `blocks` 로 읽기만 한다.
 - Tiptap 이 더하는 속성 가운데 계약에 없는 것(링크의 `target`, 표의 `align`, 번호 목록의 `type`)은 뺐다. 빈 줄을 저절로 더하는 `TrailingNode` 도 껐다. 메모를 열기만 해도 고친 것이 되기 때문이다.
 - 그림, 파일, 북마크, 목차, 수식, 하위 페이지는 카드로만 보인다. 고치는 화면은 뒤의 단계에서 더한다.
