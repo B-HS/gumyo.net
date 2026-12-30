@@ -10,8 +10,8 @@ import { PageFrame } from '@features/app-shell/page-frame'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordPending } from '@features/gumyo/record-detail/record-pending'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
+import { isNotFoundError } from '@shared/api/api-error'
 import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
-import { isMissing } from '@shared/gumyo/lib/error-message'
 import { copyText } from '@shared/lib/copy-text'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
@@ -80,7 +80,7 @@ export const AdminMailAccountDetail: FC<AdminMailAccountDetailProps> = ({ accoun
         createPath: (id) => `${ADMIN_MAIL_ACCOUNT_LIST_PATH}/${id}`,
     })
 
-    if (isMissing(error)) return <MailAccountMissing listHref={listHref} />
+    if (isNotFoundError(error)) return <MailAccountMissing listHref={listHref} />
 
     const handleRetry = () => void accountQuery.refetch()
 

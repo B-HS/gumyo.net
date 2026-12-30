@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { AiSession } from '@entities/mail/ai-session/ai-session.schema'
+import type { AiSession } from '@entities/ai/ai.type'
 import { AiSessionList, type AiSessionListProps } from '@features/mail/ai-session-list/ai-session-list'
 import { MailIntlWrapper } from '@tests/support/mail/mail-wrapper'
 

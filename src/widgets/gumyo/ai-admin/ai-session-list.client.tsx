@@ -5,7 +5,7 @@ import { MessagesSquare } from 'lucide-react'
 import type { FC } from 'react'
 import type { z } from 'zod'
 import { aiSessionListQueryOptions } from '@entities/gumyo/ai-admin/ai-admin.query'
-import type { AiSession, aiSessionListQuerySchema } from '@entities/gumyo/ai-admin/ai-admin.schema'
+import type { AdminAiSession, aiSessionListQuerySchema } from '@entities/gumyo/ai-admin/ai-admin.schema'
 import { AI_PROVIDER_LABEL, AI_PROVIDER_OPTIONS } from '@features/gumyo/ai-connection/ai-provider-label.constant'
 import { ListFooter } from '@features/gumyo/list-footer/list-footer'
 import { ListSelect } from '@features/gumyo/list-toolbar/list-select.client'
@@ -55,7 +55,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({ query, canListUsers, can
 
     const address = { pathname: PATHNAME, query }
 
-    const columns: readonly ResourceTableColumn<AiSession>[] = [
+    const columns: readonly ResourceTableColumn<AdminAiSession>[] = [
         {
             key: 'user',
             label: '사용자',

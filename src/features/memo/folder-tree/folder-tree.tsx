@@ -39,6 +39,8 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
     const [focusedId, setFocusedId] = useState<string | null>(null)
 
     const isShown = (folderId: string | null) => rows.some(({ folder }) => folder.id === folderId)
+    /** Without anything to open, the icons stand in line with the other rows of the sidebar. */
+    const hasToggles = rows.some(({ hasChildren }) => hasChildren)
     const tabStopId = [focusedId, selectedId].find(isShown) ?? rows[0]?.folder.id
 
     const handleKeyDown = (event: KeyboardEvent, folderId: string) => {
@@ -72,25 +74,32 @@ export const FolderTree: FC<FolderTreeProps> = ({ label, rows, counts, selectedI
                                 trailing={counts.get(folder.id) ?? 0}
                                 icon={
                                     <span aria-hidden='true' className='flex items-center gap-1.5'>
-                                        <span
-                                            data-slot='folder-toggle'
-                                            onClick={hasChildren ? (event) => handleToggleClick(event, folder.id) : undefined}
-                                            className='-ms-1.5 flex h-9 w-6 items-center justify-center'>
-                                            {hasChildren ? (
-                                                <ChevronRight
-                                                    className={cn(
-                                                        'size-3 transition-transform duration-150 ease-standard motion-reduce:transition-none',
-                                                        isExpanded && 'rotate-90',
-                                                    )}
-                                                />
-                                            ) : null}
-                                        </span>
-                                        <PageIcon icon={folder.icon} fallback={getPlaceIcon(folder, isExpanded)} className='-ms-1.5 size-4' />
+                                        {hasToggles ? (
+                                            <span
+                                                data-slot='folder-toggle'
+                                                onClick={hasChildren ? (event) => handleToggleClick(event, folder.id) : undefined}
+                                                className='-ms-1.5 flex h-9 w-6 items-center justify-center'>
+                                                {hasChildren ? (
+                                                    <ChevronRight
+                                                        className={cn(
+                                                            'size-3 transition-transform duration-150 ease-standard motion-reduce:transition-none',
+                                                            isExpanded && 'rotate-90',
+                                                        )}
+                                                    />
+                                                ) : null}
+                                            </span>
+                                        ) : null}
+                                        <PageIcon
+                                            icon={folder.icon}
+                                            fallback={getPlaceIcon(folder, isExpanded)}
+                                            className={cn('size-4', hasToggles && '-ms-1.5')}
+                                        />
                                     </span>
                                 }
                                 style={{ paddingInlineStart: `${BASE_PADDING_PX + Math.min(depth, MAX_INDENT_DEPTH) * INDENT_PX}px` }}
                                 className={cn(
-                                    'min-w-0 gap-1.5 pe-3.5 outline-none [-webkit-touch-callout:none] focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+                                    'min-w-0 pe-3.5 outline-none [-webkit-touch-callout:none] focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+                                    hasToggles && 'gap-1.5',
                                     !isSelected && 'font-normal',
                                 )}>
                                 <MemoLink

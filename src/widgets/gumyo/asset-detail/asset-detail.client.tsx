@@ -17,8 +17,8 @@ import { RecordActions } from '@features/gumyo/record-detail/record-actions'
 import { RecordColumns } from '@features/gumyo/record-detail/record-columns'
 import { RecordHeader } from '@features/gumyo/record-detail/record-header'
 import { RecordPending } from '@features/gumyo/record-detail/record-pending'
+import { isNotFoundError } from '@shared/api/api-error'
 import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
-import { isMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref } from '@shared/gumyo/lib/list-query'
 import { copyText } from '@shared/lib/copy-text'
 import { formatFileSize } from '@shared/lib/format-file-size'
@@ -101,7 +101,7 @@ export const AssetDetail: FC<AssetDetailProps> = ({ assetId, userId, listSearch 
     })
     const { download, ...changes } = useAssetChanges(assetId, { userId, listHref })
 
-    if (isMissing(error)) return <AssetMissing listHref={listHref} />
+    if (isNotFoundError(error)) return <AssetMissing listHref={listHref} />
 
     const renderFolderPath = (folderId: string | null) => {
         if (folders || folderId === null) return getFolderText(folders ?? [], folderId)

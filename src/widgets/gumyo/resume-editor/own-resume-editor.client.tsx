@@ -6,7 +6,7 @@ import { resumeQueryOptions } from '@entities/gumyo/resume-document/resume-docum
 import { PageFrame } from '@features/app-shell/page-frame'
 import { RecordMissing } from '@features/gumyo/record-detail/record-missing'
 import { RecordPending } from '@features/gumyo/record-detail/record-pending'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
 import { OwnResumeForm } from '@widgets/gumyo/resume-editor/own-resume-form.client'
 
 type OwnResumeEditorProps = {
@@ -26,7 +26,7 @@ export const OwnResumeEditor: FC<OwnResumeEditorProps> = ({ resumeId, listHref, 
     if (resume) return <OwnResumeForm key={resume.id} resume={resume} listHref={listHref} isSiteOwner={isSiteOwner} />
 
     const renderNotice = () => {
-        if (resumeId === null || isMissing(error))
+        if (resumeId === null || isNotFoundError(error))
             return <RecordMissing title='이력서를 찾을 수 없습니다' listHref={listHref} listLabel='이력서 목록' headingTag='h2' />
         return <RecordPending error={error} errorTitle='이력서를 불러오지 못했습니다' onRetry={refetch} skeletonRowCount={SKELETON_ROW_COUNT} />
     }

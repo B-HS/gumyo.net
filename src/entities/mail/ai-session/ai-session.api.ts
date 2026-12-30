@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { AiProviderName } from '@entities/ai/ai.type'
-import { aiSessionMessageSchema, aiSessionSchema } from '@entities/mail/ai-session/ai-session.schema'
+import { aiSessionSchema } from '@entities/ai/ai.type'
+import { aiSessionMessageSchema } from '@entities/mail/ai-session/ai-session.schema'
 import { createApiDataSchema, createApiPageSchema, createPathIdSchema } from '@shared/api/api-envelope'
 import { clientFetch } from '@shared/api/client-fetch'
 import type { ApiRequestInit } from '@shared/api/create-request-init'

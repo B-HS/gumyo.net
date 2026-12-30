@@ -13,8 +13,8 @@ import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { isMissing } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -112,7 +112,7 @@ export const CalendarSubscriptionList: FC<CalendarSubscriptionListProps> = ({ qu
             await setActive({ id: target.id, isActive: !target.isActive })
             return true
         } catch (error) {
-            if (!isMissing(error)) return false
+            if (!isNotFoundError(error)) return false
             void refetch()
             return true
         }

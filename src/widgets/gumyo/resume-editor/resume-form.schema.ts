@@ -6,6 +6,7 @@ import { type JsonIssue, readJson, toFieldIssues } from '@features/gumyo/json-ed
 import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { BYTES_PER_KILOBYTE } from '@shared/constants/file-size'
 import { formatJson } from '@shared/lib/format-json'
+import { isRecord } from '@shared/lib/is-record'
 
 export const resumeFormSchema = z.object({
     type: resumeTypeSchema,
@@ -33,8 +34,6 @@ const REASON_MESSAGE = new Map([
     ['invalid_type', '값의 종류가 올바르지 않습니다.'],
 ])
 const DEFAULT_REASON_MESSAGE = '값이 올바르지 않습니다.'
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const listDroppedPaths = (value: unknown, kept: unknown, path = ''): string[] => {
     if (Array.isArray(value) && Array.isArray(kept)) return value.flatMap((item, index) => listDroppedPaths(item, kept[index], `${path}[${index}]`))

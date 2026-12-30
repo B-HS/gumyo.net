@@ -364,7 +364,7 @@ describe('행', () => {
 describe('만들기', () => {
     test('새 데이터베이스는 이름만 묻고, 표가 오면 바로 쓸 수 있다', async () => {
         const hub = await start('/app')
-        await press((await screen.findAllByRole('button', { name: '새 데이터베이스' }))[0] ?? document.body)
+        await chooseItem((await screen.findAllByRole('button', { name: '새로 만들기' }))[0] ?? document.body, '새 데이터베이스')
         const dialog = await screen.findByRole('dialog', { name: '새 데이터베이스' })
         await type(within(dialog).getByRole('textbox', { name: '데이터베이스 이름' }), '읽을 책')
         await press(within(dialog).getByRole('button', { name: '만들기' }))

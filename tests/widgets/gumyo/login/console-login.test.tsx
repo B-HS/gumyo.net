@@ -87,9 +87,9 @@ describe('이미 로그인한 사람', () => {
         ['admin', '//evil.example', '/admin'],
         ['admin', '/admin@evil', '/admin'],
         ['admin', '/administrator', '/admin'],
-        ['admin', '/manage/keys', '/admin'],
+        ['admin', '/manage/api-tokens', '/admin'],
         ['admin', '/admin/login?next=/admin', '/admin'],
-        ['manage', '/manage/keys', '/manage/keys'],
+        ['manage', '/manage/api-tokens', '/manage/api-tokens'],
         ['manage', '/manage/login', '/manage'],
     ] as const)('%s 에서 %s 는 %s 로 간다', async (section, next, expected) => {
         getHubSession.mockResolvedValue(createSession({ dashboard: ['read'] }))

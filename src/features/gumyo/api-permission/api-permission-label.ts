@@ -8,7 +8,6 @@ const RESOURCE_LABEL = new Map([
     ['mail', '메일'],
     ['ai', 'AI'],
     ['resume', '이력서'],
-    ['spotify', 'Spotify'],
     ['trender', 'Trender'],
     ['comment', '댓글'],
     ['dashboard', '현황'],
@@ -19,7 +18,6 @@ const RESOURCE_LABEL = new Map([
     ['message', '메시지'],
     ['log', '로그'],
     ['metrics', '수집 기록'],
-    ['weather', '날씨'],
     ['rbms', 'R-BMS'],
 ])
 const ACTION_LABEL = new Map([

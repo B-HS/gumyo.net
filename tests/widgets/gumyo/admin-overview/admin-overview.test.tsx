@@ -9,7 +9,7 @@ import { AdminOverview } from '@widgets/gumyo/admin-overview/admin-overview.clie
 notifyManager.setScheduler(queueMicrotask)
 
 const ADMIN_DASHBOARD = {
-    counts: { users: 8, posts: 3, comments: 0, messages: 2, mailAccounts: 1, spotifyAccounts: 1, events: 4, resumes: 2, apiTokens: 5 },
+    counts: { users: 8, posts: 3, comments: 0, messages: 2, mailAccounts: 1, events: 4, resumes: 2, apiTokens: 5 },
     todo: [
         { kind: 'unresolvedErrors', count: 3 },
         { kind: 'failedMailSyncs', count: 0 },
@@ -18,7 +18,6 @@ const ADMIN_DASHBOARD = {
     ],
     sessions: { active: 6 },
     drive: { assets: 2, bytes: 2048 },
-    weather: { requests24h: 10, failed24h: 1 },
     logs: { events24h: 9, errors24h: 4, unresolved: 5 },
     requestsByHour: [{ hour: new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString(), count: 12, errorCount: 2 }],
 }
@@ -62,7 +61,7 @@ test('0 이 아닌 할 일만 목록 링크로 보이고, 관리자의 지표 �
     ])
     expect(readTerms()).toEqual([
         ...['사용자', '유효한 세션', '저장 용량', '24시간 오류'],
-        ...['글', '댓글', '메시지', '메일 계정', '일정', '파일', '이력서', 'Spotify 계정', 'API 토큰'],
+        ...['글', '댓글', '메시지', '메일 계정', '일정', '파일', '이력서', 'API 토큰'],
     ])
 })
 

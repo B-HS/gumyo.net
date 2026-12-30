@@ -5,9 +5,9 @@ import { type FC, useState } from 'react'
 import { toast } from 'sonner'
 import { useDeleteBlogImage } from '@entities/blog-image/blog-image.query'
 import { BLOG_IMAGE_ERROR_CODE } from '@entities/blog-image/blog-image.schema'
-import { isApiError } from '@shared/api/api-error'
+import { isApiError, isNotFoundError } from '@shared/api/api-error'
 import { UNTITLED_LABEL } from '@shared/gumyo/constants/label'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { CheckboxField } from '@shared/ui/checkbox-field'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { formatCount } from '@shared/ui/format-count'
@@ -55,7 +55,7 @@ export const ImageDeleteDialog: FC<ImageDeleteDialogProps> = ({ image, isOpen, o
             await remove({ id, force: isInUse })
         } catch (error) {
             toast.error(getConsoleErrorMessage(error, '이미지를 삭제하지 못했습니다.', ERROR_MESSAGE))
-            const isStale = isInUseError(error) || isMissing(error)
+            const isStale = isInUseError(error) || isNotFoundError(error)
             if (isStale) router.refresh()
             return isStale
         }

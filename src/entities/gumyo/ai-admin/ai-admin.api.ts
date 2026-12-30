@@ -5,7 +5,7 @@ import {
     type AiPromptListQuery,
     aiPromptSchema,
     type AiSessionListQuery,
-    aiSessionSchema,
+    adminAiSessionSchema,
 } from '@entities/gumyo/ai-admin/ai-admin.schema'
 import { createApiDataSchema, createApiPageSchema, deletedApiSchema, entityIdSchema } from '@shared/api/api-envelope'
 import { clientFetch, fetchHub, type HubRequest } from '@shared/api/client-fetch'
@@ -15,7 +15,7 @@ const AI_ADMIN_PATH = '/api/ai/admin'
 const CONNECTIONS_PATH = `${AI_ADMIN_PATH}/providers`
 
 const connectionPageApiSchema = createApiPageSchema(aiConnectionSchema)
-const sessionPageApiSchema = createApiPageSchema(aiSessionSchema)
+const sessionPageApiSchema = createApiPageSchema(adminAiSessionSchema)
 const promptPageApiSchema = createApiPageSchema(aiPromptSchema)
 const connectionApiSchema = createApiDataSchema(aiConnectionSchema)
 

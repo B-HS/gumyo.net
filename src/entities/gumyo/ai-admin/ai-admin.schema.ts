@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AI_CONNECTION_STATUSES, AI_PROVIDER_NAMES, aiProviderNameSchema, aiProviderSchema } from '@entities/ai/ai.type'
+import { AI_CONNECTION_STATUSES, AI_PROVIDER_NAMES, aiProviderSchema, aiSessionSchema } from '@entities/ai/ai.type'
 import { countSchema } from '@shared/api/api-envelope'
 import { booleanParam, createEnumParam, pageParam, textParam } from '@shared/gumyo/lib/list-query'
 import { ownerShape } from '@shared/gumyo/lib/owner-shape'
@@ -13,20 +13,10 @@ export const aiConnectionSchema = aiProviderSchema.extend(ownerShape)
 
 export type AiConnection = z.infer<typeof aiConnectionSchema>
 
-/** A conversation without what was said in it. */
-export const aiSessionSchema = z.object({
-    id: z.string(),
-    ...ownerShape,
-    provider: aiProviderNameSchema,
-    modelId: z.string(),
-    title: z.string().nullable(),
-    featureKey: z.string().nullable(),
-    messageCount: countSchema,
-    lastMessageAt: z.string().nullable(),
-    createdAt: z.string(),
-})
+/** A conversation of any user. */
+export const adminAiSessionSchema = aiSessionSchema.extend({ ...ownerShape, messageCount: countSchema })
 
-export type AiSession = z.infer<typeof aiSessionSchema>
+export type AdminAiSession = z.infer<typeof adminAiSessionSchema>
 
 /** A prompt without its text. */
 export const aiPromptSchema = z.object({

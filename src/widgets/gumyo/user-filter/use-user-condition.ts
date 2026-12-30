@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { userDetailQueryOptions } from '@entities/gumyo/user/user.query'
 import type { ListCondition } from '@features/gumyo/list-toolbar/list-toolbar'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
 
 type UserConditionOptions = {
     /** `userId` in the address of the list. */
@@ -26,6 +26,6 @@ export const useUserCondition = ({ userId, canOpenUsers, firstEmail }: UserCondi
     const { data, error } = useQuery({ ...userDetailQueryOptions(userId ?? ''), enabled: canOpenUsers && userId !== undefined })
 
     if (userId === undefined) return null
-    if (isMissing(error)) return { ...USER_CONDITION, value: MISSING_USER_TEXT }
+    if (isNotFoundError(error)) return { ...USER_CONDITION, value: MISSING_USER_TEXT }
     return { ...USER_CONDITION, value: data?.user.email ?? firstEmail ?? UNKNOWN_USER_TEXT }
 }

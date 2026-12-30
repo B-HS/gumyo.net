@@ -4,9 +4,8 @@ import { type FC, useId, useState } from 'react'
 import { useDeleteGroup } from '@entities/hub-calendar/hub-calendar.query'
 import type { CalendarGroup } from '@entities/hub-calendar/hub-calendar.type'
 import { UNGROUPED } from '@entities/hub-calendar/hub-calendar.validate'
-import { isApiError } from '@shared/api/api-error'
+import { isApiError, isNotFoundError } from '@shared/api/api-error'
 import { resolveGroupColor } from '@shared/constants/event-color'
-import { isMissing } from '@shared/gumyo/lib/error-message'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FormField } from '@shared/ui/form-field'
 import { formatCount } from '@shared/ui/format-count'
@@ -57,7 +56,7 @@ export const EventGroupDeleteDialog: FC<EventGroupDeleteDialogProps> = ({ group:
             return true
         } catch (error) {
             if (isApiError(error) && error.code === HAS_EVENTS_CODE) setIsRefused(true)
-            return isMissing(error) && !groups.some((group) => group.id === moveTo)
+            return isNotFoundError(error) && !groups.some((group) => group.id === moveTo)
         }
     }
 

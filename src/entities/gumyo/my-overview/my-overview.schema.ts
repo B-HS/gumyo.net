@@ -4,7 +4,7 @@ import { countSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/ap
 const serviceSchema = z.object({ isConfigured: z.boolean() })
 
 export const myOverviewSchema = z.object({
-    services: z.object({ ai: serviceSchema, spotify: serviceSchema, googleMail: serviceSchema }),
+    services: z.object({ ai: serviceSchema, googleMail: serviceSchema }),
     ai: z.array(z.object({ id: entityIdSchema, provider: z.string(), status: z.string(), statusDetail: z.string().nullable() })),
     mail: z.array(
         z.object({
@@ -18,10 +18,6 @@ export const myOverviewSchema = z.object({
     drive: z.object({ used: countSchema, total: countSchema }),
     counts: z.object({
         apiTokens: countSchema,
-        weatherKeys: countSchema,
-        spotifyKeys: countSchema,
-        widgetTokens: countSchema,
-        spotifyAccounts: countSchema,
         events: countSchema,
         calendarGroups: countSchema,
         folders: countSchema,
@@ -30,7 +26,7 @@ export const myOverviewSchema = z.object({
     }),
     expiring: z.array(
         z.object({
-            kind: z.enum(['apiToken', 'weatherKey', 'spotifyKey']),
+            kind: z.string(),
             id: entityIdSchema,
             name: z.string().nullable(),
             expiresAt: isoDateStringSchema,

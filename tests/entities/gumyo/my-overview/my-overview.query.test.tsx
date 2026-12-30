@@ -7,16 +7,12 @@ import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 const { myOverviewQueryOptions } = await import('@entities/gumyo/my-overview/my-overview.query')
-const { useIssueWeatherKey, useRevokeMyWeatherKey } = await import('@entities/gumyo/weather/weather.query')
+const { useIssueMyApiToken, useRevokeMyApiToken } = await import('@entities/gumyo/api-token/api-token.query')
 
 const { showSuccess, showError } = setUpFakeToast()
 
 const counts = {
-    apiTokens: 0,
-    weatherKeys: 1,
-    spotifyKeys: 0,
-    widgetTokens: 0,
-    spotifyAccounts: 0,
+    apiTokens: 1,
     events: 0,
     calendarGroups: 0,
     folders: 0,
@@ -24,21 +20,23 @@ const counts = {
     resumes: 0,
 }
 const overview = {
-    services: { ai: { isConfigured: false }, spotify: { isConfigured: false }, googleMail: { isConfigured: false } },
+    services: { ai: { isConfigured: false }, googleMail: { isConfigured: false } },
     ai: [],
     mail: [],
     drive: { used: 0, total: 0 },
     counts,
-    expiring: [{ kind: 'weatherKey', id: 1, name: null, expiresAt: '2026-12-30T00:00:00.000Z' }],
+    expiring: [{ kind: 'apiToken', id: 1, name: null, expiresAt: '2026-12-30T00:00:00.000Z' }],
 }
 const issued = {
-    key: 'weather-secret',
+    token: 'token-secret',
     id: 1,
     name: null,
-    dailyLimit: 1000,
+    last4: 'cret',
+    permissions: ['own:drive:read'],
     expiresAt: null,
     createdAt: '2026-12-25T00:30:00.000Z',
 }
+const input = { expiresInDays: 30, permissions: issued.permissions }
 
 let queryClient: QueryClient
 
@@ -63,9 +61,9 @@ describe('내 현황', () => {
         expect(calls[0]?.path).toBe('/api/me/overview')
     })
 
-    test('이미 폐기된 키를 다시 폐기하면 알리고 현황을 다시 읽는다', async () => {
+    test('이미 폐기된 토큰을 다시 폐기하면 알리고 현황을 다시 읽는다', async () => {
         const calls = stubHub(({ method }) => (method === 'DELETE' ? createErrorResponse(404, 'NOT_FOUND', 'missing') : createDataResponse(overview)))
-        const result = render(() => ({ overview: useQuery(myOverviewQueryOptions()), revoke: useRevokeMyWeatherKey() }))
+        const result = render(() => ({ overview: useQuery(myOverviewQueryOptions()), revoke: useRevokeMyApiToken() }))
         await waitFor(() => expect(result.current.overview.isSuccess).toBe(true))
 
         act(() => result.current.revoke.mutate(1))
@@ -78,10 +76,10 @@ describe('내 현황', () => {
 describe('발급', () => {
     test('원문은 부른 쪽에만 주고 조회와 변경의 기록에 남기지 않는다', async () => {
         stubHub(() => createDataResponse(issued))
-        queryClient.setQueryData(CONSOLE_QUERY_KEY.WEATHER_KEYS.LIST({}), [])
-        const result = render(() => useIssueWeatherKey())
+        queryClient.setQueryData(CONSOLE_QUERY_KEY.API_TOKENS.LIST({}), [])
+        const result = render(() => useIssueMyApiToken())
 
-        expect(await act(() => result.current.submit({}))).toEqual(issued)
+        expect(await act(() => result.current.submit(input))).toEqual(issued)
         await waitFor(() => expect(queryClient.getMutationCache().getAll()).toEqual([]))
         expect(
             JSON.stringify(
@@ -90,16 +88,16 @@ describe('발급', () => {
                     .getAll()
                     .map(({ state }) => state),
             ),
-        ).not.toContain(issued.key)
-        expect(queryClient.getQueryState(CONSOLE_QUERY_KEY.WEATHER_KEYS.LIST({}))?.isInvalidated).toBe(true)
+        ).not.toContain(issued.token)
+        expect(queryClient.getQueryState(CONSOLE_QUERY_KEY.API_TOKENS.LIST({}))?.isInvalidated).toBe(true)
         expect(result.current.isPending).toBe(false)
     })
 
     test('실패하면 이유를 던지고 알림을 띄우지 않는다', async () => {
         stubHub(() => createErrorResponse(400, 'CREDENTIAL_LIMIT_EXCEEDED', 'limit'))
-        const result = render(() => useIssueWeatherKey())
+        const result = render(() => useIssueMyApiToken())
 
-        await act(async () => expect(result.current.submit({})).rejects.toMatchObject({ code: 'CREDENTIAL_LIMIT_EXCEEDED' }))
+        await act(async () => expect(result.current.submit(input)).rejects.toMatchObject({ code: 'CREDENTIAL_LIMIT_EXCEEDED' }))
         expect(showError).not.toHaveBeenCalled()
     })
 })

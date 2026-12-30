@@ -6,7 +6,7 @@ import { calendarEventQueryOptions } from '@entities/hub-calendar/hub-calendar.q
 import { PageFrame } from '@features/app-shell/page-frame'
 import { RecordMissing } from '@features/gumyo/record-detail/record-missing'
 import { RecordPending } from '@features/gumyo/record-detail/record-pending'
-import { isMissing } from '@shared/gumyo/lib/error-message'
+import { isNotFoundError } from '@shared/api/api-error'
 import { EventForm } from '@widgets/gumyo/event-detail/event-form.client'
 
 export type EventDetailProps = {
@@ -24,7 +24,7 @@ const SKELETON_ROW_COUNT = 10
 export const EventDetail: FC<EventDetailProps> = ({ eventId, listHref, calendarOrigin }) => {
     const { data: event, error, isFetching, refetch } = useQuery({ ...calendarEventQueryOptions(eventId ?? NO_EVENT_ID), enabled: eventId !== null })
 
-    const isGone = eventId === null || isMissing(error)
+    const isGone = eventId === null || isNotFoundError(error)
     const back = { href: listHref, label: LIST_LABEL }
 
     if (event && !isGone) return <EventForm key={event.id} event={event} back={back} calendarOrigin={calendarOrigin} />

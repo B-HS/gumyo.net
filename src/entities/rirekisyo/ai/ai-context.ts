@@ -1,14 +1,8 @@
-import type { AiChatMessage } from '@entities/ai/ai.type'
+import { AI_MESSAGE_MAX_LENGTH } from '@entities/ai/ai-conversation'
 import type { JapaneseResumeContentItem } from '@entities/japanese-resume/japanese-resume.schema'
-
-export type AiConversationMessage = { id: string; role: 'user' | 'assistant'; content: string }
 
 export const AI_FEATURE_KEY = 'resume'
 
-/** Longest message that the hub takes. */
-export const AI_MESSAGE_MAX_LENGTH = 100_000
-
-const REQUEST_MAX_MESSAGES = 100
 const CONTEXT_OPEN_TAG = '<resume_context>'
 const CONTEXT_CLOSE_TAG = '</resume_context>'
 const OMITTED_PHOTO = '[省略]'
@@ -36,27 +30,5 @@ const splitText = (text: string) =>
         text.slice(index * AI_MESSAGE_MAX_LENGTH, (index + 1) * AI_MESSAGE_MAX_LENGTH).toWellFormed(),
     )
 
-/**
- * Puts the instructions and the documents before the conversation. Photos are left out.
- * The hub takes 100 messages of 100,000 characters. Longer documents go on in the next message, and the oldest part of a longer conversation is left out.
- * What remains begins with a question, because some providers refuse a conversation that begins with an answer.
- */
-export const buildAiMessages = (documents: readonly JapaneseResumeContentItem[], conversation: readonly AiConversationMessage[]): AiChatMessage[] => {
-    const instructions = [SYSTEM_PROMPT, ...splitText(writeContext(documents))].map((content) => ({ role: 'system' as const, content }))
-    const recent = conversation.filter(({ content }) => content.trim() !== '').slice(-Math.max(REQUEST_MAX_MESSAGES - instructions.length, 1))
-    const firstQuestionIndex = Math.max(
-        recent.findIndex(({ role }) => role === 'user'),
-        0,
-    )
-
-    return [
-        ...instructions,
-        ...recent.slice(firstQuestionIndex).map(({ role, content }) => ({ role, content: content.slice(0, AI_MESSAGE_MAX_LENGTH).toWellFormed() })),
-    ]
-}
-
-/** Adds a piece of the answer. The first piece begins a new message with `answerId`. */
-export const appendAnswer = (messages: readonly AiConversationMessage[], delta: string, answerId: string): AiConversationMessage[] =>
-    messages.some(({ id }) => id === answerId)
-        ? messages.map((message) => (message.id === answerId ? { ...message, content: message.content + delta } : message))
-        : [...messages, { id: answerId, role: 'assistant', content: delta }]
+/** What the AI has to know before the conversation: its rules and the documents without photos. Documents that are too long for one message go on in the next. */
+export const createDocumentInstructions = (documents: readonly JapaneseResumeContentItem[]) => [SYSTEM_PROMPT, ...splitText(writeContext(documents))]

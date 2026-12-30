@@ -15,7 +15,7 @@ type UserRoleChoicesProps = {
 const ROLE_TEXT = new Map([
     ['admin', { label: '관리자', description: '모든 관리 화면' }],
     ['editor', { label: '편집자', description: '블로그와 메시지' }],
-    ['operator', { label: '운영자', description: '로그와 날씨' }],
+    ['operator', { label: '운영자', description: '로그와 수집' }],
     ['user', { label: '사용자', description: '내 화면' }],
 ])
 

@@ -5,7 +5,7 @@ import { z } from 'zod'
 import hubRoutes from '@tests/fixtures/gumyo/hub-routes.json'
 import { listPageRoutes } from '@tests/support/gumyo/list-page-routes'
 
-const HUB_ROUTE_COUNT = 168
+const HUB_ROUTE_COUNT = 145
 const REPOSITORY_ROOT = join(import.meta.dir, '../../..')
 
 const hubRouteSchema = z.array(
@@ -30,7 +30,7 @@ const routes = hubRouteSchema.parse(hubRoutes)
 const pages = new Set(listPageRoutes().map(({ route }) => route))
 
 describe('hub 가 그리던 화면의 경로', () => {
-    test('168개마다 갈 곳이 하나씩 있다', () => {
+    test('145개마다 갈 곳이 하나씩 있다', () => {
         const names = routes.map(({ method, path }) => `${method} ${path}`)
 
         expect(names).toHaveLength(HUB_ROUTE_COUNT)

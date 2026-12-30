@@ -1,5 +1,4 @@
-import { COMMON_ERROR_MESSAGE, type ErrorMessageByCode, findErrorMessage, isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
+import { COMMON_ERROR_MESSAGE, type ErrorMessageByCode, findErrorMessage, isApiError, isNotFoundError } from '@shared/api/api-error'
 
 const MISSING_MESSAGE = '이미 없는 항목입니다.'
 
@@ -10,16 +9,13 @@ const CONSOLE_ERROR_MESSAGE = {
     SERVICE_NOT_CONFIGURED: '아직 설정되지 않은 기능입니다.',
 } as const
 
-/** Whether the target of a request no longer exists, so the list has to be read again. */
-export const isMissing = (error: unknown) => isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
-
 /** Waits for the request of a dialog. `true` closes the dialog: the request succeeded, or its target was gone already. */
 export const isDoneOrMissing = async (request: Promise<unknown>) => {
     try {
         await request
         return true
     } catch (error) {
-        return isMissing(error)
+        return isNotFoundError(error)
     }
 }
 
@@ -31,5 +27,5 @@ export const getConsoleErrorMessage = (error: unknown, fallback: string, message
     if (!isApiError(error)) return fallback
 
     const message = findErrorMessage(error, { ...CONSOLE_ERROR_MESSAGE, ...messageByCode })
-    return message ?? (isMissing(error) ? MISSING_MESSAGE : fallback)
+    return message ?? (isNotFoundError(error) ? MISSING_MESSAGE : fallback)
 }

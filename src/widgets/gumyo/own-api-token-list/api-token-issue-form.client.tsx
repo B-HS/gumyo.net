@@ -18,6 +18,7 @@ import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
+import { getFormControlProps } from '@shared/ui/get-form-control-props'
 import {
     type ApiTokenIssueFormValues,
     apiTokenIssueFormSchema,
@@ -123,13 +124,11 @@ export const ApiTokenIssueForm: FC<ApiTokenIssueFormProps> = ({ nameRef, choices
                 <FormField label='이름' htmlFor={nameId} labelAside='선택' error={nameError}>
                     <Input
                         ref={nameRef}
-                        id={nameId}
+                        {...getFormControlProps({ id: nameId, error: nameError })}
                         name={name.name}
                         value={name.value}
                         placeholder='쓰는 곳, 예: 일정 동기화'
                         autoComplete='off'
-                        aria-invalid={nameError ? true : undefined}
-                        aria-describedby={nameError ? `${nameId}-error` : undefined}
                         onBlur={name.onBlur}
                         onChange={name.onChange}
                     />

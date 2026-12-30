@@ -65,9 +65,9 @@ Sharpening 의 예시 "운영 관리 콘솔" 을 따른다. 새 화면을 만들
 - 켜고 끄는 동작은 원하는 값을 보낸다. 누를 때마다 뒤집는 요청을 만들지 않는다.
 - 대상이 없으면 404 를 받아 "이미 없는 항목" 이라고 알리고 목록을 다시 읽는다. 성공으로 알리지 않는다.
 - 되돌릴 수 있는 동작은 확인 대신 "되돌리기" 가 있는 알림을 쓴다. 메시지 삭제, 로그 해결, 위젯 끄기가 해당한다.
-- 되돌릴 수 없는 동작은 확인 창에 이름과 함께 사라지는 것을 적는다. 폴더는 안의 파일까지, 메일 계정은 저장된 메일까지, Spotify 계정은 키와 위젯까지 지워진다.
+- 되돌릴 수 없는 동작은 확인 창에 이름과 함께 사라지는 것을 적는다. 폴더는 안의 파일까지, 메일 계정은 저장된 메일까지 지워진다.
 - 실패하면 이유를 알리고 입력한 값을 유지한다. 검증 오류는 해당 칸 아래에 보인다.
-- 버튼 이름을 통일한다. 키와 토큰은 "폐기", 구독과 Spotify 계정은 "연동 끊기", 나머지는 "삭제" 다.
+- 버튼 이름을 통일한다. 키와 토큰은 "폐기", 구독은 "연동 끊기", 나머지는 "삭제" 다.
 
 비밀 값
 
@@ -130,13 +130,13 @@ Sharpening 의 예시 "운영 관리 콘솔" 을 따른다. 새 화면을 만들
 
 - 발급은 종류마다 20개까지다. 만료된 것도 폐기할 때까지 센다. 위젯 토큰에는 만료가 없다.
 - API 토큰은 `/manage/api-tokens` 에서 발급하고 폐기한다. 2026-12-28 에 hub 가 이 토큰으로 API 를 받게 되면서 발급을 넣고 키 화면에서 나눴다. 권한을 고르는 칸이 있어 다른 키와 폼이 다르다.
-- 폐기 확인에 마지막 사용과 최근 사용량을 적는다. Spotify 계정을 지우면 키와 위젯도 사라진다.
+- 폐기 확인에 마지막 사용과 최근 사용량을 적는다.
 - 예보 캐시는 DB 의 옛 표가 아니라 hub 의 메모리에 있는 것을 보인다.
 
 ## 로그인과 응답
 
 - `next` 는 `/admin` 이나 `/manage` 자신과 그 아래 경로만 받는다. 이름의 앞부분만 같은 경로와 다른 사이트의 주소는 버린다. 로그인과 연결의 콜백 주소는 절대 주소로 넘긴다. 상대 경로는 hub 의 주소로 풀린다.
-- Gmail 과 Spotify 연결에서 돌아온 주소에는 `success` 나 `error` 만 있다. 결과를 알리고 주소에서 지운다.
+- Gmail 연결에서 돌아온 주소에는 `success` 나 `error` 만 있다. 결과를 알리고 주소에서 지운다.
 - 연결하는 중에 로그인이 끊기면 hub 가 `/manage/login` 으로 보낸다. `next` 가 없을 때도 열려야 한다.
 - 서버에서 세션을 읽을 때는 연장하지 않는다. 셸이 브라우저에서 `get-session` 을 한 번 불러 쿠키를 연장한다.
 - 서버에서 `/api/auth/*` 에 쿠키로 쓸 때는 `Origin` 을 넣는다. 없으면 거절된다.
@@ -160,8 +160,7 @@ Sharpening 의 예시 "운영 관리 콘솔" 을 따른다. 새 화면을 만들
 
 남기는 것:
 
-- 로그인과 Gmail, Spotify 연결의 시작과 콜백, `/api/auth/*`. 제공자에 등록한 콜백 주소가 바뀌지 않는다
-- 외부 사이트에 넣는 Spotify 위젯과 `/api/spotify/playing/*`
+- 로그인과 Gmail 연결의 시작과 콜백, `/api/auth/*`. 제공자에 등록한 콜백 주소가 바뀌지 않는다
 - CalDAV, `/.well-known`, `/principals`, `/calendar/dav`, ICS 주소
 - 배지와 글 표지 그림, 글꼴
 - DB 테이블
@@ -178,14 +177,10 @@ Sharpening 의 예시 "운영 관리 콘솔" 을 따른다. 새 화면을 만들
 | `/admin/mail/sync-logs` | `/admin/mail/sync` |
 | `/admin/mail/sync-sessions` | `/admin/mail/sync` |
 | `/admin/api/logs` | `/admin/logs/requests` |
-| `/manage/spotify/accounts` | `/manage/connections/spotify` |
 | `/manage/ai/providers` | `/manage/connections/ai` |
 | `/manage/tokens` | `/manage/api-tokens` |
-| `/manage/weather/keys` | `/manage/keys?kind=weather` |
-| `/manage/spotify/keys` | `/manage/keys?kind=spotify` |
-| `/manage/spotify/widget-tokens` | `/manage/keys?kind=widget` |
 
-지운 뒤에 휴대폰 달력의 새 등록, 배지, 위젯이 동작하는지 본다.
+지운 뒤에 휴대폰 달력의 새 등록과 배지가 동작하는지 본다.
 
 ## 정할 것
 

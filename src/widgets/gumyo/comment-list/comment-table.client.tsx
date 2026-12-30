@@ -16,9 +16,10 @@ import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { callServerAction } from '@shared/api/action-result'
 import type { Pagination } from '@shared/api/api-envelope'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage } from '@shared/gumyo/lib/error-message'
 import { createListHref, createListSearch } from '@shared/gumyo/lib/list-query'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -84,7 +85,7 @@ export const CommentTable: FC<CommentTableProps> = ({ comments, pagination, blog
             await remove(deleteTarget)
             return true
         } catch (error) {
-            if (!isMissing(error)) return false
+            if (!isNotFoundError(error)) return false
             router.refresh()
             return true
         }
