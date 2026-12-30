@@ -30,6 +30,9 @@ import { AutomationsDialog } from '@widgets/memo/memo-dialogs/automations-dialog
 import { AddWidgetDialog } from '@widgets/memo/memo-dialogs/add-widget-dialog.client'
 import { ChartStyleDialog } from '@widgets/memo/memo-dialogs/chart-style-dialog.client'
 import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDialog } from '@widgets/memo/memo-dialogs/database-dialogs.client'
+import { FinishSprintDialog } from '@widgets/memo/memo-dialogs/finish-sprint-dialog.client'
+import { NewSprintDialog } from '@widgets/memo/memo-dialogs/new-sprint-dialog.client'
+import { PageLayoutDialog } from '@widgets/memo/memo-dialogs/page-layout-dialog.client'
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
 import { CsvDialog } from '@widgets/memo/memo-dialogs/csv-dialog.client'
 import { createMoveItems } from '@widgets/memo/memo-dialogs/create-move-items'
@@ -186,6 +189,12 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
         )
     }
     if (dialog.type === 'row-links') return <RowLinksDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'page-layout')
+        return <PageLayoutDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'new-sprint')
+        return <NewSprintDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'finish-sprint')
+        return <FinishSprintDialog source={sources.get(dialog.source.id) ?? dialog.source} onOpenChange={handleOpenChange} />
     if (dialog.type === 'import') return <ImportDialog onOpenChange={handleOpenChange} />
     if (dialog.type === 'export') return <ExportDialog root={dialog.root} onOpenChange={handleOpenChange} />
     if (dialog.type === 'import-csv') return <CsvDialog source={dialog.source} onOpenChange={handleOpenChange} />

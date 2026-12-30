@@ -3,8 +3,18 @@
 import { useTranslations } from 'next-intl'
 import { type FC, type RefObject, useId, useRef, useState } from 'react'
 import { findFreeName, listProperties } from '@entities/memo/database/database-parts'
-import { type MemoProperty, type MemoSource, SHIFTS, type SourceDependencies, type SourceTasks } from '@entities/memo/database/database.schema'
+import {
+    type MemoProperty,
+    type MemoSource,
+    SHIFTS,
+    type SourceDependencies,
+    type SourceSprints,
+    type SourceTasks,
+} from '@entities/memo/database/database.schema'
+import { listSprintRelations } from '@entities/memo/database/sprints'
+import { useSprintCommands } from '@features/memo/database/use-sprint-commands'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
@@ -36,8 +46,12 @@ const RowLinksForm: FC<RowLinksFormProps> = ({ source, firstRef, isPending, onSu
     })
     const [tasks, setTasks] = useState<SourceTasks>(settings.tasks ?? { statusId: NOTHING })
 
+    const [sprints, setSprints] = useState<SourceSprints>(settings.sprints ?? { relationId: NOTHING, dateId: NOTHING, statusId: NOTHING })
+
     const t = useTranslations('memo')
+    const { sources } = useMemoState()
     const { addProperty, changeSettings } = useStructureCommands()
+    const { makeSprints } = useSprintCommands()
 
     const properties = listProperties(source)
     const own = properties.filter(({ type, config }) => type === 'relation' && config.relation?.sourceId === source.id)
@@ -47,6 +61,19 @@ const RowLinksForm: FC<RowLinksFormProps> = ({ source, firstRef, isPending, onSu
     const dateId = dates.some((date) => date.id === dependencies.dateId) ? dependencies.dateId : (dates[0]?.id ?? NOTHING)
 
     const listChoices = (found: readonly MemoProperty[]) => found.map((property) => ({ value: property.id, label: property.name }))
+    const sprintRelations = listSprintRelations(source, sources)
+    const sprintSource = sources.get(sprintRelations.find((relation) => relation.id === sprints.relationId)?.config.relation?.sourceId ?? '')
+    const sprintProperties = sprintSource === undefined ? [] : listProperties(sprintSource)
+    const sprintDates = sprintProperties.filter(({ type }) => type === 'date')
+    const sprintStatuses = sprintProperties.filter(({ type }) => type === 'status')
+    const chooseSprint = (found: readonly MemoProperty[], chosenId: string) =>
+        found.some((property) => property.id === chosenId) ? chosenId : (found[0]?.id ?? NOTHING)
+    const chosenSprints = {
+        relationId: sprints.relationId,
+        dateId: chooseSprint(sprintDates, sprints.dateId),
+        statusId: chooseSprint(sprintStatuses, sprints.statusId),
+    }
+
     const none = { value: NOTHING, label: t('database.linkNone') }
     const added = { value: NEW, label: t('database.linkNew') }
 
@@ -74,7 +101,10 @@ const RowLinksForm: FC<RowLinksFormProps> = ({ source, firstRef, isPending, onSu
         if (withBoth === null) return false
         const chosenParentId = parentId === NEW ? newParentId : parentId
         const chosenRelationId = relationId === NEW ? newRelationId : relationId
-        const changed = await changeSettings(withBoth, {
+        const made = sprints.relationId === NEW ? await makeSprints(withBoth) : { source: withBoth, sprints: chosenSprints }
+        if (made === null) return false
+        const changed = await changeSettings(made.source, {
+            sprints: made.sprints.dateId === NOTHING ? undefined : made.sprints,
             parentId: chosenParentId === NOTHING ? undefined : chosenParentId,
             dependencies: chosenRelationId === NOTHING ? undefined : { ...dependencies, relationId: chosenRelationId, dateId },
             tasks:
@@ -177,12 +207,41 @@ const RowLinksForm: FC<RowLinksFormProps> = ({ source, firstRef, isPending, onSu
                         </FormField>
                     </div>
                 )}
+                <FormField label={t('database.sprints')} htmlFor={`${id}-sprints`} hint={t('database.sprintsHint')}>
+                    <OptionSelect
+                        id={`${id}-sprints`}
+                        aria-describedby={`${id}-sprints-hint`}
+                        options={[none, ...listChoices(sprintRelations), { value: NEW, label: t('database.sprintsNew') }]}
+                        value={sprints.relationId}
+                        onValueChange={(next) => setSprints({ ...sprints, relationId: next })}
+                    />
+                </FormField>
+                {sprintSource === undefined ? null : (
+                    <div className='flex flex-col gap-4 border-s border-border ps-4'>
+                        <FormField label={t('database.sprintPeriod')} htmlFor={`${id}-sprint-date`}>
+                            <OptionSelect
+                                id={`${id}-sprint-date`}
+                                options={listChoices(sprintDates)}
+                                value={chosenSprints.dateId}
+                                onValueChange={(next) => setSprints({ ...sprints, dateId: next })}
+                            />
+                        </FormField>
+                        <FormField label={t('database.sprintStatus')} htmlFor={`${id}-sprint-status`}>
+                            <OptionSelect
+                                id={`${id}-sprint-status`}
+                                options={listChoices(sprintStatuses)}
+                                value={chosenSprints.statusId}
+                                onValueChange={(next) => setSprints({ ...sprints, statusId: next })}
+                            />
+                        </FormField>
+                    </div>
+                )}
             </div>
         </DialogForm>
     )
 }
 
-/** Which rows are parts of others, which have to wait for others, and whether the rows are tasks. */
+/** Which rows are parts of others, which have to wait for others, whether the rows are tasks, and which sprints they are in. */
 export const RowLinksDialog: FC<RowLinksDialogProps> = ({ source, onOpenChange }) => {
     const firstRef = useRef<HTMLSelectElement>(null)
     const t = useTranslations('memo')

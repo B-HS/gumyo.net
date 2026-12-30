@@ -1,6 +1,6 @@
 'use client'
 
-import { ChartColumn, Palette, Settings2, Workflow } from 'lucide-react'
+import { ChartColumn, LayoutPanelTop, Palette, Settings2, Workflow } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useId, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -42,6 +42,7 @@ type ViewSettingsMenuProps = {
 
 type SettingsFormProps = Omit<ViewSettingsMenuProps, 'onDialogOpen'> & {
     onColorsOpen: () => void
+    onPageOpen: () => void
     onLinksOpen: () => void
     onChartOpen: () => void
 }
@@ -240,7 +241,18 @@ const DateFields: FC<Pick<SettingsFormProps, 'view' | 'properties'> & { dates: D
     )
 }
 
-const SettingsForm: FC<SettingsFormProps> = ({ source, view, properties, grouping, subgrouping, dates, onColorsOpen, onLinksOpen, onChartOpen }) => {
+const SettingsForm: FC<SettingsFormProps> = ({
+    source,
+    view,
+    properties,
+    grouping,
+    subgrouping,
+    dates,
+    onColorsOpen,
+    onPageOpen,
+    onLinksOpen,
+    onChartOpen,
+}) => {
     const t = useTranslations('memo')
     const { changeView } = useStructureCommands()
 
@@ -310,6 +322,15 @@ const SettingsForm: FC<SettingsFormProps> = ({ source, view, properties, groupin
                     {t('database.colorsCount', { count: view.config.colors?.length ?? 0 })}
                 </Button>
             )}
+            <Button
+                type='button'
+                variant='ghost'
+                size='bar-sm'
+                onClick={onPageOpen}
+                className='h-9 w-full shrink-0 justify-start border-b border-border px-3'>
+                <LayoutPanelTop aria-hidden='true' />
+                {t('database.pageLayoutTitle')}
+            </Button>
             <Button type='button' variant='ghost' size='bar-sm' onClick={onLinksOpen} className='h-9 w-full shrink-0 justify-start px-3'>
                 <Workflow aria-hidden='true' />
                 {t('database.rowLinks')}
@@ -351,6 +372,10 @@ export const ViewSettingsMenu: FC<ViewSettingsMenuProps> = ({ source, onDialogOp
                     onChartOpen={() => {
                         setIsOpen(false)
                         onDialogOpen({ type: 'chart-style', view: props.view })
+                    }}
+                    onPageOpen={() => {
+                        setIsOpen(false)
+                        onDialogOpen({ type: 'page-layout', source })
                     }}
                     onLinksOpen={() => {
                         setIsOpen(false)

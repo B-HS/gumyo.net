@@ -172,8 +172,8 @@ describe('하위 항목', () => {
     test('새 속성을 만들어 켠다', async () => {
         const hub = await start('/app/p/tasks', { parentId: undefined, dependencies: undefined, tasks: undefined })
         await press(within(database()).getByRole('button', { name: '모양' }))
-        await press(await screen.findByRole('button', { name: '행의 관계와 할 일' }))
-        const dialog = await screen.findByRole('dialog', { name: '행의 관계와 할 일' })
+        await press(await screen.findByRole('button', { name: '관계, 할 일, 스프린트' }))
+        const dialog = await screen.findByRole('dialog', { name: '관계, 할 일, 스프린트' })
         const choose = (label: string, value: string) =>
             act(async () => fireEvent.change(within(dialog).getByRole('combobox', { name: label }), { target: { value } }))
         await choose('하위 항목', 'new')
