@@ -73,6 +73,7 @@ export const createMemoryMemoDatabase = (): MemoDatabase => {
             body: bodies.get(pageId) ?? null,
             edits: [...edits.values()].filter((edit) => edit.pageId === pageId),
         }),
+        measureBodies: async () => [...bodies.values()].map(({ pageId, state }) => ({ pageId, size: state.byteLength })),
         readEdits: async () => [...edits.values()],
         addEdit: async (edit) => {
             progress.lastKey += 1

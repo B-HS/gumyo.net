@@ -1,5 +1,14 @@
 import { isDateOnly } from '@shared/lib/date-only'
-import { AI_SETTINGS_PATH, APP_PATH, ASK_PATH, INVITE_PATH, QUICK_NOTE_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
+import {
+    AI_SETTINGS_PATH,
+    APP_PATH,
+    ASK_PATH,
+    HOME_PATH,
+    INVITE_PATH,
+    LIBRARY_PATH,
+    QUICK_NOTE_PATH,
+    WEBHOOKS_PATH,
+} from '@shared/memo/constants/site'
 
 /** `names` are the tags that a memo must have, or one of them with `isAny`. Without any name every memo with a tag is in the list. */
 export type MemoTagsView = { type: 'tags'; names: readonly string[]; excluded: readonly string[]; isAny: boolean }
@@ -15,6 +24,8 @@ export type MemoPagesView =
     /** What the user has let others into, and what others have let the user into. */
     | { type: 'shared' }
     | { type: 'trash' }
+    /** Memos that others are made of. */
+    | { type: 'templates' }
     | { type: 'folder'; folderId: string }
     | MemoTagsView
 
@@ -32,13 +43,30 @@ export type MemoCalendarView = { type: 'calendar'; day: string | null; event: Me
 
 export type MemoListView = MemoPagesView | MemoFilesView | MemoTasksView | MemoInboxView | MemoCalendarView
 
+export const LIBRARY_KINDS = ['all', 'page', 'folder', 'database'] as const
+export const LIBRARY_SORTS = ['editedAt', 'createdAt', 'title', 'folder'] as const
+
+/** Everything that the user has, as a table. `words` is what its names have to have. */
+export type MemoLibrary = {
+    kind: (typeof LIBRARY_KINDS)[number]
+    sort: (typeof LIBRARY_SORTS)[number]
+    isReversed: boolean
+    words: string
+}
+
+/** A memo over or beside what the address opens. */
+export type MemoPeek = { pageId: string; place: 'side' | 'middle' }
+
 /**
+ * `home` is the address without anything, which is the list of folders on a phone and all memos elsewhere. `start` is the screen that begins a day.
  * `page` carries the list that it was opened from, or `null` when the address does not say.
  * `viewId` and `rowId` say which view of a database is shown and which of its rows is open beside it.
  * `history` is `null` for the memo itself, the id of a version of it, `HISTORY_NOW`, or empty for the list of what was done.
  */
 export type MemoRoute =
     | { type: 'home' }
+    | { type: 'start' }
+    | { type: 'library'; library: MemoLibrary }
     | { type: 'webhooks'; webhookId: string | null }
     | { type: 'asks'; askId: string | null }
     | { type: 'ai-settings' }
@@ -52,7 +80,8 @@ const ARCHIVE_SEGMENT = 'archive'
 const PUBLICATIONS_SEGMENT = 'publications'
 const SHARED_SEGMENT = 'shared'
 const TRASH_SEGMENT = 'trash'
-const PLAIN_SEGMENTS = [ALL_SEGMENT, ARCHIVE_SEGMENT, PUBLICATIONS_SEGMENT, SHARED_SEGMENT, TRASH_SEGMENT] as const
+const TEMPLATES_SEGMENT = 'templates'
+const PLAIN_SEGMENTS = [ALL_SEGMENT, ARCHIVE_SEGMENT, PUBLICATIONS_SEGMENT, SHARED_SEGMENT, TRASH_SEGMENT, TEMPLATES_SEGMENT] as const
 const TAGS_SEGMENT = 'tags'
 const FILES_SEGMENT = 'files'
 const TASKS_SEGMENT = 'tasks'
@@ -70,6 +99,11 @@ const EXCLUDED_PARAM = 'not'
 const ANY_PARAM = 'any'
 const SHOWN_PARAM = 'view'
 const ROW_PARAM = 'row'
+const SORT_PARAM = 'sort'
+const REVERSED_PARAM = 'reversed'
+const WORDS_PARAM = 'q'
+const WORDS_MAX_LENGTH = 200
+const PEEK_PARAMS = { side: 'beside', middle: 'over' } as const
 const FOLDER_SEGMENT = 'f'
 const PAGE_SEGMENT = 'p'
 const ID_PATTERN = /^[\w-]{1,64}$/
@@ -110,6 +144,13 @@ const parseView = (search: MemoSearch): MemoListView | null => {
     if (value === CALENDAR_SEGMENT) return { ...parseCalendarView(search), event: null }
     return value === TAGS_SEGMENT ? parseTagsView(search) : { type: 'folder', folderId: value }
 }
+
+const parseLibrary = (search: MemoSearch): MemoLibrary => ({
+    kind: LIBRARY_KINDS.find((kind) => kind === search.get(KIND_PARAM)) ?? 'all',
+    sort: LIBRARY_SORTS.find((sort) => sort === search.get(SORT_PARAM)) ?? 'editedAt',
+    isReversed: search.get(REVERSED_PARAM) !== null,
+    words: (search.get(WORDS_PARAM) ?? '').slice(0, WORDS_MAX_LENGTH),
+})
 
 const parseHistory = (search: MemoSearch) => {
     const value = search.get(HISTORY_PARAM)
@@ -152,6 +193,8 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
     if (!pathname.startsWith(`${APP_PATH}/`)) return null
 
     if (pathname === QUICK_NOTE_PATH || pathname === INVITE_PATH) return { type: 'home' }
+    if (pathname === HOME_PATH) return { type: 'start' }
+    if (pathname === LIBRARY_PATH) return { type: 'library', library: parseLibrary(search) }
     if (pathname === AI_SETTINGS_PATH) return { type: 'ai-settings' }
 
     const webhookId = parseIdBelow(WEBHOOKS_PATH, pathname)
@@ -182,6 +225,32 @@ export const parseMemoRoute = (pathname: string, search: MemoSearch): MemoRoute 
 export const createListHref = (view: MemoListView) => {
     if (view.type === 'folder') return `${APP_PATH}/${FOLDER_SEGMENT}/${view.folderId}`
     return `${APP_PATH}/${view.type}${createQuery(listViewEntries(view))}`
+}
+
+export const createLibraryHref = ({ kind, sort, isReversed, words }: MemoLibrary) =>
+    `${LIBRARY_PATH}${createQuery([
+        ...(kind === 'all' ? [] : [[KIND_PARAM, kind]]),
+        ...(sort === 'editedAt' ? [] : [[SORT_PARAM, sort]]),
+        ...(isReversed ? [[REVERSED_PARAM, '1']] : []),
+        ...(words === '' ? [] : [[WORDS_PARAM, words]]),
+    ])}`
+
+export const readPeek = (search: MemoSearch): MemoPeek | null => {
+    const besideId = parseId(search.get(PEEK_PARAMS.side))
+    if (besideId !== null) return { pageId: besideId, place: 'side' }
+    const overId = parseId(search.get(PEEK_PARAMS.middle))
+    return overId === null ? null : { pageId: overId, place: 'middle' }
+}
+
+/** The same address with another memo over or beside it, or with none. The row of a database gives way to it. */
+export const changePeek = (pathname: string, search: MemoSearch & { toString: () => string }, peek: MemoPeek | null) => {
+    const params = new URLSearchParams(search.toString())
+    Object.values(PEEK_PARAMS).forEach((name) => params.delete(name))
+    if (peek !== null) {
+        params.delete(ROW_PARAM)
+        params.set(PEEK_PARAMS[peek.place], peek.pageId)
+    }
+    return `${pathname}${params.size === 0 ? '' : `?${params.toString()}`}`
 }
 
 /** An event with the days around it. */

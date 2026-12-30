@@ -1,6 +1,21 @@
 'use client'
 
-import { Archive, Ellipsis, FileText, Globe, Hash, ListChecks, SlidersHorizontal, SquarePen, Trash2, Users } from 'lucide-react'
+import {
+    Archive,
+    ChevronDown,
+    Ellipsis,
+    FileText,
+    Globe,
+    Hash,
+    LayoutTemplate,
+    ListChecks,
+    Pin,
+    PinOff,
+    SlidersHorizontal,
+    SquarePen,
+    Trash2,
+    Users,
+} from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { Checkbox } from '@sharpening/core/components/checkbox'
@@ -17,6 +32,7 @@ import { listTags } from '@entities/memo/tag/tag-list'
 import { ReceivedInvites } from '@features/memo/access/received-invites'
 import { useAccessText } from '@features/memo/access/use-access-text'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
+import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-templates'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoListCard } from '@features/memo/memo-list-row/memo-list-card'
@@ -24,6 +40,7 @@ import { MemoListRow } from '@features/memo/memo-list-row/memo-list-row'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { usePins } from '@features/memo/pins/use-pins'
 import { useSmartPages } from '@features/memo/smart-folder/use-smart-pages'
 import { TagFilter } from '@features/memo/tag-filter/tag-filter'
 import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
@@ -70,11 +87,15 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         listMemoActions,
         listFolderActions,
         listSmartFolderActions,
+        listOpenActions,
         listRowMenuActions,
+        listTemplateActions,
         listTrashActions,
         listArchiveActions,
     } = usePageActions(onDialogOpen)
     const { describeRole } = useAccessText()
+    const { templates, createFrom, createTemplate } = useMemoTemplates()
+    const { isPinned, toggle: togglePinned } = usePins()
     const getName = usePageName()
     const me = useMe()
     const getSectionTitle = useSectionTitle()
@@ -85,6 +106,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
     const isArchive = view.type === 'archive'
     const isPublications = view.type === 'publications'
     const isShared = view.type === 'shared'
+    const isTemplates = view.type === 'templates'
     /** Lists of what was put away, published or shared have no order to choose and nothing to write into. */
     const isAside = isTrash || isArchive || isPublications || isShared
     const found = view.type === 'folder' ? pages.get(view.folderId) : undefined
@@ -105,12 +127,23 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         publications: t('publications'),
         shared: t('shared'),
         trash: t('trash'),
+        templates: t('templates'),
         folder: folder ? getName(folder) : t('folders'),
         tags: view.type === 'tags' ? getTagsTitle(view) : '',
     }[view.type]
 
-    const handleCreate = () =>
+    const createHere = () =>
         isSmart ? openHref(createPageHref(createMemo(null), { type: 'all' })) : openHref(createPageHref(createMemo(folder?.id ?? null), view))
+
+    const handleCreate = () => (isTemplates ? openHref(createPageHref(createTemplate(), view)) : createHere())
+
+    const viewHref = createListHref(view)
+    const pinAction = {
+        key: 'pin-view',
+        label: t(isPinned(viewHref) ? 'pinView.take' : 'pinView.put'),
+        icon: isPinned(viewHref) ? <PinOff /> : <Pin />,
+        onSelect: () => void togglePinned(viewHref),
+    }
 
     const menuLabel = isSmart ? 'smartFolderActions' : 'folderActions'
     const chooseAction = { key: 'choose', label: t('choice.start'), icon: <ListChecks />, onSelect: start }
@@ -128,7 +161,10 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         ]
     }
 
-    const listActions = () => (memos.length === 0 ? listOwnActions() : [chooseAction, ...listOwnActions()])
+    const listActions = () => {
+        if (isTemplates) return []
+        return [...(memos.length === 0 ? [] : [chooseAction]), pinAction, ...listOwnActions()]
+    }
 
     /** A row that is chosen takes the others along. */
     const listMovedIds = (page: MemoPage) => {
@@ -159,13 +195,15 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         if (isTrash) return listTrashActions(page)
         if (isPublications) return [createPublishAction(page)]
         if (isShared) return [...listShareActions(page), ...listGoingActions(page)]
+        if (isTemplates) return listTemplateActions(page)
         return isArchive ? listArchiveActions(page) : listMemoActions(page)
     }
 
     const listMenuActions = (page: MemoPage) => {
-        if (!isAside) return listRowMenuActions(page)
+        if (isTemplates) return listTemplateActions(page)
+        if (!isAside) return [...listOpenActions(page), ...listRowMenuActions(page)]
         if (!isShared) return undefined
-        if (page.kind === 'page') return listRowMenuActions(page)
+        if (page.kind === 'page') return [...listOpenActions(page), ...listRowMenuActions(page)]
         return isDatabase(page) ? listDatabaseActions(page) : listFolderActions(page)
     }
 
@@ -188,7 +226,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         movedIds: listMovedIds(page),
     })
 
-    const renderCard = (page: MemoPage) => <MemoListCard key={page.id} {...createRowProps(page)} menuActions={listRowMenuActions(page)} />
+    const renderCard = (page: MemoPage) => <MemoListCard key={page.id} {...createRowProps(page)} menuActions={listMenuActions(page) ?? []} />
 
     const renderRow = (page: MemoPage) => (
         <MemoListRow
@@ -225,6 +263,8 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
             return <EmptyState title={t('publicationsEmptyTitle')} description={t('publicationsEmptyDescription')} icon={<Globe />} />
         if (memos.length === 0 && isShared)
             return <EmptyState title={t('share.emptyTitle')} description={t('share.emptyDescription')} icon={<Users />} />
+        if (memos.length === 0 && isTemplates)
+            return <EmptyState title={t('template.emptyTitle')} description={t('template.emptyDescription')} icon={<LayoutTemplate />} />
         if (memos.length === 0 && view.type === 'tags')
             return <EmptyState title={t('tagEmptyTitle')} description={t('tagEmptyDescription')} icon={<Hash />} />
         if (memos.length === 0) return <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} icon={<FileText />} />
@@ -250,7 +290,33 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                 <BarButton label={t('trashEmptying')} icon={<Trash2 />} onClick={() => onDialogOpen({ type: 'empty-trash' })} />
             )
         return (
-            <BarButton tone='primary' line='none' label={t('createMemo')} icon={<SquarePen />} className='max-md:min-w-28' onClick={handleCreate} />
+            <>
+                {isTemplates || isSmart ? null : (
+                    <ActionMenu
+                        side='top'
+                        label={t('template.choose')}
+                        trigger={
+                            <BarIconButton label={t('template.choose')}>
+                                <ChevronDown aria-hidden='true' className='rotate-180' />
+                            </BarIconButton>
+                        }
+                        items={templates.map((template) => ({
+                            key: template.id,
+                            label: getName(template),
+                            icon: <LayoutTemplate />,
+                            onSelect: () => void createFrom(template, folder?.id ?? null, view),
+                        }))}
+                    />
+                )}
+                <BarButton
+                    tone='primary'
+                    line='none'
+                    label={t(isTemplates ? 'template.create' : 'createMemo')}
+                    icon={<SquarePen />}
+                    className='max-md:min-w-28'
+                    onClick={handleCreate}
+                />
+            </>
         )
     }
 

@@ -9,6 +9,8 @@ import { createMemoryMemoDatabase } from '@entities/memo/sync/memory-memo-databa
 import { createImportJobDatabase } from '@entities/memo/transfer/import-job-database'
 import { startImport } from '@entities/memo/transfer/start-import'
 import { vaultApi } from '@entities/memo/vault/vault.api'
+import { readStoredList } from '@shared/hooks/use-stored-list'
+import { KEPT_PAGES_KEY } from '@shared/memo/constants/device-key'
 
 const createTabs = (name: string): MemoStoreOptions['tabs'] => {
     const channels = new Set<BroadcastChannel>()
@@ -64,6 +66,7 @@ export const createBrowserMemoStore = (userId: string) => {
                 return createMemoryMemoDatabase()
             }
         },
+        readChosenIds: () => readStoredList(KEPT_PAGES_KEY),
         importJobs: createImportJobDatabase(`${name}-import`),
         startImport,
         holdImport: () =>

@@ -21,6 +21,8 @@ export type MemoDialog =
     | { type: 'create-folder'; parentId: string | null }
     | { type: 'rename-folder'; folder: MemoPage }
     | { type: 'page-icon'; page: MemoPage }
+    | { type: 'page-check'; page: MemoPage }
+    | { type: 'kept-pages' }
     | { type: 'move'; page: MemoPage }
     | { type: 'move-many'; pages: readonly MemoPage[] }
     /** Asks for the password first. */

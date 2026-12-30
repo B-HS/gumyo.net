@@ -32,6 +32,8 @@ import { ChartStyleDialog } from '@widgets/memo/memo-dialogs/chart-style-dialog.
 import { ConvertFolderDialog, CreateDatabaseDialog, RenameViewDialog, SourcesDialog } from '@widgets/memo/memo-dialogs/database-dialogs.client'
 import { FinishSprintDialog } from '@widgets/memo/memo-dialogs/finish-sprint-dialog.client'
 import { NewSprintDialog } from '@widgets/memo/memo-dialogs/new-sprint-dialog.client'
+import { KeptPagesDialog } from '@widgets/memo/memo-dialogs/kept-pages-dialog.client'
+import { PageCheckDialog } from '@widgets/memo/memo-dialogs/page-check-dialog.client'
 import { PageIconDialog } from '@widgets/memo/memo-dialogs/page-icon-dialog.client'
 import { PageLayoutDialog } from '@widgets/memo/memo-dialogs/page-layout-dialog.client'
 import { RowLinksDialog } from '@widgets/memo/memo-dialogs/row-links-dialog.client'
@@ -111,6 +113,8 @@ export const MemoDialogs: FC<MemoDialogsProps> = ({ dialog, onDialogChange }) =>
     if (dialog.type === 'stored-file') return <StoredFileDialog file={dialog.file} onOpenChange={handleOpenChange} />
     if (dialog.type === 'blog-draft') return <BlogDraftDialog page={dialog.page} onOpenChange={handleOpenChange} />
     if (dialog.type === 'page-icon') return <PageIconDialog page={dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'page-check') return <PageCheckDialog page={pages.get(dialog.page.id) ?? dialog.page} onOpenChange={handleOpenChange} />
+    if (dialog.type === 'kept-pages') return <KeptPagesDialog onOpenChange={handleOpenChange} />
     if (dialog.type === 'present') return <PresentDialog page={dialog.page} onOpenChange={handleOpenChange} />
 
     if (dialog.type === 'lock') return <LockDialog page={dialog.page} onOpenChange={handleOpenChange} />

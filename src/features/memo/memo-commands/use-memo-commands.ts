@@ -67,6 +67,10 @@ export const useMemoCommands = () => {
     const toggleReadOnly = ({ id: pageId, isReadOnly }: MemoPage) =>
         store.change({ type: 'page.update', pageId, changes: { isReadOnly: !isReadOnly } })
 
+    /** What does not change is left out, because the hub writes down anew who has checked a memo. */
+    const changeCheck = ({ id: pageId }: MemoPage, changes: { ownerId: string | null; verification?: { until: string | null } | null }) =>
+        store.change({ type: 'page.update', pageId, changes })
+
     const toggleFavorite = ({ id: pageId, favoritePosition }: MemoPage) =>
         store.change({
             type: 'page.favorite',
@@ -150,6 +154,7 @@ export const useMemoCommands = () => {
         changeStyle,
         changeIcon,
         changeCover,
+        changeCheck,
         rename,
         togglePin,
         toggleFavorite,

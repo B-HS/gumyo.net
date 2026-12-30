@@ -5,9 +5,12 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { unfoldAt } from '@features/memo/body-editor/folded-headings'
 import { replaceText } from '@features/memo/body-editor/replace-text'
 
-export type FindQuery = { words: string; isCaseSensitive: boolean }
+/** `getPageName` tells the name that a link to a memo shows, which is not in the text itself. */
+export type FindQuery = { words: string; isCaseSensitive: boolean; getPageName?: (pageId: string) => string | null }
 
-type Match = { from: number; to: number }
+/** `isFixed` is for a place that touches the name of another memo or a tag. It is found, but other words cannot be written into it. */
+type Match = { from: number; to: number; isFixed: boolean }
+type Piece = { text: string; from: number; isFixed: boolean }
 type FindState = FindQuery & { matches: readonly Match[]; index: number; decorations: DecorationSet }
 type FindChange = Partial<FindQuery> & { index?: number }
 
@@ -22,21 +25,53 @@ const CLOSED_DETAILS = '[data-type=detailsContent][hidden]'
 
 const findKey = new PluginKey<FindState>('findMatches')
 
+const readShownText = (node: Node, getPageName: FindQuery['getPageName']) => {
+    if (node.type.name === 'tag') return `#${node.attrs.name}`
+    const { pageId } = node.attrs
+    return (node.type.name === 'pageMention' && typeof pageId === 'string' ? getPageName?.(pageId) : null) || OBJECT_CHARACTER
+}
+
+const listPieces = (block: Node, start: number, getPageName: FindQuery['getPageName']) => {
+    const pieces: Piece[] = []
+    block.forEach((node, offset) =>
+        pieces.push({ text: node.text ?? readShownText(node, getPageName), from: start + offset, isFixed: node.text === undefined }),
+    )
+    return pieces
+}
+
+/** Turns a part of the shown letters of a line into places of the document. */
+const findPlace = (pieces: readonly Piece[], at: number, length: number): Match => {
+    const ends = pieces.reduce<number[]>((sums, { text }) => [...sums, (sums.at(-1) ?? 0) + text.length], [])
+    const firstIndex = ends.findIndex((end) => end > at)
+    const lastIndex = ends.findIndex((end) => end >= at + length)
+    const readPlace = (index: number, letter: number, isEnd: boolean) => {
+        const { from, isFixed, text } = pieces[index]
+        if (isFixed) return isEnd ? from + 1 : from
+        return from + letter - (ends[index] - text.length)
+    }
+    return {
+        from: readPlace(firstIndex, at, false),
+        to: readPlace(lastIndex, at + length, true),
+        isFixed: pieces.slice(firstIndex, lastIndex + 1).some(({ isFixed }) => isFixed),
+    }
+}
+
 /** Where the words stand. A letter that changes its length when it is written small would move the places, so such a line is compared as it is. */
-export const listMatches = (doc: Node, { words, isCaseSensitive }: FindQuery): readonly Match[] => {
+export const listMatches = (doc: Node, { words, isCaseSensitive, getPageName }: FindQuery): readonly Match[] => {
     if (words === '') return []
     const wanted = isCaseSensitive ? words : words.toLowerCase()
     const matches: Match[] = []
     doc.descendants((node, pos) => {
         if (matches.length >= MAX_MATCHES) return false
         if (!node.isTextblock) return true
-        const text = node.textBetween(0, node.content.size, undefined, OBJECT_CHARACTER)
+        const pieces = listPieces(node, pos + 1, getPageName)
+        const text = pieces.map((piece) => piece.text).join('')
         const small = text.toLowerCase()
         const searched = isCaseSensitive || small.length !== text.length ? text : small
         const place = { at: searched.indexOf(wanted) }
         while (place.at !== -1 && matches.length < MAX_MATCHES) {
-            const from = pos + 1 + place.at
-            matches.push({ from, to: from + wanted.length })
+            const match = findPlace(pieces, place.at, wanted.length)
+            if (match.to !== matches.at(-1)?.to) matches.push(match)
             place.at = searched.indexOf(wanted, place.at + wanted.length)
         }
         return false
@@ -65,8 +100,8 @@ export const FindMatches = Extension.create({
                     const change: FindChange | undefined = transaction.getMeta(findKey)
                     if (change === undefined && (!transaction.docChanged || state.words === '')) return state
                     const { index = state.index, ...query } = change ?? {}
-                    const { words, isCaseSensitive } = state
-                    return createState(transaction.doc, { words, isCaseSensitive, ...query }, index)
+                    const { words, isCaseSensitive, getPageName } = state
+                    return createState(transaction.doc, { words, isCaseSensitive, getPageName, ...query }, index)
                 },
             },
             props: { decorations: (state) => findKey.getState(state)?.decorations },
@@ -108,12 +143,13 @@ export const stepMatch = (editor: Editor, step: -1 | 1) => {
     if (count > 0) goTo(editor, (index + step + count) % count)
 }
 
-/** Writes other words in the place that shows, in the looks of the old ones, and goes on to the next. */
+/** Writes other words in the place that shows, in the looks of the old ones, and goes on to the next. The name of another memo stays as it is. */
 export const replaceMatch = (editor: Editor, replacement: string) => {
     const { state, view } = editor
     const found = findKey.getState(state)
     const match = found?.matches[found.index]
     if (found === undefined || match === undefined) return
+    if (match.isFixed) return stepMatch(editor, 1)
     view.dispatch(replaceText(state.tr, match, replacement))
     const next = findKey.getState(editor.state)?.matches.findIndex(({ from }) => from >= match.from + replacement.length) ?? -1
     goTo(editor, Math.max(next, 0))
@@ -121,7 +157,7 @@ export const replaceMatch = (editor: Editor, replacement: string) => {
 
 /** Returns how many places were replaced. They go back in one step. */
 export const replaceMatches = ({ state, view }: Editor, replacement: string) => {
-    const matches = findKey.getState(state)?.matches ?? []
+    const matches = (findKey.getState(state)?.matches ?? []).filter(({ isFixed }) => !isFixed)
     const { tr } = state
     matches.toReversed().forEach((match) => replaceText(tr, match, replacement))
     if (matches.length > 0) view.dispatch(tr)

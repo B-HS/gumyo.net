@@ -15,7 +15,10 @@ export type MemoOperation =
     | {
           type: 'page.update'
           pageId: string
-          changes: Partial<Pick<MemoPage, 'title' | 'icon' | 'cover' | 'isPinned' | 'isReadOnly' | 'style' | 'filter'>>
+          changes: Partial<Pick<MemoPage, 'title' | 'icon' | 'cover' | 'isPinned' | 'isReadOnly' | 'isTemplate' | 'style' | 'filter' | 'ownerId'>> & {
+              /** The hub writes down who has checked it and when. */
+              verification?: { until: string | null } | null
+          }
       }
     | { type: 'page.move'; pageId: string; parentId: string | null; position: string }
     | { type: 'page.favorite'; pageId: string; position: string | null }

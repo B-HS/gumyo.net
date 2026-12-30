@@ -24,9 +24,12 @@ import { useIdleLock } from '@features/memo/lock/use-idle-lock'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
+import { openPeek } from '@features/memo/memo-link/open-peek'
+import { useStartPage } from '@features/memo/memo-link/use-start-page'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useOfflineCopy } from '@features/memo/memo-store/use-offline-copy'
 import { PageDragArea } from '@features/memo/page-drag/page-drag-area'
+import { useNotedOpening } from '@features/memo/memo-store/use-recent-pages'
 import { useNotedVisits } from '@features/memo/memo-store/use-page-state'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { useImportNews } from '@features/memo/transfer/use-import-news'
@@ -37,6 +40,8 @@ import { useTagsTitle } from '@features/memo/tag-filter/use-tags-title'
 import { SITES } from '@shared/constants/site'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
+import { removeStoredValue, useStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value'
+import { NAV_WIDTH_KEY } from '@shared/memo/constants/device-key'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
@@ -44,6 +49,7 @@ import { APP_PATH, ASK_PATH, INVITE_PATH, SIDEBAR_COOKIE_NAME } from '@shared/me
 import { readInviteToken } from '@shared/memo/lib/invite-address'
 import { EMPTY_NOTE, readSharedNote } from '@shared/memo/lib/quick-note-address'
 import {
+    changePeek,
     createAskHref,
     createDatabaseHref,
     createListHref,
@@ -52,10 +58,12 @@ import {
     getOpenedThreadId,
     HISTORY_NOW,
     parseMemoRoute,
+    readPeek,
 } from '@shared/memo/lib/memo-route'
 import { BarButton } from '@shared/ui/bar-button'
 import { BrandLink } from '@shared/ui/brand-link'
 import { PageBar } from '@shared/ui/page-bar'
+import { PeekDialog } from '@widgets/memo/memo-app/peek-dialog.client'
 import { AiSettingsPane } from '@widgets/memo/ask-pane/ai-settings-pane.client'
 import { AskPane } from '@widgets/memo/ask-pane/ask-pane.client'
 import { AsksPane } from '@widgets/memo/ask-pane/asks-pane.client'
@@ -85,6 +93,8 @@ type TalkState = { address: string | null; isOpen: boolean; threadId: string | n
 type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
 
 const MonthPane = dynamic(() => import('@widgets/memo/calendar-pane/month-pane.client').then((module) => module.MonthPane))
+const LibraryPane = dynamic(() => import('@widgets/memo/library-pane/library-pane.client').then((module) => module.LibraryPane))
+const StartPane = dynamic(() => import('@widgets/memo/start-pane/start-pane.client').then((module) => module.StartPane))
 const CommentsPane = dynamic(() => import('@widgets/memo/comments-pane/comments-pane.client').then((module) => module.CommentsPane))
 
 const TIGHT_MEDIA_QUERY = '(min-width: 48rem) and (max-width: 65.99rem)'
@@ -114,6 +124,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const isTight = useMediaQuery(TIGHT_MEDIA_QUERY)
     const isNarrow = useMediaQuery(NARROW_MEDIA_QUERY)
     const hasSidePane = useMediaQuery(SIDE_PANE_MEDIA_QUERY)
+    const storedWidth = useStoredValue(NAV_WIDTH_KEY)
     const { pages, connection, waitingCount } = useMemoState()
     const { createMemo, moveMany, place } = useMemoCommands()
     const getName = usePageName()
@@ -139,21 +150,28 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const rowDatabaseId =
         page !== undefined && page.sourceId !== null && page.trashedAt === null && route.type === 'page' && route.view === null ? page.parentId : null
     const viewId = route.type === 'page' ? route.viewId : null
+    /** Another memo over what is open, or beside it where there is room. */
+    const peek = isHydrated ? readPeek(searchParams) : null
+    const peekedPage = peek === null || peek.pageId === pageId ? undefined : pages.get(peek.pageId)
+    const peeked = peekedPage?.kind === 'page' ? peekedPage : undefined
+    const isPeekBeside = peeked !== undefined && peek?.place === 'side' && hasSidePane
+    /** Screens that need the room of the list too. */
+    const isWholeScreen = route.type === 'start' || route.type === 'library'
     const isAskScreen = route.type === 'asks' || route.type === 'ai-settings'
     /** The month stands beside the list of the day. Where there is room for one of them it is the month, and on a phone the list. */
     const calendar = route.type === 'list' && route.view.type === 'calendar' ? route.view : null
     const isEvent = calendar?.event != null
-    const isBody = database !== null || route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
+    const isBody = isWholeScreen || database !== null || route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
     const isList = route.type !== 'home' && !isBody
     const talkedPage = database === null ? page : row
     const linkedThreadId = isHydrated ? getOpenedThreadId(searchParams) : null
     const talkAddress = `${talkedPage?.id}:${linkedThreadId}`
     const isTalkHere = talkState.address === talkAddress
-    const isTalkOpen = talkedPage !== undefined && (isTalkHere || linkedThreadId === null ? talkState.isOpen : true)
+    const isTalkOpen = talkedPage !== undefined && !isPeekBeside && (isTalkHere || linkedThreadId === null ? talkState.isOpen : true)
     const activeThreadId = isTalkHere ? talkState.threadId : linkedThreadId
     const threadDraft = isTalkHere ? talkState.draft : null
-    const isAskOpen = sideAskId !== null && database === null && page !== undefined && !isTalkOpen
-    const isSideOpen = isAskOpen || isTalkOpen
+    const isAskOpen = sideAskId !== null && database === null && page !== undefined && !isTalkOpen && !isPeekBeside
+    const isSideOpen = isAskOpen || isTalkOpen || isPeekBeside
     const history = route.type === 'page' ? route.history : null
     /** The history takes the place of the list. What is in the trash has to come back first. */
     const historyPage =
@@ -163,6 +181,8 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
     const getListTitle = () => {
         if (route.type === 'webhooks') return t('webhooks')
+        if (route.type === 'start') return t('home.title')
+        if (route.type === 'library') return t('library.title')
         if (route.type === 'asks') return t('ask')
         if (route.type === 'ai-settings') return t('askSettings')
         if (view.type === 'tags') return getTagsTitle(view)
@@ -192,8 +212,15 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         else setDialog({ type: 'move-into-shared', pages: moved, folder: shared })
     }
 
-    const changeTalk = (changes: Partial<Omit<TalkState, 'address'>>) =>
+    const closePeek = () => {
+        if (peek !== null) openPeek(null)
+    }
+
+    /** What stands beside the memo gives way to what is asked for last. */
+    const changeTalk = (changes: Partial<Omit<TalkState, 'address'>>) => {
+        closePeek()
         setTalkState({ address: talkAddress, isOpen: isTalkOpen, threadId: activeThreadId, draft: threadDraft, ...changes })
+    }
 
     const toggleSideAsk = () => {
         setSideAskId(isAskOpen ? null : crypto.randomUUID())
@@ -235,6 +262,8 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     ])
     const threads = useOpenThreads(talkedPage)
     useNotedVisits(talkedPage)
+    useNotedOpening(row?.id ?? pageId)
+    useStartPage()
     useQuery(sessionQueryOptions())
     useReloadOnViewerChange(user.id)
     useOfflineCopy()
@@ -262,6 +291,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
 
     const renderListColumn = () => {
         if (route.type === 'webhooks') return <WebhooksPane selectedId={webhookId} onDialogOpen={setDialog} />
+        if (isWholeScreen) return null
         if (isAskScreen) return <AsksPane selectedId={askId} isSettings={route.type === 'ai-settings'} onDialogOpen={setDialog} />
         if (historyPage !== null)
             return <HistoryPane key={historyPage.id} page={historyPage} view={view} selected={history ?? ''} onDialogOpen={setDialog} />
@@ -290,6 +320,8 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                     onDialogOpen={setDialog}
                 />
             )
+        if (route.type === 'start') return <StartPane onDialogOpen={setDialog} />
+        if (route.type === 'library') return <LibraryPane library={route.library} />
         if (calendar !== null) return <MonthPane view={calendar} onDialogOpen={setDialog} />
         if (database !== null)
             return (
@@ -342,15 +374,35 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         return <VersionPane key={versionId} page={historyPage} view={view} versionId={versionId} onDialogOpen={setDialog} />
     }
 
+    const getScreen = () => {
+        if (route.type === 'start' || route.type === 'library') return route.type
+        return isAskScreen ? 'asks' : null
+    }
+
+    const renderPeek = (shown: MemoPage) => (
+        <BodyPane
+            key={shown.id}
+            view={{ type: 'all' }}
+            pageId={shown.id}
+            openedFileId={null}
+            quotedPart={null}
+            rowPlace={{ databaseHref: changePeek(pathname, searchParams, null), isBeside: true }}
+            talk={null}
+            isAsking={false}
+            onAskToggle={() => void openHref(ASK_PATH)}
+            onDialogOpen={setDialog}
+        />
+    )
+
     return (
         <PageDragArea onFolderDrop={handleFolderDrop} onPlace={place}>
             <AppShell
                 brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
                 nav={
                     <MemoNav
-                        view={route.type === 'webhooks' || isAskScreen ? null : view}
+                        view={route.type === 'webhooks' || isAskScreen || isWholeScreen ? null : view}
                         databaseId={database?.id ?? rowDatabaseId}
-                        isAsking={isAskScreen}
+                        screen={getScreen()}
                         onDialogOpen={setDialog}
                     />
                 }
@@ -365,7 +417,13 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                 }}
                 cookieName={SIDEBAR_COOKIE_NAME}
                 defaultCollapsed={defaultCollapsed}
-                isTight={isTight || (isSideOpen && isNarrow)}>
+                isTight={isTight || (isSideOpen && isNarrow)}
+                resize={{
+                    label: t('nav.width'),
+                    width: storedWidth === null ? null : Number(storedWidth),
+                    onWidthChange: (width) =>
+                        width === null ? removeStoredValue(NAV_WIDTH_KEY) : void writeStoredValue(NAV_WIDTH_KEY, String(width)),
+                }}>
                 <div className='flex min-w-0 flex-1 md:min-h-0'>
                     <section
                         aria-label={t('folders')}
@@ -375,7 +433,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                             route.type === 'home' ? 'flex' : 'hidden',
                         )}>
                         <PageBar title={SITE_NAME} isSticky />
-                        <MemoNav view={null} databaseId={null} isAsking={false} onDialogOpen={setDialog} />
+                        <MemoNav view={null} databaseId={null} screen={null} onDialogOpen={setDialog} />
                         <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
                             <MemoFooter user={user} onDialogOpen={setDialog} />
                             <BarButton
@@ -397,7 +455,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                             route.type === 'home' && 'hidden md:flex',
                             isBody && (isHistoryList ? 'flex' : 'hidden'),
                             isSideOpen && 'min-[53rem]:max-xl:hidden',
-                            (database !== null || (rowDatabaseId !== null && historyPage === null)) && 'min-[53rem]:hidden',
+                            (isWholeScreen || database !== null || (rowDatabaseId !== null && historyPage === null)) && 'min-[53rem]:hidden',
                         )}>
                         {renderListColumn()}
                     </div>
@@ -410,6 +468,11 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                         )}>
                         {renderBodyColumn()}
                     </div>
+                    {isPeekBeside ? (
+                        <div data-slot='peek-column' className='flex min-w-0 max-w-xl flex-1 border-s border-border md:min-h-0'>
+                            {renderPeek(peeked)}
+                        </div>
+                    ) : null}
                     {isTalkOpen ? (
                         <CommentsPane
                             key={talkedPage.id}
@@ -433,6 +496,11 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                         />
                     ) : null}
                 </div>
+                {peeked === undefined || isPeekBeside ? null : (
+                    <PeekDialog name={getName(peeked)} onClose={closePeek}>
+                        {renderPeek(peeked)}
+                    </PeekDialog>
+                )}
                 <MemoDialogs
                     dialog={dialog ?? (sharedNote === null ? null : { type: 'quick-note', note: sharedNote })}
                     onDialogChange={handleDialogChange}

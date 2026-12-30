@@ -54,6 +54,13 @@ const digestSchema = z.object({
     imageId: z.string().nullable().default(null),
 })
 
+/** Somebody has looked whether what a memo says is still right. `until` is missing where that has no end. */
+const verificationSchema = z.object({
+    until: z.string().nullable().default(null),
+    by: z.string().nullable().default(null),
+    at: isoDateStringSchema.nullable().default(null),
+})
+
 export const memoPageSchema = z.object({
     id: z.string(),
     kind: z.enum(PAGE_KINDS).catch('page'),
@@ -100,6 +107,9 @@ export const memoPageSchema = z.object({
     /** Who has made it, and who has last changed it. Missing when the account is gone. */
     createdBy: z.string().nullable().default(null),
     updatedBy: z.string().nullable().default(null),
+    /** Who takes care of it. */
+    ownerId: z.string().nullable().default(null),
+    verification: verificationSchema.nullable().catch(null).default(null),
     /** When the user last had it open, on any device. */
     visitedAt: isoDateStringSchema.nullable().catch(null).default(null),
     /** `null` for what is usual: everything for the owner, and the own conversations for others. */
