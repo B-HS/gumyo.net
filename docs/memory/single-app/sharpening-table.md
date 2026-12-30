@@ -287,6 +287,7 @@
 | 파일 | 가장 가까운 Sharpening | 안에서 쓰는 것 | 직접 만든 이유와 못 쓰는 속성 |
 | --- | --- | --- | --- |
 | `src/features/gumyo/resource-table/{resource-table,resource-table-skeleton,sort-head}.tsx` | `DataTable` | `RowTable`, `Table` 의 조각, `Checkbox`, `Skeleton`, `RefreshRegion`, `EmptyState`, `LoadError`, `LinkPending` | `DataTable` 은 받은 행만 정렬하고 행 선택이 없다. 이 표는 쪽마다 hub 가 정렬하므로 머리가 주소를 바꾸는 링크다. 좁은 폭에서 먼저 보일 열, 불러오는 중과 빈 결과와 실패도 여기서 정한다 |
+| `src/features/gumyo/resource-table/{row-menu-button,row-remove-button}.tsx` | `Button` | `Button` | 목록 한 줄의 메뉴와 지우기 단추. `data-row-action` 에 줄의 번호를 달아, 창이 닫힌 뒤 `use-row-focus-return.ts` 가 초점을 돌려줄 곳을 찾는다. 칸의 폭은 `row-icon-column.constant.ts` |
 | `src/features/gumyo/list-toolbar/{list-toolbar,list-select.client,list-date-range.client,list-toggle-group}.tsx` | `ToggleGroup`, `NativeSelect` | `FilterBar`, `SearchForm`, `ConditionBar`, `OptionSelect`, `DateInput`, `BarLinkGroup` | 고른 조건을 주소에 쓰고 첫 쪽으로 돌아가는 규칙을 한 곳에 둔다 |
 | `src/features/gumyo/list-footer/list-footer.tsx` | `Pagination` | `BottomBar` 안의 `PageNav`, `CountText` | 전체 수와 지금 범위를 함께 보이는 40px 하단 바의 내용이 없다 |
 | `src/features/gumyo/quick-view/quick-view.tsx` | `Sheet` | `BarSheet`, `FactList`, `Button` | 목록에서 여는 속성 패널의 머리, 속성, "전체 보기" 의 배치를 한 곳에 둔다 |

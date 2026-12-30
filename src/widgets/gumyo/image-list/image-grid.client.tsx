@@ -31,7 +31,7 @@ export const ImageGrid: FC<ImageGridProps> = ({ images, onOpen, onQuickView, onD
                                 variant='ghost'
                                 size='bar-icon'
                                 aria-label={`${image.name} 메뉴`}
-                                data-image-actions={image.id}
+                                data-row-action={image.id}
                                 className='w-10 shrink-0 text-muted-foreground hover:text-foreground'>
                                 <Ellipsis aria-hidden='true' />
                             </Button>

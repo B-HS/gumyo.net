@@ -13,6 +13,16 @@ const CONSOLE_ERROR_MESSAGE = {
 /** Whether the target of a request no longer exists, so the list has to be read again. */
 export const isMissing = (error: unknown) => isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
 
+/** Waits for the request of a dialog. `true` closes the dialog: the request succeeded, or its target was gone already. */
+export const isDoneOrMissing = async (request: Promise<unknown>) => {
+    try {
+        await request
+        return true
+    } catch (error) {
+        return isMissing(error)
+    }
+}
+
 /**
  * Picks the Korean sentence for a failed request. The text of the hub is not shown, because it does not say which action failed.
  * @param messageByCode - sentences of one screen, which win over the common ones

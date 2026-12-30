@@ -11,7 +11,7 @@ import { NameDialog } from '@features/name-dialog/name-dialog'
 import { isApiError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
-import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
+import { getConsoleErrorMessage, isDoneOrMissing } from '@shared/gumyo/lib/error-message'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { LoadError } from '@shared/ui/load-error'
 import { ROOT_FOLDER_NAME } from '@widgets/gumyo/asset-detail/asset-detail.constant'
@@ -36,12 +36,7 @@ const getNameError = (error: unknown) => {
 }
 
 const closeOnSuccess = async (request: Promise<unknown>) => {
-    try {
-        await request
-        return true
-    } catch (error) {
-        return isMissing(error)
-    }
+    return isDoneOrMissing(request)
 }
 
 export const AssetDialogs: FC<AssetDialogsProps> = ({ asset, userId, changes, openDialog, onOpenDialogChange }) => {

@@ -1,11 +1,12 @@
 'use client'
 
-import { ImageIcon, Trash2 } from 'lucide-react'
+import { ImageIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import type { FC } from 'react'
-import { Button } from '@sharpening/core/components/button'
 import { ResourceTable } from '@features/gumyo/resource-table/resource-table'
 import type { ResourceTableColumn } from '@features/gumyo/resource-table/resource-table.type'
+import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-icon-column.constant'
+import { RowRemoveButton } from '@features/gumyo/resource-table/row-remove-button'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
 import { ImageTile } from '@features/image-tile/image-tile'
 import type { ListAddress } from '@shared/gumyo/lib/list-query'
@@ -27,18 +28,8 @@ export const ImageTable: FC<ImageTableProps> = ({ pathname, query, images, canOp
                   key: 'delete',
                   label: '삭제',
                   isPriority: true,
-                  className: 'w-10 px-0! text-center',
-                  render: (image) => (
-                      <Button
-                          variant='ghost'
-                          size='bar-icon'
-                          aria-label={`${image.name} 삭제`}
-                          data-image-actions={image.id}
-                          onClick={() => onDelete(image)}
-                          className='w-10 text-muted-foreground hover:text-destructive'>
-                          <Trash2 aria-hidden='true' />
-                      </Button>
-                  ),
+                  className: ROW_ICON_COLUMN_CLASS_NAME,
+                  render: (image) => <RowRemoveButton label={`${image.name} 삭제`} rowId={image.id} onClick={() => onDelete(image)} />,
               },
           ]
         : []
