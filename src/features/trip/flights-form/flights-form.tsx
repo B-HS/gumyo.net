@@ -2,25 +2,20 @@
 'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { Controller, useFieldArray, useForm } from 'react-hook-form'
-import { Input } from '@sharpening/core/components/input'
 import { NativeSelect } from '@sharpening/core/components/native-select'
 import type { FlightInput, FlightValues } from '@entities/trip/trip/trip.validate'
 import { AirportCombobox } from '@features/trip/airport-combobox/airport-combobox'
+import { createTripTextField } from '@features/trip/form-field/create-trip-text-field'
 import { TripFormField } from '@features/trip/form-field/trip-form-field'
 import { FORM_ISSUE_OPTIONS } from '@features/trip/form/form-issue'
 import { EMPTY_TO_NULL } from '@features/trip/form/form-value'
 import { TripForm } from '@features/trip/form/trip-form'
 import { flightsFormSchema, type FlightsFormInput, type FlightsFormValues } from '@features/trip/form/trip-form.schema'
-import { SortableRow } from '@features/trip/sortable-rows/sortable-row'
-import { SortableRows } from '@features/trip/sortable-rows/sortable-rows'
+import { SortableRowsSection } from '@features/trip/sortable-rows/sortable-rows-section'
 import { FLIGHT_DIRECTIONS } from '@shared/trip/constants/trip'
-import { BarButton } from '@shared/ui/bar-button'
-import { EmptyState } from '@shared/ui/empty-state'
-import { Section } from '@shared/ui/section'
 
 export type FlightsFormProps = {
     defaultValues: FlightInput[]
@@ -41,6 +36,8 @@ const EMPTY_FLIGHT = {
     note: null,
 } satisfies FlightInput
 
+const FlightTextField = createTripTextField<FlightsFormInput>('flight')
+
 export const FlightsForm: FC<FlightsFormProps> = ({ defaultValues, onSubmit }) => {
     const t = useTranslations('tripEditor.flights')
     const form = useForm<FlightsFormInput, unknown, FlightsFormValues>({
@@ -54,165 +51,102 @@ export const FlightsForm: FC<FlightsFormProps> = ({ defaultValues, onSubmit }) =
 
     return (
         <TripForm form={form} label={t('title')} onSubmit={async ({ items }) => ({ items: await onSubmit(items) })}>
-            <Section
+            <SortableRowsSection
                 title={t('title')}
                 description={t('description')}
-                count={fields.length}
-                end={<BarButton label={t('add')} icon={<Plus />} onClick={() => append(EMPTY_FLIGHT)} />}>
-                {fields.length === 0 ? (
-                    <EmptyState size='inline' title={t('empty')} />
-                ) : (
-                    <SortableRows ids={fields.map(({ fieldKey }) => fieldKey)} onReorder={move}>
-                        {fields.map(({ fieldKey }, index) => (
-                            <SortableRow key={fieldKey} id={fieldKey} index={index} removeLabel={t('remove')} onRemove={() => remove(index)}>
-                                <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
-                                    <TripFormField
-                                        htmlFor={`flight-${index}-direction`}
-                                        label={t('direction')}
-                                        error={errors.items?.[index]?.direction?.message}>
-                                        {(controlProps) => (
-                                            <NativeSelect {...controlProps} {...register(`items.${index}.direction`)}>
-                                                {FLIGHT_DIRECTIONS.map((direction) => (
-                                                    <option key={direction} value={direction}>
-                                                        {t(`directions.${direction}`)}
-                                                    </option>
-                                                ))}
-                                            </NativeSelect>
-                                        )}
-                                    </TripFormField>
-                                    <TripFormField
-                                        htmlFor={`flight-${index}-label`}
-                                        label={t('label')}
-                                        error={errors.items?.[index]?.label?.message}
-                                        className='lg:col-span-3'>
-                                        {(controlProps) => (
-                                            <Input {...controlProps} placeholder={t('labelPlaceholder')} {...register(`items.${index}.label`)} />
-                                        )}
-                                    </TripFormField>
-                                    <Controller
-                                        control={form.control}
-                                        name={`items.${index}.departCode`}
-                                        render={({ field, fieldState }) => (
-                                            <TripFormField
-                                                htmlFor={`flight-${index}-depart-code`}
-                                                label={t('departAirport')}
-                                                error={fieldState.error?.message}>
-                                                {(controlProps) => (
-                                                    <AirportCombobox
-                                                        {...controlProps}
-                                                        ref={field.ref}
-                                                        label={t('departAirport')}
-                                                        value={field.value}
-                                                        isCustomAllowed
-                                                        onChange={(code) => field.onChange(code ?? '')}
-                                                    />
-                                                )}
-                                            </TripFormField>
-                                        )}
-                                    />
-                                    <TripFormField
-                                        htmlFor={`flight-${index}-depart-time`}
-                                        label={t('departTime')}
-                                        error={errors.items?.[index]?.departTime?.message}>
-                                        {(controlProps) => (
-                                            <Input
-                                                {...controlProps}
-                                                className='font-mono'
-                                                placeholder='16:10'
-                                                {...register(`items.${index}.departTime`)}
-                                            />
-                                        )}
-                                    </TripFormField>
-                                    <TripFormField
-                                        htmlFor={`flight-${index}-depart-terminal`}
-                                        label={t('departTerminal')}
-                                        error={errors.items?.[index]?.departTerminal?.message}>
-                                        {(controlProps) => (
-                                            <Input
-                                                {...controlProps}
-                                                placeholder={t('departTerminalPlaceholder')}
-                                                {...register(`items.${index}.departTerminal`, EMPTY_TO_NULL)}
-                                            />
-                                        )}
-                                    </TripFormField>
-                                    <TripFormField
-                                        htmlFor={`flight-${index}-flight-number`}
-                                        label={t('flightNumber')}
-                                        error={errors.items?.[index]?.flightNumber?.message}>
-                                        {(controlProps) => (
-                                            <Input
-                                                {...controlProps}
-                                                className='font-mono'
-                                                placeholder='KE723'
-                                                {...register(`items.${index}.flightNumber`, EMPTY_TO_NULL)}
-                                            />
-                                        )}
-                                    </TripFormField>
-                                    <Controller
-                                        control={form.control}
-                                        name={`items.${index}.arriveCode`}
-                                        render={({ field, fieldState }) => (
-                                            <TripFormField
-                                                htmlFor={`flight-${index}-arrive-code`}
-                                                label={t('arriveAirport')}
-                                                error={fieldState.error?.message}>
-                                                {(controlProps) => (
-                                                    <AirportCombobox
-                                                        {...controlProps}
-                                                        ref={field.ref}
-                                                        label={t('arriveAirport')}
-                                                        value={field.value}
-                                                        isCustomAllowed
-                                                        onChange={(code) => field.onChange(code ?? '')}
-                                                    />
-                                                )}
-                                            </TripFormField>
-                                        )}
-                                    />
-                                    <TripFormField
-                                        htmlFor={`flight-${index}-arrive-time`}
-                                        label={t('arriveTime')}
-                                        error={errors.items?.[index]?.arriveTime?.message}>
-                                        {(controlProps) => (
-                                            <Input
-                                                {...controlProps}
-                                                className='font-mono'
-                                                placeholder='17:55'
-                                                {...register(`items.${index}.arriveTime`)}
-                                            />
-                                        )}
-                                    </TripFormField>
-                                    <TripFormField
-                                        htmlFor={`flight-${index}-arrive-terminal`}
-                                        label={t('arriveTerminal')}
-                                        error={errors.items?.[index]?.arriveTerminal?.message}>
-                                        {(controlProps) => (
-                                            <Input
-                                                {...controlProps}
-                                                placeholder={t('arriveTerminalPlaceholder')}
-                                                {...register(`items.${index}.arriveTerminal`, EMPTY_TO_NULL)}
-                                            />
-                                        )}
-                                    </TripFormField>
-                                    <TripFormField
-                                        htmlFor={`flight-${index}-note`}
-                                        label={t('note')}
-                                        error={errors.items?.[index]?.note?.message}
-                                        className='sm:col-span-2 lg:col-span-4'>
-                                        {(controlProps) => (
-                                            <Input
-                                                {...controlProps}
-                                                placeholder={t('notePlaceholder')}
-                                                {...register(`items.${index}.note`, EMPTY_TO_NULL)}
-                                            />
-                                        )}
-                                    </TripFormField>
-                                </div>
-                            </SortableRow>
-                        ))}
-                    </SortableRows>
+                addLabel={t('add')}
+                removeLabel={t('remove')}
+                emptyText={t('empty')}
+                rowKeys={fields.map(({ fieldKey }) => fieldKey)}
+                onAdd={() => append(EMPTY_FLIGHT)}
+                onMove={move}
+                onRemove={remove}
+                renderRow={(index) => (
+                    <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
+                        <TripFormField htmlFor={`flight-${index}-direction`} label={t('direction')} error={errors.items?.[index]?.direction?.message}>
+                            {(controlProps) => (
+                                <NativeSelect {...controlProps} {...register(`items.${index}.direction`)}>
+                                    {FLIGHT_DIRECTIONS.map((direction) => (
+                                        <option key={direction} value={direction}>
+                                            {t(`directions.${direction}`)}
+                                        </option>
+                                    ))}
+                                </NativeSelect>
+                            )}
+                        </TripFormField>
+                        <FlightTextField
+                            name={`items.${index}.label`}
+                            label={t('label')}
+                            placeholder={t('labelPlaceholder')}
+                            className='lg:col-span-3'
+                        />
+                        <Controller
+                            control={form.control}
+                            name={`items.${index}.departCode`}
+                            render={({ field, fieldState }) => (
+                                <TripFormField htmlFor={`flight-${index}-depart-code`} label={t('departAirport')} error={fieldState.error?.message}>
+                                    {(controlProps) => (
+                                        <AirportCombobox
+                                            {...controlProps}
+                                            ref={field.ref}
+                                            label={t('departAirport')}
+                                            value={field.value}
+                                            isCustomAllowed
+                                            onChange={(code) => field.onChange(code ?? '')}
+                                        />
+                                    )}
+                                </TripFormField>
+                            )}
+                        />
+                        <FlightTextField name={`items.${index}.departTime`} label={t('departTime')} placeholder='16:10' inputClassName='font-mono' />
+                        <FlightTextField
+                            name={`items.${index}.departTerminal`}
+                            label={t('departTerminal')}
+                            options={EMPTY_TO_NULL}
+                            placeholder={t('departTerminalPlaceholder')}
+                        />
+                        <FlightTextField
+                            name={`items.${index}.flightNumber`}
+                            label={t('flightNumber')}
+                            options={EMPTY_TO_NULL}
+                            placeholder='KE723'
+                            inputClassName='font-mono'
+                        />
+                        <Controller
+                            control={form.control}
+                            name={`items.${index}.arriveCode`}
+                            render={({ field, fieldState }) => (
+                                <TripFormField htmlFor={`flight-${index}-arrive-code`} label={t('arriveAirport')} error={fieldState.error?.message}>
+                                    {(controlProps) => (
+                                        <AirportCombobox
+                                            {...controlProps}
+                                            ref={field.ref}
+                                            label={t('arriveAirport')}
+                                            value={field.value}
+                                            isCustomAllowed
+                                            onChange={(code) => field.onChange(code ?? '')}
+                                        />
+                                    )}
+                                </TripFormField>
+                            )}
+                        />
+                        <FlightTextField name={`items.${index}.arriveTime`} label={t('arriveTime')} placeholder='17:55' inputClassName='font-mono' />
+                        <FlightTextField
+                            name={`items.${index}.arriveTerminal`}
+                            label={t('arriveTerminal')}
+                            options={EMPTY_TO_NULL}
+                            placeholder={t('arriveTerminalPlaceholder')}
+                        />
+                        <FlightTextField
+                            name={`items.${index}.note`}
+                            label={t('note')}
+                            options={EMPTY_TO_NULL}
+                            placeholder={t('notePlaceholder')}
+                            className='sm:col-span-2 lg:col-span-4'
+                        />
+                    </div>
                 )}
-            </Section>
+            />
         </TripForm>
     )
 }

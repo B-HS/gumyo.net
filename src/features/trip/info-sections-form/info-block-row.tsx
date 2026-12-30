@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { useFormContext, useFormState, useWatch } from 'react-hook-form'
 import { NativeSelect } from '@sharpening/core/components/native-select'
-import { EMPTY_TO_NULL } from '@features/trip/form/form-value'
+import { EMPTY_TO_NULL, FORM_TEXTAREA_CLASS } from '@features/trip/form/form-value'
 import type { InfoSectionsFormInput, InfoSectionsFormValues } from '@features/trip/form/trip-form.schema'
 import { TripFormField } from '@features/trip/form-field/trip-form-field'
 import { InfoTextField } from '@features/trip/info-sections-form/info-text-field'
@@ -54,6 +54,7 @@ export const InfoBlockRow: FC<InfoBlockRowProps> = ({ sectionIndex, blockIndex }
                         label={t('body')}
                         options={EMPTY_TO_NULL}
                         isMultiline
+                        inputClassName={FORM_TEXTAREA_CLASS}
                         className='sm:col-span-2 lg:col-span-4'
                     />
                     <InfoTextField name={`${blockName}.linkLabel`} label={t('linkLabel')} options={EMPTY_TO_NULL} />
