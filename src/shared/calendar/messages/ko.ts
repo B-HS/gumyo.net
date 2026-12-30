@@ -110,9 +110,6 @@ export const CALENDAR_MESSAGES = {
         create: '새 그룹',
         edit: '그룹 수정',
         delete: '그룹 삭제',
-        deleteDescription: '"{name}" 그룹을 삭제합니다. 되돌릴 수 없습니다.',
-        moveDescription: '이 그룹의 일정 {count}개를 옮길 곳을 고르세요.',
-        noGroup: '그룹 없음',
         fields: { name: '그룹 이름', color: '색상 선택', colors: EVENT_COLOR_LABEL },
     },
     export: {

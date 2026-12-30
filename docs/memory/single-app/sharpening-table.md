@@ -267,6 +267,7 @@
 | `src/features/calendar-event-form/calendar-event-date-row.tsx` | `DatePicker` | `FormField`, `DateInput`, `TimeSelect` | 날짜와 시각을 한 줄에 두는 컴포넌트가 없다. 두 칸이 오류 하나를 함께 쓴다 |
 | `src/features/calendar-event-form/calendar-text-field.tsx` | `Input` | `FormField`, `Input` | 오류를 잇고 글자를 조합하는 중의 Enter 를 막는다 |
 | `src/features/calendar-event-form/calendar-color-field.tsx` | `Field` | `Field`, `FieldLabel`, `FieldError`, `ColorPicker` | 입력 하나가 아닌 묶음이라 `FormField` 의 `htmlFor` 를 쓸 수 없다 |
+| `src/features/calendar-group-form/calendar-group-delete-dialog.tsx` | `AlertDialog` | `ConfirmDialog`, `SwatchSelect` | 일정이 남은 그룹을 지울 때 옮길 곳을 묻는다. 달력과 관리 화면이 함께 쓴다 |
 | `src/features/calendar-group-form/calendar-group-fields.tsx` | `Field` | `CalendarTextField`, `CalendarColorField` | 그룹 폼이 없다 |
 | `src/features/calendar-event-form/calendar-event-create-form.tsx` | `DialogForm` | `CalendarEventFields`, `DialogForm` | 일정을 만드는 창의 폼. calendar 와 gumyo 가 단추 글자만 다르게 쓴다 |
 | `src/features/calendar-group-form/calendar-group-form.tsx` | `DialogForm` | `CalendarGroupFields`, `DialogForm` | 그룹을 만들고 고치는 창의 폼. calendar 와 gumyo 가 단추 글자만 다르게 쓴다 |

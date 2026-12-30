@@ -41,7 +41,8 @@ export type CalendarContextValue = {
     answerScope: (scope: RecurrenceScope | null) => Promise<boolean>
     createGroup: (values: CalendarGroupFormValues) => Promise<boolean>
     changeGroup: (id: string, changes: Partial<Omit<CalendarGroup, 'id' | 'eventCount'>>) => Promise<boolean>
-    removeGroup: (id: string, moveTo?: string) => Promise<boolean>
+    /** Rejects with the error of the hub, because the dialog asks again after some refusals. */
+    removeGroup: (request: { id: string; moveTo?: string }) => Promise<unknown>
     focusGrid: () => void
 }
 
