@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { resetDayChecksAction, toggleBookingCheckAction, toggleScheduleCheckAction } from '@entities/trip/user-state/user-state.action'
 import { fetchTripUserState, saveDayMemo } from '@entities/trip/user-state/user-state.api'
 import type { TripUserState } from '@entities/trip/user-state/user-state.type'
-import { type ActionResult, runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { optimisticMutationOptions } from '@shared/query/optimistic-mutation'
 import { translateError } from '@shared/trip/lib/translate-error'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
@@ -20,8 +20,6 @@ type UserStateMutation<Input> = {
 }
 
 const toggleId = (ids: string[], id: string, checked: boolean) => (checked ? [...new Set([...ids, id])] : ids.filter((value) => value !== id))
-
-const runCheckAction = async (action: () => Promise<ActionResult<unknown>>) => unwrapActionResult(await runServerAction(action))
 
 const useUserStateMutation = <Input>({ tripId, save, update, successMessage }: UserStateMutation<Input>) => {
     const t = useTranslations()
@@ -50,7 +48,8 @@ export const useTripUserState = (tripId: string) => useQuery({ ...userStateQuery
 export const useToggleScheduleCheck = (tripId: string) =>
     useUserStateMutation({
         tripId,
-        save: ({ itemId, checked }: { itemId: string; checked: boolean }) => runCheckAction(() => toggleScheduleCheckAction(tripId, itemId, checked)),
+        save: ({ itemId, checked }: { itemId: string; checked: boolean }) =>
+            callServerAction(() => toggleScheduleCheckAction(tripId, itemId, checked)),
         update: (previous, { itemId, checked }) => ({ ...previous, scheduleCheckedIds: toggleId(previous.scheduleCheckedIds, itemId, checked) }),
     })
 
@@ -58,7 +57,7 @@ export const useToggleBookingCheck = (tripId: string) =>
     useUserStateMutation({
         tripId,
         save: ({ bookingId, checked }: { bookingId: string; checked: boolean }) =>
-            runCheckAction(() => toggleBookingCheckAction(tripId, bookingId, checked)),
+            callServerAction(() => toggleBookingCheckAction(tripId, bookingId, checked)),
         update: (previous, { bookingId, checked }) => ({ ...previous, bookingCheckedIds: toggleId(previous.bookingCheckedIds, bookingId, checked) }),
     })
 
@@ -67,7 +66,7 @@ export const useResetDayChecks = (tripId: string) => {
     const t = useTranslations()
     return useUserStateMutation({
         tripId,
-        save: ({ dayId }: { dayId: string; scheduleItemIds: string[] }) => runCheckAction(() => resetDayChecksAction(tripId, dayId)),
+        save: ({ dayId }: { dayId: string; scheduleItemIds: string[] }) => callServerAction(() => resetDayChecksAction(tripId, dayId)),
         update: (previous, { scheduleItemIds }) => ({
             ...previous,
             scheduleCheckedIds: previous.scheduleCheckedIds.filter((id) => !scheduleItemIds.includes(id)),

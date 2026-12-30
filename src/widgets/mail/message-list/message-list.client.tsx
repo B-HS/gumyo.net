@@ -27,6 +27,7 @@ import { MailEmpty } from '@features/mail/mail-empty/mail-empty'
 import { MessageRow } from '@features/mail/message-row/message-row'
 import { MessageRowSkeleton } from '@features/mail/message-row/message-row-skeleton'
 import { SelectionBar } from '@features/mail/selection-bar/selection-bar'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { useIsCompact } from '@shared/mail/hooks/use-is-compact'
 import { usePullToRefresh } from '@shared/mail/hooks/use-pull-to-refresh'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
@@ -46,15 +47,6 @@ export type MessageListProps = {
     onSelectedMessageDeleted?: () => void
     isPreparing?: boolean
     banner?: ReactNode
-}
-
-const hasSucceeded = async (request: Promise<unknown>) => {
-    try {
-        await request
-        return true
-    } catch {
-        return false
-    }
 }
 
 /** Messages of a folder or of the starred view, with their row actions and the selection. `isPreparing` keeps the skeleton while the page still looks for the folder. */

@@ -12,7 +12,7 @@ import {
 } from '@entities/trip/ai/ai.action'
 import { fetchTripAiConversation, fetchTripAiModels } from '@entities/trip/ai/ai.api'
 import type { AiJob } from '@entities/trip/ai/ai.type'
-import { type ActionResult, runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { type ActionResult, callServerAction } from '@shared/api/action-result'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import type { AiProvider } from '@shared/trip/constants/ai'
 import { translateError } from '@shared/trip/lib/translate-error'
@@ -40,7 +40,7 @@ const useAiMutation = <Input, Output>(
 ) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (input: Input) => unwrapActionResult(await runServerAction(() => action(input))),
+        mutationFn: (input: Input) => callServerAction(() => action(input)),
         toErrorMessage: (error) => translateError(t, error),
         invalidate,
     })

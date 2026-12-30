@@ -27,6 +27,7 @@ import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
 import { formatKstTime } from '@shared/lib/date'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { ActionAlert } from '@shared/ui/action-alert'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -155,14 +156,7 @@ export const EventForm: FC<EventFormProps> = ({ event, back, calendarOrigin }) =
         setHasFailed(false)
     }
 
-    const handleDelete = async () => {
-        try {
-            await remove.mutateAsync()
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleDelete = () => hasSucceeded(remove.mutateAsync())
 
     const getStatus = (): SaveStatus => {
         if (isSaving) return 'saving'

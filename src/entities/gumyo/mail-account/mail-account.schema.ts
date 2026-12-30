@@ -106,8 +106,6 @@ export const mailConnectionTestApiSchema = createApiDataSchema(mailConnectionTes
 export const mailAccountActivityApiSchema = createApiDataSchema(z.object({ id: entityIdSchema, isActive: z.boolean() }))
 export const mailSyncStartApiSchema = createApiDataSchema(z.object({ accountId: entityIdSchema, state: z.enum(['started', 'already-running']) }))
 export const createdMailAccountApiSchema = createApiDataSchema(z.object({ id: entityIdSchema }))
-export const updatedMailAccountApiSchema = createApiDataSchema(z.object({ updated: z.literal(true) }))
-export const deletedMailAccountApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
 
 export type MailProvider = z.infer<typeof mailProviderSchema>
 export type MailAccountSyncStatus = z.infer<typeof mailAccountSyncStatusSchema>

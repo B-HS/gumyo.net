@@ -11,7 +11,7 @@ import {
     type WeatherRequestListQuery,
     weatherRequestSchema,
 } from '@entities/gumyo/weather/weather.schema'
-import { countSchema, createApiDataSchema, createApiPageSchema, entityIdSchema } from '@shared/api/api-envelope'
+import { countSchema, createApiDataSchema, createApiPageSchema, deletedApiSchema, entityIdSchema, updatedApiSchema } from '@shared/api/api-envelope'
 import { clientFetch, fetchHub } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 import { toKstRange } from '@shared/gumyo/lib/date-range'
@@ -27,8 +27,6 @@ const issuedKeyApiSchema = createApiDataSchema(issuedWeatherKeySchema)
 const requestPageApiSchema = createApiPageSchema(weatherRequestSchema)
 const cacheApiSchema = createApiDataSchema(forecastCacheSchema)
 const revokedApiSchema = createApiDataSchema(z.object({ id: entityIdSchema }))
-const deletedApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
-const updatedApiSchema = createApiDataSchema(z.object({ updated: z.literal(true) }))
 const removedApiSchema = createApiDataSchema(z.object({ removed: countSchema }))
 
 export const getWeatherKeys = async (query: WeatherKeyListQuery, request = fetchHub) => request(ADMIN_KEY_PATH, keyPageApiSchema, query)

@@ -79,6 +79,9 @@ export class ApiError extends Error {
 
 export const isApiError = (error: unknown): error is ApiError => error instanceof ApiError
 
+/** Whether the requested thing does not exist, or not any more. */
+export const isNotFoundError = (error: unknown) => isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
+
 /** Whether the hub refused for a while, because of too many requests or a closed service. The error may carry the wait. */
 export const isRetryLaterError = (error: unknown): error is ApiError => isApiError(error) && Object.hasOwn(RETRY_LATER_ERROR_MESSAGE, error.code)
 

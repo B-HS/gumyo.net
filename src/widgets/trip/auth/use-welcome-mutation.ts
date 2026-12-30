@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import { type ActionResult, runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { type ActionResult, callServerAction } from '@shared/api/action-result'
 import { translateError } from '@shared/trip/lib/translate-error'
 
 type WelcomeMutationOptions<Values> = {
@@ -19,7 +19,7 @@ export const useWelcomeMutation = <Values = void>({ nextPath, action }: WelcomeM
     const queryClient = useQueryClient()
     const { error, isPending, isSuccess, mutate } = useMutation({
         networkMode: 'always',
-        mutationFn: async (values: Values) => unwrapActionResult(await runServerAction(() => action(values))),
+        mutationFn: (values: Values) => callServerAction(() => action(values)),
         onSuccess: () => {
             void queryClient.invalidateQueries()
             router.push(nextPath)

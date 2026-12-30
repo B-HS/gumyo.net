@@ -9,6 +9,7 @@ import { useBanUser, useUnbanUser } from '@entities/trip/report/report.query'
 import { BlockUserDialog } from '@features/trip/report/block-user-dialog'
 import { ReportDialog } from '@features/trip/report/report-dialog'
 import { useRouter } from '@shared/i18n/navigation'
+import { hasSucceeded } from '@shared/lib/has-succeeded'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -43,14 +44,7 @@ export const ProfileModerationWidget: FC<ProfileModerationWidgetProps> = ({ user
         onOpenChange: (isOpen: boolean) => setOpenDialog(isOpen ? dialog : null),
     })
 
-    const handleSuspend = async () => {
-        try {
-            await banUser.mutateAsync(userId)
-            return true
-        } catch {
-            return false
-        }
-    }
+    const handleSuspend = () => hasSucceeded(banUser.mutateAsync(userId))
 
     const items: ActionMenuItem[] = [
         { key: 'report', label: t('moderation.report'), icon: <Flag />, onSelect: () => setOpenDialog('report') },

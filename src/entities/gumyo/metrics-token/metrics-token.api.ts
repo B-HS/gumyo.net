@@ -5,7 +5,7 @@ import {
     type MetricsTokenInput,
     metricsTokenSchema,
 } from '@entities/gumyo/metrics-token/metrics-token.schema'
-import { createApiDataSchema } from '@shared/api/api-envelope'
+import { createApiDataSchema, revokedApiSchema } from '@shared/api/api-envelope'
 import { isApiError } from '@shared/api/api-error'
 import { clientFetch, fetchHub } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
@@ -16,7 +16,6 @@ const NOT_CONFIGURED_CODE = 'SERVICE_NOT_CONFIGURED'
 
 const tokenListApiSchema = createApiDataSchema(z.array(metricsTokenSchema))
 const issuedTokenApiSchema = createApiDataSchema(issuedMetricsTokenSchema)
-const revokedApiSchema = createApiDataSchema(z.object({ revoked: z.literal(true) }))
 const deviceListApiSchema = createApiDataSchema(z.array(metricsDeviceSchema))
 
 /** Reads every token, newest first. Resolves to `null` when the hub has no metrics store, which is a state of the screen and not a failure. */

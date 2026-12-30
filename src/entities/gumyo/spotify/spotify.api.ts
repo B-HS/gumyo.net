@@ -16,7 +16,7 @@ import {
     type SpotifyWidgetListQuery,
     spotifyWidgetSchema,
 } from '@entities/gumyo/spotify/spotify.schema'
-import { createApiDataSchema, createApiPageSchema, entityIdSchema } from '@shared/api/api-envelope'
+import { createApiDataSchema, createApiPageSchema, deletedApiSchema, entityIdSchema, updatedApiSchema } from '@shared/api/api-envelope'
 import { clientFetch, fetchHub } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 
@@ -41,8 +41,6 @@ const issuedWidgetApiSchema = createApiDataSchema(issuedSpotifyWidgetSchema)
 const nowPlayingApiSchema = createApiDataSchema(nowPlayingSchema)
 const activatedApiSchema = createApiDataSchema(z.object({ id: entityIdSchema, isActive: z.boolean() }))
 const revokedApiSchema = createApiDataSchema(z.object({ id: entityIdSchema }))
-const deletedApiSchema = createApiDataSchema(z.object({ deleted: z.literal(true) }))
-const updatedApiSchema = createApiDataSchema(z.object({ updated: z.literal(true) }))
 
 export const getSpotifyAccounts = async (query: SpotifyAccountListQuery, request = fetchHub) =>
     request(ADMIN_ACCOUNT_PATH, accountPageApiSchema, query)

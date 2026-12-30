@@ -2,10 +2,9 @@ import { queryOptions } from '@tanstack/react-query'
 import { z } from 'zod'
 import { courseCatalogEntrySchema, courseCatalogSchema, courseMetaSchema, type CourseRankingParams } from '@entities/rbms/course/course.schema'
 import { scoreRecordSchema } from '@entities/rbms/score/score.schema'
+import { isNotFoundError } from '@shared/api/api-error'
 import { createApiDataSchema } from '@shared/api/api-envelope'
-import { isApiError } from '@shared/api/api-error'
 import type { HubRequest } from '@shared/api/client-fetch'
-import { HTTP_STATUS } from '@shared/constants/http-status'
 import { fetchRbms } from '@shared/rbms/api/rbms-request'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
 
@@ -35,7 +34,7 @@ export const courseCatalogEntryQueryOptions = (courseHash: string, request: HubR
             try {
                 return await request(`/fe/courses/${encodeURIComponent(courseHash)}/catalog`, createApiDataSchema(courseCatalogEntrySchema))
             } catch (error) {
-                if (isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND) return null
+                if (isNotFoundError(error)) return null
                 throw error
             }
         },

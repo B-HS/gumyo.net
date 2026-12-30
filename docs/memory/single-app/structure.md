@@ -211,6 +211,8 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/retry-wait.ts` | hub 가 알려 준 기다릴 시간을 초, 분, 시간으로 읽기 |
 | `src/shared/api/run-action.ts` | Server Action 실행 틀 |
 | `src/shared/api/run-hub-action.ts` | hub 를 부르는 action 의 연결 |
+| `src/shared/api/read-refused-fields.ts` | hub 가 거절한 칸 읽기 |
+| `src/shared/lib/has-succeeded.ts` | 요청이 됐는지만 알려 주기. 실패는 이미 알림으로 보인 곳에서 쓴다 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
 | `src/shared/constants/event-color.ts` | 일정 색 목록과 해석 |
 | `src/shared/constants/file-size.ts` | 바이트 단위 상수 |

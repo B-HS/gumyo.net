@@ -15,7 +15,7 @@ import { RESUME_TYPE_LABEL } from '@features/gumyo/resume-label/resume-label.con
 import { ShownOnSiteBadge } from '@features/gumyo/resume-label/shown-on-site-badge'
 import { RESUME_COLUMN } from '@features/gumyo/resume-table/resume-columns'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { isApiError } from '@shared/api/api-error'
 import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
@@ -71,8 +71,8 @@ export const AdminResumeViewer: FC<AdminResumeViewerProps> = ({ resumeId, listHr
         refetch,
     } = useQuery({ ...resumeQueryOptions('all', resumeId ?? NO_RESUME_ID), enabled: resumeId !== null })
     const { mutateAsync: remove, isPending: isRemoving } = useConsoleMutation({
-        mutationFn: async ({ id, type, isForced }: { id: number; type: Parameters<typeof deleteAnyResumeAction>[1]; isForced: boolean }) =>
-            unwrapActionResult(await runServerAction(() => deleteAnyResumeAction(id, type, isForced))),
+        mutationFn: ({ id, type, isForced }: { id: number; type: Parameters<typeof deleteAnyResumeAction>[1]; isForced: boolean }) =>
+            callServerAction(() => deleteAnyResumeAction(id, type, isForced)),
         successMessage: '이력서를 삭제했습니다.',
         toErrorMessage: (cause) => getConsoleErrorMessage(cause, '이력서를 삭제하지 못했습니다.', DELETE_ERROR_MESSAGE),
         onSuccess: () => {

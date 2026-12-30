@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { getResumeContentSchema } from '@entities/gumyo/resume-document/resume-content.schema'
 import { type OwnResume, RESUME_TITLE_MAX_LENGTH, type ResumeType, resumeTypeSchema } from '@entities/japanese-resume/own-resume.schema'
 import { type JsonIssue, readJson, toFieldIssues } from '@features/gumyo/json-editor/json-issue'
-import { isApiError } from '@shared/api/api-error'
+import { readRefusedFields } from '@shared/api/read-refused-fields'
 import { BYTES_PER_KILOBYTE } from '@shared/constants/file-size'
 
 export const resumeFormSchema = z.object({
@@ -33,8 +33,6 @@ const REASON_MESSAGE = new Map([
     ['invalid_type', '값의 종류가 올바르지 않습니다.'],
 ])
 const DEFAULT_REASON_MESSAGE = '값이 올바르지 않습니다.'
-
-const refusedFieldsSchema = z.object({ fields: z.array(z.object({ path: z.string(), reason: z.string() })) })
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -84,10 +82,9 @@ export const checkResumeContent = (type: ResumeType, json: string): ResumeConten
 }
 
 /** Sorts the fields that the hub refused into the title and the places of the content. */
-export const readRefusedFields = (error: unknown) => {
-    const refused = refusedFieldsSchema.safeParse(isApiError(error) ? error.details : undefined)
-    const fields = refused.success ? refused.data.fields : []
-    const toMessage = (reason: string) => REASON_MESSAGE.get(reason) ?? DEFAULT_REASON_MESSAGE
+export const readRefusedResumeFields = (error: unknown) => {
+    const fields = readRefusedFields(error)
+    const toMessage = (reason = '') => REASON_MESSAGE.get(reason) ?? DEFAULT_REASON_MESSAGE
     const titleField = fields.find(({ path }) => path === 'title')
 
     return {

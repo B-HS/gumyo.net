@@ -13,7 +13,7 @@ import { CommentSecretField } from '@features/blog/comment/comment-secret-field'
 import { CommentForm } from '@features/comment/comment-form'
 import { CommentSection } from '@features/comment/comment-section'
 import { CommentSignInPrompt } from '@features/comment/comment-sign-in-prompt'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { createArticlePath } from '@shared/blog/constants/article-path'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { QUERY_KEY } from '@shared/query/query-key'
@@ -48,8 +48,7 @@ export const PostCommentSection: FC<PostCommentSectionProps> = ({ postId, server
     const commentViewer = viewer.user && viewerComments ? { id: viewer.user.id, isAdmin: viewer.status === 'admin' } : null
 
     const createMutation = useToastMutation({
-        mutationFn: async (comment: string) =>
-            unwrapActionResult(await runServerAction(() => createCommentAction({ postId, comment, isHide: isSecretChecked }))),
+        mutationFn: (comment: string) => callServerAction(() => createCommentAction({ postId, comment, isHide: isSecretChecked })),
         invalidate: [QUERY_KEY.VIEWER.COMMENTS(postId)],
         successMessage: COMMENT_TOAST.CREATED,
         toErrorMessage: toCommentErrorMessage,

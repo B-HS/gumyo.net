@@ -14,7 +14,7 @@ import { ROW_ICON_COLUMN_CLASS_NAME } from '@features/gumyo/resource-table/row-i
 import { useRowFocusReturn } from '@features/gumyo/resource-table/use-row-focus-return'
 import { StatusBadge } from '@features/gumyo/status-badge/status-badge'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import type { Pagination } from '@shared/api/api-envelope'
 import { useConsoleMutation } from '@shared/gumyo/hooks/use-console-mutation'
 import { useLastPage } from '@shared/gumyo/hooks/use-last-page'
@@ -60,8 +60,7 @@ export const CommentTable: FC<CommentTableProps> = ({ comments, pagination, blog
         getHref: (page) => createListHref(COMMENT_LIST_PATH, query, { page }),
     })
     const { mutateAsync: remove } = useConsoleMutation({
-        mutationFn: async ({ commentId, postId }: AdminCommentRecord) =>
-            unwrapActionResult(await runServerAction(() => adminDeleteCommentAction(commentId, postId))),
+        mutationFn: ({ commentId, postId }: AdminCommentRecord) => callServerAction(() => adminDeleteCommentAction(commentId, postId)),
         successMessage: '댓글을 삭제했습니다.',
         toErrorMessage: (error) => getConsoleErrorMessage(error, '댓글을 삭제하지 못했습니다.'),
     })

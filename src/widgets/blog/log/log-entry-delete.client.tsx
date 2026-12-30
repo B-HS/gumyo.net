@@ -8,7 +8,7 @@ import { useViewer } from '@entities/auth/session.query'
 import { adminDeleteMessageAction } from '@entities/blog-message/blog-message.action'
 import { LogFeedContext } from '@features/blog/log/log-feed-context.client'
 import { LOG_DELETE_ERROR_FALLBACK, LOG_DELETE_ERROR_MESSAGE, LOG_TOAST } from '@features/blog/log/log-feed.constant'
-import { runServerAction, unwrapActionResult } from '@shared/api/action-result'
+import { callServerAction } from '@shared/api/action-result'
 import { getErrorMessage } from '@shared/api/api-error'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -25,7 +25,7 @@ export const LogEntryDelete: FC<LogEntryDeleteProps> = ({ entryId, emptiedPagePa
     const { removeEntry } = use(LogFeedContext)
 
     const deleteMutation = useToastMutation({
-        mutationFn: async () => unwrapActionResult(await runServerAction(() => adminDeleteMessageAction(entryId))),
+        mutationFn: () => callServerAction(() => adminDeleteMessageAction(entryId)),
         successMessage: LOG_TOAST.DELETED,
         toErrorMessage: (error) => getErrorMessage(error, LOG_DELETE_ERROR_MESSAGE, LOG_DELETE_ERROR_FALLBACK),
         onSuccess: () => {

@@ -8,8 +8,7 @@ import { DocumentLoadError } from '@features/rirekisyo/document-load-error/docum
 import { DocumentLoading } from '@features/rirekisyo/document-loading/document-loading'
 import { DocumentToolbar } from '@features/rirekisyo/document-toolbar/document-toolbar'
 import { ResumePaper } from '@features/rirekisyo/resume-paper/resume-paper'
-import { isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
+import { isNotFoundError } from '@shared/api/api-error'
 import { useToday } from '@shared/hooks/use-today'
 import { fromDateOnly } from '@shared/lib/date-only'
 import { usePrintDocumentTitle } from '@shared/rirekisyo/hooks/use-print-document-title'
@@ -32,7 +31,7 @@ export const DocumentView: FC<DocumentViewProps> = ({ documentId }) => {
         )
 
     if (error === null) return <DocumentLoading />
-    if (isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND) return <DocumentLoadError />
+    if (isNotFoundError(error)) return <DocumentLoadError />
 
     return <DocumentLoadError description={getDocumentErrorMessage(error)} isRetrying={isFetching} onRetry={() => refetch()} />
 }

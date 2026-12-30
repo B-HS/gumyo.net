@@ -15,7 +15,7 @@ import {
     submitReportAction,
     unbanUserAction,
 } from '@entities/trip/report/report.action'
-import { runServerAction, unwrapActionResult, type ActionResult } from '@shared/api/action-result'
+import { type ActionResult, callServerAction } from '@shared/api/action-result'
 import { useToastMutation } from '@shared/hooks/use-toast-mutation'
 import type { MessageKey } from '@shared/trip/lib/message-key'
 import { translateError } from '@shared/trip/lib/translate-error'
@@ -35,7 +35,7 @@ export const removedPostsQueryOptions = (page: number) =>
 export const useSubmitReport = () => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (input: ReportCreateInput) => unwrapActionResult(await runServerAction(() => submitReportAction(input))),
+        mutationFn: (input: ReportCreateInput) => callServerAction(() => submitReportAction(input)),
         successMessage: t('community.toast.reportSubmitted'),
         toErrorMessage: (error) => translateError(t, error),
     })
@@ -45,7 +45,7 @@ export const useSubmitReport = () => {
 export const useReopenReport = () => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (reportId: string) => unwrapActionResult(await runServerAction(() => reopenReportAction(reportId))),
+        mutationFn: (reportId: string) => callServerAction(() => reopenReportAction(reportId)),
         successMessage: t('community.toast.reportReopened'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: CHANGED_KEYS,
@@ -56,7 +56,7 @@ const useHandleReport = <Data>(action: (reportId: string) => Promise<ActionResul
     const t = useTranslations()
     const reopenReport = useReopenReport()
     return useToastMutation({
-        mutationFn: async (reportId: string) => unwrapActionResult(await runServerAction(() => action(reportId))),
+        mutationFn: (reportId: string) => callServerAction(() => action(reportId)),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: CHANGED_KEYS,
         onSuccess: (_result, reportId) => {
@@ -74,7 +74,7 @@ export const useDismissReport = () => useHandleReport(dismissReportAction, 'comm
 export const useRestorePost = () => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (postId: string) => unwrapActionResult(await runServerAction(() => restorePostAction(postId))),
+        mutationFn: (postId: string) => callServerAction(() => restorePostAction(postId)),
         successMessage: t('community.toast.postRestored'),
         toErrorMessage: (error) => translateError(t, error),
         invalidate: CHANGED_KEYS,
@@ -86,7 +86,7 @@ export const useBanReportedUser = () => useHandleReport(banReportedUserAction, '
 export const useUnbanUser = (onChanged?: () => void) => {
     const t = useTranslations()
     return useToastMutation({
-        mutationFn: async (userId: string) => unwrapActionResult(await runServerAction(() => unbanUserAction(userId))),
+        mutationFn: (userId: string) => callServerAction(() => unbanUserAction(userId)),
         successMessage: t('community.toast.unsuspended'),
         toErrorMessage: (error) => translateError(t, error),
         onSuccess: onChanged,
@@ -98,7 +98,7 @@ export const useBanUser = (onChanged?: () => void) => {
     const t = useTranslations()
     const unbanUser = useUnbanUser(onChanged)
     return useToastMutation({
-        mutationFn: async (userId: string) => unwrapActionResult(await runServerAction(() => banUserAction(userId))),
+        mutationFn: (userId: string) => callServerAction(() => banUserAction(userId)),
         toErrorMessage: (error) => translateError(t, error),
         onSuccess: (_result, userId) => {
             toast.success(t('community.toast.suspended'), { action: { label: t('community.admin.undo'), onClick: () => unbanUser.mutate(userId) } })

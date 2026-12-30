@@ -7,8 +7,7 @@ import { Button } from '@sharpening/core/components/button'
 import { folderQueryOptions } from '@entities/rbms/folder/folder.query-options'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { RbmsLoadError } from '@features/rbms/load-error/rbms-load-error'
-import { isApiError } from '@shared/api/api-error'
-import { HTTP_STATUS } from '@shared/constants/http-status'
+import { isNotFoundError } from '@shared/api/api-error'
 import { Link } from '@shared/i18n/navigation'
 import { FOLDERS_PATH } from '@shared/rbms/constants/route'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
@@ -33,7 +32,7 @@ export const FolderEditor: FC<FolderEditorProps> = ({ folderId, levelLabels }) =
             />
         )
 
-    const isMissing = isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND
+    const isMissing = isNotFoundError(error)
 
     return (
         <PageFrame title={t('pageTitle')}>
