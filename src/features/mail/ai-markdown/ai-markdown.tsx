@@ -16,6 +16,7 @@ import { CodeBlock } from '@sharpening/core/components/code-block'
 import { cn } from '@sharpening/core/lib/cn'
 import { AiMarkdownLink } from '@features/mail/ai-markdown/ai-markdown-link'
 import { rehypeParseRaw } from '@features/mail/ai-markdown/rehype-parse-raw'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type AiMarkdownProps = {
     content: string
@@ -86,9 +87,9 @@ const COMPONENTS: RehypeReactOptions['components'] = {
         )
     },
     table: ({ children }) => (
-        <div data-slot='markdown-table' className='my-2 overflow-x-auto overflow-y-hidden border border-border'>
+        <ScrollFrame data-slot='markdown-table' orientation='horizontal' className='my-2 border border-border'>
             <table className='w-full'>{children}</table>
-        </div>
+        </ScrollFrame>
     ),
 }
 

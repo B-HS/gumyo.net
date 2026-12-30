@@ -28,6 +28,8 @@
 | `src/shared/ui/github-icon.ts` | 없음 | 없음 | 그림을 싣지 않는다. `lucide-react` 에도 없다 |
 | `src/shared/ui/link-pending.tsx` | 없음 | 없음 | Next 의 이동 상태를 읽는 표시다 |
 | `src/shared/ui/page-scroll-tools.tsx` | `VirtualScroll`, `GoToTop` | `VirtualScroll` `mode='window'`, `GoToTop` | 창 모드의 `VirtualScroll` 은 `className` 을 쓰지 않아 인쇄에서 숨기려면 감싸야 한다 |
+| `src/shared/ui/scrollbar.client.tsx` | `VirtualScroll` | `VirtualScroll` | `VirtualScroll` 은 터치로 막대를 끌면 끊기고, 끄는 동안 목록이 늘면 튀고, 막대의 빈 자리가 그 아래의 버튼을 가린다 |
+| `src/shared/ui/scroll-frame.client.tsx` | `VirtualScroll` | `VirtualScroll`(`Scrollbar`) | `VirtualScroll` 은 스크롤되는 요소의 `ref`, 이벤트, `role` 을 받지 않는다 |
 | `src/shared/ui/editor-toolbar.tsx` | `Editor` 의 도구 줄 | radix-ui `Toolbar` | 화살표 키로 옮기는 도구 줄이 없다. `Editor` 의 도구 줄은 따로 내보내지 않는다 |
 | `src/shared/ui/editor-toolbar-button.tsx` | 없음 | radix-ui `Toolbar.Button`, `BarIconButton` | 위와 같다 |
 | `src/shared/providers/site-providers.client.tsx` | `Toaster`, `TooltipProvider`, `LocaleProvider` | 셋 모두 | 묶기만 한다. `toastOptions` 를 넘기면 Sharpening 의 모양이 사라져 넘기지 않는다 |

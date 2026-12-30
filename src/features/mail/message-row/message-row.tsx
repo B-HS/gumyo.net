@@ -18,6 +18,7 @@ import { useLongPress } from '@shared/mail/hooks/use-long-press'
 import { useSwipeActions } from '@shared/mail/hooks/use-swipe-actions'
 import { formatRelativeTime } from '@shared/mail/lib/format-date'
 import { sanitizeSnippet } from '@shared/mail/lib/sanitize-snippet'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const DESTRUCTIVE_MENU_ITEM_CLASS = 'text-destructive focus:bg-destructive/10 focus:text-destructive'
 const HIDDEN_WHILE_ROW_ACTIONS_CLASS = 'group-hover:invisible [@media(hover:hover)]:group-has-[:focus-visible]:invisible'
@@ -319,8 +320,10 @@ export const MessageRow: FC<MessageRowProps> = ({
                             <Folder aria-hidden='true' />
                             {t('moveToFolder')}
                         </ContextMenuSubTrigger>
-                        <ContextMenuSubContent className='max-h-72 overflow-y-auto'>
-                            <MoveMenuItems targets={moveTargets} onMove={(folder) => onMove(message, folder)} Item={ContextMenuItem} />
+                        <ContextMenuSubContent className='flex max-h-72 flex-col p-0'>
+                            <ScrollFrame contentClassName='p-1'>
+                                <MoveMenuItems targets={moveTargets} onMove={(folder) => onMove(message, folder)} Item={ContextMenuItem} />
+                            </ScrollFrame>
                         </ContextMenuSubContent>
                     </ContextMenuSub>
                 )}

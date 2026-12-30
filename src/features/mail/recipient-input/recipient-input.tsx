@@ -10,6 +10,7 @@ import { COARSE_POINTER_TOUCH_TARGET } from '@shared/constants/touch-target'
 import { isConfirmEnter } from '@shared/lib/keyboard'
 import { parseRecipientList, RECIPIENT_SEPARATOR_PATTERN } from '@shared/mail/lib/email'
 import { PopoverAnchor } from '@shared/mail/ui/popover-anchor'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const MAX_SUGGESTIONS = 8
 const BLUR_CLOSE_DELAY_MS = 150
@@ -187,36 +188,38 @@ export const RecipientInput: FC<RecipientInputProps> = ({ value, suggestions, on
                 onOpenAutoFocus={(e) => e.preventDefault()}
                 onCloseAutoFocus={(e) => e.preventDefault()}
                 onInteractOutside={keepOpenForAnchorInteraction}>
-                <div ref={listRef} id={listId} role='listbox' aria-label={t('recipientSuggestions')} className='max-h-48 overflow-y-auto p-1'>
-                    {filteredSuggestions.map((s, i) => (
-                        <div
-                            key={s.address}
-                            id={getOptionId(i)}
-                            role='option'
-                            aria-selected={i === highlightedIndex}
-                            tabIndex={-1}
-                            data-suggestion-item
-                            className={cn(
-                                'flex h-7 w-full cursor-default items-center gap-2 rounded-[var(--sp-radius-control)] px-2 text-xs leading-none select-none',
-                                i === highlightedIndex && 'bg-muted text-foreground',
-                            )}
-                            onMouseEnter={() => setHighlightedIndex(i)}
-                            onMouseDown={(e) => {
-                                e.preventDefault()
-                                commitText(s.address)
-                                setHighlightedIndex(-1)
-                            }}>
-                            {s.name ? (
-                                <>
-                                    <span className='min-w-0 shrink truncate leading-normal font-medium'>{s.name}</span>
-                                    <span className='min-w-0 flex-1 truncate leading-normal text-muted-foreground'>{s.address}</span>
-                                </>
-                            ) : (
-                                <span className='min-w-0 truncate leading-normal'>{s.address}</span>
-                            )}
-                        </div>
-                    ))}
-                </div>
+                <ScrollFrame className='max-h-48'>
+                    <div ref={listRef} id={listId} role='listbox' aria-label={t('recipientSuggestions')} className='p-1'>
+                        {filteredSuggestions.map((s, i) => (
+                            <div
+                                key={s.address}
+                                id={getOptionId(i)}
+                                role='option'
+                                aria-selected={i === highlightedIndex}
+                                tabIndex={-1}
+                                data-suggestion-item
+                                className={cn(
+                                    'flex h-7 w-full cursor-default items-center gap-2 rounded-[var(--sp-radius-control)] px-2 text-xs leading-none select-none',
+                                    i === highlightedIndex && 'bg-muted text-foreground',
+                                )}
+                                onMouseEnter={() => setHighlightedIndex(i)}
+                                onMouseDown={(e) => {
+                                    e.preventDefault()
+                                    commitText(s.address)
+                                    setHighlightedIndex(-1)
+                                }}>
+                                {s.name ? (
+                                    <>
+                                        <span className='min-w-0 shrink truncate leading-normal font-medium'>{s.name}</span>
+                                        <span className='min-w-0 flex-1 truncate leading-normal text-muted-foreground'>{s.address}</span>
+                                    </>
+                                ) : (
+                                    <span className='min-w-0 truncate leading-normal'>{s.address}</span>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </ScrollFrame>
             </PopoverContent>
         </Popover>
     )

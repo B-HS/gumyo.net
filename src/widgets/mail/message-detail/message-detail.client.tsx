@@ -17,7 +17,7 @@ import { MessageSkeleton } from '@features/mail/message-header/message-skeleton'
 import { ReceivedAttachments } from '@features/mail/received-attachments/received-attachments'
 import { REDUCED_MOTION_MEDIA_QUERY } from '@shared/constants/media-query'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
-import { ScrollThumb } from '@shared/mail/ui/scroll-thumb'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { ThreadMessage } from '@widgets/mail/message-detail/thread-message.client'
 import { useMessageActions } from '@widgets/mail/message-detail/use-message-actions'
 import { useSendToMemo } from '@widgets/mail/message-detail/use-send-to-memo'
@@ -151,12 +151,9 @@ export const MessageDetail: FC<MessageDetailProps> = ({
     )
 
     const renderScrollArea = (key: string | number, content: ReactNode) => (
-        <div key={key} className='relative min-h-0 flex-1'>
-            <div ref={scrollRef} className='h-full overflow-y-auto scrollbar-none'>
-                {content}
-            </div>
-            <ScrollThumb containerRef={scrollRef} />
-        </div>
+        <ScrollFrame key={key} viewportRef={scrollRef} className='flex-1'>
+            {content}
+        </ScrollFrame>
     )
 
     if (isLoading) return renderPane(<MessageSkeleton className='min-h-0 flex-1 overflow-hidden' />)

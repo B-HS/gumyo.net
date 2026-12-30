@@ -21,12 +21,12 @@ iOS 에서 trender 를 볼 때 오른쪽의 스크롤 막대(`VirtualScroll`)가
 
 ## 해결
 
-- `src/shared/ui/page-scrollbar.client.tsx` 가 막대를 끄는 일을 맡는다. 막대의 모양, 크기, 숨기기는 `VirtualScroll` 이 그대로 한다.
+- `src/shared/ui/scrollbar.client.tsx` 가 막대를 끄는 일을 맡는다. 막대의 모양, 크기, 숨기기는 `VirtualScroll` 이 그대로 한다.
 - 막대에 `touch-action: none` 을 주고 `behavior: 'instant'` 로 옮긴다. 문서 높이가 바뀌면 그때의 손가락과 화면의 자리에서 다시 잰다.
 - 터치 기기에서는 막대를 잡는 자리를 왼쪽으로 16px 넓힌다. 보이는 크기는 같다.
-- `tests/shared/ui/page-scrollbar.test.tsx` 가 옮긴 거리, 바로 옮기는지, 끄는 동안 높이가 늘었을 때를 확인한다.
+- `tests/shared/ui/scrollbar.test.tsx` 가 옮긴 거리, 바로 옮기는지, 끄는 동안 높이가 늘었을 때를 확인한다.
 
-`PageScrollTools` 를 쓰는 사이트에 모두 적용된다. Sharpening 이 이 네 가지를 고치면 이 조각을 지우고 `VirtualScroll` 로 되돌린다. 상자 안의 `VirtualScroll` 은 2번과 3번에 해당하지 않아 그대로 뒀다.
+`PageScrollTools` 를 쓰는 사이트에 모두 적용된다. Sharpening 이 이 네 가지를 고치면 이 조각을 지우고 `VirtualScroll` 로 되돌린다. 2026-12-30 부터 칸의 막대도 같은 조각이 끈다. 목록이 늘거나 줄의 높이를 다시 재면 직전의 손가락 자리에서 이어 잰다.
 
 ## 아이폰에서 볼 것
 

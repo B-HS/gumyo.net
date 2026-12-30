@@ -6,6 +6,7 @@ import { type FC, type PropsWithChildren, useEffect, useRef, useState } from 're
 import { Button } from '@sharpening/core/components/button'
 import { REDUCED_MOTION_MEDIA_QUERY } from '@shared/constants/media-query'
 import { useMediaQuery } from '@shared/hooks/use-media-query'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type AiMessageScrollerProps = PropsWithChildren<{
     label: string
@@ -79,18 +80,20 @@ export const AiMessageScroller: FC<AiMessageScrollerProps> = ({ label, questionC
 
     return (
         <div data-slot='ai-message-scroller' className='relative flex min-h-0 w-full flex-1 flex-col overflow-hidden'>
-            <div
-                ref={viewportRef}
+            <ScrollFrame
+                viewportRef={viewportRef}
                 role='log'
                 aria-label={label}
                 aria-busy={isStreaming || undefined}
                 tabIndex={0}
                 onScroll={updatePosition}
-                className='scrollbar-none size-full min-h-0 min-w-0 overflow-y-auto overscroll-contain contain-content focus-visible:-outline-offset-1'>
-                <div ref={contentRef} className='flex h-max min-h-full flex-col gap-3 p-3 pb-13'>
+                className='size-full'
+                viewportClassName='overscroll-contain contain-content'
+                contentClassName='flex flex-col'>
+                <div ref={contentRef} className='flex shrink-0 grow flex-col gap-3 p-3 pb-13'>
                     {children}
                 </div>
-            </div>
+            </ScrollFrame>
             <Button
                 type='button'
                 variant='outline'

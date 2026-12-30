@@ -9,6 +9,7 @@ import { RecipientRows } from '@features/mail/compose-fields/recipient-rows'
 import { UploadList } from '@features/mail/compose-fields/upload-list'
 import { MailEditor } from '@features/mail/mail-editor/mail-editor'
 import { renderEmailHtml } from '@shared/mail/lib/email-html'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { useMailComposer } from '@widgets/mail/compose-form/use-mail-composer'
 
 export type ReplyFormProps = {
@@ -58,7 +59,7 @@ export const ReplyForm: FC<ReplyFormProps> = ({ mode, defaultTo, defaultCc, defa
 
     return (
         <form onSubmit={handleSubmit} className='flex max-h-[75dvh] shrink-0 flex-col border-t border-border bg-card'>
-            <div className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+            <ScrollFrame className='flex-1' contentClassName='flex flex-col'>
                 <RecipientRows idPrefix='reply-' {...recipientProps} />
                 <div className='flex min-h-64 flex-col'>
                     <MailEditor
@@ -69,7 +70,7 @@ export const ReplyForm: FC<ReplyFormProps> = ({ mode, defaultTo, defaultCc, defa
                     />
                 </div>
                 <UploadList {...uploadProps} />
-            </div>
+            </ScrollFrame>
             <ComposeActionBar
                 submitLabel={submitLabel}
                 isSubmitDisabled={isSubmitDisabled}

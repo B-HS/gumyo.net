@@ -6,6 +6,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import type { MailboxMessage } from '@entities/mailbox/mailbox.schema'
 import { MessageRowSkeleton } from '@features/mail/message-row/message-row-skeleton'
 import { MailLoadError } from '@shared/mail/ui/mail-load-error'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const ROW_ESTIMATED_HEIGHT_PX = 77
 const ROW_OVERSCAN = 8
@@ -52,7 +53,7 @@ export const MessageVirtualList: FC<MessageVirtualListProps> = ({
     }, [lastVirtualIndex, messages.length, hasNextPage, isFetchingNextPage, isFetchNextPageError, onNextPage])
 
     return (
-        <div {...scrollProps} ref={scrollRef} className={cn('relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain', className)}>
+        <ScrollFrame {...scrollProps} viewportRef={scrollRef} className='flex-1' viewportClassName={cn('overscroll-y-contain', className)}>
             {header}
             <div className='relative w-full' style={{ height: virtualizer.getTotalSize() }}>
                 {virtualItems.map(({ key, index, start }) => {
@@ -72,6 +73,6 @@ export const MessageVirtualList: FC<MessageVirtualListProps> = ({
             </div>
             {isFetchingNextPage && !isFetchNextPageError ? <MessageRowSkeleton count={NEXT_PAGE_SKELETON_COUNT} /> : null}
             {isFetchNextPageError ? <MailLoadError onRetry={() => onNextPage()} isRetrying={isFetchingNextPage} /> : null}
-        </div>
+        </ScrollFrame>
     )
 }
