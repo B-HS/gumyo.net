@@ -2,10 +2,9 @@ import type { FC } from 'react'
 import type { ArticleFilterOption, ArticleListQuery } from '@features/blog/article-list/article-list-query.type'
 import { buildArticleListHref } from '@features/blog/article-list/build-article-list-href'
 import { buildArticleListResetHref } from '@features/blog/article-list/build-article-list-reset-href'
+import { CONDITION_BAR_LABELS } from '@shared/constants/condition-bar-label'
 import { ConditionBar } from '@shared/ui/condition-bar'
 import { CountText } from '@shared/ui/count-text'
-
-const LABELS = { eyebrow: 'FILTER', list: '적용한 조건', remove: '{name} 조건 빼기', reset: '초기화' } as const
 
 type ArticleConditionBarProps = {
     query: ArticleListQuery
@@ -53,7 +52,7 @@ export const ArticleConditionBar: FC<ArticleConditionBarProps> = ({ query, categ
 
     return (
         <ConditionBar
-            labels={LABELS}
+            labels={CONDITION_BAR_LABELS}
             items={items}
             resetHref={buildArticleListResetHref(query.status)}
             result={

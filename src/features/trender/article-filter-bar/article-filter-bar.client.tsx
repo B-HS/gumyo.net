@@ -1,6 +1,7 @@
 'use client'
 
 import type { FC } from 'react'
+import { UNKNOWN_SOURCE_LABEL } from '@features/trender/article-filter-bar/unknown-source-label.constant'
 import { useSearchNavigation } from '@shared/hooks/use-search-navigation'
 import { LANG_OPTIONS, MAX_KEYWORD_LENGTH, PERIOD_OPTIONS, type Period } from '@shared/trender/constants/article-filter'
 import { type ArticleSearch, createArticleHref, parseArticleSearch } from '@shared/trender/lib/article-search'
@@ -24,7 +25,6 @@ export type ArticleFilterBarProps = {
 const ALL_VALUE = ''
 const ALL_PERIODS = { value: ALL_VALUE, label: '전체 기간' } as const
 const ALL_SOURCES = { value: ALL_VALUE, label: '모든 소스' } as const
-const UNKNOWN_SOURCE_LABEL = '선택한 소스'
 
 export const ArticleFilterBar: FC<ArticleFilterBarProps> = ({ path, search, hasLang = true, sources }) => {
     const { isPending, navigate } = useSearchNavigation()

@@ -3,10 +3,9 @@
 import { useTranslations } from 'next-intl'
 import { useId, type FC } from 'react'
 import { FieldDescription, FieldGroup } from '@sharpening/core/components/field'
+import { SignedSlider } from '@features/scan-cropper/save-panel/signed-slider'
 import type { SelectiveAdjustments, SelectiveMode, SelectiveRange, SelectiveValue } from '@shared/scan-cropper/lib/color-adjustments'
-import { LabeledSlider } from '@shared/ui/labeled-slider'
 import { SegmentedControl } from '@shared/ui/segmented-control'
-import { formatSigned } from '@features/scan-cropper/save-panel/adjustment-controls'
 import { ColorRangeGroup } from '@features/scan-cropper/save-panel/color-range-group'
 import { GroupField } from '@features/scan-cropper/save-panel/group-field'
 
@@ -43,10 +42,6 @@ const INK_OPTIONS = [
     { value: 'black', labelKey: 'adjust.selective.black' },
 ] as const
 
-const VALUE_MIN = -100
-const VALUE_MAX = 100
-const VALUE_STEP = 1
-
 export const SelectivePanel: FC<SelectivePanelProps> = ({ selective, range, mode, onRangeChange, onModeChange, onChange }) => {
     const t = useTranslations()
     const modeLabelId = useId()
@@ -71,16 +66,10 @@ export const SelectivePanel: FC<SelectivePanelProps> = ({ selective, range, mode
                 onChange={onRangeChange}
             />
             {INK_OPTIONS.map((option) => (
-                <LabeledSlider
-                    isFocusShownOnlyByKeyboard
+                <SignedSlider
                     key={option.value}
                     label={t(option.labelKey)}
                     value={activeValue[option.value]}
-                    display={formatSigned(activeValue[option.value])}
-                    min={VALUE_MIN}
-                    max={VALUE_MAX}
-                    step={VALUE_STEP}
-                    hasRangeFill={false}
                     onChange={(value) => onChange(range, option.value, value)}
                 />
             ))}

@@ -214,6 +214,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/shared/api/read-refused-fields.ts` | hub 가 거절한 칸 읽기 |
 | `src/shared/lib/has-succeeded.ts` | 요청이 됐는지만 알려 주기. 실패는 이미 알림으로 보인 곳에서 쓴다 |
 | `src/shared/constants/auth.ts` | 제공자, 역할, 인증 상수 |
+| `src/shared/constants/condition-bar-label.ts` | 조건 막대의 문구 |
 | `src/shared/constants/event-color.ts` | 일정 색 목록과 해석 |
 | `src/shared/constants/file-size.ts` | 바이트 단위 상수 |
 | `src/shared/constants/http-status.ts` | HTTP 상태 상수 |

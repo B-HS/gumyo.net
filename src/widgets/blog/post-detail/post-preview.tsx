@@ -1,17 +1,13 @@
 import type { FC } from 'react'
-import { ScrollbarToc } from '@sharpening/core/components/scrollbar-toc'
 import { cn } from '@sharpening/core/lib/cn'
 import type { PostEditorResponse } from '@entities/post/post-admin.schema'
 import type { ArticleListStatus } from '@features/blog/article-list/article-list.constant'
 import { buildArticleListHref } from '@features/blog/article-list/build-article-list-href'
 import { BlogPageBar } from '@features/blog/page-bar/blog-page-bar'
-import { POST_MARKDOWN_LABELS } from '@features/blog/post-detail/markdown-labels.constant'
-import { PostTocCollapsible } from '@features/blog/post-detail/post-toc-collapsible.client'
 import { selectPostPreviewKind } from '@features/blog/post-detail/select-post-preview-kind'
-import { PostDetailFacts } from '@features/blog/post/post-detail-facts'
 import { PostEditLink } from '@features/blog/post/post-edit-link'
-import { PostHead } from '@features/blog/post/post-head'
 import { TagList } from '@features/blog/tag-list/tag-list'
+import { KOREAN_MARKDOWN_LABELS } from '@features/markdown/korean-markdown-labels.constant'
 import { renderMarkdown } from '@features/markdown/render-markdown'
 import { ARTICLE_LIST_PATH, createCategoryListPath } from '@shared/blog/constants/article-path'
 import { PageBarBack } from '@shared/ui/page-bar-back'
@@ -21,11 +17,11 @@ import { OwnerCard } from '@widgets/blog/owner-card/owner-card'
 import {
     POST_DETAIL_ASIDE_CLASS_NAME,
     POST_DETAIL_BODY_SLOT,
-    POST_DETAIL_RAIL_CLASS_NAME,
     POST_PREVIEW_AREA_CLASS_NAME,
     POST_PREVIEW_ASIDE_STICKY_CLASS_NAME,
     POST_PREVIEW_GRID_CLASS_NAME,
 } from '@widgets/blog/post-detail/post-detail-layout.constant'
+import { PostReadingFrame } from '@widgets/blog/post-detail/post-reading-frame'
 import { PostStatusAlert } from '@widgets/blog/post-detail/post-status-alert'
 import { PostAdminMenu } from '@widgets/post/post-admin-menu.client'
 
@@ -71,7 +67,7 @@ export const PostPreviewView: FC<PostPreviewViewProps> = ({ editor }) => {
     const kind = selectPostPreviewKind(post, draft !== null)
     const shownPost = getShownPost(editor)
     const { categoryId, categoryName, tags } = shownPost
-    const { content, toc } = renderMarkdown(shownPost.description, { labels: POST_MARKDOWN_LABELS, imageMeta: shownPost.images })
+    const { content, toc } = renderMarkdown(shownPost.description, { labels: KOREAN_MARKDOWN_LABELS, imageMeta: shownPost.images })
     const statusTrail = kind ? STATUS_TRAIL[kind] : null
     const categoryTrail = categoryId !== null && categoryName ? { label: categoryName, href: createCategoryListPath(categoryId) } : null
     const parentTrail = statusTrail ?? categoryTrail
@@ -92,27 +88,21 @@ export const PostPreviewView: FC<PostPreviewViewProps> = ({ editor }) => {
                 ]}>
                 <PageBarTrail label='위치' items={[LIST_TRAIL_ITEM, ...(parentTrail ? [parentTrail] : []), PREVIEW_TRAIL_ITEM]} />
             </BlogPageBar>
-            <div className='flex flex-1 items-stretch'>
-                <div className='flex min-w-0 flex-1 flex-col gap-px bg-border'>
-                    {kind ? <PostStatusAlert postId={postId} kind={kind} publishedAt={publishedAt} /> : null}
-                    <PostHead post={shownPost} hasFactsColumn />
-                    <PostDetailFacts post={shownPost} className='hidden xl:flex' />
-                    <PostTocCollapsible items={toc} />
-                    <div data-slot='post-detail-grid' className={POST_PREVIEW_GRID_CLASS_NAME}>
-                        <article data-slot={POST_DETAIL_BODY_SLOT} className={cn('min-w-0 bg-card p-4 sm:p-6', POST_PREVIEW_AREA_CLASS_NAME.BODY)}>
-                            <Prose>{content}</Prose>
-                            {tags.length > 0 ? <TagList tags={tags} className='mt-10' /> : null}
-                        </article>
-                        <aside aria-label='작성자' className={cn(POST_DETAIL_ASIDE_CLASS_NAME, POST_PREVIEW_AREA_CLASS_NAME.ASIDE)}>
-                            <div data-slot='post-detail-aside' className={POST_PREVIEW_ASIDE_STICKY_CLASS_NAME}>
-                                <OwnerCard />
-                            </div>
-                        </aside>
+            <PostReadingFrame
+                post={shownPost}
+                toc={toc}
+                gridClassName={POST_PREVIEW_GRID_CLASS_NAME}
+                notice={kind ? <PostStatusAlert postId={postId} kind={kind} publishedAt={publishedAt} /> : null}>
+                <article data-slot={POST_DETAIL_BODY_SLOT} className={cn('min-w-0 bg-card p-4 sm:p-6', POST_PREVIEW_AREA_CLASS_NAME.BODY)}>
+                    <Prose>{content}</Prose>
+                    {tags.length > 0 ? <TagList tags={tags} className='mt-10' /> : null}
+                </article>
+                <aside aria-label='작성자' className={cn(POST_DETAIL_ASIDE_CLASS_NAME, POST_PREVIEW_AREA_CLASS_NAME.ASIDE)}>
+                    <div data-slot='post-detail-aside' className={POST_PREVIEW_ASIDE_STICKY_CLASS_NAME}>
+                        <OwnerCard />
                     </div>
-                </div>
-                <div aria-hidden='true' data-slot='scrollbar-toc-rail' className={POST_DETAIL_RAIL_CLASS_NAME} />
-            </div>
-            <ScrollbarToc containerSelector={`[data-slot='${POST_DETAIL_BODY_SLOT}']`} contentKey={postId} />
+                </aside>
+            </PostReadingFrame>
         </>
     )
 }
