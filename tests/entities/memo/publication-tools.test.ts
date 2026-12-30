@@ -4,7 +4,7 @@ import type { PublicRow, PublicRows } from '@entities/memo/publication/public-da
 import { type PublicRowsRequest, readPublicRows } from '@entities/memo/publication/read-public-rows'
 import { listVisitDays, VISIT_DAYS } from '@entities/memo/publication/visits'
 
-const createRow = (id: string): PublicRow => ({ id, title: id, cover: null, values: {}, related: {} })
+const createRow = (id: string): PublicRow => ({ id, title: id, icon: null, cover: null, values: {}, related: {} })
 const createRows = (from: number, count: number) => Array.from({ length: count }, (_, index) => createRow(`${from + index}`))
 
 describe('배포한 행 읽기', () => {

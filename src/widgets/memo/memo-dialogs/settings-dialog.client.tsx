@@ -9,6 +9,8 @@ import { useCalendarUse } from '@features/memo/calendar/use-calendar-use'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useMemoSettings } from '@features/memo/memo-store/use-memo-settings'
+import { TEXT_SIZES } from '@features/memo/page-look/text-scale'
+import { useTextSize } from '@features/memo/page-look/use-page-view'
 import { AI_SETTINGS_PATH, WEBHOOKS_PATH } from '@shared/memo/constants/site'
 import { FormField } from '@shared/ui/form-field'
 import { SegmentedControl } from '@shared/ui/segmented-control'
@@ -24,6 +26,7 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
     const { settings } = useMemoState()
     const { changeSettings } = useMemoSettings()
     const { isOn, choose } = useCalendarUse()
+    const { textSize, changeTextSize } = useTextSize()
 
     const openScreen = (path: string) => {
         onOpenChange(false)
@@ -74,6 +77,15 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                         checked={settings.client.groupsLists ?? true}
                         onCheckedChange={(groupsLists) => changeSettings({ client: { groupsLists } })}
                     />
+                    <FormField label={t('look.textSize')} htmlFor={`${id}-text-size`} hint={t('look.textSizeHint')}>
+                        <SegmentedControl
+                            aria-label={t('look.textSize')}
+                            options={TEXT_SIZES.map((size) => ({ value: size, label: t(`look.textSizeOf.${size}`) }))}
+                            value={textSize}
+                            onChange={changeTextSize}
+                            isFullWidth
+                        />
+                    </FormField>
                     <FormField label={t('settingsResults')} htmlFor={`${id}-results`} hint={t('settingsResultsHint')}>
                         <SegmentedControl
                             aria-label={t('settingsResults')}

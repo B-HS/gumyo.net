@@ -28,3 +28,7 @@ export const sortPages = (pages: readonly MemoPage[], sort: MemoSort, getName: (
 
     return pages.toSorted((left, right) => sign * (compare(left, right) || comparePositions(left.id, right.id)))
 }
+
+/** Whether a list shows cards. A folder keeps it for itself, and the settings have it for every other list. */
+export const isGallery = (folder: MemoPage | null, { client }: MemoSettings) =>
+    folder === null ? client.showsGallery === true : folder.style?.isGallery === true

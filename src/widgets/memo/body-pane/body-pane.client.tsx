@@ -10,6 +10,7 @@ import {
     LockOpen,
     Maximize2,
     MessageSquare,
+    Palette,
     Sparkles,
     Star,
     TextSearch,
@@ -18,8 +19,10 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
+import { Popover as PopoverParts } from 'radix-ui'
 import { type FC, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
+import { Popover, PopoverContent } from '@sharpening/core/components/popover'
 import { cn } from '@sharpening/core/lib/cn'
 import { canEdit as mayEdit, canShare, hasRole } from '@entities/memo/access/page-rights'
 import type { ThreadPlace } from '@entities/memo/comment/comment.schema'
@@ -46,6 +49,11 @@ import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { PageIcon } from '@features/memo/page-icon/page-icon'
+import { PageContents } from '@features/memo/page-look/page-contents'
+import { PageCover } from '@features/memo/page-look/page-cover'
+import { PageLookForm } from '@features/memo/page-look/page-look-form'
+import { PagePaper } from '@features/memo/page-look/page-paper'
 import { PeopleProvider } from '@features/memo/people/people-context'
 import { PeerFaces } from '@features/memo/presence/peer-faces'
 import { usePeers } from '@features/memo/presence/use-peers'
@@ -113,6 +121,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     const [editor, setEditor] = useState<Editor | null>(null)
     const [syncedEditor, setSyncedEditor] = useState<Editor | null>(null)
     const [isLinkOpen, setIsLinkOpen] = useState(false)
+    const [isLookOpen, setIsLookOpen] = useState(false)
     /** The memo that is searched. Each new object starts over with the words that are chosen in the text. */
     const [search, setSearch] = useState<{ pageId: string; count: number } | null>(null)
     const [insertRequests] = useState(() => createEventChannel<InsertKind>())
@@ -124,6 +133,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         isComplete,
         pages,
         sources,
+        settings: { client },
         vault: { openIds },
     } = useMemoState()
     const { rename, toggleFavorite, toggleReadOnly, restore } = useMemoCommands()
@@ -249,6 +259,8 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         ? [{ label: t('trash'), href: createListHref({ type: 'trash' }) }]
         : listWayUp(pages, page.parentId).toReversed().map(toCrumb)
 
+    const lookAction = { key: 'look', label: t('look.title'), icon: <Palette />, onSelect: () => setIsLookOpen(true) }
+    const openIconDialog = () => onDialogOpen({ type: 'page-icon', page })
     const findActions = editor === null ? [] : [{ key: 'find', label: t('find.open'), icon: <TextSearch />, onSelect: openFind }]
 
     return (
@@ -338,14 +350,27 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                             className={cn(isFavorite && 'text-foreground')}>
                             <Star aria-hidden='true' className={cn(isFavorite && 'fill-current')} />
                         </BarIconButton>
-                        <ActionMenu
-                            trigger={
-                                <BarIconButton isWide label={t('more')}>
-                                    <Ellipsis aria-hidden='true' />
-                                </BarIconButton>
-                            }
-                            items={[...findActions, ...listBodyActions(page, view)]}
-                        />
+                        <Popover open={isLookOpen} onOpenChange={setIsLookOpen}>
+                            <PopoverParts.Anchor asChild>
+                                <div className='flex items-stretch'>
+                                    <ActionMenu
+                                        trigger={
+                                            <BarIconButton isWide label={t('more')}>
+                                                <Ellipsis aria-hidden='true' />
+                                            </BarIconButton>
+                                        }
+                                        items={[...findActions, lookAction, ...listBodyActions(page, view)]}
+                                    />
+                                </div>
+                            </PopoverParts.Anchor>
+                            <PopoverContent
+                                align='end'
+                                aria-label={t('look.title')}
+                                onFocusOutside={(event) => event.preventDefault()}
+                                className='max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1rem)] overflow-y-auto p-0'>
+                                <PageLookForm page={page} isEditable={canEdit} onIconPress={openIconDialog} />
+                            </PopoverContent>
+                        </Popover>
                         <BarButton
                             label={t(page.isPublished ? 'published' : 'share.title')}
                             icon={page.isPublished ? <Globe /> : <Users />}
@@ -364,83 +389,101 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                     </SaveStatus>
                 </>
             }>
-            <article
-                onMouseDown={handleSpacePress}
-                onClick={handleThreadPress}
-                onKeyDown={handleKeyDown}
-                className={cn(
-                    'mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8',
-                    hasSideProperties && 'xl:relative xl:max-w-5xl xl:pe-88',
-                )}>
-                <header className='flex flex-col gap-2'>
-                    {isTrashed ? null : <PublicationNotice page={page} />}
-                    {isTrashed ? null : <ShareNotice page={page} onOpen={() => onDialogOpen({ type: 'share', page, tab: 'people' })} />}
-                    {canEdit ? (
-                        <TitleField
-                            key={page.id}
-                            title={page.title}
-                            label={t('titleLabel')}
-                            placeholder={t('nameless')}
-                            isNew={page.seq === 0 && page.title === ''}
-                            onSave={(title) => rename(page, title)}
-                            onEnter={() => editor?.commands.focus('start')}
-                        />
-                    ) : (
-                        <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{getName(page)}</h1>
+            <PagePaper page={page}>
+                <PageCover cover={page.cover} />
+                {editor === null || client.showsContents !== true ? null : <PageContents editor={editor} />}
+                <article
+                    onMouseDown={handleSpacePress}
+                    onClick={handleThreadPress}
+                    onKeyDown={handleKeyDown}
+                    className={cn(
+                        'mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-6 md:px-8 md:py-8',
+                        hasSideProperties && 'xl:relative xl:max-w-5xl xl:pe-88',
+                        page.style?.isWide === true && 'max-w-none xl:max-w-none',
+                    )}>
+                    <header className='flex flex-col gap-2'>
+                        {isTrashed ? null : <PublicationNotice page={page} />}
+                        {isTrashed ? null : <ShareNotice page={page} onOpen={() => onDialogOpen({ type: 'share', page, tab: 'people' })} />}
+                        {page.icon === null ? null : (
+                            <Button
+                                type='button'
+                                variant='ghost'
+                                aria-label={t('icon.choose')}
+                                disabled={!canEdit}
+                                onClick={openIconDialog}
+                                className='-ms-1.5 size-12 self-start p-0 disabled:opacity-100'>
+                                <PageIcon icon={page.icon} className='size-9' />
+                            </Button>
+                        )}
+                        {canEdit ? (
+                            <TitleField
+                                key={page.id}
+                                title={page.title}
+                                label={t('titleLabel')}
+                                placeholder={t('nameless')}
+                                isNew={page.seq === 0 && page.title === ''}
+                                onSave={(title) => rename(page, title)}
+                                onEnter={() => editor?.commands.focus('start')}
+                            />
+                        ) : (
+                            <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{getName(page)}</h1>
+                        )}
+                        {page.isReadOnly && !isTrashed && !isLocked && page.kind === 'page' ? (
+                            <p className='flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs leading-normal text-muted-foreground'>
+                                {t('readOnly.notice')}
+                                {mayEdit(page) ? (
+                                    <Button type='button' variant='link' size='xs' className='px-0' onClick={() => toggleReadOnly(page)}>
+                                        {t('readOnly.take')}
+                                    </Button>
+                                ) : null}
+                            </p>
+                        ) : null}
+                        {page.archivedAt !== null && !isTrashed ? (
+                            <p className='text-2xs leading-normal text-muted-foreground'>{t('archiveNotice')}</p>
+                        ) : null}
+                        {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
+                        {page.isTemplate ? (
+                            <p className='border-s border-signal ps-2.5 text-2xs leading-normal text-muted-foreground'>
+                                {t('database.templateNotice')}
+                            </p>
+                        ) : null}
+                    </header>
+                    {source === undefined ? null : (
+                        <PeopleProvider page={database}>
+                            <PinnedProperties page={page} source={source} isEditable={canEdit} isLocked={isStructureLocked} talk={propertyTalk} />
+                            <RowProperties
+                                page={page}
+                                source={source}
+                                isEditable={canEdit}
+                                isLocked={isStructureLocked}
+                                talk={propertyTalk}
+                                onLayoutOpen={() => onDialogOpen({ type: 'page-layout', source })}
+                                className={cn(hasSideProperties && 'xl:absolute xl:end-8 xl:top-8 xl:w-72')}
+                                onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}
+                            />
+                        </PeopleProvider>
                     )}
-                    {page.isReadOnly && !isTrashed && !isLocked && page.kind === 'page' ? (
-                        <p className='flex flex-wrap items-center gap-x-3 gap-y-1 text-2xs leading-normal text-muted-foreground'>
-                            {t('readOnly.notice')}
-                            {mayEdit(page) ? (
-                                <Button type='button' variant='link' size='xs' className='px-0' onClick={() => toggleReadOnly(page)}>
-                                    {t('readOnly.take')}
-                                </Button>
-                            ) : null}
-                        </p>
-                    ) : null}
-                    {page.archivedAt !== null && !isTrashed ? (
-                        <p className='text-2xs leading-normal text-muted-foreground'>{t('archiveNotice')}</p>
-                    ) : null}
-                    {isTrashed ? <p className='text-2xs leading-normal text-muted-foreground'>{t('trashNotice')}</p> : null}
-                    {page.isTemplate ? (
-                        <p className='border-s border-signal ps-2.5 text-2xs leading-normal text-muted-foreground'>{t('database.templateNotice')}</p>
-                    ) : null}
-                </header>
-                {source === undefined ? null : (
-                    <PeopleProvider page={database}>
-                        <PinnedProperties page={page} source={source} isEditable={canEdit} isLocked={isStructureLocked} talk={propertyTalk} />
-                        <RowProperties
+                    {isTrashed ? null : <PageConnections page={page} onFileOpen={(file) => onDialogOpen({ type: 'stored-file', file })} />}
+                    <EmbeddedDatabaseContext value={(place) => <EmbeddedDatabase {...place} key={place.blockId} onDialogOpen={onDialogOpen} />}>
+                        <MemoBody
+                            key={`${page.id}:${isLocked}`}
                             page={page}
-                            source={source}
                             isEditable={canEdit}
-                            isLocked={isStructureLocked}
-                            talk={propertyTalk}
-                            onLayoutOpen={() => onDialogOpen({ type: 'page-layout', source })}
-                            className={cn(hasSideProperties && 'xl:absolute xl:end-8 xl:top-8 xl:w-72')}
-                            onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}
+                            onEditorChange={handleEditorChange}
+                            onSyncedEditorChange={setSyncedEditor}
+                            onLinkRequest={() => setIsLinkOpen(true)}
+                            onInsertRequest={insertRequests.emit}
+                            onMoveRequest={(blockIds) => onDialogOpen({ type: 'move-blocks', page, blockIds })}
+                            onEventRequest={(day) => onDialogOpen({ type: 'new-event', day, page: isLocked ? null : page })}
+                            onCommentRequest={canTalk ? talk.onStart : undefined}
+                            marked={talk}
+                            peers={peers}
                         />
-                    </PeopleProvider>
-                )}
-                {isTrashed ? null : <PageConnections page={page} onFileOpen={(file) => onDialogOpen({ type: 'stored-file', file })} />}
-                <EmbeddedDatabaseContext value={(place) => <EmbeddedDatabase {...place} key={place.blockId} onDialogOpen={onDialogOpen} />}>
-                    <MemoBody
-                        key={`${page.id}:${isLocked}`}
-                        page={page}
-                        isEditable={canEdit}
-                        onEditorChange={handleEditorChange}
-                        onSyncedEditorChange={setSyncedEditor}
-                        onLinkRequest={() => setIsLinkOpen(true)}
-                        onInsertRequest={insertRequests.emit}
-                        onMoveRequest={(blockIds) => onDialogOpen({ type: 'move-blocks', page, blockIds })}
-                        onEventRequest={(day) => onDialogOpen({ type: 'new-event', day, page: isLocked ? null : page })}
-                        onCommentRequest={canTalk ? talk.onStart : undefined}
-                        marked={talk}
-                        peers={peers}
-                    />
-                </EmbeddedDatabaseContext>
-                {isTrashed || page.seq === 0 ? null : <PageBacklinks key={page.id} page={page} />}
-                {canWrite && writtenEditor !== null ? <InsertTools editor={writtenEditor} pageId={page.id} requests={insertRequests} /> : null}
-            </article>
+                    </EmbeddedDatabaseContext>
+                    {isTrashed || page.seq === 0 ? null : <PageBacklinks key={page.id} page={page} />}
+                    {canWrite && writtenEditor !== null ? <InsertTools editor={writtenEditor} pageId={page.id} requests={insertRequests} /> : null}
+                </article>
+            </PagePaper>
         </MemoPane>
     )
 }

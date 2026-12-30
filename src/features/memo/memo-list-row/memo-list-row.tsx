@@ -1,17 +1,17 @@
 'use client'
 
-import { Folder, Lock, SlidersHorizontal, Table2 } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC, MouseEvent } from 'react'
 import { Checkbox } from '@sharpening/core/components/checkbox'
 import { cn } from '@sharpening/core/lib/cn'
 import type { MemoPage } from '@entities/memo/page/page.schema'
-import { isDatabase, isFolder, isSmartFolder } from '@entities/memo/page/page-tree'
 import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { DigestCounts, DigestPicture } from '@features/memo/memo-list-row/memo-digest'
 import { MemoTime } from '@features/memo/memo-time/memo-time'
+import { PageMark } from '@features/memo/page-icon/page-mark'
 import { usePageDrag } from '@features/memo/page-drag/use-page-drag'
 import { SwipeRow } from '@features/memo/swipe-row/swipe-row'
 
@@ -83,9 +83,7 @@ export const MemoListRow: FC<MemoListRowProps> = ({
                             <span className='sr-only'>{t('hasNews')}</span>
                         </span>
                     ) : null}
-                    {isFolder(page) ? <Folder aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
-                    {isDatabase(page) ? <Table2 aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
-                    {isSmartFolder(page) ? <SlidersHorizontal aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' /> : null}
+                    <PageMark page={page} />
                     {page.encryption === null ? null : <Lock aria-hidden='true' className='block size-3.5 shrink-0 text-muted-foreground' />}
                     <span className='min-w-0 flex-1 truncate text-xs leading-normal font-medium text-foreground'>{title}</span>
                     <MemoTime value={time} today={today} />

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { memoShareSchema } from '@entities/memo/access/access.schema'
 import { memoValuesSchema } from '@entities/memo/database/value.schema'
+import { OPTION_COLORS } from '@entities/memo/database/database.schema'
 import { memoFilterSchema } from '@entities/memo/filter/filter.schema'
 import { MEMO_SORT_FIELDS } from '@entities/memo/settings/settings.schema'
 import { memoEncryptionSchema } from '@entities/memo/vault/vault.schema'
@@ -13,8 +14,29 @@ export const PAGE_NOTIFIES = ['all', 'replies', 'mentions', 'none'] as const
 
 const sortSchema = z.object({ field: z.enum(MEMO_SORT_FIELDS), direction: z.enum(['asc', 'desc']).default('asc') })
 
+export const PAGE_FONTS = ['default', 'serif', 'mono'] as const
+
+/** What is behind the text, as on the paper of a notebook. */
+export const PAGE_PAPERS = ['none', 'lines', 'wideLines', 'grid', 'wideGrid'] as const
+
 /** A change replaces all of it, so what the app does not know is kept. */
-const styleSchema = z.looseObject({ sort: sortSchema.optional().catch(undefined), groupsByDate: z.boolean().optional().catch(undefined) })
+const styleSchema = z.looseObject({
+    font: z.enum(PAGE_FONTS).optional().catch(undefined),
+    isSmall: z.boolean().optional().catch(undefined),
+    /** The text takes the whole width of its column. */
+    isWide: z.boolean().optional().catch(undefined),
+    paper: z.enum(PAGE_PAPERS).optional().catch(undefined),
+    sort: sortSchema.optional().catch(undefined),
+    groupsByDate: z.boolean().optional().catch(undefined),
+    /** Whether the memos in a folder show as cards. */
+    isGallery: z.boolean().optional().catch(undefined),
+})
+
+/** Stands before the name of a page. The app has a picture for the names of symbols that it knows. */
+const iconSchema = z.discriminatedUnion('type', [
+    z.object({ type: z.literal('emoji'), value: z.string() }),
+    z.object({ type: z.literal('symbol'), name: z.string(), color: z.enum(OPTION_COLORS).optional().catch(undefined) }),
+])
 
 /** The picture above a page. `offset` is the part of a high one that shows, from its top at 0 to its bottom at 1. */
 const coverSchema = z.discriminatedUnion('type', [
@@ -47,8 +69,9 @@ export const memoPageSchema = z.object({
     values: memoValuesSchema.default({}),
     position: z.string(),
     title: z.string(),
+    icon: iconSchema.nullable().catch(null).default(null),
     cover: coverSchema.nullable().catch(null).default(null),
-    /** Only of folders and smart folders so far: how their list is sorted. */
+    /** How the text of a memo looks, or the list of a folder. */
     style: styleSchema.nullable().default(null),
     /** What a smart folder shows. */
     filter: memoFilterSchema.nullable().default(null),
@@ -88,6 +111,9 @@ export const memoPageSchema = z.object({
 
 export type MemoSort = z.infer<typeof sortSchema>
 export type PageNotify = (typeof PAGE_NOTIFIES)[number]
+export type MemoIcon = z.infer<typeof iconSchema>
+export type PageFont = (typeof PAGE_FONTS)[number]
+export type PagePaper = (typeof PAGE_PAPERS)[number]
 export type MemoCover = z.infer<typeof coverSchema>
 export type MemoPageStyle = z.infer<typeof styleSchema>
 export type MemoPage = z.infer<typeof memoPageSchema>

@@ -1,7 +1,7 @@
 'use client'
 
 import type { FC } from 'react'
-import { getListOrder } from '@entities/memo/page/page-order'
+import { getListOrder, isGallery } from '@entities/memo/page/page-order'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { useMemoSettings } from '@features/memo/memo-store/use-memo-settings'
@@ -21,6 +21,8 @@ export const ListOrderMenu: FC<{ folder: MemoPage | null }> = ({ folder }) => {
                 order={order}
                 onFieldChange={({ field }) => changeSettings({ defaultSort: field })}
                 onGroupedChange={(groupsLists) => changeSettings({ client: { groupsLists } })}
+                isGallery={isGallery(folder, settings)}
+                onGalleryChange={(showsGallery) => changeSettings({ client: { showsGallery } })}
             />
         )
 
@@ -32,6 +34,8 @@ export const ListOrderMenu: FC<{ folder: MemoPage | null }> = ({ folder }) => {
             onFieldChange={(sort) => changeStyle(folder, { sort })}
             onDirectionChange={(sort) => changeStyle(folder, { sort })}
             onGroupedChange={(groupsByDate) => changeStyle(folder, { groupsByDate })}
+            isGallery={isGallery(folder, settings)}
+            onGalleryChange={(isOn) => changeStyle(folder, { isGallery: isOn || undefined })}
             onReset={hasOwnOrder ? () => changeStyle(folder, { sort: undefined, groupsByDate: undefined }) : undefined}
         />
     )

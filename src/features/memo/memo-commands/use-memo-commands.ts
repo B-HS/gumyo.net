@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import type { MemoFilter } from '@entities/memo/filter/filter.schema'
 import type { PagePlacement } from '@entities/memo/page/page-placement'
 import { createPositionAfter } from '@entities/memo/page/page-position'
-import type { MemoPage, MemoPageStyle } from '@entities/memo/page/page.schema'
+import type { MemoCover, MemoIcon, MemoPage, MemoPageStyle } from '@entities/memo/page/page.schema'
 import { createLastFavoritePosition, createLastPosition, findNotesFolder } from '@entities/memo/page/page-tree'
 import { useMemoStore } from '@features/memo/memo-store/use-memo-store'
 
@@ -54,6 +54,10 @@ export const useMemoCommands = () => {
     /** The hub replaces the whole style, so what does not change goes along. */
     const changeStyle = ({ id: pageId, style }: MemoPage, changes: Partial<MemoPageStyle>) =>
         store.change({ type: 'page.update', pageId, changes: { style: { ...style, ...changes } } })
+
+    const changeIcon = ({ id: pageId }: MemoPage, icon: MemoIcon | null) => store.change({ type: 'page.update', pageId, changes: { icon } })
+
+    const changeCover = ({ id: pageId }: MemoPage, cover: MemoCover | null) => store.change({ type: 'page.update', pageId, changes: { cover } })
 
     const rename = ({ id: pageId }: MemoPage, title: string) => store.change({ type: 'page.update', pageId, changes: { title } })
 
@@ -144,6 +148,8 @@ export const useMemoCommands = () => {
         createSmartFolder,
         changeSmartFolder,
         changeStyle,
+        changeIcon,
+        changeCover,
         rename,
         togglePin,
         toggleFavorite,

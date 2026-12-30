@@ -28,6 +28,7 @@ import {
     Star,
     StarOff,
     Database,
+    Smile,
     Lock,
     LockOpen,
     Table2,
@@ -312,7 +313,10 @@ export const usePageActions = (onDialogOpen: (dialog: MemoDialog) => void) => {
 
     const listRenameActions = (folder: MemoPage): readonly MemoAction[] =>
         canEdit(folder)
-            ? [{ key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder }) }]
+            ? [
+                  { key: 'rename', label: t('rename'), icon: <PencilLine />, onSelect: () => onDialogOpen({ type: 'rename-folder', folder }) },
+                  { key: 'icon', label: t('icon.choose'), icon: <Smile />, onSelect: () => onDialogOpen({ type: 'page-icon', page: folder }) },
+              ]
             : []
 
     const listFolderActions = (folder: MemoPage): readonly MemoAction[] => {
