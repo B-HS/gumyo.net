@@ -15,6 +15,7 @@ import {
 import { runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
 import { LINE_MOVES, TABLE_ACTIONS } from '@features/memo/table/table-actions.constant'
 import { canMoveLine, canTurnIntoTable, moveLine, readTable, turnTableIntoText, turnTextIntoTable } from '@features/memo/table/table-lines'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 import { EditorToolbarButton } from '@shared/ui/editor-toolbar-button'
 
 type TableMenuProps = { editor: Editor; className?: string }
@@ -90,7 +91,7 @@ export const TableMenu: FC<TableMenuProps> = ({ editor, className }) => {
                         <DropdownMenuItem
                             disabled={!allowedIds.includes(id)}
                             onSelect={() => apply(editor.chain().focus()).run()}
-                            className={id.startsWith('delete') ? 'text-destructive focus:text-destructive' : undefined}>
+                            className={id.startsWith('delete') ? DESTRUCTIVE_MENU_ITEM_CLASS : undefined}>
                             {t(`tableAction.${id}`)}
                         </DropdownMenuItem>
                     </Fragment>

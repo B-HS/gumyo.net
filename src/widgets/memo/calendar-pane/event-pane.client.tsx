@@ -1,15 +1,15 @@
 'use client'
 
-import { CalendarX2, Ellipsis, Link2, PencilLine, SquarePen } from 'lucide-react'
+import { CalendarX2, Link2, PencilLine, SquarePen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
+import { getEventColor } from '@entities/hub-calendar/get-event-color'
 import type { CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import type { ConnectedPageOf } from '@entities/hub-memo/hub-memo.schema'
 import { toEventItem } from '@entities/memo/calendar/calendar-items'
 import { findRepeatChoice } from '@entities/memo/reminder/reminder-choices'
 import { repeatSchema } from '@entities/memo/reminder/reminder.schema'
 import { ConnectedPageRow } from '@features/memo/calendar/connected-page-row'
-import { getEventColor } from '@features/memo/calendar/item-color'
 import { useCalendarUse } from '@features/memo/calendar/use-calendar-use'
 import { useEventGroups } from '@features/memo/calendar/use-calendar-items'
 import { useConnectedPages } from '@features/memo/calendar/use-connected-pages'
@@ -17,17 +17,16 @@ import { useConnectionCommands } from '@features/memo/connection/use-connection-
 import { useEvent } from '@features/memo/calendar/use-event'
 import { useEventCommands } from '@features/memo/calendar/use-event-commands'
 import { useItemText } from '@features/memo/calendar/use-item-text'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
 import { createListHref, type MemoEventPlace } from '@shared/memo/lib/memo-route'
-import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { ColorSwatch } from '@shared/ui/color-swatch'
 import { EmptyState } from '@shared/ui/empty-state'
 import { FactList, type FactListItem } from '@shared/ui/fact-list'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PlainText } from '@shared/ui/plain-text'
 import { SectionBar } from '@shared/ui/section-bar'
 import { CalendarStatus } from '@widgets/memo/calendar-pane/calendar-status'
@@ -51,7 +50,7 @@ export const EventPane: FC<EventPaneProps> = ({ place, onDialogOpen }) => {
     const { formatDays, formatTimes } = useItemText()
 
     const backHref = createListHref({ type: 'calendar', day: place.date, event: null })
-    const lead = <PageBarBack variant='icon' href={backHref} label={t('event.backToDay')} linkComponent={MemoLink} />
+    const lead = <PaneBack place='always' href={backHref} label={t('event.backToDay')} />
 
     if (event === null)
         return (
@@ -126,14 +125,7 @@ export const EventPane: FC<EventPaneProps> = ({ place, onDialogOpen }) => {
                         <BarIconButton isWide label={t('event.edit')} onClick={() => onDialogOpen({ type: 'event', event })}>
                             <PencilLine aria-hidden='true' />
                         </BarIconButton>
-                        <ActionMenu
-                            trigger={
-                                <BarIconButton isWide label={t('event.more')}>
-                                    <Ellipsis aria-hidden='true' />
-                                </BarIconButton>
-                            }
-                            items={listActions(item)}
-                        />
+                        <PaneMenu isWide label={t('event.more')} items={listActions(item)} />
                     </>
                 ) : undefined
             }

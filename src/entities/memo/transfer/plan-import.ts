@@ -31,7 +31,8 @@ import { type EnexNote, hashEnexFile, readEnex } from '@entities/memo/transfer/r
 import { findElement, hasHtmlClass, parseHtml, readHtml, readHtmlText } from '@entities/memo/transfer/read-html'
 import { readPdf } from '@entities/memo/transfer/read-pdf'
 import { addTags, moveMarkdown, readMarkdownFacts, writePlainText } from '@entities/memo/transfer/read-markdown'
-import { FILE_ADDRESS, PAGE_ADDRESS, writeMarkdown } from '@entities/memo/transfer/write-markdown'
+import { writeMarkdown } from '@entities/memo/transfer/write-markdown'
+import { FILE_PATH, PAGE_PATH } from '@shared/memo/constants/site'
 
 const PAGES_AT_ONCE = 50
 const TITLE_MAX_LENGTH = 1000
@@ -118,7 +119,7 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
     const addFile = (key: string, file: Omit<ImportFile, 'id'>) => {
         const id = ids.create(key)
         files.set(id, { id, ...file })
-        return `${FILE_ADDRESS}${id}`
+        return `${FILE_PATH}${id}`
     }
 
     const place = (path: string, address: string) => {
@@ -127,7 +128,7 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
         if (notionId !== null) notionAddresses.set(notionId, address)
     }
 
-    const isPicture = (address: string) => isWebAddress(address) || isPictureType(files.get(address.slice(FILE_ADDRESS.length))?.type ?? '')
+    const isPicture = (address: string) => isWebAddress(address) || isPictureType(files.get(address.slice(FILE_PATH.length))?.type ?? '')
 
     /** Moves the links in the file at `path`, and notes which files its text needs. */
     const createMover = (path: string, lostFileIds: ReadonlySet<string>) => {
@@ -137,8 +138,8 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
             const notionId = isOutside && address.includes('notion') ? readNotionId(address.replace(/[?#].*$/, '')) : null
             const moved = isOutside ? notionAddresses.get(notionId ?? '') : addresses.get(joinPath(getFolderPath(path), address))
             if (moved === undefined) return isOutside && /^(?:https?|mailto|tel):/i.test(address) ? address : null
-            if (!moved.startsWith(FILE_ADDRESS)) return moved
-            const fileId = moved.slice(FILE_ADDRESS.length)
+            if (!moved.startsWith(FILE_PATH)) return moved
+            const fileId = moved.slice(FILE_PATH.length)
             if (lostFileIds.has(fileId)) return null
             fileIds.add(fileId)
             return moved
@@ -192,7 +193,7 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
             if (read === undefined || !isPictureType(type) || lost.has(id)) return null
             files.set(id, { id, name: getFileName(path), path: `${entry.path}/${getFileName(path)}`, type, read })
             fileIds.add(id)
-            return `${FILE_ADDRESS}${id}`
+            return `${FILE_PATH}${id}`
         }
         const { title, nodes, createdAt, updatedAt } = readDocx(parts, { getPicture })
         const text = createText(entry, createMover(entry.path, lost), { title, markdown: writeMarkdown(nodes), createdAt, updatedAt })
@@ -205,7 +206,7 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
         const name = getFileName(entry.path)
         const file: BodyNode = {
             type: 'paragraph',
-            content: [{ type: 'text', text: name, marks: [{ type: 'link', href: `${FILE_ADDRESS}${fileId}` }] }],
+            content: [{ type: 'text', text: name, marks: [{ type: 'link', href: `${FILE_PATH}${fileId}` }] }],
         }
         files.set(fileId, { id: fileId, name, path: entry.path, type: getContentType(entry.path), read: entry.read })
         const nodes = await entry
@@ -233,7 +234,7 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
         for (const [index, { name: fileName, type, read }] of note.files.entries()) {
             const fileId = ids.create(`${path}#${index}`)
             if (lost.has(fileId)) continue
-            const address = `${FILE_ADDRESS}${fileId}`
+            const address = `${FILE_PATH}${fileId}`
             const link: BodyNode = { type: 'paragraph', content: [{ type: 'text', text: fileName, marks: [{ type: 'link', href: address }] }] }
             blocks.set(await hashEnexFile(read()), { fileId, node: isPictureType(type) ? { type: 'image', attrs: { url: address } } : link })
         }
@@ -280,13 +281,13 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
     written.forEach(({ path }) => {
         const id = ids.create(path)
         owners.set(dropExtension(path), id)
-        place(path, `${PAGE_ADDRESS}${id}`)
+        place(path, `${PAGE_PATH}${id}`)
     })
     tables.forEach(({ path }) => {
         const id = ids.create(path)
         if (!owners.has(getTableName(path))) owners.set(getTableName(path), id)
-        place(path, `${PAGE_ADDRESS}${id}`)
-        addresses.set(`${getTableName(path)}.csv`, `${PAGE_ADDRESS}${id}`)
+        place(path, `${PAGE_PATH}${id}`)
+        addresses.set(`${getTableName(path)}.csv`, `${PAGE_PATH}${id}`)
     })
     if (!isSingle)
         [...new Set([...written, ...tables, ...notebooks].flatMap(({ path }) => listFoldersOf(path)))]
@@ -331,7 +332,7 @@ export const planImport = async ({ files: chosen, seed, parentId, memoParentId, 
             if (id === undefined || text === undefined) return []
             rowPaths.add(row.path)
             owners.set(dropExtension(row.path), id)
-            place(row.path, `${PAGE_ADDRESS}${id}`)
+            place(row.path, `${PAGE_PATH}${id}`)
             if (text.body === '') return []
             const readRow = async (lost: ReadonlySet<string>) => {
                 const mover = createMover(row.path, lost)

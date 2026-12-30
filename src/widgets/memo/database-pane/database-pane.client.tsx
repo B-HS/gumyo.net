@@ -1,10 +1,9 @@
 'use client'
 
-import { ArchiveRestore, Ellipsis, FileDown, FileUp, Star } from 'lucide-react'
+import { FileDown, FileUp } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
-import { cn } from '@sharpening/core/lib/cn'
 import { canEdit, hasRole } from '@entities/memo/access/page-rights'
 import { listRows, listViews } from '@entities/memo/database/database-parts'
 import { createScopeFilter, createScopeValues, findSprintParts, readSprintRun, type SprintScope } from '@entities/memo/database/sprints'
@@ -16,16 +15,16 @@ import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
+import { FavoriteButton } from '@features/memo/memo-pane/favorite-button'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
+import { TrashButtons } from '@features/memo/memo-pane/trash-buttons'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { TitleField } from '@features/memo/title-field/title-field'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createDatabaseHref, createListHref } from '@shared/memo/lib/memo-route'
-import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
-import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { PageBar } from '@shared/ui/page-bar'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { SprintBar } from '@widgets/memo/database-pane/sprint-bar'
 import { useShownView } from '@widgets/memo/database-pane/use-shown-view'
@@ -52,7 +51,7 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
 
     const t = useTranslations('memo')
     const { pages, sources, views: allViews } = useMemoState()
-    const { rename, toggleFavorite, restore, toggleReadOnly } = useMemoCommands()
+    const { rename, toggleReadOnly } = useMemoCommands()
     const { downloadCsv } = useCsv()
     const { listDatabaseActions, listTrashActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
@@ -60,7 +59,6 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
     const isTrashed = database.trashedAt !== null
     const isLocked = isTrashed || database.isReadOnly || !canEdit(database)
     const isReadOnly = isTrashed || !hasRole(database, 'content_editor')
-    const isFavorite = database.favoritePosition !== null
 
     const views = listViews(allViews, sources, database.id)
     const view = views.find(({ id }) => id === viewId) ?? views[0]
@@ -115,44 +113,17 @@ export const DatabasePane: FC<DatabasePaneProps> = ({ database, viewId, rowId, o
             <PageBar
                 isSticky
                 isContentKept
-                lead={
-                    <div className='flex shrink-0 items-stretch md:hidden'>
-                        <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
-                    </div>
-                }
+                lead={<PaneBack />}
                 end={
                     isTrashed ? (
-                        <>
-                            <ActionMenu
-                                trigger={
-                                    <BarIconButton isWide label={t('more')}>
-                                        <Ellipsis aria-hidden='true' />
-                                    </BarIconButton>
-                                }
-                                items={listTrashActions(database).slice(1)}
-                            />
-                            <BarButton label={t('restore')} icon={<ArchiveRestore />} onClick={() => restore(database)} />
-                        </>
+                        <TrashButtons page={database} actions={listTrashActions(database)} />
                     ) : (
                         <>
                             {database.isReadOnly && canEdit(database) ? (
                                 <BarButton label={t('database.unlock')} onClick={() => toggleReadOnly(database)} />
                             ) : null}
-                            <BarIconButton
-                                isWide
-                                label={t(isFavorite ? 'favoriteRemove' : 'favoriteAdd')}
-                                onClick={() => toggleFavorite(database)}
-                                className={cn(isFavorite && 'text-foreground')}>
-                                <Star aria-hidden='true' className={cn(isFavorite && 'fill-current')} />
-                            </BarIconButton>
-                            <ActionMenu
-                                trigger={
-                                    <BarIconButton isWide label={t('more')}>
-                                        <Ellipsis aria-hidden='true' />
-                                    </BarIconButton>
-                                }
-                                items={listDatabaseActions(database, listCsvActions()).slice(1)}
-                            />
+                            <FavoriteButton page={database} />
+                            <PaneMenu isWide label={t('more')} items={listDatabaseActions(database, listCsvActions()).slice(1)} />
                         </>
                     )
                 }>

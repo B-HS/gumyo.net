@@ -5,10 +5,9 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { asksQueryOptions } from '@entities/memo/ask/ask.query'
 import type { AskSource } from '@entities/memo/ask/ask.schema'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
 import { ASK_PATH } from '@shared/memo/constants/site'
 import { PageBar } from '@shared/ui/page-bar'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { Conversation } from '@widgets/memo/ask-pane/conversation.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
@@ -31,11 +30,7 @@ export const AskPane: FC<AskPaneProps> = ({ askId, onStart, onSourceOpen, onDial
             <PageBar
                 title={ask === undefined ? t('askNew') : (ask.title ?? t('askUntitled'))}
                 titleTag='h2'
-                lead={
-                    <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
-                        <PageBarBack variant='icon' href={ASK_PATH} label={t('backToList')} linkComponent={MemoLink} />
-                    </div>
-                }
+                lead={<PaneBack place='list' href={ASK_PATH} label={t('backToList')} />}
             />
             <Conversation key={askId} askId={askId} currentPage={null} onStart={onStart} onSourceOpen={onSourceOpen} onDialogOpen={onDialogOpen} />
         </section>

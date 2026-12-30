@@ -6,11 +6,10 @@ import { memoPageSchema } from '@entities/memo/page/page.schema'
 import { type MemoSettings, memoSettingsSchema } from '@entities/memo/settings/settings.schema'
 import type { QueuedOperation } from '@entities/memo/sync/operation.type'
 import { createApiDataSchema } from '@shared/api/api-envelope'
-import { clientFetch } from '@shared/api/client-fetch'
+import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 
 const CHANGES_LIMIT = 500
-const TIMEOUT_MS = 30_000
 
 const overviewSchema = createApiDataSchema(z.object({ folders: z.array(memoPageSchema), recentPages: z.array(memoPageSchema) }))
 
@@ -51,21 +50,19 @@ const outcomesSchema = createApiDataSchema(
 export type ReceivedSpace = z.output<typeof receivedSchema>
 export type MemoOutcome = z.output<typeof outcomesSchema>['results'][number]
 
-const createSignal = () => AbortSignal.timeout(TIMEOUT_MS)
-
 export const memoApi = {
     /** The folders and the pages edited last, for the first screen of a new device. It makes the default folder of a new user. */
-    readOverview: () => clientFetch(createHubUrl('/api/memo/bootstrap'), overviewSchema, { signal: createSignal() }),
+    readOverview: () => clientFetch(createHubUrl('/api/memo/bootstrap'), overviewSchema, { timeoutMs: REQUEST_TIMEOUT_MS }),
     /** What has changed after `cursor`, or everything from the beginning without one. */
     readChanges: (cursor: string | null) =>
         clientFetch(createHubUrl('/api/memo/changes', { cursor: cursor ?? undefined, limit: CHANGES_LIMIT }), changesSchema, {
-            signal: createSignal(),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         }),
     send: async (queue: readonly QueuedOperation[]) => {
         const { results } = await clientFetch(createHubUrl('/api/memo/mutations'), outcomesSchema, {
             method: 'POST',
             body: { mutations: queue.map(({ id, operation }) => ({ id, ...operation })) },
-            signal: createSignal(),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         })
         return results
     },
@@ -73,7 +70,7 @@ export const memoApi = {
         clientFetch(createHubUrl('/api/memo/settings'), createApiDataSchema(memoSettingsSchema), {
             method: 'PATCH',
             body: changes,
-            signal: createSignal(),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         }),
 }
 

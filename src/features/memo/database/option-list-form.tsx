@@ -1,8 +1,6 @@
 'use client'
 
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Plus, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -12,7 +10,9 @@ import { OPTION_COLORS, STATUS_GROUPS } from '@entities/memo/database/database.s
 import { addOptionDraft, hasEarlierNamesake, moveOptionDraft, type OptionDraft } from '@entities/memo/database/option-draft'
 import { OPTION_COLOR_CLASS } from '@features/memo/database/option-color.constant'
 import { useDragLabels } from '@features/memo/database/use-drag-labels'
+import { SortableHandle } from '@features/sortable-rows/sortable-handle'
 import { SortableRows } from '@features/sortable-rows/sortable-rows'
+import { useSortableRow } from '@features/sortable-rows/use-sortable-row'
 import { OptionSelect } from '@shared/ui/option-select'
 import { SwatchSelect } from '@shared/ui/swatch-select'
 
@@ -36,28 +36,15 @@ const OPTION_NAME_MAX_LENGTH = 100
 
 const OptionDraftRow: FC<OptionDraftRowProps> = ({ draft, hasGroups, hasNamesake, shouldFocus, onChange, onRemove }) => {
     const t = useTranslations('memo')
-    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: draft.id })
+    const { rowProps, handleProps, isDragging } = useSortableRow(draft.id)
 
     const name = draft.name.trim() || t('database.optionNameless')
     const hint = t(draft.isNew ? 'database.optionTwice' : 'database.optionMerge')
 
     return (
-        <li
-            ref={setNodeRef}
-            style={{ transform: CSS.Transform.toString(transform), transition }}
-            className={cn('flex flex-col border-b border-border bg-popover last:border-b-0', isDragging && 'relative z-10 opacity-80')}>
+        <li {...rowProps} className={cn('flex flex-col border-b border-border bg-popover last:border-b-0', isDragging && 'relative z-10 opacity-80')}>
             <div className='flex h-10 items-center gap-1 px-1'>
-                <Button
-                    ref={setActivatorNodeRef}
-                    type='button'
-                    variant='ghost'
-                    size='icon-xs'
-                    aria-label={t('database.drag', { name })}
-                    className='cursor-grab touch-none text-muted-foreground'
-                    {...attributes}
-                    {...listeners}>
-                    <GripVertical aria-hidden='true' />
-                </Button>
+                <SortableHandle label={t('database.drag', { name })} {...handleProps} />
                 <SwatchSelect
                     aria-label={t('database.optionColor', { name })}
                     options={OPTION_COLORS.map((color) => ({

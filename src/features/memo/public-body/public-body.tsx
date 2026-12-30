@@ -19,6 +19,7 @@ import type { PublicHeading } from '@features/memo/public-body/list-headings'
 import { PublicInline } from '@features/memo/public-body/public-inline'
 import { readNumber, readPlainText, readText } from '@features/memo/public-body/read-attributes'
 import { formatLinkHost } from '@shared/lib/format-link-host'
+import { clamp } from '@shared/lib/math'
 import { createPublicFileUrl, createPublicHref } from '@shared/memo/lib/public-address'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
@@ -179,7 +180,7 @@ const Block: FC<BlockProps> = (props) => {
         case 'paragraph':
             return <p {...style}>{content.length === 0 ? <br /> : inline}</p>
         case 'heading': {
-            const level = Math.min(Math.max(readNumber(node, 'level') ?? 1, 1), HEADING_TAGS.length)
+            const level = clamp(readNumber(node, 'level') ?? 1, 1, HEADING_TAGS.length)
             const Tag = HEADING_TAGS[level - 1] ?? 'h2'
             return (
                 <div className='memo-heading' data-level={level} {...style}>

@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import { createApiDataSchema, createApiPageSchema } from '@shared/api/api-envelope'
-import { clientFetch } from '@shared/api/client-fetch'
+import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import type { ApiRequestInit } from '@shared/api/create-request-init'
 import { createHubUrl, type HubQuery } from '@shared/api/hub-url'
 import { isSessionEnded } from '@shared/api/api-error'
@@ -8,7 +8,6 @@ import { isSessionEnded } from '@shared/api/api-error'
 type MailboxRequestInit = Omit<ApiRequestInit, 'headers'> & { query?: HubQuery }
 
 const MAILBOX_PATH = '/api/mail'
-const REQUEST_TIMEOUT_MS = 30_000
 const QUERY_RETRY_LIMIT = 3
 
 export const createMailboxUrl = (path: string, query?: HubQuery) => createHubUrl(`${MAILBOX_PATH}${path}`, query)

@@ -126,6 +126,7 @@
 | `src/shared/ui/copy-button.tsx` | `CodeBlock` 의 복사 버튼 | `Button` | `CodeBlock` 의 복사 버튼은 코드 블록 안에서만 쓰고 따로 내보내지 않는다 |
 | `src/shared/ui/confirm-dialog.tsx` | `AlertDialog` | `AlertDialog`, `BusyButton` | 끝날 때까지 기다리는 규칙을 한 곳에 둔다. `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이라 쓰지 않는다 |
 | `src/shared/ui/unsaved-changes-guard.tsx` | 없음 | `ConfirmDialog` | 링크 이동을 가로채는 컴포넌트가 없다 |
+| `src/shared/ui/action-context-menu.tsx` | 없음 | `ContextMenu` | 항목의 목록을 받아 오른쪽 단추 메뉴를 그린다. 항목의 모양은 `action-menu.tsx` 와 같다 |
 | `src/shared/ui/action-menu.tsx` | `DropdownMenu` | `DropdownMenu` | 항목 목록에서 링크, 위험 항목, 구분선을 같은 규칙으로 그린다. 메뉴에서 연 창이 닫힐 때 초점이 여는 버튼으로 돌아오게 한다 |
 | `src/shared/ui/action-alert.tsx` | `Alert` | `Alert`, `AlertDescription` | `Alert` 에 버튼 자리가 없다. `AlertTitle` 은 `h5` 라 제목 단계를 건너뛰고 줄 높이가 글자 크기와 같아 두 줄이 붙는다 |
 | `src/shared/ui/conflict-notice.tsx` | `Alert` | `ActionAlert`, `BusyButton` | 폼 위에서 다른 곳의 저장과 부딪힌 것을 알리고 다시 불러오기와 덮어쓰기를 준다. 초점을 받을 수 있어야 한다. 관리 화면의 이력서, 링크, 사이트 설정이 쓴다 |
@@ -152,6 +153,7 @@
 | `src/features/folder-picker/folder-picker-skeleton.tsx` | `Skeleton` | `LoadingRegion`, `Skeleton` | 28px 행의 뼈대가 없다. `ListSkeleton` 의 행은 36px 와 아래 선이라 폴더 행과 다르다 |
 | `src/features/folder-picker/folder-picker.tsx` | `Dialog` | `SubmitDialog`, `FolderPickerForm` | 폴더를 고르는 창이 없다 |
 | `src/features/option-combobox/option-combobox.tsx` | `Combobox` | `Popover`, `Button`, `Input`, `Badge`, `CountText` | `Combobox` 는 36px 막대의 칸 모양과 고른 수 배지, 고정폭 항목, 여러 개 고르기, 상한, 새로 만들기, 개수, 코드, 찾을 말(`keywords`), 맺음 줄, `id`, `ref`, `aria-invalid`, `aria-describedby` 를 받지 않는다. 한글 조합 중의 Enter 도 막지 않는다 |
+| `src/features/option-combobox/option-list.tsx` | `Combobox` 의 목록 | `Input` | 여는 단추 없이 검색 칸과 목록만 필요한 곳(메모의 표의 칸)이 있다 |
 | `src/features/option-combobox/option-row.tsx` | `Combobox` 의 항목 | 없음 | 항목만 따로 내보내지 않는다. 막힌 항목과 눌러도 검색칸에 남는 초점이 필요하다 |
 | `src/features/image-tile/image-tile.tsx` | `MediaImage` | `MediaImage` | 그림을 누르는 버튼과 메뉴가 열린 표시가 없다. `srcSet` 과 `sizes` 는 `MediaImage` 가 `img` 로 넘기므로 그대로 쓴다. 실패한 자리의 안쪽 여백 12px 은 작은 타일에 커서 4px 로 줄인다 |
 | `src/features/attachment-images/attachment-images.tsx` | `LogFeed` 의 첨부 그림 | `MediaImage`, `ImageLightbox` | `LogFeed` 의 첨부 그림은 따로 내보내지 않는다. 작은 그림의 격자, 원본 링크, 인쇄할 때의 이름과 주소를 더한다 |

@@ -8,6 +8,7 @@ import { Button } from '@sharpening/core/components/button'
 import { readSlides } from '@features/memo/present/read-slides'
 import { SlideText } from '@features/memo/present/slide-text'
 import { useFullScreen } from '@shared/hooks/use-full-screen'
+import { clamp } from '@shared/lib/math'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type PresentationProps = { pageId: string; name: string; document: Y.Doc; onClose: () => void }
@@ -36,7 +37,7 @@ export const Presentation: FC<PresentationProps> = ({ pageId, name, document, on
     const place = t('place', { count: slides.length, index: index + 1 })
 
     const go = (step: number) => {
-        setIndex((current) => Math.min(Math.max(current + step, 0), slides.length - 1))
+        setIndex((current) => clamp(current + step, 0, slides.length - 1))
         stageRef.current?.focus({ preventScroll: true })
         stageRef.current?.scrollTo({ top: 0 })
     }

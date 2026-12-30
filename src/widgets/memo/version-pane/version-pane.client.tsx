@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { Ellipsis, History, PencilLine, RotateCcw, Trash2 } from 'lucide-react'
+import { History, RotateCcw } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
 import { type FC, useId, useState } from 'react'
@@ -14,23 +14,23 @@ import { BodyNotice } from '@features/memo/body-notice/body-notice'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
+import { PaneBack } from '@features/memo/memo-pane/pane-back'
+import { PaneMenu } from '@features/memo/memo-pane/pane-menu'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { useMemoHistory } from '@features/memo/version-commands/use-memo-history'
 import { useVersionCommands } from '@features/memo/version-commands/use-version-commands'
 import { useVersionName } from '@features/memo/version-commands/use-version-name'
 import { formatLocalDate, formatLocalDateTime } from '@shared/lib/date'
 import { createPageHref, type MemoListView } from '@shared/memo/lib/memo-route'
-import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton, type BarButtonProps } from '@shared/ui/bar-button'
-import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { SectionBar } from '@shared/ui/section-bar'
 import { SwitchField } from '@shared/ui/switch-field'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+import { useVersionActions } from '@widgets/memo/memo-dialogs/use-version-actions'
 
 type VersionPaneProps = { page: MemoPage; view: MemoListView; versionId: string; onDialogOpen: (dialog: MemoDialog) => void }
 
@@ -54,6 +54,7 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
     const t = useTranslations('memo')
     const getName = usePageName()
     const getVersionName = useVersionName()
+    const listVersionActions = useVersionActions(page.id, onDialogOpen)
     const { entries, version, earlier, isIncomplete, isPending, isError, refetch } = useMemoHistory(page.id, versionId)
     const { restore } = useVersionCommands(page.id)
     const comparison = useQuery({
@@ -163,11 +164,7 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
         <MemoPane
             label={t('versionLabel')}
             scrollKey={versionId}
-            lead={
-                <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
-                    <PageBarBack variant='icon' href={listHref} label={t('historyBack')} linkComponent={MemoLink} />
-                </div>
-            }
+            lead={<PaneBack place='list' href={listHref} label={t('historyBack')} />}
             trail={
                 <PageBarTrail
                     label={t('versionLabel')}
@@ -183,30 +180,7 @@ export const VersionPane: FC<VersionPaneProps> = ({ page, view, versionId, onDia
                 <>
                     {renderAuthorsSwitch('bar', 'gap-2 px-3.5 max-md:hidden')}
                     {renderSwitch('bar', 'gap-2 px-3.5 max-md:hidden')}
-                    {version === undefined ? null : (
-                        <ActionMenu
-                            trigger={
-                                <BarIconButton isWide label={t('versionActions')}>
-                                    <Ellipsis aria-hidden='true' />
-                                </BarIconButton>
-                            }
-                            items={[
-                                {
-                                    key: 'rename',
-                                    label: t('versionRename'),
-                                    icon: <PencilLine />,
-                                    onSelect: () => onDialogOpen({ type: 'rename-version', pageId: page.id, version }),
-                                },
-                                {
-                                    key: 'remove',
-                                    label: t('versionRemove'),
-                                    icon: <Trash2 />,
-                                    isDestructive: true,
-                                    onSelect: () => onDialogOpen({ type: 'remove-version', pageId: page.id, version, nextHref: listHref }),
-                                },
-                            ]}
-                        />
-                    )}
+                    {version === undefined ? null : <PaneMenu isWide label={t('versionActions')} items={listVersionActions(version, listHref)} />}
                     <BarButton {...restoreProps} className='max-md:hidden' />
                 </>
             }

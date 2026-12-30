@@ -3,17 +3,14 @@ import { type MemoFileInfo, type MemoFileKind, memoFileSchema, type Transcript, 
 import { sendToUploadServer, toUploadError } from '@entities/upload/send-to-upload-server'
 import { countSchema, createApiDataSchema } from '@shared/api/api-envelope'
 import { ApiError } from '@shared/api/api-error'
-import { clientFetch } from '@shared/api/client-fetch'
+import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import { createHubUrl, getHubUploadUrl } from '@shared/api/hub-url'
+import { createSha256 } from '@shared/lib/create-sha256'
 
 type FileUpload = { id: string; blob: Blob; info: MemoFileInfo; pageId?: string; onProgress: (percent: number) => void }
 
 const PAGE_SIZE = 60
-const TIMEOUT_MS = 30_000
 const FILES_PATH = '/api/memo/files'
-const HASH_ALGORITHM = 'SHA-256'
-const HEX_RADIX = 16
-const HEX_BYTE_LENGTH = 2
 
 const fileSchema = createApiDataSchema(memoFileSchema)
 const fileDetailSchema = createApiDataSchema(memoFileSchema.extend({ url: z.string().nullable() }))
@@ -31,15 +28,10 @@ const linkPreviewSchema = createApiDataSchema(z.object({ url: z.string(), title:
 
 const createFileUrl = (id: string) => createHubUrl(`${FILES_PATH}/${encodeURIComponent(id)}`)
 
-const createHash = async (blob: Blob) => {
-    const digest = await crypto.subtle.digest(HASH_ALGORITHM, await blob.arrayBuffer())
-    return Array.from(new Uint8Array(digest), (byte) => byte.toString(HEX_RADIX).padStart(HEX_BYTE_LENGTH, '0')).join('')
-}
-
 export const fileApi = {
     /** The file with an address of its content that works for five minutes. */
     read: async (id: string) => {
-        const { url, ...file } = await clientFetch(createFileUrl(id), fileDetailSchema, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+        const { url, ...file } = await clientFetch(createFileUrl(id), fileDetailSchema, { timeoutMs: REQUEST_TIMEOUT_MS })
         /** Large files have no address of their own. The hub hands them out itself, at a path. */
         return { ...file, url: url === null ? null : new URL(url, createHubUrl('/')).href }
     },
@@ -63,12 +55,12 @@ export const fileApi = {
                 name,
                 mimeType: mimeType ?? '',
                 sizeBytes: blob.size,
-                fileHash: await createHash(blob),
+                fileHash: await createSha256(await blob.arrayBuffer()),
                 width,
                 height,
                 durationMs,
             },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         })
         if (upload === null) return file
 
@@ -89,8 +81,7 @@ export const fileApi = {
     /** Takes the file out of every text. Nothing brings it back. */
     remove: (id: string) => clientFetch(createFileUrl(id), nothingSchema, { method: 'DELETE' }),
     /** What a page on the web says about itself. A page that cannot be read has no title. */
-    previewLink: (url: string) =>
-        clientFetch(createHubUrl('/api/memo/link-preview', { url }), linkPreviewSchema, { signal: AbortSignal.timeout(TIMEOUT_MS) }),
+    previewLink: (url: string) => clientFetch(createHubUrl('/api/memo/link-preview', { url }), linkPreviewSchema, { timeoutMs: REQUEST_TIMEOUT_MS }),
 }
 
 /** What the store of the files needs. */

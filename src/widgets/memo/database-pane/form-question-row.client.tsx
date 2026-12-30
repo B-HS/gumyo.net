@@ -1,40 +1,26 @@
 'use client'
 
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { ChevronDown, GripVertical } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC, PropsWithChildren } from 'react'
-import { Button } from '@sharpening/core/components/button'
 import { cn } from '@sharpening/core/lib/cn'
 import { PropertyIcon } from '@features/memo/database/property-icon'
 import type { AskedQuestion } from '@features/memo/form/question-fields'
+import { SortableHandle } from '@features/sortable-rows/sortable-handle'
+import { useSortableRow } from '@features/sortable-rows/use-sortable-row'
 
 type FormQuestionRowProps = PropsWithChildren<{ asked: AskedQuestion; isOpened: boolean; onToggle: () => void }>
 
 /** A question in the list of a form. What can be said about it opens below. */
 export const FormQuestionRow: FC<FormQuestionRowProps> = ({ asked: { question, property }, isOpened, onToggle, children }) => {
     const t = useTranslations('memo')
-    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: property.id })
+    const { rowProps, handleProps, isDragging } = useSortableRow(property.id)
     const name = question.text ?? property.name
 
     return (
-        <div
-            ref={setNodeRef}
-            style={{ transform: CSS.Translate.toString(transform), transition }}
-            className={cn('bg-card', isDragging && 'relative z-10 opacity-80')}>
+        <div {...rowProps} className={cn('bg-card', isDragging && 'relative z-10 opacity-80')}>
             <div className='flex h-10 items-center gap-1 border-b border-border px-1'>
-                <Button
-                    ref={setActivatorNodeRef}
-                    type='button'
-                    variant='ghost'
-                    size='icon-xs'
-                    aria-label={t('database.drag', { name })}
-                    className='cursor-grab touch-none text-muted-foreground'
-                    {...attributes}
-                    {...listeners}>
-                    <GripVertical aria-hidden='true' />
-                </Button>
+                <SortableHandle label={t('database.drag', { name })} {...handleProps} />
                 <button
                     type='button'
                     aria-expanded={isOpened}

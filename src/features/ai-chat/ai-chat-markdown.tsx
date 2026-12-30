@@ -6,9 +6,18 @@ import { unified } from 'unified'
 import { Markdown, type MarkdownProps } from '@sharpening/core/components/markdown'
 import { cn } from '@sharpening/core/lib/cn'
 
+const SMALL_CLASS = 'min-w-0 gap-2 text-xs [&>*]:mt-0 [&_:is(p,ul,ol)]:text-xs [&_:is(h1,h2,h3,h4,h5,h6)>a]:hidden'
+const SIZE_CLASS = {
+    page: '',
+    chat: cn(SMALL_CLASS, '[&_:is(h1,h2,h3)]:text-sm [&_:is(h4,h5,h6)]:text-xs [&_:is(h1,h2,h3,h4,h5,h6)]:mt-3'),
+    comment: cn(SMALL_CLASS, '[&_:is(h1,h2,h3,h4,h5,h6)]:text-xs'),
+} as const satisfies Record<string, string>
+
 export type AiChatMarkdownProps = {
     content: string
     labels: Required<Pick<NonNullable<MarkdownProps['labels']>, 'checked' | 'unchecked'>>
+    /** `chat` is for an answer in a conversation, `comment` for a few words whose headings are no larger than the rest. */
+    size?: keyof typeof SIZE_CLASS
     className?: string
 }
 
@@ -44,10 +53,10 @@ const readSource = (content: string, nodes: readonly BlockNode[]) => {
  * Draws Markdown with the `Markdown` of Sharpening and only the lists here, because that one flattens nested lists and starts every numbered list at 1.
  * HTML stays text and unsafe addresses do not become links, as in `Markdown`. The caller has to remove images first.
  */
-export const AiChatMarkdown: FC<AiChatMarkdownProps> = ({ content, labels, className }) => {
+export const AiChatMarkdown: FC<AiChatMarkdownProps> = ({ content, labels, size = 'page', className }) => {
     const { children: nodes } = PARSER.parse(content)
 
-    if (!nodes.some(isList)) return <Markdown content={content} labels={labels} className={className} />
+    if (!nodes.some(isList)) return <Markdown content={content} labels={labels} className={cn(SIZE_CLASS[size], className)} />
 
     const renderBlocks = (blocks: readonly BlockNode[], isInItem: boolean) =>
         splitAtLists(blocks).map((group, index) => {
@@ -101,7 +110,7 @@ export const AiChatMarkdown: FC<AiChatMarkdownProps> = ({ content, labels, class
     }
 
     return (
-        <div data-slot='markdown' className={cn(ROOT_CLASS, className)}>
+        <div data-slot='markdown' className={cn(ROOT_CLASS, SIZE_CLASS[size], className)}>
             {renderBlocks(nodes, false)}
         </div>
     )

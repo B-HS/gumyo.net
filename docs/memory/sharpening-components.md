@@ -57,7 +57,7 @@
 - `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이다. 요청이 끝날 때까지 기다리려면 `ConfirmDialog` 를 쓴다.
 - 창과 메뉴는 `body` 에 붙는다. 화면 안쪽 요소에 준 CSS 변수와 클래스를 물려받지 못하므로 함께 쓸 값은 `:root` 나 `body` 에 둔다.
 - `PopoverContent` 는 대화상자 역할인데 제목 컴포넌트가 없다. `aria-label` 을 준다.
-- `Popover` 에 anchor 가 없다. 누른 자리에 띄우려면 `radix-ui` 의 `Popover.Anchor` 를 감싼다. 예: `src/shared/calendar/ui/pointer-popover-anchor.tsx`.
+- `Popover` 에 anchor 가 없다. 누른 자리에 띄우려면 `src/shared/ui/popover-anchor.tsx` 를 쓴다. 예: `src/shared/calendar/ui/pointer-popover-anchor.tsx`.
 - `DropdownMenu` 와 `ContextMenu` 에는 하위 메뉴와 위험 항목 모양이 없다. 선택지가 적으면 같은 메뉴에 라디오로 펼치고, 위험 항목은 `src/shared/ui/action-menu.tsx` 처럼 글자색을 준다.
 - `ContextMenuTrigger` 는 `asChild` 가 없으면 `span` 으로 감싸 배치가 깨진다. 안쪽 요소가 `contextmenu` 의 전파나 기본 동작을 막으면 메뉴가 열리지 않는다.
 - `Drawer` 는 아래쪽에만 붙고 닫기 버튼을 끌 수 없다. 옆에서 나오는 창은 `Sheet` 를 쓴다.
@@ -94,6 +94,7 @@
 - 스크롤되는 메뉴와 팝오버는 바깥을 `flex max-h-* flex-col p-0` 으로 두고 안에 `ScrollFrame contentClassName='p-1'` 을 넣는다. 바깥이 스크롤되면 막대도 함께 밀린다.
 - 새 화면에서는 `VirtualScroll` 을 바로 쓰지 않는다. 이미 바로 쓴 곳은 막대가 같으므로 둔다. 창에는 `page-scroll-tools.tsx`, 칸에는 `ScrollFrame` 을 쓴다. 터치로 막대를 끌면 끊기고 목록이 늘면 튀어서 `scrollbar.client.tsx` 가 끄는 일을 대신한다. [기록](../bug/2026-12-28-page-scrollbar-touch-drag.md)
 - `ScrollFrame` 의 막대는 스크롤되는 요소의 형제라 내용이 다시 그려져도 숨기는 타이머가 지워지지 않는다. 막대의 빈 자리는 누를 수 없어 줄 끝의 버튼을 가리지 않는다. 대신 빈 자리를 눌러 건너뛰지 못한다.
+- 옆으로 넘치는 칸은 가로 막대의 자리 10px 을 아래에 둔다(`scrollbar-space.constant.ts`). 넘치지 않을 때, 터치 화면, 인쇄에서는 두지 않는다. `ScrollFrame` 은 스스로 두고, `Scrollbar` 를 직접 쓰면 그 부모에 `SCROLLBAR_SPACE_CLASS` 를 준다.
 - `BarSheet` 의 내용이 시트를 채우고 스스로 스크롤하면(검색 칸 아래의 목록, 대화) `isFilled` 를 준다. 없으면 안쪽 목록이 줄지 않아 시트 전체가 스크롤된다.
 - CodeMirror 처럼 스크롤되는 요소를 직접 만드는 편집기에는 `Scrollbar` 를 편집기의 형제로 두고 `targetRef` 에 그 요소를 넘긴다. 예: `src/widgets/keyboard-studio/json-editor/json-editor-panel.tsx`. 글 편집기 안에서는 `contenteditable=false` 인 요소로 감싼다. 메모의 표는 `src/features/memo/table/table-frame.tsx` 가 한다.
 - `Textarea`, `Command`, `Combobox`, `DatePicker` 의 안쪽 막대는 아직 브라우저의 것이다. Sharpening 을 고쳐야 한다. 폭이 모자라면 옆으로 미는 막대(`BAR_SCROLL_CLASS`, `BarStrip`)와 옆으로 넘기는 사진 줄은 막대를 숨긴다.

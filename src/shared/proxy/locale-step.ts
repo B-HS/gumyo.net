@@ -1,12 +1,11 @@
 import { hasLocale } from 'next-intl'
 import { type NextRequest, NextResponse } from 'next/server'
-import { type Locale, LOCALES } from '@shared/i18n/locale'
+import { type Locale, LOCALE_COOKIE_MAX_AGE_SECONDS, LOCALES } from '@shared/i18n/locale'
 import { listPublicHeaders, type LocaleStepResult } from '@shared/i18n/rewrite-locale'
 
 type CookieLocaleOptions = { cookieName: string; defaultLocale: Locale; renamedValues?: Readonly<Record<string, Locale>> }
 
 const LANGUAGE_CODE_LENGTH = 2
-const LOCALE_COOKIE_MAX_AGE_SECONDS = 31_536_000
 
 const readBrowserLocale = (request: NextRequest) => {
     const language = request.headers.get('accept-language')?.slice(0, LANGUAGE_CODE_LENGTH).toLowerCase()

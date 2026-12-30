@@ -15,6 +15,7 @@ import {
 import { changeChecklists, CHECKLIST_ACTIONS, hasChecklist } from '@features/memo/body-editor/checklists'
 import { createFoldAll, hasFoldable } from '@features/memo/body-editor/folded-headings'
 import { changeColumns, COLUMN_ACTIONS, COLUMN_COUNTS, countColumns } from '@features/memo/body-layout/wrap-block'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 import { EditorToolbarButton } from '@shared/ui/editor-toolbar-button'
 
 type TextToolsMenuProps = { editor: Editor; className?: string }
@@ -75,7 +76,7 @@ export const TextToolsMenu: FC<TextToolsMenuProps> = ({ editor, className }) => 
                                     run()
                                     if (editor.isEditable) editor.view.focus()
                                 }}
-                                className={DELETE_ACTIONS.includes(id) ? 'text-destructive focus:text-destructive' : undefined}>
+                                className={DELETE_ACTIONS.includes(id) ? DESTRUCTIVE_MENU_ITEM_CLASS : undefined}>
                                 {t(`tool.${id}`)}
                             </DropdownMenuItem>
                         ))}

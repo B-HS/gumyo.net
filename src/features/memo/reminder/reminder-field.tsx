@@ -2,20 +2,11 @@
 
 import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
-import {
-    createReminder,
-    createRepeat,
-    DAY_LEADS,
-    findLead,
-    findRepeatChoice,
-    type ReminderLead,
-    REPEAT_CHOICES,
-    type RepeatChoice,
-    TIMED_LEADS,
-} from '@entities/memo/reminder/reminder-choices'
+import { createReminder, DAY_LEADS, findLead, type ReminderLead, TIMED_LEADS } from '@entities/memo/reminder/reminder-choices'
 import type { MemoReminder } from '@entities/memo/reminder/reminder.schema'
 import { usePushOffer } from '@features/memo/push/use-push-offer'
 import { useReminderZone } from '@features/memo/reminder/use-reminder-zone'
+import { RepeatField } from '@features/memo/repeat/repeat-field'
 import { FormField } from '@shared/ui/form-field'
 import { OptionSelect } from '@shared/ui/option-select'
 
@@ -42,8 +33,6 @@ export const ReminderField: FC<ReminderFieldProps> = ({ reminder, hasTime, isDis
         ? TIMED_LEADS.map((value) => ({ value, label: t(`reminderBefore.${value}`) }))
         : DAY_LEADS.map((value) => ({ value, label: t(`reminderMorning.${value}`) }))
     const lead = reminder === null ? NONE : (findLead(reminder.before, hasTime ? TIMED_LEADS : DAY_LEADS) ?? OTHER)
-    const repeat = reminder?.repeat ?? null
-    const repeatChoice = repeat === null ? NONE : (findRepeatChoice(repeat) ?? OTHER)
 
     const handleLead = (next: ReminderLead | typeof NONE | typeof OTHER) => {
         if (next === OTHER) return
@@ -54,11 +43,6 @@ export const ReminderField: FC<ReminderFieldProps> = ({ reminder, hasTime, isDis
         settle()
         offer()
         onChange(reminder === null ? createReminder(next) : { ...reminder, before: next })
-    }
-
-    const handleRepeat = (next: RepeatChoice | typeof NONE | typeof OTHER) => {
-        if (reminder === null || next === OTHER) return
-        onChange({ ...reminder, repeat: next === NONE ? null : createRepeat(next) })
     }
 
     return (
@@ -77,21 +61,7 @@ export const ReminderField: FC<ReminderFieldProps> = ({ reminder, hasTime, isDis
                     onValueChange={handleLead}
                 />
             </FormField>
-            {reminder === null ? null : (
-                <FormField label={t('reminderRepeat')} htmlFor={`${id}-repeat`}>
-                    <OptionSelect
-                        id={`${id}-repeat`}
-                        value={repeatChoice}
-                        defaultOption={NONE}
-                        options={[
-                            { value: NONE, label: t('repeatNone') },
-                            ...REPEAT_CHOICES.map((value) => ({ value, label: t(`repeat.${value}`) })),
-                            ...(repeatChoice === OTHER ? [{ value: OTHER, label: t('repeatOther') } as const] : []),
-                        ]}
-                        onValueChange={handleRepeat}
-                    />
-                </FormField>
-            )}
+            {reminder === null ? null : <RepeatField repeat={reminder.repeat} onChange={(repeat) => onChange({ ...reminder, repeat })} />}
         </>
     )
 }

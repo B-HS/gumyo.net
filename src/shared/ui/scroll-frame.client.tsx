@@ -3,6 +3,7 @@
 import { type ComponentProps, type FC, type RefObject, useRef } from 'react'
 import type { VirtualScrollOrientation } from '@sharpening/core/components/virtual-scroll'
 import { cn } from '@sharpening/core/lib/cn'
+import { SCROLLBAR_SPACE_CLASS } from '@shared/ui/scrollbar-space.constant'
 import { Scrollbar } from '@shared/ui/scrollbar.client'
 
 export type ScrollFrameProps = Omit<ComponentProps<'div'>, 'ref'> & {
@@ -33,7 +34,7 @@ export const ScrollFrame: FC<ScrollFrameProps> = ({
     const targetRef = viewportRef ?? ownViewportRef
 
     return (
-        <div data-slot='scroll-frame' className={cn('relative flex min-h-0 min-w-0 flex-col print:block', className)}>
+        <div data-slot='scroll-frame' className={cn('relative flex min-h-0 min-w-0 flex-col print:block', SCROLLBAR_SPACE_CLASS, className)}>
             <div
                 data-slot='scroll-frame-viewport'
                 {...viewportProps}

@@ -1,13 +1,12 @@
 import { z } from 'zod'
 import { historyEntrySchema, memoVersionSchema } from '@entities/memo/history/history.schema'
 import { countSchema, createApiDataSchema } from '@shared/api/api-envelope'
-import { clientFetch } from '@shared/api/client-fetch'
+import { clientFetch, REQUEST_TIMEOUT_MS } from '@shared/api/client-fetch'
 import { createHubUrl } from '@shared/api/hub-url'
 import { fromBase64 } from '@shared/memo/lib/base64'
 
 const PAGE_SIZE = 50
 /** Restoring reads and writes the whole text on the hub. */
-const TIMEOUT_MS = 30_000
 
 const historySchema = createApiDataSchema(z.object({ items: z.array(historyEntrySchema), nextCursor: z.string().nullable() }))
 const versionSchema = createApiDataSchema(memoVersionSchema)
@@ -34,7 +33,7 @@ export const historyApi = {
         clientFetch(createUrl(pageId, `${createVersionPath(versionId)}/restore`), nothingSchema, {
             method: 'POST',
             body: { id: crypto.randomUUID() },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
+            timeoutMs: REQUEST_TIMEOUT_MS,
         }),
 }
 

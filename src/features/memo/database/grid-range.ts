@@ -1,3 +1,5 @@
+import { clamp } from '@shared/lib/math'
+
 /** A cell by the ids of its row and its property, so that it stays the same one when others come and go. */
 export type GridCell = { rowId: string; propertyId: string }
 
@@ -11,8 +13,6 @@ export type GridStep = { rows: number; columns: number }
 export const isSameCell = (left: GridCell, right: GridCell) => left.rowId === right.rowId && left.propertyId === right.propertyId
 
 export const createSingleRange = (cell: GridCell): GridRange => ({ from: cell, to: cell })
-
-const clamp = (value: number, count: number) => Math.min(Math.max(value, 0), count - 1)
 
 /** Where a range begins and ends, or `null` when one of its corners is gone. */
 export const findBounds = ({ rowIds, propertyIds }: GridShape, { from, to }: GridRange) => {
@@ -29,8 +29,8 @@ export const isWithinBounds = (bounds: GridBounds | null, row: number, column: n
 
 /** The cell some steps away, or the one at the edge. */
 export const moveCell = ({ rowIds, propertyIds }: GridShape, cell: GridCell, { rows, columns }: GridStep): GridCell => {
-    const row = clamp(rowIds.indexOf(cell.rowId) + rows, rowIds.length)
-    const column = clamp(propertyIds.indexOf(cell.propertyId) + columns, propertyIds.length)
+    const row = clamp(rowIds.indexOf(cell.rowId) + rows, 0, rowIds.length - 1)
+    const column = clamp(propertyIds.indexOf(cell.propertyId) + columns, 0, propertyIds.length - 1)
     return { rowId: rowIds[row] ?? cell.rowId, propertyId: propertyIds[column] ?? cell.propertyId }
 }
 

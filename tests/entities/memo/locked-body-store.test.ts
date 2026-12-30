@@ -279,6 +279,7 @@ describe('열고 쓰기', () => {
             addParagraph(document, text)
             await Bun.sleep(SEND_MS * 2)
         }
+        await device.store.flush()
         await waitFor(() => device.store.getWaitingCount() === 0)
         const text = readText(readUpdate((await readHub(hub, device)).update))
         expect(['가', '나', '다', '라'].every((word) => text.includes(word))).toBe(true)

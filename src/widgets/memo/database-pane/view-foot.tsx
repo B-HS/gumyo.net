@@ -8,7 +8,7 @@ import { BarButton } from '@shared/ui/bar-button'
 import { BottomBar, type BottomBarProps } from '@shared/ui/bottom-bar'
 import { NewRowButton } from '@widgets/memo/database-pane/new-row-button'
 import type { ShownView } from '@widgets/memo/database-pane/use-shown-view'
-import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
+import { ConnectionStatus } from '@features/memo/memo-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type ViewFootProps = Pick<BottomBarProps, 'placement' | 'className'> & { state: ShownView; onDialogOpen: (dialog: MemoDialog) => void }

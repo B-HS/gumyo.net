@@ -15,12 +15,6 @@ export type AiChatMessageProps = {
 }
 
 const BUBBLE_CLASS = 'w-fit max-w-[min(85%,40rem)] wrap-anywhere'
-const MARKDOWN_CLASS = [
-    'min-w-0 gap-2 text-xs [&>*]:mt-0',
-    '[&_p]:text-xs [&_ul]:text-xs [&_ol]:text-xs',
-    '[&_:is(h1,h2,h3)]:text-sm [&_:is(h4,h5,h6)]:text-xs [&_:is(h1,h2,h3,h4,h5,h6)]:mt-3',
-    '[&_:is(h1,h2,h3,h4,h5,h6)>a]:hidden',
-]
 
 /**
  * One chat bubble. Questions keep their text as typed, and answers are Markdown without images, because an image address could carry private data out.
@@ -32,7 +26,7 @@ export const AiChatMessage: FC<AiChatMessageProps> = ({ message: { role, content
     const renderContent = () => {
         if (isQuestion) return content
         if (renderAnswer) return renderAnswer(content)
-        return <AiChatMarkdown content={stripMarkdownImages(content)} labels={markdownLabels} className={cn(MARKDOWN_CLASS)} />
+        return <AiChatMarkdown content={stripMarkdownImages(content)} labels={markdownLabels} size='chat' />
     }
 
     return (

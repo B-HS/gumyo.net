@@ -5,6 +5,7 @@ import { askLocalModel, LOCAL_MODEL_KEY, LOCAL_UNREACHABLE_CODE, readLocalModel 
 import { type AiChoice, LOCAL_PROVIDER } from '@features/memo/ask/ai-choice'
 import { ApiError } from '@shared/api/api-error'
 import { readStoredValue } from '@shared/hooks/use-stored-value'
+import { createListeners } from '@shared/lib/create-listeners'
 import { MEMO_QUERY_KEY } from '@shared/memo/query/query-key'
 
 export type AskRequest = {
@@ -26,12 +27,12 @@ const NOTHING_FOUND = '메모에서 찾지 못했습니다.'
 export const createAskRuns = (queryClient: QueryClient) => {
     const runs = new Map<string, AskRun>()
     const controllers = new Map<string, AbortController>()
-    const listeners = new Set<() => void>()
+    const { subscribe, notify } = createListeners()
 
     const setRun = (askId: string, run: AskRun | null) => {
         if (run === null) runs.delete(askId)
         else runs.set(askId, run)
-        listeners.forEach((listener) => listener())
+        notify()
     }
 
     const askLocal = async (
@@ -121,12 +122,7 @@ export const createAskRuns = (queryClient: QueryClient) => {
         cancel,
         getRun: (askId: string) => runs.get(askId) ?? null,
         cancelAll: () => [...controllers.keys()].forEach(cancel),
-        subscribe: (listener: () => void) => {
-            listeners.add(listener)
-            return () => {
-                listeners.delete(listener)
-            }
-        },
+        subscribe,
     }
 }
 

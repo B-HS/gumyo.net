@@ -43,9 +43,9 @@ import { useRowWindow } from '@features/memo/database/use-row-window'
 import { useStructureCommands } from '@features/memo/database/use-structure-commands'
 import { useValueText } from '@features/memo/database/use-value-text'
 import { type EditStep, hasEditor, isTextEdited } from '@features/memo/database/value-editor'
-import { ActionContextMenu } from '@features/memo/memo-action/action-context-menu'
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { ActionContextMenu } from '@shared/ui/action-context-menu'
 import { CalculationMenu } from '@widgets/memo/database-pane/calculation-menu'
 import { canFillByAi } from '@features/memo/ai-writing/fill-task'
 import { ColumnHead } from '@widgets/memo/database-pane/column-head'
@@ -573,7 +573,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                         </tr>
                     ) : null}
                     {lines.slice(start, end).map(({ page, depth, isOpen }, index) => (
-                        <ActionContextMenu key={page.id} actions={listRowActions(page)}>
+                        <ActionContextMenu key={page.id} items={listRowActions(page)}>
                             <TableRow
                                 rowId={page.id}
                                 index={start + index}

@@ -8,15 +8,13 @@ import { ApiError } from '@shared/api/api-error'
 import { clientFetch } from '@shared/api/client-fetch'
 import { createHubUrl, getHubUploadUrl } from '@shared/api/hub-url'
 import { BYTES_PER_GIGABYTE } from '@shared/constants/file-size'
+import { createSha256 } from '@shared/lib/create-sha256'
 
 type UploadIssue = Extract<keyof typeof DRIVE_ERROR_MESSAGE_KEY, 'DRIVE_FILE_TOO_LARGE' | 'DRIVE_FILE_EMPTY' | 'DRIVE_BLOCKED_EXTENSION'>
 
 type DriveUpload = { file: File; folderId: string | null; onProgress?: (percent: number) => void }
 
 const UNKNOWN_MIME_TYPE = 'application/octet-stream'
-const HASH_ALGORITHM = 'SHA-256'
-const HEX_RADIX = 16
-const HEX_BYTE_LENGTH = 2
 const FILE_EXTENSION_PATTERN = /\.([^.]+)$/
 const MAX_HASHED_BYTES = BYTES_PER_GIGABYTE
 const NO_HASH = ''
@@ -46,8 +44,7 @@ const readFile = async (file: File) => {
 const createFileHash = async (file: File) => {
     if (file.size > MAX_HASHED_BYTES) return NO_HASH
 
-    const digest = await crypto.subtle.digest(HASH_ALGORITHM, await readFile(file))
-    return Array.from(new Uint8Array(digest), (byte) => byte.toString(HEX_RADIX).padStart(HEX_BYTE_LENGTH, '0')).join('')
+    return createSha256(await readFile(file))
 }
 
 /**

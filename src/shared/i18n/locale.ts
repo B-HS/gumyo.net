@@ -9,3 +9,5 @@ export const LOCALE_OPTIONS = LOCALES.map((locale) => ({ value: locale, label: L
 export const OPEN_GRAPH_LOCALE = { ko: 'ko_KR', ja: 'ja_JP', en: 'en_US' } as const satisfies Record<Locale, string>
 
 export const LOCALE_REQUEST_HEADER = 'x-locale'
+
+export const LOCALE_COOKIE_MAX_AGE_SECONDS = 31_536_000
