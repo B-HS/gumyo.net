@@ -5,8 +5,10 @@ import { type FC, useId, useState } from 'react'
 import { Input } from '@sharpening/core/components/input'
 import { locateOnMap, parsePosition, type Position, roundPosition, writePosition } from '@entities/memo/database/map'
 import type { MemoPlace } from '@entities/memo/database/value.schema'
+import type { FoundPlace } from '@entities/memo/place/place-search.query'
 import { MapCanvas } from '@features/memo/map/map-canvas'
 import { MapPin } from '@features/memo/map/map-pin'
+import { PlaceNameField } from '@features/memo/map/place-name-field'
 import { FormField } from '@shared/ui/form-field'
 
 /** A place that may still miss where it is. */
@@ -14,7 +16,6 @@ export type PlaceDraft = Omit<MemoPlace, keyof Position> & { position: Position 
 
 type PlaceFieldsProps = { draft: PlaceDraft; onChange: (draft: PlaceDraft) => void }
 
-const NAME_MAX_LENGTH = 200
 const ADDRESS_MAX_LENGTH = 500
 
 export const createPlaceDraft = (place: MemoPlace | null): PlaceDraft =>
@@ -26,7 +27,7 @@ export const createPlaceDraft = (place: MemoPlace | null): PlaceDraft =>
 export const readPlaceDraft = ({ name, address, position }: PlaceDraft): MemoPlace | null =>
     position === null ? null : { name: name.trim() || address.trim() || writePosition(position), address: address.trim(), ...position }
 
-/** What a place is called and where it is. The user presses the map, or pastes the address of a map that they have found it on. */
+/** What a place is called and where it is. The user looks for its name, presses the map, or pastes the address of a map that they have found it on. */
 export const PlaceFields: FC<PlaceFieldsProps> = ({ draft, onChange }) => {
     const { position } = draft
     /** A place that was written starts the map anew, so that it shows it. */
@@ -44,6 +45,13 @@ export const PlaceFields: FC<PlaceFieldsProps> = ({ draft, onChange }) => {
         if (next !== null || text.trim() === '') onChange({ ...draft, position: next === null ? null : roundPosition(next) })
     }
 
+    const handleFind = ({ name, address, ...found }: FoundPlace) => {
+        const next = roundPosition(found)
+        setWritten(writePosition(next))
+        setWrittenCount(writtenCount + 1)
+        onChange({ name: name || draft.name, address: address.slice(0, ADDRESS_MAX_LENGTH), position: next })
+    }
+
     const handlePress = (pressed: Position) => {
         const next = roundPosition(pressed)
         setWritten(writePosition(next))
@@ -52,14 +60,7 @@ export const PlaceFields: FC<PlaceFieldsProps> = ({ draft, onChange }) => {
 
     return (
         <div className='flex flex-col gap-3'>
-            <FormField label={t('name')} htmlFor={`${id}-name`}>
-                <Input
-                    id={`${id}-name`}
-                    value={draft.name}
-                    maxLength={NAME_MAX_LENGTH}
-                    onChange={({ target }) => onChange({ ...draft, name: target.value })}
-                />
-            </FormField>
+            <PlaceNameField id={`${id}-name`} name={draft.name} onChange={(name) => onChange({ ...draft, name })} onFind={handleFind} />
             <FormField label={t('address')} htmlFor={`${id}-address`}>
                 <Input
                     id={`${id}-address`}
