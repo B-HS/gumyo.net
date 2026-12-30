@@ -25,7 +25,7 @@ import { BusyButton } from '@shared/ui/busy-button'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
 import { FactList } from '@shared/ui/fact-list'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 import {
@@ -45,6 +45,7 @@ import {
     toSiteLinkFormInput,
 } from '@widgets/gumyo/site-link-detail/site-link-form.schema'
 import { createSiteLinkPath, SITE_LINK_LIST_PATH } from '@widgets/gumyo/site-link-detail/site-link-path'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type SiteLinkFormProps = {
     initialSettings: AdminSiteSettings
@@ -193,13 +194,13 @@ export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLi
         setProblem(null)
     }
 
-    const getStatus = (): SaveStatus => {
-        if (save.isPending) return 'saving'
-        if (problem === 'conflict') return 'conflict'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (isInvalid) return 'invalid'
-        return problem ?? 'dirty'
-    }
+    const status = getSaveStatus({
+        isSaving: save.isPending,
+        isDirty: isDirty || problem === 'conflict',
+        isInvalid,
+        problem,
+        hasSaved: Boolean(savedTime),
+    })
 
     useKeyboardShortcut([
         {
@@ -255,7 +256,7 @@ export const SiteLinkForm: FC<SiteLinkFormProps> = ({ initialSettings, initialLi
             saveBar={
                 canWrite ? (
                     <SaveBar
-                        status={getStatus()}
+                        status={status}
                         labels={SAVE_BAR_LABELS}
                         savedTime={savedTime}
                         formId={formId}

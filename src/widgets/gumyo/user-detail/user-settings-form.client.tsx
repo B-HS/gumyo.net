@@ -21,9 +21,10 @@ import {
 import { SAVE_BAR_LABELS, UNSAVED_CHANGES_LABELS } from '@shared/gumyo/constants/label'
 import { formatKstTime } from '@shared/lib/date'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type UserSettingsFormProps = {
     user: Pick<User, 'id' | 'email' | 'roles' | 'storageQuotaBytes' | 'storageUsedBytes'>
@@ -168,13 +169,7 @@ export const UserSettingsForm: FC<UserSettingsFormProps> = ({ user, isSelf, canS
         clearResult()
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isSaving) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (isInvalid) return 'invalid'
-
-        return hasFailed ? 'failed' : 'dirty'
-    }
+    const status = getSaveStatus({ isSaving, isDirty, isInvalid, problem: hasFailed ? 'failed' : null, hasSaved: Boolean(savedTime) })
 
     const confirmText = confirmation && ADMIN_CHANGE_TEXT[confirmation.change]
 
@@ -215,7 +210,7 @@ export const UserSettingsForm: FC<UserSettingsFormProps> = ({ user, isSelf, canS
 
     const saveBar =
         canSetRoles || canUpdateQuota ? (
-            <SaveBar status={getStatus()} labels={SAVE_BAR_LABELS} savedTime={savedTime} formId={formId} onReset={handleReset} />
+            <SaveBar status={status} labels={SAVE_BAR_LABELS} savedTime={savedTime} formId={formId} onReset={handleReset} />
         ) : null
 
     return (

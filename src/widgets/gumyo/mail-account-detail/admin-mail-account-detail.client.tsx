@@ -8,14 +8,13 @@ import type { AdminMailAccount } from '@entities/gumyo/mail-account/mail-account
 import { adminMailSyncLogListQueryOptions, mailSyncSessionListQueryOptions } from '@entities/gumyo/mail-sync/mail-sync.query'
 import { PageFrame } from '@features/app-shell/page-frame'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
+import { RecordPending } from '@features/gumyo/record-detail/record-pending'
 import { UserCell } from '@features/gumyo/user-cell/user-cell'
-import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
+import { createCopyMessages } from '@shared/gumyo/lib/create-copy-messages'
 import { isMissing } from '@shared/gumyo/lib/error-message'
 import { copyText } from '@shared/lib/copy-text'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Timestamp } from '@shared/ui/timestamp'
 import { AdminMailAccountActions } from '@widgets/gumyo/mail-account-detail/admin-mail-account-actions.client'
@@ -48,7 +47,7 @@ const createMenuItems = ({ id, email, userId }: AdminMailAccount, canOpenUsers: 
         key: 'copy-email',
         label: '계정 이메일 복사',
         icon: <Copy />,
-        onSelect: () => void copyText(email, { success: '계정 이메일 복사됨', error: '계정 이메일 복사 실패' }),
+        onSelect: () => void copyText(email, createCopyMessages('계정 이메일')),
     },
     { key: 'sync-logs', label: '동기화 기록 보기', icon: <History />, href: createSyncHref(id) },
     ...(canOpenUsers ? [{ key: 'user', label: '사용자 보기', icon: <UserRound />, href: `/admin/users/${encodeURIComponent(userId)}` }] : []),
@@ -135,10 +134,7 @@ export const AdminMailAccountDetail: FC<AdminMailAccountDetailProps> = ({ accoun
                     />
                 </MailAccountOverview>
             ) : null}
-            {!account && error ? (
-                <LoadError {...LOAD_ERROR_LABELS} variant='page' headingTag='h1' isRetrying={accountQuery.isFetching} onRetry={handleRetry} />
-            ) : null}
-            {!account && !error ? <ListSkeleton label='불러오는 중' count={8} /> : null}
+            {account ? null : <RecordPending error={error} headingTag='h1' isRetrying={accountQuery.isFetching} onRetry={handleRetry} />}
         </PageFrame>
     )
 }

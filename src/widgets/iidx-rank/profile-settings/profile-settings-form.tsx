@@ -31,11 +31,12 @@ import { getSaveErrorKey } from '@shared/iidx-rank/lib/get-save-error-key'
 import { getUploadErrorKey } from '@shared/iidx-rank/lib/get-upload-error-key'
 import { formatKstTime } from '@shared/lib/date'
 import { getImageFileIssue } from '@shared/lib/image-file'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { SettingsRow } from '@shared/ui/settings-row'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
 import { UserAvatar } from '@shared/ui/user-avatar'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 type ProfileSettingsFormProps = PropsWithChildren<{ profile: MyProfile }>
 
@@ -83,14 +84,14 @@ export const ProfileSettingsForm: FC<ProfileSettingsFormProps> = ({ profile, chi
     const handleError = errors.handle && t(errors.handle.type === HANDLE_TAKEN_ERROR_TYPE ? 'settings.handleTaken' : 'settings.handleError')
     const bioError = errors.bio && t('settings.bioError', BIO_LIMIT)
 
-    const getStatus = (): SaveStatus => {
-        if (isSaving) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (Object.keys(errors).length > 0) return 'invalid'
-
-        return updateProfile.isError && getApiErrorCode(updateProfile.error) !== HANDLE_TAKEN_ERROR_CODE ? 'failed' : 'dirty'
-    }
-    const status = getStatus()
+    const hasFailed = updateProfile.isError && getApiErrorCode(updateProfile.error) !== HANDLE_TAKEN_ERROR_CODE
+    const status = getSaveStatus({
+        isSaving,
+        isDirty,
+        isInvalid: Object.keys(errors).length > 0,
+        problem: hasFailed ? 'failed' : null,
+        hasSaved: Boolean(savedTime),
+    })
 
     const handleAvatarSelect = async (file: File) => {
         const issue = getImageFileIssue(file, AVATAR_RULE)

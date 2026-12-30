@@ -22,13 +22,11 @@ import { createGmailConnectUrl } from '@features/gumyo/mail-account/mail-account
 import { MailTestResult } from '@features/gumyo/mail-account/mail-test-result'
 import { NeighborNav } from '@features/gumyo/neighbor-nav/neighbor-nav'
 import { RecordActions } from '@features/gumyo/record-detail/record-actions'
-import { LOAD_ERROR_LABELS } from '@shared/gumyo/constants/label'
+import { RecordPending } from '@features/gumyo/record-detail/record-pending'
 import { useConnectResult } from '@shared/gumyo/hooks/use-connect-result'
 import { isMissing } from '@shared/gumyo/lib/error-message'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
-import { ListSkeleton } from '@shared/ui/list-skeleton'
-import { LoadError } from '@shared/ui/load-error'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -227,10 +225,7 @@ export const OwnMailAccountDetail: FC<OwnMailAccountDetailProps> = ({ accountId 
                     {renderDialogs(account)}
                 </>
             ) : null}
-            {!account && error ? (
-                <LoadError {...LOAD_ERROR_LABELS} variant='page' headingTag='h1' isRetrying={accountQuery.isFetching} onRetry={handleRetry} />
-            ) : null}
-            {!account && !error ? <ListSkeleton label='불러오는 중' count={8} /> : null}
+            {account ? null : <RecordPending error={error} headingTag='h1' isRetrying={accountQuery.isFetching} onRetry={handleRetry} />}
         </PageFrame>
     )
 }

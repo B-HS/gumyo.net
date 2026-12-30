@@ -33,10 +33,11 @@ import { FactList, type FactListItem } from '@shared/ui/fact-list'
 import { ListRow } from '@shared/ui/list-row'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
 import { RowList } from '@shared/ui/row-list'
-import { SaveBar, type SaveStatus } from '@shared/ui/save-bar'
+import { SaveBar } from '@shared/ui/save-bar'
 import { Section } from '@shared/ui/section'
 import { Timestamp } from '@shared/ui/timestamp'
 import { UnsavedChangesGuard } from '@shared/ui/unsaved-changes-guard'
+import { getSaveStatus } from '@shared/ui/get-save-status'
 
 export type EventFormProps = { event: CalendarEvent; back: NonNullable<EditorLayoutProps['back']>; calendarOrigin: string }
 
@@ -164,12 +165,13 @@ export const EventForm: FC<EventFormProps> = ({ event, back, calendarOrigin }) =
         }
     }
 
-    const getStatus = (): SaveStatus => {
-        if (isSaving) return 'saving'
-        if (!isDirty) return savedTime ? 'saved' : 'clean'
-        if (Object.keys(errors).length > 0) return 'invalid'
-        return hasFailed ? 'failed' : 'dirty'
-    }
+    const status = getSaveStatus({
+        isSaving,
+        isDirty,
+        isInvalid: Object.keys(errors).length > 0,
+        problem: hasFailed ? 'failed' : null,
+        hasSaved: Boolean(savedTime),
+    })
 
     useEffect(() => reset(loadedValues), [loadedValues, reset])
 
@@ -218,7 +220,7 @@ export const EventForm: FC<EventFormProps> = ({ event, back, calendarOrigin }) =
             }
             saveBar={
                 <SaveBar
-                    status={getStatus()}
+                    status={status}
                     labels={SAVE_BAR_LABELS}
                     savedTime={savedTime}
                     formId={formId}
