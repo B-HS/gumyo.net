@@ -1,7 +1,6 @@
 import { z } from 'zod'
 import {
-    MAILTO_PROTOCOL,
-    SITE_LINK_INPUT_SCHEMA,
+    isSiteLinkHref,
     SITE_LINK_LIMIT,
     SITE_LINK_SECTIONS,
     siteLinkIconSchema,
@@ -13,13 +12,6 @@ const HREF_MESSAGE = {
     about: 'https:// 주소나 mailto: 로 시작하는 이메일을 입력하세요.',
     tools: 'https:// 로 시작하는 주소를 입력하세요.',
 } as const satisfies Record<SiteLinkSection, string>
-
-const isAllowedHref = (section: SiteLinkSection, href: string) => {
-    if (!SITE_LINK_INPUT_SCHEMA[section].shape.href.safeParse(href).success) return false
-
-    const { protocol, pathname } = new URL(href)
-    return protocol !== MAILTO_PROTOCOL || z.email().safeParse(pathname).success
-}
 
 /** @param fullSections - sections that have no room for this link */
 export const createSiteLinkFormSchema = (fullSections: readonly SiteLinkSection[]) =>
@@ -46,7 +38,7 @@ export const createSiteLinkFormSchema = (fullSections: readonly SiteLinkSection[
         })
         .superRefine(({ section, href }, context) => {
             const isChecked = href.length > 0 && href.length <= SITE_LINK_LIMIT.HREF_MAX
-            if (isChecked && !isAllowedHref(section, href)) context.addIssue({ code: 'custom', path: ['href'], message: HREF_MESSAGE[section] })
+            if (isChecked && !isSiteLinkHref(section, href)) context.addIssue({ code: 'custom', path: ['href'], message: HREF_MESSAGE[section] })
         })
 
 export type SiteLinkFormInput = z.input<ReturnType<typeof createSiteLinkFormSchema>>

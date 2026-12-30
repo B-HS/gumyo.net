@@ -1,7 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { CalendarClock, Check, EyeOff, FileDiff, FilePenLine, Settings } from 'lucide-react'
+import { CalendarClock, Check, ExternalLink, EyeOff, FileDiff, FilePenLine, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, type FC } from 'react'
@@ -16,14 +16,15 @@ import { POST_STATUS_LABEL } from '@entities/post/post-status.constant'
 import { adminPostCountsQueryOptions } from '@entities/post/post.client'
 import { AccountMenu } from '@features/account-menu/account-menu'
 import { ARTICLE_LIST_PATH } from '@shared/blog/constants/article-path'
+import { SITES } from '@shared/constants/site'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { HUB_VIEWER_QUERY_KEYS } from '@shared/query/hub-viewer-query-keys.constant'
 import { CountText } from '@shared/ui/count-text'
 
 const HOME_PATH = '/'
-const SETTINGS_PATH = '/settings'
+const SETTINGS_URL = `${SITES.gumyo.origin}/admin/blog/links`
 const STATUS_QUERY_KEY = 'status'
-const ADMIN_PAGE_PATTERN = /^\/(write$|edit\/|preview\/|settings$)/
+const ADMIN_PAGE_PATTERN = /^\/(write$|edit\/|preview\/)/
 const MENU_LABELS = { trigger: '계정 메뉴, {name}', signOut: '로그아웃' }
 const SIGN_OUT_FAILED_MESSAGE = '로그아웃하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'
 
@@ -44,8 +45,6 @@ export const ViewerMenu: FC<ViewerMenuProps> = ({ user, isAdmin }) => {
 
     const router = useRouter()
     const pathname = useSitePathname()
-
-    const isSettingsPage = pathname === SETTINGS_PATH
 
     const handleOpenChange = (isOpen: boolean) => {
         if (isOpen) setCurrentStatus(readCurrentStatus())
@@ -103,11 +102,11 @@ export const ViewerMenu: FC<ViewerMenuProps> = ({ user, isAdmin }) => {
                     </DropdownMenuGroup>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem asChild>
-                        <Link href={SETTINGS_PATH} aria-current={isSettingsPage ? 'page' : undefined}>
+                        <a href={SETTINGS_URL} target='_blank' rel='noreferrer'>
                             <Settings aria-hidden='true' className='text-muted-foreground' />
-                            <span>사이트 설정</span>
-                            <Check aria-hidden='true' className={cn('ms-auto', !isSettingsPage && 'invisible')} />
-                        </Link>
+                            <span>프로필과 링크</span>
+                            <ExternalLink aria-hidden='true' className='ms-auto text-muted-foreground' />
+                        </a>
                     </DropdownMenuItem>
                 </>
             ) : null}

@@ -31,7 +31,6 @@ import { getSaveStatus } from '@shared/ui/get-save-status'
 export type SiteSettingsSaveResult = ActionResult<AdminSiteSettings>
 
 export type SiteSettingsFormLabels = {
-    eyebrow?: string
     title: string
     saveBar: SaveBarLabels
     leave: UnsavedChangesGuardProps['labels']
@@ -208,7 +207,7 @@ export const SiteSettingsForm: FC<SiteSettingsFormProps> = ({
 
     return (
         <div data-slot='site-settings-form' className='flex min-h-0 flex-1 flex-col'>
-            <PageBar {...pageBar} eyebrow={labels.eyebrow} title={labels.title} />
+            <PageBar {...pageBar} title={labels.title} />
             {toolbar}
             {problem === 'conflict' ? (
                 <div

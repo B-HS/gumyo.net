@@ -157,7 +157,7 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/features/og/og-frame-layout.constant.ts` | OG 틀 치수 |
 | `src/features/quota-bar/quota-bar.tsx` | 용량 막대 |
 | `src/features/rich-text/` | Tiptap 편집기와 저장된 본문의 표시. 시작은 `rich-text-editor.tsx` 와 `rich-text-content.tsx` 다 |
-| `src/features/site-settings-form/*.{ts,tsx}` | 블로그 사이트 설정 폼 |
+| `src/features/site-settings-form/*.{ts,tsx}` | 블로그의 프로필과 링크를 고치는 폼. 관리 화면(`/admin/blog/links`)에서만 쓴다 |
 | `src/features/sortable-rows/sortable-rows.tsx` | 끌거나 키보드로 순서를 바꾸는 목록 |
 | `src/features/web-resume/*.{ts,tsx}` | 웹 이력서 화면과 편집 조각 |
 | `src/entities/ai/ai.query-options.ts` | 서버와 브라우저가 함께 쓰는 AI 조회 옵션 |
