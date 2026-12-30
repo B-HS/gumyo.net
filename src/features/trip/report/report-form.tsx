@@ -13,6 +13,7 @@ import { REPORT_MEMO_MAX_LENGTH, REPORT_REASONS } from '@shared/trip/constants/c
 import { CharacterCount } from '@shared/ui/character-count'
 import { DialogForm } from '@shared/ui/dialog-form'
 import { OptionSelect } from '@shared/ui/option-select'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 const reportFormSchema = reportCreateSchema.pick({ reason: true, memo: true })
 
@@ -48,7 +49,7 @@ export const ReportForm: FC<ReportFormProps> = ({ reasonRef, isPending, onSubmit
             busyLabel={t('moderation.reporting')}
             cancelLabel={tUi('cancel')}
             onSubmit={submitForm}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <Controller
                     control={control}
                     name='reason'
@@ -83,7 +84,7 @@ export const ReportForm: FC<ReportFormProps> = ({ reasonRef, isPending, onSubmit
                         />
                     )}
                 </TripFormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }

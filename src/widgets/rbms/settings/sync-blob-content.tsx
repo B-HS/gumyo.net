@@ -6,6 +6,7 @@ import type { FC, RefCallback } from 'react'
 import { settingQueryOptions } from '@entities/rbms/setting/setting.query-options'
 import { BarButton } from '@shared/ui/bar-button'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { Section } from '@shared/ui/section'
 import { SettingsLoadError } from '@widgets/rbms/settings/settings-load-error'
 
@@ -19,9 +20,9 @@ export const SyncBlobContent: FC<SyncBlobContentProps> = ({ playerId, settingKey
     const renderContent = () => {
         if (blob)
             return (
-                <pre tabIndex={0} className='overflow-x-auto bg-muted/40 p-3.5 font-mono text-2xs leading-4 whitespace-pre'>
-                    {blob.content}
-                </pre>
+                <ScrollFrame orientation='horizontal' tabIndex={0} className='bg-muted/40'>
+                    <pre className='w-max min-w-full p-3.5 font-mono text-2xs leading-4 whitespace-pre'>{blob.content}</pre>
+                </ScrollFrame>
             )
 
         if (isError) return <SettingsLoadError title={t('contentLoadError')} isRetrying={isFetching} onRetry={refetch} />

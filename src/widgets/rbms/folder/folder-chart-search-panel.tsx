@@ -12,6 +12,7 @@ import { type FolderItem, isFolderMd5 } from '@entities/rbms/folder/folder.schem
 import { ChartSearchResultRow } from '@features/rbms/folder/chart-search-result-row'
 import { useDebounce } from '@shared/hooks/use-debounce'
 import { RowList } from '@shared/ui/row-list'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { useFolderTable } from '@widgets/rbms/folder/use-folder-table'
 
 export type FoundChart = Pick<FolderItem, 'md5' | 'sha256' | 'title' | 'artist'>
@@ -154,7 +155,7 @@ export const FolderChartSearchPanel: FC<FolderChartSearchPanelProps> = ({ inputR
                 )}
             </div>
             {results.length > 0 ? (
-                <div className='flex min-h-0 flex-1 flex-col overflow-y-auto'>
+                <ScrollFrame className='flex-1' contentClassName='flex flex-col'>
                     <RowList label={t('resultsLabel')} className='grow-0'>
                         {results.map(({ isKnownToServer, ...chart }) => (
                             <ChartSearchResultRow
@@ -170,7 +171,7 @@ export const FolderChartSearchPanel: FC<FolderChartSearchPanelProps> = ({ inputR
                             />
                         ))}
                     </RowList>
-                </div>
+                </ScrollFrame>
             ) : null}
         </div>
     )

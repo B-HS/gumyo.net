@@ -9,6 +9,7 @@ import { formatKstDateTime, toKstParts } from '@shared/lib/date'
 import { CountText } from '@shared/ui/count-text'
 import { formatCount } from '@shared/ui/format-count'
 import { RowTable } from '@shared/ui/row-table'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { Section } from '@shared/ui/section'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 
@@ -140,7 +141,7 @@ export const HourlyChart: FC<HourlyChartProps> = ({ rows, now }) => {
                     </div>
                 </div>
             ) : (
-                <div role='region' aria-label={`${TITLE} 표`} tabIndex={0} className='relative h-60 overflow-y-auto focus-visible:-outline-offset-1'>
+                <ScrollFrame role='region' aria-label={`${TITLE} 표`} tabIndex={0} className='h-60'>
                     <RowTable aria-label={TITLE}>
                         <TableHeader>
                             <TableRow>
@@ -159,7 +160,7 @@ export const HourlyChart: FC<HourlyChartProps> = ({ rows, now }) => {
                             ))}
                         </TableBody>
                     </RowTable>
-                </div>
+                </ScrollFrame>
             )}
         </Section>
     )

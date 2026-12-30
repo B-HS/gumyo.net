@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { FC, MouseEvent } from 'react'
 import { Button } from '@sharpening/core/components/button'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type TableLevelJumpItem = { anchorId: string; label: string; isAvailable: boolean }
 type TableLevelJumpProps = { items: readonly TableLevelJumpItem[]; onJump: (anchorId: string) => void }
@@ -18,25 +19,27 @@ export const TableLevelJump: FC<TableLevelJumpProps> = ({ items, onJump }) => {
 
     return (
         <nav data-slot='table-level-jump' aria-label={t('levelJump')} className='min-w-0 shrink-0 border-b border-border bg-background'>
-            <ul className='flex min-w-0 gap-1 overflow-x-auto px-3.5 py-2 md:flex-wrap md:overflow-visible'>
-                {items.map(({ anchorId, label, isAvailable }) => (
-                    <li key={anchorId} className='shrink-0'>
-                        {isAvailable ? (
-                            <Button asChild variant='outline' size='sm' className='min-w-10 px-2 tabular-nums md:min-w-9 md:px-1.5'>
-                                <a href={`#${anchorId}`} onClick={(event) => handleClick(event, anchorId)}>
+            <ScrollFrame orientation='horizontal'>
+                <ul className='flex w-max min-w-full gap-1 px-3.5 py-2 md:w-auto md:flex-wrap'>
+                    {items.map(({ anchorId, label, isAvailable }) => (
+                        <li key={anchorId} className='shrink-0'>
+                            {isAvailable ? (
+                                <Button asChild variant='outline' size='sm' className='min-w-10 px-2 tabular-nums md:min-w-9 md:px-1.5'>
+                                    <a href={`#${anchorId}`} onClick={(event) => handleClick(event, anchorId)}>
+                                        {label}
+                                    </a>
+                                </Button>
+                            ) : (
+                                <span
+                                    aria-disabled='true'
+                                    className='flex h-7 min-w-10 items-center justify-center rounded-[var(--sp-radius-control)] border border-dashed border-border px-2 text-2xs font-medium text-muted-foreground/60 tabular-nums md:min-w-9 md:px-1.5'>
                                     {label}
-                                </a>
-                            </Button>
-                        ) : (
-                            <span
-                                aria-disabled='true'
-                                className='flex h-7 min-w-10 items-center justify-center rounded-[var(--sp-radius-control)] border border-dashed border-border px-2 text-2xs font-medium text-muted-foreground/60 tabular-nums md:min-w-9 md:px-1.5'>
-                                {label}
-                            </span>
-                        )}
-                    </li>
-                ))}
-            </ul>
+                                </span>
+                            )}
+                        </li>
+                    ))}
+                </ul>
+            </ScrollFrame>
         </nav>
     )
 }

@@ -12,6 +12,7 @@ import { useKeyboardShortcut } from '@shared/hooks/use-keyboard-shortcut'
 import { BarButton } from '@shared/ui/bar-button'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { BarStrip } from '@shared/ui/bar-strip'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type TableFilterBarProps = {
     searchText: string
@@ -103,9 +104,9 @@ export const TableFilterBar: FC<TableFilterBarProps> = ({
                         <SheetTitle>{t('filter')}</SheetTitle>
                         <SheetDescription>{t('filterDescription')}</SheetDescription>
                     </SheetHeader>
-                    <div className='min-h-0 overflow-y-auto p-4'>
+                    <ScrollFrame contentClassName='p-4'>
                         <TableFilterFields layout='stacked' {...fields} />
-                    </div>
+                    </ScrollFrame>
                     <SheetFooter className='justify-between'>
                         <span className='text-xs text-muted-foreground tabular-nums'>{shownText}</span>
                         <div className='flex gap-2'>

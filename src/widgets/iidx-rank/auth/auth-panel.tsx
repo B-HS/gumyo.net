@@ -19,6 +19,7 @@ import { Link } from '@shared/i18n/navigation'
 import { SIGN_IN_ERROR_PARAM } from '@shared/iidx-rank/constants/auth'
 import { PRIVACY_PATHNAME } from '@shared/iidx-rank/constants/site'
 import { mergeSearch } from '@shared/lib/search-params'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 
 type AuthPanelProps = { onSignedIn: () => void }
 type AuthRequest = () => Promise<{ error: { code?: string; status: number; retryAfter?: unknown } | null }>
@@ -83,7 +84,7 @@ export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
                 <DialogTitle>{isSigningUp ? t('auth.signUpTitle') : t('auth.signInTitle')}</DialogTitle>
                 <DialogDescription>{isSigningUp ? t('auth.signUpDescription') : t('auth.signInDescription')}</DialogDescription>
             </DialogHeader>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <div className='flex flex-col gap-3'>
                     <HubSignInButtons
                         messageKey='auth.socialContinue'
@@ -124,7 +125,7 @@ export const AuthPanel: FC<AuthPanelProps> = ({ onSignedIn }) => {
                     </Link>
                 </Button>
                 <AccountHelp messageKey='help' className='text-center text-balance' />
-            </div>
+            </ScrollFrame>
         </>
     )
 }

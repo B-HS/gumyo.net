@@ -11,6 +11,7 @@ import { DialogForm } from '@shared/ui/dialog-form'
 import { formatCount } from '@shared/ui/format-count'
 import { FormField } from '@shared/ui/form-field'
 import { getFormControlProps } from '@shared/ui/get-form-control-props'
+import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { metricsTokenFormSchema, type MetricsTokenFormValues, toMetricsTokenInput } from '@widgets/gumyo/metrics-token-list/metrics-token-form.schema'
 import { METRICS_TOKEN_SCOPE_LABEL } from '@widgets/gumyo/metrics-token-list/metrics-token.constant'
 
@@ -54,7 +55,7 @@ export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPendin
             canSubmit
             isPending={isPending}
             onSubmit={() => void handleSubmit((values) => onSubmit(toMetricsTokenInput(values)), handleInvalid)()}>
-            <div className='flex min-h-0 flex-col gap-4 overflow-y-auto p-4'>
+            <ScrollFrame contentClassName='flex flex-col gap-4 p-4'>
                 <FormField label='별칭' htmlFor={aliasId} error={aliasError}>
                     <Input
                         ref={aliasRef}
@@ -101,7 +102,7 @@ export const MetricsTokenForm: FC<MetricsTokenFormProps> = ({ aliasRef, isPendin
                         className='font-mono tabular-nums'
                     />
                 </FormField>
-            </div>
+            </ScrollFrame>
         </DialogForm>
     )
 }
