@@ -9,7 +9,6 @@ import { Spinner } from '@sharpening/core/components/spinner'
 import type { AiChatMessage } from '@entities/ai/ai.type'
 import { AiChatMarkdown } from '@features/ai-chat/ai-chat-markdown'
 import { stripMarkdownImages } from '@features/ai-chat/strip-markdown-images'
-import { AI_MARKDOWN_CLASS } from '@features/memo/ai-writing/ai-markdown-class.constant'
 import { useAiAnswer } from '@features/memo/ai-writing/use-ai-answer'
 import { useAiChoices } from '@features/memo/ask/use-ai-choices'
 import { useAskError } from '@features/memo/ask/use-ask-error'
@@ -87,7 +86,8 @@ export const AiAnswerDialog: FC<AiAnswerDialogProps> = ({ title, description, me
             <AiChatMarkdown
                 content={stripMarkdownImages(text)}
                 labels={{ checked: t('askChecked'), unchecked: t('askUnchecked') }}
-                className={AI_MARKDOWN_CLASS}
+                size='chat'
+                className='px-4 py-3'
             />
         )
     }
