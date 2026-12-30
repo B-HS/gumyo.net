@@ -1,5 +1,6 @@
 'use client'
 
+import type { Editor } from '@tiptap/core'
 import { type NodeViewProps, NodeViewWrapper } from '@tiptap/react'
 import { AppWindow, CircleHelp, File, Image, Link2, ListTree, type LucideIcon, Mic, Pencil, Route, SquareFunction, Video } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -10,6 +11,8 @@ import { BookmarkBlock } from '@features/memo/attachment/bookmark-block'
 import { FileBlock } from '@features/memo/attachment/file-block'
 import { PictureBlock } from '@features/memo/attachment/picture-block'
 import { DrawingBlock } from '@features/memo/drawing/drawing-block'
+import { BreadcrumbBlock } from '@features/memo/body-layout/breadcrumb-block'
+import { ContentsBlock } from '@features/memo/body-layout/contents-block'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
 
 type CardKind =
@@ -40,6 +43,9 @@ const ATTACHMENTS = {
     file: FileBlock,
 } as const satisfies Partial<Record<CardKind, FC<AttachmentBlockProps>>>
 
+/** Blocks that show what the memo itself holds or where it is. */
+const LIVE_BLOCKS: Partial<Record<CardKind, FC<{ editor: Editor }>>> = { tableOfContents: ContentsBlock, breadcrumb: BreadcrumbBlock }
+
 const isAttachmentKind = (kind: CardKind): kind is keyof typeof ATTACHMENTS => kind in ATTACHMENTS
 
 const isCardKind = (name: string): name is CardKind => name in CARD_ICONS
@@ -67,6 +73,13 @@ export const BodyCard: FC<NodeViewProps> = (props) => {
         </>
     )
 
+    const { [kind]: Live } = LIVE_BLOCKS
+    if (Live !== undefined)
+        return (
+            <NodeViewWrapper data-block-id={attrs.id} contentEditable={false}>
+                <Live editor={props.editor} />
+            </NodeViewWrapper>
+        )
     if (Attachment !== undefined && typeof attrs.fileId === 'string')
         return (
             <NodeViewWrapper data-block-id={attrs.id} data-file-id={attrs.fileId} contentEditable={false} className='flex py-0.5'>

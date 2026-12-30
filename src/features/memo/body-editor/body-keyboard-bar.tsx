@@ -15,7 +15,9 @@ import { findNeighbor, findSelectedUnit } from '@features/memo/body-editor/block
 import { moveSelectedUnit, runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
 import { LinkPopover } from '@features/memo/body-editor/link-popover'
 import { TableMenu } from '@features/memo/body-editor/table-menu'
+import { TextToolsMenu } from '@features/memo/body-editor/text-tools-menu'
 import { useBlockStyle } from '@features/memo/body-editor/use-block-style'
+import { StylePopover } from '@features/memo/body-style/style-popover'
 import { readThreadPlace } from '@features/memo/comment/thread-place'
 import { useKeyboardInset } from '@shared/hooks/use-keyboard-inset'
 import { ActionMenu } from '@shared/ui/action-menu'
@@ -100,6 +102,7 @@ export const BodyKeyboardBar: FC<BodyKeyboardBarProps> = ({ editor, isLinkOpen, 
                     onClick={() => editor.chain().focus().toggleTaskList().run()}>
                     <ListChecks aria-hidden='true' />
                 </BarIconButton>
+                <StylePopover editor={editor} className={cn(CELL_CLASS, 'border-s border-e-0')} keepsFocus />
                 <TableMenu editor={editor} className={cn(CELL_CLASS, 'border-s border-e-0')} />
                 <LinkPopover editor={editor} isOpen={isLinkOpen} onOpenChange={onLinkOpenChange} className={CELL_CLASS} />
                 <ActionMenu
@@ -126,6 +129,7 @@ export const BodyKeyboardBar: FC<BodyKeyboardBarProps> = ({ editor, isLinkOpen, 
                         <MessageSquarePlus aria-hidden='true' />
                     </BarIconButton>
                 )}
+                <TextToolsMenu editor={editor} className={cn(CELL_CLASS, 'border-s border-e-0')} />
                 <BarIconButton label={t('outdent')} hasTooltip={false} disabled={!canOutdent} className={CELL_CLASS} onClick={outdent}>
                     <IndentDecrease aria-hidden='true' />
                 </BarIconButton>

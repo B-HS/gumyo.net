@@ -1,5 +1,7 @@
 import { type AnyExtension, Node, type NodeViewRenderer } from '@tiptap/core'
 import type { Node as BodyNode } from '@tiptap/pm/model'
+import { createBlockAttributes } from '@entities/memo/body/body-style'
+import { pressCheckbox } from '@features/memo/body-editor/checklist-order'
 import { createFoldToggle, isFoldedDecoration } from '@features/memo/body-editor/folded-headings'
 
 export type BodyViewLabels = {
@@ -14,6 +16,8 @@ export type BodyViews = BodyViewLabels & {
     inline: NodeViewRenderer
     inlineNames: readonly string[]
     synced: NodeViewRenderer
+    callout: NodeViewRenderer
+    tabs: NodeViewRenderer
     page: NodeViewRenderer
 }
 
@@ -41,8 +45,16 @@ const createButton = (path: string, className: string) => {
     return button
 }
 
-const setBlockId = (element: HTMLElement, { attrs }: BodyNode) => {
+const STYLE_ATTRIBUTES = ['data-ink', 'data-paint', 'data-align'] as const
+
+const setBlockAttributes = (element: HTMLElement, { attrs }: BodyNode) => {
     if (typeof attrs.id === 'string') element.dataset.blockId = attrs.id
+    const attributes = new Map(Object.entries(createBlockAttributes(attrs)))
+    STYLE_ATTRIBUTES.forEach((name) => {
+        const value = attributes.get(name)
+        if (value === undefined) element.removeAttribute(name)
+        else element.setAttribute(name, value)
+    })
 }
 
 /** An item with its box. Checking it neither moves the cursor nor opens the keyboard of a phone. */
@@ -58,7 +70,7 @@ const createTaskItemView =
 
         const draw = (node: BodyNode) => {
             view.node = node
-            setBlockId(dom, node)
+            setBlockAttributes(dom, node)
             const isChecked = String(node.attrs.checked === true)
             dom.dataset.checked = isChecked
             box.setAttribute('aria-checked', isChecked)
@@ -70,7 +82,7 @@ const createTaskItemView =
         box.addEventListener('click', () => {
             const pos = getPos()
             if (pos === undefined || !editor.isEditable) return
-            editor.view.dispatch(editor.state.tr.setNodeAttribute(pos, 'checked', view.node.attrs.checked !== true))
+            pressCheckbox(editor, pos)
         })
 
         return {
@@ -97,9 +109,8 @@ const createHeadingView =
 
         const draw = (node: BodyNode, isFolded: boolean) => {
             view.node = node
-            setBlockId(dom, node)
+            setBlockAttributes(dom, node)
             dom.dataset.level = String(node.attrs.level)
-            if (typeof node.attrs.textAlign === 'string') dom.dataset.align = node.attrs.textAlign
             fold.setAttribute('aria-expanded', String(!isFolded))
             fold.setAttribute('aria-label', getFold(node.textContent, isFolded))
         }
@@ -126,7 +137,7 @@ const createHeadingView =
 /** Puts the parts of the editor that can be pressed onto the plain schema. */
 export const addBodyViews = (
     extensions: readonly AnyExtension[],
-    { card, cardNames, inline, inlineNames, synced, page, ...labels }: BodyViews,
+    { card, cardNames, inline, inlineNames, synced, callout, tabs, page, ...labels }: BodyViews,
 ): AnyExtension[] => {
     const addView = (extension: AnyExtension) => {
         if (!(extension instanceof Node)) return extension
@@ -140,6 +151,10 @@ export const addBodyViews = (
             case 'childPage':
             case 'pageLink':
                 return extension.extend({ addNodeView: () => page })
+            case 'callout':
+                return extension.extend({ addNodeView: () => callout })
+            case 'tabList':
+                return extension.extend({ addNodeView: () => tabs })
             case 'syncedBlock':
                 return extension.extend({ addNodeView: () => synced })
             case 'details':

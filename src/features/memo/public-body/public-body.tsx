@@ -1,9 +1,10 @@
-import { ChevronRight, FileText, Link2, Mic, Paperclip } from 'lucide-react'
+import { ChevronRight, FileText, Lightbulb, Link2, Mic, Paperclip } from 'lucide-react'
 import Image from 'next/image'
 import type { FC, ReactNode } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import type { PublicNode } from '@entities/memo/publication/public-page.schema'
 import { getFrameStyle, type PictureAlign, readAlign, readWidth } from '@features/memo/attachment/picture-size'
+import { createBlockAttributes, createColumnStyle } from '@entities/memo/body/body-style'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
 import type { PublicHeading } from '@features/memo/public-body/list-headings'
 import { PublicInline } from '@features/memo/public-body/public-inline'
@@ -109,19 +110,19 @@ const Block: FC<BlockProps> = (props) => {
     const content = node.content ?? []
     const blocks = <PublicBlocks nodes={content} slug={slug} headings={headings} labels={labels} />
     const inline = <PublicInline nodes={content} slug={slug} unnamed={labels.unnamed} />
-    const align = readText(node, 'textAlign') ?? undefined
+    const style = createBlockAttributes(node.attrs ?? {})
     const fileId = readText(node, 'fileId')
     const pageId = readText(node, 'pageId')
     const url = readText(node, 'url')
 
     switch (node.type) {
         case 'paragraph':
-            return <p data-align={align}>{content.length === 0 ? <br /> : inline}</p>
+            return <p {...style}>{content.length === 0 ? <br /> : inline}</p>
         case 'heading': {
             const level = Math.min(Math.max(readNumber(node, 'level') ?? 1, 1), HEADING_TAGS.length)
             const Tag = HEADING_TAGS[level - 1] ?? 'h2'
             return (
-                <div className='memo-heading' data-level={level} data-align={align}>
+                <div className='memo-heading' data-level={level} {...style}>
                     <Tag id={readText(node, 'id') ?? undefined} className='scroll-mt-16'>
                         {inline}
                     </Tag>
@@ -129,18 +130,22 @@ const Block: FC<BlockProps> = (props) => {
             )
         }
         case 'bulletList':
-            return <ul>{blocks}</ul>
+            return <ul {...style}>{blocks}</ul>
         case 'orderedList':
-            return <ol start={readNumber(node, 'start') ?? 1}>{blocks}</ol>
+            return (
+                <ol start={readNumber(node, 'start') ?? 1} {...style}>
+                    {blocks}
+                </ol>
+            )
         case 'listItem':
-            return <li>{blocks}</li>
+            return <li {...style}>{blocks}</li>
         case 'taskList':
             return <ul data-type='taskList'>{blocks}</ul>
         case 'taskItem': {
             const isChecked = node.attrs?.checked === true
             const [first] = content
             return (
-                <li data-checked={isChecked}>
+                <li data-checked={isChecked} {...style}>
                     <span
                         role='checkbox'
                         aria-checked={isChecked}
@@ -156,11 +161,11 @@ const Block: FC<BlockProps> = (props) => {
             )
         }
         case 'blockquote':
-            return <blockquote>{blocks}</blockquote>
+            return <blockquote {...style}>{blocks}</blockquote>
         case 'details': {
             const [summary, ...rest] = content
             return (
-                <details className='memo-details'>
+                <details className='memo-details' {...style}>
                     <summary>
                         <ChevronRight aria-hidden='true' />
                         <span>
@@ -195,16 +200,29 @@ const Block: FC<BlockProps> = (props) => {
         case 'tableCell': {
             const Tag = node.type === 'tableHeader' ? 'th' : 'td'
             return (
-                <Tag colSpan={readNumber(node, 'colspan') ?? 1} rowSpan={readNumber(node, 'rowspan') ?? 1}>
+                <Tag colSpan={readNumber(node, 'colspan') ?? 1} rowSpan={readNumber(node, 'rowspan') ?? 1} {...style}>
                     {blocks}
                 </Tag>
             )
         }
         case 'callout':
+            return (
+                <div data-body-node='callout' {...style}>
+                    <span aria-hidden='true' className='memo-callout-icon'>
+                        {readText(node, 'icon') ?? <Lightbulb />}
+                    </span>
+                    <div>{blocks}</div>
+                </div>
+            )
         case 'columnList':
-        case 'column':
         case 'tabList':
             return <div data-body-node={node.type}>{blocks}</div>
+        case 'column':
+            return (
+                <div data-body-node='column' style={createColumnStyle(node.attrs?.width)}>
+                    {blocks}
+                </div>
+            )
         case 'syncedBlock':
             return node.content === undefined || node.content.length === 0 ? null : <div data-body-node={node.type}>{blocks}</div>
         case 'tab':

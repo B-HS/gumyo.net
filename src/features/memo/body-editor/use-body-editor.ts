@@ -20,9 +20,12 @@ import { BlockIds } from '@features/memo/body-editor/block-ids'
 import { BodyShortcuts } from '@features/memo/body-editor/body-shortcuts'
 import type { KeyHandler } from '@features/memo/body-editor/cursor-menu'
 import { openBodyLink } from '@features/memo/body-editor/open-body-link'
+import { ChecklistOrder, sortChecklists } from '@features/memo/body-editor/checklist-order'
 import { TagInput } from '@features/memo/body-editor/tag-input'
+import { Tabs } from '@features/memo/body-layout/tabs'
 import { ThreadMarks } from '@features/memo/comment/thread-marks'
 import { readThreadPlace } from '@features/memo/comment/thread-place'
+import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { PeerCursors } from '@features/memo/presence/peer-cursors'
 import { CalculationExtension, switchCalculation } from '@features/memo/calculation/calculation-extension'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
@@ -89,6 +92,9 @@ export const useBodyEditor = ({
         press({ automationId, pageId, rowId: null, block: readButtonBlock(state, pos) }),
     )
 
+    const { settings } = useMemoState()
+    const { sortsCheckedItems } = settings
+
     const [holds] = useState(() => createEventChannel<boolean>())
     const [transfers] = useState(() => createEventChannel<FileTransfer>())
     const [buttonPresses] = useState(() => createEventChannel<ButtonClick>())
@@ -101,6 +107,8 @@ export const useBodyEditor = ({
         BlockIds,
         BodyShortcuts,
         TagInput,
+        Tabs,
+        ChecklistOrder,
         ThreadMarks,
         PeerCursors,
         RunningButtons,
@@ -203,6 +211,10 @@ export const useBodyEditor = ({
     useEffect(() => {
         if (editor !== null) switchCalculation(editor, showsResults)
     }, [editor, showsResults])
+
+    useEffect(() => {
+        if (editor !== null) sortChecklists(editor, sortsCheckedItems)
+    }, [editor, sortsCheckedItems])
 
     return editor
 }

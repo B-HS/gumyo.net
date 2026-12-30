@@ -172,7 +172,16 @@
             "syncedBlock": "Synced block",
             "database": "Database",
             "date": "Date",
-            "button": "Button"
+            "button": "Button",
+            "heading4": "Smallest heading",
+            "callout": "Callout",
+            "columns2": "2 columns",
+            "columns3": "3 columns",
+            "columns4": "4 columns",
+            "columns5": "5 columns",
+            "tabs": "Tabs",
+            "tableOfContents": "Table of contents",
+            "breadcrumb": "Breadcrumb"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -1149,7 +1158,8 @@
             "headerRow": "Toggle header row",
             "mergeOrSplit": "Merge or split cells",
             "rowAfter": "Insert row below",
-            "rowBefore": "Insert row above"
+            "rowBefore": "Insert row above",
+            "headerColumn": "Toggle header column"
         },
         "tagCreate": "Create tag #{name}",
         "tagEmptyDescription": "Write #tag in a text and the memo shows up here.",
@@ -2256,6 +2266,69 @@
             "eventNew": "Connect a new event",
             "memoNone": "No memo was found.",
             "failed": "That did not work. Check your connection and try again."
-        }
+        },
+        "style": {
+            "open": "Text style",
+            "ink": "Text color",
+            "paint": "Block background",
+            "default": "Default",
+            "none": "None",
+            "font": "Font",
+            "fonts": {
+                "serif": "Serif",
+                "mono": "Mono"
+            },
+            "size": "Text size",
+            "align": "Alignment",
+            "aligns": {
+                "none": "Left",
+                "center": "Center",
+                "right": "Right",
+                "justify": "Justify"
+            },
+            "list": "List style",
+            "lists": {
+                "square": "Square",
+                "disc": "Dot",
+                "dash": "Dash",
+                "number": "1, 2, 3",
+                "alpha": "a, b, c",
+                "roman": "i, ii, iii"
+            },
+            "copy": "Copy style",
+            "paste": "Paste style",
+            "clear": "Clear style"
+        },
+        "tool": {
+            "open": "Text tools",
+            "foldAll": "Fold all",
+            "unfoldAll": "Unfold all",
+            "checkAll": "Check all",
+            "uncheckAll": "Uncheck all",
+            "moveChecked": "Move checked to the end",
+            "removeChecked": "Delete checked",
+            "columnAdd": "Add a column",
+            "columnRemove": "Delete this column",
+            "columnUnwrap": "Undo the columns"
+        },
+        "layout": {
+            "calloutIcon": "Callout icon",
+            "calloutLetter": "A letter or an emoji for the icon",
+            "calloutHint": "Empty shows a light bulb.",
+            "calloutUnwrap": "Undo the callout",
+            "tabs": "Tabs",
+            "tabName": "Tab name",
+            "tabNumber": "Tab {number}",
+            "tabAdd": "Add a tab",
+            "tabMenu": "Menu of the tab {name}",
+            "tabRename": "Rename",
+            "tabLeft": "Move left",
+            "tabRight": "Move right",
+            "tabRemove": "Delete the tab",
+            "tabsUnwrap": "Undo the tabs",
+            "contentsEmpty": "Headings show up here."
+        },
+        "settingsSortChecked": "Move checked items to the end",
+        "settingsSortCheckedHint": "A checked item goes to the end of its list."
     }
 }
