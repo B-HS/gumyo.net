@@ -17,7 +17,6 @@ import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import type { PointerAnchor } from '@shared/calendar/ui/pointer-popover-anchor'
 import { resolveGroupColor } from '@shared/constants/event-color'
 import { ColorSwatch } from '@shared/ui/color-swatch'
-import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
 
 /** `children` is one DOM element that takes a ref and `onContextMenu`. */
 export type EventMenuProps = { event: CalendarOccurrence; children: ReactElement }
@@ -94,7 +93,7 @@ export const EventMenu: FC<EventMenuProps> = ({ event, children }) => {
                 </div>
                 <ContextMenuSeparator />
                 <ContextMenuItem onSelect={handleEditSelect}>{text.edit}</ContextMenuItem>
-                <ContextMenuItem className={DESTRUCTIVE_MENU_ITEM_CLASS} onSelect={handleDeleteSelect}>
+                <ContextMenuItem className='text-destructive focus:text-destructive' onSelect={handleDeleteSelect}>
                     {text.delete}
                 </ContextMenuItem>
             </ContextMenuContent>

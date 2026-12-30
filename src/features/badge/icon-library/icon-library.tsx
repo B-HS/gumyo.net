@@ -49,13 +49,7 @@ export const IconLibrary: FC<IconLibraryProps> = ({ onAdd, searchRef }) => {
                                 type='button'
                                 onClick={() => onAdd(value)}
                                 className='flex h-18 w-full flex-col items-center justify-center gap-2 px-1 text-2xs text-muted-foreground outline-none hover:bg-muted/60 hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'>
-                                <img
-                                    src={`/static/icon/${value}.svg`}
-                                    alt=''
-                                    width={22}
-                                    height={22}
-                                    className='size-5.5 rounded-[var(--sp-radius-control)] bg-white p-0.5'
-                                />
+                                <img src={`/static/icon/${value}.svg`} alt='' width={22} height={22} className='size-5.5 rounded-sm bg-white p-0.5' />
                                 <span className='max-w-full truncate'>{label}</span>
                             </button>
                         </li>

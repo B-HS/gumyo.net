@@ -120,12 +120,12 @@
 | --- | --- | --- | --- |
 | `src/shared/ui/busy-button.tsx` | `Button` | `Button`, `Spinner` | `Button` 에 처리 중 상태와 `aria-disabled` 모양이 없다. `disabled` 는 초점을 잃는다. 그림과 글자를 함께 그리므로 `asChild` 는 받지 않는다 |
 | `src/shared/ui/retry-button.tsx` | `Button` | `BusyButton` | 돌려받은 Promise 가 끝날 때까지 잠그는 버튼이 없다 |
+| `src/shared/ui/collapsible-bar.tsx` | `Collapsible` | `CollapsibleTrigger` | `CollapsibleTrigger` 에 모양이 없다. 접는 구역의 36px 머리글과 끝의 화살표를 한 곳에 둔다 |
 | `src/shared/ui/copy-button.tsx` | `CodeBlock` 의 복사 버튼 | `Button` | `CodeBlock` 의 복사 버튼은 코드 블록 안에서만 쓰고 따로 내보내지 않는다 |
 | `src/shared/ui/confirm-dialog.tsx` | `AlertDialog` | `AlertDialog`, `BusyButton` | 끝날 때까지 기다리는 규칙을 한 곳에 둔다. `AlertDialogAction` 은 누르는 즉시 닫히고 늘 위험 모양이라 쓰지 않는다 |
 | `src/shared/ui/unsaved-changes-guard.tsx` | 없음 | `ConfirmDialog` | 링크 이동을 가로채는 컴포넌트가 없다 |
 | `src/shared/ui/action-menu.tsx` | `DropdownMenu` | `DropdownMenu` | 항목 목록에서 링크, 위험 항목, 구분선을 같은 규칙으로 그린다. 메뉴에서 연 창이 닫힐 때 초점이 여는 버튼으로 돌아오게 한다 |
 | `src/shared/ui/action-alert.tsx` | `Alert` | `Alert`, `AlertDescription` | `Alert` 에 버튼 자리가 없다. `AlertTitle` 은 `h5` 라 제목 단계를 건너뛰고 줄 높이가 글자 크기와 같아 두 줄이 붙는다 |
-| `src/shared/ui/collapsible-bar.tsx` | `Collapsible` | `CollapsibleTrigger` | `CollapsibleTrigger` 에 모양이 없다. 접는 구역의 36px 머리글과 끝의 화살표를 한 곳에 둔다 |
 | `src/shared/ui/load-error.tsx` | `Alert` | `ActionAlert`, `RetryButton` | 조회 실패의 두 모양(구역, 화면 전체)을 한 곳에 둔다 |
 | `src/shared/ui/page-notice.tsx` | `Empty` | `Typography` | `Empty` 의 제목은 `p` 라 화면 제목으로 쓸 수 없다 |
 | `src/shared/ui/not-found-notice.tsx` | `Empty` | `PageNotice` | 404 의 그림과 `ERROR 404` 표식을 고정한다 |
