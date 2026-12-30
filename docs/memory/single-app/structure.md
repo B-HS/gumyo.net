@@ -57,7 +57,7 @@
 | `tests/<레이어>/<사이트 또는 공통 이름>/` | 테스트 |
 | `tests/scripts/` | `scripts/` 의 시험 |
 | `tests/app/<사이트>/` | 라우트와 메타데이터 시험 |
-| `tests/fixtures/`, `tests/support/` | 시험 자료와 도우미. 사이트 것은 그 아래의 `<사이트>/` |
+| `tests/fixtures/`, `tests/support/` | 시험 자료와 도우미. 사이트 것은 그 아래의 `<사이트>/`. `hub/limits.json` 은 b-hub 의 `contract/limits.json` 을 옮긴 것이고, 글자 수나 약관 날짜가 hub 와 어긋나면 시험이 실패한다. 값을 바꿀 때는 두 저장소의 파일을 함께 바꾼다 |
 | `docs/utils/visual-qa/` | 화면 점검 도구 |
 | `docs/utils/site-check/` | 띄운 서버의 사이트별 응답과 브라우저 오류 검사 |
 
