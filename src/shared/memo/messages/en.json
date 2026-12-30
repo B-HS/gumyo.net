@@ -1654,9 +1654,9 @@
             "chosen": "Chosen files",
             "source": {
                 "files": "Put many memos into one ZIP with their folders.",
-                "documents": "Each Word or PDF file becomes one memo. A PDF also comes along as a file.",
                 "notion": "From Notion, choose the ZIP of a \"Markdown & CSV\" export without unpacking it.",
-                "evernote": "From Evernote, export a notebook as an .enex file."
+                "evernote": "From Evernote, export a notebook as an .enex file.",
+                "documents": "Each Word or PDF file becomes one memo. A PDF also comes along as a file."
             },
             "reading": "Reading the files",
             "importing": "Importing memos",
@@ -3170,6 +3170,11 @@
             "copy": "Copy",
             "copied": "Copied.",
             "copyFailed": "Could not copy."
+        },
+        "header": {
+            "label": "App tools",
+            "inbox": "Notifications",
+            "inboxUnread": "Notifications, {count} unread"
         },
         "clipper": {
             "title": "Memo clipper",

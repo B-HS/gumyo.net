@@ -3,8 +3,6 @@
 import { useQuery } from '@tanstack/react-query'
 import {
     Archive,
-    Bell,
-    CalendarDays,
     FileText,
     Folder,
     FolderPlus,
@@ -14,12 +12,10 @@ import {
     LayoutTemplate,
     LibraryBig,
     ListTodo,
-    Paperclip,
     Pin,
     PinOff,
     Search,
     SlidersHorizontal,
-    Sparkles,
     Star,
     Table2,
     Trash2,
@@ -58,11 +54,10 @@ import { usePins } from '@features/memo/pins/use-pins'
 import { useRecentPages } from '@features/memo/memo-store/use-recent-pages'
 import { NavGroup } from '@features/memo/nav-group/nav-group'
 import { PageIcon } from '@features/memo/page-icon/page-icon'
-import { useUnreadCount } from '@features/memo/notification/use-unread-count'
 import { useSmartCounts } from '@features/memo/smart-folder/use-smart-counts'
 import { useStoredValue, writeStoredValue } from '@shared/hooks/use-stored-value'
 import { NAV_TAB_KEY } from '@shared/memo/constants/device-key'
-import { ASK_PATH, HOME_PATH, LIBRARY_PATH } from '@shared/memo/constants/site'
+import { HOME_PATH, LIBRARY_PATH } from '@shared/memo/constants/site'
 import { createListHref, createTagView, isSameView, type MemoListView, type MemoPagesView } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { ShortcutKbd } from '@shared/ui/shortcut-kbd'
@@ -75,14 +70,11 @@ type MemoNavProps = {
     /** The database that is open, or the one of the row that is open. */
     databaseId: string | null
     /** The screen without a list that is open. */
-    screen: 'start' | 'library' | 'asks' | null
+    screen: 'start' | 'library' | null
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
-const FILES_VIEW: MemoListView = { type: 'files', kind: null }
-const CALENDAR_VIEW: MemoListView = { type: 'calendar', day: null, event: null }
 const TASKS_VIEW: MemoListView = { type: 'tasks' }
-const INBOX_VIEW: MemoListView = { type: 'inbox' }
 const ALL_VIEW: MemoPagesView = { type: 'all' }
 const ARCHIVE_VIEW: MemoPagesView = { type: 'archive' }
 const PUBLICATIONS_VIEW: MemoPagesView = { type: 'publications' }
@@ -99,7 +91,6 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
     const { isCollapsed } = useAppSidebar()
     const { pages, sources } = useMemoState()
     const me = useMe()
-    const unreadCount = useUnreadCount()
     const { isOpen, toggle } = useOpenFolders()
     const { listFolderActions, listDatabaseActions, listSmartFolderActions, listTagActions } = usePageActions(onDialogOpen)
     const getName = usePageName()
@@ -324,14 +315,6 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
                 />
                 <SidebarNavLink href={HOME_PATH} label={t('home.title')} icon={<House />} isActive={screen === 'start'} linkComponent={MemoLink} />
                 <SidebarNavLink
-                    href={ASK_PATH}
-                    label={t('ask')}
-                    icon={<Sparkles />}
-                    trailing={<ShortcutKbd shortcutKey='J' />}
-                    isActive={screen === 'asks'}
-                    linkComponent={MemoLink}
-                />
-                <SidebarNavLink
                     href={createListHref(ALL_VIEW)}
                     label={t('allMemos')}
                     icon={<FileText />}
@@ -346,13 +329,6 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
                     isActive={screen === 'library'}
                     linkComponent={MemoLink}
                 />
-                <SidebarNavLink
-                    href={createListHref(CALENDAR_VIEW)}
-                    label={t('calendar')}
-                    icon={<CalendarDays />}
-                    isActive={view?.type === 'calendar'}
-                    linkComponent={MemoLink}
-                />
                 {hasTasks(pages, sources) ? (
                     <SidebarNavLink
                         href={createListHref(TASKS_VIEW)}
@@ -363,21 +339,6 @@ export const MemoNav: FC<MemoNavProps> = ({ view, databaseId, screen, onDialogOp
                         linkComponent={MemoLink}
                     />
                 ) : null}
-                <SidebarNavLink
-                    href={createListHref(INBOX_VIEW)}
-                    label={t('inbox')}
-                    icon={<Bell />}
-                    trailing={unreadCount === 0 ? undefined : unreadCount}
-                    isActive={isActive(INBOX_VIEW)}
-                    linkComponent={MemoLink}
-                />
-                <SidebarNavLink
-                    href={createListHref(FILES_VIEW)}
-                    label={t('files')}
-                    icon={<Paperclip />}
-                    isActive={view?.type === 'files'}
-                    linkComponent={MemoLink}
-                />
             </NavGroup>
             {isCollapsed ? (
                 renderAllPlaces()

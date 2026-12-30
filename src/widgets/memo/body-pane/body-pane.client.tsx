@@ -104,7 +104,8 @@ type BodyPaneProps = {
     /** `null` where there is no room for comments. */
     talk: PageTalk | null
     isAsking: boolean
-    onAskToggle: () => void
+    /** `null` where the button for questions is in the header of the app. */
+    onAskToggle: (() => void) | null
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
@@ -318,7 +319,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 <LockOpen aria-hidden='true' />
                             </BarIconButton>
                         ) : null}
-                        {isBeside || isLocked || !isOwn(page) ? null : (
+                        {onAskToggle === null || isBeside || isLocked || !isOwn(page) ? null : (
                             <BarIconButton isWide label={t('ask')} isActive={isAsking} shortcut={{ shortcutKey: 'J' }} onClick={onAskToggle}>
                                 <Sparkles aria-hidden='true' />
                             </BarIconButton>

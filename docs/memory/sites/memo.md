@@ -161,17 +161,9 @@
 
 ![휴대전화, 메모 안의 데이터베이스](../images/2026-12-29-memo-embedded-phone.jpg)
 
-![받은 알림](../images/2026-12-29-memo-inbox.jpg)
-
-![예정된 리마인더](../images/2026-12-29-memo-inbox-coming-dark.jpg)
-
-![알림의 메뉴](../images/2026-12-29-memo-inbox-menu.jpg)
-
 ![본문의 날짜와 리마인더](../images/2026-12-29-memo-reminder-body.jpg)
 
 ![데이터베이스의 날짜와 리마인더](../images/2026-12-29-memo-reminder-cell.jpg)
-
-![휴대전화의 받은 알림](../images/2026-12-29-memo-inbox-phone.jpg)
 
 ![저절로 행을 만드는 템플릿](../images/2026-12-29-memo-template-rules.jpg)
 
@@ -377,6 +369,22 @@
 
 ![휴대전화의 설정](../images/2026-12-30-memo-settings-phone.jpg)
 
+![앱의 헤더. 위에서부터 홈, 캘린더, 메모 옆에서 묻는 중, 읽지 않은 알림](../images/2026-12-30-memo-header.jpg)
+
+![사이드바](../images/2026-12-30-memo-header-sidebar.jpg)
+
+![알림 상자](../images/2026-12-30-memo-inbox-box.jpg)
+
+![어두운 화면의 알림 상자](../images/2026-12-30-memo-inbox-box-dark.jpg)
+
+![메모를 보면서 연 알림](../images/2026-12-30-memo-header-page.jpg)
+
+![메모 옆에서 묻기](../images/2026-12-30-memo-header-ask.jpg)
+
+![캘린더](../images/2026-12-30-memo-header-calendar.jpg)
+
+![휴대전화의 폴더 화면과 알림](../images/2026-12-30-memo-header-phone.jpg)
+
 ## 주소
 
 | 화면 | 주소 |
@@ -396,6 +404,7 @@
 | 첨부 모아 보기. `kind` 는 종류 하나다. 거기서 연 메모의 주소에는 `file=<첨부의 id>` 가 붙고 그 자리로 간다 | `/app/files?kind=<종류>` |
 | 빠른 메모. 다른 앱이 나눈 글, 주소, 제목을 받는다 | `/app/quick?text=&url=&title=` |
 | 설정. 부분은 `general`, `writing`, `calendar`, `notifications`, `lock`, `offline`, `ai`, `connect`, `transfer`, `webhooks`, `developer` 다. `#` 뒤의 이름은 그 설정으로 바로 간다 | `/app/settings`, `/app/settings/<부분>#setting-<이름>` |
+| 받은 알림. 처음 화면 위에 알림 상자가 열린다. 닫으면 `/app` 이 된다 | `/app/inbox` |
 | 웹훅 하나와 보낸 기록 | `/app/settings/webhooks/<id>` |
 | 질문하기 | `/app/ask`, `/app/ask/<id>` |
 | 편집 이력. 값이 비면 이력만, `now` 면 지금 문서, 시점의 id 면 그 시점이다 | `/app/p/<id>?in=<목록>&history=<시점>` |
@@ -806,7 +815,7 @@ AI 로 속성 채우기
 
 ## 질문하기
 
-`src/entities/memo/ask`, `src/features/memo/ask`, `src/widgets/memo/ask-pane` 에 있다. 사이드바, 본문 막대의 단추, `Cmd J` 로 연다. 메모를 보고 있으면 옆 칸에, 아니면 `/app/ask` 에 열린다.
+`src/entities/memo/ask`, `src/features/memo/ask`, `src/widgets/memo/ask-pane` 에 있다. 헤더의 단추와 `Cmd J` 로 연다. 내 메모를 보고 있으면 옆 칸에, 아니면 `/app/ask` 에 열린다. 잠긴 메모와 남의 메모에서도 `/app/ask` 다. 휴대전화에는 헤더가 없어서 본문 막대에도 단추가 있다.
 
 - 대화의 id 는 브라우저가 짓는다. hub 에 없는 id 의 주소는 아직 묻지 않은 새 대화다. 첫 질문을 보낼 때 hub 에 만든다. 같은 id 로 다시 만들어도 하나다.
 - 도는 답은 `createAskRuns` 가 화면 밖에서 갖고 있다. 다른 화면으로 가도 답이 이어지고, 끝나면 대화의 캐시에 붙는다. 멈추면 hub 에는 아무것도 남지 않고 질문은 입력 칸으로 돌아온다.
@@ -898,14 +907,15 @@ AI 로 속성 채우기
 
 ## 리마인더와 받은 알림
 
-`src/entities/memo/reminder`, `src/entities/memo/notification`, `src/features/memo/reminder`, `src/features/memo/notification`, `src/widgets/memo/inbox-pane` 에 있다.
+`src/entities/memo/reminder`, `src/entities/memo/notification`, `src/features/memo/reminder`, `src/features/memo/notification`, `src/widgets/memo/inbox-box`, `src/widgets/memo/memo-header` 에 있다.
 
 - 리마인더는 날짜에 딸려 있다. 데이터베이스의 날짜 값과 본문의 `dateMention` 이 같은 모양의 `reminder` 를 가진다. 예약을 만들고 때를 세는 일은 hub 가 한다. 화면은 시간을 재지 않는다.
 - 날짜를 고르는 창(`DatePickerForm`)에서 언제 울릴지와 반복을 고른다. 시각이 없는 날은 아침 9시가 기준이다. 다른 앱이 적은 값(`PT15M`, 2주마다, 알람)은 "직접 정한 때", "직접 정한 반복"으로 보이고 고르기 전에는 바뀌지 않는다. 날짜를 옮겨도 리마인더는 남는다.
 - 알람으로 울리기(`alert`)는 웹에서 할 수 없어 고르는 칸이 없다. 값은 지우지 않는다.
 - 본문에는 `/날짜` 로 오늘을 넣고 눌러서 바꾼다. 리마인더를 정하면 `reminderId` 를 함께 둔다. 블록이 바뀌어도 같은 예약으로 남기 위해서다.
 - 아침 9시는 설정 `timeZone` 으로 정해진다. 사용자가 고른 적이 없으면 리마인더를 처음 정할 때 브라우저의 시간대를 보낸다(`useReminderZone`).
-- 받은 알림(`/app/inbox`)은 hub 에만 있어 연결이 있어야 한다. 실시간 `notification` 이 오면 다시 받는다. 주기로 묻지 않는다. 사이드바의 수는 받은 알림의 첫 답에 함께 온다.
+- 받은 알림은 헤더의 종 아래에 상자로 열리고, 휴대전화에서는 아래에서 올라오는 창이다(`src/widgets/memo/inbox-box`). 보던 화면은 그대로 있다. 알림에서 연 메모는 제 폴더의 목록과 함께 열린다. 전의 링크에 있던 `in=inbox` 는 목록을 말하지 않은 것으로 읽는다.
+- 받은 알림은 hub 에만 있어 연결이 있어야 한다. 실시간 `notification` 이 오면 다시 받는다. 주기로 묻지 않는다. 종의 표시는 받은 알림의 첫 답에 함께 오는 수로 정한다.
 - 완료와 미루기는 `/schedules/{id}` 로 보낸다. 다른 기기의 알림도 사라진다. "예정"은 `/schedules` 의 답이다.
 - 앱이 모르는 종류의 알림도 "새 소식"으로 보인다.
 - 템플릿은 정한 때마다 저절로 행을 만들 수 있다(`TemplateRepeatDialog`). 행은 hub 가 만들고, 화면은 처음의 때와 반복만 보낸다. 어떤 템플릿이 그러는지는 `/schedules` 의 `kind` 가 `template` 인 것으로 안다.
@@ -919,7 +929,7 @@ AI 로 속성 채우기
 - 하루에 한 번 hub 에 아직 있다고 알린다(`keepPushAlive`). 열쇠가 바뀌었으면 그때 다시 구독한다. 서비스 워커는 주기로 하는 일이 없다.
 - 서비스 워커는 환경변수도 사용자의 언어도 모른다. 앱이 열릴 때 hub 의 주소와 화면의 말을 Cache Storage(`memo-push`)에 적어 둔다. 적은 것이 없어도 알림은 꼭 보인다. 푸시를 받고 아무것도 보이지 않으면 브라우저가 구독을 거둔다.
 - 리마인더의 알림에는 "완료"와 "10분 뒤에 다시"가 있고 앱을 열지 않고 hub 로 보낸다. 안 되면 알림을 다시 보인다. Safari 는 이 단추를 그리지 않는다.
-- 알림을 누르면 열려 있는 앱에 주소를 알리고, 없으면 새 창을 연다. 초대는 메모가 아직 보이지 않으므로 받은 알림을 연다.
+- 알림을 누르면 열려 있는 앱에 주소를 알리고, 없으면 새 창을 연다. 초대는 메모가 아직 보이지 않으므로 `/app/inbox` 로 알림 상자를 연다.
 - 다른 기기에서 읽은 것은 앱이 열려 있을 때 화면에서 걷는다(`closeShownNotifications`).
 - 로그아웃하면 구독을 거두고 적어 둔 것을 지운다. hub 는 다음에 보낼 때 없어진 것을 안다.
 - 알림에서 제목을 숨기는 것(`hidesTitles`)은 hub 의 설정이라 모든 기기에 적용된다.
@@ -1137,6 +1147,7 @@ AI 로 속성 채우기
 
 ## 화면
 
+- 맨 위의 헤더(`src/widgets/memo/memo-header`)에는 메모 하나가 아니라 앱 전체에서 쓰는 질문하기, 캘린더, 첨부, 알림이 늘 같은 차례로 있다. 사이드바에는 메모를 찾고 고르는 것만 둔다. 휴대전화에서는 헤더 대신 폴더 화면의 막대에 아이콘으로 있다.
 - 저장 상태는 아래 막대의 "마지막 수정" 자리에 나온다. 잘될 때는 나오지 않고, 끊겼거나 2초 넘게 걸릴 때만 나온다.
 
 - 칸은 사이드바 256px, 목록 320px, 본문이다. 1056px 보다 좁으면 사이드바를 접은 채로 시작하고(`AppShell` 의 `isTight`), 848px 보다 좁으면 목록과 본문 가운데 하나만, 768px 보다 좁으면 폴더, 목록, 본문 가운데 하나만 보인다.

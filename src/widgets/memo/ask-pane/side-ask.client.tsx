@@ -1,6 +1,6 @@
 'use client'
 
-import { Maximize2, Plus } from 'lucide-react'
+import { History, Maximize2, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import type { AskSource } from '@entities/memo/ask/ask.schema'
@@ -8,6 +8,7 @@ import { canEdit } from '@entities/memo/access/page-rights'
 import type { MemoPage } from '@entities/memo/page/page.schema'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { SidePane } from '@features/memo/side-pane/side-pane'
+import { ASK_PATH } from '@shared/memo/constants/site'
 import { createAskHref } from '@shared/memo/lib/memo-route'
 import { BarIconButton } from '@shared/ui/bar-icon-button'
 import { Conversation } from '@widgets/memo/ask-pane/conversation.client'
@@ -34,6 +35,9 @@ export const SideAsk: FC<SideAskProps> = ({ askId, page, onRenew, onClose, onSou
                 <>
                     <BarIconButton label={t('askNew')} onClick={onRenew}>
                         <Plus aria-hidden='true' />
+                    </BarIconButton>
+                    <BarIconButton label={t('asks')} href={ASK_PATH} linkComponent={MemoLink}>
+                        <History aria-hidden='true' />
                     </BarIconButton>
                     <BarIconButton label={t('askWide')} href={createAskHref(askId)} linkComponent={MemoLink}>
                         <Maximize2 aria-hidden='true' />

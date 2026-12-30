@@ -1654,9 +1654,9 @@
             "chosen": "選択したファイル",
             "source": {
                 "files": "複数のメモはフォルダーごと ZIP にまとめると一度に取り込めます。",
-                "documents": "WordとPDFはファイル1つがメモ1つになります。PDFは元のファイルも添付します。",
                 "notion": "Notion は「マークダウンと CSV」で書き出した ZIP を展開せずに選びます。",
-                "evernote": "Evernote はノートブックを .enex ファイルで書き出して選びます。"
+                "evernote": "Evernote はノートブックを .enex ファイルで書き出して選びます。",
+                "documents": "WordとPDFはファイル1つがメモ1つになります。PDFは元のファイルも添付します。"
             },
             "reading": "ファイルを読み込み中",
             "importing": "メモを取り込み中",
@@ -3170,6 +3170,11 @@
             "copy": "コピー",
             "copied": "コピーしました。",
             "copyFailed": "コピーできませんでした。"
+        },
+        "header": {
+            "label": "アプリのツール",
+            "inbox": "通知",
+            "inboxUnread": "通知、未読{count}件"
         },
         "clipper": {
             "title": "メモクリッパー",

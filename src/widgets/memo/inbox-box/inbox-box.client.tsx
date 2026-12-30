@@ -22,11 +22,11 @@ import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { Button } from '@sharpening/core/components/button'
+import { VirtualScroll } from '@sharpening/core/components/virtual-scroll'
 import { notificationsQueryOptions, schedulesQueryOptions } from '@entities/memo/notification/notification.query'
 import type { MemoNotification, MemoSchedule, NotificationKind, NotificationShelf } from '@entities/memo/notification/notification.schema'
 import { findRepeatChoice } from '@entities/memo/reminder/reminder-choices'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
-import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoCalendar } from '@features/memo/memo-store/use-memo-calendar'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
@@ -35,19 +35,25 @@ import { useNotificationCommands } from '@features/memo/notification/use-notific
 import { useNotificationText } from '@features/memo/notification/use-notification-text'
 import { getSnoozeEnd, SNOOZE_CHOICES } from '@features/memo/reminder/snooze-choices'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
-import { APP_PATH } from '@shared/memo/constants/site'
 import { createListHref, createPageHref, createSettingsHref, createThreadHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
+import { BarIconButton } from '@shared/ui/bar-icon-button'
+import { BottomBar } from '@shared/ui/bottom-bar'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { ConnectionStatus } from '@widgets/memo/list-pane/connection-status'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
-type InboxPaneProps = { selectedId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
+type InboxBoxProps = {
+    /** The memo that is open. */
+    selectedId: string | null
+    onDialogOpen: (dialog: MemoDialog) => void
+    /** Called when something in the box opens another screen. */
+    onClose: () => void
+}
 
 /** What is still to ring is no shelf of the hub. */
 type InboxTab = NotificationShelf | 'coming'
@@ -71,8 +77,8 @@ const KIND_ICONS: Readonly<Record<NotificationKind, LucideIcon>> = {
     automation: Zap,
 }
 
-/** What the user was told of and what is still to ring, in the place of the list. */
-export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
+/** What the user was told of and what is still to ring. It fills a column of a height that is given. */
+export const InboxBox: FC<InboxBoxProps> = ({ selectedId, onDialogOpen, onClose }) => {
     const [tab, setTab] = useState<InboxTab>('inbox')
 
     const t = useTranslations('memo')
@@ -108,7 +114,11 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
     const listRequestActions = ({ kind, pageId, data }: MemoNotification): ActionMenuItem[] => {
         const page = pageId === null ? undefined : pages.get(pageId)
         if (kind !== 'access_request' || data.isGranted === true || page === undefined) return []
-        return [{ key: 'request', label: t('share.requestShow'), onSelect: () => onDialogOpen({ type: 'share', page, tab: 'people' }) }]
+        const showRequest = () => {
+            onClose()
+            onDialogOpen({ type: 'share', page, tab: 'people' })
+        }
+        return [{ key: 'request', label: t('share.requestShow'), onSelect: showRequest }]
     }
 
     const listActions = (item: MemoNotification): ActionMenuItem[] => {
@@ -145,7 +155,7 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
     const getHref = ({ kind, pageId, data }: MemoNotification) => {
         if (kind === 'invite') return createListHref({ type: 'shared' })
         if (pageId === null || !pages.has(pageId)) return null
-        return data.threadId == null ? createPageHref(pageId, { type: 'inbox' }) : createThreadHref(pageId, { type: 'inbox' }, data.threadId)
+        return data.threadId == null ? createPageHref(pageId, null) : createThreadHref(pageId, null, data.threadId)
     }
 
     const renderNotification = (item: MemoNotification) => {
@@ -178,6 +188,7 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
                         aria-current={isSelected ? 'true' : undefined}
                         onClick={() => {
                             if (isUnread) void read([id])
+                            onClose()
                         }}
                         className={LINK_CLASS}>
                         {content}
@@ -198,8 +209,9 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
         return (
             <li key={id} className={cn(ROW_CLASS, pageId === selectedId ? 'bg-foreground/8' : 'bg-card')}>
                 <MemoLink
-                    href={createPageHref(pageId, { type: 'inbox' })}
+                    href={createPageHref(pageId, null)}
                     aria-current={pageId === selectedId ? 'true' : undefined}
+                    onClick={onClose}
                     className={LINK_CLASS}>
                     <Icon aria-hidden='true' className='size-4 shrink-0 text-muted-foreground' />
                     <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
@@ -234,55 +246,55 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
     }
 
     return (
-        <MemoPane
-            label={t('inbox')}
-            title={t('inbox')}
-            scrollKey={tab}
-            lead={
-                <div className='flex shrink-0 items-stretch md:hidden'>
-                    <PageBarBack variant='icon' href={APP_PATH} label={t('backToFolders')} linkComponent={MemoLink} />
+        <>
+            <SegmentedControl
+                aria-label={t('inboxTabs')}
+                variant='flush'
+                isFullWidth
+                options={TABS.map((value) => ({ value, label: t(`inboxTab.${value}`) }))}
+                value={tab}
+                onChange={setTab}
+                className='h-9 shrink-0 border-s-0 border-b border-border'
+            />
+            <VirtualScroll
+                key={tab}
+                className='isolate flex min-h-0 flex-1 flex-col'
+                viewportClassName='relative flex min-h-0 flex-1 flex-col focus-visible:-outline-offset-1'>
+                <div className='flex min-w-0 shrink-0 grow flex-col'>
+                    {renderContent()}
+                    {!isComing && hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-10 shrink-0' /> : null}
                 </div>
-            }
-            toolbar={
-                <SegmentedControl
-                    aria-label={t('inboxTabs')}
-                    variant='flush'
-                    isFullWidth
-                    options={TABS.map((value) => ({ value, label: t(`inboxTab.${value}`) }))}
-                    value={tab}
-                    onChange={setTab}
-                    className='h-9 shrink-0 border-s-0 border-b border-border'
-                />
-            }
-            status={
-                connection === 'online' ? (
-                    <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
-                        {t('inboxUnreadCount', { count: unreadCount })}
-                    </span>
-                ) : (
-                    <ConnectionStatus />
-                )
-            }
-            actions={
-                <>
-                    <BarButton
-                        line='start'
-                        label={t('notificationReadAll')}
-                        icon={<CheckCheck />}
-                        disabled={unreadCount === 0}
-                        onClick={() => void read()}
-                    />
-                    <BarButton
-                        line='start'
-                        label={t('notificationSettings')}
-                        icon={<Settings2 />}
-                        href={createSettingsHref('notifications')}
-                        linkComponent={MemoLink}
-                    />
-                </>
-            }>
-            {renderContent()}
-            {!isComing && hasNextPage ? <div ref={sentinelRef} aria-hidden='true' className='h-10 shrink-0' /> : null}
-        </MemoPane>
+            </VirtualScroll>
+            <BottomBar
+                status={
+                    connection === 'online' ? (
+                        <span className='truncate text-2xs leading-normal text-muted-foreground tabular-nums'>
+                            {t('inboxUnreadCount', { count: unreadCount })}
+                        </span>
+                    ) : (
+                        <ConnectionStatus />
+                    )
+                }
+                actions={
+                    <>
+                        <BarButton
+                            line='start'
+                            label={t('notificationReadAll')}
+                            icon={<CheckCheck />}
+                            disabled={unreadCount === 0}
+                            onClick={() => void read()}
+                        />
+                        <BarIconButton
+                            isWide
+                            label={t('notificationSettings')}
+                            href={createSettingsHref('notifications')}
+                            linkComponent={MemoLink}
+                            onClick={onClose}>
+                            <Settings2 aria-hidden='true' />
+                        </BarIconButton>
+                    </>
+                }
+            />
+        </>
     )
 }

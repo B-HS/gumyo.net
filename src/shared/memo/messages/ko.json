@@ -1654,9 +1654,9 @@
             "chosen": "고른 파일",
             "source": {
                 "files": "여러 메모는 폴더째 ZIP으로 묶어 한 번에 가져옵니다.",
-                "documents": "Word와 PDF는 파일 하나가 메모 하나가 됩니다. PDF는 원래 파일도 함께 붙입니다.",
                 "notion": "Notion은 \"Markdown 및 CSV\"로 내보낸 ZIP을 풀지 않고 고릅니다.",
-                "evernote": "Evernote는 노트북을 .enex 파일로 내보내 고릅니다."
+                "evernote": "Evernote는 노트북을 .enex 파일로 내보내 고릅니다.",
+                "documents": "Word와 PDF는 파일 하나가 메모 하나가 됩니다. PDF는 원래 파일도 함께 붙입니다."
             },
             "reading": "파일을 읽는 중",
             "importing": "메모를 가져오는 중",
@@ -3170,6 +3170,11 @@
             "copy": "복사",
             "copied": "복사했습니다.",
             "copyFailed": "복사하지 못했습니다."
+        },
+        "header": {
+            "label": "앱의 도구",
+            "inbox": "알림",
+            "inboxUnread": "알림, 읽지 않음 {count}개"
         },
         "clipper": {
             "title": "메모 클리퍼",

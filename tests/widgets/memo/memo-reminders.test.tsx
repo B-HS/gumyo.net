@@ -93,7 +93,9 @@ afterEach(() => {
     Reflect.deleteProperty(globalThis, 'indexedDB')
 })
 
-const pane = () => screen.getByRole('region', { name: '받은 알림' })
+const pane = () => screen.getByRole('dialog', { name: '받은 알림' })
+const findBell = (name = '알림, 읽지 않음 2개') => screen.findByRole('button', { name }, PATIENCE)
+const isBoxGone = () => screen.queryByRole('dialog', { name: '받은 알림' }) === null
 const findRow = async (name: string) => {
     const row = (await within(pane()).findByText(name)).closest('li')
     if (row === null) throw new Error(`no row: ${name}`)
@@ -111,12 +113,49 @@ describe('받은 알림', () => {
         expect(within(await findRow('여행 준비')).getByText('김서연님의 댓글: 표를 샀어요')).toBeDefined()
         expect(within(await findRow('옛 메모')).getByText('새 소식이 있습니다')).toBeDefined()
         expect(within(pane()).getByText('읽지 않음 2개')).toBeDefined()
-        expect(screen.getAllByRole('link', { name: /^받은 알림/ })[0]?.textContent).toContain('2')
 
         await press(await within(await findRow('여행 준비')).findByRole('link'))
-        expect(window.location.pathname + window.location.search).toBe('/app/p/trip?in=inbox')
-        await waitFor(() => expect(within(pane()).getByText('읽지 않음 1개')).toBeDefined())
+        expect(window.location.pathname + window.location.search).toBe('/app/p/trip')
+        await waitFor(() => expect(isBoxGone()).toBe(true))
+        expect(await findBell('알림, 읽지 않음 1개')).toBeDefined()
         expect(hub.notifications.getItems().find(({ id }) => id === 2)?.readAt).not.toBeNull()
+    })
+
+    test('메모를 보면서 종으로 열고, 닫으면 보던 메모가 그대로 있다', async () => {
+        await start('/app/p/trip')
+        await press(await findBell())
+        expect(await findRow('주간 회의')).toBeDefined()
+        await act(async () => fireEvent.keyDown(pane(), { key: 'Escape' }))
+        await waitFor(() => expect(isBoxGone()).toBe(true))
+        expect(window.location.pathname).toBe('/app/p/trip')
+    })
+
+    test('모두 읽으면 종의 표시가 사라진다', async () => {
+        await start('/app/all')
+        const bell = await findBell()
+        expect(bell.querySelector('[data-slot=unread-mark]') === null).toBe(false)
+        await press(bell)
+        await press(within(pane()).getByRole('button', { name: '모두 읽음' }))
+        const readBell = await screen.findByRole('button', { name: '알림', hidden: true })
+        expect(readBell.querySelector('[data-slot=unread-mark]') === null).toBe(true)
+    })
+
+    test('받은 알림의 주소로 오면 상자를 열고, 닫으면 처음 화면의 주소가 된다', async () => {
+        await start('/app/inbox')
+        await findRow('주간 회의')
+        await act(async () => fireEvent.keyDown(pane(), { key: 'Escape' }))
+        await waitFor(() => expect(isBoxGone()).toBe(true))
+        expect(window.location.pathname).toBe('/app')
+    })
+
+    test('휴대전화에서는 폴더 화면의 종이 아래에서 올라오는 창을 연다', async () => {
+        window.innerWidth = 390
+        await start('/app')
+        await press(await findBell())
+        expect(pane().getAttribute('data-slot')).toBe('drawer-content')
+        await press(await within(await findRow('여행 준비')).findByRole('link'))
+        expect(window.location.pathname).toBe('/app/p/trip')
+        await waitFor(() => expect(isBoxGone()).toBe(true))
     })
 
     test('치우고 되돌린다', async () => {
