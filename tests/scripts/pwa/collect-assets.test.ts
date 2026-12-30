@@ -23,7 +23,7 @@ beforeEach(async () => {
 afterEach(() => rm(place.nextDir, { recursive: true }))
 
 test('너무 큰 파일과 그 파일만 쓰는 것을 빼고, 글꼴은 새 형식만 남긴다', async () => {
-    const files = await collectAssets({ ...place, sources: ['"static/chunks/page.js"'], text: 'a', leftOutMark: 'a very large file' })
+    const files = await collectAssets({ ...place, sources: ['"static/chunks/page.js"'], text: 'a', leftOutMarks: ['a very large file'] })
     expect(files).toEqual(['static/chunks/editor.js', 'static/chunks/math.css', 'static/chunks/page.js', 'static/media/m.woff2'])
 })
 

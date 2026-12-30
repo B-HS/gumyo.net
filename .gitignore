@@ -19,5 +19,6 @@ next-env.d.ts
 /public/sites/scan-cropper/sw-assets.json
 /public/sites/memo/sw.js
 /public/sites/memo/sw-assets.json
+/public/sites/memo/pdf/
 .env*
 !.env.example
