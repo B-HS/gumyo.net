@@ -686,7 +686,9 @@ describe('머리글', () => {
     test('storage 의 CSP 는 hub 와 업로드 서버의 출처를 허용한다', () => {
         const policy = send('storage.gumyo.net', '/').headers.get('content-security-policy')
 
-        expect(policy).toContain("connect-src 'self' https://hub.example.test https://upload.example.test https://blogimg.gumyo.net")
+        expect(policy).toContain(
+            "connect-src 'self' https://hub.example.test https://upload.example.test https://files.gumyo.net https://blogimg.gumyo.net",
+        )
         expect(policy).toContain("frame-ancestors 'none'")
     })
 
