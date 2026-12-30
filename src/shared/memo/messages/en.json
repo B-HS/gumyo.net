@@ -1815,9 +1815,11 @@
             "onProperty": "One property",
             "textGone": "The text is gone.",
             "suggest": "Suggest",
-            "suggestEdit": "Suggest a change",
-            "suggestDelete": "Suggest to delete",
+            "suggestEdit": "Edit",
+            "suggestInsert": "Add below",
+            "suggestDelete": "Delete",
             "suggestPlaceholder": "Write what it should say.",
+            "insertPlaceholder": "Write what should stand below this.",
             "reasonPlaceholder": "You can say why.",
             "suggested": {
                 "edit": "Suggests this change.",
@@ -1846,7 +1848,14 @@
             "stale": "The text has changed since, so this was not applied.",
             "isFull": "There are too many comments.",
             "failed": "That did not work. Try again in a while.",
-            "save": "Save"
+            "save": "Save",
+            "files": "Attachments",
+            "fileAdd": "Attach a file",
+            "fileRemove": "Remove {name}",
+            "fileSave": "Download {name}",
+            "fileGone": "Deleted",
+            "onPropertyOf": "Comment on {name}",
+            "propertyCount": "{name}: {count, plural, one {# comment} other {# comments}}"
         },
         "presence": {
             "here": "Here now: {names}",

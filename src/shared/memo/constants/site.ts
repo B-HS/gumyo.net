@@ -7,6 +7,8 @@ export const WEBHOOKS_PATH = '/app/settings/webhooks'
 /** The token of the invite stands behind the `#`. */
 export const INVITE_PATH = '/app/invite'
 /** Stands before the id of somebody who is mentioned. Nothing opens there. */
+/** Where the markdown of memos and comments points for a file. */
+export const FILE_PATH = '/app/f/'
 export const USER_PATH = '/app/u/'
 /** A button in a text. Nothing opens there. */
 export const BUTTON_PATH = '/app/b/'

@@ -17,13 +17,14 @@ export const commentApi = {
     list: (pageId: string, state: ThreadState, cursor: string, signal?: AbortSignal) =>
         clientFetch(createPageUrl(pageId, { state, cursor: cursor || undefined }), createApiDataSchema(memoThreadListSchema), { signal }),
     read: (threadId: string, signal?: AbortSignal) => clientFetch(createThreadUrl(threadId), threadSchema, { signal }),
-    start: (pageId: string, { id, place: { blockId, anchor }, text, suggestion }: NewThread) =>
+    start: (pageId: string, { id, place: { blockId, anchor, propertyId }, text, suggestion }: NewThread) =>
         clientFetch(createPageUrl(pageId), threadSchema, {
             method: 'POST',
             body: {
                 id,
                 blockId: blockId ?? undefined,
                 anchor: anchor ?? undefined,
+                propertyId,
                 suggestion: suggestion ?? undefined,
                 comment: text === '' ? undefined : { text },
             },

@@ -9,6 +9,8 @@ import type { MemoProperty, MemoSource } from '@entities/memo/database/database.
 import { getPageLayout, listPageProperties } from '@entities/memo/database/page-layout'
 import { readRowValue } from '@entities/memo/database/row-value'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import type { PropertyTalk } from '@features/memo/comment/property-talk.type'
+import { PropertyTalkButton } from '@features/memo/comment/property-talk-button'
 import { PropertyIcon } from '@features/memo/database/property-icon'
 import { RowPropertyValue } from '@features/memo/database/row-property-value'
 import { useSeenRow } from '@features/memo/database/use-seen-source'
@@ -21,6 +23,8 @@ type RowPropertiesProps = {
     isLocked: boolean
     onPropertyOpen: (property: MemoProperty | null) => void
     onLayoutOpen: () => void
+    /** `null` where nobody can say anything. */
+    talk: PropertyTalk | null
     className?: string
 }
 
@@ -32,6 +36,7 @@ export const RowProperties: FC<RowPropertiesProps> = ({
     isLocked,
     onPropertyOpen,
     onLayoutOpen,
+    talk,
     className,
 }) => {
     const [showsAll, setShowsAll] = useState(false)
@@ -52,7 +57,7 @@ export const RowProperties: FC<RowPropertiesProps> = ({
         <section aria-label={t('database.properties')} data-slot='row-properties' className={cn('flex flex-col border-y border-border', className)}>
             <dl className='flex flex-col'>
                 {shown.map((property) => (
-                    <div key={property.id} className='flex min-w-0 border-b border-border last:border-b-0'>
+                    <div key={property.id} className='group/property flex min-w-0 border-b border-border last:border-b-0'>
                         <dt className='flex w-32 shrink-0 border-e border-border md:w-40'>
                             <button
                                 type='button'
@@ -74,6 +79,7 @@ export const RowProperties: FC<RowPropertiesProps> = ({
                                 isEditable={isEditable}
                                 isLocked={isLocked}
                             />
+                            {talk === null ? null : <PropertyTalkButton property={property} talk={talk} />}
                         </dd>
                     </div>
                 ))}
