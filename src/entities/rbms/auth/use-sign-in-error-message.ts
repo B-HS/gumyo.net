@@ -1,28 +1,14 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { AuthFailure } from '@entities/auth/auth-error'
+import { getSignInReasonMessage } from '@entities/auth/sign-in-reason'
 import { isApiError } from '@shared/api/api-error'
 import { getRetryWait } from '@shared/api/retry-wait'
 import { HTTP_STATUS } from '@shared/constants/http-status'
 import { useApiErrorMessage } from '@shared/rbms/hooks/use-api-error-message'
 
 const TOO_MANY_WRONG_PASSWORDS = 'account_attempts'
-
-const KEY_BY_RETURNED_CODE = new Map(
-    Object.entries({
-        BANNED_USER: 'signInBanned',
-        cookies_blocked: 'cookiesBlocked',
-        state_mismatch: 'cookiesBlocked',
-        access_denied: 'socialCancelled',
-        account_not_linked: 'socialNotLinked',
-        unable_to_link_account: 'socialNotLinked',
-        account_already_linked_to_different_user: 'socialNotLinked',
-        email_does_not_match: 'socialNotLinked',
-        email_not_found: 'socialEmailMissing',
-        email_not_verified: 'socialEmailMissing',
-    } as const),
-)
 
 /**
  * Returns the functions that word why somebody could not sign in, in the language on screen.
@@ -32,6 +18,7 @@ const KEY_BY_RETURNED_CODE = new Map(
  */
 export const useSignInErrorMessage = () => {
     const t = useTranslations('pages.auth')
+    const locale = useLocale()
     const getApiErrorMessage = useApiErrorMessage()
 
     const getRequestMessage = (error: unknown) => {
@@ -48,7 +35,7 @@ export const useSignInErrorMessage = () => {
 
     const getStartMessage = (failure: AuthFailure) => t(failure.kind === 'network' ? 'networkError' : 'socialUnavailable')
 
-    const getReturnedMessage = (code: string) => t(KEY_BY_RETURNED_CODE.get(code) ?? 'socialFailed')
+    const getReturnedMessage = (code: string) => getSignInReasonMessage(code, locale)
 
     return { getRequestMessage, getSignInMessage, getStartMessage, getReturnedMessage }
 }

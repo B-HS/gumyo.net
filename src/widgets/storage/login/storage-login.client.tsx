@@ -1,12 +1,11 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import type { FC } from 'react'
-import { getDriveErrorMessage } from '@entities/drive/drive.error'
 import { LOGIN_PROVIDERS } from '@shared/storage/constants/site'
 import { SocialLoginPanel, type SocialLoginPanelProps } from '@widgets/login/social-login-panel'
 
-export type StorageLoginProps = Pick<SocialLoginPanelProps, 'user' | 'nextPath' | 'backPath' | 'failedProvider'> & { hasFailed: boolean }
+export type StorageLoginProps = Pick<SocialLoginPanelProps, 'user' | 'nextPath' | 'backPath' | 'failedProvider' | 'errorMessage'>
 
 const FEATURE_KEYS = [
     { title: 'featureUnlimitedTitle', description: 'featureUnlimitedDesc' },
@@ -17,33 +16,18 @@ const FEATURE_KEYS = [
     { title: 'featureMobileTitle', description: 'featureMobileDesc' },
 ] as const
 
-export const StorageLogin: FC<StorageLoginProps> = ({ hasFailed, failedProvider, ...props }) => {
+export const StorageLogin: FC<StorageLoginProps> = ({ errorMessage, failedProvider, ...props }) => {
     const t = useTranslations()
+    const locale = useLocale()
 
     return (
         <SocialLoginPanel
             {...props}
+            locale={locale}
             providers={LOGIN_PROVIDERS}
-            errorMessage={hasFailed ? t('tryAgainLater') : null}
-            failedProvider={hasFailed ? failedProvider : null}
-            getRefusalMessage={(refusal) => getDriveErrorMessage(refusal, (key, wait) => t(key, wait))}
-            labels={{
-                eyebrow: 'AUTH',
-                accountLabel: t('loginAccountType'),
-                title: t('login'),
-                description: t('loginSubtitle'),
-                providers: { github: t('continueWithGithub'), google: t('continueWithGoogle') },
-                pending: t('signInPending'),
-                signInFailed: t('signInFailed'),
-                networkFailed: t('errorNetwork'),
-                tryAgainLater: t('tryAgainLater'),
-                retry: t('retry'),
-                signedIn: t.raw('signedInAs'),
-                back: t('goBack'),
-                signOut: t('logout'),
-                signingOut: t('signingOut'),
-                signOutFailed: t('signOutFailed'),
-            }}
+            errorMessage={errorMessage}
+            failedProvider={errorMessage === null ? null : failedProvider}
+            description={t('loginSubtitle')}
             featureTitle={t('featuresSectionTitle')}
             features={FEATURE_KEYS.map(({ title, description }) => ({ title: t(title), description: t(description) }))}
         />

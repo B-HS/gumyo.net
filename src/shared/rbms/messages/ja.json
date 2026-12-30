@@ -1302,11 +1302,6 @@
             "signedOutMeanwhile": "ログインが切れました。もう一度ログインしてください。",
             "tooManyAttempts": "このアカウントに誤ったパスワードが何度も入力されました。{unit, select, second {{count}秒後に} minute {{count}分後に} hour {{count}時間後に} other {しばらくしてから}}もう一度お試しください。",
             "networkError": "サーバーに接続できませんでした。ネットワーク接続を確認してください。",
-            "cookiesBlocked": "ブラウザがCookieをブロックしたか、ログインに時間がかかりすぎました。Cookieを許可してからもう一度お試しください。",
-            "socialCancelled": "GitHub・Googleログインをキャンセルしました。",
-            "socialNotLinked": "別の方法(GitHubまたはGoogle)ですでに使われているメールアドレスです。最初に使った方法でログインしてください。",
-            "socialEmailMissing": "GitHubまたはGoogleから確認済みのメールアドレスを取得できませんでした。メールアドレスの提供に同意しているか確認してください。",
-            "socialFailed": "GitHub・Googleログインを完了できませんでした。しばらくしてからもう一度お試しください。",
             "socialUnavailable": "現在、GitHub・Googleログインを開始できません。しばらくしてからもう一度お試しください。"
         },
         "state": {

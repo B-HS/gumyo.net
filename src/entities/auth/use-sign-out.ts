@@ -4,6 +4,7 @@ import { type QueryKey, useMutation, useQueryClient } from '@tanstack/react-quer
 import type { authClient } from '@entities/auth/auth-client'
 import { sessionQueryOptions } from '@entities/auth/session.query'
 import { ApiError } from '@shared/api/api-error'
+import { requestLeave } from '@shared/ui/request-leave'
 
 type SignOutOptions = {
     client: Pick<typeof authClient, 'signOut'>
@@ -14,12 +15,13 @@ type SignOutOptions = {
 
 /**
  * Signs out, then forgets the session and every query under `viewerQueryKeys` before calling `onSignedOut`.
+ * While the screen has unsaved input, its `UnsavedChangesGuard` asks first.
  * When the request is rejected or cannot be sent, the cache stays as it is and only `onError` is called.
  */
 export const useSignOut = ({ client, viewerQueryKeys, onSignedOut, onError }: SignOutOptions) => {
     const queryClient = useQueryClient()
 
-    const { isPending, mutate } = useMutation({
+    const { isPending, mutateAsync } = useMutation({
         networkMode: 'always',
         mutationFn: async () => {
             const { error } = await client.signOut()
@@ -35,5 +37,13 @@ export const useSignOut = ({ client, viewerQueryKeys, onSignedOut, onError }: Si
         onError: () => onError(),
     })
 
-    return { isPending, signOut: () => mutate() }
+    const leave = async () => {
+        try {
+            await mutateAsync()
+        } catch {
+            return
+        }
+    }
+
+    return { isPending, signOut: () => requestLeave(leave) }
 }

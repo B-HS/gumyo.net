@@ -2,7 +2,7 @@ import { dehydrate, HydrationBoundary } from '@tanstack/react-query'
 import { redirect } from 'next/navigation'
 import { type FC, Suspense } from 'react'
 import { requireHubUser } from '@entities/auth/require-viewer.server'
-import { getHubSession } from '@entities/auth/session.server'
+import { readHubSession } from '@entities/auth/session.server'
 import { calendarEventsQueryOptions, calendarGroupsQueryOptions } from '@entities/hub-calendar/hub-calendar.query'
 import { ViewerChangeReload } from '@features/auth/viewer-change-reload'
 import { CalendarLoading } from '@features/calendar/calendar-loading/calendar-loading'
@@ -54,7 +54,7 @@ const CalendarContent: FC<{ today: string; userId: string }> = async ({ today, u
 
 const CalendarPage: FC = async () => {
     const { id: userId } = await requireHubUser({ nextPath: CALENDAR_PATH })
-    const session = await getHubSession()
+    const session = await readHubSession()
     const today = getTodayDateOnly(session?.timezone ?? KST_TIME_ZONE)
 
     return (

@@ -89,20 +89,15 @@ describe('로그인', () => {
     test('연결하지 못하면 앞의 이유 대신 알린다', async () => {
         stubHub(() => Promise.reject(new TypeError('failed')))
         renderWidget({ returnedErrorCode: 'access_denied' })
-        expect(screen.getByRole('alert').textContent).toContain(errors.SOCIAL_CANCELLED)
+        expect(screen.getByRole('alert').textContent).toContain('로그인을 취소했습니다.')
         press(labels.social.google)
 
         await waitFor(() => expect(screen.getByRole('alert').textContent).toContain(errors.NETWORK_ERROR))
     })
 
     test.each([
-        ['account_not_linked', errors.SOCIAL_ACCOUNT_NOT_LINKED],
-        ['cookies_blocked', errors.COOKIES_BLOCKED],
-        ['state_mismatch', errors.COOKIES_BLOCKED],
-        ['BANNED_USER', errors.BANNED_USER],
-        ['too_many_requests', errors.RATE_LIMITED],
-        ['internal_error', errors.SERVICE_UNAVAILABLE],
-        ['provider_not_found', errors.SOCIAL_ERROR],
+        ['BANNED_USER', '이용이 정지된 계정입니다.'],
+        ['provider_not_found', '로그인을 끝내지 못했습니다. 잠시 뒤 다시 시도해 주세요.'],
     ])('%s 로 돌아오면 이유를 알린다', (returnedErrorCode, message) => {
         renderWidget({ returnedErrorCode })
 

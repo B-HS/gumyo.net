@@ -2,13 +2,13 @@ import 'server-only'
 import { redirect } from 'next/navigation'
 import type { FC } from 'react'
 import { getHubSession } from '@entities/auth/session.server'
+import { getSignInReasonMessage } from '@entities/auth/sign-in-reason'
 import { CONSOLE_SECTIONS, type ConsoleSection, POLICY_PATH } from '@shared/gumyo/constants/site'
 import { hasPermission } from '@shared/gumyo/lib/console-permission'
 import { NEXT_PATH_PARAM, resolveNextPath } from '@shared/lib/login-path'
 import { readFirstParam } from '@shared/lib/search-params'
 import { SiteMain } from '@shared/ui/site-main'
-import { getLoginErrorMessage } from '@widgets/gumyo/login/login-error.constant'
-import { LOGIN_LABELS, NO_PERMISSION_HINT, SECTION_LOGIN_LABELS } from '@widgets/gumyo/login/login-label.constant'
+import { NO_PERMISSION_HINT, SECTION_LOGIN_LABELS } from '@widgets/gumyo/login/login-label.constant'
 import { POLICY_BAR_TITLE } from '@widgets/gumyo/policy/policy.constant'
 import { LOGIN_PROVIDER_PARAM } from '@widgets/login/login-provider-param.constant'
 import { SocialLoginPanel } from '@widgets/login/social-login-panel'
@@ -26,9 +26,9 @@ export const ConsoleLogin: FC<ConsoleLoginProps> = async ({ section, searchParam
     const isAllowed = session !== null && (section === 'manage' || hasPermission(session.permissions, 'dashboard:read'))
     if (isAllowed && !errorCode) redirect(nextPath)
 
-    const { home, featureTitle, features, ...sectionLabels } = SECTION_LOGIN_LABELS[section]
+    const { home, ...sectionLabels } = SECTION_LOGIN_LABELS[section]
     const signedInBack = isAllowed
-        ? { path: nextPath, label: home, hint: LOGIN_LABELS.signedInHint }
+        ? { path: nextPath, label: home, hint: undefined }
         : { path: CONSOLE_SECTIONS.manage.rootPath, label: SECTION_LOGIN_LABELS.manage.home, hint: NO_PERMISSION_HINT }
     const back = session ? signedInBack : { path: POLICY_PATH, label: POLICY_BAR_TITLE, hint: undefined }
 
@@ -36,15 +36,16 @@ export const ConsoleLogin: FC<ConsoleLoginProps> = async ({ section, searchParam
         <div className='flex min-h-dvh flex-col'>
             <SiteMain>
                 <SocialLoginPanel
+                    locale='ko'
                     user={session ? { name: session.user.email } : null}
                     nextPath={nextPath}
                     backPath={back.path}
                     providers={LOGIN_PROVIDERS}
-                    errorMessage={errorCode ? getLoginErrorMessage(errorCode) : null}
+                    errorMessage={getSignInReasonMessage(query.error, 'ko')}
                     failedProvider={LOGIN_PROVIDERS.find((provider) => provider === query[LOGIN_PROVIDER_PARAM])}
-                    labels={{ ...LOGIN_LABELS, ...sectionLabels, back: back.label, signedInHint: back.hint }}
-                    featureTitle={featureTitle}
-                    features={features}
+                    backLabel={back.label}
+                    signedInHint={back.hint}
+                    {...sectionLabels}
                 />
             </SiteMain>
         </div>

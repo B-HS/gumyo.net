@@ -1302,11 +1302,6 @@
             "signedOutMeanwhile": "You are no longer signed in. Please sign in again.",
             "tooManyAttempts": "There were too many wrong passwords for this account. Please try again {unit, select, second {in {count, plural, one {# second} other {# seconds}}} minute {in {count, plural, one {# minute} other {# minutes}}} hour {in {count, plural, one {# hour} other {# hours}}} other {in a moment}}.",
             "networkError": "Could not reach the server. Check your network connection.",
-            "cookiesBlocked": "Your browser blocked cookies, or signing in took too long. Allow cookies and try again.",
-            "socialCancelled": "You cancelled signing in with GitHub or Google.",
-            "socialNotLinked": "This email is already in use through another method (GitHub or Google). Sign in the way you did the first time.",
-            "socialEmailMissing": "Could not get a verified email from GitHub or Google. Check that you agreed to share your email.",
-            "socialFailed": "Could not finish signing in with GitHub or Google. Please try again in a moment.",
             "socialUnavailable": "Signing in with GitHub or Google is not available right now. Please try again in a moment."
         },
         "state": {

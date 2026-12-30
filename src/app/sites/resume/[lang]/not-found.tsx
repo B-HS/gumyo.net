@@ -1,11 +1,9 @@
-import { House } from 'lucide-react'
-import Link from 'next/link'
 import { lang as getRootLang } from 'next/root-params'
-import { Button } from '@sharpening/core/components/button'
 import { SITES } from '@shared/constants/site'
 import { NO_INDEX_ROBOTS } from '@shared/lib/seo/create-page-metadata'
 import { FIXED_SIZE_CLASS } from '@shared/resume/constants/floating-class'
 import { isResumeLang } from '@shared/resume/constants/site'
+import { HomeButton } from '@shared/ui/home-button'
 import { NotFoundNotice } from '@shared/ui/not-found-notice'
 
 const NOT_FOUND_TEXT = {
@@ -28,12 +26,7 @@ const NotFoundPage = async () => {
     return (
         <main className={`flex min-h-dvh flex-col ${FIXED_SIZE_CLASS}`}>
             <NotFoundNotice title={title} className='bg-card'>
-                <Button asChild>
-                    <Link href={`/${lang}`}>
-                        <House aria-hidden='true' />
-                        {goHome}
-                    </Link>
-                </Button>
+                <HomeButton href={`/${lang}`} label={goHome} />
             </NotFoundNotice>
         </main>
     )

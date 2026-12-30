@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { onlineManager, QueryClient, type QueryKey } from '@tanstack/react-query'
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
+import * as navigation from 'next/navigation'
 import { QUERY_KEY } from '@shared/query/query-key'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
@@ -14,10 +15,13 @@ const respond = (path: string) => (path === '/api/auth/sign-out' ? respondToSign
 
 const client = createTestAuthClient(respond)
 
+mock.module('next/navigation', () => ({ ...navigation, useRouter: () => ({ push: mock() }) }))
 mock.module('@entities/auth/auth-client', () => ({ authClient: client }))
 
 const { sessionQueryOptions, useViewer } = await import('@entities/auth/session.query')
 const { useSignOut } = await import('@entities/auth/use-sign-out')
+
+const { UnsavedChangesGuard } = await import('@shared/ui/unsaved-changes-guard')
 
 const [onSignedOut, onError] = [mock(), mock()]
 
@@ -169,5 +173,40 @@ describe('로그아웃 실패', () => {
         act(() => result.current.signOut())
 
         await expectUntouched(queryClient)
+    })
+})
+
+describe('저장하지 않은 입력이 있는 화면', () => {
+    const LABELS = { title: '저장하지 않은 변경', description: '이 화면을 떠나면 사라집니다.', confirm: '나가기', cancel: '계속 편집' }
+    const isUnloadAsked = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }))
+
+    test('먼저 묻고, 나가기로 하면 끝날 때까지 브라우저가 다시 묻지 않는다', async () => {
+        const answer = Promise.withResolvers<Response>()
+        respondToSignOut.mockImplementation(() => answer.promise)
+        const { result } = renderSignOut(createSignedInClient())
+        render(<UnsavedChangesGuard isDirty labels={LABELS} />)
+
+        act(() => result.current.signOut())
+        expect(respondToSignOut).not.toHaveBeenCalled()
+        expect(isUnloadAsked()).toBe(true)
+
+        await act(async () => fireEvent.click(screen.getByRole('button', { name: LABELS.confirm })))
+        expect(respondToSignOut).toHaveBeenCalledTimes(1)
+        expect(isUnloadAsked()).toBe(false)
+
+        onSignedOut.mockImplementation(() => expect(isUnloadAsked()).toBe(false))
+        await act(async () => answer.resolve(Response.json({ success: true })))
+        await waitFor(() => expect(onSignedOut).toHaveBeenCalledTimes(1))
+    })
+
+    test('머물기로 하면 로그아웃하지 않는다', async () => {
+        const { result } = renderSignOut(createSignedInClient())
+        render(<UnsavedChangesGuard isDirty labels={LABELS} />)
+
+        act(() => result.current.signOut())
+        await act(async () => fireEvent.click(screen.getByRole('button', { name: LABELS.cancel })))
+
+        expect(respondToSignOut).not.toHaveBeenCalled()
+        expect(isUnloadAsked()).toBe(true)
     })
 })

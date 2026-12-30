@@ -15,6 +15,7 @@ import { ADMIN_AI_PATH, ADMIN_BUILDS_PATH, LOGIN_PATH } from '@shared/rbms/const
 import { useSingleFlight } from '@shared/rbms/hooks/use-single-flight'
 import { BarButton } from '@shared/ui/bar-button'
 import { FactList } from '@shared/ui/fact-list'
+import { requestLeave } from '@shared/ui/request-leave'
 import { Section } from '@shared/ui/section'
 
 type ProfilePanelProps = { user: SessionUser }
@@ -44,7 +45,7 @@ export const ProfilePanel: FC<ProfilePanelProps> = ({ user }) => {
                             <BarButton label={t('aiLimits')} href={ADMIN_AI_PATH} linkComponent={Link} />
                         </>
                     )}
-                    <BarButton label={t('signOut')} isBusy={isSigningOut} onClick={() => runSignOut(signOut)} />
+                    <BarButton label={t('signOut')} isBusy={isSigningOut} onClick={() => requestLeave(() => runSignOut(signOut))} />
                 </>
             }
             foot={<SectionFootnote>{t('footnote')}</SectionFootnote>}>
