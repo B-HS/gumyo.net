@@ -1,7 +1,8 @@
 import { type AccountCredentials, ConnectionSchema, type NewPassword } from '@entities/iidx-rank/account/account.dto'
 import { createApiDataSchema } from '@shared/api/api-envelope'
 import { clientFetch } from '@shared/api/client-fetch'
-import { HUB_VIEWER_HEADER, VIEWER_ID_HEADER } from '@shared/iidx-rank/constants/viewer'
+import { HUB_VIEWER_HEADER } from '@shared/constants/hub-viewer'
+import { VIEWER_ID_HEADER } from '@shared/iidx-rank/constants/viewer'
 
 const ACCOUNT_ENDPOINT = '/api/account'
 const LINK_ENDPOINT = `${ACCOUNT_ENDPOINT}/link`

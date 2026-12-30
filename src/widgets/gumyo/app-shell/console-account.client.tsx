@@ -12,12 +12,11 @@ import { AccountMenu } from '@features/account-menu/account-menu'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
 import { UserRoleBadges } from '@features/gumyo/user-role/user-role-badges'
 import { CONSOLE_SECTIONS, type ConsoleSection, POLICY_PATH } from '@shared/gumyo/constants/site'
-import { QUERY_KEY } from '@shared/query/query-key'
+import { HUB_VIEWER_QUERY_KEYS } from '@shared/query/hub-viewer-query-keys.constant'
 import { requestLeave } from '@shared/ui/request-leave'
 
 type ConsoleAccountProps = { section: ConsoleSection; user: SessionUser; canSwitchSection: boolean }
 
-const VIEWER_QUERY_KEYS = [QUERY_KEY.VIEWER.ALL, QUERY_KEY.HUB_CALENDAR.ALL, QUERY_KEY.AI.ALL, QUERY_KEY.DRIVE.ALL]
 const OTHER_SECTION = { admin: CONSOLE_SECTIONS.manage, manage: CONSOLE_SECTIONS.admin } as const
 
 export const ConsoleAccount: FC<ConsoleAccountProps> = ({ section, user, canSwitchSection }) => {
@@ -25,7 +24,7 @@ export const ConsoleAccount: FC<ConsoleAccountProps> = ({ section, user, canSwit
 
     const { isPending, signOut } = useSignOut({
         client: authClient,
-        viewerQueryKeys: VIEWER_QUERY_KEYS,
+        viewerQueryKeys: HUB_VIEWER_QUERY_KEYS,
         onSignedOut: () => window.location.assign(CONSOLE_SECTIONS[section].loginPath),
         onError: () => toast.error('로그아웃하지 못했습니다.', { description: '잠시 뒤 다시 시도하세요.' }),
     })

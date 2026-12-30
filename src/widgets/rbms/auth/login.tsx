@@ -2,18 +2,19 @@
 
 import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { type FC, useEffect } from 'react'
+import type { FC } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@sharpening/core/components/button'
-import { Separator } from '@sharpening/core/components/separator'
 import { Typography } from '@sharpening/core/components/typography'
 import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
 import { useSignIn } from '@entities/rbms/auth/auth.query'
 import type { SignInInput } from '@entities/rbms/auth/auth.schema'
 import { useSignInErrorMessage } from '@entities/rbms/auth/use-sign-in-error-message'
+import { LoginDivider } from '@features/auth/login-divider'
 import { SocialSignInButtons } from '@features/auth/social-sign-in-buttons'
 import { AccountLoginForm } from '@features/rbms/auth/account-login-form'
-import type { SocialProvider } from '@shared/constants/auth'
+import { SOCIAL_PROVIDERS } from '@shared/constants/auth'
+import { usePageRestore } from '@shared/hooks/use-page-restore'
 import { Link } from '@shared/i18n/navigation'
 import { GUIDE_PATH, SIGNUP_PATH } from '@shared/rbms/constants/route'
 import { ActionAlert } from '@shared/ui/action-alert'
@@ -24,8 +25,6 @@ type LoginProps = {
     /** `error` value of the address, which a failed sign-in with GitHub or Google adds. */
     returnedErrorCode: string | null
 }
-
-const PROVIDERS = ['github', 'google'] as const satisfies readonly SocialProvider[]
 
 /** The id and the password of the game come first, because many players have neither GitHub nor Google. */
 export const Login: FC<LoginProps> = ({ nextPath, returnedErrorCode }) => {
@@ -48,14 +47,7 @@ export const Login: FC<LoginProps> = ({ nextPath, returnedErrorCode }) => {
             },
         })
 
-    useEffect(() => {
-        const handlePageShow = ({ persisted }: PageTransitionEvent) => {
-            if (persisted) resetSignIn()
-        }
-
-        window.addEventListener('pageshow', handlePageShow)
-        return () => window.removeEventListener('pageshow', handlePageShow)
-    }, [resetSignIn])
+    usePageRestore(resetSignIn)
 
     return (
         <div className='flex flex-col gap-4'>
@@ -71,13 +63,7 @@ export const Login: FC<LoginProps> = ({ nextPath, returnedErrorCode }) => {
             <Button asChild variant='ghost' size='lg'>
                 <Link href={SIGNUP_PATH}>{t('toSignup')}</Link>
             </Button>
-            <div className='flex items-center gap-3'>
-                <Separator className='flex-1' />
-                <Typography variant='muted' asChild>
-                    <span>{t('socialDivider')}</span>
-                </Typography>
-                <Separator className='flex-1' />
-            </div>
+            <LoginDivider>{t('socialDivider')}</LoginDivider>
             {socialMessage === null || !isSocialMessageShown ? null : (
                 <ActionAlert
                     variant='destructive'
@@ -88,7 +74,7 @@ export const Login: FC<LoginProps> = ({ nextPath, returnedErrorCode }) => {
                 />
             )}
             <SocialSignInButtons
-                providers={PROVIDERS}
+                providers={SOCIAL_PROVIDERS}
                 pendingProvider={social.pendingProvider}
                 labels={{
                     providers: {
@@ -100,9 +86,7 @@ export const Login: FC<LoginProps> = ({ nextPath, returnedErrorCode }) => {
                 emphasis='outline'
                 layout='columns'
                 isLocked={isSigningIn}
-                onSignIn={(requested) => {
-                    const provider = PROVIDERS.find((candidate) => candidate === requested)
-                    if (provider === undefined) return
+                onSignIn={(provider) => {
                     resetSignIn()
                     void social.signIn({ provider, nextPath })
                 }}

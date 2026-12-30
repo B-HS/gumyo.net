@@ -2,15 +2,13 @@
 'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Input } from '@sharpening/core/components/input'
 import { PROFILE_NAME_MAX_LENGTH, PROFILE_NAME_MIN_LENGTH, ProfileNameSchema } from '@entities/iidx-rank/profile/profile.dto'
-import { ActionAlert } from '@shared/ui/action-alert'
-import { BusyButton } from '@shared/ui/busy-button'
+import { AuthSubmit } from '@features/auth/auth-submit'
 import { FormField } from '@shared/ui/form-field'
 import { joinIds } from '@shared/ui/join-ids'
 import { preventComposingEnter } from '@shared/ui/prevent-composing-enter'
@@ -50,25 +48,16 @@ export const NewAccountForm: FC<NewAccountFormProps> = ({ defaultName, errorMess
                     {...register('name')}
                 />
             </FormField>
-            {serverError === null ? null : (
-                <ActionAlert
-                    id={serverErrorId}
-                    variant='destructive'
-                    icon={<TriangleAlert />}
-                    title={t('auth.signUpFailed')}
-                    description={serverError}
-                    className='px-4 py-3.5'
-                />
-            )}
-            <BusyButton
-                type='submit'
-                size='lg'
+            <AuthSubmit
+                errorId={serverErrorId}
+                errorTitle={t('auth.signUpFailed')}
+                errorMessage={errorMessage}
+                label={t('account.createSubmit')}
+                pendingLabel={t('auth.signingUp')}
+                isPending={isPending}
+                isLocked={isLocked}
                 variant='outline'
-                isBusy={isPending}
-                busyLabel={t('auth.signingUp')}
-                disabled={isLocked && !isPending}>
-                {t('account.createSubmit')}
-            </BusyButton>
+            />
         </form>
     )
 }

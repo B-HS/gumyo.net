@@ -3,12 +3,10 @@
 import { TriangleAlert } from 'lucide-react'
 import type { FC } from 'react'
 import { Card, CardContent, CardDescription, CardHeader } from '@sharpening/core/components/card'
-import { GoogleIcon } from '@features/auth/google-icon'
-import type { SocialProvider } from '@shared/constants/auth'
+import { SocialSignInButtons } from '@features/auth/social-sign-in-buttons'
+import { SOCIAL_PROVIDERS, type SocialProvider } from '@shared/constants/auth'
 import { RIREKISYO_MESSAGES } from '@shared/rirekisyo/messages/ja'
 import { ActionAlert } from '@shared/ui/action-alert'
-import { BusyButton } from '@shared/ui/busy-button'
-import { GithubIcon } from '@shared/ui/github-icon'
 
 type LoginCardProps = {
     title: string
@@ -18,10 +16,6 @@ type LoginCardProps = {
 }
 
 const { description, providers, pending, failed } = RIREKISYO_MESSAGES.login
-const BUTTONS = [
-    { provider: 'github', icon: <GithubIcon aria-hidden='true' /> },
-    { provider: 'google', icon: <GoogleIcon /> },
-] as const
 
 export const LoginCard: FC<LoginCardProps> = ({ title, pendingProvider, errorMessage, onSignIn }) => (
     <Card className='w-full max-w-sm'>
@@ -31,21 +25,14 @@ export const LoginCard: FC<LoginCardProps> = ({ title, pendingProvider, errorMes
         </CardHeader>
         <CardContent className='flex flex-col gap-3 px-5 py-4'>
             {errorMessage === null ? null : <ActionAlert variant='destructive' icon={<TriangleAlert />} title={failed} description={errorMessage} />}
-            {BUTTONS.map(({ provider, icon }) => (
-                <BusyButton
-                    key={provider}
-                    type='button'
-                    variant='outline'
-                    size='lg'
-                    className='w-full'
-                    icon={icon}
-                    isBusy={pendingProvider === provider}
-                    busyLabel={pending}
-                    disabled={pendingProvider !== null && pendingProvider !== provider}
-                    onClick={() => onSignIn(provider)}>
-                    {providers[provider]}
-                </BusyButton>
-            ))}
+            <SocialSignInButtons
+                providers={SOCIAL_PROVIDERS}
+                pendingProvider={pendingProvider}
+                labels={{ providers, pending }}
+                emphasis='outline'
+                layout='stack'
+                onSignIn={onSignIn}
+            />
         </CardContent>
     </Card>
 )

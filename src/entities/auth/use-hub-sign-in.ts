@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { AuthFailure } from '@entities/auth/auth-error'
 import { createHubSignInPath } from '@entities/auth/hub-sign-in-path'
 import type { SocialProvider } from '@shared/constants/auth'
 import { HTTP_STATUS } from '@shared/constants/http-status'
+import { usePageRestore } from '@shared/hooks/use-page-restore'
 
 type HubSignInOptions = Parameters<typeof createHubSignInPath>[0]
 
@@ -47,14 +48,7 @@ export const useHubSignIn = () => {
         setPendingProvider(null)
     }
 
-    useEffect(() => {
-        const handlePageShow = ({ persisted }: PageTransitionEvent) => {
-            if (persisted) setPendingProvider(null)
-        }
-
-        window.addEventListener('pageshow', handlePageShow)
-        return () => window.removeEventListener('pageshow', handlePageShow)
-    }, [])
+    usePageRestore(() => setPendingProvider(null))
 
     return { pendingProvider, failure, signIn }
 }

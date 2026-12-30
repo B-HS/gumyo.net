@@ -171,6 +171,11 @@ badge, calendar, mail, resume, storage 는 사이트 이름이면서 데이터 �
 | `src/entities/auth/use-hub-sign-in.ts` | 위의 주소를 확인하고 옮겨 가기 |
 | `src/entities/auth/use-sign-out.ts` | 로그아웃과 캐시 정리 |
 | `src/entities/auth/use-social-sign-in.ts` | 소셜 로그인 시작 |
+| `src/entities/auth/create-google-link-messages.ts` | Google 연결 거절 코드마다 문장 잇기 |
+| `src/shared/hooks/use-page-restore.ts` | 뒤로 가기로 되살아난 화면에서 대기 풀기 |
+| `src/shared/query/hub-viewer-query-keys.constant.ts` | 로그아웃 때 지울 조회 |
+| `src/shared/constants/hub-viewer.ts` | 화면이 그려진 뒤 로그인한 사람이 바뀌었는지 확인하는 머리글과 오류 코드 |
+| `src/widgets/login/github-login-label.constant.ts` | GitHub 하나로 로그인하는 한국어 화면의 문구 |
 | `src/entities/blog-image/blog-image-admin{,.schema}.ts` | 관리자용 이미지 목록 |
 | `src/entities/blog-image/blog-image.{schema,api,query}.ts` | 블로그 이미지 자산 |
 | `src/entities/blog-message/blog-message{,.schema,.action,.client,.constant}.ts` | 블로그 로그 |

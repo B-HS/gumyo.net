@@ -176,7 +176,13 @@
 | `src/features/auth/login-feature-list.tsx` | `Item` | `SectionBar`, `RowList` | `Item` 은 번호 자리가 없고 `py-2` 로 높이가 정해져 56px 두 줄 행을 맞출 수 없다 |
 | `src/features/auth/social-sign-in-buttons.tsx` | `Button` | `BusyButton`, `GithubIcon` | 제공자마다 그림과 문구를 고르고, 하나를 누르면 모두 잠근다. `Button` 에는 처리 중 상태가 없다 |
 | `src/features/auth/google-icon.tsx` | 없음 | 없음 | 상표 그림이 없다. 색 코드를 적지 않고 `currentColor` 한 색으로 그린다 |
-| `src/features/auth/login-form.tsx` | `Field` | `FieldGroup`, `Input`, `FormField`, `PasswordInput`, `ActionAlert`, `BusyButton` | 로그인 폼이 없다. 입력 오류와 서버 오류를 입력의 `aria-describedby` 로 잇는다 |
+| `src/features/auth/login-form.tsx` | `Field` | `FieldGroup`, `Input`, `FormField`, `PasswordInput`, `AuthSubmit` | 로그인 폼이 없다. 입력 오류와 서버 오류를 입력의 `aria-describedby` 로 잇는다 |
+| `src/features/auth/auth-submit.tsx` | 없음 | `ActionAlert`, `BusyButton` | 로그인과 가입 폼 끝의 서버 오류와 보내기 버튼이다. 보내는 동안 오류를 감춰 같은 문장도 다시 읽히게 한다 |
+| `src/features/auth/login-divider.tsx` | `Separator` | `Typography` | 가운데에 글자가 있는 선이 없다 |
+| `src/features/auth/new-password-form.tsx` | `Field` | `DialogForm`, `FormField`, `PasswordInput`, `CheckboxField`, `ActionAlert` | 새 비밀번호 폼이 없다. 규칙과 문구는 사이트가 넘긴다 |
+| `src/features/auth/recent-sign-in-dialog.tsx` | `Dialog` | `SocialSignInButtons`, `FieldError` | 다시 로그인하기를 묻는 창이다. 이 페이지로 돌아온다 |
+| `src/features/auth/connect-section.tsx` | 없음 | `Section`, `Typography` | 사이트 계정을 잇는 화면의 한 단계다 |
+| `src/features/auth/connect-identity-section.tsx` | 없음 | `Section`, `UserIdentity`, `BusyButton` | 누구로 로그인했는지와 로그아웃을 한 줄에 둔다 |
 | `src/features/profile-header/profile-header.tsx` | `UserCard` | `BannerFrame`, `UserAvatar`, `FactTiles`, `PlainText` | `UserCard` 는 소개의 줄바꿈을 지우고 긴 이름을 자르며 아바타 크기가 고정이고 버튼 자리가 없다 |
 | `src/features/sortable-rows/sortable-rows.tsx` | 없음 | 없음 | 순서를 바꾸는 목록이 없다. 화면 낭독 안내를 사이트의 언어로 받는다 |
 | `src/features/image-field/image-field.tsx` | `Attachment` | `BannerFrame`, `SettingsRow`, `BusyButton`, `Button`, `FilePickerInput` | `Attachment` 는 파일 이름과 크기만 받고 미리보기와 고르기 자리가 없다 |

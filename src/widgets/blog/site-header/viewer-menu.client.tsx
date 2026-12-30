@@ -16,7 +16,7 @@ import { adminPostCountsQueryOptions } from '@entities/post/post.client'
 import { AccountMenu } from '@features/account-menu/account-menu'
 import { ARTICLE_LIST_PATH } from '@shared/blog/constants/article-path'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
-import { QUERY_KEY } from '@shared/query/query-key'
+import { HUB_VIEWER_QUERY_KEYS } from '@shared/query/hub-viewer-query-keys.constant'
 import { CountText } from '@shared/ui/count-text'
 
 const HOME_PATH = '/'
@@ -58,7 +58,7 @@ export const ViewerMenu: FC<ViewerMenuProps> = ({ user, isAdmin }) => {
     const { data: adminPostCounts } = useQuery({ ...adminPostCountsQueryOptions(), enabled: isAdmin })
     const { isPending, signOut } = useSignOut({
         client: authClient,
-        viewerQueryKeys: [QUERY_KEY.VIEWER.ALL],
+        viewerQueryKeys: HUB_VIEWER_QUERY_KEYS,
         onSignedOut: handleSignedOut,
         onError: () => toast.error(SIGN_OUT_FAILED_MESSAGE),
     })

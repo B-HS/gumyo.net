@@ -1,13 +1,11 @@
 'use client'
 
-import { LogOut } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
-import type { FC, PropsWithChildren } from 'react'
+import type { FC } from 'react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@sharpening/core/components/button'
-import { Typography } from '@sharpening/core/components/typography'
 import { authClient } from '@entities/auth/auth-client'
 import { useHubSignIn } from '@entities/auth/use-hub-sign-in'
 import { useSignOut } from '@entities/auth/use-sign-out'
@@ -16,6 +14,8 @@ import type { HubIdentity, LinkedAccount } from '@entities/iidx-rank/account/acc
 import { useCreateAccount, useLinkAccount } from '@entities/iidx-rank/account/account.query'
 import { PROFILE_NAME_MAX_LENGTH } from '@entities/iidx-rank/profile/profile.dto'
 import { PageFrame } from '@features/app-shell/page-frame'
+import { ConnectIdentitySection } from '@features/auth/connect-identity-section'
+import { ConnectSection } from '@features/auth/connect-section'
 import { LoginForm, type LoginValues } from '@features/auth/login-form'
 import { AccountHelp } from '@features/iidx-rank/account-help/account-help'
 import { createPasswordSchema } from '@features/iidx-rank/auth/create-password-schema'
@@ -23,9 +23,6 @@ import { HubSignInButtons } from '@features/iidx-rank/auth/hub-sign-in-buttons'
 import { NewAccountForm } from '@features/iidx-rank/new-account-form/new-account-form'
 import { getPathname, Link } from '@shared/i18n/navigation'
 import { getApiErrorCode } from '@shared/iidx-rank/lib/get-api-error-code'
-import { BusyButton } from '@shared/ui/busy-button'
-import { Section } from '@shared/ui/section'
-import { UserIdentity } from '@shared/ui/user-identity'
 
 type ConnectProps = {
     hub: HubIdentity
@@ -36,15 +33,6 @@ type ConnectProps = {
 
 const HOME_PATHNAME = '/'
 const ACCOUNT_LINKED_CODE = 'ACCOUNT_LINKED'
-
-const SectionBody: FC<PropsWithChildren<{ description: string; descriptionRole?: 'alert' }>> = ({ description, descriptionRole, children }) => (
-    <div className='flex w-full max-w-md flex-col gap-4 p-3.5'>
-        <Typography variant='muted' role={descriptionRole}>
-            {description}
-        </Typography>
-        {children}
-    </div>
-)
 
 /**
  * Lets somebody who came from GitHub or Google take over the account that they made with an email address, or begin a new one.
@@ -101,82 +89,68 @@ export const Connect: FC<ConnectProps> = ({ hub, account, nextPath }) => {
     if (isSignedOut(createAccount.error) || isSignedOut(linkAccount.error))
         return (
             <PageFrame title={t('account.title')} description={t('account.description')}>
-                <Section title={t('account.recentSignInTitle')}>
-                    <SectionBody descriptionRole='alert' description={t('account.errors.AUTH_REQUIRED')}>
-                        <HubSignInButtons
-                            messageKey='auth.socialContinue'
-                            pendingProvider={pendingProvider}
-                            failure={startFailure}
-                            onSignIn={(provider) => void signIn({ provider, nextPath: nextPath ?? homePath })}
-                        />
-                    </SectionBody>
-                </Section>
+                <ConnectSection title={t('account.recentSignInTitle')} descriptionRole='alert' description={t('account.errors.AUTH_REQUIRED')}>
+                    <HubSignInButtons
+                        messageKey='auth.socialContinue'
+                        pendingProvider={pendingProvider}
+                        failure={startFailure}
+                        onSignIn={(provider) => void signIn({ provider, nextPath: nextPath ?? homePath })}
+                    />
+                </ConnectSection>
             </PageFrame>
         )
 
     return (
         <PageFrame title={t('account.title')} description={t('account.description')}>
-            <Section title={t('account.identitySection')}>
-                <div className='flex flex-wrap items-center justify-between gap-3 p-3.5'>
-                    <UserIdentity name={hub.name} avatarUrl={null} description={hub.email} />
-                    <BusyButton
-                        type='button'
-                        variant='outline'
-                        isBusy={isSigningOut}
-                        busyLabel={t('navigation.signOut')}
-                        icon={<LogOut aria-hidden='true' />}
-                        disabled={isCreating || isLinking}
-                        onClick={signOut}>
-                        {t('navigation.signOut')}
-                    </BusyButton>
-                </div>
-            </Section>
+            <ConnectIdentitySection
+                title={t('account.identitySection')}
+                name={hub.name}
+                email={hub.email}
+                signOutLabel={t('navigation.signOut')}
+                isSigningOut={isSigningOut}
+                isLocked={isCreating || isLinking}
+                onSignOut={signOut}
+            />
             {account ? (
-                <Section title={t('account.connectedSection')}>
-                    <SectionBody description={t('account.connectedDescription', { handle: account.handle })}>
-                        <Button asChild size='lg' className='self-start'>
-                            <Link href={HOME_PATHNAME}>{t('account.continue')}</Link>
-                        </Button>
-                    </SectionBody>
-                </Section>
+                <ConnectSection title={t('account.connectedSection')} description={t('account.connectedDescription', { handle: account.handle })}>
+                    <Button asChild size='lg' className='self-start'>
+                        <Link href={HOME_PATHNAME}>{t('account.continue')}</Link>
+                    </Button>
+                </ConnectSection>
             ) : null}
             {canLink ? (
-                <Section title={t('account.linkSection')}>
-                    <SectionBody description={t(account ? 'account.replaceDescription' : 'account.linkDescription')}>
-                        <LoginForm
-                            key={hub.mark}
-                            schema={linkSchema}
-                            identifierType='email'
-                            labels={{
-                                identifier: t('auth.emailLabel'),
-                                password: t('auth.passwordLabel'),
-                                showPassword: t('auth.showPassword'),
-                                hidePassword: t('auth.hidePassword'),
-                                submit: t('account.linkSubmit'),
-                                submitting: t('account.linking'),
-                                signInFailed: t('account.linkFailed'),
-                            }}
-                            errorMessage={getErrorText(linkAccount.error)}
-                            isPending={isLinking}
-                            isLocked={isCreating || isSigningOut}
-                            onSubmit={handleLink}
-                        />
-                    </SectionBody>
-                </Section>
+                <ConnectSection title={t('account.linkSection')} description={t(account ? 'account.replaceDescription' : 'account.linkDescription')}>
+                    <LoginForm
+                        key={hub.mark}
+                        schema={linkSchema}
+                        identifierType='email'
+                        labels={{
+                            identifier: t('auth.emailLabel'),
+                            password: t('auth.passwordLabel'),
+                            showPassword: t('auth.showPassword'),
+                            hidePassword: t('auth.hidePassword'),
+                            submit: t('account.linkSubmit'),
+                            submitting: t('account.linking'),
+                            signInFailed: t('account.linkFailed'),
+                        }}
+                        errorMessage={getErrorText(linkAccount.error)}
+                        isPending={isLinking}
+                        isLocked={isCreating || isSigningOut}
+                        onSubmit={handleLink}
+                    />
+                </ConnectSection>
             ) : null}
             {account ? null : (
-                <Section title={t('account.createSection')}>
-                    <SectionBody description={t('account.createDescription')}>
-                        <NewAccountForm
-                            key={hub.mark}
-                            defaultName={[...hub.name.trim()].slice(0, PROFILE_NAME_MAX_LENGTH).join('')}
-                            errorMessage={createError}
-                            isPending={isCreating}
-                            isLocked={isLinking || isSigningOut}
-                            onSubmit={handleCreate}
-                        />
-                    </SectionBody>
-                </Section>
+                <ConnectSection title={t('account.createSection')} description={t('account.createDescription')}>
+                    <NewAccountForm
+                        key={hub.mark}
+                        defaultName={[...hub.name.trim()].slice(0, PROFILE_NAME_MAX_LENGTH).join('')}
+                        errorMessage={createError}
+                        isPending={isCreating}
+                        isLocked={isLinking || isSigningOut}
+                        onSubmit={handleCreate}
+                    />
+                </ConnectSection>
             )}
             <AccountHelp messageKey='help' className='p-3.5' />
         </PageFrame>

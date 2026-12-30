@@ -13,10 +13,9 @@ import { AccountMenu } from '@features/account-menu/account-menu'
 import { LoginCell } from '@features/site-header/login-cell'
 import { CALENDAR_MESSAGES } from '@shared/calendar/messages/ko'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
-import { QUERY_KEY } from '@shared/query/query-key'
+import { HUB_VIEWER_QUERY_KEYS } from '@shared/query/hub-viewer-query-keys.constant'
 
 const LOGIN_PATH = '/login'
-const VIEWER_QUERY_KEYS = [QUERY_KEY.HUB_CALENDAR.ALL, QUERY_KEY.AI.ALL]
 const { account, login, openCalendar, signOutFailed } = CALENDAR_MESSAGES.header
 
 export const AccountCell: FC = () => {
@@ -25,7 +24,7 @@ export const AccountCell: FC = () => {
     const pathname = useSitePathname()
     const { isPending: isSigningOut, signOut } = useSignOut({
         client: authClient,
-        viewerQueryKeys: VIEWER_QUERY_KEYS,
+        viewerQueryKeys: HUB_VIEWER_QUERY_KEYS,
         onSignedOut: () => {
             router.replace(LOGIN_PATH)
             router.refresh()

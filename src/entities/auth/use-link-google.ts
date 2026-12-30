@@ -1,10 +1,10 @@
 'use client'
 
 import { useMutation } from '@tanstack/react-query'
-import { useEffect } from 'react'
 import { authClient } from '@entities/auth/auth-client'
 import { ApiError, toNetworkError } from '@shared/api/api-error'
 import { HTTP_STATUS } from '@shared/constants/http-status'
+import { usePageRestore } from '@shared/hooks/use-page-restore'
 import { toSameOriginUrl } from '@shared/lib/login-path'
 
 type LinkGoogleOptions = {
@@ -40,14 +40,7 @@ export const useLinkGoogle = ({ getCallbackPath, getErrorPath, onError }: LinkGo
         onError,
     })
 
-    useEffect(() => {
-        const handlePageShow = ({ persisted }: PageTransitionEvent) => {
-            if (persisted) reset()
-        }
-
-        window.addEventListener('pageshow', handlePageShow)
-        return () => window.removeEventListener('pageshow', handlePageShow)
-    }, [reset])
+    usePageRestore(reset)
 
     return { isLinking: isPending || isSuccess, linkGoogle: mutate }
 }
