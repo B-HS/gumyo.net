@@ -26,8 +26,6 @@ const NOTHING_FOUND = '메모에서 찾지 못했습니다.'
 export const createAskRuns = (queryClient: QueryClient) => {
     const runs = new Map<string, AskRun>()
     const controllers = new Map<string, AbortController>()
-    /** Answers that were found by their words alone. The hub does not keep it. */
-    const plainAnswers = new Set<string>()
     const listeners = new Set<() => void>()
 
     const setRun = (askId: string, run: AskRun | null) => {
@@ -45,14 +43,14 @@ export const createAskRuns = (queryClient: QueryClient) => {
         const model = readLocalModel(readStoredValue(LOCAL_MODEL_KEY))
         if (model === null) throw new ApiError(LOCAL_UNREACHABLE_CODE)
 
-        const { system, messages, usedVectors, sources } = await askApi.createPrompt(askId, question, signal)
-        onFound({ usedVectors, sources })
+        const { system, messages, ...found } = await askApi.createPrompt(askId, question, signal)
+        onFound(found)
         const content =
             messages.length === 0
                 ? NOTHING_FOUND
                 : await askLocalModel(model, [{ role: 'system', content: system }, ...messages], { signal, onDelta })
         if (content.trim() === '') throw new ApiError('INVALID_RESPONSE')
-        return askApi.addAnswer(askId, { question, content, modelId: model.modelId, sources })
+        return askApi.addAnswer(askId, { question, content, modelId: model.modelId, ...found })
     }
 
     const keep = async (askId: string, question: string, answer: AskMessage) => {
@@ -102,7 +100,6 @@ export const createAskRuns = (queryClient: QueryClient) => {
                     ? await askLocal(request, signal, handleFound, handleDelta)
                     : await askApi.ask(askId, { content: question, ...choice }, { signal, onFound: handleFound, onDelta: handleDelta })
             if (answer === null) throw new ApiError('INVALID_RESPONSE')
-            if (run.found?.usedVectors === false) plainAnswers.add(answer.id)
             await keep(askId, question, answer)
             if (controllers.get(askId) === controller) setRun(askId, null)
         } catch (error) {
@@ -123,7 +120,6 @@ export const createAskRuns = (queryClient: QueryClient) => {
         ask,
         cancel,
         getRun: (askId: string) => runs.get(askId) ?? null,
-        isPlain: (messageId: string) => plainAnswers.has(messageId),
         cancelAll: () => [...controllers.keys()].forEach(cancel),
         subscribe: (listener: () => void) => {
             listeners.add(listener)

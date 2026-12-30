@@ -37,7 +37,10 @@ type ConversationProps = {
     onDialogOpen: (dialog: MemoDialog) => void
 }
 
-type ShownMessage = Pick<AskMessage, 'id' | 'role' | 'content' | 'sources'> & { answer: AskMessage | null; question: string }
+type ShownMessage = Pick<AskMessage, 'id' | 'role' | 'content' | 'sources' | 'usedVectors' | 'coverage'> & {
+    answer: AskMessage | null
+    question: string
+}
 
 const RUNNING_QUESTION_ID = 'running-question'
 const RUNNING_ANSWER_ID = 'running-answer'
@@ -113,10 +116,10 @@ export const Conversation: FC<ConversationProps> = ({ askId, currentPage, canIns
             : [{ id: RUNNING_QUESTION_ID, role: 'user', content: run.request.question, sources: [], answer: null, question: '' } as const]),
         ...(run === null || run.found === null
             ? []
-            : [{ id: RUNNING_ANSWER_ID, role: 'assistant', content: run.text, sources: run.found.sources, answer: null, question: '' } as const]),
+            : [{ id: RUNNING_ANSWER_ID, role: 'assistant', content: run.text, ...run.found, answer: null, question: '' } as const]),
     ]
 
-    const renderMessage = ({ id, role, content, sources, answer, question: asked }: ShownMessage) => {
+    const renderMessage = ({ role, content, sources, usedVectors, coverage, answer, question: asked }: ShownMessage) => {
         if (role === 'user')
             return (
                 <Bubble roleVariant='user' className='ms-auto w-fit max-w-[min(85%,40rem)] wrap-anywhere whitespace-pre-wrap'>
@@ -129,7 +132,8 @@ export const Conversation: FC<ConversationProps> = ({ askId, currentPage, canIns
             <AskAnswer
                 content={content}
                 sources={sources}
-                isPlain={answer === null ? run?.found?.usedVectors === false : runs.isPlain(id)}
+                usedVectors={usedVectors}
+                coverage={coverage}
                 onSourceOpen={onSourceOpen}
                 actions={
                     answer === null

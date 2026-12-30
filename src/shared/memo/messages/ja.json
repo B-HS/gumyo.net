@@ -76,6 +76,7 @@
         "askCopied": "答えをコピーしました",
         "askCopy": "コピー",
         "askCopyFailed": "答えをコピーできませんでした",
+        "askCut": "メモが長いため一部だけ読みました",
         "askDescription": "自分のメモから探して答えます。",
         "askEmptyDescription": "メモから探して答え、どのメモの内容かを番号で示します。",
         "askEmptyTitle": "メモについて聞いてください",

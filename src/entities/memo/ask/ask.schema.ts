@@ -26,6 +26,9 @@ export const askSourceSchema = z.object({
     quote: z.string().nullable(),
 })
 
+/** How much of the memos an answer is from: parts found in many, one memo as a whole, or one that was too long to be read as a whole. */
+const askCoverageSchema = z.enum(['found', 'whole', 'cut'])
+
 export const askMessageSchema = z.object({
     id: z.string(),
     role: z.enum(['user', 'assistant']),
@@ -34,6 +37,9 @@ export const askMessageSchema = z.object({
     sources: z.array(askSourceSchema).readonly(),
     provider: z.string().nullable(),
     modelId: z.string().nullable(),
+    /** Left out of questions and of answers from before the hub kept it. */
+    usedVectors: z.boolean().optional(),
+    coverage: askCoverageSchema.optional(),
     createdAt: isoDateStringSchema,
 })
 
@@ -41,6 +47,7 @@ export const askMessageSchema = z.object({
 export const askFoundSchema = z.object({
     /** Whether the hub also looked for the meaning, or for the words alone. */
     usedVectors: z.boolean(),
+    coverage: askCoverageSchema.optional(),
     sources: z.array(askSourceSchema).readonly(),
 })
 

@@ -76,6 +76,7 @@
         "askCopied": "The answer is copied",
         "askCopy": "Copy",
         "askCopyFailed": "Could not copy the answer",
+        "askCut": "The memo is long, so only part of it was read",
         "askDescription": "Answers from your memos.",
         "askEmptyDescription": "Answers come from your memos, with a number for each memo they are from.",
         "askEmptyTitle": "Ask about your memos",
