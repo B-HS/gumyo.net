@@ -1133,22 +1133,6 @@ AI 로 속성 채우기
 
 결과 사진: `2026-12-30-memo-import-documents.jpg`.
 
-## 클리퍼
-
-보고 있는 페이지와 고른 글을 메모에 저장하는 Chrome 확장 프로그램이다. Edge 와 Whale 에서도 같은 것을 쓴다. `bun run build:clipper` 가 `dist/memo-clipper` 와 `dist/memo-clipper.zip` 을 만든다. 웹의 배포에는 들어가지 않는다.
-
-- 읽고 보내는 일은 `entities/memo/clip`, 화면은 `features/memo/clipper` 와 `widgets/memo/clipper`, 들어가는 파일은 `scripts/memo/clipper`, 묶는 일과 `manifest.json` 은 `scripts/memo/build-clipper.ts` 다. 말은 메모 앱의 `memo.clipper` 에 있고 그 부분만 묶는다.
-- 권한은 `activeTab`, `scripting`, `storage`, `contextMenus` 와 hub 의 주소뿐이다. 사용자가 단추나 메뉴를 누른 탭만, 그때만 읽는다. 브라우저의 화면과 웹 스토어는 읽지 못한다.
-- 로그인의 쿠키를 쓰지 않고 API 토큰을 쓴다. 토큰은 `chrome.storage.local` 에만 두고 hub 로만 보낸다. 한 번 써 보고 맞을 때만 저장한다.
-- `collect-page.ts` 의 함수는 글자로 바뀌어 페이지 안에서 돈다. 함수 밖의 것을 쓰면 안 된다. 테스트가 확인한다.
-- 본문은 `article`, `main` 가운데 글이 가장 많은 곳이고, 없으면 글이 모인 곳으로 내려간다. 메뉴, 광고, 단추는 뺀다. HTML 은 가져오기와 같은 코드로 읽는다.
-- 저장할 곳은 빠른 메모, 폴더, 데이터베이스다. 데이터베이스면 첫 주소 속성에 주소를 넣은 행이 된다. 본문을 통째로 저장하면 언제나 새 빠른 메모다. 고른 글은 빠른 메모의 설정(이어 쓰기)을 따른다.
-- 오른쪽 단추의 메뉴는 묻지 않고 빠른 메모에 넣고, 단추에 OK 나 ! 를 잠깐 보인다.
-- 그림은 주소로만 남는다. 다른 사이트의 그림을 받을 권한을 요구하지 않기 때문이다. 원래 페이지에 형광 표시를 남기지 않는다. 그러려면 모든 사이트를 읽는 권한이 있어야 한다.
-- 새 버전을 낼 때는 `build-clipper.ts` 의 `VERSION` 을 올린다.
-
-결과 사진: `2026-12-30-memo-clipper-popup.jpg`, `-options`.
-
 ## 메모 하나의 Markdown 과 인쇄
 
 - Markdown 은 hub 가 만든다. 보내지 못한 글을 먼저 보내고 받는다. Safari 는 누른 바로 그때만 클립보드에 쓰게 하므로 글이 아니라 글의 약속을 넘긴다.
