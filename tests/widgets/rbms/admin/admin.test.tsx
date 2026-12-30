@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps, FC, ReactElement } from 'react'
 import ko from '@shared/rbms/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, stubHub } from '@tests/support/stub-hub'
@@ -27,7 +27,7 @@ let queryClient: QueryClient
 const renderWithQuery = (element: ReactElement) => render(element, { wrapper: createQueryWrapper(queryClient) })
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
 })
 
 afterEach(() => {

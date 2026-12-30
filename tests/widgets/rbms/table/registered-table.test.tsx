@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import ko from '@shared/rbms/messages/ko.json'
@@ -21,7 +20,7 @@ const CHART = { md5: 'a'.repeat(32), sha256: 'b'.repeat(64) }
 
 const openList = (respond: () => Response) => {
     stubHub(respond)
-    const Wrapper = createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+    const Wrapper = createQueryWrapper()
     render(<RegisteredTableList />, { wrapper: Wrapper })
 }
 

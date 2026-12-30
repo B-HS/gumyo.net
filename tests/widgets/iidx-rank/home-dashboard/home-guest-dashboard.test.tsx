@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import type { Catalog, Chart } from '@entities/iidx-rank/catalog/catalog.dto'
@@ -72,8 +71,7 @@ const createPostList = (notices: PostSummary[], posts: PostSummary[]): PostList 
 const respondWith = (catalog: () => Response, posts: () => Response) =>
     request.mockImplementation(async (input) => (String(input).includes('/api/board') ? posts() : catalog()))
 
-const renderDashboard = () =>
-    render(<HomeGuestDashboard />, { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) })
+const renderDashboard = () => render(<HomeGuestDashboard />, { wrapper: createQueryWrapper() })
 
 const getPanel = (name: string) => within(screen.getByRole('region', { name }))
 const readBars = (panel: string, list: string) =>

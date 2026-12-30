@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -74,7 +74,7 @@ const openScreen = async ({ account, status, onSync, onHistory, onFolders }: Ope
         <TooltipProvider>
             <OwnMailSync query={{ page: 1 }} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     await screen.findByRole('list', { name: '계정별 상태' })
     await waitFor(() => expect(calls.some(({ path }) => path === '/api/mail/sync/status')).toBe(true))

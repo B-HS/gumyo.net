@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MotionGlobalConfig } from 'motion/react'
 import type { ComponentProps } from 'react'
@@ -8,7 +8,7 @@ import type { TripDayDetail, TripDetail } from '@entities/trip/trip/trip.type'
 import type { TripUserState } from '@entities/trip/user-state/user-state.type'
 import ko from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 
 const navigation = await import('next/navigation')
@@ -112,7 +112,7 @@ const TRIP: TripDetail = {
 }
 
 const renderViewer = (detail?: object, props?: Partial<ComponentProps<typeof TripViewerWidget>>) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     if (detail) queryClient.setQueryData(TRIP_QUERY_KEY.TRIP.DETAIL(TRIP_ID), detail)
     render(
         <TooltipProvider>

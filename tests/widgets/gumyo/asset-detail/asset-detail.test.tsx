@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { DriveAssetDetail } from '@entities/drive/drive.type'
@@ -52,7 +52,7 @@ const renderDetail = ({ asset = {}, failure }: { asset?: Partial<DriveAssetDetai
         <TooltipProvider>
             <AssetDetail assetId={ASSET_ID} userId='user' listSearch='kind=document' />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     return calls
 }

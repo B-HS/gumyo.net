@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import ko from '@shared/rbms/messages/ko.json'
@@ -26,7 +25,7 @@ const TEXT = ko.browse.chart
 
 const draw = () =>
     render(<ChartDetail hash='nothash' params={{ include_scratch_auto: true }} />, {
-        wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })),
+        wrapper: createQueryWrapper(),
     })
 
 afterEach(() => mock.restore())

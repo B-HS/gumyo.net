@@ -3,7 +3,7 @@ import { QueryClient, queryOptions } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { z } from 'zod'
 import { createPagination } from '@tests/support/create-pagination'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { useRecordNeighbors } from '@widgets/gumyo/record-nav/use-record-neighbors'
 import { pageParam, textParam } from '@shared/gumyo/lib/list-query'
 import { getPageOffset } from '@shared/lib/pagination'
@@ -28,7 +28,7 @@ const renderNeighbors = (initial: { recordId: string; listSearch: string | undef
     })
     const createOptions = (query: z.output<typeof schema>) =>
         queryOptions({ queryKey: [...LIST_KEY, query], queryFn: () => fetchPage(query.page), staleTime: Infinity })
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     const view = renderHook(
         (props: typeof initial) =>
             useRecordNeighbors({ ...props, listPath: LIST_PATH, schema, createOptions, getId: ({ id }: Row) => id, createPath: createDetailPath }),

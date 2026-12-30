@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { DriveAsset, DriveItem } from '@entities/drive/drive.type'
@@ -63,7 +63,7 @@ const listReadFolders = (calls: ReturnType<typeof stubDrive>) =>
 
 const renderPart = (Part: typeof FolderRail) =>
     render(<Part userId={USER_ID} />, {
-        wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })),
+        wrapper: createQueryWrapper(),
     })
 
 const findRow = (name: string) => screen.findByRole('button', { name })

@@ -1,8 +1,7 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
@@ -23,7 +22,7 @@ const respondByDefault = () => createDataResponse(OVERVIEW)
 
 const renderList = async (respond: (call: HubCall) => Response = respondByDefault, canWrite = true) => {
     const calls = stubHub(respond)
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(
         <TooltipProvider>
             <ApiLimitList canWrite={canWrite} canListUsers canOpenUsers />

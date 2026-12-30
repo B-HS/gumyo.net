@@ -1,9 +1,8 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import ko from '@shared/rbms/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createCourseCatalog, createCourseCatalogEntry, createCourseMeta } from '@tests/support/rbms/create-course-catalog'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -44,7 +43,7 @@ test.each([
             ? createErrorResponse(503, 'SERVICE_UNAVAILABLE', '오류')
             : (ANSWERS[name]?.() ?? createDataResponse(null))
     })
-    const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     render(node, { wrapper: createQueryWrapper(queryClient) })
     await screen.findByText(errorText)
     expect(screen.getByText(ko.pages.state.requestFailed)).toBeTruthy()

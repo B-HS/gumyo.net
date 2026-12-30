@@ -1,5 +1,4 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MotionGlobalConfig } from 'motion/react'
 import type { FC } from 'react'
@@ -11,7 +10,7 @@ import type { ActionResult } from '@shared/api/action-result'
 import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 
 const navigation = await import('next/navigation')
@@ -108,7 +107,7 @@ const TestScreen: FC = () => {
 
 const renderTab = (days = DAYS) => {
     serverDays = days
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(TRIP_QUERY_KEY.TRIP.DETAIL(TRIP_ID), { ...DETAIL, days })
     render(<TestScreen />, { wrapper: createQueryWrapper(queryClient) })
 }

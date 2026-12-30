@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { DndContext } from '@dnd-kit/core'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { DriveAsset, DriveFolderContent } from '@entities/drive/drive.type'
 import { selectFolderView, useStorageStore } from '@features/storage/store/storage-store'
 import koMessages from '@shared/storage/messages/ko.json'
 import { createDriveAsset, createDriveFolderContent } from '@tests/support/create-drive-item'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -50,7 +50,7 @@ const renderPane = () => {
         if (isFolders ? hasFoldersFailure : hasFilesFailure) return createErrorResponse(500, 'INTERNAL_ERROR', '실패')
         return isFolders ? createDataResponse(folders) : answerFiles(searchParams)
     })
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(
         <DndContext>
             <ContentPane userId='u1' />

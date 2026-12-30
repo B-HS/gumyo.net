@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import ko from '@shared/iidx-rank/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
@@ -19,7 +18,7 @@ const USERS = ['first', 'second'].map((handle) => ({ handle, name: `이름 ${han
 
 const renderList = () => {
     globalThis.fetch = Object.assign(request, { preconnect: () => undefined })
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(<BlockedUsers />, { wrapper: createQueryWrapper(queryClient) })
 }
 

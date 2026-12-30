@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import { USER_LIST_PAGE_SIZE, type UserList as UserListData } from '@entities/iidx-rank/profile/profile.dto'
 import { PAGE_NAV_TEXT } from '@shared/constants/page-nav-text'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import { createPagination } from '@tests/support/create-pagination'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
 
@@ -36,7 +35,7 @@ const createUserList = (page: number, total: number): UserListData => {
 
 const renderList = (page: number) => {
     globalThis.fetch = Object.assign(request, { preconnect: () => undefined })
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(<UserList page={page} />, { wrapper: createQueryWrapper(queryClient) })
 }
 

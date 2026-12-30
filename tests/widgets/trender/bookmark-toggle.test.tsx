@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { notifyManager, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { ComponentProps } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import type { Marks } from '@entities/trender/mark/mark.schema'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
@@ -28,7 +29,7 @@ const isMarksCall = ({ path }: HubCall) => path.startsWith('/api/trender/marks')
 
 const renderToggle = (props: Partial<ComponentProps<typeof BookmarkToggle>> = {}) =>
     render(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <QueryClientProvider client={createTestQueryClient()}>
             <TooltipProvider>
                 <BookmarkToggle target={{ type: 'article', id: 1 }} markTargets={{ articleIds: [1, 2] }} rowTitle='새 모델' {...props} />
             </TooltipProvider>

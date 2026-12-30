@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps, FC, ReactElement } from 'react'
 import type { AiCredential } from '@entities/rbms/ai/ai.schema'
@@ -7,7 +7,7 @@ import type { SessionUser } from '@entities/rbms/auth/auth.schema'
 import common from '@shared/messages/common/ko.json'
 import ko from '@shared/rbms/messages/ko.json'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -56,7 +56,7 @@ const confirm = async (name: string) => press(within(await screen.findByRole('al
 const expectFocus = (find: () => HTMLElement) => waitFor(() => expect(document.activeElement === find()).toBe(true))
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
 })
 
 afterEach(() => {

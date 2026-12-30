@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { buildCalendarContextText, createCalendarInstructions, CONTEXT_MAX_LENGTH } from '@entities/calendar/ai-context'
 import { calendarAiContextQueryOptions } from '@entities/calendar/ai-context.query'
 import { type CalendarEventListItem, type CalendarGroup, toOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import { addDaysToDateOnly, countDaysBetweenDateOnly } from '@shared/lib/date-only'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 const TODAY = '2026-07-10'
@@ -91,7 +91,7 @@ test('일정 글 앞에 지침을 둔다', () => {
 })
 
 describe('calendarAiContextQueryOptions', () => {
-    const read = () => new QueryClient({ defaultOptions: { queries: { retry: false } } }).fetchQuery(calendarAiContextQueryOptions(TODAY))
+    const read = () => createTestQueryClient().fetchQuery(calendarAiContextQueryOptions(TODAY))
     const eventResponse = { title: 't', startDate: TODAY, endDate: TODAY, isAllDay: true, groupId: null, nextOccurrence: null }
 
     test('원본은 쪽을 끝까지, 회차는 366일 안에서 읽는다', async () => {

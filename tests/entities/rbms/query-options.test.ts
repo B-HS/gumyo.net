@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, spyOn, test } from 'bun:test'
-import { QueryClient, type QueryKey, type QueryObserverOptions } from '@tanstack/react-query'
+import { type QueryKey, type QueryObserverOptions } from '@tanstack/react-query'
 import { aiCompareQueryOptions } from '@entities/rbms/ai-play/ai-play.query-options'
 import { aiPracticeFolderQueryOptions, aiRecommendQueryOptions } from '@entities/rbms/ai-recommend/ai-recommend.query-options'
 import { aiTrainingRemovalQueryOptions } from '@entities/rbms/ai-training/ai-training.query-options'
@@ -18,6 +18,7 @@ import { tableSnapshotRecordsQueryOptions } from '@entities/rbms/table-snapshot/
 import { tablesQueryOptions } from '@entities/rbms/table/table.query-options'
 import type { HubRequest } from '@shared/api/client-fetch'
 import { RBMS_QUERY_KEY, VIEWER_QUERY_KEYS } from '@shared/rbms/query/query-key'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
 
 const PAGINATION = { page: 2, limit: 20, total: 21, totalPages: 2 }
@@ -28,7 +29,7 @@ spyOn(console, 'error').mockImplementation(() => undefined)
 
 const respond = (response: Response) => request.mockImplementation(Object.assign(async () => response, { preconnect: () => undefined }))
 const run = <Data, Key extends QueryKey>(options: QueryObserverOptions<Data, Error, Data, Data, Key>) =>
-    new QueryClient({ defaultOptions: { queries: { retry: false } } }).fetchQuery({ ...options, retry: false } as never) as Promise<Data>
+    createTestQueryClient().fetchQuery({ ...options, retry: false } as never) as Promise<Data>
 const readUrls = () => request.mock.calls.map(([url]) => url)
 
 beforeEach(() => {

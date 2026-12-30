@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { AiConversation, AiJob, AiJobInput, AiModel } from '@entities/trip/ai/ai.type'
 import type { TripDetail } from '@entities/trip/trip/trip.type'
@@ -88,7 +88,7 @@ const PROPOSAL_CONVERSATION = createConversation(
 
 const renderAssistant = (configuredProviders: readonly AiProvider[] = ['openai', 'anthropic']) =>
     render(<AiAssistant tripId={TRIP_ID} canEdit configuredProviders={configuredProviders} />, {
-        wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })),
+        wrapper: createQueryWrapper(),
     })
 const getPrompt = () => screen.getByLabelText<HTMLTextAreaElement>(TEXT.prompt)
 const getSelect = (name: string) => screen.getByRole<HTMLSelectElement>('combobox', { name })

@@ -1,6 +1,6 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { resumeListQueryOptions, resumeQueryOptions } from '@entities/gumyo/resume-document/resume-document.query'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, stubHub } from '@tests/support/stub-hub'
 
 const SUMMARY = {
@@ -16,7 +16,7 @@ const SUMMARY = {
 const ANY_SUMMARY = { ...SUMMARY, userEmail: 'user@example.com' } as const
 const PAGINATION = { page: 2, limit: 20, total: 21, totalPages: 2 }
 
-const createClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const createClient = () => createTestQueryClient()
 const answerPage = (item: unknown) => () => Response.json({ success: true, data: [item], pagination: PAGINATION })
 
 afterEach(() => {

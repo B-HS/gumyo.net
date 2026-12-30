@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentProps, FC, ReactElement } from 'react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -7,6 +7,7 @@ import { boardPostQueryOptions } from '@entities/iidx-rank/board/board.query-opt
 import type { Post } from '@entities/iidx-rank/board/board.dto'
 import ko from '@shared/iidx-rank/messages/ko.json'
 import common from '@shared/messages/common/ko.json'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
@@ -44,7 +45,7 @@ const { showSuccess, showError } = setUpFakeToast()
 const { BoardPostCreate } = await import('@widgets/iidx-rank/board-editor/board-post-create')
 const { BoardPostEdit } = await import('@widgets/iidx-rank/board-editor/board-post-edit')
 
-const open = (element: ReactElement, queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })) =>
+const open = (element: ReactElement, queryClient = createTestQueryClient({ staleTime: Infinity })) =>
     render(
         <QueryClientProvider client={queryClient}>
             <TooltipProvider>{element}</TooltipProvider>
@@ -55,7 +56,7 @@ const openCreate = async (isAdmin = false) => {
     await screen.findByRole('toolbar')
 }
 const openEdit = async (post: Post, cachedPost = post) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(boardPostQueryOptions(post.id).queryKey, cachedPost)
     open(<BoardPostEdit initialPost={post} initialUserId={VIEWER_ID} />, queryClient)
     await screen.findByRole('toolbar')

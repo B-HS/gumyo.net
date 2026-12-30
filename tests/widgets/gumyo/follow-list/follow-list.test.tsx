@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -32,7 +31,7 @@ const renderList = (search: string, canSeeUsers: boolean) =>
         <TooltipProvider>
             <FollowList query={parseListQuery(messageFollowListQuerySchema, search)} canListUsers={canSeeUsers} canOpenUsers={canSeeUsers} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
 afterEach(() => mock.restore())

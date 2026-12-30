@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -47,7 +46,7 @@ const VIEWER = { canListUsers: false, canOpenUsers: false }
 const openHub = (item: unknown) =>
     stubHub(() => Response.json({ success: true, data: [item], pagination: { page: 1, limit: 20, total: 1, totalPages: 1 } }))
 
-const createWrapper = () => createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } }))
+const createWrapper = () => createQueryWrapper()
 
 afterEach(() => mock.restore())
 

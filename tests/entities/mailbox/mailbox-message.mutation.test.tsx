@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { type InfiniteData, notifyManager, QueryClient, type QueryKey, QueryObserver } from '@tanstack/react-query'
+import { type InfiniteData, notifyManager, type QueryClient, type QueryKey, QueryObserver } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { MailboxFolder, MailboxMessage, MailboxMessageDetail } from '@entities/mailbox/mailbox.schema'
 import { QUERY_KEY } from '@shared/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createMailboxFolder, createMailboxMessage, createMailboxMessageDetail, createMailboxPage } from '@tests/support/mail/create-mailbox-data'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -49,7 +49,7 @@ const observe = async (queryKey: QueryKey, data: unknown) => {
 }
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(
         LIST_KEY,
         createPages([createMailboxMessage({ id: 10 }), createMailboxMessage({ id: 11, isRead: true }), createMailboxMessage({ id: 12 })]),

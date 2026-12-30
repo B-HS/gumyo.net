@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager, type QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { WebResumeData } from '@entities/web-resume/web-resume.type'
 import type { ActionResult } from '@shared/api/action-result'
 import { QUERY_KEY } from '@shared/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { createWebResume } from '@tests/support/create-web-resume'
 import { editText } from '@tests/support/edit-text'
@@ -76,7 +76,7 @@ const typeEmail = (value: string) =>
     })
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+    queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(QUERY_KEY.WEB_RESUME.DETAIL, createResponse(createResume('old@example.com')))
     queryClient.setQueryData(QUERY_KEY.AUTH.SESSION, { user: ADMIN, permissions: {} })
     updateWebResumeAction.mockReset()

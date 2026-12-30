@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager } from '@tanstack/react-query'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
@@ -31,7 +31,7 @@ afterEach(() => {
 
 const renderExport = (respond: (call: HubCall) => Response) => {
     const calls = stubHub(respond)
-    render(<CalendarExport />, { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) })
+    render(<CalendarExport />, { wrapper: createQueryWrapper() })
     return calls
 }
 

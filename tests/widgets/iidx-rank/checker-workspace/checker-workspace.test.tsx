@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { FC, PropsWithChildren } from 'react'
 import * as sonner from 'sonner'
@@ -12,7 +11,7 @@ import ko from '@shared/iidx-rank/messages/ko.json'
 import { CheckerViewProvider } from '@shared/iidx-rank/providers/checker-view-provider'
 import { IdentityTransitionProvider } from '@shared/iidx-rank/providers/identity-transition-provider'
 import { IIDX_QUERY_KEY } from '@shared/iidx-rank/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createTestAuthClient } from '@tests/support/create-test-auth-client'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
@@ -69,7 +68,7 @@ const { CheckerWorkspace } = await import('@widgets/iidx-rank/checker-workspace/
 type OpenOptions = { userId?: string | null; hasRecords?: boolean }
 
 const open = ({ userId = VIEWER_ID, hasRecords = true }: OpenOptions = {}) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     queryClient.setQueryData(IIDX_QUERY_KEY.CATALOG.LIST, CATALOG)
     if (userId) queryClient.setQueryData(IIDX_QUERY_KEY.PREFERENCES.DISPLAY(userId), { userId, preferences: DEFAULT_DISPLAY_PREFERENCES })
     if (userId && hasRecords) queryClient.setQueryData(IIDX_QUERY_KEY.CHECKER.RECORDS(userId), CHECKER)

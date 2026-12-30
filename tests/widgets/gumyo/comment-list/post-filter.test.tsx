@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { createQueryWrapper } from '@tests/support/create-query-wrapper'
@@ -46,7 +45,7 @@ test('제목으로 모든 상태의 글을 찾고, 고르면 번호만 주소에
         }),
     )
     render(<PostFilter pathname='/admin/blog/comments' query={{ q: '댓글', page: 3 }} chosenTitle={null} />, {
-        wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })),
+        wrapper: createQueryWrapper(),
     })
     expect(calls).toEqual([])
 

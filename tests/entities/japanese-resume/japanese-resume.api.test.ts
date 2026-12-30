@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { createJapaneseResume, deleteJapaneseResume, updateJapaneseResume } from '@entities/japanese-resume/japanese-resume.api'
 import {
     japaneseResumeContentsQueryOptions,
@@ -7,12 +6,13 @@ import {
     japaneseResumeQueryOptions,
 } from '@entities/japanese-resume/japanese-resume.query'
 import { createCareerHistoryContent, createJapaneseResumeContent, createResumeSummary } from '@tests/support/create-japanese-resume'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 const TYPES = ['resume', 'cv', 'web'] as const
 const UPDATED = { success: true, updatedAt: '2026-12-25T01:00:00.000Z', revision: '7.2' } as const
 
-const createClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const createClient = () => createTestQueryClient()
 const answerPage = (data: readonly unknown[], pagination = { page: 1, limit: 50, total: data.length, totalPages: 1 }) =>
     Response.json({ success: true, data, pagination })
 

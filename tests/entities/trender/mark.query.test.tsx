@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { type InfiniteData, notifyManager, QueryClient } from '@tanstack/react-query'
+import { type InfiniteData, notifyManager, type QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ArticlePage } from '@entities/trender/article/article.schema'
 import type { Marks } from '@entities/trender/mark/mark.schema'
 import { TRENDER_QUERY_KEY } from '@shared/trender/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -44,7 +44,7 @@ const fillCache = (marks: Marks) => {
 }
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
 })
 
 afterEach(() => {

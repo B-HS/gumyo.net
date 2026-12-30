@@ -1,9 +1,8 @@
 import { afterEach, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { QueryClient } from '@tanstack/react-query'
 import type { ComponentProps, FC } from 'react'
 import ko from '@shared/rbms/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -47,7 +46,7 @@ const open = (user: unknown, props: Partial<ComponentProps<typeof AddToFolderMen
         'POST /api/fe/me/folders/uf_4/items': () => createErrorResponse(409, 'IR_FOLDER_LIMIT_EXCEEDED', '서버의 문장'),
     }
     const calls = stubHub(({ method, path }) => answers[`${method} ${path}`]?.() ?? new Response(null, { status: 500 }))
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     const view = render(<AddToFolderMenu md5={MD5.toUpperCase()} title=' 곡 ' {...props} />, { wrapper: createQueryWrapper(queryClient) })
     return { calls, view }
 }

@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import { profileQueryOptions, profileRecordsQueryOptions } from '@entities/iidx-rank/profile/profile.query-options'
 import ko from '@shared/iidx-rank/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { createDataResponse, createErrorResponse } from '@tests/support/stub-hub'
@@ -41,7 +40,7 @@ mock.module('@widgets/iidx-rank/auth/auth-dialog', () => ({ AuthDialog: ({ open 
 const { UserPage } = await import('@widgets/iidx-rank/user-page/user-page')
 
 const open = (initialUserId: string | null, profile: typeof PROFILE | null = PROFILE) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     if (profile) queryClient.setQueryData(profileQueryOptions('player').queryKey, profile)
     queryClient.setQueryData(profileRecordsQueryOptions('player').queryKey, { records: [] })
     render(<UserPage handle='player' initialUserId={initialUserId} />, { wrapper: createQueryWrapper(queryClient) })

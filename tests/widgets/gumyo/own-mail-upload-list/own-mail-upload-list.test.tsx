@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -33,7 +32,7 @@ test('내가 올린 파일만 읽고, 이름을 누르면 새 탭에서 연다',
         <TooltipProvider>
             <OwnMailUploadList query={{ page: 1 }} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
     const link = await screen.findByRole('link', { name: /견적서\.pdf/ })

@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ComponentProps, FC } from 'react'
 import ko from '@shared/rbms/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import { BUNDLED_SOURCE, createCourseCatalog, createCourseCatalogEntry, createCourseMeta } from '@tests/support/rbms/create-course-catalog'
 import { createErrorResponse, stubHub } from '@tests/support/stub-hub'
@@ -42,7 +42,7 @@ const RECORD: ScoreRecord = {
     extra: { scratch_auto: true },
 }
 
-const createClient = () => new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+const createClient = () => createTestQueryClient({ staleTime: Infinity })
 
 const openCatalog = (queryClient: QueryClient) => render(<CourseCatalog />, { wrapper: createQueryWrapper(queryClient) })
 

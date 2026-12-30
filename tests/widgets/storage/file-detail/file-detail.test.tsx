@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import type { DriveAsset, DriveItem } from '@entities/drive/drive.type'
@@ -39,7 +38,7 @@ const renderDetail = (asset: DriveAsset) => {
             </button>
             <FileDetail userId='u1' />
         </>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 }
 

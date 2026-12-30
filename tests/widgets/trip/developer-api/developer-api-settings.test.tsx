@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ApiToken } from '@entities/trip/developer-api/token.validate'
 import common from '@shared/messages/common/ko.json'
 import ko from '@shared/trip/messages/ko.json'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -44,7 +43,7 @@ const succeedWith = (data: unknown) => Response.json({ success: true, data })
 const failWith = (message?: string) => Response.json({ success: false, error: { code: 'VALIDATION_ERROR', message } }, { status: 400 })
 
 const renderSettings = (initialTokens: ApiToken[] = []) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     render(<DeveloperApiSettings userId='user-1' initialTokens={initialTokens} />, { wrapper: createQueryWrapper(queryClient) })
     return queryClient
 }

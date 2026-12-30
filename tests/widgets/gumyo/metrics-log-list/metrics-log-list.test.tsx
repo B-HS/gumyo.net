@@ -1,5 +1,4 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
@@ -52,7 +51,7 @@ const renderList = (search = '') => {
         <TooltipProvider>
             <MetricsLogList query={parseListQuery(metricsLogListSchema, search)} />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
     return calls
 }
@@ -84,7 +83,7 @@ test('기기 목록의 이름은 그 기기의 기록으로 간다', async () =>
         <TooltipProvider>
             <MetricsDeviceList />
         </TooltipProvider>,
-        { wrapper: createQueryWrapper(new QueryClient({ defaultOptions: { queries: { retry: false } } })) },
+        { wrapper: createQueryWrapper() },
     )
 
     expect((await screen.findByRole('link', { name: 'studio' })).getAttribute('href')).toBe('/admin/metrics/logs?deviceId=mac-1')

@@ -1,8 +1,7 @@
 import { afterEach, expect, mock, test } from 'bun:test'
-import { QueryClient } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { RBMS_QUERY_KEY } from '@shared/rbms/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
 const refresh = mock()
@@ -16,7 +15,7 @@ const createSession = (id: string, loginId: string | null = id) => ({ user: { id
 
 const openGate = async (firstAnswer: () => Response) => {
     let answer = firstAnswer
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     queryClient.setQueryData(RBMS_QUERY_KEY.AI.TRAINING_LIST, [])
     stubHub(() => answer())
     render(

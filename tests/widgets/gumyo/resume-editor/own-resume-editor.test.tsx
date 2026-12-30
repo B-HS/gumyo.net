@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import * as navigation from 'next/navigation'
 import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { createEmptyResumeContent } from '@entities/gumyo/resume-document/resume-content.schema'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, stubHub } from '@tests/support/stub-hub'
 
@@ -201,7 +201,7 @@ test('표시 중인 이력서의 삭제는 알리고, 확인해야 지운다', a
 
 test('없는 이력서는 목록으로 가는 안내를 보인다', async () => {
     stubHub(() => createErrorResponse(404, 'RESUME_NOT_FOUND', 'missing'))
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const queryClient = createTestQueryClient()
     render(
         <TooltipProvider>
             <OwnResumeEditor resumeId={7} listHref={LIST_HREF} isSiteOwner={false} />

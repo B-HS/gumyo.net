@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { MutationObserver, onlineManager, QueryClient, QueryObserver } from '@tanstack/react-query'
+import { MutationObserver, onlineManager, type QueryClient, QueryObserver } from '@tanstack/react-query'
 import { optimisticMutationOptions, snapshotQueries } from '@shared/query/optimistic-mutation'
+import { createTestQueryClient } from '@tests/support/create-query-wrapper'
 
 type LikeState = { count: number; liked: boolean }
 
@@ -10,7 +11,7 @@ const LIKED_STATE: LikeState = { count: 1, liked: true }
 let queryClient: QueryClient
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
 })
 
 afterEach(() => onlineManager.setOnline(true))

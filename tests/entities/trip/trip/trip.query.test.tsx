@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, QueryClient } from '@tanstack/react-query'
+import { notifyManager, type QueryClient } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { TripLikeState } from '@entities/trip/trip/trip.type'
 import type { TripUserState } from '@entities/trip/user-state/user-state.type'
@@ -8,7 +8,7 @@ import { createSuccessBody } from '@shared/api/api-envelope'
 import { ApiError } from '@shared/api/api-error'
 import messages from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { mockNextIntl } from '@tests/support/next-intl'
 
@@ -64,7 +64,7 @@ let queryClient: QueryClient
 
 beforeEach(() => {
     Object.values({ ...tripActions, ...userStateActions, saveDayMemo }).forEach((action) => action.mockReset())
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
 })
 
 const renderQueryHook = <Result,>(useHook: () => Result) => renderHook(useHook, { wrapper: createQueryWrapper(queryClient) }).result

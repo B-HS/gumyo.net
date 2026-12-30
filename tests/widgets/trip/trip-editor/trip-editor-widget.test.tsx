@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { QueryClient, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { FC } from 'react'
 import { useForm } from 'react-hook-form'
@@ -9,7 +9,7 @@ import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { LEAVE_TEXT } from '@shared/constants/leave-text'
 import ko from '@shared/trip/messages/ko.json'
 import { TRIP_QUERY_KEY } from '@shared/trip/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { mockNextIntl } from '@tests/support/next-intl'
 import type { TripEditorTab, TripEditorTabProps } from '@widgets/trip/trip-editor/trip-editor.type'
 
@@ -61,7 +61,7 @@ const TABS = [
 ] as const satisfies readonly TripEditorTab[]
 
 const renderEditor = (detail?: object) => {
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    const queryClient = createTestQueryClient({ staleTime: Infinity })
     if (detail) queryClient.setQueryData(TRIP_QUERY_KEY.TRIP.DETAIL(TRIP_ID), detail)
     const editor = () => (
         <TooltipProvider>

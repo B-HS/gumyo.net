@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
-import { notifyManager, onlineManager, QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { notifyManager, onlineManager, type QueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { z } from 'zod'
 import type { CalendarEventChanges, CalendarGroup, CalendarOccurrence } from '@entities/hub-calendar/hub-calendar.type'
 import { calendarIdSchema, type OccurrenceTarget } from '@entities/hub-calendar/hub-calendar.validate'
 import { ApiError } from '@shared/api/api-error'
 import { QUERY_KEY } from '@shared/query/query-key'
-import { createQueryWrapper } from '@tests/support/create-query-wrapper'
+import { createQueryWrapper, createTestQueryClient } from '@tests/support/create-query-wrapper'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 
@@ -73,7 +73,7 @@ const readEvents = (queryKey: readonly string[]) => queryClient.getQueryData<Cal
 const isInvalidated = (queryKey: readonly string[]) => queryClient.getQueryState(queryKey)?.isInvalidated
 
 beforeEach(() => {
-    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    queryClient = createTestQueryClient()
 })
 
 afterEach(() => {
