@@ -30,7 +30,8 @@ type SiteProxyConfig = {
     rewrites?: readonly { pattern: RegExp; destination: string }[]
     /** Pages and API paths that are gone, with the page that took their place. Their query is dropped. */
     movedPaths?: readonly { pattern: RegExp; destination: string }[]
-    getResponseHeaders?: (context: SiteResponseContext) => Record<string, string>
+    /** `null` takes away a header that all sites have. */
+    getResponseHeaders?: (context: SiteResponseContext) => Record<string, string | null>
 }
 
 const INLINE = "'unsafe-inline'"
@@ -47,6 +48,7 @@ const GUMYO_CONSOLE_PATH = /^\/(?:admin|manage)(?:\/|$)/
 /** A model that the user runs on the same computer answers questions about the memos. */
 const LOCAL_MODEL_HOSTS = ['http://localhost:*', 'http://127.0.0.1:*']
 const MEMO_APP_PATH = /^\/app(?:\/|$)/
+const MEMO_EMBED_PATH = /^\/embed\//
 
 const getHubOrigin = () => new URL(getHubUrl()).origin
 
@@ -130,22 +132,26 @@ export const SITE_PROXY_CONFIG: Readonly<Record<SiteId, SiteProxyConfig>> = {
         resolveLocale: createCookieLocaleReader({ cookieName: 'memo-locale', defaultLocale: SITES.memo.defaultLocale }),
         session: { protectedPatterns: [MEMO_APP_PATH], loginPath: '/login' },
         getResponseHeaders: ({ pathname, nonce }) => ({
-            'Content-Security-Policy': createContentSecurityPolicy({
-                script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],
-                style: [INLINE],
-                img: ['data:', 'blob:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS, MAP_TILE_ORIGIN],
-                media: ['blob:', ...getDriveDownloadSources()],
-                connect: [
-                    ...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]),
-                    SIGNED_FILE_HOST,
-                    ...LOCAL_MODEL_HOSTS,
-                    ...getPlaceSearchOrigins(),
-                ],
-                font: [],
-                frame: ['blob:', ...getDriveDownloadSources()],
-                worker: [],
-                manifest: [],
-            }),
+            'Content-Security-Policy': createContentSecurityPolicy(
+                {
+                    script: [`'nonce-${nonce}'`, "'strict-dynamic'", ...DEVELOPMENT_SCRIPT_SOURCES],
+                    style: [INLINE],
+                    img: ['data:', 'blob:', ...getDriveDownloadSources(), ...STORAGE_AVATAR_HOSTS, MAP_TILE_ORIGIN],
+                    media: ['blob:', ...getDriveDownloadSources()],
+                    connect: [
+                        ...new Set([getHubOrigin(), new URL(getHubUploadUrl()).origin]),
+                        SIGNED_FILE_HOST,
+                        ...LOCAL_MODEL_HOSTS,
+                        ...getPlaceSearchOrigins(),
+                    ],
+                    font: [],
+                    frame: ['blob:', ...getDriveDownloadSources()],
+                    worker: [],
+                    manifest: [],
+                },
+                { isEmbeddable: MEMO_EMBED_PATH.test(pathname) },
+            ),
+            ...(MEMO_EMBED_PATH.test(pathname) ? { 'X-Frame-Options': null } : {}),
             ...SERVICE_WORKER_FILE_HEADERS[pathname],
             ...(MEMO_APP_PATH.test(pathname) ? { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } : {}),
         }),

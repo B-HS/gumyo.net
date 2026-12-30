@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { memoPageSchema } from '@entities/memo/page/page.schema'
+import { publicRowSchema, publicSourceSchema, publicViewSchema } from '@entities/memo/publication/public-database.schema'
 import { PUBLIC_THEMES } from '@entities/memo/publication/publication.schema'
 import { isoDateStringSchema } from '@shared/api/api-envelope'
 
@@ -37,9 +39,15 @@ export const publicPageSchema = z.object({
         imageFileId: z.string().nullable(),
     }),
     id: z.string(),
+    kind: memoPageSchema.shape.kind,
     title: z.string(),
     updatedAt: isoDateStringSchema,
     content: z.array(nodeSchema),
+    /** Those of the database, or those that stand in the text. */
+    views: z.array(publicViewSchema).default([]),
+    sources: z.array(publicSourceSchema).default([]),
+    /** What a row has in the properties of its source, which is the only one then. */
+    row: publicRowSchema.nullish(),
     /** The memos above it, beginning with the published one. Empty when its owner does not show them. */
     path: z.array(linkSchema),
     children: z.array(linkSchema),

@@ -11,6 +11,8 @@ export const MEMO_QUERY_KEY = {
     FILES_OF: (kind: string | null) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'files', kind] as const,
     /** What the user has published. */
     PUBLICATIONS: [...QUERY_KEY.VIEWER.ALL, 'memo', 'publications'] as const,
+    /** How often a published page was opened. */
+    VISITS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'visits', pageId] as const,
     /** Who may see a page. */
     ACCESS: (pageId: string) => [...QUERY_KEY.VIEWER.ALL, 'memo', 'access', pageId] as const,
     /** The invites that the user got. */

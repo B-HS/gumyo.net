@@ -42,8 +42,8 @@ const isHubAuthPathOpen = (site: SiteId, pathname: string) => {
 
 const rewriteToNotFound = (request: NextRequest) => NextResponse.rewrite(createUrl(request, SITES_ROOT))
 
-const withHeaders = (response: NextResponse, headers: Record<string, string>) => {
-    Object.entries(headers).forEach(([name, value]) => response.headers.set(name, value))
+const withHeaders = (response: NextResponse, headers: Record<string, string | null>) => {
+    Object.entries(headers).forEach(([name, value]) => (value === null ? response.headers.delete(name) : response.headers.set(name, value)))
     return response
 }
 
@@ -62,7 +62,7 @@ const getSiteHeaders = (request: NextRequest, site: SiteId, host: string, nonce:
     }
 }
 
-const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHeaders: Record<string, string>) => {
+const routeToSite = (request: NextRequest, site: SiteId, nonce: string, siteHeaders: Record<string, string | null>) => {
     const { pathname, search } = request.nextUrl
     const {
         dottedPagePattern,

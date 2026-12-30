@@ -61,7 +61,7 @@ describe('배포한 메모의 화면', () => {
             </SetLocaleContext>,
         )
 
-        expect(readPaths(calls)).toEqual(['/api/memo/public/jeju-trip/pages/hotels'])
+        expect(readPaths(calls)).toEqual(['/api/memo/public/jeju-trip/pages/hotels', '/api/memo/public/jeju-trip/views'])
         expect(screen.getByRole('heading', { level: 1, name: '숙소' })).toBeTruthy()
         expect(screen.getByText('바다가 보이는 쪽')).toBeTruthy()
         expect(screen.getAllByRole('link', { name: '우리 여행' }).map((link) => link.getAttribute('href'))).toEqual(['/p/jeju-trip', '/p/jeju-trip'])
