@@ -1,6 +1,6 @@
-import type { Quad, QuadSize } from '@shared/scan-cropper/lib/geometry'
-import { solveHomography } from '@shared/scan-cropper/lib/geometry'
-import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import type { Quad, QuadSize } from '@shared/lib/document-scan/geometry'
+import { solveHomography } from '@shared/lib/document-scan/geometry'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
 
 const MIN_DENOMINATOR = 1e-9
 const CHANNEL_COUNT = 4

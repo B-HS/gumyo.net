@@ -3,7 +3,8 @@ import { convertHeicToJpeg } from '@shared/scan-cropper/lib/decode-heic'
 import { decodeTiff } from '@shared/scan-cropper/lib/decode-tiff'
 import { ImageLoadError } from '@shared/scan-cropper/lib/errors'
 import { detectImageFormat, isSupportedImageFormat } from '@shared/scan-cropper/lib/image-format'
-import type { LoadedImage, RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
+import type { LoadedImage } from '@shared/scan-cropper/lib/image.type'
 
 const createLoadedImage = (
     sourceWidth: number,

@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import type { Point, Quad } from '@shared/scan-cropper/lib/geometry'
+import type { Point, Quad } from '@shared/lib/document-scan/geometry'
 import { ScanError, type ScanErrorCode } from '@shared/scan-cropper/lib/errors'
 import { scanImage } from '@shared/scan-cropper/lib/scan'
-import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
 
 const createImage = (width: number, height: number, colorAt: (x: number, y: number) => [number, number, number, number]): RgbaImage => {
     const data = new Uint8ClampedArray(width * height * 4)

@@ -1,4 +1,4 @@
-import type { RgbaImage } from '@shared/scan-cropper/lib/image.type'
+import type { RgbaImage } from '@shared/lib/document-scan/rgba-image.type'
 
 const RED_WEIGHT = 0.299
 const GREEN_WEIGHT = 0.587

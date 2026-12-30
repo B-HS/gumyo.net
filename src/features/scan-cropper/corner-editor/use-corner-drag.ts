@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { clamp } from '@shared/lib/math'
-import type { Point } from '@shared/scan-cropper/lib/geometry'
+import type { Point } from '@shared/lib/document-scan/geometry'
 
 type CornerDragOptions = {
     imageWidth: number
