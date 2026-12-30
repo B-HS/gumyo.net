@@ -1,9 +1,8 @@
 'use client'
 
-import { useRef, useState, type FC, type ReactNode } from 'react'
-import { Popover, PopoverContent, PopoverTrigger } from '@sharpening/core/components/popover'
+import { useState, type FC, type ReactNode } from 'react'
 import type { RichTextUrlLabels } from '@features/rich-text/rich-text-editor.type'
-import { RichTextPopoverField } from '@features/rich-text/rich-text-popover-field'
+import { UrlPopover } from '@features/rich-text/url-popover'
 import { EditorToolbarButton } from '@shared/ui/editor-toolbar-button'
 
 export type RichTextUrlPopoverProps = {
@@ -30,27 +29,12 @@ export const RichTextUrlPopover: FC<RichTextUrlPopoverProps> = ({
     isValidUrl,
     onApply,
 }) => {
-    const isAppliedRef = useRef(false)
     const [isOpen, setIsOpen] = useState(false)
 
-    const handleOpenChange = (nextIsOpen: boolean) => {
-        if (nextIsOpen) isAppliedRef.current = false
-        setIsOpen(nextIsOpen)
-    }
-
-    const handleApply = (url: string) => {
-        isAppliedRef.current = true
-        setIsOpen(false)
-        onApply(url)
-    }
-
-    const handleCloseAutoFocus = (event: Event) => {
-        if (isAppliedRef.current) event.preventDefault()
-    }
-
     return (
-        <Popover open={isOpen} onOpenChange={handleOpenChange}>
-            <PopoverTrigger asChild>
+        <UrlPopover
+            title={labels.title}
+            trigger={
                 <EditorToolbarButton
                     label={labels.trigger}
                     line={isPinned ? 'start' : 'end'}
@@ -59,23 +43,16 @@ export const RichTextUrlPopover: FC<RichTextUrlPopoverProps> = ({
                     disabled={isDisabled}>
                     {icon}
                 </EditorToolbarButton>
-            </PopoverTrigger>
-            <PopoverContent
-                align={isPinned ? 'end' : 'start'}
-                aria-label={labels.title}
-                className='w-80 max-w-[calc(100vw-2rem)]'
-                onCloseAutoFocus={handleCloseAutoFocus}>
-                <RichTextPopoverField
-                    type='url'
-                    inputMode='url'
-                    placeholder={labels.placeholder}
-                    labels={{ field: labels.field, hint: labels.description, cancel: labels.cancel, apply: labels.apply }}
-                    initialValue={initialUrl}
-                    getError={(url) => (isValidUrl(url) ? undefined : labels.invalid)}
-                    onCancel={() => setIsOpen(false)}
-                    onApply={handleApply}
-                />
-            </PopoverContent>
-        </Popover>
+            }
+            isOpen={isOpen}
+            onOpenChange={setIsOpen}
+            align={isPinned ? 'end' : 'start'}
+            type='url'
+            placeholder={labels.placeholder}
+            labels={{ field: labels.field, hint: labels.description, cancel: labels.cancel, apply: labels.apply }}
+            initialValue={initialUrl}
+            getError={(url) => (isValidUrl(url) ? undefined : labels.invalid)}
+            onApply={onApply}
+        />
     )
 }

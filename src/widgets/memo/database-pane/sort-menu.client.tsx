@@ -1,8 +1,6 @@
 'use client'
 
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { ArrowUpDown, GripVertical, Plus, X } from 'lucide-react'
+import { ArrowUpDown, Plus, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
@@ -15,7 +13,9 @@ import { useDragLabels } from '@features/memo/database/use-drag-labels'
 import { useSortName } from '@features/memo/database-view/use-sort-name'
 import { useViewChoice } from '@features/memo/database-view/use-view-choice'
 import { reorderItems } from '@features/sortable-rows/reorder'
+import { SortableHandle } from '@features/sortable-rows/sortable-handle'
 import { SortableRows } from '@features/sortable-rows/sortable-rows'
+import { useSortableRow } from '@features/sortable-rows/use-sortable-row'
 import { ActionMenu } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { OptionSelect } from '@shared/ui/option-select'
@@ -38,24 +38,13 @@ const getSortId = (sort: MemoRowSort) => ('field' in sort ? sort.field : sort.pr
 
 const SortRow: FC<SortRowProps> = ({ id, name, sort, choices, onChange, onRemove }) => {
     const t = useTranslations('memo')
-    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id })
+    const { rowProps, handleProps, isDragging } = useSortableRow(id)
 
     return (
         <div
-            ref={setNodeRef}
-            style={{ transform: CSS.Transform.toString(transform), transition }}
+            {...rowProps}
             className={cn('flex items-center gap-1.5 border-b border-border bg-popover px-1 py-1.5', isDragging && 'relative z-10 opacity-80')}>
-            <Button
-                ref={setActivatorNodeRef}
-                type='button'
-                variant='ghost'
-                size='icon-xs'
-                aria-label={t('database.drag', { name })}
-                className='cursor-grab touch-none text-muted-foreground'
-                {...attributes}
-                {...listeners}>
-                <GripVertical aria-hidden='true' />
-            </Button>
+            <SortableHandle label={t('database.drag', { name })} {...handleProps} />
             {'field' in sort ? (
                 <span className='min-w-0 flex-1 truncate text-xs leading-normal'>{name}</span>
             ) : (

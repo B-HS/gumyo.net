@@ -4,7 +4,6 @@ import type { Editor } from '@tiptap/core'
 import { FileText, Globe, History, LockOpen, Maximize2, MessageSquare, Palette, Sparkles, TextSearch, UserPlus, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import dynamic from 'next/dynamic'
-import { Popover as PopoverParts } from 'radix-ui'
 import { type FC, type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Popover, PopoverContent } from '@sharpening/core/components/popover'
@@ -58,6 +57,7 @@ import { CloseBarButton } from '@shared/ui/close-bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { PageBarTrail } from '@shared/ui/page-bar-trail'
+import { PopoverAnchor } from '@shared/ui/popover-anchor'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { useMemoTemplates } from '@features/memo/memo-commands/use-memo-templates'
 import { MemoBody } from '@widgets/memo/body-pane/memo-body.client'
@@ -328,11 +328,11 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                         )}
                         <FavoriteButton page={page} />
                         <Popover open={isLookOpen} onOpenChange={setIsLookOpen}>
-                            <PopoverParts.Anchor asChild>
+                            <PopoverAnchor asChild>
                                 <div className='flex items-stretch'>
                                     <PaneMenu isWide label={t('more')} items={[...findActions, lookAction, ...listBodyActions(page, view)]} />
                                 </div>
-                            </PopoverParts.Anchor>
+                            </PopoverAnchor>
                             <PopoverContent
                                 align='end'
                                 aria-label={t('look.title')}

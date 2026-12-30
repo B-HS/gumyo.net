@@ -13,8 +13,7 @@ import { isMemoLink } from '@features/memo/body-schema/body-link'
 const SINGLE_BREAK = /(?<!\n)\n(?!\n)/g
 
 const TEXT_CLASS = [
-    'min-w-0 gap-2 text-xs wrap-anywhere [&>*]:mt-0 [&_ol]:text-xs [&_p]:text-xs [&_ul]:text-xs',
-    '[&_:is(h1,h2,h3,h4,h5,h6)]:text-xs [&_:is(h1,h2,h3,h4,h5,h6)>a]:hidden',
+    'wrap-anywhere',
     '[&_a[href^="/app/u/"]]:cursor-default [&_a[href^="/app/u/"]]:font-medium [&_a[href^="/app/u/"]]:text-foreground [&_a[href^="/app/u/"]]:no-underline',
     '[&_a[href^="/app/u/"]]:bg-muted [&_a[href^="/app/u/"]]:px-0.5',
 ].join(' ')
@@ -37,6 +36,7 @@ export const CommentText: FC<{ text: string }> = ({ text: written }) => {
                 <AiChatMarkdown
                     content={stripMarkdownImages(text).replaceAll(SINGLE_BREAK, '  \n')}
                     labels={{ checked: t('askChecked'), unchecked: t('askUnchecked') }}
+                    size='comment'
                     className={TEXT_CLASS}
                 />
             )}
