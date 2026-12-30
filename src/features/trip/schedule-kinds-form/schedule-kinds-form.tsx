@@ -2,12 +2,11 @@
 'use no memo'
 
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useRef, useState, type ComponentProps, type FC } from 'react'
+import { useRef, useState, type FC } from 'react'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
-import { Input } from '@sharpening/core/components/input'
 import type { ScheduleKindInput, ScheduleKindsSaveValues } from '@entities/trip/trip/trip.validate'
+import { createTripTextField } from '@features/trip/form-field/create-trip-text-field'
 import { FORM_ISSUE_OPTIONS } from '@features/trip/form/form-issue'
 import { EMPTY_TO_NULL } from '@features/trip/form/form-value'
 import { TripForm } from '@features/trip/form/trip-form'
@@ -22,11 +21,8 @@ import {
     type KindReplacements,
     type KindUsage,
 } from '@features/trip/schedule-kinds-form/resolve-kind-replacements'
-import { SortableRow } from '@features/trip/sortable-rows/sortable-row'
-import { SortableRows } from '@features/trip/sortable-rows/sortable-rows'
+import { SortableRowsSection } from '@features/trip/sortable-rows/sortable-rows-section'
 import { SCHEDULE_KIND_COLOR_TOKENS, SCHEDULE_KIND_MIN_COUNT } from '@shared/trip/constants/trip'
-import { BarButton } from '@shared/ui/bar-button'
-import { Section } from '@shared/ui/section'
 import { SwatchSelect } from '@shared/ui/swatch-select'
 
 export type ScheduleKindsFormProps = {
@@ -44,6 +40,8 @@ const createEmptyKind = () =>
 
 const getSavedIds = (kinds: readonly { id?: string }[]) => kinds.flatMap(({ id }) => id ?? [])
 
+const KindTextField = createTripTextField<ScheduleKindsFormInput>('kind')
+
 export const ScheduleKindsForm: FC<ScheduleKindsFormProps> = ({ defaultValues, usageByKindId, onSubmit }) => {
     const addButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -56,20 +54,15 @@ export const ScheduleKindsForm: FC<ScheduleKindsFormProps> = ({ defaultValues, u
         resolver: zodResolver(scheduleKindsFormSchema, FORM_ISSUE_OPTIONS),
         defaultValues: { items: defaultValues },
     })
-    const { control, register, formState } = form
+    const { control, formState } = form
     const { fields, append, move, remove } = useFieldArray({ control, name: 'items', keyName: 'fieldKey' })
     const items = useWatch({ control, name: 'items' })
 
-    const itemErrors = formState.errors.items
-    const isRemovable = fields.length > SCHEDULE_KIND_MIN_COUNT
     const colorOptions = SCHEDULE_KIND_COLOR_TOKENS.map((token) => ({
         value: token,
         label: t(`colors.${token}`),
         swatch: { className: SCHEDULE_KIND_SWATCH_CLASS[token] },
     }))
-
-    const getTextFieldProps = (index: number, name: 'label' | 'legendLabel' | 'bufferLabel') =>
-        ({ htmlFor: `kind-${index}-${name}`, error: itemErrors?.[index]?.[name]?.message }) satisfies Partial<ComponentProps<typeof TripFormField>>
 
     const handleRequestDelete = (index: number) => {
         const field = fields[index]
@@ -110,66 +103,53 @@ export const ScheduleKindsForm: FC<ScheduleKindsFormProps> = ({ defaultValues, u
 
     return (
         <TripForm form={form} label={t('title')} onSubmit={handleSubmit}>
-            <Section
+            <SortableRowsSection
                 title={t('title')}
                 description={t('description')}
-                count={fields.length}
-                end={<BarButton ref={addButtonRef} label={t('add')} icon={<Plus />} onClick={() => append(createEmptyKind())} />}>
-                {itemErrors?.root?.message ? (
-                    <div className='border-b border-border px-3.5 py-3'>
-                        <TripFieldError message={itemErrors.root.message} />
-                    </div>
-                ) : null}
-                <SortableRows ids={fields.map(({ fieldKey }) => fieldKey)} onReorder={move}>
-                    {fields.map(({ fieldKey }, index) => (
-                        <SortableRow
-                            key={fieldKey}
-                            id={fieldKey}
-                            index={index}
-                            removeLabel={t('remove')}
-                            onRemove={isRemovable ? () => handleRequestDelete(index) : undefined}>
-                            <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
-                                <TripFormField {...getTextFieldProps(index, 'label')} label={t('name')}>
+                addLabel={t('add')}
+                addButtonRef={addButtonRef}
+                removeLabel={t('remove')}
+                rowKeys={fields.map(({ fieldKey }) => fieldKey)}
+                onAdd={() => append(createEmptyKind())}
+                onMove={move}
+                onRemove={fields.length > SCHEDULE_KIND_MIN_COUNT ? handleRequestDelete : undefined}
+                lead={
+                    formState.errors.items?.root?.message ? (
+                        <div className='border-b border-border px-3.5 py-3'>
+                            <TripFieldError message={formState.errors.items.root.message} />
+                        </div>
+                    ) : null
+                }
+                renderRow={(index) => (
+                    <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'>
+                        <KindTextField name={`items.${index}.label`} label={t('name')} placeholder={t('namePlaceholder')} />
+                        <KindTextField name={`items.${index}.legendLabel`} label={t('legend')} placeholder={t('legendPlaceholder')} />
+                        <Controller
+                            control={control}
+                            name={`items.${index}.colorToken`}
+                            render={({ field, fieldState }) => (
+                                <TripFormField htmlFor={`kind-${index}-colorToken`} label={t('color')} error={fieldState.error?.message}>
                                     {(controlProps) => (
-                                        <Input {...controlProps} placeholder={t('namePlaceholder')} {...register(`items.${index}.label`)} />
-                                    )}
-                                </TripFormField>
-                                <TripFormField {...getTextFieldProps(index, 'legendLabel')} label={t('legend')}>
-                                    {(controlProps) => (
-                                        <Input {...controlProps} placeholder={t('legendPlaceholder')} {...register(`items.${index}.legendLabel`)} />
-                                    )}
-                                </TripFormField>
-                                <Controller
-                                    control={control}
-                                    name={`items.${index}.colorToken`}
-                                    render={({ field, fieldState }) => (
-                                        <TripFormField htmlFor={`kind-${index}-colorToken`} label={t('color')} error={fieldState.error?.message}>
-                                            {(controlProps) => (
-                                                <SwatchSelect
-                                                    {...controlProps}
-                                                    className='w-full'
-                                                    options={colorOptions}
-                                                    value={field.value ?? 'muted'}
-                                                    onValueChange={field.onChange}
-                                                />
-                                            )}
-                                        </TripFormField>
-                                    )}
-                                />
-                                <TripFormField {...getTextFieldProps(index, 'bufferLabel')} label={t('buffer')}>
-                                    {(controlProps) => (
-                                        <Input
+                                        <SwatchSelect
                                             {...controlProps}
-                                            placeholder={t('bufferPlaceholder')}
-                                            {...register(`items.${index}.bufferLabel`, EMPTY_TO_NULL)}
+                                            className='w-full'
+                                            options={colorOptions}
+                                            value={field.value ?? 'muted'}
+                                            onValueChange={field.onChange}
                                         />
                                     )}
                                 </TripFormField>
-                            </div>
-                        </SortableRow>
-                    ))}
-                </SortableRows>
-            </Section>
+                            )}
+                        />
+                        <KindTextField
+                            name={`items.${index}.bufferLabel`}
+                            label={t('buffer')}
+                            options={EMPTY_TO_NULL}
+                            placeholder={t('bufferPlaceholder')}
+                        />
+                    </div>
+                )}
+            />
             {deleteTarget ? (
                 <KindDeleteDialog
                     key={deleteTarget.fieldKey}

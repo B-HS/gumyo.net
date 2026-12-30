@@ -4,10 +4,10 @@ import { useTranslations } from 'next-intl'
 import type { FC } from 'react'
 import { useFieldArray, useFormContext } from 'react-hook-form'
 import type { DayInput, DayValues } from '@entities/trip/trip/trip.validate'
-import { DayRowsSection } from '@features/trip/day-form/day-rows-section'
 import { DayTextField } from '@features/trip/day-form/day-text-field'
 import { EMPTY_TO_NULL } from '@features/trip/form/form-value'
 import type { RouteInput } from '@features/trip/form/trip-form.schema'
+import { SortableRowsSection } from '@features/trip/sortable-rows/sortable-rows-section'
 
 const EMPTY_ROUTE = { origin: '', destination: '', minutes: 0, pathText: null, formula: null } satisfies RouteInput
 
@@ -17,7 +17,7 @@ export const DayRouteFields: FC = () => {
     const { fields, append, move, remove } = useFieldArray({ control, name: 'routes', keyName: 'fieldKey' })
 
     return (
-        <DayRowsSection
+        <SortableRowsSection
             title={t('routesTitle')}
             addLabel={t('addRoute')}
             removeLabel={t('removeRoute')}
