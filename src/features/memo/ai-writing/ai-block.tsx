@@ -10,7 +10,6 @@ import { Textarea } from '@sharpening/core/components/textarea'
 import { type AiBlockData, createAiBlock } from '@entities/memo/body/ai-block'
 import { AiChatMarkdown } from '@features/ai-chat/ai-chat-markdown'
 import { stripMarkdownImages } from '@features/ai-chat/strip-markdown-images'
-import { AI_MARKDOWN_CLASS } from '@features/memo/ai-writing/ai-markdown-class.constant'
 import { useAiAnswer } from '@features/memo/ai-writing/use-ai-answer'
 import { readWholeMemo } from '@features/memo/ai-writing/writing-target'
 import { createWritingMessages } from '@features/memo/ai-writing/writing-task'
@@ -166,7 +165,8 @@ export const AiBlock: FC<AiBlockProps> = ({ data, editor, node, getPos, updateAt
                     <AiChatMarkdown
                         content={stripMarkdownImages(text)}
                         labels={{ checked: t('askChecked'), unchecked: t('askUnchecked') }}
-                        className={AI_MARKDOWN_CLASS}
+                        size='chat'
+                        className='px-4 py-3'
                     />
                 </div>
             )}
