@@ -1,5 +1,5 @@
 import type { Node } from '@tiptap/pm/model'
-import { type EditorState, Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
+import { type EditorState, Plugin, PluginKey, TextSelection, type Transaction } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 
 type FoldState = { foldedIds: ReadonlySet<string>; decorations: DecorationSet }
@@ -7,6 +7,8 @@ type FoldState = { foldedIds: ReadonlySet<string>; decorations: DecorationSet }
 const HEADING = 'heading'
 const FOLDED_CLASS = 'is-folded'
 const HIDDEN_CLASS = 'is-under-folded'
+
+type FoldChange = (foldedIds: ReadonlySet<string>) => ReadonlySet<string>
 
 const foldKey = new PluginKey<FoldState>('foldedHeadings')
 
@@ -42,9 +44,9 @@ export const createFoldPlugin = (initialIds: readonly string[], onChange: (folde
                 return { foldedIds, decorations: createDecorations(doc, foldedIds) }
             },
             apply: (transaction, state) => {
-                const toggledId: unknown = transaction.getMeta(foldKey)
-                if (typeof toggledId === 'string') {
-                    const foldedIds = state.foldedIds.symmetricDifference(new Set([toggledId]))
+                const change: FoldChange | undefined = transaction.getMeta(foldKey)
+                if (change !== undefined) {
+                    const foldedIds = change(state.foldedIds)
                     return { foldedIds, decorations: createDecorations(transaction.doc, foldedIds) }
                 }
                 return transaction.docChanged ? { ...state, decorations: createDecorations(transaction.doc, state.foldedIds) } : state
@@ -59,15 +61,42 @@ export const createFoldPlugin = (initialIds: readonly string[], onChange: (folde
         props: { decorations: (state) => foldKey.getState(state)?.decorations },
     })
 
+const changeFolds = (tr: Transaction, change: FoldChange) => tr.setMeta(foldKey, change)
+
 /** Hides or shows what is below a heading on this device. A cursor in there goes to the end of the heading. */
 export const createFoldToggle = (state: EditorState, headingPos: number) => {
     const heading = state.doc.nodeAt(headingPos)
-    if (heading === null || typeof heading.attrs.id !== 'string') return null
+    if (heading === null || typeof heading.attrs.id !== 'string' || state.doc.resolve(headingPos).depth > 0) return null
 
     const { tr, doc, selection } = state
     const headingIndex = doc.resolve(headingPos).index()
     const section = findSection(doc, headingIndex)
     const cursorIndex = selection.$from.index(0)
     if (cursorIndex >= section.first && cursorIndex < section.end) tr.setSelection(TextSelection.create(doc, headingPos + heading.nodeSize - 1))
-    return tr.setMeta(foldKey, heading.attrs.id)
+    const toggled = new Set([heading.attrs.id])
+    return changeFolds(tr, (foldedIds) => foldedIds.symmetricDifference(toggled))
+}
+
+/** The headings with something below them, at the top of the memo. */
+const listFoldable = (doc: Node) =>
+    Array.from({ length: doc.childCount }, (_, index) => index).flatMap((index) => {
+        const { type, attrs }: Node = doc.child(index)
+        const section = type.name === HEADING ? findSection(doc, index) : null
+        return section !== null && section.end > section.first && typeof attrs.id === 'string'
+            ? [{ id: attrs.id, index, level: Number(attrs.level) }]
+            : []
+    })
+
+export const hasFoldable = (doc: Node) => listFoldable(doc).length > 0
+
+/** Folds or opens every heading. A cursor in what gets hidden goes to the end of the outermost heading above it. */
+export const createFoldAll = ({ tr, doc, selection }: EditorState, isFolded: boolean) => {
+    const headings = listFoldable(doc)
+    const ids = new Set(headings.map(({ id }) => id))
+    if (!isFolded) return changeFolds(tr, (foldedIds) => foldedIds.difference(ids))
+
+    const cursorIndex = selection.$from.index(0)
+    const cover = headings.find(({ index }) => index < cursorIndex && findSection(doc, index).end > cursorIndex)
+    if (cover !== undefined) tr.setSelection(TextSelection.create(doc, doc.resolve(0).posAtIndex(cover.index + 1) - 1))
+    return changeFolds(tr, (foldedIds) => foldedIds.union(ids))
 }

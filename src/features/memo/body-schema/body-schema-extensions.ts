@@ -8,6 +8,7 @@ import { Link } from '@tiptap/extension-link'
 import { OrderedList, TaskItem, TaskList } from '@tiptap/extension-list'
 import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table'
 import { StarterKit } from '@tiptap/starter-kit'
+import { createMarkerAttributes, createTextAttributes, readBodyColor, readBodyFont, readBodyFontSize } from '@entities/memo/body/body-style'
 import { BodyAttributes } from '@features/memo/body-schema/body-attributes'
 import { isBodyLink } from '@features/memo/body-schema/body-link'
 import { BODY_CARD_NODES, BODY_CONTAINER_NODES, BODY_INLINE_NODES } from '@features/memo/body-schema/body-nodes'
@@ -18,21 +19,30 @@ const QUOTE_MARK = /^["“]\s$/
 const DETAILS_MARK = /^>\s$/
 const TABLE_CELL_MIN_WIDTH_PX = 96
 
-const HIDDEN_ATTRIBUTE = { default: null, parseHTML: () => null, rendered: false }
-
 const omit = (attributes: object | undefined, names: readonly string[]) =>
     Object.fromEntries(Object.entries(attributes ?? {}).filter(([name]) => !names.includes(name)))
 
-/** Keeps the colors and fonts that other programs have set. Pasted text does not bring its own. */
+const createHiddenAttribute = (parseHTML: (element: HTMLElement) => string | null, fallback: string | null = null) => ({
+    default: fallback,
+    parseHTML,
+    rendered: false,
+})
+
+/** Colors, fonts and sizes of letters. Those that only other programs know stay in the text, and pasted text does not bring its own. */
 const BodyTextStyle = Mark.create({
     name: 'textStyle',
-    addAttributes: () => ({ color: HIDDEN_ATTRIBUTE, fontFamily: HIDDEN_ATTRIBUTE, fontSize: HIDDEN_ATTRIBUTE }),
-    parseHTML: () => [],
-    renderHTML: () => ['span', 0],
+    addAttributes: () => ({
+        color: createHiddenAttribute(({ dataset }) => readBodyColor(dataset.ink)),
+        fontFamily: createHiddenAttribute(({ dataset }) => readBodyFont(dataset.font)),
+        fontSize: createHiddenAttribute(({ dataset }) => readBodyFontSize(dataset.size)),
+    }),
+    parseHTML: () => [{ tag: 'span[data-ink]' }, { tag: 'span[data-font]' }, { tag: 'span[data-size]' }],
+    renderHTML: ({ mark: { attrs } }) => ['span', createTextAttributes(attrs), 0],
 })
 
 const BodyHighlight = Highlight.extend({
-    addAttributes: () => ({ color: { default: HIGHLIGHT_COLOR, parseHTML: () => HIGHLIGHT_COLOR, rendered: false } }),
+    addAttributes: () => ({ color: createHiddenAttribute(({ dataset }) => readBodyColor(dataset.paint) ?? HIGHLIGHT_COLOR, HIGHLIGHT_COLOR) }),
+    renderHTML: ({ mark: { attrs } }) => ['mark', createMarkerAttributes(attrs), 0],
 })
 
 const BodyLink = Link.extend({

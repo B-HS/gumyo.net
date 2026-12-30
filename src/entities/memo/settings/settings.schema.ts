@@ -11,6 +11,8 @@ export const memoSettingsSchema = z.object({
     timeZone: z.string().catch('Asia/Seoul'),
     /** Whether a quick note goes below the last one. */
     continuesQuickNote: z.boolean().catch(false),
+    /** Whether a checked item goes to the end of its list. */
+    sortsCheckedItems: z.boolean().catch(false),
     /** Whether what is shown outside the app leaves out what a memo is called. */
     hidesTitles: z.boolean().catch(false),
     /** Whether the events of the calendar show up here. `null` until the user has chosen. */
@@ -30,6 +32,7 @@ export const DEFAULT_MEMO_SETTINGS: MemoSettings = {
     defaultSort: 'editedAt',
     timeZone: 'Asia/Seoul',
     continuesQuickNote: false,
+    sortsCheckedItems: false,
     hidesTitles: false,
     showsCalendar: null,
     chosen: [],

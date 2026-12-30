@@ -25,7 +25,10 @@ import { INSERT_COMMANDS, type InsertKind } from '@features/memo/attachment/inse
 import { runBlockCommand } from '@features/memo/body-editor/body-shortcuts'
 import { LinkPopover } from '@features/memo/body-editor/link-popover'
 import { TableMenu } from '@features/memo/body-editor/table-menu'
+import { TextToolsMenu } from '@features/memo/body-editor/text-tools-menu'
 import { useBlockStyle } from '@features/memo/body-editor/use-block-style'
+import { readMarkerColor } from '@features/memo/body-style/marker-color'
+import { StylePopover } from '@features/memo/body-style/style-popover'
 import { readThreadPlace } from '@features/memo/comment/thread-place'
 import { BarButton } from '@shared/ui/bar-button'
 import { EditorToolbar } from '@shared/ui/editor-toolbar'
@@ -54,7 +57,7 @@ const TOGGLES: readonly Toggle[] = [
     { id: 'italic', Icon: Italic, shortcut: { shortcutKey: 'I' }, apply: (chain) => chain.toggleItalic() },
     { id: 'underline', Icon: Underline, shortcut: { shortcutKey: 'U' }, apply: (chain) => chain.toggleUnderline() },
     { id: 'strike', Icon: Strikethrough, shortcut: { shortcutKey: 'S', hasShiftModifier: true }, apply: (chain) => chain.toggleStrike() },
-    { id: 'highlight', Icon: Highlighter, apply: (chain) => chain.toggleHighlight() },
+    { id: 'highlight', Icon: Highlighter, apply: (chain) => chain.toggleHighlight({ color: readMarkerColor() }) },
     { id: 'code', Icon: Code, shortcut: { shortcutKey: 'E' }, apply: (chain) => chain.toggleCode() },
     { id: 'bulletList', Icon: List, shortcut: { shortcutKey: '8', hasShiftModifier: true }, apply: (chain) => chain.toggleBulletList() },
     { id: 'orderedList', Icon: ListOrdered, shortcut: { shortcutKey: '7', hasShiftModifier: true }, apply: (chain) => chain.toggleOrderedList() },
@@ -125,6 +128,7 @@ export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOp
                     />
                 </DropdownMenuContent>
             </DropdownMenu>
+            <StylePopover editor={editor} />
             {TOGGLES.map(({ id, Icon, shortcut, apply }) => (
                 <EditorToolbarButton
                     key={id}
@@ -137,6 +141,7 @@ export const BodyToolbar: FC<BodyToolbarProps> = ({ editor, isLinkOpen, onLinkOp
                 </EditorToolbarButton>
             ))}
             <TableMenu editor={editor} />
+            <TextToolsMenu editor={editor} />
         </EditorToolbar>
     )
 }

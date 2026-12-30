@@ -1,4 +1,5 @@
 import { Extension } from '@tiptap/core'
+import { createBlockAttributes, readBodyAlign, readBodyColor, readListStyle } from '@entities/memo/body/body-style'
 
 /**
  * What the hub keeps on blocks beyond what Tiptap knows, as `contract/memo/schema.json` of the hub lists it.
@@ -21,18 +22,24 @@ const ATTRIBUTES_BY_TYPE = {
 } as const
 
 const ID = 'id'
-const TEXT_ALIGN = 'textAlign'
 
-/** Pasted text brings none of them. A block gets a new id, and colors go by the names of the hub. */
+/** How the looks of a block are read from what the editor itself has written, so that they survive a copy. */
+const STYLE_READERS: Readonly<Record<string, (element: HTMLElement) => string | null>> = {
+    color: (element) => readBodyColor(element.dataset.ink),
+    background: (element) => readBodyColor(element.dataset.paint),
+    textAlign: (element) => readBodyAlign(element.dataset.align),
+    style: (element) => readListStyle(element.dataset.listStyle),
+}
+
+/** Text of other programs brings none of them. A block gets a new id, and colors go by the names of the hub. */
 const createAttribute = (name: string) => ({
     default: null,
     keepOnSplit: name !== ID,
-    parseHTML: () => null,
+    parseHTML: STYLE_READERS[name] ?? (() => null),
     renderHTML: (attributes: Record<string, unknown>) => {
         const value = attributes[name]
-        if (name === ID && typeof value === 'string') return { 'data-block-id': value }
-        if (name === TEXT_ALIGN && typeof value === 'string') return { 'data-align': value }
-        return {}
+        if (name === ID) return typeof value === 'string' ? { 'data-block-id': value } : {}
+        return name in STYLE_READERS ? createBlockAttributes({ [name]: value }) : {}
     },
 })
 

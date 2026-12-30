@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { useTranslations } from 'next-intl'
 
-const BLOCK_STYLES = ['paragraph', 'heading1', 'heading2', 'heading3', 'codeBlock'] as const
+const BLOCK_STYLES = ['paragraph', 'heading1', 'heading2', 'heading3', 'heading4', 'codeBlock'] as const
 
 export type BlockStyle = (typeof BLOCK_STYLES)[number]
 
@@ -12,6 +12,7 @@ const readStyle = (editor: Editor): BlockStyle => {
     if (editor.isActive('codeBlock')) return 'codeBlock'
     if (editor.isActive('heading', { level: 1 })) return 'heading1'
     if (editor.isActive('heading', { level: 2 })) return 'heading2'
+    if (editor.isActive('heading', { level: 4 })) return 'heading4'
     return editor.isActive('heading') ? 'heading3' : 'paragraph'
 }
 

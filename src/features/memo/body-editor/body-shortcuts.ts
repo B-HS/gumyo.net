@@ -1,6 +1,8 @@
 import { type Editor, Extension } from '@tiptap/core'
 import { Selection } from '@tiptap/pm/state'
 import { BLOCK_COMMANDS, type BlockCommandId } from '@features/memo/body-editor/block-commands.constant'
+import { pressCheckbox } from '@features/memo/body-editor/checklist-order'
+import { copyStyle, pasteStyle } from '@features/memo/body-style/text-style'
 import { duplicateUnit, findNeighbor, findSelectedUnit, moveUnit } from '@features/memo/body-editor/block-units'
 
 /** Above the shortcuts that Tiptap brings. */
@@ -34,8 +36,13 @@ export const duplicateSelectedUnit = ({ state, view }: Editor) => {
     return true
 }
 
-const toggleCheck = (editor: Editor) =>
-    editor.isActive('taskItem') && editor.commands.updateAttributes('taskItem', { checked: editor.getAttributes('taskItem').checked !== true })
+const toggleCheck = (editor: Editor) => {
+    const { $from } = editor.state.selection
+    const depth = Array.from({ length: $from.depth }, (_, index) => $from.depth - index).find((level) => $from.node(level).type.name === 'taskItem')
+    if (depth === undefined) return false
+    pressCheckbox(editor, $from.before(depth))
+    return true
+}
 
 /** The shortcuts of the Notes app of macOS. Those that Tiptap has, such as for bold text, stay. */
 export const BodyShortcuts = Extension.create({
@@ -48,6 +55,8 @@ export const BodyShortcuts = Extension.create({
         'Mod-Shift-l': ({ editor }) => editor.commands.toggleTaskList(),
         'Mod-Shift-u': ({ editor }) => toggleCheck(editor),
         'Mod-Enter': ({ editor }) => toggleCheck(editor),
+        'Mod-Alt-c': ({ editor }) => copyStyle(editor),
+        'Mod-Alt-v': ({ editor }) => pasteStyle(editor),
         'Mod-Alt-t': ({ editor }) => runBlockCommand(editor, 'table'),
         'Mod-d': ({ editor }) => duplicateSelectedUnit(editor),
         'Alt-ArrowUp': ({ editor }) => moveSelectedUnit(editor, -1),
