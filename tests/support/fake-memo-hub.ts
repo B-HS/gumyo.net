@@ -306,7 +306,7 @@ export const setUpFakeMemoHub = ({
         }
     }
 
-    const answerWebhook = (path: string, method: string, body: unknown) => {
+    const answerWebhook = (path: string, method: string, body: unknown, wanted: string | null) => {
         const [id = '', part] = path.split('/').slice(1)
         if (id === '' && method === 'GET') return createDataResponse([...webhooks.values()])
         const sent = webhookSchema.partial().parse(body ?? {})
@@ -328,7 +328,8 @@ export const setUpFakeMemoHub = ({
         const webhook = webhooks.get(id)
         if (webhook === undefined) return createErrorResponse(404, 'MEMO_WEBHOOK_NOT_FOUND', id)
         if (part === 'secret') return createDataResponse({ ...webhook, secret: 'whsec_second' })
-        if (part === 'deliveries') return createDataResponse({ items: deliveries, nextCursor: null })
+        if (part === 'deliveries')
+            return createDataResponse({ items: deliveries.filter(({ status }) => wanted === null || status === wanted), nextCursor: null })
         if (part === 'test') {
             const createdAt = new Date().toISOString()
             const delivery = deliver({
@@ -761,7 +762,7 @@ export const setUpFakeMemoHub = ({
         if (pathname === '/api/memo/link-preview')
             return createDataResponse({ url: searchParams.get('url'), title: '한국의 산', description: '이름과 높이' })
 
-        if (pathname.startsWith(WEBHOOKS_PATH)) return answerWebhook(pathname.slice(WEBHOOKS_PATH.length), method, body)
+        if (pathname.startsWith(WEBHOOKS_PATH)) return answerWebhook(pathname.slice(WEBHOOKS_PATH.length), method, body, searchParams.get('status'))
         if (pathname.startsWith('/api/memo/webhook-deliveries/')) return redeliver(pathname.split('/').at(-2))
         if (pathname.startsWith(ASKS_PATH)) return answerAsk(pathname.slice(ASKS_PATH.length), method, body)
         if (pathname.startsWith(PROVIDERS_PATH)) return answerProviders(pathname.slice(PROVIDERS_PATH.length), method, body)

@@ -2993,6 +2993,13 @@
             "rule": "Favorites, pinned memos and the 200 memos edited last are kept anyway. Pictures and files stay once they were opened.",
             "sync": "Get them now"
         },
-        "quickNoteFound": "Memos with this address"
+        "quickNoteFound": "Memos with this address",
+        "firstLine": {
+            "title": "First line of the text",
+            "hint": "How the line after the title of a new memo looks.",
+            "body": "Body",
+            "heading": "Heading",
+            "subheading": "Subheading"
+        }
     }
 }

@@ -58,6 +58,7 @@ import { PeopleProvider } from '@features/memo/people/people-context'
 import { PeerFaces } from '@features/memo/presence/peer-faces'
 import { usePeers } from '@features/memo/presence/use-peers'
 import { PublicationNotice } from '@features/memo/publication/publication-notice'
+import { startText } from '@features/memo/body-editor/start-text'
 import { TitleField } from '@features/memo/title-field/title-field'
 import { createEventChannel } from '@features/rich-text/create-event-channel'
 import { useToday } from '@shared/hooks/use-today'
@@ -136,7 +137,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
         isComplete,
         pages,
         sources,
-        settings: { client },
+        settings: { client, firstLine },
         vault: { openIds },
     } = useMemoState()
     const { rename, toggleFavorite, toggleReadOnly, restore } = useMemoCommands()
@@ -430,7 +431,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                                 placeholder={t('nameless')}
                                 isNew={page.seq === 0 && page.title === ''}
                                 onSave={(title) => rename(page, title)}
-                                onEnter={() => editor?.commands.focus('start')}
+                                onEnter={() => editor !== null && startText(editor, firstLine)}
                             />
                         ) : (
                             <h1 className='text-xl leading-snug font-semibold tracking-tight wrap-anywhere md:text-2xl'>{getName(page)}</h1>

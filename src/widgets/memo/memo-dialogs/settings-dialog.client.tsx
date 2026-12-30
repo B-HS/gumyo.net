@@ -4,7 +4,15 @@ import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@sharpening/core/components/dialog'
-import { MATH_RESULTS, MEMO_SORT_FIELDS, readMathResults, SHORTCUT_SETS, START_PAGES, WEEK_STARTS } from '@entities/memo/settings/settings.schema'
+import {
+    type FirstLine,
+    MATH_RESULTS,
+    MEMO_SORT_FIELDS,
+    readMathResults,
+    SHORTCUT_SETS,
+    START_PAGES,
+    WEEK_STARTS,
+} from '@entities/memo/settings/settings.schema'
 import { useCalendarUse } from '@features/memo/calendar/use-calendar-use'
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
@@ -17,6 +25,8 @@ import { OptionSelect } from '@shared/ui/option-select'
 import { SegmentedControl } from '@shared/ui/segmented-control'
 import { SwitchField } from '@shared/ui/switch-field'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+const FIRST_LINES = ['body', 'heading', 'subheading'] as const satisfies readonly FirstLine[]
 
 type SettingsDialogProps = { onOpenChange: (isOpen: boolean) => void; onDialogOpen: (dialog: MemoDialog) => void }
 
@@ -92,6 +102,15 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                             options={TEXT_SIZES.map((size) => ({ value: size, label: t(`look.textSizeOf.${size}`) }))}
                             value={textSize}
                             onChange={changeTextSize}
+                            isFullWidth
+                        />
+                    </FormField>
+                    <FormField label={t('firstLine.title')} htmlFor={`${id}-first-line`} hint={t('firstLine.hint')}>
+                        <SegmentedControl
+                            aria-label={t('firstLine.title')}
+                            options={FIRST_LINES.map((line) => ({ value: line, label: t(`firstLine.${line}`) }))}
+                            value={settings.firstLine === 'title' ? 'body' : settings.firstLine}
+                            onChange={(firstLine) => changeSettings({ firstLine })}
                             isFullWidth
                         />
                     </FormField>

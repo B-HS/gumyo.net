@@ -130,7 +130,7 @@ describe('웹훅', () => {
         expect(within(list).getAllByRole('listitem')).toHaveLength(2)
 
         await press(screen.getByRole('button', { name: '실패' }))
-        const row = within(screen.getByRole('list', { name: '보낸 기록' }))
+        const row = within(await screen.findByRole('list', { name: '보낸 기록' }))
         expect(row.getAllByRole('listitem')).toHaveLength(1)
         await press(row.getByRole('button', { name: /휴지통에 넣음/ }))
         expect(row.getByText('connection refused')).toBeTruthy()
