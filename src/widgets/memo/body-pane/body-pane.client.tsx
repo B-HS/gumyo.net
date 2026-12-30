@@ -243,6 +243,7 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
     const database = source === undefined ? undefined : pages.get(source.databaseId)
     const isStructureLocked = !canEdit || database === undefined || database.isReadOnly || !mayEdit(database)
     const hasSideProperties = source !== undefined && !isBeside && getPageLayout(source).place === 'side'
+    const propertyTalk = talk === null || !hasComments(page) ? null : { ...talk, onStart: canTalk ? talk.onStart : undefined }
     const toCrumb = (crumb: MemoPage) => ({ label: getName(crumb), href: getPageHref(crumb, view) })
     const crumbs = isTrashed
         ? [{ label: t('trash'), href: createListHref({ type: 'trash' }) }]
@@ -402,12 +403,13 @@ export const BodyPane: FC<BodyPaneProps> = ({ view, pageId, openedFileId, quoted
                 </header>
                 {source === undefined ? null : (
                     <PeopleProvider page={database}>
-                        <PinnedProperties page={page} source={source} isEditable={canEdit} isLocked={isStructureLocked} />
+                        <PinnedProperties page={page} source={source} isEditable={canEdit} isLocked={isStructureLocked} talk={propertyTalk} />
                         <RowProperties
                             page={page}
                             source={source}
                             isEditable={canEdit}
                             isLocked={isStructureLocked}
+                            talk={propertyTalk}
                             onLayoutOpen={() => onDialogOpen({ type: 'page-layout', source })}
                             className={cn(hasSideProperties && 'xl:absolute xl:end-8 xl:top-8 xl:w-72')}
                             onPropertyOpen={(property) => onDialogOpen({ type: 'property', source, property, view: null })}

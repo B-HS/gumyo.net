@@ -1827,9 +1827,11 @@
             "onProperty": "プロパティ一つ",
             "textGone": "元の文章は削除されました。",
             "suggest": "提案する",
-            "suggestEdit": "変更の提案",
-            "suggestDelete": "削除の提案",
+            "suggestEdit": "修正",
+            "suggestInsert": "下に追加",
+            "suggestDelete": "削除",
             "suggestPlaceholder": "変更後の文章を入力してください。",
+            "insertPlaceholder": "この下に入れる文を入力してください。",
             "reasonPlaceholder": "理由を書けます。",
             "suggested": {
                 "edit": "この変更を提案しています。",
@@ -1858,7 +1860,14 @@
             "stale": "提案の後に文章が変わったため、反映できませんでした。",
             "isFull": "コメントが多すぎるため、これ以上残せません。",
             "failed": "コメントを変更できませんでした。しばらくしてからもう一度お試しください。",
-            "save": "保存"
+            "save": "保存",
+            "files": "添付",
+            "fileAdd": "ファイルを添付",
+            "fileRemove": "{name}を外す",
+            "fileSave": "{name}をダウンロード",
+            "fileGone": "削除済み",
+            "onPropertyOf": "{name}にコメント",
+            "propertyCount": "{name}のコメント{count}件"
         },
         "presence": {
             "here": "いま一緒に見ている人: {names}",

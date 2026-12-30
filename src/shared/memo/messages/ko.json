@@ -1827,9 +1827,11 @@
             "onProperty": "속성 하나",
             "textGone": "원래 글이 지워졌습니다.",
             "suggest": "제안하기",
-            "suggestEdit": "고치기 제안",
-            "suggestDelete": "지우기 제안",
+            "suggestEdit": "고치기",
+            "suggestInsert": "아래에 넣기",
+            "suggestDelete": "지우기",
             "suggestPlaceholder": "바꿀 글을 입력하세요.",
+            "insertPlaceholder": "이 아래에 넣을 글을 입력하세요.",
             "reasonPlaceholder": "지우려는 까닭을 적을 수 있습니다.",
             "suggested": {
                 "edit": "이렇게 고치기를 제안했습니다.",
@@ -1858,7 +1860,14 @@
             "stale": "제안한 뒤에 글이 바뀌어 적용하지 못했습니다.",
             "isFull": "댓글이 너무 많아 더 남길 수 없습니다.",
             "failed": "댓글을 바꾸지 못했습니다. 잠시 뒤에 다시 해 보세요.",
-            "save": "저장"
+            "save": "저장",
+            "files": "첨부",
+            "fileAdd": "파일 붙이기",
+            "fileRemove": "{name} 빼기",
+            "fileSave": "{name} 받기",
+            "fileGone": "지워짐",
+            "onPropertyOf": "{name}에 댓글",
+            "propertyCount": "{name}의 댓글 {count}개"
         },
         "presence": {
             "here": "함께 보는 중: {names}",

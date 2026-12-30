@@ -50,6 +50,7 @@ export const ThreadItem: FC<ThreadItemProps> = ({ page, thread, people, today, i
     const isResolved = resolvedAt !== null
     const canTalk = hasRole(page, 'commenter')
     const canManage = hasRole(page, 'manager')
+    const filesPageId = canEdit(page) ? page.id : null
     const isMine = author !== null && author.id === me
     const isWaiting = suggestion != null && outcome == null && !isResolved
 
@@ -146,6 +147,7 @@ export const ThreadItem: FC<ThreadItemProps> = ({ page, thread, people, today, i
                             placeholder={t('comment.placeholder')}
                             submitLabel={t('comment.save')}
                             people={people}
+                            filesPageId={filesPageId}
                             initialText={text}
                             onCancel={() => setEditingId(null)}
                             onSubmit={async (next) => {
@@ -190,6 +192,7 @@ export const ThreadItem: FC<ThreadItemProps> = ({ page, thread, people, today, i
                 placeholder={t(people.length > 0 ? 'comment.placeholderPeople' : 'comment.placeholder')}
                 submitLabel={t('comment.reply')}
                 people={people}
+                filesPageId={filesPageId}
                 onCancel={() => setIsAnswering(false)}
                 onSubmit={async (text) => {
                     const isDone = await reply(id, { id: crypto.randomUUID(), text })
