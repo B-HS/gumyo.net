@@ -2943,7 +2943,9 @@
             "isChecked": "確認済み",
             "isCheckedBy": "{name} が確認済み",
             "isCheckedUntil": "{day}まで",
-            "isOver": "確認の期限が{day}に過ぎました"
+            "isOver": "確認の期限が{day}に過ぎました",
+            "isCheckedByMe": "自分が確認済み",
+            "isMine": "自分が担当"
         },
         "keep": {
             "put": "この端末に置く",

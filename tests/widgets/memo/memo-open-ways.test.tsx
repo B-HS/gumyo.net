@@ -206,7 +206,7 @@ test('메모의 담당과 확인 기한을 적는다', async () => {
     const today = getTodayDateOnly(Intl.DateTimeFormat().resolvedOptions().timeZone)
     expect(hub.getPage('plan')?.ownerId).toBe(USER.id)
     expect((hub.getPage('plan')?.verification?.until ?? '') > today).toBe(true)
-    expect(within(pane).getByRole('button', { name: /확인함 · .*까지 나 담당/ })).toBeDefined()
+    expect(within(pane).getByRole('button', { name: /확인함 · .*까지 내가 담당/ })).toBeDefined()
 })
 
 test('폴더를 이 기기에 두고 관리한다', async () => {

@@ -2943,7 +2943,9 @@
             "isChecked": "확인함",
             "isCheckedBy": "{name} 확인함",
             "isCheckedUntil": "{day}까지",
-            "isOver": "확인 기한이 {day}에 지났습니다"
+            "isOver": "확인 기한이 {day}에 지났습니다",
+            "isCheckedByMe": "내가 확인함",
+            "isMine": "내가 담당"
         },
         "keep": {
             "put": "이 기기에 두기",

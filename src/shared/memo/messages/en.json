@@ -2943,7 +2943,9 @@
             "isChecked": "Checked",
             "isCheckedBy": "Checked by {name}",
             "isCheckedUntil": "until {day}",
-            "isOver": "The check ended on {day}"
+            "isOver": "The check ended on {day}",
+            "isCheckedByMe": "Checked by you",
+            "isMine": "You take care of it"
         },
         "keep": {
             "put": "Keep on this device",

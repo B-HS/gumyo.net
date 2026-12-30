@@ -6,6 +6,7 @@ import type { FC } from 'react'
 import { cn } from '@sharpening/core/lib/cn'
 import { isCheckOver } from '@entities/memo/page/page-check'
 import type { MemoPage } from '@entities/memo/page/page.schema'
+import { useMe } from '@features/memo/database/use-me'
 import { useOwnerName } from '@features/memo/people/use-owner-name'
 import { fromDateOnly } from '@shared/lib/date-only'
 
@@ -15,6 +16,7 @@ type PageCheckLineProps = { page: MemoPage; today: string; onOpen?: () => void }
 export const PageCheckLine: FC<PageCheckLineProps> = ({ page, today, onOpen }) => {
     const locale = useLocale()
     const t = useTranslations('memo')
+    const me = useMe()
     const getOwnerName = useOwnerName(page)
 
     const { ownerId, verification } = page
@@ -23,13 +25,17 @@ export const PageCheckLine: FC<PageCheckLineProps> = ({ page, today, onOpen }) =
     const isOver = isCheckOver(page, today)
     const until = verification?.until == null ? undefined : fromDateOnly(verification.until.slice(0, 10))
     const day = until === undefined ? null : new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(until)
-    const checkerName = verification?.by == null ? null : getOwnerName(verification.by)
-    const ownerName = ownerId === null ? null : getOwnerName(ownerId)
+    const checkerId = verification?.by ?? null
     const CheckIcon = isOver ? BadgeAlert : BadgeCheck
+
+    const nameCheck = () => {
+        if (checkerId === null) return t('check.isChecked')
+        return checkerId === me ? t('check.isCheckedByMe') : t('check.isCheckedBy', { name: getOwnerName(checkerId) })
+    }
 
     const describeCheck = () => {
         if (isOver && day !== null) return t('check.isOver', { day })
-        const checked = checkerName === null ? t('check.isChecked') : t('check.isCheckedBy', { name: checkerName })
+        const checked = nameCheck()
         return day === null ? checked : `${checked} · ${t('check.isCheckedUntil', { day })}`
     }
 
@@ -41,10 +47,10 @@ export const PageCheckLine: FC<PageCheckLineProps> = ({ page, today, onOpen }) =
                     {describeCheck()}
                 </span>
             )}
-            {ownerName === null ? null : (
+            {ownerId === null ? null : (
                 <span className='flex items-center gap-1.5'>
                     <UserRound aria-hidden='true' className='size-3.5 shrink-0' />
-                    {t('check.isOwner', { name: ownerName })}
+                    {ownerId === me ? t('check.isMine') : t('check.isOwner', { name: getOwnerName(ownerId) })}
                 </span>
             )}
         </>
