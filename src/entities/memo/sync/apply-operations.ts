@@ -23,6 +23,7 @@ const createPage = (
     ...page,
     parentId,
     position,
+    icon: null,
     cover: null,
     filter,
     sourceId: sourceId ?? null,

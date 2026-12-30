@@ -14,6 +14,7 @@ export const publicSourceSchema = memoSourceSchema.pick({ id: true, title: true,
 export const publicRowSchema = z.object({
     id: z.string(),
     title: z.string(),
+    icon: memoPageSchema.shape.icon,
     cover: memoPageSchema.shape.cover,
     itemNumber: z.number().nullish(),
     createdAt: isoDateStringSchema.nullish(),
