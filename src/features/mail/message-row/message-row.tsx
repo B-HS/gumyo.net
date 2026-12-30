@@ -9,6 +9,7 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator,
 import { Spinner } from '@sharpening/core/components/spinner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@sharpening/core/components/tooltip'
 import { cn } from '@sharpening/core/lib/cn'
+import { getSenderName } from '@entities/mailbox/get-sender-name'
 import type { MailboxFolder, MailboxMessage } from '@entities/mailbox/mailbox.schema'
 import { HighlightText } from '@shared/ui/highlight-text'
 import { useLongPress } from '@shared/mail/hooks/use-long-press'
@@ -75,7 +76,7 @@ export const MessageRow: FC<MessageRowProps> = ({
     const t = useTranslations('mail')
     const tc = useTranslations('common')
     const locale = useLocale()
-    const senderName = message.fromAddress?.name || message.fromAddress?.address || t('unknownSender')
+    const senderName = getSenderName(message) ?? t('unknownSender')
     const subject = message.subject ?? t('noSubject')
     const date = message.receivedAt ?? message.sentAt
     const isUnread = !message.isRead

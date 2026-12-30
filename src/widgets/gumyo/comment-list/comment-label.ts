@@ -1,8 +1,8 @@
 import type { AdminCommentRecord } from '@entities/post-comment/post-comment.schema'
 import type { StatusBadgeProps } from '@features/gumyo/status-badge/status-badge'
+import { UNTITLED_LABEL } from '@shared/gumyo/constants/label'
 
 export const MISSING_POST_TEXT = '지운 글'
-const UNTITLED_POST_TEXT = '제목 없음'
 export const SECRET_NOTE = '작성자가 비밀로 쓴 댓글이라 다른 방문자에게는 계속 보이지 않습니다.'
 
 const MISSING_AUTHOR_TEXT = '없는 사용자'
@@ -13,7 +13,7 @@ export const getCommentStatus = ({ isModerated, isSecret, isHide }: AdminComment
     return isSecret || isHide ? { tone: 'neutral', label: '비밀' } : { tone: 'success', label: '보임' }
 }
 
-export const getPostTitle = (title: string | null) => (title === null ? MISSING_POST_TEXT : title.trim() || UNTITLED_POST_TEXT)
+export const getPostTitle = (title: string | null) => (title === null ? MISSING_POST_TEXT : title.trim() || UNTITLED_LABEL)
 
 export const getAuthorName = ({ userName, userEmail }: AdminCommentRecord) => userName?.trim() || userEmail || MISSING_AUTHOR_TEXT
 

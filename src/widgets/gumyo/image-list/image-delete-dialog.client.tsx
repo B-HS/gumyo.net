@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { useDeleteBlogImage } from '@entities/blog-image/blog-image.query'
 import { BLOG_IMAGE_ERROR_CODE } from '@entities/blog-image/blog-image.schema'
 import { isApiError } from '@shared/api/api-error'
+import { UNTITLED_LABEL } from '@shared/gumyo/constants/label'
 import { getConsoleErrorMessage, isMissing } from '@shared/gumyo/lib/error-message'
 import { CheckboxField } from '@shared/ui/checkbox-field'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
@@ -86,7 +87,7 @@ export const ImageDeleteDialog: FC<ImageDeleteDialogProps> = ({ image, isOpen, o
                     <ul aria-label='쓰는 곳' className='flex list-disc flex-col gap-1 ps-4 text-xs wrap-anywhere'>
                         {posts.map(({ postId, title, isDraft }) => (
                             <li key={postId}>
-                                {title || '제목 없음'}
+                                {title || UNTITLED_LABEL}
                                 {isDraft ? ' (작업본)' : ''}
                             </li>
                         ))}

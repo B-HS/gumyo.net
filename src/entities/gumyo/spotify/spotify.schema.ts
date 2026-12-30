@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import { countSchema, entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import { booleanParam, pageParam, textParam } from '@shared/gumyo/lib/list-query'
+import { ownerShape } from '@shared/gumyo/lib/owner-shape'
 
 const httpUrlSchema = z.url({ protocol: /^https?$/ })
-const ownerShape = { userId: z.string(), userEmail: z.string() }
 const accountOwnerShape = { ...ownerShape, accountName: z.string() }
 
 export const spotifyAccountSchema = z.object({

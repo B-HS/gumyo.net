@@ -43,3 +43,7 @@ export const UNSAVED_CHANGES_LABELS = {
     confirm: '나가기',
     cancel: '계속 편집',
 } as const satisfies UnsavedChangesGuardProps['labels']
+
+export const UNTITLED_LABEL = '제목 없음'
+
+export const EMPTY_BODY_LABEL = '본문 없음'

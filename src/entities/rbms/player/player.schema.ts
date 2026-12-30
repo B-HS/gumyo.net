@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { chartRefSchema } from '@entities/rbms/chart/chart-ref.schema'
+import { playDaySchema } from '@entities/rbms/player/play-day.schema'
+import { lampCountSchema } from '@entities/rbms/score/lamp-count.schema'
 import { assistGradeSchema, clearLampSchema, extraSchema } from '@entities/rbms/score/score.schema'
 import { countSchema } from '@shared/api/api-envelope'
 
@@ -16,13 +19,11 @@ export const playerProfileSchema = z.object({
 export const playerStatsSchema = z.object({
     total_plays: countSchema,
     cleared: countSchema,
-    lamps: z.array(z.object({ clear: clearLampSchema, assist_grade: assistGradeSchema, count: countSchema })),
+    lamps: z.array(lampCountSchema),
     scratch_auto_charts: countSchema,
 })
 
-const playerPlayDaySchema = z.object({ date: z.string(), plays: countSchema, play_ms: countSchema })
-
-export const playerPlayDaysSchema = z.object({ days: z.array(playerPlayDaySchema), total_plays: countSchema, total_ms: countSchema })
+export const playerPlayDaysSchema = z.object({ days: z.array(playDaySchema), total_plays: countSchema, total_ms: countSchema })
 
 const ratingBestSchema = z.object({
     clear: clearLampSchema,
@@ -33,7 +34,7 @@ const ratingBestSchema = z.object({
     scratch_auto: z.boolean(),
 })
 
-const ratedChartSchema = z.object({ md5: z.string(), title: z.string(), artist: z.string(), level: z.string() })
+const ratedChartSchema = chartRefSchema.omit({ sha256: true }).extend({ level: z.string() })
 
 const ratingEntrySchema = ratedChartSchema.extend({
     best: ratingBestSchema,
@@ -62,7 +63,7 @@ export const playerRatingSchema = z.object({
 
 export type PlayerProfile = z.infer<typeof playerProfileSchema>
 export type PlayerStats = z.infer<typeof playerStatsSchema>
-export type PlayerPlayDay = z.infer<typeof playerPlayDaySchema>
+export type PlayerPlayDay = z.infer<typeof playDaySchema>
 export type PlayerPlayDays = z.infer<typeof playerPlayDaysSchema>
 export type RatingBest = z.infer<typeof ratingBestSchema>
 export type RatingCandidate = z.infer<typeof ratingCandidateSchema>

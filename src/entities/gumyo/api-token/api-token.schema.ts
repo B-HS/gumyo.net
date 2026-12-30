@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { entityIdSchema, isoDateStringSchema } from '@shared/api/api-envelope'
 import { createEnumParam, pageParam, textParam } from '@shared/gumyo/lib/list-query'
+import { ownerShape } from '@shared/gumyo/lib/owner-shape'
 
 const API_TOKEN_STATES = ['active', 'expired'] as const
 
@@ -19,7 +20,7 @@ export const apiTokenSchema = z.object({
 /** `null` for a user without a limit. */
 const perMinuteSchema = z.number().int().positive().nullable()
 
-export const ownedApiTokenSchema = apiTokenSchema.extend({ userId: z.string(), userEmail: z.string(), perMinute: perMinuteSchema })
+export const ownedApiTokenSchema = apiTokenSchema.extend({ ...ownerShape, perMinute: perMinuteSchema })
 
 export const issuedApiTokenSchema = apiTokenSchema.omit({ lastUsedAt: true }).extend({ token: z.string().min(1) })
 
