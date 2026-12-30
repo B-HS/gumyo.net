@@ -51,6 +51,8 @@ export type MemoState = {
 export type TabMessage = { type: 'stored' } | { type: 'edit'; pageId: string; update: Uint8Array }
 
 export type MemoStoreOptions = {
+    /** Whose memos they are. What is changed here is by them until the hub answers. */
+    userId: string
     api: MemoApi
     bodyApi: BodyApi
     fileApi: FileApi
@@ -125,12 +127,13 @@ type SyncScope = 'bodies' | 'everything'
 type ThreadListener = (event: Extract<LiveEvent, { type: 'thread' }>) => void
 type ConnectionListener = (event: Extract<LiveEvent, { type: 'calendar' | 'connected' }>) => void
 
-const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>): MemoPageMap => {
+const applyDrafts = (pages: MemoPageMap, drafts: ReadonlyMap<string, BodyDraft>, userId: string): MemoPageMap => {
     const drafted = [...drafts].flatMap(([pageId, { changedAt, snippet, tags }]) => {
         const page = pages.get(pageId)
         if (page === undefined) return []
         const shownTags = isOwn(page) ? (tags ?? page.tags) : page.tags
-        return [{ ...page, snippet, tags: shownTags, updatedAt: changedAt > page.updatedAt ? changedAt : page.updatedAt }]
+        const edit = changedAt > page.updatedAt ? { updatedAt: changedAt, updatedBy: userId } : {}
+        return [{ ...page, snippet, tags: shownTags, ...edit }]
     })
     return drafted.length === 0 ? pages : new Map([...pages, ...drafted.map((page) => [page.id, page] as const)])
 }
@@ -144,6 +147,7 @@ const toPageMap = (pages: readonly MemoPage[]): MemoPageMap => toMap(pages)
  * The pages of the hub and the waiting changes are kept apart, so that an answer never takes back what the user has done in the meantime.
  */
 export const createMemoStore = ({
+    userId,
     api,
     bodyApi,
     fileApi,
@@ -218,8 +222,9 @@ export const createMemoStore = ({
             ...store.state,
             ...changes,
             pages: applyDrafts(
-                applyOperations(store.confirmed, store.queue, store.sources),
+                applyOperations(store.confirmed, store.queue, store.sources, userId),
                 new Map([...openBodies.getDrafts(), ...lockedBodies.getDrafts()]),
+                userId,
             ),
             sources: store.sources,
             views: applyViewOperations(store.views, store.queue),

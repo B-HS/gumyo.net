@@ -71,6 +71,9 @@ export const memoPageSchema = z.object({
     digest: digestSchema.nullable().catch(null).default(null),
     /** The names of the tags in the text. */
     tags: z.array(z.string()).readonly().default([]),
+    /** Who has made it, and who has last changed it. Missing when the account is gone. */
+    createdBy: z.string().nullable().default(null),
+    updatedBy: z.string().nullable().default(null),
     seq: countSchema,
     createdAt: isoDateStringSchema,
     updatedAt: isoDateStringSchema,

@@ -47,6 +47,7 @@ export const createBrowserMemoStore = (userId: string) => {
     const name = `memo-${userId}`
 
     return createMemoStore({
+        userId,
         api: memoApi,
         bodyApi,
         fileApi,

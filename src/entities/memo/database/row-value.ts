@@ -12,7 +12,7 @@ const LIST_SEPARATOR = ', '
 
 const OPTION_TYPES: readonly PropertyType[] = ['select', 'multi_select', 'status']
 
-/** Stands for the user in what a page says about who has made it. */
+/** Stands for the user in conditions. */
 export const ME = 'me'
 
 /** Whether the user can write into it. The title is one of these, although the page has it and not the values. */
@@ -21,6 +21,8 @@ export const isWritten = ({ type, madeBy }: MemoProperty) => madeBy === undefine
 export const hasOptions = ({ type }: Pick<MemoProperty, 'type'>) => OPTION_TYPES.includes(type)
 
 const createMoment = (from: string): MemoValue => ({ date: { from, to: null, timeZone: null } })
+
+const createPerson = (id: string | null): MemoValue | null => (id === null ? null : { person: [id] })
 
 /** What a row has in a property, also in those that the page knows itself. */
 export const readRowValue = (page: MemoPage, { id, type }: MemoProperty): MemoValue | null => {
@@ -34,9 +36,9 @@ export const readRowValue = (page: MemoPage, { id, type }: MemoProperty): MemoVa
         case 'edited_time':
             return createMoment(page.updatedAt)
         case 'created_by':
+            return createPerson(page.createdBy)
         case 'edited_by':
-            /** Of the pages of somebody else, only the hub knows who wrote them. */
-            return page.share === null ? { person: [ME] } : null
+            return createPerson(page.updatedBy)
         default:
             return page.values[id] ?? null
     }
