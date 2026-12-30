@@ -2,20 +2,10 @@ import * as Y from 'yjs'
 import type { BodyApi } from '@entities/memo/body/body.api'
 import { BODY_SCHEMA_VERSION, mergeBody, readBodySnippet, readBodyTags } from '@entities/memo/body/body-document'
 import type { LiveEvent } from '@entities/memo/live/live.type'
+import { type BodySession, createBodySessions, RECEIVED } from '@entities/memo/sync/body-sessions'
 import { isRefusedEdit } from '@entities/memo/sync/is-refused-edit'
 import type { BodyEdit, MemoDatabase, StoredBody } from '@entities/memo/sync/memo-database'
 import { isApiError, isNotFoundError } from '@shared/api/api-error'
-
-export type MemoBody = {
-    /**
-     * `missing` means that this device has no copy and could not get one. `outdated` means that the hub has a kind of block that this screen does not know.
-     * `locked` means that the password is needed first.
-     */
-    status: 'loading' | 'ready' | 'missing' | 'outdated' | 'locked'
-    document: Y.Doc | null
-    /** The code of the hub for what it does not take. The edits wait on this device until the user tries again or gives them up. */
-    refusal: string | null
-}
 
 /** What the lists show of a memo while the hub does not have its last edit. */
 export type BodyDraft = { changedAt: string; snippet: string; tags?: readonly string[] }
@@ -50,26 +40,19 @@ type BodyStoreOptions = {
     onRefused: (codes: readonly string[]) => void
 }
 
-type Session = {
-    body: MemoBody
+type Session = BodySession & {
     document: Y.Doc
-    listeners: Set<() => void>
-    revision: number
     unstored: Uint8Array[]
     isStoring: boolean
-    /** While the user composes a character, what comes from elsewhere has to wait. It would break the character apart. */
-    held: Uint8Array[] | null
     isVersionDue: boolean
     versionTimer: ReturnType<typeof setTimeout> | undefined
 }
 
-const RECEIVED = 'received'
 const ISO_MINUTE_LENGTH = 16
 /** The hub takes 1 MiB, and base64 makes a third more of it. */
 const UPDATE_MAX_BYTES = 700_000
 const BEHIND_CODE = 'MEMO_DOCUMENT_BEHIND'
 const OUTDATED_CODE = 'MEMO_CLIENT_OUTDATED'
-export const INITIAL_BODY: MemoBody = { status: 'loading', document: null, refusal: null }
 
 type LiveDocument = Omit<Extract<LiveEvent, { type: 'document' }>, 'type'>
 
@@ -103,8 +86,14 @@ export const createBodyStore = ({
     onSent,
     onRefused,
 }: BodyStoreOptions) => {
-    const sessions = new Map<string, Session>()
-    const refusals = new Map<string, string>()
+    const { sessions, refusals, show, receive, refuse, forgetRefusal, view } = createBodySessions<Session>({
+        open: (pageId) => open(pageId),
+        close: (pageId, session) => {
+            sessions.delete(pageId)
+            onOpenChange([...sessions.keys()])
+            void leaveVersion(pageId, session)
+        },
+    })
     const outdatedIds = new Set<string>()
     /** The revisions that this device was seen to have. */
     const keptRevisions = new Map<string, number>()
@@ -125,16 +114,6 @@ export const createBodyStore = ({
         firstUnsentAt: null,
         sendTimer: undefined,
         settleTimer: undefined,
-    }
-
-    const show = (session: Session, changes: Partial<MemoBody>) => {
-        session.body = { ...session.body, ...changes }
-        session.listeners.forEach((listener) => listener())
-    }
-
-    const receive = (session: Session, updates: readonly Uint8Array[]) => {
-        if (session.held !== null) session.held = [...session.held, ...updates]
-        else updates.forEach((update) => Y.applyUpdate(session.document, update, RECEIVED))
     }
 
     const setWaiting = (edits: readonly BodyEdit[]) => {
@@ -302,13 +281,6 @@ export const createBodyStore = ({
         return session
     }
 
-    const refuse = (pageId: string, code: string) => {
-        if (code === OUTDATED_CODE) outdatedIds.add(pageId)
-        refusals.set(pageId, code)
-        const session = sessions.get(pageId)
-        if (session !== undefined) show(session, code === OUTDATED_CODE ? { status: 'outdated', refusal: code } : { refusal: code })
-    }
-
     const add = async (pageId: string, update: Uint8Array, doneKeys: readonly number[]) => {
         const receipt = await api.add(pageId, update)
         onSent(receipt.seq, pageId)
@@ -365,11 +337,14 @@ export const createBodyStore = ({
                 return
             }
             if (!isRefusedEdit(error)) throw error
-            refuse(pageId, error.code)
+            const isOutdated = error.code === OUTDATED_CODE
+            if (isOutdated) outdatedIds.add(pageId)
+            refuse(pageId, error.code, isOutdated ? { status: 'outdated' } : {})
         }
     }
 
     return {
+        ...view,
         /** Sends the edits of all bodies. Run it in one tab at a time, after the pages that they belong to were sent. */
         sendAll: async () => {
             store.firstUnsentAt = null
@@ -460,40 +435,10 @@ export const createBodyStore = ({
                 if (session.body.status !== 'outdated') show(session, { status: 'ready' })
             }
         },
-        receiveEdit: (pageId: string, update: Uint8Array) => {
-            const session = sessions.get(pageId)
-            if (session !== undefined) receive(session, [update])
-        },
         getDrafts: (): ReadonlyMap<string, BodyDraft> => new Map([...store.sent, ...store.waiting]),
         getWaitingCount: () => store.waiting.size,
-        getBody: (pageId: string) => sessions.get(pageId)?.body ?? INITIAL_BODY,
-        /** Keeps the body open as long as someone listens. What closes it also leaves a version. A listener may come back at once, as React does. */
-        subscribe: (pageId: string, listener: () => void) => {
-            const session = sessions.get(pageId) ?? open(pageId)
-            session.listeners.add(listener)
-            return () => {
-                session.listeners.delete(listener)
-                setTimeout(() => {
-                    const current = sessions.get(pageId)
-                    if (session.listeners.size > 0 || current?.listeners !== session.listeners) return
-                    sessions.delete(pageId)
-                    onOpenChange([...sessions.keys()])
-                    void leaveVersion(pageId, current)
-                })
-            }
-        },
-        /** Keeps back what comes from elsewhere, or lets it in. */
-        setHeld: (pageId: string, isHeld: boolean) => {
-            const session = sessions.get(pageId)
-            if (session === undefined || (session.held !== null) === isHeld) return
-            const held = session.held ?? []
-            session.held = isHeld ? [] : null
-            receive(session, held)
-        },
         retry: (pageId: string) => {
-            refusals.delete(pageId)
-            const session = sessions.get(pageId)
-            if (session !== undefined) show(session, { refusal: null })
+            forgetRefusal(pageId)
             return sync('bodies')
         },
         /** Goes back to what the hub has. */
