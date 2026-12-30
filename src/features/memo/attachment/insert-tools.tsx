@@ -9,6 +9,7 @@ import { insertBlocks } from '@features/memo/attachment/insert-blocks'
 import type { InsertKind } from '@features/memo/attachment/insert-kind'
 import { useInsertFiles } from '@features/memo/attachment/use-insert-files'
 import { getBodyOwner } from '@features/memo/body-editor/body-owner'
+import { createAiBlock, EMPTY_AI_BLOCK } from '@entities/memo/body/ai-block'
 import { useDrawingFiles } from '@features/memo/drawing/use-drawing-files'
 import { useInsertRecording } from '@features/memo/audio/use-start-recording'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
@@ -70,6 +71,8 @@ export const InsertTools: FC<InsertToolsProps> = ({ editor, pageId, requests }) 
         else if (kind === 'file') fileInputRef.current?.click()
         else if (kind === 'childPage') insertChild()
         else if (kind === 'recording') void record(editor)
+        else if (kind === 'meeting') void record(editor, true)
+        else if (kind === 'aiBlock') insertBlocks(editor, [createAiBlock(EMPTY_AI_BLOCK)])
         else setOpenKind(kind)
     })
 

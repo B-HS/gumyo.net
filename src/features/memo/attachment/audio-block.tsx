@@ -2,13 +2,13 @@
 
 import { Captions, Download, Ellipsis, Mic, PencilLine, Plus, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { type FC, useRef, useState } from 'react'
+import { type FC, useEffect, useRef, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import type { AttachmentBlockProps } from '@features/memo/attachment/attachment-block.type'
 import { FileNote } from '@features/memo/attachment/file-note'
 import { useFileActions } from '@features/memo/attachment/use-file-actions'
 import { RecordedTime } from '@features/memo/audio/recorded-time'
-import { useRecording } from '@features/memo/audio/recorder-provider'
+import { useRecorder, useRecording } from '@features/memo/audio/recorder-provider'
 import { TranscriptView } from '@features/memo/audio/transcript-view'
 import { useStartRecording } from '@features/memo/audio/use-start-recording'
 import { getBodyOwner } from '@features/memo/body-editor/body-owner'
@@ -25,7 +25,9 @@ const MS_PER_SECOND = 1000
 export const AudioBlock: FC<AttachmentBlockProps> = ({ fileId, attributes: { caption }, editor, updateAttributes, deleteNode }) => {
     const audioRef = useRef<HTMLAudioElement>(null)
     const [isRenaming, setIsRenaming] = useState(false)
-    const [isReading, setIsReading] = useState(false)
+    const recorder = useRecorder()
+    const [isMeetingOver] = useState(() => recorder.getFinishedMeeting() === fileId)
+    const [isReading, setIsReading] = useState(isMeetingOver)
 
     const t = useTranslations('memo')
     const { ref, hasBeenSeen } = useHasBeenSeen()
@@ -55,6 +57,11 @@ export const AudioBlock: FC<AttachmentBlockProps> = ({ fileId, attributes: { cap
         audioRef.current.currentTime = ms / MS_PER_SECOND
         void audioRef.current.play()
     }
+
+    /** The minutes are offered once. */
+    useEffect(() => {
+        if (isMeetingOver) recorder.forgetFinishedMeeting()
+    }, [isMeetingOver, recorder])
 
     const items = [
         ...(canGoOn ? [{ key: 'record', label: t('recordGoOn'), icon: <Plus />, onSelect: handleGoOn }] : []),
@@ -109,7 +116,7 @@ export const AudioBlock: FC<AttachmentBlockProps> = ({ fileId, attributes: { cap
                     {t('transcript')}
                 </Button>
             )}
-            {isReading ? <TranscriptView fileId={fileId} name={name} editor={editor} onSeek={handleSeek} /> : null}
+            {isReading ? <TranscriptView fileId={fileId} name={name} editor={editor} isMeetingOver={isMeetingOver} onSeek={handleSeek} /> : null}
             {isRenaming ? (
                 <NameDialog
                     open

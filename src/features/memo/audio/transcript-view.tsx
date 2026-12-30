@@ -2,27 +2,28 @@
 
 import { useQuery } from '@tanstack/react-query'
 import type { Editor } from '@tiptap/core'
-import { Copy, Sparkles, TextCursorInput } from 'lucide-react'
+import { Copy, Sparkles, TextCursorInput, Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, useState } from 'react'
 import { Button } from '@sharpening/core/components/button'
 import { transcriptQueryOptions } from '@entities/memo/file/transcript.query'
 import { AiAnswerDialog } from '@features/memo/ai-writing/ai-answer-dialog'
+import { readWholeMemo } from '@features/memo/ai-writing/writing-target'
 import { formatSoundTime } from '@features/memo/audio/format-sound-time'
 import { insertBelowSound } from '@features/memo/audio/insert-below-sound'
-import { createSummaryMessages } from '@features/memo/audio/summary-messages'
+import { createMinutesMessages, createSummaryMessages } from '@features/memo/audio/summary-messages'
 import { readMarkdownBlocks } from '@features/memo/body-editor/read-markdown-blocks'
 import { copyText } from '@shared/lib/copy-text'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
 
-type TranscriptViewProps = { fileId: string; name: string; editor: Editor; onSeek: (ms: number) => void }
+type TranscriptViewProps = { fileId: string; name: string; editor: Editor; isMeetingOver: boolean; onSeek: (ms: number) => void }
 
 const SKELETON_COUNT = 3
 
 /** What was heard in a sound. A press on a line plays the sound from there. */
-export const TranscriptView: FC<TranscriptViewProps> = ({ fileId, name, editor, onSeek }) => {
-    const [isSummarizing, setIsSummarizing] = useState(false)
+export const TranscriptView: FC<TranscriptViewProps> = ({ fileId, name, editor, isMeetingOver, onSeek }) => {
+    const [asked, setAsked] = useState<'summary' | 'minutes' | null>(isMeetingOver ? 'minutes' : null)
 
     const t = useTranslations('memo')
     const { data: transcript, isError, refetch } = useQuery(transcriptQueryOptions(fileId))
@@ -79,18 +80,24 @@ export const TranscriptView: FC<TranscriptViewProps> = ({ fileId, name, editor, 
                             <TextCursorInput aria-hidden='true' />
                             {t('transcriptInsert')}
                         </Button>
-                        <Button type='button' size='xs' variant='ghost' onClick={() => setIsSummarizing(true)}>
+                        <Button type='button' size='xs' variant='ghost' onClick={() => setAsked('summary')}>
                             <Sparkles aria-hidden='true' />
                             {t('soundSummarize')}
+                        </Button>
+                        <Button type='button' size='xs' variant='ghost' onClick={() => setAsked('minutes')}>
+                            <Users aria-hidden='true' />
+                            {t('meeting')}
                         </Button>
                     </>
                 ) : null}
             </div>
-            {isSummarizing ? (
+            {asked === null ? null : (
                 <AiAnswerDialog
-                    title={t('soundSummary')}
-                    description={t('soundSummaryDescription')}
-                    messages={createSummaryMessages(name, transcript)}
+                    title={t(asked === 'minutes' ? 'meeting' : 'soundSummary')}
+                    description={t(asked === 'minutes' ? 'minutesDescription' : 'soundSummaryDescription')}
+                    messages={
+                        asked === 'minutes' ? createMinutesMessages(name, transcript, readWholeMemo(editor)) : createSummaryMessages(name, transcript)
+                    }
                     actions={(summary) => [
                         {
                             key: 'insert',
@@ -98,9 +105,9 @@ export const TranscriptView: FC<TranscriptViewProps> = ({ fileId, name, editor, 
                             onSelect: () => void readMarkdownBlocks(summary).then((blocks) => insertBelowSound(editor, fileId, blocks)),
                         },
                     ]}
-                    onOpenChange={setIsSummarizing}
+                    onOpenChange={() => setAsked(null)}
                 />
-            ) : null}
+            )}
         </div>
     )
 }

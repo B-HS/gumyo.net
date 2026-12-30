@@ -2,6 +2,7 @@
 
 import { Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import dynamic from 'next/dynamic'
 import { type ClipboardEvent, type FC, type FocusEvent, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { arrangeProperties, type PropertyInView } from '@entities/memo/database/database-parts'
@@ -46,11 +47,14 @@ import { ActionContextMenu } from '@features/memo/memo-action/action-context-men
 import type { MemoAction } from '@features/memo/memo-action/memo-action.type'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
 import { CalculationMenu } from '@widgets/memo/database-pane/calculation-menu'
+import { canFillByAi } from '@features/memo/ai-writing/fill-task'
 import { ColumnHead } from '@widgets/memo/database-pane/column-head'
 import { RowCheckbox } from '@widgets/memo/database-pane/row-checkbox'
 import { TableCell } from '@widgets/memo/database-pane/table-cell'
 import { TableRow } from '@widgets/memo/database-pane/table-row'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
+
+const AiFillDialog = dynamic(() => import('@features/memo/ai-writing/ai-fill-dialog').then((module) => module.AiFillDialog))
 
 type DatabaseTableProps = {
     /** Tells several tables of one view apart. */
@@ -147,6 +151,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
     const [hasFocus, setHasFocus] = useState(false)
     const [editing, setEditing] = useState<{ cell: GridCell; text: string | null } | null>(null)
     const [fillTo, setFillTo] = useState<number | null>(null)
+    const [filledProperty, setFilledProperty] = useState<MemoProperty | null>(null)
     const [draggedWidth, setDraggedWidth] = useState<{ propertyId: string; width: number } | null>(null)
 
     const t = useTranslations('memo')
@@ -549,6 +554,7 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                                 onFilter={() => onFilter(column.property.id)}
                                 onGroup={getGroupAction(column.property)}
                                 onCalculate={hasFoot ? undefined : () => changeCalculation(column.property.id, getFirstCalculation(column.property))}
+                                onAiFill={isReadOnly || !canFillByAi(column.property) ? undefined : () => setFilledProperty(column.property)}
                                 onDuplicate={() => void duplicateProperty(column.property.id)}
                                 onRemove={() => void removeProperty(column.property)}
                                 onWidthChange={(width) => setDraggedWidth({ propertyId: column.property.id, width })}
@@ -624,6 +630,14 @@ export const DatabaseTable: FC<DatabaseTableProps> = ({
                     <Plus aria-hidden='true' className='size-3.5' />
                     {t('database.addRow')}
                 </button>
+            )}
+            {filledProperty === null ? null : (
+                <AiFillDialog
+                    source={source}
+                    property={filledProperty}
+                    rows={chosenRowIds.size === 0 ? countedRows : countedRows.filter(({ id }) => chosenRowIds.has(id))}
+                    onOpenChange={() => setFilledProperty(null)}
+                />
             )}
         </div>
     )

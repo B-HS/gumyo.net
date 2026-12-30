@@ -7,6 +7,7 @@ export const SETTINGS_SECTIONS = [
     'lock',
     'offline',
     'ai',
+    'connect',
     'transfer',
     'webhooks',
     'developer',

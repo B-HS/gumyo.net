@@ -191,7 +191,9 @@
             "embed": "埋め込み",
             "map": "地図",
             "graph": "グラフ",
-            "ai": "AIで書く"
+            "ai": "AIで書く",
+            "meeting": "議事録",
+            "aiBlock": "AIブロック"
         },
         "blockStyle": "文字のスタイル",
         "blockUnsupported": "まだ表示できない内容です",
@@ -3087,7 +3089,8 @@
                 "ai": "AI",
                 "transfer": "読み込みと書き出し",
                 "webhooks": "Webhook",
-                "developer": "開発者"
+                "developer": "開発者",
+                "connect": "ほかのAIからメモを使う"
             },
             "hint": {
                 "general": "最初の画面、並べ替え、文字サイズ、目次",
@@ -3099,8 +3102,73 @@
                 "ai": "答えを書くAIとメモの探し方",
                 "transfer": "Notion、Evernote、Markdownファイル、ZIP",
                 "webhooks": "メモが変わるとほかのサービスに知らせる",
-                "developer": "APIでプログラムを作るとき"
-            }
+                "developer": "APIでプログラムを作るとき",
+                "connect": "Claude CodeやCodexなどのアプリとつなぐ"
+            },
+            "tokens": "APIトークン",
+            "tokensHint": "プログラムがメモを読み書きするときの鍵です。gumyo.netで作って消します。",
+            "open": "開く"
+        },
+        "meeting": "議事録",
+        "meetingListenDescription": "議事録を書くには音声を文字にする必要があります。そのためこのブラウザは音声を提供元（GoogleやAppleなど）に送ります。一緒にいる人にも伝えてください。オンにしなければ録音だけをします。",
+        "minutesDescription": "文字起こしとこのメモに書いたことを選んだAIに送って議事録を書きます。",
+        "aiBlock": {
+            "menu": "AIブロックのメニュー",
+            "edit": "指示を直す",
+            "release": "本文の文章にする",
+            "placeholder": "例: このメモを3行で要約して残りの作業を書いて"
+        },
+        "aiFill": {
+            "menu": "AIで埋める",
+            "title": "{name}を埋める",
+            "description": "行のタイトルとプロパティを選んだAIに送って値を受け取ります。値を確認してから表に入れます。",
+            "instruction": "何を埋めますか？",
+            "instructionHint": "空のままならプロパティの名前を見て埋めます。",
+            "placeholder": "例: 内容を1行で要約",
+            "emptyOnly": "空のセルだけ埋める",
+            "withText": "行の本文も送る",
+            "withTextHint": "行ごとに先頭の4,000文字まで送ります。",
+            "start": "{count}行を埋める",
+            "filling": "埋めています",
+            "nothing": "埋める値が見つかりませんでした。何を埋めるかもっと詳しく書いてください。",
+            "apply": "{count}件の値を入れる",
+            "applied": "{count}件の値を埋めました。"
+        },
+        "connectGuide": {
+            "description": "MCPを使うAIアプリにアドレスとトークンを入れると、そのアプリがメモを探して書きます。ロックしたメモは読めません。",
+            "makeToken": "1. トークンを作る",
+            "makeTokenHint": "権限の一覧のmemoから必要なものだけを選んでください。トークンは作ったときに一度だけ表示されます。この画面には入れません。",
+            "openTokens": "APIトークンの画面を開く",
+            "right": {
+                "read": "読む",
+                "write": "書く",
+                "delete": "消す"
+            },
+            "rightHint": {
+                "read": "メモとデータベースを探して読みます。",
+                "write": "メモを作り、直し、移します。変更はトークンの名前で編集履歴に残ります。",
+                "delete": "メモをゴミ箱に入れます。完全には消せません。"
+            },
+            "addServer": "2. アプリに入れる",
+            "app": "AIアプリ",
+            "appName": {
+                "claudeCode": "Claude Code",
+                "codex": "Codex",
+                "vscode": "VS Code",
+                "other": "その他"
+            },
+            "appHint": {
+                "claudeCode": "ターミナルで実行してください。「ここにトークン」を作ったトークンに置き換えます。",
+                "codex": "~/.codex/config.toml に入れ、環境変数 MEMO_API_TOKEN にトークンを置きます。",
+                "vscode": ".vscode/mcp.json に入れます。初めて起動するときにVS Codeがトークンを聞きます。",
+                "other": "Cursorのように mcpServers を使うアプリの設定に入れます。「ここにトークン」を作ったトークンに置き換えます。ログインだけを受け付けるアプリではまだ使えません。"
+            },
+            "token": "ここにトークン",
+            "address": "アドレス",
+            "addressHint": "アプリがアドレスとヘッダーを別々に聞く場合は、このアドレスと Authorization: Bearer トークンを入れます。",
+            "copy": "コピー",
+            "copied": "コピーしました。",
+            "copyFailed": "コピーできませんでした。"
         }
     }
 }

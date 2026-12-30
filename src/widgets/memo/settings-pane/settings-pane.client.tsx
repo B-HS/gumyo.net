@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { type FC, useEffect } from 'react'
+import { ConnectGuide } from '@features/memo/connect-guide/connect-guide'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import type { SettingsSection } from '@shared/memo/constants/settings-section'
@@ -50,6 +51,12 @@ export const SettingsPane: FC<SettingsPaneProps> = ({ section, onDialogOpen }) =
                 return <OfflineSettings />
             case 'ai':
                 return <AiSettings onDialogOpen={onDialogOpen} />
+            case 'connect':
+                return (
+                    <div className='max-w-2xl p-3.5'>
+                        <ConnectGuide />
+                    </div>
+                )
             case 'transfer':
                 return <TransferSettings onDialogOpen={onDialogOpen} />
             case 'developer':

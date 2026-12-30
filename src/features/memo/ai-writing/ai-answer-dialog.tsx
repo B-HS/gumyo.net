@@ -9,6 +9,7 @@ import { Spinner } from '@sharpening/core/components/spinner'
 import type { AiChatMessage } from '@entities/ai/ai.type'
 import { AiChatMarkdown } from '@features/ai-chat/ai-chat-markdown'
 import { stripMarkdownImages } from '@features/ai-chat/strip-markdown-images'
+import { AI_MARKDOWN_CLASS } from '@features/memo/ai-writing/ai-markdown-class.constant'
 import { useAiAnswer } from '@features/memo/ai-writing/use-ai-answer'
 import { useAiChoices } from '@features/memo/ask/use-ai-choices'
 import { useAskError } from '@features/memo/ask/use-ask-error'
@@ -31,11 +32,6 @@ type AiAnswerDialogProps = {
     renderText?: (text: string) => ReactNode
     onOpenChange: (isOpen: boolean) => void
 }
-
-const MARKDOWN_CLASS = [
-    'gap-2 px-4 py-3 text-xs [&>*]:mt-0 [&_ol]:text-xs [&_p]:text-xs [&_ul]:text-xs [&_:is(h1,h2,h3,h4,h5,h6)>a]:hidden',
-    '[&_:is(h1,h2,h3)]:text-sm [&_:is(h4,h5,h6)]:text-xs [&_:is(h1,h2,h3,h4,h5,h6)]:mt-3',
-].join(' ')
 
 /** Asks as soon as it opens and shows the answer, which goes into the text only when the user says so. */
 export const AiAnswerDialog: FC<AiAnswerDialogProps> = ({ title, description, messages, actions, renderText, onOpenChange }) => {
@@ -90,7 +86,7 @@ export const AiAnswerDialog: FC<AiAnswerDialogProps> = ({ title, description, me
             <AiChatMarkdown
                 content={stripMarkdownImages(text)}
                 labels={{ checked: t('askChecked'), unchecked: t('askUnchecked') }}
-                className={MARKDOWN_CLASS}
+                className={AI_MARKDOWN_CLASS}
             />
         )
     }

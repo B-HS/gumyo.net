@@ -191,7 +191,9 @@
             "embed": "Embed",
             "map": "Map",
             "graph": "Graph",
-            "ai": "Write with AI"
+            "ai": "Write with AI",
+            "meeting": "Meeting notes",
+            "aiBlock": "AI block"
         },
         "blockStyle": "Text style",
         "blockUnsupported": "This content cannot be shown yet",
@@ -3087,7 +3089,8 @@
                 "ai": "AI",
                 "transfer": "Import and export",
                 "webhooks": "Webhooks",
-                "developer": "Developer"
+                "developer": "Developer",
+                "connect": "Use memos from other AI apps"
             },
             "hint": {
                 "general": "First screen, sorting, text size, contents",
@@ -3099,8 +3102,73 @@
                 "ai": "Which AI answers, and how memos are found",
                 "transfer": "Notion, Evernote, Markdown files and ZIP",
                 "webhooks": "Tell other services when memos change",
-                "developer": "For programs that use the API"
-            }
+                "developer": "For programs that use the API",
+                "connect": "Connect apps such as Claude Code and Codex"
+            },
+            "tokens": "API tokens",
+            "tokensHint": "What programs use to read and write memos. They are made and removed at gumyo.net.",
+            "open": "Open"
+        },
+        "meeting": "Meeting notes",
+        "meetingListenDescription": "Meeting notes need the speech as text. For that, this browser sends the sound to the company that makes it, such as Google or Apple. Tell the others in the room as well. Without it, only the sound is recorded.",
+        "minutesDescription": "The transcript and what this memo says go to the AI that you chose.",
+        "aiBlock": {
+            "menu": "AI block menu",
+            "edit": "Edit the request",
+            "release": "Turn into text",
+            "placeholder": "For example: sum up this memo in three lines and list what is left to do"
+        },
+        "aiFill": {
+            "menu": "Fill with AI",
+            "title": "Fill in {name}",
+            "description": "The titles and properties of the rows go to the AI that you chose. You see the values before they go into the table.",
+            "instruction": "What should it write?",
+            "instructionHint": "Leave it empty to go by the name of the property.",
+            "placeholder": "For example: sum up the row in one line",
+            "emptyOnly": "Only empty cells",
+            "withText": "Send the text of the rows too",
+            "withTextHint": "Up to the first 4,000 characters of each row.",
+            "start": "{count, plural, one {Fill # row} other {Fill # rows}}",
+            "filling": "Filling in",
+            "nothing": "No values were found. Say in more detail what to write.",
+            "apply": "{count, plural, one {Insert # value} other {Insert # values}}",
+            "applied": "{count, plural, one {# value was} other {# values were}} filled in."
+        },
+        "connectGuide": {
+            "description": "Give the address and a token to an AI app that speaks MCP, and it can find and write memos. It cannot read locked memos.",
+            "makeToken": "1. Make a token",
+            "makeTokenHint": "Under memo in the permissions, choose only what you need. The token shows once, when you make it. It never goes into this screen.",
+            "openTokens": "Open API tokens",
+            "right": {
+                "read": "Read",
+                "write": "Write",
+                "delete": "Delete"
+            },
+            "rightHint": {
+                "read": "Finds and reads memos and databases.",
+                "write": "Makes, changes and moves memos. The history shows changes under the name of the token.",
+                "delete": "Puts memos in the trash. It cannot delete them for good."
+            },
+            "addServer": "2. Add it to the app",
+            "app": "AI app",
+            "appName": {
+                "claudeCode": "Claude Code",
+                "codex": "Codex",
+                "vscode": "VS Code",
+                "other": "Other apps"
+            },
+            "appHint": {
+                "claudeCode": "Run this in a terminal. Put your token in place of \"your token\".",
+                "codex": "Put this in ~/.codex/config.toml and keep the token in the environment variable MEMO_API_TOKEN.",
+                "vscode": "Put this in .vscode/mcp.json. VS Code asks for the token when it first starts the server.",
+                "other": "For apps such as Cursor that read mcpServers. Put your token in place of \"your token\". Apps that only take a sign-in do not work yet."
+            },
+            "token": "your token",
+            "address": "Address",
+            "addressHint": "If the app asks for an address and a header, give this address and Authorization: Bearer with your token.",
+            "copy": "Copy",
+            "copied": "Copied.",
+            "copyFailed": "Could not copy."
         }
     }
 }

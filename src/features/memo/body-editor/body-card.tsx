@@ -18,6 +18,8 @@ import { isBodyLink } from '@features/memo/body-schema/body-link'
 import { EmbedBlock } from '@features/memo/embed/embed-block'
 import { MapBlock } from '@features/memo/map/map-block'
 import { MathBlock } from '@features/memo/math/math-block'
+import { AiBlock } from '@features/memo/ai-writing/ai-block'
+import { readAiBlock } from '@entities/memo/body/ai-block'
 import { createEmbedSource } from '@entities/memo/body/embed-source'
 
 type CardKind =
@@ -79,6 +81,13 @@ export const BodyCard: FC<NodeViewProps> = (props) => {
         </>
     )
 
+    const aiBlock = kind === 'unsupported' ? readAiBlock(attrs) : null
+    if (aiBlock !== null)
+        return (
+            <NodeViewWrapper data-block-id={attrs.id} contentEditable={false} className='flex py-0.5'>
+                <AiBlock {...props} data={aiBlock} />
+            </NodeViewWrapper>
+        )
     const { [kind]: Live } = LIVE_BLOCKS
     if (Live !== undefined)
         return (

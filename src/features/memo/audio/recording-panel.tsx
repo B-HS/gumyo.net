@@ -2,7 +2,7 @@
 
 import { Captions, Check, Pause, Play, Trash2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
-import { type FC, useState } from 'react'
+import { type FC, useEffect, useEffectEvent, useState } from 'react'
 import { RecordedTime } from '@features/memo/audio/recorded-time'
 import type { Recorder, Recording } from '@features/memo/audio/recorder'
 import { canListen, canListenLocally } from '@features/memo/audio/speech-listener'
@@ -47,6 +47,15 @@ export const RecordingPanel: FC<RecordingPanelProps> = ({ recorder, recording })
         if (isLocal || readStoredValue(LISTENING_KEY) === AGREED) recorder.listen({ language, isLocal })
         else setAsking('listen')
     }
+
+    const listenAtOnce = useEffectEvent(() => {
+        if (recording.isMeeting === true && canWriteDown && !isListening) void handleListen()
+    })
+
+    useEffect(() => {
+        const timer = setTimeout(listenAtOnce)
+        return () => clearTimeout(timer)
+    }, [])
 
     return (
         <section
@@ -104,7 +113,7 @@ export const RecordingPanel: FC<RecordingPanelProps> = ({ recorder, recording })
                 <ConfirmDialog
                     open
                     title={t('recordListenTitle')}
-                    description={t('recordListenDescription')}
+                    description={t(recording.isMeeting === true ? 'meetingListenDescription' : 'recordListenDescription')}
                     cancelLabel={t('cancel')}
                     confirmLabel={t('recordListen')}
                     onConfirm={() => {
