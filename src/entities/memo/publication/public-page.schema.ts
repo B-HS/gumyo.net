@@ -41,6 +41,9 @@ export const publicPageSchema = z.object({
     id: z.string(),
     kind: memoPageSchema.shape.kind,
     title: z.string(),
+    icon: memoPageSchema.shape.icon,
+    cover: memoPageSchema.shape.cover,
+    style: memoPageSchema.shape.style,
     updatedAt: isoDateStringSchema,
     content: z.array(nodeSchema),
     /** Those of the database, or those that stand in the text. */

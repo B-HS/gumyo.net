@@ -30,6 +30,10 @@ export const memoSettingsSchema = z.object({
     client: z
         .looseObject({
             groupsLists: z.boolean().optional().catch(undefined),
+            /** Whether the lists that are no folder show cards. */
+            showsGallery: z.boolean().optional().catch(undefined),
+            /** Whether the headings of a memo stay beside its text. */
+            showsContents: z.boolean().optional().catch(undefined),
             /** What the app had before `mathResults`. */
             showsResults: z.boolean().optional().catch(undefined),
             shortcuts: z.enum(SHORTCUT_SETS).optional().catch(undefined),

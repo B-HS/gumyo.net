@@ -6,7 +6,7 @@ import { type FC, useState } from 'react'
 import { Checkbox } from '@sharpening/core/components/checkbox'
 import { canEdit, canLeavePlace, canTakePages, getRole } from '@entities/memo/access/page-rights'
 import { countExpired, groupPages, limitSections, listPages } from '@entities/memo/page/page-list'
-import { getListOrder, getSortedTime, sortPages } from '@entities/memo/page/page-order'
+import { getListOrder, getSortedTime, isGallery, sortPages } from '@entities/memo/page/page-order'
 import { hasNews } from '@entities/memo/page/page-news'
 import { useMe } from '@features/memo/database/use-me'
 import type { MemoPage } from '@entities/memo/page/page.schema'
@@ -19,6 +19,7 @@ import { useAccessText } from '@features/memo/access/use-access-text'
 import { useMemoCommands } from '@features/memo/memo-commands/use-memo-commands'
 import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { openHref } from '@features/memo/memo-link/open-href'
+import { MemoListCard } from '@features/memo/memo-list-row/memo-list-card'
 import { MemoListRow } from '@features/memo/memo-list-row/memo-list-row'
 import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { useMemoState, useMemoStore } from '@features/memo/memo-store/use-memo-store'
@@ -174,26 +175,36 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         return isTrash || isArchive ? null : getPageHref(page)
     }
 
+    const createRowProps = (page: MemoPage) => ({
+        page,
+        href: getRowHref(page),
+        title: getName(page),
+        preview: getDescription(page),
+        time: page.trashedAt ?? (isArchive ? page.archivedAt : null) ?? getSortedTime(page, order.sort),
+        today,
+        isSelected: page.id === selectedId,
+        hasNews: page.id !== selectedId && hasNews(page, me),
+        choice: isChoosing ? { isChosen: chosen.includes(page), onToggle: (isRange: boolean) => toggle(page.id, isRange) } : undefined,
+        movedIds: listMovedIds(page),
+    })
+
+    const renderCard = (page: MemoPage) => <MemoListCard key={page.id} {...createRowProps(page)} menuActions={listRowMenuActions(page)} />
+
     const renderRow = (page: MemoPage) => (
         <MemoListRow
             key={page.id}
-            page={page}
-            href={getRowHref(page)}
-            title={getName(page)}
-            preview={getDescription(page)}
-            time={page.trashedAt ?? (isArchive ? page.archivedAt : null) ?? getSortedTime(page, order.sort)}
-            today={today}
-            isSelected={page.id === selectedId}
-            hasNews={page.id !== selectedId && hasNews(page, me)}
+            {...createRowProps(page)}
             isSwipeOpen={page.id === swipedId}
             actions={listRowActions(page)}
             menuActions={listMenuActions(page)}
-            choice={isChoosing ? { isChosen: chosen.includes(page), onToggle: (isRange) => toggle(page.id, isRange) } : undefined}
-            movedIds={listMovedIds(page)}
             onRangeStart={isAside ? undefined : () => startRange(selectedId, page.id)}
             onSwipeOpenChange={(isOpen) => setSwipedId(isOpen ? page.id : null)}
         />
     )
+
+    const hasCards = !isAside && isGallery(folder, settings)
+    const renderList = (shown: readonly MemoPage[]) =>
+        hasCards ? <ul className='grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]'>{shown.map(renderCard)}</ul> : <ul>{shown.map(renderRow)}</ul>
 
     const renderContent = () => {
         if (status === 'loading' || (isUnknownFolder && !isComplete && status !== 'failed'))
@@ -219,7 +230,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
         if (memos.length === 0) return <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} icon={<FileText />} />
         if (isAside) return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
 
-        if (sections.length === 1 && sections[0]?.key === 'others') return <ul>{memos.slice(0, limit).map(renderRow)}</ul>
+        if (sections.length === 1 && sections[0]?.key === 'others') return renderList(memos.slice(0, limit))
         return limitSections(sections, limit).map(({ key, pages: shown }) => (
             <section key={key} aria-label={getSectionTitle(key)}>
                 <SectionBar
@@ -227,7 +238,7 @@ export const ListPane: FC<ListPaneProps> = ({ view, selectedId, onDialogOpen }) 
                     headingTag='h3'
                     count={sections.find((section) => section.key === key)?.pages.length ?? shown.length}
                 />
-                <ul>{shown.map(renderRow)}</ul>
+                {renderList(shown)}
             </section>
         ))
     }

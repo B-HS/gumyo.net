@@ -1,10 +1,55 @@
 @layer components {
+    .memo-paper[data-scaled] {
+        --sp-text-3xs: calc(0.5625rem * var(--memo-scale));
+        --sp-text-2xs: calc(0.6875rem * var(--memo-scale));
+        --sp-text-xs: calc(0.75rem * var(--memo-scale));
+        --sp-text-sm: calc(0.875rem * var(--memo-scale));
+        --sp-text-base: calc(1rem * var(--memo-scale));
+        --sp-text-lg: calc(1.125rem * var(--memo-scale));
+        --sp-text-xl: calc(1.25rem * var(--memo-scale));
+        --sp-text-2xl: calc(1.5rem * var(--memo-scale));
+    }
+
+    .memo-paper[data-page-font='serif'] {
+        font-family: ui-serif, 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
+    }
+
+    .memo-paper[data-page-font='mono'] {
+        font-family: var(--sp-font-mono);
+    }
+
+    .memo-paper[data-paper] {
+        --memo-paper-line: color-mix(in oklab, var(--sp-foreground) 9%, transparent);
+        --memo-paper-step: calc(1.5rem * var(--memo-scale, 1));
+        background-size: var(--memo-paper-step) var(--memo-paper-step);
+    }
+
+    .memo-paper:is([data-paper='wideLines'], [data-paper='wideGrid']) {
+        --memo-paper-step: calc(3rem * var(--memo-scale, 1));
+    }
+
+    .memo-paper:is([data-paper='lines'], [data-paper='wideLines']) {
+        background-image: linear-gradient(to top, var(--memo-paper-line) 1px, transparent 1px);
+    }
+
+    .memo-paper:is([data-paper='grid'], [data-paper='wideGrid']) {
+        background-image:
+            linear-gradient(to top, var(--memo-paper-line) 1px, transparent 1px),
+            linear-gradient(to left, var(--memo-paper-line) 1px, transparent 1px);
+    }
+
+    @media print {
+        .memo-paper[data-paper] {
+            background-image: none;
+        }
+    }
+
     .memo-body {
         display: flex;
         flex-direction: column;
         gap: 0.375rem;
         font-size: var(--sp-text-sm);
-        line-height: 1.5rem;
+        line-height: calc(1.5rem * var(--memo-scale, 1));
         overflow-wrap: anywhere;
         white-space: pre-wrap;
         caret-color: var(--sp-foreground);
@@ -193,28 +238,28 @@
     }
 
     .memo-body [data-size='11px'] {
-        font-size: 0.6875rem;
+        font-size: calc(0.6875rem * var(--memo-scale, 1));
     }
 
     .memo-body [data-size='12px'] {
-        font-size: 0.75rem;
+        font-size: calc(0.75rem * var(--memo-scale, 1));
     }
 
     .memo-body [data-size='16px'] {
-        font-size: 1rem;
+        font-size: calc(1rem * var(--memo-scale, 1));
     }
 
     .memo-body [data-size='18px'] {
-        font-size: 1.125rem;
+        font-size: calc(1.125rem * var(--memo-scale, 1));
     }
 
     .memo-body [data-size='24px'] {
-        font-size: 1.5rem;
+        font-size: calc(1.5rem * var(--memo-scale, 1));
         line-height: 1.375;
     }
 
     .memo-body [data-size='32px'] {
-        font-size: 2rem;
+        font-size: calc(2rem * var(--memo-scale, 1));
         line-height: 1.25;
     }
 

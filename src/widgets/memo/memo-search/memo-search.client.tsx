@@ -22,6 +22,7 @@ import { useConditionLabel } from '@features/memo/memo-condition/use-condition-l
 import { openHref } from '@features/memo/memo-link/open-href'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { usePageName } from '@features/memo/memo-store/use-page-name'
+import { PageIcon } from '@features/memo/page-icon/page-icon'
 import { SearchCommand, SearchRow } from '@features/memo/search-row/search-row'
 import { useDebounce } from '@shared/hooks/use-debounce'
 import { useIsMacPlatform } from '@shared/hooks/use-is-mac-platform'
@@ -276,7 +277,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
                     <SearchRow
                         key={place.id}
                         {...createOptionProps(place.id)}
-                        icon={isDatabase(place) ? <Table2 aria-hidden='true' /> : <Folder aria-hidden='true' />}
+                        icon={<PageIcon icon={place.icon} fallback={isDatabase(place) ? Table2 : Folder} />}
                         title={getName(place)}
                         place={t(isDatabase(place) ? 'database.label' : 'folders')}
                         today={today}
@@ -289,7 +290,7 @@ const SearchPanel: FC<{ onClose: () => void; onDialogOpen: (dialog: MemoDialog) 
                         <SearchRow
                             key={page.id}
                             {...createOptionProps(page.id)}
-                            icon={page.encryption === null ? <FileText aria-hidden='true' /> : <Lock aria-hidden='true' />}
+                            icon={page.encryption === null ? <PageIcon icon={page.icon} fallback={FileText} /> : <Lock aria-hidden='true' />}
                             title={getName(page)}
                             place={place === null ? undefined : getName(place)}
                             text={page.encryption === null ? (excerpt ?? page.snippet) || t('bodyEmpty') : t('lock.preview')}

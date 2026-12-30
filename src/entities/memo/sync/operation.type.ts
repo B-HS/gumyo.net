@@ -12,7 +12,11 @@ export type MemoOperation =
               Pick<MemoPage, 'filter' | 'isTemplate'>
           > & { sourceId?: string; values?: MemoValueChanges }
       }
-    | { type: 'page.update'; pageId: string; changes: Partial<Pick<MemoPage, 'title' | 'isPinned' | 'isReadOnly' | 'style' | 'filter'>> }
+    | {
+          type: 'page.update'
+          pageId: string
+          changes: Partial<Pick<MemoPage, 'title' | 'icon' | 'cover' | 'isPinned' | 'isReadOnly' | 'style' | 'filter'>>
+      }
     | { type: 'page.move'; pageId: string; parentId: string | null; position: string }
     | { type: 'page.favorite'; pageId: string; position: string | null }
     | { type: 'page.trash'; pageId: string }
