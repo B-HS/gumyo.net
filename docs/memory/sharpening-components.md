@@ -90,8 +90,11 @@
 - `AvatarImage` 는 브라우저가 `src` 를 다 받은 뒤에야 그려서 서버 HTML 에 없다. `srcSet` 을 함께 주면 다른 크기를 한 번 더 받을 수 있으므로 알맞은 크기의 `src` 하나만 넘긴다. 예: `src/shared/blog/lib/image/create-avatar-image-src.ts`.
 - `ImageLightbox` 는 `srcSet` 을 받지 않고 밀어서 넘기지 못한다. 작은 그림을 먼저 보이려면 `previewUrl`, 불러오는 중과 실패는 `status` 를 넘긴다.
 - `VirtualScroll` 은 다시 그릴 때마다 막대를 숨기는 타이머를 지운다. 막대가 뜬 순간 화면이 다시 그려지면 다음 스크롤까지 남을 수 있다. 길이는 첫 자식의 크기로 재므로 늦게 오는 내용은 요소 하나로 감싼다. 가로 목록을 마우스로 끌면 바로 다음 클릭 한 번을 막는다.
-- `VirtualScroll` `mode='window'` 를 바로 쓰지 않고 `page-scroll-tools.tsx` 를 쓴다. 터치로 막대를 끌면 끊기고 늦어서 `page-scrollbar.client.tsx` 가 끄는 일을 대신한다. [기록](../bug/2026-12-28-page-scrollbar-touch-drag.md)
-- `ScrollArea` 의 안쪽은 `display: table` 이라 말줄임이 되지 않는다. 말줄임이 있는 목록은 `overflow-y-auto` 나 `VirtualScroll` 을 쓴다.
+- 브라우저의 기본 스크롤 막대를 보이지 않는다(사용자 결정 2026-12-30). 스크롤되는 칸은 `overflow-y-auto` 대신 `src/shared/ui/scroll-frame.client.tsx` 의 `ScrollFrame` 으로 만든다. 크기와 `max-h-*` 는 `className`, 여백과 배치는 `contentClassName` 에 준다. 목록이 스스로 스크롤을 다루면 `viewportRef` 를 넘기고, 이벤트와 `role` 은 스크롤되는 요소에 붙는다.
+- 스크롤되는 메뉴와 팝오버는 바깥을 `flex max-h-* flex-col p-0` 으로 두고 안에 `ScrollFrame contentClassName='p-1'` 을 넣는다. 바깥이 스크롤되면 막대도 함께 밀린다.
+- `VirtualScroll` 을 바로 쓰지 않는다. 창에는 `page-scroll-tools.tsx`, 칸에는 `ScrollFrame` 을 쓴다. 터치로 막대를 끌면 끊기고 목록이 늘면 튀어서 `scrollbar.client.tsx` 가 끄는 일을 대신한다. [기록](../bug/2026-12-28-page-scrollbar-touch-drag.md)
+- `ScrollFrame` 의 막대는 스크롤되는 요소의 형제라 내용이 다시 그려져도 숨기는 타이머가 지워지지 않는다. 막대의 빈 자리는 누를 수 없어 줄 끝의 버튼을 가리지 않는다. 대신 빈 자리를 눌러 건너뛰지 못한다.
+- `ScrollArea` 의 안쪽은 `display: table` 이라 말줄임이 되지 않는다. 말줄임이 있는 목록은 `ScrollFrame` 을 쓴다.
 - `ScrollbarToc` 는 창의 스크롤 막대 자리에 목차를 겹쳐 그린다. 본문 오른쪽에 `data-slot='scrollbar-toc-rail'` 인 빈 칸을 두고 그 칸에는 아무것도 넣지 않는다. 이 칸에 포인터를 올리면 목차가 펼쳐진다. `scrollOffset` 을 넘기면 스크롤 막대와 자리가 어긋난다. 1024px 미만과 터치 기기에서는 숨으므로 다른 목차를 함께 둔다. 예: `src/widgets/blog/post-detail/post-detail.tsx`.
 - 말줄임하는 글자에 `leading-none` 을 주면 g, p, y 의 아래가 잘린다.
 - 고정폭 글꼴에 한글을 넣으면 글자가 넓게 벌어진다. 숫자와 식별자에만 쓴다.
