@@ -24,7 +24,7 @@ import { QUESTION_MAX_LENGTH } from '@shared/memo/constants/site'
 import { EmptyState } from '@shared/ui/empty-state'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
-import { AiConnections } from '@widgets/memo/ask-pane/ai-connections.client'
+import { AiConnections } from '@widgets/memo/settings-pane/ai-connections.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
 type ConversationProps = {

@@ -36,7 +36,7 @@ import { useNotificationText } from '@features/memo/notification/use-notificatio
 import { getSnoozeEnd, SNOOZE_CHOICES } from '@features/memo/reminder/snooze-choices'
 import { useLoadMoreSentinel } from '@shared/hooks/use-load-more-sentinel'
 import { APP_PATH } from '@shared/memo/constants/site'
-import { createListHref, createPageHref, createThreadHref } from '@shared/memo/lib/memo-route'
+import { createListHref, createPageHref, createSettingsHref, createThreadHref } from '@shared/memo/lib/memo-route'
 import { ActionMenu, type ActionMenuItem } from '@shared/ui/action-menu'
 import { BarButton } from '@shared/ui/bar-button'
 import { EmptyState } from '@shared/ui/empty-state'
@@ -276,7 +276,8 @@ export const InboxPane: FC<InboxPaneProps> = ({ selectedId, onDialogOpen }) => {
                         line='start'
                         label={t('notificationSettings')}
                         icon={<Settings2 />}
-                        onClick={() => onDialogOpen({ type: 'notifications' })}
+                        href={createSettingsHref('notifications')}
+                        linkComponent={MemoLink}
                     />
                 </>
             }>

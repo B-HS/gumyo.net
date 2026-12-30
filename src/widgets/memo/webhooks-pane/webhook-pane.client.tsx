@@ -30,7 +30,7 @@ import { SectionBar } from '@shared/ui/section-bar'
 import { SwitchField } from '@shared/ui/switch-field'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
-type WebhookPaneProps = { webhookId: string | null; onDialogOpen: (dialog: MemoDialog) => void }
+type WebhookPaneProps = { webhookId: string; onDialogOpen: (dialog: MemoDialog) => void }
 
 type DeliveriesProps = { webhookId: string }
 
@@ -100,7 +100,7 @@ const Deliveries: FC<DeliveriesProps> = ({ webhookId }) => {
     )
 }
 
-/** One webhook with what was sent to it, in the place of the memo. */
+/** One webhook with what was sent to it, as a part of the settings. */
 export const WebhookPane: FC<WebhookPaneProps> = ({ webhookId, onDialogOpen }) => {
     const id = useId()
     const [isTesting, setIsTesting] = useState(false)
@@ -114,7 +114,7 @@ export const WebhookPane: FC<WebhookPaneProps> = ({ webhookId, onDialogOpen }) =
 
     const webhook = data?.find((other) => other.id === webhookId)
     const lead = (
-        <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
+        <div className='flex shrink-0 items-stretch'>
             <PageBarBack variant='icon' href={WEBHOOKS_PATH} label={t('backToList')} linkComponent={MemoLink} />
         </div>
     )

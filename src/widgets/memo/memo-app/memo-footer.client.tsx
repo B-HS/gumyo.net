@@ -8,15 +8,16 @@ import type { SessionUser } from '@entities/auth/session.schema'
 import { AccountMenu } from '@features/account-menu/account-menu'
 import { SidebarFooter } from '@features/app-shell/sidebar-footer'
 import { useAppSidebar } from '@features/app-shell/use-app-sidebar'
+import { MemoLink } from '@features/memo/memo-link/memo-link'
 import { useMemoState } from '@features/memo/memo-store/use-memo-store'
 import { useSetLocale } from '@shared/i18n/use-set-locale'
+import { SETTINGS_PATH } from '@shared/memo/constants/site'
 import { ConfirmDialog } from '@shared/ui/confirm-dialog'
-import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { useMemoSignOut } from '@widgets/memo/memo-app/use-memo-sign-out'
 
-type MemoFooterProps = { user: SessionUser; onDialogOpen: (dialog: MemoDialog) => void }
+type MemoFooterProps = { user: SessionUser }
 
-export const MemoFooter: FC<MemoFooterProps> = ({ user, onDialogOpen }) => {
+export const MemoFooter: FC<MemoFooterProps> = ({ user }) => {
     const [isAsking, setIsAsking] = useState(false)
 
     const t = useTranslations()
@@ -46,9 +47,11 @@ export const MemoFooter: FC<MemoFooterProps> = ({ user, onDialogOpen }) => {
                         isCollapsed={isCollapsed}
                         isSigningOut={isPending}
                         onSignOut={handleSignOut}>
-                        <DropdownMenuItem onSelect={() => onDialogOpen({ type: 'settings' })}>
-                            <Settings aria-hidden='true' className='text-muted-foreground' />
-                            {t('memo.settings')}
+                        <DropdownMenuItem asChild>
+                            <MemoLink href={SETTINGS_PATH}>
+                                <Settings aria-hidden='true' className='text-muted-foreground' />
+                                {t('memo.settings')}
+                            </MemoLink>
                         </DropdownMenuItem>
                     </AccountMenu>
                 }

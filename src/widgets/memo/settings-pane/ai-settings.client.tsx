@@ -4,24 +4,20 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { type FC, useId } from 'react'
 import { indexSettingsQueryOptions } from '@entities/memo/ask/ask.query'
-import { MemoLink } from '@features/memo/memo-link/memo-link'
-import { MemoPane } from '@features/memo/memo-pane/memo-pane'
 import { formatLocalDateTime } from '@shared/lib/date'
-import { ASK_PATH } from '@shared/memo/constants/site'
 import { formatCount } from '@shared/ui/format-count'
 import { LabeledProgress } from '@shared/ui/labeled-progress'
 import { ListSkeleton } from '@shared/ui/list-skeleton'
 import { LoadError } from '@shared/ui/load-error'
-import { PageBarBack } from '@shared/ui/page-bar-back'
 import { SectionBar } from '@shared/ui/section-bar'
 import { SwitchField } from '@shared/ui/switch-field'
-import { AiConnections } from '@widgets/memo/ask-pane/ai-connections.client'
+import { AiConnections } from '@widgets/memo/settings-pane/ai-connections.client'
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 
-type AiSettingsPaneProps = { onDialogOpen: (dialog: MemoDialog) => void }
+type AiSettingsProps = { onDialogOpen: (dialog: MemoDialog) => void }
 
 /** Which AI answers, and whether the memos are also found by their meaning. */
-export const AiSettingsPane: FC<AiSettingsPaneProps> = ({ onDialogOpen }) => {
+export const AiSettings: FC<AiSettingsProps> = ({ onDialogOpen }) => {
     const id = useId()
     const t = useTranslations('memo')
     const { data: index, isError, refetch } = useQuery(indexSettingsQueryOptions())
@@ -68,18 +64,11 @@ export const AiSettingsPane: FC<AiSettingsPaneProps> = ({ onDialogOpen }) => {
     }
 
     return (
-        <MemoPane
-            label={t('askSettings')}
-            title={t('askSettings')}
-            lead={
-                <div className='flex shrink-0 items-stretch min-[53rem]:hidden'>
-                    <PageBarBack variant='icon' href={ASK_PATH} label={t('backToList')} linkComponent={MemoLink} />
-                </div>
-            }>
-            <SectionBar title={t('ai')} description={t('aiDescription')} />
+        <>
+            <SectionBar title={t('ai')} description={t('aiDescription')} headingTag='h3' />
             <AiConnections onDialogOpen={onDialogOpen} />
-            <SectionBar title={t('index')} />
+            <SectionBar title={t('index')} headingTag='h3' />
             {renderIndex()}
-        </MemoPane>
+        </>
     )
 }

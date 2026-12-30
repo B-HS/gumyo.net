@@ -9,6 +9,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -150,8 +151,12 @@ test('폴더를 갤러리로 보고, 카드에서도 메모를 고른다', async
 test('떠 있는 목차는 설정에 남고 제목으로 데려간다', async () => {
     const hub = await start()
     const look = await openLook()
-    await press(look.getByRole('switch', { name: '떠 있는 목차' }))
+    await press(look.getByRole('link', { name: '모든 메모의 목차와 글자 크기 정하기' }))
+    const field = await screen.findByRole('switch', { name: '떠 있는 목차' })
+    await waitFor(() => expect(document.activeElement).toBe(field))
+    await press(field)
     await waitFor(() => expect(hub.settingsChanges).toContainEqual({ client: { showsContents: true } }), PATIENCE)
+    await visitMemoScreen('/app/p/plan?in=work')
     const contents = within(await within(body()).findByRole('complementary', { name: '떠 있는 목차' }, PATIENCE))
     expect(contents.getByRole('button', { name: '둘째' })).toBeDefined()
 })

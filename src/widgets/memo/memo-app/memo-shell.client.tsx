@@ -45,6 +45,7 @@ import { NAV_WIDTH_KEY } from '@shared/memo/constants/device-key'
 import { useIsHydrated } from '@shared/hooks/use-is-hydrated'
 import { useSitePathname } from '@shared/hooks/use-site-pathname'
 import { useUnsavedChangesWarning } from '@shared/hooks/use-unsaved-changes-warning'
+import { SETTINGS_SECTIONS } from '@shared/memo/constants/settings-section'
 import { APP_PATH, ASK_PATH, INVITE_PATH, SIDEBAR_COOKIE_NAME } from '@shared/memo/constants/site'
 import { readInviteToken } from '@shared/memo/lib/invite-address'
 import { EMPTY_NOTE, readSharedNote } from '@shared/memo/lib/quick-note-address'
@@ -57,6 +58,7 @@ import {
     getOpenedFileId,
     getOpenedThreadId,
     HISTORY_NOW,
+    type MemoRoute,
     parseMemoRoute,
     readPeek,
 } from '@shared/memo/lib/memo-route'
@@ -64,7 +66,6 @@ import { BarButton } from '@shared/ui/bar-button'
 import { BrandLink } from '@shared/ui/brand-link'
 import { PageBar } from '@shared/ui/page-bar'
 import { PeekDialog } from '@widgets/memo/memo-app/peek-dialog.client'
-import { AiSettingsPane } from '@widgets/memo/ask-pane/ai-settings-pane.client'
 import { AskPane } from '@widgets/memo/ask-pane/ask-pane.client'
 import { AsksPane } from '@widgets/memo/ask-pane/asks-pane.client'
 import { SideAsk } from '@widgets/memo/ask-pane/side-ask.client'
@@ -83,6 +84,7 @@ import { AcceptLinkDialog } from '@widgets/memo/memo-dialogs/access-dialogs.clie
 import type { MemoDialog } from '@widgets/memo/memo-dialogs/memo-dialog.type'
 import { MemoDialogs } from '@widgets/memo/memo-dialogs/memo-dialogs.client'
 import { MemoNav } from '@widgets/memo/memo-nav/memo-nav.client'
+import { SettingsList } from '@widgets/memo/settings-pane/settings-list.client'
 import { TasksPane } from '@widgets/memo/tasks-pane/tasks-pane.client'
 import { WebhookPane } from '@widgets/memo/webhooks-pane/webhook-pane.client'
 import { WebhooksPane } from '@widgets/memo/webhooks-pane/webhooks-pane.client'
@@ -93,6 +95,7 @@ type TalkState = { address: string | null; isOpen: boolean; threadId: string | n
 type MemoShellProps = { user: SessionUser; renderedAddress: string; defaultCollapsed: boolean }
 
 const MonthPane = dynamic(() => import('@widgets/memo/calendar-pane/month-pane.client').then((module) => module.MonthPane))
+const SettingsPane = dynamic(() => import('@widgets/memo/settings-pane/settings-pane.client').then((module) => module.SettingsPane))
 const LibraryPane = dynamic(() => import('@widgets/memo/library-pane/library-pane.client').then((module) => module.LibraryPane))
 const StartPane = dynamic(() => import('@widgets/memo/start-pane/start-pane.client').then((module) => module.StartPane))
 const CommentsPane = dynamic(() => import('@widgets/memo/comments-pane/comments-pane.client').then((module) => module.CommentsPane))
@@ -138,7 +141,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const openedFileId = isHydrated ? getOpenedFileId(searchParams) : null
     const pageId = route.type === 'page' ? route.pageId : null
     const page = pageId === null ? undefined : pages.get(pageId)
-    const webhookId = route.type === 'webhooks' ? route.webhookId : null
+    const settings = route.type === 'settings' ? route : null
     const askId = route.type === 'asks' ? route.askId : null
     const folderPage = view.type === 'folder' && route.type === 'list' ? pages.get(view.folderId) : undefined
     const opened = page ?? folderPage
@@ -157,11 +160,10 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const isPeekBeside = peeked !== undefined && peek?.place === 'side' && hasSidePane
     /** Screens that need the room of the list too. */
     const isWholeScreen = route.type === 'start' || route.type === 'library'
-    const isAskScreen = route.type === 'asks' || route.type === 'ai-settings'
     /** The month stands beside the list of the day. Where there is room for one of them it is the month, and on a phone the list. */
     const calendar = route.type === 'list' && route.view.type === 'calendar' ? route.view : null
     const isEvent = calendar?.event != null
-    const isBody = isWholeScreen || database !== null || route.type === 'page' || route.type === 'ai-settings' || webhookId !== null || askId !== null
+    const isBody = isWholeScreen || database !== null || route.type === 'page' || settings?.section != null || askId !== null
     const isList = route.type !== 'home' && !isBody
     const talkedPage = database === null ? page : row
     const linkedThreadId = isHydrated ? getOpenedThreadId(searchParams) : null
@@ -180,11 +182,10 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     const versionId = history === null || history === '' || history === HISTORY_NOW ? null : history
     const listFolder = view.type === 'folder' ? pages.get(view.folderId) : undefined
     const getListTitle = () => {
-        if (route.type === 'webhooks') return t('webhooks')
+        if (settings !== null) return settings.section === null ? t('settings') : t(`settingsPage.name.${settings.section}`)
         if (route.type === 'start') return t('home.title')
         if (route.type === 'library') return t('library.title')
         if (route.type === 'asks') return t('ask')
-        if (route.type === 'ai-settings') return t('askSettings')
         if (view.type === 'tags') return getTagsTitle(view)
         if (view.type !== 'folder' && view.type !== 'all') return t(view.type)
         return listFolder ? getName(listFolder) : t('allMemos')
@@ -290,9 +291,9 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
     }
 
     const renderListColumn = () => {
-        if (route.type === 'webhooks') return <WebhooksPane selectedId={webhookId} onDialogOpen={setDialog} />
+        if (settings !== null) return <SettingsList section={settings.section} />
         if (isWholeScreen) return null
-        if (isAskScreen) return <AsksPane selectedId={askId} isSettings={route.type === 'ai-settings'} onDialogOpen={setDialog} />
+        if (route.type === 'asks') return <AsksPane selectedId={askId} onDialogOpen={setDialog} />
         if (historyPage !== null)
             return <HistoryPane key={historyPage.id} page={historyPage} view={view} selected={history ?? ''} onDialogOpen={setDialog} />
         if (view.type === 'files')
@@ -308,9 +309,14 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
         return <ListPane key={createListHref(view)} view={view} selectedId={pageId} onDialogOpen={setDialog} />
     }
 
+    const renderSettings = ({ section, webhookId }: Extract<MemoRoute, { type: 'settings' }>) => {
+        if (section !== 'webhooks') return <SettingsPane key={section} section={section ?? SETTINGS_SECTIONS[0]} onDialogOpen={setDialog} />
+        if (webhookId === null) return <WebhooksPane onDialogOpen={setDialog} />
+        return <WebhookPane key={webhookId} webhookId={webhookId} onDialogOpen={setDialog} />
+    }
+
     const renderBodyColumn = () => {
-        if (route.type === 'webhooks') return <WebhookPane key={webhookId} webhookId={webhookId} onDialogOpen={setDialog} />
-        if (route.type === 'ai-settings') return <AiSettingsPane onDialogOpen={setDialog} />
+        if (settings !== null) return renderSettings(settings)
         if (route.type === 'asks')
             return (
                 <AskPane
@@ -376,7 +382,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
 
     const getScreen = () => {
         if (route.type === 'start' || route.type === 'library') return route.type
-        return isAskScreen ? 'asks' : null
+        return route.type === 'asks' ? 'asks' : null
     }
 
     const renderPeek = (shown: MemoPage) => (
@@ -400,13 +406,13 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                 brand={<BrandLink variant='sidebar' name={SITE_NAME} href={APP_PATH} linkComponent={MemoLink} />}
                 nav={
                     <MemoNav
-                        view={route.type === 'webhooks' || isAskScreen || isWholeScreen ? null : view}
+                        view={settings !== null || route.type === 'asks' || isWholeScreen ? null : view}
                         databaseId={database?.id ?? rowDatabaseId}
                         screen={getScreen()}
                         onDialogOpen={setDialog}
                     />
                 }
-                footer={<MemoFooter user={user} onDialogOpen={setDialog} />}
+                footer={<MemoFooter user={user} />}
                 labels={{
                     navigation: t('menuLabel'),
                     description: t('menuDescription'),
@@ -435,7 +441,7 @@ export const MemoShell: FC<MemoShellProps> = ({ user, renderedAddress, defaultCo
                         <PageBar title={SITE_NAME} isSticky />
                         <MemoNav view={null} databaseId={null} screen={null} onDialogOpen={setDialog} />
                         <div className='sticky bottom-0 z-20 flex h-sub-bar shrink-0 items-stretch border-t border-sidebar-border bg-sidebar'>
-                            <MemoFooter user={user} onDialogOpen={setDialog} />
+                            <MemoFooter user={user} />
                             <BarButton
                                 tone='primary'
                                 line='none'

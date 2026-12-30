@@ -11,6 +11,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -214,11 +215,8 @@ test('폴더를 이 기기에 두고 관리한다', async () => {
     await screen.findByText('수요일에 배포한다', undefined, PATIENCE)
     await chooseOfRow(/배포 순서/, '이 기기에 두기')
     expect(window.localStorage.getItem('memo:kept-pages')).toBe('["release"]')
-    await openMenu(within(sidebar()).getByRole('button', { name: /김하늘/ }))
-    await press(await screen.findByRole('menuitem', { name: '설정' }))
-    await press(await screen.findByRole('button', { name: /^이 기기에 둘 메모/ }))
-    const dialog = await screen.findByRole('dialog', { name: '이 기기에 둘 메모' })
-    const chosen = within(dialog).getByRole('list', { name: '고른 것' })
+    await visitMemoScreen('/app/settings/offline')
+    const chosen = await screen.findByRole('list', { name: '고른 것' })
     await waitFor(() => expect(within(chosen).getByRole('listitem').textContent).toContain('받음'), PATIENCE)
     await press(within(chosen).getByRole('button', { name: /이 기기에서 빼기/ }))
     expect(window.localStorage.getItem('memo:kept-pages')).toBe('[]')

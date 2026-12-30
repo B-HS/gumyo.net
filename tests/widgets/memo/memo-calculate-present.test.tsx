@@ -10,6 +10,7 @@ import { createQueryWrapper } from '@tests/support/create-query-wrapper'
 import { setUpFakeMemoHub } from '@tests/support/fake-memo-hub'
 import { mockMemoNavigation } from '@tests/support/memo-navigation'
 import { mockNextIntl } from '@tests/support/next-intl'
+import { visitMemoScreen } from '@tests/support/visit-memo-screen'
 
 const USER = { id: 'user-1', name: '김하늘', email: 'sky@example.com', role: 'admin' }
 
@@ -79,8 +80,7 @@ const openAtEnd = async (...blocks: JSONContent[]) => {
 }
 
 const openSettings = async () => {
-    await openMenu(screen.getAllByRole('button', { name: /계정 메뉴/ })[0]!)
-    await press(await screen.findByRole('menuitem', { name: '설정' }))
+    await visitMemoScreen('/app/settings/writing')
     return screen.findByRole('radiogroup', { name: '계산의 답' })
 }
 
@@ -101,10 +101,11 @@ test('받은 답은 식이나 위의 값이 바뀌면 따라 바뀌고, 고쳐 �
 })
 
 test('바로 넣기를 고르면 = 를 쓸 때 답이 들어간다', async () => {
-    const { hub, editor } = await openAtEnd(paragraph('2 + 3'))
+    const { hub } = await openAtEnd(paragraph('2 + 3'))
     await press(within(await openSettings()).getByRole('radio', { name: '바로 넣기' }))
     expect(hub.settingsChanges).toEqual([{ mathResults: 'insert' }])
-    await pressKey('Escape')
+    await visitMemoScreen('/app/p/plan')
+    const editor = await findEditor()
     await act(async () => editor.commands.focus('end'))
     await write(editor, ' =')
     expect(readLines(editor)).toBe('2 + 3 = 5')
