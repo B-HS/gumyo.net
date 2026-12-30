@@ -231,6 +231,8 @@ export const AiAssistant: FC<AiAssistantProps> = ({ tripId, canEdit, configuredP
                         user: t('messageRoleUser'),
                         assistant: t('messageRoleAssistant'),
                         markdown: MARKDOWN_LABELS[locale],
+                        scrollToEnd: t('scrollToEnd'),
+                        answerActions: { copy: t('copyAnswer'), copied: t('answerCopied'), copyFailed: tCommon('copyFailed') },
                     }}
                     empty={<EmptyState size='section' title={t('emptyTitle')} description={t('emptyDescription')} />}
                     error={conversationError ?? (failures.length > 0 ? failures : null)}

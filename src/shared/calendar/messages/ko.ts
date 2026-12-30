@@ -152,6 +152,8 @@ export const CALENDAR_MESSAGES = {
             user: '질문',
             assistant: '답변',
             markdown: { checked: '완료', unchecked: '미완료' },
+            scrollToEnd: '맨 아래로',
+            answerActions: { copy: '답변 복사', copied: '답변을 복사했습니다.', copyFailed: '복사하지 못했습니다.', regenerate: '다시 답하기' },
         },
     },
 } as const

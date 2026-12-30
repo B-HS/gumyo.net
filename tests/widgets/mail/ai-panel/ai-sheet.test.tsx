@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { createMailboxPage } from '@tests/support/mail/create-mailbox-data'
 import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
 import { type HubCall, stubHub } from '@tests/support/stub-hub'
@@ -9,9 +10,12 @@ let calls: HubCall[] = []
 
 const renderSheet = (open: boolean) => {
     const onOpenChange = mock()
-    render(<AiSheet open={open} onOpenChange={onOpenChange} accountId={undefined} folderId={undefined} folderName={null} messageId={undefined} />, {
-        wrapper: createMailWrapper(),
-    })
+    render(
+        <TooltipProvider>
+            <AiSheet open={open} onOpenChange={onOpenChange} accountId={undefined} folderId={undefined} folderName={null} messageId={undefined} />
+        </TooltipProvider>,
+        { wrapper: createMailWrapper() },
+    )
     return { onOpenChange }
 }
 

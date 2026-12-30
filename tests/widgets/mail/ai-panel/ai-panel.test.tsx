@@ -5,6 +5,7 @@ import type { AiSession } from '@entities/ai/ai.type'
 import type { MailboxFolder } from '@entities/mailbox/mailbox.schema'
 import { setUpFakeToast } from '@tests/support/fake-toast'
 import { createMailboxFolder, createMailboxMessage, createMailboxMessageDetail, createMailboxPage } from '@tests/support/mail/create-mailbox-data'
+import { TooltipProvider } from '@sharpening/core/components/tooltip'
 import { createMailWrapper } from '@tests/support/mail/mail-wrapper'
 import { createDataResponse, createErrorResponse, type HubCall, stubHub } from '@tests/support/stub-hub'
 import type { AiPanelProps } from '@widgets/mail/ai-panel/ai-panel.client'
@@ -121,13 +122,16 @@ const stubPanelHub = ({
 
 const renderPanel = (props: Partial<AiPanelProps> = {}) => {
     const onClose = mock()
-    render(<AiPanel open onClose={onClose} accountId={1} folderId={2} folderName='INBOX' messageId={5} {...props} />, {
-        wrapper: createMailWrapper(),
-    })
+    render(
+        <TooltipProvider>
+            <AiPanel open onClose={onClose} accountId={1} folderId={2} folderName='INBOX' messageId={5} {...props} />
+        </TooltipProvider>,
+        { wrapper: createMailWrapper() },
+    )
     return { onClose }
 }
 
-const getInput = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Ask about your mail' })
+const getInput = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Question' })
 
 const findSuggestion = async () => screen.findByRole('button', { name: SUGGESTION })
 
@@ -148,9 +152,12 @@ const pickSession = async (title: string) => {
     fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${title}`) }))
 }
 
-const chooseProvider = async (current: string, next: string) => {
-    fireEvent.pointerDown(await screen.findByRole('button', { name: `AI provider: ${current}` }), { button: 0 })
-    fireEvent.click(await screen.findByRole('menuitemradio', { name: next }))
+const findProviderField = () => screen.findByRole<HTMLSelectElement>('combobox', { name: 'AI provider' })
+
+const chooseProvider = async (current: AiProviderName, next: AiProviderName) => {
+    const field = await findProviderField()
+    expect(field.value).toBe(current)
+    fireEvent.change(field, { target: { value: next } })
 }
 
 afterEach(() => {
@@ -187,13 +194,15 @@ describe('질문 보내기', () => {
         expect(readSent(calls)[0]?.body).toMatchObject({ modelId: 'codex-mini' })
     })
 
-    test('메일을 모으는 동안에는 입력을 막고 추천 질문을 숨긴다', async () => {
+    test('메일을 모으는 동안에는 보내기를 막고 추천 질문을 숨긴다', async () => {
         const detail = Promise.withResolvers<Response>()
         const calls = stubPanelHub({ readDetail: () => detail.promise })
         renderPanel()
 
         expect(await screen.findByText('Collecting context...')).toBeDefined()
-        expect(getInput().disabled).toBe(true)
+        fireEvent.change(getInput(), { target: { value: 'my question' } })
+        fireEvent.keyDown(getInput(), { key: 'Enter' })
+        expect(getInput().value).toBe('my question')
         expect(screen.queryByRole('button', { name: SUGGESTION })).toBeNull()
         expect(readCreated(calls)).toEqual([])
 
@@ -300,7 +309,7 @@ describe('질문 보내기', () => {
         const calls = stubPanelHub({ sessions: [createSession()], answer: () => answers.shift() ?? createAnswer('') })
         renderPanel()
         await pickSession('Past chat')
-        fireEvent.click(await screen.findByRole('button', { name: 'Regenerate' }))
+        fireEvent.click(await screen.findByRole('button', { name: 'Answer again' }))
         fireEvent.click(await screen.findByRole('button', { name: 'Retry' }))
 
         expect(await screen.findByText('Second try')).toBeDefined()
@@ -316,11 +325,12 @@ describe('지난 대화', () => {
         await pickSession('Past chat')
 
         expect(await screen.findByText('s1 answer')).toBeDefined()
-        expect(await screen.findByRole('button', { name: 'AI provider: Anthropic' })).toBeDefined()
+        expect((await findProviderField()).value).toBe('anthropic')
         await waitFor(() => expect(screen.getByRole('combobox', { name: 'Model' }).textContent).toContain('Sample Second'))
-        await waitFor(() => expect(getInput().disabled).toBe(false))
         fireEvent.change(getInput(), { target: { value: 'next' } })
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Send' }).hasAttribute('disabled')).toBe(false))
         fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+        expect(getInput().value).toBe('')
 
         expect(await screen.findByText('An answer')).toBeDefined()
         expect(readSent(calls)[0]).toMatchObject({ path: `${SESSION_PATH}/s1/messages/stream`, body: { modelId: 'sample-second', content: 'next' } })
@@ -331,7 +341,7 @@ describe('지난 대화', () => {
         const calls = stubPanelHub({ sessions: [createSession()] })
         renderPanel()
         await pickSession('Past chat')
-        fireEvent.click(await screen.findByRole('button', { name: 'Regenerate' }))
+        fireEvent.click(await screen.findByRole('button', { name: 'Answer again' }))
 
         expect(await screen.findByText('An answer')).toBeDefined()
         expect(screen.queryByText('s1 answer')).toBeNull()
@@ -378,10 +388,10 @@ describe('지난 대화', () => {
         renderPanel()
         await pickSession('Past chat')
         await screen.findByText('s1 answer')
-        await chooseProvider('Codex', 'Anthropic')
+        await chooseProvider('codex', 'anthropic')
 
         expect(await screen.findByText('Ask anything about your mail')).toBeDefined()
-        expect(screen.getByRole('button', { name: 'AI provider: Anthropic' })).toBeDefined()
+        expect((await findProviderField()).value).toBe('anthropic')
         expect(screen.queryByText('s1 answer')).toBeNull()
     })
 
@@ -427,7 +437,7 @@ describe('제공자와 모델', () => {
         renderPanel()
 
         expect(await screen.findByText("Couldn't load models")).toBeDefined()
-        await chooseProvider('Codex', 'Anthropic')
+        await chooseProvider('codex', 'anthropic')
         expect(await findSuggestion()).toBeDefined()
     })
 
@@ -436,7 +446,7 @@ describe('제공자와 모델', () => {
         renderPanel()
 
         expect(await screen.findByText('No models available')).toBeDefined()
-        await chooseProvider('Codex', 'Anthropic')
+        await chooseProvider('codex', 'anthropic')
         expect(await findSuggestion()).toBeDefined()
     })
 

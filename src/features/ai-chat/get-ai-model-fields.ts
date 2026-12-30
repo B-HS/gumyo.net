@@ -10,7 +10,7 @@ type AiModelChoice = {
     models: readonly AiModel[]
     modelId: string
     isLoadingModels: boolean
-    labels: { provider: string; model: string; loading: string }
+    labels: { provider: string; model: string; loading: string; modelSearch?: string }
     onProviderChange: (provider: string) => void
     onModelChange: (modelId: string) => void
 }
@@ -41,6 +41,7 @@ export const getAiModelFields = ({
         options: models.map(({ modelId: value, displayName }) => ({ value, label: displayName })),
         placeholder: hasModels ? undefined : labels.loading,
         isDisabled: !hasModels,
+        searchPlaceholder: labels.modelSearch,
         onValueChange: onModelChange,
     }
 

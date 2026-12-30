@@ -35,6 +35,7 @@ export type AiChatSheetProps = {
     onRefreshModels: () => void
     onQuestionChange: (question: string) => void
     onSend: (question: string) => void
+    onResend: () => void
     onCancel: () => void
     onClear: () => void
 }
@@ -61,6 +62,7 @@ export const AiChatSheet: FC<AiChatSheetProps> = ({
     onRefreshModels,
     onQuestionChange,
     onSend,
+    onResend,
     onCancel,
     onClear,
 }) => {
@@ -112,6 +114,7 @@ export const AiChatSheet: FC<AiChatSheetProps> = ({
                 isPending={isAnswering && messages.at(-1)?.role === 'user'}
                 isStreaming={isAnswering}
                 labels={ai.messages}
+                onRegenerate={onResend}
                 empty={<EmptyState title={ai.description} icon={<BotMessageSquare />} className='bg-background' />}
                 error={renderNotice()}
                 className='flex-1'

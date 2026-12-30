@@ -267,10 +267,11 @@
 | 파일 | 가장 가까운 Sharpening | 안에서 쓰는 것 | 직접 만든 이유와 못 쓰는 속성 |
 | --- | --- | --- | --- |
 | `src/features/ai-chat/ai-chat-message.tsx` | `Bubble` | `Bubble`, `Markdown` | 보낸 쪽 이름, 폭 제한, 답변의 12px 글자와 그림 제거를 더한다. `Markdown` 은 `LocaleProvider` 의 문구를 읽지 않아 체크리스트 문구를 `markdownLabels` 로 넘긴다. 제목 옆 링크는 끌 수 없어 클래스로 숨긴다 |
-| `src/features/ai-chat/ai-chat-message-list.tsx` | `MessageScroller` | `Bubble`, `Spinner` | `MessageScroller` 는 스크롤 요소를 밖에 주지 않아 새 글을 따라갈 수 없다. 끝으로 가는 버튼이 늘 보이고 아래 여백이 52px 라 12px 여백과 다르다. 스크롤 요소에 `relative` 와 초점도 없다 |
+| `src/features/ai-chat/ai-chat-message-list.tsx` | `MessageScroller` | `Bubble`, `Spinner`, `Button` | `MessageScroller` 는 스크롤 요소를 밖에 주지 않아 새 글을 따라갈 수 없다. 끝으로 가는 버튼이 늘 보이고 아래 여백이 52px 라 12px 여백과 다르다. 그 버튼은 여기서 끝을 떠났을 때만 보인다. 스크롤 요소에 `relative` 와 초점도 없다 |
+| `src/features/ai-chat/ai-chat-answer-actions.tsx` | 없음 | `Button` | 답변 복사와 다시 답하기 단추. 문구를 넘긴 화면에만 있다 |
 | `src/features/ai-chat/ai-chat-input.tsx` | `Textarea` | `Textarea`, `BarButton`, `CharacterCount` | 입력과 36px 맺음 줄을 묶은 컴포넌트가 없다 |
 | `src/features/ai-chat/ai-chat-cancel-button.tsx` | `Button` | `BarButton` | 답변이 끝나면 사라지는 칸이라, 키보드 초점이 있었으면 입력칸으로 옮긴다. 사라지는 버튼의 초점을 옮기는 컴포넌트가 없다 |
-| `src/features/ai-chat/ai-chat-model-bar.tsx` | `NativeSelect` | `OptionSelect`(`bar`) | 여러 선택 상자가 폭을 나누는 막대가 없다. 막대 폭이 768px 이상이면 칸마다 232px 다. 옆 패널에도 들어가므로 화면이 아니라 막대의 폭으로 나눈다 |
+| `src/features/ai-chat/ai-chat-model-bar.tsx` | `NativeSelect` | `OptionSelect`(`bar`), `Combobox` | 여러 선택 상자가 폭을 나누는 막대가 없다. 막대 폭이 768px 이상이면 칸마다 232px 다. 옆 패널에도 들어가므로 화면이 아니라 막대의 폭으로 나눈다 |
 | `src/features/calendar-event-form/calendar-event-fields.tsx` | `Field` | `FormField`, `CheckboxField`, `SwatchSelect`, `Textarea` | 일정 폼이 없다. 칸의 폭이 288px 보다 좁으면 간격이 12px 이고 종일 일정의 두 날짜를 나란히 둔다 |
 | `src/features/calendar-event-form/calendar-event-date-row.tsx` | `DatePicker` | `FormField`, `DateInput`, `TimeSelect` | 날짜와 시각을 한 줄에 두는 컴포넌트가 없다. 두 칸이 오류 하나를 함께 쓴다 |
 | `src/features/calendar-event-form/calendar-text-field.tsx` | `Input` | `FormField`, `Input` | 오류를 잇고 글자를 조합하는 중의 Enter 를 막는다 |

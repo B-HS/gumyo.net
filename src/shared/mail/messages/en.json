@@ -8,8 +8,7 @@
         "saving": "Saving...",
         "testConnection": "Test Connection",
         "error": "Something went wrong",
-        "validationError": "Some input is invalid",
-        "scrollToEnd": "Scroll to latest"
+        "validationError": "Some input is invalid"
     },
     "auth": {
         "loginDescription": "Sign in to access your mailbox",
@@ -232,6 +231,13 @@
             }
         },
         "ai": {
+            "question": "Question",
+            "answer": "Answer",
+            "checked": "Done",
+            "unchecked": "Not done",
+            "copyFailed": "Could not copy.",
+            "scrollToEnd": "Scroll to the end",
+            "modelBar": "Model selection",
             "toggle": "AI assistant",
             "title": "AI assistant",
             "close": "Close",
@@ -245,16 +251,15 @@
             "history": "History",
             "historyEmpty": "No saved conversations.",
             "noTitle": "Untitled",
-            "copy": "Copy",
-            "copied": "Copied",
-            "regenerate": "Regenerate",
+            "copy": "Copy answer",
+            "copied": "Copied the answer.",
+            "regenerate": "Answer again",
             "retry": "Retry",
             "generating": "Generating response",
             "startTitle": "Ask anything about your mail",
             "modelPlaceholder": "Model",
             "modelSearch": "Search models",
             "provider": "AI provider",
-            "providerCurrent": "AI provider: {name}",
             "historyLoadError": "Couldn't load conversations.",
             "providersLoadError": "Couldn't load AI providers",
             "modelsLoadError": "Couldn't load models",

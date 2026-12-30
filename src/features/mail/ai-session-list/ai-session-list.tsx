@@ -1,28 +1,19 @@
 'use client'
 
-import { Ellipsis, MessagesSquare, RotateCw, SquarePen, Trash2 } from 'lucide-react'
+import { Ellipsis, MessagesSquare, SquarePen, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { type FC, type KeyboardEvent, useState } from 'react'
-import { Alert } from '@sharpening/core/components/alert'
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@sharpening/core/components/alert-dialog'
 import { Button } from '@sharpening/core/components/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@sharpening/core/components/dropdown-menu'
-import { Empty } from '@sharpening/core/components/empty'
 import { Input } from '@sharpening/core/components/input'
 import { Skeleton } from '@sharpening/core/components/skeleton'
-import { Spinner } from '@sharpening/core/components/spinner'
 import { cn } from '@sharpening/core/lib/cn'
 import type { AiSession } from '@entities/ai/ai.type'
 import { isConfirmEnter } from '@shared/lib/keyboard'
+import { ConfirmDialog } from '@shared/ui/confirm-dialog'
+import { DESTRUCTIVE_MENU_ITEM_CLASS } from '@shared/ui/destructive-menu-item.constant'
+import { EmptyState } from '@shared/ui/empty-state'
+import { LoadError } from '@shared/ui/load-error'
 import { LoadingRegion } from '@shared/ui/loading-region'
 import { ScrollFrame } from '@shared/ui/scroll-frame.client'
 import { Timestamp } from '@shared/ui/timestamp'
@@ -34,10 +25,11 @@ export type AiSessionListProps = {
     currentSessionId: string | null
     isLoading: boolean
     onSelect: (sessionId: string) => void
-    onDelete: (sessionId: string) => void
+    /** The dialog that asks stays open until it settles. */
+    onDelete: (sessionId: string) => Promise<void>
     onRename: (sessionId: string, title: string) => void
     isError?: boolean
-    onRetry?: () => void
+    onRetry: () => void
     isRetrying?: boolean
 }
 
@@ -70,9 +62,8 @@ export const AiSessionList: FC<AiSessionListProps> = ({
         if (event.key === 'Escape' && !event.nativeEvent.isComposing) setEditingId(null)
     }
 
-    const confirmDelete = () => {
-        if (deletingId) onDelete(deletingId)
-        setDeletingId(null)
+    const confirmDelete = async () => {
+        if (deletingId) await onDelete(deletingId)
     }
 
     if (isLoading && sessions.length === 0) {
@@ -89,23 +80,11 @@ export const AiSessionList: FC<AiSessionListProps> = ({
     }
 
     if (isError && sessions.length === 0) {
-        return (
-            <div className='flex min-h-0 flex-1 flex-col p-3'>
-                <Alert variant='destructive' className='gap-2'>
-                    <p className='text-xs leading-relaxed text-foreground'>{t('historyLoadError')}</p>
-                    {onRetry && (
-                        <Button variant='outline' size='xs' className='self-start' disabled={isRetrying} onClick={onRetry}>
-                            {isRetrying ? <Spinner className='size-3' label={tCommon('loading')} /> : <RotateCw aria-hidden='true' />}
-                            {t('retry')}
-                        </Button>
-                    )}
-                </Alert>
-            </div>
-        )
+        return <LoadError title={t('historyLoadError')} retryLabel={t('retry')} isRetrying={isRetrying} onRetry={onRetry} />
     }
 
     if (sessions.length === 0) {
-        return <Empty className='flex-1 bg-background' icon={<MessagesSquare aria-hidden='true' className='size-6' />} title={t('historyEmpty')} />
+        return <EmptyState className='bg-background' icon={<MessagesSquare />} title={t('historyEmpty')} />
     }
 
     return (
@@ -153,9 +132,7 @@ export const AiSessionList: FC<AiSessionListProps> = ({
                                                     <SquarePen aria-hidden='true' />
                                                     {t('rename')}
                                                 </DropdownMenuItem>
-                                                <DropdownMenuItem
-                                                    className='text-destructive focus:bg-destructive/10 focus:text-destructive'
-                                                    onSelect={() => setDeletingId(session.id)}>
+                                                <DropdownMenuItem className={DESTRUCTIVE_MENU_ITEM_CLASS} onSelect={() => setDeletingId(session.id)}>
                                                     <Trash2 aria-hidden='true' />
                                                     {t('delete')}
                                                 </DropdownMenuItem>
@@ -168,18 +145,16 @@ export const AiSessionList: FC<AiSessionListProps> = ({
                     })}
                 </ul>
             </ScrollFrame>
-            <AlertDialog open={deletingId !== null} onOpenChange={(open) => !open && setDeletingId(null)}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>{t('deleteConfirmTitle')}</AlertDialogTitle>
-                        <AlertDialogDescription>{t('deleteConfirmDescription')}</AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>{tUi('cancel')}</AlertDialogCancel>
-                        <AlertDialogAction onClick={confirmDelete}>{t('delete')}</AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <ConfirmDialog
+                open={deletingId !== null}
+                onOpenChange={(isOpen) => !isOpen && setDeletingId(null)}
+                title={t('deleteConfirmTitle')}
+                description={t('deleteConfirmDescription')}
+                cancelLabel={tUi('cancel')}
+                confirmLabel={t('delete')}
+                pendingLabel={tCommon('loading')}
+                onConfirm={confirmDelete}
+            />
         </>
     )
 }
