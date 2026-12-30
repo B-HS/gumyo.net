@@ -2974,6 +2974,43 @@
             "nothing": "채울 값을 찾지 못했습니다. 무엇을 채울지 더 자세히 적어 보세요.",
             "apply": "값 {count}개 넣기",
             "applied": "값 {count}개를 채웠습니다."
+        },
+        "connectGuide": {
+            "title": "다른 AI에서 메모 쓰기",
+            "description": "MCP를 쓰는 AI 앱에 주소와 토큰을 넣으면 그 앱이 메모를 찾고 씁니다. 잠근 메모는 읽을 수 없습니다.",
+            "makeToken": "1. 토큰 만들기",
+            "makeTokenHint": "권한 목록의 memo 가운데 필요한 것만 고르세요. 토큰은 만들 때 한 번만 보입니다. 이 화면에는 넣지 않습니다.",
+            "openTokens": "API 토큰 화면 열기",
+            "right": {
+                "read": "읽기",
+                "write": "쓰기",
+                "delete": "지우기"
+            },
+            "rightHint": {
+                "read": "메모와 데이터베이스를 찾고 읽습니다.",
+                "write": "메모를 만들고 고치고 옮깁니다. 고친 것은 편집 이력에 토큰의 이름으로 남습니다.",
+                "delete": "메모를 휴지통에 넣습니다. 완전히 지우지는 못합니다."
+            },
+            "addServer": "2. 앱에 넣기",
+            "app": "AI 앱",
+            "appName": {
+                "claudeCode": "Claude Code",
+                "codex": "Codex",
+                "vscode": "VS Code",
+                "other": "그 밖의 앱"
+            },
+            "appHint": {
+                "claudeCode": "터미널에서 실행하세요. \"여기에 토큰\"을 만든 토큰으로 바꿉니다.",
+                "codex": "~/.codex/config.toml 에 넣고, 환경 변수 MEMO_API_TOKEN 에 토큰을 둡니다.",
+                "vscode": ".vscode/mcp.json 에 넣습니다. 처음 켤 때 VS Code가 토큰을 묻습니다.",
+                "other": "Cursor처럼 mcpServers 를 쓰는 앱의 설정에 넣습니다. \"여기에 토큰\"을 만든 토큰으로 바꿉니다. 로그인만 받는 앱에서는 아직 쓸 수 없습니다."
+            },
+            "token": "여기에 토큰",
+            "address": "주소",
+            "addressHint": "앱이 주소와 머리글을 따로 물으면 이 주소와 Authorization: Bearer 토큰을 넣습니다.",
+            "copy": "복사",
+            "copied": "복사했습니다.",
+            "copyFailed": "복사하지 못했습니다."
         }
     }
 }
