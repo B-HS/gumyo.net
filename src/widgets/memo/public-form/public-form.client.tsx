@@ -9,6 +9,7 @@ import { cn } from '@sharpening/core/lib/cn'
 import { type AnswerProblem, findProblems, type FormAnswers, NO_ANSWERS, pickAnswers } from '@entities/memo/form/form'
 import { formApi, refusedFieldsSchema } from '@entities/memo/form/form.api'
 import type { OpenForm, Thanks } from '@entities/memo/form/form.schema'
+import { Confetti } from '@features/memo/form/confetti'
 import { FormBody } from '@features/memo/form/form-body'
 import { createDraft, createDraftKey, readDraft } from '@features/memo/form/form-draft'
 import { getErrorMessage, isApiError } from '@shared/api/api-error'
@@ -123,6 +124,7 @@ export const PublicForm: FC<PublicFormProps> = ({ form }) => {
     if (thanks !== null)
         return (
             <PublicFrame>
+                <Confetti />
                 <PageNotice
                     title={thanks.title || t('form.sent')}
                     description={thanks.text === '' ? undefined : <span className='whitespace-pre-line'>{thanks.text}</span>}

@@ -2974,6 +2974,44 @@
             "nothing": "埋める値が見つかりませんでした。何を埋めるかもっと詳しく書いてください。",
             "apply": "{count}件の値を入れる",
             "applied": "{count}件の値を埋めました。"
+        },
+        "connectGuide": {
+            "title": "ほかのAIからメモを使う",
+            "settingHint": "Claude CodeやCodexなどのアプリがメモを探して書けるようにします。",
+            "description": "MCPを使うAIアプリにアドレスとトークンを入れると、そのアプリがメモを探して書きます。ロックしたメモは読めません。",
+            "makeToken": "1. トークンを作る",
+            "makeTokenHint": "権限の一覧のmemoから必要なものだけを選んでください。トークンは作ったときに一度だけ表示されます。この画面には入れません。",
+            "openTokens": "APIトークンの画面を開く",
+            "right": {
+                "read": "読む",
+                "write": "書く",
+                "delete": "消す"
+            },
+            "rightHint": {
+                "read": "メモとデータベースを探して読みます。",
+                "write": "メモを作り、直し、移します。変更はトークンの名前で編集履歴に残ります。",
+                "delete": "メモをゴミ箱に入れます。完全には消せません。"
+            },
+            "addServer": "2. アプリに入れる",
+            "app": "AIアプリ",
+            "appName": {
+                "claudeCode": "Claude Code",
+                "codex": "Codex",
+                "vscode": "VS Code",
+                "other": "その他"
+            },
+            "appHint": {
+                "claudeCode": "ターミナルで実行してください。「ここにトークン」を作ったトークンに置き換えます。",
+                "codex": "~/.codex/config.toml に入れ、環境変数 MEMO_API_TOKEN にトークンを置きます。",
+                "vscode": ".vscode/mcp.json に入れます。初めて起動するときにVS Codeがトークンを聞きます。",
+                "other": "Cursorのように mcpServers を使うアプリの設定に入れます。「ここにトークン」を作ったトークンに置き換えます。ログインだけを受け付けるアプリではまだ使えません。"
+            },
+            "token": "ここにトークン",
+            "address": "アドレス",
+            "addressHint": "アプリがアドレスとヘッダーを別々に聞く場合は、このアドレスと Authorization: Bearer トークンを入れます。",
+            "copy": "コピー",
+            "copied": "コピーしました。",
+            "copyFailed": "コピーできませんでした。"
         }
     }
 }

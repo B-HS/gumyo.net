@@ -157,6 +157,9 @@ export const SettingsDialog: FC<SettingsDialogProps> = ({ onOpenChange, onDialog
                         onDialogOpen({ type: 'export', root: null }),
                     )}
                     {renderScreenRow('ask', t('askSettings'), t('settingsAskHint'), () => openScreen(AI_SETTINGS_PATH))}
+                    {renderScreenRow('connect-guide', t('connectGuide.title'), t('connectGuide.settingHint'), () =>
+                        onDialogOpen({ type: 'connect-guide' }),
+                    )}
                     {renderScreenRow('webhooks', t('webhooks'), t('settingsWebhooksHint'), () => openScreen(WEBHOOKS_PATH))}
                 </div>
             </DialogContent>
